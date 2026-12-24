@@ -60,7 +60,7 @@ namespace nkentseu {
 	struct NkPlaceScreen {
 			char name[64] = {};
 			int32 x = 0, y = 0, width = 0, height = 0;
-			int32 tx = 0, ty = 0, tlargeur = 0, thauteur = 0;
+			int32 tx = 0, ty = 0, twidth = 0, theight = 0;
 			bool main = false;
 	};
 
@@ -69,7 +69,7 @@ namespace nkentseu {
 	struct NkPlaceWindow {
 			bool valid = false;
 			char screen[64] = {};
-			int32 ex = 0, ey = 0, elargeur = 0, ehauteur = 0;
+			int32 ex = 0, ey = 0, ewidth = 0, eheight = 0;
 			int32 x = 0, y = 0, width = 0, height = 0;
 			bool maximized = false;
 	};

@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkXLibSaisie.h : LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
+// NkXLibInput.h : LE TEXTE TAPE SOUS X11 : accents, touches mortes, œ (21/10).
 //
 // Rodolf : « pourquoi on ne peut pas ecrire dans NKCode en utilisant des accents ? ». Sous
 // Linux, le dorsal XLib (le defaut) lisait la frappe par XLookupString : du Latin-1 seulement
@@ -17,7 +17,7 @@
 #include <X11/Xutil.h>
 
 namespace nkentseu {
-	namespace xlibsaisie {
+	namespace xlibinput {
 
 		/// La methode de saisie LOCALE d'Xlib (touches mortes, Compose), une fois par connexion.
 		/// Rend nullptr si le serveur et la locale n'en offrent pas : la frappe passe alors par le repli.

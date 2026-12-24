@@ -314,13 +314,13 @@ namespace nkentseu {
 			for (const char *c = s; *c; ++c)
 				if (*c == '/')
 					base = c + 1;
-			bool aDejaUneExtension = false;
+			bool hasExtension = false;
 			for (const char *c = base; *c; ++c)
 				if (*c == '.')
-					aDejaUneExtension = true;
+					hasExtension = true;
 			// Un point dans le NOM suffit : on n'impose rien à qui a choisi son
 			// extension, on complète seulement qui n'en a mis aucune.
-			if (!aDejaUneExtension) {
+			if (!hasExtension) {
 				path += ".";
 				path += defaultExt;
 			}

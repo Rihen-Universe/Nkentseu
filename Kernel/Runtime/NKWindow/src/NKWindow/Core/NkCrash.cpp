@@ -8,7 +8,7 @@
 // Windows : ce fichier. Ailleurs : des replis vides qui compilent.
 // =============================================================================
 
-#include "NKWindow/Core/NkPlantage.h"
+#include "NKWindow/Core/NkCrash.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -116,7 +116,7 @@ namespace nkentseu {
 			return EXCEPTION_CONTINUE_SEARCH;
 		}
 
-		void SurAbort(int) {
+		void OnAbort(int) {
 			RtlCaptureContext(&gCtxAbort);
 			gRecAbort.ExceptionCode = kCodeAbort;
 			gRecAbort.ExceptionAddress = reinterpret_cast<PVOID>(static_cast<ULONG_PTR>(gCtxAbort.Rip));
@@ -318,7 +318,7 @@ namespace nkentseu {
 		return NkCrashSentinel(code);
 	}
 
-	void NkCrash::Enable(const char *name, const char *version, const wchar_t *phrase) {
+	void NkCrash::Enable(const char *name, const char *version, const wchar_t *sentence) {
 		if (gP || EnvEquals(L"NK_SANS_VIGIE", L'1'))
 			return;
 		const bool test = EnvIsSet(L"NK_PLANTAGES_DOSSIER");
@@ -344,7 +344,7 @@ namespace nkentseu {
 		CopyChar(gP->name, name ? name : "application", 64);
 		CopyChar(gP->version, version ? version : "", 32);
 		CopyWide(gP->command, GetCommandLineW(), 1024);
-		CopyWide(gP->phrase, phrase ? phrase : L"", 256);
+		CopyWide(gP->sentence, sentence ? sentence : L"", 256);
 		wchar_t trial[24];
 		trial[0] = 0;
 		if (test && ReadTrial(GetCommandLineW(), trial, 24)) {
@@ -372,7 +372,7 @@ namespace nkentseu {
 		AddVectoredExceptionHandler(1, Veh);
 		// EXCEPTION A LA GARDE std (08/12/2026, motivee) : signal(SIGABRT) est le SEUL moyen de voir un abort() de la
 		// bibliotheque C ; le plan l'exige et la garde n'a pas de mecanisme d'exception, d'ou ce commentaire.
-		signal(kSigAbrt, SurAbort);
+		signal(kSigAbrt, OnAbort);
 		ULONG guaranteed = 64 * 1024;
 		SetThreadStackGuarantee(&guaranteed); // le filtre doit pouvoir tourner apres un debordement de pile
 		InterlockedExchange(&gActive, 1);

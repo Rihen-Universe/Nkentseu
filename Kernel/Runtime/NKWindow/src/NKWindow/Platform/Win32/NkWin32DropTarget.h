@@ -187,7 +187,7 @@ namespace nkentseu {
 
 				// --- Fichiers ---
 				NkVector<NkString> files = ExtractFiles(pData);
-				const bool aDesFiles = !files.Empty();
+				const bool hasFiles = !files.Empty();
 				if (!files.Empty() && mDropFile) {
 					NkDropFileData data{};
 					data.x = dropX;
@@ -210,7 +210,7 @@ namespace nkentseu {
 					mDropText(event);
 				}
 
-				*pdwEffect = aDesFiles ? effectFiles : DROPEFFECT_COPY;
+				*pdwEffect = hasFiles ? effectFiles : DROPEFFECT_COPY;
 				return S_OK;
 			}
 

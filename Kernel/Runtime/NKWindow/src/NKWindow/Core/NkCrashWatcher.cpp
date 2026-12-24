@@ -9,7 +9,7 @@
 // Windows : ce fichier. Ailleurs : un repli qui rend faux.
 // =============================================================================
 
-#include "NKWindow/Core/NkPlantage.h"
+#include "NKWindow/Core/NkCrash.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -477,11 +477,11 @@ namespace nkentseu {
 		}
 
 		// --- Les mots --------------------------------------------------------------------------------
-		void ReportCause(Buffer &t, unsigned long code, bool avecContext, const ull *infos) {
+		void ReportCause(Buffer &t, unsigned long code, bool withContext, const ull *infos) {
 			switch (code) {
 				case 0xC0000005u:
 					AppendW(t, L"accès à une adresse mémoire invalide");
-					if (avecContext && infos) {
+					if (withContext && infos) {
 						AppendW(t, infos[0] == 0 ? L" (lecture à l'adresse 0x" : (infos[0] == 8 ? L" (exécution à l'adresse 0x" : L" (écriture à l'adresse 0x"));
 						AppendHex(t, infos[1], (infos[1] >> 32) ? 16 : 8);
 						AppendW(t, L")");
@@ -692,7 +692,7 @@ namespace nkentseu {
 		}
 
 		/// Une photo de la fenetre, hors ecran : la fenetre n'est jamais montrée ni activee (NK_PLANTAGES_PHOTO).
-		void Photographier(HWND h, const wchar_t *path) {
+		void Snapshot(HWND h, const wchar_t *path) {
 			RECT r;
 			GetWindowRect(h, &r);
 			const int width = r.right - r.left, top = r.bottom - r.top;
@@ -774,7 +774,7 @@ namespace nkentseu {
 			gWindowOpen = true;
 			wchar_t photo[MAX_PATH * 2];
 			if (ReadEnv(L"NK_PLANTAGES_PHOTO", photo, MAX_PATH * 2)) {
-				Photographier(f, photo); // jamais montree, jamais activee
+				Snapshot(f, photo); // jamais montree, jamais activee
 				// (08/12/2026, gels-7) le texte REEL de la fenetre (titre, titre de page, corps), a cote de la photo : le banc le compare
 				// au caractere pres a la phrase donnee par l'application.
 				{
@@ -813,7 +813,7 @@ namespace nkentseu {
 		}
 
 		// --- Le rapport ------------------------------------------------------------------------------
-		void Report(const FILETIME &end, ull durationMs, bool avecStack, ull *infos, bool withoutWindow) {
+		void Report(const FILETIME &end, ull durationMs, bool withStack, ull *infos, bool withoutWindow) {
 			wchar_t *mem = static_cast<wchar_t *>(HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, kBufferSize * sizeof(wchar_t)));
 			if (!mem)
 				return;
@@ -870,7 +870,7 @@ namespace nkentseu {
 			gCause[0] = 0;
 			{
 				Buffer c = {gCause, 0, 256};
-				ReportCause(c, gCode, avecStack, infos);
+				ReportCause(c, gCode, withStack, infos);
 			}
 			AppendW(t, gCause);
 			AppendW(t, L"\r\nActivation du compagnon : ");
@@ -983,9 +983,9 @@ namespace nkentseu {
 			AppendW(nf, L"_");
 			for (int i = 0; nameApp[i]; ++i) {
 				const wchar_t c = nameApp[i];
-				const bool bon = (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9') || c == L'-' || c == L'_';
+				const bool valid = (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9') || c == L'-' || c == L'_';
 				if (nf.n < nf.cap - 40)
-					nf.d[nf.n++] = bon ? c : L'_';
+					nf.d[nf.n++] = valid ? c : L'_';
 			}
 			AppendW(nf, L"_");
 			AppendNum(nf, gP->pid);
@@ -1043,8 +1043,8 @@ namespace nkentseu {
 				AppendW(tc, L"Le rapport n'a pas pu être enregistré ; « Copier le rapport » le garde dans le presse-papiers.");
 			AppendW(tc, L"\r\n\r\n");
 			// (08/12/2026) la phrase est celle que l'application a donnee a l'installation (le noyau ne connait aucune application)
-			if (gP->phrase[0])
-				AppendW(tc, gP->phrase);
+			if (gP->sentence[0])
+				AppendW(tc, gP->sentence);
 			else
 				AppendW(tc, L"Rien n'a été envoyé : le rapport reste sur cet ordinateur.");
 			OpenWindow();
@@ -1093,18 +1093,18 @@ namespace nkentseu {
 	bool NkCrashSentinel(int *code) {
 		const wchar_t *p = GetCommandLineW();
 		const wchar_t *key = L" --nk-vigie";
-		bool trouve = false;
-		for (; *p && !trouve; ++p) {
+		bool found = false;
+		for (; *p && !found; ++p) {
 			int k = 0;
 			while (key[k] && p[k] == key[k])
 				++k;
 			if (!key[k] && (p[k] == L' ' || p[k] == 0)) {
 				p += k;
-				trouve = true;
+				found = true;
 				break;
 			}
 		}
-		if (!trouve)
+		if (!found)
 			return false;
 		if (code)
 			*code = 0;

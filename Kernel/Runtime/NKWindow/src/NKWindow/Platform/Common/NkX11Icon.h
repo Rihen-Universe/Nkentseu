@@ -22,7 +22,7 @@
 //    XCB veut de vrais mots de 32 bits. Passer ce tableau-ci tel quel a
 //    XChangeProperty lirait un mot sur deux.
 //
-// Temoin : Kernel/Runtime/NKWindow/tests/test_icone_x11.cpp (une image dont
+// Temoin : Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp (une image dont
 // chaque pixel se calcule, relue par XGetWindowProperty).
 // =============================================================================
 
@@ -65,7 +65,7 @@ namespace nkentseu {
 	}
 
 	/// Le refus NOMME, une fois par processus : ce que le dorsal ne posera pas, et
-	/// pourquoi. `NkWindowRefuserMethode` ne convient pas ici -- son message parle
+	/// pourquoi. `NkWindowRefuseMethod` ne convient pas ici -- son message parle
 	/// d'une methode et renvoie a la table des curseurs.
 	/// @param chemin  `iconPath` s'il a ete donne SANS `iconImages` (sinon nul ou vide)
 	inline void NkX11RefuseIcon(const char *backend, const char *path) {

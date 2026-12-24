@@ -59,7 +59,7 @@ namespace nkentseu {
 		using FnWindowsDeleteString = HRESULT(WINAPI *)(HSTRING);
 
 		struct NkWinRTFunctions {
-				bool charge = false;
+				bool load = false;
 				FnRoInitialize roInitialize = nullptr;
 				FnRoGetActivationFactory roGetActivationFactory = nullptr;
 				FnWindowsCreateString windowsCreateString = nullptr;
@@ -68,10 +68,10 @@ namespace nkentseu {
 
 		inline const NkWinRTFunctions &Functions() noexcept {
 			static NkWinRTFunctions f;
-			if (f.charge) {
+			if (f.load) {
 				return f;
 			}
-			f.charge = true;
+			f.load = true;
 #if defined(NKENTSEU_PLATFORM_UWP)
 			// UWP : LoadLibrary n'existe pas dans la partition d'API ; windowsapp
 			// est au lien, les fonctions sont la.
@@ -208,7 +208,7 @@ namespace nkentseu {
 					if (FAILED(list->GetAt(k, &gp)) || gp == nullptr) {
 						continue;
 					}
-					const int32 slot = Emplacement(gp);
+					const int32 slot = Slot(gp);
 					if (slot < 0) {
 						gp->Release(); // plus de 8 manettes : la neuvieme attend
 						continue;
@@ -281,7 +281,7 @@ namespace nkentseu {
 		private:
 			/// L'emplacement de cette manette : le sien si on la connait deja,
 			/// sinon le premier libre (et on la garde, AddRef). -1 si plein.
-			int32 Emplacement(ABI::Windows::Gaming::Input::IGamepad *gp) noexcept {
+			int32 Slot(ABI::Windows::Gaming::Input::IGamepad *gp) noexcept {
 				IUnknown *id = Identity(gp);
 				int32 free = -1;
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {

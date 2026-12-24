@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkWebViewRepli.cpp — LA VUE WEB, SANS WEBVIEW2 : Linux, macOS, Android, Web, UWP, Xbox (05/11).
-//   Windows desktop : Platform/Win32/NkWin32WebView.cpp. Ici, Disponible rend faux avec son motif et Creer rend nullptr : l'application
+// NkWebViewFallback.cpp — LA VUE WEB, SANS WEBVIEW2 : Linux, macOS, Android, Web, UWP, Xbox (05/11).
+//   Windows desktop : Platform/Win32/NkWin32WebView.cpp. Ici, Available rend faux avec sa raison et Create rend nullptr : l'application
 //   ouvre le NAVIGATEUR du systeme (le repli). Aucune compilation ne depend de WebView2 hors de Windows desktop.
 // =============================================================================
 #include "NKWindow/Core/NkWebView.h"
@@ -12,7 +12,7 @@
 namespace nkentseu {
 
 	struct NkWebView::Impl {
-			NkString vide;
+			NkString empty;
 	};
 
 	NkWebView::NkWebView() : mImpl(new Impl()) {
@@ -21,19 +21,19 @@ namespace nkentseu {
 		delete mImpl;
 	}
 
-	bool NkWebView::Available(NkString &motif) {
-		motif = NkString("l'apercu integre n'existe que sous Windows (WebView2) : le navigateur du systeme est utilise");
+	bool NkWebView::Available(NkString &reason) {
+		reason = NkString("l'apercu integre n'existe que sous Windows (WebView2) : le navigateur du systeme est utilise");
 		return false;
 	}
-	NkWebView *NkWebView::Create(NkWindow &, int32, int32, int32, int32, const NkString &, NkString &motif) {
-		Disponible(motif);
+	NkWebView *NkWebView::Create(NkWindow &, int32, int32, int32, int32, const NkString &, NkString &reason) {
+		Available(reason);
 		return nullptr;
 	}
-	NkWebView::Etat NkWebView::GetState() const {
-		return Etat::NK_WebViewState_Failed;
+	NkWebView::State NkWebView::GetState() const {
+		return State::NK_WebViewState_Failed;
 	}
 	const NkString &NkWebView::Reason() const {
-		return mImpl->vide;
+		return mImpl->empty;
 	}
 	void NkWebView::Navigate(const NkString &) {
 	}
@@ -43,7 +43,7 @@ namespace nkentseu {
 	}
 	void NkWebView::Next() {
 	}
-	void NkWebView::Positionner(int32, int32, int32, int32) {
+	void NkWebView::Position(int32, int32, int32, int32) {
 	}
 	void NkWebView::Show(bool) {
 	}
@@ -51,10 +51,10 @@ namespace nkentseu {
 		return false;
 	}
 	const NkString &NkWebView::Address() const {
-		return mImpl->vide;
+		return mImpl->empty;
 	}
 	const NkString &NkWebView::Title() const {
-		return mImpl->vide;
+		return mImpl->empty;
 	}
 	bool NkWebView::CanGoBack() const {
 		return false;
@@ -68,7 +68,7 @@ namespace nkentseu {
 	bool NkWebView::OnError() const {
 		return false;
 	}
-	int32 NkWebView::Navigations() const {
+	int32 NkWebView::NavigationCount() const {
 		return 0;
 	}
 	void NkWebView::RequestTitle() {

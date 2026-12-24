@@ -71,7 +71,7 @@ namespace nkentseu {
 	// n'a pas de curseur » et « nous ne l'avons pas encore ecrit » -- la premiere
 	// phrase fait chercher ailleurs, la seconde fait attendre un correctif.
 	void NkWindow::SetCursor(NkCursorType /*cursor*/) {
-		NkWindowRefuserMethode("SetCursor",
+		NkWindowRefuseMethod("SetCursor",
 #	if defined(NKENTSEU_PLATFORM_MACOS)
 							   "Cocoa",
 #	else

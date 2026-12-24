@@ -13,7 +13,7 @@
 #include <shellapi.h>
 
 #include "NKWindow/Core/NkEntry.h"
-#include "NKWindow/Core/NkPlantage.h"
+#include "NKWindow/Core/NkCrash.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTraits.h"

@@ -583,12 +583,12 @@ namespace nkentseu {
 			// lettres : son `resizeCanvas()` est un no-op VOLONTAIRE, c'est au
 			// wasm de fixer les pixels.
 			// Voir NkEmscriptenCanvas.h.
-			uint32 accordeeL = 0;
-			uint32 accordeeH = 0;
-			emscripten_canvas::AccorderTampon(selector, window.mData.mWidth, window.mData.mHeight, accordeeL,
-											  accordeeH);
-			const int width = static_cast<int>(accordeeL);
-			const int height = static_cast<int>(accordeeH);
+			uint32 grantedL = 0;
+			uint32 grantedH = 0;
+			emscripten_canvas::MatchBuffer(selector, window.mData.mWidth, window.mData.mHeight, grantedL,
+											  grantedH);
+			const int width = static_cast<int>(grantedL);
+			const int height = static_cast<int>(grantedH);
 			if (width <= 0 || height <= 0) {
 				return;
 			}
@@ -601,7 +601,7 @@ namespace nkentseu {
 			// quand la taille est identique, fait recreer la swapchain pour
 			// rien — et sur certains backends, recreer une swapchain au milieu
 			// d'une trame la casse.
-			if (accordeeL == previousWidth && accordeeH == previousHeight) {
+			if (grantedL == previousWidth && grantedH == previousHeight) {
 				return;
 			}
 

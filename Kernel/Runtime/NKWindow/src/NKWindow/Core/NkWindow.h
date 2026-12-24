@@ -507,7 +507,7 @@ namespace nkentseu {
 			// composition et place sa liste de candidats JUSTE DESSOUS, sans la
 			// recouvrir. A rappeler quand le curseur du champ bouge.
 			// IMPLEMENTEE SUR WIN32 (IMM32) ; ailleurs, un refus NOMME au journal,
-			// une seule fois (NkWindowRefuserMethode). La composition elle-meme
+			// une seule fois (NkWindowRefuseMethod). La composition elle-meme
 			// arrive par NkTextCompositionEvent (NKEvent/NkTextCompositionEvent.h).
 			void SetTextInputArea(int32 x, int32 y, int32 width, int32 height);
 			// true : l'APPLICATION dessine la composition dans son champ (NKGui le

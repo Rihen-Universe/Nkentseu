@@ -249,7 +249,7 @@ TEST_CASE(NKEventInputMap, M4_Triggers) {
 	ASSERT_FALSE(m.WasPressed(typed));
 }
 
-TEST_CASE(NKEventInputMap, M5_Accord) {
+TEST_CASE(NKEventInputMap, M5_Agreement) {
 	NkInputMap m;
 	const NkInputActionId save = m.DeclareAction("Enregistrer", NkInputValueType::NK_INPUT_BUTTON);
 	const NkInputActionId back = m.DeclareAction("Reculer", NkInputValueType::NK_INPUT_BUTTON);
@@ -300,13 +300,13 @@ TEST_CASE(NKEventInputMap, M7_Players) {
 	pads.Attach(2);
 	NkInputMap j1;
 	NkInputMap j2;
-	NkInputMap *cartes[2] = {&j1, &j2};
+	NkInputMap *maps[2] = {&j1, &j2};
 	NkInputActionId skip[2];
 	for (int i = 0; i < 2; ++i) {
-		skip[i] = cartes[i]->DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
-		const int32 c = cartes[i]->AddContext("Jeu");
-		cartes[i]->Context(c)->Add(NkInputBinding::GamepadButton(skip[i], NkGamepadButton::NK_GP_SOUTH));
-		cartes[i]->Context(c)->Add(NkInputBinding::Key(skip[i], NkKey::NK_SPACE));
+		skip[i] = maps[i]->DeclareAction("Sauter", NkInputValueType::NK_INPUT_BUTTON);
+		const int32 c = maps[i]->AddContext("Jeu");
+		maps[i]->Context(c)->Add(NkInputBinding::GamepadButton(skip[i], NkGamepadButton::NK_GP_SOUTH));
+		maps[i]->Context(c)->Add(NkInputBinding::Key(skip[i], NkKey::NK_SPACE));
 	}
 	j1.SetGamepad(0);
 	j2.SetGamepad(1);
@@ -445,16 +445,16 @@ TEST_CASE(NKEventInputMap, M9_Text) {
 
 TEST_CASE(NKEventInputMap, M10_Callbacks) {
 	NkInputMap m;
-	const NkInputActionId tirer = m.DeclareAction("Tirer", NkInputValueType::NK_INPUT_BUTTON);
+	const NkInputActionId pull = m.DeclareAction("Tirer", NkInputValueType::NK_INPUT_BUTTON);
 	const int32 c = m.AddContext("Jeu");
-	m.Context(c)->Add(NkInputBinding::Key(tirer, NkKey::NK_F));
+	m.Context(c)->Add(NkInputBinding::Key(pull, NkKey::NK_F));
 	int start = 0;
 	int progress = 0;
 	int end = 0;
-	m.OnAction(tirer, NkInputPhase::NK_INPUT_STARTED, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++start; });
+	m.OnAction(pull, NkInputPhase::NK_INPUT_STARTED, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++start; });
 	const uint32 token =
-		m.OnAction(tirer, NkInputPhase::NK_INPUT_ONGOING, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++progress; });
-	m.OnAction(tirer, NkInputPhase::NK_INPUT_COMPLETED, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++end; });
+		m.OnAction(pull, NkInputPhase::NK_INPUT_ONGOING, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++progress; });
+	m.OnAction(pull, NkInputPhase::NK_INPUT_COMPLETED, [&](NkInputActionId, NkInputPhase, const NkInputActionState &) { ++end; });
 	Key(m, NkKey::NK_F, true);
 	m.Update(kDt, nullptr);
 	m.Update(kDt, nullptr);
@@ -470,10 +470,10 @@ TEST_CASE(NKEventInputMap, M10_Callbacks) {
 	m.Update(kDt, nullptr);
 	m.ReleaseAll();
 	ASSERT_EQUAL(2, end);
-	ASSERT_TRUE(m.WasReleased(tirer));
+	ASSERT_TRUE(m.WasReleased(pull));
 	ASSERT_FALSE(m.IsKeyHeld(NkKey::NK_F));
 	m.Update(kDt, nullptr);
-	ASSERT_FALSE(m.IsDown(tirer));
+	ASSERT_FALSE(m.IsDown(pull));
 	ASSERT_EQUAL(3, progress);
 }
 

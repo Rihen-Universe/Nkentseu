@@ -28,10 +28,10 @@ namespace nkentseu {
 	// Nom d'app fourni par NkCocoaRunApp (le NK_APP_NAME de l'application) —
 	// le délégué en a besoin après [app run], hors de toute pile C++.
 	static NkString sCocoaAppName;
-	// Le code de retour de nkmain, rendu par main() — voir ArreterLaBoucle.
+	// Le code de retour de nkmain, rendu par main() — voir StopLoop.
 	static int sCocoaExitCode = 0;
 	// (17/12/2026) nkmain a-t-il deja tourne DANS [NSApp run] (le chemin par defaut ; voir NK_COCOA_LANCEMENT) ?
-	static bool sNkMainFait = false;
+	static bool sNkMainDone = false;
 } // namespace nkentseu
 
 // ---------------------------------------------------------------------------
@@ -52,13 +52,13 @@ namespace nkentseu {
 //      NK_COCOA_LANCEMENT=fini
 //    pour un essai sur un vrai Mac (celui ou le curseur tourne) : si le curseur s'y arrete, ce chemin devient le
 //    defaut. Condition de retrait de la variable : cet essai fait, dans un sens ou dans l'autre.
-static bool LancementAvantNkMain() {
+static bool LaunchBeforeNkMain() {
 	const char *m = getenv("NK_COCOA_LANCEMENT");
 	return m != nullptr && strcmp(m, "fini") == 0;
 }
 
 // Le corps commun aux deux chemins : initialiser, nkmain, liberer ; rend le code de nkmain (1 si l'init echoue).
-static int LancerNkMain(nkentseu::NkVector<nkentseu::NkString> &args) {
+static int LaunchNkMain(nkentseu::NkVector<nkentseu::NkString> &args) {
 	if (!nkentseu::NkEntryRuntimeInit(nkentseu::sCocoaAppName.CStr())) {
 		return 1;
 	}
@@ -81,10 +81,10 @@ static int LancerNkMain(nkentseu::NkVector<nkentseu::NkString> &args) {
 //    (`stop:`), et comme elle ne le remarque qu'au prochain événement, on lui
 //    en poste un, vide (même patron que GLFW). [NSApp run] rend alors la main
 //    à NkCocoaRunApp, qui rend le code à main().
-static void ArreterLaBoucle(int code) {
+static void StopLoop(int code) {
 	nkentseu::sCocoaExitCode = code;
 	[NSApp stop:nil];
-	NSEvent *reveil = [NSEvent otherEventWithType:NSEventTypeApplicationDefined
+	NSEvent *wakeup = [NSEvent otherEventWithType:NSEventTypeApplicationDefined
 										 location:NSZeroPoint
 									modifierFlags:0
 										timestamp:0
@@ -93,7 +93,7 @@ static void ArreterLaBoucle(int code) {
 										  subtype:0
 											data1:0
 											data2:0];
-	[NSApp postEvent:reveil atStart:YES];
+	[NSApp postEvent:wakeup atStart:YES];
 }
 
 // ---------------------------------------------------------------------------
@@ -108,14 +108,14 @@ static void ArreterLaBoucle(int code) {
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notif {
 	(void)notif;
-	if (!LancementAvantNkMain()) {
+	if (!LaunchBeforeNkMain()) {
 		// Le chemin PAR DEFAUT (celui d'avant le 17/12/2026) : nkmain dans la notification de lancement.
-		nkentseu::sNkMainFait = true;
-		ArreterLaBoucle(LancerNkMain(*self.argsPtr));
+		nkentseu::sNkMainDone = true;
+		StopLoop(LaunchNkMain(*self.argsPtr));
 		return;
 	}
 	// NK_COCOA_LANCEMENT=fini : le lancement finit ICI ; [NSApp run] rend la main a NkCocoaRunApp, qui lance nkmain.
-	ArreterLaBoucle(0);
+	StopLoop(0);
 }
 
 // Cmd+Q, le menu « Quit », une déconnexion : tant que nkmain tourne, c'est une
@@ -127,15 +127,15 @@ static void ArreterLaBoucle(int code) {
 	if (nkentseu::gState == nullptr) {
 		return NSTerminateNow;
 	}
-	nkentseu::NkWESystem &systeme = nkentseu::NkWESystem::Instance();
-	const nkentseu::uint32 nombre = systeme.GetWindowCount();
-	for (nkentseu::uint32 i = 0; i < nombre; ++i) {
-		nkentseu::NkWindow *fenetre = systeme.GetWindowAt(i);
-		if (!fenetre) {
+	nkentseu::NkWESystem &system = nkentseu::NkWESystem::Instance();
+	const nkentseu::uint32 count = system.GetWindowCount();
+	for (nkentseu::uint32 i = 0; i < count; ++i) {
+		nkentseu::NkWindow *window = system.GetWindowAt(i);
+		if (!window) {
 			continue;
 		}
-		nkentseu::NkWindowCloseEvent demande(false);
-		nkentseu::NkWESystem::Events().Enqueue_Public(demande, fenetre->GetId());
+		nkentseu::NkWindowCloseEvent request(false);
+		nkentseu::NkWESystem::Events().Enqueue_Public(request, window->GetId());
 	}
 	return NSTerminateCancel;
 }
@@ -178,36 +178,36 @@ namespace nkentseu {
 			// applications : le kit ne lit que Ctrl (NkEditorShell), et Cmd+lettre ne saisit aucun texte
 			// (NkCocoaEventSystem.mm). Le plein ecran n'a PAS de raccourci : Ctrl+Cmd+F arriverait aussi a
 			// l'application comme Ctrl+F (rechercher) ; Fn+F, le raccourci du systeme, reste disponible.
-			NSString *nomApp = [NSString stringWithUTF8String:sCocoaAppName.CStr()];
-			NSMenuItem *masquerItem = [[NSMenuItem alloc] initWithTitle:[@"Masquer " stringByAppendingString:nomApp]
+			NSString *appName = [NSString stringWithUTF8String:sCocoaAppName.CStr()];
+			NSMenuItem *hideItem = [[NSMenuItem alloc] initWithTitle:[@"Masquer " stringByAppendingString:appName]
 																 action:@selector(hide:)
 														  keyEquivalent:@"h"];
-			[appMenu addItem:masquerItem];
+			[appMenu addItem:hideItem];
 			[appMenu addItem:[NSMenuItem separatorItem]];
 			NSString *quitTitle =
-				[@"Quitter " stringByAppendingString:nomApp];
+				[@"Quitter " stringByAppendingString:appName];
 			NSMenuItem *quitItem = [[NSMenuItem alloc] initWithTitle:quitTitle
 															  action:@selector(terminate:)
 													   keyEquivalent:@"q"];
 			[appMenu addItem:quitItem];
 			// Le menu Fenetre : `performMiniaturize:` / `performZoom:` / `toggleFullScreen:` vont a la fenetre CLE par la
 			// chaine des repondeurs (cible nil) ; une fenetre qui ne sait pas les faire grise l'entree d'elle-meme.
-			NSMenuItem *fenetreMenuItem = [[NSMenuItem alloc] init];
-			[menuBar addItem:fenetreMenuItem];
-			NSMenu *fenetreMenu = [[NSMenu alloc] initWithTitle:@"Fenêtre"];
-			[fenetreMenuItem setSubmenu:fenetreMenu];
-			[fenetreMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Réduire"
+			NSMenuItem *windowMenuItem = [[NSMenuItem alloc] init];
+			[menuBar addItem:windowMenuItem];
+			NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:@"Fenêtre"];
+			[windowMenuItem setSubmenu:windowMenu];
+			[windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Réduire"
 															action:@selector(performMiniaturize:)
 													 keyEquivalent:@"m"]];
-			[fenetreMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Agrandir"
+			[windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Agrandir"
 															action:@selector(performZoom:)
 													 keyEquivalent:@""]];
-			[fenetreMenu addItem:[NSMenuItem separatorItem]];
-			[fenetreMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Plein écran"
+			[windowMenu addItem:[NSMenuItem separatorItem]];
+			[windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Plein écran"
 															action:@selector(toggleFullScreen:)
 													 keyEquivalent:@""]];
 			[app setMainMenu:menuBar];
-			[app setWindowsMenu:fenetreMenu]; // AppKit y ajoute la liste des fenetres ouvertes
+			[app setWindowsMenu:windowMenu]; // AppKit y ajoute la liste des fenetres ouvertes
 
 			NkAppDelegate *delegate = [[NkAppDelegate alloc] init];
 			delegate.argsPtr = &args;
@@ -216,9 +216,9 @@ namespace nkentseu {
 			[app run];
 			// (17/12/2026) Sous NK_COCOA_LANCEMENT=fini, applicationDidFinishLaunching: a seulement arrete la boucle :
 			// nkmain tourne maintenant, hors de toute notification. Par defaut, il a deja tourne dans [app run].
-			if (!sNkMainFait) {
-				sNkMainFait = true;
-				sCocoaExitCode = LancerNkMain(args);
+			if (!sNkMainDone) {
+				sNkMainDone = true;
+				sCocoaExitCode = LaunchNkMain(args);
 			}
 		}
 		return sCocoaExitCode;

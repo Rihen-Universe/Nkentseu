@@ -66,16 +66,16 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkCommitText(JN
 	}
 	// (06/12/2026, nkora-12) la sonde (debug.nkwindow.sonde=1) et la contre-epreuve (debug.nkwindow.mutation=ime-muet :
 	// le texte de l'IME est jete, comme sous l'ancienne NativeActivity)
-	const bool muet = nkentseu::NkAndroidMutationImeMuet();
-	if (nkentseu::NkAndroidSondeSaisie()) {
+	const bool muted = nkentseu::NkAndroidMutationImeMuted();
+	if (nkentseu::NkAndroidProbeInput()) {
 		const char *u8 = env->GetStringUTFChars(text, nullptr);
 		__android_log_print(ANDROID_LOG_INFO, "NkSonde", "ime : texte remonte \"%s\" (%d unites)%s", u8 ? u8 : "",
-							static_cast<int>(len), muet ? " JETE (mutation ime-muet)" : "");
+							static_cast<int>(len), muted ? " JETE (mutation ime-muet)" : "");
 		if (u8) {
 			env->ReleaseStringUTFChars(text, u8);
 		}
 	}
-	if (muet) {
+	if (muted) {
 		return;
 	}
 	const jchar *u16 = env->GetStringChars(text, nullptr);
@@ -114,7 +114,7 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkKeyEvent(JNIE
 	if (win == nkentseu::NK_INVALID_WINDOW_ID) {
 		return;
 	}
-	if (nkentseu::NkAndroidSondeSaisie()) { // (06/12/2026, nkora-12) la sonde
+	if (nkentseu::NkAndroidProbeInput()) { // (06/12/2026, nkora-12) la sonde
 		__android_log_print(ANDROID_LOG_INFO, "NkSonde", "ime : touche remontee action=%d code=%d",
 							static_cast<int>(action), static_cast<int>(keyCode));
 	}
@@ -174,16 +174,16 @@ JNIEXPORT void *NkAndroidImeJniAnchor() {
 // au premier caractere, sur le fil de l'interface : l'application meurt). RegisterNatives les lie sans dependre de
 // cette recherche. Appele par le fil natif avant la premiere demande de clavier (NkAndroidTryActivityKeyboard), sur la
 // classe de l'activite courante ; rend JNI_FALSE si elle ne les declare pas (NativeActivity standard).
-JNIEXPORT jboolean NkAndroidImeEnregistrerNatives(JNIEnv *env, jclass classe) {
+JNIEXPORT jboolean NkAndroidImeRegisterNatives(JNIEnv *env, jclass classe) {
 	if (!env || !classe) {
 		return JNI_FALSE;
 	}
-	const JNINativeMethod methodes[] = {
+	const JNINativeMethod methods[] = {
 		{"nkCommitText", "(Ljava/lang/String;)V",
 		 reinterpret_cast<void *>(&Java_com_nkentseu_window_NkNativeActivity_nkCommitText)},
 		{"nkKeyEvent", "(III)V", reinterpret_cast<void *>(&Java_com_nkentseu_window_NkNativeActivity_nkKeyEvent)},
 	};
-	const jint r = env->RegisterNatives(classe, methodes, 2);
+	const jint r = env->RegisterNatives(classe, methods, 2);
 	if (env->ExceptionCheck()) {
 		env->ExceptionClear();
 		return JNI_FALSE;

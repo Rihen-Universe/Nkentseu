@@ -93,25 +93,25 @@ namespace nkentseu {
 		return i < static_cast<uint32>(NkWindowProp::Count) ? kNames[i] : "?";
 	}
 
-	void NkWindowRefuserMethode(const char *methode, const char *platform, const char *reason) {
-		if (!methode)
+	void NkWindowRefuseMethod(const char *method, const char *platform, const char *reason) {
+		if (!method)
 			return;
 		for (uint32 i = 0; i < gMethCount; ++i) {
 			const char *a = gMethodsReported[i];
-			const char *b = methode;
+			const char *b = method;
 			while (*a && *a == *b) { ++a; ++b; }
 			if (*a == *b)
 				return; // deja dit
 		}
 		if (gMethCount < 16)
-			gMethodsReported[gMethCount++] = methode;
+			gMethodsReported[gMethCount++] = method;
 		NkLog::Instance().Warnf("[NkWindow] REFUS : NkWindow::%s n'agit pas sur le dorsal %s. %s "
 								"L'appel a ete accepte, il n'aura AUCUN effet. "
 								"Table complete : wiki/Runtime/NKWindow/Curseur-par-dorsal.md",
-								methode, platform ? platform : "?", reason ? reason : "");
+								method, platform ? platform : "?", reason ? reason : "");
 	}
 
-	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held, uint64 withoutObjet) {
+	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held, uint64 withoutObject) {
 		// ⚠️ La référence est un défaut CONSTRUIT, pas une copie de `config` :
 		// tirer la référence de l'objet mesuré rendrait « rien n'a été demandé »
 		// quelle que soit la demande.
@@ -125,7 +125,7 @@ namespace nkentseu {
 			if (!IsRequested(p, config, defaults))
 				continue; // valeur par défaut : l'appelant n'a rien demandé
 			Report(p, platform,
-				 (withoutObjet & bit) ? "cette plateforme n'a pas la notion correspondante"
+				 (withoutObject & bit) ? "cette plateforme n'a pas la notion correspondante"
 								   : "ce dorsal ne l'implemente pas encore");
 		}
 	}

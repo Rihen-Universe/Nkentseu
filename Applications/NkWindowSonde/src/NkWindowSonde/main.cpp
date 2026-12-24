@@ -61,13 +61,13 @@
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKLogger/NkLog.h"
-#include "NKWindow/Core/NkWindowAudit.h" // NkWindowRefuserMethode : essai J
+#include "NKWindow/Core/NkWindowAudit.h" // NkWindowRefuseMethod : essai J
 
 #include <cstdio>
 #include <cstring>
 #include <share.h> // _fsopen : lire un journal que le logger tient ouvert
 #include <cstdlib> // (17/12, essai K) getenv : NK_WIN32_MUTATION, dite dans la sortie
-#include "NKWindow/Platform/Win32/NkWin32Agrandi.h" // (17/12, essai K) le calcul du client agrandi, tel que le dorsal l'appelle
+#include "NKWindow/Platform/Win32/NkWin32Maximized.h" // (17/12, essai K) le calcul du client agrandi, tel que le dorsal l'appelle
 #include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026, essai L) la place retenue
 #include "NKFileSystem/NkFile.h"		   // (21/12/2026, essai L) les fichiers de place du banc
 #include "NKPlatform/NkEnv.h"			   // (21/12/2026, essai L) env::SetEnvVar : NK_PLACE_DOSSIER
@@ -305,10 +305,10 @@ namespace {
 		BYTE alpha = 0;
 		DWORD flags = 0;
 		const BOOL lu = GetLayeredWindowAttributes(hwnd, &cle, &alpha, &flags);
-		const BYTE attendu = static_cast<BYTE>(0.5f * 255.0f + 0.5f);
+		const BYTE expected = static_cast<BYTE>(0.5f * 255.0f + 0.5f);
 		std::snprintf(buf, sizeof(buf), "GetLayeredWindowAttributes -> %s alpha=%u attendu=%u",
-					  lu ? "oui" : "NON", static_cast<unsigned>(alpha), static_cast<unsigned>(attendu));
-		Critere("opacity=0.5 -> alpha pose a 128", lu != 0 && (flags & LWA_ALPHA) != 0 && alpha == attendu, buf);
+					  lu ? "oui" : "NON", static_cast<unsigned>(alpha), static_cast<unsigned>(expected));
+		Critere("opacity=0.5 -> alpha pose a 128", lu != 0 && (flags & LWA_ALPHA) != 0 && alpha == expected, buf);
 
 		w.Close();
 	}
@@ -338,8 +338,8 @@ namespace {
 		const DWORD st = static_cast<DWORD>(GetWindowLongPtrW(hwnd, GWL_STYLE));
 		// WS_VISIBLE/WS_CLIPSIBLINGS peuvent s'ajouter : on compare les bits qui
 		// nous appartiennent.
-		const DWORD masque = WS_OVERLAPPEDWINDOW;
-		const bool conforme = (st & masque) == masque;
+		const DWORD mask = WS_OVERLAPPEDWINDOW;
+		const bool conforme = (st & mask) == mask;
 		char buf[160];
 		std::snprintf(buf, sizeof(buf), "GWL_STYLE=0x%08lX contient WS_OVERLAPPEDWINDOW ?",
 					  static_cast<unsigned long>(st));
@@ -390,16 +390,16 @@ namespace {
 		FILE *f = _fsopen("logs/app.log", "rb", _SH_DENYNO);
 		if (!f)
 			return false;
-		bool trouve = false;
+		bool found = false;
 		char ligne[2048];
 		while (std::fgets(ligne, sizeof(ligne), f)) {
 			if (std::strstr(ligne, motif)) {
-				trouve = true;
+				found = true;
 				break;
 			}
 		}
 		std::fclose(f);
-		return trouve;
+		return found;
 	}
 
 	void EssaiRefus() {
@@ -478,12 +478,12 @@ namespace {
 		HBRUSH brosse = reinterpret_cast<HBRUSH>(GetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND));
 		LOGBRUSH lb = {};
 		const int lu = GetObjectW(brosse, sizeof(lb), &lb);
-		const COLORREF attendu = RGB(0x2A, 0x5F, 0x6E);
+		const COLORREF expected = RGB(0x2A, 0x5F, 0x6E);
 		char buf[200];
 		std::snprintf(buf, sizeof(buf), "brosse de classe = 0x%06lX, attendu 0x%06lX (style %lu)",
-					  static_cast<unsigned long>(lb.lbColor), static_cast<unsigned long>(attendu),
+					  static_cast<unsigned long>(lb.lbColor), static_cast<unsigned long>(expected),
 					  static_cast<unsigned long>(lb.lbStyle));
-		Critere("bgColor -> brosse de fond de la classe", lu != 0 && lb.lbStyle == BS_SOLID && lb.lbColor == attendu,
+		Critere("bgColor -> brosse de fond de la classe", lu != 0 && lb.lbStyle == BS_SOLID && lb.lbColor == expected,
 				buf);
 
 		// La fenetre EXISTE : les deux accesseurs doivent dire vrai.
@@ -701,22 +701,22 @@ namespace {
 		// 1. LE CONFINEMENT. GetClipCursor rend le rectangle ECRAN en vigueur ; on
 		//    le compare a notre zone cliente convertie en ecran. Sans appel, il
 		//    rend le bureau entier : le test distingue donc bien les deux etats.
-		RECT avant{};
-		::GetClipCursor(&avant);
+		RECT before{};
+		::GetClipCursor(&before);
 		w.ClipMouseToClient(true);
-		RECT apres{};
-		::GetClipCursor(&apres);
+		RECT after{};
+		::GetClipCursor(&after);
 		RECT cl{};
 		::GetClientRect(hwnd, &cl);
 		POINT o{cl.left, cl.top}, e{cl.right, cl.bottom};
 		::ClientToScreen(hwnd, &o);
 		::ClientToScreen(hwnd, &e);
-		const bool confine = (apres.left == o.x && apres.top == o.y && apres.right == e.x &&
-							  apres.bottom == e.y);
+		const bool confine = (after.left == o.x && after.top == o.y && after.right == e.x &&
+							  after.bottom == e.y);
 		char d1[192];
 		std::snprintf(d1, sizeof(d1), "demande=(%ld,%ld)-(%ld,%ld) systeme=(%ld,%ld)-(%ld,%ld)",
-					  (long)o.x, (long)o.y, (long)e.x, (long)e.y, (long)apres.left,
-					  (long)apres.top, (long)apres.right, (long)apres.bottom);
+					  (long)o.x, (long)o.y, (long)e.x, (long)e.y, (long)after.left,
+					  (long)after.top, (long)after.right, (long)after.bottom);
 		Critere("ClipMouseToClient confine", confine, d1);
 
 		// ⚠️ ET ON RELACHE TOUT DE SUITE. Un banc qui laisserait la souris de
@@ -725,8 +725,8 @@ namespace {
 		w.ClipMouseToClient(false);
 		RECT rendu{};
 		::GetClipCursor(&rendu);
-		const bool relache = (rendu.left == avant.left && rendu.top == avant.top &&
-							  rendu.right == avant.right && rendu.bottom == avant.bottom);
+		const bool relache = (rendu.left == before.left && rendu.top == before.top &&
+							  rendu.right == before.right && rendu.bottom == before.bottom);
 		Critere("ClipMouseToClient relache", relache, "le bureau est rendu tel qu'il etait");
 
 		// 2. LA CAPTURE. GetCapture rend la fenetre du THREAD courant qui capture.
@@ -774,11 +774,11 @@ namespace {
 		const int b0 = JournalCompte("NkWindow::SondeMethodeB");
 
 		// Trois appels sur la MEME cle : un seul message est du.
-		NkWindowRefuserMethode("SondeMethodeA", "sonde", "essai du mecanisme, sans effet reel.");
-		NkWindowRefuserMethode("SondeMethodeA", "sonde", "essai du mecanisme, sans effet reel.");
-		NkWindowRefuserMethode("SondeMethodeA", "sonde", "essai du mecanisme, sans effet reel.");
+		NkWindowRefuseMethod("SondeMethodeA", "sonde", "essai du mecanisme, sans effet reel.");
+		NkWindowRefuseMethod("SondeMethodeA", "sonde", "essai du mecanisme, sans effet reel.");
+		NkWindowRefuseMethod("SondeMethodeA", "sonde", "essai du mecanisme, sans effet reel.");
 		// Une autre cle : elle doit avoir SA ligne.
-		NkWindowRefuserMethode("SondeMethodeB", "sonde", "essai du mecanisme, sans effet reel.");
+		NkWindowRefuseMethod("SondeMethodeB", "sonde", "essai du mecanisme, sans effet reel.");
 
 		NkLog::Instance().Flush();
 		const int a = JournalCompte("NkWindow::SondeMethodeA") - a0;
@@ -808,7 +808,7 @@ namespace {
 	//                                                          contre-epreuve NK_WIN32_MUTATION=agrandi-metriques -> rouge
 	//   (k3) le plein ecran couvre l'ecran DE LA FENETRE et rend a la sortie le rectangle, le style et l'etat d'avant.
 	//                                                          contre-epreuve NK_WIN32_MUTATION=plein-ecran-ancien -> rouge
-	//   (k4) le calcul pur du client agrandi (NkWin32Agrandi.h), barres masquees comprises.
+	//   (k4) le calcul pur du client agrandi (NkWin32Maximized.h), barres masquees comprises.
 	//                                                          contre-epreuve NK_WIN32_MUTATION=agrandi-sans-masquee -> rouge
 	//
 	// ⚠️ RIEN NE SE MONTRE, ET C'EST UNE GARDE, PAS UN ESPOIR. `Maximize()` et `Restore()` sont des `ShowWindow` : ils
@@ -838,14 +838,14 @@ namespace {
 	}
 	bool gKInterrompu = false;
 	// (k0) le temoin de la garde : jamais montree, jamais au premier plan. Rend faux (et cache) sinon.
-	bool TemoinCachee(HWND h, const char *apres) {
+	bool TemoinCachee(HWND h, const char *after) {
 		const bool visible = IsWindowVisible(h) != 0;
 		const bool devant = GetForegroundWindow() == h;
 		if (!visible && !devant)
 			return true;
 		ShowWindow(h, SW_HIDE);
 		char d[200];
-		std::snprintf(d, sizeof(d), "apres %s : visible=%d premier-plan=%d -> cachee, essai K ARRETE", apres, visible ? 1 : 0,
+		std::snprintf(d, sizeof(d), "apres %s : visible=%d premier-plan=%d -> cachee, essai K ARRETE", after, visible ? 1 : 0,
 					  devant ? 1 : 0);
 		Critere("k0 fenetre jamais montree", false, d);
 		gKInterrompu = true;
@@ -919,15 +919,15 @@ namespace {
 	bool MemeRect(const RECT &a, const RECT &b) {
 		return a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom;
 	}
-	void DireRect(char *d, size_t n, const char *quoi, const RECT &a, const RECT &attendu) {
-		std::snprintf(d, n, "%s (%ld,%ld)-(%ld,%ld), attendu (%ld,%ld)-(%ld,%ld)", quoi, a.left, a.top, a.right, a.bottom,
-					  attendu.left, attendu.top, attendu.right, attendu.bottom);
+	void DireRect(char *d, size_t n, const char *what, const RECT &a, const RECT &expected) {
+		std::snprintf(d, n, "%s (%ld,%ld)-(%ld,%ld), attendu (%ld,%ld)-(%ld,%ld)", what, a.left, a.top, a.right, a.bottom,
+					  expected.left, expected.top, expected.right, expected.bottom);
 	}
 	// L'etat AGRANDI pose sans `ShowWindow` : le bit WS_MAXIMIZE (ce que lit IsZoomed, et le dorsal a WM_NCCALCSIZE) et
 	// le rectangle de fenetre que Windows aurait propose. SWP_FRAMECHANGED : le dorsal recalcule la zone client.
-	void PoserAgrandie(HWND h, const RECT &fenetre) {
+	void PoserAgrandie(HWND h, const RECT &window) {
 		SetWindowLongPtrW(h, GWL_STYLE, GetWindowLongPtrW(h, GWL_STYLE) | WS_MAXIMIZE);
-		SetWindowPos(h, nullptr, fenetre.left, fenetre.top, fenetre.right - fenetre.left, fenetre.bottom - fenetre.top,
+		SetWindowPos(h, nullptr, window.left, window.top, window.right - window.left, window.bottom - window.top,
 					 SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 	}
 	RECT Elargi(const RECT &r, int dx, int dy) {
@@ -949,7 +949,7 @@ namespace {
 			HWND h = nullptr;
 			if (!OuvrirFenetreK(w, "K1-agrandir", h))
 				return;
-			const RECT avant = FenetreEcran(h);
+			const RECT before = FenetreEcran(h);
 			w.Maximize();
 			if (!TemoinCachee(h, "Maximize")) {
 				FermerFenetreK(w, h);
@@ -961,9 +961,9 @@ namespace {
 			// (k2c) le VRAI chemin du systeme : le client agrandi est la zone de travail de l'ecran
 			MONITORINFO mi;
 			if (zoome1 && EcranDe(h, mi)) {
-				const RECT attendu = TravailAttendu(mi);
-				DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
-				Critere("k2c ShowWindow agrandi -> zone de travail", MemeRect(ClientEcran(h), attendu), d);
+				const RECT expected = TravailAttendu(mi);
+				DireRect(d, sizeof(d), "client", ClientEcran(h), expected);
+				Critere("k2c ShowWindow agrandi -> zone de travail", MemeRect(ClientEcran(h), expected), d);
 			}
 			w.Maximize();
 			if (!TemoinCachee(h, "Maximize (2e)")) {
@@ -983,8 +983,8 @@ namespace {
 			const bool zoome3 = IsZoomed(h) != 0;
 			std::snprintf(d, sizeof(d), "IsZoomed apres Restore = %s", zoome3 ? "VRAI" : "faux");
 			Critere("k1c Restore -> normale", !zoome3, d);
-			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), avant);
-			Critere("k1d Restore -> la place d'avant", MemeRect(FenetreEcran(h), avant), d);
+			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), before);
+			Critere("k1d Restore -> la place d'avant", MemeRect(FenetreEcran(h), before), d);
 			FermerFenetreK(w, h);
 		}
 
@@ -1000,7 +1000,7 @@ namespace {
 				FermerFenetreK(w, h);
 				return;
 			}
-			const RECT attendu = TravailAttendu(mi);
+			const RECT expected = TravailAttendu(mi);
 			PoserAgrandie(h, Elargi(mi.rcWork, cadreX, cadreY));
 			if (!TemoinCachee(h, "agrandie (cadre du processus)")) {
 				FermerFenetreK(w, h);
@@ -1011,15 +1011,15 @@ namespace {
 				FermerFenetreK(w, h);
 				return;
 			}
-			DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
-			Critere("k2a cadre du processus -> travail", MemeRect(ClientEcran(h), attendu), d);
+			DireRect(d, sizeof(d), "client", ClientEcran(h), expected);
+			Critere("k2a cadre du processus -> travail", MemeRect(ClientEcran(h), expected), d);
 			PoserAgrandie(h, Elargi(mi.rcWork, cadreX + 4, cadreY + 4));
 			if (!TemoinCachee(h, "agrandie (cadre d'un autre ecran)")) {
 				FermerFenetreK(w, h);
 				return;
 			}
-			DireRect(d, sizeof(d), "client", ClientEcran(h), attendu);
-			Critere("k2b cadre d'une autre echelle -> travail", MemeRect(ClientEcran(h), attendu), d);
+			DireRect(d, sizeof(d), "client", ClientEcran(h), expected);
+			Critere("k2b cadre d'une autre echelle -> travail", MemeRect(ClientEcran(h), expected), d);
 			std::printf("  (info) bords masques vus par le dorsal sur cet ecran : 0x%x\n",
 						NkWin32HiddenBorders(mi.rcMonitor, mi.rcWork));
 			SetWindowLongPtrW(h, GWL_STYLE, GetWindowLongPtrW(h, GWL_STYLE) & ~static_cast<LONG_PTR>(WS_MAXIMIZE));
@@ -1038,7 +1038,7 @@ namespace {
 				FermerFenetreK(w, h);
 				return;
 			}
-			const RECT avant = FenetreEcran(h);
+			const RECT before = FenetreEcran(h);
 			const LONG_PTR styleAvant = GetWindowLongPtrW(h, GWL_STYLE);
 			w.SetFullscreen(true);
 			if (!TemoinCachee(h, "SetFullscreen(true)")) {
@@ -1052,8 +1052,8 @@ namespace {
 				FermerFenetreK(w, h);
 				return;
 			}
-			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), avant);
-			Critere("k3b sortie -> le rectangle d'avant", MemeRect(FenetreEcran(h), avant), d);
+			DireRect(d, sizeof(d), "fenetre", FenetreEcran(h), before);
+			Critere("k3b sortie -> le rectangle d'avant", MemeRect(FenetreEcran(h), before), d);
 			const LONG_PTR styleApres = GetWindowLongPtrW(h, GWL_STYLE);
 			std::snprintf(d, sizeof(d), "style 0x%08lx, attendu 0x%08lx", static_cast<unsigned long>(styleApres),
 						  static_cast<unsigned long>(styleAvant));
@@ -1074,7 +1074,7 @@ namespace {
 			FermerFenetreK(w, h);
 		}
 
-		// ── k4 : le calcul pur du client agrandi (NkWin32Agrandi.h), tel que le dorsal l'appelle ──────────────
+		// ── k4 : le calcul pur du client agrandi (NkWin32Maximized.h), tel que le dorsal l'appelle ──────────────
 		{
 			const RECT travail = {0, 0, 1920, 1040};
 			const RECT propose = Elargi(travail, 8, 8);
@@ -1119,10 +1119,10 @@ namespace {
 		wchar_t nomEntree[64] = {};
 		DWORD lu = 0;
 		GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME, nomFil, sizeof(nomFil) - 2, &lu);
-		HDESK entree = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
-		if (entree) {
-			GetUserObjectInformationW(entree, UOI_NAME, nomEntree, sizeof(nomEntree) - 2, &lu);
-			CloseDesktop(entree);
+		HDESK entry = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+		if (entry) {
+			GetUserObjectInformationW(entry, UOI_NAME, nomEntree, sizeof(nomEntree) - 2, &lu);
+			CloseDesktop(entry);
 		}
 		const bool isole = lstrcmpW(nomFil, L"NkWindowSondeK") == 0 && lstrcmpW(nomFil, nomEntree) != 0;
 		char d[200];
@@ -1201,10 +1201,10 @@ namespace {
 	}
 	LRESULT CALLBACK CrochetL(int code, WPARAM wp, LPARAM lp) {
 		if (code == HCBT_CREATEWND && ClasseL(reinterpret_cast<HWND>(wp))) {
-			const WNDPROC avant = reinterpret_cast<WNDPROC>(
+			const WNDPROC before = reinterpret_cast<WNDPROC>(
 				SetWindowLongPtrW(reinterpret_cast<HWND>(wp), GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&ProcGardeL)));
-			if (avant != &ProcGardeL)
-				gProcDorsalL = avant;
+			if (before != &ProcGardeL)
+				gProcDorsalL = before;
 		} else if (code == HCBT_ACTIVATE && ClasseL(reinterpret_cast<HWND>(wp))) {
 			return 1; // jamais activee
 		}
@@ -1220,8 +1220,8 @@ namespace {
 		e.height = h;
 		e.tx = x;
 		e.ty = y;
-		e.tlargeur = l;
-		e.thauteur = h - 40; // la barre des taches en bas
+		e.twidth = l;
+		e.theight = h - 40; // la barre des taches en bas
 		e.main = principal;
 		return e;
 	}
@@ -1231,8 +1231,8 @@ namespace {
 		::snprintf(p.screen, sizeof(p.screen), "%s", e.name);
 		p.ex = e.x;
 		p.ey = e.y;
-		p.elargeur = e.width;
-		p.ehauteur = e.height;
+		p.ewidth = e.width;
+		p.eheight = e.height;
 		p.x = x;
 		p.y = y;
 		p.width = l;
@@ -1241,7 +1241,7 @@ namespace {
 		return p;
 	}
 	bool DansZoneSimulee(const NkPlaceWindow &p, const NkPlaceScreen &e) {
-		return p.x >= e.tx && p.y >= e.ty && p.x + p.width <= e.tx + e.tlargeur && p.y + p.height <= e.ty + e.thauteur;
+		return p.x >= e.tx && p.y >= e.ty && p.x + p.width <= e.tx + e.twidth && p.y + p.height <= e.ty + e.theight;
 	}
 	void DirePlace(char *d, size_t n, const NkPlaceWindow &p, NkPlaceVerdict v) {
 		::snprintf(d, n, "%s : (%d,%d) %dx%d agrandie=%d ecran=%s", NkPlaceVerdictName(v), (int)p.x, (int)p.y, (int)p.width,
@@ -1306,13 +1306,13 @@ namespace {
 			const NkPlaceWindow p = PlaceSimulee(B, -1234, 56, 1600, 900, true);
 			NkPlaceWindow q;
 			const bool lu = NkPlaceRead(NkPlaceWrite(p).CStr(), q);
-			const bool egal = lu && q.x == p.x && q.y == p.y && q.width == p.width && q.height == p.height &&
-							  q.maximized && q.ex == p.ex && q.elargeur == p.elargeur && lstrcmpA(q.screen, p.screen) == 0;
+			const bool equal = lu && q.x == p.x && q.y == p.y && q.width == p.width && q.height == p.height &&
+							  q.maximized && q.ex == p.ex && q.ewidth == p.ewidth && lstrcmpA(q.screen, p.screen) == 0;
 			NkPlaceWindow z;
 			const bool refuse = !NkPlaceRead("version=1\nfenetre=12|abc|3|4\n", z) && !NkPlaceRead("version=2\nfenetre=0|0|800|600\n", z) &&
 								!NkPlaceRead("version=1\nfenetre=0|0|0|600\n", z);
-			::snprintf(d, sizeof(d), "relu %d, egal %d, textes abimes refuses %d", lu ? 1 : 0, egal ? 1 : 0, refuse ? 1 : 0);
-			Critere("l7 texte : aller-retour, abime refuse", egal && refuse, d);
+			::snprintf(d, sizeof(d), "relu %d, egal %d, textes abimes refuses %d", lu ? 1 : 0, equal ? 1 : 0, refuse ? 1 : 0);
+			Critere("l7 texte : aller-retour, abime refuse", equal && refuse, d);
 		}
 	}
 
@@ -1401,7 +1401,7 @@ namespace {
 			p.width = 700;
 			p.height = 500;
 			EcrireFichierPlace(c, p);
-			const NkString avant = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
+			const NkString before = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
 			NkWindow w;
 			HWND h = nullptr;
 			if (!OuvrirL(w, c, h))
@@ -1410,11 +1410,11 @@ namespace {
 			const NkPlaceVerdict v = NkPlaceLastVerdict();
 			SetWindowPos(h, nullptr, travail.left + 10, travail.top + 10, 900, 700, SWP_NOZORDER | SWP_NOACTIVATE);
 			w.Close();
-			const NkString apres = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
-			const bool prise = r.left == p.x && r.top == p.y;
-			::snprintf(d, sizeof(d), "verdict %s, place prise %d, fichier inchange %d", NkPlaceVerdictName(v), prise ? 1 : 0,
-					   avant == apres ? 1 : 0);
-			Critere("l15 --taille= -> place ni lue ni ecrite", v == NkPlaceVerdict::NK_PLACE_NONE && !prise && avant == apres, d);
+			const NkString after = NkFile::ReadAllText(NkPath(NkPlacePath(c)));
+			const bool grab = r.left == p.x && r.top == p.y;
+			::snprintf(d, sizeof(d), "verdict %s, place prise %d, fichier inchange %d", NkPlaceVerdictName(v), grab ? 1 : 0,
+					   before == after ? 1 : 0);
+			Critere("l15 --taille= -> place ni lue ni ecrite", v == NkPlaceVerdict::NK_PLACE_NONE && !grab && before == after, d);
 			return;
 		}
 		// (l8) UNE SONDE N'ECRIT RIEN CHEZ L'UTILISATEUR : sans NK_PLACE_DOSSIER, sous NK_FENETRE_CACHEE
@@ -1423,7 +1423,7 @@ namespace {
 			(void)env::SetEnvVar("NK_FENETRE_CACHEE", "1");
 			const NkWindowConfig c = ConfigL("NkSondePlaceU");
 			const NkString cheminUtilisateur = NkPlacePath(c);
-			const bool avant = NkFile::Exists(cheminUtilisateur.CStr());
+			const bool before = NkFile::Exists(cheminUtilisateur.CStr());
 			const char *raison = nullptr;
 			const bool autorisee = NkPlaceAllowed(c, &raison);
 			NkWindow w;
@@ -1432,10 +1432,10 @@ namespace {
 				return;
 			SetWindowPos(h, nullptr, travail.left + 60, travail.top + 60, 700, 500, SWP_NOZORDER | SWP_NOACTIVATE);
 			w.Close();
-			const bool apres = NkFile::Exists(cheminUtilisateur.CStr());
+			const bool after = NkFile::Exists(cheminUtilisateur.CStr());
 			::snprintf(d, sizeof(d), "autorisee %d (%s) ; %s : avant %d, apres %d", autorisee ? 1 : 0, raison ? raison : "?",
-					   cheminUtilisateur.CStr(), avant ? 1 : 0, apres ? 1 : 0);
-			Critere("l8 sonde -> rien chez l'utilisateur", !autorisee && !avant && !apres, d);
+					   cheminUtilisateur.CStr(), before ? 1 : 0, after ? 1 : 0);
+			Critere("l8 sonde -> rien chez l'utilisateur", !autorisee && !before && !after, d);
 			(void)env::SetEnvVar("NK_PLACE_DOSSIER", dossierBanc);
 		}
 		// (l9) RETENUE A LA FERMETURE, RENDUE A L'OUVERTURE
@@ -1513,8 +1513,8 @@ namespace {
 			::snprintf(p.screen, sizeof(p.screen), "%s", "\\\\.\\NK_ECRAN_FANTOME");
 			p.ex = -50000;
 			p.ey = -50000;
-			p.elargeur = 1920;
-			p.ehauteur = 1080;
+			p.ewidth = 1920;
+			p.eheight = 1080;
 			p.x = -49800;
 			p.y = -49700;
 			p.width = 800;
@@ -1593,11 +1593,11 @@ namespace {
 			w.SetSize(500u, 300u);
 			NkPlaceReturnGeneric(w, c);
 			const auto pos = w.GetPosition();
-			const auto taille = w.GetSize();
+			const auto size = w.GetSize();
 			::snprintf(d, sizeof(d), "%s : (%d,%d) client %ux%u, attendu (%d,%d) 720x450", NkPlaceVerdictName(NkPlaceLastVerdict()),
-					   (int)(int32)pos.x, (int)(int32)pos.y, (unsigned)taille.x, (unsigned)taille.y, (int)px, (int)py);
+					   (int)(int32)pos.x, (int)(int32)pos.y, (unsigned)size.x, (unsigned)size.y, (int)px, (int)py);
 			Critere("l14 voie generique : retenir puis rendre",
-					(int32)pos.x == px && (int32)pos.y == py && taille.x == 720u && taille.y == 450u && CacheeL(h), d);
+					(int32)pos.x == px && (int32)pos.y == py && size.x == 720u && size.y == 450u && CacheeL(h), d);
 			w.Close();
 		}
 	}
@@ -1613,10 +1613,10 @@ namespace {
 		wchar_t nomEntree[64] = {};
 		DWORD lu = 0;
 		GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME, nomFil, sizeof(nomFil) - 2, &lu);
-		HDESK entree = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
-		if (entree) {
-			GetUserObjectInformationW(entree, UOI_NAME, nomEntree, sizeof(nomEntree) - 2, &lu);
-			CloseDesktop(entree);
+		HDESK entry = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+		if (entry) {
+			GetUserObjectInformationW(entry, UOI_NAME, nomEntree, sizeof(nomEntree) - 2, &lu);
+			CloseDesktop(entry);
 		}
 		const bool isole = lstrcmpW(nomFil, L"NkWindowSondeL") == 0 && lstrcmpW(nomFil, nomEntree) != 0;
 		char d[200];
@@ -1631,29 +1631,29 @@ namespace {
 		}
 		char temp[MAX_PATH] = {};
 		GetTempPathA(MAX_PATH, temp);
-		char dossier[MAX_PATH + 64] = {};
-		::snprintf(dossier, sizeof(dossier), "%snk_place_banc_%lu", temp, GetCurrentProcessId());
-		CreateDirectoryA(dossier, nullptr);
-		(void)env::SetEnvVar("NK_PLACE_DOSSIER", dossier);
-		EssaiPlaceWin32(dossier);
+		char folder[MAX_PATH + 64] = {};
+		::snprintf(folder, sizeof(folder), "%snk_place_banc_%lu", temp, GetCurrentProcessId());
+		CreateDirectoryA(folder, nullptr);
+		(void)env::SetEnvVar("NK_PLACE_DOSSIER", folder);
+		EssaiPlaceWin32(folder);
 		UnhookWindowsHookEx(gCrochetL);
 		gCrochetL = nullptr;
 		::snprintf(d, sizeof(d), "%d affichage(s) demande(s) retire(s) par la garde", gMontreesL);
 		Critere("l0 aucune fenetre montree", true, d);
 		// le menage : le dossier du banc, ses fichiers .place
 		char motif[MAX_PATH + 80] = {};
-		::snprintf(motif, sizeof(motif), "%s\\*.place", dossier);
+		::snprintf(motif, sizeof(motif), "%s\\*.place", folder);
 		WIN32_FIND_DATAA f{};
 		HANDLE t = FindFirstFileA(motif, &f);
 		if (t != INVALID_HANDLE_VALUE) {
 			do {
 				char fichier[MAX_PATH * 2] = {};
-				::snprintf(fichier, sizeof(fichier), "%s\\%s", dossier, f.cFileName);
+				::snprintf(fichier, sizeof(fichier), "%s\\%s", folder, f.cFileName);
 				DeleteFileA(fichier);
 			} while (FindNextFileA(t, &f));
 			FindClose(t);
 		}
-		RemoveDirectoryA(dossier);
+		RemoveDirectoryA(folder);
 		return 0;
 	}
 	void EssaiPlace() {

@@ -27,7 +27,7 @@
 #include <android_native_app_glue.h>
 #include <jni.h>
 
-#include "NKWindow/Core/NkSurfaceReduite.h" // (16/12/2026, nkora-vitesse-10)
+#include "NKWindow/Core/NkReducedSurface.h" // (16/12/2026, nkora-vitesse-10)
 
 namespace nkentseu {
 	using namespace math;
@@ -169,14 +169,14 @@ namespace nkentseu {
 	// une classe Java qu'on ne peut pas sous-classer sans dex. On passe donc
 	// par `ANativeActivity_setWindowFlags`, qui fait exactement cela depuis le
 	// natif -- c'est la fonction que le NDK expose pour ce cas precis.
-	bool NkAndroidGarderEcranAllume(android_app *app, bool actif) {
+	bool NkAndroidKeepScreenOn(android_app *app, bool active) {
 		if (!app || !app->activity) {
 			return false;
 		}
 		const uint32 kKeepScreenOn = 0x00000080u; // AWINDOW_FLAG_KEEP_SCREEN_ON
-		ANativeActivity_setWindowFlags(app->activity, actif ? kKeepScreenOn : 0u,
-									   actif ? 0u : kKeepScreenOn);
-		logger.Infof("[NkAndroidWindow] ecran maintenu allume : %s\n", actif ? "oui" : "non");
+		ANativeActivity_setWindowFlags(app->activity, active ? kKeepScreenOn : 0u,
+									   active ? 0u : kKeepScreenOn);
+		logger.Infof("[NkAndroidWindow] ecran maintenu allume : %s\n", active ? "oui" : "non");
 		return true;
 	}
 
@@ -203,7 +203,7 @@ namespace nkentseu {
 		return true;
 	}
 
-	bool NkAndroidEpinglerEcran(android_app *app, bool actif) {
+	bool NkAndroidPinScreen(android_app *app, bool active) {
 		if (!app || !app->activity || !app->activity->clazz) {
 			return false;
 		}
@@ -216,7 +216,7 @@ namespace nkentseu {
 		jobject activity = app->activity->clazz;
 		jclass cls = env->GetObjectClass(activity);
 		if (cls) {
-			jmethodID m = env->GetMethodID(cls, actif ? "startLockTask" : "stopLockTask", "()V");
+			jmethodID m = env->GetMethodID(cls, active ? "startLockTask" : "stopLockTask", "()V");
 			if (m) {
 				env->CallVoidMethod(activity, m);
 				ok = !env->ExceptionCheck();
@@ -227,7 +227,7 @@ namespace nkentseu {
 			env->DeleteLocalRef(cls);
 		}
 		NkAndroidReleaseJniEnv(app, attached);
-		logger.Infof("[NkAndroidWindow] epinglage d'ecran %s : %s\n", actif ? "demande" : "leve",
+		logger.Infof("[NkAndroidWindow] epinglage d'ecran %s : %s\n", active ? "demande" : "leve",
 					 ok ? "accepte" : "REFUSE");
 		return ok;
 	}
@@ -247,9 +247,9 @@ namespace nkentseu {
 	// 📌 `isInteractive` existe depuis l'API 20 ; avant, c'etait `isScreenOn`.
 	// On essaie la recente, puis l'ancienne : un repli qui CHANGE de methode,
 	// pas un repli qui invente une reponse.
-	bool NkAndroidEcranAllume(android_app *app, bool *hors_service) {
-		if (hors_service) {
-			*hors_service = true; // on ne sait pas, jusqu'a preuve du contraire
+	bool NkAndroidScreenOn(android_app *app, bool *out_of_service) {
+		if (out_of_service) {
+			*out_of_service = true; // on ne sait pas, jusqu'a preuve du contraire
 		}
 		if (!app || !app->activity || !app->activity->clazz) {
 			return true;
@@ -259,15 +259,15 @@ namespace nkentseu {
 		if (!NkAndroidAcquireJniEnv(app, &env, &attached)) {
 			return true;
 		}
-		bool allume = true;
+		bool on = true;
 		jobject activity = app->activity->clazz;
 		jclass actClass = env->GetObjectClass(activity);
 		if (actClass) {
 			jmethodID getSvc = env->GetMethodID(actClass, "getSystemService",
 												"(Ljava/lang/String;)Ljava/lang/Object;");
 			if (getSvc) {
-				jstring nom = env->NewStringUTF("power");
-				jobject pm = env->CallObjectMethod(activity, getSvc, nom);
+				jstring name = env->NewStringUTF("power");
+				jobject pm = env->CallObjectMethod(activity, getSvc, name);
 				if (pm && !env->ExceptionCheck()) {
 					jclass pmClass = env->GetObjectClass(pm);
 					jmethodID m = env->GetMethodID(pmClass, "isInteractive", "()Z");
@@ -280,15 +280,15 @@ namespace nkentseu {
 						}
 					}
 					if (m) {
-						allume = (env->CallBooleanMethod(pm, m) == JNI_TRUE);
-						if (!env->ExceptionCheck() && hors_service) {
-							*hors_service = false; // la reponse est REELLE
+						on = (env->CallBooleanMethod(pm, m) == JNI_TRUE);
+						if (!env->ExceptionCheck() && out_of_service) {
+							*out_of_service = false; // la reponse est REELLE
 						}
 					}
 					env->DeleteLocalRef(pmClass);
 					env->DeleteLocalRef(pm);
 				}
-				env->DeleteLocalRef(nom);
+				env->DeleteLocalRef(name);
 			}
 			if (env->ExceptionCheck()) {
 				env->ExceptionClear();
@@ -296,7 +296,7 @@ namespace nkentseu {
 			env->DeleteLocalRef(actClass);
 		}
 		NkAndroidReleaseJniEnv(app, attached);
-		return allume;
+		return on;
 	}
 
 	// =========================================================================
@@ -497,16 +497,16 @@ namespace nkentseu {
 	static bool NkAndroidMutationZoneSureStable() {
 		static int32 cache = -1;
 		if (cache < 0) {
-			char valeur[PROP_VALUE_MAX] = {0};
-			const int lu = __system_property_get("debug.nkwindow.mutation", valeur);
-			const char *attendu = "zone-sure-stable";
-			int32 egal = lu > 0 ? 1 : 0;
-			for (int32 i = 0; egal == 1 && (attendu[i] != '\0' || valeur[i] != '\0'); ++i) {
-				if (attendu[i] != valeur[i]) {
-					egal = 0;
+			char value[PROP_VALUE_MAX] = {0};
+			const int lu = __system_property_get("debug.nkwindow.mutation", value);
+			const char *expected = "zone-sure-stable";
+			int32 equal = lu > 0 ? 1 : 0;
+			for (int32 i = 0; equal == 1 && (expected[i] != '\0' || value[i] != '\0'); ++i) {
+				if (expected[i] != value[i]) {
+					equal = 0;
 				}
 			}
-			cache = egal;
+			cache = equal;
 		}
 		return cache == 1;
 	}
@@ -514,7 +514,7 @@ namespace nkentseu {
 	/// (15/12/2026, nkora-demarrage-3) API 30 et plus : les retraits des barres VISIBLES seulement,
 	/// WindowInsets.getInsets(WindowInsets.Type.systemBars()) (une barre cachée compte 0). Faux si l'appel échoue (l'appelant
 	/// reprend alors getSystemWindowInset*).
-	static bool NkAndroidBarresVisibles(JNIEnv *env, jobject insetsObj, jclass insetsClass, NkSafeAreaInsets &barres) {
+	static bool NkAndroidVisibleBars(JNIEnv *env, jobject insetsObj, jclass insetsClass, NkSafeAreaInsets &bars) {
 		jclass typeClass = env->FindClass("android/view/WindowInsets$Type");
 		if (!typeClass || env->ExceptionCheck()) {
 			env->ExceptionClear();
@@ -526,7 +526,7 @@ namespace nkentseu {
 			env->DeleteLocalRef(typeClass);
 			return false;
 		}
-		const jint masque = env->CallStaticIntMethod(typeClass, systemBars);
+		const jint mask = env->CallStaticIntMethod(typeClass, systemBars);
 		env->DeleteLocalRef(typeClass);
 		if (env->ExceptionCheck()) {
 			env->ExceptionClear();
@@ -537,35 +537,35 @@ namespace nkentseu {
 			env->ExceptionClear();
 			return false;
 		}
-		jobject retraits = env->CallObjectMethod(insetsObj, getInsets, masque);
-		if (!retraits || env->ExceptionCheck()) {
+		jobject insets = env->CallObjectMethod(insetsObj, getInsets, mask);
+		if (!insets || env->ExceptionCheck()) {
 			env->ExceptionClear();
 			return false;
 		}
-		jclass retraitsClass = env->GetObjectClass(retraits);
-		bool ok = retraitsClass != nullptr;
+		jclass insetsClass = env->GetObjectClass(insets);
+		bool ok = insetsClass != nullptr;
 		if (ok) {
-			const jfieldID haut = env->GetFieldID(retraitsClass, "top", "I");
-			const jfieldID bas = env->GetFieldID(retraitsClass, "bottom", "I");
-			const jfieldID gauche = env->GetFieldID(retraitsClass, "left", "I");
-			const jfieldID droite = env->GetFieldID(retraitsClass, "right", "I");
-			ok = haut && bas && gauche && droite && !env->ExceptionCheck();
+			const jfieldID top = env->GetFieldID(insetsClass, "top", "I");
+			const jfieldID bottom = env->GetFieldID(insetsClass, "bottom", "I");
+			const jfieldID left = env->GetFieldID(insetsClass, "left", "I");
+			const jfieldID right = env->GetFieldID(insetsClass, "right", "I");
+			ok = top && bottom && left && right && !env->ExceptionCheck();
 			if (ok) {
-				barres.top = static_cast<float>(env->GetIntField(retraits, haut));
-				barres.bottom = static_cast<float>(env->GetIntField(retraits, bas));
-				barres.left = static_cast<float>(env->GetIntField(retraits, gauche));
-				barres.right = static_cast<float>(env->GetIntField(retraits, droite));
+				bars.top = static_cast<float>(env->GetIntField(insets, top));
+				bars.bottom = static_cast<float>(env->GetIntField(insets, bottom));
+				bars.left = static_cast<float>(env->GetIntField(insets, left));
+				bars.right = static_cast<float>(env->GetIntField(insets, right));
 			}
 			env->ExceptionClear();
-			env->DeleteLocalRef(retraitsClass);
+			env->DeleteLocalRef(insetsClass);
 		}
-		env->DeleteLocalRef(retraits);
+		env->DeleteLocalRef(insets);
 		return ok;
 	}
 
 	/// (15/12/2026, nkora-demarrage-3) Avant l'API 30 : les drapeaux de l'interface système de la fenêtre
 	/// (View.getWindowSystemUiVisibility) ; 0 si l'appel échoue (rien n'est retiré des retraits lus).
-	static int32 NkAndroidVisibiliteSysteme(JNIEnv *env, jobject decorView) {
+	static int32 NkAndroidSystemVisibility(JNIEnv *env, jobject decorView) {
 		if (!decorView) {
 			return 0;
 		}
@@ -573,13 +573,13 @@ namespace nkentseu {
 		if (!viewClass) {
 			return 0;
 		}
-		jmethodID lire = env->GetMethodID(viewClass, "getWindowSystemUiVisibility", "()I");
+		jmethodID read = env->GetMethodID(viewClass, "getWindowSystemUiVisibility", "()I");
 		env->DeleteLocalRef(viewClass);
-		if (!lire || env->ExceptionCheck()) {
+		if (!read || env->ExceptionCheck()) {
 			env->ExceptionClear();
 			return 0;
 		}
-		const jint vis = env->CallIntMethod(decorView, lire);
+		const jint vis = env->CallIntMethod(decorView, read);
 		if (env->ExceptionCheck()) {
 			env->ExceptionClear();
 			return 0;
@@ -615,8 +615,8 @@ namespace nkentseu {
 		// (15/12/2026, nkora-demarrage-3) lus dans la boucle, tracés après elle (voir « LA TRACE DE LA ZONE SURE »)
 		const int32 api = app->activity->sdkVersion;
 		const bool stable = NkAndroidMutationZoneSureStable();
-		NkSafeAreaInsets barres{};
-		NkSafeAreaInsets decoupe{};
+		NkSafeAreaInsets bars{};
+		NkSafeAreaInsets cutoutInsets{};
 
 		do {
 			jmethodID getWindow = env->GetMethodID(actClass, "getWindow", "()Landroid/view/Window;");
@@ -696,34 +696,34 @@ namespace nkentseu {
 			// debug.nkwindow.mutation zone-sure-stable` (les retraits stables, getStableInset* : le défaut du téléphone).
 			// Avant :
 			//   window.mData.mSafeArea.top = getInset("getSystemWindowInsetTop");   (de même bottom, left, right)
-			bool lues = false;
+			bool read = false;
 			if (stable) {
-				barres.top = getInset("getStableInsetTop");
-				barres.bottom = getInset("getStableInsetBottom");
-				barres.left = getInset("getStableInsetLeft");
-				barres.right = getInset("getStableInsetRight");
-				lues = true;
+				bars.top = getInset("getStableInsetTop");
+				bars.bottom = getInset("getStableInsetBottom");
+				bars.left = getInset("getStableInsetLeft");
+				bars.right = getInset("getStableInsetRight");
+				read = true;
 			} else if (api >= 30) {
-				lues = NkAndroidBarresVisibles(env, insetsObj, insetsClass, barres);
+				read = NkAndroidVisibleBars(env, insetsObj, insetsClass, bars);
 			}
-			if (!lues) {
-				barres.top = getInset("getSystemWindowInsetTop");
-				barres.bottom = getInset("getSystemWindowInsetBottom");
-				barres.left = getInset("getSystemWindowInsetLeft");
-				barres.right = getInset("getSystemWindowInsetRight");
+			if (!read) {
+				bars.top = getInset("getSystemWindowInsetTop");
+				bars.bottom = getInset("getSystemWindowInsetBottom");
+				bars.left = getInset("getSystemWindowInsetLeft");
+				bars.right = getInset("getSystemWindowInsetRight");
 				if (!stable) {
-					const int32 vis = NkAndroidVisibiliteSysteme(env, decorView);
+					const int32 vis = NkAndroidSystemVisibility(env, decorView);
 					if ((vis & 4) != 0) { // SYSTEM_UI_FLAG_FULLSCREEN : la barre d'état est cachée
-						barres.top = 0.0f;
+						bars.top = 0.0f;
 					}
 					if ((vis & 2) != 0) { // SYSTEM_UI_FLAG_HIDE_NAVIGATION : la barre de navigation est cachée
-						barres.bottom = 0.0f;
-						barres.left = 0.0f;
-						barres.right = 0.0f;
+						bars.bottom = 0.0f;
+						bars.left = 0.0f;
+						bars.right = 0.0f;
 					}
 				}
 			}
-			window.mData.mSafeArea = barres;
+			window.mData.mSafeArea = bars;
 
 			// (02/12/2026, unkeny-suite-11) L'image sous la decoupe (cutoutShortEdges) : la zone sure dit OU est la
 			// decoupe (DisplayCutout.getSafeInset*, API 28+), pour que l'interface l'evite. Le plus grand des deux
@@ -744,7 +744,7 @@ namespace nkentseu {
 				}
 				jclass cutoutClass = env->GetObjectClass(cutout);
 				if (cutoutClass) {
-					auto lireDecoupe = [&](const char *methodName) -> float {
+					auto readCutout = [&](const char *methodName) -> float {
 						jmethodID method = env->GetMethodID(cutoutClass, methodName, "()I");
 						if (!method || env->ExceptionCheck()) {
 							env->ExceptionClear();
@@ -757,14 +757,14 @@ namespace nkentseu {
 						}
 						return static_cast<float>(value);
 					};
-					const float t = lireDecoupe("getSafeInsetTop");
-					const float b = lireDecoupe("getSafeInsetBottom");
-					const float l = lireDecoupe("getSafeInsetLeft");
-					const float r = lireDecoupe("getSafeInsetRight");
-					decoupe.top = t; // (nkora-demarrage-3) pour la trace de la zone sure (plus bas)
-					decoupe.bottom = b;
-					decoupe.left = l;
-					decoupe.right = r;
+					const float t = readCutout("getSafeInsetTop");
+					const float b = readCutout("getSafeInsetBottom");
+					const float l = readCutout("getSafeInsetLeft");
+					const float r = readCutout("getSafeInsetRight");
+					cutoutInsets.top = t; // (nkora-demarrage-3) pour la trace de la zone sure (plus bas)
+					cutoutInsets.bottom = b;
+					cutoutInsets.left = l;
+					cutoutInsets.right = r;
 					window.mData.mSafeArea.top = t > window.mData.mSafeArea.top ? t : window.mData.mSafeArea.top;
 					window.mData.mSafeArea.bottom = b > window.mData.mSafeArea.bottom ? b : window.mData.mSafeArea.bottom;
 					window.mData.mSafeArea.left = l > window.mData.mSafeArea.left ? l : window.mData.mSafeArea.left;
@@ -783,15 +783,15 @@ namespace nkentseu {
 		}
 		// (15/12/2026, nkora-demarrage-3) LA TRACE DE LA ZONE SURE (logcat, étiquette NkSortie : celle que lisent les bancs de
 		// l'émulateur ; le journal général se tait après le démarrage d'une APK d'expédition), à chaque changement seulement.
-		static NkSafeAreaInsets sDite{-1.0f, -1.0f, -1.0f, -1.0f};
+		static NkSafeAreaInsets sReported{-1.0f, -1.0f, -1.0f, -1.0f};
 		const NkSafeAreaInsets &z = window.mData.mSafeArea;
-		if (z.top != sDite.top || z.bottom != sDite.bottom || z.left != sDite.left || z.right != sDite.right) {
-			sDite = z;
+		if (z.top != sReported.top || z.bottom != sReported.bottom || z.left != sReported.left || z.right != sReported.right) {
+			sReported = z;
 			__android_log_print(ANDROID_LOG_INFO, "NkSortie",
 								"[NKWindow] zone sure lue : haut %d bas %d gauche %d droite %d (barres %d/%d, decoupe %d/%d, api %d, %s)",
 								static_cast<int>(z.top), static_cast<int>(z.bottom), static_cast<int>(z.left), static_cast<int>(z.right),
-								static_cast<int>(barres.top), static_cast<int>(barres.bottom), static_cast<int>(decoupe.top),
-								static_cast<int>(decoupe.bottom), static_cast<int>(api), stable ? "MUTATION zone-sure-stable" : "barres visibles");
+								static_cast<int>(bars.top), static_cast<int>(bars.bottom), static_cast<int>(cutoutInsets.top),
+								static_cast<int>(cutoutInsets.bottom), static_cast<int>(api), stable ? "MUTATION zone-sure-stable" : "barres visibles");
 		}
 
 		if (insetsClass) {
@@ -836,11 +836,11 @@ namespace nkentseu {
 				}
 				// (06/12/2026, mobile-suite-2) NkWindowConfig::orientationBothSides : les deux sens (6 SENSOR_LANDSCAPE,
 				// 7 SENSOR_PORTRAIT) ; faux par defaut : un seul sens, comme avant.
-				const bool deuxSens = window.ConfigData().orientationBothSides;
+				const bool bothDirections = window.ConfigData().orientationBothSides;
 				if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT) {
-					requested = deuxSens ? 7 : 1; // SCREEN_ORIENTATION_SENSOR_PORTRAIT : SCREEN_ORIENTATION_PORTRAIT
+					requested = bothDirections ? 7 : 1; // SCREEN_ORIENTATION_SENSOR_PORTRAIT : SCREEN_ORIENTATION_PORTRAIT
 				} else if (orientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE) {
-					requested = deuxSens ? 6 : 0; // SCREEN_ORIENTATION_SENSOR_LANDSCAPE : SCREEN_ORIENTATION_LANDSCAPE
+					requested = bothDirections ? 6 : 0; // SCREEN_ORIENTATION_SENSOR_LANDSCAPE : SCREEN_ORIENTATION_LANDSCAPE
 				}
 
 				env->CallVoidMethod(activity, setRequestedOrientation, requested);
@@ -868,10 +868,10 @@ namespace nkentseu {
 	//    enveloppe celui du focus (celui de la colle d'abord, puis le notre), et la decoupe se pose
 	//    a chaque prise de focus (idempotent : rien ne bouge si le mode y est deja).
 	static void (*sNkGlueOnWindowFocusChanged)(ANativeActivity *, int) = nullptr;
-	static volatile bool sNkDecoupeDemandee = false;
-	static volatile bool sNkDecoupePosee = false;
+	static volatile bool sNkCutoutRequested = false;
+	static volatile bool sNkCutoutPlaced = false;
 	// (10/12/2026, nkora-unkeny-14) LA COURSE AU PREMIER FOCUS. Constat (NKORA, emulateur Pixel 6, APK 6) : le premier
-	// focus (20:33:04.460) arrive AVANT la creation de NkWindow (~04.54), qui appelle NkAndroidDemanderDecoupe. Le rappel
+	// focus (20:33:04.460) arrive AVANT la creation de NkWindow (~04.54), qui appelle NkAndroidRequestCutout. Le rappel
 	// enveloppe n'existe pas encore au seul focus de la vie de l'activite : SHORT_EDGES n'est JAMAIS pose (dumpsys : pas de
 	// cutoutMode ; frame [0,128][1080,2400]) et les 128 lignes du haut restent noires. Seule une sortie puis un retour
 	// (nouveau focus) la posait. Regle : la demande enveloppe AUSSI les rappels du fil de l'interface qui suivent la
@@ -880,11 +880,11 @@ namespace nkentseu {
 	// (balise NkSortie) : « [NKWindow] decoupe posee (SHORT_EDGES) par <rappel> », pour les bancs (juger_emu.sh).
 	static void (*sNkGlueOnContentRectChanged)(ANativeActivity *, const ARect *) = nullptr;
 	static void (*sNkGlueOnNativeWindowResized)(ANativeActivity *, ANativeWindow *) = nullptr;
-	static volatile bool sNkDecoupeTracee = false;
+	static volatile bool sNkCutoutTraced = false;
 
 	/// Pose LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES (1) sur la fenetre de `activity`. `env` : celui du fil de
 	/// l'interface (activity->env). API < 28 : le champ n'existe pas, l'erreur est effacee, rien ne change.
-	static bool NkAndroidPoserDecoupeSurFilUi(ANativeActivity *activity, JNIEnv *env) {
+	static bool NkAndroidSetCutoutOnUiThread(ANativeActivity *activity, JNIEnv *env) {
 		if (!activity || !activity->clazz || !env) {
 			return false;
 		}
@@ -971,34 +971,34 @@ namespace nkentseu {
 		if (sNkGlueOnWindowFocusChanged) {
 			sNkGlueOnWindowFocusChanged(activity, hasFocus);
 		}
-		if (hasFocus && sNkDecoupeDemandee && activity) {
-			const bool ok = NkAndroidPoserDecoupeSurFilUi(activity, activity->env);
+		if (hasFocus && sNkCutoutRequested && activity) {
+			const bool ok = NkAndroidSetCutoutOnUiThread(activity, activity->env);
 			// (10/12/2026, nkora-unkeny-14) la meme trace logcat que les autres rappels (bancs de l'emulateur).
-			if (ok && !sNkDecoupeTracee) {
-				sNkDecoupeTracee = true;
+			if (ok && !sNkCutoutTraced) {
+				sNkCutoutTraced = true;
 				__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] decoupe posee (SHORT_EDGES) par %s",
 									"onWindowFocusChanged");
 			}
-			if (ok && !sNkDecoupePosee) {
+			if (ok && !sNkCutoutPlaced) {
 				logger.Info("[NKWindow] decoupe : l'image s'etend sous la decoupe des bords courts (SHORT_EDGES)");
-			} else if (!ok && !sNkDecoupePosee) {
+			} else if (!ok && !sNkCutoutPlaced) {
 				logger.Warn("[NKWindow] decoupe : SHORT_EDGES refuse (Android < 9, ou fenetre absente) ; la bande "
 							"noire du mode DEFAULT reste");
 			}
-			sNkDecoupePosee = true;
+			sNkCutoutPlaced = true;
 		}
 	}
 
 	/// (10/12/2026, nkora-unkeny-14) Pose la decoupe si elle est demandee et pas encore en place, sur le fil de
 	/// l'interface (appelee par les rappels enveloppes ci-dessous). Idempotente : une fois le mode a 1,
-	/// NkAndroidPoserDecoupeSurFilUi ne relance aucune mise en page. Un refus est retente au rappel suivant.
-	static void NkAndroidPoserDecoupeSiDemandee(ANativeActivity *activity, const char *ou) {
-		if (!sNkDecoupeDemandee || !activity || sNkDecoupeTracee) {
+	/// NkAndroidSetCutoutOnUiThread ne relance aucune mise en page. Un refus est retente au rappel suivant.
+	static void NkAndroidSetCutoutIfRequested(ANativeActivity *activity, const char *ou) {
+		if (!sNkCutoutRequested || !activity || sNkCutoutTraced) {
 			return;
 		}
-		if (NkAndroidPoserDecoupeSurFilUi(activity, activity->env)) {
-			sNkDecoupeTracee = true;
-			sNkDecoupePosee = true;
+		if (NkAndroidSetCutoutOnUiThread(activity, activity->env)) {
+			sNkCutoutTraced = true;
+			sNkCutoutPlaced = true;
 			__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] decoupe posee (SHORT_EDGES) par %s", ou);
 		}
 	}
@@ -1009,7 +1009,7 @@ namespace nkentseu {
 		if (sNkGlueOnContentRectChanged) {
 			sNkGlueOnContentRectChanged(activity, rect);
 		}
-		NkAndroidPoserDecoupeSiDemandee(activity, "onContentRectChanged");
+		NkAndroidSetCutoutIfRequested(activity, "onContentRectChanged");
 	}
 
 	/// (10/12/2026, nkora-unkeny-14) La fenetre native redimensionnee, ENVELOPPEE : la colle d'abord
@@ -1018,18 +1018,18 @@ namespace nkentseu {
 		if (sNkGlueOnNativeWindowResized) {
 			sNkGlueOnNativeWindowResized(activity, window);
 		}
-		NkAndroidPoserDecoupeSiDemandee(activity, "onNativeWindowResized");
+		NkAndroidSetCutoutIfRequested(activity, "onNativeWindowResized");
 	}
 
 	/// Demande la decoupe SHORT_EDGES : enveloppe le rappel du focus (une seule fois). Appelee sur le fil du jeu, a
 	/// la creation de la fenetre ; la pose elle-meme a lieu sur le fil de l'interface, a la prise de focus.
 	/// (10/12/2026, nkora-unkeny-14) ET au premier rectangle de contenu ou redimensionnement qui suit : le premier focus
 	/// peut etre deja passe (voir « LA COURSE AU PREMIER FOCUS » plus haut).
-	static void NkAndroidDemanderDecoupe(android_app *app) {
+	static void NkAndroidRequestCutout(android_app *app) {
 		if (!app || !app->activity || !app->activity->callbacks) {
 			return;
 		}
-		sNkDecoupeDemandee = true;
+		sNkCutoutRequested = true;
 		ANativeActivityCallbacks *cb = app->activity->callbacks;
 		if (cb->onWindowFocusChanged != &NkAndroidOnWindowFocusChangedUi) {
 			sNkGlueOnWindowFocusChanged = cb->onWindowFocusChanged;
@@ -1055,12 +1055,12 @@ namespace nkentseu {
 	/// (or1, 15:43) `largeur`/`hauteur` (facultatifs) : la taille de l'ecran DANS SA ROTATION (Display.getRealSize),
 	/// fraiche en meme temps que l'angle. app->config, elle, est encore l'ancienne a APP_CMD_WINDOW_RESIZED : la
 	/// forme lue la disait « paysage » juste apres le passage en portrait. 0 si la lecture echoue.
-	static int32 NkAndroidLireRotationDeg(android_app *app, int32 *largeur = nullptr, int32 *hauteur = nullptr) {
-		if (largeur) {
-			*largeur = 0;
+	static int32 NkAndroidReadRotationDeg(android_app *app, int32 *width = nullptr, int32 *height = nullptr) {
+		if (width) {
+			*width = 0;
 		}
-		if (hauteur) {
-			*hauteur = 0;
+		if (height) {
+			*height = 0;
 		}
 		if (!app || !app->activity || !app->activity->clazz) {
 			return -1;
@@ -1121,7 +1121,7 @@ namespace nkentseu {
 			}
 			deg = static_cast<int32>(((4 - (r & 3)) & 3) * 90);
 			// La taille de l'ecran dans sa rotation : Display.getRealSize(Point) (API 17+).
-			if (largeur || hauteur) {
+			if (width || height) {
 				jclass pointClass = env->FindClass("android/graphics/Point");
 				if (!pointClass || env->ExceptionCheck()) {
 					env->ExceptionClear();
@@ -1140,11 +1140,11 @@ namespace nkentseu {
 				if (point && !env->ExceptionCheck()) {
 					env->CallVoidMethod(display, getRealSize, point);
 					if (!env->ExceptionCheck()) {
-						if (largeur) {
-							*largeur = static_cast<int32>(env->GetIntField(point, fx));
+						if (width) {
+							*width = static_cast<int32>(env->GetIntField(point, fx));
 						}
-						if (hauteur) {
-							*hauteur = static_cast<int32>(env->GetIntField(point, fy));
+						if (height) {
+							*height = static_cast<int32>(env->GetIntField(point, fy));
 						}
 					}
 					env->ExceptionClear();
@@ -1178,10 +1178,10 @@ namespace nkentseu {
 
 	/// La FORME de l'ecran : la configuration que la colle vient de relire (APP_CMD_CONFIG_CHANGED), sinon la taille
 	/// de la fenetre (la largeur l'emporte : paysage).
-	static NkScreenOrientation NkAndroidLireVue(const NkWindow &window, int32 largeurEcran = 0, int32 hauteurEcran = 0) {
+	static NkScreenOrientation NkAndroidReadView(const NkWindow &window, int32 screenWidth = 0, int32 screenHeight = 0) {
 		// (or1, 15:43) La taille de l'ecran lue avec l'angle d'abord : elle est fraiche, la configuration non.
-		if (largeurEcran > 0 && hauteurEcran > 0) {
-			return largeurEcran >= hauteurEcran ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
+		if (screenWidth > 0 && screenHeight > 0) {
+			return screenWidth >= screenHeight ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
 												: NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT;
 		}
 		android_app *app = window.mData.mAndroidApp;
@@ -1208,29 +1208,29 @@ namespace nkentseu {
 		// L'orientation : n'emettre que si l'angle OU la forme change (un simple redimensionnement n'emet rien, et
 		// les deux commandes d'une meme rotation n'en font qu'un evenement).
 		int32 le = 0, he = 0;
-		const int32 deg = NkAndroidLireRotationDeg(window.mData.mAndroidApp, &le, &he);
-		const NkScreenOrientation vue = NkAndroidLireVue(window, le, he);
-		const bool premiere = window.mData.mRotationDeg < 0;
-		if (deg >= 0 && (deg != window.mData.mRotationDeg || vue != window.mData.mVue)) {
+		const int32 deg = NkAndroidReadRotationDeg(window.mData.mAndroidApp, &le, &he);
+		const NkScreenOrientation view = NkAndroidReadView(window, le, he);
+		const bool first = window.mData.mRotationDeg < 0;
+		if (deg >= 0 && (deg != window.mData.mRotationDeg || view != window.mData.mView)) {
 			window.mData.mRotationDeg = deg;
-			window.mData.mVue = vue;
-			if (!premiere) {
-				NkWindowOrientationChangedEvent evt(vue, deg, window.GetId());
+			window.mData.mView = view;
+			if (!first) {
+				NkWindowOrientationChangedEvent evt(view, deg, window.GetId());
 				NkWESystem::Events().Enqueue_Public(evt, window.GetId());
 				logger.Info("[NKWindow] l'ecran a tourne : {0} degres, {1}", deg,
-							vue == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT ? "portrait" : "paysage");
+							view == NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT ? "portrait" : "paysage");
 			}
 		}
 		// La zone sure : la decoupe change de bord quand l'ecran tourne (avant : lue a la creation seulement).
-		const NkSafeAreaInsets avant = window.mData.mSafeArea;
+		const NkSafeAreaInsets before = window.mData.mSafeArea;
 		NkAndroidUpdateSafeArea(window);
-		const NkSafeAreaInsets &apres = window.mData.mSafeArea;
-		if (avant.top != apres.top || avant.bottom != apres.bottom || avant.left != apres.left ||
-			avant.right != apres.right) {
-			NkWindowSafeAreaChangedEvent evt(apres, window.GetId());
+		const NkSafeAreaInsets &after = window.mData.mSafeArea;
+		if (before.top != after.top || before.bottom != after.bottom || before.left != after.left ||
+			before.right != after.right) {
+			NkWindowSafeAreaChangedEvent evt(after, window.GetId());
 			NkWESystem::Events().Enqueue_Public(evt, window.GetId());
-			logger.Info("[NKWindow] zone sure : haut {0}, bas {1}, gauche {2}, droite {3}", apres.top, apres.bottom,
-						apres.left, apres.right);
+			logger.Info("[NKWindow] zone sure : haut {0}, bas {1}, gauche {2}, droite {3}", after.top, after.bottom,
+						after.left, after.right);
 		}
 	}
 
@@ -1334,7 +1334,7 @@ namespace nkentseu {
 	// (definies dans NkAndroidTextInputJNI.cpp, appelees uniquement depuis Java).
 	extern "C" void *NkAndroidImeJniAnchor();
 	// (06/12/2026, nkora-12) NkAndroidTextInputJNI.cpp : lie nkCommitText / nkKeyEvent par RegisterNatives.
-	extern "C" jboolean NkAndroidImeEnregistrerNatives(JNIEnv *env, jclass classe);
+	extern "C" jboolean NkAndroidImeRegisterNatives(JNIEnv *env, jclass classe);
 
 	bool NkWindow::Create(const NkWindowConfig &config) {
 		// Reference l'ancre pour que --gc-sections ne retire pas nkCommitText/
@@ -1378,12 +1378,12 @@ namespace nkentseu {
 
 		ANativeWindow_acquire(mData.mNativeWindow);
 		// ANativeWindow_setBuffersGeometry(mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
-		NkAndroidPoserTampons(mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
+		NkAndroidSetBuffers(mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
 
-		int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
-		NkAndroidTailleFenetre(mData.mNativeWindow, largeur, hauteur);
-		mData.mWidth = static_cast<uint32>(largeur);
-		mData.mHeight = static_cast<uint32>(hauteur);
+		int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+		NkAndroidWindowSize(mData.mNativeWindow, width, height);
+		mData.mWidth = static_cast<uint32>(width);
+		mData.mHeight = static_cast<uint32>(height);
 		mData.mPrevWidth = mData.mWidth;
 		mData.mPrevHeight = mData.mHeight;
 
@@ -1410,14 +1410,14 @@ namespace nkentseu {
 			// (02/12/2026, unkeny-suite-11) L'image sous la decoupe, si la configuration la demande (faux par
 			// defaut : rien ne change). Posee sur le fil de l'interface, a la prise de focus.
 			if (config.cutoutShortEdges) {
-				NkAndroidDemanderDecoupe(mData.mAndroidApp);
+				NkAndroidRequestCutout(mData.mAndroidApp);
 			}
 			NkAndroidUpdateSafeArea(*this);
 			// (02/12/2026, unkeny-suite-11) Ce que l'ecran montre au depart : la premiere rotation se compare a ceci.
 			{
 				int32 le = 0, he = 0;
-				mData.mRotationDeg = NkAndroidLireRotationDeg(mData.mAndroidApp, &le, &he);
-				mData.mVue = NkAndroidLireVue(*this, le, he);
+				mData.mRotationDeg = NkAndroidReadRotationDeg(mData.mAndroidApp, &le, &he);
+				mData.mView = NkAndroidReadView(*this, le, he);
 			}
 			// La bascule de volume regle le flux media des la creation -- avant
 			// le premier son, sinon elle regle la sonnerie. Voir la fonction.
@@ -1522,10 +1522,10 @@ namespace nkentseu {
 
 	NkVec2u NkWindow::GetSize() const {
 		if (mData.mNativeWindow) {
-			int32 largeur = 0, hauteur = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
-			NkAndroidTailleFenetre(mData.mNativeWindow, largeur, hauteur);
-			const uint32 width = static_cast<uint32>(largeur);
-			const uint32 height = static_cast<uint32>(hauteur);
+			int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+			NkAndroidWindowSize(mData.mNativeWindow, width, height);
+			const uint32 width = static_cast<uint32>(width);
+			const uint32 height = static_cast<uint32>(height);
 
 			// Synchroniser mData et mConfig
 			const_cast<NkWindow *>(this)->mData.mWidth = width;
@@ -2034,13 +2034,13 @@ namespace nkentseu {
 				jmethodID m = env->GetMethodID(cls, "nkShowKeyboard", "(I)V");
 				if (m) {
 					// (06/12/2026, nkora-12) les natives de l'IME liees AVANT que l'IME puisse les appeler (voir
-					// NkAndroidImeEnregistrerNatives) ; une fois par processus
-					static bool sNativesLiees = false;
-					if (!sNativesLiees) {
-						sNativesLiees = NkAndroidImeEnregistrerNatives(env, cls) == JNI_TRUE;
-						if (NkAndroidSondeSaisie()) {
+					// NkAndroidImeRegisterNatives) ; une fois par processus
+					static bool sNativesLinked = false;
+					if (!sNativesLinked) {
+						sNativesLinked = NkAndroidImeRegisterNatives(env, cls) == JNI_TRUE;
+						if (NkAndroidProbeInput()) {
 							__android_log_print(ANDROID_LOG_INFO, "NkSonde", "ime : natives liees=%d",
-												sNativesLiees ? 1 : 0);
+												sNativesLinked ? 1 : 0);
 						}
 					}
 					env->CallVoidMethod(activity, m, static_cast<jint>(inputType));
@@ -2094,60 +2094,60 @@ namespace nkentseu {
 
 	// (14/12/2026, nkora-clavier-2) voir NkAndroidWindow.h
 	// (16/12/2026, nkora-vitesse-10) LA SURFACE REDUITE (NkReducedSurface.h) : voir NkAndroidWindow.h.
-	static int32 sNkReelL = 0; // la taille reelle de la fenetre, en pixels de l'ecran
-	static int32 sNkReelH = 0;
-	static int32 sNkTamponL = 0; // la taille des tampons quand ils sont reduits
-	static int32 sNkTamponH = 0;
-	static int32 sNkDiteL = 0; // ce que getWidth et getHeight disaient juste apres : s'ils changent, la fenetre a change
-	static int32 sNkDiteH = 0;
-	void NkAndroidPoserTampons(ANativeWindow *nw, int32 l, int32 h) {
+	static int32 sNkRealL = 0; // la taille reelle de la fenetre, en pixels de l'ecran
+	static int32 sNkRealH = 0;
+	static int32 sNkBufferL = 0; // la taille des tampons quand ils sont reduits
+	static int32 sNkBufferH = 0;
+	static int32 sNkReportedL = 0; // ce que getWidth et getHeight disaient juste apres : s'ils changent, la fenetre a change
+	static int32 sNkReportedH = 0;
+	void NkAndroidSetBuffers(ANativeWindow *nw, int32 l, int32 h) {
 		if (nw == nullptr) {
 			return;
 		}
 		NkReducedSurface &s = NkReducedSurfaceState();
 		ANativeWindow_setBuffersGeometry(nw, l, h, WINDOW_FORMAT_RGBA_8888); // (0, 0) : getWidth redit la taille de la fenetre
-		sNkReelL = l > 0 ? l : ANativeWindow_getWidth(nw);
-		sNkReelH = h > 0 ? h : ANativeWindow_getHeight(nw);
+		sNkRealL = l > 0 ? l : ANativeWindow_getWidth(nw);
+		sNkRealH = h > 0 ? h : ANativeWindow_getHeight(nw);
 		s.scale = 1.f;
-		if (s.rule == nullptr || sNkReelL <= 0 || sNkReelH <= 0) {
+		if (s.rule == nullptr || sNkRealL <= 0 || sNkRealH <= 0) {
 			return;
 		}
-		const float32 e = s.rule(static_cast<uint32>(sNkReelL < sNkReelH ? sNkReelL : sNkReelH));
+		const float32 e = s.rule(static_cast<uint32>(sNkRealL < sNkRealH ? sNkRealL : sNkRealH));
 		if (!(e >= 0.25f) || e >= 0.999f) {
 			return;
 		}
-		const int32 l2 = static_cast<int32>(static_cast<float32>(sNkReelL) * e + 0.5f);
-		const int32 h2 = static_cast<int32>(static_cast<float32>(sNkReelH) * e + 0.5f);
+		const int32 l2 = static_cast<int32>(static_cast<float32>(sNkRealL) * e + 0.5f);
+		const int32 h2 = static_cast<int32>(static_cast<float32>(sNkRealH) * e + 0.5f);
 		if (ANativeWindow_setBuffersGeometry(nw, l2, h2, WINDOW_FORMAT_RGBA_8888) == 0) {
 			s.scale = e;
-			sNkTamponL = l2;
-			sNkTamponH = h2;
-			sNkDiteL = ANativeWindow_getWidth(nw);
-			sNkDiteH = ANativeWindow_getHeight(nw);
-			__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] surface reduite : %dx%d pour un ecran de %dx%d", l2, h2, sNkReelL, sNkReelH);
+			sNkBufferL = l2;
+			sNkBufferH = h2;
+			sNkReportedL = ANativeWindow_getWidth(nw);
+			sNkReportedH = ANativeWindow_getHeight(nw);
+			__android_log_print(ANDROID_LOG_INFO, "NkSortie", "[NKWindow] surface reduite : %dx%d pour un ecran de %dx%d", l2, h2, sNkRealL, sNkRealH);
 		}
 	}
-	void NkAndroidTailleReelle(ANativeWindow *nw, int32 &l, int32 &h) {
-		const bool reduite = NkSurfaceScale() < 1.f;
-		l = reduite ? sNkReelL : ANativeWindow_getWidth(nw);
-		h = reduite ? sNkReelH : ANativeWindow_getHeight(nw);
+	void NkAndroidRealSize(ANativeWindow *nw, int32 &l, int32 &h) {
+		const bool reduced = NkSurfaceScale() < 1.f;
+		l = reduced ? sNkRealL : ANativeWindow_getWidth(nw);
+		h = reduced ? sNkRealH : ANativeWindow_getHeight(nw);
 	}
-	void NkAndroidTailleFenetre(ANativeWindow *nw, int32 &l, int32 &h) {
+	void NkAndroidWindowSize(ANativeWindow *nw, int32 &l, int32 &h) {
 		l = ANativeWindow_getWidth(nw);
 		h = ANativeWindow_getHeight(nw);
 		if (NkSurfaceScale() >= 1.f) {
 			return;
 		}
-		if (l != sNkDiteL || h != sNkDiteH) { // la fenetre a change (decoupe, ecran plie, rotation) : reduire la nouvelle taille
-			NkAndroidPoserTampons(nw, 0, 0);
+		if (l != sNkReportedL || h != sNkReportedH) { // la fenetre a change (decoupe, ecran plie, rotation) : reduire la nouvelle taille
+			NkAndroidSetBuffers(nw, 0, 0);
 		}
 		if (NkSurfaceScale() < 1.f) {
-			l = sNkTamponL;
-			h = sNkTamponH;
+			l = sNkBufferL;
+			h = sNkBufferH;
 		}
 	}
 
-	void NkAndroidNoterClavierReel(bool visible) {
+	void NkAndroidRecordRealKeyboard(bool visible) {
 		sAndroidSoftKeyboardVisible = visible;
 	}
 

@@ -154,9 +154,9 @@ namespace nkentseu {
 			State state = State::NK_WebViewState_Creating;
 			NkString reason, address, title, pendingUrl, capturePath;
 			RECT bounds = {0, 0, 0, 0};
-			bool visible = true, charge = false, error = false, back = false, forward = false, captureDone = false;
+			bool visible = true, load = false, error = false, back = false, forward = false, captureDone = false;
 			long captureCode = 1; // HRESULT rendu par la capture (1 : pas encore de reponse)
-			int32 navigations = 0;
+			int32 navigationCount = 0;
 			NkComPtr<IStream> stream; ///< la capture en cours
 
 			void AddRef() {
@@ -287,9 +287,9 @@ namespace nkentseu {
 					BOOL ok = FALSE;
 					if (a)
 						a->get_IsSuccess(&ok);
-					mI->charge = true;
+					mI->load = true;
 					mI->error = (ok == FALSE);
-					++mI->navigations;
+					++mI->navigationCount;
 					mI->Uppercase();
 					return S_OK;
 				}
@@ -430,7 +430,7 @@ namespace nkentseu {
 			mI->state = NkWebView::State::NK_WebViewState_Ready;
 			if (!mI->pendingUrl.Empty() && mI->view) {
 				const NkVector<wchar_t> u = ToWide(mI->pendingUrl);
-				mI->charge = false;
+				mI->load = false;
 				mI->view->Navigate(u.Data());
 				mI->pendingUrl = NkString();
 			}
@@ -525,13 +525,13 @@ namespace nkentseu {
 		return mImpl->forward;
 	}
 	bool NkWebView::Loaded() const {
-		return mImpl->charge;
+		return mImpl->load;
 	}
 	bool NkWebView::OnError() const {
 		return mImpl->error;
 	}
-	int32 NkWebView::Navigations() const {
-		return mImpl->navigations;
+	int32 NkWebView::NavigationCount() const {
+		return mImpl->navigationCount;
 	}
 	bool NkWebView::IsVisible() const {
 		return mImpl->visible;
@@ -545,7 +545,7 @@ namespace nkentseu {
 
 	void NkWebView::Navigate(const NkString &url) {
 		mImpl->address = url;
-		mImpl->charge = false;
+		mImpl->load = false;
 		mImpl->error = false;
 		if (mImpl->view) {
 			const NkVector<wchar_t> u = ToWide(url);
@@ -555,7 +555,7 @@ namespace nkentseu {
 	}
 	void NkWebView::Reload() {
 		if (mImpl->view) {
-			mImpl->charge = false;
+			mImpl->load = false;
 			mImpl->view->Reload();
 		}
 	}
@@ -567,7 +567,7 @@ namespace nkentseu {
 		if (mImpl->view && mImpl->forward)
 			mImpl->view->GoForward();
 	}
-	void NkWebView::Positionner(int32 x, int32 y, int32 w, int32 h) {
+	void NkWebView::Position(int32 x, int32 y, int32 w, int32 h) {
 		mImpl->bounds = {x, y, x + w, y + h};
 		mImpl->Apply();
 	}

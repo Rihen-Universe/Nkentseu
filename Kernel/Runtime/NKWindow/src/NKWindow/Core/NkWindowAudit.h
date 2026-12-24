@@ -88,14 +88,14 @@ namespace nkentseu {
 	// @param tenues      masque des propriétés que ce dorsal HONORE vraiment.
 	//                    Écrire ici une propriété qu'on ne tient pas, c'est
 	//                    remettre le silence en place par la porte de service.
-	// @param withoutObjet   masque des propriétés qui n'ont pas de sens sur cette
+	// @param withoutObject   masque des propriétés qui n'ont pas de sens sur cette
 	//                    plateforme. Elles sont dites aussi, mais avec leurs
 	//                    mots à elles : « sans objet » n'est pas « pas encore
 	//                    fait », et l'appelant n'a pas la même décision à
 	//                    prendre dans les deux cas.
 	// -------------------------------------------------------------------------
 	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held,
-							   uint64 withoutObjet = 0);
+							   uint64 withoutObject = 0);
 
 	// -------------------------------------------------------------------------
 	// NkWindowRefuseOnce
@@ -133,7 +133,7 @@ namespace nkentseu {
 	// ⚠️ ET SEULEMENT SI ON A APPELE. Une application qui ne touche pas au
 	//    curseur ne doit voir aucun avertissement -- meme regle que les
 	//    proprietes : le journal ne parle que de ce qui a ete DEMANDE.
-	void NkWindowRefuserMethode(const char *methode, const char *platform, const char *reason);
+	void NkWindowRefuseMethod(const char *method, const char *platform, const char *reason);
 
 	/// Remet les compteurs « déjà dit » à zéro. RÉSERVÉ AUX BANCS : une sonde qui
 	/// mesure plusieurs configurations dans un seul processus doit pouvoir

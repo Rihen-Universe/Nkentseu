@@ -16,10 +16,10 @@
 
 #include "NkWin32Window.h"
 #include "NKWindow/Platform/Win32/NkWin32DropTarget.h"
-#include "NKWindow/Platform/Win32/NkWin32Agrandi.h" // (17/12/2026, W1) Maximize idempotent, plein ecran sur SON ecran
+#include "NKWindow/Platform/Win32/NkWin32Maximized.h" // (17/12/2026, W1) Maximize idempotent, plein ecran sur SON ecran
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // ce que Win32 ne tient pas, il le DIT
-#include "NKWindow/Core/NkWindowIdentite.h" // (19/11) l'AUMID : une identite par executable
+#include "NKWindow/Core/NkWindowIdentity.h" // (19/11) l'AUMID : une identite par executable
 #include "NKWindow/Core/NkWindowPlace.h"	 // (21/12/2026, fenetres-place-1) la place retenue de chaque fenetre
 #include "NKPlatform/NkEnv.h" // (19/11) NK_DIRE_AUMID
 #include <stdio.h> // (19/11) NK_DIRE_AUMID : une ligne sur la sortie standard
@@ -525,8 +525,8 @@ namespace nkentseu {
 		e.height = (int32)(mi.rcMonitor.bottom - mi.rcMonitor.top);
 		e.tx = (int32)mi.rcWork.left;
 		e.ty = (int32)mi.rcWork.top;
-		e.tlargeur = (int32)(mi.rcWork.right - mi.rcWork.left);
-		e.thauteur = (int32)(mi.rcWork.bottom - mi.rcWork.top);
+		e.twidth = (int32)(mi.rcWork.right - mi.rcWork.left);
+		e.theight = (int32)(mi.rcWork.bottom - mi.rcWork.top);
 		e.main = (mi.dwFlags & MONITORINFOF_PRIMARY) != 0;
 		const NkString name = NkWideToUtf8(NkWString(mi.szDevice));
 		usize i = 0;
@@ -782,7 +782,7 @@ namespace nkentseu {
 		//    PROCESSUS (`Rihen.Nkentseu.Pong`, ecrit en dur) : Windows regroupe
 		//    par AUMID. Chaque executable a desormais le sien
 		//    (`Rihen.Nkentseu.<exe>`, ou celui que l'application declare, ou la
-		//    variable NkAppUserModelID) : NkWindowIdentite.h. Pose une fois par
+		//    variable NkAppUserModelID) : NkWindowIdentity.h. Pose une fois par
 		//    processus. (Repris de c17d825d le 19/11, partie identite seule.)
 		{
 			static bool s_aumidSaid = false;
@@ -1392,10 +1392,10 @@ namespace nkentseu {
 			place.length = sizeof(place);
 			GetWindowPlacement(mData.mHwnd, &place);
 			const int32 widthMaximized = maximized.right - maximized.left;
-			const int32 widthNormale = place.rcNormalPosition.right - place.rcNormalPosition.left;
-			const int32 prise = widthMaximized > 0 ? MulDiv(mouse.x - maximized.left, widthNormale, widthMaximized) : widthNormale / 2;
+			const int32 normalWidth = place.rcNormalPosition.right - place.rcNormalPosition.left;
+			const int32 grab = widthMaximized > 0 ? MulDiv(mouse.x - maximized.left, normalWidth, widthMaximized) : normalWidth / 2;
 			Restore();
-			SetWindowPos(mData.mHwnd, nullptr, mouse.x - prise, mouse.y - 12, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+			SetWindowPos(mData.mHwnd, nullptr, mouse.x - grab, mouse.y - 12, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 		}
 		ReleaseCapture();
 		SendMessageW(mData.mHwnd, WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM((short)mouse.x, (short)mouse.y));
@@ -1967,7 +1967,7 @@ namespace nkentseu {
 	//   3. `WS_VISIBLE` pose a l'entree et PERDU a la sortie (`mDwStyle` ne le porte pas) : le plein ecran montrait une
 	//      fenetre cachee, et la sortie cachait une fenetre montree.
 	// Ce qu'il faut rendre est garde sur la fenetre (propriete Win32), pas dans NkWindowData : son en-tete est lu par tout
-	// le depot (NkWin32Agrandi.h). Contre-epreuve : NK_WIN32_MUTATION=plein-ecran-ancien (la geometrie d'avant, la
+	// le depot (NkWin32Maximized.h). Contre-epreuve : NK_WIN32_MUTATION=plein-ecran-ancien (la geometrie d'avant, la
 	// visibilite gardee -- une sonde ne doit jamais montrer de fenetre).
 	struct NkWin32BeforeFullscreen {
 			WINDOWPLACEMENT place; // dont le rectangle « normal » d'une fenetre agrandie
@@ -2012,15 +2012,15 @@ namespace nkentseu {
 			wp = before->place;
 		else if (!GetWindowPlacement(hwnd, &wp))
 			return;
-		const bool zoomee = before != nullptr ? (before->style & WS_MAXIMIZE) != 0 : IsZoomed(hwnd) != 0;
+		const bool zoomed = before != nullptr ? (before->style & WS_MAXIMIZE) != 0 : IsZoomed(hwnd) != 0;
 		const bool reduced = before == nullptr && IsIconic(hwnd) != 0;
 		const bool enWait = GetPropW(hwnd, kNkPropertyPlaceMaximized) != nullptr; // nee cachee, jamais montree
-		const bool maximized = zoomee || enWait || (reduced && (wp.flags & WPF_RESTORETOMAXIMIZED) != 0);
+		const bool maximized = zoomed || enWait || (reduced && (wp.flags & WPF_RESTORETOMAXIMIZED) != 0);
 		const HMONITOR screenWindow = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
 		RECT r{};
-		if (before == nullptr && !zoomee && !reduced) {
+		if (before == nullptr && !zoomed && !reduced) {
 			GetWindowRect(hwnd, &r);
-		} else if (before != nullptr && !zoomee) {
+		} else if (before != nullptr && !zoomed) {
 			r = before->rect; // le rectangle d'ecran d'avant le plein ecran, exact
 		} else {
 			r = wp.rcNormalPosition;
@@ -2032,7 +2032,7 @@ namespace nkentseu {
 		// L'ECRAN : celui ou la fenetre est agrandie, sinon celui de son rectangle normal. Une fenetre agrandie sur un
 		// autre ecran que son rectangle normal (Win+Maj+fleche) y emporte ce rectangle : elle s'y rouvrira agrandie.
 		HMONITOR screen = MonitorFromRect(&r, MONITOR_DEFAULTTONEAREST);
-		if (zoomee && screen != screenWindow) {
+		if (zoomed && screen != screenWindow) {
 			MONITORINFO a{}, b{};
 			a.cbSize = b.cbSize = sizeof(MONITORINFO);
 			if (GetMonitorInfoW(screen, &a) && GetMonitorInfoW(screenWindow, &b))
@@ -2047,8 +2047,8 @@ namespace nkentseu {
 			p.screen[i] = e.name[i];
 		p.ex = e.x;
 		p.ey = e.y;
-		p.elargeur = e.width;
-		p.ehauteur = e.height;
+		p.ewidth = e.width;
+		p.eheight = e.height;
 		p.x = (int32)r.left;
 		p.y = (int32)r.top;
 		p.width = (int32)(r.right - r.left);

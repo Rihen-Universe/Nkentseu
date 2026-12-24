@@ -37,13 +37,13 @@ namespace nkentseu {
 			bool mFullscreen = true;
 
 			NkSafeAreaInsets mSafeArea{};
-			/// La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mVue.
+			/// La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mView.
 			NkScreenOrientation mOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
 			/// (02/12/2026, unkeny-suite-11) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
 			/// NkWindowOrientationChangedEvent ; -1 avant la première lecture) et la forme (portrait ou paysage), relus
 			/// à chaque changement de configuration. NkWindowOrientationChangedEvent n'est émis que s'ils changent.
 			int32 mRotationDeg = -1;
-			NkScreenOrientation mVue = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			NkScreenOrientation mView = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
 	};
 
 	class NkWindow;
@@ -69,38 +69,38 @@ namespace nkentseu {
 	// Android ne livre jamais les touches ACCUEIL, RECENTES, POWER, VEILLE.
 	// Ces trois-la obtiennent le resultat par une autre porte, sans Java.
 	/// Empeche l'ecran de s'eteindre tant que `actif` vaut vrai.
-	bool NkAndroidGarderEcranAllume(struct android_app *app, bool actif);
+	bool NkAndroidKeepScreenOn(struct android_app *app, bool active);
 	/// Epingle l'ecran : accueil et recentes cessent de sortir de l'application.
 	/// Hors mode proprietaire d'appareil, le systeme laisse une sortie -- et
 	/// c'est deliberé de sa part.
-	bool NkAndroidEpinglerEcran(struct android_app *app, bool actif);
+	bool NkAndroidPinScreen(struct android_app *app, bool active);
 	/// (07/11, 1.5.8) FERME l'activite : la boucle de l'application est finie (retour non reclame, fermeture demandee) et il faut le dire au systeme.
 	/// Sans cela la boucle s'arretait mais l'activite restait au premier plan, figee : « retour sans effet » (constate sur l'emulateur avec FoodHunt).
 	bool NkAndroidFinishActivity(struct android_app *app);
-	/// Vrai si l'ecran est allume. `hors_service` rend vrai quand la question
+	/// Vrai si l'ecran est allume. `out_of_service` rend vrai quand la question
 	/// n'a pas pu etre posee -- une reponse par defaut qui se tait serait
 	/// indiscernable d'un ecran allume.
-	bool NkAndroidEcranAllume(struct android_app *app, bool *hors_service);
+	bool NkAndroidScreenOn(struct android_app *app, bool *out_of_service);
 
 	/// (06/12/2026, nkora-12) LA SONDE DE LA SAISIE, eteinte par defaut. `adb shell setprop debug.nkwindow.sonde 1`
 	/// AVANT le lancement : chaque touche recue par la file native (action, code, drapeaux, caractere) et chaque texte
 	/// remonte par l'IME (NkNativeActivity) s'ecrivent au journal, etiquette « NkSonde ». Lue une fois par processus.
-	bool NkAndroidSondeSaisie();
+	bool NkAndroidProbeInput();
 	/// (06/12/2026, nkora-12) LA CONTRE-EPREUVE DU PONT IME : `adb shell setprop debug.nkwindow.mutation ime-muet` AVANT
 	/// le lancement : le texte que l'IME remonte par NkNativeActivity est JETE, comme sous l'ancienne NativeActivity.
 	/// Un banc de saisie doit alors rougir. Lue une fois par processus ; absente sur un telephone ordinaire.
-	bool NkAndroidMutationImeMuet();
+	bool NkAndroidMutationImeMuted();
 	/// (14/12/2026, nkora-clavier-2) L'ETAT REEL du clavier virtuel, tel que le contenu de l'activite le montre
-	/// (NkAndroidEventSystem.cpp, NkAndroidSuivreClavier) : IsSoftKeyboardVisible le suit. Un clavier ferme par le retour
+	/// (NkAndroidEventSystem.cpp, NkAndroidFollowKeyboard) : IsSoftKeyboardVisible le suit. Un clavier ferme par le retour
 	/// du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
-	void NkAndroidNoterClavierReel(bool visible);
+	void NkAndroidRecordRealKeyboard(bool visible);
 	/// (16/12/2026, nkora-vitesse-10) Pose la taille des tampons d'une fenetre : l x h pixels de l'ecran (0, 0 : toute la fenetre), reduits par la
 	/// regle de NKWindow/Core/NkReducedSurface.h s'il y en a une. Retient la taille REELLE, que la fenetre native ne dit plus.
-	void NkAndroidPoserTampons(ANativeWindow *nw, int32 l, int32 h);
-	void NkAndroidTailleReelle(ANativeWindow *nw, int32 &l, int32 &h);
+	void NkAndroidSetBuffers(ANativeWindow *nw, int32 l, int32 h);
+	void NkAndroidRealSize(ANativeWindow *nw, int32 &l, int32 &h);
 	/// LA taille de la fenetre, pour tout le monde (rendu, mise en page, evenements) : celle des tampons. Sans reduction : getWidth, getHeight, comme
 	/// avant. Reduite : la taille posee, car getWidth redit celle de l'ecran (mesure sur Android 14 : 1080 pour un tampon de 720, page decalee).
-	void NkAndroidTailleFenetre(ANativeWindow *nw, int32 &l, int32 &h);
+	void NkAndroidWindowSize(ANativeWindow *nw, int32 &l, int32 &h);
 
 } // namespace nkentseu
 

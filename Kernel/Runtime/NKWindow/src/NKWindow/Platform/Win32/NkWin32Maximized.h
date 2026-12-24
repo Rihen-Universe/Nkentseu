@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    NkWin32Agrandi.h
+// @File    NkWin32Maximized.h
 // @Brief   (17/12/2026, fenetres-natives-3, lot W1) La fenetre SANS CADRE agrandie et le plein ecran sous Win32 :
 //          le rectangle client d'une fenetre agrandie, tire de la zone de travail de SON ecran ; les bords ou une
 //          barre se masque seule ; ce que le plein ecran doit rendre ; les contre-epreuves du lot.

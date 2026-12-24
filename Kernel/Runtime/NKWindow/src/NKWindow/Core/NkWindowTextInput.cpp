@@ -71,12 +71,12 @@ namespace nkentseu {
 	//   Wayland : zwp_text_input_v3 (preedit_string, set_cursor_rectangle)
 	//   X11     : XIM (XNPreeditAttributes, XNSpotLocation)
 	void NkWindow::SetTextInputArea(int32 /*x*/, int32 /*y*/, int32 /*width*/, int32 /*height*/) {
-		NkWindowRefuserMethode("SetTextInputArea", "ce dorsal",
+		NkWindowRefuseMethod("SetTextInputArea", "ce dorsal",
 							   "La zone de saisie de l'IME n'est implementee que sur Win32 (IMM32).");
 	}
 
 	void NkWindow::SetImeInlineComposition(bool /*inlineComposition*/) {
-		NkWindowRefuserMethode("SetImeInlineComposition", "ce dorsal",
+		NkWindowRefuseMethod("SetImeInlineComposition", "ce dorsal",
 							   "La composition IME n'est remontee que sur Win32 (IMM32).");
 	}
 

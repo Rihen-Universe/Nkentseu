@@ -39,18 +39,18 @@ TEST_CASE(NKWindowIme, I1_Conversion) {
 	char s[64];
 	int32 c = -1;
 	const wchar_t abc[] = L"abc";
-	ASSERT_EQUAL(3u, NkWin32ImeConvertir(abc, 3, 2, s, sizeof(s), c));
+	ASSERT_EQUAL(3u, NkWin32ImeConvert(abc, 3, 2, s, sizeof(s), c));
 	ASSERT_TRUE(std::strcmp(s, "abc") == 0);
 	ASSERT_EQUAL(2, c);
 
 	const wchar_t nihon[] = {0x306B, 0x307B, 0x3093, 0};
-	ASSERT_EQUAL(9u, NkWin32ImeConvertir(nihon, 3, 3, s, sizeof(s), c));
+	ASSERT_EQUAL(9u, NkWin32ImeConvert(nihon, 3, 3, s, sizeof(s), c));
 	ASSERT_EQUAL(3, c);
 	ASSERT_TRUE(static_cast<unsigned char>(s[0]) == 0xE3u);
 
 	// a, U+1F600 (D83D DE00), b : curseur apres l'emoji = 3 unites UTF-16
 	const wchar_t emoji[] = {L'a', 0xD83D, 0xDE00, L'b', 0};
-	ASSERT_EQUAL(6u, NkWin32ImeConvertir(emoji, 4, 3, s, sizeof(s), c));
+	ASSERT_EQUAL(6u, NkWin32ImeConvert(emoji, 4, 3, s, sizeof(s), c));
 	ASSERT_EQUAL(2, c);
 	ASSERT_TRUE(static_cast<unsigned char>(s[1]) == 0xF0u);
 }
@@ -60,7 +60,7 @@ TEST_CASE(NKWindowIme, I2_Truncation) {
 	int32 c = 0;
 	const wchar_t nihon[] = {0x306B, 0x307B, 0};
 	// 2 caracteres de 3 octets : un seul tient, le second n'est pas coupe
-	ASSERT_EQUAL(3u, NkWin32ImeConvertir(nihon, 2, 2, s, sizeof(s), c));
+	ASSERT_EQUAL(3u, NkWin32ImeConvert(nihon, 2, 2, s, sizeof(s), c));
 	ASSERT_EQUAL(3u, static_cast<uint32>(std::strlen(s)));
 }
 
@@ -101,7 +101,7 @@ namespace {
 			uint32 nText = 0;
 	};
 
-	void Pomper(NkSurvey &r) {
+	void Pump(NkSurvey &r) {
 		NkEventSystem &es = NkWESystem::Events();
 		for (int32 turn = 0; turn < 4; ++turn) {
 			NkEvent *e = nullptr;
@@ -123,16 +123,16 @@ namespace {
 
 } // namespace
 
-TEST_CASE(NKWindowIme, I3_PhasesDansLaFile) {
+TEST_CASE(NKWindowIme, I3_PhasesInQueue) {
 	NkBenchWindow f;
 	ASSERT_TRUE(f.ok);
 	NkSurvey empty;
-	Pomper(empty); // ce que la creation de la fenetre a pu laisser
+	Pump(empty); // ce que la creation de la fenetre a pu laisser
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_IME_STARTCOMPOSITION, 0, 0) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_IME_COMPOSITION, 0, GCS_COMPSTR) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_IME_ENDCOMPOSITION, 0, 0) != 0);
 	NkSurvey r;
-	Pomper(r);
+	Pump(r);
 	ASSERT_EQUAL(3u, r.nComp);
 	ASSERT_TRUE(r.phases[0] == NkCompositionPhase::NK_COMPOSITION_BEGIN);
 	ASSERT_TRUE(r.phases[1] == NkCompositionPhase::NK_COMPOSITION_UPDATE);
@@ -144,12 +144,12 @@ TEST_CASE(NKWindowIme, I4_HalfCodesUtf16) {
 	NkBenchWindow f;
 	ASSERT_TRUE(f.ok);
 	NkSurvey empty;
-	Pomper(empty);
+	Pump(empty);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_CHAR, 0xD83D, 0) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_CHAR, 0xDE00, 0) != 0);
 	ASSERT_TRUE(::PostMessageW(f.Hwnd(), WM_CHAR, L'a', 0) != 0);
 	NkSurvey r;
-	Pomper(r);
+	Pump(r);
 	ASSERT_EQUAL(2u, r.nText);
 	ASSERT_EQUAL(0x1F600u, r.codes[0]);
 	ASSERT_EQUAL(static_cast<uint32>('a'), r.codes[1]);

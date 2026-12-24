@@ -19,12 +19,12 @@ namespace nkentseu {
 	// (NkEventSystem::InvokeSizeMoveFrame), comme la minuterie de WM_ENTERSIZEMOVE sous Win32 -- mais SEULEMENT pendant un
 	// envoi d'evenement : un zoom ou un plein ecran demandes par l'application depuis son image ne doivent pas la rappeler
 	// dans son image (re-entree).
-	void NkCocoaPompeEntrer();		  ///< avant [NSApp sendEvent:]
-	void NkCocoaPompeSortir();		  ///< apres [NSApp sendEvent:]
-	bool NkCocoaDansLaPompe();		  ///< vrai pendant un [NSApp sendEvent:] de la pompe
-	void NkCocoaRedimDirectNoter();	  ///< le delegue : un redimensionnement en direct a commence pendant cet envoi
-	unsigned long NkCocoaAppuisDuSysteme(); ///< appuis rendus au systeme (son redimensionnement) : sonde de la CI
-	unsigned long NkCocoaAppuisVusParLaPompe(); ///< (fenetres-mac-2) appuis gauches sortis de la file par la pompe : sonde de la CI
+	void NkCocoaPumpEnter();		  ///< avant [NSApp sendEvent:]
+	void NkCocoaPumpExit();		  ///< apres [NSApp sendEvent:]
+	bool NkCocoaInPump();		  ///< vrai pendant un [NSApp sendEvent:] de la pompe
+	void NkCocoaResizeDirectRecord();	  ///< le delegue : un redimensionnement en direct a commence pendant cet envoi
+	unsigned long NkCocoaSystemPresses(); ///< appuis rendus au systeme (son redimensionnement) : sonde de la CI
+	unsigned long NkCocoaPressesSeenByPump(); ///< (fenetres-mac-2) appuis gauches sortis de la file par la pompe : sonde de la CI
 
 } // namespace nkentseu
 

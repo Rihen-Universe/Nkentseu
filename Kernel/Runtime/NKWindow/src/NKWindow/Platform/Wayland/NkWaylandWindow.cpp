@@ -144,7 +144,7 @@ namespace nkentseu {
 	// Déclarations anticipées (définies plus bas).
 	static int32 IndexOfOutput(const NkWaylandOutputInfo *o);
 
-	// Liste des outputs connus. Pointeurs stables (alloués via NKMemory) car le
+	// List des outputs connus. Pointeurs stables (alloués via NKMemory) car le
 	// listener wl_output capture l'adresse via le pointeur `data`.
 	static NkVector<NkWaylandOutputInfo *> &WaylandOutputs() {
 		static NkVector<NkWaylandOutputInfo *> sOutputs;
@@ -529,10 +529,10 @@ namespace nkentseu {
 		// fenetre est deja mappee. Le PREMIER configure, lui, doit etre
 		// acquitte sur-le-champ : sans cela la surface n'est jamais mappee et
 		// la fenetre n'apparait pas.
-		const bool premierConfigure = !window || !window->mData.mConfigured;
-		const bool tailleEnAttente = window && window->mData.mPendingResize;
+		const bool firstConfigure = !window || !window->mData.mConfigured;
+		const bool pendingSize = window && window->mData.mPendingResize;
 
-		if (premierConfigure || !tailleEnAttente) {
+		if (firstConfigure || !pendingSize) {
 			if (NkWlTrace()) std::fprintf(stderr, "[RAW] xdg_surface.configure serial=%u -> ack immediat\n", serial);
 			xdg_surface_ack_configure(surface, serial);
 			if (window) {
@@ -1791,7 +1791,7 @@ namespace nkentseu {
 		//    Comparaison qui tranche : `mMouseHidden`, lui, EST lu par
 		//    l'EventSystem -- c'est pourquoi ShowMouse agit et pas celle-ci.
 		mData.mMouseCaptured = capture;
-		NkWindowRefuserMethode("CaptureMouse", "Wayland",
+		NkWindowRefuseMethod("CaptureMouse", "Wayland",
 							   "Wayland n'expose pas de capture de pointeur simple (il faudrait "
 							   "zwp_pointer_constraints) ; l'etat est memorise mais rien ne le lit.");
 	}
@@ -1801,7 +1801,7 @@ namespace nkentseu {
 		// confined region). Non implem actuellement — on memorise juste l'etat
 		// dans mMouseCaptured pour usage futur.
 		mData.mMouseCaptured = clip;
-		NkWindowRefuserMethode("ClipMouseToClient", "Wayland",
+		NkWindowRefuseMethod("ClipMouseToClient", "Wayland",
 							   "Le confinement demande zwp_pointer_constraints (locked/confined "
 							   "pointer), non cable ; l'etat est memorise mais rien ne le lit.");
 	}

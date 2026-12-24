@@ -8,7 +8,7 @@
 #include "NKPlatform/NkEnv.h"
 #include "NKWindow/Core/NkWindowPlace.h"
 #include "NKWindow/Core/NkWindow.h"
-#include "NKWindow/Core/NkWindowIdentite.h"
+#include "NKWindow/Core/NkWindowIdentity.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkPath.h"
@@ -177,15 +177,15 @@ namespace nkentseu {
 			const int f = open("/proc/self/cmdline", O_RDONLY);
 			if (f < 0)
 				return false;
-			char tampon[4096];
-			const ssize_t n = read(f, tampon, sizeof(tampon) - 1);
+			char buffer[4096];
+			const ssize_t n = read(f, buffer, sizeof(buffer) - 1);
 			close(f);
 			if (n <= 0)
 				return false;
-			tampon[n] = 0;
+			buffer[n] = 0;
 			// les arguments sont separes par des zeros
 			for (ssize_t i = 0; i < n; ++i)
-				if ((i == 0 || tampon[i - 1] == 0) && StartsWith(tampon + i, "--taille="))
+				if ((i == 0 || buffer[i - 1] == 0) && StartsWith(buffer + i, "--taille="))
 					return true;
 			return false;
 #else
@@ -206,7 +206,7 @@ namespace nkentseu {
 				e.y = d.posY;
 				e.width = (int32)d.width;
 				e.height = (int32)d.height;
-				e.tx = e.ty = e.tlargeur = e.thauteur = 0; // l'interface publique ne dit pas la zone de travail
+				e.tx = e.ty = e.twidth = e.theight = 0; // l'interface publique ne dit pas la zone de travail
 				e.main = d.isPrimary;
 			}
 			return n;
@@ -258,9 +258,9 @@ namespace nkentseu {
 		for (uint32 i = 0; i < count && target < 0; ++i)
 			if (screens[i].width > 0 && screens[i].height > 0 && retained.screen[0] != 0 && AllEqual(retained.screen, screens[i].name))
 				target = (int32)i;
-		for (uint32 i = 0; i < count && target < 0 && retained.elargeur > 0; ++i)
+		for (uint32 i = 0; i < count && target < 0 && retained.ewidth > 0; ++i)
 			if (screens[i].width > 0 && screens[i].x == retained.ex && screens[i].y == retained.ey &&
-				screens[i].width == retained.elargeur && screens[i].height == retained.ehauteur)
+				screens[i].width == retained.ewidth && screens[i].height == retained.eheight)
 				target = (int32)i;
 		NkPlaceVerdict verdict = NkPlaceVerdict::NK_PLACE_RESTORED;
 		if (target < 0) {
@@ -275,13 +275,13 @@ namespace nkentseu {
 		}
 		const NkPlaceScreen &e = screens[target];
 		// 4. ENTIEREMENT DANS SA ZONE DE TRAVAIL (sans la barre des taches), la taille bornee a cette zone.
-		const bool zone = e.tlargeur > 0 && e.thauteur > 0;
+		const bool zone = e.twidth > 0 && e.theight > 0;
 		const int32 zx = zone ? e.tx : e.x, zy = zone ? e.ty : e.y;
-		const int32 zl = zone ? e.tlargeur : e.width, zh = zone ? e.thauteur : e.height;
+		const int32 zl = zone ? e.twidth : e.width, zh = zone ? e.theight : e.height;
 		const int32 l = retained.width < zl ? retained.width : zl;
 		const int32 h = retained.height < zh ? retained.height : zh;
 		int32 x = retained.x, y = retained.y;
-		if (verdict == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && retained.elargeur > 0 && retained.ehauteur > 0) {
+		if (verdict == NkPlaceVerdict::NK_PLACE_SCREEN_GONE && retained.ewidth > 0 && retained.eheight > 0) {
 			// la meme place relative, sur l'ecran d'arrivee
 			x = zx + (retained.x - retained.ex);
 			y = zy + (retained.y - retained.ey);
@@ -293,8 +293,8 @@ namespace nkentseu {
 		Copy(returned.screen, sizeof(returned.screen), e.name);
 		returned.ex = e.x;
 		returned.ey = e.y;
-		returned.elargeur = e.width;
-		returned.ehauteur = e.height;
+		returned.ewidth = e.width;
+		returned.eheight = e.height;
 		returned.valid = true;
 		return verdict;
 	}
@@ -307,7 +307,7 @@ namespace nkentseu {
 		s += "ecran=";
 		s += name;
 		s += "\n";
-		s += NkString::Fmtf("ecran_rect=%d|%d|%d|%d\n", (int)p.ex, (int)p.ey, (int)p.elargeur, (int)p.ehauteur);
+		s += NkString::Fmtf("ecran_rect=%d|%d|%d|%d\n", (int)p.ex, (int)p.ey, (int)p.ewidth, (int)p.eheight);
 		s += NkString::Fmtf("fenetre=%d|%d|%d|%d\n", (int)p.x, (int)p.y, (int)p.width, (int)p.height);
 		s += p.maximized ? "agrandie=1\n" : "agrandie=0\n";
 		return s;
@@ -339,8 +339,8 @@ namespace nkentseu {
 				if (ReadFour(line + 11, v)) {
 					place.ex = v[0];
 					place.ey = v[1];
-					place.elargeur = v[2];
-					place.ehauteur = v[3];
+					place.ewidth = v[2];
+					place.eheight = v[3];
 				}
 			} else if (StartsWith(line, "ecran=")) {
 				Copy(place.screen, sizeof(place.screen), line + 6);
@@ -369,25 +369,25 @@ namespace nkentseu {
 
 	bool NkPlaceAllowed(const NkWindowConfig &c, const char **reason) noexcept {
 		const char *cause = "autorisee";
-		bool oui = true;
+		bool yes = true;
 		if (!NkPlaceMainWindow(c)) {
-			oui = false;
+			yes = false;
 			cause = "fenetre secondaire (externe, enfant, outil, modale, plein ecran, sans activation, transparente, "
 					"toujours devant, traversee ou fixe)";
 		} else if (EnvNotEmpty("NK_PLACE") && env::GetEnvVar("NK_PLACE")[0] == '0') {
-			oui = false;
+			yes = false;
 			cause = "NK_PLACE=0";
 		} else if (LineImposesSize()) {
-			oui = false;
+			yes = false;
 			cause = "--taille= : l'application impose sa taille";
 		} else if (!BenchFolder() && (EnvIsSet("NK_FENETRE_CACHEE") || EnvIsSet("NK_SONDE") || EnvNotEmpty("NK_FENETRE_TAILLE"))) {
-			oui = false;
+			yes = false;
 			cause = "banc ou sonde (NK_FENETRE_CACHEE, NK_SONDE, NK_FENETRE_TAILLE) : la place de l'utilisateur n'est ni lue "
 					"ni ecrite";
 		}
 		if (reason != nullptr)
 			*reason = cause;
-		return oui;
+		return yes;
 	}
 
 	NkString NkPlacePath(const NkWindowConfig &c) noexcept {
@@ -486,8 +486,8 @@ namespace nkentseu {
 		Copy(place.screen, sizeof(place.screen), e.name);
 		place.ex = e.posX;
 		place.ey = e.posY;
-		place.elargeur = (int32)e.width;
-		place.ehauteur = (int32)e.height;
+		place.ewidth = (int32)e.width;
+		place.eheight = (int32)e.height;
 		place.maximized = maximized;
 		place.valid = true;
 		(void)NkPlaceSave(config, place);

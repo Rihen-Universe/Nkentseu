@@ -6,7 +6,7 @@
 // =============================================================================
 
 #include "NKWindow/Core/NkSession.h"
-#include "NKWindow/Core/NkPlantage.h"
+#include "NKWindow/Core/NkCrash.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #include <cstring>

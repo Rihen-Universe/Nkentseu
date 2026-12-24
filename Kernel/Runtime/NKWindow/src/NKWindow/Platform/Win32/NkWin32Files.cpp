@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkWin32Fichiers.cpp — LES FICHIERS DANS LE PRESSE-PAPIERS ET DANS UN GLISSER (05/11).
+// NkWin32Files.cpp — LES FICHIERS DANS LE PRESSE-PAPIERS ET DANS UN GLISSER (05/11).
 //
 // Rodolf (05/11) : « sélection et déplacement multiple doivent aussi fonctionner, pareil pour le déplacement à l'extérieur de
 // NKCode ou entre deux instances de NKCode, pareil pour les copier, coller, couper. » Le format de l'Explorateur de Windows :

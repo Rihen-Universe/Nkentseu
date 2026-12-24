@@ -62,7 +62,7 @@ namespace nkentseu {
 @interface NkUIKitController : UIViewController {
 @public
 	UIInterfaceOrientationMask mOrientations;
-	BOOL mSansBarres; // NkWindowConfig::hideSystemUI ou fullscreen
+	BOOL mWithoutBars; // NkWindowConfig::hideSystemUI ou fullscreen
 }
 @end
 
@@ -73,17 +73,17 @@ namespace nkentseu {
 }
 
 - (BOOL)prefersStatusBarHidden {
-	return mSansBarres;
+	return mWithoutBars;
 }
 
 // Le trait du bas (retour à l'accueil) s'efface quand on ne touche plus l'écran.
 - (BOOL)prefersHomeIndicatorAutoHidden {
-	return mSansBarres;
+	return mWithoutBars;
 }
 
 @end
 
-static UIInterfaceOrientationMask NkUIKitMasqueOrientation(nkentseu::NkScreenOrientation o) {
+static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrientation o) {
 	switch (o) {
 		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT:
 			return UIInterfaceOrientationMaskPortrait;
@@ -107,9 +107,9 @@ static UIInterfaceOrientationMask NkUIKitMasqueOrientation(nkentseu::NkScreenOri
 	[super layoutSubviews];
 	[CATransaction begin];
 	[CATransaction setDisableActions:YES]; // sans l'animation implicite de Core Animation
-	for (CALayer *couche in self.layer.sublayers) {
-		if ([couche isKindOfClass:[CAMetalLayer class]]) {
-			couche.frame = self.bounds;
+	for (CALayer *layer in self.layer.sublayers) {
+		if ([layer isKindOfClass:[CAMetalLayer class]]) {
+			layer.frame = self.bounds;
 		}
 	}
 	[CATransaction commit];
@@ -464,7 +464,7 @@ namespace nkentseu {
 				// (16/12/2026, nkora-ios-1) La fenetre nait DANS la scene d'iOS (voir NkUIKitScene.h) : une UIWindow sans
 				// scene ne s'affiche pas dans une application qui suit ce cycle de vie. Sans scene (une application hote
 				// qui ne le suit pas), l'ancien chemin. Avant : initWithFrame:screen.bounds, toujours.
-				UIWindowScene *scene = NkUIKitSceneCourante();
+				UIWindowScene *scene = NkUIKitSceneCurrent();
 				if (scene != nil && config.native.externalDisplayHandle == 0) {
 					window = [[UIWindow alloc] initWithWindowScene:scene];
 				} else {
@@ -482,8 +482,8 @@ namespace nkentseu {
 
 				// (16/12/2026, nkora-ios-1) Avant : un UIViewController nu, sans orientation ni barre d'etat a dire.
 				NkUIKitController *controller = [[NkUIKitController alloc] init];
-				controller->mOrientations = NkUIKitMasqueOrientation(config.screenOrientation);
-				controller->mSansBarres = (config.hideSystemUI || config.fullscreen) ? YES : NO;
+				controller->mOrientations = NkUIKitOrientationMask(config.screenOrientation);
+				controller->mWithoutBars = (config.hideSystemUI || config.fullscreen) ? YES : NO;
 				controller.view = touchView;
 				window.rootViewController = controller;
 				view = touchView;
@@ -944,26 +944,26 @@ namespace nkentseu {
 	void NkWindow::SetScreenOrientation(NkScreenOrientation orientation) {
 		mConfig.screenOrientation = orientation;
 		// (16/12/2026, nkora-ios-1) Avant : la demande etait rangee, et rien ne tournait.
-		UIViewController *controleur = mData.mUIWindow ? mData.mUIWindow.rootViewController : nil;
-		if (![controleur isKindOfClass:[NkUIKitController class]]) {
+		UIViewController *controller = mData.mUIWindow ? mData.mUIWindow.rootViewController : nil;
+		if (![controller isKindOfClass:[NkUIKitController class]]) {
 			return; // fenetre externe : l'orientation est celle de l'application hote
 		}
-		const UIInterfaceOrientationMask masque = NkUIKitMasqueOrientation(orientation);
-		static_cast<NkUIKitController *>(controleur)->mOrientations = masque;
+		const UIInterfaceOrientationMask mask = NkUIKitOrientationMask(orientation);
+		static_cast<NkUIKitController *>(controller)->mOrientations = mask;
 #if defined(__IPHONE_16_0)
 		if (@available(iOS 16.0, *)) {
-			[controleur setNeedsUpdateOfSupportedInterfaceOrientations];
+			[controller setNeedsUpdateOfSupportedInterfaceOrientations];
 			UIWindowScene *scene = mData.mUIWindow.windowScene;
 			if (scene != nil) {
-				UIWindowSceneGeometryPreferencesIOS *geometrie =
-					[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:masque];
-				[scene requestGeometryUpdateWithPreferences:geometrie
-											   errorHandler:^(NSError *erreur) {
+				UIWindowSceneGeometryPreferencesIOS *geometry =
+					[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask];
+				[scene requestGeometryUpdateWithPreferences:geometry
+											   errorHandler:^(NSError *error) {
 												 NkLog::Instance().Warnf("[NkWindow] iOS refuse l'orientation : %s",
-																		 [[erreur localizedDescription] UTF8String]);
+																		 [[error localizedDescription] UTF8String]);
 											   }];
 #if !__has_feature(objc_arc)
-				[geometrie release];
+				[geometry release];
 #endif
 			}
 			return;

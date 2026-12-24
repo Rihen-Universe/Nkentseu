@@ -14,8 +14,8 @@
 
 #include <X11/Xlib.h>
 #include "NKContainers/String/NkString.h"			 // (21/10) le texte du presse-papiers
-#include "NKWindow/Platform/XLib/NkXLibPressePapiers.h" // (21/10) CLIPBOARD
-#include "NKWindow/Platform/XLib/NkXLibSaisie.h"		 // (21/10) accents, touches mortes (XIM)
+#include "NKWindow/Platform/XLib/NkXLibClipboard.h" // (21/10) CLIPBOARD
+#include "NKWindow/Platform/XLib/NkXLibInput.h"		 // (21/10) accents, touches mortes (XIM)
 
 namespace nkentseu {
 
@@ -31,7 +31,7 @@ namespace nkentseu {
 			bool mExternal = false;
 			NkXLibDropTarget *mDropTarget = nullptr;
 			NkSurfaceHints mAppliedHints; // ← ajout
-			XIC mXic = nullptr;			  ///< (21/10) contexte de saisie (NkXLibSaisie.h) ; nullptr = repli XLookupString
+			XIC mXic = nullptr;			  ///< (21/10) contexte de saisie (NkXLibInput.h) ; nullptr = repli XLookupString
 	};
 
 	// Backend registry accessors (map lives as static in NkXLibWindow.cpp)
@@ -41,10 +41,10 @@ namespace nkentseu {
 	NkWindow *NkXLibGetLastWindow();
 	::Display *NkXLibGetDisplay();
 
-	// (21/10) Le presse-papiers systeme (CLIPBOARD, NkXLibPressePapiers.h) : le texte que NKWindow
+	// (21/10) Le presse-papiers systeme (CLIPBOARD, NkXLibClipboard.h) : le texte que NKWindow
 	// POSSEDE (sert les SelectionRequest de la boucle d'evenements) et les atomes du protocole.
-	NkString &NkXLibTextePossede();
-	const xlibpp::NkPpAtoms &NkXLibAtomesPp(::Display *d);
+	NkString &NkXLibTextOwned();
+	const xlibpp::NkPpAtoms &NkXLibPpAtoms(::Display *d);
 	// (21/10) La methode de saisie d'Xlib (une par connexion ; nullptr si aucune).
 	XIM NkXLibIm(::Display *d);
 

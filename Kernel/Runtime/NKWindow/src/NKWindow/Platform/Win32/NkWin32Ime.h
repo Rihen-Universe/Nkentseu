@@ -14,7 +14,7 @@
 //     l'application) vit dans des PROPRIETES du HWND, pas dans NkWindowData :
 //     meme raison que la brosse de fond (NkWin32Window.h), l'agencement de
 //     NkWindowData doit rester stable entre unites de compilation.
-//   - NkWin32ImeConvertir est PURE (UTF-16 -> UTF-8 et curseur UTF-16 -> code
+//   - NkWin32ImeConvert est PURE (UTF-16 -> UTF-8 et curseur UTF-16 -> code
 //     points) : c'est elle que le banc eprouve, sans IME installe.
 //
 // ⚠️ PAR DEFAUT, RIEN NE CHANGE A L'ECRAN : l'IME garde SA fenetre de
@@ -105,7 +105,7 @@ namespace nkentseu {
 		using FnSetCandidateWindow = BOOL(WINAPI *)(HIMC, LPCANDIDATEFORM);
 
 		struct NkImmFunctions {
-				bool charge = false;
+				bool load = false;
 				FnGetContext getContext = nullptr;
 				FnReleaseContext releaseContext = nullptr;
 				FnGetCompositionStringW getCompositionStringW = nullptr;
@@ -115,8 +115,8 @@ namespace nkentseu {
 
 		inline const NkImmFunctions &Functions() noexcept {
 			static NkImmFunctions f;
-			if (!f.charge) {
-				f.charge = true;
+			if (!f.load) {
+				f.load = true;
 				HMODULE h = ::LoadLibraryW(L"imm32.dll");
 				if (h != nullptr) {
 					f.getContext = reinterpret_cast<FnGetContext>(::GetProcAddress(h, "ImmGetContext"));
@@ -152,7 +152,7 @@ namespace nkentseu {
 	/// ⚠️ LE CURSEUR DE L'IME COMPTE DES UNITES UTF-16 : un caractere hors du plan
 	///    de base (emoji, idéogrammes rares) en vaut DEUX. Le rendre tel quel a
 	///    NKGui, qui compte des code points, placerait le curseur trop loin.
-	inline uint32 NkWin32ImeConvertir(const wchar_t *w, int32 n, int32 cursor16, char *output, uint32 capacity,
+	inline uint32 NkWin32ImeConvert(const wchar_t *w, int32 n, int32 cursor16, char *output, uint32 capacity,
 									  int32 &cursorCp) noexcept {
 		cursorCp = 0;
 		if (output == nullptr || capacity == 0) {
@@ -231,7 +231,7 @@ namespace nkentseu {
 		// Une valeur negative est un code d'erreur IMM (IMM_ERROR_NODATA...) :
 		// pas une longueur. La traiter comme telle lirait hors du tampon.
 		const int32 n = bytes > 0 ? static_cast<int32>(bytes / static_cast<LONG>(sizeof(wchar_t))) : 0;
-		NkWin32ImeConvertir(w, n, cursor > 0 ? static_cast<int32>(cursor) : 0, output, capacity, cursorCp);
+		NkWin32ImeConvert(w, n, cursor > 0 ? static_cast<int32>(cursor) : 0, output, capacity, cursorCp);
 		return true;
 	}
 

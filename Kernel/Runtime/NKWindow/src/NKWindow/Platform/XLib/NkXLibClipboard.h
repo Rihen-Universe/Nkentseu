@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkXLibPressePapiers.h : LE PRESSE-PAPIERS X11 (sélection CLIPBOARD), Xlib seule (21/10).
+// NkXLibClipboard.h : LE PRESSE-PAPIERS X11 (sélection CLIPBOARD), Xlib seule (21/10).
 //
 // Un apprenant (Ubuntu 24.04, GNOME en session Wayland, NKCode 1.4.0) : « Ctrl+C et Ctrl+V ne
 // marchent pas ». La cause, lue : hors de Windows, NkWindow::GetClipboardText/SetClipboardText

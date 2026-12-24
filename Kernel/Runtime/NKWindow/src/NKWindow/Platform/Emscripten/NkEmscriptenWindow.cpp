@@ -456,21 +456,21 @@ namespace nkentseu {
 		// Le tampon suit desormais TAILLE CSS x devicePixelRatio : meme rapport
 		// que l'affichage (plus de deformation) et net sur un ecran dense.
 		// Defaut signale par Rodolf le 2026-09-01. Voir NkEmscriptenCanvas.h.
-		const uint32 secoursLargeur = config.width ? config.width : 1280u;
-		const uint32 secoursHauteur = config.height ? config.height : 720u;
+		const uint32 fallbackWidth = config.width ? config.width : 1280u;
+		const uint32 fallbackHeight = config.height ? config.height : 720u;
 
 		const char *canvasSelector = NormalizeCanvasSelector(mData.mCanvasId);
-		uint32 tamponL = 0;
-		uint32 tamponH = 0;
-		emscripten_canvas::AccorderTampon(canvasSelector, secoursLargeur, secoursHauteur, tamponL, tamponH);
+		uint32 bufferL = 0;
+		uint32 bufferH = 0;
+		emscripten_canvas::MatchBuffer(canvasSelector, fallbackWidth, fallbackHeight, bufferL, bufferH);
 
-		if (tamponL == 0 || tamponH == 0) {
+		if (bufferL == 0 || bufferH == 0) {
 			mLastError = NkError(1, "WASM: unable to determine canvas size");
 			return false;
 		}
 
-		mData.mWidth = tamponL;
-		mData.mHeight = tamponH;
+		mData.mWidth = bufferL;
+		mData.mHeight = bufferH;
 		mData.mPrevWidth = mData.mWidth;
 		mData.mPrevHeight = mData.mHeight;
 		mData.mVisible = config.visible;
@@ -756,11 +756,11 @@ namespace nkentseu {
 		// Forcer `width x height` ici redonnerait l'image etiree que ce
 		// correctif supprime : la fonction accepterait la demande et
 		// produirait un resultat faux, ce qui est pire que de la refuser.
-		uint32 tamponL = 0;
-		uint32 tamponH = 0;
-		emscripten_canvas::AccorderTampon(NormalizeCanvasSelector(mData.mCanvasId), width, height, tamponL, tamponH);
-		mData.mWidth = tamponL;
-		mData.mHeight = tamponH;
+		uint32 bufferL = 0;
+		uint32 bufferH = 0;
+		emscripten_canvas::MatchBuffer(NormalizeCanvasSelector(mData.mCanvasId), width, height, bufferL, bufferH);
+		mData.mWidth = bufferL;
+		mData.mHeight = bufferH;
 
 		// S'assurer que mConfig est à jour
 		mConfig.width = mData.mWidth;

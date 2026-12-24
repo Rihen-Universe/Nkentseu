@@ -24,7 +24,7 @@
 #include "NKWindow/Core/NkSession.h" // (08/11) WM_QUERYENDSESSION / WM_ENDSESSION
 #include "NKWindow/Core/NkEvent.h"
 #include "NKWindow/Platform/Win32/NkWin32Window.h"
-#include "NKWindow/Platform/Win32/NkWin32Agrandi.h" // (17/12/2026, W1) la fenetre agrandie sur SON ecran, le plein ecran
+#include "NKWindow/Platform/Win32/NkWin32Maximized.h" // (17/12/2026, W1) la fenetre agrandie sur SON ecran, le plein ecran
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -171,7 +171,7 @@ namespace nkentseu {
 		// resize). On etend la zone client a toute la fenetre.
 		if (msg == WM_NCCALCSIZE && wp == TRUE && owner && owner->mData.mBorderless) {
 			NCCALCSIZE_PARAMS *p = reinterpret_cast<NCCALCSIZE_PARAMS *>(lp);
-			if (IsZoomed(hwnd)) { // maximise : le client est la zone de travail de SON ecran (NkWin32Agrandi.h)
+			if (IsZoomed(hwnd)) { // maximise : le client est la zone de travail de SON ecran (NkWin32Maximized.h)
 				// (17/12/2026, fenetres-natives-3, W1) Rodolf : « corriger vraiment tout ce qui touche au redimensionnement
 				// maximisation et fermeture ». Le cadre retire etait celui du PROCESSUS (GetSystemMetrics), pas celui de
 				// l'ecran ou la fenetre s'agrandit : quelques pixels debordaient sur l'ecran voisin d'une autre echelle. Et

@@ -5,18 +5,18 @@
 //
 // Rodolf : « de tel sorte qu'on puisse voir le resultat sur NKCode sans ouvrir un navigateur ». Windows : WebView2 (Edge, le
 // runtime Evergreen deja present sur Windows 11), une fenetre FILLE de la fenetre de l'application. Les autres plateformes : pas de
-// vue (Disponible rend faux, avec son motif), l'appelant ouvre le navigateur.
+// vue (Available rend faux, avec sa raison), l'appelant ouvre le navigateur.
 //
 // L'interface ne montre AUCUN type Windows ni COM : tout vit dans Platform/Win32/NkWin32WebView.cpp.
 //
 // LE CHARGEUR : WebView2Loader.dll n'est PAS lie, il est charge par LoadLibrary (a cote de l'executable, ou NK_WEBVIEW2_LOADER). Absent,
-// ou runtime absent : Disponible rend faux avec un message clair, Creer rend nullptr, jamais un plantage.
+// ou runtime absent : Available rend faux avec un message clair, Create rend nullptr, jamais un plantage.
 //
 // LA CREATION EST ASYNCHRONE : Creer rend tout de suite ; l'etat passe de Creation a Pret (ou Echec) quand la boucle de messages de
 // l'application a servi les rappels (elle les sert deja a chaque image).
 //
 // UNE FENETRE FILLE RECOUVRE LE RENDU de l'application : l'appelant la cache (Montrer(false)) des qu'un menu, une modale ou un autre
-// panneau passe par-dessus, et la repositionne (Positionner) a chaque image.
+// panneau passe par-dessus, et la repositionne (Position) a chaque image.
 // =============================================================================
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
@@ -48,7 +48,7 @@ namespace nkentseu {
 			void Reload();
 			void Previous();
 			void Next();
-			void Positionner(int32 x, int32 y, int32 w, int32 h);
+			void Position(int32 x, int32 y, int32 w, int32 h);
 			void Show(bool visible);
 			bool IsVisible() const;
 
@@ -58,7 +58,7 @@ namespace nkentseu {
 			bool CanGoForward() const;
 			bool Loaded() const;	  ///< la derniere navigation est terminee
 			bool OnError() const;	  ///< ... et elle a echoue (l'adresse ne repond pas)
-			int32 Navigations() const; ///< combien de navigations terminees (les bancs)
+			int32 NavigationCount() const; ///< combien de navigations terminees (les bancs)
 
 			/// Lance `document.title` dans la page ; le resultat arrive dans Titre() (asynchrone).
 			void RequestTitle();

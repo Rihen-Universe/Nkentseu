@@ -17,3 +17,18 @@ NKReflection	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	Kernel/Syst
 NKFileSystem	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	Kernel/System/NKFileSystem/tests/test_accented_paths.cpp			
 NKFileSystem	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	Kernel/System/NKFileSystem/tests/test_exclusive_creation.cpp			
 NKEvent	Kernel/Runtime/NKEvent/src/NKEvent/NkToucheDisposition.h	Kernel/Runtime/NKEvent/src/NKEvent/NkLayoutKey.h	garder		porte NkLayoutKey (ex-NkToucheDisposition), inclus par NKWindow : renvoi gardé
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrash.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.h	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrash.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantageVigie.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrashWatcher.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSurfaceReduite.h	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkReducedSurface.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebViewRepli.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWebViewFallback.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowFichiers.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowFiles.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentity.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.h	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentity.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaBarreTitre.h	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaTitleBar.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaClavier.h	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaKeyboard.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Agrandi.h	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Maximized.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Fichiers.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Files.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibClipboard.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibSaisie.h	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibInput.h		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow
+NKWindow	Kernel/Runtime/NKWindow/tests/test_icone_x11.cpp	Kernel/Runtime/NKWindow/tests/test_icon_x11.cpp		Kernel/Runtime/NKWindow	renommage des noms de fichiers de NKWindow

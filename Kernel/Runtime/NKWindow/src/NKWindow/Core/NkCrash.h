@@ -44,7 +44,7 @@ namespace nkentseu {
 			char name[64];
 			char version[32];
 			wchar_t relaunch[512];
-			wchar_t phrase[256]; // la phrase de fin de fenetre donnee par l'application (vide : phrase generale)
+			wchar_t sentence[256]; // la phrase de fin de fenetre donnee par l'application (vide : phrase generale)
 			wchar_t command[1024];
 			char notes[8][64];
 	};
@@ -63,7 +63,7 @@ namespace nkentseu {
 			/// `--essai-plantage=nul|pile|tas|abort|fil|fastfail` (essais), seulement si NK_PLANTAGES_DOSSIER est posee.
 			/// `phrase` (facultative) : la derniere phrase de la fenetre d'alerte, propre a l'application (255 caracteres
 			/// au plus) ; sans elle, une phrase generale. Le noyau ne connait le nom d'aucune application.
-			static void Enable(const char *name, const char *version, const wchar_t *phrase = nullptr);
+			static void Enable(const char *name, const char *version, const wchar_t *sentence = nullptr);
 
 			/// Les arguments (apres le chemin de l'exe) avec lesquels [Rouvrir] relance l'application.
 			/// A defaut, les arguments d'origine moins `--essai-plantage`.

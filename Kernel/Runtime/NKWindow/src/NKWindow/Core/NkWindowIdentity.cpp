@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkWindowIdentite.cpp — voir NkWindowIdentite.h pour le pourquoi.
+// NkWindowIdentity.cpp — voir NkWindowIdentity.h pour le pourquoi.
 // (19/11/2026, NKCode 1.7.0) Repris du commit c17d825d (branche famille/maj-capture-aumid), la partie identite
 // seule, relue : sans la bibliotheque standard (copies et recherches a la main, env::GetEnvVar), et une
 // contre-epreuve de banc (NK_NKWINDOW_MUTATION=identite-unique : l'identifiant unique d'avant, pour tous).
@@ -8,7 +8,7 @@
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkEnv.h"
-#include "NKWindow/Core/NkWindowIdentite.h"
+#include "NKWindow/Core/NkWindowIdentity.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
 #define NK_IDENTITY_WIN32 1

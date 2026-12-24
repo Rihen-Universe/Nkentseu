@@ -12,7 +12,7 @@
 //   ici n'est affirme au-dela de la documentation publique de GameController.
 //
 //   C'est pourquoi il est ETEINT PAR DEFAUT : sans la macro
-//   NKENTSEU_GAMECONTROLLER_REEL, NkCocoaGamepad et NkUIKitGamepad restent les
+//   NKENTSEU_GAMECONTROLLER_REAL, NkCocoaGamepad et NkUIKitGamepad restent les
 //   bouchons d'avant (aucune manette), et la construction macOS / iOS existante
 //   ne change pas d'un octet.
 //
@@ -20,7 +20,7 @@
 //   1. ajouter "src/NKWindow/Platform/Cocoa/NkAppleGameController.mm" aux
 //      `files` des filtres system:macOS ET system:iOS ;
 //   2. ajouter "GameController" aux `frameworks` de ces deux filtres ;
-//   3. definir NKENTSEU_GAMECONTROLLER_REEL (defines) dans ces deux filtres.
+//   3. definir NKENTSEU_GAMECONTROLLER_REAL (defines) dans ces deux filtres.
 //   Puis : construire, brancher une manette, lancer NKWindow_Tests ou un jeu,
 //   et SEULEMENT ALORS retirer cet avertissement.
 //
@@ -29,7 +29,7 @@
 //     branchements sans ecouter les notifications.
 //   - Seuls les profils ETENDUS (GCExtendedGamepad) sont lus : la telecommande
 //     Siri (micro gamepad) n'est pas une manette de jeu au sens de NKEvent.
-//   - Emplacement STABLE par manette (identite de l'objet GCController).
+//   - Slot STABLE par manette (identite de l'objet GCController).
 //   - Axes : Y du stick vers le HAUT = + (convention GameController), comme
 //     XInput et NkWin32Gamepad.
 //   - Vibration : NON implementee (CoreHaptics, iOS 14 / macOS 11) -- Rumble
@@ -46,7 +46,7 @@
 
 #include "NKPlatform/NkPlatformDetect.h"
 
-#if (defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)) && defined(NKENTSEU_GAMECONTROLLER_REEL)
+#if (defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)) && defined(NKENTSEU_GAMECONTROLLER_REAL)
 
 #include "NKEvent/NkGamepadSystem.h"
 
@@ -68,14 +68,14 @@ namespace nkentseu {
 
 		private:
 			/// GCController retenus (CFBridgingRetain), un par emplacement.
-			const void *mManettes[NK_MAX_GAMEPADS] = {};
+			const void *mGamepads[NK_MAX_GAMEPADS] = {};
 			NkArray<NkGamepadSnapshot, NK_MAX_GAMEPADS> mSnapshots{};
 
-			void Liberer(uint32 i) noexcept;
+			void Release(uint32 i) noexcept;
 	};
 
 } // namespace nkentseu
 
-#endif // (macOS || iOS) && NKENTSEU_GAMECONTROLLER_REEL
+#endif // (macOS || iOS) && NKENTSEU_GAMECONTROLLER_REAL
 
 #endif // __NKENTSEU_WINDOW_NKAPPLEGAMECONTROLLER_H__

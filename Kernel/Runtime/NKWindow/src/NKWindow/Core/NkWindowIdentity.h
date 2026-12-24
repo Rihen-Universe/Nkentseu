@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkWindowIdentite.h — L'IDENTITE D'UNE APPLICATION AUPRES DE L'OS
+// NkWindowIdentity.h — L'IDENTITE D'UNE APPLICATION AUPRES DE L'OS
 //
 // POURQUOI (2026-10-02, Rihen) : « je lance NKCode et Unkeny mais les deux
 // icones se superposent, pourtant ce n'est pas la meme application ». La barre
