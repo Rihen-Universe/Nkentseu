@@ -1,13 +1,15 @@
 // =============================================================================
-// NKMedia/Codecs/Aac/NkAacBitReader.h
-// -----------------------------------------------------------------------------
-// Lecteur de bits MSB-first (gros-boutiste au bit près) — fondation du décodeur
-// AAC-LC (raw_data_block : flux de VLC/Huffman + champs de longueur fixe). Pointe
-// dans un tampon octet en lecture seule. Renvoie 0 en fin de flux (pas de crash).
-// Miroir en lecture de NkBitWriter. Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkAacBitReader.h
+ * @brief Le lecteur de bits du décodeur AAC-LC, poids fort d'abord, miroir en lecture de NkBitWriter.
+ * @ingroup MediaModule
+ * @note Il pointe dans un tampon en lecture seule sans le copier ; au-delà de la fin il rend des 0 et continue
+ *       d'avancer, pour que Tell et Overrun montrent la surconsommation.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -15,6 +17,10 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Un lecteur de bits, poids fort d'abord, sur un tampon d'octets.
+		 * @ingroup MediaModule
+		 */
 		struct NkAacBitReader {
 			public:
 				NkAacBitReader() = default;
@@ -22,6 +28,11 @@ namespace nkentseu {
 					Init(data, sizeBytes);
 				}
 
+				/**
+				 * @brief Place le lecteur au début d'un tampon.
+				 * @param data Le tampon ; il doit rester valide pendant la lecture.
+				 * @param sizeBytes Sa taille en octets.
+				 */
 				void Init(const uint8 *data, usize sizeBytes) {
 					mData = data;
 					mSizeBits = (uint64)sizeBytes * 8u;
@@ -29,6 +40,11 @@ namespace nkentseu {
 				}
 
 				// Lit `n` bits (0..32), MSB en premier. Au-delà de la fin → complète avec des 0.
+				/**
+				 * @brief Lit n bits, poids fort d'abord.
+				 * @param n Le nombre de bits (0 à 32).
+				 * @return Leur valeur ; les bits au-delà de la fin valent 0.
+				 */
 				uint32 ReadBits(int32 n) {
 					uint32 v = 0;
 					for (int32 i = 0; i < n; ++i)
@@ -37,6 +53,10 @@ namespace nkentseu {
 				}
 
 				// Lit 1 bit. 0 si hors flux.
+				/**
+				 * @brief Lit un bit.
+				 * @return Le bit ; 0 au-delà de la fin (la position avance quand même).
+				 */
 				uint32 ReadBit() {
 					if (mPos >= mSizeBits) {
 						++mPos; // continue à avancer pour que Tell() reflète la surconsommation
@@ -49,6 +69,11 @@ namespace nkentseu {
 				}
 
 				// Consulte `n` bits sans avancer.
+				/**
+				 * @brief Consulte n bits sans avancer.
+				 * @param n Le nombre de bits (0 à 32).
+				 * @return Leur valeur.
+				 */
 				uint32 PeekBits(int32 n) {
 					const uint64 saved = mPos;
 					const uint32 v = ReadBits(n);
@@ -57,26 +82,50 @@ namespace nkentseu {
 				}
 
 				// Avance de `n` bits (peut dépasser la fin).
+				/**
+				 * @brief Avance de n bits, au besoin au-delà de la fin.
+				 * @param n Le nombre de bits.
+				 */
 				void SkipBits(int32 n) {
 					mPos += (uint64)n;
 				}
 
 				// Aligne sur le prochain octet (jette les bits de bourrage).
+				/**
+				 * @brief Avance jusqu'au bord d'octet suivant (les bits de bourrage sont jetés).
+				 */
 				void ByteAlign() {
 					if (mPos & 7u)
 						mPos = (mPos + 7u) & ~(uint64)7u;
 				}
 
+				/**
+				 * @brief La position courante.
+				 * @return Le nombre de bits lus ou sautés depuis le début.
+				 */
 				uint64 Tell() const {
 					return mPos;
 				}
+				/**
+				 * @brief Le nombre de bits restants.
+				 * @return Ce nombre ; 0 si la fin est atteinte ou dépassée.
+				 */
 				uint64 BitsLeft() const {
 					return mPos < mSizeBits ? (mSizeBits - mPos) : 0;
 				}
+				/**
+				 * @brief Dit si la lecture a dépassé la fin.
+				 * @return true si la position est au-delà de la fin.
+				 */
 				bool Overrun() const {
 					return mPos > mSizeBits;
 				}
 
+				/**
+				 * @brief Vérifie un aller-retour de champs de largeurs variées, PeekBits sans avance, ByteAlign,
+				 *        SkipBits, BitsLeft et la lecture au-delà de la fin.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 
 			private:

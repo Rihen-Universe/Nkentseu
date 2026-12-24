@@ -1,40 +1,67 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKMedia/Codecs/Aac/NkAacEncoder.h
-// -----------------------------------------------------------------------------
-// (23/10) UN CODEUR AAC-LC MINIMAL (ISO/IEC 14496-3), pour le son du Direct de NKCode (le micro).
-// Fenetre longue seulement (ONLY_LONG_SEQUENCE, sinus), MDCT 2048 par repliement TDAC + DCT-IV par FFT de
-// 512 points, un element CPE stereo en M/S sur toutes les bandes (un micro mono donne S nul : presque rien),
-// livre de code 11 (et ZERO_HCB pour une bande nulle), UN facteur d'echelle par trame, cherche par dichotomie
-// sous le budget du debit. Les tables Huffman sont CELLES DU DECODEUR maison (NkAacHuffmanTables.cpp, valide
-// bit-proche contre ffmpeg).
-// PROUVE (23/10) par ffmpeg (decodeur independant) : une sinusoide de 440 Hz revient a 440,0 Hz, a son niveau,
-// rapport signal/bruit 77,7 dB, sans decalage (prototype tools/prouver_aac_codeur.py, puis ce code : banc du Direct).
-// La trame k code la fenetre [bloc k, bloc k+1] : le decodeur en rend EXACTEMENT le bloc k (pas de retard d'un
-// bloc), au prix d'un bloc d'avance a l'encodage.
-// Zero-STL, nkentseu::media.
-// =============================================================================
+
+/**
+ * @file NkAacEncoder.h
+ * @brief Un codeur AAC-LC minimal (ISO/IEC 14496-3), écrit le 23/10 pour le son du Direct de NKCode (le micro).
+ * @ingroup MediaModule
+ * @note Fenêtre longue seulement (ONLY_LONG_SEQUENCE, sinus), MDCT 2048 par repliement TDAC et DCT-IV par FFT de
+ *       512 points, un élément CPE stéréo en M/S sur toutes les bandes (un micro mono donne S nul), livre de code 11
+ *       (ZERO_HCB pour une bande nulle), un seul facteur d'échelle par trame, cherché par dichotomie sous le budget
+ *       du débit. Les tables Huffman sont celles du décodeur maison (NkAacHuffmanTables.cpp). Prouvé le 23/10 par
+ *       ffmpeg : une sinusoïde de 440 Hz revient à 440,0 Hz, à son niveau, rapport signal sur bruit 77,7 dB, sans
+ *       décalage. La trame k code la fenêtre [bloc k, bloc k+1] : le décodeur en rend exactement le bloc k, au prix
+ *       d'un bloc d'avance à l'encodage.
+ */
+
 #pragma once
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
 namespace nkentseu {
 	namespace media {
+		/**
+		 * @brief Le codeur AAC-LC stéréo du Direct.
+		 * @ingroup MediaModule
+		 */
 		class NkAacEncoder {
 			public:
-				/// 44 100 Hz seulement pour l'instant (le Direct) ; `debit` en bit/s (128 000 conseille).
+				/**
+				 * @brief Ouvre le codeur.
+				 * @param sampleRate La fréquence : 44 100 Hz seulement pour l'instant (le Direct).
+				 * @param debit Le débit en bit/s (128 000 conseillé).
+				 * @return false si la fréquence n'est pas 44 100 Hz, si le débit n'est pas positif ou si les tables
+				 *         manquent.
+				 */
 				bool Open(int32 sampleRate, int32 debit);
-				/// Code la fenetre de 2048 echantillons par canal (echelle int16 : +-32767), [bloc k, bloc k+1], en une
-				/// trame brute (raw_data_block). Rend faux si le codeur n'est pas ouvert.
+				/**
+				 * @brief Code la fenêtre [bloc k, bloc k+1] de 2048 échantillons par canal en une trame brute
+				 *        (raw_data_block).
+				 * @param gauche Les 2048 échantillons du canal gauche, à l'échelle int16 (+-32767).
+				 * @param droite Les 2048 échantillons du canal droit, à la même échelle.
+				 * @param trame La trame produite.
+				 * @return false si le codeur n'est pas ouvert ou si un canal est nul.
+				 */
 				bool EncodeFrame(const float32 *gauche, const float32 *droite, NkVector<uint8> &trame);
-				/// L'AudioSpecificConfig (2 octets) : AAC LC, la frequence, 2 canaux. Rend 0 si la frequence est inconnue.
+				/**
+				 * @brief L'AudioSpecificConfig de 2 octets : AAC LC, la fréquence, 2 canaux.
+				 * @param sampleRate La fréquence.
+				 * @param out Les 2 octets écrits.
+				 * @return 2 ; 0 si la fréquence n'est pas dans la table AAC.
+				 */
 				static int32 AudioSpecificConfig(int32 sampleRate, uint8 out[2]);
-				/// La MDCT rapide contre la formule directe (donnees pseudo-aleatoires) : l'ecart relatif.
+				/**
+				 * @brief Compare la MDCT rapide à la formule directe sur des données pseudo-aléatoires.
+				 * @return L'écart relatif.
+				 */
 				static float64 SelfTestMdct();
+				/**
+				 * @brief Le facteur d'échelle retenu pour la dernière trame codée.
+				 * @return Ce facteur.
+				 */
 				int32 DernierFacteur() const {
 					return mDernierFacteur;
 				}
-				/// (bancs) contre-epreuve : la MDCT sans le facteur 2 de la norme (le son sort a moitie).
+				// (bancs) contre-epreuve : la MDCT sans le facteur 2 de la norme (le son sort a moitie).
 				bool mutationSansFacteurDeux = false;
 
 			private:

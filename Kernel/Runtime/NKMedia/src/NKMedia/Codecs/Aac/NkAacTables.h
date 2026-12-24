@@ -1,16 +1,15 @@
 // =============================================================================
-// NKMedia/Codecs/Aac/NkAacTables.h
-// -----------------------------------------------------------------------------
-// Tables constantes du format AAC-LC (ISO/IEC 14496-3) — données du standard
-// (obligatoires pour l'interopérabilité), pas du code importé :
-//   - fréquences d'échantillonnage indexées (sampling_frequency_index),
-//   - décalages de bandes de facteurs d'échelle (swb_offset) pour fenêtres
-//     LONGUES (1024) et COURTES (128), par groupe de fréquence,
-//   - fenêtres d'analyse/synthèse sine et KBD (Kaiser-Bessel Derived), CALCULÉES.
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkAacTables.h
+ * @brief Les tables du format AAC-LC (ISO/IEC 14496-3) : fréquences indexées, bornes des bandes de facteurs
+ *        d'échelle (fenêtres longues et courtes), fenêtres sinus et KBD calculées.
+ * @ingroup MediaModule
+ * @note Ce sont des données du standard, nécessaires à l'interopérabilité, pas du code importé.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -18,24 +17,69 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief L'accès aux tables AAC-LC.
+		 * @ingroup MediaModule
+		 */
 		struct NkAacTables {
 			public:
 				// sampling_frequency_index (0..11) → Hz. 0 hors plage.
+				/**
+				 * @brief La fréquence d'un sampling_frequency_index.
+				 * @param index L'indice (0 à 11).
+				 * @return La fréquence en Hz ; 0 hors plage.
+				 */
 				static int32 SampleRate(int32 index);
 				// Hz → sampling_frequency_index (0..11), -1 si inconnu.
+				/**
+				 * @brief Le sampling_frequency_index d'une fréquence.
+				 * @param hz La fréquence en Hz.
+				 * @return L'indice (0 à 11) ; -1 si la fréquence n'est pas dans la table.
+				 */
 				static int32 SampleRateIndex(int32 hz);
 
 				// Fenêtre LONGUE (1024) : offsets de bande [0..num_swb] terminant à 1024.
+				/**
+				 * @brief Les bornes des bandes d'une fenêtre longue (1024 coefficients).
+				 * @param sfIndex Le sampling_frequency_index.
+				 * @return NumSwbLong + 1 bornes, de 0 à 1024 ; hors plage, la table de l'indice 3 (48 kHz).
+				 */
 				static const uint16 *SwbOffsetLong(int32 sfIndex);
+				/**
+				 * @brief Le nombre de bandes d'une fenêtre longue.
+				 * @param sfIndex Le sampling_frequency_index.
+				 * @return Ce nombre ; 0 hors plage.
+				 */
 				static int32 NumSwbLong(int32 sfIndex);
 				// Fenêtre COURTE (128) : offsets de bande [0..num_swb] terminant à 128.
+				/**
+				 * @brief Les bornes des bandes d'une fenêtre courte (128 coefficients).
+				 * @param sfIndex Le sampling_frequency_index.
+				 * @return NumSwbShort + 1 bornes, de 0 à 128 ; hors plage, la table de l'indice 3 (48 kHz).
+				 */
 				static const uint16 *SwbOffsetShort(int32 sfIndex);
+				/**
+				 * @brief Le nombre de bandes d'une fenêtre courte.
+				 * @param sfIndex Le sampling_frequency_index.
+				 * @return Ce nombre ; 0 hors plage.
+				 */
 				static int32 NumSwbShort(int32 sfIndex);
 
 				// Remplit `out` (n valeurs) avec la fenêtre d'analyse. `kbd` : true = KBD
 				// (alpha=4 long / 6 court), false = sine. n = 2048 (long) ou 256 (court).
+				/**
+				 * @brief Calcule une fenêtre d'analyse et de synthèse.
+				 * @param out Les n valeurs de la fenêtre.
+				 * @param n 2048 (fenêtre longue) ou 256 (fenêtre courte).
+				 * @param kbd true pour KBD (alpha 4 en long, 6 en court), false pour sinus.
+				 */
 				static void BuildWindow(float32 *out, int32 n, bool kbd);
 
+				/**
+				 * @brief Vérifie l'aller-retour fréquence et indice, la forme des bornes de bandes et la propriété de
+				 *        Princen-Bradley des fenêtres sinus et KBD.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 

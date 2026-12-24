@@ -1,17 +1,16 @@
 // =============================================================================
-// NKMedia/Codecs/Aac/NkAacDequant.h
-// -----------------------------------------------------------------------------
-// Déquantification AAC-LC (ISO/IEC 14496-3 §4.6.2/§4.6.3) : à partir des
-// coefficients quantifiés d'un canal (NkAacIcs), produit le spectre fréquentiel
-// flottant, DÉSENTRELACÉ par fenêtre :
-//   1. application des pulses (fenêtres longues) ;
-//   2. déquantification inverse x = sign(q)·|q|^(4/3) ;
-//   3. facteur d'échelle 2^(0.25·(sf-100)) par bande ;
-//   4. désentrelacement des groupes de fenêtres courtes.
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkAacDequant.h
+ * @brief La déquantification AAC-LC (ISO/IEC 14496-3, §4.6.2 et §4.6.3) : du canal lu par NkAacIcs au spectre
+ *        flottant, désentrelacé par fenêtre.
+ * @ingroup MediaModule
+ * @note Étapes : impulsions (fenêtres longues), x = sign(q) |q|^(4/3), facteur d'échelle 2^(0.25 (sf - 100)) par
+ *       bande, désentrelacement des groupes de fenêtres courtes.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -20,13 +19,28 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief La déquantification d'un canal AAC.
+		 * @ingroup MediaModule
+		 */
 		struct NkAacDequant {
 			public:
 				// Remplit `specOut` (1024 flottants) avec le spectre déquantifié et remis à
 				// l'échelle, désentrelacé par fenêtre. Les bandes intensity/PNS reçoivent 0
 				// (traitées par la brique stéréo/bruit).
+				/**
+				 * @brief Produit le spectre déquantifié, mis à l'échelle et désentrelacé d'un canal.
+				 * @param ics Le canal lu.
+				 * @param specOut 1024 flottants ; les bandes d'intensité et PNS reçoivent 0, traitées ensuite par le
+				 *        décodeur.
+				 */
 				static void Apply(const NkAacIcs &ics, float32 *specOut);
 
+				/**
+				 * @brief Vérifie la déquantification d'une bande longue synthétique pour deux facteurs d'échelle, et
+				 *        les positions du désentrelacement court.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 
