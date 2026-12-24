@@ -10,7 +10,7 @@
 //  - API compatible std::shared_ptr avec extensions NKMemory
 //  - Thread-safe : opérations atomiques sur les compteurs de référence
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

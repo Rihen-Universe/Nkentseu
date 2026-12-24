@@ -17,7 +17,7 @@
 //  - Utilise NKCore/Assert/NkAssert.h pour assertions de débogage
 //  - Compatible avec <intrin.h> sur MSVC, built-ins sur GCC/Clang
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

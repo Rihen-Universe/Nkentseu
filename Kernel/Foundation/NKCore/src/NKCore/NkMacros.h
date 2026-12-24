@@ -1,6 +1,6 @@
 // -----------------------------------------------------------------------------
 // NKCore/NkMacros.h — Macros utilitaires générales
-// Auteur : Rihen  Date : 2026  Version : 1.1.0
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen  Date : 2026  Version : 1.1.0
 // Toutes les macros suivent la convention NKENTSEU_UPPER_SNAKE_CASE.
 // -----------------------------------------------------------------------------
 

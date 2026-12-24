@@ -16,7 +16,7 @@
 //  - Compatible avec NKPlatform/NkCompilerDetect.h pour détection de compilateur
 //  - Peut être inclus dans tout fichier .c/.cpp sans dépendances circulaires
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

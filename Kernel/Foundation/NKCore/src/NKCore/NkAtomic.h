@@ -19,7 +19,7 @@
 //  - Utilise NKPlatform/NkCompilerDetect.h pour la détection de compilateur
 //  - Respecte NKENTSEU_FORCE_INLINE et NKENTSEU_NOEXCEPT pour compatibilité
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

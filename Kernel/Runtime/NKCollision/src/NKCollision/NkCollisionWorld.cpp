@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCollisionWorld.cpp — Implémentation du monde de collision (ZÉRO STL).
 // =============================================================================

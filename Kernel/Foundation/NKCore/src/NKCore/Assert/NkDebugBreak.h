@@ -16,7 +16,7 @@
 //  - Utilise NKPlatform/NkArchDetect.h (indirectement) pour détection CPU
 //  - Header-only : aucune implémentation .cpp requise
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

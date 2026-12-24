@@ -8,7 +8,7 @@
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Gestion centralisée des metadata d'allocation pour debugging et profiling
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core/NKCore/src/NKCore/NkTypeUtils.h
 // DESCRIPTION: Utilitaires de types (macros, littéraux, validation compile-time)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

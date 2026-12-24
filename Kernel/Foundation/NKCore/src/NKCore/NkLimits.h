@@ -16,7 +16,7 @@
 //  - Utilise NKCore/NkExport.h pour les macros d'export si nécessaire
 //  - Compatible C++11+ avec support constexpr complet
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

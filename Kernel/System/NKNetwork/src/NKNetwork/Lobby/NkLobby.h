@@ -36,7 +36,7 @@
 //   • Gérer les callbacks onPlayerJoined/onPlayerLeft pour UI dynamique
 //   • Appeler Leave() proprement avant déconnexion pour nettoyage côté serveur
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt

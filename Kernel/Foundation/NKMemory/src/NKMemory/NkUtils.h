@@ -8,7 +8,7 @@
 //  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
 //  - Compatibilité multiplateforme via NKPlatform/NkArchDetect.h
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -19,7 +19,7 @@
 //  - Utilise NKCore/NkTraits.h (via NkInvoke) pour NkEnableIf_t, NkForward, etc.
 //  - Header-only : aucune implémentation .cpp requise
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

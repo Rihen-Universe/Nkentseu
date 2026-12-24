@@ -49,7 +49,7 @@
 //   • Valider systématiquement les paramètres des ServerRPC côté serveur
 //   • Privilégier ReliableOrd pour les RPC critiques, Unreliable pour les effets
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt

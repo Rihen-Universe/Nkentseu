@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // NkWebSocketServer.cpp — RFC 6455, cote serveur, perimetre « IDE local ».
 // -----------------------------------------------------------------------------

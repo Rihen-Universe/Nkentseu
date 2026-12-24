@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_collision.cpp — Self-test NKCollision (standalone, ZÉRO stdlib).
 // Journalisation via NKLogger (pas de printf/<cstdio>). Couvre narrowphase

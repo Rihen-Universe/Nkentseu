@@ -17,7 +17,7 @@
 //  - Compatible C++11+ avec support constexpr partiel
 //  - Peut être étendu avec NkTraits.h pour SFINAE/enable_if avancés
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

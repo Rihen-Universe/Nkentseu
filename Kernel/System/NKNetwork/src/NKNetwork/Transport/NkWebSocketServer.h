@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkWebSocketServer.h
 // @Brief   Serveur WebSocket (RFC 6455) minimal et sans dependance externe.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - Free to use and modify
 //
 // NKNetwork savait deja faire du TCP serveur (NkSocket : Listen/Accept) et

@@ -9,7 +9,7 @@
 //  - Support explicite pour tableaux (T[]) avec DeleteArray
 //  - noexcept sur toutes les opérations de destruction/transfert
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

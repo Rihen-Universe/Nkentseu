@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKNetwork/src/NKNetwork/NkNetDefines.cpp
 // MODULE   : NKNetwork
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt

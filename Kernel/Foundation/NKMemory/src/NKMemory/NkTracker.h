@@ -9,7 +9,7 @@
 //  - Intégration avec NkTag.h pour le tagging des allocations
 //  - Overhead minimal en release via macros conditionnelles
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
