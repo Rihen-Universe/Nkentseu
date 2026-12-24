@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkFunction.h
  * @description Conteneur polymorphe pour objets appelables — sans STL.

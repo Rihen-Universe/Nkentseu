@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File NkFunctional.h
  * @Description Fournit des foncteurs utilitaires pour le framework Nkentseu, similaires à STL::functional.
