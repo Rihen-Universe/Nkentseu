@@ -7,8 +7,8 @@
  * @file NkVulkanDevice.h
  * @brief Le dorsal Vulkan de NkIDevice : objets Vulkan derrière les poignées, variantes MSAA, liaisons orphelines.
  * @note Compilé seulement avec NK_RHI_VK_ENABLED. On ne crée pas ce périphérique à la main :
- *       NkDeviceFactory::CreateForApi(NK_GFX_API_VULKAN, init). Les méthodes publiques hors de NkIDevice servent à
- *       NkVulkanCommandBuffer (accès interne), à l'XR et aux bancs ; elles ne sont pas une API stable.
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_VULKAN, init). Les méthodes publiques hors de NkIDevice servent
+ *       à NkVulkanCommandBuffer (accès interne), à l'XR et aux bancs ; elles ne sont pas une API stable.
  *       Cet en-tête inclut encore <string> (NkVkShader::Stage::entryPoint) : défaut connu de la règle sans std.
  * @ingroup RHIModule
  */
@@ -348,19 +348,28 @@ namespace nkentseu {
 				return mPhysicalDevice;
 			}
 
-			/** @brief Le VkDevice natif (non possédé). @return VK_NULL_HANDLE avant Initialize. */
+			/**
+			 * @brief Le VkDevice natif (non possédé).
+			 * @return VK_NULL_HANDLE avant Initialize.
+			 */
 			VkDevice GetVkDevice() const {
 				return mDevice;
 			}
 
 			// XR : la liaison de session OpenXR (XrGraphicsBindingVulkanKHR)
 			// exige l'instance en plus du device — exposée comme les autres.
-			/** @brief La VkInstance native, exigée par la liaison de session OpenXR. @return VK_NULL_HANDLE avant Initialize. */
+			/**
+			 * @brief La VkInstance native, exigée par la liaison de session OpenXR.
+			 * @return VK_NULL_HANDLE avant Initialize.
+			 */
 			VkInstance GetVkInstance() const {
 				return mInstance;
 			}
 
-			/** @brief La famille de files graphiques choisie. @return Son indice Vulkan. */
+			/**
+			 * @brief La famille de files graphiques choisie.
+			 * @return Son indice Vulkan.
+			 */
 			uint32 GetGraphicsQueueFamilyIndex() const {
 				return mGraphicsFamily;
 			}
@@ -508,7 +517,10 @@ namespace nkentseu {
 			 *         framebuffer inconnu, et toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
 			 */
 			bool FramebufferUtilisable(uint64 fbId);
-			/** @brief Le nombre de liaisons orphelines vues depuis la création. @return Le compteur, jamais remis à zéro. */
+			/**
+			 * @brief Le nombre de liaisons orphelines vues depuis la création.
+			 * @return Le compteur, jamais remis à zéro.
+			 */
 			uint64 LiaisonsOrphelines() const {
 				return mLiaisonsOrphelines;
 			}

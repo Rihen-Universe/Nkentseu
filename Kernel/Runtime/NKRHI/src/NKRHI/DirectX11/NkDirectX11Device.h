@@ -6,8 +6,8 @@
  * @file NkDirectX11Device.h
  * @brief Le dorsal DirectX 11.1 de NkIDevice : objets D3D11 derrière les poignées, constantes poussées émulées.
  * @note Compilé seulement avec NK_RHI_DX11_ENABLED (Windows). On ne crée pas ce périphérique à la main :
- *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX11, init). Les méthodes publiques hors de NkIDevice servent à
- *       NkDirectX11CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX11, init). Les méthodes publiques hors de NkIDevice servent
+ *       à NkDirectX11CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
  * @ingroup RHIModule
  */
 #include "NKRHI/Core/NkIDevice.h"
@@ -317,12 +317,18 @@ namespace nkentseu {
 			}
 
 			// Accès interne
-			/** @brief Le périphérique D3D11.1 natif (non possédé). @return ID3D11Device1, nul avant Initialize. */
+			/**
+			 * @brief Le périphérique D3D11.1 natif (non possédé).
+			 * @return ID3D11Device1, nul avant Initialize.
+			 */
 			ID3D11Device1 *D3D() const {
 				return mDevice;
 			}
 
-			/** @brief Le contexte IMMÉDIAT (non possédé). @return ID3D11DeviceContext1, nul avant Initialize. */
+			/**
+			 * @brief Le contexte IMMÉDIAT (non possédé).
+			 * @return ID3D11DeviceContext1, nul avant Initialize.
+			 */
 			ID3D11DeviceContext1 *Ctx() const {
 				return mContext;
 			}

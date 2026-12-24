@@ -386,8 +386,8 @@ namespace nkentseu {
 			bool depthEnabled = true;
 
 			/**
-			 * @brief Donne à l'image une nouvelle taille (RGBA8, effacée en noir transparent), remet la découpe à
-			 *        toute l'image et la profondeur à 1 si elle est active.
+			 * @brief Donne à l'image une nouvelle taille (RGBA8, effacée en noir transparent), remet la découpe
+			 *        à toute l'image et la profondeur à 1 si elle est active.
 			 * @param w Largeur en pixels.
 			 * @param h Hauteur en pixels.
 			 */

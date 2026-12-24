@@ -66,6 +66,16 @@ Chacun est écrit dans le bloc du symbole concerné. Les plus graves :
 - `Vulkan/NkVulkanDeviceData.h` est une ancienne copie que personne n'inclut ; plusieurs en-têtes incluent encore la
   bibliothèque standard ou la libc (`<string>`, `<cstring>`, `<cmath>`...) et `NkVulkanDevice.cpp` se sert de
   `std::vector` par l'en-tête précompilé.
+- `Software/NkSWPixel.h` ne se compile pas seul (`NK_FORCE_INLINE` et `uint32` lui viennent de qui l'inclut) ;
+  `Tools/Grid3D/NkGizmo3D.h` est vide.
+
+## Documentation et traduction
+
+- Chaque symbole public porte un bloc `/** @brief ... */` en français ; la traduction anglaise des résumés est dans
+  `Docs/traductions/en/NKRHI.json` (clé : identifiant du symbole et empreinte du résumé français).
+- L'extracteur `jenga docs api` lit chaque en-tête sans définitions : les en-têtes DirectX 11, DirectX 12 et Vulkan
+  n'y donnent presque aucun symbole. Il coupe aussi l'octet final d'un « à » placé en fin de ligne d'un bloc : aucun
+  bloc de ce module ne finit une ligne par « à ».
 
 ## Construction et tests
 

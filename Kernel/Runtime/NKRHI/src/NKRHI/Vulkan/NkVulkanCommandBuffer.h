@@ -49,7 +49,10 @@ namespace nkentseu {
 				return mType;
 			}
 
-			/** @brief Le VkCommandBuffer natif (non possédé). @return VK_NULL_HANDLE si l'allocation a échoué. */
+			/**
+			 * @brief Le VkCommandBuffer natif (non possédé).
+			 * @return VK_NULL_HANDLE si l'allocation a échoué.
+			 */
 			VkCommandBuffer GetVkCommandBuffer() const {
 				return mCmdBuf;
 			}

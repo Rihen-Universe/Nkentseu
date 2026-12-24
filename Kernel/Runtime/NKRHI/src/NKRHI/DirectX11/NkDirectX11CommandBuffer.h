@@ -23,8 +23,8 @@ namespace nkentseu {
 
 	/**
 	 * @brief Un NkICommandBuffer sur un ID3D11DeviceContext différé ; End en tire une liste de commandes.
-	 * @note Un fil par tampon pendant l'enregistrement. Les relectures texture vers tampon sont faites à
-	 *       Execute, après la liste de commandes.
+	 * @note Un fil par tampon pendant l'enregistrement. Les relectures texture vers tampon sont faites
+	 *       à Execute, après la liste de commandes.
 	 */
 	class NkDirectX11CommandBuffer final : public NkICommandBuffer {
 		public:

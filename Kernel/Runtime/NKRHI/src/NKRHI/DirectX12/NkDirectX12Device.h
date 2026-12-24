@@ -8,8 +8,8 @@
  * @file NkDirectX12Device.h
  * @brief Le dorsal DirectX 12 de NkIDevice : tas de descripteurs, anneau visible des nuanceurs, barrières explicites.
  * @note Compilé seulement avec NK_RHI_DX12_ENABLED (Windows). On ne crée pas ce périphérique à la main :
- *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX12, init). Les méthodes publiques hors de NkIDevice servent à
- *       NkDirectX12CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX12, init). Les méthodes publiques hors de NkIDevice servent
+ *       à NkDirectX12CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
  * @ingroup RHIModule
  */
 #include "NKRHI/Core/NkIDevice.h"
@@ -347,8 +347,8 @@ namespace nkentseu {
 	/**
 	 * @brief Le périphérique DirectX 12 : l'implantation de NkIDevice sur D3D12 et DXGI.
 	 * @note Fil : les créations et destructions prennent le verrou du périphérique ; l'enregistrement des commandes
-	 *       passe par NkDirectX12CommandBuffer. Les descripteurs vivent dans des tas STAGING (CPU) et sont copiés à
-	 *       chaque dessin dans un anneau visible des nuanceurs, une région par image en vol. Créé par
+	 *       passe par NkDirectX12CommandBuffer. Les descripteurs vivent dans des tas STAGING (CPU) et sont copiés
+	 *       à chaque dessin dans un anneau visible des nuanceurs, une région par image en vol. Créé par
 	 *       NkDeviceFactory ; MAX_FRAMES images en vol.
 	 */
 	class NkDirectX12Device final : public NkIDevice {
@@ -505,17 +505,26 @@ namespace nkentseu {
 			}
 
 			// ── Accès interne pour NkDirectX12CommandBuffer ──────────────────────────────
-			/** @brief Le périphérique D3D12 natif (non possédé par l'appelant). @return ID3D12Device, nul avant Initialize. */
+			/**
+			 * @brief Le périphérique D3D12 natif (non possédé par l'appelant).
+			 * @return ID3D12Device, nul avant Initialize.
+			 */
 			ID3D12Device *Dev() const {
 				return mDevice.Get();
 			}
 
-			/** @brief La file graphique native (non possédée). @return ID3D12CommandQueue, nulle avant Initialize. */
+			/**
+			 * @brief La file graphique native (non possédée).
+			 * @return ID3D12CommandQueue, nulle avant Initialize.
+			 */
 			ID3D12CommandQueue *Queue() const {
 				return mGraphicsQueue.Get();
 			}
 
-			/** @brief L'allocateur de commandes de l'image en vol courante. @return L'allocateur de mFrameData[mFrameIndex]. */
+			/**
+			 * @brief L'allocateur de commandes de l'image en vol courante.
+			 * @return L'allocateur de mFrameData[mFrameIndex].
+			 */
 			ID3D12CommandAllocator *FrameAlloc() const {
 				return mFrameData[mFrameIndex].allocator.Get();
 			}
@@ -628,7 +637,10 @@ namespace nkentseu {
 			 *         alors refusée) ; toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
 			 */
 			bool FramebufferUtilisable(uint64 fbId);
-			/** @brief Le nombre de liaisons orphelines vues depuis la création. @return Le compteur, jamais remis à zéro. */
+			/**
+			 * @brief Le nombre de liaisons orphelines vues depuis la création.
+			 * @return Le compteur, jamais remis à zéro.
+			 */
 			uint64 LiaisonsOrphelines() const {
 				return mLiaisonsOrphelines;
 			}
@@ -710,32 +722,50 @@ namespace nkentseu {
 			 */
 			ID3D12PipelineState *ResolvePipelineForRenderPass(uint64 pipelineId, NkRenderPassHandle rp);
 
-			/** @brief Le tas des vues de cibles de rendu (RTV). @return Une référence vers le tas du périphérique. */
+			/**
+			 * @brief Le tas des vues de cibles de rendu (RTV).
+			 * @return Une référence vers le tas du périphérique.
+			 */
 			NkDX12DescHeap &RtvHeap() {
 				return mRtvHeap;
 			}
 
-			/** @brief Le tas des vues de profondeur (DSV). @return Une référence vers le tas du périphérique. */
+			/**
+			 * @brief Le tas des vues de profondeur (DSV).
+			 * @return Une référence vers le tas du périphérique.
+			 */
 			NkDX12DescHeap &DsvHeap() {
 				return mDsvHeap;
 			}
 
-			/** @brief Le tas STAGING (CPU) des vues CBV/SRV/UAV, source des copies. @return Une référence vers ce tas. */
+			/**
+			 * @brief Le tas STAGING (CPU) des vues CBV/SRV/UAV, source des copies.
+			 * @return Une référence vers ce tas.
+			 */
 			NkDX12DescHeap &CbvSrvUavHeap() {
 				return mCbvSrvUavHeap;
 			} // STAGING (CPU) — source des copies
 
-			/** @brief Le tas STAGING (CPU) des échantillonneurs. @return Une référence vers ce tas. */
+			/**
+			 * @brief Le tas STAGING (CPU) des échantillonneurs.
+			 * @return Une référence vers ce tas.
+			 */
 			NkDX12DescHeap &SamplerHeap() {
 				return mSamplerHeap;
 			} // STAGING (CPU)
 
-			/** @brief L'anneau CBV/SRV/UAV visible des nuanceurs, destination des copies. @return Une référence vers l'anneau. */
+			/**
+			 * @brief L'anneau CBV/SRV/UAV visible des nuanceurs, destination des copies.
+			 * @return Une référence vers l'anneau.
+			 */
 			NkDX12DescHeap &CbvSrvUavRing() {
 				return mCbvSrvUavRing;
 			} // shader-visible — destination/draw
 
-			/** @brief L'anneau des échantillonneurs visible des nuanceurs. @return Une référence vers l'anneau. */
+			/**
+			 * @brief L'anneau des échantillonneurs visible des nuanceurs.
+			 * @return Une référence vers l'anneau.
+			 */
 			NkDX12DescHeap &SamplerRing() {
 				return mSamplerRing;
 			} // shader-visible

@@ -15,8 +15,8 @@ namespace nkentseu {
 	/**
 	 * @brief Le banc des structures d'accélération (BLAS, TLAS) : un dispositif Vulkan SANS fenêtre qui les
 	 *        demande, une BLAS (un carré de deux triangles) et une TLAS de deux instances (translation, rotation,
-	 *        échelle non uniforme), des rayons lancés par rayQuery dans un nuanceur de calcul, comparés à
-	 *        l'intersection exacte calculée au processeur (instance touchée et distance). Puis le « non pris en
+	 *        échelle non uniforme), des rayons lancés par rayQuery dans un nuanceur de calcul, comparés
+	 *        à l'intersection exacte calculée au processeur (instance touchée et distance). Puis le « non pris en
 	 *        charge » : Vulkan sans la demande, et le dorsal logiciel.
 	 * @return Le nombre d'échecs (0 = vert).
 	 * @note Contre-épreuve : NK_RTX_MUTATION=1 (transformation des instances transposée). (étape 2) Avant :

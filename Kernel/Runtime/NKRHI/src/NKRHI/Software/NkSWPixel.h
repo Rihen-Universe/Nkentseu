@@ -70,6 +70,14 @@ namespace nkentseu {
 
 		// ── Stockage d'un pixel (inline, zéro overhead) ───────────────────────────────
 		// Convertit r,g,b,a → ordre natif plateforme et écrit dans p[0..3]
+		/**
+		 * @brief Écrit un pixel dans l'ordre natif de la plateforme (BGRA sous Windows, RGBA ailleurs).
+		 * @param p Les quatre octets du pixel.
+		 * @param r Le rouge, de 0 à 255.
+		 * @param g Le vert, de 0 à 255.
+		 * @param b Le bleu, de 0 à 255.
+		 * @param a L'alpha, de 0 à 255 (255 par défaut).
+		 */
 		NK_FORCE_INLINE void StorePixel(uint8 *__restrict p, uint8 r, uint8 g, uint8 b, uint8 a = 255u) noexcept {
 #if NK_SW_PIXEL_BGRA
 			p[0] = b;
@@ -85,6 +93,14 @@ namespace nkentseu {
 		}
 
 		// Lire un pixel et retourner (r,g,b,a) quel que soit l'ordre
+		/**
+		 * @brief Lit un pixel rangé dans l'ordre natif et rend ses composantes dans l'ordre r, g, b, a.
+		 * @param p Les quatre octets du pixel.
+		 * @param r Reçoit le rouge.
+		 * @param g Reçoit le vert.
+		 * @param b Reçoit le bleu.
+		 * @param a Reçoit l'alpha.
+		 */
 		NK_FORCE_INLINE void LoadPixel(const uint8 *__restrict p, uint8 &r, uint8 &g, uint8 &b, uint8 &a) noexcept {
 #if NK_SW_PIXEL_BGRA
 			b = p[0];
@@ -100,6 +116,14 @@ namespace nkentseu {
 		}
 
 		// Stocker un uint32 packed RGBA dans l'ordre natif
+		/**
+		 * @brief Range une couleur dans un mot de 32 bits dont les octets, en mémoire, suivent l'ordre natif.
+		 * @param r Le rouge, de 0 à 255.
+		 * @param g Le vert, de 0 à 255.
+		 * @param b Le bleu, de 0 à 255.
+		 * @param a L'alpha, de 0 à 255 (255 par défaut).
+		 * @return Le mot, à écrire tel quel dans l'image.
+		 */
 		NK_FORCE_INLINE uint32 PackNative(uint8 r, uint8 g, uint8 b, uint8 a = 255u) noexcept {
 #if NK_SW_PIXEL_BGRA
 			return (uint32)b | ((uint32)g << 8) | ((uint32)r << 16) | ((uint32)a << 24);
@@ -109,6 +133,14 @@ namespace nkentseu {
 		}
 
 		// Alpha-blend src sur dst dans l'ordre natif (résultat écrit dans p)
+		/**
+		 * @brief Mélange une couleur sur un pixel selon son alpha (alpha 0 : rien ; alpha 255 : remplacement).
+		 * @param p Les quatre octets du pixel, lus puis réécrits.
+		 * @param r Le rouge de la source, de 0 à 255.
+		 * @param g Le vert de la source.
+		 * @param b Le bleu de la source.
+		 * @param a L'opacité de la source, de 0 à 255.
+		 */
 		NK_FORCE_INLINE void BlendPixel(uint8 *__restrict p, uint8 r, uint8 g, uint8 b, uint8 a) noexcept {
 			if (a == 0u)
 				return;
@@ -138,6 +170,15 @@ namespace nkentseu {
 		// SIMD : remplir un span horizontal avec une couleur unie opaque
 		// Gère l'alignement et les pixels résiduels
 		// =============================================================================
+		/**
+		 * @brief Remplit une portion de ligne d'une couleur opaque, quatre pixels à la fois (SSE2 ou NEON).
+		 * @param row Le début de la ligne de pixels.
+		 * @param xStart Le premier pixel (inclus).
+		 * @param xEnd Le dernier pixel (exclu).
+		 * @param r Le rouge, de 0 à 255.
+		 * @param g Le vert.
+		 * @param b Le bleu.
+		 */
 		NK_FORCE_INLINE void FillSpanOpaque(uint8 *__restrict row, int32 xStart, int32 xEnd, uint8 r, uint8 g,
 											uint8 b) noexcept {
 			if (xStart >= xEnd)
@@ -188,6 +229,17 @@ namespace nkentseu {
 		// SIMD : blend additif d'un span (Add blend)
 		// dst = clamp(dst + src*alpha/255)
 		// =============================================================================
+		/**
+		 * @brief Ajoute une couleur pondérée par son alpha à une portion de ligne, bornée à 255 ; l'alpha écrit
+		 *        vaut 255.
+		 * @param row Le début de la ligne de pixels.
+		 * @param xStart Le premier pixel (inclus).
+		 * @param xEnd Le dernier pixel (exclu).
+		 * @param r Le rouge ajouté, de 0 à 255.
+		 * @param g Le vert ajouté.
+		 * @param b Le bleu ajouté.
+		 * @param a Le poids de l'ajout, de 0 à 255.
+		 */
 		NK_FORCE_INLINE void BlendSpanAdd(uint8 *__restrict row, int32 xStart, int32 xEnd, uint8 r, uint8 g, uint8 b,
 										  uint8 a) noexcept {
 			if (xStart >= xEnd || a == 0u)
@@ -236,6 +288,17 @@ namespace nkentseu {
 		// SIMD : alpha blend standard d'un span
 		// dst = src*a + dst*(255-a) / 255
 		// =============================================================================
+		/**
+		 * @brief Mélange une couleur sur une portion de ligne selon son alpha (transparence classique) ; l'alpha
+		 *        écrit vaut 255.
+		 * @param row Le début de la ligne de pixels.
+		 * @param xStart Le premier pixel (inclus).
+		 * @param xEnd Le dernier pixel (exclu).
+		 * @param r Le rouge de la source, de 0 à 255.
+		 * @param g Le vert de la source.
+		 * @param b Le bleu de la source.
+		 * @param a L'opacité de la source, de 0 à 255.
+		 */
 		NK_FORCE_INLINE void BlendSpanAlpha(uint8 *__restrict row, int32 xStart, int32 xEnd, uint8 r, uint8 g, uint8 b,
 											uint8 a) noexcept {
 			if (xStart >= xEnd || a == 0u)
@@ -326,6 +389,16 @@ namespace nkentseu {
 		// =============================================================================
 		// SIMD : Clear d'une ligne (memset accéléré)
 		// =============================================================================
+		/**
+		 * @brief Remplit toute une ligne d'une couleur (par FillSpanOpaque, puis une seconde passe si l'alpha
+		 *        n'est pas 255).
+		 * @param row Le début de la ligne de pixels.
+		 * @param width Le nombre de pixels de la ligne.
+		 * @param r Le rouge, de 0 à 255.
+		 * @param g Le vert.
+		 * @param b Le bleu.
+		 * @param a L'alpha, de 0 à 255 (255 par défaut).
+		 */
 		NK_FORCE_INLINE void ClearRow(uint8 *__restrict row, uint32 width, uint8 r, uint8 g, uint8 b,
 									  uint8 a = 255u) noexcept {
 			FillSpanOpaque(row, 0, (int32)width, r, g, b);

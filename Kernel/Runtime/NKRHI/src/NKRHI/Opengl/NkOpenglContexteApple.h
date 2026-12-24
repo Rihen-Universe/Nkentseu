@@ -11,8 +11,8 @@
 /**
  * @file NkOpenglContexteApple.h
  * @brief Le pont C++ vers NSOpenGLContext (OpenGL 4.1 core) pour le périphérique OpenGL sous macOS.
- * @note Implanté dans NkOpenglContexteApple.mm, macOS seulement. Les poignées sont opaques et retenues jusqu'à
- *       NkGLAppleDetruire. Fil : celui du contexte GL.
+ * @note Implanté dans NkOpenglContexteApple.mm, macOS seulement. Les poignées sont opaques et retenues
+ *       jusqu'à NkGLAppleDetruire. Fil : celui du contexte GL.
  * @ingroup RHIModule
  */
 

@@ -40,7 +40,10 @@ namespace nkentseu {
 				return mType;
 			}
 
-			/** @brief La liste de commandes native (non possédée). @return Nulle si la création a échoué. */
+			/**
+			 * @brief La liste de commandes native (non possédée).
+			 * @return Nulle si la création a échoué.
+			 */
 			ID3D12GraphicsCommandList *GetCmdList() const {
 				return mCmdList.Get();
 			}
