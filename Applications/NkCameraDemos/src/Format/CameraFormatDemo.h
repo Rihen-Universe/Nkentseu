@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // CameraFormatDemo.h -- Demo 3 : verification cross-format ConvertToRGBA8.

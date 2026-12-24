@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // CameraFormatDemo.cpp -- Verification cross-format de ConvertToRGBA8.
 //
