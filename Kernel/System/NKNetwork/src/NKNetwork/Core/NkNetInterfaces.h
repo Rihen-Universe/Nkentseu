@@ -32,7 +32,9 @@
 namespace nkentseu {
 	namespace net {
 
-		/// Une carte réseau de cet appareil, avec son adresse IPv4.
+		/**
+		 * @brief Une carte réseau de cet appareil, avec son adresse IPv4.
+		 */
 		struct NkNetInterface {
 				NkString name;						   ///< « wlan0 »... ; vide sous Windows
 				uint8 address[4] = {};				   ///< a.b.c.d
@@ -40,12 +42,19 @@ namespace nkentseu {
 				int32 rank = 0;						   ///< l'ordre de préférence, 0 d'abord
 		};
 
-		/// @brief Le rang d'une carte d'après son nom : 0 un partage de connexion, 1 le Wi-Fi ou un câble, 2 une autre ; négatif : à
-		///        ne pas proposer (réseau mobile, VPN, carte virtuelle).
+		/**
+		 * @brief Le rang d'une carte d'après son nom : 0 un partage de connexion, 1 le Wi-Fi ou un câble, 2 une autre ; négatif : à
+		 *        ne pas proposer (réseau mobile, VPN, carte virtuelle).
+		 * @param name le nom de l'en-tete, du protocole ou de l'interface
+		 * @return le rang (0, 1 ou 2), ou un nombre negatif si la carte ne doit pas etre proposee
+		 */
 		[[nodiscard]] NKENTSEU_NETWORK_API int32 NkNetInterfaceRank(const char *name) noexcept;
 
-		/// @brief Les cartes de cet appareil, la meilleure d'abord. PlatformInit (NkSocket) doit être fait avant.
-		/// @return false : le système ne répond pas, ou aucune carte ne convient.
+		/**
+		 * @brief Les cartes de cet appareil, la meilleure d'abord. PlatformInit (NkSocket) doit être fait avant.
+		 * @return false : le système ne répond pas, ou aucune carte ne convient.
+		 * @param out recoit le resultat
+		 */
 		[[nodiscard]] NKENTSEU_NETWORK_API bool NkNetLocalInterfaces(NkVector<NkNetInterface> &out) noexcept;
 
 	} // namespace net

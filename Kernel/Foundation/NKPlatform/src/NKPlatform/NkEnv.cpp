@@ -8,7 +8,7 @@
 //  - Utilisation sécurisée de malloc/free pour NkEnvString
 //  - Déclarations explicites pour les APIs Windows manquantes
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

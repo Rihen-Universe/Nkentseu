@@ -84,30 +84,38 @@ namespace nkentseu {
 			// Méthodes de construction nommées pour une API expressive.
 			// Toutes sont constexpr et noexcept pour performance et sécurité.
 
-			/// Crée une durée depuis un nombre de nanosecondes.
-			/// @param ns Valeur en nanosecondes
-			/// @return Nouvelle instance NkElapsedTime
+			/**
+			 * @brief Crée une durée depuis un nombre de nanosecondes.
+			 * @param ns Valeur en nanosecondes
+			 * @return Nouvelle instance NkElapsedTime
+			 */
 			NKTIME_NODISCARD static constexpr NkElapsedTime FromNanoseconds(float64 ns) noexcept {
 				return NkElapsedTime(ns);
 			}
 
-			/// Crée une durée depuis un nombre de microsecondes.
-			/// @param us Valeur en microsecondes
-			/// @return Nouvelle instance NkElapsedTime
+			/**
+			 * @brief Crée une durée depuis un nombre de microsecondes.
+			 * @param us Valeur en microsecondes
+			 * @return Nouvelle instance NkElapsedTime
+			 */
 			NKTIME_NODISCARD static constexpr NkElapsedTime FromMicroseconds(float64 us) noexcept {
 				return NkElapsedTime(us * 1.0e3);
 			}
 
-			/// Crée une durée depuis un nombre de millisecondes.
-			/// @param ms Valeur en millisecondes
-			/// @return Nouvelle instance NkElapsedTime
+			/**
+			 * @brief Crée une durée depuis un nombre de millisecondes.
+			 * @param ms Valeur en millisecondes
+			 * @return Nouvelle instance NkElapsedTime
+			 */
 			NKTIME_NODISCARD static constexpr NkElapsedTime FromMilliseconds(float64 ms) noexcept {
 				return NkElapsedTime(ms * 1.0e6);
 			}
 
-			/// Crée une durée depuis un nombre de secondes.
-			/// @param s Valeur en secondes
-			/// @return Nouvelle instance NkElapsedTime
+			/**
+			 * @brief Crée une durée depuis un nombre de secondes.
+			 * @param s Valeur en secondes
+			 * @return Nouvelle instance NkElapsedTime
+			 */
 			NKTIME_NODISCARD static constexpr NkElapsedTime FromSeconds(float64 s) noexcept {
 				return NkElapsedTime(s * 1.0e9);
 			}
@@ -118,22 +126,30 @@ namespace nkentseu {
 			// Méthodes de lecture avec noms explicites pour une API plus claire.
 			// Retourne directement le champ précalculé : zéro calcul à l'appel.
 
-			/// @return Durée en nanosecondes (lecture directe du champ)
+			/**
+			 * @brief @return Durée en nanosecondes (lecture directe du champ)
+			 */
 			NKTIME_NODISCARD NKENTSEU_INLINE constexpr float64 ToNanoseconds() const noexcept {
 				return nanoseconds;
 			}
 
-			/// @return Durée en microsecondes (lecture directe du champ)
+			/**
+			 * @brief @return Durée en microsecondes (lecture directe du champ)
+			 */
 			NKTIME_NODISCARD NKENTSEU_INLINE constexpr float64 ToMicroseconds() const noexcept {
 				return microseconds;
 			}
 
-			/// @return Durée en millisecondes (lecture directe du champ)
+			/**
+			 * @brief @return Durée en millisecondes (lecture directe du champ)
+			 */
 			NKTIME_NODISCARD NKENTSEU_INLINE constexpr float64 ToMilliseconds() const noexcept {
 				return milliseconds;
 			}
 
-			/// @return Durée en secondes (lecture directe du champ)
+			/**
+			 * @brief @return Durée en secondes (lecture directe du champ)
+			 */
 			NKTIME_NODISCARD NKENTSEU_INLINE constexpr float64 ToSeconds() const noexcept {
 				return seconds;
 			}
@@ -144,46 +160,58 @@ namespace nkentseu {
 			// Toutes les opérations passent par le constructeur privé pour
 			// garantir que les 4 unités restent cohérentes après calcul.
 
-			/// Addition de deux durées mesurées.
-			/// @param rhs Durée à ajouter
-			/// @return Nouvelle durée résultante (unités recalculées)
+			/**
+			 * @brief Addition de deux durées mesurées.
+			 * @param rhs Durée à ajouter
+			 * @return Nouvelle durée résultante (unités recalculées)
+			 */
 			NKTIME_NODISCARD constexpr NkElapsedTime operator+(const NkElapsedTime &rhs) const noexcept {
 				return NkElapsedTime(nanoseconds + rhs.nanoseconds);
 			}
 
-			/// Soustraction de deux durées mesurées.
-			/// @param rhs Durée à soustraire
-			/// @return Nouvelle durée résultante (unités recalculées)
+			/**
+			 * @brief Soustraction de deux durées mesurées.
+			 * @param rhs Durée à soustraire
+			 * @return Nouvelle durée résultante (unités recalculées)
+			 */
 			NKTIME_NODISCARD constexpr NkElapsedTime operator-(const NkElapsedTime &rhs) const noexcept {
 				return NkElapsedTime(nanoseconds - rhs.nanoseconds);
 			}
 
-			/// Addition in-place : modifie cet objet.
-			/// @param rhs Durée à ajouter
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Addition in-place : modifie cet objet.
+			 * @param rhs Durée à ajouter
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			constexpr NkElapsedTime &operator+=(const NkElapsedTime &rhs) noexcept {
 				*this = NkElapsedTime(nanoseconds + rhs.nanoseconds);
 				return *this;
 			}
 
-			/// Soustraction in-place : modifie cet objet.
-			/// @param rhs Durée à soustraire
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Soustraction in-place : modifie cet objet.
+			 * @param rhs Durée à soustraire
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			constexpr NkElapsedTime &operator-=(const NkElapsedTime &rhs) noexcept {
 				*this = NkElapsedTime(nanoseconds - rhs.nanoseconds);
 				return *this;
 			}
 
-			/// Multiplication par un facteur scalaire.
-			/// @param factor Facteur multiplicatif
-			/// @return Nouvelle durée résultante (unités recalculées)
+			/**
+			 * @brief Multiplication par un facteur scalaire.
+			 * @param factor Facteur multiplicatif
+			 * @return Nouvelle durée résultante (unités recalculées)
+			 */
 			NKTIME_NODISCARD constexpr NkElapsedTime operator*(float64 factor) const noexcept {
 				return NkElapsedTime(nanoseconds * factor);
 			}
 
-			/// Division par un diviseur scalaire.
-			/// @param divisor Diviseur
-			/// @return Nouvelle durée résultante (unités recalculées)
+			/**
+			 * @brief Division par un diviseur scalaire.
+			 * @param divisor Diviseur
+			 * @return Nouvelle durée résultante (unités recalculées)
+			 */
 			NKTIME_NODISCARD constexpr NkElapsedTime operator/(float64 divisor) const noexcept {
 				return NkElapsedTime(nanoseconds / divisor);
 			}
@@ -194,44 +222,56 @@ namespace nkentseu {
 			// Comparaisons basées sur la source de vérité : nanoseconds.
 			// Toutes les méthodes sont constexpr et noexcept.
 
-			/// Égalité : vrai si les nanosecondes sont identiques.
-			/// @param rhs Autre durée à comparer
-			/// @return true si égales, false sinon
+			/**
+			 * @brief Égalité : vrai si les nanosecondes sont identiques.
+			 * @param rhs Autre durée à comparer
+			 * @return true si égales, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator==(const NkElapsedTime &rhs) const noexcept {
 				return nanoseconds == rhs.nanoseconds;
 			}
 
-			/// Inégalité : inverse de operator==
-			/// @param rhs Autre durée à comparer
-			/// @return true si différentes, false sinon
+			/**
+			 * @brief Inégalité : inverse de operator==
+			 * @param rhs Autre durée à comparer
+			 * @return true si différentes, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator!=(const NkElapsedTime &rhs) const noexcept {
 				return nanoseconds != rhs.nanoseconds;
 			}
 
-			/// Infériorité stricte : vrai si cette durée est plus courte.
-			/// @param rhs Autre durée à comparer
-			/// @return true si *this < rhs, false sinon
+			/**
+			 * @brief Infériorité stricte : vrai si cette durée est plus courte.
+			 * @param rhs Autre durée à comparer
+			 * @return true si *this < rhs, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator<(const NkElapsedTime &rhs) const noexcept {
 				return nanoseconds < rhs.nanoseconds;
 			}
 
-			/// Infériorité ou égalité
-			/// @param rhs Autre durée à comparer
-			/// @return true si *this <= rhs, false sinon
+			/**
+			 * @brief Infériorité ou égalité
+			 * @param rhs Autre durée à comparer
+			 * @return true si *this <= rhs, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator<=(const NkElapsedTime &rhs) const noexcept {
 				return nanoseconds <= rhs.nanoseconds;
 			}
 
-			/// Supériorité stricte : vrai si cette durée est plus longue.
-			/// @param rhs Autre durée à comparer
-			/// @return true si *this > rhs, false sinon
+			/**
+			 * @brief Supériorité stricte : vrai si cette durée est plus longue.
+			 * @param rhs Autre durée à comparer
+			 * @return true si *this > rhs, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator>(const NkElapsedTime &rhs) const noexcept {
 				return nanoseconds > rhs.nanoseconds;
 			}
 
-			/// Supériorité ou égalité
-			/// @param rhs Autre durée à comparer
-			/// @return true si *this >= rhs, false sinon
+			/**
+			 * @brief Supériorité ou égalité
+			 * @param rhs Autre durée à comparer
+			 * @return true si *this >= rhs, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator>=(const NkElapsedTime &rhs) const noexcept {
 				return nanoseconds >= rhs.nanoseconds;
 			}
@@ -240,15 +280,19 @@ namespace nkentseu {
 			// SOUS-SECTION 3.7 : Formatage et sérialisation
 			// -------------------------------------------------------------
 
-			/// Formatage automatique avec unité adaptative.
-			/// Choisit l'unité la plus lisible (ns/us/ms/s).
-			/// @return NkString contenant la représentation textuelle
-			/// @note Utilise 'us' (pas 'µs') pour compatibilité UTF-8
+			/**
+			 * @brief Formatage automatique avec unité adaptative.
+			 * Choisit l'unité la plus lisible (ns/us/ms/s).
+			 * @return NkString contenant la représentation textuelle
+			 * @note Utilise 'us' (pas 'µs') pour compatibilité UTF-8
+			 */
 			NKTIME_NODISCARD NkString ToString() const;
 
-			/// Fonction amie pour formatage via ADL (Argument-Dependent Lookup).
-			/// @param e Objet NkElapsedTime à formater
-			/// @return NkString contenant la représentation textuelle
+			/**
+			 * @brief Fonction amie pour formatage via ADL (Argument-Dependent Lookup).
+			 * @param e Objet NkElapsedTime à formater
+			 * @return NkString contenant la représentation textuelle
+			 */
 			friend NkString ToString(const NkElapsedTime &e) {
 				return e.ToString();
 			}

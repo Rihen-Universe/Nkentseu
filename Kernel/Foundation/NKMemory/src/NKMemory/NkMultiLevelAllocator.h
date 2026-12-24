@@ -377,6 +377,7 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// SECTION 5 : FONCTION GLOBALE D'ACCÈS AU SINGLETON
 		// -------------------------------------------------------------------------
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Retourne l'instance globale de l'allocateur multi-niveaux
 		 * @return Référence vers le singleton NkMultiLevelAllocator
@@ -393,7 +394,6 @@ namespace nkentseu {
 		 * alloc.Deallocate(ptr);
 		 * @endcode
 		 */
-		NKENTSEU_MEMORY_API
 		NkMultiLevelAllocator &NkGetMultiLevelAllocator() noexcept;
 
 	} // namespace memory
