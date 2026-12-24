@@ -826,8 +826,8 @@ int main(int argc, char **argv) {
 		P.mv[k] -= centre;
 	for (uint32 k = 0; k < (uint32)P.formes.Size(); ++k) {
 		collision::NkShape &s = P.formes[k];
-		if (s.type == collision::NkShapeType::NK_PLANE3D || s.type == collision::NkShapeType::NK_BOX3D ||
-			s.type == collision::NkShapeType::NK_SPHERE)
+		if (s.type == collision::NkShapeType::NK_ShapeType_Plane_3D || s.type == collision::NkShapeType::NK_ShapeType_Box_3D ||
+			s.type == collision::NkShapeType::NK_ShapeType_Sphere)
 			s.p0 -= centre;
 	}
 	// le repère du panneau (pour le tassement et le froissage)
@@ -1045,15 +1045,15 @@ int main(int argc, char **argv) {
 		const collision::NkShape &s = P.formes[f];
 		for (uint32 k = 0; k < npt; ++k) {
 			float32 pen = 0.f;
-			if (s.type == collision::NkShapeType::NK_PLANE3D)
+			if (s.type == collision::NkShapeType::NK_ShapeType_Plane_3D)
 				pen = -(X[k] - s.p0).Dot(s.p1);
-			else if (s.type == collision::NkShapeType::NK_BOX3D) {
+			else if (s.type == collision::NkShapeType::NK_ShapeType_Box_3D) {
 				const NkVec3f d = X[k] - s.p0;
 				const float32 ax = s.p1.x - (d.x < 0.f ? -d.x : d.x), ay = s.p1.y - (d.y < 0.f ? -d.y : d.y),
 							  az = s.p1.z - (d.z < 0.f ? -d.z : d.z);
 				if (ax > 0.f && ay > 0.f && az > 0.f)
 					pen = ax < ay ? (ax < az ? ax : az) : (ay < az ? ay : az);
-			} else if (s.type == collision::NkShapeType::NK_SPHERE)
+			} else if (s.type == collision::NkShapeType::NK_ShapeType_Sphere)
 				pen = s.radius - (X[k] - s.p0).Len();
 			penForme = pen > penForme ? pen : penForme;
 		}
