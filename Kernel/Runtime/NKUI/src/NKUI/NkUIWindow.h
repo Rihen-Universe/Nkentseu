@@ -27,6 +27,9 @@ namespace nkentseu {
 		// Énumération des drapeaux de fenêtre
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIWindowFlags : uint32 {
 			NK_NONE = 0,
 			NK_NO_TITLE_BAR = 1 << 0,
@@ -48,11 +51,23 @@ namespace nkentseu {
 		};
 
 		// Opérateur OU binaire pour NkUIWindowFlags
+		/**
+		 * @brief À ÉCRIRE
+		 * @param a À ÉCRIRE
+		 * @param b À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE NkUIWindowFlags operator|(NkUIWindowFlags a, NkUIWindowFlags b) noexcept {
 			return static_cast<NkUIWindowFlags>(static_cast<uint32>(a) | static_cast<uint32>(b));
 		}
 
 		// Vérifie si un drapeau est présent dans un ensemble
+		/**
+		 * @brief À ÉCRIRE
+		 * @param flags À ÉCRIRE
+		 * @param f À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE bool HasFlag(NkUIWindowFlags flags, NkUIWindowFlags f) noexcept {
 			return (static_cast<uint32>(flags) & static_cast<uint32>(f)) != 0;
 		}
@@ -61,6 +76,9 @@ namespace nkentseu {
 		// État d'une fenêtre
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIWindowState {
 				char name[64] = {};			   // Nom de la fenêtre
 				NkUIID id = 0;				   // Identifiant unique
@@ -102,23 +120,68 @@ namespace nkentseu {
 				NkVec2 resizeStartSize = {};			   // Taille fenêtre au début du redimensionnement
 				uint8 resizeEdge = 0;					   // Bord redimensionné (0=aucun, 1=...)
 
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Init() noexcept;	 // Initialise le gestionnaire
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Destroy() noexcept; // Libère les ressources
 
 				// Trouve ou crée une fenêtre
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param pos À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 * @param flags À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIWindowState *FindOrCreate(const char *name, NkVec2 pos, NkVec2 size,
 											  NkUIWindowFlags flags = NkUIWindowFlags::NK_NONE) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIWindowState *Find(NkUIID id) noexcept;		  // Trouve par ID
+				/**
+				 * @brief À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIWindowState *Find(const char *name) noexcept; // Trouve par nom
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				void BringToFront(NkUIID id) noexcept; // Amène la fenêtre au premier plan
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void SortZOrder() noexcept;			   // Trie l'ordre Z (plus grand = devant)
 
 				// Teste quelle fenêtre est sous le curseur
+				/**
+				 * @brief À ÉCRIRE
+				 * @param pos À ÉCRIRE
+				 * @param titleBarHeight À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIWindowState *HitTest(NkVec2 pos, float32 titleBarHeight) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				void BeginFrame(NkUIContext &ctx) noexcept; // Début de frame (réinitialise hovered, etc.)
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				void EndFrame(NkUIContext &ctx) noexcept;	// Fin de frame
 		};
 
@@ -126,32 +189,117 @@ namespace nkentseu {
 		// API d'une fenêtre (Begin/End)
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIWindow {
 				// ── API principale ────────────────────────────────────────────────────────
 				// Démarre une fenêtre (retourne true si le contenu doit être dessiné)
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param ls À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param pOpen À ÉCRIRE
+				 * @param flags À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool Begin(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font,
 								  NkUILayoutStack &ls, const char *name, bool *pOpen = nullptr,
 								  NkUIWindowFlags flags = NkUIWindowFlags::NK_NONE) noexcept;
 
 				// Termine la fenêtre courante
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param ls À ÉCRIRE
+				 */
 				static void End(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl,
 								NkUILayoutStack &ls) noexcept;
 
 				// ── Helpers ───────────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param pos À ÉCRIRE
+				 */
 				static void SetNextWindowPos(NkVec2 pos) noexcept;	 // Position pour la prochaine fenêtre
+				/**
+				 * @brief À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 */
 				static void SetNextWindowSize(NkVec2 size) noexcept; // Taille pour la prochaine fenêtre
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkVec2 GetWindowPos(NkUIWindowManager &wm, const char *name) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkVec2 GetWindowSize(NkUIWindowManager &wm, const char *name) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool IsWindowFocused(NkUIWindowManager &wm, const char *name) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool IsWindowHovered(NkUIContext &ctx, NkUIWindowManager &wm, const char *name) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param pos À ÉCRIRE
+				 */
 				static void SetWindowPos(NkUIWindowManager &wm, const char *name, NkVec2 pos) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 */
 				static void SetWindowSize(NkUIWindowManager &wm, const char *name, NkVec2 size) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 * @param collapsed À ÉCRIRE
+				 */
 				static void SetWindowCollapsed(NkUIWindowManager &wm, const char *name, bool collapsed) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param name À ÉCRIRE
+				 */
 				static void CloseWindow(NkUIWindowManager &wm, const char *name) noexcept;
 
 				// ── Rendu ─────────────────────────────────────────────────────────────────
 				// Affiche toutes les fenêtres (utilisé si on ne gère pas Begin/End)
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 */
 				static void RenderAll(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl,
 									  NkUIFont &font) noexcept;
 

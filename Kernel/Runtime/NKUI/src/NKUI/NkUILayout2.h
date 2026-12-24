@@ -22,9 +22,12 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  SaveLayout / LoadLayout — persistance de la configuration UI
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUILayoutSerializer {
 				/**
-				 * @Brief Sauvegarde la configuration des fenêtres et du dock en JSON.
+				 * @brief @Brief Sauvegarde la configuration des fenêtres et du dock en JSON.
 				 * Format :
 				 * {
 				 *   "windows": [
@@ -40,15 +43,42 @@ namespace nkentseu {
 				 *     "root":0
 				 *   }
 				 * }
+				 * @param wm À ÉCRIRE
+				 * @param dm À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 * @return À ÉCRIRE
 				 */
 				static bool Save(const NkUIWindowManager &wm, const NkUIDockManager &dm, const char *path) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param dm À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool Load(NkUIWindowManager &wm, NkUIDockManager &dm, const char *path) noexcept;
 
 				// En mémoire (buffer à libérer avec free())
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param dm À ÉCRIRE
+				 * @param outJson À ÉCRIRE
+				 * @param outLen À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool SaveToMemory(const NkUIWindowManager &wm, const NkUIDockManager &dm, char *&outJson,
 										 usize &outLen) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param wm À ÉCRIRE
+				 * @param dm À ÉCRIRE
+				 * @param json À ÉCRIRE
+				 * @param len À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool LoadFromMemory(NkUIWindowManager &wm, NkUIDockManager &dm, const char *json,
 										   usize len) noexcept;
 		};
@@ -56,9 +86,12 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  ColorPicker complet — HSV + sliders RGB/A + hex input
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIColorPickerFull {
 				/**
-				 * @Brief Affiche un color picker complet dans un popup ou une fenêtre.
+				 * @brief @Brief Affiche un color picker complet dans un popup ou une fenêtre.
 				 * @return true si la couleur a changé.
 				 *
 				 * Composants :
@@ -68,12 +101,36 @@ namespace nkentseu {
 				 *   - Sliders RGBA (0-255)
 				 *   - Input hexadécimal (#RRGGBBAA)
 				 *   - Prévisualisation ancienne/nouvelle couleur
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param ls À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param color À ÉCRIRE
 				 */
 				static bool Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUILayoutStack &ls,
 								 const char *id, NkColor &color) noexcept;
 
 				// Conversions HSV ↔ RGB
+				/**
+				 * @brief À ÉCRIRE
+				 * @param r À ÉCRIRE
+				 * @param g À ÉCRIRE
+				 * @param b À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param s À ÉCRIRE
+				 * @param v À ÉCRIRE
+				 */
 				static void RGBtoHSV(uint8 r, uint8 g, uint8 b, float32 &h, float32 &s, float32 &v) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param s À ÉCRIRE
+				 * @param v À ÉCRIRE
+				 * @param r À ÉCRIRE
+				 * @param g À ÉCRIRE
+				 * @param b À ÉCRIRE
+				 */
 				static void HSVtoRGB(float32 h, float32 s, float32 v, uint8 &r, uint8 &g, uint8 &b) noexcept;
 
 			private:
@@ -101,9 +158,12 @@ namespace nkentseu {
 		//  Intégration NKFont dans NkUIFont
 		//  (activé avec #define NKUI_WITH_NKFONT avant d'inclure NkUI.h)
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFontNKFont {
 				/**
-				 * @Brief Charge une police TTF/OTF/WOFF/WOFF2 via NKFont
+				 * @brief @Brief Charge une police TTF/OTF/WOFF/WOFF2 via NKFont
 				 *        et l'intègre dans un NkUIFont pour le rendu NkUI.
 				 *
 				 * Nécessite NKUI_WITH_NKFONT.
@@ -119,17 +179,34 @@ namespace nkentseu {
 				static bool Load(const uint8 *fontData, usize dataSize, float32 pixelSize, NkUIFontAtlas &atlas,
 								 NkUIFont &outFont) noexcept;
 
-				/// Charge depuis un fichier .ttf/.otf/.woff/.woff2
+				/**
+				 * @brief Charge depuis un fichier .ttf/.otf/.woff/.woff2
+				 * @param path À ÉCRIRE
+				 * @param pixelSize À ÉCRIRE
+				 * @param atlas À ÉCRIRE
+				 * @param outFont À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool LoadFile(const char *path, float32 pixelSize, NkUIFontAtlas &atlas,
 									 NkUIFont &outFont) noexcept;
 
-				/// Ajoute une plage de glyphes à l'atlas (ex: ASCII 32-127, Latin 128-255)
+				/**
+				 * @brief Ajoute une plage de glyphes à l'atlas (ex: ASCII 32-127, Latin 128-255)
+				 * @param font À ÉCRIRE
+				 * @param atlas À ÉCRIRE
+				 * @param first À ÉCRIRE
+				 * @param last À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool AddGlyphRange(NkUIFont &font, NkUIFontAtlas &atlas, uint32 first, uint32 last) noexcept;
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  NkUIOpenGLRenderer — backend GPU OpenGL (temps réel)
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIOpenGLRenderer {
 				/**
 				 * @Brief Backend OpenGL pour NkUIRenderer.
@@ -158,19 +235,70 @@ namespace nkentseu {
 				int32 mW = 0, mH = 0;
 				bool mInitialized = false;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Init(int32 w, int32 h) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Destroy() noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 */
 				void BeginFrame(int32 w, int32 h) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				void Submit(const NkUIContext &ctx) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void EndFrame() noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param pixels À ÉCRIRE
+				 * @param w À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param channels À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				uint32 UploadTexture(const uint8 *pixels, int32 w, int32 h, int32 channels) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				void FreeTexture(uint32 id) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param fbW À ÉCRIRE
+				 * @param fbH À ÉCRIRE
+				 */
 				void SubmitDrawList(const NkUIDrawList &dl, int32 fbW, int32 fbH) noexcept;
 
 				// Compile un shader, retourne l'ID GL ou 0 si erreur
+				/**
+				 * @brief À ÉCRIRE
+				 * @param type À ÉCRIRE
+				 * @param src À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static uint32 CompileShader(uint32 type, const char *src) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param vert À ÉCRIRE
+				 * @param frag À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static uint32 LinkProgram(uint32 vert, uint32 frag) noexcept;
 		};
 	} // namespace nkui

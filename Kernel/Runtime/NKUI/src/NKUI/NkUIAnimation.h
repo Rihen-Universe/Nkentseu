@@ -44,6 +44,9 @@ namespace nkentseu {
 		// Fonctions d'easing
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkEase : uint8 {
 			NK_LINEAR = 0,
 			NK_IN_QUAD,
@@ -74,40 +77,88 @@ namespace nkentseu {
 		};
 
 		// Classe d'aide pour les fonctions d'easing
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIEasing {
-				/// Applique une fonction d'easing à t ∈ [0,1] → retourne une valeur transformée
+				/**
+				 * @brief Applique une fonction d'easing à t ∈ [0,1] → retourne une valeur transformée
+				 * @param ease À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 Apply(NkEase ease, float32 t) noexcept;
 
 				// Fonctions individuelles (accessibles directement)
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 Linear(float32 t) noexcept {
 					return t;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 InQuad(float32 t) noexcept {
 					return t * t;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 OutQuad(float32 t) noexcept {
 					return t * (2 - t);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 InOutQuad(float32 t) noexcept {
 					return t < 0.5f ? 2 * t * t : (-2 * t * t + 4 * t - 1);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 InCubic(float32 t) noexcept {
 					return t * t * t;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 OutCubic(float32 t) noexcept {
 					const float32 s = t - 1;
 					return s * s * s + 1;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 InOutCubic(float32 t) noexcept {
 					return t < 0.5f ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 OutElastic(float32 t) noexcept {
 					if (t <= 0)
 						return 0;
@@ -116,6 +167,11 @@ namespace nkentseu {
 					return ::powf(2, -10 * t) * ::sinf((t * 10 - 0.75f) * 2 * NKUI_PI / 3) + 1;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 OutBounce(float32 t) noexcept {
 					const float32 n = 7.5625f;
 					const float32 d = 2.75f;
@@ -133,6 +189,11 @@ namespace nkentseu {
 					return n * t2 * t2 + 0.984375f;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static float32 OutBack(float32 t) noexcept {
 					const float32 c = 1.70158f;
 					const float32 c2 = c + 1;
@@ -144,6 +205,9 @@ namespace nkentseu {
 		// NkUITween — une animation en cours
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkUITween {
 				NkUIID id = 0;					   // Identifiant de l'animation
 				float32 start = 0.f;			   // Valeur initiale
@@ -157,6 +221,10 @@ namespace nkentseu {
 				float32 value = 0.f;			   // Valeur courante calculée
 
 				// Met à jour l'animation avec le temps delta
+				/**
+				 * @brief À ÉCRIRE
+				 * @param dt À ÉCRIRE
+				 */
 				void Step(float32 dt) noexcept {
 					if (!active)
 						return;
@@ -178,6 +246,10 @@ namespace nkentseu {
 				}
 
 				// Indique si l'animation est terminée (non active et non cyclique)
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsDone() const noexcept {
 					return !active && !looping && !pingPong;
 				}
@@ -187,12 +259,18 @@ namespace nkentseu {
 		// NkUIAnimator — pool de tweens
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIAnimator {
 				static constexpr int32 MAX_TWEENS = 256; // Nombre maximum de tweens simultanés
 				NkUITween tweens[MAX_TWEENS] = {};
 				int32 numTweens = 0; // Nombre de tweens actuellement dans le pool
 
-				/// Met à jour tous les tweens actifs
+				/**
+				 * @brief Met à jour tous les tweens actifs
+				 * @param dt À ÉCRIRE
+				 */
 				void Update(float32 dt) noexcept {
 					for (int32 i = 0; i < numTweens; ++i) {
 						if (tweens[i].active)
@@ -200,7 +278,17 @@ namespace nkentseu {
 					}
 				}
 
-				/// Démarre ou redémarre une animation. Retourne la valeur courante (from).
+				/**
+				 * @brief Démarre ou redémarre une animation. Retourne la valeur courante (from).
+				 * @param id À ÉCRIRE
+				 * @param from À ÉCRIRE
+				 * @param to À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @param ease À ÉCRIRE
+				 * @param loop À ÉCRIRE
+				 * @param pingPong À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Play(NkUIID id, float32 from, float32 to, float32 duration, NkEase ease = NkEase::NK_OUT_QUAD,
 							 bool loop = false, bool pingPong = false) noexcept {
 					NkUITween *t = Find(id);
@@ -222,7 +310,14 @@ namespace nkentseu {
 					return from;
 				}
 
-				/// Continue vers une nouvelle cible depuis la position courante
+				/**
+				 * @brief Continue vers une nouvelle cible depuis la position courante
+				 * @param id À ÉCRIRE
+				 * @param target À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @param ease À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Toward(NkUIID id, float32 target, float32 duration,
 							   NkEase ease = NkEase::NK_OUT_QUAD) noexcept {
 					NkUITween *t = Find(id);
@@ -230,7 +325,11 @@ namespace nkentseu {
 					return Play(id, cur, target, duration, ease);
 				}
 
-				/// Valeur courante (0 si non trouvé)
+				/**
+				 * @brief Valeur courante (0 si non trouvé)
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Get(NkUIID id) const noexcept {
 					for (int32 i = 0; i < numTweens; ++i) {
 						if (tweens[i].id == id)
@@ -239,7 +338,12 @@ namespace nkentseu {
 					return 0.f;
 				}
 
-				/// Valeur courante avec une valeur par défaut
+				/**
+				 * @brief Valeur courante avec une valeur par défaut
+				 * @param id À ÉCRIRE
+				 * @param def À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Get(NkUIID id, float32 def) const noexcept {
 					for (int32 i = 0; i < numTweens; ++i) {
 						if (tweens[i].id == id)
@@ -248,20 +352,29 @@ namespace nkentseu {
 					return def;
 				}
 
-				/// Arrête une animation spécifique
+				/**
+				 * @brief Arrête une animation spécifique
+				 * @param id À ÉCRIRE
+				 */
 				void Stop(NkUIID id) noexcept {
 					NkUITween *t = Find(id);
 					if (t)
 						t->active = false;
 				}
 
-				/// Arrête toutes les animations
+				/**
+				 * @brief Arrête toutes les animations
+				 */
 				void StopAll() noexcept {
 					for (int32 i = 0; i < numTweens; ++i)
 						tweens[i].active = false;
 				}
 
-				/// Vérifie si une animation est en cours
+				/**
+				 * @brief Vérifie si une animation est en cours
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsPlaying(NkUIID id) const noexcept {
 					for (int32 i = 0; i < numTweens; ++i) {
 						if (tweens[i].id == id)
@@ -272,7 +385,13 @@ namespace nkentseu {
 
 				// ── Effets prêts à l'emploi ───────────────────────────────────────
 
-				/// Effet shake horizontal (erreur, alerte)
+				/**
+				 * @brief Effet shake horizontal (erreur, alerte)
+				 * @param id À ÉCRIRE
+				 * @param intensity À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2 Shake(NkUIID id, float32 intensity = 5.f, float32 duration = 0.4f) noexcept {
 					if (!IsPlaying(id))
 						Play(id, 0.f, 1.f, duration, NkEase::NK_OUT_QUAD);
@@ -285,7 +404,13 @@ namespace nkentseu {
 							intensity * 0.3f * decay * ::sinf(t * freq * 1.3f * NKUI_PI)};
 				}
 
-				/// Effet pulse (attirer l'attention) — retourne un scale [0.95, 1.05]
+				/**
+				 * @brief Effet pulse (attirer l'attention) — retourne un scale [0.95, 1.05]
+				 * @param id À ÉCRIRE
+				 * @param amplitude À ÉCRIRE
+				 * @param period À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Pulse(NkUIID id, float32 amplitude = 0.05f, float32 period = 0.8f) noexcept {
 					if (!IsPlaying(id))
 						Play(id, 0.f, 1.f, period, NkEase::NK_LINEAR, true);
@@ -293,28 +418,50 @@ namespace nkentseu {
 					return 1.f + amplitude * ::sinf(t * 2 * NKUI_PI);
 				}
 
-				/// FadeIn : retourne opacité 0→1
+				/**
+				 * @brief FadeIn : retourne opacité 0→1
+				 * @param id À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 FadeIn(NkUIID id, float32 duration = 0.2f) noexcept {
 					if (!IsPlaying(id))
 						Play(id, 0.f, 1.f, duration, NkEase::NK_OUT_QUAD);
 					return Get(id);
 				}
 
-				/// FadeOut : retourne opacité 1→0
+				/**
+				 * @brief FadeOut : retourne opacité 1→0
+				 * @param id À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 FadeOut(NkUIID id, float32 duration = 0.2f) noexcept {
 					if (!IsPlaying(id))
 						Play(id, 1.f, 0.f, duration, NkEase::NK_IN_QUAD);
 					return Get(id, 1.f);
 				}
 
-				/// SlideIn depuis le haut — retourne offset Y (de -h → 0)
+				/**
+				 * @brief SlideIn depuis le haut — retourne offset Y (de -h → 0)
+				 * @param id À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 SlideInFromTop(NkUIID id, float32 h, float32 duration = 0.25f) noexcept {
 					if (!IsPlaying(id))
 						Play(id, -h, 0.f, duration, NkEase::NK_OUT_BACK);
 					return Get(id);
 				}
 
-				/// Bounce à l'atterrissage — retourne offset Y (de -h → 0)
+				/**
+				 * @brief Bounce à l'atterrissage — retourne offset Y (de -h → 0)
+				 * @param id À ÉCRIRE
+				 * @param h À ÉCRIRE
+				 * @param duration À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Bounce(NkUIID id, float32 h = 20.f, float32 duration = 0.4f) noexcept {
 					if (!IsPlaying(id))
 						Play(id, -h, 0.f, duration, NkEase::NK_OUT_BOUNCE);

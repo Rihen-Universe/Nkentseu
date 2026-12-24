@@ -36,6 +36,10 @@ namespace nkentseu {
 		// Palette de couleurs sémantiques
 		// ============================================================
 
+		/**
+		 * @brief Les couleurs d'un thème : fonds, textes, accent, bordures et couleurs de chaque famille de widgets ;
+		 *       les valeurs par défaut forment le thème clair.
+		 */
 		struct NKUI_API NkUIColorPalette {
 				// Fond
 				NkColor bgPrimary = NkColor::GrayValue(245);
@@ -108,6 +112,10 @@ namespace nkentseu {
 		// Mesures (espacements, tailles, coins)
 		// ============================================================
 
+		/**
+		 * @brief Les mesures d'un thème, en pixels : marges intérieures, espacements, rayons des coins, épaisseurs,
+		 *       hauteurs des widgets.
+		 */
 		struct NKUI_API NkUIMetrics {
 				// Padding intérieur des widgets
 				float32 paddingX = 10.f;
@@ -166,6 +174,10 @@ namespace nkentseu {
 		// Polices (références — résolues par NkUIFont)
 		// ============================================================
 
+		/**
+		 * @brief Une police du thème : famille (nom ou chemin), taille en pixels, gras, italique, interligne (facteur)
+		 *       et espacement des lettres.
+		 */
 		struct NKUI_API NkUIFontDef {
 				char family[64] = "sans-serif"; // nom ou chemin
 				float32 size = 14.f;
@@ -175,6 +187,10 @@ namespace nkentseu {
 				float32 letterSpacing = 0.f;
 		};
 
+		/**
+		 * @brief Les polices nommées d'un thème : corps (14 px), petite (11 px), grande (17 px), titre (16 px gras),
+		 *       chasse fixe (13 px) et icônes.
+		 */
 		struct NKUI_API NkUIFonts {
 				NkUIFontDef body;
 				NkUIFontDef small = {.size = 11.f};
@@ -188,6 +204,10 @@ namespace nkentseu {
 		// Animations
 		// ============================================================
 
+		/**
+		 * @brief Les durées (en secondes) et courbes des animations des widgets ; la courbe vaut 0 linéaire, 1
+		 *       accélérée, 2 ralentie, 3 les deux.
+		 */
 		struct NKUI_API NkUIAnimDef {
 				float32 hoverDuration = 0.12f;
 				float32 pressDuration = 0.08f;
@@ -205,6 +225,10 @@ namespace nkentseu {
 		// NkUITheme — thème complet
 		// ============================================================
 
+		/**
+		 * @brief Un thème complet : nom, mode sombre, couleurs, mesures, polices et animations. Il se passe à
+		 *       NkUIContext::SetTheme.
+		 */
 		struct NKUI_API NkUITheme {
 				char name[64] = "NkDefault";
 				bool darkMode = false;
@@ -214,9 +238,27 @@ namespace nkentseu {
 				NkUIAnimDef anim;
 
 				// Thèmes prédéfinis
+				/**
+				 * @brief Le thème clair par défaut, nommé « NkDefault ».
+				 * @return Une copie du thème, avec les valeurs par défaut de chaque structure.
+				 */
 				static NkUITheme Default() noexcept;
+				/**
+				 * @brief Le thème sombre, nommé « NkDark » (darkMode vrai, fonds sombres et textes clairs).
+				 * @return Une copie du thème sombre.
+				 */
 				static NkUITheme Dark() noexcept;
+				/**
+				 * @brief Le thème « NkMinimal » : le thème clair avec des coins de 2 px, des bordures de 1 px et des
+				 *       boutons blancs.
+				 * @return Une copie du thème minimal.
+				 */
 				static NkUITheme Minimal() noexcept;
+				/**
+				 * @brief Le thème « NkHighContrast » : fonds blancs, textes et bordures noirs, accent bleu foncé,
+				 *       bordures de 2 px, coins droits.
+				 * @return Une copie du thème à fort contraste.
+				 */
 				static NkUITheme HighContrast() noexcept;
 		};
 
@@ -224,6 +266,10 @@ namespace nkentseu {
 		// NkUIWidgetType — liste de tous les types de widgets
 		// ============================================================
 
+		/**
+		 * @brief Les familles de widgets que le thème sait habiller (bouton, case, curseur, champ, menu...) ; NK_COUNT
+		 *       donne leur nombre.
+		 */
 		enum class NkUIWidgetType : uint8 {
 			NK_NONE = 0,
 			NK_BUTTON,
@@ -278,6 +324,10 @@ namespace nkentseu {
 		// NkUIWidgetState — état combiné d'un widget
 		// ============================================================
 
+		/**
+		 * @brief L'état d'un widget, en drapeaux combinables par operator| : survolé, actif, focalisé, désactivé,
+		 *       sélectionné, coché.
+		 */
 		enum class NkUIWidgetState : uint8 {
 			NK_NORMAL = 0,
 			NK_HOVERED = 1 << 0,
@@ -289,11 +339,23 @@ namespace nkentseu {
 		};
 
 		// Opérateur OU binaire pour NkUIWidgetState
+		/**
+		 * @brief Réunit deux ensembles de drapeaux d'état.
+		 * @param a Premier ensemble.
+		 * @param b Second ensemble.
+		 * @return Les drapeaux de a et de b.
+		 */
 		NKUI_INLINE NkUIWidgetState operator|(NkUIWidgetState a, NkUIWidgetState b) noexcept {
 			return static_cast<NkUIWidgetState>(static_cast<uint8>(a) | static_cast<uint8>(b));
 		}
 
 		// Vérifie si un état contient un drapeau donné
+		/**
+		 * @brief Dit si un état porte un drapeau.
+		 * @param s L'état à tester.
+		 * @param flag Le drapeau (ou les drapeaux) cherché.
+		 * @return Vrai si au moins un bit de flag est présent dans s.
+		 */
 		NKUI_INLINE bool HasState(NkUIWidgetState s, NkUIWidgetState flag) noexcept {
 			return (static_cast<uint8>(s) & static_cast<uint8>(flag)) != 0;
 		}

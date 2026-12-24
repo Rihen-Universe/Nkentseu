@@ -6,7 +6,7 @@
  * Corrections v3 :
  *  - axisLength est dans NkUIGizmoConfig UNIQUEMENT (pas dans NkUIGizmo3DDesc)
  *  - Comparaisons d'axes via constantes uint8 explicites (évite conflit NkStringView)
- *  - Grille infinie (fade-out vers l'horizon comme Blender)
+ *  - Grille infinie (fondu vers l'horizon, comme dans les modeleurs 3D)
  *  - Plan de sol plein ou wireframe (cfg.gridSolid)
  */
 
@@ -20,10 +20,15 @@ namespace nkentseu {
 		//  Types math
 		// =====================================================================
 
+		/** @brief Vecteur 3D minimal du gizmo (x, y, z), sans dépendance à NKMath. */
 		struct NkUIGizmoVec3 {
 				float32 x = 0.f, y = 0.f, z = 0.f;
 		};
 
+		/**
+		 * @brief La transformation manipulée par le gizmo : position, rotation en degrés (x, y, z), échelle (1 par
+		 *        défaut).
+		 */
 		struct NkUIGizmoTransform {
 				NkUIGizmoVec3 position{0.f, 0.f, 0.f};
 				NkUIGizmoVec3 rotationDeg{0.f, 0.f, 0.f};
@@ -34,8 +39,10 @@ namespace nkentseu {
 		//  Enums
 		// =====================================================================
 
+		/** @brief Ce que fait le gizmo : déplacer, tourner ou mettre à l'échelle. */
 		enum class NkUIGizmoMode : uint8 { NK_TRANSLATE = 0, NK_ROTATE, NK_SCALE };
 
+		/** @brief Le repère des axes du gizmo : local à l'objet, monde, ou normale. */
 		enum class NkUIGizmoSpace : uint8 {
 			NK_LOCAL = 0,
 			NK_WORLD,
@@ -43,6 +50,10 @@ namespace nkentseu {
 		};
 
 		// Masques d'axes — tous uint8, pas de comparaison >= avec NkStringView possible
+		/**
+		 * @brief Les axes que le gizmo montre et laisse saisir, en drapeaux combinables (X = 1, Y = 2, Z = 4, tous =
+		 *        7).
+		 */
 		enum NkUIGizmoAxisMask : uint8 {
 			NK_GIZMO_AXIS_NONE = 0,
 			NK_GIZMO_AXIS_X = 1,
@@ -65,6 +76,7 @@ namespace nkentseu {
 		//  Snap
 		// =====================================================================
 
+		/** @brief L'aimantation : active ou non, pas de translation (unités), de rotation (degrés) et d'échelle. */
 		struct NkUIGizmoSnap {
 				bool enabled = false;
 				float32 translateStep = 0.25f;
@@ -79,6 +91,10 @@ namespace nkentseu {
 		//               Mis ici (dans cfg), PAS dans NkUIGizmo3DDesc.
 		// =====================================================================
 
+		/**
+		 * @brief Les réglages du gizmo : mode, repère, axes visibles, aimantation, tailles en pixels FIXES
+		 *        (indépendantes de la caméra), éléments montrés et couleurs des axes.
+		 */
 		struct NkUIGizmoConfig {
 				NkUIGizmoMode mode = NkUIGizmoMode::NK_TRANSLATE;
 				NkUIGizmoSpace space = NkUIGizmoSpace::NK_WORLD;
@@ -117,6 +133,10 @@ namespace nkentseu {
 		//  Grille — infinie avec fade-out
 		// =====================================================================
 
+		/**
+		 * @brief Les réglages de la grille : axes et plans montrés, taille d'une cellule en pixels, nombre de lignes,
+		 *        fondu vers l'horizon, sol plein, couleurs.
+		 */
 		struct NkUIGridConfig {
 				bool enabled = true;
 
@@ -134,7 +154,7 @@ namespace nkentseu {
 				// Apparence grille
 				float32 cellSizePx = 24.f; ///< taille d'une cellule en pixels
 				int32 lineCount = 40;	   ///< nombre de lignes (0 = infini simulé)
-				bool infinite = true;	   ///< fade-out vers l'horizon (style Blender)
+				bool infinite = true;	   ///< fondu vers l'horizon
 				float32 fadeStart = 0.55f; ///< début du fade-out (0..1 de la demi-grille)
 				bool solid = false;		   ///< plan de sol plein (rempli) ou wireframe
 
@@ -153,6 +173,11 @@ namespace nkentseu {
 		//  L'app fournit uniquement les directions d'axes projetées et l'origine.
 		// =====================================================================
 
+		/**
+		 * @brief La vue 3D vue par le gizmo : rectangle du viewport, origine de l'objet à l'écran, directions projetées
+		 *        des trois axes (en pixels, normalisées) et unités du monde par pixel. L'application les calcule depuis
+		 *        sa caméra.
+		 */
 		struct NkUIGizmo3DDesc {
 				NkRect viewport{};
 				NkVec2 originPx{};				///< position écran de l'objet
@@ -162,6 +187,7 @@ namespace nkentseu {
 				float32 unitsPerPixel = 0.014f; ///< 1px = N unités monde (1/scale)
 		};
 
+		/** @brief La vue 2D vue par le gizmo : rectangle du viewport et origine à l'écran, en pixels. */
 		struct NkUIGizmo2DDesc {
 				NkRect viewport{};
 				NkVec2 originPx{};
@@ -171,6 +197,10 @@ namespace nkentseu {
 		//  État runtime — axes gelés au début du drag
 		// =====================================================================
 
+		/**
+		 * @brief L'état d'un gizmo d'une image à l'autre : survol, saisie en cours, axe saisi, axes et origine gelés au
+		 *        début du glisser, cumuls du glisser et de l'aimantation. Il appartient à l'appelant, un par gizmo.
+		 */
 		struct NkUIGizmoState {
 				bool hovered = false;
 				bool active = false;
@@ -196,6 +226,10 @@ namespace nkentseu {
 		//  Résultat
 		// =====================================================================
 
+		/**
+		 * @brief Ce que rend une manipulation : changé ou non, survol, saisie, axe actif, variations de l'image et
+		 *        cumuls depuis le début du glisser (position, rotation en degrés, échelle).
+		 */
 		struct NkUIGizmoResult {
 				bool changed = false;
 				bool hovered = false;
@@ -215,19 +249,60 @@ namespace nkentseu {
 		//  NkUIGizmo
 		// =====================================================================
 
+		/**
+		 * @brief Gizmos de transformation et grilles, en mode immédiat : fonctions statiques qui dessinent, lisent la
+		 *        souris du contexte et modifient la transformation donnée.
+		 */
 		struct NKUI_API NkUIGizmo {
-				/// Grille 2D (plan XY)
+				/**
+				 * @brief Grille 2D (plan XY)
+				 * @param cfg Les réglages de la grille.
+				 * @param dl La liste de dessin.
+				 * @param viewport Le rectangle où dessiner, en pixels.
+				 * @param originPx L'origine du plan à l'écran, en pixels.
+				 */
 				static void DrawGrid2D(const NkUIGridConfig &cfg, NkUIDrawList &dl, NkRect viewport,
 									   NkVec2 originPx) noexcept;
 
-				/// Grille 3D projetée — infinie si cfg.infinite == true
+				/**
+				 * @brief Grille 3D projetée — infinie si cfg.infinite == true
+				 * @param cfg Les réglages de la grille.
+				 * @param dl La liste de dessin.
+				 * @param desc La vue 3D (origine et directions projetées).
+				 * @param gizmoCfg Les réglages du gizmo (repère et tailles).
+				 */
 				static void DrawGrid3D(const NkUIGridConfig &cfg, NkUIDrawList &dl, const NkUIGizmo3DDesc &desc,
 									   const NkUIGizmoConfig &gizmoCfg) noexcept;
 
+				/**
+				 * @brief Gizmo 2D : dessine les axes X et Y à l'origine, et les fait glisser à la souris (bouton
+				 *        gauche).
+				 * @param ctx Le contexte de l'image (souris, clic consommé à la saisie).
+				 * @param dl La liste de dessin.
+				 * @param desc La vue 2D.
+				 * @param cfg Les réglages du gizmo (mode, axes, aimantation ; la grille par défaut est tracée si
+				 *            showGrid).
+				 * @param state L'état du gizmo, mis à jour.
+				 * @param transform La transformation, MODIFIÉE pendant le glisser (en 2D, la position est un décalage
+				 *                  en pixels depuis l'origine).
+				 * @return Le résultat de l'image : survol, saisie, axe et variations.
+				 */
 				static NkUIGizmoResult Manipulate2D(NkUIContext &ctx, NkUIDrawList &dl, const NkUIGizmo2DDesc &desc,
 													const NkUIGizmoConfig &cfg, NkUIGizmoState &state,
 													NkUIGizmoTransform &transform) noexcept;
 
+				/**
+				 * @brief Gizmo 3D : dessine les poignées selon cfg.mode et les fait glisser à la souris ; les axes sont
+				 *        gelés au début du glisser.
+				 * @param ctx Le contexte de l'image (souris, clic consommé à la saisie).
+				 * @param dl La liste de dessin.
+				 * @param desc La vue 3D (origine, directions projetées, unités par pixel).
+				 * @param cfg Les réglages du gizmo.
+				 * @param state L'état du gizmo, mis à jour.
+				 * @param transform La transformation, MODIFIÉE pendant le glisser (position, rotation en degrés ou
+				 *                  échelle).
+				 * @return Le résultat de l'image : survol, saisie, axe, variations de l'image et cumuls.
+				 */
 				static NkUIGizmoResult Manipulate3D(NkUIContext &ctx, NkUIDrawList &dl, const NkUIGizmo3DDesc &desc,
 													const NkUIGizmoConfig &cfg, NkUIGizmoState &state,
 													NkUIGizmoTransform &transform) noexcept;

@@ -262,6 +262,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Retourne la hauteur du bitmap fallback (pour les métriques)
+				 * @return La hauteur en pixels d'un caractère de la police bitmap de secours (kBitmapFontH, 10).
 				 */
 				static const int32 GetBFH() noexcept {
 					return kBitmapFontH;
@@ -339,6 +340,9 @@ namespace nkentseu {
 
 				/**
 				 * @brief Récupère une police par son index
+				 * @param idx Indice de la police, dans l'ordre de chargement (0 = la police par défaut).
+				 * @return La police d'indice idx ; si idx est hors bornes, la police 0 ; nullptr si aucune police n'est
+				 *        chargée.
 				 */
 				NkUIFont *Get(uint32 idx) noexcept {
 					return (idx < static_cast<uint32>(numFonts)) ? &fonts[idx] : (numFonts > 0 ? &fonts[0] : nullptr);
@@ -346,6 +350,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Récupère la police par défaut
+				 * @return La police 0 (la première chargée), ou nullptr si aucune police n'est chargée.
 				 */
 				NkUIFont *Default() noexcept {
 					return numFonts > 0 ? &fonts[0] : nullptr;
@@ -353,11 +358,16 @@ namespace nkentseu {
 
 				/**
 				 * @brief Upload tous les atlas sales sur le GPU
+				 * @param uploadFunc Fonction d'envoi à la carte, de type void (*)(uint32 texId, const uint8 *data,
+				 *                  int32 w, int32 h), passée en void * ; nullptr marque seulement les atlas propres
+				 *                  sans rien envoyer.
 				 */
 				void UploadDirtyAtlases(void *uploadFunc = nullptr) noexcept;
 
 				/**
 				 * @brief Définit globalement l'orientation Y
+				 * @param yUp Vrai pour un axe Y vers le haut ; s'applique à la configuration par défaut et à tous les
+				 *           atlas déjà chargés.
 				 */
 				void SetGlobalYAxisUp(bool yUp) noexcept;
 
@@ -393,6 +403,16 @@ namespace nkentseu {
 
 				/**
 				 * @brief Charge une police depuis un buffer mémoire via NKFont.
+				 * @param data Contenu du fichier de police (TTF ou OTF) ; il est COPIÉ, l'appelant peut libérer son
+				 *            tampon au retour.
+				 * @param dataSize Taille de data en octets (0 fait échouer le chargement).
+				 * @param sizePx Taille de la police en pixels.
+				 * @param name Nom de la police, copié dans le champ de taille fixe NkUIFont::name ; nullptr : le nom
+				 *            n'est pas posé.
+				 * @param ranges Plages de points de code à rastériser, par paires (début, fin) terminées par 0 ;
+				 *              nullptr prend ASCII et Latin-1 (0x20-0x7E, 0xA0-0xFF).
+				 * @return L'indice de la nouvelle police, ou -1 si le chargement échoue ou si les MAX_FONTS (16)
+				 *        emplacements sont pris.
 				 */
 				int32 LoadFromMemory(const uint8 *data, usize dataSize, float32 sizePx, const char *name = nullptr,
 									 const uint32 *ranges = nullptr) noexcept;

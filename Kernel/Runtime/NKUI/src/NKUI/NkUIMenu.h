@@ -47,6 +47,9 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  État d'un menu déroulant
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkUIMenuState {
 				NkUIID id = 0;
 				NkRect rect = {};	   // rect du bouton qui a ouvert ce menu
@@ -60,51 +63,157 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  NkUIMenu — API statique (immédiat-mode)
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIMenu {
 				// ── MenuBar ───────────────────────────────────────────────────────────────
-				/// Ouvre la barre de menus. rect = zone de la barre (ex: {0,0,W,25}).
+				/**
+				 * @brief Ouvre la barre de menus. rect = zone de la barre (ex: {0,0,W,25}).
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param rect À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool BeginMenuBar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect rect) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				static void EndMenuBar(NkUIContext &ctx) noexcept;
 
 				// ── Menu déroulant ────────────────────────────────────────────────────────
-				/// Menu dans la menubar ou sous-menu d'un item.
+				/**
+				 * @brief Menu dans la menubar ou sous-menu d'un item.
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param label À ÉCRIRE
+				 * @param enabled À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool BeginMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 									  bool enabled = true) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				static void EndMenu(NkUIContext &ctx) noexcept;
 
 				// ── Items ─────────────────────────────────────────────────────────────────
-				/// Item cliquable avec label et raccourci optionnel. Retourne true si activé.
+				/**
+				 * @brief Item cliquable avec label et raccourci optionnel. Retourne true si activé.
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param label À ÉCRIRE
+				 * @param shortcut À ÉCRIRE
+				 * @param selected À ÉCRIRE
+				 * @param enabled À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool MenuItem(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 									 const char *shortcut = nullptr, bool *selected = nullptr,
 									 bool enabled = true) noexcept;
 
-				/// Séparateur horizontal dans un menu.
+				/**
+				 * @brief Séparateur horizontal dans un menu.
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 */
 				static void Separator(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				// ── Menu contextuel (clic droit) ──────────────────────────────────────────
-				/// Ouvre un menu contextuel à la position de la souris.
+				/**
+				 * @brief Ouvre un menu contextuel à la position de la souris.
+				 * @param ctx À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				static void OpenContextMenu(NkUIContext &ctx, const char *id) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool BeginContextMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font,
 											 const char *id = "##ctx") noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				static void EndContextMenu(NkUIContext &ctx) noexcept;
 
 				// ── Popup ─────────────────────────────────────────────────────────────────
-				/// Ouvre un popup par son ID (appel programmatique).
+				/**
+				 * @brief Ouvre un popup par son ID (appel programmatique).
+				 * @param ctx À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				static void OpenPopup(NkUIContext &ctx, const char *id) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				static void ClosePopup(NkUIContext &ctx) noexcept;
-				/// Begin/End popup — retourne true si le popup est ouvert.
+				/**
+				 * @brief Begin/End popup — retourne true si le popup est ouvert.
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool BeginPopup(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *id,
 									   NkVec2 size = {200, 0}) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 */
 				static void EndPopup(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				// ── Modal ─────────────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param title À ÉCRIRE
+				 */
 				static void OpenModal(NkUIContext &ctx, const char *title) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param title À ÉCRIRE
+				 * @param open À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool BeginModal(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *title,
 									   bool *open = nullptr, NkVec2 size = {400, 200}) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 */
 				static void EndModal(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				// ── État interne ──────────────────────────────────────────────────────────
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 */
 				static void CloseAllMenus(NkUIContext &ctx) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool IsAnyMenuOpen(NkUIContext &ctx) noexcept;
 
 			private:

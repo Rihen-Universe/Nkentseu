@@ -114,6 +114,11 @@ namespace nkentseu {
 				NkUIFontDestroyFn Destroy = nullptr;	   ///< Libère la police
 				void *userData = nullptr;				   ///< Données utilisateur
 
+				/**
+				 * @brief Dit si le descripteur est complet.
+				 * @return Vrai si les cinq fonctions (LoadFont, GetGlyph, GetBBox, GetMetrics, Destroy) sont posées ;
+				 *        userData peut rester nul.
+				 */
 				bool IsValid() const {
 					return LoadFont && GetGlyph && GetBBox && GetMetrics && Destroy;
 				}
@@ -161,6 +166,16 @@ namespace nkentseu {
 
 				/**
 				 * @brief Initialise le bridge avec NKFont depuis un buffer mémoire.
+				 * @param atlas Atlas à remplir (non nul).
+				 * @param fontOut Police NkUI à configurer (non nulle).
+				 * @param data Contenu du fichier de police ; il est COPIÉ dans un tampon du pont, l'appelant peut
+				 *            libérer le sien au retour.
+				 * @param dataSize Taille de data en octets (0 fait échouer).
+				 * @param sizePx Taille de la police en pixels.
+				 * @param ranges Plages de points de code par paires (début, fin) terminées par 0 ; nullptr prend
+				 *              RangesDefault().
+				 * @return Vrai si la face est lue et l'atlas construit ; faux si un argument est nul, si la copie ou la
+				 *        lecture échoue.
 				 */
 				bool InitFromMemory(NkUIFontAtlas *atlas, NkUIFont *fontOut, const nkft_uint8 *data, nkft_size dataSize,
 									nkft_float32 sizePx, const nkft_uint32 *ranges = nullptr);
@@ -182,11 +197,27 @@ namespace nkentseu {
 
 				// ── Destruction ────────────────────────────────────────────────────────
 
+				/**
+				 * @brief Libère la face NKFont et sa copie des données (ou appelle customDesc.Destroy pour un chargeur
+				 *       maison), puis oublie l'atlas et la police.
+				 */
 				void Destroy();
 
 				// ── Plages Unicode prédéfinies ─────────────────────────────────────────
+				/**
+				 * @brief Plage ASCII imprimable (0x20 à 0x7E).
+				 * @return Un tableau statique { 0x20, 0x7E, 0 }, à ne pas libérer.
+				 */
 				static const nkft_uint32 *RangesASCII();
+				/**
+				 * @brief Plages ASCII et Latin-1 imprimables (0x20 à 0x7E, 0xA0 à 0xFF).
+				 * @return Un tableau statique { 0x20, 0x7E, 0xA0, 0xFF, 0 }, à ne pas libérer.
+				 */
 				static const nkft_uint32 *RangesLatinExtended();
+				/**
+				 * @brief Plages prises quand ranges vaut nullptr : les mêmes que RangesLatinExtended().
+				 * @return Le tableau statique de RangesLatinExtended(), à ne pas libérer.
+				 */
 				static const nkft_uint32 *RangesDefault(); ///< ASCII + Latin-1 supplement
 
 			private:

@@ -35,12 +35,18 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Codes de touches — on utilise directement nkentseu::NkKey (NKEvent)
 		// ─────────────────────────────────────────────────────────────────────────────
+		/** @brief Code de touche de NKUI : le NkKey de NKEvent. */
 		using NkKey = nkentseu::NkKey;
+		/** @brief Bouton de souris de NKUI : le NkMouseButton de NKEvent. */
 		using NkMouseButton = nkentseu::NkMouseButton;
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  État input d'une frame
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief L'état des entrées d'une image (souris, clavier, texte tapé, toucher, delta de temps), rempli par
+		 *       l'application depuis ses événements puis lu par NkUIContext::BeginFrame.
+		 */
 		struct NKUI_API NkUIInputState {
 				// Souris
 				NkVec2 mousePos = {};
@@ -65,6 +71,7 @@ namespace nkentseu {
 				int32 numInputChars = 0;
 
 				// Touch (mobile/tablette)
+				/** @brief Un point de contact tactile : position en pixels et appui en cours. */
 				struct Touch {
 						NkVec2 pos;
 						bool down;
@@ -77,6 +84,11 @@ namespace nkentseu {
 				float32 dt = 0.016f; // secondes depuis la dernière frame
 
 				// ── Méthodes helper ──────────────────────────────────────────────────────
+				/**
+				 * @brief Ouvre une image : calcule mouseDelta, puis remet à zéro les fronts (clics, relâchements,
+				 *       doubles clics, touches pressées ou relâchées), les caractères tapés et la molette. À appeler
+				 *       AVANT d'injecter les événements de l'image.
+				 */
 				void BeginFrame() noexcept {
 					mouseDelta = {mousePos.x - mousePosLast.x, mousePos.y - mousePosLast.y};
 					for (int32 i = 0; i < 5; ++i) {
@@ -93,12 +105,23 @@ namespace nkentseu {
 					mouseWheelH = 0.f;
 				}
 
+				/**
+				 * @brief Pose la position du pointeur ; l'ancienne passe dans mousePosLast.
+				 * @param x Abscisse du pointeur en pixels.
+				 * @param y Ordonnée du pointeur en pixels (vers le bas).
+				 */
 				void SetMousePos(float32 x, float32 y) noexcept {
 					mousePosLast = mousePos;
 					mousePos = {x, y};
 					mouseDelta = {x - mousePosLast.x, y - mousePosLast.y};
 				}
 
+				/**
+				 * @brief Pose l'état d'un bouton de souris et en déduit le front de l'image.
+				 * @param btn Indice du bouton, de 0 à 4 (0 = gauche) ; hors bornes, l'appel est ignoré.
+				 * @param down Vrai à l'appui, faux au relâchement ; un changement d'état lève mouseClicked ou
+				 *            mouseReleased pour l'image.
+				 */
 				void SetMouseButton(int32 btn, bool down) noexcept {
 					if (btn < 0 || btn >= 5)
 						return;
@@ -109,11 +132,22 @@ namespace nkentseu {
 					mouseDown[btn] = down;
 				}
 
+				/**
+				 * @brief Ajoute des crans de molette.
+				 * @param dy Crans de molette verticale à ajouter (cumulés jusqu'au prochain BeginFrame).
+				 * @param dx Crans de molette horizontale à ajouter.
+				 */
 				void AddMouseWheel(float32 dy, float32 dx = 0) noexcept {
 					mouseWheel += dy;
 					mouseWheelH += dx;
 				}
 
+				/**
+				 * @brief Pose l'état d'une touche et en déduit le front de l'image.
+				 * @param key La touche ; NkKey::NK_UNKNOWN (0) et les valeurs hors bornes sont ignorées.
+				 * @param down Vrai à l'appui, faux au relâchement ; un changement lève keyPressed ou keyReleased, et
+				 *            Ctrl, Maj, Alt (gauche ou droite) tiennent ctrl, shift, alt à jour.
+				 */
 				void SetKey(NkKey key, bool down) noexcept {
 					const int32 k = static_cast<int32>(key);
 					if (k <= 0 || k >= (int32)NkKey::NK_KEY_MAX)
@@ -131,27 +165,57 @@ namespace nkentseu {
 						alt = down;
 				}
 
+				/**
+				 * @brief Ajoute un caractère tapé (pour les champs de texte).
+				 * @param c Point de code UTF-32 du caractère tapé ; au-delà de 32 caractères dans l'image, il est
+				 *         perdu.
+				 */
 				void AddInputChar(uint32 c) noexcept {
 					if (numInputChars < 32)
 						inputChars[numInputChars++] = c;
 				}
 
+				/**
+				 * @brief Dit si une touche est tenue.
+				 * @param k La touche.
+				 * @return Vrai tant que la touche est tenue.
+				 */
 				bool IsKeyDown(NkKey k) const noexcept {
 					return keyDown[static_cast<int32>(k)];
 				}
 
+				/**
+				 * @brief Dit si une touche vient d'être enfoncée.
+				 * @param k La touche.
+				 * @return Vrai seulement dans l'image où la touche vient d'être enfoncée.
+				 */
 				bool IsKeyPressed(NkKey k) const noexcept {
 					return keyPressed[static_cast<int32>(k)];
 				}
 
+				/**
+				 * @brief Dit si un bouton de souris est tenu.
+				 * @param b Indice du bouton (0 = gauche).
+				 * @return Vrai tant que le bouton est tenu ; faux si b vaut 5 ou plus.
+				 */
 				bool IsMouseDown(int32 b = 0) const noexcept {
 					return b < 5 && mouseDown[b];
 				}
 
+				/**
+				 * @brief Dit si un bouton de souris vient d'être enfoncé (un clic).
+				 * @param b Indice du bouton (0 = gauche).
+				 * @return Vrai seulement dans l'image où le bouton vient d'être enfoncé.
+				 */
 				bool IsMouseClicked(int32 b = 0) const noexcept {
 					return b < 5 && mouseClicked[b];
 				}
 
+				/**
+				 * @brief Dit si un bouton de souris vient d'être relâché.
+				 * @param b Indice du bouton (0 = gauche).
+				 * @return Vrai seulement dans l'image où le bouton vient d'être relâché.
+				 */
 				bool IsMouseReleased(int32 b = 0) const noexcept {
 					return b < 5 && mouseReleased[b];
 				}

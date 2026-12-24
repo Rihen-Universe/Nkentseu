@@ -41,6 +41,10 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Types de layout
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief La façon dont une mise en page place ses widgets : libre, en ligne, en colonne, en grille, en deux
+		 *        panneaux séparés, en onglets, en région qui défile, ou en groupe.
+		 */
 		enum class NkUILayoutType : uint8 {
 			NK_NONE = 0,
 			NK_FREE,   // positionnement libre (défaut)
@@ -56,25 +60,53 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Contrainte de taille d'un item
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief La contrainte de taille d'un widget sur un axe : automatique (taille naturelle), fixe en pixels, en
+		 *        fraction du parent, ou qui prend toute la place ; bornée par minSize et maxSize.
+		 */
 		struct NkUIConstraint {
+				/**
+				 * @brief La nature de la contrainte : NK_AUTO, NK_FIXED (value en pixels), NK_PERCENT (value de 0 à 1),
+				 *        NK_GROW (value = poids).
+				 */
 				enum Type : uint8 { NK_AUTO = 0, NK_FIXED, NK_PERCENT, NK_GROW } type = NK_AUTO;
 
 				float32 value = 0.f; // pixels ou [0,1] selon type
 				float32 minSize = 0.f;
 				float32 maxSize = 1e9f;
 
+				/**
+				 * @brief Contrainte automatique : le widget garde sa taille naturelle.
+				 * @return Une contrainte NK_AUTO.
+				 */
 				static NkUIConstraint Auto_() noexcept {
 					return {NK_AUTO, 0};
 				}
 
+				/**
+				 * @brief Contrainte fixe.
+				 * @param px La taille en pixels.
+				 * @return Une contrainte NK_FIXED de px pixels.
+				 */
 				static NkUIConstraint Fixed_(float32 px) noexcept {
 					return {NK_FIXED, px};
 				}
 
+				/**
+				 * @brief Contrainte en fraction de la taille du parent.
+				 * @param p La fraction, de 0 à 1.
+				 * @return Une contrainte NK_PERCENT de p.
+				 */
 				static NkUIConstraint Percent_(float32 p) noexcept {
 					return {NK_PERCENT, p};
 				}
 
+				/**
+				 * @brief Contrainte qui prend toute la place du parent sur l'axe.
+				 * @param flex Le poids (gardé dans value ; ResolveWidth et ResolveHeight donnent toute la taille du
+				 *             parent).
+				 * @return Une contrainte NK_GROW.
+				 */
 				static NkUIConstraint Grow_(float32 flex = 1) noexcept {
 					return {NK_GROW, flex};
 				}
@@ -83,6 +115,10 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Nœud de layout (une entrée dans la pile)
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Une mise en page en cours : son type, sa zone, son curseur, la taille de son contenu, les contraintes
+		 *        du prochain widget, et les données propres à la grille, aux deux panneaux et aux onglets.
+		 */
 		struct NkUILayoutNode {
 				NkUILayoutType type = NkUILayoutType::NK_FREE;
 				NkRect bounds = {};		 // zone du layout dans le viewport
@@ -121,23 +157,40 @@ namespace nkentseu {
 				NkUILayoutNode nodes[MAX_DEPTH];
 				int32 depth = 0;
 
+				/**
+				 * @brief Le sommet de la pile.
+				 * @return La mise en page la plus récente, ou nullptr si la pile est vide.
+				 */
 				NkUILayoutNode *Top() noexcept {
 					return depth > 0 ? &nodes[depth - 1] : nullptr;
 				}
 
+				/**
+				 * @brief Empile une mise en page.
+				 * @return Le nouveau nœud (à remplir), ou nullptr si MAX_DEPTH (32) niveaux sont déjà pris.
+				 */
 				NkUILayoutNode *Push() noexcept {
 					return depth < MAX_DEPTH ? &nodes[depth++] : nullptr;
 				}
 
+				/** @brief Dépile la mise en page du sommet (sans effet si la pile est vide). */
 				void Pop() noexcept {
 					if (depth > 0)
 						--depth;
 				}
 
+				/**
+				 * @brief Dit si la pile est vide.
+				 * @return Vrai si aucune mise en page n'est ouverte.
+				 */
 				bool Empty() const noexcept {
 					return depth == 0;
 				}
 
+				/**
+				 * @brief Profondeur de la pile.
+				 * @return Le nombre de mises en page ouvertes.
+				 */
 				int32 Depth() const noexcept {
 					return depth;
 				}
@@ -146,9 +199,13 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  NkUILayout — logique de calcul de position et taille
 		// ─────────────────────────────────────────────────────────────────────────────
+		/**
+		 * @brief Fonctions statiques de mise en page : placement du prochain widget, avance du curseur, résolution des
+		 *        contraintes, barres de défilement et séparateurs.
+		 */
 		struct NKUI_API NkUILayout {
 				/**
-				 * @Brief Calcule le rect du prochain widget selon la contrainte et le layout.
+				 * @brief Calcule le rectangle du prochain widget selon sa contrainte et la mise en page du sommet de pile.
 				 * @param ctx    Contexte UI
 				 * @param stack  Pile de layout active
 				 * @param wantW  Largeur naturelle du widget (si contrainte = Auto)
@@ -158,19 +215,60 @@ namespace nkentseu {
 				static NkRect NextItemRect(NkUIContext &ctx, NkUILayoutStack &stack, float32 wantW,
 										   float32 wantH) noexcept;
 
-				/// Signale que le dernier widget a occupé ce rect (avance le curseur)
+				/**
+				 * @brief Signale que le dernier widget a occupé ce rect (avance le curseur)
+				 * @param ctx Le contexte de l'image.
+				 * @param stack La pile des mises en page.
+				 * @param placed Le rectangle réellement occupé par le widget.
+				 */
 				static void AdvanceItem(NkUIContext &ctx, NkUILayoutStack &stack, NkRect placed) noexcept;
 
-				/// Résout la largeur d'un item selon sa contrainte et le layout parent
+				/**
+				 * @brief Résout la largeur d'un item selon sa contrainte et le layout parent
+				 * @param node La mise en page parente (sa largeur sert aux contraintes NK_PERCENT et NK_GROW).
+				 * @param c La contrainte du widget.
+				 * @param want La largeur naturelle du widget, prise pour NK_AUTO.
+				 * @return La largeur en pixels, bornée par c.minSize et c.maxSize.
+				 */
 				static float32 ResolveWidth(const NkUILayoutNode &node, const NkUIConstraint &c, float32 want) noexcept;
+				/**
+				 * @brief Résout la hauteur d'un widget selon sa contrainte et la mise en page parente.
+				 * @param node La mise en page parente (sa hauteur sert aux contraintes NK_PERCENT et NK_GROW).
+				 * @param c La contrainte du widget.
+				 * @param want La hauteur naturelle du widget, prise pour NK_AUTO.
+				 * @return La hauteur en pixels, bornée par c.minSize et c.maxSize.
+				 */
 				static float32 ResolveHeight(const NkUILayoutNode &node, const NkUIConstraint &c,
 											 float32 want) noexcept;
 
-				/// Dessine une scrollbar verticale/horizontale, retourne true si cliquée
+				/**
+				 * @brief Dessine une scrollbar verticale/horizontale, retourne true si cliquée
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
+				 * @param vertical Vrai pour une barre verticale, faux pour une horizontale.
+				 * @param track Le rectangle du rail, en pixels.
+				 * @param contentSize La taille du contenu sur l'axe.
+				 * @param viewSize La taille visible sur l'axe ; si contentSize <= viewSize, rien n'est dessiné.
+				 * @param scroll Le décalage de défilement, MODIFIÉ par le glisser du curseur et la molette, borné entre
+				 *               0 et contentSize - viewSize.
+				 * @param id Identifiant de la barre (stable d'une image à l'autre).
+				 * @return Vrai tant que le curseur de la barre est saisi ; faux sinon, et quand le contenu tient dans
+				 *         la vue.
+				 */
 				static bool DrawScrollbar(NkUIContext &ctx, NkUIDrawList &dl, bool vertical, NkRect track,
 										  float32 contentSize, float32 viewSize, float32 &scroll, NkUIID id) noexcept;
 
-				/// Dessine un splitter draggable, met à jour ratio
+				/**
+				 * @brief Dessine un splitter draggable, met à jour ratio
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
+				 * @param rect Le rectangle des deux panneaux, en pixels.
+				 * @param vertical Vrai pour un séparateur vertical (panneaux côte à côte), faux pour un horizontal.
+				 * @param ratio La position du séparateur, de 0 à 1, MODIFIÉE pendant le glisser (gardée entre 0,05 et
+				 *              0,95).
+				 * @param id Identifiant du séparateur (stable d'une image à l'autre).
+				 * @return Vrai pendant le glisser, faux sinon.
+				 */
 				static bool DrawSplitter(NkUIContext &ctx, NkUIDrawList &dl, NkRect rect, bool vertical, float32 &ratio,
 										 NkUIID id) noexcept;
 		};

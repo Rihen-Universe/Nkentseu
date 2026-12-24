@@ -54,6 +54,12 @@ namespace nkentseu {
 		// ============================================================
 
 		// Hachage d'une chaîne de caractères
+		/**
+		 * @brief À ÉCRIRE
+		 * @param str À ÉCRIRE
+		 * @param seed À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE NkUIID NkHash(const char *str, NkUIID seed = 2166136261u) noexcept {
 			NkUIID h = seed;
 			while (*str) {
@@ -64,6 +70,12 @@ namespace nkentseu {
 		}
 
 		// Hachage d'un entier 32 bits
+		/**
+		 * @brief À ÉCRIRE
+		 * @param v À ÉCRIRE
+		 * @param seed À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE NkUIID NkHashInt(int32 v, NkUIID seed = 2166136261u) noexcept {
 			NkUIID h = seed;
 			for (int32 i = 0; i < 4; ++i) {
@@ -74,6 +86,12 @@ namespace nkentseu {
 		}
 
 		// Hachage d'un pointeur (utilisation des 32 bits de poids faible)
+		/**
+		 * @brief À ÉCRIRE
+		 * @param p À ÉCRIRE
+		 * @param seed À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE NkUIID NkHashPtr(const void *p, NkUIID seed = 2166136261u) noexcept {
 			return NkHashInt(static_cast<int32>(reinterpret_cast<usize>(p) & 0xFFFFFFFF), seed);
 		}
@@ -83,6 +101,9 @@ namespace nkentseu {
 		// ============================================================
 
 		// Structure d'une animation en cours
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkUIAnim {
 				NkUIID id = 0;		  // Identifiant du widget animé
 				float32 value = 0.f;  // Valeur courante [0,1]
@@ -91,10 +112,20 @@ namespace nkentseu {
 		};
 
 		// Fonctions d'interpolation (easing)
+		/**
+		 * @brief À ÉCRIRE
+		 * @param t À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE float32 NkEaseOut(float32 t) noexcept {
 			return 1.f - (1.f - t) * (1.f - t);
 		}
 
+		/**
+		 * @brief À ÉCRIRE
+		 * @param t À ÉCRIRE
+		 * @return À ÉCRIRE
+		 */
 		NKUI_INLINE float32 NkEaseInOut(float32 t) noexcept {
 			return t < 0.5f ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) * 0.5f;
 		}
@@ -104,6 +135,9 @@ namespace nkentseu {
 		// ============================================================
 
 		// Contexte passé au callback de surcharge de dessin
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkUIShapeOverrideCtx {
 				NkUIDrawList *dl;		// Liste de dessin cible
 				NkRect rect;			// Rectangle du widget
@@ -115,6 +149,9 @@ namespace nkentseu {
 		};
 
 		// Type du callback de surcharge de dessin
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIShapeOverrideFn = void (*)(NkUIShapeOverrideCtx &);
 
 		// ============================================================
@@ -122,6 +159,9 @@ namespace nkentseu {
 		// ============================================================
 
 		// Énumération des variables de style modifiables
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkStyleVar : uint8 {
 			NK_ITEM_SPACING,
 			NK_PADDING_X,
@@ -136,12 +176,18 @@ namespace nkentseu {
 		};
 
 		// Entrée de la pile de style
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NkStyleVarEntry {
 				NkStyleVar var{}; // Variable modifiée
 
 				// Union nommée avec ctor explicite : certains clang (NDK OHOS/Harmony)
 				// suppriment le ctor par defaut d'une union a initialiseur de membre
 				// quand un membre (NkColor) a un ctor non trivial -> ctor explicite portable.
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				union NkStyleVarValue {
 						float32 f;
 						NkColor col;
@@ -152,6 +198,9 @@ namespace nkentseu {
 		};
 
 		// Curseur souris suggéré par NKUI (consommé par l'adaptateur plateforme)
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIMouseCursor : uint8 {
 			NK_ARROW = 0,
 			NK_TEXT_INPUT,
@@ -166,6 +215,9 @@ namespace nkentseu {
 		// NkUIContext — Contexte principal
 		// ============================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIContext {
 				// ── IDs ──────────────────────────────────────────────────────────────
 				NkUIID hotId = NKUI_ID_NONE;		   // Widget survolé
@@ -232,61 +284,138 @@ namespace nkentseu {
 				// ============================================================
 
 				// Initialise le contexte avec la taille du viewport et la configuration des polices
+				/**
+				 * @brief À ÉCRIRE
+				 * @param viewportW À ÉCRIRE
+				 * @param viewportH À ÉCRIRE
+				 * @param fontConfig À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool Init(int32 viewportW = 1280, int32 viewportH = 720,
 						  const NkUIFontConfig &fontConfig = {}) noexcept;
 
 				// Détruit le contexte et libère les ressources
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void Destroy() noexcept;
 
 				// Appeler au début de chaque frame avec l'état input actuel
+				/**
+				 * @brief À ÉCRIRE
+				 * @param input À ÉCRIRE
+				 * @param dt_ À ÉCRIRE
+				 */
 				void BeginFrame(const NkUIInputState &input, float32 dt_) noexcept;
 
 				// Appeler à la fin de chaque frame — finalise les DrawLists
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void EndFrame() noexcept;
 
 				// ============================================================
 				// Gestion des IDs
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param str À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIID GetID(const char *str) const noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param n À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIID GetID(int32 n) const noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ptr À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIID GetID(const void *ptr) const noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param str À ÉCRIRE
+				 */
 				void PushID(const char *str) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param n À ÉCRIRE
+				 */
 				void PushID(int32 n) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void PopID() noexcept;
 
 				// ============================================================
 				// États des widgets
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsHot(NkUIID id) const noexcept {
 					return hotId == id;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsActive(NkUIID id) const noexcept {
 					return activeId == id;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsFocused(NkUIID id) const noexcept {
 					return focusId == id;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				void SetHot(NkUIID id) noexcept {
 					hotId = id;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				void SetActive(NkUIID id) noexcept {
 					activeId = id;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 */
 				void SetFocus(NkUIID id) noexcept {
 					focusId = id;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void ClearHot() noexcept {
 					hotId = NKUI_ID_NONE;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void ClearActive() noexcept {
 					activeId = NKUI_ID_NONE;
 				}
@@ -295,10 +424,21 @@ namespace nkentseu {
 				// Tests de survol (hit testing)
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param r À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsHovered(NkRect r) const noexcept {
 					return NkRectContains(r, input.mousePos);
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param c À ÉCRIRE
+				 * @param r À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsHoveredCircle(NkVec2 c, float32 r) const noexcept {
 					const float32 dx = input.mousePos.x - c.x;
 					const float32 dy = input.mousePos.y - c.y;
@@ -309,24 +449,72 @@ namespace nkentseu {
 				// Animations
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param target À ÉCRIRE
+				 * @param speed À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 Animate(NkUIID id, float32 target, float32 speed = 8.f) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param target À ÉCRIRE
+				 */
 				void AnimateToward(NkUIID id, float32 target) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void StepAnimations() noexcept;
 
 				// ============================================================
 				// Pile de style
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param var À ÉCRIRE
+				 * @param col À ÉCRIRE
+				 */
 				void PushStyleColor(NkStyleVar var, NkColor col) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param var À ÉCRIRE
+				 * @param val À ÉCRIRE
+				 */
 				void PushStyleVar(NkStyleVar var, float32 val) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param count À ÉCRIRE
+				 */
 				void PopStyle(int32 count = 1) noexcept;
 
 				// ============================================================
 				// Shape overrides
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param type À ÉCRIRE
+				 * @param fn À ÉCRIRE
+				 * @param ud À ÉCRIRE
+				 */
 				void SetShapeOverride(NkUIWidgetType type, NkUIShapeOverrideFn fn, const void *ud = nullptr) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param type À ÉCRIRE
+				 */
 				void ClearShapeOverride(NkUIWidgetType type) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param type À ÉCRIRE
+				 * @param rect À ÉCRIRE
+				 * @param state À ÉCRIRE
+				 * @param label À ÉCRIRE
+				 * @param val À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool CallShapeOverride(NkUIWidgetType type, NkRect rect, NkUIWidgetState state,
 									   const char *label = nullptr, float32 val = 0.f) noexcept;
 
@@ -334,31 +522,74 @@ namespace nkentseu {
 				// Helpers de layout
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param pos À ÉCRIRE
+				 */
 				void SetCursor(NkVec2 pos) noexcept {
 					cursor = pos;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param size À ÉCRIRE
+				 */
 				void AdvanceCursor(NkVec2 size) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param offsetX À ÉCRIRE
+				 * @param spacing À ÉCRIRE
+				 */
 				void SameLine(float32 offsetX = 0, float32 spacing = -1.f) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				void NewLine() noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param pixels À ÉCRIRE
+				 */
 				void Spacing(float32 pixels = -1.f) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2 GetCursor() const noexcept {
 					return cursor;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkVec2 GetCursorStart() const noexcept {
 					return cursorStart;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param button À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsMouseClicked(int32 button = 0) const noexcept {
 					return button >= 0 && button < 5 && input.IsMouseClicked(button) && !mouseClickConsumed[button];
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param button À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool IsMouseReleased(int32 button = 0) const noexcept {
 					return button >= 0 && button < 5 && input.IsMouseReleased(button) && !mouseReleaseConsumed[button];
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param button À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool ConsumeMouseClick(int32 button = 0) noexcept {
 					if (!IsMouseClicked(button)) {
 						return false;
@@ -367,6 +598,11 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param button À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool ConsumeMouseRelease(int32 button = 0) noexcept {
 					if (!IsMouseReleased(button)) {
 						return false;
@@ -375,18 +611,34 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param cursor_ À ÉCRIRE
+				 */
 				void SetMouseCursor(NkUIMouseCursor cursor_) noexcept {
 					mouseCursor = cursor_;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIMouseCursor GetMouseCursor() const noexcept {
 					return mouseCursor;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 */
 				void SetActiveFont(NkUIFont *font) noexcept {
 					activeFont = font;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkUIFont *GetActiveFont() const noexcept {
 					return activeFont;
 				}
@@ -395,36 +647,81 @@ namespace nkentseu {
 				// Thème
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param t À ÉCRIRE
+				 */
 				void SetTheme(const NkUITheme &t) noexcept {
 					theme = t;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				const NkUITheme &GetTheme() const noexcept {
 					return theme;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool LoadThemeJSON(const char *path) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param json À ÉCRIRE
+				 * @param len À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				bool ParseThemeJSON(const char *json, usize len) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 */
 				void SaveThemeJSON(const char *path) const noexcept;
 
 				// ============================================================
 				// Accès aux couleurs/métriques (avec prise en compte de la pile de style)
 				// ============================================================
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param type À ÉCRIRE
+				 * @param state À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				NkColor GetColor(NkUIWidgetType type, NkUIWidgetState state) const noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetCornerRadius() const noexcept {
 					return theme.metrics.cornerRadius;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetItemHeight() const noexcept {
 					return theme.metrics.itemHeight;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetPaddingX() const noexcept {
 					return theme.metrics.paddingX;
 				}
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				float32 GetPaddingY() const noexcept {
 					return theme.metrics.paddingY;
 				}

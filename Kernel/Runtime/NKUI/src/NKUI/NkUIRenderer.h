@@ -37,30 +37,58 @@ namespace nkentseu {
 		// Interface abstraite NkUIRenderer
 		// ============================================================
 
+		/**
+		 * @brief Interface d'un moteur de rendu de NKUI : il reçoit, à chaque image, les listes de dessin du contexte
+		 *       et les peint.
+		 */
 		class NKUI_API NkUIRenderer {
 			public:
 				virtual ~NkUIRenderer() noexcept = default;
 
-				/// Prépare le frame (redimensionnement si nécessaire, effacement)
+				/**
+				 * @brief Prépare le frame (redimensionnement si nécessaire, effacement)
+				 * @param w Largeur de la cible en pixels.
+				 * @param h Hauteur de la cible en pixels.
+				 */
 				virtual void BeginFrame(int32 w, int32 h) noexcept = 0;
 
-				/// Soumet toutes les DrawLists du contexte
+				/**
+				 * @brief Soumet toutes les DrawLists du contexte
+				 * @param ctx Le contexte dont les couches (layers) sont dessinées, du fond vers le dessus.
+				 */
 				virtual void Submit(const NkUIContext &ctx) noexcept = 0;
 
-				/// Finalise le frame (présentation, vidage des tampons)
+				/**
+				 * @brief Finalise le frame (présentation, vidage des tampons)
+				 */
 				virtual void EndFrame() noexcept = 0;
 
-				/// Optionnel : télécharge une texture, retourne un ID opaque
+				/**
+				 * @brief Optionnel : télécharge une texture, retourne un ID opaque
+				 * @param pixels Pixels source, ligne après ligne.
+				 * @param w Largeur en pixels.
+				 * @param h Hauteur en pixels.
+				 * @param channels Nombre de composantes par pixel (4 pour du RGBA), interprété par le moteur qui
+				 *                surcharge.
+				 * @return L'identifiant de la texture pour NkUIDrawList::AddImage ; l'implantation par défaut ne fait
+				 *        rien et rend 0.
+				 */
 				virtual uint32 UploadTexture(const uint8 *pixels, int32 w, int32 h, int32 channels) noexcept {
 					return 0;
 				}
 
-				/// Libère une texture
+				/**
+				 * @brief Libère une texture
+				 * @param id Identifiant rendu par UploadTexture ; l'implantation par défaut ne fait rien.
+				 */
 				virtual void FreeTexture(uint32 id) noexcept {
 					(void)id;
 				}
 
-				/// Retourne l'ID de la texture de l'atlas de polices
+				/**
+				 * @brief Retourne l'ID de la texture de l'atlas de polices
+				 * @return L'identifiant de la texture de l'atlas ; 0 dans l'implantation par défaut.
+				 */
 				virtual uint32 GetFontAtlas() const noexcept {
 					return 0;
 				}
@@ -71,39 +99,71 @@ namespace nkentseu {
 		// Pas de dépendance GPU. Produit une image RGBA32.
 		// ============================================================
 
+		/**
+		 * @brief Moteur de rendu sur le processeur : rastérise les triangles des listes de dessin dans un tampon RGBA
+		 *       de 8 bits par composante, sans carte graphique (bancs, captures, serveurs).
+		 */
 		class NKUI_API NkUICPURenderer final : public NkUIRenderer {
 			public:
 				NkUICPURenderer() noexcept = default;
 				~NkUICPURenderer() noexcept override;
 
-				/// Initialise le renderer avec la taille du viewport
+				/**
+				 * @brief Initialise le renderer avec la taille du viewport
+				 * @param w Largeur du tampon en pixels.
+				 * @param h Hauteur du tampon en pixels.
+				 * @return Vrai si le tampon de w x h x 4 octets est alloué (mis à zéro) ; faux si l'allocation échoue.
+				 */
 				bool Init(int32 w, int32 h) noexcept;
 
-				/// Libère les ressources
+				/**
+				 * @brief Libère les ressources
+				 */
 				void Destroy() noexcept;
 
 				void BeginFrame(int32 w, int32 h) noexcept override;
 				void Submit(const NkUIContext &ctx) noexcept override;
 				void EndFrame() noexcept override;
 
-				/// Accède au tampon de pixels après EndFrame()
+				/**
+				 * @brief Accède au tampon de pixels après EndFrame()
+				 * @return Le tampon RGBA de GetWidth() x GetHeight() pixels, possédé par le moteur ; nullptr avant
+				 *        Init() ou après Destroy().
+				 */
 				const uint8 *GetPixels() const noexcept {
 					return mPixels;
 				}
 
+				/**
+				 * @brief Largeur du tampon.
+				 * @return La largeur en pixels.
+				 */
 				int32 GetWidth() const noexcept {
 					return mW;
 				}
 
+				/**
+				 * @brief Hauteur du tampon.
+				 * @return La hauteur en pixels.
+				 */
 				int32 GetHeight() const noexcept {
 					return mH;
 				}
 
+				/**
+				 * @brief Pas d'une ligne du tampon.
+				 * @return Le nombre d'octets d'une ligne : GetWidth() x 4.
+				 */
 				usize GetStride() const noexcept {
 					return static_cast<usize>(mW) * 4;
 				}
 
-				/// Sauvegarde le rendu au format PNG (nécessite NKImage)
+				/**
+				 * @brief Écrit le rendu dans un fichier PPM binaire (P6, RVB sans alpha) nommé `<path>.ppm`, malgré son nom
+				 * @param path Chemin du fichier SANS extension : « .ppm » y est ajouté (256 caractères au plus en
+				 *            tout).
+				 * @return Vrai si le fichier est écrit ; faux sans tampon, sans chemin ou si l'ouverture échoue.
+				 */
 				bool SavePNG(const char *path) const noexcept;
 
 			private:

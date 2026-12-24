@@ -3,7 +3,7 @@
 /*
  * NKUI_MAINTENANCE_GUIDE
  * Responsibility: File browser widget v3 — liste/grille, icônes SVG, unicode,
- *                 actions toolbar complètes, Content Browser style Unreal.
+ *                 actions toolbar complètes, explorateur de contenu d'éditeur.
  * Change this file when: provider contract, view modes, or asset types evolve.
  */
 
@@ -18,6 +18,9 @@ namespace nkentseu {
 		//  Enums
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIFileType : uint8 {
 			NK_FT_UNKNOWN = 0,
 			NK_FT_FILE,
@@ -25,6 +28,9 @@ namespace nkentseu {
 			NK_FT_SYMLINK,
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIFBMode : uint8 {
 			NK_FBM_OPEN = 0,
 			NK_FBM_SAVE,
@@ -32,6 +38,9 @@ namespace nkentseu {
 			NK_FBM_MULTI,
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIFBViewMode : uint8 {
 			NK_FBVM_LIST = 0,	 ///< liste détaillée (colonnes)
 			NK_FBVM_ICONS_SMALL, ///< petites icônes + nom
@@ -39,6 +48,9 @@ namespace nkentseu {
 			NK_FBVM_TILES,		 ///< tuiles (icône + info)
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIFBSortCol : uint8 {
 			NK_FBS_NAME = 0,
 			NK_FBS_SIZE,
@@ -50,6 +62,9 @@ namespace nkentseu {
 		//  Entrée fichier
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFileEntry {
 				char name[256] = {};
 				char path[512] = {};
@@ -64,14 +79,38 @@ namespace nkentseu {
 		//  Provider callbacks (ABI stable)
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSListFn = int32 (*)(const char *, NkUIFileEntry *, int32, void *);
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSReadFn = int64 (*)(const char *, void *, uint64, void *);
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSWriteFn = bool (*)(const char *, const void *, uint64, void *);
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSMkdirFn = bool (*)(const char *, void *);
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSMoveFn = bool (*)(const char *, const char *, void *);
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSDeleteFn = bool (*)(const char *, void *);
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		using NkUIFSStatFn = bool (*)(const char *, NkUIFileEntry *, void *);
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFSProvider {
 				NkUIFSListFn list = nullptr;
 				NkUIFSReadFn read = nullptr;
@@ -82,7 +121,15 @@ namespace nkentseu {
 				NkUIFSStatFn stat = nullptr;
 				void *userData = nullptr;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkUIFSProvider NativeProvider() noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkUIFSProvider Null() noexcept;
 		};
 
@@ -90,6 +137,9 @@ namespace nkentseu {
 		//  Événements
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIFileBrowserEvent : uint8 {
 			NK_FB_NONE = 0,
 			NK_FB_FILE_SELECTED,
@@ -106,6 +156,9 @@ namespace nkentseu {
 			NK_FB_CANCELLED,
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFileBrowserResult {
 				NkUIFileBrowserEvent event = NkUIFileBrowserEvent::NK_FB_NONE;
 				char path[512] = {};
@@ -119,6 +172,9 @@ namespace nkentseu {
 		//  Bookmark
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFBBookmark {
 				char label[64] = {};
 				char path[512] = {};
@@ -129,6 +185,9 @@ namespace nkentseu {
 		//  Configuration
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFileBrowserConfig {
 				NkUIFBMode mode = NkUIFBMode::NK_FBM_OPEN;
 				NkUIFBViewMode viewMode = NkUIFBViewMode::NK_FBVM_LIST;
@@ -169,6 +228,9 @@ namespace nkentseu {
 		//  État runtime
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFileBrowserState {
 				static constexpr int32 MAX_ENTRIES = 2048;
 				static constexpr int32 MAX_SELECTED = 64;
@@ -231,19 +293,72 @@ namespace nkentseu {
 		//  NkUIFileBrowser
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIFileBrowser {
+				/**
+				 * @brief À ÉCRIRE
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param rect À ÉCRIRE
+				 * @param config À ÉCRIRE
+				 * @param state À ÉCRIRE
+				 * @param provider À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkUIFileBrowserResult Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
 												  NkRect rect, NkUIFileBrowserConfig &config,
 												  NkUIFileBrowserState &state, const NkUIFSProvider &provider) noexcept;
 
+				/**
+				 * @brief À ÉCRIRE
+				 * @param state À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 */
 				static void Navigate(NkUIFileBrowserState &state, const char *path) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param state À ÉCRIRE
+				 * @param provider À ÉCRIRE
+				 * @param config À ÉCRIRE
+				 */
 				static void Refresh(NkUIFileBrowserState &state, const NkUIFSProvider &provider,
 									const NkUIFileBrowserConfig &config) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param s À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static const char *GetSelectedPath(const NkUIFileBrowserState &s) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param e À ÉCRIRE
+				 * @param filter À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static bool MatchesFilter(const NkUIFileEntry &e, const char *filter) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param cfg À ÉCRIRE
+				 * @param label À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 * @param special À ÉCRIRE
+				 */
 				static void AddBookmark(NkUIFileBrowserConfig &cfg, const char *label, const char *path,
 										bool special = false) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param cfg À ÉCRIRE
+				 * @param idx À ÉCRIRE
+				 */
 				static void RemoveBookmark(NkUIFileBrowserConfig &cfg, int32 idx) noexcept;
+				/**
+				 * @brief À ÉCRIRE
+				 * @param cfg À ÉCRIRE
+				 */
 				static void AddDefaultBookmarks(NkUIFileBrowserConfig &cfg) noexcept;
 
 			private:
@@ -334,9 +449,12 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		//  Content Browser (style Unreal Engine)
+		//  Explorateur de contenu (vignettes, à la manière d'un éditeur de jeu)
 		// =====================================================================
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIAssetType : uint8 {
 			NK_ASSET_UNKNOWN = 0,
 			NK_ASSET_TEXTURE,
@@ -351,6 +469,9 @@ namespace nkentseu {
 			NK_ASSET_FOLDER,
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIAssetEntry {
 				char name[128] = {};
 				char path[512] = {};
@@ -361,6 +482,9 @@ namespace nkentseu {
 				bool hasUnsavedChanges = false;
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIContentBrowserConfig {
 				float32 thumbnailSize = 96.f; ///< taille des tuiles
 				float32 minThumbnailSize = 48.f;
@@ -374,6 +498,9 @@ namespace nkentseu {
 				uint8 filterMask = 0xFF; ///< bits = NkUIAssetType
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIContentBrowserState {
 				static constexpr int32 MAX_ASSETS = 2048;
 				static constexpr int32 MAX_SEL = 64;
@@ -392,6 +519,9 @@ namespace nkentseu {
 				float32 scrollY = 0.f;
 
 				// Arbre de dossiers (panel gauche)
+				/**
+				 * @brief À ÉCRIRE
+				 */
 				struct TreeNode {
 						char name[128] = {};
 						char path[512] = {};
@@ -409,6 +539,9 @@ namespace nkentseu {
 				int32 dndSourceIdx = -1;
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		enum class NkUIContentBrowserEvent : uint8 {
 			NK_CB_NONE = 0,
 			NK_CB_ASSET_SELECTED,
@@ -420,6 +553,9 @@ namespace nkentseu {
 			NK_CB_ASSET_DELETED,
 		};
 
+		/**
+		 * @brief À ÉCRIRE
+		 */
 		struct NKUI_API NkUIContentBrowserResult {
 				NkUIContentBrowserEvent event = NkUIContentBrowserEvent::NK_CB_NONE;
 				char path[512] = {};
@@ -430,20 +566,44 @@ namespace nkentseu {
 		};
 
 		struct NKUI_API NkUIContentBrowser {
-				/// Point d'entrée principal — dessine le Content Browser complet.
+				/**
+				 * @brief Point d'entrée principal — dessine le Content Browser complet.
+				 * @param ctx À ÉCRIRE
+				 * @param dl À ÉCRIRE
+				 * @param font À ÉCRIRE
+				 * @param id À ÉCRIRE
+				 * @param rect À ÉCRIRE
+				 * @param config À ÉCRIRE
+				 * @param state À ÉCRIRE
+				 * @param provider À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkUIContentBrowserResult Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
 													 NkRect rect, NkUIContentBrowserConfig &config,
 													 NkUIContentBrowserState &state,
 													 const NkUIFSProvider &provider) noexcept;
 
-				/// Charge les assets d'un dossier depuis le filesystem.
+				/**
+				 * @brief Charge les assets d'un dossier depuis le filesystem.
+				 * @param state À ÉCRIRE
+				 * @param path À ÉCRIRE
+				 * @param provider À ÉCRIRE
+				 */
 				static void LoadFolder(NkUIContentBrowserState &state, const char *path,
 									   const NkUIFSProvider &provider) noexcept;
 
-				/// Déduit le type d'asset depuis l'extension.
+				/**
+				 * @brief Déduit le type d'asset depuis l'extension.
+				 * @param filename À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static NkUIAssetType GuessAssetType(const char *filename) noexcept;
 
-				/// Retourne le label lisible du type.
+				/**
+				 * @brief Retourne le label lisible du type.
+				 * @param t À ÉCRIRE
+				 * @return À ÉCRIRE
+				 */
 				static const char *AssetTypeLabel(NkUIAssetType t) noexcept;
 
 			private:

@@ -20,6 +20,10 @@ namespace nkentseu {
 		//  Identifiant de noeud opaque
 		// =========================================================================
 
+		/**
+		 * @brief Identifiant d'un nœud de l'arbre, choisi par l'application (un indice, une adresse...) ; 0
+		 *        (NKUI_TREE_NODE_NONE) pour « aucun ».
+		 */
 		using NkUITreeNodeID = uint64;
 		static constexpr NkUITreeNodeID NKUI_TREE_NODE_NONE = 0;
 
@@ -27,34 +31,57 @@ namespace nkentseu {
 		//  Callbacks provider (C function pointers — ABI stable)
 		// =========================================================================
 
-		/// Nombre d'enfants directs du noeud. Retourne 0 si feuille.
+		/**
+		 * @brief Nombre d'enfants directs du noeud. Retourne 0 si feuille.
+		 */
 		using NkUITreeGetChildCountFn = int32 (*)(NkUITreeNodeID node, void *userData);
 
-		/// i-eme enfant du noeud.
+		/**
+		 * @brief i-eme enfant du noeud.
+		 */
 		using NkUITreeGetChildFn = NkUITreeNodeID (*)(NkUITreeNodeID node, int32 childIndex, void *userData);
 
-		/// Libellé à afficher (écrit dans outLabel, max maxLen bytes).
+		/**
+		 * @brief Libellé à afficher (écrit dans outLabel, max maxLen bytes).
+		 */
 		using NkUITreeGetLabelFn = void (*)(NkUITreeNodeID node, char *outLabel, int32 maxLen, void *userData);
 
-		/// Icône Unicode/ASCII (ex: "D" pour dossier, "F" pour fichier).
-		/// Peut écrire "" pour pas d'icône.
+		/**
+		 * @brief Icône Unicode/ASCII (ex: "D" pour dossier, "F" pour fichier).
+		 * Peut écrire "" pour pas d'icône.
+		 */
 		using NkUITreeGetIconFn = void (*)(NkUITreeNodeID node, char *outIcon, int32 maxLen, void *userData);
 
-		/// Retourne true si le noeud peut être draggé.
+		/**
+		 * @brief Retourne true si le noeud peut être draggé.
+		 */
 		using NkUITreeCanDragFn = bool (*)(NkUITreeNodeID node, void *userData);
 
-		/// Retourne true si 'dragged' peut être déposé comme enfant de 'target'.
+		/**
+		 * @brief Retourne true si 'dragged' peut être déposé comme enfant de 'target'.
+		 */
 		using NkUITreeCanDropFn = bool (*)(NkUITreeNodeID dragged, NkUITreeNodeID target, void *userData);
 
-		/// Appelé quand l'utilisateur valide un renommage.
+		/**
+		 * @brief Appelé quand l'utilisateur valide un renommage.
+		 */
 		using NkUITreeOnRenameFn = void (*)(NkUITreeNodeID node, const char *newName, void *userData);
 
-		/// Appelé quand un noeud est déposé sur un autre (DnD reparent).
+		/**
+		 * @brief Appelé quand un noeud est déposé sur un autre (DnD reparent).
+		 */
 		using NkUITreeOnMoveFn = void (*)(NkUITreeNodeID dragged, NkUITreeNodeID newParent, void *userData);
 
-		/// Appelé quand la sélection change. ids = tableau des noeuds sélectionnés.
+		/**
+		 * @brief Appelé quand la sélection change. ids = tableau des noeuds sélectionnés.
+		 */
 		using NkUITreeOnSelectFn = void (*)(const NkUITreeNodeID *ids, int32 count, void *userData);
 
+		/**
+		 * @brief Les fonctions par lesquelles l'arbre interroge les données de l'application : enfants et libellé
+		 *        (obligatoires), icône, glisser-déposer, renommage, sélection (facultatifs), et le userData passé à
+		 *        chacune.
+		 */
 		struct NKUI_API NkUITreeCallbacks {
 				NkUITreeGetChildCountFn getChildCount = nullptr;
 				NkUITreeGetChildFn getChild = nullptr;
@@ -72,6 +99,10 @@ namespace nkentseu {
 		//  Evénements retournés par Draw()
 		// =========================================================================
 
+		/**
+		 * @brief L'événement rendu par NkUITree::Draw : rien, nœud sélectionné (clic), activé (double clic), renommé,
+		 *        déplacé par glisser-déposer, ou ouvert ou fermé.
+		 */
 		enum class NkUITreeEvent : uint8 {
 			NK_TREE_NONE = 0,
 			NK_TREE_NODE_SELECTED,	// clic simple
@@ -81,6 +112,10 @@ namespace nkentseu {
 			NK_TREE_EXPAND_CHANGED, // noeud expand/collapse
 		};
 
+		/**
+		 * @brief Ce que rend NkUITree::Draw : l'événement de l'image, le nœud concerné, le nouveau parent après un
+		 *        glisser-déposer, et l'état ouvert après NK_TREE_EXPAND_CHANGED.
+		 */
 		struct NKUI_API NkUITreeResult {
 				NkUITreeEvent event = NkUITreeEvent::NK_TREE_NONE;
 				NkUITreeNodeID node = NKUI_TREE_NODE_NONE;
@@ -92,6 +127,10 @@ namespace nkentseu {
 		//  Configuration visuelle
 		// =========================================================================
 
+		/**
+		 * @brief L'apparence et les permissions de l'arbre : retrait par niveau, hauteur de ligne et colonne d'icône en
+		 *        pixels, lignes de connexion, sélection multiple, renommage, glisser-déposer, couleurs.
+		 */
 		struct NKUI_API NkUITreeConfig {
 				float32 indentPx = 16.f; // retrait par niveau
 				float32 rowHeightPx = 20.f;
@@ -110,6 +149,11 @@ namespace nkentseu {
 		//  Etat runtime (tout sur la stack — pas de heap)
 		// =========================================================================
 
+		/**
+		 * @brief L'état d'un arbre d'une image à l'autre, sans allocation : nœuds ouverts (MAX_OPEN, 256, au plus),
+		 *        sélection (MAX_SELECTED, 64, au plus), renommage en cours, glisser-déposer, défilement et survol. Il
+		 *        appartient à l'appelant.
+		 */
 		struct NKUI_API NkUITreeState {
 				static constexpr int32 MAX_OPEN = 256;
 				static constexpr int32 MAX_SELECTED = 64;
@@ -140,10 +184,32 @@ namespace nkentseu {
 				NkUITreeNodeID hoveredNode = NKUI_TREE_NODE_NONE;
 
 				// ── Helpers ──────────────────────────────────────────────────────────
+				/**
+				 * @brief Dit si un nœud est ouvert.
+				 * @param id Le nœud.
+				 * @return Vrai si id est dans la liste des nœuds ouverts.
+				 */
 				bool IsOpen(NkUITreeNodeID id) const noexcept;
+				/**
+				 * @brief Ouvre ou ferme un nœud.
+				 * @param id Le nœud.
+				 * @param open Vrai pour l'ouvrir (ignoré si MAX_OPEN nœuds sont déjà ouverts), faux pour le fermer.
+				 */
 				void SetOpen(NkUITreeNodeID id, bool open) noexcept;
+				/**
+				 * @brief Dit si un nœud est sélectionné.
+				 * @param id Le nœud.
+				 * @return Vrai si id est dans la sélection.
+				 */
 				bool IsSelected(NkUITreeNodeID id) const noexcept;
+				/**
+				 * @brief Ajoute un nœud à la sélection, ou l'en retire.
+				 * @param id Le nœud.
+				 * @param sel Vrai pour le sélectionner (ignoré au-delà de MAX_SELECTED), faux pour le retirer.
+				 * @param clearOthers Vrai pour vider d'abord la sélection (sélection simple).
+				 */
 				void SetSelected(NkUITreeNodeID id, bool sel, bool clearOthers = true) noexcept;
+				/** @brief Vide la sélection. */
 				void ClearSelection() noexcept;
 		};
 
@@ -151,20 +217,56 @@ namespace nkentseu {
 		//  Widget principal
 		// =========================================================================
 
+		/**
+		 * @brief L'arbre en mode immédiat : il parcourt les nœuds par les fonctions de NkUITreeCallbacks, dessine les
+		 *        lignes visibles et gère ouverture, sélection, renommage et glisser-déposer. L'état vit dans
+		 *        NkUITreeState.
+		 */
 		struct NKUI_API NkUITree {
-				/// Dessine l'arbre depuis une seule racine.
-				/// @return événement de cette frame
+				/**
+				 * @brief Dessine l'arbre depuis une seule racine.
+				 * @return événement de cette frame
+				 * @param ctx Le contexte de l'image (entrées).
+				 * @param dl La liste de dessin.
+				 * @param font La police des libellés.
+				 * @param id Identifiant du widget (stable d'une image à l'autre).
+				 * @param rect Le rectangle occupé, en pixels (le contenu défile dedans).
+				 * @param root Le nœud racine.
+				 * @param cb Les fonctions d'accès aux données de l'application.
+				 * @param cfg L'apparence et les permissions.
+				 * @param state L'état de l'arbre, mis à jour.
+				 */
 				static NkUITreeResult Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id, NkRect rect,
 										   NkUITreeNodeID root, const NkUITreeCallbacks &cb, const NkUITreeConfig &cfg,
 										   NkUITreeState &state) noexcept;
 
-				/// Dessine un arbre avec plusieurs racines (roots[count]).
+				/**
+				 * @brief Dessine un arbre avec plusieurs racines (roots[count]).
+				 * @param ctx Le contexte de l'image (entrées).
+				 * @param dl La liste de dessin.
+				 * @param font La police des libellés.
+				 * @param id Identifiant du widget (stable d'une image à l'autre).
+				 * @param rect Le rectangle occupé, en pixels.
+				 * @param roots Tableau des racines, dessinées dans l'ordre.
+				 * @param rootCount Nombre d'éléments de roots.
+				 * @param cb Les fonctions d'accès aux données de l'application.
+				 * @param cfg L'apparence et les permissions.
+				 * @param state L'état de l'arbre, mis à jour.
+				 * @return L'événement de cette image, ou NK_TREE_NONE.
+				 */
 				static NkUITreeResult DrawMultiRoot(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
 													NkRect rect, const NkUITreeNodeID *roots, int32 rootCount,
 													const NkUITreeCallbacks &cb, const NkUITreeConfig &cfg,
 													NkUITreeState &state) noexcept;
 
-				/// Expand tous les noeuds du chemin jusqu'à 'target'.
+				/**
+				 * @brief Expand tous les noeuds du chemin jusqu'à 'target'.
+				 * @param root Le nœud d'où chercher.
+				 * @param target Le nœud à rendre visible.
+				 * @param cb Les fonctions d'accès (getChildCount et getChild sont parcourus en profondeur).
+				 * @param state L'état dont les ancêtres de target sont ouverts.
+				 * @return Vrai si target est trouvé sous root (ses ancêtres sont alors ouverts), faux sinon.
+				 */
 				static bool ExpandToNode(NkUITreeNodeID root, NkUITreeNodeID target, const NkUITreeCallbacks &cb,
 										 NkUITreeState &state) noexcept;
 

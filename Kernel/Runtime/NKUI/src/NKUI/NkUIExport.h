@@ -46,19 +46,41 @@ namespace nkentseu {
 	namespace nkui {
 
 		// ── NkUIID — identifiant unique de widget (hash FNV-1a) ──────────────────────
+		/**
+		 * @brief Identifiant d'un widget : empreinte FNV-1a sur 32 bits de son libellé (ou d'un entier), 0
+		 *       (NKUI_ID_NONE) pour « aucun ».
+		 */
 		using NkUIID = uint32;
 		static constexpr NkUIID NKUI_ID_NONE = 0;
 
 		// ── Alias vers les types NKMath ───────────────────────────────────────────────
+		/** @brief Vecteur 2D de NKUI : alias de math::NkVec2 (positions et tailles en pixels). */
 		using NkVec2 = math::NkVec2;
+		/** @brief Couleur de NKUI : alias de math::NkColor (quatre composantes de 0 à 255). */
 		using NkColor = math::NkColor;
+		/**
+		 * @brief Rectangle de NKUI : alias de math::NkFloatRect (coin haut gauche x, y, largeur w, hauteur h, en
+		 *       pixels).
+		 */
 		using NkRect = math::NkFloatRect;
 
 		// ── Helpers géométriques ──────────────────────────────────────────────────────
+		/**
+		 * @brief Dit si un point est dans un rectangle, bord gauche et haut compris, bord droit et bas exclus.
+		 * @param r Le rectangle (x, y, w, h).
+		 * @param p Le point à tester.
+		 * @return Vrai si r.x <= p.x < r.x + r.w et r.y <= p.y < r.y + r.h.
+		 */
 		NKUI_INLINE bool NkRectContains(NkRect r, NkVec2 p) noexcept {
 			return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
 		}
 
+		/**
+		 * @brief Intersection de deux rectangles.
+		 * @param a Le premier rectangle.
+		 * @param b Le second rectangle.
+		 * @return Le rectangle commun ; sans recouvrement, sa largeur ou sa hauteur vaut 0 (jamais négative).
+		 */
 		NKUI_INLINE NkRect NkRectIntersect(NkRect a, NkRect b) noexcept {
 			float32 x1 = a.x > b.x ? a.x : b.x;
 			float32 y1 = a.y > b.y ? a.y : b.y;
