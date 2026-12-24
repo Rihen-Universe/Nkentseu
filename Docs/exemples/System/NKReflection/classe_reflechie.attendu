@@ -1,0 +1,5 @@
+classe Monster : 2 proprietes
+  health : categorie Int_32, 4 octets
+  speed : categorie Float_32, 4 octets
+health : 100 avant, 40 apres (ecriture acceptee)
+propriete inconnue : absente

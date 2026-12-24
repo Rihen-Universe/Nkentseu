@@ -23,6 +23,13 @@
 #ifndef NK_REFLECTION_NKTYPE_H
 #define NK_REFLECTION_NKTYPE_H
 
+/**
+ * @file NkType.h
+ * @brief NkType, les métadonnées d'un type à l'exécution (nom, taille, alignement, catégorie NkTypeCategory), et
+ *        NkTypeOf qui les rend pour tout type C++.
+ * @ingroup ReflectionModule
+ */
+
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
 // -------------------------------------------------------------------------
@@ -53,7 +60,7 @@
 namespace nkentseu {
 
 	// Forward-declaration de NkString (defini dans NKContainers) pour
-	// permettre la specialisation de categorie NK_STRING sans tirer
+	// permettre la specialisation de categorie NK_TypeCategory_String sans tirer
 	// l'en-tete complet de la chaine dans NkType.h.
 	class NkString;
 
@@ -70,6 +77,10 @@ namespace nkentseu {
 		class NkMethod;
 		enum class NkTypeCategory;
 
+		/**
+		 * @brief Declaration anticipee : la categorie de T, calculee a la compilation (definition plus bas).
+		 * @return La valeur de NkTypeCategory qui correspond a T.
+		 */
 		template <typename T> constexpr NkTypeCategory DetermineCategory();
 
 		// =================================================================
@@ -85,49 +96,50 @@ namespace nkentseu {
 		 *
 		 * @note Les categories primitives sont ordonnees consecutivement pour
 		 *       permettre des tests de plage efficaces via IsPrimitive().
+		 * @ingroup ReflectionModule
 		 */
 		enum class NkTypeCategory {
 			// Types booleens
-			NK_BOOL,
+			NK_TypeCategory_Bool,
 
 			// Types entiers signes
-			NK_INT8,
-			NK_INT16,
-			NK_INT32,
-			NK_INT64,
+			NK_TypeCategory_Int_8,
+			NK_TypeCategory_Int_16,
+			NK_TypeCategory_Int_32,
+			NK_TypeCategory_Int_64,
 
 			// Types entiers non signes
-			NK_UINT8,
-			NK_UINT16,
-			NK_UINT32,
-			NK_UINT64,
+			NK_TypeCategory_Uint_8,
+			NK_TypeCategory_Uint_16,
+			NK_TypeCategory_Uint_32,
+			NK_TypeCategory_Uint_64,
 
 			// Types flottants
-			NK_FLOAT32,
-			NK_FLOAT64,
+			NK_TypeCategory_Float_32,
+			NK_TypeCategory_Float_64,
 
 			// Types caracteres et chaines
-			NK_nk_char,
-			NK_STRING,
+			NK_TypeCategory_Char,
+			NK_TypeCategory_String,
 
 			// Types composes et references
-			NK_POINTER,
-			NK_REFERENCE,
-			NK_ARRAY,
-			NK_VECTOR,
+			NK_TypeCategory_Pointer,
+			NK_TypeCategory_Reference,
+			NK_TypeCategory_Array,
+			NK_TypeCategory_Vector,
 
 			// Types definis par l'utilisateur
-			NK_CLASS,
-			NK_STRUCT,
-			NK_ENUM,
-			NK_UNION,
+			NK_TypeCategory_Class,
+			NK_TypeCategory_Struct,
+			NK_TypeCategory_Enum,
+			NK_TypeCategory_Union,
 
 			// Types speciaux
-			NK_FUNCTION,
-			NK_VOID,
+			NK_TypeCategory_Function,
+			NK_TypeCategory_Void,
 
 			// Type par defaut pour les cas non reconnus
-			NK_UNKNOWN
+			NK_TypeCategory_Unknown
 		};
 
 		// =================================================================
@@ -143,6 +155,7 @@ namespace nkentseu {
 		 *
 		 * @note Cette classe est immuable apres construction, garantissant la
 		 *       coherence des meta-donnees tout au long du cycle de vie.
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkType {
 			public:
@@ -201,51 +214,51 @@ namespace nkentseu {
 
 				/**
 				 * @brief Verifie si le type est une classe
-				 * @return nk_bool vrai si la categorie est NK_CLASS
+				 * @return nk_bool vrai si la categorie est NK_TypeCategory_Class
 				 */
 				nk_bool IsClass() const {
-					return mCategory == NkTypeCategory::NK_CLASS;
+					return mCategory == NkTypeCategory::NK_TypeCategory_Class;
 				}
 
 				/**
 				 * @brief Verifie si le type est un pointeur
-				 * @return nk_bool vrai si la categorie est NK_POINTER
+				 * @return nk_bool vrai si la categorie est NK_TypeCategory_Pointer
 				 */
 				nk_bool IsPointer() const {
-					return mCategory == NkTypeCategory::NK_POINTER;
+					return mCategory == NkTypeCategory::NK_TypeCategory_Pointer;
 				}
 
 				/**
 				 * @brief Verifie si le type est une reference
-				 * @return nk_bool vrai si la categorie est NK_REFERENCE
+				 * @return nk_bool vrai si la categorie est NK_TypeCategory_Reference
 				 */
 				nk_bool IsReference() const {
-					return mCategory == NkTypeCategory::NK_REFERENCE;
+					return mCategory == NkTypeCategory::NK_TypeCategory_Reference;
 				}
 
 				/**
 				 * @brief Verifie si le type est un tableau
-				 * @return nk_bool vrai si la categorie est NK_ARRAY
+				 * @return nk_bool vrai si la categorie est NK_TypeCategory_Array
 				 */
 				nk_bool IsArray() const {
-					return mCategory == NkTypeCategory::NK_ARRAY;
+					return mCategory == NkTypeCategory::NK_TypeCategory_Array;
 				}
 
 				/**
 				 * @brief Verifie si le type est une enumeration
-				 * @return nk_bool vrai si la categorie est NK_ENUM
+				 * @return nk_bool vrai si la categorie est NK_TypeCategory_Enum
 				 */
 				nk_bool IsEnum() const {
-					return mCategory == NkTypeCategory::NK_ENUM;
+					return mCategory == NkTypeCategory::NK_TypeCategory_Enum;
 				}
 
 				/**
 				 * @brief Verifie si le type est primitif
 				 * @return nk_bool vrai pour les types numeriques de base
-				 * @note Les types primitifs sont NK_BOOL a NK_FLOAT64 inclus
+				 * @note Les types primitifs sont NK_TypeCategory_Bool a NK_TypeCategory_Float_64 inclus
 				 */
 				nk_bool IsPrimitive() const {
-					return mCategory >= NkTypeCategory::NK_BOOL && mCategory <= NkTypeCategory::NK_FLOAT64;
+					return mCategory >= NkTypeCategory::NK_TypeCategory_Bool && mCategory <= NkTypeCategory::NK_TypeCategory_Float_64;
 				}
 
 				// ---------------------------------------------------------
@@ -322,6 +335,7 @@ namespace nkentseu {
 		 *
 		 * @note Thread-safety : Cette implementation n'est pas thread-safe.
 		 *       La synchronisation externe est requise en environnement multi-thread.
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkTypeRegistry {
 			public:
@@ -421,22 +435,22 @@ namespace nkentseu {
 
 		/**
 		 * @brief Specialisation de NkTypeOf pour 'void'.
-		 * @return Reference vers un NkType categorie NK_VOID (taille/alignement 0).
+		 * @return Reference vers un NkType categorie NK_TypeCategory_Void (taille/alignement 0).
 		 * @note 'void' est un type incomplet : sizeof(void)/alignof(void) sont
 		 *       illegaux. Cette surcharge permet d'utiliser NkTypeOf<void>()
 		 *       comme type de retour des methodes reflechies sans retour.
 		 */
 		template <> inline const NkType &NkTypeOf<void>() {
-			static NkType type(typeid(void).name(), 0, 0, NkTypeCategory::NK_VOID);
+			static NkType type(typeid(void).name(), 0, 0, NkTypeCategory::NK_TypeCategory_Void);
 			return type;
 		}
 
 		/**
 		 * @brief Surcharge de NkTypeOf pour une instance de type
 		 * @tparam T Type C++ de l'instance passee en parametre
-		 * @param instance Reference constante vers l'instance (non utilisee)
 		 * @return Reference constante vers le NkType correspondant
 		 * @note Permet d'appeler NkTypeOf(obj) au lieu de NkTypeOf<decltype(obj)>()
+		 * @note Le parametre, sans nom, ne sert qu'a deduire T : sa valeur n'est pas lue.
 		 */
 		template <typename T> const NkType &NkTypeOf(const T &) {
 			return NkTypeOf<T>();
@@ -453,88 +467,89 @@ namespace nkentseu {
 		 */
 		template <typename T> constexpr NkTypeCategory DetermineCategory() {
 			if (traits::NkIsSame<T, void>::value) {
-				return NkTypeCategory::NK_VOID;
+				return NkTypeCategory::NK_TypeCategory_Void;
 			}
 
 			if (traits::NkIsSame<T, nk_bool>::value) {
-				return NkTypeCategory::NK_BOOL;
+				return NkTypeCategory::NK_TypeCategory_Bool;
 			}
 
 			if (traits::NkIsSame<T, nk_int8>::value) {
-				return NkTypeCategory::NK_INT8;
+				return NkTypeCategory::NK_TypeCategory_Int_8;
 			}
 			if (traits::NkIsSame<T, nk_int16>::value) {
-				return NkTypeCategory::NK_INT16;
+				return NkTypeCategory::NK_TypeCategory_Int_16;
 			}
 			if (traits::NkIsSame<T, nk_int32>::value) {
-				return NkTypeCategory::NK_INT32;
+				return NkTypeCategory::NK_TypeCategory_Int_32;
 			}
 			if (traits::NkIsSame<T, nk_int64>::value) {
-				return NkTypeCategory::NK_INT64;
+				return NkTypeCategory::NK_TypeCategory_Int_64;
 			}
 
 			if (traits::NkIsSame<T, nk_uint8>::value) {
-				return NkTypeCategory::NK_UINT8;
+				return NkTypeCategory::NK_TypeCategory_Uint_8;
 			}
 			if (traits::NkIsSame<T, nk_uint16>::value) {
-				return NkTypeCategory::NK_UINT16;
+				return NkTypeCategory::NK_TypeCategory_Uint_16;
 			}
 			if (traits::NkIsSame<T, nk_uint32>::value) {
-				return NkTypeCategory::NK_UINT32;
+				return NkTypeCategory::NK_TypeCategory_Uint_32;
 			}
 			if (traits::NkIsSame<T, nk_uint64>::value) {
-				return NkTypeCategory::NK_UINT64;
+				return NkTypeCategory::NK_TypeCategory_Uint_64;
 			}
 
 			if (traits::NkIsSame<T, nk_float32>::value) {
-				return NkTypeCategory::NK_FLOAT32;
+				return NkTypeCategory::NK_TypeCategory_Float_32;
 			}
 			if (traits::NkIsSame<T, nk_float64>::value) {
-				return NkTypeCategory::NK_FLOAT64;
+				return NkTypeCategory::NK_TypeCategory_Float_64;
 			}
 
-			// (26/11/2026, ecs-std-3) Les entiers que les alias nk_int* ne nomment pas tombaient en NK_CLASS :
+			// (26/11/2026, ecs-std-3) Les entiers que les alias nk_int* ne nomment pas tombaient en NK_TypeCategory_Class :
 			// `char` (nk_int8 est `signed char`, un AUTRE type), `long` et `unsigned long` (nk_int32 est `int`,
 			// nk_int64 `long long` : `long` n'est aucun des deux, 32 bits sous Windows, 64 sous Linux et Android).
 			// Chacun prend la catégorie entière de sa taille et de son signe (le lecteur et l'écrivain de NkProperty
-			// copient des octets : la même disposition). NK_nk_char reste sans lecteur : il n'est pas employé.
+			// copient des octets : la même disposition). NK_TypeCategory_Char reste sans lecteur : il n'est pas employé.
 			if (traits::NkIsSame<T, char>::value) {
-				return traits::NkIsSigned<char>::value ? NkTypeCategory::NK_INT8 : NkTypeCategory::NK_UINT8;
+				return traits::NkIsSigned<char>::value ? NkTypeCategory::NK_TypeCategory_Int_8 : NkTypeCategory::NK_TypeCategory_Uint_8;
 			}
 			if (traits::NkIsSame<T, long>::value) {
-				return sizeof(long) == 8u ? NkTypeCategory::NK_INT64 : NkTypeCategory::NK_INT32;
+				return sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Int_64 : NkTypeCategory::NK_TypeCategory_Int_32;
 			}
 			if (traits::NkIsSame<T, unsigned long>::value) {
-				return sizeof(unsigned long) == 8u ? NkTypeCategory::NK_UINT64 : NkTypeCategory::NK_UINT32;
+				return sizeof(unsigned long) == 8u ? NkTypeCategory::NK_TypeCategory_Uint_64 : NkTypeCategory::NK_TypeCategory_Uint_32;
 			}
 
 			if (traits::NkIsEnum<T>::value) {
-				return NkTypeCategory::NK_ENUM;
+				return NkTypeCategory::NK_TypeCategory_Enum;
 			}
 			if (traits::NkIsPointer<T>::value) {
-				return NkTypeCategory::NK_POINTER;
+				return NkTypeCategory::NK_TypeCategory_Pointer;
 			}
 			if (traits::NkIsReference<T>::value) {
-				return NkTypeCategory::NK_REFERENCE;
+				return NkTypeCategory::NK_TypeCategory_Reference;
 			}
 			if (traits::NkIsArray<T>::value) {
-				return NkTypeCategory::NK_ARRAY;
+				return NkTypeCategory::NK_TypeCategory_Array;
 			}
 
-			return NkTypeCategory::NK_CLASS;
+			return NkTypeCategory::NK_TypeCategory_Class;
 		}
 
 		// =================================================================
 		// SPECIALISATION : DetermineCategory<NkString>
 		// =================================================================
 		/**
-		 * @brief Specialisation pour NkString : categorie NK_STRING.
+		 * @brief Specialisation pour NkString : categorie NK_TypeCategory_String.
 		 * @note Permet a NkTypeOf<NkString>() de renseigner la bonne categorie
 		 *       afin que NkReflectVariant/NkProperty traitent les chaines via
 		 *       le chemin texte (copie profonde, ToString, serialisation).
+		 * @return NkTypeCategory::NK_TypeCategory_String.
 		 */
 		template <> constexpr NkTypeCategory DetermineCategory<::nkentseu::NkString>() {
-			return NkTypeCategory::NK_STRING;
+			return NkTypeCategory::NK_TypeCategory_String;
 		}
 
 	} // namespace reflection
@@ -571,7 +586,7 @@ namespace nkentseu {
 			const reflection::NkType& floatType = reflection::NkTypeOf(value);
 
 			// Verification de la categorie
-			if (floatType.GetCategory() == reflection::NkTypeCategory::NK_FLOAT32) {
+			if (floatType.GetCategory() == reflection::NkTypeCategory::NK_TypeCategory_Float_32) {
 				printf("Confirmed: float32 type detected\n");
 			}
 		}

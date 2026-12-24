@@ -10,11 +10,11 @@
 // enum/objet imbrique). La deserialisation est symetrique via SetValueGeneric.
 //
 // Couverture Phase 2 :
-//  - Primitifs (bool, int8..int64, uint8..uint64, float32/64)   : OK
-//  - NkString (categorie NK_STRING)                              : OK
-//  - Enums (categorie NK_ENUM, traites comme int64)              : OK
-//  - Objets imbriques reflechis (NK_CLASS avec NkClass associe)  : OK (recursif)
-//  - Heritage (proprietes des classes de base)                  : OK (remontee)
+//  - Primitifs (bool, int8..int64, uint8..uint64, float32/64)                 : OK
+//  - NkString (categorie NK_TypeCategory_String)                              : OK
+//  - Enums (categorie NK_TypeCategory_Enum, traites comme int64)              : OK
+//  - Objets imbriques reflechis (NK_TypeCategory_Class avec NkClass associe)  : OK (recursif)
+//  - Heritage (proprietes des classes de base)                                : OK (remontee)
 //
 // Couverture Phase 3 -- FAITE, et MESUREE le 2026-08-21 :
 //  - Conteneurs de scalaires/strings (NkVector<T>)               : OK
@@ -87,8 +87,8 @@ namespace nkentseu {
 			 *         arguments invalides). Les proprietes non gerees sont
 			 *         sautees sans faire echouer l'ensemble.
 			 *
-			 * @note Saute les proprietes marquees NK_TRANSIENT.
-			 * @note Les objets imbriques (NK_CLASS) sont ecrits comme
+			 * @note Saute les proprietes marquees NK_PropertyFlags_Transient.
+			 * @note Les objets imbriques (NK_TypeCategory_Class) sont ecrits comme
 			 *       sous-objets de l'archive (recursion).
 			 */
 			static nk_bool SerializeReflected(const reflection::NkClass *cls, const void *instance, NkArchive &ar);
@@ -104,7 +104,7 @@ namespace nkentseu {
 			 * @return true si arguments valides, false sinon. Les cles
 			 *         absentes de l'archive laissent la propriete inchangee.
 			 *
-			 * @note Saute les proprietes NK_TRANSIENT et NK_READ_ONLY.
+			 * @note Saute les proprietes NK_PropertyFlags_Transient et NK_PropertyFlags_Read_Only.
 			 * @note Coercition numerique best-effort via NkReflectVariant.
 			 */
 			static nk_bool DeserializeReflected(const reflection::NkClass *cls, void *instance, const NkArchive &ar);

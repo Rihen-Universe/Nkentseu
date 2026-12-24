@@ -83,12 +83,12 @@ NK_REFLECT_END(Transform)
 static void TestMapping() {
 	printf("[TEST] FieldType -> TypeCategory mapping\n");
 	using C = ::nkentseu::reflection::NkTypeCategory;
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Float32) == C::NK_FLOAT32);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::UInt32) == C::NK_UINT32);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Bool) == C::NK_BOOL);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::String) == C::NK_STRING);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Enum) == C::NK_ENUM);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Vec3) == C::NK_STRUCT);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Float32) == C::NK_TypeCategory_Float_32);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::UInt32) == C::NK_TypeCategory_Uint_32);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Bool) == C::NK_TypeCategory_Bool);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::String) == C::NK_TypeCategory_String);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Enum) == C::NK_TypeCategory_Enum);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Vec3) == C::NK_TypeCategory_Struct);
 	EXPECT_TRUE(FieldTypeIsScalar(NkFieldType::Float32));
 	EXPECT_TRUE(!FieldTypeIsScalar(NkFieldType::Vec3));
 }

@@ -21,6 +21,13 @@
 #ifndef NK_REFLECTION_NKREFLECTVARIANT_H
 #define NK_REFLECTION_NKREFLECTVARIANT_H
 
+/**
+ * @file NkReflectVariant.h
+ * @brief NkReflectVariant, une valeur à type effacé (un NkType et son stockage) pour lire et écrire une propriété
+ *        réfléchie sans connaître son type à la compilation, avec conversions vers entier, flottant, booléen et texte.
+ * @ingroup ReflectionModule
+ */
+
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
 // -------------------------------------------------------------------------
@@ -55,17 +62,20 @@ namespace nkentseu {
 		 * et trivialement copiables sont stockes inline (aucune allocation).
 		 * Les types plus gros sont copies dans un bloc alloue via NkAlloc.
 		 *
-		 * @note NkString recoit un traitement special (categorie NK_STRING) :
+		 * @note NkString recoit un traitement special (categorie NK_TypeCategory_String) :
 		 *       une copie profonde est faite dans un NkString alloue sur le heap
 		 *       reflexion, de sorte que ToString()/Get<NkString> fonctionnent.
 		 *
 		 * @note Cette classe respecte la regle des 5 : copie/move profonds,
 		 *       destructeur liberant le storage hors-SBO via NkFree.
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkReflectVariant {
 			public:
-				// Taille du small-buffer interne (suffisant pour bool/int/float/
-				// double/vec2/vec3/vec4<float> = 16 octets, marge a 32).
+				/**
+				 * @brief Taille en octets du tampon interne : une valeur qui y tient n'alloue rien.
+				 * @note Suffisant pour bool, entiers, flottants et vec2/vec3/vec4 de float (16 octets), marge a 32.
+				 */
 				static constexpr nk_usize NK_SBO_SIZE = 32;
 
 				// ---------------------------------------------------------
@@ -89,7 +99,11 @@ namespace nkentseu {
 					CopyFrom(other);
 				}
 
-				/** @brief Operateur d'affectation par copie. */
+				/**
+				 * @brief Operateur d'affectation par copie.
+				 * @param other Variant source, copie en profondeur (auto-affectation sans effet).
+				 * @return Reference sur ce variant.
+				 */
 				NkReflectVariant &operator=(const NkReflectVariant &other) {
 					if (this != &other) {
 						Clear();
@@ -109,7 +123,11 @@ namespace nkentseu {
 					other.ZeroBuffer();
 				}
 
-				/** @brief Operateur d'affectation par deplacement. */
+				/**
+				 * @brief Operateur d'affectation par deplacement.
+				 * @param other Variant source ; il reprend son stockage et redevient vide.
+				 * @return Reference sur ce variant.
+				 */
 				NkReflectVariant &operator=(NkReflectVariant &&other) noexcept {
 					if (this != &other) {
 						Clear();
@@ -150,6 +168,7 @@ namespace nkentseu {
 				/**
 				 * @brief Stocke une copie d'une valeur typee dans le variant.
 				 * @tparam T Type C++ de la valeur.
+				 * @param value Valeur copiee ; l'ancien contenu du variant est libere.
 				 */
 				template <typename T> void Set(const T &value) {
 					Clear();
@@ -162,7 +181,8 @@ namespace nkentseu {
 				 * @brief Recupere la valeur sous la forme T si compatible.
 				 * @tparam T Type C++ attendu.
 				 * @param out Reference recevant la valeur en cas de succes.
-				 * @return true si le type stocke correspond a T.
+				 * @return true si le type stocke est T, ou s'il a la meme taille que T
+				 *         (copie binaire, sans conversion) ; false sinon ou si le variant est vide.
 				 */
 				template <typename T> nk_bool Get(T &out) const {
 					if (!IsValid()) {
@@ -181,6 +201,9 @@ namespace nkentseu {
 
 				/**
 				 * @brief Recupere la valeur T, ou retourne def si incompatible.
+				 * @tparam T Type C++ attendu.
+				 * @param def Valeur rendue quand Get<T> echoue.
+				 * @return La valeur stockee lue comme T, ou def.
 				 */
 				template <typename T> T GetOr(T def) const {
 					T tmp = def;
@@ -214,6 +237,7 @@ namespace nkentseu {
 				 *        types trivialement copiables.
 				 * @param type Meta-type decrivant la valeur.
 				 * @param src Source des octets (taille = type->GetSize()).
+				 * @return Variant portant la copie des octets ; vide si type ou src est nul.
 				 */
 				static NkReflectVariant FromRaw(const NkType *type, const void *src) {
 					NkReflectVariant v;
@@ -230,17 +254,26 @@ namespace nkentseu {
 				// INSPECTION
 				// ---------------------------------------------------------
 
-				/** @brief Meta-type de la valeur stockee (ou nullptr). */
+				/**
+				 * @brief Meta-type de la valeur stockee (ou nullptr).
+				 * @return Le NkType de la valeur, nullptr si le variant est vide.
+				 */
 				const NkType *GetType() const {
 					return mType;
 				}
 
-				/** @brief Categorie de la valeur (NK_UNKNOWN si vide). */
+				/**
+				 * @brief Categorie de la valeur (NK_TypeCategory_Unknown si vide).
+				 * @return La categorie du NkType stocke, ou NK_TypeCategory_Unknown.
+				 */
 				NkTypeCategory GetCategory() const {
-					return mType ? mType->GetCategory() : NkTypeCategory::NK_UNKNOWN;
+					return mType ? mType->GetCategory() : NkTypeCategory::NK_TypeCategory_Unknown;
 				}
 
-				/** @brief Vrai si le variant porte une valeur. */
+				/**
+				 * @brief Vrai si le variant porte une valeur.
+				 * @return true si un type est pose, false si le variant est vide.
+				 */
 				nk_bool IsValid() const {
 					return mType != nullptr;
 				}
@@ -265,91 +298,102 @@ namespace nkentseu {
 				// COERCIONS BEST-EFFORT (alignees sur NkArchive)
 				// ---------------------------------------------------------
 
-				/** @brief Convertit la valeur en entier signe 64 bits. */
+				/**
+				 * @brief Convertit la valeur en entier signe 64 bits.
+				 * @return La valeur convertie (bool, entiers, flottants tronques, enum) ;
+				 *         0 si le variant est vide ou d'une autre categorie (texte, objet).
+				 */
 				nk_int64 ToInt64() const {
 					if (!IsValid()) {
 						return 0;
 					}
 					switch (mType->GetCategory()) {
-						case NkTypeCategory::NK_BOOL:
+						case NkTypeCategory::NK_TypeCategory_Bool:
 							return ReadAs<nk_bool>() ? 1 : 0;
-						case NkTypeCategory::NK_INT8:
+						case NkTypeCategory::NK_TypeCategory_Int_8:
 							return static_cast<nk_int64>(ReadAs<nk_int8>());
-						case NkTypeCategory::NK_INT16:
+						case NkTypeCategory::NK_TypeCategory_Int_16:
 							return static_cast<nk_int64>(ReadAs<nk_int16>());
-						case NkTypeCategory::NK_INT32:
+						case NkTypeCategory::NK_TypeCategory_Int_32:
 							return static_cast<nk_int64>(ReadAs<nk_int32>());
-						case NkTypeCategory::NK_INT64:
+						case NkTypeCategory::NK_TypeCategory_Int_64:
 							return ReadAs<nk_int64>();
-						case NkTypeCategory::NK_UINT8:
+						case NkTypeCategory::NK_TypeCategory_Uint_8:
 							return static_cast<nk_int64>(ReadAs<nk_uint8>());
-						case NkTypeCategory::NK_UINT16:
+						case NkTypeCategory::NK_TypeCategory_Uint_16:
 							return static_cast<nk_int64>(ReadAs<nk_uint16>());
-						case NkTypeCategory::NK_UINT32:
+						case NkTypeCategory::NK_TypeCategory_Uint_32:
 							return static_cast<nk_int64>(ReadAs<nk_uint32>());
-						case NkTypeCategory::NK_UINT64:
+						case NkTypeCategory::NK_TypeCategory_Uint_64:
 							return static_cast<nk_int64>(ReadAs<nk_uint64>());
-						case NkTypeCategory::NK_FLOAT32:
+						case NkTypeCategory::NK_TypeCategory_Float_32:
 							return static_cast<nk_int64>(ReadAs<nk_float32>());
-						case NkTypeCategory::NK_FLOAT64:
+						case NkTypeCategory::NK_TypeCategory_Float_64:
 							return static_cast<nk_int64>(ReadAs<nk_float64>());
 						// Enum : lecture de la valeur sous-jacente selon la
 						// taille du type (1/2/4/8 octets). On suppose un type
 						// sous-jacent signe (cas usuel des enum class).
-						case NkTypeCategory::NK_ENUM:
+						case NkTypeCategory::NK_TypeCategory_Enum:
 							return ReadEnumUnderlying();
 						default:
 							return 0;
 					}
 				}
 
-				/** @brief Convertit la valeur en flottant double precision. */
+				/**
+				 * @brief Convertit la valeur en flottant double precision.
+				 * @return La valeur convertie (bool, entiers, flottants, enum) ;
+				 *         0.0 si le variant est vide ou d'une autre categorie (texte, objet).
+				 */
 				nk_float64 ToFloat64() const {
 					if (!IsValid()) {
 						return 0.0;
 					}
 					switch (mType->GetCategory()) {
-						case NkTypeCategory::NK_BOOL:
+						case NkTypeCategory::NK_TypeCategory_Bool:
 							return ReadAs<nk_bool>() ? 1.0 : 0.0;
-						case NkTypeCategory::NK_INT8:
+						case NkTypeCategory::NK_TypeCategory_Int_8:
 							return static_cast<nk_float64>(ReadAs<nk_int8>());
-						case NkTypeCategory::NK_INT16:
+						case NkTypeCategory::NK_TypeCategory_Int_16:
 							return static_cast<nk_float64>(ReadAs<nk_int16>());
-						case NkTypeCategory::NK_INT32:
+						case NkTypeCategory::NK_TypeCategory_Int_32:
 							return static_cast<nk_float64>(ReadAs<nk_int32>());
-						case NkTypeCategory::NK_INT64:
+						case NkTypeCategory::NK_TypeCategory_Int_64:
 							return static_cast<nk_float64>(ReadAs<nk_int64>());
-						case NkTypeCategory::NK_UINT8:
+						case NkTypeCategory::NK_TypeCategory_Uint_8:
 							return static_cast<nk_float64>(ReadAs<nk_uint8>());
-						case NkTypeCategory::NK_UINT16:
+						case NkTypeCategory::NK_TypeCategory_Uint_16:
 							return static_cast<nk_float64>(ReadAs<nk_uint16>());
-						case NkTypeCategory::NK_UINT32:
+						case NkTypeCategory::NK_TypeCategory_Uint_32:
 							return static_cast<nk_float64>(ReadAs<nk_uint32>());
-						case NkTypeCategory::NK_UINT64:
+						case NkTypeCategory::NK_TypeCategory_Uint_64:
 							return static_cast<nk_float64>(ReadAs<nk_uint64>());
-						case NkTypeCategory::NK_FLOAT32:
+						case NkTypeCategory::NK_TypeCategory_Float_32:
 							return static_cast<nk_float64>(ReadAs<nk_float32>());
-						case NkTypeCategory::NK_FLOAT64:
+						case NkTypeCategory::NK_TypeCategory_Float_64:
 							return ReadAs<nk_float64>();
-						case NkTypeCategory::NK_ENUM:
+						case NkTypeCategory::NK_TypeCategory_Enum:
 							return static_cast<nk_float64>(ReadEnumUnderlying());
 						default:
 							return 0.0;
 					}
 				}
 
-				/** @brief Convertit la valeur en booleen. */
+				/**
+				 * @brief Convertit la valeur en booleen.
+				 * @return true si la valeur est non nulle (texte : non vide) ; false si le variant est vide.
+				 */
 				nk_bool ToBool() const {
 					if (!IsValid()) {
 						return false;
 					}
-					if (mType->GetCategory() == NkTypeCategory::NK_FLOAT32) {
+					if (mType->GetCategory() == NkTypeCategory::NK_TypeCategory_Float_32) {
 						return ReadAs<nk_float32>() != 0.0f;
 					}
-					if (mType->GetCategory() == NkTypeCategory::NK_FLOAT64) {
+					if (mType->GetCategory() == NkTypeCategory::NK_TypeCategory_Float_64) {
 						return ReadAs<nk_float64>() != 0.0;
 					}
-					if (mType->GetCategory() == NkTypeCategory::NK_STRING) {
+					if (mType->GetCategory() == NkTypeCategory::NK_TypeCategory_String) {
 						const NkString *s = HeapString();
 						return s && !s->Empty();
 					}
@@ -364,15 +408,15 @@ namespace nkentseu {
 					if (!IsValid()) {
 						return NkString();
 					}
-					if (mType->GetCategory() == NkTypeCategory::NK_STRING) {
+					if (mType->GetCategory() == NkTypeCategory::NK_TypeCategory_String) {
 						const NkString *s = HeapString();
 						return s ? *s : NkString();
 					}
-					if (mType->GetCategory() == NkTypeCategory::NK_BOOL) {
+					if (mType->GetCategory() == NkTypeCategory::NK_TypeCategory_Bool) {
 						return NkString(ReadAs<nk_bool>() ? "true" : "false");
 					}
-					if (mType->GetCategory() == NkTypeCategory::NK_FLOAT32 ||
-						mType->GetCategory() == NkTypeCategory::NK_FLOAT64) {
+					if (mType->GetCategory() == NkTypeCategory::NK_TypeCategory_Float_32 ||
+						mType->GetCategory() == NkTypeCategory::NK_TypeCategory_Float_64) {
 						return NkString::Format("%g", ToFloat64());
 					}
 					if (mType->IsPrimitive()) {

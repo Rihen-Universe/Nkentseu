@@ -83,42 +83,42 @@ namespace nkentseu {
 				using C = ::nkentseu::reflection::NkTypeCategory;
 				switch (t) {
 					case NkFieldType::Bool:
-						return C::NK_BOOL;
+						return C::NK_TypeCategory_Bool;
 					case NkFieldType::Int8:
-						return C::NK_INT8;
+						return C::NK_TypeCategory_Int_8;
 					case NkFieldType::Int16:
-						return C::NK_INT16;
+						return C::NK_TypeCategory_Int_16;
 					case NkFieldType::Int32:
-						return C::NK_INT32;
+						return C::NK_TypeCategory_Int_32;
 					case NkFieldType::Int64:
-						return C::NK_INT64;
+						return C::NK_TypeCategory_Int_64;
 					case NkFieldType::UInt8:
-						return C::NK_UINT8;
+						return C::NK_TypeCategory_Uint_8;
 					case NkFieldType::UInt16:
-						return C::NK_UINT16;
+						return C::NK_TypeCategory_Uint_16;
 					case NkFieldType::UInt32:
-						return C::NK_UINT32;
+						return C::NK_TypeCategory_Uint_32;
 					case NkFieldType::UInt64:
-						return C::NK_UINT64;
+						return C::NK_TypeCategory_Uint_64;
 					case NkFieldType::Float32:
-						return C::NK_FLOAT32;
+						return C::NK_TypeCategory_Float_32;
 					case NkFieldType::Float64:
-						return C::NK_FLOAT64;
+						return C::NK_TypeCategory_Float_64;
 					case NkFieldType::String:
-						return C::NK_STRING;
+						return C::NK_TypeCategory_String;
 
 					// Identifiants ECS : entiers non signes 64/32 bits.
 					case NkFieldType::EntityId:
-						return C::NK_UINT64;
+						return C::NK_TypeCategory_Uint_64;
 					case NkFieldType::ComponentId:
-						return C::NK_UINT32;
+						return C::NK_TypeCategory_Uint_32;
 					case NkFieldType::ArchetypeId:
-						return C::NK_UINT32;
+						return C::NK_TypeCategory_Uint_32;
 
 					// Enum : traite comme entier (le serializer ecrit la valeur).
 					case NkFieldType::Enum:
 					case NkFieldType::Flags:
-						return C::NK_ENUM;
+						return C::NK_TypeCategory_Enum;
 
 					// Structures composites (vecteurs/mat/objets imbriques).
 					case NkFieldType::Vec2:
@@ -127,14 +127,14 @@ namespace nkentseu {
 					case NkFieldType::Quat:
 					case NkFieldType::Mat4:
 					case NkFieldType::Object:
-						return C::NK_STRUCT;
+						return C::NK_TypeCategory_Struct;
 
 					case NkFieldType::Array:
-						return C::NK_ARRAY;
+						return C::NK_TypeCategory_Array;
 
 					case NkFieldType::Unknown:
 					default:
-						return C::NK_UNKNOWN;
+						return C::NK_TypeCategory_Unknown;
 				}
 			}
 
@@ -145,7 +145,7 @@ namespace nkentseu {
 			NKECS_INLINE bool FieldTypeIsScalar(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
 				const C c = FieldTypeToCategory(t);
-				return (c >= C::NK_BOOL && c <= C::NK_FLOAT64) || c == C::NK_STRING || c == C::NK_ENUM;
+				return (c >= C::NK_TypeCategory_Bool && c <= C::NK_TypeCategory_Float_64) || c == C::NK_TypeCategory_String || c == C::NK_TypeCategory_Enum;
 			}
 
 			// =============================================================
@@ -271,7 +271,7 @@ namespace nkentseu {
 
 					// 4.b — NkProperty (acces direct par offset).
 					// (27/11/2026, ecs-std-6) Un champ EntityId prend le type REEL NkTypeOf<NkEntityId>() : sous le
-					// type proxy (NK_UINT64), NkReflectSerializer ecrivait le Pack() BRUT et le relisait tel quel
+					// type proxy (NK_TypeCategory_Uint_64), NkReflectSerializer ecrivait le Pack() BRUT et le relisait tel quel
 					// dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est plus ecrit par le
 					// pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit en identifiant
 					// LOCAL au fichier et le recoud au chargement.

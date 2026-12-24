@@ -23,6 +23,13 @@
 #ifndef NK_REFLECTION_NKENUMDESCRIPTOR_H
 #define NK_REFLECTION_NKENUMDESCRIPTOR_H
 
+/**
+ * @file NkEnumDescriptor.h
+ * @brief Réflexion des énumérations : NkEnumDescriptor (nom de l'enum et paires nom, valeur), son registre, et la
+ *        macro NKENTSEU_REFLECT_ENUM qui permet d'écrire et de relire un enum par son nom.
+ * @ingroup ReflectionModule
+ */
+
 #include "NKCore/NkTypes.h"
 #include "NKReflection/NkType.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -37,7 +44,10 @@ namespace nkentseu {
 		// =================================================================
 		// STRUCTURE : NkEnumEntry (paire nom <-> valeur)
 		// =================================================================
-		/// Une paire {nom, valeur} d'un enumerateur reflechi (les deux champs ci-dessous).
+		/**
+		 * @brief Une paire {nom, valeur} d'un enumerateur reflechi (les deux champs ci-dessous).
+		 * @ingroup ReflectionModule
+		 */
 		struct NkEnumEntry {
 				const nk_char *name = nullptr; ///< Litteral du nom de l'enumerateur
 				nk_int64 value = 0;			   ///< Valeur sous-jacente (nk_int64)
@@ -53,21 +63,33 @@ namespace nkentseu {
 		 * Contient le nom du type d'enum + les paires {nom, valeur}. Fournit
 		 * la conversion nom<->valeur dans les deux sens. Les noms pointent
 		 * vers des literaux (duree de vie statique) ; aucune copie de chaine.
+		 * @ingroup ReflectionModule
 		 */
 		class NkEnumDescriptor {
 			public:
+				/** @brief Descripteur vide : sans nom et sans enumerateur. */
 				NkEnumDescriptor() : mName(nullptr), mEntries() {
 				}
 
+				/**
+				 * @brief Descripteur nomme, encore sans enumerateur.
+				 * @param enumName Nom du type d'enum (litteral, garde tel quel, non copie).
+				 */
 				explicit NkEnumDescriptor(const nk_char *enumName) : mName(enumName), mEntries() {
 				}
 
-				/** @brief Nom du type d'enum (literal ou typeid). */
+				/**
+				 * @brief Nom du type d'enum (literal ou typeid).
+				 * @return Le nom, ou nullptr s'il n'a pas ete donne.
+				 */
 				const nk_char *GetName() const {
 					return mName;
 				}
 
-				/// Fixe le nom du type d'enum ; `name` doit rester valide (litteral), il n'est pas copie.
+				/**
+				 * @brief Fixe le nom du type d'enum ; `name` doit rester valide (litteral), il n'est pas copie.
+				 * @param name Le nouveau nom du type.
+				 */
 				void SetName(const nk_char *name) {
 					mName = name;
 				}
@@ -76,17 +98,26 @@ namespace nkentseu {
 				 * @brief (26/11/2026, scripts-7) Le NOM D'AFFICHAGE : celui qu'écrivent les scripts et l'éditeur
 				 *        (« MatchState » pour ::nkentseu::ecs::NkMatchState). nullptr : aucun. GetName garde le nom
 				 *        typeid, la clé de FindFor<E> : on ne le remplace pas. La chaîne doit vivre (un littéral).
+				 * @return Le nom d'affichage, ou nullptr s'il n'y en a pas.
 				 */
 				const nk_char *GetDisplayName() const {
 					return mDisplayName;
 				}
 
-				/// Fixe le nom d'affichage ; `name` doit rester valide (litteral), il n'est pas copie.
+				/**
+				 * @brief Fixe le nom d'affichage ; `name` doit rester valide (litteral), il n'est pas copie.
+				 * @param name Le nom d'affichage (« MatchState »), ou nullptr pour aucun.
+				 */
 				void SetDisplayName(const nk_char *name) {
 					mDisplayName = name;
 				}
 
-				/** @brief Ajoute une paire {nom, valeur}. */
+				/**
+				 * @brief Ajoute une paire {nom, valeur}.
+				 * @param name  Nom de l'enumerateur (litteral, non copie).
+				 * @param value Sa valeur sous-jacente.
+				 * @note Aucun controle de doublon : un nom ajoute deux fois figure deux fois.
+				 */
 				void Add(const nk_char *name, nk_int64 value) {
 					NkEnumEntry e;
 					e.name = name;
@@ -94,12 +125,19 @@ namespace nkentseu {
 					mEntries.PushBack(e);
 				}
 
-				/** @brief Nombre d'enumerateurs. */
+				/**
+				 * @brief Nombre d'enumerateurs.
+				 * @return Le nombre de paires ajoutees.
+				 */
 				nk_usize GetCount() const {
 					return mEntries.Size();
 				}
 
-				/** @brief Acces a l'entree i (i < GetCount()). */
+				/**
+				 * @brief Acces a l'entree i (i < GetCount()).
+				 * @param i Rang de l'entree, dans l'ordre d'ajout (non verifie).
+				 * @return La paire {nom, valeur}.
+				 */
 				const NkEnumEntry &GetEntryAt(nk_usize i) const {
 					return mEntries[i];
 				}
@@ -153,10 +191,14 @@ namespace nkentseu {
 		 *
 		 * @note Thread-unsafe en ecriture (comme NkRegistry). Les
 		 *       enregistrements se font au demarrage via NKENTSEU_REFLECT_ENUM.
+		 * @ingroup ReflectionModule
 		 */
 		class NkEnumRegistry {
 			public:
-				/// Rend l'instance unique du registre (creee au premier appel, durant tout le programme).
+				/**
+				 * @brief Rend l'instance unique du registre (creee au premier appel, durant tout le programme).
+				 * @return Le registre unique.
+				 */
 				static NkEnumRegistry &Get() {
 					static NkEnumRegistry instance;
 					return instance;
@@ -178,7 +220,11 @@ namespace nkentseu {
 					return desc;
 				}
 
-				/** @brief Recherche un descripteur par nom de type (typeid). */
+				/**
+				 * @brief Recherche un descripteur par nom de type (typeid).
+				 * @param typeName Le nom typeid du type ; nullptr rend nullptr.
+				 * @return Le premier descripteur de ce nom, ou nullptr.
+				 */
 				const NkEnumDescriptor *Find(const nk_char *typeName) const {
 					if (!typeName) {
 						return nullptr;
@@ -191,12 +237,19 @@ namespace nkentseu {
 					return nullptr;
 				}
 
-				/** @brief Recherche le descripteur pour le type C++ E. */
+				/**
+				 * @brief Recherche le descripteur pour le type C++ E.
+				 * @return Le descripteur de E, ou nullptr si E n'a pas ete reflechi.
+				 */
 				template <typename E> const NkEnumDescriptor *FindFor() const {
 					return Find(typeid(E).name());
 				}
 
-				/** @brief (scripts-7) Recherche un descripteur par son NOM D'AFFICHAGE (« MatchState »). */
+				/**
+				 * @brief (scripts-7) Recherche un descripteur par son NOM D'AFFICHAGE (« MatchState »).
+				 * @param displayName Le nom d'affichage cherche ; nullptr rend nullptr.
+				 * @return Le premier descripteur qui porte ce nom d'affichage, ou nullptr.
+				 */
 				const NkEnumDescriptor *FindByDisplayName(const nk_char *displayName) const {
 					if (!displayName) {
 						return nullptr;
@@ -210,12 +263,20 @@ namespace nkentseu {
 					return nullptr;
 				}
 
-				/// Nombre de descripteurs enregistres (au plus NK_MAX_ENUMS).
+				/**
+				 * @brief Nombre de descripteurs enregistres (au plus NK_MAX_ENUMS).
+				 * @return Le nombre de descripteurs indexes.
+				 * @note Au-dela de 256 enums, les suivants ne sont plus indexes, sans message : Find ne les trouve pas.
+				 */
 				nk_usize GetCount() const {
 					return mCount;
 				}
 
-				/// Rend le descripteur d'indice `i` (ordre d'enregistrement), ou nullptr si `i` >= GetCount().
+				/**
+				 * @brief Rend le descripteur d'indice `i` (ordre d'enregistrement), ou nullptr si `i` >= GetCount().
+				 * @param i Rang du descripteur, dans l'ordre d'enregistrement.
+				 * @return Le descripteur, ou nullptr hors bornes.
+				 */
 				const NkEnumDescriptor *GetAt(nk_usize i) const {
 					return i < mCount ? mDescs[i] : nullptr;
 				}
@@ -253,6 +314,7 @@ namespace nkentseu {
 		/**
 		 * @brief Retourne le nom symbolique d'une valeur d'enum.
 		 * @tparam E Type d'enum reflechi (via NKENTSEU_REFLECT_ENUM).
+		 * @param value La valeur dont on veut le nom.
 		 * @return Nom ou nullptr si non reflechi / valeur inconnue.
 		 */
 		template <typename E> const nk_char *NkEnumToString(E value) {
@@ -344,7 +406,7 @@ namespace nkentseu {
 				EnumType##_NkEnumReg() {                                                                               \
 					::nkentseu::reflection::NkEnumDescriptor &desc =                                                   \
 						::nkentseu::reflection::NkEnumRegistry::Get().GetOrCreate<EnumType>();                         \
-					/* Lie aussi le NkType de l'enum a sa categorie NK_ENUM. */                                        \
+					/* Lie aussi le NkType de l'enum a sa categorie NK_TypeCategory_Enum. */                         \
 					if (desc.GetCount() == 0) {                                                                        \
 						NK_REFLECT_ENUM_FOREACH(EnumType, __VA_ARGS__)                                                 \
 					}                                                                                                  \

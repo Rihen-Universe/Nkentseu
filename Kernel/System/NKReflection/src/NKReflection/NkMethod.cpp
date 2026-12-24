@@ -163,7 +163,7 @@ namespace nkentseu {
 				NkMethod workerMethod(
 					"WorkerThreadEntry",
 					voidType,
-					static_cast<nk_uint32>(NkMethodFlags::NK_MCONST)
+					static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const)
 				);
 				// workerMethod.SetInvoke(...); // Si invocation reflexive necessaire
 			}

@@ -214,7 +214,7 @@ struct KitSize {
 	public:
 		NKENTSEU_PROPERTY(nk_float32, value)
 	public:
-		// Le membre qui coince. Categorie NK_POINTER, pas NK_STRING.
+		// Le membre qui coince. Categorie NK_TypeCategory_Pointer, pas NK_TypeCategory_String.
 		// `= ""` comme dans le vrai NkSizeDecl : sans lui le pointeur est
 		// indetermine et le banc mourait en 0xC0000005 -- un defaut de MON
 		// calque, pas du pont. Le calque doit etre fidele, sinon il mesure autre
@@ -235,8 +235,8 @@ static void C5_ConstCharStarDuKit() {
 	EXPECT_TRUE(pm != nullptr);
 	if (pm) {
 		// C'est LA mesure : le kit ecrit une chaine, la reflexion voit un pointeur.
-		EXPECT_TRUE(pm->GetType().GetCategory() == NkTypeCategory::NK_POINTER);
-		EXPECT_TRUE(pm->GetType().GetCategory() != NkTypeCategory::NK_STRING);
+		EXPECT_TRUE(pm->GetType().GetCategory() == NkTypeCategory::NK_TypeCategory_Pointer);
+		EXPECT_TRUE(pm->GetType().GetCategory() != NkTypeCategory::NK_TypeCategory_String);
 	}
 
 	KitSize src;
@@ -439,7 +439,7 @@ static void C1_ScalarContainer() {
 
 	const NkContainerDescriptor *d = NkContainerOf<NkVector<nk_int32>>();
 	EXPECT_TRUE(d != nullptr && d->IsValid());
-	EXPECT_TRUE(d && d->elementType && d->elementType->GetCategory() == NkTypeCategory::NK_INT32);
+	EXPECT_TRUE(d && d->elementType && d->elementType->GetCategory() == NkTypeCategory::NK_TypeCategory_Int_32);
 
 	DocNode src;
 	src.component = NkString("x");

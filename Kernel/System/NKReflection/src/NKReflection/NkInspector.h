@@ -27,6 +27,13 @@
 #ifndef NK_REFLECTION_NKINSPECTOR_H
 #define NK_REFLECTION_NKINSPECTOR_H
 
+/**
+ * @file NkInspector.h
+ * @brief L'API de l'inspecteur : la liste des propriétés éditables d'un objet réfléchi (NkEditableProperty), et la
+ *        lecture et l'écriture d'une propriété par son nom, en respectant la lecture seule.
+ * @ingroup ReflectionModule
+ */
+
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
 // -------------------------------------------------------------------------
@@ -58,12 +65,13 @@ namespace nkentseu {
 		 *       duree de vie statique (litteraux portes par NkProperty/NkType).
 		 * @note 'value' est une COPIE de la valeur au moment de l'enumeration.
 		 *       Pour relire/ecrire en live, utiliser Get/SetPropertyByName.
+		 * @ingroup ReflectionModule
 		 */
 		struct NkEditableProperty {
 				const nk_char *name = nullptr;						  ///< Nom du membre reflechi
 				const nk_char *displayName = nullptr;				  ///< Nom lisible (ou name si absent)
 				const NkType *type = nullptr;						  ///< Meta-type de la propriete
-				NkTypeCategory category = NkTypeCategory::NK_UNKNOWN; ///< Categorie (widget)
+				NkTypeCategory category = NkTypeCategory::NK_TypeCategory_Unknown; ///< Categorie (widget)
 				NkReflectVariant value;								  ///< Copie de la valeur courante
 				nk_uint64 metaFlags = 0;							  ///< Drapeaux NkReflectMeta bruts
 
@@ -76,7 +84,7 @@ namespace nkentseu {
 				nk_bool readOnly = false;		  ///< true si non editable (grise)
 				nk_bool hidden = false;			  ///< true si cachee (ne devrait pas apparaitre)
 				nk_bool isContainer = false;	  ///< true si NkVector<...> reflechi
-				nk_bool isObject = false;		  ///< true si sous-objet NK_CLASS reflechi
+				nk_bool isObject = false;		  ///< true si sous-objet NK_TypeCategory_Class reflechi
 		};
 
 		// =================================================================
@@ -134,13 +142,19 @@ namespace nkentseu {
 		// NKENTSEU_REFLECT_CLASS). La surcharge (int) est preferee quand la
 		// classe est reflechie, sinon repli (...) retournant nullptr.
 
-		/// Surcharge choisie quand T expose GetStaticClass() : rend la classe reflechie (propriete du registre, ne pas liberer).
+		/**
+		 * @brief Surcharge choisie quand T expose GetStaticClass() : rend la classe reflechie (propriete du registre, ne pas liberer).
+		 * @return Adresse du NkClass statique de T (jamais nul).
+		 */
 		template <typename T>
 		auto NkResolveStaticClassImpl(int) -> decltype(&T::GetStaticClass(), (const NkClass *)nullptr) {
 			return &T::GetStaticClass();
 		}
 
-		/// Surcharge de repli quand T n'est pas une classe reflechie : rend nullptr.
+		/**
+		 * @brief Surcharge de repli quand T n'est pas une classe reflechie : rend nullptr.
+		 * @return Toujours nullptr.
+		 */
 		template <typename T> const NkClass *NkResolveStaticClassImpl(...) {
 			return nullptr;
 		}
@@ -148,6 +162,7 @@ namespace nkentseu {
 		/**
 		 * @brief Resout le NkClass d'un type T reflechi (ou nullptr).
 		 * @tparam T Type C++ (idealement marque NKENTSEU_REFLECT_CLASS).
+		 * @return Le NkClass de T, ou nullptr si T n'expose pas GetStaticClass().
 		 */
 		template <typename T> const NkClass *NkResolveStaticClass() {
 			return NkResolveStaticClassImpl<T>(0);
@@ -172,13 +187,28 @@ namespace nkentseu {
 			return EnumerateEditableProperties(cls, static_cast<const void *>(&obj));
 		}
 
-		/** @brief Surcharge template de SetPropertyByName (resout T). */
+		/**
+		 * @brief Surcharge template de SetPropertyByName (resout T).
+		 * @tparam T Type reflechi de l'objet.
+		 * @param obj Objet a modifier.
+		 * @param name Nom de la propriete cible.
+		 * @param value Nouvelle valeur (variant), coercion best-effort.
+		 * @return true si l'ecriture a eu lieu ; false si T n'est pas reflechi,
+		 *         si la propriete est introuvable, en lecture seule ou de type incompatible.
+		 */
 		template <typename T> nk_bool SetPropertyByName(T &obj, const nk_char *name, const NkReflectVariant &value) {
 			const NkClass *cls = NkResolveStaticClass<T>();
 			return SetPropertyByName(cls, static_cast<void *>(&obj), name, value);
 		}
 
-		/** @brief Surcharge template de GetPropertyByName (resout T). */
+		/**
+		 * @brief Surcharge template de GetPropertyByName (resout T).
+		 * @tparam T Type reflechi de l'objet.
+		 * @param obj Objet a lire.
+		 * @param name Nom de la propriete cible.
+		 * @return Variant portant une copie de la valeur (invalide si T n'est pas
+		 *         reflechi ou si la propriete est introuvable).
+		 */
 		template <typename T> NkReflectVariant GetPropertyByName(const T &obj, const nk_char *name) {
 			const NkClass *cls = NkResolveStaticClass<T>();
 			return GetPropertyByName(cls, static_cast<const void *>(&obj), name);
@@ -188,6 +218,10 @@ namespace nkentseu {
 		 * @brief Helper typed : ecrit une valeur de type V dans une propriete.
 		 * @tparam T Type reflechi de l'objet.
 		 * @tparam V Type de la valeur a affecter.
+		 * @param obj Objet a modifier.
+		 * @param name Nom de la propriete cible.
+		 * @param value Valeur a ecrire, convertie en variant par NkReflectVariant::From.
+		 * @return true si l'ecriture a eu lieu, false sinon (memes cas que SetPropertyByName).
 		 */
 		template <typename T, typename V> nk_bool SetPropertyValue(T &obj, const nk_char *name, const V &value) {
 			return SetPropertyByName<T>(obj, name, NkReflectVariant::From<V>(value));
