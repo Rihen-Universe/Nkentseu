@@ -5,30 +5,10 @@
 // @Author  Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
-// CE QUE RODOLF A DEMANDE (2026-08-22, R8 et R9 de design.reponses.md)
-//   « un groupe est un groupement de noeuds que l'utilisateur peut empaqueter
-//   pour reutiliser a volonte comme des fonctions », et « le groupe resultat a
-//   des entrees et des sorties » — qui ne se DECLARENT pas : elles se DEDUISENT
-//   des fils qui traversent la frontiere de la selection.
-//
-// POURQUOI C'EST DANS LE COEUR, ET PAS CHEZ LE CONSOMMATEUR
-//   Regrouper est une operation d'AUTORAT, pas de semantique metier : elle ne
-//   regarde que des noeuds, des prises et des liens. Elle ne demande jamais ce
-//   qu'un type SIGNIFIE — seulement s'il est le meme. Le garde-fou n°1 tient
-//   donc entierement : pas un `if (type == …)` metier ici.
-//
-// POURQUOI UN FICHIER A PART, et pas une methode de plus dans NkGraphDocument.h
-//   Ce fichier est le SEUL a savoir ce qu'est « grouper ». NkGraphDocument sait
-//   instancier et aplatir ; il n'a pas a savoir d'ou viennent les groupes. Et
-//   pratiquement : quatre agents travaillent sur ce depot, un fichier neuf se
-//   fusionne, une methode inseree au milieu d'un en-tete partage se conflit.
-//
-// ⚠️ LE PIEGE QUI N'EST PAS DANS L'ENONCE, et qui casserait tout en silence :
-//   CHAQUE GRAPHE TIENT SON PROPRE REGISTRE DE TYPES ET SES PROPRES
-//   CONVERSIONS. Un sous-graphe cree vide refuserait, a l'interieur, un lien
-//   reel -> couleur que le parent acceptait — et le regroupement perdrait un fil
-//   sans que rien ne le dise, puisque `Connect` rend une erreur que personne ne
-//   lit. Le registre ET les conversions sont donc RECOPIES avant tout le reste.
+// Le pourquoi (la demande de Rodolf du 2026-08-22, pourquoi dans le coeur, pourquoi
+// un fichier a part, et le piege des registres de types recopies) est dans le
+// manuel : Docs/reference/fr/NKGraph/NkGraphDocument.md, « Regrouper et
+// degrouper » (deplace le 24/12/2026).
 //
 // ZERO-STL : NkVector/NkString.
 // -----------------------------------------------------------------------------
@@ -38,8 +18,12 @@
 namespace nkentseu {
 	namespace graph {
 
-		// Raison d'un refus. On REND une raison plutot qu'un booleen, meme regle
-		// que NkLinkError : l'interface doit pouvoir DIRE pourquoi elle refuse.
+		/**
+		 * @brief La raison d'un refus de NkGrouper, NkDegrouper ou NkPoseInstance.
+		 * @note Une raison plutot qu'un booleen, meme regle que NkLinkError : l'interface doit pouvoir DIRE
+		 *       pourquoi elle refuse.
+		 * @ingroup NKGraph
+		 */
 		enum class NkGroupError : uint8 {
 			Ok = 0,
 			EmptySelection, ///< rien a empaqueter
@@ -48,16 +32,18 @@ namespace nkentseu {
 			NameTaken,		///< un graphe porte deja ce nom
 			NotAnInstance,	///< Degrouper appele sur un noeud qui n'en est pas une
 			UnknownSubgraph, ///< l'instance nomme un graphe absent
-			// ⚠️ REFUS A L'INSERTION, decide par Rodolf le 2026-08-22. Le refus
-			// existait deja a l'APLATISSEMENT, et il suffisait a empecher la
-			// boucle -- mais il sortait loin de sa cause. La mesure qui a
-			// tranche : sans le controle de recursion, la borne de profondeur
-			// arrete quand meme, et rend « trop-profond ». Ca s'arrete, donc ca a
-			// l'air de marcher, ET CA ACCUSE LE MAUVAIS COUPABLE. Ici,
-			// l'utilisateur vient de poser l'instance : il sait de quoi on parle.
+			/** @brief L'instance creerait une boucle de sous-graphes (A instancie B, B instancie A).
+			 *  @note Refusee A L'INSERTION (Rodolf, 2026-08-22) : a l'aplatissement, la borne de profondeur
+			 *        rendrait « trop-profond » et accuserait le mauvais coupable. */
 			Recursive,
 		};
 
+		/**
+		 * @brief Le nom court d'une raison de refus, pour les messages.
+		 * @param e La raison a nommer.
+		 * @return Une chaine constante (« ok », « selection-vide », « nom-deja-pris »...).
+		 * @ingroup NKGraph
+		 */
 		inline const char *NkGroupErrorName(NkGroupError e) {
 			switch (e) {
 				case NkGroupError::Ok:

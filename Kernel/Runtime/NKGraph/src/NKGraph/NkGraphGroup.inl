@@ -77,6 +77,17 @@ namespace nkentseu {
 
 		} // namespace detail
 
+		/**
+		 * @brief Pose dans un graphe une instance d'un sous-graphe, en refusant tout de suite la recursion.
+		 * @param doc Le document qui contient les deux graphes.
+		 * @param graphIdx Index du graphe qui recoit l'instance.
+		 * @param nomDuSousGraphe Nom du graphe a instancier.
+		 * @param outInstance Recoit l'identifiant du noeud pose (NK_NODE_INVALID en cas de refus) ; peut etre nul.
+		 * @return NkGroupError::Ok, ou UnknownGraph, UnknownSubgraph, Recursive (le document n'est alors pas touche).
+		 * @note Les sockets de l'instance se deduisent des noeuds d'entree et de sortie du sous-graphe ; ses types
+		 *       et conversions sont recopies chez le parent avant la pose.
+		 * @ingroup NKGraph
+		 */
 		inline NkGroupError NkPoseInstance(NkGraphDocument &doc, uint32 graphIdx, const char *nomDuSousGraphe,
 										   NkNodeId *outInstance = nullptr) {
 			if (outInstance)
@@ -155,6 +166,20 @@ namespace nkentseu {
 		// redemande le graphe apres la creation. Le defaut serait silencieux et
 		// dependrait de la capacite du vecteur — donc invisible sur les petits
 		// documents, et brutal sur les gros.
+		/**
+		 * @brief Regroupe une selection de noeuds dans un nouveau sous-graphe, remplace par une instance.
+		 * @param doc Le document ; il recoit le nouveau graphe.
+		 * @param graphIdx Index du graphe ou se trouve la selection.
+		 * @param sel Les identifiants des noeuds selectionnes.
+		 * @param n Le nombre d'identifiants dans `sel`.
+		 * @param nom Le nom du nouveau sous-graphe ; il doit etre libre et non vide.
+		 * @param outInstance Recoit l'identifiant de l'instance posee (NK_NODE_INVALID en cas de refus) ; peut etre nul.
+		 * @return NkGroupError::Ok, ou la raison du refus (rien n'est alors modifie).
+		 * @note Les entrees et sorties du groupe se DEDUISENT des fils qui traversent la frontiere ; deux fils
+		 *       partant de la meme prise exterieure ne font qu'une entree.
+		 * @note Un nom vide rend NameTaken, comme un nom deja pris.
+		 * @ingroup NKGraph
+		 */
 		inline NkGroupError NkGrouper(NkGraphDocument &doc, uint32 graphIdx, const NkNodeId *sel, uint32 n,
 									  const char *nom, NkNodeId *outInstance = nullptr) {
 			if (outInstance)
@@ -439,6 +464,16 @@ namespace nkentseu {
 		// designerait alors le mauvais graphe. Une definition orpheline est un
 		// desagrement ; un index qui glisse est un defaut plausible et faux.
 		// La purge des definitions inutilisees est une operation A PART.
+		/**
+		 * @brief Degroupe : remplace une instance par une copie des noeuds de son sous-graphe, rebranchee.
+		 * @param doc Le document qui contient le graphe et le sous-graphe.
+		 * @param graphIdx Index du graphe qui contient l'instance.
+		 * @param instance Identifiant du noeud d'instance.
+		 * @return NkGroupError::Ok, ou UnknownGraph, UnknownNode, NotAnInstance, UnknownSubgraph.
+		 * @note Ne supprime PAS la definition du sous-graphe : d'autres instances peuvent la designer, et la
+		 *       retirer decalerait les index de tous les graphes suivants.
+		 * @ingroup NKGraph
+		 */
 		inline NkGroupError NkDegrouper(NkGraphDocument &doc, uint32 graphIdx, NkNodeId instance) {
 			if (graphIdx >= doc.GraphCount())
 				return NkGroupError::UnknownGraph;
