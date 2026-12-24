@@ -422,15 +422,18 @@ namespace nkentseu {
 		// surcharge (int) est preferee quand decltype(&T::GetStaticClass())
 		// est valide, sinon repli sur la surcharge variadique (no-op).
 
+		/// Surcharge choisie quand T expose GetStaticClass() : lie la classe reflechie au NkType de T (le NkType est partage, modifie ici).
 		template <typename T> auto NkReflectAutoLinkClassImpl(int) -> decltype(&T::GetStaticClass(), void()) {
 			const NkClass &cls = T::GetStaticClass();
 			const_cast<NkType &>(NkTypeOf<T>()).SetClass(&cls);
 		}
 
+		/// Surcharge de repli quand T n'est pas une classe reflechie : ne fait rien.
 		template <typename T> void NkReflectAutoLinkClassImpl(...) {
 			// T n'est pas une classe reflechie : rien a lier.
 		}
 
+		/// Lie automatiquement la classe reflechie de T (si elle existe) a NkTypeOf<T>() ; sans effet sinon. A appeler au demarrage, avant tout usage concurrent.
 		template <typename T> void NkReflectAutoLinkClass() {
 			NkReflectAutoLinkClassImpl<T>(0);
 		}

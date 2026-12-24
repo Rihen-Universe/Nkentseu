@@ -666,6 +666,8 @@ namespace nkentseu {
 		}
 
 		// Surcharge pour les methodes const (rare pour les thread entry)
+
+		/// Comme la surcharge precedente pour une methode const ; `instance` doit survivre au fil qui execute l'entree.
 		template <typename ClassType>
 		nkentseu::NkFunction<void(void *)> MakeThreadEntry(ClassType *instance,
 														   void (ClassType::*method)(void *) const) {

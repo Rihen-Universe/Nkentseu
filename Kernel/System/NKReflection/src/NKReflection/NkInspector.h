@@ -134,11 +134,13 @@ namespace nkentseu {
 		// NKENTSEU_REFLECT_CLASS). La surcharge (int) est preferee quand la
 		// classe est reflechie, sinon repli (...) retournant nullptr.
 
+		/// Surcharge choisie quand T expose GetStaticClass() : rend la classe reflechie (propriete du registre, ne pas liberer).
 		template <typename T>
 		auto NkResolveStaticClassImpl(int) -> decltype(&T::GetStaticClass(), (const NkClass *)nullptr) {
 			return &T::GetStaticClass();
 		}
 
+		/// Surcharge de repli quand T n'est pas une classe reflechie : rend nullptr.
 		template <typename T> const NkClass *NkResolveStaticClassImpl(...) {
 			return nullptr;
 		}

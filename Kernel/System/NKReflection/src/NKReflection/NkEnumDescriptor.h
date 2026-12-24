@@ -37,6 +37,7 @@ namespace nkentseu {
 		// =================================================================
 		// STRUCTURE : NkEnumEntry (paire nom <-> valeur)
 		// =================================================================
+		/// Une paire {nom, valeur} d'un enumerateur reflechi (les deux champs ci-dessous).
 		struct NkEnumEntry {
 				const nk_char *name = nullptr; ///< Litteral du nom de l'enumerateur
 				nk_int64 value = 0;			   ///< Valeur sous-jacente (nk_int64)
@@ -66,6 +67,7 @@ namespace nkentseu {
 					return mName;
 				}
 
+				/// Fixe le nom du type d'enum ; `name` doit rester valide (litteral), il n'est pas copie.
 				void SetName(const nk_char *name) {
 					mName = name;
 				}
@@ -79,6 +81,7 @@ namespace nkentseu {
 					return mDisplayName;
 				}
 
+				/// Fixe le nom d'affichage ; `name` doit rester valide (litteral), il n'est pas copie.
 				void SetDisplayName(const nk_char *name) {
 					mDisplayName = name;
 				}
@@ -153,6 +156,7 @@ namespace nkentseu {
 		 */
 		class NkEnumRegistry {
 			public:
+				/// Rend l'instance unique du registre (creee au premier appel, durant tout le programme).
 				static NkEnumRegistry &Get() {
 					static NkEnumRegistry instance;
 					return instance;
@@ -206,10 +210,12 @@ namespace nkentseu {
 					return nullptr;
 				}
 
+				/// Nombre de descripteurs enregistres (au plus NK_MAX_ENUMS).
 				nk_usize GetCount() const {
 					return mCount;
 				}
 
+				/// Rend le descripteur d'indice `i` (ordre d'enregistrement), ou nullptr si `i` >= GetCount().
 				const NkEnumDescriptor *GetAt(nk_usize i) const {
 					return i < mCount ? mDescs[i] : nullptr;
 				}

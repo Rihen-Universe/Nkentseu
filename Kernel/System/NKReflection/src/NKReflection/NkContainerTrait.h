@@ -46,11 +46,22 @@ namespace nkentseu {
 		 * proprietes scalaires/objets.
 		 */
 		struct NkContainerDescriptor {
+				/// Rend le nombre d'elements du conteneur pointe.
 				using GetCountFn = nk_usize (*)(const void *container);
+
+				/// Rend l'adresse modifiable de l'element d'indice `index` (le conteneur garde la memoire).
 				using GetElementFn = void *(*)(void *container, nk_usize index);
+
+				/// Rend l'adresse en lecture seule de l'element d'indice `index`.
 				using GetElementCFn = const void *(*)(const void *container, nk_usize index);
+
+				/// Ajoute un element par defaut a la fin et rend son adresse.
 				using PushBackFn = void *(*)(void *container); // retourne ptr du nouvel element
+
+				/// Vide le conteneur.
 				using ClearFn = void (*)(void *container);
+
+				/// Redimensionne le conteneur a `count` elements.
 				using ResizeFn = void (*)(void *container, nk_usize count);
 
 				const NkType *elementType = nullptr; ///< NkType de l'element
@@ -61,26 +72,32 @@ namespace nkentseu {
 				ClearFn clear = nullptr;
 				ResizeFn resize = nullptr;
 
+				/// Rend true si le type d'element et la lecture du nombre d'elements sont renseignes.
 				nk_bool IsValid() const {
 					return elementType != nullptr && getCount != nullptr;
 				}
 
+				/// Nombre d'elements de `container` ; 0 si l'operation n'est pas renseignee.
 				nk_usize GetCount(const void *container) const {
 					return getCount ? getCount(container) : 0;
 				}
 
+				/// Adresse modifiable de l'element `index` de `container` ; nullptr si l'operation manque. Aucun controle de borne.
 				void *GetElementPtr(void *container, nk_usize index) const {
 					return getElement ? getElement(container, index) : nullptr;
 				}
 
+				/// Adresse en lecture seule de l'element `index` de `container` ; nullptr si l'operation manque. Aucun controle de borne.
 				const void *GetElementPtr(const void *container, nk_usize index) const {
 					return getElementC ? getElementC(container, index) : nullptr;
 				}
 
+				/// Ajoute un element par defaut a la fin de `container` et rend son adresse ; nullptr si l'operation manque.
 				void *PushBackDefault(void *container) const {
 					return pushBack ? pushBack(container) : nullptr;
 				}
 
+				/// Vide `container` ; sans effet si l'operation n'est pas renseignee.
 				void Clear(void *container) const {
 					if (clear) {
 						clear(container);
@@ -133,6 +150,7 @@ namespace nkentseu {
 		template <typename C> struct NkContainerTrait {
 				static constexpr nk_bool IsContainer = false;
 
+				/// Rend nullptr : un type qui n'est pas un conteneur n'a pas de descripteur.
 				static const NkContainerDescriptor *Descriptor() {
 					return nullptr;
 				}
@@ -144,6 +162,7 @@ namespace nkentseu {
 		template <typename T> struct NkContainerTrait<NkVector<T>> {
 				static constexpr nk_bool IsContainer = true;
 
+				/// Descripteur partage (cree une seule fois) des operations de NkVector<T> ; appartient au trait.
 				static const NkContainerDescriptor *Descriptor() {
 					static NkContainerDescriptor desc = MakeDescriptor();
 					return &desc;
