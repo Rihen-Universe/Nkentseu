@@ -105,7 +105,7 @@ namespace nkentseu {
 			static const uint64 sSeed = static_cast<uint64>(NkChrono::Now().ToNanoseconds());
 
 			// Incrémentation atomique pour éviter les collisions simples
-			const uint64 counter = sCounter.FetchAdd(1, NkMemoryOrder::NK_RELAXED);
+			const uint64 counter = sCounter.FetchAdd(1, NkMemoryOrder::NK_MemoryOrder_Relaxed);
 
 			// Mélange splitmix64 : diffusion 64 bits de (graine ^ compteur),
 			// thread-safe car sans état mutable partagé (contrairement à un moteur RNG)

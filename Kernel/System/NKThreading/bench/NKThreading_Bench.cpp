@@ -54,13 +54,13 @@ namespace {
 
 		const nk_uint64 t0 = NkNowNs();
 		for (nk_uint32 i = 0u; i < kTasks; ++i) {
-			pool.Enqueue([&done]() { done.FetchAdd(1u, NkMemoryOrder::NK_RELAXED); });
+			pool.Enqueue([&done]() { done.FetchAdd(1u, NkMemoryOrder::NK_MemoryOrder_Relaxed); });
 		}
 		pool.Join();
 		const nk_uint64 t1 = NkNowNs();
 		pool.Shutdown();
 
-		const nk_uint32 doneValue = done.Load(NkMemoryOrder::NK_RELAXED);
+		const nk_uint32 doneValue = done.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
 		const double totalNs = static_cast<double>(t1 - t0);
 		const double perTaskNs = totalNs / static_cast<double>(kTasks);
 

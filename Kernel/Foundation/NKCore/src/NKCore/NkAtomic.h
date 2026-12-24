@@ -85,10 +85,10 @@ namespace nkentseu {
 	 * performances, tout en garantissant la correction du programme.
 	 *
 	 * @note
-	 *   - NK_RELAXED : Aucune garantie d'ordre, seule l'atomicité est assurée
-	 *   - NK_ACQUIRE : Synchronisation lecture (barrière après l'opération)
-	 *   - NK_RELEASE : Synchronisation écriture (barrière avant l'opération)
-	 *   - NK_SEQCST : Ordre séquentiellement cohérent (plus fort, plus coûteux)
+	 *   - NK_MemoryOrder_Relaxed : Aucune garantie d'ordre, seule l'atomicité est assurée
+	 *   - NK_MemoryOrder_Acquire : Synchronisation lecture (barrière après l'opération)
+	 *   - NK_MemoryOrder_Release : Synchronisation écriture (barrière avant l'opération)
+	 *   - NK_MemoryOrder_Seqcst : Ordre séquentiellement cohérent (plus fort, plus coûteux)
 	 *
 	 * @example
 	 * @code
@@ -98,22 +98,22 @@ namespace nkentseu {
 	 *
 	 * // Thread producteur
 	 * sharedData = 42;  // Écriture non-atomique
-	 * dataReady.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);  // Barrière avant
+	 * dataReady.Store(true, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);  // Barrière avant
 	 *
 	 * // Thread consommateur
-	 * while (!dataReady.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {  // Barrière après
+	 * while (!dataReady.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire)) {  // Barrière après
 	 *     // Attente active ou yield
 	 * }
 	 * int value = sharedData;  // Garanti de voir 42 grâce à la synchronisation
 	 * @endcode
 	 */
 	enum class NkMemoryOrder : nk_uint8 {
-		NK_RELAXED = 0, ///< Aucune garantie d'ordre, seule l'atomicité est assurée
-		NK_CONSUME = 1, ///< Acquire pour dépendances de données (rarement utilisé)
-		NK_ACQUIRE = 2, ///< Synchronisation lecture : voit les écritures précédentes
-		NK_RELEASE = 3, ///< Synchronisation écriture : rend visibles les écritures précédentes
-		NK_ACQREL = 4,	///< Combinaison Acquire + Release pour opérations read-modify-write
-		NK_SEQCST = 5	///< Ordre séquentiellement cohérent (plus fort, plus coûteux)
+		NK_MemoryOrder_Relaxed = 0, ///< Aucune garantie d'ordre, seule l'atomicité est assurée
+		NK_MemoryOrder_Consume = 1, ///< Acquire pour dépendances de données (rarement utilisé)
+		NK_MemoryOrder_Acquire = 2, ///< Synchronisation lecture : voit les écritures précédentes
+		NK_MemoryOrder_Release = 3, ///< Synchronisation écriture : rend visibles les écritures précédentes
+		NK_MemoryOrder_Acqrel = 4,	///< Combinaison Acquire + Release pour opérations read-modify-write
+		NK_MemoryOrder_Seqcst = 5	///< Ordre séquentiellement cohérent (plus fort, plus coûteux)
 	};
 
 	// ====================================================================
@@ -149,7 +149,7 @@ namespace nkentseu {
 	 * nk_uint32 oldValue = counter.FetchAdd(1);  // Retourne la valeur avant incrément
 	 *
 	 * // Lecture avec ordre mémoire relaxé (plus rapide)
-	 * nk_uint32 current = counter.Load(nkentseu::NkMemoryOrder::NK_RELAXED);
+	 * nk_uint32 current = counter.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed);
 	 *
 	 * // Compare-and-swap pour mise à jour conditionnelle
 	 * nk_uint32 expected = current;
@@ -200,7 +200,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T Load(NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) const NKENTSEU_NOEXCEPT {
+			T Load(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) const NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -221,7 +221,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			void Store(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			void Store(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -247,7 +247,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T Exchange(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			T Exchange(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -277,7 +277,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T FetchAdd(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			T FetchAdd(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -312,7 +312,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T FetchSub(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			T FetchSub(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				return FetchAdd(static_cast<T>(-value), order);
 			}
 
@@ -331,7 +331,7 @@ namespace nkentseu {
 			 */
 			NKENTSEU_FORCE_INLINE
 			nk_bool CompareExchangeWeak(T &expected, T desired,
-										NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+										NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -422,7 +422,7 @@ namespace nkentseu {
 			 */
 			NKENTSEU_FORCE_INLINE
 			nk_bool CompareExchangeStrong(T &expected, T desired,
-										  NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+										  NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				return CompareExchangeWeak(expected, desired, order);
 			}
 
@@ -489,7 +489,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Pré-incrémentation atomique (++x)
-			 * @return La valeur APRÈS l'ajout de 1 (ordre NK_SEQCST).
+			 * @return La valeur APRÈS l'ajout de 1 (ordre NK_MemoryOrder_Seqcst).
 			 */
 			NKENTSEU_FORCE_INLINE
 			T operator++() NKENTSEU_NOEXCEPT {
@@ -498,7 +498,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Post-incrémentation atomique (x++)
-			 * @return La valeur AVANT l'ajout de 1 (ordre NK_SEQCST).
+			 * @return La valeur AVANT l'ajout de 1 (ordre NK_MemoryOrder_Seqcst).
 			 */
 			NKENTSEU_FORCE_INLINE
 			T operator++(int) NKENTSEU_NOEXCEPT {
@@ -507,7 +507,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Pré-décrémentation atomique (--x)
-			 * @return La valeur APRÈS le retrait de 1 (ordre NK_SEQCST).
+			 * @return La valeur APRÈS le retrait de 1 (ordre NK_MemoryOrder_Seqcst).
 			 */
 			NKENTSEU_FORCE_INLINE
 			T operator--() NKENTSEU_NOEXCEPT {
@@ -516,7 +516,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Post-décrémentation atomique (x--)
-			 * @return La valeur AVANT le retrait de 1 (ordre NK_SEQCST).
+			 * @return La valeur AVANT le retrait de 1 (ordre NK_MemoryOrder_Seqcst).
 			 */
 			NKENTSEU_FORCE_INLINE
 			T operator--(int) NKENTSEU_NOEXCEPT {
@@ -526,7 +526,7 @@ namespace nkentseu {
 			/**
 			 * @brief Addition-assignment atomique (x += v)
 			 * @param value La quantité à ajouter.
-			 * @return La nouvelle valeur, après l'ajout (ordre NK_SEQCST).
+			 * @return La nouvelle valeur, après l'ajout (ordre NK_MemoryOrder_Seqcst).
 			 */
 			NKENTSEU_FORCE_INLINE
 			T operator+=(T value) NKENTSEU_NOEXCEPT {
@@ -536,7 +536,7 @@ namespace nkentseu {
 			/**
 			 * @brief Soustraction-assignment atomique (x -= v)
 			 * @param value La quantité à retirer.
-			 * @return La nouvelle valeur, après le retrait (ordre NK_SEQCST).
+			 * @return La nouvelle valeur, après le retrait (ordre NK_MemoryOrder_Seqcst).
 			 */
 			NKENTSEU_FORCE_INLINE
 			T operator-=(T value) NKENTSEU_NOEXCEPT {
@@ -695,7 +695,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			nk_bool TestAndSet(NkMemoryOrder order = NkMemoryOrder::NK_ACQREL) NKENTSEU_NOEXCEPT {
+			nk_bool TestAndSet(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Acqrel) NKENTSEU_NOEXCEPT {
 				return mFlag.Exchange(true, order);
 			}
 
@@ -705,7 +705,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			void Clear(NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			void Clear(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				mFlag.Store(false, order);
 			}
 
@@ -737,7 +737,7 @@ namespace nkentseu {
 	 * Utiliser avec parcimonie : impact potentiel sur les performances.
 	 */
 	NKENTSEU_FORCE_INLINE
-	void NkAtomicThreadFence(NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	void NkAtomicThreadFence(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		(void)order; // Unused in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -810,7 +810,7 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicIncrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	NKENTSEU_FORCE_INLINE T NkAtomicIncrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchAdd(static_cast<T>(1), order);
 	}
 
@@ -823,7 +823,7 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicDecrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	NKENTSEU_FORCE_INLINE T NkAtomicDecrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchSub(static_cast<T>(1), order);
 	}
 
@@ -837,7 +837,7 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicAdd(NkAtomic<T> &atomic, T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	NKENTSEU_FORCE_INLINE T NkAtomicAdd(NkAtomic<T> &atomic, T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchAdd(value, order) + value;
 	}
 
@@ -852,7 +852,7 @@ namespace nkentseu {
 	 */
 	template <typename T>
 	NKENTSEU_FORCE_INLINE T NkAtomicSubtract(NkAtomic<T> &atomic, T value,
-											 NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+											 NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchSub(value, order) - value;
 	}
 
@@ -914,7 +914,7 @@ namespace nkentseu {
 				nk_size backoff = 1;
 				while (true) {
 					// Essayer d'acquérir le lock
-					if (!mFlag.TestAndSet(NkMemoryOrder::NK_ACQUIRE)) {
+					if (!mFlag.TestAndSet(NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 						return; // Success : lock acquis
 					}
 
@@ -943,7 +943,7 @@ namespace nkentseu {
 			 * @return true si acquis, false si déjà pris
 			 */
 			nk_bool TryLock() {
-				return !mFlag.TestAndSet(NkMemoryOrder::NK_ACQUIRE);
+				return !mFlag.TestAndSet(NkMemoryOrder::NK_MemoryOrder_Acquire);
 			}
 
 			/**
@@ -951,7 +951,7 @@ namespace nkentseu {
 			 * @note Doit être appelé par le thread qui détient le lock
 			 */
 			void Unlock() {
-				mFlag.Clear(NkMemoryOrder::NK_RELEASE);
+				mFlag.Clear(NkMemoryOrder::NK_MemoryOrder_Release);
 			}
 
 		private:

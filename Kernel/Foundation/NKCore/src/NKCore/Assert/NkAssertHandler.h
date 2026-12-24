@@ -224,7 +224,7 @@ namespace nkentseu {
 			 *     if (prev && prev != ChainedCallback) {
 			 *         return prev(info);
 			 *     }
-			 *     return nkentseu::NkAssertAction::NK_ABORT;
+			 *     return nkentseu::NkAssertAction::NK_AssertAction_Abort;
 			 * }
 			 *
 			 * nkentseu::NkAssertHandler::SetCallback(ChainedCallback);
@@ -243,8 +243,8 @@ namespace nkentseu {
 			 * @ingroup AssertHandlerClass
 			 *
 			 * Ce callback implémente la politique par défaut du framework :
-			 *   - Mode DEBUG : NK_BREAK (breakpoint debugger) pour inspection
-			 *   - Mode RELEASE : NK_ABORT (std::abort) pour sécurité
+			 *   - Mode DEBUG : NK_AssertAction_Break (breakpoint debugger) pour inspection
+			 *   - Mode RELEASE : NK_AssertAction_Abort (std::abort) pour sécurité
 			 *
 			 * @note
 			 *   - Ce callback est thread-safe et sans état interne
@@ -258,8 +258,8 @@ namespace nkentseu {
 			 *     "test_expr", "test message", "test.cpp", 42, "test_func"
 			 * };
 			 * auto action = nkentseu::NkAssertHandler::DefaultCallback(testInfo);
-			 * // En debug : action == NK_BREAK
-			 * // En release : action == NK_ABORT
+			 * // En debug : action == NkAssertAction::NK_AssertAction_Break
+			 * // En release : action == NK_AssertAction_Abort
 			 * @endcode
 			 */
 			static NkAssertAction DefaultCallback(const NkAssertionInfo &info);
@@ -288,11 +288,11 @@ namespace nkentseu {
 			 *         nkentseu::NkAssertAction action = \
 			 *             nkentseu::NkAssertHandler::HandleAssertion(info); \
 			 *         switch (action) { \
-			 *             case nkentseu::NkAssertAction::NK_BREAK: NKENTSEU_DEBUGBREAK(); break; \
-			 *             case nkentseu::NkAssertAction::NK_ABORT: std::abort(); break; \
-			 *             case nkentseu::NkAssertAction::NK_CONTINUE: \
-			 *             case nkentseu::NkAssertAction::NK_IGNORE: \
-			 *             case nkentseu::NkAssertAction::NK_IGNORE_ALL: break; \
+			 *             case nkentseu::NkAssertAction::NK_AssertAction_Break: NKENTSEU_DEBUGBREAK(); break; \
+			 *             case nkentseu::NkAssertAction::NK_AssertAction_Abort: std::abort(); break; \
+			 *             case nkentseu::NkAssertAction::NK_AssertAction_Continue: \
+			 *             case nkentseu::NkAssertAction::NK_AssertAction_Ignore: \
+			 *             case nkentseu::NkAssertAction::NK_AssertAction_Ignore_All: break; \
 			 *         } \
 			 *     } \
 			 * } while(0)

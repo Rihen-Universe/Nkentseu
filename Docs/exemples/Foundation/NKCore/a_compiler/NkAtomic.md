@@ -22,7 +22,7 @@ void RenderThread() {
 	nk_uint32 frame = nkentseu::NkAtomicIncrement(g_frameCounter);
 
 	// Lecture avec ordre relaxé (plus rapide, cohérence éventuellement retardée)
-	nk_uint32 current = g_frameCounter.Load(nkentseu::NkMemoryOrder::NK_RELAXED);
+	nk_uint32 current = g_frameCounter.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed);
 
 	// Utilisation de l'opérateur d'incrémentation
 	g_frameCounter++;  // Équivalent à FetchAdd(1) + 1
@@ -48,13 +48,13 @@ void Producer(SharedData& data, int value) {
 
 	// Publication avec barrière Release : garantit que payload est visible
 	// avant que ready ne soit vu comme true par les consommateurs
-	data.ready.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
+	data.ready.Store(true, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 }
 
 void Consumer(SharedData& data) {
 	// Attente avec barrière Acquire : garantit de voir les écritures
 	// faites avant le Store(Release) dans le producteur
-	while (!data.ready.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {
+	while (!data.ready.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 		// Optionnel : yield ou sleep pour réduire la consommation CPU
 		#if defined(NKENTSEU_COMPILER_MSVC)
 			YieldProcessor();
@@ -175,12 +175,12 @@ void Producer(LockFreeQueue& queue, int value) {
 	nkentseu::NkAtomicReleaseFence();
 
 	// Publication de la nouvelle position d'écriture
-	queue.writeIndex.Store(index + 1, nkentseu::NkMemoryOrder::NK_RELEASE);
+	queue.writeIndex.Store(index + 1, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 }
 
 void Consumer(LockFreeQueue& queue, int& outValue) {
 	nk_size readIdx = queue.readIndex.Load();
-	nk_size writeIdx = queue.writeIndex.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
+	nk_size writeIdx = queue.writeIndex.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire);
 
 	if (readIdx >= writeIdx) {
 		return;  // Queue vide
@@ -191,7 +191,7 @@ void Consumer(LockFreeQueue& queue, int& outValue) {
 
 	// Lecture safe des données
 	outValue = queue.buffer[readIdx % 1024];
-	queue.readIndex.Store(readIdx + 1, nkentseu::NkMemoryOrder::NK_RELEASE);
+	queue.readIndex.Store(readIdx + 1, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 }
 ```
 
@@ -220,7 +220,7 @@ public:
 
 	void SetEnabled(bool value) {
 		// Store atomique sur booléen
-		m_enabled.Store(value, nkentseu::NkMemoryOrder::NK_RELEASE);
+		m_enabled.Store(value, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 	}
 
 	bool IsEnabled() const {
@@ -230,8 +230,8 @@ public:
 
 	StatsSnapshot GetSnapshot() const {
 		// Lecture cohérente des deux compteurs avec barrière
-		nk_uint64 hits = m_hitCount.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
-		nk_uint64 misses = m_missCount.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
+		nk_uint64 hits = m_hitCount.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire);
+		nk_uint64 misses = m_missCount.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire);
 		return {hits, misses};
 	}
 

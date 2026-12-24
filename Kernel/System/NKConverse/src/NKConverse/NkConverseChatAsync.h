@@ -64,7 +64,7 @@ namespace nkentseu::converse {
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 
 			NkEtatTache Etat() const {
-				return (NkEtatTache)etat.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
+				return (NkEtatTache)etat.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire);
 			}
 
 			/// ⚠️ LACHER, C'EST OUBLIER. Apres cet appel, celui qui appelle n'a
@@ -92,7 +92,7 @@ namespace nkentseu::converse {
 		//    publie l'etat en RELEASE. L'inverse laisserait voir un etat « finie »
 		//    devant une sortie a moitie ecrite.
 		NkEtatTache fin;
-		if (t->annule.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {
+		if (t->annule.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 			// ANNULEE : on ne publie RIEN. L'interface a deja lache sa part et ne
 			// lira jamais ces champs ; les remplir serait du travail pour personne,
 			// et surtout ce serait laisser croire qu'une reponse annulee existe
@@ -106,7 +106,7 @@ namespace nkentseu::converse {
 											   : NkString("le dorsal n'a rien rendu");
 			fin = NkEtatTache::Echouee;
 		}
-		t->etat.Store((nkentseu::uint8)fin, nkentseu::NkMemoryOrder::NK_RELEASE);
+		t->etat.Store((nkentseu::uint8)fin, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 		t->Lacher();
 	}
 
@@ -187,7 +187,7 @@ namespace nkentseu::converse {
 			void Annuler() {
 				if (!mTache)
 					return;
-				mTache->annule.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
+				mTache->annule.Store(true, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 				mTache->Lacher(); // on LACHE : on ne lira plus jamais cet objet
 				mTache = nullptr;
 				mSecondes = mHorloge.Elapsed().ToSeconds();
