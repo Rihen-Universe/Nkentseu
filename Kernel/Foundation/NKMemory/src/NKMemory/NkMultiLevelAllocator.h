@@ -10,7 +10,7 @@
 //  - Header de dispatch unifié pour tracking et deallocation correcte
 //  - API NkAllocator-compatible pour substitution transparente
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -377,6 +377,7 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// SECTION 5 : FONCTION GLOBALE D'ACCÈS AU SINGLETON
 		// -------------------------------------------------------------------------
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Retourne l'instance globale de l'allocateur multi-niveaux
 		 * @return Référence vers le singleton NkMultiLevelAllocator
@@ -393,7 +394,6 @@ namespace nkentseu {
 		 * alloc.Deallocate(ptr);
 		 * @endcode
 		 */
-		NKENTSEU_MEMORY_API
 		NkMultiLevelAllocator &NkGetMultiLevelAllocator() noexcept;
 
 	} // namespace memory

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkContactSolver.h — Solveur de contacts par impulses séquentielles. [SCAFFOLD]

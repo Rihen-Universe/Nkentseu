@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkShaderAnnotations.cpp
 // Implementation du preprocesseur d'annotations semantiques pour GLSL Vulkan.

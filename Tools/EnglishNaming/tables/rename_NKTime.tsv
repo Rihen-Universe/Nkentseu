@@ -1,0 +1,3 @@
+module	kind	old_name	new_name	scope	note
+NKTime	function	nkentseu::(anonymous)::NkPeriodeMinimale	MinimumTimerPeriod	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	période minimale de la minuterie Windows (timeGetDevCaps)
+NKTime	local	nkentseu::NkSystemClock::UnixMilliseconds()::SECONDES_1601_A_1970	SECONDS_1601_TO_1970	Kernel/System/NKTime/src/NKTime/NkSystemClock.cpp	

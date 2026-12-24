@@ -6,7 +6,7 @@
 //   Ce fichier reste minimal car la majorité du code est template et inline
 //   dans le header pour permettre l'instanciation à la compilation.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

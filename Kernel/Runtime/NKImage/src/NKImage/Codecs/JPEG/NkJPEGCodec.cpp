@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkJPEGCodec.cpp
  * @Brief   Codec JPEG baseline DCT — portage production-ready de stb_image v2.16.
@@ -251,10 +252,10 @@ namespace nkentseu {
 			uint32 maxcode[18];			// maxcode[l] = code max pour longueur l, pré-shifté à 16 bits
 			int32 delta[17];			// delta[l] = firstsym[l] - firstcode[l]
 			int32 nSyms;				// nombre total de symboles
-			bool valide = false;		// vrai après un Build réussi ; une table absente du fichier ne se lit pas
+			bool valid = false;		// vrai après un Build réussi ; une table absente du fichier ne se lit pas
 
 			bool Build(const uint8 *bits, const uint8 *vIn, int32 nv) noexcept {
-				valide = false;
+				valid = false;
 				nSyms = nv;
 				if (nv > 256)
 					return false;
@@ -294,7 +295,7 @@ namespace nkentseu {
 							fast[c2 + j] = uint8(i);
 					}
 				}
-				valide = true;
+				valid = true;
 				return true;
 			}
 	};
@@ -315,8 +316,8 @@ namespace nkentseu {
 			bool err;
 			uint8 marker;
 			bool noMore;
-			int32 faux;	 // zéros ajoutés par Grow après la dernière vraie donnée ; toujours en QUEUE de buf
-			bool epuise; // une lecture a demandé plus de bits qu'il n'en restait
+			int32 paddingBits;	 // zéros ajoutés par Grow après la dernière vraie donnée ; toujours en QUEUE de buf
+			bool exhausted; // une lecture a demandé plus de bits qu'il n'en restait
 
 			void Init(const uint8 *d, usize s) noexcept {
 				data = d;
@@ -327,37 +328,37 @@ namespace nkentseu {
 				err = false;
 				marker = 0;
 				noMore = false;
-				faux = 0;
-				epuise = false;
+				paddingBits = 0;
+				exhausted = false;
 			}
 
 			// Repart après une marque de reprise : le tampon est jeté, la lecture continue derrière la marque.
-			void Repartir() noexcept {
+			void Distribute() noexcept {
 				cnt = 0;
 				buf = 0;
 				noMore = false;
 				marker = 0;
-				faux = 0;
-				epuise = false;
+				paddingBits = 0;
+				exhausted = false;
 			}
 
 			// (15/12/2026, unkeny-photo-2) Vrai dès qu'un bit INVENTÉ a été consommé : ce qui vient d'être décodé n'est
 			// pas dans le fichier. Sans cela, une photo coupée finissait par des blocs fabriqués, sans un mot.
-			NKIMG_INLINE bool Depasse() const noexcept {
-				return epuise || cnt < faux;
+			NKIMG_INLINE bool Exceeds() const noexcept {
+				return exhausted || cnt < paddingBits;
 			}
 
 			// Vrai s'il reste, après la dernière lecture, de vraies données avant la marque suivante : le décodage a
 			// perdu le fil du flux, ce qui est la signature d'une donnée corrompue. Le seuil laisse passer le
 			// remplissage que certains appareils ajoutent.
-			bool ResteDesDonnees() const noexcept {
+			bool RemainingData() const noexcept {
 				if (noMore && marker != 0 && !(marker >= 0xD0 && marker <= 0xD7))
 					return false;
-				int32 utiles = 0;
-				for (usize i = pos; i < size && utiles < 8; ++i) {
+				int32 useful = 0;
+				for (usize i = pos; i < size && useful < 8; ++i) {
 					if (data[i] != 0xFF) {
 						if (data[i] != 0x00)
-							++utiles;
+							++useful;
 						continue;
 					}
 					while (i + 1 < size && data[i + 1] == 0xFF)
@@ -366,11 +367,11 @@ namespace nkentseu {
 						break;
 					++i;
 					if (data[i] == 0x00)
-						++utiles; // 0xFF protégé : une donnée
+						++useful; // 0xFF protégé : une donnée
 					else if (data[i] < 0xD0 || data[i] > 0xD7)
 						break; // vraie marque : fin du balayage
 				}
-				return utiles >= 8;
+				return useful >= 8;
 			}
 
 			// Lit un octet et avance (stbi__get8)
@@ -382,7 +383,7 @@ namespace nkentseu {
 			void Grow() noexcept {
 				do {
 					if (noMore || pos >= size)
-						faux += 8; // plus rien à lire : le zéro ajouté ci-dessous est inventé
+						paddingBits += 8; // plus rien à lire : le zéro ajouté ci-dessous est inventé
 					uint32 b = noMore ? 0u : get8();
 
 					if (b == 0xFF) {
@@ -408,7 +409,7 @@ namespace nkentseu {
 
 			// stbi__jpeg_huff_decode — décode un symbole Huffman MSB-first
 			int32 DecodeHuff(const HuffDec &h) noexcept {
-				if (!h.valide) {
+				if (!h.valid) {
 					err = true;
 					return -1;
 				}
@@ -464,7 +465,7 @@ namespace nkentseu {
 				if (err)
 					return 0;
 				if (cnt < 1) {
-					epuise = true; // Grow s'est arrêté sur une marque : voir ExtendReceive
+					exhausted = true; // Grow s'est arrêté sur une marque : voir ExtendReceive
 					return 0;
 				}
 				uint32 k = buf & 0x80000000u;
@@ -483,7 +484,7 @@ namespace nkentseu {
 				if (err)
 					return 0;
 				if (cnt < n) {
-					epuise = true;
+					exhausted = true;
 					return 0;
 				}
 				uint32 k = buf >> (32 - n);
@@ -504,7 +505,7 @@ namespace nkentseu {
 				// (15/12/2026) Quand Grow s'arrête sur une marque, il peut manquer des bits : cnt devenait négatif et le
 				// décalage suivant de Grow sortait des bornes du langage. La lecture rend zéro et le dit.
 				if (cnt < n) {
-					epuise = true;
+					exhausted = true;
 					return 0;
 				}
 
@@ -625,9 +626,9 @@ namespace nkentseu {
 	// Agrandissement horizontal au plus proche, pour les rapports que les fonctions ci-dessus ne couvrent pas (3 et 4,
 	// soit le 4:1:1 des caméscopes). (15/12/2026) Ces rapports passaient par Ups_11 : les couleurs du premier quart de
 	// l'image s'étalaient sur toute la largeur.
-	static void Ups_n(uint8 *out, const uint8 *n_, int32 w, int32 rapport) noexcept {
+	static void Ups_n(uint8 *out, const uint8 *n_, int32 w, int32 factor) noexcept {
 		for (int32 i = 0; i < w; ++i)
-			for (int32 j = 0; j < rapport; ++j)
+			for (int32 j = 0; j < factor; ++j)
 				*out++ = n_[i];
 	}
 
@@ -749,13 +750,13 @@ namespace nkentseu {
 			int32 order[4] = {}; // indices (dans dec.comps) des composantes du scan
 			int32 eobRun = 0;	 // EOB run courant (partagé entre blocs du scan)
 			int32 todo = 0;		 // compteur restart
-			bool abime = false;	 // sortie : le balayage n'a pas été lu en entier
-			int32 rangees = 0;	 // sortie : rangées (de blocs ou de MCU) lues en entier
+			bool damaged = false;	 // sortie : le balayage n'a pas été lu en entier
+			int32 rows = 0;	 // sortie : rangées (de blocs ou de MCU) lues en entier
 	};
 
 	// stbi__jpeg_reset — après un restart marker : reset bitreader + predicteurs DC + eobRun
 	static void jProgReset(JBits &br, JDec &dec, JProgScan &sc) noexcept {
-		br.Repartir();
+		br.Distribute();
 		for (int32 i = 0; i < 4; ++i)
 			dec.comps[i].dcPred = 0;
 		sc.eobRun = 0;
@@ -764,7 +765,7 @@ namespace nkentseu {
 
 	// Ajoute une différence au prédicteur DC. Faux s'il sort de toute valeur possible dans un JPEG à 8 bits (±2047) :
 	// la somme de différences corrompues, sur des millions de blocs, dépassait l'entier. (15/12/2026)
-	static NKIMG_INLINE bool jAjouterDC(JComp &comp, int32 diff) noexcept {
+	static NKIMG_INLINE bool jAddDC(JComp &comp, int32 diff) noexcept {
 		comp.dcPred += diff;
 		return comp.dcPred >= -32767 && comp.dcPred <= 32767;
 	}
@@ -784,7 +785,7 @@ namespace nkentseu {
 			if (t < 0 || t > 15)
 				return false;
 			int32 diff = t ? br.ExtendReceive(t) : 0;
-			if (br.Depasse() || !jAjouterDC(comp, diff))
+			if (br.Exceeds() || !jAddDC(comp, diff))
 				return false;
 			data[0] = short(comp.dcPred * (1 << sc.succLow));
 		} else {
@@ -792,7 +793,7 @@ namespace nkentseu {
 			if (br.GetBit())
 				data[0] = short(data[0] + (1 << sc.succLow));
 		}
-		return !br.err && !br.Depasse();
+		return !br.err && !br.Exceeds();
 	}
 
 	// stbi__jpeg_decode_block_prog_ac
@@ -899,7 +900,7 @@ namespace nkentseu {
 				} while (k <= sc.specEnd);
 			}
 		}
-		return !br.err && !br.Depasse();
+		return !br.err && !br.Exceeds();
 	}
 
 	// Vérifie qu'un marker rencontré est un restart (0xD0..0xD7)
@@ -950,16 +951,16 @@ namespace nkentseu {
 							br.Grow();
 						if (!jIsRestart(br.marker)) {
 							// Normal sur le tout dernier bloc ; ailleurs, la marque de reprise manque.
-							const bool dernier = (j == h - 1) && (i == w - 1);
-							sc.rangees = j + (i == w - 1 ? 1 : 0);
-							sc.abime = !dernier || br.ResteDesDonnees();
+							const bool last = (j == h - 1) && (i == w - 1);
+							sc.rows = j + (i == w - 1 ? 1 : 0);
+							sc.damaged = !last || br.RemainingData();
 							return br.NextMarkerPos();
 						}
 						jProgReset(br, dec, sc);
 					}
 				}
 				if (!br.err)
-					sc.rangees = j + 1;
+					sc.rows = j + 1;
 			}
 		} else {
 			// Interleavé : DC uniquement (le standard impose Ss=Se=0 si interleavé)
@@ -984,19 +985,19 @@ namespace nkentseu {
 						if (br.cnt < 24)
 							br.Grow();
 						if (!jIsRestart(br.marker)) {
-							const bool dernier = (j == mcuY - 1) && (i == mcuX - 1);
-							sc.rangees = j + (i == mcuX - 1 ? 1 : 0);
-							sc.abime = !dernier || br.ResteDesDonnees();
+							const bool last = (j == mcuY - 1) && (i == mcuX - 1);
+							sc.rows = j + (i == mcuX - 1 ? 1 : 0);
+							sc.damaged = !last || br.RemainingData();
 							return br.NextMarkerPos();
 						}
 						jProgReset(br, dec, sc);
 					}
 				}
 				if (!br.err)
-					sc.rangees = j + 1;
+					sc.rows = j + 1;
 			}
 		}
-		sc.abime = br.err || br.ResteDesDonnees();
+		sc.damaged = br.err || br.RemainingData();
 
 		// Si le reader s'est arrêté sur un marker, on est positionné juste avant
 		return br.NextMarkerPos();
@@ -1050,7 +1051,7 @@ namespace nkentseu {
 		const int32 h = dec.h;
 		const int32 nC = dec.nComp;
 
-		const NkImagePixelFormat fmt = (nC == 1) ? NkImagePixelFormat::NK_GRAY8 : NkImagePixelFormat::NK_RGB24;
+		const NkImagePixelFormat fmt = (nC == 1) ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 		NkImage img = NkImage::Alloc(w, h, fmt);
 		if (!img.IsValid())
 			return NkImage();
@@ -1137,7 +1138,7 @@ namespace nkentseu {
 	//   - 2 composantes (la troisième n'existe pas) ; facteur au-delà de 4 ;
 	//   - luminance qui n'est pas au facteur maximal, ou rapport non entier (3 pour 2) ;
 	//   - plan de plus de 2^31 octets (les positions sont des entiers de 32 bits).
-	static bool jVerifierCadre(JDec &dec, int32 &hMax, int32 &vMax) noexcept {
+	static bool jCheckFrame(JDec &dec, int32 &hMax, int32 &vMax) noexcept {
 		if (dec.w <= 0 || dec.h <= 0 || dec.nComp < 1 || dec.nComp == 2 || dec.nComp > 4)
 			return false;
 		// Une seule composante : son balayage n'est jamais entrelacé, ses facteurs ne comptent pas (T.81, A.2.2).
@@ -1160,16 +1161,16 @@ namespace nkentseu {
 		for (int32 i = 0; i < dec.nComp; ++i)
 			if (hMax % dec.comps[i].hSamp != 0 || vMax % dec.comps[i].vSamp != 0)
 				return false;
-		const uint64 largeur = uint64((dec.w + 8 * hMax - 1) / (8 * hMax)) * uint64(8 * hMax);
-		const uint64 hauteur = uint64((dec.h + 8 * vMax - 1) / (8 * vMax)) * uint64(8 * vMax);
+		const uint64 width = uint64((dec.w + 8 * hMax - 1) / (8 * hMax)) * uint64(8 * hMax);
+		const uint64 height = uint64((dec.h + 8 * vMax - 1) / (8 * vMax)) * uint64(8 * vMax);
 		// L'image rendue pèse 3 octets par pixel : sur une machine de 32 bits, le calcul de sa taille débordait.
-		return largeur * hauteur <= 0x7FFFFFFFull && (largeur * hauteur) * 3u <= uint64(~usize(0) >> 1);
+		return width * height <= 0x7FFFFFFFull && (width * height) * 3u <= uint64(~usize(0) >> 1);
 	}
 
 	// Lit l'en-tête d'un balayage (SOS) : les composantes qu'il porte, dans l'ordre. Faux si l'une est inconnue ou
 	// répétée, ou si la longueur du segment ment. (15/12/2026 : un nombre de composantes de 5 à 255 faisait lire des
 	// indices au-delà de order[].)
-	static bool jLireBalayage(NkImageStream &s, uint16 segLen, JDec &dec, JProgScan &sc) noexcept {
+	static bool jReadScan(NkImageStream &s, uint16 segLen, JDec &dec, JProgScan &sc) noexcept {
 		const int32 ns = s.ReadU8();
 		if (ns < 1 || ns > 4 || ns > dec.nComp || int32(segLen) != 6 + 2 * ns)
 			return false;
@@ -1177,15 +1178,15 @@ namespace nkentseu {
 		for (int32 i = 0; i < ns; ++i) {
 			const uint8 cid = s.ReadU8();
 			const uint8 tdta = s.ReadU8();
-			int32 trouve = -1;
+			int32 found = -1;
 			for (int32 c = 0; c < dec.nComp; ++c)
 				if (dec.comps[c].id == cid)
-					trouve = c;
-			if (trouve < 0 || (i > 0 && trouve <= sc.order[i - 1]))
+					found = c;
+			if (found < 0 || (i > 0 && found <= sc.order[i - 1]))
 				return false; // la norme impose l'ordre du cadre
-			dec.comps[trouve].dcId = (tdta >> 4) & 0xF;
-			dec.comps[trouve].acId = tdta & 0xF;
-			sc.order[i] = trouve;
+			dec.comps[found].dcId = (tdta >> 4) & 0xF;
+			dec.comps[found].acId = tdta & 0xF;
+			sc.order[i] = found;
 		}
 		sc.specStart = s.ReadU8();
 		sc.specEnd = s.ReadU8();
@@ -1197,7 +1198,7 @@ namespace nkentseu {
 
 	// Cherche la marque de fin (EOI) à partir de `pos`. Dans des données d'image, 0xFF est toujours suivi de 0x00 ou
 	// d'une marque de reprise : FF D9 ne peut pas y apparaître par hasard.
-	static bool jMarqueDeFin(const uint8 *data, usize size, usize pos) noexcept {
+	static bool jEndMarker(const uint8 *data, usize size, usize pos) noexcept {
 		for (usize i = pos; i + 1 < size; ++i)
 			if (data[i] == 0xFF && data[i + 1] == 0xD9)
 				return true;
@@ -1208,25 +1209,25 @@ namespace nkentseu {
 	// où se trouvent la ligne 0 et la colonne 0 du fichier dans l'image vue :
 	//   5 : gauche, haut     6 : droite, haut     7 : droite, bas     8 : gauche, bas
 	// Rend une image invalide si la mémoire manque : une photo laissée couchée en silence se verrait trop tard.
-	static NkImage jRedresser(const NkImage &img, int32 exifOri) noexcept {
+	static NkImage jApplyOrientation(const NkImage &img, int32 exifOri) noexcept {
 		const int32 w = img.Height(); // largeur et hauteur de l'image VUE
 		const int32 h = img.Width();
 		const int32 bpp = img.BytesPP();
-		NkImage droite = NkImage::Alloc(w, h, img.Format());
-		if (!droite.IsValid())
-			return droite;
-		const bool ligneDeDroite = exifOri == 6 || exifOri == 7; // la ligne 0 du fichier est le côté droit
-		const bool colonneDuBas = exifOri == 7 || exifOri == 8;	 // la colonne 0 du fichier est le bas
+		NkImage right = NkImage::Alloc(w, h, img.Format());
+		if (!right.IsValid())
+			return right;
+		const bool rowIsRightSide = exifOri == 6 || exifOri == 7; // la ligne 0 du fichier est le côté droit
+		const bool bottomColumn = exifOri == 7 || exifOri == 8;	 // la colonne 0 du fichier est le bas
 		for (int32 y = 0; y < h; ++y) {
-			uint8 *d = droite.RowPtr(y);
-			const usize colonne = usize(colonneDuBas ? h - 1 - y : y) * usize(bpp);
+			uint8 *d = right.RowPtr(y);
+			const usize column = usize(bottomColumn ? h - 1 - y : y) * usize(bpp);
 			for (int32 x = 0; x < w; ++x, d += bpp) {
-				const uint8 *p = img.RowPtr(ligneDeDroite ? w - 1 - x : x) + colonne;
+				const uint8 *p = img.RowPtr(rowIsRightSide ? w - 1 - x : x) + column;
 				for (int32 i = 0; i < bpp; ++i)
 					d[i] = p[i];
 			}
 		}
-		return droite;
+		return right;
 	}
 
 	// Applique la correction d'orientation EXIF, les huit cas (tag 0x0112, TIFF/EP) :
@@ -1251,7 +1252,7 @@ namespace nkentseu {
 			case 6:
 			case 7:
 			case 8:
-				img = jRedresser(img, exifOri);
+				img = jApplyOrientation(img, exifOri);
 				break;
 			default:
 				break;
@@ -1262,10 +1263,10 @@ namespace nkentseu {
 	// NkJPEGCodec::Decode
 	// ═══════════════════════════════════════════════════════════════════════════
 	NkImage NkJPEGCodec::Decode(const uint8 *data, usize size) noexcept {
-		NkJPEGDecodeReport rapport;
-		NkImage image = DecodeEx(data, size, NkJPEGDecodeOptions(), &rapport);
+		NkJPEGDecodeReport report;
+		NkImage image = DecodeEx(data, size, NkJPEGDecodeOptions(), &report);
 		// Comportement d'avant DecodeEx, gardé pour tous les appelants : un progressif n'était rendu qu'à sa marque de fin.
-		if (rapport.progressive && !rapport.endFound)
+		if (report.progressive && !report.endFound)
 			return NkImage();
 		return image;
 	}
@@ -1275,15 +1276,15 @@ namespace nkentseu {
 	// ═══════════════════════════════════════════════════════════════════════════
 	NkImage NkJPEGCodec::DecodeEx(const uint8 *data, usize size, const NkJPEGDecodeOptions &options,
 								  NkJPEGDecodeReport *report) noexcept {
-		NkJPEGDecodeReport interne;
-		NkJPEGDecodeReport &rapport = report ? *report : interne;
-		rapport = NkJPEGDecodeReport();
-		rapport.damaged = true; // jusqu'à preuve du contraire : toute sortie prématurée laisse cette réponse
+		NkJPEGDecodeReport internal;
+		NkJPEGDecodeReport &outReport = report ? *report : internal;
+		outReport = NkJPEGDecodeReport();
+		outReport.damaged = true; // jusqu'à preuve du contraire : toute sortie prématurée laisse cette réponse
 		if (!data || size < 4 || data[0] != 0xFF || data[1] != 0xD8)
 			return NkImage();
 
-		bool balayageAbime = false;				// au moins un balayage n'a pas été lu en entier
-		int32 nBalayages = 0;
+		bool damagedScan = false;				// au moins un balayage n'a pas été lu en entier
+		int32 nScans = 0;
 		bool dcLu[4] = {false, false, false, false}; // progressif : composantes dont le premier balayage DC est venu
 		JDec dec;
 		NkImageStream s(data, size);
@@ -1304,7 +1305,7 @@ namespace nkentseu {
 			if (mk == 0xD9) { // EOI
 				// (15/12/2026) La finalisation du progressif, qui était ici, est après la boucle : un fichier coupé doit
 				// pouvoir rendre lui aussi ce qu'il a déjà donné.
-				rapport.endFound = true;
+				outReport.endFound = true;
 				break;
 			}
 
@@ -1332,12 +1333,12 @@ namespace nkentseu {
 					return NkImage();
 				}
 				dec.progressive = (mk == 0xC2);
-				rapport.progressive = dec.progressive;
+				outReport.progressive = dec.progressive;
 				const uint8 precision = s.ReadU8();
 				dec.h = s.ReadU16BE();
 				dec.w = s.ReadU16BE();
 				dec.nComp = s.ReadU8();
-				rapport.rowsTotal = dec.h;
+				outReport.rowsTotal = dec.h;
 
 				// 12 bits par couleur : non géré (l'image sortait brouillée). Une longueur qui ne va pas avec le nombre de
 				// composantes : en-tête faux.
@@ -1358,10 +1359,10 @@ namespace nkentseu {
 						dec.comps[i].vSamp = 1;
 				}
 				if (options.maxPixels > 0 && uint64(dec.w) * uint64(dec.h) > options.maxPixels) {
-					rapport.tooLarge = true;
+					outReport.tooLarge = true;
 					return NkImage();
 				}
-				if (!jVerifierCadre(dec, hMax, vMax)) // calcule aussi hMax et vMax
+				if (!jCheckFrame(dec, hMax, vMax)) // calcule aussi hMax et vMax
 					return NkImage();
 				dec.valid = true;
 
@@ -1475,17 +1476,17 @@ namespace nkentseu {
 				if (dec.progressive) {
 					// Un progressif honnête tient en une douzaine de balayages ; un fichier fabriqué pour nuire en
 					// empile des milliers sur une grande image et fige l'application.
-					if (++nBalayages > 500) {
-						balayageAbime = true;
+					if (++nScans > 500) {
+						damagedScan = true;
 						break;
 					}
 					JProgScan sc;
 					// (15/12/2026, unkeny-photo-2) Les bornes du spectre n'étaient pas vérifiées : Ss ou Se jusqu'à 255
 					// lisait au-delà de la table du zigzag, et un décalage jusqu'à 15 débordait. Un balayage au mauvais
 					// en-tête est sauté : ce que les autres ont donné reste bon.
-					if (!jLireBalayage(s, segLen, dec, sc) || sc.specStart > 63 || sc.specEnd > 63 ||
+					if (!jReadScan(s, segLen, dec, sc) || sc.specStart > 63 || sc.specEnd > 63 ||
 						sc.specStart > sc.specEnd || sc.succHigh > 13 || sc.succLow > 13) {
-						balayageAbime = true;
+						damagedScan = true;
 						s.Seek(segEnd);
 						continue;
 					}
@@ -1493,14 +1494,14 @@ namespace nkentseu {
 					// Décode le scan dans les buffers de coefficients
 					const usize bStart = s.Tell();
 					const usize used = jProgDecodeScan(data + bStart, size - bStart, dec, sc);
-					balayageAbime = balayageAbime || sc.abime;
+					damagedScan = damagedScan || sc.damaged;
 					if (sc.specStart == 0 && sc.succHigh == 0) {
 						for (int32 i = 0; i < sc.scanN; ++i)
 							dcLu[sc.order[i]] = true;
 						// Une ligne est « lue » quand sa luminance a reçu son premier balayage ; les suivants affinent.
 						if (sc.order[0] == 0) {
-							const int32 lignes = sc.rangees * 8 * (sc.scanN == 1 ? 1 : vMax);
-							rapport.rowsRead = (lignes < dec.h) ? lignes : dec.h;
+							const int32 lines = sc.rows * 8 * (sc.scanN == 1 ? 1 : vMax);
+							outReport.rowsRead = (lines < dec.h) ? lines : dec.h;
 						}
 					}
 					// Repositionne le flux après les données entropiques de ce scan
@@ -1511,8 +1512,8 @@ namespace nkentseu {
 				// Lecture de l'en-tête SOS (spectre et approximation : 0/63/0 en baseline, ignorés).
 				// (15/12/2026) Un baseline en plusieurs balayages (une composante à la fois) était lu comme s'il était
 				// entrelacé : image brouillée. Il n'est pas géré, donc refusé.
-				JProgScan entete;
-				if (!jLireBalayage(s, segLen, dec, entete) || entete.scanN != dec.nComp) {
+				JProgScan header;
+				if (!jReadScan(s, segLen, dec, header) || header.scanN != dec.nComp) {
 					jCleanup(dec);
 					return NkImage();
 				}
@@ -1549,10 +1550,10 @@ namespace nkentseu {
 				const usize bStart = s.Tell();
 				JBits br;
 				br.Init(data + bStart, size - bStart);
-				int32 restants = dec.restartInterval; // MCU à lire avant la prochaine marque de reprise (DRI)
+				int32 remaining = dec.restartInterval; // MCU à lire avant la prochaine marque de reprise (DRI)
 
 				// ─── Décodage MCU par MCU ────────────────────────────────────
-				int32 rangees = 0; // rangées de MCU lues en entier
+				int32 rows = 0; // rangées de MCU lues en entier
 				for (int32 mr = 0; mr < mRows && !br.err; ++mr) {
 					for (int32 mc = 0; mc < mCols && !br.err; ++mc) {
 						// BUG H CORRIGÉ : gestion des RST markers
@@ -1561,27 +1562,27 @@ namespace nkentseu {
 						// des blocs de l'intervalle attendent encore dans son tampon. Repartir dès qu'elle est vue jetait
 						// ces blocs et brouillait la suite de l'image. C'est le COMPTE de l'intervalle (DRI) qui dit quand
 						// repartir, comme dans le chemin progressif ; sans DRI, la marque seule reste le signal.
-						bool repartir = false;
+						bool distribute = false;
 						if (dec.restartInterval > 0) {
-							if (restants == 0) {
+							if (remaining == 0) {
 								if (br.cnt < 24 && !br.noMore)
 									br.Grow();
 								if (!jIsRestart(br.marker)) {
 									br.err = true; // marque attendue, absente : la suite ne se lit pas
 									break;
 								}
-								repartir = true;
-								restants = dec.restartInterval;
+								distribute = true;
+								remaining = dec.restartInterval;
 							}
-							--restants;
+							--remaining;
 						} else {
-							repartir = br.noMore && br.marker >= 0xD0 && br.marker <= 0xD7;
+							distribute = br.noMore && br.marker >= 0xD0 && br.marker <= 0xD7;
 						}
-						if (repartir) {
+						if (distribute) {
 							// Réinitialise les predicteurs DC et le bitreader
 							for (int32 ci = 0; ci < nC && ci < 4; ++ci)
 								dec.comps[ci].dcPred = 0;
-							br.Repartir();
+							br.Distribute();
 						}
 
 						for (int32 ci = 0; ci < nC && ci < 4 && !br.err; ++ci) {
@@ -1602,7 +1603,7 @@ namespace nkentseu {
 										br.err = true;
 										break;
 									}
-									if (!jAjouterDC(comp, br.ExtendReceive(dcs))) {
+									if (!jAddDC(comp, br.ExtendReceive(dcs))) {
 										br.err = true;
 										break;
 									}
@@ -1641,7 +1642,7 @@ namespace nkentseu {
 									}
 									// Un bloc fait de bits inventés (fichier coupé) ne s'écrit pas : le reste de l'image garde
 									// son fond, au lieu d'un bloc de hasard.
-									if (br.Depasse())
+									if (br.Exceeds())
 										br.err = true;
 									if (br.err)
 										break;
@@ -1669,13 +1670,13 @@ namespace nkentseu {
 						}
 					}
 					if (!br.err)
-						rangees = mr + 1;
+						rows = mr + 1;
 				}
 
 				// Ce qui a été lu, et si le fichier va jusqu'à sa marque de fin.
-				balayageAbime = br.err || br.ResteDesDonnees();
-				rapport.rowsRead = (rangees * mBH < h) ? rangees * mBH : h;
-				rapport.endFound = jMarqueDeFin(data, size, bStart + br.NextMarkerPos());
+				damagedScan = br.err || br.RemainingData();
+				outReport.rowsRead = (rows * mBH < h) ? rows * mBH : h;
+				outReport.endFound = jEndMarker(data, size, bStart + br.NextMarkerPos());
 
 				// ─── Reconstruction de l'image finale ───────────────────────
 				// (15/12/2026, unkeny-photo-2) Le calcul de jReconstruct était recopié ici en entier ; le baseline et le
@@ -1694,13 +1695,13 @@ namespace nkentseu {
 			result = jReconstruct(dec, hMax, vMax);
 		for (int32 i = 0; dec.progressive && i < dec.nComp; ++i)
 			if (!dcLu[i])
-				balayageAbime = true; // une composante n'a jamais reçu son premier balayage
+				damagedScan = true; // une composante n'a jamais reçu son premier balayage
 		jCleanup(dec);
 
 		// ─── Correction d'orientation EXIF ──────────────────────────────
 		// (15/12/2026) Le même calcul était écrit deux fois, dont une sans les cas 5 à 8. C'est un CHOIX de l'appelant.
-		rapport.orientation = (exifOri >= 1 && exifOri <= 8) ? exifOri : 1;
-		rapport.damaged = !result.IsValid() || balayageAbime || !rapport.endFound;
+		outReport.orientation = (exifOri >= 1 && exifOri <= 8) ? exifOri : 1;
+		outReport.damaged = !result.IsValid() || damagedScan || !outReport.endFound;
 		if (options.applyOrientation)
 			jApplyExif(result, exifOri);
 		return result;
@@ -1960,7 +1961,7 @@ namespace nkentseu {
 	// ═══════════════════════════════════════════════════════════════════════════
 	// NkJPEGCodec::Encode
 	// Produit un JFIF baseline valide avec chrominance 4:2:0 (YCbCr)
-	// ou niveaux de gris si l'image source est NK_GRAY8.
+	// ou niveaux de gris si l'image source est NK_ImagePixelFormat_Gray_8.
 	// ═══════════════════════════════════════════════════════════════════════════
 	bool NkJPEGCodec::Encode(const NkImage &img, uint8 *&out, usize &outSize, int32 quality) noexcept {
 		if (!img.IsValid())
@@ -1970,8 +1971,8 @@ namespace nkentseu {
 		// libère ses pixels toute seule ; `src` n'est qu'une vue non-possédante.
 		const NkImage *src = &img;
 		NkImage conv;
-		if (img.Format() != NkImagePixelFormat::NK_RGB24 && img.Format() != NkImagePixelFormat::NK_GRAY8) {
-			conv = img.Convert(NkImagePixelFormat::NK_RGB24);
+		if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_8) {
+			conv = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!conv.IsValid())
 				return false;
 			src = &conv;

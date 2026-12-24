@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================================
 // Sandbox/src/main9.cpp
 // Combined example:

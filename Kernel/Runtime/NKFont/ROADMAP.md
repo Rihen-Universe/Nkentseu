@@ -151,7 +151,7 @@ python3 Tools/EmbedFont.py Resources/Fonts/DroidSans.ttf DroidSans
 
 # 4. Ajoutez dans sRegistry[]
 { "DroidSans", sDroidSansCompressedData, sDroidSansCompressedSize,
-  sDroidSansOriginalSize, NkFontKind::Vector, 0.f, "Apache 2.0" },
+  sDroidSansOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "Apache 2.0" },
 
 # 5. Décommentez dans NkEmbeddedFontId (NkFontEmbedded.h)
 DroidSans = 2,

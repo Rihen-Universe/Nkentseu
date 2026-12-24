@@ -5,7 +5,7 @@
 //   Lancer de rayon EXACT contre chaque forme 2D (boite orientee, capsule,
 //   segment, triangle, polygone convexe, chaine). Avant ce fichier, le seul
 //   rayon 2D exact etait celui du cercle : toute autre forme etait touchee sur
-//   sa boite ENGLOBANTE (NkWorld::Raycast2D, garde sous le nom Raycast2DBoites).
+//   sa boite ENGLOBANTE (NkWorld::Raycast2D, garde sous le nom Raycast2DBoxes).
 //
 // Caracteristiques :
 //   - Fonctions libres, en-tete seul, zero STL, zero allocation.
@@ -22,9 +22,19 @@
 //   - Plaques (« slabs ») dans le repere local pour la boite orientee
 //   - Capsule = rectangle du segment + deux cercles, plus petit t retenu
 //
-// Auteur   : Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
+
+/**
+ * @file NkColRay2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Rayons 2D exacts contre chaque forme 2D (boîte orientée, capsule, segment, triangle, polygone, ligne brisée).
+ * @ingroup CollisionModule
+ */
 
 #pragma once
 
@@ -36,28 +46,36 @@
 namespace nkentseu {
 	namespace collision {
 
-		/// Rayon contre un polygone convexe donne par ses sommets (z ignore),
-		/// dans n'importe quel sens de parcours.
+		/**
+		 * @brief Rayon 2D contre un polygone convexe donné par ses sommets (Cyrus et Beck).
+		 * @param ray Le rayon (direction unitaire).
+		 * @param v Les sommets, dans n'importe quel sens de parcours (z ignoré).
+		 * @param n Le nombre de sommets, 3 au moins.
+		 * @param hit Reçoit la distance, le point et la normale sortante de l'arête d'entrée ;
+		 *        inchangé si le rayon rate.
+		 * @return true si le rayon touche le polygone entre 0 et ray.maxT ; false si v est nul ou n < 3.
+		 * @note Un rayon qui part DANS le polygone le touche à t = 0, normale opposée au rayon.
+		 */
 		inline bool NkRayPolygon2D(const NkRay2D &ray, const NkVec2f *v, uint32 n, NkRayHit2D &hit) noexcept {
 			if (v == nullptr || n < 3u) {
 				return false;
 			}
-			float32 aire = 0.f;
+			float32 signedArea = 0.f;
 			for (uint32 i = 0; i < n; ++i) {
 				const NkVec2f &a = v[i];
 				const NkVec2f &b = v[(i + 1u) % n];
-				aire += a.x * b.y - a.y * b.x;
+				signedArea += a.x * b.y - a.y * b.x;
 			}
 			// Sens horaire : la normale sortante est de l'autre cote de l'arete.
-			const float32 sens = aire < 0.f ? -1.f : 1.f;
-			float32 tEntree = 0.f;
-			float32 tSortie = ray.maxT;
-			NkVec2f normale(-ray.dir.x, -ray.dir.y);
+			const float32 winding = signedArea < 0.f ? -1.f : 1.f;
+			float32 tEnter = 0.f;
+			float32 tExit = ray.maxT;
+			NkVec2f enterNormal(-ray.dir.x, -ray.dir.y);
 			for (uint32 i = 0; i < n; ++i) {
 				const NkVec2f &a = v[i];
 				const NkVec2f &b = v[(i + 1u) % n];
 				const NkVec2f e = b - a;
-				NkVec2f nrm(e.y * sens, -e.x * sens);
+				NkVec2f nrm(e.y * winding, -e.x * winding);
 				const float32 l = NkLen(nrm);
 				if (l < 1.0e-12f) {
 					continue; // arete degeneree
@@ -74,28 +92,38 @@ namespace nkentseu {
 				}
 				const float32 t = num / den;
 				if (den < 0.f) {
-					if (t > tEntree) {
-						tEntree = t;
-						normale = nrm;
+					if (t > tEnter) {
+						tEnter = t;
+						enterNormal = nrm;
 					}
-				} else if (t < tSortie) {
-					tSortie = t;
+				} else if (t < tExit) {
+					tExit = t;
 				}
-				if (tEntree > tSortie) {
+				if (tEnter > tExit) {
 					return false;
 				}
 			}
-			if (tEntree > ray.maxT) {
+			if (tEnter > ray.maxT) {
 				return false;
 			}
 			hit.hit = true;
-			hit.t = tEntree;
-			hit.point = ray.origin + ray.dir * tEntree;
-			hit.normal = normale;
+			hit.t = tEnter;
+			hit.point = ray.origin + ray.dir * tEnter;
+			hit.normal = enterNormal;
 			return true;
 		}
 
-		/// Boite orientee : centre, demi-extents, angle (radians).
+		/**
+		 * @brief Rayon 2D contre une boîte orientée (plaques dans le repère de la boîte).
+		 * @param ray Le rayon (direction unitaire).
+		 * @param c Le centre de la boîte.
+		 * @param h Les demi-côtés de la boîte.
+		 * @param angle La rotation de la boîte, en radians.
+		 * @param hit Reçoit la distance, le point et la normale sortante de la face d'entrée ;
+		 *        inchangé si le rayon rate.
+		 * @return true si le rayon touche la boîte entre 0 et ray.maxT.
+		 * @note Un rayon qui part DANS la boîte la touche à t = 0, normale opposée au rayon.
+		 */
 		inline bool NkRayOBB2D(const NkRay2D &ray, const NkVec2f &c, const NkVec2f &h, float32 angle, NkRayHit2D &hit) noexcept {
 			const float32 co = math::NkCos(angle);
 			const float32 si = math::NkSin(angle);
@@ -119,16 +147,16 @@ namespace nkentseu {
 				const float32 inv = 1.f / di;
 				float32 t1 = (-hi - oi) * inv;
 				float32 t2 = (hi - oi) * inv;
-				float32 signe = -1.f; // on entre par la face NEGATIVE
+				float32 faceSign = -1.f; // on entre par la face NEGATIVE
 				if (t1 > t2) {
 					const float32 t = t1;
 					t1 = t2;
 					t2 = t;
-					signe = 1.f;
+					faceSign = 1.f;
 				}
 				if (t1 > tmin) {
 					tmin = t1;
-					nl = i == 0 ? NkVec2f(signe, 0.f) : NkVec2f(0.f, signe);
+					nl = i == 0 ? NkVec2f(faceSign, 0.f) : NkVec2f(0.f, faceSign);
 				}
 				if (t2 < tmax) {
 					tmax = t2;
@@ -144,7 +172,15 @@ namespace nkentseu {
 			return true;
 		}
 
-		/// Segment d'epaisseur nulle : la normale regarde l'origine du rayon.
+		/**
+		 * @brief Rayon 2D contre un segment d'épaisseur nulle.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param a La première extrémité du segment.
+		 * @param b La seconde extrémité du segment.
+		 * @param hit Reçoit la distance, le point et la normale tournée vers l'origine du rayon ;
+		 *        inchangé si le rayon rate.
+		 * @return true si le rayon coupe le segment entre 0 et ray.maxT ; false s'il lui est parallèle.
+		 */
 		inline bool NkRaySegment2D(const NkRay2D &ray, const NkVec2f &a, const NkVec2f &b, NkRayHit2D &hit) noexcept {
 			const NkVec2f s = b - a;
 			const float32 den = ray.dir.x * s.y - ray.dir.y * s.x;
@@ -170,65 +206,81 @@ namespace nkentseu {
 			return true;
 		}
 
-		/// Capsule : segment [a, b] gonfle de r.
+		/**
+		 * @brief Rayon 2D contre une capsule : le rectangle du segment et deux cercles, le plus petit t.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param a La première extrémité du segment.
+		 * @param b La seconde extrémité du segment.
+		 * @param r Le rayon de la capsule.
+		 * @param hit Reçoit la distance, le point et la normale sortante ; inchangé si le rayon rate.
+		 * @return true si le rayon touche la capsule entre 0 et ray.maxT.
+		 * @note Un rayon qui part dans un des deux arrondis la touche à t = 0, normale opposée au rayon.
+		 */
 		inline bool NkRayCapsule2D(const NkRay2D &ray, const NkVec2f &a, const NkVec2f &b, float32 r, NkRayHit2D &hit) noexcept {
-			bool trouve = false;
-			NkRayHit2D meilleur;
-			meilleur.t = ray.maxT;
+			bool found = false;
+			NkRayHit2D best;
+			best.t = ray.maxT;
 			const NkVec2f ab = b - a;
 			const float32 l = NkLen(ab);
 			if (l > 1.0e-9f) {
 				const float32 angle = math::NkAtan2(ab.y, ab.x);
 				NkRayHit2D h;
-				if (NkRayOBB2D(ray, (a + b) * 0.5f, NkVec2f(l * 0.5f, r), angle, h) && h.t <= meilleur.t) {
+				if (NkRayOBB2D(ray, (a + b) * 0.5f, NkVec2f(l * 0.5f, r), angle, h) && h.t <= best.t) {
 					// Le rectangle ne compte que par ses FLANCS : un coin du rectangle
 					// est dans l'arrondi, que les cercles traitent exactement.
 					const float32 u = (h.point - a).Dot(ab) / (l * l);
 					if (u >= 0.f && u <= 1.f) {
-						meilleur = h;
-						trouve = true;
+						best = h;
+						found = true;
 					}
 				}
 			}
-			const NkVec2f bouts[2] = {a, b};
+			const NkVec2f ends[2] = {a, b};
 			for (int32 k = 0; k < 2; ++k) {
 				NkRayHit2D h;
 				// Depart DANS le cercle : NkRayCircle2D rend la sortie, pas le choc.
-				const NkVec2f d = ray.origin - bouts[k];
+				const NkVec2f d = ray.origin - ends[k];
 				if (d.Dot(d) <= r * r) {
 					h.hit = true;
 					h.t = 0.f;
 					h.point = ray.origin;
 					h.normal = NkVec2f(-ray.dir.x, -ray.dir.y);
-					meilleur = h;
-					trouve = true;
+					best = h;
+					found = true;
 					continue;
 				}
-				if (NkRayCircle2D(ray, bouts[k], r, h) && h.t < meilleur.t) {
-					meilleur = h;
-					trouve = true;
+				if (NkRayCircle2D(ray, ends[k], r, h) && h.t < best.t) {
+					best = h;
+					found = true;
 				}
 			}
-			if (trouve) {
-				hit = meilleur;
+			if (found) {
+				hit = best;
 			}
-			return trouve;
+			return found;
 		}
 
-		/// Rayon contre UNE forme 2D quelconque. Les formes sans surface (point)
-		/// ou composees (compound 2D) rendent false : l'appelant decide.
+		/**
+		 * @brief Rayon 2D contre UNE forme 2D quelconque, selon son type.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param s La forme : cercle, boîte, segment, capsule, triangle, polygone ou ligne brisée.
+		 * @param hit Reçoit la distance, le point et la normale ; inchangé si le rayon rate.
+		 * @return true si le rayon touche la forme entre 0 et ray.maxT. Le point, la forme composée et
+		 *         les types 3D rendent false : l'appelant décide.
+		 * @note Les polygones de plus de 16 sommets sont lus sur leurs 16 premiers.
+		 */
 		inline bool NkRayShape2D(const NkRay2D &ray, const NkShape &s, NkRayHit2D &hit) noexcept {
 			switch (s.type) {
-				case NkShapeType::NK_CIRCLE2D:
+				case NkShapeType::NK_ShapeType_Circle_2D:
 					return NkRayCircle2D(ray, NkVec2f(s.p0.x, s.p0.y), s.radius, hit);
-				case NkShapeType::NK_BOX2D:
+				case NkShapeType::NK_ShapeType_Box_2D:
 					return NkRayOBB2D(ray, NkVec2f(s.p0.x, s.p0.y), NkVec2f(s.p1.x, s.p1.y), s.rotation, hit);
-				case NkShapeType::NK_SEGMENT2D:
+				case NkShapeType::NK_ShapeType_Segment_2D:
 					return NkRaySegment2D(ray, NkVec2f(s.p0.x, s.p0.y), NkVec2f(s.p1.x, s.p1.y), hit);
-				case NkShapeType::NK_CAPSULE2D:
+				case NkShapeType::NK_ShapeType_Capsule_2D:
 					return NkRayCapsule2D(ray, NkVec2f(s.p0.x, s.p0.y), NkVec2f(s.p1.x, s.p1.y), s.radius, hit);
-				case NkShapeType::NK_TRIANGLE2D:
-				case NkShapeType::NK_POLYGON2D: {
+				case NkShapeType::NK_ShapeType_Triangle_2D:
+				case NkShapeType::NK_ShapeType_Polygon_2D: {
 					if (s.verts == nullptr || s.vertCount < 3u) {
 						return false;
 					}
@@ -240,22 +292,22 @@ namespace nkentseu {
 					}
 					return NkRayPolygon2D(ray, v, n, hit);
 				}
-				case NkShapeType::NK_CHAIN2D: {
-					bool trouve = false;
-					NkRayHit2D meilleur;
-					meilleur.t = ray.maxT;
+				case NkShapeType::NK_ShapeType_Chain_2D: {
+					bool found = false;
+					NkRayHit2D best;
+					best.t = ray.maxT;
 					for (uint32 i = 0; s.verts != nullptr && i + 1u < s.vertCount; ++i) {
 						NkRayHit2D h;
 						if (NkRaySegment2D(ray, NkVec2f(s.verts[i].x, s.verts[i].y), NkVec2f(s.verts[i + 1u].x, s.verts[i + 1u].y), h) &&
-							h.t < meilleur.t) {
-							meilleur = h;
-							trouve = true;
+							h.t < best.t) {
+							best = h;
+							found = true;
 						}
 					}
-					if (trouve) {
-						hit = meilleur;
+					if (found) {
+						hit = best;
 					}
-					return trouve;
+					return found;
 				}
 				default:
 					return false;

@@ -1,9 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_reflect_objcontainer.cpp
 // =============================================================================
 // Finition Phase 3 (report) : conteneurs d'OBJETS reflechis.
 //   - NkArchive::SetObjectArray (ajoute en complement de GetObjectArray).
-//   - NkReflectSerializer : une propriete NkVector<SousObjet NK_CLASS> est
+//   - NkReflectSerializer : une propriete NkVector<SousObjet NK_TypeCategory_Class> est
 //     serialisee en object-array (chaque element = sous-objet recursif) et
 //     re-desserialisee a l'identique.
 //

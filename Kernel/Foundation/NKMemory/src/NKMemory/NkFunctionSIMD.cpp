@@ -9,7 +9,7 @@
 //  - Tables statiques initialisées lazy (thread-safe)
 //  - Zéro duplication : délégation à NkUtils.h pour fallback
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Propriétaire - All Rights Reserved (see LICENSE)
 // =============================================================================

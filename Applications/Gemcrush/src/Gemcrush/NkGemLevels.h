@@ -24,7 +24,7 @@
 //              Le jour où des niveaux dessinés à la main arrivent, ils
 //              remplacent NkMakeLevel() sans toucher au reste.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

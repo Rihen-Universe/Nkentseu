@@ -18,10 +18,18 @@
 //  - Utilise NKPlatform/NkEndianness.h pour détection endianness
 //  - Compatible avec NKCore/Assert/NkAssert.h pour validations debug
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+
+/**
+ * @file NkPlatform.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Ce que l'on sait de la machine à l'exécution (NkPlatformInfo) et des utilitaires système portables.
+ * @ingroup CoreModule
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkPlatform.md
+ */
 
 #pragma once
 
@@ -164,14 +172,14 @@ namespace nkentseu {
 		 *
 		 * @note
 		 *   - Toutes les enum sont basées sur nk_uint8 pour compacité
-		 *   - NK_UNKNOWN = 0 permet l'initialisation par défaut sécurisée
+		 *   - La valeur « Unknown » (ou « None ») vaut 0 : elle permet l'initialisation par défaut sécurisée
 		 *   - Les valeurs sont stables pour sérialisation/configuration
 		 *
 		 * @example
 		 * @code
 		 * // Vérification de plateforme pour code spécifique
 		 * auto platform = nkentseu::platform::NkGetPlatformInfo()->platform;
-		 * if (platform == nkentseu::platform::NkPlatformType::NK_WINDOWS) {
+		 * if (platform == nkentseu::platform::NkPlatformType::NK_PlatformType_Windows) {
 		 *     // Code Windows-specific
 		 * }
 		 *
@@ -202,29 +210,29 @@ namespace nkentseu {
 		 *
 		 * @note
 		 *   - Les variantes BSD sont listées séparément pour précision
-		 *   - NK_WSL permet de détecter Windows Subsystem for Linux
-		 *   - NK_EMSCRIPTEN couvre WebAssembly/Emscripten
+		 *   - NK_PlatformType_Wsl permet de détecter Windows Subsystem for Linux
+		 *   - NK_PlatformType_Emscripten couvre WebAssembly/Emscripten
 		 */
 		enum class NkPlatformType : nk_uint8 {
-			NK_UNKNOWN = 0,		///< Plateforme non reconnue
-			NK_WINDOWS,			///< Windows (NT kernel)
-			NK_LINUX,			///< Linux (glibc/musl)
-			NK_BSD,				///< BSD générique (fallback)
-			NK_MACOS,			///< macOS (Darwin)
-			NK_IOS,				///< iOS (Apple mobile)
-			NK_ANDROID,			///< Android (Linux-based)
-			NK_HARMONYOS,		///< HarmonyOS (Huawei)
-			NK_NINTENDO_SWITCH, ///< Nintendo Switch
-			NK_NINTENDO_DS,		///< Nintendo DS/3DS family
-			NK_PSP,				///< PlayStation Portable
-			NK_EMSCRIPTEN,		///< WebAssembly via Emscripten
-			NK_WSL,				///< Windows Subsystem for Linux
-			NK_WATCHOS,			///< watchOS (Apple wearable)
-			NK_TVOS,			///< tvOS (Apple TV)
-			NK_FREEBSD,			///< FreeBSD
-			NK_NETBSD,			///< NetBSD
-			NK_OPENBSD,			///< OpenBSD
-			NK_DRAGONFLYBSD		///< DragonFly BSD
+			NK_PlatformType_Unknown = 0,		///< Plateforme non reconnue
+			NK_PlatformType_Windows,			///< Windows (NT kernel)
+			NK_PlatformType_Linux,			///< Linux (glibc/musl)
+			NK_PlatformType_Bsd,				///< BSD générique (fallback)
+			NK_PlatformType_macOS,			///< macOS (Darwin)
+			NK_PlatformType_iOS,				///< iOS (Apple mobile)
+			NK_PlatformType_Android,			///< Android (Linux-based)
+			NK_PlatformType_Harmonyos,		///< HarmonyOS (Huawei)
+			NK_PlatformType_Nintendo_Switch, ///< Nintendo Switch
+			NK_PlatformType_Nintendo_Ds,		///< Nintendo DS/3DS family
+			NK_PlatformType_Psp,				///< PlayStation Portable
+			NK_PlatformType_Emscripten,		///< WebAssembly via Emscripten
+			NK_PlatformType_Wsl,				///< Windows Subsystem for Linux
+			NK_PlatformType_watchOS,			///< watchOS (Apple wearable)
+			NK_PlatformType_tvOS,			///< tvOS (Apple TV)
+			NK_PlatformType_Freebsd,			///< FreeBSD
+			NK_PlatformType_Netbsd,			///< NetBSD
+			NK_PlatformType_Openbsd,			///< OpenBSD
+			NK_PlatformType_Dragonflybsd		///< DragonFly BSD
 		};
 
 		/**
@@ -237,23 +245,23 @@ namespace nkentseu {
 		 * l'adaptation des algorithmes.
 		 *
 		 * @note
-		 *   - NK_X86 = 32-bit x86, NK_X64 = 64-bit x86-64
-		 *   - NK_ARM32/NK_ARM64 couvrent les variantes ARMv7/AArch64
-		 *   - NK_WASM pour WebAssembly (architecture virtuelle)
+		 *   - NK_ArchitectureType_X86 = 32-bit x86, NK_ArchitectureType_X64 = 64-bit x86-64
+		 *   - NK_ArchitectureType_ARM32/NK_ArchitectureType_ARM64 couvrent les variantes ARMv7/AArch64
+		 *   - NK_ArchitectureType_WASM pour WebAssembly (architecture virtuelle)
 		 */
 		enum class NkArchitectureType : nk_uint8 {
-			NK_UNKNOWN = 0, ///< Architecture non reconnue
-			NK_X86,			///< x86 32-bit (IA-32)
-			NK_X64,			///< x86-64 64-bit (AMD64/Intel 64)
-			NK_ARM32,		///< ARM 32-bit (ARMv7, etc.)
-			NK_ARM64,		///< ARM 64-bit (AArch64)
-			NK_MIPS,		///< MIPS (embarqué/legacy)
-			NK_RISCV32,		///< RISC-V 32-bit
-			NK_RISCV64,		///< RISC-V 64-bit
-			NK_PPC32,		///< PowerPC 32-bit
-			NK_PPC64,		///< PowerPC 64-bit
-			NK_WASM,		///< WebAssembly (virtuel)
-			NK_ARM9			///< ARM9 (legacy embarqué)
+			NK_ArchitectureType_Unknown = 0, ///< Architecture non reconnue
+			NK_ArchitectureType_X86,			///< x86 32-bit (IA-32)
+			NK_ArchitectureType_X64,			///< x86-64 64-bit (AMD64/Intel 64)
+			NK_ArchitectureType_ARM32,		///< ARM 32-bit (ARMv7, etc.)
+			NK_ArchitectureType_ARM64,		///< ARM 64-bit (AArch64)
+			NK_ArchitectureType_Mips,		///< MIPS (embarqué/legacy)
+			NK_ArchitectureType_Riscv_32,		///< RISC-V 32-bit
+			NK_ArchitectureType_Riscv_64,		///< RISC-V 64-bit
+			NK_ArchitectureType_Ppc_32,		///< PowerPC 32-bit
+			NK_ArchitectureType_Ppc_64,		///< PowerPC 64-bit
+			NK_ArchitectureType_WASM,		///< WebAssembly (virtuel)
+			NK_ArchitectureType_ARM9			///< ARM9 (legacy embarqué)
 		};
 
 		/**
@@ -265,19 +273,19 @@ namespace nkentseu {
 		 * l'intégration graphique et la gestion des événements.
 		 *
 		 * @note
-		 *   - NK_NONE : environnement headless ou console
-		 *   - NK_COCOA : système natif macOS (AppKit)
-		 *   - NK_XCB/XLIB : variantes de l'API X11
+		 *   - NK_DisplayType_None : environnement headless ou console
+		 *   - NK_DisplayType_Cocoa : système natif macOS (AppKit)
+		 *   - NK_DisplayType_XCB/NK_DisplayType_Xlib : variantes de l'API X11
 		 */
 		enum class NkDisplayType : nk_uint8 {
-			NK_NONE = 0,   ///< Pas de système d'affichage (headless)
-			NK_WIN32,	   ///< Win32 API (Windows)
-			NK_COCOA,	   ///< Cocoa/AppKit (macOS)
-			NK_ANDROID,	   ///< Android Surface/WindowManager
-			NK_HARMONY_OS, ///< HarmonyOS windowing
-			NK_WAYLAND,	   ///< Wayland (Linux moderne)
-			NK_XCB,		   ///< XCB (X11 low-level)
-			NK_XLIB		   ///< Xlib (X11 traditional)
+			NK_DisplayType_None = 0,   ///< Pas de système d'affichage (headless)
+			NK_DisplayType_Win_32,	   ///< Win32 API (Windows)
+			NK_DisplayType_Cocoa,	   ///< Cocoa/AppKit (macOS)
+			NK_DisplayType_Android,	   ///< Android Surface/WindowManager
+			NK_DisplayType_Harmony_OS, ///< HarmonyOS windowing
+			NK_DisplayType_Wayland,	   ///< Wayland (Linux moderne)
+			NK_DisplayType_XCB,		   ///< XCB (X11 low-level)
+			NK_DisplayType_Xlib		   ///< Xlib (X11 traditional)
 		};
 
 		/**
@@ -289,17 +297,17 @@ namespace nkentseu {
 		 * Utilisé pour le routing vers l'implémentation appropriée.
 		 *
 		 * @note
-		 *   - NK_NONE : mode software ou non-initialisé
-		 *   - NK_SOFTWARE : rasterisation logicielle (fallback)
+		 *   - NK_GraphicsAPI_None : mode software ou non-initialisé
+		 *   - NK_GraphicsAPI_Software : rasterisation logicielle (fallback)
 		 *   - Les autres valeurs correspondent aux APIs hardware
 		 */
 		enum class NkGraphicsAPI : nk_uint8 {
-			NK_NONE = 0, ///< Aucune API graphique
-			NK_VULKAN,	 ///< Vulkan (cross-platform moderne)
-			NK_METAL,	 ///< Metal (Apple platforms)
-			NK_OPENGL,	 ///< OpenGL (legacy cross-platform)
-			NK_DIRECTX,	 ///< Direct3D (Windows/Xbox)
-			NK_SOFTWARE	 ///< Rasterisation logicielle
+			NK_GraphicsAPI_None = 0, ///< Aucune API graphique
+			NK_GraphicsAPI_Vulkan,	 ///< Vulkan (cross-platform moderne)
+			NK_GraphicsAPI_Metal,	 ///< Metal (Apple platforms)
+			NK_GraphicsAPI_OpenGL,	 ///< OpenGL (legacy cross-platform)
+			NK_GraphicsAPI_Directx,	 ///< Direct3D (Windows/Xbox)
+			NK_GraphicsAPI_Software	 ///< Rasterisation logicielle
 		};
 
 		/** @} */ // End of PlatformTypes
@@ -704,6 +712,10 @@ namespace nkentseu {
 /** @{ */
 
 // Alias C pour la structure C++ (interopérabilité)
+/**
+ * @brief Le nom court, hors de l'espace nkentseu::platform, de la structure NkPlatformInfo.
+ * @note Sert aux fonctions déclarées en C juste après (NKENTSEU_EXTERN_C_BEGIN), qui ne voient pas les espaces de noms.
+ */
 typedef nkentseu::platform::NkPlatformInfo NkPlatformInfo;
 
 // Début des déclarations C (name mangling désactivé)
@@ -1428,291 +1440,6 @@ namespace nkentseu {
 /** @} */ // End of PlatformConvenienceMacros
 
 #endif // NKENTSEU_CORE_NKPLATFORM_H_INCLUDED
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKPLATFORM.H
-// =============================================================================
-// Ce fichier fournit les primitives pour interrogation et adaptation à
-// l'environnement d'exécution multi-plateforme.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Sélection d'algorithme selon les capacités SIMD
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkPlatform.h"
-	#include "NKCore/NkMath.h"
-
-	// Implémentations multiples d'une fonction de produit scalaire
-	float DotProduct_Scalar(const float* a, const float* b, nk_size count);
-	float DotProduct_SSE4(const float* a, const float* b, nk_size count);
-	float DotProduct_AVX2(const float* a, const float* b, nk_size count);
-	float DotProduct_NEON(const float* a, const float* b, nk_size count);
-
-	// Dispatcher automatique au premier appel
-	typedef float (*DotProductFn)(const float*, const float*, nk_size);
-	static DotProductFn sDotProductImpl = nullptr;
-
-	void InitializeDotProduct() {
-		const auto* info = nkentseu::platform::NkGetPlatformInfo();
-
-		// Sélection par ordre de préférence (plus optimisé en premier)
-		if (info->hasAVX2) {
-			sDotProductImpl = DotProduct_AVX2;
-		} else if (info->hasSSE4_2) {
-			sDotProductImpl = DotProduct_SSE4;
-		} else if (info->hasNEON) {
-			sDotProductImpl = DotProduct_NEON;
-		} else {
-			sDotProductImpl = DotProduct_Scalar;  // Fallback universel
-		}
-	}
-
-	float DotProduct(const float* a, const float* b, nk_size count) {
-		if (!sDotProductImpl) {
-			InitializeDotProduct();  // Initialisation lazy thread-safe
-		}
-		return sDotProductImpl(a, b, count);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Allocation mémoire alignée pour SIMD
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkPlatform.h"
-	#include <immintrin.h>  // Pour __m256 (AVX)
-
-	// Structure nécessitant un alignement 32 bytes pour AVX
-	struct alignas(32) SimdBuffer {
-		float data[8];  // 8 floats = 32 bytes = 1 registre AVX
-
-		// Constructeur avec allocation alignée
-		static SimdBuffer* Create() {
-			void* ptr = nkentseu::platform::memory::NkAllocateAligned(
-				sizeof(SimdBuffer),
-				alignof(SimdBuffer)  // 32 bytes
-			);
-			if (!ptr) return nullptr;
-
-			// Construction in-place avec placement new
-			return nkentseu::platform::memory::NkConstructAligned<SimdBuffer>(ptr);
-		}
-
-		// Destruction et libération
-		void Destroy() {
-			nkentseu::platform::memory::NkDestroyAligned(this);
-			nkentseu::platform::memory::NkFreeAligned(this);
-		}
-
-		// Opération AVX exemple
-		void LoadAndAdd(const float* source) {
-			#if defined(__AVX__)
-			__m256 a = _mm256_load_ps(data);      // Requiert alignement 32
-			__m256 b = _mm256_loadu_ps(source);   // unaligned load si nécessaire
-			__m256 result = _mm256_add_ps(a, b);
-			_mm256_store_ps(data, result);         // Requiert alignement 32
-			#else
-			// Fallback scalaire si AVX non disponible
-			for (int i = 0; i < 8; ++i) {
-				data[i] += source[i];
-			}
-			#endif
-		}
-	};
-
-	// Usage
-	void Example2() {
-		SimdBuffer* buffer = SimdBuffer::Create();
-		if (buffer) {
-			float input[8] = {1,2,3,4,5,6,7,8};
-			buffer->LoadAndAdd(input);
-			buffer->Destroy();  // Détruit + libère en une étape
-		}
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Logging avec localisation source automatique
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkPlatform.h"
-	#include "NKCore/NkFoundationLog.h"
-
-	// Macro de logging avec contexte source automatique
-	#define NK_LOG_WITH_LOCATION(level, msg, ...) \
-	do { \
-		auto loc = NkCurrentSourceLocation; \
-		NK_FOUNDATION_LOG_##level( \
-			"[%s:%d] %s: " msg, \
-			loc.FileName(), \
-			loc.Line(), \
-			loc.FunctionName(), \
-			##__VA_ARGS__ \
-		); \
-	} while(0)
-
-	// Usage dans du code applicatif
-	bool ConnectToServer(const char* host, int port) {
-		NK_LOG_WITH_LOCATION(INFO, "Connecting to %s:%d", host, port);
-
-		if (!host || host[0] == '\0') {
-			NK_LOG_WITH_LOCATION(ERROR, "Invalid host parameter");
-			return false;
-		}
-
-		// ... logique de connexion ...
-
-		NK_LOG_WITH_LOCATION(DEBUG, "Connection established");
-		return true;
-	}
-
-	// Output typique :
-	// [network.cpp:42] ConnectToServer: Connecting to example.com:443
-	// [network.cpp:45] ConnectToServer: Connection established
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Adaptation comportement selon type de plateforme
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkPlatform.h"
-	#include "NKCore/NkConfig.h"  // Pour NKENTSEU_IS_DEBUG, etc.
-
-	class ResourceLoader {
-	public:
-		// Chargement adaptatif selon la plateforme
-		bool LoadResource(const char* path) {
-			// Stratégie différente selon le type de plateforme
-			if (nkentseu::platform::NkIsMobile()) {
-				// Mobile : chargement asynchrone pour ne pas bloquer l'UI
-				return LoadResourceAsync(path);
-			} else if (nkentseu::platform::NkIsEmbedded()) {
-				// Embarqué : chargement minimaliste avec fallback
-				return LoadResourceMinimal(path);
-			} else {
-				// Desktop/console : chargement synchrone avec cache
-				return LoadResourceCached(path);
-			}
-		}
-
-		// Ajustement de la qualité selon la mémoire disponible
-		void AdjustQualitySettings() {
-			const auto* info = nkentseu::platform::NkGetPlatformInfo();
-
-			// Seuil de mémoire pour qualité haute
-			constexpr nk_uint64 HIGH_QUALITY_THRESHOLD = 4ULL * 1024 * 1024 * 1024; // 4 GB
-
-			if (info->availableMemory >= HIGH_QUALITY_THRESHOLD) {
-				SetQualityPreset(HIGH);
-				EnableAdvancedEffects();
-			} else if (info->availableMemory >= HIGH_QUALITY_THRESHOLD / 4) {
-				SetQualityPreset(MEDIUM);
-				DisableRayTracing();
-			} else {
-				SetQualityPreset(LOW);
-				DisablePostProcessing();
-			}
-
-			// Ajustement supplémentaire en mode debug pour tests
-			if (NKENTSEU_IS_DEBUG) {
-				EnableDebugOverlays();
-			}
-		}
-
-	private:
-		bool LoadResourceAsync(const char* path);
-		bool LoadResourceMinimal(const char* path);
-		bool LoadResourceCached(const char* path);
-		void SetQualityPreset(QualityLevel level);
-		// ... autres membres ...
-	};
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 5 : Diagnostic système pour rapport de bug
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkPlatform.h"
-	#include <string>
-
-	std::string GenerateSystemReport() {
-		const auto* info = nkentseu::platform::NkGetPlatformInfo();
-		std::string report;
-
-		// En-tête
-		report += "=== Nkentseu System Report ===\n";
-
-		// Informations OS
-		report += "OS: ";
-		report += info->osName;
-		if (info->osVersion) {
-			report += " ";
-			report += info->osVersion;
-		}
-		report += "\n";
-
-		// Informations CPU
-		report += "CPU: ";
-		report += info->archName;
-		report += " (";
-		report += std::to_string(info->cpuCoreCount);
-		report += " cores, ";
-		report += std::to_string(info->cpuThreadCount);
-		report += " threads)\n";
-
-		// Cache
-		report += "Cache: L1=";
-		report += std::to_string(info->cpuL1CacheSize / 1024);
-		report += "KB, L2=";
-		report += std::to_string(info->cpuL2CacheSize / 1024);
-		report += "KB, L3=";
-		report += std::to_string(info->cpuL3CacheSize / (1024*1024));
-		report += "MB\n";
-
-		// Mémoire
-		report += "Memory: ";
-		report += std::to_string(info->totalMemory / (1024*1024));
-		report += "MB total, ";
-		report += std::to_string(info->availableMemory / (1024*1024));
-		report += "MB available\n";
-
-		// SIMD
-		report += "SIMD:";
-		if (info->hasSSE) report += " SSE";
-		if (info->hasSSE2) report += " SSE2";
-		if (info->hasSSE3) report += " SSE3";
-		if (info->hasSSE4_1) report += " SSE4.1";
-		if (info->hasSSE4_2) report += " SSE4.2";
-		if (info->hasAVX) report += " AVX";
-		if (info->hasAVX2) report += " AVX2";
-		if (info->hasAVX512) report += " AVX-512";
-		if (info->hasNEON) report += " NEON";
-		report += "\n";
-
-		// Build info
-		report += "Build: ";
-		report += info->buildType;
-		report += info->isDebugBuild ? " (Debug)" : " (Release)";
-		report += ", ";
-		report += info->isSharedLibrary ? "Shared" : "Static";
-		report += " library\n";
-
-		// Footer
-		report += "==============================\n";
-
-		return report;
-	}
-
-	// Usage : attacher ce rapport aux tickets de bug
-	void ReportCrash(const char* message) {
-		std::string report = GenerateSystemReport();
-		report += "\nError: ";
-		report += message;
-
-		// Envoyer au serveur de collecte de crash ou écrire dans un fichier
-		SaveCrashReport(report);
-	}
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

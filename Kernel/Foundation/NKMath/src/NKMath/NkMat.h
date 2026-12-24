@@ -21,7 +21,7 @@
 //   f = float32, d = float64 (pas de variants entiers pour les matrices)
 //   Exemple : NkMat4f = NkMat4T<float32>
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

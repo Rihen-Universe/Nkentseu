@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCanvasGuiApp.h — coquille NKCanvas + interface NKGui, EN-TETE SEUL
 //
@@ -474,15 +475,15 @@ namespace nkentseu {
 					// (16/12/2026, nkora-ios-2) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran demandent un
 					// atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire graphique sur un telephone.
 					// Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build). Contre-epreuve : atlas-carre.
-					mFontBody.atlas.texHauteurAjustee = mFontTitle.atlas.texHauteurAjustee = mFontSmall.atlas.texHauteurAjustee =
+					mFontBody.atlas.texAdjustedHeight = mFontTitle.atlas.texAdjustedHeight = mFontSmall.atlas.texAdjustedHeight =
 						!MutationPolice("atlas-carre");
 
 					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
 					const float32 k = mEchelleRendu;
-					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * k) ||
-									mFontBody.LoadEmbedded(NkEmbeddedFontId::ProggyClean, bodyPx * k);
-					mFontTitle.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 1.85f * k);
-					mFontSmall.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f * k);
+					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * k) ||
+									mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, bodyPx * k);
+					mFontTitle.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 1.85f * k);
+					mFontSmall.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 0.78f * k);
 
 					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
 					PoserTexteCoupeAuDorsal(); // (03/12/2026, antialiasing-2) avant les televersements

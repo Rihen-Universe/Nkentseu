@@ -307,7 +307,7 @@ static bool g_fontOk = false;
 static const char *g_pngDir = nullptr;
 
 static bool EcrirePng(const NkGuiDrawListRaster &r, const char *chemin) {
-	NkImage img = NkImage::Alloc(r.Largeur(), r.Hauteur(), NkImagePixelFormat::NK_RGBA32);
+	NkImage img = NkImage::Alloc(r.Largeur(), r.Hauteur(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 	if (!img.Pixels())
 		return false;
 	const uint8 *src = r.Pixels();
@@ -1876,7 +1876,7 @@ int main(int argc, char **argv) {
 
 	printf("=== NKGuiInteractTest — le document qui AGIT ===\n");
 	printf("    corpus : %s\n", racine);
-	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::DroidSans, 15.f, false);
+	g_fontOk = g_font.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 15.f, false);
 	printf("    police embarquee : %s\n\n", g_fontOk ? "chargee" : "ABSENTE");
 
 	// =====================================================================

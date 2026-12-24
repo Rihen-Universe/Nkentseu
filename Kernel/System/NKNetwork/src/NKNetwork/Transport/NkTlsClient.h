@@ -6,7 +6,7 @@
 // Pour le RTMPS qu'exige Facebook (le Direct de NKCode), et pour tout client de NKNetwork qui en aura besoin.
 // Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
 // (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
-// Handshake() le dit (NK_NET_PLATFORM_UNSUPPORTED) : rien n'est promis.
+// Handshake() le dit (NK_NetResult_Platform_Unsupported) : rien n'est promis.
 // (23/12/2026, nkora-enligne-16) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
 // NKNetwork est construit avec NK_ENABLE_TLS=1 (il lie alors NKMbedTLS, licence Apache-2.0 retenue). Memes promesses
 // que Schannel : certificat verifie (autorites du systeme et nom d'hote), ou l'epingle ; TLS 1.2 et 1.3. Sans
@@ -14,7 +14,7 @@
 //
 //   NkSocket s;  s.Create(...); s.Connect(adresse);          // le TCP d'abord
 //   NkTlsClient tls;
-//   if (tls.Handshake(s, "live-api-s.facebook.com") != NkNetResult::NK_NET_OK)  tls.LastError() ...
+//   if (tls.Handshake(s, "live-api-s.facebook.com") != NkNetResult::NK_NetResult_OK)  tls.LastError() ...
 //   tls.Send(octets, n);  tls.Recv(tampon, taille, lus);  tls.Close();
 //
 // LE CERTIFICAT DU SERVEUR est verifie par Windows (son magasin de confiance, le nom d'hote attendu, les dates).
@@ -35,6 +35,9 @@
 namespace nkentseu {
 	namespace net {
 
+		/**
+		 * @brief Client TLS au-dessus d'un NkSocket deja connecte : poignee de main, envoi et lecture chiffres.
+		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkTlsClient {
 			public:
 				NkTlsClient() noexcept = default;
@@ -42,57 +45,102 @@ namespace nkentseu {
 				NkTlsClient(const NkTlsClient &) = delete;
 				NkTlsClient &operator=(const NkTlsClient &) = delete;
 
-				/// Vrai la ou ce client sait faire du TLS (Windows : Schannel).
+				/**
+				 * @brief Vrai la ou ce client sait faire du TLS (Windows : Schannel).
+				 * @return vrai si la condition est vraie
+				 */
 				static bool IsSupported() noexcept;
 
-				/// La poignee de main TLS sur `socket` (TCP, connectee, bloquante). `host` : le nom attendu dans le
-				/// certificat (et envoye en SNI). `pinnedDer` / `pinnedSize` : l'epingle (voir l'en-tete), ou nul.
+				/**
+				 * @brief La poignee de main TLS sur `socket` (TCP, connectee, bloquante). `host` : le nom attendu dans le
+				 * certificat (et envoye en SNI). `pinnedDer` / `pinnedSize` : l'epingle (voir l'en-tete), ou nul.
+				 * @param socket le socket connecte, non possede
+				 * @param host le nom du serveur, pour la verification du certificat
+				 * @param pinnedDer le certificat attendu (DER), ou nullptr
+				 * @param pinnedSize la taille du certificat attendu
+				 * @param timeoutMs le delai laisse a chaque lecture, en millisecondes
+				 * @return NK_NetResult_OK si la poignee de main est faite, sinon la cause de l'echec
+				 */
 				[[nodiscard]] NkNetResult Handshake(NkSocket &socket, const char *host,
 													const uint8 *pinnedDer = nullptr, usize pinnedSize = 0,
 													uint32 timeoutMs = 10000) noexcept;
 
-				/// (nkora-enligne-17, 23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne s'arrete pas
-				/// pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms) et rend la main :
-				/// NK_NET_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NET_OK et
-				/// `done` vrai : ouverte ; autre chose : refus (LastError, CertificateRejected). Le premier appel commence ;
-				/// le temps total est borne par l'appelant (NkWebSocketClient : openingMs). Seuls les calculs du TLS et
-				/// l'envoi de ses petits messages (socket bloquante, quelques centaines d'octets) prennent du temps.
+				/**
+				 * @brief (nkora-enligne-17, 23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne s'arrete pas
+				 * pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms) et rend la main :
+				 * NK_NetResult_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NetResult_OK et
+				 * `done` vrai : ouverte ; autre chose : refus (LastError, CertificateRejected). Le premier appel commence ;
+				 * le temps total est borne par l'appelant (NkWebSocketClient : openingMs). Seuls les calculs du TLS et
+				 * l'envoi de ses petits messages (socket bloquante, quelques centaines d'octets) prennent du temps.
+				 * @param socket le socket connecte, non possede
+				 * @param host le nom du serveur, pour la verification du certificat
+				 * @param pinnedDer le certificat attendu (DER), ou nullptr
+				 * @param pinnedSize la taille du certificat attendu
+				 * @param done recoit vrai quand la poignee de main est finie
+				 * @return NK_NetResult_OK tant que le lien tient (la fin se lit dans `done`), sinon la cause du refus
+				 */
 				[[nodiscard]] NkNetResult HandshakeStep(NkSocket &socket, const char *host, const uint8 *pinnedDer,
 														usize pinnedSize, bool &done) noexcept;
 
-				/// Chiffre et envoie TOUT `size` octets.
+				/**
+				 * @brief Chiffre et envoie TOUT `size` octets.
+				 * @param data les octets a envoyer
+				 * @param size le nombre d'octets
+				 * @return NK_NetResult_OK si tout est envoye, sinon la cause de l'echec
+				 */
 				[[nodiscard]] NkNetResult Send(const void *data, uint32 size) noexcept;
 
-				/// Des octets dechiffres : d'abord ceux deja en attente ; sinon UNE lecture de la socket (bloquante :
-				/// l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et NK_NET_OK : un
-				/// enregistrement TLS n'est pas encore entier, rappeler. NK_NET_NOT_CONNECTED : le serveur a ferme.
+				/**
+				 * @brief Des octets dechiffres : d'abord ceux deja en attente ; sinon UNE lecture de la socket (bloquante :
+				 * l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et NK_NetResult_OK : un
+				 * enregistrement TLS n'est pas encore entier, rappeler. NK_NetResult_Not_Connected : le serveur a ferme.
+				 * @param buffer la zone qui recoit
+				 * @param capacity la taille de la zone
+				 * @param outSize recoit le nombre d'octets lus
+				 * @return NK_NetResult_OK (`outSize` peut valoir 0), NK_NetResult_Not_Connected si le serveur a ferme, sinon la cause
+				 */
 				[[nodiscard]] NkNetResult Recv(void *buffer, uint32 capacity, uint32 &outSize) noexcept;
 
-				/// Des octets deja dechiffres (ou des octets chiffres deja recus) attendent : Recv rendra sans attendre
-				/// la socket.
+				/**
+				 * @brief Des octets deja dechiffres (ou des octets chiffres deja recus) attendent : Recv rendra sans attendre
+				 * la socket.
+				 * @return vrai si des octets dechiffres attendent d'etre lus
+				 */
 				bool Pending() const noexcept;
 
-				/// Le close_notify, puis le contexte libere (la socket reste a l'appelant).
+				/**
+				 * @brief Le close_notify, puis le contexte libere (la socket reste a l'appelant).
+				 */
 				void Close() noexcept;
 
+				/**
+				 * @brief Dit si le lien est etabli et utilisable.
+				 * @return vrai si le lien est ouvert
+				 */
 				bool IsOpen() const noexcept {
 					return mOpen;
 				}
 
-				/// Le dernier refus, en clair (« certificat refuse : ... », « poignee de main : ... »).
+				/**
+				 * @brief Le dernier refus, en clair (« certificat refuse : ... », « poignee de main : ... »).
+				 * @return le texte de l'erreur, vide si aucune; valable jusqu'au prochain appel
+				 */
 				const NkString &LastError() const noexcept {
 					return mError;
 				}
 
-				/// Vrai si le dernier refus vient du certificat du serveur (non reconnu, mauvais nom, epingle).
+				/**
+				 * @brief Vrai si le dernier refus vient du certificat du serveur (non reconnu, mauvais nom, epingle).
+				 * @return vrai si le certificat a ete refuse a la derniere poignee de main
+				 */
 				bool CertificateRejected() const noexcept {
 					return mCertRejected;
 				}
 
 				/// Contre-epreuve des bancs (tls-epingle-ignoree) : l'epingle n'est plus comparee.
-				bool mutationEpingleIgnoree = false;
+				bool mutationPinIgnored = false;
 				/// Contre-epreuve des bancs (tls-sans-verification) : sans epingle, AUCUNE verification du certificat.
-				bool mutationSansVerification = false;
+				bool mutationNoVerification = false;
 
 			private:
 				NkSocket *mSocket = nullptr;
@@ -116,10 +164,10 @@ namespace nkentseu {
 #endif
 				bool Fail(const char *what, int32 status, bool cert) noexcept;
 				// (nkora-enligne-17) Les deux moities de la poignee de main, partagees par Handshake (d'un seul tenant,
-				// attente `attenteMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
-				NkNetResult Commencer(NkSocket &socket, const char *host, bool epingle) noexcept;
-				NkNetResult Avancer(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
-									uint32 attenteMs, bool etapes, bool &fini) noexcept;
+				// attente `waitMs` a chaque lecture) et HandshakeStep (par etapes, aucune attente) : un seul code.
+				NkNetResult Begin(NkSocket &socket, const char *host, bool pin) noexcept;
+				NkNetResult Advance(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
+									uint32 waitMs, bool steps, bool &finished) noexcept;
 		};
 
 	} // namespace net

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // Events/NkGameplayEventBus.h — v2 (STL-free public surface)
@@ -34,7 +35,7 @@
  *    • Type-safe grâce aux templates + TypeRegistry pour l'identification
  *    • Deferred pattern (Queue/Drain) pour sécurité pendant l'itération ECS
  *
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
  * @version 2.0
  * @date 2026
  */

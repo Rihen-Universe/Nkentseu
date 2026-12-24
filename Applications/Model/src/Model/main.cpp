@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // main.cpp — Application « Triangle »
 // Démo pédagogique : rendu d'un triangle coloré multi-backend (RHI Nkentseu).

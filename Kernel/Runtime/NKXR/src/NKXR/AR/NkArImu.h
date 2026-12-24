@@ -23,7 +23,7 @@
 //     est un cadeau : elle donne gratuitement la normale du sol, dont la
 //     détection de plans aura besoin.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

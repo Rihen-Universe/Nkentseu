@@ -9,7 +9,7 @@
 // POURQUOI DEUX CHEMINS (2026-10-01)
 //   - http:// (Ollama, LM Studio, llama.cpp server, vLLM sur ce PC ou sur un PC
 //     du reseau) : NkHTTPClient, avec le FLUX ajoute le meme jour
-//     (`NkHTTPRequest::surCorps`). Rien ne sort de la maison.
+//     (`NkHTTPRequest::onBody`). Rien ne sort de la maison.
 //   - https:// (l'API d'Anthropic, un service compatible OpenAI en ligne) :
 //     NkHTTPClient SI le depot a ete construit avec NK_ENABLE_TLS=1. Ce n'est
 //     pas le defaut, et c'est mesure : `NKNetwork.jenga` dit que mbed-TLS a
@@ -220,7 +220,7 @@ namespace nkentseu::converse {
 			http.Configure(cfg);
 			nkentseu::net::NkHTTPRequest r;
 			r.url = rq.url;
-			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTP_POST : nkentseu::net::NkHTTPMethod::NK_HTTP_GET;
+			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Post : nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Get;
 			r.timeoutMs = rq.delaiMs;
 			if (rq.post) {
 				r.body = rq.corps;
@@ -231,7 +231,7 @@ namespace nkentseu::converse {
 				r.AddHeader(rq.entetes[i].cle.CStr(), rq.entetes[i].valeur.CStr());
 			if (flux && *flux != nullptr) {
 				const NkFluxHttpIA *f = flux;
-				r.surCorps = [f](nkentseu::uint32 st, const char *d, nkentseu::uint32 n) { return (*f)(st, d, n); };
+				r.onBody = [f](nkentseu::uint32 st, const char *d, nkentseu::uint32 n) { return (*f)(st, d, n); };
 			}
 			const nkentseu::net::NkHTTPResponse rep = http.Send(r);
 			res.statut = rep.statusCode;

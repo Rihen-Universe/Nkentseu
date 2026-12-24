@@ -48,7 +48,7 @@
 //   - Lecture seule recommandée depuis le code applicatif.
 //   - Écriture réservée à EventSystem ou aux backends d'entrée.
 //
-// Auteur : Équipe NkEntseu
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================

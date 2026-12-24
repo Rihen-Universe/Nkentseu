@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkExcitationTables.cpp
 // Tables d'excitation SILK — GÉNÉRÉES depuis libopus (tables_pulses_per_block.c,

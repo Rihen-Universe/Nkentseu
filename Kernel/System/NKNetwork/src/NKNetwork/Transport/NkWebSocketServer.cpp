@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // NkWebSocketServer.cpp — RFC 6455, cote serveur, perimetre « IDE local ».
 // -----------------------------------------------------------------------------
@@ -12,18 +13,18 @@ namespace nkentseu {
 		namespace {
 			/// (15/11) NK_NKCODE_MUTATION=ide-client-mort-garde : la regle d'avant (une erreur de socket ne lache pas
 			/// le client). Lue une fois. Contre-epreuve de tools/banc_claude_ide_reel.sh --tuer.
-			bool MutationClientMortGarde() {
-				static int sLu = -1;
-				if (sLu < 0) {
+			bool MutationDeadClientGuard() {
+				static int sRead = -1;
+				if (sRead < 0) {
 					const char *m = env::GetEnvVar("NK_NKCODE_MUTATION");
 					const char *v = "ide-client-mort-garde";
-					bool egal = m != nullptr;
+					bool equal = m != nullptr;
 					usize i = 0;
-					for (; egal && v[i]; ++i)
-						egal = m[i] == v[i];
-					sLu = (egal && m[i] == '\0') ? 1 : 0;
+					for (; equal && v[i]; ++i)
+						equal = m[i] == v[i];
+					sRead = (equal && m[i] == '\0') ? 1 : 0;
 				}
-				return sLu == 1;
+				return sRead == 1;
 			}
 
 			// GUID impose par la RFC 6455 §4.2.2 : concatene a la cle du client avant
@@ -49,18 +50,18 @@ namespace nkentseu {
 			Stop();
 		}
 
-		void NkWebSocketServer::AccepterSousProtocole(const char *nom) noexcept {
-			mProtocoleAccepte = (nom && *nom) ? NkString(nom) : NkString();
+		void NkWebSocketServer::AcceptSubprotocol(const char *name) noexcept {
+			mProtocolAccepted = (name && *name) ? NkString(name) : NkString();
 		}
 
-		void NkWebSocketServer::ExigerEnTete(const char *nom, const NkString &valeur) noexcept {
-			mEnTeteExige = (nom && *nom) ? NkString(nom) : NkString();
-			mValeurExigee = mEnTeteExige.Empty() ? NkString() : valeur;
+		void NkWebSocketServer::RequireHeader(const char *name, const NkString &value) noexcept {
+			mRequiredHeader = (name && *name) ? NkString(name) : NkString();
+			mRequiredValue = mRequiredHeader.Empty() ? NkString() : value;
 		}
 
 		bool NkWebSocketServer::Start(uint16 port) noexcept {
 			Stop();
-			mRefusAuth = 0;
+			mAuthRefusal = 0;
 			// Winsock EXIGE WSAStartup avant tout appel socket ; sans lui, socket()
 			// echoue en boucle. PlatformInit() s'en charge et est idempotent : on
 			// l'appelle ici plutot que d'exiger de l'appelant qu'il y pense — un
@@ -75,21 +76,21 @@ namespace nkentseu {
 			// client nous trouve. On BALAYE donc une plage et on garde le premier port
 			// libre — celui qu'on connait est alors celui qu'on ecoute.
 			const uint16 premier = (port != 0) ? port : static_cast<uint16>(42000);
-			const uint16 dernier = (port != 0) ? port : static_cast<uint16>(42099);
-			bool ouvert = false;
-			for (uint16 p = premier; p <= dernier; ++p) {
+			const uint16 last = (port != 0) ? port : static_cast<uint16>(42099);
+			bool opened = false;
+			for (uint16 p = premier; p <= last; ++p) {
 				const NkAddress addr(127, 0, 0, 1, p);
-				if (mListen.Create(addr, NkSocket::Type::NK_TCP) != NkNetResult::NK_NET_OK)
+				if (mListen.Create(addr, NkSocket::Type::NK_Socket_TCP) != NkNetResult::NK_NetResult_OK)
 					continue; // port occupe : on essaie le suivant
-				if (mListen.SetNonBlocking(true) != NkNetResult::NK_NET_OK || mListen.Listen(4) != NkNetResult::NK_NET_OK) {
+				if (mListen.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK || mListen.Listen(4) != NkNetResult::NK_NetResult_OK) {
 					mListen.Close();
 					continue;
 				}
 				mPort = p;
-				ouvert = true;
+				opened = true;
 				break;
 			}
-			if (!ouvert)
+			if (!opened)
 				return false;
 			mRunning = true;
 			return true;
@@ -114,9 +115,9 @@ namespace nkentseu {
 			if (!mRunning || mHasClient)
 				return false;
 			NkAddress from;
-			if (mListen.Accept(mClient, from) != NkNetResult::NK_NET_OK)
+			if (mListen.Accept(mClient, from) != NkNetResult::NK_NetResult_OK)
 				return false;
-			if (mClient.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+			if (mClient.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 				mClient.Close();
 				return false;
 			}
@@ -153,15 +154,15 @@ namespace nkentseu {
 				mHasClient = false;
 				return false;
 			}
-			// (22/10) L'EN-TETE EXIGE (ExigerEnTete) : absent ou faux -> 401, fermeture, et la place reste libre.
-			if (!mEnTeteExige.Empty() && !(RequestHeader(mEnTeteExige.CStr()) == mValeurExigee)) {
-				static const char kRefus[] = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-				(void)mClient.Send(kRefus, static_cast<uint32>(sizeof(kRefus) - 1));
+			// (22/10) L'EN-TETE EXIGE (RequireHeader) : absent ou faux -> 401, fermeture, et la place reste libre.
+			if (!mRequiredHeader.Empty() && !(RequestHeader(mRequiredHeader.CStr()) == mRequiredValue)) {
+				static const char kRefusal[] = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+				(void)mClient.Send(kRefusal, static_cast<uint32>(sizeof(kRefusal) - 1));
 				mClient.Close();
 				mHasClient = false;
 				mHandshakeRequest.Clear();
 				mRxRaw.Clear();
-				++mRefusAuth;
+				++mAuthRefusal;
 				return false;
 			}
 			// Accept = base64( SHA1( cle + GUID ) ) — RFC 6455 §4.2.2.
@@ -176,33 +177,33 @@ namespace nkentseu {
 							"Sec-WebSocket-Accept: ";
 			resp += accept;
 			resp += "\r\n";
-			// (22/10) le sous-protocole demande, s'il est accepte (AccepterSousProtocole) : on le RENVOIE.
-			mProtocoleRetenu.Clear();
-			if (!mProtocoleAccepte.Empty()) {
-				const NkString demandes = RequestHeader("Sec-WebSocket-Protocol");
+			// (22/10) le sous-protocole demande, s'il est accepte (AcceptSubprotocol) : on le RENVOIE.
+			mProtocolKept.Clear();
+			if (!mProtocolAccepted.Empty()) {
+				const NkString requests = RequestHeader("Sec-WebSocket-Protocol");
 				// « mcp » ou « a, mcp, b » : une liste separee par des virgules (espaces autour toleres).
-				const char *p = demandes.CStr();
-				while (*p && mProtocoleRetenu.Empty()) {
+				const char *p = requests.CStr();
+				while (*p && mProtocolKept.Empty()) {
 					while (*p == ' ' || *p == '\t' || *p == ',')
 						++p;
-					NkString jeton;
+					NkString token;
 					while (*p && *p != ',')
-						jeton += *p++;
-					while (!jeton.Empty() && (jeton.CStr()[jeton.Length() - 1] == ' ' || jeton.CStr()[jeton.Length() - 1] == '\t'))
-						jeton = jeton.SubStr(0, jeton.Length() - 1);
-					if (jeton == mProtocoleAccepte)
-						mProtocoleRetenu = jeton;
+						token += *p++;
+					while (!token.Empty() && (token.CStr()[token.Length() - 1] == ' ' || token.CStr()[token.Length() - 1] == '\t'))
+						token = token.SubStr(0, token.Length() - 1);
+					if (token == mProtocolAccepted)
+						mProtocolKept = token;
 				}
-				if (!mProtocoleRetenu.Empty()) {
+				if (!mProtocolKept.Empty()) {
 					resp += "Sec-WebSocket-Protocol: ";
-					resp += mProtocoleRetenu;
+					resp += mProtocolKept;
 					resp += "\r\n";
 				}
 			}
 			resp += "\r\n";
 			uint32 sent = 0;
 			(void)sent;
-			if (mClient.Send(resp.CStr(), static_cast<uint32>(resp.Length())) != NkNetResult::NK_NET_OK) {
+			if (mClient.Send(resp.CStr(), static_cast<uint32>(resp.Length())) != NkNetResult::NK_NetResult_OK) {
 				mClient.Close();
 				mHasClient = false;
 				return false;
@@ -248,7 +249,7 @@ namespace nkentseu {
 				if (n < 2)
 					return;
 				const uint8 b0 = mRxRaw[0], b1 = mRxRaw[1];
-				const bool fin = (b0 & 0x80) != 0;
+				const bool end = (b0 & 0x80) != 0;
 				const uint8 opcode = static_cast<uint8>(b0 & 0x0F);
 				const bool masked = (b1 & 0x80) != 0;
 				uint64 len = static_cast<uint64>(b1 & 0x7F);
@@ -294,7 +295,7 @@ namespace nkentseu {
 					case 0x2: // binaire (traite comme du texte : notre protocole est du JSON)
 						for (usize i = 0; i < payload.Size(); ++i)
 							mFragment.PushBack(payload[i]);
-						if (fin) {
+						if (end) {
 							NkString msg;
 							for (usize i = 0; i < mFragment.Size(); ++i)
 								msg += static_cast<char>(mFragment[i]);
@@ -332,16 +333,16 @@ namespace nkentseu {
 				// a ferme. Sans cette distinction, le serveur croyait un client encore
 				// present pour toujours et n'en acceptait plus jamais d'autre : la
 				// premiere deconnexion le rendait sourd.
-				// NK_NET_NOT_CONNECTED = fermeture ordonnee du pair (distinct de
+				// NK_NetResult_Not_Connected = fermeture ordonnee du pair (distinct de
 				// « rien a lire », qui rend OK avec 0 octet).
 				// (15/11) ET UNE ERREUR DE SOCKET AUSSI. Un client TUE (terminal ferme, processus arrete) ne ferme
-				// pas : Windows envoie une REINITIALISATION, et recv rend WSAECONNRESET -> NK_NET_SOCKET_ERROR
+				// pas : Windows envoie une REINITIALISATION, et recv rend WSAECONNRESET -> NK_NetResult_Socket_Error
 				// (« rien a lire » rend OK avec 0 octet, voir NkSocket::Recv). Ce cas tombait dans le `break`
 				// ci-dessous : le client mort restait « present », AcceptPending refusait tout autre client, et le
 				// claude suivant ne trouvait plus NKCode (banc : tools/banc_claude_ide_reel.sh --tuer, (r1c)(r1b)).
 				// Contre-epreuve : NK_NKCODE_MUTATION=ide-client-mort-garde (la regle d'avant).
-				const bool erreur = r != NkNetResult::NK_NET_OK && r != NkNetResult::NK_NET_NOT_CONNECTED;
-				if (r == NkNetResult::NK_NET_NOT_CONNECTED || (erreur && !MutationClientMortGarde())) {
+				const bool error = r != NkNetResult::NK_NetResult_OK && r != NkNetResult::NK_NetResult_Not_Connected;
+				if (r == NkNetResult::NK_NetResult_Not_Connected || (error && !MutationDeadClientGuard())) {
 					mClient.Close();
 					mHasClient = false;
 					mHandshakeDone = false;
@@ -349,7 +350,7 @@ namespace nkentseu {
 					mFragment.Clear();
 					return;
 				}
-				if (r != NkNetResult::NK_NET_OK || got == 0)
+				if (r != NkNetResult::NK_NetResult_OK || got == 0)
 					break; // rien de disponible pour l'instant (socket non bloquante)
 				for (uint32 i = 0; i < got; ++i)
 					mRxRaw.PushBack(buf[i]);
@@ -380,7 +381,7 @@ namespace nkentseu {
 			}
 			for (usize i = 0; i < len; ++i)
 				f.PushBack(data[i]);
-			return mClient.Send(f.Data(), static_cast<uint32>(f.Size())) == NkNetResult::NK_NET_OK;
+			return mClient.Send(f.Data(), static_cast<uint32>(f.Size())) == NkNetResult::NK_NetResult_OK;
 		}
 
 		bool NkWebSocketServer::SendText(const NkString &payload) noexcept {

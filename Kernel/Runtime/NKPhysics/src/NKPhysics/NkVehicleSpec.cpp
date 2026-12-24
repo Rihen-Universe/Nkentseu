@@ -162,7 +162,10 @@ namespace nkentseu {
 			// répartition, à cgHeight du sol ; le bas de la boîte à la garde au sol.
 			const float32 a = s.wheelBase * (1.f - s.frontWeight); // CdM -> essieu avant
 			const float32 b = s.wheelBase * s.frontWeight;		   // CdM -> essieu arrière
-			const float32 hy = Mx(0.1f, s.cgHeight - s.groundClearance);
+			// Ancienne ligne (le plancher 0,1 m en dur, faux à l'échelle d'un jouet ; le
+			// défaut du champ garde la même valeur) :
+			// const float32 hy = Mx(0.1f, s.cgHeight - s.groundClearance);
+			const float32 hy = Mx(s.chassisMinHalfHeight, s.cgHeight - s.groundClearance);
 			const NkVec3f half{s.width * 0.5f, hy, s.length * 0.5f};
 			car.SetChassisBox({groundPos.x, groundPos.y + s.cgHeight, groundPos.z}, half, s.massKg);
 

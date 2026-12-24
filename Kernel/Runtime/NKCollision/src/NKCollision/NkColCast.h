@@ -1,14 +1,38 @@
+//
+// NkColCast.h
+// =============================================================================
+// Description :
+//   Le lancer d'une forme convexe A le long d'une direction, jusqu'au premier
+//   instant où elle touche une forme convexe B (temps d'impact).
+//
+// Caractéristiques :
+//   - Ne lit que les fonctions de support (modèle cœur et marge de NkColGJK.h) :
+//     toute forme convexe est couverte.
+//   - Le rayon contre un convexe est le lancer d'un point (sphère de rayon nul).
+//
+// Algorithmes implémentés :
+//   - Avance conservatrice : à chaque pas, la distance GJK entre A (décalée de
+//     dir * t) et B donne la séparation et l'axe ; t avance juste assez pour
+//     combler la séparation projetée sur dir.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkColCast.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Lancer d'une forme convexe contre une autre (temps d'impact) et rayon contre un convexe.
+ * @ingroup CollisionModule
+ */
+
 #pragma once
-// =============================================================================
-// NkColCast.h — Casts génériques par CONSERVATIVE ADVANCEMENT (ZÉRO STL).
-// Une forme convexe A translatée le long de `dir` ; on cherche le premier instant
-// t (TOI) où elle touche une forme convexe B. Repose UNIQUEMENT sur les fonctions
-// de support (modèle cœur+marge) -> couvre toutes les formes convexes :
-//   • Raycast convexe   = caster un point (sphère r=0) le long du rayon.
-//   • Shape cast (sphère/boîte/capsule…) = caster la forme elle-même.
-// Algo : à chaque pas, GJK-distance entre A(+dir*t) et B donne la séparation et
-// l'axe ; on avance t juste assez pour combler la séparation projetée sur dir.
-// =============================================================================
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLCAST_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLCAST_H__
 #include "NKCollision/NkColGJK.h"
 
 namespace nkentseu {
@@ -60,8 +84,19 @@ namespace nkentseu {
 			}
 		} // namespace detail
 
-		// Cast de A (convexe) le long de dir (unité conseillée) jusqu'à toucher B (convexe).
-		// tOut in [0,maxDist], normalOut = normale de surface sur B (de B vers A), pointOut ~ contact.
+		/**
+		 * @brief Lance une forme convexe A le long d'une direction jusqu'à toucher une forme convexe B.
+		 * @param A La forme lancée.
+		 * @param dir La direction du lancer (unitaire conseillée : t est alors une distance).
+		 * @param maxDist Le t au-delà duquel le lancer rate.
+		 * @param B La forme visée, immobile.
+		 * @param tOut Reçoit le t du contact, dans [0, maxDist].
+		 * @param normalOut Reçoit la normale de la surface de B, de B vers A.
+		 * @param pointOut Reçoit un point proche du contact, sur A.
+		 * @return true si A touche B avant maxDist ; false si A s'éloigne, rate, ou après 32 pas.
+		 * @note Quand les cœurs se pénètrent (formes déjà imbriquées), la normale rendue vaut -dir
+		 *       normalisée, et le point est un point de support de A.
+		 */
 		inline bool NkConvexCast3D(const NkShape &A, const NkVec3f &dir, float32 maxDist, const NkShape &B,
 								   float32 &tOut, NkVec3f &normalOut, NkVec3f &pointOut) noexcept {
 			using namespace detail;
@@ -96,7 +131,14 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Raycast générique contre une forme convexe (point casté le long du rayon).
+		/**
+		 * @brief Rayon contre n'importe quelle forme convexe 3D : un point lancé par NkConvexCast3D.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param shape La forme convexe.
+		 * @param hit Reçoit la distance, le point sur le rayon et la normale de la surface ; inchangé si
+		 *        le rayon rate.
+		 * @return true si le rayon touche la forme entre 0 et ray.maxT.
+		 */
 		inline bool NkRayConvex3D(const NkRay3D &ray, const NkShape &shape, NkRayHit3D &hit) noexcept {
 			NkShape pt = NkShape::Sphere(ray.origin, 0.f); // caster un point
 			float32 t;
@@ -112,3 +154,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLCAST_H__

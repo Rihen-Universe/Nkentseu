@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkTop.cpp
 // Port fidèle de libopus (dec_API.c silk_Decode — chemin mono, sans FEC).

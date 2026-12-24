@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoAnim.cpp — NkAnima M1 : pipeline d'animation (clip + .nkanim + player)
 // -----------------------------------------------------------------------------

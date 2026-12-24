@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkOverlayRenderer.h — NKRenderer v4.0 (Tools/Overlay/)
 #include "NKRenderer/Core/NkRendererTypes.h"

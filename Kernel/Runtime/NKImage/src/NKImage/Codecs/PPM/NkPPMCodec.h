@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @File    NkPPMCodec.h
@@ -9,20 +10,28 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Codec Netpbm (PBM, PGM, PPM) : lecture des variantes P1 à P6 en mémoire,
+	 *        écriture binaire P5 ou P6 dans un fichier.
+	 */
 	class NKENTSEU_IMAGE_API NkPPMCodec {
 		public:
 			/**
-			 * @Brief Décode un buffer PPM/PGM/PBM (P1-P6) en mémoire.
-			 * P1/P4 : bitmap noir/blanc → NK_GRAY8
-			 * P2/P5 : grayscale → NK_GRAY8
-			 * P3/P6 : RGB couleur → NK_RGB24
+			 * @brief Décode un fichier Netpbm (PBM, PGM ou PPM, variantes P1 à P6) en mémoire.
+			 * P1/P4 : bitmap noir/blanc → NK_ImagePixelFormat_Gray_8
+			 * P2/P5 : grayscale → NK_ImagePixelFormat_Gray_8
+			 * P3/P6 : RGB couleur → NK_ImagePixelFormat_RGB24
+			 * @param data Contenu complet du fichier, lu pendant l'appel seulement.
+			 * @param size Taille de `data` en octets.
 			 * @return L'image décodée PAR VALEUR, ou une image INVALIDE en cas d'échec.
 			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
-			 * @Brief Encode une NkImage en PPM ou PGM binaire (P5/P6) vers un fichier.
-			 * @param path Chemin du fichier de sortie.
+			 * @brief Écrit une image en Netpbm binaire dans un fichier : PGM (P5) pour une image grise, PPM (P6) sinon.
+			 * @param img Image à écrire.
+			 * @param path Chemin du fichier de sortie (remplacé s'il existe).
+			 * @return true si l'image est valide et que le fichier a été écrit.
 			 */
 			static bool Encode(const NkImage &img, const char *path) noexcept;
 	};

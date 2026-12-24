@@ -16,7 +16,7 @@
 //              aurait été « le clic tombe à côté », qu'on aurait cherché dans
 //              l'entrée.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

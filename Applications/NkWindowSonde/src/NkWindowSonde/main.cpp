@@ -1157,6 +1157,175 @@ namespace {
 		CloseDesktop(bureau);
 	}
 	// =========================================================================
+	// Essai M — UNE FENETRE CACHEE N'EST JAMAIS ACTIVEE (24/12/2026, mock-rig-29 ; NkWin32Window.cpp, NkWin32SansActiver)
+	//
+	// Le 24/12, un jeu de banc lance `--fenetre-cachee` (MockST2) a pris le clavier a une demonstration de NKCode : la
+	// fenetre restait invisible, mais `NkWindow::Create` la placait par un `SetWindowPos` SANS `SWP_NOACTIVATE`, qui
+	// l'activait (et lui donnait le premier plan quand le processus en avait le droit). `SetSize` et `SetPosition` avaient
+	// le meme manque. Ce qui est prouve :
+	//   (m0) le fil de l'essai est sur un bureau Windows ISOLE, qui n'est pas le bureau d'entree (sinon RIEN ne tourne) ;
+	//   (m1) une fenetre cachee CENTREE n'est jamais activee par `Create` ;
+	//   (m2) une fenetre cachee placee en x,y non plus ;
+	//   (m3) `SetSize` puis `SetPosition` sur une fenetre cachee ne l'activent pas ;
+	//   (m4) NON-REGRESSION, et temoin que l'instrument voit une activation : une fenetre VISIBLE est active apres `Create`.
+	//                                       contre-epreuve NK_WIN32_MUTATION=active-cachee -> m1, m2, m3 rouges, m4 vert
+	//
+	// L'INSTRUMENT ne vient pas du code mesure : un crochet CBT du fil compte les HCBT_ACTIVATE (Windows « va activer
+	// cette fenetre ») et les LAISSE PASSER, puis `GetActiveWindow()` dit la fenetre active du fil. Laisser passer est
+	// sans danger parce que le fil vit sur le bureau isole : rien de ce qui s'y passe n'atteint le bureau de Rodolf.
+	// Aucune entree injectee, ni souris ni clavier.
+	// =========================================================================
+	HHOOK gCrochetM = nullptr;
+	HWND gCibleM = nullptr; // nul : toute activation du fil compte ; sinon, seulement celles de cette fenetre
+	int gActivationsM = 0;
+	LRESULT CALLBACK CrochetActivationM(int code, WPARAM wp, LPARAM lp) {
+		if (code == HCBT_ACTIVATE && (gCibleM == nullptr || reinterpret_cast<HWND>(wp) == gCibleM))
+			++gActivationsM;
+		return CallNextHookEx(gCrochetM, code, wp, lp);
+	}
+	void ViderMessagesM() {
+		MSG msg;
+		while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+			TranslateMessage(&msg);
+			DispatchMessageW(&msg);
+		}
+	}
+	// (m1) (m2) : une fenetre cachee qui nait ; rend le verdict dans `Critere`.
+	void MesurerNaissanceCacheeM(const char *critere, bool centree) {
+		NkWindow w;
+		NkWindowConfig c = ConfigDeBase(centree ? "M-cachee-centree" : "M-cachee-xy");
+		c.centered = centree;
+		c.x = 60;
+		c.y = 60;
+		gCibleM = nullptr;
+		gActivationsM = 0;
+		if (!w.Create(c)) {
+			Critere(critere, false, "la fenetre n'a pas pu etre creee");
+			return;
+		}
+		ViderMessagesM();
+		const HWND h = w.GetSurfaceDesc().hwnd;
+		const bool active = GetActiveWindow() == h;
+		const bool visible = IsWindowVisible(h) != 0;
+		char d[160];
+		::snprintf(d, sizeof(d), "activations vues %d, active %d, visible %d", gActivationsM, active ? 1 : 0, visible ? 1 : 0);
+		Critere(critere, gActivationsM == 0 && !active && !visible, d);
+		w.Close();
+		ViderMessagesM();
+	}
+	// (m3) : une fenetre cachee qui n'est pas active (une autre l'est, activee expres), puis SetSize et SetPosition.
+	void MesurerDeplacementCacheeM() {
+		NkWindow autre;
+		NkWindow w;
+		NkWindowConfig ca = ConfigDeBase("M-autre");
+		NkWindowConfig c = ConfigDeBase("M-cachee-deplacee");
+		if (!autre.Create(ca) || !w.Create(c)) {
+			Critere("m3 SetSize/SetPosition sans activer", false, "les fenetres n'ont pas pu etre creees");
+			return;
+		}
+		ViderMessagesM();
+		const HWND h = w.GetSurfaceDesc().hwnd;
+		SetActiveWindow(autre.GetSurfaceDesc().hwnd); // la mesuree n'est pas active avant les deux gestes
+		ViderMessagesM();
+		const bool activeAvant = GetActiveWindow() == h;
+		gCibleM = h;
+		gActivationsM = 0;
+		w.SetSize(700, 500);
+		ViderMessagesM();
+		w.SetPosition(80, 90);
+		ViderMessagesM();
+		const bool active = GetActiveWindow() == h;
+		const bool visible = IsWindowVisible(h) != 0;
+		char d[160];
+		::snprintf(d, sizeof(d), "active avant %d ; apres : activations vues %d, active %d, visible %d", activeAvant ? 1 : 0,
+				   gActivationsM, active ? 1 : 0, visible ? 1 : 0);
+		Critere("m3 SetSize/SetPosition sans activer", !activeAvant && gActivationsM == 0 && !active && !visible, d);
+		gCibleM = nullptr;
+		w.Close();
+		autre.Close();
+		ViderMessagesM();
+	}
+	// (m4) : une fenetre VISIBLE (sur le bureau isole, jamais affiche) est active apres Create.
+	void MesurerNaissanceVisibleM() {
+		NkWindow w;
+		NkWindowConfig c = ConfigDeBase("M-visible");
+		c.visible = true; // sur le bureau ISOLE seulement (m0 l'a verifie avant)
+		gCibleM = nullptr;
+		gActivationsM = 0;
+		if (!w.Create(c)) {
+			Critere("m4 une visible est active (temoin)", false, "la fenetre n'a pas pu etre creee");
+			return;
+		}
+		ViderMessagesM();
+		const HWND h = w.GetSurfaceDesc().hwnd;
+		const bool active = GetActiveWindow() == h;
+		char d[160];
+		::snprintf(d, sizeof(d), "activations vues %d, active %d", gActivationsM, active ? 1 : 0);
+		Critere("m4 une visible est active (temoin)", gActivationsM >= 1 && active, d);
+		w.Close();
+		ViderMessagesM();
+	}
+	DWORD WINAPI FilEssaiM(LPVOID bureau) {
+		if (!SetThreadDesktop(static_cast<HDESK>(bureau))) {
+			::printf("  [ECHEC ] m0 bureau isole : SetThreadDesktop a echoue (erreur %lu), essai M NON LANCE\n", GetLastError());
+			++gEssais;
+			++gEchecs;
+			return 1;
+		}
+		wchar_t nomFil[64] = {};
+		wchar_t nomEntree[64] = {};
+		DWORD lu = 0;
+		GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME, nomFil, sizeof(nomFil) - 2, &lu);
+		HDESK entree = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+		if (entree) {
+			GetUserObjectInformationW(entree, UOI_NAME, nomEntree, sizeof(nomEntree) - 2, &lu);
+			CloseDesktop(entree);
+		}
+		const bool isole = lstrcmpW(nomFil, L"NkWindowSondeM") == 0 && lstrcmpW(nomFil, nomEntree) != 0;
+		char d[200];
+		::snprintf(d, sizeof(d), "bureau du fil \"%ls\", bureau d'entree \"%ls\"", nomFil, nomEntree[0] ? nomEntree : L"?");
+		Critere("m0 bureau isole (jamais affiche)", isole, d);
+		if (!isole)
+			return 1;
+		gCrochetM = SetWindowsHookExW(WH_CBT, &CrochetActivationM, nullptr, GetCurrentThreadId());
+		if (!gCrochetM) {
+			::printf("  [ECHEC ] m0 crochet CBT : SetWindowsHookEx a echoue (erreur %lu), essai M NON LANCE\n", GetLastError());
+			++gEssais;
+			++gEchecs;
+			return 1;
+		}
+		MesurerNaissanceCacheeM("m1 cachee centree jamais activee", true);
+		MesurerNaissanceCacheeM("m2 cachee en x,y jamais activee", false);
+		MesurerDeplacementCacheeM();
+		MesurerNaissanceVisibleM();
+		UnhookWindowsHookEx(gCrochetM);
+		gCrochetM = nullptr;
+		return 0;
+	}
+	void EssaiInactiveIsole() {
+		const char *mutation = getenv("NK_WIN32_MUTATION");
+		::printf("  (info) NK_WIN32_MUTATION=%s\n", mutation ? mutation : "(aucune)");
+		const ACCESS_MASK acces = DESKTOP_CREATEWINDOW | DESKTOP_CREATEMENU | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS |
+								  DESKTOP_ENUMERATE | DESKTOP_HOOKCONTROL;
+		HDESK bureau = CreateDesktopW(L"NkWindowSondeM", nullptr, nullptr, 0, acces, nullptr);
+		if (!bureau) {
+			::printf("  [ECHEC ] m0 bureau isole : CreateDesktop a echoue (erreur %lu), essai M NON LANCE\n", GetLastError());
+			++gEssais;
+			++gEchecs;
+			return;
+		}
+		HANDLE fil = CreateThread(nullptr, 0, &FilEssaiM, bureau, 0, nullptr);
+		if (!fil) {
+			::printf("  [ECHEC ] m0 bureau isole : CreateThread a echoue (erreur %lu), essai M NON LANCE\n", GetLastError());
+			++gEssais;
+			++gEchecs;
+		} else {
+			WaitForSingleObject(fil, INFINITE);
+			CloseHandle(fil);
+		}
+		CloseDesktop(bureau);
+	}
+	// =========================================================================
 	// Essai L — LA PLACE RETENUE (21/12/2026, fenetres-place-1 ; Core/NkWindowPlace.h)
 	//
 	// Rodolf, 20/12 : « retienne la position et la taille, maximiser ou non ». Ce qui est prouve :
@@ -1717,6 +1886,10 @@ namespace {
 			::printf("--- L. la place retenue : ecran, position, taille, agrandie ; retour sur un ecran visible\n");
 			EssaiPlace();
 		}
+		if (!negatif) { // (24/12/2026) ses contre-epreuves sont une mutation du dorsal (NK_WIN32_MUTATION=active-cachee)
+			::printf("--- M. une fenetre cachee n'est jamais activee (bureau isole)\n");
+			EssaiInactiveIsole();
+		}
 		std::printf("--- D. temoin de NON-REGRESSION (config par defaut)\n");
 		EssaiDefauts();
 		return gEchecs;
@@ -1730,6 +1903,7 @@ int nkmain(const NkEntryState &state) {
 	bool negatif = false;
 	bool seulK = false; // (17/12, W1) `--seul-k` : l'essai K seul (les contre-epreuves du lot W1)
 	bool seulL = false; // (21/12/2026, fenetres-place-1) `--seul-l` : l'essai L seul
+	bool seulM = false; // (24/12/2026, mock-rig-29) `--seul-m` : l'essai M seul (aucune fenetre sur le bureau de Rodolf)
 	for (uint32 i = 0; i < state.args.Size(); ++i) {
 		if (std::strcmp(state.args[i].CStr(), "--ancien-style") == 0)
 			negatif = true;
@@ -1738,6 +1912,8 @@ int nkmain(const NkEntryState &state) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
 		if (state.args[i] == "--seul-l") // (21/12/2026) l'essai L seul (la place retenue)
 			seulL = true;
+		if (state.args[i] == "--seul-m") // (24/12/2026) l'essai M seul (une fenetre cachee n'est jamais activee)
+			seulM = true;
 		if (state.args[i].StartsWith("--taille=")) // (21/12/2026, l15) la taille imposee : la place n'est ni lue ni ecrite
 			gTailleImposee = true;
 #endif
@@ -1745,7 +1921,11 @@ int nkmain(const NkEntryState &state) {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
 	int echecs = 0;
-	if (seulL) {
+	if (seulM) {
+		::printf("\n=== NkWindowSonde — essai M seul ===\n--- M. une fenetre cachee n'est jamais activee (bureau isole)\n");
+		EssaiInactiveIsole();
+		echecs = gEchecs;
+	} else if (seulL) {
 		::printf("\n=== NkWindowSonde — essai L seul%s ===\n--- L. la place retenue : ecran, position, taille, agrandie ; retour "
 				 "sur un ecran visible\n",
 				 gTailleImposee ? " (--taille= : la place n'est ni lue ni ecrite)" : "");
@@ -1768,6 +1948,7 @@ int nkmain(const NkEntryState &state) {
 	(void)negatif;
 	(void)seulK;
 	(void)seulL;
+	(void)seulM;
 	std::printf("Status: SANS OBJET — cette sonde n'interroge que Win32 "
 				"(GetWindowLong / GetMenuState / GetLayeredWindowAttributes).\n");
 	std::fflush(stdout);

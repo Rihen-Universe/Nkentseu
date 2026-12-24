@@ -9,7 +9,7 @@
 //  - Intégration avec NkTag.h pour le tagging des allocations
 //  - Overhead minimal en release via macros conditionnelles
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -493,13 +493,13 @@ namespace nkentseu {
 #define NK_UNTRACK_ALLOC(ptr) ((void)0)
 #endif
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Accès à l'instance globale du tracker (singleton)
 		 * @return Référence vers l'instance unique de NkMemoryTracker
 		 * @note Thread-safe à l'initialisation (Meyer's singleton, C++11+)
 		 * @ingroup MemoryTrackerHelpers
 		 */
-		NKENTSEU_MEMORY_API
 		NkMemoryTracker &GetGlobalMemoryTracker() noexcept;
 
 	} // namespace memory

@@ -1,14 +1,16 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkResampler.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/SILK — RESAMPLER (libopus silk/resampler*.c). Rééchantillonne le
-// PCM du débit interne SILK (8/12/16 kHz) vers le débit de sortie (24/48 kHz) :
-// upsampling 2x haute qualité (filtres passe-tout) suivi d'une interpolation FIR
-// fractionnaire, avec compensation de délai (1 ms). Chemin décodeur uniquement.
-// Port bit-exact. Zero-STL, nkentseu::media.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkSilkResampler.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le rééchantillonneur de SILK (silk/resampler*.c), chemin du décodeur seulement, exact au bit.
+ * @ingroup MediaModule
+ * @note Du débit interne (8, 12 ou 16 kHz) au débit de sortie (24 ou 48 kHz) : suréchantillonnage 2x de haute
+ *       qualité (filtres passe-tout) puis interpolation FIR fractionnaire, avec compensation du délai (1 ms).
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -16,6 +18,10 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief L'état d'un rééchantillonneur SILK du décodeur.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkResampler {
 				static constexpr int32 kMaxIIROrder = 6;
 				static constexpr int32 kMaxFIROrder = 36;
@@ -30,10 +36,30 @@ namespace nkentseu {
 				int32 function = 0; // 0=copy, 1=up2wrapper, 2=IIR_FIR
 
 				// Décodeur : Fs_in ∈ {8000,12000,16000}, Fs_out ∈ {…,24000,48000}.
+				/**
+				 * @brief Prépare le rééchantillonneur et choisit le mode : copie, suréchantillonnage 2x exact,
+				 *        IIR puis FIR, ou sous-échantillonnage.
+				 * @param Fs_Hz_in La fréquence d'entrée (8000, 12000 ou 16000).
+				 * @param Fs_Hz_out La fréquence de sortie (24000 ou 48000).
+				 */
 				void Init(int32 Fs_Hz_in, int32 Fs_Hz_out);
 				// Rééchantillonne inLen échantillons → out (inLen*Fs_out/Fs_in échantillons).
+				/**
+				 * @brief Rééchantillonne inLen échantillons ; out en reçoit inLen x Fs_out / Fs_in.
+				 * @param out Reçoit les échantillons de sortie.
+				 * @param in Les échantillons d'entrée.
+				 * @param inLen Le nombre d'échantillons d'entrée.
+				 * @note Vérifié au 24/12/2026 : seul le mode IIR puis FIR est porté ; les modes « 2x exact »
+				 *       (par exemple 12 vers 24 kHz) et « sous-échantillonnage » retombent sur la copie et rendent
+				 *       inLen échantillons. Constat non corrigé.
+				 */
 				void Process(int16 *out, const int16 *in, int32 inLen);
 
+				/**
+				 * @brief Vérifie que 16 vers 48 kHz choisit le mode IIR puis FIR avec un délai de 7, et rend trois
+				 *        fois plus d'échantillons, bornés et déterministes.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 

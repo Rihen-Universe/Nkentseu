@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "pch.h"
 // =============================================================================
 // NkSculptPipelines.cpp  — NKRenderer v5.0  (Tools/PixolSculpt/)

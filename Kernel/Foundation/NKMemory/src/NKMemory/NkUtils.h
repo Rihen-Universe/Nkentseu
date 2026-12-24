@@ -1,5 +1,5 @@
 // =============================================================================
-// NKMemory/NkUtils.
+// NKMemory/NkUtils.h
 // Utilitaires mémoire génériques : opérations mémoire optimisées.
 //
 // Design :
@@ -8,12 +8,18 @@
 //  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
 //  - Compatibilité multiplateforme via NKPlatform/NkArchDetect.h
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 #pragma once
+
+/**
+ * @file NkUtils.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Opérations mémoire de base : remplir, copier, déplacer, comparer, mettre à zéro, tester un alignement.
+ */
 
 #ifndef NKENTSEU_MEMORY_NKUTILS_H
 #define NKENTSEU_MEMORY_NKUTILS_H
@@ -38,33 +44,71 @@ namespace nkentseu {
 		// @defgroup MemoryUtilsAlign Utilitaires d'Alignement
 		// =================================================================
 
-		/** @brief Retourne true si value est une puissance de 2. */
+		/**
+		 * @brief Retourne true si value est une puissance de 2.
+		 * @param value Le nombre à tester.
+		 * @return Vrai si value est une puissance de 2 (0 n'en est pas une).
+		 */
 		[[nodiscard]] NKENTSEU_MEMORY_API_INLINE nk_bool NkIsPowerOfTwo(nk_size value) noexcept;
 
-		/** @brief Retourne true si ptr est aligné sur alignment (puissance de 2). */
+		/**
+		 * @brief Retourne true si ptr est aligné sur alignment (puissance de 2).
+		 * @param ptr L'adresse à tester.
+		 * @param alignment L'alignement voulu, en octets ; une puissance de 2.
+		 * @return Vrai si ptr est un multiple de alignment (toujours vrai si alignment vaut 0 ou 1).
+		 */
 		[[nodiscard]] NKENTSEU_MEMORY_API_INLINE nk_bool NkIsAlignedPtr(const void *ptr, nk_size alignment) noexcept;
 
 		// =================================================================
 		// @defgroup MemoryUtilsOps Opérations Mémoire Optimisées
 		// =================================================================
 
-		/** @brief Remplit size octets de destination avec value. */
 		NKENTSEU_MEMORY_API
+		/**
+		 * @brief Remplit size octets de destination avec value.
+		 * @param destination Le bloc à remplir.
+		 * @param value La valeur de chaque octet (seul l'octet de poids faible compte).
+		 * @param size Le nombre d'octets à remplir.
+		 * @return destination.
+		 */
 		void *NkMemSet(void *destination, nk_int32 value, nk_size size) noexcept;
 
-		/** @brief Copie size octets de source vers destination (non chevauchants). */
 		NKENTSEU_MEMORY_API
+		/**
+		 * @brief Copie size octets de source vers destination (non chevauchants).
+		 * @param destination Le bloc d'arrivée ; il ne doit pas chevaucher source.
+		 * @param source Le bloc de départ.
+		 * @param size Le nombre d'octets à copier.
+		 * @return destination.
+		 */
 		void *NkMemCopy(void *destination, const void *source, nk_size size) noexcept;
 
-		/** @brief Copie size octets (chevauchement autorisé). */
 		NKENTSEU_MEMORY_API
+		/**
+		 * @brief Copie size octets (chevauchement autorisé).
+		 * @param destination Le bloc d'arrivée ; il peut chevaucher source.
+		 * @param source Le bloc de départ.
+		 * @param size Le nombre d'octets à copier.
+		 * @return destination.
+		 */
 		void *NkMemMove(void *destination, const void *source, nk_size size) noexcept;
 
-		/** @brief Compare size octets entre a et b. */
 		NKENTSEU_MEMORY_API
+		/**
+		 * @brief Compare size octets entre a et b.
+		 * @param a Le premier bloc.
+		 * @param b Le second bloc.
+		 * @param size Le nombre d'octets à comparer.
+		 * @return 0 si les blocs sont égaux (ou si size vaut 0, ou si a et b sont la même adresse), un nombre négatif si a vient avant b, positif sinon ; un pointeur nul passe avant un pointeur non nul.
+		 */
 		nk_int32 NkMemCompare(const void *a, const void *b, nk_size size) noexcept;
 
-		/** @brief Met size octets de destination à 0. */
+		/**
+		 * @brief Met size octets de destination à 0.
+		 * @param destination Le bloc à mettre à zéro.
+		 * @param size Le nombre d'octets.
+		 * @return destination.
+		 */
 		NKENTSEU_MEMORY_API_INLINE
 		void *NkMemZero(void *destination, nk_size size) noexcept;
 

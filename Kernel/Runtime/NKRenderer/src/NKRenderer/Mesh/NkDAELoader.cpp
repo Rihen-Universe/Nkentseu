@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkDAELoader.cpp — NKRenderer (Mesh/) — COLLADA .dae (XML), zero-STL.
 // =============================================================================

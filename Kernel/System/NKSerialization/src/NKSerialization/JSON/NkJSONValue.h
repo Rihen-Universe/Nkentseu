@@ -18,7 +18,7 @@
 //  - \t → \\t (tab, 0x09)
 //  - Caractères < 0x20 → \uXXXX (Unicode escape hexadécimal)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

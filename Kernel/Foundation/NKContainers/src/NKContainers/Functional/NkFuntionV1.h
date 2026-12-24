@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKCore\Functional\NkFunctional.h
 // DESCRIPTION: Foncteurs utilitaires pour le framework Nkentseu (équivalents STL::functional)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf / Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2025-06-10
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
@@ -24,6 +24,14 @@
 //   - NKContainers/String/NkString.h : Chaîne de caractères pour spécialisation NkHash
 //
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkFuntionV1.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Ancienne version des foncteurs (NkHash, NkEqual, NkLess…), gardée pour mémoire.
+ * @note Aucun fichier ne l'inclut : la version en service est NkFunctional.h. Son bandeau porte encore
+ *       l'ancien chemin NKCore\Functional\NkFunctional.h.
+ */
 
 #pragma once
 

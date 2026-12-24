@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // PongApp.cpp
 // -----------------------------------------------------------------------------
@@ -149,7 +150,7 @@ namespace nkentseu {
 			mNetwork.Shutdown();
 			NetworkSession::PlatformShutdown();
 
-			// Stop AudioEngine + free samples.
+			// Stop NkAudioEngine + free samples.
 			mAudio.Shutdown();
 
 			mFont.Shutdown();

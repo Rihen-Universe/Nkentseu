@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @File    NkMP3Codec.h
@@ -18,7 +19,7 @@
  *  - ID3v1 (debut) et ID3v2 (fin) : detectes et skippes
  *
  * @Output
- *  AudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
+ *  NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
  *
  * @Status
  *  v1.2 : decodeur Layer 3 complet (port minimp3 CC0, scalaire portable).
@@ -34,14 +35,22 @@
 namespace nkentseu {
 	namespace audio {
 
+		/**
+		 * @brief Décodeur MP3 (MPEG-1 et MPEG-2 Layer 3) sans dépendance : un fichier MP3 entier en mémoire devient un
+		 *        NkAudioSample float32 entrelacé.
+		 * @ingroup AudioCodecs
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour NkAudioFormat::NK_AudioFormat_MP3.
+		 */
 		class NKENTSEU_AUDIO_API NkMP3Codec {
 			public:
-				/// Decode un buffer MP3 complet en AudioSample (float32 interleaved).
-				/// @param data       Pointeur vers le buffer MP3 (peut commencer par ID3v2).
-				/// @param size       Taille du buffer en octets.
-				/// @param allocator  Allocateur a utiliser pour la sortie.
-				/// @return  AudioSample valide si OK, vide sinon.
-				static AudioSample Decode(const uint8 *data, usize size,
+				/**
+				 * @brief Decode un buffer MP3 complet en NkAudioSample (float32 interleaved).
+				 * @param data       Pointeur vers le buffer MP3 (peut commencer par ID3v2).
+				 * @param size       Taille du buffer en octets.
+				 * @param allocator  Allocateur a utiliser pour la sortie.
+				 * @return  NkAudioSample valide si OK, vide sinon.
+				 */
+				static NkAudioSample Decode(const uint8 *data, usize size,
 										  memory::NkAllocator *allocator = nullptr) noexcept;
 		};
 

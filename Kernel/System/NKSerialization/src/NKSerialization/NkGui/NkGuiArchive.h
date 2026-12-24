@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKSerialization/NkGui/NkGuiArchive.h
 // Le LECTEUR et l'ECRIVAIN `.nkgui`, cote NkArchive.

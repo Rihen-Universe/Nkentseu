@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================================
 // Sandbox/src/main12.cpp
 // DirectX11-only bootstrap + software colorization.

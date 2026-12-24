@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkUICanvasBackend.h — Backend NKUI -> NkRenderer2D (NKCanvas)

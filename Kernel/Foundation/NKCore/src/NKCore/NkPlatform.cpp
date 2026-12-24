@@ -424,10 +424,10 @@ void NkInitializePlatformInfo() {
 
 // Détermination du type de plateforme via macros
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-	sPlatformInfo.platform = NkPlatformType::NK_WINDOWS;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_Windows;
 	sPlatformInfo.osVersion = "Windows";
 #elif defined(NKENTSEU_PLATFORM_LINUX)
-	sPlatformInfo.platform = NkPlatformType::NK_LINUX;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_Linux;
 	// Récupération de la version via uname()
 	struct utsname uts;
 	if (uname(&uts) == 0) {
@@ -438,38 +438,38 @@ void NkInitializePlatformInfo() {
 		sPlatformInfo.osVersion = "Linux";
 	}
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-	sPlatformInfo.platform = NkPlatformType::NK_MACOS;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_macOS;
 	sPlatformInfo.osVersion = "macOS";
 #elif defined(NKENTSEU_PLATFORM_IOS)
-	sPlatformInfo.platform = NkPlatformType::NK_IOS;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_iOS;
 	sPlatformInfo.osVersion = "iOS";
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-	sPlatformInfo.platform = NkPlatformType::NK_ANDROID;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_Android;
 	sPlatformInfo.osVersion = "Android";
 #elif defined(NKENTSEU_PLATFORM_FREEBSD)
-	sPlatformInfo.platform = NkPlatformType::NK_FREEBSD;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_Freebsd;
 	sPlatformInfo.osVersion = "FreeBSD";
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-	sPlatformInfo.platform = NkPlatformType::NK_EMSCRIPTEN;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_Emscripten;
 	sPlatformInfo.osVersion = "Emscripten";
 #else
-	sPlatformInfo.platform = NkPlatformType::NK_UNKNOWN;
+	sPlatformInfo.platform = NkPlatformType::NK_PlatformType_Unknown;
 	sPlatformInfo.osVersion = "Unknown";
 #endif
 
 // Détermination du type d'architecture
 #if defined(NKENTSEU_ARCH_X86_64)
-	sPlatformInfo.architecture = NkArchitectureType::NK_X64;
+	sPlatformInfo.architecture = NkArchitectureType::NK_ArchitectureType_X64;
 #elif defined(NKENTSEU_ARCH_X86)
-	sPlatformInfo.architecture = NkArchitectureType::NK_X86;
+	sPlatformInfo.architecture = NkArchitectureType::NK_ArchitectureType_X86;
 #elif defined(NKENTSEU_ARCH_ARM64)
-	sPlatformInfo.architecture = NkArchitectureType::NK_ARM64;
+	sPlatformInfo.architecture = NkArchitectureType::NK_ArchitectureType_ARM64;
 #elif defined(NKENTSEU_ARCH_ARM32)
-	sPlatformInfo.architecture = NkArchitectureType::NK_ARM32;
+	sPlatformInfo.architecture = NkArchitectureType::NK_ArchitectureType_ARM32;
 #elif defined(NKENTSEU_ARCH_WASM)
-	sPlatformInfo.architecture = NkArchitectureType::NK_WASM;
+	sPlatformInfo.architecture = NkArchitectureType::NK_ArchitectureType_WASM;
 #else
-	sPlatformInfo.architecture = NkArchitectureType::NK_UNKNOWN;
+	sPlatformInfo.architecture = NkArchitectureType::NK_ArchitectureType_Unknown;
 #endif
 
 // Informations sur le compilateur
@@ -576,26 +576,26 @@ void NkInitializePlatformInfo() {
 	// --------------------------------------------------------
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-	sPlatformInfo.display = NkDisplayType::NK_WIN32;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_Win_32;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-	sPlatformInfo.display = NkDisplayType::NK_COCOA;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_Cocoa;
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-	sPlatformInfo.display = NkDisplayType::NK_ANDROID;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_Android;
 #elif defined(NKENTSEU_DISPLAY_WAYLAND)
-	sPlatformInfo.display = NkDisplayType::NK_WAYLAND;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_Wayland;
 #elif defined(NKENTSEU_DISPLAY_XCB)
-	sPlatformInfo.display = NkDisplayType::NK_XCB;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_XCB;
 #elif defined(NKENTSEU_DISPLAY_XLIB)
-	sPlatformInfo.display = NkDisplayType::NK_XLIB;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_Xlib;
 #else
-	sPlatformInfo.display = NkDisplayType::NK_NONE;
+	sPlatformInfo.display = NkDisplayType::NK_DisplayType_None;
 #endif
 
 	// --------------------------------------------------------
 	// 9. API GRAPHIQUE (initialisation basique, à enrichir par NKGraphics)
 	// --------------------------------------------------------
 
-	sPlatformInfo.graphicsApi = NkGraphicsAPI::NK_NONE;
+	sPlatformInfo.graphicsApi = NkGraphicsAPI::NK_GraphicsAPI_None;
 	sPlatformInfo.graphicsApiVersion.major = 0;
 	sPlatformInfo.graphicsApiVersion.minor = 0;
 	sPlatformInfo.graphicsApiVersion.patch = 0;

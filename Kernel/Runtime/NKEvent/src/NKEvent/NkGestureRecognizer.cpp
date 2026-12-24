@@ -6,7 +6,7 @@
 //   Les contacts bruts deviennent des gestes. Voir NkGestureRecognizer.h pour
 //   la definition de chaque geste et le choix des seuils.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

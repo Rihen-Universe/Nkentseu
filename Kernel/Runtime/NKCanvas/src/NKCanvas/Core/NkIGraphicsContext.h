@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkIGraphicsContext.h — Interface abstraite contexte graphique + compute
 #include "NkContextDesc.h"

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontParser.cpp
 // DESCRIPTION: Parser TTF/OTF + rastériseur scanline.
@@ -79,6 +80,7 @@ namespace nkentseu {
 				g1 = NkReadU32(info->data.At(off));
 				g2 = NkReadU32(info->data.At(off + 4));
 			}
+
 			return (g1 == g2) ? 0u : (info->glyf + g1);
 		}
 
@@ -159,11 +161,13 @@ namespace nkentseu {
 							if (ls[i])
 								cnt[ls[i]]++;
 						}
+
 						nkft_int32 c = 0;
 						for (nkft_int32 i = 1; i < 16; ++i) {
 							c = (c + cnt[i - 1]) << 1;
 							nc[i] = c;
 						}
+
 						memset(lut, -1, sizeof(lut));
 						sc = 0;
 						for (nkft_int32 i = 0; i < n; ++i) {
@@ -176,6 +180,7 @@ namespace nkentseu {
 								for (nkft_int32 b = 0; b < l; ++b) {
 									rv = (rv << 1) | (cv >> b & 1);
 								}
+
 								for (nkft_uint32 f = rv; f < 512u; f += (1u << l)) {
 									lut[f] = (nkft_int16)((l << 9) | i);
 								}
@@ -195,17 +200,20 @@ namespace nkentseu {
 							br.Consume(v >> 9);
 							return v & 511;
 						}
+
 						for (nkft_int32 i = 0; i < sc; ++i) {
 							nkft_uint32 rv = 0;
 							nkft_uint32 cv = slow[i].code;
 							for (nkft_int32 b = 0; b < slow[i].len; ++b) {
 								rv = (rv << 1) | (cv >> b & 1);
 							}
+
 							if ((br.buf & ((1u << slow[i].len) - 1)) == rv) {
 								br.Consume(slow[i].len);
 								return slow[i].sym;
 							}
 						}
+
 						return -1;
 					}
 			};
@@ -255,6 +263,7 @@ namespace nkentseu {
 							for (int i = 0; i < hc; ++i) {
 								cl[ord[i]] = (nkft_uint8)br.Read(3);
 							}
+
 							TInflHuff ct;
 							ct.Build(cl, 19);
 							nkft_uint8 ls[320] = {};
@@ -277,6 +286,7 @@ namespace nkentseu {
 										ls[i++] = 0;
 								}
 							}
+
 							lit.Build(ls, hl);
 							dist.Build(ls + hl, hd);
 						}
@@ -308,6 +318,7 @@ namespace nkentseu {
 						break;
 					}
 				}
+
 				return (nkft_uint32)(op - out);
 			}
 
@@ -343,9 +354,11 @@ namespace nkentseu {
 						++es;
 					}
 				}
+
 				nkft_uint16 rs = nt * 16 - sr;
 
 				nkft_uint8 *p = ttf;
+
 				// Write sfnt header
 				p[0] = (nkft_uint8)(flavor >> 24);
 				p[1] = (nkft_uint8)(flavor >> 16);
@@ -409,6 +422,7 @@ namespace nkentseu {
 								src += 2;
 								srcSz -= 2;
 							}
+
 							InflateDeflate(src, srcSz, ttf + dataOff, origLen);
 						} else {
 							if (wOffset + origLen <= woffSize) {
@@ -416,6 +430,7 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					dataOff += origLen;
 				}
 
@@ -434,7 +449,7 @@ namespace nkentseu {
 		// ============================================================
 
 		bool NkInitFontFace(NkFontFaceInfo *info, const nkft_uint8 *data, nkft_size size, nkft_int32 faceIndex,
-							bool cmapUnicodeRequise) {
+							bool cmapUnicodeRequired) {
 			if (!info || !data || size < 12)
 				return false;
 			*info = NkFontFaceInfo{}; // (06/10) les valeurs par defaut (cffMatrix) et non des zeros
@@ -443,12 +458,12 @@ namespace nkentseu {
 			// En-tete CFF : version majeure 1, mineure 0, hdrSize >= 4, offSize 1..4.
 			// Ni sfnt, ni cmap, ni hmtx : le lecteur PDF adresse ses glyphes par CID,
 			// par nom ou par code ; c'est pourquoi il faut l'avoir demande.
-			if (!cmapUnicodeRequise && data[0] == 1 && data[1] == 0 && data[2] >= 4 && data[3] >= 1 && data[3] <= 4) {
+			if (!cmapUnicodeRequired && data[0] == 1 && data[1] == 0 && data[2] >= 4 && data[3] >= 1 && data[3] <= 4) {
 				info->data.data = data;
 				info->data.size = size;
 				if (!NkCffInit(info, 0, static_cast<nkft_uint32>(size)))
 					return false;
-				info->cffNu = true;
+				info->bareCff = true;
 				const nkft_float32 m0 = info->cffMatrix[0];
 				info->unitsPerEm = m0 > 0.f ? static_cast<nkft_int32>(1.f / m0 + 0.5f) : 1000;
 				info->ascent = info->unitsPerEm * 8 / 10;
@@ -510,6 +525,7 @@ namespace nkentseu {
 						return fontStart + NkReadU32(font + off + 8);
 					}
 				}
+
 				return 0;
 			};
 
@@ -527,7 +543,7 @@ namespace nkentseu {
 
 			// (06/10) La cmap n'est exigee que si l'appelant adresse par Unicode : un
 			// sous-ensemble TrueType embarque dans un PDF n'en a souvent aucune.
-			if (!info->head || !info->hhea || !info->hmtx || (cmapUnicodeRequise && !info->cmap))
+			if (!info->head || !info->hhea || !info->hmtx || (cmapUnicodeRequired && !info->cmap))
 				return false;
 
 			if (!info->data.IsValid(info->head, 54))
@@ -550,6 +566,7 @@ namespace nkentseu {
 			// ── CFF : INDEX, DICT, subroutines, charset (NkFontCff.cpp) ──────────
 			if (info->isCFF && info->cff) {
 				info->cffBase = info->cff;
+
 				// Un echec laisse la police chargeable (metriques, cmap) mais sans contours.
 				(void)NkCffInit(info, info->cff, static_cast<nkft_uint32>(size - info->cff));
 				info->isCFF = true;
@@ -558,10 +575,10 @@ namespace nkentseu {
 			// ── cmap ─────────────────────────────────────────────────────────────
 			{
 				nkft_uint32 cmapBase = info->cmap;
-				const bool cmapLisible = cmapBase && info->data.IsValid(cmapBase + 4, 0);
-				if (!cmapLisible && cmapUnicodeRequise)
+				const bool cmapReadable = cmapBase && info->data.IsValid(cmapBase + 4, 0);
+				if (!cmapReadable && cmapUnicodeRequired)
 					return false;
-				nkft_uint32 numSub = cmapLisible ? NkReadU16(info->data.At(cmapBase + 2)) : 0u;
+				nkft_uint32 numSub = cmapReadable ? NkReadU16(info->data.At(cmapBase + 2)) : 0u;
 				nkft_uint32 fmt4Off = 0, fmt12Off = 0;
 
 				for (nkft_uint32 i = 0; i < numSub && i < 32; ++i) {
@@ -577,30 +594,34 @@ namespace nkentseu {
 					bool isUni = (pid == 0) || (pid == 3 && eid == 1) || (pid == 3 && eid == 10);
 					if (!isUni) {
 						// (06/10) gardees pour les polices symboliques des PDF
-						const bool lisible = fmt == 0 || fmt == 4 || fmt == 6;
-						if (pid == 3 && eid == 0 && lisible && !info->cmapSymOffset) {
+						const bool readable = fmt == 0 || fmt == 4 || fmt == 6;
+						if (pid == 3 && eid == 0 && readable && !info->cmapSymOffset) {
 							info->cmapSymOffset = so;
 							info->cmapSymFormat = static_cast<nkft_int32>(fmt);
-						} else if (pid == 1 && eid == 0 && lisible && !info->cmapMacOffset) {
+						} else if (pid == 1 && eid == 0 && readable && !info->cmapMacOffset) {
 							info->cmapMacOffset = so;
 							info->cmapMacFormat = static_cast<nkft_int32>(fmt);
 						}
+
 						continue;
 					}
+
 					if (fmt == 4 && !fmt4Off)
 						fmt4Off = so;
 					if (fmt == 12 && !fmt12Off)
 						fmt12Off = so;
 				}
+
 				if (fmt12Off) {
 					info->cmapTableOffset = fmt12Off;
 					info->cmapFormat = 12;
 				} else if (fmt4Off) {
 					info->cmapTableOffset = fmt4Off;
 					info->cmapFormat = 4;
-				} else if (cmapUnicodeRequise)
+				} else if (cmapUnicodeRequired)
 					return false;
 			}
+
 			return true;
 		}
 
@@ -640,6 +661,7 @@ namespace nkentseu {
 					else
 						hi = mid;
 				}
+
 				if (lo >= segCount)
 					return 0;
 
@@ -653,6 +675,7 @@ namespace nkentseu {
 				if (iro2 == 0) {
 					return (NkGlyphId)((nkft_int32)cp + id) & 0xFFFF;
 				}
+
 				nkft_uint32 go = iro + lo * 2 + iro2 + (cp - sc) * 2;
 				if (!info->data.IsValid(go, 2))
 					return 0;
@@ -680,12 +703,13 @@ namespace nkentseu {
 						return NkReadU32(d + off + 8) + (cp - sc);
 				}
 			}
+
 			return 0;
 		}
 
 		// (06/10) Une sous-table cmap quelconque : formats 0 (octets), 6 (tableau
 		// tronque) ici ; 4 et 12 par NkFindGlyphIndex, sur une copie qui la designe.
-		static NkGlyphId ChercherSousTable(const NkFontFaceInfo *info, nkft_uint32 off, nkft_int32 fmt, nkft_uint32 cp) {
+		static NkGlyphId FindSubtable(const NkFontFaceInfo *info, nkft_uint32 off, nkft_int32 fmt, nkft_uint32 cp) {
 			if (!off)
 				return 0;
 			const NkFontDataSpan &s = info->data;
@@ -694,35 +718,39 @@ namespace nkentseu {
 					return 0;
 				return s.data[off + 6 + cp];
 			}
+
 			if (fmt == 6) {
 				if (!s.IsValid(off + 6, 4))
 					return 0;
-				const nkft_uint32 premier = NkReadU16(s.At(off + 6)), nb = NkReadU16(s.At(off + 8));
-				if (cp < premier || cp >= premier + nb || !s.IsValid(off + 10 + (cp - premier) * 2, 2))
+				const nkft_uint32 first = NkReadU16(s.At(off + 6)), nb = NkReadU16(s.At(off + 8));
+				if (cp < first || cp >= first + nb || !s.IsValid(off + 10 + (cp - first) * 2, 2))
 					return 0;
-				return NkReadU16(s.At(off + 10 + (cp - premier) * 2));
+				return NkReadU16(s.At(off + 10 + (cp - first) * 2));
 			}
+
 			if (fmt == 4 || fmt == 12) {
-				NkFontFaceInfo copie = *info;
-				copie.cmapTableOffset = off;
-				copie.cmapFormat = fmt;
-				return NkFindGlyphIndex(&copie, static_cast<NkFontCodepoint>(cp));
+				NkFontFaceInfo copy = *info;
+				copy.cmapTableOffset = off;
+				copy.cmapFormat = fmt;
+				return NkFindGlyphIndex(&copy, static_cast<NkFontCodepoint>(cp));
 			}
+
 			return 0;
 		}
 
-		NkGlyphId NkFindGlyphIndexSymbolique(const NkFontFaceInfo *info, nkft_uint32 code) {
+		NkGlyphId NkFindGlyphIndexSymbol(const NkFontFaceInfo *info, nkft_uint32 code) {
 			if (!info)
 				return 0;
 			if (info->cmapSymOffset) {
-				const nkft_uint32 essais[4] = {code, 0xF000u + code, 0xF100u + code, 0xF200u + code};
-				for (nkft_uint32 c : essais) {
-					const NkGlyphId g = ChercherSousTable(info, info->cmapSymOffset, info->cmapSymFormat, c);
+				const nkft_uint32 attempts[4] = {code, 0xF000u + code, 0xF100u + code, 0xF200u + code};
+				for (nkft_uint32 c : attempts) {
+					const NkGlyphId g = FindSubtable(info, info->cmapSymOffset, info->cmapSymFormat, c);
 					if (g)
 						return g;
 				}
 			}
-			return ChercherSousTable(info, info->cmapMacOffset, info->cmapMacFormat, code);
+
+			return FindSubtable(info, info->cmapMacOffset, info->cmapMacFormat, code);
 		}
 
 		// ============================================================
@@ -750,6 +778,7 @@ namespace nkentseu {
 					*lsb = 0;
 				return;
 			}
+
 			nkft_uint32 nm = (nkft_uint32)info->numHMetrics;
 			const nkft_uint8 *d = info->data.data;
 
@@ -758,6 +787,7 @@ namespace nkentseu {
 				if (aw && info->data.IsValid(off, 2)) {
 					*aw = NkReadU16(d + off);
 				}
+
 				if (lsb && info->data.IsValid(off + 2, 2)) {
 					*lsb = NkReadI16(d + off + 2);
 				}
@@ -768,6 +798,7 @@ namespace nkentseu {
 						*aw = NkReadU16(d + off);
 					}
 				}
+
 				if (lsb) {
 					nkft_uint32 lo = info->hmtx + nm * 4 + (glyph - nm) * 2;
 					*lsb = info->data.IsValid(lo, 2) ? NkReadI16(d + lo) : 0;
@@ -806,6 +837,7 @@ namespace nkentseu {
 						d = ys[k] > d ? ys[k] : d;
 					}
 				}
+
 				if (x0)
 					*x0 = a;
 				if (y0)
@@ -816,6 +848,7 @@ namespace nkentseu {
 					*y1 = d;
 				return true;
 			}
+
 			nkft_uint32 off = GlyphOffset(info, glyph);
 			if (!off || !info->data.IsValid(off, 10))
 				return false;
@@ -867,8 +900,10 @@ namespace nkentseu {
 							return NkReadI16(d + pof + 4);
 					}
 				}
+
 				off += len;
 			}
+
 			return 0;
 		}
 
@@ -890,6 +925,7 @@ namespace nkentseu {
 						v.cy = (nkft_int16)cy;
 						buf->Push(v);
 					}
+
 					NkFontVertex v{};
 					v.type = NK_FONT_VERTEX_CURVE;
 					v.x = (nkft_int16)sx;
@@ -906,6 +942,7 @@ namespace nkentseu {
 						v.cx = (nkft_int16)cx;
 						v.cy = (nkft_int16)cy;
 					}
+
 					buf->Push(v);
 				}
 			}
@@ -964,6 +1001,7 @@ namespace nkentseu {
 						x += NkReadI16(d + cur);
 						cur += 2;
 					}
+
 					xc[i] = (nkft_int16)x;
 				}
 
@@ -977,6 +1015,7 @@ namespace nkentseu {
 						y += NkReadI16(d + cur);
 						cur += 2;
 					}
+
 					yc[i] = (nkft_int16)y;
 				}
 
@@ -994,6 +1033,7 @@ namespace nkentseu {
 							sx = xc[ce];
 							sy = yc[ce];
 						}
+
 						scx = xc[j];
 						scy = yc[j];
 					} else {
@@ -1023,6 +1063,7 @@ namespace nkentseu {
 								v.cy = (nkft_int16)cy;
 								buf->Push(v);
 							}
+
 							cx = px;
 							cy = py;
 							wo = 1;
@@ -1035,13 +1076,16 @@ namespace nkentseu {
 								v.cx = (nkft_int16)cx;
 								v.cy = (nkft_int16)cy;
 							}
+
 							buf->Push(v);
 							wo = 0;
 						}
 					}
+
 					CloseShape(buf, wo, so, sx, sy, scx, scy, cx, cy);
 					cs = ce + 1;
 				}
+
 				return true;
 			}
 
@@ -1073,6 +1117,7 @@ namespace nkentseu {
 						dy = (nkft_int8)d[cur + 1];
 						cur += 2;
 					}
+
 					if (flags & 8) {
 						if (!info->data.IsValid(cur, 2))
 							return false;
@@ -1093,6 +1138,7 @@ namespace nkentseu {
 						mtx[3] = NkReadI16(d + cur + 6) / 16384.f;
 						cur += 8;
 					}
+
 					mtx[4] = (nkft_float32)dx;
 					mtx[5] = (nkft_float32)dy;
 
@@ -1109,6 +1155,7 @@ namespace nkentseu {
 								nkft_float32 py = mtx[1] * v.x + mtx[3] * v.y + mtx[5];
 								v.x = (nkft_int16)px;
 								v.y = (nkft_int16)py;
+
 								// (05/11) LE POINT DE CONTROLE EST ABSOLU, COMME LE SOMMET : il se TRANSLATE du meme
 								// decalage (mtx[4], mtx[5]). Avant, seule la matrice s'y appliquait : dans un glyphe
 								// COMPOSE, les courbes d'un composant decale gardaient leur point de controle a
@@ -1127,6 +1174,7 @@ namespace nkentseu {
 										v.cy1 = (nkft_int16)ry;
 									}
 								}
+
 								/* (avant, sans translation ni test de type) :
 								nkft_float32 qx = mtx[0] * v.cx + mtx[2] * v.cy;
 								nkft_float32 qy = mtx[1] * v.cx + mtx[3] * v.cy;
@@ -1256,8 +1304,10 @@ namespace nkentseu {
 							e.dir = -1;
 						}
 					}
+
 					return;
 				}
+
 				nkft_float32 mx = (x0 + 3 * x1 + 3 * x2 + x3) * 0.125f;
 				nkft_float32 my = (y0 + 3 * y1 + 3 * y2 + y3) * 0.125f;
 				nkft_float32 m01x = (x0 + x1) * 0.5f;
@@ -1335,6 +1385,7 @@ namespace nkentseu {
 						e[j + 1] = e[j];
 						--j;
 					}
+
 					e[j + 1] = t;
 				}
 			}
@@ -1469,6 +1520,7 @@ namespace nkentseu {
 					*iy1 = 0;
 				return;
 			}
+
 			if (ix0)
 				*ix0 = IFloor(gx0 * sx + shx);
 			if (iy0)
@@ -1588,9 +1640,11 @@ namespace nkentseu {
 						outBuf[out++] = (char)d[sb + k];
 					}
 				}
+
 				outBuf[out] = '\0';
 				return out > 0;
 			}
+
 			return false;
 		}
 

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF8.cpp
 // DESCRIPTION: Implémentation des fonctions d'encodage/décodage UTF-8
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -314,7 +314,7 @@ namespace nkentseu {
 										 usize &charsWritten) {
 				// Validation des pointeurs d'entrée
 				if (!src || !dst) {
-					return NkConversionResult::NK_SOURCE_ILLEGAL;
+					return NkConversionResult::NK_ConversionResult_Source_Illegal;
 				}
 
 				// Initialisation des compteurs de progression
@@ -329,18 +329,18 @@ namespace nkentseu {
 
 					// Gestion des erreurs de décodage source
 					if (bytes == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Encodage du codepoint en UTF-16 via le module dédié
 					usize units = utf16::NkEncodeChar(codepoint, dst + charsWritten);
 					if (units == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Vérification de la capacité du buffer destination
 					if (charsWritten + units > dstLen) {
-						return NkConversionResult::NK_TARGET_EXHAUSTED;
+						return NkConversionResult::NK_ConversionResult_Target_Exhausted;
 					}
 
 					// Mise à jour des compteurs de progression
@@ -349,14 +349,14 @@ namespace nkentseu {
 				}
 
 				// Détermination du statut final
-				return (bytesRead < srcLen) ? NkConversionResult::NK_SOURCE_EXHAUSTED : NkConversionResult::NK_SUCCESS;
+				return (bytesRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			NkConversionResult NkToUTF32(const char *src, usize srcLen, uint32 *dst, usize dstLen, usize &bytesRead,
 										 usize &charsWritten) {
 				// Validation des pointeurs d'entrée
 				if (!src || !dst) {
-					return NkConversionResult::NK_SOURCE_ILLEGAL;
+					return NkConversionResult::NK_ConversionResult_Source_Illegal;
 				}
 
 				// Initialisation des compteurs de progression
@@ -371,7 +371,7 @@ namespace nkentseu {
 
 					// Gestion des erreurs
 					if (bytes == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Écriture directe en UTF-32 (1 codepoint = 1 uint32)
@@ -380,7 +380,7 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (bytesRead < srcLen) ? NkConversionResult::NK_SOURCE_EXHAUSTED : NkConversionResult::NK_SUCCESS;
+				return (bytesRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			// =====================================================================
@@ -391,7 +391,7 @@ namespace nkentseu {
 										   usize &bytesWritten) {
 				// Validation des pointeurs
 				if (!src || !dst) {
-					return NkConversionResult::NK_SOURCE_ILLEGAL;
+					return NkConversionResult::NK_ConversionResult_Source_Illegal;
 				}
 
 				// Initialisation des compteurs
@@ -406,19 +406,19 @@ namespace nkentseu {
 
 					// Gestion des erreurs de décodage
 					if (units == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Encodage temporaire en buffer local UTF-8
 					char buffer[4];
 					usize bytes = NkEncodeChar(codepoint, buffer);
 					if (bytes == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Vérification de l'espace destination
 					if (bytesWritten + bytes > dstLen) {
-						return NkConversionResult::NK_TARGET_EXHAUSTED;
+						return NkConversionResult::NK_ConversionResult_Target_Exhausted;
 					}
 
 					// Copie des bytes encodés vers la destination
@@ -431,14 +431,14 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_SOURCE_EXHAUSTED : NkConversionResult::NK_SUCCESS;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			NkConversionResult NkFromUTF32(const uint32 *src, usize srcLen, char *dst, usize dstLen, usize &charsRead,
 										   usize &bytesWritten) {
 				// Validation des pointeurs
 				if (!src || !dst) {
-					return NkConversionResult::NK_SOURCE_ILLEGAL;
+					return NkConversionResult::NK_ConversionResult_Source_Illegal;
 				}
 
 				// Initialisation des compteurs
@@ -453,10 +453,10 @@ namespace nkentseu {
 
 					// Gestion des erreurs
 					if (bytes == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 					if (bytesWritten + bytes > dstLen) {
-						return NkConversionResult::NK_TARGET_EXHAUSTED;
+						return NkConversionResult::NK_ConversionResult_Target_Exhausted;
 					}
 
 					// Copie vers la destination
@@ -469,7 +469,7 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_SOURCE_EXHAUSTED : NkConversionResult::NK_SUCCESS;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
 			}
 
 		} // namespace utf8

@@ -222,7 +222,7 @@ valueMetric       -> <<>>      <-- la metrique a disparu
 Aucun signal, aucun code d'erreur. Une taille qui désigne `largeur_palette` se
 relit **sans métrique** et se résout au nombre : le document survit à
 l'aller-retour en ayant perdu sa raison d'être. Fait de typage sous-jacent :
-la réflexion classe `const char *` en `NK_POINTER`, jamais `NK_STRING`
+la réflexion classe `const char *` en `NK_TypeCategory_Pointer`, jamais `NK_TypeCategory_String`
 (`NkType.h` l. 500).
 
 ### ⚠️ Un type de VALEUR ne doit pas devenir POLYMORPHE pour être sérialisable
@@ -824,7 +824,7 @@ NKReflection :
 - `NkSerializeReflect<T>(writer, instance)` itère sur `NkClass::GetProperty(i)`
   et appelle le sérialiseur générique selon `NkTypeCategory`.
 - Bidirectionnel : `NkDeserializeReflect<T>` symétrique.
-- Skip `NK_TRANSIENT` flag.
+- Skip `NK_PropertyFlags_Transient` flag.
 - Dépendance : NKReflection (voir leur ROADMAP — bloque ici).
 
 ### NkSchemaVersioning à finir

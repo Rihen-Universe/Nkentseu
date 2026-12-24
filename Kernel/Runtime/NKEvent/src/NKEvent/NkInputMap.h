@@ -51,7 +51,7 @@
 //     // chaque evenement : carte.Read(ev) ; chaque image : carte.Update(dt, &manettes)
 //     if (carte.WasPressed(sauter)) { ... }
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

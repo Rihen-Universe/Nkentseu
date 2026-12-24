@@ -20,31 +20,31 @@ namespace nkentseu {
 
 	namespace {
 
-		enum class NkArgLen { None, HH, H, L, LL, J, Z, T, LD };
+		enum class NkArgLen { NK_ArgLen_None, NK_ArgLen_Hh, NK_ArgLen_H, NK_ArgLen_L, NK_ArgLen_Ll, NK_ArgLen_J, NK_ArgLen_Z, NK_ArgLen_T, NK_ArgLen_Ld };
 
 		/// Lit un entier signe selon la longueur ; rend (negatif, magnitude).
 		void NkReadSigned(va_list &ap, NkArgLen len, bool &negative, uint64 &mag) {
 			int64 v;
 			switch (len) {
-				case NkArgLen::HH:
+				case NkArgLen::NK_ArgLen_Hh:
 					v = static_cast<signed char>(va_arg(ap, int));
 					break;
-				case NkArgLen::H:
+				case NkArgLen::NK_ArgLen_H:
 					v = static_cast<short>(va_arg(ap, int));
 					break;
-				case NkArgLen::L:
+				case NkArgLen::NK_ArgLen_L:
 					v = va_arg(ap, long);
 					break;
-				case NkArgLen::LL:
+				case NkArgLen::NK_ArgLen_Ll:
 					v = va_arg(ap, long long);
 					break;
-				case NkArgLen::J:
+				case NkArgLen::NK_ArgLen_J:
 					v = static_cast<int64>(va_arg(ap, long long));
 					break;
-				case NkArgLen::Z:
+				case NkArgLen::NK_ArgLen_Z:
 					v = static_cast<int64>(va_arg(ap, usize));
 					break;
-				case NkArgLen::T:
+				case NkArgLen::NK_ArgLen_T:
 					v = static_cast<int64>(va_arg(ap, isize));
 					break;
 				default:
@@ -58,19 +58,19 @@ namespace nkentseu {
 
 		uint64 NkReadUnsigned(va_list &ap, NkArgLen len) {
 			switch (len) {
-				case NkArgLen::HH:
+				case NkArgLen::NK_ArgLen_Hh:
 					return static_cast<unsigned char>(va_arg(ap, unsigned int));
-				case NkArgLen::H:
+				case NkArgLen::NK_ArgLen_H:
 					return static_cast<unsigned short>(va_arg(ap, unsigned int));
-				case NkArgLen::L:
+				case NkArgLen::NK_ArgLen_L:
 					return va_arg(ap, unsigned long);
-				case NkArgLen::LL:
+				case NkArgLen::NK_ArgLen_Ll:
 					return va_arg(ap, unsigned long long);
-				case NkArgLen::J:
+				case NkArgLen::NK_ArgLen_J:
 					return static_cast<uint64>(va_arg(ap, unsigned long long));
-				case NkArgLen::Z:
+				case NkArgLen::NK_ArgLen_Z:
 					return static_cast<uint64>(va_arg(ap, usize));
-				case NkArgLen::T:
+				case NkArgLen::NK_ArgLen_T:
 					return static_cast<uint64>(va_arg(ap, isize));
 				default:
 					return va_arg(ap, unsigned int);
@@ -165,40 +165,40 @@ namespace nkentseu {
 				}
 			}
 			// longueur
-			NkArgLen len = NkArgLen::None;
+			NkArgLen len = NkArgLen::NK_ArgLen_None;
 			switch (*s) {
 				case 'h':
 					++s;
 					if (*s == 'h') {
-						len = NkArgLen::HH;
+						len = NkArgLen::NK_ArgLen_Hh;
 						++s;
 					} else {
-						len = NkArgLen::H;
+						len = NkArgLen::NK_ArgLen_H;
 					}
 					break;
 				case 'l':
 					++s;
 					if (*s == 'l') {
-						len = NkArgLen::LL;
+						len = NkArgLen::NK_ArgLen_Ll;
 						++s;
 					} else {
-						len = NkArgLen::L;
+						len = NkArgLen::NK_ArgLen_L;
 					}
 					break;
 				case 'j':
-					len = NkArgLen::J;
+					len = NkArgLen::NK_ArgLen_J;
 					++s;
 					break;
 				case 'z':
-					len = NkArgLen::Z;
+					len = NkArgLen::NK_ArgLen_Z;
 					++s;
 					break;
 				case 't':
-					len = NkArgLen::T;
+					len = NkArgLen::NK_ArgLen_T;
 					++s;
 					break;
 				case 'L':
-					len = NkArgLen::LD;
+					len = NkArgLen::NK_ArgLen_Ld;
 					++s;
 					break;
 				default:
@@ -258,7 +258,7 @@ namespace nkentseu {
 				case 'a':
 				case 'A': {
 					double v;
-					if (len == NkArgLen::LD)
+					if (len == NkArgLen::NK_ArgLen_Ld)
 						v = static_cast<double>(va_arg(ap, long double));
 					else
 						v = va_arg(ap, double);

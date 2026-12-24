@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkLightGizmo.h — REPRESENTATION VISUELLE DES LUMIERES (facon Blender)

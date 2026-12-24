@@ -264,12 +264,12 @@ namespace nkentseu {
 				if (!mFitOn[k])
 					continue;
 				const collision::NkShape &s = mFitShapes[k];
-				if (s.type != collision::NkShapeType::NK_SPHERE && s.type != collision::NkShapeType::NK_CAPSULE3D)
+				if (s.type != collision::NkShapeType::NK_ShapeType_Sphere && s.type != collision::NkShapeType::NK_ShapeType_Capsule_3D)
 					continue;
 				const NkVec3f ab = s.p1 - s.p0;
 				const float32 ab2 = ab.Dot(ab);
 				NkVec3f c = s.p0;
-				if (s.type == collision::NkShapeType::NK_CAPSULE3D && ab2 > 1e-12f) {
+				if (s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D && ab2 > 1e-12f) {
 					float32 t = (p - s.p0).Dot(ab) / ab2;
 					t = t < 0.f ? 0.f : (t > 1.f ? 1.f : t);
 					c = s.p0 + ab * t;

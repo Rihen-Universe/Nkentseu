@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRenderTarget.cpp — Implementations non-virtuelles (dispatch helpers).
 //

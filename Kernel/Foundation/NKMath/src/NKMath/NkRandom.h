@@ -20,7 +20,7 @@
 //   - Via le singleton : NkRandom::Instance().NextFloat32()
 //   - Via l'alias global : NkRand.NextFloat32() (plus concis)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

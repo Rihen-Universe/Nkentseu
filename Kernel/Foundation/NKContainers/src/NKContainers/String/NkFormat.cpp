@@ -1,7 +1,7 @@
 // =============================================================================
 // @File    NkFormat.cpp
 // @Brief   Implémentation du moteur de formatage (v4.0 – header-only templates)
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @Date    2026
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //

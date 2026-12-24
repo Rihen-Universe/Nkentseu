@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Compile un vrai projet avec la SEULE distribution NKCode : ni Python ni
 # compilateur du systeme. Reproduit exactement l'environnement que NKCode donne
 # a son terminal integre (NkEmbeddedJenga::Configure prefixe au PATH

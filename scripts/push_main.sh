@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 set -euo pipefail
 
 TARGET_BRANCH="main"

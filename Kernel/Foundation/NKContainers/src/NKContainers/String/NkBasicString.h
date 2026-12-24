@@ -2,7 +2,7 @@
 // FICHIER: NKContainers/String/NkBasicString.h
 // DESCRIPTION: Chaîne générique avec optimisation SSO et support multi-encodage
 //              Implémentation inline pour performance et flexibilité template
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-08
 // VERSION: 1.0.1
 // -----------------------------------------------------------------------------

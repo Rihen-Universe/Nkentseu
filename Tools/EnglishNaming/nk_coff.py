@@ -129,6 +129,11 @@ def make_translator(renames):
     def translate(name):
         if name in renames:
             return renames[name]
+        # Les pointeurs d'indirection de MinGW (`.refptr._ZN...`) portent le nom décoré
+        # après leur préfixe : on traduit le nom, on garde le préfixe.
+        for prefix in (".refptr.", "__imp_"):
+            if name.startswith(prefix) and len(name) > len(prefix):
+                return prefix + translate(name[len(prefix):])
         if not name.startswith("_Z") and not name.startswith("__Z"):
             return name
         out = []

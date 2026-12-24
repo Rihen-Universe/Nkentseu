@@ -1,6 +1,12 @@
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkRHI_Device_DX11.cpp — Backend DirectX 11.1
+//
+// LEVIER NK_DX11_WARP (rendu-tr-socle-33, 22/12/2026) : NK_DX11_WARP=1 (exactement) cree le peripherique en WARP, le
+// rasteriseur logiciel de Windows (le PROCESSEUR seul, aucun adaptateur materiel enumere ni ouvert) : pour mesurer
+// le rendu DX11 quand la carte est prise. Prouve : journal « Adaptateur : Microsoft Basic Render Driver (VendorId
+// 0x1414 ; levier NK_DX11_WARP 1) », le processus absent de nvidia-smi ; l'image WARP = l'image DX11 de la carte
+// (ecart moyen 0,037/255). Lent (~7 min une image 960 x 600 du rendu realiste). Sans la variable : le chemin d'avant.
 // =============================================================================
 #ifdef NK_RHI_DX11_ENABLED
 #include "NkDirectX11Device.h"
@@ -173,9 +179,18 @@ namespace nkentseu {
 		}
 		D3D_FEATURE_LEVEL createdLevel = D3D_FEATURE_LEVEL_11_0;
 
+		// (rendu-tr-socle-33, 22/12/2026) LE LEVIER NK_DX11_WARP. Avec NK_DX11_WARP=1 (exactement), le peripherique
+		// est cree DIRECTEMENT en WARP (le rasteriseur logiciel de Windows, sur le processeur) : aucun adaptateur
+		// materiel n'est enumere ni ouvert. Sert a mesurer le rendu DX11 quand la carte est prise (Ilyana).
+		// Sans la variable (ou toute autre valeur) : le chemin d'avant, inchange (WARP n'y reste qu'un repli quand
+		// aucun adaptateur n'est trouve). Le nom de l'adaptateur retenu est journalise plus bas, dans les deux cas.
+		const char *warpEnv = getenv("NK_DX11_WARP");
+		const bool forceWarp = warpEnv && warpEnv[0] == '1' && warpEnv[1] == '\0';
+
 		IDXGIAdapter1 *selectedAdapter = nullptr;
 		IDXGIFactory1 *enumFactory = nullptr;
-		if (SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void **)&enumFactory)) && enumFactory) {
+		// (33) avant : if (SUCCEEDED(CreateDXGIFactory1(...)) && enumFactory) { ; sous le levier, pas d'enumeration.
+		if (!forceWarp && SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void **)&enumFactory)) && enumFactory) {
 			struct Candidate {
 					IDXGIAdapter1 *adapter = nullptr;
 					UINT index = 0;
@@ -250,16 +265,19 @@ namespace nkentseu {
 		ID3D11Device *baseDevice = nullptr;
 		ID3D11DeviceContext *baseContext = nullptr;
 
-		HRESULT hr = D3D11CreateDevice(
-			selectedAdapter, selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, nullptr, flags,
-			requestedLevels, requestedLevelCount, D3D11_SDK_VERSION, &baseDevice, &createdLevel, &baseContext);
+		// (33) le type de pilote : sans le levier, exactement celui d'avant (UNKNOWN avec un adaptateur, sinon
+		// HARDWARE) ; avec le levier, selectedAdapter est nul (pas d'enumeration) et le type est WARP.
+		// Avant : selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, dans les deux appels.
+		const D3D_DRIVER_TYPE driverType =
+			selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : (forceWarp ? D3D_DRIVER_TYPE_WARP : D3D_DRIVER_TYPE_HARDWARE);
+		HRESULT hr = D3D11CreateDevice(selectedAdapter, driverType, nullptr, flags, requestedLevels,
+									   requestedLevelCount, D3D11_SDK_VERSION, &baseDevice, &createdLevel, &baseContext);
 
 		// Retry sans la couche DEBUG si elle n'est pas installée (Graphics Tools absent).
 		if (FAILED(hr) && (flags & D3D11_CREATE_DEVICE_DEBUG)) {
 			flags &= ~D3D11_CREATE_DEVICE_DEBUG;
-			hr = D3D11CreateDevice(
-				selectedAdapter, selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, nullptr, flags,
-				requestedLevels, requestedLevelCount, D3D11_SDK_VERSION, &baseDevice, &createdLevel, &baseContext);
+			hr = D3D11CreateDevice(selectedAdapter, driverType, nullptr, flags, requestedLevels, requestedLevelCount,
+								   D3D11_SDK_VERSION, &baseDevice, &createdLevel, &baseContext);
 		}
 		if (FAILED(hr) && !selectedAdapter) {
 			hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, flags, requestedLevels, requestedLevelCount,
@@ -288,6 +306,29 @@ namespace nkentseu {
 			NK_DX11_ERR("QueryInterface(ID3D11DeviceContext1) failed (hr=0x%X)\n", (unsigned)hr);
 			NK_DX11_SAFE(mDevice);
 			return false;
+		}
+
+		// (rendu-tr-socle-33) le nom de l'adaptateur retenu (« Microsoft Basic Render Driver » sous WARP) : la preuve
+		// du levier NK_DX11_WARP dans le journal. Lecture seule, aucun effet sur le rendu.
+		{
+			IDXGIDevice *dxgiDevNom = nullptr;
+			IDXGIAdapter *adaptNom = nullptr;
+			if (SUCCEEDED(mDevice->QueryInterface(__uuidof(IDXGIDevice), (void **)&dxgiDevNom)) && dxgiDevNom &&
+				SUCCEEDED(dxgiDevNom->GetAdapter(&adaptNom)) && adaptNom) {
+				DXGI_ADAPTER_DESC descNom{};
+				if (SUCCEEDED(adaptNom->GetDesc(&descNom))) {
+					char nom[128];
+					uint32 n = 0;
+					for (; n + 1 < 128u && descNom.Description[n] != 0; ++n) {
+						nom[n] = (descNom.Description[n] < 128) ? static_cast<char>(descNom.Description[n]) : '?';
+					}
+					nom[n] = '\0';
+					NK_DX11_LOG("Adaptateur : %s (VendorId 0x%04X ; levier NK_DX11_WARP %s)\n", nom,
+								(unsigned)descNom.VendorId, forceWarp ? "1" : "absent");
+				}
+			}
+			NK_DX11_SAFE(adaptNom);
+			NK_DX11_SAFE(dxgiDevNom);
 		}
 
 		// InfoQueue. DIAG TEMP : couche debug forcée → ne PAS muter (les messages partent

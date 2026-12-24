@@ -1,0 +1,29 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKNavigation : noms français -> anglais (nkagency-37, 24/12/2026), appliquée par nk_rename.py --table.
+NKNavigation	field	nkentseu::nav::NkGridPath::mBloque	mBlocked	Kernel/Runtime/NKNavigation/src/NKNavigation
+NKNavigation	parameter	nkentseu::nav::NkGridPath::Init()::largeur	width	Kernel/Runtime/NKNavigation/src/NKNavigation
+NKNavigation	parameter	nkentseu::nav::NkGridPath::Init()::hauteur	height	Kernel/Runtime/NKNavigation/src/NKNavigation
+NKNavigation	parameter	nkentseu::nav::NkGridPath::SetBlocked()::bloque	blocked	Kernel/Runtime/NKNavigation/src/NKNavigation
+NKNavigation	parameter	nkentseu::nav::NkGridPath::FindPath()::dx	startX	Kernel/Runtime/NKNavigation/src/NKNavigation	départ, pas un écart
+NKNavigation	parameter	nkentseu::nav::NkGridPath::FindPath()::dy	startY	Kernel/Runtime/NKNavigation/src/NKNavigation	départ, pas un écart
+NKNavigation	parameter	nkentseu::nav::NkGridPath::FindPath()::bx	goalX	Kernel/Runtime/NKNavigation/src/NKNavigation	but
+NKNavigation	parameter	nkentseu::nav::NkGridPath::FindPath()::by	goalY	Kernel/Runtime/NKNavigation/src/NKNavigation	but
+NKNavigation	parameter	nkentseu::nav::NkGridPath::FindPath()::sortie	outPath	Kernel/Runtime/NKNavigation/src/NKNavigation
+NKNavigation	parameter	nkentseu::nav::NkGridPath::FindPath()::lisser	smooth	Kernel/Runtime/NKNavigation/src/NKNavigation
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::depart	start	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::but	goal	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::file	queue	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::tete	head	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::trouve	found	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::brut	rawPath	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::ancre	anchor	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::FindPath()::loin	farthest	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::LineOfSight()::pasX	stepX	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	local	nkentseu::nav::NkGridPath::LineOfSight()::pasY	stepY	Kernel/Runtime/NKNavigation/src/NKNavigation/NkGridPath.cpp
+NKNavigation	function	(anonymous)::Mur	Wall	Kernel/Runtime/NKNavigation/tests/test_grid_path.cpp
+NKNavigation	parameter	(anonymous)::Mur()::complet	full	Kernel/Runtime/NKNavigation/tests/test_grid_path.cpp
+NKNavigation	token	G2_SansChemin	G2_NoPath	Kernel/Runtime/NKNavigation/tests/test_grid_path.cpp
+NKNavigation	token	G3_Lissage	G3_Smoothing	Kernel/Runtime/NKNavigation/tests/test_grid_path.cpp
+NKNavigation	token	G4_GrilleOuverte	G4_OpenGrid	Kernel/Runtime/NKNavigation/tests/test_grid_path.cpp
+NKNavigation	token	G5_LigneDeVueEtCoins	G5_LineOfSightAndCorners	Kernel/Runtime/NKNavigation/tests/test_grid_path.cpp

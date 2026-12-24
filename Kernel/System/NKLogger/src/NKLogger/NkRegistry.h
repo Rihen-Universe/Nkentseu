@@ -1,9 +1,18 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core/NkLogger/src/NkLogger/NkRegistry.h
 // DESCRIPTION: Registre global des loggers (similaire à spdlog).
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkRegistry.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le registre global des journaux : création, recherche par nom, journal par défaut, niveau et motif communs.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRegistry.md
+ */
 
 #pragma once
 
@@ -185,22 +194,22 @@ namespace nkentseu {
 			// VARIABLES MEMBRE PRIVÉES
 			// ---------------------------------------------------------------------
 
-			/// Map des loggers par nom
+			/** Map des loggers par nom */
 			NkVector<NkPair<NkString, memory::NkSharedPtr<NkLogger>>> m_Loggers;
 
-			/// NkLogger par défaut
+			/** NkLogger par défaut */
 			memory::NkSharedPtr<NkLogger> m_DefaultLogger;
 
-			/// Niveau de log global
+			/** Niveau de log global */
 			NkLogLevel m_GlobalLevel;
 
-			/// Pattern global
+			/** Pattern global */
 			NkString m_GlobalPattern;
 
-			/// Mutex pour la synchronisation thread-safe
+			/** Mutex pour la synchronisation thread-safe */
 			mutable threading::NkMutex m_Mutex;
 
-			/// Indicateur d'initialisation
+			/** Indicateur d'initialisation */
 			bool m_Initialized;
 	};
 
@@ -240,16 +249,3 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API void Drop(const NkString &name);
 
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION - NkRegistry
-// =============================================================================
-//
-//   NkRegistry::Initialize();
-//   memory::NkSharedPtr<NkLogger> core = NkRegistry::CreateLogger("core");
-//   if (core) {
-//       core->Info("Registry OK");
-//   }
-//   NkRegistry::Shutdown();
-//
-// =============================================================================

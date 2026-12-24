@@ -19,7 +19,7 @@
 //              SEUL chemin de dessin. Deux chemins auraient divergé au premier
 //              changement de thème, et rien ne l'aurait signalé.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-26 (v3 : 2026-08-27)
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

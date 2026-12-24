@@ -86,7 +86,7 @@ namespace nkentseu {
 													 NkImage &out, uint32 *outSomme255Max) {
 			if (poids == nullptr || N == 0u || M == 0u)
 				return NkTerrainStatut::NK_IMAGE_INVALIDE;
-			out = NkImage::Create(N, M, NkImagePixelFormat::NK_RGBA32, 0u);
+			out = NkImage::Create(N, M, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 			if (!out.IsValid())
 				return NkTerrainStatut::NK_IMAGE_INVALIDE;
 

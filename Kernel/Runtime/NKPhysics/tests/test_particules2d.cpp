@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // test_particules2d.cpp — les temoins de NkParticules2D (2026-09-29).
 //

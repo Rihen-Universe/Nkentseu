@@ -10,7 +10,7 @@
 //  - Capacité toujours puissance de 2 : masking au lieu de modulo pour performance
 //  - Non thread-safe par défaut : responsabilité de l'appelant pour synchronisation
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -276,22 +276,34 @@ namespace nkentseu {
 				// @name Interrogation d'État
 				// =================================================================
 
-				/** @brief Teste si la structure est initialisée (buffer alloué) */
+				/**
+				 * @brief Teste si la structure est initialisée (buffer alloué)
+				 * @return Vrai si le tableau des clés est alloué.
+				 */
 				[[nodiscard]] nk_bool IsInitialized() const noexcept {
 					return mKeys != nullptr;
 				}
 
-				/** @brief Nombre d'éléments actuellement stockés */
+				/**
+				 * @brief Nombre d'éléments actuellement stockés
+				 * @return Le nombre d'éléments stockés.
+				 */
 				[[nodiscard]] nk_size Size() const noexcept {
 					return mSize;
 				}
 
-				/** @brief Capacité totale de la table (puissance de 2) */
+				/**
+				 * @brief Capacité totale de la table (puissance de 2)
+				 * @return Le nombre de cases de la table (une puissance de 2, 0 avant l'allocation).
+				 */
 				[[nodiscard]] nk_size Capacity() const noexcept {
 					return mCapacity;
 				}
 
-				/** @brief Ratio d'occupation actuel : Size() / Capacity() */
+				/**
+				 * @brief Ratio d'occupation actuel : Size() / Capacity()
+				 * @return Size() / Capacity(), ou 0 si la table n'est pas allouée.
+				 */
 				[[nodiscard]] float LoadFactor() const noexcept {
 					return (mCapacity > 0) ? static_cast<float>(mSize) / static_cast<float>(mCapacity) : 0.0f;
 				}
@@ -436,7 +448,9 @@ namespace nkentseu {
 				 */
 				nk_bool Initialize(nk_size initialCapacity = 64u, NkAllocator *allocator = nullptr) noexcept;
 
-				/// @brief Rend le tableau d'entrées à l'allocateur et remet la carte à vide (Initialize la relance).
+				/**
+				 * @brief Rend le tableau d'entrées à l'allocateur et remet la carte à vide (Initialize la relance).
+				 */
 				void Shutdown() noexcept;
 
 				// =================================================================
@@ -450,7 +464,9 @@ namespace nkentseu {
 				 */
 				nk_bool Reserve(nk_size requestedCapacity) noexcept;
 
-				/// @brief Retire toutes les entrées et garde le tableau alloué (Size() revient à 0).
+				/**
+				 * @brief Retire toutes les entrées et garde le tableau alloué (Size() revient à 0).
+				 */
 				void Clear() noexcept;
 
 				// =================================================================
@@ -512,22 +528,34 @@ namespace nkentseu {
 				// @name Interrogation d'État
 				// =================================================================
 
-				/// @brief Vrai si la table est allouée (après Initialize ou Reserve, avant Shutdown).
+				/**
+				 * @brief Vrai si la table est allouée (après Initialize ou Reserve, avant Shutdown).
+				 * @return Vrai si le tableau des entrées est alloué.
+				 */
 				[[nodiscard]] nk_bool IsInitialized() const noexcept {
 					return mEntries != nullptr;
 				}
 
-				/// @brief Nombre de paires clé/valeur présentes.
+				/**
+				 * @brief Nombre de paires clé/valeur présentes.
+				 * @return Le nombre de paires clé/valeur présentes.
+				 */
 				[[nodiscard]] nk_size Size() const noexcept {
 					return mSize;
 				}
 
-				/// @brief Nombre d'entrées du tableau (occupées, libres ou effacées).
+				/**
+				 * @brief Nombre d'entrées du tableau (occupées, libres ou effacées).
+				 * @return Le nombre d'entrées du tableau, toutes catégories confondues.
+				 */
 				[[nodiscard]] nk_size Capacity() const noexcept {
 					return mCapacity;
 				}
 
-				/// @brief Taux de remplissage Size() / Capacity(), entre 0 et 1 ; 0 si la table n'est pas allouée.
+				/**
+				 * @brief Taux de remplissage Size() / Capacity(), entre 0 et 1 ; 0 si la table n'est pas allouée.
+				 * @return Size() / Capacity(), entre 0 et 1 ; 0 si la table n'est pas allouée.
+				 */
 				[[nodiscard]] float LoadFactor() const noexcept {
 					return (mCapacity > 0) ? static_cast<float>(mSize) / static_cast<float>(mCapacity) : 0.0f;
 				}

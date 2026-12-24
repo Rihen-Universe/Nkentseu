@@ -16,7 +16,7 @@
 //   - Zéro allocation : tableau d'images à taille fixe. Quatre suffisent, les
 //     runtimes réels en donnent 2 ou 3.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

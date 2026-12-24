@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NkUIWindow.h
 // DESCRIPTION: Déclaration des fenêtres flottantes NkUI — titre, redimensionnement,
@@ -15,6 +16,7 @@
 
 /**
  * @File    NkUIWindow.h
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Fenêtres flottantes NkUI — titre, resize, move, scroll, z-order.
  */
 

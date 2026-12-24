@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkAnimPhysTest — tests headless de la couche PHYSIQUE D'ANIMATION de NkAnima (M3).
 
 Console pure (AUCUN device GPU créé) : exécute les self-tests des briques M3

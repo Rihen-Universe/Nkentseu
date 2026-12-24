@@ -21,7 +21,8 @@
 // surfaces d'une autre scene : le fichier est refuse, et l'application le dit (jamais une lumiere posee de travers).
 //
 // LA CONTRE-EPREUVE : NK_LUMIERE_APPLIQUEE_MUTATION=marge|coupe|mode|empreinte casse une etape ; NkRrBancLumiereAppliquee
-// (Nogee --banc-lumiere-appliquee) doit etre ROUGE.
+// (Nogee --banc-lumiere-appliquee) doit etre ROUGE. (24/12/2026, rendu-tr-socle-37) et =reflets : le fichier sans sondes de
+// reflet que le bloc demande redevient accepte (NkRrLectureSelonReflets).
 // -----------------------------------------------------------------------------
 
 #include "NKCore/NkTypes.h"
@@ -132,7 +133,8 @@ namespace nkentseu {
 			Absente = 1,	 ///< pas de fichier
 			Etrangere = 2,	 ///< pas un .nklp, ou une autre version
 			Tronquee = 3,	 ///< la taille ne tombe pas juste
-			AutreScene = 4	 ///< l'empreinte ou la grille n'est pas celle des surfaces placees
+			AutreScene = 4,	 ///< l'empreinte ou la grille n'est pas celle des surfaces placees
+			SansReflets = 5	 ///< (24/12/2026, rendu-tr-socle-37) le bloc demande des sondes de reflet, le fichier n'en porte aucune
 		};
 		const char *NkRrNomLecture(NkRrLecture l);
 		/// Le .nklp d'un .nkcl (ou de la scene) : la meme base, une autre extension.
@@ -140,6 +142,13 @@ namespace nkentseu {
 		bool NkRrEcrireLumiere(const char *chemin, const NkClAtlas &a, const NkSdVolume &v, float32 mode);
 		/// Relit la lumiere entiere pour les surfaces de `a` (vide : les sondes seules) et la grille `g`.
 		NkRrLecture NkRrRelireLumiere(const char *chemin, const NkClAtlas &a, const NkSdGrille &g, NkRrPrecalculApplique &p);
+		/// (24/12/2026, rendu-tr-socle-37) LES SONDES DE REFLET QUE LE BLOC DEMANDE. Un fichier lu (`l` = Lue) qui ne porte AUCUNE
+		/// sonde de reflet (`dansFichier` = 0) alors que la qualite du bloc en demande (`demandees` > 0) est INCOMPLET : SansReflets,
+		/// il est refuse comme celui d'une autre scene, et l'application le dit. Sans cela, un metal ne reflete plus la piece : la
+		/// boule d'or de la piece A4 etait mate dans Noge (piece_a4_s20.nklp, cuit le 21/12 sans sondes de reflet, bloc « qualite
+		/// haute » = 16), brillante dans NKCraft et au traceur. Tout autre cas : `l` tel quel (un nombre different mais non nul
+		/// reste accepte). Contre-epreuve : NK_LUMIERE_APPLIQUEE_MUTATION=reflets (le fichier incomplet est accepte, comme avant).
+		NkRrLecture NkRrLectureSelonReflets(NkRrLecture l, int32 demandees, int32 dansFichier);
 
 		/// LE CHARGEMENT D'UNE SCENE, pour un jeu (Noge, Unkeny) : le bloc `lumiere_precalculee` lu, la grille et la carte placees
 		/// sur `s` (AVANT la creation des maillages : uv2), le .nklp relu. Rien n'est cuit. Rendu : ce qui s'est passe.

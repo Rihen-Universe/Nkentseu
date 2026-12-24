@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """matgraph_mutation.py -- campagne de mutation du graphe de materiaux.
 
 POURQUOI CE FICHIER EXISTE, ET POURQUOI IL EST COMMITE

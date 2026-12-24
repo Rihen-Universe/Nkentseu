@@ -18,7 +18,7 @@
 //              BuildOutline() (NkGemArt.cpp) ; un nouveau marqueur de gemme
 //              spéciale dans DrawSpecialOverlay().
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

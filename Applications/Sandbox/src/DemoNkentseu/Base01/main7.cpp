@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ex06_stress_ringbuffer_gamepad.cpp
 // Stress test ring buffer + couverture complAte gamepad

@@ -38,7 +38,7 @@ namespace nkentseu {
 		ForEach(
 			[](NkXMLNode *node, void *ud) -> bool {
 				auto *q = static_cast<QCtx *>(ud);
-				if (node->type != NkXMLNodeType::NK_ELEMENT)
+				if (node->type != NkXMLNodeType::NK_XMLNodeType_Element)
 					return true;
 				const char *sel2 = q->sel;
 				// Parse le sélecteur
@@ -435,7 +435,7 @@ namespace nkentseu {
 		const char *text = ReadText(c, true);
 		if (c.pos + 2 < c.size)
 			c.pos += 3; // saute "]]>"
-		NkXMLNode *node = AllocNode(c, NkXMLNodeType::NK_CDATA);
+		NkXMLNode *node = AllocNode(c, NkXMLNodeType::NK_XMLNodeType_CDATA);
 		if (node) {
 			node->text = text;
 			AppendChild(parent, node);
@@ -499,7 +499,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		NkXMLNode *node = AllocNode(c, NkXMLNodeType::NK_ELEMENT);
+		NkXMLNode *node = AllocNode(c, NkXMLNodeType::NK_XMLNodeType_Element);
 		if (!node)
 			return false;
 		node->tagName = name;
@@ -569,7 +569,7 @@ namespace nkentseu {
 		if (allWS)
 			return true; // texte blanc seul → ignore
 
-		NkXMLNode *node = AllocNode(c, NkXMLNodeType::NK_TEXT);
+		NkXMLNode *node = AllocNode(c, NkXMLNodeType::NK_XMLNodeType_Text);
 		if (node) {
 			node->text = text;
 			AppendChild(parent, node);
@@ -637,7 +637,7 @@ namespace nkentseu {
 
 	bool NkXMLParser::ParseDocument(Ctx &c) noexcept {
 		// Crée la racine Document
-		c.doc->root = AllocNode(c, NkXMLNodeType::NK_DOCUMENT);
+		c.doc->root = AllocNode(c, NkXMLNodeType::NK_XMLNodeType_Document);
 		if (!c.doc->root)
 			return false;
 		c.current = c.doc->root;

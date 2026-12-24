@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSLByteCodeIO.cpp — Sérialisation binaire du bytecode NkSL (.nkbc)
 // =============================================================================

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // GLRenderer2D.h — Renderer 2D OpenGL portable (GL 3.3 Core / GLES 3.0)

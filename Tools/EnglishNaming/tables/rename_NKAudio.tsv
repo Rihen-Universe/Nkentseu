@@ -1,0 +1,40 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKAudio : noms français -> anglais (24/12/2026), appliquée par nk_rename.py --table.
+# Appelants hors de l'arbre public : Engine/Unkeny (sous-module) appelle SuspendreSortie, ReprendreSortie et SortieSuspendue : rejouer cette table sur son arbre.
+NKAudio	method	nkentseu::audio::AudioEngine::SuspendreSortie	SuspendOutput		met le flux du dorsal en pause, les voix gardent leur état
+NKAudio	method	nkentseu::audio::AudioEngine::ReprendreSortie	ResumeOutput		relance le flux du dorsal
+NKAudio	method	nkentseu::audio::AudioEngine::SortieSuspendue	IsOutputSuspended		vrai si la sortie est suspendue
+NKAudio	field	nkentseu::audio::AudioEngine::Impl::sortieSuspendue	outputSuspended	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	
+NKAudio	field	nkentseu::audio::AudioEngine::Impl::generationBloc	blockGeneration	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	impaire pendant un bloc, paire entre deux
+NKAudio	method	nkentseu::audio::AudioEngine::Impl::AttendreFinDuBloc	WaitForBlockEnd	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	libération différée des effets retirés
+NKAudio	local	nkentseu::audio::AudioEngine::Impl::AttendreFinDuBloc()::tours	spins	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	
+NKAudio	method	nkentseu::audio::AudioEngine::Impl::AudioCallbackSousBlocs	AudioCallbackSubBlocks	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	
+NKAudio	local	nkentseu::audio::AudioEngine::Impl::AudioCallbackBlock()::casesVoix	voiceSlots	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	
+NKAudio	local	nkentseu::audio::AudioEngine::Impl::AudioCallbackBlock()::casesMaitres	masterSlots	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	
+NKAudio	local	nkentseu::audio::AudioEngine::Impl::AudioCallbackBlock()::effet	effect	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	deux déclarations (voix et maître)
+NKAudio	variable	(anonymous)::tProfondeurBlocAudio	tAudioBlockDepth	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioEngineCore.cpp	profondeur des blocs audio sur ce fil
+NKAudio	local	nkentseu::audio::NkAudioCapture::EnumerateDevices()::en	enumerator	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioCapture.cpp	IMMDeviceEnumerator
+NKAudio	local	nkentseu::audio::NkFLACCodec::Decode()::estFrames	estimatedFrames	Kernel/Runtime/NKAudio/src/NKAudio/Codecs/FLAC/NkFLACCodec.cpp	
+NKAudio	local	nkentseu::audio::NkFLACCodec::Decode()::estSamples	estimatedSamples	Kernel/Runtime/NKAudio/src/NKAudio/Codecs/FLAC/NkFLACCodec.cpp	
+NKAudio	token	NK_WEBAUDIO_DEBLOCAGE	NK_WEBAUDIO_UNLOCK	Kernel/Runtime/NKAudio	macro d'Emscripten, hors de la base de compilation
+NKAudio	token	NK_WEBAUDIO_MUTATION_SANS_DEBLOCAGE	NK_WEBAUDIO_MUTATION_NO_UNLOCK	Kernel/Runtime/NKAudio	contre-épreuve du banc WebAudio (aussi dans tools/banc_webaudio.sh, corrigé à la main)
+NKAudio	token	deblocage	unlock	Kernel/Runtime/NKAudio/src/NKAudio/NkWebAudioJs.h	paramètre de EM_JS
+NKAudio	token	NkAudioDeblocage	NkAudioUnlock	Kernel/Runtime/NKAudio/src/NKAudio/NkWebAudioJs.h	JavaScript embarqué (window.*)
+NKAudio	token	NkAudioTrames	NkAudioFrames	Kernel/Runtime/NKAudio/src/NKAudio/NkWebAudioJs.h	JavaScript embarqué, lu par tools/webaudio/cdp.js (corrigé à la main)
+NKAudio	token	gestes	gestures	Kernel/Runtime/NKAudio/src/NKAudio/NkWebAudioJs.h	JavaScript embarqué
+NKAudio	token	retirer	removeListeners	Kernel/Runtime/NKAudio/src/NKAudio/NkWebAudioJs.h	JavaScript embarqué
+NKAudio	token	essayer	tryResume	Kernel/Runtime/NKAudio/src/NKAudio/NkWebAudioJs.h	JavaScript embarqué
+NKAudio	function	MesurerPan	MeasurePan	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	parameter	MesurerPan()::son	sound	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	local	MesurerPan()::tampon	buffer	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	local	MesurerPan()::vide	drain	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	struct	NkMesurePan	NkPanMeasure	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	field	NkMesurePan::gauche	left	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	field	NkMesurePan::droite	right	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	field	NkMesurePan::produit	product	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	local	TestAudioEngine()::tampon	buffer	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	local	TestAudioLoader()::cheminWav	wavPath	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	local	TestAudioLoader()::dossier	folder	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	function	TestPanoramique3D	TestPanning3D	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	
+NKAudio	local	TestPanoramique3D()::son	sound	Kernel/Runtime/NKAudio/tests/NkAudioTests.cpp	

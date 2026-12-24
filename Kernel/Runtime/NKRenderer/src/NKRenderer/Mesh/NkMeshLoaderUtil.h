@@ -11,7 +11,7 @@
 // materiaux/images). Les champs glTF-specifiques (skinning/nodes/animations)
 // restent vides pour les formats statiques.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include <cmath>

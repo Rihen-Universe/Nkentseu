@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 //  NkRHIDemoText2.cpp  — VERSION CORRIGÉE
 //

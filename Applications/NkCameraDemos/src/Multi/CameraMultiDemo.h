@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // CameraMultiDemo.h -- Demo 2 : grille 2x2 de cameras simultanees.

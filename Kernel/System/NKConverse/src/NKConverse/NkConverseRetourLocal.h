@@ -104,9 +104,9 @@ namespace nkentseu::converse {
 				mChemin = chemin ? chemin : "/callback";
 				(void)net::NkSocket::PlatformInit();
 				for (uint16 p = premier; p < premier + 40u; ++p) {
-					if (mEcoute.Create(net::NkAddress::Loopback(p), net::NkSocket::Type::NK_TCP) != net::NkNetResult::NK_NET_OK)
+					if (mEcoute.Create(net::NkAddress::Loopback(p), net::NkSocket::Type::NK_Socket_TCP) != net::NkNetResult::NK_NetResult_OK)
 						continue;
-					if (mEcoute.Listen(4u) != net::NkNetResult::NK_NET_OK) {
+					if (mEcoute.Listen(4u) != net::NkNetResult::NK_NetResult_OK) {
 						mEcoute.Close();
 						continue;
 					}
@@ -142,7 +142,7 @@ namespace nkentseu::converse {
 				for (int32 k = 0; k < 4; ++k) {
 					Client c;
 					net::NkAddress de;
-					if (mEcoute.Accept(c.s, de) != net::NkNetResult::NK_NET_OK || !c.s.IsValid())
+					if (mEcoute.Accept(c.s, de) != net::NkNetResult::NK_NetResult_OK || !c.s.IsValid())
 						break;
 					(void)c.s.SetNonBlocking(true);
 					mClients.PushBack(static_cast<Client &&>(c));
@@ -153,12 +153,12 @@ namespace nkentseu::converse {
 					char b[2048];
 					uint32 lu = 0u;
 					const net::NkNetResult r = c.s.Recv(b, sizeof(b), lu);
-					if (r == net::NkNetResult::NK_NET_OK && lu > 0u)
+					if (r == net::NkNetResult::NK_NetResult_OK && lu > 0u)
 						c.brut.Append(b, static_cast<NkString::SizeType>(lu));
 					// NkSocket : « rien à lire » (non bloquant) rend OK et 0 octet ; le pair qui ferme rend NOT_CONNECTED.
 					// Avant (faux : un client lent était fermé dès qu'il n'avait rien envoyé pendant un sondage) :
-					// const bool ferme = (r == net::NkNetResult::NK_NET_OK && lu == 0u);
-					const bool ferme = r != net::NkNetResult::NK_NET_OK;
+					// const bool ferme = (r == net::NkNetResult::NK_NetResult_OK && lu == 0u);
+					const bool ferme = r != net::NkNetResult::NK_NetResult_OK;
 					const bool vieux = c.horloge.Elapsed().ToSeconds() > 15.0;
 					// La requête ENTIÈRE (jusqu'à la ligne vide) avant de répondre : fermer une connexion dont des
 					// en-têtes restent à lire envoie un RST sous Windows, et le navigateur affiche « connexion

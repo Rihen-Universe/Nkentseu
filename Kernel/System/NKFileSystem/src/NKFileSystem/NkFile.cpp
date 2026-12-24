@@ -8,7 +8,7 @@
 //  - Support multiplateforme via détection NKPlatform
 //  - Aucune dépendance STL dans l'implémentation
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #ifndef __SHADER_H__
 #define __SHADER_H__
 

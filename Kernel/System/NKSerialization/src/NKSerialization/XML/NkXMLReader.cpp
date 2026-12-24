@@ -9,7 +9,7 @@
 //  - Parsing récursif des blocs <object> et <array>
 //  - Message d'erreur optionnel pour debugging en production
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

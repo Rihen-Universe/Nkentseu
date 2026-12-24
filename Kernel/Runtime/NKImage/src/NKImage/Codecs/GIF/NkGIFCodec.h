@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 /**
  * @File    NkGIFCodec.h
@@ -34,13 +35,15 @@
 
 namespace nkentseu {
 
-	/// Une frame composite d'une animation GIF. L'image est deja composee
-	/// (avec les frames precedentes selon les disposal methods) -- le caller
-	/// peut l'afficher tel quel sans gerer le blending.
-	///
-	/// La frame POSSEDE son image (NkImage par valeur) : elle se libere avec la
-	/// frame. NkGIFFrame est donc NON COPIABLE mais DEPLACABLE, exactement comme
-	/// NkImage. Ne pas la copier : la deplacer (nkentseu::traits::NkMove).
+	/**
+	 * @brief Une frame composite d'une animation GIF. L'image est deja composee
+	 * (avec les frames precedentes selon les disposal methods) -- le caller
+	 * peut l'afficher tel quel sans gerer le blending.
+	 *
+	 * La frame POSSEDE son image (NkImage par valeur) : elle se libere avec la
+	 * frame. NkGIFFrame est donc NON COPIABLE mais DEPLACABLE, exactement comme
+	 * NkImage. Ne pas la copier : la deplacer (nkentseu::traits::NkMove).
+	 */
 	struct NkGIFFrame {
 			NkImage image;		///< Frame RGBA32, taille canvas global (possedee)
 			uint32 delayMs = 0; ///< Duree d'affichage avant frame suivante
@@ -49,10 +52,12 @@ namespace nkentseu {
 			uint8 disposal = 0; ///< 0=undef,1=keep,2=clear,3=restore (info)
 	};
 
-	/// Resultat de DecodeAnimation : liste des frames + metadonnees globales.
-	/// Allouer/liberer EXCLUSIVEMENT via NkGIFCodec::FreeAnimation : le tableau
-	/// `frames` est de la memoire brute dont les NkGIFFrame sont construites et
-	/// detruites a la main (placement new / destructeur explicite).
+	/**
+	 * @brief Resultat de DecodeAnimation : liste des frames + metadonnees globales.
+	 * Allouer/liberer EXCLUSIVEMENT via NkGIFCodec::FreeAnimation : le tableau
+	 * `frames` est de la memoire brute dont les NkGIFFrame sont construites et
+	 * detruites a la main (placement new / destructeur explicite).
+	 */
 	struct NkGIFAnimation {
 			uint32 width = 0;			  ///< Largeur du canvas global (logical screen)
 			uint32 height = 0;			  ///< Hauteur du canvas global
@@ -61,28 +66,54 @@ namespace nkentseu {
 			uint16 loopCount = 0;		  ///< 0 = infini, sinon nb de boucles (NETSCAPE2.0)
 	};
 
+	/**
+	 * @brief Codec GIF : décodage d'une image ou d'une animation entière, encodage d'une image.
+	 *
+	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
+	 */
 	class NKENTSEU_IMAGE_API NkGIFCodec {
 		public:
-			/// Décode la PREMIERE frame d'un GIF en RGBA32. Backward-compat.
-			/// Pour les GIF animes, utiliser DecodeAnimation() qui retourne toutes
-			/// les frames + leurs delays.
-			/// Retourne l'image PAR VALEUR ; en cas d'echec elle est INVALIDE
-			/// (IsValid()==false) — il n'y a plus de nullptr.
+			/**
+			 * @brief Décode la PREMIÈRE frame d'un GIF en RGBA32. Backward-compat.
+			 * Pour les GIF animés, utiliser DecodeAnimation() qui retourne toutes
+			 * les frames + leurs delays.
+			 * @param data Contenu complet du fichier GIF, lu pendant l'appel seulement.
+			 * @param size Taille de `data` en octets.
+			 * @return L'image PAR VALEUR ; en cas d'échec elle est INVALIDE (IsValid()==false), jamais nullptr.
+			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
-			/// Décode TOUTES les frames d'un GIF anime (multi-frame). Retourne nullptr
-			/// si parsing rate ou data invalide. Le caller DOIT appeler FreeAnimation
-			/// pour liberer la struct + toutes les frames (et leurs images).
+			/**
+			 * @brief Décode TOUTES les frames d'un GIF animé (multi-frame).
+			 * @param data Contenu complet du fichier GIF, lu pendant l'appel seulement.
+			 * @param size Taille de `data` en octets.
+			 * @return L'animation allouée, à rendre par FreeAnimation() (et SEULEMENT par elle) ; nullptr si le fichier
+			 *         est illisible.
+			 */
 			static NkGIFAnimation *DecodeAnimation(const uint8 *data, usize size) noexcept;
 
-			/// Libere une NkGIFAnimation (detruit ses frames — donc leurs images — et sa struct).
+			/**
+			 * @brief Libère une NkGIFAnimation (détruit ses frames — donc leurs images — et sa struct).
+			 * @param anim Animation rendue par DecodeAnimation() ; nullptr est accepté. Inutilisable après l'appel.
+			 */
 			static void FreeAnimation(NkGIFAnimation *anim) noexcept;
 
-			/// Encode en GIF89a avec quantification médiane coupure 256 couleurs.
-			/// Gère la transparence (canal alpha → entrée palette dédiée).
+			/**
+			 * @brief Encode en GIF89a avec quantification médiane coupure 256 couleurs.
+			 * Gère la transparence (canal alpha → entrée palette dédiée).
+			 * @param img Image à encoder.
+			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
+			 * @param outSize Reçoit la taille du tampon en octets.
+			 * @return true si l'encodage a réussi.
+			 */
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 
-			/// Sauvegarde directement dans un fichier .gif
+			/**
+			 * @brief Encode l'image en GIF (voir Encode()) et l'écrit dans un fichier .gif.
+			 * @param img Image à écrire.
+			 * @param path Chemin du fichier de sortie (remplacé s'il existe).
+			 * @return true si l'encodage et l'écriture ont réussi.
+			 */
 			static bool Save(const NkImage &img, const char *path) noexcept;
 	};
 

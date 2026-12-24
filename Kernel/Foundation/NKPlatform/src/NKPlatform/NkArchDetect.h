@@ -9,7 +9,7 @@
 //  - Fournit des macros conditionnelles pour l'exécution sélective de code
 //  - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -198,7 +198,7 @@
 // repondre vrai SIMULTANEMENT sur la meme cible.
 // Pourquoi il manquait : le detecteur n'a jamais produit ce nom, alors que
 // NkPlatform.cpp le teste. Consequence mesuree sur armeabi-v7a le 2026-08-17 :
-// PlatformInfo.architecture valait NK_UNKNOWN au lieu de NK_ARM32.
+// PlatformInfo.architecture valait NK_ArchitectureType_Unknown au lieu de NK_ArchitectureType_ARM32.
 // Temoin : Kernel/Foundation/NKPlatform/tests/run_witness_additive_names.sh
 /** @brief Définie, sans valeur, quand l'architecture cible est ARM 32 bits. */
 #define NKENTSEU_ARCH_ARM32

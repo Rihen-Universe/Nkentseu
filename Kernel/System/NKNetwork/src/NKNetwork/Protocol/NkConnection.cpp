@@ -16,7 +16,7 @@
 //   • NkReliableUDP.h : Couche RUDP pour fiabilité du transport
 //   • NkNetDefines.h : Types fondamentaux et constantes réseau
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -54,13 +54,13 @@ namespace {
 	// Types de paquets système pour le handshake et heartbeat
 	// =====================================================================
 	enum class NkSystemPacketType : nkentseu::uint8 {
-		NK_SYS_SYN = 0, /// Handshake : demande de connexion (client → serveur)
-		NK_SYS_SYN_ACK, /// Handshake : réponse serveur (serveur → client)
-		NK_SYS_ACK,		/// Handshake : confirmation finale (client → serveur)
-		NK_SYS_PING,	/// Heartbeat : mesure de RTT et keep-alive
-		NK_SYS_PONG,	/// Heartbeat : réponse au ping
-		NK_SYS_FIN,		/// Déconnexion gracieuse : demande de fermeture
-		NK_SYS_DATA		/// Paquet de données applicatives (après handshake)
+		NK_SystemPacketType_Syn = 0, /// Handshake : demande de connexion (client → serveur)
+		NK_SystemPacketType_Syn_Ack, /// Handshake : réponse serveur (serveur → client)
+		NK_SystemPacketType_Ack,		/// Handshake : confirmation finale (client → serveur)
+		NK_SystemPacketType_Ping,	/// Heartbeat : mesure de RTT et keep-alive
+		NK_SystemPacketType_Pong,	/// Heartbeat : réponse au ping
+		NK_SystemPacketType_End,		/// Déconnexion gracieuse : demande de fermeture
+		NK_SystemPacketType_Data		/// Paquet de données applicatives (après handshake)
 	};
 
 	// =====================================================================
@@ -133,7 +133,7 @@ namespace {
 		static nkentseu::NkAtomic<nkentseu::uint64> sCounter{1};
 		static const nkentseu::uint64 sSeed = static_cast<nkentseu::uint64>(nkentseu::NkChrono::Now().ToNanoseconds());
 
-		const nkentseu::uint64 counter = sCounter.FetchAdd(1, nkentseu::NkMemoryOrder::NK_RELAXED);
+		const nkentseu::uint64 counter = sCounter.FetchAdd(1, nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed);
 
 		nkentseu::uint64 z = sSeed ^ (counter * 0x9E3779B97F4A7C15ull);
 		z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
@@ -171,7 +171,7 @@ namespace nkentseu {
 
 		NkConnection::~NkConnection() noexcept {
 			// RAII : déconnexion forcée si connexion encore active
-			if (mState != NkConnectionState::NK_CONNECTION_DISCONNECTED) {
+			if (mState != NkConnectionState::NK_ConnectionState_Disconnected) {
 				ForceDisconnect();
 			}
 		}
@@ -189,7 +189,7 @@ namespace nkentseu {
 			}
 
 			// Initialisation des membres
-			mState = NkConnectionState::NK_CONNECTION_SYN_RECEIVED;
+			mState = NkConnectionState::NK_ConnectionState_Syn_Received;
 			mLocalPeerId = localId;
 			mRemotePeerId = remoteId;
 			mRemoteAddr = remote;
@@ -228,7 +228,7 @@ namespace nkentseu {
 			}
 
 			// Initialisation des membres
-			mState = NkConnectionState::NK_CONNECTION_DISCONNECTED;
+			mState = NkConnectionState::NK_ConnectionState_Disconnected;
 			mLocalPeerId = localId;
 			mRemotePeerId = NkPeerId::Invalid();
 			mRemoteAddr = remote;
@@ -265,18 +265,18 @@ namespace nkentseu {
 			// Vérification de l'état et du rôle
 			if (mIsServer) {
 				NK_NET_LOG_WARN("Connect() appelé côté serveur — ignoré");
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
-			if (mState != NkConnectionState::NK_CONNECTION_DISCONNECTED) {
+			if (mState != NkConnectionState::NK_ConnectionState_Disconnected) {
 				NK_NET_LOG_WARN("Connect() appelé en état {} — ignoré", NkConnStateStr(mState));
-				return NkNetResult::NK_NET_ALREADY_CONNECTED;
+				return NkNetResult::NK_NetResult_Already_Connected;
 			}
 
 			// Envoi du SYN pour initier le handshake
 			const NkNetResult result = SendSYN();
-			if (result == NkNetResult::NK_NET_OK) {
-				mState = NkConnectionState::NK_CONNECTION_SYN_SENT;
+			if (result == NkNetResult::NK_NetResult_OK) {
+				mState = NkConnectionState::NK_ConnectionState_Syn_Sent;
 				mConnectAttemptAt = NkNetNowMs();
 				NK_NET_LOG_DEBUG("SYN envoyé vers {} — attente SYN-ACK", mRemoteAddr.ToString().CStr());
 			} else {
@@ -288,28 +288,28 @@ namespace nkentseu {
 
 		NkNetResult NkConnection::Disconnect(const char *reason) noexcept {
 			// Vérification de l'état
-			if (mState != NkConnectionState::NK_CONNECTION_ESTABLISHED) {
+			if (mState != NkConnectionState::NK_ConnectionState_Established) {
 				// Déjà en cours de déconnexion ou déconnecté
 				ForceDisconnect();
-				return NkNetResult::NK_NET_OK;
+				return NkNetResult::NK_NetResult_OK;
 			}
 
 			// Passage à l'état de déconnexion
-			mState = NkConnectionState::NK_CONNECTION_DISCONNECTING;
+			mState = NkConnectionState::NK_ConnectionState_Disconnecting;
 
 			// Envoi du paquet FIN si possible
-			NkSystemHeader finHeader;
-			finHeader.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_FIN);
-			finHeader.challenge = mLocalChallenge;
-			finHeader.peerId = mLocalPeerId.value;
+			NkSystemHeader headerEnd;
+			headerEnd.type = static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_End);
+			headerEnd.challenge = mLocalChallenge;
+			headerEnd.peerId = mLocalPeerId.value;
 
 			uint8 buffer[NkSystemHeader::kSize];
-			finHeader.Serialize(buffer);
+			headerEnd.Serialize(buffer);
 
 			const NkNetResult result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
-			if (result == NkNetResult::NK_NET_OK) {
+			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_INFO("FIN envoyé à {} : {}", mRemoteAddr.ToString().CStr(), reason ? reason : "sans raison");
 			} else {
 				NK_NET_LOG_WARN("Échec d'envoi du FIN : {} — déconnexion forcée", NkNetResultStr(result));
@@ -328,10 +328,10 @@ namespace nkentseu {
 			new (&mRUDP) NkReliableUDP();
 
 			// Passage à l'état déconnecté
-			mState = NkConnectionState::NK_CONNECTION_DISCONNECTED;
+			mState = NkConnectionState::NK_ConnectionState_Disconnected;
 
 			// Notification via callback si déconnexion depuis un état actif
-			if (previousState == NkConnectionState::NK_CONNECTION_ESTABLISHED && onDisconnected) {
+			if (previousState == NkConnectionState::NK_ConnectionState_Established && onDisconnected) {
 				onDisconnected(mRemotePeerId, "Force disconnected");
 			}
 
@@ -344,7 +344,7 @@ namespace nkentseu {
 
 		void NkConnection::Update(float32 dt) noexcept {
 			// Ignorer si déconnecté
-			if (mState == NkConnectionState::NK_CONNECTION_DISCONNECTED) {
+			if (mState == NkConnectionState::NK_ConnectionState_Disconnected) {
 				return;
 			}
 
@@ -353,8 +353,8 @@ namespace nkentseu {
 			// -------------------------------------------------------------------------
 			// Gestion des timeouts de handshake
 			// -------------------------------------------------------------------------
-			if (mState == NkConnectionState::NK_CONNECTION_SYN_SENT ||
-				mState == NkConnectionState::NK_CONNECTION_SYN_RECEIVED) {
+			if (mState == NkConnectionState::NK_ConnectionState_Syn_Sent ||
+				mState == NkConnectionState::NK_ConnectionState_Syn_Received) {
 				if (now - mConnectAttemptAt > kNkTimeoutMs) {
 					NK_NET_LOG_WARN("Timeout handshake avec {} — déconnexion", mRemoteAddr.ToString().CStr());
 					ForceDisconnect();
@@ -375,7 +375,7 @@ namespace nkentseu {
 			// -------------------------------------------------------------------------
 			// Gestion des heartbeats (uniquement en état Established)
 			// -------------------------------------------------------------------------
-			if (mState == NkConnectionState::NK_CONNECTION_ESTABLISHED) {
+			if (mState == NkConnectionState::NK_ConnectionState_Established) {
 				mHeartbeatTimer += dt;
 				mTimeoutTimer += dt;
 
@@ -389,7 +389,7 @@ namespace nkentseu {
 				if (mTimeoutTimer >= (static_cast<float32>(kNkTimeoutMs) / 1000.f)) {
 					if (now - mLastActivityAt > kNkTimeoutMs) {
 						NK_NET_LOG_WARN("Timeout d'inactivité avec {} — déconnexion", mRemoteAddr.ToString().CStr());
-						mState = NkConnectionState::NK_CONNECTION_TIMED_OUT;
+						mState = NkConnectionState::NK_ConnectionState_Timed_Out;
 						ForceDisconnect();
 						return;
 					}
@@ -400,7 +400,7 @@ namespace nkentseu {
 			// -------------------------------------------------------------------------
 			// Gestion de la déconnexion gracieuse
 			// -------------------------------------------------------------------------
-			if (mState == NkConnectionState::NK_CONNECTION_DISCONNECTING) {
+			if (mState == NkConnectionState::NK_ConnectionState_Disconnecting) {
 				// Attendre un court délai puis forcer la déconnexion
 				// (en production : attendre ACK du FIN)
 				if (mTimeoutTimer >= 1.f) // 1 seconde de grâce
@@ -417,13 +417,13 @@ namespace nkentseu {
 		NkNetResult NkConnection::Send(const uint8 *data, uint32 size, NkNetChannel channel) noexcept {
 			// Validation des paramètres
 			if (data == nullptr || size == 0) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Vérification de l'état de connexion
-			if (mState != NkConnectionState::NK_CONNECTION_ESTABLISHED) {
+			if (mState != NkConnectionState::NK_ConnectionState_Established) {
 				NK_NET_LOG_WARN("Send() appelé en état {} — ignoré", NkConnStateStr(mState));
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 
 			// Mise à jour des statistiques
@@ -471,7 +471,7 @@ namespace nkentseu {
 				if (payload[0] != kProtocolMagic || payload[1] != kProtocolVersion)
 					return false;
 				const uint8 t = payload[2];
-				return t <= static_cast<uint8>(NkSystemPacketType::NK_SYS_FIN);
+				return t <= static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_End);
 			};
 
 			auto tryProcessSystemHeader = [&](const uint8 *payload, uint32 payloadSize) -> bool {
@@ -481,22 +481,22 @@ namespace nkentseu {
 				if (!header.Deserialize(payload, payloadSize))
 					return false;
 				switch (static_cast<NkSystemPacketType>(header.type)) {
-					case NkSystemPacketType::NK_SYS_SYN:
+					case NkSystemPacketType::NK_SystemPacketType_Syn:
 						ProcessSYN(payload, payloadSize);
 						return true;
-					case NkSystemPacketType::NK_SYS_SYN_ACK:
+					case NkSystemPacketType::NK_SystemPacketType_Syn_Ack:
 						ProcessSYNACK(payload, payloadSize);
 						return true;
-					case NkSystemPacketType::NK_SYS_ACK:
+					case NkSystemPacketType::NK_SystemPacketType_Ack:
 						ProcessACK(payload, payloadSize);
 						return true;
-					case NkSystemPacketType::NK_SYS_PING:
+					case NkSystemPacketType::NK_SystemPacketType_Ping:
 						ProcessPing(payload, payloadSize);
 						return true;
-					case NkSystemPacketType::NK_SYS_PONG:
+					case NkSystemPacketType::NK_SystemPacketType_Pong:
 						ProcessPong(payload, payloadSize);
 						return true;
-					case NkSystemPacketType::NK_SYS_FIN:
+					case NkSystemPacketType::NK_SystemPacketType_End:
 						NK_NET_LOG_INFO("FIN recu de {} — deconnexion", mRemoteAddr.ToString().CStr());
 						ForceDisconnect();
 						return true;
@@ -531,7 +531,7 @@ namespace nkentseu {
 				// Sinon, paquet applicatif : on enqueue (seulement si la connexion
 				// est etablie, sinon on jette : un client ne doit pas recevoir de
 				// data applicative avant d'avoir complete le handshake).
-				if (mState != NkConnectionState::NK_CONNECTION_ESTABLISHED) {
+				if (mState != NkConnectionState::NK_ConnectionState_Established) {
 					continue;
 				}
 				threading::NkScopedLockMutex lock(mQueueMutex);
@@ -539,7 +539,7 @@ namespace nkentseu {
 				nkentseu::memory::NkCopy(msg.data, entry.data, entry.size);
 				msg.size = entry.size;
 				msg.from = mRemotePeerId;
-				msg.channel = NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED;
+				msg.channel = NkNetChannel::NK_NetChannel_Reliable_Ordered;
 				msg.receivedAt = NkNetNowMs();
 				mIncomingQueue.PushBack(msg);
 			}
@@ -572,7 +572,7 @@ namespace nkentseu {
 		}
 
 		bool NkConnection::IsConnected() const noexcept {
-			return mState == NkConnectionState::NK_CONNECTION_ESTABLISHED;
+			return mState == NkConnectionState::NK_ConnectionState_Established;
 		}
 
 		NkPeerId NkConnection::GetRemotePeerId() const noexcept {
@@ -610,7 +610,7 @@ namespace nkentseu {
 		NkNetResult NkConnection::SendSYN() noexcept {
 			// Construction de l'en-tête SYN
 			NkSystemHeader syn;
-			syn.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_SYN);
+			syn.type = static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Syn);
 			syn.challenge = mLocalChallenge;
 			syn.peerId = mLocalPeerId.value;
 
@@ -619,9 +619,9 @@ namespace nkentseu {
 
 			// Envoi via socket avec canal fiable pour le handshake
 			const auto result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
-			if (result == NkNetResult::NK_NET_OK) {
+			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_DEBUG("SYN envoyé : challenge={}", mLocalChallenge);
 			}
 
@@ -631,7 +631,7 @@ namespace nkentseu {
 		NkNetResult NkConnection::SendSYNACK() noexcept {
 			// Construction de l'en-tête SYN-ACK
 			NkSystemHeader synAck;
-			synAck.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_SYN_ACK);
+			synAck.type = static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Syn_Ack);
 			synAck.challenge = mLocalChallenge; // Notre challenge pour le client
 			synAck.response = ComputeChallengeResponse(mRemoteChallenge, mRemotePeerId.value);
 			synAck.peerId = mLocalPeerId.value;
@@ -641,9 +641,9 @@ namespace nkentseu {
 
 			// Envoi via socket
 			const auto result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
-			if (result == NkNetResult::NK_NET_OK) {
+			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_DEBUG("SYN-ACK envoyé : response={}", synAck.response);
 			}
 
@@ -653,7 +653,7 @@ namespace nkentseu {
 		NkNetResult NkConnection::SendACK() noexcept {
 			// Construction de l'en-tête ACK final
 			NkSystemHeader ack;
-			ack.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_ACK);
+			ack.type = static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ack);
 			ack.challenge = 0; // Non utilisé pour ACK
 			ack.response = ComputeChallengeResponse(mRemoteChallenge, mLocalPeerId.value);
 			ack.peerId = mLocalPeerId.value;
@@ -663,9 +663,9 @@ namespace nkentseu {
 
 			// Envoi via socket
 			const auto result =
-				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Reliable_Ordered);
 
-			if (result == NkNetResult::NK_NET_OK) {
+			if (result == NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_DEBUG("ACK envoyé : handshake complété");
 			}
 
@@ -681,7 +681,7 @@ namespace nkentseu {
 
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SYS_SYN)) {
+			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Syn)) {
 				NK_NET_LOG_WARN("SYN invalide reçu");
 				return;
 			}
@@ -691,8 +691,8 @@ namespace nkentseu {
 			mRemoteChallenge = header.challenge;
 
 			// Envoi de la réponse SYN-ACK
-			if (SendSYNACK() == NkNetResult::NK_NET_OK) {
-				mState = NkConnectionState::NK_CONNECTION_SYN_RECEIVED;
+			if (SendSYNACK() == NkNetResult::NK_NetResult_OK) {
+				mState = NkConnectionState::NK_ConnectionState_Syn_Received;
 				mConnectAttemptAt = NkNetNowMs();
 				NK_NET_LOG_DEBUG("SYN-ACK envoyé à {} — attente ACK", mRemoteAddr.ToString().CStr());
 			}
@@ -706,7 +706,7 @@ namespace nkentseu {
 			}
 
 			// Vérification de l'état
-			if (mState != NkConnectionState::NK_CONNECTION_SYN_SENT) {
+			if (mState != NkConnectionState::NK_ConnectionState_Syn_Sent) {
 				NK_NET_LOG_WARN("SYN-ACK reçu en état {} — ignoré", NkConnStateStr(mState));
 				return;
 			}
@@ -714,7 +714,7 @@ namespace nkentseu {
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
 			if (!header.Deserialize(data, size) ||
-				header.type != static_cast<uint8>(NkSystemPacketType::NK_SYS_SYN_ACK)) {
+				header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Syn_Ack)) {
 				NK_NET_LOG_WARN("SYN-ACK invalide reçu");
 				return;
 			}
@@ -733,8 +733,8 @@ namespace nkentseu {
 			mRemoteChallenge = header.challenge;
 
 			// Envoi de l'ACK final pour compléter le handshake
-			if (SendACK() == NkNetResult::NK_NET_OK) {
-				mState = NkConnectionState::NK_CONNECTION_ESTABLISHED;
+			if (SendACK() == NkNetResult::NK_NetResult_OK) {
+				mState = NkConnectionState::NK_ConnectionState_Established;
 				mStats.connectedSince = NkNetNowMs();
 				NK_NET_LOG_INFO("Connexion établie avec serveur {}", mRemotePeerId.value);
 
@@ -749,7 +749,7 @@ namespace nkentseu {
 		// IMPLÉMENTATION : NkConnection::ProcessACK — Finalisation handshake serveur
 		// =====================================================================
 		// Recoit l'ACK final du client. Sans ce handler, le serveur restait bloque
-		// en NK_CONNECTION_SYN_RECEIVED et retransmettait SYN-ACK en boucle, ce qui
+		// en NK_ConnectionState_Syn_Received et retransmettait SYN-ACK en boucle, ce qui
 		// declenchait cote client une cascade de "SYN-ACK recu en etat Established
 		// - ignore" jusqu'au timeout d'inactivite. Bug critique du handshake 3-way.
 		// =====================================================================
@@ -763,18 +763,18 @@ namespace nkentseu {
 			// L'ACK n'a de sens qu'en etat SYN_RECEIVED (on a deja envoye le SYN-ACK).
 			// Si on est deja ESTABLISHED, c'est probablement un ACK retransmis par
 			// le RUDP qu'on peut ignorer silencieusement (handshake deja complete).
-			if (mState == NkConnectionState::NK_CONNECTION_ESTABLISHED) {
+			if (mState == NkConnectionState::NK_ConnectionState_Established) {
 				NK_NET_LOG_DEBUG("ACK reçu en état Established — retransmission ignorée");
 				return;
 			}
-			if (mState != NkConnectionState::NK_CONNECTION_SYN_RECEIVED) {
+			if (mState != NkConnectionState::NK_ConnectionState_Syn_Received) {
 				NK_NET_LOG_WARN("ACK reçu en état {} — ignoré", NkConnStateStr(mState));
 				return;
 			}
 
 			// Desserialisation de l'en-tete et verification du type.
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SYS_ACK)) {
+			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ack)) {
 				NK_NET_LOG_WARN("ACK invalide reçu");
 				return;
 			}
@@ -791,7 +791,7 @@ namespace nkentseu {
 			}
 
 			// Transition finale : la connexion est maintenant operationnelle.
-			mState = NkConnectionState::NK_CONNECTION_ESTABLISHED;
+			mState = NkConnectionState::NK_ConnectionState_Established;
 			mStats.connectedSince = NkNetNowMs();
 			mLastActivityAt = NkNetNowMs();
 			NK_NET_LOG_INFO("ACK reçu — connexion établie avec client {}", mRemotePeerId.value);
@@ -809,7 +809,7 @@ namespace nkentseu {
 		void NkConnection::SendPing() noexcept {
 			// Construction de l'en-tête PING
 			NkSystemHeader ping;
-			ping.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_PING);
+			ping.type = static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ping);
 			ping.timestamp = NkNetNowMs();
 			ping.peerId = mLocalPeerId.value;
 
@@ -818,19 +818,19 @@ namespace nkentseu {
 
 			// Envoi via RUDP en unreliable pour minimiser l'overhead. Un ping refuse et un
 			// ping perdu sont le meme cas : le suivant part a la prochaine periode.
-			(void)mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_UNRELIABLE);
+			(void)mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Unreliable);
 		}
 
 		void NkConnection::ProcessPing(const uint8 *data, uint32 size) noexcept {
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SYS_PING)) {
+			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Ping)) {
 				return;
 			}
 
 			// Construction de la réponse PONG avec timestamp de réception
 			NkSystemHeader pong;
-			pong.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_PONG);
+			pong.type = static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Pong);
 			pong.timestamp = header.timestamp; // Timestamp d'envoi du PING original
 			pong.peerId = mLocalPeerId.value;
 
@@ -838,13 +838,13 @@ namespace nkentseu {
 			pong.Serialize(buffer);
 
 			// Envoi de la réponse (non fiable : perdue ou refusee, le pair repingue)
-			(void)mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_UNRELIABLE);
+			(void)mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NetChannel_Unreliable);
 		}
 
 		void NkConnection::ProcessPong(const uint8 *data, uint32 size) noexcept {
 			// Désérialisation de l'en-tête
 			NkSystemHeader header;
-			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SYS_PONG)) {
+			if (!header.Deserialize(data, size) || header.type != static_cast<uint8>(NkSystemPacketType::NK_SystemPacketType_Pong)) {
 				return;
 			}
 
@@ -895,30 +895,30 @@ namespace nkentseu {
 			// Validation des paramètres
 			if (port == 0 || maxClients == 0 || maxClients > kMaxConn) {
 				NK_NET_LOG_ERROR("StartServer : paramètres invalides (port={}, max={})", port, maxClients);
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Initialisation de la plateforme socket
-			if (NkSocket::PlatformInit() != NkNetResult::NK_NET_OK) {
+			if (NkSocket::PlatformInit() != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("StartServer : échec d'initialisation de la plateforme socket");
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Création et configuration du socket serveur
 			NkAddress bindAddr = NkAddress::Any(port);
-			if (mSocket.Create(bindAddr, NkSocket::Type::NK_UDP) != NkNetResult::NK_NET_OK) {
+			if (mSocket.Create(bindAddr, NkSocket::Type::NK_Socket_UDP) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("StartServer : échec de création du socket sur port {}", port);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Récupération de la configuration globale
 			const auto &cfg = NkNetworkConfigManager::Get();
 
 			// Un socket reste bloquant gele la boucle qui le lit : on ne demarre pas avec.
-			if (mSocket.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+			if (mSocket.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Le socket n'a pas pu passer en non bloquant");
 				mSocket.Close();
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 			// Tailles de tampon : une preference. Refusee, le systeme garde la sienne.
 			(void)mSocket.SetRecvBufferSize(kNkRecvBufferSize);
@@ -935,34 +935,34 @@ namespace nkentseu {
 			mNetThread = threading::NkThread([this](void *) { NetThreadLoop(); });
 
 			NK_NET_LOG_INFO("Serveur démarré sur port {} (max {} clients)", port, maxConnections);
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkConnectionManager::Connect(const NkAddress &serverAddr, uint16 localPort) noexcept {
 			// Validation des paramètres
 			if (!serverAddr.IsValid()) {
 				NK_NET_LOG_ERROR("Connect : adresse serveur invalide");
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Initialisation de la plateforme socket
-			if (NkSocket::PlatformInit() != NkNetResult::NK_NET_OK) {
+			if (NkSocket::PlatformInit() != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Connect : échec d'initialisation de la plateforme socket");
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Création et configuration du socket client
 			NkAddress bindAddr = NkAddress::Any(localPort);
-			if (mSocket.Create(bindAddr, NkSocket::Type::NK_UDP) != NkNetResult::NK_NET_OK) {
+			if (mSocket.Create(bindAddr, NkSocket::Type::NK_Socket_UDP) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Connect : échec de création du socket client");
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Un socket reste bloquant gele la boucle qui le lit : on ne demarre pas avec.
-			if (mSocket.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+			if (mSocket.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Le socket n'a pas pu passer en non bloquant");
 				mSocket.Close();
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 			// Tailles de tampon : une preference. Refusee, le systeme garde la sienne.
 			(void)mSocket.SetRecvBufferSize(kNkRecvBufferSize);
@@ -1008,7 +1008,7 @@ namespace nkentseu {
 
 			// Démarrage du handshake
 			const NkNetResult result = conn->Connect();
-			if (result != NkNetResult::NK_NET_OK) {
+			if (result != NkNetResult::NK_NetResult_OK) {
 				NK_NET_LOG_ERROR("Connect : échec d'initiation du handshake");
 				delete conn;
 				{
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 			mNetThread = threading::NkThread([this](void *) { NetThreadLoop(); });
 
 			NK_NET_LOG_INFO("Connexion initiée vers {}", serverAddr.ToString().CStr());
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkConnectionManager::Shutdown() noexcept {
@@ -1067,7 +1067,7 @@ namespace nkentseu {
 												NkNetChannel ch) noexcept {
 			// Validation des paramètres
 			if (data == nullptr || size == 0 || !peer.IsValid()) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Recherche de la connexion avec protection mutex
@@ -1078,7 +1078,7 @@ namespace nkentseu {
 			}
 
 			if (conn == nullptr || !conn->IsConnected()) {
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 
 			// Envoi via la connexion trouvée
@@ -1089,10 +1089,10 @@ namespace nkentseu {
 												   NkPeerId exclude) noexcept {
 			// Validation des paramètres
 			if (data == nullptr || size == 0) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
-			NkNetResult finalResult = NkNetResult::NK_NET_OK;
+			NkNetResult finalResult = NkNetResult::NK_NetResult_OK;
 
 			// Itération sur toutes les connexions avec protection mutex
 			{
@@ -1106,7 +1106,7 @@ namespace nkentseu {
 						}
 
 						const NkNetResult result = conn->Send(data, size, ch);
-						if (result != NkNetResult::NK_NET_OK && finalResult == NkNetResult::NK_NET_OK) {
+						if (result != NkNetResult::NK_NetResult_OK && finalResult == NkNetResult::NK_NetResult_OK) {
 							// Conserver le premier code d'erreur rencontré
 							finalResult = result;
 						}
@@ -1234,7 +1234,7 @@ namespace nkentseu {
 			// Buffer de réception
 			uint8 buffer[kNkMaxPacketSize];
 
-			// BUG FIX : en mode non-bloquant, RecvFrom retourne NK_NET_OK avec
+			// BUG FIX : en mode non-bloquant, RecvFrom retourne NK_NetResult_OK avec
 			// outSize=0 quand il n'y a rien a lire (cas WOULDBLOCK). L'ancien
 			// code `while (RecvFrom == OK)` bouclait INFINIMENT car la condition
 			// ne devenait jamais fausse — le thread reseau ne sortait jamais de
@@ -1245,7 +1245,7 @@ namespace nkentseu {
 				uint32 receivedSize = 0;
 				NkAddress from;
 				const NkNetResult r = mSocket.RecvFrom(buffer, sizeof(buffer), receivedSize, from);
-				if (r != NkNetResult::NK_NET_OK)
+				if (r != NkNetResult::NK_NetResult_OK)
 					break;
 				if (receivedSize == 0)
 					break; // ← le fix critique
@@ -1273,7 +1273,7 @@ namespace nkentseu {
 					// Mise à jour des timers, heartbeats et retransmissions
 					conn->Update(dt);
 
-					if (conn->GetState() == NkConnectionState::NK_CONNECTION_DISCONNECTED) {
+					if (conn->GetState() == NkConnectionState::NK_ConnectionState_Disconnected) {
 						// Enregistrer le peer ID avant libération pour le callback
 						disconnectedPeers.PushBack(conn->GetRemotePeerId());
 

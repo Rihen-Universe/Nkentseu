@@ -2,7 +2,7 @@
 // FICHIER: NKAudio/src/NKAudio/NkAudioBackends.h
 // DESCRIPTION: Backends audio natifs (WASAPI, CoreAudio, ALSA, Null)
 //              Stubs complets prêts à connecter aux API système
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // NOTES: Chaque backend est enregistré automatiquement via NK_REGISTER_AUDIO_BACKEND
@@ -19,11 +19,13 @@
 namespace nkentseu {
 	namespace audio {
 
-		/// Enregistre les backends natifs dans AudioBackendFactory.
-		/// Appele EXPLICITEMENT par AudioEngine::Initialize() pour garantir
-		/// que les backends sont disponibles meme quand NKAudio est en lib
-		/// statique (le linker peut stripper les static initializers).
-		/// Idempotent : appels multiples sont no-op.
+		/**
+		 * @brief Enregistre les backends natifs dans NkAudioBackendFactory.
+		 * Appele EXPLICITEMENT par NkAudioEngine::Initialize() pour garantir
+		 * que les backends sont disponibles meme quand NKAudio est en lib
+		 * statique (le linker peut stripper les static initializers).
+		 * Idempotent : appels multiples sont no-op.
+		 */
 		NKENTSEU_AUDIO_API void EnsureBackendsRegistered();
 
 		// ====================================================================
@@ -36,11 +38,12 @@ namespace nkentseu {
 		 * Génère des "ticks" périodiques simulant le timing hardware
 		 * via un thread C (POSIX/WinAPI). Idéal pour tests unitaires
 		 * du moteur audio sans matériel.
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API NullAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkNullAudioBackend : public NkIAudioBackend {
 			public:
-				NullAudioBackend();
-				~NullAudioBackend() override;
+				NkNullAudioBackend();
+				~NkNullAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -106,11 +109,12 @@ namespace nkentseu {
 		 *   #include <mmdeviceapi.h>
 		 *   #include <audioclient.h>
 		 *   CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API WasapiAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkWasapiAudioBackend : public NkIAudioBackend {
 			public:
-				WasapiAudioBackend();
-				~WasapiAudioBackend() override;
+				NkWasapiAudioBackend();
+				~NkWasapiAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -149,14 +153,26 @@ namespace nkentseu {
 				// d'acceder a quelques membres prives. On expose proprement.
 				struct WasapiImpl;
 
+				/**
+				 * @brief Donne l'état natif WASAPI (client, rendu, événement, fil) au fil audio du .cpp.
+				 * @return Le pointeur interne, alloué par le constructeur et libéré par le destructeur : ne pas le libérer.
+				 */
 				WasapiImpl *GetImpl() noexcept {
 					return mImpl;
 				}
 
+				/**
+				 * @brief Donne le rappel qui remplit chaque tampon, tel que SetCallback() l'a reçu.
+				 * @return Le rappel en lecture seule ; vide tant que SetCallback() n'a pas été appelé.
+				 */
 				const AudioCallback &GetCallback() const noexcept {
 					return mCallback;
 				}
 
+				/**
+				 * @brief Dit si le dorsal est en pause (Pause() appelé, Resume() pas encore).
+				 * @return true en pause : le fil audio attend sans remplir de tampon.
+				 */
 				bool IsPaused() const noexcept {
 					return mPaused;
 				}
@@ -179,8 +195,9 @@ namespace nkentseu {
 		 *
 		 * Latence plus élevée que WASAPI (~40-80ms) mais compatible
 		 * XP/Vista sans AudioClient. Utilisé comme fallback.
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API DirectSoundAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkDirectSoundAudioBackend : public NkIAudioBackend {
 			public:
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -242,11 +259,12 @@ namespace nkentseu {
 		 * Connexion réelle :
 		 *   #include <AudioToolbox/AudioToolbox.h>
 		 *   #include <CoreAudio/CoreAudio.h>
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API CoreAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkCoreAudioBackend : public NkIAudioBackend {
 			public:
-				CoreAudioBackend();
-				~CoreAudioBackend() override;
+				NkCoreAudioBackend();
+				~NkCoreAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -317,11 +335,12 @@ namespace nkentseu {
 		 * Connexion réelle :
 		 *   #include <alsa/asoundlib.h>
 		 *   snd_pcm_open(&mPcm, "default", SND_PCM_STREAM_PLAYBACK, 0);
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API AlsaAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkAlsaAudioBackend : public NkIAudioBackend {
 			public:
-				AlsaAudioBackend();
-				~AlsaAudioBackend() override;
+				NkAlsaAudioBackend();
+				~NkAlsaAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -390,8 +409,9 @@ namespace nkentseu {
 		 * couple que la capture (NkAudioCapture, OH_AudioCapturer) déjà
 		 * en service. Attention : le callback OHAudio livre une taille en
 		 * OCTETS, pas en frames comme AAudio.
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API OHAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkOHAudioBackend : public NkIAudioBackend {
 			public:
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -474,8 +494,9 @@ namespace nkentseu {
 		 * Latence ultra-faible ~5ms sur hardware compatible.
 		 * Connexion réelle :
 		 *   #include <aaudio/AAudio.h>
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API AAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API AAudioBackend : public NkIAudioBackend {
 			public:
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -543,11 +564,12 @@ namespace nkentseu {
 		 *  - BufferQueue avec 2 buffers (double-buffering) pour latence basse
 		 *  - Format : int16 PCM (OpenSL ES ne supporte pas float32 nativement)
 		 *  - Conversion float32 -> int16 dans le callback
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API OpenSLESAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkOpenSLESAudioBackend : public NkIAudioBackend {
 			public:
-				OpenSLESAudioBackend();
-				~OpenSLESAudioBackend() override;
+				NkOpenSLESAudioBackend();
+				~NkOpenSLESAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -626,11 +648,12 @@ namespace nkentseu {
 		 * Latence ~50-150ms selon le navigateur (Chrome/Firefox).
 		 * Alternative future : AudioWorklet (latence ~5ms) mais necessite
 		 * cross-origin isolation (COOP/COEP headers) qui limite l'hosting.
+		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API WebAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkWebAudioBackend : public NkIAudioBackend {
 			public:
-				WebAudioBackend();
-				~WebAudioBackend() override;
+				NkWebAudioBackend();
+				~NkWebAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;

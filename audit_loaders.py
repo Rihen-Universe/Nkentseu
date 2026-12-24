@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
 Comprehensive audit of Loaders folder for remaining camelCase methods
 """

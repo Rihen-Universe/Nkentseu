@@ -19,10 +19,19 @@
 //  - Utilise NKPlatform/NkCompilerDetect.h pour la détection de compilateur
 //  - Respecte NKENTSEU_FORCE_INLINE et NKENTSEU_NOEXCEPT pour compatibilité
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+
+/**
+ * @file NkAtomic.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les opérations atomiques (NkAtomic, ordres mémoire, verrou tournant) sur toutes les plateformes.
+ * @ingroup CoreModule
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques.cpp
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAtomic.md
+ */
 
 #pragma once
 
@@ -76,10 +85,10 @@ namespace nkentseu {
 	 * performances, tout en garantissant la correction du programme.
 	 *
 	 * @note
-	 *   - NK_RELAXED : Aucune garantie d'ordre, seule l'atomicité est assurée
-	 *   - NK_ACQUIRE : Synchronisation lecture (barrière après l'opération)
-	 *   - NK_RELEASE : Synchronisation écriture (barrière avant l'opération)
-	 *   - NK_SEQCST : Ordre séquentiellement cohérent (plus fort, plus coûteux)
+	 *   - NK_MemoryOrder_Relaxed : Aucune garantie d'ordre, seule l'atomicité est assurée
+	 *   - NK_MemoryOrder_Acquire : Synchronisation lecture (barrière après l'opération)
+	 *   - NK_MemoryOrder_Release : Synchronisation écriture (barrière avant l'opération)
+	 *   - NK_MemoryOrder_Seqcst : Ordre séquentiellement cohérent (plus fort, plus coûteux)
 	 *
 	 * @example
 	 * @code
@@ -89,22 +98,22 @@ namespace nkentseu {
 	 *
 	 * // Thread producteur
 	 * sharedData = 42;  // Écriture non-atomique
-	 * dataReady.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);  // Barrière avant
+	 * dataReady.Store(true, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);  // Barrière avant
 	 *
 	 * // Thread consommateur
-	 * while (!dataReady.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {  // Barrière après
+	 * while (!dataReady.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire)) {  // Barrière après
 	 *     // Attente active ou yield
 	 * }
 	 * int value = sharedData;  // Garanti de voir 42 grâce à la synchronisation
 	 * @endcode
 	 */
 	enum class NkMemoryOrder : nk_uint8 {
-		NK_RELAXED = 0, ///< Aucune garantie d'ordre, seule l'atomicité est assurée
-		NK_CONSUME = 1, ///< Acquire pour dépendances de données (rarement utilisé)
-		NK_ACQUIRE = 2, ///< Synchronisation lecture : voit les écritures précédentes
-		NK_RELEASE = 3, ///< Synchronisation écriture : rend visibles les écritures précédentes
-		NK_ACQREL = 4,	///< Combinaison Acquire + Release pour opérations read-modify-write
-		NK_SEQCST = 5	///< Ordre séquentiellement cohérent (plus fort, plus coûteux)
+		NK_MemoryOrder_Relaxed = 0, ///< Aucune garantie d'ordre, seule l'atomicité est assurée
+		NK_MemoryOrder_Consume = 1, ///< Acquire pour dépendances de données (rarement utilisé)
+		NK_MemoryOrder_Acquire = 2, ///< Synchronisation lecture : voit les écritures précédentes
+		NK_MemoryOrder_Release = 3, ///< Synchronisation écriture : rend visibles les écritures précédentes
+		NK_MemoryOrder_Acqrel = 4,	///< Combinaison Acquire + Release pour opérations read-modify-write
+		NK_MemoryOrder_Seqcst = 5	///< Ordre séquentiellement cohérent (plus fort, plus coûteux)
 	};
 
 	// ====================================================================
@@ -140,7 +149,7 @@ namespace nkentseu {
 	 * nk_uint32 oldValue = counter.FetchAdd(1);  // Retourne la valeur avant incrément
 	 *
 	 * // Lecture avec ordre mémoire relaxé (plus rapide)
-	 * nk_uint32 current = counter.Load(nkentseu::NkMemoryOrder::NK_RELAXED);
+	 * nk_uint32 current = counter.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed);
 	 *
 	 * // Compare-and-swap pour mise à jour conditionnelle
 	 * nk_uint32 expected = current;
@@ -175,7 +184,9 @@ namespace nkentseu {
 			// Suppression des opérations de copie pour éviter les copies non-atomiques
 			NkAtomic(const NkAtomic &) = delete;
 
-			/// @brief Interdit : copier un atomique n'est pas une opération atomique (utiliser Load puis Store).
+			/**
+			 * @brief Interdit : copier un atomique n'est pas une opération atomique (utiliser Load puis Store).
+			 */
 			NkAtomic &operator=(const NkAtomic &) = delete;
 
 			// --------------------------------------------------------
@@ -189,7 +200,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T Load(NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) const NKENTSEU_NOEXCEPT {
+			T Load(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) const NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -210,7 +221,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			void Store(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			void Store(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -236,7 +247,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T Exchange(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			T Exchange(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -266,7 +277,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T FetchAdd(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			T FetchAdd(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -301,7 +312,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			T FetchSub(T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			T FetchSub(T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				return FetchAdd(static_cast<T>(-value), order);
 			}
 
@@ -320,7 +331,7 @@ namespace nkentseu {
 			 */
 			NKENTSEU_FORCE_INLINE
 			nk_bool CompareExchangeWeak(T &expected, T desired,
-										NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+										NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				(void)order; // Unused parameter in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -411,7 +422,7 @@ namespace nkentseu {
 			 */
 			NKENTSEU_FORCE_INLINE
 			nk_bool CompareExchangeStrong(T &expected, T desired,
-										  NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+										  NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				return CompareExchangeWeak(expected, desired, order);
 			}
 
@@ -476,37 +487,57 @@ namespace nkentseu {
 			// Opérateurs arithmétiques atomiques
 			// --------------------------------------------------------
 
-			/** @brief Pré-incrémentation atomique (++x) */
+			/**
+			 * @brief Pré-incrémentation atomique (++x)
+			 * @return La valeur APRÈS l'ajout de 1 (ordre NK_MemoryOrder_Seqcst).
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator++() NKENTSEU_NOEXCEPT {
 				return FetchAdd(1) + 1;
 			}
 
-			/** @brief Post-incrémentation atomique (x++) */
+			/**
+			 * @brief Post-incrémentation atomique (x++)
+			 * @return La valeur AVANT l'ajout de 1 (ordre NK_MemoryOrder_Seqcst).
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator++(int) NKENTSEU_NOEXCEPT {
 				return FetchAdd(1);
 			}
 
-			/** @brief Pré-décrémentation atomique (--x) */
+			/**
+			 * @brief Pré-décrémentation atomique (--x)
+			 * @return La valeur APRÈS le retrait de 1 (ordre NK_MemoryOrder_Seqcst).
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator--() NKENTSEU_NOEXCEPT {
 				return FetchSub(1) - 1;
 			}
 
-			/** @brief Post-décrémentation atomique (x--) */
+			/**
+			 * @brief Post-décrémentation atomique (x--)
+			 * @return La valeur AVANT le retrait de 1 (ordre NK_MemoryOrder_Seqcst).
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator--(int) NKENTSEU_NOEXCEPT {
 				return FetchSub(1);
 			}
 
-			/** @brief Addition-assignment atomique (x += v) */
+			/**
+			 * @brief Addition-assignment atomique (x += v)
+			 * @param value La quantité à ajouter.
+			 * @return La nouvelle valeur, après l'ajout (ordre NK_MemoryOrder_Seqcst).
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator+=(T value) NKENTSEU_NOEXCEPT {
 				return FetchAdd(value) + value;
 			}
 
-			/** @brief Soustraction-assignment atomique (x -= v) */
+			/**
+			 * @brief Soustraction-assignment atomique (x -= v)
+			 * @param value La quantité à retirer.
+			 * @return La nouvelle valeur, après le retrait (ordre NK_MemoryOrder_Seqcst).
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator-=(T value) NKENTSEU_NOEXCEPT {
 				return FetchSub(value) - value;
@@ -516,7 +547,11 @@ namespace nkentseu {
 			// Opérateurs bitwise atomiques (via CAS loop)
 			// --------------------------------------------------------
 
-			/** @brief ET bitwise-assignment atomique (x &= v) */
+			/**
+			 * @brief ET bitwise-assignment atomique (x &= v)
+			 * @param value Le masque combiné par ET.
+			 * @return La nouvelle valeur, celle que la boucle CompareExchangeWeak a écrite.
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator&=(T value) NKENTSEU_NOEXCEPT {
 				T old = Load();
@@ -527,7 +562,11 @@ namespace nkentseu {
 				return desired;
 			}
 
-			/** @brief OU bitwise-assignment atomique (x |= v) */
+			/**
+			 * @brief OU bitwise-assignment atomique (x |= v)
+			 * @param value Le masque combiné par OU.
+			 * @return La nouvelle valeur, celle que la boucle CompareExchangeWeak a écrite.
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator|=(T value) NKENTSEU_NOEXCEPT {
 				T old = Load();
@@ -538,7 +577,11 @@ namespace nkentseu {
 				return desired;
 			}
 
-			/** @brief XOR bitwise-assignment atomique (x ^= v) */
+			/**
+			 * @brief XOR bitwise-assignment atomique (x ^= v)
+			 * @param value Le masque combiné par OU exclusif.
+			 * @return La nouvelle valeur, celle que la boucle CompareExchangeWeak a écrite.
+			 */
 			NKENTSEU_FORCE_INLINE
 			T operator^=(T value) NKENTSEU_NOEXCEPT {
 				T old = Load();
@@ -652,7 +695,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			nk_bool TestAndSet(NkMemoryOrder order = NkMemoryOrder::NK_ACQREL) NKENTSEU_NOEXCEPT {
+			nk_bool TestAndSet(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Acqrel) NKENTSEU_NOEXCEPT {
 				return mFlag.Exchange(true, order);
 			}
 
@@ -662,7 +705,7 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			void Clear(NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) NKENTSEU_NOEXCEPT {
+			void Clear(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				mFlag.Store(false, order);
 			}
 
@@ -694,7 +737,7 @@ namespace nkentseu {
 	 * Utiliser avec parcimonie : impact potentiel sur les performances.
 	 */
 	NKENTSEU_FORCE_INLINE
-	void NkAtomicThreadFence(NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	void NkAtomicThreadFence(NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		(void)order; // Unused in fallback implementation
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -767,7 +810,7 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicIncrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	NKENTSEU_FORCE_INLINE T NkAtomicIncrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchAdd(static_cast<T>(1), order);
 	}
 
@@ -780,7 +823,7 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicDecrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	NKENTSEU_FORCE_INLINE T NkAtomicDecrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchSub(static_cast<T>(1), order);
 	}
 
@@ -794,7 +837,7 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicAdd(NkAtomic<T> &atomic, T value, NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+	NKENTSEU_FORCE_INLINE T NkAtomicAdd(NkAtomic<T> &atomic, T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchAdd(value, order) + value;
 	}
 
@@ -809,7 +852,7 @@ namespace nkentseu {
 	 */
 	template <typename T>
 	NKENTSEU_FORCE_INLINE T NkAtomicSubtract(NkAtomic<T> &atomic, T value,
-											 NkMemoryOrder order = NkMemoryOrder::NK_SEQCST) {
+											 NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchSub(value, order) - value;
 	}
 
@@ -871,7 +914,7 @@ namespace nkentseu {
 				nk_size backoff = 1;
 				while (true) {
 					// Essayer d'acquérir le lock
-					if (!mFlag.TestAndSet(NkMemoryOrder::NK_ACQUIRE)) {
+					if (!mFlag.TestAndSet(NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 						return; // Success : lock acquis
 					}
 
@@ -900,7 +943,7 @@ namespace nkentseu {
 			 * @return true si acquis, false si déjà pris
 			 */
 			nk_bool TryLock() {
-				return !mFlag.TestAndSet(NkMemoryOrder::NK_ACQUIRE);
+				return !mFlag.TestAndSet(NkMemoryOrder::NK_MemoryOrder_Acquire);
 			}
 
 			/**
@@ -908,7 +951,7 @@ namespace nkentseu {
 			 * @note Doit être appelé par le thread qui détient le lock
 			 */
 			void Unlock() {
-				mFlag.Clear(NkMemoryOrder::NK_RELEASE);
+				mFlag.Clear(NkMemoryOrder::NK_MemoryOrder_Release);
 			}
 
 		private:
@@ -968,14 +1011,18 @@ namespace nkentseu {
 			// Suppression des opérations de copie et déplacement
 			NkScopedSpinLock(const NkScopedSpinLock &) = delete;
 
-			/// @brief Interdit : un garde possède son verrou pour toute sa portée, il ne se copie pas.
+			/**
+			 * @brief Interdit : un garde possède son verrou pour toute sa portée, il ne se copie pas.
+			 */
 			NkScopedSpinLock &operator=(const NkScopedSpinLock &) = delete;
 
 		private:
 			NkSpinLock &mLock; ///< Référence vers le lock géré
 	};
 
-	/// @brief Autre nom de NkScopedSpinLock (garde de portée : verrouille à la construction, libère à la destruction).
+	/**
+	 * @brief Autre nom de NkScopedSpinLock (garde de portée : verrouille à la construction, libère à la destruction).
+	 */
 	using NkSpinLockGuard = NkScopedSpinLock;
 
 } // namespace nkentseu
@@ -986,315 +1033,6 @@ namespace nkentseu {
 #endif
 
 #endif // NKENTSEU_NKCORE_NKATOMIC_H_INCLUDED
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKATOMIC.H
-// =============================================================================
-// Ce fichier fournit des primitives atomiques thread-safe pour le développement
-// concurrent avec NKCore.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Compteur atomique thread-safe
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-
-	// Compteur global partagé entre threads
-	static nkentseu::NkAtomicUInt32 g_frameCounter{0};
-
-	void RenderThread() {
-		// Incrémentation atomique sans verrou
-		nk_uint32 frame = nkentseu::NkAtomicIncrement(g_frameCounter);
-
-		// Lecture avec ordre relaxé (plus rapide, cohérence éventuellement retardée)
-		nk_uint32 current = g_frameCounter.Load(nkentseu::NkMemoryOrder::NK_RELAXED);
-
-		// Utilisation de l'opérateur d'incrémentation
-		g_frameCounter++;  // Équivalent à FetchAdd(1) + 1
-
-		// Lecture implicite via conversion operator
-		nk_uint32 value = g_frameCounter;  // Appel Load() automatiquement
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Pattern producteur-consommateur avec Acquire/Release
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-
-	struct SharedData {
-		nkentseu::NkAtomic<bool> ready{false};
-		int payload = 0;  // Non-atomique, protégé par la synchronisation
-	};
-
-	void Producer(SharedData& data, int value) {
-		// Écriture des données (non-atomique, safe car pas encore visible)
-		data.payload = value;
-
-		// Publication avec barrière Release : garantit que payload est visible
-		// avant que ready ne soit vu comme true par les consommateurs
-		data.ready.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
-	}
-
-	void Consumer(SharedData& data) {
-		// Attente avec barrière Acquire : garantit de voir les écritures
-		// faites avant le Store(Release) dans le producteur
-		while (!data.ready.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE)) {
-			// Optionnel : yield ou sleep pour réduire la consommation CPU
-			#if defined(NKENTSEU_COMPILER_MSVC)
-				YieldProcessor();
-			#elif defined(__GNUC__) || defined(__clang__)
-				__builtin_ia32_pause();
-			#endif
-		}
-
-		// Lecture safe de payload grâce à la synchronisation Acquire/Release
-		int value = data.payload;
-		ProcessValue(value);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Compare-and-Swap pour mise à jour conditionnelle
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-
-	// Mise à jour atomique d'un maximum sans verrou
-	void UpdateMax(nkentseu::NkAtomicInt32& currentMax, nk_int32 newValue) {
-		nk_int32 expected = currentMax.Load();
-
-		// Boucle CAS : réessayer si la valeur a changé entre temps
-		while (newValue > expected) {
-			// Tenter de remplacer expected par newValue si currentMax == expected
-			if (currentMax.CompareExchangeWeak(expected, newValue)) {
-				break;  // Succès : maximum mis à jour
-			}
-			// Échec : expected contient maintenant la nouvelle valeur courante
-			// La boucle continue avec la nouvelle valeur pour réessayer
-		}
-	}
-
-	// Version avec Strong CAS (garanti pas d'échec spurieux)
-	bool TrySetFlag(nkentseu::NkAtomicBool& flag, bool expected, bool desired) {
-		return flag.CompareExchangeStrong(expected, desired);
-		// Retourne true si flag == expected et a été remplacé par desired
-		// Retourne false sinon, avec expected mis à jour vers la valeur courante
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Spinlock pour section critique courte
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-
-	// Ressource partagée protégée par spinlock
-	struct SharedBuffer {
-		nkentseu::NkSpinLock lock;
-		char data[256];
-		nk_size size = 0;
-	};
-
-	void WriteToBuffer(SharedBuffer& buffer, const char* src, nk_size len) {
-		// Acquisition avec backoff exponentiel
-		buffer.lock.Lock();
-
-		// Section critique : accès exclusif garanti
-		if (len <= sizeof(buffer.data)) {
-			memcpy(buffer.data, src, len);
-			buffer.size = len;
-		}
-
-		// Libération explicite
-		buffer.lock.Unlock();
-	}
-
-	// Version RAII avec NkScopedSpinLock (recommandée)
-	void SafeWrite(SharedBuffer& buffer, const char* src, nk_size len) {
-		nkentseu::NkScopedSpinLock guard(buffer.lock);  // Lock acquis
-
-		// Section critique : lock libéré automatiquement à la sortie
-		if (len <= sizeof(buffer.data)) {
-			memcpy(buffer.data, src, len);
-			buffer.size = len;
-		}
-		// Pas de risque d'oublier Unlock(), même avec return ou exception
-	}
-
-	// Version non-bloquante avec TryLock
-	bool TryWrite(SharedBuffer& buffer, const char* src, nk_size len) {
-		if (!buffer.lock.TryLock()) {
-			return false;  // Lock déjà pris, traitement différé ou ignoré
-		}
-
-		// Section critique
-		if (len <= sizeof(buffer.data)) {
-			memcpy(buffer.data, src, len);
-			buffer.size = len;
-		}
-
-		buffer.lock.Unlock();  // Libération manuelle requise avec TryLock
-		return true;
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 5 : Barrières mémoire pour synchronisation manuelle
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-
-	// Structure pour communication inter-threads sans verrou
-	struct LockFreeQueue {
-		nkentseu::NkAtomic<nk_size> writeIndex{0};
-		nkentseu::NkAtomic<nk_size> readIndex{0};
-		int buffer[1024];  // Tableau circulaire
-	};
-
-	void Producer(LockFreeQueue& queue, int value) {
-		nk_size index = queue.writeIndex.Load();
-
-		// Écriture des données (non-atomique)
-		queue.buffer[index % 1024] = value;
-
-		// Barrière pour garantir que l'écriture dans buffer est visible
-		// avant la mise à jour de writeIndex
-		nkentseu::NkAtomicReleaseFence();
-
-		// Publication de la nouvelle position d'écriture
-		queue.writeIndex.Store(index + 1, nkentseu::NkMemoryOrder::NK_RELEASE);
-	}
-
-	void Consumer(LockFreeQueue& queue, int& outValue) {
-		nk_size readIdx = queue.readIndex.Load();
-		nk_size writeIdx = queue.writeIndex.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
-
-		if (readIdx >= writeIdx) {
-			return;  // Queue vide
-		}
-
-		// Barrière pour garantir de voir les données écrites avant writeIndex
-		nkentseu::NkAtomicAcquireFence();
-
-		// Lecture safe des données
-		outValue = queue.buffer[readIdx % 1024];
-		queue.readIndex.Store(readIdx + 1, nkentseu::NkMemoryOrder::NK_RELEASE);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 6 : Utilisation des typedefs prédéfinis
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-
-	class ThreadSafeStats {
-	public:
-		ThreadSafeStats()
-			: m_hitCount(0)
-			, m_missCount(0)
-			, m_enabled(true)
-		{
-		}
-
-		void RecordHit() {
-			// Utilisation des typedefs pour plus de lisibilité
-			nkentseu::NkAtomicUInt64::operator++(m_hitCount);  // Ou simplement : m_hitCount++
-		}
-
-		void RecordMiss() {
-			m_missCount++;  // Incrémentation atomique via operator++
-		}
-
-		void SetEnabled(bool value) {
-			// Store atomique sur booléen
-			m_enabled.Store(value, nkentseu::NkMemoryOrder::NK_RELEASE);
-		}
-
-		bool IsEnabled() const {
-			// Load atomique avec conversion implicite
-			return m_enabled;  // Équivalent à m_enabled.Load()
-		}
-
-		StatsSnapshot GetSnapshot() const {
-			// Lecture cohérente des deux compteurs avec barrière
-			nk_uint64 hits = m_hitCount.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
-			nk_uint64 misses = m_missCount.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
-			return {hits, misses};
-		}
-
-	private:
-		// Typedefs prédéfinis pour code plus concis
-		nkentseu::NkAtomicUInt64 m_hitCount;
-		nkentseu::NkAtomicUInt64 m_missCount;
-		nkentseu::NkAtomicBool m_enabled;
-	};
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 7 : Combinaison avec autres modules NKCore
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkAtomic.h"
-	#include "NKCore/NkTypes.h"
-	#include "NKPlatform/NkFoundationLog.h"
-
-	// Allocation thread-safe avec comptage statistique
-	class TrackingAllocator {
-	public:
-		void* Allocate(nkentseu::nk_size size, nkentseu::nk_size alignment) {
-			void* ptr = PlatformAllocate(size, alignment);
-
-			if (ptr != NK_NULL) {
-				// Mise à jour atomique des statistiques
-				m_totalAllocated += size;
-				m_allocationCount++;
-
-				#if !defined(NDEBUG)
-					NK_FOUNDATION_LOG_DEBUG(
-						"Allocated %zu bytes (total: %zu, count: %u)",
-						size,
-						m_totalAllocated.Load(),
-						m_allocationCount.Load()
-					);
-				#endif
-			}
-
-			return ptr;
-		}
-
-		void Deallocate(void* ptr) {
-			if (ptr != NK_NULL) {
-				nk_size size = GetAllocationSize(ptr);  // Fonction interne
-				PlatformDeallocate(ptr);
-
-				m_totalAllocated -= size;
-				m_deallocationCount++;
-			}
-		}
-
-		AllocationStats GetStats() const {
-			return {
-				.totalAllocated = m_totalAllocated.Load(),
-				.allocationCount = m_allocationCount.Load(),
-				.deallocationCount = m_deallocationCount.Load(),
-				.activeAllocations = m_allocationCount.Load() - m_deallocationCount.Load()
-			};
-		}
-
-	private:
-		// Compteurs atomiques pour accès concurrent sans verrou
-		nkentseu::NkAtomicSize m_totalAllocated{0};
-		nkentseu::NkAtomicUInt32 m_allocationCount{0};
-		nkentseu::NkAtomicUInt32 m_deallocationCount{0};
-
-		nk_size GetAllocationSize(void* ptr);  // Implémentation interne
-		void* PlatformAllocate(nk_size, nk_size);
-		void PlatformDeallocate(void*);
-	};
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

@@ -11,8 +11,8 @@
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKTexture/NkTexOutils.h"
-#include "NKTexture/NkTexPile.h"
+#include "NKTexture/NkTexTools.h"
+#include "NKTexture/NkTexStack.h"
 #include "NKTime/NkChrono.h"
 
 using namespace nkentseu;
@@ -32,18 +32,18 @@ namespace {
 	}
 	NkString Texte(const NkTexDocument &d, bool positions = true) {
 		NkString t;
-		d.Ecrire(t, positions);
+		d.Write(t, positions);
 		return t;
 	}
 	NkString Pile(const NkTexDocument &d) {
 		NkString t;
-		NkTexPileTexte(d, t);
+		NkTexStackText(d, t);
 		return t;
 	}
 	/// Joue des lignes ; chacune doit être acceptée.
 	void Jouer(NkTexDocument &d, const char *lignes, const char *nom) {
 		NkString r;
-		Verifie(d.ExecuterTexte(lignes, r) == 0u, nom, r.CStr());
+		Verifie(d.ExecuteText(lignes, r) == 0u, nom, r.CStr());
 	}
 	float32 Ecart(const NkTexImage &a, const NkTexImage &b) {
 		if (a.w != b.w || a.h != b.h || a.px.Size() == 0)
@@ -52,17 +52,17 @@ namespace {
 		for (int32 y = 0; y < a.h; ++y)
 			for (int32 x = 0; x < a.w; ++x)
 				for (int32 c = 0; c < 3; ++c) {
-					const float32 e = a.Canal(x, y, c) - b.Canal(x, y, c);
+					const float32 e = a.Channel(x, y, c) - b.Channel(x, y, c);
 					pire = e > pire ? e : -e > pire ? -e : pire;
 				}
 		return pire;
 	}
 	/// Les quatre cartes de deux documents ; `seuil` 0 : au bit.
 	void MemesCartes(NkTexDocument &a, NkTexDocument &b, const char *nom, float32 seuil = 0.f, bool normale = true) {
-		NkTexCartes x, y;
+		NkTexMaps x, y;
 		NkString e;
-		const bool ok = a.Calculer(64, x, &e) && b.Calculer(64, y, &e);
-		const float32 p[4] = {Ecart(x.couleur, y.couleur), Ecart(x.orm, y.orm), Ecart(x.hauteur, y.hauteur), normale ? Ecart(x.normale, y.normale) : 0.f};
+		const bool ok = a.Compute(64, x, &e) && b.Compute(64, y, &e);
+		const float32 p[4] = {Ecart(x.color, y.color), Ecart(x.orm, y.orm), Ecart(x.height, y.height), normale ? Ecart(x.normal, y.normal) : 0.f};
 		char t[160];
 		NkSnprintf(t, sizeof(t), "couleur %g, orm %g, hauteur %g, normale %g %s", (double)p[0], (double)p[1], (double)p[2], (double)p[3], e.CStr());
 		Verifie(ok && p[0] <= seuil && p[1] <= seuil && p[2] <= seuil && p[3] <= seuil, nom, t);
@@ -123,22 +123,22 @@ namespace {
 						  NkString("\nrelier dessus -> ") + NkString(k.noeud) + NkString(".dessus"))
 							 .CStr(),
 					  "modes : le calque");
-				NkTexCartes x;
-				const bool ok = d.Calculer(64, x, &r, true);
-				const graph::NkNodeGraph &g = d.Graphe();
-				const graph::NkNodeId id = d.Trouve(k.noeud);
+				NkTexMaps x;
+				const bool ok = d.Compute(64, x, &r, true);
+				const graph::NkNodeGraph &g = d.Graph();
+				const graph::NkNodeId id = d.FindNode(k.noeud);
 				auto Im = [&](const char *prise) {
-					const graph::NkLink *l = g.IncomingOf(id, g.Find(id)->FindSocket(prise, graph::NkSocketDir::Input));
-					const NkTexNature *nat = l ? NkTexTrouveNature(g.Find(l->fromNode)->type.CStr()) : nullptr;
-					return l ? d.calcul.ImageDe(l->fromNode, (uint32)nat->TrouveSortie(g.Find(l->fromNode)->sockets[(usize)l->fromSocket].name.CStr())) : nullptr;
+					const graph::NkLink *l = g.IncomingOf(id, g.Find(id)->FindSocket(prise, graph::NkSocketDir::NK_SocketDir_Input));
+					const NkTexKind *nat = l ? NkTexFindKind(g.Find(l->fromNode)->type.CStr()) : nullptr;
+					return l ? d.evaluator.ImageOf(l->fromNode, (uint32)nat->FindOutput(g.Find(l->fromNode)->sockets[(usize)l->fromSocket].name.CStr())) : nullptr;
 				};
-				const NkTexImage *f = Im("fond"), *de = Im("dessus"), *m = Im("masque"), *o = d.calcul.ImageDe(id);
+				const NkTexImage *f = Im("fond"), *de = Im("dessus"), *m = Im("masque"), *o = d.evaluator.ImageOf(id);
 				float32 pire = f && de && m && o ? 0.f : 1e9f;
 				for (int32 y = 0; y < 64 && pire < 1e8f; ++y)
 					for (int32 i = 0; i < 64; ++i)
-						for (int32 q = 0; q < o->canaux; ++q) {
-							const float32 a = f->Canal(i, y, q), part = 0.8f * 0.5f * m->Gris(i, y), v = a * (1.f - part) + Attendu(mode, a, de->Canal(i, y, q)) * part;
-							const float32 e = v - o->Canal(i, y, q);
+						for (int32 q = 0; q < o->channels; ++q) {
+							const float32 a = f->Channel(i, y, q), part = 0.8f * 0.5f * m->Gray(i, y), v = a * (1.f - part) + Attendu(mode, a, de->Channel(i, y, q)) * part;
+							const float32 e = v - o->Channel(i, y, q);
 							pire = e > pire ? e : -e > pire ? -e : pire;
 						}
 				char t[96];
@@ -156,27 +156,27 @@ namespace {
 		Jouer(a, (NkString(kBase) + NkString(kA) + NkString(kB) + NkString(kC)).CStr(), "ordre : trois calques");
 		Jouer(b, (NkString(kBase) + NkString(kC) + NkString(kA) + NkString(kB)).CStr(), "ordre : les memes, autrement");
 		const NkString avant = Texte(a);
-		NkTexCartes x, y;
-		a.Calculer(64, x);
+		NkTexMaps x, y;
+		a.Compute(64, x);
 		Jouer(a, "pile sous Blanc Ocre", "ordre : glisser sous");
-		a.Calculer(64, y);
-		Verifie(Ecart(x.couleur, y.couleur) > 0.05f, "ranger change l'image");
+		a.Compute(64, y);
+		Verifie(Ecart(x.color, y.color) > 0.05f, "ranger change l'image");
 		MemesCartes(a, b, "ranger vaut avoir pose dans cet ordre");
 		Jouer(a, "pile sur Blanc Bleu", "ordre : glisser sur");
-		a.Calculer(64, y);
-		Verifie(Ecart(x.couleur, y.couleur) == 0.f && Ecart(x.orm, y.orm) == 0.f, "remettre a sa place rend l'image d'avant");
+		a.Compute(64, y);
+		Verifie(Ecart(x.color, y.color) == 0.f && Ecart(x.orm, y.orm) == 0.f, "remettre a sa place rend l'image d'avant");
 		Jouer(a, "pile descendre Blanc\npile monter Blanc", "ordre : monter et descendre");
-		NkVector<NkTexCalque> p;
-		NkTexLirePile(a, p);
-		Verifie(p.Size() == 3 && p[0].nom == NkString("Ocre") && p[1].nom == NkString("Bleu") && p[2].nom == NkString("Blanc"), "la liste dit l'ordre", Pile(a).CStr());
+		NkVector<NkTexLayer> p;
+		NkTexReadStack(a, p);
+		Verifie(p.Size() == 3 && p[0].name == NkString("Ocre") && p[1].name == NkString("Bleu") && p[2].name == NkString("Blanc"), "la liste dit l'ordre", Pile(a).CStr());
 		NkString r;
-		Verifie(!a.Executer("pile monter Blanc", r) && r.Find("tout en haut", 0) != NkString::npos, "tout en haut : le dire", r.CStr());
-		Verifie(a.Executer("annuler", r) && a.Executer("annuler", r) && a.Executer("annuler", r) && Texte(a) == avant, "trois commandes, trois crans, le texte d'avant");
+		Verifie(!a.Execute("pile monter Blanc", r) && r.Find("tout en haut", 0) != NkString::npos, "tout en haut : le dire", r.CStr());
+		Verifie(a.Execute("annuler", r) && a.Execute("annuler", r) && a.Execute("annuler", r) && Texte(a) == avant, "trois commandes, trois crans, le texte d'avant");
 		// deux calques sans carte commune : le fil ne dit rien, le rang tient
 		NkTexDocument c;
 		Jouer(c, (NkString(kBase) + NkString("pile ajouter couleur Un couleur=#102030\npile ajouter couleur Deux canaux=metal metal=1\npile sous Deux Un")).CStr(), "ordre : sans carte commune");
-		NkTexLirePile(c, p);
-		Verifie(p.Size() == 2 && p[0].nom == NkString("Deux"), "deux calques sans carte commune gardent leur rang", Pile(c).CStr());
+		NkTexReadStack(c, p);
+		Verifie(p.Size() == 2 && p[0].name == NkString("Deux"), "deux calques sans carte commune gardent leur rang", Pile(c).CStr());
 	}
 
 	void OeilEtDossier() {
@@ -191,25 +191,25 @@ namespace {
 		Jouer(a, "pile regler Sale visible=oui\npile regler Usure visible=oui", "oeil : rouverts");
 		Verifie(Texte(a) == avant, "fermer puis rouvrir l'oeil rend le meme texte");
 		Jouer(a, "pile dossier Sale Vieux\npile dossier Usure Vieux", "dossier : deux calques dedans");
-		NkVector<NkTexCalque> p;
-		NkTexLirePile(a, p);
-		Verifie(p.Size() == 2 && p[0].dossier == NkString("Vieux") && p[1].dossier == NkString("Vieux"), "le dossier tient ses calques", Pile(a).CStr());
+		NkVector<NkTexLayer> p;
+		NkTexReadStack(a, p);
+		Verifie(p.Size() == 2 && p[0].folder == NkString("Vieux") && p[1].folder == NkString("Vieux"), "le dossier tient ses calques", Pile(a).CStr());
 		Jouer(a, "pile regler Vieux visible=non", "dossier : ferme");
 		MemesCartes(a, b, "un dossier cache : la base, au bit");
 		Jouer(a, "pile regler Vieux visible=oui opacite=0.5\npile regler Sale opacite=0.5", "dossier : a moitie");
 		Jouer(b, (NkString(kDeux) + NkString("pile regler Sale opacite=0.25\npile regler Usure opacite=0.5")).CStr(), "dossier : les memes, sans dossier");
 		MemesCartes(a, b, "l'opacite du dossier multiplie celle de ses calques", 1e-6f);
 		Jouer(a, "pile ajouter couleur Voile couleur=#ffffff opacite=0.1\npile descendre Voile", "dossier : un voisin y entre");
-		NkTexLirePile(a, p);
-		Verifie(p.Size() == 3 && p[2].nom == NkString("Voile") && p[2].dossier == NkString("Vieux") && p[2].dossierOpacite == 0.5f, "descendre fait entrer dans le dossier voisin", Pile(a).CStr());
+		NkTexReadStack(a, p);
+		Verifie(p.Size() == 3 && p[2].name == NkString("Voile") && p[2].folder == NkString("Vieux") && p[2].folderOpacity == 0.5f, "descendre fait entrer dans le dossier voisin", Pile(a).CStr());
 		Jouer(a, "pile monter Voile\npile dossier Sale aucun", "dossier : en sortir");
-		NkTexLirePile(a, p);
-		Verifie(p[0].nom == NkString("Usure") && p[1].nom == NkString("Sale") && p[1].dossier.Empty() && p[2].nom == NkString("Voile") && p[2].dossier.Empty(), "sortir du dossier pose le calque juste au-dessus", Pile(a).CStr());
+		NkTexReadStack(a, p);
+		Verifie(p[0].name == NkString("Usure") && p[1].name == NkString("Sale") && p[1].folder.Empty() && p[2].name == NkString("Voile") && p[2].folder.Empty(), "sortir du dossier pose le calque juste au-dessus", Pile(a).CStr());
 		Jouer(a, "pile dossier Sale Vieux\npile sur Vieux Voile\npile renommer Vieux \"Très vieux\"", "dossier : ranger et renommer le dossier entier");
-		NkTexLirePile(a, p);
-		Verifie(p[0].nom == NkString("Voile") && p[2].dossier == NkString("Très vieux"), "un dossier se range d'un bloc", Pile(a).CStr());
+		NkTexReadStack(a, p);
+		Verifie(p[0].name == NkString("Voile") && p[2].folder == NkString("Très vieux"), "un dossier se range d'un bloc", Pile(a).CStr());
 		NkTexDocument c;
-		Verifie(c.Lire(Texte(a).CStr()) && Texte(c) == Texte(a) && Pile(c) == Pile(a), "enregistrer et rouvrir : la meme pile, le meme texte");
+		Verifie(c.Read(Texte(a).CStr()) && Texte(c) == Texte(a) && Pile(c) == Pile(a), "enregistrer et rouvrir : la meme pile, le meme texte");
 		MemesCartes(a, c, "enregistrer et rouvrir : la meme image, au bit");
 	}
 
@@ -221,116 +221,116 @@ namespace {
 		Jouer(a, (NkString(kBase) + NkString(kBosse) + NkString(kUse)).CStr(), "masque : sur les bosses");
 		Jouer(a, "pile sous Use Bosses", "masque : passe dessous");
 		Jouer(b, (NkString(kBase) + NkString(kUse)).CStr(), "masque : sur la base seule");
-		NkTexCartes x, y;
-		a.Calculer(64, x, nullptr, true);
-		b.Calculer(64, y, nullptr, true);
-		const NkTexImage *ma = a.calcul.ImageDe(a.Trouve("use_mq_motif")), *mb = b.calcul.ImageDe(b.Trouve("use_mq_motif"));
+		NkTexMaps x, y;
+		a.Compute(64, x, nullptr, true);
+		b.Compute(64, y, nullptr, true);
+		const NkTexImage *ma = a.evaluator.ImageOf(a.FindNode("use_mq_motif")), *mb = b.evaluator.ImageOf(b.FindNode("use_mq_motif"));
 		Verifie(ma && mb && Ecart(*ma, *mb) == 0.f, "un masque descendu lit le relief qu'il a maintenant dessous");
 		Jouer(a, "pile sur Use Bosses", "masque : remonte");
 		NkTexDocument c;
 		Jouer(c, (NkString(kBase) + NkString(kBosse) + NkString(kUse)).CStr(), "masque : le temoin");
 		MemesCartes(a, c, "descendre puis remonter rend l'image d'avant");
 		Jouer(a, "pile retirer Bosses", "masque : le relief du dessous s'en va");
-		a.Calculer(64, x, nullptr, true);
-		ma = a.calcul.ImageDe(a.Trouve("use_mq_motif"));
+		a.Compute(64, x, nullptr, true);
+		ma = a.evaluator.ImageOf(a.FindNode("use_mq_motif"));
 		Verifie(ma && mb && Ecart(*ma, *mb) == 0.f, "le calque du dessous retire, le masque lit la base");
 
 		static const char *const kTous[] = {"taches", "rayures", "coulures", "veines", "craquelures", "creux", "aretes", "grain", "points", "briques", "carreaux", "quadrillage", "lames", "damier", "bandes", "cellules", "tissage", "relief", "occlusion"};
 		NkTexDocument d;
 		Jouer(d, (NkString(kBase) + NkString("pile ajouter couleur Voile couleur=#ffffff")).CStr(), "masque : un voile");
-		const uint32 nus = d.Graphe().NodeCount();
+		const uint32 nus = d.Graph().NodeCount();
 		for (const char *m : kTous) {
 			NkString r;
-			const bool pose = d.Executer((NkString("pile masque Voile ") + NkString(m) + NkString(" quantite=0.4")).CStr(), r);
-			NkTexCartes q;
-			const bool calc = d.Calculer(128, q, &r, true);
-			const graph::NkLink *l = d.Graphe().IncomingOf(d.Trouve("voile"), 2);
-			const NkTexNature *nat = l ? NkTexTrouveNature(d.Graphe().Find(l->fromNode)->type.CStr()) : nullptr;
-			const NkTexImage *im = nat ? d.calcul.ImageDe(l->fromNode, (uint32)nat->TrouveSortie(d.Graphe().Find(l->fromNode)->sockets[(usize)l->fromSocket].name.CStr())) : nullptr;
+			const bool pose = d.Execute((NkString("pile masque Voile ") + NkString(m) + NkString(" quantite=0.4")).CStr(), r);
+			NkTexMaps q;
+			const bool calc = d.Compute(128, q, &r, true);
+			const graph::NkLink *l = d.Graph().IncomingOf(d.FindNode("voile"), 2);
+			const NkTexKind *nat = l ? NkTexFindKind(d.Graph().Find(l->fromNode)->type.CStr()) : nullptr;
+			const NkTexImage *im = nat ? d.evaluator.ImageOf(l->fromNode, (uint32)nat->FindOutput(d.Graph().Find(l->fromNode)->sockets[(usize)l->fromSocket].name.CStr())) : nullptr;
 			float64 part = 0.0;
 			for (int32 i = 0; im && i < im->w * im->h; ++i)
-				part += (float64)im->Gris(i % im->w, i / im->w) / (float64)(im->w * im->h);
+				part += (float64)im->Gray(i % im->w, i / im->w) / (float64)(im->w * im->h);
 			char t[128];
 			NkSnprintf(t, sizeof(t), "%s : couvre %.3f %s", m, part, r.CStr());
 			const bool net = NkString("briques carreaux quadrillage lames damier bandes cellules tissage").Find(m, 0) != NkString::npos; // un motif net a sa propre surface
 			Verifie(pose && calc && im && (net ? part > 0.005 && part < 0.999 : part > 0.3 && part < 0.5), "chaque masque se pose et couvre ce qu'on demande", t);
 		}
 		Jouer(d, "pile masque Voile aucun", "masque : retire");
-		Verifie(d.Graphe().NodeCount() == nus, "un masque remplace ne laisse aucun noeud");
+		Verifie(d.Graph().NodeCount() == nus, "un masque remplace ne laisse aucun noeud");
 		{ // le calque se souvient de ce qu'on a demande ; changer la quantite garde le meme tirage
 			auto Lu = [&](const NkTexDocument &q) {
-				NkVector<NkTexCalque> p;
-				NkTexLirePile(q, p);
-				return p.Empty() ? NkTexCalque() : p[0];
+				NkVector<NkTexLayer> p;
+				NkTexReadStack(q, p);
+				return p.Empty() ? NkTexLayer() : p[0];
 			};
-			Verifie(Lu(d).motif.Empty(), "sans masque, rien n'est retenu");
+			Verifie(Lu(d).pattern.Empty(), "sans masque, rien n'est retenu");
 			Jouer(d, "pile masque Voile taches quantite=0.2", "masque : retenu");
 			{ // mesure d'avance sur une copie (ce que fait l'editeur, sur un autre fil) : la meme commande ne mesure plus rien
 				NkTexDocument a, b;
 				NkString t, ta, tb, r;
-				d.Ecrire(t);
+				d.Write(t);
 				const char *const kCmd = "pile masque Voile aretes quantite=0.37";
-				a.Lire(t.CStr());
-				b.Lire(t.CStr());
-				const uint32 n0 = NkTexCoucheMesures();
-				const bool ok = a.Executer(kCmd, r);
-				const uint32 n1 = NkTexCoucheMesures();
-				Verifie(ok && b.Executer(kCmd, r) && n1 > n0 && NkTexCoucheMesures() == n1, "un masque mesure d'avance ne se mesure pas deux fois");
-				a.Ecrire(ta);
-				b.Ecrire(tb);
+				a.Read(t.CStr());
+				b.Read(t.CStr());
+				const uint32 n0 = NkTexOverlayMeasures();
+				const bool ok = a.Execute(kCmd, r);
+				const uint32 n1 = NkTexOverlayMeasures();
+				Verifie(ok && b.Execute(kCmd, r) && n1 > n0 && NkTexOverlayMeasures() == n1, "un masque mesure d'avance ne se mesure pas deux fois");
+				a.Write(ta);
+				b.Write(tb);
 				Verifie(ta == tb, "et donne la meme matiere");
 				// la vraie pile de l'editeur : l'ORIGINAL profite de ce que la copie a mesure
 				NkTexDocument orig;
 				Jouer(orig, "modele briques\npile ajouter matiere Herbe matiere=herbe\npile masque Herbe creux quantite=0.3\npile ajouter couleur Teinte couleur=#a05a30 sur=Herbe", "masque : la pile de l'editeur");
 				NkTexDocument copie;
-				copie.Reprendre(orig);
+				copie.TakeState(orig);
 				const char *const kSur = "pile masque Teinte aretes quantite=0.3";
 				NkChrono h;
-				const bool ok2 = copie.Executer(kSur, r);
+				const bool ok2 = copie.Execute(kSur, r);
 				const float64 ms1 = h.Elapsed().ToMilliseconds();
-				const uint32 n2 = NkTexCoucheMesures();
+				const uint32 n2 = NkTexOverlayMeasures();
 				(void)h.Reset();
-				const bool ok3 = orig.Executer(kSur, r);
+				const bool ok3 = orig.Execute(kSur, r);
 				const float64 ms2 = h.Elapsed().ToMilliseconds();
-				Verifie(ok2 && ok3 && NkTexCoucheMesures() == n2, "l'original profite de la mesure faite sur la copie");
+				Verifie(ok2 && ok3 && NkTexOverlayMeasures() == n2, "l'original profite de la mesure faite sur la copie");
 				NkPrintfOutput("  masque d'aretes sur l'herbe : mesure %.1f ms, puis rejoue %.1f ms\n", ms1, ms2);
 			}
-			const NkTexCalque un = Lu(d);
-			NkTexCartes g, h;
-			d.Calculer(96, g, nullptr, true);
+			const NkTexLayer un = Lu(d);
+			NkTexMaps g, h;
+			d.Compute(96, g, nullptr, true);
 			Jouer(d, "pile masque Voile taches quantite=0.6 inverse=non", "masque : plus");
-			const NkTexCalque deux = Lu(d);
-			d.Calculer(96, h, nullptr, true);
-			Verifie(un.motif == NkString("taches") && un.quantite == 0.2f && un.graine >= 0, "le motif et la quantite sont retenus", un.motif.CStr());
-			Verifie(deux.quantite == 0.6f && deux.graine == un.graine, "changer la quantite garde le tirage");
+			const NkTexLayer deux = Lu(d);
+			d.Compute(96, h, nullptr, true);
+			Verifie(un.pattern == NkString("taches") && un.quantity == 0.2f && un.seed >= 0, "le motif et la quantite sont retenus", un.pattern.CStr());
+			Verifie(deux.quantity == 0.6f && deux.seed == un.seed, "changer la quantite garde le tirage");
 			uint32 recule = 0; // blanc sur la base : ce qui etait couvert le reste
-			for (int32 i = 0; i < g.couleur.w * g.couleur.h; ++i)
-				recule += h.couleur.Gris(i % 96, i / 96) < g.couleur.Gris(i % 96, i / 96) - 0.02f ? 1u : 0u;
-			Verifie(recule * 100u < (uint32)(g.couleur.w * g.couleur.h), "plus de masque couvre tout ce qui l'etait deja");
+			for (int32 i = 0; i < g.color.w * g.color.h; ++i)
+				recule += h.color.Gray(i % 96, i / 96) < g.color.Gray(i % 96, i / 96) - 0.02f ? 1u : 0u;
+			Verifie(recule * 100u < (uint32)(g.color.w * g.color.h), "plus de masque couvre tout ce qui l'etait deja");
 			Jouer(d, "pile regler Voile canal.relief=oui", "masque : une carte de plus");
 			NkTexDocument relu;
 			NkString r;
-			Verifie(relu.Lire(Texte(d).CStr(), &r) && Lu(relu).motif == NkString("taches") && Lu(relu).quantite == 0.6f && Lu(relu).graine == un.graine, "le fichier garde le masque demande", r.CStr());
+			Verifie(relu.Read(Texte(d).CStr(), &r) && Lu(relu).pattern == NkString("taches") && Lu(relu).quantity == 0.6f && Lu(relu).seed == un.seed, "le fichier garde le masque demande", r.CStr());
 			Jouer(d, "pile dupliquer Voile", "masque : copie");
-			NkVector<NkTexCalque> p;
-			NkTexLirePile(d, p);
-			Verifie(p.Size() == 2u && p[1].motif == NkString("taches") && p[1].graine == un.graine, "la copie garde son masque");
+			NkVector<NkTexLayer> p;
+			NkTexReadStack(d, p);
+			Verifie(p.Size() == 2u && p[1].pattern == NkString("taches") && p[1].seed == un.seed, "la copie garde son masque");
 			Jouer(d, "pile retirer \"Voile copie\"\npile masque Voile aucun\npile regler Voile canal.relief=non", "masque : rendu");
-			Verifie(Lu(d).motif.Empty() && Lu(d).masque == graph::NK_NODE_INVALID, "retire, il est oublie");
+			Verifie(Lu(d).pattern.Empty() && Lu(d).mask == graph::NK_NODE_INVALID, "retire, il est oublie");
 		}
-		NkTexCartes q, w;
+		NkTexMaps q, w;
 		Jouer(d, "pile masque Voile taches quantite=0.3 graine=4", "masque : droit");
-		d.Calculer(64, q);
+		d.Compute(64, q);
 		Jouer(d, "pile masque Voile taches quantite=0.3 graine=4 inverse=oui", "masque : inverse");
-		d.Calculer(64, w);
+		d.Compute(64, w);
 		NkTexDocument e;
 		Jouer(e, kBase, "masque : la base");
-		NkTexCartes z;
-		e.Calculer(64, z);
+		NkTexMaps z;
+		e.Compute(64, z);
 		float32 pire = 0.f; // droit + inverse = voile entier + base
 		for (int32 i = 0; i < 64 * 64; ++i)
 			for (int32 k = 0; k < 3; ++k) {
-				const float32 s = q.couleur.Canal(i % 64, i / 64, k) + w.couleur.Canal(i % 64, i / 64, k) - 1.f - z.couleur.Canal(i % 64, i / 64, k);
+				const float32 s = q.color.Channel(i % 64, i / 64, k) + w.color.Channel(i % 64, i / 64, k) - 1.f - z.color.Channel(i % 64, i / 64, k);
 				pire = s > pire ? s : -s > pire ? -s : pire;
 			}
 		Verifie(pire < 1e-5f, "le masque inverse est le complement");
@@ -338,15 +338,15 @@ namespace {
 
 	void Genres() {
 		// une matière posée en calque plein EST cette matière
-		for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
-			const char *cle = NkTexModeleAt(i).cle;
+		for (uint32 i = 0; i < NkTexPresetCount(); ++i) {
+			const char *cle = NkTexPresetAt(i).key;
 			NkTexDocument a, b;
 			Jouer(a, (NkString("pile ajouter matiere \"Posée\" matiere=") + NkString(cle)).CStr(), "matiere : en calque");
 			Jouer(b, (NkString("modele ") + NkString(cle)).CStr(), "matiere : seule");
 			MemesCartes(a, b, cle, 1e-7f, false); // un dernier bit (le melange plein arrondit) ; sans les normales : leur pente depend de la tuile et du relief du document
-			NkVector<NkTexCalque> p;
-			NkTexLirePile(a, p);
-			Verifie(p.Size() == 1 && p[0].genre == NkTexCalqueGenre::NK_MATIERE && p[0].contenu != graph::NK_NODE_INVALID, "une matiere posee est un calque de matiere", Pile(a).CStr());
+			NkVector<NkTexLayer> p;
+			NkTexReadStack(a, p);
+			Verifie(p.Size() == 1 && p[0].category == NkTexLayerCategory::NK_TexLayerCategory_Material && p[0].content != graph::NK_NODE_INVALID, "une matiere posee est un calque de matiere", Pile(a).CStr());
 		}
 		NkTexDocument d;
 		Jouer(d, (NkString(kBase) + NkString("ranger")).CStr(), "genres : la base");
@@ -357,51 +357,51 @@ namespace {
 		Jouer(d, "pile ajouter reglage Gris filtre=teinte saturation=0", "reglage : en calque");
 		MemesCartes(d, t, "un reglage en calque vaut le noeud branche a la main");
 		Jouer(d, "pile ajouter couleur Rouge couleur=#c02020 masque=damier echelle=4\npile sur Gris Rouge", "reglage : passe au-dessus du rouge");
-		NkTexCartes q;
-		d.Calculer(64, q);
+		NkTexMaps q;
+		d.Compute(64, q);
 		float32 pire = 0.f;
 		for (int32 i = 0; i < 64 * 64; ++i) {
-			const float32 e = q.couleur.Canal(i % 64, i / 64, 0) - q.couleur.Canal(i % 64, i / 64, 2);
+			const float32 e = q.color.Channel(i % 64, i / 64, 0) - q.color.Channel(i % 64, i / 64, 2);
 			pire = e > pire ? e : -e > pire ? -e : pire;
 		}
 		Verifie(pire < 1e-5f, "un reglage remonte dessature aussi le calque qu'il a maintenant dessous");
 		Jouer(d, "pile regler Gris saturation=2\npile regler Rouge couleur=#20c020 rugosite=0.1 relief=-0.3", "les reglages d'un calque");
-		NkVector<NkTexCalque> p;
-		NkTexLirePile(d, p);
-		Verifie(p.Size() == 2 && p[1].genre == NkTexCalqueGenre::NK_REGLAGE && p[0].genre == NkTexCalqueGenre::NK_COULEUR && p[0].uni[1] > p[0].uni[0] && p[0].canaux[3].mode == 4, "les genres se lisent", Pile(d).CStr());
+		NkVector<NkTexLayer> p;
+		NkTexReadStack(d, p);
+		Verifie(p.Size() == 2 && p[1].category == NkTexLayerCategory::NK_TexLayerCategory_Setting && p[0].category == NkTexLayerCategory::NK_TexLayerCategory_Color && p[0].plain[1] > p[0].plain[0] && p[0].channels[3].mode == 4, "les genres se lisent", Pile(d).CStr());
 		// dupliquer, renommer, retirer
 		Jouer(d, "pile dupliquer Rouge\npile renommer \"Rouge copie\" \"Vert d'eau\"\npile regler \"Vert d'eau\" opacite=0.5", "dupliquer et renommer");
-		NkTexLirePile(d, p);
-		Verifie(p.Size() == 3 && p[1].nom == NkString("Vert d'eau") && p[1].noeuds == p[0].noeuds && p[0].opacite == 1.f && p[1].opacite == 0.5f, "la copie est juste au-dessus, et a ses propres reglages", Pile(d).CStr());
+		NkTexReadStack(d, p);
+		Verifie(p.Size() == 3 && p[1].name == NkString("Vert d'eau") && p[1].nodes == p[0].nodes && p[0].opacity == 1.f && p[1].opacity == 0.5f, "la copie est juste au-dessus, et a ses propres reglages", Pile(d).CStr());
 		Jouer(d, "pile retirer \"vert d'eau\"\npile retirer Gris\npile retirer Rouge", "retirer");
 		Verifie(Texte(d) == base, "tout retirer rend le document d'avant, au caractere pres", Texte(d).CStr());
 		// les couches de l'assistant sont des calques
 		Jouer(d, "couche rouille motif=taches couleur=#8a4a20 quantite=0.3 rugosite=0.9\ncouche mousse motif=creux couleur=#406020 quantite=0.4 relief=0.3", "les couches de l'assistant");
 		const NkString couches = Texte(d);
-		NkTexLirePile(d, p);
-		Verifie(p.Size() == 2 && p[0].nom == NkString("rouille") && p[1].nom == NkString("mousse") && p[1].canaux[3].noeud != graph::NK_NODE_INVALID, "une couche de l'assistant est un calque", Pile(d).CStr());
+		NkTexReadStack(d, p);
+		Verifie(p.Size() == 2 && p[0].name == NkString("rouille") && p[1].name == NkString("mousse") && p[1].channels[3].node != graph::NK_NODE_INVALID, "une couche de l'assistant est un calque", Pile(d).CStr());
 		Verifie(Texte(d) == couches, "lire la pile n'ecrit rien");
-		NkTexCartes x, y;
-		d.Calculer(64, x);
+		NkTexMaps x, y;
+		d.Compute(64, x);
 		Jouer(d, "pile sous mousse rouille\npile sur mousse rouille", "les couches se rangent");
-		d.Calculer(64, y);
-		Verifie(Ecart(x.couleur, y.couleur) == 0.f && Ecart(x.hauteur, y.hauteur) == 0.f && Ecart(x.orm, y.orm) == 0.f, "ranger une couche d'avant et la remettre rend son image");
+		d.Compute(64, y);
+		Verifie(Ecart(x.color, y.color) == 0.f && Ecart(x.height, y.height) == 0.f && Ecart(x.orm, y.orm) == 0.f, "ranger une couche d'avant et la remettre rend son image");
 		// la couleur de la matière se cherche sous les calques, quel que soit leur titre
 		Jouer(d, "pile renommer rouille \"Rouille des bords\"\npile ajouter couleur Voile couleur=#ffffff opacite=0.2", "des titres quelconques");
-		Verifie(d.Graphe().Find(d.NoeudCouleur()) && d.Graphe().Find(d.NoeudCouleur())->label == NkString("terre"), "la couleur de la matiere est sous ses calques");
+		Verifie(d.Graph().Find(d.ColorNode()) && d.Graph().Find(d.ColorNode())->label == NkString("terre"), "la couleur de la matiere est sous ses calques");
 		// l'image, et la peinture à venir : une image par carte, une image pour le masque
-		NkTexCartes im;
-		d.Calculer(32, im);
-		const bool ecrit = NkTexEcrirePNG(im.couleur, "Build/pile_cas_peinture.png", true);
+		NkTexMaps im;
+		d.Compute(32, im);
+		const bool ecrit = NkTexWritePNG(im.color, "Build/pile_cas_peinture.png", true);
 		Jouer(d, "pile ajouter image Photo fichier=\"Build/pile_cas_peinture.png\"\npile ajouter peinture Trait fichier=\"Build/pile_cas_peinture.png\" opacite=0.5", "image et peinture");
 		Jouer(d, "ajouter image trait_mq_peint fichier=\"Build/pile_cas_peinture.png\"\ngrouper Trait trait_mq_peint\nrelier trait_mq_peint -> trait.masque", "un masque peint");
 		NkTexDocument f;
-		Verifie(ecrit && f.Lire(Texte(d).CStr()) && Texte(f) == Texte(d), "un calque de peinture s'enregistre et se rouvre");
-		NkTexLirePile(f, p);
-		const int32 ip = NkTexTrouveCalque(p, "Photo"), it = NkTexTrouveCalque(p, "Trait");
-		Verifie(ip >= 0 && it >= 0 && p[(usize)ip].genre == NkTexCalqueGenre::NK_IMAGE && p[(usize)it].genre == NkTexCalqueGenre::NK_PEINTURE && p[(usize)it].masque == f.Trouve("trait_mq_peint"), "photo et peinture ne se confondent pas", Pile(f).CStr());
+		Verifie(ecrit && f.Read(Texte(d).CStr()) && Texte(f) == Texte(d), "un calque de peinture s'enregistre et se rouvre");
+		NkTexReadStack(f, p);
+		const int32 ip = NkTexFindLayer(p, "Photo"), it = NkTexFindLayer(p, "Trait");
+		Verifie(ip >= 0 && it >= 0 && p[(usize)ip].category == NkTexLayerCategory::NK_TexLayerCategory_Image && p[(usize)it].category == NkTexLayerCategory::NK_TexLayerCategory_Paint && p[(usize)it].mask == f.FindNode("trait_mq_peint"), "photo et peinture ne se confondent pas", Pile(f).CStr());
 		NkString r;
-		Verifie(f.Calculer(32, im, &r), "un calque de peinture se calcule", r.CStr());
+		Verifie(f.Compute(32, im, &r), "un calque de peinture se calcule", r.CStr());
 	}
 
 	void Refus() {
@@ -417,20 +417,20 @@ namespace {
 				  {"pile ajouter couleur X couleur=#12", "#rrggbb"}, {"pile ajouter motif X motif=zzz couleur=#102030", "motif"}, {"pile dupliquer Boite", "un par un"}, {"pile regler Voile canaux=couleur,zzz", "carte inconnue"}};
 		for (const auto &k : kR) {
 			NkString r;
-			const bool ok = d.Executer(k.ligne, r);
+			const bool ok = d.Execute(k.ligne, r);
 			Verifie(!ok && Texte(d) == avant && r.Find(k.dit, 0) != NkString::npos, k.ligne, r.CStr());
 		}
 		NkTexDocument plat;
 		NkString r;
 		Jouer(plat, "pile ajouter couleur Voile couleur=#ffffff", "refus : une matiere plate");
-		Verifie(!plat.Executer("pile masque Voile relief", r) && r.Find("relief", 0) != NkString::npos, "un masque de relief sans relief le dit", r.CStr());
+		Verifie(!plat.Execute("pile masque Voile relief", r) && r.Find("relief", 0) != NkString::npos, "un masque de relief sans relief le dit", r.CStr());
 	}
 
 	/// L'assistant : les cinq outils, et ce qu'un petit modèle écrit à peu près.
 	void Outils() {
-		NkTexAtelier a;
-		NkTexOutillage o(a);
-		a.Choisir("briques");
+		NkTexWorkshop a;
+		NkTexTooling o(a);
+		a.ChoosePreset("briques");
 		static const struct {
 				const char *outil, *args;
 				bool ok;
@@ -453,50 +453,50 @@ namespace {
 				  {"delete_layer", R"({"name":"Terne 2"})", true, "\"Terne\" reglage"},
 				  {"retirer_calque", R"({"nom":"Usure"})", false, "\"Terne\""}};
 		for (const auto &k : kA) {
-			const uint32 crans = a.doc.NbAnnuler();
+			const uint32 crans = a.doc.UndoCount();
 			const NkString avant = Texte(a.doc);
-			NkTexEffet e;
-			o.Tout(k.outil, k.args, e);
+			NkTexEffect e;
+			o.All(k.outil, k.args, e);
 			const bool memes = Texte(a.doc) == avant;
-			Verifie(e.ok == k.ok && Pile(a.doc).Find(k.pile, 0) != NkString::npos && (k.ok || memes) && a.doc.NbAnnuler() - crans == (k.ok && !memes ? 1u : 0u), "les outils de calque de l'assistant", (NkString(k.outil) + NkString(" ") + NkString(k.args) + NkString(" : ") + e.texte).CStr());
+			Verifie(e.ok == k.ok && Pile(a.doc).Find(k.pile, 0) != NkString::npos && (k.ok || memes) && a.doc.UndoCount() - crans == (k.ok && !memes ? 1u : 0u), "les outils de calque de l'assistant", (NkString(k.outil) + NkString(" ") + NkString(k.args) + NkString(" : ") + e.text).CStr());
 		}
-		NkVector<NkTexCalque> p;
-		NkTexLirePile(a.doc, p);
-		Verifie(p.Size() == 2 && p[0].nom == NkString("Mousse sèche") && p[0].canaux[0].mode == 5, "l'assistant a range la pile", Pile(a.doc).CStr());
+		NkVector<NkTexLayer> p;
+		NkTexReadStack(a.doc, p);
+		Verifie(p.Size() == 2 && p[0].name == NkString("Mousse sèche") && p[0].channels[0].mode == 5, "l'assistant a range la pile", Pile(a.doc).CStr());
 	}
 
 	/// Les vignettes du catalogue, celles des cartes, et l'œil qui montre un nœud ou une carte.
 	void Vignettes() {
 		NkVector<NkTexPixels> vues;
-		for (uint32 i = 0; i < NkTexNatureCount(); ++i) {
-			const NkTexNature &n = NkTexNatureAt(i);
+		for (uint32 i = 0; i < NkTexKindCount(); ++i) {
+			const NkTexKind &n = NkTexKindAt(i);
 			NkTexDocument d;
 			graph::NkNodeId id = graph::NK_NODE_INVALID;
-			NkTexCartes c;
+			NkTexMaps c;
 			NkString r;
-			const bool ok = NkTexNatureExemple(n, d, id) && d.Calculer(96, c, &r, true) && d.calcul.ImageDe(id);
-			if (NkString(n.cle) == NkString("image")) {
+			const bool ok = NkTexKindExample(n, d, id) && d.Compute(96, c, &r, true) && d.evaluator.ImageOf(id);
+			if (NkString(n.key) == NkString("image")) {
 				Verifie(!ok, "une image sans fichier n'a pas de vignette"); // l'ecran y met une icone
 				continue;
 			}
-			Verifie(ok, "chaque type de noeud se montre lui-meme", (NkString(n.cle) + NkString(" ") + r).CStr());
+			Verifie(ok, "chaque type de noeud se montre lui-meme", (NkString(n.key) + NkString(" ") + r).CStr());
 			if (!ok)
 				continue;
 			NkTexPixels p;
-			p.De(*d.calcul.ImageDe(id), d.calcul.ImageDe(id)->canaux >= 3);
+			p.From(*d.evaluator.ImageOf(id), d.evaluator.ImageOf(id)->channels >= 3);
 			int32 mini = 255, maxi = 0;
 			for (usize k = 0; k < p.px.Size(); k += 4) {
 				mini = p.px[k] < mini ? p.px[k] : mini;
 				maxi = p.px[k] > maxi ? p.px[k] : maxi;
 			}
-			const bool uni = NkString(n.cle) == NkString("uniforme") || NkString(n.cle) == NkString("valeur");
-			Verifie(uni ? maxi == mini : maxi - mini > 60, "sa vignette montre quelque chose", n.cle);
+			const bool uni = NkString(n.key) == NkString("uniforme") || NkString(n.key) == NkString("valeur");
+			Verifie(uni ? maxi == mini : maxi - mini > 60, "sa vignette montre quelque chose", n.key);
 			for (usize v = 0; v < vues.Size(); ++v) {
 				uint64 e = 0;
 				for (usize k = 0; k < p.px.Size(); ++k)
 					e += (uint64)(p.px[k] > vues[v].px[k] ? p.px[k] - vues[v].px[k] : vues[v].px[k] - p.px[k]);
 				char t[80];
-				NkSnprintf(t, sizeof(t), "%s et le n %u : %.1f", n.cle, (uint32)v, (double)e / (double)p.px.Size());
+				NkSnprintf(t, sizeof(t), "%s et le n %u : %.1f", n.key, (uint32)v, (double)e / (double)p.px.Size());
 				Verifie(e > (uint64)p.px.Size() * 4u, "deux types de noeuds ne se ressemblent pas", t);
 			}
 			vues.PushBack(p);
@@ -504,60 +504,60 @@ namespace {
 
 		NkTexDocument d;
 		Jouer(d, (NkString(kBase) + NkString("pile ajouter couleur Voile couleur=#3050c0 masque=damier echelle=4 metal=1")).CStr(), "vignettes : une matiere");
-		NkTexFabrique f;
-		f.tailleFine = 128;
-		NkTexRendu r;
+		NkTexRenderWorker f;
+		f.sizeFine = 128;
+		NkTexRenderResult r;
 		auto Attendre = [&](bool esquisse) {
 			NkChrono t;
 			while (t.Elapsed().ToMilliseconds() < 30000.0)
-				if (f.Recevoir(r) && r.esquisse == esquisse)
+				if (f.Receive(r) && r.sketch == esquisse)
 					return true;
 			return false;
 		};
-		NkTexCartes c;
-		d.Calculer(f.tailleVignette, c);
+		NkTexMaps c;
+		d.Compute(f.sizeThumbnail, c);
 		auto Meme = [&](const NkTexPixels &p, const NkTexImage &im, int32 canal, bool srgb) {
 			bool ok = p.w == im.w && p.px.Size() > 0u;
 			for (int32 i = 0; i < im.w * im.h && ok; ++i) {
-				const float32 v = im.Canal(i % im.w, i / im.w, canal);
-				const int32 a = (int32)((srgb ? NkTexVersSRGB(v) : v) * 255.f + 0.5f), b = p.px[(usize)i * 4u];
+				const float32 v = im.Channel(i % im.w, i / im.w, canal);
+				const int32 a = (int32)((srgb ? NkTexToSRGB(v) : v) * 255.f + 0.5f), b = p.px[(usize)i * 4u];
 				ok = a - b <= 1 && b - a <= 1;
 			}
 			return ok;
 		};
-		f.Demander(d);
-		Verifie(Attendre(true) && Meme(r.plat, c.couleur, 0, true) && Meme(r.cartes[0], c.couleur, 0, true) && Meme(r.cartes[1], c.orm, 1, false) && Meme(r.cartes[2], c.orm, 2, false) && Meme(r.cartes[3], c.hauteur, 0, false) && Meme(r.cartes[4], c.orm, 0, false), "les cinq cartes ont leur vignette");
-		NkTexVoir v;
-		Verifie(r.voir == v, "le premier rendu montre la matiere");
-		NkTexCartes fine;
-		d.Calculer(f.tailleFine, fine);
-		for (int32 q = 1; q < (int32)NK_TEX_CANAUX; ++q) {
+		f.Request(d);
+		Verifie(Attendre(true) && Meme(r.flat, c.color, 0, true) && Meme(r.maps[0], c.color, 0, true) && Meme(r.maps[1], c.orm, 1, false) && Meme(r.maps[2], c.orm, 2, false) && Meme(r.maps[3], c.height, 0, false) && Meme(r.maps[4], c.orm, 0, false), "les cinq cartes ont leur vignette");
+		NkTexView v;
+		Verifie(r.view == v, "le premier rendu montre la matiere");
+		NkTexMaps fine;
+		d.Compute(f.sizeFine, fine);
+		for (int32 q = 1; q < (int32)NK_TEX_CHANNELS; ++q) {
 			static const int32 kOu[] = {0, 1, 2, 0, 0};
-			v.carte = q;
-			f.Demander(d, v);
-			Verifie(Attendre(true) && r.voir == v && Meme(r.plat, q == 3 ? c.hauteur : c.orm, kOu[q], false), "l'oeil d'une carte la montre a plat", NkTexCanal((uint32)q));
-			Verifie(Attendre(false) && r.voir == v && r.plat.w == 128 && Meme(r.plat, q == 3 ? fine.hauteur : fine.orm, kOu[q], false) && r.objet.w > 0, "et la fine suit, la matiere reste sur l'objet", NkTexCanal((uint32)q));
+			v.map = q;
+			f.Request(d, v);
+			Verifie(Attendre(true) && r.view == v && Meme(r.flat, q == 3 ? c.height : c.orm, kOu[q], false), "l'oeil d'une carte la montre a plat", NkTexChannel((uint32)q));
+			Verifie(Attendre(false) && r.view == v && r.flat.w == 128 && Meme(r.flat, q == 3 ? fine.height : fine.orm, kOu[q], false) && r.object.w > 0, "et la fine suit, la matiere reste sur l'objet", NkTexChannel((uint32)q));
 		}
-		v = NkTexVoir();
-		v.noeud = d.Trouve("mur");
-		f.Demander(d, v);
-		d.Calculer(f.tailleVignette, c, nullptr, true);
-		Verifie(Attendre(true) && r.voir == v && Meme(r.plat, *d.calcul.ImageDe(v.noeud), 0, false), "l'oeil d'un noeud montre son image");
+		v = NkTexView();
+		v.node = d.FindNode("mur");
+		f.Request(d, v);
+		d.Compute(f.sizeThumbnail, c, nullptr, true);
+		Verifie(Attendre(true) && r.view == v && Meme(r.flat, *d.evaluator.ImageOf(v.node), 0, false), "l'oeil d'un noeud montre son image");
 		Jouer(d, "pile retirer Voile\nretirer mur net=oui", "vignettes : le noeud vu s'en va");
-		f.Demander(d, v);
-		Verifie(Attendre(true) && r.erreur.Empty() && r.plat.w > 0, "le noeud vu est retire : la matiere revient");
-		f.Arreter();
-		NkTexFabrique k; // le catalogue entier, sur son fil
+		f.Request(d, v);
+		Verifie(Attendre(true) && r.error.Empty() && r.flat.w > 0, "le noeud vu est retire : la matiere revient");
+		f.Stop();
+		NkTexRenderWorker k; // le catalogue entier, sur son fil
 		NkChrono t;
-		k.Catalogue(96);
+		k.CatalogThumbnails(96);
 		uint32 i = 0, recues = 0;
 		NkTexPixels p;
-		while (recues < NkTexNatureCount() && t.Elapsed().ToMilliseconds() < 60000.0)
-			if (k.RecevoirNature(i, p)) {
-				Verifie(i == recues && (p.w == 96) == !(NkString(NkTexNatureAt(i).cle) == NkString("image")), "le catalogue arrive dans l'ordre", NkTexNatureAt(i).cle);
+		while (recues < NkTexKindCount() && t.Elapsed().ToMilliseconds() < 60000.0)
+			if (k.ReceiveKind(i, p)) {
+				Verifie(i == recues && (p.w == 96) == !(NkString(NkTexKindAt(i).key) == NkString("image")), "le catalogue arrive dans l'ordre", NkTexKindAt(i).key);
 				++recues;
 			}
-		Verifie(recues == NkTexNatureCount(), "le catalogue est complet");
+		Verifie(recues == NkTexKindCount(), "le catalogue est complet");
 	}
 
 	/// Deux cents commandes tirées au hasard : la matière reste calculable, la liste et les fils disent la même chose.
@@ -573,10 +573,10 @@ namespace {
 		static const char *const kMasques[] = {"taches", "aretes", "creux", "relief", "occlusion", "damier", "aucun"};
 		uint32 faites = 0;
 		for (uint32 i = 0; i < 200; ++i) {
-			NkVector<NkTexCalque> p;
-			NkTexLirePile(d, p);
-			const NkString n = NkString("\"C") + NkTexEcrireNombre((float32)i) + NkString("\"");
-			auto Un = [&]() { return NkString("\"") + (p.Size() ? p[De((uint32)p.Size())].nom : NkString("rien")) + NkString("\""); };
+			NkVector<NkTexLayer> p;
+			NkTexReadStack(d, p);
+			const NkString n = NkString("\"C") + NkTexWriteNumber((float32)i) + NkString("\"");
+			auto Un = [&]() { return NkString("\"") + (p.Size() ? p[De((uint32)p.Size())].name : NkString("rien")) + NkString("\""); };
 			NkString l;
 			switch (p.Size() < 2 ? 0u : p.Size() > 7 ? 9u : De(12)) {
 				case 0: l = NkString("pile ajouter couleur ") + n + NkString(" couleur=#3060a0 opacite=0.5"); break;
@@ -590,31 +590,31 @@ namespace {
 				case 8: l = NkString("pile masque ") + Un() + NkString(" ") + NkString(kMasques[De(7)]); break;
 				case 9: l = NkString("pile retirer ") + Un(); break;
 				case 10: l = NkString("pile dupliquer ") + Un(); break;
-				default: l = NkString("couche ") + NkString("c") + NkTexEcrireNombre((float32)i) + NkString(" motif=aretes couleur=#a0a0a0 relief=0.1"); break;
+				default: l = NkString("couche ") + NkString("c") + NkTexWriteNumber((float32)i) + NkString(" motif=aretes couleur=#a0a0a0 relief=0.1"); break;
 			}
 			const NkString avant = Texte(d);
 			NkString r;
-			const bool ok = d.Executer(l.CStr(), r);
+			const bool ok = d.Execute(l.CStr(), r);
 			faites += ok ? 1u : 0u;
 			if (!ok)
 				Verifie(Texte(d) == avant, "marche : un refus ne change rien", (l + NkString(" : ") + r).CStr());
-			NkTexLirePile(d, p);
+			NkTexReadStack(d, p);
 			// la liste relue doit contenir chaque mélange de calque, et chaque calque tous ses fonds sous lui
 			bool juste = true;
 			for (usize k = 0; k < p.Size(); ++k)
-				for (uint32 q = 0; q < NK_TEX_CANAUX; ++q) {
-					if (p[k].canaux[q].noeud == graph::NK_NODE_INVALID)
+				for (uint32 q = 0; q < NK_TEX_CHANNELS; ++q) {
+					if (p[k].channels[q].node == graph::NK_NODE_INVALID)
 						continue;
-					const graph::NkLink *f = d.Graphe().IncomingOf(p[k].canaux[q].noeud, 0);
+					const graph::NkLink *f = d.Graph().IncomingOf(p[k].channels[q].node, 0);
 					for (usize z = k; z < p.Size() && f; ++z)
-						juste = juste && f->fromNode != p[z].canaux[q].noeud;
+						juste = juste && f->fromNode != p[z].channels[q].node;
 				}
-			NkTexCartes c;
-			const bool calc = d.Calculer(16, c, &r);
+			NkTexMaps c;
+			const bool calc = d.Compute(16, c, &r);
 			Verifie(juste && calc, "marche : la liste et les fils s'accordent", (l + NkString(" : ") + r).CStr());
 			if (i % 20 == 19) {
 				NkTexDocument e;
-				Verifie(e.Lire(Texte(d).CStr(), &r) && Texte(e) == Texte(d) && Pile(e) == Pile(d), "marche : le fichier rend la pile", r.CStr());
+				Verifie(e.Read(Texte(d).CStr(), &r) && Texte(e) == Texte(d) && Pile(e) == Pile(d), "marche : le fichier rend la pile", r.CStr());
 				MemesCartes(d, e, "marche : le fichier rend l'image");
 			}
 		}

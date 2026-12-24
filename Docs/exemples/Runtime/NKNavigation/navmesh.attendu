@@ -1,0 +1,8 @@
+NavMesh construit : oui, 701 triangles, 441 sommets
+chemin : Success, 46 points de passage
+premier point : (-5.0, 0.0, 0.0)
+dernier point : (5.0, 0.0, 0.0)
+le chemin monte jusqu'à z = 7.5 pour passer au-dessus du mur
+passage fermé : Unreachable
+NavMesh vide : EmptyMesh
+vers (100, 0, 100), hors du NavMesh : Success

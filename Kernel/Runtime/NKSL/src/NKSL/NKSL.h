@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NKSL.h — En-tête parapluie (umbrella) du module NKSL (Nkentseu Shader Language)

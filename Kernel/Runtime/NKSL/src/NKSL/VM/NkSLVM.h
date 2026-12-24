@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSLVM.h — Machine virtuelle d'exécution du bytecode NkSL (rasterizer Software)

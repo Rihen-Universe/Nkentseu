@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // test_particules2d_jeu.cpp — un corps mou comme PERSONNAGE (2026-09-29).
 //

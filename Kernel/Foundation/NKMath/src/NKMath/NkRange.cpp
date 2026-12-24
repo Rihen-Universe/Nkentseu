@@ -6,7 +6,7 @@
 //   Ce fichier est minimal car NkRangeT est un template dont l'implémentation
 //   reste dans le header pour permettre l'instanciation à la compilation.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

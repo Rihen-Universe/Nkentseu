@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // example_audio_complete.cpp
 #include "nk.hpp"
 #include "Audio.hpp"

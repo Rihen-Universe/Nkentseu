@@ -1,4 +1,11 @@
 #pragma once
+/**
+ * @file NkIGlyphSource.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le contrat qui donne les contours d'un glyphe sans savoir quelle bibliothèque de polices le fournit
+ *        (NkIGlyphSource, NkIGlyphSink).
+ * @ingroup CoreModule
+ */
 // =============================================================================
 // NkIGlyphSource.h — DE QUOI DESSINER UN GLYPHE, SANS SAVOIR QUI LE FOURNIT
 // -----------------------------------------------------------------------------
@@ -56,21 +63,45 @@ namespace nkentseu {
 		public:
 			virtual ~NkIGlyphSink() = default;
 
-			/// Ouvre un contour. Un glyphe en a un ou plusieurs (le « o » en a deux).
+			/**
+			 * @brief Ouvre un contour. Un glyphe en a un ou plusieurs (le « o » en a deux).
+			 * @param x Abscisse du premier point, en unités utilisateur.
+			 * @param y Ordonnée du premier point, Y vers le bas.
+			 */
 			virtual void GlyphMoveTo(float32 x, float32 y) noexcept = 0;
 
-			/// @brief Segment droit du point courant jusqu'à (x, y), qui devient le point courant.
+			/**
+			 * @brief Segment droit du point courant jusqu'à (x, y), qui devient le point courant.
+			 * @param x Abscisse du point d'arrivée.
+			 * @param y Ordonnée du point d'arrivée, Y vers le bas.
+			 */
 			virtual void GlyphLineTo(float32 x, float32 y) noexcept = 0;
 
 
-			/// Bezier quadratique (TrueType).
+			/**
+			 * @brief Bezier quadratique (TrueType).
+			 * @param cx Abscisse du point de contrôle.
+			 * @param cy Ordonnée du point de contrôle.
+			 * @param x Abscisse du point d'arrivée, qui devient le point courant.
+			 * @param y Ordonnée du point d'arrivée.
+			 */
 			virtual void GlyphQuadTo(float32 cx, float32 cy, float32 x, float32 y) noexcept = 0;
-			/// Bezier cubique (CFF / PostScript).
+			/**
+			 * @brief Bezier cubique (CFF / PostScript).
+			 * @param c1x Abscisse du premier point de contrôle.
+			 * @param c1y Ordonnée du premier point de contrôle.
+			 * @param c2x Abscisse du second point de contrôle.
+			 * @param c2y Ordonnée du second point de contrôle.
+			 * @param x Abscisse du point d'arrivée, qui devient le point courant.
+			 * @param y Ordonnée du point d'arrivée.
+			 */
 			virtual void GlyphCubicTo(float32 c1x, float32 c1y, float32 c2x, float32 c2y, float32 x,
 									  float32 y) noexcept = 0;
-			/// Ferme le contour courant. TOUJOURS appele avant d'en ouvrir un autre
-			/// et a la fin du glyphe : un contour laisse ouvert fait fuir un
-			/// remplissage nonzero sur toute la ligne.
+			/**
+			 * @brief Ferme le contour courant. TOUJOURS appele avant d'en ouvrir un autre
+			 * et a la fin du glyphe : un contour laisse ouvert fait fuir un
+			 * remplissage nonzero sur toute la ligne.
+			 */
 			virtual void GlyphClose() noexcept = 0;
 	};
 
@@ -89,38 +120,57 @@ namespace nkentseu {
 		public:
 			virtual ~NkIGlyphSource() = default;
 
-			/// Choisit la fonte a utiliser pour les appels suivants.
-			/// @param family Nom demande (« Inter », « Arial »...) ; peut etre nul.
-			/// @param weight Graisse CSS (400 = normal, 700 = gras).
-			/// @return true si la fonte DEMANDEE a ete trouvee ; false si un repli a
-			///         ete pris. Dans les deux cas les appels suivants fonctionnent --
-			///         mais un false doit etre DIT par l'appelant, jamais avale :
-			///         rendre autre chose que ce qui est demande sans le dire est le
-			///         vrai defaut.
+			/**
+			 * @brief Choisit la fonte a utiliser pour les appels suivants.
+			 * @param family Nom demande (« Inter », « Arial »...) ; peut etre nul.
+			 * @param weight Graisse CSS (400 = normal, 700 = gras).
+			 * @return true si la fonte DEMANDEE a ete trouvee ; false si un repli a
+			 *         ete pris. Dans les deux cas les appels suivants fonctionnent --
+			 *         mais un false doit etre DIT par l'appelant, jamais avale :
+			 *         rendre autre chose que ce qui est demande sans le dire est le
+			 *         vrai defaut.
+			 */
 			virtual bool SelectFace(const char *family, int32 weight) noexcept = 0;
 
-			/// Le nom de la fonte reellement active (pour pouvoir dire le repli).
+			/**
+			 * @brief Le nom de la fonte reellement active (pour pouvoir dire le repli).
+			 * @return Le nom de la famille active ; la chaîne appartient à la source.
+			 */
 			virtual const char *ActiveFamily() const noexcept = 0;
 
-			/// L'avance horizontale du point de code, en unites utilisateur, pour un
-			/// corps donne. @p fontSize est le CADRATIN (em), comme en CSS et en SVG.
+			/**
+			 * @brief L'avance horizontale du point de code, en unites utilisateur, pour un
+			 * corps donne. @p fontSize est le CADRATIN (em), comme en CSS et en SVG.
+			 * @param codepoint Le point de code Unicode.
+			 * @param fontSize Le corps : la taille du cadratin, en unités utilisateur.
+			 * @return L'avance horizontale, en unités utilisateur.
+			 */
 			virtual float32 Advance(uint32 codepoint, float32 fontSize) const noexcept = 0;
 
-			/// La GRAISSE reellement active (400 par defaut). Un appelant qui a
-			/// demande 700 et recoit 400 sait qu'il doit simuler -- ou renoncer.
-			/// Non pure : une source qui n'a qu'une coupe n'a rien a declarer.
+			/**
+			 * @brief La GRAISSE reellement active (400 par defaut). Un appelant qui a
+			 * demande 700 et recoit 400 sait qu'il doit simuler -- ou renoncer.
+			 * Non pure : une source qui n'a qu'une coupe n'a rien a declarer.
+			 * @return La graisse CSS de la fonte active ; 400 si la source ne la redéfinit pas.
+			 */
 			virtual int32 ActiveWeight() const noexcept {
 				return 400;
 			}
 
-			/// Les metriques verticales de la fonte active, pour un corps donne :
-			/// @p ascent au-dessus de la ligne de base (positif), @p descent en
-			/// dessous (positif lui aussi). Sert a `dominant-baseline`.
-			///
-			/// NON PURE, et volontairement : ajouter une methode pure ici casserait
-			/// toute implementation ecrite ailleurs. Le defaut rend `false`, et
-			/// l'appelant sait alors qu'il n'a pas les metriques -- plutot que de
-			/// recevoir des zeros qu'il prendrait pour des mesures.
+			/**
+			 * @brief Les metriques verticales de la fonte active, pour un corps donne :
+			 * @p ascent au-dessus de la ligne de base (positif), @p descent en
+			 * dessous (positif lui aussi). Sert a `dominant-baseline`.
+			 *
+			 * NON PURE, et volontairement : ajouter une methode pure ici casserait
+			 * toute implementation ecrite ailleurs. Le defaut rend `false`, et
+			 * l'appelant sait alors qu'il n'a pas les metriques -- plutot que de
+			 * recevoir des zeros qu'il prendrait pour des mesures.
+			 * @param fontSize Le corps (cadratin), en unités utilisateur.
+			 * @param ascent Reçoit la hauteur au-dessus de la ligne de base (positive) ; 0 dans le défaut.
+			 * @param descent Reçoit la profondeur sous la ligne de base (positive) ; 0 dans le défaut.
+			 * @return true si la source donne les métriques ; false dans l'implémentation par défaut.
+			 */
 			virtual bool Metrics(float32 fontSize, float32 &ascent, float32 &descent) const noexcept {
 				(void)fontSize;
 				ascent = 0.f;
@@ -128,10 +178,17 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// Emet les contours du point de code dans @p sink. L'origine est
-			/// (@p penX, @p baselineY), Y VERS LE BAS.
-			/// @return false si le glyphe n'existe pas ou n'a aucun contour (une
-			///         espace, par exemple) -- ce n'est pas une erreur.
+			/**
+			 * @brief Emet les contours du point de code dans @p sink. L'origine est
+			 * (@p penX, @p baselineY), Y VERS LE BAS.
+			 * @return false si le glyphe n'existe pas ou n'a aucun contour (une
+			 *         espace, par exemple) -- ce n'est pas une erreur.
+			 * @param codepoint Le point de code Unicode.
+			 * @param fontSize Le corps (cadratin), en unités utilisateur.
+			 * @param penX Abscisse de l'origine du glyphe.
+			 * @param baselineY Ordonnée de la ligne de base, Y vers le bas.
+			 * @param sink Le récepteur qui reçoit les segments ; il appartient à l'appelant.
+			 */
 			virtual bool Outline(uint32 codepoint, float32 fontSize, float32 penX, float32 baselineY,
 								 NkIGlyphSink &sink) const noexcept = 0;
 	};

@@ -6,18 +6,18 @@
 //   l'établissement, le maintien et la fermeture gracieuse des sessions.
 //
 // MACHINE À ÉTATS DE CONNEXION :
-//   • NK_CONNECTION_DISCONNECTED  : État initial / après fermeture
-//   • NK_CONNECTION_SYN_SENT      : Client : SYN envoyé, attente SYN-ACK
-//   • NK_CONNECTION_SYN_RECEIVED  : Serveur : SYN reçu, SYN-ACK envoyé
-//   • NK_CONNECTION_ESTABLISHED   : Connexion active, échange de données
-//   • NK_CONNECTION_DISCONNECTING : Déconnexion gracieuse en cours (FIN)
-//   • NK_CONNECTION_TIMED_OUT     : Délai d'inactivité dépassé
+//   • NK_ConnectionState_Disconnected  : État initial / après fermeture
+//   • NK_ConnectionState_Syn_Sent      : Client : SYN envoyé, attente SYN-ACK
+//   • NK_ConnectionState_Syn_Received  : Serveur : SYN reçu, SYN-ACK envoyé
+//   • NK_ConnectionState_Established   : Connexion active, échange de données
+//   • NK_ConnectionState_Disconnecting : Déconnexion gracieuse en cours (FIN)
+//   • NK_ConnectionState_Timed_Out     : Délai d'inactivité dépassé
 //
 // PROTOCOLE DE HANDSHAKE (3-way simplifié) :
 //   1. Client → Serveur : SYN (challenge + version + PeerId local)
 //   2. Serveur → Client : SYN-ACK (challenge réponse + token session)
 //   3. Client → Serveur : ACK (confirmation finale)
-//   → Connexion établie des deux côtés, état NK_CONNECTION_ESTABLISHED
+//   → Connexion établie des deux côtés, état NK_ConnectionState_Established
 //
 // MÉCANISME DE HEARTBEAT :
 //   • Envoi périodique de PING toutes les kNkHeartbeatIntervalMs (250ms)
@@ -41,7 +41,7 @@
 //   • Vérifier IsConnected() avant tout envoi de données applicatives
 //   • Utiliser DrainReceived() pour récupérer les messages prêts à traitement
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -101,27 +101,27 @@ namespace nkentseu {
 		enum class NkConnectionState : uint8 {
 			/// État initial : aucune connexion active.
 			/// Transition : vers SynSent (Connect()) ou SynReceived (SYN reçu).
-			NK_CONNECTION_DISCONNECTED = 0,
+			NK_ConnectionState_Disconnected = 0,
 
 			/// Client : SYN envoyé, en attente de SYN-ACK du serveur.
 			/// Timeout : retour à Disconnected si pas de réponse en kNkTimeoutMs.
-			NK_CONNECTION_SYN_SENT,
+			NK_ConnectionState_Syn_Sent,
 
 			/// Serveur : SYN reçu d'un client, SYN-ACK envoyé, attente ACK final.
 			/// Timeout : retour à Disconnected si pas d'ACK en kNkTimeoutMs.
-			NK_CONNECTION_SYN_RECEIVED,
+			NK_ConnectionState_Syn_Received,
 
 			/// Connexion établie : handshake terminé, échange de données possible.
 			/// État stable : maintien via heartbeats, fermeture via Disconnect().
-			NK_CONNECTION_ESTABLISHED,
+			NK_ConnectionState_Established,
 
 			/// Déconnexion gracieuse en cours : envoi de FIN, attente d'acquittement.
 			/// Transition automatique vers Disconnected après confirmation ou timeout.
-			NK_CONNECTION_DISCONNECTING,
+			NK_ConnectionState_Disconnecting,
 
 			/// Délai d'inactivité dépassé : aucune réponse aux heartbeats.
 			/// État terminal : nécessite ré-initialisation pour nouvelle connexion.
-			NK_CONNECTION_TIMED_OUT
+			NK_ConnectionState_Timed_Out
 		};
 
 		/**
@@ -132,17 +132,17 @@ namespace nkentseu {
 		 */
 		[[nodiscard]] inline const char *NkConnStateStr(NkConnectionState s) noexcept {
 			switch (s) {
-				case NkConnectionState::NK_CONNECTION_DISCONNECTED:
+				case NkConnectionState::NK_ConnectionState_Disconnected:
 					return "Disconnected";
-				case NkConnectionState::NK_CONNECTION_SYN_SENT:
+				case NkConnectionState::NK_ConnectionState_Syn_Sent:
 					return "SynSent";
-				case NkConnectionState::NK_CONNECTION_SYN_RECEIVED:
+				case NkConnectionState::NK_ConnectionState_Syn_Received:
 					return "SynReceived";
-				case NkConnectionState::NK_CONNECTION_ESTABLISHED:
+				case NkConnectionState::NK_ConnectionState_Established:
 					return "Established";
-				case NkConnectionState::NK_CONNECTION_DISCONNECTING:
+				case NkConnectionState::NK_ConnectionState_Disconnecting:
 					return "Disconnecting";
-				case NkConnectionState::NK_CONNECTION_TIMED_OUT:
+				case NkConnectionState::NK_ConnectionState_Timed_Out:
 					return "TimedOut";
 				default:
 					return "Unknown";
@@ -245,7 +245,7 @@ namespace nkentseu {
 				NkPeerId from;
 
 				/// Canal logique utilisé pour la réception (garanties de livraison).
-				NkNetChannel channel = NkNetChannel::NK_NET_CHANNEL_UNRELIABLE;
+				NkNetChannel channel = NkNetChannel::NK_NetChannel_Unreliable;
 
 				/// Timestamp de réception en millisecondes depuis début de session.
 				NkTimestampMs receivedAt = 0;
@@ -272,20 +272,20 @@ namespace nkentseu {
 		 * conn.InitAsClient(&socket, serverAddr, localPeerId);
 		 *
 		 * // 2. Démarrage du handshake
-		 * if (conn.Connect() == NkNetResult::NK_NET_OK) {
+		 * if (conn.Connect() == NkNetResult::NK_NetResult_OK) {
 		 *     // Handshake en cours...
 		 * }
 		 *
 		 * // 3. Boucle principale (thread réseau)
 		 * void NetworkThread() {
-		 *     while (conn.GetState() != NK_CONNECTION_DISCONNECTED) {
+		 *     while (conn.GetState() != NK_ConnectionState_Disconnected) {
 		 *         // a) Mise à jour des timers et retransmissions
 		 *         conn.Update(dt);
 		 *
 		 *         // b) Envoi de données applicatives
 		 *         if (conn.IsConnected()) {
 		 *             conn.Send(playerInput, sizeof(playerInput),
-		 *                      NkNetChannel::NK_NET_CHANNEL_UNRELIABLE);
+		 *                      NkNetChannel::NK_NetChannel_Unreliable);
 		 *         }
 		 *
 		 *         // c) Réception des messages entrants
@@ -313,7 +313,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Constructeur par défaut — initialise une connexion inactive.
-				 * @note GetState() retournera NK_CONNECTION_DISCONNECTED jusqu'à InitAs*().
+				 * @note GetState() retournera NK_ConnectionState_Disconnected jusqu'à InitAs*().
 				 */
 				NkConnection() noexcept = default;
 
@@ -338,7 +338,7 @@ namespace nkentseu {
 				 * @param localId Identifiant du serveur dans cette session.
 				 * @param remoteId Identifiant attribué au client pour cette connexion.
 				 * @note Appelé par NkConnectionManager après accept() réussi.
-				 * @note La connexion démarre en état NK_CONNECTION_SYN_RECEIVED.
+				 * @note La connexion démarre en état NK_ConnectionState_Syn_Received.
 				 */
 				void InitAsServer(NkSocket *socket, const NkAddress &remote, NkPeerId localId,
 								  NkPeerId remoteId) noexcept;
@@ -349,7 +349,7 @@ namespace nkentseu {
 				 * @param remote Adresse du serveur cible pour l'envoi du SYN.
 				 * @param localId Identifiant du client dans cette session.
 				 * @note Appelé par NkConnectionManager::Connect() côté client.
-				 * @note La connexion démarre en état NK_CONNECTION_DISCONNECTED, prête pour Connect().
+				 * @note La connexion démarre en état NK_ConnectionState_Disconnected, prête pour Connect().
 				 */
 				void InitAsClient(NkSocket *socket, const NkAddress &remote, NkPeerId localId) noexcept;
 
@@ -359,17 +359,17 @@ namespace nkentseu {
 
 				/**
 				 * @brief Démarre le handshake client : envoie SYN et passe à SynSent.
-				 * @return NkNetResult::NK_NET_OK si SYN envoyé, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si SYN envoyé, code d'erreur sinon.
 				 * @note Uniquement valide côté client après InitAsClient().
-				 * @note La connexion passe à NK_CONNECTION_SYN_SENT en cas de succès.
+				 * @note La connexion passe à NK_ConnectionState_Syn_Sent en cas de succès.
 				 */
 				[[nodiscard]] NkNetResult Connect() noexcept;
 
 				/**
 				 * @brief Initie une déconnexion gracieuse : envoie FIN et attend acquittement.
 				 * @param reason Message optionnel expliquant la raison de la déconnexion.
-				 * @return NkNetResult::NK_NET_OK si FIN envoyé, code d'erreur sinon.
-				 * @note La connexion passe à NK_CONNECTION_DISCONNECTING.
+				 * @return NkNetResult::NK_NetResult_OK si FIN envoyé, code d'erreur sinon.
+				 * @note La connexion passe à NK_ConnectionState_Disconnecting.
 				 * @note Timeout automatique vers Disconnected si pas de réponse.
 				 */
 				[[nodiscard]] NkNetResult Disconnect(const char *reason = nullptr) noexcept;
@@ -377,7 +377,7 @@ namespace nkentseu {
 				/**
 				 * @brief Force la déconnexion immédiate sans échange de paquets.
 				 * @note Utiliser en cas d'erreur critique ou fermeture d'urgence.
-				 * @note La connexion passe directement à NK_CONNECTION_DISCONNECTED.
+				 * @note La connexion passe directement à NK_ConnectionState_Disconnected.
 				 * @note Aucun paquet de fin n'est envoyé — le pair détectera par timeout.
 				 */
 				void ForceDisconnect() noexcept;
@@ -404,33 +404,33 @@ namespace nkentseu {
 				 * @param data Pointeur vers le buffer contenant les données à envoyer.
 				 * @param size Taille des données en bytes (max : kNkMaxPayloadSize × kNkMaxFragments).
 				 * @param channel Canal logique avec garanties de livraison souhaitées.
-				 * @return NkNetResult::NK_NET_OK en cas d'envoi réussi, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK en cas d'envoi réussi, code d'erreur sinon.
 				 * @note Si size > kNkMaxPayloadSize : fragmentation automatique via RUDP.
 				 * @note Pour canaux fiables : stockage en attente d'ACK avant envoi réel.
 				 * @note Thread-safe : protection interne si compilé avec NKNET_THREAD_SAFE.
 				 */
 				[[nodiscard]] NkNetResult
 				Send(const uint8 *data, uint32 size,
-					 NkNetChannel channel = NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED) noexcept;
+					 NkNetChannel channel = NkNetChannel::NK_NetChannel_Reliable_Ordered) noexcept;
 
 				/**
 				 * @brief Envoie un objet sérialisable via NkBitStream.
 				 * @tparam T Type de l'objet à envoyer (doit implémenter NetSerialize()).
 				 * @param obj Référence constante vers l'objet à sérialiser et envoyer.
 				 * @param ch Canal logique à utiliser pour l'envoi.
-				 * @return NkNetResult::NK_NET_OK en cas de succès, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK en cas de succès, code d'erreur sinon.
 				 * @note Utilise un buffer stack temporaire de taille kNkMaxPayloadSize.
 				 * @note L'objet doit sérialiser < kNkMaxPayloadSize bytes pour éviter l'échec.
 				 * @example
 				 * @code
 				 * struct PlayerMove { uint32 id; float32 x, y, z; };
 				 * // Avec méthode : void NetSerialize(NkBitWriter& w) const;
-				 * conn.SendObject(playerMove, NkNetChannel::NK_NET_CHANNEL_UNRELIABLE);
+				 * conn.SendObject(playerMove, NkNetChannel::NK_NetChannel_Unreliable);
 				 * @endcode
 				 */
 				template <typename T>
 				[[nodiscard]] NkNetResult
-				SendObject(const T &obj, NkNetChannel ch = NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED) noexcept;
+				SendObject(const T &obj, NkNetChannel ch = NkNetChannel::NK_NetChannel_Reliable_Ordered) noexcept;
 
 				// -------------------------------------------------------------
 				// Interface de réception — traitement des données entrantes
@@ -467,7 +467,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Teste si la connexion est établie et prête à l'échange de données.
-				 * @return true si GetState() == NK_CONNECTION_ESTABLISHED.
+				 * @return true si GetState() == NK_ConnectionState_Established.
 				 */
 				[[nodiscard]] bool IsConnected() const noexcept;
 
@@ -523,7 +523,7 @@ namespace nkentseu {
 				 * @typedef ConnectCb
 				 * @brief Signature des callbacks de connexion établie.
 				 * @param peer Identifiant du pair avec qui la connexion vient d'être établie.
-				 * @note Appelée une fois quand la connexion passe à NK_CONNECTION_ESTABLISHED.
+				 * @note Appelée une fois quand la connexion passe à NK_ConnectionState_Established.
 				 */
 				using ConnectCb = NkFunction<void(NkPeerId peer)>;
 
@@ -532,7 +532,7 @@ namespace nkentseu {
 				 * @brief Signature des callbacks de déconnexion.
 				 * @param peer Identifiant du pair qui vient de se déconnecter.
 				 * @param reason Message optionnel expliquant la raison de la déconnexion.
-				 * @note Appelée quand la connexion passe à NK_CONNECTION_DISCONNECTED.
+				 * @note Appelée quand la connexion passe à NK_ConnectionState_Disconnected.
 				 */
 				using DisconnectCb = NkFunction<void(NkPeerId peer, const char *reason)>;
 
@@ -548,15 +548,15 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/// Envoie un paquet SYN pour initier le handshake (côté client).
-				/// @return NkNetResult::NK_NET_OK si envoyé, code d'erreur sinon.
+				/// @return NkNetResult::NK_NetResult_OK si envoyé, code d'erreur sinon.
 				[[nodiscard]] NkNetResult SendSYN() noexcept;
 
 				/// Envoie un paquet SYN-ACK en réponse à un SYN reçu (côté serveur).
-				/// @return NkNetResult::NK_NET_OK si envoyé, code d'erreur sinon.
+				/// @return NkNetResult::NK_NetResult_OK si envoyé, code d'erreur sinon.
 				[[nodiscard]] NkNetResult SendSYNACK() noexcept;
 
 				/// Envoie un paquet ACK final pour compléter le handshake (côté client).
-				/// @return NkNetResult::NK_NET_OK si envoyé, code d'erreur sinon.
+				/// @return NkNetResult::NK_NetResult_OK si envoyé, code d'erreur sinon.
 				[[nodiscard]] NkNetResult SendACK() noexcept;
 
 				/// Traite un paquet SYN reçu : valide et répond par SYN-ACK.
@@ -572,7 +572,7 @@ namespace nkentseu {
 				/// Traite un paquet ACK final reçu côté serveur : finalise le handshake.
 				/// @param data Buffer contenant le paquet ACK brut.
 				/// @param size Taille du paquet en bytes.
-				/// @note Termine la transition NK_CONNECTION_SYN_RECEIVED → NK_CONNECTION_ESTABLISHED.
+				/// @note Termine la transition NK_ConnectionState_Syn_Received → NK_ConnectionState_Established.
 				void ProcessACK(const uint8 *data, uint32 size) noexcept;
 
 				// -------------------------------------------------------------
@@ -597,7 +597,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/// État courant de la machine à états de connexion.
-				NkConnectionState mState = NkConnectionState::NK_CONNECTION_DISCONNECTED;
+				NkConnectionState mState = NkConnectionState::NK_ConnectionState_Disconnected;
 
 				/// Identifiant du pair local dans cette session.
 				NkPeerId mLocalPeerId;
@@ -642,6 +642,9 @@ namespace nkentseu {
 				bool mIsServer = false;
 		};
 
+		/**
+		 * @brief Compteurs de trafic d'une connexion : octets, paquets, pertes, delai aller-retour.
+		 */
 		struct NkNetworkMetrics {
 				/// Connexions actives / maximales
 				uint32 activeConnections = 0;
@@ -710,7 +713,7 @@ namespace nkentseu {
 		 *
 		 *     // Broadcast à tous les clients (sauf l'expéditeur)
 		 *     connMgr.Broadcast(playerUpdate, updateSize,
-		 *                      NkNetChannel::NK_NET_CHANNEL_UNRELIABLE,
+		 *                      NkNetChannel::NK_NetChannel_Unreliable,
 		 *                      senderId);  // exclude sender
 		 *
 		 *     // Réception des messages entrants
@@ -760,7 +763,7 @@ namespace nkentseu {
 				 * @brief Démarre un serveur écoutant sur le port spécifié.
 				 * @param port Numéro de port d'écoute (ex: 7777 pour jeu, 8080 pour web).
 				 * @param maxClients Nombre maximal de connexions simultanées acceptées.
-				 * @return NkNetResult::NK_NET_OK si écoute démarrée, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si écoute démarrée, code d'erreur sinon.
 				 * @note Crée un socket UDP et le lie à l'adresse Any(port).
 				 * @note Démarre le thread réseau interne pour polling automatique.
 				 */
@@ -770,7 +773,7 @@ namespace nkentseu {
 				 * @brief Démarre un client et initie la connexion vers un serveur.
 				 * @param serverAddr Adresse du serveur cible (IP + port).
 				 * @param localPort Port local pour le socket client (0 = auto-assigné par l'OS).
-				 * @return NkNetResult::NK_NET_OK si connexion initiée, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si connexion initiée, code d'erreur sinon.
 				 * @note Crée une NkConnection interne et démarre le handshake.
 				 * @note Démarre le thread réseau interne pour polling automatique.
 				 */
@@ -798,13 +801,13 @@ namespace nkentseu {
 				 * @param data Pointeur vers le buffer contenant les données à envoyer.
 				 * @param size Taille des données en bytes.
 				 * @param ch Canal logique avec garanties de livraison souhaitées.
-				 * @return NkNetResult::NK_NET_OK en cas d'envoi réussi, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK en cas d'envoi réussi, code d'erreur sinon.
 				 * @note Thread-safe : acquisition du mutex de connexion pour lookup.
-				 * @note Retourne NK_NET_NOT_CONNECTED si le peer n'est pas trouvé ou non-connecté.
+				 * @note Retourne NK_NetResult_Not_Connected si le peer n'est pas trouvé ou non-connecté.
 				 */
 				[[nodiscard]] NkNetResult
 				SendTo(NkPeerId peer, const uint8 *data, uint32 size,
-					   NkNetChannel ch = NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED) noexcept;
+					   NkNetChannel ch = NkNetChannel::NK_NetChannel_Reliable_Ordered) noexcept;
 
 				/**
 				 * @brief Broadcast des données à tous les pairs connectés.
@@ -812,12 +815,12 @@ namespace nkentseu {
 				 * @param size Taille des données en bytes.
 				 * @param ch Canal logique avec garanties de livraison souhaitées.
 				 * @param exclude Identifiant optionnel d'un pair à exclure du broadcast.
-				 * @return NkNetResult::NK_NET_OK si tous les envois ont réussi, premier code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si tous les envois ont réussi, premier code d'erreur sinon.
 				 * @note Thread-safe : itération protégée sur la table des connexions.
 				 * @note Utile pour : mises à jour d'état global, événements broadcast, sync temps réel.
 				 */
 				[[nodiscard]] NkNetResult Broadcast(const uint8 *data, uint32 size,
-													NkNetChannel ch = NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED,
+													NkNetChannel ch = NkNetChannel::NK_NetChannel_Reliable_Ordered,
 													NkPeerId exclude = NkPeerId::Invalid()) noexcept;
 
 				// -------------------------------------------------------------
@@ -872,7 +875,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Retourne le nombre de pairs actuellement connectés.
-				 * @return Compteur de connexions en état NK_CONNECTION_ESTABLISHED.
+				 * @return Compteur de connexions en état NK_ConnectionState_Established.
 				 * @note Thread-safe : lecture protégée du compteur interne.
 				 */
 				[[nodiscard]] uint32 ConnectedPeerCount() const noexcept;
@@ -1068,7 +1071,7 @@ namespace nkentseu {
 
 			// Démarrage du serveur
 			const auto result = mConnMgr.StartServer(port, maxPlayers);
-			if (result != NkNetResult::NK_NET_OK)
+			if (result != NkNetResult::NK_NetResult_OK)
 			{
 				NK_LOG_ERROR("Échec de démarrage du serveur : {}", NkNetResultStr(result));
 				return false;
@@ -1113,7 +1116,7 @@ namespace nkentseu {
 				peer,
 				reinterpret_cast<const uint8*>(welcome),
 				static_cast<uint32>(std::strlen(welcome)),
-				NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED
+				NkNetChannel::NK_NetChannel_Reliable_Ordered
 			);
 		}
 
@@ -1131,7 +1134,7 @@ namespace nkentseu {
 			mConnMgr.Broadcast(
 				buffer,
 				writer.BytesWritten(),
-				NkNetChannel::NK_NET_CHANNEL_UNRELIABLE  // Positions : perte acceptable
+				NkNetChannel::NK_NetChannel_Unreliable  // Positions : perte acceptable
 			);
 		}
 
@@ -1163,7 +1166,7 @@ namespace nkentseu {
 
 			// Tentative de connexion sur la première adresse résolue
 			const auto result = mConnMgr.Connect(addresses[0]);
-			if (result != NkNetResult::NK_NET_OK)
+			if (result != NkNetResult::NK_NetResult_OK)
 			{
 				NK_LOG_ERROR("Échec de connexion au serveur : {}", NkNetResultStr(result));
 				return false;
@@ -1321,7 +1324,7 @@ namespace nkentseu {
 
 	Performance :
 	------------
-	- Privilégier NK_NET_CHANNEL_UNRELIABLE pour données fréquentes non-critiques
+	- Privilégier NK_NetChannel_Unreliable pour données fréquentes non-critiques
 	- Regrouper les petits messages en un seul paquet si possible (batching)
 	- Configurer maxConnections selon la capacité serveur attendue
 

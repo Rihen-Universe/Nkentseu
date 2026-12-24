@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkPhysicsTypes.h — Types de base de la dynamique (ZÉRO STL). [SCAFFOLD]

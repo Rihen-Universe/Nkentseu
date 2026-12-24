@@ -105,7 +105,7 @@ A search can find nothing. Returning `-1` forces you to remember what `-1` means
 
 If two threads do `counter++` at the same time on an ordinary variable, one addition can be lost. [[NkAtomic]] solves this problem: each operation is indivisible. Shortcuts exist: `NkAtomicInt32`, `NkAtomicUInt32`, `NkAtomicInt64`, `NkAtomicBool`, `NkAtomicSize`...
 
-The main methods: `Load()`, `Store(v)`, `Exchange(v)`, `FetchAdd(v)`, `FetchSub(v)`, `CompareExchangeStrong(expected, wanted)`. The last optional argument is the memory order ([[NkMemoryOrder]]); without it, you get the safest one: `NK_SEQCST`.
+The main methods: `Load()`, `Store(v)`, `Exchange(v)`, `FetchAdd(v)`, `FetchSub(v)`, `CompareExchangeStrong(expected, wanted)`. The last optional argument is the memory order ([[NkMemoryOrder]]); without it, you get the safest one: `NK_MemoryOrder_Seqcst`.
 
 [[NkSpinLock]] is a lock that waits in a loop. It suits a very short piece of code. [[NkScopedSpinLock]] takes it when it is created and gives it back when it is destroyed: even if you leave the block with a `return`, the lock is given back.
 
@@ -143,7 +143,7 @@ NKENTSEU_STATIC_ASSERT(u32_size, sizeof(nk_uint32) == 4, "nk_uint32 must be 4 by
 - [[NKENTSEU_ASSERT]] and [[NKENTSEU_ASSERT_MSG]] do something only in Debug (when `NKENTSEU_ENABLE_ASSERTS` is defined). In Release, they disappear: the expression is not evaluated.
 - [[NKENTSEU_VERIFY]] always evaluates its expression. Only the check disappears in Release. Use it when the expression has an effect (opening a file, for example).
 - [[NKENTSEU_STATIC_ASSERT]] checks at compile time: the program does not build if the condition is false.
-- [[NkAssertHandler]] lets you choose what happens when an assertion fails. `NkAssertHandler::SetCallback(f)` registers your function. It receives an [[NkAssertionInfo]] (expression, message, file, line, function) and returns an [[NkAssertAction]]: `NK_CONTINUE`, `NK_BREAK`, `NK_ABORT` or `NK_IGNORE`.
+- [[NkAssertHandler]] lets you choose what happens when an assertion fails. `NkAssertHandler::SetCallback(f)` registers your function. It receives an [[NkAssertionInfo]] (expression, message, file, line, function) and returns an [[NkAssertAction]]: `NK_AssertAction_Continue`, `NK_AssertAction_Break`, `NK_AssertAction_Abort` or `NK_AssertAction_Ignore`.
 
 > [!attention] No side effect inside NKENTSEU_ASSERT
 > `NKENTSEU_ASSERT(Open(file))` opens nothing in Release. If the expression must always run, use `NKENTSEU_VERIFY`.

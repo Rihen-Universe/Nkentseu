@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
 // Source  : Inter_18pt-Regular.ttf
 // Taille  : 342,680 octets (original), 165,756 (zlib)
@@ -6,7 +7,7 @@
 // Intégration dans NkFontEmbedded.cpp :
 //   #include "Inter_data.h"
 //   { "Inter", sInterCompressedData, sInterCompressedSize,
-//     sInterOriginalSize, NkFontKind::Vector, 0.f, "License" },
+//     sInterOriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, "License" },
 
 #pragma once
 #ifndef NK_NKFONT_EMBEDDED_INTER_DATA_H
