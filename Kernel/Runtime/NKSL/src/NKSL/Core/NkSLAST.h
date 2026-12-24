@@ -1,8 +1,12 @@
 #pragma once
-// =============================================================================
-// NkSLAST.h
-// Nœuds de l'AST (Abstract Syntax Tree) du langage NkSL.
-// =============================================================================
+/**
+ * @file NkSLAST.h
+ * @brief Les nœuds de l'arbre syntaxique (AST) du langage NkSL.
+ * @ingroup NKSL
+ *
+ * Un nœud possède ses enfants (children) et les libère à sa destruction ; les champs nommés d'un nœud
+ * spécialisé (condition, body, left...) pointent vers des nœuds rangés aussi dans children par l'analyseur.
+ */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {
@@ -10,6 +14,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Types de nœuds AST
 	// =============================================================================
+	/**
+	 * @brief La sorte d'un nœud : programme, déclaration, type, expression, instruction ou annotation.
+	 * @ingroup NKSL
+	 */
 	enum class NkSLNodeKind : uint32 {
 		// Programme
 		NK_PROGRAM,
@@ -68,6 +76,11 @@ namespace nkentseu {
 	// =============================================================================
 	// Nœud AST de base
 	// =============================================================================
+	/**
+	 * @brief Le nœud de base : sa sorte, sa position dans le texte, ses enfants et son parent.
+	 * @ingroup NKSL
+	 * @note Le destructeur libère tous les enfants : ne détruire que la racine.
+	 */
 	struct NkSLNode {
 			NkSLNodeKind kind;
 			uint32 line = 0;
@@ -83,6 +96,10 @@ namespace nkentseu {
 					delete c;
 			}
 
+			/**
+			 * @brief Ajoute un enfant, dont ce nœud devient le parent et le propriétaire.
+			 * @param n L'enfant ; nul : ignoré.
+			 */
 			void AddChild(NkSLNode *n) {
 				if (n) {
 					n->parent = this;
@@ -95,7 +112,10 @@ namespace nkentseu {
 	// Nœuds spécialisés
 	// =============================================================================
 
-	// Type (leaf)
+	/**
+	 * @brief Un type (feuille) : type de base, nom de structure, taille de tableau.
+	 * @ingroup NKSL
+	 */
 	struct NkSLTypeNode : NkSLNode {
 			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
 			NkString typeName;	  // nom du struct si STRUCT
@@ -106,7 +126,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Annotation
+	/**
+	 * @brief Une annotation @ : liaison, nom intégré, étage ou point d'entrée, selon sa sorte.
+	 * @ingroup NKSL
+	 */
 	struct NkSLAnnotationNode : NkSLNode {
 			NkSLBinding binding;
 			NkString builtinName;
@@ -117,7 +140,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Déclaration de variable
+	/**
+	 * @brief Une déclaration de variable : nom, type, valeur initiale, qualificatifs et liaison.
+	 * @ingroup NKSL
+	 */
 	struct NkSLVarDeclNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *type = nullptr;
@@ -135,7 +161,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Block (uniform / storage buffer)
+	/**
+	 * @brief Un bloc d'uniformes ou de stockage : nom GLSL, instance, liaison et membres.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBlockDeclNode : NkSLNode {
 			NkString blockName;	   // nom du block GLSL
 			NkString instanceName; // nom de l'instance (peut être vide)
@@ -147,7 +176,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Struct
+	/**
+	 * @brief Une déclaration de structure : son nom et ses membres.
+	 * @ingroup NKSL
+	 */
 	struct NkSLStructDeclNode : NkSLNode {
 			NkString name;
 			NkVector<NkSLVarDeclNode *> members;
@@ -156,7 +188,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Paramètre de fonction
+	/**
+	 * @brief Un paramètre de fonction : nom, type, qualificatif (in, out, inout) et précision.
+	 * @ingroup NKSL
+	 */
 	struct NkSLParamNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *type = nullptr;
@@ -167,7 +202,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Déclaration de fonction
+	/**
+	 * @brief Une déclaration de fonction : nom, type rendu, paramètres et corps (nul pour un prototype).
+	 * @ingroup NKSL
+	 */
 	struct NkSLFunctionDeclNode : NkSLNode {
 			NkString name;
 			NkSLTypeNode *returnType = nullptr;
@@ -180,10 +218,16 @@ namespace nkentseu {
 			}
 	};
 
-	// Littéral
+	/**
+	 * @brief Un littéral : son type de base et sa valeur.
+	 * @ingroup NKSL
+	 */
 	struct NkSLLiteralNode : NkSLNode {
 			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
 
+			/**
+			 * @brief La valeur, selon baseType : intVal, uintVal, floatVal (simple ou double) ou boolVal.
+			 */
 			union {
 					int64 intVal = 0;
 					uint64 uintVal;
@@ -195,7 +239,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Identifiant
+	/**
+	 * @brief Un identifiant (nom de variable, de constante ou de fonction).
+	 * @ingroup NKSL
+	 */
 	struct NkSLIdentNode : NkSLNode {
 			NkString name;
 
@@ -203,7 +250,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Unaire
+	/**
+	 * @brief Une opération unaire (-, +, !, ~, ++, --), préfixe ou suffixe (++ et -- seulement).
+	 * @ingroup NKSL
+	 */
 	struct NkSLUnaryNode : NkSLNode {
 			NkString op;
 			bool prefix = true;
@@ -213,7 +263,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Binaire
+	/**
+	 * @brief Une opération binaire : son opérateur et ses deux opérandes.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBinaryNode : NkSLNode {
 			NkString op;
 			NkSLNode *left = nullptr;
@@ -223,7 +276,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Appel de fonction / constructeur
+	/**
+	 * @brief Un appel de fonction ou de constructeur (vec3(...), mat4(...)), avec ses arguments.
+	 * @ingroup NKSL
+	 */
 	struct NkSLCallNode : NkSLNode {
 			NkString callee;				// nom de la fonction ou du constructeur
 			NkSLNode *calleeExpr = nullptr; // si méthode
@@ -233,7 +289,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Accès membre
+	/**
+	 * @brief Un accès à un membre (objet.membre), swizzle compris (v.xyz).
+	 * @ingroup NKSL
+	 */
 	struct NkSLMemberNode : NkSLNode {
 			NkSLNode *object = nullptr;
 			NkString member;
@@ -242,7 +301,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Index
+	/**
+	 * @brief Un accès indexé (tableau[indice]).
+	 * @ingroup NKSL
+	 */
 	struct NkSLIndexNode : NkSLNode {
 			NkSLNode *array = nullptr;
 			NkSLNode *index = nullptr;
@@ -251,7 +313,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Cast
+	/**
+	 * @brief Une conversion explicite vers un type.
+	 * @ingroup NKSL
+	 */
 	struct NkSLCastNode : NkSLNode {
 			NkSLTypeNode *targetType = nullptr;
 			NkSLNode *expr = nullptr;
@@ -260,7 +325,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Assignation
+	/**
+	 * @brief Une affectation, simple (=) ou composée (+=, -=...).
+	 * @ingroup NKSL
+	 */
 	struct NkSLAssignNode : NkSLNode {
 			NkString op; // "=", "+=", etc.
 			NkSLNode *lhs = nullptr;
@@ -270,7 +338,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Bloc de statements
+	/**
+	 * @brief Un bloc d'instructions entre accolades ; les instructions sont ses enfants, dans l'ordre.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBlockNode : NkSLNode {
 			// children = liste de statements
 
@@ -278,7 +349,10 @@ namespace nkentseu {
 			}
 	};
 
-	// If
+	/**
+	 * @brief Une instruction if : condition, branche alors, branche sinon (nulle s'il n'y en a pas).
+	 * @ingroup NKSL
+	 */
 	struct NkSLIfNode : NkSLNode {
 			NkSLNode *condition = nullptr;
 			NkSLNode *thenBranch = nullptr;
@@ -288,7 +362,10 @@ namespace nkentseu {
 			}
 	};
 
-	// For
+	/**
+	 * @brief Une boucle for : initialisation, condition, incrément et corps (chacun peut être nul sauf le corps).
+	 * @ingroup NKSL
+	 */
 	struct NkSLForNode : NkSLNode {
 			NkSLNode *init = nullptr;
 			NkSLNode *condition = nullptr;
@@ -299,7 +376,10 @@ namespace nkentseu {
 			}
 	};
 
-	// While
+	/**
+	 * @brief Une boucle while : condition et corps.
+	 * @ingroup NKSL
+	 */
 	struct NkSLWhileNode : NkSLNode {
 			NkSLNode *condition = nullptr;
 			NkSLNode *body = nullptr;
@@ -308,7 +388,10 @@ namespace nkentseu {
 			}
 	};
 
-	// Return
+	/**
+	 * @brief Une instruction return, avec sa valeur (nulle pour une fonction void).
+	 * @ingroup NKSL
+	 */
 	struct NkSLReturnNode : NkSLNode {
 			NkSLNode *value = nullptr;
 
@@ -316,7 +399,11 @@ namespace nkentseu {
 			}
 	};
 
-	// Programme entier
+	/**
+	 * @brief La racine : un programme entier ; ses enfants sont les déclarations globales, dans l'ordre.
+	 * @ingroup NKSL
+	 * @note Porte aussi la taille de groupe de travail (calcul) et l'usage des requêtes de rayons.
+	 */
 	struct NkSLProgramNode : NkSLNode {
 			NkString filename;
 			NkSLStage stage = NkSLStage::NK_VERTEX;

@@ -1,26 +1,40 @@
 #pragma once
-// =============================================================================
-// NkSLCodeGenBytecode.h — Générateur AST NkSL → bytecode NkSLByteProgram
-// =============================================================================
-// Compile la fonction d'entrée d'un stage en bytecode à registres exécutable par
-// NkSLVM (rasterizer Software). Couvre : littéraux, identifiants (in/out/uniform/
-// local), swizzles & accès membre UBO, constructeurs vecN/matN, arithmétique,
-// builtins (normalize/dot/mix/clamp/pow/texture…), if / for / return.
-//
-// Convention I/O (alignée sur NkSLByteProgram) :
-//   - inputs  : attributs (vertex) ou varyings (fragment), offset-FLOAT par location
-//   - outputs : position+varyings (vertex) ou fragColor (fragment), offset-FLOAT
-//   - uniforms: membres du 1er bloc UBO, byteOffset std140 (mat4/vec4/float tight)
-//   - samplers: par binding (= reflection)
-// =============================================================================
+/**
+ * @file NkSLCodeGenBytecode.h
+ * @brief Générateur de bytecode : arbre syntaxique NkSL vers NkSLByteProgram.
+ * @ingroup NKSL
+ *
+ * Compile la fonction d'entrée d'un étage en bytecode à registres, exécuté par NkSLVM (rendu logiciel).
+ * Couvre : littéraux, identifiants (entrée, sortie, uniforme, local), swizzles et accès aux membres d'un bloc
+ * d'uniformes, constructeurs vecN et matN, arithmétique, fonctions intégrées (normalize, dot, mix, clamp, pow,
+ * texture...), if, for, return ; les fonctions de l'utilisateur sont recopiées au site d'appel.
+ *
+ * Convention des entrées et sorties (celle de NkSLByteProgram) :
+ *   - inputs : attributs (sommets) ou variables interpolées (fragments), décalage en FLOAT par location ;
+ *   - outputs : position et variables interpolées (sommets) ou fragColor (fragments), décalage en FLOAT ;
+ *   - uniforms : membres du premier bloc d'uniformes, décalage en octets std140 (mat4, vec4, float serrés) ;
+ *   - samplers : par liaison (comme la réflexion).
+ */
 #include "NKSL/Core/NkSLAST.h"
 #include "NKSL/VM/NkSLByteCode.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Traduit l'arbre syntaxique d'un étage en programme de bytecode pour NkSLVM.
+	 * @ingroup NKSL
+	 */
 	class NkSLCodeGenBytecode {
 		public:
-			// Compile le programme pour un stage donné. success=false + errors si échec.
+			/**
+			 * @brief Compile la fonction d'entrée d'un étage en bytecode.
+			 * @param ast    L'arbre syntaxique du programme (lu, non libéré).
+			 * @param stage  L'étage à compiler : la fonction marquée comme entrée, sinon la fonction main.
+			 * @param out    Le programme produit : les instructions et constantes s'y ajoutent, le passer vide.
+			 * @param errors Les erreurs s'y ajoutent (la liste n'est pas vidée).
+			 * @return true si errors est vide à la fin ; false si la fonction d'entrée manque ou si une erreur a
+			 *         été relevée (y compris une erreur déjà présente dans errors à l'appel).
+			 */
 			bool Generate(NkSLProgramNode *ast, NkSLStage stage, NkSLByteProgram &out,
 						  NkVector<NkSLCompileError> &errors);
 
@@ -44,7 +58,12 @@ namespace nkentseu {
 					NkVector<NkString> names;
 					NkVector<Sym> syms;
 
-					// Scan INVERSE : la liaison la plus récente (paramètre/local inline) masque l'externe.
+					/**
+					 * @brief Le symbole d'un nom, créé vide s'il n'existe pas.
+					 * @param n Le nom cherché.
+					 * @return Le symbole ; parcours à rebours : la liaison la plus récente (paramètre ou local d'une
+					 *         fonction recopiée) masque l'extérieure.
+					 */
 					Sym &operator[](const NkString &n) {
 						for (usize i = names.Size(); i-- > 0;)
 							if (names[i] == n)
@@ -54,6 +73,11 @@ namespace nkentseu {
 						return syms[syms.Size() - 1];
 					}
 
+					/**
+					 * @brief Cherche un symbole sans le créer.
+					 * @param n Le nom cherché.
+					 * @return La liaison la plus récente de ce nom, ou nullptr ; le pointeur vaut jusqu'au prochain ajout.
+					 */
 					Sym *Find(const NkString &n) {
 						for (usize i = names.Size(); i-- > 0;)
 							if (names[i] == n)
@@ -61,15 +85,28 @@ namespace nkentseu {
 						return nullptr;
 					}
 
+					/**
+					 * @brief Ajoute toujours une liaison, même si le nom existe (nouvelle portée).
+					 * @param n Le nom.
+					 * @param s Le symbole lié.
+					 */
 					void Push(const NkString &n, const Sym &s) {
 						names.PushBack(n);
 						syms.PushBack(s);
 					} // toujours ajouter (scope)
 
+					/**
+					 * @brief Le nombre de liaisons, à garder pour fermer une portée avec Truncate.
+					 * @return Le nombre de liaisons.
+					 */
 					usize Size() const {
 						return names.Size();
 					}
 
+					/**
+					 * @brief Ferme une portée : retire les liaisons ajoutées depuis.
+					 * @param sz La taille gardée (valeur de Size() à l'ouverture de la portée).
+					 */
 					void Truncate(usize sz) {
 						while (names.Size() > sz) {
 							names.PopBack();
@@ -77,6 +114,9 @@ namespace nkentseu {
 						}
 					}
 
+					/**
+					 * @brief Retire toutes les liaisons.
+					 */
 					void Clear() {
 						names.Clear();
 						syms.Clear();

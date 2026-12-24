@@ -1,29 +1,57 @@
 #pragma once
-// =============================================================================
-// NkSLParser.h
-// Parser récursif descendant du langage NkSL.
-// Produit un NkSLProgramNode (AST complet).
-// =============================================================================
+/**
+ * @file NkSLParser.h
+ * @brief Analyseur syntaxique récursif descendant du langage NkSL.
+ * @ingroup NKSL
+ *
+ * Lit les jetons du NkSLLexer et produit un NkSLProgramNode (l'arbre syntaxique complet).
+ */
 #include "NKSL/Frontend/NkSLLexer.h"
 #include "NKSL/Core/NkSLAST.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Analyseur syntaxique NkSL : jetons en entrée, arbre syntaxique en sortie.
+	 * @ingroup NKSL
+	 */
 	class NkSLParser {
 		public:
+			/**
+			 * @brief Prépare l'analyse d'un texte déjà confié au lexer.
+			 * @param lexer Le lexer qui fournit les jetons ; il doit vivre aussi longtemps que l'analyseur.
+			 */
 			explicit NkSLParser(NkSLLexer &lexer);
 
-			// Parse le programme entier
+			/**
+			 * @brief Analyse le programme entier, jusqu'à la fin du texte.
+			 * @return L'arbre syntaxique, alloué par new : l'appelant le libère (NkSLCompiler le confie à une
+			 *         garde locale). Jamais nul, même en cas d'erreurs.
+			 * @note Une erreur est notée dans GetErrors(), puis l'analyse reprend au point de synchronisation
+			 *       suivant (mode panique) : une seule passe relève plusieurs erreurs.
+			 */
 			NkSLProgramNode *Parse();
 
+			/**
+			 * @brief Les erreurs relevées pendant Parse().
+			 * @return La liste des erreurs, valide tant que l'analyseur vit.
+			 */
 			const NkVector<NkSLCompileError> &GetErrors() const {
 				return mErrors;
 			}
 
+			/**
+			 * @brief Les avertissements relevés pendant Parse().
+			 * @return La liste des avertissements, valide tant que l'analyseur vit.
+			 */
 			const NkVector<NkSLCompileError> &GetWarnings() const {
 				return mWarnings;
 			}
 
+			/**
+			 * @brief Indique si Parse() a relevé au moins une erreur.
+			 * @return true s'il y a au moins une erreur.
+			 */
 			bool HasErrors() const {
 				return !mErrors.Empty();
 			}

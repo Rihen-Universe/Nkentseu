@@ -1,29 +1,57 @@
 #pragma once
-// =============================================================================
-// NkSLByteCodeIO.h — Sérialisation du bytecode NkSL (.nkbc)
-// =============================================================================
-// Permet de TRANSFORMER un NkSLByteProgram en blob binaire (et inversement), pour
-// le STOCKER dans un fichier `.nkbc`, le LIVRER comme asset, puis le CHARGER et
-// l'INTERPRÉTER au runtime via NkSLVM — sans aucune recompilation ni toolchain.
-//
-//   compile NkSL → NkSLByteProgram → Serialize → fichier .nkbc
-//   fichier .nkbc → Deserialize → NkSLByteProgram → NkSLVM::Execute
-//
-// Format : magic "NKBC" + version + stage + tables (code/constants/in/out/uni/samplers).
-// Indépendant de l'endianness de la plateforme cible (écrit en little-endian).
-// =============================================================================
+/**
+ * @file NkSLByteCodeIO.h
+ * @brief Enregistrer et relire le bytecode NkSL (fichiers .nkbc).
+ * @ingroup NKSL
+ *
+ * Transforme un NkSLByteProgram en suite d'octets (et inversement), pour le STOCKER dans un fichier `.nkbc`, le
+ * LIVRER comme ressource, puis le CHARGER et l'EXÉCUTER avec NkSLVM, sans recompiler ni outil de compilation.
+ *
+ *   compiler NkSL -> NkSLByteProgram -> NkSLByteCodeSerialize -> fichier .nkbc
+ *   fichier .nkbc -> NkSLByteCodeDeserialize -> NkSLByteProgram -> NkSLVM::Execute
+ *
+ * Format : « NKBC » + version + étage + tables (code, constantes, entrées, sorties, uniformes, échantillonneurs,
+ * blocs d'uniformes). Toujours écrit en petit-boutiste, quelle que soit la plateforme.
+ */
 #include "NKSL/VM/NkSLByteCode.h"
 
 namespace nkentseu {
 
-	// Sérialise `prog` en blob binaire (alloué dans `out`). true si OK.
+	/**
+	 * @brief Écrit `prog` en octets.
+	 * @param prog Le programme à enregistrer.
+	 * @param out  Reçoit les octets ; vidé d'abord.
+	 * @return true (l'écriture en mémoire ne peut pas échouer).
+	 * @ingroup NKSL
+	 */
 	bool NkSLByteCodeSerialize(const NkSLByteProgram &prog, NkVector<uint8> &out);
 
-	// Désérialise un blob (data,size) vers `prog`. false si magic/version invalide.
+	/**
+	 * @brief Relit un programme depuis des octets écrits par NkSLByteCodeSerialize.
+	 * @param data Début des octets.
+	 * @param size Nombre d'octets lisibles à partir de `data`.
+	 * @param prog Reçoit le programme (remis à zéro avant la lecture).
+	 * @return false si la signature ou la version ne correspondent pas, ou si les octets s'arrêtent trop tôt.
+	 * @ingroup NKSL
+	 */
 	bool NkSLByteCodeDeserialize(const uint8 *data, usize size, NkSLByteProgram &prog);
 
-	// Raccourcis fichier (via NKFileSystem). Retournent false en cas d'échec I/O.
+	/**
+	 * @brief Enregistre `prog` dans un fichier .nkbc (par NKFileSystem).
+	 * @param prog Le programme à enregistrer.
+	 * @param path Chemin du fichier, écrasé s'il existe.
+	 * @return false si le fichier ne s'ouvre pas ou si l'écriture est incomplète.
+	 * @ingroup NKSL
+	 */
 	bool NkSLByteCodeSaveFile(const NkSLByteProgram &prog, const char *path);
+
+	/**
+	 * @brief Charge un programme depuis un fichier .nkbc.
+	 * @param path Chemin du fichier.
+	 * @param prog Reçoit le programme.
+	 * @return false si le fichier ne s'ouvre pas, est vide, se lit mal ou n'est pas un .nkbc valide.
+	 * @ingroup NKSL
+	 */
 	bool NkSLByteCodeLoadFile(const char *path, NkSLByteProgram &prog);
 
 } // namespace nkentseu

@@ -1,35 +1,43 @@
 #pragma once
-// =============================================================================
-// NkSLByteCode.h — ISA du bytecode NkSL (cible NK_BYTECODE)
-// =============================================================================
-// Représentation intermédiaire COMPACTE à registres, émise depuis l'AST NkSL par
-// NkSLCodeGenBytecode et exécutée par NkSLVM (rasterizer Software). Remplace à
-// terme les lambdas C++ écrites à la main dans NkSWShaderBridge.
-//
-// Modèle de valeur : tout est un vecteur de floats (jusqu'à 16 = mat4).
-//   - scalaire (float/bool/int) : count=1, v[0]
-//   - vecN                       : count=N, v[0..N-1]
-//   - mat3                       : count=9  (column-major, col0=v[0..2], …)
-//   - mat4                       : count=16 (column-major)
-//   bool/int stockés comme float (0.0/1.0 ; conversions explicites via OP_FLOOR…).
-//
-// Modèle d'exécution : machine à registres (pas de pile d'opérandes). Chaque
-// instruction lit/écrit des registres. Le contrôle de flux utilise des sauts
-// vers des indices d'instruction (résolus à la génération).
-//
-// I/O (contrat avec l'hôte NkSLVMEnv) : inputs/outputs sont des tableaux PLATS de
-// floats indexés par OFFSET-composante (assigné par le générateur, dans l'ordre
-// des locations). Les uniforms sont un blob d'octets (UBO) lu par byteOffset.
-// =============================================================================
+/**
+ * @file NkSLByteCode.h
+ * @brief Jeu d'instructions du bytecode NkSL (cible NK_BYTECODE).
+ * @ingroup NKSL
+ *
+ * Représentation intermédiaire COMPACTE à registres, émise depuis l'arbre syntaxique par NkSLCodeGenBytecode et
+ * exécutée par NkSLVM (rendu logiciel). Remplacera les lambdas C++ écrites à la main dans NkSWShaderBridge.
+ *
+ * Modèle de valeur : tout est un vecteur de floats (jusqu'à 16 = mat4) :
+ *   - scalaire (float, bool, int) : count = 1, v[0] ;
+ *   - vecN : count = N, v[0..N-1] ;
+ *   - mat3 : count = 9, par colonnes (colonne 0 = v[0..2]...) ;
+ *   - mat4 : count = 16, par colonnes ;
+ *   bool et int sont rangés en float (0.0 ou 1.0 ; conversions explicites par OP_FLOOR...).
+ *
+ * Modèle d'exécution : machine à registres (pas de pile d'opérandes). Chaque instruction lit et écrit des
+ * registres ; le flot de contrôle saute vers des indices d'instruction résolus à la génération.
+ *
+ * Entrées et sorties (contrat avec l'hôte, NkSLVMEnv) : inputs et outputs sont des tableaux PLATS de floats,
+ * indexés par décalage de composante (donné par le générateur, dans l'ordre des locations). Les uniformes sont
+ * un bloc d'octets lu par décalage en octets.
+ */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {
 
-	// ── Valeur runtime (jusqu'à mat4) ────────────────────────────────────────
+	/**
+	 * @brief Une valeur à l'exécution : de 1 à 16 floats (scalaire, vecteur, mat3 ou mat4 par colonnes).
+	 * @ingroup NKSL
+	 */
 	struct NkSLValue {
 			float v[16] = {0};
 			uint8 count = 1; // nb de floats valides (1,2,3,4,9,16)
 
+			/**
+			 * @brief Fabrique une valeur scalaire.
+			 * @param x La valeur.
+			 * @return Une valeur à une composante (count = 1, v[0] = x).
+			 */
 			static NkSLValue Scalar(float x) {
 				NkSLValue r;
 				r.count = 1;
@@ -38,8 +46,11 @@ namespace nkentseu {
 			}
 	};
 
-	// ── Opcodes ──────────────────────────────────────────────────────────────
-	// Convention opérandes : a=dest, b/c=sources, imm=index/immédiat selon l'op.
+	/**
+	 * @brief Les codes d'opération du bytecode.
+	 * @ingroup NKSL
+	 * @note Opérandes : a = destination, b et c = sources, imm = indice ou valeur immédiate selon l'opération.
+	 */
 	enum class NkSLOp : uint16 {
 		OP_NOP = 0,
 
@@ -140,7 +151,10 @@ namespace nkentseu {
 		OP_COUNT
 	};
 
-	// ── Instruction ──────────────────────────────────────────────────────────
+	/**
+	 * @brief Une instruction : un code d'opération, trois registres, une valeur immédiate et un compte auxiliaire.
+	 * @ingroup NKSL
+	 */
 	struct NkSLInstr {
 			NkSLOp op = NkSLOp::OP_NOP;
 			uint16 a = 0;  // registre destination
@@ -150,7 +164,10 @@ namespace nkentseu {
 			uint8 aux = 0; // count auxiliaire (composantes I/O, taille construct…)
 	};
 
-	// ── Symbole d'I/O (offset-composante dans le tableau plat) ────────────────
+	/**
+	 * @brief Une entrée, une sortie ou un uniforme : son nom et sa place dans le tableau plat ou le bloc d'octets.
+	 * @ingroup NKSL
+	 */
 	struct NkSLVMSymbol {
 			NkString name;
 			uint32 offset = 0;	 // offset en FLOATS (in/out) ou en OCTETS (uniform)
@@ -158,20 +175,30 @@ namespace nkentseu {
 			uint32 location = 0; // location/ordre déclaré (in/out)
 	};
 
+	/**
+	 * @brief Un échantillonneur de texture : son nom, sa liaison et s'il compare la profondeur (ombre).
+	 * @ingroup NKSL
+	 */
 	struct NkSLVMSampler {
 			NkString name;
 			uint32 index = 0; // slot de binding (= reflection)
 			bool isShadow = false;
 	};
 
-	// ── Bloc UBO (multi-UBO) : (set,binding) descripteur du bloc, par index ───
-	// OP_LOAD_UNI.c = index de bloc ; l'hôte fournit env.uboBlobs[index].
+	/**
+	 * @brief Le descripteur (set, binding) d'un bloc d'uniformes, rangé à son indice de bloc.
+	 * @ingroup NKSL
+	 * @note OP_LOAD_UNI.c porte l'indice de bloc ; l'hôte fournit env.uboBlobs[indice].
+	 */
 	struct NkSLUBOBlock {
 			uint16 set = 0;
 			uint16 binding = 0;
 	};
 
-	// ── Programme bytecode (un stage) ─────────────────────────────────────────
+	/**
+	 * @brief Le programme de bytecode d'un étage : instructions, constantes, registres et disposition des données.
+	 * @ingroup NKSL
+	 */
 	struct NkSLByteProgram {
 			NkSLStage stage = NkSLStage::NK_VERTEX;
 			NkVector<NkSLInstr> code;
@@ -187,12 +214,24 @@ namespace nkentseu {
 			uint32 inputFloats = 0;	 // taille du tableau d'inputs (floats)
 			uint32 outputFloats = 0; // taille du tableau d'outputs (floats)
 
+			/**
+			 * @brief Indique si le programme contient du code.
+			 * @return true s'il y a au moins une instruction.
+			 */
 			bool IsValid() const {
 				return !code.Empty();
 			}
 	};
 
-	// ── Helpers de masque swizzle (4 composantes × 2 bits) ────────────────────
+	/**
+	 * @brief Encode un masque de swizzle : 4 composantes sur 2 bits chacune, et leur nombre.
+	 * @param a Première composante : 0 à 3 pour x, y, z, w.
+	 * @param b Deuxième composante, ou 0xFF si absente.
+	 * @param c Troisième composante, ou 0xFF si absente.
+	 * @param d Quatrième composante, ou 0xFF si absente.
+	 * @return Le masque : bits 0 à 7 = les indices, bits 8 à 10 = le nombre de composantes (1 à 4).
+	 * @note Le nombre vient de la dernière composante présente : passer les composantes dans l'ordre, sans trou.
+	 */
 	inline int32 NkSLMakeSwizzle(uint8 a, uint8 b = 0xFF, uint8 c = 0xFF, uint8 d = 0xFF) {
 		// chaque composante : 0..3 = x/y/z/w, 0xFF = absente. On encode count + indices.
 		uint32 n = 1;
@@ -206,16 +245,31 @@ namespace nkentseu {
 		return (int32)m;
 	}
 
+	/**
+	 * @brief Le nombre de composantes d'un masque de swizzle.
+	 * @param mask Le masque fait par NkSLMakeSwizzle.
+	 * @return De 1 à 4.
+	 */
 	inline uint32 NkSLSwizzleCount(int32 mask) {
 		return (uint32)((mask >> 8) & 7);
 	}
 
+	/**
+	 * @brief L'indice source d'une composante d'un masque de swizzle.
+	 * @param mask Le masque fait par NkSLMakeSwizzle.
+	 * @param i    Le rang de la composante dans le résultat (0 à 3).
+	 * @return L'indice lu : 0 à 3 pour x, y, z, w.
+	 */
 	inline uint8 NkSLSwizzleIdx(int32 mask, uint32 i) {
 		return (uint8)((mask >> (i * 2)) & 3);
 	}
 
-	// ── Environnement d'exécution (fourni par l'hôte : device Software) ────────
-	// Tableaux plats remplis/lus par l'hôte selon le layout des symboles ci-dessus.
+	/**
+	 * @brief L'environnement d'une exécution, fourni par l'hôte (périphérique logiciel).
+	 * @ingroup NKSL
+	 * @note Les tableaux plats sont remplis et lus par l'hôte selon la disposition des symboles du programme ;
+	 *       les fonctions d'échantillonnage renvoient vers NkSWTexture, ctx est opaque pour la machine.
+	 */
 	struct NkSLVMEnv {
 			const float *inputs = nullptr;	 // floats d'entrée  (taille = inputFloats)
 			float *outputs = nullptr;		 // floats de sortie (taille = outputFloats)

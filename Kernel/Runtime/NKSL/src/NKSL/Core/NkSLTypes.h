@@ -1,26 +1,22 @@
 #pragma once
-// =============================================================================
-// NkSLTypes.h  — v4.0
-//
-// NkSL est un langage de shader cross-platform qui se compile vers :
-//   GLSL 4.30+         (OpenGL)
-//   GLSL Vulkan 4.50+  (Vulkan — layout(set=N) obligatoire, extensions VK)
-//   SPIR-V 1.0+        (Vulkan)  via glslang embarqué (standalone)
-//   HLSL SM5           (DX11 — register classiques, fxc compatible)
-//   HLSL SM6           (DX12 — space N, wave ops, bindless SM6.6, dxc)
-//   MSL 2.0+           (Metal)   via SPIRV-Cross embarqué (chemin alternatif)
-//   C++ lambdas        (Software rasterizer)
-//
-// Nouveautés v4.0 :
-//   - NK_GLSL_VULKAN  : GLSL 4.50 + extensions VK (layout set+binding, subpassInput…)
-//   - NK_HLSL_DX11    : HLSL SM5  — inchangé, renommé pour clarté
-//   - NK_HLSL_DX12    : HLSL SM6+ — space N, RootSignature, wave ops, bindless heap
-//   - NK_HLSL alias   : pointe sur NK_HLSL_DX11 (rétrocompatibilité sans casser l'existant)
-//
-// Dépendances embarquées (sous-modules git, AUCUNE dépendance système) :
-//   - glslang    : https://github.com/KhronosGroup/glslang
-//   - SPIRV-Cross: https://github.com/KhronosGroup/SPIRV-Cross
-// =============================================================================
+/**
+ * @file NkSLTypes.h
+ * @brief Les types communs de NkSL (version 4.0) : cibles, étages, types de base, options, résultats, réflexion.
+ * @ingroup NKSL
+ *
+ * NkSL est un langage de nuanceurs multiplateforme qui se compile vers :
+ *   - GLSL 4.30 et plus (OpenGL) ;
+ *   - GLSL Vulkan 4.50 et plus (layout(set=N) obligatoire, extensions Vulkan) ;
+ *   - SPIR-V 1.0 et plus (Vulkan), par glslang embarqué ;
+ *   - HLSL SM 5 (DX11, registres classiques, compatible fxc) ;
+ *   - HLSL SM 6 (DX12, space N, opérations de vague, sans liaison SM 6.6, dxc) ;
+ *   - MSL 2.0 et plus (Metal), natif ou par SPIRV-Cross embarqué ;
+ *   - C++ (rendu logiciel).
+ *
+ * Version 4.0 : NK_GLSL_VULKAN ; NK_HLSL_DX11 (SM 5, renommé) ; NK_HLSL_DX12 (SM 6 et plus) ; NK_HLSL reste un
+ * alias de NK_HLSL_DX11. Dépendances embarquées en sous-modules git, aucune dépendance système : glslang
+ * (https://github.com/KhronosGroup/glslang) et SPIRV-Cross (https://github.com/KhronosGroup/SPIRV-Cross).
+ */
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -47,6 +43,11 @@ namespace nkentseu {
 	//                    ResourceDescriptorHeap/SamplerDescriptorHeap (SM6.6).
 	//                    Compilé avec dxc.exe (DirectXShaderCompiler).
 	// =============================================================================
+	/**
+	 * @brief Les cibles de compilation de NkSL.
+	 * @ingroup NKSL
+	 * @note NK_HLSL est un alias de NK_HLSL_DX11, gardé pour la compatibilité (à éviter dans le code neuf).
+	 */
 	enum class NkSLTarget : uint32 {
 		NK_GLSL,			// OpenGL 4.30+      (bindings aplatis)
 		NK_GLSL_VULKAN,		// Vulkan GLSL 4.50+ (layout set+binding)    ← NOUVEAU
@@ -63,6 +64,11 @@ namespace nkentseu {
 		NK_HLSL = NK_HLSL_DX11,
 	};
 
+	/**
+	 * @brief Le nom lisible d'une cible, pour les journaux.
+	 * @param t La cible.
+	 * @return Le nom (« GLSL », « Bytecode(NkSLVM) »...) ; « Unknown » hors de l'énumération.
+	 */
 	inline const char *NkSLTargetName(NkSLTarget t) {
 		switch (t) {
 			case NkSLTarget::NK_GLSL:
@@ -88,19 +94,38 @@ namespace nkentseu {
 		}
 	}
 
-	// Helpers de classification
+	/**
+	 * @brief Indique si la cible produit du GLSL.
+	 * @param t La cible.
+	 * @return true pour NK_GLSL et NK_GLSL_VULKAN.
+	 */
 	inline bool NkSLTargetIsGLSL(NkSLTarget t) {
 		return t == NkSLTarget::NK_GLSL || t == NkSLTarget::NK_GLSL_VULKAN;
 	}
 
+	/**
+	 * @brief Indique si la cible produit du HLSL.
+	 * @param t La cible.
+	 * @return true pour NK_HLSL_DX11 et NK_HLSL_DX12.
+	 */
 	inline bool NkSLTargetIsHLSL(NkSLTarget t) {
 		return t == NkSLTarget::NK_HLSL_DX11 || t == NkSLTarget::NK_HLSL_DX12;
 	}
 
+	/**
+	 * @brief Indique si la cible produit du MSL.
+	 * @param t La cible.
+	 * @return true pour NK_MSL et NK_MSL_SPIRV_CROSS.
+	 */
 	inline bool NkSLTargetIsMSL(NkSLTarget t) {
 		return t == NkSLTarget::NK_MSL || t == NkSLTarget::NK_MSL_SPIRV_CROSS;
 	}
 
+	/**
+	 * @brief Indique si la cible vise Vulkan.
+	 * @param t La cible.
+	 * @return true pour NK_GLSL_VULKAN et NK_SPIRV.
+	 */
 	inline bool NkSLTargetIsVulkan(NkSLTarget t) {
 		return t == NkSLTarget::NK_GLSL_VULKAN || t == NkSLTarget::NK_SPIRV;
 	}
@@ -111,6 +136,11 @@ namespace nkentseu {
 	// porte le nom historique via `using NkShaderStage = NkSLStage;` (NkTypes.h) —
 	// pas de duplication, pas de couplage inverse (NKRHI dépend de NKSL).
 	// =============================================================================
+	/**
+	 * @brief L'étage d'un nuanceur, en drapeaux combinables (un bit par étage).
+	 * @ingroup NKSL
+	 * @note Énumération unique : NKRHI la nomme NkShaderStage (using, dans NkTypes.h), sans copie.
+	 */
 	enum class NkSLStage : uint32 {
 		NK_VERTEX = 1 << 0,
 		NK_FRAGMENT = 1 << 1, // Pixel
@@ -126,34 +156,72 @@ namespace nkentseu {
 	};
 
 	// ── Opérateurs bitmask (étage = flags) ───────────────────────────────────
+	/**
+	 * @brief L'union de deux ensembles d'étages.
+	 * @param a Premier ensemble.
+	 * @param b Second ensemble.
+	 * @return Les étages présents dans a ou dans b.
+	 */
 	inline NkSLStage operator|(NkSLStage a, NkSLStage b) {
 		return static_cast<NkSLStage>(static_cast<uint32>(a) | static_cast<uint32>(b));
 	}
 
+	/**
+	 * @brief L'intersection de deux ensembles d'étages.
+	 * @param a Premier ensemble.
+	 * @param b Second ensemble.
+	 * @return Les étages présents dans a et dans b.
+	 */
 	inline NkSLStage operator&(NkSLStage a, NkSLStage b) {
 		return static_cast<NkSLStage>(static_cast<uint32>(a) & static_cast<uint32>(b));
 	}
 
+	/**
+	 * @brief Le complément d'un ensemble d'étages (sur les 32 bits).
+	 * @param a L'ensemble.
+	 * @return Tous les bits absents de a.
+	 */
 	inline NkSLStage operator~(NkSLStage a) {
 		return static_cast<NkSLStage>(~static_cast<uint32>(a));
 	}
 
+	/**
+	 * @brief Ajoute des étages à un ensemble.
+	 * @param a L'ensemble modifié.
+	 * @param b Les étages ajoutés.
+	 * @return a, après l'ajout.
+	 */
 	inline NkSLStage &operator|=(NkSLStage &a, NkSLStage b) {
 		a = a | b;
 		return a;
 	}
 
+	/**
+	 * @brief Ne garde d'un ensemble que les étages communs avec un autre.
+	 * @param a L'ensemble modifié.
+	 * @param b Les étages gardés.
+	 * @return a, après l'intersection.
+	 */
 	inline NkSLStage &operator&=(NkSLStage &a, NkSLStage b) {
 		a = a & b;
 		return a;
 	}
 
-	// True si `flags` contient l'étage `s` (au moins un bit commun).
+	/**
+	 * @brief Indique si un ensemble contient un étage.
+	 * @param flags L'ensemble.
+	 * @param s     L'étage (ou un ensemble).
+	 * @return true s'il y a au moins un bit commun.
+	 */
 	inline bool NkSLStageHas(NkSLStage flags, NkSLStage s) {
 		return (static_cast<uint32>(flags) & static_cast<uint32>(s)) != 0u;
 	}
 
-	// Conversion NkString — gère les combinaisons (ex. "VERTEX|FRAGMENT").
+	/**
+	 * @brief Le texte d'un ensemble d'étages, combinaisons comprises.
+	 * @param s L'ensemble.
+	 * @return Les noms séparés par « | » (« VERTEX|FRAGMENT ») ; « NONE » pour l'ensemble vide.
+	 */
 	inline NkString NkSLStageToString(NkSLStage s) {
 		const uint32 v = static_cast<uint32>(s);
 		NkString out;
@@ -181,6 +249,12 @@ namespace nkentseu {
 		return out;
 	}
 
+	/**
+	 * @brief Le nom en minuscules d'un étage seul.
+	 * @param s L'étage (un seul bit).
+	 * @return « vertex », « fragment », « geometry », « tess_control », « tess_eval » ou « compute » ;
+	 *         « unknown » pour mesh, task ou une combinaison (voir NkSLStageToString).
+	 */
 	inline const char *NkSLStageName(NkSLStage s) {
 		switch (s) {
 			case NkSLStage::NK_VERTEX:
@@ -203,6 +277,11 @@ namespace nkentseu {
 	// =============================================================================
 	// Types NkSL (identiques à GLSL standard)
 	// =============================================================================
+	/**
+	 * @brief Les types de base du langage, les mêmes qu'en GLSL (scalaires, vecteurs, matrices, échantillonneurs,
+	 *        images), plus half et les types du lancer de rayons en ligne.
+	 * @ingroup NKSL
+	 */
 	enum class NkSLBaseType : uint32 {
 		NK_VOID,
 		NK_BOOL,
@@ -310,18 +389,38 @@ namespace nkentseu {
 		NK_RAY_QUERY
 	};
 
+	/**
+	 * @brief Indique si le type sert au lancer de rayons en ligne.
+	 * @param t Le type.
+	 * @return true pour accelerationStructure et rayQuery.
+	 */
 	inline bool NkSLTypeIsRayQuery(NkSLBaseType t) {
 		return t == NkSLBaseType::NK_ACCEL_STRUCT || t == NkSLBaseType::NK_RAY_QUERY;
 	}
 
+	/**
+	 * @brief Indique si le type est un échantillonneur de texture.
+	 * @param t Le type.
+	 * @return true de NK_SAMPLER2D à NK_USAMPLER_CUBE_ARRAY (l'ordre de l'énumération compte).
+	 */
 	inline bool NkSLTypeIsSampler(NkSLBaseType t) {
 		return t >= NkSLBaseType::NK_SAMPLER2D && t <= NkSLBaseType::NK_USAMPLER_CUBE_ARRAY;
 	}
 
+	/**
+	 * @brief Indique si le type est une image en lecture et écriture.
+	 * @param t Le type.
+	 * @return true de NK_IMAGE2D à NK_UIMAGE2D_ARRAY (l'ordre de l'énumération compte).
+	 */
 	inline bool NkSLTypeIsImage(NkSLBaseType t) {
 		return t >= NkSLBaseType::NK_IMAGE2D && t <= NkSLBaseType::NK_UIMAGE2D_ARRAY;
 	}
 
+	/**
+	 * @brief Indique si le type est une matrice.
+	 * @param t Le type.
+	 * @return true pour mat2, mat3, mat4 et les matrices rectangulaires matNxM.
+	 */
 	inline bool NkSLTypeIsMatrix(NkSLBaseType t) {
 		return t == NkSLBaseType::NK_MAT2 || t == NkSLBaseType::NK_MAT3 || t == NkSLBaseType::NK_MAT4 ||
 			   t == NkSLBaseType::NK_MAT2X3 || t == NkSLBaseType::NK_MAT2X4 || t == NkSLBaseType::NK_MAT3X2 ||
@@ -331,6 +430,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Qualificateurs
 	// =============================================================================
+	/**
+	 * @brief Le qualificatif de stockage d'une variable (in, out, uniform, buffer, push_constant, shared...).
+	 * @ingroup NKSL
+	 */
 	enum class NkSLStorageQual : uint32 {
 		NK_NONE,
 		NK_IN,
@@ -344,17 +447,29 @@ namespace nkentseu {
 		NK_INPUT_ATTACHMENT, // Vulkan subpassInput
 	};
 
+	/**
+	 * @brief L'interpolation d'une variable entre étages : lisse, plate ou sans perspective.
+	 * @ingroup NKSL
+	 */
 	enum class NkSLInterpolation : uint32 {
 		NK_SMOOTH,
 		NK_FLAT,
 		NK_NOPERSPECTIVE,
 	};
 
+	/**
+	 * @brief Le qualificatif de précision GLSL (lowp, mediump, highp), ou aucun.
+	 * @ingroup NKSL
+	 */
 	enum class NkSLPrecision : uint32 { NK_NONE, NK_LOWP, NK_MEDIUMP, NK_HIGHP };
 
 	// =============================================================================
 	// Métadonnées de binding
 	// =============================================================================
+	/**
+	 * @brief Les métadonnées de liaison d'une déclaration (@binding, @location...) ; -1 = non précisé.
+	 * @ingroup NKSL
+	 */
 	struct NkSLBinding {
 			int32 set = 0;
 			int32 binding = -1;
@@ -365,22 +480,42 @@ namespace nkentseu {
 			// Vide si non applicable. Requis pour les images en écriture (GLSL).
 			NkString imageFormat;
 
+			/**
+			 * @brief Indique si une liaison a été précisée.
+			 * @return true si binding est positif ou nul.
+			 */
 			bool HasBinding() const {
 				return binding >= 0;
 			}
 
+			/**
+			 * @brief Indique si une location a été précisée.
+			 * @return true si location est positive ou nulle.
+			 */
 			bool HasLocation() const {
 				return location >= 0;
 			}
 
+			/**
+			 * @brief Indique si un ensemble (set) est donné.
+			 * @return true si set est positif ou nul ; set vaut 0 par défaut, donc vrai sauf valeur négative.
+			 */
 			bool HasSet() const {
 				return set >= 0;
 			}
 
+			/**
+			 * @brief Indique si la variable est une pièce jointe d'entrée Vulkan (subpassInput).
+			 * @return true si inputAttachment est positif ou nul.
+			 */
 			bool HasInputAttachment() const {
 				return inputAttachment >= 0;
 			}
 
+			/**
+			 * @brief Indique si un format d'image de stockage est donné.
+			 * @return true si imageFormat n'est pas vide.
+			 */
 			bool HasImageFormat() const {
 				return !imageFormat.Empty();
 			}
@@ -389,6 +524,11 @@ namespace nkentseu {
 	// =============================================================================
 	// Résultat de compilation
 	// =============================================================================
+	/**
+	 * @brief Un diagnostic de compilation : position, fichier, message, et s'il est bloquant.
+	 * @ingroup NKSL
+	 * @note Sert aussi aux avertissements (isFatal = false).
+	 */
 	struct NkSLCompileError {
 			uint32 line = 0;
 			uint32 column = 0;
@@ -397,6 +537,10 @@ namespace nkentseu {
 			bool isFatal = true;
 	};
 
+	/**
+	 * @brief Le résultat d'une compilation : succès, texte ou octets produits, diagnostics, cible et étage.
+	 * @ingroup NKSL
+	 */
 	struct NkSLCompileResult {
 			bool success = false;
 			NkVector<uint8> bytecode;
@@ -406,20 +550,39 @@ namespace nkentseu {
 			NkSLTarget target = NkSLTarget::NK_GLSL;
 			NkSLStage stage = NkSLStage::NK_VERTEX;
 
+			/**
+			 * @brief Indique si le résultat est du texte (source) plutôt que des octets (bytecode).
+			 * @return false pour SPIR-V seulement, true pour toutes les autres cibles.
+			 */
 			bool IsText() const {
 				return target != NkSLTarget::NK_SPIRV;
 			}
 
+			/**
+			 * @brief Le texte produit, en chaîne C.
+			 * @return source.CStr(), valide tant que le résultat vit et que source ne change pas.
+			 */
 			const char *GetSource() const {
 				return source.CStr();
 			}
 
+			/**
+			 * @brief Ajoute une erreur.
+			 * @param line  La ligne dans le texte du nuanceur.
+			 * @param msg   Le message.
+			 * @param fatal true (défaut) : success passe à false ; false : l'erreur est notée sans faire échouer.
+			 */
 			void AddError(uint32 line, const NkString &msg, bool fatal = true) {
 				errors.PushBack({line, 0, "", msg, fatal});
 				if (fatal)
 					success = false;
 			}
 
+			/**
+			 * @brief Ajoute un avertissement ; success ne change pas.
+			 * @param line La ligne dans le texte du nuanceur.
+			 * @param msg  Le message.
+			 */
 			void AddWarning(uint32 line, const NkString &msg) {
 				warnings.PushBack({line, 0, "", msg, false});
 			}
@@ -428,6 +591,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Options de compilation
 	// =============================================================================
+	/**
+	 * @brief Les options de compilation : versions visées, liaisons, débogage, réglages par cible.
+	 * @ingroup NKSL
+	 */
 	struct NkSLCompileOptions {
 			// Versions
 			uint32 glslVersion = 430;		// OpenGL : #version 430 core
@@ -489,6 +656,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Reflection — descripteurs extraits automatiquement de l'AST
 	// =============================================================================
+	/**
+	 * @brief La sorte d'une ressource relevée : bloc d'uniformes ou de stockage, push constants, texture, image...
+	 * @ingroup NKSL
+	 */
 	enum class NkSLResourceKind : uint32 {
 		NK_UNIFORM_BUFFER,
 		NK_STORAGE_BUFFER,
@@ -499,6 +670,10 @@ namespace nkentseu {
 		NK_INPUT_ATTACHMENT,
 	};
 
+	/**
+	 * @brief Une ressource relevée : nom, sorte, ensemble et liaison, étages, type, taille de tableau et octets.
+	 * @ingroup NKSL
+	 */
 	struct NkSLResourceBinding {
 			NkString name;
 			NkSLResourceKind kind = NkSLResourceKind::NK_UNIFORM_BUFFER;
@@ -512,6 +687,10 @@ namespace nkentseu {
 			uint32 sizeBytes = 0;
 	};
 
+	/**
+	 * @brief Une entrée de sommet relevée : nom, location, type et nombre de composantes.
+	 * @ingroup NKSL
+	 */
 	struct NkSLVertexInput {
 			NkString name;
 			uint32 location = 0;
@@ -519,12 +698,20 @@ namespace nkentseu {
 			uint32 components = 1;
 	};
 
+	/**
+	 * @brief Une sortie d'étage relevée : nom, location et type.
+	 * @ingroup NKSL
+	 */
 	struct NkSLStageOutput {
 			NkString name;
 			uint32 location = 0;
 			NkSLBaseType baseType = NkSLBaseType::NK_FLOAT;
 	};
 
+	/**
+	 * @brief La réflexion d'un étage : ses ressources, ses entrées de sommets, ses sorties, sa taille de groupe.
+	 * @ingroup NKSL
+	 */
 	struct NkSLReflection {
 			NkVector<NkSLResourceBinding> resources;
 			NkVector<NkSLVertexInput> vertexInputs;
@@ -533,6 +720,11 @@ namespace nkentseu {
 			uint32 localSizeY = 1;
 			uint32 localSizeZ = 1;
 
+			/**
+			 * @brief Cherche une ressource par son nom.
+			 * @param name Le nom cherché.
+			 * @return La première ressource de ce nom, ou nullptr ; le pointeur vaut tant que resources ne change pas.
+			 */
 			const NkSLResourceBinding *FindResource(const NkString &name) const {
 				for (auto &r : resources)
 					if (r.name == name)
@@ -540,6 +732,12 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/**
+			 * @brief Cherche une ressource par son ensemble et sa liaison.
+			 * @param set     L'ensemble (set).
+			 * @param binding La liaison (binding).
+			 * @return La première ressource à cette place, ou nullptr.
+			 */
 			const NkSLResourceBinding *FindBinding(uint32 set, uint32 binding) const {
 				for (auto &r : resources)
 					if (r.set == set && r.binding == (uint32)binding)
@@ -547,6 +745,11 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/**
+			 * @brief La taille en octets d'un bloc d'uniformes, cherché par son nom.
+			 * @param name Le nom de la ressource.
+			 * @return sizeBytes de la ressource ; 0 si elle est introuvable.
+			 */
 			uint32 GetUBOSize(const NkString &name) const {
 				const NkSLResourceBinding *r = FindResource(name);
 				return r ? r->sizeBytes : 0;

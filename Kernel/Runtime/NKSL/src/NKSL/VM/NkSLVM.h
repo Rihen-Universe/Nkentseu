@@ -1,22 +1,33 @@
 #pragma once
-// =============================================================================
-// NkSLVM.h — Machine virtuelle d'exécution du bytecode NkSL (rasterizer Software)
-// =============================================================================
-// Interprète un NkSLByteProgram (un stage) pour UN vertex ou UN fragment, en
-// lisant/écrivant les tableaux plats de l'environnement NkSLVMEnv.
-//
-// Usage typique (device Software) :
-//   NkSLVMEnv env;  env.inputs=...; env.outputs=...; env.uniforms=...; env.sampleTex=...;
-//   NkSLVM::Execute(fragProgram, env);   // remplit env.outputs (ou env.discarded)
-// =============================================================================
+/**
+ * @file NkSLVM.h
+ * @brief Machine virtuelle qui exécute le bytecode NkSL (rendu logiciel).
+ * @ingroup NKSL
+ *
+ * Interprète un NkSLByteProgram (un étage) pour UN sommet ou UN fragment, en lisant et en écrivant les tableaux
+ * plats de l'environnement NkSLVMEnv.
+ *
+ * Usage typique (périphérique logiciel) :
+ *   NkSLVMEnv env;  env.inputs=...; env.outputs=...; env.uniforms=...; env.sampleTex=...;
+ *   NkSLVM::Execute(fragProgram, env);   // remplit env.outputs (ou env.discarded)
+ */
 #include "NKSL/VM/NkSLByteCode.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Interpréteur du bytecode NkSL : une seule fonction, sans état entre deux appels.
+	 * @ingroup NKSL
+	 */
 	class NkSLVM {
 		public:
-			// Exécute `prog` avec `env`. Les sorties sont écrites dans env.outputs.
-			// Retourne false si le fragment a été rejeté (OP_DISCARD), true sinon.
+			/**
+			 * @brief Exécute le programme pour un sommet ou un fragment.
+			 * @param prog Le programme compilé (un étage), lu sans être modifié.
+			 * @param env  L'environnement : entrées, uniformes et textures lus, sorties écrites dans env.outputs.
+			 * @return false si le fragment a été rejeté (OP_DISCARD, env.discarded passe à true), true sinon.
+			 * @note Les registres vivent sur la pile jusqu'à 64, au-delà sur le tas : appel réentrant, sans état.
+			 */
 			static bool Execute(const NkSLByteProgram &prog, NkSLVMEnv &env);
 	};
 

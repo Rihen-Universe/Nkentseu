@@ -1,9 +1,11 @@
 #pragma once
-// =============================================================================
-// NkSLLexer.h
-// Analyse lexicale du langage NkSL.
-// NkSL utilise une syntaxe GLSL-like avec des annotations @ pour les bindings.
-// =============================================================================
+/**
+ * @file NkSLLexer.h
+ * @brief Analyse lexicale du langage NkSL.
+ * @ingroup NKSL
+ *
+ * NkSL a une syntaxe proche du GLSL, avec des annotations @ pour les liaisons (bindings).
+ */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {
@@ -11,6 +13,10 @@ namespace nkentseu {
 	// =============================================================================
 	// Tokens
 	// =============================================================================
+	/**
+	 * @brief La nature d'un jeton : littéral, identifiant, mot-clé, opérateur, délimiteur ou fin du texte.
+	 * @ingroup NKSL
+	 */
 	enum class NkSLTokenKind : uint32 {
 		// Littéraux
 		NK_LIT_INT,
@@ -214,13 +220,20 @@ namespace nkentseu {
 		NK_UNKNOWN,
 	};
 
+	/**
+	 * @brief Un jeton lu dans le texte : sa nature, son texte brut, sa position et, pour un littéral, sa valeur.
+	 * @ingroup NKSL
+	 */
 	struct NkSLToken {
 			NkSLTokenKind kind = NkSLTokenKind::NK_UNKNOWN;
 			NkString text; // texte brut du token
 			uint32 line = 0;
 			uint32 column = 0;
 
-			// Valeur pour les littéraux
+			/**
+			 * @brief La valeur d'un littéral : intVal (entier signé), uintVal (suffixe u), floatVal (réel, simple
+			 *        ou double), boolVal (true ou false) ; sans objet pour les autres jetons.
+			 */
 			union {
 					int64 intVal = 0;
 					uint64 uintVal;
@@ -232,27 +245,66 @@ namespace nkentseu {
 	// =============================================================================
 	// NkSLLexer
 	// =============================================================================
+	/**
+	 * @brief Découpe un texte NkSL en jetons, à la demande, avec une file de jetons lus d'avance.
+	 * @ingroup NKSL
+	 */
 	class NkSLLexer {
 		public:
+			/**
+			 * @brief Prépare la lecture d'un texte.
+			 * @param source   Le texte NkSL, copié par le lexer.
+			 * @param filename Le nom porté par les erreurs (« shader » par défaut).
+			 */
 			explicit NkSLLexer(const NkString &source, const NkString &filename = "shader");
 
-			// Consomme le prochain token
+			/**
+			 * @brief Consomme le prochain jeton.
+			 * @return Le jeton ; NK_END_OF_FILE à la fin du texte, puis encore à chaque appel.
+			 */
 			NkSLToken Next();
-			// Regarde le prochain token sans le consommer
+			/**
+			 * @brief Regarde le prochain jeton sans le consommer.
+			 * @return Le jeton que rendra le prochain Next().
+			 */
 			NkSLToken Peek();
-			// Regarde N tokens en avance
+			/**
+			 * @brief Regarde un jeton plus loin, sans rien consommer.
+			 * @param offset Le rang du jeton : 0 = le prochain (comme Peek), 1 = celui d'après, etc.
+			 * @return Le jeton à ce rang ; NK_END_OF_FILE au-delà de la fin.
+			 */
 			NkSLToken PeekAt(uint32 offset);
 
+			/**
+			 * @brief Indique si le texte a été lu jusqu'au bout.
+			 * @return true quand la lecture a atteint la fin du texte.
+			 * @note Des jetons lus d'avance par Peek ou PeekAt peuvent encore attendre dans la file : pour savoir
+			 *       s'il reste un jeton à consommer, comparer Peek().kind à NK_END_OF_FILE.
+			 */
 			bool IsAtEnd() const;
 
+			/**
+			 * @brief La ligne où en est la lecture.
+			 * @return Le numéro de ligne, à partir de 1.
+			 * @note C'est la position de lecture, en avance sur les jetons lus d'avance : la position d'un jeton
+			 *       se lit dans son champ line.
+			 */
 			uint32 GetLine() const {
 				return mLine;
 			}
 
+			/**
+			 * @brief La colonne où en est la lecture.
+			 * @return Le numéro de colonne, à partir de 1.
+			 */
 			uint32 GetColumn() const {
 				return mColumn;
 			}
 
+			/**
+			 * @brief Les erreurs lexicales relevées (caractère inattendu, littéral mal formé, etc.).
+			 * @return La liste des erreurs, valide tant que le lexer vit.
+			 */
 			const NkVector<NkSLCompileError> &GetErrors() const {
 				return mErrors;
 			}

@@ -1,45 +1,39 @@
 #pragma once
-// =============================================================================
-// NkShaderAnnotations.h
-//
-// Preprocesseur d'annotations semantiques pour shaders GLSL Vulkan natif.
-//
-// Permet a l'utilisateur d'enrichir un shader GLSL VK avec des metadonnees
-// haut niveau qui seront lues par l'UI editeur de materiaux, MAIS qui sont
-// STRIPPEES avant la compilation glslang (pour rester en GLSL VK valide).
-//
-// CONVENTION : un fichier par stage (.vert.vk.glsl, .frag.vk.glsl, .comp.vk.glsl).
-// Le stage est auto-deduit du nom de fichier. L'annotation @stage() est
-// optionnelle (override explicite).
-//
-// EXEMPLE D'USAGE :
-//   @material(name="PBR")
-//
-//   @param(name="metallic", type=float, min=0, max=1, default=0.0, label="Metallic")
-//   @param(name="roughness", type=float, min=0, max=1, default=0.5, group="Surface")
-//   @color(name="tint", default=(1,1,1,1), srgb=true)
-//   @texture2D(name="diffuse", slot=0, label="Albedo Map", default="white.png")
-//   @cubemap(name="env", slot=8, label="Environment")
-//   @enum(name="shadingMode", values=("Standard","Anisotropic","ClearCoat"),
-//         default="Standard", group="Advanced")
-//   @group("Surface")  // section UI suivante
-//   @hidden(name="debugFlag")
-//
-//   layout(set=1, binding=1) uniform ObjUBO { ... } uObj;
-//   // ... reste du shader GLSL VK natif (preserve a l'identique)
-//
-// PIPELINE COMPLET :
-//   1. NkShaderAnnotationParser::Parse(rawSource)
-//        -> NkShaderAnnotationResult { cleanSource, metadata, errors }
-//   2. cleanSource passe a glslang (compile en SPIR-V)
-//   3. metadata stocke par NkShaderLibrary, expose plus tard a l'UI
-//
-// VOLONTAIREMENT NON-SUPPORTE :
-//   - Multi-stage dans un seul fichier (@vertex {} / @fragment {}) :
-//     convention = 1 fichier par stage.
-//   - Logique de codegen / transformation de code : c'est le job de
-//     NkShaderConverter (glslang + SPIRV-Cross), pas du preprocesseur.
-// =============================================================================
+/**
+ * @file NkShaderAnnotations.h
+ * @brief Préprocesseur d'annotations sémantiques pour les nuanceurs GLSL Vulkan natifs.
+ * @ingroup NKSL
+ *
+ * Enrichit un nuanceur GLSL Vulkan de métadonnées de haut niveau, lues par l'éditeur de matériaux, puis
+ * RETIRÉES avant la compilation par glslang (le texte reste du GLSL Vulkan valide).
+ *
+ * Convention : un fichier par étage (.vert.vk.glsl, .frag.vk.glsl, .comp.vk.glsl) ; l'étage se déduit du nom de
+ * fichier, l'annotation @stage() le remplace si elle est présente.
+ *
+ * Exemple :
+ * @code
+ *   @material(name="PBR")
+ *   @param(name="metallic", type=float, min=0, max=1, default=0.0, label="Metallic")
+ *   @param(name="roughness", type=float, min=0, max=1, default=0.5, group="Surface")
+ *   @color(name="tint", default=(1,1,1,1), srgb=true)
+ *   @texture2D(name="diffuse", slot=0, label="Albedo Map", default="white.png")
+ *   @cubemap(name="env", slot=8, label="Environment")
+ *   @enum(name="shadingMode", values=("Standard","Anisotropic","ClearCoat"), default="Standard", group="Advanced")
+ *   @group("Surface")
+ *   @hidden(name="debugFlag")
+ *
+ *   layout(set=1, binding=1) uniform ObjUBO { ... } uObj;
+ *   // ... le reste du nuanceur GLSL Vulkan, gardé à l'identique
+ * @endcode
+ *
+ * Chaîne complète :
+ *   1. NkShaderAnnotationParser::Parse(rawSource) rend NkShaderAnnotationResult { cleanSource, metadata, errors } ;
+ *   2. cleanSource passe à glslang (compilation en SPIR-V) ;
+ *   3. metadata est gardé par NkShaderLibrary, puis montré à l'interface.
+ *
+ * Volontairement non pris en charge : plusieurs étages dans un fichier (@vertex {} / @fragment {}) ; toute
+ * transformation de code, qui revient à NkShaderConverter (glslang + SPIRV-Cross).
+ */
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -62,6 +56,10 @@ namespace nkentseu {
 	//   @color(name="albedo",  default=(1,1,1), srgb=true)
 	//   @bool (name="useNormalMap", default=true)
 	// =========================================================================
+	/**
+	 * @brief La sorte d'une annotation @xxx (paramètre, couleur, texture, énumération, groupe, étage, etc.).
+	 * @ingroup NKSL
+	 */
 	enum class NkShaderAnnotationKind : uint32 {
 		NK_PARAM,		  // @param sur uniform numerique generique
 		NK_COLOR,		  // @color sur uniform vec3/vec4
@@ -93,7 +91,14 @@ namespace nkentseu {
 	// =========================================================================
 	// Valeur typee (pour default values, min, max, etc.)
 	// =========================================================================
+	/**
+	 * @brief Une valeur typée d'annotation (défaut, minimum, maximum) : nombre, vecteur, chaîne ou booléen.
+	 * @ingroup NKSL
+	 */
 	struct NkShaderAnnotationValue {
+			/**
+			 * @brief Le type rangé : NK_NONE (absente), entier (i), réel ou vecteur (f), chaîne (s), booléen (b).
+			 */
 			enum class Type : uint32 { NK_NONE, NK_INT, NK_FLOAT, NK_VEC2, NK_VEC3, NK_VEC4, NK_STRING, NK_BOOL };
 			Type type = Type::NK_NONE;
 			float32 f[4] = {0, 0, 0, 0}; // vecN values (f[0] = scalaire)
@@ -105,6 +110,10 @@ namespace nkentseu {
 	// =========================================================================
 	// Annotation parsee (forme generique, kind discrimine les champs utiles)
 	// =========================================================================
+	/**
+	 * @brief Une annotation lue, sous forme générique : kind dit quels champs ont un sens.
+	 * @ingroup NKSL
+	 */
 	struct NkShaderAnnotation {
 			NkShaderAnnotationKind kind = NkShaderAnnotationKind::NK_PARAM;
 			NkString name;	// ex: "metallic"
@@ -135,6 +144,10 @@ namespace nkentseu {
 	// =========================================================================
 	// Metadata d'un shader (resultat global du parsing)
 	// =========================================================================
+	/**
+	 * @brief Les métadonnées d'un nuanceur : nom du matériau, étage, point d'entrée et toutes les annotations.
+	 * @ingroup NKSL
+	 */
 	struct NkShaderMetadata {
 			NkString materialName; // de @material(name="...")
 			NkSLStage stage = NkSLStage::NK_VERTEX;
@@ -143,7 +156,12 @@ namespace nkentseu {
 
 			NkVector<NkShaderAnnotation> annotations; // toutes les annotations parsees
 
-			// Helpers
+			/**
+			 * @brief Cherche une annotation par son nom.
+			 * @param n Le nom cherché (champ name, sensible à la casse).
+			 * @return La première annotation de ce nom, ou nullptr ; le pointeur vaut tant que annotations ne
+			 *         change pas.
+			 */
 			const NkShaderAnnotation *FindByName(const NkString &n) const {
 				for (const auto &a : annotations)
 					if (a.name == n)
@@ -155,6 +173,10 @@ namespace nkentseu {
 	// =========================================================================
 	// Resultat du preprocessing
 	// =========================================================================
+	/**
+	 * @brief Le résultat du préprocesseur : le texte nettoyé, les métadonnées et les diagnostics.
+	 * @ingroup NKSL
+	 */
 	struct NkShaderAnnotationResult {
 			bool success = false;
 			NkString cleanSource; // source GLSL VK avec annotations strippees
@@ -165,22 +187,32 @@ namespace nkentseu {
 	// =========================================================================
 	// Parser d'annotations
 	// =========================================================================
+	/**
+	 * @brief Lit les annotations @xxx d'un nuanceur GLSL Vulkan et les retire du texte.
+	 * @ingroup NKSL
+	 */
 	class NkShaderAnnotationParser {
 		public:
-			// Parse un source GLSL VK avec annotations semantiques @xxx.
-			// Retourne :
-			//   - cleanSource : source GLSL VK sans les @xxx (mais avec lignes preservees
-			//     pour que les line numbers d'erreurs glslang restent valides)
-			//   - metadata : annotations extraites + materialName/stage/entry
-			//   - errors : diagnostics (warnings non-bloquants si annotation mal formee)
-			//
-			// hintStage : stage suggere depuis le nom de fichier (.vert/.frag/.comp).
-			//             Override par @stage() si present.
+			/**
+			 * @brief Lit les annotations sémantiques d'un nuanceur et rend le texte sans elles.
+			 * @param rawSource Le texte GLSL Vulkan avec ses annotations ; une annotation se reconnaît en début de
+			 *                  ligne (après des espaces éventuels).
+			 * @param hintStage L'étage déduit du nom de fichier (.vert, .frag, .comp) ; @stage() le remplace.
+			 * @return Le résultat : cleanSource (chaque annotation remplacée par un saut de ligne, pour que les
+			 *         numéros de ligne des erreurs de glslang restent justes), metadata (annotations, matériau,
+			 *         étage, point d'entrée) et errors (diagnostics non bloquants, annotation mal formée).
+			 * @note success vaut toujours true : une annotation mal formée va dans errors sans arrêter la lecture.
+			 *       Un nom @xxx inconnu n'est pas une annotation : il reste dans le texte.
+			 */
 			static NkShaderAnnotationResult Parse(const NkString &rawSource,
 												  NkSLStage hintStage = NkSLStage::NK_VERTEX);
 
-			// Strip uniquement (sans extraction de metadata).
-			// Plus rapide quand on s'en moque (compile only).
+			/**
+			 * @brief Retire les annotations, sans garder les métadonnées (compilation seule).
+			 * @param rawSource Le texte GLSL Vulkan avec ses annotations.
+			 * @return Le texte nettoyé, identique au cleanSource de Parse(rawSource).
+			 * @note Fait le même travail que Parse, dont il ne garde que le texte : pas plus rapide aujourd'hui.
+			 */
 			static NkString StripAnnotations(const NkString &rawSource);
 	};
 

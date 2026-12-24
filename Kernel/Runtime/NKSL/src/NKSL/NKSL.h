@@ -1,25 +1,16 @@
 #pragma once
-// =============================================================================
-// NKSL.h — En-tête parapluie (umbrella) du module NKSL (Nkentseu Shader Language)
-// =============================================================================
-// Inclure CE SEUL fichier donne accès à toute l'API publique de NKSL :
-//   - Types & enums            (NkSLStage, NkSLTarget, NkSLCompileOptions, …)
-//   - Features de langage       (extensions / capabilities NkSL)
-//   - Compilateur & cache       (NkSLCompiler, NkSLShaderLibrary)
-//   - glslang GLSL→SPIR-V       (NkGLSLToSPIRV — stub si glslang absent)
-//   - ShaderConvert             (SPIR-V→GLSL/HLSL/MSL via SPIRV-Cross + annotations)
-//
-// Usage :   #include "NKSL/NKSL.h"
-//
-// Les en-têtes INTERNES (Frontend : Lexer/Parser/Semantic/SymbolTable ; Core/AST ;
-// CodeGen/*) restent inclus-ables individuellement pour qui veut étendre le
-// compilateur, mais ne sont pas nécessaires aux simples consommateurs.
-//
-// Convention d'architecture : NKSL ne dépend QUE de Foundation/System
-// (NKCore, NKContainers, NKMemory, NKMath, NKLogger, NKThreading, NKFileSystem)
-// + glslang/SPIRV-Cross optionnels. Il ne connaît PAS NKRHI : c'est NKRHI
-// (NkSLIntegration) qui convertit une sortie NkSL en NkShaderDesc.
-// =============================================================================
+/**
+ * @file NKSL.h
+ * @brief En-tête parapluie du module NKSL (Nkentseu Shader Language) : inclure ce seul fichier donne toute
+ *        l'API publique (types et options, fonctions de langage, NkSLCompiler et NkSLShaderLibrary,
+ *        NkGLSLToSPIRV, NkShaderConverter et les annotations).
+ * @note Usage : #include "NKSL/NKSL.h". Les en-têtes internes (Frontend, Core/NkSLAST.h, CodeGen) restent
+ *       inclus un par un par qui étend le compilateur. NKSL ne dépend que de Foundation et System (NKCore,
+ *       NKContainers, NKMemory, NKMath, NKLogger, NKThreading, NKFileSystem), plus glslang et SPIRV-Cross
+ *       en option ; il ne connaît pas NKRHI : c'est NKRHI (NkSLIntegration) qui convertit une sortie NKSL
+ *       en NkShaderDesc.
+ * @ingroup NKSL
+ */
 
 // ── Core : types, enums, features ────────────────────────────────────────────
 #include "NKSL/Core/NkSLTypes.h"
