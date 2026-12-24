@@ -94,6 +94,7 @@ namespace nkentseu {
 
 	// ── Couleur RGBA pour parsing SVG ─────────────────────────────────────────
 	/**
+	 * @struct NkSVGColor
 	 * @brief Couleur RGBA lue dans un SVG, 8 bits par canal, avec l'état « none » (pas de
 	 *        remplissage ou pas de trait).
 	 */
@@ -102,6 +103,7 @@ namespace nkentseu {
 			bool none = false; ///< fill="none" ou stroke="none"
 
 			/**
+			 * @fn Parse
 			 * @brief Lit une couleur SVG : #RGB, #RRGGBB, #RRGGBBAA, rgb(), rgba(), « none »,
 			 *        « transparent » ou un nom CSS (casse ignorée).
 			 * @param str Texte de la couleur, terminé par un zéro ; les espaces de tête sont
@@ -111,6 +113,7 @@ namespace nkentseu {
 			static NkSVGColor Parse(const char *str) noexcept;
 
 			/**
+			 * @fn Transparent
 			 * @brief Noir entièrement transparent.
 			 * @return Une couleur r = g = b = 0, a = 0, none = false.
 			 */
@@ -121,6 +124,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Black
 			 * @brief Noir opaque (la couleur de remplissage par défaut du SVG).
 			 * @return Une couleur (0, 0, 0, 255).
 			 */
@@ -129,6 +133,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn White
 			 * @brief Blanc opaque.
 			 * @return Une couleur (255, 255, 255, 255).
 			 */
@@ -137,6 +142,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn None
 			 * @brief La valeur « none » : rien n'est peint.
 			 * @return Une couleur dont none vaut true.
 			 */
@@ -149,6 +155,7 @@ namespace nkentseu {
 
 	// ── LE MODE DE FUSION (mix-blend-mode) ────────────────────────────────────
 	/**
+	 * @enum NkSVGBlend
 	 * @brief Mode de fusion d'une forme (mix-blend-mode) : normal, multiply ou screen.
 	 * @note Seuls multiply et screen sont PEINTS : le rastériseur lit déjà le pixel de
 	 *       destination pour composer, ils ne coûtent donc rien de plus. Les autres (overlay,
@@ -159,16 +166,19 @@ namespace nkentseu {
 
 	// ── Terminaisons / jointures de trait (stroke-linecap / stroke-linejoin) ──
 	/**
+	 * @enum NkSVGLineCap
 	 * @brief Forme des extrémités d'un trait (stroke-linecap) : coupée, arrondie ou carrée.
 	 */
 	enum class NkSVGLineCap : uint8 { NK_SVGLineCap_Butt = 0, NK_SVGLineCap_Round, NK_SVGLineCap_Square };
 	/**
+	 * @enum NkSVGLineJoin
 	 * @brief Forme des angles d'un trait (stroke-linejoin) : en pointe, arrondie ou biseautée.
 	 */
 	enum class NkSVGLineJoin : uint8 { NK_SVGLineJoin_Miter = 0, NK_SVGLineJoin_Round, NK_SVGLineJoin_Bevel };
 
 	// ── Style de dessin (cumulable via cascade <g>) ───────────────────────────
 	/**
+	 * @struct NkSVGStyle
 	 * @brief Style de dessin d'une forme : remplissage, trait, opacités, pointillés et
 	 *        fusion ; il se cumule par la cascade des groupes <g>.
 	 * @note Les épaisseurs et longueurs sont en unités utilisateur du SVG. Les opacités vont
@@ -200,12 +210,14 @@ namespace nkentseu {
 
 	// ── Matrice affine 2D (a,b,c,d,e,f) = [a c e; b d f; 0 0 1] ──────────────
 	/**
+	 * @struct NkSVGTransform
 	 * @brief Matrice affine 2D du SVG : (a, b, c, d, e, f) = [a c e ; b d f ; 0 0 1].
 	 */
 	struct NkSVGTransform {
 			float32 a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
 
 			/**
+			 * @fn Identity
 			 * @brief La matrice identité.
 			 * @return (1, 0, 0, 1, 0, 0).
 			 */
@@ -214,6 +226,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Translate
 			 * @brief Une translation.
 			 * @param tx Décalage horizontal, en unités utilisateur.
 			 * @param ty Décalage vertical, en unités utilisateur.
@@ -224,6 +237,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Scale
 			 * @brief Une mise à l'échelle autour de l'origine.
 			 * @param sx Facteur horizontal.
 			 * @param sy Facteur vertical.
@@ -234,12 +248,14 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Rotate
 			 * @brief Une rotation autour de l'origine, comme rotate(deg) en SVG.
 			 * @param deg Angle en DEGRÉS ; positif = sens horaire à l'écran (axe y vers le bas).
 			 * @return (cos, sin, -sin, cos, 0, 0).
 			 */
 			static NkSVGTransform Rotate(float32 deg) noexcept;
 			/**
+			 * @fn Parse
 			 * @brief Lit un attribut transform SVG (matrix, translate, scale, rotate, skewX,
 			 *        skewY, enchaînés de gauche à droite).
 			 * @param str Texte de l'attribut, terminé par un zéro ; peut être nul.
@@ -247,6 +263,7 @@ namespace nkentseu {
 			 */
 			static NkSVGTransform Parse(const char *str) noexcept;
 			/**
+			 * @fn operator*
 			 * @brief Compose deux matrices : le résultat applique o D'ABORD, puis this.
 			 * @param o Matrice appliquée en premier.
 			 * @return this × o.
@@ -254,6 +271,7 @@ namespace nkentseu {
 			NkSVGTransform operator*(const NkSVGTransform &o) const noexcept;
 
 			/**
+			 * @fn Apply
 			 * @brief Transforme un point en place.
 			 * @param x Abscisse, remplacée par a·x + c·y + e.
 			 * @param y Ordonnée, remplacée par b·x + d·y + f.
@@ -267,6 +285,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkSVGShapeView
 	 * @brief Vue en lecture seule sur UNE forme vectorielle lue dans un SVG : contours,
 	 *        style et triangulation, sans copie.
 	 * @note Les pointeurs rendus restent valables tant que le NkSVGImage parent vit (jusqu'à
@@ -283,6 +302,7 @@ namespace nkentseu {
 			NkSVGShapeView() noexcept = default;
 
 			/**
+			 * @fn ContourCount
 			 * @brief Nombre de contours de la forme (en général 1 pour un chemin simple,
 			 *        plusieurs pour une forme à trous en fill-rule evenodd).
 			 * @return Le nombre de contours ; 0 pour une vue vide.
@@ -290,6 +310,7 @@ namespace nkentseu {
 			int32 ContourCount() const noexcept;
 
 			/**
+			 * @fn ContourPointCount
 			 * @brief Nombre de sommets d'un contour.
 			 * @param contourIdx Indice du contour, de 0 à ContourCount() - 1.
 			 * @return Le nombre de sommets ; 0 si l'indice est hors bornes ou la vue vide.
@@ -297,6 +318,7 @@ namespace nkentseu {
 			int32 ContourPointCount(int32 contourIdx) const noexcept;
 
 			/**
+			 * @fn ContourXs
 			 * @brief Abscisses des sommets d'un contour, en espace SVG.
 			 * @param contourIdx Indice du contour, de 0 à ContourCount() - 1.
 			 * @return ContourPointCount(contourIdx) valeurs contiguës, possédées par le
@@ -304,6 +326,7 @@ namespace nkentseu {
 			 */
 			const float32 *ContourXs(int32 contourIdx) const noexcept;
 			/**
+			 * @fn ContourYs
 			 * @brief Ordonnées des sommets d'un contour, en espace SVG.
 			 * @param contourIdx Indice du contour, de 0 à ContourCount() - 1.
 			 * @return ContourPointCount(contourIdx) valeurs contiguës, possédées par le
@@ -312,32 +335,38 @@ namespace nkentseu {
 			const float32 *ContourYs(int32 contourIdx) const noexcept;
 
 			/**
+			 * @fn FillColor
 			 * @brief Couleur de remplissage de la forme, après la cascade des styles.
 			 * @return La couleur ; noir opaque pour une vue vide.
 			 */
 			NkSVGColor FillColor() const noexcept;
 			/**
+			 * @fn StrokeColor
 			 * @brief Couleur du trait de la forme, après la cascade des styles.
 			 * @return La couleur ; « none » pour une vue vide.
 			 */
 			NkSVGColor StrokeColor() const noexcept;
 			/**
+			 * @fn StrokeWidth
 			 * @brief Épaisseur du trait, en unités utilisateur du SVG.
 			 * @return L'épaisseur ; 1 pour une vue vide.
 			 */
 			float32 StrokeWidth() const noexcept;
 			/**
+			 * @fn Opacity
 			 * @brief Opacité globale de la forme (attribut opacity).
 			 * @return Une valeur de 0 à 1 ; 1 pour une vue vide.
 			 */
 			float32 Opacity() const noexcept;
 			/**
+			 * @fn FillEvenOdd
 			 * @brief Règle de remplissage de la forme.
 			 * @return true pour fill-rule="evenodd", false pour nonzero ou une vue vide.
 			 */
 			bool FillEvenOdd() const noexcept;
 
 			/**
+			 * @fn Triangulate
 			 * @brief Triangule la forme par découpe d'oreilles (ear clipping), contour par
 			 *        contour, SANS gestion des trous dans cette version.
 			 * @param outXs Reçoit, à la suite de son contenu, les abscisses des sommets.
@@ -354,6 +383,7 @@ namespace nkentseu {
 							  uint32 baseIndex = 0) const noexcept;
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si la vue désigne une forme.
 			 * @return true si la vue pointe sur une forme, false pour une vue vide.
 			 */
@@ -367,6 +397,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkSVGImage
 	 * @brief Représentation vectorielle d'un SVG, rastérisable à la demande et à toute
 	 *        résolution sans perte.
 	 * @note Ressource du tas EXPLICITE : obtenue par LoadFromFile ou LoadFromMemory, rendue
@@ -379,6 +410,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkSVGImage {
 		public:
 			/**
+			 * @fn LoadFromFile
 			 * @brief Lit et analyse un fichier .svg.
 			 * @param path Chemin du fichier, terminé par un zéro. Son dossier sert de base aux
 			 *        href relatifs des <image>.
@@ -389,6 +421,7 @@ namespace nkentseu {
 			static NkSVGImage *LoadFromFile(const char *path) noexcept;
 
 			/**
+			 * @fn LoadFromMemory
 			 * @brief Analyse un SVG en mémoire, sans dossier de base, avec la source de glyphes
 			 *        par défaut.
 			 * @param data Texte XML UTF-8 (non possédé, lu pendant l'appel seulement).
@@ -399,6 +432,7 @@ namespace nkentseu {
 			static NkSVGImage *LoadFromMemory(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn LoadFromMemory
 			 * @brief Comme LoadFromMemory(data, size), en disant le DOSSIER d'où le SVG vient :
 			 *        c'est par rapport à lui qu'un <image href="..."> relatif est résolu.
 			 * @param data Texte XML UTF-8 (non possédé).
@@ -410,6 +444,7 @@ namespace nkentseu {
 			static NkSVGImage *LoadFromMemory(const uint8 *data, usize size, const char *baseDir) noexcept;
 
 			/**
+			 * @fn LoadFromMemory
 			 * @brief Comme la précédente, avec LA SOURCE DE GLYPHES à utiliser pour les <text>.
 			 * @param data Texte XML UTF-8 (non possédé).
 			 * @param size Taille de data en octets.
@@ -425,6 +460,7 @@ namespace nkentseu {
 											  NkIGlyphSource *glyphs) noexcept;
 
 			/**
+			 * @fn Rasterize
 			 * @brief Rastérise les formes en une image RGBA32 de outW × outH pixels.
 			 * @param outW Largeur voulue ; 0 ou moins = déduite de outH et des proportions de
 			 *        la viewBox, ou taille naturelle si les deux valent 0.
@@ -437,12 +473,14 @@ namespace nkentseu {
 			NkImage Rasterize(int32 outW, int32 outH) const noexcept;
 
 			/**
+			 * @fn NaturalWidth
 			 * @brief Largeur naturelle, en pixels : attribut width du <svg>, sinon largeur de
 			 *        la viewBox, sinon 800.
 			 * @return La largeur, tronquée à l'entier.
 			 */
 			int32 NaturalWidth() const noexcept;
 			/**
+			 * @fn NaturalHeight
 			 * @brief Hauteur naturelle, en pixels : attribut height du <svg>, sinon hauteur de
 			 *        la viewBox, sinon 600.
 			 * @return La hauteur, tronquée à l'entier.
@@ -450,6 +488,7 @@ namespace nkentseu {
 			int32 NaturalHeight() const noexcept;
 
 			/**
+			 * @fn ShapeCount
 			 * @brief Nombre de formes lues (path, rect, circle, ellipse, line, polyline,
 			 *        polygon…).
 			 * @return Le nombre de formes, de 0 à ShapeCount() - 1 pour GetShape.
@@ -457,6 +496,7 @@ namespace nkentseu {
 			int32 ShapeCount() const noexcept;
 
 			/**
+			 * @fn SkippedCount
 			 * @brief Nombre de choses DISTINCTES que le décodage a sautées (éléments non gérés,
 			 *        attributs non honorés).
 			 * @return Le nombre ; 0 = tout ce que portait le fichier a été lu.
@@ -465,6 +505,7 @@ namespace nkentseu {
 			int32 SkippedCount() const noexcept;
 
 			/**
+			 * @fn SkippedAt
 			 * @brief Nom de la i-ème chose sautée (« use », « stroke-dasharray »…).
 			 * @param idx Indice, de 0 à SkippedCount() - 1.
 			 * @return Le nom, possédé par ce NkSVGImage et valable jusqu'à Free() ; nullptr
@@ -473,6 +514,7 @@ namespace nkentseu {
 			const char *SkippedAt(int32 idx) const noexcept;
 
 			/**
+			 * @fn GetShape
 			 * @brief Vue en lecture seule sur la i-ème forme (maillage 3D, collision).
 			 * @param idx Indice, de 0 à ShapeCount() - 1.
 			 * @return La vue ; une vue vide (IsValid() false) hors bornes.
@@ -480,6 +522,7 @@ namespace nkentseu {
 			NkSVGShapeView GetShape(int32 idx) const noexcept;
 
 			/**
+			 * @fn TriangulateAll
 			 * @brief Triangule toutes les formes remplies en un seul maillage.
 			 * @param outXs Vidé, puis reçoit les abscisses des sommets (espace SVG).
 			 * @param outYs Vidé, puis reçoit les ordonnées des sommets.
@@ -495,6 +538,7 @@ namespace nkentseu {
 								NkVector<uint32> &outTriColors) const noexcept;
 
 			/**
+			 * @fn Free
 			 * @brief Libère les formes ET l'objet lui-même.
 			 * @note Après l'appel, le pointeur et toutes les vues et noms obtenus de cet objet
 			 *       ne sont plus utilisables.
@@ -512,6 +556,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkSVGCodec
 	 * @brief Façade du codec SVG : lire et rastériser en un appel, choisir la source de
 	 *        glyphes par défaut.
 	 * @note L'implémentation interne est entièrement privée au .cpp (aucune déclaration dans
@@ -521,6 +566,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkSVGCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Lit un SVG en mémoire et le rastérise en NkImage RGBA32.
 			 * @param data Texte XML UTF-8 (non possédé, lu pendant l'appel seulement).
 			 * @param size Taille de data en octets.
@@ -533,6 +579,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size, int32 outW = 0, int32 outH = 0) noexcept;
 
 			/**
+			 * @fn Decode
 			 * @brief Comme Decode, en disant le dossier du SVG (href relatifs) et la source de
 			 *        glyphes (<text>).
 			 * @param data Texte XML UTF-8 (non possédé).
@@ -548,6 +595,7 @@ namespace nkentseu {
 								  NkIGlyphSource *glyphs) noexcept;
 
 			/**
+			 * @fn DecodeFromFile
 			 * @brief Lit un fichier .svg sur le disque et le rastérise.
 			 * @param path Chemin du fichier, terminé par un zéro.
 			 * @param outW Largeur de sortie en pixels ; 0 = déduite.
@@ -559,6 +607,7 @@ namespace nkentseu {
 
 			// ── LA SOURCE DE GLYPHES PAR DEFAUT ───────────────────────────────
 			/**
+			 * @fn SetDefaultGlyphSource
 			 * @brief Choisit la source de glyphes utilisée par défaut pour les <text>.
 			 * @param source Source (non possédée) qui doit vivre aussi longtemps qu'on décode ;
 			 *        nullptr = plus de texte, tout <text> est sauté et NOMMÉ.
@@ -569,12 +618,14 @@ namespace nkentseu {
 			 */
 			static void SetDefaultGlyphSource(NkIGlyphSource *source) noexcept;
 			/**
+			 * @fn GetDefaultGlyphSource
 			 * @brief Rend la source de glyphes par défaut.
 			 * @return La source donnée à SetDefaultGlyphSource ; nullptr au départ.
 			 */
 			static NkIGlyphSource *GetDefaultGlyphSource() noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief PRÉVU, NON ÉCRIT : encoder une NkImage en SVG en l'enrobant dans un
 			 *        <image href="data:image/png;base64,..."> de même taille (pas une
 			 *        vectorisation).
@@ -585,6 +636,7 @@ namespace nkentseu {
 			 */
 			static bool Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 			/**
+			 * @fn EncodeToFile
 			 * @brief PRÉVU, NON ÉCRIT : écrire une NkImage dans un fichier .svg (voir Encode).
 			 * @param img Image source (ignorée aujourd'hui).
 			 * @param path Chemin du fichier (rien n'est écrit aujourd'hui).

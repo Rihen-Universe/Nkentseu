@@ -25,6 +25,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkBlockCompress
 	 * @brief Compression par blocs BC1 maison : encodage, décodage fidèle au matériel, et mesure de la perte (PSNR,
 	 * écart maximal).
 	 *
@@ -41,6 +42,7 @@ namespace nkentseu {
 			static constexpr nk_uint32 kBytesPerBlockBC1 = 8u;
 
 			/**
+			 * @fn BC1Size
 			 * @brief Donne la taille en octets d'une image compressée en BC1 : ceil(w / 4) × ceil(h / 4) × 8.
 			 * @param w Largeur en pixels.
 			 * @param h Hauteur en pixels.
@@ -54,6 +56,7 @@ namespace nkentseu {
 
 			// ── ENCODAGE ─────────────────────────────────────────────────────
 			/**
+			 * @fn EncodeBC1
 			 * @brief Compresse une image RGBA8 en BC1 (boîte englobante avec retrait) ; l'alpha est IGNORÉ.
 			 *
 			 * Les blocs de bord d'une image dont les dimensions ne sont pas multiples de 4 sont complétés en repliant le
@@ -90,6 +93,7 @@ namespace nkentseu {
 
 			// ── DECODAGE ─────────────────────────────────────────────────────
 			/**
+			 * @fn DecodeBC1
 			 * @brief Décompresse des blocs BC1 en RGBA8, en reproduisant EXACTEMENT ce que fera le matériel.
 			 *
 			 * C'est cette image-là qu'il faut comparer à l'originale pour juger la perte, pas une approximation.
@@ -136,6 +140,7 @@ namespace nkentseu {
 
 			// ── MESURE DE LA PERTE ───────────────────────────────────────────
 			/**
+			 * @fn PSNR
 			 * @brief Mesure la perte entre deux images RGBA8 par le PSNR = 10 × log10(255² / EQM).
 			 *
 			 * EQM = erreur quadratique moyenne sur les canaux R, G et B (l'alpha est hors sujet en BC1). C'est la
@@ -166,6 +171,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MaxDifference
 			 * @brief Donne le plus grand écart entre deux images RGBA8 sur un canal R, G ou B.
 			 *
 			 * Le PSNR est une moyenne : il peut rester bon alors qu'un pixel est très faux. Les deux se lisent ensemble.

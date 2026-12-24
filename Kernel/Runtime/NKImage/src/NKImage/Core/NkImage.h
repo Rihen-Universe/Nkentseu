@@ -29,6 +29,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
+	 * @enum NkImagePixelFormat
 	 * @brief Format d'un pixel en mémoire CPU : nombre de canaux, type et taille de chaque canal.
 	 *
 	 * LDR (Low Dynamic Range, entiers 8 bits par canal) :
@@ -52,6 +53,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn ChannelsOf
 	 * @brief Donne le nombre de canaux d'un format de pixel (gris 1, gris et alpha 2, RGB 3, RGBA 4).
 	 * @param f Format de pixel à interroger.
 	 * @return Le nombre de canaux, de 1 à 4 ; 0 pour NK_ImagePixelFormat_Unknown ou une valeur inconnue.
@@ -77,6 +79,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn BytesPerPixelOf
 	 * @brief Donne la taille en octets d'un pixel complet (tous ses canaux) pour un format donné.
 	 * @param f Format de pixel à interroger.
 	 * @return La taille en octets : 1, 2, 3 ou 4 pour les formats 8 bits, 12 (RGB96F) ou 16 (RGBA128F) pour les
@@ -107,6 +110,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
+	 * @enum NkImageFormat
 	 * @brief Format de fichier d'une image (conteneur et compression), reconnu par sa signature binaire.
 	 *
 	 * NkImage::DetectFormat() le déduit des premiers octets du fichier (les « nombres magiques »), pas de
@@ -135,6 +139,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
+	 * @enum NkResizeFilter
 	 * @brief Filtre d'interpolation utilisé par NkImage::Resize() pour calculer les pixels de l'image redimensionnée.
 	 *
 	 *   NK_ResizeFilter_Nearest   — plus proche voisin (rapide, effet pixelisé)
@@ -157,6 +162,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
+	 * @class NkImage
 	 * @brief Image en mémoire CPU, type valeur : elle possède ses pixels et les libère à la fin de sa portée.
 	 *
 	 * PROPRIÉTÉ :
@@ -204,6 +210,7 @@ namespace nkentseu {
 			NkImage(NkImage &&other) noexcept;
 
 			/**
+			 * @fn operator=
 			 * @brief Affectation par déplacement : libère les pixels actuels puis reprend ceux de `other`, sans copie.
 			 * L'auto-affectation est sans effet (this == &other est testé).
 			 * @param other Image dont on reprend les pixels ; elle reste vide et INVALIDE après l'appel.
@@ -217,6 +224,7 @@ namespace nkentseu {
 			//    (NkImage img; img.Load("foo.png")).
 
 			/**
+			 * @fn Create
 			 * @brief Crée une image de dimensions (width × height) en mémoire, remplie avec
 			 * la couleur `color` (composantes RGBA dans math::NkColor).
 			 *
@@ -263,6 +271,7 @@ namespace nkentseu {
 			bool LoadFromStream(NkStream &stream) override;
 
 			/**
+			 * @fn Load
 			 * @brief Charge une image depuis un fichier sur disque.
 			 * Sur Android, tente automatiquement l'AAssetManager si fopen échoue.
 			 *
@@ -273,6 +282,7 @@ namespace nkentseu {
 			bool Load(const char *path, int32 desiredChannels = 0) noexcept;
 
 			/**
+			 * @fn LoadFromMemory
 			 * @brief Charge une image encodée (PNG, JPEG...) depuis un tampon d'octets, en gardant ses canaux natifs.
 			 * Évite un static_cast côté appelant tout en conservant un chemin direct.
 			 * @param data Données encodées ; elles restent à l'appelant et ne sont lues que pendant l'appel.
@@ -284,6 +294,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn LoadFromMemory
 			 * @brief Charge une image depuis un buffer mémoire brut (void*), canaux explicites.
 			 * Surcharge pratique pour les APIs C qui manipulent void* (ex: fread).
 			 * Délègue vers la surcharge const uint8* après un static_cast sécurisé.
@@ -296,6 +307,7 @@ namespace nkentseu {
 			bool LoadFromMemory(const void *data, usize size, int32 desiredChannels) noexcept;
 
 			/**
+			 * @fn LoadFromMemory
 			 * @brief Charge une image depuis un buffer mémoire typé uint8*, canaux explicites.
 			 * C'est l'implémentation réelle ; la surcharge void* délègue ici.
 			 *
@@ -311,6 +323,7 @@ namespace nkentseu {
 			//    (IsValid()==false) : il n'y a pas de nullptr a tester.
 
 			/**
+			 * @fn Create
 			 * @brief Fabrique une image remplie d'une couleur RGBA tassée dans un entier, rendue par valeur.
 			 *
 			 * @param width            Largeur en pixels.
@@ -323,6 +336,7 @@ namespace nkentseu {
 			static NkImage Create(uint32 width, uint32 height, int32 desiredChannels = 0, uint32 color = 0) noexcept;
 
 			/**
+			 * @fn Create
 			 * @brief Fabrique une image d'un format de pixel donné, remplie d'une couleur, rendue par valeur.
 			 * Plus précise que la version par canaux quand on connaît le format exact (formats flottants compris).
 			 *
@@ -369,6 +383,7 @@ namespace nkentseu {
 			// ── Sauvegarde sur disque ──────────────────────────────────────────────────
 
 			/**
+			 * @fn Save
 			 * @brief Sauvegarde l'image dans le format déduit de l'extension du chemin.
 			 * Extensions reconnues : png, jpg/jpeg, bmp, tga, ppm/pgm, hdr, exr, qoi, gif, webp (WebP sans perte).
 			 *
@@ -379,12 +394,14 @@ namespace nkentseu {
 			 */
 			bool Save(const char *path, int32 quality = 90) const noexcept;
 			/**
+			 * @fn SavePNG
 			 * @brief Encode l'image en PNG (sans perte) et l'écrit dans un fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
 			bool SavePNG(const char *path) const noexcept;
 			/**
+			 * @fn SaveJPEG
 			 * @brief Encode l'image en JPEG (avec perte) et l'écrit dans un fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @param quality Qualité JPEG de 1 (fichier le plus petit) à 100 (meilleure image).
@@ -392,48 +409,56 @@ namespace nkentseu {
 			 */
 			bool SaveJPEG(const char *path, int32 quality = 90) const noexcept;
 			/**
+			 * @fn SaveBMP
 			 * @brief Encode l'image en BMP (Windows Bitmap, non compressé) et l'écrit dans un fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
 			bool SaveBMP(const char *path) const noexcept;
 			/**
+			 * @fn SaveTGA
 			 * @brief Encode l'image en TGA (Truevision) et l'écrit dans un fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
 			bool SaveTGA(const char *path) const noexcept;
 			/**
+			 * @fn SavePPM
 			 * @brief Écrit l'image en Netpbm binaire : PGM (P5) pour une image grise, PPM (P6) sinon.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'écriture a réussi.
 			 */
 			bool SavePPM(const char *path) const noexcept;
 			/**
+			 * @fn SaveHDR
 			 * @brief Écrit l'image en Radiance HDR (RGBE, plage dynamique étendue).
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'écriture a réussi.
 			 */
 			bool SaveHDR(const char *path) const noexcept;
 			/**
+			 * @fn SaveEXR
 			 * @brief Encode l'image en OpenEXR (lignes en flottants 32 bits, sans compression) et l'écrit dans un fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
 			bool SaveEXR(const char *path) const noexcept;
 			/**
+			 * @fn SaveQOI
 			 * @brief Encode l'image en QOI (Quite OK Image, sans perte) et l'écrit dans un fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
 			bool SaveQOI(const char *path) const noexcept;
 			/**
+			 * @fn SaveGIF
 			 * @brief Encode l'image en GIF (palette de 256 couleurs par coupe médiane, compression LZW) et l'écrit.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
 			bool SaveGIF(const char *path) const noexcept;
 			/**
+			 * @fn SaveWebP
 			 * @brief Encode l'image en WebP et l'écrit dans un fichier ; l'écriture est toujours SANS PERTE.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @param lossless Réservé : l'écriture avec pertes n'existe pas encore, la valeur est ignorée.
@@ -443,6 +468,7 @@ namespace nkentseu {
 			bool SaveWebP(const char *path, bool lossless = true,
 						  int32 quality = 90) const noexcept;
 			/**
+			 * @fn SaveSVG
 			 * @brief Écriture SVG d'une image matricielle : non implémentée (il faudrait la vectoriser).
 			 * @param path Ignoré.
 			 * @return Toujours false.
@@ -457,6 +483,7 @@ namespace nkentseu {
 			//    et provoque une corruption du heap sur Windows (exception c0000374).
 
 			/**
+			 * @fn EncodePNG
 			 * @brief Encode l'image en PNG dans un tampon mémoire.
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param size Reçoit la taille du tampon en octets.
@@ -464,6 +491,7 @@ namespace nkentseu {
 			 */
 			bool EncodePNG(uint8 *&out, usize &size) const noexcept;
 			/**
+			 * @fn EncodeJPEG
 			 * @brief Encode l'image en JPEG dans un tampon mémoire.
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param size Reçoit la taille du tampon en octets.
@@ -472,6 +500,7 @@ namespace nkentseu {
 			 */
 			bool EncodeJPEG(uint8 *&out, usize &size, int32 quality = 90) const noexcept;
 			/**
+			 * @fn EncodeBMP
 			 * @brief Encode l'image en BMP dans un tampon mémoire.
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param size Reçoit la taille du tampon en octets.
@@ -479,6 +508,7 @@ namespace nkentseu {
 			 */
 			bool EncodeBMP(uint8 *&out, usize &size) const noexcept;
 			/**
+			 * @fn EncodeTGA
 			 * @brief Encode l'image en TGA dans un tampon mémoire.
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param size Reçoit la taille du tampon en octets.
@@ -486,6 +516,7 @@ namespace nkentseu {
 			 */
 			bool EncodeTGA(uint8 *&out, usize &size) const noexcept;
 			/**
+			 * @fn EncodeQOI
 			 * @brief Encode l'image en QOI dans un tampon mémoire.
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param size Reçoit la taille du tampon en octets.
@@ -496,16 +527,19 @@ namespace nkentseu {
 			// ── Manipulation in-place ──────────────────────────────────────────────────
 
 			/**
+			 * @fn FlipVertical
 			 * @brief Retourne l'image verticalement (flip autour de l'axe horizontal).
 			 */
 			void FlipVertical() noexcept;
 
 			/**
+			 * @fn FlipHorizontal
 			 * @brief Retourne l'image horizontalement (flip autour de l'axe vertical).
 			 */
 			void FlipHorizontal() noexcept;
 
 			/**
+			 * @fn PremultiplyAlpha
 			 * @brief Pré-multiplie les canaux RGB par l'alpha.
 			 * Opération destructrice : ne s'applique qu'aux images NK_ImagePixelFormat_RGBA32.
 			 * Utile avant l'upload GPU pour le blending correct.
@@ -513,6 +547,7 @@ namespace nkentseu {
 			void PremultiplyAlpha() noexcept;
 
 			/**
+			 * @fn Convert
 			 * @brief Convertit l'image vers un nouveau format pixel.
 			 * Rend la nouvelle image PAR VALEUR ; *this n'est pas modifiée.
 			 * Si newFmt == mFormat, fait un clone pur.
@@ -523,6 +558,7 @@ namespace nkentseu {
 			NkImage Convert(NkImagePixelFormat newFmt) const noexcept;
 
 			/**
+			 * @fn Resize
 			 * @brief Redimensionne l'image à (nw × nh) pixels.
 			 * Rend la nouvelle image PAR VALEUR ; *this n'est pas modifiée.
 			 *
@@ -534,6 +570,7 @@ namespace nkentseu {
 			NkImage Resize(int32 nw, int32 nh, NkResizeFilter f = NkResizeFilter::NK_ResizeFilter_Bilinear) const noexcept;
 
 			/**
+			 * @fn ReduceHalf
 			 * @brief Reduit l'image d'un facteur EXACTEMENT 2 par moyenne de blocs 2x2.
 			 * Rend la nouvelle image PAR VALEUR ; *this n'est pas modifiee.
 			 *
@@ -554,6 +591,7 @@ namespace nkentseu {
 			NkImage ReduceHalf() const noexcept;
 
 			/**
+			 * @fn Blit
 			 * @brief Copie (blit) l'image `src` entière dans *this à la position (dstX, dstY).
 			 * Les deux images doivent avoir le même format pixel.
 			 * Les débordements sont clippés silencieusement.
@@ -565,6 +603,7 @@ namespace nkentseu {
 			void Blit(const NkImage &src, int32 dstX, int32 dstY) noexcept;
 
 			/**
+			 * @fn BlitRegion
 			 * @brief Copie (blit) une sous-région de `src` dans une sous-région de *this,
 			 * avec redimensionnement optionnel par interpolation bilinéaire.
 			 *
@@ -612,6 +651,7 @@ namespace nkentseu {
 							const math::NkIntRect &dstRegion) noexcept;
 
 			/**
+			 * @fn BlitRegion
 			 * @brief Copie une sous-région de `src` dans une sous-région de *this en choisissant le filtre de mise à l'échelle.
 			 *
 			 * Filtres honorés : NK_ResizeFilter_Nearest ; NK_ResizeFilter_Area (images 8 bits, moyenne pondérée par
@@ -628,6 +668,7 @@ namespace nkentseu {
 							NkResizeFilter filter) noexcept;
 
 			/**
+			 * @fn Crop
 			 * @brief Rend une sous-région comme nouvelle image, PAR VALEUR ; *this intacte.
 			 * Les coordonnées doivent être entièrement dans les bornes.
 			 *
@@ -642,6 +683,7 @@ namespace nkentseu {
 			// ── Copies ────────────────────────────────────────────────────────────────
 
 			/**
+			 * @fn Copy
 			 * @brief Clone profond, rendu PAR VALEUR : mêmes pixels, même format.
 			 * Ne touche pas à *this ; le clone est rendu PAR VALEUR.
 			 *
@@ -650,6 +692,7 @@ namespace nkentseu {
 			NkImage Copy() const noexcept;
 
 			/**
+			 * @fn Copy
 			 * @brief Copie une région de `src` dans *this à la position (dstX, dstY).
 			 * API instance — opère sur *this, ne fait aucune allocation.
 			 *
@@ -671,6 +714,7 @@ namespace nkentseu {
 					  bool clip = true) noexcept;
 
 			/**
+			 * @fn CopyTo
 			 * @brief Copie *this dans une image existante `dst` sans allocation.
 			 * Exige : même format ET mêmes dimensions.  Ne modifie pas dst en cas d'échec.
 			 *
@@ -680,6 +724,7 @@ namespace nkentseu {
 			bool CopyTo(NkImage &dst) const noexcept;
 
 			/**
+			 * @fn CopyAs
 			 * @brief Retourne un clone éventuellement converti vers `fmt`.
 			 * Si fmt == mFormat, équivalent à Copy() (pas de conversion inutile).
 			 * Ne touche pas à *this ; le clone est rendu PAR VALEUR.
@@ -692,6 +737,7 @@ namespace nkentseu {
 			// ── Accès aux métadonnées ─────────────────────────────────────────────────
 
 			/**
+			 * @fn Pixels
 			 * @brief Donne accès en écriture au premier octet des pixels (ligne 0, colonne 0).
 			 * @return Pointeur vers les pixels, ou nullptr si l'image est invalide. Il reste à l'image : ne pas le
 			 *         libérer ; il devient invalide après Unload(), un déplacement ou la destruction de l'image.
@@ -702,6 +748,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Pixels
 			 * @brief Donne accès en lecture au premier octet des pixels (ligne 0, colonne 0).
 			 * @return Pointeur vers les pixels, ou nullptr si l'image est invalide ; il reste à l'image.
 			 */
@@ -710,6 +757,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Width
 			 * @brief Donne la largeur de l'image.
 			 * @return La largeur en pixels ; 0 pour une image vide (construite par défaut ou après Unload()).
 			 */
@@ -718,6 +766,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Height
 			 * @brief Donne la hauteur de l'image.
 			 * @return La hauteur en pixels ; 0 pour une image vide (construite par défaut ou après Unload()).
 			 */
@@ -726,6 +775,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Channels
 			 * @brief Donne le nombre de canaux du format de pixel de l'image (voir ChannelsOf).
 			 * @return Le nombre de canaux, de 1 à 4 ; 0 si le format est inconnu.
 			 */
@@ -734,6 +784,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BytesPP
 			 * @brief Donne la taille d'un pixel de l'image en octets (voir BytesPerPixelOf).
 			 * @return La taille d'un pixel en octets ; 0 si le format est inconnu.
 			 */
@@ -742,6 +793,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Stride
 			 * @brief Donne le pas entre deux lignes de pixels, aligné sur 4 octets pour une image allouée par NKImage.
 			 * @return Le nombre d'octets entre le début d'une ligne et le début de la suivante.
 			 */
@@ -750,6 +802,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Format
 			 * @brief Donne le format de pixel de l'image en mémoire.
 			 * @return Le format de pixel ; NK_ImagePixelFormat_Unknown pour une image vide.
 			 */
@@ -758,6 +811,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SourceFormat
 			 * @brief Donne le format du fichier dont l'image a été décodée.
 			 * @return Le format de fichier d'origine ; NK_ImageFormat_Unknown si l'image n'a pas été chargée.
 			 */
@@ -774,6 +828,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsHDR
 			 * @brief Dit si le format de pixel est flottant (HDR : RGB96F ou RGBA128F).
 			 * @return true pour un format flottant 32 bits par canal.
 			 */
@@ -782,6 +837,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn TotalBytes
 			 * @brief Donne la taille totale du tampon de pixels (Stride() × Height()).
 			 * @return La taille en octets, bourrage de fin de ligne compris.
 			 */
@@ -790,6 +846,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RowPtr
 			 * @brief Donne le début de la ligne y, en tenant compte du pas entre lignes.
 			 * @param y Indice de ligne, de 0 (en haut) à Height() - 1. N'est PAS vérifié.
 			 * @return Pointeur vers le premier pixel de la ligne ; il reste à l'image.
@@ -799,6 +856,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn RowPtr
 			 * @brief Donne le début de la ligne y en lecture seule.
 			 * @param y Indice de ligne, de 0 (en haut) à Height() - 1. N'est PAS vérifié.
 			 * @return Pointeur constant vers le premier pixel de la ligne ; il reste à l'image.
@@ -813,6 +871,7 @@ namespace nkentseu {
 			//    (pas de blending) ; BlendPixel fait un src-over alpha.
 
 			/**
+			 * @fn SetPixel
 			 * @brief Écrit un pixel en remplaçant l'ancien (sans mélange) ; sans effet hors de l'image, sur une image
 			 * invalide ou HDR.
 			 * @param x Colonne en pixels.
@@ -835,6 +894,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetPixel
 			 * @brief Lit un pixel d'une image 8 bits.
 			 * @param x Colonne en pixels.
 			 * @param y Ligne en pixels (0 en haut).
@@ -854,6 +914,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn BlendPixel
 			 * @brief Mélange une couleur sur le pixel existant selon son alpha (« source par-dessus »).
 			 * @param x Colonne en pixels.
 			 * @param y Ligne en pixels (0 en haut).
@@ -874,6 +935,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Fill
 			 * @brief Remplit toute l'image avec une couleur (remplacement, sans mélange ; sans effet sur une image HDR).
 			 * @param c Couleur de remplissage.
 			 */
@@ -884,6 +946,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawHLine
 			 * @brief Trace une ligne horizontale de x0 à x1 inclus à la ligne y (les pixels hors image sont ignorés).
 			 * @param x0 Première colonne (l'ordre de x0 et x1 est indifférent).
 			 * @param x1 Dernière colonne, incluse.
@@ -901,6 +964,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawVLine
 			 * @brief Trace une ligne verticale de y0 à y1 inclus à la colonne x (les pixels hors image sont ignorés).
 			 * @param x Colonne en pixels.
 			 * @param y0 Première ligne (l'ordre de y0 et y1 est indifférent).
@@ -918,6 +982,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawLine
 			 * @brief Trace un segment entre deux points, extrémités comprises (algorithme de Bresenham, sans lissage).
 			 * @param x0 Colonne du premier point.
 			 * @param y0 Ligne du premier point.
@@ -948,6 +1013,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawRect
 			 * @brief Trace le contour d'un rectangle, épais d'un pixel ; rien si w ou h n'est pas positif.
 			 * @param x Colonne du coin supérieur gauche.
 			 * @param y Ligne du coin supérieur gauche.
@@ -965,6 +1031,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillRect
 			 * @brief Remplit un rectangle ; la partie hors image est ignorée.
 			 * @param x Colonne du coin supérieur gauche.
 			 * @param y Ligne du coin supérieur gauche.
@@ -978,6 +1045,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawCircle
 			 * @brief Trace le contour d'un cercle (algorithme du point milieu) ; rien si r est négatif.
 			 * @param cx Colonne du centre.
 			 * @param cy Ligne du centre.
@@ -1008,6 +1076,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillCircle
 			 * @brief Remplit un disque, ligne par ligne ; rien si r est négatif.
 			 * @param cx Colonne du centre.
 			 * @param cy Ligne du centre.
@@ -1024,6 +1093,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn DrawEllipse
 			 * @brief Trace le contour d'une ellipse alignée sur les axes, par une suite de segments ; rien si rx ou ry
 			 * n'est pas positif.
 			 * @param cx Colonne du centre.
@@ -1048,6 +1118,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FillEllipse
 			 * @brief Remplit une ellipse alignée sur les axes, ligne par ligne ; rien si rx ou ry n'est pas positif.
 			 * @param cx Colonne du centre.
 			 * @param cy Ligne du centre.
@@ -1081,6 +1152,7 @@ namespace nkentseu {
 			// ── Fabriques bas niveau (usage interne / codecs) ─────────────────────────
 
 			/**
+			 * @fn Alloc
 			 * @brief Alloue une image vide (pixels zeroed) de dimensions (w × h) et de format fmt.
 			 * Utilisé par les codecs pour construire leur résultat.
 			 * Le résultat est rendu par valeur et se détruit tout seul.
@@ -1093,6 +1165,7 @@ namespace nkentseu {
 			static NkImage Alloc(int32 w, int32 h, NkImagePixelFormat fmt) noexcept;
 
 			/**
+			 * @fn Wrap
 			 * @brief Crée une vue non-owning sur un buffer pixel externe.
 			 * Le buffer n'est PAS libéré par le destructeur (vue non-owning).
 			 * L'appelant reste responsable de la durée de vie du buffer.
@@ -1108,6 +1181,7 @@ namespace nkentseu {
 			static NkImage Wrap(uint8 *pixels, int32 w, int32 h, NkImagePixelFormat fmt, int32 stride = 0) noexcept;
 
 			/**
+			 * @fn ConvertToTexture
 			 * @brief Tone-mapping d'une image HDR (RGB96F/RGBA128F) vers RGBA32 LDR.
 			 * Applique : pixel_ldr = pow(clamp(pixel_hdr * exposure), 1/gamma) * 255.
 			 *
@@ -1213,6 +1287,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
+	 * @class NkImageStream
 	 * @brief Tampon binaire de lecture ou d'écriture utilisé par les codecs d'images.
 	 *
 	 * MODE LECTURE :
@@ -1259,42 +1334,50 @@ namespace nkentseu {
 			// ── Lecture ───────────────────────────────────────────────────────────────
 
 			/**
+			 * @fn ReadU8
 			 * @brief Lit un octet non signé et avance le curseur.
 			 * @return L'octet lu ; 0 en fin de tampon, avec l'erreur levée (HasError()).
 			 */
 			uint8 ReadU8() noexcept;
 			/**
+			 * @fn ReadU16BE
 			 * @brief Lit un entier non signé de 2 octets, octet fort en premier (big-endian).
 			 * @return La valeur lue ; 0 si le tampon est trop court, avec l'erreur levée.
 			 */
 			uint16 ReadU16BE() noexcept;
 			/**
+			 * @fn ReadU16LE
 			 * @brief Lit un entier non signé de 2 octets, octet faible en premier (little-endian).
 			 * @return La valeur lue ; 0 si le tampon est trop court, avec l'erreur levée.
 			 */
 			uint16 ReadU16LE() noexcept;
 			/**
+			 * @fn ReadU32BE
 			 * @brief Lit un entier non signé de 4 octets, octet fort en premier (big-endian).
 			 * @return La valeur lue ; 0 si le tampon est trop court, avec l'erreur levée.
 			 */
 			uint32 ReadU32BE() noexcept;
 			/**
+			 * @fn ReadU32LE
 			 * @brief Lit un entier non signé de 4 octets, octet faible en premier (little-endian).
 			 * @return La valeur lue ; 0 si le tampon est trop court, avec l'erreur levée.
 			 */
 			uint32 ReadU32LE() noexcept;
 			/**
+			 * @fn ReadI16BE
 			 * @brief Lit un entier signé de 2 octets, octet fort en premier (big-endian).
 			 * @return La valeur lue ; 0 si le tampon est trop court, avec l'erreur levée.
 			 */
 			int16 ReadI16BE() noexcept;
 			/**
+			 * @fn ReadI32LE
 			 * @brief Lit un entier signé de 4 octets, octet faible en premier (little-endian).
 			 * @return La valeur lue ; 0 si le tampon est trop court, avec l'erreur levée.
 			 */
 			int32 ReadI32LE() noexcept;
 
 			/**
+			 * @fn ReadBytes
 			 * @brief Copie `n` octets du tampon vers `dst` et avance le curseur d'autant.
 			 * @param dst Destination d'au moins `n` octets, ou nullptr pour seulement avancer le curseur.
 			 * @param n Nombre d'octets demandés.
@@ -1303,12 +1386,14 @@ namespace nkentseu {
 			usize ReadBytes(uint8 *dst, usize n) noexcept;
 
 			/**
+			 * @fn Skip
 			 * @brief Avance le curseur de `n` octets sans rien copier.
 			 * @param n Nombre d'octets à sauter ; au-delà de la fin, le curseur se place à la fin et l'erreur est levée.
 			 */
 			void Skip(usize n) noexcept;
 
 			/**
+			 * @fn Seek
 			 * @brief Place le curseur à une position absolue depuis le début du tampon.
 			 * @param pos Position en octets ; au-delà de la taille, le curseur se place à la fin et l'erreur est levée.
 			 */
@@ -1317,6 +1402,7 @@ namespace nkentseu {
 			// ── Accesseurs lecture ────────────────────────────────────────────────────
 
 			/**
+			 * @fn Tell
 			 * @brief Donne la position du curseur de lecture.
 			 * @return La position en octets depuis le début du tampon.
 			 */
@@ -1325,6 +1411,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Size
 			 * @brief Donne la taille du tampon de lecture.
 			 * @return La taille en octets (0 pour un flux d'écriture).
 			 */
@@ -1333,6 +1420,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IsEOF
 			 * @brief Dit si le curseur de lecture a atteint la fin du tampon.
 			 * @return true quand il ne reste plus d'octet à lire.
 			 */
@@ -1341,6 +1429,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasBytes
 			 * @brief Dit s'il reste au moins `n` octets à lire après le curseur.
 			 * @param n Nombre d'octets voulus.
 			 * @return true si la lecture de `n` octets ne dépasserait pas la fin.
@@ -1350,6 +1439,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HasError
 			 * @brief Dit si une lecture, un saut ou un placement a dépassé la fin du tampon.
 			 * @return true dès qu'un dépassement a eu lieu ; l'erreur ne se remet jamais à false.
 			 */
@@ -1358,6 +1448,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Ptr
 			 * @brief Pointeur vers la position de lecture courante.
 			 * @return Adresse de l'octet sous le curseur, dans le tampon de l'appelant (non possédé par le flux).
 			 */
@@ -1368,42 +1459,49 @@ namespace nkentseu {
 			// ── Écriture ──────────────────────────────────────────────────────────────
 
 			/**
+			 * @fn WriteU8
 			 * @brief Ajoute un octet à la fin du tampon d'écriture.
 			 * @param v Octet à écrire.
 			 * @return false si le tampon n'a pas pu grandir (mémoire), true sinon.
 			 */
 			bool WriteU8(uint8 v) noexcept;
 			/**
+			 * @fn WriteU16BE
 			 * @brief Ajoute un entier de 2 octets, octet fort en premier (big-endian).
 			 * @param v Valeur à écrire.
 			 * @return false si le tampon n'a pas pu grandir (mémoire), true sinon.
 			 */
 			bool WriteU16BE(uint16 v) noexcept;
 			/**
+			 * @fn WriteU16LE
 			 * @brief Ajoute un entier de 2 octets, octet faible en premier (little-endian).
 			 * @param v Valeur à écrire.
 			 * @return false si le tampon n'a pas pu grandir (mémoire), true sinon.
 			 */
 			bool WriteU16LE(uint16 v) noexcept;
 			/**
+			 * @fn WriteU32BE
 			 * @brief Ajoute un entier de 4 octets, octet fort en premier (big-endian).
 			 * @param v Valeur à écrire.
 			 * @return false si le tampon n'a pas pu grandir (mémoire), true sinon.
 			 */
 			bool WriteU32BE(uint32 v) noexcept;
 			/**
+			 * @fn WriteU32LE
 			 * @brief Ajoute un entier de 4 octets, octet faible en premier (little-endian).
 			 * @param v Valeur à écrire.
 			 * @return false si le tampon n'a pas pu grandir (mémoire), true sinon.
 			 */
 			bool WriteU32LE(uint32 v) noexcept;
 			/**
+			 * @fn WriteI32LE
 			 * @brief Ajoute un entier signé de 4 octets, octet faible en premier (little-endian).
 			 * @param v Valeur à écrire.
 			 * @return false si le tampon n'a pas pu grandir (mémoire), true sinon.
 			 */
 			bool WriteI32LE(int32 v) noexcept;
 			/**
+			 * @fn WriteBytes
 			 * @brief Ajoute `n` octets à la fin du tampon d'écriture.
 			 * @param src Octets à copier (au moins `n`), lus pendant l'appel seulement.
 			 * @param n Nombre d'octets.
@@ -1412,6 +1510,7 @@ namespace nkentseu {
 			bool WriteBytes(const uint8 *src, usize n) noexcept;
 
 			/**
+			 * @fn TakeBuffer
 			 * @brief Transfère la propriété du buffer d'écriture vers l'appelant.
 			 * Après l'appel, le stream ne possède plus le buffer (mWrBuf=null).
 			 * L'appelant DOIT libérer outData avec NkFree.
@@ -1432,6 +1531,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WriteSize
 			 * @brief Taille actuelle du buffer d'écriture en octets.
 			 * @return Le nombre d'octets écrits depuis la création du flux ou le dernier TakeBuffer().
 			 */
@@ -1464,6 +1564,7 @@ namespace nkentseu {
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
+	 * @class NkDeflate
 	 * @brief Décompression DEFLATE (RFC 1951) et zlib (RFC 1950), et compression zlib RÉELLE (un bloc Huffman FIXE,
 	 * BTYPE=01, + LZ77), pour lire et écrire des PNG valides.
 	 *
@@ -1475,6 +1576,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkDeflate {
 		public:
 			/**
+			 * @fn Decompress
 			 * @brief Décompresse un flux zlib RFC 1950 (en-tête CMF/FLG lu ; la somme Adler-32 de fin n'est pas vérifiée).
 			 * Utilisé pour décoder les blocs IDAT des PNG.
 			 *
@@ -1488,6 +1590,7 @@ namespace nkentseu {
 			static bool Decompress(const uint8 *in, usize inSz, uint8 *out, usize outCap, usize &written) noexcept;
 
 			/**
+			 * @fn DecompressRaw
 			 * @brief Décompresse un flux DEFLATE brut RFC 1951 (sans en-tête zlib ni checksum).
 			 * Utilisé pour les formats qui embarquent du DEFLATE brut (ex: ZIP, gzip).
 			 * @param in      Données compressées, lues pendant l'appel seulement.
@@ -1500,6 +1603,7 @@ namespace nkentseu {
 			static bool DecompressRaw(const uint8 *in, usize inSz, uint8 *out, usize outCap, usize &written) noexcept;
 
 			/**
+			 * @fn Compress
 			 * @brief Compresse les données en zlib RFC 1950, par UN bloc Huffman FIXE
 			 * (BTYPE=01) + LZ77. Produit un flux zlib valide lisible par tout
 			 * décompresseur standard, et il COMPRESSE VRAIMENT — la description

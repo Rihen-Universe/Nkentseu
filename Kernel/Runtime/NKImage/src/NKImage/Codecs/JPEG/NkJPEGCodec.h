@@ -11,6 +11,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkJPEGDecodeOptions
 	 * @brief Ce que l'appelant de DecodeEx choisit. (15/12/2026, décision de Rodolf : une correction est un choix.)
 	 */
 	struct NkJPEGDecodeOptions {
@@ -19,6 +20,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkJPEGDecodeReport
 	 * @brief Ce que DecodeEx a trouvé dans le fichier. Les lignes sont celles du FICHIER, avant tout redressement.
 	 */
 	struct NkJPEGDecodeReport {
@@ -36,6 +38,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkJPEGCodec
 	 * @brief Codec JPEG : décodage baseline et progressif, encodage baseline, en mémoire.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent décoder ou encoder en même temps.
@@ -43,6 +46,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkJPEGCodec {
 		public:
 			/**
+			 * @fn DecodeEx
 			 * @brief Décode TOUT CE QUI SE LIT, et dit l'état du fichier dans `report`.
 			 *        Un fichier abîmé rend la partie lue ; le reste est noir (baseline) ou flou (progressif).
 			 *        Image INVALIDE si rien n'est lisible (en-tête faux, tables absentes, mémoire).
@@ -58,6 +62,7 @@ namespace nkentseu {
 									NkJPEGDecodeReport *report = nullptr) noexcept;
 
 			/**
+			 * @fn Decode
 			 * @brief Décode un buffer JPEG en mémoire.
 			 * @param data  Pointeur vers les données brutes du fichier JPEG.
 			 * @param size  Taille en octets.
@@ -72,6 +77,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief Encode une NkImage en JPEG vers un buffer mémoire.
 			 * @param img      Image source. Convertie en RGB24 ou Gray8 si nécessaire.
 			 * @param out      Buffer de sortie alloué via l'allocateur NKMemory

@@ -11,12 +11,14 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkPPMCodec
 	 * @brief Codec Netpbm (PBM, PGM, PPM) : lecture des variantes P1 à P6 en mémoire,
 	 *        écriture binaire P5 ou P6 dans un fichier.
 	 */
 	class NKENTSEU_IMAGE_API NkPPMCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un fichier Netpbm (PBM, PGM ou PPM, variantes P1 à P6) en mémoire.
 			 * P1/P4 : bitmap noir/blanc → NK_ImagePixelFormat_Gray_8
 			 * P2/P5 : grayscale → NK_ImagePixelFormat_Gray_8
@@ -28,6 +30,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief Écrit une image en Netpbm binaire dans un fichier : PGM (P5) pour une image grise, PPM (P6) sinon.
 			 * @param img Image à écrire.
 			 * @param path Chemin du fichier de sortie (remplacé s'il existe).

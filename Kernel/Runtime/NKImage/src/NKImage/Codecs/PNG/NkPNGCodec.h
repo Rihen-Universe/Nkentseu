@@ -11,6 +11,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkPNGCodec
 	 * @brief Codec PNG (RFC 2083) : lecture et écriture en mémoire.
 	 * @note La table CRC du PNG (gCRC, gCRCOk dans NkPNGCodec.cpp) est remplie à la première
 	 *       utilisation, sans verrou : fais un premier appel depuis un seul fil avant de
@@ -19,6 +20,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkPNGCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un buffer PNG en mémoire.
 			 * @param data  Pointeur vers les données brutes du fichier PNG.
 			 * @param size  Taille en octets.
@@ -28,6 +30,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief Encode une NkImage en PNG vers un buffer mémoire.
 			 * @param img     Image source (tout format de pixel entier).
 			 * @param out     Buffer de sortie alloué via l'allocateur NKMemory

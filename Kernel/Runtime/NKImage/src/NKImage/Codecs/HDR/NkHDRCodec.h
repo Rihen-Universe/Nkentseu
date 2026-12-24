@@ -25,6 +25,7 @@ namespace nkentseu {
 	// };
 
 	/**
+	 * @class NkHDRCodec
 	 * @brief Codec Radiance HDR (RGBE) : décodage, encodage en fichier ou en mémoire, et passage en 8 bits.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
@@ -32,6 +33,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkHDRCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un fichier HDR en NkImage RGB96F (float32).
 			 * @param data Contenu complet du fichier, lu pendant l'appel seulement.
 			 * @param size Taille de `data` en octets.
@@ -39,6 +41,7 @@ namespace nkentseu {
 			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 			/**
+			 * @fn Encode
 			 * @brief Écrit l'image dans un fichier .hdr avec RLE compressé.
 			 * @param img Image à écrire (encodée par EncodeToMemory).
 			 * @param path Chemin du fichier de sortie (remplacé s'il existe).
@@ -46,6 +49,7 @@ namespace nkentseu {
 			 */
 			static bool Encode(const NkImage &img, const char *path) noexcept;
 			/**
+			 * @fn EncodeToMemory
 			 * @brief Encode en mémoire. `out` est alloué via l'allocateur NKMemory
 			 * (nkentseu::memory::NkAlloc) ; l'appelant DOIT le libérer avec
 			 * `nkentseu::memory::NkFree(out)`. NE PAS utiliser `std::free` :
@@ -59,6 +63,7 @@ namespace nkentseu {
 			static bool EncodeToMemory(const NkImage &img, uint8 *&out, usize &outSize) noexcept;
 
 			/**
+			 * @fn ConvertToTexture
 			 * @brief Convertit une image HDR (RGB96F) en texture RGBA8 avec tone mapping.
 			 * @param hdrImage   Image HDR valide au format NK_ImagePixelFormat_RGB96_F.
 			 * @param exposure   Facteur d’exposition supplémentaire (optionnel, défaut = 1.0).

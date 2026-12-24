@@ -40,6 +40,7 @@ namespace nkentseu {
 	namespace media {
 
 		/**
+		 * @struct NkVp8FrameTag
 		 * @brief En-tête NON compressé d'une image VP8 (§9.1) : 3 octets communs, et 7 de plus
 		 *        pour une image clé.
 		 * @note Convention RFC : le bit 0 du « frame tag » vaut 0 pour une image CLÉ (inversé
@@ -59,6 +60,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8ParseFrameTag
 		 * @brief Lit le « frame tag » (en-tête non compressé) au début de CHAQUE image VP8.
 		 * @param data Octets de l'image VP8, à partir de son premier octet (non possédés).
 		 * @param size Nombre d'octets lisibles dans data.
@@ -95,6 +97,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @struct NkVp8FrameContext
 		 * @brief Probabilités « courantes » du décodage (§9.7 et §16, d'après entropymode.c et
 		 *        entropymv.c) : état PERSISTANT d'une image à l'autre.
 		 * @note Remis aux tables par défaut sur CHAQUE image clé (NkVp8ResetFrameContext) ;
@@ -113,6 +116,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8ResetFrameContext
 		 * @brief Remet les probabilités aux tables par défaut de la RFC 6386.
 		 * @param fc Contexte à réinitialiser, entièrement réécrit.
 		 * @note NkVp8ParseCompressedHeader l'appelle déjà lui-même sur chaque image clé.
@@ -120,6 +124,7 @@ namespace nkentseu {
 		void NkVp8ResetFrameContext(NkVp8FrameContext &fc);
 
 		/**
+		 * @struct NkVp8Segmentation
 		 * @brief État de segmentation (§9.3), persistant d'une image à l'autre.
 		 * @note Seuls les champs mis à jour par l'image courante changent (voir
 		 *       updateMbSegmentationData et updateMbSegmentationMap dans NkVp8FrameHeader).
@@ -131,6 +136,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVp8LoopFilterDeltas
 		 * @brief Écarts du filtre de boucle par image de référence et par mode (§9.4),
 		 *        persistants d'une image à l'autre.
 		 */
@@ -140,6 +146,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVp8FrameHeader
 		 * @brief Champs TRANSITOIRES de l'en-tête compressé d'UNE image (§9.2 à §9.11).
 		 * @note Ils ne persistent pas tels quels : certains, comme les écarts de quantification,
 		 *       repartent de zéro à chaque image puisqu'ils sont eux-mêmes lus dans l'en-tête.
@@ -180,6 +187,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8ParseCompressedHeader
 		 * @brief Lit l'en-tête compressé COMPLET (§9.2 à §9.11, tout ce qui précède le premier
 		 *        macrobloc) : segmentation, filtre de boucle, partitions, quantification,
 		 *        rafraîchissement, probabilités des jetons, saut de coefficients et, pour une
@@ -203,6 +211,7 @@ namespace nkentseu {
 
 		// ── Modes de prédiction (§8.2, §11) ──────────────────────────────────────────
 		/**
+		 * @enum (anonyme : constantes des modes de prédiction VP8)
 		 * @brief Constantes des modes de prédiction (§8.2, §11) : modes de macrobloc intra et
 		 *        inter, images de référence, et modes des sous-blocs 4×4.
 		 * @note Ces valeurs sont NORMATIVES : elles INDEXENT directement les tables de
@@ -244,6 +253,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVp8Mv
 		 * @brief Vecteur de mouvement : row est la composante verticale, col l'horizontale.
 		 * @note VP8 code TOUT en unités de 1/8 de pixel : les composantes décodées (§17) sont
 		 *       multipliées par 2, donc de fait au quart de pixel pour la luminance.
@@ -251,11 +261,13 @@ namespace nkentseu {
 		struct NkVp8Mv {
 				int16 row = 0, col = 0;
 				/**
+				 * @fn IsZero
 				 * @brief Dit si le vecteur est nul.
 				 * @return true si row et col valent 0.
 				 */
 				bool IsZero() const { return row == 0 && col == 0; }
 				/**
+				 * @fn Same
 				 * @brief Compare deux vecteurs composante par composante.
 				 * @param o Vecteur à comparer.
 				 * @return true si row et col sont égaux dans les deux vecteurs.
@@ -264,6 +276,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVp8MbModeInfo
 		 * @brief Modes d'UN macrobloc : intra seulement sur une image clé ; intra OU inter, avec
 		 *        vecteurs de mouvement, sur une image non clé.
 		 */
@@ -295,6 +308,7 @@ namespace nkentseu {
 		// AU-DESSUS, mode du sous-bloc À GAUCHE) qui traverse les frontières de macrobloc —
 		// d'où la nécessité de garder tout le tableau, pas seulement le MB courant.
 		/**
+		 * @fn NkVp8DecodeKeyFrameModes
 		 * @brief Décode les modes de TOUS les macroblocs d'une image CLÉ depuis la 1ère
 		 *        partition (§11.3).
 		 * @param bd Décodeur booléen laissé par NkVp8ParseCompressedHeader, juste avant le
@@ -314,6 +328,7 @@ namespace nkentseu {
 
 		// ── Résidus / coefficients (§13) ─────────────────────────────────────────────
 		/**
+		 * @struct NkVp8EntropyContext
 		 * @brief Contexte d'entropie d'UN macrobloc : 4 (Y) + 2 (U) + 2 (V) + 1 (Y2) = 9
 		 *        entrées, chacune à 0 ou 1 selon que le bloc 4×4 correspondant avait des
 		 *        coefficients.
@@ -326,6 +341,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVp8MbCoeffs
 		 * @brief Coefficients quantifiés d'un macrobloc : 25 blocs 4×4 (0 à 15 = Y, 16 à 19 = U,
 		 *        20 à 23 = V, 24 = Y2).
 		 * @note Le bloc Y2 porte les DC des 16 blocs Y, transformés par WHT ; il n'existe que si
@@ -338,6 +354,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8DecodeMbTokens
 		 * @brief Décode les coefficients d'UN macrobloc depuis une partition de jetons (§13.3).
 		 * @param bd Décodeur booléen de la partition de jetons de cette ligne de macroblocs.
 		 * @param fc Probabilités courantes (coefProbs).
@@ -353,6 +370,7 @@ namespace nkentseu {
 								   NkVp8MbCoeffs &out);
 
 		/**
+		 * @fn NkVp8ResetMbTokenContext
 		 * @brief Remet à zéro le contexte d'un macrobloc SAUTÉ (mb_skip_coeff, §13.1).
 		 * @param isBPred true si le macrobloc est en B_PRED.
 		 * @param above Contexte du dessus de la colonne, modifié EN PLACE.
@@ -365,6 +383,7 @@ namespace nkentseu {
 									   NkVp8EntropyContext &left);
 
 		/**
+		 * @struct NkVp8ResidualStats
 		 * @brief Statistiques de validation du décodage des résidus d'une image complète.
 		 */
 		struct NkVp8ResidualStats {
@@ -377,6 +396,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8DecodeKeyFrameResiduals
 		 * @brief Parcourt tous les macroblocs d'une image clé et décode leurs résidus, pour
 		 *        valider une partition de jetons et en tirer des statistiques.
 		 * @param bd Décodeur booléen de la partition de jetons (distincte de la 1ère partition,
@@ -397,6 +417,7 @@ namespace nkentseu {
 
 		// ── Reconstruction (§14 déquantification, §14.3-14.4 transformées, §12 intra) ──
 		/**
+		 * @struct NkVp8Image
 		 * @brief Image reconstruite en YUV 4:2:0, plans AVEC BORDURE (1 pixel à gauche, 1 ligne
 		 *        au-dessus, et une marge à droite).
 		 * @note La bordure porte les valeurs normatives 127 (ligne du dessus) et 129 (colonne de
@@ -413,12 +434,14 @@ namespace nkentseu {
 				int32 yOrigin = 0, uvOrigin = 0; // décalage du pixel (0,0) dans le vecteur
 
 				/**
+				 * @fn Y
 				 * @brief Accès en écriture au plan de luminance.
 				 * @return Pointeur sur le pixel Y (0, 0), dans la bordure non comprise ; il reste
 				 *         valable tant que y n'est pas redimensionné.
 				 */
 				uint8 *Y() { return y.Data() + yOrigin; }
 				/**
+				 * @fn U
 				 * @brief Accès en écriture au plan de chrominance U (moitié de largeur et de
 				 *        hauteur).
 				 * @return Pointeur sur le pixel U (0, 0) ; valable tant que u n'est pas
@@ -426,6 +449,7 @@ namespace nkentseu {
 				 */
 				uint8 *U() { return u.Data() + uvOrigin; }
 				/**
+				 * @fn V
 				 * @brief Accès en écriture au plan de chrominance V (moitié de largeur et de
 				 *        hauteur).
 				 * @return Pointeur sur le pixel V (0, 0) ; valable tant que v n'est pas
@@ -433,16 +457,19 @@ namespace nkentseu {
 				 */
 				uint8 *V() { return v.Data() + uvOrigin; }
 				/**
+				 * @fn Y
 				 * @brief Accès en lecture au plan de luminance.
 				 * @return Pointeur sur le pixel Y (0, 0).
 				 */
 				const uint8 *Y() const { return y.Data() + yOrigin; }
 				/**
+				 * @fn U
 				 * @brief Accès en lecture au plan de chrominance U.
 				 * @return Pointeur sur le pixel U (0, 0).
 				 */
 				const uint8 *U() const { return u.Data() + uvOrigin; }
 				/**
+				 * @fn V
 				 * @brief Accès en lecture au plan de chrominance V.
 				 * @return Pointeur sur le pixel V (0, 0).
 				 */
@@ -450,6 +477,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkVp8Dequant
 		 * @brief Facteurs de déquantification d'un macrobloc (§14.1) : un facteur DC ([0]) et un
 		 *        facteur AC ([1]) pour chaque type de plan (Y1, Y2, UV).
 		 */
@@ -460,6 +488,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8ComputeDequant
 		 * @brief Calcule les facteurs de déquantification à partir d'un indice de quantification
 		 *        et des écarts lus dans l'en-tête.
 		 * @param hdr En-tête de l'image (y1dcDeltaQ, y2dcDeltaQ, y2acDeltaQ, uvdcDeltaQ,
@@ -472,6 +501,7 @@ namespace nkentseu {
 		void NkVp8ComputeDequant(const NkVp8FrameHeader &hdr, int32 qIndex, NkVp8Dequant &out);
 
 		/**
+		 * @fn NkVp8ReconstructKeyFrame
 		 * @brief Décode une image CLÉ complète en pixels, avec une seule partition de jetons et
 		 *        sans segmentation.
 		 * @param tokenBd Décodeur booléen de l'unique partition de jetons.
@@ -495,6 +525,7 @@ namespace nkentseu {
 									   int32 height, NkVp8Image &out);
 
 		/**
+		 * @fn NkVp8ReconstructKeyFrame
 		 * @brief Décode une image CLÉ complète en pixels, avec segmentation et plusieurs
 		 *        partitions de jetons (ajout du 12/12/2026).
 		 * @param tokenBds Tableau des décodeurs booléens, un par partition de jetons : la ligne
@@ -523,6 +554,7 @@ namespace nkentseu {
 									   int32 height, NkVp8Image &out);
 
 		/**
+		 * @fn NkVp8DecodeStillImage
 		 * @brief Décode une image CLÉ seule, d'un bout à l'autre : c'est le contenu du morceau
 		 *        « VP8 » d'un fichier WebP (ajout du 12/12/2026).
 		 * @param data Octets de l'image VP8 (non possédés, lus seulement).
@@ -538,6 +570,7 @@ namespace nkentseu {
 
 		// ── Décodeur complet multi-images (clé + inter) ──────────────────────────────
 		/**
+		 * @struct NkVp8DecoderState
 		 * @brief État persistant d'un flux VP8 d'une image à l'autre : probabilités (avec le
 		 *        repli refresh_entropy_probs == 0), segmentation, filtre, et les TROIS tampons
 		 *        de référence (last, golden, altref).
@@ -557,6 +590,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkVp8DecodeFrame
 		 * @brief Décode UNE image d'un flux (clé ou inter) et met à jour l'état.
 		 * @param st État du flux : tampons de référence et probabilités, mis à jour.
 		 * @param data Octets de l'image VP8 (non possédés, lus seulement).

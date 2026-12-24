@@ -11,6 +11,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkBMPCodec
 	 * @brief Codec BMP (Windows Bitmap) : décodage et encodage en mémoire.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
@@ -18,6 +19,7 @@ namespace nkentseu {
 	class NKENTSEU_IMAGE_API NkBMPCodec {
 		public:
 			/**
+			 * @fn Decode
 			 * @brief Décode un buffer BMP en mémoire.
 			 * Headers supportés : BITMAPCOREHEADER (12), BITMAPINFOHEADER (40),
 			 * BITMAPV4HEADER (108), BITMAPV5HEADER (124).
@@ -30,6 +32,7 @@ namespace nkentseu {
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
 			/**
+			 * @fn Encode
 			 * @brief Encode une NkImage en BMP vers un buffer mémoire.
 			 * Format de sortie : 24 bpp (RGB) ou 32 bpp (RGBA) avec BITMAPV4HEADER.
 			 * @param img Image à encoder.

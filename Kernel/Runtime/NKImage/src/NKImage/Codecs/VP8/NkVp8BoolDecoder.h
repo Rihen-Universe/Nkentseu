@@ -42,6 +42,7 @@ namespace nkentseu {
 		// Convention RFC : les tables sont des tableaux de int8, deux entrées par nœud
 		// (branche 0 / branche 1).
 		/**
+		 * @struct NkVp8BoolDecoder
 		 * @brief Décodeur booléen VP8 (RFC 6386 § 7.3) : décodeur arithmétique binaire à probabilité explicite, qui lit
 		 * tout le flux VP8 (en-têtes, modes, vecteurs, coefficients).
 		 *
@@ -71,6 +72,7 @@ namespace nkentseu {
 				int32 overreadBytes = 0;
 
 				/**
+				 * @fn NextByte
 				 * @brief Lit l'octet suivant du tampon.
 				 * @return L'octet lu ; 0 au-delà de la fin (comportement standard), en comptant le dépassement dans
 				 *         overreadBytes.
@@ -83,6 +85,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Init
 				 * @brief Place le décodeur au début d'une partition et précharge ses deux premiers octets.
 				 * @param d Début de la partition, non copiée.
 				 * @param n Taille de la partition en octets.
@@ -99,6 +102,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetBool
 				 * @brief Décode UN bit sachant P(bit = 0) = probability / 256 (§ 7.3 bool_get).
 				 * @param probability Probabilité du zéro, de 0 à 255, en 256es.
 				 * @return Le bit décodé, 0 ou 1.
@@ -127,6 +131,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFlag
 				 * @brief Décode un bit non biaisé (probabilité 1/2) : les indicateurs simples de l'en-tête.
 				 * @return Le bit décodé, 0 ou 1.
 				 */
@@ -135,6 +140,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetLiteral
 				 * @brief Décode L(n) : n bits non biaisés, poids fort en premier (§ 9.1, littéraux d'en-tête).
 				 * @param n Nombre de bits, de 0 à 32.
 				 * @return La valeur non signée lue.
@@ -147,6 +153,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSignedLiteral
 				 * @brief Décode un littéral signé : magnitude sur n bits PUIS un bit de signe (1 = négatif).
 				 *
 				 * Convention utilisée pour delta_q, les ajustements de segmentation, etc.
@@ -159,6 +166,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFlagged
 				 * @brief Décode une valeur optionnelle : un bit de présence PUIS, s'il vaut 1, la valeur sur n bits.
 				 *
 				 * Motif très fréquent dans l'en-tête (probabilités mises à jour « si et seulement si » un bit précède).
@@ -175,6 +183,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetTree
 				 * @brief Décode un symbole en descendant un arbre binaire de probabilités (§ 8.2).
 				 * @param tree Paires (branche 0, branche 1) : une valeur > 0 est l'indice du nœud suivant, une valeur <= 0
 				 *        est une feuille dont le symbole vaut -valeur.
@@ -190,6 +199,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetOptionalSignedLiteral
 				 * @brief Décode le motif « présence puis valeur signée » : 1 bit de présence, puis magnitude sur n bits
 				 * et signe.
 				 *
@@ -206,6 +216,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Eof
 				 * @brief Dit, de façon approchée, si la partition est épuisée.
 				 * @return true quand tous les octets ont été chargés et qu'aucun bit n'attend dans l'accumulateur ; pour
 				 *         savoir si la lecture a DÉPASSÉ la fin, lire overreadBytes.
