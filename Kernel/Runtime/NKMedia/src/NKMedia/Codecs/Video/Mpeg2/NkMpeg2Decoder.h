@@ -1,26 +1,20 @@
 // =============================================================================
-// NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.h
-// -----------------------------------------------------------------------------
-// Décodeur MPEG-2 Video (ISO/IEC 13818-2) FROM-SCRATCH (sans ffmpeg). Extension
-// directe du chemin MPEG-1 déjà présent (mêmes start codes, mêmes VLC de base,
-// même IDCT/motion) enrichie des spécificités MPEG-2 : sequence_extension,
-// picture_coding_extension, précision DC intra, quantification linéaire/non-linéaire
-// (quantiser_scale = 2*code en linéaire), matrices intra/non-intra, table VLC
-// alternative des coefficients (B-15, intra_vlc_format), balayage alternatif,
-// reconstruction I/P/B avec DPB (forward + backward pour les B), demi-pel bilinéaire.
-//
-// Périmètre actuel : Main Profile, images FRAME progressives ET entrelacées —
-// prédiction de champ (frame_motion_type=field, motion_vertical_field_select,
-// prédicteur vertical PMV/2 §7.6.3.1), DCT de champ (dct_type=1, blocs luma par
-// champ §6.3.17.1), balayage alternatif (Figure 7-3) et Table B-15
-// (intra_vlc_format=1) — le tout validé BIT-EXACT vs ffmpeg (flux
-// -flags +ildct+ilme / -alternate_scan 1 / -intra_vlc 1, 2026-07-28). Restent
-// refusés proprement : FIELD PICTURES (picture_structure != Frame — jamais émis
-// par l'encodeur mpeg2video de ffmpeg), dual-prime, et le chemin entrelacé en
-// chroma != 4:2:0. Zero-STL, namespace nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkMpeg2Decoder.h
+ * @brief Décodeur MPEG-2 Video (ISO/IEC 13818-2) écrit de zéro, sans ffmpeg.
+ * @ingroup MediaModule
+ * @note Extension du chemin MPEG-1 (mêmes codes de départ, VLC de base, IDCT et mouvement) avec ce qui est propre au
+ *       MPEG-2 : sequence_extension, picture_coding_extension, précision DC intra, quantification linéaire et non
+ *       linéaire, matrices intra et non intra, table B-15 (intra_vlc_format), balayage alternatif, images I, P et B
+ *       avec tampon d'images, demi-pixel bilinéaire. Périmètre : Main Profile, images FRAME progressives et
+ *       entrelacées (prédiction de champ, PMV/2 § 7.6.3.1, DCT de champ § 6.3.17.1, figure 7-3), validé au bit près
+ *       contre ffmpeg le 28/07/2026. Refusés proprement : FIELD PICTURES (jamais émises par l'encodeur mpeg2video de
+ *       ffmpeg), dual-prime, et l'entrelacé en chroma autre que 4:2:0.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -29,9 +23,13 @@
 namespace nkentseu {
 	namespace media {
 
-		// Une image décodée (plans Y/Cb/Cr séparés, 8 bits). Les plans sont dimensionnés
-		// aux multiples de 16 (luma) / 8 (chroma 4:2:0) — la zone utile d'affichage est
-		// width x height (luma) et chromaW x chromaH (chroma).
+		/**
+		 * @brief Une image décodée : plans Y, Cb et Cr séparés, 8 bits, alloués aux multiples de 16 (luma) et 8
+		 *        (chroma 4:2:0).
+		 * @ingroup MediaModule
+		 * @note La zone d'affichage est width x height en luma et dispChromaW x dispChromaH en chroma ; pictType vaut 1
+		 *       (I), 2 (P) ou 3 (B) ; poc est l'ordre d'affichage global.
+		 */
 		struct NkMpeg2Frame {
 				NkVector<uint8> y, cb, cr;
 				int32 lumaW = 0, lumaH = 0;	   // plans luma alloués (padding MB)
@@ -43,16 +41,33 @@ namespace nkentseu {
 				int32 poc = 0;				   // ordre d'affichage global (calculé)
 		};
 
+		/**
+		 * @brief Le décodeur MPEG-2 Video : un flux élémentaire entier, décodé d'un coup.
+		 * @ingroup MediaModule
+		 */
 		struct NkMpeg2Decoder {
 			public:
-				// Décode tout le flux élémentaire `data`/`size` (.m2v : start codes Annex B
-				// 00 00 01). Remplit `out` avec les images DANS L'ORDRE D'AFFICHAGE (les B sont
-				// réordonnées). Retourne false en cas d'échec dur. `errmsg` (optionnel) reçoit
-				// une raison lisible (ex. flux entrelacé refusé).
+				/**
+				 * @brief Décode tout un flux élémentaire (.m2v, codes de départ 00 00 01) et rend ses images dans l'ordre
+				 *        d'affichage (les B réordonnées).
+				 * @param data Les octets du flux.
+				 * @param size Leur nombre.
+				 * @param out Vidé, puis reçoit les images.
+				 * @param errmsg Si non nul, reçoit une raison lisible quand une fonction hors périmètre est refusée ;
+				 *        vidé sinon.
+				 * @param errcap La place dans errmsg, zéro final compris.
+				 * @return Faux si aucun code de départ n'est trouvé, si une image précède l'en-tête de séquence, si une
+				 *         fonction hors périmètre est refusée, ou si aucune image n'est décodée. Une désynchronisation en
+				 *         cours de flux garde les images déjà décodées (vrai s'il y en a).
+				 */
 				static bool DecodeAll(const uint8 *data, usize size, NkVector<NkMpeg2Frame> &out,
 									  char *errmsg = nullptr, usize errcap = 0);
 
-				// Auto-test minimal (tables VLC cohérentes).
+				/**
+				 * @brief Auto-test minimal : première entrée de la table mb_addr_increment, et IDCT d'un bloc plat
+				 *        (DC seul) qui doit rendre une valeur constante proche de 128.
+				 * @return Vrai si les deux vérifications passent.
+				 */
 				static bool SelfTest();
 		};
 

@@ -1,13 +1,15 @@
 // =============================================================================
-// NKMedia/Codecs/Video/Theora/NkTheoraTables.h
-// -----------------------------------------------------------------------------
-// Tables NORMATIVES du décodeur Theora, transcrites À LA MAIN depuis la
-// spécification Theora I (Xiph.Org). Aucune table n'a été copiée depuis du
-// code tiers : chacune provient d'une figure ou d'un tableau de la spec, avec
-// la référence de section indiquée. Zero-STL.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
 // =============================================================================
+
+/**
+ * @file NkTheoraTables.h
+ * @brief Les tables normatives du décodeur Theora, transcrites à la main depuis la spécification Theora I.
+ * @ingroup MediaModule
+ * @note Aucune table n'est copiée de code tiers : chacune vient d'une figure ou d'un tableau de la spécification,
+ *       dont la référence est indiquée au-dessus.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -54,6 +56,12 @@ namespace nkentseu {
 
 			// --- Table 6.18 : valeurs minimales de quantification ---------------------
 			// [qti][ci==0 ? 0 : 1] : intra DC=16 AC=8, inter DC=32 AC=16.
+			/**
+			 * @brief La valeur minimale de quantification (table 6.18).
+			 * @param qti Le type de quantification : 0 intra, autre valeur inter.
+			 * @param ci L'indice du coefficient : 0 pour le DC, autre valeur pour un AC.
+			 * @return 16 (intra DC), 8 (intra AC), 32 (inter DC) ou 16 (inter AC).
+			 */
 			static inline int32 QMin(int32 qti, int32 ci) {
 				if (qti == 0)
 					return ci == 0 ? 16 : 8;
@@ -80,6 +88,10 @@ namespace nkentseu {
 			// Indexé par le masque (P0|P1<<1|P2<<2|P3<<3), P0=L,P1=DL,P2=D,P3=DR.
 			// Chaque entrée : {W0,W1,W2,W3, PDIV}. Les lignes non listées (0,2,...
 			// sans voisin) ne sont jamais utilisées car il faut au moins un P non nul.
+			/**
+			 * @brief Les poids de la prédiction DC pour un masque de voisins (table 7.47) : w pour gauche, bas-gauche,
+			 *        bas et bas-droite, et le diviseur pdiv.
+			 */
 			struct DcWeights {
 					int32 w[4];
 					int32 pdiv;
@@ -105,6 +117,11 @@ namespace nkentseu {
 			};
 
 			// --- Table 7.42 : groupe de table de Huffman selon l'index de token ti ----
+			/**
+			 * @brief Le groupe de tables de Huffman d'un indice de jeton (table 7.42).
+			 * @param ti L'indice de jeton dans le bloc (0 à 63).
+			 * @return 0 pour ti = 0, 1 jusqu'à 5, 2 jusqu'à 14, 3 jusqu'à 27, 4 au-delà.
+			 */
 			static inline int32 HuffGroup(int32 ti) {
 				if (ti == 0)
 					return 0;
