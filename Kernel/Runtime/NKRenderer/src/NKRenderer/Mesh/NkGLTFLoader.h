@@ -80,13 +80,13 @@ namespace nkentseu {
 		// ── Animation glTF (squelettique) ────────────────────────────────────
 		// Echantillonneur d'un canal : keyframes (input=temps) -> valeurs
 		// (output : VEC3 translation/scale, VEC4 quaternion rotation).
-		enum class NkGLTFPath : uint8 { TRANSLATION, ROTATION, SCALE, WEIGHTS };
-		enum class NkGLTFInterp : uint8 { LINEAR, STEP, CUBICSPLINE };
+		enum class NkGLTFPath : uint8 { NK_GLTFPath_Translation, NK_GLTFPath_Rotation, NK_GLTFPath_Scale, NK_GLTFPath_Weights };
+		enum class NkGLTFInterp : uint8 { NK_GLTFInterp_Linear, NK_GLTFInterp_Step, NK_GLTFInterp_Cubicspline };
 
 		struct NkGLTFAnimChannel {
 				int32 node = -1; // node cible
-				NkGLTFPath path = NkGLTFPath::TRANSLATION;
-				NkGLTFInterp interp = NkGLTFInterp::LINEAR;
+				NkGLTFPath path = NkGLTFPath::NK_GLTFPath_Translation;
+				NkGLTFInterp interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 				NkVector<float32> times;  // input (n keyframes)
 				NkVector<NkVec4f> values; // output (n) : .xyz (T/S) ou .xyzw (quat)
 				// WEIGHTS (morph targets) : poids PLATS, n keyframes × nbTargets
@@ -95,7 +95,7 @@ namespace nkentseu {
 				// (24/11/2026, nkcraft-import-complet) SANS PERTE : l'interpolation DU FICHIER et, en CUBICSPLINE, les
 				// tangentes d'entree et de sortie de chaque cle (memes unites que les valeurs, par seconde). `interp`
 				// reste LINEAR pour les consommateurs d'avant (EvaluateGLTFPose...) ; l'import de NKCraft lit celles-ci.
-				NkGLTFInterp interpFichier = NkGLTFInterp::LINEAR;
+				NkGLTFInterp interpFichier = NkGLTFInterp::NK_GLTFInterp_Linear;
 				NkVector<NkVec4f> inTangents, outTangents; // T/R/S en CUBICSPLINE (sinon vides)
 				NkVector<float32> weightIn, weightOut;	   // WEIGHTS en CUBICSPLINE (n cles x nbTargets)
 		};

@@ -422,20 +422,20 @@ namespace nkentseu {
 						const char *mot;
 						int32 classe;
 				};
-				static const C k[] = {{"enduit", kMatEnduit},	   {"laque", kMatPeinture},	   {"peinture", kMatPeinture},
-									  {"beton", kMatBeton},		   {"mortier", kMatBeton},	   {"pierre", kMatPierre},
-									  {"brique", kMatPierre},	   {"parquet", kMatBois},	   {"bois", kMatBois},
-									  {"carrelage", kMatCarrelage}, {"carreau", kMatCarrelage}, {"ceramique", kMatCeramique},
-									  {"marbre", kMatCeramique},   {"quartz", kMatCeramique},  {"metal", kMatMetal},
-									  {"laiton", kMatMetal},	   {"plante", kMatFeuillage},  {"gazon", kMatHerbe},
-									  {"terre_vegetale", kMatHerbe}, {"cuir", kMatCuir},
+				static const C k[] = {{"enduit", NK_MatiereClasse_Enduit},	   {"laque", NK_MatiereClasse_Peinture},	   {"peinture", NK_MatiereClasse_Peinture},
+									  {"beton", NK_MatiereClasse_Beton},		   {"mortier", NK_MatiereClasse_Beton},	   {"pierre", NK_MatiereClasse_Pierre},
+									  {"brique", NK_MatiereClasse_Pierre},	   {"parquet", NK_MatiereClasse_Bois},	   {"bois", NK_MatiereClasse_Bois},
+									  {"carrelage", NK_MatiereClasse_Carrelage}, {"carreau", NK_MatiereClasse_Carrelage}, {"ceramique", NK_MatiereClasse_Ceramique},
+									  {"marbre", NK_MatiereClasse_Ceramique},   {"quartz", NK_MatiereClasse_Ceramique},  {"metal", NK_MatiereClasse_Metal},
+									  {"laiton", NK_MatiereClasse_Metal},	   {"plante", NK_MatiereClasse_Feuillage},  {"gazon", NK_MatiereClasse_Herbe},
+									  {"terre_vegetale", NK_MatiereClasse_Herbe}, {"cuir", NK_MatiereClasse_Cuir},
 									  // (10/11/2026, pour le film de l'archviz) les ETOFFES et les PLACAGES ont
 									  // leurs classes : velours AVANT textile (« textile_velours_vert » contient
 									  // les deux) ; toile, laine, voilage, abat-jour : la trame ; placage : le fil
 									  // continu des grands panneaux (le bois, lui, reste en lames)
-									  {"velours", kMatVelours},	   {"textile", kMatTissu},	   {"tissu", kMatTissu},
-									  {"laine", kMatTissu},		   {"voilage", kMatTissu},	   {"abat_jour", kMatTissu},
-									  {"placage", kMatPlacage},	   {"terre_cuite", kMatPierre}};
+									  {"velours", NK_MatiereClasse_Velours},	   {"textile", NK_MatiereClasse_Tissu},	   {"tissu", NK_MatiereClasse_Tissu},
+									  {"laine", NK_MatiereClasse_Tissu},		   {"voilage", NK_MatiereClasse_Tissu},	   {"abat_jour", NK_MatiereClasse_Tissu},
+									  {"placage", NK_MatiereClasse_Placage},	   {"terre_cuite", NK_MatiereClasse_Pierre}};
 				for (usize i = 0; i < sizeof(k) / sizeof(k[0]); ++i)
 					if (Contient(nom, k[i].mot)) {
 						tuile = NkMatiereDe(k[i].classe).tuileM;
@@ -573,10 +573,10 @@ namespace nkentseu {
 				m.classe = (m.transmission > 0.5f || m.emission > 0.f) ? -1 : ClasseDe(m.nom, m.tuile);
 				// (10/11) le LUSTRE des fibres : le velours le porte pleinement (reflet rasant serre), une
 				// toile un peu ; « lustre » dans la bibliotheque l'emporte s'il est ecrit
-				if (m.classe == kMatVelours) {
+				if (m.classe == NK_MatiereClasse_Velours) {
 					m.lustre = 1.f;
 					m.lustreRug = 0.3f;
-				} else if (m.classe == kMatTissu) {
+				} else if (m.classe == NK_MatiereClasse_Tissu) {
 					m.lustre = 0.35f;
 					m.lustreRug = 0.5f;
 				}
@@ -586,7 +586,7 @@ namespace nkentseu {
 				m.translucide = (float32)jm.Num(jm.Get(v, "translucide"), (float64)m.translucide);
 				// (10/11) la peinture de carrosserie (agent vehicules : « vernis », « paillettes » ; la
 				// rugosite du vernis, la densite ou la taille des paillettes s'il les ecrit) : les
-				// parametres du type NK_CAR_PAINT (NkPeintureCarrosserie.h). Densite par defaut 1 : les
+				// parametres du type NK_MaterialType_Car_Paint (NkPeintureCarrosserie.h). Densite par defaut 1 : les
 				// paillettes les plus fines (0,5 mm).
 				m.vernis = (float32)jm.Num(jm.Get(v, "vernis"), 0.0);
 				m.vernisRug = (float32)jm.Num(jm.Get(v, "vernis_rugosite"), 0.03);
@@ -653,8 +653,8 @@ namespace nkentseu {
 			m.couleur[0] = kd[0];
 			m.couleur[1] = kd[1];
 			m.couleur[2] = kd[2];
-			m.classe = kMatEnduit;
-			m.tuile = NkMatiereDe(kMatEnduit).tuileM;
+			m.classe = NK_MatiereClasse_Enduit;
+			m.tuile = NkMatiereDe(NK_MatiereClasse_Enduit).tuileM;
 			mats.PushBack(m);
 			return (int32)mats.Size() - 1;
 		}

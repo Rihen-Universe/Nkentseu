@@ -407,25 +407,25 @@ namespace nkentseu {
 		// =====================================================================
 		static float32 NkFluxLimite(NkFluidFluxLimiter lim, float32 d, float32 du) {
 			switch (lim) {
-				case NkFluidFluxLimiter::Aucun:
+				case NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun:
 					// psi = 1 : Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF du banc — il
 					// oscille et fabrique des densités négatives (Godunov), tout en
 					// conservant la masse exactement. C'est sa raison d'être.
 					return d;
-				case NkFluidFluxLimiter::MinMod: {
+				case NkFluidFluxLimiter::NK_FluidFluxLimiter_Min_Mod: {
 					if (du * d <= 0.f)
 						return 0.f;
 					const float32 m = NkMin(NkAbs(d), NkAbs(du));
 					return (d > 0.f) ? m : -m;
 				}
-				case NkFluidFluxLimiter::VanLeer: {
+				case NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer: {
 					const float32 ad = NkAbs(d), adu = NkAbs(du);
 					const float32 den = ad + adu;
 					if (den <= 0.f)
 						return 0.f;
 					return (du * ad + adu * d) / den;
 				}
-				case NkFluidFluxLimiter::Superbee: {
+				case NkFluidFluxLimiter::NK_FluidFluxLimiter_Superbee: {
 					if (du * d <= 0.f)
 						return 0.f;
 					const float32 ad = NkAbs(d), adu = NkAbs(du);
@@ -599,7 +599,7 @@ namespace nkentseu {
 		void NkFluidGrid::AdvectScalarFlux(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
 										   int32 bnd) {
 			const uint32 n = (mStats.advectSubsteps > 0) ? mStats.advectSubsteps : 1u;
-			const bool ordre1 = (mParams.advectFluxLimiter == NkFluidFluxLimiter::Ordre1);
+			const bool ordre1 = (mParams.advectFluxLimiter == NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1);
 			if (n == 1) {
 				if (ordre1)
 					AdvectFluxUnePasse(dst, src, dt, bnd);

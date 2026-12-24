@@ -3,7 +3,7 @@
 //
 // LA PEINTURE DE CARROSSERIE : UNE SEULE DEFINITION, TROIS LECTEURS.
 //
-// Le type NK_CAR_PAINT (gabarit mTmplCarPaint de NkMaterialSystem, « Carrosserie » dans le modeleur)
+// Le type NK_MaterialType_Car_Paint (gabarit mTmplCarPaint de NkMaterialSystem, « Carrosserie » dans le modeleur)
 // est la definition : une base PBR (couleur, metal, rugosite), un VERNIS (clearcoat, clearcoatRough)
 // et des PAILLETTES portees par les deux curseurs que ce type reaffectait deja :
 //   - sheen      = la QUANTITE de paillettes (0 aucune ; leur normale s'incline de

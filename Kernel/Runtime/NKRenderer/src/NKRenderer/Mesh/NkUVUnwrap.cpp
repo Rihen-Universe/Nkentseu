@@ -35,12 +35,12 @@ namespace nkentseu {
 
 		const char *NkUVRefusName(NkUVRefus r) noexcept {
 			switch (r) {
-				case NkUVRefus::Aucun: return "NK_UV_OK";
-				case NkUVRefus::MaillageVide: return "NK_UV_MAILLAGE_VIDE";
-				case NkUVRefus::IlotNonDisque: return "NK_UV_ILOT_NON_DISQUE";
-				case NkUVRefus::AreteNonManifold: return "NK_UV_ARETE_NON_MANIFOLD";
-				case NkUVRefus::SolveurNonConverge: return "NK_UV_SOLVEUR_NON_CONVERGE";
-				case NkUVRefus::CoinsSoudes: return "NK_UV_COINS_SOUDES";
+				case NkUVRefus::NK_UVRefus_Aucun: return "NK_UV_OK";
+				case NkUVRefus::NK_UVRefus_Maillage_Vide: return "NK_UV_MAILLAGE_VIDE";
+				case NkUVRefus::NK_UVRefus_Ilot_Non_Disque: return "NK_UV_ILOT_NON_DISQUE";
+				case NkUVRefus::NK_UVRefus_Arete_Non_Manifold: return "NK_UV_ARETE_NON_MANIFOLD";
+				case NkUVRefus::NK_UVRefus_Solveur_Non_Converge: return "NK_UV_SOLVEUR_NON_CONVERGE";
+				case NkUVRefus::NK_UVRefus_Coins_Soudes: return "NK_UV_COINS_SOUDES";
 			}
 			return "NK_UV_INCONNU";
 		}
@@ -366,7 +366,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			const uint32 faceCount = (uint32)mesh.faces.Size();
 			const uint32 vertCount = (uint32)mesh.verts.Size();
 			if (faceCount == 0u || vertCount == 0u) {
-				outResult.refus = NkUVRefus::MaillageVide;
+				outResult.refus = NkUVRefus::NK_UVRefus_Maillage_Vide;
 				return false;
 			}
 
@@ -399,7 +399,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 				}
 			}
 			if (liveFaces.Size() == 0u) {
-				outResult.refus = NkUVRefus::MaillageVide;
+				outResult.refus = NkUVRefus::NK_UVRefus_Maillage_Vide;
 				return false;
 			}
 
@@ -439,7 +439,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 					// « L'autre cote » n'a pas de sens sur une arete a plus de deux
 					// faces, et en choisir un au hasard serait un mensonge — c'est
 					// deja la position de NkEditMesh (cf. EdgeOtherFace).
-					outResult.refus = NkUVRefus::AreteNonManifold;
+					outResult.refus = NkUVRefus::NK_UVRefus_Arete_Non_Manifold;
 					return false;
 				}
 				if (isSeam[e]) continue;
@@ -508,7 +508,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			if (outResult.weldedCorners != 0u) {
 				// On refuse AVANT de calculer Euler : sinon le refus sortirait sous
 				// le nom du symptome au lieu de celui de la cause.
-				outResult.refus = NkUVRefus::CoinsSoudes;
+				outResult.refus = NkUVRefus::NK_UVRefus_Coins_Soudes;
 				return false;
 			}
 
@@ -605,7 +605,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 					// AUCUNE UV N'A ETE ECRITE A CE STADE, et c'est deliberé : un
 					// refus qui laisserait des UV a moitie posees ferait croire a un
 					// demi-succes.
-					outResult.refus = NkUVRefus::IlotNonDisque;
+					outResult.refus = NkUVRefus::NK_UVRefus_Ilot_Non_Disque;
 					outResult.refusIsland = is;
 					outResult.refusEuler = islands[is].euler;
 					if (outIslands) *outIslands = islands;
@@ -1206,7 +1206,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 				// AUCUNE COUTURE N'EST UN ETAT NOMME, pas un demi-succes : sur une
 				// surface fermee, deplier sans coupe n'a pas de sens, et se taire
 				// ici produirait exactement le repli muet que le negatif interdit.
-				outResult.refus = NkUVRefus::IlotNonDisque;
+				outResult.refus = NkUVRefus::NK_UVRefus_Ilot_Non_Disque;
 				if (outBilan)
 					*outBilan = bilan;
 				return false;
@@ -1229,7 +1229,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			bilan.sommetsAvant = (uint32)mesh.verts.Size();
 			uint32 dup = 0u;
 			if (!mesh.SplitEdges(seams.Data(), bilan.coutures, /*keepGeometry*/ true, &dup)) {
-				outResult.refus = NkUVRefus::CoinsSoudes;
+				outResult.refus = NkUVRefus::NK_UVRefus_Coins_Soudes;
 				if (outBilan)
 					*outBilan = bilan;
 				return false;

@@ -7,7 +7,7 @@
 // Intègre avec NkAnimationSystem (fonctionne sur les os du squelette).
 //
 // Algorithmes disponibles :
-//   • Two-Bone     : analytique exact, jambes/bras (NkIKMethod::NK_TWO_BONE)
+//   • Two-Bone     : analytique exact, jambes/bras (NkIKMethod::NK_IKMethod_Two_Bone)
 //   • CCD          : Cyclic Coordinate Descent, chaînes générales
 //   • FABRIK       : Forward And Backward Reaching IK, très stable
 //   • FBIK         : Full Body IK — hanche, pieds, mains, tête coordonnés
@@ -22,7 +22,7 @@
 //   sys.Init(device, &animSys);
 //   NkIKRig* rig = sys.CreateRig(skeletonId);
 //   NkIKChainId leg = rig->AddChain("leg_R", {boneHip, boneKnee, boneAnkle},
-//                                   NkIKMethod::NK_TWO_BONE);
+//                                   NkIKMethod::NK_IKMethod_Two_Bone);
 //   // per frame
 //   rig->SetTarget(leg, targetPos);
 //   sys.Solve();   // résout toutes les rigs, écrit dans les bone matrices
@@ -53,27 +53,27 @@ namespace nkentseu {
 		// Algorithme de résolution
 		// =========================================================================
 		enum class NkIKMethod : uint8 {
-			NK_TWO_BONE = 0, // analytique — bras / jambes
-			NK_CCD = 1,		 // Cyclic Coordinate Descent
-			NK_FABRIK = 2,	 // Forward And Backward Reaching IK
-			NK_SPLINE = 3,	 // Spline IK — colonne, tentacules
-			NK_FBIK = 4,	 // Full Body IK
+			NK_IKMethod_Two_Bone = 0, // analytique — bras / jambes
+			NK_IKMethod_CCD = 1,		 // Cyclic Coordinate Descent
+			NK_IKMethod_Fabrik = 2,	 // Forward And Backward Reaching IK
+			NK_IKMethod_Spline = 3,	 // Spline IK — colonne, tentacules
+			NK_IKMethod_FBIK = 4,	 // Full Body IK
 		};
 
 		// =========================================================================
 		// Contrainte sur une articulation
 		// =========================================================================
 		enum class NkIKConstraintType : uint8 {
-			NK_FREE = 0,		// aucune contrainte
-			NK_HINGE = 1,		// rotation autour d'un axe unique (genou, coude)
-			NK_BALL_SOCKET = 2, // rotule — angle max configurable
-			NK_TWIST = 3,		// contrainte en torsion uniquement
-			NK_PLANAR = 4,		// mouvement contraint dans un plan
+			NK_IKConstraintType_Free = 0,		// aucune contrainte
+			NK_IKConstraintType_Hinge = 1,		// rotation autour d'un axe unique (genou, coude)
+			NK_IKConstraintType_Ball_Socket = 2, // rotule — angle max configurable
+			NK_IKConstraintType_Twist = 3,		// contrainte en torsion uniquement
+			NK_IKConstraintType_Planar = 4,		// mouvement contraint dans un plan
 		};
 
 		struct NkIKConstraint {
-				NkIKConstraintType type = NkIKConstraintType::NK_FREE;
-				NkVec3f axis = {0, 1, 0}; // pour NK_HINGE
+				NkIKConstraintType type = NkIKConstraintType::NK_IKConstraintType_Free;
+				NkVec3f axis = {0, 1, 0}; // pour NK_IKConstraintType_Hinge
 				float32 minAngleDeg = -180.f;
 				float32 maxAngleDeg = 180.f;
 				float32 stiffness = 1.f; // 0=souple, 1=rigide
@@ -107,7 +107,7 @@ namespace nkentseu {
 		// =========================================================================
 		struct NkIKChainDesc {
 				NkString name;
-				NkIKMethod solver = NkIKMethod::NK_FABRIK;
+				NkIKMethod solver = NkIKMethod::NK_IKMethod_Fabrik;
 				NkVector<NkIKBone> bones; // racine → effecteur
 				NkIKTarget target;
 				uint32 maxIterations = 10;

@@ -24,51 +24,51 @@ namespace nkentseu {
 		// ── Vertex Layouts ────────────────────────────────────────────────────────
 		NkVertexLayout NkVertexLayout::Default3D() {
 			NkVertexLayout l;
-			l.elements.PushBack({NkVertexAttr::NK_POSITION, NkVertexFmt::NK_F3, 0});
-			l.elements.PushBack({NkVertexAttr::NK_NORMAL, NkVertexFmt::NK_F3, 1});
-			l.elements.PushBack({NkVertexAttr::NK_TANGENT, NkVertexFmt::NK_F3, 2});
-			l.elements.PushBack({NkVertexAttr::NK_TEXCOORD0, NkVertexFmt::NK_F2, 3});
-			l.elements.PushBack({NkVertexAttr::NK_TEXCOORD1, NkVertexFmt::NK_F2, 4});
-			l.elements.PushBack({NkVertexAttr::NK_COLOR, NkVertexFmt::NK_U8x4_NORM, 5});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Position, NkVertexFmt::NK_VertexFmt_F3, 0});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Normal, NkVertexFmt::NK_VertexFmt_F3, 1});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Tangent, NkVertexFmt::NK_VertexFmt_F3, 2});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Texcoord_0, NkVertexFmt::NK_VertexFmt_F2, 3});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Texcoord_1, NkVertexFmt::NK_VertexFmt_F2, 4});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Color, NkVertexFmt::NK_VertexFmt_U8_X4_Norm, 5});
 			l.stride = sizeof(NkVertex3D);
 			return l;
 		}
 
 		NkVertexLayout NkVertexLayout::Default2D() {
 			NkVertexLayout l;
-			l.elements.PushBack({NkVertexAttr::NK_POSITION, NkVertexFmt::NK_F2, 0});
-			l.elements.PushBack({NkVertexAttr::NK_TEXCOORD0, NkVertexFmt::NK_F2, 1});
-			l.elements.PushBack({NkVertexAttr::NK_COLOR, NkVertexFmt::NK_U8x4_NORM, 2});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Position, NkVertexFmt::NK_VertexFmt_F2, 0});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Texcoord_0, NkVertexFmt::NK_VertexFmt_F2, 1});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Color, NkVertexFmt::NK_VertexFmt_U8_X4_Norm, 2});
 			l.stride = sizeof(NkVertex2D);
 			return l;
 		}
 
 		NkVertexLayout NkVertexLayout::Skinned() {
 			NkVertexLayout l;
-			l.elements.PushBack({NkVertexAttr::NK_POSITION, NkVertexFmt::NK_F3, 0});
-			l.elements.PushBack({NkVertexAttr::NK_NORMAL, NkVertexFmt::NK_F3, 1});
-			l.elements.PushBack({NkVertexAttr::NK_TANGENT, NkVertexFmt::NK_F3, 2});
-			l.elements.PushBack({NkVertexAttr::NK_TEXCOORD0, NkVertexFmt::NK_F2, 3});
-			l.elements.PushBack({NkVertexAttr::NK_COLOR, NkVertexFmt::NK_U8x4_NORM, 4});
-			l.elements.PushBack({NkVertexAttr::NK_JOINTS, NkVertexFmt::NK_U16x4, 5});
-			l.elements.PushBack({NkVertexAttr::NK_WEIGHTS, NkVertexFmt::NK_F4, 6});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Position, NkVertexFmt::NK_VertexFmt_F3, 0});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Normal, NkVertexFmt::NK_VertexFmt_F3, 1});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Tangent, NkVertexFmt::NK_VertexFmt_F3, 2});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Texcoord_0, NkVertexFmt::NK_VertexFmt_F2, 3});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Color, NkVertexFmt::NK_VertexFmt_U8_X4_Norm, 4});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Joints, NkVertexFmt::NK_VertexFmt_U16_X4, 5});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Weights, NkVertexFmt::NK_VertexFmt_F4, 6});
 			l.stride = sizeof(NkVertexSkinned);
 			return l;
 		}
 
 		NkVertexLayout NkVertexLayout::Debug() {
 			NkVertexLayout l;
-			l.elements.PushBack({NkVertexAttr::NK_POSITION, NkVertexFmt::NK_F3, 0});
-			l.elements.PushBack({NkVertexAttr::NK_COLOR, NkVertexFmt::NK_U8x4_NORM, 1});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Position, NkVertexFmt::NK_VertexFmt_F3, 0});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Color, NkVertexFmt::NK_VertexFmt_U8_X4_Norm, 1});
 			l.stride = sizeof(NkVertexDebug);
 			return l;
 		}
 
 		NkVertexLayout NkVertexLayout::Particle() {
 			NkVertexLayout l;
-			l.elements.PushBack({NkVertexAttr::NK_POSITION, NkVertexFmt::NK_F3, 0});
-			l.elements.PushBack({NkVertexAttr::NK_TEXCOORD0, NkVertexFmt::NK_F2, 1});
-			l.elements.PushBack({NkVertexAttr::NK_COLOR, NkVertexFmt::NK_U8x4_NORM, 2});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Position, NkVertexFmt::NK_VertexFmt_F3, 0});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Texcoord_0, NkVertexFmt::NK_VertexFmt_F2, 1});
+			l.elements.PushBack({NkVertexAttr::NK_VertexAttr_Color, NkVertexFmt::NK_VertexFmt_U8_X4_Norm, 2});
 			l.stride = sizeof(NkVertexParticle);
 			return l;
 		}

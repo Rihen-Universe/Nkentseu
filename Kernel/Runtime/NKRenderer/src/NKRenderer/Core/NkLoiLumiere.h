@@ -30,11 +30,11 @@ namespace nkentseu {
 			if (l.attenuationMode != kNkLoiPhysique)
 				return l.intensity;
 			const float32 pi = 3.14159265f;
-			if (l.type == NkLightType::NK_POINT)
+			if (l.type == NkLightType::NK_LightType_Point)
 				return l.intensity / (4.f * pi);
-			if (l.type == NkLightType::NK_SPOT)
+			if (l.type == NkLightType::NK_LightType_Spot)
 				return l.intensity / (2.f * pi * (1.f - math::NkCos(l.outerAngle * pi / 180.f)) + 1e-4f);
-			if (l.type == NkLightType::NK_AREA) {
+			if (l.type == NkLightType::NK_LightType_Area) {
 				const float32 aire = l.areaWidth * l.areaHeight;
 				return l.intensity / (pi * (aire > 1e-4f ? aire : 1e-4f));
 			}
@@ -82,11 +82,11 @@ namespace nkentseu {
 			NkLightDesc l = luminaire;
 			const float32 pi = 3.14159265f;
 			float32 k = 1.f;
-			if (l.type == NkLightType::NK_POINT)
+			if (l.type == NkLightType::NK_LightType_Point)
 				k = 4.f * pi;
-			else if (l.type == NkLightType::NK_SPOT)
+			else if (l.type == NkLightType::NK_LightType_Spot)
 				k = 2.f * pi * (1.f - math::NkCos(l.outerAngle * pi / 180.f)) + 1e-4f;
-			else if (l.type == NkLightType::NK_AREA) {
+			else if (l.type == NkLightType::NK_LightType_Area) {
 				const float32 aire = l.areaWidth * l.areaHeight;
 				k = pi * (aire > 1e-4f ? aire : 1e-4f);
 			}
@@ -102,7 +102,7 @@ namespace nkentseu {
 		/// qu'il y a `n` ombres au plus. Rend le nombre de lumières privées de carte.
 		/// Ce qu'une lumière compte pour la vue (le budget d'ombres, et l'ordre du partage de l'atlas plein, NkVirtualShadowMaps).
 		inline float32 NkLumiereValeurPourVue(const NkLightDesc &l, const NkVec3f &oeil) {
-			if (l.type == NkLightType::NK_DIRECTIONAL)
+			if (l.type == NkLightType::NK_LightType_Directional)
 				return 3.0e38f;
 			const float32 dx = l.position.x - oeil.x, dy = l.position.y - oeil.y, dz = l.position.z - oeil.z;
 			const float32 d2 = dx * dx + dy * dy + dz * dz;

@@ -228,9 +228,9 @@ namespace nkentseu {
 				// ── LA DESTINATION D'UN BLIT, DECLAREE ET NON DEVINEE (17/09/2026) ──
 				// Le signe de retournement d'un blit plein ecran depend de SA
 				// DESTINATION, et de rien d'autre :
-				//   NK_VERS_ECRAN     la vraie swapchain -- il faut compenser son
+				//   NK_BlitCible_Ecran     la vraie swapchain -- il faut compenser son
 				//                     inversion sur tout ce qui n'est pas OpenGL ;
-				//   NK_VERS_CIBLE     une texture hors ecran (`SetFinalColorTarget`,
+				//   NK_BlitCible_Cible     une texture hors ecran (`SetFinalColorTarget`,
 				//                     donc TOUT viseur d'editeur) -- il n'y a rien a
 				//                     compenser, et compenser RETOURNE l'image.
 				//
@@ -246,11 +246,11 @@ namespace nkentseu {
 				// savoir qu'il le faisait. Maintenant il declare une DESTINATION, et
 				// la regle est appliquee au seul endroit qui la connait.
 				enum class NkBlitCible {
-					NK_VERS_ECRAN,
-					NK_VERS_CIBLE,
+					NK_BlitCible_Ecran,
+					NK_BlitCible_Cible,
 				};
 				void ExecuteBlit(NkICommandBuffer *cmd, NkTextureHandle src,
-								 NkBlitCible cible = NkBlitCible::NK_VERS_ECRAN);
+								 NkBlitCible cible = NkBlitCible::NK_BlitCible_Ecran);
 
 				// Variante d'ExecuteBlit vers une cible OFF-SCREEN (framebuffer du
 				// graph) au lieu du swapchain : sert a recopier le resultat du TAA dans

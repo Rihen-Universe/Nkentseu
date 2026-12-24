@@ -38,8 +38,8 @@ namespace nkentseu {
 
 		// Parametres d'une brosse, cote CPU / outil.
 		struct NkPixolBrush {
-				NkSculptBrushMode mode = NkSculptBrushMode::NK_RAISE;
-				NkSculptFalloff falloff = NkSculptFalloff::NK_SMOOTH;
+				NkSculptBrushMode mode = NkSculptBrushMode::NK_SculptBrushMode_Raise;
+				NkSculptFalloff falloff = NkSculptFalloff::NK_SculptFalloff_Smooth;
 				float32 radiusPx = 48.f;	  ///< Rayon en pixels ecran.
 				float32 strength = 0.5f;	  ///< Intensite [0..1].
 				float32 hardness = 0.5f;	  ///< Durete du profil [0..1].

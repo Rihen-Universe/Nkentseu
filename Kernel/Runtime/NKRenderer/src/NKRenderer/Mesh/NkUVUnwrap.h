@@ -87,11 +87,11 @@ namespace nkentseu {
 		// homeomorphe a un DISQUE, donc sa caracteristique d'Euler V - E + F vaut
 		// 1. Une sphere fermee donne 2, un tore 0, un anneau (deux bords) 0.
 		enum class NkUVRefus : uint32 {
-			Aucun = 0,
-			MaillageVide,	 // aucune face vivante
-			IlotNonDisque,	 // Euler != 1 : voir `refusEuler` pour le chiffre trouve
-			AreteNonManifold, // plus de deux faces sur une arete : « l'autre cote » n'existe pas
-			SolveurNonConverge, // le gradient conjugue n'a pas atteint la tolerance
+			NK_UVRefus_Aucun = 0,
+			NK_UVRefus_Maillage_Vide,	 // aucune face vivante
+			NK_UVRefus_Ilot_Non_Disque,	 // Euler != 1 : voir `refusEuler` pour le chiffre trouve
+			NK_UVRefus_Arete_Non_Manifold, // plus de deux faces sur une arete : « l'autre cote » n'existe pas
+			NK_UVRefus_Solveur_Non_Converge, // le gradient conjugue n'a pas atteint la tolerance
 			// ── COINS SOUDES : LA COUTURE NE PEUT PAS ETRE REPRESENTEE ──────
 			// Il n'existe qu'UN champ `uv` par `Vert`. Si un maillage arrive avec
 			// ses sommets SOUDES (un sommet partage par plusieurs faces, comme un
@@ -109,7 +109,7 @@ namespace nkentseu {
 			// reponse est de dupliquer les sommets le long des coutures avant de
 			// deplier (ce que le solveur ne fait pas : il ne touche pas a la
 			// topologie).
-			CoinsSoudes,
+			NK_UVRefus_Coins_Soudes,
 		};
 
 		const char *NkUVRefusName(NkUVRefus r) noexcept;
@@ -192,7 +192,7 @@ namespace nkentseu {
 		};
 
 		struct NkUVResult {
-			NkUVRefus refus = NkUVRefus::Aucun;
+			NkUVRefus refus = NkUVRefus::NK_UVRefus_Aucun;
 			uint32 refusIsland = 0xFFFFFFFFu; // ilot fautif, si refus
 			int32 refusEuler = 0;			  // le chiffre trouve, pas seulement « != 1 »
 			uint32 islandCount = 0;

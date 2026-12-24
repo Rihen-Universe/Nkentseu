@@ -41,9 +41,9 @@ namespace nkentseu {
 		/** @brief Les poids du banc de pose. */
 		enum class NkCreaturePoids : uint8 {
 			/** 0 / 0,25 / 0,5 / 0,75 / 1 a travers les trois boucles (04 §9 : poids par construction). */
-			Nk_CreaturePoids_Construction = 0,
+			NK_CreaturePoids_Construction = 0,
 			/** Tout ou rien a l'anneau du joint : le TEMOIN, qui doit faire moins bien. */
-			Nk_CreaturePoids_Rigide
+			NK_CreaturePoids_Rigide
 		};
 
 		/**
@@ -59,8 +59,8 @@ namespace nkentseu {
 		 * GPU (NkAnima) est une tache de G4.
 		 */
 		enum class NkCreatureSkinning : uint8 {
-			Nk_CreatureSkinning_QuaternionsDuaux = 0,
-			Nk_CreatureSkinning_Lineaire
+			NK_CreatureSkinning_Quaternions_Duaux = 0,
+			NK_CreatureSkinning_Lineaire
 		};
 
 		/** @brief Les chiffres du §6 sur une peau. */
@@ -159,7 +159,7 @@ namespace nkentseu {
 		 * @param poids Les poids du banc de pose (construction, ou le temoin rigide).
 		 */
 		bool NkCreatureMesurer(const NkR32Document &doc, const NkR32Peau &peau, NkCreatureMesure &m, char *pourquoi,
-							   uint32 cap, NkCreaturePoids poids = NkCreaturePoids::Nk_CreaturePoids_Construction);
+							   uint32 cap, NkCreaturePoids poids = NkCreaturePoids::NK_CreaturePoids_Construction);
 
 		/** @brief Les seuils du §6, a UN seul endroit. */
 		struct NkCreatureCriteres {

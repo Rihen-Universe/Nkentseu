@@ -175,7 +175,7 @@ namespace nkentseu {
 			// la meme paire. C'est SANS EFFET sur une moyenne ponderee uniformement --
 			// chaque voisin compte autant de fois des deux cotes de la somme.
 			NkVector<uint32> nbrStart, nbrList;
-			const bool needNbr = (brush.op == NkSculptOp::NK_SCULPT_OP_SMOOTH);
+			const bool needNbr = (brush.op == NkSculptOp::NK_SculptOp_Smooth);
 			if (needNbr) {
 				NkVector<uint32> deg;
 				deg.Resize(vc);
@@ -249,7 +249,7 @@ namespace nkentseu {
 			//
 			// ⚠️ `sens = -1` EFFACE : le poids se retranche au lieu de s'ajouter.
 			//    `amp` porte deja force x sens, donc il n'y a rien a decider ici.
-			if (brush.op == NkSculptOp::NK_SCULPT_OP_MASK) {
+			if (brush.op == NkSculptOp::NK_SculptOp_Mask) {
 				NkVector<float32> add;
 				add.Resize(vc);
 				for (uint32 i = 0; i < vc; ++i)
@@ -356,7 +356,7 @@ namespace nkentseu {
 					// Tout ce qui precede -- soudure, groupes, zone, attenuation, pression --
 					// leur est commun. Ce qui les distingue tient en une direction : l une
 					// IMPOSE la sienne (la normale), l autre la DEDUIT de l entourage.
-					if (brush.op == NkSculptOp::NK_SCULPT_OP_SMOOTH) {
+					if (brush.op == NkSculptOp::NK_SculptOp_Smooth) {
 					//
 					//   LISSER : on vise la MOYENNE DES VOISINS (Laplacien uniforme).
 					//   Le deplacement est une FRACTION du chemin vers cette moyenne, et

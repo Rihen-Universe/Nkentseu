@@ -2953,7 +2953,7 @@ namespace nkentseu {
 				if (masqueFeuillage) {
 					NkMaterialInstance *mi = (mMat && dc.material.IsValid()) ? mMat->GetInstance(dc.material) : nullptr;
 					auto estFeuille = [this](NkMaterialInstance *x) -> bool {
-						return x && mMat && mMat->GetTemplateType(x->GetTemplate()) == NkMaterialType::NK_FOLIAGE;
+						return x && mMat && mMat->GetTemplateType(x->GetTemplate()) == NkMaterialType::NK_MaterialType_Foliage;
 					};
 					auto lier = [&](int32 k) {
 						if (k != masqueLie) {
@@ -3078,12 +3078,12 @@ namespace nkentseu {
 				if (!inst || !mat)
 					return dc.roughness < 0.8f;
 				const NkMaterialType t = mat->GetTemplateType(inst->GetTemplate());
-				if (t != NkMaterialType::NK_PBR_METALLIC && t != NkMaterialType::NK_ARCHIVIZ)
+				if (t != NkMaterialType::NK_MaterialType_PBR_Metallic && t != NkMaterialType::NK_MaterialType_Archiviz)
 					return false;
 				if (dc.roughness < 0.8f)
 					return true;
 				for (const auto &p : inst->mParams)
-					if (p.kind == NkMaterialInstance::Param::Kind::TEX && p.name == "orm")
+					if (p.kind == NkMaterialInstance::Param::Kind::NK_Param_Tex && p.name == "orm")
 						return true;
 				return false;
 			};
@@ -4015,7 +4015,7 @@ namespace nkentseu {
 				// Bezier) coute quelques centaines de multiplications : la
 				// recuire a chaque image est plus simple et plus sur qu'un cache
 				// avec detection de changement, pour un cout invisible.
-				if (!mSkyFromCubemap && SP.model == NkSkyModel::NK_SKY_HOSEK) {
+				if (!mSkyFromCubemap && SP.model == NkSkyModel::NK_SkyModel_Hosek) {
 					NkVec3f toSun = {-SP.sunDirection.x, -SP.sunDirection.y, -SP.sunDirection.z};
 					const float32 sl = std::sqrt(toSun.x * toSun.x + toSun.y * toSun.y + toSun.z * toSun.z);
 					const float32 elev = sl > 1e-6f ? std::asin(toSun.y / sl) : 1.f;
@@ -4198,7 +4198,7 @@ namespace nkentseu {
 					const char *v = env::GetEnvVar("NK_OMBRE_SOLEIL_OFF");
 					sOmbreSoleilOff = (v && v[0] == '1') ? 1 : 0;
 				}
-				const bool porteOmbre = l.castShadow && !(sOmbreSoleilOff == 1 && l.type == NkLightType::NK_DIRECTIONAL);
+				const bool porteOmbre = l.castShadow && !(sOmbreSoleilOff == 1 && l.type == NkLightType::NK_LightType_Directional);
 				lb.angles[i] = {std::cos(l.innerAngle * deg2rad), std::cos(l.outerAngle * deg2rad),
 								(float32)porteOmbre, (float32)l.cookieIdx};
 				// Enfin televersees : la loi d'attenuation choisie ET les dimensions
@@ -4210,9 +4210,9 @@ namespace nkentseu {
 				// panneau elargit deja le reflet. Borne a >= 0 : une taille
 				// negative n'a pas de sens et retrecirait le lobe.
 				float32 tailleSource = 0.f;
-				if (l.type == NkLightType::NK_DIRECTIONAL)
+				if (l.type == NkLightType::NK_LightType_Directional)
 					tailleSource = l.sunAngularRadius;
-				else if (l.type == NkLightType::NK_POINT || l.type == NkLightType::NK_SPOT)
+				else if (l.type == NkLightType::NK_LightType_Point || l.type == NkLightType::NK_LightType_Spot)
 					tailleSource = l.sourceRadius;
 				if (!(tailleSource > 0.f))
 					tailleSource = 0.f;
@@ -4580,7 +4580,7 @@ namespace nkentseu {
 								inst = mMat->GetInstance(dc.materialSlots[si]);
 							else if (dc.material.IsValid())
 								inst = mMat->GetInstance(dc.material);
-							if (inst != nullptr && inst->GetQueue() == NkRenderQueue::NK_TRANSPARENT)
+							if (inst != nullptr && inst->GetQueue() == NkRenderQueue::NK_RenderQueue_Transparent)
 								continue;
 							mMesh->DrawSubMesh(cmd, dc.mesh, si);
 						}

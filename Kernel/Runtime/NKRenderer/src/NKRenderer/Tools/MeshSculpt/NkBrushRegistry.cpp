@@ -41,10 +41,10 @@ namespace nkentseu {
 												  uint32 errCap) noexcept {
 			NkBrushDesc d;
 			const NkBrushParse r = ParseBrushDesc(text, len, d, errBuf, errCap);
-			if (r != NkBrushParse::NK_BRUSH_OK)
+			if (r != NkBrushParse::NK_BrushParse_OK)
 				return r; // ⚠️ RIEN n'est ajoute sur un refus : pas de demi-brosse
 			Add(d);
-			return NkBrushParse::NK_BRUSH_OK;
+			return NkBrushParse::NK_BrushParse_OK;
 		}
 
 		bool NkBrushRegistry::At(uint16 i, NkBrushDesc &out) const noexcept {

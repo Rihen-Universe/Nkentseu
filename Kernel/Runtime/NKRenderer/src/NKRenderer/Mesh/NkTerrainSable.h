@@ -98,10 +98,10 @@ namespace nkentseu {
 		// n'est pas initialisé » indiscernable de « tes dimensions ne collent
 		// pas au maillage », et l'appelant retomberait sur « ça n'a pas marché ».
 		enum class NkSableStatut : uint8 {
-			NK_OK = 0,
-			NK_CHAMP_INVALIDE,			  ///< N < 2, M < 2, ou tableaux non alloués
-			NK_DIMENSIONS_INCOMPATIBLES,  ///< le maillage / le tableau n'a pas N*M éléments
-			NK_PARAMETRE_HORS_DOMAINE,	  ///< pas <= 0, angle hors [0,90], aire <= 0…
+			NK_SableStatut_OK = 0,
+			NK_SableStatut_Champ_Invalide,			  ///< N < 2, M < 2, ou tableaux non alloués
+			NK_SableStatut_Dimensions_Incompatibles,  ///< le maillage / le tableau n'a pas N*M éléments
+			NK_SableStatut_Parametre_Hors_Domaine,	  ///< pas <= 0, angle hors [0,90], aire <= 0…
 		};
 
 		const char *NkSableStatutNom(NkSableStatut s);
@@ -329,13 +329,13 @@ namespace nkentseu {
 		NkSableStatut NkSableAdopterBaseDuMaillage(const NkEditMesh &mesh, NkTerrainSable &champ);
 
 		// ── LA ROCHE N'EST PAS DÉFORMABLE ───────────────────────────────────
-		// `deformabilite[k] = 1 - poids[k].w[NK_TERRAIN_ROCHE]`.
+		// `deformabilite[k] = 1 - poids[k].w[NK_TerrainCouche_Roche]`.
 		//
 		// ⚠️ CORRECTION D'UN ÉNONCÉ DU CANAL, ET ELLE COMPTE. Le lot demande
 		// « corps posé sur de la ROCHE (couche 0 dominante) -> aucun creusement ».
 		// **La roche n'est pas la couche 0.** `NkTerrainSplat.h` l. 68-73 :
-		// `NK_TERRAIN_HERBE = 0`, `NK_TERRAIN_TERRE = 1`, `NK_TERRAIN_ROCHE = 2`,
-		// `NK_TERRAIN_NEIGE = 3` — et cet ordre n'est pas inventé, il vient des
+		// `NK_TerrainCouche_Herbe = 0`, `NK_TerrainCouche_Terre = 1`, `NK_TerrainCouche_Roche = 2`,
+		// `NK_TerrainCouche_Neige = 3` — et cet ordre n'est pas inventé, il vient des
 		// commentaires de prises du nuanceur GL qui fait foi. Coder « couche 0 »
 		// aurait rendu l'HERBE indéformable et la ROCHE molle, avec un banc vert.
 		NkSableStatut NkSableDeformabiliteDepuisPoids(const NkTerrainPoids *poids, uint32 nbPoids,

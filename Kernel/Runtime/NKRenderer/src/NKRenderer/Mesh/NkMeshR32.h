@@ -42,7 +42,7 @@
 //     `boucle:` (refus nomme).
 //
 // NOMMAGE DES VALEURS D'ENUMERATION (Rodolf, 29/09) : `Nk_<Type sans Nk>_<Valeur>`
-//   (NkR32Statut::Nk_R32Statut_Orpheline). Elles se distinguent ainsi d'un coup
+//   (NkR32Statut::NK_R32Statut_Orpheline). Elles se distinguent ainsi d'un coup
 //   d'oeil des macros et constantes (`NK_...`) et des types (`NkPascal`).
 //
 // MUTATIONS VIVANTES — le banc NKR32Harness doit rougir sous CHACUNE
@@ -143,11 +143,11 @@ namespace nkentseu {
 
 		/** @brief Nature d'une entree de lignee (ce que le squelette est devenu). */
 		enum class NkR32LigneeType : uint8 {
-			Nk_R32LigneeType_Renomme = 0,  ///< a -> b
-			Nk_R32LigneeType_Coupe,  ///< a -> b (s < t) + c (s >= t)
-			Nk_R32LigneeType_Fusion,  ///< a (haut) + b (bas) -> c ; t = part de a
-			Nk_R32LigneeType_Reoriente,  ///< reference de a : versionAvant -> versionApres
-			Nk_R32LigneeType_Supprime  ///< a disparait
+			NK_R32LigneeType_Renomme = 0,  ///< a -> b
+			NK_R32LigneeType_Coupe,  ///< a -> b (s < t) + c (s >= t)
+			NK_R32LigneeType_Fusion,  ///< a (haut) + b (bas) -> c ; t = part de a
+			NK_R32LigneeType_Reoriente,  ///< reference de a : versionAvant -> versionApres
+			NK_R32LigneeType_Supprime  ///< a disparait
 		};
 
 		/**
@@ -158,7 +158,7 @@ namespace nkentseu {
 		 * au rejeu, seules les entrees POSTERIEURES la concernent.
 		 */
 		struct NkR32Lignee {
-				NkR32LigneeType type = NkR32LigneeType::Nk_R32LigneeType_Renomme;
+				NkR32LigneeType type = NkR32LigneeType::NK_R32LigneeType_Renomme;
 				char a[NK_R32_NOM_MAX] = {0};
 				char b[NK_R32_NOM_MAX] = {0};
 				char c[NK_R32_NOM_MAX] = {0};
@@ -240,9 +240,9 @@ namespace nkentseu {
 
 		/** @brief Ou se trouve une face de base sur son os. */
 		enum class NkR32Lieu : uint8 {
-			Nk_R32Lieu_Tube = 0,
-			Nk_R32Lieu_BoutDebut,  ///< le n-gone qui ferme s = 0
-			Nk_R32Lieu_BoutFin  ///< le n-gone qui ferme s = 1
+			NK_R32Lieu_Tube = 0,
+			NK_R32Lieu_Bout_Debut,  ///< le n-gone qui ferme s = 0
+			NK_R32Lieu_Bout_Fin  ///< le n-gone qui ferme s = 1
 		};
 
 		/**
@@ -253,7 +253,7 @@ namespace nkentseu {
 		 */
 		struct NkR32AdresseFace {
 				uint16 os = 0;
-				NkR32Lieu lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+				NkR32Lieu lieu = NkR32Lieu::NK_R32Lieu_Tube;
 				float32 s0 = 0.f;
 				float32 s1 = 0.f;
 				float32 a0 = 0.f;
@@ -267,7 +267,7 @@ namespace nkentseu {
 		 */
 		struct NkR32AdresseSommet {
 				uint16 os = 0;
-				NkR32Lieu lieu = NkR32Lieu::Nk_R32Lieu_Tube;
+				NkR32Lieu lieu = NkR32Lieu::NK_R32Lieu_Tube;
 				float32 s = 0.f;
 				float32 a = 0.f;
 				/** @brief Indice de l'anneau LE LONG DE LA CHAINE (capuchon : au-dela des bouts). */
@@ -345,18 +345,18 @@ namespace nkentseu {
 
 		/** @brief Qui a ecrit l'operation (04 §10.2). */
 		enum class NkR32Auteur : uint8 {
-			Nk_R32Auteur_Humain = 0,
-			Nk_R32Auteur_Auto,
-			Nk_R32Auteur_Ia
+			NK_R32Auteur_Humain = 0,
+			NK_R32Auteur_Auto,
+			NK_R32Auteur_Ia
 		};
 
 		/** @brief Les verbes de G0. */
 		enum class NkR32Verbe : uint8 {
-			Nk_R32Verbe_Extruder = 0,  ///< valeur = distance le long de la normale moyenne
-			Nk_R32Verbe_Deplacer,  ///< local = (normale, tangente de l'os, bitangente)
-			Nk_R32Verbe_Echelle,  ///< valeur = facteur, autour du centre de la cible
-			Nk_R32Verbe_Inserer,  ///< valeur = epaisseur, valeur2 = profondeur
-			Nk_R32Verbe_Supprimer
+			NK_R32Verbe_Extruder = 0,  ///< valeur = distance le long de la normale moyenne
+			NK_R32Verbe_Deplacer,  ///< local = (normale, tangente de l'os, bitangente)
+			NK_R32Verbe_Echelle,  ///< valeur = facteur, autour du centre de la cible
+			NK_R32Verbe_Inserer,  ///< valeur = epaisseur, valeur2 = profondeur
+			NK_R32Verbe_Supprimer
 		};
 
 		/**
@@ -367,8 +367,8 @@ namespace nkentseu {
 		 * `zone:` et `boucle:` sont reconnues et REFUSEES NOMMEMENT (pas en G0).
 		 */
 		struct NkR32Operation {
-				NkR32Auteur auteur = NkR32Auteur::Nk_R32Auteur_Humain;
-				NkR32Verbe verbe = NkR32Verbe::Nk_R32Verbe_Extruder;
+				NkR32Auteur auteur = NkR32Auteur::NK_R32Auteur_Humain;
+				NkR32Verbe verbe = NkR32Verbe::NK_R32Verbe_Extruder;
 				/** @brief La designation, LISIBLE (04 §3.2 : une adresse s'ecrit et se lit). */
 				char cible[NK_R32_CIBLE_MAX] = {0};
 				/** @brief Nom du resultat, reutilisable par `groupe:` ("" = aucun). */
@@ -412,31 +412,31 @@ namespace nkentseu {
 
 		/** @brief Ce qu'il est advenu d'une operation au rejeu. */
 		enum class NkR32Statut : uint8 {
-			Nk_R32Statut_Appliquee = 0,  ///< cible trouvee telle quelle
-			Nk_R32Statut_Reportee,  ///< cible trouvee APRES un report de lignee
-			Nk_R32Statut_Orpheline,  ///< gardee, montree, NON appliquee
-			Nk_R32Statut_AConfirmer  ///< renommage propose, en attente (non appliquee)
+			NK_R32Statut_Appliquee = 0,  ///< cible trouvee telle quelle
+			NK_R32Statut_Reportee,  ///< cible trouvee APRES un report de lignee
+			NK_R32Statut_Orpheline,  ///< gardee, montree, NON appliquee
+			NK_R32Statut_A_Confirmer  ///< renommage propose, en attente (non appliquee)
 		};
 
 		/** @brief Pourquoi une operation n'a pas ete appliquee. */
 		enum class NkR32Cause : uint8 {
-			Nk_R32Cause_Aucune = 0,
-			Nk_R32Cause_OsDisparu,
-			Nk_R32Cause_RenommageAConfirmer,
-			Nk_R32Cause_RenommageRefuse,
-			Nk_R32Cause_ReferenceChangeeHorsVersion,
-			Nk_R32Cause_CibleVide,
-			Nk_R32Cause_DesignationInconnue,
-			Nk_R32Cause_DesignationPasEnG0,
-			Nk_R32Cause_GroupeInconnu,
-			Nk_R32Cause_OperationEchouee,
-			Nk_R32Cause_RejeuInterrompu  ///< seulement sous NK_R32_MUTE=3
+			NK_R32Cause_Aucune = 0,
+			NK_R32Cause_OS_Disparu,
+			NK_R32Cause_Renommage_A_Confirmer,
+			NK_R32Cause_Renommage_Refuse,
+			NK_R32Cause_Reference_Changee_Hors_Version,
+			NK_R32Cause_Cible_Vide,
+			NK_R32Cause_Designation_Inconnue,
+			NK_R32Cause_Designation_Pas_En_G0,
+			NK_R32Cause_Groupe_Inconnu,
+			NK_R32Cause_Operation_Echouee,
+			NK_R32Cause_Rejeu_Interrompu  ///< seulement sous NK_R32_MUTE=3
 		};
 
 		/** @brief Le compte rendu d'une operation : ce qui se MONTRE a l'artiste. */
 		struct NkR32Resultat {
-				NkR32Statut statut = NkR32Statut::Nk_R32Statut_Orpheline;
-				NkR32Cause cause = NkR32Cause::Nk_R32Cause_Aucune;
+				NkR32Statut statut = NkR32Statut::NK_R32Statut_Orpheline;
+				NkR32Cause cause = NkR32Cause::NK_R32Cause_Aucune;
 				/** @brief Combinaison de NK_R32_ALERTE_* : prevenir n'empeche pas d'appliquer. */
 				uint8 alertes = 0u;
 				uint32 facesVisees = 0u;
@@ -451,9 +451,9 @@ namespace nkentseu {
 		 * regeneration a l'autre, puisque l'operation est rejouee.
 		 */
 		enum class NkR32Role : uint8 {
-			Nk_R32Role_Base = 0,
-			Nk_R32Role_Bout,
-			Nk_R32Role_Flanc
+			NK_R32Role_Base = 0,
+			NK_R32Role_Bout,
+			NK_R32Role_Flanc
 		};
 
 		/** @brief Identite d'une face : ce que porte `Face::origine` (identifiant = indice + 1). */
@@ -463,7 +463,7 @@ namespace nkentseu {
 				/** @brief Indice de la face de base ancetre. */
 				uint32 faceBase = 0u;
 				int32 op = -1;
-				NkR32Role role = NkR32Role::Nk_R32Role_Base;
+				NkR32Role role = NkR32Role::NK_R32Role_Base;
 		};
 
 		/** @brief Un resultat nomme, que `groupe:` retrouve par ses origines (jamais par indices). */

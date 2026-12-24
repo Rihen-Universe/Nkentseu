@@ -6,16 +6,16 @@
 // Débruitage de sorties de rendu (RT, path-tracing, AO stochastique).
 //
 // Backends disponibles :
-//   NK_DENOISE_OIDN    : Intel Open Image Denoise (CPU/GPU, offline/interactive)
-//   NK_DENOISE_NRD     : NVIDIA RealTime Denoising (ReLAX / ReBLUR — Vulkan/DX12)
-//   NK_DENOISE_SPATIAL : filtre bilatéral spatial (fallback universel)
-//   NK_DENOISE_TAA     : accumulation temporelle uniquement (très léger)
+//   NK_DenoiserBackend_OIDN    : Intel Open Image Denoise (CPU/GPU, offline/interactive)
+//   NK_DenoiserBackend_NRD     : NVIDIA RealTime Denoising (ReLAX / ReBLUR — Vulkan/DX12)
+//   NK_DenoiserBackend_Spatial : filtre bilatéral spatial (fallback universel)
+//   NK_DenoiserBackend_TAA     : accumulation temporelle uniquement (très léger)
 //
 // Les signaux d'entrée optionnels (albedo + normal) améliorent grandement
 // la qualité sur OIDN (mode « beauty » vs « beauty+aux »).
 //
 // Usage :
-//   sys.Init(device, NkDenoiserBackend::NK_DENOISE_OIDN, cfg);
+//   sys.Init(device, NkDenoiserBackend::NK_DenoiserBackend_OIDN, cfg);
 //   // par frame
 //   sys.Denoise(cmd, {
 //       .colorIn  = rtOutput,
@@ -38,28 +38,28 @@ namespace nkentseu {
 		// Backend de débruitage
 		// =========================================================================
 		enum class NkDenoiserBackend : uint8 {
-			NK_DENOISE_OIDN = 0,	// Intel OIDN
-			NK_DENOISE_NRD = 1,		// NVIDIA NRD (ReLAX / ReBLUR)
-			NK_DENOISE_SPATIAL = 2, // Bilatéral CPU/GPU (universel)
-			NK_DENOISE_TAA = 3,		// Accumulation temporelle seule
-			NK_DENOISE_AUTO = 4,	// Sélection automatique selon le device
+			NK_DenoiserBackend_OIDN = 0,	// Intel OIDN
+			NK_DenoiserBackend_NRD = 1,		// NVIDIA NRD (ReLAX / ReBLUR)
+			NK_DenoiserBackend_Spatial = 2, // Bilatéral CPU/GPU (universel)
+			NK_DenoiserBackend_TAA = 3,		// Accumulation temporelle seule
+			NK_DenoiserBackend_Auto = 4,	// Sélection automatique selon le device
 		};
 
 		// =========================================================================
-		// Mode NRD (si backend = NK_DENOISE_NRD)
+		// Mode NRD (si backend = NK_DenoiserBackend_NRD)
 		// =========================================================================
 		enum class NkNRDMode : uint8 {
-			NK_NRD_REBLUR = 0, // Diffuse + Specular — path-tracing stochastique
-			NK_NRD_RELAX = 1,  // Spécialisé pour lumières directes/indirectes
-			NK_NRD_SIGMA = 2,  // Ombres
+			NK_NRDMode_Reblur = 0, // Diffuse + Specular — path-tracing stochastique
+			NK_NRDMode_Relax = 1,  // Spécialisé pour lumières directes/indirectes
+			NK_NRDMode_Sigma = 2,  // Ombres
 		};
 
 		// =========================================================================
 		// Configuration
 		// =========================================================================
 		struct NkDenoiserConfig {
-				NkDenoiserBackend backend = NkDenoiserBackend::NK_DENOISE_AUTO;
-				NkNRDMode nrdMode = NkNRDMode::NK_NRD_REBLUR;
+				NkDenoiserBackend backend = NkDenoiserBackend::NK_DenoiserBackend_Auto;
+				NkNRDMode nrdMode = NkNRDMode::NK_NRDMode_Reblur;
 				bool temporal = true;		  // accumulation temporelle
 				uint32 historyFrames = 8;	  // frames à accumuler (TAA/NRD)
 				float32 spatialRadius = 1.5f; // rayon filtre bilatéral
@@ -137,7 +137,7 @@ namespace nkentseu {
 				static void LibererOIDN();
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
-				bool Init(NkIDevice *device, NkDenoiserBackend preferredBackend = NkDenoiserBackend::NK_DENOISE_AUTO,
+				bool Init(NkIDevice *device, NkDenoiserBackend preferredBackend = NkDenoiserBackend::NK_DenoiserBackend_Auto,
 						  const NkDenoiserConfig &cfg = {});
 				void Shutdown();
 
@@ -178,7 +178,7 @@ namespace nkentseu {
 			private:
 				NkIDevice *mDevice = nullptr;
 				NkDenoiserConfig mCfg;
-				NkDenoiserBackend mActiveBackend = NkDenoiserBackend::NK_DENOISE_SPATIAL;
+				NkDenoiserBackend mActiveBackend = NkDenoiserBackend::NK_DenoiserBackend_Spatial;
 				NkString mBackendName;
 				bool mSupported = false;
 				bool mReady = false;

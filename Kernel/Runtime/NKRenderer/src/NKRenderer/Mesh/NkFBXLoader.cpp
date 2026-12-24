@@ -1062,7 +1062,7 @@ namespace nkentseu {
 						continue;
 					// Cible : OP CurveNode -> Model, prop Lcl T/R/S.
 					int64 modelId = -1;
-					NkGLTFPath path = NkGLTFPath::TRANSLATION;
+					NkGLTFPath path = NkGLTFPath::NK_GLTFPath_Translation;
 					int32 modelIdx = -1;
 					for (uint32 i = 0; i < (uint32)conns.Size() && modelId < 0; ++i) {
 						const FbxConn &c = conns[(NkVector<FbxConn>::SizeType)i];
@@ -1070,11 +1070,11 @@ namespace nkentseu {
 							continue;
 						NkGLTFPath p;
 						if (c.prop == NkString("Lcl Translation"))
-							p = NkGLTFPath::TRANSLATION;
+							p = NkGLTFPath::NK_GLTFPath_Translation;
 						else if (c.prop == NkString("Lcl Rotation"))
-							p = NkGLTFPath::ROTATION;
+							p = NkGLTFPath::NK_GLTFPath_Rotation;
 						else if (c.prop == NkString("Lcl Scaling"))
-							p = NkGLTFPath::SCALE;
+							p = NkGLTFPath::NK_GLTFPath_Scale;
 						else
 							continue; // autre propriete animee : hors contrat TRS
 						for (uint32 m = 0; m < (uint32)models.Size(); ++m)
@@ -1128,14 +1128,14 @@ namespace nkentseu {
 					NkGLTFAnimChannel ch;
 					ch.node = nodeOfModel[(NkVector<int32>::SizeType)modelIdx];
 					ch.path = path;
-					ch.interp = NkGLTFInterp::LINEAR;
+					ch.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 					for (uint32 k = 0; k < (uint32)ticks.Size(); ++k) {
 						const int64 t = ticks[(NkVector<int64>::SizeType)k];
 						const float32 x = SampleFbxCurve(ktX, kvX, t, defX);
 						const float32 y = SampleFbxCurve(ktY, kvY, t, defY);
 						const float32 z = SampleFbxCurve(ktZ, kvZ, t, defZ);
 						NkVec4f v;
-						if (path == NkGLTFPath::ROTATION) {
+						if (path == NkGLTFPath::NK_GLTFPath_Rotation) {
 							v = FbxModelRotation(mo, x, y, z); // Pre * euler(order) * Post^-1
 						} else {
 							v = {x, y, z, 0.f};

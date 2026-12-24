@@ -110,7 +110,7 @@ namespace nkentseu {
 				float32 fogWindSpeed = 0.1f; // derive de la nappe
 
 				// ── Debug view mode
-				NkViewMode viewMode = NkViewMode::NK_SOLID;
+				NkViewMode viewMode = NkViewMode::NK_ViewMode_Solid;
 		};
 #if defined(__clang__)
 #pragma clang diagnostic pop

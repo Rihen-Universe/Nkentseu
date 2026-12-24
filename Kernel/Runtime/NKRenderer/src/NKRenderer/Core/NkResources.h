@@ -39,44 +39,44 @@ namespace nkentseu {
 		// Convention sets (numerotation UE-style)
 		// =====================================================================
 		enum NkDescSetIndex : uint32 {
-			NK_SET_FRAME = 0,		// camera, lights, IBL, shadow
-			NK_SET_OBJECT = 1,		// model, bones, instance data
-			NK_SET_MATERIAL = 2,	// PBR params + textures
-			NK_SET_POSTPROCESS = 3, // input image + sampler
+			NK_DescSetIndex_Frame = 0,		// camera, lights, IBL, shadow
+			NK_DescSetIndex_Object = 1,		// model, bones, instance data
+			NK_DescSetIndex_Material = 2,	// PBR params + textures
+			NK_DescSetIndex_Postprocess = 3, // input image + sampler
 		};
 
 		// Bindings dans le set Frame (set=0)
 		enum NkFrameBinding : uint32 {
-			NK_BIND_CAMERA_UBO = 0,
-			NK_BIND_LIGHTS_UBO = 1,
-			NK_BIND_LIGHTS_SSBO = 2, // forward+ light-list
-			NK_BIND_CLUSTERS_SSBO = 3,
-			NK_BIND_SHADOW_ATLAS = 4,
-			NK_BIND_IBL_IRRADIANCE = 5,
-			NK_BIND_IBL_SPECULAR = 6,
-			NK_BIND_BRDF_LUT = 7,
+			NK_FrameBinding_Camera_UBO = 0,
+			NK_FrameBinding_Lights_UBO = 1,
+			NK_FrameBinding_Lights_SSBO = 2, // forward+ light-list
+			NK_FrameBinding_Clusters_SSBO = 3,
+			NK_FrameBinding_Shadow_Atlas = 4,
+			NK_FrameBinding_IBL_Irradiance = 5,
+			NK_FrameBinding_IBL_Specular = 6,
+			NK_FrameBinding_BRDF_LUT = 7,
 		};
 
 		// Bindings dans le set Object (set=1)
 		enum NkObjectBinding : uint32 {
-			NK_BIND_OBJECT_UBO = 0,
-			NK_BIND_BONES_SSBO = 1,
-			NK_BIND_INSTANCE_SSBO = 2,
+			NK_ObjectBinding_Object_UBO = 0,
+			NK_ObjectBinding_Bones_SSBO = 1,
+			NK_ObjectBinding_Instance_SSBO = 2,
 		};
 
 		// Bindings dans le set Material (set=2)
 		enum NkMaterialBinding : uint32 {
-			NK_BIND_PBR_PARAMS = 0, // UBO
-			NK_BIND_TEX_ALBEDO = 1,
-			NK_BIND_TEX_NORMAL = 2,
-			NK_BIND_TEX_ORM = 3, // O=AO, R=Roughness, M=Metallic
-			NK_BIND_TEX_EMISSIVE = 4,
-			NK_BIND_TEX_AO = 5, // AO separe (override de l'ORM si fourni)
+			NK_MaterialBinding_PBR_Params = 0, // UBO
+			NK_MaterialBinding_Tex_Albedo = 1,
+			NK_MaterialBinding_Tex_Normal = 2,
+			NK_MaterialBinding_Tex_Orm = 3, // O=AO, R=Roughness, M=Metallic
+			NK_MaterialBinding_Tex_Emissive = 4,
+			NK_MaterialBinding_Tex_AO = 5, // AO separe (override de l'ORM si fourni)
 		};
 
 		// Bindings dans le set PostProcess (set=3)
 		enum NkPostProcessBinding : uint32 {
-			NK_BIND_PP_INPUT = 0, // image d'entree du passe plein ecran
+			NK_PostProcessBinding_PP_Input = 0, // image d'entree du passe plein ecran
 		};
 
 		// =====================================================================
@@ -123,27 +123,27 @@ namespace nkentseu {
 
 		static constexpr NkStandardBinding kStandardBindings[] = {
 			// --- set 0 : Frame ---
-			{NK_SET_FRAME, NK_BIND_CAMERA_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, "NK_BIND_CAMERA_UBO"},
-			{NK_SET_FRAME, NK_BIND_LIGHTS_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_LIGHTS_UBO"},
-			{NK_SET_FRAME, NK_BIND_LIGHTS_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_LIGHTS_SSBO"},
-			{NK_SET_FRAME, NK_BIND_CLUSTERS_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_CLUSTERS_SSBO"},
-			{NK_SET_FRAME, NK_BIND_SHADOW_ATLAS, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_SHADOW_ATLAS"},
-			{NK_SET_FRAME, NK_BIND_IBL_IRRADIANCE, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_IBL_IRRADIANCE"},
-			{NK_SET_FRAME, NK_BIND_IBL_SPECULAR, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_IBL_SPECULAR"},
-			{NK_SET_FRAME, NK_BIND_BRDF_LUT, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_BRDF_LUT"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_Camera_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, "NK_BIND_CAMERA_UBO"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_Lights_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_LIGHTS_UBO"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_Lights_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_LIGHTS_SSBO"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_Clusters_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_CLUSTERS_SSBO"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_Shadow_Atlas, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_SHADOW_ATLAS"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_IBL_Irradiance, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_IBL_IRRADIANCE"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_IBL_Specular, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_IBL_SPECULAR"},
+			{NK_DescSetIndex_Frame, NK_FrameBinding_BRDF_LUT, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_BRDF_LUT"},
 			// --- set 1 : Object ---
-			{NK_SET_OBJECT, NK_BIND_OBJECT_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, "NK_BIND_OBJECT_UBO"},
-			{NK_SET_OBJECT, NK_BIND_BONES_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_VERTEX, "NK_BIND_BONES_SSBO"},
-			{NK_SET_OBJECT, NK_BIND_INSTANCE_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_VERTEX, "NK_BIND_INSTANCE_SSBO"},
+			{NK_DescSetIndex_Object, NK_ObjectBinding_Object_UBO, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, "NK_BIND_OBJECT_UBO"},
+			{NK_DescSetIndex_Object, NK_ObjectBinding_Bones_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_VERTEX, "NK_BIND_BONES_SSBO"},
+			{NK_DescSetIndex_Object, NK_ObjectBinding_Instance_SSBO, NkDescriptorType::NK_STORAGE_BUFFER, ::nkentseu::NkShaderStage::NK_VERTEX, "NK_BIND_INSTANCE_SSBO"},
 			// --- set 2 : Material ---
-			{NK_SET_MATERIAL, NK_BIND_PBR_PARAMS, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_PBR_PARAMS"},
-			{NK_SET_MATERIAL, NK_BIND_TEX_ALBEDO, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_ALBEDO"},
-			{NK_SET_MATERIAL, NK_BIND_TEX_NORMAL, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_NORMAL"},
-			{NK_SET_MATERIAL, NK_BIND_TEX_ORM, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_ORM"},
-			{NK_SET_MATERIAL, NK_BIND_TEX_EMISSIVE, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_EMISSIVE"},
-			{NK_SET_MATERIAL, NK_BIND_TEX_AO, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_AO"},
+			{NK_DescSetIndex_Material, NK_MaterialBinding_PBR_Params, NkDescriptorType::NK_UNIFORM_BUFFER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_PBR_PARAMS"},
+			{NK_DescSetIndex_Material, NK_MaterialBinding_Tex_Albedo, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_ALBEDO"},
+			{NK_DescSetIndex_Material, NK_MaterialBinding_Tex_Normal, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_NORMAL"},
+			{NK_DescSetIndex_Material, NK_MaterialBinding_Tex_Orm, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_ORM"},
+			{NK_DescSetIndex_Material, NK_MaterialBinding_Tex_Emissive, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_EMISSIVE"},
+			{NK_DescSetIndex_Material, NK_MaterialBinding_Tex_AO, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_TEX_AO"},
 			// --- set 3 : PostProcess ---
-			{NK_SET_POSTPROCESS, NK_BIND_PP_INPUT, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_PP_INPUT"},
+			{NK_DescSetIndex_Postprocess, NK_PostProcessBinding_PP_Input, NkDescriptorType::NK_COMBINED_IMAGE_SAMPLER, ::nkentseu::NkShaderStage::NK_FRAGMENT, "NK_BIND_PP_INPUT"},
 		};
 
 		static constexpr uint32 kStandardBindingCount =

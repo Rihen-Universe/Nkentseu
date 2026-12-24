@@ -11,15 +11,15 @@ namespace nkentseu {
 
 		const char *NkTerrainStatutNom(NkTerrainStatut s) {
 			switch (s) {
-				case NkTerrainStatut::NK_OK:
+				case NkTerrainStatut::NK_TerrainStatut_OK:
 					return "NK_OK";
-				case NkTerrainStatut::NK_IMAGE_INVALIDE:
+				case NkTerrainStatut::NK_TerrainStatut_Image_Invalide:
 					return "NK_IMAGE_INVALIDE";
-				case NkTerrainStatut::NK_IMAGE_TROP_PETITE:
+				case NkTerrainStatut::NK_TerrainStatut_Image_Trop_Petite:
 					return "NK_IMAGE_TROP_PETITE";
-				case NkTerrainStatut::NK_CANAL_ABSENT:
+				case NkTerrainStatut::NK_TerrainStatut_Canal_Absent:
 					return "NK_CANAL_ABSENT";
-				case NkTerrainStatut::NK_FORMAT_INCONNU:
+				case NkTerrainStatut::NK_TerrainStatut_Format_Inconnu:
 					return "NK_FORMAT_INCONNU";
 			}
 			return "?";
@@ -32,15 +32,15 @@ namespace nkentseu {
 			outM = 0;
 
 			if (!img.IsValid())
-				return NkTerrainStatut::NK_IMAGE_INVALIDE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
 
 			const int32 w = img.Width(), h = img.Height();
 			if (w <= 0 || h <= 0)
-				return NkTerrainStatut::NK_IMAGE_INVALIDE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
 
 			const int32 canaux = img.Channels();
 			if (p.canal < 0 || p.canal >= canaux)
-				return NkTerrainStatut::NK_CANAL_ABSENT;
+				return NkTerrainStatut::NK_TerrainStatut_Canal_Absent;
 
 			const NkImagePixelFormat fmt = img.Format();
 			const bool flottant = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
@@ -48,7 +48,7 @@ namespace nkentseu {
 				(fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
 				 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!flottant && !entier)
-				return NkTerrainStatut::NK_FORMAT_INCONNU;
+				return NkTerrainStatut::NK_TerrainStatut_Format_Inconnu;
 
 			outN = (uint32)w;
 			outM = (uint32)h;
@@ -73,18 +73,18 @@ namespace nkentseu {
 					outNiveaux[j * outN + i] = niveau;
 				}
 			}
-			return NkTerrainStatut::NK_OK;
+			return NkTerrainStatut::NK_TerrainStatut_OK;
 		}
 
 		NkTerrainStatut NkTerrainDepuisNiveaux(const float32 *niveaux, uint32 N, uint32 M,
 											   const NkTerrainParams &p, NkEditMesh &out) {
 			if (niveaux == nullptr || N == 0u || M == 0u)
-				return NkTerrainStatut::NK_IMAGE_INVALIDE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
 			// Le refus nommé. Voir la note du header : (N-1)(M-1) = 0, et
 			// fabriquer un quad depuis un pixel reviendrait à inventer trois
 			// hauteurs que l'image ne dit pas.
 			if (N < 2u || M < 2u)
-				return NkTerrainStatut::NK_IMAGE_TROP_PETITE;
+				return NkTerrainStatut::NK_TerrainStatut_Image_Trop_Petite;
 
 			const uint32 nv = NkTerrainNbSommets(N, M);
 			const uint32 nq = NkTerrainNbQuads(N, M);
@@ -188,14 +188,14 @@ namespace nkentseu {
 			// voisins deviendraient un seul sommet pour le calcul de normale.
 			// Ce n'est pas une panne du terrain, c'est une échelle inutilisable ;
 			// mais elle serait SILENCIEUSE, donc elle est écrite ici.
-			return NkTerrainStatut::NK_OK;
+			return NkTerrainStatut::NK_TerrainStatut_OK;
 		}
 
 		NkTerrainStatut NkTerrainDepuisHeightMap(const NkImage &img, const NkTerrainParams &p, NkEditMesh &out) {
 			NkVector<float32> niveaux;
 			uint32 N = 0, M = 0;
 			const NkTerrainStatut st = NkTerrainLireNiveaux(img, p, niveaux, N, M);
-			if (st != NkTerrainStatut::NK_OK)
+			if (st != NkTerrainStatut::NK_TerrainStatut_OK)
 				return st;
 			// `out` n'est touché qu'ici : un statut != NK_OK laisse l'appelant
 			// avec le maillage qu'il avait, jamais avec un demi-terrain.

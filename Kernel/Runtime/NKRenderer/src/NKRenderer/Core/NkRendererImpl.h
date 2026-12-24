@@ -239,8 +239,8 @@ namespace nkentseu {
 				// nomme le fautif. Le mode PARTAGE (l'hote possede la frame, cf.
 				// wiki/Runtime/NKRenderer/Frame-Contract.md flux C) n'appelle aucune
 				// de ces trois methodes : l'etat y reste Idle, sans faux positif.
-				enum class NkFrameState : uint8 { Idle, Recording, Submitted };
-				NkFrameState mFrameState = NkFrameState::Idle;
+				enum class NkFrameState : uint8 { NK_FrameState_Idle, NK_FrameState_Recording, NK_FrameState_Submitted };
+				NkFrameState mFrameState = NkFrameState::NK_FrameState_Idle;
 
 				// Sous-systèmes (ordre d'initialisation = ordre de déclaration)
 				memory::NkUniquePtr<NkResources> mResources;   // toujours actif (default tex/samplers/layouts)

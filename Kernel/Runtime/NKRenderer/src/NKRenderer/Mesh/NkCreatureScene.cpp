@@ -913,12 +913,12 @@ namespace nkentseu {
 			// `thread_local` : le lecteur doit rester reentrant sur toutes les cibles.
 			NkSceneLigne l;
 			enum class NkSceneSection : uint8 {
-				Nk_SceneSection_Entete = 0,
-				Nk_SceneSection_Squelette,
-				Nk_SceneSection_Forme,
-				Nk_SceneSection_Volumes  ///< (lot 2) lue seulement par l'entree avec volumes
+				NK_SceneSection_Entete = 0,
+				NK_SceneSection_Squelette,
+				NK_SceneSection_Forme,
+				NK_SceneSection_Volumes  ///< (lot 2) lue seulement par l'entree avec volumes
 			};
-			NkSceneSection section = NkSceneSection::Nk_SceneSection_Entete;
+			NkSceneSection section = NkSceneSection::NK_SceneSection_Entete;
 			bool estVersion = false;
 			uint32 ligne = 0u;
 			const char *p = texte;
@@ -975,12 +975,12 @@ namespace nkentseu {
 						}
 					}
 				} else if (Egal(m, "squelette")) {
-					section = NkSceneSection::Nk_SceneSection_Squelette;
+					section = NkSceneSection::NK_SceneSection_Squelette;
 				} else if (Egal(m, "forme")) {
-					section = NkSceneSection::Nk_SceneSection_Forme;
+					section = NkSceneSection::NK_SceneSection_Forme;
 				} else if (volumes && Egal(m, "volumes")) {
-					section = NkSceneSection::Nk_SceneSection_Volumes;
-				} else if (volumes && section == NkSceneSection::Nk_SceneSection_Volumes && Egal(m, "volume")) {
+					section = NkSceneSection::NK_SceneSection_Volumes;
+				} else if (volumes && section == NkSceneSection::NK_SceneSection_Volumes && Egal(m, "volume")) {
 					NkCreatureVolume v;
 					bool miroir = false;
 					if (!LireVolume(l, ligne, v, miroir, pourquoi, cap)) {
@@ -992,7 +992,7 @@ namespace nkentseu {
 				} else if (Egal(m, "retouches") || Egal(m, "sculpt")) {
 					Avertir(avertissements, capAvertissements,
 							"ligne %u : `%s` ignore ici (la pile C3 et le sculpt se chargent a part)", ligne, m);
-				} else if (section == NkSceneSection::Nk_SceneSection_Squelette && Egal(m, "os")) {
+				} else if (section == NkSceneSection::NK_SceneSection_Squelette && Egal(m, "os")) {
 					for (uint32 i = 0u; i < l.n;) {
 						if (!Egal(l.jetons[i], "os")) {
 							Dire(pourquoi, cap, "ligne %u : `os` attendu, `%s` trouve", ligne, l.jetons[i]);
@@ -1002,11 +1002,11 @@ namespace nkentseu {
 							return false;
 						}
 					}
-				} else if (section == NkSceneSection::Nk_SceneSection_Squelette && Egal(m, "chaine")) {
+				} else if (section == NkSceneSection::NK_SceneSection_Squelette && Egal(m, "chaine")) {
 					if (!LireChaine(e, l, ligne, pourquoi, cap)) {
 						return false;
 					}
-				} else if (section == NkSceneSection::Nk_SceneSection_Squelette && Egal(m, "membre")) {
+				} else if (section == NkSceneSection::NK_SceneSection_Squelette && Egal(m, "membre")) {
 					if (l.n < 2u) {
 						Dire(pourquoi, cap, "ligne %u : nom attendu apres `membre`", ligne);
 						return false;
@@ -1041,17 +1041,17 @@ namespace nkentseu {
 					}
 					e.estMembre = true;
 					e.retraitMembre = l.retrait;
-				} else if (section == NkSceneSection::Nk_SceneSection_Squelette && Egal(m, "miroir")) {
+				} else if (section == NkSceneSection::NK_SceneSection_Squelette && Egal(m, "miroir")) {
 					if (l.n != 4u || !Egal(l.jetons[1], "*_g") || !Egal(l.jetons[2], "->") || !Egal(l.jetons[3], "*_d")) {
 						Dire(pourquoi, cap, "ligne %u : seule la regle `miroir *_g -> *_d` est lue", ligne);
 						return false;
 					}
 					e.estMiroir = true;
-				} else if (section == NkSceneSection::Nk_SceneSection_Forme && Egal(m, "profil")) {
+				} else if (section == NkSceneSection::NK_SceneSection_Forme && Egal(m, "profil")) {
 					if (!LireProfil(e, l, ligne, pourquoi, cap, avertissements, capAvertissements)) {
 						return false;
 					}
-				} else if (section == NkSceneSection::Nk_SceneSection_Forme && Egal(m, "resolution")) {
+				} else if (section == NkSceneSection::NK_SceneSection_Forme && Egal(m, "resolution")) {
 					for (uint32 i = 1u; i < l.n; i += 2u) {
 						uint32 v = 0u;
 						if (Egal(l.jetons[i], "bande_pli")) {
@@ -1076,7 +1076,7 @@ namespace nkentseu {
 					}
 				} else {
 					Dire(pourquoi, cap, "ligne %u : directive inconnue `%s`%s", ligne, m,
-						 section == NkSceneSection::Nk_SceneSection_Entete ? " (hors section squelette / forme)" : "");
+						 section == NkSceneSection::NK_SceneSection_Entete ? " (hors section squelette / forme)" : "");
 					return false;
 				}
 			}

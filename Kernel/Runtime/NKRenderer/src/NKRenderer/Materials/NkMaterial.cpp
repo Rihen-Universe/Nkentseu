@@ -15,58 +15,58 @@ namespace nkentseu {
 				return nullptr;
 			NkMatHandle tmpl;
 			switch (type) {
-				case NkMaterialType::NK_PBR_METALLIC:
+				case NkMaterialType::NK_MaterialType_PBR_Metallic:
 					tmpl = sys->DefaultPBR();
 					break;
-				case NkMaterialType::NK_PBR_SPECULAR:
+				case NkMaterialType::NK_MaterialType_PBR_Specular:
 					tmpl = sys->DefaultPBR();
 					break;
-				case NkMaterialType::NK_TOON:
+				case NkMaterialType::NK_MaterialType_Toon:
 					tmpl = sys->DefaultToon();
 					break;
-				case NkMaterialType::NK_TOON_INK:
+				case NkMaterialType::NK_MaterialType_Toon_Ink:
 					tmpl = sys->DefaultToonInk();
 					break;
-				case NkMaterialType::NK_EMISSIVE:
+				case NkMaterialType::NK_MaterialType_Emissive:
 					tmpl = sys->DefaultEmissive();
 					break;
-				case NkMaterialType::NK_UNLIT:
+				case NkMaterialType::NK_MaterialType_Unlit:
 					tmpl = sys->DefaultUnlit();
 					break;
-				case NkMaterialType::NK_WIREFRAME_MAT:
+				case NkMaterialType::NK_MaterialType_Wireframe_Mat:
 					tmpl = sys->DefaultWireframe();
 					break;
-				case NkMaterialType::NK_SKIN:
+				case NkMaterialType::NK_MaterialType_Skin:
 					tmpl = sys->DefaultSkin();
 					break;
-				case NkMaterialType::NK_HAIR:
+				case NkMaterialType::NK_MaterialType_Hair:
 					tmpl = sys->DefaultHair();
 					break;
-				case NkMaterialType::NK_ANIME:
+				case NkMaterialType::NK_MaterialType_Anime:
 					tmpl = sys->DefaultAnime();
 					break;
-				case NkMaterialType::NK_ARCHIVIZ:
+				case NkMaterialType::NK_MaterialType_Archiviz:
 					tmpl = sys->DefaultArchviz();
 					break;
-				case NkMaterialType::NK_GLASS:
+				case NkMaterialType::NK_MaterialType_Glass:
 					tmpl = sys->DefaultGlass();
 					break;
-				case NkMaterialType::NK_CLOTH:
+				case NkMaterialType::NK_MaterialType_Cloth:
 					tmpl = sys->DefaultCloth();
 					break;
-				case NkMaterialType::NK_CAR_PAINT:
+				case NkMaterialType::NK_MaterialType_Car_Paint:
 					tmpl = sys->DefaultCarPaint();
 					break;
-				case NkMaterialType::NK_FOLIAGE:
+				case NkMaterialType::NK_MaterialType_Foliage:
 					tmpl = sys->DefaultFoliage();
 					break;
-				case NkMaterialType::NK_REFL_FLOOR:
+				case NkMaterialType::NK_MaterialType_Refl_Floor:
 					tmpl = sys->DefaultReflFloor();
 					break;
-				case NkMaterialType::NK_LAYERED:
+				case NkMaterialType::NK_MaterialType_Layered:
 					tmpl = sys->DefaultLayered();
 					break;
-				case NkMaterialType::NK_LAYERED_V1:
+				case NkMaterialType::NK_MaterialType_Layered_V1:
 					tmpl = sys->DefaultLayeredV1();
 					break;
 				default:
@@ -551,7 +551,7 @@ namespace nkentseu {
 
 		NkRenderQueue NkMaterial::GetQueue() const {
 			if (!mInstance)
-				return NkRenderQueue::NK_OPAQUE;
+				return NkRenderQueue::NK_RenderQueue_Opaque;
 			return mInstance->GetQueue();
 		}
 
@@ -567,10 +567,10 @@ namespace nkentseu {
 
 		NkMaterialType NkMaterial::GetType() const {
 			if (!mInstance || !mSystem)
-				return NkMaterialType::NK_PBR_METALLIC;
+				return NkMaterialType::NK_MaterialType_PBR_Metallic;
 			auto tmpl = mInstance->GetTemplate();
 			if (!tmpl.IsValid())
-				return NkMaterialType::NK_PBR_METALLIC;
+				return NkMaterialType::NK_MaterialType_PBR_Metallic;
 			return mSystem->GetTemplateType(tmpl);
 		}
 

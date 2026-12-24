@@ -263,7 +263,7 @@ namespace nkentseu {
 				bool mNormalMode = false;
 				uint32 mLayerMask = 0xFFu;				// layers actives par defaut
 				float32 mIso[4] = {1.f, 0.f, 0.f, 1.f}; // E.7d cache CPU
-				NkBlendMode mBlend = NkBlendMode::NK_ALPHA;
+				NkBlendMode mBlend = NkBlendMode::NK_BlendMode_Alpha;
 				uint8 mLayer = 0;
 				bool mInFrame = false;
 				uint32 mW = 0, mH = 0;

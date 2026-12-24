@@ -46,15 +46,15 @@ namespace nkentseu {
 		// Types de passe
 		// =====================================================================
 		enum class NkPassType : uint8 {
-			NK_SHADOW,		 // depth-only (CSM cascades)
-			NK_GEOMETRY,	 // GBuffer / Forward+ opaque
-			NK_TRANSPARENT,	 // alpha-blend, back-to-front
-			NK_LIGHTING,	 // deferred lighting / clustered light cull
-			NK_COMPUTE,		 // pure compute (no render targets)
-			NK_POST_PROCESS, // fullscreen ops on color buffer
-			NK_UI_OVERLAY,	 // 2D UI on top
-			NK_PRESENT,		 // copy to swapchain
-			NK_CUSTOM,
+			NK_PassType_Shadow,		 // depth-only (CSM cascades)
+			NK_PassType_Geometry,	 // GBuffer / Forward+ opaque
+			NK_PassType_Transparent,	 // alpha-blend, back-to-front
+			NK_PassType_Lighting,	 // deferred lighting / clustered light cull
+			NK_PassType_Compute,		 // pure compute (no render targets)
+			NK_PassType_Post_Process, // fullscreen ops on color buffer
+			NK_PassType_UI_Overlay,	 // 2D UI on top
+			NK_PassType_Present,		 // copy to swapchain
+			NK_PassType_Custom,
 		};
 
 		// =====================================================================
@@ -82,7 +82,7 @@ namespace nkentseu {
 		// =====================================================================
 		struct NkPassBuilder {
 				NkString name;
-				NkPassType type = NkPassType::NK_CUSTOM;
+				NkPassType type = NkPassType::NK_PassType_Custom;
 				NkPassCallback execute;
 
 				// Reads (inputs : sampled textures, UBOs, SSBOs)
@@ -180,7 +180,7 @@ namespace nkentseu {
 				//  pour les passes graphics, ou vers WritesStorage pour les compute.
 				// ───────────────────────────────────────────────────────────────────
 				NkPassBuilder &Writes(NkGraphResId r) {
-					if (type == NkPassType::NK_COMPUTE)
+					if (type == NkPassType::NK_PassType_Compute)
 						return WritesStorage(r);
 					return SetColor((uint32)colors.Size(), r, NkLoadOp::NK_LOAD);
 				}

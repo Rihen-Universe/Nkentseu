@@ -61,11 +61,11 @@ namespace nkentseu {
 		// rendrait indiscernable d'une image absente ou d'un canal manquant, et
 		// l'appelant retomberait sur « ça n'a pas marché ».
 		enum class NkTerrainStatut : uint8 {
-			NK_OK = 0,
-			NK_IMAGE_INVALIDE,	  ///< pixels absents, largeur ou hauteur <= 0
-			NK_IMAGE_TROP_PETITE, ///< N < 2 ou M < 2 — voir la note ci-dessous
-			NK_CANAL_ABSENT,	  ///< `canal` >= nombre de canaux de l'image
-			NK_FORMAT_INCONNU,	  ///< NkImagePixelFormat non traité
+			NK_TerrainStatut_OK = 0,
+			NK_TerrainStatut_Image_Invalide,	  ///< pixels absents, largeur ou hauteur <= 0
+			NK_TerrainStatut_Image_Trop_Petite, ///< N < 2 ou M < 2 — voir la note ci-dessous
+			NK_TerrainStatut_Canal_Absent,	  ///< `canal` >= nombre de canaux de l'image
+			NK_TerrainStatut_Format_Inconnu,	  ///< NkImagePixelFormat non traité
 		};
 
 		const char *NkTerrainStatutNom(NkTerrainStatut s);

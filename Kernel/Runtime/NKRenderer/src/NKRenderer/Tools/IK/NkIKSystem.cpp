@@ -170,19 +170,19 @@ namespace nkentseu {
 				if (!chain.enabled || chain.weight <= 0.f)
 					continue;
 				switch (chain.desc.solver) {
-					case NkIKMethod::NK_TWO_BONE:
+					case NkIKMethod::NK_IKMethod_Two_Bone:
 						SolveChain_TwoBone(chain, rig->mBoneMatrices);
 						break;
-					case NkIKMethod::NK_CCD:
+					case NkIKMethod::NK_IKMethod_CCD:
 						SolveChain_CCD(chain, rig->mBoneMatrices);
 						break;
-					case NkIKMethod::NK_FABRIK:
+					case NkIKMethod::NK_IKMethod_Fabrik:
 						SolveChain_FABRIK(chain, rig->mBoneMatrices);
 						break;
-					case NkIKMethod::NK_SPLINE:
+					case NkIKMethod::NK_IKMethod_Spline:
 						SolveChain_Spline(chain, rig->mBoneMatrices);
 						break;
-					case NkIKMethod::NK_FBIK:
+					case NkIKMethod::NK_IKMethod_FBIK:
 						// FBIK decomposes into sub-chains; solve each
 						SolveChain_FABRIK(chain, rig->mBoneMatrices);
 						break;
@@ -445,7 +445,7 @@ namespace nkentseu {
 		}
 
 		void NkIKSystem::ApplyConstraint(const NkIKConstraint &c, NkQuatf &q, NkQuatf /*prevQ*/) {
-			if (c.type == NkIKConstraintType::NK_FREE)
+			if (c.type == NkIKConstraintType::NK_IKConstraintType_Free)
 				return;
 			// Clamp angle — simplified
 			(void)c;

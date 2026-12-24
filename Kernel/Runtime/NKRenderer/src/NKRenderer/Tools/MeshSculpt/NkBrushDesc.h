@@ -38,7 +38,7 @@
 // ⚠️ AUCUNE PRIMITIVE N'EST DECLAREE ICI SANS ETRE IMPLEMENTEE. Le depot a paye
 //    « 108 widgets declares, 2 qui peignent » : une enumeration qui annonce dix
 //    operations dont deux agissent est pire qu'une enumeration de deux, parce
-//    qu'elle se lit comme un inventaire. `NK_SCULPT_OP_COUNT` compte ce qui
+//    qu'elle se lit comme un inventaire. `NK_SculptOp_Count` compte ce qui
 //    AGIT. Une donnee qui reclame une primitive absente est REFUSEE AVEC SON
 //    MOTIF -- jamais repliee en silence sur une primitive voisine.
 // -----------------------------------------------------------------------------
@@ -65,7 +65,7 @@ namespace nkentseu {
 		//    des GESTES ELEMENTAIRES. Dessiner et Creuser sont la meme primitive.
 		// ─────────────────────────────────────────────────────────────────────
 		enum class NkSculptOp : uint8 {
-			NK_SCULPT_OP_NORMAL = 0, ///< Deplace le long de la normale du sommet.
+			NK_SculptOp_Normal = 0, ///< Deplace le long de la normale du sommet.
 			/// Rapproche chaque sommet de la MOYENNE DE SES VOISINS. D'une autre
 			/// nature que la precedente : elle ne suit aucune direction imposee, elle
 			/// REDUIT un ecart. C'est pour ca qu'elle valait d'etre la deuxieme --
@@ -73,7 +73,7 @@ namespace nkentseu {
 			/// n'aurait rien prouve du mecanisme.
 			/// `sens = -1` l'inverse en ACCENTUANT l'ecart (le relief se durcit) :
 			/// ce n'est pas un effet de bord, c'est la meme formule prise a rebours.
-			NK_SCULPT_OP_SMOOTH = 1,
+			NK_SculptOp_Smooth = 1,
 			/// PEINT LE MASQUE au lieu de deplacer la matiere. C'est la TROISIEME
 			/// primitive, et elle est d'une autre nature que les deux premieres :
 			/// elle n'ecrit AUCUNE position -- elle ecrit un poids par sommet
@@ -82,18 +82,18 @@ namespace nkentseu {
 			/// formule prise a rebours, exactement comme creuser/dessiner.
 			/// ⚠️ Elle entre dans cette table parce que `NkSculptApplyStroke` la
 			///    TRAITE, pas parce qu'on la prevoit -- la regle ecrite au-dessus.
-			NK_SCULPT_OP_MASK = 2,
-			NK_SCULPT_OP_COUNT		 ///< ⚠️ Compte ce qui AGIT, pas ce qu'on projette.
+			NK_SculptOp_Mask = 2,
+			NK_SculptOp_Count		 ///< ⚠️ Compte ce qui AGIT, pas ce qu'on projette.
 		};
 
 		// Profil d'attenuation du centre (t=0) vers le bord (t=1) de la brosse.
 		enum class NkSculptFalloffKind : uint8 {
-			NK_FALLOFF_SMOOTH = 0, ///< smoothstep, module par `durete`.
-			NK_FALLOFF_LINEAR = 1,
-			NK_FALLOFF_CONSTANT = 2, ///< Plein jusqu'au bord (tampon dur).
-			NK_FALLOFF_SHARP = 3,
-			NK_FALLOFF_SPHERE = 4, ///< Profil hemispherique.
-			NK_FALLOFF_COUNT
+			NK_SculptFalloffKind_Smooth = 0, ///< smoothstep, module par `durete`.
+			NK_SculptFalloffKind_Linear = 1,
+			NK_SculptFalloffKind_Constant = 2, ///< Plein jusqu'au bord (tampon dur).
+			NK_SculptFalloffKind_Sharp = 3,
+			NK_SculptFalloffKind_Sphere = 4, ///< Profil hemispherique.
+			NK_SculptFalloffKind_Count
 		};
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -127,8 +127,8 @@ namespace nkentseu {
 				char label[kLabelCap] = {};
 				char icon[kIconCap] = {};
 
-				NkSculptOp op = NkSculptOp::NK_SCULPT_OP_NORMAL;
-				NkSculptFalloffKind falloff = NkSculptFalloffKind::NK_FALLOFF_SMOOTH;
+				NkSculptOp op = NkSculptOp::NK_SculptOp_Normal;
+				NkSculptFalloffKind falloff = NkSculptFalloffKind::NK_SculptFalloffKind_Smooth;
 
 				float32 radius = 0.25f;	  ///< Rayon en UNITES MONDE (pas en pixels).
 				float32 strength = 0.5f;  ///< Intensite [0..1].
@@ -159,14 +159,14 @@ namespace nkentseu {
 		//    L'application sait ou sont ses dossiers ; le noyau sait lire.
 		// ─────────────────────────────────────────────────────────────────────
 		enum class NkBrushParse : uint8 {
-			NK_BRUSH_OK = 0,
-			NK_BRUSH_ERR_MAGIC,		 ///< Premiere ligne utile != « nkbrush <version> ».
-			NK_BRUSH_ERR_VERSION,	 ///< Version du format inconnue.
-			NK_BRUSH_ERR_NO_NAME,	 ///< Pas de `nom` : la brosse n'a pas d'identite.
-			NK_BRUSH_ERR_UNKNOWN_OP, ///< `operation` nomme une primitive qui n'existe pas.
-			NK_BRUSH_ERR_UNKNOWN_FALLOFF,
-			NK_BRUSH_ERR_BAD_NUMBER, ///< Un champ numerique est illisible.
-			NK_BRUSH_ERR_OUT_OF_RANGE
+			NK_BrushParse_OK = 0,
+			NK_BrushParse_Err_Magic,		 ///< Premiere ligne utile != « nkbrush <version> ».
+			NK_BrushParse_Err_Version,	 ///< Version du format inconnue.
+			NK_BrushParse_Err_No_Name,	 ///< Pas de `nom` : la brosse n'a pas d'identite.
+			NK_BrushParse_Err_Unknown_Op, ///< `operation` nomme une primitive qui n'existe pas.
+			NK_BrushParse_Err_Unknown_Falloff,
+			NK_BrushParse_Err_Bad_Number, ///< Un champ numerique est illisible.
+			NK_BrushParse_Err_Out_Of_Range
 		};
 
 		// Rend le motif, et ecrit dans `errBuf` la ligne fautive quand il y en a

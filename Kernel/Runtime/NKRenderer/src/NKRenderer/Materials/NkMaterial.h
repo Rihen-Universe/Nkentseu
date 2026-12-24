@@ -59,7 +59,7 @@ namespace nkentseu {
 		class NkMaterial {
 			public:
 				// ── Création / Destruction ───────────────────────────────────────
-				// type  : NK_PBR_METALLIC, NK_TOON, NK_UNLIT, NK_SKIN, …
+				// type  : NK_MaterialType_PBR_Metallic, NK_MaterialType_Toon, NK_UNLIT, NK_MaterialType_Skin, …
 				static NkMaterial *Create(NkMaterialSystem *sys, NkMaterialType type);
 				// name  : nom du template builtin ("Default_PBR", "Default_Toon", …)
 				static NkMaterial *Create(NkMaterialSystem *sys, const char *templateName);

@@ -25,11 +25,11 @@ namespace nkentseu {
 		// Résultat de visibilité pour un draw call
 		// =========================================================================
 		enum class NkCullResult : uint8 {
-			NK_VISIBLE = 0,
-			NK_CULLED_FRUSTUM,
-			NK_CULLED_OCCLUSION,
-			NK_CULLED_DISTANCE,
-			NK_CULLED_BACKFACE,
+			NK_CullResult_Visible = 0,
+			NK_CullResult_Culled_Frustum,
+			NK_CullResult_Culled_Occlusion,
+			NK_CullResult_Culled_Distance,
+			NK_CullResult_Culled_Backface,
 		};
 
 		// =========================================================================

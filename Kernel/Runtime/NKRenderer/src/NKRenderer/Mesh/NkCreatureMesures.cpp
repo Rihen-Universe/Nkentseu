@@ -563,7 +563,7 @@ namespace nkentseu {
 			}
 			for (uint32 v = 0u; v < (uint32)peau.sommets.Size(); ++v) {
 				const NkR32AdresseSommet &a = peau.sommets[v];
-				if (!a.estBoucle || a.lieu != NkR32Lieu::Nk_R32Lieu_Tube || a.s >= 1.f - 1e-6f) {
+				if (!a.estBoucle || a.lieu != NkR32Lieu::NK_R32Lieu_Tube || a.s >= 1.f - 1e-6f) {
 					continue;
 				}
 				boucleArrivee[a.os] = a.s < boucleArrivee[a.os] ? a.s : boucleArrivee[a.os];
@@ -928,13 +928,13 @@ namespace nkentseu {
 							// en s le long de l'arc ; 1 au-dela.
 							poidsV = 1.f;
 							const float32 sA = boucleArrivee[c];
-							if (poids == NkCreaturePoids::Nk_CreaturePoids_Construction && sA <= 1.f && a.s <= sA + 1e-6f) {
+							if (poids == NkCreaturePoids::NK_CreaturePoids_Construction && sA <= 1.f && a.s <= sA + 1e-6f) {
 								poidsV = 0.5f + 0.25f * (sA > 0.f ? a.s / sA : 1.f);
 							}
-						} else if (a.os == p && poids == NkCreaturePoids::Nk_CreaturePoids_Construction) {
+						} else if (a.os == p && poids == NkCreaturePoids::NK_CreaturePoids_Construction) {
 							// Parent : 0,25 a sa boucle de depart -> 0,5 au joint ; 0 avant.
 							const float32 sD = boucleDepart[p];
-							if (sD >= 0.f && a.lieu == NkR32Lieu::Nk_R32Lieu_Tube && a.s >= sD - 1e-6f) {
+							if (sD >= 0.f && a.lieu == NkR32Lieu::NK_R32Lieu_Tube && a.s >= sD - 1e-6f) {
 								poidsV = 0.25f + 0.25f * ((1.f - sD) > 1e-6f ? (a.s - sD) / (1.f - sD) : 1.f);
 							}
 						}

@@ -14,14 +14,14 @@ namespace nkentseu {
 		class NkMaterialSystem;
 		class NkRender3D;
 
-		enum class NkPCFMode : uint8 { NONE = 0, PCF3x3, PCF5x5, POISSON, PCSS };
+		enum class NkPCFMode : uint8 { NK_PCFMode_None = 0, NK_PCFMode_PCF3_X3, NK_PCFMode_PCF5_X5, NK_PCFMode_Poisson, NK_PCFMode_PCSS };
 
 		struct NkShadowSystemConfig {
 				uint32 resolution = 2048;
 				uint32 numCascades = 3;
 				// PCF5x5 par defaut : ombres adoucies + masquage du shadow aliasing.
 				// Remettre a PCF3x3 si performance probleme (GPU bas de gamme).
-				NkPCFMode pcfMode = NkPCFMode::PCF5x5;
+				NkPCFMode pcfMode = NkPCFMode::NK_PCFMode_PCF5_X5;
 				float32 nearPlane = 0.1f;
 				float32 farPlane = 200.f;
 				float32 lambda = 0.75f;

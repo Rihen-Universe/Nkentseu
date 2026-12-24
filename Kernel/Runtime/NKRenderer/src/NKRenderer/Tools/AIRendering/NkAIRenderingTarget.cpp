@@ -41,19 +41,19 @@ namespace nkentseu {
 			slot.timestamp = 0.f; // would use a timer
 			slot.pending = true;
 
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_COLOR) && colorTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Color) && colorTex.IsValid())
 				IssueCopy(cmd, colorTex, slot, 0);
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_DEPTH) && depthTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Depth) && depthTex.IsValid())
 				IssueCopy(cmd, depthTex, slot, 1);
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_NORMAL) && normalTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Normal) && normalTex.IsValid())
 				IssueCopy(cmd, normalTex, slot, 2);
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_ALBEDO) && albedoTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Albedo) && albedoTex.IsValid())
 				IssueCopy(cmd, albedoTex, slot, 3);
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_MOTION) && motionTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Motion) && motionTex.IsValid())
 				IssueCopy(cmd, motionTex, slot, 4);
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_INSTANCE_ID) && instanceTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Instance_ID) && instanceTex.IsValid())
 				IssueCopy(cmd, instanceTex, slot, 5);
-			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AI_CUSTOM) && mDesc.customTex.IsValid())
+			if (NkAIHas(mDesc.channels, NkAIChannel::NK_AIChannel_Custom) && mDesc.customTex.IsValid())
 				IssueCopy(cmd, mDesc.customTex, slot, 6);
 
 			mWriteSlot = (mWriteSlot + 1) % (uint32)mRing.Size();

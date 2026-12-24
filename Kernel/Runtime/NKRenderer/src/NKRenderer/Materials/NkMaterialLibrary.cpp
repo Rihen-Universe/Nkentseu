@@ -282,29 +282,29 @@ namespace nkentseu {
 				// Trouve le template adequat selon type.
 				NkMatHandle tmpl;
 				switch (entry.asset.type) {
-					case NkMaterialType::NK_PBR_METALLIC:
-					case NkMaterialType::NK_PBR_SPECULAR:
+					case NkMaterialType::NK_MaterialType_PBR_Metallic:
+					case NkMaterialType::NK_MaterialType_PBR_Specular:
 						tmpl = mMatSys->DefaultPBR();
 						break;
-					case NkMaterialType::NK_TOON:
+					case NkMaterialType::NK_MaterialType_Toon:
 						tmpl = mMatSys->DefaultToon();
 						break;
-					case NkMaterialType::NK_UNLIT:
+					case NkMaterialType::NK_MaterialType_Unlit:
 						tmpl = mMatSys->DefaultUnlit();
 						break;
-					case NkMaterialType::NK_SKIN:
+					case NkMaterialType::NK_MaterialType_Skin:
 						tmpl = mMatSys->DefaultSkin();
 						break;
-					case NkMaterialType::NK_HAIR:
+					case NkMaterialType::NK_MaterialType_Hair:
 						tmpl = mMatSys->DefaultHair();
 						break;
-					case NkMaterialType::NK_ANIME:
+					case NkMaterialType::NK_MaterialType_Anime:
 						tmpl = mMatSys->DefaultAnime();
 						break;
-					case NkMaterialType::NK_ARCHIVIZ:
+					case NkMaterialType::NK_MaterialType_Archiviz:
 						tmpl = mMatSys->DefaultArchviz();
 						break;
-					case NkMaterialType::NK_REFL_FLOOR:
+					case NkMaterialType::NK_MaterialType_Refl_Floor:
 						tmpl = mMatSys->DefaultReflFloor();
 						break;
 					default:
@@ -329,8 +329,8 @@ namespace nkentseu {
 			// Pour PBR types : copie NkPBRParams direct via setters typiques.
 			// Pour Toon/Anime : copie NkToonParams.
 			const bool isToonLike =
-				(entry.asset.type == NkMaterialType::NK_TOON || entry.asset.type == NkMaterialType::NK_TOON_INK ||
-				 entry.asset.type == NkMaterialType::NK_ANIME);
+				(entry.asset.type == NkMaterialType::NK_MaterialType_Toon || entry.asset.type == NkMaterialType::NK_MaterialType_Toon_Ink ||
+				 entry.asset.type == NkMaterialType::NK_MaterialType_Anime);
 
 			if (isToonLike) {
 				const auto &t = entry.asset.toon;

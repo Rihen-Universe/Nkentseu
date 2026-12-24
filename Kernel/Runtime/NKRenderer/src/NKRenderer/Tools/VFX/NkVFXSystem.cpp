@@ -243,18 +243,18 @@ namespace nkentseu {
 		// retombe sur le CPU en le disant -- jamais en silence.
 		static NkSimTarget NkResolveSimTarget(NkIDevice *dev, NkSimTarget demande, uint64 id) {
 			const bool compute = dev && dev->GetCaps().computeShaders;
-			if (demande == NkSimTarget::CPU)
-				return NkSimTarget::CPU;
+			if (demande == NkSimTarget::NK_SimTarget_CPU)
+				return NkSimTarget::NK_SimTarget_CPU;
 			if (!compute) {
-				if (demande == NkSimTarget::AUTO)
+				if (demande == NkSimTarget::NK_SimTarget_Auto)
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=AUTO -> CPU (pas de compute sur ce device)\n",
 								 (unsigned long long)id);
 				else
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=GPU demande, pas de compute sur ce device -> CPU\n",
 								 (unsigned long long)id);
-				return NkSimTarget::CPU;
+				return NkSimTarget::NK_SimTarget_CPU;
 			}
-			return NkSimTarget::GPU;
+			return NkSimTarget::NK_SimTarget_GPU;
 		}
 
 		NkEmitterId NkVFXSystem::CreateEmitter(const NkEmitterDesc &desc) {
@@ -270,7 +270,7 @@ namespace nkentseu {
 			if (desc.store) {
 				if (desc.store->Init(mDevice, desc)) {
 					e->store = desc.store;
-					e->resolved = desc.store->IsGPU() ? NkSimTarget::GPU : NkSimTarget::CPU;
+					e->resolved = desc.store->IsGPU() ? NkSimTarget::NK_SimTarget_GPU : NkSimTarget::NK_SimTarget_CPU;
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : stockage fourni par l'appelant (%u emplacements)\n",
 								 (unsigned long long)e->id.id, desc.maxParticles);
 				} else {
@@ -282,14 +282,14 @@ namespace nkentseu {
 			}
 			// Le stockage : GPU (trois tampons + noyau NkSL) si la cible resolue est GPU et qu'aucun
 			// solveur n'est branche ; sinon CPU SoA -- chaque repli est DIT.
-			// if (e->resolved == NkSimTarget::GPU && desc.solver) { // (24/12) avant le stockage fourni
-			if (!e->store && e->resolved == NkSimTarget::GPU && desc.solver) {
+			// if (e->resolved == NkSimTarget::NK_SimTarget_GPU && desc.solver) { // (24/12) avant le stockage fourni
+			if (!e->store && e->resolved == NkSimTarget::NK_SimTarget_GPU && desc.solver) {
 				// Le solveur fournit SON stockage GPU (le SPH, 05/09) ; refus -> CPU dit, sans stockage -> CPU dit.
 				NkIParticleStore *gs = desc.solver->CreateGPUStore(mDevice, desc);
 				if (gs && gs->Init(mDevice, desc)) {
 					e->store = gs;
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=%s -> GPU (solveur sur GPU, %u emplacements)\n",
-								 (unsigned long long)e->id.id, desc.simTarget == NkSimTarget::AUTO ? "AUTO" : "GPU", desc.maxParticles);
+								 (unsigned long long)e->id.id, desc.simTarget == NkSimTarget::NK_SimTarget_Auto ? "AUTO" : "GPU", desc.maxParticles);
 				} else {
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : %s -> stockage CPU\n", (unsigned long long)e->id.id,
 								 gs ? "le stockage GPU du solveur a refuse (raison au journal)" : "le solveur n'a pas de stockage GPU");
@@ -297,21 +297,21 @@ namespace nkentseu {
 						gs->Shutdown(mDevice);
 						memory::NkGetDefaultAllocator().Delete(gs);
 					}
-					e->resolved = NkSimTarget::CPU;
+					e->resolved = NkSimTarget::NK_SimTarget_CPU;
 				}
 			}
-			if (e->resolved == NkSimTarget::GPU && !e->store) { // le solveur a pu fournir le sien (05/09)
+			if (e->resolved == NkSimTarget::NK_SimTarget_GPU && !e->store) { // le solveur a pu fournir le sien (05/09)
 				auto *gpu = memory::NkGetDefaultAllocator().New<NkParticleStoreGPU>();
 				if (gpu->Init(mDevice, desc)) {
 					e->store = gpu;
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=%s -> GPU (noyau NkSL, %u emplacements)\n",
-								 (unsigned long long)e->id.id, desc.simTarget == NkSimTarget::AUTO ? "AUTO" : "GPU", desc.maxParticles);
+								 (unsigned long long)e->id.id, desc.simTarget == NkSimTarget::NK_SimTarget_Auto ? "AUTO" : "GPU", desc.maxParticles);
 				} else {
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : stockage GPU refuse (%s) -> CPU\n", (unsigned long long)e->id.id,
 								 gpu->FailReason());
 					gpu->Shutdown(mDevice);
 					memory::NkGetDefaultAllocator().Delete(gpu);
-					e->resolved = NkSimTarget::CPU;
+					e->resolved = NkSimTarget::NK_SimTarget_CPU;
 				}
 			}
 			if (!e->store) {
@@ -413,12 +413,12 @@ namespace nkentseu {
 			b.rotation = NkRandF() * 2 * math::NK_PI_F;
 			b.rotSpeed = NkRandRange(-2.f, 2.f);
 			switch (e->desc.shape) {
-				case NkEmitterShape::SPHERE:
+				case NkEmitterShape::NK_EmitterShape_Sphere:
 					b.pos = {e->desc.position.x + NkRandDir().x * e->desc.radius,
 							 e->desc.position.y + NkRandDir().y * e->desc.radius,
 							 e->desc.position.z + NkRandDir().z * e->desc.radius};
 					break;
-				case NkEmitterShape::BOX: {
+				case NkEmitterShape::NK_EmitterShape_Box: {
 					NkVec3f bx = e->desc.boxSize;
 					b.pos = {e->desc.position.x + NkRandRange(-bx.x, bx.x) * 0.5f,
 							 e->desc.position.y + NkRandRange(-bx.y, bx.y) * 0.5f,
@@ -637,9 +637,9 @@ namespace nkentseu {
 
 		NkPipelineHandle NkVFXSystem::PipelineFor(NkBlendMode mode) {
 			switch (mode) {
-			case NkBlendMode::NK_ADDITIVE: return mPipeParticle[0];
-			case NkBlendMode::NK_ALPHA: return mPipeParticle[1];
-			case NkBlendMode::NK_OPAQUE: return mPipeParticle[2];
+			case NkBlendMode::NK_BlendMode_Additive: return mPipeParticle[0];
+			case NkBlendMode::NK_BlendMode_Alpha: return mPipeParticle[1];
+			case NkBlendMode::NK_BlendMode_Opaque: return mPipeParticle[2];
 			default: break;
 			}
 			// MULTIPLY / PREMULT / SCREEN : NkBlendDesc n'a pas de fabrique pour eux.

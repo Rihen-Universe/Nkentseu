@@ -11,13 +11,13 @@ namespace nkentseu {
 
 		const char *NkSableStatutNom(NkSableStatut s) {
 			switch (s) {
-				case NkSableStatut::NK_OK:
+				case NkSableStatut::NK_SableStatut_OK:
 					return "NK_OK";
-				case NkSableStatut::NK_CHAMP_INVALIDE:
+				case NkSableStatut::NK_SableStatut_Champ_Invalide:
 					return "NK_CHAMP_INVALIDE";
-				case NkSableStatut::NK_DIMENSIONS_INCOMPATIBLES:
+				case NkSableStatut::NK_SableStatut_Dimensions_Incompatibles:
 					return "NK_DIMENSIONS_INCOMPATIBLES";
-				case NkSableStatut::NK_PARAMETRE_HORS_DOMAINE:
+				case NkSableStatut::NK_SableStatut_Parametre_Hors_Domaine:
 					return "NK_PARAMETRE_HORS_DOMAINE";
 			}
 			return "?";
@@ -73,9 +73,9 @@ namespace nkentseu {
 		NkSableStatut NkSableInitDepuisNiveaux(const float32 *niveaux, uint32 N, uint32 M,
 											   const NkTerrainParams &p, NkTerrainSable &out) {
 			if (niveaux == nullptr || N < 2u || M < 2u)
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			if (p.pasX <= 0.f || p.pasZ <= 0.f)
-				return NkSableStatut::NK_PARAMETRE_HORS_DOMAINE;
+				return NkSableStatut::NK_SableStatut_Parametre_Hors_Domaine;
 
 			SableAllouer(out, N, M);
 			out.pasX = p.pasX;
@@ -93,62 +93,62 @@ namespace nkentseu {
 				out.combine[k] = out.base[k]; // chemin zéro : recopie, pas addition
 				out.deformabilite[k] = 1.f;
 			}
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		NkSableStatut NkSableAdopterBaseDuMaillage(const NkEditMesh &mesh, NkTerrainSable &champ) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			const uint32 n = champ.Taille();
 			if ((uint32)mesh.verts.Size() != n)
-				return NkSableStatut::NK_DIMENSIONS_INCOMPATIBLES;
+				return NkSableStatut::NK_SableStatut_Dimensions_Incompatibles;
 			for (uint32 k = 0; k < n; ++k) {
 				// RECOPIE, pas recalcul : c'est tout l'objet de cette porte.
 				champ.base[k] = mesh.verts[k].pos.y;
 				champ.combine[k] = NkSableHauteurCombinee(champ.base[k], champ.depot[k]);
 			}
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		NkSableStatut NkSableDeformabiliteDepuisPoids(const NkTerrainPoids *poids, uint32 nbPoids,
 													  NkTerrainSable &champ) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			if (poids == nullptr || nbPoids != champ.Taille())
-				return NkSableStatut::NK_DIMENSIONS_INCOMPATIBLES;
+				return NkSableStatut::NK_SableStatut_Dimensions_Incompatibles;
 			for (uint32 k = 0; k < nbPoids; ++k) {
-				// NK_TERRAIN_ROCHE vaut 2, pas 0 — voir la correction écrite dans
+				// NK_TerrainCouche_Roche vaut 2, pas 0 — voir la correction écrite dans
 				// l'en-tête. Une roche PURE (w = 1) donne exactement 0.f.
-				float32 d = 1.f - poids[k].w[NK_TERRAIN_ROCHE];
+				float32 d = 1.f - poids[k].w[NK_TerrainCouche_Roche];
 				if (d < 0.f)
 					d = 0.f;
 				if (d > 1.f)
 					d = 1.f;
 				champ.deformabilite[k] = d;
 			}
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		NkSableStatut NkSableDeformabiliteUniforme(NkTerrainSable &champ, float32 valeur) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			if (valeur < 0.f || valeur > 1.f)
-				return NkSableStatut::NK_PARAMETRE_HORS_DOMAINE;
+				return NkSableStatut::NK_SableStatut_Parametre_Hors_Domaine;
 			const uint32 n = champ.Taille();
 			for (uint32 k = 0; k < n; ++k)
 				champ.deformabilite[k] = valeur;
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		NkSableStatut NkSableReinitialiser(NkTerrainSable &champ) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			const uint32 n = champ.Taille();
 			for (uint32 k = 0; k < n; ++k) {
 				champ.depot[k] = 0.f;
 				champ.combine[k] = champ.base[k]; // recopie, pas addition
 			}
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -220,14 +220,14 @@ namespace nkentseu {
 			if (outVolumeRedepose)
 				*outVolumeRedepose = 0.f;
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			if (demiLargeur <= 0.f || p.largeurBourrelet < 1.f)
-				return NkSableStatut::NK_PARAMETRE_HORS_DOMAINE;
+				return NkSableStatut::NK_SableStatut_Parametre_Hors_Domaine;
 			// Profondeur nulle : ce n'est pas une erreur, c'est une roue qui ne
 			// s'enfonce pas. Le champ doit rester INTACT AU BIT — on sort avant
 			// d'écrire quoi que ce soit.
 			if (profondeur <= 0.f)
-				return NkSableStatut::NK_OK;
+				return NkSableStatut::NK_SableStatut_OK;
 
 			const float32 aireCellule = champ.pasX * champ.pasZ;
 			const float32 rExt = demiLargeur * p.largeurBourrelet;
@@ -239,7 +239,7 @@ namespace nkentseu {
 			const float32 zmax = (az > bz ? az : bz) + rExt;
 			const PlageCellules pl = PlageDe(champ, xmin, xmax, zmin, zmax);
 			if (pl.vide)
-				return NkSableStatut::NK_OK;
+				return NkSableStatut::NK_SableStatut_OK;
 
 			float32 volumeRetire = 0.f;
 			for (uint32 j = pl.j0; j <= pl.j1; ++j) {
@@ -325,7 +325,7 @@ namespace nkentseu {
 				*outVolumeRetire = volumeRetire;
 			if (outVolumeRedepose)
 				*outVolumeRedepose = volumeRedepose;
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		NkSableStatut NkSablePassageRoue(NkTerrainSable &champ, const NkTerrainSableParams &p,
@@ -336,7 +336,7 @@ namespace nkentseu {
 			if (outEnfoncement)
 				*outEnfoncement = 0.f;
 			if (demiLargeur <= 0.f || longueurContact <= 0.f)
-				return NkSableStatut::NK_PARAMETRE_HORS_DOMAINE;
+				return NkSableStatut::NK_SableStatut_Parametre_Hors_Domaine;
 			// L'APPELANT NE DONNE PAS LA PROFONDEUR : elle est dérivée de la masse
 			// et de l'aire de contact. C'est ce qui rend (s2) vérifiable — un banc
 			// recalcule le même nombre avec la même fonction publique.
@@ -508,12 +508,12 @@ namespace nkentseu {
 		NkSableStatut NkSablePoserCone(NkTerrainSable &champ, float32 cx, float32 cz, float32 rayon,
 									   float32 hauteur) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			if (rayon <= 0.f)
-				return NkSableStatut::NK_PARAMETRE_HORS_DOMAINE;
+				return NkSableStatut::NK_SableStatut_Parametre_Hors_Domaine;
 			const PlageCellules pl = PlageDe(champ, cx - rayon, cx + rayon, cz - rayon, cz + rayon);
 			if (pl.vide)
-				return NkSableStatut::NK_OK;
+				return NkSableStatut::NK_SableStatut_OK;
 			for (uint32 j = pl.j0; j <= pl.j1; ++j) {
 				const float32 pz = champ.z0 + (float32)j * champ.pasZ;
 				for (uint32 i = pl.i0; i <= pl.i1; ++i) {
@@ -530,7 +530,7 @@ namespace nkentseu {
 					champ.combine[k] = NkSableHauteurCombinee(champ.base[k], champ.depot[k]);
 				}
 			}
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -540,20 +540,20 @@ namespace nkentseu {
 		NkSableStatut NkSableEcrireSommets(const NkTerrainSable &champ, NkVertex3D *sommets,
 										   uint32 nbSommets) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			if (sommets == nullptr || nbSommets != champ.Taille())
-				return NkSableStatut::NK_DIMENSIONS_INCOMPATIBLES;
+				return NkSableStatut::NK_SableStatut_Dimensions_Incompatibles;
 			for (uint32 k = 0; k < nbSommets; ++k)
 				sommets[k].pos.y = NkSableHauteurCombinee(champ.base[k], champ.depot[k]);
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 		NkSableStatut NkSableAppliquerAuMaillage(const NkTerrainSable &champ, NkEditMesh &mesh) {
 			if (!champ.Valide())
-				return NkSableStatut::NK_CHAMP_INVALIDE;
+				return NkSableStatut::NK_SableStatut_Champ_Invalide;
 			const uint32 n = champ.Taille();
 			if ((uint32)mesh.verts.Size() != n)
-				return NkSableStatut::NK_DIMENSIONS_INCOMPATIBLES;
+				return NkSableStatut::NK_SableStatut_Dimensions_Incompatibles;
 			for (uint32 k = 0; k < n; ++k)
 				mesh.verts[k].pos.y = NkSableHauteurCombinee(champ.base[k], champ.depot[k]);
 			// Sans ce recalcul, l'ornière serait creusée mais éclairée comme un sol
@@ -561,7 +561,7 @@ namespace nkentseu {
 			// seraient justes. C'est exactement la famille de défaut que ce lot doit
 			// rendre impossible.
 			mesh.RecomputeNormals();
-			return NkSableStatut::NK_OK;
+			return NkSableStatut::NK_SableStatut_OK;
 		}
 
 	} // namespace renderer

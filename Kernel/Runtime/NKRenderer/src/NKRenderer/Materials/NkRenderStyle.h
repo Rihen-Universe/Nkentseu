@@ -11,16 +11,16 @@
 //   - ses réglages (rampe cel, contour, reflet, diffusion) ;
 //   - quelques réglages d'image (saturation, bloom, SSAO).
 //
-//   NK_STYLE_REALISTE : matières physiques (étude des livres, T3/T5/T44...).
-//   NK_STYLE_CARTOON  : cel à deux tons, ombre teintée, contour noir, reflet net.
-//   NK_STYLE_RIHEN    : « anatomies stylisées, matières réalistes » -- les
+//   NK_RenderStyle_Realiste : matières physiques (étude des livres, T3/T5/T44...).
+//   NK_RenderStyle_Cartoon  : cel à deux tons, ombre teintée, contour noir, reflet net.
+//   NK_RenderStyle_Rihen    : « anatomies stylisées, matières réalistes » -- les
 //                       matières du réaliste, une silhouette dessinée (contour
 //                       fin de la teinte de l'objet) et une image un peu plus
 //                       saturée.
 //
 // Usage :
 //     NkApplyRenderStyle(cfg.postProcess, style);                 // à l'init
-//     NkStyledMaterial m = NkCreateStyledMaterial(mats, style, {NK_MATIERE_PEAU, {0.8f, 0.6f, 0.5f}});
+//     NkStyledMaterial m = NkCreateStyledMaterial(mats, style, {NK_Matiere_Peau, {0.8f, 0.6f, 0.5f}});
 //     m.ApplyTo(drawCall);                                        // matière + paramètres d'objet
 // =============================================================================
 #pragma once
@@ -35,23 +35,23 @@ namespace nkentseu {
 		class NkMaterialInstance;
 
 		enum class NkRenderStyle : uint8 {
-			NK_STYLE_REALISTE = 0,
-			NK_STYLE_CARTOON = 1,
-			NK_STYLE_RIHEN = 2,
+			NK_RenderStyle_Realiste = 0,
+			NK_RenderStyle_Cartoon = 1,
+			NK_RenderStyle_Rihen = 2,
 		};
 
 		enum class NkMatiere : uint8 {
-			NK_MATIERE_PLASTIQUE = 0,
-			NK_MATIERE_METAL = 1,
-			NK_MATIERE_PEAU = 2,
-			NK_MATIERE_TISSU = 3,
+			NK_Matiere_Plastique = 0,
+			NK_Matiere_Metal = 1,
+			NK_Matiere_Peau = 2,
+			NK_Matiere_Tissu = 3,
 		};
 
 		// Ce que l'appelant décrit : la matière et sa couleur. La rugosité < 0
 		// prend celle de la matière (plastique 0,45 ; métal 0,3 ; peau 0,5 ;
 		// tissu 0,75).
 		struct NkStyledMaterialDesc {
-				NkMatiere matiere = NkMatiere::NK_MATIERE_PLASTIQUE;
+				NkMatiere matiere = NkMatiere::NK_Matiere_Plastique;
 				NkVec3f couleur = {0.8f, 0.8f, 0.8f};
 				float32 rugosite = -1.f;
 		};

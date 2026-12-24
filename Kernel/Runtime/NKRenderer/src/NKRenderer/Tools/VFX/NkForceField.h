@@ -26,7 +26,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		enum class NkForceFieldType : uint8 { NONE, UNIFORM, VORTEX, TURBULENCE, CURL };
+		enum class NkForceFieldType : uint8 { NK_ForceFieldType_None, NK_ForceFieldType_Uniform, NK_ForceFieldType_Vortex, NK_ForceFieldType_Turbulence, NK_ForceFieldType_Curl };
 
 		struct NkForceField;
 		inline NkVec3f NkEvalForceField(const NkForceField &f, NkVec3f pos, float32 t);
@@ -34,7 +34,7 @@ namespace nkentseu {
 		// Le champ EST un math::NkIForceField (2026-09-05) : tissu, cheveux, herbe, particules et SPH lisent la
 		// MÊME chose -- une force en newtons -- et chacun divise par la masse de sa particule.
 		struct NkForceField : public math::NkIForceField {
-				NkForceFieldType type = NkForceFieldType::NONE;
+				NkForceFieldType type = NkForceFieldType::NK_ForceFieldType_None;
 				float32 strength = 0.f;			   // force (N) pour UNIFORM/VORTEX ; amplitude (N) pour les bruits
 				NkVec3f direction = {1.f, 0.f, 0.f}; // UNIFORM : direction ; VORTEX : centre
 				NkVec3f axis = {0.f, 1.f, 0.f};		   // VORTEX : axe
@@ -93,9 +93,9 @@ namespace nkentseu {
 		// La FORCE (N) du champ en `pos` à l'instant `t` ; le consommateur divise par sa masse.
 		inline NkVec3f NkEvalForceField(const NkForceField &f, NkVec3f pos, float32 t) {
 			switch (f.type) {
-				case NkForceFieldType::UNIFORM:
+				case NkForceFieldType::NK_ForceFieldType_Uniform:
 					return {f.direction.x * f.strength, f.direction.y * f.strength, f.direction.z * f.strength};
-				case NkForceFieldType::VORTEX: {
+				case NkForceFieldType::NK_ForceFieldType_Vortex: {
 					const NkVec3f r = {pos.x - f.direction.x, pos.y - f.direction.y, pos.z - f.direction.z};
 					// tangentiel : axe x r
 					NkVec3f tg = {f.axis.y * r.z - f.axis.z * r.y, f.axis.z * r.x - f.axis.x * r.z, f.axis.x * r.y - f.axis.y * r.x};
@@ -108,12 +108,12 @@ namespace nkentseu {
 					const float32 s = f.strength * fall / l;
 					return {tg.x * s, tg.y * s, tg.z * s};
 				}
-				case NkForceFieldType::TURBULENCE: {
+				case NkForceFieldType::NK_ForceFieldType_Turbulence: {
 					const NkVec3f p = {pos.x * f.frequency + f.speed * t, pos.y * f.frequency, pos.z * f.frequency};
 					const NkVec3f n = forcefield::Potential(p, f.seed);
 					return {n.x * f.strength, n.y * f.strength, n.z * f.strength};
 				}
-				case NkForceFieldType::CURL: {
+				case NkForceFieldType::NK_ForceFieldType_Curl: {
 					const NkVec3f p = {pos.x * f.frequency + f.speed * t, pos.y * f.frequency, pos.z * f.frequency};
 					const NkVec3f c = forcefield::Curl(p, f.seed, 0.01f);
 					return {c.x * f.strength, c.y * f.strength, c.z * f.strength};

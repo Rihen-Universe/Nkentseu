@@ -94,7 +94,7 @@ namespace nkentseu {
 				//           sol Y=1  →  {0, 1, 0,-1}.
 				//
 				// Attention : la caméra miroir inverse le winding des triangles.
-				// Utiliser NkCullMode::NK_FRONT (ou NoCull) pour les passes dans ce RT.
+				// Utiliser NkCullMode::NK_CullMode_Front (ou NoCull) pour les passes dans ce RT.
 				static NkCamera3D ReflectCamera(const NkCamera3D &cam, NkVec4f plane);
 
 				// Projection oblique : aligne le near clip sur le plan de réflexion.

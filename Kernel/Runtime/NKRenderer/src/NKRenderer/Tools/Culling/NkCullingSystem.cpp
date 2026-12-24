@@ -105,7 +105,7 @@ namespace nkentseu {
 				float32 dist = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
 				mLODs.Insert(kv.First, ComputeLOD(dist));
 
-				if (r == NkCullResult::NK_VISIBLE)
+				if (r == NkCullResult::NK_CullResult_Visible)
 					++mStatVisible;
 				else
 					++mStatCulled;
@@ -115,7 +115,7 @@ namespace nkentseu {
 		NkCullResult NkCullingSystem::TestDrawCall(uint64 id, int32 *outLOD) const {
 			auto *r = mResults.Find(id);
 			if (!r)
-				return NkCullResult::NK_CULLED_FRUSTUM;
+				return NkCullResult::NK_CullResult_Culled_Frustum;
 			if (outLOD) {
 				auto *lod = mLODs.Find(id);
 				*outLOD = lod ? *lod : 0;
@@ -126,7 +126,7 @@ namespace nkentseu {
 		void NkCullingSystem::QueryVisible(NkVector<uint64> &outIds) const {
 			outIds.Clear();
 			for (auto &kv : mResults) {
-				if (kv.Second == NkCullResult::NK_VISIBLE)
+				if (kv.Second == NkCullResult::NK_CullResult_Visible)
 					outIds.PushBack(kv.First);
 			}
 		}
@@ -150,7 +150,7 @@ namespace nkentseu {
 
 		NkCullResult NkCullingSystem::EvaluateOne(const NkCullable &obj) const {
 			if (obj.alwaysVisible)
-				return NkCullResult::NK_VISIBLE;
+				return NkCullResult::NK_CullResult_Visible;
 
 			// Distance culling
 			if (mCfg.distanceCulling && obj.maxDrawDist > 0.f) {
@@ -158,18 +158,18 @@ namespace nkentseu {
 				NkVec3f diff = {c.x - mCamPos.x, c.y - mCamPos.y, c.z - mCamPos.z};
 				float32 dist = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
 				if (dist > obj.maxDrawDist)
-					return NkCullResult::NK_CULLED_DISTANCE;
+					return NkCullResult::NK_CullResult_Culled_Distance;
 				if (dist < obj.minDrawDist)
-					return NkCullResult::NK_CULLED_DISTANCE;
+					return NkCullResult::NK_CullResult_Culled_Distance;
 			}
 
 			// Frustum culling
 			if (mCfg.frustumCulling) {
 				if (!mFrustum.TestAABB(obj.aabb))
-					return NkCullResult::NK_CULLED_FRUSTUM;
+					return NkCullResult::NK_CullResult_Culled_Frustum;
 			}
 
-			return NkCullResult::NK_VISIBLE;
+			return NkCullResult::NK_CullResult_Visible;
 		}
 
 		// (28/11/2026, noge-realisme-5) INUTILISÉ : aucun code de Kernel, Engine ni Applications ne crée de

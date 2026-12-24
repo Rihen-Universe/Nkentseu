@@ -34,25 +34,25 @@ namespace nkentseu {
 		// (voir shaders/sculpt_brush.comp.glsl + NkSculptPipelines).
 		// ─────────────────────────────────────────────────────────────────────
 		enum class NkSculptBrushMode : uint8 {
-			NK_RAISE = 0,	///< Pousse la profondeur vers la camera (standard draw).
-			NK_LOWER = 1,	///< Creuse (raise inverse).
-			NK_SMOOTH = 2,	///< Moyenne locale du champ de profondeur (lissage).
-			NK_PINCH = 3,	///< Attire les pixols vers le centre de la brosse.
-			NK_INFLATE = 4, ///< Deplace le long de la normale du pixol.
-			NK_FLATTEN = 5, ///< Rapproche d'un plan moyen local.
-			NK_MASK = 6,	///< Peint le masque (protege / expose des zones).
-			NK_PAINT = 7,	///< Peint le canal couleur (albedo du pixol).
-			NK_COUNT
+			NK_SculptBrushMode_Raise = 0,	///< Pousse la profondeur vers la camera (standard draw).
+			NK_SculptBrushMode_Lower = 1,	///< Creuse (raise inverse).
+			NK_SculptBrushMode_Smooth = 2,	///< Moyenne locale du champ de profondeur (lissage).
+			NK_SculptBrushMode_Pinch = 3,	///< Attire les pixols vers le centre de la brosse.
+			NK_SculptBrushMode_Inflate = 4, ///< Deplace le long de la normale du pixol.
+			NK_SculptBrushMode_Flatten = 5, ///< Rapproche d'un plan moyen local.
+			NK_SculptBrushMode_Mask = 6,	///< Peint le masque (protege / expose des zones).
+			NK_SculptBrushMode_Paint = 7,	///< Peint le canal couleur (albedo du pixol).
+			NK_SculptBrushMode_Count
 		};
 
 		// Profil d'attenuation radiale, du centre vers le bord de la brosse.
 		enum class NkSculptFalloff : uint8 {
-			NK_SMOOTH = 0, ///< smoothstep (defaut, doux).
-			NK_LINEAR = 1,
-			NK_CONSTANT = 2, ///< Plein jusqu'au bord (tampon dur).
-			NK_SHARP = 3,
-			NK_SPHERE = 4, ///< Profil hemispherique.
-			NK_COUNT
+			NK_SculptFalloff_Smooth = 0, ///< smoothstep (defaut, doux).
+			NK_SculptFalloff_Linear = 1,
+			NK_SculptFalloff_Constant = 2, ///< Plein jusqu'au bord (tampon dur).
+			NK_SculptFalloff_Sharp = 3,
+			NK_SculptFalloff_Sphere = 4, ///< Profil hemispherique.
+			NK_SculptFalloff_Count
 		};
 
 		// ─────────────────────────────────────────────────────────────────────

@@ -94,34 +94,34 @@ namespace nkentseu {
         // SECTION B — Blend / Render queue
         // =====================================================================
         enum class NkBlendMode : uint8 {
-            NK_OPAQUE = 0,
-            NK_ALPHA = 1,     // src.a * src + (1-src.a) * dst
-            NK_ADDITIVE = 2, // src + dst
-            NK_MULTIPLY = 3, // src * dst
-            NK_PREMULT = 4,     // src + (1-src.a) * dst
-            NK_SCREEN = 5,     // 1 - (1-src) * (1-dst)
+            NK_BlendMode_Opaque = 0,
+            NK_BlendMode_Alpha = 1,     // src.a * src + (1-src.a) * dst
+            NK_BlendMode_Additive = 2, // src + dst
+            NK_BlendMode_Multiply = 3, // src * dst
+            NK_BlendMode_Premult = 4,     // src + (1-src.a) * dst
+            NK_BlendMode_Screen = 5,     // 1 - (1-src) * (1-dst)
         };
 
         // Render queue — controle le tri et l'ordre de submission.
         // Utilise par Render3D (tri opaque/transparent), Materials (template),
         // Culling (filtrage), VFX (overlay).
         enum class NkRenderQueue : uint8 {
-            NK_BACKGROUND = 0,      // skybox, env (premier)
-            NK_OPAQUE = 100,      // PBR opaque (front-to-back)
-            NK_ALPHA_TEST = 150,  // alpha cutout / foliage
-            NK_TRANSPARENT = 200, // glass, particles (back-to-front)
-            NK_OVERLAY = 250,      // UI, debug (dernier)
+            NK_RenderQueue_Background = 0,      // skybox, env (premier)
+            NK_RenderQueue_Opaque = 100,      // PBR opaque (front-to-back)
+            NK_RenderQueue_Alpha_Test = 150,  // alpha cutout / foliage
+            NK_RenderQueue_Transparent = 200, // glass, particles (back-to-front)
+            NK_RenderQueue_Overlay = 250,      // UI, debug (dernier)
         };
 
         // ViewMode — debug renderer (consomme par NkRender3D & overlay).
         enum class NkViewMode : uint8 {
-            NK_SOLID = 0,
-            NK_WIREFRAME,
-            NK_NORMALS,
-            NK_UV,
-            NK_DEPTH,
-            NK_AO,
-            NK_UNLIT,
+            NK_ViewMode_Solid = 0,
+            NK_ViewMode_Wireframe,
+            NK_ViewMode_Normals,
+            NK_ViewMode_UV,
+            NK_ViewMode_Depth,
+            NK_ViewMode_AO,
+            NK_ViewMode_Unlit,
         };
 
         // =====================================================================
@@ -338,14 +338,14 @@ namespace nkentseu {
         // SECTION E — Lumieres (CPU-side)
         // =====================================================================
         enum class NkLightType : uint8 {
-            NK_DIRECTIONAL = 0,
-            NK_POINT = 1,
-            NK_SPOT = 2,
-            NK_AREA = 3,
+            NK_LightType_Directional = 0,
+            NK_LightType_Point = 1,
+            NK_LightType_Spot = 2,
+            NK_LightType_Area = 3,
         };
 
         struct NkLightDesc {
-                NkLightType type = NkLightType::NK_DIRECTIONAL;
+                NkLightType type = NkLightType::NK_LightType_Directional;
                 NkVec3f direction = {0, -1, 0};
                 NkVec3f position = {0, 0, 0};
                 NkVec3f color = {1, 1, 1};

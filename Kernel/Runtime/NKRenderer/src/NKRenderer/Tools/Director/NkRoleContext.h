@@ -40,14 +40,14 @@ namespace nkentseu {
 		// des valeurs en fin d'énum + dans les tables de conversion nom<->enum).
 		// =========================================================================
 		enum class NkEmotion : uint8 {
-			NK_EMOTION_NEUTRAL = 0,
-			NK_EMOTION_JOY,
-			NK_EMOTION_SADNESS,
-			NK_EMOTION_ANGER,
-			NK_EMOTION_FEAR,
-			NK_EMOTION_SURPRISE,
-			NK_EMOTION_DISGUST,
-			NK_EMOTION_COUNT
+			NK_Emotion_Neutral = 0,
+			NK_Emotion_Joy,
+			NK_Emotion_Sadness,
+			NK_Emotion_Anger,
+			NK_Emotion_Fear,
+			NK_Emotion_Surprise,
+			NK_Emotion_Disgust,
+			NK_Emotion_Count
 		};
 
 		// Nom canonique (minuscules, stable dans le JSON) d'une émotion. "?" si
@@ -55,7 +55,7 @@ namespace nkentseu {
 		const char *NkEmotionToString(NkEmotion e);
 
 		// Parse un nom d'émotion (insensible à la casse). `ok` = false et
-		// NK_EMOTION_NEUTRAL si le nom n'est reconnu par AUCUNE entrée de la table
+		// NK_Emotion_Neutral si le nom n'est reconnu par AUCUNE entrée de la table
 		// (c'est ce test qui fait échouer le schéma sur une émotion halluciné par
 		// un LLM, ex. "furieux" au lieu de "anger").
 		NkEmotion NkEmotionFromString(const NkString &name, bool &ok);
@@ -96,7 +96,7 @@ namespace nkentseu {
 			public:
 				NkString roleName;						  // ex. "Garde du village"
 				NkVector<NkPersonalityTrait> traits;		  // personnalité
-				NkEmotion emotion = NkEmotion::NK_EMOTION_NEUTRAL;
+				NkEmotion emotion = NkEmotion::NK_Emotion_Neutral;
 				float32 emotionIntensity = 0.f;			  // [0,1]
 				NkSceneObjective objective;
 				NkVector<NkHistoryEvent> history;			  // historique COURT (borné)

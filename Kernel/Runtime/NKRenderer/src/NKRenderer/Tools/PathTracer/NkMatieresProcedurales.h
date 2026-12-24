@@ -39,24 +39,24 @@ namespace nkentseu {
 	namespace renderer {
 
 		enum NkMatiereClasse : int32 {
-			kMatEnduit = 0,	  ///< murs blancs, plafonds : grain fin d'enduit
-			kMatBeton,		  ///< marches, dalles, poteaux : pores et nuances
-			kMatPierre,		  ///< parements : moellons irreguliers et joints
-			kMatBois,		  ///< bardage, menuiserie : fil, cernes, lames
-			kMatCarrelage,	  ///< sols interieurs : carreaux de 60 cm, joints de 4 mm
-			kMatMetal,		  ///< chassis, garde-corps : metal brosse
-			kMatFeuillage,	  ///< plantes : feuilles en cellules
-			kMatHerbe,		  ///< le terrain : herbe et terre (couleur propre)
-			kMatCeramique,	  ///< sanitaires, faiences : poli
-			kMatCuir,		  ///< assises : grain fin
-			kMatPeinture,	  ///< teintes sombres ou colorees non classees
-			kMatVerre,		  ///< vitrages : pas de carte, transmission par l'opacite
-			kMatEmissif,	  ///< bandeaux, spots, ecrans : pas de carte
+			NK_MatiereClasse_Enduit = 0,	  ///< murs blancs, plafonds : grain fin d'enduit
+			NK_MatiereClasse_Beton,		  ///< marches, dalles, poteaux : pores et nuances
+			NK_MatiereClasse_Pierre,		  ///< parements : moellons irreguliers et joints
+			NK_MatiereClasse_Bois,		  ///< bardage, menuiserie : fil, cernes, lames
+			NK_MatiereClasse_Carrelage,	  ///< sols interieurs : carreaux de 60 cm, joints de 4 mm
+			NK_MatiereClasse_Metal,		  ///< chassis, garde-corps : metal brosse
+			NK_MatiereClasse_Feuillage,	  ///< plantes : feuilles en cellules
+			NK_MatiereClasse_Herbe,		  ///< le terrain : herbe et terre (couleur propre)
+			NK_MatiereClasse_Ceramique,	  ///< sanitaires, faiences : poli
+			NK_MatiereClasse_Cuir,		  ///< assises : grain fin
+			NK_MatiereClasse_Peinture,	  ///< teintes sombres ou colorees non classees
+			NK_MatiereClasse_Verre,		  ///< vitrages : pas de carte, transmission par l'opacite
+			NK_MatiereClasse_Emissif,	  ///< bandeaux, spots, ecrans : pas de carte
 			// (10/11/2026, pour le film de l'archviz) les etoffes et les placages
-			kMatTissu,		  ///< lin, chenille, bouclette, plaid : une TRAME (fils de chaine et de trame, flammes du lin)
-			kMatVelours,	  ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
-			kMatPlacage,	  ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni damier
-			kMatClasses
+			NK_MatiereClasse_Tissu,		  ///< lin, chenille, bouclette, plaid : une TRAME (fils de chaine et de trame, flammes du lin)
+			NK_MatiereClasse_Velours,	  ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
+			NK_MatiereClasse_Placage,	  ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni damier
+			NK_MatiereClasse_Classes
 		};
 
 		struct NkMatiereParams {

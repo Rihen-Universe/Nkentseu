@@ -36,22 +36,22 @@ namespace nkentseu {
 
 			mActiveBackend = SelectBackend(preferredBackend);
 			switch (mActiveBackend) {
-				case NkDenoiserBackend::NK_DENOISE_OIDN:
+				case NkDenoiserBackend::NK_DenoiserBackend_OIDN:
 					mSupported = InitOIDN();
 					break;
-				case NkDenoiserBackend::NK_DENOISE_NRD:
+				case NkDenoiserBackend::NK_DenoiserBackend_NRD:
 					mSupported = InitNRD();
 					break;
-				case NkDenoiserBackend::NK_DENOISE_SPATIAL:
-				case NkDenoiserBackend::NK_DENOISE_TAA:
+				case NkDenoiserBackend::NK_DenoiserBackend_Spatial:
+				case NkDenoiserBackend::NK_DenoiserBackend_TAA:
 				default:
 					mSupported = InitSpatial();
 					break;
 			}
 
-			mBackendName = (mActiveBackend == NkDenoiserBackend::NK_DENOISE_OIDN)	   ? "OIDN"
-						   : (mActiveBackend == NkDenoiserBackend::NK_DENOISE_NRD)	   ? "NRD"
-						   : (mActiveBackend == NkDenoiserBackend::NK_DENOISE_SPATIAL) ? "Spatial"
+			mBackendName = (mActiveBackend == NkDenoiserBackend::NK_DenoiserBackend_OIDN)	   ? "OIDN"
+						   : (mActiveBackend == NkDenoiserBackend::NK_DenoiserBackend_NRD)	   ? "NRD"
+						   : (mActiveBackend == NkDenoiserBackend::NK_DenoiserBackend_Spatial) ? "Spatial"
 																					   : "TAA";
 
 			mReady = mSupported;
@@ -70,12 +70,12 @@ namespace nkentseu {
 				return;
 
 			switch (mActiveBackend) {
-				case NkDenoiserBackend::NK_DENOISE_OIDN:
-				case NkDenoiserBackend::NK_DENOISE_NRD:
-				case NkDenoiserBackend::NK_DENOISE_SPATIAL:
+				case NkDenoiserBackend::NK_DenoiserBackend_OIDN:
+				case NkDenoiserBackend::NK_DenoiserBackend_NRD:
+				case NkDenoiserBackend::NK_DenoiserBackend_Spatial:
 					RunSpatialFilter(cmd, req);
 					break;
-				case NkDenoiserBackend::NK_DENOISE_TAA:
+				case NkDenoiserBackend::NK_DenoiserBackend_TAA:
 					RunTemporalAccum(cmd, req);
 					break;
 				default:
@@ -83,7 +83,7 @@ namespace nkentseu {
 					break;
 			}
 
-			if (mCfg.temporal && mActiveBackend != NkDenoiserBackend::NK_DENOISE_TAA)
+			if (mCfg.temporal && mActiveBackend != NkDenoiserBackend::NK_DenoiserBackend_TAA)
 				RunTemporalAccum(cmd, req);
 
 			if (req.resetHistory)
@@ -110,19 +110,19 @@ namespace nkentseu {
 
 		bool NkDenoiserSystem::SupportsBackend(NkDenoiserBackend b) const {
 			// Spatial and TAA always available; OIDN/NRD depend on device
-			return b == NkDenoiserBackend::NK_DENOISE_SPATIAL || b == NkDenoiserBackend::NK_DENOISE_TAA;
+			return b == NkDenoiserBackend::NK_DenoiserBackend_Spatial || b == NkDenoiserBackend::NK_DenoiserBackend_TAA;
 		}
 
 		// ── Private ──────────────────────────────────────────────────────────────
 
 		NkDenoiserBackend NkDenoiserSystem::SelectBackend(NkDenoiserBackend preferred) {
-			if (preferred == NkDenoiserBackend::NK_DENOISE_AUTO) {
+			if (preferred == NkDenoiserBackend::NK_DenoiserBackend_Auto) {
 				// TODO: query device for NRD/OIDN support
-				return NkDenoiserBackend::NK_DENOISE_SPATIAL;
+				return NkDenoiserBackend::NK_DenoiserBackend_Spatial;
 			}
 			if (SupportsBackend(preferred))
 				return preferred;
-			return NkDenoiserBackend::NK_DENOISE_SPATIAL;
+			return NkDenoiserBackend::NK_DenoiserBackend_Spatial;
 		}
 
 		bool NkDenoiserSystem::InitOIDN() {

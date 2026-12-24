@@ -70,11 +70,11 @@ namespace nkentseu {
 		// Etat d'une ressource streamee
 		// =========================================================================
 		enum class NkStreamState : uint8 {
-			NK_UNLOADED = 0, // pas en memoire GPU
-			NK_PENDING = 1,	 // dans la file de chargement
-			NK_LOADING = 2,	 // job async en cours (disque + decode CPU)
-			NK_RESIDENT = 3, // en memoire GPU, pret a l'emploi
-			NK_EVICTING = 4, // en cours d'eviction
+			NK_StreamState_Unloaded = 0, // pas en memoire GPU
+			NK_StreamState_Pending = 1,	 // dans la file de chargement
+			NK_StreamState_Loading = 2,	 // job async en cours (disque + decode CPU)
+			NK_StreamState_Resident = 3, // en memoire GPU, pret a l'emploi
+			NK_StreamState_Evicting = 4, // en cours d'eviction
 		};
 
 		// =========================================================================
@@ -83,7 +83,7 @@ namespace nkentseu {
 		struct NkStreamEntry {
 				uint64 id = 0;
 				NkString sourcePath; // chemin disque
-				NkStreamState state = NkStreamState::NK_UNLOADED;
+				NkStreamState state = NkStreamState::NK_StreamState_Unloaded;
 				float32 priority = 0.f;	 // calcule depuis la distance (Request)
 				float32 dist = 1e9f;	 // derniere distance camera connue
 				float32 lastUsed = 0.f;	 // age en secondes (LRU)

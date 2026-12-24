@@ -19,8 +19,8 @@ namespace nkentseu {
 
 		// Parametres d'une brosse, cote CPU / outil.
 		struct NkVoxelBrush {
-				NkVoxelBrushMode mode = NkVoxelBrushMode::NK_ADD;
-				NkVoxelFalloff falloff = NkVoxelFalloff::NK_SMOOTH;
+				NkVoxelBrushMode mode = NkVoxelBrushMode::NK_VoxelBrushMode_Add;
+				NkVoxelFalloff falloff = NkVoxelFalloff::NK_VoxelFalloff_Smooth;
 				float32 radiusVox = 8.f;	  ///< Rayon en voxels.
 				float32 strength = 0.5f;	  ///< Intensite [0..1].
 				NkVec4f color = {1, 1, 1, 1}; ///< Pour NK_PAINT.

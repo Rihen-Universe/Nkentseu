@@ -84,14 +84,14 @@ namespace nkentseu {
 		// =====================================================================
 		struct NkMaterialAsset : public NkISerializable {
 				// ── Identite ──────────────────────────────────────────────────────
-				NkMaterialType type = NkMaterialType::NK_PBR_METALLIC;
+				NkMaterialType type = NkMaterialType::NK_MaterialType_PBR_Metallic;
 				NkString name;
 
 				// ── Pipeline state ────────────────────────────────────────────────
-				NkRenderQueue queue = NkRenderQueue::NK_OPAQUE;
-				NkBlendMode blendMode = NkBlendMode::NK_OPAQUE;
-				NkCullMode cullMode = NkCullMode::NK_BACK;
-				NkFillMode fillMode = NkFillMode::NK_SOLID;
+				NkRenderQueue queue = NkRenderQueue::NK_RenderQueue_Opaque;
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Opaque;
+				NkCullMode cullMode = NkCullMode::NK_CullMode_Back;
+				NkFillMode fillMode = NkFillMode::NK_FillMode_Solid;
 				bool depthWrite = true;
 				bool depthTest = true;
 				bool doubleSided = false;

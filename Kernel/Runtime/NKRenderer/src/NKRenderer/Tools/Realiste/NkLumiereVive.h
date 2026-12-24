@@ -51,29 +51,29 @@ namespace nkentseu {
 			public:
 				/// Les etapes d'un ParImage, sur le fil de l'image : chacune a son pire cout (l'instrument de la saccade).
 				enum class Cout : uint8 {
-					Comparer = 0,
-					Joindre = 1,
-					Grille = 2,
-					Ouvrir = 3,
-					Sondes = 4,
-					Lier = 5,
-					Lancer = 6,
-					Nombre = 7
+					NK_Cout_Comparer = 0,
+					NK_Cout_Joindre = 1,
+					NK_Cout_Grille = 2,
+					NK_Cout_Ouvrir = 3,
+					NK_Cout_Sondes = 4,
+					NK_Cout_Lier = 5,
+					NK_Cout_Lancer = 6,
+					NK_Cout_Nombre = 7
 				};
 				/// Les moments de la derniere cuisson, dans l'ordre : l'heure ou chacun COMMENCE. L'instrument de l'a-coup : le banc date
 				/// chaque image lente contre eux (EtapeA).
 				enum class Moment : uint8 {
-					Vu = 0,		   ///< le changement vu, l'attente entre deux cuissons
-					Lancer = 1,	   ///< la demande, sur le fil de l'image
-					Injection = 2, ///< la grille des cones, en fond
-					Ciel = 3,
-					Faces = 4,
-					Rebonds = 5,
-					Sondes = 6,
-					Finie = 7, ///< le calcul attend l'image suivante
-					Montee = 8,
-					Montree = 9,
-					Nombre = 10
+					NK_Moment_Vu = 0,		   ///< le changement vu, l'attente entre deux cuissons
+					NK_Moment_Lancer = 1,	   ///< la demande, sur le fil de l'image
+					NK_Moment_Injection = 2, ///< la grille des cones, en fond
+					NK_Moment_Ciel = 3,
+					NK_Moment_Faces = 4,
+					NK_Moment_Rebonds = 5,
+					NK_Moment_Sondes = 6,
+					NK_Moment_Finie = 7, ///< le calcul attend l'image suivante
+					NK_Moment_Montee = 8,
+					NK_Moment_Montree = 9,
+					NK_Moment_Nombre = 10
 				};
 				struct Bilan {
 						uint32 cuissons = 0;		///< lancées depuis Armer
@@ -83,8 +83,8 @@ namespace nkentseu {
 						float32 cuissonS = 0.f;		///< dont le calcul en fond
 						float32 pireMs = 0.f;		///< le plus long ParImage depuis Armer (le coût sur le fil de l'image)
 						uint32 imagesMontee = 0;	///< les images de la dernière montée
-						float32 pireEtape[(usize)Cout::Nombre] = {0.f}; ///< le pire de chaque étape, en ms (Cout)
-						float64 moments[(usize)Moment::Nombre] = {0.0}; ///< l'heure de chaque Moment, en ms (NkChrono)
+						float32 pireEtape[(usize)Cout::NK_Cout_Nombre] = {0.f}; ///< le pire de chaque étape, en ms (Cout)
+						float64 moments[(usize)Moment::NK_Moment_Nombre] = {0.0}; ///< l'heure de chaque Moment, en ms (NkChrono)
 				};
 
 				NkRrLumiereVive() = default;
@@ -133,9 +133,9 @@ namespace nkentseu {
 
 			private:
 				enum class Etape : uint8 {
-					Repos = 0,
-					Cuisson = 1,
-					Montee = 2
+					NK_Etape_Repos = 0,
+					NK_Etape_Cuisson = 1,
+					NK_Etape_Montee = 2
 				};
 				/// L'état d'une lumière : ce qui change une cuisson.
 				struct Etat {
@@ -170,7 +170,7 @@ namespace nkentseu {
 				bool mCielOrigine = false;			///< le ciel de l'origine est relevé (la première image à ses lumières)
 				bool mArmee = false, mPrecalcul = false, mPrecalculMontre = false, mAJour = true, mJuste = false;
 				bool mTard = false; ///< NK_LUMIERE_VIVE=tard : les textures a la premiere cuisson
-				Etape mEtape = Etape::Repos;
+				Etape mEtape = Etape::NK_Etape_Repos;
 				Etat mMontree;	///< la lumière montrée par les sondes de la grille
 				Etat mOrigine;	///< celle de la lumière précalculée
 				Etat mRefusee;	///< une cuisson refusee : pas redemandee tant que rien ne change

@@ -84,7 +84,7 @@ namespace nkentseu {
 											  NkResourceState::NK_RENDER_TARGET);
 
 			// Passe géométrie
-			NkPassBuilder &geom = mGraph->AddPass("Deferred_Geometry", NkPassType::NK_GEOMETRY);
+			NkPassBuilder &geom = mGraph->AddPass("Deferred_Geometry", NkPassType::NK_PassType_Geometry);
 			geom.Writes(mResAlbedo, mResNormal, mResEmissive)
 				.Writes(mResDepth)
 				.ClearWith(NkColorF(0.f, 0.f, 0.f, 1.0f));
