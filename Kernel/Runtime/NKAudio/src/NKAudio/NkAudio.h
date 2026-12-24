@@ -15,6 +15,7 @@
 
 /**
  * @file NkAudio.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête principal de NKAudio : les types du son (échantillons, formats, voix, sources 3D), le chargeur, le
  *        générateur, le mixeur, l'analyseur, le moteur temps réel (AudioEngine) et la fabrique des dorsaux.
  * @ingroup AudioModule

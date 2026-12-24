@@ -2,6 +2,7 @@
 
 /**
  * @file NkWebAudioJs.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le JavaScript du dorsal audio Web (Emscripten) : l'AudioContext, le ScriptProcessor et la relance du
  *        contexte au premier geste de l'utilisateur.
  * @ingroup AudioBackends
