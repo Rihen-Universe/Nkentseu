@@ -365,22 +365,22 @@ namespace nkentseu {
 			return NkAssetType::Unknown;
 		if (*ext == '.')
 			++ext;
-		char bas[16] = {};
+		char low[16] = {};
 		nk_size n = 0;
 		for (; n < 15u && ext[n]; ++n) {
 			const char c = ext[n];
-			bas[n] = (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c;
+			low[n] = (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c;
 		}
 		if (ext[n] != '\0')
 			return NkAssetType::Unknown; // trop long pour etre une de nos extensions
-		bas[n] = '\0';
+		low[n] = '\0';
 
-		struct Paire {
+		struct Pair {
 				const char *ext;
 				NkAssetType type;
 		};
 		// Une seule liste, parcourue dans les deux sens de la table ci-dessus.
-		static const Paire kTable[] = {
+		static const Pair kTable[] = {
 			{"nkmesh", NkAssetType::StaticMesh},	   {"nkskel", NkAssetType::SkeletalMesh},
 			{"nktex", NkAssetType::Texture2D},		   {"nktexc", NkAssetType::TextureCube},
 			{"nkmat", NkAssetType::Material},		   {"nkmati", NkAssetType::MaterialInstance},
@@ -394,8 +394,8 @@ namespace nkentseu {
 			{"nkmesh2d", NkAssetType::Mesh2D},
 			{"nkasset", NkAssetType::Custom},
 		};
-		for (const Paire &p : kTable)
-			if (strcmp(bas, p.ext) == 0)
+		for (const Pair &p : kTable)
+			if (strcmp(low, p.ext) == 0)
 				return p.type;
 		return NkAssetType::Unknown;
 	}

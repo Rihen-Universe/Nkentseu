@@ -455,3 +455,87 @@ NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::re
 NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::manque	missing	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
 NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::soigner	heal	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
 NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::vie	health	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
+NKSerialization	local	NKSerializationEnteteParapluieS1_ArchiveEcrireLireTestCase::Run()::lu	loaded	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	
+NKSerialization	local	NKSerializationEnteteParapluieS2_CleAbsenteTestCase::Run()::lu	loaded	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	
+NKSerialization	local	nkentseu::(anonymous)::AttachTrivia()::premier	first	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	function	nkentseu::(anonymous)::LireHex64	ReadHex64	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	function	nkentseu::(anonymous)::Melanger	Mix	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::(anonymous)::NatureDe()::barre	bar	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::(anonymous)::NatureDe()::connues	known	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::(anonymous)::NatureDe()::egal	equal	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	function	nkentseu::(anonymous)::NkGMigrate_0_2_vers_0_3	NkGMigrate_0_2_To_0_3	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::(anonymous)::Parser::Block()::blancs	blanks	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::(anonymous)::Parser::Block()::vide	empty	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	method	nkentseu::(anonymous)::Writer::AUnSautDeLigne	HasLineBreak	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::(anonymous)::Writer::Block()::vide	empty	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::(anonymous)::Writer::BlockOnOneLine()::ordre	order	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	parameter	nkentseu::(anonymous)::Writer::BlockOnOneLine()::virgules	commas	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::Bloc	Block	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::Defaut	Default	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::Ligne	Line	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	enumerator	nkentseu::(anonymous)::Writer::Layout::LigneVirgules	CommaLine	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::(anonymous)::Writer::Members()::ordre	order	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	method	nkentseu::(anonymous)::Writer::SeparateurDe	SeparatorFor	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::Ensure()::chemin	path	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::Fingerprint()::mots	words	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::Fingerprint()::taille	size	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::FromText()::champs	fields	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::FromText()::empreinte	fingerprint	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::FromText()::nom	name	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::FromText()::reglages	settings	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::FromText()::vignette	thumbnail	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::GenerateUnique()::adresse	address	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::GenerateUnique()::compteur	counter	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::GenerateUnique()::haute	high	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::GenerateUnique()::murale	wall	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::GenerateUnique()::processus	process	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::ToText()::champs	fields	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::ToText()::reglages	settings	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::ToText()::texte	text	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	local	nkentseu::NkAssetMetaIO::Write()::texte	text	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMeta.cpp	
+NKSerialization	struct	nkentseu::NkAssetTypeFromExtension()::Paire	Pair		
+NKSerialization	local	nkentseu::NkAssetTypeFromExtension()::bas	low	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkAssetMetadata.h	
+NKSerialization	function	nkentseu::NkEcrireActifTexture	NkWriteTextureAsset		
+NKSerialization	parameter	nkentseu::NkEcrireActifTexture()::cheminDisque	pathDisk	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	parameter	nkentseu::NkEcrireActifTexture()::cheminLogique	pathLogical	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	parameter	nkentseu::NkEcrireActifTexture()::cheminSource	pathSource	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkEcrireActifTexture()::controle	check	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	method	nkentseu::NkGuiArchive::KeyVide	KeyEmpty		
+NKSerialization	local	nkentseu::NkGuiArchive::Migrate()::atteinte	reached	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::NkGuiArchive::Migrate()::motif	pattern	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::NkGuiArchive::RegisterFormat()::s_fait	s_done	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	local	nkentseu::NkGuiArchive::SetVersion()::rang	rank	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKSerialization	struct	nkentseu::NkTexCuisson	NkTexBakeSettings		
+NKSerialization	field	nkentseu::NkTexCuisson::enTeteInconnu	unknownHeader		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_AUCUN	NKTEXFLAG_NONE		
+NKSerialization	enumerator	nkentseu::NkTexFlag::NKTEXFLAG_MIPS_PRECALCULES	NKTEXFLAG_PRECOMPUTED_MIPS		
+NKSerialization	enumerator	nkentseu::NkTexFormatCode::NKTEXFMT_INCONNU	NKTEXFMT_UNKNOWN		
+NKSerialization	function	nkentseu::NkTexFormatEstCompresse	NkTexFormatIsCompressed		
+NKSerialization	function	nkentseu::NkTexFormatEstSrgb	NkTexFormatIsSrgb		
+NKSerialization	function	nkentseu::NkTexFormatNom	NkTexFormatName		
+NKSerialization	function	nkentseu::NkTexFormatOctetsParPixel	NkTexFormatBytesPerPixel		
+NKSerialization	struct	nkentseu::NkTexNiveauSource	NkTexSourceLevel		
+NKSerialization	struct	nkentseu::NkTexNiveauVue	NkTexLevelView		
+NKSerialization	struct	nkentseu::NkTexVue	NkTexView		
+NKSerialization	method	nkentseu::NkTexVue::EstCubemap	IsCubemap		
+NKSerialization	method	nkentseu::NkTexVue::EstSrgb	IsSrgb		
+NKSerialization	field	nkentseu::NkTexVue::enTeteInconnu	unknownHeader		
+NKSerialization	method	nkentseu::NkTexturePayload::CompteMipsComplet	CountFullMips		
+NKSerialization	local	nkentseu::NkTexturePayload::Decode()::fin	end	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Decode()::finTable	endTable	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Decode()::nNiveaux	nLevels	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Encode()::curseur	cursor	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Encode()::nNiveaux	nLevels	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Encode()::pas	step	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Encode()::rangees	rows	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	local	nkentseu::NkTexturePayload::Encode()::taille	size	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	method	nkentseu::NkTexturePayload::OctetsPixels	PixelBytes		
+NKSerialization	method	nkentseu::NkTexturePayload::Refus	Refuse		
+NKSerialization	parameter	nkentseu::NkTexturePayload::Refus()::raison	reason	Kernel/System/NKSerialization/src/NKSerialization/Asset/NkTextureAssetFormat.h	
+NKSerialization	function	nkentseu::nktexdetail::EcrireU16	WriteU16		
+NKSerialization	function	nkentseu::nktexdetail::EcrireU32	WriteU32		
+NKSerialization	function	nkentseu::nktexdetail::LireU16	ReadU16		
+NKSerialization	function	nkentseu::nktexdetail::LireU32	ReadU32		
+NKSerialization	token	NKSerializationEnteteParapluie	NKSerializationUmbrellaHeader	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKSerialization	token	S1_ArchiveEcrireLire	S1_ArchiveWriteRead	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKSerialization	token	S2_CleAbsente	S2_KeyMissing	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)

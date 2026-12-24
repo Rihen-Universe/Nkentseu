@@ -52,7 +52,7 @@ namespace nkentseu {
 				const char *debugName = nullptr;
 
 				// ── COMPRESSION PAR BLOCS, sur DEMANDE ────────────────────────
-				// `NKTEXFMT_INCONNU` (defaut) = pixels bruts. Le moteur ne
+				// `NKTEXFMT_UNKNOWN` (defaut) = pixels bruts. Le moteur ne
 				// compresse JAMAIS de lui-meme : BC1 est avec perte et sans
 				// alpha, l'appliquer d'office abimerait les cartes de normales et
 				// mangerait l'alpha. C'est a l'appelant de le demander, carte par
@@ -61,7 +61,7 @@ namespace nkentseu {
 				// `NKTEXFMT_AUTO` : le four regarde l'image et decide (BC1 sauf
 				// alpha utile, normales et HDR). C'est le DEFAUT depuis le
 				// 2026-09-05 — avec « aucune » le format d'actif ne gagnait rien,
-				// mesure a l'appui. `NKTEXFMT_INCONNU` = brut, explicitement.
+				// mesure a l'appui. `NKTEXFMT_UNKNOWN` = brut, explicitement.
 				uint32 compression = 0xFFFFFFFFu; // NKTEXFMT_AUTO
 		};
 
@@ -124,7 +124,7 @@ namespace nkentseu {
 				// donc creee VIDE et chaque niveau televerse par
 				// `WriteTextureRegion`, l'entree du RHI prevue pour ça et que
 				// personne n'utilisait encore pour un mip.
-				NkTexHandle CreateFromBaked(const NkTexVue &vue, const NkLoadOptions &opts = {});
+				NkTexHandle CreateFromBaked(const NkTexView &vue, const NkLoadOptions &opts = {});
 
 				// Traduction du code de format STABLE du fichier vers le format
 				// GPU. Rend NK_UNDEFINED si le format n'est pas televersable — ce
