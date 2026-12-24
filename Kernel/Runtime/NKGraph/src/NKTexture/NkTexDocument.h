@@ -116,7 +116,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Le document d'une texture nodale : son graphe, son titre, sa tuile, et l'historique
-		 * d'annulation. Executer est la seule porte qui le modifie.
+		 * d'annulation. Execute est la seule porte qui le modifie.
 		 * @note Le langage des commandes et le format .nktexg sont decrits en tete de ce fichier.
 		 * @ingroup NKTexture
 		 */
@@ -238,7 +238,7 @@ namespace nkentseu {
 				bool Read(const char *text, NkString *error = nullptr);
 
 				/**
-				 * @brief Le graphe de la matiere, en lecture : seul Executer le modifie.
+				 * @brief Le graphe de la matiere, en lecture : seul Execute le modifie.
 				 * @return Le graphe courant.
 				 */
 				const graph::NkNodeGraph &Graph() const {

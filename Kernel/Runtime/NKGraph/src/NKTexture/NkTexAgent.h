@@ -14,14 +14,14 @@
 //  aucun modele n'est la.
 //
 //  LA BOUCLE SEULE : ni reseau, ni fenetre. L'hote transporte (NkTexAgentConverse.h le fait
-//  avec NKConverse) et appelle Avancer a chaque image :
+//  avec NKConverse) et appelle Advance a chaque image :
 //
-//      agent.Demander("pourquoi c'est si brillant ?");
-//      while (agent.Etat() != NkTexAgentState::NK_TexAgentState_Rest)
-//          if (agent.Etat() == NkTexAgentState::NK_TexAgentState_Model) agent.Recevoir(texte, appels);
-//          else agent.Avancer();
+//      agent.Ask("pourquoi c'est si brillant ?");
+//      while (agent.State() != NkTexAgentState::NK_TexAgentState_Rest)
+//          if (agent.State() == NkTexAgentState::NK_TexAgentState_Model) agent.Receive(texte, appels);
+//          else agent.Advance();
 //
-//  Un outil par appel d'Avancer, et les images se calculent sur un autre fil : la fenetre
+//  Un outil par appel de Advance, et les images se calculent sur un autre fil : la fenetre
 //  ne gele pas. UN Ctrl+Z defait toute la demande (NkTexDocument::OpenJob).
 // =============================================================================
 
@@ -74,7 +74,7 @@ namespace nkentseu {
 		/**
 		 * @brief L'assistant des textures : une conversation libre, des outils, une boucle (sans reseau ni fenetre).
 		 * @note La phrase part TELLE QUELLE au modele ; il repond ou appelle des outils, jusqu'a sa reponse. L'hote
-		 *       transporte (NkTexAgentThread le fait avec NKConverse) et appelle Avancer a chaque image. UN Ctrl+Z
+		 *       transporte (NkTexAgentThread le fait avec NKConverse) et appelle Advance a chaque image. UN Ctrl+Z
 		 *       defait toute la demande.
 		 * @ingroup NKTexture
 		 */
@@ -109,7 +109,7 @@ namespace nkentseu {
 				void Ask(const char *sentence);
 				/**
 				 * @brief Ou en est l'assistant.
-				 * @return NK_TexAgentState_Rest, NK_TexAgentState_Model (l'hote doit envoyer Messages puis appeler Recevoir) ou NK_TexAgentState_Tools.
+				 * @return NK_TexAgentState_Rest, NK_TexAgentState_Model (l'hote doit envoyer Messages puis appeler Receive) ou NK_TexAgentState_Tools.
 				 */
 				NkTexAgentState State() const {
 					return mState;

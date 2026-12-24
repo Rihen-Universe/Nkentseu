@@ -20,11 +20,11 @@
 //
 //      NkTexTooling outils(atelier);
 //      NkTexEffect e;
-//      outils.Tout("poser_couche", "{\"nom\":\"mousse\",\"matiere\":\"mousse\"}", e);
+//      outils.All("poser_couche", "{\"nom\":\"mousse\",\"matiere\":\"mousse\"}", e);
 //
 //  UN OUTIL QUI CALCULE (regarder, comparer, les variantes) SE FAIT EN TROIS TEMPS, pour
-//  qu'aucune fenetre ne gele : Appeler prepare et copie, Calculer tourne sur n'importe
-//  quel fil, Conclure rend le resultat sur le fil de l'application. `Tout` fait les trois.
+//  qu'aucune fenetre ne gele : Call prepare et copie, Compute tourne sur n'importe
+//  quel fil, Conclude rend le resultat sur le fil de l'application. `All` fait les trois.
 // =============================================================================
 
 #include "NKTexture/NkTexWorkshop.h"
@@ -108,7 +108,7 @@ namespace nkentseu {
 		/**
 		 * @brief La table des outils appliquee a un atelier : ce qu'un modele appelle, fait comme la main le ferait.
 		 * @note Ni reseau, ni fenetre, ni modele. Un outil qui calcule (regarder, comparer, les variantes) se fait en
-		 *       trois temps pour qu'aucune fenetre ne gele : Appeler, Calculer (n'importe quel fil), Conclure. Tout fait les trois.
+		 *       trois temps pour qu'aucune fenetre ne gele : Call, Compute (n'importe quel fil), Conclude. All fait les trois.
 		 * @ingroup NKTexture
 		 */
 		class NkTexTooling {
@@ -135,7 +135,7 @@ namespace nkentseu {
 				 * @param name Le nom de l'outil (ou un alias).
 				 * @param arguments Ses arguments, en JSON (un JSON presque juste est repare).
 				 * @param e Recoit l'effet ; complet si l'appel rend vrai.
-				 * @return Vrai : `e` est complet. Faux : un calcul reste a faire (Calculer, puis Conclure).
+				 * @return Vrai : `e` est complet. Faux : un calcul reste a faire (Compute, puis Conclude).
 				 */
 				bool Call(const char *name, const char *arguments, NkTexEffect &e);
 				/**
@@ -148,7 +148,7 @@ namespace nkentseu {
 				 */
 				void Conclude(NkTexEffect &e);
 				/**
-				 * @brief Les trois temps d'un trait : Appeler, puis au besoin Calculer et Conclure.
+				 * @brief Les trois temps d'un trait : Call, puis au besoin Compute et Conclude.
 				 * @param name Le nom de l'outil.
 				 * @param arguments Ses arguments, en JSON.
 				 * @param e Recoit l'effet complet.
@@ -189,7 +189,7 @@ namespace nkentseu {
 				bool Gesture(NkTexEffect &e); ///< poser, enregistrer, exporter : ce que l'application fait. Toujours complet
 
 				NkTexWorkshop &mA;
-				// un geste qui ecrit des images : elles se font dans Calculer
+				// un geste qui ecrit des images : elles se font dans Compute
 				NkString mGesture, mObject, mFolder, mTextCopy, mError;
 				int32 mSize = 1024;
 				uint32 mVersionCopy = 0;
@@ -200,7 +200,7 @@ namespace nkentseu {
 				uint32 mVersionStart = 0;
 
 				Category mCategory = Category::NK_Category_Look;
-				NkVector<View> mViews; ///< ce que Calculer calcule
+				NkVector<View> mViews; ///< ce que Compute calcule
 				NkString mNode;	 ///< regarder un seul noeud
 				NkTexMeasures mMeasuresNode;
 				bool mNodeSeen = false;

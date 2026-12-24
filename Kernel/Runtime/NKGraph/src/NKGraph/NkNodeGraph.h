@@ -353,7 +353,7 @@ namespace nkentseu {
 				/**
 				 * @brief Enregistre un type COMPOSITE, dont la structure fait partie de l'identite.
 				 * @param name Le nom du type, non vide.
-				 * @param kind Son genre : Enum, Struct ou Union (Leaf est refuse).
+				 * @param kind Son genre : NK_TypeKind_Enum, NK_TypeKind_Struct ou NK_TypeKind_Union (NK_TypeKind_Leaf est refuse).
 				 * @param members Ses membres, dans l'ordre (l'ordre fait le sens).
 				 * @param count Le nombre de membres.
 				 * @param outError Recoit la difference NOMMEE en cas de conflit ; peut etre nul.

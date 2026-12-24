@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------------
 // La pile de calques : la lire dans le graphe, l'y écrire (voir NkTexStack.h).
 //
-// ÉCRIRE, C'EST REFAIRE LES FILS. Toute commande lit la pile, change la LISTE, puis Ecrire() reprend chaque carte
+// ÉCRIRE, C'EST REFAIRE LES FILS. Toute commande lit la pile, change la LISTE, puis Write() reprend chaque carte
 // depuis la base : fond du premier calque, fond du second..., sortie. Ajouter, ranger, sortir d'un dossier et retirer
 // n'ont donc pas chacun leur façon de recoudre un graphe.
 
@@ -605,7 +605,7 @@ namespace nkentseu {
 				}
 				bool Apply(const NkString &lines) {
 					NkString e;
-					++d.mBatch; // un lot factice, comme « modele » : un seul cran, celui d'Executer
+					++d.mBatch; // un lot factice, comme « modele » : un seul cran, celui d'Execute
 					const uint32 refusal = d.ExecuteText(lines.CStr(), e);
 					--d.mBatch;
 					return refusal ? Not("calque impossible : ", e.CStr()) : true;

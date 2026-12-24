@@ -9,7 +9,7 @@
 // format des outils est celui de CHACUN : natif quand le modele sait, sinon des blocs <outil> dans le
 // texte, et un refus des outils natifs fait repasser en texte sans perdre la demande.
 //
-// L'envoi est hors du fil (NkEnvoiChatIA) : Avancer se lit a chaque image et ne bloque jamais.
+// L'envoi est hors du fil (NkEnvoiChatIA) : Advance se lit a chaque image et ne bloque jamais.
 // Un en-tete seul, pour les hotes qui ont deja NKConverse (NKCraft, le banc) ; NkTexAgent n'en depend pas.
 
 #include "NKConverse/NkConverseChatFlux.h"
@@ -35,7 +35,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief L'assistant des textures branche sur un modele de NKConverse, sans jamais bloquer l'image.
-		 * @note L'envoi est hors du fil (NkEnvoiChatIA) : appelle Avancer a chaque image. Les outils partent en natif
+		 * @note L'envoi est hors du fil (NkEnvoiChatIA) : appelle Advance a chaque image. Les outils partent en natif
 		 *       quand le modele sait, sinon decrits dans la consigne ; un refus des outils natifs repasse en texte.
 		 * @ingroup NKTexture
 		 */

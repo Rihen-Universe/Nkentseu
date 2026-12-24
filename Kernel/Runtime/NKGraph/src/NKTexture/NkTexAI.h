@@ -16,13 +16,13 @@
 //  session sert Ollama, Ilyana, ou un fichier de reponses dans un banc.
 //
 //      NkTexAISession s;
-//      s.Commencer(doc, "ajoute de la mousse dans les creux");
+//      s.Begin(doc, "ajoute de la mousse dans les creux");
 //      do  reponse = transport(s.Messages());
-//      while (s.Recevoir(reponse) == NkTexAIState::NK_TexAIState_Still);
-//      s.Poser(doc, compteRendu);          // UN cran d'annulation
+//      while (s.Receive(reponse) == NkTexAIState::NK_TexAIState_Still);
+//      s.Apply(doc, compteRendu);          // UN cran d'annulation
 //
-//  LE DOCUMENT DE L'UTILISATEUR NE BOUGE QU'A « Poser ». La session travaille sur une
-//  copie : une commande y est acceptee ou refusee, avec la meme porte (Executer) que
+//  LE DOCUMENT DE L'UTILISATEUR NE BOUGE QU'A « Apply ». La session travaille sur une
+//  copie : une commande y est acceptee ou refusee, avec la meme porte (NkTexDocument::Execute) que
 //  l'interface. Les refus, ET ce qui ne se voit pas (un noeud relie a rien, une image
 //  restee la meme), reviennent au modele, qui corrige. Deux reponses au plus.
 // =============================================================================
@@ -47,14 +47,14 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief CREER part d'un graphe vide (et d'un modele de la bibliotheque s'il y en a un) ;
-		 * MODIFIER garde le document et refuse de l'ecraser. AUTO choisit d'apres la phrase.
+		 * @brief NK_TexAIMode_Create part d'un graphe vide (et d'un modele de la bibliotheque s'il y en a un) ;
+		 * NK_TexAIMode_Modify garde le document et refuse de l'ecraser. NK_TexAIMode_Auto choisit d'apres la phrase.
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAIMode : uint8 { NK_TexAIMode_Auto = 0, NK_TexAIMode_Create, NK_TexAIMode_Modify };
 		/**
-		 * @brief Ce que rend NkTexAISession::Receive : il faut encore une reponse du modele (ENCORE),
-		 * la copie est prete a poser (FINI), ou rien d'utilisable n'est venu (ECHEC).
+		 * @brief Ce que rend NkTexAISession::Receive : il faut encore une reponse du modele (NK_TexAIState_Still),
+		 * la copie est prete a poser (NK_TexAIState_Finished), ou rien d'utilisable n'est venu (NK_TexAIState_Failure).
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAIState : uint8 { NK_TexAIState_Still = 0, NK_TexAIState_Finished, NK_TexAIState_Failure };
@@ -167,8 +167,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Une conversation avec un modele de langage pour creer ou modifier une matiere : la session
-		 * travaille sur une copie du document, et seul Poser touche au document de l'utilisateur.
-		 * @note Le deroule (Commencer, Messages, Recevoir, Poser) est decrit en tete de ce fichier.
+		 * travaille sur une copie du document, et seul Apply touche au document de l'utilisateur.
+		 * @note Le deroule (Begin, Messages, Receive, Apply) est decrit en tete de ce fichier.
 		 * @ingroup NKTexture
 		 */
 		class NkTexAISession {
@@ -191,8 +191,8 @@ namespace nkentseu {
 				 * @brief Ouvre une session : copie le document, oublie la session d'avant, et prepare le premier message.
 				 * @param doc Le document de l'utilisateur ; il est copie (son historique compris) et ne bouge pas.
 				 * @param request La demande de l'utilisateur, en texte libre (nullptr vaut une demande vide).
-				 * @param mode CREER, MODIFIER, ou AUTO : creer si la phrase le dit (« cree », « genere »...) ou si le
-				 *        document est vierge, modifier sinon. Creer sur un document non vierge le videra a Poser.
+				 * @param mode NK_TexAIMode_Create, NK_TexAIMode_Modify ou NK_TexAIMode_Auto : creer si la phrase le dit (« cree », « genere »...) ou si le
+				 *        document est vierge, modifier sinon. Creer sur un document non vierge le videra a Apply.
 				 */
 				void Begin(const NkTexDocument &doc, const char *request, NkTexAIMode mode = NkTexAIMode::NK_TexAIMode_Auto);
 				/**
@@ -221,7 +221,7 @@ namespace nkentseu {
 				bool Apply(NkTexDocument &doc, NkString &render) const;
 
 				/**
-				 * @brief Le mode retenu par Commencer (AUTO y est deja tranche).
+				 * @brief Le mode retenu par Begin (AUTO y est deja tranche).
 				 * @return NK_TexAIMode_Create ou NK_TexAIMode_Modify.
 				 */
 				NkTexAIMode Mode() const {
@@ -229,7 +229,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Les commandes acceptees sur la copie, dans l'ordre.
-				 * @return La liste que Poser jouera.
+				 * @return La liste que Apply jouera.
 				 */
 				const NkVector<NkString> &Commands() const {
 					return mDone;
@@ -249,8 +249,8 @@ namespace nkentseu {
 					return mProse;
 				}
 				/**
-				 * @brief Le nombre de reponses du modele recues depuis Commencer.
-				 * @return Ce nombre (Recevoir l'augmente de un a chaque appel).
+				 * @brief Le nombre de reponses du modele recues depuis Begin.
+				 * @return Ce nombre (Receive l'augmente de un a chaque appel).
 				 */
 				uint32 AnswerCount() const {
 					return mAnswers;
@@ -270,7 +270,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Une part de la demande n'est pas une image (une odeur, un son...) : c'est dit dans Message.
-				 * @return true si NkTexAIImpossible a reconnu la demande a Commencer.
+				 * @return true si NkTexAIImpossible a reconnu la demande a Begin.
 				 */
 				bool Impossible() const {
 					return mImpossible;

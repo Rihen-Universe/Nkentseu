@@ -108,12 +108,12 @@ namespace nkentseu {
 				 */
 				void Grab();
 				/**
-				 * @brief Fin du geste continu commence par Saisir : le cran d'annulation se ferme. Sans geste en cours, rien.
+				 * @brief Fin du geste continu commence par Grab : le cran d'annulation se ferme. Sans geste en cours, rien.
 				 */
 				void Release();
 				/**
 				 * @brief Un geste continu est-il en cours ?
-				 * @return true entre Saisir et Lacher.
+				 * @return true entre Grab et Release.
 				 */
 				bool IsInGesture() const {
 					return mGesture;
@@ -138,7 +138,7 @@ namespace nkentseu {
 				 */
 				bool Redo();
 				/**
-				 * @brief La toile redevient celle du document (apres des commandes jouees sans passer par Jouer).
+				 * @brief La toile redevient celle du document (apres des commandes jouees sans passer par Apply).
 				 */
 				void SyncCanvas();
 
@@ -159,8 +159,8 @@ namespace nkentseu {
 				 */
 				uint32 Colors(NkVector<NkTexRampStop> &out) const;
 				/**
-				 * @brief Change une couleur de la matiere (voir Couleurs), par une commande « regler ».
-				 * @param rank Le rang de la couleur, comme Couleurs les rend.
+				 * @brief Change une couleur de la matiere (voir Colors), par une commande « regler ».
+				 * @param rank Le rang de la couleur, comme Colors les rend.
 				 * @param lin La couleur neuve, lineaire (rouge, vert, bleu).
 				 * @return false si ce rang n'existe pas ou si le reglage est refuse ; true sinon.
 				 */
@@ -197,20 +197,20 @@ namespace nkentseu {
 				// ── La phrase ecrite a l'IA ──────────────────────────────────────
 				/**
 				 * @brief Commence. Puis l'hote envoie Session().Messages() a un modele et rend sa reponse a
-				 * Repondre, tant que celui-ci dit NK_TexAIState_Still ; ou SolveWithoutModel s'il n'y en a pas.
+				 * ReceiveAnswer, tant que celui-ci dit NK_TexAIState_Still ; ou SolveWithoutModel s'il n'y en a pas.
 				 * @param sentence La demande de l'utilisateur ; a l'accueil la session cree, sinon elle choisit seule.
 				 */
 				void Ask(const char *sentence);
 				/**
 				 * @brief La session avec le modele de langage, pour l'hote.
-				 * @return La session commencee par Demander.
+				 * @return La session commencee par Ask.
 				 */
 				const NkTexAISession &Session() const {
 					return mAI;
 				}
 				/**
 				 * @brief Une demande attend-elle encore une reponse ?
-				 * @return true entre Demander et la fin de la conversation (ou Renoncer).
+				 * @return true entre Ask et la fin de la conversation (ou Abandon).
 				 */
 				bool IsWaiting() const {
 					return mWait;
@@ -312,7 +312,7 @@ namespace nkentseu {
 				int32 sizeThumbnail = 96, sizeFine = 512;
 
 				/**
-				 * @brief Arrete le fil de calcul (voir Arreter).
+				 * @brief Arrete le fil de calcul (voir Stop).
 				 */
 				~NkTexRenderWorker() {
 					Stop();

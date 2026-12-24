@@ -333,21 +333,21 @@ namespace nkentseu {
 				 */
 				const NkTexImage *ImageOf(graph::NkNodeId n, uint32 output = 0) const;
 				/**
-				 * @brief Le nombre de noeuds recalcules par le dernier Calculer.
+				 * @brief Le nombre de noeuds recalcules par le dernier Compute.
 				 * @return Ce nombre.
 				 */
 				uint32 LastComputed() const {
 					return mComputed;
 				}
 				/**
-				 * @brief Le nombre de noeuds repris de la memoire (inchanges) par le dernier Calculer.
+				 * @brief Le nombre de noeuds repris de la memoire (inchanges) par le dernier Compute.
 				 * @return Ce nombre.
 				 */
 				uint32 LastReused() const {
 					return mReused;
 				}
 				/**
-				 * @brief Vide la memoire par noeud : le prochain Calculer refait tout.
+				 * @brief Vide la memoire par noeud : le prochain Compute refait tout.
 				 */
 				void Forget() {
 					mCells.Clear();

@@ -1411,7 +1411,7 @@ namespace nkentseu {
 					return false;
 				}
 				// Dans un lot factice : la commande « modele » ne compte que pour UN cran, celui
-				// que pose Executer (Lire en poserait un second).
+				// que pose Execute (Read en poserait un second).
 				NkString e;
 				++mBatch;
 				New();
@@ -1436,7 +1436,7 @@ namespace nkentseu {
 					Append(rep, "« ", type.CStr(), " » n'a pas encore sa recette en elements de base.");
 					return false;
 				}
-				++mBatch; // un seul cran, celui d'Executer
+				++mBatch; // un seul cran, celui d'Execute
 				const uint32 refusal = ExecuteText(lines.CStr(), e);
 				--mBatch;
 				if (refusal) {
@@ -1733,7 +1733,7 @@ namespace nkentseu {
 			}
 			if (!NkTexOverlayText(*this, c, lines, rep))
 				return false;
-			++mBatch; // un lot factice, comme « modele » : un seul cran, celui d'Executer
+			++mBatch; // un lot factice, comme « modele » : un seul cran, celui d'Execute
 			const uint32 refusal = ExecuteText(lines.CStr(), e);
 			--mBatch;
 			if (refusal) {
@@ -2034,7 +2034,7 @@ namespace nkentseu {
 		}
 
 		bool NkTexDocument::ExportToFolder(const char *folder, int32 size, NkString &rep) {
-			rep = NkString(); // Exporter s'appelle aussi sans passer par Executer
+			rep = NkString(); // ExportToFolder s'appelle aussi sans passer par Execute
 			NkString base(folder);
 			Append(base, "/", NameOwn(mE.title.CStr()).CStr());
 			if (exported.version == mVersion && exported.size == size && exported.base == base) {
