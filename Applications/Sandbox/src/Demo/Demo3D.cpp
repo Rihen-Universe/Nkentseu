@@ -2575,7 +2575,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						NkPhysicsWorld w;
 						w.SetGravity({0.f, -9.81f, 0.f});
 						NkBodyDef g;
-						g.type = NkBodyType::STATIC;
+						g.type = NkBodyType::NK_BodyType_Static;
 						const float32 c = std::cos(th), sn = std::sin(th);
 						g.orientation = NkQuatf(NkAngle::FromRad(-th), NkVec3f{1.f, 0.f, 0.f});
 						g.position = {0.f, -0.5f * c, 0.5f * sn};
@@ -2637,7 +2637,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						NkPhysicsWorld w;
 						w.SetGravity({0.f, -9.81f, 0.f});
 						NkBodyDef g;
-						g.type = NkBodyType::STATIC;
+						g.type = NkBodyType::NK_BodyType_Static;
 						const float32 c = std::cos(th), sn = std::sin(th);
 						g.orientation = NkQuatf(NkAngle::FromRad(-th), NkVec3f{1.f, 0.f, 0.f});
 						g.position = {0.f, -0.5f * c, 0.5f * sn};
@@ -2645,7 +2645,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						fg.orientation = g.orientation;
 						w.CreateBody(g, fg);
 						NkBodyDef d;
-						d.type = NkBodyType::DYNAMIC;
+						d.type = NkBodyType::NK_BodyType_Dynamic;
 						d.position = {0.f, 0.5f, 0.f};
 						d.orientation = g.orientation; // posee a plat SUR la pente
 						d.material.density = 100.f;	   // 1 m3
@@ -2726,7 +2726,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				st->vehWorld = new NkPhysicsWorld(cfgVeh);
 				st->vehWorld->SetGravity({0.f, -9.81f, 0.f});
 				NkBodyDef sol;
-				sol.type = NkBodyType::STATIC;
+				sol.type = NkBodyType::NK_BodyType_Static;
 				sol.position = {0.f, -0.5f, 0.f};
 				sol.orientation = NkQuatf::Identity();
 				// ⚠️ LA TAILLE DU SOL EST UN INSTRUMENT, PAS UN DECOR (mesure du 13/09).
@@ -2789,7 +2789,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				if (const char *me = std::getenv("NK_VEHICLE_MUREP"); me && me[0]) st->vehMurEp = NkEnvFloat("NK_VEHICLE_MUREP", 0.5f);
 				if (st->vehMurZ != 0.f) {
 					NkBodyDef mur;
-					mur.type = NkBodyType::STATIC;
+					mur.type = NkBodyType::NK_BodyType_Static;
 					mur.position = {-4.f, 2.f, st->vehMurZ}; // meme x que startPos, declare plus bas
 					mur.orientation = NkQuatf::Identity();
 					collision::NkShape fm = collision::NkShape::Box3D(mur.position, {10.f, 2.f, st->vehMurEp});
@@ -3282,7 +3282,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// et la matiere sous elle. Reglages : NK_ROUTE_GRAINE (entier, defaut 1),
 				// NK_ROUTE_USURE (0..1, defaut 0,7), NK_ROUTE_PLUIE (0..1, defaut 0) ; la virgule ou
 				// le point. SANS NK_ROUTE_USEE RIEN NE CHANGE : pas de carte, le chemin d'avant au
-				// bit (banc C3 de NKPhysics/tests/test_route.cpp). La chaussee n'est pas encore
+				// bit (banc C3 de NKPhysics/tests/test_road.cpp). La chaussee n'est pas encore
 				// DESSINEE : la voiture la sent, l'image viendra (ETAT_routes-degradees.md, E4).
 				if (const char *ru = nkentseu::env::GetEnvVar("NK_ROUTE_USEE"); ru && ru[0] == '1') {
 					// lecture d'un nombre sans la bibliotheque standard : [-]chiffres[.|,chiffres]
@@ -3315,16 +3315,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					};
 					nkentseu::physics::NkRoadWear reglage;
 					const float32 graineLue = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_GRAINE"), 1.f);
-					reglage.graine = graineLue > 0.f ? (uint32)graineLue : 1u;
-					reglage.usure = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_USURE"), 0.7f);
-					reglage.pluie = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_PLUIE"), 0.f);
+					reglage.seed = graineLue > 0.f ? (uint32)graineLue : 1u;
+					reglage.wear = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_USURE"), 0.7f);
+					reglage.rain = lireNombre(nkentseu::env::GetEnvVar("NK_ROUTE_PLUIE"), 0.f);
 					st->vehRoute = new nkentseu::physics::NkRoadSurface();
 					st->vehRoute->Create(startPos.x - 3.f, startPos.z - 5.f, 0.02f, 301u, 10001u);
 					nkentseu::physics::NkRoadDegrade(*st->vehRoute, reglage);
 					st->veh->SetRoadSurface(st->vehRoute);
 					logger.Infof("[VEHICULE ROUTE] route usee : graine %u, usure %.2f, pluie %.2f ; x %.1f..%.1f, "
 								 "z %.1f..%.1f m, pas 2 cm, bosse max %.1f mm",
-								 reglage.graine, reglage.usure, reglage.pluie, st->vehRoute->OriginX(),
+								 reglage.seed, reglage.wear, reglage.rain, st->vehRoute->OriginX(),
 								 st->vehRoute->OriginX() + st->vehRoute->SizeX(), st->vehRoute->OriginZ(),
 								 st->vehRoute->OriginZ() + st->vehRoute->SizeZ(), st->vehRoute->MaxBump() * 1e3f);
 				}
@@ -7367,7 +7367,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// FIXE de l'image. Chacune est EXCLUE de sa propre perturbation
 					// (owner 2+i) : sans ca elle s'enfonce dans le bassin qu'elle creuse,
 					// et la boucle est silencieuse -- temoins (f3)/(f3n) de
-					// test_eau_couplage.cpp.
+					// test_water_coupling.cpp.
 					for (uint32 i = 0; i < Demo3DState::kOceanFlot; ++i) {
 						const uint32 owner = 2u + i;
 						const float32 r = st->oceanFlotR[i];

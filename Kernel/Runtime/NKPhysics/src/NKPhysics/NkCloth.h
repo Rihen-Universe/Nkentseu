@@ -346,7 +346,7 @@ namespace nkentseu {
 				NkVec3f bodyN[4];
 				float32 bodyD[4] = {0.f, 0.f, 0.f, 0.f};
 				float32 bodyPush[4] = {0.f, 0.f, 0.f, 0.f};
-				float32 bodyExces[4] = {0.f, 0.f, 0.f, 0.f};
+				float32 bodyExcess[4] = {0.f, 0.f, 0.f, 0.f};
 		};
 		/**
 		 * @brief Trace d'une particule du tissu : anneau des 64 derniers sous-pas (NkClothTraceSub), écrit par Step
@@ -564,10 +564,10 @@ namespace nkentseu {
 				 */
 				uint32 AddParticle(const NkVec3f &p, float32 mass);
 				/**
-				 * @brief Sorte d'une contrainte de distance : STRUCTURAL (arête), SHEAR (diagonale), BEND (flexion) ;
-				 *        chacune a sa compliance.
+				 * @brief Sorte d'une contrainte de distance : NK_Cloth_Structural (arête), NK_Cloth_Shear (diagonale),
+				 *        NK_Cloth_Bend (flexion) ; chacune a sa compliance.
 				 */
-				enum Kind : uint8 { STRUCTURAL = 0, SHEAR = 1, BEND = 2 };
+				enum Kind : uint8 { NK_Cloth_Structural = 0, NK_Cloth_Shear = 1, NK_Cloth_Bend = 2 };
 				// Longueur de repos = distance courante entre a et b.
 				/**
 				 * @brief Ajoute une contrainte de distance entre deux particules ; sa longueur de repos est leur

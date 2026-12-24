@@ -29,6 +29,8 @@
  */
 #include "NKMath/NkVec.h"
 #include "NKContainers/Sequential/NkVector.h"
+// NkVec3f (alias physics::NkVec3f) : l'en-tête se lit seul, sans dépendre de qui l'inclut.
+#include "NKPhysics/NkPhysicsTypes.h"
 
 namespace nkentseu {
 	namespace physics {

@@ -25,13 +25,13 @@ namespace nkentseu {
 				float32 staticFriction = 0.6f;
 				float32 dynamicFriction = 0.4f;
 				float32 restitution = 0.0f;					  // 0 = pas de rebond, 1 = rebond parfait
-				NkCombine frictionMode = NkCombine::MULTIPLY; // sqrt(a*b) usuel -> MULTIPLY puis sqrt
-				NkCombine restitutionMode = NkCombine::MAX;
+				NkCombine frictionMode = NkCombine::NK_Combine_Multiply; // sqrt(a*b) usuel -> NK_Combine_Multiply puis sqrt
+				NkCombine restitutionMode = NkCombine::NK_Combine_Max;
 		};
 
 		/**
 		 * @brief Combine deux coefficients selon une règle : minimum, maximum, produit (a×b, sans racine carrée), ou
-		 *        moyenne pour AVERAGE et toute valeur inconnue.
+		 *        moyenne pour NK_Combine_Average et toute valeur inconnue.
 		 * @param a Coefficient du premier matériau.
 		 * @param b Coefficient du second matériau.
 		 * @param mode Règle de combinaison.
@@ -39,13 +39,13 @@ namespace nkentseu {
 		 */
 		NK_FORCE_INLINE float32 NkCombineValue(float32 a, float32 b, NkCombine mode) noexcept {
 			switch (mode) {
-				case NkCombine::MIN:
+				case NkCombine::NK_Combine_Min:
 					return a < b ? a : b;
-				case NkCombine::MAX:
+				case NkCombine::NK_Combine_Max:
 					return a > b ? a : b;
-				case NkCombine::MULTIPLY:
+				case NkCombine::NK_Combine_Multiply:
 					return a * b;
-				case NkCombine::AVERAGE:
+				case NkCombine::NK_Combine_Average:
 				default:
 					return 0.5f * (a + b);
 			}

@@ -94,19 +94,19 @@ namespace nkentseu {
 						   NkBodyMeasures &out, uint32 *estimatedRadii = nullptr);
 
 		/**
-		 * @brief Sortes de vêtements simulés : cape, foulard, jupe, t-shirt, chemise, robe, pantalon (NK_GARMENT_COUNT
-		 *        en donne le nombre).
+		 * @brief Sortes de vêtements simulés : cape, foulard, jupe, t-shirt, chemise, robe, pantalon
+		 *        (NK_GarmentKind_Count en donne le nombre).
 		 * @ingroup PhysicsModule
 		 */
 		enum NkGarmentKind : uint8 {
-			NK_GARMENT_CAPE = 0,
-			NK_GARMENT_FOULARD,
-			NK_GARMENT_JUPE,
-			NK_GARMENT_TSHIRT,
-			NK_GARMENT_CHEMISE,
-			NK_GARMENT_ROBE,
-			NK_GARMENT_PANTALON,
-			NK_GARMENT_COUNT
+			NK_GarmentKind_Cape = 0,
+			NK_GarmentKind_Scarf,
+			NK_GarmentKind_Skirt,
+			NK_GarmentKind_Tshirt,
+			NK_GarmentKind_Shirt,
+			NK_GarmentKind_Dress,
+			NK_GarmentKind_Trousers,
+			NK_GarmentKind_Count
 		};
 		/**
 		 * @brief Nom court d'une sorte de vêtement.
@@ -133,15 +133,16 @@ namespace nkentseu {
 		// permanence et que la normale exacte saute d'un triangle à l'autre là où le champ lisse.
 		// Ce n'est donc pas un réglage global : c'est une propriété DE LA PIÈCE.
 		/**
-		 * @brief Manière dont un vêtement voit le corps pour ses collisions : NK_AUTO (décidée sur le serrage mesuré au
-		 *        repos), NK_FIELD (champ de distance fin sur la boîte du vêtement), NK_EXACT (distance exacte au
-		 *        maillage, par particule). C'est une propriété de la pièce, pas un réglage global.
+		 * @brief Manière dont un vêtement voit le corps pour ses collisions : NK_GarmentCollision_Auto (décidée sur le
+		 *        serrage mesuré au repos), NK_GarmentCollision_Field (champ de distance fin sur la boîte du vêtement),
+		 *        NK_GarmentCollision_Exact (distance exacte au maillage, par particule). C'est une propriété de la
+		 *        pièce, pas un réglage global.
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkGarmentCollision : uint8 {
-			NK_AUTO = 0,	// décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
-			NK_FIELD = 1,	// champ de distance fin sur la boîte du vêtement
-			NK_EXACT = 2,	// distance exacte au maillage, par particule
+			NK_GarmentCollision_Auto = 0,	// décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
+			NK_GarmentCollision_Field = 1,	// champ de distance fin sur la boîte du vêtement
+			NK_GarmentCollision_Exact = 2,	// distance exacte au maillage, par particule
 		};
 		/**
 		 * @brief Nom lisible d'une manière de collision.
@@ -153,20 +154,21 @@ namespace nkentseu {
 		/**
 		 * @brief Manière de collision par défaut d'une sorte de vêtement, avant toute mesure.
 		 * @param k Sorte de vêtement.
-		 * @return NK_FIELD pour le foulard, NK_EXACT pour la cape, la jupe et la robe, NK_AUTO pour les autres.
+		 * @return NK_GarmentCollision_Field pour le foulard, NK_GarmentCollision_Exact pour la cape, la jupe et la
+		 *        robe, NK_GarmentCollision_Auto pour les autres.
 		 */
 		NkGarmentCollision NkGarmentDefaultCollision(NkGarmentKind k) noexcept;
-		// La règle d'`NK_AUTO`, à partir du SERRAGE (distance moyenne des particules libres au corps,
+		// La règle d'`NK_GarmentCollision_Auto`, à partir du SERRAGE (distance moyenne des particules libres au corps,
 		// en mètres, mesurée au repos par l'appelant qui a le corps) : sous le seuil, le vêtement
 		// touche en permanence et veut un champ ; au-dessus, il pend et veut la distance exacte.
 		// Seuil mesuré : foulard 0,006 m -> champ ; cape 0,05 m -> exact.
 		/**
-		 * @brief Règle de NK_AUTO : un vêtement serré (sous le seuil) touche sans cesse le corps et prend le champ ; un
-		 *        vêtement lâche pend et prend la distance exacte.
+		 * @brief Règle de NK_GarmentCollision_Auto : un vêtement serré (sous le seuil) touche sans cesse le corps et
+		 *        prend le champ ; un vêtement lâche pend et prend la distance exacte.
 		 * @param meanClearance Serrage : distance moyenne des particules libres au corps, en mètres, mesurée au repos
 		 *                      par l'appelant.
 		 * @param threshold Seuil, en mètres (0,02 par défaut).
-		 * @return NK_FIELD si meanClearance est sous le seuil ; NK_EXACT sinon.
+		 * @return NK_GarmentCollision_Field si meanClearance est sous le seuil ; NK_GarmentCollision_Exact sinon.
 		 */
 		NkGarmentCollision NkGarmentAutoCollision(float32 meanClearance, float32 threshold = 0.02f) noexcept;
 
@@ -211,16 +213,19 @@ namespace nkentseu {
 		 */
 		class NkGarment {
 			public:
-				NkGarmentKind kind = NK_GARMENT_CAPE;
+				NkGarmentKind kind = NK_GarmentKind_Cape;
 				NkCloth cloth;
 				NkVector<NkGarmentPin> pins;
-				NkGarmentCollision collision = NkGarmentCollision::NK_AUTO; // comment il voit le corps
+				NkGarmentCollision collision = NkGarmentCollision::NK_GarmentCollision_Auto; // comment il voit le corps
 				uint32 seams = 0;	// contraintes de couture (entre panneaux)
 				uint32 pieces = 0;	// panneaux
 				float32 mass = 0.f; // kg
 
+				/** @brief Un vêtement vide : aucun panneau, masse nulle. */
 				NkGarment() = default;
+				/** @brief La copie est interdite. */
 				NkGarment(const NkGarment &) = delete;
+				/** @brief L'affectation par copie est interdite. */
 				NkGarment &operator=(const NkGarment &) = delete;
 
 				// Construit le vêtement sur le corps au repos et l'épingle. Avec le mannequin, chaque

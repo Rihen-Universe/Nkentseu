@@ -19,9 +19,9 @@ namespace nkentseu {
 		// Intègre les forces -> vitesses (gravité + amortissement). [spec]
 		/**
 		 * @brief Intègre les forces accumulées en vitesses (Euler semi-implicite) : ajoute force×invMass et la gravité
-		 *        pondérée par gravityScale (sauf drapeau NK_BODY_NO_GRAVITY), ajoute le couple par l'inertie inverse,
-		 *        amortit les deux vitesses par 1/(1 + amortissement×dt), puis remet force et couple à zéro. Sans effet
-		 *        sur un corps de masse inverse nulle (statique ou cinématique).
+		 *        pondérée par gravityScale (sauf drapeau NK_BodyFlags_No_Gravity), ajoute le couple par l'inertie
+		 *        inverse, amortit les deux vitesses par 1/(1 + amortissement×dt), puis remet force et couple à zéro.
+		 *        Sans effet sur un corps de masse inverse nulle (statique ou cinématique).
 		 * @param b Corps intégré : ses vitesses changent, sa force et son couple accumulés reviennent à zéro.
 		 * @param gravity Gravité du monde en m/s², multipliée par le gravityScale du corps.
 		 * @param dt Pas de temps, en secondes.

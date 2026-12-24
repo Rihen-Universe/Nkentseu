@@ -328,7 +328,9 @@ namespace nkentseu {
 				 * @brief Retire le véhicule du monde. Le corps du châssis reste dans le monde.
 				 */
 				~NkVehicle();
+				/** @brief La copie est interdite. */
 				NkVehicle(const NkVehicle &) = delete;
+				/** @brief L'affectation par copie est interdite. */
 				NkVehicle &operator=(const NkVehicle &) = delete;
 
 				// ── la surface — voir CONCEPTION_VEHICULE.md §5 (16 lignes) ──
@@ -430,6 +432,7 @@ namespace nkentseu {
 
 				// Couche de collision réservée aux châssis : les rayons des roues
 				// l'ignorent, sinon chaque rayon touche son propre châssis.
+				/** @brief La couche de collision des châssis (bit 8), que les rayons des roues ignorent. */
 				static constexpr uint32 kChassisLayer = 1u << 8;
 
 			private:

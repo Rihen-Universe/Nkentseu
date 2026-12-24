@@ -16,7 +16,7 @@ namespace nkentseu {
 		// ── Masse + inertie (diagonale) depuis la forme et la densité ─────────
 		static void NkComputeMassProps(const collision::NkShape &s, float32 density, NkBodyType type, uint32 flags,
 									   float32 &invMass, NkVec3f &invInertiaDiag) noexcept {
-			if (type != NkBodyType::DYNAMIC) {
+			if (type != NkBodyType::NK_BodyType_Dynamic) {
 				invMass = 0.f;
 				invInertiaDiag = {0, 0, 0};
 				return;
@@ -68,7 +68,7 @@ namespace nkentseu {
 			if (mass < 1e-6f)
 				mass = 1e-6f;
 			invMass = 1.f / mass;
-			const bool fixedRot = (flags & NK_BODY_FIXED_ROT) != 0;
+			const bool fixedRot = (flags & NK_BodyFlags_Fixed_Rot) != 0;
 			invInertiaDiag =
 				fixedRot ? NkVec3f{0, 0, 0}
 						 : NkVec3f{I.x > 0 ? 1.f / I.x : 0.f, I.y > 0 ? 1.f / I.y : 0.f, I.z > 0 ? 1.f / I.z : 0.f};
@@ -113,64 +113,64 @@ namespace nkentseu {
 		// ⚠️ Le solveur prend la POSITION du corps pour centre de masse : un
 		// polygone dont le centroide n'est pas a la position tourne autour d'un
 		// point faux. A l'appelant de le centrer (c'est ce que fait une caisse).
-		static void NkMassePolygone2D(const NkVec3f *local, uint32 n, float32 density, uint32 flags, float32 &invMass,
+		static void NkPolygonMass2D(const NkVec3f *local, uint32 n, float32 density, uint32 flags, float32 &invMass,
 									  NkVec3f &invInertiaDiag) noexcept {
-			float32 aire = 0.f;
-			float32 inertie = 0.f;
+			float32 area = 0.f;
+			float32 inertia = 0.f;
 			for (uint32 i = 0; i < n; ++i) {
 				const NkVec3f &a = local[i];
 				const NkVec3f &b = local[(i + 1u) % n];
 				const float32 c = a.x * b.y - a.y * b.x;
-				aire += 0.5f * c;
-				inertie += c * (a.x * a.x + a.y * a.y + a.x * b.x + a.y * b.y + b.x * b.x + b.y * b.y) / 12.f;
+				area += 0.5f * c;
+				inertia += c * (a.x * a.x + a.y * a.y + a.x * b.x + a.y * b.y + b.x * b.x + b.y * b.y) / 12.f;
 			}
 			// Sommets en sens horaire : les deux sommes changent de signe ensemble.
-			aire = aire < 0.f ? -aire : aire;
-			inertie = inertie < 0.f ? -inertie : inertie;
-			float32 masse = density * aire;
-			if (masse < 1e-6f)
-				masse = 1e-6f;
-			invMass = 1.f / masse;
-			const float32 iz = density * inertie;
-			const bool fixedRot = (flags & NK_BODY_FIXED_ROT) != 0;
+			area = area < 0.f ? -area : area;
+			inertia = inertia < 0.f ? -inertia : inertia;
+			float32 mass = density * area;
+			if (mass < 1e-6f)
+				mass = 1e-6f;
+			invMass = 1.f / mass;
+			const float32 iz = density * inertia;
+			const bool fixedRot = (flags & NK_BodyFlags_Fixed_Rot) != 0;
 			invInertiaDiag = fixedRot ? NkVec3f{0, 0, 0} : NkVec3f{1.f, 1.f, iz > 1e-12f ? 1.f / iz : 0.f};
 		}
 
 		NkPhysicsWorld::NkPhysicsWorld(const NkPhysicsConfig &cfg) noexcept : mConfig(cfg) {
 		}
 
-		NkPhysicsWorld::NkSommets2D *NkPhysicsWorld::Sommets2D(NkBodyId id) noexcept {
-			for (uint32 i = 0; i < (uint32)mSommets2D.Size(); ++i)
-				if (mSommets2D[i].corps == id)
-					return &mSommets2D[i];
+		NkPhysicsWorld::NkVertices2D *NkPhysicsWorld::Vertices2D(NkBodyId id) noexcept {
+			for (uint32 i = 0; i < (uint32)mVertices2D.Size(); ++i)
+				if (mVertices2D[i].body == id)
+					return &mVertices2D[i];
 			return nullptr;
 		}
 
-		void NkPhysicsWorld::SynchroniserSommets2D() noexcept {
-			for (uint32 i = 0; i < (uint32)mSommets2D.Size(); ++i) {
-				NkSommets2D &s = mSommets2D[i];
-				NkRigidBody *b = GetBody(s.corps);
+		void NkPhysicsWorld::SyncVertices2D() noexcept {
+			for (uint32 i = 0; i < (uint32)mVertices2D.Size(); ++i) {
+				NkVertices2D &s = mVertices2D[i];
+				NkRigidBody *b = GetBody(s.body);
 				if (b == nullptr)
 					continue;
-				for (uint32 k = 0; k < s.nombre; ++k) {
+				for (uint32 k = 0; k < s.count; ++k) {
 					NkVec3f p = b->position + b->orientation * s.local[k];
 					p.z = 0.f;
-					s.monde[k] = p;
+					s.world[k] = p;
 				}
 				// La forme de repos pointe sur la copie LOCALE, la forme du monde de
 				// collision sur la copie MONDE : les deux vivent ici, pas chez
 				// l'appelant.
 				b->restShape.verts = s.local;
 				if (collision::NkBody *cb = mCollision.GetBody(b->collisionId)) {
-					collision::NkShape monde = cb->shape;
-					monde.verts = s.monde;
-					monde.vertCount = s.nombre;
-					mCollision.SetShape(b->collisionId, monde);
+					collision::NkShape world = cb->shape;
+					world.verts = s.world;
+					world.vertCount = s.count;
+					mCollision.SetShape(b->collisionId, world);
 				}
 			}
 		}
 
-		void NkPhysicsWorld::ContraindrePlan(NkRigidBody &b) const noexcept {
+		void NkPhysicsWorld::ConstrainPlane(NkRigidBody &b) const noexcept {
 			b.linearVelocity.z = 0.f;
 			b.angularVelocity.x = 0.f;
 			b.angularVelocity.y = 0.f;
@@ -210,34 +210,34 @@ namespace nkentseu {
 			NkComputeMassProps(shape, def.material.density, def.type, def.flags, b.invMass, b.invInertiaDiag);
 			b.restShape = NkComputeRestShape(shape, def.position, def.orientation); // forme locale (pour la synchro)
 			if (mConfig.enable2D)
-				ContraindrePlan(b);
-			// Polygone ou triangle 2D : le monde en garde une COPIE (voir NkSommets2D).
+				ConstrainPlane(b);
+			// Polygone ou triangle 2D : le monde en garde une COPIE (voir NkVertices2D).
 			// (2026-10-01) La CHAINE 2D aussi : elle ne possedait pas plus ses sommets
 			// que le polygone, et un decor concave cree depuis un tampon de
 			// l'appelant (Unkeny, AjouterCorps) aurait pointe dans une pile morte.
-			const bool chaine = shape.type == NkShapeType::NK_ShapeType_Chain_2D && shape.verts != nullptr && shape.vertCount >= 2u;
-			const bool polygone = ((shape.type == NkShapeType::NK_ShapeType_Polygon_2D || shape.type == NkShapeType::NK_ShapeType_Triangle_2D) &&
+			const bool chain = shape.type == NkShapeType::NK_ShapeType_Chain_2D && shape.verts != nullptr && shape.vertCount >= 2u;
+			const bool polygon = ((shape.type == NkShapeType::NK_ShapeType_Polygon_2D || shape.type == NkShapeType::NK_ShapeType_Triangle_2D) &&
 								   shape.verts != nullptr && shape.vertCount >= 3u) ||
-								  chaine;
-			if (polygone) {
-				NkSommets2D s;
-				s.corps = b.id;
-				s.nombre = shape.vertCount < NK_SOMMETS_2D_MAX ? shape.vertCount : NK_SOMMETS_2D_MAX;
+								  chain;
+			if (polygon) {
+				NkVertices2D s;
+				s.body = b.id;
+				s.count = shape.vertCount < NK_VERTICES_2D_MAX ? shape.vertCount : NK_VERTICES_2D_MAX;
 				const NkQuatf cq = def.orientation.Conjugate();
-				for (uint32 k = 0; k < s.nombre; ++k) {
+				for (uint32 k = 0; k < s.count; ++k) {
 					NkVec3f w = shape.verts[k];
 					w.z = 0.f;
-					s.monde[k] = w;
+					s.world[k] = w;
 					s.local[k] = cq * (w - def.position);
 				}
 				// Une chaine n'a pas d'aire : sa masse reste celle de NkComputeMassProps.
-				if (def.type == NkBodyType::DYNAMIC && !chaine)
-					NkMassePolygone2D(s.local, s.nombre, def.material.density, def.flags, b.invMass, b.invInertiaDiag);
-				mSommets2D.PushBack(s);
+				if (def.type == NkBodyType::NK_BodyType_Dynamic && !chain)
+					NkPolygonMass2D(s.local, s.count, def.material.density, def.flags, b.invMass, b.invInertiaDiag);
+				mVertices2D.PushBack(s);
 			}
-			collision::NkShape formeMonde = shape;
-			if (polygone)
-				formeMonde.verts = nullptr; // repointee juste apres, sur la copie
+			collision::NkShape worldShape = shape;
+			if (polygon)
+				worldShape.verts = nullptr; // repointee juste apres, sur la copie
 			// (2026-10-01) L'angle d'une boite 2D est RELATIF au corps (le repos le
 			// garde, NkTransformShape y ajoute l'orientation). Un corps STATIQUE
 			// n'est jamais resynchronise (Step, etape 6) : son angle de MONDE est
@@ -245,15 +245,15 @@ namespace nkentseu {
 			// restait DROITE pour les corps rigides, quand les particules (qui
 			// passent par NkTransformShape) la voyaient inclinee. Angle nul : rien
 			// ne change, au bit pres.
-			if (def.type == NkBodyType::STATIC && shape.type == NkShapeType::NK_ShapeType_Box_2D &&
+			if (def.type == NkBodyType::NK_BodyType_Static && shape.type == NkShapeType::NK_ShapeType_Box_2D &&
 				(def.orientation.z != 0.f || def.orientation.x != 0.f || def.orientation.y != 0.f))
-				formeMonde.rotation = shape.rotation + 2.f * nkentseu::math::NkAtan2(def.orientation.z, def.orientation.w);
-			b.collisionId = mCollision.AddBody(formeMonde, def.layer, def.mask, def.user);
-			if (def.flags & NK_BODY_TRIGGER)
+				worldShape.rotation = shape.rotation + 2.f * nkentseu::math::NkAtan2(def.orientation.z, def.orientation.w);
+			b.collisionId = mCollision.AddBody(worldShape, def.layer, def.mask, def.user);
+			if (def.flags & NK_BodyFlags_Trigger)
 				mCollision.SetTrigger(b.collisionId, true);
 			mBodies.PushBack(b);
-			if (polygone)
-				SynchroniserSommets2D(); // aussi pour les AUTRES : le tableau a pu etre realloue
+			if (polygon)
+				SyncVertices2D(); // aussi pour les AUTRES : le tableau a pu etre realloue
 			return b.id;
 		}
 
@@ -264,12 +264,12 @@ namespace nkentseu {
 					mBodies.RemoveAt(i);
 					break;
 				}
-			for (uint32 i = 0; i < (uint32)mSommets2D.Size(); ++i)
-				if (mSommets2D[i].corps == id) {
-					mSommets2D.RemoveAt(i);
+			for (uint32 i = 0; i < (uint32)mVertices2D.Size(); ++i)
+				if (mVertices2D[i].body == id) {
+					mVertices2D.RemoveAt(i);
 					// Les suivants ont GLISSE d'une case : leurs formes pointaient a
 					// cote.
-					SynchroniserSommets2D();
+					SyncVertices2D();
 					return;
 				}
 		}
@@ -377,18 +377,18 @@ namespace nkentseu {
 			mContactEnter.Clear();
 			mContactExit.Clear();
 			auto mapEvents = [&](const NkVector<collision::NkCollisionEvent> &evs, NkVector<NkTriggerEvent> &out,
-								 NkVector<NkTriggerEvent> *solides) {
+								 NkVector<NkTriggerEvent> *solids) {
 				for (uint32 i = 0; i < (uint32)evs.Size(); ++i) {
 					NkRigidBody *A = FindByCollisionId(evs[i].a);
 					NkRigidBody *B = FindByCollisionId(evs[i].b);
 					if (!A || !B)
 						continue;
-					if (A->flags & NK_BODY_TRIGGER)
+					if (A->flags & NK_BodyFlags_Trigger)
 						out.PushBack(NkTriggerEvent{A->id, B->id});
-					else if (B->flags & NK_BODY_TRIGGER)
+					else if (B->flags & NK_BodyFlags_Trigger)
 						out.PushBack(NkTriggerEvent{B->id, A->id});
-					else if (solides != nullptr)
-						solides->PushBack(NkTriggerEvent{A->id, B->id});
+					else if (solids != nullptr)
+						solids->PushBack(NkTriggerEvent{A->id, B->id});
 				}
 			};
 			mapEvents(mCollision.EnterEvents(), mTrigEnter, &mContactEnter);
@@ -409,7 +409,7 @@ namespace nkentseu {
 			if (!A || !B)
 				return NK_INVALID_JOINT;
 			NkJoint j;
-			j.type = NkJointType::DISTANCE;
+			j.type = NkJointType::NK_JointType_Distance;
 			j.a = a;
 			j.b = b;
 			j.localAnchorA = A->orientation.Conjugate() * (anchorAWorld - A->position);
@@ -426,7 +426,7 @@ namespace nkentseu {
 			if (!A || !B)
 				return NK_INVALID_JOINT;
 			NkJoint j;
-			j.type = NkJointType::BALL;
+			j.type = NkJointType::NK_JointType_Ball;
 			j.a = a;
 			j.b = b;
 			j.localAnchorA = A->orientation.Conjugate() * (pivotWorld - A->position);
@@ -442,7 +442,7 @@ namespace nkentseu {
 			if (!A || !B)
 				return NK_INVALID_JOINT;
 			NkJoint j;
-			j.type = NkJointType::REVOLUTE;
+			j.type = NkJointType::NK_JointType_Revolute;
 			j.a = a;
 			j.b = b;
 			j.localAnchorA = A->orientation.Conjugate() * (pivotWorld - A->position);
@@ -481,7 +481,7 @@ namespace nkentseu {
 			if (!A || !B)
 				return NK_INVALID_JOINT;
 			NkJoint j;
-			j.type = NkJointType::WELD;
+			j.type = NkJointType::NK_JointType_Weld;
 			j.a = a;
 			j.b = b;
 			j.localAnchorA = A->orientation.Conjugate() * (pivotWorld - A->position);
@@ -556,38 +556,38 @@ namespace nkentseu {
 
 		uint32 NkPhysicsWorld::BodyContacts(NkBodyId id, NkVector<NkBodyContact> &out) const {
 			out.Clear();
-			NkBodyContact tampon[32];
-			const uint32 n = BodyContacts(id, tampon, 32u);
+			NkBodyContact buffer[32];
+			const uint32 n = BodyContacts(id, buffer, 32u);
 			for (uint32 i = 0; i < n; ++i)
-				out.PushBack(tampon[i]);
+				out.PushBack(buffer[i]);
 			return n;
 		}
 
 		uint32 NkPhysicsWorld::BodyContacts(NkBodyId id, NkBodyContact *out, uint32 max) const {
-			uint32 ecrits = 0;
+			uint32 written = 0;
 			const NkRigidBody *self = GetBody(id);
 			if (self == nullptr || out == nullptr)
 				return 0u;
 			const auto &pairs = mCollision.Pairs();
-			for (uint32 i = 0; i < (uint32)pairs.Size() && ecrits < max; ++i) {
+			for (uint32 i = 0; i < (uint32)pairs.Size() && written < max; ++i) {
 				const collision::NkCollisionPair &p = pairs[i];
-				const bool estA = p.a == self->collisionId;
-				if (!estA && p.b != self->collisionId)
+				const bool isA = p.a == self->collisionId;
+				if (!isA && p.b != self->collisionId)
 					continue;
-				const NkRigidBody *autre = FindByCollisionId(estA ? p.b : p.a);
-				if (autre == nullptr || (autre->flags & NK_BODY_TRIGGER) || (self->flags & NK_BODY_TRIGGER))
+				const NkRigidBody *other = FindByCollisionId(isA ? p.b : p.a);
+				if (other == nullptr || (other->flags & NK_BodyFlags_Trigger) || (self->flags & NK_BodyFlags_Trigger))
 					continue;
 				NkBodyContact c;
-				c.other = autre->id;
+				c.other = other->id;
 				// Normale du manifold : de A vers B. Vers le corps demande, donc
 				// inversee s'il est A.
-				c.normal = estA ? p.manifold.normal * -1.f : p.manifold.normal;
+				c.normal = isA ? p.manifold.normal * -1.f : p.manifold.normal;
 				c.points = p.manifold.count;
 				for (int32 k = 0; k < p.manifold.count; ++k)
 					c.depth = math::NkMax(c.depth, p.manifold.points[k].depth);
-				out[ecrits++] = c;
+				out[written++] = c;
 			}
-			return ecrits;
+			return written;
 		}
 
 		// Inertie inverse en repère MONDE appliquée à un vecteur (torque -> accel ang.) :
@@ -647,7 +647,7 @@ namespace nkentseu {
 				NkRigidBody *B = FindByCollisionId(p.b);
 				if (!A || !B)
 					continue;
-				if ((A->flags & NK_BODY_TRIGGER) || (B->flags & NK_BODY_TRIGGER))
+				if ((A->flags & NK_BodyFlags_Trigger) || (B->flags & NK_BodyFlags_Trigger))
 					continue;
 				if (A->invMass + B->invMass <= 0.f)
 					continue;
@@ -775,13 +775,13 @@ namespace nkentseu {
 					r.b = c.b->id;
 					r.normal = c.n;
 					r.points = c.count;
-					NkVec3f somme{0.f, 0.f, 0.f};
+					NkVec3f sum{0.f, 0.f, 0.f};
 					for (int32 k = 0; k < c.count; ++k) {
-						somme = somme + (c.a->position + c.p[k].rA);
+						sum = sum + (c.a->position + c.p[k].rA);
 						r.impulse += c.p[k].nImp;
 					}
 					if (c.count > 0) {
-						r.point = somme * (1.f / (float32)c.count);
+						r.point = sum * (1.f / (float32)c.count);
 					}
 					mContactReports.PushBack(r);
 				}
@@ -801,7 +801,7 @@ namespace nkentseu {
 				NkRigidBody *B = FindByCollisionId(p.b);
 				if (!A || !B)
 					continue;
-				if ((A->flags & NK_BODY_TRIGGER) || (B->flags & NK_BODY_TRIGGER))
+				if ((A->flags & NK_BodyFlags_Trigger) || (B->flags & NK_BodyFlags_Trigger))
 					continue;
 				// M6 : un corps endormi est immovable (invMass effective = 0).
 				const float32 imA = A->IsAwake() ? A->invMass : 0.f;
@@ -824,17 +824,17 @@ namespace nkentseu {
 		// ── M6 : sommeil ──────────────────────────────────────────────────────
 		// Un corps « perturbateur » peut réveiller ses voisins endormis.
 		static bool NkIsDisturbing(const NkRigidBody &b, const NkPhysicsConfig &cfg) noexcept {
-			if (b.type == NkBodyType::STATIC)
+			if (b.type == NkBodyType::NK_BodyType_Static)
 				return false;
 			const float32 lv2 = b.linearVelocity.Dot(b.linearVelocity);
 			const float32 av2 = b.angularVelocity.Dot(b.angularVelocity);
 			const bool moving =
 				lv2 > cfg.linearSleepTol * cfg.linearSleepTol || av2 > cfg.angularSleepTol * cfg.angularSleepTol;
-			return (b.type == NkBodyType::KINEMATIC) ? moving : (b.IsAwake() && moving);
+			return (b.type == NkBodyType::NK_BodyType_Kinematic) ? moving : (b.IsAwake() && moving);
 		}
 
 		static void NkWake(NkRigidBody &b) noexcept {
-			b.flags &= ~NK_BODY_SLEEPING;
+			b.flags &= ~NK_BodyFlags_Sleeping;
 			b.sleepTimer = 0.f;
 		}
 
@@ -865,7 +865,7 @@ namespace nkentseu {
 				else
 					b.sleepTimer = 0.f;
 				if (b.sleepTimer >= mConfig.sleepTime) {
-					b.flags |= NK_BODY_SLEEPING;
+					b.flags |= NK_BodyFlags_Sleeping;
 					b.linearVelocity = {0, 0, 0};
 					b.angularVelocity = {0, 0, 0};
 				}
@@ -894,15 +894,15 @@ namespace nkentseu {
 					NkWake(*B);
 				const NkVec3f rA = A->orientation * j.localAnchorA, rB = B->orientation * j.localAnchorB;
 				NkVec3f P{};
-				if (j.type == NkJointType::BALL || j.type == NkJointType::REVOLUTE || j.type == NkJointType::WELD)
+				if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute || j.type == NkJointType::NK_JointType_Weld)
 					P = j.impulse; // point-à-point
-				else if (j.type == NkJointType::DISTANCE) {
+				else if (j.type == NkJointType::NK_JointType_Distance) {
 					const NkVec3f d = (B->position + rB) - (A->position + rA);
 					const float32 L = math::NkSqrt(d.Dot(d));
 					if (L > 1e-6f)
 						P = d * (j.impulse.x / L);
 				}
-				if (j.type == NkJointType::WELD) { // couple de warm-start (verrou angulaire)
+				if (j.type == NkJointType::NK_JointType_Weld) { // couple de warm-start (verrou angulaire)
 					A->angularVelocity = A->angularVelocity - NkInvInertiaApply(*A, j.angImpulse);
 					B->angularVelocity = B->angularVelocity + NkInvInertiaApply(*B, j.angImpulse);
 				}
@@ -923,7 +923,7 @@ namespace nkentseu {
 						continue;
 					const NkVec3f rA = A->orientation * j.localAnchorA, rB = B->orientation * j.localAnchorB;
 					const NkVec3f wA = A->position + rA, wB = B->position + rB;
-					if (j.type == NkJointType::BALL || j.type == NkJointType::REVOLUTE || j.type == NkJointType::WELD) {
+					if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute || j.type == NkJointType::NK_JointType_Weld) {
 						// (1) point-à-point : résolution de BLOC 3x3 exacte (stable même si
 						// l'ancre est loin du centre de masse — cas des membres).
 						const NkVec3f C = wB - wA;
@@ -938,8 +938,8 @@ namespace nkentseu {
 						A->angularVelocity = A->angularVelocity - NkInvInertiaApply(*A, rA.Cross(P));
 						B->linearVelocity = B->linearVelocity + P * B->invMass;
 						B->angularVelocity = B->angularVelocity + NkInvInertiaApply(*B, rB.Cross(P));
-						// (2) REVOLUTE : aligner les axes de charnière (2 DOF angulaires)
-						if (j.type == NkJointType::REVOLUTE) {
+						// (2) NK_JointType_Revolute : aligner les axes de charnière (2 DOF angulaires)
+						if (j.type == NkJointType::NK_JointType_Revolute) {
 							const NkVec3f aA = (A->orientation * j.localAxisA).Normalized();
 							const NkVec3f aB = (B->orientation * j.localAxisB).Normalized();
 							const NkVec3f err = aA.Cross(aB); // ~ axe×sin(désalignement)
@@ -1000,8 +1000,8 @@ namespace nkentseu {
 								}
 							}
 						}
-						// (3) WELD : verrouiller l'orientation relative (3 DOF angulaires, bloc 3x3)
-						if (j.type == NkJointType::WELD) {
+						// (3) NK_JointType_Weld : verrouiller l'orientation relative (3 DOF angulaires, bloc 3x3)
+						if (j.type == NkJointType::NK_JointType_Weld) {
 							const NkQuatf qErr =
 								j.refRotation.Conjugate() * (A->orientation.Conjugate() * B->orientation);
 							const float32 s = (qErr.w < 0.f) ? -2.f : 2.f; // axe-angle petit (chemin court)
@@ -1015,7 +1015,7 @@ namespace nkentseu {
 							A->angularVelocity = A->angularVelocity - NkInvInertiaApply(*A, L);
 							B->angularVelocity = B->angularVelocity + NkInvInertiaApply(*B, L);
 						}
-					} else { // DISTANCE
+					} else { // NK_JointType_Distance
 						const NkVec3f d = wB - wA;
 						const float32 L = math::NkSqrt(d.Dot(d));
 						if (L < 1e-6f)
@@ -1064,7 +1064,7 @@ namespace nkentseu {
 			// 1) forces -> vitesses
 			for (uint32 i = 0; i < (uint32)mBodies.Size(); ++i) {
 				NkRigidBody &b = mBodies[i];
-				if (b.type == NkBodyType::DYNAMIC && b.IsAwake())
+				if (b.type == NkBodyType::NK_BodyType_Dynamic && b.IsAwake())
 					NkIntegrateVelocity(b, mConfig.gravity, dt);
 			}
 			// 2) détection (broadphase DBVH + manifolds multi-points)
@@ -1082,18 +1082,18 @@ namespace nkentseu {
 			//     plan XY en est retire AVANT l'integration des positions.
 			if (mConfig.enable2D)
 				for (uint32 i = 0; i < (uint32)mBodies.Size(); ++i)
-					if (mBodies[i].type != NkBodyType::STATIC)
-						ContraindrePlan(mBodies[i]);
-			// 4) vitesses -> positions (DYNAMIC + KINEMATIC) avec CCD anti-tunneling
+					if (mBodies[i].type != NkBodyType::NK_BodyType_Static)
+						ConstrainPlane(mBodies[i]);
+			// 4) vitesses -> positions (NK_BodyType_Dynamic + NK_BodyType_Kinematic) avec CCD anti-tunneling
 			for (uint32 i = 0; i < (uint32)mBodies.Size(); ++i) {
 				NkRigidBody &b = mBodies[i];
-				if (b.type == NkBodyType::STATIC || !b.IsAwake())
+				if (b.type == NkBodyType::NK_BodyType_Static || !b.IsAwake())
 					continue;
 				NkIntegrateOrientation(b, dt);
 				const NkVec3f tr = b.linearVelocity * dt;
 				bool moved = false;
 				// M11 : balayage des corps rapides marqués CCD (évite de traverser un mur fin).
-				if ((b.flags & NK_BODY_CCD) && b.type == NkBodyType::DYNAMIC) {
+				if ((b.flags & NK_BodyFlags_Ccd) && b.type == NkBodyType::NK_BodyType_Dynamic) {
 					float32 minExt = 1e30f;
 					if (collision::NkBody *cb = mCollision.GetBody(b.collisionId)) {
 						const collision::NkAABB3D bb = collision::NkComputeAABB3D(cb->shape);
@@ -1120,12 +1120,12 @@ namespace nkentseu {
 			CorrectPositions();
 			if (mConfig.enable2D)
 				for (uint32 i = 0; i < (uint32)mBodies.Size(); ++i)
-					if (mBodies[i].type != NkBodyType::STATIC)
-						ContraindrePlan(mBodies[i]);
+					if (mBodies[i].type != NkBodyType::NK_BodyType_Static)
+						ConstrainPlane(mBodies[i]);
 			// 6) re-synchroniser les shapes de collision sur la pose finale
 			for (uint32 i = 0; i < (uint32)mBodies.Size(); ++i) {
 				NkRigidBody &b = mBodies[i];
-				if (b.type == NkBodyType::STATIC)
+				if (b.type == NkBodyType::NK_BodyType_Static)
 					continue; // static : jamais re-sync
 				if (mCollision.GetBody(b.collisionId)) {
 					// forme monde = forme de repos transformée par la pose (rotation correcte).
@@ -1135,8 +1135,8 @@ namespace nkentseu {
 			// 6b) polygones 2D : NkTransformShape ne sait pas deplacer des sommets
 			//     (il n'en possede pas) ; le monde les refait, et repointe la forme
 			//     que la ligne precedente vient de poser sur la copie LOCALE.
-			if (mSommets2D.Size() > 0)
-				SynchroniserSommets2D();
+			if (mVertices2D.Size() > 0)
+				SyncVertices2D();
 			// 7) mise en sommeil des corps immobiles
 			UpdateSleep(dt);
 		}

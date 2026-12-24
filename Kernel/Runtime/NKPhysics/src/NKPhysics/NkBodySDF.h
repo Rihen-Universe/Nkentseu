@@ -62,13 +62,13 @@ namespace nkentseu {
 		// (`signResolution`) -- le signe est une propriété topologique, il varie lentement ; la
 		// distance, elle, garde la finesse de la grille principale.
 		/**
-		 * @brief Origine du signe du champ : NK_PSEUDONORMAL (pseudonormale du triangle le plus proche, juste sur une
-		 *        surface fermée) ou NK_WINDING (nombre d'enroulement généralisé sur une grille de signe à part ; mesuré
-		 *        rouge le 05/09/2026, à ne pas activer sans refaire la mesure).
+		 * @brief Origine du signe du champ : NK_SDFSign_Pseudonormal (pseudonormale du triangle le plus proche, juste
+		 *        sur une surface fermée) ou NK_SDFSign_Winding (nombre d'enroulement généralisé sur une grille de signe
+		 *        à part ; mesuré rouge le 05/09/2026, à ne pas activer sans refaire la mesure).
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkSDFSign : uint8 {
-			NK_PSEUDONORMAL = 0, // rapide, exige une surface fermée
+			NK_SDFSign_Pseudonormal = 0, // rapide, exige une surface fermée
 			// ⚠️ 🔴 MESURÉ LE 2026-09-05 : CETTE IMPLÉMENTATION NE MARCHE PAS ENCORE — ne pas l'activer
 			// sans refaire la mesure. Sur CesiumMan (corps fermé, où la pseudonormale rend 100 %),
 			// le contrôle positif tombe à 60,6 % (grille de signe 12), 49,6 % (16) et 31,5 % (24) :
@@ -78,7 +78,7 @@ namespace nkentseu {
 			// 0,4 s (CesiumMan, 4 672 triangles) à 4,1 s (XBot, 49 112) par construction, à 16³ de
 			// grille de signe -- O(résolution³ x triangles), sans la hiérarchie de Barnes-Hut que
 			// Jacobson décrit (approximation dipolaire par grappes), qui est le vrai lot.
-			NK_WINDING = 1,		 // Jacobson 2013 — ÉCRIT, MESURÉ, ROUGE : voir ci-dessus
+			NK_SDFSign_Winding = 1,		 // Jacobson 2013 — ÉCRIT, MESURÉ, ROUGE : voir ci-dessus
 		};
 
 		// ── Primitives partagées (le champ ET la requête par particule les utilisent) ────────
@@ -116,7 +116,7 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodySDFParams {
-				NkSDFSign sign = NkSDFSign::NK_PSEUDONORMAL;
+				NkSDFSign sign = NkSDFSign::NK_SDFSign_Pseudonormal;
 				uint32 signResolution = 16; // cellules sur le plus grand côté, pour la grille de SIGNE
 				float32 windingThreshold = 0.5f; // w > seuil = dedans (Jacobson : 0,5 sépare les deux)
 				uint32 resolution = 64; // cellules sur le PLUS GRAND côté de la boîte (si targetCellSize = 0)
@@ -409,7 +409,7 @@ namespace nkentseu {
 				 * @return Ce nombre.
 				 */
 				uint32 InsertionCount() const noexcept {
-					return (uint32)mCellTri.Size();
+					return (uint32)mCellSort.Size();
 				}
 				// Boîte du corps : l'appelant rejette d'un test ce qui est loin (une cape pend
 				// derrière : la plupart de ses particules ne sont jamais près du corps).
@@ -450,7 +450,7 @@ namespace nkentseu {
 				NkVec3f mMin{}, mMax{};
 				float32 mCell = 0.f, mInvCell = 0.f;
 				uint32 mNX = 0, mNY = 0, mNZ = 0;
-				NkVector<uint32> mCellStart, mCellTri;
+				NkVector<uint32> mCellStart, mCellSort;
 				mutable uint32 mQueries = 0, mTriTests = 0;
 		};
 

@@ -55,17 +55,17 @@ namespace nkentseu {
 
 		/**
 		 * @brief Matières de la chaussée sous une roue : bitume sec (la référence), bitume fissuré, latérite, gravier,
-		 *        boue, flaque (NK_COUNT en donne le nombre).
+		 *        boue, flaque (NK_RoadMaterial_Count en donne le nombre).
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkRoadMaterial : uint8 {
-			NK_BITUME = 0,		 // bitume sec, la référence (facteurs 1, 1)
-			NK_BITUME_FISSURE,	 // faïençage : un peu moins d'adhérence, un peu plus de roulement
-			NK_LATERITE,		 // la couche de fond mise à nu (sèche)
-			NK_GRAVIER,			 // graviers libres
-			NK_BOUE,			 // latérite mouillée : la saison des pluies
-			NK_FLAQUE,			 // eau sur la chaussée (le fond peut être un trou)
-			NK_COUNT
+			NK_RoadMaterial_Asphalt = 0,		 // bitume sec, la référence (facteurs 1, 1)
+			NK_RoadMaterial_Asphalt_Crack,	 // faïençage : un peu moins d'adhérence, un peu plus de roulement
+			NK_RoadMaterial_Laterite,		 // la couche de fond mise à nu (sèche)
+			NK_RoadMaterial_Gravel,			 // graviers libres
+			NK_RoadMaterial_Mud,			 // latérite mouillée : la saison des pluies
+			NK_RoadMaterial_Puddle,			 // eau sur la chaussée (le fond peut être un trou)
+			NK_RoadMaterial_Count
 		};
 
 		/**
@@ -106,7 +106,7 @@ namespace nkentseu {
 				float32 grip = 1.f;	  // facteurs de la matière sous l'axe
 				float32 rolling = 1.f;
 				float32 water = 0.f; // m d'eau sous l'axe (0 = sec)
-				NkRoadMaterial material = NkRoadMaterial::NK_BITUME;
+				NkRoadMaterial material = NkRoadMaterial::NK_RoadMaterial_Asphalt;
 		};
 
 		/**
@@ -140,7 +140,7 @@ namespace nkentseu {
 				 * @param originX Nouvelle abscisse x du premier nœud, en repère monde.
 				 * @param originZ Nouvelle coordonnée z du premier nœud, en repère monde.
 				 */
-				void Recaler(float32 originX, float32 originZ) noexcept;
+				void Realign(float32 originX, float32 originZ) noexcept;
 
 				/**
 				 * @brief Nombre de nœuds le long de X.
@@ -273,7 +273,7 @@ namespace nkentseu {
 				 * @brief Matière du nœud le plus proche d'un point du monde.
 				 * @param x Abscisse x du point, en repère monde.
 				 * @param z Coordonnée z du point, en repère monde.
-				 * @return La matière ; NK_BITUME hors carte.
+				 * @return La matière ; NK_RoadMaterial_Asphalt hors carte.
 				 */
 				NkRoadMaterial SampleMaterial(float32 x, float32 z) const noexcept; // cellule la plus proche
 
@@ -325,9 +325,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRoadWear {
-				uint32 graine = 1;
-				float32 usure = 0.f; // 0 = route neuve, 1 = route détruite
-				float32 pluie = 0.f; // 0 = sec, 1 = saison des pluies : les trous sont pleins à ras bord
+				uint32 seed = 1;
+				float32 wear = 0.f; // 0 = route neuve, 1 = route détruite
+				float32 rain = 0.f; // 0 = sec, 1 = saison des pluies : les trous sont pleins à ras bord
 		};
 		// Remplit toute la carte (la route occupe sa largeur en X, sa longueur en Z).
 		/**

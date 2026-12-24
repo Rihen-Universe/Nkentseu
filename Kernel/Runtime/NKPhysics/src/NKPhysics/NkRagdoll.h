@@ -41,38 +41,38 @@ namespace nkentseu {
 		};
 		// Ce qu'un os a de PHYSIQUE, et rien de topologique.
 		/**
-		 * @brief Attributs physiques d'un os, sans rien de topologique : nature du corps (DYNAMIC par défaut ; STATIC
-		 *        ou KINEMATIC pour épingler l'os), décalage du centre de masse, forme de collision en repère monde au
-		 *        repos, matériau, drapeaux, et l'articulation vers le parent (sorte, pivot, axe, bornes d'angle de la
-		 *        charnière).
+		 * @brief Attributs physiques d'un os, sans rien de topologique : nature du corps (NK_BodyType_Dynamic par
+		 *        défaut ; NK_BodyType_Static ou NK_BodyType_Kinematic pour épingler l'os), décalage du centre de masse,
+		 *        forme de collision en repère monde au repos, matériau, drapeaux, et l'articulation vers le parent
+		 *        (sorte, pivot, axe, bornes d'angle de la charnière).
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRagdollBoneAttr {
-				// DYNAMIC par defaut ; STATIC/KINEMATIC pour EPINGLER un os (une racine
-				// tenue). C'est CreateBody qui en deduit la masse inverse : changer le
+				// NK_BodyType_Dynamic par defaut ; NK_BodyType_Static/NK_BodyType_Kinematic pour EPINGLER un os
+				// (une racine tenue). C'est CreateBody qui en deduit la masse inverse : changer le
 				// type apres coup laisse invMass = 1 et le solveur pousse un mur.
-				NkBodyType type = NkBodyType::DYNAMIC;
+				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
 				NkVec3f comOffset{};		  // centre de masse, relatif au joint (repere monde au repos)
 				collision::NkShape shape;	  // forme de collision (capsule/box…), repere MONDE au repos
 				NkPhysicsMaterial material{};
-				uint32 flags = NK_BODY_NONE;
+				uint32 flags = NK_BodyFlags_None;
 				// Joint reliant cet os a son parent (ignore si racine) :
-				NkJointType jointType = NkJointType::BALL;
+				NkJointType jointType = NkJointType::NK_JointType_Ball;
 				NkVec3f jointPivot{};		// pivot monde (articulation)
-				NkVec3f jointAxis{0, 0, 1}; // REVOLUTE : axe de charniere
+				NkVec3f jointAxis{0, 0, 1}; // NK_JointType_Revolute : axe de charniere
 				bool limitEnabled = false;
 				float32 lowerAngle = 0.f, upperAngle = 0.f;
 		};
 
 		// La table d'attributs PAR DEFAUT derivee de la vue (2026-09-04) : une
-		// capsule du joint vers son parent, la racine ancree (KINEMATIC, sphere).
+		// capsule du joint vers son parent, la racine ancree (NK_BodyType_Kinematic, sphere).
 		// C'est ce que l'editeur (NkRagdollBridge) fabriquait a cote de Build ;
 		// un seul constructeur, donc la derivation vit ici, a cote de lui.
 		// `out` : count entrees, ecrites en entier.
 		/**
 		 * @brief Remplit une table d'attributs par défaut depuis le squelette : chaque os ayant un parent reçoit une
-		 *        capsule du joint vers son parent et une rotule au joint ; une racine devient KINEMATIC, avec une
-		 *        sphère de rayon 1,5×boneRadius.
+		 *        capsule du joint vers son parent et une rotule au joint ; une racine devient NK_BodyType_Kinematic,
+		 *        avec une sphère de rayon 1,5×boneRadius.
 		 * @param skel Squelette lu (parents et positions de repos).
 		 * @param boneRadius Rayon des capsules, en mètres.
 		 * @param out Table de skel.count entrées, toutes réécrites.
@@ -83,12 +83,12 @@ namespace nkentseu {
 				a = NkRagdollBoneAttr{};
 				const NkVec3f pos = skel.restPos[i];
 				const int32 p = skel.parent[i];
-				a.jointType = NkJointType::BALL;
+				a.jointType = NkJointType::NK_JointType_Ball;
 				a.jointPivot = pos;
 				if (p >= 0 && (uint32)p < skel.count) {
 					a.shape = collision::NkShape::Capsule3D(pos, skel.restPos[(uint32)p], boneRadius);
 				} else {
-					a.type = NkBodyType::KINEMATIC; // racine ancree : on la pilote, elle ne tombe pas
+					a.type = NkBodyType::NK_BodyType_Kinematic; // racine ancree : on la pilote, elle ne tombe pas
 					a.shape = collision::NkShape::Sphere(pos, boneRadius * 1.5f);
 				}
 			}
@@ -109,7 +109,8 @@ namespace nkentseu {
 				 * @brief Crée les corps et les articulations dans world : chaque corps est posé à la position de repos
 				 *        de son os plus comOffset ; tous prennent group pour couche et ~group pour masque, donc les os
 				 *        ne se touchent pas entre eux mais touchent le reste du monde. Les bornes d'angle ne servent
-				 *        qu'aux charnières (REVOLUTE). Un précédent Build est oublié, pas détruit dans le monde.
+				 *        qu'aux charnières (NK_JointType_Revolute). Un précédent Build est oublié, pas détruit dans le
+				 *        monde.
 				 * @param world Monde où les corps et articulations sont créés.
 				 * @param skel Squelette (parents, pose de repos).
 				 * @param attrs Table de skel.count attributs, un par os.
@@ -141,18 +142,18 @@ namespace nkentseu {
 						const NkBodyId p = mBodies[(uint32)parent], c = mBodies[i];
 						NkJointId jid = NK_INVALID_JOINT;
 						switch (bd.jointType) {
-							case NkJointType::REVOLUTE:
+							case NkJointType::NK_JointType_Revolute:
 								jid = world.CreateRevoluteJoint(p, c, bd.jointPivot, bd.jointAxis);
 								if (bd.limitEnabled)
 									world.SetRevoluteLimit(jid, bd.lowerAngle, bd.upperAngle);
 								break;
-							case NkJointType::WELD:
+							case NkJointType::NK_JointType_Weld:
 								jid = world.CreateWeldJoint(p, c, bd.jointPivot);
 								break;
-							case NkJointType::DISTANCE:
+							case NkJointType::NK_JointType_Distance:
 								jid = world.CreateDistanceJoint(p, c, bd.jointPivot, bd.jointPivot);
 								break;
-							case NkJointType::BALL:
+							case NkJointType::NK_JointType_Ball:
 							default:
 								jid = world.CreateBallJoint(p, c, bd.jointPivot);
 								break;
@@ -212,7 +213,8 @@ namespace nkentseu {
 				// Active le RAGDOLL ACTIF : moteurs PD sur tous les joints revolute.
 				/**
 				 * @brief Pose un moteur vers l'angle 0 sur chaque articulation du ragdoll. Seules les charnières
-				 *        (REVOLUTE) le résolvent : sur une rotule, les champs du moteur sont posés sans effet.
+				 *        (NK_JointType_Revolute) le résolvent : sur une rotule, les champs du moteur sont posés sans
+				 *        effet.
 				 * @param w Monde où vivent les articulations.
 				 * @param kp Gain proportionnel du moteur (vitesse angulaire visée = kp × écart d'angle), 25 par défaut.
 				 * @param maxTorque Couple maximal du moteur, en N·m (500 par défaut).

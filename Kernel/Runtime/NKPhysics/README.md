@@ -36,17 +36,24 @@ relue contre le code ; le groupe Doxygen du module est `PhysicsModule`.
 | `src/NKPhysics/NkMannequin.h` | Le corps d'un personnage vu par le tissu : rôles, capsules par os, point dans un maillage. |
 | `src/NKPhysics/NkBodySDF.h` | Distance au corps skinné : champ de distance signé et distance exacte par particule. |
 | `src/NKPhysics/NkGarment.h` | Vêtements procéduraux en panneaux cousus et épinglés aux os. |
-| `src/NKPhysics/NkParticules2D.h` | Solveur unifié de particules 2D (corps mous, fluides, sable, cristaux, tissus, cordes), couplé aux rigides. |
-| `src/NKPhysics/NkParticules2DFabrique.h` | Préréglages mesurés et géométries des corps de particules 2D. |
+| `src/NKPhysics/NkParticles2D.h` | Solveur unifié de particules 2D (corps mous, fluides, sable, cristaux, tissus, cordes), couplé aux rigides. |
+| `src/NKPhysics/NkParticles2DFactory.h` | Préréglages mesurés et géométries des corps de particules 2D. |
 | `src/NKPhysics/NkRoadSurface.h` | La chaussée telle que la roue la sent : relief, eau, matières, route dégradée. |
 | `src/NKPhysics/NkVehicle.h` | Véhicule à roues par rayons, avancé par le monde dans son sous-pas fixe. |
 | `src/NKPhysics/NkVehicleSpec.h` | Fiche technique d'un véhicule et chaîne de traction. |
 | `tests/` | Onze bancs : rigides 3D et 2D, tissu, vêtements, particules 2D (et leur jeu), eau, relief, route. |
 | `ROADMAP.md` | Les jalons M0 à M13, leurs preuves et ce qui reste possible. |
 
-Le texte long de la référence (pages `Docs/reference/fr/NKPhysics/`), l'exemple compilé (`Docs/exemples/Runtime/NKPhysics/`)
-et l'anglais (`Docs/traductions/en/NKPhysics.json`) viennent APRÈS le renommage anglais du module : ils citent les
-noms, et la clé d'une traduction dépend du symbole.
+Après le renommage anglais (24/12/2026) : l'exemple compilé est `Docs/exemples/Runtime/NKPhysics/premiers_pas.cpp`
+(sa sortie attendue à côté), et l'anglais des `@brief` est `Docs/traductions/en/NKPhysics.json`.
+
+**Renommage anglais (24/12/2026).** Les noms suivent `CONVENTIONS_CODE.md`, et les valeurs d'énumération la forme
+`NK_<Type>_<Mots>` (par exemple `NkBodyType::NK_BodyType_Static`, `NkJointType::NK_JointType_Revolute`). Les tables
+rejouables sont dans `Tools/EnglishNaming/tables/` : `rename_NKPhysics.tsv` (les noms), `rename_NKPhysics_enum.tsv`
+(les valeurs) et `files_NKPhysics.tsv` (les fichiers). Fichiers renommés : `NkParticules2D.h` devient
+`NkParticles2D.h`, `NkParticules2DFabrique.h` devient `NkParticles2DFactory.h` (les deux anciens noms restent, le temps
+de la transition, comme simples renvois), `NkParticules2DJeu.cpp` devient `NkParticles2DGame.cpp` ; bancs :
+`test_particles2d`, `test_particles2d_game`, `test_water`, `test_water_coupling`, `test_rigid2d`, `test_road`.
 
 ## Place dans l'architecture
 
@@ -69,42 +76,47 @@ NKPhysics  ───utilise──►  NKCollision        (deux libs de simulatio
 
 Lues dans `NKPhysics.jenga` : NKPlatform, NKCore, NKMemory, NKMath, NKContainers, NKLogger, NKCollision.
 
-## Esquisse d'usage
+## Exemple
 
-Fragment, non compilé (l'exemple compilé viendra après le renommage) :
+L'exemple compilé `Docs/exemples/Runtime/NKPhysics/premiers_pas.cpp` montre une bille qui tombe et repose sur un sol
+statique (le cas M1 de `tests/test_physics.cpp`), la combinaison du frottement et de la restitution de deux
+matériaux, puis les matériaux des particules 2D ; sa sortie attendue est `premiers_pas.attendu`. L'essentiel :
 
 ```cpp
 #include "NKPhysics/NKPhysics.h"
+using namespace nkentseu;
 using namespace nkentseu::physics;
 
-NkPhysicsWorld world(NkPhysicsConfig{ /*gravity*/ {0,-9.81f,0} });
-
-// sol statique
-NkBodyDef ground; ground.type = NkBodyType::STATIC;
-world.CreateBody(ground, collision::NkShape::Box3D({0,-1,0}, {50,1,50}));
-
-// caisse dynamique qui va tomber et reposer
-NkBodyDef box; box.type = NkBodyType::DYNAMIC; box.material.restitution = 0.2f;
-NkBodyId id = world.CreateBody(box, collision::NkShape::Box3D({0,5,0}, {0.5f,0.5f,0.5f}));
-
-for (int i = 0; i < 300; ++i) world.Step(1.f/60.f);   // ~5 s
-NkVec3f rest = world.GetBody(id)->position;            // ~ posée sur le sol
+NkPhysicsWorld world(NkPhysicsConfig{{0.f, -9.81f, 0.f}});
+NkBodyDef sol;
+sol.type = NkBodyType::NK_BodyType_Static;
+world.CreateBody(sol, collision::NkShape::Box3D({0.f, 0.f, 0.f}, {10.f, 1.f, 10.f})); // dessus à y = 1
+NkBodyDef bille;
+bille.type = NkBodyType::NK_BodyType_Dynamic;
+bille.position = {0.f, 5.f, 0.f};
+const NkBodyId id = world.CreateBody(bille, collision::NkShape::Sphere({0.f, 5.f, 0.f}, 0.5f));
+for (int32 i = 0; i < 240; ++i) {
+    world.Step(1.f / 60.f); // 4 s : la bille repose, centre vers y = 1,5
+}
 ```
+
+L'ancienne esquisse de ce fichier (juin 2026), non compilée, est remplacée par cet exemple.
 
 ## Ce que la lecture du code a appris (24/12/2026)
 
 Écrit dans les blocs de documentation, à savoir avant de s'en servir :
 
-- `NkJointType::PRISMATIC` est déclaré mais jamais créé ni résolu ; seuls les moteurs des charnières (REVOLUTE) sont
-  résolus, même si un ragdoll en règle sur toutes ses articulations.
+- `NkJointType::NK_JointType_Prismatic` est déclaré mais jamais créé ni résolu ; seuls les moteurs des charnières
+  (`NK_JointType_Revolute`) sont résolus, même si un ragdoll en règle sur toutes ses articulations.
 - `NkPhysicsConfig::positionIters` et `baumgarte`, `NkPhysicsMaterial::staticFriction` ne sont lus nulle part ;
-  `NK_BODY_FIXED_ROT` n'est lu que par les particules 2D ; la combinaison MULTIPLY vaut a × b, sans racine.
+  `NK_BodyFlags_Fixed_Rot` n'est lu que par les particules 2D ; la combinaison `NK_Combine_Multiply` vaut a × b, sans
+  racine.
 - `DestroyJoint` décale les identifiants des articulations suivantes ; les pointeurs rendus par `GetBody` ne
   survivent pas à `CreateBody` ni à `DestroyBody`.
 - Les événements de contact sont vidés à chaque sous-pas : un événement d'un sous-pas antérieur est perdu ;
   `BodyContacts` (forme NkVector) plafonne à 32 contacts.
 - Particules 2D : une compaction (corps supprimé, gomme, chute hors du monde) change les INDEX de corps et de
-  particules ; `ContactPartie` rend le rigide de la dernière particule en contact, pas du plus touché.
+  particules ; `PartContact` rend le rigide de la dernière particule en contact, pas du plus touché.
 
 ## Conception
 

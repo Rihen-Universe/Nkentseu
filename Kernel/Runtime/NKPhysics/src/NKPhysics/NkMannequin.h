@@ -58,31 +58,32 @@ namespace nkentseu {
 		// ── Rôles d'un humanoïde ──────────────────────────────────────────────
 		/**
 		 * @brief Rôles des os d'un humanoïde (hanches, colonne, poitrine, cou, tête, bras, avant-bras, mains, cuisses,
-		 *        jambes, pieds, gauches et droits), indices de NkHumanoidMap::joint. NK_HB_COUNT en donne le nombre.
+		 *        jambes, pieds, gauches et droits), indices de NkHumanoidMap::joint. NK_HumanBone_Count en donne le
+		 *        nombre.
 		 * @ingroup PhysicsModule
 		 */
 		enum NkHumanBone : uint8 {
-			NK_HB_HIPS = 0,
-			NK_HB_SPINE,	 // premier joint au-dessus des hanches
-			NK_HB_CHEST,	 // le joint d'où partent les bras et le cou
-			NK_HB_NECK,
-			NK_HB_HEAD,
-			NK_HB_HEAD_TOP, // feuille au-dessus de la tête (si elle existe)
-			NK_HB_L_SHOULDER,
-			NK_HB_L_UPPER_ARM,
-			NK_HB_L_FOREARM,
-			NK_HB_L_HAND,
-			NK_HB_R_SHOULDER,
-			NK_HB_R_UPPER_ARM,
-			NK_HB_R_FOREARM,
-			NK_HB_R_HAND,
-			NK_HB_L_UPPER_LEG,
-			NK_HB_L_LOWER_LEG,
-			NK_HB_L_FOOT,
-			NK_HB_R_UPPER_LEG,
-			NK_HB_R_LOWER_LEG,
-			NK_HB_R_FOOT,
-			NK_HB_COUNT
+			NK_HumanBone_Hips = 0,
+			NK_HumanBone_Spine,	 // premier joint au-dessus des hanches
+			NK_HumanBone_Chest,	 // le joint d'où partent les bras et le cou
+			NK_HumanBone_Neck,
+			NK_HumanBone_Head,
+			NK_HumanBone_Head_Top, // feuille au-dessus de la tête (si elle existe)
+			NK_HumanBone_L_Shoulder,
+			NK_HumanBone_L_Upper_ARM,
+			NK_HumanBone_L_Forearm,
+			NK_HumanBone_L_Hand,
+			NK_HumanBone_R_Shoulder,
+			NK_HumanBone_R_Upper_ARM,
+			NK_HumanBone_R_Forearm,
+			NK_HumanBone_R_Hand,
+			NK_HumanBone_L_Upper_Leg,
+			NK_HumanBone_L_Lower_Leg,
+			NK_HumanBone_L_Foot,
+			NK_HumanBone_R_Upper_Leg,
+			NK_HumanBone_R_Lower_Leg,
+			NK_HumanBone_R_Foot,
+			NK_HumanBone_Count
 		};
 
 		// Le squelette tel que NKPhysics le lit : tableaux bruts, aucune copie.
@@ -105,9 +106,10 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkHumanoidMap {
-				int32 joint[NK_HB_COUNT];
+				int32 joint[NK_HumanBone_Count];
+				/** @brief Une correspondance vide : chaque os humanoïde vaut -1 (aucune articulation). */
 				NkHumanoidMap() {
-					for (uint32 k = 0; k < NK_HB_COUNT; ++k)
+					for (uint32 k = 0; k < NK_HumanBone_Count; ++k)
 						joint[k] = -1;
 				}
 				// Résolution structurelle (en-tête). Vrai si hanches, poitrine, deux cuisses et deux
@@ -123,11 +125,11 @@ namespace nkentseu {
 				bool Resolve(const NkSkeletonBind &skel);
 				/**
 				 * @brief Nombre de rôles trouvés.
-				 * @return Ce nombre, de 0 à NK_HB_COUNT.
+				 * @return Ce nombre, de 0 à NK_HumanBone_Count.
 				 */
 				uint32 Found() const noexcept {
 					uint32 n = 0;
-					for (uint32 k = 0; k < NK_HB_COUNT; ++k)
+					for (uint32 k = 0; k < NK_HumanBone_Count; ++k)
 						if (joint[k] >= 0)
 							++n;
 					return n;
@@ -357,7 +359,7 @@ namespace nkentseu {
 				NkVec3f mMin, mMax;
 				uint32 mCY = 0, mCZ = 0;
 				NkVector<uint32> mCellStart; // CSR : mCY * mCZ + 1
-				NkVector<uint32> mCellTri;
+				NkVector<uint32> mCellSort;
 		};
 
 	} // namespace physics

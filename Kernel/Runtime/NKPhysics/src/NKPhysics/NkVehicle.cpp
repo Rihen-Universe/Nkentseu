@@ -30,13 +30,13 @@ namespace nkentseu {
 
 			// Une roue TENUE pendant ce sous-pas (25/11/2026) : ce que relisent les passes
 			// de retenue de StepFixed (bloc d.). Impulsions cumulées de ce sous-pas.
-			struct RoueTenue {
+			struct WheelHold {
 					NkVec3f r{}, lat{}, fwd{};
 					float32 mLat = 0.f, mLong = 0.f, Jlat = 0.f, Jlong = 0.f;
-					float32 Jmoteur = 0.f, budget = 0.f, Jmax = 0.f;
+					float32 Jengine = 0.f, budget = 0.f, Jmax = 0.f;
 			};
 			constexpr uint32 kTenuesMax = 16u;	   // au-delà, une roue garde la seule première passe
-			constexpr uint32 kPassesRetenue = 8u; // passes de Gauss-Seidel sur les roues tenues
+			constexpr uint32 kHoldPasses = 8u; // passes de Gauss-Seidel sur les roues tenues
 
 			// ── LA CHAUSSÉE SOUS UNE ROUE (16/11/2026) — voir NkRoadSurface.h ──────
 			// Corrige le contact que le rayon a trouvé sur le sol nu : la carte dit de
@@ -44,14 +44,14 @@ namespace nkentseu {
 			// de ce sol, ET OÙ l'anneau touche le long de la roue. Rend « la roue
 			// touche » ; écrit dans `w` ce qu'elle a lu. Hors carte : le sol nu, comme
 			// avant (seul le test de longueur est refait, sur la même longueur).
-			bool LireChaussee(const NkRoadSurface &road, NkWheel &w, const NkVec3f &anchor, const NkVec3f &up,
-							  float32 R, float32 largeur, float32 rayLen, collision::NkRayHit3D &hit, float32 &gripF,
+			bool ReadRoadway(const NkRoadSurface &road, NkWheel &w, const NkVec3f &anchor, const NkVec3f &up,
+							  float32 R, float32 width, float32 rayLen, collision::NkRayHit3D &hit, float32 &gripF,
 							  float32 &rollF) noexcept {
 				const NkVec3f nB = Norm(hit.normal);
 				// l'avant de la roue, couché dans le plan du sol touché
 				const NkVec3f f = Norm(w.steerFwd - nB * w.steerFwd.Dot(nB));
 				NkRoadContact rc;
-				if (!road.Contact(hit.point.x, hit.point.z, f.x, f.z, R, largeur, rc))
+				if (!road.Contact(hit.point.x, hit.point.z, f.x, f.z, R, width, rc))
 					return hit.t <= rayLen;
 				// La surcouche est portée par la normale du sol ; ramenée sur le rayon
 				// (dirigé selon −up), elle se divise par cos(normale, up).
@@ -69,8 +69,8 @@ namespace nkentseu {
 					const float32 rr = R * R - s * s;
 					const float32 cz = math::NkSqrt(rr > 0.f ? rr : 0.f);
 					const NkVec3f nC = Norm(f * (-s) + nB * cz);
-					const NkVec3f centre = anchor - up * (hit.t - R);
-					hit.point = centre - nC * R;
+					const NkVec3f center = anchor - up * (hit.t - R);
+					hit.point = center - nC * R;
 					hit.normal = nC;
 				}
 				w.roadOffset = rc.offset;
@@ -204,7 +204,7 @@ namespace nkentseu {
 			// pendant que l'intégration de POSITION, gardée par IsAwake(), était
 			// sautée : dz = 0. Le solveur de contacts réveille via WakeContacts ;
 			// une roue est une source de force externe, elle réveille pareil.
-			b->flags &= ~NK_BODY_SLEEPING;
+			b->flags &= ~NK_BodyFlags_Sleeping;
 			b->sleepTimer = 0.f;
 
 			const NkVec3f up = b->orientation.Up();
@@ -240,9 +240,9 @@ namespace nkentseu {
 			// BALAYAGE ALTERNÉ : un sous-pas sur deux parcourt les roues à l'envers.
 			// Voir NkVehicle.h — sans cela, la roue traitée en premier laisse un lacet
 			// résiduel du même signe à chaque pas, et il s'accumule.
-			const bool aLEnvers = mTuning.alternateSweep && ((mSweep++ & 1u) != 0u);
+			const bool aUpsideDown = mTuning.alternateSweep && ((mSweep++ & 1u) != 0u);
 			for (uint32 k = 0; k < WheelCount(); ++k) {
-				const uint32 i = aLEnvers ? (WheelCount() - 1u - k) : k;
+				const uint32 i = aUpsideDown ? (WheelCount() - 1u - k) : k;
 				NkWheel &w = mWheels[(NkVector<NkWheel>::SizeType)i];
 
 				// ── braquage : lissé vers la consigne (un créneau sur l'axe de
@@ -268,12 +268,12 @@ namespace nkentseu {
 						// vecteur `right` que la consigne, ramené en repère local. Si la
 						// convention rebouge un jour, cette ligne suivra toute seule.
 						const NkVec3f rightLocal = b->orientation.Conjugate() * right;
-						const bool interieure = (w.localPos.Dot(rightLocal) * base) > 0.f;
-						const float32 Ri = interieure ? (R - mTrack * 0.5f) : (R + mTrack * 0.5f);
+						const bool inner = (w.localPos.Dot(rightLocal) * base) > 0.f;
+						const float32 Ri = inner ? (R - mTrack * 0.5f) : (R + mTrack * 0.5f);
 						const float32 geo = (Ri > 1e-3f) ? std::atan(mWheelBase / Ri) : (kPi * 0.5f);
-						const float32 signe = (base > 0.f) ? 1.f : -1.f;
+						const float32 sign = (base > 0.f) ? 1.f : -1.f;
 						// mélange : 0 = parallèle (le comportement d'avant), 1 = géométrie exacte.
-						target = base + mTuning.ackermann * (signe * geo - base);
+						target = base + mTuning.ackermann * (sign * geo - base);
 						// plafond de sûreté : quand R passe sous T/2, la géométrie exige un
 						// angle qui tend vers 90°. Aucune direction ne fait ça.
 						target = Clamp(target, -2.f * maxSteer, 2.f * maxSteer);
@@ -301,14 +301,14 @@ namespace nkentseu {
 				ray.maxT = rayLook;
 				NkBodyId hitBody = NK_INVALID_BODY;
 				collision::NkRayHit3D hit;
-				bool touche = mWorld.Raycast(ray, hitBody, hit, ~kChassisLayer) && hit.t <= rayLook;
+				bool touching = mWorld.Raycast(ray, hitBody, hit, ~kChassisLayer) && hit.t <= rayLook;
 				float32 gripF = 1.f, rollF = 1.f; // facteurs de la matière ; 1 sans carte (exact)
-				if (touche && mRoad)
-					touche = LireChaussee(*mRoad, w, anchor, up, mTuning.wheelRadius, mTyreWidth, rayLen, hit, gripF,
+				if (touching && mRoad)
+					touching = ReadRoadway(*mRoad, w, anchor, up, mTuning.wheelRadius, mTyreWidth, rayLen, hit, gripF,
 										  rollF);
 
 				const float32 prevComp = w.compression;
-				if (!touche) {
+				if (!touching) {
 					// en l'air : AUCUNE force, et on le dit — pas de force fantôme
 					w.grounded = false;
 					w.compression = 0.f;
@@ -355,10 +355,10 @@ namespace nkentseu {
 			// vitesse de fin de pas qu'ils donneront (`staticFrictionForces`, NkVehicle.h).
 			const NkVec3f aForces = b->force * b->invMass;					// m/s², hors gravité
 			const NkVec3f alphaForces = NkInvInertiaApply(*b, b->torque); // rad/s²
-			RoueTenue tenues[kTenuesMax];								  // les roues tenues (d., plus bas)
+			WheelHold tenues[kTenuesMax];								  // les roues tenues (d., plus bas)
 			uint32 nTenues = 0;
 			for (uint32 k = 0; k < WheelCount(); ++k) {
-				const uint32 i = aLEnvers ? (WheelCount() - 1u - k) : k;
+				const uint32 i = aUpsideDown ? (WheelCount() - 1u - k) : k;
 				NkWheel &w = mWheels[(NkVector<NkWheel>::SizeType)i];
 				if (!w.grounded)
 					continue; // en l'air : déjà dit plus haut, aucune force
@@ -380,7 +380,7 @@ namespace nkentseu {
 				float32 Jlat = -vLat * mLat;
 				// longitudinal : moteur + frein (le frein ne peut pas inverser le sens)
 				float32 Jlong = 0.f;
-				const bool gazLache = std::fabs(mThrottle) < 0.05f;
+				const bool throttleReleased = std::fabs(mThrottle) < 0.05f;
 				if (w.flags & NkWheel::kPowered)
 					Jlong += mThrottle * mTuning.engineForce * h;
 				// ── TOUT CE QUI RETARDE, PLAFONNÉ ENSEMBLE (2026-09-13) ──────────
@@ -392,13 +392,13 @@ namespace nkentseu {
 				// s'est jamais montré parce qu'il n'y avait qu'un seul freinage.
 				// Les trois restent à l'INTÉRIEUR du cercle de friction ci-dessous :
 				// sur la glace, aucun d'eux ne peut freiner plus que mu ne le permet.
-				float32 Jret = 0.f;
+				float32 Jresist = 0.f;
 				if (mBrake > 0.f)
-					Jret += mBrake * mTuning.brakeForce * h;
+					Jresist += mBrake * mTuning.brakeForce * h;
 				if (mTuning.rollingResistance > 0.f)
-					Jret += mTuning.rollingResistance * rollF * Fs * h; // ∝ la CHARGE : nulle roue en l'air ; × matière
-				if (gazLache && mTuning.engineBrake > 0.f && (w.flags & NkWheel::kPowered))
-					Jret += mTuning.engineBrake * mTuning.engineForce * h;
+					Jresist += mTuning.rollingResistance * rollF * Fs * h; // ∝ la CHARGE : nulle roue en l'air ; × matière
+				if (throttleReleased && mTuning.engineBrake > 0.f && (w.flags & NkWheel::kPowered))
+					Jresist += mTuning.engineBrake * mTuning.engineForce * h;
 				// ── LE FROTTEMENT STATIQUE (2026-09-13) ────────────────────
 				// Mesuré : frein à fond sur 10°, la voiture FLUAIT en arrière à
 				// 3,9 cm/s — 14 cm toutes les quatre secondes, visible à l'œil.
@@ -418,23 +418,23 @@ namespace nkentseu {
 				// Seule la gravité est anticipée : la suspension est portée par la
 				// normale (projection nulle sur wheelFwd) et la poussée moteur est
 				// déjà dans Jlong.
-				float32 vLongFin =
+				float32 vLongEnd =
 					mTuning.staticFriction ? (vLong + mWorld.Config().gravity.Dot(wheelFwd) * h) : vLong;
 				// 25/11 : la gravité seule ne suffisait pas (glissade de 112 mm en 10 s sur
 				// 10 %, voir NkVehicle.h) ; on ajoute ce que les forces et couples déjà
 				// posés feront à CE point pendant le pas. false : au bit le calcul d'avant.
 				if (mTuning.staticFriction && mTuning.staticFrictionForces)
-					vLongFin += (aForces + alphaForces.Cross(r)).Dot(wheelFwd) * h;
-				const float32 JretBudget = Jret; // tout ce qui peut retenir cette roue pendant ce pas
-				const float32 JlongMoteur = Jlong;
-				bool retenueBornee = false;		 // la retenue suffit à ARRÊTER la roue : elle la tient
-				if (Jret > 0.f) {
-					const float32 Jstop = std::fabs(vLongFin) * mLong; // de quoi l'arrêter, pas plus
-					if (Jret > Jstop) {
-						Jret = Jstop;
-						retenueBornee = true;
+					vLongEnd += (aForces + alphaForces.Cross(r)).Dot(wheelFwd) * h;
+				const float32 JresistBudget = Jresist; // tout ce qui peut retenir cette roue pendant ce pas
+				const float32 JlongEngine = Jlong;
+				bool boundedHold = false;		 // la retenue suffit à ARRÊTER la roue : elle la tient
+				if (Jresist > 0.f) {
+					const float32 Jstop = std::fabs(vLongEnd) * mLong; // de quoi l'arrêter, pas plus
+					if (Jresist > Jstop) {
+						Jresist = Jstop;
+						boundedHold = true;
 					}
-					Jlong += (vLongFin > 0.f ? -Jret : Jret);
+					Jlong += (vLongEnd > 0.f ? -Jresist : Jresist);
 				}
 				// ── TRAÎNÉE INDUITE DE VIRAGE (2026-09-14) ─────────────────
 				// F_drag = c · F_lat² / Fs (voir NkVehicle.h). Calculée sur le Jlat
@@ -447,10 +447,10 @@ namespace nkentseu {
 				if (mTuning.corneringDrag > 0.f && Fs > 1e-3f) {
 					const float32 Flat = std::fabs(w.latForceFilt);
 					float32 Jd = mTuning.corneringDrag * (Flat * Flat / Fs) * h;
-					const float32 JdStop = std::fabs(vLongFin) * mLong;
+					const float32 JdStop = std::fabs(vLongEnd) * mLong;
 					if (Jd > JdStop)
 						Jd = JdStop;
-					Jlong += (vLongFin > 0.f ? -Jd : Jd);
+					Jlong += (vLongEnd > 0.f ? -Jd : Jd);
 					w.dragLat = Jd / h; // N, lu par les bancs
 				} else
 					w.dragLat = 0.f;
@@ -460,19 +460,19 @@ namespace nkentseu {
 				float32 muW = mTuning.mu * gripF;
 				// × la sensibilité à la charge (18/11/2026, voir NkVehicle.h). k = 0 : branche
 				// non prise, le contact d'avant au bit.
-				const float32 kCharge = mTuning.loadSensitivity;
-				if (kCharge > 0.f && kCharge < 1.f && weightPerWheel > 0.f) {
+				const float32 kLoad = mTuning.loadSensitivity;
+				if (kLoad > 0.f && kLoad < 1.f && weightPerWheel > 0.f) {
 					float32 dfz = (Fs - weightPerWheel) / weightPerWheel;
-					const float32 dfzMax = (1.f - kCharge) / (2.f * kCharge);
+					const float32 dfzMax = (1.f - kLoad) / (2.f * kLoad);
 					if (dfz > dfzMax)
 						dfz = dfzMax;
-					muW *= 1.f - kCharge * dfz;
+					muW *= 1.f - kLoad * dfz;
 				}
 				w.grip = muW;
 				const float32 Jmax = muW * Fs * h;
 				const float32 Jn = std::sqrt(Jlat * Jlat + Jlong * Jlong);
-				const bool glisse = Jn > Jmax && Jn > 1e-12f;
-				if (glisse) {
+				const bool slides = Jn > Jmax && Jn > 1e-12f;
+				if (slides) {
 					const float32 s = Jmax / Jn;
 					Jlat *= s;
 					Jlong *= s;
@@ -505,10 +505,10 @@ namespace nkentseu {
 
 				// la roue est TENUE (25/11) : la retenue l'arrête, MOTEUR COMPRIS (une roue que
 				// son moteur emporte n'est pas tenue), et la gomme ne glisse pas.
-				const bool tenue = retenueBornee && !glisse &&
-								   math::NkFabs(vLongFin * mLong + JlongMoteur) <= JretBudget;
+				const bool tenue = boundedHold && !slides &&
+								   math::NkFabs(vLongEnd * mLong + JlongEngine) <= JresistBudget;
 				if (tenue && mTuning.staticFriction && mTuning.staticFrictionForces && nTenues < kTenuesMax) {
-					RoueTenue &t = tenues[nTenues++];
+					WheelHold &t = tenues[nTenues++];
 					t.r = r;
 					t.lat = lat;
 					t.fwd = wheelFwd;
@@ -516,8 +516,8 @@ namespace nkentseu {
 					t.mLong = mLong;
 					t.Jlat = Jlat;
 					t.Jlong = Jlong;
-					t.Jmoteur = JlongMoteur;
-					t.budget = JretBudget;
+					t.Jengine = JlongEngine;
+					t.budget = JresistBudget;
 					t.Jmax = Jmax;
 				}
 			}
@@ -538,15 +538,15 @@ namespace nkentseu {
 			// rien ne change.
 			if (nTenues > 0u) {
 				const NkVec3f gH = mWorld.Config().gravity * h;
-				for (uint32 passe = 0; passe < kPassesRetenue; ++passe)
+				for (uint32 pass = 0; pass < kHoldPasses; ++pass)
 					for (uint32 k = 0; k < nTenues; ++k) {
-						RoueTenue &t = tenues[k];
-						const NkVec3f vFin = b->linearVelocity + b->angularVelocity.Cross(t.r) + gH +
+						WheelHold &t = tenues[k];
+						const NkVec3f vEnd = b->linearVelocity + b->angularVelocity.Cross(t.r) + gH +
 											 (aForces + alphaForces.Cross(t.r)) * h;
-						float32 JlongN = t.Jlong - vFin.Dot(t.fwd) * t.mLong;
-						const float32 Jr = Clamp(JlongN - t.Jmoteur, -t.budget, t.budget);
-						JlongN = t.Jmoteur + Jr;
-						float32 JlatN = t.Jlat - vFin.Dot(t.lat) * t.mLat;
+						float32 JlongN = t.Jlong - vEnd.Dot(t.fwd) * t.mLong;
+						const float32 Jr = Clamp(JlongN - t.Jengine, -t.budget, t.budget);
+						JlongN = t.Jengine + Jr;
+						float32 JlatN = t.Jlat - vEnd.Dot(t.lat) * t.mLat;
 						const float32 n = math::NkSqrt(JlatN * JlatN + JlongN * JlongN);
 						if (n > t.Jmax && n > 1e-12f) {
 							const float32 s = t.Jmax / n;

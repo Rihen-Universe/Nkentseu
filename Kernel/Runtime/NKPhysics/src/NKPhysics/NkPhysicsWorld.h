@@ -44,9 +44,9 @@ namespace nkentseu {
 
 		// Événement de zone de détection : `trigger` (le corps trigger) chevauche `other`.
 		/**
-		 * @brief Événement de contact : pour une zone, trigger est le corps zone (drapeau NK_BODY_TRIGGER) et other le
-		 *        corps qui la chevauche ; pour un contact entre solides, trigger désigne simplement le premier corps de
-		 *        la paire.
+		 * @brief Événement de contact : pour une zone, trigger est le corps zone (drapeau NK_BodyFlags_Trigger) et
+		 *        other le corps qui la chevauche ; pour un contact entre solides, trigger désigne simplement le premier
+		 *        corps de la paire.
 		 * @ingroup PhysicsModule
 		 */
 		struct NkTriggerEvent {
@@ -93,13 +93,14 @@ namespace nkentseu {
 		// (2026-10-01) 40 au lieu de 16 : la copie sert aussi les CHAINES 2D (le
 		// contour exact d'un decor concave, Unkeny NkForme2D::NK_CHAINE), dont
 		// 32 points et le point de fermeture. Un polygone n'en lit toujours que 8.
-		static constexpr uint32 NK_SOMMETS_2D_MAX = 40u;
+		/** @brief Le nombre maximal de sommets d'un polygone ou d'une chaîne 2D copiés par le monde (40). */
+		static constexpr uint32 NK_VERTICES_2D_MAX = 40u;
 
 		/**
 		 * @brief Monde de simulation du corps rigide. Il possède un monde de détection NKCollision, où chaque corps a
 		 *        son double (collisionId). Chaque sous-pas : véhicules, forces vers vitesses, détection, événements,
-		 *        contacts, articulations, positions (avec détection continue pour les corps NK_BODY_CCD), correction de
-		 *        pénétration, synchronisation des formes, sommeil.
+		 *        contacts, articulations, positions (avec détection continue pour les corps NK_BodyFlags_Ccd),
+		 *        correction de pénétration, synchronisation des formes, sommeil.
 		 * @ingroup PhysicsModule
 		 */
 		class NkPhysicsWorld {
@@ -206,11 +207,12 @@ namespace nkentseu {
 				 * @return L'identifiant de l'articulation, ou NK_INVALID_JOINT si un corps est inconnu.
 				 */
 				NkJointId CreateWeldJoint(NkBodyId a, NkBodyId b, const NkVec3f &pivotWorld);
-				// M8 : moteur/drive PD vers un angle cible (ragdoll actif) + limites d'angle, sur un REVOLUTE.
+				// M8 : moteur/drive PD vers un angle cible (ragdoll actif) + limites d'angle, sur un
+				// NK_JointType_Revolute.
 				/**
-				 * @brief Active le moteur d'une articulation vers un angle cible. Seules les charnières (REVOLUTE) le
-				 *        résolvent ; sur une autre sorte, les champs sont posés sans effet. Ignoré pour un identifiant
-				 *        invalide ou hors bornes.
+				 * @brief Active le moteur d'une articulation vers un angle cible. Seules les charnières
+				 *        (NK_JointType_Revolute) le résolvent ; sur une autre sorte, les champs sont posés sans effet.
+				 *        Ignoré pour un identifiant invalide ou hors bornes.
 				 * @param id Identifiant de l'articulation.
 				 * @param targetAngle Angle cible, en radians, mesuré depuis l'orientation relative de création.
 				 * @param kp Gain proportionnel : vitesse angulaire visée = kp × écart d'angle.
@@ -249,7 +251,7 @@ namespace nkentseu {
 					return mJoints;
 				}
 
-				// Pilotage (utile pour les corps KINEMATIC : plateformes, ascenseurs…).
+				// Pilotage (utile pour les corps NK_BodyType_Kinematic : plateformes, ascenseurs…).
 				/**
 				 * @brief Pose la vitesse linéaire d'un corps (utile pour piloter un corps cinématique : plateforme,
 				 *        ascenseur). Ignoré si le corps est inconnu.
@@ -385,7 +387,7 @@ namespace nkentseu {
 				 */
 				uint32 BodyContacts(NkBodyId id, NkBodyContact *out, uint32 max) const;
 
-				// Événements de trigger (zones) calculés par Step (corps flag NK_BODY_TRIGGER).
+				// Événements de trigger (zones) calculés par Step (corps flag NK_BodyFlags_Trigger).
 				/**
 				 * @brief Zones entrées au dernier sous-pas (les événements sont vidés à chaque sous-pas : un événement
 				 *        d'un sous-pas antérieur du même Step ou du même Advance est perdu).
@@ -582,19 +584,19 @@ namespace nkentseu {
 				// y = -42 m apres 3 s (test_rigides2d, r2, avant correctif).
 				// Le monde tient desormais une COPIE des sommets (repere local +
 				// monde) et recalcule les sommets monde a chaque sous-pas.
-				struct NkSommets2D {
-						NkBodyId corps = NK_INVALID_BODY;
-						uint32 nombre = 0;
-						NkVec3f local[NK_SOMMETS_2D_MAX];
-						NkVec3f monde[NK_SOMMETS_2D_MAX];
+				struct NkVertices2D {
+						NkBodyId body = NK_INVALID_BODY;
+						uint32 count = 0;
+						NkVec3f local[NK_VERTICES_2D_MAX];
+						NkVec3f world[NK_VERTICES_2D_MAX];
 				};
-				NkVector<NkSommets2D> mSommets2D;
-				NkSommets2D *Sommets2D(NkBodyId id) noexcept;
+				NkVector<NkVertices2D> mVertices2D;
+				NkVertices2D *Vertices2D(NkBodyId id) noexcept;
 				// Refait les sommets monde de chaque polygone et repointe sa forme de
-				// collision : le tableau `mSommets2D` peut avoir ete REALLOUE.
-				void SynchroniserSommets2D() noexcept;
+				// collision : le tableau `mVertices2D` peut avoir ete REALLOUE.
+				void SyncVertices2D() noexcept;
 				// enable2D : vitesses, pose et orientation ramenees au plan XY.
-				void ContraindrePlan(NkRigidBody &b) const noexcept;
+				void ConstrainPlane(NkRigidBody &b) const noexcept;
 
 				NkRigidBody *FindByCollisionId(uint32 cid) noexcept;
 				const NkRigidBody *FindByCollisionId(uint32 cid) const noexcept;

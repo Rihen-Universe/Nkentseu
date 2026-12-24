@@ -45,9 +45,10 @@ namespace nkentseu {
 	namespace physics {
 
 		/**
-		 * @brief Roues motrices d'une fiche : kFront (avant), kRear (arrière), kAll (toutes).
+		 * @brief Roues motrices d'une fiche : NK_DriveLayout_Front (avant), NK_DriveLayout_Rear (arrière),
+		 *        NK_DriveLayout_All (toutes).
 		 */
-		enum class NkDriveLayout : uint32 { kFront = 0, kRear = 1, kAll = 2 };
+		enum class NkDriveLayout : uint32 { NK_DriveLayout_Front = 0, NK_DriveLayout_Rear = 1, NK_DriveLayout_All = 2 };
 
 		/**
 		 * @brief Fiche technique d'un véhicule, en données pures (unités SI) : caisse et géométrie, suspension, pneus
@@ -56,7 +57,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkVehicleSpec {
+				/** @brief Le nombre maximal de rapports de boîte (taille de gears). */
 				static constexpr uint32 kMaxGears = 10;
+				/** @brief Le nombre maximal de points de la courbe de couple (taille de curveRpm et curveNm). */
 				static constexpr uint32 kMaxCurve = 16;
 				// ── la caisse ──────────────────────────────────────────────────
 				float32 massKg = 0.f;		 // masse SIMULÉE (kg)
@@ -92,7 +95,7 @@ namespace nkentseu {
 				float32 redlineRpm = 6000.f; // coupure d'allumage
 				float32 engineBrakeFrac = 0.15f; // couple de frein moteur / couple maxi
 				// ── la transmission ────────────────────────────────────────────
-				NkDriveLayout layout = NkDriveLayout::kRear;
+				NkDriveLayout layout = NkDriveLayout::NK_DriveLayout_Rear;
 				bool automatic = false;
 				float32 converterStall = 0.f; // multiplication au calage (0 = embrayage sec)
 				uint32 gearCount = 0;

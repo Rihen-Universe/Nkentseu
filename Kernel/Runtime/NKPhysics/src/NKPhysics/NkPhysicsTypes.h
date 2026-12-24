@@ -24,33 +24,35 @@ namespace nkentseu {
 		 * @brief Identifiant d'un corps rigide dans un NkPhysicsWorld ; 0 (NK_INVALID_BODY) veut dire « aucun ».
 		 */
 		using NkBodyId = uint32;
+		/** @brief L'identifiant de corps qui veut dire « aucun » (0). */
 		static constexpr NkBodyId NK_INVALID_BODY = 0u;
 
 		// Nature d'un corps (détermine sa masse inverse et sa réponse).
 		/**
-		 * @brief Nature d'un corps : STATIC (immobile, masse infinie), KINEMATIC (déplacé par le code, insensible aux
-		 *        forces, pousse les corps dynamiques), DYNAMIC (entièrement simulé).
+		 * @brief Nature d'un corps : NK_BodyType_Static (immobile, masse infinie), NK_BodyType_Kinematic (déplacé par
+		 *        le code, insensible aux forces, pousse les corps dynamiques), NK_BodyType_Dynamic (entièrement
+		 *        simulé).
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkBodyType : uint8 {
-			STATIC = 0, // immobile, masse infinie (sol, murs)
-			KINEMATIC,	// piloté à la main, ignore les forces, pousse les dynamiques
-			DYNAMIC		// simulé entièrement (forces, contacts)
+			NK_BodyType_Static = 0, // immobile, masse infinie (sol, murs)
+			NK_BodyType_Kinematic,	// piloté à la main, ignore les forces, pousse les dynamiques
+			NK_BodyType_Dynamic		// simulé entièrement (forces, contacts)
 		};
 
 		// Drapeaux d'un corps (bitmask).
 		/**
-		 * @brief Drapeaux d'un corps, combinables en masque de bits (champ flags). NK_BODY_FIXED_ROT n'est lu, à ce
-		 *        jour, que par les particules 2D (NkParticules2D) : le monde 3D ne le lit pas.
+		 * @brief Drapeaux d'un corps, combinables en masque de bits (champ flags). NK_BodyFlags_Fixed_Rot n'est lu, à
+		 *        ce jour, que par les particules 2D (NkParticles2D) : le monde 3D ne le lit pas.
 		 * @ingroup PhysicsModule
 		 */
 		enum NkBodyFlags : uint32 {
-			NK_BODY_NONE = 0u,
-			NK_BODY_FIXED_ROT = 1u << 0,  // bloque la rotation (personnage 2D, etc.)
-			NK_BODY_NO_GRAVITY = 1u << 1, // ignore la gravité du monde
-			NK_BODY_TRIGGER = 1u << 2,	  // détecte mais ne résout pas (zone)
-			NK_BODY_CCD = 1u << 3,		  // détection continue (corps rapide)
-			NK_BODY_SLEEPING = 1u << 4,	  // endormi (hors solveur jusqu'au réveil)
+			NK_BodyFlags_None = 0u,
+			NK_BodyFlags_Fixed_Rot = 1u << 0,  // bloque la rotation (personnage 2D, etc.)
+			NK_BodyFlags_No_Gravity = 1u << 1, // ignore la gravité du monde
+			NK_BodyFlags_Trigger = 1u << 2,	  // détecte mais ne résout pas (zone)
+			NK_BodyFlags_Ccd = 1u << 3,		  // détection continue (corps rapide)
+			NK_BodyFlags_Sleeping = 1u << 4,	  // endormi (hors solveur jusqu'au réveil)
 		};
 
 		// Comment combiner deux matériaux en contact.
@@ -58,7 +60,7 @@ namespace nkentseu {
 		 * @brief Règle qui combine les coefficients de deux matériaux en contact : moyenne, minimum, maximum ou produit
 		 *        (voir NkCombineValue).
 		 */
-		enum class NkCombine : uint8 { AVERAGE = 0, MIN, MAX, MULTIPLY };
+		enum class NkCombine : uint8 { NK_Combine_Average = 0, NK_Combine_Min, NK_Combine_Max, NK_Combine_Multiply };
 
 		// Configuration globale du monde physique.
 		/**
@@ -78,7 +80,7 @@ namespace nkentseu {
 				float32 baumgarte = 0.2f;			// facteur de correction positionnelle
 				float32 slop = 0.005f;				// pénétration tolérée (anti-jitter)
 				// true => simulation contrainte au plan XY. ⚠️ LU depuis le 2026-09-29
-				// seulement (NkPhysicsWorld::ContraindrePlan) : avant, rien ne le lisait,
+				// seulement (NkPhysicsWorld::ConstrainPlane) : avant, rien ne le lisait,
 				// et un corps pousse hors du plan en sortait (1 m en 1 s a 1 m/s).
 				bool enable2D = false;
 				int32 subSteps = 1;					// sous-pas internes par Step (chaînes de joints raides)

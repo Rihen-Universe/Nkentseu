@@ -10,7 +10,7 @@ namespace nkentseu {
 			if (b.invMass <= 0.f)
 				return; // static / kinematic : pas de force
 			NkVec3f accel = b.force * b.invMass;
-			if ((b.flags & NK_BODY_NO_GRAVITY) == 0)
+			if ((b.flags & NK_BodyFlags_No_Gravity) == 0)
 				accel = accel + gravity * b.gravityScale;
 			b.linearVelocity = b.linearVelocity + accel * dt;
 			// COUPLE -> vitesse angulaire.  INTEGRE DEPUIS LE 2026-09-03.

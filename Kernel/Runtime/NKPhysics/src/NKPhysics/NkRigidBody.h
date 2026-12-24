@@ -30,13 +30,13 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkBodyDef {
-				NkBodyType type = NkBodyType::DYNAMIC;
+				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
 				NkVec3f position{};
 				NkQuatf orientation{};
 				NkVec3f linearVelocity{};
 				NkVec3f angularVelocity{};
 				NkPhysicsMaterial material{};
-				uint32 flags = NK_BODY_NONE;
+				uint32 flags = NK_BodyFlags_None;
 				float32 linearDamping = 0.0f;
 				float32 angularDamping = 0.05f;
 				float32 gravityScale = 1.0f;
@@ -53,7 +53,7 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkRigidBody {
-				NkBodyType type = NkBodyType::DYNAMIC;
+				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
 				// pose
 				NkVec3f position{};
 				NkQuatf orientation{};
@@ -71,7 +71,7 @@ namespace nkentseu {
 				float32 linearDamping = 0.0f;
 				float32 angularDamping = 0.05f;
 				float32 gravityScale = 1.0f;
-				uint32 flags = NK_BODY_NONE;
+				uint32 flags = NK_BodyFlags_None;
 				uint32 layer = 0x1u; // bitmask d'appartenance (filtre des requêtes COM/moment)
 				float32 sleepTimer = 0.f;
 				// liens
@@ -82,18 +82,18 @@ namespace nkentseu {
 
 				/**
 				 * @brief Indique si le corps est entièrement simulé.
-				 * @return true si type vaut NkBodyType::DYNAMIC.
+				 * @return true si type vaut NkBodyType::NK_BodyType_Dynamic.
 				 */
 				NK_FORCE_INLINE bool IsDynamic() const noexcept {
-					return type == NkBodyType::DYNAMIC;
+					return type == NkBodyType::NK_BodyType_Dynamic;
 				}
 
 				/**
 				 * @brief Indique si le corps est éveillé.
-				 * @return true si le drapeau NK_BODY_SLEEPING n'est pas posé.
+				 * @return true si le drapeau NK_BodyFlags_Sleeping n'est pas posé.
 				 */
 				NK_FORCE_INLINE bool IsAwake() const noexcept {
-					return (flags & NK_BODY_SLEEPING) == 0;
+					return (flags & NK_BodyFlags_Sleeping) == 0;
 				}
 
 				// Applique une force au centre de masse (intégrée au prochain Step).

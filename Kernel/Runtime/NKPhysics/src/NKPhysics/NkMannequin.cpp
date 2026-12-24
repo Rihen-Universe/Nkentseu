@@ -147,16 +147,16 @@ namespace nkentseu {
 
 		// ── NkHumanoidMap ────────────────────────────────────────────────────
 		const char *NkHumanoidMap::RoleName(NkHumanBone b) noexcept {
-			static const char *kNames[NK_HB_COUNT] = {
+			static const char *kNames[NK_HumanBone_Count] = {
 				"hanches",		  "colonne",		 "poitrine",	   "cou",			"tete",			 "sommet tete",
 				"epaule G",		  "bras G",			 "avant-bras G",   "main G",		"epaule D",		 "bras D",
 				"avant-bras D",	  "main D",			 "cuisse G",	   "jambe G",		"pied G",		 "cuisse D",
 				"jambe D",		  "pied D"};
-			return b < NK_HB_COUNT ? kNames[b] : "?";
+			return b < NK_HumanBone_Count ? kNames[b] : "?";
 		}
 
 		bool NkHumanoidMap::Resolve(const NkSkeletonBind &skel) {
-			for (uint32 k = 0; k < NK_HB_COUNT; ++k)
+			for (uint32 k = 0; k < NK_HumanBone_Count; ++k)
 				joint[k] = -1;
 			const uint32 n = skel.count;
 			if (n < 3 || !skel.parent || !skel.world)
@@ -208,7 +208,7 @@ namespace nkentseu {
 				if (hips < 0)
 					hips = root;
 			}
-			joint[NK_HB_HIPS] = hips;
+			joint[NK_HumanBone_Hips] = hips;
 			const NkVec3f hp = P[(uint32)hips];
 			// enfants des hanches : jambes (descendent), colonne (monte, la plus peuplée)
 			int32 legs[2] = {-1, -1};
@@ -241,9 +241,9 @@ namespace nkentseu {
 				uint32 chain[6];
 				const uint32 len = Follow(t, (uint32)legs[l], 6, 0, chain);
 				const int32 side = sideOf((uint32)legs[l]);
-				const NkHumanBone up = side == 1 ? NK_HB_L_UPPER_LEG : NK_HB_R_UPPER_LEG;
-				const NkHumanBone lo = side == 1 ? NK_HB_L_LOWER_LEG : NK_HB_R_LOWER_LEG;
-				const NkHumanBone ft = side == 1 ? NK_HB_L_FOOT : NK_HB_R_FOOT;
+				const NkHumanBone up = side == 1 ? NK_HumanBone_L_Upper_Leg : NK_HumanBone_R_Upper_Leg;
+				const NkHumanBone lo = side == 1 ? NK_HumanBone_L_Lower_Leg : NK_HumanBone_R_Lower_Leg;
+				const NkHumanBone ft = side == 1 ? NK_HumanBone_L_Foot : NK_HumanBone_R_Foot;
 				if (joint[up] >= 0)
 					continue; // deux jambes du même côté : la seconde reste sans rôle, dit par Found()
 				joint[up] = (int32)chain[0];
@@ -254,7 +254,7 @@ namespace nkentseu {
 			}
 			if (spine < 0)
 				return false;
-			joint[NK_HB_SPINE] = spine;
+			joint[NK_HumanBone_Spine] = spine;
 			// colonne : jusqu'au joint d'où partent les bras (>= 3 enfants, ou 2 enfants de côté)
 			int32 chest = -1;
 			{
@@ -289,7 +289,7 @@ namespace nkentseu {
 				if (chest < 0)
 					chest = spine;
 			}
-			joint[NK_HB_CHEST] = chest;
+			joint[NK_HumanBone_Chest] = chest;
 			const NkVec3f cp = P[(uint32)chest];
 			for (uint32 k = 0; k < t.ChildCount((uint32)chest); ++k) {
 				const uint32 c = t.Child((uint32)chest, k);
@@ -300,10 +300,10 @@ namespace nkentseu {
 				const bool sideways = math::NkAbs(d.x) > math::NkAbs(d.y) && math::NkAbs(d.x) > math::NkAbs(d.z);
 				if (sideways) {
 					const int32 side = sideOf(c);
-					const NkHumanBone sh = side == 1 ? NK_HB_L_SHOULDER : NK_HB_R_SHOULDER;
-					const NkHumanBone ua = side == 1 ? NK_HB_L_UPPER_ARM : NK_HB_R_UPPER_ARM;
-					const NkHumanBone fa = side == 1 ? NK_HB_L_FOREARM : NK_HB_R_FOREARM;
-					const NkHumanBone ha = side == 1 ? NK_HB_L_HAND : NK_HB_R_HAND;
+					const NkHumanBone sh = side == 1 ? NK_HumanBone_L_Shoulder : NK_HumanBone_R_Shoulder;
+					const NkHumanBone ua = side == 1 ? NK_HumanBone_L_Upper_ARM : NK_HumanBone_R_Upper_ARM;
+					const NkHumanBone fa = side == 1 ? NK_HumanBone_L_Forearm : NK_HumanBone_R_Forearm;
+					const NkHumanBone ha = side == 1 ? NK_HumanBone_L_Hand : NK_HumanBone_R_Hand;
 					if (joint[ua] >= 0)
 						continue;
 					uint32 o = 0; // décalage : clavicule courte devant le bras
@@ -321,17 +321,17 @@ namespace nkentseu {
 						joint[fa] = (int32)chain[o + 1];
 					if (o + 2 < len)
 						joint[ha] = (int32)chain[o + 2];
-				} else if (d.y > 0.f && joint[NK_HB_NECK] < 0) {
-					joint[NK_HB_NECK] = (int32)c;
+				} else if (d.y > 0.f && joint[NK_HumanBone_Neck] < 0) {
+					joint[NK_HumanBone_Neck] = (int32)c;
 					uint32 hc[8];
 					const uint32 hl = Follow(t, c, 8, 0, hc);
-					joint[NK_HB_HEAD] = (int32)hc[hl > 1 ? 1 : 0];
+					joint[NK_HumanBone_Head] = (int32)hc[hl > 1 ? 1 : 0];
 					if (hl > 2)
-						joint[NK_HB_HEAD_TOP] = (int32)hc[hl - 1];
+						joint[NK_HumanBone_Head_Top] = (int32)hc[hl - 1];
 				}
 			}
-			return joint[NK_HB_HIPS] >= 0 && joint[NK_HB_CHEST] >= 0 && joint[NK_HB_L_UPPER_LEG] >= 0 &&
-				   joint[NK_HB_R_UPPER_LEG] >= 0 && joint[NK_HB_L_UPPER_ARM] >= 0 && joint[NK_HB_R_UPPER_ARM] >= 0;
+			return joint[NK_HumanBone_Hips] >= 0 && joint[NK_HumanBone_Chest] >= 0 && joint[NK_HumanBone_L_Upper_Leg] >= 0 &&
+				   joint[NK_HumanBone_R_Upper_Leg] >= 0 && joint[NK_HumanBone_L_Upper_ARM] >= 0 && joint[NK_HumanBone_R_Upper_ARM] >= 0;
 		}
 
 		// ── NkMannequin ──────────────────────────────────────────────────────
@@ -351,8 +351,8 @@ namespace nkentseu {
 			skip.Resize(n, (uint8)0);
 			int32 hands[2] = {-1, -1};
 			if (params.mergeFingers && map) {
-				hands[0] = map->joint[NK_HB_L_HAND];
-				hands[1] = map->joint[NK_HB_R_HAND];
+				hands[0] = map->joint[NK_HumanBone_L_Hand];
+				hands[1] = map->joint[NK_HumanBone_R_Hand];
 				for (uint32 h = 0; h < 2; ++h)
 					if (hands[h] >= 0)
 						for (uint32 j = 0; j < n; ++j)
@@ -393,8 +393,8 @@ namespace nkentseu {
 			}
 			const uint32 nc = (uint32)mCaps.Size();
 			// os dominant de chaque sommet ; les doigts comptent pour leur main
-			NkVector<int32> dom;
-			dom.Resize(sampleCount, -1);
+			NkVector<int32> dominantBone;
+			dominantBone.Resize(sampleCount, -1);
 			for (uint32 s = 0; s < sampleCount; ++s) {
 				int32 b = -1;
 				float32 bw = -1.f;
@@ -407,7 +407,7 @@ namespace nkentseu {
 					for (uint32 h = 0; h < 2; ++h)
 						if (hands[h] >= 0 && IsDescendant(skel.parent, n, (uint32)b, (uint32)hands[h]))
 							b = hands[h];
-				dom[s] = b;
+				dominantBone[s] = b;
 			}
 			// distances : chaque sommet va au plus proche des segments PORTÉS par son os dominant
 			NkVector<uint32> count;
@@ -417,7 +417,7 @@ namespace nkentseu {
 			NkVector<float32> dist;
 			dist.Resize(sampleCount, 0.f);
 			for (uint32 s = 0; s < sampleCount; ++s) {
-				const int32 b = dom[s];
+				const int32 b = dominantBone[s];
 				if (b < 0)
 					continue;
 				int32 best = -1;
@@ -519,7 +519,7 @@ namespace nkentseu {
 			mCY = cellsY < 1 ? 1 : cellsY;
 			mCZ = cellsZ < 1 ? 1 : cellsZ;
 			mCellStart.Clear();
-			mCellTri.Clear();
+			mCellSort.Clear();
 			if (!verts || vertCount == 0 || !indices || triCount == 0) {
 				mTriCount = 0;
 				return;
@@ -546,8 +546,8 @@ namespace nkentseu {
 			const float32 driftZ = (kRayDirZ / kRayDirX) * (mMax.x - mMin.x) + 1e-5f;
 			const uint32 ncell = mCY * mCZ;
 			mCellStart.Resize(ncell + 1, 0u);
-			auto cellRange = [&](uint32 tri, uint32 &y0, uint32 &y1, uint32 &z0, uint32 &z1) {
-				const NkVec3f &a = mVerts[mIdx[tri * 3]], &b = mVerts[mIdx[tri * 3 + 1]], &c = mVerts[mIdx[tri * 3 + 2]];
+			auto cellRange = [&](uint32 sort, uint32 &y0, uint32 &y1, uint32 &z0, uint32 &z1) {
+				const NkVec3f &a = mVerts[mIdx[sort * 3]], &b = mVerts[mIdx[sort * 3 + 1]], &c = mVerts[mIdx[sort * 3 + 2]];
 				const float32 ymin = math::NkMin(a.y, math::NkMin(b.y, c.y)) - driftY, ymax = math::NkMax(a.y, math::NkMax(b.y, c.y));
 				const float32 zmin = math::NkMin(a.z, math::NkMin(b.z, c.z)) - driftZ, zmax = math::NkMax(a.z, math::NkMax(b.z, c.z));
 				auto cy = [&](float32 y) {
@@ -572,7 +572,7 @@ namespace nkentseu {
 			}
 			for (uint32 c = 0; c < ncell; ++c)
 				mCellStart[c + 1] += mCellStart[c];
-			mCellTri.Resize(mCellStart[ncell], 0u);
+			mCellSort.Resize(mCellStart[ncell], 0u);
 			NkVector<uint32> fill;
 			fill.Resize(ncell, 0u);
 			for (uint32 t = 0; t < triCount; ++t) {
@@ -581,7 +581,7 @@ namespace nkentseu {
 				for (uint32 y = y0; y <= y1; ++y)
 					for (uint32 z = z0; z <= z1; ++z) {
 						const uint32 c = y * mCZ + z;
-						mCellTri[mCellStart[c] + fill[c]++] = t;
+						mCellSort[mCellStart[c] + fill[c]++] = t;
 					}
 			}
 		}
@@ -604,7 +604,7 @@ namespace nkentseu {
 			ray.maxT = 1e30f;
 			uint32 hits = 0;
 			for (uint32 q = mCellStart[c]; q < mCellStart[c + 1]; ++q) {
-				const uint32 t = mCellTri[q];
+				const uint32 t = mCellSort[q];
 				collision::NkRayHit3D hit;
 				if (collision::NkRayTriangle3D(ray, mVerts[mIdx[t * 3]], mVerts[mIdx[t * 3 + 1]], mVerts[mIdx[t * 3 + 2]],
 											   hit))
