@@ -180,6 +180,7 @@ namespace nkentseu {
 			 * @brief Obtient les informations détaillées d'un lecteur à partir d'un chemin.
 			 * @param path Chemin C-string sur le volume à interroger.
 			 * @return NkDriveInfo contenant les métadonnées du volume, ou objet vide en cas d'erreur.
+			 * @note Windows : seule la lettre de lecteur (« C: ») est lue ; un chemin sans lettre donne un objet vide. POSIX : rend toujours la racine « / ».
 			 */
 			static NkDriveInfo GetDriveInfo(const char *path);
 
@@ -271,6 +272,7 @@ namespace nkentseu {
 			 * @param path Chemin C-string de l'élément à modifier.
 			 * @param attrs Structure NkFileAttributes contenant les nouveaux attributs.
 			 * @return true si la modification a réussi, false sinon.
+			 * @note Windows : seuls IsReadOnly, IsHidden, IsSystem et IsArchive sont posés, et ils REMPLACENT tous les attributs du fichier. POSIX : seul IsReadOnly compte (bits d'écriture de chmod).
 			 */
 			static bool SetFileAttributes(const char *path, const NkFileAttributes &attrs);
 
@@ -328,7 +330,7 @@ namespace nkentseu {
 			 * @fn GetCreationTime
 			 * @brief Obtient l'horodatage de création d'un fichier.
 			 * @param path Chemin C-string de l'élément à interroger.
-			 * @return Timestamp en format epoch Unix (ou FILETIME converti sur Windows), ou 0 en cas d'erreur.
+			 * @return Date brute, sans conversion : sous Windows un FILETIME (intervalles de 100 ns depuis 1601), sous POSIX des secondes depuis 1970 (la date de changement de l'inode, faute de date de création) ; 0 en cas d'erreur.
 			 */
 			static nk_int64 GetCreationTime(const char *path);
 
@@ -336,7 +338,7 @@ namespace nkentseu {
 			 * @fn GetCreationTime
 			 * @brief Obtient l'horodatage de création d'un fichier (version NkPath).
 			 * @param path Objet NkPath de l'élément à interroger.
-			 * @return Timestamp en format epoch Unix, ou 0 en cas d'erreur.
+			 * @return Date brute (FILETIME sous Windows, secondes depuis 1970 sous POSIX), ou 0 en cas d'erreur.
 			 */
 			static nk_int64 GetCreationTime(const NkPath &path);
 
@@ -436,7 +438,7 @@ namespace nkentseu {
 			 * @brief Vérifie si un nom de fichier est valide (sans chemin).
 			 * @param name Nom de fichier C-string à valider.
 			 * @return true si le nom ne contient pas de caractères interdits, false sinon.
-			 * @note Rejette : < > " | ? * et caractères de contrôle (< 32).
+			 * @note Rejette : < > : " | ? * et caractères de contrôle (< 32), le nom vide et, sous Windows, les noms réservés (CON, NUL, COM1, LPT1...).
 			 */
 			static bool IsValidFileName(const char *name);
 
@@ -453,7 +455,8 @@ namespace nkentseu {
 			 * @fn GetAbsolutePath
 			 * @brief Obtient le chemin absolu équivalent d'un chemin relatif.
 			 * @param path Chemin C-string (relatif ou absolu) à résoudre.
-			 * @return NkString contenant le chemin absolu résolu, ou chaîne vide en cas d'erreur.
+			 * @return NkString contenant le chemin absolu résolu ; si la résolution échoue, le chemin reçu tel quel.
+			 * @note POSIX : la résolution passe par realpath, le chemin doit exister et les liens symboliques sont suivis.
 			 */
 			static NkString GetAbsolutePath(const char *path);
 
@@ -461,7 +464,7 @@ namespace nkentseu {
 			 * @fn GetAbsolutePath
 			 * @brief Obtient le chemin absolu équivalent d'un chemin relatif (version NkPath).
 			 * @param path Objet NkPath à résoudre.
-			 * @return NkString contenant le chemin absolu résolu, ou chaîne vide en cas d'erreur.
+			 * @return NkString contenant le chemin absolu résolu ; si la résolution échoue, le chemin reçu tel quel.
 			 */
 			static NkString GetAbsolutePath(const NkPath &path);
 
@@ -470,8 +473,8 @@ namespace nkentseu {
 			 * @brief Calcule le chemin relatif d'une cible par rapport à une origine.
 			 * @param from Chemin C-string de l'origine.
 			 * @param to Chemin C-string de la cible.
-			 * @return NkString contenant le chemin relatif, ou le chemin absolu de 'to' en cas d'échec.
-			 * @note Implémentation basique : retourne 'to' tel quel (à étendre si nécessaire).
+			 * @return NkString contenant `to` tel quel (le calcul d'un chemin relatif n'est pas encore fait).
+			 * @note Implémentation basique : `from` est IGNORÉ et `to` est rendu tel quel, quel que soit le cas (à étendre si nécessaire).
 			 */
 			static NkString GetRelativePath(const char *from, const char *to);
 
@@ -480,7 +483,7 @@ namespace nkentseu {
 			 * @brief Calcule le chemin relatif d'une cible par rapport à une origine (version NkPath).
 			 * @param from Objet NkPath de l'origine.
 			 * @param to Objet NkPath de la cible.
-			 * @return NkString contenant le chemin relatif, ou le chemin absolu de 'to' en cas d'échec.
+			 * @return NkString contenant `to` tel quel (le calcul d'un chemin relatif n'est pas encore fait).
 			 */
 			static NkString GetRelativePath(const NkPath &from, const NkPath &to);
 
@@ -494,6 +497,7 @@ namespace nkentseu {
 			 * @brief Obtient le type de système de fichiers d'un volume.
 			 * @param path Chemin C-string sur le volume à interroger.
 			 * @return NkFileSystemType identifiant le FS, ou NK_UNKNOW en cas d'erreur.
+			 * @note Windows : seuls NTFS, FAT32 et exFAT sont reconnus ; tout autre type, et tout volume POSIX, rend NK_UNKNOW.
 			 */
 			static NkFileSystemType GetFileSystemType(const char *path);
 
@@ -531,6 +535,7 @@ namespace nkentseu {
 			 * @brief Vérifie si un chemin pointe vers un lien symbolique.
 			 * @param path Chemin C-string à tester.
 			 * @return true si le chemin est un symlink, false sinon.
+			 * @note Windows : vrai pour tout point d'analyse (reparse point), pas seulement un lien symbolique.
 			 */
 			static bool IsSymbolicLink(const char *path);
 

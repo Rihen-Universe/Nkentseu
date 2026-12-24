@@ -373,7 +373,7 @@ namespace nkentseu {
 			 * @fn GetTempDirectory
 			 * @brief Obtient le répertoire temporaire du système.
 			 * @return NkPath contenant le chemin du répertoire temp
-			 * @note Windows : GetTempPathW (API large, un nom accentuÃ© reste juste) ou repli "C:/Temp"
+			 * @note Windows : GetTempPathW (API large, un nom accentué reste juste) ou repli "C:/Temp"
 			 * @note Unix : variable $TMPDIR ou fallback "/tmp"
 			 */
 			static NkPath GetTempDirectory();
@@ -390,7 +390,7 @@ namespace nkentseu {
 			/**
 			 * @fn GetAppDataDirectory
 			 * @brief Obtient le répertoire de configuration applicative.
-			 * @return NkPath contenant le chemin AppData/.config, ou un chemin VIDE si le systÃ¨me ne le donne pas
+			 * @return NkPath contenant le chemin AppData/.config, ou un chemin VIDE si le système ne le donne pas
 			 * @note Windows : CSIDL_APPDATA (%APPDATA%)
 			 * @note Unix : ~/.config (convention XDG)
 			 */

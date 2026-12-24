@@ -409,7 +409,7 @@ namespace nkentseu {
 			 * @fn GetSize
 			 * @brief Obtient la taille totale du fichier en octets.
 			 * @return Taille en octets, ou -1 en cas d'erreur
-			 * @note DÃ©place temporairement la position Ã  la fin pour la mesurer, puis la rÃ©tablit : la position courante est inchangÃ©e
+			 * @note Déplace temporairement la position à la fin pour la mesurer, puis la rétablit : la position courante est inchangée
 			 */
 			nk_int64 GetSize() const;
 
