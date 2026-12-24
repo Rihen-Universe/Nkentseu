@@ -1105,6 +1105,7 @@ namespace nkentseu {
 #ifdef GetObject
 #undef GetObject
 #endif
+			/// Copie dans `out` l'archive imbriquee de la cle `key` (voir ci-dessus) ; le nom GetObject est protege contre la macro de Windows.
 			[[nodiscard]] nk_bool GetObject(NkStringView key, NkArchive &out) const noexcept;
 
 			// -----------------------------------------------------------------

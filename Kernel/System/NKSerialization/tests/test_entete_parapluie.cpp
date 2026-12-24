@@ -22,18 +22,18 @@
 
 using namespace nkentseu;
 
-TEST_CASE(NKSerializationEnteteParapluie, S1_ArchiveEcrireLire) {
+TEST_CASE(NKSerializationUmbrellaHeader, S1_ArchiveWriteRead) {
 	NkArchive archive;
 	ASSERT_TRUE(archive.SetInt32("score", 42));
-	nk_int32 lu = 0;
-	ASSERT_TRUE(archive.GetInt32("score", lu));
-	ASSERT_EQUAL(42, static_cast<int>(lu));
+	nk_int32 loaded = 0;
+	ASSERT_TRUE(archive.GetInt32("score", loaded));
+	ASSERT_EQUAL(42, static_cast<int>(loaded));
 	ASSERT_TRUE(archive.Has("score"));
 	ASSERT_EQUAL(static_cast<nk_size>(1), archive.Size());
 }
 
-TEST_CASE(NKSerializationEnteteParapluie, S2_CleAbsente) {
+TEST_CASE(NKSerializationUmbrellaHeader, S2_KeyMissing) {
 	NkArchive archive;
-	nk_int32 lu = 7;
-	ASSERT_FALSE(archive.GetInt32("absente", lu));
+	nk_int32 loaded = 7;
+	ASSERT_FALSE(archive.GetInt32("absente", loaded));
 }

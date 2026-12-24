@@ -1,10 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkNavTypes.h — Types fondamentaux de NKNavigation (ZÉRO STL).
-// Tout repose sur NKMath (vecteurs) + NKCore (types primitifs), comme
-// NKCollision/NkColTypes.h. Aucune dépendance std:: — les conteneurs viennent
-// de NKContainers, la mémoire de NKMemory.
+// NkNavTypes.h : les types de base de NKNavigation (obstacle, triangle, statut).
+// Aucune dépendance à la bibliothèque standard : les vecteurs viennent de NKMath,
+// les types primitifs de NKCore.
 // =============================================================================
+
+/**
+ * @file NkNavTypes.h
+ * @brief Types de base de NKNavigation : obstacle au sol, triangle du NavMesh, statut d'une recherche de chemin.
+ * @ingroup NKNavigation
+ */
+
 #include "NKMath/NKMath.h"
 #include "NKCore/NkTypes.h"
 
@@ -17,38 +24,59 @@ namespace nkentseu {
 		using nkentseu::uint8;
 		using nkentseu::math::NkVec3f;
 
-		// ── Obstacle ──────────────────────────────────────────────────────────
-		// Boîte AABB world-space. Empreinte au sol = projection XZ ; hypothèse
-		// v1 (documentée, honnête) : l'obstacle REPOSE sur le sol couvert par le
-		// NavMesh (pas de plate-forme suspendue ni de tunnel en dessous) — donc
-		// seul le test XZ (dilaté du rayon de l'agent) est appliqué au filtrage,
-		// pas de test de recouvrement vertical fin. Suffisant pour un premier
-		// jalon (obstacles = murs/caisses posés au sol) ; passage AU-DESSOUS
-		// d'un obstacle suspendu (pont, arche) hors-scope de cette v1.
+		/**
+		 * @brief Obstacle posé au sol : une boîte alignée sur les axes, en coordonnées du monde.
+		 * @note Seule l'empreinte au sol (plan XZ) compte : la hauteur n'est pas testée. Un pont ou une arche
+		 *       bloque donc aussi le passage en dessous.
+		 * @ingroup NKNavigation
+		 */
 		struct NkNavObstacle {
+				/** @brief Coin minimal de la boîte (x, y, z), en unités du monde. */
 				NkVec3f min{};
+				/** @brief Coin maximal de la boîte (x, y, z), en unités du monde. */
 				NkVec3f max{};
 		};
 
-		// ── Triangle du NavMesh ───────────────────────────────────────────────
-		// v0/v1/v2 = indices dans NkNavMesh::Vertex(i). neighbors[k] = triangle
-		// adjacent partageant l'arête (v_k, v_{k+1 mod 3}), ou -1 (bord de mesh /
-		// obstacle / hors zone walkable).
+		/**
+		 * @brief Un triangle du NavMesh : trois sommets, son centre, sa normale et ses trois voisins.
+		 * @ingroup NKNavigation
+		 */
 		struct NkNavTriangle {
+				/** @brief Indices des trois sommets, à lire avec NkNavMesh::Vertex(). */
 				uint32 v0 = 0, v1 = 0, v2 = 0;
+				/** @brief Centre du triangle (moyenne des trois sommets). */
 				NkVec3f centroid{};
+				/** @brief Normale unitaire, tournée vers le haut (y positif). */
 				NkVec3f normal{0.f, 1.f, 0.f};
+				/**
+				 * @brief Voisin par arête : neighbors[k] partage l'arête (v_k, v_k+1), ou vaut -1.
+				 * @note -1 veut dire bord du NavMesh, obstacle, trou ou pente trop forte de l'autre côté.
+				 */
 				int32 neighbors[3] = {-1, -1, -1};
 		};
 
-		// Résultat d'une requête de chemin — utile pour diagnostiquer un échec
-		// (mesh vide / point hors mesh / îlots déconnectés par des obstacles).
+		/**
+		 * @brief Résultat de NkNavMesh::FindPath() : le chemin est trouvé, ou la raison de l'échec.
+		 * @ingroup NKNavigation
+		 */
 		enum class NkPathStatus : uint8 {
-			Success = 0,	   // chemin trouvé, waypoints remplis
-			EmptyMesh,		   // NavMesh vide (Build() jamais appelé / zone entièrement non-walkable)
-			StartOutOfMesh,	   // aucun triangle trouvé pour le point de départ
-			GoalOutOfMesh,	   // aucun triangle trouvé pour le point d'arrivée
-			Unreachable		   // start et goal existent mais aucun chemin dans le graphe d'adjacence
+			/** @brief Chemin trouvé : les points de passage sont remplis. */
+			Success = 0,
+			/** @brief NavMesh vide : Build() n'a pas été appelé, ou n'a produit aucun triangle praticable. */
+			EmptyMesh,
+			/**
+			 * @brief Aucun triangle pour le point de départ.
+			 * @note Réservé : FindTriangle() se replie sur le triangle le plus proche, donc FindPath() ne rend pas
+			 *       cette valeur aujourd'hui.
+			 */
+			StartOutOfMesh,
+			/**
+			 * @brief Aucun triangle pour le point d'arrivée.
+			 * @note Réservé, pour la même raison que StartOutOfMesh.
+			 */
+			GoalOutOfMesh,
+			/** @brief Départ et arrivée existent, mais aucun chemin ne les relie (îlots séparés par des obstacles). */
+			Unreachable
 		};
 
 	} // namespace nav

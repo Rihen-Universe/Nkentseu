@@ -177,7 +177,7 @@ namespace {
 		}
 		NkString logique = NkString("/Cache/");
 		logique.Append(NkString::Fmtf("%016llX", (unsigned long long)empreinte).View());
-		if (!NkEcrireActifTexture(payload.Data(), payload.Size(), chemin.CStr(), logique.View(),
+		if (!NkWriteTextureAsset(payload.Data(), payload.Size(), chemin.CStr(), logique.View(),
 								  NkStringView(entree), nullptr, &err)) {
 			std::printf("[NkTexBake] REFUS a l'ecriture : %s\n", err.CStr());
 			return -1;
@@ -471,7 +471,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	NkTexVue vue;
+	NkTexView vue;
 	if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), vue, &err)) {
 		std::printf("[NkTexBake] REFUS : le payload produit est illisible (%s)\n", err.CStr());
 		return 1;
@@ -509,16 +509,16 @@ int main(int argc, char **argv) {
 	}
 
 	NkAssetId id;
-	if (!NkEcrireActifTexture(payload.Data(), payload.Size(), cheminSortie.CStr(), logique.View(),
+	if (!NkWriteTextureAsset(payload.Data(), payload.Size(), cheminSortie.CStr(), logique.View(),
 							  NkStringView(entree), &id, &err)) {
 		std::printf("[NkTexBake] REFUS a l'ecriture : %s\n", err.CStr());
 		return 1;
 	}
 
-	const nk_uint64 pixels = NkTexturePayload::OctetsPixels(vue);
+	const nk_uint64 pixels = NkTexturePayload::PixelBytes(vue);
 	std::printf("[NkTexBake] %s -> %s\n", entree, cheminSortie.CStr());
 	std::printf("            %ux%u, format %s, %u niveau(x), %s\n", vue.width, vue.height,
-				NkTexFormatNom(vue.formatCode), vue.mipCount, vue.EstSrgb() ? "sRGB" : "lineaire");
+				NkTexFormatName(vue.formatCode), vue.mipCount, vue.IsSrgb() ? "sRGB" : "lineaire");
 	std::printf("            %.2f Mo de pixels, actif %.2f Mo, id %s\n", double(pixels) / 1048576.0,
 				double(payload.Size()) / 1048576.0, id.ToString().CStr());
 	return 0;

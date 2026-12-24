@@ -922,10 +922,10 @@ namespace nkentseu {
 					const collision::NkShape &p = collidersPrev[k];
 					if (p.type == c.type) {
 						S[k].p0 = p.p0 + (c.p0 - p.p0) * alpha;
-						S[k].p1 = (c.type == collision::NkShapeType::NK_PLANE3D) ? c.p1 : p.p1 + (c.p1 - p.p1) * alpha;
+						S[k].p1 = (c.type == collision::NkShapeType::NK_ShapeType_Plane_3D) ? c.p1 : p.p1 + (c.p1 - p.p1) * alpha;
 						S[k].radius = p.radius + (c.radius - p.radius) * alpha;
 						V0[k] = (c.p0 - p.p0) * invDt;
-						V1[k] = (c.type == collision::NkShapeType::NK_PLANE3D) ? V0[k] : (c.p1 - p.p1) * invDt;
+						V1[k] = (c.type == collision::NkShapeType::NK_ShapeType_Plane_3D) ? V0[k] : (c.p1 - p.p1) * invDt;
 					}
 				}
 			}
@@ -941,17 +941,17 @@ namespace nkentseu {
 				const collision::NkShape &c = S[k];
 				NkVec3f cmn, cmx;
 				switch (c.type) {
-					case collision::NkShapeType::NK_SPHERE:
+					case collision::NkShapeType::NK_ShapeType_Sphere:
 						cmn = c.p0 - NkVec3f{c.radius + r, c.radius + r, c.radius + r};
 						cmx = c.p0 + NkVec3f{c.radius + r, c.radius + r, c.radius + r};
 						break;
-					case collision::NkShapeType::NK_CAPSULE3D: {
+					case collision::NkShapeType::NK_ShapeType_Capsule_3D: {
 						const float32 R = c.radius + r;
 						cmn = {NkMin(c.p0.x, c.p1.x) - R, NkMin(c.p0.y, c.p1.y) - R, NkMin(c.p0.z, c.p1.z) - R};
 						cmx = {NkMax(c.p0.x, c.p1.x) + R, NkMax(c.p0.y, c.p1.y) + R, NkMax(c.p0.z, c.p1.z) + R};
 						break;
 					}
-					case collision::NkShapeType::NK_BOX3D:
+					case collision::NkShapeType::NK_ShapeType_Box_3D:
 						cmn = c.p0 - c.p1 - NkVec3f{r, r, r};
 						cmx = c.p0 + c.p1 + NkVec3f{r, r, r};
 						break;
@@ -1104,13 +1104,13 @@ namespace nkentseu {
 					float32 best = 1e30f;
 					for (uint32 k = 0; k < nk; ++k) {
 						const collision::NkShape &s = S[k];
-						if (s.type != collision::NkShapeType::NK_SPHERE && s.type != collision::NkShapeType::NK_CAPSULE3D)
+						if (s.type != collision::NkShapeType::NK_ShapeType_Sphere && s.type != collision::NkShapeType::NK_ShapeType_Capsule_3D)
 							continue;
 						const NkVec3f ab = s.p1 - s.p0;
 						const float32 ab2 = ab.Dot(ab);
 						NkVec3f c = s.p0;
 						float32 t = 0.f;
-						if (s.type == collision::NkShapeType::NK_CAPSULE3D && ab2 > 1e-12f) {
+						if (s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D && ab2 > 1e-12f) {
 							t = (X[i] - s.p0).Dot(ab) / ab2;
 							t = t < 0.f ? 0.f : (t > 1.f ? 1.f : t);
 							c = s.p0 + ab * t;
@@ -1155,9 +1155,9 @@ namespace nkentseu {
 				// déplacement du collider sur le sous-pas, aux deux extrémités (frottement relatif)
 				const NkVec3f d0 = V0[k] * h, d1 = V1[k] * h;
 				switch (s.type) {
-					case collision::NkShapeType::NK_SPHERE:
-					case collision::NkShapeType::NK_CAPSULE3D: {
-						const bool cap = s.type == collision::NkShapeType::NK_CAPSULE3D;
+					case collision::NkShapeType::NK_ShapeType_Sphere:
+					case collision::NkShapeType::NK_ShapeType_Capsule_3D: {
+						const bool cap = s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D;
 						const NkVec3f ab = s.p1 - s.p0;
 						const float32 ab2 = ab.Dot(ab);
 						const float32 R = s.radius + r;
@@ -1194,7 +1194,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case collision::NkShapeType::NK_PLANE3D: {
+					case collision::NkShapeType::NK_ShapeType_Plane_3D: {
 						const NkVec3f nrm = s.p1;
 						for (uint32 i = 0; i < n; ++i) {
 							if (W[i] <= 0.f)
@@ -1219,7 +1219,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case collision::NkShapeType::NK_BOX3D: {
+					case collision::NkShapeType::NK_ShapeType_Box_3D: {
 						// boîte ALIGNÉE seulement (orientation identité) ; sinon comptée comme ignorée
 						const nkentseu::math::NkQuatf &q = s.orientation;
 						const bool aligned = (q.x == 0.f && q.y == 0.f && q.z == 0.f);
@@ -1675,8 +1675,8 @@ namespace nkentseu {
 			float32 pen = 0.f;
 			for (uint32 k = 0; k < (uint32)colliders.Size(); ++k) {
 				const collision::NkShape &s = colliders[k];
-				if (s.type == collision::NkShapeType::NK_SPHERE || s.type == collision::NkShapeType::NK_CAPSULE3D) {
-					const bool cap = s.type == collision::NkShapeType::NK_CAPSULE3D;
+				if (s.type == collision::NkShapeType::NK_ShapeType_Sphere || s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D) {
+					const bool cap = s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D;
 					const NkVec3f ab = s.p1 - s.p0;
 					const float32 ab2 = ab.Dot(ab);
 					for (uint32 i = 0; i < n; ++i) {
@@ -1692,7 +1692,7 @@ namespace nkentseu {
 						if (d > pen)
 							pen = d;
 					}
-				} else if (s.type == collision::NkShapeType::NK_PLANE3D) {
+				} else if (s.type == collision::NkShapeType::NK_ShapeType_Plane_3D) {
 					for (uint32 i = 0; i < n; ++i) {
 						if (W[i] <= 0.f)
 							continue;

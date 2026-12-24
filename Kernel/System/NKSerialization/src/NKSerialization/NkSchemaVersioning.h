@@ -727,6 +727,7 @@ namespace nkentseu {
 				return NkSchemaVersion();
 			}
 
+			/// Fixe la version courante du type `typeId` (la cree si le type n'etait pas enregistre).
 			static void SetCurrentVersion(NkTypeId typeId, NkSchemaVersion version) noexcept {
 				auto &reg = Global();
 				for (nk_size i = 0; i < reg.mVersions.Size(); ++i) {

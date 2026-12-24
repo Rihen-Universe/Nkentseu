@@ -1,100 +1,150 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkNavMesh.h — NavMesh triangulé (génération + requêtes) + pathfinding A*.
+// NkNavMesh.h : le NavMesh en triangles (génération et requêtes) et la recherche de chemin A*.
+// Le fonctionnement détaillé (sonde verticale, filtres de pente et d'obstacles, graphe des
+// voisins, A*, limites de cette version) est dans Docs/reference/fr/NKNavigation/NkNavMesh.md.
 // =============================================================================
-// Génération (Build) : échantillonne une grille régulière sur `areaMin..areaMax`
-// (XZ) par pas de `cellSize`, sonde la géométrie de sol source (soupe de
-// triangles non-ownante) par un RAYCAST VERTICAL RÉEL
-// (collision::NkRayTriangle3D, NKCollision — zéro réimplémentation locale
-// d'intersection rayon/triangle), rejette les cellules non walkable (pente >
-// `maxSlopeDeg`, ou aucun point d'impact = trou/hors géométrie), rejette les
-// triangles recouverts par un obstacle (empreinte AABB dilatée du rayon de
-// l'agent), puis construit le graphe d'adjacence (triangles voisins = arête
-// partagée) via une table de hachage d'arêtes — général, valable pour
-// n'importe quelle triangulation (pas seulement la grille régulière).
-//
-// Pathfinding (FindPath) : A* sur le graphe de triangles (coût = distance
-// euclidienne centroïde à centroïde, heuristique = distance au centroïde du
-// triangle d'arrivée). Les waypoints renvoyés sont : point de départ exact,
-// puis le MILIEU de chaque arête traversée (portail entre deux triangles
-// successifs), puis point d'arrivée exact — PAS de lissage "funnel"
-// (string-pulling) : le chemin est topologiquement correct et évite les
-// obstacles, mais peut zigzaguer légèrement au lieu de couper au plus court
-// à l'intérieur d'un couloir large. Documenté honnêtement comme limitation
-// v1 (cf. Engine/Noge/ROADMAP.md, pilier Navigation IA).
-// =============================================================================
+
+/**
+ * @file NkNavMesh.h
+ * @brief NavMesh tiré d'un sol en triangles, et recherche de chemin A* d'un point à un autre.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKNavigation/navmesh.cpp
+ * @ingroup NKNavigation
+ */
+
 #include "NKNavigation/NkNavTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
 namespace nkentseu {
 	namespace nav {
 
-		// Description d'une génération de NavMesh.
+		/**
+		 * @brief Les réglages d'une génération de NavMesh : la zone, le sol source, la pente, les obstacles.
+		 * @note Les pointeurs ne sont pas possédés : l'appelant garde les tableaux en vie pendant Build(), et
+		 *       peut les libérer juste après.
+		 * @ingroup NKNavigation
+		 */
 		struct NkNavMeshBuildDesc {
-				// Zone couverte (coin min/max, XZ = étendue, Y = plage de sondage).
+				/** @brief Coin minimal de la zone couverte : x et z bornent la zone, y le bas de la sonde. */
 				NkVec3f areaMin{-10.f, -1.f, -10.f};
+				/** @brief Coin maximal de la zone couverte : x et z bornent la zone, y le haut de la sonde. */
 				NkVec3f areaMax{10.f, 1.f, 10.f};
+				/** @brief Pas de la grille de sondage, en unités du monde ; doit être positif. */
 				float32 cellSize = 1.f;
 
-				// Géométrie de sol source (soupe de triangles), NON-ownante — durée
-				// de vie gérée par l'appelant (même convention que collision::NkShape).
+				/** @brief Sommets du sol source (une soupe de triangles), non possédés. */
 				const NkVec3f *groundVerts = nullptr;
+				/** @brief Nombre de sommets dans groundVerts. */
 				uint32 groundVertCount = 0;
-				const uint32 *groundIndices = nullptr; // triplets (3 par triangle)
+				/** @brief Indices du sol source, trois par triangle, non possédés. */
+				const uint32 *groundIndices = nullptr;
+				/** @brief Nombre d'indices dans groundIndices (trois par triangle). */
 				uint32 groundIndexCount = 0;
 
-				// Filtre de pente (degrés) : normale du triangle candidat vs +Y.
+				/** @brief Pente maximale praticable, en degrés, mesurée entre la normale et l'axe +Y. */
 				float32 maxSlopeDeg = 45.f;
 
-				// Obstacles à exclure (empreinte XZ), NON-ownant.
+				/** @brief Obstacles à exclure (empreinte au sol), non possédés ; peut être nul. */
 				const NkNavObstacle *obstacles = nullptr;
+				/** @brief Nombre d'obstacles dans obstacles. */
 				uint32 obstacleCount = 0;
-				float32 agentRadius = 0.f; // dilatation XZ appliquée à CHAQUE obstacle
+				/** @brief Rayon de l'agent : chaque obstacle est élargi de ce rayon en x et en z. */
+				float32 agentRadius = 0.f;
 
-				// Demi-hauteur de la sonde verticale (départ = areaMax.y + probeHeight,
-				// arrivée = areaMin.y - probeHeight) — doit couvrir la géométrie de sol.
+				/**
+				 * @brief Marge de la sonde verticale, au-dessus de areaMax.y et au-dessous de areaMin.y.
+				 * @note La sonde part de areaMax.y + probeHeight et descend jusqu'à areaMin.y - probeHeight : elle
+				 *       doit couvrir tout le sol source.
+				 */
 				float32 probeHeight = 50.f;
 		};
 
+		/**
+		 * @brief NavMesh en triangles : se génère depuis un sol, puis répond aux recherches de chemin.
+		 * @note L'objet possède ses sommets et ses triangles. Les requêtes (FindTriangle(), FindPath()) sont
+		 *       const : plusieurs fils peuvent chercher en même temps tant que personne n'appelle Build() ou
+		 *       Clear().
+		 * @note Explications (génération, A*, limites) : Docs/reference/fr/NKNavigation/NkNavMesh.md
+		 * @ingroup NKNavigation
+		 */
 		class NkNavMesh {
 			public:
-				// Génère le NavMesh. Retourne false si la zone ne produit aucun
-				// triangle walkable (mesh vide résultant, pas une erreur fatale —
-				// TriangleCount() == 0 ensuite). `desc` n'est PAS conservée après
-				// l'appel (les buffers source peuvent être libérés par l'appelant).
+				/**
+				 * @brief Génère le NavMesh à partir du sol décrit par desc (l'ancien contenu est effacé).
+				 * @param desc La zone, le sol source, la pente maximale et les obstacles.
+				 * @return Vrai si au moins un triangle praticable existe ; faux si desc est invalide (cellSize <= 0,
+				 *         sol absent, zone vide) ou si aucun triangle ne passe les filtres.
+				 * @note desc n'est pas gardé après l'appel. Les sommets de la grille sont gardés même sous un trou :
+				 *       VertexCount() peut dépasser le nombre de sommets utilisés.
+				 */
 				bool Build(const NkNavMeshBuildDesc &desc) noexcept;
 
+				/** @brief Vide le NavMesh : plus aucun sommet ni triangle. */
 				void Clear() noexcept;
 
+				/**
+				 * @brief Nombre de triangles praticables.
+				 * @return Le nombre de triangles (0 si le NavMesh est vide).
+				 */
 				[[nodiscard]] uint32 TriangleCount() const noexcept {
 					return static_cast<uint32>(mTriangles.Size());
 				}
 
+				/**
+				 * @brief Nombre de sommets de la grille de sondage.
+				 * @return Le nombre de sommets, utilisés ou non par un triangle.
+				 */
 				[[nodiscard]] uint32 VertexCount() const noexcept {
 					return static_cast<uint32>(mVertices.Size());
 				}
 
+				/**
+				 * @brief Un triangle du NavMesh.
+				 * @param i Indice du triangle, de 0 à TriangleCount() - 1 (non vérifié).
+				 * @return Une référence vers le triangle, valable jusqu'au prochain Build() ou Clear().
+				 */
 				[[nodiscard]] const NkNavTriangle &Triangle(uint32 i) const noexcept {
 					return mTriangles[i];
 				}
 
+				/**
+				 * @brief Un sommet du NavMesh.
+				 * @param i Indice du sommet, de 0 à VertexCount() - 1 (non vérifié).
+				 * @return Une référence vers la position du sommet, valable jusqu'au prochain Build() ou Clear().
+				 */
 				[[nodiscard]] const NkVec3f &Vertex(uint32 i) const noexcept {
 					return mVertices[i];
 				}
 
+				/**
+				 * @brief Dit si le NavMesh n'a aucun triangle.
+				 * @return Vrai si TriangleCount() vaut 0.
+				 */
 				[[nodiscard]] bool IsEmpty() const noexcept {
 					return mTriangles.IsEmpty();
 				}
 
-				// Triangle contenant `p` (test point-in-triangle sur la projection XZ) ;
-				// à défaut (point hors mesh), le triangle dont le centroïde est le plus
-				// proche de `p` en XZ (repli robuste pour un départ/arrivée légèrement
-				// hors NavMesh). Retourne -1 si le mesh est vide.
+				/**
+				 * @brief Triangle qui contient un point, vu de dessus (plan XZ).
+				 * @param p Le point, en coordonnées du monde ; sa hauteur y est ignorée.
+				 * @return L'indice du premier triangle qui contient p ; à défaut, celui dont le centre est le plus
+				 *         proche de p en XZ ; -1 seulement si le NavMesh est vide.
+				 * @note Le repli sur le plus proche accepte un point légèrement hors du NavMesh, mais aussi un point
+				 *       très loin : la fonction ne dit pas que le point est hors du NavMesh.
+				 */
 				[[nodiscard]] int32 FindTriangle(const NkVec3f &p) const noexcept;
 
-				// A* entre `start` et `goal`. Remplit `outWaypoints` (Clear() implicite
-				// en tête) si Success. Voir le statut retourné pour diagnostiquer un
-				// échec (mesh vide / point hors mesh / îlots déconnectés).
+				/**
+				 * @brief Cherche un chemin de start à goal (A* sur les triangles voisins).
+				 * @param start Point de départ, en coordonnées du monde.
+				 * @param goal Point d'arrivée, en coordonnées du monde.
+				 * @param outWaypoints Vidé, puis rempli en cas de succès : start, le milieu de chaque arête
+				 *        franchie, puis goal.
+				 * @return NkPathStatus::Success, ou la raison de l'échec (EmptyMesh, Unreachable).
+				 * @note Le chemin n'est pas lissé : il passe par le milieu des arêtes et peut zigzaguer dans un
+				 *       couloir large. Si start et goal sont dans le même triangle, il ne contient qu'eux deux.
+				 */
 				[[nodiscard]] NkPathStatus FindPath(const NkVec3f &start, const NkVec3f &goal,
 													NkVector<NkVec3f> &outWaypoints) const noexcept;
 
@@ -102,11 +152,11 @@ namespace nkentseu {
 				NkVector<NkVec3f> mVertices;
 				NkVector<NkNavTriangle> mTriangles;
 
-				// Point-in-triangle (XZ) — retourne aussi une distance approx. (0 si dedans).
+				// Point dans le triangle, vu de dessus (plan XZ) ; vrai aussi sur les bords.
 				[[nodiscard]] bool ContainsXZ(const NkNavTriangle &tri, const NkVec3f &p) const noexcept;
 
-				// Milieu de l'arête partagée entre `tri` (triangle courant) et son
-				// voisin d'indice `neighborTri` (retrouve le bon slot via neighbors[]).
+				// Milieu de l'arête partagée entre le triangle triIndex et son voisin neighborTri
+				// (retrouve la bonne arête par neighbors[]) ; le centre du triangle si ce n'est pas un voisin.
 				[[nodiscard]] NkVec3f PortalMidpoint(uint32 triIndex, int32 neighborTri) const noexcept;
 		};
 

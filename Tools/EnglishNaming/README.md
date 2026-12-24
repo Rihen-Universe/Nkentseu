@@ -23,6 +23,9 @@ même table. Les usages écrits entre-temps sont renommés comme les anciens.
 | `nk_syntax_check.py` | `clang -fsyntax-only` sur les unités d'un dossier : erreurs et avertissements comptés (règle : zéro). |
 | `nk_same_objects.py` | Banc d'équivalence : chaque unité compilée en objet (sans débogage) avant et après un changement de documentation ou de mise en forme ; les objets doivent être identiques octet pour octet. |
 | `file_table.tsv`, `nk_rename_files.py` | Les noms de FICHIERS : `git mv` de chaque ligne et correction de toutes les mentions de son chemin (`#include`, `.jenga`, scripts, documents) ; `check` liste ce qui cite encore un ancien chemin. Un en-tête inclus hors des modules finis peut garder un renvoi à l'ancien nom (colonne `alias`). |
+| `nk_doc_format.py` | Le FORMAT de la documentation (règle de Rodolf du 25/11) : `check` contrôle, au-dessus de chaque symbole public, un bloc `/** @brief ... */`, un `@param` par paramètre nommé, et un `@return` pour chaque fonction qui rend une valeur. Il rend 1 s'il manque quelque chose et sert de garde à la fusion. `skeleton` réécrit les blocs fautifs et ajoute les balises qui manquent avec le texte `À ÉCRIRE`, que `check` refuse : le texte s'écrit à la main. |
+| `nk_author.py` | L'AUTEUR, partout (règle de Rodolf du 24/12) : `nk_author.py <racine> --module <M> [--check]` ramène chaque ligne d'auteur des fichiers maison du module (et de ses exemples sous `Docs/exemples/`) à « TEUGUIA TADJUIDJE Rodolf Séderis », en gardant la forme de la ligne et sa suite (licence), et ajoute `// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen` (`#` en Python, jenga, shell) en tête des fichiers qui n'en ont pas. Jamais le code tiers (dossiers sdk/, external/, vendor/, third_party/..., licence étrangère, autre auteur) ; un fichier qui n'est pas en UTF-8 valide est refusé (code 1). La ligne ajoutée décale les numéros de ligne : un objet qui garde `__LINE__` (assertions des tests) change, sans autre différence. Banc : `banc_nk_author.py` (18 cas). |
+| `nk_enum_values.py` | Les VALEURS d'énumération à la convention (CONVENTIONS_CODE.md § 5.1, rappel de Rodolf du 24/12) : `NK_<Type sans Nk>_<Mots en Upper_Snake>`, même dans une `enum class`, sigles dans leur écriture (OpenGL, DX11, IK, UI, GPU). `nk_enum_values.py <racine> --module <M> [--db ... --db-root ...] [--header-include dir]` lit les constantes par le compilateur et écrit `tables/rename_<M>_enum.tsv` (second passage de nk_rename, appelants compris) ; `--check` rend 0 seulement si toutes les valeurs du module suivent la règle : c'est une condition de fusion. Le préfixe d'origine est retiré (`NK_`, le nom du type, un préfixe commun comme `MB_` : noté dans la ligne) ; une énumération enveloppée (`struct NkEventType { enum Value }`) prend le nom de sa structure ; une valeur écrite dans une chaîne du module est notée (la chaîne ne change pas : le format écrit reste lisible). Banc : `banc_nk_enum_values.py` (56 contrôles). |
 | `tables/` | Une table par module pour les agents qui travaillent en parallèle (`rename_<Module>.tsv`, `files_<Module>.tsv`), passée par `--table` ; aucun conflit de fusion sur la table commune. |
 | `french_words.txt` | Les mots français déjà repérés dans des noms ; se complète module par module. |
 | `nk_clang.py`, `nk_compile_db.py` | Accès au compilateur (libclang) et à la base de compilation de Jenga. |
@@ -90,3 +93,17 @@ la référence sous l'ancien. Un en-tête opt-in qui inclut un module non décla
 `class`, `struct`, `union`, `enum`, `enumerator`, `function`, `method`, `field`, `variable`, `local`, `parameter`,
 `typedef`, `macro`, `namespace` : résolus par le compilateur. `token` : un jeton remplacé tel quel dans sa portée,
 sans le compilateur (par exemple le nom d'un cas de banc passé à la macro `TEST_CASE`).
+
+## Piège : `--module` ne voit pas les appelants (24/12/2026)
+
+`--module <Module>` limite le renommage aux fichiers de ce module : les appelants situés dans d'autres modules
+(NKImage, NKRenderer, Applications, Tools...) gardent l'ancien nom. Pour un module dont les noms sont utilisés
+ailleurs, lancer `apply` SANS `--module` (en un seul passage : si l'en-tête est déjà renommé, le compilateur ne
+résout plus l'ancien nom chez les appelants). Dans ce cas :
+
+1. mettre une portée VIDE (colonne « portée ») aux noms publics déclarés dans un en-tête : une portée donnée au
+   fichier de la déclaration exclut les appelants ; les locales, paramètres et noms d'espace anonyme gardent leur fichier ;
+2. l'outil rejoue alors TOUTE la table et touche des fichiers d'autres modules (lignes qui ne sont pas les vôtres) :
+   relire `git status`, remettre ces fichiers (`git checkout -- <fichier>`) avant de commiter ;
+3. les champs lus par accès (`p.valeurs`) dans un fichier qui ne se compile pas (en-tête de sous-module absent) restent
+   « non résolus » : les chercher par `grep` et les corriger à la main, puis le noter dans l'ETAT.

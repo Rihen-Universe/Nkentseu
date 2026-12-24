@@ -26,12 +26,12 @@ namespace nkentseu {
 		namespace {
 			using Code = NkWebSocketOpcode;
 			using Lu = NkWebSocketReadResult;
-			using Fin = NkWebSocketCloseCode;
+			using End = NkWebSocketCloseCode;
 
 			/// La charge la plus longue d'une trame de contrôle, RFC 6455 § 5.5.
-			constexpr usize kControleMax = 125u;
+			constexpr usize kControlMax = 125u;
 
-			bool EstControle(uint8 code) {
+			bool IsControl(uint8 code) {
 				return (code & 0x08u) != 0u;
 			}
 
@@ -41,149 +41,149 @@ namespace nkentseu {
 			}
 
 			/// Les codes qu'un pair a le droit d'écrire dans une trame (1005, 1006 et 1015 ne circulent jamais).
-			bool CodeDeFermetureAdmis(uint16 code) {
+			bool IsCloseCodeAllowed(uint16 code) {
 				return (code >= 1000u && code <= 1003u) || (code >= 1007u && code <= 1011u) || (code >= 3000u && code <= 4999u);
 			}
 
-			bool EstEspace(char c) {
+			bool IsSpace(char c) {
 				return c == ' ' || c == '\t';
 			}
 		} // namespace
 
-		void NkWebSocketAppendFrame(NkVector<uint8> &sortie, NkWebSocketOpcode code, const void *donnees, usize taille, const uint8 *masque) {
-			uint8 entete[14];
+		void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code, const void *data, usize size, const uint8 *masque) {
+			uint8 header[14];
 			usize n = 0u;
-			entete[n++] = static_cast<uint8>(0x80u | static_cast<uint8>(code));
+			header[n++] = static_cast<uint8>(0x80u | static_cast<uint8>(code));
 			const uint8 bitMasque = masque != nullptr ? 0x80u : 0x00u;
-			if (taille < 126u) {
-				entete[n++] = static_cast<uint8>(bitMasque | taille);
-			} else if (taille <= 0xFFFFu) {
-				entete[n++] = static_cast<uint8>(bitMasque | 126u);
-				entete[n++] = static_cast<uint8>(taille >> 8);
-				entete[n++] = static_cast<uint8>(taille & 0xFFu);
+			if (size < 126u) {
+				header[n++] = static_cast<uint8>(bitMasque | size);
+			} else if (size <= 0xFFFFu) {
+				header[n++] = static_cast<uint8>(bitMasque | 126u);
+				header[n++] = static_cast<uint8>(size >> 8);
+				header[n++] = static_cast<uint8>(size & 0xFFu);
 			} else {
-				entete[n++] = static_cast<uint8>(bitMasque | 127u);
+				header[n++] = static_cast<uint8>(bitMasque | 127u);
 				for (int32 i = 7; i >= 0; --i) {
-					entete[n++] = static_cast<uint8>((static_cast<uint64>(taille) >> (i * 8)) & 0xFFu);
+					header[n++] = static_cast<uint8>((static_cast<uint64>(size) >> (i * 8)) & 0xFFu);
 				}
 			}
 			for (usize i = 0u; masque != nullptr && i < 4u; ++i) {
-				entete[n++] = masque[i];
+				header[n++] = masque[i];
 			}
-			const usize debut = sortie.Size();
-			const usize total = debut + n + taille;
-			if (total > sortie.Capacity()) {
+			const usize start = output.Size();
+			const usize total = start + n + size;
+			if (total > output.Capacity()) {
 				// Reserve prend la taille exacte : sans doubler, une longue file se recopierait à chaque trame.
-				const usize double_ = sortie.Capacity() * 2u;
-				sortie.Reserve(total > double_ ? total : double_);
+				const usize double_ = output.Capacity() * 2u;
+				output.Reserve(total > double_ ? total : double_);
 			}
-			sortie.Resize(total);
-			uint8 *ou = sortie.Data() + debut;
-			memory::NkCopy(ou, entete, n);
-			if (taille == 0u) {
+			output.Resize(total);
+			uint8 *ou = output.Data() + start;
+			memory::NkCopy(ou, header, n);
+			if (size == 0u) {
 				return;
 			}
 			ou += n;
-			const uint8 *octets = static_cast<const uint8 *>(donnees);
+			const uint8 *octets = static_cast<const uint8 *>(data);
 			if (masque == nullptr) {
-				memory::NkCopy(ou, octets, taille);
+				memory::NkCopy(ou, octets, size);
 				return;
 			}
-			for (usize i = 0u; i < taille; ++i) {
+			for (usize i = 0u; i < size; ++i) {
 				ou[i] = static_cast<uint8>(octets[i] ^ masque[i & 3u]);
 			}
 		}
 
-		void NkWebSocketClosePayload(uint16 code, const NkString &phrase, NkVector<uint8> &sortie) {
-			sortie.Clear();
-			sortie.PushBack(static_cast<uint8>(code >> 8));
-			sortie.PushBack(static_cast<uint8>(code & 0xFFu));
+		void NkWebSocketClosePayload(uint16 code, const NkString &phrase, NkVector<uint8> &output) {
+			output.Clear();
+			output.PushBack(static_cast<uint8>(code >> 8));
+			output.PushBack(static_cast<uint8>(code & 0xFFu));
 			usize n = phrase.Length();
-			if (n > kControleMax - 2u) {
-				n = kControleMax - 2u;
+			if (n > kControlMax - 2u) {
+				n = kControlMax - 2u;
 				// Un octet 10xxxxxx continue un caractère : on recule jusqu'à son début.
 				while (n > 0u && (static_cast<uint8>(phrase[n]) & 0xC0u) == 0x80u) {
 					--n;
 				}
 			}
 			for (usize i = 0u; i < n; ++i) {
-				sortie.PushBack(static_cast<uint8>(phrase[i]));
+				output.PushBack(static_cast<uint8>(phrase[i]));
 			}
 		}
 
-		bool NkWebSocketTextIsValid(const NkString &texte) {
+		bool NkWebSocketTextIsValid(const NkString &text) {
 			// NkIsValid lit jusqu'à trois octets après le dernier caractère : le zéro final de NkString l'arrête avant. Ne pas
 			// lui donner un tampon qui n'en a pas.
-			return encoding::utf8::NkIsValid(texte.CStr(), texte.Length());
+			return encoding::utf8::NkIsValid(text.CStr(), text.Length());
 		}
 
-		NkString NkWebSocketAcceptKey(const NkString &cle) {
-			const NkString reunie = cle + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+		NkString NkWebSocketAcceptKey(const NkString &key) {
+			const NkString reunie = key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 			uint8 empreinte[20] = {};
 			string::NkHashSHA1(NkStringView(reunie.CStr(), reunie.Length()), empreinte);
 			return encoding::base64::NkEncode(empreinte, sizeof(empreinte));
 		}
 
-		NkString NkHttpHeaderValue(const NkString &requete, const char *nom, uint32 *combien) {
-			NkString valeur;
+		NkString NkHttpHeaderValue(const NkString &requete, const char *name, uint32 *combien) {
+			NkString value;
 			uint32 trouves = 0u;
-			const NkStringView cherche(nom != nullptr ? nom : "");
-			usize debut = 0u;
-			while (debut < requete.Length() && !cherche.Empty()) {
-				usize fin = debut;
-				while (fin < requete.Length() && requete[fin] != '\n') {
-					++fin;
+			const NkStringView cherche(name != nullptr ? name : "");
+			usize start = 0u;
+			while (start < requete.Length() && !cherche.Empty()) {
+				usize end = start;
+				while (end < requete.Length() && requete[end] != '\n') {
+					++end;
 				}
-				usize bout = fin;
-				while (bout > debut && (requete[bout - 1u] == '\r' || EstEspace(requete[bout - 1u]))) {
+				usize bout = end;
+				while (bout > start && (requete[bout - 1u] == '\r' || IsSpace(requete[bout - 1u]))) {
 					--bout;
 				}
-				const usize apres = debut + cherche.Length();
-				if (apres < bout && requete[apres] == ':' && NkStringView(requete.CStr() + debut, cherche.Length()).EqualsIgnoreCase(cherche)) {
+				const usize after = start + cherche.Length();
+				if (after < bout && requete[after] == ':' && NkStringView(requete.CStr() + start, cherche.Length()).EqualsIgnoreCase(cherche)) {
 					++trouves;
 					if (trouves == 1u) {
-						usize i = apres + 1u;
-						while (i < bout && EstEspace(requete[i])) {
+						usize i = after + 1u;
+						while (i < bout && IsSpace(requete[i])) {
 							++i;
 						}
-						valeur = NkString(requete.CStr() + i, bout - i);
+						value = NkString(requete.CStr() + i, bout - i);
 					}
 				}
-				debut = fin + 1u;
+				start = end + 1u;
 			}
 			if (combien != nullptr) {
 				*combien = trouves;
 			}
-			return valeur;
+			return value;
 		}
 
 		bool NkHttpListContains(const NkString &liste, const char *mot) {
 			const NkStringView cherche(mot != nullptr ? mot : "");
 			usize i = 0u;
 			while (i < liste.Length()) {
-				while (i < liste.Length() && (liste[i] == ',' || EstEspace(liste[i]))) {
+				while (i < liste.Length() && (liste[i] == ',' || IsSpace(liste[i]))) {
 					++i;
 				}
-				usize fin = i;
-				while (fin < liste.Length() && liste[fin] != ',') {
-					++fin;
+				usize end = i;
+				while (end < liste.Length() && liste[end] != ',') {
+					++end;
 				}
-				usize bout = fin;
-				while (bout > i && EstEspace(liste[bout - 1u])) {
+				usize bout = end;
+				while (bout > i && IsSpace(liste[bout - 1u])) {
 					--bout;
 				}
 				if (bout > i && NkStringView(liste.CStr() + i, bout - i).EqualsIgnoreCase(cherche)) {
 					return true;
 				}
-				i = fin;
+				i = end;
 			}
 			return false;
 		}
 
 		// ── NkWebSocketReader ──
 
-		void NkWebSocketReader::Reset(bool trames_masquees, uint32 octetsMax) {
-			mMasked = trames_masquees;
+		void NkWebSocketReader::Reset(bool masked_frames, uint32 octetsMax) {
+			mMasked = masked_frames;
 			mMaxBytes = octetsMax;
 			mHeaderSize = 0u;
 			mHeaderNeeded = 2u;
@@ -214,49 +214,49 @@ namespace nkentseu {
 				mCode = static_cast<uint8>(b0 & 0x0Fu);
 				const bool masquee = (b1 & 0x80u) != 0u;
 				if ((b0 & 0x70u) != 0u) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : bits réservés");
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : bits réservés");
 				}
 				if (!CodeConnu(mCode)) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : code inconnu");
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : code inconnu");
 				}
 				if (masquee != mMasked) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error, mMasked ? "trame non masquée" : "trame masquée par un serveur");
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, mMasked ? "trame non masquée" : "trame masquée par un serveur");
 				}
-				if (EstControle(mCode) && (!mFinal || court > kControleMax)) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error, "trame de contrôle coupée en morceaux ou trop longue");
+				if (IsControl(mCode) && (!mFinal || court > kControlMax)) {
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame de contrôle coupée en morceaux ou trop longue");
 				}
-				if (!EstControle(mCode) && (mCode == 0u) != mMessageOpen) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error,
+				if (!IsControl(mCode) && (mCode == 0u) != mMessageOpen) {
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
 								  mMessageOpen ? "nouveau message avant la fin du précédent" : "suite de message sans début");
 				}
-				const uint32 longueur = court == 126u ? 2u : (court == 127u ? 8u : 0u);
-				mHeaderNeeded = 2u + longueur + (masquee ? 4u : 0u);
+				const uint32 length = court == 126u ? 2u : (court == 127u ? 8u : 0u);
+				mHeaderNeeded = 2u + length + (masquee ? 4u : 0u);
 				if (mHeaderNeeded > 2u) {
 					return true;
 				}
 			}
-			uint64 taille = court;
+			uint64 size = court;
 			uint32 i = 2u;
 			if (court >= 126u) {
-				const uint32 fin = court == 126u ? 4u : 10u;
-				for (taille = 0u; i < fin; ++i) {
-					taille = (taille << 8) | mHeader[i];
+				const uint32 end = court == 126u ? 4u : 10u;
+				for (size = 0u; i < end; ++i) {
+					size = (size << 8) | mHeader[i];
 				}
 				// RFC 6455 § 5.2 : la forme la plus courte est obligatoire.
-				if (taille < (court == 126u ? 126u : 0x10000u)) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : longueur écrite trop long");
+				if (size < (court == 126u ? 126u : 0x10000u)) {
+					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "trame mal formée : longueur écrite trop long");
 				}
 			}
 			if (mMasked) {
 				memory::NkCopy(mMask, mHeader + i, 4u);
 			}
-			if (!EstControle(mCode)) {
+			if (!IsControl(mCode)) {
 				if (mCode != 0u) {
 					mMessage.Clear();
 				}
 				// Refusé ICI, à la lecture de la longueur annoncée : la charge n'entre jamais en mémoire.
-				if (taille > mMaxBytes || mMessage.Length() + taille > mMaxBytes) {
-					return Refuse(Fin::NK_WebSocketCloseCode_Too_Big, "message trop long");
+				if (size > mMaxBytes || mMessage.Length() + size > mMaxBytes) {
+					return Refuse(End::NK_WebSocketCloseCode_Too_Big, "message trop long");
 				}
 				if (mCode != 0u) {
 					mMessageCode = mCode;
@@ -265,7 +265,7 @@ namespace nkentseu {
 			} else {
 				mControlSize = 0u;
 			}
-			mPayloadSize = taille;
+			mPayloadSize = size;
 			mPayloadRead = 0u;
 			mInPayload = true;
 			return true;
@@ -274,17 +274,17 @@ namespace nkentseu {
 		NkWebSocketReadResult NkWebSocketReader::FinishClose() {
 			mCloseText.Clear();
 			if (mControlSize == 0u) {
-				mCloseCode = static_cast<uint16>(Fin::NK_WebSocketCloseCode_No_Status);
+				mCloseCode = static_cast<uint16>(End::NK_WebSocketCloseCode_No_Status);
 				return Lu::NK_WebSocketReadResult_Close;
 			}
 			mCloseCode = mControlSize >= 2u ? static_cast<uint16>((mControl[0] << 8) | mControl[1]) : 0u;
-			if (!CodeDeFermetureAdmis(mCloseCode)) {
-				(void)Refuse(Fin::NK_WebSocketCloseCode_Protocol_Error, "fermeture mal formée");
+			if (!IsCloseCodeAllowed(mCloseCode)) {
+				(void)Refuse(End::NK_WebSocketCloseCode_Protocol_Error, "fermeture mal formée");
 				return Lu::NK_WebSocketReadResult_Refused;
 			}
 			mCloseText = NkString(reinterpret_cast<const char *>(mControl) + 2, mControlSize - 2u);
 			if (!NkWebSocketTextIsValid(mCloseText)) {
-				(void)Refuse(Fin::NK_WebSocketCloseCode_Invalid_Text, "texte invalide dans une fermeture");
+				(void)Refuse(End::NK_WebSocketCloseCode_Invalid_Text, "texte invalide dans une fermeture");
 				return Lu::NK_WebSocketReadResult_Refused;
 			}
 			return Lu::NK_WebSocketReadResult_Close;
@@ -309,19 +309,19 @@ namespace nkentseu {
 			}
 			mMessageOpen = false;
 			if (!Binary() && !NkWebSocketTextIsValid(mMessage)) {
-				(void)Refuse(Fin::NK_WebSocketCloseCode_Invalid_Text, "texte invalide (pas de l'UTF-8)");
+				(void)Refuse(End::NK_WebSocketCloseCode_Invalid_Text, "texte invalide (pas de l'UTF-8)");
 				return Lu::NK_WebSocketReadResult_Refused;
 			}
 			return Lu::NK_WebSocketReadResult_Message;
 		}
 
-		usize NkWebSocketReader::Read(const uint8 *octets, usize taille, NkWebSocketReadResult &resultat) {
-			resultat = Lu::NK_WebSocketReadResult_Need_More;
+		usize NkWebSocketReader::Read(const uint8 *octets, usize size, NkWebSocketReadResult &result) {
+			result = Lu::NK_WebSocketReadResult_Need_More;
 			usize i = 0u;
-			while (i < taille && resultat == Lu::NK_WebSocketReadResult_Need_More) {
+			while (i < size && result == Lu::NK_WebSocketReadResult_Need_More) {
 				if (mRefusalCode != 0u) {
-					resultat = Lu::NK_WebSocketReadResult_Refused;
-					return taille;
+					result = Lu::NK_WebSocketReadResult_Refused;
+					return size;
 				}
 				if (!mInPayload) {
 					mHeader[mHeaderSize++] = octets[i++];
@@ -329,29 +329,29 @@ namespace nkentseu {
 						continue;
 					}
 					if (!ReadHeader()) {
-						resultat = Lu::NK_WebSocketReadResult_Refused;
+						result = Lu::NK_WebSocketReadResult_Refused;
 					} else if (mInPayload && mPayloadSize == 0u) {
-						resultat = FinishFrame();
+						result = FinishFrame();
 					}
 					continue;
 				}
-				uint8 clair[512];
-				const uint64 reste = mPayloadSize - mPayloadRead;
-				usize n = taille - i < sizeof(clair) ? taille - i : sizeof(clair);
-				n = static_cast<uint64>(n) < reste ? n : static_cast<usize>(reste);
+				uint8 clear[512];
+				const uint64 rest = mPayloadSize - mPayloadRead;
+				usize n = size - i < sizeof(clear) ? size - i : sizeof(clear);
+				n = static_cast<uint64>(n) < rest ? n : static_cast<usize>(rest);
 				for (usize k = 0u; k < n; ++k) {
-					clair[k] = mMasked ? static_cast<uint8>(octets[i + k] ^ mMask[(mPayloadRead + k) & 3u]) : octets[i + k];
+					clear[k] = mMasked ? static_cast<uint8>(octets[i + k] ^ mMask[(mPayloadRead + k) & 3u]) : octets[i + k];
 				}
-				if (EstControle(mCode)) {
-					memory::NkCopy(mControl + mControlSize, clair, n);
+				if (IsControl(mCode)) {
+					memory::NkCopy(mControl + mControlSize, clear, n);
 					mControlSize += static_cast<uint32>(n);
 				} else {
-					mMessage.Append(reinterpret_cast<const char *>(clair), n);
+					mMessage.Append(reinterpret_cast<const char *>(clear), n);
 				}
 				mPayloadRead += n;
 				i += n;
 				if (mPayloadRead == mPayloadSize) {
-					resultat = FinishFrame();
+					result = FinishFrame();
 				}
 			}
 			return i;

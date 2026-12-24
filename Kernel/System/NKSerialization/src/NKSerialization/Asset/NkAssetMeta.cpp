@@ -35,7 +35,7 @@ namespace nkentseu {
 		constexpr const char *NK_META_FORMAT = "nkentseu.meta";
 		constexpr nk_uint32 NK_META_VERSION = 1u;
 
-		nk_uint64 Melanger(nk_uint64 x) noexcept {
+		nk_uint64 Mix(nk_uint64 x) noexcept {
 			// splitmix64 : chaque bit de l'entree touche chaque bit de la sortie.
 			x += 0x9E3779B97F4A7C15ULL;
 			x = (x ^ (x >> 30u)) * 0xBF58476D1CE4E5B9ULL;
@@ -46,7 +46,7 @@ namespace nkentseu {
 		NkString Hex64(nk_uint64 v) {
 			return NkString::Fmtf("%016llx", static_cast<unsigned long long>(v));
 		}
-		nk_uint64 LireHex64(const NkString &s) {
+		nk_uint64 ReadHex64(const NkString &s) {
 			nk_uint64 v = 0u;
 			for (nk_size i = 0; i < s.Length(); ++i) {
 				const char c = s.CStr()[i];
@@ -69,8 +69,8 @@ namespace nkentseu {
 		/// « File » pour le reste (une image, un son, un source...).
 		NkString NatureDe(const char *file) {
 			const char *point = file != nullptr ? std::strrchr(file, '.') : nullptr;
-			const char *barre = file != nullptr ? std::strrchr(file, '/') : nullptr;
-			if (point == nullptr || (barre != nullptr && point < barre)) {
+			const char *bar = file != nullptr ? std::strrchr(file, '/') : nullptr;
+			if (point == nullptr || (bar != nullptr && point < bar)) {
 				return NkString("File");
 			}
 			const NkAssetType t = NkAssetTypeFromExtension(point);
@@ -81,19 +81,19 @@ namespace nkentseu {
 					const char *ext;
 					const char *nature;
 			};
-			static const E connues[] = {{".png", "Image"},	   {".jpg", "Image"},	  {".jpeg", "Image"}, {".bmp", "Image"},
+			static const E known[] = {{".png", "Image"},	   {".jpg", "Image"},	  {".jpeg", "Image"}, {".bmp", "Image"},
 										{".tga", "Image"},	   {".wav", "Sound"},	  {".ogg", "Sound"},  {".mp3", "Sound"},
 										{".ttf", "Font"},	   {".otf", "Font"},	  {".cpp", "SourceCpp"}, {".h", "SourceCpp"},
 										{".hpp", "SourceCpp"}, {".json", "Data"},	  {".txt", "Text"}};
-			for (const E &e : connues) {
+			for (const E &e : known) {
 				const char *a = point;
 				const char *b = e.ext;
-				bool egal = true;
+				bool equal = true;
 				for (; *a != '\0' && *b != '\0'; ++a, ++b) {
 					const char ca = (*a >= 'A' && *a <= 'Z') ? static_cast<char>(*a - 'A' + 'a') : *a;
-					egal = egal && ca == *b;
+					equal = equal && ca == *b;
 				}
-				if (egal && *a == '\0' && *b == '\0') {
+				if (equal && *a == '\0' && *b == '\0') {
 					return NkString(e.nature);
 				}
 			}
@@ -153,12 +153,12 @@ namespace nkentseu {
 		if (file == nullptr || !NkFile::Exists(file)) {
 			return 0u;
 		}
-		const nk_uint64 taille = static_cast<nk_uint64>(NkFile::GetFileSize(file));
+		const nk_uint64 size = static_cast<nk_uint64>(NkFile::GetFileSize(file));
 		const nk_uint64 date = static_cast<nk_uint64>(NkFileSystem::GetLastWriteTime(file));
 		// FNV-1a 64 sur les 16 octets (taille, date).
 		nk_uint64 h = 14695981039346656037ULL;
-		const nk_uint64 mots[2] = {taille, date};
-		for (nk_uint64 m : mots) {
+		const nk_uint64 words[2] = {size, date};
+		for (nk_uint64 m : words) {
 			for (int k = 0; k < 8; ++k) {
 				h = (h ^ ((m >> (8 * k)) & 0xFFu)) * 1099511628211ULL;
 			}
@@ -167,19 +167,19 @@ namespace nkentseu {
 	}
 
 	NkAssetId NkAssetMetaIO::GenerateUnique() {
-		static nk_uint64 compteur = 0u;
-		++compteur;
-		const nk_uint64 haute = static_cast<nk_uint64>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
-		const nk_uint64 murale = static_cast<nk_uint64>(std::chrono::system_clock::now().time_since_epoch().count());
+		static nk_uint64 counter = 0u;
+		++counter;
+		const nk_uint64 high = static_cast<nk_uint64>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+		const nk_uint64 wall = static_cast<nk_uint64>(std::chrono::system_clock::now().time_since_epoch().count());
 #if defined(_WIN32)
-		const nk_uint64 processus = static_cast<nk_uint64>(_getpid());
+		const nk_uint64 process = static_cast<nk_uint64>(_getpid());
 #else
-		const nk_uint64 processus = static_cast<nk_uint64>(getpid());
+		const nk_uint64 process = static_cast<nk_uint64>(getpid());
 #endif
-		const nk_uint64 adresse = static_cast<nk_uint64>(reinterpret_cast<nk_size>(&compteur));
+		const nk_uint64 address = static_cast<nk_uint64>(reinterpret_cast<nk_size>(&counter));
 		NkAssetId id;
-		id.lo = Melanger(haute ^ Melanger(compteur) ^ (processus << 32u));
-		id.hi = Melanger(murale ^ Melanger(adresse) ^ Melanger(id.lo) ^ compteur);
+		id.lo = Mix(high ^ Mix(counter) ^ (process << 32u));
+		id.hi = Mix(wall ^ Mix(address) ^ Mix(id.lo) ^ counter);
 		if (id.lo == 0u && id.hi == 0u) {
 			id.lo = 1u;
 		}
@@ -192,14 +192,14 @@ namespace nkentseu {
 		a.SetUInt32("version", NK_META_VERSION);
 		a.SetString("guid", meta.guid.ToString().View());
 		a.SetString("nature", meta.nature.View());
-		NkVector<NkArchive> reglages;
+		NkVector<NkArchive> settings;
 		for (nk_size i = 0; i < meta.importSettings.Size(); ++i) {
 			NkArchive r;
 			r.SetString("cle", meta.importSettings[i].key.View());
 			r.SetString("valeur", meta.importSettings[i].value.View());
-			reglages.PushBack(r);
+			settings.PushBack(r);
 		}
-		a.SetObjectArray("import", reglages);
+		a.SetObjectArray("import", settings);
 		NkArchive script;
 		NkVector<NkArchive> classes;
 		for (nk_size i = 0; i < meta.scriptClasses.Size(); ++i) {
@@ -208,23 +208,23 @@ namespace nkentseu {
 			classes.PushBack(c);
 		}
 		script.SetObjectArray("classes", classes);
-		NkVector<NkArchive> champs;
+		NkVector<NkArchive> fields;
 		for (nk_size i = 0; i < meta.scriptFields.Size(); ++i) {
 			NkArchive c;
 			c.SetString("classe", meta.scriptFields[i].className.View());
 			c.SetString("nom", meta.scriptFields[i].name.View());
 			c.SetString("type", meta.scriptFields[i].type.View());
-			champs.PushBack(c);
+			fields.PushBack(c);
 		}
-		script.SetObjectArray("champs", champs);
+		script.SetObjectArray("champs", fields);
 		a.SetObject("script", script);
 		a.SetString("empreinte", Hex64(meta.sourceFingerprint).View());
 		a.SetString("vignette", Hex64(meta.thumbnailFingerprint).View());
 		a.SetString("chemin", meta.lastPath.View());
-		NkString texte;
-		NkJSONWriter::WriteArchive(a, texte, true, 2);
-		texte += "\n";
-		return texte;
+		NkString text;
+		NkJSONWriter::WriteArchive(a, text, true, 2);
+		text += "\n";
+		return text;
 	}
 
 	bool NkAssetMetaIO::FromText(const char *text, NkAssetMeta &meta, NkString *error) {
@@ -255,12 +255,12 @@ namespace nkentseu {
 			return false;
 		}
 		(void)a.GetString("nature", meta.nature);
-		NkVector<NkArchive> reglages;
-		if (a.GetObjectArray("import", reglages)) {
-			for (nk_size i = 0; i < reglages.Size(); ++i) {
+		NkVector<NkArchive> settings;
+		if (a.GetObjectArray("import", settings)) {
+			for (nk_size i = 0; i < settings.Size(); ++i) {
 				NkAssetMetaSetting s;
-				(void)reglages[i].GetString("cle", s.key);
-				(void)reglages[i].GetString("valeur", s.value);
+				(void)settings[i].GetString("cle", s.key);
+				(void)settings[i].GetString("valeur", s.value);
 				meta.importSettings.PushBack(s);
 			}
 		}
@@ -269,27 +269,27 @@ namespace nkentseu {
 			NkVector<NkArchive> classes;
 			if (script.GetObjectArray("classes", classes)) {
 				for (nk_size i = 0; i < classes.Size(); ++i) {
-					NkString nom;
-					(void)classes[i].GetString("nom", nom);
-					meta.scriptClasses.PushBack(nom);
+					NkString name;
+					(void)classes[i].GetString("nom", name);
+					meta.scriptClasses.PushBack(name);
 				}
 			}
-			NkVector<NkArchive> champs;
-			if (script.GetObjectArray("champs", champs)) {
-				for (nk_size i = 0; i < champs.Size(); ++i) {
+			NkVector<NkArchive> fields;
+			if (script.GetObjectArray("champs", fields)) {
+				for (nk_size i = 0; i < fields.Size(); ++i) {
 					NkAssetMetaField f;
-					(void)champs[i].GetString("classe", f.className);
-					(void)champs[i].GetString("nom", f.name);
-					(void)champs[i].GetString("type", f.type);
+					(void)fields[i].GetString("classe", f.className);
+					(void)fields[i].GetString("nom", f.name);
+					(void)fields[i].GetString("type", f.type);
 					meta.scriptFields.PushBack(f);
 				}
 			}
 		}
-		NkString empreinte, vignette;
-		(void)a.GetString("empreinte", empreinte);
-		(void)a.GetString("vignette", vignette);
-		meta.sourceFingerprint = LireHex64(empreinte);
-		meta.thumbnailFingerprint = LireHex64(vignette);
+		NkString fingerprint, thumbnail;
+		(void)a.GetString("empreinte", fingerprint);
+		(void)a.GetString("vignette", thumbnail);
+		meta.sourceFingerprint = ReadHex64(fingerprint);
+		meta.thumbnailFingerprint = ReadHex64(thumbnail);
 		(void)a.GetString("chemin", meta.lastPath);
 		return true;
 	}
@@ -308,11 +308,11 @@ namespace nkentseu {
 		if (metaPath == nullptr) {
 			return false;
 		}
-		const NkString texte = ToText(meta);
-		if (NkFile::Exists(metaPath) && NkFile::ReadAllText(metaPath) == texte) {
+		const NkString text = ToText(meta);
+		if (NkFile::Exists(metaPath) && NkFile::ReadAllText(metaPath) == text) {
 			return true;
 		}
-		return NkFile::WriteAllText(metaPath, texte.CStr());
+		return NkFile::WriteAllText(metaPath, text.CStr());
 	}
 
 	bool NkAssetMetaIO::Ensure(const char *file, NkAssetMeta &meta, bool *created) {
@@ -322,8 +322,8 @@ namespace nkentseu {
 		if (file == nullptr || IsMetaPath(file)) {
 			return false;
 		}
-		const NkString chemin = PathFor(file);
-		if (Read(chemin.CStr(), meta)) {
+		const NkString path = PathFor(file);
+		if (Read(path.CStr(), meta)) {
 			return true;
 		}
 		meta = NkAssetMeta();
@@ -333,7 +333,7 @@ namespace nkentseu {
 		if (created != nullptr) {
 			*created = true;
 		}
-		return Write(chemin.CStr(), meta);
+		return Write(path.CStr(), meta);
 	}
 
 	bool NkAssetMetaIO::Reidentify(const char *metaPath) {

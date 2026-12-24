@@ -80,93 +80,119 @@ namespace nkentseu {
 			// Toutes sont constexpr et noexcept pour performance et sécurité.
 			// Surcharge int64/float64 pour flexibilité d'usage.
 
-			/// Crée une durée depuis un nombre de nanosecondes.
-			/// @param ns Valeur en nanosecondes
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre de nanosecondes.
+			 * @param ns Valeur en nanosecondes
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromNanoseconds(int64 ns) noexcept {
 				return NkDuration(ns);
 			}
 
-			/// Crée une durée depuis un nombre de microsecondes (version entière).
-			/// @param us Valeur en microsecondes
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre de microsecondes (version entière).
+			 * @param us Valeur en microsecondes
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromMicroseconds(int64 us) noexcept {
 				return NkDuration(us * time::NS_PER_MICROSECOND);
 			}
 
-			/// Crée une durée depuis un nombre de microsecondes (version flottante).
-			/// @param us Valeur en microsecondes (peut avoir une partie décimale)
-			/// @return Nouvelle instance NkDuration (tronquée en int64)
+			/**
+			 * @brief Crée une durée depuis un nombre de microsecondes (version flottante).
+			 * @param us Valeur en microsecondes (peut avoir une partie décimale)
+			 * @return Nouvelle instance NkDuration (tronquée en int64)
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromMicroseconds(float64 us) noexcept {
 				return NkDuration(static_cast<int64>(us * static_cast<float64>(time::NS_PER_MICROSECOND)));
 			}
 
-			/// Crée une durée depuis un nombre de millisecondes (version entière).
-			/// @param ms Valeur en millisecondes
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre de millisecondes (version entière).
+			 * @param ms Valeur en millisecondes
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromMilliseconds(int64 ms) noexcept {
 				return NkDuration(ms * time::NS_PER_MILLISECOND);
 			}
 
-			/// Crée une durée depuis un nombre de millisecondes (version flottante).
-			/// @param ms Valeur en millisecondes (peut avoir une partie décimale)
-			/// @return Nouvelle instance NkDuration (tronquée en int64)
+			/**
+			 * @brief Crée une durée depuis un nombre de millisecondes (version flottante).
+			 * @param ms Valeur en millisecondes (peut avoir une partie décimale)
+			 * @return Nouvelle instance NkDuration (tronquée en int64)
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromMilliseconds(float64 ms) noexcept {
 				return NkDuration(static_cast<int64>(ms * static_cast<float64>(time::NS_PER_MILLISECOND)));
 			}
 
-			/// Crée une durée depuis un nombre de secondes (version entière).
-			/// @param s Valeur en secondes
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre de secondes (version entière).
+			 * @param s Valeur en secondes
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromSeconds(int64 s) noexcept {
 				return NkDuration(s * time::NS_PER_SECOND);
 			}
 
-			/// Crée une durée depuis un nombre de secondes (version flottante).
-			/// @param s Valeur en secondes (peut avoir une partie décimale)
-			/// @return Nouvelle instance NkDuration (tronquée en int64)
+			/**
+			 * @brief Crée une durée depuis un nombre de secondes (version flottante).
+			 * @param s Valeur en secondes (peut avoir une partie décimale)
+			 * @return Nouvelle instance NkDuration (tronquée en int64)
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromSeconds(float64 s) noexcept {
 				return NkDuration(static_cast<int64>(s * static_cast<float64>(time::NS_PER_SECOND)));
 			}
 
-			/// Crée une durée depuis un nombre de minutes (version entière).
-			/// @param m Valeur en minutes
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre de minutes (version entière).
+			 * @param m Valeur en minutes
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromMinutes(int64 m) noexcept {
 				return NkDuration(m * time::NS_PER_MINUTE);
 			}
 
-			/// Crée une durée depuis un nombre de minutes (version flottante).
-			/// @param m Valeur en minutes (peut avoir une partie décimale)
-			/// @return Nouvelle instance NkDuration (tronquée en int64)
+			/**
+			 * @brief Crée une durée depuis un nombre de minutes (version flottante).
+			 * @param m Valeur en minutes (peut avoir une partie décimale)
+			 * @return Nouvelle instance NkDuration (tronquée en int64)
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromMinutes(float64 m) noexcept {
 				return NkDuration(static_cast<int64>(m * static_cast<float64>(time::NS_PER_MINUTE)));
 			}
 
-			/// Crée une durée depuis un nombre d'heures (version entière).
-			/// @param h Valeur en heures
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre d'heures (version entière).
+			 * @param h Valeur en heures
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromHours(int64 h) noexcept {
 				return NkDuration(h * time::NS_PER_HOUR);
 			}
 
-			/// Crée une durée depuis un nombre d'heures (version flottante).
-			/// @param h Valeur en heures (peut avoir une partie décimale)
-			/// @return Nouvelle instance NkDuration (tronquée en int64)
+			/**
+			 * @brief Crée une durée depuis un nombre d'heures (version flottante).
+			 * @param h Valeur en heures (peut avoir une partie décimale)
+			 * @return Nouvelle instance NkDuration (tronquée en int64)
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromHours(float64 h) noexcept {
 				return NkDuration(static_cast<int64>(h * static_cast<float64>(time::NS_PER_HOUR)));
 			}
 
-			/// Crée une durée depuis un nombre de jours (version entière).
-			/// @param d Valeur en jours
-			/// @return Nouvelle instance NkDuration
+			/**
+			 * @brief Crée une durée depuis un nombre de jours (version entière).
+			 * @param d Valeur en jours
+			 * @return Nouvelle instance NkDuration
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromDays(int64 d) noexcept {
 				return NkDuration(d * time::NS_PER_DAY);
 			}
 
-			/// Crée une durée depuis un nombre de jours (version flottante).
-			/// @param d Valeur en jours (peut avoir une partie décimale)
-			/// @return Nouvelle instance NkDuration (tronquée en int64)
+			/**
+			 * @brief Crée une durée depuis un nombre de jours (version flottante).
+			 * @param d Valeur en jours (peut avoir une partie décimale)
+			 * @return Nouvelle instance NkDuration (tronquée en int64)
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration FromDays(float64 d) noexcept {
 				return NkDuration(static_cast<int64>(d * static_cast<float64>(time::NS_PER_DAY)));
 			}
@@ -178,67 +204,93 @@ namespace nkentseu {
 			// vers différentes unités. Versions entières (tronquées) et
 			// flottantes (précises) disponibles pour chaque unité.
 
-			/// @return Durée en nanosecondes (valeur interne exacte)
+			/**
+			 * @brief @return Durée en nanosecondes (valeur interne exacte)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToNanoseconds() const noexcept {
 				return mNanoseconds;
 			}
 
-			/// @return Durée en microsecondes (tronquée vers zéro)
+			/**
+			 * @brief @return Durée en microsecondes (tronquée vers zéro)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToMicroseconds() const noexcept {
 				return mNanoseconds / time::NS_PER_MICROSECOND;
 			}
 
-			/// @return Durée en microsecondes (valeur flottante précise)
+			/**
+			 * @brief @return Durée en microsecondes (valeur flottante précise)
+			 */
 			NKTIME_NODISCARD constexpr float64 ToMicrosecondsF() const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(time::NS_PER_MICROSECOND);
 			}
 
-			/// @return Durée en millisecondes (tronquée vers zéro)
+			/**
+			 * @brief @return Durée en millisecondes (tronquée vers zéro)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToMilliseconds() const noexcept {
 				return mNanoseconds / time::NS_PER_MILLISECOND;
 			}
 
-			/// @return Durée en millisecondes (valeur flottante précise)
+			/**
+			 * @brief @return Durée en millisecondes (valeur flottante précise)
+			 */
 			NKTIME_NODISCARD constexpr float64 ToMillisecondsF() const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(time::NS_PER_MILLISECOND);
 			}
 
-			/// @return Durée en secondes (tronquée vers zéro)
+			/**
+			 * @brief @return Durée en secondes (tronquée vers zéro)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToSeconds() const noexcept {
 				return mNanoseconds / time::NS_PER_SECOND;
 			}
 
-			/// @return Durée en secondes (valeur flottante précise)
+			/**
+			 * @brief @return Durée en secondes (valeur flottante précise)
+			 */
 			NKTIME_NODISCARD constexpr float64 ToSecondsF() const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(time::NS_PER_SECOND);
 			}
 
-			/// @return Durée en minutes (tronquée vers zéro)
+			/**
+			 * @brief @return Durée en minutes (tronquée vers zéro)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToMinutes() const noexcept {
 				return mNanoseconds / time::NS_PER_MINUTE;
 			}
 
-			/// @return Durée en minutes (valeur flottante précise)
+			/**
+			 * @brief @return Durée en minutes (valeur flottante précise)
+			 */
 			NKTIME_NODISCARD constexpr float64 ToMinutesF() const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(time::NS_PER_MINUTE);
 			}
 
-			/// @return Durée en heures (tronquée vers zéro)
+			/**
+			 * @brief @return Durée en heures (tronquée vers zéro)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToHours() const noexcept {
 				return mNanoseconds / time::NS_PER_HOUR;
 			}
 
-			/// @return Durée en heures (valeur flottante précise)
+			/**
+			 * @brief @return Durée en heures (valeur flottante précise)
+			 */
 			NKTIME_NODISCARD constexpr float64 ToHoursF() const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(time::NS_PER_HOUR);
 			}
 
-			/// @return Durée en jours (tronquée vers zéro)
+			/**
+			 * @brief @return Durée en jours (tronquée vers zéro)
+			 */
 			NKTIME_NODISCARD constexpr int64 ToDays() const noexcept {
 				return mNanoseconds / time::NS_PER_DAY;
 			}
 
-			/// @return Durée en jours (valeur flottante précise)
+			/**
+			 * @brief @return Durée en jours (valeur flottante précise)
+			 */
 			NKTIME_NODISCARD constexpr float64 ToDaysF() const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(time::NS_PER_DAY);
 			}
@@ -249,43 +301,55 @@ namespace nkentseu {
 			// Opérateurs retournant un nouvel objet (sans modifier *this).
 			// Tous sont constexpr et noexcept pour optimisation maximale.
 
-			/// Addition de deux durées.
-			/// @param o Durée à ajouter
-			/// @return Nouvelle durée résultante
+			/**
+			 * @brief Addition de deux durées.
+			 * @param o Durée à ajouter
+			 * @return Nouvelle durée résultante
+			 */
 			NKTIME_NODISCARD constexpr NkDuration operator+(const NkDuration &o) const noexcept {
 				return NkDuration(mNanoseconds + o.mNanoseconds);
 			}
 
-			/// Soustraction de deux durées.
-			/// @param o Durée à soustraire
-			/// @return Nouvelle durée résultante
+			/**
+			 * @brief Soustraction de deux durées.
+			 * @param o Durée à soustraire
+			 * @return Nouvelle durée résultante
+			 */
 			NKTIME_NODISCARD constexpr NkDuration operator-(const NkDuration &o) const noexcept {
 				return NkDuration(mNanoseconds - o.mNanoseconds);
 			}
 
-			/// Multiplication par un scalaire flottant.
-			/// @param s Facteur de multiplication
-			/// @return Nouvelle durée résultante (tronquée en int64)
+			/**
+			 * @brief Multiplication par un scalaire flottant.
+			 * @param s Facteur de multiplication
+			 * @return Nouvelle durée résultante (tronquée en int64)
+			 */
 			NKTIME_NODISCARD constexpr NkDuration operator*(float64 s) const noexcept {
 				return NkDuration(static_cast<int64>(mNanoseconds * s));
 			}
 
-			/// Division par un scalaire flottant.
-			/// @param s Diviseur
-			/// @return Nouvelle durée résultante (tronquée en int64)
+			/**
+			 * @brief Division par un scalaire flottant.
+			 * @param s Diviseur
+			 * @return Nouvelle durée résultante (tronquée en int64)
+			 */
 			NKTIME_NODISCARD constexpr NkDuration operator/(float64 s) const noexcept {
 				return NkDuration(static_cast<int64>(mNanoseconds / s));
 			}
 
-			/// Division de deux durées : retourne le ratio (sans unité).
-			/// @param o Durée diviseur
-			/// @return Ratio float64 de cette durée sur l'autre
+			/**
+			 * @brief Division de deux durées : retourne le ratio (sans unité).
+			 * @param o Durée diviseur
+			 * @return Ratio float64 de cette durée sur l'autre
+			 */
 			NKTIME_NODISCARD constexpr float64 operator/(const NkDuration &o) const noexcept {
 				return static_cast<float64>(mNanoseconds) / static_cast<float64>(o.mNanoseconds);
 			}
 
-			/// Négation unaire : inverse le signe de la durée.
-			/// @return Durée de même magnitude mais signe opposé
+			/**
+			 * @brief Négation unaire : inverse le signe de la durée.
+			 * @return Durée de même magnitude mais signe opposé
+			 */
 			NKTIME_NODISCARD constexpr NkDuration operator-() const noexcept {
 				return NkDuration(-mNanoseconds);
 			}
@@ -296,33 +360,41 @@ namespace nkentseu {
 			// Opérateurs modifiant l'objet courant (in-place).
 			// Retournent *this pour permettre le chaînage d'opérations.
 
-			/// Ajout in-place d'une durée.
-			/// @param o Durée à ajouter
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Ajout in-place d'une durée.
+			 * @param o Durée à ajouter
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			constexpr NkDuration &operator+=(const NkDuration &o) noexcept {
 				mNanoseconds += o.mNanoseconds;
 				return *this;
 			}
 
-			/// Soustraction in-place d'une durée.
-			/// @param o Durée à soustraire
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Soustraction in-place d'une durée.
+			 * @param o Durée à soustraire
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			constexpr NkDuration &operator-=(const NkDuration &o) noexcept {
 				mNanoseconds -= o.mNanoseconds;
 				return *this;
 			}
 
-			/// Multiplication in-place par un scalaire.
-			/// @param s Facteur de multiplication
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Multiplication in-place par un scalaire.
+			 * @param s Facteur de multiplication
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			constexpr NkDuration &operator*=(float64 s) noexcept {
 				mNanoseconds = static_cast<int64>(mNanoseconds * s);
 				return *this;
 			}
 
-			/// Division in-place par un scalaire.
-			/// @param s Diviseur
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Division in-place par un scalaire.
+			 * @param s Diviseur
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			constexpr NkDuration &operator/=(float64 s) noexcept {
 				mNanoseconds = static_cast<int64>(mNanoseconds / s);
 				return *this;
@@ -334,44 +406,56 @@ namespace nkentseu {
 			// Comparaisons basées sur la valeur interne en nanosecondes.
 			// Toutes les méthodes sont constexpr et noexcept.
 
-			/// Égalité : vrai si les deux durées ont la même valeur en ns.
-			/// @param o Autre durée à comparer
-			/// @return true si égales, false sinon
+			/**
+			 * @brief Égalité : vrai si les deux durées ont la même valeur en ns.
+			 * @param o Autre durée à comparer
+			 * @return true si égales, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator==(const NkDuration &o) const noexcept {
 				return mNanoseconds == o.mNanoseconds;
 			}
 
-			/// Inégalité : inverse de operator==
-			/// @param o Autre durée à comparer
-			/// @return true si différentes, false sinon
+			/**
+			 * @brief Inégalité : inverse de operator==
+			 * @param o Autre durée à comparer
+			 * @return true si différentes, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator!=(const NkDuration &o) const noexcept {
 				return mNanoseconds != o.mNanoseconds;
 			}
 
-			/// Infériorité stricte : vrai si cette durée est plus courte.
-			/// @param o Autre durée à comparer
-			/// @return true si *this < o, false sinon
+			/**
+			 * @brief Infériorité stricte : vrai si cette durée est plus courte.
+			 * @param o Autre durée à comparer
+			 * @return true si *this < o, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator<(const NkDuration &o) const noexcept {
 				return mNanoseconds < o.mNanoseconds;
 			}
 
-			/// Infériorité ou égalité
-			/// @param o Autre durée à comparer
-			/// @return true si *this <= o, false sinon
+			/**
+			 * @brief Infériorité ou égalité
+			 * @param o Autre durée à comparer
+			 * @return true si *this <= o, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator<=(const NkDuration &o) const noexcept {
 				return mNanoseconds <= o.mNanoseconds;
 			}
 
-			/// Supériorité stricte : vrai si cette durée est plus longue.
-			/// @param o Autre durée à comparer
-			/// @return true si *this > o, false sinon
+			/**
+			 * @brief Supériorité stricte : vrai si cette durée est plus longue.
+			 * @param o Autre durée à comparer
+			 * @return true si *this > o, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator>(const NkDuration &o) const noexcept {
 				return mNanoseconds > o.mNanoseconds;
 			}
 
-			/// Supériorité ou égalité
-			/// @param o Autre durée à comparer
-			/// @return true si *this >= o, false sinon
+			/**
+			 * @brief Supériorité ou égalité
+			 * @param o Autre durée à comparer
+			 * @return true si *this >= o, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool operator>=(const NkDuration &o) const noexcept {
 				return mNanoseconds >= o.mNanoseconds;
 			}
@@ -381,26 +465,34 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes d'inspection rapide de l'état de la durée.
 
-			/// Retourne la valeur absolue de cette durée (toujours positive).
-			/// @return Nouvelle durée avec magnitude positive
+			/**
+			 * @brief Retourne la valeur absolue de cette durée (toujours positive).
+			 * @return Nouvelle durée avec magnitude positive
+			 */
 			NKTIME_NODISCARD constexpr NkDuration Abs() const noexcept {
 				return NkDuration(mNanoseconds < 0 ? -mNanoseconds : mNanoseconds);
 			}
 
-			/// Teste si cette durée est négative.
-			/// @return true si mNanoseconds < 0, false sinon
+			/**
+			 * @brief Teste si cette durée est négative.
+			 * @return true si mNanoseconds < 0, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool IsNegative() const noexcept {
 				return mNanoseconds < 0;
 			}
 
-			/// Teste si cette durée est nulle.
-			/// @return true si mNanoseconds == 0, false sinon
+			/**
+			 * @brief Teste si cette durée est nulle.
+			 * @return true si mNanoseconds == 0, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool IsZero() const noexcept {
 				return mNanoseconds == 0;
 			}
 
-			/// Teste si cette durée est positive.
-			/// @return true si mNanoseconds > 0, false sinon
+			/**
+			 * @brief Teste si cette durée est positive.
+			 * @return true si mNanoseconds > 0, false sinon
+			 */
 			NKTIME_NODISCARD constexpr bool IsPositive() const noexcept {
 				return mNanoseconds > 0;
 			}
@@ -411,14 +503,18 @@ namespace nkentseu {
 			// Méthodes de conversion vers des représentations textuelles.
 			// Non-constexpr car elles utilisent snprintf (allocation dynamique).
 
-			/// Formatage automatique avec unité adaptative.
-			/// Choisit l'unité la plus lisible (ns/us/ms/s/min/h/d).
-			/// @return NkString contenant la représentation textuelle
+			/**
+			 * @brief Formatage automatique avec unité adaptative.
+			 * Choisit l'unité la plus lisible (ns/us/ms/s/min/h/d).
+			 * @return NkString contenant la représentation textuelle
+			 */
 			NKTIME_NODISCARD NkString ToString() const;
 
-			/// Formatage précis : toujours en nanosecondes.
-			/// Utile pour le logging debug ou les comparaisons exactes.
-			/// @return NkString au format "X ns"
+			/**
+			 * @brief Formatage précis : toujours en nanosecondes.
+			 * Utile pour le logging debug ou les comparaisons exactes.
+			 * @return NkString au format "X ns"
+			 */
 			NKTIME_NODISCARD NkString ToStringPrecise() const;
 
 			// -------------------------------------------------------------
@@ -426,20 +522,26 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Valeurs communes pour éviter la répétition de code.
 
-			/// Durée nulle (0 nanoseconde).
-			/// @return Instance constexpr représentant zéro
+			/**
+			 * @brief Durée nulle (0 nanoseconde).
+			 * @return Instance constexpr représentant zéro
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration Zero() noexcept {
 				return NkDuration(0);
 			}
 
-			/// Durée maximale représentable (INT64_MAX nanosecondes).
-			/// @return Instance constexpr représentant la valeur maximale
+			/**
+			 * @brief Durée maximale représentable (INT64_MAX nanosecondes).
+			 * @return Instance constexpr représentant la valeur maximale
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration Max() noexcept {
 				return NkDuration(NKENTSEU_INT64_MAX);
 			}
 
-			/// Durée minimale représentable (INT64_MIN nanosecondes).
-			/// @return Instance constexpr représentant la valeur minimale
+			/**
+			 * @brief Durée minimale représentable (INT64_MIN nanosecondes).
+			 * @return Instance constexpr représentant la valeur minimale
+			 */
 			NKTIME_NODISCARD static constexpr NkDuration Min() noexcept {
 				return NkDuration(NKENTSEU_INT64_MIN);
 			}
@@ -461,11 +563,13 @@ namespace nkentseu {
 	// Opérateurs globaux pour supporter la syntaxe scalaire * durée.
 	// Définis hors de la classe pour permettre l'ADL et la symétrie.
 
-	/// Multiplication scalaire * durée (ordre inversé).
-	/// @param scalar Facteur multiplicatif
-	/// @param d Durée à multiplier
-	/// @return Nouvelle durée résultante
-	/// @note Permet d'écrire : 2.5 * duration au lieu de duration * 2.5
+	/**
+	 * @brief Multiplication scalaire * durée (ordre inversé).
+	 * @param scalar Facteur multiplicatif
+	 * @param d Durée à multiplier
+	 * @return Nouvelle durée résultante
+	 * @note Permet d'écrire : 2.5 * duration au lieu de duration * 2.5
+	 */
 	NKTIME_NODISCARD NKENTSEU_INLINE constexpr NkDuration operator*(float64 scalar, const NkDuration &d) noexcept {
 		return d * scalar;
 	}

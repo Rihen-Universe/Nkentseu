@@ -416,11 +416,11 @@ namespace nkentseu {
 						break;
 					}
 				}
-				const bool premier = (i == 0);
+				const bool first = (i == 0);
 				// Devant le TOUT PREMIER jeton il n'y a pas de ligne precedente a
 				// fermer : tout le gap est deja un lead.
 				nk_uint32 leadBegin = 0;
-				if (!premier) {
+				if (!first) {
 					if (firstNL == n) {
 						// AUCUN SAUT DE LIGNE : les deux jetons sont sur la MEME ligne.
 						// L'intervalle est alors le SEPARATEUR du jeton suivant, et il
@@ -844,11 +844,11 @@ namespace nkentseu {
 						const nk_uint32 a = T[open - 1].end;
 						const nk_uint32 b = T[open].begin;
 						if (b > a && (b - a) != 1u) {
-							bool blancs = true;
-							for (nk_uint32 p = a; p < b && blancs; ++p) {
-								blancs = (mSrc[p] == ' ' || mSrc[p] == '\t');
+							bool blanks = true;
+							for (nk_uint32 p = a; p < b && blanks; ++p) {
+								blanks = (mSrc[p] == ' ' || mSrc[p] == '\t');
 							}
-							if (blancs) {
+							if (blanks) {
 								NkGuiArchive::SetToken(
 									child, NkStringView(NkGuiArchive::KeyPad()),
 									NkStringView(mSrc + a, (nk_size)(b - a)));
@@ -875,7 +875,7 @@ namespace nkentseu {
 					// qui precedent `}`. Le noeud, lui, porte ce qui borde le BLOC
 					// ENTIER : les lignes avant, et le reste de ligne apres `}`.
 					const bool sameLine = (T[open].endLine == T[k].line);
-					const bool vide = (k == open + 1);
+					const bool empty = (k == open + 1);
 					// ── L'INTERIEUR D'UN BLOC VIDE, TEL QU'ECRIT ─────────────
 					// `{}` et `{ }` designent le meme bloc vide, et le fichier a
 					// choisi une graphie : meme raisonnement que `$state` pour
@@ -883,16 +883,16 @@ namespace nkentseu {
 					// toujours `{ }` -- donc un document qui ecrit `{}` ne revenait
 					// pas a l'octet, et enregistrer y deplacait une ligne de plus
 					// que celle qu'on avait modifiee. Voir `KeyPad()`, meme cause.
-					if (vide && sameLine && T[k].begin >= T[open].end) {
+					if (empty && sameLine && T[k].begin >= T[open].end) {
 						const nk_uint32 a = T[open].end, b = T[k].begin;
 						if ((b - a) != 1u) {
-							bool blancs = true;
-							for (nk_uint32 p = a; p < b && blancs; ++p) {
-								blancs = (mSrc[p] == ' ' || mSrc[p] == '\t');
+							bool blanks = true;
+							for (nk_uint32 p = a; p < b && blanks; ++p) {
+								blanks = (mSrc[p] == ' ' || mSrc[p] == '\t');
 							}
-							if (blancs) {
+							if (blanks) {
 								NkGuiArchive::SetToken(
-									child, NkStringView(NkGuiArchive::KeyVide()),
+									child, NkStringView(NkGuiArchive::KeyEmpty()),
 									NkStringView(mSrc + a, (nk_size)(b - a)));
 							}
 						}
@@ -910,10 +910,10 @@ namespace nkentseu {
 					// LA DISPOSITION -- et seulement quand elle n'est pas celle par
 					// defaut, pour qu'un document fabrique par le code n'ait a poser
 					// aucune de ces cles.
-					if (sameLine && !vide) {
+					if (sameLine && !empty) {
 						NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyLayout()),
 											   NkStringView(commas ? "inline," : "inline"));
-					} else if (!sameLine && vide) {
+					} else if (!sameLine && empty) {
 						NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyLayout()),
 											   NkStringView("block"));
 					}
@@ -1223,13 +1223,13 @@ namespace nkentseu {
 				}
 
 				void Members(const NkArchive &ar, nk_uint32 depth) {
-					NkVector<Ref> ordre;
-					MergeOrder(ar, ordre);
+					NkVector<Ref> order;
+					MergeOrder(ar, order);
 					const NkArchiveNode *body =
 						ar.FindNode(NkStringView(NkGuiArchive::KeyBody()));
-					for (nk_size i = 0; i < ordre.Size(); ++i) {
-						if (ordre[i].entry) {
-							const NkArchiveEntry &e = ar.Entries()[ordre[i].idx];
+					for (nk_size i = 0; i < order.Size(); ++i) {
+						if (order[i].entry) {
+							const NkArchiveEntry &e = ar.Entries()[order[i].idx];
 							OpenMember(e.node.LeadingTrivia(), depth);
 							mOut.Append(e.key);
 							mOut.Append(" = ");
@@ -1238,7 +1238,7 @@ namespace nkentseu {
 							EndLine();
 							continue;
 						}
-						const NkArchiveNode &n = body->array[ordre[i].idx];
+						const NkArchiveNode &n = body->array[order[i].idx];
 						if (n.IsObject()) {
 							Block(n, depth);
 						} else {
@@ -1271,25 +1271,25 @@ namespace nkentseu {
 
 				/// LA DISPOSITION, LUE A UN SEUL ENDROIT. `$layout` absente = la forme
 				/// par defaut : `{ }` si le bloc est vide, plusieurs lignes sinon.
-				enum class Layout : nk_uint8 { Defaut = 0, Bloc, Ligne, LigneVirgules };
+				enum class Layout : nk_uint8 { Default = 0, Block, Line, CommaLine };
 
 				static Layout LayoutOf(const NkArchive &block) {
 					const NkArchiveNode *n =
 						block.FindNode(NkStringView(NkGuiArchive::KeyLayout()));
 					if (!n || !n->IsScalar()) {
-						return Layout::Defaut;
+						return Layout::Default;
 					}
 					const NkString &t = n->value.text;
 					if (t.Compare("block") == 0) {
-						return Layout::Bloc;
+						return Layout::Block;
 					}
 					if (t.Compare("inline,") == 0) {
-						return Layout::LigneVirgules;
+						return Layout::CommaLine;
 					}
 					if (t.Compare("inline") == 0) {
-						return Layout::Ligne;
+						return Layout::Line;
 					}
-					return Layout::Defaut;
+					return Layout::Default;
 				}
 
 				void Block(const NkArchiveNode &node, nk_uint32 depth) {
@@ -1297,11 +1297,11 @@ namespace nkentseu {
 					BlockHead(node);
 					const NkArchive &blk = *node.object;
 					const Layout lay = LayoutOf(blk);
-					const bool vide = IsEmptyBlock(blk);
+					const bool empty = IsEmptyBlock(blk);
 
-					if (lay == Layout::Ligne || lay == Layout::LigneVirgules
-						|| (lay == Layout::Defaut && vide && mStyle.inlineEmptyBlock)) {
-						BlockOnOneLine(blk, lay == Layout::LigneVirgules);
+					if (lay == Layout::Line || lay == Layout::CommaLine
+						|| (lay == Layout::Default && empty && mStyle.inlineEmptyBlock)) {
+						BlockOnOneLine(blk, lay == Layout::CommaLine);
 						AppendView(mOut, node.TrailingTrivia());
 						EndLine();
 						return;
@@ -1339,7 +1339,7 @@ namespace nkentseu {
 				/// Vrai si la vue porte une fin de ligne. Un separateur EN LIGNE ne
 				/// peut pas en contenir : s'il y en a une, ce qu'on tient est de la
 				/// trivia de LIGNES, qui se reemet par une autre porte.
-				static bool AUnSautDeLigne(NkStringView v) {
+				static bool HasLineBreak(NkStringView v) {
 					for (nk_size i = 0; i < v.Size(); ++i) {
 						if (v.Data()[i] == '\n' || v.Data()[i] == '\r') {
 							return true;
@@ -1366,12 +1366,12 @@ namespace nkentseu {
 				///
 				/// Rend une vue vide quand il n'y a rien de sûr a reemettre ; l'appelant
 				/// pose alors la forme canonique.
-				NkStringView SeparateurDe(const NkArchive &blk, const NkArchiveNode *body,
+				NkStringView SeparatorFor(const NkArchive &blk, const NkArchiveNode *body,
 										  const Ref &r) const {
 					const NkStringView t = r.entry ? blk.Entries()[r.idx].node.LeadingTrivia()
 												   : (body ? body->array[r.idx].LeadingTrivia()
 														   : NkStringView("", 0u));
-					if (t.Size() == 0 || AUnSautDeLigne(t)) {
+					if (t.Size() == 0 || HasLineBreak(t)) {
 						return NkStringView("", 0u);
 					}
 					return t;
@@ -1394,44 +1394,44 @@ namespace nkentseu {
 					mOut.Append('{');
 				}
 
-				void BlockOnOneLine(const NkArchive &blk, bool virgules) {
+				void BlockOnOneLine(const NkArchive &blk, bool commas) {
 					AppendPad(blk);
-					NkVector<Ref> ordre;
-					MergeOrder(blk, ordre);
+					NkVector<Ref> order;
+					MergeOrder(blk, order);
 					const NkArchiveNode *body =
 						blk.FindNode(NkStringView(NkGuiArchive::KeyBody()));
-					for (nk_size i = 0; i < ordre.Size(); ++i) {
+					for (nk_size i = 0; i < order.Size(); ++i) {
 						// Le separateur du fichier s'il en a ecrit un, la forme
 						// canonique sinon. Le PREMIER membre n'en a jamais : ce qui
 						// le precede est l'accolade, deja posee par `AppendPad`.
 						const NkStringView sep =
-							(i > 0) ? SeparateurDe(blk, body, ordre[i]) : NkStringView("", 0u);
+							(i > 0) ? SeparatorFor(blk, body, order[i]) : NkStringView("", 0u);
 						if (sep.Size() > 0) {
 							AppendView(mOut, sep);
 						} else {
-							mOut.Append((i > 0 && virgules) ? ", " : " ");
+							mOut.Append((i > 0 && commas) ? ", " : " ");
 						}
-						if (ordre[i].entry) {
-							const NkArchiveEntry &e = blk.Entries()[ordre[i].idx];
+						if (order[i].entry) {
+							const NkArchiveEntry &e = blk.Entries()[order[i].idx];
 							mOut.Append(e.key);
 							mOut.Append(" = ");
 							Value(e.node);
 						} else {
-							const NkArchiveNode &n = body->array[ordre[i].idx];
+							const NkArchiveNode &n = body->array[order[i].idx];
 							if (n.IsObject()) {
 								BlockHead(n);
 								BlockOnOneLine(*n.object, LayoutOf(*n.object)
-															  == Layout::LigneVirgules);
+															  == Layout::CommaLine);
 							} else {
 								AppendView(mOut, n.Lexeme());
 							}
 						}
 					}
-					if (ordre.Size() == 0) {
+					if (order.Size() == 0) {
 						// Un bloc VIDE rend l'interieur que le fichier avait ecrit
-						// (`{}` aussi bien que `{ }`). Voir `NkGuiArchive::KeyVide()`.
+						// (`{}` aussi bien que `{ }`). Voir `NkGuiArchive::KeyEmpty()`.
 						const NkArchiveNode *v =
-							blk.FindNode(NkStringView(NkGuiArchive::KeyVide()));
+							blk.FindNode(NkStringView(NkGuiArchive::KeyEmpty()));
 						if (v && v->IsScalar()) {
 							AppendView(mOut, v->Lexeme());
 							mOut.Append('}');
@@ -1860,7 +1860,7 @@ namespace nkentseu {
 		///    registre repondrait « No migration path from 0.2.0 to 0.3.0 » et
 		///    REFUSERAIT les dix fichiers. Une migration vide n'est pas du vide --
 		///    c'est la declaration explicite que la compatibilite est totale.
-		nk_bool NkGMigrate_0_2_vers_0_3(NkArchive &, NkSchemaVersion, NkSchemaVersion) noexcept {
+		nk_bool NkGMigrate_0_2_To_0_3(NkArchive &, NkSchemaVersion, NkSchemaVersion) noexcept {
 			return true;
 		}
 
@@ -1897,43 +1897,43 @@ namespace nkentseu {
 		}
 		NkString t;
 		t.Append(NkString::Fmtf("%u.%u", (unsigned)v.major, (unsigned)v.minor));
-		const nk_int32 rang = doc.GetSourceOrder(NkStringView(KeyVersion()));
+		const nk_int32 rank = doc.GetSourceOrder(NkStringView(KeyVersion()));
 		if (!SetToken(doc, NkStringView(KeyVersion()), NkStringView(t))) {
 			return false;
 		}
-		doc.SetSourceOrder(NkStringView(KeyVersion()), rang < 0 ? 0 : rang);
+		doc.SetSourceOrder(NkStringView(KeyVersion()), rank < 0 ? 0 : rank);
 		return true;
 	}
 
 	void NkGuiArchive::RegisterFormat() noexcept {
-		static bool s_fait = false;
-		if (s_fait) {
+		static bool s_done = false;
+		if (s_done) {
 			return;
 		}
-		s_fait = true;
+		s_done = true;
 		NkSchemaRegistry::SetCurrentVersion(DocumentType(),
 											NkSchemaVersion((nk_uint16)kMajor, (nk_uint16)kMinor, 0));
 		NkSchemaRegistry::RegisterMigration(DocumentType(), NkSchemaVersion(0, 2, 0),
-											NkSchemaVersion(0, 3, 0), NkGMigrate_0_2_vers_0_3);
+											NkSchemaVersion(0, 3, 0), NkGMigrate_0_2_To_0_3);
 	}
 
 	bool NkGuiArchive::Migrate(NkArchive &doc, NkGuiDiag &err) noexcept {
 		RegisterFormat();
 		const NkSchemaVersion stored = VersionOf(doc);
-		NkString motif;
-		if (!NkSchemaRegistry::MigrateArchive(DocumentType(), doc, stored, &motif)) {
+		NkString pattern;
+		if (!NkSchemaRegistry::MigrateArchive(DocumentType(), doc, stored, &pattern)) {
 			err.code = NkString("E-MIGRATION");
-			err.message = motif;
+			err.message = pattern;
 			return false;
 		}
 		// La version atteinte, telle que le registre la connait -- et pas une
 		// constante recopiee ici, qui divergerait le jour ou elle changerait.
-		const NkSchemaVersion atteinte = NkSchemaRegistry::GetCurrentVersion(DocumentType());
+		const NkSchemaVersion reached = NkSchemaRegistry::GetCurrentVersion(DocumentType());
 		doc.Remove(NkStringView("__meta__"));
-		if (!SetVersion(doc, atteinte)) {
+		if (!SetVersion(doc, reached)) {
 			err.code = NkString("E-MIGRATION");
 			err.message = NkString("version cible inexprimable en `.nkgui` : ");
-			err.message.Append(atteinte.ToString());
+			err.message.Append(reached.ToString());
 			return false;
 		}
 		return true;

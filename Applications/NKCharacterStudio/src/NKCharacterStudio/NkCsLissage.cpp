@@ -49,32 +49,32 @@ namespace nkentseu {
 			NkVector<uint32> debut, coins;
 			debut.PushBack(0u);
 			uint32 quads = 0u, autres = 0u;
-			geometry::texte::Lignes L(t.Data(), t.Length());
-			char j[geometry::texte::kJetons][geometry::texte::kTailleJeton];
+			geometry::text::Lines L(t.Data(), t.Length());
+			char j[geometry::text::kTokens][geometry::text::kTokenSize];
 			uint32 nj = 0u;
-			while (L.Suivante(j, nj)) {
+			while (L.Next(j, nj)) {
 				if (nj == 0u)
 					continue;
-				if (geometry::texte::Egal(j[0], "v")) {
+				if (geometry::text::Equal(j[0], "v")) {
 					float64 x = 0.0, y = 0.0, z = 0.0;
-					if (nj < 4u || !geometry::texte::Reel(j[1], x) || !geometry::texte::Reel(j[2], y) ||
-						!geometry::texte::Reel(j[3], z)) {
-						NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : sommet illisible\n", cage, L.numero);
+					if (nj < 4u || !geometry::text::Real(j[1], x) || !geometry::text::Real(j[2], y) ||
+						!geometry::text::Real(j[3], z)) {
+						NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : sommet illisible\n", cage, L.number);
 						return 2;
 					}
 					renderer::NkVertex3D s{};
 					s.pos = math::NkVec3f((float32)x, (float32)y, (float32)z);
 					v.PushBack(s);
-				} else if (geometry::texte::Egal(j[0], "f")) {
-					if (nj < 4u || nj > geometry::texte::kJetons) {
-						NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : face de %u coins (3 a %u)\n", cage, L.numero,
-									   nj > 0u ? nj - 1u : 0u, geometry::texte::kJetons - 1u);
+				} else if (geometry::text::Equal(j[0], "f")) {
+					if (nj < 4u || nj > geometry::text::kTokens) {
+						NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : face de %u coins (3 a %u)\n", cage, L.number,
+									   nj > 0u ? nj - 1u : 0u, geometry::text::kTokens - 1u);
 						return 2;
 					}
 					for (uint32 k = 1u; k < nj; ++k) {
 						uint32 i = 0u;
 						if (!IndiceCoin(j[k], i)) {
-							NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : coin illisible (%s)\n", cage, L.numero,
+							NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : coin illisible (%s)\n", cage, L.number,
 										   j[k]);
 							return 2;
 						}

@@ -32,38 +32,67 @@
 namespace nkentseu {
 	namespace geometry {
 
-		struct NkGeoValeur {
+		/**
+		 * @brief Une valeur de parametre d'un personnage : l'identifiant du parametre (texte, 47 caracteres au plus) et sa valeur (reel 32 bits).
+		 * @ingroup NKGeometry
+		 */
+		struct NkGeoValue {
 				char id[48] = {0};
 				float32 v = 0.f;
 		};
 
-		struct NkGeoPersonnage {
+		/**
+		 * @brief Le contenu d'un .nkchar : version, source (A, B ou C), chemins des definitions, de la base et des zones, style, niveaux de subdivision, valeurs, et lignes non comprises gardees telles quelles.
+		 * Les chemins sont des tableaux de 260 caracteres : le type est copiable, sans memoire a liberer.
+		 * @ingroup NKGeometry
+		 */
+		struct NkGeoCharacter {
 				uint32 version = 1u;
 				char source = 'B';
 				char definitions[260] = {0};
 				char base[260] = {0};
 				char zones[260] = {0}; ///< les zones de la base (source A : nos zones), vide sinon
 				char style[24] = {0};
-				/// (25/11, nkcharacter-visage-2) les niveaux de subdivision Catmull-Clark APPLIQUES PAR-DESSUS la cage
-				/// deformee (0 = la cage seule) : non destructif, les reglages deforment toujours la cage. Ecrit seulement
-				/// s'il n'est pas nul (les .nkchar d'avant se relisent et se reecrivent au bit).
+				/**
+				 * @brief (25/11, nkcharacter-visage-2) les niveaux de subdivision Catmull-Clark APPLIQUES PAR-DESSUS la cage
+				 * deformee (0 = la cage seule) : non destructif, les reglages deforment toujours la cage. Ecrit seulement
+				 * s'il n'est pas nul (les .nkchar d'avant se relisent et se reecrivent au bit).
+				 */
 				uint32 subdivision = 0u;
-				NkVector<NkGeoValeur> valeurs;
-				NkVector<NkString> inconnues; ///< lignes non comprises, gardees dans l'ordre
+				NkVector<NkGeoValue> values;
+				NkVector<NkString> unknownLines; ///< lignes non comprises, gardees dans l'ordre
 		};
 
-		/// La version que ce code ecrit (et la plus haute qu'il comprend entierement).
+		/** @brief La version que ce code ecrit (et la plus haute qu'il comprend entierement). */
 		static constexpr uint32 kNkGeoNkcharVersion = 1u;
 
-		/// Lit un .nkchar (texte en memoire). Faux, avec le motif, s'il est corrompu (en-tete absent, valeur illisible,
-		/// identifiant en double).
-		bool NkGeoLireNkchar(const char *texte, usize n, NkGeoPersonnage &p, char *pourquoi, uint32 cap);
+		/**
+		 * @brief Lit un .nkchar (texte en memoire). Faux, avec le motif, s'il est corrompu (en-tete absent, valeur illisible,
+		 * identifiant en double, subdivision hors de 0 a 4).
+		 * @param text Le texte du fichier.
+		 * @param n Sa longueur, en octets.
+		 * @param p Recoit le personnage ; remis a zero avant la lecture. Les lignes inconnues vont dans `unknownLines`.
+		 * @param reason Recoit le motif d'un refus (« ligne 3 : ... »), tronque a `cap` octets.
+		 * @param cap La capacite de `reason`, 0 final compris.
+		 * @return true si le fichier est lu ; false s'il est corrompu.
+		 */
+		bool NkGeoReadNkchar(const char *text, usize n, NkGeoCharacter &p, char *reason, uint32 cap);
 
-		/// Ecrit le .nkchar (le texte que NkGeoLireNkchar relit au bit).
-		void NkGeoEcrireNkchar(const NkGeoPersonnage &p, NkString &out);
+		/**
+		 * @brief Ecrit le .nkchar (le texte que NkGeoReadNkchar relit au bit).
+		 * @param p Le personnage ; une version nulle s'ecrit kNkGeoNkcharVersion.
+		 * @param out Recoit le texte (apres avoir ete vide).
+		 */
+		void NkGeoWriteNkchar(const NkGeoCharacter &p, NkString &out);
 
-		/// La valeur de `id`, ou `defaut` si le personnage ne la donne pas.
-		float32 NkGeoValeurDe(const NkGeoPersonnage &p, const char *id, float32 defaut);
+		/**
+		 * @brief La valeur d'un parametre du personnage.
+		 * @param p Le personnage.
+		 * @param id L'identifiant du parametre.
+		 * @param fallback La valeur rendue si le personnage ne donne pas `id`.
+		 * @return La valeur de `id`, ou `fallback`.
+		 */
+		float32 NkGeoValueOf(const NkGeoCharacter &p, const char *id, float32 fallback);
 
 	} // namespace geometry
 } // namespace nkentseu

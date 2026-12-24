@@ -9,7 +9,7 @@
 //  - Macros d'alignement cache/SIMD basées sur NkArchDetect.h
 //  - Aucune dépendance STL, compatible header-only pour les parties inline
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
