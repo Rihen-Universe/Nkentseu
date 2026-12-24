@@ -4,11 +4,11 @@
 // Description :
 //   UN EFFET .nkvfx DANS LE RENDU 3D (24/12/2026, nogee-materiaux-1 ; L1 de l'éditeur d'effets de Nogee, et
 //   « l'adaptateur ECS de Noge » du lot 4 de Tests/agents_14-10/PLAN_vfx.md). Le producteur sans hôte de NKVFXCore
-//   (NkVfxProducteur : pas fixe de 1/60 s, déterministe au bit, courbes, images, sous-émetteurs) devient le STOCKAGE
+//   (NkVfxProducer : pas fixe de 1/60 s, déterministe au bit, courbes, images, sous-émetteurs) devient le STOCKAGE
 //   d'un émetteur de NkVFXSystem (NkEmitterDesc::store). À chaque pas du rendu, ses particules sont posées dans le
 //   plan de l'effet, puis tirées par le dessin commun des particules (un enregistrement NkParticleInstance de 24
 //   octets par particule : rien de neuf côté nuanceurs).
-//   - Le PLAN : un .nkvfx « dimension=2d » est plat. Son x va sur `axeX`, son y (vers le haut, comme NkVfxApercu.h)
+//   - Le PLAN : un .nkvfx « dimension=2d » est plat. Son x va sur `axeX`, son y (vers le haut, comme NkVfxPreview.h)
 //     sur `axeY`, autour de l'origine : la position de l'émetteur si `lirePosition` est donné (l'hôte la lit dans sa
 //     NkEmitterDesc, que SetEmitterPos tient à jour), sinon `origine`. La 2.5D et la 3D viennent au lot 5 du plan.
 //   - Les UNITÉS du .nkvfx sont prises comme des mètres (le feu : rayon 0,18, taille 0,42, vitesse 0,5 à 1,2).

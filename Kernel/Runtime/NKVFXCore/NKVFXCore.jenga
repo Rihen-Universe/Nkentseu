@@ -12,7 +12,7 @@ from jengaconfig import *
 # graphique :
 #     NKVFXCore -> NKPlatform, NKCore, NKMath           (aucun GPU, aucun ECS, aucune scène)
 #     NKVFX     -> NKRenderer + NKVFXCore                (le dessin complet)
-# Acyclique : NKVFXCore ne dépend de rien qui dépende de lui (banc : tests/graphe_sans_cycle.py).
+# Acyclique : NKVFXCore ne dépend de rien qui dépende de lui (banc : tests/no_cycle_graph.py).
 #
 # ── CE QUI Y VIT ─────────────────────────────────────────────────────────────
 # NkVfxNoyau2D : le regroupement des particules qui éclairent en quelques lumières (énergie conservée, plafond
@@ -104,7 +104,7 @@ with project("NKVFXCore"):
         symbols(False)
 
     # Le banc du noyau, sans hôte (desktop seulement) : regroupement, distorsion, ruban (critères N1 à N7 écrits en tête
-    # de tests/test_noyau.cpp, leurs négatifs dans le même binaire).
+    # de tests/test_kernel.cpp, leurs négatifs dans le même binaire).
     with filter("(system:Linux || system:macOS || (system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne)) && !system:Android && !system:iOS && !system:Web"):
         with test():
             testfiles(["tests/**.cpp"])
