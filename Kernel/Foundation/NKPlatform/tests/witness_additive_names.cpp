@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =========================================================================
 // TEMOIN — les noms de macros ADDITIFS repondent vrai, sans que l'ancien
 //          nom ait disparu.

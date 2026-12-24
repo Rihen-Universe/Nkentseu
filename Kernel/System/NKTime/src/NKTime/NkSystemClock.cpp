@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSystemClock.cpp — Heure murale. Contrat et distinction monotone/mural :
 //                     voir NkSystemClock.h.

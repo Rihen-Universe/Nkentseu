@@ -10,7 +10,7 @@
 //  - Aucune dépendance STL, types génériques pour paires et conteneurs.
 //  - Export/import de symboles via NKENTSEU_PLATFORM_API pour DLL/statique.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
