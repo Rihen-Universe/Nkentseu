@@ -34,7 +34,7 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "layers_no_weight") != nullptr) ? (uint32)NK_RT_MUT_LAYERS_NO_WEIGHT : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "layers_no_weight") != nullptr) ? (uint32)NK_RtMutation_Layers_No_Weight : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);
@@ -77,7 +77,7 @@ TEST_CASE(NKAnima, CP1_A_layer_weighs_what_its_weight_says) {
 	const NkAnimPose base = Pose(1.f), target = Pose(2.2f);
 	for (float32 w : {0.f, 0.4f, 1.f}) {
 		NkPoseLayerStack pile;
-		pile.Add("geste", NkPoseLayerMode::NK_POSE_OVERRIDE, w).pose = target;
+		pile.Add("geste", NkPoseLayerMode::NK_PoseLayerMode_Override, w).pose = target;
 		NkAnimPose out, expected = base;
 		pile.Evaluate(base, out);
 		NkBlendPose(expected, target, w);
@@ -141,8 +141,8 @@ TEST_CASE(NKAnima, CP2_Layer_order_is_the_priority) {
 	}
 	{
 		NkPoseLayerStack pile;
-		pile.Add("premiere", NkPoseLayerMode::NK_POSE_OVERRIDE, 0.8f).pose = a;
-		pile.Add("derniere", NkPoseLayerMode::NK_POSE_OVERRIDE, 0.5f).pose = b;
+		pile.Add("premiere", NkPoseLayerMode::NK_PoseLayerMode_Override, 0.8f).pose = a;
+		pile.Add("derniere", NkPoseLayerMode::NK_PoseLayerMode_Override, 0.5f).pose = b;
 		NkAnimPose out, expected = base;
 		pile.Evaluate(base, out);
 		NkBlendPose(expected, a, 0.8f);
@@ -174,7 +174,7 @@ TEST_CASE(NKAnima, CP3_An_additive_layer_adds_its_offset) {
 	NkAnimPose gap;
 	NkMakeAdditive(gesture, base, gap);
 	NkPoseLayerStack pile;
-	pile.Add("ecart", NkPoseLayerMode::NK_POSE_ADDITIVE, 1.f).pose = gap;
+	pile.Add("ecart", NkPoseLayerMode::NK_PoseLayerMode_Additive, 1.f).pose = gap;
 	NkAnimPose out;
 	pile.Evaluate(base, out);
 	float32 worst = 0.f;
@@ -185,7 +185,7 @@ TEST_CASE(NKAnima, CP3_An_additive_layer_adds_its_offset) {
 	ASSERT_TRUE_MSG(worst < 1e-3f, "la reference plus l'ecart rend le geste");
 	// Sur une autre base, a poids 0,5 : NkApplyAdditive, au bit pres.
 	NkPoseLayerStack p2;
-	p2.Add("ecart", NkPoseLayerMode::NK_POSE_ADDITIVE, 0.5f).pose = gap;
+	p2.Add("ecart", NkPoseLayerMode::NK_PoseLayerMode_Additive, 0.5f).pose = gap;
 	NkAnimPose o2, expected = other;
 	p2.Evaluate(other, o2);
 	NkApplyAdditive(expected, gap, 0.5f);

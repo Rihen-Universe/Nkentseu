@@ -71,7 +71,7 @@ namespace nkentseu {
 		struct NkPropValue {
 				NkString target;   ///< chemin de l'objet (« » = l'objet anime)
 				NkString property; ///< « Composant.champ »
-				NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_NUMBER;
+				NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_PropertyKind_Number;
 				NkVec4f value = {0.f, 0.f, 0.f, 0.f};
 				/// La COUVERTURE (0..1) : 1 = la pose fixe la valeur ; moins = elle se
 				/// fond d'autant vers la valeur vivante de l'objet.
@@ -98,7 +98,7 @@ namespace nkentseu {
 				int32 FindProp(const NkString &target, const NkString &property) const;
 				/// La valeur (target, property), creee (couverture 0) si elle manque.
 				NkPropValue &Prop(const NkString &target, const NkString &property,
-								  NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_NUMBER);
+								  NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_PropertyKind_Number);
 				/// Les os en matrices LOCALES, et l'inverse.
 				void ToLocalMatrices(NkVector<NkMat4f> &out) const;
 				void FromLocalMatrices(const NkVector<NkMat4f> &in);
@@ -178,12 +178,12 @@ namespace nkentseu {
 							  const NkVector<NkAnimMask> *masks = nullptr, uint32 depth = 0);
 
 		// ── LE CONTROLEUR : base, couches, arbres, masques ──────────────────────
-		enum class NkLayerMode : uint8 { NK_OVERRIDE = 0, NK_ADDITIVE };
+		enum class NkLayerMode : uint8 { NK_LayerMode_Override = 0, NK_LayerMode_Additive };
 
 		struct NkAnimLayer {
 				NkString name;
 				float32 weight = 1.f;
-				NkLayerMode mode = NkLayerMode::NK_OVERRIDE;
+				NkLayerMode mode = NkLayerMode::NK_LayerMode_Override;
 				NkString mask;		  ///< un masque du controleur, vide = tout
 				NkString weightParam; ///< un parametre reel de la base qui MULTIPLIE le poids (vide = aucun)
 				/// Sa machine : ses parametres sont lus dans la BASE (memes noms).
@@ -200,7 +200,7 @@ namespace nkentseu {
 				NkVector<NkBlendSpaceDef> blendSpaces;
 				NkVector<NkAnimMask> masks;
 
-				NkAnimLayer *AddLayer(const NkString &layerName, NkLayerMode mode = NkLayerMode::NK_OVERRIDE,
+				NkAnimLayer *AddLayer(const NkString &layerName, NkLayerMode mode = NkLayerMode::NK_LayerMode_Override,
 									  float32 weight = 1.f, const NkString &mask = NkString());
 				NkBlendSpaceDef &AddBlendSpace(const NkString &spaceName, uint8 dims, const NkString &paramX,
 											   const NkString &paramY = NkString());

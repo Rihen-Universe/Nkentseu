@@ -42,10 +42,10 @@ namespace {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
-					bits |= std::strstr(e, "combo_no_inbetween") ? (uint32)NK_SC_MUT_NO_INBETWEEN : 0u;
-					bits |= std::strstr(e, "combo_off") ? (uint32)NK_SC_MUT_COMBO_OFF : 0u;
-					bits |= std::strstr(e, "combo_ramp_linear") ? (uint32)NK_SC_MUT_RAMP_LINEAR : 0u;
-					bits |= std::strstr(e, "combo_two_masters") ? (uint32)NK_SC_MUT_TWO_MASTERS : 0u;
+					bits |= std::strstr(e, "combo_no_inbetween") ? (uint32)NK_ShapeComboMutation_No_Inbetween : 0u;
+					bits |= std::strstr(e, "combo_off") ? (uint32)NK_ShapeComboMutation_Combo_Off : 0u;
+					bits |= std::strstr(e, "combo_ramp_linear") ? (uint32)NK_ShapeComboMutation_Ramp_Linear : 0u;
+					bits |= std::strstr(e, "combo_two_masters") ? (uint32)NK_ShapeComboMutation_Two_Masters : 0u;
 				}
 				NkShapeComboSetMutations(bits);
 			}
@@ -178,7 +178,7 @@ TEST_CASE(NKAnima, FC2_The_corrective_lives_on_the_combination) {
 	cur[v.smile] = 0.5f;
 	v.Play(c, cur, out);
 	const float32 product = out[2].y;
-	c.combinations[0].mode = NkShapeComboMode::NK_MIN;
+	c.combinations[0].mode = NkShapeComboMode::NK_ShapeComboMode_Min;
 	v.Play(c, cur, out);
 	const float32 minimum = out[2].y;
 	std::printf("  [FC2] joue : sourire seul y = %.4f (1), les deux a 1 y = %.4f (1,3), les deux a 0,5 : produit %.4f (1,075), minimum %.4f (1,15)\n",

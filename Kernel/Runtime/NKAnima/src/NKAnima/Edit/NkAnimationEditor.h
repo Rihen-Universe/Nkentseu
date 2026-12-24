@@ -108,10 +108,10 @@ namespace nkentseu {
 			private:
 				// Type d'opération d'édition (valeurs en UPPER_SNAKE_CASE ; suffixe _KEY
 				// pour éviter la collision avec la macro Windows DELETE).
-				enum class NkAnimEditKind : uint8 { INSERT_KEY, DELETE_KEY, MOVE_KEY };
+				enum class NkAnimEditKind : uint8 { NK_AnimEditKind_Insert_Key, NK_AnimEditKind_Delete_Key, NK_AnimEditKind_Move_Key };
 
 				struct Cmd {
-						NkAnimEditKind type = NkAnimEditKind::INSERT_KEY;
+						NkAnimEditKind type = NkAnimEditKind::NK_AnimEditKind_Insert_Key;
 						float32 t0 = 0.f, t1 = 0.f; // INSERT/DELETE: t0 ; MOVE: t0->t1
 						NkVector<NkMat4f> values;	// valeur par os (insert/delete)
 						NkVector<uint8> interps;	// interp par os (insert/delete)

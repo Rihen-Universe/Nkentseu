@@ -58,7 +58,7 @@ namespace nkentseu {
 				u = in >= ramp.inMax ? 1.f : 0.f; // une rampe sans largeur : une marche
 			}
 			u = u < 0.f ? 0.f : (u > 1.f ? 1.f : u);
-			if (ramp.smooth && !Mute(NK_SC_MUT_RAMP_LINEAR)) {
+			if (ramp.smooth && !Mute(NK_ShapeComboMutation_Ramp_Linear)) {
 				u = u * u * (3.f - 2.f * u);
 			}
 			return u;
@@ -72,7 +72,7 @@ namespace nkentseu {
 			taken.Resize(count, 0u);
 			auto Capture = [&](int32 k) {
 				// MUTATION combo_two_masters : une forme deja menee est acceptee.
-				if (!IsValidIndex(k, count) || (taken[(uint32)k] != 0u && !Mute(NK_SC_MUT_TWO_MASTERS))) {
+				if (!IsValidIndex(k, count) || (taken[(uint32)k] != 0u && !Mute(NK_ShapeComboMutation_Two_Masters))) {
 					return false;
 				}
 				taken[(uint32)k] = 1u;
@@ -107,7 +107,7 @@ namespace nkentseu {
 			// Les intermediaires : la course du curseur de la forme pleine, station par
 			// station (la base a 0, les intermediaires, la forme pleine a 1). Au-dela des
 			// bornes, le premier ou le dernier segment se prolonge.  MUTATION combo_no_inbetween.
-			if (!Mute(NK_SC_MUT_NO_INBETWEEN)) {
+			if (!Mute(NK_ShapeComboMutation_No_Inbetween)) {
 				for (usize gi = 0; gi < inBetweens.Size(); ++gi) {
 					const NkShapeInBetween &g = inBetweens[gi];
 					if (!IsValidGroup(g, count)) {
@@ -135,7 +135,7 @@ namespace nkentseu {
 				}
 			}
 			// Les combinaisons : lisent les CURSEURS.  MUTATION combo_off.
-			if (!Mute(NK_SC_MUT_COMBO_OFF)) {
+			if (!Mute(NK_ShapeComboMutation_Combo_Off)) {
 				for (usize ci = 0; ci < combinations.Size(); ++ci) {
 					const NkShapeCombination &c = combinations[ci];
 					if (!IsValidCombination(c, count)) {
@@ -144,7 +144,7 @@ namespace nkentseu {
 					float32 r = 1.f; // le neutre du produit comme du minimum (les rampes rendent 0..1)
 					for (usize i = 0; i < c.drivers.Size(); ++i) {
 						const float32 x = NkShapeRampEval(c.ramp, sliders[c.drivers[i]]);
-						if (c.mode == NkShapeComboMode::NK_MIN) {
+						if (c.mode == NkShapeComboMode::NK_ShapeComboMode_Min) {
 							r = x < r ? x : r;
 						} else {
 							r *= x;

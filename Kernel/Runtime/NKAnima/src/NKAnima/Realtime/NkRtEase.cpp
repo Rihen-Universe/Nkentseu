@@ -12,7 +12,7 @@ namespace nkentseu {
 			float32 NkRtMinJerk(float32 u) noexcept {
 				u = u < 0.f ? 0.f : (u > 1.f ? 1.f : u);
 				// MUTATION ease_linear : une rampe droite (la vitesse saute aux deux bouts).
-				if (NkRtMutated(NK_RT_MUT_EASE_LINEAR)) {
+				if (NkRtMutated(NK_RtMutation_Ease_Linear)) {
 					return u;
 				}
 				return u * u * u * (10.f + u * (-15.f + 6.f * u));

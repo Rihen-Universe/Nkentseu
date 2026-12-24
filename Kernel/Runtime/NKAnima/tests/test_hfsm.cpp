@@ -17,7 +17,7 @@
 //   (h3)  un declencheur est CONSOMME au tir : deux transitions sur le meme
 //         declencheur, une seule tire ; pose pendant un fondu, il attend la fin
 //   (h4)  conditions combinees (ET), priorites, niveau englobant d'abord,
-//         TIME_IN_STATE
+//         NK_CondKind_Time_In_State
 //   (h5)  fondu entre FEUILLES de niveaux differents (0 -> niveau 2) : a mi-fondu
 //         l'os est a mi-chemin, poids 0,5 ; apres, la feuille cible est courante
 //   (h6)  parametres PARTAGES : par tous les niveaux, et entre deux machines
@@ -31,7 +31,7 @@
 //         le clip le refuse en le nommant ; un magic etranger est refuse
 //   (h9)  UNE definition, deux personnages (GetRuntime / SetRuntime) : chacun
 //         avance comme s'il avait sa propre machine
-//   (h10) (10/12/2026) TIME_IN_STATE depuis le DEBUT du clip (fondu d'entree
+//   (h10) (10/12/2026) NK_CondKind_Time_In_State depuis le DEBUT du clip (fondu d'entree
 //         compris) ; contre-epreuve NK_RT_MUTATION=exit_from_fade_end
 //
 // Contre-epreuves faites a la main (mutation temporaire, puis remise) : voir
@@ -82,20 +82,20 @@ namespace {
 				air = sm.AddSubMachine("Air");
 				jump = sm.AddEmptyState("saut", air);
 				fall = sm.AddEmptyState("chute", air);
-				sm.DeclareParam("auSol", SM::NkParamKind::BOOL, 1.f);
+				sm.DeclareParam("auSol", SM::NkParamKind::NK_ParamKind_Bool, 1.f);
 				int32 t = sm.AddTransitionEx(idle, walk, 0.f);
-				sm.AddCondition(t, "vitesse", Kind::FLOAT_GREATER, 0.1f);
+				sm.AddCondition(t, "vitesse", Kind::NK_CondKind_Float_Greater, 0.1f);
 				t = sm.AddTransitionEx(walk, idle, 0.f);
-				sm.AddCondition(t, "vitesse", Kind::FLOAT_LESS, 0.1f);
+				sm.AddCondition(t, "vitesse", Kind::NK_CondKind_Float_Less, 0.1f);
 				t = sm.AddTransitionEx(ground, jump, 0.f, 1);
-				sm.AddCondition(t, "saut", Kind::TRIGGER);
+				sm.AddCondition(t, "saut", Kind::NK_CondKind_Trigger);
 				t = sm.AddTransitionEx(ground, fall, 0.f);
-				sm.AddCondition(t, "auSol", Kind::BOOL_FALSE);
+				sm.AddCondition(t, "auSol", Kind::NK_CondKind_Bool_False);
 				t = sm.AddTransitionEx(jump, fall, 0.f);
-				sm.AddCondition(t, "vy", Kind::FLOAT_LESS, 0.f);
+				sm.AddCondition(t, "vy", Kind::NK_CondKind_Float_Less, 0.f);
 				t = sm.AddTransitionEx(air, ground, 0.f);
-				sm.AddCondition(t, "auSol", Kind::BOOL_TRUE);
-				sm.AddCondition(t, "vy", Kind::FLOAT_LESS, 0.01f);
+				sm.AddCondition(t, "auSol", Kind::NK_CondKind_Bool_True);
+				sm.AddCondition(t, "vy", Kind::NK_CondKind_Float_Less, 0.01f);
 			}
 	};
 
@@ -137,7 +137,7 @@ namespace {
 			for (int32 i = 0; i < 16; ++i) {
 				PutF32(b, m.data[i]);
 			}
-			b.PushBack((nk_uint8)anim::NkInterpMode::NK_LINEAR);
+			b.PushBack((nk_uint8)anim::NkInterpMode::NK_InterpMode_Linear);
 		}
 		if (version >= 2) {
 			b.PushBack(1);	 // skeletalLocal
@@ -246,18 +246,18 @@ namespace {
 					int32 from = -1;
 					int32 to = -1;
 					NkString param;
-					Kind kind = Kind::BOOL_TRUE;
+					Kind kind = Kind::NK_CondKind_Bool_True;
 					float32 threshold = 0.f;
 					float32 fadeDur = 0.25f;
 			};
 			bool CondTrue(const Tr &tr) const {
-				if (tr.kind == Kind::BOOL_TRUE) {
+				if (tr.kind == Kind::NK_CondKind_Bool_True) {
 					const bool *b = mBools.Find(tr.param);
 					return b && *b;
 				}
 				const float32 *f = mFloats.Find(tr.param);
 				const float32 v = f ? *f : 0.f;
-				return (tr.kind == Kind::FLOAT_GREATER) ? (v > tr.threshold) : (v < tr.threshold);
+				return (tr.kind == Kind::NK_CondKind_Float_Greater) ? (v > tr.threshold) : (v < tr.threshold);
 			}
 			void Eval(int32 idx, float32 dt, NkVector<math::NkMat4f> &out) {
 				St &st = mStates[(uint32)idx];
@@ -310,9 +310,9 @@ TEST_CASE(NKAnima, HFSM_h0_FlatApiUnchanged) {
 	const int32 walk = sm.AddState("walk", &b);
 	const int32 jump = sm.AddState("jump", &c);
 	ASSERT_EQUAL(0, sm.GetCurrentState());
-	sm.AddTransition(idle, walk, "speed", Kind::FLOAT_GREATER, 0.5f, 0.f);
-	sm.AddTransition(walk, idle, "speed", Kind::FLOAT_LESS, 0.2f, 0.f);
-	sm.AddTransition(-1, jump, "jump", Kind::BOOL_TRUE, 0.f, 0.f);
+	sm.AddTransition(idle, walk, "speed", Kind::NK_CondKind_Float_Greater, 0.5f, 0.f);
+	sm.AddTransition(walk, idle, "speed", Kind::NK_CondKind_Float_Less, 0.2f, 0.f);
+	sm.AddTransition(-1, jump, "jump", Kind::NK_CondKind_Bool_True, 0.f, 0.f);
 	int32 starts = 0, ends = 0;
 	sm.SetTransitionCallback([&](const NkString &, const NkString &, bool finished) { (finished ? ends : starts)++; });
 	sm.Update(0.1f);
@@ -347,8 +347,8 @@ TEST_CASE(NKAnima, HFSM_h0_FlatApiUnchanged) {
 	n.AddState("a", &a);
 	const int32 nb = n.AddState("b", &b);
 	const int32 nc = n.AddState("c", &c);
-	n.AddTransition(-1, nb, "x", Kind::BOOL_TRUE, 0.f, 0.f);
-	n.AddTransition(-1, nc, "x", Kind::BOOL_TRUE, 0.f, 0.f);
+	n.AddTransition(-1, nb, "x", Kind::NK_CondKind_Bool_True, 0.f, 0.f);
+	n.AddTransition(-1, nc, "x", Kind::NK_CondKind_Bool_True, 0.f, 0.f);
 	n.SetBool("x", true);
 	n.Update(0.1f);
 	ASSERT_EQUAL(nb, n.GetCurrentState());
@@ -448,11 +448,11 @@ TEST_CASE(NKAnima, HFSM_h1_SubMachineEntryExit) {
 	ASSERT_FALSE(sm.SetEntryState(ground, outside)); // pas un enfant : refuse
 	ASSERT_EQUAL(-1, sm.AddEmptyState("orphelin", outside)); // parent qui n'est pas une sous-machine
 	int32 t = sm.AddTransitionEx(outside, ground, 0.f);
-	sm.AddCondition(t, "entrer", Kind::BOOL_TRUE);
+	sm.AddCondition(t, "entrer", Kind::NK_CondKind_Bool_True);
 	t = sm.AddTransitionEx(walk, idle, 0.f);
-	sm.AddCondition(t, "arret", Kind::BOOL_TRUE);
+	sm.AddCondition(t, "arret", Kind::NK_CondKind_Bool_True);
 	t = sm.AddTransitionEx(ground, outside, 0.f); // DEPUIS le composite
-	sm.AddCondition(t, "sortir", Kind::BOOL_TRUE);
+	sm.AddCondition(t, "sortir", Kind::NK_CondKind_Bool_True);
 
 	sm.Update(0.1f);
 	ASSERT_EQUAL(outside, sm.GetCurrentState());
@@ -484,9 +484,9 @@ TEST_CASE(NKAnima, HFSM_h2_AnyStatePerLevel) {
 	SM &sm = p.sm;
 	const int32 dead = sm.AddEmptyState("mort");
 	const int32 tAir = sm.AddAnyStateTransition(p.air, p.fall, 0.f);
-	sm.AddCondition(tAir, "lourd", Kind::BOOL_TRUE);
+	sm.AddCondition(tAir, "lourd", Kind::NK_CondKind_Bool_True);
 	const int32 tRoot = sm.AddAnyStateTransition(SM::NK_ROOT, dead, 0.f);
-	sm.AddCondition(tRoot, "mort", Kind::TRIGGER);
+	sm.AddCondition(tRoot, "mort", Kind::NK_CondKind_Trigger);
 	ASSERT_EQUAL(-1, sm.AddAnyStateTransition(p.idle, dead, 0.f)); // une feuille n'est pas une portee
 	int32 switches = 0;
 	sm.SetTransitionCallback([&](const NkString &, const NkString &, bool finished) { switches += finished ? 0 : 1; });
@@ -517,9 +517,9 @@ TEST_CASE(NKAnima, HFSM_h3_TriggerConsumedOnce) {
 	const int32 a = sm.AddState("a", &ca);
 	const int32 b = sm.AddState("b", &cb);
 	int32 t = sm.AddTransitionEx(a, b, 0.f);
-	sm.AddCondition(t, "coup", Kind::TRIGGER);
+	sm.AddCondition(t, "coup", Kind::NK_CondKind_Trigger);
 	t = sm.AddTransitionEx(b, a, 0.f);
-	sm.AddCondition(t, "coup", Kind::TRIGGER);
+	sm.AddCondition(t, "coup", Kind::NK_CondKind_Trigger);
 	sm.SetTrigger("coup");
 	ASSERT_TRUE(sm.GetTrigger("coup"));
 	sm.Update(0.1f);
@@ -531,7 +531,7 @@ TEST_CASE(NKAnima, HFSM_h3_TriggerConsumedOnce) {
 
 	// Pose PENDANT un fondu : il n'est pas perdu, il tire a la fin du fondu.
 	const int32 slow = sm.AddTransitionEx(b, a, 0.5f, 5);
-	sm.AddCondition(slow, "lent", Kind::TRIGGER);
+	sm.AddCondition(slow, "lent", Kind::NK_CondKind_Trigger);
 	sm.SetTrigger("lent");
 	sm.Update(0.1f); // debut du fondu b -> a
 	ASSERT_EQUAL(a, sm.GetNextState());
@@ -581,14 +581,14 @@ TEST_CASE(NKAnima, HFSM_h4_ConditionsPrioritiesTime) {
 	const int32 y = n.AddEmptyState("y", g);
 	const int32 z = n.AddEmptyState("z");
 	int32 t = n.AddTransitionEx(x, y, 0.f);
-	n.AddCondition(t, "go", Kind::BOOL_TRUE);
+	n.AddCondition(t, "go", Kind::NK_CondKind_Bool_True);
 	t = n.AddTransitionEx(g, z, 0.f);
-	n.AddCondition(t, "go", Kind::BOOL_TRUE);
+	n.AddCondition(t, "go", Kind::NK_CondKind_Bool_True);
 	n.SetBool("go", true);
 	n.Update(0.1f);
 	ASSERT_EQUAL(z, n.GetCurrentState());
 
-	// TIME_IN_STATE : l'etat source compte depuis son ENTREE, et un parent
+	// NK_CondKind_Time_In_State : l'etat source compte depuis son ENTREE, et un parent
 	// garde son temps quand on change d'enfant.
 	SM m;
 	const int32 grp = m.AddSubMachine("grp");
@@ -598,9 +598,9 @@ TEST_CASE(NKAnima, HFSM_h4_ConditionsPrioritiesTime) {
 	t = m.AddTransitionEx(u, v, 0.f);
 	// 0,25 et non 0,3 : trois pas de 0,1 f font 0,3 a un ulp pres, et un seuil
 	// pose sur la frontiere teste l'arrondi, pas la machine.
-	m.AddCondition(t, "", Kind::TIME_IN_STATE, 0.25f);
+	m.AddCondition(t, "", Kind::NK_CondKind_Time_In_State, 0.25f);
 	t = m.AddTransitionEx(grp, w, 0.f);
-	m.AddCondition(t, "", Kind::TIME_IN_STATE, 0.55f);
+	m.AddCondition(t, "", Kind::NK_CondKind_Time_In_State, 0.55f);
 	m.Update(0.1f);
 	m.Update(0.1f);
 	ASSERT_EQUAL(u, m.GetCurrentState());
@@ -626,7 +626,7 @@ TEST_CASE(NKAnima, HFSM_h5_FadeBetweenLevels) {
 	const int32 top = sm.AddState(summit, "haut", &c2);	 // niveau 2
 	ASSERT_EQUAL(2, sm.GetStateDepth(top));
 	const int32 t = sm.AddTransitionEx(low, air, 1.f);
-	sm.AddCondition(t, "monter", Kind::BOOL_TRUE);
+	sm.AddCondition(t, "monter", Kind::NK_CondKind_Bool_True);
 	sm.Update(0.25f);
 	ASSERT_NEAR(0.f, BoneX(sm), 1e-4f);
 	sm.SetBool("monter", true);
@@ -656,7 +656,7 @@ TEST_CASE(NKAnima, HFSM_h6_SharedParameters) {
 	const int32 p = sm.AddEmptyState("p", b);
 	const int32 q = sm.AddEmptyState("q", b);
 	const int32 t = sm.AddTransitionEx(p, q, 0.f);
-	sm.AddCondition(t, "k", Kind::FLOAT_GREATER, 1.f);
+	sm.AddCondition(t, "k", Kind::NK_CondKind_Float_Greater, 1.f);
 	sm.SetFloat("k", 2.f);
 	sm.Update(0.1f);
 	ASSERT_EQUAL(q, sm.GetCurrentState());
@@ -670,7 +670,7 @@ TEST_CASE(NKAnima, HFSM_h6_SharedParameters) {
 	const int32 h0 = top.AddEmptyState("repos");
 	const int32 h1 = top.AddEmptyState("vise");
 	const int32 th = top.AddTransitionEx(h0, h1, 0.f);
-	top.AddCondition(th, "viser", Kind::TRIGGER);
+	top.AddCondition(th, "viser", Kind::NK_CondKind_Trigger);
 	ASSERT_TRUE(top.ShareParametersWith(&loco));
 	ASSERT_FALSE(loco.ShareParametersWith(&top)); // cycle refuse
 	loco.SetTrigger("viser");
@@ -756,12 +756,12 @@ namespace {
 				src.SetEntryState(grp, b);
 				src.SetStateTag(b, 7);
 				z = src.AddEmptyState("z");
-				src.DeclareParam("seuil", SM::NkParamKind::FLOAT, 0.25f);
+				src.DeclareParam("seuil", SM::NkParamKind::NK_ParamKind_Float, 0.25f);
 				int32 t = src.AddTransitionEx(grp, z, 0.f, 3);
-				src.AddCondition(t, "go", Kind::TRIGGER);
-				src.AddCondition(t, "seuil", Kind::FLOAT_GREATER, 0.5f);
+				src.AddCondition(t, "go", Kind::NK_CondKind_Trigger);
+				src.AddCondition(t, "seuil", Kind::NK_CondKind_Float_Greater, 0.5f);
 				t = src.AddAnyStateTransition(grp, b, 0.1f, 2);
-				src.AddCondition(t, "retour", Kind::BOOL_FALSE);
+				src.AddCondition(t, "retour", Kind::NK_CondKind_Bool_False);
 				res.clip = [this](const NkString &n) -> const anim::NkAnimationClip * {
 					return n == "clipA" ? &ca : (n == "clipB" ? &cb : nullptr);
 				};
@@ -931,7 +931,7 @@ TEST_CASE(NKAnima, HFSM_h9_OneDefinitionTwoCharacters) {
 	ASSERT_EQUAL(shared.idle, shared.sm.GetCurrentState());
 }
 
-// (h10) (10/12/2026) TIME_IN_STATE compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris (le temps de
+// (h10) (10/12/2026) NK_CondKind_Time_In_State compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris (le temps de
 // sortie de Unity). ECRIT AVANT LA MESURE : pas de 1/64 s (exact en binaire) ; A -> B si go, fondu 0,25 s (16 pas) ;
 // B -> C apres 1,4 s dans B, fondu 0,25 s. go est pose avant le pas 161 : le fondu vers B se joue aux pas 161 a 176, le
 // clip de B part au pas 161. Le fondu B -> C doit partir au pas 250 (B a joue (250 - 160) / 64 = 1,40625 s, le premier
@@ -943,16 +943,16 @@ TEST_CASE(NKAnima, HFSM_h10_AfterFromClipStart) {
 	const bool previous = mut != nullptr && NkString(mut) == NkString("exit_from_fade_end");
 	const uint32 before = anim::NkAnimStateMachineMutations();
 	if (previous) {
-		anim::NkAnimStateMachineSetMutations(before | anim::NK_SM_MUT_EXIT_FROM_FADE_END);
+		anim::NkAnimStateMachineSetMutations(before | anim::NK_AnimStateMachineMutation_Exit_From_Fade_End);
 	}
 	SM m;
 	const int32 a = m.AddEmptyState("A");
 	const int32 b = m.AddEmptyState("B");
 	const int32 c = m.AddEmptyState("C");
 	int32 t = m.AddTransitionEx(a, b, 0.25f);
-	m.AddCondition(t, "go", Kind::BOOL_TRUE);
+	m.AddCondition(t, "go", Kind::NK_CondKind_Bool_True);
 	t = m.AddTransitionEx(b, c, 0.25f);
-	m.AddCondition(t, "", Kind::TIME_IN_STATE, 1.4f);
+	m.AddCondition(t, "", Kind::NK_CondKind_Time_In_State, 1.4f);
 	const float32 dt = 1.f / 64.f;
 	int32 departure = -1;
 	float32 inB176 = -9.f;

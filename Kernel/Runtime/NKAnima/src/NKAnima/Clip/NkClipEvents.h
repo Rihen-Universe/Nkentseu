@@ -29,9 +29,9 @@ namespace nkentseu {
 
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
 		enum NkClipEventMutation : uint32 {
-			NK_EV_MUT_NONE = 0u,
-			NK_EV_MUT_CLOSED = 1u << 0,	 ///< l'intervalle est ferme des deux cotes (un evenement pose sur une image tire deux fois)
-			NK_EV_MUT_NO_LOOP = 1u << 1, ///< les temps sont replies, les cycles ne sont pas parcourus (le passage de la boucle perd des evenements)
+			NK_ClipEventMutation_None = 0u,
+			NK_ClipEventMutation_Closed = 1u << 0,	 ///< l'intervalle est ferme des deux cotes (un evenement pose sur une image tire deux fois)
+			NK_ClipEventMutation_No_Loop = 1u << 1, ///< les temps sont replies, les cycles ne sont pas parcourus (le passage de la boucle perd des evenements)
 		};
 		void NkClipEventSetMutations(uint32 bits) noexcept;
 		[[nodiscard]] uint32 NkClipEventMutations() noexcept;

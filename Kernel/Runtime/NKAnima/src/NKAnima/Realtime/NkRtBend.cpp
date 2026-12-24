@@ -23,7 +23,7 @@ namespace nkentseu {
 			NkRtQuat NkRtBendHelperRotation(const NkRtQuat &childRef, const NkRtQuat &childLocal, float32 share) noexcept {
 				// MUTATION bend_no_half : l'os d'aide ne prend rien de la flexion (il reste
 				// avec le parent) -- la peau qui lui est rattachee ne plie plus.
-				const float32 part = NkRtMutated(NK_RT_MUT_BEND_NO_HALF) ? 0.f : share;
+				const float32 part = NkRtMutated(NK_RtMutation_Bend_No_Half) ? 0.f : share;
 				// Sans flexion (la pose EST la reference), ou sans part : la reference, au
 				// bit pres. La comparaison se fait sur les rotations RECUES, pas sur leur
 				// ecart calcule : conj(ref) * ref n'est l'identite qu'a l'arrondi pres

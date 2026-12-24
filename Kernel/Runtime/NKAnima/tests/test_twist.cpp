@@ -56,11 +56,11 @@ namespace {
 			return 0u;
 		uint32 b = 0u;
 		if (std::strstr(e, "twist_no_carry") != nullptr)
-			b |= NK_RT_MUT_TWIST_NO_CARRY;
+			b |= NK_RtMutation_Twist_No_Carry;
 		if (std::strstr(e, "twist_no_spread") != nullptr)
-			b |= NK_RT_MUT_TWIST_NO_SPREAD;
+			b |= NK_RtMutation_Twist_No_Spread;
 		if (std::strstr(e, "twist_parent_frame") != nullptr)
-			b |= NK_RT_MUT_TWIST_PARENT_FRAME;
+			b |= NK_RtMutation_Twist_Parent_Frame;
 		return b;
 	}
 	struct Mutations {
@@ -244,7 +244,7 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 	constexpr uint32 kRings = 11u;
 	const float32 torsion = Rad(90.f);
 	for (int32 regime = 0; regime < 2; ++regime) {
-		const NkRtTwistMode mode = regime == 0 ? NK_RT_TWIST_FOLLOW_CHILD : NK_RT_TWIST_HOLD_PARENT;
+		const NkRtTwistMode mode = regime == 0 ? NK_RtTwistMode_Follow_Child : NK_RtTwistMode_Hold_Parent;
 		const NkRtTwistChain chain = NkRtMakeTwistChain(mode, 2u);
 		// Les joints : 0 l'os, 1 et 2 ses os de torsion, 3 un voisin (le coude, l'epaule).
 		uint32 station[kNkRtTwistMaxStations] = {};
@@ -269,7 +269,7 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 				uint32 k = 0;
 				for (; k < chain.count && station[k] != joints[i]; ++k) {
 				}
-				const float32 ofBone = mode == NK_RT_TWIST_HOLD_PARENT ? torsion : 0.f;
+				const float32 ofBone = mode == NK_RtTwistMode_Hold_Parent ? torsion : 0.f;
 				angle += weight[i] * (ofBone + NkRtTwistStationAngle(chain, k, torsion));
 			}
 			angle /= 0.85f; // la part portee par la chaine
@@ -281,7 +281,7 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 		}
 		// Le dernier saut : au bout de l'os en FOLLOW_CHILD (la main tourne de toute la
 		// torsion), a son origine en HOLD_PARENT (le parent ne tourne pas).
-		const float32 edge = mode == NK_RT_TWIST_FOLLOW_CHILD ? std::fabs(torsion - before) : 0.f;
+		const float32 edge = mode == NK_RtTwistMode_Follow_Child ? std::fabs(torsion - before) : 0.f;
 		worstJump = std::fmax(worstJump, edge);
 		std::printf("  [TW4] %s, 2 os de torsion, torsion de 90 deg, %u anneaux : la peau a %.2f deg de s x 90 au plus ; le plus grand saut "
 					"entre voisins %.1f deg (une rampe : 9) ; somme des poids a %.1e de 1 ; poids deplace faute de case %.3f\n",
@@ -317,7 +317,7 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 	}
 	// Quatre cases pleines : la repartition fond la plus faible influence, la somme tient.
 	{
-		const NkRtTwistChain chain = NkRtMakeTwistChain(NK_RT_TWIST_FOLLOW_CHILD, 2u);
+		const NkRtTwistChain chain = NkRtMakeTwistChain(NK_RtTwistMode_Follow_Child, 2u);
 		const uint32 station[3] = {0u, 1u, 2u};
 		uint32 joints[4] = {0u, 5u, 6u, 7u};
 		float32 weight[4] = {0.60f, 0.25f, 0.10f, 0.05f};

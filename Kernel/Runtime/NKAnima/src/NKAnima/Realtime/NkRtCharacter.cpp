@@ -41,7 +41,7 @@ namespace nkentseu {
 				(void)springs.AddChainsByName(kWords, (uint32)(sizeof(kWords) / sizeof(kWords[0])), pr);
 				(void)ragdoll.Setup(rig, mBindWorld.Data(), &balance.Mass());
 				mHasPrev = false;
-				mPhaseBefore = NkRagdollPhase::Animated;
+				mPhaseBefore = NkRagdollPhase::NK_RagdollPhase_Animated;
 				return true;
 			}
 
@@ -77,7 +77,7 @@ namespace nkentseu {
 					mOut[j] = mAnim[j];
 
 				const NkRagdollPhase phase = ragdoll.Phase();
-				const bool physics = phase == NkRagdollPhase::Falling || phase == NkRagdollPhase::Ragdoll;
+				const bool physics = phase == NkRagdollPhase::NK_RagdollPhase_Falling || phase == NkRagdollPhase::NK_RagdollPhase_Ragdoll;
 				mSupportCount = 0;
 				if (!physics) {
 					// 2. Les appuis : les pieds ANIMES en appui, chacun un petit rectangle.
@@ -100,7 +100,7 @@ namespace nkentseu {
 						mSupport[mSupportCount++] = Add(tip, lat);
 						mSupport[mSupportCount++] = Sub(tip, lat);
 					}
-					if (useBalance && phase == NkRagdollPhase::Animated)
+					if (useBalance && phase == NkRagdollPhase::NK_RagdollPhase_Animated)
 						(void)balance.Apply(rig, mLocal.Data(), mOut.Data(), mSupport, mSupportCount, dt);
 					// 3. Les pieds sur le sol reel, la ou l'animation les met.
 					if (useFootIK)
@@ -109,7 +109,7 @@ namespace nkentseu {
 				// 4. Le ragdoll et le relevement.
 				ragdoll.Update(rig, mOut.Data(), dt, ground);
 				const NkRagdollPhase after = ragdoll.Phase();
-				if (after != mPhaseBefore && after == NkRagdollPhase::GettingUp) {
+				if (after != mPhaseBefore && after == NkRagdollPhase::NK_RagdollPhase_Getting_Up) {
 					footIK.Relax();
 					balance.Relax();
 				}

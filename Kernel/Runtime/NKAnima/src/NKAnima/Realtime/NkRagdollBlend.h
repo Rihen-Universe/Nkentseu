@@ -112,7 +112,7 @@ namespace nkentseu {
 					float32 mMaxSpeed = 0.f, mRestTime = 0.f;
 			};
 
-			enum class NkRagdollPhase : uint8 { Animated = 0, Falling, Ragdoll, GettingUp };
+			enum class NkRagdollPhase : uint8 { NK_RagdollPhase_Animated = 0, NK_RagdollPhase_Falling, NK_RagdollPhase_Ragdoll, NK_RagdollPhase_Getting_Up };
 
 			struct NkRagdollBlendSettings {
 					float32 fadeIn = 0.10f;		   ///< s : de l'animation au ragdoll
@@ -167,7 +167,7 @@ namespace nkentseu {
 								  math::NkMat4f *out);
 					void ComputeRealignment(const NkRtRig &rig, const math::NkMat4f *anim);
 
-					NkRagdollPhase mPhase = NkRagdollPhase::Animated;
+					NkRagdollPhase mPhase = NkRagdollPhase::NK_RagdollPhase_Animated;
 					float32 mTime = 0.f, mBlend = 0.f;
 					bool mFaceUp = true;
 					bool mRelocActive = false;

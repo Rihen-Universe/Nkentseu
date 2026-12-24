@@ -94,7 +94,7 @@ namespace nkentseu {
 				for (uint32 j = 0; j < jc; ++j) {
 					int32 p = (j < (uint32)out.jointParent.Size()) ? out.jointParent[j] : -1;
 					NkMat4f local = (p >= 0) ? (global[(uint32)p].Inverse() * global[j]) : global[j];
-					out.boneTracks[j].AddKey(t, local, anim::NkInterpMode::NK_LINEAR);
+					out.boneTracks[j].AddKey(t, local, anim::NkInterpMode::NK_InterpMode_Linear);
 				}
 			}
 			out.fps = fps;

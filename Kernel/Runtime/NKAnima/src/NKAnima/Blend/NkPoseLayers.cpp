@@ -12,7 +12,7 @@ namespace nkentseu {
 			/// Le poids d'une couche. MUTATION layers_no_weight : il est ignore (1 partout) --
 			/// une couche a moitie posee s'impose en entier.
 			float32 LayerWeight(const NkPoseLayer &l) {
-				if (rt::NkRtMutated(rt::NK_RT_MUT_LAYERS_NO_WEIGHT)) {
+				if (rt::NkRtMutated(rt::NK_RtMutation_Layers_No_Weight)) {
 					return 1.f;
 				}
 				return l.weight < 0.f ? 0.f : (l.weight > 1.f ? 1.f : l.weight);
@@ -43,7 +43,7 @@ namespace nkentseu {
 					continue; // la couche ne touche a rien, au bit pres
 				}
 				const NkVector<float32> *perBone = l.boneWeights.Empty() ? nullptr : &l.boneWeights;
-				if (l.mode == NkPoseLayerMode::NK_POSE_ADDITIVE) {
+				if (l.mode == NkPoseLayerMode::NK_PoseLayerMode_Additive) {
 					NkApplyAdditive(out, l.pose, w, perBone);
 				} else {
 					NkBlendPose(out, l.pose, w, perBone);
@@ -58,7 +58,7 @@ namespace nkentseu {
 				const NkPoseLayer &l = mLayers[i];
 				float32 w = LayerWeight(l) * LayerBoneWeight(l, bone);
 				w = w < 0.f ? 0.f : (w > 1.f ? 1.f : w);
-				if (l.mode == NkPoseLayerMode::NK_POSE_ADDITIVE) {
+				if (l.mode == NkPoseLayerMode::NK_PoseLayerMode_Additive) {
 					parts[i] = w;
 				} else {
 					parts[i] = w * remaining;

@@ -54,16 +54,16 @@ namespace nkentseu {
 
 		// Comment la cible parcourt la courbe.
 		enum class NkPathLoopMode {
-			NK_ONCE,	 // s'arrête à la fin
-			NK_LOOP,	 // recommence au début
-			NK_PINGPONG	 // fait des allers-retours
+			NK_PathLoopMode_Once,	 // s'arrête à la fin
+			NK_PathLoopMode_Loop,	 // recommence au début
+			NK_PathLoopMode_Pingpong	 // fait des allers-retours
 		};
 
 		// À quoi la cible est reliée (pour info / le consommateur agit en conséquence).
 		enum class NkPathTargetMode {
-			NK_GLOBAL_ROOT, // déplace le rig entier (translation du root)
-			NK_SINGLE_BONE, // pilote la position d'un seul os
-			NK_IK_EFFECTOR	// but d'un effecteur IK → NkIKSystem fait suivre la chaîne
+			NK_PathTargetMode_Global_Root, // déplace le rig entier (translation du root)
+			NK_PathTargetMode_Single_Bone, // pilote la position d'un seul os
+			NK_PathTargetMode_IK_Effector	// but d'un effecteur IK → NkIKSystem fait suivre la chaîne
 		};
 
 		// Playhead qui suit une NkMotionCurve dans le temps.
@@ -71,8 +71,8 @@ namespace nkentseu {
 			public:
 				NkMotionCurve curve;
 				float32 speed = 1.0f; // unités/seconde (le long de l'arc)
-				NkPathLoopMode loop = NkPathLoopMode::NK_LOOP;
-				NkPathTargetMode target = NkPathTargetMode::NK_IK_EFFECTOR;
+				NkPathLoopMode loop = NkPathLoopMode::NK_PathLoopMode_Loop;
+				NkPathTargetMode target = NkPathTargetMode::NK_PathTargetMode_IK_Effector;
 
 				// Orientation : up de référence pour aligner l'os sur la tangente (LookAt).
 				math::NkVec3f up{0.f, 1.f, 0.f};
@@ -89,7 +89,7 @@ namespace nkentseu {
 						math::NkQuatf rotation{};			  // orientée sur la tangente (LookAt forward/up)
 						math::NkVec3f scale{1.f, 1.f, 1.f};	  // échelle échantillonnée
 						math::NkVec3f forward{0.f, 0.f, 1.f}; // tangente normalisée (pratique)
-						bool finished = false;				  // true si NK_ONCE a atteint la fin
+						bool finished = false;				  // true si NK_PathLoopMode_Once a atteint la fin
 				};
 
 				// Avance le playhead de `dt` secondes et renvoie la cible (T+R+S).

@@ -36,7 +36,7 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "turn_no_spread") != nullptr) ? (uint32)NK_RT_MUT_TURN_NO_SPREAD : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "turn_no_spread") != nullptr) ? (uint32)NK_RtMutation_Turn_No_Spread : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);

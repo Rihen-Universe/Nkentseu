@@ -154,7 +154,7 @@ namespace nkentseu {
 
 			void NkFootIK::Apply(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
 								 const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground, float32 dt) {
-				if (mLegs.Empty() || mPelvisJoint < 0 || NkRtMutated(NK_RT_MUT_FOOTIK_OFF))
+				if (mLegs.Empty() || mPelvisJoint < 0 || NkRtMutated(NK_RtMutation_Footik_Off))
 					return;
 				const NkFootIKSettings &s = settings;
 				const float32 weight = Clamp(s.weight, 0.f, 1.f);
@@ -227,7 +227,7 @@ namespace nkentseu {
 					}
 				}
 				pelvis = Clamp(pelvis, -s.maxPelvisDrop, s.maxPelvisRise);
-				if (NkRtMutated(NK_RT_MUT_FOOTIK_NO_PELVIS))
+				if (NkRtMutated(NK_RtMutation_Footik_No_Pelvis))
 					pelvis = 0.f;
 				if (!mPrimed) {
 					mPelvis = pelvis * weight;

@@ -93,7 +93,7 @@ namespace nkentseu {
 				// MUTATION twist_parent_frame : la rotation ajoutee est prise du mauvais cote
 				// de la reference (dans le repere du parent). Sans effet si la reference est
 				// l'identite : c'est pourquoi le banc eprouve des reperes QUELCONQUES.
-				if (NkRtMutated(NK_RT_MUT_TWIST_PARENT_FRAME)) {
+				if (NkRtMutated(NK_RtMutation_Twist_Parent_Frame)) {
 					return NkRtTwistAngle(QMul(local, QConj(refLocal)), boneAxisLocal);
 				}
 				return NkRtTwistAngle(QMul(QConj(refLocal), local), boneAxisLocal);
@@ -123,7 +123,7 @@ namespace nkentseu {
 				// MUTATION twist_no_carry : l'enfant rend l'excedent, le parent ne prend
 				// rien (la main change d'orientation dans le monde).
 				childLocal = QNormalize(QMul(QFromAxisAngle(parentAxisLocal, -excess), childLocal));
-				if (!NkRtMutated(NK_RT_MUT_TWIST_NO_CARRY)) {
+				if (!NkRtMutated(NK_RtMutation_Twist_No_Carry)) {
 					parentLocal = QNormalize(QMul(parentLocal, QFromAxisAngle(parentAxisLocal, excess)));
 					r.carried = excess;
 				}
@@ -147,7 +147,7 @@ namespace nkentseu {
 				// le produit ne change pas.
 				// MUTATION twist_no_carry : l'os rend, l'enfant ne prend rien.
 				boneLocal = QNormalize(QMul(boneLocal, QFromAxisAngle(boneAxisLocal, -excess)));
-				if (!NkRtMutated(NK_RT_MUT_TWIST_NO_CARRY)) {
+				if (!NkRtMutated(NK_RtMutation_Twist_No_Carry)) {
 					childLocal = QNormalize(QMul(QFromAxisAngle(boneAxisLocal, excess), childLocal));
 					r.carried = excess;
 				}
@@ -163,7 +163,7 @@ namespace nkentseu {
 				c.count = n + 1u;
 				// FOLLOW_CHILD : l'os a son origine, puis les os de torsion jusqu'a son bout.
 				// HOLD_PARENT  : les os de torsion depuis l'origine, puis l'os a son bout.
-				const bool follows = mode == NK_RT_TWIST_FOLLOW_CHILD;
+				const bool follows = mode == NK_RtTwistMode_Follow_Child;
 				c.self = follows ? 0u : n;
 				for (uint32 k = 0; k <= n; ++k) {
 					c.s[k] = (float32)k / (float32)n;
@@ -180,10 +180,10 @@ namespace nkentseu {
 
 			float32 NkRtTwistStationAngle(const NkRtTwistChain &chain, uint32 k, float32 twist) noexcept {
 				// MUTATION twist_no_spread : aucune station ne tourne (rien n'est reparti).
-				if (k >= chain.count || k == chain.self || NkRtMutated(NK_RT_MUT_TWIST_NO_SPREAD)) {
+				if (k >= chain.count || k == chain.self || NkRtMutated(NK_RtMutation_Twist_No_Spread)) {
 					return 0.f;
 				}
-				return chain.mode == NK_RT_TWIST_FOLLOW_CHILD ? chain.a[k] * twist : -(1.f - chain.a[k]) * twist;
+				return chain.mode == NK_RtTwistMode_Follow_Child ? chain.a[k] * twist : -(1.f - chain.a[k]) * twist;
 			}
 
 			float32 NkRtTwistSkinShare(const NkRtTwistChain &chain, float32 s) noexcept {
@@ -195,10 +195,10 @@ namespace nkentseu {
 				// 0 dans le premier regime, 1 dans le second.
 				auto Part = [&](uint32 k) {
 					if (k == chain.self) {
-						return chain.mode == NK_RT_TWIST_FOLLOW_CHILD ? 0.f : 1.f;
+						return chain.mode == NK_RtTwistMode_Follow_Child ? 0.f : 1.f;
 					}
-					if (NkRtMutated(NK_RT_MUT_TWIST_NO_SPREAD)) {
-						return chain.mode == NK_RT_TWIST_FOLLOW_CHILD ? 0.f : 1.f;
+					if (NkRtMutated(NK_RtMutation_Twist_No_Spread)) {
+						return chain.mode == NK_RtTwistMode_Follow_Child ? 0.f : 1.f;
 					}
 					return chain.a[k];
 				};
@@ -220,7 +220,7 @@ namespace nkentseu {
 					return twist;
 				}
 				// La torsion de la peau a chaque station, contre le parent de l'os.
-				const bool follows = chain.mode == NK_RT_TWIST_FOLLOW_CHILD;
+				const bool follows = chain.mode == NK_RtTwistMode_Follow_Child;
 				float32 worst = 0.f, before = 0.f; // FOLLOW : l'os lui-meme ; HOLD : le parent
 				for (uint32 k = 0; k < chain.count; ++k) {
 					float32 a = 0.f;

@@ -192,8 +192,8 @@ namespace nkentseu {
 				if (mRig == nullptr)
 					return;
 				const NkRtRig &rig = *mRig;
-				const math::NkMat4f *departure = NkRtMutated(NK_RT_MUT_RAGDOLL_FROM_BIND) ? mBind.Data() : now;
-				const bool noVelocity = NkRtMutated(NK_RT_MUT_RAGDOLL_NO_VELOCITY) || prev == nullptr || dtPrev <= 0.f;
+				const math::NkMat4f *departure = NkRtMutated(NK_RtMutation_Ragdoll_From_Bind) ? mBind.Data() : now;
+				const bool noVelocity = NkRtMutated(NK_RtMutation_Ragdoll_No_Velocity) || prev == nullptr || dtPrev <= 0.f;
 				const float32 h = settings.substep;
 				const uint32 n = mJoints;
 				for (uint32 j = 0; j < (uint32)mX.Size(); ++j) {
@@ -367,7 +367,7 @@ namespace nkentseu {
 
 			// ── NkRagdollBlend ─────────────────────────────────────────────────────
 			bool NkRagdollBlend::Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld, const NkPoseMass *mass) {
-				mPhase = NkRagdollPhase::Animated;
+				mPhase = NkRagdollPhase::NK_RagdollPhase_Animated;
 				mTime = mBlend = 0.f;
 				mReloc = NkMat4f::Identity();
 				mRelocActive = false;
@@ -391,18 +391,18 @@ namespace nkentseu {
 										 const NkVec3f &dv) {
 				if (!ragdoll.Ready())
 					return;
-				if (mPhase == NkRagdollPhase::Animated || mPhase == NkRagdollPhase::GettingUp)
+				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Animated || mPhase == NkRagdollPhase::NK_RagdollPhase_Getting_Up)
 					ragdoll.Start(now, prev, dtPrev);
 				ragdoll.ApplyImpulse(joint, dv);
-				mPhase = NkRagdollPhase::Falling;
+				mPhase = NkRagdollPhase::NK_RagdollPhase_Falling;
 				mTime = 0.f;
 				mBlend = 0.f;
 			}
 
 			void NkRagdollBlend::StartGetUp() {
-				if (mPhase == NkRagdollPhase::Ragdoll || mPhase == NkRagdollPhase::Falling) {
+				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Ragdoll || mPhase == NkRagdollPhase::NK_RagdollPhase_Falling) {
 					ragdoll.ReadPose(mFrozen.Data());
-					mPhase = NkRagdollPhase::GettingUp;
+					mPhase = NkRagdollPhase::NK_RagdollPhase_Getting_Up;
 					mTime = 0.f;
 					mBlend = 0.f;
 					mRealignmentReady = false;
@@ -473,17 +473,17 @@ namespace nkentseu {
 			void NkRagdollBlend::Update(const NkRtRig &rig, math::NkMat4f *world, float32 dt, const NkRtGround &ground) {
 				const uint32 n = rig.Count();
 				switch (mPhase) {
-					case NkRagdollPhase::Animated:
+					case NkRagdollPhase::NK_RagdollPhase_Animated:
 						return;
-					case NkRagdollPhase::Falling:
-					case NkRagdollPhase::Ragdoll: {
+					case NkRagdollPhase::NK_RagdollPhase_Falling:
+					case NkRagdollPhase::NK_RagdollPhase_Ragdoll: {
 						ragdoll.Step(dt, ground);
 						ragdoll.ReadPose(mRag.Data());
 						mTime += dt;
-						if (mPhase == NkRagdollPhase::Falling) {
+						if (mPhase == NkRagdollPhase::NK_RagdollPhase_Falling) {
 							mBlend = settings.fadeIn > 1e-5f ? Clamp(mTime / settings.fadeIn, 0.f, 1.f) : 1.f;
 							if (mBlend >= 1.f) {
-								mPhase = NkRagdollPhase::Ragdoll;
+								mPhase = NkRagdollPhase::NK_RagdollPhase_Ragdoll;
 								mTime = 0.f;
 							}
 						} else {
@@ -497,18 +497,18 @@ namespace nkentseu {
 							for (uint32 j = 0; j < n; ++j)
 								world[j] = mTmp[j];
 						}
-						if (mPhase == NkRagdollPhase::Ragdoll && settings.autoGetUp &&
+						if (mPhase == NkRagdollPhase::NK_RagdollPhase_Ragdoll && settings.autoGetUp &&
 							ragdoll.RestTime() >= settings.getUpDelay) {
 							for (uint32 j = 0; j < n; ++j)
 								mFrozen[j] = mRag[j];
-							mPhase = NkRagdollPhase::GettingUp;
+							mPhase = NkRagdollPhase::NK_RagdollPhase_Getting_Up;
 							mTime = 0.f;
 							mBlend = 0.f;
 							mRealignmentReady = false;
 						}
 						return;
 					}
-					case NkRagdollPhase::GettingUp: {
+					case NkRagdollPhase::NK_RagdollPhase_Getting_Up: {
 						if (!mRealignmentReady) {
 							ComputeRealignment(rig, world);
 							// Cette image : la pose entrante n'a pas encore le nouveau recalage.
@@ -520,9 +520,9 @@ namespace nkentseu {
 						mBlend = settings.getUpDuration > 1e-5f ? Clamp(mTime / settings.getUpDuration, 0.f, 1.f) : 1.f;
 						const float32 w = SmoothStep(0.f, 1.f, mBlend);
 						if (mBlend >= 1.f) {
-							mPhase = NkRagdollPhase::Animated;
+							mPhase = NkRagdollPhase::NK_RagdollPhase_Animated;
 							mTime = 0.f;
-							if (NkRtMutated(NK_RT_MUT_GETUP_SNAP)) {
+							if (NkRtMutated(NK_RtMutation_Getup_Snap)) {
 								// MUTATION : le recalage est oublie a la fin -- la pose saute.
 								mReloc = NkMat4f::Identity();
 								mRelocActive = false;

@@ -48,10 +48,10 @@ namespace {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
-					bits |= std::strstr(e, "rootmotion_no_wrap") ? (uint32)NK_RM_MUT_NO_WRAP : 0u;
-					bits |= std::strstr(e, "rootmotion_world_frame") ? (uint32)NK_RM_MUT_WORLD_FRAME : 0u;
-					bits |= std::strstr(e, "rootmotion_strip_off") ? (uint32)NK_RM_MUT_STRIP_OFF : 0u;
-					bits |= std::strstr(e, "rootmotion_yaw_wrapped") ? (uint32)NK_RM_MUT_YAW_WRAPPED : 0u;
+					bits |= std::strstr(e, "rootmotion_no_wrap") ? (uint32)NK_RootMotionMutation_No_Wrap : 0u;
+					bits |= std::strstr(e, "rootmotion_world_frame") ? (uint32)NK_RootMotionMutation_World_Frame : 0u;
+					bits |= std::strstr(e, "rootmotion_strip_off") ? (uint32)NK_RootMotionMutation_Strip_Off : 0u;
+					bits |= std::strstr(e, "rootmotion_yaw_wrapped") ? (uint32)NK_RootMotionMutation_Yaw_Wrapped : 0u;
 				}
 				NkRootMotionSetMutations(bits);
 			}

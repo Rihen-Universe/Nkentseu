@@ -29,12 +29,12 @@
 namespace nkentseu {
 	namespace anim {
 
-		enum class NkPoseLayerMode : uint8 { NK_POSE_OVERRIDE = 0, NK_POSE_ADDITIVE };
+		enum class NkPoseLayerMode : uint8 { NK_PoseLayerMode_Override = 0, NK_PoseLayerMode_Additive };
 
 		/// UNE COUCHE : une pose fabriquee par l'hote, son poids, un poids par os.
 		struct NkPoseLayer {
 				NkString name;
-				NkPoseLayerMode mode = NkPoseLayerMode::NK_POSE_OVERRIDE;
+				NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override;
 				float32 weight = 1.f;		   ///< 0 : la couche ne touche a rien
 				NkAnimPose pose;			   ///< REMPLACEMENT : la pose visee ; ADDITIF : l'ecart a ajouter
 				NkVector<float32> boneWeights; ///< un poids par os (vide : tous a 1)
@@ -47,7 +47,7 @@ namespace nkentseu {
 					mLayers.Clear();
 				}
 				/// Ajoute une couche au-dessus des autres ; la reference rendue se remplit sur place.
-				NkPoseLayer &Add(const char *name, NkPoseLayerMode mode = NkPoseLayerMode::NK_POSE_OVERRIDE, float32 weight = 1.f);
+				NkPoseLayer &Add(const char *name, NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override, float32 weight = 1.f);
 				[[nodiscard]] uint32 Count() const {
 					return (uint32)mLayers.Size();
 				}

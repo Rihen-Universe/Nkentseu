@@ -33,8 +33,8 @@ namespace {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
-					bits |= std::strstr(e, "clip_events_closed") ? (uint32)NK_EV_MUT_CLOSED : 0u;
-					bits |= std::strstr(e, "clip_events_no_loop") ? (uint32)NK_EV_MUT_NO_LOOP : 0u;
+					bits |= std::strstr(e, "clip_events_closed") ? (uint32)NK_ClipEventMutation_Closed : 0u;
+					bits |= std::strstr(e, "clip_events_no_loop") ? (uint32)NK_ClipEventMutation_No_Loop : 0u;
 				}
 				NkClipEventSetMutations(bits);
 			}
@@ -91,7 +91,7 @@ TEST_CASE(NKAnima, EV1_Each_event_once_per_cycle) {
 	uint32 readerStep = 0;
 	reader.AddMarker(0.5f, NkString("pied_droit"));
 	reader.SetMarkerCallback([&readerStep](const NkString &) { ++readerStep; });
-	reader.Play(NkPlayMode::NK_LOOP, 1.f);
+	reader.Play(NkPlayMode::NK_PlayMode_Loop, 1.f);
 	for (int32 i = 0; i < 180; ++i) {
 		reader.Update(1.f / 60.f);
 	}

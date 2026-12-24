@@ -53,18 +53,18 @@ namespace {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
-					bits |= std::strstr(e, "chain_no_anchor") ? (uint32)NK_RTC_MUT_CHAIN_NO_ANCHOR : 0u;
-					bits |= std::strstr(e, "chain_pole_off") ? (uint32)NK_RTC_MUT_CHAIN_POLE_OFF : 0u;
-					bits |= std::strstr(e, "aim_no_limit") ? (uint32)NK_RTC_MUT_AIM_NO_LIMIT : 0u;
-					bits |= std::strstr(e, "aim_no_up") ? (uint32)NK_RTC_MUT_AIM_NO_UP : 0u;
-					bits |= std::strstr(e, "copy_world_naive") ? (uint32)NK_RTC_MUT_COPY_WORLD_NAIVE : 0u;
-					bits |= std::strstr(e, "spline_chord") ? (uint32)NK_RTC_MUT_SPLINE_CHORD : 0u;
-					bits |= std::strstr(e, "chain_no_check") ? (uint32)NK_RTC_MUT_CHAIN_NO_CHECK : 0u;
-					bits |= std::strstr(e, "soft_reach_off") ? (uint32)NK_RTC_MUT_SOFT_REACH_OFF : 0u;
-					bits |= std::strstr(e, "pole_flat") ? (uint32)NK_RTC_MUT_POLE_FLAT : 0u;
-					bits |= std::strstr(e, "bend_free") ? (uint32)NK_RTC_MUT_BEND_FREE : 0u;
-					bits |= std::strstr(e, "limit_off") ? (uint32)NK_RTC_MUT_LIMIT_OFF : 0u;
-					bits |= std::strstr(e, "weight_full") ? (uint32)NK_RTC_MUT_WEIGHT_FULL : 0u;
+					bits |= std::strstr(e, "chain_no_anchor") ? (uint32)NK_RtConstraintMutation_Chain_No_Anchor : 0u;
+					bits |= std::strstr(e, "chain_pole_off") ? (uint32)NK_RtConstraintMutation_Chain_Pole_Off : 0u;
+					bits |= std::strstr(e, "aim_no_limit") ? (uint32)NK_RtConstraintMutation_Aim_No_Limit : 0u;
+					bits |= std::strstr(e, "aim_no_up") ? (uint32)NK_RtConstraintMutation_Aim_No_Up : 0u;
+					bits |= std::strstr(e, "copy_world_naive") ? (uint32)NK_RtConstraintMutation_Copy_World_Naive : 0u;
+					bits |= std::strstr(e, "spline_chord") ? (uint32)NK_RtConstraintMutation_Spline_Chord : 0u;
+					bits |= std::strstr(e, "chain_no_check") ? (uint32)NK_RtConstraintMutation_Chain_No_Check : 0u;
+					bits |= std::strstr(e, "soft_reach_off") ? (uint32)NK_RtConstraintMutation_Soft_Reach_Off : 0u;
+					bits |= std::strstr(e, "pole_flat") ? (uint32)NK_RtConstraintMutation_Pole_Flat : 0u;
+					bits |= std::strstr(e, "bend_free") ? (uint32)NK_RtConstraintMutation_Bend_Free : 0u;
+					bits |= std::strstr(e, "limit_off") ? (uint32)NK_RtConstraintMutation_Limit_Off : 0u;
+					bits |= std::strstr(e, "weight_full") ? (uint32)NK_RtConstraintMutation_Weight_Full : 0u;
 				}
 				NkRtConstraintSetMutations(bits);
 			}
@@ -562,7 +562,7 @@ TEST_CASE(NKAnima, CT7_Copy_rotation) {
 		NkVector<NkMat4f> m = before, l2;
 		l2.Resize(hu.rig.Count());
 		NkRtCopyRotationSettings sl;
-		sl.space = NkRtCopySpace::NK_LOCAL;
+		sl.space = NkRtCopySpace::NK_RtCopySpace_Local;
 		NkRtCopyRotation(hu.rig, local.Data(), m.Data(), src, ref, head, sl);
 		hu.rig.WorldToLocal(m.Data(), l2.Data());
 		gapLocal = Length(QToRotVec(QMul(QConj(QMul(QFromMat(local[head]), D)), QFromMat(l2[head])))) / kDeg;

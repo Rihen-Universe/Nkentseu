@@ -47,10 +47,10 @@ namespace {
 				uint32 bit;
 		};
 		static const Name kNames[] = {
-			{"spring_explicit", NK_RT_MUT_SPRING_EXPLICIT}, {"footik_no_pelvis", NK_RT_MUT_FOOTIK_NO_PELVIS},
-			{"footik_off", NK_RT_MUT_FOOTIK_OFF},			 {"ragdoll_from_bind", NK_RT_MUT_RAGDOLL_FROM_BIND},
-			{"ragdoll_no_velocity", NK_RT_MUT_RAGDOLL_NO_VELOCITY}, {"getup_snap", NK_RT_MUT_GETUP_SNAP},
-			{"cost", NK_RT_MUT_COST},						 {"balance_off", NK_RT_MUT_BALANCE_OFF},
+			{"spring_explicit", NK_RtMutation_Spring_Explicit}, {"footik_no_pelvis", NK_RtMutation_Footik_No_Pelvis},
+			{"footik_off", NK_RtMutation_Footik_Off},			 {"ragdoll_from_bind", NK_RtMutation_Ragdoll_From_Bind},
+			{"ragdoll_no_velocity", NK_RtMutation_Ragdoll_No_Velocity}, {"getup_snap", NK_RtMutation_Getup_Snap},
+			{"cost", NK_RtMutation_Cost},						 {"balance_off", NK_RtMutation_Balance_Off},
 		};
 		uint32 b = 0u;
 		for (const Name &n : kNames)
@@ -376,7 +376,7 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 		bool gotUp = false, startSeen = false, endSeen = false, finished = true;
 		float32 tWalk = 0.f;
 		NkVec3f standingPlace = V3(0.f, 0.f, 0.f);
-		NkRagdollPhase phaseBefore = NkRagdollPhase::Animated;
+		NkRagdollPhase phaseBefore = NkRagdollPhase::NK_RagdollPhase_Animated;
 		NkVec3f pelvisRest = V3(0.f, 0.f, 0.f);
 		for (uint32 i = 0; i < 60u * 9u; ++i) {
 			if (i == 60u) {
@@ -385,10 +385,10 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 			}
 			const NkRagdollPhase ph = p.c.ragdoll.Phase();
 			const NkMat4f *anim;
-			if (ph == NkRagdollPhase::Animated && i < 60u) {
+			if (ph == NkRagdollPhase::NK_RagdollPhase_Animated && i < 60u) {
 				tWalk = (float32)i * dt;
 				anim = Stair(po, p, tWalk, 1.5f);
-			} else if (ph == NkRagdollPhase::Falling) {
+			} else if (ph == NkRagdollPhase::NK_RagdollPhase_Falling) {
 				tWalk += dt;
 				anim = Stair(po, p, tWalk, 1.5f);
 				standingPlace = V3(0.f, 0.f, 1.5f * tWalk);
@@ -421,7 +421,7 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 				if (ah > accelHorizMax)
 					accelHorizMax = ah;
 			}
-			if (after == NkRagdollPhase::Ragdoll || after == NkRagdollPhase::Falling) {
+			if (after == NkRagdollPhase::NK_RagdollPhase_Ragdoll || after == NkRagdollPhase::NK_RagdollPhase_Falling) {
 				if (Origin(w[0]).y < pelvisMin)
 					pelvisMin = Origin(w[0]).y;
 				for (uint32 j = 0; j < n; ++j)
@@ -431,7 +431,7 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 					stretching = p.c.ragdoll.ragdoll.MaxBoneStretch();
 				pelvisRest = Origin(w[0]);
 			}
-			if (after == NkRagdollPhase::GettingUp && phaseBefore == NkRagdollPhase::Ragdoll) {
+			if (after == NkRagdollPhase::NK_RagdollPhase_Getting_Up && phaseBefore == NkRagdollPhase::NK_RagdollPhase_Ragdoll) {
 				startJump = disp;
 				refStart = recent;
 				startSeen = true;
@@ -440,7 +440,7 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 				endJump = disp > endJump ? disp : endJump;
 				--remainingEnd;
 			}
-			if (after == NkRagdollPhase::Animated && phaseBefore == NkRagdollPhase::GettingUp) {
+			if (after == NkRagdollPhase::NK_RagdollPhase_Animated && phaseBefore == NkRagdollPhase::NK_RagdollPhase_Getting_Up) {
 				endJump = disp;
 				refEnd = recent;
 				remainingEnd = 2u;
@@ -589,7 +589,7 @@ TEST_CASE(NKAnima, RT5_Cost_per_frame) {
 			const auto t0 = Clock::now();
 			p.c.Update(poses[kN - 1u].Data(), 0.f, g, dt);
 			const double us = std::chrono::duration<double, std::micro>(Clock::now() - t0).count();
-			if (ph == NkRagdollPhase::Falling || ph == NkRagdollPhase::Ragdoll)
+			if (ph == NkRagdollPhase::NK_RagdollPhase_Falling || ph == NkRagdollPhase::NK_RagdollPhase_Ragdoll)
 				ragdoll[nr++] = us;
 		}
 		walkPasses[passe] = Mediane(walk, nm);

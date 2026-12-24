@@ -63,13 +63,13 @@ namespace nkentseu {
 				const NkKeyframe<NkMat4f> &ka = tr.GetKey(hi - 1);
 				const NkKeyframe<NkMat4f> &kb = tr.GetKey(hi);
 				const RootPose a = FromMatrix(WorldKey(clip, bone, ka.value));
-				if (ka.interp == NkInterpMode::NK_STEP) {
+				if (ka.interp == NkInterpMode::NK_InterpMode_Step) {
 					return a;
 				}
 				const RootPose b = FromMatrix(WorldKey(clip, bone, kb.value));
 				const float32 d = kb.time - ka.time;
 				float32 u = d > 1e-6f ? (t - ka.time) / d : 0.f;
-				if (ka.interp != NkInterpMode::NK_LINEAR && ka.interp != NkInterpMode::NK_CUBIC) {
+				if (ka.interp != NkInterpMode::NK_InterpMode_Linear && ka.interp != NkInterpMode::NK_InterpMode_Cubic) {
 					u = NkAnimationTrack<float32>::Ease(u, ka.interp);
 				}
 				RootPose r;
@@ -83,7 +83,7 @@ namespace nkentseu {
 			float32 AccumulatedYaw(const NkAnimationClip &clip, uint32 bone, float32 t, const NkVec3f &up) {
 				const RootPose r0 = Sample(clip, bone, 0.f);
 				const RootPose rt_ = Sample(clip, bone, t);
-				if (Mute(NK_RM_MUT_YAW_WRAPPED)) {
+				if (Mute(NK_RootMotionMutation_Yaw_Wrapped)) {
 					return rt::NkRtTwistAngle(rt::QMul(rt_.q, rt::QConj(r0.q)), up);
 				}
 				const NkAnimationTrack<NkMat4f> &tr = clip.boneTracks[bone];
@@ -131,7 +131,7 @@ namespace nkentseu {
 				NkRootMotionDelta m0, m1;
 				NkRootMotionAt(clip, t0, s, m0);
 				NkRootMotionAt(clip, t1, s, m1);
-				if (Mute(NK_RM_MUT_WORLD_FRAME)) {
+				if (Mute(NK_RootMotionMutation_World_Frame)) {
 					NkRootMotionDelta d;
 					d.translation = rt::Sub(m1.translation, m0.translation);
 					d.yaw = m1.yaw - m0.yaw;
@@ -233,7 +233,7 @@ namespace nkentseu {
 			float32 t0 = elapsed0 - c0 * dur, t1 = elapsed1 - c1 * dur;
 			t0 = t0 < 0.f ? 0.f : (t0 > dur ? dur : t0);
 			t1 = t1 < 0.f ? 0.f : (t1 > dur ? dur : t1);
-			if (c0 == c1 || Mute(NK_RM_MUT_NO_WRAP)) {
+			if (c0 == c1 || Mute(NK_RootMotionMutation_No_Wrap)) {
 				return Segment(clip, t0, t1, settings);
 			}
 			// La fin du cycle de depart, les cycles entiers, le debut du cycle d'arrivee.
@@ -254,7 +254,7 @@ namespace nkentseu {
 			if (!NkRootMotionAt(clip, t, settings, m)) {
 				return false;
 			}
-			if (Mute(NK_RM_MUT_STRIP_OFF)) {
+			if (Mute(NK_RootMotionMutation_Strip_Off)) {
 				return true;
 			}
 			const NkVec3f up = Up(settings);

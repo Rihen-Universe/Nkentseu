@@ -56,7 +56,7 @@ namespace {
 		c.name = name;
 		c.duration = duration;
 		for (const auto &v : values) {
-			anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack(target, v.first, PK::NK_NUMBER);
+			anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack(target, v.first, PK::NK_PropertyKind_Number);
 			p.curve.AddKey(0.f, math::NkVec4f(v.second, 0.f, 0.f, 0.f));
 			p.curve.AddKey(duration, math::NkVec4f(v.second, 0.f, 0.f, 0.f));
 		}
@@ -106,10 +106,10 @@ namespace {
 TEST_CASE(NKAnima, BLEND_m1_HermiteCurveAndTangents) {
 	anim::NkAnimationClip c;
 	c.name = "courbe";
-	anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack("", "x", PK::NK_NUMBER);
-	p.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_CUBIC);
-	p.curve.AddKey(1.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_LINEAR);
-	p.curve.AddKey(2.f, math::NkVec4f(4.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_LINEAR);
+	anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack("", "x", PK::NK_PropertyKind_Number);
+	p.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Cubic);
+	p.curve.AddKey(1.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Linear);
+	p.curve.AddKey(2.f, math::NkVec4f(4.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Linear);
 	c.RecalcDuration();
 	float32 in = 1.f, out = 1.f;
 	p.KeySlopes(1, 0, in, out);
@@ -118,7 +118,7 @@ TEST_CASE(NKAnima, BLEND_m1_HermiteCurveAndTangents) {
 	ASSERT_TRUE(Close(p.Evaluate(1.25f).x, p.curve.Evaluate(1.25f).x) && Close(p.Evaluate(1.25f).x, 8.5f)); // lineaire : inchange
 	// Une tangente a la main sur la cle du milieu : arriver en montant creuse avant.
 	p.tangents.Resize(3);
-	p.tangents[1].mode = anim::NkTangentMode::NK_USER;
+	p.tangents[1].mode = anim::NkTangentMode::NK_TangentMode_User;
 	p.tangents[1].out = math::NkVec4f(8.f, 0.f, 0.f, 0.f);
 	const float32 bent = p.Evaluate(0.5f).x;
 	ASSERT_TRUE(bent < 4.5f);
@@ -126,7 +126,7 @@ TEST_CASE(NKAnima, BLEND_m1_HermiteCurveAndTangents) {
 	anim::NkAnimationClip lu;
 	ASSERT_TRUE(lu.LoadBinary("nkanima_test_tang.nkanim"));
 	ASSERT_EQUAL(3u, (uint32)lu.propertyTracks[0].tangents.Size());
-	ASSERT_TRUE(lu.propertyTracks[0].tangents[1].mode == anim::NkTangentMode::NK_USER);
+	ASSERT_TRUE(lu.propertyTracks[0].tangents[1].mode == anim::NkTangentMode::NK_TangentMode_User);
 	ASSERT_TRUE(Close(lu.propertyTracks[0].Evaluate(0.5f).x, bent));
 	NkFile::Delete("nkanima_test_tang.nkanim");
 }
@@ -142,10 +142,10 @@ TEST_CASE(NKAnima, BLEND_m2_PropertiesByCoverage) {
 	b.Prop("", "x").weight = 1.f;
 	b.Prop("", "seul_b").value.x = 4.f;
 	b.Prop("", "seul_b").weight = 1.f;
-	anim::NkPropValue &pal = b.Prop("", "visible", PK::NK_STEP);
+	anim::NkPropValue &pal = b.Prop("", "visible", PK::NK_PropertyKind_Step);
 	pal.value.x = 1.f;
 	pal.weight = 1.f;
-	anim::NkPropValue &pal0 = a.Prop("", "visible", PK::NK_STEP);
+	anim::NkPropValue &pal0 = a.Prop("", "visible", PK::NK_PropertyKind_Step);
 	pal0.value.x = 0.f;
 	pal0.weight = 1.f;
 	anim::NkAnimPose r = a;
@@ -268,7 +268,7 @@ TEST_CASE(NKAnima, BLEND_m7_ClipTracks) {
 	wavy.name = "ondule";
 	wavy.duration = 1.f;
 	{
-		anim::NkAnimationClip::NkPropertyTrack &p = wavy.AddPropertyTrack("", "x", PK::NK_NUMBER);
+		anim::NkAnimationClip::NkPropertyTrack &p = wavy.AddPropertyTrack("", "x", PK::NK_PropertyKind_Number);
 		p.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f));
 		p.curve.AddKey(1.f, math::NkVec4f(2.f, 0.f, 0.f, 0.f));
 	}
@@ -327,10 +327,10 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 	const int32 ib = sm.AddState("B", &b);
 	(void)ia;
 	(void)ib;
-	sm.DeclareParam("go", SM::NkParamKind::BOOL);
+	sm.DeclareParam("go", SM::NkParamKind::NK_ParamKind_Bool);
 	const int32 t = sm.AddTransitionEx(ia, ib, 1.f);
-	sm.AddCondition(t, "go", Kind::BOOL_TRUE);
-	ASSERT_TRUE(sm.SetTransitionCurve(t, anim::NkFadeCurve::NK_SMOOTH));
+	sm.AddCondition(t, "go", Kind::NK_CondKind_Bool_True);
+	ASSERT_TRUE(sm.SetTransitionCurve(t, anim::NkFadeCurve::NK_FadeCurve_Smooth));
 	sm.Update(0.f);
 	sm.SetBool("go", true);
 	sm.Update(0.25f);
@@ -340,7 +340,7 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 	sm.SaveToBytes(bytes);
 	SM lu;
 	ASSERT_TRUE(lu.LoadFromBytes(bytes.Data(), bytes.Size()));
-	ASSERT_TRUE(lu.GetTransitionCurve(0) == anim::NkFadeCurve::NK_SMOOTH);
+	ASSERT_TRUE(lu.GetTransitionCurve(0) == anim::NkFadeCurve::NK_FadeCurve_Smooth);
 	// Les PROPRIETES de deux etats designes par leur nom (Unkeny) se fondent.
 	Registry reg;
 	reg.clips.PushBack(ClipConst("repos", 1.f, {{"x", 0.f}}));
@@ -350,8 +350,8 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 	const int32 r1 = ctl.base.AddEmptyState("Marche");
 	ctl.base.SetStateClipRef(r0, "repos");
 	ctl.base.SetStateClipRef(r1, "marche");
-	ctl.base.DeclareParam("vitesse", SM::NkParamKind::FLOAT);
-	ctl.base.AddTransition(r0, r1, "vitesse", Kind::FLOAT_GREATER, 0.1f, 0.5f);
+	ctl.base.DeclareParam("vitesse", SM::NkParamKind::NK_ParamKind_Float);
+	ctl.base.AddTransition(r0, r1, "vitesse", Kind::NK_CondKind_Float_Greater, 0.1f, 0.5f);
 	anim::NkAnimControllerRuntime rt;
 	anim::NkAnimPose p;
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
@@ -367,19 +367,19 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 TEST_CASE(NKAnima, BLEND_m9_MaskedLayers) {
 	Registry reg;
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"angle", 10.f}}, "Jambes"));
-	reg.clips[0].AddPropertyTrack("Torse", "angle", PK::NK_NUMBER).curve.AddKey(0.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f));
+	reg.clips[0].AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number).curve.AddKey(0.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f));
 	reg.clips.PushBack(ClipConst("tir", 1.f, {{"angle", 0.f}}, "Jambes"));
-	reg.clips[1].AddPropertyTrack("Torse", "angle", PK::NK_NUMBER).curve.AddKey(0.f, math::NkVec4f(90.f, 0.f, 0.f, 0.f));
+	reg.clips[1].AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number).curve.AddKey(0.f, math::NkVec4f(90.f, 0.f, 0.f, 0.f));
 	reg.clips.PushBack(ClipConst("souffle", 1.f, {{"angle", 0.f}}, "Torse"));
 	reg.clips[2].propertyTracks[0].curve.AddKey(0.5f, math::NkVec4f(4.f, 0.f, 0.f, 0.f));
 	anim::NkAnimController ctl;
 	ctl.base.SetStateClipRef(ctl.base.AddEmptyState("Marche"), "marche");
-	ctl.base.DeclareParam("visee", SM::NkParamKind::FLOAT, 1.f);
+	ctl.base.DeclareParam("visee", SM::NkParamKind::NK_ParamKind_Float, 1.f);
 	anim::NkAnimMask &torso = ctl.AddMask("HautDuCorps");
 	anim::NkAnimMask::Entry e;
 	e.path = "Torse";
 	torso.entries.PushBack(e);
-	anim::NkAnimLayer *top = ctl.AddLayer("Tir", anim::NkLayerMode::NK_OVERRIDE, 1.f, "HautDuCorps");
+	anim::NkAnimLayer *top = ctl.AddLayer("Tir", anim::NkLayerMode::NK_LayerMode_Override, 1.f, "HautDuCorps");
 	ASSERT_TRUE(top != nullptr);
 	top->machine.SetStateClipRef(top->machine.AddEmptyState("Tirer"), "tir");
 	top->weightParam = "visee";
@@ -393,7 +393,7 @@ TEST_CASE(NKAnima, BLEND_m9_MaskedLayers) {
 	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 50.f)); // le parametre de poids
 	// Une couche ADDITIVE (le souffle, mesure a sa premiere image) par-dessus.
 	ctl.base.SetFloat("visee", 1.f);
-	anim::NkAnimLayer *breath = ctl.AddLayer("Souffle", anim::NkLayerMode::NK_ADDITIVE, 1.f);
+	anim::NkAnimLayer *breath = ctl.AddLayer("Souffle", anim::NkLayerMode::NK_LayerMode_Additive, 1.f);
 	ASSERT_TRUE(breath != nullptr);
 	breath->machine.SetStateClipRef(breath->machine.AddEmptyState("Respirer"), "souffle");
 	anim::NkAnimControllerRuntime rt2;
@@ -407,7 +407,7 @@ TEST_CASE(NKAnima, BLEND_m10_ControllerRoundTrip) {
 	anim::NkAnimController ctl;
 	const int32 s0 = ctl.base.AddEmptyState("Locomotion");
 	ctl.base.SetStateBlendRef(s0, "loco", 2);
-	ctl.base.DeclareParam("vitesse", SM::NkParamKind::FLOAT);
+	ctl.base.DeclareParam("vitesse", SM::NkParamKind::NK_ParamKind_Float);
 	anim::NkBlendSpaceDef &bs = ctl.AddBlendSpace("loco", 2, "vitesse", "direction");
 	bs.AddSample("idle", 0.f, 0.f);
 	bs.AddSample("course", 3.f, 0.f).rate = 1.5f;
@@ -416,7 +416,7 @@ TEST_CASE(NKAnima, BLEND_m10_ControllerRoundTrip) {
 	e.path = "Spine";
 	e.weight = 0.8f;
 	m.entries.PushBack(e);
-	anim::NkAnimLayer *l = ctl.AddLayer("Tir", anim::NkLayerMode::NK_ADDITIVE, 0.7f, "Haut");
+	anim::NkAnimLayer *l = ctl.AddLayer("Tir", anim::NkLayerMode::NK_LayerMode_Additive, 0.7f, "Haut");
 	l->weightParam = "visee";
 	l->machine.SetStateClipRef(l->machine.AddEmptyState("Tirer"), "tir");
 	NkVector<nk_uint8> bytes;
@@ -424,7 +424,7 @@ TEST_CASE(NKAnima, BLEND_m10_ControllerRoundTrip) {
 	anim::NkAnimController lu;
 	ASSERT_TRUE(lu.LoadFromBytes(bytes.Data(), bytes.Size()));
 	ASSERT_EQUAL(1u, (uint32)lu.layers.Size());
-	ASSERT_TRUE(lu.layers[0].mode == anim::NkLayerMode::NK_ADDITIVE && Close(lu.layers[0].weight, 0.7f) &&
+	ASSERT_TRUE(lu.layers[0].mode == anim::NkLayerMode::NK_LayerMode_Additive && Close(lu.layers[0].weight, 0.7f) &&
 				lu.layers[0].mask == NkString("Haut") && lu.layers[0].weightParam == NkString("visee"));
 	ASSERT_EQUAL(1, lu.layers[0].machine.GetStateCount());
 	const anim::NkBlendSpaceDef *b = lu.FindBlendSpace("loco");
@@ -451,7 +451,7 @@ TEST_CASE(NKAnima, BLEND_m11_TreeStateInTheMachine) {
 	anim::NkAnimController ctl;
 	const int32 s0 = ctl.base.AddEmptyState("Locomotion");
 	ctl.base.SetStateBlendRef(s0, "loco", 1);
-	ctl.base.DeclareParam("vitesse", SM::NkParamKind::FLOAT);
+	ctl.base.DeclareParam("vitesse", SM::NkParamKind::NK_ParamKind_Float);
 	anim::NkBlendSpaceDef &bs = ctl.AddBlendSpace("loco", 1, "vitesse");
 	bs.AddSample("idle", 0.f);
 	bs.AddSample("course", 3.f);
@@ -481,8 +481,8 @@ TEST_CASE(NKAnima, BLEND_m12_PhaseContinuesAfterTheFade) {
 	ctl.base.SetStateClipRef(s0, "idle");
 	const int32 s1 = ctl.base.AddEmptyState("Loco");
 	ctl.base.SetStateBlendRef(s1, "loco", 1);
-	ctl.base.DeclareParam("go", SM::NkParamKind::BOOL);
-	ctl.base.AddTransition(s0, s1, "go", Kind::BOOL_TRUE, 0.f, 0.5f);
+	ctl.base.DeclareParam("go", SM::NkParamKind::NK_ParamKind_Bool);
+	ctl.base.AddTransition(s0, s1, "go", Kind::NK_CondKind_Bool_True, 0.f, 0.5f);
 	anim::NkBlendSpaceDef &bs = ctl.AddBlendSpace("loco", 1, "vitesse");
 	bs.AddSample("course", 0.f);
 	anim::NkAnimControllerRuntime rt;

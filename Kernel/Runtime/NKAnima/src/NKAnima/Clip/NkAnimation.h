@@ -62,19 +62,19 @@ namespace nkentseu {
 		// Mode d'interpolation
 		// =========================================================================
 		enum class NkInterpMode : uint8 {
-			NK_STEP,		// Valeur constante jusqu'au prochain keyframe
-			NK_LINEAR,		// Lerp
-			NK_CUBIC,		// Spline Catmull-Rom
-			NK_EASE_IN,		// Acceleration au départ
-			NK_EASE_OUT,	// Décélération à l'arrivée
-			NK_EASE_IN_OUT, // Les deux
-			NK_BOUNCE,		// Rebond
-			NK_ELASTIC,		// Élastique
-			NK_BACK,		// Léger dépassement
+			NK_InterpMode_Step,		// Valeur constante jusqu'au prochain keyframe
+			NK_InterpMode_Linear,		// Lerp
+			NK_InterpMode_Cubic,		// Spline Catmull-Rom
+			NK_InterpMode_Ease_In,		// Acceleration au départ
+			NK_InterpMode_Ease_Out,	// Décélération à l'arrivée
+			NK_InterpMode_Ease_In_Out, // Les deux
+			NK_InterpMode_Bounce,		// Rebond
+			NK_InterpMode_Elastic,		// Élastique
+			NK_InterpMode_Back,		// Léger dépassement
 		};
 
 		// =========================================================================
-		// (2026-10-01 soir) La TANGENTE d'une cle NK_CUBIC d'une piste de propriete
+		// (2026-10-01 soir) La TANGENTE d'une cle NK_InterpMode_Cubic d'une piste de propriete
 		// (Curve Editor d'UE5). MEME ORDRE QUE editorkit::NkTimelineTangent.
 		//   AUTO  : Catmull-Rom sur les temps, BORNEE (plate aux extremites et sur
 		//           un sommet ou un creux : la courbe ne deborde pas de ses cles,
@@ -83,13 +83,13 @@ namespace nkentseu {
 		//   BREAK : posee a la main, entree et sortie independantes ;
 		//   FLAT  : pente nulle.
 		// =========================================================================
-		enum class NkTangentMode : uint8 { NK_AUTO = 0, NK_USER, NK_BREAK, NK_FLAT };
+		enum class NkTangentMode : uint8 { NK_TangentMode_Auto = 0, NK_TangentMode_User, NK_TangentMode_Break, NK_TangentMode_Flat };
 
 		// =========================================================================
 		// (2026-10-01 soir) La COURBE d'un fondu de transition (et d'un fondu de
 		// clip) : le poids du nouvel etat en fonction de la part du fondu ecoulee.
 		// =========================================================================
-		enum class NkFadeCurve : uint8 { NK_LINEAR = 0, NK_SMOOTH, NK_EASE_IN, NK_EASE_OUT, NK_COUNT };
+		enum class NkFadeCurve : uint8 { NK_FadeCurve_Linear = 0, NK_FadeCurve_Smooth, NK_FadeCurve_Ease_In, NK_FadeCurve_Ease_Out, NK_FadeCurve_Count };
 		/// Le poids a la part `u` (0..1) du fondu.
 		float32 NkFadeWeight(float32 u, NkFadeCurve curve);
 		const char *NkFadeCurveName(NkFadeCurve curve);
@@ -98,10 +98,10 @@ namespace nkentseu {
 		// Mode de lecture
 		// =========================================================================
 		enum class NkPlayMode : uint8 {
-			NK_ONCE,	  // Une seule fois, puis stop
-			NK_LOOP,	  // Boucle infinie
-			NK_PING_PONG, // Aller-retour
-			NK_CLAMP,	  // Figé à la dernière frame
+			NK_PlayMode_Once,	  // Une seule fois, puis stop
+			NK_PlayMode_Loop,	  // Boucle infinie
+			NK_PlayMode_Ping_Pong, // Aller-retour
+			NK_PlayMode_Clamp,	  // Figé à la dernière frame
 		};
 
 		// =========================================================================
@@ -110,7 +110,7 @@ namespace nkentseu {
 		template <typename T> struct NkKeyframe {
 				float32 time;
 				T value;
-				NkInterpMode interp = NkInterpMode::NK_LINEAR;
+				NkInterpMode interp = NkInterpMode::NK_InterpMode_Linear;
 		};
 
 		// =========================================================================
@@ -121,7 +121,7 @@ namespace nkentseu {
 				NkString name;
 				bool enabled = true;
 
-				void AddKey(float32 t, const T &v, NkInterpMode interp = NkInterpMode::NK_LINEAR) {
+				void AddKey(float32 t, const T &v, NkInterpMode interp = NkInterpMode::NK_InterpMode_Linear) {
 					NkKeyframe<T> kf;
 					kf.time = t;
 					kf.value = v;
@@ -218,15 +218,15 @@ namespace nkentseu {
 
 				static float32 EaseAlpha(float32 a, NkInterpMode m) {
 					switch (m) {
-						case NkInterpMode::NK_STEP:
+						case NkInterpMode::NK_InterpMode_Step:
 							return 0.f;
-						case NkInterpMode::NK_EASE_IN:
+						case NkInterpMode::NK_InterpMode_Ease_In:
 							return a * a;
-						case NkInterpMode::NK_EASE_OUT:
+						case NkInterpMode::NK_InterpMode_Ease_Out:
 							return 1.f - (1.f - a) * (1.f - a);
-						case NkInterpMode::NK_EASE_IN_OUT:
+						case NkInterpMode::NK_InterpMode_Ease_In_Out:
 							return a < 0.5f ? 2.f * a * a : 1.f - (-2.f * a + 2.f) * (-2.f * a + 2.f) * 0.5f;
-						case NkInterpMode::NK_BOUNCE: {
+						case NkInterpMode::NK_InterpMode_Bounce: {
 							float32 n = 1.f - a;
 							float32 d = 2.75f, b = 7.5625f;
 							if (n < 1.f / d)
@@ -242,7 +242,7 @@ namespace nkentseu {
 							n -= 2.625f / d;
 							return 1.f - (b * n * n + 0.984375f);
 						}
-						case NkInterpMode::NK_ELASTIC: {
+						case NkInterpMode::NK_InterpMode_Elastic: {
 							float32 c4 = (2.f * 3.14159f) / 3.f;
 							if (a <= 0.f)
 								return 0.f;
@@ -250,7 +250,7 @@ namespace nkentseu {
 								return 1.f;
 							return (float32)powf(2.f, -10.f * a) * sinf((a * 10.f - 0.75f) * c4) + 1.f;
 						}
-						case NkInterpMode::NK_BACK: {
+						case NkInterpMode::NK_InterpMode_Back: {
 							float32 c1 = 1.70158f, c3 = c1 + 1.f;
 							return 1.f + c3 * (a - 1.f) * (a - 1.f) * (a - 1.f) + c1 * (a - 1.f) * (a - 1.f);
 						}
@@ -387,43 +387,43 @@ namespace nkentseu {
 				// designe par le chemin de ses noms). La valeur tient dans un NkVec4f :
 				// nombre (x), vecteur (xy, xyz, xyzw), couleur (rgba, 0..1). Le GENRE dit
 				// comment la lire ; « par paliers » (booleen, entier, enumeration,
-				// reference d'asset) pose ses cles en NK_STEP : la valeur ne glisse pas
+				// reference d'asset) pose ses cles en NK_InterpMode_Step : la valeur ne glisse pas
 				// d'une image a l'autre, elle saute.
 				// ⚠️ AJOUTER UNE PROPRIETE NE TOUCHE PAS CE FICHIER : c'est une piste de
 				//    plus, nommee. NKAnima ne sait pas ce qu'est un composant et ne
 				//    l'applique pas : le consommateur (Unkeny) lit Evaluate et ecrit sa
 				//    propriete. Les pistes fixes plus haut (position, albedoColor...)
 				//    restent celles du rendu 3D ; celles-ci servent les editeurs.
-				// (24/11/2026, nkcraft-import-complet) NK_QUAT : une ROTATION (quaternion x y z w) ; segment lineaire =
+				// (24/11/2026, nkcraft-import-complet) NK_PropertyKind_Quat : une ROTATION (quaternion x y z w) ; segment lineaire =
 				// slerp (la norme glTF), cubique = Hermite puis normalisation, palier = la cle. Ajoute en DERNIER : les
 				// genres d'avant gardent leur numero dans les fichiers.
-				enum class NkPropertyKind : uint8 { NK_NUMBER = 0, NK_VEC2, NK_VEC3, NK_VEC4, NK_COLOR, NK_STEP, NK_QUAT };
+				enum class NkPropertyKind : uint8 { NK_PropertyKind_Number = 0, NK_PropertyKind_Vec2, NK_PropertyKind_Vec3, NK_PropertyKind_Vec4, NK_PropertyKind_Color, NK_PropertyKind_Step, NK_PropertyKind_Quat };
 				/// (2026-10-01 soir) La tangente d'une cle (pentes par seconde, par canal).
 				struct NkPropertyTangent {
-						NkTangentMode mode = NkTangentMode::NK_AUTO;
+						NkTangentMode mode = NkTangentMode::NK_TangentMode_Auto;
 						NkVec4f in = {0.f, 0.f, 0.f, 0.f};
 						NkVec4f out = {0.f, 0.f, 0.f, 0.f};
 				};
 				struct NkPropertyTrack {
 						NkString target;   ///< chemin de l'objet ("" = l'objet anime)
 						NkString property; ///< « Composant.champ »
-						NkPropertyKind kind = NkPropertyKind::NK_NUMBER;
+						NkPropertyKind kind = NkPropertyKind::NK_PropertyKind_Number;
 						NkAnimationTrack<NkVec4f> curve;
 						/// (01/10 soir) Les tangentes, une par cle de `curve` (meme ordre).
 						/// VIDE = toutes automatiques -- le cas de tout clip d'avant.
 						NkVector<NkPropertyTangent> tangents;
-						/// LA valeur a `t` : `curve.Evaluate`, sauf sur un segment NK_CUBIC
+						/// LA valeur a `t` : `curve.Evaluate`, sauf sur un segment NK_InterpMode_Cubic
 						/// qui devient une VRAIE courbe (Hermite sur les pentes des deux
 						/// cles) -- l'interpolation « Courbe » des frises. ⚠️ Lire une piste
 						/// de propriete par CETTE fonction, pas par `curve.Evaluate` (qui
-						/// trace NK_CUBIC en droite, comme toutes les autres pistes).
+						/// trace NK_InterpMode_Cubic en droite, comme toutes les autres pistes).
 						NkVec4f Evaluate(float32 t) const;
 						/// Les pentes effectives (entree, sortie) de la cle `k`, canal `c`.
 						void KeySlopes(uint32 k, uint32 c, float32 &in, float32 &out) const;
 				};
 				NkVector<NkPropertyTrack> propertyTracks;
 				/// (24/11/2026, nkcraft-import-complet) LA LOCALE D'UN NOEUD a `t` par ses pistes « translation »,
-				/// « rotation » (NK_QUAT) et « echelle » (cible = son nom) : les composantes animees sont ecrites dans
+				/// « rotation » (NK_PropertyKind_Quat) et « echelle » (cible = son nom) : les composantes animees sont ecrites dans
 				/// `T`, `R` (x y z w), `S` ; les autres y restent (l'appelant y met le REPOS). Rend vrai si au moins une
 				/// piste a servi. L'UNIQUE evaluation de ces pistes : NKCraft (les actions importees) et le lecteur des
 				/// os (NkAnimationPlayer) l'appellent tous deux.
@@ -445,7 +445,7 @@ namespace nkentseu {
 				void RecalcDuration();
 
 				void AddBoneKey(uint32 boneIdx, float32 time, const NkMat4f &mat,
-								NkInterpMode interp = NkInterpMode::NK_LINEAR);
+								NkInterpMode interp = NkInterpMode::NK_InterpMode_Linear);
 				void ResizeBones(uint32 count);
 
 				// ── Sérialisation BINAIRE .nkanim (M1) ────────────────────────────────
@@ -474,7 +474,7 @@ namespace nkentseu {
 				static NkAnimationClip *MakeLightPulse(const NkString &name, float32 minI, float32 maxI,
 													   float32 freq = 1.f);
 				static NkAnimationClip *MakeColorFade(const NkString &name, NkVec4f from, NkVec4f to, float32 dur,
-													  NkInterpMode interp = NkInterpMode::NK_EASE_IN_OUT);
+													  NkInterpMode interp = NkInterpMode::NK_InterpMode_Ease_In_Out);
 				static NkAnimationClip *MakeCameraShake(const NkString &name, float32 intensity, float32 dur,
 														float32 freq = 15.f);
 				static NkAnimationClip *MakeProceduralWalk(uint32 boneCount, float32 dur = 1.f);
@@ -557,7 +557,7 @@ namespace nkentseu {
 					return mClip;
 				}
 
-				void Play(NkPlayMode mode = NkPlayMode::NK_LOOP, float32 speed = 1.f);
+				void Play(NkPlayMode mode = NkPlayMode::NK_PlayMode_Loop, float32 speed = 1.f);
 				void Pause();
 				void Stop();
 				void SeekTo(float32 t);
@@ -601,7 +601,7 @@ namespace nkentseu {
 				float32 mTime = 0.f;
 				float32 mSpeed = 1.f;
 				bool mPlaying = false;
-				NkPlayMode mMode = NkPlayMode::NK_LOOP;
+				NkPlayMode mMode = NkPlayMode::NK_PlayMode_Loop;
 				float32 mBlendT = 0.f;
 				float32 mBlendDur = 0.f;
 				NkAnimationState mState;
@@ -824,8 +824,8 @@ namespace nkentseu {
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
 		// (10/12/2026) Une mutation remet l'ancien comportement, pour qu'un banc prouve qu'il le distingue du neuf.
 		enum NkAnimStateMachineMutation : uint32 {
-			NK_SM_MUT_NONE = 0u,
-			NK_SM_MUT_EXIT_FROM_FADE_END = 1u << 0, ///< TIME_IN_STATE compte depuis la FIN du fondu d'entree (l'ancien contrat)
+			NK_AnimStateMachineMutation_None = 0u,
+			NK_AnimStateMachineMutation_Exit_From_Fade_End = 1u << 0, ///< NK_CondKind_Time_In_State compte depuis la FIN du fondu d'entree (l'ancien contrat)
 		};
 		void NkAnimStateMachineSetMutations(uint32 bits) noexcept;
 		[[nodiscard]] uint32 NkAnimStateMachineMutations() noexcept;
@@ -875,25 +875,25 @@ namespace nkentseu {
 				// ── Transitions ─────────────────────────────────────────────────
 				// Transition from -> to declenchee quand :
 				//   - param bool `paramName` == true (kind BOOL), ou
-				//   - param float `paramName` >  threshold (kind FLOAT_GREATER), ou
-				//   - param float `paramName` <  threshold (kind FLOAT_LESS).
+				//   - param float `paramName` >  threshold (kind NK_CondKind_Float_Greater), ou
+				//   - param float `paramName` <  threshold (kind NK_CondKind_Float_Less).
 				// from = -1 : depuis N'IMPORTE quel etat (any-state transition).
 				//
 				// ⚠️ Les trois premieres valeurs sont figees (0, 1, 2) : ce sont
 				// celles des appelants existants ET du fichier .nkanim v3. Les
 				// ajouts du 2026-09-29 viennent APRES, jamais entre.
 				enum class NkCondKind : uint8 {
-					BOOL_TRUE,
-					FLOAT_GREATER,
-					FLOAT_LESS,
-					BOOL_FALSE,	   // param bool == false (absent = false : la condition tient)
-					TRIGGER,	   // declencheur pose par SetTrigger, CONSOMME quand la transition tire
-					// TIME_IN_STATE, // l'etat source est actif depuis au moins `threshold` s
+					NK_CondKind_Bool_True,
+					NK_CondKind_Float_Greater,
+					NK_CondKind_Float_Less,
+					NK_CondKind_Bool_False,	   // param bool == false (absent = false : la condition tient)
+					NK_CondKind_Trigger,	   // declencheur pose par SetTrigger, CONSOMME quand la transition tire
+					// NK_CondKind_Time_In_State, // l'etat source est actif depuis au moins `threshold` s
 					// (10/12/2026) Le temps se compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris,
 					// comme le temps de sortie de Unity : `threshold` 1,4 part quand le clip a joue 1,4 s. Avant, il se
 					// comptait depuis la FIN du fondu d'entree (1,4 s + le fondu). Contre-epreuve :
-					// NK_SM_MUT_EXIT_FROM_FADE_END (NkAnimStateMachineSetMutations).
-					TIME_IN_STATE,
+					// NK_AnimStateMachineMutation_Exit_From_Fade_End (NkAnimStateMachineSetMutations).
+					NK_CondKind_Time_In_State,
 				};
 				void AddTransition(int32 from, int32 to, const NkString &paramName, NkCondKind kind,
 								   float32 threshold = 0.f, float32 fadeDur = 0.25f);
@@ -927,7 +927,7 @@ namespace nkentseu {
 				// ── Parametres pilotes par le gameplay ──────────────────────────
 				// Un nom peut exister comme bool ET comme float (deux parametres
 				// distincts) : c'etait deja le cas avec les deux tables d'avant.
-				enum class NkParamKind : uint8 { BOOL, FLOAT, TRIGGER };
+				enum class NkParamKind : uint8 { NK_ParamKind_Bool, NK_ParamKind_Float, NK_ParamKind_Trigger };
 
 				void SetBool(const NkString &name, bool v);
 				void SetFloat(const NkString &name, float32 v);
@@ -1146,7 +1146,7 @@ namespace nkentseu {
 
 				struct Condition {
 						NkString param;
-						NkCondKind kind = NkCondKind::BOOL_TRUE;
+						NkCondKind kind = NkCondKind::NK_CondKind_Bool_True;
 						float32 threshold = 0.f;
 				};
 
@@ -1158,12 +1158,12 @@ namespace nkentseu {
 						NkVector<Condition> conds;
 						float32 fadeDur = 0.25f;
 						int32 priority = 0;
-						NkFadeCurve curve = NkFadeCurve::NK_LINEAR; ///< (01/10 soir)
+						NkFadeCurve curve = NkFadeCurve::NK_FadeCurve_Linear; ///< (01/10 soir)
 				};
 
 				struct Param {
 						NkString name;
-						NkParamKind kind = NkParamKind::FLOAT;
+						NkParamKind kind = NkParamKind::NK_ParamKind_Float;
 						float32 value = 0.f;
 						float32 defaultValue = 0.f;
 				};
@@ -1185,7 +1185,7 @@ namespace nkentseu {
 				// Note l'entree dans les niveaux ou `to` quitte le chemin de `from`.
 				// void MarkEntered(int32 from, int32 to);
 				// (10/12/2026) `depuis` : les secondes que `to` a DEJA jouees (son fondu d'entree) ; l'entree est datee
-				// d'autant plus tot, pour que TIME_IN_STATE compte depuis le debut du clip.
+				// d'autant plus tot, pour que NK_CondKind_Time_In_State compte depuis le debut du clip.
 				void MarkEntered(int32 from, int32 to, float32 since = 0.f);
 				void EnsureStarted();
 				int32 PickTransition() const;
@@ -1206,7 +1206,7 @@ namespace nkentseu {
 				int32 mNext = -1;	  // etat cible pendant un fondu (-1 = aucun)
 				float32 mFadeT = 0.f; // temps restant du fondu
 				float32 mFadeDur = 0.f;
-				NkFadeCurve mFadeCurve = NkFadeCurve::NK_LINEAR; ///< celle du fondu en cours
+				NkFadeCurve mFadeCurve = NkFadeCurve::NK_FadeCurve_Linear; ///< celle du fondu en cours
 				float32 mClock = 0.f;
 				float32 mEnteredAt[NK_MAX_DEPTH] = {};
 				bool mStarted = false; // faux tant qu'aucun Update / ForceState n'a fixe l'etat

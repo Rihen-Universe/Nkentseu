@@ -33,10 +33,10 @@
 //      qu'un sommet avait sur l'os entre les deux stations qui l'encadrent ;
 //      NkRtTwistStationAngle dit de combien chaque station tourne autour de l'axe.
 //      Deux regimes :
-//        - NK_RT_TWIST_FOLLOW_CHILD (l'avant-bras) : la torsion vient de l'os
+//        - NK_RtTwistMode_Follow_Child (l'avant-bras) : la torsion vient de l'os
 //          SUIVANT (la main). La peau ne tourne pas au coude, tourne avec la main
 //          au poignet, et de s en s entre les deux.
-//        - NK_RT_TWIST_HOLD_PARENT (le bras) : l'os lui-meme tourne contre son
+//        - NK_RtTwistMode_Hold_Parent (le bras) : l'os lui-meme tourne contre son
 //          parent. La peau reste avec l'epaule a l'origine (elle est detournee de
 //          toute la torsion), suit l'os a son bout.
 //
@@ -107,8 +107,8 @@ namespace nkentseu {
 
 			// ── 3. REPARTIR : LES OS DE TORSION ───────────────────────────────
 			enum NkRtTwistMode : uint32 {
-				NK_RT_TWIST_FOLLOW_CHILD = 0u, ///< la torsion de l'os SUIVANT se repartit de l'origine (0) au bout (1)
-				NK_RT_TWIST_HOLD_PARENT = 1u,  ///< la torsion de l'os lui-meme est retenue a l'origine (-1), entiere au bout (0)
+				NK_RtTwistMode_Follow_Child = 0u, ///< la torsion de l'os SUIVANT se repartit de l'origine (0) au bout (1)
+				NK_RtTwistMode_Hold_Parent = 1u,  ///< la torsion de l'os lui-meme est retenue a l'origine (-1), entiere au bout (0)
 			};
 
 			constexpr uint32 kNkRtTwistMaxStations = 8u;
@@ -118,7 +118,7 @@ namespace nkentseu {
 			/// chacune est un os de torsion, SAUF la station de l'os lui-meme (`self`),
 			/// qui ne tourne pas : s = 0 en FOLLOW_CHILD, s = 1 en HOLD_PARENT.
 			struct NkRtTwistChain {
-					NkRtTwistMode mode = NK_RT_TWIST_FOLLOW_CHILD;
+					NkRtTwistMode mode = NK_RtTwistMode_Follow_Child;
 					uint32 count = 0;						 ///< le nombre de stations, l'os compris
 					float32 s[kNkRtTwistMaxStations] = {}; ///< leur place le long de l'os, croissante
 					/// La PART de la torsion que porte la peau de chaque station : 0, elle

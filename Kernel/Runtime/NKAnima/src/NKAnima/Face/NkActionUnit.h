@@ -32,56 +32,56 @@ namespace nkentseu {
 		// =====================================================================
 		enum class NkActionUnitId : nk_uint8 {
 			// ── Sourcils / front ──────────────────────────────────────────────
-			AU1 = 1, // Inner brow raise
-			AU2 = 2, // Outer brow raise
-			AU4 = 4, // Brow lowerer
+			NK_ActionUnitId_AU1 = 1, // Inner brow raise
+			NK_ActionUnitId_AU2 = 2, // Outer brow raise
+			NK_ActionUnitId_AU4 = 4, // Brow lowerer
 			// ── Yeux / nez ────────────────────────────────────────────────────
-			AU5 = 5,   // Upper lid raiser
-			AU6 = 6,   // Cheek raiser
-			AU7 = 7,   // Lid tightener
-			AU9 = 9,   // Nose wrinkler
-			AU10 = 10, // Upper lip raiser
+			NK_ActionUnitId_AU5 = 5,   // Upper lid raiser
+			NK_ActionUnitId_AU6 = 6,   // Cheek raiser
+			NK_ActionUnitId_AU7 = 7,   // Lid tightener
+			NK_ActionUnitId_AU9 = 9,   // Nose wrinkler
+			NK_ActionUnitId_AU10 = 10, // Upper lip raiser
 			// ── Bouche ────────────────────────────────────────────────────────
-			AU11 = 11, // Nasolabial deepener
-			AU12 = 12, // Lip corner puller (sourire)
-			AU13 = 13, // Cheek puffer
-			AU14 = 14, // Dimpler
-			AU15 = 15, // Lip corner depressor (tristesse)
-			AU16 = 16, // Lower lip depressor
-			AU17 = 17, // Chin raiser
-			AU18 = 18, // Lip pucker
-			AU20 = 20, // Lip stretcher (peur)
-			AU22 = 22, // Lip funneler
-			AU23 = 23, // Lip tightener
-			AU24 = 24, // Lip pressor
-			AU25 = 25, // Lips part
-			AU26 = 26, // Jaw drop
-			AU27 = 27, // Mouth stretch
-			AU28 = 28, // Lip suck
+			NK_ActionUnitId_AU11 = 11, // Nasolabial deepener
+			NK_ActionUnitId_AU12 = 12, // Lip corner puller (sourire)
+			NK_ActionUnitId_AU13 = 13, // Cheek puffer
+			NK_ActionUnitId_AU14 = 14, // Dimpler
+			NK_ActionUnitId_AU15 = 15, // Lip corner depressor (tristesse)
+			NK_ActionUnitId_AU16 = 16, // Lower lip depressor
+			NK_ActionUnitId_AU17 = 17, // Chin raiser
+			NK_ActionUnitId_AU18 = 18, // Lip pucker
+			NK_ActionUnitId_AU20 = 20, // Lip stretcher (peur)
+			NK_ActionUnitId_AU22 = 22, // Lip funneler
+			NK_ActionUnitId_AU23 = 23, // Lip tightener
+			NK_ActionUnitId_AU24 = 24, // Lip pressor
+			NK_ActionUnitId_AU25 = 25, // Lips part
+			NK_ActionUnitId_AU26 = 26, // Jaw drop
+			NK_ActionUnitId_AU27 = 27, // Mouth stretch
+			NK_ActionUnitId_AU28 = 28, // Lip suck
 			// ── Yeux (fermeture) ──────────────────────────────────────────────
-			AU41 = 41, // Lid droop
-			AU42 = 42, // Slit
-			AU43 = 43, // Eyes closed
-			AU44 = 44, // Squint
-			AU45 = 45, // Blink
-			AU46 = 46, // Wink
+			NK_ActionUnitId_AU41 = 41, // Lid droop
+			NK_ActionUnitId_AU42 = 42, // Slit
+			NK_ActionUnitId_AU43 = 43, // Eyes closed
+			NK_ActionUnitId_AU44 = 44, // Squint
+			NK_ActionUnitId_AU45 = 45, // Blink
+			NK_ActionUnitId_AU46 = 46, // Wink
 			// ── Divers ────────────────────────────────────────────────────────
-			AU51 = 51, // Head turn left
-			AU52 = 52, // Head turn right
-			AU53 = 53, // Head up
-			AU54 = 54, // Head down
-			AU55 = 55, // Head tilt left
-			AU56 = 56, // Head tilt right
-			AU57 = 57, // Head forward
-			AU58 = 58, // Head back
-			COUNT
+			NK_ActionUnitId_AU51 = 51, // Head turn left
+			NK_ActionUnitId_AU52 = 52, // Head turn right
+			NK_ActionUnitId_AU53 = 53, // Head up
+			NK_ActionUnitId_AU54 = 54, // Head down
+			NK_ActionUnitId_AU55 = 55, // Head tilt left
+			NK_ActionUnitId_AU56 = 56, // Head tilt right
+			NK_ActionUnitId_AU57 = 57, // Head forward
+			NK_ActionUnitId_AU58 = 58, // Head back
+			NK_ActionUnitId_Count
 		};
 
 		// =====================================================================
 		// NkActionUnit — état courant d'un AU
 		// =====================================================================
 		struct NkActionUnit {
-				NkActionUnitId id = NkActionUnitId::AU1;
+				NkActionUnitId id = NkActionUnitId::NK_ActionUnitId_AU1;
 				nk_float32 intensity = 0.f; // 0 (absent) → 1 (maximum FACS)
 				nk_float32 target = 0.f;	// cible d'interpolation
 				nk_float32 speed = 4.f;		// vitesse de transition (unités/s)
@@ -107,37 +107,37 @@ namespace nkentseu {
 
 		// Douleur légère (EVA 1–3)
 		inline constexpr NkAUPreset kAU_PainMild[] = {
-			{NkActionUnitId::AU4, 0.4f}, // froncement
-			{NkActionUnitId::AU6, 0.2f},
-			{NkActionUnitId::AU7, 0.3f},
-			{NkActionUnitId::AU25, 0.2f},
+			{NkActionUnitId::NK_ActionUnitId_AU4, 0.4f}, // froncement
+			{NkActionUnitId::NK_ActionUnitId_AU6, 0.2f},
+			{NkActionUnitId::NK_ActionUnitId_AU7, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU25, 0.2f},
 		};
 
 		// Douleur sévère (EVA 7–10)
 		inline constexpr NkAUPreset kAU_PainSevere[] = {
-			{NkActionUnitId::AU4, 0.9f},  {NkActionUnitId::AU6, 0.7f},	{NkActionUnitId::AU7, 0.8f},
-			{NkActionUnitId::AU9, 0.5f},  {NkActionUnitId::AU10, 0.4f}, {NkActionUnitId::AU25, 0.6f},
-			{NkActionUnitId::AU43, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU4, 0.9f},  {NkActionUnitId::NK_ActionUnitId_AU6, 0.7f},	{NkActionUnitId::NK_ActionUnitId_AU7, 0.8f},
+			{NkActionUnitId::NK_ActionUnitId_AU9, 0.5f},  {NkActionUnitId::NK_ActionUnitId_AU10, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.6f},
+			{NkActionUnitId::NK_ActionUnitId_AU43, 0.3f},
 		};
 
 		// Anxiété
 		inline constexpr NkAUPreset kAU_Anxious[] = {
-			{NkActionUnitId::AU1, 0.6f}, {NkActionUnitId::AU2, 0.5f},  {NkActionUnitId::AU4, 0.3f},
-			{NkActionUnitId::AU5, 0.7f}, {NkActionUnitId::AU20, 0.4f}, {NkActionUnitId::AU26, 0.2f},
+			{NkActionUnitId::NK_ActionUnitId_AU1, 0.6f}, {NkActionUnitId::NK_ActionUnitId_AU2, 0.5f},  {NkActionUnitId::NK_ActionUnitId_AU4, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU5, 0.7f}, {NkActionUnitId::NK_ActionUnitId_AU20, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU26, 0.2f},
 		};
 
 		// Nausée
 		inline constexpr NkAUPreset kAU_Nauseous[] = {
-			{NkActionUnitId::AU9, 0.6f},  {NkActionUnitId::AU15, 0.5f}, {NkActionUnitId::AU16, 0.3f},
-			{NkActionUnitId::AU17, 0.4f}, {NkActionUnitId::AU25, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU9, 0.6f},  {NkActionUnitId::NK_ActionUnitId_AU15, 0.5f}, {NkActionUnitId::NK_ActionUnitId_AU16, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU17, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.3f},
 		};
 
 		// Épuisement
 		inline constexpr NkAUPreset kAU_Exhausted[] = {
-			{NkActionUnitId::AU41, 0.7f},
-			{NkActionUnitId::AU4, 0.2f},
-			{NkActionUnitId::AU15, 0.3f},
-			{NkActionUnitId::AU17, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU41, 0.7f},
+			{NkActionUnitId::NK_ActionUnitId_AU4, 0.2f},
+			{NkActionUnitId::NK_ActionUnitId_AU15, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU17, 0.3f},
 		};
 
 		// Neutre (tous à 0 — utilisé comme reset)

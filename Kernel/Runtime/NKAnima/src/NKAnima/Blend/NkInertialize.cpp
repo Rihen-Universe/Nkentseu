@@ -46,7 +46,7 @@ namespace nkentseu {
 			if (v0 > 0.f) {
 				v0 = 0.f;
 			}
-			if (v0 < 0.f && !Mute(NK_IN_MUT_NO_SHORTEN)) { // MUTATION inertia_no_shorten
+			if (v0 < 0.f && !Mute(NK_InertializeMutation_No_Shorten)) { // MUTATION inertia_no_shorten
 				const float32 tMax = -5.f * x0 / v0;
 				T = tMax < T ? tMax : T;
 			}
@@ -65,7 +65,7 @@ namespace nkentseu {
 				return x0;
 			}
 			// MUTATION inertia_linear : la droite (la vitesse de depart est perdue).
-			if (Mute(NK_IN_MUT_LINEAR)) {
+			if (Mute(NK_InertializeMutation_Linear)) {
 				return x0 * (1.f - t / T);
 			}
 			return ((((a * t + b) * t + c) * t + 0.5f * a0) * t + v0) * t + x0;
@@ -78,7 +78,7 @@ namespace nkentseu {
 			mUnit.Set(1.f, 0.f, mDuration);
 			const uint32 n = (uint32)(prev.bones.Size() < target.bones.Size() ? prev.bones.Size() : target.bones.Size());
 			const bool withVelocity = dt > 1e-6f && prevPrev.bones.Size() >= n;
-			const bool noOffset = Mute(NK_IN_MUT_NO_OFFSET); // MUTATION inertia_no_offset
+			const bool noOffset = Mute(NK_InertializeMutation_No_Offset); // MUTATION inertia_no_offset
 			mBones.Resize(n);
 			for (uint32 j = 0; j < n; ++j) {
 				Bone &o = mBones[j];

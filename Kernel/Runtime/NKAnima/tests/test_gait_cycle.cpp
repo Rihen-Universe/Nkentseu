@@ -36,7 +36,7 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "gait_no_stride") != nullptr) ? (uint32)NK_RT_MUT_GAIT_NO_STRIDE : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "gait_no_stride") != nullptr) ? (uint32)NK_RtMutation_Gait_No_Stride : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);

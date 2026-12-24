@@ -53,7 +53,7 @@ namespace nkentseu {
 			//   en avant : ]e0, e1]  (e0 compris si includeStart) ;
 			//   a rebours : [e1, e0[ (e0 compris si includeStart), rendu du plus tard au plus tot.
 			// MUTATION clip_events_closed : fermees des deux cotes.
-			const bool closed = Mute(NK_EV_MUT_CLOSED);
+			const bool closed = Mute(NK_ClipEventMutation_Closed);
 			const float64 lo = forward ? elapsed0 : elapsed1, hi = forward ? elapsed1 : elapsed0;
 			const bool loInc = closed || (forward ? includeStart : true);
 			const bool hiInc = closed || (forward ? true : includeStart);
@@ -67,7 +67,7 @@ namespace nkentseu {
 						out.PushBack(i);
 					}
 				}
-			} else if (Mute(NK_EV_MUT_NO_LOOP)) {
+			} else if (Mute(NK_ClipEventMutation_No_Loop)) {
 				// MUTATION clip_events_no_loop : les deux temps replies, un seul cycle.
 				const float64 a = std::fmod(lo, D) < 0.0 ? std::fmod(lo, D) + D : std::fmod(lo, D);
 				const float64 b = std::fmod(hi, D) < 0.0 ? std::fmod(hi, D) + D : std::fmod(hi, D);

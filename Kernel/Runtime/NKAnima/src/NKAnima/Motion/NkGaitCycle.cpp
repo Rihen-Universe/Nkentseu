@@ -74,7 +74,7 @@ namespace nkentseu {
 			// LA FOULEE : la derniere image est la premiere, avancee d'une foulee.
 			// MUTATION gait_no_stride : elle n'est pas retiree -- la racine et les pieds
 			// gardent leur avance, le repere moyen ne bouge plus.
-			out.stride = rt::NkRtMutated(rt::NK_RT_MUT_GAIT_NO_STRIDE) ? NkVec3f(0.f, 0.f, 0.f) : VecSub(root[n - 1], root[0]);
+			out.stride = rt::NkRtMutated(rt::NK_RtMutation_Gait_No_Stride) ? NkVec3f(0.f, 0.f, 0.f) : VecSub(root[n - 1], root[0]);
 			const float32 step = 1.f / (float32)(n - 1);
 			const float32 dt = duration * step;
 			auto Frame = [&](usize k) { return VecAdd(out.origin, VecScale(out.stride, (float32)k * step)); };

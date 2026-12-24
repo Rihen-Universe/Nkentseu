@@ -35,7 +35,7 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "mirror_off") != nullptr) ? (uint32)NK_RT_MUT_MIRROR_OFF : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "mirror_off") != nullptr) ? (uint32)NK_RtMutation_Mirror_Off : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);

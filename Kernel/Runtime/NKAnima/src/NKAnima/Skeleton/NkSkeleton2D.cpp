@@ -385,7 +385,7 @@ namespace nkentseu {
 				// lui qui fait le lien au squelette a la relecture.
 				clip.boneTracks[k].name = NkString(skeleton.bones[k].name);
 				if (keyBind && clip.boneTracks[k].Empty()) {
-					clip.boneTracks[k].AddKey(0.f, NkBone2DToMatrix(BindLocal2D(k)), NkInterpMode::NK_LINEAR);
+					clip.boneTracks[k].AddKey(0.f, NkBone2DToMatrix(BindLocal2D(k)), NkInterpMode::NK_InterpMode_Linear);
 				}
 			}
 			clip.jointTopo.Resize((uint32)skeleton.topo.Size());
@@ -639,15 +639,15 @@ namespace nkentseu {
 		// =====================================================================
 		const char *NkSkeleton2DTemplateName(NkSkeleton2DTemplate t) {
 			switch (t) {
-				case NkSkeleton2DTemplate::NK_HUMANOID:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid:
 					return "Humanoide";
-				case NkSkeleton2DTemplate::NK_QUADRUPED:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Quadruped:
 					return "Quadrupede";
-				case NkSkeleton2DTemplate::NK_BIRD:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Bird:
 					return "Oiseau";
-				case NkSkeleton2DTemplate::NK_CREATURE:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Creature:
 					return "Creature libre";
-				case NkSkeleton2DTemplate::NK_HUMANOID_PROFILE:
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid_Profile:
 					return "Humanoide de profil";
 				default:
 					return "?";
@@ -699,7 +699,7 @@ namespace nkentseu {
 				return false;
 			}
 			switch (t) {
-				case NkSkeleton2DTemplate::NK_HUMANOID: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid: {
 					// De face. Les bras pendent le long du corps, les pieds en dehors.
 					static const TemplateBone k[] = {
 						{"Hanches", nullptr, 0.f, 0.47f, 0.f, 0.57f},
@@ -721,7 +721,7 @@ namespace nkentseu {
 					};
 					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_QUADRUPED: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Quadruped: {
 					// De profil, tourne vers +X. G et D se recouvrent (decales d'un rien).
 					static const TemplateBone k[] = {
 						{"Bassin", nullptr, -0.28f, 0.62f, -0.05f, 0.64f},
@@ -741,7 +741,7 @@ namespace nkentseu {
 					};
 					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_BIRD: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Bird: {
 					static const TemplateBone k[] = {
 						{"Corps", nullptr, -0.18f, 0.42f, 0.16f, 0.50f},
 						{"Cou", "Corps", 0.16f, 0.50f, 0.24f, 0.70f},
@@ -759,7 +759,7 @@ namespace nkentseu {
 					};
 					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_HUMANOID_PROFILE: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid_Profile: {
 					// De profil, tourne vers +X : la jambe et le bras D DEVANT, G derriere
 					// (decales : on les choisit a l'oeil).
 					static const TemplateBone k[] = {
@@ -782,7 +782,7 @@ namespace nkentseu {
 					};
 					return Build(k, sizeof(k) / sizeof(k[0]), lo, hi, out);
 				}
-				case NkSkeleton2DTemplate::NK_CREATURE: {
+				case NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Creature: {
 					// Aucune forme imposee : une racine au centre, le reste se pose.
 					static const TemplateBone k[] = {
 						{"Racine", nullptr, 0.f, 0.35f, 0.f, 0.65f},

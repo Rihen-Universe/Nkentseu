@@ -168,7 +168,7 @@ namespace nkentseu {
 					margin = HullMargin(c0, h, k);
 					mMarginBefore = margin;
 					const NkLiveBalanceSettings &s = settings;
-					if (margin < s.targetMargin && !NkRtMutated(NK_RT_MUT_BALANCE_OFF)) {
+					if (margin < s.targetMargin && !NkRtMutated(NK_RtMutation_Balance_Off)) {
 						// Le plus petit pas vers le centre des appuis qui rend la marge voulue.
 						float32 lo = 0.f, hi = 1.f;
 						for (uint32 it = 0; it < 14u; ++it) {

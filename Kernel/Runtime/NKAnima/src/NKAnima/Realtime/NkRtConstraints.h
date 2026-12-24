@@ -44,19 +44,19 @@ namespace nkentseu {
 			// ce fichier est neuf et ne touche pas l'enumeration commune. Le produit ne
 			// les pose jamais ; seul le banc appelle NkRtConstraintSetMutations.
 			enum NkRtConstraintMutation : uint32 {
-				NK_RTC_MUT_NONE = 0u,
-				NK_RTC_MUT_CHAIN_NO_ANCHOR = 1u << 0,	///< chaine IK : la passe qui recolle la base est sautee
-				NK_RTC_MUT_CHAIN_POLE_OFF = 1u << 1,	///< chaine IK : le pole est ignore
-				NK_RTC_MUT_AIM_NO_LIMIT = 1u << 2,		///< visee : le cone est ignore
-				NK_RTC_MUT_AIM_NO_UP = 1u << 3,			///< visee : l'axe haut est ignore (plus court chemin seul)
-				NK_RTC_MUT_LIMIT_OFF = 1u << 4,			///< limites d'angle : rien n'est borne
-				NK_RTC_MUT_WEIGHT_FULL = 1u << 5,		///< dosage : le poids est ignore (1 partout)
-				NK_RTC_MUT_SPLINE_CHORD = 1u << 7,		///< chaine sur une courbe : le polygone des points au lieu de la courbe
-				NK_RTC_MUT_CHAIN_NO_CHECK = 1u << 8,	///< chaines : la filiation des joints n'est plus verifiee (une chaine fausse est resolue)
-				NK_RTC_MUT_SOFT_REACH_OFF = 1u << 9,	///< allonge douce : la distance est rendue telle quelle
-				NK_RTC_MUT_POLE_FLAT = 1u << 10,		///< pole depuis la pose : le pied du milieu sur la droite (aucun cote)
-				NK_RTC_MUT_BEND_FREE = 1u << 11,		///< chaine IK : le pli maximal des joints est ignore
-				NK_RTC_MUT_COPY_WORLD_NAIVE = 1u << 6,	///< copie de rotation : l'ecart de la source est pris a son repos du MONDE (le parent qui tourne entraine la cible)
+				NK_RtConstraintMutation_None = 0u,
+				NK_RtConstraintMutation_Chain_No_Anchor = 1u << 0,	///< chaine IK : la passe qui recolle la base est sautee
+				NK_RtConstraintMutation_Chain_Pole_Off = 1u << 1,	///< chaine IK : le pole est ignore
+				NK_RtConstraintMutation_Aim_No_Limit = 1u << 2,		///< visee : le cone est ignore
+				NK_RtConstraintMutation_Aim_No_Up = 1u << 3,			///< visee : l'axe haut est ignore (plus court chemin seul)
+				NK_RtConstraintMutation_Limit_Off = 1u << 4,			///< limites d'angle : rien n'est borne
+				NK_RtConstraintMutation_Weight_Full = 1u << 5,		///< dosage : le poids est ignore (1 partout)
+				NK_RtConstraintMutation_Spline_Chord = 1u << 7,		///< chaine sur une courbe : le polygone des points au lieu de la courbe
+				NK_RtConstraintMutation_Chain_No_Check = 1u << 8,	///< chaines : la filiation des joints n'est plus verifiee (une chaine fausse est resolue)
+				NK_RtConstraintMutation_Soft_Reach_Off = 1u << 9,	///< allonge douce : la distance est rendue telle quelle
+				NK_RtConstraintMutation_Pole_Flat = 1u << 10,		///< pole depuis la pose : le pied du milieu sur la droite (aucun cote)
+				NK_RtConstraintMutation_Bend_Free = 1u << 11,		///< chaine IK : le pli maximal des joints est ignore
+				NK_RtConstraintMutation_Copy_World_Naive = 1u << 6,	///< copie de rotation : l'ecart de la source est pris a son repos du MONDE (le parent qui tourne entraine la cible)
 			};
 			void NkRtConstraintSetMutations(uint32 bits) noexcept;
 			[[nodiscard]] uint32 NkRtConstraintMutations() noexcept;
@@ -194,15 +194,15 @@ namespace nkentseu {
 			// ── 4. LA COPIE DE ROTATION ───────────────────────────────────────────
 			/// Ou la rotation copiee s'applique.
 			enum class NkRtCopySpace : uint8 {
-				NK_WORLD = 0, ///< la cible tourne, autour de son pivot, comme la source a tourne DANS LE MONDE
-				NK_LOCAL	  ///< la rotation locale de la source est recopiee telle quelle (reperes des deux os pareils)
+				NK_RtCopySpace_World = 0, ///< la cible tourne, autour de son pivot, comme la source a tourne DANS LE MONDE
+				NK_RtCopySpace_Local	  ///< la rotation locale de la source est recopiee telle quelle (reperes des deux os pareils)
 			};
 			struct NkRtCopyRotationSettings {
 					/// La part copiee : 1 la meme rotation, 0,3 la paupiere qui suit l'oeil, -1 en
 					/// miroir ; 0 : rien ne bouge, au bit pres. C'est un vrai dosage (0,5 : la moitie
 					/// de l'angle).
 					float32 factor = 1.f;
-					NkRtCopySpace space = NkRtCopySpace::NK_WORLD;
+					NkRtCopySpace space = NkRtCopySpace::NK_RtCopySpace_World;
 					bool twistOnly = false;				 ///< ne copier que la torsion autour de `twistAxis`
 					NkVec3f twistAxis = {0.f, 1.f, 0.f}; ///< dans le repere de reference de la source
 			};
@@ -211,9 +211,9 @@ namespace nkentseu {
 			/// l'ECART de la source a sa rotation locale de reference `sourceRefLocal`
 			/// (D = ref^-1 * local) : un parent qui tourne n'est pas une rotation de la
 			/// source (la tete tourne, l'oeil ne bouge pas dans l'orbite : la paupiere non
-			/// plus). En NK_WORLD, D est dit dans le monde par la place qu'aurait la source a
+			/// plus). En NK_RtCopySpace_World, D est dit dans le monde par la place qu'aurait la source a
 			/// sa reference sous son parent ACTUEL, et la cible le prend autour de son pivot,
-			/// par-dessus sa pose donnee. En NK_LOCAL : local(cible) = local donne * D.
+			/// par-dessus sa pose donnee. En NK_RtCopySpace_Local : local(cible) = local donne * D.
 			/// Le sous-arbre de la cible est rafraichi. Rend l'angle applique (radians).
 			float32 NkRtCopyRotation(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world, uint32 source, const NkRtQuat &sourceRefLocal,
 									 uint32 target, const NkRtCopyRotationSettings &settings);

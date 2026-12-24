@@ -68,7 +68,7 @@ namespace nkentseu {
 				const NkKeyframe<NkMat4f> &ka = tr.GetKey(hi - 1);
 				const NkKeyframe<NkMat4f> &kb = tr.GetKey(hi);
 				const NkBoneTRS a = Decompose(ka.value);
-				if (ka.interp == NkInterpMode::NK_STEP) {
+				if (ka.interp == NkInterpMode::NK_InterpMode_Step) {
 					return a;
 				}
 				const NkBoneTRS b = Decompose(kb.value);
@@ -78,7 +78,7 @@ namespace nkentseu {
 				// Lineaire et « cubique » (que les pistes de matrices tracent en droite)
 				// gardent l'interpolation d'avant, octet pour octet.
 				float32 u = d > 1e-6f ? (t - ka.time) / d : 0.f;
-				if (ka.interp != NkInterpMode::NK_LINEAR && ka.interp != NkInterpMode::NK_CUBIC) {
+				if (ka.interp != NkInterpMode::NK_InterpMode_Linear && ka.interp != NkInterpMode::NK_InterpMode_Cubic) {
 					u = NkAnimationTrack<float32>::Ease(u, ka.interp);
 				}
 				NkBoneTRS r;
@@ -178,9 +178,9 @@ namespace nkentseu {
 				if (name.Empty()) {
 					return 0.f;
 				}
-				int32 i = sm.FindParam(name, NkAnimStateMachine::NkParamKind::FLOAT);
+				int32 i = sm.FindParam(name, NkAnimStateMachine::NkParamKind::NK_ParamKind_Float);
 				if (i < 0) {
-					i = sm.FindParam(name, NkAnimStateMachine::NkParamKind::BOOL);
+					i = sm.FindParam(name, NkAnimStateMachine::NkParamKind::NK_ParamKind_Bool);
 				}
 				return i >= 0 ? sm.GetParamValue((uint32)i) : 0.f;
 			}
@@ -433,7 +433,7 @@ namespace nkentseu {
 				if (tot <= 1e-9f) {
 					continue;
 				}
-				if (pb.kind == PK::NK_STEP) {
+				if (pb.kind == PK::NK_PropertyKind_Step) {
 					// Un palier ne glisse pas : il bascule a mi-chemin.
 					if (wb >= wa) {
 						pa.value = pb.value;
@@ -470,7 +470,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)pose.props.Size(); ++i) {
 				const NkPropValue &pp = pose.props[i];
 				const int32 ir = reference.FindProp(pp.target, pp.property);
-				if (ir < 0 || pp.kind == PK::NK_STEP) {
+				if (ir < 0 || pp.kind == PK::NK_PropertyKind_Step) {
 					continue; // un palier ne s'additionne pas
 				}
 				NkPropValue d = pp;
@@ -505,7 +505,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < (uint32)delta.props.Size(); ++i) {
 				const NkPropValue &pd = delta.props[i];
 				const int32 ib = base.FindProp(pd.target, pd.property);
-				if (ib < 0 || pd.kind == PK::NK_STEP) {
+				if (ib < 0 || pd.kind == PK::NK_PropertyKind_Step) {
 					continue;
 				}
 				const float32 ww = w * (mask != nullptr ? mask->TargetWeight(pd.target) : 1.f);
@@ -887,7 +887,7 @@ namespace nkentseu {
 						l.name = s.str();
 						l.weight = s.f32();
 						const uint8 mode = s.u8();
-						l.mode = mode == 1 ? NkLayerMode::NK_ADDITIVE : NkLayerMode::NK_OVERRIDE;
+						l.mode = mode == 1 ? NkLayerMode::NK_LayerMode_Additive : NkLayerMode::NK_LayerMode_Override;
 						l.mask = s.str();
 						l.weightParam = s.str();
 						const uint32 tm = s.u32();
@@ -1016,7 +1016,7 @@ namespace nkentseu {
 				PoseOfState(sm, rt.next, rt.nextTime, lr.phaseNext, ctl, params, lookup, next, durationNext);
 				const float32 u = rt.fadeDur > 1e-6f ? 1.f - (rt.fadeT > 0.f ? rt.fadeT / rt.fadeDur : 0.f) : 1.f;
 				const int32 t = sm.FindTransitionTo(rt.current, rt.next);
-				const NkFadeCurve curve = t >= 0 ? sm.GetTransitionCurve((uint32)t) : NkFadeCurve::NK_LINEAR;
+				const NkFadeCurve curve = t >= 0 ? sm.GetTransitionCurve((uint32)t) : NkFadeCurve::NK_FadeCurve_Linear;
 				NkBlendPose(out, next, NkFadeWeight(u, curve));
 				if (reference != nullptr) {
 					NkAnimPose r2;
@@ -1093,7 +1093,7 @@ namespace nkentseu {
 				// Les declencheurs poses AVANT : ceux que la couche consomme partent aussi de la base.
 				NkVector<uint32> poses;
 				for (uint32 k = 0; k < L.machine.GetParamCount(); ++k) {
-					if (L.machine.GetParamKind(k) == NkAnimStateMachine::NkParamKind::TRIGGER && L.machine.GetParamValue(k) > 0.5f) {
+					if (L.machine.GetParamKind(k) == NkAnimStateMachine::NkParamKind::NK_ParamKind_Trigger && L.machine.GetParamValue(k) > 0.5f) {
 						poses.PushBack(k);
 					}
 				}
@@ -1110,7 +1110,7 @@ namespace nkentseu {
 				if (!L.weightParam.Empty()) {
 					w *= Clamp01(ParamValue(ctl.base, L.weightParam));
 				}
-				const bool additive = L.mode == NkLayerMode::NK_ADDITIVE;
+				const bool additive = L.mode == NkLayerMode::NK_LayerMode_Additive;
 				EvaluateMachine(L.machine, lr, &ctl, ctl.base, lookup, layer, additive ? &ref : nullptr, &lr.durCur, &lr.durNext);
 				if (w <= 0.f || layer.Empty()) {
 					continue;

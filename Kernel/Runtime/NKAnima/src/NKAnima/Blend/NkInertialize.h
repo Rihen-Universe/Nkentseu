@@ -34,10 +34,10 @@ namespace nkentseu {
 
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
 		enum NkInertializeMutation : uint32 {
-			NK_IN_MUT_NONE = 0u,
-			NK_IN_MUT_LINEAR = 1u << 0,	   ///< l'ecart decroit en ligne droite (la vitesse saute au depart)
-			NK_IN_MUT_NO_OFFSET = 1u << 1, ///< aucun ecart garde (la pose saute au depart)
-			NK_IN_MUT_NO_SHORTEN = 1u << 2, ///< T n'est pas raccourci pour une vitesse forte (l'ecart passe sous zero : rebond)
+			NK_InertializeMutation_None = 0u,
+			NK_InertializeMutation_Linear = 1u << 0,	   ///< l'ecart decroit en ligne droite (la vitesse saute au depart)
+			NK_InertializeMutation_No_Offset = 1u << 1, ///< aucun ecart garde (la pose saute au depart)
+			NK_InertializeMutation_No_Shorten = 1u << 2, ///< T n'est pas raccourci pour une vitesse forte (l'ecart passe sous zero : rebond)
 		};
 		void NkInertializeSetMutations(uint32 bits) noexcept;
 		[[nodiscard]] uint32 NkInertializeMutations() noexcept;

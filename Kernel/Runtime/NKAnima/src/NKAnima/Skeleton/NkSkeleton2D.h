@@ -93,7 +93,7 @@ namespace nkentseu {
 		};
 
 		/// Le nom de la piste de PROPRIETE qui anime un emplacement (cible « » : l'objet
-		/// qui porte le squelette ; genre NK_STEP ; valeur en x) :
+		/// qui porte le squelette ; genre NK_PropertyKind_Step ; valeur en x) :
 		///   « Emplacement[<nom>].image »  l'indice de l'attache montree (-1 = rien) ;
 		///   « Emplacement[<nom>].ordre »  son ordre de dessin.
 		NkString NkSlot2DProperty(const NkString &slot, bool order);
@@ -161,7 +161,7 @@ namespace nkentseu {
 
 		// ── UNE CLE, UN ECHANTILLON D'OS 2D ──────────────────────────────────────
 		void NkAddBoneKey2D(NkAnimationClip &clip, uint32 bone, float32 t, const NkBone2D &local,
-							NkInterpMode interp = NkInterpMode::NK_LINEAR);
+							NkInterpMode interp = NkInterpMode::NK_InterpMode_Linear);
 		/// La place locale de l'os `bone` a `t` (meme echantillonnage que NkSampleClip).
 		NkBone2D NkSampleBone2D(const NkAnimationClip &clip, uint32 bone, float32 t);
 		/// Une pose d'os (NkAnimPose::bones, LOCALE) en os 2D.
@@ -169,12 +169,12 @@ namespace nkentseu {
 
 		// ── LES MODELES DE DEPART ─────────────────────────────────────────────────
 		enum class NkSkeleton2DTemplate : uint8 {
-			NK_HUMANOID = 0, ///< de face : hanches, torse, cou, tete, bras et jambes G/D
-			NK_QUADRUPED,	 ///< de profil, tourne vers +X : bassin, dos, cou, tete, queue, quatre pattes
-			NK_BIRD,		 ///< de profil, tourne vers +X : corps, cou, tete, bec, ailes, queue, pattes
-			NK_CREATURE,	 ///< une seule racine : aucune forme imposee, on pose le reste
-			NK_HUMANOID_PROFILE, ///< de profil, tourne vers +X (le jeu de plateforme) : G derriere, D devant
-			NK_COUNT
+			NK_Skeleton2DTemplate_Humanoid = 0, ///< de face : hanches, torse, cou, tete, bras et jambes G/D
+			NK_Skeleton2DTemplate_Quadruped,	 ///< de profil, tourne vers +X : bassin, dos, cou, tete, queue, quatre pattes
+			NK_Skeleton2DTemplate_Bird,		 ///< de profil, tourne vers +X : corps, cou, tete, bec, ailes, queue, pattes
+			NK_Skeleton2DTemplate_Creature,	 ///< une seule racine : aucune forme imposee, on pose le reste
+			NK_Skeleton2DTemplate_Humanoid_Profile, ///< de profil, tourne vers +X (le jeu de plateforme) : G derriere, D devant
+			NK_Skeleton2DTemplate_Count
 		};
 		const char *NkSkeleton2DTemplateName(NkSkeleton2DTemplate t);
 		/// Le modele, mis a la BOITE [lo, hi] (coordonnees du squelette : celles du

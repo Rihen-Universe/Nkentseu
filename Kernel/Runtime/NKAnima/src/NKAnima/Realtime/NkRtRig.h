@@ -94,25 +94,25 @@ namespace nkentseu {
 			// qu'une seconde construction pourrait differer par autre chose. Le
 			// produit ne les pose jamais : seuls les bancs appellent NkRtSetMutations.
 			enum NkRtMutation : uint32 {
-				NK_RT_MUT_NONE = 0u,
-				NK_RT_MUT_SPRING_EXPLICIT = 1u << 0,   ///< ressort : Euler explicite, sans sous-pas
-				NK_RT_MUT_FOOTIK_NO_PELVIS = 1u << 1,  ///< IK des pieds : le bassin ne descend jamais
-				NK_RT_MUT_FOOTIK_OFF = 1u << 2,		   ///< IK des pieds : aucune correction
-				NK_RT_MUT_RAGDOLL_FROM_BIND = 1u << 3, ///< ragdoll : demarre de la pose de REPOS
-				NK_RT_MUT_RAGDOLL_NO_VELOCITY = 1u << 4, ///< ragdoll : demarre a vitesse nulle
-				NK_RT_MUT_GETUP_SNAP = 1u << 5,		   ///< relevement : la fin saute (pas de recalage)
-				NK_RT_MUT_COST = 1u << 6,			   ///< cout : ressort a 20 000 sous-pas par seconde de plus
-				NK_RT_MUT_BALANCE_OFF = 1u << 7,	   ///< equilibre : aucun deplacement du bassin
-				NK_RT_MUT_TWIST_NO_CARRY = 1u << 8,	   ///< torsion : l'excedent borne n'est pas reporte sur le parent
-				NK_RT_MUT_TWIST_NO_SPREAD = 1u << 9,   ///< torsion : les os de torsion ne tournent pas (rien n'est reparti)
-				NK_RT_MUT_TWIST_PARENT_FRAME = 1u << 10, ///< torsion : mesuree dans le repere du parent, pas dans celui de l'os
-				NK_RT_MUT_TWOBONE_NO_ROLL = 1u << 11,   ///< IK a charniere : l'os du haut ne roule pas (le milieu n'est plus une charniere)
-				NK_RT_MUT_BEND_NO_HALF = 1u << 12,	   ///< os d'aide d'une articulation : il ne prend rien de la flexion
-				NK_RT_MUT_MIRROR_OFF = 1u << 13,	   ///< miroir d'une pose (Blend/NkPoseMirror.h) : la rotation est rendue telle quelle
-				NK_RT_MUT_TURN_NO_SPREAD = 1u << 14,   ///< rotation repartie sur une chaine (NkRtChainTurn.h) : le dernier os prend tout
-				NK_RT_MUT_EASE_LINEAR = 1u << 15,	   ///< lois de temps (NkRtEase.h) : la secousse minimale devient une rampe droite
-				NK_RT_MUT_LAYERS_NO_WEIGHT = 1u << 16, ///< pile de couches de poses (Blend/NkPoseLayers.h) : le poids d'une couche est ignore (1 partout)
-				NK_RT_MUT_GAIT_NO_STRIDE = 1u << 17,   ///< cycle de marche (Motion/NkGaitCycle.h) : la foulee n'est pas retiree de la racine ni des pieds
+				NK_RtMutation_None = 0u,
+				NK_RtMutation_Spring_Explicit = 1u << 0,   ///< ressort : Euler explicite, sans sous-pas
+				NK_RtMutation_Footik_No_Pelvis = 1u << 1,  ///< IK des pieds : le bassin ne descend jamais
+				NK_RtMutation_Footik_Off = 1u << 2,		   ///< IK des pieds : aucune correction
+				NK_RtMutation_Ragdoll_From_Bind = 1u << 3, ///< ragdoll : demarre de la pose de REPOS
+				NK_RtMutation_Ragdoll_No_Velocity = 1u << 4, ///< ragdoll : demarre a vitesse nulle
+				NK_RtMutation_Getup_Snap = 1u << 5,		   ///< relevement : la fin saute (pas de recalage)
+				NK_RtMutation_Cost = 1u << 6,			   ///< cout : ressort a 20 000 sous-pas par seconde de plus
+				NK_RtMutation_Balance_Off = 1u << 7,	   ///< equilibre : aucun deplacement du bassin
+				NK_RtMutation_Twist_No_Carry = 1u << 8,	   ///< torsion : l'excedent borne n'est pas reporte sur le parent
+				NK_RtMutation_Twist_No_Spread = 1u << 9,   ///< torsion : les os de torsion ne tournent pas (rien n'est reparti)
+				NK_RtMutation_Twist_Parent_Frame = 1u << 10, ///< torsion : mesuree dans le repere du parent, pas dans celui de l'os
+				NK_RtMutation_Twobone_No_Roll = 1u << 11,   ///< IK a charniere : l'os du haut ne roule pas (le milieu n'est plus une charniere)
+				NK_RtMutation_Bend_No_Half = 1u << 12,	   ///< os d'aide d'une articulation : il ne prend rien de la flexion
+				NK_RtMutation_Mirror_Off = 1u << 13,	   ///< miroir d'une pose (Blend/NkPoseMirror.h) : la rotation est rendue telle quelle
+				NK_RtMutation_Turn_No_Spread = 1u << 14,   ///< rotation repartie sur une chaine (NkRtChainTurn.h) : le dernier os prend tout
+				NK_RtMutation_Ease_Linear = 1u << 15,	   ///< lois de temps (NkRtEase.h) : la secousse minimale devient une rampe droite
+				NK_RtMutation_Layers_No_Weight = 1u << 16, ///< pile de couches de poses (Blend/NkPoseLayers.h) : le poids d'une couche est ignore (1 partout)
+				NK_RtMutation_Gait_No_Stride = 1u << 17,   ///< cycle de marche (Motion/NkGaitCycle.h) : la foulee n'est pas retiree de la racine ni des pieds
 			};
 			void NkRtSetMutations(uint32 bits) noexcept;
 			[[nodiscard]] uint32 NkRtMutations() noexcept;

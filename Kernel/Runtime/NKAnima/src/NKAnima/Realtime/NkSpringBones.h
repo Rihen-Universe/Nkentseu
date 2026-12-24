@@ -19,7 +19,7 @@
 //     v1 = (v0 + h (k (cible - x0) + c v_cible + g)) / (1 + h (c + d) + h^2 k)
 // Elle est inconditionnellement stable : une raideur de 5 000 a 15 images par
 // seconde converge au lieu d'exploser. C'est le critere « le ressort converge sans
-// exploser » du banc ; la mutation NK_RT_MUT_SPRING_EXPLICIT (Euler explicite, un
+// exploser » du banc ; la mutation NK_RtMutation_Spring_Explicit (Euler explicite, un
 // seul pas par image) le fait rougir.
 //
 // Temps reel : cout par image = (os des chaines) x (sous-pas) + le rafraichissement

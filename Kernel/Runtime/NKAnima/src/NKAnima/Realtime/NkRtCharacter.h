@@ -86,7 +86,7 @@ namespace nkentseu {
 					uint32 mSupportCount = 0;
 					float32 mLastDt = 1.f / 60.f;
 					bool mHasPrev = false;
-					NkRagdollPhase mPhaseBefore = NkRagdollPhase::Animated;
+					NkRagdollPhase mPhaseBefore = NkRagdollPhase::NK_RagdollPhase_Animated;
 			};
 
 		} // namespace rt

@@ -41,9 +41,9 @@ namespace {
 				const char *e = std::getenv("NK_RT_MUTATION");
 				uint32 bits = 0u;
 				if (e != nullptr) {
-					bits |= std::strstr(e, "inertia_linear") ? (uint32)NK_IN_MUT_LINEAR : 0u;
-					bits |= std::strstr(e, "inertia_no_offset") ? (uint32)NK_IN_MUT_NO_OFFSET : 0u;
-					bits |= std::strstr(e, "inertia_no_shorten") ? (uint32)NK_IN_MUT_NO_SHORTEN : 0u;
+					bits |= std::strstr(e, "inertia_linear") ? (uint32)NK_InertializeMutation_Linear : 0u;
+					bits |= std::strstr(e, "inertia_no_offset") ? (uint32)NK_InertializeMutation_No_Offset : 0u;
+					bits |= std::strstr(e, "inertia_no_shorten") ? (uint32)NK_InertializeMutation_No_Shorten : 0u;
 				}
 				NkInertializeSetMutations(bits);
 			}

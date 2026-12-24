@@ -43,11 +43,11 @@ namespace nkentseu {
 
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
 		enum NkRootMotionMutation : uint32 {
-			NK_RM_MUT_NONE = 0u,
-			NK_RM_MUT_NO_WRAP = 1u << 0,	 ///< boucle : les cycles ne sont pas composes (temps replies, difference brute)
-			NK_RM_MUT_WORLD_FRAME = 1u << 1, ///< le deplacement n'est pas tourne dans le repere du personnage a t0
-			NK_RM_MUT_STRIP_OFF = 1u << 2,	 ///< la pose sur place garde le mouvement de la racine
-			NK_RM_MUT_YAW_WRAPPED = 1u << 3, ///< le lacet n'est pas cumule de cle en cle (il se replie a +-180 degres)
+			NK_RootMotionMutation_None = 0u,
+			NK_RootMotionMutation_No_Wrap = 1u << 0,	 ///< boucle : les cycles ne sont pas composes (temps replies, difference brute)
+			NK_RootMotionMutation_World_Frame = 1u << 1, ///< le deplacement n'est pas tourne dans le repere du personnage a t0
+			NK_RootMotionMutation_Strip_Off = 1u << 2,	 ///< la pose sur place garde le mouvement de la racine
+			NK_RootMotionMutation_Yaw_Wrapped = 1u << 3, ///< le lacet n'est pas cumule de cle en cle (il se replie a +-180 degres)
 		};
 		void NkRootMotionSetMutations(uint32 bits) noexcept;
 		[[nodiscard]] uint32 NkRootMotionMutations() noexcept;

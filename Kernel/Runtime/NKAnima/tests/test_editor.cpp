@@ -8,7 +8,7 @@
 //        'PROP') : cibles, noms, genres, cles, interpolations ; evaluation egale
 //   (e2) un clip SANS piste de propriete s'ecrit toujours en v2 (octet 4 = 2) :
 //        un lecteur d'hier le relit
-//   (e3) « par paliers » : une piste NK_STEP saute, elle ne glisse pas
+//   (e3) « par paliers » : une piste NK_PropertyKind_Step saute, elle ne glisse pas
 //   (e4) un .nkanim v4 lu par la MACHINE est refuse (c'est un clip)
 //   (e5) la machine se RELIT entiere pour un editeur : reference d'un etat,
 //        transitions, conditions, defauts ; SetStateClipRef
@@ -38,16 +38,16 @@ namespace {
 		anim::NkAnimationClip c;
 		c.name = "saut";
 		c.fps = 24.f;
-		anim::NkAnimationClip::NkPropertyTrack &pos = c.AddPropertyTrack("", "Transform.position", PK::NK_VEC2);
-		pos.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_LINEAR);
-		pos.curve.AddKey(1.f, math::NkVec4f(2.f, 4.f, 0.f, 0.f), anim::NkInterpMode::NK_EASE_OUT);
-		pos.curve.AddKey(2.f, math::NkVec4f(4.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_LINEAR);
-		anim::NkAnimationClip::NkPropertyTrack &col = c.AddPropertyTrack("Bras/Main", "Sprite.couleur", PK::NK_COLOR);
+		anim::NkAnimationClip::NkPropertyTrack &pos = c.AddPropertyTrack("", "Transform.position", PK::NK_PropertyKind_Vec2);
+		pos.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Linear);
+		pos.curve.AddKey(1.f, math::NkVec4f(2.f, 4.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Ease_Out);
+		pos.curve.AddKey(2.f, math::NkVec4f(4.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Linear);
+		anim::NkAnimationClip::NkPropertyTrack &col = c.AddPropertyTrack("Bras/Main", "Sprite.couleur", PK::NK_PropertyKind_Color);
 		col.curve.AddKey(0.f, math::NkVec4f(1.f, 1.f, 1.f, 1.f));
 		col.curve.AddKey(2.f, math::NkVec4f(1.f, 0.f, 0.f, 0.5f));
-		anim::NkAnimationClip::NkPropertyTrack &visible = c.AddPropertyTrack("", "Sprite.visible", PK::NK_STEP);
-		visible.curve.AddKey(0.f, math::NkVec4f(1.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_STEP);
-		visible.curve.AddKey(1.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_STEP);
+		anim::NkAnimationClip::NkPropertyTrack &visible = c.AddPropertyTrack("", "Sprite.visible", PK::NK_PropertyKind_Step);
+		visible.curve.AddKey(0.f, math::NkVec4f(1.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
+		visible.curve.AddKey(1.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
 		c.RecalcDuration();
 		return c;
 	}
@@ -58,7 +58,7 @@ TEST_CASE(NKAnima, EDITOR_e1_ClipPropertiesRoundTrip) {
 	anim::NkAnimationClip c = ClipProperties();
 	ASSERT_TRUE(Close(c.duration, 2.f));
 	// AddPropertyTrack ne double pas une piste existante.
-	c.AddPropertyTrack("", "Transform.position", PK::NK_NUMBER);
+	c.AddPropertyTrack("", "Transform.position", PK::NK_PropertyKind_Number);
 	ASSERT_EQUAL(3u, (uint32)c.propertyTracks.Size());
 	ASSERT_TRUE(c.SaveBinary("nkanima_test_prop.nkanim"));
 	NkVector<nk_uint8> bytes = NkFile::ReadAllBytes("nkanima_test_prop.nkanim");
@@ -75,9 +75,9 @@ TEST_CASE(NKAnima, EDITOR_e1_ClipPropertiesRoundTrip) {
 	if (pos == nullptr || col == nullptr || visible == nullptr) {
 		return; // l'assertion est deja comptee : ne pas dereferencer
 	}
-	ASSERT_TRUE(pos->kind == PK::NK_VEC2 && col->kind == PK::NK_COLOR && visible->kind == PK::NK_STEP);
+	ASSERT_TRUE(pos->kind == PK::NK_PropertyKind_Vec2 && col->kind == PK::NK_PropertyKind_Color && visible->kind == PK::NK_PropertyKind_Step);
 	ASSERT_EQUAL(3u, pos->curve.KeyCount());
-	ASSERT_TRUE(pos->curve.GetKey(1).interp == anim::NkInterpMode::NK_EASE_OUT);
+	ASSERT_TRUE(pos->curve.GetKey(1).interp == anim::NkInterpMode::NK_InterpMode_Ease_Out);
 	// L'evaluation relue est celle d'origine, en plusieurs instants.
 	anim::NkAnimationClip ref = ClipProperties();
 	for (int32 k = 0; k <= 20; ++k) {
@@ -125,13 +125,13 @@ TEST_CASE(NKAnima, EDITOR_e5_MachineReadBackWhole) {
 	const int32 jump = m.AddEmptyState("saut");
 	m.SetStateTag(walk, 1);
 	m.SetStateClipRef(walk, "marche_clip");
-	m.DeclareParam("vitesse", SM::NkParamKind::FLOAT, 0.f);
-	m.DeclareParam("auSol", SM::NkParamKind::BOOL, 1.f);
+	m.DeclareParam("vitesse", SM::NkParamKind::NK_ParamKind_Float, 0.f);
+	m.DeclareParam("auSol", SM::NkParamKind::NK_ParamKind_Bool, 1.f);
 	const int32 t0 = m.AddTransitionEx(idle, walk, 0.1f, 2);
-	m.AddCondition(t0, "vitesse", Kind::FLOAT_GREATER, 0.1f);
-	m.AddCondition(t0, "auSol", Kind::BOOL_TRUE);
+	m.AddCondition(t0, "vitesse", Kind::NK_CondKind_Float_Greater, 0.1f);
+	m.AddCondition(t0, "auSol", Kind::NK_CondKind_Bool_True);
 	const int32 t1 = m.AddAnyStateTransition(SM::NK_ROOT, jump, 0.f, 1);
-	m.AddCondition(t1, "saut", Kind::TRIGGER);
+	m.AddCondition(t1, "saut", Kind::NK_CondKind_Trigger);
 	ASSERT_EQUAL(1, (int32)m.GetStateRefKind(walk));
 	ASSERT_TRUE(m.GetStateRef(walk) == "marche_clip");
 	ASSERT_EQUAL(0, (int32)m.GetStateRefKind(idle));
@@ -145,12 +145,12 @@ TEST_CASE(NKAnima, EDITOR_e5_MachineReadBackWhole) {
 	ASSERT_EQUAL(2, m.GetTransitionPriority(0));
 	ASSERT_EQUAL(2u, m.GetConditionCount(0));
 	NkString name;
-	Kind kind = Kind::BOOL_TRUE;
+	Kind kind = Kind::NK_CondKind_Bool_True;
 	float32 threshold = 0.f;
 	ASSERT_TRUE(m.GetCondition(0, 0, name, kind, threshold));
-	ASSERT_TRUE(name == "vitesse" && kind == Kind::FLOAT_GREATER && Close(threshold, 0.1f));
+	ASSERT_TRUE(name == "vitesse" && kind == Kind::NK_CondKind_Float_Greater && Close(threshold, 0.1f));
 	ASSERT_FALSE(m.GetCondition(0, 5, name, kind, threshold));
-	const int32 pOnGround = m.FindParam("auSol", SM::NkParamKind::BOOL);
+	const int32 pOnGround = m.FindParam("auSol", SM::NkParamKind::NK_ParamKind_Bool);
 	ASSERT_TRUE(pOnGround >= 0 && Close(m.GetParamDefault((uint32)pOnGround), 1.f));
 
 	// (e6) Sans disposition : UNE section, comme avant.

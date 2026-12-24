@@ -77,7 +77,7 @@ namespace {
 // (s1)
 TEST_CASE(NKAnima, SKELETON2D_s1_TemplatesAndModeTwo) {
 	anim::NkSkeleton2D s;
-	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_HUMANOID, math::NkVec2f(-0.5f, 0.f),
+	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid, math::NkVec2f(-0.5f, 0.f),
 									   math::NkVec2f(0.5f, 2.f), s));
 	ASSERT_EQUAL(16u, s.Count());
 	ASSERT_TRUE(s.Validate());
@@ -93,7 +93,7 @@ TEST_CASE(NKAnima, SKELETON2D_s1_TemplatesAndModeTwo) {
 	const math::NkVec3f g = s.skeleton.BindWorldPos((uint32)s.FindBone("MainG"));
 	const math::NkVec3f d = s.skeleton.BindWorldPos((uint32)s.FindBone("MainD"));
 	ASSERT_TRUE(Close(g.x, -d.x) && Close(g.y, d.y));
-	for (uint8 t = 0; t < (uint8)anim::NkSkeleton2DTemplate::NK_COUNT; ++t) {
+	for (uint8 t = 0; t < (uint8)anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Count; ++t) {
 		anim::NkSkeleton2D m;
 		ASSERT_TRUE(anim::NkMakeSkeleton2D((anim::NkSkeleton2DTemplate)t, math::NkVec2f(-1.f, 0.f), math::NkVec2f(1.f, 1.f), m));
 		ASSERT_TRUE(m.Count() >= 1u && m.Validate());
@@ -232,11 +232,11 @@ TEST_CASE(NKAnima, SKELETON2D_s4_BlendOfTwoBoneClips) {
 	// La COURBE d'une cle d'os : « entree » (a^2) a mi-chemin -> 25 %.
 	anim::NkAnimationClip c;
 	s.PrepareClip(c, false);
-	anim::NkAddBoneKey2D(c, 0, 0.f, anim::NkBone2D{}, anim::NkInterpMode::NK_EASE_IN);
+	anim::NkAddBoneKey2D(c, 0, 0.f, anim::NkBone2D{}, anim::NkInterpMode::NK_InterpMode_Ease_In);
 	anim::NkAddBoneKey2D(c, 0, 1.f, anim::NkBone2D{0.f, 0.f, 1.f, 1.f, 1.f});
 	// (le NLERP n'est pas lineaire en angle : 0,246 rad pour 1 rad a 25 %)
 	ASSERT_TRUE(Close(anim::NkSampleBone2D(c, 0, 0.5f).angle, 0.25f, 0.01f));
-	c.boneTracks[0].SetKeyInterp(0, anim::NkInterpMode::NK_LINEAR);
+	c.boneTracks[0].SetKeyInterp(0, anim::NkInterpMode::NK_InterpMode_Linear);
 	ASSERT_TRUE(Close(anim::NkSampleBone2D(c, 0, 0.5f).angle, 0.5f)); // lineaire : la moitie
 	// Un CONTROLEUR a deux etats (repos -> leve) fond les os a mi-fondu.
 	anim::NkAnimController ctl;
@@ -245,7 +245,7 @@ TEST_CASE(NKAnima, SKELETON2D_s4_BlendOfTwoBoneClips) {
 	ctl.base.SetStateClipRef(e0, "repos");
 	ctl.base.SetStateClipRef(e1, "leve");
 	const int32 tr = ctl.base.AddTransitionEx(e0, e1, 1.f);
-	ctl.base.AddCondition(tr, "lever", anim::NkAnimStateMachine::NkCondKind::BOOL_TRUE);
+	ctl.base.AddCondition(tr, "lever", anim::NkAnimStateMachine::NkCondKind::NK_CondKind_Bool_True);
 	anim::NkAnimationClip b2 = b;
 	b2.boneTracks[1] = a.boneTracks[1];
 	const anim::NkClipLookup lookup = [&](const NkString &n) -> const anim::NkAnimationClip * {
@@ -264,7 +264,7 @@ TEST_CASE(NKAnima, SKELETON2D_s4_BlendOfTwoBoneClips) {
 // (s5)
 TEST_CASE(NKAnima, SKELETON2D_s5_NkskelFile) {
 	anim::NkSkeleton2D s;
-	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_HUMANOID, math::NkVec2f(-0.4f, 0.f),
+	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid, math::NkVec2f(-0.4f, 0.f),
 									   math::NkVec2f(0.4f, 1.8f), s));
 	anim::NkSlot2DDef main;
 	main.name = "Main";
@@ -335,11 +335,11 @@ TEST_CASE(NKAnima, SKELETON2D_s6_Slots) {
 	s.slots.PushBack(a);
 	s.slots.PushBack(b);
 	anim::NkAnimationClip c;
-	anim::NkAnimationClip::NkPropertyTrack &pi = c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", false), PK::NK_STEP);
-	pi.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_STEP);
-	pi.curve.AddKey(0.5f, math::NkVec4f(1.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_STEP);
-	anim::NkAnimationClip::NkPropertyTrack &po = c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", true), PK::NK_STEP);
-	po.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_STEP);
+	anim::NkAnimationClip::NkPropertyTrack &pi = c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", false), PK::NK_PropertyKind_Step);
+	pi.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
+	pi.curve.AddKey(0.5f, math::NkVec4f(1.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
+	anim::NkAnimationClip::NkPropertyTrack &po = c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", true), PK::NK_PropertyKind_Step);
+	po.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
 	c.duration = 1.f;
 	anim::NkAnimPose p;
 	int32 att[2] = {}, ord[2] = {};

@@ -34,7 +34,7 @@ namespace nkentseu {
 				rig.RefreshDescendants(a, local, world);
 				// 2. Son roulis : le bout dans le plan (haut, milieu, cible). L'os du milieu
 				// reste une charniere.  MUTATION twobone_no_roll : pas de roulis.
-				if (!NkRtMutated(NK_RT_MUT_TWOBONE_NO_ROLL)) {
+				if (!NkRtMutated(NK_RtMutation_Twobone_No_Roll)) {
 					const NkVec3f e1 = Origin(world[b]), w1 = Origin(world[c]);
 					const NkVec3f u = Normalize(Sub(e1, S), dir);
 					NkVec3f f = Sub(w1, e1), g = Sub(tip, e1);

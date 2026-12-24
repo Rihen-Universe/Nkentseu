@@ -149,7 +149,7 @@ namespace nkentseu {
 				mLastMaxSpeed = 0.f;
 				if (!mReady || dt <= 0.f)
 					return;
-				const bool explicitStep = NkRtMutated(NK_RT_MUT_SPRING_EXPLICIT);
+				const bool explicitStep = NkRtMutated(NK_RtMutation_Spring_Explicit);
 				for (uint32 i = 0; i < (uint32)mChains.Size(); ++i) {
 					Chain &ch = mChains[i];
 					if (!ch.primed) {
@@ -184,7 +184,7 @@ namespace nkentseu {
 							if (nsub > 64u)
 								nsub = 64u;
 						}
-						if (NkRtMutated(NK_RT_MUT_COST))
+						if (NkRtMutated(NK_RtMutation_Cost))
 							nsub += (uint32)std::ceil(dt * 20000.f);
 						const float32 h = dt / (float32)nsub;
 						// Le sol sous la pointe : un lancer par image, garde comme un plan.

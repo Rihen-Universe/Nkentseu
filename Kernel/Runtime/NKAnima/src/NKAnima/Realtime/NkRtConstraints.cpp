@@ -37,7 +37,7 @@ namespace nkentseu {
 						return false;
 					}
 					// MUTATION chain_no_check : la filiation n'est plus verifiee.
-					const bool checkLineage = !NkRtConstraintMutated(NK_RTC_MUT_CHAIN_NO_CHECK);
+					const bool checkLineage = !NkRtConstraintMutated(NK_RtConstraintMutation_Chain_No_Check);
 					for (uint32 k = 0; k < count; ++k) {
 						if (chain[k] >= rig.Count() ||
 							(checkLineage && k > 0 && (chain[k] == chain[k - 1] || !rig.IsInSubtree(chain[k], chain[k - 1])))) {
@@ -117,7 +117,7 @@ namespace nkentseu {
 				const uint32 n = count;
 				const uint32 end = chain[n - 1];
 				const float32 tol = settings.tolerance > 0.f ? settings.tolerance : 1e-6f;
-				const float32 w = NkRtConstraintMutated(NK_RTC_MUT_WEIGHT_FULL) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
+				const float32 w = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
 				if (w <= 0.f) {
 					res.distance = Distance(Origin(world[end]), target);
 					res.reached = res.distance <= tol;
@@ -143,8 +143,8 @@ namespace nkentseu {
 					return res;
 				}
 				const NkVec3f base = p[0];
-				const bool pole = settings.usePole && !NkRtConstraintMutated(NK_RTC_MUT_CHAIN_POLE_OFF);
-				const bool bound = settings.maxBend < kPi - 1e-6f && !NkRtConstraintMutated(NK_RTC_MUT_BEND_FREE);
+				const bool pole = settings.usePole && !NkRtConstraintMutated(NK_RtConstraintMutation_Chain_Pole_Off);
+				const bool bound = settings.maxBend < kPi - 1e-6f && !NkRtConstraintMutated(NK_RtConstraintMutation_Bend_Free);
 
 				uint32 it = 0;
 				if (Distance(base, target) >= total) {
@@ -198,7 +198,7 @@ namespace nkentseu {
 							p[k] = Madd(p[k + 1], seg, -len[k]);
 						}
 						// De la base vers le bout : la base recollee.  MUTATION chain_no_anchor.
-						if (!NkRtConstraintMutated(NK_RTC_MUT_CHAIN_NO_ANCHOR)) {
+						if (!NkRtConstraintMutated(NK_RtConstraintMutation_Chain_No_Anchor)) {
 							p[0] = base;
 							for (uint32 k = 0; k + 1 < n; ++k) {
 								NkVec3f dir = Normalize(Sub(p[k + 1], p[k]), V3(0.f, 1.f, 0.f));
@@ -254,7 +254,7 @@ namespace nkentseu {
 				const NkVec3f foot = l2 > 1e-12f ? Madd(A, ac, Dot(Sub(B, A), ac) / l2) : A;
 				// MUTATION pole_flat : le pied du milieu SUR la droite (a, c) : un pole qui ne
 				// dit pas de quel cote plier.
-				if (NkRtConstraintMutated(NK_RTC_MUT_POLE_FLAT)) {
+				if (NkRtConstraintMutated(NK_RtConstraintMutation_Pole_Flat)) {
 					return foot;
 				}
 				const NkVec3f outside = Sub(B, foot);
@@ -270,7 +270,7 @@ namespace nkentseu {
 					return -1.f;
 				}
 				const uint32 n = count;
-				const float32 w = NkRtConstraintMutated(NK_RTC_MUT_WEIGHT_FULL) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
+				const float32 w = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
 				if (w <= 0.f) {
 					return 0.f; // la pose donnee, au bit pres
 				}
@@ -298,7 +298,7 @@ namespace nkentseu {
 				constexpr uint32 kMaxEch = (kNkRtSplineMaxPoints - 1u) * 64u + 1u;
 				NkVec3f ech[kMaxEch];
 				uint32 ne = 0;
-				const bool chord = NkRtConstraintMutated(NK_RTC_MUT_SPLINE_CHORD);
+				const bool chord = NkRtConstraintMutated(NK_RtConstraintMutation_Spline_Chord);
 				for (uint32 i = 0; i + 1 < pointCount; ++i) {
 					const NkVec3f p1 = q[i], p2 = q[i + 1];
 					const NkVec3f p0 = i > 0 ? q[i - 1] : Sub(Scale(p1, 2.f), p2);
@@ -353,7 +353,7 @@ namespace nkentseu {
 			// ── 1 ter. L'allonge douce ─────────────────────────────────────────────
 			float32 NkRtSoftReachDistance(float32 d, float32 totalLength, float32 softness) noexcept {
 				// MUTATION soft_reach_off : la distance telle quelle.
-				if (softness <= 0.f || NkRtConstraintMutated(NK_RTC_MUT_SOFT_REACH_OFF)) {
+				if (softness <= 0.f || NkRtConstraintMutated(NK_RtConstraintMutation_Soft_Reach_Off)) {
 					return d;
 				}
 				const float32 s = softness < totalLength ? softness : totalLength;
@@ -385,7 +385,7 @@ namespace nkentseu {
 				const NkVec3f aimL = Normalize(settings.aimAxis, V3(0.f, 0.f, 1.f));
 				const NkVec3f a0 = QRotate(q0, aimL);
 				const NkVec3f d = Normalize(Sub(target, pos), a0);
-				const float32 w = NkRtConstraintMutated(NK_RTC_MUT_WEIGHT_FULL) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
+				const float32 w = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
 				if (w <= 0.f) {
 					return Angle(a0, d);
 				}
@@ -394,7 +394,7 @@ namespace nkentseu {
 				NkVec3f dl = d;
 				const float32 maxA = Clamp(settings.maxAngle, 0.f, kPi);
 				const float32 ang = Angle(a0, d);
-				if (ang > maxA && !NkRtConstraintMutated(NK_RTC_MUT_AIM_NO_LIMIT)) {
+				if (ang > maxA && !NkRtConstraintMutated(NK_RtConstraintMutation_Aim_No_Limit)) {
 					NkVec3f axis = Cross(a0, d);
 					if (Dot(axis, axis) < 1e-12f) {
 						axis = Cross(a0, settings.upWorld); // la cible juste derriere : on tourne par le haut
@@ -405,7 +405,7 @@ namespace nkentseu {
 
 				// L'orientation pleine.  MUTATION aim_no_up : plus court chemin seul.
 				NkRtQuat full;
-				if (settings.keepUp && !NkRtConstraintMutated(NK_RTC_MUT_AIM_NO_UP)) {
+				if (settings.keepUp && !NkRtConstraintMutated(NK_RtConstraintMutation_Aim_No_Up)) {
 					NkVec3f upL = Sub(settings.upAxis, Scale(aimL, Dot(settings.upAxis, aimL)));
 					upL = Normalize(upL, AnyPerpendicular(aimL));
 					NkVec3f upW = Sub(settings.upWorld, Scale(dl, Dot(settings.upWorld, dl)));
@@ -444,7 +444,7 @@ namespace nkentseu {
 			}
 
 			bool NkRtLimitSwingTwist(NkRtQuat &local, const NkRtQuat &ref, const NkRtSwingTwistLimit &limit) noexcept {
-				if (NkRtConstraintMutated(NK_RTC_MUT_LIMIT_OFF)) {
+				if (NkRtConstraintMutated(NK_RtConstraintMutation_Limit_Off)) {
 					return false;
 				}
 				NkVec3f axis, e1, e2;
@@ -498,7 +498,7 @@ namespace nkentseu {
 				if (source >= rig.Count() || target >= rig.Count() || source == target) {
 					return 0.f;
 				}
-				const float32 f = NkRtConstraintMutated(NK_RTC_MUT_WEIGHT_FULL) ? 1.f : settings.factor;
+				const float32 f = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : settings.factor;
 				if (f == 0.f) {
 					return 0.f; // la pose donnee, au bit pres
 				}
@@ -513,7 +513,7 @@ namespace nkentseu {
 				}
 				D = QScale(D, f);
 				const NkVec3f pivot = Origin(world[target]);
-				if (settings.space == NkRtCopySpace::NK_LOCAL) {
+				if (settings.space == NkRtCopySpace::NK_RtCopySpace_Local) {
 					const NkMat4f Pt = ParentWorld(rig, world, target);
 					const NkMat4f L = Pt.Inverse() * world[target];
 					world[target] = Pt * MatFrom(QNormalize(QMul(QFromMat(L), D)), AxisScales(L), Origin(L));
@@ -522,7 +522,7 @@ namespace nkentseu {
 					// ACTUEL.  MUTATION copy_world_naive : sa reference du monde prise sans le
 					// parent (la rotation du parent passe pour une rotation de la source).
 					NkRtQuat refWorld = QMul(QFromMat(Ps), sourceRefLocal);
-					if (NkRtConstraintMutated(NK_RTC_MUT_COPY_WORLD_NAIVE)) {
+					if (NkRtConstraintMutated(NK_RtConstraintMutation_Copy_World_Naive)) {
 						refWorld = sourceRefLocal;
 						D = QScale(QNormalize(QMul(QConj(refWorld), QFromMat(world[source]))), f);
 					}

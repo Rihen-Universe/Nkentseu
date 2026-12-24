@@ -38,11 +38,11 @@ namespace nkentseu {
 
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
 		enum NkShapeComboMutation : uint32 {
-			NK_SC_MUT_NONE = 0u,
-			NK_SC_MUT_NO_INBETWEEN = 1u << 0, ///< les intermediaires sont ignores (le curseur de la forme pleine est son poids)
-			NK_SC_MUT_COMBO_OFF = 1u << 1,	  ///< les combinaisons sont ignorees
-			NK_SC_MUT_RAMP_LINEAR = 1u << 2,  ///< la rampe douce devient droite
-			NK_SC_MUT_TWO_MASTERS = 1u << 3,  ///< Validate accepte une forme menee par deux maitres
+			NK_ShapeComboMutation_None = 0u,
+			NK_ShapeComboMutation_No_Inbetween = 1u << 0, ///< les intermediaires sont ignores (le curseur de la forme pleine est son poids)
+			NK_ShapeComboMutation_Combo_Off = 1u << 1,	  ///< les combinaisons sont ignorees
+			NK_ShapeComboMutation_Ramp_Linear = 1u << 2,  ///< la rampe douce devient droite
+			NK_ShapeComboMutation_Two_Masters = 1u << 3,  ///< Validate accepte une forme menee par deux maitres
 		};
 		void NkShapeComboSetMutations(uint32 bits) noexcept;
 		[[nodiscard]] uint32 NkShapeComboMutations() noexcept;
@@ -57,14 +57,14 @@ namespace nkentseu {
 		[[nodiscard]] float32 NkShapeRampEval(const NkShapeRamp &ramp, float32 in) noexcept;
 
 		enum class NkShapeComboMode : uint8 {
-			NK_PRODUCT = 0, ///< le produit des pilotes (Maya)
-			NK_MIN			///< le plus petit (la combinaison n'est pleine que si toutes le sont)
+			NK_ShapeComboMode_Product = 0, ///< le produit des pilotes (Maya)
+			NK_ShapeComboMode_Min			///< le plus petit (la combinaison n'est pleine que si toutes le sont)
 		};
 
 		struct NkShapeCombination {
 				int32 shape = -1;		  ///< la forme corrective (indice dans le NkShapeKeySet)
 				NkVector<int32> drivers;  ///< les formes pilotes (leurs CURSEURS)
-				NkShapeComboMode mode = NkShapeComboMode::NK_PRODUCT;
+				NkShapeComboMode mode = NkShapeComboMode::NK_ShapeComboMode_Product;
 				NkShapeRamp ramp;		  ///< appliquee a chaque curseur pilote
 		};
 

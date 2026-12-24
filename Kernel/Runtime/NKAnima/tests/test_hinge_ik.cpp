@@ -40,7 +40,7 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "twobone_no_roll") != nullptr) ? (uint32)NK_RT_MUT_TWOBONE_NO_ROLL : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "twobone_no_roll") != nullptr) ? (uint32)NK_RtMutation_Twobone_No_Roll : 0u);
 			}
 			~Mutations() {
 				NkRtSetMutations(0u);
