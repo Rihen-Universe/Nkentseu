@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // test_rigides2d.cpp — la physique RIGIDE dans le plan (2026-09-29).
 //
