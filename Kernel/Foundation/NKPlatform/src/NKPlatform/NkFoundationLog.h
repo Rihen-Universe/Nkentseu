@@ -10,7 +10,7 @@
 //  - Formatage de valeurs extensible via ADL (Argument-Dependent Lookup)
 //  - Macros ergonomiques pour un usage simplifié dans le code client
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

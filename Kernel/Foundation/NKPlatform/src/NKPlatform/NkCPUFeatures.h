@@ -11,7 +11,7 @@
 //  - API ergonomique avec macros de convenance pour les checks courants
 //  - Compatible x86/x64, ARM/ARM64, avec fallback portable
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -17,6 +17,11 @@
 
 #pragma once
 
+/**
+ * @file NKMemory.h
+ * @brief Point d'entrée unique du module NKMemory : allocateurs, suivi des fuites, ramasse-miettes, profilage.
+ */
+
 #ifndef NKENTSEU_MEMORY_NKMEMORY_H
 #define NKENTSEU_MEMORY_NKMEMORY_H
 
@@ -227,7 +232,10 @@ namespace nkentseu {
 				 */
 				void Shutdown(nk_bool reportLeaks = true) noexcept;
 
-				/** @brief Teste si le système est initialisé */
+				/**
+				 * @brief Teste si le système est initialisé
+				 * @return Vrai si le système est initialisé, faux sinon.
+				 */
 				[[nodiscard]] nk_bool IsInitialized() const noexcept;
 
 				// =================================================================

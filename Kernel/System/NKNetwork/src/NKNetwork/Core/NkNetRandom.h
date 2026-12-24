@@ -29,9 +29,13 @@
 namespace nkentseu {
 	namespace net {
 
-		/// @brief Remplit `octets` avec l'aléa du système (Windows : RtlGenRandom ; ailleurs : /dev/urandom).
-		/// @return false si le système n'en donne pas ; le contenu de `octets` ne doit alors pas servir.
-		[[nodiscard]] NKENTSEU_NETWORK_API bool NkNetRandomBytes(uint8 *octets, usize taille) noexcept;
+		/**
+		 * @brief Remplit `octets` avec l'aléa du système (Windows : RtlGenRandom ; ailleurs : /dev/urandom).
+		 * @return false si le système n'en donne pas ; le contenu de `octets` ne doit alors pas servir.
+		 * @param octets les octets
+		 * @param size le nombre d'octets
+		 */
+		[[nodiscard]] NKENTSEU_NETWORK_API bool NkNetRandomBytes(uint8 *octets, usize size) noexcept;
 
 	} // namespace net
 } // namespace nkentseu

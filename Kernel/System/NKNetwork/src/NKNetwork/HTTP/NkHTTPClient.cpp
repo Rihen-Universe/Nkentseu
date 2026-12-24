@@ -408,16 +408,16 @@ namespace {
 
 	/// Cherche `motif` (deja en minuscules) dans `[0, fin)` de `texte`, sans
 	/// tenir compte de la casse. Rend l'indice, ou `npos`.
-	NkString::SizeType NkTrouveSansCasse(const NkString &texte, NkString::SizeType fin,
+	NkString::SizeType NkFindCaseInsensitive(const NkString &text, NkString::SizeType end,
 										 const char *motif) noexcept {
 		NkString::SizeType n = 0;
 		while (motif[n] != '\0')
 			++n;
-		if (n == 0 || fin < n)
+		if (n == 0 || end < n)
 			return NkString::npos;
-		for (NkString::SizeType i = 0; i + n <= fin; ++i) {
+		for (NkString::SizeType i = 0; i + n <= end; ++i) {
 			NkString::SizeType k = 0;
-			while (k < n && NkBasMin(texte.Data()[i + k]) == motif[k])
+			while (k < n && NkBasMin(text.Data()[i + k]) == motif[k])
 				++k;
 			if (k == n)
 				return i;
@@ -428,63 +428,63 @@ namespace {
 	/// Lit le CADRAGE annonce par les en-tetes : `Content-Length`, ou
 	/// `Transfer-Encoding: chunked`. Rend `true` si l'un des deux est annonce --
 	/// c'est-a-dire si l'on sait dire quand le corps est fini.
-	bool LireCadrage(const NkString &brut, NkString::SizeType finEntetes, uint32 &attendu,
-					 bool &parMorceaux) noexcept {
-		attendu = 0u;
-		parMorceaux = false;
-		NkString::SizeType p = NkTrouveSansCasse(brut, finEntetes, "transfer-encoding:");
+	bool ReadFraming(const NkString &raw, NkString::SizeType headersEnd, uint32 &expected,
+					 bool &chunked) noexcept {
+		expected = 0u;
+		chunked = false;
+		NkString::SizeType p = NkFindCaseInsensitive(raw, headersEnd, "transfer-encoding:");
 		if (p != NkString::npos) {
-			const NkString::SizeType q = NkTrouveSansCasse(brut, finEntetes, "chunked");
+			const NkString::SizeType q = NkFindCaseInsensitive(raw, headersEnd, "chunked");
 			if (q != NkString::npos && q > p) {
-				parMorceaux = true;
+				chunked = true;
 				return true;
 			}
 		}
-		p = NkTrouveSansCasse(brut, finEntetes, "content-length:");
+		p = NkFindCaseInsensitive(raw, headersEnd, "content-length:");
 		if (p == NkString::npos)
 			return false;
 		p += 15u; // longueur de "content-length:"
-		while (p < finEntetes && (brut.Data()[p] == ' ' || brut.Data()[p] == '\t'))
+		while (p < headersEnd && (raw.Data()[p] == ' ' || raw.Data()[p] == '\t'))
 			++p;
 		bool unChiffre = false;
 		uint32 v = 0u;
-		while (p < finEntetes && brut.Data()[p] >= '0' && brut.Data()[p] <= '9') {
-			v = v * 10u + static_cast<uint32>(brut.Data()[p] - '0');
+		while (p < headersEnd && raw.Data()[p] >= '0' && raw.Data()[p] <= '9') {
+			v = v * 10u + static_cast<uint32>(raw.Data()[p] - '0');
 			unChiffre = true;
 			++p;
 		}
 		if (!unChiffre)
 			return false;
-		attendu = v;
+		expected = v;
 		return true;
 	}
 
 	/// Le corps est-il ENTIER ? ⚠️ Sans cadrage annonce, la reponse est `false` :
 	/// seule la fermeture du pair dira la fin. *Repondre « oui » par defaut est
 	/// exactement la faute qu'on repare ici.*
-	bool CorpsComplet(const NkString &brut, NkString::SizeType finEntetes, uint32 attendu,
-					  bool parMorceaux, bool longueurConnue) noexcept {
-		if (!longueurConnue)
+	bool BodyComplete(const NkString &raw, NkString::SizeType headersEnd, uint32 expected,
+					  bool chunked, bool knownLength) noexcept {
+		if (!knownLength)
 			return false;
-		if (!parMorceaux)
-			return (brut.Length() - finEntetes) >= attendu;
+		if (!chunked)
+			return (raw.Length() - headersEnd) >= expected;
 		// Decoupage `chunked` : on avance de morceau en morceau jusqu'a celui de
 		// taille nulle. Tant qu'il manque des octets, le corps n'est pas fini.
-		NkString::SizeType i = finEntetes;
+		NkString::SizeType i = headersEnd;
 		for (;;) {
 			NkString::SizeType j = i;
-			while (j + 1 < brut.Length() && !(brut.Data()[j] == '\r' && brut.Data()[j + 1] == '\n'))
+			while (j + 1 < raw.Length() && !(raw.Data()[j] == '\r' && raw.Data()[j + 1] == '\n'))
 				++j;
-			if (j + 1 >= brut.Length())
+			if (j + 1 >= raw.Length())
 				return false; // la ligne de taille n'est pas encore entiere
-			uint32 taille = 0u;
+			uint32 size = 0u;
 			bool unChiffre = false;
 			for (NkString::SizeType k = i; k < j; ++k) {
-				const char c = NkBasMin(brut.Data()[k]);
+				const char c = NkBasMin(raw.Data()[k]);
 				if (c >= '0' && c <= '9')
-					taille = taille * 16u + static_cast<uint32>(c - '0');
+					size = size * 16u + static_cast<uint32>(c - '0');
 				else if (c >= 'a' && c <= 'f')
-					taille = taille * 16u + static_cast<uint32>(c - 'a' + 10);
+					size = size * 16u + static_cast<uint32>(c - 'a' + 10);
 				else if (c == ';')
 					break; // extension de morceau : la taille s'arrete la
 				else
@@ -493,10 +493,10 @@ namespace {
 			}
 			if (!unChiffre)
 				return false;
-			if (taille == 0u)
+			if (size == 0u)
 				return true; // morceau terminal atteint : le corps est entier
-			i = j + 2u + taille + 2u; // donnees, puis le CRLF qui les suit
-			if (i > brut.Length())
+			i = j + 2u + size + 2u; // donnees, puis le CRLF qui les suit
+			if (i > raw.Length())
 				return false;
 		}
 	}
@@ -526,77 +526,77 @@ namespace {
 	///    Elle lit maintenant le corps ENTIER : `Content-Length` s'il est annonce,
 	///    le decoupage `chunked` sinon, et a defaut jusqu'a fermeture du pair.
 	/// LE LECTEUR DE FLUX (2026-10-01) : il suit le corps PENDANT la reception et
-	/// rend a `NkHTTPRequest::surCorps` chaque morceau nouveau, le cadrage
+	/// rend a `NkHTTPRequest::onBody` chaque morceau nouveau, le cadrage
 	/// `chunked` retire. Il ne travaille que sur des INDICES dans le tampon brut
 	/// (qui peut etre realloue entre deux `recv`) et ne lit jamais deux fois le
-	/// meme octet. ⚠️ Il ne remplace pas `CorpsComplet` ni `ParseResponse` : la
+	/// meme octet. ⚠️ Il ne remplace pas `BodyComplete` ni `ParseResponse` : la
 	/// reponse accumulee reste la seule verite de fin ; lui ne fait que la
 	/// montrer en avance.
-	struct NkFluxCorps {
+	struct NkBodyStream {
 			const NkFunction<bool(uint32, const char *, uint32)> *cb = nullptr;
-			uint32 statut = 0u;
+			uint32 status = 0u;
 			bool pret = false;
-			bool parMorceaux = false;
+			bool chunked = false;
 			NkString::SizeType pos = 0;
-			uint32 resteMorceau = 0u;
+			uint32 chunkRemaining = 0u;
 			bool sauterCRLF = false;
-			bool fini = false;
+			bool finished = false;
 			bool arrete = false;
 
-			bool Actif() const noexcept {
+			bool Active() const noexcept {
 				return cb != nullptr && *cb != nullptr;
 			}
 			/// Le code de la ligne d'etat « HTTP/1.1 200 OK ».
-			static uint32 LireStatut(const NkString &brut) noexcept {
-				const NkString::SizeType sp = brut.Find(' ');
+			static uint32 ReadStatus(const NkString &raw) noexcept {
+				const NkString::SizeType sp = raw.Find(' ');
 				uint32 v = 0u;
 				if (sp == NkString::npos)
 					return 0u;
-				for (NkString::SizeType i = sp + 1; i < brut.Length() && brut.Data()[i] >= '0' && brut.Data()[i] <= '9'; ++i)
-					v = v * 10u + static_cast<uint32>(brut.Data()[i] - '0');
+				for (NkString::SizeType i = sp + 1; i < raw.Length() && raw.Data()[i] >= '0' && raw.Data()[i] <= '9'; ++i)
+					v = v * 10u + static_cast<uint32>(raw.Data()[i] - '0');
 				return v;
 			}
-			void Debut(const NkString &brut, NkString::SizeType finEntetes, bool morceaux) noexcept {
-				statut = LireStatut(brut);
-				pos = finEntetes;
-				parMorceaux = morceaux;
+			void Begin(const NkString &raw, NkString::SizeType headersEnd, bool morceaux) noexcept {
+				status = ReadStatus(raw);
+				pos = headersEnd;
+				chunked = morceaux;
 				pret = true;
 			}
 			bool Rendre(const char *d, uint32 n) noexcept {
 				if (n == 0u)
 					return true;
-				if (!(*cb)(statut, d, n)) {
+				if (!(*cb)(status, d, n)) {
 					arrete = true;
 					return false;
 				}
 				return true;
 			}
 			/// Rend false si l'appelant a demande l'arret.
-			bool Avancer(const NkString &brut) noexcept {
-				if (!pret || !Actif() || fini || arrete)
+			bool Avancer(const NkString &raw) noexcept {
+				if (!pret || !Active() || finished || arrete)
 					return !arrete;
-				const char *d = brut.Data();
-				const NkString::SizeType n = brut.Length();
-				if (!parMorceaux) {
+				const char *d = raw.Data();
+				const NkString::SizeType n = raw.Length();
+				if (!chunked) {
 					if (n > pos) {
-						const NkString::SizeType debut = pos;
+						const NkString::SizeType start = pos;
 						pos = n;
-						return Rendre(d + debut, static_cast<uint32>(n - debut));
+						return Rendre(d + start, static_cast<uint32>(n - start));
 					}
 					return true;
 				}
 				for (;;) {
-					if (resteMorceau > 0u) {
+					if (chunkRemaining > 0u) {
 						const NkString::SizeType dispo = n - pos;
 						if (dispo == 0u)
 							return true;
-						const uint32 prendre = dispo < resteMorceau ? static_cast<uint32>(dispo) : resteMorceau;
-						const NkString::SizeType debut = pos;
-						pos += prendre;
-						resteMorceau -= prendre;
-						if (resteMorceau == 0u)
+						const uint32 take = dispo < chunkRemaining ? static_cast<uint32>(dispo) : chunkRemaining;
+						const NkString::SizeType start = pos;
+						pos += take;
+						chunkRemaining -= take;
+						if (chunkRemaining == 0u)
 							sauterCRLF = true;
-						if (!Rendre(d + debut, prendre))
+						if (!Rendre(d + start, take))
 							return false;
 						continue;
 					}
@@ -612,44 +612,44 @@ namespace {
 						++j;
 					if (j + 1 >= n)
 						return true; // la ligne de taille n'est pas encore entiere
-					uint32 taille = 0u;
+					uint32 size = 0u;
 					for (NkString::SizeType k = pos; k < j; ++k) {
 						const char c = NkBasMin(d[k]);
 						if (c >= '0' && c <= '9')
-							taille = taille * 16u + static_cast<uint32>(c - '0');
+							size = size * 16u + static_cast<uint32>(c - '0');
 						else if (c >= 'a' && c <= 'f')
-							taille = taille * 16u + static_cast<uint32>(c - 'a' + 10);
+							size = size * 16u + static_cast<uint32>(c - 'a' + 10);
 						else
 							break; // extension « ; » ou illisible : la taille s'arrete la
 					}
 					pos = j + 2u;
-					if (taille == 0u) {
-						fini = true;
+					if (size == 0u) {
+						finished = true;
 						return true;
 					}
-					resteMorceau = taille;
+					chunkRemaining = size;
 				}
 			}
 	};
 
 	bool RecvWithTimeout(NkNativeSocket sock, NkString &out, uint32 maxSize, uint32 timeoutMs,
-						 NkFluxCorps *flux = nullptr) noexcept {
+						 NkBodyStream *stream = nullptr) noexcept {
 		char buffer[4096];
 		out.Clear();
 		// ⚠️ PAS `const` : avec un flux, chaque octet recu repousse l'echeance
-		//    (voir NkHTTPRequest::surCorps). Sans flux, rien ne la touche.
+		//    (voir NkHTTPRequest::onBody). Sans flux, rien ne la touche.
 		NkTimestampMs deadline = NkNetNowMs() + timeoutMs;
-		NkString::SizeType finEntetes = NkString::npos;
-		uint32 attendu = 0u;   // octets de corps annonces par Content-Length
-		bool parMorceaux = false;
-		bool longueurConnue = false;
-		const bool enFlux = flux != nullptr && flux->Actif();
+		NkString::SizeType headersEnd = NkString::npos;
+		uint32 expected = 0u;   // octets de corps annonces par Content-Length
+		bool chunked = false;
+		bool knownLength = false;
+		const bool streaming = stream != nullptr && stream->Active();
 
 		while (NkNetNowMs() < deadline) {
 			int result = recv(sock, buffer, sizeof(buffer), 0);
 			if (result > 0) {
 				out.Append(buffer, static_cast<uint32>(result));
-				if (enFlux)
+				if (streaming)
 					deadline = NkNetNowMs() + timeoutMs;
 				// ⚠️ UNE TRONCATURE REND `false`. L'ancienne version rendait
 				//    `true` avec un corps coupe : un appelant ne peut pas
@@ -659,28 +659,28 @@ namespace {
 					NK_NET_LOG_WARN("Réponse HTTP trop grande — refusée, pas tronquée");
 					return false;
 				}
-				if (finEntetes == NkString::npos) {
+				if (headersEnd == NkString::npos) {
 					const NkString::SizeType p = out.Find("\r\n\r\n");
 					if (p != NkString::npos) {
-						finEntetes = p + 4u;
-						longueurConnue = LireCadrage(out, finEntetes, attendu, parMorceaux);
-						if (enFlux)
-							flux->Debut(out, finEntetes, parMorceaux);
+						headersEnd = p + 4u;
+						knownLength = ReadFraming(out, headersEnd, expected, chunked);
+						if (streaming)
+							stream->Begin(out, headersEnd, chunked);
 					}
 				}
-				if (enFlux && finEntetes != NkString::npos && !flux->Avancer(out))
+				if (streaming && headersEnd != NkString::npos && !stream->Avancer(out))
 					return false; // l'appelant a coupe le flux
-				if (finEntetes != NkString::npos && CorpsComplet(out, finEntetes, attendu,
-															   parMorceaux, longueurConnue))
+				if (headersEnd != NkString::npos && BodyComplete(out, headersEnd, expected,
+															   chunked, knownLength))
 					return true;
 			} else if (result == 0) {
 				// Connexion fermee proprement : c'est LA fin du corps quand aucun
 				// cadrage n'a ete annonce. Si un cadrage l'etait et qu'il n'est pas
 				// satisfait, le corps est incomplet -- et on le dit.
-				if (finEntetes == NkString::npos)
+				if (headersEnd == NkString::npos)
 					return false;
-				return CorpsComplet(out, finEntetes, attendu, parMorceaux, longueurConnue)
-					   || !longueurConnue;
+				return BodyComplete(out, headersEnd, expected, chunked, knownLength)
+					   || !knownLength;
 			} else if (!NkWouldBlock(NkGetLastError())) {
 				return false; // Erreur réseau
 			}
@@ -1218,15 +1218,15 @@ namespace nkentseu {
 						sain = false;
 						break;
 					}
-					uint32 taille = 0u;
+					uint32 size = 0u;
 					bool unChiffre = false;
 					for (NkString::SizeType k = i; k < j; ++k) {
 						const char c = resp.body.Data()[k];
 						const char m = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
 						if (m >= '0' && m <= '9')
-							taille = taille * 16u + static_cast<uint32>(m - '0');
+							size = size * 16u + static_cast<uint32>(m - '0');
 						else if (m >= 'a' && m <= 'f')
-							taille = taille * 16u + static_cast<uint32>(m - 'a' + 10);
+							size = size * 16u + static_cast<uint32>(m - 'a' + 10);
 						else if (m == ';')
 							break;
 						else {
@@ -1239,14 +1239,14 @@ namespace nkentseu {
 						sain = false;
 						break;
 					}
-					if (taille == 0u)
+					if (size == 0u)
 						break; // morceau terminal
-					if (j + 2u + taille > resp.body.Length()) {
+					if (j + 2u + size > resp.body.Length()) {
 						sain = false;
 						break;
 					}
-					recolle.Append(resp.body.Data() + j + 2u, taille);
-					i = j + 2u + taille + 2u;
+					recolle.Append(resp.body.Data() + j + 2u, size);
+					i = j + 2u + size + 2u;
 				}
 				// ⚠️ ON NE REMPLACE QUE SI LE RECOLLAGE A ABOUTI. Rendre un corps
 				//    vide sur un decoupage qu'on n'a pas su lire transformerait un
@@ -1412,13 +1412,13 @@ namespace nkentseu {
 
 			// Réception de la réponse
 			NkString rawResponse;
-			NkFluxCorps flux;
-			flux.cb = &req.surCorps;
-			if (!RecvWithTimeout(sock, rawResponse, kMaxResponseSize, req.timeoutMs, &flux)) {
+			NkBodyStream stream;
+			stream.cb = &req.onBody;
+			if (!RecvWithTimeout(sock, rawResponse, kMaxResponseSize, req.timeoutMs, &stream)) {
 				// L'arret demande par le lecteur du flux n'est pas un delai depasse :
 				// les deux se reparent a deux endroits differents.
-				response.error = flux.arrete ? "flux arrete par l'appelant" : "Receive timeout";
-				response.statusCode = flux.arrete ? flux.statut : 0u;
+				response.error = stream.arrete ? "flux arrete par l'appelant" : "Receive timeout";
+				response.statusCode = stream.arrete ? stream.status : 0u;
 				NkCloseSocket(sock);
 				return response;
 			}
@@ -1562,9 +1562,9 @@ namespace nkentseu {
 			unsigned char recvBuf[4096];
 			// LE FLUX (2026-10-01) : le meme lecteur que le chemin HTTP. Le delai de
 			// lecture de mbedTLS est deja un delai d'INACTIVITE (par lecture).
-			NkFluxCorps flux;
-			flux.cb = &req.surCorps;
-			NkString::SizeType finEntetes = NkString::npos;
+			NkBodyStream stream;
+			stream.cb = &req.onBody;
+			NkString::SizeType headersEnd = NkString::npos;
 			for (;;) {
 				ret = mbedtls_ssl_read(&ssl, recvBuf, sizeof(recvBuf));
 				if (ret == MBEDTLS_ERR_SSL_WANT_READ || ret == MBEDTLS_ERR_SSL_WANT_WRITE) {
@@ -1585,24 +1585,24 @@ namespace nkentseu {
 				if (rawResponse.Length() >= kMaxResponseSize) {
 					break;
 				}
-				if (flux.Actif()) {
-					if (finEntetes == NkString::npos) {
+				if (stream.Active()) {
+					if (headersEnd == NkString::npos) {
 						const NkString::SizeType p = rawResponse.Find("\r\n\r\n");
 						if (p != NkString::npos) {
-							finEntetes = p + 4u;
-							uint32 attendu = 0u;
+							headersEnd = p + 4u;
+							uint32 expected = 0u;
 							bool morceaux = false;
-							(void)LireCadrage(rawResponse, finEntetes, attendu, morceaux);
-							flux.Debut(rawResponse, finEntetes, morceaux);
+							(void)ReadFraming(rawResponse, headersEnd, expected, morceaux);
+							stream.Begin(rawResponse, headersEnd, morceaux);
 						}
 					}
-					if (finEntetes != NkString::npos && !flux.Avancer(rawResponse)) {
+					if (headersEnd != NkString::npos && !stream.Avancer(rawResponse)) {
 						cleanup();
 						response.error = "flux arrete par l'appelant";
-						response.statusCode = flux.statut;
+						response.statusCode = stream.status;
 						return response;
 					}
-					if (flux.fini) {
+					if (stream.finished) {
 						break; // le morceau terminal est arrive : inutile d'attendre la fermeture
 					}
 				}

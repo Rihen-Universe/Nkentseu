@@ -79,14 +79,18 @@ namespace nkentseu {
 					// Ces méthodes sont définies inline dans le header pour performance.
 					// PAS de macro NKENTSEU_TIME_API sur les méthodes de classe.
 
-					/// Retourne le delta time appliqué du time scale.
-					/// @return delta * timeScale pour la logique métier
+					/**
+					 * @brief Retourne le delta time appliqué du time scale.
+					 * @return delta * timeScale pour la logique métier
+					 */
 					NKTIME_NODISCARD NKENTSEU_INLINE constexpr float32 Scaled() const noexcept {
 						return delta * timeScale;
 					}
 
-					/// Retourne le fixed delta appliqué du time scale.
-					/// @return fixedDelta * timeScale pour la physique déterministe
+					/**
+					 * @brief Retourne le fixed delta appliqué du time scale.
+					 * @return fixedDelta * timeScale pour la physique déterministe
+					 */
 					NKTIME_NODISCARD NKENTSEU_INLINE constexpr float32 FixedScaled() const noexcept {
 						return fixedDelta * timeScale;
 					}
@@ -95,13 +99,15 @@ namespace nkentseu {
 					// Fabrique statique — construction depuis composants bruts
 					// ---------------------------------------------------------
 
-					/// Construit un snapshot NkTime depuis des valeurs brutes.
-					/// @param delta Durée de la frame courante (NkElapsedTime)
-					/// @param total Temps total écoulé (NkElapsedTime)
-					/// @param frame Numéro de frame courante
-					/// @param fixedDt Valeur de fixedDelta à utiliser
-					/// @param scale Valeur de timeScale à appliquer
-					/// @return Nouvelle instance NkTime initialisée
+					/**
+					 * @brief Construit un snapshot NkTime depuis des valeurs brutes.
+					 * @param delta Durée de la frame courante (NkElapsedTime)
+					 * @param total Temps total écoulé (NkElapsedTime)
+					 * @param frame Numéro de frame courante
+					 * @param fixedDt Valeur de fixedDelta à utiliser
+					 * @param scale Valeur de timeScale à appliquer
+					 * @return Nouvelle instance NkTime initialisée
+					 */
 					NKTIME_NODISCARD static NkTime From(const NkElapsedTime &delta, const NkElapsedTime &total,
 														uint64 frame, float32 fixedDt, float32 scale) noexcept;
 
@@ -126,9 +132,11 @@ namespace nkentseu {
 			// SOUS-SECTION 3.3 : Cycle de vie
 			// -------------------------------------------------------------
 
-			/// Remet à zéro les chronos et le compteur de frames.
-			/// @note Conserve timeScale et fixedDelta configurés avant l'appel
-			/// @note Thread-safe : à appeler depuis le thread principal uniquement
+			/**
+			 * @brief Remet à zéro les chronos et le compteur de frames.
+			 * @note Conserve timeScale et fixedDelta configurés avant l'appel
+			 * @note Thread-safe : à appeler depuis le thread principal uniquement
+			 */
 			void Reset() noexcept;
 
 			// -------------------------------------------------------------
@@ -143,9 +151,11 @@ namespace nkentseu {
 			 */
 			const NkTime &Tick() noexcept;
 
-			/// Obtient le snapshot temporel courant sans avancer la frame.
-			/// @return Référence constante vers le snapshot NkTime courant
-			/// @note Utile pour lire l'état sans déclencher de nouvelle frame
+			/**
+			 * @brief Obtient le snapshot temporel courant sans avancer la frame.
+			 * @return Référence constante vers le snapshot NkTime courant
+			 * @note Utile pour lire l'état sans déclencher de nouvelle frame
+			 */
 			NKTIME_NODISCARD const NkTime &GetTime() const noexcept {
 				return mTime;
 			}
@@ -155,27 +165,37 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour configurer le comportement temporel du clock.
 
-			/// Définit le facteur de time scale (ralentissement/accélération).
-			/// @param scale Facteur multiplicatif (1.0 = normal, 0.5 = ralenti 2x)
-			/// @note Affecte Scaled() et FixedScaled(), pas delta brut
+			/**
+			 * @brief Définit le facteur de time scale (ralentissement/accélération).
+			 * @param scale Facteur multiplicatif (1.0 = normal, 0.5 = ralenti 2x)
+			 * @note Affecte Scaled() et FixedScaled(), pas delta brut
+			 */
 			void SetTimeScale(float32 scale) noexcept;
 
-			/// Définit le delta fixe pour la logique déterministe.
-			/// @param seconds Durée fixe en secondes (ex: 1/60 pour 60 FPS)
-			/// @note Utilisé par FixedScaled() pour la physique pas-à-pas
+			/**
+			 * @brief Définit le delta fixe pour la logique déterministe.
+			 * @param seconds Durée fixe en secondes (ex: 1/60 pour 60 FPS)
+			 * @note Utilisé par FixedScaled() pour la physique pas-à-pas
+			 */
 			void SetFixedDelta(float32 seconds) noexcept;
 
-			/// Met le clock en pause : delta et fps deviennent 0.
-			/// @note Le temps total continue de s'écouler (mTotalChrono non affecté)
-			/// @note frameCount continue de s'incrémenter pour le debugging
+			/**
+			 * @brief Met le clock en pause : delta et fps deviennent 0.
+			 * @note Le temps total continue de s'écouler (mTotalChrono non affecté)
+			 * @note frameCount continue de s'incrémenter pour le debugging
+			 */
 			void Pause() noexcept;
 
-			/// Reprend le clock après une pause.
-			/// @note Restaure le calcul normal de delta et fps au prochain Tick()
+			/**
+			 * @brief Reprend le clock après une pause.
+			 * @note Restaure le calcul normal de delta et fps au prochain Tick()
+			 */
 			void Resume() noexcept;
 
-			/// Vérifie si le clock est actuellement en pause.
-			/// @return true si pause active, false sinon
+			/**
+			 * @brief Vérifie si le clock est actuellement en pause.
+			 * @return true si pause active, false sinon
+			 */
 			NKTIME_NODISCARD bool IsPaused() const noexcept {
 				return mPaused;
 			}
@@ -186,44 +206,58 @@ namespace nkentseu {
 			// Méthodes statiques deleguant directement à NkChrono pour commodité.
 			// Permettent d'utiliser NkClock::Sleep() sans inclure NkChrono séparément.
 
-			/// Endort le thread courant pour une durée spécifiée.
-			/// @param d Durée à attendre (NkDuration)
+			/**
+			 * @brief Endort le thread courant pour une durée spécifiée.
+			 * @param d Durée à attendre (NkDuration)
+			 */
 			static void Sleep(const NkDuration &d) noexcept {
 				NkChrono::Sleep(d);
 			}
 
-			/// Endort le thread courant pour un nombre de millisecondes.
-			/// @param ms Durée en millisecondes (int64)
+			/**
+			 * @brief Endort le thread courant pour un nombre de millisecondes.
+			 * @param ms Durée en millisecondes (int64)
+			 */
 			static void Sleep(int64 ms) noexcept {
 				NkChrono::Sleep(ms);
 			}
 
-			/// Endort le thread courant pour un nombre de millisecondes (flottant).
-			/// @param ms Durée en millisecondes (float64, permet les sous-ms)
+			/**
+			 * @brief Endort le thread courant pour un nombre de millisecondes (flottant).
+			 * @param ms Durée en millisecondes (float64, permet les sous-ms)
+			 */
 			static void Sleep(float64 ms) noexcept {
 				NkChrono::Sleep(ms);
 			}
 
-			/// Endort le thread courant pour un nombre de millisecondes (nom explicite).
-			/// @param ms Durée en millisecondes
+			/**
+			 * @brief Endort le thread courant pour un nombre de millisecondes (nom explicite).
+			 * @param ms Durée en millisecondes
+			 */
 			static void SleepMilliseconds(int64 ms) noexcept {
 				NkChrono::SleepMilliseconds(ms);
 			}
 
-			/// Endort le thread courant pour un nombre de microsecondes.
-			/// @param us Durée en microsecondes
+			/**
+			 * @brief Endort le thread courant pour un nombre de microsecondes.
+			 * @param us Durée en microsecondes
+			 */
 			static void SleepMicroseconds(int64 us) noexcept {
 				NkChrono::SleepMicroseconds(us);
 			}
 
-			/// Endort le thread courant pour un nombre de nanosecondes.
-			/// @param ns Durée en nanosecondes
+			/**
+			 * @brief Endort le thread courant pour un nombre de nanosecondes.
+			 * @param ns Durée en nanosecondes
+			 */
 			static void SleepNanoseconds(int64 ns) noexcept {
 				NkChrono::SleepNanoseconds(ns);
 			}
 
-			/// Cède le temps CPU au scheduler (yield).
-			/// @note Utile pour les boucles d'attente actives sans bloquer le système
+			/**
+			 * @brief Cède le temps CPU au scheduler (yield).
+			 * @note Utile pour les boucles d'attente actives sans bloquer le système
+			 */
 			static void YieldThread() noexcept {
 				NkChrono::YieldThread();
 			}
