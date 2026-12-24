@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkHrtfDataset.cpp
  * @Brief   Implementation NkHrtfDataset (chargement + lookup HRIR).

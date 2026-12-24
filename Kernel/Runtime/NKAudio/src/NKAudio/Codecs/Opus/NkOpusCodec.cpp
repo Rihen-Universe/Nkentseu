@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkOpusCodec.cpp
  * @Brief   Decodeur Opus (.opus / Ogg-Opus) pour NKAudio — voir NkOpusCodec.h.

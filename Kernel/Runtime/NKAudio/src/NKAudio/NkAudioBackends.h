@@ -2,7 +2,7 @@
 // FICHIER: NKAudio/src/NKAudio/NkAudioBackends.h
 // DESCRIPTION: Backends audio natifs (WASAPI, CoreAudio, ALSA, Null)
 //              Stubs complets prêts à connecter aux API système
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // NOTES: Chaque backend est enregistré automatiquement via NK_REGISTER_AUDIO_BACKEND

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKAudio/NkDenoiser.cpp — débruitage + normalisation offline (voir .h).
 // FFT radix-2 iterative maison ; STFT Hann 50% overlap-add ; soustraction spectrale.

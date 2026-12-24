@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File   TestFLAC.cpp
  * @Brief  Smoke test : charge un .flac reel via NkFile (Android-friendly) et stats.

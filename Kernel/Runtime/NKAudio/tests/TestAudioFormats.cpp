@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File   TestAudioFormats.cpp
  * @Brief  Test MP3 sur .mpga + OGG skeleton sur .ogg.

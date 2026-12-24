@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkAudioStreamPlayer.cpp
  * @Brief   Implementation du player streaming.

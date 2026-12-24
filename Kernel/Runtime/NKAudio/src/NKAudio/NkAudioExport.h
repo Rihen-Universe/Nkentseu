@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKAudio/NkAudioExport.h — Shim de compatibilité (DEPRECATED)
 // -----------------------------------------------------------------------------
