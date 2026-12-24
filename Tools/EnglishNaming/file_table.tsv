@@ -16,3 +16,4 @@ NKReflection	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	Kernel/
 NKReflection	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	Kernel/System/NKReflection/tests/test_generated_reflection.cpp			
 NKFileSystem	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	Kernel/System/NKFileSystem/tests/test_accented_paths.cpp			
 NKFileSystem	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	Kernel/System/NKFileSystem/tests/test_exclusive_creation.cpp			
+NKEvent	Kernel/Runtime/NKEvent/src/NKEvent/NkToucheDisposition.h	Kernel/Runtime/NKEvent/src/NKEvent/NkLayoutKey.h	garder		porte NkLayoutKey (ex-NkToucheDisposition), inclus par NKWindow : renvoi gardé

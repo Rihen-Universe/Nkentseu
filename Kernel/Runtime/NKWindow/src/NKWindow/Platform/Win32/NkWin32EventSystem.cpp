@@ -18,7 +18,7 @@
 
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkKeycodeMap.h"
-#include "NKEvent/NkToucheDisposition.h" // (14/10) AltGr separe de Ctrl+Alt
+#include "NKEvent/NkLayoutKey.h" // (14/10) AltGr separe de Ctrl+Alt
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKWindow/Core/NkSession.h" // (08/11) WM_QUERYENDSESSION / WM_ENDSESSION
