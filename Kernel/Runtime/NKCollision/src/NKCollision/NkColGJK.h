@@ -1,23 +1,39 @@
+//
+// NkColGJK.h
+// =============================================================================
+// Description :
+//   Le test fin GÉNÉRIQUE de deux formes convexes, en 2D et en 3D : GJK (distance
+//   et détection) puis EPA (pénétration profonde) donnent la normale, la
+//   profondeur et un point de contact.
+//
+// Caractéristiques :
+//   - Toute forme convexe se réduit à une FONCTION DE SUPPORT : GJK et EPA ne
+//     lisent que des supports. Ajouter un type convexe, c'est écrire son support.
+//   - Modèle CŒUR et MARGE (comme Bullet) : une forme arrondie (sphère, capsule,
+//     cercle) est un cœur (point, segment) gonflé d'une marge (son rayon). GJK
+//     mesure la distance entre les CŒURS :
+//       • cœurs séparés de d : contact si d < margeA + margeB, profondeur
+//         (margeA + margeB) - d, normale le long des points les plus proches ;
+//       • cœurs qui se pénètrent : EPA sur les cœurs, puis + (margeA + margeB).
+//     L'EPA sur des formes déjà gonflées verrait un polytope presque plat (une
+//     capsule est un segment) et donnerait des normales fausses : d'où la distance.
+//   - Un seul point de contact ; les contacts à plusieurs points viennent du
+//     découpage de NkColClip.h.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkColGJK.h
+ * @brief Test fin générique de deux convexes (GJK et EPA, modèle cœur et marge), en 2D et en 3D.
+ * @ingroup CollisionModule
+ */
+
 #pragma once
-// =============================================================================
-// NkColGJK.h — Narrowphase GÉNÉRIQUE convexe-convexe (ZÉRO STL) : GJK (distance
-// + détection) + EPA (pénétration profonde) -> manifold. 2D et 3D.
-//
-// Principe « type PhysX » : toute forme convexe se réduit à une FONCTION DE
-// SUPPORT. GJK/EPA ne manipule que des supports -> ajouter un type convexe =
-// écrire son support.
-//
-// Modèle CŒUR + MARGE (robuste, cf. Bullet) : les formes arrondies (sphère/
-// capsule/cercle) ont un cœur (point/segment) + une marge (rayon). GJK calcule
-// la DISTANCE entre les CŒURS :
-//   • cœurs séparés d'une distance d : contact si d < margeA+margeB
-//     (profondeur = (mA+mB) - d, normale = direction des points les + proches) ;
-//   • cœurs qui se pénètrent : EPA sur les cœurs -> profondeur, + (mA+mB).
-// Faire tourner l'EPA sur des formes gonflées par la marge donnerait un polytope
-// quasi-dégénéré (capsule = segment) -> normales fausses. D'où la distance.
-//
-// Sortie : 1 point de contact (clipping multi-points = vague suivante).
-// =============================================================================
 #include "NKCollision/NkColShapes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -25,6 +41,12 @@ namespace nkentseu {
 	namespace collision {
 
 		// ── Marges (rayon des formes arrondies) ──────────────────────────────
+
+		/**
+		 * @brief La marge d'une forme : le rayon dont son cœur est gonflé.
+		 * @param s La forme.
+		 * @return Le rayon pour la sphère, la capsule 3D, le cercle et la capsule 2D ; 0 pour les autres.
+		 */
 		NK_FORCE_INLINE float32 NkShapeMargin(const NkShape &s) noexcept {
 			switch (s.type) {
 				case NkShapeType::NK_ShapeType_Sphere:
@@ -38,6 +60,16 @@ namespace nkentseu {
 		}
 
 		// ── Fonctions de support — CŒUR 3D (sans marge), monde ───────────────
+
+		/**
+		 * @brief Le point du cœur d'une forme 3D le plus loin dans une direction (sans la marge).
+		 * @param s La forme convexe.
+		 * @param d La direction, pas forcément unitaire.
+		 * @return Le point de support, dans le repère du monde : le centre pour la sphère, une
+		 *         extrémité pour la capsule, un coin pour la boîte (orientation comprise), un point
+		 *         du bord ou la pointe pour le cylindre et le cône, un sommet pour le triangle et
+		 *         l'enveloppe. Les autres types (non convexes) rendent p0.
+		 */
 		inline NkVec3f NkSupportCore3D(const NkShape &s, const NkVec3f &d) noexcept {
 			switch (s.type) {
 				case NkShapeType::NK_ShapeType_Sphere:
@@ -91,7 +123,13 @@ namespace nkentseu {
 			}
 		}
 
-		// Support complet 3D = cœur + marge*d̂ (pour le test plan, hors GJK).
+		/**
+		 * @brief Le point d'une forme 3D le plus loin dans une direction, marge comprise.
+		 * @param s La forme convexe.
+		 * @param d La direction, pas forcément unitaire.
+		 * @return Le support du cœur, poussé de la marge le long de d normalisée.
+		 * @note Sert au test contre le plan, hors de GJK.
+		 */
 		inline NkVec3f NkSupport3D(const NkShape &s, const NkVec3f &d) noexcept {
 			NkVec3f p = NkSupportCore3D(s, d);
 			const float32 m = NkShapeMargin(s);
@@ -104,6 +142,15 @@ namespace nkentseu {
 		}
 
 		// ── Fonctions de support — CŒUR 2D (sans marge) ──────────────────────
+
+		/**
+		 * @brief Le point du cœur d'une forme 2D le plus loin dans une direction (sans la marge).
+		 * @param s La forme convexe 2D.
+		 * @param d La direction, pas forcément unitaire.
+		 * @return Le point de support : le centre pour le point et le cercle, une extrémité pour le
+		 *         segment et la capsule, un coin pour la boîte (rotation comprise), un sommet pour le
+		 *         triangle et le polygone. Les autres types rendent (p0.x, p0.y).
+		 */
 		inline NkVec2f NkSupportCore2D(const NkShape &s, const NkVec2f &d) noexcept {
 			const NkVec2f c{s.p0.x, s.p0.y};
 			switch (s.type) {
@@ -143,6 +190,13 @@ namespace nkentseu {
 		}
 
 		// ── Centre représentatif (oriente la normale A->B, comme le reste du module) ──
+
+		/**
+		 * @brief Un centre représentatif d'une forme 3D, qui sert à orienter la normale de A vers B.
+		 * @param s La forme.
+		 * @return Le milieu du segment (capsule), le milieu de l'axe (cône), la moyenne des sommets
+		 *         (triangle, enveloppe) ; p0 pour les autres.
+		 */
 		inline NkVec3f NkShapeCenter3D(const NkShape &s) noexcept {
 			if (s.type == NkShapeType::NK_ShapeType_Capsule_3D)
 				return (s.p0 + s.p1) * 0.5f;
@@ -158,6 +212,12 @@ namespace nkentseu {
 			return s.p0;
 		}
 
+		/**
+		 * @brief Un centre représentatif d'une forme 2D, qui sert à orienter la normale de A vers B.
+		 * @param s La forme.
+		 * @return Le milieu du segment (segment, capsule), la moyenne des sommets (triangle,
+		 *         polygone) ; (p0.x, p0.y) pour les autres.
+		 */
 		inline NkVec2f NkShapeCenter2D(const NkShape &s) noexcept {
 			if (s.type == NkShapeType::NK_ShapeType_Segment_2D || s.type == NkShapeType::NK_ShapeType_Capsule_2D)
 				return {(s.p0.x + s.p1.x) * 0.5f, (s.p0.y + s.p1.y) * 0.5f};
@@ -605,7 +665,16 @@ namespace nkentseu {
 
 		} // namespace detail
 
-		// Narrowphase générique 3D convexe-convexe (cœur+marge). normale A->B.
+		/**
+		 * @brief Test fin générique de deux formes convexes 3D (GJK, puis EPA si les cœurs se pénètrent).
+		 * @param A La première forme convexe.
+		 * @param B La seconde forme convexe.
+		 * @param m Reçoit le contact : la normale de A vers B, un point (à mi-profondeur), la
+		 *        profondeur, count = 1. Inchangé s'il n'y a pas de contact.
+		 * @return true si les formes, marges comprises, se touchent ou se chevauchent.
+		 * @note Si l'EPA échoue, la normale suit les centres (NkShapeCenter3D) et la profondeur vaut
+		 *       1e-4 plus les marges.
+		 */
 		inline bool NkGJKEPA3D(const NkShape &A, const NkShape &B, NkManifold3D &m) noexcept {
 			using namespace detail;
 			const float32 mA = NkShapeMargin(A), mB = NkShapeMargin(B), tot = mA + mB;
@@ -896,6 +965,16 @@ namespace nkentseu {
 
 		} // namespace detail
 
+		/**
+		 * @brief Test fin générique de deux formes convexes 2D (GJK, puis EPA si les cœurs se pénètrent).
+		 * @param A La première forme convexe.
+		 * @param B La seconde forme convexe.
+		 * @param m Reçoit le contact : la normale de A vers B, un point (à mi-profondeur), la
+		 *        profondeur, count = 1. Inchangé s'il n'y a pas de contact.
+		 * @return true si les formes, marges comprises, se touchent ou se chevauchent.
+		 * @note Si l'EPA échoue, la normale suit les centres (NkShapeCenter2D) et la profondeur vaut
+		 *       1e-4 plus les marges.
+		 */
 		inline bool NkGJKEPA2D(const NkShape &A, const NkShape &B, NkManifold2D &m) noexcept {
 			using namespace detail;
 			const float32 mA = NkShapeMargin(A), mB = NkShapeMargin(B), tot = mA + mB;

@@ -1,35 +1,87 @@
+//
+// NkColTests.h
+// =============================================================================
+// Description :
+//   Les tests fins analytiques (sans GJK) et les rayons contre les formes simples,
+//   en 2D et en 3D. Chaque test remplit un manifold : une normale et la
+//   profondeur de pénétration.
+//
+// Caractéristiques :
+//   - 3D : sphère/sphère, sphère/boîte, boîte/boîte, sphère/capsule, capsule/capsule.
+//   - 2D : cercle/cercle, cercle/boîte, boîte/boîte.
+//   - Rayons : sphère, cercle, boîte alignée, boîte orientée, plan, triangle.
+//   - Les boîtes de ces tests sont alignées sur les axes ; les boîtes orientées
+//     passent par NkColSAT.h (2D), NkColClip.h et NkColGJK.h (3D).
+//
+// Algorithmes implémentés :
+//   - Segment contre segment : Ericson, « Real-Time Collision Detection ».
+//   - Rayon contre boîte : plaques (« slabs »).
+//   - Rayon contre triangle : Möller et Trumbore.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkColTests.h
+ * @brief Tests fins analytiques (sphères, boîtes alignées, capsules) et rayons contre les formes simples.
+ * @ingroup CollisionModule
+ */
+
 #pragma once
-// =============================================================================
-// NkColTests.h — Narrowphase analytique (ZÉRO STL). Génère des manifolds
-// (normale A->B + profondeur) et résout les raycasts. 2D + 3D.
-//   3D : sphère/sphère, sphère/boîte, boîte/boîte, sphère/capsule, capsule/capsule
-//   2D : cercle/cercle, cercle/boîte, boîte/boîte
-//   Ray : sphère/cercle, AABB (slab)
-// Boîtes traitées AABB en v1 (rotation -> SAT/OBB en phase suivante).
-// =============================================================================
 #include "NKCollision/NkColShapes.h"
 
 namespace nkentseu {
 	namespace collision {
 
 		// ── Helpers ──────────────────────────────────────────────────────────
+
+		/**
+		 * @brief Le carré de la longueur d'un vecteur 3D.
+		 * @param v Le vecteur.
+		 * @return v · v.
+		 */
 		NK_FORCE_INLINE float32 NkLenSq(const NkVec3f &v) noexcept {
 			return v.Dot(v);
 		}
 
+		/**
+		 * @brief La longueur d'un vecteur 3D.
+		 * @param v Le vecteur.
+		 * @return La racine de v · v.
+		 */
 		NK_FORCE_INLINE float32 NkLen(const NkVec3f &v) noexcept {
 			return math::NkSqrt(v.Dot(v));
 		}
 
+		/**
+		 * @brief Le carré de la longueur d'un vecteur 2D.
+		 * @param v Le vecteur.
+		 * @return v · v.
+		 */
 		NK_FORCE_INLINE float32 NkLenSq(const NkVec2f &v) noexcept {
 			return v.Dot(v);
 		}
 
+		/**
+		 * @brief La longueur d'un vecteur 2D.
+		 * @param v Le vecteur.
+		 * @return La racine de v · v.
+		 */
 		NK_FORCE_INLINE float32 NkLen(const NkVec2f &v) noexcept {
 			return math::NkSqrt(v.Dot(v));
 		}
 
-		// Point du segment [a,b] le plus proche de p (paramètre t clampé [0,1]).
+		/**
+		 * @brief Le point du segment [a, b] le plus proche d'un point.
+		 * @param p Le point.
+		 * @param a La première extrémité du segment.
+		 * @param b La seconde extrémité du segment.
+		 * @return Le point a + t (b - a), avec t ramené dans [0, 1] ; a si le segment est réduit à un point.
+		 */
 		NK_FORCE_INLINE NkVec3f NkClosestOnSegment(const NkVec3f &p, const NkVec3f &a, const NkVec3f &b) noexcept {
 			NkVec3f ab = b - a;
 			float32 denom = ab.Dot(ab);
@@ -39,8 +91,16 @@ namespace nkentseu {
 			return a + ab * t;
 		}
 
-		// Plus courte distance entre deux segments -> points c1 (sur seg1) et c2 (sur seg2).
-		// (Ericson, Real-Time Collision Detection.)
+		/**
+		 * @brief Les deux points les plus proches de deux segments 3D (Ericson).
+		 * @param p1 La première extrémité du premier segment.
+		 * @param q1 La seconde extrémité du premier segment.
+		 * @param p2 La première extrémité du second segment.
+		 * @param q2 La seconde extrémité du second segment.
+		 * @param c1 Reçoit le point du premier segment.
+		 * @param c2 Reçoit le point du second segment.
+		 * @note Un segment réduit à un point est traité comme ce point.
+		 */
 		inline void NkClosestSegmentSegment(const NkVec3f &p1, const NkVec3f &q1, const NkVec3f &p2, const NkVec3f &q2,
 											NkVec3f &c1, NkVec3f &c2) noexcept {
 			NkVec3f d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
@@ -77,6 +137,18 @@ namespace nkentseu {
 		}
 
 		// ── 3D ───────────────────────────────────────────────────────────────
+
+		/**
+		 * @brief Test fin de deux sphères.
+		 * @param c0 Le centre de la sphère A.
+		 * @param r0 Le rayon de la sphère A.
+		 * @param c1 Le centre de la sphère B.
+		 * @param r1 Le rayon de la sphère B.
+		 * @param m Reçoit le contact : normale de A vers B, un point sur la surface de A, la profondeur.
+		 *        Inchangé s'il n'y a pas de contact.
+		 * @return true si les sphères se touchent ou se chevauchent.
+		 * @note Centres confondus : la normale vaut +Y.
+		 */
 		inline bool NkSphereSphere(const NkVec3f &c0, float32 r0, const NkVec3f &c1, float32 r1,
 								   NkManifold3D &m) noexcept {
 			NkVec3f d = c1 - c0;
@@ -91,7 +163,17 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Sphère vs boîte AABB (centre boxC, demi-extents boxH).
+		/**
+		 * @brief Test fin d'une sphère et d'une boîte alignée sur les axes.
+		 * @param sc Le centre de la sphère.
+		 * @param sr Le rayon de la sphère.
+		 * @param bc Le centre de la boîte.
+		 * @param bh Les demi-côtés de la boîte.
+		 * @param m Reçoit le contact : normale de la BOÎTE vers la sphère, le point de la boîte le plus
+		 *        proche, la profondeur. Inchangé s'il n'y a pas de contact.
+		 * @return true si la sphère touche la boîte.
+		 * @note Centre de la sphère dans la boîte : la normale vaut +Y et la profondeur vaut le rayon.
+		 */
 		inline bool NkSphereBox(const NkVec3f &sc, float32 sr, const NkVec3f &bc, const NkVec3f &bh,
 								NkManifold3D &m) noexcept {
 			NkVec3f d = sc - bc;
@@ -110,7 +192,16 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Boîte AABB vs boîte AABB -> axe de pénétration minimale.
+		/**
+		 * @brief Test fin de deux boîtes alignées sur les axes.
+		 * @param c0 Le centre de la boîte A.
+		 * @param h0 Les demi-côtés de la boîte A.
+		 * @param c1 Le centre de la boîte B.
+		 * @param h1 Les demi-côtés de la boîte B.
+		 * @param m Reçoit le contact : la normale sur l'axe de plus faible pénétration, de A vers B, un
+		 *        seul point (le milieu des centres) et la profondeur. Inchangé s'il n'y a pas de contact.
+		 * @return true si les boîtes se chevauchent strictement (des faces qui se touchent ne comptent pas).
+		 */
 		inline bool NkBoxBox3D(const NkVec3f &c0, const NkVec3f &h0, const NkVec3f &c1, const NkVec3f &h1,
 							   NkManifold3D &m) noexcept {
 			NkVec3f d = c1 - c0;
@@ -134,12 +225,35 @@ namespace nkentseu {
 			return true;
 		}
 
+		/**
+		 * @brief Test fin d'une sphère et d'une capsule.
+		 * @param sc Le centre de la sphère.
+		 * @param sr Le rayon de la sphère.
+		 * @param ca La première extrémité du segment de la capsule.
+		 * @param cb La seconde extrémité du segment de la capsule.
+		 * @param cr Le rayon de la capsule.
+		 * @param m Reçoit le contact : normale de la sphère vers la capsule, un point sur la surface de la
+		 *        capsule, la profondeur. Inchangé s'il n'y a pas de contact.
+		 * @return true si la sphère touche la capsule.
+		 */
 		inline bool NkSphereCapsule(const NkVec3f &sc, float32 sr, const NkVec3f &ca, const NkVec3f &cb, float32 cr,
 									NkManifold3D &m) noexcept {
 			NkVec3f cp = NkClosestOnSegment(sc, ca, cb);
 			return NkSphereSphere(cp, cr, sc, sr, m) ? (m.normal = m.normal * -1.f, true) : false;
 		}
 
+		/**
+		 * @brief Test fin de deux capsules.
+		 * @param a0 La première extrémité du segment de la capsule A.
+		 * @param b0 La seconde extrémité du segment de la capsule A.
+		 * @param r0 Le rayon de la capsule A.
+		 * @param a1 La première extrémité du segment de la capsule B.
+		 * @param b1 La seconde extrémité du segment de la capsule B.
+		 * @param r1 Le rayon de la capsule B.
+		 * @param m Reçoit le contact : normale de A vers B entre les points les plus proches des deux
+		 *        segments, un point sur la surface de A, la profondeur. Inchangé s'il n'y a pas de contact.
+		 * @return true si les capsules se touchent ou se chevauchent.
+		 */
 		inline bool NkCapsuleCapsule(const NkVec3f &a0, const NkVec3f &b0, float32 r0, const NkVec3f &a1,
 									 const NkVec3f &b1, float32 r1, NkManifold3D &m) noexcept {
 			NkVec3f c0, c1;
@@ -148,6 +262,18 @@ namespace nkentseu {
 		}
 
 		// ── 2D ───────────────────────────────────────────────────────────────
+
+		/**
+		 * @brief Test fin de deux cercles.
+		 * @param c0 Le centre du cercle A.
+		 * @param r0 Le rayon du cercle A.
+		 * @param c1 Le centre du cercle B.
+		 * @param r1 Le rayon du cercle B.
+		 * @param m Reçoit le contact : normale de A vers B, un point sur le bord de A, la profondeur.
+		 *        Inchangé s'il n'y a pas de contact.
+		 * @return true si les cercles se touchent ou se chevauchent.
+		 * @note Centres confondus : la normale vaut +Y.
+		 */
 		inline bool NkCircleCircle(const NkVec2f &c0, float32 r0, const NkVec2f &c1, float32 r1,
 								   NkManifold2D &m) noexcept {
 			NkVec2f d = c1 - c0;
@@ -162,6 +288,17 @@ namespace nkentseu {
 			return true;
 		}
 
+		/**
+		 * @brief Test fin d'un cercle et d'une boîte 2D alignée sur les axes.
+		 * @param sc Le centre du cercle.
+		 * @param sr Le rayon du cercle.
+		 * @param bc Le centre de la boîte.
+		 * @param bh Les demi-côtés de la boîte.
+		 * @param m Reçoit le contact : normale de la BOÎTE vers le cercle, le point de la boîte le plus
+		 *        proche, la profondeur. Inchangé s'il n'y a pas de contact.
+		 * @return true si le cercle touche la boîte.
+		 * @note Centre du cercle dans la boîte : la normale vaut +Y et la profondeur vaut le rayon.
+		 */
 		inline bool NkCircleBox2D(const NkVec2f &sc, float32 sr, const NkVec2f &bc, const NkVec2f &bh,
 								  NkManifold2D &m) noexcept {
 			NkVec2f d = sc - bc;
@@ -179,6 +316,16 @@ namespace nkentseu {
 			return true;
 		}
 
+		/**
+		 * @brief Test fin de deux boîtes 2D alignées sur les axes.
+		 * @param c0 Le centre de la boîte A.
+		 * @param h0 Les demi-côtés de la boîte A.
+		 * @param c1 Le centre de la boîte B.
+		 * @param h1 Les demi-côtés de la boîte B.
+		 * @param m Reçoit le contact : la normale sur l'axe de plus faible pénétration, de A vers B, un
+		 *        seul point (le milieu des centres) et la profondeur. Inchangé s'il n'y a pas de contact.
+		 * @return true si les boîtes se chevauchent strictement.
+		 */
 		inline bool NkBoxBox2D(const NkVec2f &c0, const NkVec2f &h0, const NkVec2f &c1, const NkVec2f &h1,
 							   NkManifold2D &m) noexcept {
 			NkVec2f d = c1 - c0;
@@ -198,6 +345,16 @@ namespace nkentseu {
 		}
 
 		// ── Raycast ──────────────────────────────────────────────────────────
+
+		/**
+		 * @brief Rayon contre une sphère.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param c Le centre de la sphère.
+		 * @param r Le rayon de la sphère.
+		 * @param hit Reçoit la distance, le point et la normale sortante ; inchangé si le rayon rate.
+		 * @return true si le rayon touche la sphère entre 0 et ray.maxT.
+		 * @note Un rayon qui part DANS la sphère rend le point de SORTIE.
+		 */
 		inline bool NkRaySphere(const NkRay3D &ray, const NkVec3f &c, float32 r, NkRayHit3D &hit) noexcept {
 			NkVec3f oc = ray.origin - c;
 			float32 b = oc.Dot(ray.dir), cc = oc.Dot(oc) - r * r;
@@ -216,6 +373,16 @@ namespace nkentseu {
 			return true;
 		}
 
+		/**
+		 * @brief Rayon contre une boîte alignée sur les axes (méthode des plaques).
+		 * @param ray Le rayon (direction unitaire).
+		 * @param mn Le coin des plus petites coordonnées.
+		 * @param mx Le coin des plus grandes coordonnées.
+		 * @param hit Reçoit la distance d'entrée, le point et la normale de la face d'entrée ; inchangé
+		 *        si le rayon rate.
+		 * @return true si le rayon traverse la boîte entre 0 et ray.maxT.
+		 * @note Un rayon qui part DANS la boîte la touche à t = 0, avec une normale nulle.
+		 */
 		inline bool NkRayAABB3D(const NkRay3D &ray, const NkVec3f &mn, const NkVec3f &mx, NkRayHit3D &hit) noexcept {
 			float32 tmin = 0.f, tmax = ray.maxT;
 			NkVec3f n{};
@@ -252,6 +419,16 @@ namespace nkentseu {
 			return true;
 		}
 
+		/**
+		 * @brief Rayon 2D contre un cercle.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param c Le centre du cercle.
+		 * @param r Le rayon du cercle.
+		 * @param hit Reçoit la distance, le point et la normale sortante ; inchangé si le rayon rate.
+		 * @return true si le rayon touche le cercle entre 0 et ray.maxT.
+		 * @note Un rayon qui part DANS le cercle rend le point de SORTIE (les autres formes 2D de
+		 *       NkColRay2D.h rendent t = 0) ; ce comportement est gardé tel quel.
+		 */
 		inline bool NkRayCircle2D(const NkRay2D &ray, const NkVec2f &c, float32 r, NkRayHit2D &hit) noexcept {
 			NkVec2f oc = ray.origin - c;
 			float32 b = oc.Dot(ray.dir), cc = oc.Dot(oc) - r * r;
@@ -270,7 +447,16 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Boîte ORIENTÉE (OBB) : on ramène le rayon dans le repère local puis slab AABB.
+		/**
+		 * @brief Rayon contre une boîte orientée : le rayon passe dans le repère de la boîte, puis NkRayAABB3D.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param c Le centre de la boîte.
+		 * @param h Les demi-côtés de la boîte, dans son repère.
+		 * @param q L'orientation de la boîte.
+		 * @param hit Reçoit la distance, le point et la normale de la face d'entrée, dans le repère du
+		 *        monde ; inchangé si le rayon rate.
+		 * @return true si le rayon traverse la boîte entre 0 et ray.maxT.
+		 */
 		inline bool NkRayOBB3D(const NkRay3D &ray, const NkVec3f &c, const NkVec3f &h, const nkentseu::math::NkQuatf &q,
 							   NkRayHit3D &hit) noexcept {
 			const NkVec3f lo = q.Conjugate() * (ray.origin - c);
@@ -286,7 +472,17 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Plan infini (point p + normale n).
+		/**
+		 * @brief Rayon contre un plan infini.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param p Un point du plan.
+		 * @param n La normale du plan.
+		 * @param hit Reçoit la distance, le point et la normale tournée vers l'origine du rayon ;
+		 *        inchangé si le rayon rate.
+		 * @return true si le rayon coupe le plan entre 0 et ray.maxT ; false s'il lui est parallèle.
+		 * @note Le plan est traité comme une surface à deux faces, pas comme le demi-espace plein de
+		 *       NkShape::Plane3D.
+		 */
 		inline bool NkRayPlane3D(const NkRay3D &ray, const NkVec3f &p, const NkVec3f &n, NkRayHit3D &hit) noexcept {
 			const float32 denom = n.Dot(ray.dir);
 			if (math::NkAbs(denom) < 1e-8f)
@@ -301,7 +497,17 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Triangle (Möller–Trumbore).
+		/**
+		 * @brief Rayon contre un triangle (Möller et Trumbore), à deux faces.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param v0 Le premier sommet.
+		 * @param v1 Le deuxième sommet.
+		 * @param v2 Le troisième sommet.
+		 * @param hit Reçoit la distance, le point, la normale tournée vers le rayon et les barycentriques
+		 *        u (de v1) et v (de v2) ; inchangé si le rayon rate.
+		 * @return true si le rayon touche le triangle entre 0 et ray.maxT ; false pour un triangle
+		 *         dégénéré ou parallèle au rayon.
+		 */
 		inline bool NkRayTriangle3D(const NkRay3D &ray, const NkVec3f &v0, const NkVec3f &v1, const NkVec3f &v2,
 									NkRayHit3D &hit) noexcept {
 			const NkVec3f e1 = v1 - v0, e2 = v2 - v0, p = ray.dir.Cross(e2);

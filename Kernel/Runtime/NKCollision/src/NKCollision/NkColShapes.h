@@ -1,38 +1,71 @@
+//
+// NkColShapes.h
+// =============================================================================
+// Description :
+//   Les formes de collision 2D et 3D (NkShape), leurs fabriques, et le calcul de
+//   leur boîte englobante alignée pour la phase large.
+//
+// Caractéristiques :
+//   - Une seule structure pour toutes les formes : ses champs se lisent selon le
+//     type (tableau dans Docs/reference/fr/NKCollision/NkShape.md).
+//   - Les tableaux pointés (sommets, indices, hauteurs, enfants) ne sont pas
+//     possédés : l'appelant les garde vivants.
+//   - Aucune std::, aucune allocation.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkColShapes.h
+ * @brief Les formes de collision (NkShape), leurs fabriques et leur boîte englobante.
+ * @ingroup CollisionModule
+ */
+
 #pragma once
-// =============================================================================
-// NkColShapes.h — Formes de collision 2D + 3D (ZÉRO STL) + calcul d'AABB.
-// v1 : primitives analytiques (cercle/sphère, boîte, capsule). Polygone/convexe
-// (GJK/EPA) + OBB pleine en phase suivante.
-// =============================================================================
 #include "NKCollision/NkColTypes.h"
 
 namespace nkentseu {
 	namespace collision {
 
-		// Forme runtime compacte (triviale à copier). Les champs p0/p1/radius/height
-		// sont réutilisés selon le type pour éviter une union verbeuse. Les sommets
-		// (triangle/polygone/convexe) sont NON-OWNANTS : la durée de vie du buffer
-		// `verts` est gérée par l'appelant (typiquement le corps/asset).
+		/**
+		 * @brief Une forme de collision 2D ou 3D, compacte et copiable sans coût.
+		 * @note Les champs p0, p1, radius et height changent de sens selon le type, pour éviter
+		 *       une union : passe par les fabriques (Sphere, Box3D, Capsule2D...). Les tableaux
+		 *       pointés (verts, indices, heights, children) n'appartiennent pas à la forme :
+		 *       l'appelant les garde vivants tant qu'elle sert. Le tableau des champs par type :
+		 *       Docs/reference/fr/NKCollision/NkShape.md.
+		 * @ingroup CollisionModule
+		 */
 		struct NkShape {
-				NkShapeType type = NkShapeType::NK_ShapeType_Sphere;
-				NkVec3f p0{};			// centre · A (capsule/seg) · base (cone) · point plan
-				NkVec3f p1{};			// demi-extents · B (capsule/seg) · axe unite (cyl/cone) · normale (plan)
-				float32 radius = 0.5f;	// cercle/sphère/capsule/cylindre/cône
-				float32 rotation = 0.f; // boîte 2D (radians)
-				float32 height = 0.f;	// cylindre (demi-hauteur) · cône (hauteur base->apex)
-				nkentseu::math::NkQuatf orientation{}; // boîte 3D ORIENTÉE (identité par défaut = AABB)
+				NkShapeType type = NkShapeType::NK_ShapeType_Sphere; ///< Le type, qui dit comment lire les autres champs.
+				NkVec3f p0{};			///< Centre ; point A (capsule, segment) ; centre de la base (cône) ; point du plan.
+				NkVec3f p1{};			///< Demi-côtés ; point B (capsule, segment) ; axe unitaire (cylindre, cône) ; normale (plan).
+				float32 radius = 0.5f;	///< Rayon : cercle, sphère, capsule, cylindre, base du cône.
+				float32 rotation = 0.f; ///< Rotation de la boîte 2D, en radians.
+				float32 height = 0.f;	///< Demi-hauteur (cylindre) ; hauteur de la base à la pointe (cône).
+				nkentseu::math::NkQuatf orientation{}; ///< Orientation de la boîte 3D (identité : boîte alignée).
 				const NkVec3f *verts =
-					nullptr; // triangle/polygone/convexe (z=0 en 2D) · sommets trimesh · sommets chain2D
-				uint32 vertCount = 0;
+					nullptr; ///< Sommets (triangle, polygone, enveloppe, soupe de triangles, ligne brisée) ; z = 0 en 2D.
+				uint32 vertCount = 0; ///< Le nombre de sommets de `verts`.
 				// ── Concaves / composite (non-ownants) ───────────────────────────
-				const uint32 *indices = nullptr;   // trimesh : triplets de sommets
-				uint32 indexCount = 0;			   // = 3 * nbTriangles
-				const float32 *heights = nullptr;  // heightfield : grille rows*cols de hauteurs (Y)
-				uint32 rows = 0, cols = 0;		   // heightfield : dimensions de la grille
-				const NkShape *children = nullptr; // compound : sous-formes (positionnées dans le repère local)
-				uint32 childCount = 0;
+				const uint32 *indices = nullptr;   ///< Soupe de triangles : trois indices de sommet par triangle.
+				uint32 indexCount = 0;			   ///< Le nombre d'indices (trois fois le nombre de triangles).
+				const float32 *heights = nullptr;  ///< Champ de hauteur : rows * cols hauteurs (Y), ligne par ligne.
+				uint32 rows = 0, cols = 0;		   ///< Champ de hauteur : lignes (le long de Z) et colonnes (le long de X).
+				const NkShape *children = nullptr; ///< Forme composée : les sous-formes.
+				uint32 childCount = 0;			   ///< Forme composée : le nombre de sous-formes.
 
 				// ── Fabriques 2D (z ignoré) ──────────────────────────────────────
+
+				/**
+				 * @brief Un point 2D (sans surface).
+				 * @param p Le point.
+				 * @return La forme, de rayon nul.
+				 */
 				static NkShape Point2D(const NkVec2f &p) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Point_2D;
@@ -41,6 +74,12 @@ namespace nkentseu {
 					return s;
 				}
 
+				/**
+				 * @brief Un segment 2D d'épaisseur nulle.
+				 * @param a La première extrémité.
+				 * @param b La seconde extrémité.
+				 * @return La forme.
+				 */
 				static NkShape Segment2D(const NkVec2f &a, const NkVec2f &b) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Segment_2D;
@@ -50,6 +89,12 @@ namespace nkentseu {
 					return s;
 				}
 
+				/**
+				 * @brief Un cercle.
+				 * @param c Le centre.
+				 * @param r Le rayon.
+				 * @return La forme.
+				 */
 				static NkShape Circle2D(const NkVec2f &c, float32 r) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Circle_2D;
@@ -58,6 +103,13 @@ namespace nkentseu {
 					return s;
 				}
 
+				/**
+				 * @brief Une boîte 2D, orientée par un angle.
+				 * @param center Le centre.
+				 * @param halfExtents Les demi-côtés (demi-largeur, demi-hauteur).
+				 * @param rot La rotation, en radians (0 : boîte alignée).
+				 * @return La forme.
+				 */
 				static NkShape Box2D(const NkVec2f &center, const NkVec2f &halfExtents, float32 rot = 0.f) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Box_2D;
@@ -67,6 +119,13 @@ namespace nkentseu {
 					return s;
 				}
 
+				/**
+				 * @brief Une capsule 2D : le segment [a, b] gonflé d'un rayon.
+				 * @param a La première extrémité du segment.
+				 * @param b La seconde extrémité du segment.
+				 * @param r Le rayon.
+				 * @return La forme.
+				 */
 				static NkShape Capsule2D(const NkVec2f &a, const NkVec2f &b, float32 r) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Capsule_2D;
@@ -76,7 +135,11 @@ namespace nkentseu {
 					return s;
 				}
 
-				// verts3 -> 3 sommets (z ignoré). Buffer non-ownant.
+				/**
+				 * @brief Un triangle 2D.
+				 * @param verts3 Trois sommets (z ignoré), gardés vivants par l'appelant.
+				 * @return La forme, qui pointe vers verts3.
+				 */
 				static NkShape Triangle2D(const NkVec3f *verts3) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Triangle_2D;
@@ -86,7 +149,13 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Polygone convexe CCW (z ignoré). Buffer non-ownant.
+				/**
+				 * @brief Un polygone convexe 2D.
+				 * @param verts Les sommets dans le sens trigonométrique (z ignoré), gardés vivants par l'appelant.
+				 * @param n Le nombre de sommets.
+				 * @return La forme, qui pointe vers verts.
+				 * @note Le test polygone contre polygone (NkCollidePolygons2D) ne lit que les 8 premiers sommets.
+				 */
 				static NkShape Polygon2D(const NkVec3f *verts, uint32 n) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Polygon_2D;
@@ -97,6 +166,13 @@ namespace nkentseu {
 				}
 
 				// ── Fabriques 3D ─────────────────────────────────────────────────
+
+				/**
+				 * @brief Une sphère.
+				 * @param c Le centre.
+				 * @param r Le rayon.
+				 * @return La forme.
+				 */
 				static NkShape Sphere(const NkVec3f &c, float32 r) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Sphere;
@@ -105,6 +181,12 @@ namespace nkentseu {
 					return s;
 				}
 
+				/**
+				 * @brief Une boîte 3D alignée sur les axes.
+				 * @param center Le centre.
+				 * @param halfExtents Les demi-côtés.
+				 * @return La forme, d'orientation identité.
+				 */
 				static NkShape Box3D(const NkVec3f &center, const NkVec3f &halfExtents) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Box_3D;
@@ -113,7 +195,13 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Boîte 3D ORIENTÉE (OBB) : centre + demi-extents + orientation.
+				/**
+				 * @brief Une boîte 3D orientée.
+				 * @param center Le centre.
+				 * @param halfExtents Les demi-côtés, dans le repère de la boîte.
+				 * @param orient L'orientation de la boîte.
+				 * @return La forme.
+				 */
 				static NkShape OBB3D(const NkVec3f &center, const NkVec3f &halfExtents,
 									 const nkentseu::math::NkQuatf &orient) noexcept {
 					NkShape s;
@@ -124,6 +212,13 @@ namespace nkentseu {
 					return s;
 				}
 
+				/**
+				 * @brief Une capsule 3D : le segment [a, b] gonflé d'un rayon.
+				 * @param a La première extrémité du segment.
+				 * @param b La seconde extrémité du segment.
+				 * @param r Le rayon.
+				 * @return La forme.
+				 */
 				static NkShape Capsule3D(const NkVec3f &a, const NkVec3f &b, float32 r) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Capsule_3D;
@@ -133,7 +228,14 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Cylindre : centre + axe unite + demi-hauteur + rayon.
+				/**
+				 * @brief Un cylindre.
+				 * @param center Le centre.
+				 * @param axisUnit L'axe, unitaire.
+				 * @param halfHeight La demi-hauteur, le long de l'axe.
+				 * @param r Le rayon.
+				 * @return La forme.
+				 */
 				static NkShape Cylinder3D(const NkVec3f &center, const NkVec3f &axisUnit, float32 halfHeight,
 										  float32 r) noexcept {
 					NkShape s;
@@ -145,7 +247,14 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Cône : centre de base + axe unite (base->apex) + hauteur + rayon de base.
+				/**
+				 * @brief Un cône.
+				 * @param baseCenter Le centre du disque de base.
+				 * @param axisUnit L'axe, unitaire, de la base vers la pointe.
+				 * @param fullHeight La hauteur, de la base à la pointe.
+				 * @param baseRadius Le rayon de la base.
+				 * @return La forme.
+				 */
 				static NkShape Cone3D(const NkVec3f &baseCenter, const NkVec3f &axisUnit, float32 fullHeight,
 									  float32 baseRadius) noexcept {
 					NkShape s;
@@ -157,7 +266,11 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Triangle 3D : 3 sommets (non-ownant).
+				/**
+				 * @brief Un triangle 3D.
+				 * @param verts3 Trois sommets, gardés vivants par l'appelant.
+				 * @return La forme, qui pointe vers verts3.
+				 */
 				static NkShape Triangle3D(const NkVec3f *verts3) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Triangle_3D;
@@ -167,7 +280,12 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Enveloppe convexe : sommets (non-ownant).
+				/**
+				 * @brief Une enveloppe convexe, donnée par ses sommets.
+				 * @param verts Les sommets, gardés vivants par l'appelant.
+				 * @param n Le nombre de sommets.
+				 * @return La forme, qui pointe vers verts.
+				 */
 				static NkShape Convex3D(const NkVec3f *verts, uint32 n) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Convex_3D;
@@ -177,8 +295,12 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Plan / half-space infini : un point + une normale unite (le solide est du
-				// côté opposé à la normale, i.e. dot(n, x - point) <= 0).
+				/**
+				 * @brief Un demi-espace infini, borné par un plan.
+				 * @param point Un point du plan.
+				 * @param normalUnit La normale, unitaire, tournée vers l'extérieur.
+				 * @return La forme ; le solide est du côté opposé à la normale : dot(n, x - point) <= 0.
+				 */
 				static NkShape Plane3D(const NkVec3f &point, const NkVec3f &normalUnit) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Plane_3D;
@@ -189,7 +311,15 @@ namespace nkentseu {
 				}
 
 				// ── Concaves / composite (statiques sauf compound) ───────────────
-				// Triangle mesh : sommets + indices (triplets). Buffers non-ownants.
+
+				/**
+				 * @brief Une soupe de triangles (statique).
+				 * @param verts Les sommets, gardés vivants par l'appelant.
+				 * @param vertN Le nombre de sommets.
+				 * @param indices Trois indices de sommet par triangle, gardés vivants par l'appelant.
+				 * @param indexN Le nombre d'indices (trois fois le nombre de triangles).
+				 * @return La forme, qui pointe vers verts et indices.
+				 */
 				static NkShape Trimesh3D(const NkVec3f *verts, uint32 vertN, const uint32 *indices,
 										 uint32 indexN) noexcept {
 					NkShape s;
@@ -202,7 +332,17 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Heightfield : grille rows*cols de hauteurs Y. p0 = coin (x,_,z) min, p1 = (dx,_,dz) pas de cellule.
+				/**
+				 * @brief Un champ de hauteur : une grille régulière de hauteurs Y.
+				 * @param origin Le coin de la grille aux plus petits x et z ; origin.y s'ajoute à chaque hauteur.
+				 * @param cellX Le pas de la grille le long de X.
+				 * @param cellZ Le pas de la grille le long de Z.
+				 * @param heights Les rows * cols hauteurs, ligne par ligne (indice r * cols + c), gardées vivantes
+				 *        par l'appelant et relues à chaque test.
+				 * @param rows Le nombre de lignes, le long de Z.
+				 * @param cols Le nombre de colonnes, le long de X.
+				 * @return La forme, qui pointe vers heights.
+				 */
 				static NkShape Heightfield3D(const NkVec3f &origin, float32 cellX, float32 cellZ,
 											 const float32 *heights, uint32 rows, uint32 cols) noexcept {
 					NkShape s;
@@ -216,7 +356,12 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Chain 2D : polyligne concave (sol/terrain). Segments = sommets consécutifs.
+				/**
+				 * @brief Une ligne brisée 2D (sol, terrain) : un segment entre deux sommets consécutifs.
+				 * @param verts Les sommets (z ignoré), gardés vivants par l'appelant.
+				 * @param n Le nombre de sommets.
+				 * @return La forme, qui pointe vers verts.
+				 */
 				static NkShape Chain2D(const NkVec3f *verts, uint32 n) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Chain_2D;
@@ -226,7 +371,13 @@ namespace nkentseu {
 					return s;
 				}
 
-				// Compound : sous-formes positionnées dans le repère local (offset = p0). Non-ownant.
+				/**
+				 * @brief Une forme composée de sous-formes.
+				 * @param children Les sous-formes, gardées vivantes par l'appelant.
+				 * @param n Le nombre de sous-formes.
+				 * @param offset Le décalage ajouté à toutes les sous-formes (rangé dans p0).
+				 * @return La forme, qui pointe vers children.
+				 */
 				static NkShape Compound(const NkShape *children, uint32 n, const NkVec3f &offset = {}) noexcept {
 					NkShape s;
 					s.type = NkShapeType::NK_ShapeType_Compound;
@@ -238,14 +389,24 @@ namespace nkentseu {
 				}
 		};
 
-		// Boîte 3D alignée (orientation ~ identité) -> les fast-paths analytiques
-		// AABB sont valides ; sinon (OBB) on route vers GJK/EPA.
+		/**
+		 * @brief Dit si une boîte 3D est alignée sur les axes, donc éligible aux tests rapides de boîtes.
+		 * @param s La forme (son orientation seule est lue).
+		 * @return true si les parties x, y et z du quaternion valent moins de 1e-5 en valeur absolue ;
+		 *         sinon la boîte est orientée et passe par GJK et EPA.
+		 */
 		NK_FORCE_INLINE bool NkBoxAligned(const NkShape &s) noexcept {
 			const nkentseu::math::NkQuatf &q = s.orientation;
 			return math::NkAbs(q.x) < 1e-5f && math::NkAbs(q.y) < 1e-5f && math::NkAbs(q.z) < 1e-5f;
 		}
 
-		// ── AABB d'une forme (broadphase) ────────────────────────────────────
+		/**
+		 * @brief La boîte englobante alignée d'une forme 3D, pour la phase large.
+		 * @param s La forme.
+		 * @return La boîte qui contient la forme. Le plan rend une boîte immense (±1e18) ; un type
+		 *         2D, ou une forme sans sommets, rend la boîte réduite au point p0.
+		 * @note Le champ de hauteur parcourt toutes ses hauteurs à chaque appel (coût rows * cols).
+		 */
 		NK_FORCE_INLINE NkAABB3D NkComputeAABB3D(const NkShape &s) noexcept {
 			NkAABB3D box;
 			switch (s.type) {
@@ -367,6 +528,12 @@ namespace nkentseu {
 			return box;
 		}
 
+		/**
+		 * @brief La boîte englobante alignée d'une forme 2D, pour la phase large.
+		 * @param s La forme.
+		 * @return La boîte qui contient la forme (la boîte 2D tient compte de sa rotation). Le
+		 *         point, un type 3D, ou une forme sans sommets rend la boîte réduite au point (p0.x, p0.y).
+		 */
 		NK_FORCE_INLINE NkAABB2D NkComputeAABB2D(const NkShape &s) noexcept {
 			NkAABB2D box;
 			const NkVec2f c{s.p0.x, s.p0.y};
