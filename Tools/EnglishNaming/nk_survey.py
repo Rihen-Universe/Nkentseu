@@ -284,6 +284,9 @@ def main():
     parser.add_argument("output_dir", help="dossier où écrire les inventaires")
     parser.add_argument("--db", default=None, help="compile_commands.json (défaut : <racine>/Build/)")
     parser.add_argument("--db-root", default=None, help="racine de l'arbre qui a écrit la base")
+    parser.add_argument("--header-include", action="append", default=[],
+                        help="dossier d'inclusion en plus pour les en-têtes analysés seuls (pont opt-in, "
+                             "ex. NkMathReflect.h qui inclut NKMath) ; répétable")
     options = parser.parse_args()
 
     tree_root = os.path.abspath(options.tree_root)
@@ -312,6 +315,8 @@ def main():
         if arguments is None:
             failures.append((header, ["aucun réglage de compilation proche"]))
             continue
+        # Un en-tête opt-in inclut un module que le sien ne déclare pas : ce dossier vient en plus.
+        arguments = list(arguments) + ["-I" + os.path.join(tree_root, extra) for extra in options.header_include]
         unit, errors = nk_clang.parse(header, arguments, header=True)
         if errors:
             failures.append((header, errors[:3]))

@@ -82,7 +82,9 @@ def changed_files(root, ref):
     @param ref  Commit de référence.
     @return Liste de chemins relatifs (barres obliques).
     """
-    result = subprocess.run(["git", "-C", root, "diff", "--name-only", ref, "--"],
+    # --no-renames : un fichier renommé compte sous ses deux noms ; l'ancien est remis le
+    # temps de compiler la référence, le nouveau est vidé puis rendu (absent de la référence).
+    result = subprocess.run(["git", "-C", root, "diff", "--name-only", "--no-renames", ref, "--"],
                             capture_output=True, text=True, check=True)
     return [line for line in result.stdout.splitlines() if line.strip()]
 
@@ -97,12 +99,15 @@ def compile_objects(jobs, output_dir, tag, workers):
     @return Dictionnaire chemin -> (chemin de l'objet ou None, message d'erreur).
     """
     def build(job):
-        path, arguments, directory = job
+        # Un 4e élément, s'il est là, est le fichier à compiler (l'ancien nom d'une unité
+        # renommée, pour la référence) ; le résultat reste rangé sous le chemin de l'unité.
+        path, arguments, directory = job[:3]
+        source = job[3] if len(job) > 3 else path
         # -g et ses variantes retirées : les numéros de ligne ne doivent pas compter.
         cleaned = [a for a in arguments if not a.startswith("-g")]
         name = path.replace(":", "").replace("\\", "_").replace("/", "_") + "." + tag + ".o"
         output = os.path.join(output_dir, name)
-        result = subprocess.run(["clang", "-c", "-g0"] + cleaned + [path, "-o", output],
+        result = subprocess.run(["clang", "-c", "-g0"] + cleaned + [source, "-o", output],
                                 capture_output=True, text=True, cwd=directory,
                                 encoding="utf-8", errors="replace")
         if result.returncode != 0:
@@ -123,6 +128,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--renames", default=None,
                         help="table de renommage : compare au nom près les objets différents")
+    parser.add_argument("--file-table", default=None,
+                        help="table des noms de fichiers : une unité renommée est comparée à son ancien nom")
     options = parser.parse_args()
 
     translate = None
@@ -137,12 +144,21 @@ def main():
     root = os.path.abspath(options.root)
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
     database = CompileDatabase(db_path, options.db_root or root, root)
+    if options.file_table:
+        from nk_rename_files import load_table as load_file_table
+        database.apply_file_renames(load_file_table(options.file_table))
 
+    # Une unité renommée (table des noms de fichiers) se compile sous son nouveau nom pour
+    # la version de travail, sous l'ancien pour la référence (l'ancien fichier est remis le
+    # temps de compiler, comme toute source modifiée).
     jobs = []
+    reference_jobs = []
     for directory in options.dirs:
         for path in database.files_under(os.path.join(root, directory)):
             entry = database.entries_by_file[nk_clang.normalize_path(path)]
             jobs.append((path, entry["arguments"], entry["directory"]))
+            reference_jobs.append((path, entry["arguments"], entry["directory"],
+                                   entry.get("reference_file", path)))
 
     # Seules les sources C et C++ comptent pour la compilation ; les outils, la table et
     # les textes ne sont jamais échangés (un script en cours d'usage peut être verrouillé).
@@ -180,7 +196,7 @@ def main():
                                          capture_output=True, check=False).stdout
                 with open(os.path.join(root, relative), "wb") as handle:
                     handle.write(content)
-            reference = compile_objects(jobs, output_dir, "ref", options.jobs)
+            reference = compile_objects(reference_jobs, output_dir, "ref", options.jobs)
         finally:
             # 4. Les fichiers de travail reviennent, quoi qu'il arrive, et c'est vérifié.
             not_restored = []

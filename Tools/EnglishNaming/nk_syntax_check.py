@@ -10,6 +10,10 @@ zéro avertissement.
 Usage :
     python nk_syntax_check.py <racine_arbre> <dossier> [<dossier> ...]
         [--db compile_commands.json] [--db-root racine] [--jobs 4] [--log journal.txt]
+        [--file-table file_table.tsv]
+
+`--file-table` : les unités renommées par nk_rename_files.py sont cherchées sous leur
+nouveau nom (la base, écrite avant, porte encore l'ancien).
 
 Code de sortie : 0 si aucune erreur ni avertissement, 1 sinon.
 """
@@ -53,11 +57,15 @@ def main():
     parser.add_argument("--db-root", default=None)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--log", default=None, help="journal complet des diagnostics")
+    parser.add_argument("--file-table", default=None, help="table des noms de fichiers (nk_rename_files.py)")
     options = parser.parse_args()
 
     root = os.path.abspath(options.root)
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
     database = CompileDatabase(db_path, options.db_root or root, root)
+    if options.file_table:
+        from nk_rename_files import load_table as load_file_table
+        database.apply_file_renames(load_file_table(options.file_table))
 
     jobs = []
     for directory in options.dirs:

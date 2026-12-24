@@ -22,6 +22,8 @@ même table. Les usages écrits entre-temps sont renommés comme les anciens.
 | `nk_survey.py` | Inventaire d'un module : ses déclarations, les mots de ses noms (marque `FR`), et la couverture de la documentation de son interface publique. Sert à remplir la table. |
 | `nk_syntax_check.py` | `clang -fsyntax-only` sur les unités d'un dossier : erreurs et avertissements comptés (règle : zéro). |
 | `nk_same_objects.py` | Banc d'équivalence : chaque unité compilée en objet (sans débogage) avant et après un changement de documentation ou de mise en forme ; les objets doivent être identiques octet pour octet. |
+| `file_table.tsv`, `nk_rename_files.py` | Les noms de FICHIERS : `git mv` de chaque ligne et correction de toutes les mentions de son chemin (`#include`, `.jenga`, scripts, documents) ; `check` liste ce qui cite encore un ancien chemin. Un en-tête inclus hors des modules finis peut garder un renvoi à l'ancien nom (colonne `alias`). |
+| `tables/` | Une table par module pour les agents qui travaillent en parallèle (`rename_<Module>.tsv`, `files_<Module>.tsv`), passée par `--table` ; aucun conflit de fusion sur la table commune. |
 | `french_words.txt` | Les mots français déjà repérés dans des noms ; se complète module par module. |
 | `nk_clang.py`, `nk_compile_db.py` | Accès au compilateur (libclang) et à la base de compilation de Jenga. |
 
@@ -76,6 +78,12 @@ chemins : `--db D:/Projets/2026/Nkentseu/Nkentseu/Build/compile_commands.json --
 4. écrire une ligne par nom dans `rename_table.tsv` (les variables locales et paramètres exigent une portée) ;
 5. `nk_rename.py apply ... --module <Module> --dry-run`, puis sans `--dry-run` ;
 6. `nk_syntax_check.py` sur le module et ses appelants, puis construction et bancs.
+
+Noms de fichiers : une ligne par fichier dans `file_table.tsv` (ou `tables/files_<Module>.tsv`), puis
+`nk_rename_files.py apply <racine> [--table ...] --dry-run`, sans `--dry-run`, et `check`. Les bancs suivent avec
+`--file-table` : `nk_syntax_check.py` cherche les unités renommées sous leur nouveau nom, `nk_same_objects.py` compile
+la référence sous l'ancien. Un en-tête opt-in qui inclut un module non déclaré (`NkMathReflect.h`) se relève avec
+`nk_survey.py ... --header-include Kernel/Foundation/NKMath/src`.
 
 ## Genres de la table
 

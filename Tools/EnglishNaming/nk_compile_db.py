@@ -66,6 +66,30 @@ class CompileDatabase:
                 "arguments": arguments,
             }
 
+    def apply_file_renames(self, rows):
+        """
+        @brief Suit les fichiers renommés par la table des noms de fichiers (nk_rename_files.py).
+
+        La base a été écrite avant le renommage : une unité y figure encore sous son ancien nom. Elle
+        est réinscrite sous son nouveau chemin ; l'ancien reste dans `reference_file`, pour qui
+        compile la version de référence (nk_same_objects.py).
+
+        @param rows Lignes de la table (old_path, new_path relatifs à la racine visée).
+        @return Nombre d'unités réinscrites.
+        """
+        moved = 0
+        for row in rows:
+            old_key = normalize_path(os.path.join(self.target_root, row.old_path))
+            entry = self.entries_by_file.pop(old_key, None)
+            if entry is None:
+                continue
+            new_path = os.path.normpath(os.path.join(self.target_root, row.new_path))
+            entry["reference_file"] = entry["file"]
+            entry["file"] = new_path
+            self.entries_by_file[normalize_path(new_path)] = entry
+            moved += 1
+        return moved
+
     def _remap(self, path):
         """
         @brief Réécrit un chemin de la racine d'origine vers la racine visée.
