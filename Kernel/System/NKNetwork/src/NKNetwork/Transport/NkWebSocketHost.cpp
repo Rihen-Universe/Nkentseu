@@ -210,11 +210,11 @@ namespace nkentseu {
 				mError = "adresse d'écoute mal écrite";
 				return false;
 			}
-			if (NkSocket::PlatformInit() != NkNetResult::NK_NET_OK) {
+			if (NkSocket::PlatformInit() != NkNetResult::NK_NetResult_OK) {
 				mError = "le réseau du système ne démarre pas";
 				return false;
 			}
-			if (mListen.OpenListener(adresse, 128u) != NkNetResult::NK_NET_OK) {
+			if (mListen.OpenListener(adresse, 128u) != NkNetResult::NK_NetResult_OK) {
 				mError = ListenFailure(adresse, mListen.GetLastError());
 				return false;
 			}
@@ -303,11 +303,11 @@ namespace nkentseu {
 				NkSocket socket;
 				NkAddress adresse;
 				const NkNetResult r = mListen.Accept(socket, adresse);
-				if (r != NkNetResult::NK_NET_OK || !socket.IsValid()) {
+				if (r != NkNetResult::NK_NetResult_OK || !socket.IsValid()) {
 					return;
 				}
 				// Linux ne fait pas hériter ce mode de la prise d'écoute.
-				if (socket.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+				if (socket.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 					continue;
 				}
 				(void)socket.SetNoDelay(true);
@@ -363,8 +363,8 @@ namespace nkentseu {
 				}
 				uint32 read = 0u;
 				const NkNetResult r = link.socket.Recv(mBuffer.Data(), wanted, read);
-				if (r != NkNetResult::NK_NET_OK) {
-					Cut(link, r == NkNetResult::NK_NET_NOT_CONNECTED ? "parti sans adieu" : "connexion perdue");
+				if (r != NkNetResult::NK_NetResult_OK) {
+					Cut(link, r == NkNetResult::NK_NetResult_Not_Connected ? "parti sans adieu" : "connexion perdue");
 					return;
 				}
 				if (read == 0u) {
@@ -606,10 +606,10 @@ namespace nkentseu {
 				const usize rest = link.output.Size() - link.sent;
 				uint32 gone = 0u;
 				const NkNetResult r = link.socket.SendSome(link.output.Data() + link.sent, static_cast<uint32>(rest < kReadsPerTurn ? rest : kReadsPerTurn), gone);
-				if (r == NkNetResult::NK_NET_BUFFER_FULL || (r == NkNetResult::NK_NET_OK && gone == 0u)) {
+				if (r == NkNetResult::NK_NetResult_Buffer_Full || (r == NkNetResult::NK_NetResult_OK && gone == 0u)) {
 					break;
 				}
-				if (r != NkNetResult::NK_NET_OK) {
+				if (r != NkNetResult::NK_NetResult_OK) {
 					Cut(link, "connexion perdue");
 					return;
 				}

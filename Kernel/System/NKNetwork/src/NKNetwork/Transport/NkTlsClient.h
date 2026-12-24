@@ -6,7 +6,7 @@
 // Pour le RTMPS qu'exige Facebook (le Direct de NKCode), et pour tout client de NKNetwork qui en aura besoin.
 // Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
 // (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
-// Handshake() le dit (NK_NET_PLATFORM_UNSUPPORTED) : rien n'est promis.
+// Handshake() le dit (NK_NetResult_Platform_Unsupported) : rien n'est promis.
 // (23/12/2026, nkora-enligne-16) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
 // NKNetwork est construit avec NK_ENABLE_TLS=1 (il lie alors NKMbedTLS, licence Apache-2.0 retenue). Memes promesses
 // que Schannel : certificat verifie (autorites du systeme et nom d'hote), ou l'epingle ; TLS 1.2 et 1.3. Sans
@@ -14,7 +14,7 @@
 //
 //   NkSocket s;  s.Create(...); s.Connect(adresse);          // le TCP d'abord
 //   NkTlsClient tls;
-//   if (tls.Handshake(s, "live-api-s.facebook.com") != NkNetResult::NK_NET_OK)  tls.LastError() ...
+//   if (tls.Handshake(s, "live-api-s.facebook.com") != NkNetResult::NK_NetResult_OK)  tls.LastError() ...
 //   tls.Send(octets, n);  tls.Recv(tampon, taille, lus);  tls.Close();
 //
 // LE CERTIFICAT DU SERVEUR est verifie par Windows (son magasin de confiance, le nom d'hote attendu, les dates).
@@ -59,7 +59,7 @@ namespace nkentseu {
 				 * @param pinnedDer le certificat attendu (DER), ou nullptr
 				 * @param pinnedSize la taille du certificat attendu
 				 * @param timeoutMs le delai laisse a chaque lecture, en millisecondes
-				 * @return NK_NET_OK si la poignee de main est faite, sinon la cause de l'echec
+				 * @return NK_NetResult_OK si la poignee de main est faite, sinon la cause de l'echec
 				 */
 				[[nodiscard]] NkNetResult Handshake(NkSocket &socket, const char *host,
 													const uint8 *pinnedDer = nullptr, usize pinnedSize = 0,
@@ -68,7 +68,7 @@ namespace nkentseu {
 				/**
 				 * @brief (nkora-enligne-17, 23/12/2026) LA MEME POIGNEE DE MAIN, PAR ETAPES (le jeu : son image ne s'arrete pas
 				 * pendant la connexion). Chaque appel avance avec les octets DEJA arrives (Select a 0 ms) et rend la main :
-				 * NK_NET_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NET_OK et
+				 * NK_NetResult_OK et `done` faux : rappeler plus tard (le meme socket, les memes host et epingle) ; NK_NetResult_OK et
 				 * `done` vrai : ouverte ; autre chose : refus (LastError, CertificateRejected). Le premier appel commence ;
 				 * le temps total est borne par l'appelant (NkWebSocketClient : openingMs). Seuls les calculs du TLS et
 				 * l'envoi de ses petits messages (socket bloquante, quelques centaines d'octets) prennent du temps.
@@ -77,7 +77,7 @@ namespace nkentseu {
 				 * @param pinnedDer le certificat attendu (DER), ou nullptr
 				 * @param pinnedSize la taille du certificat attendu
 				 * @param done recoit vrai quand la poignee de main est finie
-				 * @return NK_NET_OK tant que le lien tient (la fin se lit dans `done`), sinon la cause du refus
+				 * @return NK_NetResult_OK tant que le lien tient (la fin se lit dans `done`), sinon la cause du refus
 				 */
 				[[nodiscard]] NkNetResult HandshakeStep(NkSocket &socket, const char *host, const uint8 *pinnedDer,
 														usize pinnedSize, bool &done) noexcept;
@@ -86,18 +86,18 @@ namespace nkentseu {
 				 * @brief Chiffre et envoie TOUT `size` octets.
 				 * @param data les octets a envoyer
 				 * @param size le nombre d'octets
-				 * @return NK_NET_OK si tout est envoye, sinon la cause de l'echec
+				 * @return NK_NetResult_OK si tout est envoye, sinon la cause de l'echec
 				 */
 				[[nodiscard]] NkNetResult Send(const void *data, uint32 size) noexcept;
 
 				/**
 				 * @brief Des octets dechiffres : d'abord ceux deja en attente ; sinon UNE lecture de la socket (bloquante :
-				 * l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et NK_NET_OK : un
-				 * enregistrement TLS n'est pas encore entier, rappeler. NK_NET_NOT_CONNECTED : le serveur a ferme.
+				 * l'appeler quand elle est prete, ou quand Pending() est vrai). `outSize` = 0 et NK_NetResult_OK : un
+				 * enregistrement TLS n'est pas encore entier, rappeler. NK_NetResult_Not_Connected : le serveur a ferme.
 				 * @param buffer la zone qui recoit
 				 * @param capacity la taille de la zone
 				 * @param outSize recoit le nombre d'octets lus
-				 * @return NK_NET_OK (`outSize` peut valoir 0), NK_NET_NOT_CONNECTED si le serveur a ferme, sinon la cause
+				 * @return NK_NetResult_OK (`outSize` peut valoir 0), NK_NetResult_Not_Connected si le serveur a ferme, sinon la cause
 				 */
 				[[nodiscard]] NkNetResult Recv(void *buffer, uint32 capacity, uint32 &outSize) noexcept;
 

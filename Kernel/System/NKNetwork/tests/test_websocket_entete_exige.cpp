@@ -64,9 +64,9 @@ namespace {
 	/// serveur jusqu'a la reponse, et rend ce que le client a lu. `client` reste ouvert (l'appelant le ferme).
 	Response Open(NkWebSocketServer &srv, NkSocket &client, const char *headerLine) {
 		Response r;
-		if (client.Create(NkAddress(127, 0, 0, 1, 0), NkSocket::Type::NK_TCP) != NkNetResult::NK_NET_OK)
+		if (client.Create(NkAddress(127, 0, 0, 1, 0), NkSocket::Type::NK_Socket_TCP) != NkNetResult::NK_NetResult_OK)
 			return r;
-		if (client.Connect(NkAddress(127, 0, 0, 1, srv.Port())) != NkNetResult::NK_NET_OK)
+		if (client.Connect(NkAddress(127, 0, 0, 1, srv.Port())) != NkNetResult::NK_NetResult_OK)
 			return r;
 		r.connected = true;
 		(void)client.SetNonBlocking(true);
@@ -82,7 +82,7 @@ namespace {
 			srv.Poll();
 			char buf[512];
 			uint32 read = 0;
-			if (client.Recv(buf, static_cast<uint32>(sizeof(buf)), read) == NkNetResult::NK_NET_OK && read > 0)
+			if (client.Recv(buf, static_cast<uint32>(sizeof(buf)), read) == NkNetResult::NK_NetResult_OK && read > 0)
 				for (uint32 i = 0; i < read; ++i)
 					r.text += buf[i];
 			NkChrono::SleepMilliseconds(10);

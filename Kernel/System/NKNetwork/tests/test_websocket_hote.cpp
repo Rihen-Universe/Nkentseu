@@ -146,11 +146,11 @@ namespace {
 			bool gone = false;
 
 			bool Attach(Bench &banc) {
-				if (socket.OpenConnection(NkAddress::Loopback(banc.host.Port())) != NkNetResult::NK_NET_OK) {
+				if (socket.OpenConnection(NkAddress::Loopback(banc.host.Port())) != NkNetResult::NK_NetResult_OK) {
 					return false;
 				}
-				NkNetResult r = NkNetResult::NK_NET_OK;
-				return banc.Until([&]() { return socket.ConnectionSettled(r); }) && r == NkNetResult::NK_NET_OK;
+				NkNetResult r = NkNetResult::NK_NetResult_OK;
+				return banc.Until([&]() { return socket.ConnectionSettled(r); }) && r == NkNetResult::NK_NetResult_OK;
 			}
 			/// Envoie tout ; le serveur tourne si le tampon est plein.
 			bool Write(Bench &banc, const void *octets, usize size) {
@@ -158,7 +158,7 @@ namespace {
 				return banc.Until([&]() {
 					uint32 n = 0u;
 					while (parts < size &&
-						   socket.SendSome(static_cast<const uint8 *>(octets) + parts, static_cast<uint32>(size - parts), n) == NkNetResult::NK_NET_OK && n > 0u) {
+						   socket.SendSome(static_cast<const uint8 *>(octets) + parts, static_cast<uint32>(size - parts), n) == NkNetResult::NK_NetResult_OK && n > 0u) {
 						parts += n;
 					}
 					return parts >= size;
@@ -175,7 +175,7 @@ namespace {
 				uint32 n = 0u;
 				while (!gone) {
 					const NkNetResult r = socket.Recv(buffer, sizeof(buffer), n);
-					gone = r != NkNetResult::NK_NET_OK;
+					gone = r != NkNetResult::NK_NetResult_OK;
 					if (gone || n == 0u) {
 						return;
 					}
@@ -1036,7 +1036,7 @@ TEST_CASE(NKNetworkWebSocketHost, H20_NativeClientIsWaryToo) {
 		return natif.End() != nullptr;
 	};
 	NkSocket listen;
-	ASSERT_TRUE(listen.OpenListener(NkAddress::Loopback(0u)) == NkNetResult::NK_NET_OK);
+	ASSERT_TRUE(listen.OpenListener(NkAddress::Loopback(0u)) == NkNetResult::NK_NetResult_OK);
 	const uint16 port = listen.GetLocalAddr().Port();
 	// Un serveur qui ne répond pas comme il faut, puis un qui envoie une trame masquée.
 	const struct {
@@ -1060,14 +1060,14 @@ TEST_CASE(NKNetworkWebSocketHost, H20_NativeClientIsWaryToo) {
 			}
 			char buffer[1024];
 			uint32 read = 0u;
-			if (pris.IsValid() && pris.Recv(buffer, sizeof(buffer), read) == NkNetResult::NK_NET_OK) {
+			if (pris.IsValid() && pris.Recv(buffer, sizeof(buffer), read) == NkNetResult::NK_NetResult_OK) {
 				demande.Append(buffer, read);
 			}
 			NkChrono::SleepMilliseconds(1);
 		}
 		ASSERT_TRUE(demande.StartsWith("GET / HTTP/1.1\r\n"));
 		ASSERT_FALSE(demande.Contains("Origin:"));
-		ASSERT_TRUE(pris.Send(c.response, static_cast<uint32>(NkString(c.response).Length())) == NkNetResult::NK_NET_OK);
+		ASSERT_TRUE(pris.Send(c.response, static_cast<uint32>(NkString(c.response).Length())) == NkNetResult::NK_NetResult_OK);
 		ASSERT_TRUE(finir(natif));
 		ASSERT_TRUE_MSG(natif.End() != nullptr && natif.End()->reason.Contains(c.reason), natif.client.LastError().CStr());
 	}

@@ -220,7 +220,7 @@ namespace nkentseu::converse {
 			http.Configure(cfg);
 			nkentseu::net::NkHTTPRequest r;
 			r.url = rq.url;
-			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTP_POST : nkentseu::net::NkHTTPMethod::NK_HTTP_GET;
+			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Post : nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Get;
 			r.timeoutMs = rq.delaiMs;
 			if (rq.post) {
 				r.body = rq.corps;

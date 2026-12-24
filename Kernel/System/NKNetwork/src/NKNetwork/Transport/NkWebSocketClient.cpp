@@ -106,11 +106,11 @@ namespace nkentseu {
 				return false;
 			}
 			mKey = encoding::base64::NkEncode(key, sizeof(key));
-			if (NkSocket::PlatformInit() != NkNetResult::NK_NET_OK) {
+			if (NkSocket::PlatformInit() != NkNetResult::NK_NetResult_OK) {
 				mError = "le réseau du système ne démarre pas";
 				return false;
 			}
-			if (mSocket.OpenConnection(serveur) != NkNetResult::NK_NET_OK) {
+			if (mSocket.OpenConnection(serveur) != NkNetResult::NK_NetResult_OK) {
 				mError = "la connexion n'a pas pu partir";
 				return false;
 			}
@@ -158,13 +158,13 @@ namespace nkentseu {
 			}
 			mMaintenant = maintenantMs > mMaintenant ? maintenantMs : mMaintenant;
 			if (mState == State::NK_WebSocketClientState_Connecting) {
-				NkNetResult r = NkNetResult::NK_NET_OK;
+				NkNetResult r = NkNetResult::NK_NetResult_OK;
 				// (nkora-enligne-17) Avant le 23/12 : `if (mSocket.ConnectionSettled(r))` seul ; la poignée de main TLS, par étapes,
 				// occupe maintenant plusieurs Poll après la connexion TCP.
 				if (!mTlsEnCours && mSocket.ConnectionSettled(r)) {
-					if (r != NkNetResult::NK_NET_OK) {
+					if (r != NkNetResult::NK_NetResult_OK) {
 						Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
-							  r == NkNetResult::NK_NET_CONNECTION_REFUSED ? "aucun serveur n'écoute à cette adresse" : "le serveur est injoignable");
+							  r == NkNetResult::NK_NetResult_Connection_Refused ? "aucun serveur n'écoute à cette adresse" : "le serveur est injoignable");
 						return;
 					}
 					if (mOptions.tls) {
@@ -196,25 +196,25 @@ namespace nkentseu {
 			// La prise BLOQUANTE (Schannel et le moteur mbed-TLS l'attendent ainsi) ; elle n'est lue que prête (Select à 0 ms).
 			// (nkora-enligne-17) Un pas par Poll : faux = fini (l'événement Closed dit pourquoi) ; vrai = continuer, et mTlsEnCours
 			// devient faux quand la poignée de main est faite. Le temps total est borné par openingMs (Delais).
-			if (!mTls.IsOpen() && mSocket.SetNonBlocking(false) != NkNetResult::NK_NET_OK) {
+			if (!mTls.IsOpen() && mSocket.SetNonBlocking(false) != NkNetResult::NK_NetResult_OK) {
 				Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), "TLS : la prise ne passe pas en mode bloquant");
 				return false;
 			}
 			const NkString name = mOptions.host.Empty() ? mServeur.HostString() : mOptions.host;
 			const NkVector<uint8> &pin = mOptions.tlsPinnedDer;
 			bool finished = false;
-			NkNetResult r = NkNetResult::NK_NET_OK;
+			NkNetResult r = NkNetResult::NK_NetResult_OK;
 			if (mOptions.tlsMutationOneShot) {
 				// La conduite d'avant le 23/12 (contre-épreuve des bancs) : d'un seul tenant, dans le temps qui reste à l'ouverture.
 				// Contre un relais local : quelques millisecondes ; par Internet : quelques allers-retours, l'image du jeu arrêtée.
 				const uint64 passe = mMaintenant - mSince;
 				const uint32 rest = passe >= mOptions.openingMs ? 1u : static_cast<uint32>(mOptions.openingMs - passe);
 				r = mTls.Handshake(mSocket, name.CStr(), pin.Empty() ? nullptr : pin.Data(), pin.Size(), rest);
-				finished = r == NkNetResult::NK_NET_OK;
+				finished = r == NkNetResult::NK_NetResult_OK;
 			} else {
 				r = mTls.HandshakeStep(mSocket, name.CStr(), pin.Empty() ? nullptr : pin.Data(), pin.Size(), finished);
 			}
-			if (r != NkNetResult::NK_NET_OK) {
+			if (r != NkNetResult::NK_NetResult_OK) {
 				mTlsEnCours = false;
 				mTlsCertificatRefuse = mTls.CertificateRejected();
 				Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), mTls.LastError());
@@ -230,14 +230,14 @@ namespace nkentseu {
 			}
 			read = 0u;
 			if (!mTls.IsOpen()) {
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 			// La prise est bloquante : on ne la lit que si elle a quelque chose (ou si le TLS garde déjà des octets).
 			if (!mTls.Pending()) {
 				NkSocket *sockets[1] = {&mSocket};
 				NkVector<uint32> ready;
-				if (NkSocket::Select(NkSpan<NkSocket *>(sockets, 1), 0u, ready) != NkNetResult::NK_NET_OK || ready.Empty()) {
-					return NkNetResult::NK_NET_OK;
+				if (NkSocket::Select(NkSpan<NkSocket *>(sockets, 1), 0u, ready) != NkNetResult::NK_NetResult_OK || ready.Empty()) {
+					return NkNetResult::NK_NetResult_OK;
 				}
 			}
 			return mTls.Recv(octets, size, read);
@@ -250,7 +250,7 @@ namespace nkentseu {
 				uint32 read = 0u;
 				// (nkora-enligne-16) avant : mSocket.Recv(...) ; Recevoir passe par le TLS en wss://, sinon c'est le même appel.
 				const NkNetResult r = Receive(mBuffer.Data(), rest < kBuffer ? rest : kBuffer, read);
-				if (r != NkNetResult::NK_NET_OK) {
+				if (r != NkNetResult::NK_NetResult_OK) {
 					const bool opening = mState == State::NK_WebSocketClientState_Opening;
 					Finir(static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal),
 						  opening ? "le serveur a raccroché pendant l'ouverture" : "connexion perdue");
@@ -440,10 +440,10 @@ namespace nkentseu {
 				const usize rest = mOutput.Size() - mSent;
 				uint32 gone = 0u;
 				const NkNetResult r = mSocket.SendSome(mOutput.Data() + mSent, static_cast<uint32>(rest < 65536u ? rest : 65536u), gone);
-				if (r == NkNetResult::NK_NET_BUFFER_FULL || (r == NkNetResult::NK_NET_OK && gone == 0u)) {
+				if (r == NkNetResult::NK_NetResult_Buffer_Full || (r == NkNetResult::NK_NetResult_OK && gone == 0u)) {
 					break;
 				}
-				if (r != NkNetResult::NK_NET_OK) {
+				if (r != NkNetResult::NK_NetResult_OK) {
 					// Le serveur est parti ; ce qu'il a dit avant de partir est peut-être encore à lire : Lire() conclura.
 					mOutput.Clear();
 					mSent = 0u;

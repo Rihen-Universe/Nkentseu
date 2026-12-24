@@ -85,10 +85,10 @@ namespace nkentseu::converse {
 				Arreter();
 				(void)nkentseu::net::NkSocket::PlatformInit();
 				for (nkentseu::uint16 p = premier; p < premier + 40u; ++p) {
-					if (mEcoute.Create(nkentseu::net::NkAddress::Loopback(p), nkentseu::net::NkSocket::Type::NK_TCP) !=
-						nkentseu::net::NkNetResult::NK_NET_OK)
+					if (mEcoute.Create(nkentseu::net::NkAddress::Loopback(p), nkentseu::net::NkSocket::Type::NK_Socket_TCP) !=
+						nkentseu::net::NkNetResult::NK_NetResult_OK)
 						continue;
-					if (mEcoute.Listen(8u) != nkentseu::net::NkNetResult::NK_NET_OK) {
+					if (mEcoute.Listen(8u) != nkentseu::net::NkNetResult::NK_NetResult_OK) {
 						mEcoute.Close();
 						continue;
 					}
@@ -209,7 +209,7 @@ namespace nkentseu::converse {
 				while (!mStop.Load()) {
 					nkentseu::net::NkSocket client;
 					nkentseu::net::NkAddress de;
-					if (mEcoute.Accept(client, de) == nkentseu::net::NkNetResult::NK_NET_OK && client.IsValid()) {
+					if (mEcoute.Accept(client, de) == nkentseu::net::NkNetResult::NK_NetResult_OK && client.IsValid()) {
 						(void)client.SetNonBlocking(false);
 						Servir(client);
 						client.Close();
@@ -221,7 +221,7 @@ namespace nkentseu::converse {
 
 			static bool Envoyer(nkentseu::net::NkSocket &s, const NkString &t) {
 				return t.Empty() || s.Send(t.CStr(), static_cast<nkentseu::uint32>(t.Length())) ==
-										nkentseu::net::NkNetResult::NK_NET_OK;
+										nkentseu::net::NkNetResult::NK_NetResult_OK;
 			}
 			/// (06/12/2026, connexion-ia-2) Le JSON aere : une espace apres « : », un retour et deux espaces apres
 			/// « { » et « , » (hors des chaines).
@@ -328,7 +328,7 @@ namespace nkentseu::converse {
 				nkentseu::NkChrono horloge;
 				for (;;) {
 					nkentseu::uint32 n = 0u;
-					if (s.Recv(buf, sizeof(buf), n) != nkentseu::net::NkNetResult::NK_NET_OK || n == 0u)
+					if (s.Recv(buf, sizeof(buf), n) != nkentseu::net::NkNetResult::NK_NetResult_OK || n == 0u)
 						break;
 					brut.Append(buf, static_cast<NkString::SizeType>(n));
 					if (finEntetes == NkString::npos) {

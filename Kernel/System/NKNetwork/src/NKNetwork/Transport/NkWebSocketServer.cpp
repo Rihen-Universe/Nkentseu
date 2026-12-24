@@ -79,9 +79,9 @@ namespace nkentseu {
 			bool opened = false;
 			for (uint16 p = premier; p <= last; ++p) {
 				const NkAddress addr(127, 0, 0, 1, p);
-				if (mListen.Create(addr, NkSocket::Type::NK_TCP) != NkNetResult::NK_NET_OK)
+				if (mListen.Create(addr, NkSocket::Type::NK_Socket_TCP) != NkNetResult::NK_NetResult_OK)
 					continue; // port occupe : on essaie le suivant
-				if (mListen.SetNonBlocking(true) != NkNetResult::NK_NET_OK || mListen.Listen(4) != NkNetResult::NK_NET_OK) {
+				if (mListen.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK || mListen.Listen(4) != NkNetResult::NK_NetResult_OK) {
 					mListen.Close();
 					continue;
 				}
@@ -114,9 +114,9 @@ namespace nkentseu {
 			if (!mRunning || mHasClient)
 				return false;
 			NkAddress from;
-			if (mListen.Accept(mClient, from) != NkNetResult::NK_NET_OK)
+			if (mListen.Accept(mClient, from) != NkNetResult::NK_NetResult_OK)
 				return false;
-			if (mClient.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+			if (mClient.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 				mClient.Close();
 				return false;
 			}
@@ -202,7 +202,7 @@ namespace nkentseu {
 			resp += "\r\n";
 			uint32 sent = 0;
 			(void)sent;
-			if (mClient.Send(resp.CStr(), static_cast<uint32>(resp.Length())) != NkNetResult::NK_NET_OK) {
+			if (mClient.Send(resp.CStr(), static_cast<uint32>(resp.Length())) != NkNetResult::NK_NetResult_OK) {
 				mClient.Close();
 				mHasClient = false;
 				return false;
@@ -332,16 +332,16 @@ namespace nkentseu {
 				// a ferme. Sans cette distinction, le serveur croyait un client encore
 				// present pour toujours et n'en acceptait plus jamais d'autre : la
 				// premiere deconnexion le rendait sourd.
-				// NK_NET_NOT_CONNECTED = fermeture ordonnee du pair (distinct de
+				// NK_NetResult_Not_Connected = fermeture ordonnee du pair (distinct de
 				// « rien a lire », qui rend OK avec 0 octet).
 				// (15/11) ET UNE ERREUR DE SOCKET AUSSI. Un client TUE (terminal ferme, processus arrete) ne ferme
-				// pas : Windows envoie une REINITIALISATION, et recv rend WSAECONNRESET -> NK_NET_SOCKET_ERROR
+				// pas : Windows envoie une REINITIALISATION, et recv rend WSAECONNRESET -> NK_NetResult_Socket_Error
 				// (« rien a lire » rend OK avec 0 octet, voir NkSocket::Recv). Ce cas tombait dans le `break`
 				// ci-dessous : le client mort restait « present », AcceptPending refusait tout autre client, et le
 				// claude suivant ne trouvait plus NKCode (banc : tools/banc_claude_ide_reel.sh --tuer, (r1c)(r1b)).
 				// Contre-epreuve : NK_NKCODE_MUTATION=ide-client-mort-garde (la regle d'avant).
-				const bool error = r != NkNetResult::NK_NET_OK && r != NkNetResult::NK_NET_NOT_CONNECTED;
-				if (r == NkNetResult::NK_NET_NOT_CONNECTED || (error && !MutationDeadClientGuard())) {
+				const bool error = r != NkNetResult::NK_NetResult_OK && r != NkNetResult::NK_NetResult_Not_Connected;
+				if (r == NkNetResult::NK_NetResult_Not_Connected || (error && !MutationDeadClientGuard())) {
 					mClient.Close();
 					mHasClient = false;
 					mHandshakeDone = false;
@@ -349,7 +349,7 @@ namespace nkentseu {
 					mFragment.Clear();
 					return;
 				}
-				if (r != NkNetResult::NK_NET_OK || got == 0)
+				if (r != NkNetResult::NK_NetResult_OK || got == 0)
 					break; // rien de disponible pour l'instant (socket non bloquante)
 				for (uint32 i = 0; i < got; ++i)
 					mRxRaw.PushBack(buf[i]);
@@ -380,7 +380,7 @@ namespace nkentseu {
 			}
 			for (usize i = 0; i < len; ++i)
 				f.PushBack(data[i]);
-			return mClient.Send(f.Data(), static_cast<uint32>(f.Size())) == NkNetResult::NK_NET_OK;
+			return mClient.Send(f.Data(), static_cast<uint32>(f.Size())) == NkNetResult::NK_NetResult_OK;
 		}
 
 		bool NkWebSocketServer::SendText(const NkString &payload) noexcept {

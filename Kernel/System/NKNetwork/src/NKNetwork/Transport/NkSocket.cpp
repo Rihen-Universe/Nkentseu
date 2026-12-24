@@ -103,7 +103,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		NkAddress::NkAddress(const char *host, uint16 port) noexcept
-			: mPort(port), mFamily(Family::NK_IP_V4), mValid(false) {
+			: mPort(port), mFamily(Family::NK_Family_V4), mValid(false) {
 			// Validation du paramètre d'entrée
 			if (host == nullptr) {
 				return;
@@ -117,7 +117,7 @@ namespace nkentseu {
 				mIP.ipv4[1] = 0;
 				mIP.ipv4[2] = 0;
 				mIP.ipv4[3] = 0;
-				mFamily = Family::NK_IP_V4;
+				mFamily = Family::NK_Family_V4;
 				mValid = true;
 				return;
 			}
@@ -128,7 +128,7 @@ namespace nkentseu {
 				mIP.ipv4[1] = 0;
 				mIP.ipv4[2] = 0;
 				mIP.ipv4[3] = 1;
-				mFamily = Family::NK_IP_V4;
+				mFamily = Family::NK_Family_V4;
 				mValid = true;
 				return;
 			}
@@ -171,7 +171,7 @@ namespace nkentseu {
 				mIP.ipv4[1] = static_cast<uint8>(octets[1]);
 				mIP.ipv4[2] = static_cast<uint8>(octets[2]);
 				mIP.ipv4[3] = static_cast<uint8>(octets[3]);
-				mFamily = Family::NK_IP_V4;
+				mFamily = Family::NK_Family_V4;
 				mValid = true;
 				return;
 			}
@@ -180,7 +180,7 @@ namespace nkentseu {
 			if (hostView == "::1" || hostView == "::") {
 				memory::NkZero(mIP.ipv6, 16);
 				mIP.ipv6[15] = hostView == "::1" ? 1 : 0;
-				mFamily = Family::NK_IP_V6;
+				mFamily = Family::NK_Family_V6;
 				mValid = true;
 				return;
 			}
@@ -193,7 +193,7 @@ namespace nkentseu {
 		}
 
 		NkAddress::NkAddress(uint8 a, uint8 b, uint8 c, uint8 d, uint16 port) noexcept
-			: mPort(port), mFamily(Family::NK_IP_V4), mValid(true) {
+			: mPort(port), mFamily(Family::NK_Family_V4), mValid(true) {
 			mIP.ipv4[0] = a;
 			mIP.ipv4[1] = b;
 			mIP.ipv4[2] = c;
@@ -205,7 +205,7 @@ namespace nkentseu {
 // =====================================================================
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_PLATFORM_POSIX)
 
-		NkAddress::NkAddress(const sockaddr_in &addr) noexcept : mFamily(Family::NK_IP_V4), mValid(true) {
+		NkAddress::NkAddress(const sockaddr_in &addr) noexcept : mFamily(Family::NK_Family_V4), mValid(true) {
 			// Extraction du port (conversion network → host byte order)
 			mPort = ntohs(addr.sin_port);
 
@@ -217,7 +217,7 @@ namespace nkentseu {
 			mIP.ipv4[3] = ipBytes[3];
 		}
 
-		NkAddress::NkAddress(const sockaddr_in6 &addr) noexcept : mFamily(Family::NK_IP_V6), mValid(true) {
+		NkAddress::NkAddress(const sockaddr_in6 &addr) noexcept : mFamily(Family::NK_Family_V6), mValid(true) {
 			// Extraction du port (conversion network → host byte order)
 			mPort = ntohs(addr.sin6_port);
 
@@ -229,7 +229,7 @@ namespace nkentseu {
 			// Initialisation à zéro pour éviter les données non-initialisées
 			memory::NkZero(&out, sizeof(sockaddr_storage));
 
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				// Cast vers sockaddr_in pour remplissage IPv4
 				auto *ipv4Struct = reinterpret_cast<sockaddr_in *>(&out);
 
@@ -239,7 +239,7 @@ namespace nkentseu {
 				memory::NkCopy(&ipv4Struct->sin_addr.s_addr, mIP.ipv4, 4);
 
 				len = sizeof(sockaddr_in);
-			} else if (mFamily == Family::NK_IP_V6) {
+			} else if (mFamily == Family::NK_Family_V6) {
 				// Cast vers sockaddr_in6 pour remplissage IPv6
 				auto *ipv6Struct = reinterpret_cast<sockaddr_in6 *>(&out);
 
@@ -262,13 +262,13 @@ namespace nkentseu {
 		// =====================================================================
 
 		NkAddress NkAddress::Loopback(uint16 port, Family f) noexcept {
-			if (f == Family::NK_IP_V4) {
+			if (f == Family::NK_Family_V4) {
 				return NkAddress(127, 0, 0, 1, port);
 			} else {
 				// IPv6 loopback ::1 — construction manuelle des 16 octets
 				NkAddress addr;
 				addr.mPort = port;
-				addr.mFamily = Family::NK_IP_V6;
+				addr.mFamily = Family::NK_Family_V6;
 				addr.mValid = true;
 
 				// ::1 = 15 octets à 0, dernier octet à 1
@@ -280,13 +280,13 @@ namespace nkentseu {
 		}
 
 		NkAddress NkAddress::Any(uint16 port, Family f) noexcept {
-			if (f == Family::NK_IP_V4) {
+			if (f == Family::NK_Family_V4) {
 				return NkAddress(0, 0, 0, 0, port);
 			} else {
 				// IPv6 any :: — tous les octets à 0
 				NkAddress addr;
 				addr.mPort = port;
-				addr.mFamily = Family::NK_IP_V6;
+				addr.mFamily = Family::NK_Family_V6;
 				addr.mValid = true;
 
 				memory::NkZero(addr.mIP.ipv6, 16);
@@ -319,7 +319,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_PLATFORM_POSIX)
 
 			addrinfo hints = {};
-			hints.ai_family = (preferred == Family::NK_IP_V4) ? AF_INET : AF_INET6;
+			hints.ai_family = (preferred == Family::NK_Family_V4) ? AF_INET : AF_INET6;
 			hints.ai_socktype = SOCK_DGRAM; // UDP par défaut
 			hints.ai_protocol = IPPROTO_UDP;
 
@@ -366,11 +366,11 @@ namespace nkentseu {
 		}
 
 		bool NkAddress::IsIPv4() const noexcept {
-			return mFamily == Family::NK_IP_V4;
+			return mFamily == Family::NK_Family_V4;
 		}
 
 		bool NkAddress::IsIPv6() const noexcept {
-			return mFamily == Family::NK_IP_V6;
+			return mFamily == Family::NK_Family_V6;
 		}
 
 		bool NkAddress::IsValid() const noexcept {
@@ -382,7 +382,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				// 127.0.0.0/8 est réservé pour loopback en IPv4
 				return mIP.ipv4[0] == 127;
 			} else {
@@ -398,7 +398,7 @@ namespace nkentseu {
 		}
 
 		bool NkAddress::IsBroadcast() const noexcept {
-			if (!mValid || mFamily != Family::NK_IP_V4) {
+			if (!mValid || mFamily != Family::NK_Family_V4) {
 				return false;
 			}
 
@@ -411,7 +411,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				// IPv4 multicast : 224.0.0.0 à 239.255.255.255
 				return mIP.ipv4[0] >= 224 && mIP.ipv4[0] <= 239;
 			} else {
@@ -421,7 +421,7 @@ namespace nkentseu {
 		}
 
 		NkString NkAddress::ToString() const noexcept {
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				return NkFormat("{}.{}.{}.{}:{}", static_cast<uint32>(mIP.ipv4[0]), static_cast<uint32>(mIP.ipv4[1]),
 								static_cast<uint32>(mIP.ipv4[2]), static_cast<uint32>(mIP.ipv4[3]),
 								static_cast<uint32>(mPort));
@@ -433,7 +433,7 @@ namespace nkentseu {
 		}
 
 		NkString NkAddress::HostString() const noexcept {
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				return NkFormat("{}.{}.{}.{}", static_cast<uint32>(mIP.ipv4[0]), static_cast<uint32>(mIP.ipv4[1]),
 								static_cast<uint32>(mIP.ipv4[2]), static_cast<uint32>(mIP.ipv4[3]));
 			}
@@ -453,7 +453,7 @@ namespace nkentseu {
 			}
 
 			// Comparaison des données IP selon la famille
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				return memory::NkCompare(mIP.ipv4, other.mIP.ipv4, 4) == 0;
 			} else {
 				return memory::NkCompare(mIP.ipv6, other.mIP.ipv6, 16) == 0;
@@ -471,7 +471,7 @@ namespace nkentseu {
 				return static_cast<uint8>(mFamily) < static_cast<uint8>(other.mFamily);
 			}
 
-			if (mFamily == Family::NK_IP_V4) {
+			if (mFamily == Family::NK_Family_V4) {
 				const int ipCmp = memory::NkCompare(mIP.ipv4, other.mIP.ipv4, 4);
 				if (ipCmp != 0) {
 					return ipCmp < 0;
@@ -551,8 +551,8 @@ namespace nkentseu {
 
 			// Sélection des paramètres socket selon la famille d'adresse
 			const int addressFamily = AF_INET; // IPv4 uniquement pour l'instant
-			const int socketType = (type == Type::NK_UDP) ? SOCK_DGRAM : SOCK_STREAM;
-			const int protocol = (type == Type::NK_UDP) ? IPPROTO_UDP : IPPROTO_TCP;
+			const int socketType = (type == Type::NK_Socket_UDP) ? SOCK_DGRAM : SOCK_STREAM;
+			const int protocol = (type == Type::NK_Socket_UDP) ? IPPROTO_UDP : IPPROTO_TCP;
 
 			// Création du socket natif
 			mHandle = ::socket(addressFamily, socketType, protocol);
@@ -562,7 +562,7 @@ namespace nkentseu {
 				// NK_NET_LOG_ERROR formate avec des ACCOLADES ({0}), pas printf : « %d »
 				// s'affichait litteralement et le code d'erreur etait perdu.
 				NK_NET_LOG_ERROR("socket() failed: code {0}", errorCode);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 #if defined(__APPLE__)
@@ -586,7 +586,7 @@ namespace nkentseu {
 				const int errorCode = NkGetLastSocketError();
 				NK_NET_LOG_ERROR("bind() failed: code {0}", errorCode);
 				Close(); // Nettoyage en cas d'échec
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Configuration par défaut des buffers pour performance : une preference.
@@ -594,7 +594,7 @@ namespace nkentseu {
 			(void)SetSendBufferSize(kNkSendBufferSize);
 			(void)SetRecvBufferSize(kNkRecvBufferSize);
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkSocket::Close() noexcept {
@@ -611,7 +611,7 @@ namespace nkentseu {
 
 		NkNetResult NkSocket::SetNonBlocking(bool enabled) noexcept {
 			if (!IsValid()) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -619,14 +619,14 @@ namespace nkentseu {
 			u_long mode = enabled ? 1 : 0;
 			const int result = ::ioctlsocket(mHandle, FIONBIO, &mode);
 			if (result != 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 #elif defined(NKENTSEU_PLATFORM_POSIX)
 
 			int flags = ::fcntl(mHandle, F_GETFL, 0);
 			if (flags < 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			if (enabled) {
@@ -636,18 +636,18 @@ namespace nkentseu {
 			}
 
 			if (::fcntl(mHandle, F_SETFL, flags) < 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 #endif // Plateforme
 
 			mNonBlocking = enabled;
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::SetBroadcast(bool enabled) noexcept {
 			if (!IsValid()) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			int optionValue = enabled ? 1 : 0;
@@ -655,15 +655,15 @@ namespace nkentseu {
 											reinterpret_cast<const char *>(&optionValue), sizeof(optionValue));
 
 			if (result != 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::SetNoDelay(bool enabled) noexcept {
-			if (!IsValid() || mType != Type::NK_TCP) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+			if (!IsValid() || mType != Type::NK_Socket_TCP) {
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			int optionValue = enabled ? 1 : 0;
@@ -671,15 +671,15 @@ namespace nkentseu {
 											reinterpret_cast<const char *>(&optionValue), sizeof(optionValue));
 
 			if (result != 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::SetReuseAddr(bool enabled) noexcept {
 			if (!IsValid()) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			int optionValue = enabled ? 1 : 0;
@@ -687,15 +687,15 @@ namespace nkentseu {
 											reinterpret_cast<const char *>(&optionValue), sizeof(optionValue));
 
 			if (result != 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::SetSendBufferSize(uint32 bytes) noexcept {
 			if (!IsValid()) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			int bufferSize = static_cast<int>(bytes);
@@ -703,12 +703,12 @@ namespace nkentseu {
 						 sizeof(bufferSize));
 			// Note : on ignore l'échec — l'OS ajuste selon ses limites
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::SetRecvBufferSize(uint32 bytes) noexcept {
 			if (!IsValid()) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			int bufferSize = static_cast<int>(bytes);
@@ -716,7 +716,7 @@ namespace nkentseu {
 						 sizeof(bufferSize));
 			// Note : on ignore l'échec — l'OS ajuste selon ses limites
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		// =====================================================================
@@ -737,12 +737,12 @@ namespace nkentseu {
 			}
 			// Validation des paramètres
 			if (!IsValid() || data == nullptr || size == 0) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Vérification de la taille maximale MTU-safe
 			if (size > kNkMaxPacketSize) {
-				return NkNetResult::NK_NET_PACKET_TOO_LARGE;
+				return NkNetResult::NK_NetResult_Packet_Too_Large;
 			}
 
 			// Préparation de l'adresse de destination
@@ -760,11 +760,11 @@ namespace nkentseu {
 
 				// Gestion du cas "would block" en mode non-bloquant
 				if (mNonBlocking && NkIsWouldBlockError(errorCode)) {
-					return NkNetResult::NK_NET_BUFFER_FULL;
+					return NkNetResult::NK_NetResult_Buffer_Full;
 				}
 
 				NK_NET_LOG_ERROR("sendto() failed: code {0}", errorCode);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// ── DIAGNOSTIC : log les 5 premiers envois (cible + taille) pour
@@ -777,7 +777,7 @@ namespace nkentseu {
 				}
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::RecvFrom(void *buffer, uint32 bufferSize, uint32 &outSize, NkAddress &outFrom) noexcept {
@@ -793,7 +793,7 @@ namespace nkentseu {
 			}
 			// Validation des paramètres
 			if (!IsValid() || buffer == nullptr) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Préparation pour réception de l'adresse source
@@ -812,7 +812,7 @@ namespace nkentseu {
 				// En mode non-bloquant, "rien à lire" n'est pas une erreur
 				if (mNonBlocking && NkIsWouldBlockError(errorCode)) {
 					outSize = 0;
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				}
 
 				// UDP : WSAECONNRESET (10054) sur Windows est ICMP "port
@@ -829,11 +829,11 @@ namespace nkentseu {
 #endif
 				{
 					outSize = 0;
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				}
 
 				NK_NET_LOG_ERROR("recvfrom() failed: code {0}", errorCode);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Remplissage des paramètres de sortie
@@ -858,7 +858,7 @@ namespace nkentseu {
 				}
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		// =====================================================================
@@ -866,21 +866,21 @@ namespace nkentseu {
 		// =====================================================================
 
 		NkNetResult NkSocket::Listen(uint32 backlog) noexcept {
-			if (!IsValid() || mType != Type::NK_TCP) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+			if (!IsValid() || mType != Type::NK_Socket_TCP) {
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			const int result = ::listen(mHandle, static_cast<int>(backlog));
 			if (result != 0) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::Connect(const NkAddress &remote) noexcept {
 			if (!IsValid()) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			sockaddr_storage addressStorage = {};
@@ -899,16 +899,16 @@ namespace nkentseu {
 				if (errorCode != EINPROGRESS)
 #endif
 				{
-					return NkNetResult::NK_NET_SOCKET_ERROR;
+					return NkNetResult::NK_NetResult_Socket_Error;
 				}
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::Accept(NkSocket &outClient, NkAddress &outAddr) noexcept {
-			if (!IsValid() || mType != Type::NK_TCP) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+			if (!IsValid() || mType != Type::NK_Socket_TCP) {
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			sockaddr_storage addressStorage = {};
@@ -922,10 +922,10 @@ namespace nkentseu {
 
 				// En mode non-bloquant, aucune connexion en attente n'est normal
 				if (mNonBlocking && NkIsWouldBlockError(errorCode)) {
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				}
 
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 #if defined(__APPLE__)
@@ -939,7 +939,7 @@ namespace nkentseu {
 			// Transfert du handle vers le socket client
 			outClient.Close(); // Nettoyage préventif
 			outClient.mHandle = clientHandle;
-			outClient.mType = Type::NK_TCP;
+			outClient.mType = Type::NK_Socket_TCP;
 			outClient.mNonBlocking = mNonBlocking; // Hériter du mode
 
 			// Extraction de l'adresse du client
@@ -951,12 +951,12 @@ namespace nkentseu {
 				outAddr = NkAddress(ipv6Addr);
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::Send(const void *data, uint32 size) noexcept {
 			if (!IsValid() || data == nullptr || size == 0) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
@@ -965,13 +965,13 @@ namespace nkentseu {
 				const int errorCode = NkGetLastSocketError();
 
 				if (mNonBlocking && NkIsWouldBlockError(errorCode)) {
-					return NkNetResult::NK_NET_BUFFER_FULL;
+					return NkNetResult::NK_NetResult_Buffer_Full;
 				}
 
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		// (21/10/2026) Envoi partiel DIT : voir NkSocket.h. Le fil de l'hote de la session de NKCode
@@ -979,7 +979,7 @@ namespace nkentseu {
 		NkNetResult NkSocket::SendSome(const void *data, uint32 size, uint32 &outSent) noexcept {
 			outSent = 0;
 			if (!IsValid() || data == nullptr || size == 0) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			const int sentBytes = ::send(mHandle, reinterpret_cast<const char *>(data), static_cast<int>(size), kNkSendFlags);
@@ -987,18 +987,18 @@ namespace nkentseu {
 			if (sentBytes == NK_NET_SOCKET_ERROR_CODE) {
 				const int errorCode = NkGetLastSocketError();
 				if (mNonBlocking && NkIsWouldBlockError(errorCode)) {
-					return NkNetResult::NK_NET_BUFFER_FULL;
+					return NkNetResult::NK_NetResult_Buffer_Full;
 				}
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			outSent = static_cast<uint32>(sentBytes);
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::Recv(void *buffer, uint32 bufferSize, uint32 &outSize) noexcept {
 			if (!IsValid() || buffer == nullptr) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			const int receivedBytes = ::recv(mHandle, reinterpret_cast<char *>(buffer), static_cast<int>(bufferSize),
@@ -1010,10 +1010,10 @@ namespace nkentseu {
 
 				if (mNonBlocking && NkIsWouldBlockError(errorCode)) {
 					outSize = 0;
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				}
 
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// FERMETURE ORDONNEE : en TCP, recv() qui rend 0 signifie que le pair a
@@ -1025,11 +1025,11 @@ namespace nkentseu {
 			// un datagramme vide legitime n'est pas concerne.
 			if (receivedBytes == 0) {
 				outSize = 0;
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			}
 
 			outSize = static_cast<uint32>(receivedBytes);
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		// (16/12/2026) L'écoute et la connexion d'un seul geste, pour NkWebSocketHost et NkWebSocketClient : voir NkSocket.h.
@@ -1054,13 +1054,13 @@ namespace nkentseu {
 		NkNetResult NkSocket::OpenListener(const NkAddress &localAddr, uint32 backlog) noexcept {
 			Close();
 			if (!localAddr.HasHost()) { // et non IsValid : le port 0 est admis ici
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 			mHandle = ::socket(localAddr.IsIPv6() ? AF_INET6 : AF_INET, SOCK_STREAM, IPPROTO_TCP);
 			if (mHandle == kNkNativeInvalidSocket) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
-			mType = Type::NK_TCP;
+			mType = Type::NK_Socket_TCP;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			SetOption(mHandle, SOL_SOCKET, SO_EXCLUSIVEADDRUSE);
 #else
@@ -1074,38 +1074,38 @@ namespace nkentseu {
 			localAddr.ToSockAddr(adresse, size);
 			bool opened = ::bind(mHandle, reinterpret_cast<sockaddr *>(&adresse), size) == 0;
 			opened = opened && ::listen(mHandle, static_cast<int>(backlog)) == 0;
-			opened = opened && SetNonBlocking(true) == NkNetResult::NK_NET_OK;
+			opened = opened && SetNonBlocking(true) == NkNetResult::NK_NetResult_OK;
 			size = sizeof(adresse);
 			opened = opened && ::getsockname(mHandle, reinterpret_cast<sockaddr *>(&adresse), &size) == 0;
 			if (!opened) {
 				const int code = NkGetLastSocketError();
 				Close();
 				RestoreError(code);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 			mLocalAddr = localAddr.IsIPv6() ? NkAddress(reinterpret_cast<const sockaddr_in6 &>(adresse))
 											: NkAddress(reinterpret_cast<const sockaddr_in &>(adresse));
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkSocket::OpenConnection(const NkAddress &remote) noexcept {
 			Close();
 			if (!remote.IsValid()) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 			mHandle = ::socket(remote.IsIPv6() ? AF_INET6 : AF_INET, SOCK_STREAM, IPPROTO_TCP);
 			if (mHandle == kNkNativeInvalidSocket) {
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
-			mType = Type::NK_TCP;
+			mType = Type::NK_Socket_TCP;
 #if defined(__APPLE__)
 			SetOption(mHandle, SOL_SOCKET, SO_NOSIGPIPE);
 #endif
 			NkNetResult r = SetNonBlocking(true);
-			if (r == NkNetResult::NK_NET_OK) {
+			if (r == NkNetResult::NK_NetResult_OK) {
 				r = Connect(remote);
 			}
-			if (r != NkNetResult::NK_NET_OK) {
+			if (r != NkNetResult::NK_NetResult_OK) {
 				const int code = NkGetLastSocketError();
 				Close();
 				RestoreError(code);
@@ -1114,7 +1114,7 @@ namespace nkentseu {
 		}
 
 		bool NkSocket::ConnectionSettled(NkNetResult &outResult) noexcept {
-			outResult = NkNetResult::NK_NET_SOCKET_ERROR;
+			outResult = NkNetResult::NK_NetResult_Socket_Error;
 			if (!IsValid()) {
 				return true;
 			}
@@ -1152,9 +1152,9 @@ namespace nkentseu {
 			const bool refused = code == ECONNREFUSED;
 #endif
 			if (code == 0) {
-				outResult = NkNetResult::NK_NET_OK;
+				outResult = NkNetResult::NK_NetResult_OK;
 			} else if (refused) {
-				outResult = NkNetResult::NK_NET_CONNECTION_REFUSED;
+				outResult = NkNetResult::NK_NetResult_Connection_Refused;
 			}
 			return true;
 		}
@@ -1162,15 +1162,15 @@ namespace nkentseu {
 #else
 
 		NkNetResult NkSocket::OpenListener(const NkAddress &, uint32) noexcept {
-			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return NkNetResult::NK_NetResult_Platform_Unsupported;
 		}
 
 		NkNetResult NkSocket::OpenConnection(const NkAddress &) noexcept {
-			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return NkNetResult::NK_NetResult_Platform_Unsupported;
 		}
 
 		bool NkSocket::ConnectionSettled(NkNetResult &outResult) noexcept {
-			outResult = NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			outResult = NkNetResult::NK_NetResult_Platform_Unsupported;
 			return true;
 		}
 
@@ -1208,20 +1208,20 @@ namespace nkentseu {
 
 			if (result != 0) {
 				NK_NET_LOG_ERROR("WSAStartup failed: code {0}", result);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			// Vérification de la version Winsock demandée
 			if (LOBYTE(wsaData.wVersion) != 2 || HIBYTE(wsaData.wVersion) != 2) {
 				NK_NET_LOG_ERROR("Winsock 2.2 not supported");
 				::WSACleanup();
-				return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+				return NkNetResult::NK_NetResult_Platform_Unsupported;
 			}
 
 #endif // NKENTSEU_PLATFORM_WINDOWS
 
 			// POSIX et Emscripten : pas d'initialisation requise
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkSocket::PlatformShutdown() noexcept {
@@ -1238,7 +1238,7 @@ namespace nkentseu {
 									 NkVector<uint32> &outReady) noexcept {
 			// Validation des paramètres
 			if (socketsToWatch.Empty()) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_PLATFORM_POSIX)
@@ -1271,7 +1271,7 @@ namespace nkentseu {
 			}
 
 			if (handleMap.IsEmpty()) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Configuration du timeout
@@ -1302,12 +1302,12 @@ namespace nkentseu {
 			if (result < 0) {
 				const int errorCode = NkGetLastSocketError();
 				NK_NET_LOG_ERROR("select() failed: code {0}", errorCode);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 
 			if (result == 0) {
 				// Timeout écoulé sans activité
-				return NkNetResult::NK_NET_TIMEOUT;
+				return NkNetResult::NK_NetResult_Timeout;
 			}
 
 			// Collecte des sockets prêts
@@ -1320,7 +1320,7 @@ namespace nkentseu {
 				}
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 
 #else
 
@@ -1331,7 +1331,7 @@ namespace nkentseu {
 				// TODO : Implémenter détection d'activité Emscripten-specific
 				// Pour l'instant, retourner vide
 			}
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 
 #endif // Plateforme
 		}

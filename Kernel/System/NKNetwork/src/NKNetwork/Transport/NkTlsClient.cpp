@@ -106,7 +106,7 @@ namespace nkentseu {
 
 			/// Envoie tout (la socket est bloquante).
 			inline bool SendAll(NkSocket &s, const void *d, uint32 n) noexcept {
-				return n == 0 || s.Send(d, n) == NkNetResult::NK_NET_OK;
+				return n == 0 || s.Send(d, n) == NkNetResult::NK_NetResult_OK;
 			}
 		} // namespace
 
@@ -120,17 +120,17 @@ namespace nkentseu {
 			// que HandshakeStep le partage ; ici chaque lecture attend `timeoutMs` comme avant, et un silence finit en refus.
 			const NkNetResult r = Begin(socket, host, pinnedDer && pinnedSize > 0);
 			bool finished = false;
-			return r != NkNetResult::NK_NET_OK ? r : Advance(socket, host, pinnedDer, pinnedSize, timeoutMs, false, finished);
+			return r != NkNetResult::NK_NetResult_OK ? r : Advance(socket, host, pinnedDer, pinnedSize, timeoutMs, false, finished);
 		}
 
 		NkNetResult NkTlsClient::HandshakeStep(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
 											   bool &done) noexcept {
 			done = mOpen && mSocket == &socket;
 			if (done)
-				return NkNetResult::NK_NET_OK;
+				return NkNetResult::NK_NetResult_OK;
 			if (!mCredOk || mSocket != &socket) { // le premier appel
 				const NkNetResult r = Begin(socket, host, pinnedDer && pinnedSize > 0);
-				if (r != NkNetResult::NK_NET_OK)
+				if (r != NkNetResult::NK_NetResult_OK)
 					return r;
 			}
 			return Advance(socket, host, pinnedDer, pinnedSize, 0, true, done);
@@ -157,10 +157,10 @@ namespace nkentseu {
 											&sc, nullptr, nullptr, Cred(mCred), &ts);
 			if (st != SEC_E_OK) {
 				Fail("TLS : Schannel refuse les identifiants du client", (int32)st, false);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 			mCredOk = true;
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkTlsClient::Advance(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
@@ -187,22 +187,22 @@ namespace nkentseu {
 					NkSocket *tab[1] = {&socket};
 					NkVector<uint32> ready;
 					const NkNetResult sel = NkSocket::Select(NkSpan<NkSocket *>(tab, 1), waitMs, ready);
-					// (nkora-enligne-18) Select rend NK_NET_TIMEOUT quand rien n'est pret (NkSocket.cpp) ; 17 n'attendait que
+					// (nkora-enligne-18) Select rend NK_NetResult_Timeout quand rien n'est pret (NkSocket.cpp) ; 17 n'attendait que
 					// « OK et vide », et le premier pas tombait en « le serveur ne repond pas ». Avant :
-					// if (etapes && sel == NkNetResult::NK_NET_OK && prets.Empty())
-					if (steps && (sel == NkNetResult::NK_NET_TIMEOUT || (sel == NkNetResult::NK_NET_OK && ready.Empty())))
-						return NkNetResult::NK_NET_OK; // par etapes : rien encore, l'appelant rappellera
-					if (sel != NkNetResult::NK_NET_OK || ready.Empty()) {
+					// if (etapes && sel == NkNetResult::NK_NetResult_OK && prets.Empty())
+					if (steps && (sel == NkNetResult::NK_NetResult_Timeout || (sel == NkNetResult::NK_NetResult_OK && ready.Empty())))
+						return NkNetResult::NK_NetResult_OK; // par etapes : rien encore, l'appelant rappellera
+					if (sel != NkNetResult::NK_NetResult_OK || ready.Empty()) {
 						Fail("TLS : poignee de main, le serveur ne repond pas", 0, false);
 						Close();
-						return NkNetResult::NK_NET_TIMEOUT;
+						return NkNetResult::NK_NetResult_Timeout;
 					}
 					uint8 b[16384];
 					uint32 read = 0;
-					if (socket.Recv(b, sizeof(b), read) != NkNetResult::NK_NET_OK || read == 0) {
+					if (socket.Recv(b, sizeof(b), read) != NkNetResult::NK_NetResult_OK || read == 0) {
 						Fail("TLS : poignee de main, le serveur a ferme la connexion", 0, false);
 						Close();
-						return NkNetResult::NK_NET_NOT_CONNECTED;
+						return NkNetResult::NK_NetResult_Not_Connected;
 					}
 					for (uint32 i = 0; i < read; ++i)
 						in.PushBack(b[i]);
@@ -230,7 +230,7 @@ namespace nkentseu {
 					if (!ok) {
 						Fail("TLS : poignee de main, envoi impossible", 0, false);
 						Close();
-						return NkNetResult::NK_NET_SOCKET_ERROR;
+						return NkNetResult::NK_NetResult_Socket_Error;
 					}
 				}
 				if (st == SEC_E_INCOMPLETE_MESSAGE || (st == SEC_I_CONTINUE_NEEDED && in.Empty()) ||
@@ -268,12 +268,12 @@ namespace nkentseu {
 												  : "TLS : poignee de main refusee";
 				Fail(why, (int32)st, cert);
 				Close();
-				return cert ? NkNetResult::NK_NET_AUTH_FAILED : NkNetResult::NK_NET_SOCKET_ERROR;
+				return cert ? NkNetResult::NK_NetResult_Auth_Failed : NkNetResult::NK_NetResult_Socket_Error;
 			}
 			if (!opened) { // avant le 23/12 : if (st != SEC_E_OK) ; un tour rate a la lecture laissait st a OK
 				Fail("TLS : poignee de main sans fin", (int32)st, false);
 				Close();
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 			// L'epingle : le certificat recu doit etre EXACTEMENT celui attendu (bancs : un certificat de test).
 			if (pin) {
@@ -287,7 +287,7 @@ namespace nkentseu {
 				if (!equal && !mutationPinIgnored) {
 					Fail("TLS : certificat du serveur refuse (ce n'est pas le certificat epingle)", 0, true);
 					Close();
-					return NkNetResult::NK_NET_AUTH_FAILED;
+					return NkNetResult::NK_NetResult_Auth_Failed;
 				}
 			}
 			SecPkgContext_StreamSizes sizes = {};
@@ -295,17 +295,17 @@ namespace nkentseu {
 			if (st != SEC_E_OK) {
 				Fail("TLS : tailles d'enregistrement illisibles", (int32)st, false);
 				Close();
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
 			mHeader = sizes.cbHeader, mTrailer = sizes.cbTrailer, mMaxMessage = sizes.cbMaximumMessage;
 			mOpen = true;
 			finished = true;
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkTlsClient::Send(const void *data, uint32 size) noexcept {
 			if (!mOpen || !mSocket)
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			const uint8 *d = static_cast<const uint8 *>(data);
 			NkVector<uint8> packet;
 			for (uint32 done = 0; done < size;) {
@@ -322,13 +322,13 @@ namespace nkentseu {
 				const SECURITY_STATUS st = ::EncryptMessage(Ctx(mCtx), 0, &desc, 0);
 				if (st != SEC_E_OK) {
 					Fail("TLS : chiffrement impossible", (int32)st, false);
-					return NkNetResult::NK_NET_SOCKET_ERROR;
+					return NkNetResult::NK_NetResult_Socket_Error;
 				}
 				if (!SendAll(*mSocket, packet.Data(), b[0].cbBuffer + b[1].cbBuffer + b[2].cbBuffer))
-					return NkNetResult::NK_NET_SOCKET_ERROR;
+					return NkNetResult::NK_NetResult_Socket_Error;
 				done += n;
 			}
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		namespace {
@@ -349,7 +349,7 @@ namespace nkentseu {
 		NkNetResult NkTlsClient::Recv(void *buffer, uint32 capacity, uint32 &outSize) noexcept {
 			outSize = 0;
 			if (!mOpen || !mSocket)
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			uint8 *dst = static_cast<uint8 *>(buffer);
 			auto rendre = [&]() {
 				const usize available = mPlain.Size() - mPlainPos;
@@ -364,19 +364,19 @@ namespace nkentseu {
 			};
 			if (mPlainPos < mPlain.Size()) {
 				rendre();
-				return NkNetResult::NK_NET_OK;
+				return NkNetResult::NK_NetResult_OK;
 			}
 			bool socketRead = false; // UNE lecture de la socket au plus par appel : l'appelant l'a vue prete
 			for (int32 turns = 0; turns < 8; ++turns) {
 				if (!WholeRecord(mIn)) {
 					if (socketRead)
-						return NkNetResult::NK_NET_OK; // pas encore entier : rappeler quand la socket sera prete
+						return NkNetResult::NK_NetResult_OK; // pas encore entier : rappeler quand la socket sera prete
 					socketRead = true;
 					uint8 b[16384];
 					uint32 read = 0;
 					const NkNetResult r = mSocket->Recv(b, sizeof(b), read);
-					if (r != NkNetResult::NK_NET_OK || read == 0)
-						return r == NkNetResult::NK_NET_OK ? NkNetResult::NK_NET_NOT_CONNECTED : r;
+					if (r != NkNetResult::NK_NetResult_OK || read == 0)
+						return r == NkNetResult::NK_NetResult_OK ? NkNetResult::NK_NetResult_Not_Connected : r;
 					for (uint32 i = 0; i < read; ++i)
 						mIn.PushBack(b[i]);
 					continue;
@@ -387,16 +387,16 @@ namespace nkentseu {
 				SecBufferDesc desc = {SECBUFFER_VERSION, 4, b};
 				const SECURITY_STATUS st = ::DecryptMessage(Ctx(mCtx), &desc, 0, nullptr);
 				if (st == SEC_E_INCOMPLETE_MESSAGE)
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				if (st == SEC_I_CONTEXT_EXPIRED) { // close_notify du serveur
 					mIn.Clear();
-					return NkNetResult::NK_NET_NOT_CONNECTED;
+					return NkNetResult::NK_NetResult_Not_Connected;
 				}
 				if (st != SEC_E_OK) {
 					Fail(st == SEC_I_RENEGOTIATE ? "TLS : le serveur demande une renegociation (non prise en charge)"
 												 : "TLS : dechiffrement impossible",
 						 (int32)st, false);
-					return NkNetResult::NK_NET_SOCKET_ERROR;
+					return NkNetResult::NK_NetResult_Socket_Error;
 				}
 				NkVector<uint8> rest;
 				for (int32 i = 1; i < 4; ++i) {
@@ -410,10 +410,10 @@ namespace nkentseu {
 				mIn = rest;
 				if (mPlainPos < mPlain.Size()) {
 					rendre();
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				}
 			}
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkTlsClient::Close() noexcept {
@@ -477,9 +477,9 @@ namespace nkentseu {
 				uint32 partis = 0;
 				const uint32 n = taille > 65536u ? 65536u : static_cast<uint32>(taille);
 				const NkNetResult r = e.socket->SendSome(octets, n, partis);
-				if (r == NkNetResult::NK_NET_BUFFER_FULL || (r == NkNetResult::NK_NET_OK && partis == 0))
+				if (r == NkNetResult::NK_NetResult_Buffer_Full || (r == NkNetResult::NK_NetResult_OK && partis == 0))
 					return MBEDTLS_ERR_SSL_WANT_WRITE;
-				return r == NkNetResult::NK_NET_OK ? static_cast<int>(partis) : MBEDTLS_ERR_NET_SEND_FAILED;
+				return r == NkNetResult::NK_NetResult_OK ? static_cast<int>(partis) : MBEDTLS_ERR_NET_SEND_FAILED;
 			}
 
 			int RecevoirMbed(void *ctx, unsigned char *octets, size_t taille) {
@@ -492,19 +492,19 @@ namespace nkentseu {
 					NkSocket *tab[1] = {e.socket};
 					NkVector<uint32> ready;
 					const NkNetResult sel = NkSocket::Select(NkSpan<NkSocket *>(tab, 1), e.waitMs, ready);
-					// (nkora-enligne-18) rien de pret = NK_NET_TIMEOUT (NkSocket.cpp), comme sous Windows. Avant :
-					// if (e.parEtapes && sel == NkNetResult::NK_NET_OK && prets.Empty())
-					if (e.parEtapes && (sel == NkNetResult::NK_NET_TIMEOUT || (sel == NkNetResult::NK_NET_OK && ready.Empty())))
+					// (nkora-enligne-18) rien de pret = NK_NetResult_Timeout (NkSocket.cpp), comme sous Windows. Avant :
+					// if (e.parEtapes && sel == NkNetResult::NK_NetResult_OK && prets.Empty())
+					if (e.parEtapes && (sel == NkNetResult::NK_NetResult_Timeout || (sel == NkNetResult::NK_NetResult_OK && ready.Empty())))
 						return MBEDTLS_ERR_SSL_WANT_READ; // (nkora-enligne-17) par etapes : rien encore, on rendra la main
-					if (sel != NkNetResult::NK_NET_OK || ready.Empty())
+					if (sel != NkNetResult::NK_NetResult_OK || ready.Empty())
 						return MBEDTLS_ERR_SSL_TIMEOUT;
 				}
 				uint32 read = 0;
 				const uint32 n = taille > 16384u ? 16384u : static_cast<uint32>(taille);
 				const NkNetResult r = e.socket->Recv(octets, n, read);
-				if (r == NkNetResult::NK_NET_NOT_CONNECTED)
+				if (r == NkNetResult::NK_NetResult_Not_Connected)
 					return 0; // fermeture ordonnee du serveur : mbed-TLS en fait MBEDTLS_ERR_SSL_CONN_EOF
-				if (r != NkNetResult::NK_NET_OK)
+				if (r != NkNetResult::NK_NetResult_OK)
 					return MBEDTLS_ERR_NET_RECV_FAILED;
 				return read == 0 ? MBEDTLS_ERR_SSL_WANT_READ : static_cast<int>(read);
 			}
@@ -536,7 +536,7 @@ namespace nkentseu {
 										   uint32 timeoutMs) noexcept {
 			// (nkora-enligne-17, 23/12/2026) Comme sous Windows : le meme code qu'avant, coupe en Commencer et Avancer.
 			const NkNetResult r = Commencer(socket, host, pinnedDer && pinnedSize > 0);
-			if (r != NkNetResult::NK_NET_OK)
+			if (r != NkNetResult::NK_NetResult_OK)
 				return r;
 			Mbed(mMbed)->waitMs = timeoutMs;
 			bool finished = false;
@@ -547,10 +547,10 @@ namespace nkentseu {
 											   bool &done) noexcept {
 			done = mOpen && mSocket == &socket;
 			if (done)
-				return NkNetResult::NK_NET_OK;
+				return NkNetResult::NK_NetResult_OK;
 			if (!mMbed || mSocket != &socket) { // le premier appel
 				const NkNetResult r = Commencer(socket, host, pinnedDer && pinnedSize > 0);
-				if (r != NkNetResult::NK_NET_OK)
+				if (r != NkNetResult::NK_NetResult_OK)
 					return r;
 			}
 			Mbed(mMbed)->waitMs = 0;
@@ -569,7 +569,7 @@ namespace nkentseu {
 				return r;
 			};
 			if (psa_crypto_init() != PSA_SUCCESS)
-				return rater("TLS : la cryptographie (PSA) de mbed-TLS ne demarre pas", 0, false, NkNetResult::NK_NET_SOCKET_ERROR);
+				return rater("TLS : la cryptographie (PSA) de mbed-TLS ne demarre pas", 0, false, NkNetResult::NK_NetResult_Socket_Error);
 			NkEtatMbed *e = new NkEtatMbed();
 			mMbed = e;
 			e->socket = &socket;
@@ -583,11 +583,11 @@ namespace nkentseu {
 			int ret = mbedtls_ctr_drbg_seed(&e->alea, mbedtls_entropy_func, &e->entropie,
 											reinterpret_cast<const unsigned char *>(perso), 11);
 			if (ret != 0)
-				return rater("TLS : le systeme ne donne pas d'alea a mbed-TLS", ret, false, NkNetResult::NK_NET_SOCKET_ERROR);
+				return rater("TLS : le systeme ne donne pas d'alea a mbed-TLS", ret, false, NkNetResult::NK_NetResult_Socket_Error);
 			ret = mbedtls_ssl_config_defaults(&e->conf, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM,
 											  MBEDTLS_SSL_PRESET_DEFAULT);
 			if (ret != 0)
-				return rater("TLS : configuration de mbed-TLS refusee", ret, false, NkNetResult::NK_NET_SOCKET_ERROR);
+				return rater("TLS : configuration de mbed-TLS refusee", ret, false, NkNetResult::NK_NetResult_Socket_Error);
 			mbedtls_ssl_conf_rng(&e->conf, mbedtls_ctr_drbg_random, &e->alea);
 			// (23/12/2026, nkora-enligne-19) AUCUN ALPN, VOULU : un 443 partagé avec un site en http2 fait proposer h2 par nginx à tous ;
 			// sans liste du client, il reste en HTTP/1.1, le seul où il fait du websocket (nginx 1.24). Ne pas ajouter « h2 » ici.
@@ -597,7 +597,7 @@ namespace nkentseu {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				static const char *kAlpnH2[] = {"h2", "http/1.1", nullptr};
 				if (m != nullptr && NkString(m) == NkString("tls-alpn-h2") && mbedtls_ssl_conf_alpn_protocols(&e->conf, kAlpnH2) != 0)
-					return rater("TLS : liste ALPN refusee", 0, false, NkNetResult::NK_NET_SOCKET_ERROR);
+					return rater("TLS : liste ALPN refusee", 0, false, NkNetResult::NK_NetResult_Socket_Error);
 			}
 #endif
 			if (pin || mutationNoVerification) {
@@ -606,7 +606,7 @@ namespace nkentseu {
 			} else {
 				if (!ChargerAutorites(e->autorites))
 					return rater("TLS : aucune autorite de confiance trouvee sur ce systeme", 0, true,
-								 NkNetResult::NK_NET_AUTH_FAILED);
+								 NkNetResult::NK_NetResult_Auth_Failed);
 				mbedtls_ssl_conf_ca_chain(&e->conf, &e->autorites, nullptr);
 				mbedtls_ssl_conf_authmode(&e->conf, MBEDTLS_SSL_VERIFY_REQUIRED);
 			}
@@ -614,9 +614,9 @@ namespace nkentseu {
 			if (ret == 0 && host && host[0])
 				ret = mbedtls_ssl_set_hostname(&e->ssl, host); // le nom attendu, et le SNI
 			if (ret != 0)
-				return rater("TLS : contexte de mbed-TLS refuse", ret, false, NkNetResult::NK_NET_SOCKET_ERROR);
+				return rater("TLS : contexte de mbed-TLS refuse", ret, false, NkNetResult::NK_NetResult_Socket_Error);
 			mbedtls_ssl_set_bio(&e->ssl, e, EnvoyerMbed, RecevoirMbed, nullptr);
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkTlsClient::Advance(NkSocket &socket, const char *host, const uint8 *pinnedDer, usize pinnedSize,
@@ -636,16 +636,16 @@ namespace nkentseu {
 			while ((ret = mbedtls_ssl_handshake(&e->ssl)) != 0) {
 				const bool attendre = ret == MBEDTLS_ERR_SSL_WANT_READ || ret == MBEDTLS_ERR_SSL_WANT_WRITE;
 				if (attendre && steps)
-					return NkNetResult::NK_NET_OK; // (nkora-enligne-17) par etapes : rien encore, l'appelant rappellera
+					return NkNetResult::NK_NetResult_OK; // (nkora-enligne-17) par etapes : rien encore, l'appelant rappellera
 				if (attendre && depuis.Elapsed().ToMilliseconds() < static_cast<float64>(waitMs)) {
 					NkChrono::SleepMilliseconds(1);
 					continue;
 				}
 				if (attendre || ret == MBEDTLS_ERR_SSL_TIMEOUT)
-					return rater("TLS : poignee de main, le serveur ne repond pas", ret, false, NkNetResult::NK_NET_TIMEOUT);
+					return rater("TLS : poignee de main, le serveur ne repond pas", ret, false, NkNetResult::NK_NetResult_Timeout);
 				if (ret == MBEDTLS_ERR_SSL_CONN_EOF)
 					return rater("TLS : poignee de main, le serveur a ferme la connexion", ret, false,
-								 NkNetResult::NK_NET_NOT_CONNECTED);
+								 NkNetResult::NK_NetResult_Not_Connected);
 				if (ret == MBEDTLS_ERR_X509_CERT_VERIFY_FAILED) {
 					// le refus, nomme, avec les memes mots que sous Windows
 					const uint32 drapeaux = mbedtls_ssl_get_verify_result(&e->ssl);
@@ -654,9 +654,9 @@ namespace nkentseu {
 						: (drapeaux & MBEDTLS_X509_BADCERT_CN_MISMATCH) ? "TLS : certificat du serveur refuse (pas ce nom d'hote)"
 						: (drapeaux & MBEDTLS_X509_BADCERT_EXPIRED)		? "TLS : certificat du serveur refuse (expire)"
 																		: "TLS : certificat du serveur refuse";
-					return rater(why, ret, true, NkNetResult::NK_NET_AUTH_FAILED);
+					return rater(why, ret, true, NkNetResult::NK_NetResult_Auth_Failed);
 				}
-				return rater("TLS : poignee de main refusee", ret, false, NkNetResult::NK_NET_SOCKET_ERROR);
+				return rater("TLS : poignee de main refusee", ret, false, NkNetResult::NK_NetResult_Socket_Error);
 			}
 			// L'epingle : le certificat recu doit etre EXACTEMENT celui attendu (bancs : un certificat de test).
 			if (pin) {
@@ -666,17 +666,17 @@ namespace nkentseu {
 					equal = c->raw.p[i] == pinnedDer[i];
 				if (!equal && !mutationPinIgnored)
 					return rater("TLS : certificat du serveur refuse (ce n'est pas le certificat epingle)", 0, true,
-								 NkNetResult::NK_NET_AUTH_FAILED);
+								 NkNetResult::NK_NetResult_Auth_Failed);
 			}
 			e->enDonnees = true;
 			mOpen = true;
 			finished = true;
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkTlsClient::Send(const void *data, uint32 size) noexcept {
 			if (!mOpen || !mMbed)
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			NkEtatMbed &e = *Mbed(mMbed);
 			e.lectureFaite = true; // ecrire ne lit pas la socket
 			const uint8 *d = static_cast<const uint8 *>(data);
@@ -692,9 +692,9 @@ namespace nkentseu {
 					continue;
 				}
 				Fail("TLS : chiffrement ou envoi impossible", -ret, false);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		bool NkTlsClient::Pending() const noexcept {
@@ -706,27 +706,27 @@ namespace nkentseu {
 		NkNetResult NkTlsClient::Recv(void *buffer, uint32 capacity, uint32 &outSize) noexcept {
 			outSize = 0;
 			if (!mOpen || !mMbed)
-				return NkNetResult::NK_NET_NOT_CONNECTED;
+				return NkNetResult::NK_NetResult_Not_Connected;
 			NkEtatMbed &e = *Mbed(mMbed);
 			e.lectureFaite = false;
 			for (int32 turns = 0; turns < 8; ++turns) {
 				const int ret = mbedtls_ssl_read(&e.ssl, static_cast<unsigned char *>(buffer), capacity);
 				if (ret > 0) {
 					outSize = static_cast<uint32>(ret);
-					return NkNetResult::NK_NET_OK;
+					return NkNetResult::NK_NetResult_OK;
 				}
 				if (ret == 0 || ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY || ret == MBEDTLS_ERR_SSL_CONN_EOF)
-					return NkNetResult::NK_NET_NOT_CONNECTED; // le serveur a ferme
+					return NkNetResult::NK_NetResult_Not_Connected; // le serveur a ferme
 				if (ret == MBEDTLS_ERR_SSL_WANT_READ || ret == MBEDTLS_ERR_SSL_WANT_WRITE)
-					return NkNetResult::NK_NET_OK; // un enregistrement pas encore entier : rappeler
+					return NkNetResult::NK_NetResult_OK; // un enregistrement pas encore entier : rappeler
 #if defined(MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET)
 				if (ret == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET)
 					continue; // TLS 1.3 : un billet de session du serveur, pas des donnees
 #endif
 				Fail("TLS : dechiffrement impossible", -ret, false);
-				return NkNetResult::NK_NET_SOCKET_ERROR;
+				return NkNetResult::NK_NetResult_Socket_Error;
 			}
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		void NkTlsClient::Close() noexcept {
@@ -758,22 +758,22 @@ namespace nkentseu {
 
 		NkNetResult NkTlsClient::Handshake(NkSocket &, const char *, const uint8 *, usize, uint32) noexcept {
 			Fail("TLS : disponible sous Windows seulement pour l'instant (Schannel)", 0, false);
-			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return NkNetResult::NK_NetResult_Platform_Unsupported;
 		}
 
 		NkNetResult NkTlsClient::HandshakeStep(NkSocket &, const char *, const uint8 *, usize, bool &done) noexcept {
 			done = false; // (nkora-enligne-17) le meme refus que Handshake
 			Fail("TLS : disponible sous Windows seulement pour l'instant (Schannel)", 0, false);
-			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return NkNetResult::NK_NetResult_Platform_Unsupported;
 		}
 
 		NkNetResult NkTlsClient::Send(const void *, uint32) noexcept {
-			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return NkNetResult::NK_NetResult_Platform_Unsupported;
 		}
 
 		NkNetResult NkTlsClient::Recv(void *, uint32, uint32 &outSize) noexcept {
 			outSize = 0;
-			return NkNetResult::NK_NET_PLATFORM_UNSUPPORTED;
+			return NkNetResult::NK_NetResult_Platform_Unsupported;
 		}
 
 		bool NkTlsClient::Pending() const noexcept {

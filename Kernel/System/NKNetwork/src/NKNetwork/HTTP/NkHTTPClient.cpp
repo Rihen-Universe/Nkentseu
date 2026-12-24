@@ -138,17 +138,17 @@ namespace {
 	// =====================================================================
 	const char *MethodToString(NkHTTPMethod method) noexcept {
 		switch (method) {
-			case NkHTTPMethod::NK_HTTP_GET:
+			case NkHTTPMethod::NK_HTTPMethod_Get:
 				return "GET";
-			case NkHTTPMethod::NK_HTTP_POST:
+			case NkHTTPMethod::NK_HTTPMethod_Post:
 				return "POST";
-			case NkHTTPMethod::NK_HTTP_PUT:
+			case NkHTTPMethod::NK_HTTPMethod_Put:
 				return "PUT";
-			case NkHTTPMethod::NK_HTTP_PATCH:
+			case NkHTTPMethod::NK_HTTPMethod_Patch:
 				return "PATCH";
-			case NkHTTPMethod::NK_HTTP_DELETE:
+			case NkHTTPMethod::NK_HTTPMethod_Delete:
 				return "DELETE";
-			case NkHTTPMethod::NK_HTTP_HEAD:
+			case NkHTTPMethod::NK_HTTPMethod_Head:
 				return "HEAD";
 			default:
 				return "GET";
@@ -282,7 +282,7 @@ namespace {
 		//    processus, et un compteur de liberation partage entre appelants
 		//    couperait le reseau du premier qui finit sous les pieds des autres.
 		static const bool stackStarted =
-			(nkentseu::net::NkSocket::PlatformInit() == nkentseu::net::NkNetResult::NK_NET_OK);
+			(nkentseu::net::NkSocket::PlatformInit() == nkentseu::net::NkNetResult::NK_NetResult_OK);
 		if (!stackStarted)
 			return kInvalidSocket; // le message du dessus dira lequel des deux
 		
@@ -890,7 +890,7 @@ namespace nkentseu {
 
 			NkHTTPRequest req;
 			req.url = url;
-			req.method = NkHTTPMethod::NK_HTTP_GET;
+			req.method = NkHTTPMethod::NK_HTTPMethod_Get;
 			req.timeoutMs = mConfig.defaultTimeoutMs;
 			return Send(req);
 		}
@@ -904,7 +904,7 @@ namespace nkentseu {
 
 			NkHTTPRequest req;
 			req.url = url;
-			req.method = NkHTTPMethod::NK_HTTP_POST;
+			req.method = NkHTTPMethod::NK_HTTPMethod_Post;
 			req.SetJSON(json);
 			req.timeoutMs = mConfig.defaultTimeoutMs;
 			return Send(req);
@@ -1016,7 +1016,7 @@ namespace nkentseu {
 
 			NkHTTPRequest req;
 			req.url = url;
-			req.method = NkHTTPMethod::NK_HTTP_GET;
+			req.method = NkHTTPMethod::NK_HTTPMethod_Get;
 			req.timeoutMs = mConfig.defaultTimeoutMs * 10; // Timeout plus long pour downloads
 
 			// Wrapper callback pour gestion de progression
@@ -1714,7 +1714,7 @@ namespace nkentseu {
 
 			NkHTTPRequest req;
 			req.url = mBaseUrl + "/submit";
-			req.method = NkHTTPMethod::NK_HTTP_POST;
+			req.method = NkHTTPMethod::NK_HTTPMethod_Post;
 
 			// Construction du JSON
 			NkString json;
@@ -1742,7 +1742,7 @@ namespace nkentseu {
 
 			NkHTTPRequest req;
 			req.url = mBaseUrl + "/top?count=" + NkString::Format("%u", count);
-			req.method = NkHTTPMethod::NK_HTTP_GET;
+			req.method = NkHTTPMethod::NK_HTTPMethod_Get;
 
 			(void)mHttp.SendAsync(req, [cb](const NkHTTPResponse &resp) { // identifiant : voir SubmitScore
 				NkVector<NkLeaderboardEntry> entries;
@@ -1763,7 +1763,7 @@ namespace nkentseu {
 
 			NkHTTPRequest req;
 			req.url = mBaseUrl + "/player?name=" + NkHTTPClient::URLEncode(playerName);
-			req.method = NkHTTPMethod::NK_HTTP_GET;
+			req.method = NkHTTPMethod::NK_HTTPMethod_Get;
 
 			(void)mHttp.SendAsync(req, [cb](const NkHTTPResponse &resp) { // identifiant : voir SubmitScore
 				uint32 rank = 0;

@@ -203,19 +203,19 @@ TEST_CASE(NKNetworkReturns, Q6_InvalidParametersStayAligned) {
 }
 
 // (s1) SendSome (21/10/2026) : sur un socket NON BLOQUANT dont le pair ne lit pas, les envois finissent par
-// rendre NK_NET_BUFFER_FULL sans bloquer ; chaque NK_NET_OK dit combien d'octets sont partis ; le pair, quand
+// rendre NK_NetResult_Buffer_Full sans bloquer ; chaque NK_NetResult_OK dit combien d'octets sont partis ; le pair, quand
 // il lit, recoit EXACTEMENT ces octets, dans l'ordre (aucun perdu, aucun en trop). Tout sur 127.0.0.1.
 TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 	(void)NkSocket::PlatformInit();
 	const uint16 port = 47911;
 	NkSocket listen, client, serveur;
-	ASSERT_TRUE(listen.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_TCP) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(listen.Listen(1) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(client.Create(NkAddress::Any(0), NkSocket::Type::NK_TCP) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(client.Connect(NkAddress(127, 0, 0, 1, port)) == NkNetResult::NK_NET_OK);
+	ASSERT_TRUE(listen.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(listen.Listen(1) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(client.Create(NkAddress::Any(0), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(client.Connect(NkAddress(127, 0, 0, 1, port)) == NkNetResult::NK_NetResult_OK);
 	NkAddress de;
-	ASSERT_TRUE(listen.Accept(serveur, de) == NkNetResult::NK_NET_OK);
-	ASSERT_TRUE(client.SetNonBlocking(true) == NkNetResult::NK_NET_OK);
+	ASSERT_TRUE(listen.Accept(serveur, de) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(client.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
 
 	// Remplir : des blocs de 64 Ko numerotes octet par octet (octet k = k % 251), jusqu'au refus.
 	static uint8 block[65536];
@@ -226,12 +226,12 @@ TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 			block[i] = static_cast<uint8>((sent + i) % 251u);
 		uint32 gone = 0;
 		const NkNetResult r = client.SendSome(block, sizeof(block), gone);
-		if (r == NkNetResult::NK_NET_BUFFER_FULL) {
+		if (r == NkNetResult::NK_NetResult_Buffer_Full) {
 			ASSERT_EQUAL(0u, gone);
 			++full;
 			continue;
 		}
-		ASSERT_TRUE(r == NkNetResult::NK_NET_OK);
+		ASSERT_TRUE(r == NkNetResult::NK_NetResult_OK);
 		ASSERT_TRUE(gone > 0u && gone <= sizeof(block));
 		if (gone < sizeof(block))
 			++partial;
@@ -242,18 +242,18 @@ TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 
 	// Lire tout ce qui est parti, et verifier la suite des octets. Lecture non bloquante : si l'envoi a
 	// annonce plus qu'il n'a envoye, la lecture s'arrete (500 ms sans rien) au lieu d'attendre toujours.
-	ASSERT_TRUE(serveur.SetNonBlocking(true) == NkNetResult::NK_NET_OK);
+	ASSERT_TRUE(serveur.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
 	static uint8 read[65536];
 	uint64 received = 0;
 	bool validSuite = true;
 	for (uint32 turn = 0; turn < 1000000u && received < sent; ++turn) {
 		uint32 n = 0;
-		if (serveur.Recv(read, sizeof(read), n) != NkNetResult::NK_NET_OK)
+		if (serveur.Recv(read, sizeof(read), n) != NkNetResult::NK_NetResult_OK)
 			break;
 		if (n == 0u) {
 			NkSocket *tab[1] = {&serveur};
 			NkVector<uint32> ready;
-			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, ready) != NkNetResult::NK_NET_OK || ready.Empty())
+			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, ready) != NkNetResult::NK_NetResult_OK || ready.Empty())
 				break; // plus rien ne vient
 			continue;
 		}
