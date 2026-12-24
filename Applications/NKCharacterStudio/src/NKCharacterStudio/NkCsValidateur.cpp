@@ -969,21 +969,34 @@ namespace nkentseu {
 				{"torsion_jambe_90", "foot.L", 4, 90.0},
 				{"torsion_cou_80", "head", 3, 80.0},
 				{"zero_0", "foot.L", 4, 0.0},
+				// (24/12, nkcharacter-modele-16, criteres_torsion_bras_m16.json) la main tourne autour de l'axe de l'AVANT-BRAS
+				// (axe 4 : lowerarm02 par la tete de wrist) : une pronation. L'axe propre de la main (axe 3 de zones2) fait
+				// 12 a 14 deg avec l'avant-bras. Ajoutee APRES les trois poses du lot -17 : leurs sorties ne bougent pas.
+				{"torsion_avantbras_80", "wrist.L", 4, 80.0},
 			};
 
 			/// (24/12, lot -17) LES LIENS DE TORSION du studio (la semantique de twistSource de NkArmature) : l'os de torsion
 			/// `os` recoit la part CUMULEE `fraction` x `facteur` de la torsion de `source` (facteur : la fraction lue par
 			/// NK_CS_RIG_TORSION_JAMBE_F ou _COU_F ; 0 jambe, 1 cou).
+			/// (24/12, nkcharacter-modele-16) groupe 2, l'avant-bras : lowerarm02 (la moitie basse de l'avant-bras) recoit la
+			/// fraction NK_CS_RIG_TORSION_AVANTBRAS_F (0,5 par defaut) de la torsion de la main ; lowerarm01 (le coude) n'en
+			/// recoit rien. Raison : torsion_avantbras_80 de zones2, St 0,766 = cos 40 deg sur 7 corps sur 7 (papillote).
 			struct LienTorsion {
 					const char *os;
 					const char *source;
 					float64 part; ///< la part de la fraction du groupe (1 : toute la fraction)
-					int32 groupe; ///< 0 : la jambe (fraction 0,5 par defaut), 1 : le cou (0,5)
+					int32 groupe; ///< 0 : la jambe (fraction 0,5 par defaut), 1 : le cou (0,5), 2 : l'avant-bras (0,5)
+					int32 coude; ///< 1 : lien du coude (lowerarm01), coupe par NK_CS_RIG_TORSION_AVANTBRAS_COUDE=0
 			};
+			// (24/12, addendum_avb1 de criteres_torsion_bras_m16.json) lowerarm01 recoit aussi la torsion de la main, part 1/2
+			// (la regle du cou : parts cumulees lineaires le long de la chaine). Raison mesuree : pres du poignet, les sommets
+			// pesent encore 30 % sur lowerarm01 ; avec lowerarm02 seul lie, ils melangent 0, 40 et 80 deg (St 0,847).
 			const LienTorsion kLiensTorsion[] = {
-				{"lowerleg02.L", "foot.L", 1.0, 0},		 {"lowerleg02.R", "foot.R", 1.0, 0},
-				{"neck01", "head", 1.0 / 3.0, 1},		 {"neck02", "head", 2.0 / 3.0, 1},
-				{"neck03", "head", 1.0, 1},
+				{"lowerleg02.L", "foot.L", 1.0, 0, 0},	 {"lowerleg02.R", "foot.R", 1.0, 0, 0},
+				{"neck01", "head", 1.0 / 3.0, 1, 0},	 {"neck02", "head", 2.0 / 3.0, 1, 0},
+				{"neck03", "head", 1.0, 1, 0},
+				{"lowerarm02.L", "wrist.L", 1.0, 2, 0},	 {"lowerarm02.R", "wrist.R", 1.0, 2, 0},
+				{"lowerarm01.L", "wrist.L", 0.5, 2, 1},	 {"lowerarm01.R", "wrist.R", 0.5, 2, 1},
 			};
 
 			/// (24/12, nkcharacter-modele-15, lot -17 (2)) NK_CS_RIG_JEU=ik (avec NK_CS_RIG_IK=1, criteres_ik17.json, ecrits
@@ -3331,8 +3344,9 @@ namespace nkentseu {
 											  : (uint32)(sizeof(kPoses) / sizeof(kPoses[0]));
 			// (24/12, lot -17) NK_CS_RIG_TORSION_LIENS=1 : les liens de torsion (kLiensTorsion), eteints par defaut ;
 			// NK_CS_RIG_TORSION_JAMBE_F et _COU_F : leurs fractions (0,5 et 0,5).
+			// (24/12, nkcharacter-modele-16) NK_CS_RIG_TORSION_AVANTBRAS_F : la fraction du groupe 2, l'avant-bras (0,5).
 			bool liensTorsion = false;
-			float64 fracTorsion[2] = {0.5, 0.5};
+			float64 fracTorsion[3] = {0.5, 0.5, 0.5};
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_LIENS"))
 				liensTorsion = e[0] == '1';
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_JAMBE_F"))
@@ -3341,6 +3355,13 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_COU_F"))
 				if (e[0])
 					fracTorsion[1] = NkCsLireReel(e);
+			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_AVANTBRAS_F"))
+				if (e[0])
+					fracTorsion[2] = NkCsLireReel(e);
+			// (24/12, addendum_avb1) NK_CS_RIG_TORSION_AVANTBRAS_COUDE=0 : lowerarm01 n'est pas lie (le calcul d'exe54)
+			bool lienCoude = true;
+			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_AVANTBRAS_COUDE"))
+				lienCoude = e[0] != '0';
 			const uint32 nLiens = (uint32)(sizeof(kLiensTorsion) / sizeof(kLiensTorsion[0]));
 			int32 lienOs[sizeof(kLiensTorsion) / sizeof(kLiensTorsion[0])];
 			int32 lienSource[sizeof(kLiensTorsion) / sizeof(kLiensTorsion[0])];
@@ -3365,7 +3386,8 @@ namespace nkentseu {
 				NkPrintfSortie("RIGREGLAGE rythme_cote=%s masse_cible=%s masse_porte=%s pli_relache=%s pli_relache_cou=%s\n", rc ? rc : "-",
 							   mc ? mc : "-", mp ? mp : "-", pr ? pr : "-", pc ? pc : "-");
 			}
-			NkPrintfSortie("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f\n", liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1]);
+			NkPrintfSortie("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f avantbras_f=%.3f avantbras_coude=%d\n", liensTorsion ? 1 : 0,
+						   fracTorsion[0], fracTorsion[1], fracTorsion[2], lienCoude ? 1 : 0);
 			// (24/12, lot -17 (2)) L'IK : NK_CS_RIG_IK=1 (eteint par defaut) sur le jeu ik ; NK_CS_RIG_IK_POLE_INVERSE=1 : le pole
 			// renverse (la contre-epreuve : le coude, le genou plient a l'envers). L'etat d'une pose IK vit entre ses passes
 			// (la passe 0 est la FK de reference ; les suivantes rejouent la meme pose avec la direction de l'IK).
@@ -3666,7 +3688,7 @@ namespace nkentseu {
 					uint32 nLie = 0u;
 					for (int32 a = S.os[(uint32)cible].parentIndex; a >= 0; a = S.os[(uint32)a].parentIndex)
 						for (uint32 l = 0; l < nLiens; ++l)
-							if (lienOs[l] == a && lienSource[l] == cible) {
+							if (lienOs[l] == a && lienSource[l] == cible && (lienCoude || !kLiensTorsion[l].coude)) {
 								fOs[nLie] = kLiensTorsion[l].part * fracTorsion[kLiensTorsion[l].groupe];
 								osLie[nLie] = a;
 								++nLie;
