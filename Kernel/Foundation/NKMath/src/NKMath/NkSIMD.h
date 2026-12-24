@@ -143,10 +143,12 @@ namespace nkentseu {
 			struct nk_simd_vec4f {
 					nk_float32 data[4];
 
+					/// Accès à la composante d'indice `index`, sans contrôle de borne.
 					nk_float32 &operator[](int i) noexcept {
 						return data[i];
 					}
 
+					/// Accès à la composante d'indice `index`, sans contrôle de borne.
 					nk_float32 operator[](int i) const noexcept {
 						return data[i];
 					}
@@ -161,10 +163,12 @@ namespace nkentseu {
 			struct nk_simd_vec8f {
 					nk_float32 data[8];
 
+					/// Accès à la composante d'indice `index`, sans contrôle de borne.
 					nk_float32 &operator[](int i) noexcept {
 						return data[i];
 					}
 
+					/// Accès à la composante d'indice `index`, sans contrôle de borne.
 					nk_float32 operator[](int i) const noexcept {
 						return data[i];
 					}

@@ -79,12 +79,16 @@ namespace nkentseu {
 		// seuil-ci devient le plus petit carre dont l'inverse de la racine est fini (1e-30 en
 		// float32, 1e-280 en float64), et le cas A2 rentre dans tests/test_robustesse.cpp.
 		// -------------------------------------------------------------------------
+		/// Racine carrée du carré d'une longueur, en float64.
 		NK_FORCE_INLINE float64 NkVecSqrt(float64 squared) noexcept {
 			return NkSqrt(squared);
 		}
+		/// Racine carrée du carré d'une longueur, calculée en float32 puis ramenée à `T`.
 		template <typename T> NK_FORCE_INLINE T NkVecSqrt(T squared) noexcept {
 			return static_cast<T>(NkSqrt(static_cast<float32>(squared)));
 		}
+		/// Vrai si le carré d'une longueur est sous le seuil `NkVectorEpsilon` : le vecteur est trop court pour
+		/// être normalisé.
 		template <typename T> NK_FORCE_INLINE bool NkVecIsTooShort(T squared) noexcept {
 			return squared < T(NkVectorEpsilon); // le seuil d'avant, tel quel (cf. A2 ci-dessus)
 		}
@@ -101,23 +105,29 @@ namespace nkentseu {
 		// normalisation, interpolation, réflexions 2D.
 		// Note : Pas de produit vectoriel 3D (résultat scalaire via Collinear).
 		// =================================================================
+		/// Vecteur 2D sur `T`, accessible par (x, y), (u, v), (width, height), (r, g) ou comme tableau.
 		template <typename T> struct NkVec2T {
 				// -----------------------------------------------------------------
 				// Union de membres : accès sémantique multiple aux mêmes données
 				// -----------------------------------------------------------------
+				/// Accès aux mêmes composantes par plusieurs noms ou par tableau.
 				union {
+						/// Coordonnées cartésiennes (x, y).
 						struct {
 								T x, y;
 						}; // Coordonnées cartésiennes
 
+						/// Coordonnées de texture (u, v).
 						struct {
 								T u, v;
 						}; // Coordonnées de texture
 
+						/// Dimensions rectangulaires (width, height).
 						struct {
 								T width, height;
 						}; // Dimensions rectangulaires
 
+						/// Composantes de couleur (r, g).
 						struct {
 								T r, g;
 						}; // Composantes couleur (RG)
@@ -147,16 +157,16 @@ namespace nkentseu {
 				// Constructeur de copie : généré par défaut (optimisation compilateur)
 				NkVec2T(const NkVec2T &) noexcept = default;
 
-				// Opérateur d'affectation : généré par défaut (optimisation compilateur)
+				/// Opérateur d'affectation : généré par défaut (optimisation compilateur)
 				NkVec2T &operator=(const NkVec2T &) noexcept = default;
 
-				// Constructeur de conversion cross-type explicite (ex: float→int)
+				/// Constructeur de conversion cross-type explicite (ex: float→int)
 				template <typename U>
 				constexpr explicit NkVec2T(const NkVec2T<U> &other) noexcept
 					: x(static_cast<T>(other.x)), y(static_cast<T>(other.y)) {
 				}
 
-				// Opérateur d'affectation cross-type
+				/// Opérateur d'affectation cross-type
 				template <typename U> NkVec2T &operator=(const NkVec2T<U> &other) {
 					x = static_cast<T>(other.x);
 					y = static_cast<T>(other.y);
@@ -176,22 +186,22 @@ namespace nkentseu {
 					return data;
 				}
 
-				// Conversion vers vecteur de type différent (template)
+				/// Conversion vers vecteur de type différent (template)
 				template <typename U> operator NkVec2T<U>() noexcept {
 					return NkVec2T<U>(x, y);
 				}
 
-				// Conversion vers vecteur de type différent constant (template)
+				/// Conversion vers vecteur de type différent constant (template)
 				template <typename U> operator const NkVec2T<U>() const noexcept {
 					return NkVec2T<U>(x, y);
 				}
 
-				// Opérateur d'indexation mutable avec masquage de borne (0 ou 1)
+				/// Opérateur d'indexation mutable avec masquage de borne (0 ou 1)
 				NK_FORCE_INLINE T &operator[](size_t index) noexcept {
 					return data[index & 1];
 				}
 
-				// Opérateur d'indexation constant avec masquage de borne (0 ou 1)
+				/// Opérateur d'indexation constant avec masquage de borne (0 ou 1)
 				NK_FORCE_INLINE const T &operator[](size_t index) const noexcept {
 					return data[index & 1];
 				}
@@ -199,37 +209,37 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs arithmétiques unaires et binaires
 				// -----------------------------------------------------------------
-				// Négation unaire : retourne le vecteur opposé
+				/// Négation unaire : retourne le vecteur opposé
 				NK_FORCE_INLINE NkVec2T operator-() const noexcept {
 					return {-x, -y};
 				}
 
-				// Addition composante par composante
+				/// Addition composante par composante
 				NK_FORCE_INLINE NkVec2T operator+(const NkVec2T &other) const noexcept {
 					return {x + other.x, y + other.y};
 				}
 
-				// Soustraction composante par composante
+				/// Soustraction composante par composante
 				NK_FORCE_INLINE NkVec2T operator-(const NkVec2T &other) const noexcept {
 					return {x - other.x, y - other.y};
 				}
 
-				// Multiplication composante par composante (produit de Hadamard)
+				/// Multiplication composante par composante (produit de Hadamard)
 				NK_FORCE_INLINE NkVec2T operator*(const NkVec2T &other) const noexcept {
 					return {x * other.x, y * other.y};
 				}
 
-				// Division composante par composante
+				/// Division composante par composante
 				NK_FORCE_INLINE NkVec2T operator/(const NkVec2T &other) const noexcept {
 					return {x / other.x, y / other.y};
 				}
 
-				// Multiplication par scalaire
+				/// Multiplication par scalaire
 				NK_FORCE_INLINE NkVec2T operator*(T scalar) const noexcept {
 					return {x * scalar, y * scalar};
 				}
 
-				// Division par scalaire (optimisée par inversion multiplicative)
+				/// Division par scalaire (optimisée par inversion multiplicative)
 				NK_FORCE_INLINE NkVec2T operator/(T scalar) const noexcept {
 					T inverse = T(1) / scalar;
 					return {x * inverse, y * inverse};
@@ -238,36 +248,42 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs d'affectation composée
 				// -----------------------------------------------------------------
+				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator+=(const NkVec2T &other) noexcept {
 					x += other.x;
 					y += other.y;
 					return *this;
 				}
 
+				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator-=(const NkVec2T &other) noexcept {
 					x -= other.x;
 					y -= other.y;
 					return *this;
 				}
 
+				/// Multiplie en place par `other`, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator*=(const NkVec2T &other) noexcept {
 					x *= other.x;
 					y *= other.y;
 					return *this;
 				}
 
+				/// Divise en place par `other`, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator/=(const NkVec2T &other) noexcept {
 					x /= other.x;
 					y /= other.y;
 					return *this;
 				}
 
+				/// Multiplie chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator*=(T scalar) noexcept {
 					x *= scalar;
 					y *= scalar;
 					return *this;
 				}
 
+				/// Divise chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator/=(T scalar) noexcept {
 					T inverse = T(1) / scalar;
 					x *= inverse;
@@ -275,7 +291,7 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Multiplication scalaire commutative (fonction amie)
+				/// Multiplication scalaire commutative (fonction amie)
 				friend NK_FORCE_INLINE NkVec2T operator*(T scalar, const NkVec2T &vector) noexcept {
 					return vector * scalar;
 				}
@@ -283,24 +299,28 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs d'incrémentation/décrémentation
 				// -----------------------------------------------------------------
+				/// Incrémente chaque composante de 1 (préfixe) ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator++() noexcept {
 					++x;
 					++y;
 					return *this;
 				}
 
+				/// Décrémente chaque composante de 1 (préfixe) ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec2T &operator--() noexcept {
 					--x;
 					--y;
 					return *this;
 				}
 
+				/// Incrémente chaque composante de 1 (suffixe) ; rend la valeur d'avant.
 				NK_FORCE_INLINE NkVec2T operator++(int) noexcept {
 					NkVec2T temporary(*this);
 					++(*this);
 					return temporary;
 				}
 
+				/// Décrémente chaque composante de 1 (suffixe) ; rend la valeur d'avant.
 				NK_FORCE_INLINE NkVec2T operator--(int) noexcept {
 					NkVec2T temporary(*this);
 					--(*this);
@@ -310,7 +330,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				// Égalité avec tolérance flottante si T est un type floating-point
+				/// Égalité avec tolérance flottante si T est un type floating-point
 				friend NK_FORCE_INLINE bool operator==(const NkVec2T &left, const NkVec2T &right) noexcept {
 					if constexpr (traits::NkIsFloatingPoint_v<T>) {
 						return NkFabs(left.x - right.x) <= T(NkVectorEpsilon) &&
@@ -320,7 +340,7 @@ namespace nkentseu {
 					}
 				}
 
-				// Inégalité déléguée à l'égalité (principe DRY)
+				/// Inégalité déléguée à l'égalité (principe DRY)
 				friend NK_FORCE_INLINE bool operator!=(const NkVec2T &left, const NkVec2T &right) noexcept {
 					return !(left == right);
 				}
@@ -328,17 +348,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Produit scalaire et métriques de longueur
 				// -----------------------------------------------------------------
-				// Produit scalaire (dot product) : mesure de l'alignement
+				/// Produit scalaire (dot product) : mesure de l'alignement
 				NK_FORCE_INLINE T Dot(const NkVec2T &other) const noexcept {
 					return x * other.x + y * other.y;
 				}
 
-				// Carré de la longueur : évite un sqrt coûteux pour les comparaisons
+				/// Carré de la longueur : évite un sqrt coûteux pour les comparaisons
 				NK_FORCE_INLINE T LenSq() const noexcept {
 					return x * x + y * y;
 				}
 
-				// Longueur euclidienne : racine carrée de LenSq avec garde epsilon
+				/// Longueur euclidienne : racine carrée de LenSq avec garde epsilon
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
 					if (NkVecIsTooShort(lengthSquared)) {
@@ -347,7 +367,7 @@ namespace nkentseu {
 					return NkVecSqrt(lengthSquared);
 				}
 
-				// Distance euclidienne vers un autre vecteur
+				/// Distance euclidienne vers un autre vecteur
 				NK_FORCE_INLINE T Distance(const NkVec2T &other) const noexcept {
 					return (*this - other).Len();
 				}
@@ -355,7 +375,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Normalisation
 				// -----------------------------------------------------------------
-				// Normalisation en place : modifie le vecteur courant
+				/// Normalisation en place : modifie le vecteur courant
 				void Normalize() noexcept {
 					T lengthSquared = LenSq();
 					if (NkVecIsTooShort(lengthSquared)) {
@@ -366,14 +386,14 @@ namespace nkentseu {
 					y *= inverseLength;
 				}
 
-				// Normalisation immuable : retourne un nouveau vecteur normalisé
+				/// Normalisation immuable : retourne un nouveau vecteur normalisé
 				NK_FORCE_INLINE NkVec2T Normalized() const noexcept {
 					NkVec2T copy(*this);
 					copy.Normalize();
 					return copy;
 				}
 
-				// Test d'unité : vérifie si la longueur est proche de 1
+				/// Test d'unité : vérifie si la longueur est proche de 1
 				NK_FORCE_INLINE bool IsUnit() const noexcept {
 					return NkFabs(static_cast<float32>(LenSq()) - 1.0f) < 2.0f * static_cast<float32>(NkEpsilon);
 				}
@@ -381,27 +401,27 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérations géométriques 2D
 				// -----------------------------------------------------------------
-				// Normale perpendiculaire (rotation 90° anti-horaire)
+				/// Normale perpendiculaire (rotation 90° anti-horaire)
 				NK_FORCE_INLINE NkVec2T Normal() const noexcept {
 					return {-y, x};
 				}
 
-				// Rotation de 90° anti-horaire (alias de Normal)
+				/// Rotation de 90° anti-horaire (alias de Normal)
 				NK_FORCE_INLINE NkVec2T Rotate90() const noexcept {
 					return {-y, x};
 				}
 
-				// Rotation de 180° (inversion complète)
+				/// Rotation de 180° (inversion complète)
 				NK_FORCE_INLINE NkVec2T Rotate180() const noexcept {
 					return {-x, -y};
 				}
 
-				// Rotation de 270° anti-horaire (ou 90° horaire)
+				/// Rotation de 270° anti-horaire (ou 90° horaire)
 				NK_FORCE_INLINE NkVec2T Rotate270() const noexcept {
 					return {y, -x};
 				}
 
-				// Projection orthogonale de ce vecteur sur 'onto'
+				/// Projection orthogonale de ce vecteur sur 'onto'
 				NK_FORCE_INLINE NkVec2T Project(const NkVec2T &onto) const noexcept {
 					T denominator = onto.LenSq();
 					if (denominator < T(NkVectorEpsilon)) {
@@ -411,12 +431,12 @@ namespace nkentseu {
 					return onto * factor;
 				}
 
-				// Rejet : composante perpendiculaire à 'onto'
+				/// Rejet : composante perpendiculaire à 'onto'
 				NK_FORCE_INLINE NkVec2T Reject(const NkVec2T &onto) const noexcept {
 					return *this - Project(onto);
 				}
 
-				// Réflexion par rapport à une normale unitaire 'n'
+				/// Réflexion par rapport à une normale unitaire 'n'
 				NK_FORCE_INLINE NkVec2T Reflect(const NkVec2T &normal) const noexcept {
 					return *this - normal * (T(2) * Dot(normal));
 				}
@@ -424,17 +444,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Interpolation
 				// -----------------------------------------------------------------
-				// Interpolation linéaire : t ∈ [0, 1] entre *this et 'to'
+				/// Interpolation linéaire : t ∈ [0, 1] entre *this et 'to'
 				NK_FORCE_INLINE NkVec2T Lerp(const NkVec2T &to, float32 t) const noexcept {
 					return *this + (to - *this) * static_cast<T>(t);
 				}
 
-				// Lerp puis normalisation : utile pour interpoler des directions
+				/// Lerp puis normalisation : utile pour interpoler des directions
 				NK_FORCE_INLINE NkVec2T NLerp(const NkVec2T &to, float32 t) const noexcept {
 					return Lerp(to, t).Normalized();
 				}
 
-				// Spherical Linear Interpolation (SLerp) sur le cercle unitaire
+				/// Spherical Linear Interpolation (SLerp) sur le cercle unitaire
 				NkVec2T SLerp(const NkVec2T &to, float32 t) const noexcept {
 					if (t < 0.01f) {
 						return Lerp(to, t);
@@ -452,7 +472,7 @@ namespace nkentseu {
 					return fromNormalized * static_cast<T>(coefficientA) + toNormalized * static_cast<T>(coefficientB);
 				}
 
-				// Test de colinéarité via produit croisé scalaire 2D
+				/// Test de colinéarité via produit croisé scalaire 2D
 				NK_FORCE_INLINE bool Collinear(const NkVec2T &other) const noexcept {
 					return NkFabs(static_cast<float32>(x * other.y - y * other.x)) < static_cast<float32>(NkEpsilon);
 				}
@@ -460,18 +480,22 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Constantes statiques prédéfinies
 				// -----------------------------------------------------------------
+				/// Vecteur nul : toutes les composantes valent 0.
 				static constexpr NkVec2T Zero() noexcept {
 					return {};
 				}
 
+				/// Vecteur constant (1, 1).
 				static constexpr NkVec2T One() noexcept {
 					return {T(1), T(1)};
 				}
 
+				/// Vecteur constant (1, 0).
 				static constexpr NkVec2T UnitX() noexcept {
 					return {T(1), T(0)};
 				}
 
+				/// Vecteur constant (0, 1).
 				static constexpr NkVec2T UnitY() noexcept {
 					return {T(0), T(1)};
 				}
@@ -479,12 +503,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				// Conversion en chaîne de caractères lisible
+				/// Conversion en chaîne de caractères lisible
 				NkString ToString() const {
 					return NkFormat("({0}, {1})", x, y);
 				}
 
-				// Surcharge globale de ToString pour appel fonctionnel
+				/// Surcharge globale de ToString pour appel fonctionnel
 				friend NkString ToString(const NkVec2T &vector) {
 					return vector.ToString();
 				}
@@ -498,23 +522,29 @@ namespace nkentseu {
 		// Inclut : produit vectoriel, SLerp 3D, Project/Reject/Reflect.
 		// Algorithmes de référence : Shoemake 1985 pour SLerp stable.
 		// =================================================================
+		/// Vecteur 3D sur `T`, accessible par (x, y, z), (r, g, b), (u, v, w), (pitch, yaw, roll) ou comme tableau.
 		template <typename T> struct NkVec3T {
 				// -----------------------------------------------------------------
 				// Union de membres : accès sémantique multiple
 				// -----------------------------------------------------------------
+				/// Accès aux mêmes composantes par plusieurs noms ou par tableau.
 				union {
+						/// Coordonnées cartésiennes (x, y, z).
 						struct {
 								T x, y, z;
 						}; // Coordonnées cartésiennes
 
+						/// Composantes de couleur (r, g, b).
 						struct {
 								T r, g, b;
 						}; // Composantes couleur RGB
 
+						/// Coordonnées paramétriques (u, v, w).
 						struct {
 								T u, v, w;
 						}; // Coordonnées paramétriques
 
+						/// Angles d'Euler (pitch, yaw, roll) : attention à l'ordre des axes.
 						struct {
 								T pitch, yaw, roll;
 						}; // Angles d'Euler (attention ordre)
@@ -544,13 +574,16 @@ namespace nkentseu {
 				}
 
 				NkVec3T(const NkVec3T &) noexcept = default;
+				/// Affectation par copie (comportement par défaut).
 				NkVec3T &operator=(const NkVec3T &) noexcept = default;
 
+				/// Constructeur de conversion explicite depuis un objet dont les composantes sont de type `U`.
 				template <typename U>
 				constexpr explicit NkVec3T(const NkVec3T<U> &other) noexcept
 					: x(static_cast<T>(other.x)), y(static_cast<T>(other.y)), z(static_cast<T>(other.z)) {
 				}
 
+				/// Affectation avec conversion depuis un objet d'un autre type de composante.
 				template <typename U> NkVec3T &operator=(const NkVec3T<U> &other) {
 					x = static_cast<T>(other.x);
 					y = static_cast<T>(other.y);
@@ -569,18 +602,22 @@ namespace nkentseu {
 					return data;
 				}
 
+				/// Conversion implicite vers un vecteur 3D dont les composantes sont de type `U`.
 				template <typename U> operator NkVec3T<U>() noexcept {
 					return NkVec3T<U>(x, y, z);
 				}
 
+				/// Conversion implicite (lecture seule) vers un vecteur 3D dont les composantes sont de type `U`.
 				template <typename U> operator const NkVec3T<U>() const noexcept {
 					return NkVec3T<U>(x, y, z);
 				}
 
+				/// Accès à la composante d'indice `index`, sans contrôle de borne.
 				NK_FORCE_INLINE T &operator[](size_t index) noexcept {
 					return data[index < 3 ? index : 2];
 				}
 
+				/// Accès à la composante d'indice `index`, sans contrôle de borne.
 				NK_FORCE_INLINE const T &operator[](size_t index) const noexcept {
 					return data[index < 3 ? index : 2];
 				}
@@ -588,43 +625,53 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs arithmétiques
 				// -----------------------------------------------------------------
+				/// Opposé : chaque composante change de signe ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator-() const noexcept {
 					return {-x, -y, -z};
 				}
 
+				/// Somme composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator+(const NkVec3T &other) const noexcept {
 					return {x + other.x, y + other.y, z + other.z};
 				}
 
+				/// Différence composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator-(const NkVec3T &other) const noexcept {
 					return {x - other.x, y - other.y, z - other.z};
 				}
 
+				/// Produit composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator*(const NkVec3T &other) const noexcept {
 					return {x * other.x, y * other.y, z * other.z};
 				}
 
+				/// Quotient composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator/(const NkVec3T &other) const noexcept {
 					return {x / other.x, y / other.y, z / other.z};
 				}
 
+				/// Ajoute `scalar` à chaque composante ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator+(T scalar) const noexcept {
 					return {x + scalar, y + scalar, z + scalar};
 				}
 
+				/// Retranche `scalar` de chaque composante ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator-(T scalar) const noexcept {
 					return {x - scalar, y - scalar, z - scalar};
 				}
 
+				/// Multiplie chaque composante par `scalar` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator*(T scalar) const noexcept {
 					return {x * scalar, y * scalar, z * scalar};
 				}
 
+				/// Divise chaque composante par `scalar` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec3T operator/(T scalar) const noexcept {
 					T inverse = T(1) / scalar;
 					return {x * inverse, y * inverse, z * inverse};
 				}
 
+				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator+=(const NkVec3T &other) noexcept {
 					x += other.x;
 					y += other.y;
@@ -632,6 +679,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator-=(const NkVec3T &other) noexcept {
 					x -= other.x;
 					y -= other.y;
@@ -639,6 +687,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Multiplie en place par `other`, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator*=(const NkVec3T &other) noexcept {
 					x *= other.x;
 					y *= other.y;
@@ -646,6 +695,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Divise en place par `other`, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator/=(const NkVec3T &other) noexcept {
 					x /= other.x;
 					y /= other.y;
@@ -653,6 +703,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Ajoute `scalar` à chaque composante, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator+=(T scalar) noexcept {
 					x += scalar;
 					y += scalar;
@@ -660,6 +711,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Retranche `scalar` de chaque composante, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator-=(T scalar) noexcept {
 					x -= scalar;
 					y -= scalar;
@@ -667,6 +719,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Multiplie chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator*=(T scalar) noexcept {
 					x *= scalar;
 					y *= scalar;
@@ -674,6 +727,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Divise chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator/=(T scalar) noexcept {
 					T inverse = T(1) / scalar;
 					x *= inverse;
@@ -682,18 +736,22 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Somme du scalaire et de chaque composante (opérande scalaire à gauche).
 				friend NK_FORCE_INLINE NkVec3T operator+(T scalar, const NkVec3T &vector) noexcept {
 					return vector + scalar;
 				}
 
+				/// Différence entre le scalaire et chaque composante (opérande scalaire à gauche).
 				friend NK_FORCE_INLINE NkVec3T operator-(T scalar, const NkVec3T &vector) noexcept {
 					return {scalar - vector.x, scalar - vector.y, scalar - vector.z};
 				}
 
+				/// Produit du scalaire par chaque composante (opérande scalaire à gauche).
 				friend NK_FORCE_INLINE NkVec3T operator*(T scalar, const NkVec3T &vector) noexcept {
 					return vector * scalar;
 				}
 
+				/// Quotient du scalaire par chaque composante (opérande scalaire à gauche).
 				friend NK_FORCE_INLINE NkVec3T operator/(T scalar, const NkVec3T &vector) noexcept {
 					return {scalar / vector.x, scalar / vector.y, scalar / vector.z};
 				}
@@ -701,6 +759,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Incrémentation / Décrémentation
 				// -----------------------------------------------------------------
+				/// Incrémente chaque composante de 1 (préfixe) ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator++() noexcept {
 					++x;
 					++y;
@@ -708,6 +767,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Décrémente chaque composante de 1 (préfixe) ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec3T &operator--() noexcept {
 					--x;
 					--y;
@@ -715,12 +775,14 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Incrémente chaque composante de 1 (suffixe) ; rend la valeur d'avant.
 				NK_FORCE_INLINE NkVec3T operator++(int) noexcept {
 					NkVec3T temporary(*this);
 					++(*this);
 					return temporary;
 				}
 
+				/// Décrémente chaque composante de 1 (suffixe) ; rend la valeur d'avant.
 				NK_FORCE_INLINE NkVec3T operator--(int) noexcept {
 					NkVec3T temporary(*this);
 					--(*this);
@@ -730,6 +792,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Comparaison
 				// -----------------------------------------------------------------
+				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
 				friend NK_FORCE_INLINE bool operator==(const NkVec3T &left, const NkVec3T &right) noexcept {
 					if constexpr (traits::NkIsFloatingPoint_v<T>) {
 						return NkFabs(left.x - right.x) <= T(NkVectorEpsilon) &&
@@ -740,6 +803,7 @@ namespace nkentseu {
 					}
 				}
 
+				/// Inégalité : négation de `operator==`.
 				friend NK_FORCE_INLINE bool operator!=(const NkVec3T &left, const NkVec3T &right) noexcept {
 					return !(left == right);
 				}
@@ -747,14 +811,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Produit scalaire, longueur et produit vectoriel
 				// -----------------------------------------------------------------
+				/// Produit scalaire avec `other` : mesure de l'alignement des deux vecteurs.
 				NK_FORCE_INLINE T Dot(const NkVec3T &other) const noexcept {
 					return x * other.x + y * other.y + z * other.z;
 				}
 
+				/// Carré de la longueur (évite la racine carrée).
 				NK_FORCE_INLINE T LenSq() const noexcept {
 					return x * x + y * y + z * z;
 				}
 
+				/// Longueur euclidienne ; rend 0 si le carré de la longueur est sous le seuil `NkVectorEpsilon`.
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
 					if (NkVecIsTooShort(lengthSquared)) {
@@ -763,11 +830,12 @@ namespace nkentseu {
 					return NkVecSqrt(lengthSquared);
 				}
 
+				/// Distance euclidienne jusqu'à `other`.
 				NK_FORCE_INLINE T Distance(const NkVec3T &other) const noexcept {
 					return (*this - other).Len();
 				}
 
-				// Produit vectoriel : retourne un vecteur perpendiculaire à a et b
+				/// Produit vectoriel : retourne un vecteur perpendiculaire à a et b
 				NK_FORCE_INLINE NkVec3T Cross(const NkVec3T &other) const noexcept {
 					return {y * other.z - z * other.y, z * other.x - x * other.z, x * other.y - y * other.x};
 				}
@@ -775,6 +843,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Normalisation
 				// -----------------------------------------------------------------
+				/// Normalise en place ; sans effet si la longueur est sous le seuil (vecteur quasi nul).
 				void Normalize() noexcept {
 					T lengthSquared = LenSq();
 					if (NkVecIsTooShort(lengthSquared)) {
@@ -786,12 +855,14 @@ namespace nkentseu {
 					z *= inverseLength;
 				}
 
+				/// Copie normalisée ; une copie inchangée si le vecteur est quasi nul.
 				NK_FORCE_INLINE NkVec3T Normalized() const noexcept {
 					NkVec3T copy(*this);
 					copy.Normalize();
 					return copy;
 				}
 
+				/// Vrai si le vecteur est unitaire, à la tolérance `2 * NkEpsilon` près sur le carré de la longueur.
 				NK_FORCE_INLINE bool IsUnit() const noexcept {
 					return NkFabs(static_cast<float32>(LenSq()) - 1.0f) < 2.0f * static_cast<float32>(NkEpsilon);
 				}
@@ -799,6 +870,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Géométrie 3D
 				// -----------------------------------------------------------------
+				/// Projection orthogonale sur `onto` ; rend le vecteur nul si `onto` est quasi nul.
 				NK_FORCE_INLINE NkVec3T Project(const NkVec3T &onto) const noexcept {
 					T denominator = onto.LenSq();
 					if (denominator < T(NkVectorEpsilon)) {
@@ -808,10 +880,12 @@ namespace nkentseu {
 					return onto * factor;
 				}
 
+				/// Composante orthogonale à `onto` : ce vecteur moins sa projection sur `onto`.
 				NK_FORCE_INLINE NkVec3T Reject(const NkVec3T &onto) const noexcept {
 					return *this - Project(onto);
 				}
 
+				/// Réflexion par rapport à la normale `normal` (supposée unitaire).
 				NK_FORCE_INLINE NkVec3T Reflect(const NkVec3T &normal) const noexcept {
 					return *this - normal * (T(2) * Dot(normal));
 				}
@@ -819,15 +893,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Interpolation 3D
 				// -----------------------------------------------------------------
+				/// Interpolation linéaire vers `to` ; `t` = 0 rend ce vecteur, `t` = 1 rend `to` (non borné).
 				NK_FORCE_INLINE NkVec3T Lerp(const NkVec3T &to, float32 t) const noexcept {
 					return *this + (to - *this) * static_cast<T>(t);
 				}
 
+				/// Interpolation linéaire vers `to` suivie d'une normalisation.
 				NK_FORCE_INLINE NkVec3T NLerp(const NkVec3T &to, float32 t) const noexcept {
 					return Lerp(to, t).Normalized();
 				}
 
-				// SLerp 3D : interpolation sphérique stable (Shoemake 1985)
+				/// SLerp 3D : interpolation sphérique stable (Shoemake 1985)
 				NkVec3T SLerp(const NkVec3T &to, float32 t) const noexcept {
 					if (t < 0.01f) {
 						return Lerp(to, t);
@@ -848,6 +924,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Colinéarité
 				// -----------------------------------------------------------------
+				/// Vrai si le produit vectoriel avec `other` est quasi nul (même direction, sens indifférent).
 				NK_FORCE_INLINE bool Collinear(const NkVec3T &other) const noexcept {
 					return Cross(other).LenSq() < T(NkVectorEpsilon);
 				}
@@ -855,34 +932,42 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Constantes directionnelles
 				// -----------------------------------------------------------------
+				/// Vecteur nul : toutes les composantes valent 0.
 				static constexpr NkVec3T Zero() noexcept {
 					return {};
 				}
 
+				/// Vecteur constant (1, 1, 1).
 				static constexpr NkVec3T One() noexcept {
 					return {T(1), T(1), T(1)};
 				}
 
+				/// Vecteur constant (0, 1, 0) : haut (+Y).
 				static constexpr NkVec3T Up() noexcept {
 					return {T(0), T(1), T(0)};
 				}
 
+				/// Vecteur constant (0, -1, 0) : bas (-Y).
 				static constexpr NkVec3T Down() noexcept {
 					return {T(0), T(-1), T(0)};
 				}
 
+				/// Vecteur constant (-1, 0, 0) : gauche (-X).
 				static constexpr NkVec3T Left() noexcept {
 					return {T(-1), T(0), T(0)};
 				}
 
+				/// Vecteur constant (1, 0, 0) : droite (+X).
 				static constexpr NkVec3T Right() noexcept {
 					return {T(1), T(0), T(0)};
 				}
 
+				/// Vecteur constant (0, 0, 1) : avant (+Z).
 				static constexpr NkVec3T Forward() noexcept {
 					return {T(0), T(0), T(1)};
 				}
 
+				/// Vecteur constant (0, 0, -1) : arrière (-Z).
 				static constexpr NkVec3T Backward() noexcept {
 					return {T(0), T(0), T(-1)};
 				}
@@ -890,10 +975,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : E/S
 				// -----------------------------------------------------------------
+				/// Représente l'objet sous forme de texte lisible (journaux, débogage).
 				NkString ToString() const {
 					return NkFormat("({0}, {1}, {2})", x, y, z);
 				}
 
+				/// Représente l'objet sous forme de texte lisible.
 				friend NkString ToString(const NkVec3T &vector) {
 					return vector.ToString();
 				}
@@ -901,26 +988,32 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Swizzle getters (lecture)
 				// -----------------------------------------------------------------
+				/// Composantes (x, y), dans cet ordre, réunies dans un vecteur 2D.
 				NK_FORCE_INLINE NkVec2T<T> xy() const {
 					return NkVec2T<T>(x, y);
 				}
 
+				/// Composantes (x, z), dans cet ordre, réunies dans un vecteur 2D.
 				NK_FORCE_INLINE NkVec2T<T> xz() const {
 					return NkVec2T<T>(x, z);
 				}
 
+				/// Composantes (y, z), dans cet ordre, réunies dans un vecteur 2D.
 				NK_FORCE_INLINE NkVec2T<T> yz() const {
 					return NkVec2T<T>(y, z);
 				}
 
+				/// Composantes (y, x), dans cet ordre, réunies dans un vecteur 2D.
 				NK_FORCE_INLINE NkVec2T<T> yx() const {
 					return NkVec2T<T>(y, x);
 				}
 
+				/// Composantes (z, x), dans cet ordre, réunies dans un vecteur 2D.
 				NK_FORCE_INLINE NkVec2T<T> zx() const {
 					return NkVec2T<T>(z, x);
 				}
 
+				/// Composantes (z, y), dans cet ordre, réunies dans un vecteur 2D.
 				NK_FORCE_INLINE NkVec2T<T> zy() const {
 					return NkVec2T<T>(z, y);
 				}
@@ -928,61 +1021,73 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Swizzle setters (écriture)
 				// -----------------------------------------------------------------
+				/// Affecte les composantes (x, y), dans cet ordre, depuis un vecteur 2D.
 				NK_FORCE_INLINE void xy(const NkVec2T<T> &vector) {
 					x = vector.x;
 					y = vector.y;
 				}
 
+				/// Affecte les composantes (x, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xy(float32 newX, float32 newY) {
 					x = static_cast<T>(newX);
 					y = static_cast<T>(newY);
 				}
 
+				/// Affecte les composantes (x, z), dans cet ordre, depuis un vecteur 2D.
 				NK_FORCE_INLINE void xz(const NkVec2T<T> &vector) {
 					x = vector.x;
 					z = vector.y;
 				}
 
+				/// Affecte les composantes (x, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xz(float32 newX, float32 newZ) {
 					x = static_cast<T>(newX);
 					z = static_cast<T>(newZ);
 				}
 
+				/// Affecte les composantes (y, z), dans cet ordre, depuis un vecteur 2D.
 				NK_FORCE_INLINE void yz(const NkVec2T<T> &vector) {
 					y = vector.x;
 					z = vector.y;
 				}
 
+				/// Affecte les composantes (y, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void yz(float32 newY, float32 newZ) {
 					y = static_cast<T>(newY);
 					z = static_cast<T>(newZ);
 				}
 
+				/// Affecte les composantes (y, x), dans cet ordre, depuis un vecteur 2D.
 				NK_FORCE_INLINE void yx(const NkVec2T<T> &vector) {
 					y = vector.x;
 					x = vector.y;
 				}
 
+				/// Affecte les composantes (y, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void yx(float32 newY, float32 newX) {
 					y = static_cast<T>(newY);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (z, x), dans cet ordre, depuis un vecteur 2D.
 				NK_FORCE_INLINE void zx(const NkVec2T<T> &vector) {
 					z = vector.x;
 					x = vector.y;
 				}
 
+				/// Affecte les composantes (z, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zx(float32 newZ, float32 newX) {
 					z = static_cast<T>(newZ);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (z, y), dans cet ordre, depuis un vecteur 2D.
 				NK_FORCE_INLINE void zy(const NkVec2T<T> &vector) {
 					z = vector.x;
 					y = vector.y;
 				}
 
+				/// Affecte les composantes (z, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zy(float32 newZ, float32 newY) {
 					z = static_cast<T>(newZ);
 					y = static_cast<T>(newY);
@@ -996,12 +1101,16 @@ namespace nkentseu {
 		// Vecteur 4D générique : coordonnées homogènes, couleurs RGBA,
 		// stockage interne des quaternions.
 		// =================================================================
+		/// Vecteur 4D sur `T`, accessible par (x, y, z, w), (r, g, b, a) ou comme tableau.
 		template <typename T> struct NkVec4T {
+				/// Accès aux mêmes composantes par plusieurs noms ou par tableau.
 				union {
+						/// Coordonnées homogènes (x, y, z, w).
 						struct {
 								T x, y, z, w;
 						};
 
+						/// Composantes de couleur (r, g, b, a).
 						struct {
 								T r, g, b, a;
 						};
@@ -1032,14 +1141,17 @@ namespace nkentseu {
 				}
 
 				NkVec4T(const NkVec4T &) noexcept = default;
+				/// Affectation par copie (comportement par défaut).
 				NkVec4T &operator=(const NkVec4T &) noexcept = default;
 
+				/// Constructeur de conversion explicite depuis un objet dont les composantes sont de type `U`.
 				template <typename U>
 				constexpr explicit NkVec4T(const NkVec4T<U> &other) noexcept
 					: x(static_cast<T>(other.x)), y(static_cast<T>(other.y)), z(static_cast<T>(other.z)),
 					  w(static_cast<T>(other.w)) {
 				}
 
+				/// Affectation avec conversion depuis un objet d'un autre type de composante.
 				template <typename U> NkVec4T &operator=(const NkVec4T<U> &other) {
 					x = static_cast<T>(other.x);
 					y = static_cast<T>(other.y);
@@ -1059,18 +1171,22 @@ namespace nkentseu {
 					return data;
 				}
 
+				/// Conversion implicite vers un vecteur 4D dont les composantes sont de type `U`.
 				template <typename U> operator NkVec4T<U>() noexcept {
 					return NkVec4T<U>(x, y, z, w);
 				}
 
+				/// Conversion implicite (lecture seule) vers un vecteur 4D dont les composantes sont de type `U`.
 				template <typename U> operator const NkVec4T<U>() const noexcept {
 					return NkVec4T<U>(x, y, z, w);
 				}
 
+				/// Accès à la composante d'indice `index`, sans contrôle de borne.
 				NK_FORCE_INLINE T &operator[](size_t index) noexcept {
 					return data[index < 4 ? index : 3];
 				}
 
+				/// Accès à la composante d'indice `index`, sans contrôle de borne.
 				NK_FORCE_INLINE const T &operator[](size_t index) const noexcept {
 					return data[index < 4 ? index : 3];
 				}
@@ -1078,35 +1194,43 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Arithmétique
 				// -----------------------------------------------------------------
+				/// Opposé : chaque composante change de signe ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator-() const noexcept {
 					return {-x, -y, -z, -w};
 				}
 
+				/// Somme composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator+(const NkVec4T &other) const noexcept {
 					return {x + other.x, y + other.y, z + other.z, w + other.w};
 				}
 
+				/// Différence composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator-(const NkVec4T &other) const noexcept {
 					return {x - other.x, y - other.y, z - other.z, w - other.w};
 				}
 
+				/// Produit composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator*(const NkVec4T &other) const noexcept {
 					return {x * other.x, y * other.y, z * other.z, w * other.w};
 				}
 
+				/// Quotient composante par composante avec `other` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator/(const NkVec4T &other) const noexcept {
 					return {x / other.x, y / other.y, z / other.z, w / other.w};
 				}
 
+				/// Multiplie chaque composante par `scalar` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator*(T scalar) const noexcept {
 					return {x * scalar, y * scalar, z * scalar, w * scalar};
 				}
 
+				/// Divise chaque composante par `scalar` ; rend un nouvel objet.
 				NK_FORCE_INLINE NkVec4T operator/(T scalar) const noexcept {
 					T inverse = T(1) / scalar;
 					return {x * inverse, y * inverse, z * inverse, w * inverse};
 				}
 
+				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec4T &operator+=(const NkVec4T &other) noexcept {
 					x += other.x;
 					y += other.y;
@@ -1115,6 +1239,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec4T &operator-=(const NkVec4T &other) noexcept {
 					x -= other.x;
 					y -= other.y;
@@ -1123,6 +1248,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Multiplie en place par `other`, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec4T &operator*=(const NkVec4T &other) noexcept {
 					x *= other.x;
 					y *= other.y;
@@ -1131,6 +1257,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Divise en place par `other`, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec4T &operator/=(const NkVec4T &other) noexcept {
 					x /= other.x;
 					y /= other.y;
@@ -1139,6 +1266,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Multiplie chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec4T &operator*=(T scalar) noexcept {
 					x *= scalar;
 					y *= scalar;
@@ -1147,6 +1275,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Divise chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkVec4T &operator/=(T scalar) noexcept {
 					T inverse = T(1) / scalar;
 					x *= inverse;
@@ -1156,6 +1285,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Produit du scalaire par chaque composante (opérande scalaire à gauche).
 				friend NK_FORCE_INLINE NkVec4T operator*(T scalar, const NkVec4T &vector) noexcept {
 					return vector * scalar;
 				}
@@ -1163,6 +1293,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Comparaison
 				// -----------------------------------------------------------------
+				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
 				friend NK_FORCE_INLINE bool operator==(const NkVec4T &left, const NkVec4T &right) noexcept {
 					if constexpr (traits::NkIsFloatingPoint_v<T>) {
 						return NkFabs(left.x - right.x) <= T(NkVectorEpsilon) &&
@@ -1174,6 +1305,7 @@ namespace nkentseu {
 					}
 				}
 
+				/// Inégalité : négation de `operator==`.
 				friend NK_FORCE_INLINE bool operator!=(const NkVec4T &left, const NkVec4T &right) noexcept {
 					return !(left == right);
 				}
@@ -1181,14 +1313,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Produit scalaire et longueur
 				// -----------------------------------------------------------------
+				/// Produit scalaire avec `other` : mesure de l'alignement des deux vecteurs.
 				NK_FORCE_INLINE T Dot(const NkVec4T &other) const noexcept {
 					return x * other.x + y * other.y + z * other.z + w * other.w;
 				}
 
+				/// Carré de la longueur (évite la racine carrée).
 				NK_FORCE_INLINE T LenSq() const noexcept {
 					return x * x + y * y + z * z + w * w;
 				}
 
+				/// Longueur euclidienne ; rend 0 si le carré de la longueur est sous le seuil `NkVectorEpsilon`.
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
 					if (NkVecIsTooShort(lengthSquared)) {
@@ -1197,6 +1332,7 @@ namespace nkentseu {
 					return NkVecSqrt(lengthSquared);
 				}
 
+				/// Normalise en place ; sans effet si la longueur est sous le seuil (vecteur quasi nul).
 				void Normalize() noexcept {
 					T lengthSquared = LenSq();
 					if (NkVecIsTooShort(lengthSquared)) {
@@ -1209,6 +1345,7 @@ namespace nkentseu {
 					w *= inverseLength;
 				}
 
+				/// Copie normalisée ; une copie inchangée si le vecteur est quasi nul.
 				NK_FORCE_INLINE NkVec4T Normalized() const noexcept {
 					NkVec4T copy(*this);
 					copy.Normalize();
@@ -1218,6 +1355,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constantes
 				// -----------------------------------------------------------------
+				/// Vecteur nul : toutes les composantes valent 0.
 				static constexpr NkVec4T Zero() noexcept {
 					return {T(0), T(0), T(0), T(0)};
 				}
@@ -1225,10 +1363,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// E/S
 				// -----------------------------------------------------------------
+				/// Représente l'objet sous forme de texte lisible (journaux, débogage).
 				NkString ToString() const {
 					return NkFormat("({0}, {1}, {2}, {3})", x, y, z, w);
 				}
 
+				/// Représente l'objet sous forme de texte lisible.
 				friend NkString ToString(const NkVec4T &vector) {
 					return vector.ToString();
 				}
@@ -1236,388 +1376,456 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Swizzles 3D depuis 4D (getters)
 				// -----------------------------------------------------------------
+				/// Composantes (x, y, z), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> xyz() const {
 					return NkVec3T<T>(x, y, z);
 				}
 
+				/// Composantes (x, z, y), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> xzy() const {
 					return NkVec3T<T>(x, z, y);
 				}
 
+				/// Composantes (x, y, w), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> xyw() const {
 					return NkVec3T<T>(x, y, w);
 				}
 
+				/// Composantes (x, w, y), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> xwy() const {
 					return NkVec3T<T>(x, w, y);
 				}
 
+				/// Composantes (x, z, w), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> xzw() const {
 					return NkVec3T<T>(x, z, w);
 				}
 
+				/// Composantes (x, w, z), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> xwz() const {
 					return NkVec3T<T>(x, w, z);
 				}
 
-				// Swizzles 3D depuis 4D (setters avec NkVec3T)
+				/// Swizzles 3D depuis 4D (setters avec NkVec3T)
 				NK_FORCE_INLINE void xyz(const NkVec3T<T> &vector) {
 					x = vector.x;
 					y = vector.y;
 					z = vector.z;
 				}
 
+				/// Affecte les composantes (x, y, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xyz(float32 newX, float32 newY, float32 newZ) {
 					x = static_cast<T>(newX);
 					y = static_cast<T>(newY);
 					z = static_cast<T>(newZ);
 				}
 
+				/// Affecte les composantes (x, z, y), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void xzy(const NkVec3T<T> &vector) {
 					x = vector.x;
 					y = vector.z;
 					z = vector.y;
 				}
 
+				/// Affecte les composantes (x, z, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xzy(float32 newX, float32 newZ, float32 newY) {
 					x = static_cast<T>(newX);
 					z = static_cast<T>(newZ);
 					y = static_cast<T>(newY);
 				}
 
+				/// Affecte les composantes (x, y, w), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void xyw(const NkVec3T<T> &vector) {
 					x = vector.x;
 					y = vector.y;
 					w = vector.z;
 				}
 
+				/// Affecte les composantes (x, y, w), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xyw(float32 newX, float32 newY, float32 newW) {
 					x = static_cast<T>(newX);
 					y = static_cast<T>(newY);
 					w = static_cast<T>(newW);
 				}
 
+				/// Affecte les composantes (x, w, y), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void xwy(const NkVec3T<T> &vector) {
 					x = vector.x;
 					w = vector.y;
 					y = vector.z;
 				}
 
+				/// Affecte les composantes (x, w, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xwy(float32 newX, float32 newW, float32 newY) {
 					x = static_cast<T>(newX);
 					w = static_cast<T>(newW);
 					y = static_cast<T>(newY);
 				}
 
+				/// Affecte les composantes (x, z, w), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void xzw(const NkVec3T<T> &vector) {
 					x = vector.x;
 					z = vector.y;
 					w = vector.z;
 				}
 
+				/// Affecte les composantes (x, z, w), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xzw(float32 newX, float32 newZ, float32 newW) {
 					x = static_cast<T>(newX);
 					z = static_cast<T>(newZ);
 					w = static_cast<T>(newW);
 				}
 
+				/// Affecte les composantes (x, w, z), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void xwz(const NkVec3T<T> &vector) {
 					x = vector.x;
 					w = vector.y;
 					z = vector.z;
 				}
 
+				/// Affecte les composantes (x, w, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void xwz(float32 newX, float32 newW, float32 newZ) {
 					x = static_cast<T>(newX);
 					w = static_cast<T>(newW);
 					z = static_cast<T>(newZ);
 				}
 
-				// Swizzles commençant par y
+				/// Swizzles commençant par y
 				NK_FORCE_INLINE NkVec3T<T> yxz() const {
 					return NkVec3T<T>(y, x, z);
 				}
 
+				/// Composantes (y, z, x), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> yzx() const {
 					return NkVec3T<T>(y, z, x);
 				}
 
+				/// Composantes (y, x, w), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> yxw() const {
 					return NkVec3T<T>(y, x, w);
 				}
 
+				/// Composantes (y, w, x), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> ywx() const {
 					return NkVec3T<T>(y, w, x);
 				}
 
+				/// Composantes (y, z, w), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> yzw() const {
 					return NkVec3T<T>(y, z, w);
 				}
 
+				/// Composantes (y, w, z), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> ywz() const {
 					return NkVec3T<T>(y, w, z);
 				}
 
+				/// Affecte les composantes (y, x, z), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void yxz(const NkVec3T<T> &vector) {
 					y = vector.x;
 					x = vector.y;
 					z = vector.z;
 				}
 
+				/// Affecte les composantes (y, x, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void yxz(float32 newY, float32 newX, float32 newZ) {
 					y = static_cast<T>(newY);
 					x = static_cast<T>(newX);
 					z = static_cast<T>(newZ);
 				}
 
+				/// Affecte les composantes (y, z, x), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void yzx(const NkVec3T<T> &vector) {
 					y = vector.x;
 					z = vector.y;
 					x = vector.z;
 				}
 
+				/// Affecte les composantes (y, z, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void yzx(float32 newY, float32 newZ, float32 newX) {
 					y = static_cast<T>(newY);
 					z = static_cast<T>(newZ);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (y, x, w), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void yxw(const NkVec3T<T> &vector) {
 					y = vector.x;
 					x = vector.y;
 					w = vector.z;
 				}
 
+				/// Affecte les composantes (y, x, w), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void yxw(float32 newY, float32 newX, float32 newW) {
 					y = static_cast<T>(newY);
 					x = static_cast<T>(newX);
 					w = static_cast<T>(newW);
 				}
 
+				/// Affecte les composantes (y, w, x), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void ywx(const NkVec3T<T> &vector) {
 					y = vector.x;
 					w = vector.y;
 					x = vector.z;
 				}
 
+				/// Affecte les composantes (y, w, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void ywx(float32 newY, float32 newW, float32 newX) {
 					y = static_cast<T>(newY);
 					w = static_cast<T>(newW);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (y, z, w), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void yzw(const NkVec3T<T> &vector) {
 					y = vector.x;
 					z = vector.y;
 					w = vector.z;
 				}
 
+				/// Affecte les composantes (y, z, w), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void yzw(float32 newY, float32 newZ, float32 newW) {
 					y = static_cast<T>(newY);
 					z = static_cast<T>(newZ);
 					w = static_cast<T>(newW);
 				}
 
+				/// Affecte les composantes (y, w, z), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void ywz(const NkVec3T<T> &vector) {
 					y = vector.x;
 					w = vector.y;
 					z = vector.z;
 				}
 
+				/// Affecte les composantes (y, w, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void ywz(float32 newY, float32 newW, float32 newZ) {
 					y = static_cast<T>(newY);
 					w = static_cast<T>(newW);
 					z = static_cast<T>(newZ);
 				}
 
-				// Swizzles commençant par z
+				/// Swizzles commençant par z
 				NK_FORCE_INLINE NkVec3T<T> zxy() const {
 					return NkVec3T<T>(z, x, y);
 				}
 
+				/// Composantes (z, y, x), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> zyx() const {
 					return NkVec3T<T>(z, y, x);
 				}
 
+				/// Composantes (z, x, w), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> zxw() const {
 					return NkVec3T<T>(z, x, w);
 				}
 
+				/// Composantes (z, w, x), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> zwx() const {
 					return NkVec3T<T>(z, w, x);
 				}
 
+				/// Composantes (z, y, w), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> zyw() const {
 					return NkVec3T<T>(z, y, w);
 				}
 
+				/// Composantes (z, w, y), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> zwy() const {
 					return NkVec3T<T>(z, w, y);
 				}
 
+				/// Affecte les composantes (z, x, y), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void zxy(const NkVec3T<T> &vector) {
 					z = vector.x;
 					x = vector.y;
 					y = vector.z;
 				}
 
+				/// Affecte les composantes (z, x, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zxy(float32 newZ, float32 newX, float32 newY) {
 					z = static_cast<T>(newZ);
 					x = static_cast<T>(newX);
 					y = static_cast<T>(newY);
 				}
 
+				/// Affecte les composantes (z, y, x), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void zyx(const NkVec3T<T> &vector) {
 					z = vector.x;
 					y = vector.y;
 					x = vector.z;
 				}
 
+				/// Affecte les composantes (z, y, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zyx(float32 newZ, float32 newY, float32 newX) {
 					z = static_cast<T>(newZ);
 					y = static_cast<T>(newY);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (z, x, w), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void zxw(const NkVec3T<T> &vector) {
 					z = vector.x;
 					x = vector.y;
 					w = vector.z;
 				}
 
+				/// Affecte les composantes (z, x, w), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zxw(float32 newZ, float32 newX, float32 newW) {
 					z = static_cast<T>(newZ);
 					x = static_cast<T>(newX);
 					w = static_cast<T>(newW);
 				}
 
+				/// Affecte les composantes (z, w, x), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void zwx(const NkVec3T<T> &vector) {
 					z = vector.x;
 					w = vector.y;
 					x = vector.z;
 				}
 
+				/// Affecte les composantes (z, w, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zwx(float32 newZ, float32 newW, float32 newX) {
 					z = static_cast<T>(newZ);
 					w = static_cast<T>(newW);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (z, y, w), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void zyw(const NkVec3T<T> &vector) {
 					z = vector.x;
 					y = vector.y;
 					w = vector.z;
 				}
 
+				/// Affecte les composantes (z, y, w), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zyw(float32 newZ, float32 newY, float32 newW) {
 					z = static_cast<T>(newZ);
 					y = static_cast<T>(newY);
 					w = static_cast<T>(newW);
 				}
 
+				/// Affecte les composantes (z, w, y), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void zwy(const NkVec3T<T> &vector) {
 					z = vector.x;
 					w = vector.y;
 					y = vector.z;
 				}
 
+				/// Affecte les composantes (z, w, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void zwy(float32 newZ, float32 newW, float32 newY) {
 					z = static_cast<T>(newZ);
 					w = static_cast<T>(newW);
 					y = static_cast<T>(newY);
 				}
 
-				// Swizzles commençant par w
+				/// Swizzles commençant par w
 				NK_FORCE_INLINE NkVec3T<T> wxy() const {
 					return NkVec3T<T>(w, x, y);
 				}
 
+				/// Composantes (w, y, x), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> wyx() const {
 					return NkVec3T<T>(w, y, x);
 				}
 
+				/// Composantes (w, x, z), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> wxz() const {
 					return NkVec3T<T>(w, x, z);
 				}
 
+				/// Composantes (w, z, x), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> wzx() const {
 					return NkVec3T<T>(w, z, x);
 				}
 
+				/// Composantes (w, y, z), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> wyz() const {
 					return NkVec3T<T>(w, y, z);
 				}
 
+				/// Composantes (w, z, y), dans cet ordre, réunies dans un vecteur 3D.
 				NK_FORCE_INLINE NkVec3T<T> wzy() const {
 					return NkVec3T<T>(w, z, y);
 				}
 
+				/// Affecte les composantes (w, x, y), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void wxy(const NkVec3T<T> &vector) {
 					w = vector.x;
 					x = vector.y;
 					y = vector.z;
 				}
 
+				/// Affecte les composantes (w, x, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void wxy(float32 newW, float32 newX, float32 newY) {
 					w = static_cast<T>(newW);
 					x = static_cast<T>(newX);
 					y = static_cast<T>(newY);
 				}
 
+				/// Affecte les composantes (w, y, x), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void wyx(const NkVec3T<T> &vector) {
 					w = vector.x;
 					y = vector.y;
 					x = vector.z;
 				}
 
+				/// Affecte les composantes (w, y, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void wyx(float32 newW, float32 newY, float32 newX) {
 					w = static_cast<T>(newW);
 					y = static_cast<T>(newY);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (w, x, z), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void wxz(const NkVec3T<T> &vector) {
 					w = vector.x;
 					x = vector.y;
 					z = vector.z;
 				}
 
+				/// Affecte les composantes (w, x, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void wxz(float32 newW, float32 newX, float32 newZ) {
 					w = static_cast<T>(newW);
 					x = static_cast<T>(newX);
 					z = static_cast<T>(newZ);
 				}
 
+				/// Affecte les composantes (w, z, x), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void wzx(const NkVec3T<T> &vector) {
 					w = vector.x;
 					z = vector.y;
 					x = vector.z;
 				}
 
+				/// Affecte les composantes (w, z, x), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void wzx(float32 newW, float32 newZ, float32 newX) {
 					w = static_cast<T>(newW);
 					z = static_cast<T>(newZ);
 					x = static_cast<T>(newX);
 				}
 
+				/// Affecte les composantes (w, y, z), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void wyz(const NkVec3T<T> &vector) {
 					w = vector.x;
 					y = vector.y;
 					z = vector.z;
 				}
 
+				/// Affecte les composantes (w, y, z), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void wyz(float32 newW, float32 newY, float32 newZ) {
 					w = static_cast<T>(newW);
 					y = static_cast<T>(newY);
 					z = static_cast<T>(newZ);
 				}
 
+				/// Affecte les composantes (w, z, y), dans cet ordre, depuis un vecteur 3D.
 				NK_FORCE_INLINE void wzy(const NkVec3T<T> &vector) {
 					w = vector.x;
 					z = vector.y;
 					y = vector.z;
 				}
 
+				/// Affecte les composantes (w, z, y), dans cet ordre, depuis les valeurs données.
 				NK_FORCE_INLINE void wzy(float32 newW, float32 newZ, float32 newY) {
 					w = static_cast<T>(newW);
 					z = static_cast<T>(newZ);
@@ -1629,43 +1837,71 @@ namespace nkentseu {
 		// =================================================================
 		// Aliases de types : variantes f/d/i/u
 		// =================================================================
+		/// Alias de `NkVec2T<float32>`.
 		using NkVector2f = NkVec2T<float32>;
+		/// Alias de `NkVec2T<float64>`.
 		using NkVector2d = NkVec2T<float64>;
+		/// Alias de `NkVec2T<int32>`.
 		using NkVector2i = NkVec2T<int32>;
+		/// Alias de `NkVec2T<uint32>`.
 		using NkVector2u = NkVec2T<uint32>;
 
+		/// Alias de `NkVec3T<float32>`.
 		using NkVector3f = NkVec3T<float32>;
+		/// Alias de `NkVec3T<float64>`.
 		using NkVector3d = NkVec3T<float64>;
+		/// Alias de `NkVec3T<int32>`.
 		using NkVector3i = NkVec3T<int32>;
+		/// Alias de `NkVec3T<uint32>`.
 		using NkVector3u = NkVec3T<uint32>;
 
+		/// Alias de `NkVec4T<float32>`.
 		using NkVector4f = NkVec4T<float32>;
+		/// Alias de `NkVec4T<float64>`.
 		using NkVector4d = NkVec4T<float64>;
+		/// Alias de `NkVec4T<int32>`.
 		using NkVector4i = NkVec4T<int32>;
+		/// Alias de `NkVec4T<uint32>`.
 		using NkVector4u = NkVec4T<uint32>;
 
-		// Alias courts pour usage courant
+		/// Alias courts pour usage courant
 		using NkVec2f = NkVector2f;
+		/// Alias de `NkVector2d`.
 		using NkVec2d = NkVector2d;
+		/// Alias de `NkVector2i`.
 		using NkVec2i = NkVector2i;
+		/// Alias de `NkVector2u`.
 		using NkVec2u = NkVector2u;
 
+		/// Alias de `NkVector3f`.
 		using NkVec3f = NkVector3f;
+		/// Alias de `NkVector3d`.
 		using NkVec3d = NkVector3d;
+		/// Alias de `NkVector3i`.
 		using NkVec3i = NkVector3i;
+		/// Alias de `NkVector3u`.
 		using NkVec3u = NkVector3u;
 
+		/// Alias de `NkVector4f`.
 		using NkVec4f = NkVector4f;
+		/// Alias de `NkVector4d`.
 		using NkVec4d = NkVector4d;
+		/// Alias de `NkVector4i`.
 		using NkVec4i = NkVector4i;
+		/// Alias de `NkVector4u`.
 		using NkVec4u = NkVector4u;
 
-		// Alias legacy pour compatibilité
+		/// Alias legacy pour compatibilité
 		using NkVector2 = NkVector2f;
+		/// Alias de `NkVector3f`.
 		using NkVector3 = NkVector3f;
+		/// Alias de `NkVector4f`.
 		using NkVector4 = NkVector4f;
+		/// Alias de `NkVector2f`.
 		using NkVec2 = NkVector2f;
+		/// Alias de `NkVector3f`.
 		using NkVec3 = NkVector3f;
+		/// Alias de `NkVector4f`.
 		using NkVec4 = NkVector4f;
 
 	} // namespace math
@@ -1673,16 +1909,19 @@ namespace nkentseu {
 	// =====================================================================
 	// Spécialisations de NkToString pour intégration au système de formatage
 	// =====================================================================
+	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	template <typename T>
 	inline NkString NkToString(const math::NkVec2T<T> &vector, const NkFormatProps &properties = {}) {
 		return properties.ApplyWidth(NkStringView(vector.ToString()), false);
 	}
 
+	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	template <typename T>
 	inline NkString NkToString(const math::NkVec3T<T> &vector, const NkFormatProps &properties = {}) {
 		return properties.ApplyWidth(NkStringView(vector.ToString()), false);
 	}
 
+	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	template <typename T>
 	inline NkString NkToString(const math::NkVec4T<T> &vector, const NkFormatProps &properties = {}) {
 		return properties.ApplyWidth(NkStringView(vector.ToString()), false);

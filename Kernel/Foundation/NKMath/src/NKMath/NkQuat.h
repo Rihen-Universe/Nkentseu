@@ -75,12 +75,16 @@ namespace nkentseu {
 		//   - Composition de rotations plus stable numériquement
 		//   - Stockage compact (4 scalaires vs 9/16 pour matrices)
 		// =================================================================
+		/// Quaternion (x, y, z, w) sur `T` représentant une rotation ; `w` est la partie scalaire. Les rotations se
+		/// composent par produit de Hamilton.
 		template <typename T> struct NkQuatT {
 				// -----------------------------------------------------------------
 				// Section : Union de données (accès flexible)
 				// -----------------------------------------------------------------
+				/// Accès aux composantes par tableau, par éléments nommés (x, y, z, w) ou par partie vectorielle et partie
+				/// scalaire.
 				union {
-						// Accès nommé par composantes individuelles
+						/// Accès nommé par composantes individuelles
 						struct {
 								T x; ///< Composante X de la partie vectorielle
 								T y; ///< Composante Y de la partie vectorielle
@@ -88,7 +92,7 @@ namespace nkentseu {
 								T w; ///< Composante scalaire (cos(angle/2))
 						};
 
-						// Accès sémantique : partie vectorielle + scalaire séparés
+						/// Accès sémantique : partie vectorielle + scalaire séparés
 						struct {
 								NkVec3T<T> vector; ///< Partie vectorielle (x, y, z)
 								T scalar;		   ///< Partie scalaire (w)
@@ -154,10 +158,10 @@ namespace nkentseu {
 				// Constructeur de déplacement : généré par défaut
 				NkQuatT(NkQuatT &&) noexcept = default;
 
-				// Opérateur d'affectation par copie : généré par défaut
+				/// Opérateur d'affectation par copie : généré par défaut
 				NkQuatT &operator=(const NkQuatT &) noexcept = default;
 
-				// Opérateur d'affectation par déplacement : généré par défaut
+				/// Opérateur d'affectation par déplacement : généré par défaut
 				NkQuatT &operator=(NkQuatT &&) noexcept = default;
 
 				// -----------------------------------------------------------------
@@ -173,12 +177,12 @@ namespace nkentseu {
 					return data;
 				}
 
-				// Opérateur d'indexation mutable avec masquage de borne (0-3)
+				/// Opérateur d'indexation mutable avec masquage de borne (0-3)
 				NK_FORCE_INLINE T &operator[](size_t index) noexcept {
 					return data[index & 3];
 				}
 
-				// Opérateur d'indexation constant avec masquage de borne (0-3)
+				/// Opérateur d'indexation constant avec masquage de borne (0-3)
 				NK_FORCE_INLINE const T &operator[](size_t index) const noexcept {
 					return data[index & 3];
 				}
@@ -186,27 +190,27 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs arithmétiques binaires
 				// -----------------------------------------------------------------
-				// Addition composante par composante (rarement utile pour quaternions)
+				/// Addition composante par composante (rarement utile pour quaternions)
 				NK_FORCE_INLINE NkQuatT operator+(const NkQuatT &other) const noexcept {
 					return {x + other.x, y + other.y, z + other.z, w + other.w};
 				}
 
-				// Soustraction composante par composante (rarement utile pour quaternions)
+				/// Soustraction composante par composante (rarement utile pour quaternions)
 				NK_FORCE_INLINE NkQuatT operator-(const NkQuatT &other) const noexcept {
 					return {x - other.x, y - other.y, z - other.z, w - other.w};
 				}
 
-				// Produit de Hamilton : composition de rotations (this ⊗ other)
-				// Convention : 'other' est appliqué APRÈS 'this' (ordre GLM/Unity)
-				// Formule : q⊗r = (r.w*q.v + q.w*r.v + q.v×r.v, q.w*r.w - q.v·r.v)
+				/// Produit de Hamilton : composition de rotations (this ⊗ other)
+				/// Convention : 'other' est appliqué APRÈS 'this' (ordre GLM/Unity)
+				/// Formule : q⊗r = (r.w*q.v + q.w*r.v + q.v×r.v, q.w*r.w - q.v·r.v)
 				NkQuatT operator*(const NkQuatT &other) const noexcept;
 
-				// Multiplication par scalaire : scale chaque composante
+				/// Multiplication par scalaire : scale chaque composante
 				NK_FORCE_INLINE NkQuatT operator*(T scalar) const noexcept {
 					return {x * scalar, y * scalar, z * scalar, w * scalar};
 				}
 
-				// Division par scalaire : divise chaque composante (optimisée par inversion)
+				/// Division par scalaire : divise chaque composante (optimisée par inversion)
 				NK_FORCE_INLINE NkQuatT operator/(T scalar) const noexcept {
 					T inverse = T(1) / scalar;
 					return {x * inverse, y * inverse, z * inverse, w * inverse};
@@ -215,21 +219,25 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs d'affectation composée
 				// -----------------------------------------------------------------
+				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkQuatT &operator+=(const NkQuatT &other) noexcept {
 					*this = *this + other;
 					return *this;
 				}
 
+				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
 				NK_FORCE_INLINE NkQuatT &operator-=(const NkQuatT &other) noexcept {
 					*this = *this - other;
 					return *this;
 				}
 
+				/// Remplace ce quaternion par le produit de Hamilton `*this * other` ; rend l'objet modifié.
 				NK_FORCE_INLINE NkQuatT &operator*=(const NkQuatT &other) noexcept {
 					*this = *this * other;
 					return *this;
 				}
 
+				/// Multiplie chaque composante par `scalar`, en place ; rend l'objet modifié.
 				NK_FORCE_INLINE NkQuatT &operator*=(T scalar) noexcept {
 					*this = *this * scalar;
 					return *this;
@@ -238,19 +246,19 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Rotation de vecteur (application du quaternion)
 				// -----------------------------------------------------------------
-				// Applique la rotation représentée par ce quaternion au vecteur v
-				// Utilise la formule de Rodrigues optimisée (15 multiplications)
-				// Formule : v' = 2(q.v)v + (s²-|q.v|²)v + 2s(q.v×v)
-				// Plus efficace que q*[v,0]*q⁻¹ qui nécessite 28 multiplications
+				/// Applique la rotation représentée par ce quaternion au vecteur v
+				/// Utilise la formule de Rodrigues optimisée (15 multiplications)
+				/// Formule : v' = 2(q.v)v + (s²-|q.v|²)v + 2s(q.v×v)
+				/// Plus efficace que q*[v,0]*q⁻¹ qui nécessite 28 multiplications
 				NkVec3T<T> operator*(const NkVec3T<T> &vector) const noexcept;
 
-				// Multiplication scalaire commutative (fonction amie)
+				/// Multiplication scalaire commutative (fonction amie)
 				friend NK_FORCE_INLINE NkQuatT operator*(T scalar, const NkQuatT &quaternion) noexcept {
 					return quaternion * scalar;
 				}
 
-				// Multiplication vecteur × quaternion (alias pour quaternion * vecteur)
-				// Permet la syntaxe : rotated = vector * quaternion
+				/// Multiplication vecteur × quaternion (alias pour quaternion * vecteur)
+				/// Permet la syntaxe : rotated = vector * quaternion
 				friend NK_FORCE_INLINE NkVec3T<T> operator*(const NkVec3T<T> &vector,
 															const NkQuatT &quaternion) noexcept {
 					return quaternion * vector;
@@ -259,20 +267,20 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Exponentiation et opérateurs spéciaux
 				// -----------------------------------------------------------------
-				// Exponentiation scalaire : q^t pour interpolation angulaire
-				// Formule : q^t = (sin(acos(w)*t)/sin(acos(w))) * v_n + cos(acos(w)*t)
-				// Utilisé en interne par SLerp pour interpolation sphérique
+				/// Exponentiation scalaire : q^t pour interpolation angulaire
+				/// Formule : q^t = (sin(acos(w)*t)/sin(acos(w))) * v_n + cos(acos(w)*t)
+				/// Utilisé en interne par SLerp pour interpolation sphérique
 				friend NkQuatT operator^(const NkQuatT &quaternion, T exponent) noexcept;
 
 				// -----------------------------------------------------------------
 				// Section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				// Égalité : comparaison stricte des quatre composantes via NkVec4T
+				/// Égalité : comparaison stricte des quatre composantes via NkVec4T
 				friend NK_FORCE_INLINE bool operator==(const NkQuatT &left, const NkQuatT &right) noexcept {
 					return left.quat == right.quat;
 				}
 
-				// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				/// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				friend NK_FORCE_INLINE bool operator!=(const NkQuatT &left, const NkQuatT &right) noexcept {
 					return !(left == right);
 				}
@@ -284,8 +292,8 @@ namespace nkentseu {
 				// Génère la matrice de rotation équivalente au quaternion
 				explicit operator NkMat4T<T>() const noexcept;
 
-				// Alias nommé : équivalent à static_cast<NkMat4T<T>>(*this) mais plus
-				// lisible côté caller (transform.rotation.ToMat4() vs static_cast).
+				/// Alias nommé : équivalent à static_cast<NkMat4T<T>>(*this) mais plus
+				/// lisible côté caller (transform.rotation.ToMat4() vs static_cast).
 				NkMat4T<T> ToMat4() const noexcept {
 					return static_cast<NkMat4T<T>>(*this);
 				}
@@ -297,18 +305,18 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Requêtes géométriques (const)
 				// -----------------------------------------------------------------
-				// Produit scalaire (dot product) entre deux quaternions
-				// Utile pour mesurer la similarité angulaire entre rotations
+				/// Produit scalaire (dot product) entre deux quaternions
+				/// Utile pour mesurer la similarité angulaire entre rotations
 				NK_FORCE_INLINE T Dot(const NkQuatT &other) const noexcept {
 					return x * other.x + y * other.y + z * other.z + w * other.w;
 				}
 
-				// Carré de la norme : évite un sqrt coûteux pour les comparaisons
+				/// Carré de la norme : évite un sqrt coûteux pour les comparaisons
 				NK_FORCE_INLINE T LenSq() const noexcept {
 					return x * x + y * y + z * z + w * w;
 				}
 
-				// Norme euclidienne : longueur du quaternion dans R⁴
+				/// Norme euclidienne : longueur du quaternion dans R⁴
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
 					if (lengthSquared < T(NkQuatEpsilon)) {
@@ -317,44 +325,44 @@ namespace nkentseu {
 					return static_cast<T>(NkSqrt(static_cast<float32>(lengthSquared)));
 				}
 
-				// Test de normalisation : vérifie si ||q|| ≈ 1 dans la tolérance
+				/// Test de normalisation : vérifie si ||q|| ≈ 1 dans la tolérance
 				NK_FORCE_INLINE bool IsNormalized() const noexcept {
 					return NkFabs(static_cast<float32>(LenSq()) - 1.0f) < 2.0f * static_cast<float32>(NkEpsilon);
 				}
 
-				// Détection du pôle de Gimbal pour conversion Euler
-				// Retourne : +1 = pôle Nord (Yaw=+90°), -1 = pôle Sud (Yaw=-90°), 0 = normal
+				/// Détection du pôle de Gimbal pour conversion Euler
+				/// Retourne : +1 = pôle Nord (Yaw=+90°), -1 = pôle Sud (Yaw=-90°), 0 = normal
 				int GimbalPole() const noexcept;
 
-				// Angle de rotation représenté par ce quaternion (en radians)
-				// Formule : angle = 2 * acos(|w|)
+				/// Angle de rotation représenté par ce quaternion (en radians)
+				/// Formule : angle = 2 * acos(|w|)
 				NkAngle Angle() const noexcept;
 
-				// Axe de rotation normalisé extrait du quaternion
-				// Retourne un axe arbitraire (0,1,0) si quaternion identité
+				/// Axe de rotation normalisé extrait du quaternion
+				/// Retourne un axe arbitraire (0,1,0) si quaternion identité
 				NkVec3T<T> Axis() const noexcept;
 
 				// -----------------------------------------------------------------
 				// Section : Opérations non-mutantes (retournent une copie)
 				// -----------------------------------------------------------------
-				// Normalisation en place : modifie ce quaternion pour avoir ||q|| = 1
+				/// Normalisation en place : modifie ce quaternion pour avoir ||q|| = 1
 				void Normalize() noexcept;
 
-				// Normalisation immuable : retourne une copie normalisée
+				/// Normalisation immuable : retourne une copie normalisée
 				NkQuatT Normalized() const noexcept {
 					NkQuatT copy(*this);
 					copy.Normalize();
 					return copy;
 				}
 
-				// Conjugué : inverse la partie vectorielle (x,y,z → -x,-y,-z)
-				// Pour un quaternion unitaire : Conjugate() == Inverse()
+				/// Conjugué : inverse la partie vectorielle (x,y,z → -x,-y,-z)
+				/// Pour un quaternion unitaire : Conjugate() == Inverse()
 				NK_FORCE_INLINE NkQuatT Conjugate() const noexcept {
 					return {-x, -y, -z, w};
 				}
 
-				// Inverse : pour un quaternion unitaire, égal au conjugué
-				// Plus rapide que l'inverse général car évite la division par la norme
+				/// Inverse : pour un quaternion unitaire, égal au conjugué
+				/// Plus rapide que l'inverse général car évite la division par la norme
 				NK_FORCE_INLINE NkQuatT Inverse() const noexcept {
 					return Conjugate();
 				}
@@ -362,80 +370,80 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Interpolation entre rotations
 				// -----------------------------------------------------------------
-				// Mix linéaire : interpolation linéaire non normalisée
-				// Utile comme étape intermédiaire avant normalisation (NLerp)
+				/// Mix linéaire : interpolation linéaire non normalisée
+				/// Utile comme étape intermédiaire avant normalisation (NLerp)
 				NK_FORCE_INLINE NkQuatT Mix(const NkQuatT &target, T interpolationFactor) const noexcept {
 					return (*this) * (T(1) - interpolationFactor) + target * interpolationFactor;
 				}
 
-				// Lerp : alias sémantique pour Mix (Linear interpolation)
+				/// Lerp : alias sémantique pour Mix (Linear interpolation)
 				NK_FORCE_INLINE NkQuatT Lerp(const NkQuatT &target, T interpolationFactor) const noexcept {
 					return Mix(target, interpolationFactor);
 				}
 
-				// NLerp : Lerp suivi d'une normalisation
-				// Plus rapide que SLerp mais vitesse angulaire non constante
+				/// NLerp : Lerp suivi d'une normalisation
+				/// Plus rapide que SLerp mais vitesse angulaire non constante
 				NK_FORCE_INLINE NkQuatT NLerp(const NkQuatT &target, T interpolationFactor) const noexcept {
 					return Mix(target, interpolationFactor).Normalized();
 				}
 
-				// SLerp : Spherical Linear Interpolation (Shoemake 1985)
-				// Interpolation à vitesse angulaire constante sur la sphère unitaire
-				// Garantit le chemin le plus court : si Dot < 0, utilise -target
+				/// SLerp : Spherical Linear Interpolation (Shoemake 1985)
+				/// Interpolation à vitesse angulaire constante sur la sphère unitaire
+				/// Garantit le chemin le plus court : si Dot < 0, utilise -target
 				NkQuatT SLerp(const NkQuatT &target, T interpolationFactor) const noexcept;
 
 				// -----------------------------------------------------------------
 				// Section : Directions locales transformées
 				// -----------------------------------------------------------------
-				// Retourne la direction Forward locale transformée par cette rotation
-				// Équivalent à : (*this) * NkVec3T<T>(0, 0, 1)
+				/// Retourne la direction Forward locale transformée par cette rotation
+				/// Équivalent à : (*this) * NkVec3T<T>(0, 0, 1)
 				NK_FORCE_INLINE NkVec3T<T> Forward() const noexcept {
 					return (*this) * NkVec3T<T>(T(0), T(0), T(1));
 				}
 
-				// Retourne la direction Back locale transformée
+				/// Retourne la direction Back locale transformée
 				NK_FORCE_INLINE NkVec3T<T> Back() const noexcept {
 					return (*this) * NkVec3T<T>(T(0), T(0), T(-1));
 				}
 
-				// Retourne la direction Up locale transformée
+				/// Retourne la direction Up locale transformée
 				NK_FORCE_INLINE NkVec3T<T> Up() const noexcept {
 					return (*this) * NkVec3T<T>(T(0), T(1), T(0));
 				}
 
-				// Retourne la direction Down locale transformée
+				/// Retourne la direction Down locale transformée
 				NK_FORCE_INLINE NkVec3T<T> Down() const noexcept {
 					return (*this) * NkVec3T<T>(T(0), T(-1), T(0));
 				}
 
-				// Retourne la direction Right locale transformée
-				// ⚠️ CORRIGÉ LE 2026-09-14 : rendait `+X`, et c'était FAUX — pas une
-				// autre convention, une CONTRADICTION avec les deux lignes au-dessus.
-				// `Forward() = +Z` et `Up() = +Y` IMPOSENT `Right() = −X` : dans un
-				// repère direct, un observateur qui regarde +Z avec +Y en haut a sa
-				// droite en −X. Une convention est UN choix ; il y en avait DEUX qui
-				// s'excluaient dans le même fichier.
-				//
-				// L'autorité est le rendu : `NkCamera3D::GetRight()` (NkCamera.cpp:203)
-				// calcule `cross(forward, up)`. C'est ce que l'utilisateur VOIT.
-				// Coût du défaut : les flèches gauche/droite de la voiture étaient
-				// inversées à l'écran, et aucun des neuf bancs ne pouvait le voir — ils
-				// partent tous d'une consigne de braquage DÉJÀ SIGNÉE. Mesure : produit
-				// scalaire entre cet axe et celui de la caméra = **−1,0000**.
-				//
-				// ⚠️ CONSÉQUENCE À CONNAÎTRE : le triplet ORDONNÉ (Right, Up, Forward)
-				// est INDIRECT (déterminant −1), comme dans la convention « droite /
-				// haut / avant » à la DirectX. Ce n'est pas une contradiction : la base
-				// du MONDE (X, Y, Z) reste directe. Qui attend `cross(Right, Up) =
-				// Forward` obtiendra `−Forward` ; les identités vraies sont cycliques
-				// dans l'ordre (Forward, Up, Right) et le banc NkSystemsRevivalTest les
-				// vérifie sur des orientations QUELCONQUES, pas seulement à l'identité.
+				/// Retourne la direction Right locale transformée
+				/// ⚠️ CORRIGÉ LE 2026-09-14 : rendait `+X`, et c'était FAUX — pas une
+				/// autre convention, une CONTRADICTION avec les deux lignes au-dessus.
+				/// `Forward() = +Z` et `Up() = +Y` IMPOSENT `Right() = −X` : dans un
+				/// repère direct, un observateur qui regarde +Z avec +Y en haut a sa
+				/// droite en −X. Une convention est UN choix ; il y en avait DEUX qui
+				/// s'excluaient dans le même fichier.
+				///
+				/// L'autorité est le rendu : `NkCamera3D::GetRight()` (NkCamera.cpp:203)
+				/// calcule `cross(forward, up)`. C'est ce que l'utilisateur VOIT.
+				/// Coût du défaut : les flèches gauche/droite de la voiture étaient
+				/// inversées à l'écran, et aucun des neuf bancs ne pouvait le voir — ils
+				/// partent tous d'une consigne de braquage DÉJÀ SIGNÉE. Mesure : produit
+				/// scalaire entre cet axe et celui de la caméra = **−1,0000**.
+				///
+				/// ⚠️ CONSÉQUENCE À CONNAÎTRE : le triplet ORDONNÉ (Right, Up, Forward)
+				/// est INDIRECT (déterminant −1), comme dans la convention « droite /
+				/// haut / avant » à la DirectX. Ce n'est pas une contradiction : la base
+				/// du MONDE (X, Y, Z) reste directe. Qui attend `cross(Right, Up) =
+				/// Forward` obtiendra `−Forward` ; les identités vraies sont cycliques
+				/// dans l'ordre (Forward, Up, Right) et le banc NkSystemsRevivalTest les
+				/// vérifie sur des orientations QUELCONQUES, pas seulement à l'identité.
 				NK_FORCE_INLINE NkVec3T<T> Right() const noexcept {
 					return (*this) * NkVec3T<T>(T(-1), T(0), T(0));
 				}
 
-				// Retourne la direction Left locale transformée
-				// Corrigée avec Right() le 2026-09-14 : elle en reste la négation exacte.
+				/// Retourne la direction Left locale transformée
+				/// Corrigée avec Right() le 2026-09-14 : elle en reste la négation exacte.
 				NK_FORCE_INLINE NkVec3T<T> Left() const noexcept {
 					return (*this) * NkVec3T<T>(T(1), T(0), T(0));
 				}
@@ -443,44 +451,44 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Fabriques statiques (méthodes de construction)
 				// -----------------------------------------------------------------
-				// Quaternion identité statique : pas de rotation
+				/// Quaternion identité statique : pas de rotation
 				static NK_FORCE_INLINE NkQuatT Identity() noexcept {
 					return {T(0), T(0), T(0), T(1)};
 				}
 
-				// Rotation autour de l'axe X (pitch / tangage)
+				/// Rotation autour de l'axe X (pitch / tangage)
 				static NkQuatT RotateX(const NkAngle &pitchAngle) noexcept;
 
-				// Rotation autour de l'axe Y (yaw / lacet)
+				/// Rotation autour de l'axe Y (yaw / lacet)
 				static NkQuatT RotateY(const NkAngle &yawAngle) noexcept;
 
-				// Rotation autour de l'axe Z (roll / roulis)
+				/// Rotation autour de l'axe Z (roll / roulis)
 				static NkQuatT RotateZ(const NkAngle &rollAngle) noexcept;
 
-				// LookAt depuis direction + up de référence
-				// Crée un quaternion orientant l'objet pour regarder dans 'direction'
-				// tout en alignant son axe Up local avec 'up' (autant que possible)
+				/// LookAt depuis direction + up de référence
+				/// Crée un quaternion orientant l'objet pour regarder dans 'direction'
+				/// tout en alignant son axe Up local avec 'up' (autant que possible)
 				static NkQuatT LookAt(const NkVec3T<T> &lookDirection, const NkVec3T<T> &referenceUp) noexcept;
 
-				// LookAt depuis position vers cible + up de référence
-				// Alias pratique : calcule direction = target - position
+				/// LookAt depuis position vers cible + up de référence
+				/// Alias pratique : calcule direction = target - position
 				static NkQuatT LookAt(const NkVec3T<T> &eyePosition, const NkVec3T<T> &targetPosition,
 									  const NkVec3T<T> &referenceUp) noexcept;
 
-				// Quaternion de réflexion par rapport à un plan de normale donnée
-				// Utile pour les miroirs, les rebonds, les effets de symétrie
+				/// Quaternion de réflexion par rapport à un plan de normale donnée
+				/// Utile pour les miroirs, les rebonds, les effets de symétrie
 				static NkQuatT Reflection(const NkVec3T<T> &planeNormal) noexcept;
 
 				// -----------------------------------------------------------------
 				// Section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				// Conversion en chaîne formatée pour débogage et logging
-				// Format : "[x, y, z; w]" avec w séparé pour lisibilité
+				/// Conversion en chaîne formatée pour débogage et logging
+				/// Format : "[x, y, z; w]" avec w séparé pour lisibilité
 				NkString ToString() const {
 					return NkFormat("[{0}, {1}, {2}; {3}]", x, y, z, w);
 				}
 
-				// Surcharge globale de ToString pour appel fonctionnel libre
+				/// Surcharge globale de ToString pour appel fonctionnel libre
 				friend NkString ToString(const NkQuatT &quaternion) {
 					return quaternion.ToString();
 				}
@@ -743,6 +751,7 @@ namespace nkentseu {
 		// Retour :
 		//   Nouveau quaternion représentant la rotation composée
 		// -----------------------------------------------------------------
+		/// Produit de Hamilton `*this * other` : compose les deux rotations (celle de `other` s'applique d'abord).
 		template <typename T> NkQuatT<T> NkQuatT<T>::operator*(const NkQuatT &other) const noexcept {
 			// Produit de Hamilton this ⊗ other (convention M·v : 'other' est
 			// appliqué AVANT 'this', donc mat(this*other)==mat(this)*mat(other)).
@@ -778,6 +787,7 @@ namespace nkentseu {
 		// Retour :
 		//   Nouveau vecteur 3D après application de la rotation
 		// -----------------------------------------------------------------
+		/// Multiplie chaque composante par `vector` ; rend un nouvel objet.
 		template <typename T> NkVec3T<T> NkQuatT<T>::operator*(const NkVec3T<T> &vector) const noexcept {
 			// Rotation d'un vecteur par quaternion (forme de Rodrigues).
 			//   v' = v + 2*qxyz × (qxyz × v + w*v)
@@ -813,6 +823,7 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion résultant de l'exponentiation
 		// -----------------------------------------------------------------
+		/// Puissance d'un quaternion : multiplie l'angle de rotation par `exponent` en gardant l'axe.
 		template <typename T> NkQuatT<T> operator^(const NkQuatT<T> &quaternion, T exponent) noexcept {
 			// Clamp de w pour protéger acos contre les erreurs d'arrondi
 			float32 clampedW = NkClamp(static_cast<float32>(quaternion.scalar), -1.0f, 1.0f);
@@ -965,6 +976,8 @@ namespace nkentseu {
 		// Retour :
 		//   +1 = pôle Nord, -1 = pôle Sud, 0 = pas de singularité
 		// -----------------------------------------------------------------
+		/// Détecte un pôle de la singularité de blocage de cardan : rend 1 (pôle nord), -1 (pôle sud) ou 0 (cas
+		/// normal).
 		template <typename T> int NkQuatT<T>::GimbalPole() const noexcept {
 			float32 gimbalTest = static_cast<float32>(y * x + z * w);
 			if (gimbalTest > 0.499f) {
@@ -989,6 +1002,7 @@ namespace nkentseu {
 		// Retour :
 		//   NkAngle contenant l'angle de rotation en radians
 		// -----------------------------------------------------------------
+		/// Angle de rotation du quaternion (de 0 à pi), en `NkAngle`.
 		template <typename T> NkAngle NkQuatT<T>::Angle() const noexcept {
 			float32 clampedW = NkClamp(static_cast<float32>(w), -1.0f, 1.0f);
 			return NkAngle::FromRad(2.0f * NkAcos(NkFabs(clampedW)));
@@ -1007,6 +1021,7 @@ namespace nkentseu {
 		// Retour :
 		//   NkVec3T<T> contenant l'axe de rotation normalisé
 		// -----------------------------------------------------------------
+		/// Axe de rotation normalisé ; rend l'axe Y par convention pour un quaternion proche de l'identité.
 		template <typename T> NkVec3T<T> NkQuatT<T>::Axis() const noexcept {
 			float32 sinSquared = 1.0f - static_cast<float32>(w * w);
 			if (sinSquared < static_cast<float32>(NkEpsilon)) {
@@ -1027,6 +1042,7 @@ namespace nkentseu {
 		// Protection :
 		//   Si ||q||² < NkQuatEpsilon, retourne sans modifier (évite div/0)
 		// -----------------------------------------------------------------
+		/// Normalise en place ; sans effet si la longueur est sous le seuil (vecteur quasi nul).
 		template <typename T> void NkQuatT<T>::Normalize() noexcept {
 			float32 lengthSquared = static_cast<float32>(LenSq());
 			if (lengthSquared < static_cast<float32>(NkQuatEpsilon)) {
@@ -1061,6 +1077,8 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion interpolé sur l'arc de grand cercle
 		// -----------------------------------------------------------------
+		/// Interpolation sphérique vers `targetInput` par le plus court chemin ; `interpolationFactor` vaut 0 pour
+		/// ce quaternion, 1 pour la cible.
 		template <typename T>
 		NkQuatT<T> NkQuatT<T>::SLerp(const NkQuatT<T> &targetInput, T interpolationFactor) const noexcept {
 			// Étape 1 : Garantir le chemin le plus court sur la sphère
@@ -1128,6 +1146,7 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion de rotation X pure
 		// -----------------------------------------------------------------
+		/// Rotation pure d'angle `pitchAngle` autour de l'axe X (tangage).
 		template <typename T> NkQuatT<T> NkQuatT<T>::RotateX(const NkAngle &pitchAngle) noexcept {
 			float32 halfAngle = pitchAngle.Rad() * 0.5f;
 			return {static_cast<T>(NkSin(halfAngle)), T(0), T(0), static_cast<T>(NkCos(halfAngle))};
@@ -1146,6 +1165,7 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion de rotation Y pure
 		// -----------------------------------------------------------------
+		/// Rotation pure d'angle `yawAngle` autour de l'axe Y (lacet).
 		template <typename T> NkQuatT<T> NkQuatT<T>::RotateY(const NkAngle &yawAngle) noexcept {
 			float32 halfAngle = yawAngle.Rad() * 0.5f;
 			return {T(0), static_cast<T>(NkSin(halfAngle)), T(0), static_cast<T>(NkCos(halfAngle))};
@@ -1164,6 +1184,7 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion de rotation Z pure
 		// -----------------------------------------------------------------
+		/// Rotation pure d'angle `rollAngle` autour de l'axe Z (roulis).
 		template <typename T> NkQuatT<T> NkQuatT<T>::RotateZ(const NkAngle &rollAngle) noexcept {
 			float32 halfAngle = rollAngle.Rad() * 0.5f;
 			return {T(0), T(0), static_cast<T>(NkSin(halfAngle)), static_cast<T>(NkCos(halfAngle))};
@@ -1186,6 +1207,7 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion représentant l'orientation LookAt
 		// -----------------------------------------------------------------
+		/// Quaternion qui oriente l'axe avant (0, 0, 1) vers `lookDirection`, avec `referenceUp` pour le haut.
 		template <typename T>
 		NkQuatT<T> NkQuatT<T>::LookAt(const NkVec3T<T> &lookDirection, const NkVec3T<T> &referenceUp) noexcept {
 			// Normalisation des vecteurs d'entrée
@@ -1220,6 +1242,8 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion LookAt équivalent à LookAt(target - eye, up)
 		// -----------------------------------------------------------------
+		/// Quaternion qui oriente un objet placé en `eyePosition` vers `targetPosition`, avec `referenceUp` pour le
+		/// haut.
 		template <typename T>
 		NkQuatT<T> NkQuatT<T>::LookAt(const NkVec3T<T> &eyePosition, const NkVec3T<T> &targetPosition,
 									  const NkVec3T<T> &referenceUp) noexcept {
@@ -1241,6 +1265,7 @@ namespace nkentseu {
 		// Retour :
 		//   Quaternion de réflexion
 		// -----------------------------------------------------------------
+		/// Quaternion associé à une réflexion par rapport au plan de normale `planeNormal` (normalisée).
 		template <typename T> NkQuatT<T> NkQuatT<T>::Reflection(const NkVec3T<T> &planeNormal) noexcept {
 			return {planeNormal.Normalized(), T(0)};
 		}
@@ -1248,11 +1273,17 @@ namespace nkentseu {
 		// =================================================================
 		// Aliases de types : variantes f=float32, d=float64
 		// =================================================================
+		/// Alias de `NkQuatT<float32>`.
 		using NkQuatf = NkQuatT<float32>; // Quaternion float 32 bits (recommandé)
+		/// Alias de `NkQuatT<float64>`.
 		using NkQuatd = NkQuatT<float64>; // Quaternion float 64 bits (haute précision)
+		/// Alias de `NkQuatf`.
 		using NkQuaternion = NkQuatf;	  // Alias legacy (float32 par défaut)
+		/// Alias de `NkQuatf`.
 		using NkQuat = NkQuatf;			  // Alias court
+		/// Alias de `NkQuatf`.
 		using NkQuaternionf = NkQuatf;	  // Alias legacy explicite float32
+		/// Alias de `NkQuatd`.
 		using NkQuaterniond = NkQuatd;	  // Alias legacy explicite float64
 
 	} // namespace math
@@ -1263,6 +1294,7 @@ namespace nkentseu {
 	// Permet d'utiliser NkQuatT<T> avec NkFormat() et les utilitaires d'E/S
 	// du projet, avec support des options de formatage via NkFormatProps.
 	// =====================================================================
+	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	template <typename T>
 	inline NkString NkToString(const math::NkQuatT<T> &quaternion, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(quaternion.ToString()), false);

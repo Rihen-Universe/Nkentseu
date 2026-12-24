@@ -320,37 +320,45 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS BINAIRES (NKANGLET ±/*÷ NKANGLET)
 				// ====================================================================
 			public:
+				/// Somme des deux angles ; rend un nouvel angle.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator+(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg + o.mDeg);
 				}
 
+				/// Différence des deux angles ; rend un nouvel angle.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator-(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg - o.mDeg);
 				}
 
+				/// Produit des deux angles ; rend un nouvel angle.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator*(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg * o.mDeg);
 				}
 
+				/// Quotient des deux angles ; rend un nouvel angle.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator/(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg / o.mDeg);
 				}
 
+				/// Ajoute `o` en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator+=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg + o.mDeg);
 					return *this;
 				}
 
+				/// Retranche `o` en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator-=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg - o.mDeg);
 					return *this;
 				}
 
+				/// Multiplie en place par `o` ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator*=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg * o.mDeg);
 					return *this;
 				}
 
+				/// Divise en place par `o` ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator/=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg / o.mDeg);
 					return *this;
@@ -360,37 +368,45 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS BINAIRES (NKANGLET ±/*÷ PRECISION)
 				// ====================================================================
 			public:
+				/// Ajoute `d` à chaque mesure ; rend un nouvel objet.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator+(Precision d) const noexcept {
 					return NkAngleT(mDeg + d);
 				}
 
+				/// Retranche `d` de chaque mesure ; rend un nouvel objet.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator-(Precision d) const noexcept {
 					return NkAngleT(mDeg - d);
 				}
 
+				/// Multiplie chaque mesure par `s` ; rend un nouvel objet.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator*(Precision s) const noexcept {
 					return NkAngleT(mDeg * s);
 				}
 
+				/// Divise chaque mesure par `s` ; rend un nouvel objet.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator/(Precision s) const noexcept {
 					return NkAngleT(mDeg / s);
 				}
 
+				/// Ajoute `d` à chaque mesure, en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator+=(Precision d) noexcept {
 					mDeg = Wrap(mDeg + d);
 					return *this;
 				}
 
+				/// Retranche `d` de chaque mesure, en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator-=(Precision d) noexcept {
 					mDeg = Wrap(mDeg - d);
 					return *this;
 				}
 
+				/// Multiplie chaque mesure par `s`, en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator*=(Precision s) noexcept {
 					mDeg = Wrap(mDeg * s);
 					return *this;
 				}
 
+				/// Divise chaque mesure par `s`, en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator/=(Precision s) noexcept {
 					mDeg = Wrap(mDeg / s);
 					return *this;
@@ -400,18 +416,22 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS FRIENDS (PRECISION ±/*÷ NKANGLET)
 				// ====================================================================
 			public:
+				/// Somme du scalaire et de chaque composante (opérande scalaire à gauche).
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator+(Precision d, const NkAngleT &a) noexcept {
 					return NkAngleT(d + a.mDeg);
 				}
 
+				/// Différence entre le scalaire et chaque composante (opérande scalaire à gauche).
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator-(Precision d, const NkAngleT &a) noexcept {
 					return NkAngleT(d - a.mDeg);
 				}
 
+				/// Produit du scalaire par chaque composante (opérande scalaire à gauche).
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator*(Precision s, const NkAngleT &a) noexcept {
 					return NkAngleT(s * a.mDeg);
 				}
 
+				/// Quotient du scalaire par chaque composante (opérande scalaire à gauche).
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator/(Precision s, const NkAngleT &a) noexcept {
 					return NkAngleT(s / a.mDeg);
 				}
@@ -420,22 +440,26 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : INCRÉMENT/DÉCRÉMENT (PAS DE 1 DEGRÉ)
 				// ====================================================================
 			public:
+				/// Incrémente chaque mesure d'une unité de mesure (préfixe) ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator++() noexcept {
 					mDeg = Wrap(mDeg + static_cast<Precision>(1));
 					return *this;
 				}
 
+				/// Décrémente chaque mesure d'une unité de mesure (préfixe) ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator--() noexcept {
 					mDeg = Wrap(mDeg - static_cast<Precision>(1));
 					return *this;
 				}
 
+				/// Incrémente chaque mesure d'une unité de mesure (suffixe) ; rend la valeur d'avant.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator++(int) noexcept {
 					NkAngleT t(*this);
 					++(*this);
 					return t;
 				}
 
+				/// Décrémente chaque mesure d'une unité de mesure (suffixe) ; rend la valeur d'avant.
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator--(int) noexcept {
 					NkAngleT t(*this);
 					--(*this);
@@ -446,26 +470,32 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS DE COMPARAISON
 				// ====================================================================
 			public:
+				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator==(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return NkFabs(a.mDeg - b.mDeg) <= kEpsilon;
 				}
 
+				/// Inégalité : négation de `operator==`.
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator!=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return !(a == b);
 				}
 
+				/// Comparaison strictement inférieure des mesures des deux angles.
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator<(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg < b.mDeg;
 				}
 
+				/// Comparaison inférieure ou égale des mesures des deux angles.
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator<=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg <= b.mDeg;
 				}
 
+				/// Comparaison strictement supérieure des mesures des deux angles.
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator>(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg > b.mDeg;
 				}
 
+				/// Comparaison supérieure ou égale des mesures des deux angles.
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator>=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg >= b.mDeg;
 				}
@@ -736,6 +766,7 @@ namespace nkentseu {
 		return props.ApplyWidth(NkStringView(NkFormat("{0}", a.Deg())), false);
 	}
 
+	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	inline NkString NkToString(const math::NkAngleT<float64> &a, const NkFormatProps &props) {
 		if (props.type == 'd') {
 			return props.ApplyWidth(NkStringView(NkFormat("{0}_deg", a.Deg())), false);

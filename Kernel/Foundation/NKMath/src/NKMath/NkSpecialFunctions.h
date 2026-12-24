@@ -28,7 +28,10 @@ namespace nkentseu {
 		/// La fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x grand (pas de
 		/// soustraction qui perdrait les petites valeurs).
 		NKENTSEU_MATH_API float64 NkErfc(float64 x) noexcept;
+		/// Fonction d'erreur erf(x), en simple précision (calculée en double précision puis ramenée).
 		NKENTSEU_MATH_API float32 NkErf(float32 x) noexcept;
+		/// Fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision (calculée en double précision
+		/// puis ramenée).
 		NKENTSEU_MATH_API float32 NkErfc(float32 x) noexcept;
 
 	} // namespace math

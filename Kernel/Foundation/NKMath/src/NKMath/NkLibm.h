@@ -59,15 +59,18 @@ namespace nkentseu {
 				}
 			} // namespace detail
 
+			/// Valeur absolue de `x` ; exacte, par masquage du bit de signe.
 			inline float64 Fabs(float64 x) noexcept {
 				return detail::DeBits(detail::Bits(x) & 0x7FFFFFFFFFFFFFFFull);
 			}
 
+			/// Valeur absolue de `x` avec le signe de `sign` ; exact, par manipulation des bits.
 			inline float64 Copysign(float64 x, float64 sign) noexcept {
 				return detail::DeBits((detail::Bits(x) & 0x7FFFFFFFFFFFFFFFull) |
 									  (detail::Bits(sign) & 0x8000000000000000ull));
 			}
 
+			/// Partie entière de `x` (arrondi vers zéro) ; exacte.
 			inline float64 Trunc(float64 x) noexcept {
 				// |x| < 2^52 : la conversion vers un entier de 64 bits tronque, en une
 				// instruction (cvttsd2si), et l'aller-retour est exact. Au-delà, x est
@@ -77,19 +80,21 @@ namespace nkentseu {
 				return x;
 			}
 
-			// Floor, Ceil, Round SANS BRANCHEMENT : la comparaison devient 0 ou 1
-			// (mesuré le 22/10 : avec un « ? : », Ceil et Round coûtaient trois fois
-			// la libm sur des valeurs au hasard, le processeur se trompant de branche).
+			/// Floor, Ceil, Round SANS BRANCHEMENT : la comparaison devient 0 ou 1
+			/// (mesuré le 22/10 : avec un « ? : », Ceil et Round coûtaient trois fois
+			/// la libm sur des valeurs au hasard, le processeur se trompant de branche).
 			inline float64 Floor(float64 x) noexcept {
 				const float64 t = Trunc(x);
 				return t - (float64)(t > x); // seul un négatif non entier descend ; -0 reste -0
 			}
 
+			/// Plus petit entier supérieur ou égal à `x` ; exact, sans branchement.
 			inline float64 Ceil(float64 x) noexcept {
 				const float64 t = Trunc(x);
 				return Copysign(t + (float64)(t < x), x); // Copysign : ceil(-0,5) = -0
 			}
 
+			/// Entier le plus proche de `x` ; la moitié s'éloigne de zéro, comme `round()`.
 			inline float64 Round(float64 x) noexcept { // la moitié s'éloigne de zéro, comme round()
 				const float64 t = Trunc(x);
 				// x - t est exact (t est x sans ses bits de fraction) : pas le piège
@@ -97,21 +102,31 @@ namespace nkentseu {
 				return t + Copysign((float64)(Fabs(x - t) >= 0.5), x);
 			}
 
+			/// Racine carrée de `x`, float64 ; instruction du processeur, résultat identique à la libm au bit près.
 			NKENTSEU_MATH_API float64 Sqrt(float64 x) noexcept;
+			/// Racine carrée de `x`, float32 ; calculée en float64 puis ramenée.
 			NKENTSEU_MATH_API float32 Sqrt(float32 x) noexcept;
 
-			// ── 2. Trigonométrie (radians) ─────────────────────────────────
+			/// ── 2. Trigonométrie (radians) ─────────────────────────────────
 			NKENTSEU_MATH_API float64 Sin(float64 x) noexcept;
+			/// Cosinus de `x` (radians), float64 ; réduction modulo pi/2 puis polynôme (méthode fdlibm).
 			NKENTSEU_MATH_API float64 Cos(float64 x) noexcept;
+			/// Tangente de `x` (radians), float64 ; réduction modulo pi/2 puis polynôme (méthode fdlibm).
 			NKENTSEU_MATH_API float64 Tan(float64 x) noexcept;
+			/// Sinus de `x` (radians), float32 ; calculé en float64 puis ramené.
 			NKENTSEU_MATH_API float32 Sin(float32 x) noexcept;
+			/// Cosinus de `x` (radians), float32 ; calculé en float64 puis ramené.
 			NKENTSEU_MATH_API float32 Cos(float32 x) noexcept;
+			/// Tangente de `x` (radians), float32 ; calculée en float64 puis ramenée.
 			NKENTSEU_MATH_API float32 Tan(float32 x) noexcept;
 
-			// ── 3. Exponentielle et logarithme ─────────────────────────────
+			/// ── 3. Exponentielle et logarithme ─────────────────────────────
 			NKENTSEU_MATH_API float64 Exp(float64 x) noexcept;
+			/// Logarithme népérien de `x`, float64 ; réduction par ln 2 puis approximation de fdlibm.
 			NKENTSEU_MATH_API float64 Log(float64 x) noexcept;
+			/// Exponentielle de `x`, float32 ; calculée en float64 puis ramenée.
 			NKENTSEU_MATH_API float32 Exp(float32 x) noexcept;
+			/// Logarithme népérien de `x`, float32 ; calculé en float64 puis ramené.
 			NKENTSEU_MATH_API float32 Log(float32 x) noexcept;
 
 			/// x * 2^n, sans perte tant que le résultat est représentable.
