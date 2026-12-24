@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkContainerAudioStream.cpp
- * @Brief   Implementation ContainerAudioStream (demux + decode AAC/PCM par paquets).
+ * @Brief   Implementation NkContainerAudioStream (demux + decode AAC/PCM par paquets).
  * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @License Proprietary - All Rights Reserved (see LICENSE)
  */
@@ -22,7 +22,7 @@ namespace nkentseu {
 			return 0;
 		}
 
-		bool ContainerAudioStream::Open(const char *path) noexcept {
+		bool NkContainerAudioStream::Open(const char *path) noexcept {
 			if (!path)
 				return false;
 
@@ -42,14 +42,14 @@ namespace nkentseu {
 			mSampleRate = tr->sampleRate;
 
 			if (tr->codec == NkString("aac")) {
-				mCodec = Codec::AAC;
+				mCodec = Codec::NK_Codec_Aac;
 				if (!mDecoder.Init(mSampleRate, mChannels)) {
 					logger.Info("[ContainerAudioStream] Init decodeur AAC echoue (sr={0}, ch={1}) : {2}", mSampleRate,
 								mChannels, path);
 					return false;
 				}
 			} else if (tr->codec == NkString("pcm")) {
-				mCodec = Codec::PCM;
+				mCodec = Codec::NK_Codec_PCM;
 				mBitsPerSample = tr->bitsPerSample;
 				mPcmBigEndian = tr->pcmBigEndian;
 				if (PcmBytesPerSample(mBitsPerSample) == 0) {
@@ -67,7 +67,7 @@ namespace nkentseu {
 					logger.Info("[ContainerAudioStream] Opus multicanal (>2) non gere : {0}", path);
 					return false;
 				}
-				mCodec = Codec::OPUS;
+				mCodec = Codec::NK_Codec_Opus;
 				mChannels = (tr->channels == 2) ? 2 : 1;
 				mSampleRate = 48000;
 				mOpus.Init(mChannels);
@@ -103,7 +103,7 @@ namespace nkentseu {
 			mNumPackets = mPackets.Size();
 			mLeftover.Resize(2048); // >= 1024 frames stereo (AAC) ; redimensionne si besoin (PCM)
 
-			if (mCodec == Codec::AAC) {
+			if (mCodec == Codec::NK_Codec_Aac) {
 				// Priming : le 1er paquet AAC (1024 echantillons de delai encodeur standard) est
 				// decode puis JETE, pour s'aligner sur l'horodatage video (meme convention validee
 				// vs ffmpeg : corr 1.000000 sur les flux de test). Le PCM n'a PAS de priming (pas
@@ -113,7 +113,7 @@ namespace nkentseu {
 				mLeftoverAvail = 0;
 				mLeftoverPos = 0;
 				mApproxFrameCount = (nk_int64)((mNumPackets > 0 ? mNumPackets - 1 : 0)) * 1024;
-			} else if (mCodec == Codec::OPUS) {
+			} else if (mCodec == Codec::NK_Codec_Opus) {
 				mPacketIndex = 0;
 				// Un paquet Opus peut porter jusqu'a 120 ms = 5760 frames a 48 kHz (× canaux).
 				mLeftover.Resize((usize)5760 * (usize)mChannels);
@@ -129,13 +129,13 @@ namespace nkentseu {
 			}
 
 			logger.Info("[ContainerAudioStream] Ouvert : {0} ({1}, {2} Hz, {3} ch, {4} paquets, ~{5} frames)", path,
-						(mCodec == Codec::AAC) ? "AAC" : ((mCodec == Codec::OPUS) ? "Opus" : "PCM"),
+						(mCodec == Codec::NK_Codec_Aac) ? "AAC" : ((mCodec == Codec::NK_Codec_Opus) ? "Opus" : "PCM"),
 						mSampleRate, mChannels, (long long)mNumPackets,
 						(long long)mApproxFrameCount);
 			return true;
 		}
 
-		int32 ContainerAudioStream::DecodeNextOpusPacket() noexcept {
+		int32 NkContainerAudioStream::DecodeNextOpusPacket() noexcept {
 			// Le pre-skip (delai de l'encodeur, OpusHead) se consomme sur les PREMIERS
 			// echantillons decodes — potentiellement sur plusieurs paquets si > 1 paquet.
 			for (;;) {
@@ -169,7 +169,7 @@ namespace nkentseu {
 			}
 		}
 
-		int32 ContainerAudioStream::DecodeNextAacPacket() noexcept {
+		int32 NkContainerAudioStream::DecodeNextAacPacket() noexcept {
 			if (mPacketIndex >= mNumPackets)
 				return 0;
 			const PacketRef &p = mPackets[mPacketIndex];
@@ -187,7 +187,7 @@ namespace nkentseu {
 		// (avec byte-swap si big-endian "twos") ; 24-bit = on ne garde que l'octet de poids fort
 		// (equivalent a une troncature 24->16 bit, la meme perte que la conversion int16 finale
 		// operee de toute facon par ReadFrames sur TOUTE profondeur superieure a 16 bit).
-		int32 ContainerAudioStream::DecodeNextPcmPacket() noexcept {
+		int32 NkContainerAudioStream::DecodeNextPcmPacket() noexcept {
 			if (mPacketIndex >= mNumPackets)
 				return 0;
 			const PacketRef &p = mPackets[mPacketIndex];
@@ -227,15 +227,15 @@ namespace nkentseu {
 			return frames;
 		}
 
-		int32 ContainerAudioStream::DecodeNextPacket() noexcept {
-			if (mCodec == Codec::AAC)
+		int32 NkContainerAudioStream::DecodeNextPacket() noexcept {
+			if (mCodec == Codec::NK_Codec_Aac)
 				return DecodeNextAacPacket();
-			if (mCodec == Codec::OPUS)
+			if (mCodec == Codec::NK_Codec_Opus)
 				return DecodeNextOpusPacket();
 			return DecodeNextPcmPacket();
 		}
 
-		int32 ContainerAudioStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
+		int32 NkContainerAudioStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
 			int32 written = 0;
 			while (written < maxFrames) {
 				if (mLeftoverPos >= mLeftoverAvail) {
@@ -263,12 +263,12 @@ namespace nkentseu {
 			return written;
 		}
 
-		bool ContainerAudioStream::Seek(nk_int64 frameIdx) noexcept {
+		bool NkContainerAudioStream::Seek(nk_int64 frameIdx) noexcept {
 			if (frameIdx < 0)
 				frameIdx = 0;
 			mLeftoverAvail = 0;
 			mLeftoverPos = 0;
-			if (mCodec == Codec::AAC) {
+			if (mCodec == Codec::NK_Codec_Aac) {
 				// +1 : le paquet 0 est le priming (deja consomme/jete a Open) — la frame 0 logique
 				// correspond au paquet 1. Granularite paquet (1024 frames), arrondi au plus proche.
 				usize target = (usize)(frameIdx / 1024) + 1;
@@ -277,7 +277,7 @@ namespace nkentseu {
 				mPacketIndex = target;
 				return true;
 			}
-			if (mCodec == Codec::OPUS) {
+			if (mCodec == Codec::NK_Codec_Opus) {
 				// Granularite paquet (~20 ms = 960 ech. a 48 kHz), APPROXIMATIF comme l'AAC.
 				// L'etat inter-trame (LPC/LTP SILK, overlap CELT) perd sa continuite apres un
 				// saut -> on reinitialise le decodeur pour repartir d'un etat propre (bref

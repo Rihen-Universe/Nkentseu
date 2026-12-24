@@ -11,7 +11,7 @@
  *   1. Parser Ogg pages (sync, segments, multi-page packets)
  *   2. Vorbis identification + comment + setup headers
  *   3. Audio packets : mode -> floor curve -> residue -> IMDCT -> overlap-add
- *  Decode -> AudioSample (float32 interleaved, compatible AudioLoader::Free).
+ *  Decode -> NkAudioSample (float32 interleaved, compatible NkAudioLoader::Free).
  *
  * @Reference
  *  Spec Vorbis I : https://www.xiph.org/vorbis/doc/Vorbis_I_spec.html
@@ -102,7 +102,7 @@ namespace nkentseu {
 			// NkSetupTempMalloc, tempMalloc) to change this behavior, or you
 			// can use a simpler allocation model: you pass in a buffer from
 			// which NkVorbisDecoder will allocate _all_ its memory (including the
-			// temp memory). "open" may fail with a NK_VORBIS_OUTOFMEM if you
+			// temp memory). "open" may fail with a NK_VorbisError_Out_Of_Memory if you
 			// do not pass in enough data; there is no way to determine how
 			// much you do need except to succeed (at which point you can
 			// query getInfo to find the exact amount required. yes I know
@@ -182,7 +182,7 @@ namespace nkentseu {
 			// on success, returns an NkVorbisDecoder *, does not set error, returns the amount of
 			//    data parsed/consumed on this call in *datablockMemoryConsumedInBytes;
 			// on failure, returns NULL on error and sets *error, does not change *datablockMemoryConsumed
-			// if returns NULL and *error is NK_VORBIS_NEED_MORE_DATA, then the input block was
+			// if returns NULL and *error is NK_VorbisError_Need_More_Data, then the input block was
 			//       incomplete and you need to pass in a larger block from the start of the file
 
 			extern int32
@@ -265,7 +265,7 @@ namespace nkentseu {
 			extern NkVorbisDecoder *NkVorbisOpenFilename(const char *filename, int32 *error,
 														 const NkVorbisAllocator *allocBuffer);
 			// create an ogg vorbis decoder from a filename via fopen(). on failure,
-			// returns NULL and sets *error (possibly to NK_VORBIS_FILE_OPEN_FAILURE).
+			// returns NULL and sets *error (possibly to NK_VorbisError_File_Open_Failure).
 
 			extern NkVorbisDecoder *NkVorbisOpenFile(FILE *f, int32 closeHandleOnClose, int32 *error,
 													 const NkVorbisAllocator *allocBuffer);
@@ -367,37 +367,37 @@ namespace nkentseu {
 			////////   ERROR CODES
 
 			enum NkVorbisError {
-				NK_VORBIS__NO_ERROR,
+				NK_VorbisError_No_Error,
 
-				NK_VORBIS_NEED_MORE_DATA = 1, // not a real error
+				NK_VorbisError_Need_More_Data = 1, // not a real error
 
-				NK_VORBIS_INVALID_API_MIXING,	 // can't mix API modes
-				NK_VORBIS_OUTOFMEM,				 // not enough memory
-				NK_VORBIS_FEATURE_NOT_SUPPORTED, // uses floor 0
-				NK_VORBIS_TOO_MANY_CHANNELS,	 // NK_VORBIS_MAX_CHANNELS is too small
-				NK_VORBIS_FILE_OPEN_FAILURE,	 // fopen() failed
-				NK_VORBIS_SEEK_WITHOUT_LENGTH,	 // can't seek in unknown-length file
+				NK_VorbisError_Invalid_API_Mixing,	 // can't mix API modes
+				NK_VorbisError_Out_Of_Memory,				 // not enough memory
+				NK_VorbisError_Feature_Not_Supported, // uses floor 0
+				NK_VorbisError_Too_Many_Channels,	 // NK_VORBIS_MAX_CHANNELS is too small
+				NK_VorbisError_File_Open_Failure,	 // fopen() failed
+				NK_VorbisError_Seek_Without_Length,	 // can't seek in unknown-length file
 
-				NK_VORBIS_UNEXPECTED_EOF = 10, // file is truncated?
-				NK_VORBIS_SEEK_INVALID,		   // seek past EOF
+				NK_VorbisError_Unexpected_EOF = 10, // file is truncated?
+				NK_VorbisError_Seek_Invalid,		   // seek past EOF
 
 				// decoding errors (corrupt/invalid stream) -- you probably
 				// don't care about the exact details of these
 
 				// vorbis errors:
-				NK_VORBIS_INVALID_SETUP = 20,
-				NK_VORBIS_INVALID_STREAM,
+				NK_VorbisError_Invalid_Setup = 20,
+				NK_VorbisError_Invalid_Stream,
 
 				// ogg errors:
-				NK_VORBIS_MISSING_NKCAPTUREPATTERN = 30,
-				NK_VORBIS_INVALID_STREAM_STRUCTURE_VERSION,
-				NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID,
-				NK_VORBIS_INCORRECT_STREAM_SERIAL_NUMBER,
-				NK_VORBIS_INVALID_FIRST_PAGE,
-				NK_VORBIS_BAD_PACKET_TYPE,
-				NK_VORBIS_CANT_FIND_LAST_PAGE,
-				NK_VORBIS_SEEK_FAILED,
-				NK_VORBIS_OGG_SKELETON_NOT_SUPPORTED
+				NK_VorbisError_Missing_Capture_Pattern = 30,
+				NK_VorbisError_Invalid_Stream_Structure_Version,
+				NK_VorbisError_Continued_Packet_Flag_Invalid,
+				NK_VorbisError_Incorrect_Stream_Serial_Number,
+				NK_VorbisError_Invalid_First_Page,
+				NK_VorbisError_Bad_Packet_Type,
+				NK_VorbisError_Cant_Find_Last_Page,
+				NK_VorbisError_Seek_Failed,
+				NK_VorbisError_OGG_Skeleton_Not_Supported
 			};
 
 			// Le namespace vorbis reste ouvert pendant tout l'impl - ferme a la fin
@@ -823,7 +823,7 @@ namespace nkentseu {
 
 			static int32 error(NkVorbisDecoder *f, enum NkVorbisError e) {
 				f->error = e;
-				if (!f->eof && e != NK_VORBIS_NEED_MORE_DATA) {
+				if (!f->eof && e != NK_VorbisError_Need_More_Data) {
 					f->error = e; // breakpoint for debugging
 				}
 				return 0;
@@ -1206,15 +1206,15 @@ namespace nkentseu {
 				f->B[b] = (float32 *)NkSetupMalloc(f, sizeof(float32) * n2);
 				f->C[b] = (float32 *)NkSetupMalloc(f, sizeof(float32) * n4);
 				if (!f->A[b] || !f->B[b] || !f->C[b])
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				NkComputeTwiddleFactors(n, f->A[b], f->B[b], f->C[b]);
 				f->window[b] = (float32 *)NkSetupMalloc(f, sizeof(float32) * n2);
 				if (!f->window[b])
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				NkComputeWindow(n, f->window[b]);
 				f->NkBitReverse[b] = (uint16 *)NkSetupMalloc(f, sizeof(uint16) * n8);
 				if (!f->NkBitReverse[b])
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				NkComputeBitreverse(n, f->NkBitReverse[b]);
 				return true;
 			}
@@ -1388,7 +1388,7 @@ namespace nkentseu {
 				}
 				// stream structure version
 				if (0 != get8(f))
-					return error(f, NK_VORBIS_INVALID_STREAM_STRUCTURE_VERSION);
+					return error(f, NK_VorbisError_Invalid_Stream_Structure_Version);
 				// header flag
 				f->pageFlag = get8(f);
 				// absolute granule position
@@ -1397,7 +1397,7 @@ namespace nkentseu {
 				// @TODO: validate loc0,loc1 as valid positions?
 				// stream serial number -- vorbis doesn't interleave, so discard
 				get32(f);
-				// if (f->serial != get32(f)) return error(f, NK_VORBIS_INCORRECT_STREAM_SERIAL_NUMBER);
+				// if (f->serial != get32(f)) return error(f, NK_VorbisError_Incorrect_Stream_Serial_Number);
 				//  page sequence number
 				n = get32(f);
 				f->lastPage = n;
@@ -1406,7 +1406,7 @@ namespace nkentseu {
 				// pageSegments
 				f->segmentCount = get8(f);
 				if (!NkGetn(f, f->segments, f->segmentCount))
-					return error(f, NK_VORBIS_UNEXPECTED_EOF);
+					return error(f, NK_VorbisError_Unexpected_EOF);
 				// assume we _don't_ know any the sample position of any segments
 				f->endSegWithKnownLoc = -2;
 				if (loc0 != ~0U || loc1 != ~0U) {
@@ -1436,7 +1436,7 @@ namespace nkentseu {
 
 			static int32 NkStartPage(NkVorbisDecoder *f) {
 				if (!NkCapturePattern(f))
-					return error(f, NK_VORBIS_MISSING_NKCAPTUREPATTERN);
+					return error(f, NK_VorbisError_Missing_Capture_Pattern);
 				return NkStartPageNoCapturepattern(f);
 			}
 
@@ -1445,7 +1445,7 @@ namespace nkentseu {
 					if (!NkStartPage(f))
 						return false;
 					if (f->pageFlag & PAGEFLAG_continued_packet)
-						return error(f, NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID);
+						return error(f, NK_VorbisError_Continued_Packet_Flag_Invalid);
 				}
 				f->lastSeg = false;
 				f->validBits = 0;
@@ -1461,13 +1461,13 @@ namespace nkentseu {
 					if (f->eof)
 						return false; // EOF at page boundary is not an error!
 					if (0x4f != x)
-						return error(f, NK_VORBIS_MISSING_NKCAPTUREPATTERN);
+						return error(f, NK_VorbisError_Missing_Capture_Pattern);
 					if (0x67 != get8(f))
-						return error(f, NK_VORBIS_MISSING_NKCAPTUREPATTERN);
+						return error(f, NK_VorbisError_Missing_Capture_Pattern);
 					if (0x67 != get8(f))
-						return error(f, NK_VORBIS_MISSING_NKCAPTUREPATTERN);
+						return error(f, NK_VorbisError_Missing_Capture_Pattern);
 					if (0x53 != get8(f))
-						return error(f, NK_VORBIS_MISSING_NKCAPTUREPATTERN);
+						return error(f, NK_VorbisError_Missing_Capture_Pattern);
 					if (!NkStartPageNoCapturepattern(f))
 						return false;
 					if (f->pageFlag & PAGEFLAG_continued_packet) {
@@ -1475,7 +1475,7 @@ namespace nkentseu {
 						// e.g. during recovery
 						f->lastSeg = false;
 						f->bytesInSeg = 0;
-						return error(f, NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID);
+						return error(f, NK_VorbisError_Continued_Packet_Flag_Invalid);
 					}
 				}
 				return NkStartPacket(f);
@@ -1492,7 +1492,7 @@ namespace nkentseu {
 						return 0;
 					}
 					if (!(f->pageFlag & PAGEFLAG_continued_packet))
-						return error(f, NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID);
+						return error(f, NK_VorbisError_Continued_Packet_Flag_Invalid);
 				}
 				len = f->segments[f->nextSeg++];
 				if (len < 255) {
@@ -1654,7 +1654,7 @@ namespace nkentseu {
 					}
 				}
 
-				error(f, NK_VORBIS_INVALID_STREAM);
+				error(f, NK_VorbisError_Invalid_Stream);
 				f->validBits = 0;
 				return -1;
 			}
@@ -1725,7 +1725,7 @@ namespace nkentseu {
 
 				// type 0 is only legal in a scalar context
 				if (c->lookupType == 0)
-					error(f, NK_VORBIS_INVALID_STREAM);
+					error(f, NK_VorbisError_Invalid_Stream);
 				else {
 					DECODE_VQ(z, f, c);
 					if (c->sparse)
@@ -1734,7 +1734,7 @@ namespace nkentseu {
 						if (!f->bytesInSeg)
 							if (f->lastSeg)
 								return z;
-						error(f, NK_VORBIS_INVALID_STREAM);
+						error(f, NK_VorbisError_Invalid_Stream);
 					}
 				}
 				return z;
@@ -1825,7 +1825,7 @@ namespace nkentseu {
 
 				// type 0 is only legal in a scalar context
 				if (c->lookupType == 0)
-					return error(f, NK_VORBIS_INVALID_STREAM);
+					return error(f, NK_VorbisError_Invalid_Stream);
 
 				while (totalDecode > 0) {
 					float32 last = CODEBOOK_ELEMENT_BASE(c);
@@ -1837,7 +1837,7 @@ namespace nkentseu {
 						if (!f->bytesInSeg)
 							if (f->lastSeg)
 								return false;
-						return error(f, NK_VORBIS_INVALID_STREAM);
+						return error(f, NK_VorbisError_Invalid_Stream);
 					}
 
 					// if this will take us off the end of the buffers, stop int16!
@@ -3040,7 +3040,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				int32 s = map->chan[i].mux, floor;
 				floor = map->submapFloor[s];
 				if (f->floorTypes[floor] == 0) {
-					return error(f, NK_VORBIS_INVALID_STREAM);
+					return error(f, NK_VorbisError_Invalid_Stream);
 				} else {
 					NkFloor1 *g = &f->floorConfig[floor].floor1;
 					int32 j, q;
@@ -3100,7 +3100,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				// check packet type
 				if (getBits(f, 1) != 0) {
 					if (IS_PUSH_MODE(f))
-						return error(f, NK_VORBIS_BAD_PACKET_TYPE);
+						return error(f, NK_VorbisError_Bad_Packet_Type);
 					while (EOP != NkGet8Packet(f))
 						;
 					goto retry;
@@ -3169,7 +3169,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					zeroChannel[i] = false;
 					floor = map->submapFloor[s];
 					if (f->floorTypes[floor] == 0) {
-						return error(f, NK_VORBIS_INVALID_STREAM);
+						return error(f, NK_VorbisError_Invalid_Stream);
 					} else {
 						NkFloor1 *g = &f->floorConfig[floor].floor1;
 						if (getBits(f, 1)) {
@@ -3509,7 +3509,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					if (s == f->segmentCount)
 						s = -1; // set 'crosses page' flag
 					if (p > f->streamEnd)
-						return error(f, NK_VORBIS_NEED_MORE_DATA);
+						return error(f, NK_VorbisError_Need_More_Data);
 					first = false;
 				}
 				for (; s == -1;) {
@@ -3518,28 +3518,28 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 
 					// check that we have the page header ready
 					if (p + 26 >= f->streamEnd)
-						return error(f, NK_VORBIS_NEED_MORE_DATA);
+						return error(f, NK_VorbisError_Need_More_Data);
 					// validate the page
 					if (memcmp(p, oggPageHeader, 4))
-						return error(f, NK_VORBIS_INVALID_STREAM);
+						return error(f, NK_VorbisError_Invalid_Stream);
 					if (p[4] != 0)
-						return error(f, NK_VORBIS_INVALID_STREAM);
+						return error(f, NK_VorbisError_Invalid_Stream);
 					if (first) { // the first segment must NOT have 'continuedPacket', later ones MUST
 						if (f->previousLength)
 							if ((p[5] & PAGEFLAG_continued_packet))
-								return error(f, NK_VORBIS_INVALID_STREAM);
+								return error(f, NK_VorbisError_Invalid_Stream);
 						// if no previous length, we're resynching, so we can come in on a continued-packet,
 						// which we'll just drop
 					} else {
 						if (!(p[5] & PAGEFLAG_continued_packet))
-							return error(f, NK_VORBIS_INVALID_STREAM);
+							return error(f, NK_VorbisError_Invalid_Stream);
 					}
 					n = p[26];	// segment counts
 					q = p + 27; // q points to segment table
 					p = q + n;	// advance past header
 					// make sure we've read the segment table
 					if (p > f->streamEnd)
-						return error(f, NK_VORBIS_NEED_MORE_DATA);
+						return error(f, NK_VorbisError_Need_More_Data);
 					for (s = 0; s < n; ++s) {
 						p += q[s];
 						if (q[s] < 255)
@@ -3548,7 +3548,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					if (s == n)
 						s = -1; // set 'crosses page' flag
 					if (p > f->streamEnd)
-						return error(f, NK_VORBIS_NEED_MORE_DATA);
+						return error(f, NK_VorbisError_Need_More_Data);
 					first = false;
 				}
 				return true;
@@ -3567,43 +3567,43 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					return false;
 				// validate page flag
 				if (!(f->pageFlag & PAGEFLAG_first_page))
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				if (f->pageFlag & PAGEFLAG_last_page)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				if (f->pageFlag & PAGEFLAG_continued_packet)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				// check for expected packet length
 				if (f->segmentCount != 1)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				if (f->segments[0] != 30) {
 					// check for the Ogg skeleton fishead identifying header to refine our error
 					if (f->segments[0] == 64 && NkGetn(f, header, 6) && header[0] == 'f' && header[1] == 'i' &&
 						header[2] == 's' && header[3] == 'h' && header[4] == 'e' && header[5] == 'a' &&
 						get8(f) == 'd' && get8(f) == '\0')
-						return error(f, NK_VORBIS_OGG_SKELETON_NOT_SUPPORTED);
+						return error(f, NK_VorbisError_OGG_Skeleton_Not_Supported);
 					else
-						return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+						return error(f, NK_VorbisError_Invalid_First_Page);
 				}
 
 				// read packet
 				// check packet header
 				if (get8(f) != NK_VORBIS_PACKET_ID)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				if (!NkGetn(f, header, 6))
-					return error(f, NK_VORBIS_UNEXPECTED_EOF);
+					return error(f, NK_VorbisError_Unexpected_EOF);
 				if (!NkVorbisValidate(header))
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				// vorbisVersion
 				if (get32(f) != 0)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				f->channels = get8(f);
 				if (!f->channels)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				if (f->channels > NK_VORBIS_MAX_CHANNELS)
-					return error(f, NK_VORBIS_TOO_MANY_CHANNELS);
+					return error(f, NK_VorbisError_Too_Many_Channels);
 				f->sampleRate = get32(f);
 				if (!f->sampleRate)
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 				get32(f); // bitrateMaximum
 				get32(f); // bitrateNominal
 				get32(f); // bitrateMinimum
@@ -3615,17 +3615,17 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					f->blocksize0 = 1 << log0;
 					f->blocksize1 = 1 << log1;
 					if (log0 < 6 || log0 > 13)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (log1 < 6 || log1 > 13)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (log0 > log1)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 				}
 
 				// framingFlag
 				x = get8(f);
 				if (!(x & 1))
-					return error(f, NK_VORBIS_INVALID_FIRST_PAGE);
+					return error(f, NK_VorbisError_Invalid_First_Page);
 
 				// second packet!
 				if (!NkStartPage(f))
@@ -3638,16 +3638,16 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					return false;
 
 				if (NkGet8Packet(f) != NK_VORBIS_PACKET_COMMENT)
-					return error(f, NK_VORBIS_INVALID_SETUP);
+					return error(f, NK_VorbisError_Invalid_Setup);
 				for (i = 0; i < 6; ++i)
 					header[i] = NkGet8Packet(f);
 				if (!NkVorbisValidate(header))
-					return error(f, NK_VORBIS_INVALID_SETUP);
+					return error(f, NK_VorbisError_Invalid_Setup);
 				// file vendor
 				len = NkGet32Packet(f);
 				f->vendor = (char *)NkSetupMalloc(f, sizeof(char) * (len + 1));
 				if (f->vendor == NULL)
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				for (i = 0; i < len; ++i) {
 					f->vendor[i] = NkGet8Packet(f);
 				}
@@ -3658,14 +3658,14 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				if (f->commentListLength > 0) {
 					f->commentList = (char **)NkSetupMalloc(f, sizeof(char *) * (f->commentListLength));
 					if (f->commentList == NULL)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 				}
 
 				for (i = 0; i < f->commentListLength; ++i) {
 					len = NkGet32Packet(f);
 					f->commentList[i] = (char *)NkSetupMalloc(f, sizeof(char) * (len + 1));
 					if (f->commentList[i] == NULL)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 
 					for (j = 0; j < len; ++j) {
 						f->commentList[i][j] = NkGet8Packet(f);
@@ -3676,7 +3676,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				// framingFlag
 				x = NkGet8Packet(f);
 				if (!(x & 1))
-					return error(f, NK_VORBIS_INVALID_SETUP);
+					return error(f, NK_VorbisError_Invalid_Setup);
 
 				NkSkip(f, f->bytesInSeg);
 				f->bytesInSeg = 0;
@@ -3695,8 +3695,8 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				if (IS_PUSH_MODE(f)) {
 					if (!NkIsWholePacketPresent(f)) {
 						// convert error in ogg header to write type
-						if (f->error == NK_VORBIS_INVALID_STREAM)
-							f->error = NK_VORBIS_INVALID_SETUP;
+						if (f->error == NK_VorbisError_Invalid_Stream)
+							f->error = NK_VorbisError_Invalid_Setup;
 						return false;
 					}
 				}
@@ -3705,18 +3705,18 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				NkCrc32Init(); // always init it, to avoid multithread race conditions
 
 				if (NkGet8Packet(f) != NK_VORBIS_PACKET_SETUP)
-					return error(f, NK_VORBIS_INVALID_SETUP);
+					return error(f, NK_VorbisError_Invalid_Setup);
 				for (i = 0; i < 6; ++i)
 					header[i] = NkGet8Packet(f);
 				if (!NkVorbisValidate(header))
-					return error(f, NK_VORBIS_INVALID_SETUP);
+					return error(f, NK_VorbisError_Invalid_Setup);
 
 				// codebooks
 
 				f->codebookCount = getBits(f, 8) + 1;
 				f->codebooks = (NkCodebook *)NkSetupMalloc(f, sizeof(*f->codebooks) * f->codebookCount);
 				if (f->codebooks == NULL)
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				memset(f->codebooks, 0, sizeof(*f->codebooks) * f->codebookCount);
 				for (i = 0; i < f->codebookCount; ++i) {
 					uint32 *values;
@@ -3727,13 +3727,13 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					CHECK(f);
 					x = getBits(f, 8);
 					if (x != 0x42)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					x = getBits(f, 8);
 					if (x != 0x43)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					x = getBits(f, 8);
 					if (x != 0x56)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					x = getBits(f, 8);
 					c->dimensions = (getBits(f, 8) << 8) + x;
 					x = getBits(f, 8);
@@ -3743,7 +3743,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					c->sparse = ordered ? 0 : getBits(f, 1);
 
 					if (c->dimensions == 0 && c->entries != 0)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 
 					if (c->sparse)
 						lengths = (uint8 *)NkSetupTempMalloc(f, c->entries);
@@ -3751,7 +3751,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						lengths = c->codewordLengths = (uint8 *)NkSetupMalloc(f, c->entries);
 
 					if (!lengths)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 
 					if (ordered) {
 						int32 currentEntry = 0;
@@ -3760,9 +3760,9 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 							int32 limit = c->entries - currentEntry;
 							int32 n = getBits(f, NkIlog(limit));
 							if (currentLength >= 32)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 							if (currentEntry + n > (int32)c->entries) {
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 							}
 							memset(lengths + currentEntry, currentLength, n);
 							currentEntry += n;
@@ -3775,7 +3775,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 								lengths[j] = getBits(f, 5) + 1;
 								++total;
 								if (lengths[j] == 32)
-									return error(f, NK_VORBIS_INVALID_SETUP);
+									return error(f, NK_VorbisError_Invalid_Setup);
 							} else {
 								lengths[j] = NO_CODE;
 							}
@@ -3789,7 +3789,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 
 						c->codewordLengths = (uint8 *)NkSetupMalloc(f, c->entries);
 						if (c->codewordLengths == NULL)
-							return error(f, NK_VORBIS_OUTOFMEM);
+							return error(f, NK_VorbisError_Out_Of_Memory);
 						memcpy(c->codewordLengths, lengths, c->entries);
 						NkSetupTempFree(
 							f, lengths,
@@ -3817,19 +3817,19 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					if (!c->sparse) {
 						c->codewords = (uint32 *)NkSetupMalloc(f, sizeof(c->codewords[0]) * c->entries);
 						if (!c->codewords)
-							return error(f, NK_VORBIS_OUTOFMEM);
+							return error(f, NK_VorbisError_Out_Of_Memory);
 					} else {
 						uint32 size;
 						if (c->sortedEntries) {
 							c->codewordLengths = (uint8 *)NkSetupMalloc(f, c->sortedEntries);
 							if (!c->codewordLengths)
-								return error(f, NK_VORBIS_OUTOFMEM);
+								return error(f, NK_VorbisError_Out_Of_Memory);
 							c->codewords = (uint32 *)NkSetupTempMalloc(f, sizeof(*c->codewords) * c->sortedEntries);
 							if (!c->codewords)
-								return error(f, NK_VORBIS_OUTOFMEM);
+								return error(f, NK_VorbisError_Out_Of_Memory);
 							values = (uint32 *)NkSetupTempMalloc(f, sizeof(*values) * c->sortedEntries);
 							if (!values)
-								return error(f, NK_VORBIS_OUTOFMEM);
+								return error(f, NK_VorbisError_Out_Of_Memory);
 						}
 						size = c->entries + (sizeof(*c->codewords) + sizeof(*values)) * c->sortedEntries;
 						if (size > f->setupTempMemoryRequired)
@@ -3839,7 +3839,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					if (!NkComputeCodewords(c, lengths, c->entries, values)) {
 						if (c->sparse)
 							NkSetupTempFree(f, values, 0);
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					}
 
 					if (c->sortedEntries) {
@@ -3847,12 +3847,12 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						c->sortedCodewords =
 							(uint32 *)NkSetupMalloc(f, sizeof(*c->sortedCodewords) * (c->sortedEntries + 1));
 						if (c->sortedCodewords == NULL)
-							return error(f, NK_VORBIS_OUTOFMEM);
+							return error(f, NK_VorbisError_Out_Of_Memory);
 						// allocate an extra slot at the front so that c->sortedValues[-1] is defined
 						// so that we can catch that case without an extra if
 						c->sortedValues = (int32 *)NkSetupMalloc(f, sizeof(*c->sortedValues) * (c->sortedEntries + 1));
 						if (c->sortedValues == NULL)
-							return error(f, NK_VORBIS_OUTOFMEM);
+							return error(f, NK_VorbisError_Out_Of_Memory);
 						++c->sortedValues;
 						c->sortedValues[-1] = -1;
 						NkComputeSortedHuffman(c, lengths, values);
@@ -3870,7 +3870,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					CHECK(f);
 					c->lookupType = getBits(f, 4);
 					if (c->lookupType > 2)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (c->lookupType > 0) {
 						uint16 *mults;
 						c->minimumValue = NkFloat32Unpack(getBits(f, 32));
@@ -3880,21 +3880,21 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						if (c->lookupType == 1) {
 							int32 values = NkLookup1Values(c->entries, c->dimensions);
 							if (values < 0)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 							c->lookupValues = (uint32)values;
 						} else {
 							c->lookupValues = c->entries * c->dimensions;
 						}
 						if (c->lookupValues == 0)
-							return error(f, NK_VORBIS_INVALID_SETUP);
+							return error(f, NK_VorbisError_Invalid_Setup);
 						mults = (uint16 *)NkSetupTempMalloc(f, sizeof(mults[0]) * c->lookupValues);
 						if (mults == NULL)
-							return error(f, NK_VORBIS_OUTOFMEM);
+							return error(f, NK_VorbisError_Out_Of_Memory);
 						for (j = 0; j < (int32)c->lookupValues; ++j) {
 							int32 q = getBits(f, c->valueBits);
 							if (q == EOP) {
 								NkSetupTempFree(f, mults, sizeof(mults[0]) * c->lookupValues);
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 							}
 							mults[j] = q;
 						}
@@ -3914,7 +3914,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 																					c->entries * c->dimensions);
 							if (c->multiplicands == NULL) {
 								NkSetupTempFree(f, mults, sizeof(mults[0]) * c->lookupValues);
-								return error(f, NK_VORBIS_OUTOFMEM);
+								return error(f, NK_VorbisError_Out_Of_Memory);
 							}
 							len = sparse ? c->sortedEntries : c->entries;
 							for (j = 0; j < len; ++j) {
@@ -3929,7 +3929,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 									if (k + 1 < c->dimensions) {
 										if (div > UINT_MAX / (uint32)c->lookupValues) {
 											NkSetupTempFree(f, mults, sizeof(mults[0]) * c->lookupValues);
-											return error(f, NK_VORBIS_INVALID_SETUP);
+											return error(f, NK_VorbisError_Invalid_Setup);
 										}
 										div *= c->lookupValues;
 									}
@@ -3945,7 +3945,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 								(codetype *)NkSetupMalloc(f, sizeof(c->multiplicands[0]) * c->lookupValues);
 							if (c->multiplicands == NULL) {
 								NkSetupTempFree(f, mults, sizeof(mults[0]) * c->lookupValues);
-								return error(f, NK_VORBIS_OUTOFMEM);
+								return error(f, NK_VorbisError_Out_Of_Memory);
 							}
 							for (j = 0; j < (int32)c->lookupValues; ++j) {
 								float32 val = mults[j] * c->deltaValue + c->minimumValue + last;
@@ -3970,18 +3970,18 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				for (i = 0; i < x; ++i) {
 					uint32 z = getBits(f, 16);
 					if (z != 0)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 				}
 
 				// Floors
 				f->floorCount = getBits(f, 6) + 1;
 				f->floorConfig = (NkFloor *)NkSetupMalloc(f, f->floorCount * sizeof(*f->floorConfig));
 				if (f->floorConfig == NULL)
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				for (i = 0; i < f->floorCount; ++i) {
 					f->floorTypes[i] = getBits(f, 16);
 					if (f->floorTypes[i] > 1)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (f->floorTypes[i] == 0) {
 						Floor0 *g = &f->floorConfig[i].floor0;
 						g->order = getBits(f, 8);
@@ -3992,7 +3992,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						g->numberOfBooks = getBits(f, 4) + 1;
 						for (j = 0; j < g->numberOfBooks; ++j)
 							g->bookList[j] = getBits(f, 8);
-						return error(f, NK_VORBIS_FEATURE_NOT_SUPPORTED);
+						return error(f, NK_VorbisError_Feature_Not_Supported);
 					} else {
 						NkVorbisFloorOrdering p[31 * 8 + 2];
 						NkFloor1 *g = &f->floorConfig[i].floor1;
@@ -4009,12 +4009,12 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 							if (g->classSubclasses[j]) {
 								g->classMasterbooks[j] = getBits(f, 8);
 								if (g->classMasterbooks[j] >= f->codebookCount)
-									return error(f, NK_VORBIS_INVALID_SETUP);
+									return error(f, NK_VorbisError_Invalid_Setup);
 							}
 							for (k = 0; k < 1 << g->classSubclasses[j]; ++k) {
 								g->subclassBooks[j][k] = (int16)getBits(f, 8) - 1;
 								if (g->subclassBooks[j][k] >= f->codebookCount)
-									return error(f, NK_VORBIS_INVALID_SETUP);
+									return error(f, NK_VorbisError_Invalid_Setup);
 							}
 						}
 						g->floor1Multiplier = getBits(f, 2) + 1;
@@ -4037,7 +4037,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						qsort(p, g->values, sizeof(p[0]), NkPointCompare);
 						for (j = 0; j < g->values - 1; ++j)
 							if (p[j].x == p[j + 1].x)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 						for (j = 0; j < g->values; ++j)
 							g->sortedOrder[j] = (uint8)p[j].id;
 						// precompute the NkNeighbors
@@ -4057,23 +4057,23 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				f->residueCount = getBits(f, 6) + 1;
 				f->residueConfig = (NkResidue *)NkSetupMalloc(f, f->residueCount * sizeof(f->residueConfig[0]));
 				if (f->residueConfig == NULL)
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				memset(f->residueConfig, 0, f->residueCount * sizeof(f->residueConfig[0]));
 				for (i = 0; i < f->residueCount; ++i) {
 					uint8 residueCascade[64];
 					NkResidue *r = f->residueConfig + i;
 					f->residueTypes[i] = getBits(f, 16);
 					if (f->residueTypes[i] > 2)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					r->begin = getBits(f, 24);
 					r->end = getBits(f, 24);
 					if (r->end < r->begin)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					r->partSize = getBits(f, 24) + 1;
 					r->classifications = getBits(f, 6) + 1;
 					r->classbook = getBits(f, 8);
 					if (r->classbook >= f->codebookCount)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					for (j = 0; j < r->classifications; ++j) {
 						uint8 highBits = 0;
 						uint8 lowBits = getBits(f, 3);
@@ -4083,13 +4083,13 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					}
 					r->residueBooks = (int16(*)[8])NkSetupMalloc(f, sizeof(r->residueBooks[0]) * r->classifications);
 					if (r->residueBooks == NULL)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 					for (j = 0; j < r->classifications; ++j) {
 						for (k = 0; k < 8; ++k) {
 							if (residueCascade[j] & (1 << k)) {
 								r->residueBooks[j][k] = getBits(f, 8);
 								if (r->residueBooks[j][k] >= f->codebookCount)
-									return error(f, NK_VORBIS_INVALID_SETUP);
+									return error(f, NK_VorbisError_Invalid_Setup);
 							} else {
 								r->residueBooks[j][k] = -1;
 							}
@@ -4100,14 +4100,14 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					r->classdata =
 						(uint8 **)NkSetupMalloc(f, sizeof(*r->classdata) * f->codebooks[r->classbook].entries);
 					if (!r->classdata)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 					memset(r->classdata, 0, sizeof(*r->classdata) * f->codebooks[r->classbook].entries);
 					for (j = 0; j < f->codebooks[r->classbook].entries; ++j) {
 						int32 classwords = f->codebooks[r->classbook].dimensions;
 						int32 temp = j;
 						r->classdata[j] = (uint8 *)NkSetupMalloc(f, sizeof(r->classdata[j][0]) * classwords);
 						if (r->classdata[j] == NULL)
-							return error(f, NK_VORBIS_OUTOFMEM);
+							return error(f, NK_VorbisError_Out_Of_Memory);
 						for (k = classwords - 1; k >= 0; --k) {
 							r->classdata[j][k] = temp % r->classifications;
 							temp /= r->classifications;
@@ -4118,16 +4118,16 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				f->mappingCount = getBits(f, 6) + 1;
 				f->mapping = (NkMapping *)NkSetupMalloc(f, f->mappingCount * sizeof(*f->mapping));
 				if (f->mapping == NULL)
-					return error(f, NK_VORBIS_OUTOFMEM);
+					return error(f, NK_VorbisError_Out_Of_Memory);
 				memset(f->mapping, 0, f->mappingCount * sizeof(*f->mapping));
 				for (i = 0; i < f->mappingCount; ++i) {
 					NkMapping *m = f->mapping + i;
 					int32 mappingType = getBits(f, 16);
 					if (mappingType != 0)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					m->chan = (NkMappingChannel *)NkSetupMalloc(f, f->channels * sizeof(*m->chan));
 					if (m->chan == NULL)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 					if (getBits(f, 1))
 						m->submaps = getBits(f, 4) + 1;
 					else
@@ -4137,28 +4137,28 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					if (getBits(f, 1)) {
 						m->couplingSteps = getBits(f, 8) + 1;
 						if (m->couplingSteps > f->channels)
-							return error(f, NK_VORBIS_INVALID_SETUP);
+							return error(f, NK_VorbisError_Invalid_Setup);
 						for (k = 0; k < m->couplingSteps; ++k) {
 							m->chan[k].magnitude = getBits(f, NkIlog(f->channels - 1));
 							m->chan[k].angle = getBits(f, NkIlog(f->channels - 1));
 							if (m->chan[k].magnitude >= f->channels)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 							if (m->chan[k].angle >= f->channels)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 							if (m->chan[k].magnitude == m->chan[k].angle)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 						}
 					} else
 						m->couplingSteps = 0;
 
 					// reserved field
 					if (getBits(f, 2))
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (m->submaps > 1) {
 						for (j = 0; j < f->channels; ++j) {
 							m->chan[j].mux = getBits(f, 4);
 							if (m->chan[j].mux >= m->submaps)
-								return error(f, NK_VORBIS_INVALID_SETUP);
+								return error(f, NK_VorbisError_Invalid_Setup);
 						}
 					} else
 						// @SPECIFICATION: this case is missing from the spec
@@ -4170,9 +4170,9 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						m->submapFloor[j] = getBits(f, 8);
 						m->submapResidue[j] = getBits(f, 8);
 						if (m->submapFloor[j] >= f->floorCount)
-							return error(f, NK_VORBIS_INVALID_SETUP);
+							return error(f, NK_VorbisError_Invalid_Setup);
 						if (m->submapResidue[j] >= f->residueCount)
-							return error(f, NK_VORBIS_INVALID_SETUP);
+							return error(f, NK_VorbisError_Invalid_Setup);
 					}
 				}
 
@@ -4185,11 +4185,11 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					m->transformtype = getBits(f, 16);
 					m->mapping = getBits(f, 8);
 					if (m->windowtype != 0)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (m->transformtype != 0)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 					if (m->mapping >= f->mappingCount)
-						return error(f, NK_VORBIS_INVALID_SETUP);
+						return error(f, NK_VorbisError_Invalid_Setup);
 				}
 
 				NkFlushPacket(f);
@@ -4201,12 +4201,12 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					f->previousWindow[i] = (float32 *)NkSetupMalloc(f, sizeof(float32) * f->blocksize1 / 2);
 					f->finalY[i] = (int16 *)NkSetupMalloc(f, sizeof(int16) * longestFloorlist);
 					if (f->channelBuffers[i] == NULL || f->previousWindow[i] == NULL || f->finalY[i] == NULL)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 					memset(f->channelBuffers[i], 0, sizeof(float32) * f->blocksize1);
 #ifdef NK_VORBIS_NO_DEFER_FLOOR
 					f->floorBuffers[i] = (float32 *)NkSetupMalloc(f, sizeof(float32) * f->blocksize1 / 2);
 					if (f->floorBuffers[i] == NULL)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 #endif
 				}
 
@@ -4258,7 +4258,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					assert(f->tempOffset == f->alloc.allocBufferLengthInBytes);
 					// check if there's enough temp memory so we don't error later
 					if (f->setupOffset + sizeof(*f) + f->tempMemoryRequired > (uint32)f->tempOffset)
-						return error(f, NK_VORBIS_OUTOFMEM);
+						return error(f, NK_VorbisError_Out_Of_Memory);
 				}
 
 				// @TODO: NkVorbisSeekStart expects firstAudioPageOffset to point to a page
@@ -4354,7 +4354,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					p->tempOffset = p->alloc.allocBufferLengthInBytes;
 				}
 				p->eof = 0;
-				p->error = NK_VORBIS__NO_ERROR;
+				p->error = NK_VorbisError_No_Error;
 				p->stream = NULL;
 				p->codebooks = NULL;
 				p->pageCrcTests = -1;
@@ -4392,7 +4392,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 
 			int32 NkVorbisGetError(NkVorbisDecoder *f) {
 				int32 e = f->error;
-				f->error = NK_VORBIS__NO_ERROR;
+				f->error = NK_VorbisError_No_Error;
 				return e;
 			}
 
@@ -4518,7 +4518,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				int32 len, right, left;
 
 				if (!IS_PUSH_MODE(f))
-					return error(f, NK_VORBIS_INVALID_API_MIXING);
+					return error(f, NK_VorbisError_Invalid_API_Mixing);
 
 				if (f->pageCrcTests >= 0) {
 					*samples = 0;
@@ -4527,7 +4527,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 
 				f->stream = (uint8 *)data;
 				f->streamEnd = (uint8 *)data + dataLen;
-				f->error = NK_VORBIS__NO_ERROR;
+				f->error = NK_VorbisError_No_Error;
 
 				// check that we have the entire packet in memory
 				if (!NkIsWholePacketPresent(f)) {
@@ -4538,20 +4538,20 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				if (!NkVorbisDecodePacket(f, &len, &left, &right)) {
 					// save the actual error we encountered
 					enum NkVorbisError error = f->error;
-					if (error == NK_VORBIS_BAD_PACKET_TYPE) {
+					if (error == NK_VorbisError_Bad_Packet_Type) {
 						// flush and resynch
-						f->error = NK_VORBIS__NO_ERROR;
+						f->error = NK_VorbisError_No_Error;
 						while (NkGet8Packet(f) != EOP)
 							if (f->eof)
 								break;
 						*samples = 0;
 						return (int32)(f->stream - data);
 					}
-					if (error == NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID) {
+					if (error == NK_VorbisError_Continued_Packet_Flag_Invalid) {
 						if (f->previousLength == 0) {
 							// we may be resynching, in which case it's ok to hit one
 							// of these; just discard the packet
-							f->error = NK_VORBIS__NO_ERROR;
+							f->error = NK_VorbisError_No_Error;
 							while (NkGet8Packet(f) != EOP)
 								if (f->eof)
 									break;
@@ -4590,7 +4590,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				p.pushMode = true;
 				if (!NkStartDecoder(&p)) {
 					if (p.eof)
-						*error = NK_VORBIS_NEED_MORE_DATA;
+						*error = NK_VorbisError_Need_More_Data;
 					else
 						*error = p.error;
 					NkVorbisDeinit(&p);
@@ -4776,9 +4776,9 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				// find the last page and validate the target sample
 				streamLength = NkVorbisStreamLengthInSamples(f);
 				if (streamLength == 0)
-					return error(f, NK_VORBIS_SEEK_WITHOUT_LENGTH);
+					return error(f, NK_VorbisError_Seek_Without_Length);
 				if (sampleNumber > streamLength)
-					return error(f, NK_VORBIS_SEEK_INVALID);
+					return error(f, NK_VorbisError_Seek_Invalid);
 
 				// this is the maximum difference between the window-center (which is the
 				// actual granule position value), and the right-start (which the spec
@@ -4804,7 +4804,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				if (lastSampleLimit <= left.lastDecodedSample) {
 					if (NkVorbisSeekStart(f)) {
 						if (f->currentLoc > sampleNumber)
-							return error(f, NK_VORBIS_SEEK_FAILED);
+							return error(f, NK_VorbisError_Seek_Failed);
 						return 1;
 					}
 					return 0;
@@ -4880,7 +4880,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				pageStart = left.pageStart;
 				NkSetFileOffset(f, pageStart);
 				if (!NkStartPage(f))
-					return error(f, NK_VORBIS_SEEK_FAILED);
+					return error(f, NK_VorbisError_Seek_Failed);
 				endPos = f->endSegWithKnownLoc;
 				assert(endPos >= 0);
 
@@ -4920,13 +4920,13 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				if (!NkVorbisPumpFirstFrame(f))
 					return 0;
 				if (f->currentLoc > sampleNumber)
-					return error(f, NK_VORBIS_SEEK_FAILED);
+					return error(f, NK_VorbisError_Seek_Failed);
 				return 1;
 
 			error:
 				// try to restore the file to a valid state
 				NkVorbisSeekStart(f);
-				return error(f, NK_VORBIS_SEEK_FAILED);
+				return error(f, NK_VorbisError_Seek_Failed);
 			}
 
 			// the same as NkVorbisDecodeInitial, but without advancing
@@ -4959,7 +4959,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				uint32 maxFrameSamples;
 
 				if (IS_PUSH_MODE(f))
-					return error(f, NK_VORBIS_INVALID_API_MIXING);
+					return error(f, NK_VorbisError_Invalid_API_Mixing);
 
 				// fast page-level search
 				if (!NkSeekToSampleCoarse(f, sampleNumber))
@@ -4973,7 +4973,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				while (f->currentLoc < sampleNumber) {
 					int32 leftStart, leftEnd, rightStart, rightEnd, mode, frameSamples;
 					if (!NkPeekDecodeInitial(f, &leftStart, &leftEnd, &rightStart, &rightEnd, &mode))
-						return error(f, NK_VORBIS_SEEK_FAILED);
+						return error(f, NK_VorbisError_Seek_Failed);
 					// calculate the number of samples returned by the next frame
 					frameSamples = rightStart - leftStart;
 					if (f->currentLoc + frameSamples > sampleNumber) {
@@ -4991,7 +4991,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				}
 				// the next frame should start with the sample
 				if (f->currentLoc != sampleNumber)
-					return error(f, NK_VORBIS_SEEK_FAILED);
+					return error(f, NK_VorbisError_Seek_Failed);
 				return 1;
 			}
 
@@ -5013,7 +5013,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 
 			int32 NkVorbisSeekStart(NkVorbisDecoder *f) {
 				if (IS_PUSH_MODE(f)) {
-					return error(f, NK_VORBIS_INVALID_API_MIXING);
+					return error(f, NK_VorbisError_Invalid_API_Mixing);
 				}
 				NkSetFileOffset(f, f->firstAudioPageOffset);
 				f->previousLength = 0;
@@ -5027,7 +5027,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				uint32 end, lastPageLoc;
 
 				if (IS_PUSH_MODE(f))
-					return error(f, NK_VORBIS_INVALID_API_MIXING);
+					return error(f, NK_VorbisError_Invalid_API_Mixing);
 				if (!f->totalSamples) {
 					uint32 last;
 					uint32 lo, hi;
@@ -5049,7 +5049,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 
 					if (!vorbisFindPage(f, &end, &last)) {
 						// if we can't find a page, we're hosed!
-						f->error = NK_VORBIS_CANT_FIND_LAST_PAGE;
+						f->error = NK_VorbisError_Cant_Find_Last_Page;
 						f->totalSamples = 0xffffffff;
 						goto done;
 					}
@@ -5079,7 +5079,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 					lo = get32(f);
 					hi = get32(f);
 					if (lo == 0xffffffff && hi == 0xffffffff) {
-						f->error = NK_VORBIS_CANT_FIND_LAST_PAGE;
+						f->error = NK_VorbisError_Cant_Find_Last_Page;
 						f->totalSamples = SAMPLE_unknown;
 						goto done;
 					}
@@ -5104,7 +5104,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 			int32 NkVorbisGetFrameFloat(NkVorbisDecoder *f, int32 *channels, float32 ***output) {
 				int32 len, right, left, i;
 				if (IS_PUSH_MODE(f))
-					return error(f, NK_VORBIS_INVALID_API_MIXING);
+					return error(f, NK_VorbisError_Invalid_API_Mixing);
 
 				if (!NkVorbisDecodePacket(f, &len, &left, &right)) {
 					f->channelBufferStart = f->channelBufferEnd = 0;
@@ -5170,7 +5170,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				if (f)
 					return NkVorbisOpenFile(f, true, error, alloc);
 				if (error)
-					*error = NK_VORBIS_FILE_OPEN_FAILURE;
+					*error = NK_VorbisError_File_Open_Failure;
 				return NULL;
 			}
 #endif // NK_VORBIS_NO_STDIO
@@ -5180,7 +5180,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 				NkVorbisDecoder *f, p;
 				if (!data) {
 					if (error)
-						*error = NK_VORBIS_UNEXPECTED_EOF;
+						*error = NK_VorbisError_Unexpected_EOF;
 					return NULL;
 				}
 				NkVorbisInit(&p, alloc);
@@ -5195,7 +5195,7 @@ void NkInverseMdctNaive(float32 *buffer, int32 n)
 						*f = p;
 						NkVorbisPumpFirstFrame(f);
 						if (error)
-							*error = NK_VORBIS__NO_ERROR;
+							*error = NK_VorbisError_No_Error;
 						return f;
 					}
 				}
@@ -5637,7 +5637,7 @@ namespace nkentseu {
 	namespace audio {
 
 		// ════════════════════════════════════════════════════════════════════
-		//  Decode : wrapper vorbis -> AudioSample Nkentseu.
+		//  Decode : wrapper vorbis -> NkAudioSample Nkentseu.
 		//
 		//  Flow :
 		//   1. NkVorbisOpenMemory(data, size) -> handle
@@ -5645,14 +5645,14 @@ namespace nkentseu {
 		//   3. Allouer PCM dynamic (croit a la volee si pas assez)
 		//   4. Boucle NkVorbisGetSamplesFloatInterleaved jusqu'a 0 frames
 		//   5. NkVorbisClose(handle)
-		//   6. Retourner AudioSample avec data pointe sur le buffer alloue
+		//   6. Retourner NkAudioSample avec data pointe sur le buffer alloue
 		//
-		//  L'AudioSample retourne possede la memoire (sera libere via
-		//  AudioLoader::Free qui appelle memory::NkFree).
+		//  L'NkAudioSample retourne possede la memoire (sera libere via
+		//  NkAudioLoader::Free qui appelle memory::NkFree).
 		// ════════════════════════════════════════════════════════════════════
 
-		AudioSample NkOGGVorbisCodec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
-			AudioSample empty{};
+		NkAudioSample NkOGGVorbisCodec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
+			NkAudioSample empty{};
 			if (!data || size < 27) {
 				logger.Error("[OGG] Decode : donnees invalides (taille {0}).", (int32)size);
 				return empty;
@@ -5711,7 +5711,7 @@ namespace nkentseu {
 
 			vorbis::NkVorbisClose(vb);
 
-			AudioSample s{};
+			NkAudioSample s{};
 			s.data = pcm;
 			s.frameCount = len / usize(channels);
 			s.channels = channels;

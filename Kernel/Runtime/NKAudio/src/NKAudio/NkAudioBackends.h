@@ -20,8 +20,8 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
-		 * @brief Enregistre les backends natifs dans AudioBackendFactory.
-		 * Appele EXPLICITEMENT par AudioEngine::Initialize() pour garantir
+		 * @brief Enregistre les backends natifs dans NkAudioBackendFactory.
+		 * Appele EXPLICITEMENT par NkAudioEngine::Initialize() pour garantir
 		 * que les backends sont disponibles meme quand NKAudio est en lib
 		 * statique (le linker peut stripper les static initializers).
 		 * Idempotent : appels multiples sont no-op.
@@ -40,10 +40,10 @@ namespace nkentseu {
 		 * du moteur audio sans matériel.
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API NullAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkNullAudioBackend : public NkIAudioBackend {
 			public:
-				NullAudioBackend();
-				~NullAudioBackend() override;
+				NkNullAudioBackend();
+				~NkNullAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -111,10 +111,10 @@ namespace nkentseu {
 		 *   CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API WasapiAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkWasapiAudioBackend : public NkIAudioBackend {
 			public:
-				WasapiAudioBackend();
-				~WasapiAudioBackend() override;
+				NkWasapiAudioBackend();
+				~NkWasapiAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -197,7 +197,7 @@ namespace nkentseu {
 		 * XP/Vista sans AudioClient. Utilisé comme fallback.
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API DirectSoundAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkDirectSoundAudioBackend : public NkIAudioBackend {
 			public:
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -261,10 +261,10 @@ namespace nkentseu {
 		 *   #include <CoreAudio/CoreAudio.h>
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API CoreAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkCoreAudioBackend : public NkIAudioBackend {
 			public:
-				CoreAudioBackend();
-				~CoreAudioBackend() override;
+				NkCoreAudioBackend();
+				~NkCoreAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -337,10 +337,10 @@ namespace nkentseu {
 		 *   snd_pcm_open(&mPcm, "default", SND_PCM_STREAM_PLAYBACK, 0);
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API AlsaAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkAlsaAudioBackend : public NkIAudioBackend {
 			public:
-				AlsaAudioBackend();
-				~AlsaAudioBackend() override;
+				NkAlsaAudioBackend();
+				~NkAlsaAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -411,7 +411,7 @@ namespace nkentseu {
 		 * OCTETS, pas en frames comme AAudio.
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API OHAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkOHAudioBackend : public NkIAudioBackend {
 			public:
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -496,7 +496,7 @@ namespace nkentseu {
 		 *   #include <aaudio/AAudio.h>
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API AAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API AAudioBackend : public NkIAudioBackend {
 			public:
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -566,10 +566,10 @@ namespace nkentseu {
 		 *  - Conversion float32 -> int16 dans le callback
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API OpenSLESAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkOpenSLESAudioBackend : public NkIAudioBackend {
 			public:
-				OpenSLESAudioBackend();
-				~OpenSLESAudioBackend() override;
+				NkOpenSLESAudioBackend();
+				~NkOpenSLESAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;
@@ -650,10 +650,10 @@ namespace nkentseu {
 		 * cross-origin isolation (COOP/COEP headers) qui limite l'hosting.
 		 * @ingroup AudioBackends
 		 */
-		class NKENTSEU_AUDIO_API WebAudioBackend : public IAudioBackend {
+		class NKENTSEU_AUDIO_API NkWebAudioBackend : public NkIAudioBackend {
 			public:
-				WebAudioBackend();
-				~WebAudioBackend() override;
+				NkWebAudioBackend();
+				~NkWebAudioBackend() override;
 
 				bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) override;
 				void Shutdown() override;

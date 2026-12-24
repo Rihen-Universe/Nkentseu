@@ -7,8 +7,8 @@
  * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Architecture
- *  Le AudioStreamPlayer maintient :
- *   - Un IAudioStream actif (la source audio).
+ *  Le NkAudioStreamPlayer maintient :
+ *   - Un NkIAudioStream actif (la source audio).
  *   - Un ring buffer SPSC (Single Producer Single Consumer) float32.
  *   - Un thread worker qui appelle stream->ReadFrames() et ecrit dans le buffer.
  *   - Une methode ReadFrames() appelable depuis le thread audio (lock-free en
@@ -19,9 +19,9 @@
  *  thread worker (decode CPU peut prendre plusieurs ms par chunk).
  *
  * @Usage
- *   AudioStreamPlayer player;
+ *   NkAudioStreamPlayer player;
  *   player.Init(48000, 2, 88200); // sampleRate, channels, ring buffer frames
- *   IAudioStream* s = OpenAudioStream("music.flac");
+ *   NkIAudioStream* s = OpenAudioStream("music.flac");
  *   player.Play(s, true); // loop = true
  *   // ... dans le thread audio :
  *   player.ReadFrames(outBuf, nFrames);
@@ -40,16 +40,16 @@ namespace nkentseu {
 	namespace audio {
 
 		/**
-		 * @brief Lecteur en continu : un fil de décodage remplit un tampon circulaire depuis un IAudioStream, et le fil
+		 * @brief Lecteur en continu : un fil de décodage remplit un tampon circulaire depuis un NkIAudioStream, et le fil
 		 *        audio y puise ses trames par ReadFrames(), sans verrou.
 		 * @ingroup AudioStreaming
 		 * @note Un seul producteur (le fil de décodage) et un seul consommateur (le fil audio). Play() prend possession
 		 *       du flux reçu.
 		 */
-		class NKENTSEU_AUDIO_API AudioStreamPlayer {
+		class NKENTSEU_AUDIO_API NkAudioStreamPlayer {
 			public:
-				AudioStreamPlayer() = default;
-				~AudioStreamPlayer();
+				NkAudioStreamPlayer() = default;
+				~NkAudioStreamPlayer();
 
 				/**
 				 * @brief Initialise le player avec la config sortie.
@@ -74,7 +74,7 @@ namespace nkentseu {
 				 * @param loop   true : reprendre au début à la fin du flux, sans fin.
 				 * @return false si Init() n'a pas réussi ou si stream est nul (le flux n'est alors pas pris) ; true sinon.
 				 */
-				bool Play(IAudioStream *stream, bool loop = false) noexcept;
+				bool Play(NkIAudioStream *stream, bool loop = false) noexcept;
 
 				/**
 				 * @brief Arrete la lecture, libere le stream actuel.
@@ -152,7 +152,7 @@ namespace nkentseu {
 				 * @brief Position de lecture en SECONDES DE CONTENU (pas le temps mixeur/ring look-ahead).
 				 * Avancee par le thread AUDIO (cote consommateur, dans ReadFrames) au rythme de
 				 * l'horloge reelle du backend x la vitesse courante -> utilisable comme horloge
-				 * maitresse (ex. synchronisation video), contrairement a AudioEngine::
+				 * maitresse (ex. synchronisation video), contrairement a NkAudioEngine::
 				 * GetPlaybackPosition qui renvoie toujours 0 pour une voix PlayProcedural.
 				 * @return La position dans le contenu, en secondes (remise à 0 par Play()).
 				 */
@@ -222,7 +222,7 @@ namespace nkentseu {
 				std::condition_variable mCV; ///< Notifie quand le buffer a de la place
 
 				// Stream actif
-				IAudioStream *mStream = nullptr;
+				NkIAudioStream *mStream = nullptr;
 				bool mLoop = false;
 				std::atomic<bool> mActive{false};
 				std::atomic<bool> mPaused{false};

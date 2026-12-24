@@ -48,18 +48,18 @@ namespace {
 namespace nkentseu {
 	namespace audio {
 
-		AudioMixer::AudioMixer(int32 sampleRate, int32 channels, memory::NkAllocator *allocator)
+		NkAudioMixer::NkAudioMixer(int32 sampleRate, int32 channels, memory::NkAllocator *allocator)
 			: mSampleRate(sampleRate), mChannels(channels), mAllocator(allocator) {
 		}
 
-		AudioSample AudioMixer::AllocateSample(usize frameCount) const {
-			AudioSample s{};
+		NkAudioSample NkAudioMixer::AllocateSample(usize frameCount) const {
+			NkAudioSample s{};
 			usize total = frameCount * (usize)mChannels;
 			s.data = AllocFloat(total, mAllocator);
 			s.frameCount = frameCount;
 			s.sampleRate = mSampleRate;
 			s.channels = mChannels;
-			s.format = AudioFormat::RAW;
+			s.format = NkAudioFormat::NK_AudioFormat_Raw;
 			s.mAllocator = mAllocator;
 			if (s.data)
 				memset(s.data, 0, total * sizeof(float32));
@@ -70,8 +70,8 @@ namespace nkentseu {
 		// MIX
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioMixer::Mix(const AudioSample *samples, int32 count, const float32 *volumes) {
-			AudioSample result{};
+		NkAudioSample NkAudioMixer::Mix(const NkAudioSample *samples, int32 count, const float32 *volumes) {
+			NkAudioSample result{};
 			if (!samples || count <= 0)
 				return result;
 
@@ -111,8 +111,8 @@ namespace nkentseu {
 		// CROSSFADE
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioMixer::Crossfade(const AudioSample &a, const AudioSample &b, float32 crossfadeLen) {
-			AudioSample result{};
+		NkAudioSample NkAudioMixer::Crossfade(const NkAudioSample &a, const NkAudioSample &b, float32 crossfadeLen) {
+			NkAudioSample result{};
 			if (!a.IsValid() || !b.IsValid())
 				return result;
 
@@ -160,8 +160,8 @@ namespace nkentseu {
 		// CONCATENATE
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioMixer::Concatenate(const AudioSample *samples, int32 count) {
-			AudioSample result{};
+		NkAudioSample NkAudioMixer::Concatenate(const NkAudioSample *samples, int32 count) {
+			NkAudioSample result{};
 			if (!samples || count <= 0)
 				return result;
 
@@ -200,7 +200,7 @@ namespace nkentseu {
 		// NORMALIZE
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioMixer::Normalize(AudioSample &sample, float32 targetPeak) {
+		void NkAudioMixer::Normalize(NkAudioSample &sample, float32 targetPeak) {
 			if (!sample.IsValid())
 				return;
 
@@ -223,7 +223,7 @@ namespace nkentseu {
 		// FADE IN / OUT
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioMixer::FadeIn(AudioSample &sample, float32 duration) {
+		void NkAudioMixer::FadeIn(NkAudioSample &sample, float32 duration) {
 			if (!sample.IsValid())
 				return;
 			usize fadeFrames = (usize)(duration * (float32)sample.sampleRate);
@@ -239,7 +239,7 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioMixer::FadeOut(AudioSample &sample, float32 duration) {
+		void NkAudioMixer::FadeOut(NkAudioSample &sample, float32 duration) {
 			if (!sample.IsValid())
 				return;
 			usize fadeFrames = (usize)(duration * (float32)sample.sampleRate);
@@ -259,7 +259,7 @@ namespace nkentseu {
 		// APPLY GAIN
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioMixer::ApplyGain(AudioSample &sample, float32 gain) {
+		void NkAudioMixer::ApplyGain(NkAudioSample &sample, float32 gain) {
 			if (!sample.IsValid())
 				return;
 			usize total = sample.GetSampleCount();
@@ -271,7 +271,7 @@ namespace nkentseu {
 		// REVERSE
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioMixer::Reverse(AudioSample &sample) {
+		void NkAudioMixer::Reverse(NkAudioSample &sample) {
 			if (!sample.IsValid())
 				return;
 			int32 ch = sample.channels;
@@ -291,7 +291,7 @@ namespace nkentseu {
 		// INSERT
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioMixer::Insert(AudioSample &target, const AudioSample &insert, float32 positionSec, bool mix) {
+		void NkAudioMixer::Insert(NkAudioSample &target, const NkAudioSample &insert, float32 positionSec, bool mix) {
 			if (!target.IsValid() || !insert.IsValid())
 				return;
 
@@ -318,14 +318,14 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioMixer::NormalizeSample(AudioSample &sample) const {
+		void NkAudioMixer::NormalizeSample(NkAudioSample &sample) const {
 			// Conversion canaux si nécessaire
 			if (sample.channels != mChannels) {
-				AudioLoader::ConvertChannels(sample, mChannels);
+				NkAudioLoader::ConvertChannels(sample, mChannels);
 			}
 			// Conversion sample rate si nécessaire
 			if (sample.sampleRate != mSampleRate) {
-				AudioLoader::Resample(sample, mSampleRate, false);
+				NkAudioLoader::Resample(sample, mSampleRate, false);
 			}
 		}
 

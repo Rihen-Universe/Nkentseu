@@ -15,7 +15,7 @@
  *   - Mute/solo par bus
  *
  * @Hierarchie
- *  AudioEngine
+ *  NkAudioEngine
  *    └── BusMaster              (root, volume final, master effects)
  *          ├── BusMusic         (musique de fond)
  *          ├── BusSFX           (effets sonores - default pour voices)
@@ -166,12 +166,12 @@ namespace nkentseu {
 				 * @param effect Effet ajouté en fin de chaîne ; il reste à l'appelant, le bus ne le détruit pas. nullptr
 				 *               est refusé.
 				 */
-				bool AddEffect(IAudioEffect *effect) noexcept;
+				bool AddEffect(NkIAudioEffect *effect) noexcept;
 				/**
 				 * @brief Retire un effet de la chaîne (les suivants remontent d'un rang) ; sans effet s'il n'y est pas.
 				 * @param effect Effet à retirer ; il n'est pas détruit.
 				 */
-				void RemoveEffect(IAudioEffect *effect) noexcept;
+				void RemoveEffect(NkIAudioEffect *effect) noexcept;
 				/**
 				 * @brief Vide la chaîne d'effets, sans détruire les effets.
 				 */
@@ -212,7 +212,7 @@ namespace nkentseu {
 					return mSidechainSrc;
 				}
 
-				// ── Internal (utilise par AudioEngine) ───────────────────────
+				// ── Internal (utilise par NkAudioEngine) ───────────────────────
 
 				/**
 				 * @brief Applique au tampon la chaîne d'effets du bus, puis son volume effectif (prévu pour le fil
@@ -234,7 +234,7 @@ namespace nkentseu {
 				bool AttachChild(NkAudioBus *child) noexcept;
 
 				/**
-				 * @brief Compteur de voix actives sur ce bus (gere par AudioEngine).
+				 * @brief Compteur de voix actives sur ce bus (gere par NkAudioEngine).
 				 * Utilise par le sidechain pour detecter quand le bus joue.
 				 */
 				void IncrementActiveVoices() noexcept;
@@ -266,7 +266,7 @@ namespace nkentseu {
 				bool mMuted = false;
 				bool mSoloed = false;
 
-				IAudioEffect *mEffects[MAX_EFFECTS] = {};
+				NkIAudioEffect *mEffects[MAX_EFFECTS] = {};
 				int32 mEffectCount = 0;
 
 				NkAudioBus *mSidechainSrc = nullptr;

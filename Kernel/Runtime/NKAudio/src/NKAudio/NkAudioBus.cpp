@@ -32,7 +32,7 @@ namespace nkentseu {
 		}
 
 		NkAudioBus::~NkAudioBus() noexcept {
-			// Les enfants ne sont PAS detruits ici (ownership = AudioEngine).
+			// Les enfants ne sont PAS detruits ici (ownership = NkAudioEngine).
 		}
 
 		// ── Hierarchie ───────────────────────────────────────────────────
@@ -110,14 +110,14 @@ namespace nkentseu {
 
 		// ── Effets ───────────────────────────────────────────────────────
 
-		bool NkAudioBus::AddEffect(IAudioEffect *effect) noexcept {
+		bool NkAudioBus::AddEffect(NkIAudioEffect *effect) noexcept {
 			if (!effect || mEffectCount >= MAX_EFFECTS)
 				return false;
 			mEffects[mEffectCount++] = effect;
 			return true;
 		}
 
-		void NkAudioBus::RemoveEffect(IAudioEffect *effect) noexcept {
+		void NkAudioBus::RemoveEffect(NkIAudioEffect *effect) noexcept {
 			for (int32 i = 0; i < mEffectCount; ++i) {
 				if (mEffects[i] == effect) {
 					for (int32 j = i; j < mEffectCount - 1; ++j) {
@@ -163,7 +163,7 @@ namespace nkentseu {
 
 			// Applique les effets DSP dans l'ordre (in-place)
 			for (int32 i = 0; i < mEffectCount; ++i) {
-				IAudioEffect *fx = mEffects[i];
+				NkIAudioEffect *fx = mEffects[i];
 				if (fx)
 					fx->Process(outBuf, frames, channels);
 			}

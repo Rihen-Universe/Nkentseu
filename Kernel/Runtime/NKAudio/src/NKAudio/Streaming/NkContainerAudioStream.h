@@ -2,7 +2,7 @@
 #pragma once
 /**
  * @File    NkContainerAudioStream.h
- * @Brief   IAudioStream sur un CONTENEUR VIDEO (MP4/MOV/WebM...) : demuxe la piste
+ * @Brief   NkIAudioStream sur un CONTENEUR VIDEO (MP4/MOV/WebM...) : demuxe la piste
  *          audio ET decode par PAQUETS a la demande (jamais tout en RAM), pour les
  *          longs films/videos (un film de 2h en AAC stereo 44100 decode entier =
  *          ~2,5 Go de float32 -> inacceptable pour une lecture RAM d'un coup).
@@ -13,7 +13,7 @@
  *  A l'ouverture : NkMediaDemux extrait la LISTE des paquets (offset+taille dans le
  *  fichier, charge UNE FOIS en RAM — les paquets eux-memes, compresses/bruts, pas
  *  le PCM decode). ReadFrames() decode alors les paquets un par un au fil de l'eau,
- *  sur demande du AudioStreamPlayer (thread worker dedie). Codecs geres :
+ *  sur demande du NkAudioStreamPlayer (thread worker dedie). Codecs geres :
  *   - **AAC-LC** : 1024 echantillons/canal par paquet (raw_data_block).
  *   - **PCM non compresse** (twos/sowt/lpcm, 8/16/24/32-bit) : taille de paquet
  *     VARIABLE (aucune notion de "frame" cote conteneur) — juste une conversion de
@@ -55,10 +55,10 @@ namespace nkentseu {
 		 * @note Codecs pris en charge : AAC-LC, PCM non compressé, Opus mono ou stéréo dans WebM. Un autre codec fait
 		 *       échouer Open() proprement.
 		 */
-		class NKENTSEU_AUDIO_API ContainerAudioStream : public IAudioStream {
+		class NKENTSEU_AUDIO_API NkContainerAudioStream : public NkIAudioStream {
 			public:
-				ContainerAudioStream() = default;
-				~ContainerAudioStream() override = default;
+				NkContainerAudioStream() = default;
+				~NkContainerAudioStream() override = default;
 
 				/**
 				 * @brief Ouvre `path` (MP4/MOV/WebM...), demuxe la piste audio et prepare le
@@ -90,7 +90,7 @@ namespace nkentseu {
 				}
 
 			private:
-				enum class Codec { AAC, PCM, OPUS };
+				enum class Codec { NK_Codec_Aac, NK_Codec_PCM, NK_Codec_Opus };
 
 				// Decode/convertit le paquet `mPacketIndex` dans mLeftover (int16 entrelace),
 				// avance mPacketIndex. Renvoie le nombre de frames obtenues (0 si echec/EOF).
@@ -119,7 +119,7 @@ namespace nkentseu {
 				int32 mChannels = 0;
 				nk_int64 mApproxFrameCount = 0;
 
-				Codec mCodec = Codec::AAC;
+				Codec mCodec = Codec::NK_Codec_Aac;
 				int32 mBitsPerSample = 16; // PCM seulement
 				bool mPcmBigEndian = false; // PCM seulement
 

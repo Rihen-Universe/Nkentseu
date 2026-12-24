@@ -7,15 +7,15 @@
  * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Architecture
- *  IAudioStream est une interface "pull" : le caller demande N frames, le stream
+ *  NkIAudioStream est une interface "pull" : le caller demande N frames, le stream
  *  les fournit. Implementations :
- *   - WavStream     : streaming chunked depuis un fichier WAV (faible RAM).
+ *   - NkWavStream     : streaming chunked depuis un fichier WAV (faible RAM).
  *   - FlacStream    : decode complet en RAM via NkFLACCodec puis lecture chunked.
  *                     (refacto vers streaming reel possible plus tard si besoin)
- *   - MemoryStream  : wrapper d'un AudioSample existant (utile pour SFX en
+ *   - NkMemoryStream  : wrapper d'un NkAudioSample existant (utile pour SFX en
  *                     boucle long).
  *
- *  En production, on utilise un AudioStreamPlayer qui :
+ *  En production, on utilise un NkAudioStreamPlayer qui :
  *   - Lance un thread worker qui lit le stream et remplit un ring buffer.
  *   - Le mixer/backend consomme depuis le ring buffer (thread audio, lock-free
  *     en lecture).
@@ -23,9 +23,9 @@
  *     support du loop (re-seek a frame 0 et continue).
  *
  * @Usage_minimal
- *   IAudioStream* s = OpenAudioStream("music.flac");
+ *   NkIAudioStream* s = OpenAudioStream("music.flac");
  *   if (s) {
- *       AudioStreamPlayer player;
+ *       NkAudioStreamPlayer player;
  *       player.Init();
  *       player.Play(s, /\*loop=*\/true);
  *       // ... player.ReadFrames(...) appele depuis le thread audio
@@ -44,11 +44,11 @@ namespace nkentseu {
 		 * @brief Source de son lue par morceaux : on demande des trames float32 entrelacées au fil de la lecture, sans
 		 *        tenir tout le fichier décodé en mémoire.
 		 * @ingroup AudioStreaming
-		 * @note Lu par AudioStreamPlayer sur son fil de décodage ; une instance ne se partage pas entre deux fils.
+		 * @note Lu par NkAudioStreamPlayer sur son fil de décodage ; une instance ne se partage pas entre deux fils.
 		 */
-		class NKENTSEU_AUDIO_API IAudioStream {
+		class NKENTSEU_AUDIO_API NkIAudioStream {
 			public:
-				virtual ~IAudioStream() = default;
+				virtual ~NkIAudioStream() = default;
 
 				/**
 				 * @brief Lit jusqu'à maxFrames trames float32 entrelacées dans outBuf, à partir de la position courante.
@@ -89,21 +89,21 @@ namespace nkentseu {
 		};
 
 		// ── Factory ──────────────────────────────────────────────────────────
-		// Detecte le format depuis le path ou la signature et retourne l'IAudioStream
+		// Detecte le format depuis le path ou la signature et retourne l'NkIAudioStream
 		// adequat. Le stream est alloue via NKMemory : le caller doit le liberer via
 		// nkentseu::memory::NkGetDefaultAllocator().Delete(stream) (PAS `delete`).
 		// Retourne nullptr en cas d'echec.
 		/**
 		 * @brief Ouvre le flux qui convient à un fichier, choisi d'après son extension : WAV et AIFF lus en continu,
-		 *        conteneurs vidéo (mp4, m4a, m4v, mov, webm, mkv, 3gp, 3g2) par ContainerAudioStream, FLAC, MP3 (et
-		 *        .mpga) et OGG décodés en entier dans un MemoryStream.
+		 *        conteneurs vidéo (mp4, m4a, m4v, mov, webm, mkv, 3gp, 3g2) par NkContainerAudioStream, FLAC, MP3 (et
+		 *        .mpga) et OGG décodés en entier dans un NkMemoryStream.
 		 * @param path Chemin du fichier (chaîne C terminée par zéro).
 		 * @return Le flux, alloué par l'allocateur par défaut de NKMemory : le libérer par
 		 *         memory::NkGetDefaultAllocator().Delete(stream), jamais par delete ; nullptr en cas d'échec.
 		 */
-		NKENTSEU_AUDIO_API IAudioStream *OpenAudioStream(const char *path) noexcept;
+		NKENTSEU_AUDIO_API NkIAudioStream *OpenAudioStream(const char *path) noexcept;
 
-		// ── Concrete : WavStream ────────────────────────────────────────────
+		// ── Concrete : NkWavStream ────────────────────────────────────────────
 		// Lecture chunked d'un WAV depuis le fichier (FILE*). Faible memoire.
 
 		/**
@@ -111,10 +111,10 @@ namespace nkentseu {
 		 * @ingroup AudioStreaming
 		 * @note Passe par NkFile, qui lit aussi les fichiers rangés dans les ressources d'un APK Android.
 		 */
-		class NKENTSEU_AUDIO_API WavStream : public IAudioStream {
+		class NKENTSEU_AUDIO_API NkWavStream : public NkIAudioStream {
 			public:
-				WavStream() = default;
-				~WavStream() override;
+				NkWavStream() = default;
+				~NkWavStream() override;
 
 				/**
 				 * @brief Ouvre un fichier WAV et lit son en-tête (format, canaux, taux, début des données).
@@ -155,9 +155,9 @@ namespace nkentseu {
 				nk_int64 mCurFrame = 0;
 		};
 
-		// ── Concrete : AiffStream ────────────────────────────────────────────
+		// ── Concrete : NkAiffStream ────────────────────────────────────────────
 		// Lecture chunked d'un AIFF (Apple, IFF/big-endian) depuis le fichier. Miroir de
-		// WavStream (même pattern chunked+conversion float32) mais : entête "FORM"..."AIFF",
+		// NkWavStream (même pattern chunked+conversion float32) mais : entête "FORM"..."AIFF",
 		// tailles de chunk BIG-ENDIAN, chunk 'COMM' (pas 'fmt ') avec sampleRate en flottant
 		// étendu IEEE 80-bit, chunk 'SSND' (pas 'data') avec échantillons PCM BIG-ENDIAN —
 		// ⚠️ le 8-bit AIFF est SIGNÉ (contrairement au 8-bit WAV qui est non signé).
@@ -167,10 +167,10 @@ namespace nkentseu {
 		 * @ingroup AudioStreaming
 		 * @note Le PCM 8 bits d'un AIFF est signé, contrairement à celui d'un WAV. L'AIFC compressé est refusé par Open().
 		 */
-		class NKENTSEU_AUDIO_API AiffStream : public IAudioStream {
+		class NKENTSEU_AUDIO_API NkAiffStream : public NkIAudioStream {
 			public:
-				AiffStream() = default;
-				~AiffStream() override;
+				NkAiffStream() = default;
+				~NkAiffStream() override;
 
 				/**
 				 * @brief Ouvre un fichier AIFF et lit ses blocs COMM et SSND (canaux, taux, début des données).
@@ -210,20 +210,20 @@ namespace nkentseu {
 				nk_int64 mCurFrame = 0;
 		};
 
-		// ── Concrete : MemoryStream (wrapper AudioSample) ───────────────────
+		// ── Concrete : NkMemoryStream (wrapper NkAudioSample) ───────────────────
 		// Utile pour FLAC/MP3/OGG : decode le fichier entier puis stream depuis
 		// la memoire. Plus simple que d'instrumenter chaque decodeur en streaming.
 
 		/**
-		 * @brief Flux sur un AudioSample déjà décodé en mémoire (FLAC, MP3, OGG décodés en entier).
+		 * @brief Flux sur un NkAudioSample déjà décodé en mémoire (FLAC, MP3, OGG décodés en entier).
 		 * @ingroup AudioStreaming
-		 * @note Prend possession de l'AudioSample reçu et le libère à sa destruction.
+		 * @note Prend possession de l'NkAudioSample reçu et le libère à sa destruction.
 		 */
-		class NKENTSEU_AUDIO_API MemoryStream : public IAudioStream {
+		class NKENTSEU_AUDIO_API NkMemoryStream : public NkIAudioStream {
 			public:
-				/// Prend possession du AudioSample (liberera via mAllocator a la destruction).
-				explicit MemoryStream(AudioSample sample) noexcept;
-				~MemoryStream() override;
+				/// Prend possession du NkAudioSample (liberera via mAllocator a la destruction).
+				explicit NkMemoryStream(NkAudioSample sample) noexcept;
+				~NkMemoryStream() override;
 
 				int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept override;
 				bool Seek(nk_int64 frameIdx) noexcept override;
@@ -245,7 +245,7 @@ namespace nkentseu {
 				}
 
 			private:
-				AudioSample mSample{};
+				NkAudioSample mSample{};
 				nk_int64 mCurFrame = 0;
 		};
 

@@ -18,7 +18,7 @@
  *  - CRC-8 (header) et CRC-16 (frame) verifies si l'option est activee
  *
  * @Output
- *  AudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
+ *  NkAudioSample float32 normalise dans [-1.0, 1.0] (interleaved par frame).
  */
 
 #include "NKAudio/Codecs/FLAC/NkFLACCodec.h"
@@ -38,14 +38,14 @@ namespace nkentseu {
 
 		// Types de bloc metadata
 		enum FLACMetaBlockType : uint8 {
-			kFLACMetaStreamInfo = 0,
-			kFLACMetaPadding = 1,
-			kFLACMetaApplication = 2,
-			kFLACMetaSeekTable = 3,
-			kFLACMetaVorbisComment = 4,
-			kFLACMetaCueSheet = 5,
-			kFLACMetaPicture = 6,
-			kFLACMetaInvalid = 127
+			NK_FLACMetaBlockType_Stream_Info = 0,
+			NK_FLACMetaBlockType_Padding = 1,
+			NK_FLACMetaBlockType_Application = 2,
+			NK_FLACMetaBlockType_Seek_Table = 3,
+			NK_FLACMetaBlockType_Vorbis_Comment = 4,
+			NK_FLACMetaBlockType_Cue_Sheet = 5,
+			NK_FLACMetaBlockType_Picture = 6,
+			NK_FLACMetaBlockType_Invalid = 127
 		};
 
 		// Types de subframe (6 bits)
@@ -668,8 +668,8 @@ namespace nkentseu {
 		//  Decoder principal
 		// ────────────────────────────────────────────────────────────────────
 
-		AudioSample NkFLACCodec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
-			AudioSample empty{};
+		NkAudioSample NkFLACCodec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
+			NkAudioSample empty{};
 			if (!data || size < 4 + 38)
 				return empty;
 
@@ -687,7 +687,7 @@ namespace nkentseu {
 			uint8 firstHdr = data[pos];
 			uint32 firstLen = RD_U24BE(data + pos + 1);
 			uint8 firstType = firstHdr & 0x7F;
-			if (firstType != kFLACMetaStreamInfo || firstLen != 34) {
+			if (firstType != NK_FLACMetaBlockType_Stream_Info || firstLen != 34) {
 				logger.Error("[FLAC] STREAMINFO manquant ou taille invalide.");
 				return empty;
 			}
@@ -845,12 +845,12 @@ namespace nkentseu {
 				return empty;
 			}
 
-			AudioSample result;
+			NkAudioSample result;
 			result.data = outData;
 			result.frameCount = usize(totalDecoded);
 			result.sampleRate = info.sampleRate;
 			result.channels = info.channels;
-			result.format = AudioFormat::FLAC;
+			result.format = NkAudioFormat::NK_AudioFormat_FLAC;
 			result.mAllocator = allocator;
 
 			logger.Info("[FLAC] Decode OK : {0} frames, {1} canaux, {2} Hz, {3} bps.", totalDecoded, info.channels,

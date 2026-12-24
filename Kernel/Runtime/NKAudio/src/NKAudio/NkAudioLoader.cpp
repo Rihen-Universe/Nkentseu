@@ -142,23 +142,23 @@ namespace nkentseu {
 		// DÉTECTION FORMAT
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioFormat AudioLoader::DetectFormat(const uint8 *data, usize size) {
+		NkAudioFormat NkAudioLoader::DetectFormat(const uint8 *data, usize size) {
 			// La garde disait `size < 4` alors que la branche ID3 accepte 3 octets et la branche
 			// sync MP3 en accepte 2 : le test « MP3 ID3 » (3 octets) rendait UNKNOWN. La garde
 			// suit desormais la plus courte des branches (2026-09-04).
 			if (!data || size < 2)
-				return AudioFormat::UNKNOWN;
+				return NkAudioFormat::NK_AudioFormat_Unknown;
 
 			// WAV : RIFF header
 			if (size >= 12 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F' && data[8] == 'W' &&
 				data[9] == 'A' && data[10] == 'V' && data[11] == 'E') {
-				return AudioFormat::WAV;
+				return NkAudioFormat::NK_AudioFormat_WAV;
 			}
 
 			// MP3 : ID3 tag ou sync word
 			if ((size >= 3 && data[0] == 'I' && data[1] == 'D' && data[2] == '3') ||
 				(size >= 2 && (data[0] == 0xFF) && (data[1] & 0xE0) == 0xE0)) {
-				return AudioFormat::MP3;
+				return NkAudioFormat::NK_AudioFormat_MP3;
 			}
 
 			// OGG : capture pattern. Distinguer Opus (RFC 7845) de Vorbis :
@@ -170,29 +170,29 @@ namespace nkentseu {
 					if (payload + 8 <= size && data[payload] == 'O' && data[payload + 1] == 'p' &&
 						data[payload + 2] == 'u' && data[payload + 3] == 's' && data[payload + 4] == 'H' &&
 						data[payload + 5] == 'e' && data[payload + 6] == 'a' && data[payload + 7] == 'd') {
-						return AudioFormat::OPUS;
+						return NkAudioFormat::NK_AudioFormat_Opus;
 					}
 				}
-				return AudioFormat::OGG;
+				return NkAudioFormat::NK_AudioFormat_OGG;
 			}
 
 			// FLAC : fLaC marker
 			if (size >= 4 && data[0] == 'f' && data[1] == 'L' && data[2] == 'a' && data[3] == 'C') {
-				return AudioFormat::FLAC;
+				return NkAudioFormat::NK_AudioFormat_FLAC;
 			}
 
 			// AIFF / AIFC
 			if (size >= 12 && data[0] == 'F' && data[1] == 'O' && data[2] == 'R' && data[3] == 'M' &&
 				(data[8] == 'A' && data[9] == 'I' && data[10] == 'F')) {
-				return AudioFormat::AIFF;
+				return NkAudioFormat::NK_AudioFormat_Aiff;
 			}
 
-			return AudioFormat::UNKNOWN;
+			return NkAudioFormat::NK_AudioFormat_Unknown;
 		}
 
-		AudioFormat AudioLoader::DetectFormatFromPath(const char *path) {
+		NkAudioFormat NkAudioLoader::DetectFormatFromPath(const char *path) {
 			if (!path)
-				return AudioFormat::UNKNOWN;
+				return NkAudioFormat::NK_AudioFormat_Unknown;
 
 			// Cherche la dernière extension
 			const char *ext = nullptr;
@@ -201,7 +201,7 @@ namespace nkentseu {
 					ext = p + 1;
 			}
 			if (!ext)
-				return AudioFormat::UNKNOWN;
+				return NkAudioFormat::NK_AudioFormat_Unknown;
 
 			// Comparaison case-insensitive simple
 			auto IEq = [](const char *a, const char *b) -> bool {
@@ -217,27 +217,27 @@ namespace nkentseu {
 			};
 
 			if (IEq(ext, "wav") || IEq(ext, "wave"))
-				return AudioFormat::WAV;
+				return NkAudioFormat::NK_AudioFormat_WAV;
 			if (IEq(ext, "mp3"))
-				return AudioFormat::MP3;
+				return NkAudioFormat::NK_AudioFormat_MP3;
 			if (IEq(ext, "ogg") || IEq(ext, "oga"))
-				return AudioFormat::OGG;
+				return NkAudioFormat::NK_AudioFormat_OGG;
 			if (IEq(ext, "flac"))
-				return AudioFormat::FLAC;
+				return NkAudioFormat::NK_AudioFormat_FLAC;
 			if (IEq(ext, "opus"))
-				return AudioFormat::OPUS;
+				return NkAudioFormat::NK_AudioFormat_Opus;
 			if (IEq(ext, "aif") || IEq(ext, "aiff"))
-				return AudioFormat::AIFF;
+				return NkAudioFormat::NK_AudioFormat_Aiff;
 
-			return AudioFormat::UNKNOWN;
+			return NkAudioFormat::NK_AudioFormat_Unknown;
 		}
 
 		// ──────────────────────────────────────────────────────────────────────
 		// LOAD DEPUIS LE DISQUE
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioLoader::Load(const char *path, memory::NkAllocator *allocator) {
-			AudioSample invalid{};
+		NkAudioSample NkAudioLoader::Load(const char *path, memory::NkAllocator *allocator) {
+			NkAudioSample invalid{};
 			if (!path)
 				return invalid;
 
@@ -246,8 +246,8 @@ namespace nkentseu {
 			if (!fb.Load(path, allocator))
 				return invalid;
 
-			AudioFormat fmt = DetectFormat(fb.data, fb.size);
-			if (fmt == AudioFormat::UNKNOWN) {
+			NkAudioFormat fmt = DetectFormat(fb.data, fb.size);
+			if (fmt == NkAudioFormat::NK_AudioFormat_Unknown) {
 				fmt = DetectFormatFromPath(path);
 			}
 
@@ -255,26 +255,26 @@ namespace nkentseu {
 			// fb libéré automatiquement en sortie
 		}
 
-		AudioSample AudioLoader::LoadFromMemory(const uint8 *data, usize size, AudioFormat format,
+		NkAudioSample NkAudioLoader::LoadFromMemory(const uint8 *data, usize size, NkAudioFormat format,
 												memory::NkAllocator *allocator) {
-			AudioSample invalid{};
+			NkAudioSample invalid{};
 			if (!data || size == 0)
 				return invalid;
 
-			if (format == AudioFormat::UNKNOWN) {
+			if (format == NkAudioFormat::NK_AudioFormat_Unknown) {
 				format = DetectFormat(data, size);
 			}
 
 			switch (format) {
-				case AudioFormat::WAV:
+				case NkAudioFormat::NK_AudioFormat_WAV:
 					return LoadWAV(data, size, allocator);
-				case AudioFormat::MP3:
+				case NkAudioFormat::NK_AudioFormat_MP3:
 					return LoadMP3(data, size, allocator);
-				case AudioFormat::OGG:
+				case NkAudioFormat::NK_AudioFormat_OGG:
 					return LoadOGG(data, size, allocator);
-				case AudioFormat::FLAC:
+				case NkAudioFormat::NK_AudioFormat_FLAC:
 					return LoadFLAC(data, size, allocator);
-				case AudioFormat::OPUS:
+				case NkAudioFormat::NK_AudioFormat_Opus:
 					return LoadOPUS(data, size, allocator);
 				default:
 					return invalid;
@@ -285,8 +285,8 @@ namespace nkentseu {
 		// LOADER WAV (COMPLET — NATIF, ZÉRO STL)
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioLoader::LoadWAV(const uint8 *data, usize size, memory::NkAllocator *allocator) {
-			AudioSample result{};
+		NkAudioSample NkAudioLoader::LoadWAV(const uint8 *data, usize size, memory::NkAllocator *allocator) {
+			NkAudioSample result{};
 
 			// Validation minimum
 			if (size < 44)
@@ -402,7 +402,7 @@ namespace nkentseu {
 			result.frameCount = frameCount;
 			result.sampleRate = (int32)sampleRate;
 			result.channels = (int32)numChannels;
-			result.format = AudioFormat::WAV;
+			result.format = NkAudioFormat::NK_AudioFormat_WAV;
 			result.mAllocator = allocator;
 			return result;
 		}
@@ -412,25 +412,25 @@ namespace nkentseu {
 		// NOTE: Intégrer minimp3.h / stb_vorbis.c / dr_flac.h selon besoin
 		// ──────────────────────────────────────────────────────────────────────
 
-		AudioSample AudioLoader::LoadMP3(const uint8 *data, usize size, memory::NkAllocator *allocator) {
+		NkAudioSample NkAudioLoader::LoadMP3(const uint8 *data, usize size, memory::NkAllocator *allocator) {
 			// Decodeur MP3 from scratch (NkMP3Codec). v0 : header+stats OK,
 			// decode complet (Huffman/IMDCT/synthesis) en cours en v1.
 			return NkMP3Codec::Decode(data, size, allocator);
 		}
 
-		AudioSample AudioLoader::LoadOGG(const uint8 *data, usize size, memory::NkAllocator *allocator) {
+		NkAudioSample NkAudioLoader::LoadOGG(const uint8 *data, usize size, memory::NkAllocator *allocator) {
 			// Decodeur OGG Vorbis from-scratch (NkOGGVorbisCodec).
 			// v0 : skeleton + parse identification header. Decode complet en
 			// sessions futures (codebooks + floors + residues + MDCT).
 			return NkOGGVorbisCodec::Decode(data, size, allocator);
 		}
 
-		AudioSample AudioLoader::LoadFLAC(const uint8 *data, usize size, memory::NkAllocator *allocator) {
+		NkAudioSample NkAudioLoader::LoadFLAC(const uint8 *data, usize size, memory::NkAllocator *allocator) {
 			// Decodeur FLAC from scratch (NkFLACCodec). Aucun dependance externe.
 			return NkFLACCodec::Decode(data, size, allocator);
 		}
 
-		AudioSample AudioLoader::LoadOPUS(const uint8 *data, usize size, memory::NkAllocator *allocator) {
+		NkAudioSample NkAudioLoader::LoadOPUS(const uint8 *data, usize size, memory::NkAllocator *allocator) {
 			// Decodeur Opus from scratch (NKMedia, via NkOpusCodec).
 			// V1 : mono, SILK-only/CELT-only (hybride refuse proprement).
 			return NkOpusCodec::Decode(data, size, allocator);
@@ -440,7 +440,7 @@ namespace nkentseu {
 		// SAVE WAV
 		// ──────────────────────────────────────────────────────────────────────
 
-		bool AudioLoader::SaveWAV(const char *path, const AudioSample &sample) {
+		bool NkAudioLoader::SaveWAV(const char *path, const NkAudioSample &sample) {
 			if (!path || !sample.IsValid())
 				return false;
 
@@ -525,7 +525,7 @@ namespace nkentseu {
 		// FREE
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioLoader::Free(AudioSample &sample) {
+		void NkAudioLoader::Free(NkAudioSample &sample) {
 			if (!sample.data)
 				return;
 
@@ -543,7 +543,7 @@ namespace nkentseu {
 		// RESAMPLE (LINÉAIRE)
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioLoader::Resample(AudioSample &sample, int32 targetSampleRate, bool highQuality) {
+		void NkAudioLoader::Resample(NkAudioSample &sample, int32 targetSampleRate, bool highQuality) {
 			if (!sample.IsValid() || sample.sampleRate == targetSampleRate)
 				return;
 
@@ -554,7 +554,7 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioLoader::ResampleLinear(AudioSample &sample, int32 targetSampleRate) {
+		void NkAudioLoader::ResampleLinear(NkAudioSample &sample, int32 targetSampleRate) {
 			if (!sample.IsValid())
 				return;
 
@@ -590,7 +590,7 @@ namespace nkentseu {
 			sample.sampleRate = targetSampleRate;
 		}
 
-		void AudioLoader::ResampleSinc(AudioSample &sample, int32 targetSampleRate) {
+		void NkAudioLoader::ResampleSinc(NkAudioSample &sample, int32 targetSampleRate) {
 			// Pour l'instant, fallback linéaire
 			// TODO: Implémenter Kaiser-windowed Sinc pour qualité studio
 			ResampleLinear(sample, targetSampleRate);
@@ -600,7 +600,7 @@ namespace nkentseu {
 		// CONVERT CHANNELS
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioLoader::ConvertChannels(AudioSample &sample, int32 targetChannels) {
+		void NkAudioLoader::ConvertChannels(NkAudioSample &sample, int32 targetChannels) {
 			if (!sample.IsValid() || sample.channels == targetChannels)
 				return;
 
@@ -642,7 +642,7 @@ namespace nkentseu {
 
 		// ConvertSampleFormat : données internes toujours en Float32,
 		// cette fonction est un no-op (conversion faite au chargement)
-		void AudioLoader::ConvertSampleFormat(AudioSample & /*sample*/, SampleFormat /*target*/) {
+		void NkAudioLoader::ConvertSampleFormat(NkAudioSample & /*sample*/, NkSampleFormat /*target*/) {
 			// Format interne : Float32 — conversion transparente au Load()
 		}
 
