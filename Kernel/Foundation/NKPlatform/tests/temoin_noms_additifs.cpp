@@ -94,5 +94,5 @@
 
 // Unite de traduction non vide : evite qu'un fichier reduit a des directives
 // soit accepte sans que le compilateur ait rien eu a analyser.
-extern "C" int nkentseu_temoin_noms_additifs(void);
-int nkentseu_temoin_noms_additifs(void) { return 0; }
+extern "C" int nkentseu_additive_names_witness(void);
+int nkentseu_additive_names_witness(void) { return 0; }

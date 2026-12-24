@@ -671,7 +671,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 		namespace env_detail {
 			/// (23/11/2026) Contre-epreuve des bancs : NK_NKCODE_MUTATION=env-ansi rend la lecture d'avant (page ANSI).
-			NKENTSEU_FORCE_INLINE bool LectureAnsi() noexcept {
+			NKENTSEU_FORCE_INLINE bool IsAnsiReadMutation() noexcept {
 				static const bool s = [] {
 					const char *m = std::getenv("NK_NKCODE_MUTATION");
 					const char *k = "env-ansi";
@@ -689,44 +689,44 @@ namespace nkentseu {
 			NKENTSEU_FORCE_INLINE const char *Utf8(const char *name, const wchar_t *w) noexcept {
 				// (23/11 soir) la case GRANDIT a la taille de la valeur : un PATH depasse vite 2 Ko (32 767 caracteres au plus
 				// sous Windows) ; une case fixe le tronquait.
-				struct Case {
-						char nom[64];
-						char *valeur;
-						int capacite;
+				struct Slot {
+						char name[64];
+						char *value;
+						int capacity;
 				};
-				static thread_local Case cases[8] = {};
-				static thread_local int prochaine = 0;
+				static thread_local Slot slots[8] = {};
+				static thread_local int nextSlot = 0;
 				int i = 0;
 				for (; i < 8; ++i) {
 					int k = 0;
-					while (k < 63 && name[k] && cases[i].nom[k] == name[k])
+					while (k < 63 && name[k] && slots[i].name[k] == name[k])
 						++k;
-					if (name[k] == 0 && cases[i].nom[k] == 0 && k > 0)
+					if (name[k] == 0 && slots[i].name[k] == 0 && k > 0)
 						break;
 				}
 				if (i == 8) {
-					i = prochaine;
-					prochaine = (prochaine + 1) % 8;
+					i = nextSlot;
+					nextSlot = (nextSlot + 1) % 8;
 					int k = 0;
 					for (; k < 63 && name[k]; ++k)
-						cases[i].nom[k] = name[k];
-					cases[i].nom[k] = 0;
+						slots[i].name[k] = name[k];
+					slots[i].name[k] = 0;
 				}
 				int lw = 0;
 				while (w[lw])
 					++lw;
-				const int besoin = lw * 3 + 4; // au plus 3 octets UTF-8 par unite UTF-16 (4 pour une paire), + le zero
-				if (cases[i].capacite < besoin) {
-					char *nouveau = static_cast<char *>(::malloc(static_cast<size_t>(besoin))); // le noyau : pas d'exception ici
-					if (!nouveau)
+				const int requiredBytes = lw * 3 + 4; // au plus 3 octets UTF-8 par unite UTF-16 (4 pour une paire), + le zero
+				if (slots[i].capacity < requiredBytes) {
+					char *grownBuffer = static_cast<char *>(::malloc(static_cast<size_t>(requiredBytes))); // le noyau : pas d'exception ici
+					if (!grownBuffer)
 						return nullptr;
-					::free(cases[i].valeur);
-					cases[i].valeur = nouveau;
-					cases[i].capacite = besoin;
+					::free(slots[i].value);
+					slots[i].value = grownBuffer;
+					slots[i].capacity = requiredBytes;
 				}
-				char *o = cases[i].valeur;
+				char *o = slots[i].value;
 				int n = 0;
-				for (const wchar_t *p = w; *p && n < besoin - 5; ++p) {
+				for (const wchar_t *p = w; *p && n < requiredBytes - 5; ++p) {
 					unsigned int c = (unsigned int)*p;
 					if (c >= 0xD800 && c <= 0xDBFF && p[1] >= 0xDC00 && p[1] <= 0xDFFF) { // paire de substitution
 						c = 0x10000 + ((c - 0xD800) << 10) + ((unsigned int)p[1] - 0xDC00);
@@ -753,7 +753,7 @@ namespace nkentseu {
 			}
 			/// (23/11/2026 soir) Contre-epreuve : NK_NKCODE_MUTATION=env-ecriture-ansi rend l'ECRITURE d'avant
 			/// (_putenv_s, page ANSI) et garde la lecture UTF-8 : le desaccord que SetEnvVar corrige.
-			NKENTSEU_FORCE_INLINE bool EcritureAnsi() noexcept {
+			NKENTSEU_FORCE_INLINE bool IsAnsiWriteMutation() noexcept {
 				static const bool s = [] {
 					const char *m = std::getenv("NK_NKCODE_MUTATION");
 					const char *k = "env-ecriture-ansi";
@@ -779,31 +779,31 @@ namespace nkentseu {
 				const unsigned char *p = reinterpret_cast<const unsigned char *>(s);
 				while (*p) {
 					unsigned int c = *p++;
-					int suite = 0;
+					int continuationCount = 0;
 					if (c >= 0x80) {
 						if ((c & 0xE0) == 0xC0) {
 							c &= 0x1F;
-							suite = 1;
+							continuationCount = 1;
 						} else if ((c & 0xF0) == 0xE0) {
 							c &= 0x0F;
-							suite = 2;
+							continuationCount = 2;
 						} else if ((c & 0xF8) == 0xF0) {
 							c &= 0x07;
-							suite = 3;
+							continuationCount = 3;
 						} else {
 							::free(w);
 							return nullptr;
 						}
 					}
-					for (int k = 0; k < suite; ++k, ++p) {
+					for (int k = 0; k < continuationCount; ++k, ++p) {
 						if ((*p & 0xC0) != 0x80) { // le zero final aussi : une sequence coupee
 							::free(w);
 							return nullptr;
 						}
 						c = (c << 6) | (*p & 0x3Fu);
 					}
-					const bool tropLong = (suite == 1 && c < 0x80) || (suite == 2 && c < 0x800) || (suite == 3 && c < 0x10000);
-					if (tropLong || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
+					const bool isOverlong = (continuationCount == 1 && c < 0x80) || (continuationCount == 2 && c < 0x800) || (continuationCount == 3 && c < 0x10000);
+					if (isOverlong || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
 						::free(w);
 						return nullptr;
 					}
@@ -833,7 +833,7 @@ namespace nkentseu {
 				return nullptr;
 			const char *a = std::getenv(name);
 #if defined(_WIN32)
-			if (!a || env_detail::LectureAnsi())
+			if (!a || env_detail::IsAnsiReadMutation())
 				return a;
 			wchar_t wn[64];
 			int k = 0;
@@ -879,14 +879,14 @@ namespace nkentseu {
 				ascii = static_cast<unsigned char>(*p) < 0x80;
 			for (const char *p = value; *p && ascii; ++p)
 				ascii = static_cast<unsigned char>(*p) < 0x80;
-			if (!ascii && !env_detail::LectureAnsi() && !env_detail::EcritureAnsi()) {
+			if (!ascii && !env_detail::IsAnsiReadMutation() && !env_detail::IsAnsiWriteMutation()) {
 				wchar_t *wn = env_detail::Utf16(name);
 				wchar_t *wv = wn ? env_detail::Utf16(value) : nullptr;
 				const bool ok = wn && wv && _wputenv_s(wn, wv) == 0;
-				const bool tente = wn && wv;
+				const bool attempted = wn && wv;
 				::free(wn);
 				::free(wv);
-				if (tente)
+				if (attempted)
 					return ok;
 			}
 			return _putenv_s(name, value) == 0;
