@@ -97,6 +97,10 @@ namespace nkentseu {
 		// =====================================================================
 		//  LES ROLES -- le vocabulaire du document 7, celui que le corpus emploie
 		// =====================================================================
+		/**
+		 * @brief Les rôles de widget du format .nkgui (Window, Panel, VBox, Button...), le vocabulaire que le monteur
+		 * sait monter.
+		 */
 		enum class NkGuiRole : uint8 {
 			Inconnu = 0,
 			Window,
@@ -279,17 +283,23 @@ namespace nkentseu {
 			Overlay	 ///< peint ses enfants PAR-DESSUS le reste
 		};
 
-		/// La cle d'interaction d'un point de courbe : `<base>#<i>`.
-		///
-		/// ⚠️ ELLE EST ECRITE A LA MAIN, SANS `snprintf`. Ce noyau est zero-libc — il a
-		///    son propre formateur (`NkFormat`, snprintf maison depuis le 20/09) et
-		///    ce fichier n'en depend pas. Deux chiffres suffisent : la table de points
-		///    plafonne a 64.
-		///
-		/// ⚠️ ET LA BASE EST LE `bind`, PAS L'INDICE SEUL. Deux courbes dans le meme
-		///    document donneraient sinon les memes identifiants a leurs points, et
-		///    tirer le troisieme point de l'une bougerait celui de l'autre — un defaut
-		///    qui ne se voit qu'a deux courbes, c'est-a-dire jamais pendant l'ecriture.
+		/**
+		 * @brief La cle d'interaction d'un point de courbe : `<base>#<i>`.
+		 *
+		 * ⚠️ ELLE EST ECRITE A LA MAIN, SANS `snprintf`. Ce noyau est zero-libc — il a
+		 *    son propre formateur (`NkFormat`, snprintf maison depuis le 20/09) et
+		 *    ce fichier n'en depend pas. Deux chiffres suffisent : la table de points
+		 *    plafonne a 64.
+		 *
+		 * ⚠️ ET LA BASE EST LE `bind`, PAS L'INDICE SEUL. Deux courbes dans le meme
+		 *    document donneraient sinon les memes identifiants a leurs points, et
+		 *    tirer le troisieme point de l'une bougerait celui de l'autre — un defaut
+		 *    qui ne se voit qu'a deux courbes, c'est-a-dire jamais pendant l'ecriture.
+		 * @param out Le tampon qui reçoit la clé, terminée par zéro.
+		 * @param taille Capacité du tampon, en octets ; 0 : rien n'est écrit.
+		 * @param base La clé de la courbe.
+		 * @param i L'indice du point.
+		 */
 		inline void NkGuiFormaterCleCourbe(char *out, uint32 taille, const char *base,
 										   uint32 i) noexcept {
 			if (!out || taille == 0u)
@@ -307,7 +317,12 @@ namespace nkentseu {
 			out[k] = '\0';
 		}
 
-		/// Comparaison de noms sans <cstring> (le depot est zero-STL).
+		/**
+		 * @brief Comparaison de noms sans <cstring> (le depot est zero-STL).
+		 * @param v Le nom lu.
+		 * @param lit Le littéral attendu, terminé par zéro.
+		 * @return Vrai si les deux sont identiques, octet pour octet.
+		 */
 		inline bool NkGMotEgal(NkStringView v, const char *lit) noexcept {
 			uint32 i = 0;
 			for (; i < (uint32)v.Size(); ++i) {
@@ -317,6 +332,11 @@ namespace nkentseu {
 			return lit[i] == '\0';
 		}
 
+		/**
+		 * @brief Lit un nom de rôle écrit dans un document.
+		 * @param n Le nom.
+		 * @return Le rôle reconnu, ou NkGuiRole::Inconnu.
+		 */
 		inline NkGuiRole NkGuiRoleDepuisNom(NkStringView n) noexcept {
 			if (NkGMotEgal(n, "Window")) return NkGuiRole::Window;
 			if (NkGMotEgal(n, "Panel")) return NkGuiRole::Panel;
@@ -413,8 +433,12 @@ namespace nkentseu {
 			return NkGuiRole::Inconnu;
 		}
 
-		/// Vrai pour les blocs du vocabulaire d'APPARENCE (document 9 §3), qui ne
-		/// sont pas des widgets : les compter comme tels fausserait tout releve.
+		/**
+		 * @brief Vrai pour les blocs du vocabulaire d'APPARENCE (document 9 §3), qui ne
+		 * sont pas des widgets : les compter comme tels fausserait tout releve.
+		 * @param n Le nom du bloc.
+		 * @return Vrai pour `appearance`, `fill`, `stroke`, `shadow`, `font`, `text` et `layout`.
+		 */
 		inline bool NkGEstApparence(NkStringView n) noexcept {
 			return NkGMotEgal(n, "appearance") || NkGMotEgal(n, "fill") || NkGMotEgal(n, "stroke")
 				   || NkGMotEgal(n, "shadow") || NkGMotEgal(n, "font") || NkGMotEgal(n, "text")
@@ -424,7 +448,9 @@ namespace nkentseu {
 		// =====================================================================
 		//  CE QUE LE MONTAGE A PRODUIT -- de quoi mesurer sans regarder l'ecran
 		// =====================================================================
-		/// Un widget monte, avec le rectangle qu'il a REELLEMENT pris.
+		/**
+		 * @brief Un widget monte, avec le rectangle qu'il a REELLEMENT pris.
+		 */
 		struct NkGuiMonteItem {
 				NkString id;		  ///< l'identifiant du fichier (`"colonne"`)
 				NkString role;		  ///< le mot qui ouvre le bloc (`"VBox"`)
@@ -454,9 +480,11 @@ namespace nkentseu {
 				bool champVide = false;
 		};
 
-		/// Le releve d'un montage. Tout y est compte et nomme : un banc qui n'a
-		/// monte aucun widget doit annoncer autre chose qu'un banc qui les a tous
-		/// montes.
+		/**
+		 * @brief Le releve d'un montage. Tout y est compte et nomme : un banc qui n'a
+		 * monte aucun widget doit annoncer autre chose qu'un banc qui les a tous
+		 * montes.
+		 */
 		struct NkGuiMonteRapport {
 				uint32 sections = 0;		   ///< sections de premier niveau lues
 				uint32 widgets = 0;			   ///< blocs de role widget rencontres
@@ -518,8 +546,13 @@ namespace nkentseu {
 				///    donc ECARTEE du releve -- et COMPTEE ici, pour que « ecartee » ne
 				///    veuille jamais dire « oubliee ».
 				uint32 couleursTranslucides = 0;
-				/// Enregistre une couleur reclamee par un `fill`. Idempotent par couleur :
-				/// c'est le COMPTE d'occurrences qui monte, pas la liste.
+				/**
+				 * @brief Enregistre une couleur reclamee par un `fill`. Idempotent par couleur :
+				 * c'est le COMPTE d'occurrences qui monte, pas la liste.
+				 * @param r Composante rouge.
+				 * @param v Composante verte.
+				 * @param b Composante bleue.
+				 */
 				void NoterCouleurDemandee(uint8 r, uint8 v, uint8 b) {
 					const uint32 cle = ((uint32)r << 16) | ((uint32)v << 8) | (uint32)b;
 					for (uint32 i = 0; i < couleursDistinctes; ++i)
@@ -785,6 +818,9 @@ namespace nkentseu {
 		 */
 		class NkGuiMonteEtat {
 			public:
+				/**
+				 * @brief L'état persistant d'un widget monté, par sa clé : booléen, nombre, texte et indices.
+				 */
 				struct Entree {
 						NkString cle;
 						bool b = false;
@@ -859,22 +895,25 @@ namespace nkentseu {
 				NkVector<NkGuiDisposition> dispositions;
 				NkGuiRapportDispositions rapportDispositions;
 
-				/// La disposition a appliquer : celle que le document nomme `defaut`, ou
-				/// la premiere s'il n'y en a pas. Rend nul quand le document n'en a aucune
-				/// — et alors `DockSpace` garde son partage par fractions, inchange.
-				/// ⚠️ P27 : LA CIBLE PASSE AVANT LE NOM, ET L'ORDRE EST LE POINT. Un
-				///    document qui porte `layout "defaut"` ET `layout "defaut"
-				///    { platform = Mobile }` doit rendre le SECOND sur un telephone,
-				///    alors que les deux portent le meme nom. Chercher d'abord « celle
-				///    qui s'appelle defaut » aurait rendu la premiere ecrite, c'est-a-dire
-				///    la version bureau, et le design mobile n'aurait jamais servi — un
-				///    document juste dont une moitie ne s'affiche nulle part.
-				///
-				/// ⚠️ ET LE REPLI EST EXPLICITE, EN QUATRE TEMPS : (1) ma cible et le nom
-				///    `defaut`, (2) ma cible, quel que soit son nom, (3) `Toutes` et
-				///    `defaut`, (4) la premiere. Sans le temps (3), une cible sans
-				///    disposition propre n'aurait rien — alors que le document en a une
-				///    qui vaut partout.
+				/**
+				 * @brief La disposition a appliquer : celle que le document nomme `defaut`, ou
+				 * la premiere s'il n'y en a pas. Rend nul quand le document n'en a aucune
+				 * — et alors `DockSpace` garde son partage par fractions, inchange.
+				 * ⚠️ P27 : LA CIBLE PASSE AVANT LE NOM, ET L'ORDRE EST LE POINT. Un
+				 *    document qui porte `layout "defaut"` ET `layout "defaut"
+				 *    { platform = Mobile }` doit rendre le SECOND sur un telephone,
+				 *    alors que les deux portent le meme nom. Chercher d'abord « celle
+				 *    qui s'appelle defaut » aurait rendu la premiere ecrite, c'est-a-dire
+				 *    la version bureau, et le design mobile n'aurait jamais servi — un
+				 *    document juste dont une moitie ne s'affiche nulle part.
+				 *
+				 * ⚠️ ET LE REPLI EST EXPLICITE, EN QUATRE TEMPS : (1) ma cible et le nom
+				 *    `defaut`, (2) ma cible, quel que soit son nom, (3) `Toutes` et
+				 *    `defaut`, (4) la premiere. Sans le temps (3), une cible sans
+				 *    disposition propre n'aurait rien — alors que le document en a une
+				 *    qui vaut partout.
+				 * @return La disposition active, possédée par l'état, ou nul si le document n'en déclare aucune.
+				 */
 				const NkGuiDisposition *DispositionActive() const noexcept {
 					if (dispositions.Size() == 0u)
 						return nullptr;
@@ -897,14 +936,20 @@ namespace nkentseu {
 					return &dispositions[0];
 				}
 
-				/// Le cote demande pour un panneau, dans la disposition active. Rend faux
-				/// quand ce panneau n'y figure pas : « pas d'amarrage ecrit » et « amarre
-				/// au centre » sont deux choses, et les confondre ferait disparaitre les
-				/// zones que le document n'a pas nommees.
-				/// ⚠️ ELLE PREND UN `const char *`, PAS UNE VUE, ET C'EST `NkGMotEgal` QUI
-				///    LE DICTE : sa signature est (vue, litteral). Comparer deux vues
-				///    aurait demande une SECONDE fonction de comparaison dans ce fichier,
-				///    c'est-a-dire deux facons de dire « meme nom ».
+				/**
+				 * @brief Le cote demande pour un panneau, dans la disposition active. Rend faux
+				 * quand ce panneau n'y figure pas : « pas d'amarrage ecrit » et « amarre
+				 * au centre » sont deux choses, et les confondre ferait disparaitre les
+				 * zones que le document n'a pas nommees.
+				 * ⚠️ ELLE PREND UN `const char *`, PAS UNE VUE, ET C'EST `NkGMotEgal` QUI
+				 *    LE DICTE : sa signature est (vue, litteral). Comparer deux vues
+				 *    aurait demande une SECONDE fonction de comparaison dans ce fichier,
+				 *    c'est-a-dire deux facons de dire « meme nom ».
+				 * @param panneau Le nom du panneau.
+				 * @param coteOut Reçoit le côté demandé.
+				 * @param fractionOut Reçoit la fraction de la région, de 0 à 1.
+				 * @return Faux sans disposition active, sans nom, ou si le panneau n'y est pas amarré.
+				 */
 				bool Amarrage(const char *panneau, NkGuiCote &coteOut,
 							  float32 &fractionOut) const noexcept {
 					const NkGuiDisposition *d = DispositionActive();
@@ -920,7 +965,10 @@ namespace nkentseu {
 					return false;
 				}
 
-				/// Recense une cle (phase 1). Sans effet si elle existe deja.
+				/**
+				 * @brief Recense une cle (phase 1). Sans effet si elle existe deja.
+				 * @param cle La clé d'état.
+				 */
 				void Declarer(NkStringView cle) noexcept {
 					if (Trouver(cle) >= 0)
 						return;
@@ -929,23 +977,35 @@ namespace nkentseu {
 					mE.PushBack(e);
 				}
 
-				/// Rend l'entree (phase 2). Jamais nulle APRES Declarer ; nulle sinon,
-				/// et l'appelant doit le traiter plutot que de le supposer.
+				/**
+				 * @brief Rend l'entree (phase 2). Jamais nulle APRES Declarer ; nulle sinon,
+				 * et l'appelant doit le traiter plutot que de le supposer.
+				 * @param cle La clé d'état.
+				 * @return L'entrée, possédée par l'état, ou nul si la clé n'a pas été déclarée.
+				 */
 				Entree *Get(NkStringView cle) noexcept {
 					const int32 i = Trouver(cle);
 					return i < 0 ? nullptr : &mE[(uint32)i];
 				}
 
-				/// L'entree de rang `i`, ou nullptr hors bornes.
-				/// ⚠️ AJOUTE LE 26/09 POUR `Changed`. NKGui ne dit jamais « cette
-				///    valeur vient de changer » : elle dit ce qu'elle vaut.
-				///    L'evenement se DEDUIT donc d'une comparaison avec l'image
-				///    precedente, et comparer demande de PARCOURIR. `Taille()`
-				///    existait sans rien pour lire ce qu'elle compte.
+				/**
+				 * @brief L'entree de rang `i`, ou nullptr hors bornes.
+				 * ⚠️ AJOUTE LE 26/09 POUR `Changed`. NKGui ne dit jamais « cette
+				 *    valeur vient de changer » : elle dit ce qu'elle vaut.
+				 *    L'evenement se DEDUIT donc d'une comparaison avec l'image
+				 *    precedente, et comparer demande de PARCOURIR. `Taille()`
+				 *    existait sans rien pour lire ce qu'elle compte.
+				 * @param i Le rang.
+				 * @return L'entrée, ou nul hors des bornes.
+				 */
 				const Entree *A(uint32 i) const noexcept {
 					return (i < (uint32)mE.Size()) ? &mE[i] : nullptr;
 				}
 
+				/**
+				 * @brief Nombre de clés d'état recensées.
+				 * @return Le nombre d'entrées.
+				 */
 				uint32 Taille() const noexcept {
 					return (uint32)mE.Size();
 				}
@@ -964,13 +1024,24 @@ namespace nkentseu {
 		// =====================================================================
 		//  LIRE LES VALEURS -- le lecteur type ce qui tient en un jeton, pas plus
 		// =====================================================================
-		/// Le `$body` d'un bloc, ou nullptr. (Meme forme que `NkGCorps` de la
-		/// validation : la structure de l'archive est la, elle ne se redecouvre pas.)
+		/**
+		 * @brief Le `$body` d'un bloc, ou nullptr. (Meme forme que `NkGCorps` de la
+		 * validation : la structure de l'archive est la, elle ne se redecouvre pas.)
+		 * @param bloc Le bloc, une archive.
+		 * @return Le tableau `$body`, possédé par l'archive, ou nul.
+		 */
 		inline const NkArchiveNode *NkGMonteCorps(const NkArchive &bloc) noexcept {
 			const NkArchiveNode *b = bloc.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 			return (b && b->IsArray()) ? b : nullptr;
 		}
 
+		/**
+		 * @brief Lit un nombre d'une propriété.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @param defaut La valeur rendue si la propriété manque ou n'est pas un nombre.
+		 * @return Le nombre lu, ou `defaut`.
+		 */
 		inline float32 NkGNombre(const NkArchive &b, const char *cle, float32 defaut) noexcept {
 			float32 v = defaut;
 			if (b.GetFloat32(NkStringView(cle), v))
@@ -978,6 +1049,13 @@ namespace nkentseu {
 			return defaut;
 		}
 
+		/**
+		 * @brief Lit un booléen d'une propriété.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @param defaut La valeur rendue si la propriété manque ou n'est pas un booléen.
+		 * @return Le booléen lu, ou `defaut`.
+		 */
 		inline bool NkGBooleen(const NkArchive &b, const char *cle, bool defaut) noexcept {
 			bool v = defaut;
 			if (b.GetBool(NkStringView(cle), v))
@@ -985,41 +1063,52 @@ namespace nkentseu {
 			return defaut;
 		}
 
-		/// Le texte d'une propriete. Une CHAINE rend son contenu ; un JETON NU rend
-		/// son lexeme (`Start`, `ui.filtre`) -- c'est ce que le consommateur veut
-		/// dans les deux cas.
-		/// LE LIBELLE D'UN WIDGET : celui du document, ou — a defaut — la traduction
-		/// de son IDENTIFIANT.
-		///
-		/// 🔴 LA CLE EST DEJA L'IDENTIFIANT, ET L'ECRIRE DEUX FOIS EST UNE DETTE.
-		///    Apres le passage de NKUIDesign au multilingue, vingt-deux lignes du
-		///    document disaient litteralement deux fois la meme chose :
-		///
-		///        MenuItem "design.enregistrer" { label = "@t:design.enregistrer" }
-		///
-		///    Rodolf, 27/09 : « suis d'accord ». Un widget SANS `label` cherche
-		///    desormais `@t:<son id>`.
-		///
-		/// ⚠️ ET C'EST RETRO-COMPATIBLE, ce qui est la raison pour laquelle on peut
-		///    le faire sans rien casser. Sans entree dans la table, la recherche
-		///    rend LA CLE -- c'est-a-dire l'identifiant -- exactement ce que ces
-		///    sites affichaient avant en passant `id.CStr()` en defaut. Aucun
-		///    document existant ne change d'apparence.
-		///
-		/// ⚠️ UN `label` EXPLICITE GAGNE TOUJOURS, et il reste indispensable : deux
-		///    widgets peuvent porter le MEME identifiant d'action avec des libelles
-		///    differents (`design.grouper` s'ecrit « Grouper la selection » dans le
-		///    menu et « Grouper » dans la barre d'outils). Le repli sert le cas
-		///    courant ; il ne supprime pas le cas particulier.
+		/**
+		 * @brief Le texte d'une propriete. Une CHAINE rend son contenu ; un JETON NU rend
+		 * son lexeme (`Start`, `ui.filtre`) -- c'est ce que le consommateur veut
+		 * dans les deux cas.
+		 * LE LIBELLE D'UN WIDGET : celui du document, ou — a defaut — la traduction
+		 * de son IDENTIFIANT.
+		 *
+		 * 🔴 LA CLE EST DEJA L'IDENTIFIANT, ET L'ECRIRE DEUX FOIS EST UNE DETTE.
+		 *    Apres le passage de NKUIDesign au multilingue, vingt-deux lignes du
+		 *    document disaient litteralement deux fois la meme chose :
+		 *
+		 *        MenuItem "design.enregistrer" { label = "@t:design.enregistrer" }
+		 *
+		 *    Rodolf, 27/09 : « suis d'accord ». Un widget SANS `label` cherche
+		 *    desormais `@t:<son id>`.
+		 *
+		 * ⚠️ ET C'EST RETRO-COMPATIBLE, ce qui est la raison pour laquelle on peut
+		 *    le faire sans rien casser. Sans entree dans la table, la recherche
+		 *    rend LA CLE -- c'est-a-dire l'identifiant -- exactement ce que ces
+		 *    sites affichaient avant en passant `id.CStr()` en defaut. Aucun
+		 *    document existant ne change d'apparence.
+		 *
+		 * ⚠️ UN `label` EXPLICITE GAGNE TOUJOURS, et il reste indispensable : deux
+		 *    widgets peuvent porter le MEME identifiant d'action avec des libelles
+		 *    differents (`design.grouper` s'ecrit « Grouper la selection » dans le
+		 *    menu et « Grouper » dans la barre d'outils). Le repli sert le cas
+		 *    courant ; il ne supprime pas le cas particulier.
+		 * @param w Le bloc du widget.
+		 * @param id L'identifiant du widget, rendu en dernier repli.
+		 * @return Le texte du libellé.
+		 */
 		inline NkString NkGLibelle(const NkArchive &w, const NkString &id) noexcept;
 
-		/// LA FORME STABLE d'un texte du document : sa cle s'il est traduit, sa valeur
-		/// brute sinon. A employer PARTOUT ou un texte sert d'identite.
-		///
-		/// 🔴 ELLE EXISTE PARCE QUE SIX SITES FABRIQUAIENT UNE IDENTITE A PARTIR D'UN
-		///    LIBELLE, et que la bascule de langue est A CHAUD : l'identite changeait
-		///    donc en pleine session, et les sections repliees se rouvraient au moment
-		///    meme ou l'utilisateur changeait de langue. Voir `NkGuiFormeStable`.
+		/**
+		 * @brief LA FORME STABLE d'un texte du document : sa cle s'il est traduit, sa valeur
+		 * brute sinon. A employer PARTOUT ou un texte sert d'identite.
+		 *
+		 * 🔴 ELLE EXISTE PARCE QUE SIX SITES FABRIQUAIENT UNE IDENTITE A PARTIR D'UN
+		 *    LIBELLE, et que la bascule de langue est A CHAUD : l'identite changeait
+		 *    donc en pleine session, et les sections repliees se rouvraient au moment
+		 *    meme ou l'utilisateur changeait de langue. Voir `NkGuiFormeStable`.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @param defaut Le texte rendu si la propriété manque.
+		 * @return La forme stable du texte (sa clé s'il est traduit).
+		 */
 		inline NkString NkGTexteStable(const NkArchive &b, const char *cle,
 									   const char *defaut) noexcept {
 			NkString out;
@@ -1028,24 +1117,30 @@ namespace nkentseu {
 			return NkGuiFormeStable(out);
 		}
 
-		/// Un texte du document, TRADUIT quand il se donne comme une cle.
-		///
-		/// 🔴 `@t:` EST EXPLICITE, ET C'EST TOUT L'INTERET. Deux facons plus courtes
-		///    ont ete ecartees :
-		///
-		///    - traduire TOUT texte en le cherchant dans la table (le repli rend la
-		///      cle, donc rien ne casserait). Non : un libelle qui ressemble par
-		///      hasard a une cle se ferait traduire, et le defaut serait invisible
-		///      dans la langue ou les deux coincident ;
-		///    - le prefixe `@` seul, comme les jetons de theme. Non : `@` sert deja
-		///      aux couleurs, et un document qui ecrit `text = "@rihenuniverse"` --
-		///      ce qui arrive -- verrait son arobase mangee.
-		///
-		///    `@t:design.enregistrer` ne peut se confondre avec rien, et se cherche
-		///    d'un `grep` le jour ou on voudra recenser ce qui est traduit.
-		///
-		/// ⚠️ ET LE REPLI RESTE LA CLE. `@t:` sur une cle absente affiche
-		///    `design.enregistrer` : laid, visible, corrigeable. Voir `NkGuiLangues.h`.
+		/**
+		 * @brief Un texte du document, TRADUIT quand il se donne comme une cle.
+		 *
+		 * 🔴 `@t:` EST EXPLICITE, ET C'EST TOUT L'INTERET. Deux facons plus courtes
+		 *    ont ete ecartees :
+		 *
+		 *    - traduire TOUT texte en le cherchant dans la table (le repli rend la
+		 *      cle, donc rien ne casserait). Non : un libelle qui ressemble par
+		 *      hasard a une cle se ferait traduire, et le defaut serait invisible
+		 *      dans la langue ou les deux coincident ;
+		 *    - le prefixe `@` seul, comme les jetons de theme. Non : `@` sert deja
+		 *      aux couleurs, et un document qui ecrit `text = "@rihenuniverse"` --
+		 *      ce qui arrive -- verrait son arobase mangee.
+		 *
+		 *    `@t:design.enregistrer` ne peut se confondre avec rien, et se cherche
+		 *    d'un `grep` le jour ou on voudra recenser ce qui est traduit.
+		 *
+		 * ⚠️ ET LE REPLI RESTE LA CLE. `@t:` sur une cle absente affiche
+		 *    `design.enregistrer` : laid, visible, corrigeable. Voir `NkGuiLangues.h`.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @param defaut Le texte rendu si la propriété manque.
+		 * @return Le texte, traduit dans la langue courante s'il se donne comme une clé.
+		 */
 		inline NkString NkGTexte(const NkArchive &b, const char *cle, const char *defaut) noexcept {
 			NkString out;
 			if (!b.GetString(NkStringView(cle), out))
@@ -1064,14 +1159,26 @@ namespace nkentseu {
 			return NkGTexte(w, "label", parDefaut.CStr());
 		}
 
+		/**
+		 * @brief Indique si un bloc porte une propriété.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @return Vrai si elle est présente.
+		 */
 		inline bool NkGA(const NkArchive &b, const char *cle) noexcept {
 			return b.FindNode(NkStringView(cle)) != nullptr;
 		}
 
-		/// Les nombres presents dans un lexeme, dans l'ordre d'ecriture. Les
-		/// delimiteurs ne l'interessent pas : `[1, 2, 3]` et `(120, 80)` se lisent
-		/// par la meme porte. Rend le nombre d'elements ECRITS (qui peut depasser
-		/// `max` -- l'appelant sait alors qu'il en a perdu).
+		/**
+		 * @brief Les nombres presents dans un lexeme, dans l'ordre d'ecriture. Les
+		 * delimiteurs ne l'interessent pas : `[1, 2, 3]` et `(120, 80)` se lisent
+		 * par la meme porte. Rend le nombre d'elements ECRITS (qui peut depasser
+		 * `max` -- l'appelant sait alors qu'il en a perdu).
+		 * @param lex Le lexème.
+		 * @param out Reçoit les nombres.
+		 * @param max Capacité de `out`.
+		 * @return Le nombre de nombres lus, au plus `max`.
+		 */
 		inline uint32 NkGNombresDansLexeme(NkStringView lex, float32 *out, uint32 max) noexcept {
 			const char *p = lex.Data();
 			const uint32 len = (uint32)lex.Size();
@@ -1110,9 +1217,16 @@ namespace nkentseu {
 			return compte;
 		}
 
-		/// Les nombres d'une liste ecrite en JETON NU (`values = [1, 2, 3, 5, 8]`).
-		/// Le lecteur ne construit pas de tableau -- il le dit -- donc le
-		/// consommateur analyse le lexeme.
+		/**
+		 * @brief Les nombres d'une liste ecrite en JETON NU (`values = [1, 2, 3, 5, 8]`).
+		 * Le lecteur ne construit pas de tableau -- il le dit -- donc le
+		 * consommateur analyse le lexeme.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @param out Reçoit les nombres.
+		 * @param max Capacité de `out`.
+		 * @return Le nombre de nombres lus ; 0 si la propriété manque.
+		 */
 		inline uint32 NkGListeNombres(const NkArchive &b, const char *cle, float32 *out,
 									  uint32 max) noexcept {
 			const NkArchiveNode *n = b.FindNode(NkStringView(cle));
@@ -1121,8 +1235,13 @@ namespace nkentseu {
 			return NkGNombresDansLexeme(n->Lexeme(), out, max);
 		}
 
-		/// Le nombre d'elements d'une liste en jeton nu (`items = ["un","deux"]`).
-		/// Compte les VIRGULES DE PREMIER NIVEAU plus une, crochets vides exceptes.
+		/**
+		 * @brief Le nombre d'elements d'une liste en jeton nu (`items = ["un","deux"]`).
+		 * Compte les VIRGULES DE PREMIER NIVEAU plus une, crochets vides exceptes.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @return Le nombre d'éléments ; 0 si la propriété manque.
+		 */
 		inline uint32 NkGListeCompte(const NkArchive &b, const char *cle) noexcept {
 			const NkArchiveNode *n = b.FindNode(NkStringView(cle));
 			if (!n)
@@ -1169,7 +1288,11 @@ namespace nkentseu {
 			return virgules + 1u;
 		}
 
-		/// Retire les espaces de bord d'un element de liste (`[ Scene , Rendu ]`).
+		/**
+		 * @brief Retire les espaces de bord d'un element de liste (`[ Scene , Rendu ]`).
+		 * @param s L'élément.
+		 * @return Une copie sans espaces ni tabulations de bord.
+		 */
 		inline NkString NkGCouper(const NkString &s) noexcept {
 			uint32 a = 0, b = (uint32)s.Size();
 			while (a < b && (s.Data()[a] == ' ' || s.Data()[a] == '\t'))
@@ -1182,16 +1305,22 @@ namespace nkentseu {
 			return r;
 		}
 
-		/// LES LIBELLES d'une liste en jeton nu : `tabs = [Scene, "Materiaux", Rendu]`.
-		///
-		/// ⚠️ DU COTE DU CONSOMMATEUR, ET C'EST LA REGLE DE CE FICHIER. Le lecteur le dit
-		///    lui-meme : « un outil qui veut iterer dessus doit encore l'analyser lui-meme ».
-		///    `NkGListeCompte` rend un NOMBRE -- ce dont `Dropdown` se contente. Pour appeler
-		///    `TabBar(ctx, id, labels, count)` il faut les CHAINES. **Le format n'est pas
-		///    touche** : ses listes restent des jetons nus, c'est ici qu'on les lit.
-		///
-		/// Accepte les elements nus (`Scene`) et les chaines (`"Materiaux"`). Les
-		/// espaces de bord sont retires ; une liste vide rend zero element.
+		/**
+		 * @brief LES LIBELLES d'une liste en jeton nu : `tabs = [Scene, "Materiaux", Rendu]`.
+		 *
+		 * ⚠️ DU COTE DU CONSOMMATEUR, ET C'EST LA REGLE DE CE FICHIER. Le lecteur le dit
+		 *    lui-meme : « un outil qui veut iterer dessus doit encore l'analyser lui-meme ».
+		 *    `NkGListeCompte` rend un NOMBRE -- ce dont `Dropdown` se contente. Pour appeler
+		 *    `TabBar(ctx, id, labels, count)` il faut les CHAINES. **Le format n'est pas
+		 *    touche** : ses listes restent des jetons nus, c'est ici qu'on les lit.
+		 *
+		 * Accepte les elements nus (`Scene`) et les chaines (`"Materiaux"`). Les
+		 * espaces de bord sont retires ; une liste vide rend zero element.
+		 * @param b Le bloc.
+		 * @param cle Le nom de la propriété.
+		 * @param out Reçoit les libellés (vidé d'abord).
+		 * @return Le nombre de libellés lus ; 0 si la propriété manque.
+		 */
 		inline uint32 NkGListeChaines(const NkArchive &b, const char *cle, NkVector<NkString> &out) noexcept {
 			out.Clear();
 			const NkArchiveNode *n = b.FindNode(NkStringView(cle));
@@ -1277,7 +1406,11 @@ namespace nkentseu {
 		//     A la racine, la region est la vue : les coordonnees y sont donc celles
 		//     de l'ecran, et `03_virgule_vecteur_couleur` ne bouge pas d'un pixel.
 		
-		/// Vrai si ce bloc declare `placement = absolute`. Le defaut est le FLUX.
+		/**
+		 * @brief Vrai si ce bloc declare `placement = absolute`. Le defaut est le FLUX.
+		 * @param b Le bloc.
+		 * @return Vrai si le bloc déclare `placement = absolute`.
+		 */
 		inline bool NkGuiEstAbsolu(const NkArchive &b) noexcept {
 			const NkArchiveNode *n = b.FindNode(NkStringView("placement"));
 			if (!n)
@@ -1289,14 +1422,16 @@ namespace nkentseu {
 			return NkGMotEgal(v, "absolute");
 		}
 		
-		/// Le placement ECRIT par un widget, exprime dans la region `reg` qui le
-		/// contient. Rend faux quand il n'y a pas de `pos` -- c'est-a-dire dans
-		/// l'immense majorite des cas, et c'est le defaut.
-		///
-		/// ⚠️ LA TAILLE PAR DEFAUT N'EST PAS INVENTEE : c'est celle que le flux
-		///    aurait donnee (la largeur restante, `ItemHeight()` en hauteur). `pos`
-		///    seul deplace donc un widget SANS le redimensionner, ce qui est
-		///    exactement ce qu'on attend de « pose au point (x, y) ».
+		/**
+		 * @brief Le placement ECRIT par un widget, exprime dans la region `reg` qui le
+		 * contient. Rend faux quand il n'y a pas de `pos` -- c'est-a-dire dans
+		 * l'immense majorite des cas, et c'est le defaut.
+		 *
+		 * ⚠️ LA TAILLE PAR DEFAUT N'EST PAS INVENTEE : c'est celle que le flux
+		 *    aurait donnee (la largeur restante, `ItemHeight()` en hauteur). `pos`
+		 *    seul deplace donc un widget SANS le redimensionner, ce qui est
+		 *    exactement ce qu'on attend de « pose au point (x, y) ».
+		 */
 		struct NkGuiPlacement {
 			bool pose = false;
 			bool aTaille = false;
@@ -1320,27 +1455,41 @@ namespace nkentseu {
 		//
 		//  Une composante <= 0 veut dire « cet axe n'est pas contraint » : on peut
 		//  ne dire que la largeur, `sizeRel = (0.16, 0)`.
+		/**
+		 * @brief Taille d'un bloc tirée de `sizeRel`, déjà convertie en pixels ; `aW` ou `aH` faux veut dire
+		 * que cet axe n'est pas contraint.
+		 */
 		struct NkGuiTailleRel {
 				bool aW = false, aH = false;
 				float32 w = 0.f, h = 0.f;
 		};
 
-		/// MUTATION DE BANC, `NK_TAILLE_MUTATION=flux` : `size` redevient illisible
-		/// pour un conteneur EN FLUX, c'est-a-dire le defaut du 27/09 remis a la
-		/// demande. Elle existe pour qu'un temoin puisse ROUGIR -- un critere qui ne
-		/// peut pas echouer ne prouve rien.
-		///
-		/// ⚠️ ELLE NE MET RIEN EN CACHE, ET C'EST LA DIFFERENCE AVEC CELLE DE
-		///    `sizeRel`. Un `static const bool` initialise une fois par PROCESSUS
-		///    obligerait le banc a se relancer pour comparer les deux mondes ; ici il
-		///    pose la variable entre deux montages et lit les deux images dans le meme
-		///    processus, ce qui rend la comparaison pixel a pixel possible. Le cout est
-		///    un `getenv` par conteneur au montage, pas par image.
+		/**
+		 * @brief MUTATION DE BANC, `NK_TAILLE_MUTATION=flux` : `size` redevient illisible
+		 * pour un conteneur EN FLUX, c'est-a-dire le defaut du 27/09 remis a la
+		 * demande. Elle existe pour qu'un temoin puisse ROUGIR -- un critere qui ne
+		 * peut pas echouer ne prouve rien.
+		 *
+		 * ⚠️ ELLE NE MET RIEN EN CACHE, ET C'EST LA DIFFERENCE AVEC CELLE DE
+		 *    `sizeRel`. Un `static const bool` initialise une fois par PROCESSUS
+		 *    obligerait le banc a se relancer pour comparer les deux mondes ; ici il
+		 *    pose la variable entre deux montages et lit les deux images dans le meme
+		 *    processus, ce qui rend la comparaison pixel a pixel possible. Le cout est
+		 *    un `getenv` par conteneur au montage, pas par image.
+		 * @return Vrai sous la mutation de banc NK_TAILLE_MUTATION=flux.
+		 */
 		inline bool NkGuiTailleFluxIgnoree() noexcept {
 			const char *v = getenv("NK_TAILLE_MUTATION");
 			return v && v[0] == 'f';
 		}
 
+		/**
+		 * @brief Lit la taille relative (`sizeRel`) d'un bloc dans une région.
+		 * @param b Le bloc.
+		 * @param region La région du parent, en pixels.
+		 * @return La taille en pixels (fraction × taille de `region`, bornée par `minSize` et `maxSize`) ;
+		 * axes non contraints si `sizeRel` manque ou n'a pas deux nombres.
+		 */
 		inline NkGuiTailleRel NkGuiLireTailleRelative(const NkArchive &b, const NkRect &region) noexcept {
 			NkGuiTailleRel t;
 			// MUTATION DE BANC, NK_TAILLE_MUTATION=absolu : `sizeRel` est ignore, et la
@@ -1385,6 +1534,14 @@ namespace nkentseu {
 			return t;
 		}
 
+		/**
+		 * @brief Lit le placement absolu (`pos`, `size`) d'un bloc dans une région.
+		 * @param w Le bloc du widget.
+		 * @param reg La région du parent, en pixels ; `pos` s'y ajoute.
+		 * @param hauteurRangee Hauteur par défaut d'un widget non conteneur, en pixels.
+		 * @param conteneur Vrai : sans `size`, le bloc remplit le reste de la région.
+		 * @return Le placement ; `pose` faux sans `pos` à deux nombres, `aTaille` vrai si `size` est lu.
+		 */
 		inline NkGuiPlacement NkGuiLirePlacement(const NkArchive &w, const NkRect &reg,
 						float32 hauteurRangee, bool conteneur) noexcept {
 			NkGuiPlacement pl;
@@ -1408,11 +1565,16 @@ namespace nkentseu {
 			return pl;
 		}
 		
-		/// Deux chiffres, zero devant, sans passer par la bibliotheque C.
-		///
-		/// ⚠️ ELLE EXISTE PARCE QU'UN FORMATAGE PEUT DEPENDRE DE LA CULTURE. Ce
-		///    depot a deja vu un `%.2f` rendre « 0,9 » en fr-FR la ou un point
-		///    etait attendu. Des chiffres poses un par un ne dependent de rien.
+		/**
+		 * @brief Deux chiffres, zero devant, sans passer par la bibliotheque C.
+		 *
+		 * ⚠️ ELLE EXISTE PARCE QU'UN FORMATAGE PEUT DEPENDRE DE LA CULTURE. Ce
+		 *    depot a deja vu un `%.2f` rendre « 0,9 » en fr-FR la ou un point
+		 *    etait attendu. Des chiffres poses un par un ne dependent de rien.
+		 * @param out Le tampon.
+		 * @param pos La position d'écriture, avancée de 2.
+		 * @param v La valeur, bornée à [0, 99].
+		 */
 		inline void PoserDeuxChiffres(char *out, int32 &pos, int32 v) noexcept {
 			if (v < 0)
 				v = 0;
@@ -1422,10 +1584,15 @@ namespace nkentseu {
 			out[pos++] = (char)('0' + (v % 10));
 		}
 
-		/// Vrai si le lexeme de `flags` contient CE drapeau. On travaille sur le
-		/// TEXTE : `flags = NoTitleBar | NoMove` est un JETON NU, le lecteur ne
-		/// construit aucune liste (il le dit lui-meme), donc c'est au CONSOMMATEUR
-		/// de l'analyser -- exactement comme `items` et `values` plus haut.
+		/**
+		 * @brief Vrai si le lexeme de `flags` contient CE drapeau. On travaille sur le
+		 * TEXTE : `flags = NoTitleBar | NoMove` est un JETON NU, le lecteur ne
+		 * construit aucune liste (il le dit lui-meme), donc c'est au CONSOMMATEUR
+		 * de l'analyser -- exactement comme `items` et `values` plus haut.
+		 * @param b Le bloc.
+		 * @param nom Le drapeau cherché.
+		 * @return Vrai si le lexème `flags` contient ce drapeau.
+		 */
 		inline bool NkGuiDrapeau(const NkArchive &b, const char *nom) noexcept {
 			const NkArchiveNode *n = b.FindNode(NkStringView("flags"));
 			if (!n)
@@ -1472,6 +1639,13 @@ namespace nkentseu {
 		//     Les deux sens se rejoignent : une surface hachuree n'est pas une
 		//     surface ordinaire. C'est aussi pour ca qu'aucun contenu
 		//     d'application ne doit lui ressembler.
+		/**
+		 * @brief Hachure une zone : le motif qui dit « rien n'est monté ici » ou « pas encore à vous ».
+		 * @param dl La liste de dessin.
+		 * @param zone La zone, en pixels ; vide : rien.
+		 * @param trait La couleur des hachures.
+		 * @param pas L'écart entre deux hachures, en pixels ; 0 ou moins : rien.
+		 */
 		inline void NkGuiHachurer(NkGuiDrawList &dl, const NkRect &zone, const NkColor &trait,
 								  float32 pas = 12.f) noexcept {
 			if (zone.w <= 0.f || zone.h <= 0.f || pas <= 0.f)
@@ -1530,13 +1704,15 @@ namespace nkentseu {
 			return true;
 		}
 		
-		/// ── L'APPARENCE AU REPOS, LUE UNE FOIS ────────────────────────────────────
-		/// Ce que le document ecrit dans `appearance { ... }` SANS parenthese d'etat.
-		///
-		/// ⚠️ LE REPOS SEUL, ET C'EST UNE LIMITE ASSUMEE. `appearance(Hover)` decrit
-		///    un etat que ce monteur ne peut pas atteindre -- il monte l'etat au repos,
-		///    il n'a ni souris ni focus. Il les compte deja (`etatsNonAppliques`) ; les
-		///    peindre serait mentir sur ce qu'on voit.
+		/**
+		 * @brief ── L'APPARENCE AU REPOS, LUE UNE FOIS ────────────────────────────────────
+		 * Ce que le document ecrit dans `appearance { ... }` SANS parenthese d'etat.
+		 *
+		 * ⚠️ LE REPOS SEUL, ET C'EST UNE LIMITE ASSUMEE. `appearance(Hover)` decrit
+		 *    un etat que ce monteur ne peut pas atteindre -- il monte l'etat au repos,
+		 *    il n'a ni souris ni focus. Il les compte deja (`etatsNonAppliques`) ; les
+		 *    peindre serait mentir sur ce qu'on voit.
+		 */
 		struct NkGuiApparenceRepos {
 				NkColor fond{0, 0, 0, 0};
 				NkColor encre{0, 0, 0, 0};
@@ -1553,8 +1729,12 @@ namespace nkentseu {
 				uint32 nonRendues = 0;
 		};
 
-		/// Le lexeme d'etat d'un bloc dit-il LE REPOS ? `$state` porte la parenthese
-		/// entiere telle qu'ecrite : `(Normal)`, `(  Normal  )`, `(Hover)`.
+		/**
+		 * @brief Le lexeme d'etat d'un bloc dit-il LE REPOS ? `$state` porte la parenthese
+		 * entiere telle qu'ecrite : `(Normal)`, `(  Normal  )`, `(Hover)`.
+		 * @param lexeme Le lexème d'état, parenthèse comprise.
+		 * @return Vrai s'il désigne le repos (Normal).
+		 */
 		inline bool NkGuiEtatEstRepos(NkStringView lexeme) noexcept {
 			// `$state` porte la parenthese entiere telle qu'ecrite :
 			// `(Normal)`, `(  Normal  )`, `(Hover)`.
@@ -1572,6 +1752,11 @@ namespace nkentseu {
 			return false;
 		}
 
+		/**
+		 * @brief Lit l'apparence au repos d'un widget (fond, encre, rayon), la seule que ce monteur peint.
+		 * @param w Le bloc du widget.
+		 * @return L'apparence ; rien de déclaré sans corps.
+		 */
 		inline NkGuiApparenceRepos NkGuiLireApparenceRepos(const NkArchive &w) noexcept {
 			NkGuiApparenceRepos a;
 			const NkArchiveNode *corps = NkGMonteCorps(w);
@@ -1671,23 +1856,35 @@ namespace nkentseu {
 		 *    beaucoup plus loin, sur un widget qui n'a rien demande. L'appariement
 		 *    passe par un objet de pile (`Garde`), pas par de la discipline.
 		 */
-		/// LE CADRAGE D'UNE TOILE : ou elle regarde, et de combien elle grossit.
-		///
-		/// ⚠️ `zoom` EST UN FACTEUR, PAS UN POURCENTAGE, et il ne vaut JAMAIS ZERO.
-		///    Un zoom nul rendrait la transformation non inversible : l'ecran ne se
-		///    reconvertirait plus en monde, et tout clic tomberait a l'infini. Le
-		///    monteur le borne, et l'application qui le pose devrait en faire autant.
+		/**
+		 * @brief LE CADRAGE D'UNE TOILE : ou elle regarde, et de combien elle grossit.
+		 *
+		 * ⚠️ `zoom` EST UN FACTEUR, PAS UN POURCENTAGE, et il ne vaut JAMAIS ZERO.
+		 *    Un zoom nul rendrait la transformation non inversible : l'ecran ne se
+		 *    reconvertirait plus en monde, et tout clic tomberait a l'infini. Le
+		 *    monteur le borne, et l'application qui le pose devrait en faire autant.
+		 */
 		struct NkGuiVue {
 				NkVec2 centre{0.f, 0.f}; ///< le point du MONDE au centre de la zone
 				float32 zoom = 1.f;		 ///< pixels par unite de monde
 
-				/// Monde -> ecran, dans la zone `r`.
+				/**
+				 * @brief Monde -> ecran, dans la zone `r`.
+				 * @param monde Le point, en coordonnées du monde.
+				 * @param r La zone de la vue, en pixels.
+				 * @return Le point, en pixels d'écran.
+				 */
 				NkVec2 VersEcran(const NkVec2 &monde, const NkRect &r) const noexcept {
 					return NkVec2(r.x + r.w * 0.5f + (monde.x - centre.x) * zoom,
 								  r.y + r.h * 0.5f + (monde.y - centre.y) * zoom);
 				}
-				/// Ecran -> monde. L'inverse EXACT de `VersEcran` : les deux vivent
-				/// cote a cote pour que personne n'en reecrive une seule des deux.
+				/**
+				 * @brief Ecran -> monde. L'inverse EXACT de `VersEcran` : les deux vivent
+				 * cote a cote pour que personne n'en reecrive une seule des deux.
+				 * @param ecran Le point, en pixels d'écran.
+				 * @param r La zone de la vue, en pixels.
+				 * @return Le point, en coordonnées du monde.
+				 */
 				NkVec2 VersMonde(const NkVec2 &ecran, const NkRect &r) const noexcept {
 					const float32 z = (zoom > 0.0001f) ? zoom : 0.0001f;
 					return NkVec2(centre.x + (ecran.x - r.x - r.w * 0.5f) / z,
@@ -1695,9 +1892,20 @@ namespace nkentseu {
 				}
 		};
 
+		/**
+		 * @brief Les crochets de l'hôte pendant le montage : avant et après chaque widget, zones hôtes, toiles,
+		 * ancrages, menus, courbes.
+		 * @note Chaque crochet a un défaut qui ne fait rien : l'hôte ne redéfinit que ce qu'il sert.
+		 */
 		struct NkGuiMonteHooks {
 				virtual ~NkGuiMonteHooks() = default;
-				/// Avant que le widget ne dessine. `e` peut etre nul (role sans etat).
+				/**
+				 * @brief Avant que le widget ne dessine. `e` peut etre nul (role sans etat).
+				 * @param ctx Le contexte NKGui.
+				 * @param w Le bloc du widget.
+				 * @param role Le nom du rôle.
+				 * @param e L'état du widget ; nul pour un rôle sans état.
+				 */
 				virtual void Avant(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
 								   NkGuiMonteEtat::Entree *e) noexcept {
 					(void)ctx;
@@ -1705,7 +1913,13 @@ namespace nkentseu {
 					(void)role;
 					(void)e;
 				}
-				/// Apres, quelle que soit la porte de sortie.
+				/**
+				 * @brief Apres, quelle que soit la porte de sortie.
+				 * @param ctx Le contexte NKGui.
+				 * @param w Le bloc du widget.
+				 * @param role Le nom du rôle.
+				 * @param e L'état du widget ; nul pour un rôle sans état.
+				 */
 				virtual void Apres(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
 								   NkGuiMonteEtat::Entree *e) noexcept {
 					(void)ctx;
@@ -1714,13 +1928,19 @@ namespace nkentseu {
 					(void)e;
 				}
 
-				/// LA ZONE HOTE : l'hote peint `zone`, et rend VRAI s'il l'a fait.
-				///
-				/// ⚠️ LE DEFAUT EST `false`, ET C'EST VOULU. Un hote qui ne connait pas ce
-				///    nom ne doit pas repondre oui : le monteur peindra alors son marqueur
-				///    et comptera la zone comme non remplie. Repondre vrai sans peindre
-				///    ferait disparaitre la zone en silence -- exactement ce que ce role
-				///    existe pour empecher.
+				/**
+				 * @brief LA ZONE HOTE : l'hote peint `zone`, et rend VRAI s'il l'a fait.
+				 *
+				 * ⚠️ LE DEFAUT EST `false`, ET C'EST VOULU. Un hote qui ne connait pas ce
+				 *    nom ne doit pas repondre oui : le monteur peindra alors son marqueur
+				 *    et comptera la zone comme non remplie. Repondre vrai sans peindre
+				 *    ferait disparaitre la zone en silence -- exactement ce que ce role
+				 *    existe pour empecher.
+				 * @param ctx Le contexte NKGui.
+				 * @param nom Le nom de la zone.
+				 * @param zone Le rectangle de la zone, en pixels.
+				 * @return Vrai si l'hôte a peint la zone ; faux par défaut (la zone est hachurée).
+				 */
 				virtual bool RemplirHote(NkGuiContext &ctx, const char *nom, const NkRect &zone) noexcept {
 					(void)ctx;
 					(void)nom;
@@ -1728,64 +1948,81 @@ namespace nkentseu {
 					return false;
 				}
 
-				/// LA TOILE : comme `RemplirHote`, mais la VUE vient avec.
-				///
-				/// Le format tient le cadrage (deplacement et echelle), la grille et les
-				/// gestes qui les changent ; l'application dessine son contenu EN
-				/// COORDONNEES MONDE et repond aux evenements par la table d'ecouteurs.
-				///
-				/// 🔴 POURQUOI LE FORMAT TIENT LA VUE ET PAS L'APPLICATION. Quatre
-				///    surfaces de la famille veulent exactement le meme cadrage : la toile
-				///    Design, la toile des comportements, la frise d'animation et le
-				///    graphe des inclusions. Laisser chacune l'ecrire donnerait quatre
-				///    implementations du zoom au curseur -- dont trois finiraient par
-				///    zoomer au centre, ce qui ne se remarque que quand on l'a longtemps
-				///    utilise ailleurs.
-				///
-				/// ⚠️ ET LE FORMAT NE VA PAS PLUS LOIN. Il ne sait pas ce qu'il y a dans
-				///    la toile, donc il ne fait AUCUN picking : c'est l'ecouteur qui
-				///    recoit le clic, en coordonnees locales, et qui sait seul quel objet
-				///    est dessous. La frontiere est la, et elle est nette.
-				///
-				/// ⚠️ LE DEFAUT RETOMBE SUR `RemplirHote`, ET PAS SUR `false`. Une
-				///    application ecrite avant ce role continue donc de remplir sa toile ;
-				///    seule la vue lui manque. Rendre `false` par defaut aurait fait
-				///    disparaitre le contenu de toutes les toiles existantes le jour de
-				///    la mise a jour.
+				/**
+				 * @brief LA TOILE : comme `RemplirHote`, mais la VUE vient avec.
+				 *
+				 * Le format tient le cadrage (deplacement et echelle), la grille et les
+				 * gestes qui les changent ; l'application dessine son contenu EN
+				 * COORDONNEES MONDE et repond aux evenements par la table d'ecouteurs.
+				 *
+				 * 🔴 POURQUOI LE FORMAT TIENT LA VUE ET PAS L'APPLICATION. Quatre
+				 *    surfaces de la famille veulent exactement le meme cadrage : la toile
+				 *    Design, la toile des comportements, la frise d'animation et le
+				 *    graphe des inclusions. Laisser chacune l'ecrire donnerait quatre
+				 *    implementations du zoom au curseur -- dont trois finiraient par
+				 *    zoomer au centre, ce qui ne se remarque que quand on l'a longtemps
+				 *    utilise ailleurs.
+				 *
+				 * ⚠️ ET LE FORMAT NE VA PAS PLUS LOIN. Il ne sait pas ce qu'il y a dans
+				 *    la toile, donc il ne fait AUCUN picking : c'est l'ecouteur qui
+				 *    recoit le clic, en coordonnees locales, et qui sait seul quel objet
+				 *    est dessous. La frontiere est la, et elle est nette.
+				 *
+				 * ⚠️ LE DEFAUT RETOMBE SUR `RemplirHote`, ET PAS SUR `false`. Une
+				 *    application ecrite avant ce role continue donc de remplir sa toile ;
+				 *    seule la vue lui manque. Rendre `false` par defaut aurait fait
+				 *    disparaitre le contenu de toutes les toiles existantes le jour de
+				 *    la mise a jour.
+				 * @param ctx Le contexte NKGui.
+				 * @param nom Le nom de la toile.
+				 * @param zone Le rectangle, en pixels.
+				 * @param vue La vue (centre, zoom).
+				 * @return Par défaut, le résultat de RemplirHote.
+				 */
 				virtual bool RemplirToile(NkGuiContext &ctx, const char *nom, const NkRect &zone,
 										  const NkGuiVue &vue) noexcept {
 					(void)vue;
 					return RemplirHote(ctx, nom, zone);
 				}
 
-				/// L'ANCRAGE : l'hote fournit-il un panneau portant CE NOM ?
-				///
-				/// ⚠️ LE NOM EST L'IDENTIFIANT DU PANNEAU, jamais son libelle affiche. Et le
-				///    defaut est `false` : un hote qui ne connait pas ce nom ne doit pas
-				///    repondre oui. Le monteur peindra alors le marqueur et comptera la zone
-				///    -- une zone que personne ne fournit ne se fait pas passer pour un fond.
+				/**
+				 * @brief L'ANCRAGE : l'hote fournit-il un panneau portant CE NOM ?
+				 *
+				 * ⚠️ LE NOM EST L'IDENTIFIANT DU PANNEAU, jamais son libelle affiche. Et le
+				 *    defaut est `false` : un hote qui ne connait pas ce nom ne doit pas
+				 *    repondre oui. Le monteur peindra alors le marqueur et comptera la zone
+				 *    -- une zone que personne ne fournit ne se fait pas passer pour un fond.
+				 * @param nom Le nom du panneau.
+				 * @param zone Le rectangle proposé, en pixels.
+				 * @return Vrai si l'hôte fournit ce panneau ; faux par défaut.
+				 */
 				virtual bool ZoneAncree(const char *nom, const NkRect &zone) noexcept {
 					(void)nom;
 					(void)zone;
 					return false;
 				}
 
-				/// L'OUVERTURE D'UN MENU CONTEXTUEL : l'hote doit-il ouvrir le menu
-				/// nomme `nom` a cette image, et OU ? Rend vrai et remplit `posOut`.
-				///
-				/// ⚠️ C'EST L'OUTIL QUE LE REFUS DE `ContextMenu` RECLAMAIT, ET IL EST
-				///    CHEZ L'HOTE POUR UNE RAISON. Le monteur monte l'etat au REPOS : il
-				///    n'a pas de clic droit a offrir, et il ne DOIT pas en inventer un.
-				///    C'est l'application qui sait quel clic droit, sur quoi, ouvre quel
-				///    menu — un monteur qui ouvrirait « le menu du widget survole » aurait
-				///    decide a sa place, et le document n'aurait plus aucun moyen de dire
-				///    autre chose.
-				///
-				/// ⚠️ ET LE DEFAUT EST `false`, COMME POUR `ZoneAncree`. Un hote qui ne
-				///    connait pas ce nom laisse le menu FERME, et le monteur le compte
-				///    dans `menusContextuelsSansHote`. Repondre vrai sans position ferait
-				///    surgir un menu au coin de l'ecran : un role qui « marche » a un
-				///    endroit que personne n'a demande.
+				/**
+				 * @brief L'OUVERTURE D'UN MENU CONTEXTUEL : l'hote doit-il ouvrir le menu
+				 * nomme `nom` a cette image, et OU ? Rend vrai et remplit `posOut`.
+				 *
+				 * ⚠️ C'EST L'OUTIL QUE LE REFUS DE `ContextMenu` RECLAMAIT, ET IL EST
+				 *    CHEZ L'HOTE POUR UNE RAISON. Le monteur monte l'etat au REPOS : il
+				 *    n'a pas de clic droit a offrir, et il ne DOIT pas en inventer un.
+				 *    C'est l'application qui sait quel clic droit, sur quoi, ouvre quel
+				 *    menu — un monteur qui ouvrirait « le menu du widget survole » aurait
+				 *    decide a sa place, et le document n'aurait plus aucun moyen de dire
+				 *    autre chose.
+				 *
+				 * ⚠️ ET LE DEFAUT EST `false`, COMME POUR `ZoneAncree`. Un hote qui ne
+				 *    connait pas ce nom laisse le menu FERME, et le monteur le compte
+				 *    dans `menusContextuelsSansHote`. Repondre vrai sans position ferait
+				 *    surgir un menu au coin de l'ecran : un role qui « marche » a un
+				 *    endroit que personne n'a demande.
+				 * @param nom Le nom du menu.
+				 * @param posOut Reçoit la position d'ouverture, en pixels.
+				 * @return Vrai si le menu doit s'ouvrir ; faux par défaut.
+				 */
 				virtual bool MenuContextuelOuvre(const char *nom, NkVec2 &posOut) noexcept {
 					(void)nom;
 					(void)posOut;
@@ -1796,15 +2033,22 @@ namespace nkentseu {
 				/// zero-STL, et une courbe de reglage en compte quelques-uns.
 				static const uint32 kPointsCourbeMax = 64u;
 
-				/// LA COURBE LIEE : l'hote rend ses points dans `points` (x dans [0,1],
-				/// y dans les bornes que le document declare) et le compte dans `nOut`.
-				/// Rend faux = « je ne connais pas ce `bind` ».
-				///
-				/// ⚠️ LES POINTS SONT A L'HOTE, ET CE N'EST PAS UN DETAIL D'ARCHITECTURE.
-				///    Une courbe est une DONNEE : un fichier d'interface qui la porterait
-				///    la figerait, et l'etat du monteur ne sait tenir qu'un `float32` par
-				///    cle. Le format dit la FORME (hauteur, bornes, etiquettes), jamais le
-				///    contenu — meme partage que pour une zone `Host`.
+				/**
+				 * @brief LA COURBE LIEE : l'hote rend ses points dans `points` (x dans [0,1],
+				 * y dans les bornes que le document declare) et le compte dans `nOut`.
+				 * Rend faux = « je ne connais pas ce `bind` ».
+				 *
+				 * ⚠️ LES POINTS SONT A L'HOTE, ET CE N'EST PAS UN DETAIL D'ARCHITECTURE.
+				 *    Une courbe est une DONNEE : un fichier d'interface qui la porterait
+				 *    la figerait, et l'etat du monteur ne sait tenir qu'un `float32` par
+				 *    cle. Le format dit la FORME (hauteur, bornes, etiquettes), jamais le
+				 *    contenu — meme partage que pour une zone `Host`.
+				 * @param bind Le chemin lié.
+				 * @param points Reçoit les points.
+				 * @param maxPoints Capacité de `points`.
+				 * @param nOut Reçoit le nombre de points.
+				 * @return Vrai si l'hôte sert cette courbe ; faux par défaut.
+				 */
 				virtual bool CourbeLiee(const char *bind, NkVec2 *points, uint32 maxPoints,
 										uint32 &nOut) noexcept {
 					(void)bind;
@@ -1814,12 +2058,17 @@ namespace nkentseu {
 					return false;
 				}
 
-				/// L'utilisateur a deplace un point : l'hote recoit la courbe ENTIERE.
-				///
-				/// ⚠️ LA COURBE ENTIERE, PAS « LE POINT i A CHANGE ». Un indice n'est pas
-				///    un nom : si l'hote reordonne ses points entre deux images, un indice
-				///    envoye designe un autre point que celui qu'on a tire. Ce depot a
-				///    paye cette lecon deux fois le meme jour sur des index sans noms.
+				/**
+				 * @brief L'utilisateur a deplace un point : l'hote recoit la courbe ENTIERE.
+				 *
+				 * ⚠️ LA COURBE ENTIERE, PAS « LE POINT i A CHANGE ». Un indice n'est pas
+				 *    un nom : si l'hote reordonne ses points entre deux images, un indice
+				 *    envoye designe un autre point que celui qu'on a tire. Ce depot a
+				 *    paye cette lecon deux fois le meme jour sur des index sans noms.
+				 * @param bind Le chemin lié.
+				 * @param points Les points de la courbe entière.
+				 * @param n Le nombre de points.
+				 */
 				virtual void CourbeModifiee(const char *bind, const NkVec2 *points,
 											uint32 n) noexcept {
 					(void)bind;
@@ -1831,10 +2080,18 @@ namespace nkentseu {
 		// =====================================================================
 		//  LE MONTEUR
 		// =====================================================================
+		/**
+		 * @brief Le monteur : monte un document .nkgui dans un contexte NKGui, en deux phases (recenser, puis
+		 * monter).
+		 */
 		class NkGuiMonteur {
 			public:
-				/// Phase 1 : recenser les cles d'etat de tout le document. A appeler
-				/// AVANT `Monter` -- voir l'avertissement de `NkGuiMonteEtat`.
+				/**
+				 * @brief Phase 1 : recenser les cles d'etat de tout le document. A appeler
+				 * AVANT `Monter` -- voir l'avertissement de `NkGuiMonteEtat`.
+				 * @param doc Le document .nkgui lu.
+				 * @param etat L'état persistant, complété des clés et des dispositions.
+				 */
 				static void Preparer(const NkArchive &doc, NkGuiMonteEtat &etat) noexcept {
 					// ── P10 : LES DISPOSITIONS, LUES ICI ET NULLE PART AILLEURS ──
 					// Une seule lecture par document, avant le montage : `DockSpace` les
@@ -1856,8 +2113,15 @@ namespace nkentseu {
 					}
 				}
 
-				/// Phase 2 : monter le document dans `ctx`, au curseur courant.
-				/// L'appelant a deja fait `ctx.BeginLayout(region)`.
+				/**
+				 * @brief Phase 2 : monter le document dans `ctx`, au curseur courant.
+				 * L'appelant a deja fait `ctx.BeginLayout(region)`.
+				 * @param ctx Le contexte NKGui.
+				 * @param doc Le document.
+				 * @param etat L'état persistant, préparé.
+				 * @param rap Le rapport du montage.
+				 * @param hooks Les crochets de l'hôte ; nul : aucun.
+				 */
 				static void Monter(NkGuiContext &ctx, const NkArchive &doc, NkGuiMonteEtat &etat,
 									   NkGuiMonteRapport &rap,
 									   NkGuiMonteHooks *hooks = nullptr) noexcept {
@@ -1928,43 +2192,52 @@ namespace nkentseu {
 				// =====================================================================
 				//  MONTER UNE RACINE NOMMEE — un document, plusieurs regions
 				// =====================================================================
-				/// Monte UNIQUEMENT la partie du document que `racine` nomme, au curseur
-				/// courant. Rend vrai si la racine a ete trouvee.
-				///
-				/// 🔴 LE MANQUE QUE TROIS APPLICATIONS PAYAIENT DEJA. `Monter` monte
-				///    TOUTES les sections `widgets` d'un document, dans l'ordre du
-				///    fichier, au curseur courant — et `MonterCorps` est privee. Or une
-				///    coquille d'editeur pose la barre de menu, la barre d'outils, la
-				///    barre d'etat et ses panneaux a des INSTANTS et dans des REGIONS
-				///    differents : un seul document ne pouvait donc pas les servir tous.
-				///
-				///    Le prix se comptait en fichiers : NkAntenne a **25 documents la ou
-				///    5 auraient suffi**, NkAnimaEditor en a quatre, NKUIDesign deux.
-				///    L'agent de NkAntenne l'a nomme dans son rapport comme « la raison
-				///    premiere » de son eparpillement, et l'exemplaire de NkAnimaEditor
-				///    portait deja la phrase : « **il manque
-				///    `Monter(ctx, doc, "racine")`** ». La voici.
-				///
-				/// ⚠️ DEUX FACONS DE NOMMER UNE RACINE, ET L'ORDRE EST ECRIT. On cherche
-				///    d'abord une SECTION `widgets "nom" { ... }`, puis, a defaut, un
-				///    WIDGET de premier niveau portant cet identifiant. Les deux sont de
-				///    vraies racines : la premiere regroupe plusieurs widgets, la seconde
-				///    en designe un (avec sa descendance). Chercher le widget d'abord
-				///    aurait rendu impossible d'avoir une section et un widget du meme
-				///    nom — et c'est la section qui est le cas general.
-				///
-				/// ⚠️ ET UNE RACINE INTROUVABLE NE SE TAIT PAS. Rendre faux ne suffit
-				///    pas : un appelant qui ignore le retour monterait une region VIDE,
-				///    sans erreur, et chercherait a la main pourquoi sa barre a disparu.
-				///    `racinesIntrouvables` est compte ET le nom demande est garde, parce
-				///    qu'un compteur sans le nom dit qu'il manque quelque chose sans dire
-				///    quoi. C'est la faute de frappe la plus probable de tout ce lot.
-				///
-				/// ⚠️ ELLE NE MONTE PAS LES CALQUES `geometry`. `Monter` les peint en
-				///    passe separee, AVANT tout, pour qu'un calque ne passe jamais devant
-				///    un widget ; les repeindre a chaque racine nommee les empilerait
-				///    autant de fois qu'il y a de bandes. Un document qui a des calques
-				///    ET des racines nommees passe donc par `Monter` pour ses calques.
+				/**
+				 * @brief Monte UNIQUEMENT la partie du document que `racine` nomme, au curseur
+				 * courant. Rend vrai si la racine a ete trouvee.
+				 *
+				 * 🔴 LE MANQUE QUE TROIS APPLICATIONS PAYAIENT DEJA. `Monter` monte
+				 *    TOUTES les sections `widgets` d'un document, dans l'ordre du
+				 *    fichier, au curseur courant — et `MonterCorps` est privee. Or une
+				 *    coquille d'editeur pose la barre de menu, la barre d'outils, la
+				 *    barre d'etat et ses panneaux a des INSTANTS et dans des REGIONS
+				 *    differents : un seul document ne pouvait donc pas les servir tous.
+				 *
+				 *    Le prix se comptait en fichiers : NkAntenne a **25 documents la ou
+				 *    5 auraient suffi**, NkAnimaEditor en a quatre, NKUIDesign deux.
+				 *    L'agent de NkAntenne l'a nomme dans son rapport comme « la raison
+				 *    premiere » de son eparpillement, et l'exemplaire de NkAnimaEditor
+				 *    portait deja la phrase : « **il manque
+				 *    `Monter(ctx, doc, "racine")`** ». La voici.
+				 *
+				 * ⚠️ DEUX FACONS DE NOMMER UNE RACINE, ET L'ORDRE EST ECRIT. On cherche
+				 *    d'abord une SECTION `widgets "nom" { ... }`, puis, a defaut, un
+				 *    WIDGET de premier niveau portant cet identifiant. Les deux sont de
+				 *    vraies racines : la premiere regroupe plusieurs widgets, la seconde
+				 *    en designe un (avec sa descendance). Chercher le widget d'abord
+				 *    aurait rendu impossible d'avoir une section et un widget du meme
+				 *    nom — et c'est la section qui est le cas general.
+				 *
+				 * ⚠️ ET UNE RACINE INTROUVABLE NE SE TAIT PAS. Rendre faux ne suffit
+				 *    pas : un appelant qui ignore le retour monterait une region VIDE,
+				 *    sans erreur, et chercherait a la main pourquoi sa barre a disparu.
+				 *    `racinesIntrouvables` est compte ET le nom demande est garde, parce
+				 *    qu'un compteur sans le nom dit qu'il manque quelque chose sans dire
+				 *    quoi. C'est la faute de frappe la plus probable de tout ce lot.
+				 *
+				 * ⚠️ ELLE NE MONTE PAS LES CALQUES `geometry`. `Monter` les peint en
+				 *    passe separee, AVANT tout, pour qu'un calque ne passe jamais devant
+				 *    un widget ; les repeindre a chaque racine nommee les empilerait
+				 *    autant de fois qu'il y a de bandes. Un document qui a des calques
+				 *    ET des racines nommees passe donc par `Monter` pour ses calques.
+				 * @param ctx Le contexte NKGui.
+				 * @param doc Le document.
+				 * @param racine Le nom de la racine.
+				 * @param etat L'état persistant, préparé.
+				 * @param rap Le rapport ; une racine introuvable y est comptée et nommée.
+				 * @param hooks Les crochets de l'hôte ; nul : aucun.
+				 * @return Faux si la racine est nulle ou introuvable.
+				 */
 				static bool Monter(NkGuiContext &ctx, const NkArchive &doc, const char *racine,
 								   NkGuiMonteEtat &etat, NkGuiMonteRapport &rap,
 								   NkGuiMonteHooks *hooks = nullptr) noexcept {
@@ -2037,6 +2310,17 @@ namespace nkentseu {
 				//     rien ne la contient ». Un patron, lui, est monte DANS quelque
 				//     chose -- une zone hote, un menu deja ouvert : il suit le flux
 				//     de son hote, sinon il se poserait a l'origine de l'ecran.
+				/**
+				 * @brief Monte un seul bloc qui ne vient d'aucune section `widgets` (porte de NkGuiMonterPatron).
+				 * @param ctx Le contexte NKGui.
+				 * @param bloc Le bloc.
+				 * @param etat L'état persistant.
+				 * @param rap Le rapport du montage.
+				 * @param hooks Les crochets de l'hôte ; nul : aucun.
+				 * @param prof La profondeur d'imbrication.
+				 * @param horizontal Vrai si le parent range ses enfants en ligne.
+				 * @param parentAbsolu Faux par défaut : le bloc suit le flux de son hôte.
+				 */
 				static void MonterBloc(NkGuiContext &ctx, const NkArchive &bloc,
 									   NkGuiMonteEtat &etat, NkGuiMonteRapport &rap,
 									   NkGuiMonteHooks *hooks = nullptr, uint32 prof = 0u,

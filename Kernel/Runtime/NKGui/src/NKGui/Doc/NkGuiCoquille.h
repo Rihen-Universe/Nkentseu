@@ -53,17 +53,28 @@ namespace nkentseu {
 		// =========================================================================
 		//  CE QUE L'APPLICATION FOURNIT : des actions et des zones, par NOM
 		// =========================================================================
+		/**
+		 * @brief Action de l'application, appelée avec sa donnée quand le bouton du même nom est activé.
+		 */
 		using NkActionFn = void (*)(void *);
 
+		/**
+		 * @brief Une action de l'application et le nom de bouton (identifiant du document) qui la déclenche.
+		 */
 		struct NkActionNommee {
 				const char *nom = nullptr; ///< l'identifiant du bouton dans le document
 				NkActionFn fn = nullptr;
 				void *user = nullptr;
 		};
 
-		/// Ce que l'hôte sait peindre dans une zone `Host "nom"`.
+		/**
+		 * @brief Ce que l'hôte sait peindre dans une zone `Host "nom"`.
+		 */
 		using NkZoneFn = bool (*)(NkGuiContext &, const NkRect &, void *);
 
+		/**
+		 * @brief Une zone `Host "nom"` du document et la fonction de l'hôte qui la peint.
+		 */
 		struct NkZoneNommee {
 				const char *nom = nullptr;
 				NkZoneFn fn = nullptr;
@@ -101,58 +112,93 @@ namespace nkentseu {
 		//     descendants sont préfixés). La table d'actions de l'application sert
 		//     donc l'entrée sans rien savoir du patron.
 
-		/// Une valeur posée sur l'instance. `texte` = la valeur est une CHAÎNE
-		/// (l'archive la cite elle-même) ; sinon `lexeme` est écrit tel quel
-		/// (`true`, `12`, `#ff0000`).
-		///
-		/// ⚠️ DEUX CHAMPS PLUTÔT QU'UN, PARCE QUE CITER OU NON N'EST PAS UN
-		///    DÉTAIL : écrire `label = Vulkan` sans guillemets donnerait un jeton,
-		///    et `checked = "true"` entre guillemets donnerait une chaîne que
-		///    personne ne lit comme un booléen.
+		/**
+		 * @brief Une valeur posée sur l'instance. `texte` = la valeur est une CHAÎNE
+		 * (l'archive la cite elle-même) ; sinon `lexeme` est écrit tel quel
+		 * (`true`, `12`, `#ff0000`).
+		 *
+		 * ⚠️ DEUX CHAMPS PLUTÔT QU'UN, PARCE QUE CITER OU NON N'EST PAS UN
+		 *    DÉTAIL : écrire `label = Vulkan` sans guillemets donnerait un jeton,
+		 *    et `checked = "true"` entre guillemets donnerait une chaîne que
+		 *    personne ne lit comme un booléen.
+		 */
 		struct NkGuiValeurPatron {
 				const char *cle = nullptr;
 				const char *texte = nullptr;  ///< non nul : valeur chaîne
 				const char *lexeme = nullptr; ///< sinon : jeton brut
 
+				/**
+				 * @brief Valeur chaîne : l'archive la cite elle-même.
+				 * @param c La clé de la propriété.
+				 * @param v Le texte.
+				 * @return La valeur.
+				 */
 				static NkGuiValeurPatron Texte(const char *c, const char *v) noexcept {
 					NkGuiValeurPatron p;
 					p.cle = c;
 					p.texte = v;
 					return p;
 				}
+				/**
+				 * @brief Valeur brute : le lexème est écrit tel quel (`true`, `12`, `#ff0000`).
+				 * @param c La clé de la propriété.
+				 * @param lex Le lexème.
+				 * @return La valeur.
+				 */
 				static NkGuiValeurPatron Brut(const char *c, const char *lex) noexcept {
 					NkGuiValeurPatron p;
 					p.cle = c;
 					p.lexeme = lex;
 					return p;
 				}
+				/**
+				 * @brief Valeur booléenne, écrite `true` ou `false`.
+				 * @param c La clé de la propriété.
+				 * @param v La valeur.
+				 * @return La valeur.
+				 */
 				static NkGuiValeurPatron Booleen(const char *c, bool v) noexcept {
 					return Brut(c, v ? "true" : "false");
 				}
 		};
 
-		/// Monte UNE instance d'un patron, au curseur courant.
-		/// Rend faux si le patron est inconnu, sans racine unique, ou sans nom
-		/// d'instance — et ne dessine alors RIEN plutôt qu'un widget à moitié
-		/// nommé.
-		///
-		/// `activeOut` (facultatif) : vrai si CETTE instance vient d'être activée.
-		///
-		/// 🔴 IL EXISTE PARCE QU'UNE LISTE ENGENDRÉE N'A PAS DE NOM D'ACTION
-		///    STABLE. La table d'actions d'une application est écrite à la main,
-		///    une ligne par identifiant ; les instances d'un patron, elles,
-		///    naissent à l'exécution — « un dorsal par API disponible ». Les
-		///    router par la table ferait compter chaque clic dans
-		///    `actionsInconnues`.
-		///    L'hôte qui instancie sait déjà ce que sa ligne `i` désigne : on lui
-		///    rend donc l'activation, exactement comme `nkgui::MenuItem` la rend.
-		///
-		/// ⚠️ ET DANS CE CAS ON NE PASSE PAS `hooks` : les crochets de la bande
-		///    appelleraient `Declencher` sur un nom que personne ne sert. La
-		///    contrepartie est écrite : un patron monté sans crochets n'exécute
-		///    pas les `behavior` qu'il porterait. Un patron d'entrée de liste n'en
-		///    a pas ; le jour où l'un en porte, il faudra une table d'actions
-		///    dynamique, et ce sera un autre chantier.
+		/**
+		 * @brief Monte UNE instance d'un patron, au curseur courant.
+		 * Rend faux si le patron est inconnu, sans racine unique, ou sans nom
+		 * d'instance — et ne dessine alors RIEN plutôt qu'un widget à moitié
+		 * nommé.
+		 *
+		 * `activeOut` (facultatif) : vrai si CETTE instance vient d'être activée.
+		 *
+		 * 🔴 IL EXISTE PARCE QU'UNE LISTE ENGENDRÉE N'A PAS DE NOM D'ACTION
+		 *    STABLE. La table d'actions d'une application est écrite à la main,
+		 *    une ligne par identifiant ; les instances d'un patron, elles,
+		 *    naissent à l'exécution — « un dorsal par API disponible ». Les
+		 *    router par la table ferait compter chaque clic dans
+		 *    `actionsInconnues`.
+		 *    L'hôte qui instancie sait déjà ce que sa ligne `i` désigne : on lui
+		 *    rend donc l'activation, exactement comme `nkgui::MenuItem` la rend.
+		 *
+		 * ⚠️ ET DANS CE CAS ON NE PASSE PAS `hooks` : les crochets de la bande
+		 *    appelleraient `Declencher` sur un nom que personne ne sert. La
+		 *    contrepartie est écrite : un patron monté sans crochets n'exécute
+		 *    pas les `behavior` qu'il porterait. Un patron d'entrée de liste n'en
+		 *    a pas ; le jour où l'un en porte, il faudra une table d'actions
+		 *    dynamique, et ce sera un autre chantier.
+		 * @param ctx Le contexte NKGui.
+		 * @param patrons Le catalogue des patrons du document.
+		 * @param nomPatron Le nom du patron.
+		 * @param idInstance L'identifiant de l'instance, choisi par l'hôte ; la racine du patron le prend.
+		 * @param valeurs Les valeurs posées sur l'instance.
+		 * @param nValeurs Le nombre de valeurs.
+		 * @param etat L'état persistant du montage.
+		 * @param rap Le rapport du montage.
+		 * @param hooks Les crochets de la bande ; nul pour une instance engendrée (ses `behavior` ne s'exécutent
+		 *        pas).
+		 * @param activeOut Reçoit vrai si cette instance vient d'être activée ; nul : non demandé.
+		 * @return Faux si le patron est inconnu, sans racine unique ou sans nom d'instance ; rien n'est alors
+		 *         dessiné.
+		 */
 		inline bool NkGuiMonterPatron(NkGuiContext &ctx, const NkGuiPatrons &patrons,
 									  const char *nomPatron, const char *idInstance,
 									  const NkGuiValeurPatron *valeurs, uint32 nValeurs,
@@ -215,7 +261,7 @@ namespace nkentseu {
 		//  UNE BANDE : un fichier, son archive, son état, son exécution
 		// =========================================================================
 		/**
-		 * ⚠️ UNE EXÉCUTION PAR BANDE, ET CE N'EST PAS DU CONFORT. `NkGuiInfosDoc`
+		 * @brief ⚠️ UNE EXÉCUTION PAR BANDE, ET CE N'EST PAS DU CONFORT. `NkGuiInfosDoc`
 		 *    est indexée par identifiant de widget, et `NkGuiMonteEtat` par clé de
 		 *    `bind`. Deux documents partageant une exécution partageraient leurs
 		 *    identifiants : deux boutons « fermer » dans deux bandes deviendraient
@@ -276,6 +322,8 @@ namespace nkentseu {
 				//  LA FAÇADE PREND UN ARBRE, JAMAIS UN CHEMIN
 				// ═════════════════════════════════════════════════════════════
 				/**
+				 * @brief Adopte un document déjà lu (arbre) : inclusions, composants, puis prêt à monter.
+				 *
 				 * Décision de conception de Rodolf, 25/09 : *« je ne veux rien perdre. »*
 				 * Lire le document au lancement (on redessine sans recompiler) et
 				 * l'embarquer à la compilation (rien à livrer, rien à lire) **ne sont pas
@@ -294,6 +342,8 @@ namespace nkentseu {
 				 * lecture du disque n'est qu'**un appelant parmi d'autres**. Le jour où un
 				 * générateur émettra l'arbre en mémoire, il appellera `Adopter` et **rien
 				 * d'autre ne changera ici**.
+				 * @param arbre Le document, copié.
+				 * @return Toujours vrai : `refus` est vidé et le document est marqué lu ; les écarts vont aux rapports.
 				 */
 				bool Adopter(const NkArchive &arbre) noexcept {
 					lu = false;
@@ -349,12 +399,17 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// UN appelant de `Adopter` : celui qui lit le texte sur le disque.
-				/// Rend faux AVEC un refus nommé — jamais une bande vide.
-				///
-				/// ⚠️ `ReadAllBytes`, JAMAIS `ReadAllText`. Ce dépôt a payé : `WriteAllText`
-				///    écrit en CRLF et `ReadAllText` renormalise — l'écart serait masqué des
-				///    deux côtés à la fois. Un document est une suite d'octets.
+				/**
+				 * @brief UN appelant de `Adopter` : celui qui lit le texte sur le disque.
+				 * Rend faux AVEC un refus nommé — jamais une bande vide.
+				 *
+				 * ⚠️ `ReadAllBytes`, JAMAIS `ReadAllText`. Ce dépôt a payé : `WriteAllText`
+				 *    écrit en CRLF et `ReadAllText` renormalise — l'écart serait masqué des
+				 *    deux côtés à la fois. Un document est une suite d'octets.
+				 * @param ch Le chemin du fichier .nkgui, lu en octets.
+				 * @return Faux avec un refus nommé si le fichier manque ou ne s'analyse pas ; sinon le résultat de
+				 *         Adopter.
+				 */
 				bool ChargerDepuisFichier(const char *ch) noexcept {
 					lu = false;
 					refus.Clear();
@@ -379,24 +434,31 @@ namespace nkentseu {
 					return ok;
 				}
 
-				/// Monte la bande dans la région que la coquille vient de poser.
+				/**
+				 * @brief Monte la bande dans la région que la coquille vient de poser.
+				 * @param ctx Le contexte NKGui.
+				 */
 				void Monter(NkGuiContext &ctx) noexcept {
 					MonterInterne(ctx, nullptr);
 				}
 
-				/// Monte UNE racine nommée du document, et rien d'autre.
-				///
-				/// ⚠️ ELLE EXISTE PARCE QU'UNE COQUILLE POSE SES BANDES A DES INSTANTS
-				///    DIFFERENTS. Sans elle il fallait un FICHIER par bande : NkAntenne en
-				///    avait 25 là où 5 suffisent, NkAnimaEditor 4, NKUIDesign 2. Le manque
-				///    était nommé dans ces trois applications ; `NkGuiMonteur` porte
-				///    désormais `Monter(ctx, doc, "racine", …)` et cette méthode n'est que
-				///    le fil jusqu'à lui.
-				///
-				/// ⚠️ ET LE NOM NON TROUVÉ NE SE TAIT PAS : `rap.racinesIntrouvables` et
-				///    `rap.derniereRacineIntrouvable`. Une bande vide sans message serait
-				///    indiscernable d'une bande qui n'affiche rien, et une faute de frappe
-				///    dans un nom de racine est la faute la plus probable de ce mécanisme.
+				/**
+				 * @brief Monte UNE racine nommée du document, et rien d'autre.
+				 *
+				 * ⚠️ ELLE EXISTE PARCE QU'UNE COQUILLE POSE SES BANDES A DES INSTANTS
+				 *    DIFFERENTS. Sans elle il fallait un FICHIER par bande : NkAntenne en
+				 *    avait 25 là où 5 suffisent, NkAnimaEditor 4, NKUIDesign 2. Le manque
+				 *    était nommé dans ces trois applications ; `NkGuiMonteur` porte
+				 *    désormais `Monter(ctx, doc, "racine", …)` et cette méthode n'est que
+				 *    le fil jusqu'à lui.
+				 *
+				 * ⚠️ ET LE NOM NON TROUVÉ NE SE TAIT PAS : `rap.racinesIntrouvables` et
+				 *    `rap.derniereRacineIntrouvable`. Une bande vide sans message serait
+				 *    indiscernable d'une bande qui n'affiche rien, et une faute de frappe
+				 *    dans un nom de racine est la faute la plus probable de ce mécanisme.
+				 * @param ctx Le contexte NKGui.
+				 * @param racine Le nom de la racine ; introuvable : compté dans `rap.racinesIntrouvables`.
+				 */
 				void Monter(NkGuiContext &ctx, const char *racine) noexcept {
 					MonterInterne(ctx, racine);
 				}
@@ -528,6 +590,10 @@ namespace nkentseu {
 				//     l'apparition comme un changement ferait partir tous les
 				//     comportements au premier tour — c'est-à-dire le comportement
 				//     d'avant, en pire, puisqu'on croirait avoir un événement.
+				/**
+				 * @brief Confronte l'état monté à celui de l'image précédente et note les événements `Changed`
+				 * (jamais à la première image).
+				 */
 				void NoterLesChangements() noexcept {
 					const uint32 n = etat.Taille();
 					for (uint32 i = 0; i < n; ++i) {
@@ -557,6 +623,11 @@ namespace nkentseu {
 				//     `boucle`. En inventer une seconde (un attribut `cible`) aurait
 				//     créé deux façons de nommer la même chose, et elles auraient
 				//     divergé.
+				/**
+				 * @brief Exécute les `behavior` du document selon leur événement : sans parenthèse à chaque image,
+				 * sinon seulement quand l'événement s'est produit.
+				 * @param d Le document.
+				 */
 				void ExecuterComportementsFiltres(const NkArchive &d) noexcept {
 					// ⚠️ LA MÊME REMISE À ZÉRO QUE `ExecuterComportements`, ET PAR LA
 					//    MÊME PORTE. L'évaluateur garde ses variables d'une exécution
@@ -627,7 +698,10 @@ namespace nkentseu {
 					}
 				}
 
-				/// Le nom de l'action est l'identifiant du bouton.
+				/**
+				 * @brief Le nom de l'action est l'identifiant du bouton.
+				 * @param nom Le nom de l'action, identifiant du bouton ; une action inconnue est comptée.
+				 */
 				void Declencher(NkStringView nom) noexcept {
 					for (uint32 i = 0; i < nbActions; ++i) {
 						if (actions[i].nom && actions[i].fn && NkGMotEgal(nom, actions[i].nom)) {

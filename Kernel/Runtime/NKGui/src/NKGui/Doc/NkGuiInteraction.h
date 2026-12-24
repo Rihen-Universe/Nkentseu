@@ -118,6 +118,9 @@ namespace nkentseu {
 		// =====================================================================
 		//  LES CINQ ETATS (six graphies) -- la liste fermee du 2026-08-27
 		// =====================================================================
+		/**
+		 * @brief État d'apparence d'un widget du document : Normal, Hover, Pressed, Focus, FocusVisible, Disabled.
+		 */
 		enum class NkGuiEtatApp : uint8 {
 			Normal = 0,
 			Hover,
@@ -129,6 +132,11 @@ namespace nkentseu {
 		};
 		static constexpr uint32 kNkGuiEtatCompte = (uint32)NkGuiEtatApp::Compte;
 
+		/**
+		 * @brief Le nom d'un état, pour les traces et les relevés.
+		 * @param e L'état.
+		 * @return Son nom, une chaîne statique.
+		 */
 		inline const char *NkGuiNomEtat(NkGuiEtatApp e) noexcept {
 			switch (e) {
 				case NkGuiEtatApp::Normal: return "Normal";
@@ -141,10 +149,14 @@ namespace nkentseu {
 			}
 		}
 
-		/// L'etat nomme dans `$state`, qui porte la PARENTHESE telle qu'ecrite :
-		/// `(Hover)`, `(  Normal  )`. Une absence de `$state` vaut `Normal` --
-		/// `appearance { }` et `appearance(Normal) { }` sont le meme etat, le
-		/// fichier 10 du corpus le tranche.
+		/**
+		 * @brief L'etat nomme dans `$state`, qui porte la PARENTHESE telle qu'ecrite :
+		 * `(Hover)`, `(  Normal  )`. Une absence de `$state` vaut `Normal` --
+		 * `appearance { }` et `appearance(Normal) { }` sont le meme etat, le
+		 * fichier 10 du corpus le tranche.
+		 * @param lex Le lexème, parenthèse comprise (« (Hover) ») ; vide : Normal.
+		 * @return L'état reconnu.
+		 */
 		inline NkGuiEtatApp NkGuiEtatDepuisLexeme(NkStringView lex) noexcept {
 			if (lex.Size() == 0)
 				return NkGuiEtatApp::Normal;
@@ -177,19 +189,24 @@ namespace nkentseu {
 		// =====================================================================
 		//  UNE COULEUR DU DOCUMENT
 		// =====================================================================
-		/// `#RRGGBB` ou `#RRGGBBAA`, et rien d'autre (`NkGuiValueKind::Color`).
-		/// Le `#` est retire puis la conversion passe par `NkParseHex`, celui de
-		/// NKContainers -- je n'en ecris pas un second.
-		/// 🔴 CETTE FONCTION ÉTAIT UN SECOND ANALYSEUR (corrigé le 27/09). Elle
-		///    lisait la même syntaxe que `NkGuiCouleur` du monteur, par un autre
-		///    chemin — `NkParseHex` et des décalages écrits à la main contre
-		///    `NkColorF::FromHex`. Les deux s'accordaient ; **rien ne les y
-		///    obligeait**, et il a suffi que P1 ajoute `@nom` pour que la question
-		///    devienne « où faut-il l'ajouter ? ». La réponse n'est jamais
-		///    « dans les deux ».
-		///
-		///    Elle garde son nom parce que trois appelants l'emploient, et parce
-		///    que le nom dit ce qu'elle fait. Elle ne garde pas son corps.
+		/**
+		 * @brief `#RRGGBB` ou `#RRGGBBAA`, et rien d'autre (`NkGuiValueKind::Color`).
+		 * Le `#` est retire puis la conversion passe par `NkParseHex`, celui de
+		 * NKContainers -- je n'en ecris pas un second.
+		 * 🔴 CETTE FONCTION ÉTAIT UN SECOND ANALYSEUR (corrigé le 27/09). Elle
+		 *    lisait la même syntaxe que `NkGuiCouleur` du monteur, par un autre
+		 *    chemin — `NkParseHex` et des décalages écrits à la main contre
+		 *    `NkColorF::FromHex`. Les deux s'accordaient ; **rien ne les y
+		 *    obligeait**, et il a suffi que P1 ajoute `@nom` pour que la question
+		 *    devienne « où faut-il l'ajouter ? ». La réponse n'est jamais
+		 *    « dans les deux ».
+		 *
+		 *    Elle garde son nom parce que trois appelants l'emploient, et parce
+		 *    que le nom dit ce qu'elle fait. Elle ne garde pas son corps.
+		 * @param lex Le lexème de couleur.
+		 * @param out Reçoit la couleur.
+		 * @return Le résultat de NkGuiCouleur : faux si le lexème ne se lit pas.
+		 */
 		inline bool NkGuiCouleurDepuisLexeme(NkStringView lex, NkColor &out) noexcept {
 			return NkGuiCouleur(lex, out);
 		}
@@ -197,6 +214,10 @@ namespace nkentseu {
 		// =====================================================================
 		//  CE QU'UN ETAT DEMANDE DE PEINDRE
 		// =====================================================================
+		/**
+		 * @brief Ce qu'un état demande de peindre (fond, bordure, texte, arrondi...), propriété par propriété, avec
+		 * ce qui est déclaré.
+		 */
 		struct NkGuiPeinture {
 				bool declare = false; ///< un bloc `appearance` existe pour cet etat
 				bool aFond = false;
@@ -228,8 +249,10 @@ namespace nkentseu {
 				uint32 nonLues = 0;
 		};
 
-		/// Ce que le document dit d'UN widget : son identite, sa cle d'etat, son
-		/// role, s'il est actif, et ses six apparences.
+		/**
+		 * @brief Ce que le document dit d'UN widget : son identite, sa cle d'etat, son
+		 * role, s'il est actif, et ses six apparences.
+		 */
 		struct NkGuiInfoWidget {
 				NkString id;   ///< `Button "valider"` -> "valider"
 				NkString cle;  ///< son `bind` s'il en a un, sinon son id (meme regle que le monteur)
@@ -241,8 +264,16 @@ namespace nkentseu {
 		// =====================================================================
 		//  LIRE LES APPARENCES -- une passe, sur la meme structure que le monteur
 		// =====================================================================
+		/**
+		 * @brief Les apparences de chaque widget d'un document, lues en une passe sur la même structure que le
+		 * monteur.
+		 */
 		class NkGuiInfosDoc {
 			public:
+				/**
+				 * @brief Lit les apparences de tous les widgets du document ; la lecture précédente est oubliée.
+				 * @param doc Le document .nkgui lu.
+				 */
 				void Lire(const NkArchive &doc) noexcept {
 					mW.Clear();
 					const NkArchiveNode *corps = NkGMonteCorps(doc);
@@ -257,6 +288,11 @@ namespace nkentseu {
 					}
 				}
 
+				/**
+				 * @brief Les informations d'un widget, par son identifiant.
+				 * @param id L'identifiant du widget.
+				 * @return Les informations, possédées par l'objet, ou nul si l'identifiant est inconnu.
+				 */
 				const NkGuiInfoWidget *Trouver(NkStringView id) const noexcept {
 					for (uint32 i = 0; i < (uint32)mW.Size(); ++i)
 						if (mW[i].id.Compare(NkString(id)) == 0)
@@ -264,6 +300,11 @@ namespace nkentseu {
 					return nullptr;
 				}
 
+				/**
+				 * @brief Les informations modifiables d'un widget, par son identifiant.
+				 * @param id L'identifiant du widget.
+				 * @return Les informations, possédées par l'objet, ou nul si l'identifiant est inconnu.
+				 */
 				NkGuiInfoWidget *TrouverMod(NkStringView id) noexcept {
 					for (uint32 i = 0; i < (uint32)mW.Size(); ++i)
 						if (mW[i].id.Compare(NkString(id)) == 0)
@@ -271,16 +312,28 @@ namespace nkentseu {
 					return nullptr;
 				}
 
+				/**
+				 * @brief Nombre de widgets lus.
+				 * @return Le nombre de widgets.
+				 */
 				uint32 Taille() const noexcept {
 					return (uint32)mW.Size();
 				}
+				/**
+				 * @brief Les informations d'un widget par indice.
+				 * @param i L'indice, de 0 à Taille() - 1 (non vérifié).
+				 * @return Les informations.
+				 */
 				const NkGuiInfoWidget &operator[](uint32 i) const noexcept {
 					return mW[i];
 				}
 
-				/// Combien d'apparences hors repos le document declare. Ce nombre doit
-				/// recouper `NkGuiMonteRapport::etatsNonAppliques` -- deux chemins
-				/// independants vers le meme fait, ce qui rend un ecart lisible.
+				/**
+				 * @brief Combien d'apparences hors repos le document declare. Ce nombre doit
+				 * recouper `NkGuiMonteRapport::etatsNonAppliques` -- deux chemins
+				 * independants vers le meme fait, ce qui rend un ecart lisible.
+				 * @return Le nombre d'apparences hors repos déclarées, tous widgets confondus.
+				 */
 				uint32 EtatsHorsRepos() const noexcept {
 					uint32 n = 0;
 					for (uint32 i = 0; i < (uint32)mW.Size(); ++i)
@@ -387,6 +440,10 @@ namespace nkentseu {
 		// =====================================================================
 		//  LA RESOLUTION D'ETAT -- l'ordre du document 10, et rien d'autre
 		// =====================================================================
+		/**
+		 * @brief Les conditions d'un widget à cette image (survolé, enfoncé, focalisé, désactivé), entrée de
+		 * NkGuiResoudreEtat.
+		 */
 		struct NkGuiCondition {
 				bool survole = false;
 				bool enfonce = false;
@@ -416,6 +473,9 @@ namespace nkentseu {
 		 *    serait dessinee par personne. Le repos, lui, n'est pas concurrent : il
 		 *    est le dessous de tous. Hover ne se melange jamais a Pressed ; les deux
 		 *    se posent sur Normal.
+		 * @param info Les informations du widget.
+		 * @param etat L'état.
+		 * @return La peinture du repos, recouverte propriété par propriété par celle de l'état.
 		 */
 		inline NkGuiPeinture NkGuiPeintureEffective(const NkGuiInfoWidget &info,
 													NkGuiEtatApp etat) noexcept {
@@ -464,10 +524,18 @@ namespace nkentseu {
 			return r;
 		}
 
-		/// ⚠️ UN ETAT QUE LE DOCUMENT NE DECLARE PAS N'EST PAS ATTEINT, il RETOMBE.
-		///    Un bouton survole dont le fichier n'ecrit aucun `appearance(Hover)`
-		///    doit garder son repos -- pas devenir invisible parce qu'un etat vide
-		///    a ete elu. La priorite parcourt donc les etats DECLARES.
+		/**
+		 * @brief Choisit l'état à peindre : le premier état déclaré dont la condition tient, dans l'ordre Disabled,
+		 * Pressed, Hover, FocusVisible, Focus.
+		 *
+		 * ⚠️ UN ETAT QUE LE DOCUMENT NE DECLARE PAS N'EST PAS ATTEINT, il RETOMBE.
+		 *    Un bouton survole dont le fichier n'ecrit aucun `appearance(Hover)`
+		 *    doit garder son repos -- pas devenir invisible parce qu'un etat vide
+		 *    a ete elu. La priorite parcourt donc les etats DECLARES.
+		 * @param info Les informations du widget.
+		 * @param c Ses conditions à cette image.
+		 * @return L'état choisi ; Normal si aucun état déclaré ne tient.
+		 */
 		inline NkGuiEtatApp NkGuiResoudreEtat(const NkGuiInfoWidget &info,
 											  const NkGuiCondition &c) noexcept {
 			const NkGuiEtatApp ordre[] = {NkGuiEtatApp::Disabled, NkGuiEtatApp::Pressed,
@@ -484,23 +552,38 @@ namespace nkentseu {
 		// =====================================================================
 		//  UNE VALEUR DU LANGAGE DE COMPORTEMENT
 		// =====================================================================
-		/// ⚠️ TROIS TYPES, ET LE TROISIEME N'EST PAS UN REPLI. `Enum.Haut` n'est ni
-		///    un nombre ni un booleen : c'est un JETON, et le critere demande de
-		///    verifier l'argument RECU, pas seulement l'appel. Le reduire a 0.0
-		///    aurait rendu un compteur vert sur un argument perdu.
+		/**
+		 * @brief ⚠️ TROIS TYPES, ET LE TROISIEME N'EST PAS UN REPLI. `Enum.Haut` n'est ni
+		 *    un nombre ni un booleen : c'est un JETON, et le critere demande de
+		 *    verifier l'argument RECU, pas seulement l'appel. Le reduire a 0.0
+		 *    aurait rendu un compteur vert sur un argument perdu.
+		 */
 		struct NkGuiValeur {
+				/**
+				 * @brief Type d'une valeur de l'évaluateur : nombre, booléen ou jeton (texte).
+				 */
 				enum class Type : uint8 { Nombre = 0, Booleen, Jeton };
 				Type type = Type::Nombre;
 				float32 nombre = 0.f;
 				bool booleen = false;
 				NkString jeton;
 
+				/**
+				 * @brief Fabrique une valeur numérique.
+				 * @param v Le nombre.
+				 * @return La valeur.
+				 */
 				static NkGuiValeur DeNombre(float32 v) noexcept {
 					NkGuiValeur r;
 					r.type = Type::Nombre;
 					r.nombre = v;
 					return r;
 				}
+				/**
+				 * @brief Fabrique une valeur booléenne.
+				 * @param v Le booléen.
+				 * @return La valeur.
+				 */
 				static NkGuiValeur DeBooleen(bool v) noexcept {
 					NkGuiValeur r;
 					r.type = Type::Booleen;
@@ -508,15 +591,29 @@ namespace nkentseu {
 					r.nombre = v ? 1.f : 0.f;
 					return r;
 				}
+				/**
+				 * @brief Fabrique une valeur texte.
+				 * @param s Le texte, copié.
+				 * @return La valeur.
+				 */
 				static NkGuiValeur DeJeton(NkStringView s) noexcept {
 					NkGuiValeur r;
 					r.type = Type::Jeton;
 					r.jeton = NkString(s);
 					return r;
 				}
+				/**
+				 * @brief La valeur en nombre.
+				 * @return Le nombre ; 1 ou 0 pour un booléen ; le champ `nombre` pour un jeton.
+				 */
 				float32 EnNombre() const noexcept {
 					return type == Type::Booleen ? (booleen ? 1.f : 0.f) : nombre;
 				}
+				/**
+				 * @brief La valeur en booléen.
+				 * @return Le booléen ; pour un jeton, vrai s'il n'est pas vide ; pour un nombre, vrai s'il n'est pas
+				 *         nul.
+				 */
 				bool EnBooleen() const noexcept {
 					if (type == Type::Booleen)
 						return booleen;
@@ -526,7 +623,9 @@ namespace nkentseu {
 				}
 		};
 
-		/// Un appel de `Callback` qui a REELLEMENT atteint l'application.
+		/**
+		 * @brief Un appel de `Callback` qui a REELLEMENT atteint l'application.
+		 */
 		struct NkGuiAppelCallback {
 				NkString nom;			  ///< `Callback "alerte"` -> "alerte"
 				NkString comportement;	  ///< le `behavior` d'ou il part
@@ -535,6 +634,10 @@ namespace nkentseu {
 				uint32 nbArgs = 0;
 		};
 
+		/**
+		 * @brief Rappel de l'application pour un `Callback` du document : reçoit l'appel et la donnée de
+		 * l'application.
+		 */
 		using NkGuiCallbackFn = void (*)(const NkGuiAppelCallback &, void *);
 
 		// =====================================================================
@@ -551,6 +654,11 @@ namespace nkentseu {
 		 */
 		class NkGuiModele {
 			public:
+				/**
+				 * @brief Écrit la valeur d'un chemin de données (le widget lié bouge) ; un chemin inconnu est ajouté.
+				 * @param chemin Le chemin, tel qu'écrit dans `bind`.
+				 * @param v La valeur.
+				 */
 				void Poser(NkStringView chemin, float32 v) noexcept {
 					const int32 i = Index(chemin);
 					if (i >= 0) {
@@ -565,6 +673,12 @@ namespace nkentseu {
 					mV.PushBack(e);
 				}
 
+				/**
+				 * @brief Lit la valeur d'un chemin de données.
+				 * @param chemin Le chemin.
+				 * @param out Reçoit la valeur.
+				 * @return Faux si le chemin est inconnu.
+				 */
 				bool Lire(NkStringView chemin, float32 &out) const noexcept {
 					const int32 i = Index(chemin);
 					if (i < 0)
@@ -573,18 +687,31 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief Indique si un chemin de données est connu.
+				 * @param chemin Le chemin.
+				 * @return Vrai s'il est dans le modèle.
+				 */
 				bool Existe(NkStringView chemin) const noexcept {
 					return Index(chemin) >= 0;
 				}
 
-				/// Combien de fois ce chemin a ete ECRIT. Le compteur du critere (b4) :
-				/// « bouger le widget -> la donnee change » se mesure sur une ecriture
-				/// de plus, pas sur une valeur qui se trouve egale.
+				/**
+				 * @brief Combien de fois ce chemin a ete ECRIT. Le compteur du critere (b4) :
+				 * « bouger le widget -> la donnee change » se mesure sur une ecriture
+				 * de plus, pas sur une valeur qui se trouve egale.
+				 * @param chemin Le chemin.
+				 * @return Le nombre d'écritures de ce chemin ; 0 s'il est inconnu.
+				 */
 				uint32 Ecritures(NkStringView chemin) const noexcept {
 					const int32 i = Index(chemin);
 					return i < 0 ? 0u : mV[(uint32)i].ecritures;
 				}
 
+				/**
+				 * @brief Nombre de chemins du modèle.
+				 * @return Le nombre de chemins.
+				 */
 				uint32 Taille() const noexcept {
 					return (uint32)mV.Size();
 				}
@@ -607,8 +734,10 @@ namespace nkentseu {
 		// =====================================================================
 		//  L'EVALUATEUR -- la grammaire du document 2 §4, et elle seule
 		// =====================================================================
-		/// Ce qu'une passe d'evaluation a fait. Un evaluateur qui n'a rien lu doit
-		/// annoncer autre chose qu'un evaluateur dont tout a echoue.
+		/**
+		 * @brief Ce qu'une passe d'evaluation a fait. Un evaluateur qui n'a rien lu doit
+		 * annoncer autre chose qu'un evaluateur dont tout a echoue.
+		 */
 		struct NkGuiRapportEval {
 				uint32 instructions = 0;   ///< instructions RECONNUES et executees
 				uint32 affectations = 0;   ///< `set`
@@ -651,6 +780,10 @@ namespace nkentseu {
 		//     mesurable. Il ne connait ni les widgets, ni l'ecran courant, ni les
 		//     services : il RECONNAIT l'instruction, evalue ses arguments, et la
 		//     remet a l'hote. La meme separation que `resolveur` pour la lecture.
+		/**
+		 * @brief Instruction d'interface reconnue par l'évaluateur et remise à l'hôte (`show`, `hide`, `toggle`,
+		 * `set`...).
+		 */
 		enum class NkGuiInstruction : uint8 {
 			Montrer = 0,  ///< `show x`
 			Cacher,		  ///< `hide x`
@@ -670,8 +803,10 @@ namespace nkentseu {
 			Theme		  ///< `theme "Nom"`
 		};
 
-		/// Ce qu'une instruction demande. Les champs inutiles a l'instruction
-		/// restent vides — leur presence ne se devine pas, elle se lit.
+		/**
+		 * @brief Ce qu'une instruction demande. Les champs inutiles a l'instruction
+		 * restent vides — leur presence ne se devine pas, elle se lit.
+		 */
 		struct NkGuiDemande {
 				NkGuiInstruction quoi = NkGuiInstruction::Montrer;
 				NkString cible;	   ///< widget, ecran, service, evenement ou theme
@@ -687,13 +822,21 @@ namespace nkentseu {
 				NkString variable; ///< le `-> r` qui recevra la reponse
 		};
 
-		/// L'hote sert l'instruction. Faux = « je ne sais pas faire ceci » — et
-		/// l'evaluateur le COMPTE au lieu de croire que c'est fait.
+		/**
+		 * @brief L'hote sert l'instruction. Faux = « je ne sais pas faire ceci » — et
+		 * l'evaluateur le COMPTE au lieu de croire que c'est fait.
+		 */
 		using NkGuiAgirFn = bool (*)(const NkGuiDemande &d, void *user);
 
-		/// Resolution d'un chemin pointe vers une valeur. Rendue par l'hote.
+		/**
+		 * @brief Resolution d'un chemin pointe vers une valeur. Rendue par l'hote.
+		 */
 		using NkGuiResolveurFn = bool (*)(NkStringView chemin, NkGuiValeur &out, void *user);
 
+		/**
+		 * @brief L'évaluateur des `behavior` d'un document : il calcule, appelle l'application et remet les
+		 * instructions d'interface à l'hôte, sans rien toucher lui-même.
+		 */
 		class NkGuiEvaluateur {
 			public:
 				NkGuiResolveurFn resolveur = nullptr;
@@ -709,13 +852,19 @@ namespace nkentseu {
 				NkVector<NkGuiAppelCallback> appels;
 				NkGuiRapportEval rapport;
 
+				/**
+				 * @brief Vide les appels, les variables et le rapport avant une exécution.
+				 */
 				void Reinitialiser() noexcept {
 					appels.Clear();
 					mVars.Clear();
 					rapport = NkGuiRapportEval();
 				}
 
-				/// Toutes les sections `behavior` du document, dans l'ordre du fichier.
+				/**
+				 * @brief Toutes les sections `behavior` du document, dans l'ordre du fichier.
+				 * @param doc Le document .nkgui lu ; sans corps : rien.
+				 */
 				void ExecuterDocument(const NkArchive &doc) noexcept {
 					const NkArchiveNode *corps = NkGMonteCorps(doc);
 					if (!corps)
@@ -755,7 +904,10 @@ namespace nkentseu {
 					rapport.variables = (uint32)mVars.Size();
 				}
 
-				/// Une section `behavior "nom" { ... }`.
+				/**
+				 * @brief Une section `behavior "nom" { ... }`.
+				 * @param sec La section, une archive.
+				 */
 				void ExecuterSection(const NkArchive &sec) noexcept {
 					// ⚠️ `behavior "x" graph { ... }` : le mot `graph` s'intercale entre
 					//    l'identifiant et l'accolade. Le lecteur, purement syntaxique,
@@ -785,8 +937,11 @@ namespace nkentseu {
 					}
 				}
 
-				/// Une tranche de source verbatim : `set r = ...`, ou le `if` ENTIER
-				/// (corps compris -- `SpanEnd` court jusqu'a l'equilibre des accolades).
+				/**
+				 * @brief Une tranche de source verbatim : `set r = ...`, ou le `if` ENTIER
+				 * (corps compris -- `SpanEnd` court jusqu'a l'equilibre des accolades).
+				 * @param src Le source, copié.
+				 */
 				void ExecuterTranche(NkStringView src) noexcept {
 					mSrc = NkString(src);
 					mI = 0;
@@ -795,7 +950,12 @@ namespace nkentseu {
 					ExecuterBloc(true);
 				}
 
-				/// Valeur d'une variable locale posee par `set` (pour la mesurer).
+				/**
+				 * @brief Valeur d'une variable locale posee par `set` (pour la mesurer).
+				 * @param nom Le nom de la variable.
+				 * @param out Reçoit sa valeur.
+				 * @return Faux si la variable n'a pas été posée.
+				 */
 				bool Variable(NkStringView nom, NkGuiValeur &out) const noexcept {
 					for (uint32 i = 0; i < (uint32)mVars.Size(); ++i)
 						if (mVars[i].nom.Compare(NkString(nom)) == 0) {
@@ -1752,35 +1912,61 @@ namespace nkentseu {
 				uint32 laissesAuTheme = 0;
 
 				// ── ce que l'evenement appelle, et rien d'autre ──────────────
+				/**
+				 * @brief Pose la position du pointeur dans l'entrée du contexte.
+				 * @param ctx Le contexte NKGui.
+				 * @param x Abscisse, en pixels.
+				 * @param y Ordonnée, en pixels.
+				 */
 				void PoserPointeur(NkGuiContext &ctx, float32 x, float32 y) noexcept {
 					ctx.input.mousePos.x = x;
 					ctx.input.mousePos.y = y;
 				}
+				/**
+				 * @brief Pose l'état d'un bouton de souris dans l'entrée du contexte.
+				 * @param ctx Le contexte NKGui.
+				 * @param bouton Le bouton : 0 gauche, 1 droit, 2 milieu ; autre : ignoré.
+				 * @param enfonce Vrai s'il est enfoncé.
+				 */
 				void PoserBouton(NkGuiContext &ctx, int32 bouton, bool enfonce) noexcept {
 					if (bouton >= 0 && bouton < 3)
 						ctx.input.mouseDown[bouton] = enfonce;
 				}
 
-				/// Le focus. NKGui n'en a pas pour un bouton (`inputId` ne vaut que
-				/// pour un champ de saisie) : il vit donc ici, et il porte SON ORIGINE.
-				/// ⚠️ L'ORIGINE N'EST PAS UN DETAIL. `10_etats_apparence.nkgui` :
-				///    « un anneau qui apparaitrait au clic de souris est precisement
-				///    ce que `:focus-visible` a ete invente pour eviter ». Un focus
-				///    pris a la souris ne doit donc PAS peindre `FocusVisible`.
+				/**
+				 * @brief Le focus. NKGui n'en a pas pour un bouton (`inputId` ne vaut que
+				 * pour un champ de saisie) : il vit donc ici, et il porte SON ORIGINE.
+				 * ⚠️ L'ORIGINE N'EST PAS UN DETAIL. `10_etats_apparence.nkgui` :
+				 *    « un anneau qui apparaitrait au clic de souris est precisement
+				 *    ce que `:focus-visible` a ete invente pour eviter ». Un focus
+				 *    pris a la souris ne doit donc PAS peindre `FocusVisible`.
+				 * @param id L'identifiant du widget.
+				 * @param parClavier Vrai si le focus vient du clavier (il peint alors FocusVisible).
+				 */
 				void DonnerFocus(NkStringView id, bool parClavier) noexcept {
 					mFocus = NkString(id);
 					mFocusClavier = parClavier;
 				}
+				/**
+				 * @brief Retire le focus.
+				 */
 				void RetirerFocus() noexcept {
 					mFocus.Clear();
 					mFocusClavier = false;
 				}
+				/**
+				 * @brief Le widget qui a le focus.
+				 * @return Son identifiant, vide sans focus ; vue sur une chaîne de l'objet.
+				 */
 				NkStringView Focus() const noexcept {
 					return NkStringView(mFocus.Data(), (usize)mFocus.Size());
 				}
 
-				/// A appeler une fois, apres `infos.Lire(doc)` : branche le crochet de
-				/// style et les resolveurs de l'evaluateur.
+				/**
+				 * @brief A appeler une fois, apres `infos.Lire(doc)` : branche le crochet de
+				 * style et les resolveurs de l'evaluateur.
+				 * @param ctx Le contexte NKGui, dont `styleFn` et `styleUser` sont posés.
+				 */
 				void Brancher(NkGuiContext &ctx) noexcept {
 					ctx.styleFn = &NkGuiExecution::Style;
 					ctx.styleUser = this;
@@ -1790,26 +1976,41 @@ namespace nkentseu {
 					eval.agirUser = this;
 				}
 
-				/// Ce que l'hôte sert des instructions d'interface (P25).
-				///
-				/// ⚠️ IL NE SERT QUE CE QUI TOUCHE AUX WIDGETS, et c'est une limite
-				///    ÉCRITE, pas un oubli. `open`, `close`, `back`, `message`,
-				///    `toast`, `emit`, `after`, `call` et `theme` parlent de
-				///    NAVIGATION, de DIALOGUES et de SERVICES — des choses que cette
-				///    couche ne possède pas. Elles sont reconnues, comptées
-				///    (`uiReconnues` sans `uiServies`), et **la différence entre les
-				///    deux chiffres est exactement ce que l'application ne sait pas
-				///    encore faire**. C'est visible sans lancer l'application.
+				/**
+				 * @brief Ce que l'hôte sert des instructions d'interface (P25).
+				 *
+				 * ⚠️ IL NE SERT QUE CE QUI TOUCHE AUX WIDGETS, et c'est une limite
+				 *    ÉCRITE, pas un oubli. `open`, `close`, `back`, `message`,
+				 *    `toast`, `emit`, `after`, `call` et `theme` parlent de
+				 *    NAVIGATION, de DIALOGUES et de SERVICES — des choses que cette
+				 *    couche ne possède pas. Elles sont reconnues, comptées
+				 *    (`uiReconnues` sans `uiServies`), et **la différence entre les
+				 *    deux chiffres est exactement ce que l'application ne sait pas
+				 *    encore faire**. C'est visible sans lancer l'application.
+				 */
 				struct ServicesHote {
 						virtual ~ServicesHote() = default;
-						/// Rendre faux = « je ne sais pas faire ceci ». L'évaluateur
-						/// le compte ; il ne le devine pas.
+						/**
+						 * @brief Sert une instruction d'interface que l'exécution ne traite pas elle-même ; à
+						 * redéfinir par l'hôte.
+						 *
+						 * Rendre faux = « je ne sais pas faire ceci ». L'évaluateur
+						 * le compte ; il ne le devine pas.
+						 * @return Faux par défaut : « je ne sais pas faire ceci ».
+						 */
 						virtual bool Servir(const NkGuiDemande &) noexcept {
 							return false;
 						}
 				};
 				ServicesHote *services = nullptr;
 
+				/**
+				 * @brief Pont de l'évaluateur vers l'exécution : traite `set` sur un widget, sinon passe la demande
+				 * aux services de l'hôte.
+				 * @param d La demande.
+				 * @param user L'exécution (NkGuiExecution) ; nulle : faux.
+				 * @return Vrai si la demande a été servie.
+				 */
 				static bool Agir(const NkGuiDemande &d, void *user) noexcept {
 					NkGuiExecution *self = (NkGuiExecution *)user;
 					if (!self || !self->etat)
@@ -1890,14 +2091,19 @@ namespace nkentseu {
 					}
 				}
 
-				/// La valeur d'un `set`, recopiee dans un tampon de taille fixe et
-				/// TOUJOURS terminee.
-				///
-				/// ⚠️ ELLE EST ICI, ET PAS RECOPIEE DANS CHAQUE CAS. Trois proprietes
-				///    (`text`, `icon`, `image`) posent une chaine dans un tampon ; la
-				///    meme boucle ecrite trois fois finirait par diverger -- la
-				///    troisieme copie oublierait la borne, ou le terminateur, et le
-				///    defaut ne se verrait qu'au tampon plein.
+				/**
+				 * @brief La valeur d'un `set`, recopiee dans un tampon de taille fixe et
+				 * TOUJOURS terminee.
+				 *
+				 * ⚠️ ELLE EST ICI, ET PAS RECOPIEE DANS CHAQUE CAS. Trois proprietes
+				 *    (`text`, `icon`, `image`) posent une chaine dans un tampon ; la
+				 *    meme boucle ecrite trois fois finirait par diverger -- la
+				 *    troisieme copie oublierait la borne, ou le terminateur, et le
+				 *    defaut ne se verrait qu'au tampon plein.
+				 * @param d La demande.
+				 * @param dst Le tampon de destination.
+				 * @param cap Sa capacité, en octets.
+				 */
 				static void CopierTexte(const NkGuiDemande &d, char *dst, usize cap) noexcept {
 					const NkStringView t = (d.valeur.type == NkGuiValeur::Type::Jeton)
 											   ? NkStringView(d.valeur.jeton.Data(),
@@ -1909,7 +2115,12 @@ namespace nkentseu {
 					dst[k] = '\0';
 				}
 
-				/// `set x.prop = expr` — les propriétés qu'un état peut porter.
+				/**
+				 * @brief `set x.prop = expr` — les propriétés qu'un état peut porter.
+				 * @param e L'entrée d'état du widget.
+				 * @param d La demande `set`.
+				 * @return Faux si la propriété n'est pas connue.
+				 */
 				static bool PoserProprieteWidget(NkGuiMonteEtat::Entree &e,
 												 const NkGuiDemande &d) noexcept {
 					const NkStringView p(d.propriete.Data(), (usize)d.propriete.Size());
@@ -1962,6 +2173,10 @@ namespace nkentseu {
 					return false;
 				}
 
+				/**
+				 * @brief Retire le crochet de style du contexte, s'il est encore le sien.
+				 * @param ctx Le contexte NKGui.
+				 */
 				void Debrancher(NkGuiContext &ctx) noexcept {
 					if (ctx.styleUser == this) {
 						ctx.styleFn = nullptr;
@@ -1969,6 +2184,9 @@ namespace nkentseu {
 					}
 				}
 
+				/**
+				 * @brief Remet à zéro les compteurs de peinture (peints, laissés au thème, par état).
+				 */
 				void ReinitialiserCompteurs() noexcept {
 					peints = 0;
 					laissesAuTheme = 0;
@@ -1976,7 +2194,10 @@ namespace nkentseu {
 						peintsParEtat[i] = 0;
 				}
 
-				/// Les comportements, APRES le montage -- voir la limite (5).
+				/**
+				 * @brief Les comportements, APRES le montage -- voir la limite (5).
+				 * @param doc Le document .nkgui lu.
+				 */
 				void ExecuterComportements(const NkArchive &doc) noexcept {
 					eval.Reinitialiser();
 					eval.ExecuterDocument(doc);
