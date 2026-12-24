@@ -54,13 +54,15 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// La FAMILLE d'un composant — le premier niveau demandé par Rodolf.
-		///
-		/// ⚠️ `Greffon` EXISTE POUR CE QUI ARRIVE DU DEHORS SANS SE RANGER. Un
-		///    greffon peut choisir une famille existante (son bouton va chez les
-		///    Widgets, c'est sa place) ou la sienne. Forcer les cinq familles du
-		///    format aurait interdit une catégorie neuve — exactement ce que
-		///    Rodolf demande de permettre.
+		/**
+		 * @brief La FAMILLE d'un composant — le premier niveau demandé par Rodolf.
+		 *
+		 * ⚠️ `Greffon` EXISTE POUR CE QUI ARRIVE DU DEHORS SANS SE RANGER. Un
+		 *    greffon peut choisir une famille existante (son bouton va chez les
+		 *    Widgets, c'est sa place) ou la sienne. Forcer les cinq familles du
+		 *    format aurait interdit une catégorie neuve — exactement ce que
+		 *    Rodolf demande de permettre.
+		 */
 		enum class NkGuiFamille : uint8 {
 			Fenetre = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
 			Conteneur,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
@@ -71,6 +73,11 @@ namespace nkentseu {
 			Count
 		};
 
+		/**
+		 * @brief Le nom affiché d'une famille de composants (« Fenêtres »...).
+		 * @param f La famille.
+		 * @return Son nom, une chaîne statique.
+		 */
 		inline const char *NkGuiNomDeFamille(NkGuiFamille f) noexcept {
 			switch (f) {
 				case NkGuiFamille::Fenetre:
@@ -88,12 +95,14 @@ namespace nkentseu {
 			}
 		}
 
-		/// Une entrée du catalogue.
-		///
-		/// ⚠️ `extrait` EST DU `.nkgui` VALIDE, PAS UNE ILLUSTRATION. Il part tel
-		///    quel dans le presse-papiers : un extrait approximatif ferait écrire
-		///    un document que le lecteur refuse, et l'utilisateur accuserait le
-		///    format.
+		/**
+		 * @brief Une entrée du catalogue.
+		 *
+		 * ⚠️ `extrait` EST DU `.nkgui` VALIDE, PAS UNE ILLUSTRATION. Il part tel
+		 *    quel dans le presse-papiers : un extrait approximatif ferait écrire
+		 *    un document que le lecteur refuse, et l'utilisateur accuserait le
+		 *    format.
+		 */
 		struct NkGuiRoleInfo {
 				NkString nom;		 ///< le mot écrit dans le document
 				NkString categorie;	 ///< la sous-catégorie (Boutons, Saisie…)
@@ -105,7 +114,10 @@ namespace nkentseu {
 				NkGuiFamille famille = NkGuiFamille::Widget;
 				bool integre = true; ///< true = rôle du format ; false = apporté
 
-				/// Le nom de famille À AFFICHER, quelle que soit la provenance.
+				/**
+				 * @brief Le nom de famille À AFFICHER, quelle que soit la provenance.
+				 * @return Le nom propre au greffon s'il en a un, sinon le nom de la famille.
+				 */
 				const char *Famille() const noexcept {
 					if (famille == NkGuiFamille::Greffon && familleNom.Size() > 0u)
 						return familleNom.CStr();
@@ -116,16 +128,34 @@ namespace nkentseu {
 		// =====================================================================
 		//  LE REGISTRE
 		// =====================================================================
+		/**
+		 * @brief Le catalogue des composants (rôles du format et apports des greffons) : nom, famille, extrait,
+		 * héritage, provenance.
+		 */
 		class NkGuiCatalogueRegistre {
 			public:
+				/**
+				 * @brief Nombre d'entrées du catalogue.
+				 * @return Le nombre d'entrées.
+				 */
 				uint32 Taille() const noexcept {
 					return (uint32)mEntrees.Size();
 				}
 
+				/**
+				 * @brief Une entrée par indice.
+				 * @param i L'indice, de 0 à Taille() - 1.
+				 * @return L'entrée, ou nul hors des bornes.
+				 */
 				const NkGuiRoleInfo *At(uint32 i) const noexcept {
 					return i < (uint32)mEntrees.Size() ? &mEntrees[i] : nullptr;
 				}
 
+				/**
+				 * @brief Une entrée par nom.
+				 * @param nom Le nom du composant ; nul ou vide : nul.
+				 * @return L'entrée, ou nul si le nom est inconnu.
+				 */
 				const NkGuiRoleInfo *Trouver(const char *nom) const noexcept {
 					if (!nom || !*nom)
 						return nullptr;
@@ -135,15 +165,19 @@ namespace nkentseu {
 					return nullptr;
 				}
 
-				/// Ajoute une entrée. Rend faux — et n'ajoute RIEN — si :
-				///   · le nom est vide ou déjà pris (un doublon rendrait le clic
-				///     ambigu et l'extrait imprévisible) ;
-				///   · `herite` désigne un composant que le catalogue ne connaît
-				///     pas (un héritage d'un parent absent est une promesse vide).
-				///
-				/// ⚠️ IL REFUSE PLUTÔT QUE D'ÉCRASER. Un greffon qui redéfinirait
-				///    `Button` changerait l'extrait de TOUT le monde sans que
-				///    personne ne l'ait demandé. Qu'il choisisse un autre nom.
+				/**
+				 * @brief Ajoute une entrée. Rend faux — et n'ajoute RIEN — si :
+				 *   · le nom est vide ou déjà pris (un doublon rendrait le clic
+				 *     ambigu et l'extrait imprévisible) ;
+				 *   · `herite` désigne un composant que le catalogue ne connaît
+				 *     pas (un héritage d'un parent absent est une promesse vide).
+				 *
+				 * ⚠️ IL REFUSE PLUTÔT QUE D'ÉCRASER. Un greffon qui redéfinirait
+				 *    `Button` changerait l'extrait de TOUT le monde sans que
+				 *    personne ne l'ait demandé. Qu'il choisisse un autre nom.
+				 * @param e L'entrée, copiée.
+				 * @return Faux si rien n'est ajouté (nom vide ou déjà pris, `herite` inconnu).
+				 */
 				bool Ajouter(const NkGuiRoleInfo &e) noexcept {
 					if (e.nom.Size() == 0u)
 						return false;
@@ -155,9 +189,13 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Retire tout ce qu'un greffon a apporté — à appeler quand il se
-				/// décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
-				///    on cliquerait un composant que plus rien ne sait monter.
+				/**
+				 * @brief Retire tout ce qu'un greffon a apporté — à appeler quand il se
+				 * décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
+				 *    on cliquerait un composant que plus rien ne sait monter.
+				 * @param provenance Le nom du greffon ; nul ou vide : rien n'est retiré.
+				 * @return Le nombre d'entrées retirées.
+				 */
 				uint32 RetirerProvenance(const char *provenance) noexcept {
 					if (!provenance || !*provenance)
 						return 0u;
@@ -174,6 +212,9 @@ namespace nkentseu {
 					return retires;
 				}
 
+				/**
+				 * @brief Retire toutes les entrées.
+				 */
 				void Vider() noexcept {
 					mEntrees.Clear();
 				}
@@ -323,11 +364,14 @@ namespace nkentseu {
 
 		} // namespace detail
 
-		/// LE registre du programme. Rempli des rôles du format au premier appel ;
-		/// les greffons s'y ajoutent ensuite.
-		///
-		/// ⚠️ UN SEUL REGISTRE, ET C'EST LE POINT : un greffon qui s'enregistrerait
-		///    dans une copie n'apparaîtrait nulle part.
+		/**
+		 * @brief LE registre du programme. Rempli des rôles du format au premier appel ;
+		 * les greffons s'y ajoutent ensuite.
+		 *
+		 * ⚠️ UN SEUL REGISTRE, ET C'EST LE POINT : un greffon qui s'enregistrerait
+		 *    dans une copie n'apparaîtrait nulle part.
+		 * @return Le registre statique du programme.
+		 */
 		inline NkGuiCatalogueRegistre &NkGuiCatalogueGlobal() noexcept {
 			static NkGuiCatalogueRegistre s_reg;
 			static bool s_rempli = false;
@@ -338,8 +382,18 @@ namespace nkentseu {
 			return s_reg;
 		}
 
-		/// Enregistre un composant apporté par un greffon.
-		/// `herite` peut être nul ; s'il est donné, le parent DOIT exister.
+		/**
+		 * @brief Enregistre un composant apporté par un greffon.
+		 * `herite` peut être nul ; s'il est donné, le parent DOIT exister.
+		 * @param nom Le nom du composant.
+		 * @param famille La famille à afficher ; vide : « Greffons ».
+		 * @param categorie La catégorie ; nulle : « Divers ».
+		 * @param resume Le résumé d'une ligne.
+		 * @param extrait L'extrait .nkgui inséré au clic.
+		 * @param herite Le composant parent ; doit être au catalogue.
+		 * @param provenance Le nom du greffon, pour NkGuiCatalogueRegistre::RetirerProvenance.
+		 * @return Le résultat de NkGuiCatalogueRegistre::Ajouter.
+		 */
 		inline bool NkGuiCatalogueAjouterGreffon(const char *nom, const char *famille,
 												 const char *categorie, const char *resume,
 												 const char *extrait, const char *herite,
@@ -374,7 +428,9 @@ namespace nkentseu {
 			return NkGuiCatalogueGlobal().Ajouter(e);
 		}
 
-		/// Ce qu'une vérification du catalogue a trouvé.
+		/**
+		 * @brief Ce qu'une vérification du catalogue a trouvé.
+		 */
 		struct NkGuiCatalogueRapport {
 				uint32 entrees = 0;
 				uint32 integrees = 0;
@@ -386,7 +442,13 @@ namespace nkentseu {
 				NkString premierRoleSansEntree;
 		};
 
-		/// 🔴 DANS LES DEUX SENS, ET LE SECOND EST CELUI QU'ON OUBLIE.
+		/**
+		 * @brief 🔴 DANS LES DEUX SENS, ET LE SECOND EST CELUI QU'ON OUBLIE.
+		 * @param rap Le rapport, complété des comptes et des premiers noms en défaut.
+		 * @return Vrai sans nom inconnu du monteur, sans rôle du format absent du catalogue ni héritage orphelin.
+		 * @note Vérifie dans les deux sens : chaque entrée intégrée doit être montable, et chaque rôle du format doit
+		 *       avoir son entrée.
+		 */
 		inline bool NkGuiCatalogueVerifier(NkGuiCatalogueRapport &rap) noexcept {
 			NkGuiCatalogueRegistre &reg = NkGuiCatalogueGlobal();
 			rap.entrees = reg.Taille();

@@ -92,19 +92,21 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// La charge d'un evenement remis a un ecouteur.
-		///
-		/// ⚠️ DEUX POSITIONS, ET CE N'EST PAS UNE COMMODITE. `ecran` est en pixels de
-		///    fenetre ; `local` est relatif au coin de la zone. Un ecouteur qui n'a que
-		///    l'ecran doit soustraire le rectangle lui-meme -- donc chaque ecouteur
-		///    refait le meme calcul, et celui qui le fait mal se trompe en silence. Le
-		///    monteur connait le rectangle : il soustrait UNE FOIS.
-		///
-		/// ⚠️ IL N'Y A PAS DE COORDONNEE MONDE, ET C'EST DELIBERE. Le monde appartient a
-		///    l'ECOUTEUR : sa transformation est a lui (pan, zoom -- et pour un viewport
-		///    3D une camera qui n'a rien d'affine). Le format ne peut pas la connaitre
-		///    sans se mettre a decrire des scenes, ce qu'il refuse de faire. `local` est
-		///    la frontiere juste : le dernier repere que le format possede vraiment.
+		/**
+		 * @brief La charge d'un evenement remis a un ecouteur.
+		 *
+		 * ⚠️ DEUX POSITIONS, ET CE N'EST PAS UNE COMMODITE. `ecran` est en pixels de
+		 *    fenetre ; `local` est relatif au coin de la zone. Un ecouteur qui n'a que
+		 *    l'ecran doit soustraire le rectangle lui-meme -- donc chaque ecouteur
+		 *    refait le meme calcul, et celui qui le fait mal se trompe en silence. Le
+		 *    monteur connait le rectangle : il soustrait UNE FOIS.
+		 *
+		 * ⚠️ IL N'Y A PAS DE COORDONNEE MONDE, ET C'EST DELIBERE. Le monde appartient a
+		 *    l'ECOUTEUR : sa transformation est a lui (pan, zoom -- et pour un viewport
+		 *    3D une camera qui n'a rien d'affine). Le format ne peut pas la connaitre
+		 *    sans se mettre a decrire des scenes, ce qu'il refuse de faire. `local` est
+		 *    la frontiere juste : le dernier repere que le format possede vraiment.
+		 */
 		struct NkGuiEvtDetail {
 				NkGuiEvenement type = NkGuiEvenement::Aucun; ///< LE vocabulaire du 26/09
 				NkString zone; ///< l'identifiant du widget qui expose -- la cle de routage
@@ -129,14 +131,16 @@ namespace nkentseu {
 				//  bref tout. »
 				// ═══════════════════════════════════════════════════════════
 
-				/// De quel appareil vient le pointeur.
-				///
-				/// 🔴 C'EST CE CHAMP QUI EVITE DE TRIPLER LE VOCABULAIRE. Souris,
-				///    doigt et stylet emettent les MEMES `PointerDown/Move/Up` ; ce
-				///    qui les distingue se lit ICI, pas dans le nom de l'evenement.
-				///    Sans ca, un document devrait ecrire deux comportements pour un
-				///    seul geste -- donc en oublier un sur mobile, ou personne ne
-				///    teste. `NkPointerEvent.h` existe pour cette raison.
+				/**
+				 * @brief De quel appareil vient le pointeur.
+				 *
+				 * 🔴 C'EST CE CHAMP QUI EVITE DE TRIPLER LE VOCABULAIRE. Souris,
+				 *    doigt et stylet emettent les MEMES `PointerDown/Move/Up` ; ce
+				 *    qui les distingue se lit ICI, pas dans le nom de l'evenement.
+				 *    Sans ca, un document devrait ecrire deux comportements pour un
+				 *    seul geste -- donc en oublier un sur mobile, ou personne ne
+				 *    teste. `NkPointerEvent.h` existe pour cette raison.
+				 */
 				enum class Appareil : uint8 { Inconnu = 0, Souris, Tactile, Stylet };
 				Appareil pointeur = Appareil::Souris;
 				/// L'identifiant du contact. ⚠️ INDISPENSABLE AU MULTI-TOUCHE : deux
@@ -177,24 +181,35 @@ namespace nkentseu {
 				NkVec2 taille{0.f, 0.f};
 		};
 
-		/// Ce qu'un ecouteur rend : vrai = « je l'ai traite, ne le passe pas plus loin ».
-		///
-		/// ⚠️ LA VALEUR DE RETOUR N'EST PAS DECORATIVE. Sans elle, une toile qui prend
-		///    la molette pour zoomer ne pourrait pas empecher le panneau qui la contient
-		///    de defiler en meme temps -- c'est le defaut « la toile defile A TRAVERS le
-		///    menu » que la molette reservee a deja du corriger une famille plus haut
-		///    (`NkGuiInput::ReserverMolette`, 05/09).
+		/**
+		 * @brief Ce qu'un ecouteur rend : vrai = « je l'ai traite, ne le passe pas plus loin ».
+		 *
+		 * ⚠️ LA VALEUR DE RETOUR N'EST PAS DECORATIVE. Sans elle, une toile qui prend
+		 *    la molette pour zoomer ne pourrait pas empecher le panneau qui la contient
+		 *    de defiler en meme temps -- c'est le defaut « la toile defile A TRAVERS le
+		 *    menu » que la molette reservee a deja du corriger une famille plus haut
+		 *    (`NkGuiInput::ReserverMolette`, 05/09).
+		 */
 		using NkGuiEcouteurFn = bool (*)(const NkGuiEvtDetail &, void *);
 
-		/// La table `identifiant -> ecouteur`.
+		/**
+		 * @brief La table `identifiant -> ecouteur`.
+		 */
 		class NkGuiEcouteurs {
 			public:
 				static constexpr uint32 kMax = 64;
 
-				/// Branche un ecouteur. Remplace s'il y en avait un ; REFUSE au-dela du
-				/// plafond -- et le refus se COMPTE, il ne se tait pas : une table pleine
-				/// qui laisse tomber en silence fait chercher le defaut dans le document,
-				/// c'est-a-dire au mauvais endroit.
+				/**
+				 * @brief Branche un ecouteur. Remplace s'il y en avait un ; REFUSE au-dela du
+				 * plafond -- et le refus se COMPTE, il ne se tait pas : une table pleine
+				 * qui laisse tomber en silence fait chercher le defaut dans le document,
+				 * c'est-a-dire au mauvais endroit.
+				 * @param nom Le nom de la zone écoutée ; nul ou vide : refusé et compté.
+				 * @param fn L'écouteur ; nul : refusé et compté.
+				 * @param user Donnée passée telle quelle à l'écouteur.
+				 * @return Faux si le branchement est refusé (nom vide, écouteur nul, table pleine) ; le refus est
+				 *         compté.
+				 */
 				bool Brancher(const char *nom, NkGuiEcouteurFn fn, void *user) noexcept {
 					if (!nom || !*nom || !fn) {
 						++refuses;
@@ -221,8 +236,12 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Remet l'evenement a son destinataire. Rend ce que l'ecouteur a rendu,
-				/// et FAUX quand il n'y en a pas -- en retenant le nom demande.
+				/**
+				 * @brief Remet l'evenement a son destinataire. Rend ce que l'ecouteur a rendu,
+				 * et FAUX quand il n'y en a pas -- en retenant le nom demande.
+				 * @param e L'événement, avec la zone qui le reçoit.
+				 * @return Ce que l'écouteur a rendu ; faux sans écouteur pour cette zone (le nom est retenu).
+				 */
 				bool Servir(const NkGuiEvtDetail &e) noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
 						if (mTable[i].nom.Compare(e.zone) != 0)
@@ -243,33 +262,41 @@ namespace nkentseu {
 					return false;
 				}
 
+				/**
+				 * @brief Indique si au moins un écouteur est branché.
+				 * @return Vrai si la table n'est pas vide.
+				 */
 				bool ADesEcouteurs() const noexcept {
 					return mNb > 0u;
 				}
 
-				/// La zone etait-elle survolee a l'image PRECEDENTE ?
-				///
-				/// 🔴 POURQUOI CET ETAT VIT ICI, ET PAS DANS LA SOURIS. Premiere version :
-				///    `Exposer` comparait la position courante a `NkGuiInput::mousePosPrec`.
-				///    Faux, et mesure le 27/09 -- `NewFrame` fait, dans cet ordre :
-				///
-				///        if (posPrecValide) { mouseDelta = mousePos - mousePosPrec; }
-				///        mousePosPrec = mousePos;          // <- prec devient COURANT
-				///
-				///    donc APRES `NewFrame`, `mousePosPrec` EST `mousePos`. Le champ
-				///    documente « la position de l'image d'avant » ne l'est plus des que
-				///    les widgets tournent : il se consomme dans `NewFrame`. Resultat,
-				///    `Entre` et `Sorti` ne partaient JAMAIS -- trois criteres rouges pour
-				///    une seule cause, et deux d'entre eux n'etaient rouges que par
-				///    ricochet.
-				///
-				///    Et le remede par `mousePos - mouseDelta` aurait encore ete faux sur
-				///    la premiere image : delta vaut zero, donc un pointeur DEJA dans la
-				///    zone n'y serait jamais « entre ».
-				///
-				///    Entrer et sortir sont des transitions de l'etat DU WIDGET, pas une
-				///    propriete de la souris. Cet etat appartient donc a ce qui persiste
-				///    d'une image a l'autre : cette table.
+				/**
+				 * @brief La zone etait-elle survolee a l'image PRECEDENTE ?
+				 *
+				 * 🔴 POURQUOI CET ETAT VIT ICI, ET PAS DANS LA SOURIS. Premiere version :
+				 *    `Exposer` comparait la position courante a `NkGuiInput::mousePosPrec`.
+				 *    Faux, et mesure le 27/09 -- `NewFrame` fait, dans cet ordre :
+				 *
+				 *        if (posPrecValide) { mouseDelta = mousePos - mousePosPrec; }
+				 *        mousePosPrec = mousePos;          // <- prec devient COURANT
+				 *
+				 *    donc APRES `NewFrame`, `mousePosPrec` EST `mousePos`. Le champ
+				 *    documente « la position de l'image d'avant » ne l'est plus des que
+				 *    les widgets tournent : il se consomme dans `NewFrame`. Resultat,
+				 *    `Entre` et `Sorti` ne partaient JAMAIS -- trois criteres rouges pour
+				 *    une seule cause, et deux d'entre eux n'etaient rouges que par
+				 *    ricochet.
+				 *
+				 *    Et le remede par `mousePos - mouseDelta` aurait encore ete faux sur
+				 *    la premiere image : delta vaut zero, donc un pointeur DEJA dans la
+				 *    zone n'y serait jamais « entre ».
+				 *
+				 *    Entrer et sortir sont des transitions de l'etat DU WIDGET, pas une
+				 *    propriete de la souris. Cet etat appartient donc a ce qui persiste
+				 *    d'une image a l'autre : cette table.
+				 * @param nom Le nom de la zone.
+				 * @return Vrai si la zone était survolée à l'image précédente ; faux pour une zone inconnue.
+				 */
 				bool EtaitSurvole(const NkString &nom) const noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
 						if (mTable[i].nom.Compare(nom) == 0)
@@ -278,6 +305,11 @@ namespace nkentseu {
 					return false;
 				}
 
+				/**
+				 * @brief Retient l'état de survol d'une zone pour l'image suivante (événements Entre et Sorti).
+				 * @param nom Le nom de la zone ; une zone inconnue est ignorée.
+				 * @param dedans Vrai si la souris est dans la zone à cette image.
+				 */
 				void PoserSurvol(const NkString &nom, bool dedans) noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
 						if (mTable[i].nom.Compare(nom) == 0) {
@@ -287,6 +319,9 @@ namespace nkentseu {
 					}
 				}
 
+				/**
+				 * @brief Débranche tous les écouteurs.
+				 */
 				void Vider() noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
 						mTable[i] = Entree();
@@ -294,6 +329,10 @@ namespace nkentseu {
 					mNb = 0;
 				}
 
+				/**
+				 * @brief Remet à zéro les comptes servis, traités et sans destinataire, et oublie le dernier nom sans
+				 * destinataire.
+				 */
 				void ReinitialiserCompteurs() noexcept {
 					servis = traites = sansDestinataire = 0;
 					dernierSansDestinataire = NkString();
@@ -324,10 +363,17 @@ namespace nkentseu {
 				uint32 mNb = 0;
 		};
 
-		/// La table POSEE par l'hote -- comme les actions, les zones, les jetons et les
-		/// icones. Nulle tant que personne n'en pose, et alors le monteur compte ses
-		/// evenements au lieu de les perdre.
+		/**
+		 * @brief La table POSEE par l'hote -- comme les actions, les zones, les jetons et les
+		 * icones. Nulle tant que personne n'en pose, et alors le monteur compte ses
+		 * evenements au lieu de les perdre.
+		 * @return La table posée par l'hôte, ou nul.
+		 */
 		NkGuiEcouteurs *NkGuiEcouteursPoses() noexcept;
+		/**
+		 * @brief Pose la table d'écouteurs de l'hôte, lue par le monteur.
+		 * @param table La table, possédée par l'hôte ; nul : aucune.
+		 */
 		void NkGuiPoserEcouteurs(NkGuiEcouteurs *table) noexcept;
 
 	} // namespace nkgui

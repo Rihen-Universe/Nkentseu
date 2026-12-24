@@ -47,8 +47,10 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Les cinq côtés d'un amarrage. `Centre` n'en est pas un : c'est la
-		/// zone qui reste quand les quatre autres ont pris leur part.
+		/**
+		 * @brief Les cinq côtés d'un amarrage. `Centre` n'en est pas un : c'est la
+		 * zone qui reste quand les quatre autres ont pris leur part.
+		 */
 		enum class NkGuiCote : uint8 {
 			Centre = 0,
 			Gauche,
@@ -57,7 +59,9 @@ namespace nkentseu {
 			Bas
 		};
 
-		/// Un panneau et la place qu'il demande.
+		/**
+		 * @brief Un panneau et la place qu'il demande.
+		 */
 		struct NkGuiAmarrage {
 				NkString panneau;  ///< le nom que l'hôte connaît
 				NkGuiCote cote = NkGuiCote::Centre;
@@ -68,7 +72,9 @@ namespace nkentseu {
 				bool aFraction = false;
 		};
 
-		/// Une disposition nommée — un espace de travail.
+		/**
+		 * @brief Une disposition nommée — un espace de travail.
+		 */
 		struct NkGuiDisposition {
 				NkString nom;
 				NkVector<NkGuiAmarrage> amarrages;
@@ -88,12 +94,14 @@ namespace nkentseu {
 				NkGuiCible cible = NkGuiCible::Toutes;
 		};
 
-		/// Ce qu'une lecture a trouvé, et ce qu'elle a REFUSÉ.
-		///
-		/// ⚠️ TROIS REFUS DISTINCTS, PARCE QU'ILS N'ONT PAS LA MÊME CAUSE. Un
-		///    côté mal orthographié est une faute d'écriture ; une fraction hors
-		///    de [0,1] est une faute de valeur ; deux centres sont une faute de
-		///    conception. Les confondre rendrait le diagnostic inutile.
+		/**
+		 * @brief Ce qu'une lecture a trouvé, et ce qu'elle a REFUSÉ.
+		 *
+		 * ⚠️ TROIS REFUS DISTINCTS, PARCE QU'ILS N'ONT PAS LA MÊME CAUSE. Un
+		 *    côté mal orthographié est une faute d'écriture ; une fraction hors
+		 *    de [0,1] est une faute de valeur ; deux centres sont une faute de
+		 *    conception. Les confondre rendrait le diagnostic inutile.
+		 */
 		struct NkGuiRapportDispositions {
 				uint32 dispositions = 0;
 				uint32 amarrages = 0;
@@ -102,22 +110,36 @@ namespace nkentseu {
 				uint32 centresMultiples = 0;
 				NkVector<NkString> refuses;
 
+				/**
+				 * @brief Indique si la lecture des dispositions n'a rien refusé.
+				 * @return Vrai sans côté inconnu, fraction hors de [0,1] ni centre multiple.
+				 */
 				bool Propre() const noexcept {
 					return cotesInconnus == 0u && fractionsHorsBornes == 0u
 						   && centresMultiples == 0u;
 				}
 		};
 
-		/// Lit toutes les sections `layout` d'un document.
-		///
-		/// ⚠️ ELLE N'EFFACE PAS `out`. Un espace de travail peut se composer de
-		///    plusieurs documents — celui de l'application et un commun. Effacer
-		///    d'office interdirait la composition.
+		/**
+		 * @brief Lit toutes les sections `layout` d'un document.
+		 *
+		 * ⚠️ ELLE N'EFFACE PAS `out`. Un espace de travail peut se composer de
+		 *    plusieurs documents — celui de l'application et un commun. Effacer
+		 *    d'office interdirait la composition.
+		 * @param doc Le document, une archive .nkgui lue.
+		 * @param out Reçoit les dispositions lues, ajoutées à la suite (jamais effacé).
+		 * @param rap Le rapport, complété des comptes et des refus nommés.
+		 * @return Vrai si au moins une section `layout` a été lue ; faux sans corps de document ou sans section.
+		 */
 		bool NkGuiLireDispositions(const NkArchive &doc, NkVector<NkGuiDisposition> &out,
 								   NkGuiRapportDispositions &rap) noexcept;
 
-		/// Le nom d'un côté, pour les traces et les messages. Jamais l'inverse :
-		/// la lecture se fait par comparaison, pas par cette table.
+		/**
+		 * @brief Le nom d'un côté, pour les traces et les messages. Jamais l'inverse :
+		 * la lecture se fait par comparaison, pas par cette table.
+		 * @param c Le côté.
+		 * @return Son nom, une chaîne statique.
+		 */
 		const char *NkGuiNomCote(NkGuiCote c) noexcept;
 
 	} // namespace nkgui

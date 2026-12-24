@@ -103,8 +103,10 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Les familles de plateformes que le FORMAT nomme. Elles sont le miroir des
-		/// prédicats de `NkPlatform.h`, jamais une seconde liste.
+		/**
+		 * @brief Les familles de plateformes que le FORMAT nomme. Elles sont le miroir des
+		 * prédicats de `NkPlatform.h`, jamais une seconde liste.
+		 */
 		enum class NkGuiCible : uint8 {
 			Toutes = 0, ///< aucun `platform` écrit : le document vaut partout
 			Bureau,		///< `NkIsDesktop` — Windows, Linux, macOS, BSD
@@ -114,12 +116,16 @@ namespace nkentseu {
 			Embarque	///< `NkIsEmbedded`
 		};
 
-		/// Le nom d'une cible, pour les traces et les relevés.
-		///
-		/// ⚠️ JAMAIS POUR LA LECTURE. La lecture se fait par comparaison explicite
-		///    (`NkGuiCibleDepuisNom`), pas en parcourant cette table à l'envers : une
-		///    table employée dans les deux sens finit par accepter ce qu'elle ne
-		///    devrait pas, et l'erreur ne se voit que sur une faute de frappe.
+		/**
+		 * @brief Le nom d'une cible, pour les traces et les relevés.
+		 *
+		 * ⚠️ JAMAIS POUR LA LECTURE. La lecture se fait par comparaison explicite
+		 *    (`NkGuiCibleDepuisNom`), pas en parcourant cette table à l'envers : une
+		 *    table employée dans les deux sens finit par accepter ce qu'elle ne
+		 *    devrait pas, et l'erreur ne se voit que sur une faute de frappe.
+		 * @param c La cible.
+		 * @return Son nom, une chaîne statique.
+		 */
 		inline const char *NkGuiNomCible(NkGuiCible c) noexcept {
 			switch (c) {
 				case NkGuiCible::Bureau: return "Bureau";
@@ -131,14 +137,20 @@ namespace nkentseu {
 			}
 		}
 
-		/// Lit un nom de cible. Rend faux sur un lexème inconnu — et l'appelant le
-		/// COMPTE au lieu d'écarter le widget.
-		///
-		/// ⚠️ DEUX GRAPHIES POUR LE BUREAU (`Bureau` et `Desktop`) ET C'EST DÉLIBÉRÉ.
-		///    Le dépôt écrit ses interfaces en français, et ses macros en anglais
-		///    (`NKENTSEU_PLATFORM_DESKTOP`). Refuser l'une des deux aurait fait échouer
-		///    un document sur un mot que le moteur emploie lui-même. `PC` est admis
-		///    pour la même raison : c'est le mot de la demande.
+		/**
+		 * @brief Lit un nom de cible. Rend faux sur un lexème inconnu — et l'appelant le
+		 * COMPTE au lieu d'écarter le widget.
+		 *
+		 * ⚠️ DEUX GRAPHIES POUR LE BUREAU (`Bureau` et `Desktop`) ET C'EST DÉLIBÉRÉ.
+		 *    Le dépôt écrit ses interfaces en français, et ses macros en anglais
+		 *    (`NKENTSEU_PLATFORM_DESKTOP`). Refuser l'une des deux aurait fait échouer
+		 *    un document sur un mot que le moteur emploie lui-même. `PC` est admis
+		 *    pour la même raison : c'est le mot de la demande.
+		 * @param n Le nom, non terminé par zéro.
+		 * @param taille Sa longueur, en octets ; 0 : refusé.
+		 * @param out Reçoit la cible reconnue.
+		 * @return Vrai si le nom est connu (« Bureau » et « Desktop » sont acceptés tous deux).
+		 */
 		inline bool NkGuiCibleDepuisNom(const char *n, uint32 taille, NkGuiCible &out) noexcept {
 			if (!n || taille == 0u)
 				return false;
@@ -168,8 +180,11 @@ namespace nkentseu {
 			return false;
 		}
 
-		/// La cible que la COMPILATION donne. C'est le défaut, et il est juste sans
-		/// que personne n'ait rien à déclarer.
+		/**
+		 * @brief La cible que la COMPILATION donne. C'est le défaut, et il est juste sans
+		 * que personne n'ait rien à déclarer.
+		 * @return La cible de la plateforme de compilation (Web, Mobile ou Bureau).
+		 */
 		inline NkGuiCible NkGuiCibleCompilee() noexcept {
 			if (NkIsWeb())
 				return NkGuiCible::Web;
@@ -188,16 +203,22 @@ namespace nkentseu {
 			return NkGuiCible::Toutes;
 		}
 
-		/// La cible COURANTE, et sa surcharge par l'hôte (l'aperçu).
-		///
-		/// ⚠️ MÊME FORME QUE LE REGISTRE DES JETONS, ET POUR LA MÊME RAISON : la cible
-		///    se lit au fond du monteur, dans un `case` qui ne reçoit qu'un bloc
-		///    d'archive. La faire descendre en paramètre aurait changé la signature de
-		///    tout le monteur pour une valeur globale à l'image.
+		/**
+		 * @brief La cible COURANTE, et sa surcharge par l'hôte (l'aperçu).
+		 *
+		 * ⚠️ MÊME FORME QUE LE REGISTRE DES JETONS, ET POUR LA MÊME RAISON : la cible
+		 *    se lit au fond du monteur, dans un `case` qui ne reçoit qu'un bloc
+		 *    d'archive. La faire descendre en paramètre aurait changé la signature de
+		 *    tout le monteur pour une valeur globale à l'image.
+		 * @return La cible posée par NkGuiPoserCible, ou la cible compilée par défaut.
+		 */
 		NkGuiCible NkGuiCibleCourante() noexcept;
 
-		/// Remplace la cible courante — c'est l'aperçu de NKUIDesign. `Toutes` remet
-		/// le défaut compilé.
+		/**
+		 * @brief Remplace la cible courante — c'est l'aperçu de NKUIDesign. `Toutes` remet
+		 * le défaut compilé.
+		 * @param c La cible ; NkGuiCible::Toutes remet le défaut compilé.
+		 */
 		void NkGuiPoserCible(NkGuiCible c) noexcept;
 
 	} // namespace nkgui

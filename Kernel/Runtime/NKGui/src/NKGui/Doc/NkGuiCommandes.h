@@ -78,7 +78,9 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Une commande telle que le DOCUMENT la décrit, prête à être enregistrée.
+		/**
+		 * @brief Une commande telle que le DOCUMENT la décrit, prête à être enregistrée.
+		 */
 		struct NkGuiCommandeDite {
 				NkString id;		  ///< l'identifiant du widget dans le document
 				NkString libelle;	  ///< le texte affiché, `@t:` déjà résolu
@@ -87,12 +89,16 @@ namespace nkentseu {
 				void *user = nullptr;
 		};
 
-		/// Ce que le comparateur de la coquille sait reconnaître : `Ctrl+X` ou
-		/// `Ctrl+Shift+X`, X d'UN caractère. Tout le reste s'affiche et ne part pas.
-		///
-		/// ⚠️ ELLE LIT LA FORME **APRÈS** NORMALISATION : appelée sur « Ctrl+Maj+G »
-		///    elle répondrait faux, ce qui est juste — c'est bien ce que le
-		///    comparateur ferait.
+		/**
+		 * @brief Ce que le comparateur de la coquille sait reconnaître : `Ctrl+X` ou
+		 * `Ctrl+Shift+X`, X d'UN caractère. Tout le reste s'affiche et ne part pas.
+		 *
+		 * ⚠️ ELLE LIT LA FORME **APRÈS** NORMALISATION : appelée sur « Ctrl+Maj+G »
+		 *    elle répondrait faux, ce qui est juste — c'est bien ce que le
+		 *    comparateur ferait.
+		 * @param s Le raccourci, déjà normalisé (NkGuiRaccourciNormalise).
+		 * @return Vrai pour `Ctrl+X` ou `Ctrl+Shift+X`, X d'un seul caractère ; faux sinon, et pour nul ou vide.
+		 */
 		inline bool NkGuiRaccourciPeutPartir(const char *s) noexcept {
 			if (!s || !s[0])
 				return false;
@@ -118,8 +124,12 @@ namespace nkentseu {
 			return (p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z');
 		}
 
-		/// « Maj » → « Shift », en un seul site. Rend la chaîne telle quelle si elle
-		/// n'en contient pas.
+		/**
+		 * @brief « Maj » → « Shift », en un seul site. Rend la chaîne telle quelle si elle
+		 * n'en contient pas.
+		 * @param s Le raccourci tel qu'écrit dans le document.
+		 * @return Une copie où « Maj » devient « Shift ».
+		 */
 		inline NkString NkGuiRaccourciNormalise(const NkString &s) noexcept {
 			const char *d = s.Data();
 			if (!d)
@@ -138,8 +148,10 @@ namespace nkentseu {
 			return out;
 		}
 
-		/// Ce que l'énumération a vu — pour qu'un banc puisse juger, et pour qu'un
-		/// rejet ne soit jamais silencieux.
+		/**
+		 * @brief Ce que l'énumération a vu — pour qu'un banc puisse juger, et pour qu'un
+		 * rejet ne soit jamais silencieux.
+		 */
 		struct NkGuiCommandesRapport {
 				uint32 vues = 0u;			   ///< widgets porteurs d'un identifiant servi
 				uint32 retenues = 0u;		   ///< commandes produites
@@ -230,16 +242,25 @@ namespace nkentseu {
 
 		} // namespace detail
 
-		/// Énumère les commandes que le DOCUMENT décrit : une par entrée de menu
-		/// active dont l'identifiant est servi par la table d'actions.
-		///
-		/// Rend le nombre écrit dans `out` (au plus `max`). `rap` dit ce qui a été
-		/// écarté et pourquoi — un écart sans motif serait un repli muet.
-		///
-		/// ⚠️ ELLE NE TOUCHE À AUCUNE COQUILLE. NKGui est SOUS NKEditorKit dans le
-		///    graphe : c'est l'appelant qui transforme chaque ligne en commande de
-		///    son hôte. La partie difficile (parcours, `@t:`, normalisation,
-		///    filtres) est ici ; il reste cinq lignes à l'application.
+		/**
+		 * @brief Énumère les commandes que le DOCUMENT décrit : une par entrée de menu
+		 * active dont l'identifiant est servi par la table d'actions.
+		 *
+		 * Rend le nombre écrit dans `out` (au plus `max`). `rap` dit ce qui a été
+		 * écarté et pourquoi — un écart sans motif serait un repli muet.
+		 *
+		 * ⚠️ ELLE NE TOUCHE À AUCUNE COQUILLE. NKGui est SOUS NKEditorKit dans le
+		 *    graphe : c'est l'appelant qui transforme chaque ligne en commande de
+		 *    son hôte. La partie difficile (parcours, `@t:`, normalisation,
+		 *    filtres) est ici ; il reste cinq lignes à l'application.
+		 * @param doc Le document .nkgui lu.
+		 * @param actions La table d'actions nommées de l'application.
+		 * @param nActions Le nombre d'actions de la table ; 0 : rien n'est énuméré.
+		 * @param out Reçoit les commandes, une par entrée de menu retenue.
+		 * @param max Capacité de `out` ; 0 : rien n'est énuméré.
+		 * @param rap Le rapport, remis à zéro puis complété de ce qui a été écarté et pourquoi.
+		 * @return Le nombre de commandes écrites dans `out`, au plus `max`.
+		 */
 		inline uint32 NkGuiEnumererCommandes(const NkArchive &doc, const NkActionNommee *actions,
 											 uint32 nActions, NkGuiCommandeDite *out, uint32 max,
 											 NkGuiCommandesRapport &rap) noexcept {

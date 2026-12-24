@@ -85,6 +85,10 @@
 namespace nkentseu {
 	namespace nkgui {
 
+		/**
+		 * @brief Événement qui déclenche un comportement d'un document .nkgui (`Aucun` : le comportement passe à
+		 * chaque image).
+		 */
 		enum class NkGuiEvenement : uint8 {
 			Aucun = 0,	 ///< pas de parenthèse : le comportement passe à chaque image
 			Click,		 ///< déclenché
@@ -222,23 +226,27 @@ namespace nkentseu {
 			Inconnu ///< le mot n'est pas du vocabulaire : REFUSÉ et compté
 		};
 
-		/// Vrai si l'événement a une source aujourd'hui. Les autres sont reconnus,
-		/// comptés, et ne se déclenchent pas — ce n'est pas la même chose qu'un
-		/// mot inconnu, et les deux compteurs sont séparés pour cette raison.
-		///
-		/// 🔴 CETTE FONCTION EST LE GARDE-FOU « DECLARER N'EST PAS LIVRER » DE CE
-		///    COUPLE DE FICHIERS, et elle ne doit JAMAIS être en avance sur le code.
-		///    Le 27/09 le vocabulaire est passé de 12 à 35 noms (pointeur, clavier,
-		///    fenêtre, manette, presse-papiers, custom) : trois seulement ont une
-		///    source. La tentation, en élargissant, était de faire rendre `true` à
-		///    tout le nouveau lot « puisque NKEvent les produit ». Ç'aurait été un
-		///    mensonge d'un cran : NKEvent les produit, mais `NkGuiInput` ne les
-		///    porte pas encore jusqu'ici, donc aucun document ne les verrait se
-		///    déclencher — et le relevé aurait annoncé le contraire.
-		///
-		/// 📌 À TENIR : chaque acheminement livré ajoute SON nom ici, et seulement
-		///    quand un témoin le montre déclenché. Un nom ajouté d'avance rend ce
-		///    compteur muet, et c'est le seul qui dit ce qui marche vraiment.
+		/**
+		 * @brief Vrai si l'événement a une source aujourd'hui. Les autres sont reconnus,
+		 * comptés, et ne se déclenchent pas — ce n'est pas la même chose qu'un
+		 * mot inconnu, et les deux compteurs sont séparés pour cette raison.
+		 *
+		 * 🔴 CETTE FONCTION EST LE GARDE-FOU « DECLARER N'EST PAS LIVRER » DE CE
+		 *    COUPLE DE FICHIERS, et elle ne doit JAMAIS être en avance sur le code.
+		 *    Le 27/09 le vocabulaire est passé de 12 à 35 noms (pointeur, clavier,
+		 *    fenêtre, manette, presse-papiers, custom) : trois seulement ont une
+		 *    source. La tentation, en élargissant, était de faire rendre `true` à
+		 *    tout le nouveau lot « puisque NKEvent les produit ». Ç'aurait été un
+		 *    mensonge d'un cran : NKEvent les produit, mais `NkGuiInput` ne les
+		 *    porte pas encore jusqu'ici, donc aucun document ne les verrait se
+		 *    déclencher — et le relevé aurait annoncé le contraire.
+		 *
+		 * 📌 À TENIR : chaque acheminement livré ajoute SON nom ici, et seulement
+		 *    quand un témoin le montre déclenché. Un nom ajouté d'avance rend ce
+		 *    compteur muet, et c'est le seul qui dit ce qui marche vraiment.
+		 * @param e L'événement.
+		 * @return Vrai pour Click, Changed et Hover, les seuls que NKGui produit aujourd'hui.
+		 */
 		inline bool NkGuiEvenementADesSources(NkGuiEvenement e) noexcept {
 			return e == NkGuiEvenement::Click || e == NkGuiEvenement::Changed
 				   || e == NkGuiEvenement::Hover;
@@ -261,6 +269,11 @@ namespace nkentseu {
 			}
 		} // namespace detail
 
+		/**
+		 * @brief Lit un nom d'événement écrit dans un document.
+		 * @param n Le nom ; vide : NkGuiEvenement::Aucun.
+		 * @return L'événement reconnu.
+		 */
 		inline NkGuiEvenement NkGuiEvenementDepuisNom(NkStringView n) noexcept {
 			using detail::NkGEMotEgal;
 			if (n.Size() == 0u)
@@ -322,6 +335,11 @@ namespace nkentseu {
 			return NkGuiEvenement::Inconnu;
 		}
 
+		/**
+		 * @brief Le nom d'un événement, pour les traces et les relevés.
+		 * @param e L'événement.
+		 * @return Son nom, une chaîne statique (« (chaque image) » pour `Aucun`).
+		 */
 		inline const char *NkGuiNomEvenement(NkGuiEvenement e) noexcept {
 			switch (e) {
 				case NkGuiEvenement::Aucun: return "(chaque image)";
@@ -390,22 +408,33 @@ namespace nkentseu {
 		//  CE QUI S'EST PRODUIT PENDANT UNE IMAGE
 		// =====================================================================
 		/**
-		 * ⚠️ IL SE VIDE À CHAQUE IMAGE, ET C'EST LE POINT. Un événement est un
+		 * @brief ⚠️ IL SE VIDE À CHAQUE IMAGE, ET C'EST LE POINT. Un événement est un
 		 *    FAIT DATÉ : le garder d'une image sur l'autre rejouerait le
 		 *    comportement indéfiniment — c'est-à-dire exactement le défaut que
 		 *    cette classe existe pour supprimer.
 		 */
 		class NkGuiJournalEvenements {
 			public:
+				/**
+				 * @brief Un fait de l'image : quel événement, et sur quel widget.
+				 */
 				struct Fait {
 						NkGuiEvenement quoi = NkGuiEvenement::Aucun;
 						NkString qui; ///< l'identifiant du widget
 				};
 
+				/**
+				 * @brief Oublie les faits de l'image (à chaque image).
+				 */
 				void Vider() noexcept {
 					mFaits.Clear();
 				}
 
+				/**
+				 * @brief Note qu'un événement s'est produit sur un widget à cette image.
+				 * @param quoi L'événement ; `Aucun` est ignoré.
+				 * @param qui L'identifiant du widget ; vide : ignoré.
+				 */
 				void Noter(NkGuiEvenement quoi, NkStringView qui) noexcept {
 					if (quoi == NkGuiEvenement::Aucun || qui.Size() == 0u)
 						return;
@@ -415,6 +444,12 @@ namespace nkentseu {
 					mFaits.PushBack(f);
 				}
 
+				/**
+				 * @brief Indique si un événement s'est produit sur un widget à cette image.
+				 * @param quoi L'événement.
+				 * @param qui L'identifiant du widget.
+				 * @return Vrai si le fait a été noté.
+				 */
 				bool ADeclenche(NkGuiEvenement quoi, NkStringView qui) const noexcept {
 					for (uint32 i = 0; i < (uint32)mFaits.Size(); ++i)
 						if (mFaits[i].quoi == quoi
@@ -423,6 +458,10 @@ namespace nkentseu {
 					return false;
 				}
 
+				/**
+				 * @brief Nombre de faits notés à cette image.
+				 * @return Le nombre de faits.
+				 */
 				uint32 Nombre() const noexcept {
 					return (uint32)mFaits.Size();
 				}
@@ -435,7 +474,7 @@ namespace nkentseu {
 		//  LA MÉMOIRE DES VALEURS — `Changed` n'a pas d'autre source
 		// =====================================================================
 		/**
-		 * NKGui ne dit pas « cette valeur vient de changer » : elle dit ce
+		 * @brief NKGui ne dit pas « cette valeur vient de changer » : elle dit ce
 		 * qu'elle vaut. `Changed` se DÉDUIT donc d'une comparaison avec l'image
 		 * précédente, et il faut bien la garder quelque part.
 		 *
@@ -447,6 +486,9 @@ namespace nkentseu {
 		 */
 		class NkGuiMemoireValeurs {
 			public:
+				/**
+				 * @brief La dernière valeur vue d'un widget, par sa clé : booléen, nombre et texte.
+				 */
 				struct Valeur {
 						NkString cle;
 						bool b = false;
@@ -455,8 +497,15 @@ namespace nkentseu {
 						bool vue = false;
 				};
 
-				/// Compare et met à jour. Rend vrai si la valeur a CHANGÉ (donc
-				/// jamais au premier passage).
+				/**
+				 * @brief Compare et met à jour. Rend vrai si la valeur a CHANGÉ (donc
+				 * jamais au premier passage).
+				 * @param cle La clé du widget.
+				 * @param b Sa valeur booléenne à cette image.
+				 * @param f Sa valeur numérique à cette image.
+				 * @param texte Sa valeur texte à cette image ; nul accepté.
+				 * @return Vrai si la valeur a changé depuis l'image précédente ; jamais à la première rencontre.
+				 */
 				bool Confronter(NkStringView cle, bool b, float32 f, const char *texte) noexcept {
 					Valeur *v = Trouver(cle);
 					if (!v) {
@@ -476,6 +525,9 @@ namespace nkentseu {
 					return change;
 				}
 
+				/**
+				 * @brief Oublie toutes les valeurs retenues.
+				 */
 				void Oublier() noexcept {
 					mV.Clear();
 				}
@@ -506,7 +558,9 @@ namespace nkentseu {
 				NkVector<Valeur> mV;
 		};
 
-		/// Ce que la couche d'événements a fait pendant une image.
+		/**
+		 * @brief Ce que la couche d'événements a fait pendant une image.
+		 */
 		struct NkGuiRapportEvenements {
 				uint32 faits = 0;				///< événements survenus
 				uint32 comportementsDeclenches = 0; ///< `behavior` exécutés

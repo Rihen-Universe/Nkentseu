@@ -11,12 +11,15 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// ⚠️ UNE VARIABLE DE FONCTION, PAS UNE GLOBALE DE FICHIER. Un en-tête inclus
-		///    par plusieurs unités de compilation doit donner UNE SEULE cible : une
-		///    globale par unité aurait rendu l'aperçu vrai dans l'une et faux dans
-		///    l'autre, et le désaccord se serait vu en PIXELS, jamais dans un compteur.
-		///    C'est exactement la forme que prennent déjà les registres des jetons et
-		///    des icônes.
+		/**
+		 * @brief ⚠️ UNE VARIABLE DE FONCTION, PAS UNE GLOBALE DE FICHIER. Un en-tête inclus
+		 *    par plusieurs unités de compilation doit donner UNE SEULE cible : une
+		 *    globale par unité aurait rendu l'aperçu vrai dans l'une et faux dans
+		 *    l'autre, et le désaccord se serait vu en PIXELS, jamais dans un compteur.
+		 *    C'est exactement la forme que prennent déjà les registres des jetons et
+		 *    des icônes.
+		 * @return La cible courante, modifiable, statique au processus ; NkGuiCible::Toutes au départ.
+		 */
 		inline NkGuiCible &NkGCibleMutable() noexcept {
 			static NkGuiCible s = NkGuiCible::Toutes;
 			return s;

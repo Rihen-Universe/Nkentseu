@@ -91,24 +91,28 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// La table `nom -> appelable` que l'hôte pose devant l'évaluateur.
-		///
-		/// ⚠️ ELLE APPARTIENT À L'HÔTE, ET L'ÉVALUATEUR N'EN GARDE QU'UN POINTEUR
-		///    (`rappelUser`). Elle doit donc vivre AUSSI LONGTEMPS que les images
-		///    qui l'appellent : une table locale à une fonction qui rend la main
-		///    est un défaut, pas une commodité. Même leçon que le registre des
-		///    jetons et que les tables d'actions et de zones.
-		///
-		/// Emploi :
-		///
-		///     NkGuiRappels rappels;                        // membre de l'application
-		///     rappels.Brancher("sauver", [&](const NkGuiAppelCallback &) { Sauver(); });
-		///     rappels.Brancher("ouvrir", NkGuiRappels::Rappel(this, &App::SurOuvrir));
-		///     rappels.BrancherSur(exe.eval);               // une ligne, pas deux
+		/**
+		 * @brief La table `nom -> appelable` que l'hôte pose devant l'évaluateur.
+		 *
+		 * ⚠️ ELLE APPARTIENT À L'HÔTE, ET L'ÉVALUATEUR N'EN GARDE QU'UN POINTEUR
+		 *    (`rappelUser`). Elle doit donc vivre AUSSI LONGTEMPS que les images
+		 *    qui l'appellent : une table locale à une fonction qui rend la main
+		 *    est un défaut, pas une commodité. Même leçon que le registre des
+		 *    jetons et que les tables d'actions et de zones.
+		 *
+		 * Emploi :
+		 *
+		 *     NkGuiRappels rappels;                        // membre de l'application
+		 *     rappels.Brancher("sauver", [&](const NkGuiAppelCallback &) { Sauver(); });
+		 *     rappels.Brancher("ouvrir", NkGuiRappels::Rappel(this, &App::SurOuvrir));
+		 *     rappels.BrancherSur(exe.eval);               // une ligne, pas deux
+		 */
 		class NkGuiRappels {
 			public:
-				/// La signature d'un rappel. L'appel porte son nom, le comportement
-				/// d'où il part et jusqu'à quatre arguments déjà évalués.
+				/**
+				 * @brief La signature d'un rappel. L'appel porte son nom, le comportement
+				 * d'où il part et jusqu'à quatre arguments déjà évalués.
+				 */
 				using Rappel = NkFunction<void(const NkGuiAppelCallback &)>;
 
 				/// Capacité fixe : ce noyau est zero-STL, et une application
@@ -127,6 +131,9 @@ namespace nkentseu {
 				uint32 sansDestinataire = 0u;
 				NkString dernierSansDestinataire;
 
+				/**
+				 * @brief Débranche tous les rappels.
+				 */
 				void Vider() noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
 						mNoms[i] = NkString();
@@ -135,26 +142,37 @@ namespace nkentseu {
 					mNb = 0u;
 				}
 
+				/**
+				 * @brief Nombre de noms branchés.
+				 * @return Le nombre de branchements.
+				 */
 				uint32 Nombre() const noexcept {
 					return mNb;
 				}
 
-				/// Remet à zéro les compteurs d'APPEL, sans toucher aux
-				/// branchements. À appeler par image, comme
-				/// `NkGuiExecution::ReinitialiserCompteurs`.
-				///
-				/// ⚠️ ELLE NE TOUCHE PAS À `branches`/`remplaces`/`refuses` : ceux-là
-				///    décrivent la table, pas l'image. Les remettre à zéro chaque
-				///    image aurait effacé la trace d'un branchement REFUSÉ, qui est
-				///    justement ce qu'on veut pouvoir lire après coup.
+				/**
+				 * @brief Remet à zéro les compteurs d'APPEL, sans toucher aux
+				 * branchements. À appeler par image, comme
+				 * `NkGuiExecution::ReinitialiserCompteurs`.
+				 *
+				 * ⚠️ ELLE NE TOUCHE PAS À `branches`/`remplaces`/`refuses` : ceux-là
+				 *    décrivent la table, pas l'image. Les remettre à zéro chaque
+				 *    image aurait effacé la trace d'un branchement REFUSÉ, qui est
+				 *    justement ce qu'on veut pouvoir lire après coup.
+				 */
 				void ReinitialiserCompteursAppel() noexcept {
 					servis = 0u;
 					sansDestinataire = 0u;
 					dernierSansDestinataire = NkString();
 				}
 
-				/// Branche `f` sur le nom `nom`. Rend faux si la table est pleine —
-				/// et le compte, plutôt que d'écraser un voisin en silence.
+				/**
+				 * @brief Branche `f` sur le nom `nom`. Rend faux si la table est pleine —
+				 * et le compte, plutôt que d'écraser un voisin en silence.
+				 * @param nom Le nom du rappel ; un nom déjà branché est remplacé.
+				 * @param f Le rappel, déplacé dans la table.
+				 * @return Faux si la table est pleine (le refus est compté).
+				 */
 				bool Brancher(NkStringView nom, Rappel f) noexcept {
 					const int32 i = Index(nom);
 					if (i >= 0) {
@@ -173,8 +191,12 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Retire le branchement de `nom`. Rend faux s'il n'y en avait pas —
-				/// « rien à retirer » et « retiré » sont deux réponses distinctes.
+				/**
+				 * @brief Retire le branchement de `nom`. Rend faux s'il n'y en avait pas —
+				 * « rien à retirer » et « retiré » sont deux réponses distinctes.
+				 * @param nom Le nom du rappel.
+				 * @return Faux s'il n'y avait pas de branchement pour ce nom.
+				 */
 				bool Debrancher(NkStringView nom) noexcept {
 					const int32 i = Index(nom);
 					if (i < 0)
@@ -191,12 +213,21 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief Indique si un nom est branché.
+				 * @param nom Le nom du rappel.
+				 * @return Vrai s'il est dans la table.
+				 */
 				bool EstBranche(NkStringView nom) const noexcept {
 					return Index(nom) >= 0;
 				}
 
-				/// Sert un appel. Rend faux quand personne n'a pris la charge — et
-				/// l'a déjà COMPTÉ et NOMMÉ avant de rendre.
+				/**
+				 * @brief Sert un appel. Rend faux quand personne n'a pris la charge — et
+				 * l'a déjà COMPTÉ et NOMMÉ avant de rendre.
+				 * @param a L'appel, avec le nom du rappel visé.
+				 * @return Vrai si un rappel a pris l'appel ; faux sinon, déjà compté et nommé.
+				 */
 				bool Servir(const NkGuiAppelCallback &a) noexcept {
 					const int32 i = Index(NkStringView(a.nom.CStr()));
 					if (i < 0 || mRappels[(uint32)i] == nullptr) {
@@ -210,25 +241,36 @@ namespace nkentseu {
 				}
 
 				// ── LE PONT VERS LE MÉCANISME NU ────────────────────────────────
-				/// ⚠️ C'EST ELLE QUI FAIT QU'IL N'Y A QU'UN SEUL MÉCANISME. La table
-				///    n'est pas un second chemin vers l'application : elle est un
-				///    `NkGuiCallbackFn` ordinaire, qui se reçoit lui-même dans le
-				///    `void *` que l'évaluateur transporte déjà.
+				/**
+				 * @brief ⚠️ C'EST ELLE QUI FAIT QU'IL N'Y A QU'UN SEUL MÉCANISME. La table
+				 *    n'est pas un second chemin vers l'application : elle est un
+				 *    `NkGuiCallbackFn` ordinaire, qui se reçoit lui-même dans le
+				 *    `void *` que l'évaluateur transporte déjà.
+				 * @param a L'appel venu de l'évaluateur.
+				 * @param user La table NkGuiRappels, posée par NkGuiRappels::BrancherSur ; nulle : rien.
+				 */
 				static void Pont(const NkGuiAppelCallback &a, void *user) noexcept {
 					NkGuiRappels *t = (NkGuiRappels *)user;
 					if (t)
 						(void)t->Servir(a);
 				}
 
-				/// Pose le pont et la table sur un évaluateur. Une ligne au lieu des
-				/// deux que le banc écrivait six fois.
+				/**
+				 * @brief Pose le pont et la table sur un évaluateur. Une ligne au lieu des
+				 * deux que le banc écrivait six fois.
+				 * @param eval L'évaluateur qui reçoit le pont et la table.
+				 */
 				void BrancherSur(NkGuiEvaluateur &eval) noexcept {
 					eval.rappel = &NkGuiRappels::Pont;
 					eval.rappelUser = this;
 				}
 
-				/// Le nom branché à l'indice `i` — pour un relevé, une sonde, un
-				/// panneau qui liste les actions disponibles.
+				/**
+				 * @brief Le nom branché à l'indice `i` — pour un relevé, une sonde, un
+				 * panneau qui liste les actions disponibles.
+				 * @param i L'indice, de 0 à Nombre() - 1 (non vérifié).
+				 * @return Le nom branché à cet indice.
+				 */
 				const NkString &NomA(uint32 i) const noexcept {
 					return mNoms[i];
 				}

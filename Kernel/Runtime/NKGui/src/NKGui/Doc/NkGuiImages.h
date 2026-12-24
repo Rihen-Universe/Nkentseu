@@ -74,22 +74,38 @@ namespace nkentseu {
 		/// partage, et une collision ne CRIE PAS.
 		constexpr uint32 kNkGuiImageTexId0 = 8192u;
 
-		/// Ce que le chargeur doit faire : lire le fichier `nom`, le decoder, et
-		/// faire en sorte que le dorsal serve ses pixels sous `texId`. Il rend la
-		/// taille en pixels -- c'est elle qui donne les proportions, et sans elle une
-		/// image serait etiree pour remplir son rectangle.
-		///
-		/// ⚠️ C'EST LE SEUL MORCEAU A ECRIRE HORS DU NOYAU, il est ecrit UNE FOIS
-		///    (`Integrations/NKGui/NkGuiImageLoader.h`) et les applications ne font
-		///    que l'installer. Tout le reste -- cache, numerotation, comptes,
-		///    marqueur visible -- est ici et se partage.
+		/**
+		 * @brief Ce que le chargeur doit faire : lire le fichier `nom`, le decoder, et
+		 * faire en sorte que le dorsal serve ses pixels sous `texId`. Il rend la
+		 * taille en pixels -- c'est elle qui donne les proportions, et sans elle une
+		 * image serait etiree pour remplir son rectangle.
+		 *
+		 * ⚠️ C'EST LE SEUL MORCEAU A ECRIRE HORS DU NOYAU, il est ecrit UNE FOIS
+		 *    (`Integrations/NKGui/NkGuiImageLoader.h`) et les applications ne font
+		 *    que l'installer. Tout le reste -- cache, numerotation, comptes,
+		 *    marqueur visible -- est ici et se partage.
+		 */
 		using NkGuiChargeurImage = bool (*)(const char *nom, uint32 texId, NkVec2 &tailleOut,
 											void *user);
 
+		/**
+		 * @brief Installe le chargeur d'images de l'application (écrit une fois dans
+		 * Integrations/NKGui/NkGuiImageLoader.h).
+		 * @param fn Le chargeur.
+		 * @param user Donnée passée telle quelle au chargeur.
+		 * @note Changer de chargeur vide le cache : les numéros déjà distribués ne désignent plus rien chez un
+		 *       nouveau dorsal.
+		 */
 		void NkGuiPoserChargeurImage(NkGuiChargeurImage fn, void *user) noexcept;
+		/**
+		 * @brief Indique si un chargeur d'images est installé.
+		 * @return Vrai si NkGuiPoserChargeurImage a posé un chargeur non nul.
+		 */
 		bool NkGuiChargeurImagePose() noexcept;
 
-		/// Ce que le registre a fait, pour que rien ne se perde en silence.
+		/**
+		 * @brief Ce que le registre a fait, pour que rien ne se perde en silence.
+		 */
 		struct NkGuiImagesRapport {
 				uint32 demandees = 0;	 ///< appels a `Resoudre`
 				uint32 servies = 0;		 ///< un `texId` valide a ete rendu
@@ -101,28 +117,43 @@ namespace nkentseu {
 				NkString premiereIntrouvable;
 		};
 
-		/// Resout un nom en numero de texture, en televersant au premier appel.
-		///
-		/// Le nom est un chemin, relatif a la racine d'execution comme tout le reste
-		/// des ressources (`Resources/...`).
-		///
-		/// ⚠️ UN ECHEC N'EST PAS UNE EXCEPTION NI UN ZERO SILENCIEUX : la fonction
-		///    rend `false`, le rapport compte, et le monteur peint un marqueur
-		///    visible. Un carre muet a la place d'une image est precisement ce que
-		///    ce dépot a deja paye sur les icones.
+		/**
+		 * @brief Resout un nom en numero de texture, en televersant au premier appel.
+		 *
+		 * Le nom est un chemin, relatif a la racine d'execution comme tout le reste
+		 * des ressources (`Resources/...`).
+		 *
+		 * ⚠️ UN ECHEC N'EST PAS UNE EXCEPTION NI UN ZERO SILENCIEUX : la fonction
+		 *    rend `false`, le rapport compte, et le monteur peint un marqueur
+		 *    visible. Un carre muet a la place d'une image est precisement ce que
+		 *    ce dépot a deja paye sur les icones.
+		 * @param nom Le chemin de l'image, relatif à la racine d'exécution.
+		 * @param texIdOut Reçoit le numéro de texture, à partir de kNkGuiImageTexId0.
+		 * @param tailleOut Reçoit la taille de l'image, en pixels.
+		 * @return Faux si aucun chargeur n'est posé ou si le fichier manque ou ne se décode pas ; le rapport le
+		 *         compte.
+		 */
 		bool NkGuiResoudreImage(const char *nom, uint32 &texIdOut, NkVec2 &tailleOut) noexcept;
 
-		/// Le relevé courant, et sa remise a zero (une par image de rendu, comme les
-		/// autres compteurs du monteur).
+		/**
+		 * @brief Le relevé courant, et sa remise a zero (une par image de rendu, comme les
+		 * autres compteurs du monteur).
+		 * @return Le relevé courant, statique.
+		 */
 		const NkGuiImagesRapport &NkGuiImagesReleve() noexcept;
+		/**
+		 * @brief Remet le relevé à zéro (une fois par image de rendu).
+		 */
 		void NkGuiImagesRemiseAZero() noexcept;
 
-		/// Vide le cache ET libere les numeros. A appeler quand le dorsal est
-		/// recree : les `texId` d'avant ne designent plus rien.
-		///
-		/// ⚠️ SANS ELLE, UN CHANGEMENT DE DORSAL LAISSE LE CACHE MENTIR. Il dirait
-		///    « deja televersee » pour des numeros que le nouveau dorsal ne connait
-		///    pas, et les images disparaitraient sans que rien ne le signale.
+		/**
+		 * @brief Vide le cache ET libere les numeros. A appeler quand le dorsal est
+		 * recree : les `texId` d'avant ne designent plus rien.
+		 *
+		 * ⚠️ SANS ELLE, UN CHANGEMENT DE DORSAL LAISSE LE CACHE MENTIR. Il dirait
+		 *    « deja televersee » pour des numeros que le nouveau dorsal ne connait
+		 *    pas, et les images disparaitraient sans que rien ne le signale.
+		 */
 		void NkGuiImagesOublier() noexcept;
 
 	} // namespace nkgui

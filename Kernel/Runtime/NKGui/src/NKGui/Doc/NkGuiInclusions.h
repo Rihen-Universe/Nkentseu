@@ -74,7 +74,9 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Ce que la résolution a fait, et ce qu'elle a REFUSÉ de faire.
+		/**
+		 * @brief Ce que la résolution a fait, et ce qu'elle a REFUSÉ de faire.
+		 */
 		struct NkGuiRapportInclusions {
 				uint32 resolues = 0;	 ///< documents inclus avec succès
 				uint32 introuvables = 0; ///< le fichier n'existe pas ou est vide
@@ -84,6 +86,10 @@ namespace nkentseu {
 				uint32 sectionsApportees = 0; ///< sections ajoutées au document
 				NkVector<NkString> refuses;	  ///< chaque refus, nommé
 
+				/**
+				 * @brief Indique si les inclusions se sont toutes résolues.
+				 * @return Vrai sans fichier introuvable, illisible, cycle ni `include` non résolu.
+				 */
 				bool Propre() const noexcept {
 					return introuvables == 0u && illisibles == 0u && cycles == 0u
 						   && nonResolues == 0u;

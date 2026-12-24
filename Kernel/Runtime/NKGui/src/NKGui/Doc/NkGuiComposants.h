@@ -79,11 +79,13 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Ce que le développement a fait, et ce qu'il a REFUSÉ de faire.
-		/// ⚠️ Tout refus se compte. Un composant qu'on ne sait pas développer ne
-		///    doit pas disparaître en silence : le document deviendrait plus
-		///    pauvre sans se présenter comme une erreur, et personne n'irait
-		///    chercher ce qui n'est plus là.
+		/**
+		 * @brief Ce que le développement a fait, et ce qu'il a REFUSÉ de faire.
+		 * ⚠️ Tout refus se compte. Un composant qu'on ne sait pas développer ne
+		 *    doit pas disparaître en silence : le document deviendrait plus
+		 *    pauvre sans se présenter comme une erreur, et personne n'irait
+		 *    chercher ce qui n'est plus là.
+		 */
 		struct NkGuiRapportComposants {
 				uint32 definitions = 0;	 ///< sections `component` lues
 				uint32 instances = 0;	 ///< instances développées
@@ -120,6 +122,11 @@ namespace nkentseu {
 				NkVector<NkString> noms;		///< les composants définis, dans l'ordre
 				NkVector<NkString> refuses;		///< les noms refusés, avec leur raison
 
+				/**
+				 * @brief Indique si le développement des composants n'a rien perdu ni refusé.
+				 * @return Vrai sans racine multiple, récursion ni enfant écrit sans emplacement (`enfantsSansSlot`
+				 *         rend le rapport sale).
+				 */
 				bool Propre() const noexcept {
 					// ⚠️ `enfantsSansSlot` REND LE RAPPORT SALE, et c'est délibéré :
 					//    des enfants écrits par un auteur et jetés par l'outil sont
@@ -364,16 +371,28 @@ namespace nkentseu {
 		//  ⚠️ CE N'EST PAS UNE LISTE DE NOMS, C'EST LE CORPS. Garder les noms
 		//     seuls aurait donné un catalogue qu'on ne peut pas instancier —
 		//     le genre de demi-mesure qui ne se découvre qu'à l'usage.
+		/**
+		 * @brief Le catalogue des patrons de composants d'un document : leurs noms et leurs blocs `component`
+		 * complets.
+		 */
 		struct NkGuiPatrons {
 				NkVector<NkString> noms;
 				NkVector<NkArchive> corps; ///< le bloc `component` complet
 
+				/**
+				 * @brief Nombre de patrons du catalogue.
+				 * @return Le nombre de patrons.
+				 */
 				uint32 Taille() const noexcept {
 					return (uint32)noms.Size();
 				}
 
-				/// Le corps d'un patron, ou `nullptr`. C'est le SEUL endroit où un
-				/// nom de patron se résout — même règle que `Find` pour les icônes.
+				/**
+				 * @brief Le corps d'un patron, ou `nullptr`. C'est le SEUL endroit où un
+				 * nom de patron se résout — même règle que `Find` pour les icônes.
+				 * @param nom Le nom du patron ; nul ou vide : nul.
+				 * @return Le bloc `component` du patron, possédé par le catalogue, ou nul s'il est inconnu.
+				 */
 				const NkArchive *Trouver(const char *nom) const noexcept {
 					if (!nom || !*nom)
 						return nullptr;
@@ -384,8 +403,15 @@ namespace nkentseu {
 				}
 		};
 
-		/// `patronsOut` (facultatif) reçoit les définitions AVANT leur retrait du
-		/// document. Ne rien passer = le comportement d'avant le 28/09, au bit près.
+		/**
+		 * @brief `patronsOut` (facultatif) reçoit les définitions AVANT leur retrait du
+		 * document. Ne rien passer = le comportement d'avant le 28/09, au bit près.
+		 * @param doc Le document, développé sur place.
+		 * @param rap Le rapport, complété des comptes et des refus.
+		 * @param patronsOut Reçoit les définitions de patrons avant leur retrait ; nul : non demandé.
+		 * @return Vrai si le rapport est propre (NkGuiRapportComposants::Propre), et pour un document sans corps ni
+		 *         composant.
+		 */
 		inline bool NkGuiDevelopperComposants(NkArchive &doc, NkGuiRapportComposants &rap,
 											  NkGuiPatrons *patronsOut = nullptr) noexcept;
 

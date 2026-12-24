@@ -53,7 +53,9 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// Ce qu'une compilation de graphe a produit, et ce qu'elle a refusé.
+		/**
+		 * @brief Ce qu'une compilation de graphe a produit, et ce qu'elle a refusé.
+		 */
 		struct NkGuiRapportGraphe {
 				uint32 graphes = 0;	  ///< sections `behavior … graph` rencontrées
 				uint32 noeuds = 0;	  ///< `node` lus
@@ -65,20 +67,32 @@ namespace nkentseu {
 				/// dépôt a payée sur les débordements de région.
 				NkVector<NkString> causes;
 
+				/**
+				 * @brief Indique si aucun graphe n'a été refusé.
+				 * @return Vrai si `refuses` vaut 0.
+				 */
 				bool Propre() const noexcept {
 					return refuses == 0u;
 				}
 		};
 
-		/// Compile une section `behavior "nom" graph { … }` en TEXTE DE SCRIPT.
-		///
-		/// `slice` est la tranche verbatim entière, `behavior` compris. Rend faux
-		/// si ce n'est pas un graphe, ou s'il ne compile pas — et dans le second
-		/// cas `rap.causes` dit pourquoi.
-		///
-		/// ⚠️ LE NOM DU COMPORTEMENT SORT AUSSI, parce que l'appelant en a besoin
-		///    pour savoir QUEL événement déclenche ce graphe. Le relire ailleurs
-		///    ferait deux analyses de la même ligne.
+		/**
+		 * @brief Compile une section `behavior "nom" graph { … }` en TEXTE DE SCRIPT.
+		 *
+		 * `slice` est la tranche verbatim entière, `behavior` compris. Rend faux
+		 * si ce n'est pas un graphe, ou s'il ne compile pas — et dans le second
+		 * cas `rap.causes` dit pourquoi.
+		 *
+		 * ⚠️ LE NOM DU COMPORTEMENT SORT AUSSI, parce que l'appelant en a besoin
+		 *    pour savoir QUEL événement déclenche ce graphe. Le relire ailleurs
+		 *    ferait deux analyses de la même ligne.
+		 * @param slice La tranche verbatim entière de la section, `behavior` compris.
+		 * @param nomOut Reçoit le nom du comportement.
+		 * @param evenementOut Reçoit l'événement qui déclenche le graphe.
+		 * @param scriptOut Reçoit le texte de script compilé.
+		 * @param rap Le rapport, complété des comptes et des causes de refus.
+		 * @return Faux si la tranche n'est pas un graphe ou si elle ne compile pas (`rap.causes` dit pourquoi).
+		 */
 		bool NkGuiCompilerGraphe(NkStringView slice, NkString &nomOut, NkString &evenementOut,
 								 NkString &scriptOut, NkGuiRapportGraphe &rap) noexcept;
 
