@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkImGuiCanvasBackend.cpp — Backend de rendu Dear ImGui -> NkIRenderer2D (NKCanvas)
 // =============================================================================
