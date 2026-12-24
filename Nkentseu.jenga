@@ -627,6 +627,12 @@ with workspace("Nkentseu", location="."):
     with include("Kernel/Runtime/NKVFX/NKVFX.jenga"):
         pass
 
+    # NKPlan (23/12/2026, agent nkplan-1 ; Rodolf, 21/12 : « oui pour le coeur de nkplan ») : le coeur des plans
+    # parametriques (format .nkplan, murs deduits, surfaces nettes, regles), sans interface ni std, et son banc.
+    # includeprive() le temps de l'integration : sans le dossier, rien n'est inclus et rien ne casse.
+    with includeprive("Kernel/Runtime/NKPlan/NKPlan.jenga"):
+        pass
+
     # NKBlueprint (26/11/2026, PRIVE ; decision de Rodolf : « oui » ; agent scripts-9) : le format et la machine des
     # Blueprints, dans le sous-module prive Kernel/Blueprint (depot Rihen-Universe/NKBlueprint), comme Kernel/AI.
     # Clients : Noge et Unkeny. Sans le depot prive, retirerprojetssansdependances() les retire en cascade.

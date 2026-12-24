@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""
+NKPlan — le cœur des plans paramétriques (23/12/2026, étape 1 ; décision de Rodolf du 21/12 : « oui pour le coeur
+de nkplan »). Un module de Nkentseu sans interface et sans std, comme NKRenderer ; son premier écran sera l'espace
+« Plan » de NKCraft.
+
+Deux projets :
+  - NKPlan      : la bibliothèque (format texte .nkplan, lecteur et écrivain, murs déduits, surfaces nettes, règles) ;
+                  namespace nkentseu::plan ;
+  - NKPlanBanc  : les bancs sur une maison INVENTÉE, et le mode « --fichier » qui relit un plan réel (gardé hors du
+                  dépôt) ; contre-épreuves par NK_PLAN_MUTATION (banc/contre_epreuves.sh).
+"""
+
+from Jenga import *
+from jengaconfig import *
+
+# (23/12, soir) NKMath : les sinus et cosinus des formes courbes (version 3 du format)
+_NKPLAN_DEPS = ["NKCore", "NKPlatform", "NKMemory", "NKContainers", "NKFileSystem", "NKThreading", "NKLogger", "NKMath"]
+
+
+def _nkplan_commun():
+    """Toolchains et configurations, comme NKMission."""
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+    with filter("system:macOS"):
+        usetoolchain("clang-native")
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)
+
+
+with project("NKPlan"):
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+
+    nkentseudependson(_NKPLAN_DEPS, selfexport="NKPlan", extra_includes=["src"])
+
+    files([
+        "src/NKPlan/**.cpp",
+        "src/NKPlan/**.h",
+    ])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}")
+    _nkplan_commun()
+
+
+with project("NKPlanBanc"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["banc/main.cpp"])
+
+    nkentseudependson(["NKPlan"] + _NKPLAN_DEPS, extra_includes=["src"])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/NKPlan")
+    _nkplan_commun()

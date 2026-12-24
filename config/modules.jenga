@@ -130,6 +130,9 @@ _REGISTRY: dict = {
     # NKVFX l'honore par NKVFX/NkVfxLumieresEmises.cpp. Banc du graphe : Kernel/Runtime/NKVFXCore/tests/graphe_sans_cycle.py.
     "NKVFXCore"      : _m("NKENTSEU_VFXCORE",      ["NKPlatform", "NKCore", "NKMath"]),
     "NKVFX"          : _m("NKENTSEU_VFX",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime", "NKRenderer", "NKVFXCore"]),
+    # (23/12/2026, nkplan-1) NKPlan : le coeur des plans parametriques (format .nkplan, murs deduits, surfaces nettes,
+    # regles), sans interface ni std ; Kernel/Runtime/NKPlan. NKFileSystem pour lire et ecrire les fichiers de plan.
+    "NKPlan"         : _m("NKENTSEU_PLAN",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKFileSystem", "NKThreading", "NKLogger"]),
     "NKImage"        : _m("NKENTSEU_IMAGE",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem"]),
     "NKMedia"        : _m("NKENTSEU_MEDIA",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKStream", "NKFileSystem", "NKImage", "NKThreading"]),
     # (27/11/2026, ludo-24) NKFileSystem : NkFontAtlas::AddFontFromFile lit par NkFile (les assets d'un APK aussi).
