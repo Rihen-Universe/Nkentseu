@@ -49,11 +49,15 @@ namespace nkentseu {
 	// supprimée pour lever le risque ODR / redéfinition de macros. La doc ci-dessus
 	// rapatrie l'intention de conception documentée dans cette copie.
 	// =============================================================================
+	/// Registre global des composants serialisables : un type, son nom et ses deux fonctions de (de)serialisation ; a remplir au demarrage, avant tout acces concurrent.
 	class NkComponentRegistry {
 		public:
+			/// Ecrit l'objet pointe dans l'archive ; rend true en cas de succes.
 			using SerializeFn = nk_bool (*)(const void *, NkArchive &) noexcept;
+			/// Relit l'objet pointe depuis l'archive ; rend true en cas de succes.
 			using DeserializeFn = nk_bool (*)(void *, const NkArchive &) noexcept;
 
+			/// Une entree du registre : identifiant du type, nom (chaine statique) et fonctions de (de)serialisation.
 			struct Entry {
 					NkTypeId typeId = 0u;
 					const char *name = nullptr;
@@ -61,6 +65,7 @@ namespace nkentseu {
 					DeserializeFn deserialize = nullptr;
 			};
 
+			/// Rend l'instance unique du registre.
 			[[nodiscard]] static NkComponentRegistry &Global() noexcept {
 				static NkComponentRegistry s_instance;
 				return s_instance;
@@ -68,6 +73,7 @@ namespace nkentseu {
 
 			// ── Enregistrement ────────────────────────────────────────────────────────
 
+			/// Enregistre le type T sous `name` ; sans fonctions fournies, les fonctions generiques sont utilisees. Un type deja enregistre voit ses fonctions mises a jour.
 			template <typename T>
 			static void Register(const char *name, SerializeFn serFn = nullptr,
 								 DeserializeFn deserFn = nullptr) noexcept {
@@ -93,6 +99,7 @@ namespace nkentseu {
 				reg.mEntries.PushBack(e);
 			}
 
+			/// Retire le type T du registre (sans effet s'il n'y est pas).
 			template <typename T> static void Unregister() noexcept {
 				auto &reg = Global();
 				NkTypeId id = NkTypeOf<T>();
@@ -105,6 +112,7 @@ namespace nkentseu {
 			}
 
 			// ── Lookup ────────────────────────────────────────────────────────────────
+			/// Entree du type `id`, ou nullptr ; le pointeur est valable jusqu'a la prochaine modification du registre.
 			[[nodiscard]] static const Entry *Find(NkTypeId id) noexcept {
 				const auto &reg = Global();
 				for (nk_size i = 0; i < reg.mEntries.Size(); ++i)
@@ -113,6 +121,7 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/// Entree de nom `name`, ou nullptr.
 			[[nodiscard]] static const Entry *FindByName(const char *name) noexcept {
 				const auto &reg = Global();
 				for (nk_size i = 0; i < reg.mEntries.Size(); ++i)
@@ -121,36 +130,43 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/// Entree du type T, ou nullptr.
 			template <typename T> [[nodiscard]] static const Entry *Find() noexcept {
 				return Find(NkTypeOf<T>());
 			}
 
 			// ── Sérialisation/désérialisation ─────────────────────────────────────────
+			/// Ecrit l'objet `obj` de type `id` dans `out` ; false si le type n'est pas enregistre ou si l'ecriture echoue.
 			[[nodiscard]] static nk_bool Serialize(NkTypeId id, const void *obj, NkArchive &out) noexcept {
 				const Entry *e = Find(id);
 				return e && e->serialize ? e->serialize(obj, out) : false;
 			}
 
+			/// Relit l'objet `obj` de type `id` depuis `arc` ; false si le type n'est pas enregistre ou si la lecture echoue.
 			[[nodiscard]] static nk_bool Deserialize(NkTypeId id, void *obj, const NkArchive &arc) noexcept {
 				const Entry *e = Find(id);
 				return e && e->deserialize ? e->deserialize(obj, arc) : false;
 			}
 
+			/// Ecrit `obj` (type T) dans `out`.
 			template <typename T> [[nodiscard]] static nk_bool Serialize(const T &obj, NkArchive &out) noexcept {
 				return Serialize(NkTypeOf<T>(), &obj, out);
 			}
 
+			/// Relit `obj` (type T) depuis `arc`.
 			template <typename T> [[nodiscard]] static nk_bool Deserialize(T &obj, const NkArchive &arc) noexcept {
 				return Deserialize(NkTypeOf<T>(), &obj, arc);
 			}
 
 			// ── Itération ─────────────────────────────────────────────────────────────
+			/// Appelle `fn` avec chaque entree, dans l'ordre d'enregistrement.
 			template <typename Fn> static void ForEach(Fn &&fn) noexcept {
 				const auto &reg = Global();
 				for (nk_size i = 0; i < reg.mEntries.Size(); ++i)
 					fn(reg.mEntries[i]);
 			}
 
+			/// Nombre de types enregistres.
 			[[nodiscard]] static nk_uint32 Count() noexcept {
 				return static_cast<nk_uint32>(Global().mEntries.Size());
 			}

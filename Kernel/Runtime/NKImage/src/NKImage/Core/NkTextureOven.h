@@ -64,7 +64,7 @@ namespace nkentseu {
 			nk_uint32 filterMode = NKTEXFILTER_ANISO;    // NkLoadOptions::useAnisotropic == true
 
 			// ── COMPRESSION PAR BLOCS ────────────────────────────────────────
-			// `NKTEXFMT_INCONNU` (le defaut) = pas de compression, pixels bruts.
+			// `NKTEXFMT_UNKNOWN` (le defaut) = pas de compression, pixels bruts.
 			// Sinon, le code du format vise — seul `NKTEXFMT_BC1_RGB_UNORM` /
 			// `_SRGB` est livre aujourd'hui.
 			//
@@ -83,7 +83,7 @@ namespace nkentseu {
 			//                            BC5 est fait pour elles, il n'est pas livre)
 			//   - tout le reste        -> BC1 (ecart 8 a 93, PSNR 26,8 a 46,7 dB)
 			//
-			// `NKTEXFMT_INCONNU` reste disponible et veut dire « brut, je l'ai
+			// `NKTEXFMT_UNKNOWN` reste disponible et veut dire « brut, je l'ai
 			// choisi » — c'est ce que pose `NK_TEX_FORMAT=raw`.
 			nk_uint32 compression = NKTEXFMT_AUTO;
 	};
@@ -103,7 +103,7 @@ namespace nkentseu {
 			}
 
 			// Le format de pixel que le GPU acceptera, pour une image donnee.
-			// Rend NKTEXFMT_INCONNU si l'image doit d'abord etre convertie.
+			// Rend NKTEXFMT_UNKNOWN si l'image doit d'abord etre convertie.
 			[[nodiscard]] static nk_uint32 CodeFormat(NkImagePixelFormat f, bool srgb) noexcept {
 				switch (f) {
 					case NkImagePixelFormat::NK_GRAY8:
@@ -119,7 +119,7 @@ namespace nkentseu {
 					default:
 						// NK_RGB24 tombe ici EXPRES : il faut le convertir en
 						// RGBA32 avant, le GPU n'a pas de format a 3 octets.
-						return NKTEXFMT_INCONNU;
+						return NKTEXFMT_UNKNOWN;
 				}
 			}
 
@@ -202,7 +202,7 @@ namespace nkentseu {
 			[[nodiscard]] static nk_uint32 ChoisirCompression(const NkImage &img, bool srgb,
 															 const char **raison) noexcept {
 				const char *r = nullptr;
-				nk_uint32 code = NKTEXFMT_INCONNU;
+				nk_uint32 code = NKTEXFMT_UNKNOWN;
 
 				if (AAlphaUtile(img)) {
 					r = "alpha utile : BC1 n'en a pas, il la mangerait en silence";
@@ -245,7 +245,7 @@ namespace nkentseu {
 			// Le format demande est-il livre ? Rend une raison si non — un refus
 			// muet ferait croire a une compression appliquee.
 			[[nodiscard]] static const char *RaisonRefusCompression(nk_uint32 code, NkImagePixelFormat fmt) noexcept {
-				if (code == NKTEXFMT_INCONNU)
+				if (code == NKTEXFMT_UNKNOWN)
 					return nullptr; // pas de compression demandee
 				if (code != nk_uint32(NKTEXFMT_BC1_RGB_UNORM) && code != nk_uint32(NKTEXFMT_BC1_RGB_SRGB))
 					return "seul BC1 est livre : BC7, ETC2 et ASTC sont nommes, pas faits";
@@ -270,7 +270,7 @@ namespace nkentseu {
 					return Refus(err, "conversion vers un format televersable impossible");
 
 				const nk_uint32 code = CodeFormat(travail.Format(), reglages.sRGB);
-				if (code == NKTEXFMT_INCONNU)
+				if (code == NKTEXFMT_UNKNOWN)
 					return Refus(err, "format de pixel non cuisinable");
 				const nk_uint32 bpp = nk_uint32(BytesPerPixelOf(travail.Format()));
 
@@ -278,7 +278,7 @@ namespace nkentseu {
 				//    entier, parce que les descripteurs pointeront dedans : le
 				//    tampon ne doit plus bouger ensuite.
 				const nk_uint32 nMax = reglages.genererMips
-										   ? NkTexturePayload::CompteMipsComplet(nk_uint32(travail.Width()),
+										   ? NkTexturePayload::CountFullMips(nk_uint32(travail.Width()),
 																				 nk_uint32(travail.Height()))
 										   : 1u;
 				NkVector<NkVector<nk_uint8>> octets;
@@ -314,9 +314,9 @@ namespace nkentseu {
 					demande = ChoisirCompression(source, reglages.sRGB, &raison);
 					DerniereDecision() = raison ? raison : "";
 				} else {
-					DerniereDecision() = (demande == NKTEXFMT_INCONNU) ? "brut demande" : "compression demandee";
+					DerniereDecision() = (demande == NKTEXFMT_UNKNOWN) ? "brut demande" : "compression demandee";
 				}
-				if (demande != NKTEXFMT_INCONNU) {
+				if (demande != NKTEXFMT_UNKNOWN) {
 					const char *refus = RaisonRefusCompression(demande, cible);
 					if (refus)
 						return Refus(err, refus);
@@ -334,19 +334,19 @@ namespace nkentseu {
 
 				// 3. Assembler et encoder.
 				const nk_size nNiveaux = largeurs.Size();
-				NkTexCuisson cuisson;
+				NkTexBakeSettings cuisson;
 				cuisson.formatCode = codeFinal;
 				cuisson.width = largeurs[0];
 				cuisson.height = hauteurs[0];
 				cuisson.depth = 1u;
 				cuisson.arrayLayers = 1u;
-				cuisson.flags = (reglages.sRGB && NkTexFormatEstSrgb(codeFinal) ? nk_uint32(NKTEXFLAG_SRGB) : 0u) |
-								(nNiveaux > 1u ? nk_uint32(NKTEXFLAG_MIPS_PRECALCULES) : 0u);
+				cuisson.flags = (reglages.sRGB && NkTexFormatIsSrgb(codeFinal) ? nk_uint32(NKTEXFLAG_SRGB) : 0u) |
+								(nNiveaux > 1u ? nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS) : 0u);
 				cuisson.addressMode = reglages.addressMode;
 				cuisson.filterMode = reglages.filterMode;
 				cuisson.rowAlignment = 1u;
 				for (nk_size i = 0; i < nNiveaux; ++i) {
-					NkTexNiveauSource n;
+					NkTexSourceLevel n;
 					n.width = largeurs[i];
 					n.height = hauteurs[i];
 					n.depth = 1u;

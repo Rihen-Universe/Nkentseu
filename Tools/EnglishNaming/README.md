@@ -90,3 +90,17 @@ la référence sous l'ancien. Un en-tête opt-in qui inclut un module non décla
 `class`, `struct`, `union`, `enum`, `enumerator`, `function`, `method`, `field`, `variable`, `local`, `parameter`,
 `typedef`, `macro`, `namespace` : résolus par le compilateur. `token` : un jeton remplacé tel quel dans sa portée,
 sans le compilateur (par exemple le nom d'un cas de banc passé à la macro `TEST_CASE`).
+
+## Piège : `--module` ne voit pas les appelants (24/12/2026)
+
+`--module <Module>` limite le renommage aux fichiers de ce module : les appelants situés dans d'autres modules
+(NKImage, NKRenderer, Applications, Tools...) gardent l'ancien nom. Pour un module dont les noms sont utilisés
+ailleurs, lancer `apply` SANS `--module` (en un seul passage : si l'en-tête est déjà renommé, le compilateur ne
+résout plus l'ancien nom chez les appelants). Dans ce cas :
+
+1. mettre une portée VIDE (colonne « portée ») aux noms publics déclarés dans un en-tête : une portée donnée au
+   fichier de la déclaration exclut les appelants ; les locales, paramètres et noms d'espace anonyme gardent leur fichier ;
+2. l'outil rejoue alors TOUTE la table et touche des fichiers d'autres modules (lignes qui ne sont pas les vôtres) :
+   relire `git status`, remettre ces fichiers (`git checkout -- <fichier>`) avant de commiter ;
+3. les champs lus par accès (`p.valeurs`) dans un fichier qui ne se compile pas (en-tête de sous-module absent) restent
+   « non résolus » : les chercher par `grep` et les corriger à la main, puis le noter dans l'ETAT.

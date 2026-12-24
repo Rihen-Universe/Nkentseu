@@ -315,7 +315,7 @@ namespace nkentseu {
 			 *    l'ecrivain pose par defaut. Elle ne coute donc rien aux documents
 			 *    fabriques par le code.
 			 */
-			static const char *KeyVide() noexcept {
+			static const char *KeyEmpty() noexcept {
 				return "$vide";
 			}
 			/// La version du fichier, telle qu'ecrite
