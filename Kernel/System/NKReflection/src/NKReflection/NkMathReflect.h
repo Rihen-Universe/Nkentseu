@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMathReflect.h
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-06-25
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
