@@ -28,6 +28,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkReaderWriterLock.h
+ * @brief Le verrou lecteur-rédacteur : plusieurs lecteurs ensemble, ou un seul rédacteur.
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/lecture_ecriture.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkReaderWriterLock.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_READERWRITERLOCK_H__
@@ -84,66 +92,82 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET RÈGLES DE COPIE
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur par défaut : initialise les compteurs à zéro.
-				/// @note Garantie noexcept : aucune allocation ni exception possible.
-				/// @note Le verrou est immédiatement utilisable après construction.
+				/**
+				 * @brief Constructeur par défaut : initialise les compteurs à zéro.
+				 * @note Garantie noexcept : aucune allocation ni exception possible.
+				 * @note Le verrou est immédiatement utilisable après construction.
+				 */
 				NkReaderWriterLock() noexcept;
 
-				/// @brief Constructeur de copie supprimé : verrou non-copiable.
-				/// @note Un verrou représente une ressource de synchronisation unique.
+				/**
+				 * @brief Constructeur de copie supprimé : verrou non-copiable.
+				 * @note Un verrou représente une ressource de synchronisation unique.
+				 */
 				NkReaderWriterLock(const NkReaderWriterLock &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : verrou non-affectable.
+				/** @brief Opérateur d'affectation supprimé : verrou non-affectable. */
 				NkReaderWriterLock &operator=(const NkReaderWriterLock &) = delete;
 
 				// -------------------------------------------------------------
 				// API LECTURE (shared access)
 				// -------------------------------------------------------------
 
-				/// @brief Acquiert le verrou en mode lecture (partagé).
-				/// @note Plusieurs threads peuvent détenir le verrou en lecture simultanément.
-				/// @note Bloque si un writer est actif OU si des writers sont en attente.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @warning Ne pas appeler LockRead() depuis un thread qui détient déjà un lock
-				///          sur ce verrou (sauf si NkRecursiveMutex est utilisé en interne).
+				/**
+				 * @brief Acquiert le verrou en mode lecture (partagé).
+				 * @note Plusieurs threads peuvent détenir le verrou en lecture simultanément.
+				 * @note Bloque si un writer est actif OU si des writers sont en attente.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @warning Ne pas appeler LockRead() depuis un thread qui détient déjà un lock
+				 *          sur ce verrou (sauf si NkRecursiveMutex est utilisé en interne).
+				 */
 				void LockRead() noexcept;
 
-				/// @brief Tente d'acquérir le verrou en lecture sans blocage.
-				/// @return true si acquis, false si un writer est actif ou en attente.
-				/// @note Retourne immédiatement dans tous les cas (non-bloquant).
-				/// @note Utile pour les algorithmes avec fallback rapide.
+				/**
+				 * @brief Tente d'acquérir le verrou en lecture sans blocage.
+				 * @return true si acquis, false si un writer est actif ou en attente.
+				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
+				 * @note Utile pour les algorithmes avec fallback rapide.
+				 */
 				[[nodiscard]] nk_bool TryLockRead() noexcept;
 
-				/// @brief Libère le verrou en mode lecture.
-				/// @note Décrémente le compteur de readers.
-				/// @note Si ce thread était le dernier reader, notifie un writer en attente.
-				/// @warning Doit être appelé par le thread qui a acquis le lock en lecture.
-				/// @warning Appel sans LockRead() préalable = comportement indéfini.
+				/**
+				 * @brief Libère le verrou en mode lecture.
+				 * @note Décrémente le compteur de readers.
+				 * @note Si ce thread était le dernier reader, notifie un writer en attente.
+				 * @warning Doit être appelé par le thread qui a acquis le lock en lecture.
+				 * @warning Appel sans LockRead() préalable = comportement indéfini.
+				 */
 				void UnlockRead() noexcept;
 
 				// -------------------------------------------------------------
 				// API ÉCRITURE (exclusive access)
 				// -------------------------------------------------------------
 
-				/// @brief Acquiert le verrou en mode écriture (exclusif).
-				/// @note Seul un thread peut détenir le verrou en écriture à la fois.
-				/// @note Exclut tous les readers et autres writers pendant la détention.
-				/// @note Bloque jusqu'à ce que tous les readers actifs aient terminé.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @warning Ne pas appeler LockWrite() depuis un thread qui détient déjà un lock.
+				/**
+				 * @brief Acquiert le verrou en mode écriture (exclusif).
+				 * @note Seul un thread peut détenir le verrou en écriture à la fois.
+				 * @note Exclut tous les readers et autres writers pendant la détention.
+				 * @note Bloque jusqu'à ce que tous les readers actifs aient terminé.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @warning Ne pas appeler LockWrite() depuis un thread qui détient déjà un lock.
+				 */
 				void LockWrite() noexcept;
 
-				/// @brief Tente d'acquérir le verrou en écriture sans blocage.
-				/// @return true si acquis, false si des readers/writers sont actifs ou en attente.
-				/// @note Retourne immédiatement dans tous les cas (non-bloquant).
-				/// @note Utile pour les mises à jour opportunistes avec fallback.
+				/**
+				 * @brief Tente d'acquérir le verrou en écriture sans blocage.
+				 * @return true si acquis, false si des readers/writers sont actifs ou en attente.
+				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
+				 * @note Utile pour les mises à jour opportunistes avec fallback.
+				 */
 				[[nodiscard]] nk_bool TryLockWrite() noexcept;
 
-				/// @brief Libère le verrou en mode écriture.
-				/// @note Décrémente le compteur de writers.
-				/// @note Notifie tous les readers en attente, puis un writer si présent.
-				/// @warning Doit être appelé par le thread qui a acquis le lock en écriture.
-				/// @warning Appel sans LockWrite() préalable = comportement indéfini.
+				/**
+				 * @brief Libère le verrou en mode écriture.
+				 * @note Décrémente le compteur de writers.
+				 * @note Notifie tous les readers en attente, puis un writer si présent.
+				 * @warning Doit être appelé par le thread qui a acquis le lock en écriture.
+				 * @warning Appel sans LockWrite() préalable = comportement indéfini.
+				 */
 				void UnlockWrite() noexcept;
 
 			private:
@@ -179,25 +203,29 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : acquiert immédiatement le read lock.
-				/// @param lock Référence vers le NkReaderWriterLock à protéger.
-				/// @note Garantie noexcept : LockRead() ne lève pas d'exception.
-				/// @note Le verrou en lecture est détenu dès la fin de cette ligne.
+				/**
+				 * @brief Constructeur : acquiert immédiatement le read lock.
+				 * @param lock Référence vers le NkReaderWriterLock à protéger.
+				 * @note Garantie noexcept : LockRead() ne lève pas d'exception.
+				 * @note Le verrou en lecture est détenu dès la fin de cette ligne.
+				 */
 				explicit NkReadLock(NkReaderWriterLock &lock) noexcept;
 
-				/// @brief Destructeur : libère automatiquement le read lock.
-				/// @note Garantie noexcept : UnlockRead() est toujours sûr.
-				/// @note Appel automatique à la sortie de portée (même sur exception).
+				/**
+				 * @brief Destructeur : libère automatiquement le read lock.
+				 * @note Garantie noexcept : UnlockRead() est toujours sûr.
+				 * @note Appel automatique à la sortie de portée (même sur exception).
+				 */
 				~NkReadLock() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : lock non-copiable.
+				/** @brief Constructeur de copie supprimé : lock non-copiable. */
 				NkReadLock(const NkReadLock &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : lock non-affectable.
+				/** @brief Opérateur d'affectation supprimé : lock non-affectable. */
 				NkReadLock &operator=(const NkReadLock &) = delete;
 
 			private:
@@ -205,7 +233,7 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Référence vers le verrou géré.
+				/** @brief Référence vers le verrou géré. */
 				NkReaderWriterLock &mLock;
 		};
 
@@ -229,25 +257,29 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : acquiert immédiatement le write lock.
-				/// @param lock Référence vers le NkReaderWriterLock à protéger.
-				/// @note Garantie noexcept : LockWrite() ne lève pas d'exception.
-				/// @note Le verrou en écriture est détenu dès la fin de cette ligne.
+				/**
+				 * @brief Constructeur : acquiert immédiatement le write lock.
+				 * @param lock Référence vers le NkReaderWriterLock à protéger.
+				 * @note Garantie noexcept : LockWrite() ne lève pas d'exception.
+				 * @note Le verrou en écriture est détenu dès la fin de cette ligne.
+				 */
 				explicit NkWriteLock(NkReaderWriterLock &lock) noexcept;
 
-				/// @brief Destructeur : libère automatiquement le write lock.
-				/// @note Garantie noexcept : UnlockWrite() est toujours sûr.
-				/// @note Appel automatique à la sortie de portée (même sur exception).
+				/**
+				 * @brief Destructeur : libère automatiquement le write lock.
+				 * @note Garantie noexcept : UnlockWrite() est toujours sûr.
+				 * @note Appel automatique à la sortie de portée (même sur exception).
+				 */
 				~NkWriteLock() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : lock non-copiable.
+				/** @brief Constructeur de copie supprimé : lock non-copiable. */
 				NkWriteLock(const NkWriteLock &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : lock non-affectable.
+				/** @brief Opérateur d'affectation supprimé : lock non-affectable. */
 				NkWriteLock &operator=(const NkWriteLock &) = delete;
 
 			private:
@@ -255,7 +287,7 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Référence vers le verrou géré.
+				/** @brief Référence vers le verrou géré. */
 				NkReaderWriterLock &mLock;
 		};
 

@@ -24,6 +24,13 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkPromise.h
+ * @brief Alias de compatibilité : NkPromise et NkFuture accessibles depuis nkentseu, à remplacer par nkentseu::threading.
+ * @ingroup LegacyCompatibility
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkPromise.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_NKPROMISE_H__
@@ -44,23 +51,27 @@ namespace nkentseu {
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkPromise<T>
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité pour NkPromise<T>.
-	/// @ingroup LegacyCompatibility
-	/// @tparam T Type de la valeur produite par le promise.
-	/// @deprecated Utiliser directement nkentseu::threading::NkPromise<T>
-	/// @note Cet alias est résolu à la compilation : zero runtime overhead.
-	/// @note Aucun code supplémentaire n'est généré par cet alias.
+	/**
+	 * @brief Alias de compatibilité pour NkPromise<T>.
+	 * @ingroup LegacyCompatibility
+	 * @tparam T Type de la valeur produite par le promise.
+	 * @deprecated Utiliser directement nkentseu::threading::NkPromise<T>
+	 * @note Cet alias est résolu à la compilation : zero runtime overhead.
+	 * @note Aucun code supplémentaire n'est généré par cet alias.
+	 */
 	template <typename T> using NkPromise = ::nkentseu::threading::NkPromise<T>;
 
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkFuture<T>
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité pour NkFuture<T>.
-	/// @ingroup LegacyCompatibility
-	/// @tparam T Type de la valeur consommée via le future.
-	/// @deprecated Utiliser directement nkentseu::threading::NkFuture<T>
-	/// @note Cet alias est résolu à la compilation : zero runtime overhead.
-	/// @note La spécialisation NkFuture<void> est également redirigée.
+	/**
+	 * @brief Alias de compatibilité pour NkFuture<T>.
+	 * @ingroup LegacyCompatibility
+	 * @tparam T Type de la valeur consommée via le future.
+	 * @deprecated Utiliser directement nkentseu::threading::NkFuture<T>
+	 * @note Cet alias est résolu à la compilation : zero runtime overhead.
+	 * @note La spécialisation NkFuture<void> est également redirigée.
+	 */
 	template <typename T> using NkFuture = ::nkentseu::threading::NkFuture<T>;
 } // namespace nkentseu
 

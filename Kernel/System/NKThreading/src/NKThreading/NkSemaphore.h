@@ -25,6 +25,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkSemaphore.h
+ * @brief Le sémaphore compteur : limite le nombre de fils qui entrent ensemble.
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSemaphore.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_SEMAPHORE_H__
@@ -77,84 +85,102 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : initialise le sémaphore avec un compteur initial.
-				/// @param initialCount Valeur initiale du compteur (ressources disponibles).
-				/// @param maxCount Valeur maximale du compteur (capacité totale).
-				/// @note Si maxCount < initialCount, maxCount est ajusté à initialCount.
-				/// @note Garantie noexcept : aucune allocation ni exception possible.
-				/// @note initialCount = 0 : sémaphore initialement indisponible (barrière).
-				/// @note maxCount = 0xFFFFFFFF : pas de limite pratique (sémaphore "infini").
+				/**
+				 * @brief Constructeur : initialise le sémaphore avec un compteur initial.
+				 * @param initialCount Valeur initiale du compteur (ressources disponibles).
+				 * @param maxCount Valeur maximale du compteur (capacité totale).
+				 * @note Si maxCount < initialCount, maxCount est ajusté à initialCount.
+				 * @note Garantie noexcept : aucune allocation ni exception possible.
+				 * @note initialCount = 0 : sémaphore initialement indisponible (barrière).
+				 * @note maxCount = 0xFFFFFFFF : pas de limite pratique (sémaphore "infini").
+				 */
 				explicit NkSemaphore(nk_uint32 initialCount = 0u, nk_uint32 maxCount = 0xFFFFFFFFu) noexcept;
 
-				/// @brief Destructeur : libère les ressources internes.
-				/// @note Garantie noexcept : destruction toujours sûre.
-				/// @note Les threads en attente sur Acquire() peuvent rester bloqués ;
-				///       il est de la responsabilité de l'appelant de les réveiller avant.
+				/**
+				 * @brief Destructeur : libère les ressources internes.
+				 * @note Garantie noexcept : destruction toujours sûre.
+				 * @note Les threads en attente sur Acquire() peuvent rester bloqués ;
+				 *       il est de la responsabilité de l'appelant de les réveiller avant.
+				 */
 				~NkSemaphore() = default;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : sémaphore non-copiable.
-				/// @note Un sémaphore représente une ressource système partagée unique.
+				/**
+				 * @brief Constructeur de copie supprimé : sémaphore non-copiable.
+				 * @note Un sémaphore représente une ressource système partagée unique.
+				 */
 				NkSemaphore(const NkSemaphore &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : sémaphore non-affectable.
+				/** @brief Opérateur d'affectation supprimé : sémaphore non-affectable. */
 				NkSemaphore &operator=(const NkSemaphore &) = delete;
 
 				// -------------------------------------------------------------
 				// API D'ACQUISITION (consommation de ressources)
 				// -------------------------------------------------------------
 
-				/// @brief Acquiert une unité du sémaphore (bloquant).
-				/// @note Bloque indéfiniment si mCount == 0 jusqu'à notification.
-				/// @note Décrémente mCount de 1 après acquisition réussie.
-				/// @warning Peut bloquer indéfiniment si personne n'appelle Release().
-				/// @warning Appel récursif depuis le même thread = deadlock potentiel
-				///          si le thread détient déjà le mutex interne (rare mais possible).
+				/**
+				 * @brief Acquiert une unité du sémaphore (bloquant).
+				 * @note Bloque indéfiniment si mCount == 0 jusqu'à notification.
+				 * @note Décrémente mCount de 1 après acquisition réussie.
+				 * @warning Peut bloquer indéfiniment si personne n'appelle Release().
+				 * @warning Appel récursif depuis le même thread = deadlock potentiel
+				 *          si le thread détient déjà le mutex interne (rare mais possible).
+				 */
 				void Acquire() noexcept;
 
-				/// @brief Tente d'acquérir sans blocage.
-				/// @return true si acquis (mCount > 0), false sinon.
-				/// @note Retourne immédiatement dans tous les cas (non-bloquant).
-				/// @note Utile pour les algorithmes lock-free avec fallback.
+				/**
+				 * @brief Tente d'acquérir sans blocage.
+				 * @return true si acquis (mCount > 0), false sinon.
+				 * @note Retourne immédiatement dans tous les cas (non-bloquant).
+				 * @note Utile pour les algorithmes lock-free avec fallback.
+				 */
 				[[nodiscard]] nk_bool TryAcquire() noexcept;
 
-				/// @brief Tente d'acquérir avec timeout maximal.
-				/// @param milliseconds Durée d'attente maximale en millisecondes.
-				/// @return true si acquis avant timeout, false sinon.
-				/// @note Timeout relatif : compté depuis l'appel de la méthode.
-				/// @note Précision dépend du scheduler OS (non garantie milliseconde).
+				/**
+				 * @brief Tente d'acquérir avec timeout maximal.
+				 * @param milliseconds Durée d'attente maximale en millisecondes.
+				 * @return true si acquis avant timeout, false sinon.
+				 * @note Timeout relatif : compté depuis l'appel de la méthode.
+				 * @note Précision dépend du scheduler OS (non garantie milliseconde).
+				 */
 				[[nodiscard]] nk_bool TryAcquireFor(nk_uint32 milliseconds) noexcept;
 
 				// -------------------------------------------------------------
 				// API DE LIBÉRATION (production de ressources)
 				// -------------------------------------------------------------
 
-				/// @brief Libère une ou plusieurs unités du sémaphore.
-				/// @param count Nombre d'unités à libérer (par défaut : 1).
-				/// @return true si libération réussie, false si overflow détecté.
-				/// @note Incrémente mCount de 'count' et notifie 'count' waiters.
-				/// @note Échoue si mCount + count > mMaxCount (protection overflow).
-				/// @note NotifyOne() appelé 'count' fois pour réveiller les waiters.
+				/**
+				 * @brief Libère une ou plusieurs unités du sémaphore.
+				 * @param count Nombre d'unités à libérer (par défaut : 1).
+				 * @return true si libération réussie, false si overflow détecté.
+				 * @note Incrémente mCount de 'count' et notifie 'count' waiters.
+				 * @note Échoue si mCount + count > mMaxCount (protection overflow).
+				 * @note NotifyOne() appelé 'count' fois pour réveiller les waiters.
+				 */
 				[[nodiscard]] nk_bool Release(nk_uint32 count = 1u) noexcept;
 
 				// -------------------------------------------------------------
 				// REQUÊTES D'ÉTAT (const, thread-safe)
 				// -------------------------------------------------------------
 
-				/// @brief Récupère la valeur courante du compteur.
-				/// @return Nombre d'unités actuellement disponibles.
-				/// @note Thread-safe : lecture protégée par mutex interne.
-				/// @note Valeur potentiellement obsolète dès le retour (concurrence).
-				/// @note Utile pour le debugging et les métriques, pas pour la logique.
+				/**
+				 * @brief Récupère la valeur courante du compteur.
+				 * @return Nombre d'unités actuellement disponibles.
+				 * @note Thread-safe : lecture protégée par mutex interne.
+				 * @note Valeur potentiellement obsolète dès le retour (concurrence).
+				 * @note Utile pour le debugging et les métriques, pas pour la logique.
+				 */
 				[[nodiscard]] nk_uint32 GetCount() const noexcept;
 
-				/// @brief Récupère la capacité maximale du sémaphore.
-				/// @return Valeur de mMaxCount fixée à la construction.
-				/// @note Immutable après construction : pas de mutex requis.
-				/// @note Utile pour valider les appels à Release() côté client.
+				/**
+				 * @brief Récupère la capacité maximale du sémaphore.
+				 * @return Valeur de mMaxCount fixée à la construction.
+				 * @note Immutable après construction : pas de mutex requis.
+				 * @note Utile pour valider les appels à Release() côté client.
+				 */
 				[[nodiscard]] nk_uint32 GetMaxCount() const noexcept;
 
 			private:

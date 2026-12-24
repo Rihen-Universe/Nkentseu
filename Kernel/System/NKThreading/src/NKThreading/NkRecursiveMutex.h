@@ -23,6 +23,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkRecursiveMutex.h
+ * @brief Alias de compatibilité : NkRecursiveMutex accessible depuis nkentseu, à remplacer par nkentseu::threading.
+ * @ingroup LegacyCompatibility
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkRecursiveMutex.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_NKRECURSIVEMUTEX_H__
@@ -43,13 +51,15 @@ namespace nkentseu {
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkRecursiveMutex
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité pour NkRecursiveMutex.
-	/// @ingroup LegacyCompatibility
-	/// @deprecated Utiliser directement nkentseu::threading::NkRecursiveMutex
-	/// @note Cet alias est résolu à la compilation : zero runtime overhead.
-	/// @note Aucune duplication de code : pointe vers l'implémentation moderne.
-	/// @warning Les mutex réentrants ont un overhead de performance ;
-	///          privilégier NkMutex quand la récursivité n'est pas requise.
+	/**
+	 * @brief Alias de compatibilité pour NkRecursiveMutex.
+	 * @ingroup LegacyCompatibility
+	 * @deprecated Utiliser directement nkentseu::threading::NkRecursiveMutex
+	 * @note Cet alias est résolu à la compilation : zero runtime overhead.
+	 * @note Aucune duplication de code : pointe vers l'implémentation moderne.
+	 * @warning Les mutex réentrants ont un overhead de performance ;
+	 *          privilégier NkMutex quand la récursivité n'est pas requise.
+	 */
 	using NkRecursiveMutex = ::nkentseu::threading::NkRecursiveMutex;
 } // namespace nkentseu
 

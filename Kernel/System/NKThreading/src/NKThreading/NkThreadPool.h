@@ -26,6 +26,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkThreadPool.h
+ * @brief Le groupe de fils de travail, avec vol de tâches entre les files.
+ * @ingroup ThreadPoolTypes
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/pool.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadPool.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_THREADPOOL_H__
@@ -54,17 +62,21 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// TYPE ALIAS : Task
 		// -------------------------------------------------------------------------
-		/// @brief Type de tâche exécutable par le thread pool.
-		/// @ingroup ThreadPoolTypes
-		/// @note Fonction sans arguments ni valeur de retour, encapsulée dans NkFunction.
-		/// @note Supporte lambdas, std::function, pointeurs de fonction, functors.
+		/**
+		 * @brief Type de tâche exécutable par le thread pool.
+		 * @ingroup ThreadPoolTypes
+		 * @note Fonction sans arguments ni valeur de retour, encapsulée dans NkFunction.
+		 * @note Supporte lambdas, std::function, pointeurs de fonction, functors.
+		 */
 		using Task = NkFunction<void()>;
 
 		// -------------------------------------------------------------------------
 		// FORWARD DECLARATION
 		// -------------------------------------------------------------------------
-		/// @brief Déclaration anticipée de l'implémentation interne.
-		/// @note NkThreadPoolImpl est définie dans le fichier .cpp pour isolation.
+		/**
+		 * @brief Déclaration anticipée de l'implémentation interne.
+		 * @note NkThreadPoolImpl est définie dans le fichier .cpp pour isolation.
+		 */
 		class NkThreadPoolImpl;
 
 		/**
@@ -100,131 +112,162 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : crée un pool avec N worker threads.
-				/// @param numWorkers Nombre de threads workers.
-				/// @note Si numWorkers == 0 : utilise le nombre de cores logiques détectés.
-				/// @note Garantie noexcept : les échecs d'allocation sont gérés en interne.
-				/// @note Les threads démarrent immédiatement après construction.
+				/**
+				 * @brief Constructeur : crée un pool avec N worker threads.
+				 * @param numWorkers Nombre de threads workers.
+				 * @note Si numWorkers == 0 : utilise le nombre de cores logiques détectés.
+				 * @note Garantie noexcept : les échecs d'allocation sont gérés en interne.
+				 * @note Les threads démarrent immédiatement après construction.
+				 */
 				explicit NkThreadPool(nk_uint32 numWorkers = 0) noexcept;
 
-				/// @brief Destructeur : appelle Shutdown() automatiquement.
-				/// @note Garantie noexcept : nettoyage toujours sûr.
-				/// @note Attend la completion des tâches en cours avant destruction.
-				/// @warning Ne pas détruire le pool pendant qu'une tâche accède
-				///          à des données locales du scope parent.
+				/**
+				 * @brief Destructeur : appelle Shutdown() automatiquement.
+				 * @note Garantie noexcept : nettoyage toujours sûr.
+				 * @note Attend la completion des tâches en cours avant destruction.
+				 * @warning Ne pas détruire le pool pendant qu'une tâche accède
+				 *          à des données locales du scope parent.
+				 */
 				~NkThreadPool() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : pool non-copiable.
-				/// @note Un pool de threads représente une ressource système unique.
+				/**
+				 * @brief Constructeur de copie supprimé : pool non-copiable.
+				 * @note Un pool de threads représente une ressource système unique.
+				 */
 				NkThreadPool(const NkThreadPool &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : pool non-affectable.
+				/** @brief Opérateur d'affectation supprimé : pool non-affectable. */
 				NkThreadPool &operator=(const NkThreadPool &) = delete;
 
-				/// @brief Constructeur de déplacement supprimé : non-déplaçable.
-				/// @note L'état interne du pool ne peut être transféré entre instances.
+				/**
+				 * @brief Constructeur de déplacement supprimé : non-déplaçable.
+				 * @note L'état interne du pool ne peut être transféré entre instances.
+				 */
 				NkThreadPool(NkThreadPool &&) = delete;
 
-				/// @brief Opérateur de déplacement supprimé : non-déplaçable.
+				/** @brief Opérateur de déplacement supprimé : non-déplaçable. */
 				NkThreadPool &operator=(NkThreadPool &&) = delete;
 
 				// -------------------------------------------------------------
 				// API DE SOUMISSION DE TÂCHES
 				// -------------------------------------------------------------
 
-				/// @brief Soumet une tâche à exécution asynchrone.
-				/// @param task Fonction à exécuter dans le pool (déplacée).
-				/// @note La tâche est ajoutée à la queue et exécutée par un worker disponible.
-				/// @note Si le pool est en shutdown, la tâche est ignorée silencieusement.
-				/// @note Garantie noexcept : les erreurs de soumission sont gérées en interne.
+				/**
+				 * @brief Soumet une tâche à exécution asynchrone.
+				 * @param task Fonction à exécuter dans le pool (déplacée).
+				 * @note La tâche est ajoutée à la queue et exécutée par un worker disponible.
+				 * @note Si le pool est en shutdown, la tâche est ignorée silencieusement.
+				 * @note Garantie noexcept : les erreurs de soumission sont gérées en interne.
+				 */
 				void Enqueue(Task task) noexcept;
 
-				/// @brief Soumet une tâche avec priorité d'ordonnancement.
-				/// @param task Fonction à exécuter dans le pool.
-				/// @param priority Priorité dans [-2, +2] : -2=low, 0=normal, +2=high.
-				/// @note Les tâches high-priority sont traitées avant les normal/low.
-				/// @note Implémentation actuelle : la priorité est ignorée (stub pour extension future).
-				/// @note Pour un ordonnancement prioritaire réel, utiliser une queue hiérarchique.
+				/**
+				 * @brief Soumet une tâche avec priorité d'ordonnancement.
+				 * @param task Fonction à exécuter dans le pool.
+				 * @param priority Priorité dans [-2, +2] : -2=low, 0=normal, +2=high.
+				 * @note Les tâches high-priority sont traitées avant les normal/low.
+				 * @note Implémentation actuelle : la priorité est ignorée (stub pour extension future).
+				 * @note Pour un ordonnancement prioritaire réel, utiliser une queue hiérarchique.
+				 */
 				void EnqueuePriority(Task task, nk_int32 priority = 0) noexcept;
 
-				/// @brief Soumet une tâche avec affinité CPU préférée.
-				/// @param task Fonction à exécuter dans le pool.
-				/// @param cpuCore Index du core CPU préféré (0-based).
-				/// @note Si le worker correspondant est idle, la tâche lui est routée directement.
-				/// @note Sinon, la tâche tombe dans la queue générale (fallback).
-				/// @note Implémentation actuelle : l'affinité est ignorée (stub pour extension future).
-				/// @note Utile pour la localité de cache et la réduction des migrations inter-cores.
+				/**
+				 * @brief Soumet une tâche avec affinité CPU préférée.
+				 * @param task Fonction à exécuter dans le pool.
+				 * @param cpuCore Index du core CPU préféré (0-based).
+				 * @note Si le worker correspondant est idle, la tâche lui est routée directement.
+				 * @note Sinon, la tâche tombe dans la queue générale (fallback).
+				 * @note Implémentation actuelle : l'affinité est ignorée (stub pour extension future).
+				 * @note Utile pour la localité de cache et la réduction des migrations inter-cores.
+				 */
 				void EnqueueAffinity(Task task, nk_uint32 cpuCore) noexcept;
 
-				/// @brief Parallélise une boucle sur un range d'itérations.
-				/// @tparam Func Type callable prenant un index (size_t) et retournant void.
-				/// @param count Nombre total d'itérations à paralléliser.
-				/// @param func Fonction à exécuter pour chaque index [0, count).
-				/// @param grainSize Nombre d'itérations regroupées par tâche (chunk size).
-				/// @note Découpe automatiquement le travail en chunks de taille grainSize.
-				/// @note Chaque chunk est soumis comme tâche indépendante via Enqueue().
-				/// @note Un grainSize plus grand réduit l'overhead de scheduling mais peut
-				///       déséquilibrer la charge si les itérations ont des durées variables.
-				/// @warning La fonction func doit être thread-safe et ne pas dépendre
-				///          de l'ordre d'exécution des itérations.
+				/**
+				 * @brief Parallélise une boucle sur un range d'itérations.
+				 * @tparam Func Type callable prenant un index (size_t) et retournant void.
+				 * @param count Nombre total d'itérations à paralléliser.
+				 * @param func Fonction à exécuter pour chaque index [0, count).
+				 * @param grainSize Nombre d'itérations regroupées par tâche (chunk size).
+				 * @note Découpe automatiquement le travail en chunks de taille grainSize.
+				 * @note Chaque chunk est soumis comme tâche indépendante via Enqueue().
+				 * @note Un grainSize plus grand réduit l'overhead de scheduling mais peut
+				 *       déséquilibrer la charge si les itérations ont des durées variables.
+				 * @warning La fonction func doit être thread-safe et ne pas dépendre
+				 *          de l'ordre d'exécution des itérations.
+				 */
 				template <typename Func> void ParallelFor(nk_size count, Func &&func, nk_size grainSize = 1) noexcept;
 
 				// -------------------------------------------------------------
 				// API DE CONTRÔLE ET REQUÊTES
 				// -------------------------------------------------------------
 
-				/// @brief Attend la completion de toutes les tâches soumises.
-				/// @note Bloque le thread appelant jusqu'à ce que la queue soit vide
-				///       ET que tous les workers aient terminé leur tâche courante.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @note N'est pas affecté par les nouvelles soumissions pendant l'attente :
-				///       si une tâche soumise pendant Join() en crée d'autres, Join() attendra aussi.
+				/**
+				 * @brief Attend la completion de toutes les tâches soumises.
+				 * @note Bloque le thread appelant jusqu'à ce que la queue soit vide
+				 *       ET que tous les workers aient terminé leur tâche courante.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @note N'est pas affecté par les nouvelles soumissions pendant l'attente :
+				 *       si une tâche soumise pendant Join() en crée d'autres, Join() attendra aussi.
+				 */
 				void Join() noexcept;
 
-				/// @brief Arrête gracieusement le pool de threads.
-				/// @note 1. Marque le pool comme shutdown (nouvelles tâches ignorées)
-				///       2. Notifie tous les workers en attente pour qu'ils terminent
-				///       3. Attend que tous les workers aient terminé leur boucle
-				///       4. Libère les ressources associées aux threads
-				/// @note Après Shutdown(), le pool ne peut plus être réutilisé.
-				/// @note Appel automatique au destructeur si non appelé explicitement.
+				/**
+				 * @brief Arrête gracieusement le pool de threads.
+				 * @note 1. Marque le pool comme shutdown (nouvelles tâches ignorées)
+				 *       2. Notifie tous les workers en attente pour qu'ils terminent
+				 *       3. Attend que tous les workers aient terminé leur boucle
+				 *       4. Libère les ressources associées aux threads
+				 * @note Après Shutdown(), le pool ne peut plus être réutilisé.
+				 * @note Appel automatique au destructeur si non appelé explicitement.
+				 */
 				void Shutdown() noexcept;
 
-				/// @brief Récupère le nombre de worker threads configurés.
-				/// @return Nombre de threads workers (fixé à la construction).
-				/// @note Thread-safe : lecture sans mutex car valeur immutable.
-				/// @note Ne reflète pas l'état d'activité des threads (certains peuvent être idle).
+				/**
+				 * @brief Récupère le nombre de worker threads configurés.
+				 * @return Nombre de threads workers (fixé à la construction).
+				 * @note Thread-safe : lecture sans mutex car valeur immutable.
+				 * @note Ne reflète pas l'état d'activité des threads (certains peuvent être idle).
+				 */
 				[[nodiscard]] nk_uint32 GetNumWorkers() const noexcept;
 
-				/// @brief (19/11/2026, temps-reel-realiste-9) La priorite de scheduling de TOUS les workers (la meme echelle
-				///        que NkThread::SetPriority : -2 a +2). Un groupe de fond (cuisson, ciel) passe sous le fil de l'image.
+				/**
+				 * @brief (19/11/2026, temps-reel-realiste-9) La priorite de scheduling de TOUS les workers (la meme echelle
+				 *        que NkThread::SetPriority : -2 a +2). Un groupe de fond (cuisson, ciel) passe sous le fil de l'image.
+				 * @param priority La priorité, de -2 (la plus basse) à +2 (la plus haute).
+				 */
 				void SetWorkerPriority(nk_int32 priority) noexcept;
 
-				/// @brief Récupère le nombre approximatif de tâches en attente.
-				/// @return Taille courante de la queue de tâches.
-				/// @note Valeur instantanée : peut changer immédiatement après la lecture.
-				/// @note Thread-safe : lecture protégée par mutex interne.
-				/// @note Utile pour le monitoring et le debugging, pas pour la logique de sync.
+				/**
+				 * @brief Récupère le nombre approximatif de tâches en attente.
+				 * @return Taille courante de la queue de tâches.
+				 * @note Valeur instantanée : peut changer immédiatement après la lecture.
+				 * @note Thread-safe : lecture protégée par mutex interne.
+				 * @note Utile pour le monitoring et le debugging, pas pour la logique de sync.
+				 */
 				[[nodiscard]] nk_size GetQueueSize() const noexcept;
 
-				/// @brief Récupère le nombre total de tâches complétées depuis le démarrage.
-				/// @return Compteur cumulatif de tâches exécutées avec succès.
-				/// @note Thread-safe : lecture protégée par mutex interne.
-				/// @note Ne décrémente jamais : valeur monotone croissante.
-				/// @note Utile pour les métriques de performance et le profiling.
+				/**
+				 * @brief Récupère le nombre total de tâches complétées depuis le démarrage.
+				 * @return Compteur cumulatif de tâches exécutées avec succès.
+				 * @note Thread-safe : lecture protégée par mutex interne.
+				 * @note Ne décrémente jamais : valeur monotone croissante.
+				 * @note Utile pour les métriques de performance et le profiling.
+				 */
 				[[nodiscard]] nk_uint64 GetTasksCompleted() const noexcept;
 
-				/// @brief Récupère le pool global singleton (lazy initialization).
-				/// @return Référence vers l'instance unique de NkThreadPool.
-				/// @note Thread-safe : initialisation garantie par C++11 magic static.
-				/// @note Configure automatiquement le nombre de workers = cores logiques.
-				/// @note Pratique pour l'accès rapide sans gestion manuelle du cycle de vie.
-				/// @warning Le singleton persiste jusqu'à la fin du programme :
-				///          éviter de l'utiliser dans des bibliothèques chargées dynamiquement.
+				/**
+				 * @brief Récupère le pool global singleton (lazy initialization).
+				 * @return Référence vers l'instance unique de NkThreadPool.
+				 * @note Thread-safe : initialisation garantie par C++11 magic static.
+				 * @note Configure automatiquement le nombre de workers = cores logiques.
+				 * @note Pratique pour l'accès rapide sans gestion manuelle du cycle de vie.
+				 * @warning Le singleton persiste jusqu'à la fin du programme :
+				 *          éviter de l'utiliser dans des bibliothèques chargées dynamiquement.
+				 */
 				static NkThreadPool &GetGlobal() noexcept;
 
 			private:
@@ -232,10 +275,12 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS (implémentation Pimpl)
 				// -------------------------------------------------------------
 
-				/// @brief Pointeur unique vers l'implémentation interne.
-				/// @note NkThreadPoolImpl est définie dans le fichier .cpp.
-				/// @note Permet de cacher les détails d'implémentation et de réduire
-				///       les dépendances de compilation pour les utilisateurs du header.
+				/**
+				 * @brief Pointeur unique vers l'implémentation interne.
+				 * @note NkThreadPoolImpl est définie dans le fichier .cpp.
+				 * @note Permet de cacher les détails d'implémentation et de réduire
+				 *       les dépendances de compilation pour les utilisateurs du header.
+				 */
 				memory::NkUniquePtr<NkThreadPoolImpl> mImpl;
 		};
 

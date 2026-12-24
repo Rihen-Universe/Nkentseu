@@ -29,6 +29,13 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NKThreading.h
+ * @brief L'en-tête principal de NKThreading : inclut toutes les primitives du module et les fonctions utilitaires (Pause, GetHardwareConcurrency).
+ * @ingroup ThreadingUtilities
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NKThreading.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_H__
@@ -136,151 +143,163 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-NAMESPACE : threading (API publique principale)
 	// =====================================================================
-	/// @namespace nkentseu::threading
-	/// @brief Module de primitives de threading et synchronisation.
-	///
-	/// Ce namespace regroupe toutes les APIs publiques pour :
-	/// - La création et gestion de threads natifs (@ref NkThread)
-	/// - La synchronisation entre threads (@ref NkMutex, @ref NkConditionVariable)
-	/// - La synchronisation de phase (@ref NkBarrier, @ref NkLatch, @ref NkEvent)
-	/// - L'accès concurrent lecteur-rédacteur (@ref NkReaderWriterLock)
-	/// - Le parallélisme automatique (@ref NkThreadPool, @ref ParallelFor)
-	/// - Les patterns asynchrones (@ref NkFuture, @ref NkPromise)
-	///
-	/// @section threading_quickstart Guide de démarrage rapide
-	/// @code
-	/// #include <NKThreading/NKThreading.h>
-	/// using namespace nkentseu::threading;
-	///
-	/// // Exemple 1 : Mutex + RAII guard
-	/// NkMutex mutex;
-	/// int shared = 0;
-	/// void SafeIncrement() {
-	///     NkScopedLock guard(mutex);
-	///     ++shared;  // Protégé
-	/// }
-	///
-	/// // Exemple 2 : Thread pool pour parallélisation
-	/// NkThreadPool pool(4);  // 4 workers
-	/// pool.ParallelFor(1000, [](size_t i) {
-	///     ProcessItem(i);
-	/// }, 100);  // Chunks de 100
-	/// pool.Join();  // Attendre la fin
-	///
-	/// // Exemple 3 : Latch pour synchronisation de completion
-	/// NkLatch latch(3);  // Attendre 3 tâches
-	/// // ... threads appellent latch.CountDown() ...
-	/// latch.Wait();  // Bloque jusqu'à completion
-	///
-	/// // Exemple 4 : Reader-writer lock pour cache
-	/// NkReaderWriterLock rwlock;
-	/// void ReadCache() {
-	///     NkReadLock lock(rwlock);  // Multiple readers OK
-	///     // ... lecture ...
-	/// }
-	/// void WriteCache() {
-	///     NkWriteLock lock(rwlock);  // Exclusive access
-	///     // ... écriture ...
-	/// }
-	/// @endcode
-	///
-	/// @section threading_components Composants disponibles
-	///
-	/// ### Primitives de synchronisation de base
-	/// | Classe | Usage recommandé | Performance | Thread-safety |
-	/// |--------|-----------------|-------------|---------------|
-	/// | @ref NkMutex | Sections critiques moyennes/longues (>1µs) | ⭐⭐⭐ | Exclusive |
-	/// | @ref NkSpinLock | Sections ultra-courtes (<100 cycles) | ⭐⭐⭐⭐⭐ | Exclusive |
-	/// | @ref NkRecursiveMutex | API imbriquées avec re-lock | ⭐⭐ | Exclusive + recursive |
-	///
-	/// ### Synchronisation avancée
-	/// | Classe | Usage recommandé | Performance | Particularité |
-	/// |--------|-----------------|-------------|---------------|
-	/// | @ref NkConditionVariable | Attente sur prédicat complexe | ⭐⭐⭐⭐ | Wait/Notify pattern |
-	/// | @ref NkSemaphore | Pool de ressources limitées | ⭐⭐⭐ | Compteur avec limite |
-	/// | @ref NkSharedMutex | Lecture fréquente, écriture rare | ⭐⭐⭐⭐ | Alias NkReaderWriterLock |
-	///
-	/// ### Synchronisation de phase et événements
-	/// | Classe | Usage recommandé | Réutilisable | Particularité |
-	/// |--------|-----------------|--------------|---------------|
-	/// | @ref NkBarrier | Synchronisation de phase itérative | ✅ Oui | Tous threads progressent ensemble |
-	/// | @ref NkLatch | Attendre completion de N tâches | ❌ Non | Compteur décrémente à zéro |
-	/// | @ref NkEvent | Signal booléen persistant/éphémère | ✅ Oui | ManualReset/AutoReset modes |
-	///
-	/// ### Accès concurrent lecteur-rédacteur
-	/// | Classe | Usage recommandé | Performance | Accès simultané |
-	/// |--------|-----------------|-------------|-----------------|
-	/// | @ref NkReaderWriterLock | Cache, config, données read-heavy | ⭐⭐⭐⭐ | Multiple readers OR single writer |
-	/// | @ref NkReadLock | Guard RAII pour lecture | ⭐⭐⭐⭐⭐ | Partagé avec autres readers |
-	/// | @ref NkWriteLock | Guard RAII pour écriture | ⭐⭐⭐ | Exclusif (exclut tous) |
-	///
-	/// ### Gestion de threads
-	/// | Classe | Usage recommandé | Note |
-	/// |--------|-----------------|------|
-	/// | @ref NkThread | Thread natif avec API C++ moderne | Wrapper pthread/Win32 |
-	/// | @ref NkThreadLocal<T> | Données isolées par thread | Zero overhead sync |
-	/// | @ref NkThreadPool | Parallélisme automatique de tâches | Work-stealing |
-	///
-	/// ### Patterns asynchrones
-	/// | Classe | Usage recommandé | Équivalent STL |
-	/// |--------|-----------------|----------------|
-	/// | @ref NkPromise<T> | Producteur de résultat async | std::promise |
-	/// | @ref NkFuture<T> | Consommateur de résultat async | std::future |
-	/// | @ref NkScopedLock<T> | Guard RAII générique | std::lock_guard |
-	///
-	/// @section threading_best_practices Bonnes pratiques
-	/// - ✅ Toujours utiliser les guards RAII (@ref NkScopedLock, @ref NkReadLock, @ref NkWriteLock)
-	/// - ✅ Préférer @ref NkSpinLock pour sections <100 cycles, @ref NkMutex sinon
-	/// - ✅ Utiliser @ref NkConditionVariable::WaitUntil avec prédicat pour éviter les spurious wakeups
-	/// - ✅ Choisir un grainSize adapté dans @ref NkThreadPool::ParallelFor (100-1000 typiquement)
-	/// - ✅ Ne jamais appeler Join() depuis le thread lui-même (deadlock garanti)
-	/// - ✅ Utiliser @ref NkLatch pour synchronisation de completion, @ref NkBarrier pour phases itératives
-	/// - ✅ Préférer @ref NkReadLock pour les lectures, @ref NkWriteLock uniquement pour modifications
-	/// - ❌ Éviter les mutex réentrants sauf nécessité absolue (overhead 2-3x)
-	/// - ❌ Ne pas utiliser thread-local pour la communication inter-threads (isolation garantie)
-	/// - ❌ Ne pas garder un lock plus longtemps que nécessaire (minimiser la section critique)
-	/// - ❌ Éviter les conversions read→write sur le même reader-writer lock (risque de deadlock)
-	///
-	/// @section threading_thread_safety Thread-safety guarantees
-	/// - Toutes les classes publiques sont thread-safe pour leurs opérations documentées
-	/// - Les méthodes const peuvent être appelées simultanément depuis plusieurs threads
-	/// - Les méthodes non-const nécessitent une synchronisation externe si appelées concurremment
-	/// - Les guards RAII garantissent la libération même en cas d'exception
-	/// - @ref NkReaderWriterLock permet lectures concurrentes mais écritures exclusives
-	///
-	/// @section threading_platform_support Support multiplateforme
-	/// - Windows : utilise SRWLock, CONDITION_VARIABLE, CreateThread, CRITICAL_SECTION
-	/// - Linux/POSIX : utilise pthread_mutex, pthread_cond, pthread_create, pthread_rwlock
-	/// - macOS/iOS : support natif via pthread avec adaptations spécifiques
-	/// - Android : support via pthread avec optimisations Bionic
-	///
-	/// @warning L'ordre d'inclusion de ce header est important : il inclut NkThreadingApi.h
-	/// en premier pour définir les macros d'export. Ne pas inclure les headers individuels
-	/// avant ce fichier pour éviter les conflits de définition.
+	/**
+	 * @namespace nkentseu::threading
+	 * @brief Module de primitives de threading et synchronisation.
+	 *
+	 * Ce namespace regroupe toutes les APIs publiques pour :
+	 * - La création et gestion de threads natifs (@ref NkThread)
+	 * - La synchronisation entre threads (@ref NkMutex, @ref NkConditionVariable)
+	 * - La synchronisation de phase (@ref NkBarrier, @ref NkLatch, @ref NkEvent)
+	 * - L'accès concurrent lecteur-rédacteur (@ref NkReaderWriterLock)
+	 * - Le parallélisme automatique (@ref NkThreadPool, @ref ParallelFor)
+	 * - Les patterns asynchrones (@ref NkFuture, @ref NkPromise)
+	 *
+	 * @section threading_quickstart Guide de démarrage rapide
+	 * @code
+	 * #include <NKThreading/NKThreading.h>
+	 * using namespace nkentseu::threading;
+	 *
+	 * // Exemple 1 : Mutex + RAII guard
+	 * NkMutex mutex;
+	 * int shared = 0;
+	 * void SafeIncrement() {
+	 *     NkScopedLock guard(mutex);
+	 *     ++shared;  // Protégé
+	 * }
+	 *
+	 * // Exemple 2 : Thread pool pour parallélisation
+	 * NkThreadPool pool(4);  // 4 workers
+	 * pool.ParallelFor(1000, [](size_t i) {
+	 *     ProcessItem(i);
+	 * }, 100);  // Chunks de 100
+	 * pool.Join();  // Attendre la fin
+	 *
+	 * // Exemple 3 : Latch pour synchronisation de completion
+	 * NkLatch latch(3);  // Attendre 3 tâches
+	 * // ... threads appellent latch.CountDown() ...
+	 * latch.Wait();  // Bloque jusqu'à completion
+	 *
+	 * // Exemple 4 : Reader-writer lock pour cache
+	 * NkReaderWriterLock rwlock;
+	 * void ReadCache() {
+	 *     NkReadLock lock(rwlock);  // Multiple readers OK
+	 *     // ... lecture ...
+	 * }
+	 * void WriteCache() {
+	 *     NkWriteLock lock(rwlock);  // Exclusive access
+	 *     // ... écriture ...
+	 * }
+	 * @endcode
+	 *
+	 * @section threading_components Composants disponibles
+	 *
+	 * ### Primitives de synchronisation de base
+	 * | Classe | Usage recommandé | Performance | Thread-safety |
+	 * |--------|-----------------|-------------|---------------|
+	 * | @ref NkMutex | Sections critiques moyennes/longues (>1µs) | ⭐⭐⭐ | Exclusive |
+	 * | @ref NkSpinLock | Sections ultra-courtes (<100 cycles) | ⭐⭐⭐⭐⭐ | Exclusive |
+	 * | @ref NkRecursiveMutex | API imbriquées avec re-lock | ⭐⭐ | Exclusive + recursive |
+	 *
+	 * ### Synchronisation avancée
+	 * | Classe | Usage recommandé | Performance | Particularité |
+	 * |--------|-----------------|-------------|---------------|
+	 * | @ref NkConditionVariable | Attente sur prédicat complexe | ⭐⭐⭐⭐ | Wait/Notify pattern |
+	 * | @ref NkSemaphore | Pool de ressources limitées | ⭐⭐⭐ | Compteur avec limite |
+	 * | @ref NkSharedMutex | Lecture fréquente, écriture rare | ⭐⭐⭐⭐ | Alias NkReaderWriterLock |
+	 *
+	 * ### Synchronisation de phase et événements
+	 * | Classe | Usage recommandé | Réutilisable | Particularité |
+	 * |--------|-----------------|--------------|---------------|
+	 * | @ref NkBarrier | Synchronisation de phase itérative | ✅ Oui | Tous threads progressent ensemble |
+	 * | @ref NkLatch | Attendre completion de N tâches | ❌ Non | Compteur décrémente à zéro |
+	 * | @ref NkEvent | Signal booléen persistant/éphémère | ✅ Oui | ManualReset/AutoReset modes |
+	 *
+	 * ### Accès concurrent lecteur-rédacteur
+	 * | Classe | Usage recommandé | Performance | Accès simultané |
+	 * |--------|-----------------|-------------|-----------------|
+	 * | @ref NkReaderWriterLock | Cache, config, données read-heavy | ⭐⭐⭐⭐ | Multiple readers OR single writer |
+	 * | @ref NkReadLock | Guard RAII pour lecture | ⭐⭐⭐⭐⭐ | Partagé avec autres readers |
+	 * | @ref NkWriteLock | Guard RAII pour écriture | ⭐⭐⭐ | Exclusif (exclut tous) |
+	 *
+	 * ### Gestion de threads
+	 * | Classe | Usage recommandé | Note |
+	 * |--------|-----------------|------|
+	 * | @ref NkThread | Thread natif avec API C++ moderne | Wrapper pthread/Win32 |
+	 * | @ref NkThreadLocal<T> | Données isolées par thread | Zero overhead sync |
+	 * | @ref NkThreadPool | Parallélisme automatique de tâches | Work-stealing |
+	 *
+	 * ### Patterns asynchrones
+	 * | Classe | Usage recommandé | Équivalent STL |
+	 * |--------|-----------------|----------------|
+	 * | @ref NkPromise<T> | Producteur de résultat async | std::promise |
+	 * | @ref NkFuture<T> | Consommateur de résultat async | std::future |
+	 * | @ref NkScopedLock<T> | Guard RAII générique | std::lock_guard |
+	 *
+	 * @section threading_best_practices Bonnes pratiques
+	 * - ✅ Toujours utiliser les guards RAII (@ref NkScopedLock, @ref NkReadLock, @ref NkWriteLock)
+	 * - ✅ Préférer @ref NkSpinLock pour sections <100 cycles, @ref NkMutex sinon
+	 * - ✅ Utiliser @ref NkConditionVariable::WaitUntil avec prédicat pour éviter les spurious wakeups
+	 * - ✅ Choisir un grainSize adapté dans @ref NkThreadPool::ParallelFor (100-1000 typiquement)
+	 * - ✅ Ne jamais appeler Join() depuis le thread lui-même (deadlock garanti)
+	 * - ✅ Utiliser @ref NkLatch pour synchronisation de completion, @ref NkBarrier pour phases itératives
+	 * - ✅ Préférer @ref NkReadLock pour les lectures, @ref NkWriteLock uniquement pour modifications
+	 * - ❌ Éviter les mutex réentrants sauf nécessité absolue (overhead 2-3x)
+	 * - ❌ Ne pas utiliser thread-local pour la communication inter-threads (isolation garantie)
+	 * - ❌ Ne pas garder un lock plus longtemps que nécessaire (minimiser la section critique)
+	 * - ❌ Éviter les conversions read→write sur le même reader-writer lock (risque de deadlock)
+	 *
+	 * @section threading_thread_safety Thread-safety guarantees
+	 * - Toutes les classes publiques sont thread-safe pour leurs opérations documentées
+	 * - Les méthodes const peuvent être appelées simultanément depuis plusieurs threads
+	 * - Les méthodes non-const nécessitent une synchronisation externe si appelées concurremment
+	 * - Les guards RAII garantissent la libération même en cas d'exception
+	 * - @ref NkReaderWriterLock permet lectures concurrentes mais écritures exclusives
+	 *
+	 * @section threading_platform_support Support multiplateforme
+	 * - Windows : utilise SRWLock, CONDITION_VARIABLE, CreateThread, CRITICAL_SECTION
+	 * - Linux/POSIX : utilise pthread_mutex, pthread_cond, pthread_create, pthread_rwlock
+	 * - macOS/iOS : support natif via pthread avec adaptations spécifiques
+	 * - Android : support via pthread avec optimisations Bionic
+	 *
+	 * @warning L'ordre d'inclusion de ce header est important : il inclut NkThreadingApi.h
+	 * en premier pour définir les macros d'export. Ne pas inclure les headers individuels
+	 * avant ce fichier pour éviter les conflits de définition.
+	 */
 	namespace threading {
 
 		// -----------------------------------------------------------------
 		// CONSTANTES ET CONFIGURATIONS GLOBALES DU MODULE
 		// -----------------------------------------------------------------
 
-		/// @brief Version majeure du module NKThreading.
-		/// @note Incrémentée pour les changements incompatibles d'API.
+		/**
+		 * @brief Version majeure du module NKThreading.
+		 * @note Incrémentée pour les changements incompatibles d'API.
+		 */
 		constexpr nk_uint32 kVersionMajor = 2;
 
-		/// @brief Version mineure du module NKThreading.
-		/// @note Incrémentée pour les nouvelles fonctionnalités rétro-compatibles.
+		/**
+		 * @brief Version mineure du module NKThreading.
+		 * @note Incrémentée pour les nouvelles fonctionnalités rétro-compatibles.
+		 */
 		constexpr nk_uint32 kVersionMinor = 0;
 
-		/// @brief Version de patch du module NKThreading.
-		/// @note Incrémentée pour les corrections de bugs sans changement d'API.
+		/**
+		 * @brief Version de patch du module NKThreading.
+		 * @note Incrémentée pour les corrections de bugs sans changement d'API.
+		 */
 		constexpr nk_uint32 kVersionPatch = 0;
 
-		/// @brief Version complète encodée en hexadécimal (0xMMmmpp).
-		/// @example 0x020000 = version 2.0.0
+		/**
+		 * @brief Version complète encodée en hexadécimal (0xMMmmpp).
+		 * @example 0x020000 = version 2.0.0
+		 */
 		constexpr nk_uint32 kVersionEncoded = (kVersionMajor << 16) | (kVersionMinor << 8) | kVersionPatch;
 
-		/// @brief Chaîne de version lisible pour logging/debugging.
-		/// @return Chaîne formatée "M.m.p" (ex: "2.0.0").
+		/**
+		 * @brief Chaîne de version lisible pour logging/debugging.
+		 * @return Chaîne formatée "M.m.p" (ex: "2.0.0").
+		 */
 		[[nodiscard]] inline const nk_char *GetVersionString() noexcept {
 			return "2.0.0";
 		}
@@ -289,10 +308,12 @@ namespace nkentseu {
 		// FONCTIONS UTILITAIRES GLOBALES (hors classes)
 		// -----------------------------------------------------------------
 
-		/// @brief Cède volontairement le temps CPU au scheduler.
-		/// @note Utile dans les boucles d'attente active pour réduire la consommation CPU.
-		/// @note Windows : SwitchToThread(), POSIX : sched_yield()
-		/// @note Plus efficace qu'un sleep(0) car cède immédiatement le quantum restant.
+		/**
+		 * @brief Cède volontairement le temps CPU au scheduler.
+		 * @note Utile dans les boucles d'attente active pour réduire la consommation CPU.
+		 * @note Windows : SwitchToThread(), POSIX : sched_yield()
+		 * @note Plus efficace qu'un sleep(0) car cède immédiatement le quantum restant.
+		 */
 		inline void Yield() noexcept {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			::SwitchToThread();
@@ -301,18 +322,22 @@ namespace nkentseu {
 #endif
 		}
 
-		/// @brief Récupère le nombre de cores logiques disponibles.
-		/// @return Nombre de cores détectés (>= 1).
-		/// @note Thread-safe : lecture de l'info système, pas d'état partagé.
-		/// @note Utile pour configurer automatiquement NkThreadPool(0).
+		/**
+		 * @brief Récupère le nombre de cores logiques disponibles.
+		 * @return Nombre de cores détectés (>= 1).
+		 * @note Thread-safe : lecture de l'info système, pas d'état partagé.
+		 * @note Utile pour configurer automatiquement NkThreadPool(0).
+		 */
 		[[nodiscard]] inline nk_uint32 GetHardwareConcurrency() noexcept {
 			return platform::NkGetLogicalCoreCount();
 		}
 
-		/// @brief Pause instruction hint pour optimiser les boucles de spin.
-		/// @note x86/x64 : PAUSE, ARM : YIELD, autres : fallback NOP.
-		/// @note Réduit la contention mémoire et la consommation power pendant l'attente active.
-		/// @note Utilisé en interne par NkSpinLock, exposé pour les implémentations custom.
+		/**
+		 * @brief Pause instruction hint pour optimiser les boucles de spin.
+		 * @note x86/x64 : PAUSE, ARM : YIELD, autres : fallback NOP.
+		 * @note Réduit la contention mémoire et la consommation power pendant l'attente active.
+		 * @note Utilisé en interne par NkSpinLock, exposé pour les implémentations custom.
+		 */
 		inline void Pause() noexcept {
 #if defined(NKENTSEU_ARCH_X86) || defined(NKENTSEU_ARCH_X86_64)
 			__builtin_ia32_pause();
@@ -332,82 +357,118 @@ namespace nkentseu {
 	// Nouveau code recommandé : utiliser nkentseu::threading:: directement.
 	// =====================================================================
 
-	/// @brief Alias global pour NkMutex (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkMutex directement.
+	/**
+	 * @brief Alias global pour NkMutex (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkMutex directement.
+	 */
 	using NkMutex = threading::NkMutex;
 
-	/// @brief Alias global pour NkRecursiveMutex (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkRecursiveMutex directement.
+	/**
+	 * @brief Alias global pour NkRecursiveMutex (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkRecursiveMutex directement.
+	 */
 	using NkRecursiveMutex = threading::NkRecursiveMutex;
 
-	/// @brief Alias global pour NkSpinLock (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkSpinLock directement.
+	/**
+	 * @brief Alias global pour NkSpinLock (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkSpinLock directement.
+	 */
 	// (22/10/2026) Alias retire, garde ici : il visait threading::NkSpinLock, qui n'existe pas ; et le nom
 	// nkentseu::NkSpinLock est DEJA pris par une autre classe (NKCore/NkAtomic.h). Le verrou tournant de ce
 	// module s'ecrit nkentseu::memory::NkSpinLock (NKThreading/NkSpinLock.h).
 	// using NkSpinLock = threading::NkSpinLock;
 
-	/// @brief Alias global pour NkConditionVariable (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkConditionVariable directement.
+	/**
+	 * @brief Alias global pour NkConditionVariable (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkConditionVariable directement.
+	 */
 	using NkConditionVariable = threading::NkConditionVariable;
 
-	/// @brief Alias global pour NkSemaphore (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkSemaphore directement.
+	/**
+	 * @brief Alias global pour NkSemaphore (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkSemaphore directement.
+	 */
 	using NkSemaphore = threading::NkSemaphore;
 
-	/// @brief Alias global pour NkSharedMutex (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkSharedMutex directement.
+	/**
+	 * @brief Alias global pour NkSharedMutex (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkSharedMutex directement.
+	 */
 	using NkSharedMutex = threading::NkSharedMutex;
 
-	/// @brief Alias global pour NkBarrier (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkBarrier directement.
+	/**
+	 * @brief Alias global pour NkBarrier (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkBarrier directement.
+	 */
 	using NkBarrier = threading::NkBarrier;
 
-	/// @brief Alias global pour NkLatch (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkLatch directement.
+	/**
+	 * @brief Alias global pour NkLatch (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkLatch directement.
+	 */
 	using NkLatch = threading::NkLatch;
 
-	/// @brief Alias global pour NkEvent (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkEvent directement.
+	/**
+	 * @brief Alias global pour NkEvent (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkEvent directement.
+	 */
 	using NkEvent = threading::NkEvent;
 
-	/// @brief Alias global pour NkReaderWriterLock (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkReaderWriterLock directement.
+	/**
+	 * @brief Alias global pour NkReaderWriterLock (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkReaderWriterLock directement.
+	 */
 	using NkReaderWriterLock = threading::NkReaderWriterLock;
 
-	/// @brief Alias global pour NkReadLock (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkReadLock directement.
+	/**
+	 * @brief Alias global pour NkReadLock (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkReadLock directement.
+	 */
 	using NkReadLock = threading::NkReadLock;
 
-	/// @brief Alias global pour NkWriteLock (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkWriteLock directement.
+	/**
+	 * @brief Alias global pour NkWriteLock (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkWriteLock directement.
+	 */
 	using NkWriteLock = threading::NkWriteLock;
 
-	/// @brief Alias global pour NkThread (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkThread directement.
+	/**
+	 * @brief Alias global pour NkThread (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkThread directement.
+	 */
 	using NkThread = threading::NkThread;
 
-	/// @brief Alias global template pour NkThreadLocal (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkThreadLocal<T> directement.
-	/// @tparam T Type de la valeur stockée en thread-local.
+	/**
+	 * @brief Alias global template pour NkThreadLocal (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkThreadLocal<T> directement.
+	 * @tparam T Type de la valeur stockée en thread-local.
+	 */
 	template <typename T> using NkThreadLocal = threading::NkThreadLocal<T>;
 
-	/// @brief Alias global pour NkThreadPool (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkThreadPool directement.
+	/**
+	 * @brief Alias global pour NkThreadPool (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkThreadPool directement.
+	 */
 	using NkThreadPool = threading::NkThreadPool;
 
-	/// @brief Alias global pour Task (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::Task directement.
+	/**
+	 * @brief Alias global pour Task (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::Task directement.
+	 */
 	using Task = threading::Task;
 
-	/// @brief Alias global template pour NkFuture (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkFuture<T> directement.
-	/// @tparam T Type de la valeur retournée par le future.
+	/**
+	 * @brief Alias global template pour NkFuture (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkFuture<T> directement.
+	 * @tparam T Type de la valeur retournée par le future.
+	 */
 	template <typename T> using NkFuture = threading::NkFuture<T>;
 
-	/// @brief Alias global template pour NkPromise (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkPromise<T> directement.
-	/// @tparam T Type de la valeur produite par le promise.
+	/**
+	 * @brief Alias global template pour NkPromise (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkPromise<T> directement.
+	 * @tparam T Type de la valeur produite par le promise.
+	 */
 	template <typename T> using NkPromise = threading::NkPromise<T>;
 
 	// (10/10/2026) nkentseu::NkScopedLock et nkentseu::NkLockGuard sont declares dans
@@ -416,20 +477,27 @@ namespace nkentseu {
 	//   template <typename TMutex> using NkScopedLock = threading::NkScopedLock<TMutex>;
 	//   using NkLockGuard = threading::NkLockGuard;
 
-	/// @brief Alias global pour Yield() (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::Yield() directement.
+	/**
+	 * @brief Alias global pour Yield() (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::Yield() directement.
+	 */
 	inline void Yield() noexcept {
 		threading::Yield();
 	}
 
-	/// @brief Alias global pour Pause() (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::Pause() directement.
+	/**
+	 * @brief Alias global pour Pause() (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::Pause() directement.
+	 */
 	inline void Pause() noexcept {
 		threading::Pause();
 	}
 
-	/// @brief Alias global pour GetHardwareConcurrency() (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::GetHardwareConcurrency() directement.
+	/**
+	 * @brief Alias global pour GetHardwareConcurrency() (compatibilité legacy).
+	 * @return Le nombre de fils matériels, comme threading::GetHardwareConcurrency().
+	 * @deprecated Utiliser nkentseu::threading::GetHardwareConcurrency() directement.
+	 */
 	[[nodiscard]] inline nk_uint32 GetHardwareConcurrency() noexcept {
 		return threading::GetHardwareConcurrency();
 	}

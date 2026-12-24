@@ -25,6 +25,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkScopedLock.h
+ * @brief Le verrou de portée (RAII) : verrouille à la construction, déverrouille à la destruction.
+ * @ingroup ThreadingUtilities
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkScopedLock.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_SCOPEDLOCK_H__
@@ -78,27 +86,33 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : verrouille immédiatement le mutex fourni.
-				/// @param mutex Référence vers le mutex à protéger.
-				/// @note Garantie noexcept : Lock() ne lève pas d'exception.
-				/// @note Le mutex est détenu dès la fin de cette ligne de construction.
-				/// @tparam TMutex Type du mutex (doit implémenter Lock()/Unlock()).
+				/**
+				 * @brief Constructeur : verrouille immédiatement le mutex fourni.
+				 * @param mutex Référence vers le mutex à protéger.
+				 * @note Garantie noexcept : Lock() ne lève pas d'exception.
+				 * @note Le mutex est détenu dès la fin de cette ligne de construction.
+				 * @tparam TMutex Type du mutex (doit implémenter Lock()/Unlock()).
+				 */
 				explicit NkScopedLock(TMutex &mutex) noexcept;
 
-				/// @brief Destructeur : déverrouille le mutex si encore détenu.
-				/// @note Garantie noexcept : Unlock() est toujours sûr.
-				/// @note Appel automatique à la sortie de portée (même sur exception).
+				/**
+				 * @brief Destructeur : déverrouille le mutex si encore détenu.
+				 * @note Garantie noexcept : Unlock() est toujours sûr.
+				 * @note Appel automatique à la sortie de portée (même sur exception).
+				 */
 				~NkScopedLock() noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : lock non-copiable.
-				/// @note Un mutex ne peut être détenu qu'une fois par thread.
+				/**
+				 * @brief Constructeur de copie supprimé : lock non-copiable.
+				 * @note Un mutex ne peut être détenu qu'une fois par thread.
+				 */
 				NkScopedLock(const NkScopedLock &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : lock non-affectable.
+				/** @brief Opérateur d'affectation supprimé : lock non-affectable. */
 				NkScopedLock &operator=(const NkScopedLock &) = delete;
 
 				// Note : Déplacement également interdit par design pour éviter
@@ -110,18 +124,20 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Référence vers le mutex géré (non-null par construction).
+				/** @brief Référence vers le mutex géré (non-null par construction). */
 				TMutex &mMutex;
 		};
 
 		// =================================================================
 		// ALIAS DE TYPE : NkLockGuard
 		// =================================================================
-		/// @brief Alias court pour NkScopedLock<NkMutex>.
-		/// @ingroup ThreadingUtilities
-		/// @note Cas d'usage le plus fréquent : protection avec NkMutex standard.
-		/// @note Équivalent fonctionnel à std::lock_guard<std::mutex> mais
-		///       avec les garanties noexcept et l'intégration NK entseu.
+		/**
+		 * @brief Alias court pour NkScopedLock<NkMutex>.
+		 * @ingroup ThreadingUtilities
+		 * @note Cas d'usage le plus fréquent : protection avec NkMutex standard.
+		 * @note Équivalent fonctionnel à std::lock_guard<std::mutex> mais
+		 *       avec les garanties noexcept et l'intégration NK entseu.
+		 */
 		using NkLockGuard = NkScopedLock<NkMutex>;
 
 	} // namespace threading
@@ -144,13 +160,17 @@ namespace nkentseu {
 // nkentseu (NKEditorKit, NKECS, UnkenyEditor, NKMemory) : ils les y retrouvent. Ils vivent ici,
 // et seulement ici (NKThreading.h ne les redeclare plus : un alias de modele ne se declare qu'une fois).
 namespace nkentseu {
-	/// @brief Alias pour NkLockGuard (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkLockGuard directement.
+	/**
+	 * @brief Alias pour NkLockGuard (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkLockGuard directement.
+	 */
 	using NkLockGuard = threading::NkLockGuard;
 
-	/// @brief Alias template pour NkScopedLock (compatibilité legacy).
-	/// @deprecated Utiliser nkentseu::threading::NkScopedLock<T> directement.
-	/// @tparam T Type du mutex à protéger.
+	/**
+	 * @brief Alias template pour NkScopedLock (compatibilité legacy).
+	 * @deprecated Utiliser nkentseu::threading::NkScopedLock<T> directement.
+	 * @tparam T Type du mutex à protéger.
+	 */
 	template <typename T> using NkScopedLock = threading::NkScopedLock<T>;
 } // namespace nkentseu
 

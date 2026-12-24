@@ -25,6 +25,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkBarrier.h
+ * @brief La barrière : N fils s'attendent avant de passer ensemble à l'étape suivante.
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkBarrier.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_BARRIER_H__
@@ -83,40 +91,48 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET RÈGLES DE COPIE
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : initialise la barrière pour N threads.
-				/// @param numThreads Nombre de threads à synchroniser (doit être > 0).
-				/// @note Garantie noexcept : aucune allocation ni exception possible.
-				/// @note NKENTSEU_ASSERT vérifie numThreads > 0 en mode debug.
-				/// @note La barrière est immédiatement utilisable après construction.
+				/**
+				 * @brief Constructeur : initialise la barrière pour N threads.
+				 * @param numThreads Nombre de threads à synchroniser (doit être > 0).
+				 * @note Garantie noexcept : aucune allocation ni exception possible.
+				 * @note NKENTSEU_ASSERT vérifie numThreads > 0 en mode debug.
+				 * @note La barrière est immédiatement utilisable après construction.
+				 */
 				explicit NkBarrier(nk_uint32 numThreads) noexcept;
 
-				/// @brief Constructeur de copie supprimé : barrière non-copiable.
-				/// @note Une barrière représente un point de sync partagé unique.
+				/**
+				 * @brief Constructeur de copie supprimé : barrière non-copiable.
+				 * @note Une barrière représente un point de sync partagé unique.
+				 */
 				NkBarrier(const NkBarrier &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : barrière non-affectable.
+				/** @brief Opérateur d'affectation supprimé : barrière non-affectable. */
 				NkBarrier &operator=(const NkBarrier &) = delete;
 
 				// -------------------------------------------------------------
 				// API DE SYNCHRONISATION
 				// -------------------------------------------------------------
 
-				/// @brief Attend que tous les threads atteignent la barrière.
-				/// @return true pour le dernier thread arrivé, false pour les autres.
-				/// @note Le thread qui reçoit true peut effectuer des actions post-sync
-				///       (ex: agrégation de résultats, lancement de la phase suivante).
-				/// @note Thread-safe : peut être appelé simultanément par tous les threads.
-				/// @note Bloquant : le thread est suspendu jusqu'à completion de la phase.
-				/// @warning Ne pas appeler avec un nombre de threads différent de celui
-				///          configuré au constructeur = deadlock garanti.
+				/**
+				 * @brief Attend que tous les threads atteignent la barrière.
+				 * @return true pour le dernier thread arrivé, false pour les autres.
+				 * @note Le thread qui reçoit true peut effectuer des actions post-sync
+				 *       (ex: agrégation de résultats, lancement de la phase suivante).
+				 * @note Thread-safe : peut être appelé simultanément par tous les threads.
+				 * @note Bloquant : le thread est suspendu jusqu'à completion de la phase.
+				 * @warning Ne pas appeler avec un nombre de threads différent de celui
+				 *          configuré au constructeur = deadlock garanti.
+				 */
 				[[nodiscard]] nk_bool Wait() noexcept;
 
-				/// @brief Réinitialise la barrière pour une nouvelle itération.
-				/// @note Force la completion de la phase courante même si mCount < mNumThreads.
-				/// @note Notifie tous les threads en attente pour qu'ils reprennent l'exécution.
-				/// @note Utile pour aborter une synchronisation ou forcer l'avancement.
-				/// @warning Peut causer des threads à reprendre avec des données incomplètes :
-				///          utiliser uniquement quand la cohérence des données est garantie.
+				/**
+				 * @brief Réinitialise la barrière pour une nouvelle itération.
+				 * @note Force la completion de la phase courante même si mCount < mNumThreads.
+				 * @note Notifie tous les threads en attente pour qu'ils reprennent l'exécution.
+				 * @note Utile pour aborter une synchronisation ou forcer l'avancement.
+				 * @warning Peut causer des threads à reprendre avec des données incomplètes :
+				 *          utiliser uniquement quand la cohérence des données est garantie.
+				 */
 				void Reset() noexcept;
 
 			private:

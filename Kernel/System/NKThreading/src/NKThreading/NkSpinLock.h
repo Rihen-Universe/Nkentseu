@@ -26,6 +26,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkSpinLock.h
+ * @brief Le verrou à attente active, pour les sections critiques très courtes.
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSpinLock.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_SPINLOCK_H__
@@ -97,62 +105,78 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur par défaut : initialise le lock à l'état déverrouillé.
-				/// @note Garantie noexcept : aucune allocation ni exception possible.
-				/// @note mLocked est initialisé à false via NkAtomicBool constructor.
+				/**
+				 * @brief Constructeur par défaut : initialise le lock à l'état déverrouillé.
+				 * @note Garantie noexcept : aucune allocation ni exception possible.
+				 * @note mLocked est initialisé à false via NkAtomicBool constructor.
+				 */
 				NkSpinLock() noexcept;
 
-				/// @brief Destructeur : libération des ressources (aucune pour spin-lock).
-				/// @note Garantie noexcept : destruction toujours sûre.
-				/// @warning Ne pas détruire un spin-lock pendant qu'un thread l'attend.
+				/**
+				 * @brief Destructeur : libération des ressources (aucune pour spin-lock).
+				 * @note Garantie noexcept : destruction toujours sûre.
+				 * @warning Ne pas détruire un spin-lock pendant qu'un thread l'attend.
+				 */
 				~NkSpinLock() = default;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE ET DÉPLACEMENT (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de copie supprimé : spin-lock non-copiable.
-				/// @note Un verrou représente une ressource système unique.
+				/**
+				 * @brief Constructeur de copie supprimé : spin-lock non-copiable.
+				 * @note Un verrou représente une ressource système unique.
+				 */
 				NkSpinLock(const NkSpinLock &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : spin-lock non-affectable.
+				/** @brief Opérateur d'affectation supprimé : spin-lock non-affectable. */
 				NkSpinLock &operator=(const NkSpinLock &) = delete;
 
-				/// @brief Constructeur de déplacement supprimé : non-déplaçable.
-				/// @note L'état atomique ne peut être transféré entre instances.
+				/**
+				 * @brief Constructeur de déplacement supprimé : non-déplaçable.
+				 * @note L'état atomique ne peut être transféré entre instances.
+				 */
 				NkSpinLock(NkSpinLock &&) = delete;
 
-				/// @brief Opérateur de déplacement supprimé : non-déplaçable.
+				/** @brief Opérateur de déplacement supprimé : non-déplaçable. */
 				NkSpinLock &operator=(NkSpinLock &&) = delete;
 
 				// -------------------------------------------------------------
 				// API PRINCIPALE - LOCK/UNLOCK
 				// -------------------------------------------------------------
 
-				/// @brief Verrouille le spin-lock (attente active si nécessaire).
-				/// @note Utilise un fast-path optimisé pour le cas lock libre.
-				/// @note En cas de contention : boucle de spin avec PauseInstruction().
-				/// @note Après contention élevée : ThreadYield() pour céder le CPU.
-				/// @warning Peut consumer du CPU en boucle si contention prolongée.
-				/// @warning Ne pas utiliser dans des sections critiques longues.
+				/**
+				 * @brief Verrouille le spin-lock (attente active si nécessaire).
+				 * @note Utilise un fast-path optimisé pour le cas lock libre.
+				 * @note En cas de contention : boucle de spin avec PauseInstruction().
+				 * @note Après contention élevée : ThreadYield() pour céder le CPU.
+				 * @warning Peut consumer du CPU en boucle si contention prolongée.
+				 * @warning Ne pas utiliser dans des sections critiques longues.
+				 */
 				void Lock() noexcept;
 
-				/// @brief Tente de verrouiller sans attente active.
-				/// @return true si acquis immédiatement, false si déjà verrouillé.
-				/// @note Retourne toujours immédiatement (non-bloquant).
-				/// @note Utile pour les algorithmes lock-free avec fallback.
+				/**
+				 * @brief Tente de verrouiller sans attente active.
+				 * @return true si acquis immédiatement, false si déjà verrouillé.
+				 * @note Retourne toujours immédiatement (non-bloquant).
+				 * @note Utile pour les algorithmes lock-free avec fallback.
+				 */
 				[[nodiscard]] nk_bool TryLock() noexcept;
 
-				/// @brief Déverrouille le spin-lock.
-				/// @warning Doit être appelé par le thread détenteur uniquement.
-				/// @warning Appel sans Lock() préalable = comportement indéfini.
-				/// @note Utilise un store avec mémoire order RELEASE pour visibilité.
+				/**
+				 * @brief Déverrouille le spin-lock.
+				 * @warning Doit être appelé par le thread détenteur uniquement.
+				 * @warning Appel sans Lock() préalable = comportement indéfini.
+				 * @note Utilise un store avec mémoire order RELEASE pour visibilité.
+				 */
 				void Unlock() noexcept;
 
-				/// @brief Vérifie l'état courant du verrou (non-bloquant).
-				/// @return true si verrouillé, false si disponible.
-				/// @note Lecture avec mémoire order RELAXED : valeur potentiellement obsolète.
-				/// @note Utile pour le debugging et les métriques, pas pour la logique.
+				/**
+				 * @brief Vérifie l'état courant du verrou (non-bloquant).
+				 * @return true si verrouillé, false si disponible.
+				 * @note Lecture avec mémoire order RELAXED : valeur potentiellement obsolète.
+				 * @note Utile pour le debugging et les métriques, pas pour la logique.
+				 */
 				[[nodiscard]] nk_bool IsLocked() const noexcept;
 
 			private:
@@ -160,27 +184,35 @@ namespace nkentseu {
 				// MÉTHODES UTILITAIRES INTERNES
 				// -------------------------------------------------------------
 
-				/// @brief Slow-path avec backoff adaptatif pour haute contention.
-				/// @note Appelé uniquement quand le fast-path échoue (lock occupé).
-				/// @note Stratégie : spin court avec PAUSE → yield OS si contention persiste.
+				/**
+				 * @brief Slow-path avec backoff adaptatif pour haute contention.
+				 * @note Appelé uniquement quand le fast-path échoue (lock occupé).
+				 * @note Stratégie : spin court avec PAUSE → yield OS si contention persiste.
+				 */
 				void LockSlow() noexcept;
 
-				/// @brief Cède le temps CPU au scheduler (fallback haute contention).
-				/// @note Windows : SwitchToThread(), POSIX : sched_yield().
-				/// @note Réduit la consommation CPU mais augmente la latence d'acquisition.
+				/**
+				 * @brief Cède le temps CPU au scheduler (fallback haute contention).
+				 * @note Windows : SwitchToThread(), POSIX : sched_yield().
+				 * @note Réduit la consommation CPU mais augmente la latence d'acquisition.
+				 */
 				static void ThreadYield() noexcept;
 
-				/// @brief Instruction CPU pause pour optimiser la boucle de spin.
-				/// @note x86/x64 : PAUSE, ARM : YIELD, autres : fallback NOP.
-				/// @note Réduit la contention sur le bus mémoire et la consommation power.
+				/**
+				 * @brief Instruction CPU pause pour optimiser la boucle de spin.
+				 * @note x86/x64 : PAUSE, ARM : YIELD, autres : fallback NOP.
+				 * @note Réduit la contention sur le bus mémoire et la consommation power.
+				 */
 				static void PauseInstruction() noexcept;
 
 				// -------------------------------------------------------------
 				// MEMBRES PRIVÉS (données internes)
 				// -------------------------------------------------------------
 
-				/// @brief État atomique du verrou : true = verrouillé, false = libre.
-				/// @note Aligné sur ligne de cache via NkAtomicBool pour éviter false sharing.
+				/**
+				 * @brief État atomique du verrou : true = verrouillé, false = libre.
+				 * @note Aligné sur ligne de cache via NkAtomicBool pour éviter false sharing.
+				 */
 				alignas(NKENTSEU_CACHE_LINE_SIZE) NkAtomicBool mLocked;
 		};
 
@@ -209,58 +241,72 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET DESTRUCTEUR (INLINE POUR PERFORMANCE)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : verrouille immédiatement le spin-lock fourni.
-				/// @param lock Référence vers le NkSpinLock à protéger.
-				/// @note Garantie noexcept : Lock() ne lève pas d'exception.
-				/// @note Le spin-lock est détenu dès la fin de cette ligne.
+				/**
+				 * @brief Constructeur : verrouille immédiatement le spin-lock fourni.
+				 * @param lock Référence vers le NkSpinLock à protéger.
+				 * @note Garantie noexcept : Lock() ne lève pas d'exception.
+				 * @note Le spin-lock est détenu dès la fin de cette ligne.
+				 */
 				explicit NkScopedSpinLock(NkSpinLock &lock) noexcept;
 
-				/// @brief Destructeur : déverrouille le spin-lock si encore détenu.
-				/// @note Garantie noexcept : Unlock() est toujours sûr.
-				/// @note Appel automatique à la sortie de portée (même sur exception).
+				/**
+				 * @brief Destructeur : déverrouille le spin-lock si encore détenu.
+				 * @note Garantie noexcept : Unlock() est toujours sûr.
+				 * @note Appel automatique à la sortie de portée (même sur exception).
+				 */
 				~NkScopedSpinLock() noexcept;
 
 				// -------------------------------------------------------------
 				// SÉMANTIQUE DE DÉPLACEMENT (MOVE-ONLY)
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur de déplacement : transfère la propriété du lock.
-				/// @param other Instance source dont la propriété est transférée.
-				/// @note L'instance source devient invalide (mLock = nullptr).
-				/// @note Le spin-lock reste verrouillé : la responsabilité est transférée.
+				/**
+				 * @brief Constructeur de déplacement : transfère la propriété du lock.
+				 * @param other Instance source dont la propriété est transférée.
+				 * @note L'instance source devient invalide (mLock = nullptr).
+				 * @note Le spin-lock reste verrouillé : la responsabilité est transférée.
+				 */
 				NkScopedSpinLock(NkScopedSpinLock &&other) noexcept;
 
-				/// @brief Opérateur d'affectation par déplacement.
-				/// @param other Instance source dont la propriété est transférée.
-				/// @return Référence vers cette instance après transfert.
-				/// @note Déverrouille l'ancien lock si nécessaire avant le transfert.
+				/**
+				 * @brief Opérateur d'affectation par déplacement.
+				 * @param other Instance source dont la propriété est transférée.
+				 * @return Référence vers cette instance après transfert.
+				 * @note Déverrouille l'ancien lock si nécessaire avant le transfert.
+				 */
 				NkScopedSpinLock &operator=(NkScopedSpinLock &&other) noexcept;
 
 				// -------------------------------------------------------------
 				// RÈGLES DE COPIE (INTERDITES)
 				// -------------------------------------------------------------
 
-				/// @brief Copie interdite : un lock ne peut pas être dupliqué.
+				/** @brief Copie interdite : un lock ne peut pas être dupliqué. */
 				NkScopedSpinLock(const NkScopedSpinLock &) = delete;
 
-				/// @brief Affectation par copie interdite.
+				/** @brief Affectation par copie interdite. */
 				NkScopedSpinLock &operator=(const NkScopedSpinLock &) = delete;
 
 				// -------------------------------------------------------------
 				// MÉTHODES DE CONTRÔLE
 				// -------------------------------------------------------------
 
-				/// @brief Libère manuellement le spin-lock avant la destruction du guard.
-				/// @note Rend le guard inactif : le destructeur n'appellera pas Unlock().
-				/// @warning À utiliser avec précaution : risque de fuite de verrou si mal géré.
+				/**
+				 * @brief Libère manuellement le spin-lock avant la destruction du guard.
+				 * @note Rend le guard inactif : le destructeur n'appellera pas Unlock().
+				 * @warning À utiliser avec précaution : risque de fuite de verrou si mal géré.
+				 */
 				void Unlock() noexcept;
 
-				/// @brief Accède au spin-lock protégé par ce guard.
-				/// @return Pointeur vers le lock, ou nullptr si le guard a été déplacé.
+				/**
+				 * @brief Accède au spin-lock protégé par ce guard.
+				 * @return Pointeur vers le lock, ou nullptr si le guard a été déplacé.
+				 */
 				[[nodiscard]] NkSpinLock *GetLock() noexcept;
 
-				/// @brief Accède au spin-lock protégé (version const).
-				/// @return Pointeur const vers le lock, ou nullptr si déplacé.
+				/**
+				 * @brief Accède au spin-lock protégé (version const).
+				 * @return Pointeur const vers le lock, ou nullptr si déplacé.
+				 */
 				[[nodiscard]] const NkSpinLock *GetLock() const noexcept;
 
 			private:
@@ -268,7 +314,7 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS
 				// -------------------------------------------------------------
 
-				/// @brief Pointeur vers le spin-lock géré (nullptr si guard déplacé/inactif).
+				/** @brief Pointeur vers le spin-lock géré (nullptr si guard déplacé/inactif). */
 				NkSpinLock *mLock;
 		};
 

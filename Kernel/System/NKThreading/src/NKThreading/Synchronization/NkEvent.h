@@ -25,6 +25,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkEvent.h
+ * @brief L'événement à signaler (réarmement manuel ou automatique), à la manière de Win32.
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkEvent.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_EVENT_H__
@@ -81,64 +89,78 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET RÈGLES DE COPIE
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : initialise l'événement avec mode et état initial.
-				/// @param manualReset true = mode ManualReset, false = mode AutoReset (défaut).
-				/// @param initialState true = événement initialement signalé, false = non-signalé.
-				/// @note Garantie noexcept : aucune allocation ni exception possible.
-				/// @note En mode AutoReset, un Wait() consommera le signal initial si initialState=true.
+				/**
+				 * @brief Constructeur : initialise l'événement avec mode et état initial.
+				 * @param manualReset true = mode ManualReset, false = mode AutoReset (défaut).
+				 * @param initialState true = événement initialement signalé, false = non-signalé.
+				 * @note Garantie noexcept : aucune allocation ni exception possible.
+				 * @note En mode AutoReset, un Wait() consommera le signal initial si initialState=true.
+				 */
 				explicit NkEvent(nk_bool manualReset = false, nk_bool initialState = false) noexcept;
 
-				/// @brief Constructeur de copie supprimé : événement non-copiable.
-				/// @note Un événement représente un état de signalisation partagé unique.
+				/**
+				 * @brief Constructeur de copie supprimé : événement non-copiable.
+				 * @note Un événement représente un état de signalisation partagé unique.
+				 */
 				NkEvent(const NkEvent &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : événement non-affectable.
+				/** @brief Opérateur d'affectation supprimé : événement non-affectable. */
 				NkEvent &operator=(const NkEvent &) = delete;
 
 				// -------------------------------------------------------------
 				// API DE SIGNALISATION (Set/Reset/Pulse)
 				// -------------------------------------------------------------
 
-				/// @brief Signale l'événement : réveille les threads en attente.
-				/// @note Mode ManualReset : le signal persiste jusqu'à un Reset() explicite.
-				/// @note Mode AutoReset : le signal est consommé par le premier Wait() qui retourne.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @note Non-bloquant : retourne immédiatement après la notification.
+				/**
+				 * @brief Signale l'événement : réveille les threads en attente.
+				 * @note Mode ManualReset : le signal persiste jusqu'à un Reset() explicite.
+				 * @note Mode AutoReset : le signal est consommé par le premier Wait() qui retourne.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @note Non-bloquant : retourne immédiatement après la notification.
+				 */
 				void Set() noexcept;
 
-				/// @brief Remet l'événement à l'état non-signalé.
-				/// @note En mode ManualReset : annule l'effet d'un Set() précédent.
-				/// @note En mode AutoReset : généralement inutile car le reset est automatique.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @note Non-bloquant : retourne immédiatement.
+				/**
+				 * @brief Remet l'événement à l'état non-signalé.
+				 * @note En mode ManualReset : annule l'effet d'un Set() précédent.
+				 * @note En mode AutoReset : généralement inutile car le reset est automatique.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @note Non-bloquant : retourne immédiatement.
+				 */
 				void Reset() noexcept;
 
-				/// @brief Pulse : signale puis reset immédiatement l'événement.
-				/// @note Réveille uniquement les threads déjà en attente au moment de l'appel.
-				/// @note Les Wait() appelés après Pulse() ne seront pas affectés (signal éphémère).
-				/// @note Utile pour les notifications "fire-and-forget" sans persistance.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				/**
+				 * @brief Pulse : signale puis reset immédiatement l'événement.
+				 * @note Réveille uniquement les threads déjà en attente au moment de l'appel.
+				 * @note Les Wait() appelés après Pulse() ne seront pas affectés (signal éphémère).
+				 * @note Utile pour les notifications "fire-and-forget" sans persistance.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 */
 				void Pulse() noexcept;
 
 				// -------------------------------------------------------------
 				// API D'ATTENTE (Wait/IsSignaled)
 				// -------------------------------------------------------------
 
-				/// @brief Attend que l'événement soit signalé.
-				/// @param timeoutMs Durée d'attente maximale en millisecondes.
-				///        -1 = attente infinie (défaut), 0 = retour immédiat (polling).
-				/// @return true si l'événement était signalé, false en cas de timeout.
-				/// @note Mode AutoReset : consomme le signal (reset automatique après retour true).
-				/// @note Mode ManualReset : ne consomme pas le signal (d'autres Wait() retournent aussi true).
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @note Bloquant : suspend le thread jusqu'à signal ou timeout.
+				/**
+				 * @brief Attend que l'événement soit signalé.
+				 * @param timeoutMs Durée d'attente maximale en millisecondes.
+				 *        -1 = attente infinie (défaut), 0 = retour immédiat (polling).
+				 * @return true si l'événement était signalé, false en cas de timeout.
+				 * @note Mode AutoReset : consomme le signal (reset automatique après retour true).
+				 * @note Mode ManualReset : ne consomme pas le signal (d'autres Wait() retournent aussi true).
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @note Bloquant : suspend le thread jusqu'à signal ou timeout.
+				 */
 				[[nodiscard]] nk_bool Wait(nk_int32 timeoutMs = -1) noexcept;
 
-				/// @brief Vérifie l'état courant de l'événement sans attendre.
-				/// @return true si l'événement est signalé, false sinon.
-				/// @note Non-bloquant : retourne immédiatement dans tous les cas.
-				/// @note La valeur peut changer immédiatement après le retour (concurrence).
-				/// @note Utile pour le polling ou le debugging, pas pour la synchronisation critique.
+				/**
+				 * @brief Vérifie l'état courant de l'événement sans attendre.
+				 * @return true si l'événement est signalé, false sinon.
+				 * @note Non-bloquant : retourne immédiatement dans tous les cas.
+				 * @note La valeur peut changer immédiatement après le retour (concurrence).
+				 * @note Utile pour le polling ou le debugging, pas pour la synchronisation critique.
+				 */
 				[[nodiscard]] nk_bool IsSignaled() const noexcept;
 
 			private:

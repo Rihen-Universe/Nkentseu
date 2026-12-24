@@ -25,6 +25,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkLatch.h
+ * @brief Le loquet à compte à rebours : on attend que le compteur tombe à zéro.
+ * @ingroup ThreadingPrimitives
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkLatch.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_LATCH_H__
@@ -77,58 +85,70 @@ namespace nkentseu {
 				// CONSTRUCTEURS ET RÈGLES DE COPIE
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur : initialise le latch avec un compteur initial.
-				/// @param initialCount Nombre de signaux à recevoir avant completion (doit être > 0).
-				/// @note Garantie noexcept : aucune allocation ni exception possible.
-				/// @note NKENTSEU_ASSERT vérifie initialCount > 0 en mode debug.
-				/// @note Le latch est immédiatement utilisable après construction.
+				/**
+				 * @brief Constructeur : initialise le latch avec un compteur initial.
+				 * @param initialCount Nombre de signaux à recevoir avant completion (doit être > 0).
+				 * @note Garantie noexcept : aucune allocation ni exception possible.
+				 * @note NKENTSEU_ASSERT vérifie initialCount > 0 en mode debug.
+				 * @note Le latch est immédiatement utilisable après construction.
+				 */
 				explicit NkLatch(nk_uint32 initialCount) noexcept;
 
-				/// @brief Constructeur de copie supprimé : latch non-copiable.
-				/// @note Un latch représente un point de synchronisation partagé unique.
+				/**
+				 * @brief Constructeur de copie supprimé : latch non-copiable.
+				 * @note Un latch représente un point de synchronisation partagé unique.
+				 */
 				NkLatch(const NkLatch &) = delete;
 
-				/// @brief Opérateur d'affectation supprimé : latch non-affectable.
+				/** @brief Opérateur d'affectation supprimé : latch non-affectable. */
 				NkLatch &operator=(const NkLatch &) = delete;
 
 				// -------------------------------------------------------------
 				// API DE DÉCRÉMENTATION (CountDown)
 				// -------------------------------------------------------------
 
-				/// @brief Décrémente le compteur du latch d'une ou plusieurs unités.
-				/// @param count Nombre d'unités à décrémenter (par défaut : 1).
-				/// @note Si count >= mCount, le compteur est mis à zéro directement.
-				/// @note Si le compteur atteint zéro, tous les threads en attente sont réveillés.
-				/// @note Thread-safe : peut être appelé simultanément depuis plusieurs threads.
-				/// @note Non-bloquant : retourne immédiatement après mise à jour.
-				/// @warning Ne pas appeler avec count > mCount restant = comportement défini
-				///          (compteur clampé à zéro) mais potentiellement indicateur d'un bug logique.
+				/**
+				 * @brief Décrémente le compteur du latch d'une ou plusieurs unités.
+				 * @param count Nombre d'unités à décrémenter (par défaut : 1).
+				 * @note Si count >= mCount, le compteur est mis à zéro directement.
+				 * @note Si le compteur atteint zéro, tous les threads en attente sont réveillés.
+				 * @note Thread-safe : peut être appelé simultanément depuis plusieurs threads.
+				 * @note Non-bloquant : retourne immédiatement après mise à jour.
+				 * @warning Ne pas appeler avec count > mCount restant = comportement défini
+				 *          (compteur clampé à zéro) mais potentiellement indicateur d'un bug logique.
+				 */
 				void CountDown(nk_uint32 count = 1) noexcept;
 
 				// -------------------------------------------------------------
 				// API D'ATTENTE (Wait/IsReady)
 				// -------------------------------------------------------------
 
-				/// @brief Attend que le compteur atteigne zéro.
-				/// @param timeoutMs Durée d'attente maximale en millisecondes.
-				///        -1 = attente infinie (défaut), 0 = retour immédiat (polling).
-				/// @return true si le compteur a atteint zéro, false en cas de timeout.
-				/// @note Thread-safe : peut être appelé depuis n'importe quel thread.
-				/// @note Bloquant : suspend le thread jusqu'à completion ou timeout.
-				/// @note Une fois le compteur à zéro, tous les Wait() futurs retournent immédiatement.
+				/**
+				 * @brief Attend que le compteur atteigne zéro.
+				 * @param timeoutMs Durée d'attente maximale en millisecondes.
+				 *        -1 = attente infinie (défaut), 0 = retour immédiat (polling).
+				 * @return true si le compteur a atteint zéro, false en cas de timeout.
+				 * @note Thread-safe : peut être appelé depuis n'importe quel thread.
+				 * @note Bloquant : suspend le thread jusqu'à completion ou timeout.
+				 * @note Une fois le compteur à zéro, tous les Wait() futurs retournent immédiatement.
+				 */
 				[[nodiscard]] nk_bool Wait(nk_int32 timeoutMs = -1) noexcept;
 
-				/// @brief Vérifie si le latch est prêt (compteur à zéro).
-				/// @return true si mCount == 0, false sinon.
-				/// @note Thread-safe : lecture protégée par mutex interne.
-				/// @note Non-bloquant : retourne immédiatement dans tous les cas.
-				/// @note La valeur peut changer immédiatement après le retour (concurrence).
+				/**
+				 * @brief Vérifie si le latch est prêt (compteur à zéro).
+				 * @return true si mCount == 0, false sinon.
+				 * @note Thread-safe : lecture protégée par mutex interne.
+				 * @note Non-bloquant : retourne immédiatement dans tous les cas.
+				 * @note La valeur peut changer immédiatement après le retour (concurrence).
+				 */
 				[[nodiscard]] nk_bool IsReady() const noexcept;
 
-				/// @brief Récupère la valeur courante du compteur.
-				/// @return Nombre d'unités restantes avant completion.
-				/// @note Thread-safe : lecture protégée par mutex interne.
-				/// @note Utile pour le monitoring et le debugging, pas pour la logique de sync.
+				/**
+				 * @brief Récupère la valeur courante du compteur.
+				 * @return Nombre d'unités restantes avant completion.
+				 * @note Thread-safe : lecture protégée par mutex interne.
+				 * @note Utile pour le monitoring et le debugging, pas pour la logique de sync.
+				 */
 				[[nodiscard]] nk_uint32 GetCount() const noexcept;
 
 			private:

@@ -24,6 +24,13 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkSharedMutex.h
+ * @brief Noms familiers du verrou lecteur-rédacteur : NkSharedMutex, NkSharedLock, NkUniqueLock.
+ * @ingroup ThreadingPrimitives
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSharedMutex.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_SHAREDMUTEX_H__
@@ -49,31 +56,37 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// ALIAS : NkSharedMutex
 		// -----------------------------------------------------------------
-		/// @brief Alias pour NkReaderWriterLock avec sémantique shared_mutex.
-		/// @ingroup ThreadingPrimitives
-		/// @note Permet un accès concurrent en lecture, exclusif en écriture.
-		/// @note Équivalent fonctionnel à std::shared_mutex mais avec garanties NK.
-		/// @see NkReaderWriterLock pour l'implémentation détaillée.
+		/**
+		 * @brief Alias pour NkReaderWriterLock avec sémantique shared_mutex.
+		 * @ingroup ThreadingPrimitives
+		 * @note Permet un accès concurrent en lecture, exclusif en écriture.
+		 * @note Équivalent fonctionnel à std::shared_mutex mais avec garanties NK.
+		 * @see NkReaderWriterLock pour l'implémentation détaillée.
+		 */
 		using NkSharedMutex = NkReaderWriterLock;
 
 		// -----------------------------------------------------------------
 		// ALIAS : NkSharedLock
 		// -----------------------------------------------------------------
-		/// @brief Alias pour NkReadLock avec sémantique shared_lock.
-		/// @ingroup ThreadingUtilities
-		/// @note Guard RAII pour verrouillage en lecture (mode partagé).
-		/// @note Multiple NkSharedLock peuvent coexister sur le même mutex.
-		/// @see NkReadLock pour l'implémentation détaillée.
+		/**
+		 * @brief Alias pour NkReadLock avec sémantique shared_lock.
+		 * @ingroup ThreadingUtilities
+		 * @note Guard RAII pour verrouillage en lecture (mode partagé).
+		 * @note Multiple NkSharedLock peuvent coexister sur le même mutex.
+		 * @see NkReadLock pour l'implémentation détaillée.
+		 */
 		using NkSharedLock = NkReadLock;
 
 		// -----------------------------------------------------------------
 		// ALIAS : NkUniqueLock
 		// -----------------------------------------------------------------
-		/// @brief Alias pour NkWriteLock avec sémantique unique_lock.
-		/// @ingroup ThreadingUtilities
-		/// @note Guard RAII pour verrouillage en écriture (mode exclusif).
-		/// @note Un seul NkUniqueLock peut être détenu à la fois (exclusion mutuelle).
-		/// @see NkWriteLock pour l'implémentation détaillée.
+		/**
+		 * @brief Alias pour NkWriteLock avec sémantique unique_lock.
+		 * @ingroup ThreadingUtilities
+		 * @note Guard RAII pour verrouillage en écriture (mode exclusif).
+		 * @note Un seul NkUniqueLock peut être détenu à la fois (exclusion mutuelle).
+		 * @see NkWriteLock pour l'implémentation détaillée.
+		 */
 		using NkUniqueLock = NkWriteLock;
 
 	} // namespace threading
@@ -91,28 +104,34 @@ namespace nkentseu {
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkSharedMutex
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité legacy pour NkSharedMutex.
-	/// @ingroup LegacyCompatibility
-	/// @deprecated Utiliser nkentseu::threading::NkSharedMutex directement.
-	/// @note Résolu à la compilation : zero runtime overhead.
+	/**
+	 * @brief Alias de compatibilité legacy pour NkSharedMutex.
+	 * @ingroup LegacyCompatibility
+	 * @deprecated Utiliser nkentseu::threading::NkSharedMutex directement.
+	 * @note Résolu à la compilation : zero runtime overhead.
+	 */
 	using NkSharedMutex = ::nkentseu::threading::NkSharedMutex;
 
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkSharedLock
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité legacy pour NkSharedLock.
-	/// @ingroup LegacyCompatibility
-	/// @deprecated Utiliser nkentseu::threading::NkSharedLock directement.
-	/// @note Résolu à la compilation : zero runtime overhead.
+	/**
+	 * @brief Alias de compatibilité legacy pour NkSharedLock.
+	 * @ingroup LegacyCompatibility
+	 * @deprecated Utiliser nkentseu::threading::NkSharedLock directement.
+	 * @note Résolu à la compilation : zero runtime overhead.
+	 */
 	using NkSharedLock = ::nkentseu::threading::NkSharedLock;
 
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkUniqueLock
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité legacy pour NkUniqueLock.
-	/// @ingroup LegacyCompatibility
-	/// @deprecated Utiliser nkentseu::threading::NkUniqueLock directement.
-	/// @note Résolu à la compilation : zero runtime overhead.
+	/**
+	 * @brief Alias de compatibilité legacy pour NkUniqueLock.
+	 * @ingroup LegacyCompatibility
+	 * @deprecated Utiliser nkentseu::threading::NkUniqueLock directement.
+	 * @note Résolu à la compilation : zero runtime overhead.
+	 */
 	using NkUniqueLock = ::nkentseu::threading::NkUniqueLock;
 } // namespace nkentseu
 

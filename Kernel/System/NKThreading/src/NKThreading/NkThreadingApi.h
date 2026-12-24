@@ -15,6 +15,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkThreadingApi.h
+ * @brief Les macros d'export et de mode de construction de NKThreading, posées sur celles de NKPlatform.
+ * @ingroup ThreadingBuildConfig
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadingApi.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_THREADING_NKTHREADINGAPI_H

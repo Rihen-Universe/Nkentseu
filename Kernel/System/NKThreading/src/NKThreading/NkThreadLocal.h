@@ -24,6 +24,14 @@
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkThreadLocal.h
+ * @brief Une valeur propre à chaque fil, avec une valeur initiale facultative.
+ * @ingroup ThreadingUtilities
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadLocal.md
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_THREADING_THREADLOCAL_H__
@@ -82,72 +90,92 @@ namespace nkentseu {
 				// CONSTRUCTEURS
 				// -------------------------------------------------------------
 
-				/// @brief Constructeur par défaut : pas de valeur initiale.
-				/// @note La valeur sera default-constructée au premier Get() dans chaque thread.
-				/// @note T doit être default-constructible si aucune valeur initiale n'est fournie.
+				/**
+				 * @brief Constructeur par défaut : pas de valeur initiale.
+				 * @note La valeur sera default-constructée au premier Get() dans chaque thread.
+				 * @note T doit être default-constructible si aucune valeur initiale n'est fournie.
+				 */
 				NkThreadLocal() = default;
 
-				/// @brief Constructeur avec valeur initiale (copie).
-				/// @param initialValue Valeur à utiliser pour l'initialisation thread-local.
-				/// @note La valeur est copiée dans mInitialValue pour réutilisation par thread.
-				/// @note Chaque thread recevra sa propre copie de initialValue au premier accès.
-				/// @tparam T doit être copy-constructible.
+				/**
+				 * @brief Constructeur avec valeur initiale (copie).
+				 * @param initialValue Valeur à utiliser pour l'initialisation thread-local.
+				 * @note La valeur est copiée dans mInitialValue pour réutilisation par thread.
+				 * @note Chaque thread recevra sa propre copie de initialValue au premier accès.
+				 * @tparam T doit être copy-constructible.
+				 */
 				explicit NkThreadLocal(const T &initialValue);
 
-				/// @brief Constructeur avec valeur initiale (déplacement).
-				/// @param initialValue Valeur à déplacer pour l'initialisation thread-local.
-				/// @note Plus efficace que la copie pour les types coûteux ou move-only.
-				/// @note Le paramètre est déplacé dans mInitialValue via traits::NkMove.
-				/// @tparam T doit être move-constructible.
+				/**
+				 * @brief Constructeur avec valeur initiale (déplacement).
+				 * @param initialValue Valeur à déplacer pour l'initialisation thread-local.
+				 * @note Plus efficace que la copie pour les types coûteux ou move-only.
+				 * @note Le paramètre est déplacé dans mInitialValue via traits::NkMove.
+				 * @tparam T doit être move-constructible.
+				 */
 				explicit NkThreadLocal(T &&initialValue);
 
 				// -------------------------------------------------------------
 				// ACCÈS À LA VALEUR THREAD-LOCAL
 				// -------------------------------------------------------------
 
-				/// @brief Récupère la référence vers la valeur thread-local.
-				/// @return Référence vers T spécifique au thread appelant.
-				/// @note Initialisation lazy : la valeur est créée au premier appel dans chaque thread.
-				/// @note Si une valeur initiale a été fournie, elle est utilisée ; sinon default-construct.
-				/// @note Thread-safe par design : thread_local garantit l'isolation.
-				/// @note Retourne toujours la même référence pour un thread donné après initialisation.
+				/**
+				 * @brief Récupère la référence vers la valeur thread-local.
+				 * @return Référence vers T spécifique au thread appelant.
+				 * @note Initialisation lazy : la valeur est créée au premier appel dans chaque thread.
+				 * @note Si une valeur initiale a été fournie, elle est utilisée ; sinon default-construct.
+				 * @note Thread-safe par design : thread_local garantit l'isolation.
+				 * @note Retourne toujours la même référence pour un thread donné après initialisation.
+				 */
 				[[nodiscard]] T &Get() const noexcept;
 
-				/// @brief Définit la valeur thread-local (copie).
-				/// @param value Nouvelle valeur à assigner (copiée dans le storage thread-local).
-				/// @note Équivalent à Get() = value mais avec sémantique explicite.
-				/// @note La modification n'affecte que le thread appelant.
+				/**
+				 * @brief Définit la valeur thread-local (copie).
+				 * @param value Nouvelle valeur à assigner (copiée dans le storage thread-local).
+				 * @note Équivalent à Get() = value mais avec sémantique explicite.
+				 * @note La modification n'affecte que le thread appelant.
+				 */
 				void Set(const T &value) noexcept;
 
-				/// @brief Définit la valeur thread-local (déplacement).
-				/// @param value Nouvelle valeur à assigner (déplacée dans le storage thread-local).
-				/// @note Plus efficace que Set(const T&) pour les types coûteux.
-				/// @note La modification n'affecte que le thread appelant.
+				/**
+				 * @brief Définit la valeur thread-local (déplacement).
+				 * @param value Nouvelle valeur à assigner (déplacée dans le storage thread-local).
+				 * @note Plus efficace que Set(const T&) pour les types coûteux.
+				 * @note La modification n'affecte que le thread appelant.
+				 */
 				void Set(T &&value) noexcept;
 
 				// -------------------------------------------------------------
 				// OPÉRATEURS DE TYPE POINTERR (syntaxe intuitive)
 				// -------------------------------------------------------------
 
-				/// @brief Opérateur de déréférencement par flèche (mutable).
-				/// @return Pointeur vers la valeur thread-local pour accès membre.
-				/// @note Permet la syntaxe : threadLocal->memberFunction().
-				/// @note Délègue vers Get() puis prend l'adresse.
+				/**
+				 * @brief Opérateur de déréférencement par flèche (mutable).
+				 * @return Pointeur vers la valeur thread-local pour accès membre.
+				 * @note Permet la syntaxe : threadLocal->memberFunction().
+				 * @note Délègue vers Get() puis prend l'adresse.
+				 */
 				T *operator->() noexcept;
 
-				/// @brief Opérateur de déréférencement par flèche (const).
-				/// @return Pointeur const vers la valeur thread-local.
-				/// @note Permet la syntaxe const-correcte : constThreadLocal->memberFunction().
+				/**
+				 * @brief Opérateur de déréférencement par flèche (const).
+				 * @return Pointeur const vers la valeur thread-local.
+				 * @note Permet la syntaxe const-correcte : constThreadLocal->memberFunction().
+				 */
 				const T *operator->() const noexcept;
 
-				/// @brief Opérateur de déréférencement par astérisque (mutable).
-				/// @return Référence vers la valeur thread-local.
-				/// @note Permet la syntaxe : (*threadLocal).member ou *threadLocal = newValue.
+				/**
+				 * @brief Opérateur de déréférencement par astérisque (mutable).
+				 * @return Référence vers la valeur thread-local.
+				 * @note Permet la syntaxe : (*threadLocal).member ou *threadLocal = newValue.
+				 */
 				T &operator*() noexcept;
 
-				/// @brief Opérateur de déréférencement par astérisque (const).
-				/// @return Référence const vers la valeur thread-local.
-				/// @note Permet l'accès en lecture seule via *constThreadLocal.
+				/**
+				 * @brief Opérateur de déréférencement par astérisque (const).
+				 * @return Référence const vers la valeur thread-local.
+				 * @note Permet l'accès en lecture seule via *constThreadLocal.
+				 */
 				const T &operator*() const noexcept;
 
 			private:
@@ -155,13 +183,17 @@ namespace nkentseu {
 				// MEMBRES PRIVÉS (configuration d'initialisation)
 				// -------------------------------------------------------------
 
-				/// @brief Valeur initiale à utiliser pour le premier Get() dans chaque thread.
-				/// @note Stockée pour être copiée/déplacée lors de l'initialisation lazy.
+				/**
+				 * @brief Valeur initiale à utiliser pour le premier Get() dans chaque thread.
+				 * @note Stockée pour être copiée/déplacée lors de l'initialisation lazy.
+				 */
 				T mInitialValue;
 
-				/// @brief Flag indiquant si une valeur initiale a été fournie.
-				/// @note Si false : la valeur sera default-constructée au premier accès.
-				/// @note Si true : mInitialValue sera utilisé pour l'initialisation.
+				/**
+				 * @brief Flag indiquant si une valeur initiale a été fournie.
+				 * @note Si false : la valeur sera default-constructée au premier accès.
+				 * @note Si true : mInitialValue sera utilisé pour l'initialisation.
+				 */
 				nk_bool mHasInitialValue;
 		};
 
@@ -180,12 +212,14 @@ namespace nkentseu {
 	// -----------------------------------------------------------------
 	// ALIAS LEGACY : NkThreadLocal<T>
 	// -----------------------------------------------------------------
-	/// @brief Alias de compatibilité legacy pour NkThreadLocal<T>.
-	/// @ingroup LegacyCompatibility
-	/// @deprecated Utiliser nkentseu::threading::NkThreadLocal<T> directement.
-	/// @tparam T Type de la valeur stockée en thread-local.
-	/// @note Résolu à la compilation : zero runtime overhead.
-	/// @note La spécialisation template est également redirigée correctement.
+	/**
+	 * @brief Alias de compatibilité legacy pour NkThreadLocal<T>.
+	 * @ingroup LegacyCompatibility
+	 * @deprecated Utiliser nkentseu::threading::NkThreadLocal<T> directement.
+	 * @tparam T Type de la valeur stockée en thread-local.
+	 * @note Résolu à la compilation : zero runtime overhead.
+	 * @note La spécialisation template est également redirigée correctement.
+	 */
 	template <typename T> using NkThreadLocal = ::nkentseu::threading::NkThreadLocal<T>;
 
 } // namespace nkentseu
