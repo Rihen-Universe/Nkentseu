@@ -891,6 +891,8 @@ namespace nkentseu {
 					{"NK_CS_RIG_MASSE_PORTE", "0.06"},
 					{"NK_CS_RIG_PLI_RELACHE", "8"},
 					{"NK_CS_RIG_PLI_RELACHE_COU", "1"},
+					// (24/12, lot T2 du cou) la forme corrective du cou pilotee par l'angle de la tete : rien ne change tete droite
+					{"NK_CS_RIG_COU_CORRECTIVE", "1"},
 				};
 				for (const Defaut &d : kM4) {
 					const char *a = d.nom;
@@ -4711,6 +4713,186 @@ namespace nkentseu {
 							}
 							NkPrintfSortie("RIGPLI %s passes=%d marques_premiere=%u marques_derniere=%u depl_max_cm=%.3f\n", ps.nom, nPasses,
 										   marquesPremier, marquesDernier, 100.0 * deplMaxP);
+						}
+					}
+				// (24/12, lot T2 du cou, nkcharacter-modele-15) NK_CS_RIG_COU_CORRECTIVE : la forme corrective du cou pilotee par
+				// l'angle de la tete (m4 : allumee ; NK_CS_RIG_REGLAGE=d31, 0 ou vide : eteinte). Raison : tete tournee, la peau du
+				// cou tourne plus devant (ponderee tete) que derriere (ponderee cou) et les bandes se recouvrent (lot -17 : 62 contre
+				// 48 deg chez homme_carre). theta : l'angle de la rotation de head relativement au parent de neck01 (axe k, pivot :
+				// la tete de head au repos) ; sous 0,5 deg rien n'est calcule. Zone libre : les sommets ponderes cou ou tete, part
+				// head < _TETE (0,995) ; bords fixes : le torse et le crane. phi, l'angle de chaque sommet autour de (pivot, k) dans
+				// le repere du parent, est lisse sur le maillage (Jacobi, _PASSES 60, poids 1) ; chaque sommet libre tourne de
+				// w (phi lisse - phi) autour de k, w = smoothstep(theta / 45 deg) : sa hauteur et son rayon sont gardes.
+				if (const char *cc = NkCsValeurRig("NK_CS_RIG_COU_CORRECTIVE"))
+					if (cc[0] == '1') {
+						// ancien, garde (raison : PASSES=40 rend ce calcul ; banc74 : 60 passes a COU_F 1,0, 0 paire neuve) : nPassesC = 40
+						int32 nPassesC = 60;
+						float64 seuilTeteC = 0.995;
+						if (const char *e = env::GetEnvVar("NK_CS_RIG_COU_CORRECTIVE_PASSES"))
+							if (e[0])
+								nPassesC = (int32)NkCsLireReel(e);
+						if (const char *e = env::GetEnvVar("NK_CS_RIG_COU_CORRECTIVE_TETE"))
+							if (e[0])
+								seuilTeteC = NkCsLireReel(e);
+						const int32 iTeteC = TrouverOs(S, "head");
+						const int32 iN1C = TrouverOs(S, "neck01"), iN2C = TrouverOs(S, "neck02"), iN3C = TrouverOs(S, "neck03");
+						const int32 iParC = iN1C >= 0 ? S.os[(uint32)iN1C].parentIndex : -1;
+						if (iTeteC >= 0 && iParC >= 0 && S.os[(uint32)iTeteC].teteIndex >= 0) {
+							const Rigide &Mp = M[(uint32)iParC];
+							const Rigide &Mh = M[(uint32)iTeteC];
+							// la rotation relative Rp^T Rh, son angle et son axe
+							float64 rr[9];
+							for (int32 i = 0; i < 3; ++i)
+								for (int32 j = 0; j < 3; ++j)
+									rr[3 * i + j] = Mp.r[i] * Mh.r[j] + Mp.r[3 + i] * Mh.r[3 + j] + Mp.r[6 + i] * Mh.r[6 + j];
+							V3 kC = Fv(rr[7] - rr[5], rr[2] - rr[6], rr[3] - rr[1]);
+							const float64 lk = math::NkSqrt(Len2(kC));
+							const float64 thetaC = math::NkAtan2(0.5 * lk, 0.5 * (rr[0] + rr[4] + rr[8] - 1.0));
+							if (thetaC >= 0.5 * kRad && lk > 1e-12) {
+								kC = Mul(kC, 1.0 / lk);
+								float64 uC = thetaC / (45.0 * kRad);
+								uC = uC > 1.0 ? 1.0 : uC;
+								const float64 wC = uC * uC * (3.0 - 2.0 * uC);
+								const math::NkVec3f &jt = J[(uint32)S.os[(uint32)iTeteC].teteIndex];
+								const V3 pivC = Fv(0.1 * jt.x, 0.1 * jt.y, 0.1 * jt.z);
+								// les parts de poids : tete, cou (neck01 a neck03), total
+								static NkVector<float64> totC, teteC, couC, phiC, phiS, phiT;
+								static NkVector<uint8> libreC;
+								static NkVector<V3> locC, radC;
+								radC.Resize(nv);
+								totC.Resize(nv);
+								teteC.Resize(nv);
+								couC.Resize(nv);
+								phiC.Resize(nv);
+								phiS.Resize(nv);
+								phiT.Resize(nv);
+								libreC.Resize(nv);
+								locC.Resize(nv);
+								for (uint32 i = 0; i < nv; ++i) {
+									totC[i] = 0.0;
+									teteC[i] = 0.0;
+									couC[i] = 0.0;
+								}
+								// (addendum 1, 03 h 05) la part tete compte head ET sa descendance (machoire, yeux, langue : rigides
+								// avec la tete) ; NK_CS_RIG_COU_CORRECTIVE_ENFANTS=0 rend le calcul d'exe50 (head seul)
+								bool enfantsC = true;
+								if (const char *e = env::GetEnvVar("NK_CS_RIG_COU_CORRECTIVE_ENFANTS"))
+									enfantsC = e[0] != '0';
+								for (uint32 b = 0; b < nos; ++b) {
+									// ancien, garde (raison : ENFANTS=0 rend ce calcul) : const bool dansTete = (int32)b == iTeteC;
+									bool dansTete = (int32)b == iTeteC;
+									if (enfantsC)
+										for (int32 a = S.os[b].parentIndex; a >= 0 && !dansTete; a = S.os[(uint32)a].parentIndex)
+											dansTete = a == iTeteC;
+									for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
+										const uint32 v = W.sommets[k];
+										totC[v] += (float64)W.poids[k];
+										if (dansTete)
+											teteC[v] += (float64)W.poids[k];
+										else if ((int32)b == iN1C || (int32)b == iN2C || (int32)b == iN3C)
+											couC[v] += (float64)W.poids[k];
+									}
+								}
+								// l'angle de chaque sommet autour de (pivC, kC), la pose ramenee dans le repere du parent
+								uint32 nLibres = 0u;
+								for (uint32 i = 0; i < nv; ++i) {
+									const V3 d = Sub(pose.p[i], Fv(Mp.t[0], Mp.t[1], Mp.t[2]));
+									const V3 q = Fv(Mp.r[0] * d.x + Mp.r[3] * d.y + Mp.r[6] * d.z, Mp.r[1] * d.x + Mp.r[4] * d.y + Mp.r[7] * d.z,
+													Mp.r[2] * d.x + Mp.r[5] * d.y + Mp.r[8] * d.z);
+									locC[i] = q;
+									V3 rr0 = Sub(repos.p[i], pivC);
+									rr0 = Sub(rr0, Mul(kC, Dot(rr0, kC)));
+									V3 rp0 = Sub(q, pivC);
+									rp0 = Sub(rp0, Mul(kC, Dot(rp0, kC)));
+									phiC[i] = math::NkAtan2(Dot(kC, Cross(rr0, rp0)), Dot(rr0, rp0));
+									phiS[i] = phiC[i];
+									radC[i] = rr0;
+									const bool libre = totC[i] > 0.0 && teteC[i] + couC[i] > 0.01 * totC[i] && teteC[i] < seuilTeteC * totC[i] &&
+													   Len2(rr0) > 0.005 * 0.005 && Len2(rp0) > 0.005 * 0.005;
+									libreC[i] = libre ? 1u : 0u;
+									nLibres += libre ? 1u : 0u;
+								}
+								// les voisins (CSR), depuis les triangles du repos
+								static NkVector<uint32> adjDebut, adjListe, adjRemp;
+								const uint32 nTriC = (uint32)repos.t.Size() / 3u;
+								adjDebut.Resize(nv + 1u);
+								adjRemp.Resize(nv);
+								for (uint32 i = 0; i <= nv; ++i)
+									adjDebut[i] = 0u;
+								for (uint32 k = 0; k < 3u * nTriC; ++k)
+									if (repos.t[k] < nv)
+										adjDebut[repos.t[k] + 1u] += 2u;
+								for (uint32 i = 0; i < nv; ++i)
+									adjDebut[i + 1u] += adjDebut[i];
+								adjListe.Resize(adjDebut[nv]);
+								for (uint32 i = 0; i < nv; ++i)
+									adjRemp[i] = adjDebut[i];
+								for (uint32 f = 0; f < nTriC; ++f)
+									for (uint32 e = 0; e < 3u; ++e) {
+										const uint32 x = repos.t[3u * f + e];
+										const uint32 y = repos.t[3u * f + (e + 1u) % 3u];
+										const uint32 z = repos.t[3u * f + (e + 2u) % 3u];
+										if (x >= nv || y >= nv || z >= nv)
+											continue;
+										adjListe[adjRemp[x]++] = y;
+										adjListe[adjRemp[x]++] = z;
+									}
+								// (addendum 2, 03 h 14) NK_CS_RIG_COU_CORRECTIVE_ANNEAU=1 (eteint par defaut depuis l'addendum 5) : le poids d'une arete est le carre
+								// de sa part azimutale (k x rayon du sommet, au repos) : phi se lisse le long des anneaux, pas vers la
+								// machoire ; 0 rend le calcul d'exe51 (poids 1)
+								// (addendum 5) les anneaux seuls sont REFUTES (banc70 : pire) : eteints par defaut ; ANNEAU=1 rend exe52
+								// ancien, garde (raison : ANNEAU=1 rend ce calcul) : bool anneauC = true; ... anneauC = e[0] != '0';
+								bool anneauC = false;
+								if (const char *e = env::GetEnvVar("NK_CS_RIG_COU_CORRECTIVE_ANNEAU"))
+									anneauC = e[0] == '1';
+								static NkVector<float64> adjPoids;
+								adjPoids.Resize(adjListe.Size());
+								for (uint32 i = 0; i < nv; ++i) {
+									V3 eps = Cross(kC, radC[i]);
+									const float64 le = math::NkSqrt(Len2(eps));
+									if (le > 1e-12)
+										eps = Mul(eps, 1.0 / le);
+									for (uint32 k = adjDebut[i]; k < adjRemp[i]; ++k) {
+										const V3 d = Sub(repos.p[adjListe[k]], repos.p[i]);
+										const float64 l2 = Len2(d);
+										const float64 dt = Dot(d, eps);
+										adjPoids[k] = !anneauC ? 1.0 : (le > 1e-12 && l2 > 1e-18 ? dt * dt / l2 : 0.0);
+									}
+								}
+								for (int32 it = 0; it < nPassesC; ++it) {
+									for (uint32 i = 0; i < nv; ++i) {
+										phiT[i] = phiS[i];
+										if (!libreC[i] || adjRemp[i] == adjDebut[i])
+											continue;
+										// ancien, garde (raison : ANNEAU=0 rend ce calcul, poids 1) : s += phiS[j] ; phiT = s / n
+										float64 s = 0.0, sp = 0.0;
+										for (uint32 k = adjDebut[i]; k < adjRemp[i]; ++k) {
+											s += adjPoids[k] * phiS[adjListe[k]];
+											sp += adjPoids[k];
+										}
+										if (sp > 1e-12)
+											phiT[i] = s / sp;
+									}
+									for (uint32 i = 0; i < nv; ++i)
+										phiS[i] = phiT[i];
+								}
+								float64 dphiMax = 0.0, deplMaxC = 0.0;
+								for (uint32 i = 0; i < nv; ++i) {
+									if (!libreC[i])
+										continue;
+									const float64 dphi = wC * (phiS[i] - phiC[i]);
+									if (dphi == 0.0)
+										continue;
+									dphiMax = math::NkFabs(dphi) > dphiMax ? math::NkFabs(dphi) : dphiMax;
+									const V3 q2 = Appliquer(Rotation(kC, dphi, pivC), locC[i]);
+									const V3 p2 = Appliquer(Mp, q2);
+									const float64 d = math::NkSqrt(Len2(Sub(p2, pose.p[i])));
+									deplMaxC = d > deplMaxC ? d : deplMaxC;
+									pose.p[i] = p2;
+								}
+								NkPrintfSortie("RIGCOUCORR %s theta_deg=%.3f w=%.4f libres=%u passes=%d dphi_max_deg=%.3f depl_max_cm=%.3f\n", ps.nom,
+											   thetaC / kRad, wC, nLibres, nPassesC, dphiMax / kRad, 100.0 * deplMaxC);
+							}
 						}
 					}
 				// (23/12, lot -16c suite) le maillage plus fin dans le creux : un sommet neuf est pose avec la matrice de
