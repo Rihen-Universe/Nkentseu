@@ -35,7 +35,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   if (!pret) { console.log('[webaudio] ECHEC : aucun AudioContext cree par la page'); erreurs.forEach((e) => console.log('[webaudio]   ' + e)); process.exit(1); }
   await attendre(1500);
   const etat = () => evaluer('window.NkAudioCtx.state');
-  const trames = () => evaluer('window.NkAudioTrames|0');
+  const trames = () => evaluer('window.NkAudioFrames|0');
   const avant = await etat(); const tAvant = await trames();
   // un VRAI evenement d'entree (de confiance) : un clic dans la page, comme le fait l'utilisateur
   await envoyer('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 60, y: 60 });

@@ -1476,7 +1476,7 @@ namespace nkentseu {
 			mBufferSize = bufferSize;
 			// Initialise le contexte audio cote JS et recupere le sample rate
 			// reel (le navigateur peut ignorer notre request).
-			int actualSR = NkWebAudio_JSInit(sampleRate, channels, bufferSize, NK_WEBAUDIO_DEBLOCAGE);
+			int actualSR = NkWebAudio_JSInit(sampleRate, channels, bufferSize, NK_WEBAUDIO_UNLOCK);
 			if (actualSR == 0)
 				return false;
 			mSampleRate = actualSR;

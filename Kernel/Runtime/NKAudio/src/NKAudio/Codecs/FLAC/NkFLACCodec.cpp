@@ -750,14 +750,14 @@ namespace nkentseu {
 			// 4. Allocation du buffer de sortie (float32 interleaved)
 			//    Si totalSamples est inconnu (= 0), on alloue maxBlk * un cap raisonnable
 			//    et on realloue si depasse.
-			uint64 estFrames = (totalLo > 0) ? totalLo : uint64(maxBlk) * 4096;
-			if (estFrames == 0)
-				estFrames = uint64(maxBlk) * 16;
-			usize estSamples = usize(estFrames) * usize(nch);
+			uint64 estimatedFrames = (totalLo > 0) ? totalLo : uint64(maxBlk) * 4096;
+			if (estimatedFrames == 0)
+				estimatedFrames = uint64(maxBlk) * 16;
+			usize estimatedSamples = usize(estimatedFrames) * usize(nch);
 			float32 *outData =
-				static_cast<float32 *>(memory::NkAlloc(estSamples * sizeof(float32), allocator, sizeof(float32)));
+				static_cast<float32 *>(memory::NkAlloc(estimatedSamples * sizeof(float32), allocator, sizeof(float32)));
 			if (!outData) {
-				logger.Error("[FLAC] Echec allocation ({0} samples).", estSamples);
+				logger.Error("[FLAC] Echec allocation ({0} samples).", estimatedSamples);
 				return empty;
 			}
 
@@ -782,7 +782,7 @@ namespace nkentseu {
 			const float32 norm = 1.0f / float32(int64(1) << (bps - 1));
 
 			uint64 totalDecoded = 0;
-			uint64 capFrames = estFrames;
+			uint64 capFrames = estimatedFrames;
 
 			while (true) {
 				// Verifie qu'il reste au moins 2 octets (synccode = 2)

@@ -18,7 +18,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKLogger/NkLog.h"
-#include "NKThreading/NKThreading.h" // threading::Yield (AttendreFinDuBloc)
+#include "NKThreading/NKThreading.h" // threading::Yield (WaitForBlockEnd)
 
 #include <cmath>
 #include <cstring>
@@ -28,8 +28,8 @@ namespace {
 
 	// (24/11/2026) Profondeur des blocs audio sur CE fil : > 0 pendant AudioCallback. Un retrait d'effet demande
 	// depuis le bloc lui-meme (rappel procedural, Process d'un effet) ne doit pas attendre la fin du bloc : ce
-	// serait s'attendre soi-meme. Voir Impl::AttendreFinDuBloc.
-	thread_local nkentseu::int32 tProfondeurBlocAudio = 0;
+	// serait s'attendre soi-meme. Voir Impl::WaitForBlockEnd.
+	thread_local nkentseu::int32 tAudioBlockDepth = 0;
 
 	inline nkentseu::float32 Clampf(nkentseu::float32 v, nkentseu::float32 lo, nkentseu::float32 hi) {
 		return v < lo ? lo : (v > hi ? hi : v);
@@ -177,7 +177,7 @@ namespace nkentseu {
 			panAngle = Clampf(panAngle, -1.0f, 1.0f);
 			// (2026-10-09) 0.125 * 2pi = pi/4 : l'angle va de 0 (gauche) a pi/2 (droite), pi/4 devant.
 			// Avec 0.25, il allait jusqu'a pi : une source devant sortait toute a droite et une
-			// source a droite sortait a gauche (cos(pi) = -1). Mesure : TestPanoramique3D.
+			// source a droite sortait a gauche (cos(pi) = -1). Mesure : TestPanning3D.
 			float32 panRadians = (panAngle + 1.0f) * 0.125f * TWO_PI; // [0, π/2]
 			result.leftGain = NkCosf(panRadians);
 			result.rightGain = NkSinf(panRadians);
@@ -353,8 +353,8 @@ namespace nkentseu {
 				// ── Volume master ─────────────────────────────────────────────
 				float32 masterVolume = 1.0f;
 
-				// (06/12/2026, mobile-suite-1) la sortie suspendue (SuspendreSortie : le flux du backend en pause)
-				bool sortieSuspendue = false;
+				// (06/12/2026, mobile-suite-1) la sortie suspendue (SuspendOutput : le flux du backend en pause)
+				bool outputSuspended = false;
 
 				// ── Atomics pour communication inter-thread ───────────────────
 				NkAtomic<bool> shutdownRequested;
@@ -365,26 +365,26 @@ namespace nkentseu {
 				// la main. Or le fil audio a pu lire le pointeur juste avant le retrait et etre encore dans son
 				// Process : utilisation apres liberation (banc son_course.cpp, mode « detruire » : le seul
 				// volatile de la boucle plante). Le remede est une liberation DIFFEREE : AudioCallback incremente
-				// generationBloc au debut (impaire : un bloc est en cours) et a la fin (paire) ; apres un retrait,
-				// AttendreFinDuBloc attend que le bloc qui a pu lire l'ancienne liste soit fini. Un seul fil mixe a
+				// blockGeneration au debut (impaire : un bloc est en cours) et a la fin (paire) ; apres un retrait,
+				// WaitForBlockEnd attend que le bloc qui a pu lire l'ancienne liste soit fini. Un seul fil mixe a
 				// la fois (le dorsal, ou RenderToBuffer, pas les deux ensemble).
-				NkAtomic<int64> generationBloc{0};
+				NkAtomic<int64> blockGeneration{0};
 
-				void AttendreFinDuBloc() noexcept {
-					if (tProfondeurBlocAudio > 0) {
+				void WaitForBlockEnd() noexcept {
+					if (tAudioBlockDepth > 0) {
 						return; // appele depuis le bloc : le pointeur retire ne sera plus lu apres ce bloc
 					}
 					// FetchAdd(0) plutot que Load : une operation lecture-ecriture prend place dans l'ordre total
-					// des modifications de generationBloc, APRES l'ecriture qui a retire le pointeur. Si elle rend
+					// des modifications de blockGeneration, APRES l'ecriture qui a retire le pointeur. Si elle rend
 					// une valeur paire, aucun bloc n'est en cours et le prochain lira la liste a jour ; impaire,
 					// le bloc en cours a pu lire l'ancienne : on attend que la generation change.
-					const int64 g = generationBloc.FetchAdd(0);
+					const int64 g = blockGeneration.FetchAdd(0);
 					if ((g & 1) == 0) {
 						return;
 					}
-					int32 tours = 0;
-					while (generationBloc.Load() == g) {
-						if (++tours > 64) {
+					int32 spins = 0;
+					while (blockGeneration.Load() == g) {
+						if (++spins > 64) {
 							threading::Yield(); // le bloc dure de quelques microsecondes a une periode
 						}
 					}
@@ -451,17 +451,17 @@ namespace nkentseu {
 				// sortie par SOUS-BLOCS <= capacite. L'etat des voix (readPos, filtres) avance
 				// naturellement d'un sous-bloc au suivant -> audio continu, correct sur TOUS les OS.
 				void AudioCallback(float32 *outputBuffer, int32 frameCount, int32 channels) {
-					// (24/11/2026) La generation des blocs encadre TOUT le mixage (voir AttendreFinDuBloc).
-					if (tProfondeurBlocAudio++ == 0) {
-						generationBloc.FetchAdd(1); // impaire : un bloc est en cours
+					// (24/11/2026) La generation des blocs encadre TOUT le mixage (voir WaitForBlockEnd).
+					if (tAudioBlockDepth++ == 0) {
+						blockGeneration.FetchAdd(1); // impaire : un bloc est en cours
 					}
-					AudioCallbackSousBlocs(outputBuffer, frameCount, channels);
-					if (--tProfondeurBlocAudio == 0) {
-						generationBloc.FetchAdd(1); // paire : le bloc est fini, plus aucun effet retire n'est lu
+					AudioCallbackSubBlocks(outputBuffer, frameCount, channels);
+					if (--tAudioBlockDepth == 0) {
+						blockGeneration.FetchAdd(1); // paire : le bloc est fini, plus aucun effet retire n'est lu
 					}
 				}
 
-				void AudioCallbackSousBlocs(float32 *outputBuffer, int32 frameCount, int32 channels) {
+				void AudioCallbackSubBlocks(float32 *outputBuffer, int32 frameCount, int32 channels) {
 					const int32 maxBlock = (mixBuffer && channels > 0) ? (mixBufferSize / channels) : 0;
 					if (maxBlock <= 0) {
 						memset(outputBuffer, 0, (usize)frameCount * (usize)channels * sizeof(float32));
@@ -631,17 +631,17 @@ namespace nkentseu {
 						// Appliquer les effets de la voix
 						// (24/11/2026) Meme defaut et meme remede que les effets master plus bas : chaque case lue
 						// UNE fois (AddEffect, RemoveEffect, ClearEffects l'ecrivent depuis le fil principal), et le
-						// retrait attend la fin du bloc (AttendreFinDuBloc). L'ancienne boucle, gardee pour memoire :
+						// retrait attend la fin du bloc (WaitForBlockEnd). L'ancienne boucle, gardee pour memoire :
 						//   for (int32 e = 0; e < voice.effectCount; ++e) {
 						//       if (voice.effects[e] && voice.effects[e]->IsEnabled()) {
 						//           voice.effects[e]->Process(mixBuffer, frameCount, channels);
 						//       }
 						//   }
-						IAudioEffect *const volatile *casesVoix = voice.effects;
+						IAudioEffect *const volatile *voiceSlots = voice.effects;
 						for (int32 e = 0; e < voice.effectCount; ++e) {
-							IAudioEffect *const effet = casesVoix[e];
-							if (effet && effet->IsEnabled()) {
-								effet->Process(mixBuffer, frameCount, channels);
+							IAudioEffect *const effect = voiceSlots[e];
+							if (effect && effect->IsEnabled()) {
+								effect->Process(mixBuffer, frameCount, channels);
 							}
 						}
 
@@ -752,18 +752,18 @@ namespace nkentseu {
 					// volatile : le compilateur ne peut pas la refaire plus loin depuis la memoire.
 					// Cela ne suffit pas a la DUREE DE VIE : le pointeur lu ici peut etre retire puis detruit par
 					// l'appelant pendant ce bloc. RemoveMasterEffect et ClearMasterEffects attendent donc la fin du
-					// bloc (AttendreFinDuBloc) avant de rendre la main.
+					// bloc (WaitForBlockEnd) avant de rendre la main.
 					// L'ancienne boucle, gardee pour memoire :
 					//   for (int32 e = 0; e < masterEffectCount; ++e) {
 					//       if (masterEffects[e] && masterEffects[e]->IsEnabled()) {
 					//           masterEffects[e]->Process(outputBuffer, frameCount, channels);
 					//       }
 					//   }
-					IAudioEffect *const volatile *casesMaitres = masterEffects;
+					IAudioEffect *const volatile *masterSlots = masterEffects;
 					for (int32 e = 0; e < masterEffectCount; ++e) {
-						IAudioEffect *const effet = casesMaitres[e];
-						if (effet && effet->IsEnabled()) {
-							effet->Process(outputBuffer, frameCount, channels);
+						IAudioEffect *const effect = masterSlots[e];
+						if (effect && effect->IsEnabled()) {
+							effect->Process(outputBuffer, frameCount, channels);
 						}
 					}
 
@@ -927,7 +927,7 @@ namespace nkentseu {
 			if (!mImpl->initialized)
 				return;
 
-			mImpl->sortieSuspendue = false; // (06/12/2026, mobile-suite-1) un moteur redemarre part avec sa sortie
+			mImpl->outputSuspended = false; // (06/12/2026, mobile-suite-1) un moteur redemarre part avec sa sortie
 			if (mImpl->backend) {
 				mImpl->backend->Stop();
 				mImpl->backend->Shutdown();
@@ -1311,7 +1311,7 @@ namespace nkentseu {
 						v->effects[j] = v->effects[j + 1];
 					v->effects[--v->effectCount] = nullptr;
 					// (24/11/2026) l'appelant peut detruire l'effet des le retour : finir le bloc d'abord
-					mImpl->AttendreFinDuBloc();
+					mImpl->WaitForBlockEnd();
 					break;
 				}
 			}
@@ -1324,7 +1324,7 @@ namespace nkentseu {
 			for (int32 i = 0; i < v->effectCount; ++i)
 				v->effects[i] = nullptr;
 			v->effectCount = 0;
-			mImpl->AttendreFinDuBloc(); // (24/11/2026) voir RemoveEffect
+			mImpl->WaitForBlockEnd(); // (24/11/2026) voir RemoveEffect
 		}
 
 		bool AudioEngine::AddMasterEffect(IAudioEffect *effect) {
@@ -1341,7 +1341,7 @@ namespace nkentseu {
 						mImpl->masterEffects[j] = mImpl->masterEffects[j + 1];
 					mImpl->masterEffects[--mImpl->masterEffectCount] = nullptr;
 					// (24/11/2026) l'appelant peut detruire l'effet des le retour : finir le bloc d'abord
-					mImpl->AttendreFinDuBloc();
+					mImpl->WaitForBlockEnd();
 					break;
 				}
 			}
@@ -1351,7 +1351,7 @@ namespace nkentseu {
 			for (int32 i = 0; i < mImpl->masterEffectCount; ++i)
 				mImpl->masterEffects[i] = nullptr;
 			mImpl->masterEffectCount = 0;
-			mImpl->AttendreFinDuBloc(); // (24/11/2026) voir RemoveMasterEffect
+			mImpl->WaitForBlockEnd(); // (24/11/2026) voir RemoveMasterEffect
 		}
 
 		// ────── Global ─────────────────────────────────────────────────────────
@@ -1383,23 +1383,23 @@ namespace nkentseu {
 					mImpl->voices[i].state = VoiceState::PLAYING;
 		}
 
-		// (06/12/2026, mobile-suite-1) La sortie suspendue : le Pause/Resume des backends (NkAudio.h, SuspendreSortie).
-		void AudioEngine::SuspendreSortie() {
-			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || mImpl->sortieSuspendue)
+		// (06/12/2026, mobile-suite-1) La sortie suspendue : le Pause/Resume des backends (NkAudio.h, SuspendOutput).
+		void AudioEngine::SuspendOutput() {
+			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || mImpl->outputSuspended)
 				return;
 			mImpl->backend->Pause();
-			mImpl->sortieSuspendue = true;
+			mImpl->outputSuspended = true;
 		}
 
-		void AudioEngine::ReprendreSortie() {
-			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || !mImpl->sortieSuspendue)
+		void AudioEngine::ResumeOutput() {
+			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || !mImpl->outputSuspended)
 				return;
 			mImpl->backend->Resume();
-			mImpl->sortieSuspendue = false;
+			mImpl->outputSuspended = false;
 		}
 
-		bool AudioEngine::SortieSuspendue() const {
-			return mImpl != nullptr && mImpl->sortieSuspendue;
+		bool AudioEngine::IsOutputSuspended() const {
+			return mImpl != nullptr && mImpl->outputSuspended;
 		}
 
 		void AudioEngine::RenderToBuffer(float32 *outputBuffer, int32 frameCount, int32 channels) {

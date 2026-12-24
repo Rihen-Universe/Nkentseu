@@ -15,7 +15,7 @@
 //
 // LE GESTE : tant que le contexte n'est pas « running », chaque geste (clic, touche, toucher) rappelle `resume()` ; le
 // dernier ecouteur disparait quand le contexte tourne.
-// Contre-epreuve du banc : -DNK_WEBAUDIO_MUTATION_SANS_DEBLOCAGE retire l'ecoute des gestes (l'ancien comportement).
+// Contre-epreuve du banc : -DNK_WEBAUDIO_MUTATION_NO_UNLOCK retire l'ecoute des gestes (l'ancien comportement).
 //
 // Inclus UNE fois par NkAudioBackends.cpp (et par le banc tools/webaudio/test_webaudio.cpp).
 // =============================================================================
@@ -23,15 +23,15 @@
 #include <emscripten/emscripten.h>
 #include <emscripten/em_js.h>
 
-#ifdef NK_WEBAUDIO_MUTATION_SANS_DEBLOCAGE
-#define NK_WEBAUDIO_DEBLOCAGE 0
+#ifdef NK_WEBAUDIO_MUTATION_NO_UNLOCK
+#define NK_WEBAUDIO_UNLOCK 0
 #else
-#define NK_WEBAUDIO_DEBLOCAGE 1
+#define NK_WEBAUDIO_UNLOCK 1
 #endif
 
 // Cree ou reutilise l'AudioContext global (Chrome en limite le nombre) + le ScriptProcessor, et cable le callback C.
-// deblocage : 1 en production ; 0 seulement pour la contre-epreuve du banc.
-EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int deblocage), {
+// unlock : 1 en production ; 0 seulement pour la contre-epreuve du banc.
+EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int unlock), {
 	if (!window.NkAudioCtx) {
 		var Ctx = window.AudioContext || window.webkitAudioContext;
 		if (!Ctx)
@@ -44,28 +44,28 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 		ctx.resume();
 	// ... et sinon on attend le PREMIER geste. Seuls certains evenements comptent comme une activation de la page
 	// (clic, fin de toucher, touche) : on ecoute tous les gestes et on s'arrete des que le contexte tourne.
-	if (deblocage && ctx.state !== 'running' && !window.NkAudioDeblocage) {
-		var gestes = [ 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup' ];
-		var retirer = function() {
-			for (var i = 0; i < gestes.length; ++i)
-				window.removeEventListener(gestes[i], essayer, true);
-			window.NkAudioDeblocage = null;
+	if (unlock && ctx.state !== 'running' && !window.NkAudioUnlock) {
+		var gestures = [ 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup' ];
+		var removeListeners = function() {
+			for (var i = 0; i < gestures.length; ++i)
+				window.removeEventListener(gestures[i], tryResume, true);
+			window.NkAudioUnlock = null;
 		};
-		var essayer = function() {
+		var tryResume = function() {
 			if (window.NkAudioCtx.state === 'running') {
-				retirer();
+				removeListeners();
 				return;
 			}
 			var p = window.NkAudioCtx.resume();
 			if (p && p.then)
 				p.then(function() {
 					if (window.NkAudioCtx.state === 'running')
-						retirer();
+						removeListeners();
 				}, function() {});
 		};
-		window.NkAudioDeblocage = essayer;
-		for (var i = 0; i < gestes.length; ++i)
-			window.addEventListener(gestes[i], essayer, true);
+		window.NkAudioUnlock = tryResume;
+		for (var i = 0; i < gestures.length; ++i)
+			window.addEventListener(gestures[i], tryResume, true);
 	}
 	// bufferSize : puissance de 2 entre 256 et 16384.
 	var bs = bufferSize;
@@ -79,9 +79,9 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 	var heapPtr = _malloc(bs * channels * 4);
 	window.NkAudioHeapPtr = heapPtr;
 	window.NkAudioHeapSize = bs * channels;
-	window.NkAudioTrames = 0; // les trames reellement demandees par le navigateur (le temoin du banc)
+	window.NkAudioFrames = 0; // les trames reellement demandees par le navigateur (le temoin du banc)
 	node.onaudioprocess = function(e) {
-		window.NkAudioTrames++;
+		window.NkAudioFrames++;
 		Module._NkWebAudioFillBuffer(bs, heapPtr);
 		var floatPtr = heapPtr >> 2;
 		for (var c = 0; c < channels; ++c) {
