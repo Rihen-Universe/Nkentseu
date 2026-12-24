@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRender3D_PBRShaders.inl
 // Shaders PBR embarques en raw string pour eviter une dependance file-system.

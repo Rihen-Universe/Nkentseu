@@ -11,7 +11,7 @@
 //   - Une seule source de verite pour les operations fichier.
 //
 // L'API publique reste inchangee (NkStream::Open / Read / Write / Seek / ...).
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 

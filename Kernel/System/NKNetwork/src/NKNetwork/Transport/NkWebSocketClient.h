@@ -129,10 +129,10 @@ namespace nkentseu {
 				void PollAt(uint64 maintenantMs);
 				/**
 				 * @brief Retire l'evenement le plus ancien de la file.
-				 * @param evenement recoit l'evenement
+				 * @param event recoit l'evenement
 				 * @return vrai si un evenement a ete rendu dans le parametre
 				 */
-				bool NextEvent(NkWebSocketEvent &evenement);
+				bool NextEvent(NkWebSocketEvent &event);
 
 				/**
 				 * @brief @return false : pas connecté, texte qui n'est pas de l'UTF-8, ou file d'envoi pleine (à renvoyer plus tard).
@@ -173,14 +173,14 @@ namespace nkentseu {
 				 * @return le sous-protocole choisi par le serveur, vide si aucun
 				 */
 				const NkString &Protocol() const noexcept {
-					return mProtocole;
+					return mProtocol;
 				}
 				/**
 				 * @brief Rend le nombre d'octets en file d'envoi, pas encore partis.
 				 * @return le nombre d'octets en attente
 				 */
 				usize SendQueueBytes() const noexcept {
-					return mOutput.Size() - mEnvoyes;
+					return mOutput.Size() - mSent;
 				}
 				/**
 				 * @brief Rend le texte de la derniere erreur, vide s'il n'y en a pas.
@@ -206,14 +206,14 @@ namespace nkentseu {
 				bool Send(NkWebSocketOpcode code, const void *octets, usize size);
 				void Append(NkWebSocketOpcode code, const void *octets, usize size);
 				void Drain();
-				void Delais();
-				void Finir(uint16 code, const NkString &raison, const NkString &received = NkString());
-				void Couper();
-				void Pousser(NkWebSocketEvent &&evenement);
+				void Delays();
+				void Finir(uint16 code, const NkString &reason, const NkString &received = NkString());
+				void Cut();
+				void Push(NkWebSocketEvent &&event);
 				/// (nkora-enligne-16) wss:// : la poignée de main TLS (faux : fini, l'événement Closed dit pourquoi), et
 				/// la lecture qui passe par le TLS quand il y en a un.
-				bool OuvrirTls();
-				NkNetResult Recevoir(uint8 *octets, uint32 size, uint32 &lus);
+				bool OpenTls();
+				NkNetResult Receive(uint8 *octets, uint32 size, uint32 &read);
 
 				NkSocket mSocket;
 				NkTlsClient mTls; ///< (nkora-enligne-16) wss:// seulement
@@ -224,30 +224,30 @@ namespace nkentseu {
 				NkWebSocketClientState mState = NkWebSocketClientState::NK_WebSocketClientState_Closed;
 				NkString mError;
 				NkString mKey;
-				NkString mProtocole;
+				NkString mProtocol;
 				NkString mResponse;
-				NkWebSocketReader mLecteur;
+				NkWebSocketReader mReader;
 				NkVector<uint8> mOutput;
-				usize mEnvoyes = 0u;
+				usize mSent = 0u;
 				NkVector<uint8> mBuffer;
-				NkVector<NkWebSocketEvent> mEvenements;
+				NkVector<NkWebSocketEvent> mEvents;
 				usize mPremier = 0u;
 
 				/// Des masques tirés d'avance : un appel au système pour 64 trames, pas pour chacune.
-				uint8 mMasques[256] = {};
-				usize mMasquesPris = sizeof(mMasques);
+				uint8 mMasks[256] = {};
+				usize mMasquesPris = sizeof(mMasks);
 
-				NkChrono mHorloge;
+				NkChrono mClock;
 				uint64 mMaintenant = 0u;
 				uint64 mSince = 0u;
 				uint64 mLastReceived = 0u;
 				uint64 mPingA = 0u;
 				uint64 mCloseEnd = 0u;
-				bool mHeurePosee = false;
-				bool mPingEnvoye = false;
-				bool mAdieuEnvoye = false;
+				bool mTimeSet = false;
+				bool mPingSent = false;
+				bool mGoodbyeSent = false;
 				bool mGoodbyeReceived = false;
-				bool mAnnonce = true;
+				bool mAnnouncement = true;
 		};
 
 	} // namespace net

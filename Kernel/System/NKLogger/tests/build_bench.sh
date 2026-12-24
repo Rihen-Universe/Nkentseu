@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Construit et lance le banc NKLogger — coût d'une ligne de journal, en ns.
 #
 # Pourquoi un script et pas `jenga test` : l'exécution des tests est désactivée

@@ -9,7 +9,7 @@
 //  - Pré-allocation du buffer pour éviter les réallocations multiples
 //  - Aucune allocation dynamique inutile : tout via NkVector fourni par l'appelant
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

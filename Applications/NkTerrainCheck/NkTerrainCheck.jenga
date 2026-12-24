@@ -1,7 +1,7 @@
 """NkTerrainCheck -- une image de hauteurs devient-elle un terrain dont chaque
 sommet est a la hauteur que l'image dit ?
 
-AUTEUR : TEUGUIA TADJUIDJE Rodolf Sederis - Rihen
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis - Rihen
 
 APPLICATION et non `tests/` : la politique du workspace desactive l'execution des
 tests unitaires depuis le 12/03 ; un banc qui doit prouver quelque chose est un

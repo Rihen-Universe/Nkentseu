@@ -8,7 +8,7 @@
 //    tant que NKENTSEU_GAMECONTROLLER_REEL n'est pas defini ; ce fichier n'est
 //    alors qu'une unite de compilation vide. ⚠️⚠️
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

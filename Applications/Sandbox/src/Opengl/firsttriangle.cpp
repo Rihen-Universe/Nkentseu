@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // main8.cpp
 // Validation manette: layout type PlayStation 3 en rectangles.

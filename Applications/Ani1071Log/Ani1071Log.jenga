@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
 Ani1071Log.jenga — projet console minimal du livre ANI-1071 (chapitre 9) :
 le logger de Nkentseu a la place de printf. TEMPORAIRE : sert a capturer la

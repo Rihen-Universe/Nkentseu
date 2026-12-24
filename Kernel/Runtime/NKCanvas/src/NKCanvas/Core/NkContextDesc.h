@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkContextDesc.h — Descripteur unifié création de contexte
 #include "NkGraphicsApi.h"

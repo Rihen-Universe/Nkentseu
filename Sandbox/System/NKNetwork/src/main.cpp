@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER  : Sandbox/System/NKNetwork/src/main.cpp
 // PROJET   : SandboxNKNetwork
@@ -152,7 +153,7 @@ namespace {
 		NkBitWriter w(msg.data, sizeof(msg.data));
 		w.WriteU8(kNkNetReplMagic);
 		w.WriteU8(kNkNetReplVersion);
-		w.WriteU8(1); // NK_REPL_SNAPSHOT
+		w.WriteU8(1); // NK_MsgType_Snapshot
 		w.WriteU8(1); // flags : keyframe
 		w.WriteU32(tick);
 		w.WriteU16(1); // count
@@ -245,7 +246,7 @@ namespace {
 		NkBitWriter w(msg.data, sizeof(msg.data));
 		w.WriteU8(kNkNetReplMagic);
 		w.WriteU8(kNkNetReplVersion);
-		w.WriteU8(2); // NK_REPL_DESPAWN
+		w.WriteU8(2); // NK_MsgType_Despawn
 		w.WriteU16(1);
 		w.WriteU64(netId.Pack());
 		w.AlignToByte();
@@ -273,7 +274,7 @@ namespace {
 			NkBitWriter w(msg.data, sizeof(msg.data));
 			w.WriteU8(kNkNetReplMagic);
 			w.WriteU8(kNkNetReplVersion);
-			w.WriteU8(3); // NK_REPL_INPUT
+			w.WriteU8(3); // NK_MsgType_Input
 			w.WriteU32(seq);
 			w.WriteU32(100); // tick client
 			w.WriteU16(1);
@@ -311,15 +312,15 @@ namespace {
 	// Bout-en-bout loopback : serveur + client réels sur 127.0.0.1
 	// -----------------------------------------------------------------------
 	void TestLoopback() {
-		NK_CHECK(NkSocket::PlatformInit() == NkNetResult::NK_NET_OK);
+		NK_CHECK(NkSocket::PlatformInit() == NkNetResult::NK_NetResult_OK);
 
 		constexpr uint16 kPort = 48213;
 
 		NkConnectionManager server;
-		NK_CHECK(server.StartServer(kPort, 8) == NkNetResult::NK_NET_OK);
+		NK_CHECK(server.StartServer(kPort, 8) == NkNetResult::NK_NetResult_OK);
 
 		NkConnectionManager client;
-		NK_CHECK(client.Connect(NkAddress("127.0.0.1", kPort)) == NkNetResult::NK_NET_OK);
+		NK_CHECK(client.Connect(NkAddress("127.0.0.1", kPort)) == NkNetResult::NK_NetResult_OK);
 
 		// Attente de l'établissement de la connexion (handshake 3-way).
 		bool connected = false;

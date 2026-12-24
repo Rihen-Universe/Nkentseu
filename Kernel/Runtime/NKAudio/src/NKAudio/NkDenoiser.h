@@ -8,7 +8,7 @@
 // Conçu pour nettoyer un enregistrement micro (NkAudioCapture → WAV). Traite chaque
 // canal indépendamment. Pas de temps réel (buffer complet) — usage outil/offline.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 
@@ -20,6 +20,12 @@ namespace nkentseu {
 	namespace audio {
 
 		// Paramètres de débruitage/normalisation.
+		/**
+		 * @brief Réglages du nettoyage : passe-haut, soustraction spectrale, porte de bruit et normalisation de crête,
+		 *        chaque étape activable à part.
+		 * @ingroup AudioCapture
+		 * @note Les durées sont en millisecondes, les niveaux en dB (dBFS pour les seuils et la crête cible).
+		 */
 		struct NkDenoiseOptions {
 				// Passe-haut (DC blocker) : coupe le continu et le rumble basse fréquence.
 				bool highPass = true;
@@ -44,17 +50,48 @@ namespace nkentseu {
 				float32 maxGainDb = 30.0f;	  // gain max autorisé (évite d'exploser le bruit résiduel)
 		};
 
+		/**
+		 * @brief Débruite et normalise un enregistrement complet, hors temps réel (par exemple un WAV pris au micro).
+		 * @ingroup AudioCapture
+		 * @note Seulement des fonctions statiques. Chaque canal est traité indépendamment ; le profil de bruit est pris
+		 *       sur le début du signal (NkDenoiseOptions::noiseMs).
+		 */
 		struct NKENTSEU_AUDIO_API NkDenoiser {
 			public:
 				// Traite un signal MONO. `out` reçoit `frames` échantillons nettoyés.
+				/**
+				 * @brief Nettoie un signal mono : copie l'entrée dans out, puis applique les étapes activées dans opt.
+				 * @param in         Échantillons d'entrée (frames valeurs) ; non modifiés.
+				 * @param frames     Nombre d'échantillons.
+				 * @param sampleRate Taux d'échantillonnage en Hz.
+				 * @param out        Reçoit frames échantillons nettoyés (redimensionné par la fonction).
+				 * @param opt        Étapes et réglages du nettoyage.
+				 * @return false si in est nul, ou si frames ou sampleRate n'est pas positif ; true sinon.
+				 */
 				static bool ProcessMono(const float32 *in, int32 frames, int32 sampleRate, NkVector<float32> &out,
 										const NkDenoiseOptions &opt = NkDenoiseOptions{});
 
 				// Traite un signal INTERLEAVED (channels canaux), canal par canal.
+				/**
+				 * @brief Nettoie un signal entrelacé, canal par canal, avec ProcessMono().
+				 * @param interleaved Échantillons entrelacés (frames * channels valeurs) ; non modifiés.
+				 * @param frames      Nombre de trames (un échantillon par canal).
+				 * @param channels    Nombre de canaux.
+				 * @param sampleRate  Taux d'échantillonnage en Hz.
+				 * @param out         Reçoit frames * channels échantillons entrelacés nettoyés.
+				 * @param opt         Étapes et réglages du nettoyage, les mêmes pour chaque canal.
+				 * @return false si une entrée est invalide ou si un canal échoue ; true sinon.
+				 */
 				static bool Process(const float32 *interleaved, int32 frames, int32 channels, int32 sampleRate,
 									NkVector<float32> &out, const NkDenoiseOptions &opt = NkDenoiseOptions{});
 
 				// Auto-test headless : bruit blanc + sinus → le plancher de bruit chute, le sinus survit.
+				/**
+				 * @brief Auto-test sans fenêtre : un sinus noyé dans un bruit blanc garde son sinus et perd son bruit, et un
+				 *        signal faible est remonté par la normalisation.
+				 * @return true si les trois mesures passent (niveau efficace du bruit de queue baissé de plus de 30 %,
+				 *         celui du sinus gardé à plus de 50 %, crête remontée au-dessus de 0,5).
+				 */
 				static bool SelfTest();
 		};
 

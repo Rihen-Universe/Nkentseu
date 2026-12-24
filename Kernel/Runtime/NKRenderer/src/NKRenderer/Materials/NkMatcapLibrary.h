@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkMatcapLibrary.h — NKRenderer / bibliotheque de 30 MatCaps facon Blender

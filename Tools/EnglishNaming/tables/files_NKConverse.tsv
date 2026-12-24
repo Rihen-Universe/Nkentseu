@@ -1,0 +1,11 @@
+module	old_path	new_path	alias	scope	note
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseChatFlux.h	Kernel/System/NKConverse/src/NKConverse/NkConverseChatStream.h		Kernel/System/NKConverse	flux=stream
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseEmpreinte.h	Kernel/System/NKConverse/src/NKConverse/NkConverseFingerprint.h		Kernel/System/NKConverse	empreinte=fingerprint
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseFauxServeur.h	Kernel/System/NKConverse/src/NKConverse/NkConverseFakeServer.h		Kernel/System/NKConverse	faux_serveur=fake_server
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseFournisseurs.h	Kernel/System/NKConverse/src/NKConverse/NkConverseProviders.h		Kernel/System/NKConverse	fournisseurs=providers
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseLocaux.h	Kernel/System/NKConverse/src/NKConverse/NkConverseLocalServers.h		Kernel/System/NKConverse	serveurs_locaux=local_servers
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseMagasin.h	Kernel/System/NKConverse/src/NKConverse/NkConverseStore.h		Kernel/System/NKConverse	magasin=store
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseModeles.h	Kernel/System/NKConverse/src/NKConverse/NkConverseModels.h		Kernel/System/NKConverse	modeles=models
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseOutilsCli.h	Kernel/System/NKConverse/src/NKConverse/NkConverseCliTools.h		Kernel/System/NKConverse	outils_cli=cli_tools
+NKConverse	Kernel/System/NKConverse/src/NKConverse/NkConverseRetourLocal.h	Kernel/System/NKConverse/src/NKConverse/NkConverseLocalCallback.h		Kernel/System/NKConverse	retour_local=local_callback
+NKConverse	Kernel/System/NKConverse/tests/test_magasin.cpp	Kernel/System/NKConverse/tests/test_store.cpp		Kernel/System/NKConverse	magasin=store

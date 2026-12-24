@@ -1,18 +1,19 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltDecoder.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/CELT — ORCHESTRATION (celt_decoder.c celt_decode_with_ec). Assemble
-// toutes les briques CELT en un décodeur de trame → PCM. État persistant entre
-// trames (énergie précédente `oldEBands`, historique anti-collapse, buffer d'overlap
-// de synthèse, mémoire deemphasis, graine LCG).
-//
-// Chemin complet MONO câblé : silence + coarse/fine energy + tf_decode + spread +
-// caps + dynalloc + compute_allocation (décodage) + quant_all_bands + anti_collapse
-// + finalise + denormalise + IMDCT CELT (DFT directe) + overlap-add + deemphasis.
-// Algorithmes RFC 6716 réécrits à la sauce Nkentseu. Zero-STL, nkentseu::media.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkCeltDecoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le décodeur de trames CELT (celt_decoder.c, celt_decode_with_ec) : il assemble toutes les briques CELT
+ *        jusqu'au PCM.
+ * @ingroup MediaModule
+ * @note Chaîne : silence, énergie grossière et fine, tf_decode, étalement, plafonds, dynalloc, allocation,
+ *       quant_all_bands, anti-effondrement, dénormalisation, IMDCT, recouvrement, désaccentuation. Algorithmes de la
+ *       RFC 6716, réécrits. L'ancien en-tête disait « chemin complet mono » : au 24/12/2026 l'allocation décode aussi
+ *       la stéréo (intensité, stéréo double) et NkOpusDecoder s'en sert en stéréo.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -21,6 +22,11 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Le décodeur CELT d'un flux, avec son état d'une trame à l'autre : énergies précédentes, historique
+		 *        de l'anti-effondrement, tampon de synthèse, mémoire de désaccentuation, graine, post-filtre.
+		 * @ingroup MediaModule
+		 */
 		struct NkCeltDecoder {
 			public:
 				static constexpr int32 kNumBands = 21;
@@ -30,6 +36,9 @@ namespace nkentseu {
 				static constexpr int32 kDecBufSize = 2048; // tampon de synthèse par canal (overlap-add MDCT)
 
 				// Résultat du décodage d'une trame.
+				/**
+				 * @brief Ce que le décodage d'une trame signale : silence, transitoire, trame intra.
+				 */
 				struct NkFrameFlags {
 						bool silence = false;
 						bool transient = false;
@@ -37,6 +46,10 @@ namespace nkentseu {
 				};
 
 				// (Ré)initialise l'état pour `C` canaux.
+				/**
+				 * @brief Remet l'état à zéro.
+				 * @param C Le nombre de canaux (1 ou 2).
+				 */
 				void Init(int32 C);
 
 				// Décode UNE trame CELT (données range-codées `data/len`, facteur `LM`) → `pcm` (N*C samples
@@ -44,6 +57,17 @@ namespace nkentseu {
 				// `endBand` = dernière bande codée selon la bande passante du TOC (CELT-only :
 				// NB→13, WB→17, SWB→19, FB→21 — opus_decoder.c). Décoder 21 bandes sur un
 				// paquet WB désynchronise tout le bitstream (bits lus en trop).
+				/**
+				 * @brief Décode une trame CELT seule en PCM et met à jour l'état.
+				 * @param data Les données codées de la trame.
+				 * @param len Leur taille en octets.
+				 * @param LM Le facteur de longueur (0 à 3).
+				 * @param pcm N x C échantillons entrelacés, avec N = (1 << LM) x 120.
+				 * @param outFlags Si non nul, reçoit les drapeaux de la trame.
+				 * @param endBand La dernière bande codée selon la bande passante du TOC (13 en NB, 17 en WB, 19 en
+				 *        SWB, 21 en FB) ; hors de 1..21, 21. Décoder 21 bandes sur un paquet WB désynchronise le flux.
+				 * @return false si data est nul, si len n'est pas positif, si pcm est nul ou si LM sort de 0..3.
+				 */
 				bool DecodeFrame(const uint8 *data, int32 len, int32 LM, float32 *pcm, NkFrameFlags *outFlags,
 								 int32 endBand = 21);
 
@@ -51,9 +75,26 @@ namespace nkentseu {
 				// après SILK dans le même flux), sur les bandes [start, end). Si accum,
 				// AJOUTE au pcm (bande haute par-dessus SILK) au lieu d'écraser.
 				// Le silence + post-filtre ne sont lus que si start == 0 (CELT-only).
+				/**
+				 * @brief Décode les bandes [start, end) depuis un décodeur à plage partagé (mode hybride : CELT
+				 *        continue après SILK dans le même flux).
+				 * @param dec Le décodeur à plage, déjà avancé.
+				 * @param len La taille de la trame en octets.
+				 * @param LM Le facteur de longueur (0 à 3).
+				 * @param start La première bande ; le silence et le post-filtre ne sont lus que si elle vaut 0.
+				 * @param end La bande qui suit la dernière.
+				 * @param pcm N x C échantillons entrelacés.
+				 * @param accum true pour ajouter au contenu de pcm (bande haute par-dessus SILK) au lieu de l'écraser.
+				 * @param outFlags Si non nul, reçoit les drapeaux de la trame.
+				 * @return false si pcm est nul ou si LM sort de 0..3.
+				 */
 				bool DecodeShared(NkOpusRangeDecoder &dec, int32 len, int32 LM, int32 start, int32 end, float32 *pcm,
 								  bool accum, NkFrameFlags *outFlags);
 
+				/**
+				 * @brief Code puis décode une trame de silence et vérifie la sortie.
+				 * @return true si le décodage donne le résultat attendu.
+				 */
 				static bool SelfTest();
 
 			private:

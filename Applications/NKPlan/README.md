@@ -1,0 +1,40 @@
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+# NKPlan.exe, la fenêtre de NKPlan
+
+Une application NKEditorKit posée sur le cœur `Kernel/Runtime/NKPlan` (format `.nkplan`, surfaces, règles, maquette
+3D). Elle ne recopie aucun calcul : tout vient du cœur.
+
+## Ce qu'elle fait
+- **Ouvrir et enregistrer** un `.nkplan` : menu Fichier, boutons du panneau « Réglages », Ctrl+O, Ctrl+S.
+- **Voir** le plan 2D d'un niveau (pièces, murs coupés à 1,20 m, ouvertures, cotes, surfaces) ou le plan de masse,
+  et le volume 3D (glisser pour tourner, molette pour rapprocher).
+- **Modifier à la souris** (outil Sélection) : sur le plan 2D, glisser un mur le déplace ; les pièces qui le bordent,
+  les portes, fenêtres et cotes posées dessus suivent, la maquette 3D est refaite. Un mur qui laisserait une pièce de
+  moins de 0,50 m ou ferait chevaucher deux pièces est refusé (le panneau dit pourquoi). Glisser l'intérieur d'une
+  pièce la déplace tout entière (ses fenêtres et ses portes vers le dehors la suivent ; refus si elle en recouvre une
+  autre). Le pas suit le zoom : 5 cm de près, 10 cm, 25 cm, 50 cm ou 1 m de plus loin (2 px au moins). Glisser
+  ailleurs déplace la vue.
+- **Poser, retirer** (outils Porte, Fenêtre, Gomme du panneau) : un clic sur un mur y pose une porte de 0,90 m (entre
+  les deux pièces, ou vers le dehors) ou une fenêtre de 1,20 m (sur un mur extérieur seulement) ; un clic de la gomme
+  sur une porte ou une fenêtre la retire.
+- **Régler** : hauteur du niveau, acrotère des toits plats, côté de la rue.
+- **Annuler** le dernier changement : Ctrl+Z, menu Édition ou bouton « Annuler ».
+
+## Construire et lancer (depuis la racine du dépôt)
+- Construire : `jenga build --target NKPlanApp --config Release` (pour les agents : `construire.sh <nom> NKPlanApp Release`).
+- L'exécutable : `Build/Bin/Release-Windows/NKPlan/NKPlan.exe`, à côté de `NKPlanBanc.exe` (le banc du cœur).
+- Lancer : `Build/Bin/Release-Windows/NKPlan/NKPlan.exe [plan.nkplan]` ; sans fichier, il ouvre l'exemple INVENTÉ
+  `Applications/NKPlan/exemples/maison_exemple.nkplan`.
+
+## Le banc
+`bash Applications/NKPlan/banc/banc_nkplan_app.sh <dossier>` : la sonde (`NK_PLAN_SONDE`, fenêtre cachée, la vraie
+souris n'entre pas) rejoue des gestes par `NK_EVENEMENTS` (glisser un mur, Ctrl+S, Ctrl+Z, choisir un niveau et un
+outil au panneau, glisser une pièce, poser une fenêtre et une porte, gommer) sur une COPIE de l'exemple, vérifie le
+document, les règles à l'ouverture, les empreintes du dessin et le fichier relu, et prend des captures. Neuf
+contre-épreuves (`NK_PLAN_APP_MUTATION` = `reglage_debranche`, `souris_debranchee`, `enregistrer_debranche`,
+`annuler_debranche`, `hauteur_brute`, `piece_debranchee`, `outil_debranche` ; `NK_PLAN_MUTATION` =
+`forme_ecrivain_oublie`, `trou_boite_unique`) doivent chacune rougir.
+
+## Confidentialité
+Les plans réels (terrains, maisons de clients) ne vont jamais dans ce dépôt, ni dans un banc, ni dans une capture :
+les exemples sont inventés.

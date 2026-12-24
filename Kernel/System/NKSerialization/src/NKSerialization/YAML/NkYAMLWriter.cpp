@@ -9,7 +9,7 @@
 //  - Détection compile-time des types scalaires pour optimisation
 //  - Aucune allocation dynamique inutile : buffer réutilisé par l'appelant
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

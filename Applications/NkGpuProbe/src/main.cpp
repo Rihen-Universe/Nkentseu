@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGpuProbe — le compute GPU NKRHI tourne-t-il sur cette machine (headless) ?
 // Crée un device (DX11 puis DX12), fait une matmul via NkMLContext, et compare

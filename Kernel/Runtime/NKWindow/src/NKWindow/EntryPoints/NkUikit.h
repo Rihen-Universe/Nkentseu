@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUikit.h
 // Point d'entrée iOS/tvOS (UIKit).

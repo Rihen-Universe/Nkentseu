@@ -16,13 +16,14 @@
 //  - Utilise NKCore/NkExport.h pour les macros d'export si nécessaire
 //  - Compatible C++11+ avec support constexpr complet
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkLimits.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkNumericLimits : les bornes de chaque type numérique, sans <limits>.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp

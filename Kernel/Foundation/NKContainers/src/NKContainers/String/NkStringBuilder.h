@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKContainers\src\NKContainers\String\NkStringBuilder.h
 // DESCRIPTION: Builder de chaînes pour concaténations efficaces (buffer croissant)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -69,22 +69,34 @@ namespace nkentseu {
 			// TYPES PUBLICS ET CONSTANTES
 			// =================================================================
 		public:
-			/// Type utilisé pour les tailles, indices et capacités
+			/**
+			 * @brief Type utilisé pour les tailles, indices et capacités
+			 */
 			using SizeType = usize;
 
-			/// Type des éléments stockés (caractères)
+			/**
+			 * @brief Type des éléments stockés (caractères)
+			 */
 			using ValueType = char;
 
-			/// Itérateur modifiable sur le buffer interne
+			/**
+			 * @brief Itérateur modifiable sur le buffer interne
+			 */
 			using Iterator = char *;
 
-			/// Itérateur constant sur le buffer interne
+			/**
+			 * @brief Itérateur constant sur le buffer interne
+			 */
 			using ConstIterator = const char *;
 
-			/// Itérateur inverse modifiable
+			/**
+			 * @brief Itérateur inverse modifiable
+			 */
 			using ReverseIterator = char *;
 
-			/// Itérateur inverse constant
+			/**
+			 * @brief Itérateur inverse constant
+			 */
 			using ConstReverseIterator = const char *;
 
 			/// Capacité initiale par défaut pour les nouveaux builders

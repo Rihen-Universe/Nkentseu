@@ -14,7 +14,7 @@
 //   - Fonctions noexcept pour usage dans les hot paths de l'input
 //   - Documentation des sources de mapping (specs USB HID, Win32, evdev...)
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

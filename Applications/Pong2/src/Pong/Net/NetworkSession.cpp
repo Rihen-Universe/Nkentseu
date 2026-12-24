@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NetworkSession.cpp
 // =============================================================================
@@ -27,7 +28,7 @@ namespace nkentseu {
 		// ── Lifecycle plateforme ─────────────────────────────────────────────
 		void NetworkSession::PlatformInit() {
 			const auto r = net::NkSocket::PlatformInit();
-			if (r != net::NkNetResult::NK_NET_OK) {
+			if (r != net::NkNetResult::NK_NetResult_OK) {
 				logger.Error("[Net] PlatformInit failed: {0}", (int)r);
 			} else {
 				logger.Info("[Net] PlatformInit OK");
@@ -84,7 +85,7 @@ namespace nkentseu {
 						kMaxClients);
 			const auto r = mConnMgr->StartServer(port, kMaxClients);
 			logger.Info("[Net] StartServer returned code={0} (NK_NET_OK=0)", (int)r);
-			if (r != net::NkNetResult::NK_NET_OK) {
+			if (r != net::NkNetResult::NK_NetResult_OK) {
 				std::snprintf(mLastError, sizeof(mLastError), "StartServer echoue (code %d) sur port %u", (int)r,
 							  (unsigned)port);
 				mState.store(NetworkState::Idle);
@@ -130,7 +131,7 @@ namespace nkentseu {
 			logger.Info("[Net] addr.IsValid=OK, calling NkConnectionManager::Connect(...)");
 			const auto r = mConnMgr->Connect(addr);
 			logger.Info("[Net] Connect returned code={0} (NK_NET_OK=0)", (int)r);
-			if (r != net::NkNetResult::NK_NET_OK) {
+			if (r != net::NkNetResult::NK_NetResult_OK) {
 				std::snprintf(mLastError, sizeof(mLastError), "Connect echoue (code %d) vers %s:%u", (int)r, ip,
 							  (unsigned)port);
 				mState.store(NetworkState::Idle);
@@ -236,10 +237,10 @@ namespace nkentseu {
 				return false;
 			if (mState.load() != NetworkState::Connected)
 				return false;
-			const auto ch = reliable ? net::NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED
-									 : net::NkNetChannel::NK_NET_CHANNEL_UNRELIABLE;
+			const auto ch = reliable ? net::NkNetChannel::NK_NetChannel_Reliable_Ordered
+									 : net::NkNetChannel::NK_NetChannel_Unreliable;
 			const auto r = mConnMgr->Broadcast(data, size, ch);
-			return r == net::NkNetResult::NK_NET_OK;
+			return r == net::NkNetResult::NK_NetResult_OK;
 		}
 
 		void NetworkSession::DrainInternal() {
@@ -442,7 +443,7 @@ namespace nkentseu {
 			// 1) Envoie PktAccept au choisi.
 			netproto::PktAccept ack{netproto::kMsgAccept};
 			const auto ar = mConnMgr->SendTo(net::NkPeerId{peerId}, reinterpret_cast<const uint8 *>(&ack),
-											 (uint32)sizeof(ack), net::NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+											 (uint32)sizeof(ack), net::NkNetChannel::NK_NetChannel_Reliable_Ordered);
 			logger.Info("[Net] AcceptChallenger peerId={0} -> SendTo PktAccept code={1}", (unsigned long long)peerId,
 						(int)ar);
 			// 2) Envoie PktReject + Disconnect a tous les autres.
@@ -458,7 +459,7 @@ namespace nkentseu {
 			}
 			for (uint32 i = 0; i < toDisconnect.Size(); ++i) {
 				(void)mConnMgr->SendTo(net::NkPeerId{toDisconnect[i]}, reinterpret_cast<const uint8 *>(&rej),
-									   (uint32)sizeof(rej), net::NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+									   (uint32)sizeof(rej), net::NkNetChannel::NK_NetChannel_Reliable_Ordered);
 				mConnMgr->Disconnect(net::NkPeerId{toDisconnect[i]}, "Host a choisi un autre challenger");
 			}
 			// 3) Bascule l'etat en Connected (pour ce peer seulement).
@@ -474,7 +475,7 @@ namespace nkentseu {
 				return;
 			netproto::PktReject rej{netproto::kMsgReject};
 			(void)mConnMgr->SendTo(net::NkPeerId{peerId}, reinterpret_cast<const uint8 *>(&rej), (uint32)sizeof(rej),
-								   net::NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
+								   net::NkNetChannel::NK_NetChannel_Reliable_Ordered);
 			mConnMgr->Disconnect(net::NkPeerId{peerId}, "Refuse par l'hote");
 			// Le callback onPeerDisconnected enleve l'entry de la liste.
 			logger.Info("[Net] RejectChallenger peerId={0}", (unsigned long long)peerId);

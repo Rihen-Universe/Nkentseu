@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================================
 // Sandbox/src/main10.cpp
 // OpenGL-only example with explicit NkContext hints + screen colorization.

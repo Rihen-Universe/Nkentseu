@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKMath\NkSIMD.h
 // DESCRIPTION: Fonctions mathématiques optimisées SIMD (SSE4.2/AVX2/NEON)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-03-05
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)

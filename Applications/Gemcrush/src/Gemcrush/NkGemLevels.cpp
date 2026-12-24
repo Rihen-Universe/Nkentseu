@@ -2,7 +2,7 @@
 // FICHIER: Gemcrush/NkGemLevels.cpp
 // DESCRIPTION: Génération déterministe des niveaux et sauvegarde de la
 //              progression.
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

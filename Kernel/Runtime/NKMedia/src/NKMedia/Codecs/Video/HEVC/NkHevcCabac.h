@@ -1,29 +1,21 @@
 // =============================================================================
-// NKMedia/Codecs/Video/HEVC/NkHevcCabac.h
-// -----------------------------------------------------------------------------
-// CABAC HEVC (§9.3) — brique 4 du décodeur H.265.
-//
-// Le MOTEUR arithmétique est STRICTEMENT IDENTIQUE à celui d'H.264 (mêmes tables
-// 9-44/9-45 rangeTabLPS + transIdx, même init range=510/offset 9 bits, mêmes
-// DecodeDecision/DecodeBypass/DecodeTerminate) → `NkCabacEngine` de NkH264Cabac.h
-// est réutilisé TEL QUEL (déjà validé bit-exact via le décodage H.264 Main/High).
-//
-// Ce qui est SPÉCIFIQUE à HEVC (fourni ici) :
-//   - L'initialisation des contextes (§9.3.2.2) : un `initValue` 8 bits par
-//     contexte (au lieu de paires (m,n) directes) → slopeIdx/offsetIdx →
-//     m = slopeIdx*5-45, n = (offsetIdx<<3)-16, puis la MÊME formule preCtxState
-//     qu'H.264 (NkCabacInitOne réutilisée).
-//   - Les tables d'initValues : 3 initType × kHevcContextCount contextes,
-//     disposition et valeurs alignées sur l'implémentation de référence ffmpeg
-//     (libavcodec/hevc/cabac.c, validée bit-exacte) — cross-checkées
-//     numériquement contre elle à la livraison de cette brique.
-//   - Le choix d'initType par slice (§9.3.2.2) : I→0 ; P→(cabac_init?2:1) ;
-//     B→(cabac_init?1:2).
-//
-// Le décodage des éléments de syntaxe CTU (sao(), coding_quadtree()…) vient
-// dans les briques suivantes. Zero-STL, nkentseu::media.
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkHevcCabac.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le CABAC de HEVC (§9.3) : les contextes propres à H.265 et leur initialisation ; le moteur arithmétique est
+ *        celui de H.264.
+ * @ingroup MediaModule
+ * @note Le moteur (tables 9-44 et 9-45, range 510, DecodeDecision, DecodeBypass, DecodeTerminate) est identique
+ *       à celui de H.264 : NkCabacEngine de NkH264Cabac.h est réutilisé tel quel. Propre à HEVC : un initValue de
+ *       8 bits par contexte (§9.3.2.2), qui donne m = slopeIdx * 5 - 45 et n = (offsetIdx << 3) - 16, puis la formule
+ *       preCtxState de H.264 (NkCabacInitOne) ; les tables de trois initType alignées sur la référence ffmpeg
+ *       (libavcodec/hevc/cabac.c) et vérifiées contre elle. L'ancien en-tête annonçait le décodage des éléments de
+ *       CTU « dans les briques suivantes » : périmé au 24/12/2026, il est dans NkHevcCtu.cpp.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -36,63 +28,97 @@ namespace nkentseu {
 		// d'états (chaînés pour éviter toute erreur d'arithmétique manuelle). Même
 		// disposition que la référence ffmpeg. Les éléments 100% bypass (sao_offset_sign,
 		// mpm_idx, coeff_sign…) n'ont pas de contexte et n'apparaissent pas ici.
+		/**
+		 * @brief L'indice de départ des contextes de chaque élément de syntaxe dans NkHevcCabacState::ctx ;
+		 *        NK_HevcCtxIdx_HEVC_Context_Count en donne le nombre total (179).
+		 * @ingroup MediaModule
+		 * @note Même disposition que la référence ffmpeg ; les éléments décodés seulement en bypass n'y figurent pas.
+		 */
 		enum NkHevcCtxIdx : nk_int32 {
-			kHevcCtxSaoMergeFlag = 0,											 // 1 ctx
-			kHevcCtxSaoTypeIdx = kHevcCtxSaoMergeFlag + 1,						 // 1
-			kHevcCtxSplitCuFlag = kHevcCtxSaoTypeIdx + 1,						 // 3
-			kHevcCtxCuTransquantBypass = kHevcCtxSplitCuFlag + 3,				 // 1
-			kHevcCtxSkipFlag = kHevcCtxCuTransquantBypass + 1,					 // 3
-			kHevcCtxCuQpDelta = kHevcCtxSkipFlag + 3,							 // 3
-			kHevcCtxPredModeFlag = kHevcCtxCuQpDelta + 3,						 // 1
-			kHevcCtxPartMode = kHevcCtxPredModeFlag + 1,						 // 4
-			kHevcCtxPrevIntraLumaPred = kHevcCtxPartMode + 4,					 // 1
-			kHevcCtxIntraChromaPredMode = kHevcCtxPrevIntraLumaPred + 1,		 // 2
-			kHevcCtxMergeFlag = kHevcCtxIntraChromaPredMode + 2,				 // 1
-			kHevcCtxMergeIdx = kHevcCtxMergeFlag + 1,							 // 1
-			kHevcCtxInterPredIdc = kHevcCtxMergeIdx + 1,						 // 5
-			kHevcCtxRefIdxL0 = kHevcCtxInterPredIdc + 5,						 // 2
-			kHevcCtxRefIdxL1 = kHevcCtxRefIdxL0 + 2,							 // 2
-			kHevcCtxAbsMvdGreater0 = kHevcCtxRefIdxL1 + 2,						 // 2
-			kHevcCtxAbsMvdGreater1 = kHevcCtxAbsMvdGreater0 + 2,				 // 2
-			kHevcCtxMvpLxFlag = kHevcCtxAbsMvdGreater1 + 2,						 // 1
-			kHevcCtxNoResidualData = kHevcCtxMvpLxFlag + 1,						 // 1
-			kHevcCtxSplitTransform = kHevcCtxNoResidualData + 1,				 // 3
-			kHevcCtxCbfLuma = kHevcCtxSplitTransform + 3,						 // 2
-			kHevcCtxCbfCbCr = kHevcCtxCbfLuma + 2,								 // 5
-			kHevcCtxTransformSkip = kHevcCtxCbfCbCr + 5,						 // 2
-			kHevcCtxExplicitRdpcmFlag = kHevcCtxTransformSkip + 2,				 // 2
-			kHevcCtxExplicitRdpcmDir = kHevcCtxExplicitRdpcmFlag + 2,			 // 2
-			kHevcCtxLastSigCoeffXPrefix = kHevcCtxExplicitRdpcmDir + 2,			 // 18
-			kHevcCtxLastSigCoeffYPrefix = kHevcCtxLastSigCoeffXPrefix + 18,		 // 18
-			kHevcCtxSigCoeffGroupFlag = kHevcCtxLastSigCoeffYPrefix + 18,		 // 4
-			kHevcCtxSigCoeffFlag = kHevcCtxSigCoeffGroupFlag + 4,				 // 44 (42 Main + 2 ext)
-			kHevcCtxCoeffAbsGreater1 = kHevcCtxSigCoeffFlag + 44,				 // 24
-			kHevcCtxCoeffAbsGreater2 = kHevcCtxCoeffAbsGreater1 + 24,			 // 6
-			kHevcCtxLog2ResScaleAbs = kHevcCtxCoeffAbsGreater2 + 6,				 // 8 (ext 4:4:4)
-			kHevcCtxResScaleSign = kHevcCtxLog2ResScaleAbs + 8,					 // 2 (ext 4:4:4)
-			kHevcCtxCuChromaQpOffsetFlag = kHevcCtxResScaleSign + 2,			 // 1 (ext)
-			kHevcCtxCuChromaQpOffsetIdx = kHevcCtxCuChromaQpOffsetFlag + 1,		 // 1 (ext)
-			kHevcContextCount = kHevcCtxCuChromaQpOffsetIdx + 1,
+			NK_HevcCtxIdx_Sao_Merge_Flag = 0,											 // 1 ctx
+			NK_HevcCtxIdx_Sao_Type_Idx = NK_HevcCtxIdx_Sao_Merge_Flag + 1,						 // 1
+			NK_HevcCtxIdx_Split_Cu_Flag = NK_HevcCtxIdx_Sao_Type_Idx + 1,						 // 3
+			NK_HevcCtxIdx_Cu_Transquant_Bypass = NK_HevcCtxIdx_Split_Cu_Flag + 3,				 // 1
+			NK_HevcCtxIdx_Skip_Flag = NK_HevcCtxIdx_Cu_Transquant_Bypass + 1,					 // 3
+			NK_HevcCtxIdx_Cu_Qp_Delta = NK_HevcCtxIdx_Skip_Flag + 3,							 // 3
+			NK_HevcCtxIdx_Pred_Mode_Flag = NK_HevcCtxIdx_Cu_Qp_Delta + 3,						 // 1
+			NK_HevcCtxIdx_Part_Mode = NK_HevcCtxIdx_Pred_Mode_Flag + 1,						 // 4
+			NK_HevcCtxIdx_Prev_Intra_Luma_Pred = NK_HevcCtxIdx_Part_Mode + 4,					 // 1
+			NK_HevcCtxIdx_Intra_Chroma_Pred_Mode = NK_HevcCtxIdx_Prev_Intra_Luma_Pred + 1,		 // 2
+			NK_HevcCtxIdx_Merge_Flag = NK_HevcCtxIdx_Intra_Chroma_Pred_Mode + 2,				 // 1
+			NK_HevcCtxIdx_Merge_Idx = NK_HevcCtxIdx_Merge_Flag + 1,							 // 1
+			NK_HevcCtxIdx_Inter_Pred_Idc = NK_HevcCtxIdx_Merge_Idx + 1,						 // 5
+			NK_HevcCtxIdx_Ref_Idx_L0 = NK_HevcCtxIdx_Inter_Pred_Idc + 5,						 // 2
+			NK_HevcCtxIdx_Ref_Idx_L1 = NK_HevcCtxIdx_Ref_Idx_L0 + 2,							 // 2
+			NK_HevcCtxIdx_Abs_Mvd_Greater_0 = NK_HevcCtxIdx_Ref_Idx_L1 + 2,						 // 2
+			NK_HevcCtxIdx_Abs_Mvd_Greater_1 = NK_HevcCtxIdx_Abs_Mvd_Greater_0 + 2,				 // 2
+			NK_HevcCtxIdx_Mvp_LX_Flag = NK_HevcCtxIdx_Abs_Mvd_Greater_1 + 2,						 // 1
+			NK_HevcCtxIdx_No_Residual_Data = NK_HevcCtxIdx_Mvp_LX_Flag + 1,						 // 1
+			NK_HevcCtxIdx_Split_Transform = NK_HevcCtxIdx_No_Residual_Data + 1,				 // 3
+			NK_HevcCtxIdx_Cbf_Luma = NK_HevcCtxIdx_Split_Transform + 3,						 // 2
+			NK_HevcCtxIdx_Cbf_Cb_CR = NK_HevcCtxIdx_Cbf_Luma + 2,								 // 5
+			NK_HevcCtxIdx_Transform_Skip = NK_HevcCtxIdx_Cbf_Cb_CR + 5,						 // 2
+			NK_HevcCtxIdx_Explicit_Rdpcm_Flag = NK_HevcCtxIdx_Transform_Skip + 2,				 // 2
+			NK_HevcCtxIdx_Explicit_Rdpcm_Dir = NK_HevcCtxIdx_Explicit_Rdpcm_Flag + 2,			 // 2
+			NK_HevcCtxIdx_Last_Sig_Coeff_X_Prefix = NK_HevcCtxIdx_Explicit_Rdpcm_Dir + 2,			 // 18
+			NK_HevcCtxIdx_Last_Sig_Coeff_Y_Prefix = NK_HevcCtxIdx_Last_Sig_Coeff_X_Prefix + 18,		 // 18
+			NK_HevcCtxIdx_Sig_Coeff_Group_Flag = NK_HevcCtxIdx_Last_Sig_Coeff_Y_Prefix + 18,		 // 4
+			NK_HevcCtxIdx_Sig_Coeff_Flag = NK_HevcCtxIdx_Sig_Coeff_Group_Flag + 4,				 // 44 (42 Main + 2 ext)
+			NK_HevcCtxIdx_Coeff_Abs_Greater_1 = NK_HevcCtxIdx_Sig_Coeff_Flag + 44,				 // 24
+			NK_HevcCtxIdx_Coeff_Abs_Greater_2 = NK_HevcCtxIdx_Coeff_Abs_Greater_1 + 24,			 // 6
+			NK_HevcCtxIdx_Log_2_Res_Scale_Abs = NK_HevcCtxIdx_Coeff_Abs_Greater_2 + 6,				 // 8 (ext 4:4:4)
+			NK_HevcCtxIdx_Res_Scale_Sign = NK_HevcCtxIdx_Log_2_Res_Scale_Abs + 8,					 // 2 (ext 4:4:4)
+			NK_HevcCtxIdx_Cu_Chroma_Qp_Offset_Flag = NK_HevcCtxIdx_Res_Scale_Sign + 2,			 // 1 (ext)
+			NK_HevcCtxIdx_Cu_Chroma_Qp_Offset_Idx = NK_HevcCtxIdx_Cu_Chroma_Qp_Offset_Flag + 1,		 // 1 (ext)
+			NK_HevcCtxIdx_HEVC_Context_Count = NK_HevcCtxIdx_Cu_Chroma_Qp_Offset_Idx + 1,
 		};
 
-		// État CABAC d'une slice : les kHevcContextCount modèles de contexte.
+		// État CABAC d'une slice : les NK_HevcCtxIdx_HEVC_Context_Count modèles de contexte.
 		// (WPP : la brique de décodage CTU devra en garder une COPIE après le 2e CTB
 		// de chaque rangée pour initialiser la rangée suivante — §9.3.1.)
+		/**
+		 * @brief L'état CABAC d'une slice : les NK_HevcCtxIdx_HEVC_Context_Count modèles de contexte.
+		 * @ingroup MediaModule
+		 * @note Avec WPP, le décodage des CTU en garde une copie après le deuxième CTB de chaque rangée pour
+		 *       initialiser la suivante (§9.3.1).
+		 */
 		struct NkHevcCabacState {
 			public:
-				NkCabacCtx ctx[kHevcContextCount];
+				NkCabacCtx ctx[NK_HevcCtxIdx_HEVC_Context_Count];
 
 				// §9.3.2.2 : initType effectif d'une slice.
 				// I -> 0 ; P -> (cabac_init ? 2 : 1) ; B -> (cabac_init ? 1 : 2).
+				/**
+				 * @brief Le type d'initialisation d'une slice (§9.3.2.2).
+				 * @param sliceType Le type de slice (NkHevcSliceType : 0 = B, 1 = P, 2 = I).
+				 * @param cabacInitFlag Le cabac_init_flag de l'en-tête de slice.
+				 * @return 0 pour I ; pour P, 2 si cabacInitFlag est vrai, sinon 1 ; pour B, 1 si cabacInitFlag est
+				 *         vrai, sinon 2.
+				 */
 				static int32 InitTypeFor(int32 sliceType /*NkHevcSliceType*/, bool cabacInitFlag);
 
 				// Initialise les contextes pour (SliceQpY, initType).
+				/**
+				 * @brief Initialise tous les contextes pour un QP de slice et un type d'initialisation.
+				 * @param sliceQp Le SliceQpY.
+				 * @param initType Le type d'initialisation, ramené à 0..2 s'il en sort.
+				 */
 				void Init(int32 sliceQp, int32 initType);
 
 				// Table brute (exposée pour le self-test/cross-check) :
 				// [initType][ctxIdx] -> initValue 8 bits.
+				/**
+				 * @brief La table brute des initValue d'un type d'initialisation, exposée pour les vérifications.
+				 * @param initType Le type d'initialisation (0 à 2).
+				 * @return NK_HevcCtxIdx_HEVC_Context_Count valeurs de 8 bits, ou nullptr si initType sort de 0..2.
+				 */
 				static const uint8 *InitValues(int32 initType);
 
+				/**
+				 * @brief Vérifie le nombre de contextes (179) et les sommes de contrôle des trois tables, deux cas de
+				 *        la formule d'initialisation, et une séquence connue du moteur arithmétique.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 

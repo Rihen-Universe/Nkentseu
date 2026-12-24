@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // test_cpp11_guards.cpp — TÉMOINS D'INSTANCIATION des gardes NK_CPP11.
 // -----------------------------------------------------------------------------

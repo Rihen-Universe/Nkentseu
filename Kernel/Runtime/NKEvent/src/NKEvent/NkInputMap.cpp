@@ -6,7 +6,7 @@
 //   Le calcul des actions : sources, modificateurs, declencheurs, contextes,
 //   reservations, rappels, capture. Le texte est dans NkInputMapText.cpp.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

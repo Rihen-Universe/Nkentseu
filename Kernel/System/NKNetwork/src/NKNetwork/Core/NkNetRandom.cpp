@@ -36,7 +36,7 @@ namespace nkentseu {
 
 			/// RtlGenRandom s'appelle « SystemFunction036 » dans advapi32, une DLL du système que le dossier courant ne peut
 			/// pas détourner. Chargée ici : aucun lien de plus pour les programmes.
-			NkFnRtlGenRandom Charger() {
+			NkFnRtlGenRandom Load() {
 				HMODULE module = LoadLibraryA("advapi32.dll");
 				if (module == nullptr) {
 					return nullptr;
@@ -55,15 +55,15 @@ namespace nkentseu {
 				return false;
 			}
 #if defined(NK_NET_ALEA_WIN32)
-			static const NkFnRtlGenRandom tirer = Charger();
-			if (tirer == nullptr) {
+			static const NkFnRtlGenRandom draw = Load();
+			if (draw == nullptr) {
 				return false;
 			}
 			for (usize done = 0u; done < size;) {
 				// La taille de Windows fait 32 bits.
 				const usize rest = size - done;
 				const usize chunk = rest < 0x10000000u ? rest : 0x10000000u;
-				if (tirer(octets + done, static_cast<ULONG>(chunk)) == 0) {
+				if (draw(octets + done, static_cast<ULONG>(chunk)) == 0) {
 					return false;
 				}
 				done += chunk;

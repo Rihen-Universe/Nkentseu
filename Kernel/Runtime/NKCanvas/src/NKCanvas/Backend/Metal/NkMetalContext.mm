@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkMetalContext.mm â€” Objective-C++ â€” compiler avec -x objective-c++
 // =============================================================================
 #include "NKPlatform/NkPlatformDetect.h"

@@ -6,7 +6,7 @@
 //   Ce fichier reste minimal car NkQuatT<T> est un template dont
 //   l'implémentation doit rester dans le header pour l'instanciation.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

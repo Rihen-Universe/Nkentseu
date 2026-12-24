@@ -6,7 +6,7 @@
 // savoir quelque chose, ce quelque chose arrive par NkDamesVue. Le jour ou une
 // fonction d'ici veut appeler CoupsLegaux, c'est qu'elle est au mauvais endroit.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Dames/NkDamesEcran.h"

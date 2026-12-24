@@ -67,7 +67,7 @@ namespace nkentseu {
 			}
 
 			/// L'adresse de diffusion : l'adresse, et des 1 là où le masque a des 0.
-			void Diffusion(NkNetInterface &c, const uint8 *masque) noexcept {
+			void Broadcast(NkNetInterface &c, const uint8 *masque) noexcept {
 				for (uint32 k = 0u; k < 4u; ++k) {
 					c.broadcast[k] = static_cast<uint8>(c.address[k] | static_cast<uint8>(~masque[k]));
 				}
@@ -79,21 +79,21 @@ namespace nkentseu {
 				return 1;
 			}
 			// Le réseau mobile, les VPN, les cartes virtuelles : un voisin ne peut pas les joindre.
-			static const char *const kEcartees[] = {"rmnet", "r_rmnet", "v4-", "ccmni", "pdp", "wwan", "clat", "tun", "tap", "ppp", "ipsec",
+			static const char *const kDiscarded[] = {"rmnet", "r_rmnet", "v4-", "ccmni", "pdp", "wwan", "clat", "tun", "tap", "ppp", "ipsec",
 													"utun", "wg", "dummy", "docker", "veth", "br-", "virbr", "vmnet", "awdl", "llw", "lo"};
-			for (const char *d : kEcartees) {
+			for (const char *d : kDiscarded) {
 				if (Commence(name, d)) {
 					return -1;
 				}
 			}
-			static const char *const kPartage[] = {"ap", "swlan", "softap", "bridge"};
-			for (const char *d : kPartage) {
+			static const char *const kShared[] = {"ap", "swlan", "softap", "bridge"};
+			for (const char *d : kShared) {
 				if (Commence(name, d)) {
 					return 0;
 				}
 			}
-			static const char *const kLocales[] = {"wl", "wifi", "en", "eth"};
-			for (const char *d : kLocales) {
+			static const char *const kLocals[] = {"wl", "wifi", "en", "eth"};
+			for (const char *d : kLocals) {
 				if (Commence(name, d)) {
 					return 1;
 				}
@@ -109,23 +109,23 @@ namespace nkentseu {
 			if (s == INVALID_SOCKET) {
 				return false;
 			}
-			INTERFACE_INFO cartes[32] = {};
+			INTERFACE_INFO cards[32] = {};
 			DWORD octets = 0u;
-			if (::WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0u, cartes, static_cast<DWORD>(sizeof(cartes)), &octets, nullptr, nullptr) != 0) {
+			if (::WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0u, cards, static_cast<DWORD>(sizeof(cards)), &octets, nullptr, nullptr) != 0) {
 				(void)::closesocket(s);
 				return false;
 			}
 			// La carte de la route par défaut. Relier une prise UDP n'envoie rien ; 192.0.2.1 n'est à personne (RFC 5737).
 			uint8 defaut[4] = {};
-			sockaddr_in loin = {};
-			loin.sin_family = AF_INET;
-			loin.sin_port = htons(9u);
-			loin.sin_addr.s_addr = htonl(0xC0000201u);
-			sockaddr_in ici = {};
-			int size = static_cast<int>(sizeof(ici));
-			if (::connect(s, reinterpret_cast<const sockaddr *>(&loin), static_cast<int>(sizeof(loin))) == 0 &&
-				::getsockname(s, reinterpret_cast<sockaddr *>(&ici), &size) == 0) {
-				const uint8 *o = reinterpret_cast<const uint8 *>(&ici.sin_addr);
+			sockaddr_in remote = {};
+			remote.sin_family = AF_INET;
+			remote.sin_port = htons(9u);
+			remote.sin_addr.s_addr = htonl(0xC0000201u);
+			sockaddr_in here = {};
+			int size = static_cast<int>(sizeof(here));
+			if (::connect(s, reinterpret_cast<const sockaddr *>(&remote), static_cast<int>(sizeof(remote))) == 0 &&
+				::getsockname(s, reinterpret_cast<sockaddr *>(&here), &size) == 0) {
+				const uint8 *o = reinterpret_cast<const uint8 *>(&here.sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
 					defaut[k] = o[k];
 				}
@@ -133,7 +133,7 @@ namespace nkentseu {
 			(void)::closesocket(s);
 			const uint32 n = static_cast<uint32>(octets / sizeof(INTERFACE_INFO));
 			for (uint32 i = 0u; i < n && i < 32u; ++i) {
-				const INTERFACE_INFO &c = cartes[i];
+				const INTERFACE_INFO &c = cards[i];
 				if ((c.iiFlags & IFF_UP) == 0 || (c.iiFlags & IFF_LOOPBACK) != 0 || c.iiAddress.Address.sa_family != AF_INET) {
 					continue;
 				}
@@ -145,7 +145,7 @@ namespace nkentseu {
 					one.address[k] = adresse[k];
 					byDefault = byDefault && adresse[k] == defaut[k];
 				}
-				Diffusion(one, masque);
+				Broadcast(one, masque);
 				one.rank = byDefault ? 0 : 1;
 				Ranger(out, one);
 			}
@@ -163,17 +163,17 @@ namespace nkentseu {
 			if (s < 0) {
 				return false;
 			}
-			ifreq cartes[32] = {};
+			ifreq cards[32] = {};
 			ifconf liste = {};
-			liste.ifc_len = static_cast<int>(sizeof(cartes));
-			liste.ifc_req = cartes;
+			liste.ifc_len = static_cast<int>(sizeof(cards));
+			liste.ifc_req = cards;
 			if (::ioctl(s, SIOCGIFCONF, &liste) != 0) {
 				(void)::close(s);
 				return false;
 			}
 			const uint32 n = static_cast<uint32>(liste.ifc_len) / static_cast<uint32>(sizeof(ifreq));
 			for (uint32 i = 0u; i < n && i < 32u; ++i) {
-				const ifreq &c = cartes[i];
+				const ifreq &c = cards[i];
 				if (c.ifr_addr.sa_family != AF_INET) {
 					continue;
 				}
@@ -193,7 +193,7 @@ namespace nkentseu {
 				}
 				ifreq masque = c;
 				if (::ioctl(s, SIOCGIFNETMASK, &masque) == 0) {
-					Diffusion(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&masque.ifr_netmask)->sin_addr));
+					Broadcast(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&masque.ifr_netmask)->sin_addr));
 				}
 				Ranger(out, one);
 			}
@@ -224,7 +224,7 @@ namespace nkentseu {
 					one.address[k] = adresse[k];
 				}
 				if (c->ifa_netmask != nullptr) {
-					Diffusion(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
+					Broadcast(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
 				}
 				Ranger(out, one);
 			}

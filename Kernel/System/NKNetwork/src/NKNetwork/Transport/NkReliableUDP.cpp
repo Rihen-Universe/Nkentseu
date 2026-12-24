@@ -16,7 +16,7 @@
 //   • NkNetDefines.h : Constantes et types fondamentaux réseau
 //   • NkSocket.h : Abstraction socket pour transport bas-niveau
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -465,8 +465,8 @@ namespace nkentseu {
 				for (const NkSendEntry *entry : pending) {
 					// Construction de l'en-tête RUDP
 					NkRUDPHeader header;
-					header.channel = static_cast<uint8>(NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
-					header.flags = kFlagReliable | kFlagOrdered;
+					header.channel = static_cast<uint8>(NkNetChannel::NK_NetChannel_Reliable_Ordered);
+					header.flags = NK_RUDPFlags_Reliable | NK_RUDPFlags_Ordered;
 					header.fragIdx = 0;
 					header.fragCount = 1;
 					header.dataSize = entry->size;
@@ -494,8 +494,8 @@ namespace nkentseu {
 
 				for (const NkSendEntry *entry : pending) {
 					NkRUDPHeader header;
-					header.channel = static_cast<uint8>(NkNetChannel::NK_NET_CHANNEL_RELIABLE_UNORDERED);
-					header.flags = kFlagReliable; // Fiable mais pas ordonné
+					header.channel = static_cast<uint8>(NkNetChannel::NK_NetChannel_Reliable_Unordered);
+					header.flags = NK_RUDPFlags_Reliable; // Fiable mais pas ordonné
 					header.fragIdx = 0;
 					header.fragCount = 1;
 					header.dataSize = entry->size;
@@ -529,8 +529,8 @@ namespace nkentseu {
 			if (now - mLastRecvAt > static_cast<NkTimestampMs>(kHeartbeatInterval * 1000.f)) {
 				// Envoi d'un ping pour maintenir la connexion et mesurer le RTT
 				NkRUDPHeader header;
-				header.channel = static_cast<uint8>(NkNetChannel::NK_NET_CHANNEL_UNRELIABLE);
-				header.flags = kFlagPing;
+				header.channel = static_cast<uint8>(NkNetChannel::NK_NetChannel_Unreliable);
+				header.flags = NK_RUDPFlags_Ping;
 				header.fragIdx = 0;
 				header.fragCount = 1;
 				header.dataSize = 0; // Pas de payload
@@ -553,7 +553,7 @@ namespace nkentseu {
 		NkNetResult NkReliableUDP::Send(const uint8 *data, uint32 size, NkNetChannel channel) noexcept {
 			// Validation des paramètres
 			if (mSocket == nullptr || !mSocket->IsValid() || data == nullptr) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Gestion de la fragmentation si nécessaire
@@ -566,23 +566,23 @@ namespace nkentseu {
 			uint8 rudpFlags = 0;
 
 			switch (channel) {
-				case NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED:
+				case NkNetChannel::NK_NetChannel_Reliable_Ordered:
 					reliableChannel = &mRelOrd;
-					rudpFlags = kFlagReliable | kFlagOrdered;
+					rudpFlags = NK_RUDPFlags_Reliable | NK_RUDPFlags_Ordered;
 					break;
 
-				case NkNetChannel::NK_NET_CHANNEL_RELIABLE_UNORDERED:
+				case NkNetChannel::NK_NetChannel_Reliable_Unordered:
 					reliableChannel = &mRelUnord;
-					rudpFlags = kFlagReliable;
+					rudpFlags = NK_RUDPFlags_Reliable;
 					break;
 
-				case NkNetChannel::NK_NET_CHANNEL_UNRELIABLE:
-				case NkNetChannel::NK_NET_CHANNEL_SEQUENCED:
+				case NkNetChannel::NK_NetChannel_Unreliable:
+				case NkNetChannel::NK_NetChannel_Sequenced:
 					// Envoi direct sans fiabilité pour ces canaux
 					{
 						NkRUDPHeader header;
 						header.channel = static_cast<uint8>(channel);
-						header.flags = (channel == NkNetChannel::NK_NET_CHANNEL_SEQUENCED) ? 0 : 0;
+						header.flags = (channel == NkNetChannel::NK_NetChannel_Sequenced) ? 0 : 0;
 						header.fragIdx = 0;
 						header.fragCount = 1;
 						header.dataSize = size;
@@ -598,28 +598,28 @@ namespace nkentseu {
 					}
 
 				default:
-					return NkNetResult::NK_NET_INVALID_ARG;
+					return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Préparation du paquet fiable
 			const uint32 seqNum = reliableChannel->PrepareReliable(data, size, channel);
 			if (seqNum == UINT32_MAX) {
 				// Fenêtre d'envoi saturée
-				return NkNetResult::NK_NET_BUFFER_FULL;
+				return NkNetResult::NK_NetResult_Buffer_Full;
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		NkNetResult NkReliableUDP::SendACK() noexcept {
 			if (mSocket == nullptr || !mSocket->IsValid()) {
-				return NkNetResult::NK_NET_INVALID_ARG;
+				return NkNetResult::NK_NetResult_Invalid_Arg;
 			}
 
 			// Construction d'un paquet ACK pur (sans payload)
 			NkRUDPHeader header;
-			header.channel = static_cast<uint8>(NkNetChannel::NK_NET_CHANNEL_UNRELIABLE);
-			header.flags = kFlagAck;
+			header.channel = static_cast<uint8>(NkNetChannel::NK_NetChannel_Unreliable);
+			header.flags = NK_RUDPFlags_Ack;
 			header.fragIdx = 0;
 			header.fragCount = 1;
 			header.dataSize = 0;
@@ -631,7 +631,7 @@ namespace nkentseu {
 			header.Serialize(buffer);
 
 			const auto result = mSocket->SendTo(buffer, NkRUDPHeader::kSize, mRemote);
-			if (result == NkNetResult::NK_NET_OK) {
+			if (result == NkNetResult::NK_NetResult_OK) {
 				mLastAckAt = NkNetNowMs();
 			}
 
@@ -682,7 +682,7 @@ namespace nkentseu {
 			// -------------------------------------------------------------------------
 			// Traitement des paquets de contrôle
 			// -------------------------------------------------------------------------
-			if ((header.flags & kFlagPing) != 0) {
+			if ((header.flags & NK_RUDPFlags_Ping) != 0) {
 				// Réponse au ping : mise à jour du RTT
 				if (mPingSentAt != 0) {
 					const float32 rtt = static_cast<float32>(NkNetNowMs() - mPingSentAt);
@@ -692,7 +692,7 @@ namespace nkentseu {
 				return; // Pas de payload à traiter pour les pings
 			}
 
-			if ((header.flags & kFlagAck) != 0) {
+			if ((header.flags & NK_RUDPFlags_Ack) != 0) {
 				// ACK pur : rien d'autre à faire (ACKs déjà traités plus haut)
 				return;
 			}
@@ -716,20 +716,20 @@ namespace nkentseu {
 
 			// Insertion dans le canal approprié ou livraison directe
 			switch (channel) {
-				case NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED:
+				case NkNetChannel::NK_NetChannel_Reliable_Ordered:
 					if (mRelOrd.InsertReceived(header.seqNum, payload, payloadSize)) {
 						// Paquet accepté — sera livré via Drain()
 					}
 					break;
 
-				case NkNetChannel::NK_NET_CHANNEL_RELIABLE_UNORDERED:
+				case NkNetChannel::NK_NetChannel_Reliable_Unordered:
 					if (mRelUnord.InsertReceived(header.seqNum, payload, payloadSize)) {
 						// Paquet accepté — sera livré via Drain()
 					}
 					break;
 
-				case NkNetChannel::NK_NET_CHANNEL_UNRELIABLE:
-				case NkNetChannel::NK_NET_CHANNEL_SEQUENCED: {
+				case NkNetChannel::NK_NetChannel_Unreliable:
+				case NkNetChannel::NK_NetChannel_Sequenced: {
 					// Livraison immédiate pour canaux non-fiables
 					NkRecvEntry entry;
 					nkentseu::memory::NkCopy(entry.data, payload, payloadSize);
@@ -800,7 +800,7 @@ namespace nkentseu {
 
 			if (fragCount > kNkMaxFragments) {
 				NK_NET_LOG_ERROR("Message trop grand pour fragmentation : {0} bytes", size);
-				return NkNetResult::NK_NET_PACKET_TOO_LARGE;
+				return NkNetResult::NK_NetResult_Packet_Too_Large;
 			}
 
 			// Envoi de chaque fragment
@@ -813,9 +813,9 @@ namespace nkentseu {
 				NkRUDPHeader header;
 				header.channel = static_cast<uint8>(ch);
 				header.flags =
-					kFlagFragment | ((ch == NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED)
-										 ? (kFlagReliable | kFlagOrdered)
-										 : (ch == NkNetChannel::NK_NET_CHANNEL_RELIABLE_UNORDERED ? kFlagReliable : 0));
+					NK_RUDPFlags_Fragment | ((ch == NkNetChannel::NK_NetChannel_Reliable_Ordered)
+										 ? (NK_RUDPFlags_Reliable | NK_RUDPFlags_Ordered)
+										 : (ch == NkNetChannel::NK_NetChannel_Reliable_Unordered ? NK_RUDPFlags_Reliable : 0));
 				header.fragIdx = fragIdx;
 				header.fragCount = fragCount;
 				header.dataSize = fragSize;
@@ -830,12 +830,12 @@ namespace nkentseu {
 
 				// Envoi du fragment
 				const auto result = mSocket->SendTo(buffer, NkRUDPHeader::kSize + fragSize, mRemote);
-				if (result != NkNetResult::NK_NET_OK) {
+				if (result != NkNetResult::NK_NetResult_OK) {
 					return static_cast<NkNetResult>(result);
 				}
 			}
 
-			return NkNetResult::NK_NET_OK;
+			return NkNetResult::NK_NetResult_OK;
 		}
 
 		bool NkReliableUDP::TryReassemble(uint8 fragIdx, uint8 fragCount, uint32 seqBase, const uint8 *data,
@@ -955,7 +955,7 @@ namespace nkentseu {
 
 	Extensions futures :
 	-------------------
-	- Chiffrement : support du flag kFlagEncrypted avec AES-GCM
+	- Chiffrement : support du flag NK_RUDPFlags_Encrypted avec AES-GCM
 	- Compression : intégration de LZ4 pour payloads > 512 bytes
 	- QoS : priorisation des canaux en cas de congestion
 	- Statistics : export des métriques pour monitoring/telemetry

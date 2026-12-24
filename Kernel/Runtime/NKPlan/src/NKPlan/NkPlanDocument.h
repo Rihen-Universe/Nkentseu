@@ -334,7 +334,9 @@ namespace nkentseu {
 			NK_FORME_ACROTERE_LIGNE_IGNOREE, ///< la ligne « acrotere » est lue mais la maquette garde la hauteur par défaut
 			NK_FORME_RECUL_ENGLOBANT,		 ///< les reculs depuis l'englobant à l'axe des murs (le premier essai)
 			NK_FORME_RUE_COTE_IGNORE,		 ///< la rue reste au sud quel que soit « cote_rue »
-			NK_FORME_EMPRISE_AXE			 ///< l'emprise et le CES à l'axe des murs (FORMES-2), pas au nu extérieur
+			NK_FORME_EMPRISE_AXE,			 ///< l'emprise et le CES à l'axe des murs (FORMES-2), pas au nu extérieur
+			NK_TROU_BOITE_UNIQUE			 ///< (24/12, nkplan-2) le trou mesuré dans UNE boîte pour tout le niveau (avant :
+											 ///< deux bâtisses séparées d'un même niveau faisaient un faux « trou »)
 		};
 		NkPlanMutation NkPlanMutationActive();
 

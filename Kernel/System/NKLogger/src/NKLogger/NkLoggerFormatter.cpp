@@ -11,7 +11,7 @@
 //  - Implémentations déterministes sans allocation dynamique imprévue
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -193,88 +193,88 @@ namespace nkentseu {
 				// Mapping du code caractère vers le type de token
 				switch (next) {
 					case 'Y':
-						token.type = NkPatternToken::Type::NK_YEAR;
+						token.type = NkPatternToken::Type::NK_PatternToken_Year;
 						break;
 
 					case 'm':
-						token.type = NkPatternToken::Type::NK_MONTH;
+						token.type = NkPatternToken::Type::NK_PatternToken_Month;
 						break;
 
 					case 'd':
-						token.type = NkPatternToken::Type::NK_DAY;
+						token.type = NkPatternToken::Type::NK_PatternToken_Day;
 						break;
 
 					case 'H':
-						token.type = NkPatternToken::Type::NK_HOUR;
+						token.type = NkPatternToken::Type::NK_PatternToken_Hour;
 						break;
 
 					case 'M':
-						token.type = NkPatternToken::Type::NK_MINUTE;
+						token.type = NkPatternToken::Type::NK_PatternToken_Minute;
 						break;
 
 					case 'S':
-						token.type = NkPatternToken::Type::NK_SECOND;
+						token.type = NkPatternToken::Type::NK_PatternToken_Second;
 						break;
 
 					case 'e':
-						token.type = NkPatternToken::Type::NK_MILLIS;
+						token.type = NkPatternToken::Type::NK_PatternToken_Millis;
 						break;
 
 					case 'f':
-						token.type = NkPatternToken::Type::NK_MICROS;
+						token.type = NkPatternToken::Type::NK_PatternToken_Micros;
 						break;
 
 					case 'l':
-						token.type = NkPatternToken::Type::NK_LEVEL;
+						token.type = NkPatternToken::Type::NK_PatternToken_Level;
 						break;
 
 					case 'L':
-						token.type = NkPatternToken::Type::NK_LEVEL_SHORT;
+						token.type = NkPatternToken::Type::NK_PatternToken_Level_Short;
 						break;
 
 					case 't':
-						token.type = NkPatternToken::Type::NK_THREAD_ID;
+						token.type = NkPatternToken::Type::NK_PatternToken_Thread_ID;
 						break;
 
 					case 'T':
-						token.type = NkPatternToken::Type::NK_THREAD_NAME;
+						token.type = NkPatternToken::Type::NK_PatternToken_Thread_Name;
 						break;
 
 					case 's':
-						token.type = NkPatternToken::Type::NK_SOURCE_FILE;
+						token.type = NkPatternToken::Type::NK_PatternToken_Source_File;
 						break;
 
 					case '#':
-						token.type = NkPatternToken::Type::NK_SOURCE_LINE;
+						token.type = NkPatternToken::Type::NK_PatternToken_Source_Line;
 						break;
 
 					case 'F':
-						token.type = NkPatternToken::Type::NK_FUNCTION;
+						token.type = NkPatternToken::Type::NK_PatternToken_Function;
 						break;
 
 					case 'v':
-						token.type = NkPatternToken::Type::NK_MESSAGE;
+						token.type = NkPatternToken::Type::NK_PatternToken_Message;
 						break;
 
 					case 'n':
-						token.type = NkPatternToken::Type::NK_LOGGER_NAME;
+						token.type = NkPatternToken::Type::NK_PatternToken_Logger_Name;
 						break;
 
 					case '%':
-						token.type = NkPatternToken::Type::NK_PERCENT;
+						token.type = NkPatternToken::Type::NK_PatternToken_Percent;
 						break;
 
 					case '^':
-						token.type = NkPatternToken::Type::NK_COLOR_START;
+						token.type = NkPatternToken::Type::NK_PatternToken_Color_Start;
 						break;
 
 					case '$':
-						token.type = NkPatternToken::Type::NK_COLOR_END;
+						token.type = NkPatternToken::Type::NK_PatternToken_Color_End;
 						break;
 
 					default:
 						// Code inconnu : traiter % + caractère comme littéral
-						token.type = NkPatternToken::Type::NK_LITERAL;
+						token.type = NkPatternToken::Type::NK_PatternToken_Literal;
 						token.value = pattern.SubStr(i, 2);
 						m_Tokens.PushBack(token);
 						++i; // Skip le caractère suivant déjà consommé
@@ -295,7 +295,7 @@ namespace nkentseu {
 
 				// Création du token littéral avec le texte accumulé
 				NkPatternToken token;
-				token.type = NkPatternToken::Type::NK_LITERAL;
+				token.type = NkPatternToken::Type::NK_PatternToken_Literal;
 				token.value = pattern.SubStr(start, i - start);
 				m_Tokens.PushBack(token);
 
@@ -316,83 +316,83 @@ namespace nkentseu {
 										NkString &result) {
 		// Dispatch par type de token : chaque cas extrait la valeur appropriée
 		switch (token.type) {
-			case NkPatternToken::Type::NK_LITERAL:
+			case NkPatternToken::Type::NK_PatternToken_Literal:
 				// Texte brut : copier tel quel dans la sortie
 				result += token.value;
 				break;
 
-			case NkPatternToken::Type::NK_YEAR: {
+			case NkPatternToken::Type::NK_PatternToken_Year: {
 				// Année sur 4 chiffres depuis la structure tm locale
 				const tm timeInfo = message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_year + 1900, 4);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_MONTH: {
+			case NkPatternToken::Type::NK_PatternToken_Month: {
 				// Mois sur 2 chiffres (tm_mon est 0-based : janvier = 0)
 				const tm timeInfo = message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_mon + 1, 2);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_DAY: {
+			case NkPatternToken::Type::NK_PatternToken_Day: {
 				// Jour du mois sur 2 chiffres
 				const tm timeInfo = message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_mday, 2);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_HOUR: {
+			case NkPatternToken::Type::NK_PatternToken_Hour: {
 				// Heure (0-23) sur 2 chiffres
 				const tm timeInfo = message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_hour, 2);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_MINUTE: {
+			case NkPatternToken::Type::NK_PatternToken_Minute: {
 				// Minute (0-59) sur 2 chiffres
 				const tm timeInfo = message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_min, 2);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_SECOND: {
+			case NkPatternToken::Type::NK_PatternToken_Second: {
 				// Seconde (0-59) sur 2 chiffres
 				const tm timeInfo = message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_sec, 2);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_MILLIS: {
+			case NkPatternToken::Type::NK_PatternToken_Millis: {
 				// Millisecondes : extraire les 3 derniers chiffres du timestamp ms
 				const uint64 millis = message.GetMillis() % 1000;
 				result += FormatNumber(static_cast<int>(millis), 3);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_MICROS: {
+			case NkPatternToken::Type::NK_PatternToken_Micros: {
 				// Microsecondes : extraire les 6 derniers chiffres du timestamp µs
 				const uint64 micros = message.GetMicros() % 1000000;
 				result += FormatNumber(static_cast<int>(micros), 6);
 				break;
 			}
 
-			case NkPatternToken::Type::NK_LEVEL:
+			case NkPatternToken::Type::NK_PatternToken_Level:
 				// Niveau de log en texte complet : "info", "error", etc.
 				result += NkLogLevelToString(message.level);
 				break;
 
-			case NkPatternToken::Type::NK_LEVEL_SHORT:
+			case NkPatternToken::Type::NK_PatternToken_Level_Short:
 				// Niveau de log en code court : "INF", "ERR", etc.
 				result += NkLogLevelToShortString(message.level);
 				break;
 
-			case NkPatternToken::Type::NK_THREAD_ID:
+			case NkPatternToken::Type::NK_PatternToken_Thread_ID:
 				// ID numérique du thread émetteur
 				NkAppendUInt32(result, message.threadId);
 				break;
 
-			case NkPatternToken::Type::NK_THREAD_NAME:
+			case NkPatternToken::Type::NK_PatternToken_Thread_Name:
 				// Nom lisible du thread, ou fallback sur ID si non défini
 				if (!message.threadName.Empty()) {
 					result += message.threadName;
@@ -401,7 +401,7 @@ namespace nkentseu {
 				}
 				break;
 
-			case NkPatternToken::Type::NK_SOURCE_FILE:
+			case NkPatternToken::Type::NK_PatternToken_Source_File:
 				// Chemin du fichier source : extraire uniquement le nom de fichier
 				if (!message.sourceFile.Empty()) {
 					// Recherche du dernier séparateur de chemin (Unix ou Windows)
@@ -417,26 +417,26 @@ namespace nkentseu {
 				}
 				break;
 
-			case NkPatternToken::Type::NK_SOURCE_LINE:
+			case NkPatternToken::Type::NK_PatternToken_Source_Line:
 				// Numéro de ligne source : afficher uniquement si > 0
 				if (message.sourceLine > 0) {
 					NkAppendUInt32(result, message.sourceLine);
 				}
 				break;
 
-			case NkPatternToken::Type::NK_FUNCTION:
+			case NkPatternToken::Type::NK_PatternToken_Function:
 				// Nom de la fonction émettrice : afficher si disponible
 				if (!message.functionName.Empty()) {
 					result += message.functionName;
 				}
 				break;
 
-			case NkPatternToken::Type::NK_MESSAGE:
+			case NkPatternToken::Type::NK_PatternToken_Message:
 				// Contenu principal du message de log
 				result += message.message;
 				break;
 
-			case NkPatternToken::Type::NK_LOGGER_NAME:
+			case NkPatternToken::Type::NK_PatternToken_Logger_Name:
 				// Nom hiérarchique du logger, ou fallback "default"
 				if (!message.loggerName.Empty()) {
 					result += message.loggerName;
@@ -445,19 +445,19 @@ namespace nkentseu {
 				}
 				break;
 
-			case NkPatternToken::Type::NK_PERCENT:
+			case NkPatternToken::Type::NK_PatternToken_Percent:
 				// Caractère % littéral : échappement via %%
 				result += '%';
 				break;
 
-			case NkPatternToken::Type::NK_COLOR_START:
+			case NkPatternToken::Type::NK_PatternToken_Color_Start:
 				// Début de zone colorée : ajouter code ANSI si couleurs activées
 				if (useColors) {
 					result += GetANSIColor(message.level);
 				}
 				break;
 
-			case NkPatternToken::Type::NK_COLOR_END:
+			case NkPatternToken::Type::NK_PatternToken_Color_End:
 				// Fin de zone colorée : ajouter code reset si couleurs activées
 				if (useColors) {
 					result += GetANSIReset();

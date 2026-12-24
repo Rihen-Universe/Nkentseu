@@ -1,0 +1,74 @@
+module	kind	old_name	new_name	scope	note
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_NONE	NK_MethodFlags_None		
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_STATIC	NK_MethodFlags_Static		
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_MCONST	NK_MethodFlags_Const		nom revu à la main (le M de l'ancien nom évitait une collision du temps où les valeurs n'avaient pas de préfixe de type)
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_VIRTUAL	NK_MethodFlags_Virtual		
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_ABSTRACT	NK_MethodFlags_Abstract		
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_MFINAL	NK_MethodFlags_Final		nom revu à la main (le M de l'ancien nom évitait une collision du temps où les valeurs n'avaient pas de préfixe de type)
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_MDEPRECATED	NK_MethodFlags_Deprecated		nom revu à la main (le M de l'ancien nom évitait une collision du temps où les valeurs n'avaient pas de préfixe de type)
+NKReflection	enumerator	nkentseu::reflection::NkMethodFlags::NK_MCLASSBOUND	NK_MethodFlags_Class_Bound		nom revu à la main (le M de l'ancien nom évitait une collision du temps où les valeurs n'avaient pas de préfixe de type)
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_NONE	NK_PropertyFlags_None		
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_READ_ONLY	NK_PropertyFlags_Read_Only		
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_WRITE_ONLY	NK_PropertyFlags_Write_Only		
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_STATIC	NK_PropertyFlags_Static		
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_PCONST	NK_PropertyFlags_Const		nom revu à la main (idem (P de propriété))
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_TRANSIENT	NK_PropertyFlags_Transient		
+NKReflection	enumerator	nkentseu::reflection::NkPropertyFlags::NK_PDEPRECATED	NK_PropertyFlags_Deprecated		nom revu à la main (idem (P de propriété))
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_META_NONE	NK_ReflectMeta_None		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_VISIBLE	NK_ReflectMeta_Visible		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_HIDE_EDITOR	NK_ReflectMeta_Hide_Editor		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_READONLY	NK_ReflectMeta_Read_Only		préfixe commun retiré : Reflect ; nom revu à la main (mots séparés)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_ADVANCED	NK_ReflectMeta_Advanced		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_SERIALIZE	NK_ReflectMeta_Serialize		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_TRANSIENT	NK_ReflectMeta_Transient		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_SERIALIZE_DEF	NK_ReflectMeta_Serialize_Def		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_EDIT_ANYWHERE	NK_ReflectMeta_Edit_Anywhere		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_EDIT_DEFAULTS	NK_ReflectMeta_Edit_Defaults		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_EDIT_FIXEDSIZE	NK_ReflectMeta_Edit_Fixed_Size		préfixe commun retiré : Reflect ; nom revu à la main (mots séparés)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_NO_EDIT	NK_ReflectMeta_No_Edit		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_BP_READWRITE	NK_ReflectMeta_Bp_Read_Write		préfixe commun retiré : Reflect ; nom revu à la main (BP écrit Bp : nk_enum_values ne le connaît pas comme sigle)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_BP_READONLY	NK_ReflectMeta_Bp_Read_Only		préfixe commun retiré : Reflect ; nom revu à la main (BP écrit Bp : nk_enum_values ne le connaît pas comme sigle)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_BP_CALLABLE	NK_ReflectMeta_Bp_Callable		préfixe commun retiré : Reflect ; nom revu à la main (BP écrit Bp : nk_enum_values ne le connaît pas comme sigle)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_BP_PURE	NK_ReflectMeta_Bp_Pure		préfixe commun retiré : Reflect ; nom revu à la main (BP écrit Bp : nk_enum_values ne le connaît pas comme sigle)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_REPLICATED	NK_ReflectMeta_Replicated		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_REP_NOTIFY	NK_ReflectMeta_Rep_Notify		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_REP_SKIPOWNER	NK_ReflectMeta_Rep_Skip_Owner		préfixe commun retiré : Reflect ; nom revu à la main (mots séparés)
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_RANGE	NK_ReflectMeta_Range		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_PASSWORD	NK_ReflectMeta_Password		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_MULTILINE	NK_ReflectMeta_Multiline		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_COLOR_PICKER	NK_ReflectMeta_Color_Picker		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_INSTANCED	NK_ReflectMeta_Instanced		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_DUPLICATE	NK_ReflectMeta_Duplicate		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_NEVER_DUP	NK_ReflectMeta_Never_Dup		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER0	NK_ReflectMeta_User_0		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER1	NK_ReflectMeta_User_1		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER2	NK_ReflectMeta_User_2		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER3	NK_ReflectMeta_User_3		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER4	NK_ReflectMeta_User_4		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER5	NK_ReflectMeta_User_5		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER6	NK_ReflectMeta_User_6		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkReflectMeta::NK_REFLECT_USER7	NK_ReflectMeta_User_7		préfixe commun retiré : Reflect
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_BOOL	NK_TypeCategory_Bool		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_INT8	NK_TypeCategory_Int_8		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_INT16	NK_TypeCategory_Int_16		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_INT32	NK_TypeCategory_Int_32		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_INT64	NK_TypeCategory_Int_64		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_UINT8	NK_TypeCategory_Uint_8		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_UINT16	NK_TypeCategory_Uint_16		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_UINT32	NK_TypeCategory_Uint_32		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_UINT64	NK_TypeCategory_Uint_64		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_FLOAT32	NK_TypeCategory_Float_32		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_FLOAT64	NK_TypeCategory_Float_64		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_nk_char	NK_TypeCategory_Char		nom revu à la main (nk_char est le type char)
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_STRING	NK_TypeCategory_String		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_POINTER	NK_TypeCategory_Pointer		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_REFERENCE	NK_TypeCategory_Reference		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_ARRAY	NK_TypeCategory_Array		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_VECTOR	NK_TypeCategory_Vector		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_CLASS	NK_TypeCategory_Class		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_STRUCT	NK_TypeCategory_Struct		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_ENUM	NK_TypeCategory_Enum		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_UNION	NK_TypeCategory_Union		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_FUNCTION	NK_TypeCategory_Function		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_VOID	NK_TypeCategory_Void		
+NKReflection	enumerator	nkentseu::reflection::NkTypeCategory::NK_UNKNOWN	NK_TypeCategory_Unknown		

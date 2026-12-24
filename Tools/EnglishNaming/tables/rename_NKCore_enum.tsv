@@ -1,0 +1,82 @@
+module	kind	old_name	new_name	scope	note
+NKCore	enumerator	nkentseu::NkAssertAction::NK_CONTINUE	NK_AssertAction_Continue		
+NKCore	enumerator	nkentseu::NkAssertAction::NK_BREAK	NK_AssertAction_Break		
+NKCore	enumerator	nkentseu::NkAssertAction::NK_ABORT	NK_AssertAction_Abort		
+NKCore	enumerator	nkentseu::NkAssertAction::NK_IGNORE	NK_AssertAction_Ignore		
+NKCore	enumerator	nkentseu::NkAssertAction::NK_IGNORE_ALL	NK_AssertAction_Ignore_All		
+NKCore	enumerator	nkentseu::NkMemoryOrder::NK_RELAXED	NK_MemoryOrder_Relaxed		
+NKCore	enumerator	nkentseu::NkMemoryOrder::NK_CONSUME	NK_MemoryOrder_Consume		
+NKCore	enumerator	nkentseu::NkMemoryOrder::NK_ACQUIRE	NK_MemoryOrder_Acquire		
+NKCore	enumerator	nkentseu::NkMemoryOrder::NK_RELEASE	NK_MemoryOrder_Release		
+NKCore	enumerator	nkentseu::NkMemoryOrder::NK_ACQREL	NK_MemoryOrder_Acqrel		
+NKCore	enumerator	nkentseu::NkMemoryOrder::NK_SEQCST	NK_MemoryOrder_Seqcst		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_UNKNOWN	NK_ArchitectureType_Unknown		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_X86	NK_ArchitectureType_X86		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_X64	NK_ArchitectureType_X64		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_ARM32	NK_ArchitectureType_ARM32		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_ARM64	NK_ArchitectureType_ARM64		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_MIPS	NK_ArchitectureType_Mips		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_RISCV32	NK_ArchitectureType_Riscv_32		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_RISCV64	NK_ArchitectureType_Riscv_64		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_PPC32	NK_ArchitectureType_Ppc_32		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_PPC64	NK_ArchitectureType_Ppc_64		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_WASM	NK_ArchitectureType_WASM		
+NKCore	enumerator	nkentseu::platform::NkArchitectureType::NK_ARM9	NK_ArchitectureType_ARM9		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_NONE	NK_DisplayType_None		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_WIN32	NK_DisplayType_Win_32		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_COCOA	NK_DisplayType_Cocoa		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_ANDROID	NK_DisplayType_Android		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_HARMONY_OS	NK_DisplayType_Harmony_OS		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_WAYLAND	NK_DisplayType_Wayland		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_XCB	NK_DisplayType_XCB		
+NKCore	enumerator	nkentseu::platform::NkDisplayType::NK_XLIB	NK_DisplayType_Xlib		
+NKCore	enumerator	nkentseu::platform::NkGraphicsAPI::NK_NONE	NK_GraphicsAPI_None		
+NKCore	enumerator	nkentseu::platform::NkGraphicsAPI::NK_VULKAN	NK_GraphicsAPI_Vulkan		
+NKCore	enumerator	nkentseu::platform::NkGraphicsAPI::NK_METAL	NK_GraphicsAPI_Metal		
+NKCore	enumerator	nkentseu::platform::NkGraphicsAPI::NK_OPENGL	NK_GraphicsAPI_OpenGL		
+NKCore	enumerator	nkentseu::platform::NkGraphicsAPI::NK_DIRECTX	NK_GraphicsAPI_Directx		
+NKCore	enumerator	nkentseu::platform::NkGraphicsAPI::NK_SOFTWARE	NK_GraphicsAPI_Software		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_UNKNOWN	NK_PlatformType_Unknown		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_WINDOWS	NK_PlatformType_Windows		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_LINUX	NK_PlatformType_Linux		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_BSD	NK_PlatformType_Bsd		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_MACOS	NK_PlatformType_macOS		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_IOS	NK_PlatformType_iOS		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_ANDROID	NK_PlatformType_Android		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_HARMONYOS	NK_PlatformType_Harmonyos		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_NINTENDO_SWITCH	NK_PlatformType_Nintendo_Switch		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_NINTENDO_DS	NK_PlatformType_Nintendo_Ds		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_PSP	NK_PlatformType_Psp		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_EMSCRIPTEN	NK_PlatformType_Emscripten		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_WSL	NK_PlatformType_Wsl		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_WATCHOS	NK_PlatformType_watchOS		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_TVOS	NK_PlatformType_tvOS		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_FREEBSD	NK_PlatformType_Freebsd		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_NETBSD	NK_PlatformType_Netbsd		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_OPENBSD	NK_PlatformType_Openbsd		
+NKCore	enumerator	nkentseu::platform::NkPlatformType::NK_DRAGONFLYBSD	NK_PlatformType_Dragonflybsd		
+NKCore	enumerator	nkentseu::Byte::Value::_0	NK_Byte_0		
+NKCore	enumerator	nkentseu::Byte::Value::_1	NK_Byte_1		
+NKCore	enumerator	nkentseu::Byte::Value::_2	NK_Byte_2		
+NKCore	enumerator	nkentseu::Byte::Value::_3	NK_Byte_3		
+NKCore	enumerator	nkentseu::Byte::Value::_4	NK_Byte_4		
+NKCore	enumerator	nkentseu::Byte::Value::_5	NK_Byte_5		
+NKCore	enumerator	nkentseu::Byte::Value::_6	NK_Byte_6		
+NKCore	enumerator	nkentseu::Byte::Value::_7	NK_Byte_7		
+NKCore	enumerator	nkentseu::Byte::Value::_8	NK_Byte_8		
+NKCore	enumerator	nkentseu::Byte::Value::_9	NK_Byte_9		
+NKCore	enumerator	nkentseu::Byte::Value::_a	NK_Byte_A		
+NKCore	enumerator	nkentseu::Byte::Value::_b	NK_Byte_B		
+NKCore	enumerator	nkentseu::Byte::Value::_c	NK_Byte_C		
+NKCore	enumerator	nkentseu::Byte::Value::_d	NK_Byte_D		
+NKCore	enumerator	nkentseu::Byte::Value::_e	NK_Byte_E		
+NKCore	enumerator	nkentseu::Byte::Value::_f	NK_Byte_F		
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::None	NK_ArgLen_None	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::HH	NK_ArgLen_Hh	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::H	NK_ArgLen_H	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::L	NK_ArgLen_L	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::LL	NK_ArgLen_Ll	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::J	NK_ArgLen_J	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::Z	NK_ArgLen_Z	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::T	NK_ArgLen_T	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::NkArgLen::LD	NK_ArgLen_Ld	kernel/foundation/nkcore/src/nkcore/text/nksnprintf.cpp	

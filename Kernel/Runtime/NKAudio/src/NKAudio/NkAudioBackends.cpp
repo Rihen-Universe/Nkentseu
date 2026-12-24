@@ -2,7 +2,7 @@
 // FICHIER: NKAudio/src/NKAudio/NkAudioBackends.cpp
 // DESCRIPTION: Implémentation du NullBackend + stubs des backends natifs
 //              + enregistrement automatique dans la factory
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // NOTES: Le NullBackend est entièrement fonctionnel (thread de tick simulé).
@@ -48,7 +48,7 @@ namespace nkentseu {
 		// NULL BACKEND — IMPLÉMENTATION COMPLÈTE
 		// ====================================================================
 
-		struct NullAudioBackend::ThreadHandle {
+		struct NkNullAudioBackend::ThreadHandle {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				HANDLE handle = nullptr;
 #else
@@ -57,8 +57,8 @@ namespace nkentseu {
 #endif
 		};
 
-		void NullAudioBackend::ThreadFunc(void *userData) {
-			NullAudioBackend *self = (NullAudioBackend *)userData;
+		void NkNullAudioBackend::ThreadFunc(void *userData) {
+			NkNullAudioBackend *self = (NkNullAudioBackend *)userData;
 			if (!self || !self->mBuffer)
 				return;
 
@@ -81,14 +81,14 @@ namespace nkentseu {
 			}
 		}
 
-		NullAudioBackend::NullAudioBackend() = default;
+		NkNullAudioBackend::NkNullAudioBackend() = default;
 
-		NullAudioBackend::~NullAudioBackend() {
+		NkNullAudioBackend::~NkNullAudioBackend() {
 			if (mRunning)
 				Shutdown();
 		}
 
-		bool NullAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
+		bool NkNullAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
 			mSampleRate = sampleRate;
 			mChannels = channels;
 			mBufferSize = bufferSize;
@@ -101,7 +101,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void NullAudioBackend::Shutdown() {
+		void NkNullAudioBackend::Shutdown() {
 			Stop();
 			if (mBuffer) {
 				memory::NkFree(mBuffer);
@@ -111,11 +111,11 @@ namespace nkentseu {
 			mThread = nullptr;
 		}
 
-		void NullAudioBackend::SetCallback(AudioCallback callback) {
+		void NkNullAudioBackend::SetCallback(AudioCallback callback) {
 			mCallback = callback;
 		}
 
-		void NullAudioBackend::Start() {
+		void NkNullAudioBackend::Start() {
 			if (mRunning || !mThread)
 				return;
 			mRunning = true;
@@ -141,7 +141,7 @@ namespace nkentseu {
 #endif
 		}
 
-		void NullAudioBackend::Stop() {
+		void NkNullAudioBackend::Stop() {
 			if (!mRunning)
 				return;
 			mRunning = false;
@@ -162,11 +162,11 @@ namespace nkentseu {
 			}
 		}
 
-		void NullAudioBackend::Pause() {
+		void NkNullAudioBackend::Pause() {
 			mPaused = true;
 		}
 
-		void NullAudioBackend::Resume() {
+		void NkNullAudioBackend::Resume() {
 			mPaused = false;
 		}
 
@@ -190,7 +190,7 @@ namespace nkentseu {
 #include <functiondiscoverykeys_devpkey.h>
 #include <avrt.h>
 
-		struct WasapiAudioBackend::WasapiImpl {
+		struct NkWasapiAudioBackend::WasapiImpl {
 				IMMDeviceEnumerator *enumerator = nullptr;
 				IMMDevice *device = nullptr;
 				IAudioClient *client = nullptr;
@@ -201,10 +201,10 @@ namespace nkentseu {
 				bool coInitialized = false;
 		};
 
-		WasapiAudioBackend::WasapiAudioBackend() : mImpl(memory::NkGetDefaultAllocator().New<WasapiImpl>()) {
+		NkWasapiAudioBackend::NkWasapiAudioBackend() : mImpl(memory::NkGetDefaultAllocator().New<WasapiImpl>()) {
 		}
 
-		WasapiAudioBackend::~WasapiAudioBackend() {
+		NkWasapiAudioBackend::~NkWasapiAudioBackend() {
 			if (mRunning)
 				Shutdown();
 			memory::NkGetDefaultAllocator().Delete(mImpl);
@@ -213,10 +213,10 @@ namespace nkentseu {
 		// Thread audio : appelle mCallback chaque fois que le driver signale
 		// qu'il y a de la place dans son buffer (event-driven, latence min).
 		static DWORD WINAPI WasapiThreadProc(LPVOID userData) {
-			WasapiAudioBackend *self = (WasapiAudioBackend *)userData;
+			NkWasapiAudioBackend *self = (NkWasapiAudioBackend *)userData;
 			if (!self)
 				return 0;
-			WasapiAudioBackend::WasapiImpl *impl = self->GetImpl();
+			NkWasapiAudioBackend::WasapiImpl *impl = self->GetImpl();
 
 			// Hint MMCSS : tag ce thread comme Audio Pro (prio realtime).
 			DWORD taskIndex = 0;
@@ -265,7 +265,7 @@ namespace nkentseu {
 			return 0;
 		}
 
-		bool WasapiAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
+		bool NkWasapiAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
 			mSampleRate = sampleRate;
 			mChannels = channels;
 			mBufferSize = bufferSize;
@@ -371,7 +371,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void WasapiAudioBackend::Shutdown() {
+		void NkWasapiAudioBackend::Shutdown() {
 			Stop();
 			if (mImpl->renderer) {
 				mImpl->renderer->Release();
@@ -400,11 +400,11 @@ namespace nkentseu {
 			mRunning = false;
 		}
 
-		void WasapiAudioBackend::SetCallback(AudioCallback cb) {
+		void NkWasapiAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void WasapiAudioBackend::Start() {
+		void NkWasapiAudioBackend::Start() {
 			if (mRunning)
 				return;
 			if (!mImpl->client)
@@ -420,7 +420,7 @@ namespace nkentseu {
 			mImpl->thread = CreateThread(nullptr, 0, WasapiThreadProc, this, 0, nullptr);
 		}
 
-		void WasapiAudioBackend::Stop() {
+		void NkWasapiAudioBackend::Stop() {
 			if (!mRunning)
 				return;
 			mRunning = false;
@@ -436,20 +436,20 @@ namespace nkentseu {
 				mImpl->client->Stop();
 		}
 
-		void WasapiAudioBackend::Pause() {
+		void NkWasapiAudioBackend::Pause() {
 			mPaused = true;
 		}
 
-		void WasapiAudioBackend::Resume() {
+		void NkWasapiAudioBackend::Resume() {
 			mPaused = false;
 		}
 
 		// ── DirectSound ──────────────────────────────────────────────────────
 
-		struct DirectSoundAudioBackend::DsImpl { /* IDirectSound8* ds = nullptr; ... */
+		struct NkDirectSoundAudioBackend::DsImpl { /* IDirectSound8* ds = nullptr; ... */
 		};
 
-		bool DirectSoundAudioBackend::Initialize(int32 sr, int32 ch, int32 buf) {
+		bool NkDirectSoundAudioBackend::Initialize(int32 sr, int32 ch, int32 buf) {
 			mSampleRate = sr;
 			mChannels = ch;
 			mBufferSize = buf;
@@ -458,28 +458,28 @@ namespace nkentseu {
 			return true;
 		}
 
-		void DirectSoundAudioBackend::Shutdown() {
+		void NkDirectSoundAudioBackend::Shutdown() {
 			memory::NkGetDefaultAllocator().Delete(mImpl);
 			mImpl = nullptr;
 			mRunning = false;
 		}
 
-		void DirectSoundAudioBackend::SetCallback(AudioCallback cb) {
+		void NkDirectSoundAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void DirectSoundAudioBackend::Start() {
+		void NkDirectSoundAudioBackend::Start() {
 			mRunning = true;
 		}
 
-		void DirectSoundAudioBackend::Stop() {
+		void NkDirectSoundAudioBackend::Stop() {
 			mRunning = false;
 		}
 
-		void DirectSoundAudioBackend::Pause() {
+		void NkDirectSoundAudioBackend::Pause() {
 		}
 
-		void DirectSoundAudioBackend::Resume() {
+		void NkDirectSoundAudioBackend::Resume() {
 		}
 
 #endif // NKENTSEU_PLATFORM_WINDOWS
@@ -491,14 +491,14 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 		// (AudioToolbox est inclus au scope global en haut du fichier.)
 
-		struct CoreAudioBackend::CoreAudioImpl {
+		struct NkCoreAudioBackend::CoreAudioImpl {
 				AudioUnit outputUnit = nullptr;
 		};
 
-		CoreAudioBackend::CoreAudioBackend() : mImpl(memory::NkGetDefaultAllocator().New<CoreAudioImpl>()) {
+		NkCoreAudioBackend::NkCoreAudioBackend() : mImpl(memory::NkGetDefaultAllocator().New<CoreAudioImpl>()) {
 		}
 
-		CoreAudioBackend::~CoreAudioBackend() {
+		NkCoreAudioBackend::~NkCoreAudioBackend() {
 			if (mRunning)
 				Shutdown();
 			memory::NkGetDefaultAllocator().Delete(mImpl);
@@ -510,7 +510,7 @@ namespace nkentseu {
 		static OSStatus CoreAudioRenderCallback(void *refCon, AudioUnitRenderActionFlags * /*flags*/,
 												const AudioTimeStamp * /*ts*/, UInt32 /*busNum*/, UInt32 inNumberFrames,
 												AudioBufferList *ioData) {
-			CoreAudioBackend *self = (CoreAudioBackend *)refCon;
+			NkCoreAudioBackend *self = (NkCoreAudioBackend *)refCon;
 			if (!self || !ioData || ioData->mNumberBuffers == 0)
 				return noErr;
 			float *out = (float *)ioData->mBuffers[0].mData;
@@ -529,7 +529,7 @@ namespace nkentseu {
 			return noErr;
 		}
 
-		bool CoreAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
+		bool NkCoreAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
 			mSampleRate = sampleRate;
 			mChannels = channels;
 			mBufferSize = bufferSize;
@@ -577,7 +577,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void CoreAudioBackend::Shutdown() {
+		void NkCoreAudioBackend::Shutdown() {
 			Stop();
 			if (mImpl && mImpl->outputUnit) {
 				AudioUnitUninitialize(mImpl->outputUnit);
@@ -587,11 +587,11 @@ namespace nkentseu {
 			mRunning = false;
 		}
 
-		void CoreAudioBackend::SetCallback(AudioCallback cb) {
+		void NkCoreAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void CoreAudioBackend::Start() {
+		void NkCoreAudioBackend::Start() {
 			if (!mImpl || !mImpl->outputUnit)
 				return;
 			mRunning = true;
@@ -599,19 +599,19 @@ namespace nkentseu {
 			AudioOutputUnitStart(mImpl->outputUnit);
 		}
 
-		void CoreAudioBackend::Stop() {
+		void NkCoreAudioBackend::Stop() {
 			mRunning = false;
 			if (mImpl && mImpl->outputUnit)
 				AudioOutputUnitStop(mImpl->outputUnit);
 		}
 
-		void CoreAudioBackend::Pause() {
+		void NkCoreAudioBackend::Pause() {
 			mPaused = true;
 			if (mImpl && mImpl->outputUnit)
 				AudioOutputUnitStop(mImpl->outputUnit);
 		}
 
-		void CoreAudioBackend::Resume() {
+		void NkCoreAudioBackend::Resume() {
 			mPaused = false;
 			if (mImpl && mImpl->outputUnit)
 				AudioOutputUnitStart(mImpl->outputUnit);
@@ -630,13 +630,13 @@ namespace nkentseu {
 
 #include <alsa/asoundlib.h>
 
-		struct AlsaAudioBackend::ThreadHandle {
+		struct NkAlsaAudioBackend::ThreadHandle {
 				pthread_t thread = 0;
 				bool valid = false;
 		};
 
-		void AlsaAudioBackend::ThreadFunc(void *userData) {
-			AlsaAudioBackend *self = (AlsaAudioBackend *)userData;
+		void NkAlsaAudioBackend::ThreadFunc(void *userData) {
+			NkAlsaAudioBackend *self = (NkAlsaAudioBackend *)userData;
 			if (!self || !self->mPcm || !self->mBuffer)
 				return;
 			snd_pcm_t *pcm = (snd_pcm_t *)self->mPcm;
@@ -660,14 +660,14 @@ namespace nkentseu {
 			}
 		}
 
-		AlsaAudioBackend::AlsaAudioBackend() = default;
+		NkAlsaAudioBackend::NkAlsaAudioBackend() = default;
 
-		AlsaAudioBackend::~AlsaAudioBackend() {
+		NkAlsaAudioBackend::~NkAlsaAudioBackend() {
 			if (mRunning)
 				Shutdown();
 		}
 
-		bool AlsaAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
+		bool NkAlsaAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
 			mSampleRate = sampleRate;
 			mChannels = channels;
 			mBufferSize = bufferSize;
@@ -705,7 +705,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void AlsaAudioBackend::Shutdown() {
+		void NkAlsaAudioBackend::Shutdown() {
 			Stop();
 			if (mPcm) {
 				snd_pcm_drop((snd_pcm_t *)mPcm);
@@ -720,11 +720,11 @@ namespace nkentseu {
 			mThread = nullptr;
 		}
 
-		void AlsaAudioBackend::SetCallback(AudioCallback cb) {
+		void NkAlsaAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void AlsaAudioBackend::Start() {
+		void NkAlsaAudioBackend::Start() {
 			if (mRunning || !mThread)
 				return;
 			mRunning = true;
@@ -739,7 +739,7 @@ namespace nkentseu {
 			mThread->valid = true;
 		}
 
-		void AlsaAudioBackend::Stop() {
+		void NkAlsaAudioBackend::Stop() {
 			if (!mRunning)
 				return;
 			mRunning = false;
@@ -749,11 +749,11 @@ namespace nkentseu {
 			}
 		}
 
-		void AlsaAudioBackend::Pause() {
+		void NkAlsaAudioBackend::Pause() {
 			mPaused = true;
 		}
 
-		void AlsaAudioBackend::Resume() {
+		void NkAlsaAudioBackend::Resume() {
 			mPaused = false;
 		}
 
@@ -765,7 +765,7 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
 
-		struct OHAudioBackend::OHImpl {
+		struct NkOHAudioBackend::OHImpl {
 				OH_AudioStreamBuilder *builder = nullptr;
 				OH_AudioRenderer *renderer = nullptr;
 		};
@@ -783,7 +783,7 @@ namespace nkentseu {
 		// depreciation est de tete d'API seulement : l'ABI reste exportee.
 		static int32_t OHAudioWriteData(OH_AudioRenderer * /*renderer*/, void *userData, void *audioData,
 										int32_t audioDataSize) {
-			OHAudioBackend *self = (OHAudioBackend *)userData;
+			NkOHAudioBackend *self = (NkOHAudioBackend *)userData;
 			if (!self) {
 				memset(audioData, 0, (usize)audioDataSize);
 				return 0;
@@ -829,7 +829,7 @@ namespace nkentseu {
 			return 0;
 		}
 
-		float32 *OHAudioBackend::EnsureScratch(int32 floatCount) noexcept {
+		float32 *NkOHAudioBackend::EnsureScratch(int32 floatCount) noexcept {
 			if (floatCount <= 0)
 				return nullptr;
 			if (mScratch && mScratchFloats >= floatCount)
@@ -845,7 +845,7 @@ namespace nkentseu {
 
 		// Construit builder + renderer dans le format demande. En cas d'echec,
 		// ne laisse rien derriere. Remplit mImpl en cas de succes.
-		bool OHAudioBackend::_CreateStream(bool useS16) {
+		bool NkOHAudioBackend::_CreateStream(bool useS16) {
 			OH_AudioStreamBuilder *b = nullptr;
 			if (OH_AudioStreamBuilder_Create(&b, AUDIOSTREAM_TYPE_RENDERER) != AUDIOSTREAM_SUCCESS || !b) {
 				logger.Error("[OHAudio] OH_AudioStreamBuilder_Create FAILED");
@@ -874,7 +874,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool OHAudioBackend::Initialize(int32 sr, int32 ch, int32 buf) {
+		bool NkOHAudioBackend::Initialize(int32 sr, int32 ch, int32 buf) {
 			mSampleRate = sr;
 			mChannels = ch;
 			mBufferSize = buf;
@@ -904,7 +904,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void OHAudioBackend::Shutdown() {
+		void NkOHAudioBackend::Shutdown() {
 			Stop();
 			if (mImpl) {
 				if (mImpl->renderer) {
@@ -925,11 +925,11 @@ namespace nkentseu {
 			}
 		}
 
-		void OHAudioBackend::SetCallback(AudioCallback cb) {
+		void NkOHAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void OHAudioBackend::Start() {
+		void NkOHAudioBackend::Start() {
 			if (!mImpl || !mImpl->renderer)
 				return;
 			mRunning = true;
@@ -937,19 +937,19 @@ namespace nkentseu {
 			OH_AudioRenderer_Start(mImpl->renderer);
 		}
 
-		void OHAudioBackend::Stop() {
+		void NkOHAudioBackend::Stop() {
 			mRunning = false;
 			if (mImpl && mImpl->renderer)
 				OH_AudioRenderer_Stop(mImpl->renderer);
 		}
 
-		void OHAudioBackend::Pause() {
+		void NkOHAudioBackend::Pause() {
 			mPaused = true;
 			if (mImpl && mImpl->renderer)
 				OH_AudioRenderer_Pause(mImpl->renderer);
 		}
 
-		void OHAudioBackend::Resume() {
+		void NkOHAudioBackend::Resume() {
 			mPaused = false;
 			if (mImpl && mImpl->renderer)
 				OH_AudioRenderer_Start(mImpl->renderer);
@@ -965,7 +965,7 @@ namespace nkentseu {
 
 		// AAudio est dispo Android 26+. Pong cible minSdk 24 (compat large) -> on
 		// charge libaaudio.so via dlopen/dlsym au runtime. Sur 24-25 : Initialize
-		// retourne false, AudioEngine fallback sur Null backend (silencieux).
+		// retourne false, NkAudioEngine fallback sur Null backend (silencieux).
 
 #include <dlfcn.h>
 #include <android/api-level.h>
@@ -1172,7 +1172,7 @@ namespace nkentseu {
 #include <SLES/OpenSLES.h>
 #include <SLES/OpenSLES_Android.h>
 
-		struct OpenSLESAudioBackend::SLImpl {
+		struct NkOpenSLESAudioBackend::SLImpl {
 				SLObjectItf engineObj = nullptr;
 				SLEngineItf engine = nullptr;
 				SLObjectItf outputMix = nullptr;
@@ -1194,10 +1194,10 @@ namespace nkentseu {
 		// buffer. On genere le suivant via mCallback (float32) puis on le
 		// convertit en int16 et on l'enqueue.
 		static void OpenSLBufferCallback(SLAndroidSimpleBufferQueueItf bq, void *context) {
-			OpenSLESAudioBackend *self = (OpenSLESAudioBackend *)context;
+			NkOpenSLESAudioBackend *self = (NkOpenSLESAudioBackend *)context;
 			if (!self || !self->IsRunning())
 				return;
-			OpenSLESAudioBackend::SLImpl *impl = self->GetImpl();
+			NkOpenSLESAudioBackend::SLImpl *impl = self->GetImpl();
 			if (!impl || !impl->floatBuf)
 				return;
 
@@ -1227,14 +1227,14 @@ namespace nkentseu {
 			(*bq)->Enqueue(bq, out, (SLuint32)(sampleCount * sizeof(int16_t)));
 		}
 
-		OpenSLESAudioBackend::OpenSLESAudioBackend() = default;
+		NkOpenSLESAudioBackend::NkOpenSLESAudioBackend() = default;
 
-		OpenSLESAudioBackend::~OpenSLESAudioBackend() {
+		NkOpenSLESAudioBackend::~NkOpenSLESAudioBackend() {
 			if (mRunning)
 				Shutdown();
 		}
 
-		bool OpenSLESAudioBackend::Initialize(int32 sr, int32 ch, int32 buf) {
+		bool NkOpenSLESAudioBackend::Initialize(int32 sr, int32 ch, int32 buf) {
 			mSampleRate = sr;
 			mChannels = ch;
 			mBufferSize = buf;
@@ -1346,7 +1346,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void OpenSLESAudioBackend::Shutdown() {
+		void NkOpenSLESAudioBackend::Shutdown() {
 			Stop();
 			if (mImpl) {
 				if (mImpl->playerObj) {
@@ -1378,11 +1378,11 @@ namespace nkentseu {
 			}
 		}
 
-		void OpenSLESAudioBackend::SetCallback(AudioCallback cb) {
+		void NkOpenSLESAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void OpenSLESAudioBackend::Start() {
+		void NkOpenSLESAudioBackend::Start() {
 			if (!mImpl || !mImpl->player || !mImpl->queue)
 				return;
 			mRunning = true;
@@ -1395,7 +1395,7 @@ namespace nkentseu {
 			(*mImpl->player)->SetPlayState(mImpl->player, SL_PLAYSTATE_PLAYING);
 		}
 
-		void OpenSLESAudioBackend::Stop() {
+		void NkOpenSLESAudioBackend::Stop() {
 			mRunning = false;
 			if (mImpl && mImpl->player) {
 				(*mImpl->player)->SetPlayState(mImpl->player, SL_PLAYSTATE_STOPPED);
@@ -1405,13 +1405,13 @@ namespace nkentseu {
 			}
 		}
 
-		void OpenSLESAudioBackend::Pause() {
+		void NkOpenSLESAudioBackend::Pause() {
 			mPaused = true;
 			if (mImpl && mImpl->player)
 				(*mImpl->player)->SetPlayState(mImpl->player, SL_PLAYSTATE_PAUSED);
 		}
 
-		void OpenSLESAudioBackend::Resume() {
+		void NkOpenSLESAudioBackend::Resume() {
 			mPaused = false;
 			if (mImpl && mImpl->player)
 				(*mImpl->player)->SetPlayState(mImpl->player, SL_PLAYSTATE_PLAYING);
@@ -1440,7 +1440,7 @@ namespace nkentseu {
 #include <emscripten/em_js.h>
 
 		// Backend actif (singleton pour le bridge C/JS).
-		static WebAudioBackend *gWebAudioActive = nullptr;
+		static NkWebAudioBackend *gWebAudioActive = nullptr;
 
 		// Callback C invoque depuis JS (cf EM_JS InitWebAudio). Recoit
 		// frames a generer + buffer ptr ou ecrire (interleaved float32).
@@ -1463,20 +1463,20 @@ namespace nkentseu {
 		// ANCIEN CODE (EM_JS Init/Shutdown/Resume/Suspend, sans ecoute des gestes) : deplace la-bas, sans rien perdre.
 #include "NkWebAudioJs.h"
 
-		WebAudioBackend::WebAudioBackend() = default;
+		NkWebAudioBackend::NkWebAudioBackend() = default;
 
-		WebAudioBackend::~WebAudioBackend() {
+		NkWebAudioBackend::~NkWebAudioBackend() {
 			if (mRunning)
 				Shutdown();
 		}
 
-		bool WebAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
+		bool NkWebAudioBackend::Initialize(int32 sampleRate, int32 channels, int32 bufferSize) {
 			mSampleRate = sampleRate;
 			mChannels = channels;
 			mBufferSize = bufferSize;
 			// Initialise le contexte audio cote JS et recupere le sample rate
 			// reel (le navigateur peut ignorer notre request).
-			int actualSR = NkWebAudio_JSInit(sampleRate, channels, bufferSize, NK_WEBAUDIO_DEBLOCAGE);
+			int actualSR = NkWebAudio_JSInit(sampleRate, channels, bufferSize, NK_WEBAUDIO_UNLOCK);
 			if (actualSR == 0)
 				return false;
 			mSampleRate = actualSR;
@@ -1484,34 +1484,34 @@ namespace nkentseu {
 			return true;
 		}
 
-		void WebAudioBackend::Shutdown() {
+		void NkWebAudioBackend::Shutdown() {
 			if (gWebAudioActive == this)
 				gWebAudioActive = nullptr;
 			NkWebAudio_JSShutdown();
 			mRunning = false;
 		}
 
-		void WebAudioBackend::SetCallback(AudioCallback cb) {
+		void NkWebAudioBackend::SetCallback(AudioCallback cb) {
 			mCallback = cb;
 		}
 
-		void WebAudioBackend::Start() {
+		void NkWebAudioBackend::Start() {
 			mRunning = true;
 			mPaused = false;
 			NkWebAudio_JSResume();
 		}
 
-		void WebAudioBackend::Stop() {
+		void NkWebAudioBackend::Stop() {
 			mRunning = false;
 			NkWebAudio_JSSuspend();
 		}
 
-		void WebAudioBackend::Pause() {
+		void NkWebAudioBackend::Pause() {
 			mPaused = true;
 			NkWebAudio_JSSuspend();
 		}
 
-		void WebAudioBackend::Resume() {
+		void NkWebAudioBackend::Resume() {
 			mPaused = false;
 			NkWebAudio_JSResume();
 		}
@@ -1522,7 +1522,7 @@ namespace nkentseu {
 		// AUTO-ENREGISTREMENT DES BACKENDS DANS LA FACTORY
 		// ============================================================
 
-		// Fonction publique appelee EXPLICITEMENT par AudioEngine::Initialize
+		// Fonction publique appelee EXPLICITEMENT par NkAudioEngine::Initialize
 		// pour garantir que les backends sont enregistres meme en lib statique
 		// (le linker peut stripper les static initializers d'une lib non-utilisee).
 		// Idempotent via un guard local.
@@ -1533,21 +1533,21 @@ namespace nkentseu {
 			sRegistered = true;
 
 			// Null — toujours disponible (fallback).
-			AudioBackendFactory::Register(
-				"Null", []() -> IAudioBackend * { return memory::NkGetDefaultAllocator().New<NullAudioBackend>(); });
+			NkAudioBackendFactory::Register(
+				"Null", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkNullAudioBackend>(); });
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			AudioBackendFactory::Register("WASAPI", []() -> IAudioBackend * {
-				return memory::NkGetDefaultAllocator().New<WasapiAudioBackend>();
+			NkAudioBackendFactory::Register("WASAPI", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkWasapiAudioBackend>();
 			});
-			AudioBackendFactory::Register("DirectSound", []() -> IAudioBackend * {
-				return memory::NkGetDefaultAllocator().New<DirectSoundAudioBackend>();
+			NkAudioBackendFactory::Register("DirectSound", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkDirectSoundAudioBackend>();
 			});
 #endif
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-			AudioBackendFactory::Register("CoreAudio", []() -> IAudioBackend * {
-				return memory::NkGetDefaultAllocator().New<CoreAudioBackend>();
+			NkAudioBackendFactory::Register("CoreAudio", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkCoreAudioBackend>();
 			});
 #endif
 
@@ -1556,30 +1556,30 @@ namespace nkentseu {
 // excluait deja, PAS cet enregistrement : la classe etait donc referencee sans
 // jamais etre compilee. Le lien passait — c'est une bibliotheque partagee — et
 // l'echec n'apparaissait qu'au CHARGEMENT sur l'appareil (« relocating failed:
-// symbol not found ... AlsaAudioBackend »), ou l'application ne demarrait pas
+// symbol not found ... NkAlsaAudioBackend »), ou l'application ne demarrait pas
 // du tout, sans un mot cote applicatif.
 #if defined(NKENTSEU_PLATFORM_LINUX) && !defined(NKENTSEU_PLATFORM_HARMONYOS) && !defined(NKENTSEU_PLATFORM_ANDROID)
-			AudioBackendFactory::Register(
-				"ALSA", []() -> IAudioBackend * { return memory::NkGetDefaultAllocator().New<AlsaAudioBackend>(); });
+			NkAudioBackendFactory::Register(
+				"ALSA", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkAlsaAudioBackend>(); });
 #endif
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
-			AudioBackendFactory::Register(
-				"OHAudio", []() -> IAudioBackend * { return memory::NkGetDefaultAllocator().New<OHAudioBackend>(); });
+			NkAudioBackendFactory::Register(
+				"OHAudio", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkOHAudioBackend>(); });
 #endif
 
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-			AudioBackendFactory::Register(
-				"AAudio", []() -> IAudioBackend * { return memory::NkGetDefaultAllocator().New<AAudioBackend>(); });
+			NkAudioBackendFactory::Register(
+				"AAudio", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<AAudioBackend>(); });
 			// OpenSL ES : fallback Android 24-25 (AAudio requiert 26+).
-			AudioBackendFactory::Register("OpenSLES", []() -> IAudioBackend * {
-				return memory::NkGetDefaultAllocator().New<OpenSLESAudioBackend>();
+			NkAudioBackendFactory::Register("OpenSLES", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkOpenSLESAudioBackend>();
 			});
 #endif
 
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			AudioBackendFactory::Register(
-				"WebAudio", []() -> IAudioBackend * { return memory::NkGetDefaultAllocator().New<WebAudioBackend>(); });
+			NkAudioBackendFactory::Register(
+				"WebAudio", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkWebAudioBackend>(); });
 #endif
 		}
 

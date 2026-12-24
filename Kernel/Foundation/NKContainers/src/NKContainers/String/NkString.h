@@ -71,10 +71,14 @@ namespace nkentseu {
 			// TYPES PUBLICS ET CONSTANTES
 			// =================================================================
 		public:
-			/// Type des éléments stockés (caractères)
+			/**
+			 * @brief Type des éléments stockés (caractères)
+			 */
 			using ValueType = char;
 
-			/// Type utilisé pour les tailles, indices et capacités
+			/**
+			 * @brief Type utilisé pour les tailles, indices et capacités
+			 */
 			using SizeType = usize;
 
 			/// Valeur spéciale représentant "non trouvé" ou position invalide

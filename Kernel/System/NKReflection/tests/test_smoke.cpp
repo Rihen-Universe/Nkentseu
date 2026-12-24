@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -14,8 +15,8 @@ TEST_CASE(NKReflectionSmoke, TypeCategoryBasics) {
 	const NkType &ti = NkTypeOf<nkentseu::nk_int32>();
 	const NkType &tf = NkTypeOf<nkentseu::nk_float32>();
 
-	ASSERT_EQUAL(NkTypeCategory::NK_INT32, ti.GetCategory());
-	ASSERT_EQUAL(NkTypeCategory::NK_FLOAT32, tf.GetCategory());
+	ASSERT_EQUAL(NkTypeCategory::NK_TypeCategory_Int_32, ti.GetCategory());
+	ASSERT_EQUAL(NkTypeCategory::NK_TypeCategory_Float_32, tf.GetCategory());
 	ASSERT_TRUE(ti.GetSize() == sizeof(nkentseu::nk_int32));
 }
 
@@ -32,7 +33,7 @@ TEST_CASE(NKReflectionSmoke, RegistryTypeAccessor) {
 TEST_CASE(NKReflectionSmoke, VariantPrimitiveRoundTrip) {
 	NkReflectVariant vi = NkReflectVariant::From<nkentseu::nk_int32>(42);
 	ASSERT_TRUE(vi.IsValid());
-	ASSERT_EQUAL(NkTypeCategory::NK_INT32, vi.GetCategory());
+	ASSERT_EQUAL(NkTypeCategory::NK_TypeCategory_Int_32, vi.GetCategory());
 
 	nkentseu::nk_int32 out = 0;
 	ASSERT_TRUE(vi.Get<nkentseu::nk_int32>(out));
@@ -51,7 +52,7 @@ TEST_CASE(NKReflectionSmoke, VariantFloatAndString) {
 	nkentseu::NkString hello("hello");
 	NkReflectVariant vs = NkReflectVariant::From<nkentseu::NkString>(hello);
 	ASSERT_TRUE(vs.IsValid());
-	ASSERT_EQUAL(NkTypeCategory::NK_STRING, vs.GetCategory());
+	ASSERT_EQUAL(NkTypeCategory::NK_TypeCategory_String, vs.GetCategory());
 
 	nkentseu::NkString back;
 	ASSERT_TRUE(vs.Get<nkentseu::NkString>(back));
@@ -137,7 +138,7 @@ TEST_CASE(NKReflectionSmoke, GetSetValueGenericRoundTrip) {
 	ASSERT_TRUE(vs.ToFloat64() == 3.5);
 
 	NkReflectVariant vn = nameProp->GetValueGeneric(&m);
-	ASSERT_EQUAL(NkTypeCategory::NK_STRING, vn.GetCategory());
+	ASSERT_EQUAL(NkTypeCategory::NK_TypeCategory_String, vn.GetCategory());
 	ASSERT_TRUE(std::strcmp(vn.ToString().CStr(), "Orc") == 0);
 
 	// SetValueGeneric : ecriture type-erased -> l'instance doit changer.

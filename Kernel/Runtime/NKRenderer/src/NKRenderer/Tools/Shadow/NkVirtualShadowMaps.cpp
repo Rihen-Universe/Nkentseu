@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkVirtualShadowMaps.cpp — implementation (Init + AllocSlots + Upload + Render)
 // =============================================================================

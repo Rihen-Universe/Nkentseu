@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 # gen_spv.sh — Linux/macOS: compile 2D renderer shaders to SPIR-V
 #

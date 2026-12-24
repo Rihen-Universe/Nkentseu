@@ -12,6 +12,10 @@ Pour chaque fichier maison d'un module (C, C++, en-têtes, Python, jenga, script
     `// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen` (`#` en Python, jenga, shell), après
     le BOM, la ligne `#!` et la déclaration d'encodage s'il y en a.
 
+(24/12, « oui » de Rodolf) Chaque bloc de documentation qui porte `@file` porte aussi, juste après
+`@file`, `@author TEUGUIA TADJUIDJE Rodolf Séderis` (une seule fois ; un `@author` déjà là est corrigé,
+pas doublé), pour que le nom paraisse dans la doc générée. C'est EN PLUS de la ligne `// AUTEUR :` en
+tête : un `@author` dans un bloc ne tient plus lieu de ligne d'auteur.
 Jamais dans le code tiers : un fichier sous sdk/, external/, vendor/, third_party/ (et voisins),
 ou dont l'en-tête porte une licence étrangère sans le nom de Rihen, ou dont la ligne d'auteur
 nomme quelqu'un d'autre, reste tel quel. Un fichier qui n'est pas en UTF-8 valide est refusé :
@@ -114,6 +118,50 @@ def is_foreign_header(lines):
     return not any(mark in head for mark in _OWN_MARKS)
 
 
+# Une ligne de bloc qui porte @file (ou \\file), et la balise d'auteur d'un bloc.
+_FILE_TAG = re.compile(r"^(?P<lead>[ \t]*(?:/\*\*|/\*!|\*|///|//!)?[ \t]*)[@\\][Ff]ile\b(?P<gap>[ \t]*)")
+_AUTHOR_TAG = re.compile(r"[@\\][Aa]uthor\b")
+
+
+def file_block_tag(lines):
+    """
+    @brief Où poser la balise @author du bloc @file, s'il en manque une.
+    @param lines Les lignes du fichier (fins de ligne comprises), sans le BOM.
+    @return Tuple (indice de la ligne à insérer, texte sans fin de ligne), ou None si le fichier n'a pas
+            de bloc @file, si ce bloc a déjà sa balise, ou si le bloc tient sur une ligne.
+    """
+    for index, line in enumerate(lines[:_HEAD_LINES]):
+        raw = line.rstrip("\r\n")
+        match = _FILE_TAG.match(raw)
+        if match is None:
+            continue
+        if "*/" in raw[match.end():]:
+            return None  # bloc d'une ligne (/** @file x */) : pas de place pour une balise
+        if raw.lstrip().startswith(("///", "//!")):
+            start = index
+            while start > 0 and lines[start - 1].lstrip().startswith(("///", "//!")):
+                start -= 1
+            end = index
+            while end + 1 < len(lines) and lines[end + 1].lstrip().startswith(("///", "//!")):
+                end += 1
+        else:
+            start = index
+            while start > 0 and "/*" not in lines[start]:
+                start -= 1
+            end = index
+            while end < len(lines) - 1 and "*/" not in lines[end]:
+                end += 1
+        if any(_AUTHOR_TAG.search(lines[position]) for position in range(start, end + 1)):
+            return None
+        lead = match.group("lead")
+        opening = lead.strip()
+        if opening in ("/**", "/*!"):
+            lead = lead.replace(opening, " *", 1)  # /** @file x : la balise va sur une ligne « * »
+        width = len("@file") + len(match.group("gap"))
+        return index + 1, f"{lead}@author{' ' * max(1, width - len('@author'))}{OWN_NAME}"
+    return None
+
+
 def process(text, prefix):
     """
     @brief Calcule le nouveau contenu d'un fichier maison.
@@ -131,6 +179,7 @@ def process(text, prefix):
 
     changed = False
     found = False
+    head_line = False
     for index, line in enumerate(head):
         match = _AUTHOR_LINE.match(line)
         if match is None:
@@ -142,6 +191,9 @@ def process(text, prefix):
         if not match.group("mark") and not any(mark in name.lower() for mark in _OWN_MARKS + ("nkentseu",)):
             continue  # hors commentaire, et rien de Rihen : ce n'est pas une ligne d'auteur
         found = True
+        mark = (match.group("mark") or "").strip()
+        if not label.startswith("@") or mark in ("//", "#"):
+            head_line = True  # une ligne d'auteur à part (pas une balise d'un bloc de documentation)
         normalized = normalize_name(name)
         if normalized is None:
             return text, "tiers"  # l'auteur est quelqu'un d'autre
@@ -151,11 +203,20 @@ def process(text, prefix):
             lines[index] = line[:start] + normalized + line[match.end("name"):] + ending
             changed = True
 
-    if found:
+    eol = "\r\n" if "\r\n" in body[:4096] else "\n"
+    completed = False
+    if prefix == "//":
+        tag = file_block_tag(lines)
+        if tag is not None:
+            lines[tag[0]:tag[0]] = [tag[1] + eol]
+            completed = True
+
+    if found and head_line:
+        if completed:
+            return bom + "".join(lines), "complété"
         return (bom + "".join(lines), "normalisé") if changed else (text, "bon")
 
-    # Aucune ligne d'auteur : la ligne neuve, en tête (après #! et l'encodage en Python).
-    eol = "\r\n" if "\r\n" in body[:4096] else "\n"
+    # Aucune ligne d'auteur à part : la ligne neuve, en tête (après #! et l'encodage en Python).
     position = 0
     if prefix == "#":
         while position < min(2, len(lines)) and (

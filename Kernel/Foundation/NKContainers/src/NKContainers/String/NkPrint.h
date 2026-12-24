@@ -22,22 +22,38 @@
 
 namespace nkentseu {
 
-	/** @brief Formate (voir NkFormat) et écrit sur la sortie standard, sans retour à la ligne */
+	/**
+	 * @brief Formate (voir NkFormat) et écrit sur la sortie standard, sans retour à la ligne
+	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
+	 */
 	template <typename... Args> void NkPrint(NkStringView fmt, const Args &...args) {
 		std::fputs(NkFormat(fmt, args...).Data(), stdout);
 	}
 
-	/** @brief Formate et écrit sur la sortie standard, suivi d'un retour à la ligne */
+	/**
+	 * @brief Formate et écrit sur la sortie standard, suivi d'un retour à la ligne
+	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
+	 */
 	template <typename... Args> void NkPrintln(NkStringView fmt, const Args &...args) {
 		std::puts(NkFormat(fmt, args...).Data());
 	}
 
-	/** @brief Formate et écrit sur la sortie d'erreur, sans retour à la ligne */
+	/**
+	 * @brief Formate et écrit sur la sortie d'erreur, sans retour à la ligne
+	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
+	 */
 	template <typename... Args> void NkEPrint(NkStringView fmt, const Args &...args) {
 		std::fputs(NkFormat(fmt, args...).Data(), stderr);
 	}
 
-	/** @brief Formate et écrit sur la sortie d'erreur, suivi d'un retour à la ligne */
+	/**
+	 * @brief Formate et écrit sur la sortie d'erreur, suivi d'un retour à la ligne
+	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
+	 */
 	template <typename... Args> void NkEPrintln(NkStringView fmt, const Args &...args) {
 		std::fputs((NkFormat(fmt, args...) + "\n").Data(), stderr);
 	}

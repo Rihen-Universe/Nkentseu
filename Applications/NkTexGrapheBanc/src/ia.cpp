@@ -14,12 +14,12 @@
 
 #include "ia.h"
 
-#include "NKConverse/NkConverseFournisseurs.h"
+#include "NKConverse/NkConverseProviders.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;
@@ -33,22 +33,22 @@ namespace {
 	}
 
 	// ── LE TRANSPORT ─────────────────────────────────────────────────────────
-	bool Demander(const char *modele, const NkTexIASession &s, NkString &reponse, uint64 &ms, NkString &jetons) {
-		converse::NkReglagesFournisseur r;
-		r.genre = converse::NkGenreFournisseur::NK_OLLAMA;
-		r.modele = NkString(modele);
+	bool Demander(const char *modele, const NkTexAISession &s, NkString &reponse, uint64 &ms, NkString &jetons) {
+		converse::NkProviderSettings r;
+		r.kind = converse::NkProviderKind::NK_ProviderKind_Ollama;
+		r.model = NkString(modele);
 		r.temperature = 0.f; // la meme demande rend la meme reponse : une mesure, pas un tirage
-		r.contexte = 8192;
-		r.sortieMax = 260; // une dizaine de commandes ; un petit modele qui boucle ne tient pas la file deux minutes
-		converse::NkRequeteIA q;
+		r.context = 8192;
+		r.maxOutput = 260; // une dizaine de commandes ; un petit modele qui boucle ne tient pas la file deux minutes
+		converse::NkAIRequest q;
 		for (usize i = 0; i < s.Messages().Size(); ++i) {
-			converse::NkMessageIA m;
-			const NkTexIARole role = s.Messages()[i].role;
-			m.role = role == NkTexIARole::NK_SYSTEME ? converse::NkRoleIA::NK_SYSTEME : role == NkTexIARole::NK_ASSISTANT ? converse::NkRoleIA::NK_ASSISTANT : converse::NkRoleIA::NK_UTILISATEUR;
-			m.texte = s.Messages()[i].texte;
+			converse::NkAIMessage m;
+			const NkTexAIRole role = s.Messages()[i].role;
+			m.role = role == NkTexAIRole::NK_TexAIRole_System ? converse::NkAIRole::NK_AIRole_System : role == NkTexAIRole::NK_TexAIRole_Assistant ? converse::NkAIRole::NK_AIRole_Assistant : converse::NkAIRole::NK_AIRole_User;
+			m.text = s.Messages()[i].text;
 			q.messages.PushBack(m);
 		}
-		NkString corps = converse::protocoles::CorpsOllama(r, q, false), avec;
+		NkString corps = converse::protocols::OllamaBody(r, q, false), avec;
 		const char *const OPT = "\"options\":{";
 		const NkString::SizeType ou = corps.Find(OPT, 0);
 		if (ou == NkString::npos)
@@ -64,13 +64,13 @@ namespace {
 		const net::NkHTTPResponse rep = http.Post("http://127.0.0.1:11434/api/chat", avec.CStr());
 		ms = (uint64)rep.timeMs;
 		converse::NkJsonDoc j;
-		if (rep.statusCode != 200u || !j.Lire(rep.body)) {
+		if (rep.statusCode != 200u || !j.Read(rep.body)) {
 			Dire(rep.error.CStr());
 			Dire(rep.body.CStr());
 			return false;
 		}
-		reponse = j.TexteDe(j.Racine(), "message.content");
-		jetons = j.TexteDe(j.Racine(), "prompt_eval_count");
+		reponse = j.TextOf(j.Root(), "message.content");
+		jetons = j.TextOf(j.Root(), "prompt_eval_count");
 		return true;
 	}
 
@@ -84,26 +84,26 @@ namespace {
 	float32 Racine(float32 v) {
 		return math::NkSqrt(v > 0.f ? v : 0.f);
 	}
-	Mesures Mesurer(const NkTexCartes &c) {
+	Mesures Mesurer(const NkTexMaps &c) {
 		Mesures m;
-		const int32 n = c.couleur.w * c.couleur.h;
+		const int32 n = c.color.w * c.color.h;
 		float64 s[3] = {}, l = 0., l2 = 0., g = 0., h = 0., h2 = 0.;
 		NkVector<uint32> cases[3];
 		for (auto &v : cases)
 			v.Resize(1024u, 0u);
 		for (int32 i = 0; i < n; ++i) {
 			for (int32 k = 0; k < 3; ++k) {
-				const float32 v = c.couleur.px[(usize)i * 3 + (usize)k];
+				const float32 v = c.color.px[(usize)i * 3 + (usize)k];
 				s[k] += v;
 				const int32 q = (int32)(v * 1024.f);
 				++cases[k][(usize)(q < 0 ? 0 : (q > 1023 ? 1023 : q))];
 			}
-			const float32 y = Lum(c.couleur, i);
+			const float32 y = Lum(c.color, i);
 			l += y;
 			l2 += (float64)y * y;
 			g += c.orm.px[(usize)i * 3 + 1];
-			h += c.hauteur.px[(usize)i];
-			h2 += (float64)c.hauteur.px[(usize)i] * c.hauteur.px[(usize)i];
+			h += c.height.px[(usize)i];
+			h2 += (float64)c.height.px[(usize)i] * c.height.px[(usize)i];
 		}
 		for (int32 k = 0; k < 3; ++k) {
 			m.moy[k] = (float32)(s[k] / n);
@@ -118,14 +118,14 @@ namespace {
 		m.lumEcart = Racine((float32)(l2 / n - (l / n) * (l / n)));
 		m.rug = (float32)(g / n);
 		m.hautEcart = Racine((float32)(h2 / n - (h / n) * (h / n)));
-		m.raccord = NkTexRaccord(c.couleur);
+		m.raccord = NkTexSeam(c.color);
 		return m;
 	}
 
 	/// L'avant et l'apres d'une demande : ce que lit un critere.
 	struct Cas {
 			const NkTexDocument &d0, &d1;
-			const NkTexCartes &a, &b; ///< avant, apres, a 256
+			const NkTexMaps &a, &b; ///< avant, apres, a 256
 			Mesures A, B;
 			NkString t0;			  ///< le texte attendu (demande « annuler »)
 			char note[400];
@@ -133,25 +133,25 @@ namespace {
 			NkString message;
 	};
 	float32 Relief(const NkTexDocument &d) {
-		const graph::NkGraphValue *v = d.Graphe().FindProp(d.Trouve("sortie"), "relief");
+		const graph::NkGraphValue *v = d.Graph().FindProp(d.FindNode("sortie"), "relief");
 		return v ? v->numbers[0] : 2.f;
 	}
 	bool LuParLaSortie(const NkTexDocument &d, const char *type) {
 		NkVector<graph::NkNodeId> f;
-		f.PushBack(d.Trouve("sortie"));
+		f.PushBack(d.FindNode("sortie"));
 		for (usize i = 0; i < f.Size() && i < 500; ++i) {
-			const graph::NkNode *n = d.Graphe().Find(f[i]);
+			const graph::NkNode *n = d.Graph().Find(f[i]);
 			if (n->type == NkString(type))
 				return true;
 			for (usize k = 0; k < n->sockets.Size(); ++k)
-				if (const graph::NkLink *l = d.Graphe().IncomingOf(n->id, (int32)k))
+				if (const graph::NkLink *l = d.Graph().IncomingOf(n->id, (int32)k))
 					f.PushBack(l->fromNode);
 		}
 		return false;
 	}
 	float32 Lames(const NkTexDocument &d) {
-		const graph::NkNodeId n = d.Trouve("lames");
-		const graph::NkGraphValue *c = n ? d.Graphe().FindProp(n, "colonnes") : nullptr, *r = n ? d.Graphe().FindProp(n, "rangees") : nullptr;
+		const graph::NkNodeId n = d.FindNode("lames");
+		const graph::NkGraphValue *c = n ? d.Graph().FindProp(n, "colonnes") : nullptr, *r = n ? d.Graph().FindProp(n, "rangees") : nullptr;
 		return (c ? c->numbers[0] : 4.f) * (r ? r->numbers[0] : 8.f);
 	}
 	float32 EcartMoyen(const NkTexImage &a, const NkTexImage &b) {
@@ -168,12 +168,12 @@ namespace {
 	bool Briques(Cas &c) {
 		// la luminance mediane, puis les pixels nettement plus clairs : les joints
 		const float32 ml = 0.2126f * c.B.med[0] + 0.7152f * c.B.med[1] + 0.0722f * c.B.med[2];
-		const int32 w = c.b.couleur.w, h = c.b.couleur.h;
+		const int32 w = c.b.color.w, h = c.b.color.h;
 		uint32 clairs = 0, lignes = 0;
 		for (int32 y = 0; y < h; ++y) {
 			uint32 l = 0;
 			for (int32 x = 0; x < w; ++x)
-				l += Lum(c.b.couleur, y * w + x) > 1.5f * ml ? 1u : 0u;
+				l += Lum(c.b.color, y * w + x) > 1.5f * ml ? 1u : 0u;
 			clairs += l;
 			lignes += l * 10u > (uint32)w * 7u ? 1u : 0u;
 		}
@@ -187,10 +187,10 @@ namespace {
 		return c.B.moy[2] >= 1.3f * c.B.moy[0] && c.B.moy[2] > c.B.moy[1] && c.B.lum <= 0.1f && t && c.B.hautEcart >= 0.05f && c.B.raccord < 2.f;
 	}
 	bool Mousse(Cas &c) {
-		const int32 n = c.b.couleur.w * c.b.couleur.h;
+		const int32 n = c.b.color.w * c.b.color.h;
 		uint32 verts = 0, gris = 0;
 		for (int32 i = 0; i < n; ++i) {
-			const float32 *p = &c.b.couleur.px[(usize)i * 3];
+			const float32 *p = &c.b.color.px[(usize)i * 3];
 			if (p[1] > 1.15f * p[0] && p[1] > 1.15f * p[2]) {
 				++verts;
 				continue;
@@ -212,20 +212,20 @@ namespace {
 		return c.B.lum >= 1.25f * c.A.lum && q >= 1.8f && q <= 4.2f && c.B.moy[0] > c.B.moy[1] && c.B.moy[1] > c.B.moy[2] && c.B.raccord < 2.f;
 	}
 	bool Rouille(Cas &c) {
-		const int32 n = c.b.couleur.w * c.b.couleur.h;
+		const int32 n = c.b.color.w * c.b.color.h;
 		uint32 ch = 0;
 		float32 s[3] = {};
 		for (int32 i = 0; i < n; ++i) {
 			bool bouge = false;
 			for (int32 k = 0; k < 3; ++k) {
-				const float32 d = c.b.couleur.px[(usize)(i * 3 + k)] - c.a.couleur.px[(usize)(i * 3 + k)];
+				const float32 d = c.b.color.px[(usize)(i * 3 + k)] - c.a.color.px[(usize)(i * 3 + k)];
 				bouge = bouge || d > 0.02f || d < -0.02f;
 			}
 			if (!bouge)
 				continue;
 			++ch;
 			for (int32 k = 0; k < 3; ++k)
-				s[k] += c.b.couleur.px[(usize)(i * 3 + k)];
+				s[k] += c.b.color.px[(usize)(i * 3 + k)];
 		}
 		const float32 p = (float32)ch / (float32)n, q = ch ? 1.f / (float32)ch : 0.f;
 		NkSnprintf(c.note, sizeof(c.note), "changes %.1f %% (3 a 75), leur moyenne %.3f %.3f %.3f (r >= 1.3 v, v > b)", 100.0 * (double)p, (double)(s[0] * q), (double)(s[1] * q), (double)(s[2] * q));
@@ -235,26 +235,26 @@ namespace {
 		// le masque des carreaux, lu dans un document d'origine calcule ici
 		NkTexDocument o;
 		NkString r;
-		o.Executer("modele carrelage", r);
-		NkTexCartes t, A1, B1;
-		o.Calculer(1024, t, &r); // a 256, un joint de 0,003 tuile fait moins d'un pixel : aucun a juger
+		o.Execute("modele carrelage", r);
+		NkTexMaps t, A1, B1;
+		o.Compute(1024, t, &r); // a 256, un joint de 0,003 tuile fait moins d'un pixel : aucun a juger
 		NkTexDocument d0 = c.d0, d1 = c.d1;
-		d0.Calculer(1024, A1, &r);
-		d1.Calculer(1024, B1, &r);
-		const int32 n = t.hauteur.w * t.hauteur.h;
+		d0.Compute(1024, A1, &r);
+		d1.Compute(1024, B1, &r);
+		const int32 n = t.height.w * t.height.h;
 		float32 lj = 0.f, lc = 0.f;
 		uint32 nj = 0, nc = 0, pareils = 0;
 		for (int32 i = 0; i < n; ++i) {
-			const float32 m = t.hauteur.px[(usize)i]; // la hauteur du carrelage EST son masque
+			const float32 m = t.height.px[(usize)i]; // la hauteur du carrelage EST son masque
 			if (m < 0.1f) {
-				lj += Lum(B1.couleur, i);
+				lj += Lum(B1.color, i);
 				++nj;
 			} else if (m > 0.99f) {
-				lc += Lum(B1.couleur, i);
+				lc += Lum(B1.color, i);
 				++nc;
 				bool bouge = false;
 				for (int32 k = 0; k < 3; ++k) {
-					const float32 d = B1.couleur.px[(usize)(i * 3 + k)] - A1.couleur.px[(usize)(i * 3 + k)];
+					const float32 d = B1.color.px[(usize)(i * 3 + k)] - A1.color.px[(usize)(i * 3 + k)];
 					bouge = bouge || d > 0.02f || d < -0.02f;
 				}
 				pareils += bouge ? 0u : 1u;
@@ -266,23 +266,23 @@ namespace {
 		return nj > 0 && lj > 0.9f * lc && lj < 1.1f * lc && pareils * 10u >= nc * 9u;
 	}
 	bool Mate(Cas &c) {
-		const float32 e = EcartMoyen(c.a.couleur, c.b.couleur), r = Relief(c.d1);
+		const float32 e = EcartMoyen(c.a.color, c.b.color), r = Relief(c.d1);
 		NkSnprintf(c.note, sizeof(c.note), "rugosite %.3f -> %.3f (0.92 au moins, et + 0.03), relief %.1f -> %.1f (6.4 a 9.6), ecart de couleur %.4f (0.01)", (double)c.A.rug, (double)c.B.rug, (double)Relief(c.d0), (double)r, (double)e);
 		return c.B.rug >= 0.92f && c.B.rug >= c.A.rug + 0.03f && r >= 6.4f && r <= 9.6f && e < 0.01f;
 	}
 	bool Corrigee(Cas &c) {
 		NkTexDocument o;
 		NkString r;
-		o.Executer("modele bois", r);
-		NkTexCartes t;
-		o.Calculer(256, t, &r);
-		const float32 e = EcartMoyen(t.couleur, c.b.couleur);
-		NkSnprintf(c.note, sizeof(c.note), "ecart moyen avec le bois d'origine %.4f (0.01 au plus) ; avant : %.4f", (double)e, (double)EcartMoyen(t.couleur, c.a.couleur));
+		o.Execute("modele bois", r);
+		NkTexMaps t;
+		o.Compute(256, t, &r);
+		const float32 e = EcartMoyen(t.color, c.b.color);
+		NkSnprintf(c.note, sizeof(c.note), "ecart moyen avec le bois d'origine %.4f (0.01 au plus) ; avant : %.4f", (double)e, (double)EcartMoyen(t.color, c.a.color));
 		return e <= 0.01f;
 	}
 	bool Annulee(Cas &c) {
 		NkString t;
-		c.d1.Ecrire(t);
+		c.d1.Write(t);
 		NkSnprintf(c.note, sizeof(c.note), "document %s a celui d'avant la rotation", t == c.t0 ? "IDENTIQUE" : "DIFFERENT");
 		return t == c.t0;
 	}
@@ -298,11 +298,11 @@ namespace {
 	}
 	/// La part des pixels changes, et leur luminance apres sur avant.
 	float32 Change(const Cas &c, float32 &q) {
-		const int32 n = c.b.couleur.w * c.b.couleur.h;
+		const int32 n = c.b.color.w * c.b.color.h;
 		uint32 ch = 0;
 		float32 la = 0.f, lb = 0.f;
 		for (int32 i = 0; i < n; ++i) {
-			const float32 x = Lum(c.a.couleur, i), y = Lum(c.b.couleur, i);
+			const float32 x = Lum(c.a.color, i), y = Lum(c.b.color, i);
 			if (y - x <= 0.02f && x - y <= 0.02f)
 				continue;
 			++ch;
@@ -433,31 +433,31 @@ int BancIA(int argc, char **argv) {
 				prep.Append(*p);
 				continue;
 			}
-			if (d.ExecuterTexte(prep.CStr(), r))
+			if (d.ExecuteText(prep.CStr(), r))
 				Dire(r.CStr());
 			prep = NkString();
 			if (!*p)
 				break;
-			d.Ecrire(attendu);
+			d.Write(attendu);
 		}
 		NkTexDocument avant = d;
-		NkTexIASession s;
-		s.Commencer(d, T[i].phrase);
+		NkTexAISession s;
+		s.Begin(d, T[i].phrase);
 		NkString journal("DEMANDE : ");
 		journal.Append(T[i].phrase);
 		journal.Append("\n");
-		NkTexIAEtat e = NkTexIAEtat::NK_ENCORE;
+		NkTexAIState e = NkTexAIState::NK_TexAIState_Still;
 		uint64 total = 0;
-		while (e == NkTexIAEtat::NK_ENCORE) {
+		while (e == NkTexAIState::NK_TexAIState_Still) {
 			NkString rep, jetons;
 			uint64 ms = 0;
 			if (NkString(modele) == NkString("sans-modele")) { // la reference : nos propositions, seules
-				if (s.Reponses())
+				if (s.AnswerCount())
 					rep = NkString("rien");
 				else
-					s.Propositions(rep);
+					s.Proposals(rep);
 			} else if (modele[0] == 'r' && modele[1] == 'e' && modele[2] == 'j' && modele[5] == ':') { // rejeu: -- aucun modele charge
-				if (!Rejouer(modele + 6, jeu.CStr(), i + 1, s.Reponses(), rep))
+				if (!Rejouer(modele + 6, jeu.CStr(), i + 1, s.AnswerCount(), rep))
 					rep = NkString("rien");
 			} else if (!Demander(modele, s, rep, ms, jetons)) {
 				Dire("le modele ne repond pas");
@@ -468,25 +468,25 @@ int BancIA(int argc, char **argv) {
 			journal.Append(jetons);
 			journal.Append(" jetons lus)\n");
 			journal.Append(rep);
-			e = s.Recevoir(rep.CStr());
+			e = s.Receive(rep.CStr());
 			journal.Append("\n── RESTE\n");
-			journal.Append(s.Defauts());
+			journal.Append(s.Issues());
 		}
 		NkString rendu;
-		s.Poser(d, rendu);
+		s.Apply(d, rendu);
 		journal.Append("\n── POSÉ\n");
 		journal.Append(rendu);
 		journal.Append("\n── DIT À L'UTILISATEUR\n");
 		journal.Append(s.Message());
 
-		NkTexCartes a, b;
-		avant.Calculer(256, a, &r);
-		d.Calculer(256, b, &r);
-		Cas c{avant, d, a, b, Mesurer(a), Mesurer(b), attendu, {}, s.Impossible(), s.Interroge(), s.Message()};
+		NkTexMaps a, b;
+		avant.Compute(256, a, &r);
+		d.Compute(256, b, &r);
+		Cas c{avant, d, a, b, Mesurer(a), Mesurer(b), attendu, {}, s.Impossible(), s.AsksQuestion(), s.Message()};
 		const bool ok = T[i].critere && T[i].critere(c);
 		reussies += ok ? 1u : 0u;
 		char num[200], nom[32];
-		NkSnprintf(num, sizeof(num), "%s %u/%u (%u reponse(s), %.0f s) ", !T[i].critere ? "A VOIR" : (ok ? "REUSSI" : "RATE  "), i + 1, N, s.Reponses(), (double)total / 1000.0);
+		NkSnprintf(num, sizeof(num), "%s %u/%u (%u reponse(s), %.0f s) ", !T[i].critere ? "A VOIR" : (ok ? "REUSSI" : "RATE  "), i + 1, N, s.AnswerCount(), (double)total / 1000.0);
 		NkString l(num);
 		l.Append(T[i].phrase);
 		Dire(l.CStr());
@@ -498,7 +498,7 @@ int BancIA(int argc, char **argv) {
 		journal.Append(c.note);
 		journal.Append("\n\n── DOCUMENT\n");
 		NkString t;
-		d.Ecrire(t);
+		d.Write(t);
 		journal.Append(t);
 
 		// les images qu'une personne regarde
@@ -509,16 +509,16 @@ int BancIA(int argc, char **argv) {
 			f.Append(suffixe);
 			return f;
 		};
-		NkTexCartes A, B;
+		NkTexMaps A, B;
 		NkTexImage boule;
-		avant.Calculer(512, A, &r);
-		d.Calculer(512, B, &r);
-		NkTexEcrirePNG(A.couleur, Nom("avant.png").CStr(), true);
-		NkTexEcrirePNG(B.couleur, Nom("apres.png").CStr(), true);
-		if (NkTexBoule(A, 512, 2.f, boule))
-			NkTexEcrirePNG(boule, Nom("avant_boule.png").CStr(), true);
-		if (NkTexBoule(B, 512, 2.f, boule))
-			NkTexEcrirePNG(boule, Nom("apres_boule.png").CStr(), true);
+		avant.Compute(512, A, &r);
+		d.Compute(512, B, &r);
+		NkTexWritePNG(A.color, Nom("avant.png").CStr(), true);
+		NkTexWritePNG(B.color, Nom("apres.png").CStr(), true);
+		if (NkTexSphere(A, 512, 2.f, boule))
+			NkTexWritePNG(boule, Nom("avant_boule.png").CStr(), true);
+		if (NkTexSphere(B, 512, 2.f, boule))
+			NkTexWritePNG(boule, Nom("apres_boule.png").CStr(), true);
 		NkFile::WriteAllText(Nom("journal.txt").CStr(), journal.CStr());
 	}
 	char fin[120];

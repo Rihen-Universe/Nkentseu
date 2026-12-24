@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo7_MaterialFunctions.cpp  — M.5 : Material Functions (#include "Include/foo.glsli")
 //

@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkVulkanComputeContext.cpp â€” Compute Vulkan
 // Shaders : SPIR-V (.spv) chargÃ©s depuis fichier OU compilÃ©s via glslang
 // Buffers : VkBuffer avec VK_BUFFER_USAGE_STORAGE_BUFFER_BIT

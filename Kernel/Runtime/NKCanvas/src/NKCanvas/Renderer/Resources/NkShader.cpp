@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkShader.cpp — Implementation user-facing (delegue au dispatch backend).
 // =============================================================================

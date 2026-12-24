@@ -13,6 +13,7 @@
 
 /**
  * @file NKNavigation.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête unique du module : inclut NkNavTypes.h et NkNavMesh.h.
  * @note NkGridPath.h (la grille de cases) s'inclut à part.
  * @note Exemple compilé : Docs/exemples/Runtime/NKNavigation/navmesh.cpp

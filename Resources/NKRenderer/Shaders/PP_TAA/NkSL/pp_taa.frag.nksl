@@ -422,6 +422,16 @@ void main() {
             aUE = mix(aUE, 0.2, clamp(vitesse / 40.0, 0.0, 1.0));
             aC = max(1.0 / nNouv, min(aMouv, aUE));
         }
+        // (24/12/2026, nogee-materiaux-2, lot 6) LES PARTICULES « REACTIVES » : la passe VfxReactif (NkVFXSystem::RenderReactif,
+        // ParticlesReactif/NkSL) ecrit MOINS la reactivite d'une particule plus mince que deux pixels dans l'alpha de la
+        // cible du mouvement (RGBA16F, effacee a 0). Sous elle, l'image courante pese au moins r : une goutte de pluie d'un
+        // pixel qui bouge de huit pixels par image n'est plus moyennee avec l'historique (ou elle n'etait pas). Mesure
+        // d'avant : la pluie de Nogee changeait 83 pixels avec le TAA, 3008 sans. Sur une cible RG16F (.a lu a 1), la
+        // profondeur ou l'image liee en repli, r = 0 : rien ne change (le TAA de tous les autres, au bit).
+        if (pc.p1.w > 0.5) {
+            float reactif = clamp(-texture(uMotion, UVMot(vUV, pc.p1.w)).a, 0.0, 1.0);
+            aC = max(aC, reactif);
+        }
         float wC = aC / (vb1 > 0.5 ? 1.0 : (1.0 + cq.x));
         float wH = (1.0 - aC) / (vb1 > 0.5 ? 1.0 : (1.0 + hq.x));
         vec3 rq = (cq * wC + hq * wH) / (wC + wH);

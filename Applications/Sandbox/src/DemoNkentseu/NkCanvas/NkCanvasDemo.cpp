@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCanvasDemo.cpp — Demo NKCanvas SEUL (style SFML / SDL)
 // -----------------------------------------------------------------------------

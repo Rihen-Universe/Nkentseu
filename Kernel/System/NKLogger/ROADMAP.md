@@ -71,7 +71,7 @@ interne.
   broadcast vers N sinks fils.
 - [NkAsyncSink](src/NKLogger/Sinks/NkAsyncSink.h) : sink asynchrone avec file
   d'attente, thread worker dédié, politiques de débordement
-  `NK_DROP_OLDEST/NK_DROP_NEWEST/NK_BLOCK`, flush périodique configurable.
+  `NK_AsyncOverflowPolicy_Drop_Oldest/NK_AsyncOverflowPolicy_Drop_Newest/NK_AsyncOverflowPolicy_Block`, flush périodique configurable.
 
 ### Tests
 

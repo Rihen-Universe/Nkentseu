@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ex02_pattern_a_dispatcher.cpp
 // Pattern A - Dispatcher typA (NkEventDispatcher / NK_DISPATCH)

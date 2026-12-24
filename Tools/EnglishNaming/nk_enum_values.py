@@ -49,7 +49,33 @@ ACRONYMS = (
     "GUI", "GLFW", "SDL", "TBN", "RHI", "LB", "RB", "LT", "RT", "LX", "LY", "RX", "RY", "DPad", "OEM", "SPH", "PCF", "PCSS", "CSM", "VSM", "ESM", "LUT", "HZB", "GI", "DDGI",
     # Formats d'image et compressions EXR (NKImage).
     "PPM", "PGM", "PBM", "QOI", "ICO", "EXR", "CDATA", "PI", "RLE", "ZIPS", "PIZ", "PXR", "DWAA", "DWAB",
+    # Écritures figées qui ne sont pas des sigles : l'os B-Bone de Blender (NKAnima), la police
+    # DejaVu ; CFF, le format des contours de police (NKFont).
+    "BBone", "DejaVu", "CFF",
+    # Marque écrite d'un bloc, comme OpenGL et OpenXR (NkProviderKind de NKConverse).
+    "OpenAI",
+    # (24/12) Multiéchantillonné, des nuanceurs (sampler2DMS, subpassInputMS ; NKSL).
+    "MS",
+    # Ordre des octets : petit et grand boutiste (UTF16_LE, UTF32_BE ; NKContainers).
+    "LE", "BE",
+    # Codecs, conteneurs et normes audio et vidéo (NKMedia, 24/12) : HEVC, MJPEG, MPEG(-2 ES), AVI, MOV,
+    # FLV, IVF, OGV, TS (MPEG-TS), WebM ; SID (trame de silence AMR) ; SMPTE (matrice 240M).
+    "HEVC", "MJPEG", "MPEG", "ES", "AVI", "MOV", "FLV", "IVF", "OGV", "TS", "WebM", "SID", "SMPTE",
 )
+
+# Mots que suit un nombre collé, comme un nom de type : Vec2, Mat4, Int32 (pas Vec_2).
+_DIGIT_WORDS = {"Vec", "Mat", "Quat", "Int", "Uint", "Float", "Double", "Half", "Byte", "Char", "Bool", "Short",
+                "Long",
+                # (24/12) Types et fonctions des nuanceurs (NKSL) : ivec2, uvec3, dvec4, bvec2, dmat3, exp2, log2.
+                "Ivec", "Uvec", "Dvec", "Bvec", "Dmat", "Exp", "Log"}
+# Matrices non carrées : mat2x3, dmat4x2 s'écrivent Mat2x3, Dmat4x2 (pas Mat2_X3).
+_MATRIX_WORDS = {"Mat", "Dmat"}
+# Vecteurs et matrices : leur taille ne se sépare jamais d'eux, même écrite après un « _ ».
+_VECTOR_WORDS = {"Vec", "Ivec", "Uvec", "Dvec", "Bvec", "Mat", "Dmat", "Quat"}
+# Comparaisons : après Op ou Cmp, LT, LE, GT, GE, EQ, NE sont des mots (Op_Le, Op_Ge), pas les sigles
+# des gâchettes de manette (LT) ou de l'ordre des octets (LE).
+_COMPARISONS = {"LT", "LE", "GT", "GE", "EQ", "NE"}
+_COMPARISON_LEADS = {"Op", "Cmp"}
 _BY_UPPER = {name.upper(): name for name in ACRONYMS}
 _MIXED = sorted((name for name in ACRONYMS if name != name.upper()), key=len, reverse=True)
 
@@ -122,6 +148,21 @@ def _word(token):
     return letters[0].upper() + letters[1:].lower() + digits
 
 
+# (24/12) Dossiers qui ne sont pas à nous ou pas construits : rangés hors service, code tiers (third_party/ de
+# NKWindow : WebView2). Leurs énumérations ne suivent pas notre convention.
+_NOT_OURS_NAMES = ("hors_service", "third_party", "thirdparty", "third-party", "3rdparty", "vendor")
+
+
+def not_ours(path):
+    """
+    @brief Dit si un fichier vit dans un dossier hors service ou de code tiers.
+    @param path Chemin du fichier.
+    @return true pour un fichier à ne pas juger.
+    """
+    parts = path.replace("\\", "/").lower().split("/")
+    return any(name in parts for name in _NOT_OURS_NAMES)
+
+
 def words(name):
     """
     @brief Les mots d'un nom de valeur, quelle que soit sa forme (PascalCase, UPPER_SNAKE, mêlée).
@@ -132,6 +173,15 @@ def words(name):
     for part in name.split("_"):
         if not part:
             continue
+        # (24/12) Un vecteur ou une matrice coupé par « _ » se recolle : Ivec_2 -> Ivec2, Mat2_X3 -> Mat2x3
+        # (sans quoi la sortie d'avant, Ivec_2 et Mat2_X3, passait encore pour conforme).
+        if result and part.isdigit() and result[-1] in _VECTOR_WORDS:
+            result[-1] += part
+            continue
+        if result and re.fullmatch(r"[Xx][0-9]+", part) and result[-1][-1:].isdigit() \
+                and result[-1].rstrip("0123456789").capitalize() in _MATRIX_WORDS and "x" not in result[-1]:
+            result[-1] += "x" + part[1:]
+            continue
         if part.upper() == part and part.upper() in _GLUED:
             result.extend(_GLUED[part.upper()])
             continue
@@ -140,20 +190,33 @@ def words(name):
         index = 0
         while index < len(tokens):
             token = tokens[index]
+            if token in ("X", "x") and merged and merged[-1][-1:].isdigit() \
+                    and merged[-1].rstrip("0123456789").capitalize() in _MATRIX_WORDS \
+                    and index + 1 < len(tokens) and tokens[index + 1].isdigit():
+                merged[-1] = merged[-1] + "x" + tokens[index + 1]   # Mat2x3
+                index += 2
+                continue
             if token.isdigit():
                 following = tokens[index + 1] if index + 1 < len(tokens) else ""
                 previous = merged[-1] if merged else ""
-                if previous and (len(previous) == 1 or _is_acronym(previous)) and not previous[-1].isdigit():
-                    merged[-1] = previous + token  # F1, UTF8, DX11, RGBA8
+                if previous and (len(previous) == 1 or _is_acronym(previous) or previous.capitalize() in _DIGIT_WORDS) \
+                        and not previous[-1].isdigit():
+                    merged[-1] = previous + token  # F1, UTF8, DX11, RGBA8, Vec2
                 elif following == "D":
                     merged.append(token + "D")      # 2D, 3D
                     index += 1
+                elif following[:1] == "D" and following[1:].isupper() and following[1:] in _BY_UPPER:
+                    merged.append(token + "D")      # 2DMS : 2D puis MS
+                    tokens[index + 1] = following[1:]
                 else:
                     merged.append(token)            # Value_0
             else:
                 merged.append(token)
             index += 1
         result.extend(_word(token) if not token[0].isdigit() else token for token in merged)
+    for position in range(1, len(result)):
+        if result[position].upper() in _COMPARISONS and result[position - 1] in _COMPARISON_LEADS:
+            result[position] = result[position].capitalize()   # Op_Le, Cmp_Ne
     return result
 
 
@@ -294,7 +357,7 @@ def collect_enums(options, module_dir):
             visited.add(file_key)
             if cursor.kind != cindex.CursorKind.ENUM_DECL or not cursor.is_definition():
                 continue
-            if "/hors_service/" in file_key.replace("\\", "/"):
+            if not_ours(file_key):
                 continue
             key = (normalize_path(file_key), cursor.location.line, cursor.location.column)
             name = cursor.spelling
@@ -328,7 +391,7 @@ def collect_enums(options, module_dir):
     for header in nk_clang.source_files(module_dir):
         if normalize_path(header) in visited or header.lower().endswith((".cpp", ".cc", ".cxx", ".c")):
             continue
-        if "/hors_service/" in header.replace("\\", "/"):
+        if not_ours(header):
             continue
         arguments = database.arguments_near(header)
         if arguments is None:
@@ -379,7 +442,7 @@ def literal_names(module_dir):
     found = set()
     pattern = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"')
     for current, dirs, files in os.walk(module_dir):
-        dirs[:] = [name for name in dirs if name != "hors_service"]
+        dirs[:] = [name for name in dirs if name.lower() not in _NOT_OURS_NAMES]
         for name in files:
             if name.lower().endswith((".h", ".hpp", ".inl", ".cpp", ".cc", ".c", ".mm")):
                 with open(os.path.join(current, name), encoding="utf-8", errors="replace") as handle:
@@ -435,7 +498,10 @@ def main():
             handle.write("module\tkind\told_name\tnew_name\tscope\tnote\n")
             for row in rows:
                 handle.write("\t".join(row) + "\n")
-        print(f"table : {os.path.relpath(out, root)} ({len(rows)} ligne(s))")
+        # (24/12) Une table écrite sur un autre disque que la racine n'a pas de chemin relatif.
+        shown = os.path.relpath(out, root) if os.path.splitdrive(os.path.abspath(out))[0].lower() == \
+            os.path.splitdrive(os.path.abspath(root))[0].lower() else os.path.abspath(out)
+        print(f"table : {shown} ({len(rows)} ligne(s))")
     else:
         for fault in faults[:20]:
             print("non conforme :", fault)

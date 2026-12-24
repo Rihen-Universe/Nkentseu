@@ -6,7 +6,7 @@
 //   Ludo/NkLudoJeu.{h,cpp}      l'application    — le seul a modifier l'etat
 //   Ludo/NkLudoBanc.{h,cpp}     le banc          — regles ET geometrie
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 #include "Ludo/NkLudoJeu.h"

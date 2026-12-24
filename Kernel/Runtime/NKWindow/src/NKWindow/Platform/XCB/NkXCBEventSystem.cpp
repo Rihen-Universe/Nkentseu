@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkXCBEventSystem.cpp Ã¢â‚¬â€ XCB implementation of platform-specific methods
 //

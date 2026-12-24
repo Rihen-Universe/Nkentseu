@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Game\NkMatchFinder.cpp
 // DESCRIPTION: Implémentation de NkMatchFinder.
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-26
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

@@ -26,7 +26,7 @@
 //  - Objets/tableaux → sérialisés en JSON texte (moins compact, plus lisible)
 //  - Pour une sérialisation binaire récursive complète : utiliser NkNativeFormat (NKS1)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

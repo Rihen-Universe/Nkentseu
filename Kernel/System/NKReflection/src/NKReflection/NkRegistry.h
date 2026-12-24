@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkRegistry.h
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -23,6 +23,14 @@
 
 #ifndef NK_REFLECTION_NKREGISTRY_H
 #define NK_REFLECTION_NKREGISTRY_H
+
+/**
+ * @file NkRegistry.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkRegistry, le registre global des types et des classes réfléchis, et les macros de déclaration et
+ *        d'enregistrement (NKENTSEU_REFLECT_CLASS, NKENTSEU_PROPERTY, NKENTSEU_REGISTER_CLASS...).
+ * @ingroup ReflectionModule
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -100,6 +108,7 @@ namespace nkentseu {
 		 *       - NK_MAX_CLASSES = 512 classes maximum enregistrees
 		 *       - Pour des besoins superieurs, augmenter ces constantes ou
 		 *         migrer vers une structure dynamique avec NKContainers/NkHashMap
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkRegistry {
 			public:
@@ -258,7 +267,11 @@ namespace nkentseu {
 					return NkEnumRegistry::Get().FindFor<E>();
 				}
 
-				/** @brief Recherche un descripteur d'enum par nom de type (typeid). */
+				/**
+				 * @brief Recherche un descripteur d'enum par nom de type (typeid).
+				 * @param typeName Le nom typeid du type d'enum ; nullptr rend nullptr.
+				 * @return Le descripteur, ou nullptr si aucun enum de ce nom n'est reflechi.
+				 */
 				const NkEnumDescriptor *FindEnum(const nk_char *typeName) const {
 					return NkEnumRegistry::Get().Find(typeName);
 				}
@@ -422,18 +435,25 @@ namespace nkentseu {
 		// surcharge (int) est preferee quand decltype(&T::GetStaticClass())
 		// est valide, sinon repli sur la surcharge variadique (no-op).
 
-		/// Surcharge choisie quand T expose GetStaticClass() : lie la classe reflechie au NkType de T (le NkType est partage, modifie ici).
+		/**
+		 * @brief Surcharge choisie quand T expose GetStaticClass() : lie la classe reflechie au NkType de T (le NkType est partage, modifie ici).
+		 * @return Rien : le type de retour (void) ne sert qu'a choisir cette surcharge.
+		 */
 		template <typename T> auto NkReflectAutoLinkClassImpl(int) -> decltype(&T::GetStaticClass(), void()) {
 			const NkClass &cls = T::GetStaticClass();
 			const_cast<NkType &>(NkTypeOf<T>()).SetClass(&cls);
 		}
 
-		/// Surcharge de repli quand T n'est pas une classe reflechie : ne fait rien.
+		/**
+		 * @brief Surcharge de repli quand T n'est pas une classe reflechie : ne fait rien.
+		 */
 		template <typename T> void NkReflectAutoLinkClassImpl(...) {
 			// T n'est pas une classe reflechie : rien a lier.
 		}
 
-		/// Lie automatiquement la classe reflechie de T (si elle existe) a NkTypeOf<T>() ; sans effet sinon. A appeler au demarrage, avant tout usage concurrent.
+		/**
+		 * @brief Lie automatiquement la classe reflechie de T (si elle existe) a NkTypeOf<T>() ; sans effet sinon. A appeler au demarrage, avant tout usage concurrent.
+		 */
 		template <typename T> void NkReflectAutoLinkClass() {
 			NkReflectAutoLinkClassImpl<T>(0);
 		}
@@ -448,6 +468,7 @@ namespace nkentseu {
 /**
  * @defgroup ReflectionMacros Macros d'Enregistrement de Reflexion
  * @brief Macros pour declarer et enregistrer des classes/proprietes reflechies
+ * @ingroup ReflectionModule
  *
  * Ces macros facilitent l'integration du systeme de reflexion dans les classes :
  *  - NKENTSEU_REFLECT_CLASS : Declare les meta-donnees de base d'une classe
@@ -606,7 +627,7 @@ public:
  * @ingroup ReflectionMacros
  *
  * Equivalent a NKENTSEU_PROPERTY mais la propriete porte des NkReflectMeta
- * (ex. NK_REFLECT_TRANSIENT, NK_REFLECT_READONLY, NK_REFLECT_HIDE_EDITOR).
+ * (ex. NK_ReflectMeta_Transient, NK_ReflectMeta_Read_Only, NK_ReflectMeta_Hide_Editor).
  * Pour ajuster range/tooltip/categorie, recuperer la propriete via
  * Get<Name>Property() et appeler SetRange/SetTooltip/SetCategory (typiquement
  * dans une routine d'initialisation de reflexion).
@@ -616,8 +637,8 @@ public:
  * class Config {
  *     NKENTSEU_REFLECT_CLASS(Config)
  * public:
- *     NKENTSEU_PROPERTY_FLAGS(nk_int32, cacheToken, NK_REFLECT_TRANSIENT)
- *     NKENTSEU_PROPERTY_FLAGS(nk_float32, volume, NK_REFLECT_RANGE)
+ *     NKENTSEU_PROPERTY_FLAGS(nk_int32, cacheToken, NK_ReflectMeta_Transient)
+ *     NKENTSEU_PROPERTY_FLAGS(nk_float32, volume, NK_ReflectMeta_Range)
  * };
  * @endcode
  */

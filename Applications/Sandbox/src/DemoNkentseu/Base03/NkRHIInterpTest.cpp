@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHIInterpTest.cpp
 // Test minimal INCREMENTAL de l'interpolation des varyings via NKRHI, sur les 4

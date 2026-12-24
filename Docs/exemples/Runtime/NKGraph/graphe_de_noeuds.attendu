@@ -1,0 +1,21 @@
+types : reel=1, couleur=2, encore reel=1
+une couleur accepte un reel : oui, un reel accepte une couleur : non
+noeuds : 4, proprietes de Valeur : 1
+Valeur -> Teinte : ok
+Teinte -> Ecran : ok
+Teinte -> Valeur : cycle
+Titre -> Ecran : type-incompatible
+Ecran -> Teinte : sens-invalide
+liens : 2
+  0 : Valeur
+  1 : Teinte
+  2 : Ecran
+  3 : Titre
+problemes : 1
+  defaut-type-different (noeud 3)
+apres correction : 0
+relu : oui, noeuds : 4, liens : 2, texte identique : oui
+texte invalide : non (ce n'est pas un fichier .nkgraph (premiere ligne))
+graphe vide apres le refus : oui
+apres suppression : 3 noeuds, 0 liens
+apres annulation : 4 noeuds, 2 liens, a refaire : 1

@@ -8,7 +8,7 @@
 //   - Cache par chemin avec ref-count
 //   - Generation de mipmaps via NkImage::Resize (LANCZOS3)
 //   - Cubemap : 6 fichiers separes ou SVG/cross layout
-//   - HDR : NK_RGB96F decode -> upload vers RGBA16_FLOAT GPU
+//   - HDR : NK_ImagePixelFormat_RGB96_F decode -> upload vers RGBA16_FLOAT GPU
 //   - Render targets (color + depth)
 //   - Default textures (delegues vers NkResources)
 //   - Backend custom optionnel via NkImageLoaderFn
@@ -136,10 +136,10 @@ namespace nkentseu {
 				// defauts du four : ces quatre champs entrent dans l'empreinte du
 				// cache, et un desaccord rendrait toute pre-cuisson introuvable sans
 				// qu'aucune erreur ne sorte.
-				[[nodiscard]] static NkTexOvenReglages ReglagesDepuisOptions(const NkLoadOptions &opts) noexcept {
-					NkTexOvenReglages r;
+				[[nodiscard]] static NkTexOvenSettings ReglagesDepuisOptions(const NkLoadOptions &opts) noexcept {
+					NkTexOvenSettings r;
 					r.sRGB = opts.srgb;
-					r.genererMips = opts.genMipmaps;
+					r.generateMips = opts.genMipmaps;
 					r.addressMode = opts.useClampEdge ? nk_uint32(NKTEXADDR_CLAMP) : nk_uint32(NKTEXADDR_REPEAT);
 					r.filterMode = opts.useAnisotropic ? nk_uint32(NKTEXFILTER_ANISO) : nk_uint32(NKTEXFILTER_LINEAR);
 					r.compression = opts.compression;
@@ -235,7 +235,7 @@ namespace nkentseu {
 				// Cuit les pixels DEJA decodes et les ecrit dans le cache d'actifs.
 				// Appelee sur un manque de cache, jamais sur une touche.
 				void CuireDansLeCache(const NkString &source, const NkString &cheminCuit, const NkImageData &img,
-									  const NkTexOvenReglages &reglages);
+									  const NkTexOvenSettings &reglages);
 				void FreeImageData(NkImageData &data);
 				NkSamplerHandle PickSampler(const NkLoadOptions &opts) const;
 

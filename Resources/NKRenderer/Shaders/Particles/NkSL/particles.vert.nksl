@@ -67,6 +67,25 @@ void main() {
     vec2 r = vec2(c.x * cs - c.y * sn, c.x * sn + c.y * cs);
 
     float h = aSize * 0.5;
+    // (24/12/2026, nogee-materiaux-2) PLANCHER D'UN PIXEL : une particule plus petite qu'un pixel a l'ecran est tiree a
+    // un pixel, comme dans les deux rendus 2D (Unkeny : trait >= 1 pixel ; apercu de Nogee : rayon >= 1 pixel). AVANT,
+    // le demi-cote etait aSize/2 seul : la pluie (3,5 cm) tombait sous le pixel de la vue (environ 4 cm a la Balle de
+    // la sonde de Nogee) et son quad ne couvrait le plus souvent aucun centre de pixel : invisible (cause H1, ETAT
+    // nogee-materiaux-2, lot 4). Un pixel au centre de la particule mesure 2 w / (proj[1][1] x hauteur) en metres
+    // (w de la position clip ; en orthographique w = 1) ; le demi-cote minimal est la moitie. proj[1][1] par PRODUIT
+    // (voir plus haut : pas d'indice sur une matrice) ; garde : echelle et w positifs, sinon le demi-cote d'avant.
+    vec4 centreClip = uCam.viewProj * vec4(aPos, 1.0);
+    vec4 projY = uCam.proj * vec4(0.0, 1.0, 0.0, 0.0);
+    float echelleY = abs(projY.y) * uCam.viewport.y;
+    if (echelleY > 0.001 && centreClip.w > 0.0001) {
+        float vrai = h;
+        h = max(h, centreClip.w / echelleY);
+        // (24/12/2026, nogee-materiaux-2, cause H5) le quad AGRANDI prend le COEUR de la texture : sans cela, le pixel
+        // tire lisait un point au hasard du disque doux (alpha moyen 0,5, coins a 0) et la goutte sortait a un quart
+        // d'opacite. Les UV se resserrent sur le centre du rapport vrai/tire : couleur pleine, comme les rendus 2D.
+        // Une particule plus grande que le pixel (vrai = h) garde ses UV d'avant.
+        vUV = vec2(0.5, 0.5) + (aCorner - vec2(0.5, 0.5)) * (vrai / h);
+    }
     vec3 world = aPos + right * (r.x * h) + up * (r.y * h);
     gl_Position = uCam.viewProj * vec4(world, 1.0);
 }

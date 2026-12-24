@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """C5 (suite) — le renfort a-t-il un cas d'usage, ou est-il un decor ?
 
 LA QUESTION : quand un fil selectionne est si long que SES DEUX POIGNEES sont

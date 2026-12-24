@@ -22,8 +22,13 @@ layout(push_constant) uniform PC {
 } pc;
 
 // le centre d'un texel de profondeur, sans ambiguite (le meme choix que NkCentreTexel de pp_ssao.frag.nksl)
+// (23/12/2026, rendu-tr-socle-36) pc._pad > 1,5 (DX) : la profondeur est lue au point MIROIR de vUV, la ou se trouve
+// vraiment le pixel de l'occlusion (la SSAO l'a ecrite en miroir de la profondeur sous DX ; voir DrawSSAOBlurPass). Les
+// pentes et les voisins se calculent toujours dans l'espace de l'occlusion : la fonction seule fait le miroir.
+// Avant : return texture(uDepth, (floor(uv * taille + 0.25) + 0.5) / taille).r;
 float NkProfFlou(vec2 uv, vec2 taille) {
-    return texture(uDepth, (floor(uv * taille + 0.25) + 0.5) / taille).r;
+    vec2 u = (pc._pad > 1.5) ? vec2(uv.x, 1.0 - uv.y) : uv;
+    return texture(uDepth, (floor(u * taille + 0.25) + 0.5) / taille).r;
 }
 
 @stage(fragment)

@@ -65,7 +65,10 @@
      "en": "Measure time, say a duration, drive a game loop, read the date and the time, change time zone."},
     "NKFileSystem": {"couche": "System", "api": "NKFileSystem",
      "fr": "Les chemins, les fichiers, les dossiers, les disques, et la surveillance des changements.",
-     "en": "Paths, files, directories, drives, and watching for changes."}
+     "en": "Paths, files, directories, drives, and watching for changes."},
+    "NKConverse": {"couche": "System", "api": "NKConverse", "versions": "dev",
+     "fr": "Parler à un modèle de langage : requête et réponse ou refus nommé, conversation, spécification, fournisseurs, JSON et empreinte SHA-256.",
+     "en": "Talk to a language model: request and reply or named refusal, conversation, specification, providers, JSON and SHA-256 fingerprint."}
    }
   },
   {"id": "nkcode", "nom": "NKCode", "famille": "outils", "genre": "outil", "etat": "dev",

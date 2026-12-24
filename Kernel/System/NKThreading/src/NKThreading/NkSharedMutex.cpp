@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================
 // FILE: NkSharedMutex.cpp
 // DESCRIPTION: Legacy translation unit kept for build consistency.

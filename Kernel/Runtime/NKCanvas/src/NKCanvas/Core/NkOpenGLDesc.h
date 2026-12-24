@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkOpenGLDesc.h — Descripteur complet contexte OpenGL
 #include "NKCore/NkTypes.h"

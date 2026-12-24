@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkQOICodec.cpp
  * @Brief   Codec QOI (Quite OK Image Format) — spec v1.0 exacte.
@@ -59,7 +60,7 @@ namespace nkentseu {
 		if (w <= 0 || h <= 0 || channels < 3 || channels > 4)
 			return NkImage();
 
-		const NkImagePixelFormat fmt = (channels == 4) ? NkImagePixelFormat::NK_RGBA32 : NkImagePixelFormat::NK_RGB24;
+		const NkImagePixelFormat fmt = (channels == 4) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 		NkImage img = NkImage::Alloc(w, h, fmt);
 		if (!img.IsValid())
 			return NkImage();
@@ -159,7 +160,7 @@ namespace nkentseu {
 		const int32 ch = img.Channels();
 		if (ch != 3 && ch != 4) {
 			const NkImagePixelFormat tgt =
-				(ch == 1 || ch == 2) ? NkImagePixelFormat::NK_RGBA32 : NkImagePixelFormat::NK_RGB24;
+				(ch == 1 || ch == 2) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 			conv = img.Convert(tgt);
 			if (!conv.IsValid())
 				return false;

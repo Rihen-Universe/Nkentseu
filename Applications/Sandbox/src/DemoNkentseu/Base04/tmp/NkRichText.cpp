@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkRichText.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Implémentation du système de texte enrichi
  */
 

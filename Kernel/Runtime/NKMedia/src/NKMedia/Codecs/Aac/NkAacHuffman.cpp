@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacHuffman.cpp — décodage spectral + scalefactor (ISO 14496-3).
 // =============================================================================

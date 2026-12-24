@@ -2,7 +2,7 @@
 // FICHIER: Ludo/NkLudoJeu.cpp
 // DESCRIPTION: L'enchainement du jeu. Le SEUL fichier qui modifie l'etat.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Ludo/NkLudoJeu.h"
@@ -442,7 +442,7 @@ namespace nkentseu {
 				if (e.GetKey() == NkKey::NK_MEDIA_VOLUME_UP ||
 					e.GetKey() == NkKey::NK_MEDIA_VOLUME_DOWN ||
 					e.GetKey() == NkKey::NK_MEDIA_MUTE) {
-					auto &moteur = audio::AudioEngine::Instance();
+					auto &moteur = audio::NkAudioEngine::Instance();
 					const float32 courant = moteur.GetMasterVolume();
 					float32 vise = courant;
 					if (e.GetKey() == NkKey::NK_MEDIA_MUTE) {

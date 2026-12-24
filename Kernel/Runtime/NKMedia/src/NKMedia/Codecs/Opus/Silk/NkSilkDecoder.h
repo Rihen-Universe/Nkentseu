@@ -1,14 +1,17 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkDecoder.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/SILK — ASSEMBLAGE d'une trame (RFC 6716 §4.2.7). Port fidèle de
-// libopus (decode_frame.c + decode_parameters.c). Relie les briques prouvées :
-//   decode_indices → decode_pulses → decode_parameters (gains déquant + NLSF→LPC
-//   + interpolation + pitch/LTP) → decode_core (synthèse) → mise à jour outBuf.
-// Détient tout l'état persistant du décodeur SILK mono. Zero-STL.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkSilkDecoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'assemblage d'une trame SILK (RFC 6716 § 4.2.7), port fidèle de decode_frame.c et decode_parameters.c.
+ * @ingroup MediaModule
+ * @note Enchaîne decode_indices, decode_pulses, decode_parameters (gains, NLSF vers LPC, interpolation, pitch et
+ *       LTP) et decode_core (synthèse), puis met outBuf à jour. Détient tout l'état persistant du décodeur SILK
+ *       mono.
+ */
+
 #pragma once
 
 #include "NkSilkSynthesis.h" // NkSilkDecoderState
@@ -18,6 +21,10 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Le décodeur SILK mono : état persistant et contrôle décodé de la trame courante.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkDecoder {
 				// État persistant.
 				NkSilkDecoderState core;   // buffers de synthèse (LTP mem, état LPC, outBuf)
@@ -35,11 +42,35 @@ namespace nkentseu {
 				int32 pitchL[4] = {0};
 				int32 LTP_scale_Q14 = 0;
 
+				/**
+				 * @brief Configure le décodeur et remet son état à zéro.
+				 * @param fs_kHz La fréquence interne en kHz (8, 12 ou 16).
+				 * @param nb_subfr Le nombre de sous-trames (2 pour 10 ms, 4 pour 20 ms).
+				 */
 				void Init(int32 fs_kHz, int32 nb_subfr);
+				/**
+				 * @brief silk_decode_parameters : déquantifie les gains, passe des NLSF aux LPC (avec
+				 *        interpolation) et lit le pitch et le LTP depuis les indices de la trame.
+				 * @param condCoding Le mode de codage de libopus (0 indépendant, 1 indépendant sans échelle LTP,
+				 *        2 conditionnel).
+				 */
 				void DecodeParameters(int32 condCoding);
 				// Décode une trame SILK complète depuis le range decoder → PCM interne.
+				/**
+				 * @brief Décode une trame SILK complète en PCM à la fréquence interne (chemin normal, sans PLC ni
+				 *        CNG).
+				 * @param dec Le décodeur à plage.
+				 * @param pOut Reçoit frame_length échantillons.
+				 * @param vadFlag Le drapeau d'activité vocale de la trame.
+				 * @param condCoding Le mode de codage (voir DecodeParameters).
+				 */
 				void DecodeFrame(NkOpusRangeDecoder &dec, int16 *pOut, int32 vadFlag, int32 condCoding);
 
+				/**
+				 * @brief Vérifie decode_parameters (gains positifs, LPC stable, pitch borné) et le décodage d'une
+				 *        trame.
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 

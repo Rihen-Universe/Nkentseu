@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NKSerialization/NkISerializable.h — v3 (interface unifiée, STL-free)
@@ -27,7 +28,7 @@
  *    • L'enregistrement (Register) doit être fait avant tout accès concurrent
  *    • Typiquement : enregistrer tous les types au démarrage, dans un seul thread
  *
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
  * @version 3.0
  * @date 2026
  */
@@ -61,7 +62,7 @@
  *    • L'enregistrement (Register) doit être fait avant tout accès concurrent
  *    • Typiquement : enregistrer tous les types au démarrage, dans un seul thread
  *
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
  * @version 3.0
  * @date 2026
  */

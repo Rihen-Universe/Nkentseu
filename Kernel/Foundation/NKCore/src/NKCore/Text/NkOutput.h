@@ -1,5 +1,6 @@
 /**
  * @file NkOutput.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La sortie standard et la sortie d'erreur sans la bibliothèque C (NkPuts, NkFputs, NkFprintf, NkFflush
  *        et leurs pareils), avec un tampon par flux.
  * @ingroup CoreModule

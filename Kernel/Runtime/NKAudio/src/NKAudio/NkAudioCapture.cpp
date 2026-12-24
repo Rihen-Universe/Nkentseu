@@ -1,7 +1,7 @@
 // =============================================================================
 // NKAudio/NkAudioCapture.cpp — implémentation (voir NkAudioCapture.h)
 // Ring buffer SPSC lock-free (NkAtomic) + backend WASAPI capture (Windows) + Null.
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKAudio/NkAudioCapture.h"
 #include "NKCore/NkAtomic.h"
@@ -257,19 +257,19 @@ namespace nkentseu {
 		NkVector<NkCaptureDeviceInfo> NkAudioCapture::EnumerateDevices() {
 			NkVector<NkCaptureDeviceInfo> out;
 			CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-			IMMDeviceEnumerator *en = nullptr;
+			IMMDeviceEnumerator *enumerator = nullptr;
 			if (CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator),
-								 (void **)&en) == S_OK &&
-				en) {
+								 (void **)&enumerator) == S_OK &&
+				enumerator) {
 				IMMDevice *def = nullptr;
-				if (en->GetDefaultAudioEndpoint(eCapture, eConsole, &def) == S_OK && def) {
+				if (enumerator->GetDefaultAudioEndpoint(eCapture, eConsole, &def) == S_OK && def) {
 					NkCaptureDeviceInfo info;
 					info.name = NkString("Microphone par défaut");
 					info.isDefault = true;
 					out.PushBack(info);
 					def->Release();
 				}
-				en->Release();
+				enumerator->Release();
 			}
 			return out; // (énumération détaillée par nom = raffinement ; le device par défaut suffit)
 		}

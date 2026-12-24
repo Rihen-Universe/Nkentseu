@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkIndicesTables.cpp
 // Tables d'index SILK (pitch/LTP/uniform) — GÉNÉRÉES depuis libopus

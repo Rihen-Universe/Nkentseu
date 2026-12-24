@@ -24,7 +24,7 @@
 //   NkQuatf = NkQuatT<float32>  (recommandé pour la plupart des usages)
 //   NkQuatd = NkQuatT<float64>  (pour précision numérique élevée)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

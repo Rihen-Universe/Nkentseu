@@ -16,113 +16,113 @@ using namespace nkentseu;
 using namespace nkentseu::converse;
 
 namespace {
-	bool Egal(const NkString &s, const char *attendu) {
-		return strcmp(s.Data() ? s.Data() : "", attendu) == 0;
+	bool Equals(const NkString &s, const char *expected) {
+		return strcmp(s.Data() ? s.Data() : "", expected) == 0;
 	}
-	bool Contient(const NkString &s, const char *morceau) {
-		return strstr(s.Data() ? s.Data() : "", morceau) != nullptr;
+	bool Contains(const NkString &s, const char *chunk) {
+		return strstr(s.Data() ? s.Data() : "", chunk) != nullptr;
 	}
-	void Nettoyer(const char *chemin) {
-		if (NkFile::Exists(chemin))
-			NkFile::Delete(chemin);
+	void Clean(const char *path) {
+		if (NkFile::Exists(path))
+			NkFile::Delete(path);
 	}
-	NkConverseRequest Requete(const char *prompt, const char *catalog, const char *doc, const char *demande) {
+	NkConverseRequest Request(const char *prompt, const char *catalog, const char *doc, const char *request) {
 		NkConverseRequest r;
 		r.prompt = NkString(prompt);
 		r.catalog = NkString(catalog);
 		r.currentDoc = NkString(doc);
-		r.demande = NkString(demande);
+		r.request = NkString(request);
 		return r;
 	}
 } // namespace
 
 // ── Requete et reponse : les valeurs par defaut disent « rien n'a eu lieu » ─────────────
-TEST_CASE(NKConverse, RequeteEtReponseParDefaut) {
+TEST_CASE(NKConverse, DefaultRequestAndResponse) {
 	NkConverseRequest r;
 	ASSERT_EQUAL(0, (int)r.prompt.Length());
-	ASSERT_EQUAL(0, (int)r.demande.Length());
-	NkConverseReply rep;
-	ASSERT_FALSE(rep.success);
-	ASSERT_EQUAL(0, (int)rep.text.Length());
+	ASSERT_EQUAL(0, (int)r.request.Length());
+	NkConverseReply resp;
+	ASSERT_FALSE(resp.success);
+	ASSERT_EQUAL(0, (int)resp.text.Length());
 }
 
 // ── Le dorsal en conserve : il rend ce qu'on a pose, et compte ses appels ───────────────
-TEST_CASE(NKConverse, DorsalConserve) {
-	NkConverseBackendConserve d;
+TEST_CASE(NKConverse, CannedBackend) {
+	NkConverseBackendCanned d;
 	d.canned = NkString("bonjour");
 	NkConverseRequest r;
-	NkConverseReply rep;
+	NkConverseReply resp;
 	ASSERT_TRUE(d.IsAvailable());
-	ASSERT_TRUE(d.Complete(r, rep));
-	ASSERT_TRUE(rep.success);
-	ASSERT_TRUE(Egal(rep.text, "bonjour"));
+	ASSERT_TRUE(d.Complete(r, resp));
+	ASSERT_TRUE(resp.success);
+	ASSERT_TRUE(Equals(resp.text, "bonjour"));
 	ASSERT_EQUAL(1, (int)d.calls);
 	ASSERT_TRUE(strcmp(d.Name(), "conserve") == 0);
 
 	// Rien de pose : un refus NOMME, pas un succes vide.
-	NkConverseBackendConserve vide;
-	NkConverseReply rep2;
-	ASSERT_FALSE(vide.Complete(r, rep2));
-	ASSERT_FALSE(rep2.success);
-	ASSERT_TRUE(Contient(rep2.error, "rien a rendre"));
+	NkConverseBackendCanned empty;
+	NkConverseReply resp2;
+	ASSERT_FALSE(empty.Complete(r, resp2));
+	ASSERT_FALSE(resp2.success);
+	ASSERT_TRUE(Contains(resp2.error, "rien a rendre"));
 
 	// Indisponible : refuse meme avec une reponse posee.
-	NkConverseBackendConserve eteint;
-	eteint.canned = NkString("x");
-	eteint.available = false;
-	NkConverseReply rep3;
-	ASSERT_FALSE(eteint.IsAvailable());
-	ASSERT_FALSE(eteint.Complete(r, rep3));
+	NkConverseBackendCanned off;
+	off.canned = NkString("x");
+	off.available = false;
+	NkConverseReply resp3;
+	ASSERT_FALSE(off.IsAvailable());
+	ASSERT_FALSE(off.Complete(r, resp3));
 }
 
 // ── Le dorsal fichier : il ecrit l'invite complete et relit la reponse ──────────────────
-TEST_CASE(NKConverse, DorsalFichier) {
-	NkConverseBackendFichier d;
+TEST_CASE(NKConverse, FileBackend) {
+	NkConverseBackendFile d;
 	d.promptPath = NkString("nkconverse_test_fichier_invite.txt");
 	d.replyPath = NkString("nkconverse_test_fichier_reponse.txt");
-	Nettoyer(d.promptPath.Data());
-	Nettoyer(d.replyPath.Data());
+	Clean(d.promptPath.Data());
+	Clean(d.replyPath.Data());
 
-	const NkConverseRequest r = Requete("FORMAT", "CATALOGUE", "DOCUMENT", "FAIS-MOI UN BOUTON");
+	const NkConverseRequest r = Request("FORMAT", "CATALOGUE", "DOCUMENT", "FAIS-MOI UN BOUTON");
 
 	// 1. Pas de fichier de reponse : refus nomme, mais l'invite est ecrite.
-	NkConverseReply rep;
-	ASSERT_FALSE(d.Complete(r, rep));
-	ASSERT_TRUE(Contient(rep.error, "nkconverse_test_fichier_reponse.txt"));
+	NkConverseReply resp;
+	ASSERT_FALSE(d.Complete(r, resp));
+	ASSERT_TRUE(Contains(resp.error, "nkconverse_test_fichier_reponse.txt"));
 	ASSERT_TRUE(NkFile::Exists(d.promptPath.Data()));
-	const NkString ecrit = NkFile::ReadAllText(d.promptPath.Data());
-	ASSERT_TRUE(Contient(ecrit, "FORMAT"));
-	ASSERT_TRUE(Contient(ecrit, "--- composants declares ---"));
-	ASSERT_TRUE(Contient(ecrit, "CATALOGUE"));
-	ASSERT_TRUE(Contient(ecrit, "--- document courant ---"));
-	ASSERT_TRUE(Contient(ecrit, "DOCUMENT"));
-	ASSERT_TRUE(Contient(ecrit, "FAIS-MOI UN BOUTON"));
+	const NkString written = NkFile::ReadAllText(d.promptPath.Data());
+	ASSERT_TRUE(Contains(written, "FORMAT"));
+	ASSERT_TRUE(Contains(written, "--- composants declares ---"));
+	ASSERT_TRUE(Contains(written, "CATALOGUE"));
+	ASSERT_TRUE(Contains(written, "--- document courant ---"));
+	ASSERT_TRUE(Contains(written, "DOCUMENT"));
+	ASSERT_TRUE(Contains(written, "FAIS-MOI UN BOUTON"));
 	// L'invite memorisee est celle qui est partie, octet pour octet.
-	ASSERT_TRUE(Egal(d.DerniereInvite(), ecrit.Data()));
+	ASSERT_TRUE(Equals(d.LastPrompt(), written.Data()));
 
 	// 2. La reponse est posee : elle est relue telle quelle.
 	NkFile::WriteAllText(d.replyPath.Data(), "REPONSE DU MODELE");
-	NkConverseReply rep2;
-	ASSERT_TRUE(d.Complete(r, rep2));
-	ASSERT_TRUE(rep2.success);
-	ASSERT_TRUE(Egal(rep2.text, "REPONSE DU MODELE"));
+	NkConverseReply resp2;
+	ASSERT_TRUE(d.Complete(r, resp2));
+	ASSERT_TRUE(resp2.success);
+	ASSERT_TRUE(Equals(resp2.text, "REPONSE DU MODELE"));
 
 	// 3. Fichier de reponse vide : refus, pas un succes.
 	NkFile::WriteAllText(d.replyPath.Data(), "");
-	NkConverseReply rep3;
-	ASSERT_FALSE(d.Complete(r, rep3));
-	ASSERT_TRUE(Contient(rep3.error, "vide"));
+	NkConverseReply resp3;
+	ASSERT_FALSE(d.Complete(r, resp3));
+	ASSERT_TRUE(Contains(resp3.error, "vide"));
 
 	ASSERT_TRUE(d.IsAvailable());
 	ASSERT_TRUE(strcmp(d.Name(), "fichier") == 0);
-	Nettoyer(d.promptPath.Data());
-	Nettoyer(d.replyPath.Data());
+	Clean(d.promptPath.Data());
+	Clean(d.replyPath.Data());
 }
 
 // ── L'assemblage de la requete (dorsal processus) : sections et ordre ───────────────────
-TEST_CASE(NKConverse, AssemblageDeLaRequete) {
+TEST_CASE(NKConverse, RequestAssembly) {
 	NkString full;
-	NkConverseBackendProcessus::EcrireRequete(Requete("P", "C", "D", "Q"), full);
+	NkConverseBackendProcess::WriteRequest(Request("P", "C", "D", "Q"), full);
 	const char *s = full.Data();
 	const char *pc = strstr(s, "--- composants declares ---");
 	const char *pd = strstr(s, "--- document courant ---");
@@ -133,144 +133,144 @@ TEST_CASE(NKConverse, AssemblageDeLaRequete) {
 	ASSERT_TRUE(pd < pq);
 
 	// Sections vides : elles ne sont pas ecrites.
-	NkString court;
-	NkConverseBackendProcessus::EcrireRequete(Requete("P", "", "", ""), court);
-	ASSERT_TRUE(Egal(court, "P"));
+	NkString shortText;
+	NkConverseBackendProcess::WriteRequest(Request("P", "", "", ""), shortText);
+	ASSERT_TRUE(Equals(shortText, "P"));
 }
 
-TEST_CASE(NKConverse, RemplirChaqueOccurrence) {
+TEST_CASE(NKConverse, FillEveryOccurrence) {
 	NkString s("{a} et {a} et {b}");
-	NkConverseBackendProcessus::Remplir(s, "{a}", "X");
-	ASSERT_TRUE(Egal(s, "X et X et {b}"));
+	NkConverseBackendProcess::Fill(s, "{a}", "X");
+	ASSERT_TRUE(Equals(s, "X et X et {b}"));
 }
 
 // ── Le dorsal processus : un vrai processus local (copie de fichier) ────────────────────
-TEST_CASE(NKConverse, DorsalProcessus) {
-	NkConverseBackendProcessus d;
-	d.nom = NkString("copie-locale");
-	d.invitePath = NkString("nkconverse_test_proc_invite.txt");
-	d.sortiePath = NkString("nkconverse_test_proc_sortie.txt");
-	Nettoyer(d.invitePath.Data());
-	Nettoyer(d.sortiePath.Data());
-	const NkConverseRequest r = Requete("PROMPT-PROC", "", "", "");
+TEST_CASE(NKConverse, ProcessBackend) {
+	NkConverseBackendProcess d;
+	d.name = NkString("copie-locale");
+	d.promptPath = NkString("nkconverse_test_proc_invite.txt");
+	d.outputPath = NkString("nkconverse_test_proc_sortie.txt");
+	Clean(d.promptPath.Data());
+	Clean(d.outputPath.Data());
+	const NkConverseRequest r = Request("PROMPT-PROC", "", "", "");
 
 	// 1. Sans gabarit : refus nomme, indisponible.
-	NkConverseReply rien;
+	NkConverseReply nothing;
 	ASSERT_FALSE(d.IsAvailable());
-	ASSERT_FALSE(d.Complete(r, rien));
-	ASSERT_TRUE(Contient(rien.error, "REFUS"));
+	ASSERT_FALSE(d.Complete(r, nothing));
+	ASSERT_TRUE(Contains(nothing.error, "REFUS"));
 
 	// 2. Le « modele » est une copie : la sortie est l'invite.
 #if defined(_WIN32)
-	d.gabarit = NkString("cmd /c copy /Y {invite} {sortie}");
+	d.commandTemplate = NkString("cmd /c copy /Y {invite} {sortie}");
 #else
-	d.gabarit = NkString("cp {invite} {sortie}");
+	d.commandTemplate = NkString("cp {invite} {sortie}");
 #endif
 	ASSERT_TRUE(d.IsAvailable());
-	NkConverseReply rep;
-	ASSERT_TRUE(d.Complete(r, rep));
-	ASSERT_TRUE(rep.success);
-	ASSERT_EQUAL(0, (int)d.dernierCode);
-	ASSERT_TRUE(Contient(rep.text, "PROMPT-PROC"));
-	ASSERT_TRUE(Egal(d.DerniereInvite(), "PROMPT-PROC"));
+	NkConverseReply resp;
+	ASSERT_TRUE(d.Complete(r, resp));
+	ASSERT_TRUE(resp.success);
+	ASSERT_EQUAL(0, (int)d.lastCode);
+	ASSERT_TRUE(Contains(resp.text, "PROMPT-PROC"));
+	ASSERT_TRUE(Equals(d.LastPrompt(), "PROMPT-PROC"));
 	ASSERT_TRUE(strcmp(d.Name(), "copie-locale") == 0);
 
 	// 3. Un processus qui n'ecrit rien : la sortie d'un lancement precedent ne doit PAS
 	//    passer pour la reponse (garde « effacer la sortie avant »).
-	NkFile::WriteAllText(d.sortiePath.Data(), "RELIQUAT");
+	NkFile::WriteAllText(d.outputPath.Data(), "RELIQUAT");
 #if defined(_WIN32)
-	d.gabarit = NkString("cmd /c exit 3");
+	d.commandTemplate = NkString("cmd /c exit 3");
 #else
-	d.gabarit = NkString("exit 3");
+	d.commandTemplate = NkString("exit 3");
 #endif
-	NkConverseReply echec;
-	ASSERT_FALSE(d.Complete(r, echec));
-	ASSERT_FALSE(echec.success);
-	ASSERT_TRUE(Contient(echec.error, "REFUS"));
-	ASSERT_EQUAL(0, (int)echec.text.Length());
+	NkConverseReply failure;
+	ASSERT_FALSE(d.Complete(r, failure));
+	ASSERT_FALSE(failure.success);
+	ASSERT_TRUE(Contains(failure.error, "REFUS"));
+	ASSERT_EQUAL(0, (int)failure.text.Length());
 
-	Nettoyer(d.invitePath.Data());
-	Nettoyer(d.sortiePath.Data());
+	Clean(d.promptPath.Data());
+	Clean(d.outputPath.Data());
 }
 
 // ── La conversation : tours, historique, transcription, invite ──────────────────────────
-TEST_CASE(NKConverse, ConversationTours) {
+TEST_CASE(NKConverse, ConversationTurns) {
 	NkConverseConversation c;
-	c.sujet = NkString("un tableau de bord");
-	ASSERT_TRUE(c.Vide());
-	NkConverseBackendConserve d;
+	c.subject = NkString("un tableau de bord");
+	ASSERT_TRUE(c.IsEmpty());
+	NkConverseBackendCanned d;
 	d.canned = NkString("Quel public vise-t-il ?");
 
-	NkString erreur;
-	ASSERT_TRUE(c.Envoyer(&d, "Je veux un tableau de bord", erreur));
+	NkString error;
+	ASSERT_TRUE(c.Send(&d, "Je veux un tableau de bord", error));
 	ASSERT_EQUAL(2, (int)c.Count());
-	ASSERT_TRUE(c.Tours()[0].qui == NkQui::Moi);
-	ASSERT_TRUE(c.Tours()[1].qui == NkQui::IA);
-	ASSERT_TRUE(Egal(c.Tours()[1].texte, "Quel public vise-t-il ?"));
+	ASSERT_TRUE(c.Turns()[0].speaker == NkSpeaker::NK_Speaker_Me);
+	ASSERT_TRUE(c.Turns()[1].speaker == NkSpeaker::NK_Speaker_AI);
+	ASSERT_TRUE(Equals(c.Turns()[1].text, "Quel public vise-t-il ?"));
 
 	// Le second tour embarque l'historique dans l'invite envoyee.
 	d.canned = NkString("Merci.");
-	ASSERT_TRUE(c.Envoyer(&d, "Les eleves", erreur));
+	ASSERT_TRUE(c.Send(&d, "Les eleves", error));
 	ASSERT_EQUAL(4, (int)c.Count());
-	NkString invite;
-	c.BatirInvite(invite);
-	ASSERT_TRUE(Contient(invite, "Sujet : un tableau de bord"));
-	ASSERT_TRUE(Contient(invite, "moi> Je veux un tableau de bord"));
-	ASSERT_TRUE(Contient(invite, "ia> Quel public vise-t-il ?"));
-	ASSERT_TRUE(Contient(invite, "moi> Les eleves"));
+	NkString prompt;
+	c.BuildPrompt(prompt);
+	ASSERT_TRUE(Contains(prompt, "Sujet : un tableau de bord"));
+	ASSERT_TRUE(Contains(prompt, "moi> Je veux un tableau de bord"));
+	ASSERT_TRUE(Contains(prompt, "ia> Quel public vise-t-il ?"));
+	ASSERT_TRUE(Contains(prompt, "moi> Les eleves"));
 	ASSERT_EQUAL(2, (int)d.calls);
 
-	NkString transcrit;
-	c.Transcrire(transcrit);
-	ASSERT_TRUE(Contient(transcrit, "ia> Merci.\n"));
+	NkString transcribed;
+	c.Transcribe(transcribed);
+	ASSERT_TRUE(Contains(transcribed, "ia> Merci.\n"));
 
-	c.Effacer();
-	ASSERT_TRUE(c.Vide());
+	c.Clear();
+	ASSERT_TRUE(c.IsEmpty());
 }
 
-TEST_CASE(NKConverse, ConversationRefus) {
+TEST_CASE(NKConverse, ConversationRefusal) {
 	NkConverseConversation c;
-	NkString erreur;
-	NkConverseBackendConserve d;
+	NkString error;
+	NkConverseBackendCanned d;
 	d.canned = NkString("x");
 
 	// Invite vide : refus, aucun tour ajoute, dorsal non appele.
-	ASSERT_FALSE(c.Envoyer(&d, "", erreur));
-	ASSERT_TRUE(Contient(erreur, "vide"));
-	ASSERT_TRUE(c.Vide());
+	ASSERT_FALSE(c.Send(&d, "", error));
+	ASSERT_TRUE(Contains(error, "vide"));
+	ASSERT_TRUE(c.IsEmpty());
 	ASSERT_EQUAL(0, (int)d.calls);
 
 	// Pas de dorsal : refus nomme (le tour de l'humain est gardé).
-	ASSERT_FALSE(c.Envoyer(nullptr, "bonjour", erreur));
-	ASSERT_TRUE(Contient(erreur, "aucun dorsal"));
+	ASSERT_FALSE(c.Send(nullptr, "bonjour", error));
+	ASSERT_TRUE(Contains(error, "aucun dorsal"));
 	ASSERT_EQUAL(1, (int)c.Count());
 
 	// Dorsal qui n'a rien a rendre : l'erreur du dorsal est rapportee, pas de tour IA.
-	NkConverseBackendConserve muet;
-	ASSERT_FALSE(c.Envoyer(&muet, "encore", erreur));
-	ASSERT_TRUE(Contient(erreur, "rien a rendre"));
+	NkConverseBackendCanned silent;
+	ASSERT_FALSE(c.Send(&silent, "encore", error));
+	ASSERT_TRUE(Contains(error, "rien a rendre"));
 	ASSERT_EQUAL(2, (int)c.Count());
-	ASSERT_TRUE(c.Tours()[1].qui == NkQui::Moi);
+	ASSERT_TRUE(c.Turns()[1].speaker == NkSpeaker::NK_Speaker_Me);
 }
 
-TEST_CASE(NKConverse, EchappementDesTours) {
-	NkString echappe;
-	NkEchapper(NkString("a\\b\nc\rd"), echappe);
-	ASSERT_TRUE(Egal(echappe, "a\\\\b\\ncd"));
-	NkString retour;
-	NkDesechapper(echappe.Data(), retour);
-	ASSERT_TRUE(Egal(retour, "a\\b\ncd"));
-	ASSERT_TRUE(NkQuiParse("ia") == NkQui::IA);
-	ASSERT_TRUE(NkQuiParse("moi") == NkQui::Moi);
-	ASSERT_TRUE(strcmp(NkQuiNom(NkQui::IA), "ia") == 0);
+TEST_CASE(NKConverse, TurnEscaping) {
+	NkString escaped;
+	NkEscape(NkString("a\\b\nc\rd"), escaped);
+	ASSERT_TRUE(Equals(escaped, "a\\\\b\\ncd"));
+	NkString result;
+	NkUnescape(escaped.Data(), result);
+	ASSERT_TRUE(Equals(result, "a\\b\ncd"));
+	ASSERT_TRUE(NkSpeakerParse("ia") == NkSpeaker::NK_Speaker_AI);
+	ASSERT_TRUE(NkSpeakerParse("moi") == NkSpeaker::NK_Speaker_Me);
+	ASSERT_TRUE(strcmp(NkSpeakerName(NkSpeaker::NK_Speaker_AI), "ia") == 0);
 }
 
 // ── L'appel non bloquant : lancer, voir « en cours », recolter, refuser le double lancement ──
 namespace {
 	// Attend la fin au plus ~5 s, par pas de 10 ms ; rend vrai si recolte.
-	bool Attendre(NkEnvoiAsync &e, NkString &texte, NkString &erreur, bool &reussi) {
+	bool Wait(NkAsyncSend &e, NkString &text, NkString &error, bool &succeeded) {
 		for (int i = 0; i < 500; ++i) {
-			if (e.Recolter(texte, erreur, reussi))
+			if (e.Harvest(text, error, succeeded))
 				return true;
 			NkChrono::Sleep((int64)10);
 		}
@@ -278,54 +278,54 @@ namespace {
 	}
 } // namespace
 
-TEST_CASE(NKConverse, AppelNonBloquant) {
-	NkDorsalLent lent;
-	lent.millisecondes = 150;
-	lent.reponse = NkString("fini en retard");
-	NkEnvoiAsync e;
-	NkString pourquoi;
+TEST_CASE(NKConverse, NonBlockingCall) {
+	NkSlowBackend slow;
+	slow.milliseconds = 150;
+	slow.response = NkString("fini en retard");
+	NkAsyncSend e;
+	NkString why;
 
-	ASSERT_FALSE(e.EnCours());
-	ASSERT_TRUE(e.Lancer(&lent, NkString("invite"), pourquoi));
-	ASSERT_TRUE(e.EnCours());
+	ASSERT_FALSE(e.InProgress());
+	ASSERT_TRUE(e.Launch(&slow, NkString("invite"), why));
+	ASSERT_TRUE(e.InProgress());
 
 	// L'appelant n'est PAS gele : la reponse n'est pas la, et un second lancement est refuse.
-	NkString texte, erreur;
-	bool reussi = false;
-	ASSERT_FALSE(e.Recolter(texte, erreur, reussi));
-	ASSERT_FALSE(e.Lancer(&lent, NkString("autre"), pourquoi));
-	ASSERT_TRUE(Contient(pourquoi, "deja en cours"));
+	NkString text, error;
+	bool succeeded = false;
+	ASSERT_FALSE(e.Harvest(text, error, succeeded));
+	ASSERT_FALSE(e.Launch(&slow, NkString("autre"), why));
+	ASSERT_TRUE(Contains(why, "deja en cours"));
 
-	ASSERT_TRUE(Attendre(e, texte, erreur, reussi));
-	ASSERT_TRUE(reussi);
-	ASSERT_TRUE(Egal(texte, "fini en retard"));
-	ASSERT_FALSE(e.EnCours());
+	ASSERT_TRUE(Wait(e, text, error, succeeded));
+	ASSERT_TRUE(succeeded);
+	ASSERT_TRUE(Equals(text, "fini en retard"));
+	ASSERT_FALSE(e.InProgress());
 	ASSERT_GREATER(e.Images(), 0u); // des images sont passees pendant l'attente
 }
 
-TEST_CASE(NKConverse, AppelNonBloquantEchecEtAnnulation) {
-	NkEnvoiAsync e;
-	NkString pourquoi;
-	ASSERT_FALSE(e.Lancer(nullptr, NkString("x"), pourquoi));
-	ASSERT_TRUE(Contient(pourquoi, "aucun dorsal"));
+TEST_CASE(NKConverse, NonBlockingCallFailureAndCancel) {
+	NkAsyncSend e;
+	NkString why;
+	ASSERT_FALSE(e.Launch(nullptr, NkString("x"), why));
+	ASSERT_TRUE(Contains(why, "aucun dorsal"));
 
 	// Un dorsal qui echoue : etat « echouee », erreur rapportee.
-	NkConverseBackendConserve muet;
-	ASSERT_TRUE(e.Lancer(&muet, NkString("x"), pourquoi));
-	NkString texte, erreur;
-	bool reussi = true;
-	ASSERT_TRUE(Attendre(e, texte, erreur, reussi));
-	ASSERT_FALSE(reussi);
-	ASSERT_TRUE(Contient(erreur, "rien a rendre"));
+	NkConverseBackendCanned silent;
+	ASSERT_TRUE(e.Launch(&silent, NkString("x"), why));
+	NkString text, error;
+	bool succeeded = true;
+	ASSERT_TRUE(Wait(e, text, error, succeeded));
+	ASSERT_FALSE(succeeded);
+	ASSERT_TRUE(Contains(error, "rien a rendre"));
 
 	// Annuler : l'appelant est libre tout de suite, le travailleur finit seul.
-	NkDorsalLent lent;
-	lent.millisecondes = 100;
-	ASSERT_TRUE(e.Lancer(&lent, NkString("x"), pourquoi));
-	e.Annuler();
-	ASSERT_FALSE(e.EnCours());
+	NkSlowBackend slow;
+	slow.milliseconds = 100;
+	ASSERT_TRUE(e.Launch(&slow, NkString("x"), why));
+	e.Cancel();
+	ASSERT_FALSE(e.InProgress());
 	NkChrono::Sleep((int64)250); // laisse le travailleur lacher sa part avant la fin du cas
 
-	ASSERT_TRUE(strcmp(NkEtatTacheNom(NkEtatTache::Finie), "finie") == 0);
-	ASSERT_TRUE(strcmp(NkEtatTacheNom(NkEtatTache::EnCours), "en cours") == 0);
+	ASSERT_TRUE(strcmp(NkTaskStateName(NkTaskState::NK_TaskState_Finished), "finie") == 0);
+	ASSERT_TRUE(strcmp(NkTaskStateName(NkTaskState::NK_TaskState_In_Progress), "en cours") == 0);
 }

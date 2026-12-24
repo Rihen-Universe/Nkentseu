@@ -8,7 +8,7 @@
 //  - Tables de conversion statiques pour performance et simplicité
 //  - Respect strict des spécifications de l'header public
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -72,28 +72,28 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	const char *NkLogLevelToString(NkLogLevel level) {
 		switch (level) {
-			case NkLogLevel::NK_TRACE:
+			case NkLogLevel::NK_LogLevel_Trace:
 				return "trace";
 
-			case NkLogLevel::NK_DEBUG:
+			case NkLogLevel::NK_LogLevel_Debug:
 				return "debug";
 
-			case NkLogLevel::NK_INFO:
+			case NkLogLevel::NK_LogLevel_Info:
 				return "info";
 
-			case NkLogLevel::NK_WARN:
+			case NkLogLevel::NK_LogLevel_Warn:
 				return "warning";
 
-			case NkLogLevel::NK_ERROR:
+			case NkLogLevel::NK_LogLevel_Error:
 				return "error";
 
-			case NkLogLevel::NK_CRITICAL:
+			case NkLogLevel::NK_LogLevel_Critical:
 				return "critical";
 
-			case NkLogLevel::NK_FATAL:
+			case NkLogLevel::NK_LogLevel_Fatal:
 				return "fatal";
 
-			case NkLogLevel::NK_OFF:
+			case NkLogLevel::NK_LogLevel_Off:
 				return "off";
 
 			default:
@@ -107,28 +107,28 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	const char *NkLogLevelToShortString(NkLogLevel level) {
 		switch (level) {
-			case NkLogLevel::NK_TRACE:
+			case NkLogLevel::NK_LogLevel_Trace:
 				return "TRC";
 
-			case NkLogLevel::NK_DEBUG:
+			case NkLogLevel::NK_LogLevel_Debug:
 				return "DBG";
 
-			case NkLogLevel::NK_INFO:
+			case NkLogLevel::NK_LogLevel_Info:
 				return "INF";
 
-			case NkLogLevel::NK_WARN:
+			case NkLogLevel::NK_LogLevel_Warn:
 				return "WRN";
 
-			case NkLogLevel::NK_ERROR:
+			case NkLogLevel::NK_LogLevel_Error:
 				return "ERR";
 
-			case NkLogLevel::NK_CRITICAL:
+			case NkLogLevel::NK_LogLevel_Critical:
 				return "CRT";
 
-			case NkLogLevel::NK_FATAL:
+			case NkLogLevel::NK_LogLevel_Fatal:
 				return "FTL";
 
-			case NkLogLevel::NK_OFF:
+			case NkLogLevel::NK_LogLevel_Off:
 				return "OFF";
 
 			default:
@@ -142,43 +142,43 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkLogLevel NkStringToLogLevel(const char *str) {
 		if (str == nullptr) {
-			return NkLogLevel::NK_INFO;
+			return NkLogLevel::NK_LogLevel_Info;
 		}
 
 		if (NkEqualsIgnoreCase(str, "trace")) {
-			return NkLogLevel::NK_TRACE;
+			return NkLogLevel::NK_LogLevel_Trace;
 		}
 
 		if (NkEqualsIgnoreCase(str, "debug")) {
-			return NkLogLevel::NK_DEBUG;
+			return NkLogLevel::NK_LogLevel_Debug;
 		}
 
 		if (NkEqualsIgnoreCase(str, "info")) {
-			return NkLogLevel::NK_INFO;
+			return NkLogLevel::NK_LogLevel_Info;
 		}
 
 		if (NkEqualsIgnoreCase(str, "warn") || NkEqualsIgnoreCase(str, "warning")) {
-			return NkLogLevel::NK_WARN;
+			return NkLogLevel::NK_LogLevel_Warn;
 		}
 
 		if (NkEqualsIgnoreCase(str, "error")) {
-			return NkLogLevel::NK_ERROR;
+			return NkLogLevel::NK_LogLevel_Error;
 		}
 
 		if (NkEqualsIgnoreCase(str, "critical")) {
-			return NkLogLevel::NK_CRITICAL;
+			return NkLogLevel::NK_LogLevel_Critical;
 		}
 
 		if (NkEqualsIgnoreCase(str, "fatal")) {
-			return NkLogLevel::NK_FATAL;
+			return NkLogLevel::NK_LogLevel_Fatal;
 		}
 
 		if (NkEqualsIgnoreCase(str, "off")) {
-			return NkLogLevel::NK_OFF;
+			return NkLogLevel::NK_LogLevel_Off;
 		}
 
 		// Fallback sécurisé : niveau par défaut pour entrée non reconnue
-		return NkLogLevel::NK_INFO;
+		return NkLogLevel::NK_LogLevel_Info;
 	}
 
 	// -------------------------------------------------------------------------
@@ -187,44 +187,44 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkLogLevel NkShortStringToLogLevel(const char *str) {
 		if (str == nullptr) {
-			return NkLogLevel::NK_INFO;
+			return NkLogLevel::NK_LogLevel_Info;
 		}
 
 		// Comparaison exacte case-sensitive pour format compact optimisé
 		if (std::strcmp(str, "TRC") == 0) {
-			return NkLogLevel::NK_TRACE;
+			return NkLogLevel::NK_LogLevel_Trace;
 		}
 
 		if (std::strcmp(str, "DBG") == 0) {
-			return NkLogLevel::NK_DEBUG;
+			return NkLogLevel::NK_LogLevel_Debug;
 		}
 
 		if (std::strcmp(str, "INF") == 0) {
-			return NkLogLevel::NK_INFO;
+			return NkLogLevel::NK_LogLevel_Info;
 		}
 
 		if (std::strcmp(str, "WRN") == 0) {
-			return NkLogLevel::NK_WARN;
+			return NkLogLevel::NK_LogLevel_Warn;
 		}
 
 		if (std::strcmp(str, "ERR") == 0) {
-			return NkLogLevel::NK_ERROR;
+			return NkLogLevel::NK_LogLevel_Error;
 		}
 
 		if (std::strcmp(str, "CRT") == 0) {
-			return NkLogLevel::NK_CRITICAL;
+			return NkLogLevel::NK_LogLevel_Critical;
 		}
 
 		if (std::strcmp(str, "FTL") == 0) {
-			return NkLogLevel::NK_FATAL;
+			return NkLogLevel::NK_LogLevel_Fatal;
 		}
 
 		if (std::strcmp(str, "OFF") == 0) {
-			return NkLogLevel::NK_OFF;
+			return NkLogLevel::NK_LogLevel_Off;
 		}
 
 		// Fallback sécurisé : niveau par défaut pour entrée non reconnue
-		return NkLogLevel::NK_INFO;
+		return NkLogLevel::NK_LogLevel_Info;
 	}
 
 	// -------------------------------------------------------------------------
@@ -233,25 +233,25 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	const char *NkLogLevelToANSIColor(NkLogLevel level) {
 		switch (level) {
-			case NkLogLevel::NK_TRACE:
+			case NkLogLevel::NK_LogLevel_Trace:
 				return "\033[37m"; // Blanc : messages de trace discrets
 
-			case NkLogLevel::NK_DEBUG:
+			case NkLogLevel::NK_LogLevel_Debug:
 				return "\033[36m"; // Cyan : informations de débogage
 
-			case NkLogLevel::NK_INFO:
+			case NkLogLevel::NK_LogLevel_Info:
 				return "\033[32m"; // Vert : messages informatifs normaux
 
-			case NkLogLevel::NK_WARN:
+			case NkLogLevel::NK_LogLevel_Warn:
 				return "\033[33m"; // Jaune : avertissements visibles
 
-			case NkLogLevel::NK_ERROR:
+			case NkLogLevel::NK_LogLevel_Error:
 				return "\033[31m"; // Rouge : erreurs nécessitant attention
 
-			case NkLogLevel::NK_CRITICAL:
+			case NkLogLevel::NK_LogLevel_Critical:
 				return "\033[35m"; // Magenta : situations critiques
 
-			case NkLogLevel::NK_FATAL:
+			case NkLogLevel::NK_LogLevel_Fatal:
 				return "\033[41m\033[37m"; // Fond rouge + texte blanc : fatal
 
 			default:
@@ -265,25 +265,25 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	uint16 NkLogLevelToWindowsColor(NkLogLevel level) {
 		switch (level) {
-			case NkLogLevel::NK_TRACE:
+			case NkLogLevel::NK_LogLevel_Trace:
 				return 0x07; // Gris clair sur noir (FOREGROUND_INTENSITY | R|G|B)
 
-			case NkLogLevel::NK_DEBUG:
+			case NkLogLevel::NK_LogLevel_Debug:
 				return 0x0B; // Cyan clair sur noir (FOREGROUND_INTENSITY | G|B)
 
-			case NkLogLevel::NK_INFO:
+			case NkLogLevel::NK_LogLevel_Info:
 				return 0x0A; // Vert clair sur noir (FOREGROUND_INTENSITY | G)
 
-			case NkLogLevel::NK_WARN:
+			case NkLogLevel::NK_LogLevel_Warn:
 				return 0x0E; // Jaune sur noir (FOREGROUND_INTENSITY | R|G)
 
-			case NkLogLevel::NK_ERROR:
+			case NkLogLevel::NK_LogLevel_Error:
 				return 0x0C; // Rouge clair sur noir (FOREGROUND_INTENSITY | R)
 
-			case NkLogLevel::NK_CRITICAL:
+			case NkLogLevel::NK_LogLevel_Critical:
 				return 0x0D; // Magenta clair sur noir (FOREGROUND_INTENSITY | R|B)
 
-			case NkLogLevel::NK_FATAL:
+			case NkLogLevel::NK_LogLevel_Fatal:
 				return 0x4F; // Blanc sur fond rouge (BACKGROUND_RED | FOREGROUND_R|G|B|INTENSITY)
 
 			default:

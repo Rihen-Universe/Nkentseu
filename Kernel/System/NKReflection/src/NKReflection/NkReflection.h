@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/include/NKReflection/NkReflection.h
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.0.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -30,6 +30,22 @@
 
 #ifndef NK_REFLECTION_NKREFLECTION_H
 #define NK_REFLECTION_NKREFLECTION_H
+
+/**
+ * @file NkReflection.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Point d'entrée unique de NKReflection : inclut tous les en-têtes publics du module (types, propriétés,
+ *        méthodes, classes, registre, énumérations, conteneurs, variant, inspecteur) et ses fonctions d'aide.
+ * @ingroup ReflectionModule
+ */
+
+/**
+ * @defgroup ReflectionModule Module NKReflection
+ * @brief La réflexion de Nkentseu à l'exécution, sans bibliothèque standard : décrire une classe (propriétés,
+ *        méthodes, héritage), la retrouver par son nom, lire et écrire ses champs sans connaître leur type à la
+ *        compilation, et alimenter la sérialisation et l'inspecteur de l'éditeur.
+ */
+/** @defgroup ReflectionApiMacros Macros d'export de NKReflection (NKENTSEU_REFLECTION_API...) @ingroup ReflectionModule */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : CONFIGURATION DU MODULE

@@ -26,7 +26,7 @@ nkentseu::NkAssertAction DebugCallback(const nkentseu::NkAssertionInfo& info) {
 		info.message ? info.message : "(none)"
 	);
 	// Break into debugger for immediate inspection
-	return nkentseu::NkAssertAction::NK_BREAK;
+	return nkentseu::NkAssertAction::NK_AssertAction_Break;
 }
 
 // Handler release : logging + abort contrôlé
@@ -38,7 +38,7 @@ nkentseu::NkAssertAction ReleaseCallback(const nkentseu::NkAssertionInfo& info) 
 		info.line
 	);
 	// Abort to avoid corrupted state propagation
-	return nkentseu::NkAssertAction::NK_ABORT;
+	return nkentseu::NkAssertAction::NK_AssertAction_Abort;
 }
 
 // Configuration conditionnelle au démarrage
@@ -78,8 +78,8 @@ public:
 
 		if (it != policies.end()) {
 			// Politique explicite : appliquer directement
-			if (it->second == nkentseu::NkAssertAction::NK_IGNORE) {
-				return nkentseu::NkAssertAction::NK_IGNORE;
+			if (it->second == nkentseu::NkAssertAction::NK_AssertAction_Ignore) {
+				return nkentseu::NkAssertAction::NK_AssertAction_Ignore;
 			}
 			// Autres politiques : logging + action
 			LogWithPolicy(info, it->second);
@@ -112,10 +112,10 @@ void SetupModulePolicies() {
 	using namespace nkentseu;
 
 	// Module expérimental : ignorer les assertions non-critiques
-	AssertModuleConfig::SetModulePolicy("Experimental", NkAssertAction::NK_CONTINUE);
+	AssertModuleConfig::SetModulePolicy("Experimental", NkAssertAction::NK_AssertAction_Continue);
 
 	// Module critique : toujours abort sur échec
-	AssertModuleConfig::SetModulePolicy("Security", NkAssertAction::NK_ABORT);
+	AssertModuleConfig::SetModulePolicy("Security", NkAssertAction::NK_AssertAction_Abort);
 
 	// Installer le handler module-aware
 	NkAssertHandler::SetCallback(AssertModuleConfig::ModuleAwareCallback);
@@ -140,14 +140,14 @@ public:
 
 	// Callback principal qui invoque toute la chaîne
 	static nkentseu::NkAssertAction ChainCallback(const nkentseu::NkAssertionInfo& info) {
-		nkentseu::NkAssertAction finalAction = nkentseu::NkAssertAction::NK_CONTINUE;
+		nkentseu::NkAssertAction finalAction = nkentseu::NkAssertAction::NK_AssertAction_Continue;
 
 		// Invoquer chaque handler de la chaîne
 		for (auto handler : GetHandlerChain()) {
 			if (handler) {
 				auto action = handler(info);
 				// Dernière action non-CONTINUE devient l'action finale
-				if (action != nkentseu::NkAssertAction::NK_CONTINUE) {
+				if (action != nkentseu::NkAssertAction::NK_AssertAction_Continue) {
 					finalAction = action;
 				}
 			}
@@ -166,20 +166,20 @@ private:
 // Handlers individuels pour différentes destinations
 nkentseu::NkAssertAction ConsoleLogger(const nkentseu::NkAssertionInfo& info) {
 	fprintf(stderr, "[ASSERT] %s:%d: %s\n", info.file, info.line, info.expression);
-	return nkentseu::NkAssertAction::NK_CONTINUE;  // Continuer vers next handler
+	return nkentseu::NkAssertAction::NK_AssertAction_Continue;  // Continuer vers next handler
 }
 
 nkentseu::NkAssertAction FileLogger(const nkentseu::NkAssertionInfo& info) {
 	// Append to assertion log file...
-	return nkentseu::NkAssertAction::NK_CONTINUE;
+	return nkentseu::NkAssertAction::NK_AssertAction_Continue;
 }
 
 nkentseu::NkAssertAction DebuggerHandler(const nkentseu::NkAssertionInfo& info) {
 	#if defined(NKENTSEU_DEBUG)
 		NKENTSEU_DEBUGBREAK();
-		return nkentseu::NkAssertAction::NK_BREAK;
+		return nkentseu::NkAssertAction::NK_AssertAction_Break;
 	#else
-		return nkentseu::NkAssertAction::NK_CONTINUE;
+		return nkentseu::NkAssertAction::NK_AssertAction_Continue;
 	#endif
 }
 
@@ -222,15 +222,15 @@ do { \
 		\
 		/\* Exécution de l'action retournée *\/ \
 		switch (action) { \
-			case nkentseu::NkAssertAction::NK_BREAK: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Break: \
 				NKENTSEU_DEBUGBREAK(); \
 				break; \
-			case nkentseu::NkAssertAction::NK_ABORT: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Abort: \
 				std::abort(); \
 				break; \
-			case nkentseu::NkAssertAction::NK_CONTINUE: \
-			case nkentseu::NkAssertAction::NK_IGNORE: \
-			case nkentseu::NkAssertAction::NK_IGNORE_ALL: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Continue: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Ignore: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Ignore_All: \
 				/\* Continuer l'exécution *\/ \
 				break; \
 		} \
@@ -249,11 +249,11 @@ do { \
 			nkentseu::NkAssertHandler::HandleAssertion(info); \
 		\
 		/\* Forcer CONTINUE même si handler retourne ABORT *\/ \
-		if (action == nkentseu::NkAssertAction::NK_ABORT) { \
-			action = nkentseu::NkAssertAction::NK_CONTINUE; \
+		if (action == nkentseu::NkAssertAction::NK_AssertAction_Abort) { \
+			action = nkentseu::NkAssertAction::NK_AssertAction_Continue; \
 		} \
 		\
-		if (action == nkentseu::NkAssertAction::NK_BREAK) { \
+		if (action == nkentseu::NkAssertAction::NK_AssertAction_Break) { \
 			NKENTSEU_DEBUGBREAK(); \
 		} \
 	} \
@@ -298,7 +298,7 @@ public:
 			[](const nkentseu::NkAssertionInfo& info) -> nkentseu::NkAssertAction {
 				GetCapturedList().push_back(info);
 				// Retourner CONTINUE pour ne pas interrompre le test
-				return nkentseu::NkAssertAction::NK_CONTINUE;
+				return nkentseu::NkAssertAction::NK_AssertAction_Continue;
 			}
 		);
 	}

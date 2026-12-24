@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NKSerialization/pch/pch.h — Precompiled header
 #pragma once
 #include <cstddef>

@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#pragma once
 // =============================================================================
 // NkEmscriptenWindow.h â€” WASM/Emscripten platform data for NkWindow (data only)
 // =============================================================================

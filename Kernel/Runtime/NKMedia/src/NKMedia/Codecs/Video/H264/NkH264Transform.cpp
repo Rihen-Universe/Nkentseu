@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Transform.cpp — transformée + quant H.264.
 // =============================================================================

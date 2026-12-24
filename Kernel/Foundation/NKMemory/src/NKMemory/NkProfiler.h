@@ -9,7 +9,7 @@
 //  - API minimale : installation de hooks + notification + stats globales
 //  - Overhead configurable : callbacks optionnels, désactivables en release
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -31,7 +31,7 @@
 //   repetition que l'application veut) ; `activer` du bouton Sud, `annuler`
 //   de l'Est. La souris qui bouge rend la main : NkGuiNavSourisBougee(nav).
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

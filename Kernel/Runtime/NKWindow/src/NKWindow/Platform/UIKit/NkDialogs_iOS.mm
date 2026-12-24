@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkDialogs_iOS.mm
 // Implémentation UIKit des dialogues natifs iOS :

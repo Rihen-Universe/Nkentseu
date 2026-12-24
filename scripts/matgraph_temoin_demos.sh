@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Temoin de NON-REGRESSION des demos materiaux Demo4..Demo8 (indices --demo=4..8, apres le remappage de main.cpp:513-544).
 #
 # POURQUOI PAS UNE COMPARAISON DE PIXELS : mesure le 2026-08-21, trois executions

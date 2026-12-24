@@ -14,7 +14,7 @@
 //   - Leur implémentation est triviale (délégation aux méthodes non-template)
 //   - L'inlining permet l'optimisation des boucles d'attente fréquentes
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

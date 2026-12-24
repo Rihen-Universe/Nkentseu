@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSLByteCodeIO.h — Sérialisation du bytecode NkSL (.nkbc)

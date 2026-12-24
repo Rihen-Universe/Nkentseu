@@ -1,0 +1,35 @@
+module	kind	old_name	new_name	scope	note
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_LITERAL	NK_PatternToken_Literal		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_YEAR	NK_PatternToken_Year		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_MONTH	NK_PatternToken_Month		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_DAY	NK_PatternToken_Day		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_HOUR	NK_PatternToken_Hour		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_MINUTE	NK_PatternToken_Minute		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_SECOND	NK_PatternToken_Second		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_MILLIS	NK_PatternToken_Millis		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_MICROS	NK_PatternToken_Micros		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_LEVEL	NK_PatternToken_Level		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_LEVEL_SHORT	NK_PatternToken_Level_Short		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_THREAD_ID	NK_PatternToken_Thread_ID		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_THREAD_NAME	NK_PatternToken_Thread_Name		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_SOURCE_FILE	NK_PatternToken_Source_File		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_SOURCE_LINE	NK_PatternToken_Source_Line		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_FUNCTION	NK_PatternToken_Function		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_MESSAGE	NK_PatternToken_Message		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_LOGGER_NAME	NK_PatternToken_Logger_Name		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_PERCENT	NK_PatternToken_Percent		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_COLOR_START	NK_PatternToken_Color_Start		
+NKLogger	enumerator	nkentseu::NkPatternToken::Type::NK_COLOR_END	NK_PatternToken_Color_End		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_TRACE	NK_LogLevel_Trace		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_DEBUG	NK_LogLevel_Debug		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_INFO	NK_LogLevel_Info		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_WARN	NK_LogLevel_Warn		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_ERROR	NK_LogLevel_Error		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_CRITICAL	NK_LogLevel_Critical		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_FATAL	NK_LogLevel_Fatal		
+NKLogger	enumerator	nkentseu::NkLogLevel::NK_OFF	NK_LogLevel_Off		
+NKLogger	enumerator	nkentseu::NkAsyncOverflowPolicy::NK_DROP_OLDEST	NK_AsyncOverflowPolicy_Drop_Oldest		
+NKLogger	enumerator	nkentseu::NkAsyncOverflowPolicy::NK_DROP_NEWEST	NK_AsyncOverflowPolicy_Drop_Newest		
+NKLogger	enumerator	nkentseu::NkAsyncOverflowPolicy::NK_BLOCK	NK_AsyncOverflowPolicy_Block		
+NKLogger	enumerator	nkentseu::NkConsoleStream::NK_STD_OUT	NK_ConsoleStream_Out		préfixe commun retiré : Std
+NKLogger	enumerator	nkentseu::NkConsoleStream::NK_STD_ERR	NK_ConsoleStream_Err		préfixe commun retiré : Std

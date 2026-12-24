@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_ar.cpp — Self-test AR (standalone, ZÉRO stdlib, SANS caméra).
 //

@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkInspector.cpp
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-06-24
 // VERSION  : 1.0.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -44,7 +44,7 @@ namespace nkentseu {
 			out.hidden = prop->IsHiddenInEditor();
 
 			out.isContainer = prop->IsContainer();
-			out.isObject = (type.GetCategory() == NkTypeCategory::NK_CLASS) && (type.GetClass() != nullptr);
+			out.isObject = (type.GetCategory() == NkTypeCategory::NK_TypeCategory_Class) && (type.GetClass() != nullptr);
 
 			// Valeur courante (copie type-erased). On NE lit pas les conteneurs
 			// (NkVector) en variant : l'inspecteur les traite specifiquement.

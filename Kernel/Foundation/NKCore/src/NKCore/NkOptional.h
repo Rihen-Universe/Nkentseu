@@ -11,7 +11,7 @@
 //  - Intégration avec NKCore::traits pour NkMove, NkForward, etc.
 //  - Compatible header-only pour une utilisation flexible
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

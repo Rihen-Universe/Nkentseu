@@ -8,7 +8,7 @@
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Zero duplication : logique partagée extraite en helpers anonymes si nécessaire
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

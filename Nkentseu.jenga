@@ -422,7 +422,7 @@ with workspace("Nkentseu", location="."):
     with include("Kernel/System/NKConverse/NKConverse.jenga"):
         pass
     # NKIa (19/12/2026, ilyana-partout-1) : la commande de nos modeles, comme `ollama` (liste, ou, declarer, defaut,
-    # verifier). Le magasin lui-meme est dans NKConverse (NkConverseMagasin.h), partage par toutes nos applications.
+    # verifier). Le magasin lui-meme est dans NKConverse (NkConverseStore.h), partage par toutes nos applications.
     with include("Kernel/System/NKConverse/Applications/NKIa/NKIa.jenga"):
         pass
     with include("Kernel/System/NKStream/NKStream.jenga"):
@@ -572,6 +572,9 @@ with workspace("Nkentseu", location="."):
         pass
     with includeprive("Applications/NKCharacterStudio/NKCharacterStudio.jenga"):
         pass
+    # (24/12/2026, nkavatar-createur-1) la fenetre du studio : une cible a part, l'outil en ligne de commande ne change pas
+    with includeprive("Applications/NKCharacterStudio/NKCharacterStudioFenetre.jenga"):
+        pass
 
     # NKNavigation (NavMesh + pathfinding A*, sur NKCollision -- raycast reel
     # de sondage walkable). Voir Engine/Noge/ROADMAP.md, pilier Navigation IA.
@@ -591,6 +594,9 @@ with workspace("Nkentseu", location="."):
         pass
     # (23/12/2026, conquerror-regles-1) Conquerror : le coeur des regles (plateau en graphe), sans rendu, et son banc.
     with includeprive("Labo/Conquerror/Conquerror.jenga"):
+        pass
+    # (24/12/2026) projets privés de Labo : leurs noms vivent dans Labo/Prive/Prive.jenga, jamais dans ce dépôt public
+    with includeprive("Labo/Prive/Prive.jenga"):
         pass
 
     with include("Applications/NkAudioDemo/NkAudioDemo.jenga"):
@@ -635,6 +641,9 @@ with workspace("Nkentseu", location="."):
     # includeprive() le temps de l'integration : sans le dossier, rien n'est inclus et rien ne casse.
     with includeprive("Kernel/Runtime/NKPlan/NKPlan.jenga"):
         pass
+    # (24/12/2026, nkplan-1) NKPlan.exe, l'application a fenetre (NKEditorKit) : ouvrir, voir en 2D et en 3D, regler.
+    with includeprive("Applications/NKPlan/NKPlan.jenga"):
+        pass
 
     # NKBlueprint (26/11/2026, PRIVE ; decision de Rodolf : « oui » ; agent scripts-9) : le format et la machine des
     # Blueprints, dans le sous-module prive Kernel/Blueprint (depot Rihen-Universe/NKBlueprint), comme Kernel/AI.
@@ -662,6 +671,14 @@ with workspace("Nkentseu", location="."):
         pass
 
     with includeprive("Kernel/AI/NKInfer/NKInfer.jenga"):
+        pass
+
+    # (24/12/2026, petite-carte-1) NKPetiteCarte : entraîner de gros modèles sur de petites cartes (formule du budget
+    # mémoire, planificateur qui choisit les techniques, déchargement couche par couche).
+    # (24/12 05:50, coordinateur) avait été mis en commentaire : le module n'était pas inscrit dans config/modules.jenga
+    # (« module inconnu », toutes les constructions en échec). Rétabli par petite-carte-1 après l'inscription et un
+    # chargement vérifié (Jenga info).
+    with includeprive("Kernel/AI/NKPetiteCarte/NKPetiteCarte.jenga"):
         pass
 
     with includeprive("Kernel/AI/NKRL/NKRL.jenga"):
@@ -993,6 +1010,12 @@ with workspace("Nkentseu", location="."):
 
     # (24/12/2026, taim-4) NKReglageFinEssai : la course d'essai du réglage fin que TAIM lance (étape 6 du plan).
     with includeprive("Kernel/AI/Applications/NKReglageFinEssai/NKReglageFinEssai.jenga"):
+        pass
+
+    # (24/12/2026, petite-carte-1) NKPetiteCarteBanc : le banc de NKPetiteCarte (formule contre mesure, déchargement
+    # au bit près de la référence, gros modèle sur une petite carte simulée, contre-épreuves).
+    # (24/12 05:50, coordinateur) avait été mis en commentaire, même raison ; rétabli avec NKPetiteCarte.
+    with includeprive("Kernel/AI/Applications/NKPetiteCarteBanc/NKPetiteCarteBanc.jenga"):
         pass
 
     with includeprive("Kernel/AI/Applications/NKGenMeshTest/NKGenMeshTest.jenga"):

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_reflect_phase3.cpp
 // =============================================================================
@@ -42,7 +43,7 @@ static int s_fail = 0;
 // TYPES DE TEST
 // =============================================================================
 
-// Enum reflechi (categorie NK_ENUM via DetermineCategory + descripteur).
+// Enum reflechi (categorie NK_TypeCategory_Enum via DetermineCategory + descripteur).
 enum class CreatureKind : nk_uint8 {
 	Goblin = 0,
 	Orc = 3,
@@ -50,7 +51,7 @@ enum class CreatureKind : nk_uint8 {
 };
 NKENTSEU_REFLECT_ENUM(CreatureKind, Goblin, Orc, Dragon)
 
-// Sous-objet imbrique reflechi (NK_CLASS). PAS de SetClass manuel : on verifie
+// Sous-objet imbrique reflechi (NK_TypeCategory_Class). PAS de SetClass manuel : on verifie
 // que l'auto-link de NKENTSEU_REFLECT_CLASS suffit.
 class Vec3P3 {
 		NKENTSEU_REFLECT_CLASS(Vec3P3)
@@ -84,7 +85,7 @@ class Hero {
 	public:
 		// Propriete transiente posee par FLAGS (et non a la main) : ne doit PAS
 		// etre serialisee.
-		NKENTSEU_PROPERTY_FLAGS(nk_int32, cacheToken, NK_REFLECT_TRANSIENT)
+		NKENTSEU_PROPERTY_FLAGS(nk_int32, cacheToken, NK_ReflectMeta_Transient)
 	public:
 		// Propriete avec metadonnees d'edition (range/tooltip/categorie).
 		nk_float32 health;
@@ -117,8 +118,8 @@ static void WireMeta() {
 static void TestEnumReflection() {
 	printf("[TEST] Enum reflection\n");
 
-	// Categorie NK_ENUM deduite par DetermineCategory.
-	EXPECT_EQ(NkTypeOf<CreatureKind>().GetCategory(), NkTypeCategory::NK_ENUM);
+	// Categorie NK_TypeCategory_Enum deduite par DetermineCategory.
+	EXPECT_EQ(NkTypeOf<CreatureKind>().GetCategory(), NkTypeCategory::NK_TypeCategory_Enum);
 
 	// Descripteur enregistre.
 	const NkEnumDescriptor *d = NkEnumRegistry::Get().FindFor<CreatureKind>();
@@ -154,7 +155,7 @@ static void TestEditMetadata() {
 	nk_float32 mn = -1.0f, mx = -1.0f;
 	EXPECT_TRUE(health->GetRange(mn, mx));
 	EXPECT_TRUE(mn == 0.0f && mx == 100.0f);
-	EXPECT_TRUE(health->HasFlag(NK_REFLECT_RANGE));
+	EXPECT_TRUE(health->HasFlag(NK_ReflectMeta_Range));
 	EXPECT_STR(health->GetTooltip(), "Points de vie du heros");
 	EXPECT_STR(health->GetCategory(), "Stats");
 
@@ -163,7 +164,7 @@ static void TestEditMetadata() {
 	const NkProperty *cache = heroClass.GetProperty("cacheToken");
 	EXPECT_TRUE(cache != nullptr);
 	if (cache) {
-		EXPECT_TRUE(cache->HasFlag(NK_REFLECT_TRANSIENT));
+		EXPECT_TRUE(cache->HasFlag(NK_ReflectMeta_Transient));
 		EXPECT_TRUE(cache->IsTransient());
 	}
 }
@@ -261,7 +262,7 @@ static void TestContainerDescriptor() {
 
 	const NkContainerDescriptor *d = NkContainerOf<NkVector<nk_int32>>();
 	EXPECT_TRUE(d != nullptr && d->IsValid());
-	EXPECT_TRUE(d && d->elementType && d->elementType->GetCategory() == NkTypeCategory::NK_INT32);
+	EXPECT_TRUE(d && d->elementType && d->elementType->GetCategory() == NkTypeCategory::NK_TypeCategory_Int_32);
 
 	NkVector<nk_int32> v;
 	void *cont = &v;

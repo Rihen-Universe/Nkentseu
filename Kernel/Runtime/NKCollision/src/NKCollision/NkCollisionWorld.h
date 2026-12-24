@@ -22,6 +22,7 @@
 
 /**
  * @file NkCollisionWorld.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le monde de collision : corps, phase large, phase étroite, événements et requêtes.
  * @ingroup CollisionModule
  */

@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkProperty.cpp
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -28,7 +28,7 @@
 // -------------------------------------------------------------------------
 // Inclusion optionnelle pour les extensions de logging et validation.
 // NkReflectVariant.h fournit la valeur type-erased pour Get/SetValueGeneric.
-// NkString.h est tire par NkReflectVariant.h (categorie NK_STRING).
+// NkString.h est tire par NkReflectVariant.h (categorie NK_TypeCategory_String).
 
 #include "NKReflection/NkReflectVariant.h"
 #include "NKContainers/String/NkString.h"
@@ -160,8 +160,8 @@ namespace nkentseu {
 			const void *ptr = GetValuePtr(instance);
 			const NkType &type = GetType();
 
-			// Cas chaine : copie profonde via Set<NkString> (categorie NK_STRING).
-			if (type.GetCategory() == NkTypeCategory::NK_STRING) {
+			// Cas chaine : copie profonde via Set<NkString> (categorie NK_TypeCategory_String).
+			if (type.GetCategory() == NkTypeCategory::NK_TypeCategory_String) {
 				const NkString *s = static_cast<const NkString *>(ptr);
 				return NkReflectVariant::From<NkString>(*s);
 			}
@@ -189,8 +189,8 @@ namespace nkentseu {
 			const NkTypeCategory dstCat = type.GetCategory();
 
 			// Cas chaine : affectation via operator= de NkString.
-			if (dstCat == NkTypeCategory::NK_STRING) {
-				if (value.GetCategory() != NkTypeCategory::NK_STRING) {
+			if (dstCat == NkTypeCategory::NK_TypeCategory_String) {
+				if (value.GetCategory() != NkTypeCategory::NK_TypeCategory_String) {
 					return false;
 				}
 				NkString *dst = static_cast<NkString *>(ptr);
@@ -218,8 +218,8 @@ namespace nkentseu {
 			// Destination enum : ecriture de la valeur sous-jacente (taille du
 			// type) depuis une source numerique (primitif ou enum). Permet de
 			// (de)serialiser un enum depuis un int64 ou une valeur enum.
-			if (dstCat == NkTypeCategory::NK_ENUM && value.GetType() != nullptr &&
-				(value.GetType()->IsPrimitive() || srcCat == NkTypeCategory::NK_ENUM)) {
+			if (dstCat == NkTypeCategory::NK_TypeCategory_Enum && value.GetType() != nullptr &&
+				(value.GetType()->IsPrimitive() || srcCat == NkTypeCategory::NK_TypeCategory_Enum)) {
 				const nk_int64 raw = value.ToInt64();
 				const nk_usize n = type.GetSize();
 				switch (n) {
@@ -256,57 +256,57 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		nk_bool NkProperty::WritePrimitiveCoerced(void *dst, NkTypeCategory dstCat, const NkReflectVariant &value) {
 			switch (dstCat) {
-				case NkTypeCategory::NK_BOOL: {
+				case NkTypeCategory::NK_TypeCategory_Bool: {
 					nk_bool v = value.ToBool();
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT8: {
+				case NkTypeCategory::NK_TypeCategory_Int_8: {
 					nk_int8 v = static_cast<nk_int8>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT16: {
+				case NkTypeCategory::NK_TypeCategory_Int_16: {
 					nk_int16 v = static_cast<nk_int16>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT32: {
+				case NkTypeCategory::NK_TypeCategory_Int_32: {
 					nk_int32 v = static_cast<nk_int32>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT64: {
+				case NkTypeCategory::NK_TypeCategory_Int_64: {
 					nk_int64 v = value.ToInt64();
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT8: {
+				case NkTypeCategory::NK_TypeCategory_Uint_8: {
 					nk_uint8 v = static_cast<nk_uint8>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT16: {
+				case NkTypeCategory::NK_TypeCategory_Uint_16: {
 					nk_uint16 v = static_cast<nk_uint16>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT32: {
+				case NkTypeCategory::NK_TypeCategory_Uint_32: {
 					nk_uint32 v = static_cast<nk_uint32>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT64: {
+				case NkTypeCategory::NK_TypeCategory_Uint_64: {
 					nk_uint64 v = static_cast<nk_uint64>(value.ToInt64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_FLOAT32: {
+				case NkTypeCategory::NK_TypeCategory_Float_32: {
 					nk_float32 v = static_cast<nk_float32>(value.ToFloat64());
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_FLOAT64: {
+				case NkTypeCategory::NK_TypeCategory_Float_64: {
 					nk_float64 v = value.ToFloat64();
 					CopyRawBytes(dst, &v, sizeof(v));
 					return true;
@@ -381,22 +381,22 @@ namespace nkentseu {
 			// Dispatch sur le type pour le formatage approprie
 			const NkType& type = prop.GetType();
 			switch (type.GetCategory()) {
-				case NkTypeCategory::NK_BOOL: {
+				case NkTypeCategory::NK_TypeCategory_Bool: {
 					nk_bool value = prop.GetValue<nk_bool>(instance);
 					writer.WriteBool(value);
 					break;
 				}
-				case NkTypeCategory::NK_INT32: {
+				case NkTypeCategory::NK_TypeCategory_Int_32: {
 					nk_int32 value = prop.GetValue<nk_int32>(instance);
 					writer.WriteInt(value);
 					break;
 				}
-				case NkTypeCategory::NK_FLOAT32: {
+				case NkTypeCategory::NK_TypeCategory_Float_32: {
 					nk_float32 value = prop.GetValue<nk_float32>(instance);
 					writer.WriteFloat(value);
 					break;
 				}
-				case NkTypeCategory::NK_STRING: {
+				case NkTypeCategory::NK_TypeCategory_String: {
 					// Hypothetique : gestion des chaines via NkString
 					// const NkString& value = prop.GetValue<NkString>(instance);
 					// writer.WriteString(value.Data());
@@ -447,18 +447,18 @@ namespace nkentseu {
 			nk_bool typeMatch = false;
 
 			switch (type.GetCategory()) {
-				case NkTypeCategory::NK_BOOL:
+				case NkTypeCategory::NK_TypeCategory_Bool:
 					typeMatch = jsonValue.IsBool();
 					break;
-				case NkTypeCategory::NK_INT32:
-				case NkTypeCategory::NK_INT64:
+				case NkTypeCategory::NK_TypeCategory_Int_32:
+				case NkTypeCategory::NK_TypeCategory_Int_64:
 					typeMatch = jsonValue.IsNumber() && !jsonValue.IsFloat();
 					break;
-				case NkTypeCategory::NK_FLOAT32:
-				case NkTypeCategory::NK_FLOAT64:
+				case NkTypeCategory::NK_TypeCategory_Float_32:
+				case NkTypeCategory::NK_TypeCategory_Float_64:
 					typeMatch = jsonValue.IsNumber();
 					break;
-				case NkTypeCategory::NK_STRING:
+				case NkTypeCategory::NK_TypeCategory_String:
 					typeMatch = jsonValue.IsString();
 					break;
 				default:
@@ -477,13 +477,13 @@ namespace nkentseu {
 
 			// Extraction et assignation selon le type
 			switch (type.GetCategory()) {
-				case NkTypeCategory::NK_BOOL:
+				case NkTypeCategory::NK_TypeCategory_Bool:
 					prop.SetValue<nk_bool>(instance, jsonValue.AsBool());
 					break;
-				case NkTypeCategory::NK_INT32:
+				case NkTypeCategory::NK_TypeCategory_Int_32:
 					prop.SetValue<nk_int32>(instance, static_cast<nk_int32>(jsonValue.AsInt()));
 					break;
-				case NkTypeCategory::NK_FLOAT32:
+				case NkTypeCategory::NK_TypeCategory_Float_32:
 					prop.SetValue<nk_float32>(instance, static_cast<nk_float32>(jsonValue.AsFloat()));
 					break;
 				// ... autres cas

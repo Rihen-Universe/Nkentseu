@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\Specialized\NkOctree.h
 // DESCRIPTION: Octree pour le partitionnement spatial 3D
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-04-26
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
@@ -24,6 +24,12 @@
 //   - NKCore/Assert/NkAssert.h  : Macros d'assertion pour le débogage sécurisé
 //
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkOctree.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkOctree : partition de l'espace 3D en octants, pour les requêtes spatiales.
+ */
 
 #pragma once
 
@@ -162,6 +168,9 @@ namespace nkentseu {
 					 * @return Tableau [cx, cy, cz] des coordonnées du centre
 					 * @note Utile pour les calculs de distance et de subdivision
 					 * @note Complexité O(1) : 3 additions et 3 divisions par 2
+					 * @param outX Reçoit la coordonnée x du centre (X + Width / 2).
+					 * @param outY Reçoit la coordonnée y du centre (Y + Height / 2).
+					 * @param outZ Reçoit la coordonnée z du centre (Z + Depth / 2).
 					 */
 					void GetCenter(float &outX, float &outY, float &outZ) const {
 						outX = X + Width * 0.5f;

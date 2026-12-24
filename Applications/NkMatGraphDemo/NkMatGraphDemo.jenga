@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkMatGraphDemo — le graphe de materiaux REND, prouve par des valeurs calculables.
 
 APPLICATION et non `tests/` : la politique du workspace desactive l'execution des

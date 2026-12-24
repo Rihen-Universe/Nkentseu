@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core/NkLogger/src/NkLogger/NkRegistry.cpp
 // DESCRIPTION: Implémentation du registre global des loggers.
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 
@@ -37,7 +37,7 @@ namespace nkentseu {
 	 * @brief Constructeur privé
 	 */
 	NkRegistry::NkRegistry()
-		: m_GlobalLevel(NkLogLevel::NK_INFO), m_GlobalPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN),
+		: m_GlobalLevel(NkLogLevel::NK_LogLevel_Info), m_GlobalPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN),
 		  m_Initialized(false) {
 	}
 

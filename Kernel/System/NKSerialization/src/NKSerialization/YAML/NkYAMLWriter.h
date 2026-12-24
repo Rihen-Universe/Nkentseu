@@ -16,7 +16,7 @@
 //  - Valeurs scalaires : null (~), booléens, nombres, strings échappés
 //  - Tableaux : syntaxe "- item" avec indentation correcte
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

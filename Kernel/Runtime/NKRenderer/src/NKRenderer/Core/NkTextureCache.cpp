@@ -50,12 +50,12 @@ namespace nkentseu {
 		// Un renvoi, et c'est le point : le four (`Tools/NkTexBake`) et le moteur
 		// doivent calculer la MEME empreinte, sinon la pre-cuisson ne sert jamais
 		// et rien ne le signale. La definition unique vit dans `NkTextureOven.h`.
-		nk_uint64 NkTextureCache::Empreinte(const char *cheminSource, const NkTexOvenReglages &reglages) noexcept {
-			return NkTexCacheNommage::Empreinte(cheminSource, reglages);
+		nk_uint64 NkTextureCache::Empreinte(const char *cheminSource, const NkTexOvenSettings &reglages) noexcept {
+			return NkTexCacheNaming::Fingerprint(cheminSource, reglages);
 		}
 
 		NkString NkTextureCache::Chemin(nk_uint64 empreinte) noexcept {
-			return NkTexCacheNommage::Chemin(empreinte);
+			return NkTexCacheNaming::Path(empreinte);
 		}
 
 		bool NkTextureCache::Existe(const NkString &chemin) noexcept {
@@ -111,7 +111,7 @@ namespace nkentseu {
 			return n;
 		}
 
-		bool NkTextureCache::Invalider(const char *cheminSource, const NkTexOvenReglages &reglages) noexcept {
+		bool NkTextureCache::Invalider(const char *cheminSource, const NkTexOvenSettings &reglages) noexcept {
 			const nk_uint64 empreinte = Empreinte(cheminSource, reglages);
 			if (empreinte == 0u)
 				return false;

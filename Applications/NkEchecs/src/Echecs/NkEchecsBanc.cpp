@@ -8,7 +8,7 @@
 // sans aucun rapport avec celui-ci. Un banc qui compare un code aux attentes de
 // son auteur valide surtout son auteur ; celui-ci ne le peut pas.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Echecs/NkEchecsBanc.h"

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File   TestFLAC.cpp
  * @Brief  Smoke test : charge un .flac reel via NkFile (Android-friendly) et stats.
@@ -30,7 +31,7 @@ int main(int argc, char **argv) {
 
 	std::printf("[TestFLAC] Fichier lu : %lld octets\n", (long long)size);
 
-	AudioSample s = NkFLACCodec::Decode(buf, usize(size), nullptr);
+	NkAudioSample s = NkFLACCodec::Decode(buf, usize(size), nullptr);
 	memory::NkFree(buf, nullptr);
 
 	if (!s.IsValid()) {
@@ -58,12 +59,12 @@ int main(int argc, char **argv) {
 				float(sum / double(n)));
 
 	const char *outPath = "Build/test_flac_output.wav";
-	if (AudioLoader::SaveWAV(outPath, s)) {
+	if (NkAudioLoader::SaveWAV(outPath, s)) {
 		std::printf("[TestFLAC] Sauve WAV : %s\n", outPath);
 	} else {
 		std::printf("[TestFLAC] Echec save WAV\n");
 	}
 
-	AudioLoader::Free(s);
+	NkAudioLoader::Free(s);
 	return 0;
 }

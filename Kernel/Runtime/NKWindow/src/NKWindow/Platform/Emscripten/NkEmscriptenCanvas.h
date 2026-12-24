@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkEmscriptenCanvas.h — LA taille du canvas Web, calculee UNE seule fois
 //

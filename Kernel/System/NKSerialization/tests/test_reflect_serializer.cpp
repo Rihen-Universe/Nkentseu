@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_reflect_serializer.cpp
 // =============================================================================
@@ -43,7 +44,7 @@ static int s_fail = 0;
 // section private. On declare donc les membres explicitement, puis on les
 // reflechit via NKENTSEU_REFLECT_PROPERTY, en re-ouvrant public a chaque fois.
 
-// Sous-objet imbrique reflechi (categorie NK_CLASS avec NkClass associe).
+// Sous-objet imbrique reflechi (categorie NK_TypeCategory_Class avec NkClass associe).
 class Vec3Like {
 		NKENTSEU_REFLECT_CLASS(Vec3Like)
 	public:
@@ -89,7 +90,7 @@ class Entity {
 		Vec3Like position;
 		NKENTSEU_REFLECT_PROPERTY(position)
 	public:
-		// Propriete transiente : enregistree manuellement avec le flag NK_TRANSIENT
+		// Propriete transiente : enregistree manuellement avec le flag NK_PropertyFlags_Transient
 		// dans WireReflection (la macro NKENTSEU_PROPERTY ne porte pas de flags).
 		nk_int32 cacheToken;
 
@@ -101,7 +102,7 @@ class Entity {
 // =============================================================================
 // LIAISON DE TYPE NKType -> NkClass (necessaire pour les objets imbriques)
 // =============================================================================
-// Pour qu'une propriete de type Vec3Like soit reconnue comme NK_CLASS avec un
+// Pour qu'une propriete de type Vec3Like soit reconnue comme NK_TypeCategory_Class avec un
 // NkClass associe, on lie le NkType<Vec3Like> a son NkClass. On le fait une
 // fois au demarrage du test (idempotent).
 
@@ -114,11 +115,11 @@ static void WireReflection() {
 	const_cast<reflection::NkType &>(reflection::NkTypeOf<Vec3Like>()).SetClass(&vecClass);
 	const_cast<reflection::NkType &>(reflection::NkTypeOf<Entity>()).SetClass(&entityClass);
 
-	// Enregistre la propriete transiente "cacheToken" avec le flag NK_TRANSIENT.
+	// Enregistre la propriete transiente "cacheToken" avec le flag NK_PropertyFlags_Transient.
 	// Statique : creee une seule fois ; AddProperty deduplique par nom.
 	static reflection::NkProperty s_cacheTokenProp("cacheToken", reflection::NkTypeOf<nk_int32>(),
 												   offsetof(Entity, cacheToken),
-												   static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_TRANSIENT));
+												   static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Transient));
 	const_cast<reflection::NkClass &>(entityClass).AddProperty(&s_cacheTokenProp);
 
 	reflection::NkRegistry::Get().RegisterClass(&entityClass);

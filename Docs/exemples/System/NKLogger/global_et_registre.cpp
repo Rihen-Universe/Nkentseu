@@ -19,7 +19,7 @@ int main() {
 	NkLog::Instance().ClearSinks();
 	NkLog::Instance().AddSink(console);
 	// Initialize règle son nom, son motif et son seuil. Le motif "%n" donne le nom du logger.
-	NkLog::Initialize("Jeu", "[%L] %n : %v", NkLogLevel::NK_INFO);
+	NkLog::Initialize("Jeu", "[%L] %n : %v", NkLogLevel::NK_LogLevel_Info);
 	logger.Info("le jeu démarre");
 	logger.Info("niveau {0} chargé", 3);
 	logger.Debug("ce détail est ignoré, car le seuil est Info");

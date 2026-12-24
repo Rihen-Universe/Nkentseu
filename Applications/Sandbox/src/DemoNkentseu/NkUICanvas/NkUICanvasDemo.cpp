@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
 // DONT L'OBJET est NKUI, module deprecie remplace par NKGui. Source conservee ;
 // elle meurt avec le module NKUI le jour ou Rodolf en decide la suppression
@@ -210,9 +211,9 @@ int nkmain(const NkEntryState &state) {
 
 	// Police : priorite a l'EMBARQUEE NKFont (portable, pas de fichier externe),
 	// repli sur une police SYSTEME. L'atlas bitmap builtin est vide (glyphs=0).
-	int32 uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::DroidSans, 18.f);
+	int32 uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, 18.f);
 	if (uiFontId < 0)
-		uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::ProggyClean, 16.f);
+		uiFontId = ctx.fontManager.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 16.f);
 	if (uiFontId < 0)
 		uiFontId = ctx.fontManager.LoadFromFile("C:/Windows/Fonts/segoeui.ttf", 18.f);
 	if (uiFontId < 0) {

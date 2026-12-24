@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkEnvironmentSystem.h  — NKRenderer v5.0  (Tools/Environment/)

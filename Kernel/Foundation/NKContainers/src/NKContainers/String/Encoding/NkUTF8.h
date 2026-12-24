@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF8.h
 // DESCRIPTION: Déclarations pour l'encodage/décodage UTF-8
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
@@ -302,7 +302,7 @@ namespace nkentseu {
 			auto result = nkentseu::encoding::utf8::NkToUTF16(
 				utf8Src, srcLen, nullptr, 0, bytesRead, unitsWritten);
 
-			if (result != nkentseu::encoding::NkConversionResult::NK_TARGET_EXHAUSTED) {
+			if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Target_Exhausted) {
 				return false;  // Erreur de source
 			}
 
@@ -312,7 +312,7 @@ namespace nkentseu {
 				utf8Src, srcLen, buffer.data(), unitsWritten,
 				bytesRead, unitsWritten);
 
-			if (result == nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+			if (result == nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 				buffer[unitsWritten] = 0;  // Null-terminator
 				outWide.assign(reinterpret_cast<wchar_t*>(buffer.data()), unitsWritten);
 				return true;

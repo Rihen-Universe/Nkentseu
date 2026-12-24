@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacDecoder.cpp — assemblage raw_data_block → PCM (ISO 14496-3).
 // =============================================================================

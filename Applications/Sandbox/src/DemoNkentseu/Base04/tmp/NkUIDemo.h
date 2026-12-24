@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+#pragma once
 
 #include "NKUI/NkUI.h"
 #include "NKUI/NkUILayout2.h"

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // PongConfig.h — Lecture/ecriture du fichier pong.config (backend dynamique)

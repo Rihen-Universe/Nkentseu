@@ -12,7 +12,7 @@
 //              nom NkGuiDrawText.h ; tant que ce n'est pas fait, toute nouvelle
 //              application paiera la même copie.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

@@ -10,7 +10,7 @@
 //  - Capacité toujours puissance de 2 : masking au lieu de modulo pour performance
 //  - Non thread-safe par défaut : responsabilité de l'appelant pour synchronisation
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

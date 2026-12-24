@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/VP9/NkVp9Itxfm.cpp — transformées inverses VP9 (port
 // fidèle étape par étape de vpx_dsp/inv_txfm.c ; le mimétisme strict de

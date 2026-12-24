@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfLoad.cpp — chargement d'un document PDF : index (xref), objets, filtres,
 // arbre des pages. L'analyse syntaxique elle-meme vit dans NkPdf.cpp.
@@ -28,14 +29,14 @@ namespace nkentseu {
 
 			const char *NkPdfDoc::StatusText() const {
 				switch (mStatus) {
-					case NK_PDF_OK: return "";
-					case NK_PDF_ERR_OPEN: return "Fichier illisible.";
-					case NK_PDF_ERR_SIGNATURE: return "Ce fichier n'est pas un PDF (signature %PDF- absente).";
-					case NK_PDF_ERR_XREF: return "Index du document introuvable ou corrompu.";
-					case NK_PDF_ERR_ENCRYPTED:
+					case NK_PdfStatus_OK: return "";
+					case NK_PdfStatus_Err_Open: return "Fichier illisible.";
+					case NK_PdfStatus_Err_Signature: return "Ce fichier n'est pas un PDF (signature %PDF- absente).";
+					case NK_PdfStatus_Err_Xref: return "Index du document introuvable ou corrompu.";
+					case NK_PdfStatus_Err_Encrypted:
 						return "Document chiffre : la lecture des documents proteges n'est pas encore prise en "
 							   "charge.";
-					case NK_PDF_ERR_STRUCTURE: return "Structure du document inexploitable (catalogue ou pages).";
+					case NK_PdfStatus_Err_Structure: return "Structure du document inexploitable (catalogue ou pages).";
 				}
 				return "";
 			}
@@ -56,16 +57,16 @@ namespace nkentseu {
 				mXrefSeen.Clear();
 				mTrailer = -1;
 				mRoot = -1;
-				mStatus = NK_PDF_ERR_OPEN;
+				mStatus = NK_PdfStatus_Err_Open;
 			}
 
 			NkPdfStatus NkPdfDoc::Open(const char *path) {
 				Close();
 				if (!path || !*path)
-					return (mStatus = NK_PDF_ERR_OPEN);
+					return (mStatus = NK_PdfStatus_Err_Open);
 				mBuf = NkFile::ReadAllBytes(path);
 				if (mBuf.Size() < 8)
-					return (mStatus = NK_PDF_ERR_OPEN);
+					return (mStatus = NK_PdfStatus_Err_Open);
 
 				// Signature : toleree dans les 1024 premiers octets. Certains
 				// generateurs prefixent le fichier (le decalage devient alors l'origine
@@ -78,7 +79,7 @@ namespace nkentseu {
 						break;
 					}
 				if (!sig)
-					return (mStatus = NK_PDF_ERR_SIGNATURE);
+					return (mStatus = NK_PdfStatus_Err_Signature);
 
 				mVals.PushBack(NkPdfVal()); // index 0 = objet nul partage
 
@@ -123,7 +124,7 @@ namespace nkentseu {
 						e.off = numBeg; // la version la PLUS TARDIVE gagne (mises a jour incrementales)
 					}
 					if (mXref.Empty())
-						return (mStatus = NK_PDF_ERR_XREF);
+						return (mStatus = NK_PdfStatus_Err_Xref);
 					// Trailer : cherche le dernier « trailer », sinon on trouvera le
 					// catalogue en balayant les objets (voir BuildPageList).
 					for (usize p = mBuf.Size(); p-- > 7;)
@@ -145,12 +146,12 @@ namespace nkentseu {
 				if (mTrailer >= 0) {
 					const NkPdfVal enc = DictGet(mVals[static_cast<usize>(mTrailer)], "Encrypt");
 					if (!enc.IsNull())
-						return (mStatus = NK_PDF_ERR_ENCRYPTED);
+						return (mStatus = NK_PdfStatus_Err_Encrypted);
 				}
 
 				if (!BuildPageList())
-					return (mStatus = NK_PDF_ERR_STRUCTURE);
-				return (mStatus = NK_PDF_OK);
+					return (mStatus = NK_PdfStatus_Err_Structure);
+				return (mStatus = NK_PdfStatus_OK);
 			}
 
 			// ============================================================
@@ -286,7 +287,7 @@ namespace nkentseu {
 					return false;
 				p += 3;
 				const int32 idx = ParseValueAt(p, 0);
-				if (idx < 0 || mVals[static_cast<usize>(idx)].kind != NK_PDF_STREAM)
+				if (idx < 0 || mVals[static_cast<usize>(idx)].kind != NK_PdfKind_Stream)
 					return false;
 				const NkPdfVal stm = mVals[static_cast<usize>(idx)];
 				if (mTrailer < 0)
@@ -298,7 +299,7 @@ namespace nkentseu {
 
 				// /W : largeur en octets de chacun des 3 champs.
 				const NkPdfVal w = DictGet(stm, "W");
-				if (w.kind != NK_PDF_ARRAY || w.b < 3)
+				if (w.kind != NK_PdfKind_Array || w.b < 3)
 					return false;
 				int32 wid[3] = {0, 0, 0};
 				for (int32 i = 0; i < 3; ++i)
@@ -310,7 +311,7 @@ namespace nkentseu {
 				// /Index : couples (premier, nombre). Absent => [0 /Size].
 				NkVector<int32> ranges;
 				const NkPdfVal index = DictGet(stm, "Index");
-				if (index.kind == NK_PDF_ARRAY) {
+				if (index.kind == NK_PdfKind_Array) {
 					for (int32 i = 0; i + 1 < index.b; i += 2) {
 						ranges.PushBack(static_cast<int32>(Num(ArrayAt(index, i))));
 						ranges.PushBack(static_cast<int32>(Num(ArrayAt(index, i + 1))));
@@ -444,7 +445,7 @@ namespace nkentseu {
 					if (mObjStmDone[i] == objNum)
 						return true; // deja depaquete
 				const int32 sidx = LoadObject(objNum);
-				if (sidx < 0 || mVals[static_cast<usize>(sidx)].kind != NK_PDF_STREAM)
+				if (sidx < 0 || mVals[static_cast<usize>(sidx)].kind != NK_PdfKind_Stream)
 					return false;
 				const NkPdfVal stm = mVals[static_cast<usize>(sidx)];
 				NkVector<uint8> data;
@@ -509,7 +510,7 @@ namespace nkentseu {
 				// facteur 4 puis x4 couvre le cas courant en une passe, sans exploser la
 				// memoire sur un flux minuscule.
 				usize cap = inSz * 4 + 4096;
-				for (int32 essai = 0; essai < 8; ++essai) {
+				for (int32 attempt = 0; attempt < 8; ++attempt) {
 					out.Resize(cap);
 					usize written = 0;
 					if (NkDeflate::Decompress(in, inSz, out.Data(), cap, written)) {
@@ -695,96 +696,96 @@ namespace nkentseu {
 				// stocke pas les chaines completes — 4096 chaines pouvant faire
 				// 4096 octets chacune couteraient 16 Mo pour rien.
 				static const int32 kMax = 4096;
-				NkVector<int32> prefixe;
-				NkVector<uint8> suffixe;
-				prefixe.Resize(kMax);
-				suffixe.Resize(kMax);
+				NkVector<int32> prefix;
+				NkVector<uint8> suffix;
+				prefix.Resize(kMax);
+				suffix.Resize(kMax);
 				for (int32 i = 0; i < 256; ++i) {
-					prefixe[(nk_size)i] = -1;
-					suffixe[(nk_size)i] = static_cast<uint8>(i);
+					prefix[(nk_size)i] = -1;
+					suffix[(nk_size)i] = static_cast<uint8>(i);
 				}
 
-				int32 suivant = 258;  // 256 et 257 sont reserves
-				int32 largeur = 9;
-				int32 precedent = -1;
-				NkVector<uint8> pile;  // une chaine se reconstruit a l'envers
+				int32 next = 258;  // 256 et 257 sont reserves
+				int32 width = 9;
+				int32 previous = -1;
+				NkVector<uint8> stack;  // une chaine se reconstruit a l'envers
 
 				usize bitPos = 0;
 				const usize bitsTotal = inSz * 8;
 
-				auto lireCode = [&](int32 &code) -> bool {
-					if (bitPos + (usize)largeur > bitsTotal)
+				auto readCode = [&](int32 &code) -> bool {
+					if (bitPos + (usize)width > bitsTotal)
 						return false;
 					int32 v = 0;
-					for (int32 k = 0; k < largeur; ++k) {
+					for (int32 k = 0; k < width; ++k) {
 						const usize b = bitPos + (usize)k;
-						const uint8 octet = in[b >> 3];
-						const int32 bit = (octet >> (7 - (int32)(b & 7))) & 1;
+						const uint8 byteValue = in[b >> 3];
+						const int32 bit = (byteValue >> (7 - (int32)(b & 7))) & 1;
 						v = (v << 1) | bit;
 					}
-					bitPos += (usize)largeur;
+					bitPos += (usize)width;
 					code = v;
 					return true;
 				};
 
 				for (;;) {
 					int32 code = 0;
-					if (!lireCode(code))
+					if (!readCode(code))
 						break; // fin des octets : un flux tronque rend ce qu'il a pu
 					if (code == 257)
 						break; // fin de donnees, en bonne et due forme
 					if (code == 256) {
-						suivant = 258;
-						largeur = 9;
-						precedent = -1;
+						next = 258;
+						width = 9;
+						previous = -1;
 						continue;
 					}
 
 					// Cas particulier legitime du LZW : le code designe l'entree qu'on
 					// est en train de construire (motif « KwKwK »). Sans ce cas, tout
 					// flux contenant une repetition immediate echoue.
-					int32 depart = code;
-					pile.Clear();
-					if (code >= suivant) {
-						if (precedent < 0)
+					int32 first = code;
+					stack.Clear();
+					if (code >= next) {
+						if (previous < 0)
 							return false; // flux malforme des le premier code
-						depart = precedent;
+						first = previous;
 					}
 
-					int32 c = depart;
-					int32 garde = 0;
-					while (c >= 0 && garde++ < kMax) {
-						pile.PushBack(suffixe[(nk_size)c]);
-						c = prefixe[(nk_size)c];
+					int32 c = first;
+					int32 guard = 0;
+					while (c >= 0 && guard++ < kMax) {
+						stack.PushBack(suffix[(nk_size)c]);
+						c = prefix[(nk_size)c];
 					}
-					if (garde >= kMax)
+					if (guard >= kMax)
 						return false; // chaine cyclique : dictionnaire corrompu
 
 					// La chaine s'est empilee a l'envers.
-					for (nk_size k = pile.Size(); k > 0; --k)
-						out.PushBack(pile[k - 1]);
-					if (code >= suivant)
-						out.PushBack(pile[pile.Size() - 1]); // le K final du cas KwKwK
+					for (nk_size k = stack.Size(); k > 0; --k)
+						out.PushBack(stack[k - 1]);
+					if (code >= next)
+						out.PushBack(stack[stack.Size() - 1]); // le K final du cas KwKwK
 
-					if (precedent >= 0 && suivant < kMax) {
-						prefixe[(nk_size)suivant] = precedent;
+					if (previous >= 0 && next < kMax) {
+						prefix[(nk_size)next] = previous;
 						// Le premier caractere de la chaine courante est le DERNIER
 						// empile (la pile est a l'envers).
-						suffixe[(nk_size)suivant] = pile[pile.Size() - 1];
-						++suivant;
+						suffix[(nk_size)next] = stack[stack.Size() - 1];
+						++next;
 					}
-					precedent = code;
+					previous = code;
 
 					// /EarlyChange : la largeur augmente UN CODE PLUS TOT quand il
 					// vaut 1, ce qui est le defaut. La quasi-totalite des producteurs
 					// suit ce defaut ; s'en ecarter decale tout le flux d'un bit.
-					const int32 seuil = (earlyChange ? 1 : 0);
-					if (suivant + seuil >= 512 && largeur == 9)
-						largeur = 10;
-					else if (suivant + seuil >= 1024 && largeur == 10)
-						largeur = 11;
-					else if (suivant + seuil >= 2048 && largeur == 11)
-						largeur = 12;
+					const int32 threshold = (earlyChange ? 1 : 0);
+					if (next + threshold >= 512 && width == 9)
+						width = 10;
+					else if (next + threshold >= 1024 && width == 10)
+						width = 11;
+					else if (next + threshold >= 2048 && width == 11)
+						width = 12;
 				}
 				return out.Size() > 0;
 			}
@@ -837,7 +838,7 @@ namespace nkentseu {
 
 			bool NkPdfDoc::DecodeStream(const NkPdfVal &stream, NkVector<uint8> &out) const {
 				out.Clear();
-				if (stream.kind != NK_PDF_STREAM)
+				if (stream.kind != NK_PdfKind_Stream)
 					return false;
 				if (stream.rawOff + stream.rawLen > mBuf.Size())
 					return false;
@@ -858,18 +859,18 @@ namespace nkentseu {
 					out = cur;
 					return true;
 				}
-				if (filt.kind == NK_PDF_NAME) {
+				if (filt.kind == NK_PdfKind_Name) {
 					int32 n = 0;
 					const char *s = Text(filt, &n);
 					return ApplyFilter(s, n, parms, cur, out);
 				}
-				if (filt.kind == NK_PDF_ARRAY) {
+				if (filt.kind == NK_PdfKind_Array) {
 					// Chaine de filtres : appliques dans l'ordre du tableau.
 					for (int32 i = 0; i < filt.b; ++i) {
 						const NkPdfVal f = ArrayAt(filt, i);
-						if (f.kind != NK_PDF_NAME)
+						if (f.kind != NK_PdfKind_Name)
 							return false;
-						const NkPdfVal pp = (parms.kind == NK_PDF_ARRAY) ? ArrayAt(parms, i) : parms;
+						const NkPdfVal pp = (parms.kind == NK_PdfKind_Array) ? ArrayAt(parms, i) : parms;
 						int32 n = 0;
 						const char *s = Text(f, &n);
 						NkVector<uint8> tmp;
@@ -893,7 +894,7 @@ namespace nkentseu {
 				int32 cur = rawIdx;
 				for (int32 hop = 0; hop < 32; ++hop) { // borne : cycle de references
 					const NkPdfVal &v = mVals[static_cast<usize>(cur)];
-					if (v.kind != NK_PDF_REF)
+					if (v.kind != NK_PdfKind_Ref)
 						return cur;
 					const int32 nxt = LoadObject(v.a);
 					if (nxt < 0)
@@ -926,7 +927,7 @@ namespace nkentseu {
 			}
 
 			int32 NkPdfDoc::ArrayRawAt(const NkPdfVal &arr, int32 i) const {
-				if (arr.kind != NK_PDF_ARRAY || i < 0 || i >= arr.b)
+				if (arr.kind != NK_PdfKind_Array || i < 0 || i >= arr.b)
 					return -1;
 				const usize ki = static_cast<usize>(arr.a + i);
 				if (ki >= mKids.Size())
@@ -948,7 +949,7 @@ namespace nkentseu {
 				const NkPdfVal kids = DictGet(node, "Kids");
 				// Un noeud SANS /Kids est une feuille, meme si son /Type manque : des
 				// generateurs l'omettent. Se fier au seul /Type perdrait ces pages.
-				if (kids.kind != NK_PDF_ARRAY) {
+				if (kids.kind != NK_PdfKind_Array) {
 					const NkPdfVal type = DictGet(node, "Type");
 					if (NameIs(type, "Page") || type.IsNull())
 						mPages.PushBack(nodeIdx);
@@ -1019,7 +1020,7 @@ namespace nkentseu {
 
 			bool NkPdfDoc::PageMediaBox(int32 i, double *x0, double *y0, double *x1, double *y1) const {
 				const NkPdfVal mb = Inherited(i, "MediaBox");
-				if (mb.kind != NK_PDF_ARRAY || mb.b < 4)
+				if (mb.kind != NK_PdfKind_Array || mb.b < 4)
 					return false;
 				double v[4];
 				for (int32 k = 0; k < 4; ++k)

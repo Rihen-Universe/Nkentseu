@@ -1,0 +1,4 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKImage	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecodeur.h	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.h			en-tête interne du module : aucun renvoi
+NKImage	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecodeur.cpp	Kernel/Runtime/NKImage/src/NKImage/Codecs/WEBP/NkWebPDecoder.cpp

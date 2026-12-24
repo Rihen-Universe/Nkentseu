@@ -10,7 +10,7 @@
 //  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
 //  - Aucune redéfinition de deprecated, alignement, pragma, etc.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

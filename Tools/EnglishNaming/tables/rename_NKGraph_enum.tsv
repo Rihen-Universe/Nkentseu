@@ -1,0 +1,5 @@
+module	kind	old_name	new_name	scope	note
+NKGraph	enumerator	nkentseu::graph::NkPlanError::NK_PlanError_Ok	NK_PlanError_OK		
+NKGraph	enumerator	nkentseu::graph::NkGroupError::NK_GroupError_Ok	NK_GroupError_OK		
+NKGraph	enumerator	nkentseu::graph::NkGraphIssue::NK_GraphIssue_Ok	NK_GraphIssue_OK		
+NKGraph	enumerator	nkentseu::graph::NkLinkError::NK_LinkError_Ok	NK_LinkError_OK		

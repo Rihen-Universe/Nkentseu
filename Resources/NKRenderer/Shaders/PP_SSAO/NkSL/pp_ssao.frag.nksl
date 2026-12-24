@@ -29,6 +29,10 @@
 //     backends (clipZ01 est composé dans la projection, GL compris via
 //     glClipControl) ;
 //   - ndc.y = ndcYSign * (2v - 1), ndcYSign = +1 DX, -1 GL/VK.
+//     (24/12/2026, rendu-tr-socle-37) PERIME : ndcYSign = -1 sur TOUS les dorsaux, DX compris, depuis
+//     rendu-tr-socle-33 (22/12/2026, NkPostProcessStack.cpp DrawSSAOPass). Le +1 de DX datait du generateur
+//     HLSL qui niait Y ; il ne le nie plus (07/09) et +1 reconstruisait le monde en MIROIR (l'ombre de
+//     contact tombait sur le bas de la boule). NK_SSAO_NDCY=1 rend l'ancien +1 (contre-epreuve).
 @location(0) in  vec2 vUV;
 @location(0) out vec4 oColor;
 
@@ -178,6 +182,68 @@ float NkContactRayons(vec3 P, vec3 N, float ign, float longueur, float eps0, flo
     return occR / max(poidsR, 1e-4);
 }
 
+// (rendu-tr-socle-33, 22/12/2026) SONDE DX WARP, SERVIE, EN COMMENTAIRE (pour la rallumer : decommenter ce bloc, sondeD et les deux tests de main). Biais >= 5
+// (NK_OMBRE_CONTACT_BIAIS=10.01) : la sonde 1, en quatre bandes de colonnes de l'ecran (l'ao rendu, 1 = rien, 0 = noir) :
+//   x < 0,25        : la part des pas VALIDES (devant, uv dans l'ecran, dW < 0,9999) qui sont « derriere > eps » ;
+//   0,25 <= x < 0,5 : A = dot(axe de la projection, camFwd) (attendu 1 : l'avant de la camera est celui de la matrice) ;
+//   0,5 <= x < 0,75 : B = 1 - 4 |oeil de la matrice - camPos| (attendu 1 : la position est celle de la matrice) ;
+//   x >= 0,75       : la part des pas VALIDES parmi tous.
+// Tous les pas sont comptes (pas d'arret au premier touche), avec les memes rayons que NkContactRayons.
+// float NkSondeRayons(vec3 P, vec3 N, float ign, float longueur, float eps0, float inclin, float epais, float ySign,
+                    // vec2 tailleP, float centreOn, float colonne) {
+    // vec3 camR = pc.camPos.xyz;
+    // vec3 fwdR = pc.camFwd.xyz;
+    // float orthoR = pc.p1.w;
+    // vec4 oeilH = pc.invViewProj * vec4(0.0, 0.0, 1.0, 0.0);
+    // vec3 oeil = (orthoR > 0.5 || abs(oeilH.w) < 1e-12) ? camR : oeilH.xyz / oeilH.w;
+    // vec3 baseO = NkMondeNdc(vec3(0.0, 0.0, 0.5));
+    // if (colonne >= 0.25 && colonne < 0.5) return clamp(dot(normalize(baseO - oeil), fwdR), 0.0, 1.0);
+    // if (colonne >= 0.5 && colonne < 0.75) return 1.0 - clamp(length(oeil - camR) * 4.0, 0.0, 1.0);
+    // vec3 baseX = NkMondeNdc(vec3(1.0, 0.0, 0.5)) - baseO;
+    // vec3 baseY = NkMondeNdc(vec3(0.0, 1.0, 0.5)) - baseO;
+    // vec3 baseD = baseO - oeil;
+    // vec3 baseXY = cross(baseX, baseY);
+    // float detD = dot(baseD, baseXY);
+    // float nTous = 0.0;
+    // float nValides = 0.0;
+    // float nDerriere = 0.0;
+    // for (int r = 0; r < 5; r++) {
+        // float fr = float(r);
+        // float phi = ign * 6.2831853 + fr * 1.5707963;
+        // float inc = (r == 0) ? 0.0 : inclin;
+        // vec3 dirR = vec3(cos(phi) * sin(inc), cos(inc), sin(phi) * sin(inc));
+        // if (dot(dirR, N) > 0.05) {
+            // float jit = fract(ign * 7.0 + fr * 0.618034);
+            // for (int k = 0; k < 6; k++) {
+                // float s = (float(k) + 0.2 + 0.8 * jit) / 6.0;
+                // float t = longueur * s * s;
+                // vec3 W = P + dirR * t;
+                // vec3 Wc = W - oeil;
+                // float denW = dot(Wc, baseXY);
+                // denW = (abs(denW) < 1e-12) ? 1e-12 : denW;
+                // vec2 ndcW = vec2(dot(baseD, cross(Wc, baseY)), dot(baseD, cross(baseX, Wc))) / denW;
+                // float devant = (denW / ((abs(detD) < 1e-12) ? 1e-12 : detD) > 1e-6) ? 1.0 : 0.0;
+                // nTous += 1.0;
+                // vec2 uvW = vec2(ndcW.x * 0.5 + 0.5, ySign * ndcW.y * 0.5 + 0.5);
+                // if (devant > 0.5 && uvW.x > 0.0 && uvW.x < 1.0 && uvW.y > 0.0 && uvW.y < 1.0) {
+                    // vec2 uvWc = NkCentreTexel(uvW, tailleP, centreOn);
+                    // float dW = textureLod(uDepth, uvWc, 0.0).r;
+                    // if (dW < 0.9999) {
+                        // nValides += 1.0;
+                        // vec3 S = NkWorldPos(uvWc, dW, ySign);
+                        // float zW = dot(W - camR, fwdR);
+                        // float derriere = zW - dot(S - camR, fwdR);
+                        // float eps = eps0 + 0.002 * zW;
+                        // if (derriere > eps) nDerriere += 1.0;
+                    // }
+                // }
+            // }
+        // }
+    // }
+    // if (colonne < 0.25) return nDerriere / max(nValides, 1.0);
+    // return nValides / max(nTous, 1.0);
+// }
+
 @stage(fragment)
 @entry
 void main() {
@@ -200,6 +266,9 @@ void main() {
     // (rendu-tr-socle-32, SONDE DX, SERVIE, en commentaire) passage 9 : la projection des rayons est juste sous DX12 comme sous Vulkan (aller-retour de P a 0,1 px pres). Biais >= 5 : la sonde (1 = l'aller-retour de la projection de P, voir plus bas)
     // float sondeC = (contactOn > 0.5) ? floor((biasW + 5.0) / 10.0) : 0.0;
     // biasW -= 10.0 * sondeC;
+    // (rendu-tr-socle-33, SONDE DX WARP, SERVIE, en commentaire) biais >= 5 : la sonde (NkSondeRayons) ; biais d'avant (< 5) : 0, rien ne change.
+    // float sondeD = (contactOn > 0.5) ? floor((biasW + 5.0) / 10.0) : 0.0;
+    // biasW -= 10.0 * sondeD;
     float orthoOn   = pc.p1.w;
     // (trr21, D2) le centre du texel de profondeur, voir NkCentreTexel
     float centreOn  = (abs(pc.p1.x) > 1.5) ? 1.0 : 0.0;
@@ -281,6 +350,19 @@ void main() {
     //     float ecartS = length((uvS - uvP) * tailleP);
     //     oColor = vec4(1.0 - clamp(ecartS, 0.0, 1.0), 0.0, 0.0, 1.0);
     //     return;
+    // }
+    // (rendu-tr-socle-33, SONDE DX WARP, SERVIE, en commentaire) sonde 2 (biais 20.01) : le monde RECONSTRUIT est-il le vrai ?
+    // x < 0,5 : la normale reconstruite, sa composante verticale du monde (le sol : 1, clair ; les murs : 0, noirs) ;
+    // x >= 0,5 : la hauteur reconstruite P.y / 3 m (le sol : 0, noir ; le plafond : clair). Un monde en miroir les trahit.
+    // if (contactOn > 0.5 && sondeD > 1.5) {
+        // oColor = vec4((vUV.x < 0.5) ? clamp(N.y, 0.0, 1.0) : clamp(P.y / 3.0, 0.0, 1.0), 0.0, 0.0, 1.0);
+        // return;
+    // }
+    // (rendu-tr-socle-33, SONDE DX WARP, SERVIE, en commentaire) voir NkSondeRayons
+    // if (contactOn > 0.5 && sondeD > 0.5) {
+        // oColor = vec4(NkSondeRayons(P, N, ign, radiusW, biasW, 0.9599311, 0.3 * radiusW, ySign, tailleP, centreOn, vUV.x),
+                      // 0.0, 0.0, 1.0);
+        // return;
     // }
     if (contactOn > 0.5) {
         float aoC = clamp(1.0 - intensity * NkContactRayons(P, N, ign, radiusW, biasW, 0.9599311, 0.3 * radiusW, ySign,

@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # ============================================================================
 # Extraction MECANIQUE des tables de donnees normatives de 3GPP TS 26.073
 # (livraison ANSI-C officielle du standard, fichiers *.tab UNIQUEMENT).

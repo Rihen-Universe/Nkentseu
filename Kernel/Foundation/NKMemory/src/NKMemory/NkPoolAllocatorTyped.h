@@ -9,7 +9,7 @@
 //  - API familière : New<T>(), Delete<T>() similaire à NkAllocator
 //  - Thread-safe : délègue la synchronisation au pool sous-jacent
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

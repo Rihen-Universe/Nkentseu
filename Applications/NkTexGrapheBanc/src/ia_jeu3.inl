@@ -41,10 +41,10 @@
 		}
 		bool NBoeuf(Cas &c) {
 			bool couche = false;
-			const graph::NkNodeGraph &g = c.d1.Graphe();
+			const graph::NkNodeGraph &g = c.d1.Graph();
 			for (uint32 i = 0; i < g.RawNodeCount(); ++i)
 				if (const graph::NkNode *n = g.RawNodeAt(i); n && n->alive)
-					couche = couche || g.FindProp(n->id, NK_TP_GROUPE) != nullptr;
+					couche = couche || g.FindProp(n->id, NK_TP_GROUP) != nullptr;
 			return Note3(c, !couche && c.B.med[0] > c.B.med[1] && c.B.med[1] > c.B.med[2] && c.B.hautEcart >= 0.005f && c.B.rug <= 0.6f, "un cuir, sans usure ni tache");
 		}
 		bool NDalles(Cas &c) {

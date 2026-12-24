@@ -27,6 +27,7 @@
 
 /**
  * @file NkColTests.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Tests fins analytiques (sphères, boîtes alignées, capsules) et rayons contre les formes simples.
  * @ingroup CollisionModule
  */

@@ -1,5 +1,5 @@
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-"""NkTexGrapheBanc : le banc des textures nodales (NkTexGraphe, NkTexDocument, NkTexModeles).
+"""NkTexGrapheBanc : le banc des textures nodales (NkTexGraph, NkTexDocument, NkTexPresets).
 
 Console, sans carte graphique ni fenetre : le calcul est fait par le processeur. Memes
 dependances minces que NkMatGraphCheck, plus NKImage (PNG) et NKFileSystem. NKConverse et

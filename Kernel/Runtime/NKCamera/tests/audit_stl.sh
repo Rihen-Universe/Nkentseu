@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # audit_stl.sh — Combien de STL reste-t-il, et combien de bibliothèque C ?
 #
 # ⚠️ POURQUOI CE SCRIPT REMPLACE `grep -c "std::"` :

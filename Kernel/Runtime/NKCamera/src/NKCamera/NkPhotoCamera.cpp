@@ -233,7 +233,7 @@ namespace nkentseu {
 		if (copie.data.Size() < pas * (copie.height - 1) + usize(copie.width) * 4)
 			return false;
 		const NkImage vue = NkImage::Wrap(copie.data.Data(), int32(copie.width), int32(copie.height),
-										  NkImagePixelFormat::NK_RGBA32, int32(pas));
+										  NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, int32(pas));
 		const NkCameraDevice &device = mDevices[mDevice];
 		const int32 angle = NkPhotoUprightAngle(device.sensorOrientation, mBackend->GetDisplayRotation(), device.facing);
 		out = NkPhotoOrient(vue, angle, mirror);

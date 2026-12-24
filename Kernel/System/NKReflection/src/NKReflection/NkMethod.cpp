@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMethod.cpp
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -163,7 +163,7 @@ namespace nkentseu {
 				NkMethod workerMethod(
 					"WorkerThreadEntry",
 					voidType,
-					static_cast<nk_uint32>(NkMethodFlags::NK_MCONST)
+					static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const)
 				);
 				// workerMethod.SetInvoke(...); // Si invocation reflexive necessaire
 			}

@@ -10,7 +10,7 @@
 //  - API type-safe via templates New<T>/Delete<T> avec vérification d'héritage
 //  - Support de racines externes (NkGcRoot) pour références depuis code non-GC
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
