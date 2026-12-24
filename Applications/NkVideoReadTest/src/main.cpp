@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkVideoReadTest — valide la LECTURE vidéo NKMedia (NkVideoReader).
 //   Sans argument : self-test (écrit un AVI MJPEG puis le relit et vérifie).
