@@ -34,6 +34,12 @@
 //     sa dependance, et ca marchait PAR CHANCE chez les deux qu'il avait.
 // =============================================================================
 
+/**
+ * @file NkConverseOllama.h
+ * @brief Le dorsal Ollama : un service HTTP local qui tient le modèle (le seul dorsal qui dépend de NKNetwork).
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverse.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
 
@@ -41,36 +47,30 @@
 
 namespace nkentseu::converse {
 
+	/**
+	 * @brief Dorsal Ollama : il envoie l'invite à un service Ollama local par HTTP (NKNetwork) et lit sa réponse.
+	 * L'hôte et le modèle sont des réglages ; le délai vient de NK_OLLAMA_DELAI (300 s par défaut, car le premier
+	 * appel charge le modèle depuis le disque).
+	 * @ingroup ConverseModule
+	 */
 	class NkConverseBackendOllama final : public NkIConverseBackend {
 		public:
-			/// L'hote du service. UN REGLAGE : un autre poste, un autre port.
+			/** @brief L'hôte du service. UN RÉGLAGE : un autre poste, un autre port. */
 			NkString hote = NkString("http://127.0.0.1:11434");
-			/// Le modele. UN REGLAGE (voir l'en-tete), jamais une constante.
+			/** @brief Le modèle. UN RÉGLAGE (voir l'en-tête), jamais une constante. */
 			NkString modele = NkString("qwen2.5:7b-instruct");
-			/// ⚠️ GENEREUX A DESSEIN. Le PREMIER appel charge le modele depuis le
-			///    disque : mesure du 17/09, 34,7 s de chargement pour 4,75 Go, sur
-			///    69,2 s au total. Le defaut de `NkHTTPClient` est 10 s -- il
-			///    aurait fait echouer TOUTES les premieres courses, et on aurait
-			///    conclu « Ollama ne marche pas » en mesurant notre propre delai.
-			///
-			/// ⚠️ ET IL EST REGLABLE PAR `NK_OLLAMA_DELAI`, LU ICI ET NULLE PART
-			///    AILLEURS. Le banc le lisait de son cote : deux lecteurs du meme
-			///    reglage, donc l'application n'en beneficiait pas. *Un reglage lu
-			///    a deux endroits finit par valoir deux choses.*
-			///
-			/// 🔴 POURQUOI IL DOIT ETRE REGLABLE, MESURE DU 20/09 : sur 30 demandes,
-			///    9 ont depasse 300 s. Rejouees, **8 rendent en 10 a 48 secondes**
-			///    -- cinq a trente fois sous le plafond. Le plafond refusait donc du
-			///    BRUIT DE MACHINE et l'inscrivait au passif de l'outil.
-			///    *Un plafond qui refuse du bruit est un plafond qui ment sur
-			///    l'outil.* Une seule demande (`e26`) resiste a 900 s.
-			///
-			/// ⚠️ LE DEFAUT NE BOUGE PAS. Le porter en silence a 900 s ferait
-			///    attendre l'utilisateur un quart d'heure devant une fenetre qu'il
-			///    croirait gelee -- le defaut ferme ce matin, rouvert par l'autre
-			///    bout. Qui veut attendre plus longtemps le DIT.
+			/**
+			 * @brief Le délai d'un appel, en millisecondes : NK_OLLAMA_DELAI (lu ici seulement), 300 s par défaut,
+			 *        car le premier appel charge le modèle depuis le disque.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			nkentseu::uint32 delaiMs = LireDelaiReglage();
 
+			/**
+			 * @brief Lit le délai d'appel dans NK_OLLAMA_DELAI, en millisecondes.
+			 * @return la valeur lue ; 300000 si la variable est absente, vide, nulle ou contient autre chose que des
+			 *         chiffres.
+			 */
 			static nkentseu::uint32 LireDelaiReglage() {
 				const char *v = std::getenv("NK_OLLAMA_DELAI");
 				if (!v || !*v)
@@ -85,44 +85,56 @@ namespace nkentseu::converse {
 				}
 				return n > 0u ? n : 300000u;
 			}
-			/// ⚠️ LA TEMPERATURE EST UN REGLAGE, ET ELLE DECIDE SI UNE MESURE EST UNE
-			///    MESURE. Mesure du 19/09 : deux courses du MEME modele, de la MEME
-			///    invite et des MEMES douze demandes ont rendu 7/12 puis 5/12. *Une
-			///    course n'est pas une mesure quand le dorsal tire au sort.*
-			///
-			///    A -1, on ne pose rien et le modele garde son reglage (c'est le
-			///    comportement d'usage). A 0, la generation devient reproductible et
-			///    deux invites peuvent enfin se comparer -- c'est le reglage de BANC.
+			/**
+			 * @brief La température : -1 ne pose rien (le modèle garde son réglage) ; 0 rend la génération
+			 *        reproductible, le réglage des bancs.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			float32 temperature = -1.f;
-			/// LE BUDGET DE REPONSE (`options.num_predict`), pose par l'EFFORT du panneau
-			/// IA (21/09). -1 = aucun plafond ecrit : le service garde le sien.
+			/**
+			 * @brief LE BUDGET DE RÉPONSE (`options.num_predict`), posé par l'EFFORT du panneau IA. -1 =
+			 *        aucun plafond écrit : le service garde le sien.
+			 */
 			nkentseu::int32 numPredict = -1;
-			/// LE RAISONNEMENT A VOIX HAUTE (`think`, champ racine d'Ollama) : -1 = non
-			/// ecrit, 0 = false, 1 = true. ⚠️ N'a de sens que pour un modele dont
-			/// /api/show annonce la capacite « thinking » : le panneau GRISE
-			/// l'interrupteur pour les autres, il ne l'ecrit pas en silence.
+			/**
+			 * @brief Le raisonnement à voix haute (champ « think » d'Ollama) : -1 non écrit, 0 false, 1 true ;
+			 *        seulement pour un modèle qui annonce la capacité « thinking ».
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			nkentseu::int32 penser = -1;
-			/// (Q8) LES IMAGES de la requete, en base64 (champ `images` d'Ollama) :
-			/// seul un modele qui annonce la capacite « vision » les lit.
+			/**
+			 * @brief LES IMAGES de la requête, en base64 (champ `images` d'Ollama) : seul un modèle qui annonce
+			 *        la capacité « vision » les lit.
+			 */
 			nkentseu::NkVector<NkString> images;
-			/// Publies pour que l'appelant puisse les IMPRIMER : un temps de
-			/// reponse sans sa condition ne vaut rien.
+			/**
+			 * @brief Publiés pour que l'appelant puisse les IMPRIMER : un temps de réponse sans sa condition ne vaut
+			 *        rien.
+			 */
 			mutable nkentseu::uint32 dernierCode = 0u;
 			nkentseu::uint64 dernierMs = 0u;
-			/// LE CORPS EXACT DE LA DERNIERE REQUETE (21/09, Q5). C'est lui que la
-			/// preuve compare : « meme demande, deux reglages, deux requetes
-			/// differentes » se mesure sur les octets envoyes, pas sur l'etat du
-			/// panneau.
+			/**
+			 * @brief Le corps exact de la dernière requête : la preuve compare les octets envoyés, pas l'état du
+			 *        panneau.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			NkString dernierCorps;
-			/// Ce que le service a MESURE du dernier tour (champs de /api/generate) :
-			/// la fenetre « Utilisation » les montre, rien n'est estime.
+			/**
+			 * @brief Ce que le service a MESURÉ du dernier tour (champs de /api/generate) : la fenêtre
+			 *        « Utilisation » les montre, rien n'est estimé.
+			 */
 			nkentseu::uint64 derniersJetons = 0u; ///< eval_count
 			nkentseu::uint64 derniereGenNs = 0u;  ///< eval_duration
 			nkentseu::uint64 dernierChargeNs = 0u; ///< load_duration (0 = deja en memoire)
-			/// Le raisonnement rendu a part quand `think` est vrai (champ `thinking`).
+			/** @brief Le raisonnement rendu à part quand `think` est vrai (champ `thinking`). */
 			NkString dernierRaisonnement;
 
-			/// Le corps que `Complete` enverrait pour cette invite -- la MEME fonction.
+			/**
+			 * @brief Le corps JSON que Complete enverrait pour cette invite, bâti par la même fonction.
+			 * Sert aux bancs à vérifier la requête sans appeler le service.
+			 * @param invite l'invite complète.
+			 * @param out reçoit le corps JSON.
+			 */
 			void CorpsPour(const NkString &invite, NkString &out) const {
 				BatirCorps(invite, out);
 			}
@@ -277,10 +289,10 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// ⚠️ ELLE INTERROGE LE SERVICE, ELLE NE SUPPOSE RIEN. Une
-			///    disponibilite qui rendrait `true` parce qu'une chaine est non
-			///    vide mentirait exactement quand on a besoin d'elle : service
-			///    eteint. Delai court : c'est une question, pas une generation.
+			/**
+			 * @brief Interroge le service, avec un délai court, au lieu de supposer : un service éteint rend false.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			bool IsAvailable() const override {
 				nkentseu::net::NkHTTPClient http;
 				nkentseu::net::NkHTTPClient::Config cfg;
@@ -310,8 +322,10 @@ namespace nkentseu::converse {
 					v = v * 10u + (nkentseu::uint64)(j[k] - '0');
 				return v;
 			}
-			/// Le corps JSON. `stream=false` : UNE reponse, pas un flux -- le
-			/// contrat de `NkIConverseBackend` est « une invite, une reponse ».
+			/**
+			 * @brief Le corps JSON. `stream=false` : UNE réponse, pas un flux ; le contrat de `NkIConverseBackend`
+			 *        est « une invite, une réponse ».
+			 */
 			void BatirCorps(const NkString &invite, NkString &out) const {
 				out = NkString("{\"model\":\"");
 				Echapper(modele, out);
@@ -349,10 +363,11 @@ namespace nkentseu::converse {
 				out.Append("}");
 			}
 
-			/// ⚠️ L'ECHAPPEMENT N'EST PAS COSMETIQUE. L'invite CONTIENT du
-			///    `.nkgui` : des guillemets et un saut de ligne a chaque ligne.
-			///    Sans lui le JSON est invalide, le service rend 400, et on met ce
-			///    refus sur le compte du modele.
+			/**
+			 * @brief Échappe un texte pour une chaîne JSON ; indispensable, car l'invite contient guillemets et sauts
+			 *        de ligne.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			static void Echapper(const NkString &in, NkString &out) {
 				char b[8];
 				for (NkString::SizeType i = 0; i < in.Length(); ++i) {
@@ -377,14 +392,13 @@ namespace nkentseu::converse {
 				}
 			}
 
-			/// Lit UN champ chaine d'un objet JSON plat, en desechappant.
-			///
-			/// ⚠️ CE N'EST PAS UN ANALYSEUR JSON GENERAL, ET C'EST ASSUME. La
-			///    reponse du service est un objet plat dont on ne veut qu'un
-			///    champ ; ecrire un analyseur complet ici aurait fait un SECOND
-			///    analyseur a tenir d'accord avec celui du depot, pour un gain
-			///    nul. Il rend `false` -- jamais une chaine vide qui passerait
-			///    pour une reponse -- des qu'il ne trouve pas ce qu'il cherche.
+			/**
+			 * @brief Lit un champ texte d'un objet JSON plat, en le déséchappant ; rend false dès qu'il ne le trouve
+			 *        pas.
+			 * @note Ce n'est pas un analyseur JSON général, et c'est voulu (voir NkJsonDoc pour un analyseur
+			 *       complet).
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendOllama.md.
+			 */
 			static bool ExtraireChamp(const NkString &json, const char *cle, NkString &out) {
 				out = NkString("");
 				NkString motif = NkString("\"");
@@ -434,8 +448,10 @@ namespace nkentseu::converse {
 				return false; // chaine jamais fermee : on refuse, on n'invente pas
 			}
 
-			/// Ajoute au plus `max` caracteres : un corps d'erreur de 40 ko dans un
-			/// message de refus rend le refus illisible, donc inutile.
+			/**
+			 * @brief Ajoute au plus `max` caracteres : un corps d'erreur de 40 ko dans un message de refus rend le
+			 *        refus illisible, donc inutile.
+			 */
 			static void AppendBorne(NkString &dst, const NkString &src, nkentseu::uint32 max) {
 				for (NkString::SizeType i = 0; i < src.Length() && i < (NkString::SizeType)max; ++i) {
 					const char deux[2] = {src.Data()[i], '\0'};

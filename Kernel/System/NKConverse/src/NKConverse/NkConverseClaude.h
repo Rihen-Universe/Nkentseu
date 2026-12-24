@@ -94,6 +94,12 @@
 //        pas supposee d'apres la documentation de cmd.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseClaude.h
+ * @brief Le dorsal Claude par le CLI officiel Claude Code : exécutable, comptes, diagnostic et avertissement.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverse.h"
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkPath.h"
@@ -112,6 +118,13 @@ namespace nkentseu::converse {
 	//     une boite MODALE Windows « Application 16 bits non prise en charge »,
 	//     bloquante. On exige donc la signature PE « MZ ». Piege releve et paye
 	//     par NKCode ; on ne le repaye pas.
+	/**
+	 * @brief Dit si un fichier est un vrai exécutable Windows (signature « MZ »), et pas le petit script de garde de
+	 *        npm.
+	 * @param chemin le chemin du fichier à tester.
+	 * @return true si le fichier existe et commence par « MZ ».
+	 * @note Donner le script de garde à CreateProcessW ouvre une boîte modale bloquante « Application 16 bits ».
+	 */
 	inline bool NkClaudeExeNatif(const NkString &chemin) {
 		if (chemin.Length() == 0 || !nkentseu::NkFile::Exists(chemin.Data()))
 			return false;
@@ -124,9 +137,11 @@ namespace nkentseu::converse {
 		return n == 2 && sig[0] == 'M' && sig[1] == 'Z';
 	}
 
-	/// Le chemin NATIF du CLI, resolu UNE FOIS. Chaine vide = « CLI absent »,
-	/// qui est un refus nomme et non une panne : l'appelant le dit et propose
-	/// le geste qui repare.
+	/**
+	 * @brief Le chemin de l'exécutable natif du CLI Claude, cherché une seule fois.
+	 * NK_CLAUDE_EXE passe en premier ; sinon les emplacements habituels de npm.
+	 * @return le chemin, ou une chaîne vide quand le CLI est absent (un refus nommé, pas une panne).
+	 */
 	inline const NkString &NkClaudeExe() {
 		static NkString sChemin;
 		static bool sResolu = false;
@@ -182,18 +197,31 @@ namespace nkentseu::converse {
 	//  Le MEME dossier que NKCode : `~/.nkcode/accounts/<nom>/`. Un compte
 	//  connecte dans NKCode est utilisable ici sans rien refaire.
 
+	/**
+	 * @brief Le dossier qui contient un sous-dossier par compte Claude : ~/.nkcode/accounts.
+	 * @return le chemin du dossier (il peut ne pas exister).
+	 */
 	inline NkString NkClaudeComptesRacine() {
 		return (nkentseu::NkDirectory::GetHomeDirectory() / ".nkcode" / "accounts").ToString();
 	}
 
+	/**
+	 * @brief Le dossier de configuration d'un compte nommé.
+	 * @param nom le nom du compte ; vide pour le compte par défaut du CLI.
+	 * @return le dossier du compte, ou une chaîne vide pour le dossier par défaut du CLI (~/.claude).
+	 */
 	inline NkString NkClaudeCompteDir(const NkString &nom) {
 		if (nom.Length() == 0)
 			return NkString(); // vide = le dossier par defaut du CLI (~/.claude)
 		return (nkentseu::NkPath(NkClaudeComptesRacine().Data()) / nom.Data()).ToString();
 	}
 
-	/// ⚠️ ON NE LIT PAS LE FICHIER : on teste s'il EXISTE. Sa presence suffit a
-	///    dire « ce compte est authentifie », et son contenu ne nous regarde pas.
+	/**
+	 * @brief Dit si un compte est authentifié, par la seule présence de son fichier .credentials.json.
+	 * @param nom le nom du compte ; vide pour le compte par défaut (~/.claude).
+	 * @return true si le fichier existe.
+	 * @note Le fichier n'est jamais lu : son contenu ne nous regarde pas.
+	 */
 	inline bool NkClaudeCompteConnecte(const NkString &nom) {
 		const NkString d = NkClaudeCompteDir(nom);
 		nkentseu::NkPath base = d.Length() == 0
@@ -202,9 +230,10 @@ namespace nkentseu::converse {
 		return nkentseu::NkFile::Exists((base / ".credentials.json").ToString().Data());
 	}
 
-	/// Les comptes CONNECTES, derives du disque. Le compte nomme "" (le dossier
-	/// par defaut du CLI) n'y figure pas : il est teste a part, parce qu'il
-	/// existe sans que NKCode ait jamais tourne.
+	/**
+	 * @brief Les comptes nommés qui sont connectés, trouvés sur le disque.
+	 * @return les noms des comptes connectés ; le compte par défaut (nom vide) n'y figure pas, il se teste à part.
+	 */
 	inline nkentseu::NkVector<NkString> NkClaudeComptes() {
 		nkentseu::NkVector<NkString> out;
 		const NkString racine = NkClaudeComptesRacine();
@@ -231,12 +260,23 @@ namespace nkentseu::converse {
 	//     ligne d'etat qui TRONQUE. Un motif qui commence par le diagnostic
 	//     perd, a la coupure, la seule partie utile : le geste qui repare.
 	//     Chaque phrase ci-dessous commence donc par l'imperatif.
+	/**
+	 * @brief Pourquoi Claude répond ou non : prêt, CLI absent, ou personne n'est connecté.
+	 * Trois états qui se réparent à trois endroits différents ; ne pas les confondre sous « indisponible ».
+	 * @ingroup ConverseModule
+	 */
 	enum class NkClaudeEtat : nkentseu::uint8 {
 		Pret = 0,	   ///< binaire natif present ET un compte authentifie
 		CliAbsent,	   ///< le paquet npm n'est pas installe (ou pas jusqu'au bout)
 		NonConnecte	   ///< le CLI est la, personne ne s'est authentifie
 	};
 
+	/**
+	 * @brief Dit si Claude peut répondre et, sinon, le geste qui répare.
+	 * @param compte le compte à tester ; vide pour le compte par défaut.
+	 * @param quoiFaire reçoit la phrase à afficher, qui commence par le geste (installer, se connecter).
+	 * @return l'état trouvé.
+	 */
 	inline NkClaudeEtat NkClaudeDiagnostic(const NkString &compte, NkString &quoiFaire) {
 		if (NkClaudeExe().Length() == 0) {
 			quoiFaire = NkString("Installez Claude Code, puis relancez : "
@@ -258,9 +298,11 @@ namespace nkentseu::converse {
 		return NkClaudeEtat::Pret;
 	}
 
-	/// LA PHRASE QUE LE PANNEAU DOIT AFFICHER. Elle vit ici et non dans chaque
-	/// application : trois formulations differentes du meme avertissement
-	/// finiraient par en avoir une qui ment.
+	/**
+	 * @brief La phrase d'avertissement que le panneau affiche : l'invite quitte la machine et part chez Anthropic.
+	 * @return une chaîne constante.
+	 * @note Elle vit ici pour que toutes les applications disent la même chose.
+	 */
 	inline const char *NkClaudeAvertissement() {
 		return "SERVICE DISTANT : l'invite QUITTE cette machine et part chez Anthropic.";
 	}
@@ -270,27 +312,39 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  Meme forme que `NkConverseBackendOllama`, volontairement : un second
 	//  patron pour la meme chose serait une divergence gratuite.
+	/**
+	 * @brief Dorsal Claude : il passe l'invite au CLI officiel Claude Code, lancé comme processus externe.
+	 * Même forme que le dorsal Ollama. Le compte, le modèle et l'effort sont des réglages.
+	 * @ingroup ConverseModule
+	 */
 	class NkConverseBackendClaude final : public NkIConverseBackend {
 		public:
-			/// Le compte. Vide = le dossier de configuration par defaut du CLI.
-			/// UN REGLAGE, par application ou par espace de travail.
+			/**
+			 * @brief Le compte. Vide : le dossier de configuration par défaut du CLI. UN RÉGLAGE, par application ou
+			 *        par espace de travail.
+			 */
 			NkString compte;
-			/// Le modele. UN REGLAGE, jamais une constante (voir l'en-tete).
+			/** @brief Le modèle. UN RÉGLAGE, jamais une constante (voir l'en-tête). */
 			NkString modele = NkString("sonnet");
 			NkString nom = NkString("claude");
-			/// L'EFFORT DU PANNEAU (21/09, Q5) : `--effort <niveau>` du CLI, dont
-			/// l'aide documente « low, medium, high, xhigh, max ». Vide = non ecrit,
-			/// le CLI garde son defaut. Il est ECRIT dans le script : c'est ce que
-			/// la preuve relit.
+			/**
+			 * @brief L'effort du panneau, passé au CLI par « --effort <niveau> » (low, medium, high, xhigh, max).
+			 *        Vide : non écrit, le CLI garde son défaut.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendClaude.md.
+			 */
 			NkString effort;
-			/// Les trois fichiers de travail. L'appelant les pose dans `logs/` :
-			/// a la racine ils saliraient le dossier de projet de Rodolf et
-			/// reapparaitraient apres chaque nettoyage.
+			/**
+			 * @brief Les trois fichiers de travail ; l'appelant les pose dans logs/ pour ne pas salir le dossier du
+			 *        projet.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendClaude.md.
+			 */
 			NkString invitePath = NkString("logs/nkclaude_invite.txt");
 			NkString sortiePath = NkString("logs/nkclaude_reponse.txt");
 			NkString scriptPath = NkString("logs/nkclaude_lance.cmd");
-			/// Publies pour que l'appelant puisse les IMPRIMER : un temps de
-			/// reponse sans sa condition ne vaut rien.
+			/**
+			 * @brief Publiés pour que l'appelant puisse les IMPRIMER : un temps de réponse sans sa condition ne vaut
+			 *        rien.
+			 */
 			nkentseu::int32 dernierCode = -1;
 
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
@@ -365,10 +419,11 @@ namespace nkentseu::converse {
 				return ok;
 			}
 
-			/// ⚠️ « DISPONIBLE » VEUT DIRE PRET A REPONDRE, pas « le fichier
-			///    existe ». Un dorsal qui se declare disponible sans compte
-			///    connecte serait choisi, puis echouerait au premier message --
-			///    et l'utilisateur chercherait le defaut dans son invite.
+			/**
+			 * @brief Disponible veut dire prêt à répondre : le CLI est là et un compte est connecté, pas seulement
+			 *        « le fichier existe ».
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendClaude.md.
+			 */
 			bool IsAvailable() const override {
 				NkString ignore;
 				return NkClaudeDiagnostic(compte, ignore) == NkClaudeEtat::Pret;
@@ -396,10 +451,11 @@ namespace nkentseu::converse {
 				return g;
 			}
 
-			/// Le script est REECRIT a chaque appel. C'est une ecriture de
-			/// quelques centaines d'octets, et elle garantit que le lanceur
-			/// correspond aux reglages COURANTS -- un script rescape d'un
-			/// reglage precedent viserait le mauvais compte en silence.
+			/**
+			 * @brief Réécrit le script de lancement à chaque appel, pour qu'il corresponde toujours aux réglages
+			 *        courants (compte, modèle, effort).
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendClaude.md.
+			 */
 			bool EcrireScript() const {
 				const NkString dir = NkClaudeCompteDir(compte);
 				NkString s;

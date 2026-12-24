@@ -18,6 +18,12 @@
 // ⚠️ Le jeton, le code et le vérificateur ne sont JAMAIS journalisés ; `pourquoi` ne porte qu'un statut et un motif.
 // Contre-épreuve du banc : NK_CONVERSE_MUTATION=appareil-sans-attente (« authorization_pending » pris pour un oui).
 // =============================================================================
+
+/**
+ * @file NkConverseOAuthStandard.h
+ * @brief OAuth 2 dans sa forme standard : échange de code (formulaire, PKCE) et connexion par code d'appareil.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseOAuth.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseRetourLocal.h"
@@ -25,11 +31,20 @@
 
 namespace nkentseu::converse {
 
-	/// L'état d'un sondage du code d'appareil. Les valeurs sont celles de NkAiConnexionServices::appareilSonder.
+	/**
+	 * @brief L'état d'un sondage du code d'appareil. Les valeurs sont celles de NkAiConnexionServices::appareilSonder.
+	 */
 	enum class NkOAuthEtatAppareil : uint8 { NK_PRET = 0, NK_ATTENTE, NK_RALENTIR, NK_REFUSE, NK_EXPIRE, NK_ERREUR };
 
 	namespace oauthstd {
-		/// Ajoute « cle=valeur » encodé pour application/x-www-form-urlencoded (RFC 3986, non réservés intacts).
+		/**
+		 * @brief Ajoute « cle=valeur » à un corps de formulaire (application/x-www-form-urlencoded).
+		 * Les caractères non réservés de la RFC 3986 restent intacts, les autres sont encodés en %XX ; un « & »
+		 * sépare les champs.
+		 * @param o le corps du formulaire, complété sur place.
+		 * @param cle le nom du champ (écrit tel quel).
+		 * @param v la valeur, encodée.
+		 */
 		inline void Champ(NkString &o, const char *cle, const NkString &v) {
 			static const char *hex = "0123456789ABCDEF";
 			if (!o.Empty())
@@ -49,7 +64,14 @@ namespace nkentseu::converse {
 				}
 			}
 		}
-		/// Une requête de formulaire (POST) ; le corps est effacé après l'envoi (il porte code ou vérificateur).
+		/**
+		 * @brief Envoie un formulaire en POST (délai 20 s) et demande une réponse JSON.
+		 * Le corps est effacé de la mémoire après l'envoi : il porte un code ou un vérificateur.
+		 * @param url l'adresse du service.
+		 * @param corps le corps du formulaire ; il est effacé au retour.
+		 * @param res reçoit le statut, le corps et l'erreur de transport.
+		 * @return true si le service a répondu (un statut HTTP quelconque, même une erreur).
+		 */
 		inline bool Poster(const NkString &url, NkString &corps, NkResultatHttpIA &res) {
 			NkRequeteHttpIA rq;
 			rq.post = true;
@@ -63,13 +85,28 @@ namespace nkentseu::converse {
 			oauthdetail::Effacer(corps);
 			return joint && res.statut != 0u;
 		}
+		/**
+		 * @brief Écrit un statut HTTP en décimal.
+		 * @param s le statut.
+		 * @return le texte décimal du statut.
+		 */
 		inline NkString Statut(uint32 s) {
 			return retourdetail::Nombre(s);
 		}
 	} // namespace oauthstd
 
-	/// Échange le code du navigateur (forme standard) contre un jeton d'accès. `adresseRetour` : la MÊME que dans la
-	/// demande d'autorisation. Vrai : `jeton` le porte (à ranger au coffre, puis à effacer).
+	/**
+	 * @brief Échange le code reçu du navigateur contre un jeton d'accès, dans la forme OAuth 2 standard (formulaire,
+	 *        PKCE).
+	 * @param adresseJeton l'adresse du service qui délivre le jeton.
+	 * @param code le code d'autorisation reçu par le retour local.
+	 * @param verificateur le vérificateur PKCE dont le défi a été envoyé dans la demande d'autorisation.
+	 * @param adresseRetour l'adresse de retour, la même que dans la demande d'autorisation (vide : non envoyée).
+	 * @param clientId l'identifiant public de l'application auprès du fournisseur.
+	 * @param jeton reçoit le jeton d'accès (champ « access_token ») : à ranger au coffre, puis à effacer.
+	 * @param pourquoi en cas d'échec, la raison (service muet, statut et erreur du service, réponse sans jeton).
+	 * @return true si un jeton a été reçu.
+	 */
 	inline bool NkOAuthEchangerCodeStandard(const NkString &adresseJeton, const NkString &code, const NkString &verificateur,
 											const NkString &adresseRetour, const NkString &clientId, NkString &jeton, NkString &pourquoi) {
 		NkString corps;
@@ -100,8 +137,21 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// Le code d'appareil, première étape : demander un code à taper. Rien n'est secret ici sauf `codeAppareil`
-	/// (gardé en mémoire, jamais affiché).
+	/**
+	 * @brief Connexion par code d'appareil, première étape : demande un code que l'utilisateur tapera sur une page.
+	 * Seul le code d'appareil est secret : il reste en mémoire et ne s'affiche jamais.
+	 * @param adresseAppareil l'adresse du service qui délivre les codes d'appareil.
+	 * @param clientId l'identifiant public de l'application auprès du fournisseur.
+	 * @param portee les droits demandés (champ « scope ») ; vide : non envoyé.
+	 * @param codeAppareil reçoit le code d'appareil, à donner ensuite à NkOAuthAppareilSonder.
+	 * @param codeUtilisateur reçoit le code à montrer à l'utilisateur.
+	 * @param adressePage reçoit l'adresse de la page où taper le code.
+	 * @param adressePageComplete reçoit l'adresse de la page avec le code déjà rempli, si le service la donne.
+	 * @param intervalleS reçoit l'intervalle entre deux sondages, en secondes (5 par défaut, 1 au moins).
+	 * @param expireS reçoit la durée de vie du code, en secondes (900 par défaut, 1 au moins).
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return true si les trois champs utiles (code d'appareil, code utilisateur, page) sont arrivés.
+	 */
 	inline bool NkOAuthAppareilDemander(const NkString &adresseAppareil, const NkString &clientId, const NkString &portee,
 										NkString &codeAppareil, NkString &codeUtilisateur, NkString &adressePage, NkString &adressePageComplete,
 										uint32 &intervalleS, uint32 &expireS, NkString &pourquoi) {
@@ -140,7 +190,16 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// Le code d'appareil, deuxième étape : UN sondage. L'appelant respecte `intervalleS` (et +5 s après RALENTIR).
+	/**
+	 * @brief Connexion par code d'appareil, deuxième étape : un seul sondage du service.
+	 * @param adresseJeton l'adresse du service qui délivre le jeton.
+	 * @param clientId l'identifiant public de l'application.
+	 * @param codeAppareil le code rendu par NkOAuthAppareilDemander.
+	 * @param jeton reçoit le jeton d'accès quand l'utilisateur a accepté.
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return l'état : prêt (jeton reçu), en attente, ralentir, refusé, expiré ou erreur.
+	 * @note L'appelant attend intervalleS entre deux sondages, et 5 s de plus après NK_RALENTIR.
+	 */
 	inline NkOAuthEtatAppareil NkOAuthAppareilSonder(const NkString &adresseJeton, const NkString &clientId, const NkString &codeAppareil,
 													  NkString &jeton, NkString &pourquoi) {
 		NkString corps;
@@ -188,7 +247,15 @@ namespace nkentseu::converse {
 		return NkOAuthEtatAppareil::NK_PRET;
 	}
 
-	/// La forme attendue par le kit (NkAiConnexionServices::appareilSonder) : l'état en entier.
+	/**
+	 * @brief NkOAuthAppareilSonder sous la forme qu'attend le kit (NkAiConnexionServices::appareilSonder).
+	 * @param adresseJeton l'adresse du service qui délivre le jeton.
+	 * @param clientId l'identifiant public de l'application.
+	 * @param codeAppareil le code rendu par NkOAuthAppareilDemander.
+	 * @param jeton reçoit le jeton d'accès quand l'utilisateur a accepté.
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return l'état de NkOAuthEtatAppareil, converti en entier.
+	 */
 	inline uint8 NkOAuthAppareilSonderKit(const NkString &adresseJeton, const NkString &clientId, const NkString &codeAppareil,
 										  NkString &jeton, NkString &pourquoi) {
 		return static_cast<uint8>(NkOAuthAppareilSonder(adresseJeton, clientId, codeAppareil, jeton, pourquoi));

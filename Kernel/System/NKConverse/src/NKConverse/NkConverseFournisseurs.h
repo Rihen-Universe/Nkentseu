@@ -47,6 +47,12 @@
 //      qu'ecrit Qwen quand son gabarit d'outils n'est pas branche, est lu aussi.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseFournisseurs.h
+ * @brief Les fournisseurs de modèles : réglages, clés et coffre, liste des modèles, test, conversation en flux avec outils.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseMagasin.h" // (19/12/2026, ilyana-partout-1) le magasin de modeles et son defaut
 #include "NKConverse/NkConverseModeles.h"
@@ -65,8 +71,11 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LES GENRES DE FOURNISSEUR
 	// ═══════════════════════════════════════════════════════════════════════
-	/// AJOUTES A LA FIN : le fichier de reglages porte la CLE (« ollama »), pas
-	/// la valeur, mais une valeur inseree au milieu fausserait une table.
+	/**
+	 * @brief Le genre d'un fournisseur. Les valeurs s'AJOUTENT À LA FIN : le fichier de réglages porte la CLÉ
+	 * (« ollama »), pas la valeur, mais une valeur insérée au milieu fausserait une table.
+	 * @ingroup ConverseModule
+	 */
 	enum class NkGenreFournisseur : nkentseu::uint8 {
 		NK_OLLAMA = 0,	///< http://127.0.0.1:11434, /api/tags, /api/chat en NDJSON
 		NK_OPENAI,		///< /v1/models, /v1/chat/completions en SSE (LM Studio, llama.cpp, vLLM...)
@@ -76,6 +85,12 @@ namespace nkentseu::converse {
 		NK_COUNT
 	};
 
+	/**
+	 * @brief La clé stable d'un genre de fournisseur, celle qu'on écrit dans les réglages (« ollama »,
+	 *        « openai »...).
+	 * @param g le genre.
+	 * @return la clé, ou une chaîne vide pour un genre inconnu.
+	 */
 	inline const char *NkGenreFournisseurCle(NkGenreFournisseur g) {
 		switch (g) {
 			case NkGenreFournisseur::NK_OLLAMA: return "ollama";
@@ -86,6 +101,11 @@ namespace nkentseu::converse {
 			default: return "";
 		}
 	}
+	/**
+	 * @brief Le nom affiché d'un genre de fournisseur (« Ollama », « Claude (API Anthropic) »...).
+	 * @param g le genre.
+	 * @return le nom, ou « ? » pour un genre inconnu.
+	 */
 	inline const char *NkGenreFournisseurNom(NkGenreFournisseur g) {
 		switch (g) {
 			case NkGenreFournisseur::NK_OLLAMA: return "Ollama";
@@ -96,7 +116,12 @@ namespace nkentseu::converse {
 			default: return "?";
 		}
 	}
-	/// Ce que l'utilisateur doit savoir du genre, en une ligne.
+	/**
+	 * @brief Ce que l'utilisateur doit savoir d'un genre de fournisseur, en une ligne (adresses habituelles, clé,
+	 *        geste).
+	 * @param g le genre.
+	 * @return la ligne d'aide, ou une chaîne vide.
+	 */
 	inline const char *NkGenreFournisseurAide(NkGenreFournisseur g) {
 		switch (g) {
 			case NkGenreFournisseur::NK_OLLAMA:
@@ -112,12 +137,22 @@ namespace nkentseu::converse {
 			default: return "";
 		}
 	}
+	/**
+	 * @brief Relit un genre de fournisseur depuis sa clé.
+	 * @param c la clé (peut être nulle).
+	 * @return le genre ; Ollama si la clé est nulle ou inconnue.
+	 */
 	inline NkGenreFournisseur NkGenreFournisseurDeCle(const char *c) {
 		for (nkentseu::uint8 i = 0; i < static_cast<nkentseu::uint8>(NkGenreFournisseur::NK_COUNT); ++i)
 			if (c && std::strcmp(c, NkGenreFournisseurCle(static_cast<NkGenreFournisseur>(i))) == 0)
 				return static_cast<NkGenreFournisseur>(i);
 		return NkGenreFournisseur::NK_OLLAMA;
 	}
+	/**
+	 * @brief L'adresse habituelle d'un genre de fournisseur (Ollama local, LM Studio, API Anthropic).
+	 * @param g le genre.
+	 * @return l'adresse, ou une chaîne vide quand il n'y en a pas (CLI, processus).
+	 */
 	inline const char *NkAdresseParDefaut(NkGenreFournisseur g) {
 		switch (g) {
 			case NkGenreFournisseur::NK_OLLAMA: return "http://127.0.0.1:11434";
@@ -127,12 +162,20 @@ namespace nkentseu::converse {
 		}
 	}
 
-	/// Comment parler d'outils a CE modele.
+	/**
+	 * @brief Comment parler d'outils à CE modèle.
+	 * @ingroup ConverseModule
+	 */
 	enum class NkModeOutils : nkentseu::uint8 {
 		NK_AUTO = 0, ///< natifs si le fournisseur et le modele les annoncent, texte sinon
 		NK_NATIFS,	 ///< le champ `tools` de l'API
 		NK_TEXTE	 ///< des blocs <outil> dans le texte (tout modele qui suit une consigne)
 	};
+	/**
+	 * @brief La clé d'un mode d'outils : « natifs », « texte » ou « auto ».
+	 * @param m le mode.
+	 * @return la clé.
+	 */
 	inline const char *NkModeOutilsCle(NkModeOutils m) {
 		return m == NkModeOutils::NK_NATIFS ? "natifs" : (m == NkModeOutils::NK_TEXTE ? "texte" : "auto");
 	}
@@ -140,32 +183,46 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LES REGLAGES D'UN FOURNISSEUR
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief Les réglages d'un fournisseur : identifiant, genre, nom, adresse, modèle et options de génération.
+	 * Ils se rangent hors de tout dépôt ; la clé, elle, va au coffre (ou dans cles/<id>.cle).
+	 * @ingroup ConverseModule
+	 */
 	struct NkReglagesFournisseur {
 			NkString id; ///< STABLE et sur pour un nom de fichier (« ollama-local ») : la cle s'y range
 			NkGenreFournisseur genre = NkGenreFournisseur::NK_OLLAMA;
 			NkString nom;	  ///< ce qui s'affiche (« Ollama (autre PC) »)
 			NkString adresse; ///< l'URL du service ; NK_PROCESSUS : l'executable
 			NkString modele;  ///< vide = le premier que le serveur liste
-			/// < 0 : non envoyee (le modele garde la sienne). Anthropic la borne a 1.
+			/** @brief La température ; < 0 : non envoyée (le modèle garde la sienne). Anthropic la borne à 1. */
 			float32 temperature = 0.7f;
-			/// La fenetre de contexte (Ollama : options.num_ctx ; NK_PROCESSUS :
-			/// --contexte). 0 = non envoyee. Les serveurs OpenAI la fixent au
-			/// chargement du modele : ils l'ignorent.
+			/**
+			 * @brief La fenêtre de contexte (Ollama : options.num_ctx ; processus : --contexte). 0 : non envoyée. Les
+			 *        serveurs OpenAI la fixent au chargement du modèle et l'ignorent.
+			 */
 			nkentseu::int32 contexte = 8192;
-			/// Le budget de la REPONSE (num_predict, max_tokens). Anthropic l'exige.
+			/** @brief Le budget de la RÉPONSE (num_predict, max_tokens). Anthropic l'exige. */
 			nkentseu::int32 sortieMax = 4096;
 			NkModeOutils outils = NkModeOutils::NK_AUTO;
 			NkString compte; ///< NK_CLAUDE_CLI : le compte de NKCode (vide = celui du CLI)
-			/// (16/12/2026, nkcraft-textures-4) Ollama : combien de couches du modele vont sur la carte (options.num_gpu). < 0 :
-			/// non envoye, le service decide ; 0 : tout au processeur (la carte est prise par un rendu). Il ne s'enregistre pas.
+			/**
+			 * @brief Ollama : combien de couches du modèle vont sur la carte
+			 *        (options.num_gpu). < 0 : non envoyé, le service décide ; 0 : tout au processeur (la carte est
+			 *        prise par un rendu). Il ne s'enregistre pas.
+			 */
 			nkentseu::int32 couchesCarte = -1;
-			/// (22/12/2026, nkagency-27) NK_ANTHROPIC : le secret est un JETON de la console (rendu par l'outil officiel « ant »,
-			/// NkConverseAnt.h) et part en « Authorization: Bearer <jeton> », jamais en « x-api-key ». Faux (le défaut) : une clé
-			/// d'API, en « x-api-key », comme avant. Il ne s'enregistre pas (rien ne change pour les autres applications).
+			/**
+			 * @brief Anthropic seulement : true si le secret est un jeton de la console (rendu par « ant »), envoyé
+			 *        en « Authorization: Bearer » ; false (le défaut) pour une clé d'API, envoyée en « x-api-key ».
+			 */
 			bool jetonBearer = false;
 
-			/// L'invite quitte-t-elle CE PC ? Un Ollama sur un autre PC du reseau :
-			/// oui -- vers la maison, mais elle part. Le panneau le dit (orange).
+			/**
+			 * @brief Dit si l'invite quitte ce PC : l'API Anthropic, le CLI Claude, ou une adresse qui n'est pas
+			 *        locale.
+			 * Un Ollama sur un autre PC du réseau compte comme distant ; le panneau l'affiche en orange.
+			 * @return true si l'invite part ailleurs que sur 127.*, localhost ou [::1].
+			 */
 			bool Distant() const {
 				if (genre == NkGenreFournisseur::NK_ANTHROPIC || genre == NkGenreFournisseur::NK_CLAUDE_CLI)
 					return true;
@@ -182,10 +239,11 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  OU VIVENT LES REGLAGES ET LES CLES (hors de tout depot)
 	// ═══════════════════════════════════════════════════════════════════════
-	/// `<AppData>/Nkentseu/IA` (Windows : %APPDATA%). `NK_IA_DOSSIER` le
-	/// deplace -- les bancs y posent un dossier temporaire et n'ecrivent RIEN
-	/// chez l'utilisateur.
-	/// (19/12/2026, ilyana-partout-2) Le dossier de l'UTILISATEUR, sans NK_IA_DOSSIER : `<AppData>/Nkentseu/IA`.
+	/**
+	 * @brief Le dossier des réglages de l'utilisateur, sans tenir compte de NK_IA_DOSSIER : <AppData>/Nkentseu/IA.
+	 * Sans dossier d'application, le dossier personnel le remplace.
+	 * @return le chemin du dossier.
+	 */
 	inline NkString NkIaDossierUtilisateur() {
 		const nkentseu::NkPath base = nkentseu::NkDirectory::GetAppDataDirectory();
 		NkString b = base.ToString();
@@ -193,6 +251,11 @@ namespace nkentseu::converse {
 			b = nkentseu::NkDirectory::GetHomeDirectory().ToString();
 		return (nkentseu::NkPath(b.CStr()) / "Nkentseu" / "IA").ToString();
 	}
+	/**
+	 * @brief Le dossier des réglages et des clés : NK_IA_DOSSIER s'il est posé, sinon celui de l'utilisateur.
+	 * Les bancs y posent un dossier temporaire et n'écrivent rien chez l'utilisateur.
+	 * @return le chemin du dossier.
+	 */
 	inline NkString NkIaDossier() {
 		if (const char *d = std::getenv("NK_IA_DOSSIER"))
 			if (*d)
@@ -200,14 +263,16 @@ namespace nkentseu::converse {
 		return NkIaDossierUtilisateur();
 	}
 
-	/// (19/12/2026, ilyana-partout-2) L'ISOLEMENT DES BANCS. Un banc lit ses réglages dans un dossier à lui
-	/// (NK_IA_DOSSIER, ou le dossier qu'il passe à NkIaLireReglages) ; sans cette règle il aurait vu le magasin
-	/// RÉEL de la machine (Ilyana, son service), et un banc qui compte ses fournisseurs aurait rougi le jour où
-	/// Ilyana y entre. Règle : un dossier de réglages qui n'est pas celui de l'utilisateur, et pas de NK_IA_MODELES
-	/// => le magasin de l'utilisateur devient `<dossier>/modeles`, JETABLE, pour tout le processus (NK_IA_MODELES
-	/// est posé), et NK_IA_MODELES_PLUS, NK_IA_MODELE, NK_IA_SERVICE sont vidés. Un NK_IA_MODELES déjà posé (un banc
-	/// qui prépare son magasin) est respecté. Nos applications, elles, lisent le dossier de l'utilisateur : rien ne
-	/// change pour elles. Contre-épreuve : NK_IA_MAGASIN_MUTATION=sans-isolement.
+	/**
+	 * @brief Isole un banc : avec un dossier de réglages qui n'est pas celui de l'utilisateur, le magasin devient
+	 *        <dossier>/modeles.
+	 * NK_IA_MODELES est alors posé pour tout le processus, et NK_IA_MODELES_PLUS, NK_IA_MODELE et NK_IA_SERVICE sont
+	 * vidés. Un NK_IA_MODELES déjà posé est respecté ; les applications, qui lisent le dossier de l'utilisateur, ne
+	 * changent pas.
+	 * @param dossierReglages le dossier de réglages employé.
+	 * @note NK_IA_MAGASIN_MUTATION=sans-isolement retire l'isolement : c'est la contre-épreuve des bancs.
+	 * @note Explication longue : Docs/reference/fr/NKConverse/NkReglagesFournisseur.md.
+	 */
 	inline void NkIaIsolerMagasin(const NkString &dossierReglages) {
 		if (magasindetail::Mutation("sans-isolement") || !magasindetail::Env("NK_IA_MODELES").Empty())
 			return;
@@ -232,7 +297,12 @@ namespace nkentseu::converse {
 		nkentseu::env::SetEnvVar("NK_IA_SERVICE", "");
 	}
 
-	/// Un identifiant ne garde que [a-z0-9-] : il devient un nom de fichier.
+	/**
+	 * @brief Rend un identifiant sûr pour un nom de fichier : minuscules, [a-z0-9-], espace, « _ » et « . »
+	 *        deviennent « - ».
+	 * @param s l'identifiant d'origine (peut être nul).
+	 * @return l'identifiant sûr, ou « fournisseur » s'il ne reste rien.
+	 */
 	inline NkString NkIaIdSur(const char *s) {
 		NkString o;
 		for (const char *p = s ? s : ""; *p; ++p) {
@@ -247,6 +317,12 @@ namespace nkentseu::converse {
 		return o.Empty() ? NkString("fournisseur") : o;
 	}
 
+	/**
+	 * @brief Le chemin du fichier de clé d'un fournisseur : <dossier>/cles/<id>.cle.
+	 * @param dossier le dossier des réglages.
+	 * @param id l'identifiant du fournisseur (rendu sûr).
+	 * @return le chemin.
+	 */
 	inline NkString NkIaCheminCle(const NkString &dossier, const NkString &id) {
 		return (nkentseu::NkPath(dossier.CStr()) / "cles" / (NkIaIdSur(id.CStr()) + ".cle").CStr()).ToString();
 	}
@@ -257,15 +333,30 @@ namespace nkentseu::converse {
 	// La cle allait EN CLAIR dans <dossier>/cles/<id>.cle. NKConverse (Kernel) ne connait aucun coffre :
 	// l'application pose ici le sien (NKEditorKit/Services/NkCoffreIa.h : Gestionnaire d'identification Windows,
 	// Trousseau, libsecret), puis migre au demarrage (NkIaMigrerClesAuCoffre). Rien de pose : l'ancien fichier.
+	/**
+	 * @brief Le coffre de secrets du système, posé par l'application : trois fonctions lire, écrire, effacer.
+	 * NKConverse ne connaît aucun coffre ; sans coffre posé, la clé va dans son fichier.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaCoffre {
 			bool (*lire)(const char *nom, NkString &valeur) = nullptr;
 			bool (*ecrire)(const char *nom, const NkString &valeur) = nullptr;
 			bool (*effacer)(const char *nom) = nullptr;
 	};
+	/**
+	 * @brief Le coffre unique de l'application (vide tant qu'elle n'en a pas posé).
+	 * @return une référence vers l'instance unique.
+	 */
 	inline NkIaCoffre &NkIaCoffreApp() {
 		static NkIaCoffre c;
 		return c;
 	}
+	/**
+	 * @brief Pose le coffre de secrets de l'application, une fois au démarrage.
+	 * @param lire lit un secret par son nom.
+	 * @param ecrire écrit un secret.
+	 * @param effacer efface un secret.
+	 */
 	inline void NkIaPoserCoffre(bool (*lire)(const char *, NkString &), bool (*ecrire)(const char *, const NkString &),
 								bool (*effacer)(const char *)) {
 		NkIaCoffre &c = NkIaCoffreApp();
@@ -273,21 +364,34 @@ namespace nkentseu::converse {
 		c.ecrire = ecrire;
 		c.effacer = effacer;
 	}
-	/// Une variable posee et non vide ?
+	/**
+	 * @brief Dit si une variable d'environnement est posée et non vide.
+	 * @param nom le nom de la variable.
+	 * @return true si elle a une valeur.
+	 */
 	inline bool NkIaVariablePosee(const char *nom) {
 		const char *v = nkentseu::env::GetEnvVar(nom);
 		return v != nullptr && *v != '\0';
 	}
-	/// LE COFFRE SERT-IL ? Pose, ET coherent : le dossier (NK_IA_DOSSIER) et le coffre (NK_COFFRE_ESPACE) sont
-	/// deplaces ENSEMBLE (un banc) ou pas du tout (le vrai usage). Un banc qui ne deplace que l'un des deux garde
-	/// l'ancien fichier : jamais une fausse cle dans le vrai coffre, jamais une vraie cle dans un coffre de banc.
+	/**
+	 * @brief Dit si le coffre sert : les trois fonctions sont posées, et le dossier et le coffre sont déplacés
+	 *        ensemble ou pas du tout.
+	 * Un banc qui ne déplace que NK_IA_DOSSIER ou que NK_COFFRE_ESPACE garde l'ancien fichier : jamais une fausse clé
+	 * dans le vrai coffre, jamais une vraie clé dans un coffre de banc.
+	 * @return true si les clés passent par le coffre.
+	 */
 	inline bool NkIaCoffreActif() {
 		const NkIaCoffre &c = NkIaCoffreApp();
 		if (!c.lire || !c.ecrire || !c.effacer)
 			return false;
 		return NkIaVariablePosee("NK_IA_DOSSIER") == NkIaVariablePosee("NK_COFFRE_ESPACE");
 	}
-	/// Le nom d'une cle de fournisseur dans le coffre : « ia/NK_IA_CLE_<ID> » (la variable propre, voir NkIaLireCle).
+	/**
+	 * @brief Le nom d'une clé de fournisseur dans le coffre : « ia/NK_IA_CLE_<ID> » (identifiant en majuscules, « - »
+	 *        en « _ »).
+	 * @param id l'identifiant du fournisseur.
+	 * @return le nom dans le coffre.
+	 */
 	inline NkString NkIaNomCoffre(const NkString &id) {
 		NkString v("ia/NK_IA_CLE_");
 		const NkString s = NkIaIdSur(id.CStr());
@@ -299,7 +403,12 @@ namespace nkentseu::converse {
 		}
 		return v;
 	}
-	/// Ecrit au coffre PUIS relit : vrai seulement si la relecture rend la meme cle.
+	/**
+	 * @brief Écrit une clé au coffre puis la relit.
+	 * @param nom le nom dans le coffre.
+	 * @param cle la clé.
+	 * @return true seulement si la relecture rend la même clé.
+	 */
 	inline bool NkIaCoffreEcrireVerifie(const NkString &nom, const NkString &cle) {
 		const NkIaCoffre &c = NkIaCoffreApp();
 		if (!c.ecrire(nom.CStr(), cle))
@@ -308,8 +417,17 @@ namespace nkentseu::converse {
 		return c.lire(nom.CStr(), relu) && relu == cle;
 	}
 
-	/// LA CLE d'un fournisseur, et D'OU elle vient (`source`, pour l'afficher :
-	/// « variable ANTHROPIC_API_KEY » ou « fichier hors du depot »). Faux = aucune.
+	/**
+	 * @brief Trouve la clé d'un fournisseur, et dit d'où elle vient.
+	 * Ordre : la variable NK_IA_CLE_<ID>, les variables d'usage du genre (ANTHROPIC_API_KEY...), le coffre du
+	 * système, puis le fichier hors du dépôt.
+	 * @param dossier le dossier des réglages.
+	 * @param r les réglages du fournisseur.
+	 * @param cle vidé, puis reçoit la clé.
+	 * @param source s'il n'est pas nul, reçoit l'origine à afficher (« variable ... »,
+	 *               « coffre du systeme (...) »...).
+	 * @return false si aucune clé n'est trouvée.
+	 */
 	inline bool NkIaLireCle(const NkString &dossier, const NkReglagesFournisseur &r, NkString &cle,
 							NkString *source = nullptr) {
 		cle = NkString();
@@ -381,7 +499,16 @@ namespace nkentseu::converse {
 		return false;
 	}
 
-	/// Range la cle saisie (vide = l'efface). Rend faux ET NOMME la raison.
+	/**
+	 * @brief Range la clé saisie pour un fournisseur ; une clé vide l'efface.
+	 * Avec un coffre actif, la clé n'est jamais écrite en clair, et une ancienne copie en clair n'est effacée
+	 * qu'après la relecture vérifiée de la nouvelle.
+	 * @param dossier le dossier des réglages.
+	 * @param id l'identifiant du fournisseur.
+	 * @param cle la clé, ou vide pour l'effacer.
+	 * @param pourquoi reçoit la raison d'un échec.
+	 * @return true si la clé est rangée (ou effacée).
+	 */
 	inline bool NkIaEcrireCle(const NkString &dossier, const NkString &id, const NkString &cle, NkString &pourquoi) {
 		const NkString f = NkIaCheminCle(dossier, id);
 		// (06/12/2026, connexion-ia-2) LE COFFRE, quand l'application l'a branche : la cle n'est JAMAIS ecrite en
@@ -423,7 +550,10 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// (06/12/2026, connexion-ia-2) Le bilan de la migration : des fournisseurs, JAMAIS une cle.
+	/**
+	 * @brief Le bilan de la migration : des fournisseurs, JAMAIS une clé.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaBilanMigration {
 			bool refusee = false; ///< rien n'a ete tente (coffre absent, banc sans dossier propre) : `message` dit pourquoi
 			int32 trouvees = 0;	  ///< fichiers <id>.cle non vides
@@ -432,10 +562,14 @@ namespace nkentseu::converse {
 			NkString message;	  ///< une phrase pour l'utilisateur (vide : rien a dire)
 	};
 
-	/// AU DEMARRAGE DE L'APPLICATION (apres NkIaPoserCoffre) : chaque <dossier>/cles/<id>.cle est copie au coffre,
-	/// RELU, et seulement si la relecture rend la meme cle, le fichier en clair est efface. Une relecture fausse :
-	/// on ne touche a rien et on le dit. Un banc qui n'a pas son propre dossier (NK_FENETRE_CACHEE=1 sans
-	/// NK_IA_DOSSIER) ne migre RIEN : les vraies cles ne bougent qu'a un vrai demarrage.
+	/**
+	 * @brief Au démarrage, après NkIaPoserCoffre : copie chaque cles/<id>.cle au coffre, la relit, et n'efface le
+	 *        fichier en clair qu'après une relecture identique.
+	 * Une relecture fausse ne touche à rien. Un banc sans dossier propre (NK_FENETRE_CACHEE=1 sans NK_IA_DOSSIER) ne
+	 * migre rien.
+	 * @param dossier le dossier des réglages.
+	 * @return le bilan : clés trouvées, migrées, gardées, ou le refus et sa raison.
+	 */
 	inline NkIaBilanMigration NkIaMigrerClesAuCoffre(const NkString &dossier) {
 		NkIaBilanMigration b;
 		if (!NkIaCoffreActif()) {
@@ -492,7 +626,12 @@ namespace nkentseu::converse {
 		return b;
 	}
 
-	/// LA CLE MASQUEE pour l'affichage : « sk-a…9f2c » -- jamais la cle.
+	/**
+	 * @brief La clé masquée pour l'affichage, par exemple « sk-a…9f2c » : jamais la clé entière.
+	 * @param cle la clé.
+	 * @return les 4 premiers et les 4 derniers caractères ; « •••• » pour une clé de 8 caractères ou moins ; vide si
+	 *         elle est vide.
+	 */
 	inline NkString NkIaMasquerCle(const NkString &cle) {
 		if (cle.Length() <= 8u)
 			return cle.Empty() ? NkString() : NkString("••••");
@@ -502,7 +641,10 @@ namespace nkentseu::converse {
 		return m;
 	}
 
-	/// Les fournisseurs proposes quand aucun n'est encore declare.
+	/**
+	 * @brief Les fournisseurs proposés quand aucun n'est encore déclaré (Ollama sur ce PC, serveur OpenAI local...).
+	 * @param out vidé, puis reçoit les fournisseurs.
+	 */
 	inline void NkIaFournisseursParDefaut(nkentseu::NkVector<NkReglagesFournisseur> &out) {
 		out.Clear();
 		NkReglagesFournisseur o;
@@ -533,12 +675,12 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  (19/12/2026, ilyana-partout-1) LE MAGASIN DE MODELES DANS TOUTES NOS APPLICATIONS
 	// ═══════════════════════════════════════════════════════════════════════
-	/// L'adresse de notre service de modeles (il parle le protocole d'Ollama), ou VIDE s'il ne tourne pas :
-	/// `NK_IA_SERVICE`, sinon la ligne `adresse = ` de `<magasin utilisateur>/service.txt`, que le service ecrit en
-	/// demarrant (NKIa servir). Toujours sur 127.0.0.1 : une autre adresse est ignoree.
-	/// (19/12/2026, ilyana-partout-2) La ligne `pid = ` de service.txt est VÉRIFIÉE : un service tué sans avoir pu
-	/// effacer son fichier ne passe plus pour vivant (NkIaProcessusVivant). Un fichier sans pid (écrit à la main) est
-	/// cru, comme avant.
+	/**
+	 * @brief L'adresse de notre service de modèles (protocole d'Ollama), ou vide s'il ne tourne pas.
+	 * NK_IA_SERVICE, sinon la ligne « adresse = » de service.txt, dont le pid est vérifié (un fichier sans pid est
+	 * cru).
+	 * @return l'adresse, toujours sur 127.0.0.1 ; une autre adresse est ignorée.
+	 */
 	inline NkString NkIaServiceAdresse() {
 		NkString a = magasindetail::Env("NK_IA_SERVICE");
 		if (a.Empty()) {
@@ -549,10 +691,12 @@ namespace nkentseu::converse {
 		return a.StartsWith("http://127.0.0.1:") ? a : NkString();
 	}
 
-	/// (19/12/2026, ilyana-partout-2) LA COMMANDE NKIa, pour le repli sans service (le contrat NK_PROCESSUS :
-	/// `"<NKIa>" --invite F --sortie F --modele=X`) : `NK_IA_COMMANDE`, sinon NKIa à côté de l'exécutable de
-	/// l'application, sinon `<dossier de l'exécutable>/../NKIa/NKIa` (la disposition de Build/Bin/<config>/<projet>/).
-	/// VIDE si elle est introuvable : l'application garde alors son modèle d'avant.
+	/**
+	 * @brief La commande NKIa, pour le repli sans service : NK_IA_COMMANDE, sinon NKIa à côté de l'exécutable, sinon
+	 *        ../NKIa/NKIa.
+	 * @return le chemin de NKIa, ou une chaîne vide s'il est introuvable (l'application garde alors son modèle
+	 *         d'avant).
+	 */
 	inline NkString NkIaCommandeNKIa() {
 		const NkString e = magasindetail::Env("NK_IA_COMMANDE");
 		if (!e.Empty())
@@ -570,12 +714,15 @@ namespace nkentseu::converse {
 		return NkString();
 	}
 
-	/// (19/12/2026, ilyana-partout-2) LE MODÈLE LOCAL PAR DÉFAUT d'une application qui écrivait une constante
-	/// (« qwen2.5:7b-instruct »...) : le défaut du magasin, sinon `avant`. Rodolf (19/12 02:48) : Ilyana « par defaut
-	/// dans tout nos applications ». Un choix de l'utilisateur se lit AVANT cet appel et n'est jamais remplacé.
-	/// `pourOllama` vrai (la constante part chez Ollama) : un défaut de NOTRE moteur (Ilyana), qu'Ollama ne connaît
-	/// pas, rend `avant` (l'application y vient par « nos-modeles » ou par NkIaGabaritDuMagasin) ; faux : le nom à
-	/// afficher, quel que soit son moteur.
+	/**
+	 * @brief Le modèle local par défaut d'une application qui écrivait une constante : le défaut du magasin, sinon
+	 *        avant.
+	 * Un choix de l'utilisateur se lit avant cet appel et n'est jamais remplacé.
+	 * @param avant le modèle que l'application employait jusqu'ici.
+	 * @param pourOllama true si le nom part chez Ollama : un défaut de notre moteur, qu'Ollama ne connaît pas, rend
+	 *                   alors avant ; false : le nom à afficher, quel que soit son moteur.
+	 * @return le nom du modèle.
+	 */
 	inline NkString NkIaModeleLocalParDefaut(const char *avant, bool pourOllama = true) {
 		nkentseu::NkVector<NkIaModele> ms;
 		NkIaChercherModeles(ms);
@@ -585,14 +732,16 @@ namespace nkentseu::converse {
 		return d;
 	}
 
-	/// (19/12/2026, ilyana-partout-2) LE GABARIT DU MAGASIN pour une application qui lance un processus « invite ->
-	/// sortie » (NKCraft : `Tools/Genia/ia_verbe.py`, qui ne parle qu'à Ollama) quand l'utilisateur n'a rien choisi :
-	///   - le défaut du magasin est de NOTRE moteur (Ilyana) et la commande NKIa est trouvée :
-	///     `"<NKIa>" --invite "{invite}" --sortie "{sortie}" [--tokens=N]`, SANS --modele : NKIa lit NK_IA_MODELE (la
-	///     puce de l'application le pose), puis le défaut du magasin ; il passe par le service s'il tourne, sinon il
-	///     lit le magasin lui-même (le repli). Un modèle d'Ollama choisi à la puce lui est relayé ;
-	///   - sinon VIDE : l'application garde son gabarit (un défaut servi par Ollama passe par NkIaModeleLocalParDefaut).
-	/// `modele` reçoit le défaut du magasin (vide s'il n'y en a pas).
+	/**
+	 * @brief Le gabarit de commande pour une application qui lance un processus « invite -> sortie », quand le défaut
+	 *        du magasin est de notre moteur.
+	 * Forme : « "<NKIa>" --invite "{invite}" --sortie "{sortie}" [--tokens=N] », sans --modele (NKIa lit
+	 * NK_IA_MODELE, puis le défaut du magasin).
+	 * @param tokens le budget de réponse ; 0 : non écrit.
+	 * @param modele s'il n'est pas nul, reçoit le défaut du magasin (vide s'il n'y en a pas).
+	 * @return le gabarit, ou une chaîne vide (pas de défaut, défaut servi par Ollama, ou NKIa introuvable) :
+	 *         l'application garde alors le sien.
+	 */
 	inline NkString NkIaGabaritDuMagasin(int32 tokens, NkString *modele = nullptr) {
 		nkentseu::NkVector<NkIaModele> ms;
 		NkIaChercherModeles(ms);
@@ -613,15 +762,16 @@ namespace nkentseu::converse {
 		return g;
 	}
 
-	/// (19/12/2026, ilyana-partout-3) LE DÉFAUT LOCAL POUR LE PANNEAU IA DU KIT. Le kit ne dépend pas de NKConverse :
-	/// l'application pose `&converse::NkIaDefautLocal` dans NkAiConnexionServices::defautLocal (signature EXACTE ;
-	/// NkAiConnexionBrancherConverse le fait). Vrai si le magasin a un défaut que l'application peut joindre :
-	///   - « ollama »   : servi par Ollama ; `adresse` VIDE (l'application garde son adresse d'Ollama) ;
-	///   - « service »  : notre moteur (Ilyana), le service tourne ; `adresse` = la sienne (protocole d'Ollama) ;
-	///   - « a-lancer » : notre moteur, service arrêté mais NKIa trouvé ; `adresse` = le port de notre service, que
-	///                    l'application lance au premier envoi (NkIaLancerService, NkAiConnexionServices::lancerService).
-	/// Faux sinon (pas de défaut, ou notre moteur sans NKIa) : l'application garde son modèle d'avant.
-	/// Contre-épreuve : NK_IA_MAGASIN_MUTATION=sans-defaut-local (le défaut n'est jamais vu).
+	/**
+	 * @brief Le défaut local pour le panneau IA du kit (service defautLocal de NkAiConnexionServices).
+	 * Protocole « ollama » (servi par Ollama, adresse vide), « service » (notre service tourne, son adresse)
+	 * ou « a-lancer » (NKIa trouvé, le port du service à lancer au premier envoi).
+	 * @param modele reçoit le modèle par défaut.
+	 * @param adresse reçoit l'adresse à joindre (vide pour « ollama »).
+	 * @param protocole reçoit « ollama », « service » ou « a-lancer ».
+	 * @return false s'il n'y a pas de défaut, ou si c'est notre moteur sans NKIa : l'application garde son modèle.
+	 * @note NK_IA_MAGASIN_MUTATION=sans-defaut-local cache le défaut : c'est la contre-épreuve des bancs.
+	 */
 	inline bool NkIaDefautLocal(NkString &modele, NkString &adresse, NkString &protocole) {
 		modele = NkString();
 		adresse = NkString();
@@ -652,18 +802,17 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// Pose le modele par defaut du MAGASIN dans les fournisseurs lus (Rodolf, 19/12 : Ilyana « par defaut dans tout
-	/// nos applications »). Rien ne casse :
-	///   - pas de defaut dans le magasin : rien ne change (l'application garde son modele) ;
-	///   - un defaut servi par Ollama (moteur = ollama) : il devient le modele d'un fournisseur Ollama LOCAL qui n'en
-	///     avait pas choisi ; un modele choisi par l'utilisateur n'est jamais remplace ;
-	///   - un defaut de NOTRE moteur (Ilyana) : le fournisseur « nos-modeles » (protocole d'Ollama, adresse du service)
-	///     est ajoute ou mis a jour ; (19/12, ilyana-partout-2) service arrete MAIS commande NKIa trouvee
-	///     (NkIaCommandeNKIa) : le meme fournisseur passe par NKIa en processus (le repli, NK_PROCESSUS) ;
-	///     il devient ACTIF seulement si le service tourne (ou le repli existe) ET que l'actif etait local (ou
-	///     vide) : un choix distant (Claude, cle) n'est jamais remplace. Service arrete : un actif « nos-modeles »
-	///     revient a « ollama-local ».
-	/// Contre-epreuve du banc : NK_IA_MAGASIN_MUTATION=magasin-ignore.
+	/**
+	 * @brief Pose le modèle par défaut du magasin dans les fournisseurs lus, sans jamais remplacer un choix de
+	 *        l'utilisateur.
+	 * Défaut servi par Ollama : il devient le modèle des fournisseurs Ollama locaux qui n'en avaient pas. Défaut de
+	 * notre moteur : le fournisseur « nos-modeles » est ajouté ou mis à jour (service, ou NKIa en processus), et ne
+	 * devient actif que si l'actif était local ou vide.
+	 * @param out les fournisseurs, modifiés sur place.
+	 * @param actif l'identifiant du fournisseur actif, modifié s'il le faut.
+	 * @note NK_IA_MAGASIN_MUTATION=magasin-ignore désactive cette étape : c'est la contre-épreuve des bancs.
+	 * @note Explication longue : Docs/reference/fr/NKConverse/NkReglagesFournisseur.md.
+	 */
 	inline void NkIaAppliquerMagasin(nkentseu::NkVector<NkReglagesFournisseur> &out, NkString &actif) {
 		if (magasindetail::Mutation("magasin-ignore"))
 			return;
@@ -720,10 +869,14 @@ namespace nkentseu::converse {
 			actif = NkString("nos-modeles");
 	}
 
-	/// Lit `<dossier>/fournisseurs.txt`. Absent -> les fournisseurs par defaut
-	/// (et `actif` = 0). Le format est celui de la maison : une ligne d'en-tete,
-	/// des `cle = valeur`, une section par fournisseur.
-	/// (19/12/2026, ilyana-partout-1) Puis le magasin de modeles y pose son defaut (NkIaAppliquerMagasin).
+	/**
+	 * @brief Lit les fournisseurs dans <dossier>/fournisseurs.txt, puis y pose le défaut du magasin.
+	 * Sans fichier : les fournisseurs par défaut. Le format est celui de la maison : une ligne d'en-tête, des lignes
+	 * « clé = valeur », une section [fournisseur] par fournisseur.
+	 * @param dossier le dossier des réglages (un dossier de banc isole aussi le magasin, voir NkIaIsolerMagasin).
+	 * @param out vidé, puis reçoit les fournisseurs.
+	 * @param actif reçoit l'identifiant du fournisseur actif (vide s'il n'y en a pas).
+	 */
 	inline void NkIaLireReglages(const NkString &dossier, nkentseu::NkVector<NkReglagesFournisseur> &out,
 								 NkString &actif) {
 		out.Clear();
@@ -788,8 +941,14 @@ namespace nkentseu::converse {
 		NkIaAppliquerMagasin(out, actif); // (19/12/2026, ilyana-partout-1)
 	}
 
-	/// Ecrit `<dossier>/fournisseurs.txt`. ⚠️ AUCUNE CLE n'y entre : elles ont
-	/// leur fichier a part (NkIaEcrireCle), qu'on peut effacer sans perdre le reste.
+	/**
+	 * @brief Écrit <dossier>/fournisseurs.txt (le dossier est créé s'il manque).
+	 * @param dossier le dossier des réglages.
+	 * @param fs les fournisseurs.
+	 * @param actif l'identifiant du fournisseur actif.
+	 * @return true si le fichier est écrit.
+	 * @note Aucune clé n'entre dans ce fichier : elles vont au coffre ou dans cles/<id>.cle (NkIaEcrireCle).
+	 */
 	inline bool NkIaEcrireReglages(const NkString &dossier, const nkentseu::NkVector<NkReglagesFournisseur> &fs,
 								   const NkString &actif) {
 		nkentseu::NkDirectory::CreateRecursive(dossier.CStr());
@@ -831,46 +990,79 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  MESSAGES, OUTILS, REPONSES
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief Le rôle d'un message : système, utilisateur, assistant ou résultat d'outil.
+	 * @ingroup ConverseModule
+	 */
 	enum class NkRoleIA : nkentseu::uint8 { NK_SYSTEME = 0, NK_UTILISATEUR, NK_ASSISTANT, NK_OUTIL };
 
+	/**
+	 * @brief Un appel d'outil fait par le modèle : son identifiant, le nom de l'outil et ses arguments (un objet JSON
+	 *        en texte).
+	 * @ingroup ConverseModule
+	 */
 	struct NkAppelOutil {
 			NkString id;		///< celui du fournisseur (« call_1 », « toolu_... ») ; pose s'il manque
 			NkString nom;
 			NkString arguments; ///< un OBJET JSON, en texte (« {} » s'il n'y en a pas)
 	};
 
+	/**
+	 * @brief Un message de la conversation : rôle, texte, appels d'outils (assistant), réponse à un appel (outil) et
+	 *        images.
+	 * Les images sont des PNG en base64, pour un message utilisateur seulement ; sans image, le corps envoyé est le
+	 * même qu'avant.
+	 * @ingroup ConverseModule
+	 */
 	struct NkMessageIA {
 			NkRoleIA role = NkRoleIA::NK_UTILISATEUR;
 			NkString texte;
 			nkentseu::NkVector<NkAppelOutil> appels; ///< NK_ASSISTANT : les outils qu'il a appeles
 			NkString idAppel;	///< NK_OUTIL : l'appel auquel ce resultat repond
 			NkString nomOutil;	///< NK_OUTIL : son nom (Ollama le veut, le format texte aussi)
-			/// (16/12/2026, nkcraft-textures-4) LES IMAGES du message, des PNG en base64 (NK_UTILISATEUR seulement : OpenAI
-			/// n'en prend pas dans un resultat d'outil). Vide : le corps envoye est, octet pour octet, celui d'avant.
+			/**
+			 * @brief LES IMAGES du message, des PNG en base64 (NK_UTILISATEUR
+			 *        seulement : OpenAI n'en prend pas dans un résultat d'outil). Vide : le corps envoyé est, octet
+			 *        pour octet, celui d'avant.
+			 */
 			nkentseu::NkVector<NkString> images;
 	};
 
-	/// UN OUTIL que l'hote propose. `schema` est le schema JSON de ses
-	/// PARAMETRES (un objet : {"type":"object","properties":{...}}).
+	/**
+	 * @brief UN OUTIL que l'hôte propose. `schema` est le schéma JSON de ses
+	 * PARAMÈTRES (un objet : {"type":"object","properties":{...}}).
+	 * @ingroup ConverseModule
+	 */
 	struct NkOutilIA {
 			NkString nom;
 			NkString description;
 			NkString schema;
-			/// IRREVERSIBLE : l'hote demandera confirmation AVANT de l'executer.
-			/// Le fournisseur n'en fait rien ; c'est ecrit ici pour que la
-			/// description generee le DISE au modele.
+			/**
+			 * @brief Outil irréversible : l'hôte demande confirmation avant de l'exécuter. La description envoyée au
+			 *        modèle le dit.
+			 */
 			bool irreversible = false;
 	};
 
+	/**
+	 * @brief Une requête de conversation : les messages, les outils offerts et le mode des outils (natifs ou texte).
+	 * Outils non natifs : ils sont décrits dans le message système et le champ « tools » n'est pas envoyé.
+	 * @ingroup ConverseModule
+	 */
 	struct NkRequeteIA {
 			nkentseu::NkVector<NkMessageIA> messages;
 			nkentseu::NkVector<NkOutilIA> outils;
-			/// Faux : les outils sont decrits dans le message systeme (format texte)
-			/// et le champ `tools` n'est PAS envoye.
+			/**
+			 * @brief Vrai : les outils partent dans le champ `tools`. Faux : ils sont décrits dans le message système
+			 *        (format texte) et le champ `tools` n'est PAS envoyé.
+			 */
 			bool outilsNatifs = true;
 	};
 
-	/// LE DIAGNOSTIC : lequel des cas, pas « ca n'a pas marche ».
+	/**
+	 * @brief LE DIAGNOSTIC : lequel des cas, pas « ça n'a pas marché ».
+	 * @ingroup ConverseModule
+	 */
 	enum class NkDiagIA : nkentseu::uint8 {
 		NK_OK = 0,
 		NK_SERVEUR_ABSENT,	 ///< personne ne repond a l'adresse
@@ -884,6 +1076,11 @@ namespace nkentseu::converse {
 		NK_ILLISIBLE,		 ///< 200, mais rien a lire
 		NK_ERREUR			 ///< un autre refus du service, avec son message
 	};
+	/**
+	 * @brief Le nom lisible d'un diagnostic, pour le journal.
+	 * @param d le diagnostic.
+	 * @return « ok », « serveur absent », « cle refusee »..., ou « erreur ».
+	 */
 	inline const char *NkDiagIANom(NkDiagIA d) {
 		switch (d) {
 			case NkDiagIA::NK_OK: return "ok";
@@ -900,6 +1097,13 @@ namespace nkentseu::converse {
 		}
 	}
 
+	/**
+	 * @brief La réponse d'un fournisseur : texte, appels d'outils natifs, diagnostic, erreur, statut, octets envoyés,
+	 *        jetons et raison de fin.
+	 * L'erreur commence par le geste qui répare. Les octets envoyés n'incluent jamais la clé (elle est dans un
+	 * en-tête).
+	 * @ingroup ConverseModule
+	 */
 	struct NkReponseIA {
 			bool ok = false;
 			NkString texte; ///< ce que le modele a ECRIT (blocs <outil> compris en mode texte)
@@ -916,7 +1120,12 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE FORMAT TEXTE DES OUTILS
 	// ═══════════════════════════════════════════════════════════════════════
-	/// La consigne qui l'enseigne, a mettre dans le message systeme.
+	/**
+	 * @brief La consigne qui enseigne le format texte des outils (« <outil nom="X">{...}</outil> »), à mettre dans le
+	 *        message système.
+	 * @param outils les outils offerts (les irréversibles sont signalés).
+	 * @param out reçoit la consigne, à la suite de son contenu.
+	 */
 	inline void NkIaConsigneOutilsTexte(const nkentseu::NkVector<NkOutilIA> &outils, NkString &out) {
 		out.Append("\n## Comment agir\n");
 		out.Append("Pour agir sur l'éditeur, écris un ou plusieurs blocs, chacun ainsi :\n");
@@ -937,11 +1146,14 @@ namespace nkentseu::converse {
 		}
 	}
 
-	/// Les blocs `<outil nom="X">{...}</outil>` (et `<tool_call>{"name":..,
-	/// "arguments":{..}}</tool_call>`) d'un texte. Un bloc dont le JSON ne se
-	/// lit pas est rendu QUAND MEME, avec `arguments` = son texte brut : c'est
-	/// l'hote qui le refuse en le nommant -- un appel avale en silence ferait
-	/// croire au modele qu'il a agi.
+	/**
+	 * @brief Relève les appels d'outils écrits dans un texte : « <outil nom="X">{...}</outil> »
+	 *        et « <tool_call>...</tool_call> ».
+	 * Un bloc dont le JSON ne se lit pas est rendu quand même, arguments = son texte brut : c'est l'hôte qui le
+	 * refuse en le nommant, pour que le modèle ne croie pas avoir agi.
+	 * @param t le texte du modèle.
+	 * @param out vidé, puis reçoit les appels (identifiants « texte_1 », « texte_2 »...).
+	 */
 	inline void NkIaOutilsDuTexte(const NkString &t, nkentseu::NkVector<NkAppelOutil> &out) {
 		out.Clear();
 		NkString::SizeType p = 0;
@@ -990,8 +1202,12 @@ namespace nkentseu::converse {
 		}
 	}
 
-	/// Le texte A MONTRER : les blocs d'outils retires (meme un bloc en cours
-	/// d'ecriture, pendant le flux), les blancs de bord resserres.
+	/**
+	 * @brief Le texte à montrer : les blocs d'outils retirés (même un bloc encore en cours d'écriture), les bords
+	 *        resserrés.
+	 * @param t le texte du modèle.
+	 * @return le texte sans les blocs.
+	 */
 	inline NkString NkIaTexteSansOutils(const NkString &t) {
 		NkString o;
 		NkString::SizeType p = 0;
@@ -1023,6 +1239,12 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	namespace protocoles {
 
+		/**
+		 * @brief L'adresse de base d'un serveur OpenAI : sans « / » final, et « /v1 » ajouté quand l'adresse n'a pas
+		 *        de chemin.
+		 * @param adresse l'adresse saisie.
+		 * @return l'adresse de base.
+		 */
 		inline NkString BaseOpenAI(const NkString &adresse) {
 			NkString a = adresse;
 			while (a.EndsWith("/"))
@@ -1035,6 +1257,12 @@ namespace nkentseu::converse {
 				a.Append("/v1");
 			return a;
 		}
+		/**
+		 * @brief Une adresse de base sans « / » final, ou une adresse par défaut si elle est vide.
+		 * @param adresse l'adresse saisie.
+		 * @param defaut l'adresse employée si la saisie est vide.
+		 * @return l'adresse de base.
+		 */
 		inline NkString BaseSimple(const NkString &adresse, const char *defaut) {
 			NkString a = adresse.Empty() ? NkString(defaut) : adresse;
 			while (a.EndsWith("/"))
@@ -1042,7 +1270,11 @@ namespace nkentseu::converse {
 			return a;
 		}
 
-		/// Les arguments d'un appel, en OBJET JSON valide (« {} » sinon).
+		/**
+		 * @brief Les arguments d'un appel s'ils forment un objet JSON valide, sinon « {} ».
+		 * @param a les arguments, en texte.
+		 * @return a, ou « {} ».
+		 */
 		inline NkString ArgumentsObjet(const NkString &a) {
 			NkJsonDoc d;
 			if (d.Lire(a) && d.EstObjet(d.Racine()))
@@ -1050,6 +1282,11 @@ namespace nkentseu::converse {
 			return NkString("{}");
 		}
 
+		/**
+		 * @brief Écrit le champ « tools » au format OpenAI (type function, nom, description, schéma des paramètres).
+		 * @param outils les outils offerts.
+		 * @param j le corps JSON, complété à la suite (« ,"tools":[...] »).
+		 */
 		inline void OutilsOpenAI(const nkentseu::NkVector<NkOutilIA> &outils, NkString &j) {
 			j.Append(",\"tools\":[");
 			for (nkentseu::usize i = 0; i < outils.Size(); ++i) {
@@ -1066,7 +1303,12 @@ namespace nkentseu::converse {
 			j.Append(']');
 		}
 
-		/// Le message d'un resultat d'outil quand les outils sont en TEXTE.
+		/**
+		 * @brief Le message qui porte un résultat d'outil quand les outils sont en texte :
+		 *        « [resultat de l'outil X] » puis le texte.
+		 * @param m le message de résultat.
+		 * @return le texte du message.
+		 */
 		inline NkString ResultatEnTexte(const NkMessageIA &m) {
 			NkString t("[resultat de l'outil ");
 			t.Append(m.nomOutil);
@@ -1075,6 +1317,13 @@ namespace nkentseu::converse {
 			return t;
 		}
 
+		/**
+		 * @brief Le corps JSON d'une requête /api/chat d'Ollama.
+		 * @param r les réglages du fournisseur (modèle, options).
+		 * @param q la requête (messages, outils).
+		 * @param flux true pour une réponse en flux.
+		 * @return le corps JSON.
+		 */
 		inline NkString CorpsOllama(const NkReglagesFournisseur &r, const NkRequeteIA &q, bool flux) {
 			NkString j("{\"model\":");
 			NkJsonChaine(r.modele, j);
@@ -1157,6 +1406,13 @@ namespace nkentseu::converse {
 			return j;
 		}
 
+		/**
+		 * @brief Le corps JSON d'une requête /chat/completions d'un serveur compatible OpenAI.
+		 * @param r les réglages du fournisseur (modèle, options).
+		 * @param q la requête (messages, outils).
+		 * @param flux true pour une réponse en flux.
+		 * @return le corps JSON.
+		 */
 		inline NkString CorpsOpenAI(const NkReglagesFournisseur &r, const NkRequeteIA &q, bool flux) {
 			NkString j("{\"model\":");
 			NkJsonChaine(r.modele, j);
@@ -1227,6 +1483,16 @@ namespace nkentseu::converse {
 			return j;
 		}
 
+		/**
+		 * @brief Le corps JSON d'une requête /v1/messages de l'API Anthropic.
+		 * Le système part à part ; les messages alternent utilisateur et assistant, et des résultats d'outils
+		 * consécutifs partent dans un seul message utilisateur. max_tokens vaut sortieMax (4096 s'il n'est pas
+		 * positif).
+		 * @param r les réglages du fournisseur (modèle, options).
+		 * @param q la requête (messages, outils).
+		 * @param flux true pour une réponse en flux.
+		 * @return le corps JSON.
+		 */
 		inline NkString CorpsAnthropic(const NkReglagesFournisseur &r, const NkRequeteIA &q, bool flux) {
 			NkString j("{\"model\":");
 			NkJsonChaine(r.modele, j);
@@ -1347,9 +1613,11 @@ namespace nkentseu::converse {
 			return j;
 		}
 
-		/// LE LECTEUR DE FLUX : des octets entrent, du texte et des appels
-		/// sortent. Une ligne a la fois (NDJSON d'Ollama, SSE d'OpenAI et
-		/// d'Anthropic) ; une ligne coupee entre deux paquets attend la suite.
+		/**
+		 * @brief LE LECTEUR DE FLUX : des octets entrent, du texte et des appels
+		 * sortent. Une ligne à la fois (NDJSON d'Ollama, SSE d'OpenAI et
+		 * d'Anthropic) ; une ligne coupée entre deux paquets attend la suite.
+		 */
 		struct Decodeur {
 				NkGenreFournisseur genre = NkGenreFournisseur::NK_OLLAMA;
 				NkString reste;
@@ -1361,9 +1629,15 @@ namespace nkentseu::converse {
 				nkentseu::uint64 jetonsEntree = 0u, jetonsSortie = 0u;
 				bool fini = false;
 				nkentseu::uint32 lignes = 0u;
-				/// Appele a chaque morceau de TEXTE lisible (le flux montre).
+				/** @brief Appelé à chaque morceau de TEXTE lisible (ce que le flux montre). */
 				nkentseu::NkFunction<void(const NkString &)> surTexte;
 
+				/**
+				 * @brief Reçoit un morceau de réponse et décode chaque ligne complète ; la fin incomplète attend le
+				 *        morceau suivant.
+				 * @param d le début du morceau.
+				 * @param n sa longueur en octets.
+				 */
 				void Pousser(const char *d, nkentseu::uint32 n) {
 					reste.Append(d, static_cast<NkString::SizeType>(n));
 					for (;;) {
@@ -1375,6 +1649,9 @@ namespace nkentseu::converse {
 						Ligne(l);
 					}
 				}
+				/**
+				 * @brief Décode la dernière ligne restée sans saut de ligne, à la fin de la réponse.
+				 */
 				void Terminer() {
 					if (!reste.Empty()) {
 						NkString l = reste;
@@ -1383,6 +1660,12 @@ namespace nkentseu::converse {
 					}
 				}
 
+				/**
+				 * @brief Le rang de l'appel d'outil qui porte un indice du flux (OpenAI, Anthropic), créé s'il
+				 *        n'existe pas.
+				 * @param idx l'indice donné par le fournisseur.
+				 * @return le rang de l'appel dans appels.
+				 */
 				nkentseu::int32 AppelPourIndice(nkentseu::int32 idx) {
 					for (nkentseu::usize k = 0; k < indices.Size(); ++k)
 						if (indices[k] == idx)
@@ -1391,6 +1674,10 @@ namespace nkentseu::converse {
 					indices.PushBack(idx);
 					return static_cast<nkentseu::int32>(appels.Size()) - 1;
 				}
+				/**
+				 * @brief Ajoute un morceau de texte lisible à la réponse et le passe à surTexte s'il est posé.
+				 * @param t le morceau (rien ne se passe s'il est vide).
+				 */
 				void AjouterTexte(const NkString &t) {
 					if (t.Empty())
 						return;
@@ -1399,6 +1686,11 @@ namespace nkentseu::converse {
 						surTexte(t);
 				}
 
+				/**
+				 * @brief Décode une ligne de réponse selon le genre du fournisseur (NDJSON d'Ollama, événements SSE
+				 *        d'OpenAI et d'Anthropic).
+				 * @param l la ligne (rognée ; une ligne vide est ignorée).
+				 */
 				void Ligne(NkString l) {
 					l.Trim();
 					if (l.Empty())
@@ -1525,8 +1817,10 @@ namespace nkentseu::converse {
 						fini = true;
 				}
 
-				/// Apres la fin : des arguments vides deviennent « {} », un appel
-				/// sans nom est retire (un fragment, pas un appel).
+				/**
+				 * @brief Après la fin : des arguments vides deviennent « {} », un appel
+				 * sans nom est retiré (un fragment, pas un appel).
+				 */
 				void Achever() {
 					Terminer();
 					for (nkentseu::usize k = appels.Size(); k > 0; --k) {
@@ -1545,7 +1839,12 @@ namespace nkentseu::converse {
 				}
 		};
 
-		/// Le message d'erreur d'un corps de refus, quel que soit le fournisseur.
+		/**
+		 * @brief Le message d'erreur d'un corps de refus, quel que soit le fournisseur.
+		 * @param corps le corps de la réponse.
+		 * @return error (texte), error.message ou message ; à défaut le JSON entier, ou les 240 premiers caractères
+		 *         d'un corps illisible.
+		 */
 		inline NkString MessageDeRefus(const NkString &corps) {
 			NkJsonDoc d;
 			if (!d.Lire(corps))
@@ -1565,6 +1864,14 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE DIAGNOSTIC D'UNE REPONSE HTTP
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief Traduit le résultat HTTP d'un fournisseur en diagnostic, avec un motif qui commence par le geste qui
+	 *        répare.
+	 * @param r les réglages du fournisseur.
+	 * @param h le résultat HTTP.
+	 * @param motif reçoit la phrase à afficher.
+	 * @return le diagnostic (annulé, délai, serveur absent, clé refusée, modèle absent...).
+	 */
 	inline NkDiagIA NkIaDiagnostiquer(const NkReglagesFournisseur &r, const NkResultatHttpIA &h, NkString &motif) {
 		if (h.annule) {
 			motif = NkString("Arrêté : la réponse a été interrompue à votre demande.");
@@ -1631,6 +1938,14 @@ namespace nkentseu::converse {
 	}
 
 	namespace protocoles {
+		/**
+		 * @brief Ajoute les en-têtes d'authentification d'un fournisseur.
+		 * Anthropic : « x-api-key », ou « Authorization: Bearer » pour un jeton de la console, plus
+		 * « anthropic-version » ; les autres : « Authorization: Bearer » si une clé est donnée.
+		 * @param r les réglages du fournisseur.
+		 * @param cle la clé ou le jeton.
+		 * @param rq la requête qui reçoit les en-têtes.
+		 */
 		inline void EntetesCle(const NkReglagesFournisseur &r, const NkString &cle, NkRequeteHttpIA &rq) {
 			if (r.genre == NkGenreFournisseur::NK_ANTHROPIC) {
 				NkEnteteIA k;
@@ -1656,7 +1971,14 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LISTER LES MODELES
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Ce que le SERVEUR dit avoir. Rend le diagnostic ; `motif` le dit.
+	/**
+	 * @brief Liste les modèles que le serveur du fournisseur dit avoir.
+	 * @param r les réglages du fournisseur.
+	 * @param cle la clé, si le fournisseur en demande une.
+	 * @param out vidé, puis reçoit les modèles.
+	 * @param motif vidé, puis reçoit la phrase qui explique le diagnostic.
+	 * @return le diagnostic (NK_OK si la liste a été lue).
+	 */
 	inline NkDiagIA NkIaListerModeles(const NkReglagesFournisseur &r, const NkString &cle,
 									  nkentseu::NkVector<NkConverseModeleInfo> &out, NkString &motif) {
 		out.Clear();
@@ -1744,8 +2066,15 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  TESTER LA CONNEXION
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Le bouton « Tester la connexion ». ⚠️ AUCUNE GENERATION, rien de facture :
-	/// la liste des modeles suffit a prouver l'adresse, la cle et le modele.
+	/**
+	 * @brief Le bouton « Tester la connexion » : vérifie l'adresse, la clé et le modèle sans rien générer (rien n'est
+	 *        facturé).
+	 * @param r les réglages du fournisseur.
+	 * @param cle la clé, si le fournisseur en demande une.
+	 * @param message reçoit la phrase à afficher.
+	 * @param modeles s'il n'est pas nul, reçoit les modèles listés.
+	 * @return le diagnostic (NK_OK si la connexion est bonne).
+	 */
 	inline NkDiagIA NkIaTesterConnexion(const NkReglagesFournisseur &r, const NkString &cle, NkString &message,
 										nkentseu::NkVector<NkConverseModeleInfo> *modeles = nullptr) {
 		nkentseu::NkVector<NkConverseModeleInfo> liste;
@@ -1794,9 +2123,12 @@ namespace nkentseu::converse {
 		return NkDiagIA::NK_OK;
 	}
 
-	/// Les outils NATIFS conviennent-ils a ce fournisseur et ce modele ?
-	/// `outilsModele` : ce que le serveur a dit du modele (Ollama : la capacite
-	/// « tools » de /api/show) ; -1 = inconnu.
+	/**
+	 * @brief Dit si les outils natifs conviennent à ce fournisseur et à ce modèle (sinon, format texte).
+	 * @param r les réglages du fournisseur (mode d'outils, genre).
+	 * @param outilsModele ce que le serveur a dit du modèle (capacité « tools » d'Ollama) : 1 oui, 0 non, -1 inconnu.
+	 * @return true pour les outils natifs ; jamais pour le CLI Claude ni le processus.
+	 */
 	inline bool NkIaOutilsNatifs(const NkReglagesFournisseur &r, nkentseu::int32 outilsModele) {
 		if (r.outils == NkModeOutils::NK_NATIFS)
 			return r.genre != NkGenreFournisseur::NK_CLAUDE_CLI && r.genre != NkGenreFournisseur::NK_PROCESSUS;
@@ -1813,8 +2145,12 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  DISCUTER
 	// ═══════════════════════════════════════════════════════════════════════
-	/// UNE TRANSCRIPTION pour les dorsaux sans messages (CLI, processus) : le
-	/// systeme, puis l'echange, puis la consigne de repondre au dernier tour.
+	/**
+	 * @brief Une transcription pour les dorsaux sans messages (CLI, processus) : le système, l'échange, puis la
+	 *        consigne de répondre au dernier message.
+	 * @param q la requête.
+	 * @return le texte de la transcription.
+	 */
 	inline NkString NkIaTranscription(const NkRequeteIA &q) {
 		NkString t;
 		for (nkentseu::usize i = 0; i < q.messages.Size(); ++i) {
@@ -1837,9 +2173,17 @@ namespace nkentseu::converse {
 		return t;
 	}
 
-	/// LA CONVERSATION. Bloquante : l'appeler sur un fil de travail
-	/// (NkConverseChatFlux.h). `surTexte` recoit chaque morceau de texte au fil
-	/// de l'eau ; `annuler` (lu entre deux paquets) arrete la lecture.
+	/**
+	 * @brief La conversation avec un fournisseur, en flux ; bloquante, elle s'appelle sur un fil de travail
+	 *        (NkConverseChatFlux.h).
+	 * @param r les réglages du fournisseur.
+	 * @param cle la clé, si le fournisseur en demande une.
+	 * @param q la requête (messages, outils).
+	 * @param rep reçoit la réponse (texte, appels, diagnostic, erreur, jetons).
+	 * @param surTexte reçoit chaque morceau de texte au fil de l'eau.
+	 * @param annuler s'il n'est pas nul, lu entre deux paquets : true arrête la lecture.
+	 * @return true si le fournisseur a répondu (rep.ok) ; false sinon, rep.erreur dit pourquoi.
+	 */
 	inline bool NkIaDiscuter(const NkReglagesFournisseur &r, const NkString &cle, const NkRequeteIA &q, NkReponseIA &rep,
 							 const nkentseu::NkFunction<void(const NkString &)> &surTexte,
 							 const nkentseu::NkAtomicBool *annuler = nullptr) {

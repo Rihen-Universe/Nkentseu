@@ -16,6 +16,12 @@
 // NON BLOQUANT : `Sonder()` s'appelle à chaque image ; un navigateur qui pré-ouvre une connexion sans rien envoyer
 // (Chrome le fait) ne fige donc rien. Le code reçu n'est JAMAIS journalisé.
 // =============================================================================
+
+/**
+ * @file NkConverseRetourLocal.h
+ * @brief L'écoute locale du retour OAuth (127.0.0.1) qui reçoit le code d'autorisation du navigateur.
+ * @ingroup ConverseModule
+ */
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -25,7 +31,11 @@
 namespace nkentseu::converse {
 
 	namespace retourdetail {
-		/// Décode un composant d'URL (%XX et « + »).
+		/**
+		 * @brief Décode un composant d'URL : « %XX » devient l'octet, « + » devient une espace.
+		 * @param s le texte encodé.
+		 * @return le texte décodé.
+		 */
 		inline NkString Decoder(const NkString &s) {
 			NkString o;
 			for (usize i = 0; i < s.Length(); ++i) {
@@ -55,7 +65,13 @@ namespace nkentseu::converse {
 			}
 			return o;
 		}
-		/// La valeur du paramètre `nom` d'une requête « a=1&b=2 » ; faux s'il manque.
+		/**
+		 * @brief Lit la valeur d'un paramètre dans une chaîne de requête « a=1&b=2 », décodée.
+		 * @param requete la chaîne de requête, sans le « ? ».
+		 * @param nom le nom du paramètre.
+		 * @param v reçoit la valeur décodée.
+		 * @return true si le paramètre est présent.
+		 */
 		inline bool Parametre(const NkString &requete, const char *nom, NkString &v) {
 			const NkString motif = NkString(nom) + "=";
 			usize p = 0;
@@ -72,6 +88,11 @@ namespace nkentseu::converse {
 			}
 			return false;
 		}
+		/**
+		 * @brief Écrit un entier non signé en décimal.
+		 * @param v la valeur.
+		 * @return le texte décimal de v.
+		 */
 		inline NkString Nombre(uint32 v) {
 			char r[12] = {};
 			char b[12] = {};
@@ -86,7 +107,10 @@ namespace nkentseu::converse {
 		}
 	} // namespace retourdetail
 
-	/// L'écoute d'UN retour de navigateur sur 127.0.0.1.
+	/**
+	 * @brief L'écoute d'UN retour de navigateur sur 127.0.0.1.
+	 * @ingroup ConverseModule
+	 */
 	class NkOAuthRetourLocal {
 		public:
 			NkOAuthRetourLocal() = default;
@@ -96,8 +120,15 @@ namespace nkentseu::converse {
 				Arreter();
 			}
 
-			/// Écoute sur 127.0.0.1, au premier port libre à partir de `premier` (40 essais). `etatAttendu` : le
-			/// `state` tiré pour CETTE tentative. Faux : aucun port libre.
+			/**
+			 * @brief Ouvre l'écoute sur 127.0.0.1, au premier port libre à partir de premier (40 essais).
+			 * Une écoute précédente est d'abord fermée.
+			 * @param etatAttendu le « state » tiré pour cette tentative ; un retour qui porte un autre état est
+			 *                    refusé.
+			 * @param premier le premier port essayé.
+			 * @param chemin le chemin attendu du retour (« /callback » si nul).
+			 * @return false si aucun port n'est libre.
+			 */
 			bool Demarrer(const NkString &etatAttendu, uint16 premier = 47610u, const char *chemin = "/callback") {
 				Arreter();
 				mEtat = etatAttendu;
@@ -116,6 +147,9 @@ namespace nkentseu::converse {
 				}
 				return mPort != 0u;
 			}
+			/**
+			 * @brief Ferme l'écoute et toutes les connexions en cours.
+			 */
 			void Arreter() {
 				for (usize i = 0; i < mClients.Size(); ++i)
 					mClients[i].s.Close();
@@ -123,16 +157,29 @@ namespace nkentseu::converse {
 				mEcoute.Close();
 				mPort = 0u;
 			}
+			/**
+			 * @brief Dit si l'écoute est ouverte.
+			 * @return true si un port est tenu.
+			 */
 			bool Actif() const {
 				return mPort != 0u;
 			}
-			/// L'adresse de retour à donner au fournisseur : « http://127.0.0.1:<port>/callback ».
+			/**
+			 * @brief L'adresse de retour à donner au fournisseur : « http://127.0.0.1:<port><chemin> ».
+			 * @return l'adresse complète.
+			 */
 			NkString Adresse() const {
 				return NkString("http://127.0.0.1:") + retourdetail::Nombre(mPort) + mChemin;
 			}
 
-			/// NON BLOQUANT. Vrai quand un retour est arrivé : `code` (vide si refus), `erreur` (vide si code). Après un
-			/// vrai, l'écoute est fermée (un seul retour par tentative).
+			/**
+			 * @brief Regarde, sans bloquer, si le navigateur est revenu avec un code.
+			 * Après un retour, l'écoute est fermée : un seul retour par tentative.
+			 * @param code vidé, puis reçoit le code d'autorisation (vide en cas de refus).
+			 * @param erreur vidé, puis reçoit la raison d'un refus (état qui ne correspond pas, refus du fournisseur,
+			 *               retour sans code).
+			 * @return true quand un retour est arrivé, accepté ou refusé.
+			 */
 			bool Sonder(NkString &code, NkString &erreur) {
 				code.Clear();
 				erreur.Clear();
@@ -206,7 +253,10 @@ namespace nkentseu::converse {
 				(void)s.Send(t.CStr(), static_cast<uint32>(t.Length()));
 			}
 
-			/// La ligne « GET /callback?code=...&state=... HTTP/1.1 ». Vrai si la tentative est conclue (code ou refus).
+			/**
+			 * @brief La ligne « GET /callback?code=...&state=... HTTP/1.1 ». Vrai si la tentative est conclue (code
+			 *        ou refus).
+			 */
 			bool Traiter(Client &c, const NkString &ligne, NkString &code, NkString &erreur) {
 				const usize sp1 = ligne.Find(' ');
 				const usize sp2 = sp1 == NkString::npos ? NkString::npos : ligne.Find(' ', sp1 + 1);
@@ -246,21 +296,38 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// L'écoute de l'application (une connexion à la fois), pour les services posés dans le kit.
+	/**
+	 * @brief L'écoute unique de l'application, pour les services posés dans le kit (une connexion à la fois).
+	 * @return une référence vers l'instance unique.
+	 */
 	inline NkOAuthRetourLocal &NkOAuthRetourApp() {
 		static NkOAuthRetourLocal r;
 		return r;
 	}
-	/// Services du kit (NkAiConnexionServices) : démarrer l'écoute pour `etat`, rendre l'adresse de retour.
+	/**
+	 * @brief Démarre l'écoute de l'application et donne l'adresse de retour (service NkAiConnexionServices du kit).
+	 * @param etat le « state » tiré pour cette tentative.
+	 * @param adresse reçoit l'adresse de retour à donner au fournisseur.
+	 * @return false si aucun port n'est libre.
+	 */
 	inline bool NkOAuthRetourDemarrer(const NkString &etat, NkString &adresse) {
 		if (!NkOAuthRetourApp().Demarrer(etat))
 			return false;
 		adresse = NkOAuthRetourApp().Adresse();
 		return true;
 	}
+	/**
+	 * @brief Sonde l'écoute de l'application (voir NkOAuthRetourLocal::Sonder).
+	 * @param code reçoit le code d'autorisation.
+	 * @param erreur reçoit la raison d'un refus.
+	 * @return true quand un retour est arrivé.
+	 */
 	inline bool NkOAuthRetourSonder(NkString &code, NkString &erreur) {
 		return NkOAuthRetourApp().Sonder(code, erreur);
 	}
+	/**
+	 * @brief Ferme l'écoute de l'application.
+	 */
 	inline void NkOAuthRetourArreter() {
 		NkOAuthRetourApp().Arreter();
 	}

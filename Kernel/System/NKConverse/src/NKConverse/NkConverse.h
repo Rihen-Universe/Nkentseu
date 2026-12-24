@@ -49,6 +49,19 @@
 //     proprietaire.
 // -----------------------------------------------------------------------------
 
+/**
+ * @defgroup ConverseModule Module NKConverse
+ * @brief Parler à un modèle : requête, réponse ou refus nommé, fournisseurs, flux, outils et magasin.
+ * @ingroup FrameworkModules
+ * @note Le long : Docs/site/fr/nkentseu/manuel/system/nkconverse.md. Exemples compilés :
+ *       Docs/exemples/System/NKConverse/.
+ */
+/**
+ * @file NkConverse.h
+ * @brief La requête, la réponse, l'interface d'un dorsal de conversation, et trois dorsaux (fichier, processus, conserve).
+ * @ingroup ConverseModule
+ */
+
 #include "NKContainers/String/NkString.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKCore/NkTypes.h"
@@ -69,29 +82,27 @@ namespace nkentseu::converse {
 
 
 	// ── LA REQUETE ET LA REPONSE ────────────────────────────────────────────
+	/**
+	 * @brief Ce qu'on envoie au modèle : l'invite, le catalogue des composants, le document courant et la demande.
+	 * Le dorsal assemble ces morceaux dans cet ordre, la demande en dernier (voir EcrireRequete).
+	 * @ingroup ConverseModule
+	 */
 	struct NkConverseRequest {
 			NkString prompt;	 ///< le format, les regles, l'exemple
 			NkString catalog;	 ///< les composants DECLARES, engendres depuis le registre
 			NkString currentDoc; ///< le document courant, pour qu'elle puisse le CONTINUER
-			/// ⚠️ LA DEMANDE, RAPPELEE EN DERNIER -- mesure du 20/09.
-			///
-			///    Elle vivait en tete de `prompt`. Sur un document de 42 noeuds, le
-			///    bloc `--- document courant ---` occupait 84 % de l'invite, et le
-			///    modele repondait au DOCUMENT au lieu de la demande : il en
-			///    publiait une analyse (« vous avez un noeud principal (28) qui est
-			///    un Graphique... »). La phrase de Rodolf, 3 courses sur 3 :
-			///    acceptee a document vide, REFUSEE sur son document.
-			///
-			///    Le pari, et il se mesure : *le modele repond a ce qui est le plus
-			///    pres du point de generation.* Elle est donc DEPLACEE, pas
-			///    dupliquee -- la repeter ferait deux endroits a tenir d'accord.
-			///
-			///    Vide -> rien n'est ajoute, et l'invite est exactement celle
-			///    d'avant : les appelants qui mettent tout dans `prompt` (la
-			///    conversation) ne changent pas de comportement.
+			/**
+			 * @brief La demande de l'utilisateur, placée en dernier dans l'invite, après le document (le modèle
+			 *        répond à ce qui est le plus près du point de génération). Vide : rien n'est ajouté.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseRequest.md.
+			 */
 			NkString demande;
 	};
 
+	/**
+	 * @brief Ce que le modèle rend : le texte brut, un drapeau de succès et, en cas d'échec, l'erreur nommée.
+	 * @ingroup ConverseModule
+	 */
 	struct NkConverseReply {
 			NkString text; ///< la reponse brute du backend
 			bool success = false;
@@ -102,33 +113,40 @@ namespace nkentseu::converse {
 	// Meme forme que `NkIConvBackend` de PV3DE, volontairement : c'est le patron
 	// qui a deja servi, et un second patron pour la meme chose serait une
 	// divergence gratuite.
+	/**
+	 * @brief Interface d'un dorsal de conversation : il reçoit une requête et rend une réponse ou un refus nommé.
+	 * Même forme que NkIConvBackend de PV3DE. Dorsaux fournis : fichier, processus, conserve (ici) et Ollama.
+	 * @ingroup ConverseModule
+	 * @note Exemple compilé : Docs/exemples/System/NKConverse/conversation.cpp (écrire son propre dorsal).
+	 */
 	class NkIConverseBackend {
 		public:
 			virtual ~NkIConverseBackend() = default;
+			/**
+			 * @brief Envoie la requête au modèle et attend sa réponse.
+			 * @param req la requête à envoyer.
+			 * @param out reçoit le texte de la réponse, ou l'erreur quand l'appel échoue.
+			 * @return true si le modèle a répondu, false sinon (out.error dit pourquoi).
+			 */
 			virtual bool Complete(const NkConverseRequest &req, NkConverseReply &out) = 0;
+			/**
+			 * @brief Dit si le dorsal peut être appelé maintenant (outil configuré, service joignable...).
+			 * @return true si un appel à Complete a une chance d'aboutir.
+			 */
 			virtual bool IsAvailable() const = 0;
+			/**
+			 * @brief Nom court du dorsal, celui qu'affiche le panneau.
+			 * @return une chaîne constante, possédée par le dorsal.
+			 */
 			virtual const char *Name() const = 0;
 
-			/// ⚠️ LES OCTETS REELLEMENT ENVOYES, ET C'EST TOUTE LA RAISON D'ETRE
-			///    DE CE CHAMP.
-			///
-			///    Le banc du jeu d'epreuve REBATISSAIT l'invite de son cote pour
-			///    l'ecrire dans `dXX_invite.txt`. Deux ecritures de la meme regle
-			///    de format, donc deux verites -- et elles avaient DIVERGE :
-			///    mesure du 20/09 sur `e10`, le dorsal envoyait 3 332 caracteres,
-			///    le fichier en portait 2 693. Il manquait un saut de ligne avant
-			///    `--- composants declares ---` et **tout le bloc
-			///    `--- document courant ---`** (639 octets).
-			///
-			///    Le fichier ne PROUVAIT donc rien, et il piegeait activement :
-			///    j'ai moi-meme conclu « le service repond en 9,5 s la ou le banc
-			///    echoue » en rejouant ce fichier -- c'est-a-dire un AUTRE texte.
-			///    Rejouee a l'identique, la requete bloquait le service aussi.
-			///
-			///    Vide tant qu'aucun appel n'a eu lieu. Un dorsal qui ne batit pas
-			///    d'invite (le temoin) le laisse vide, et l'appelant doit alors
-			///    n'ecrire AUCUN fichier plutot qu'un fichier reconstitue :
-			///    *un fichier absent est honnete, un fichier faux ne l'est pas.*
+			/**
+			 * @brief Les octets réellement envoyés au modèle lors du dernier appel.
+			 * Vide tant qu'aucun appel n'a eu lieu, ou quand le dorsal ne bâtit pas d'invite (le dorsal en conserve).
+			 * @return l'invite complète du dernier appel, ou une chaîne vide.
+			 * @note Un banc qui veut garder l'invite écrit CE texte, jamais une invite reconstituée de son côté.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkIConverseBackend.md.
+			 */
 			const NkString &DerniereInvite() const {
 				return mDerniereInvite;
 			}
@@ -146,6 +164,11 @@ namespace nkentseu::converse {
 	//    reponse, l'outil la verifie et la pose. Le jour ou un backend reseau
 	//    arrive, celui-ci reste utile — c'est lui qui permet de rejouer une
 	//    reponse a l'identique pour comprendre un rejet.
+	/**
+	 * @brief Dorsal par fichiers : il écrit l'invite complète dans un fichier et lit la réponse dans un autre.
+	 * Il marche sans réseau et avec n'importe quel modèle ; il sert aussi à rejouer une réponse à l'identique.
+	 * @ingroup ConverseModule
+	 */
 	class NkConverseBackendFichier final : public NkIConverseBackend {
 		public:
 			NkString promptPath = NkString("nkuidesign_prompt.txt");
@@ -233,10 +256,19 @@ namespace nkentseu::converse {
 	//    Une conversation (quelques dizaines de tokens) se compte en secondes ;
 	//    un document complet se compterait en minutes, et ce fichier ne le cache
 	//    pas.
+	/**
+	 * @brief Dorsal par processus externe : il écrit l'invite dans un fichier, lance une commande et lit le fichier
+	 *        de sortie.
+	 * La commande est un gabarit à deux trous, {invite} et {sortie}. Le modèle vit dans l'autre processus, pas dans
+	 * l'application qui appelle ; l'attente est synchrone.
+	 * @ingroup ConverseModule
+	 */
 	class NkConverseBackendProcessus final : public NkIConverseBackend {
 		public:
-			/// Le gabarit, deux trous : `{invite}` (le fichier qu'on ecrit) et
-			/// `{sortie}` (le fichier qu'on attend).
+			/**
+			 * @brief Le gabarit, deux trous : `{invite}` (le fichier qu'on écrit) et `{sortie}` (le fichier qu'on
+			 *        attend).
+			 */
 			NkString gabarit;
 			NkString nom = NkString("processus");
 			NkString invitePath = NkString("nkuidesign_invite.txt");
@@ -301,7 +333,13 @@ namespace nkentseu::converse {
 				return nom.Data() ? nom.Data() : "processus";
 			}
 
-			/// L'assemblage de la requete, PARTAGE avec le dorsal fichier.
+			/**
+			 * @brief Assemble l'invite complète d'une requête : invite, composants déclarés, document courant, puis
+			 *        la demande.
+			 * Partagée avec le dorsal par fichiers, pour qu'il n'y ait qu'une seule règle de format.
+			 * @param req la requête à assembler.
+			 * @param full reçoit le texte assemblé (son contenu précédent est remplacé).
+			 */
 			static void EcrireRequete(const NkConverseRequest &req, NkString &full) {
 				full = NkString("");
 				full.Append(req.prompt);
@@ -325,7 +363,12 @@ namespace nkentseu::converse {
 				}
 			}
 
-			/// Remplace CHAQUE occurrence de `trou` par `val`.
+			/**
+			 * @brief Remplace chaque occurrence d'un trou du gabarit par une valeur.
+			 * @param s le texte à modifier sur place.
+			 * @param trou le motif à remplacer, par exemple « {invite} ».
+			 * @param val le texte mis à sa place.
+			 */
 			static void Remplir(NkString &s, const char *trou, const char *val) {
 				const NkString::SizeType lt = (NkString::SizeType)StrLen(trou);
 				NkString::SizeType pos = 0;
@@ -338,9 +381,13 @@ namespace nkentseu::converse {
 				}
 			}
 
-			/// LE DORSAL PAR DEFAUT, configure depuis l'environnement, une fois.
-			/// C'est le SEUL endroit qui sait quel generateur tourne -- le
-			/// panneau, lui, n'affiche que `Name()`.
+			/**
+			 * @brief Le dorsal processus partagé, réglé une seule fois depuis l'environnement.
+			 * NK_DESIGN_CMD donne le gabarit entier ; sinon NK_DESIGN_EXE donne l'exécutable (appelé avec --invite et
+			 * --sortie) ; NK_DESIGN_NOM donne son nom affiché.
+			 * @return une référence vers l'instance unique.
+			 * @note C'est le seul endroit qui sait quel générateur tourne ; le panneau, lui, n'affiche que Name().
+			 */
 			static NkConverseBackendProcessus &ParDefaut() {
 				static NkConverseBackendProcessus g;
 				static bool init = false;
@@ -366,8 +413,10 @@ namespace nkentseu::converse {
 					++n;
 				return n;
 			}
-			/// Lance la ligne et ATTEND sa fin. Rend faux si le lancement lui-meme
-			/// echoue ; `code` recoit le code de sortie du processus.
+			/**
+			 * @brief Lance la ligne et ATTEND sa fin. Rend faux si le lancement lui-même échoue ; `code` reçoit le
+			 *        code de sortie du processus.
+			 */
 			static bool Lancer(const char *ligne, int32 &code) {
 #ifdef _WIN32
 				const int n = MultiByteToWideChar(CP_UTF8, 0, ligne, -1, nullptr, 0);
@@ -417,6 +466,11 @@ namespace nkentseu::converse {
 	//    enregistreur reste a cote d'un vrai peintre : c'est ce qui permet de
 	//    tester le rejet sans avoir a provoquer une mauvaise reponse chez un
 	//    modele.
+	/**
+	 * @brief Dorsal en conserve : il rend la réponse qu'on lui a posée, sans réseau ni modèle.
+	 * C'est un instrument de mesure pour les bancs (exercer toute la chaîne et le rejet), pas un dorsal de travail.
+	 * @ingroup ConverseModule
+	 */
 	class NkConverseBackendConserve final : public NkIConverseBackend {
 		public:
 			NkString canned;

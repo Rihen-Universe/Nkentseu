@@ -30,6 +30,12 @@
 //    jamais par image.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseModeles.h
+ * @brief Lister les modèles (Ollama, CLI Claude), les décrire, et traduire l'effort en budget de réponse.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverseClaude.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -39,6 +45,11 @@
 
 namespace nkentseu::converse {
 
+	/**
+	 * @brief Ce qu'on sait d'un modèle : nom, taille en paramètres, quantification, famille, octets et capacités.
+	 * Capacités : pensée (« thinking »), vision, outils ; alias dit qu'un nom Claude est un alias du CLI (« opus »).
+	 * @ingroup ConverseModule
+	 */
 	struct NkConverseModeleInfo {
 			NkString nom;		 ///< « qwen2.5:7b-instruct »
 			NkString parametres; ///< « 7.6B »
@@ -54,12 +65,15 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  L'EFFORT -> LE BUDGET DE REPONSE
 	// ═══════════════════════════════════════════════════════════════════════
-	/// ⚠️ UNE SEULE TABLE, lue par tous les hotes : deux traductions du meme
-	///    reglage finiraient par valoir deux choses. -1 = aucun plafond ecrit
-	///    (le cran le plus haut : le comportement d'avant l'Effort, inchange).
-	///    Les crans bas restent assez larges pour un document entier : un
-	///    budget qui tronque un .nkuidoc produirait un REFUS de format, et
-	///    l'utilisateur accuserait le modele.
+	/**
+	 * @brief Traduit un cran d'effort du panneau en budget de réponse, en jetons.
+	 * Une seule table pour tous les hôtes : 512, 2048, 8192, puis aucun plafond au cran le plus haut.
+	 * @param cran le cran choisi, de 0 à crans - 1.
+	 * @param crans le nombre de crans du réglage.
+	 * @return le budget en jetons, ou -1 pour « aucun plafond écrit » (dernier cran, ou moins de deux crans).
+	 * @note Les crans bas restent assez larges pour un document entier : un budget qui tronque un .nkuidoc ferait un
+	 *       refus de format.
+	 */
 	inline nkentseu::int32 NkConverseBudgetEffort(nkentseu::int32 cran, nkentseu::int32 crans) {
 		if (crans < 2 || cran >= crans - 1)
 			return -1;
@@ -70,11 +84,13 @@ namespace nkentseu::converse {
 	}
 
 	namespace modelesdetail {
-		/// (06/12/2026, connexion-ia-2) LE JSON SANS SES BLANCS. Les lecteurs ci-dessous cherchent `"cle":"` a la
-		/// lettre : un service qui aere sa reponse (`"name": "qwen"`, des retours a la ligne : un faux Ollama en
-		/// Python, un mandataire) n'avait plus aucun modele. Les blancs HORS des chaines sont retires (ceux des
-		/// chaines, et les guillemets echappes, restent) ; la lecture se fait ensuite sur la forme compacte.
-		/// Contre-epreuve du banc : NK_CONVERSE_MUTATION=json-blancs rend le texte tel quel.
+		/**
+		 * @brief Retire d'un JSON les blancs hors des chaînes, pour que les lecteurs à la lettre (« "cle":" ») le
+		 *        lisent.
+		 * Les blancs dans les chaînes et les guillemets échappés restent.
+		 * @param j le texte JSON.
+		 * @return le JSON compact (rendu tel quel sous NK_CONVERSE_MUTATION=json-blancs, la contre-épreuve du banc).
+		 */
 		inline NkString Compacter(const NkString &j) {
 			const char *mut = nkentseu::env::GetEnvVar("NK_CONVERSE_MUTATION");
 			if (mut && NkString(mut) == "json-blancs")
@@ -103,8 +119,16 @@ namespace nkentseu::converse {
 			return o;
 		}
 
-		/// La chaine qui suit `"cle":"` a partir de `depuis`, jusqu'au guillemet
-		/// fermant (les noms de modele n'echappent rien).
+		/**
+		 * @brief Lit la chaîne qui suit « "cle":" » jusqu'au guillemet fermant, dans une plage du texte.
+		 * @param j le texte JSON compact.
+		 * @param depuis la position où commencer la recherche.
+		 * @param borne la position à ne pas dépasser pour trouver la clé.
+		 * @param cle le nom du champ.
+		 * @param out reçoit la valeur.
+		 * @return true si le champ est trouvé avant la borne.
+		 * @note Rien n'est déséchappé : suffisant pour des noms de modèles.
+		 */
 		inline bool Champ(const NkString &j, NkString::SizeType depuis, NkString::SizeType borne, const char *cle,
 						  NkString &out) {
 			NkString motif("\"");
@@ -120,6 +144,14 @@ namespace nkentseu::converse {
 			out = NkString(j.Data() + a, b - a);
 			return true;
 		}
+		/**
+		 * @brief Lit l'entier qui suit « "cle": », dans une plage du texte.
+		 * @param j le texte JSON compact.
+		 * @param depuis la position où commencer la recherche.
+		 * @param borne la position à ne pas dépasser pour trouver la clé.
+		 * @param cle le nom du champ.
+		 * @return la valeur, ou 0 si le champ manque.
+		 */
 		inline nkentseu::uint64 Nombre(const NkString &j, NkString::SizeType depuis, NkString::SizeType borne,
 									   const char *cle) {
 			NkString motif("\"");
@@ -134,8 +166,13 @@ namespace nkentseu::converse {
 			return v;
 		}
 
-		/// Lance `ligne`, rend sa sortie standard (fusionnee avec l'erreur).
-		/// Faux = le lancement lui-meme a echoue.
+		/**
+		 * @brief Lance une ligne de commande et récupère sa sortie (sortie standard et erreurs mêlées).
+		 * @param ligne la ligne de commande complète.
+		 * @param sortie reçoit la sortie.
+		 * @param delaiMs le délai d'attente, en millisecondes.
+		 * @return false si le lancement lui-même échoue.
+		 */
 		inline bool Capturer(const char *ligne, NkString &sortie, nkentseu::uint32 delaiMs) {
 			sortie = NkString();
 #if defined(_WIN32)
@@ -201,7 +238,13 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  OLLAMA
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Liste les modeles du service `hote`. Rend faux ET NOMME la raison.
+	/**
+	 * @brief Liste les modèles d'un service Ollama (/api/tags).
+	 * @param hote l'adresse du service (« http://127.0.0.1:11434 » si nulle).
+	 * @param out vidé, puis reçoit les modèles.
+	 * @param motif en cas d'échec, la raison, qui commence par le geste qui répare.
+	 * @return true si la liste a été lue.
+	 */
 	inline bool NkConverseOllamaModeles(const char *hote, nkentseu::NkVector<NkConverseModeleInfo> &out,
 										NkString &motif) {
 		out.Clear();
@@ -263,10 +306,15 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// LE MODELE EST-IL CHARGE, ET OU ? (/api/ps, ce que rend `ollama ps`).
-	/// `octets` = sa taille en memoire, `vram` = la part en memoire video. Faux =
-	/// pas en memoire (il le sera a la prochaine demande, apres chargement) ;
-	/// `motif` non vide = le service n'a pas repondu.
+	/**
+	 * @brief Dit si un modèle est chargé en mémoire par Ollama, et où (/api/ps, ce que montre « ollama ps »).
+	 * @param hote l'adresse du service (« http://127.0.0.1:11434 » si nulle).
+	 * @param nom le nom du modèle.
+	 * @param octets reçoit sa taille en mémoire.
+	 * @param vram reçoit la part en mémoire vidéo.
+	 * @param motif vidé, puis reçoit une raison si le service n'a pas répondu.
+	 * @return true si le modèle est en mémoire ; false sinon (il sera chargé à la prochaine demande).
+	 */
 	inline bool NkConverseOllamaCharge(const char *hote, const char *nom, nkentseu::uint64 &octets,
 									   nkentseu::uint64 &vram, NkString &motif) {
 		octets = vram = 0u;
@@ -300,8 +348,12 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  CLAUDE (le CLI)
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Les noms que `claude --help` documente pour `--model`. Rend faux ET NOMME
-	/// la raison (CLI absent, aide sans l'option).
+	/**
+	 * @brief Les noms de modèles que « claude --help » documente pour --model.
+	 * @param out vidé, puis reçoit les modèles.
+	 * @param motif en cas d'échec, la raison (CLI absent, aide sans l'option).
+	 * @return true si la liste a été lue.
+	 */
 	inline bool NkConverseClaudeModeles(nkentseu::NkVector<NkConverseModeleInfo> &out, NkString &motif) {
 		out.Clear();
 		const NkString &exe = NkClaudeExe();
@@ -367,8 +419,12 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// (Q8) LE CONTENU D'UN FICHIER EN BASE64 -- le champ `images` d'Ollama.
-	/// Rend faux si le fichier ne se lit pas.
+	/**
+	 * @brief Le contenu d'un fichier en base64, pour le champ « images » d'Ollama.
+	 * @param chemin le chemin du fichier.
+	 * @param out reçoit le texte base64.
+	 * @return false si le fichier ne s'ouvre pas.
+	 */
 	inline bool NkConverseBase64Fichier(const char *chemin, NkString &out) {
 		out = NkString();
 		std::FILE *f = chemin ? std::fopen(chemin, "rb") : nullptr;
@@ -392,8 +448,12 @@ namespace nkentseu::converse {
 		return out.Length() > 0;
 	}
 
-	/// UNE LIGNE DE DESCRIPTION, comme « Select a model » : taille, lieu, et a
-	/// quoi il sert -- tire des capacites et de la famille, jamais invente.
+	/**
+	 * @brief Une ligne de description d'un modèle : taille, lieu et usage, tirés de ses capacités et de sa famille.
+	 * @param m le modèle.
+	 * @param distant true pour un modèle du CLI Claude (distant), false pour un modèle local.
+	 * @return la ligne, par exemple « 7.6B Q4_K_M · 4.7 Go · local · texte · outils ».
+	 */
 	inline NkString NkConverseDecrireModele(const NkConverseModeleInfo &m, bool distant = false) {
 		char b[192];
 		if (distant) {

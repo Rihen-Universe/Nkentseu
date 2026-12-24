@@ -35,6 +35,12 @@
 // service) ; chacune doit faire rougir tests/test_service.cpp.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseService.h
+ * @brief Le service de nos modèles (« NKIa servir »), au protocole d'Ollama, avec des moteurs remplaçables.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverseFournisseurs.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKCore/NkAtomic.h"
@@ -51,16 +57,26 @@
 
 namespace nkentseu::converse {
 
-	/// Le port de notre service (Ollama : 11434 ; nous : 11488).
+	/** @brief Le port de notre service (Ollama : 11434 ; nous : 11488). */
 	constexpr uint16 NK_IA_SERVICE_PORT = 11488u;
 
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LA DEMANDE, telle que le service la passe au moteur
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief Un message d'une demande au service : son rôle (system, user, assistant ou tool) et son contenu.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaMessageService {
 			NkString role; ///< system | user | assistant | tool
 			NkString contenu;
 	};
+	/**
+	 * @brief Une demande telle que le service la passe au moteur : le modèle demandé, les messages et les options de
+	 *        calcul.
+	 * Options à 0 (jetons, contexte) ou négative (température) : la valeur du moteur ou du modèle s'applique.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaDemandeService {
 			NkString modele; ///< le nom DEMANDÉ (« ilyana », « ilyana:latest »)
 			NkVector<NkIaMessageService> messages;
@@ -68,39 +84,80 @@ namespace nkentseu::converse {
 			int32 contexte = 0; ///< options.num_ctx ; 0 = celui du modèle
 			float32 temperature = -1.f; ///< options.temperature ; < 0 = celle du moteur
 	};
-	/// Reçoit chaque morceau de la réponse ; rend FAUX pour arrêter (le client est parti, le service s'arrête).
+	/**
+	 * @brief Reçoit chaque morceau de la réponse ; rend FAUX pour arrêter (le client est parti, le service s'arrête).
+	 */
 	using NkIaSurMorceau = nkentseu::NkFunction<bool(const NkString &)>;
 
-	/// LE MOTEUR : qui calcule. Le service ne sait rien de la carte, des poids ni des gabarits.
+	/**
+	 * @brief LE MOTEUR : qui calcule. Le service ne sait rien de la carte, des poids ni des gabarits.
+	 * @ingroup ConverseModule
+	 */
 	class NkIaMoteur {
 		public:
 			virtual ~NkIaMoteur() = default;
+			/**
+			 * @brief Le nom court du moteur (« essai », « ollama », « commande »).
+			 * @return une chaîne constante.
+			 */
 			virtual const char *Nom() const = 0;
-			/// Vrai : ce moteur sait calculer ce modèle (son `moteur = `, un réglage présent...).
+			/**
+			 * @brief Dit si ce moteur sait calculer un modèle (d'après son champ « moteur = », un réglage
+			 *        présent...).
+			 * @param m le modèle du magasin.
+			 * @return true si le moteur peut le calculer.
+			 */
 			virtual bool Sait(const NkIaModele &m) const = 0;
-			/// Calcule la réponse, morceau par morceau. Faux + `erreur` nommée si rien n'a pu être calculé.
+			/**
+			 * @brief Calcule la réponse d'une demande, morceau par morceau.
+			 * @param m le modèle à calculer.
+			 * @param d la demande (messages et options).
+			 * @param sur reçoit chaque morceau de texte ; rend false pour arrêter.
+			 * @param erreur reçoit la raison d'un échec.
+			 * @return false si rien n'a pu être calculé.
+			 */
 			virtual bool Generer(const NkIaModele &m, const NkIaDemandeService &d, const NkIaSurMorceau &sur,
 								 NkString &erreur) = 0;
 	};
 
 	namespace servicedetail {
-		/// Les contre-épreuves : la même variable que le magasin (NK_IA_MAGASIN_MUTATION).
+		/**
+		 * @brief Dit si une contre-épreuve est demandée, par la même variable que le magasin
+		 *        (NK_IA_MAGASIN_MUTATION).
+		 * @param nom le nom de la contre-épreuve.
+		 * @return true si la variable vaut ce nom.
+		 */
 		inline bool Muter(const char *nom) {
 			return magasindetail::Mutation(nom);
 		}
-		/// Le dernier message de `role`, vide s'il n'y en a pas.
+		/**
+		 * @brief Le contenu du dernier message d'un rôle donné.
+		 * @param d la demande.
+		 * @param role le rôle cherché.
+		 * @return le contenu, ou une chaîne vide s'il n'y en a pas.
+		 */
 		inline NkString Dernier(const NkIaDemandeService &d, const char *role) {
 			for (usize i = d.messages.Size(); i > 0; --i)
 				if (d.messages[i - 1].role == role)
 					return d.messages[i - 1].contenu;
 			return NkString();
 		}
+		/**
+		 * @brief Écrit un entier signé en décimal.
+		 * @param v la valeur.
+		 * @return le texte décimal de v.
+		 */
 		inline NkString Entier(int64 v) {
 			char b[32];
 			snprintf(b, sizeof(b), "%lld", static_cast<long long>(v));
 			return NkString(b);
 		}
-		/// Remplace chaque `trou` par `val`.
+		/**
+		 * @brief Remplace chaque occurrence d'un trou par une valeur.
+		 * @param s le texte à modifier sur place.
+		 * @param trou le motif à remplacer.
+		 * @param val le texte mis à sa place.
+		 */
 		inline void Remplir(NkString &s, const char *trou, const NkString &val) {
 			const NkString::SizeType lt = static_cast<NkString::SizeType>(strlen(trou));
 			NkString::SizeType pos = 0;
@@ -112,7 +169,13 @@ namespace nkentseu::converse {
 				pos = i + val.Length();
 			}
 		}
-		/// Une ligne de texte : les retours deviennent des espaces, la barre « | » (séparateur de NKBoltTrain) un « / ».
+		/**
+		 * @brief Met un texte sur une ligne : les sauts de ligne deviennent des espaces, « | » devient « / », les
+		 *        bords sont nettoyés.
+		 * La barre est le séparateur de NKBoltTrain.
+		 * @param t le texte.
+		 * @return le texte sur une ligne.
+		 */
 		inline NkString SurUneLigne(const NkString &t) {
 			NkString o;
 			for (NkString::SizeType i = 0; i < t.Length(); ++i) {
@@ -124,7 +187,10 @@ namespace nkentseu::converse {
 			o.Trim();
 			return o;
 		}
-		/// L'heure UTC au format d'Ollama (« created_at »).
+		/**
+		 * @brief L'heure UTC au format d'Ollama (« created_at », par exemple « 2026-12-24T14:05:00Z »).
+		 * @return l'heure écrite.
+		 */
 		inline NkString Maintenant() {
 			const time_t t = ::time(nullptr); // « time » seul désigne l'espace nkentseu::time
 			struct tm g;
@@ -144,13 +210,21 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LES MOTEURS
 	// ═══════════════════════════════════════════════════════════════════════
-	/// LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau par mot,
-	/// pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de confort :
-	/// il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de retrait : aucune.
+	/**
+	 * @brief LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau par mot,
+	 * pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de confort :
+	 * il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de retrait : aucune.
+	 * @ingroup ConverseModule
+	 */
 	class NkIaMoteurEssai final : public NkIaMoteur {
 		public:
 			NkAtomicUInt32 appels{0u};
 
+			/**
+			 * @brief La réponse fixe du moteur d'essai pour un modèle.
+			 * @param m le modèle.
+			 * @return « Réponse d'essai de <nom complet>, sans modèle chargé. »
+			 */
 			static NkString Texte(const NkIaModele &m) {
 				return NkString("Réponse d'essai de ") + m.NomComplet() + ", sans modèle chargé.";
 			}
@@ -178,12 +252,20 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même, par le
-	/// client de production (NkIaDiscuter). Adresse : `adresse`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
+	/**
+	 * @brief LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même, par le
+	 * client de production (NkIaDiscuter). Adresse : `adresse`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
+	 * @ingroup ConverseModule
+	 */
 	class NkIaMoteurOllama final : public NkIaMoteur {
 		public:
 			NkString adresse;
 
+			/**
+			 * @brief L'adresse du service Ollama qui calcule : le champ adresse, sinon NK_IA_OLLAMA, sinon
+			 *        http://127.0.0.1:11434.
+			 * @return l'adresse.
+			 */
 			NkString Adresse() const {
 				if (!adresse.Empty())
 					return adresse;
@@ -241,20 +323,25 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// LA COMMANDE : nos modèles (moteur = nkinfer aujourd'hui) calculés par un programme lancé à chaque demande.
-	/// Le gabarit : `gabarit`, sinon NK_IA_MOTEUR_<MOTEUR>, sinon `moteur.<moteur> = ` de reglages.txt. Ses trous :
-	///   {invite} (le fichier écrit pour lui), {sortie} (le fichier qu'il écrit), {poids} (les poids ; ceux de la BASE
-	///   pour un adaptateur), {adaptateur}, {modele}, {tokens}, {contexte}.
-	/// Le format de l'invite : `format`, sinon NK_IA_MOTEUR_<MOTEUR>_FORMAT, sinon `moteur.<moteur>.format = ` :
-	///   « texte »     (défaut) l'invite est la conversation en texte, la sortie la réponse entière (NK_PROCESSUS) ;
-	///   « questions » NKBoltTrain --repondre : l'invite « 1 | fr | discuter | <question> » (l'échange d'avant en
-	///                 « q => r => q »), la sortie « 1 | <réponse> » (« \n » échappés).
+	/**
+	 * @brief Moteur par commande : nos modèles (moteur = nkinfer aujourd'hui) calculés par un programme lancé à chaque
+	 *        demande, d'après un gabarit à trous ({invite}, {sortie}, {poids}, {modele}...).
+	 * @ingroup ConverseModule
+	 * @note Explication longue (gabarit, trous, formats « texte » et « questions ») :
+	 *       Docs/reference/fr/NKConverse/NkIaMoteurCommande.md.
+	 */
 	class NkIaMoteurCommande final : public NkIaMoteur {
 		public:
 			NkString moteur = NkString("nkinfer");
 			NkString gabarit;
 			NkString format;
 
+			/**
+			 * @brief Lit un réglage du moteur : la variable NK_IA_MOTEUR_<MOTEUR>[_<SUFFIXE>], sinon
+			 *        « moteur.<moteur>[.<suffixe>] » du magasin.
+			 * @param suffixe le suffixe du réglage (vide pour le gabarit lui-même).
+			 * @return la valeur, ou une chaîne vide.
+			 */
 			NkString Reglage(const char *suffixe) const {
 				NkString e("NK_IA_MOTEUR_");
 				for (NkString::SizeType i = 0; i < moteur.Length(); ++i) {
@@ -274,9 +361,18 @@ namespace nkentseu::converse {
 					return NkString(v);
 				return NkIaReglageMagasin(r.CStr());
 			}
+			/**
+			 * @brief Le gabarit de la commande : le champ gabarit, sinon le réglage du moteur.
+			 * @return le gabarit, ou une chaîne vide.
+			 */
 			NkString Gabarit() const {
 				return gabarit.Empty() ? Reglage("") : gabarit;
 			}
+			/**
+			 * @brief Le format d'échange avec la commande : « texte » (par défaut) ou « questions » (NKBoltTrain
+			 *        --repondre).
+			 * @return le format.
+			 */
 			NkString Format() const {
 				if (!format.Empty())
 					return format;
@@ -290,7 +386,12 @@ namespace nkentseu::converse {
 				return m.moteur == moteur && !Gabarit().Empty();
 			}
 
-			/// L'invite au format de NKBoltTrain --repondre : une ligne, quatre champs.
+			/**
+			 * @brief L'invite au format de NKBoltTrain --repondre, sur une ligne.
+			 * L'échange d'avant (question, réponse) précède la dernière question, séparé par « => ».
+			 * @param d la demande.
+			 * @return la ligne à envoyer.
+			 */
 			static NkString Questions(const NkIaDemandeService &d) {
 				using namespace servicedetail;
 				NkString q;
@@ -307,7 +408,12 @@ namespace nkentseu::converse {
 				q.Append(SurUneLigne(Dernier(d, "user")));
 				return NkString("1 | fr | discuter | ") + q + "\n";
 			}
-			/// La réponse de NKBoltTrain : « 1 | <réponse> », les retours échappés en « \n ».
+			/**
+			 * @brief Lit la réponse de NKBoltTrain (« 1 | <réponse> », sauts de ligne échappés en « \n ») ; seule la
+			 *        première ligne compte.
+			 * @param sortie la sortie de la commande.
+			 * @return la réponse, ou une chaîne vide si la sortie n'a pas cette forme.
+			 */
 			static NkString LireQuestions(const NkString &sortie) {
 				const NkString::SizeType b = sortie.Find("| ");
 				if (b == NkString::npos)
@@ -327,7 +433,12 @@ namespace nkentseu::converse {
 				o.Trim();
 				return o;
 			}
-			/// La conversation en texte (format « texte »).
+			/**
+			 * @brief La conversation en texte (format « texte ») : le message seul s'il n'y en a qu'un, sinon « rôle
+			 *        : contenu » par message.
+			 * @param d la demande.
+			 * @return le texte à envoyer.
+			 */
 			static NkString Transcription(const NkIaDemandeService &d) {
 				if (d.messages.Size() == 1)
 					return d.messages[0].contenu;
@@ -400,11 +511,17 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE SERVICE
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief Le service local de nos modèles (« NKIa servir ») : il parle le protocole d'Ollama sur 127.0.0.1.
+	 * Chaque modèle complet du magasin est calculé par le premier moteur qui le sait. Le service écrit service.txt
+	 * (adresse, pid) au démarrage et guette service.stop.
+	 * @ingroup ConverseModule
+	 */
 	class NkIaService {
 		public:
-			/// Les moteurs, dans l'ordre, NON possédés : le premier qui sait un modèle le calcule.
+			/** @brief Les moteurs, dans l'ordre, NON possédés : le premier qui sait un modèle le calcule. */
 			NkVector<NkIaMoteur *> moteurs;
-			/// Vrai : service.txt est écrit dans le magasin de l'utilisateur, et service.stop y est guetté.
+			/** @brief Vrai : service.txt est écrit dans le magasin de l'utilisateur, et service.stop y est guetté. */
 			bool ecrireFichier = true;
 			NkString version = NkString("0.1.0");
 
@@ -415,8 +532,12 @@ namespace nkentseu::converse {
 				Arreter();
 			}
 
-			/// Écoute sur 127.0.0.1:`port` (0 : le premier port libre à partir de 39480, pour les bancs). Refuse si un
-			/// autre service vivant a écrit service.txt, ou si le port est pris.
+			/**
+			 * @brief Démarre l'écoute et le fil du service.
+			 * @param port le port d'écoute ; 0 : le premier libre de 39480 à 39520 (pour les bancs).
+			 * @param erreur reçoit la raison d'un refus.
+			 * @return false si un autre service vivant a écrit service.txt, ou si le port est pris.
+			 */
 			bool Demarrer(uint16 port, NkString &erreur) {
 				Arreter();
 				if (ecrireFichier) {
@@ -470,8 +591,10 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface service.txt
-			/// (s'il est le sien) et service.stop.
+			/**
+			 * @brief Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface service.txt
+			 * (s'il est le sien) et service.stop.
+			 */
 			void Arreter() {
 				mStop.Store(true);
 				if (mFil) {
@@ -493,24 +616,46 @@ namespace nkentseu::converse {
 				mPort = 0u;
 			}
 
+			/**
+			 * @brief Dit si le service tourne.
+			 * @return true entre Demarrer et Arreter.
+			 */
 			bool Tourne() const {
 				return mFil != nullptr;
 			}
+			/**
+			 * @brief Le port d'écoute.
+			 * @return le port, ou 0 si le service est arrêté.
+			 */
 			uint16 Port() const {
 				return mPort;
 			}
+			/**
+			 * @brief L'adresse du service : « http://127.0.0.1:<port> ».
+			 * @return l'adresse.
+			 */
 			NkString Adresse() const {
 				return NkString("http://127.0.0.1:") + servicedetail::Entier(mPort);
 			}
-			/// Vrai quand service.stop a été vu (`NKIa arreter`) : le propriétaire appelle alors Arreter().
+			/**
+			 * @brief Dit si le fichier service.stop a été vu (« NKIa arreter ») ; le propriétaire appelle alors
+			 *        Arreter().
+			 * @return true si l'arrêt est demandé.
+			 */
 			bool ArretDemande() const {
 				return mArretDemande.Load();
 			}
-			/// Le nombre de conversations calculées (generate et chat).
+			/**
+			 * @brief Le nombre de conversations calculées (generate et chat).
+			 * @return le compte.
+			 */
 			uint32 Conversations() const {
 				return mConversations.Load();
 			}
-			/// Les modèles que ce service sait calculer : complets ET su par un moteur.
+			/**
+			 * @brief Les modèles que ce service sait calculer : complets dans le magasin, et sus par un moteur.
+			 * @param out vidé, puis reçoit les modèles.
+			 */
 			void Modeles(NkVector<NkIaModele> &out) const {
 				out.Clear();
 				NkVector<NkIaModele> ms;
@@ -519,6 +664,11 @@ namespace nkentseu::converse {
 					if (ms[i].complet && Moteur(ms[i]))
 						out.PushBack(ms[i]);
 			}
+			/**
+			 * @brief Le moteur qui calcule un modèle : le premier de la liste qui le sait.
+			 * @param m le modèle.
+			 * @return le moteur, ou nullptr si aucun ne le sait.
+			 */
 			NkIaMoteur *Moteur(const NkIaModele &m) const {
 				for (usize i = 0; i < moteurs.Size(); ++i)
 					if (moteurs[i] && moteurs[i]->Sait(m))
@@ -652,7 +802,7 @@ namespace nkentseu::converse {
 					s += m.fichiers[i].taille;
 				return s;
 			}
-			/// Une ligne du flux, ou la réponse entière (`fin`).
+			/** @brief Une ligne du flux, ou la réponse entière (`fin`). */
 			static NkString Ligne(bool chat, const NkString &modele, const NkString &contenu, bool fin, uint32 morceaux,
 								  int64 ns) {
 				NkString l("{\"model\":");
@@ -707,7 +857,10 @@ namespace nkentseu::converse {
 				Repondre(s, 200u, "application/json; charset=utf-8", j);
 			}
 
-			/// Le modèle demandé : -1 et la réponse 404 (le texte d'Ollama, que NkIaDiscuter reconnaît) s'il manque.
+			/**
+			 * @brief Le modèle demandé : -1 et la réponse 404 (le texte d'Ollama, que NkIaDiscuter reconnaît) s'il
+			 *        manque.
+			 */
 			int32 Trouver(net::NkSocket &s, const NkString &nom, NkVector<NkIaModele> &ms) const {
 				NkIaChercherModeles(ms);
 				const int32 i = NkIaTrouverModele(ms, nom.CStr());
@@ -931,8 +1084,13 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LANCER LE SERVICE (la première application qui en a besoin)
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Lance `NKIa servir` DÉTACHÉ (sans console, il survit à l'application) s'il ne tourne pas, puis attend qu'il ait
-	/// écrit service.txt (`attenteMs` au plus). Rend l'adresse du service, VIDE si NKIa est introuvable ou muet.
+	/**
+	 * @brief Lance « NKIa servir » détaché (sans console, il survit à l'application) s'il ne tourne pas, puis attend
+	 *        son adresse.
+	 * @param erreur reçoit la raison d'un échec.
+	 * @param attenteMs l'attente maximale de service.txt, en millisecondes.
+	 * @return l'adresse du service, ou une chaîne vide si NKIa est introuvable ou muet.
+	 */
 	inline NkString NkIaLancerService(NkString &erreur, uint32 attenteMs = 5000u) {
 		NkString a = NkIaServiceAdresse();
 		if (!a.Empty())

@@ -10,13 +10,22 @@
 // Un serveur n'est « trouvé » que s'il RÉPOND 200 avec un JSON lisible : un port ouvert par un autre logiciel ne
 // passe pas pour un serveur de modèles. Contre-épreuve du banc : NK_CONVERSE_MUTATION=locaux-faux-positif.
 // =============================================================================
+
+/**
+ * @file NkConverseLocaux.h
+ * @brief Chercher les serveurs de modèles de cette machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu::converse {
 
-	/// Un serveur local candidat : où il écoute, et comment il liste ses modèles.
+	/**
+	 * @brief Un serveur local candidat : où il écoute, et comment il liste ses modèles.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaCandidatLocal {
 			const char *id;		  ///< « ollama », « lmstudio », « llamacpp », « vllm »
 			const char *nom;	  ///< ce qui s'affiche
@@ -25,6 +34,12 @@ namespace nkentseu::converse {
 			const char *protocole; ///< « ollama » ou « openai » (ce que le client parlera ensuite)
 	};
 
+	/**
+	 * @brief Les quatre serveurs de modèles locaux connus : Ollama, LM Studio, llama.cpp et vLLM, à leur adresse
+	 *        habituelle.
+	 * @param n reçoit le nombre de candidats.
+	 * @return un tableau statique de n candidats (ne pas libérer).
+	 */
 	inline const NkIaCandidatLocal *NkIaCandidatsLocaux(int32 &n) {
 		static const NkIaCandidatLocal k[] = {
 			{"ollama", "Ollama", "http://127.0.0.1:11434", "/api/tags", "ollama"},
@@ -37,9 +52,19 @@ namespace nkentseu::converse {
 	}
 
 	namespace locauxdetail {
+		/**
+		 * @brief Dit si une adresse vise cette machine (« http://127.0.0.1: » en tête).
+		 * @param a l'adresse à tester (peut être nulle).
+		 * @return true pour une adresse locale, false sinon ou si a est nulle.
+		 */
 		inline bool EstLocale(const char *a) {
 			return a && NkString(a).StartsWith("http://127.0.0.1:");
 		}
+		/**
+		 * @brief Écrit un entier non signé en décimal, sans bibliothèque standard.
+		 * @param v la valeur à écrire.
+		 * @return le texte décimal de v.
+		 */
 		inline NkString Nombre(uint32 v) {
 			char r[12] = {};
 			char b[12] = {};
@@ -54,8 +79,16 @@ namespace nkentseu::converse {
 		}
 	} // namespace locauxdetail
 
-	/// Sonde les `n` candidats ; `rapport` reçoit une ligne par serveur TROUVÉ : « id|nom|adresse|protocole|modèles\n ».
-	/// Rend le nombre trouvé. `delaiMs` : par candidat (un port fermé répond tout de suite ; un port muet coûte ce délai).
+	/**
+	 * @brief Sonde des candidats locaux et note ceux qui répondent par une liste de modèles.
+	 * Une adresse qui n'est pas 127.0.0.1 est sautée : la recherche ne sort jamais de la machine.
+	 * @param k le tableau des candidats.
+	 * @param n le nombre de candidats.
+	 * @param rapport vidé, puis reçoit une ligne par serveur trouvé : « id|nom|adresse|protocole|nombre de modèles ».
+	 * @param delaiMs délai par candidat, en millisecondes (un port fermé répond tout de suite, un port muet coûte ce
+	 *                délai).
+	 * @return le nombre de serveurs trouvés.
+	 */
 	inline int32 NkIaDetecterParmi(const NkIaCandidatLocal *k, int32 n, NkString &rapport, uint32 delaiMs = 800u) {
 		rapport.Clear();
 		int32 trouves = 0;
@@ -89,7 +122,12 @@ namespace nkentseu::converse {
 		return trouves;
 	}
 
-	/// La forme attendue par le kit (NkAiConnexionServices::detecter) : les quatre adresses connues.
+	/**
+	 * @brief Cherche les quatre serveurs locaux connus, sous la forme qu'attend le kit
+	 *        (NkAiConnexionServices::detecter).
+	 * @param rapport reçoit une ligne par serveur trouvé (voir NkIaDetecterParmi).
+	 * @return true si au moins un serveur a répondu.
+	 */
 	inline bool NkIaDetecterLocaux(NkString &rapport) {
 		int32 n = 0;
 		const NkIaCandidatLocal *k = NkIaCandidatsLocaux(n);

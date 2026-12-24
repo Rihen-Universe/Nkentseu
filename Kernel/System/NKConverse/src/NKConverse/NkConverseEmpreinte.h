@@ -10,6 +10,12 @@
 // donc un GGUF de 6 Go ne passe jamais en mémoire. Banc : tests/test_magasin.cpp (vecteurs du NIST).
 // Contre-épreuve : NK_IA_MAGASIN_MUTATION=sha-faux fausse la dernière ronde ; les vecteurs doivent rougir.
 // =============================================================================
+
+/**
+ * @file NkConverseEmpreinte.h
+ * @brief L'empreinte SHA-256 d'un texte ou d'un fichier, sans bibliothèque externe.
+ * @ingroup ConverseModule
+ */
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
 #include "NKFileSystem/NkFile.h"
@@ -17,9 +23,13 @@
 
 namespace nkentseu::converse {
 
-	/// Le calcul en flux : Commencer, Ajouter autant de fois qu'il faut, Finir.
-	/// (Nommé NkSha256Flux et non NkSha256 : NKCode a déjà sa classe nkcode::NkSha256, et un code qui ouvre les deux
-	/// espaces de noms ne doit pas devenir ambigu.)
+	/**
+	 * @brief Le calcul en flux : Commencer, Ajouter autant de fois qu'il faut, Finir.
+	 * (Nommé NkSha256Flux et non NkSha256 : NKCode a déjà sa classe nkcode::NkSha256, et un code qui ouvre les deux
+	 * espaces de noms ne doit pas devenir ambigu.)
+	 * @ingroup ConverseModule
+	 * @note Exemple compilé : Docs/exemples/System/NKConverse/empreinte.cpp (le même texte par morceaux).
+	 */
 	struct NkSha256Flux {
 			uint32 h[8] = {};
 			uint8 bloc[64] = {};
@@ -27,6 +37,11 @@ namespace nkentseu::converse {
 			uint64 total = 0;
 			int32 rondes = 64; ///< 64 toujours ; 63 sous la contre-épreuve (lue UNE fois, dans Commencer)
 
+			/**
+			 * @brief Remet le calcul à zéro (valeurs initiales de SHA-256) avant une nouvelle empreinte.
+			 * @note NK_IA_MAGASIN_MUTATION=sha-faux retire une ronde : c'est la contre-épreuve des bancs, jamais un
+			 *       réglage.
+			 */
 			void Commencer() {
 				// CONTRE-ÉPREUVE : une ronde de moins ; les vecteurs du NIST doivent rougir.
 				const char *mut = env::GetEnvVar("NK_IA_MAGASIN_MUTATION");
@@ -39,10 +54,20 @@ namespace nkentseu::converse {
 				total = 0;
 			}
 
+			/**
+			 * @brief Rotation à droite d'un mot de 32 bits.
+			 * @param x le mot.
+			 * @param n le nombre de bits (1 à 31).
+			 * @return x tourné de n bits vers la droite.
+			 */
 			static uint32 Tourner(uint32 x, uint32 n) {
 				return (x >> n) | (x << (32u - n));
 			}
 
+			/**
+			 * @brief Mélange un bloc complet de 64 octets dans l'état du calcul.
+			 * @param p le bloc de 64 octets.
+			 */
 			void Compresser(const uint8 *p) {
 				static const uint32 k[64] = {
 					0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u, 0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
@@ -89,6 +114,11 @@ namespace nkentseu::converse {
 				h[7] += hh;
 			}
 
+			/**
+			 * @brief Ajoute des octets au calcul ; on peut l'appeler autant de fois qu'il faut.
+			 * @param donnees les octets à ajouter.
+			 * @param n leur nombre.
+			 */
 			void Ajouter(const void *donnees, usize n) {
 				const uint8 *p = static_cast<const uint8 *>(donnees);
 				total += static_cast<uint64>(n);
@@ -113,6 +143,11 @@ namespace nkentseu::converse {
 				}
 			}
 
+			/**
+			 * @brief Termine le calcul (bourrage et longueur) et écrit l'empreinte.
+			 * @param sortie reçoit les 32 octets de l'empreinte.
+			 * @note Après Finir, appeler Commencer avant de calculer une autre empreinte.
+			 */
 			void Finir(uint8 sortie[32]) {
 				const uint64 bits = total * 8u;
 				const uint8 un = 0x80u;
@@ -133,7 +168,12 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// Les 32 octets en 64 chiffres hexadécimaux minuscules (la forme d'Ollama : `sha256-<hex>`).
+	/**
+	 * @brief Écrit les 32 octets d'une empreinte en 64 chiffres hexadécimaux minuscules (la forme d'Ollama :
+	 *        sha256-<hex>).
+	 * @param d les 32 octets.
+	 * @return le texte hexadécimal de 64 caractères.
+	 */
 	inline NkString NkSha256Hex(const uint8 d[32]) {
 		static const char *chiffres = "0123456789abcdef";
 		char t[65];
@@ -145,7 +185,13 @@ namespace nkentseu::converse {
 		return NkString(t);
 	}
 
-	/// L'empreinte d'un texte en mémoire.
+	/**
+	 * @brief L'empreinte SHA-256 d'un texte en mémoire.
+	 * @param t le début du texte.
+	 * @param n sa longueur en octets.
+	 * @return l'empreinte en hexadécimal minuscule.
+	 * @note Exemple compilé : Docs/exemples/System/NKConverse/empreinte.cpp.
+	 */
 	inline NkString NkSha256Texte(const char *t, usize n) {
 		NkSha256Flux s;
 		s.Commencer();
@@ -155,8 +201,13 @@ namespace nkentseu::converse {
 		return NkSha256Hex(d);
 	}
 
-	/// L'empreinte d'un fichier, lu par morceaux de 1 Mio (jamais en entier en mémoire). Faux si illisible.
-	/// `taille` reçoit le nombre d'octets lus.
+	/**
+	 * @brief L'empreinte SHA-256 d'un fichier, lu par morceaux de 1 Mio (jamais en entier en mémoire).
+	 * @param chemin le chemin du fichier.
+	 * @param hex reçoit l'empreinte en hexadécimal minuscule (vide en cas d'échec).
+	 * @param taille reçoit le nombre d'octets lus.
+	 * @return false si le fichier ne s'ouvre pas.
+	 */
 	inline bool NkSha256Fichier(const char *chemin, NkString &hex, int64 &taille) {
 		hex = NkString();
 		taille = 0;

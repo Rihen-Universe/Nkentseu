@@ -15,6 +15,12 @@
 //    derniere, pour un chronometre sans son include.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseChatAsync.h
+ * @brief Une génération sur un autre fil, qui ne gèle pas la fenêtre : la tâche partagée et sa poignée.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverseChat.h"
 #include "NKCore/NkAtomic.h"
 #include "NKThreading/NkThread.h"
@@ -23,6 +29,10 @@
 namespace nkentseu::converse {
 
 
+	/**
+	 * @brief L'état d'une génération lancée sur un autre fil : en cours, finie, échouée ou annulée.
+	 * @ingroup ConverseModule
+	 */
 	enum class NkEtatTache : nkentseu::uint8 {
 		EnCours = 0,
 		Finie,
@@ -30,6 +40,11 @@ namespace nkentseu::converse {
 		Annulee
 	};
 
+	/**
+	 * @brief Le nom lisible d'un état de tâche, pour le journal.
+	 * @param e l'état.
+	 * @return une chaîne constante (« en cours », « finie », « echouee », « annulee »).
+	 */
 	inline const char *NkEtatTacheNom(NkEtatTache e) {
 		switch (e) {
 			case NkEtatTache::EnCours:
@@ -46,6 +61,13 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  L'OBJET PARTAGE — le SEUL. Voir la regle en tete de fichier.
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief L'objet que partagent l'interface et le fil de travail, et le seul : la requête à l'aller, le résultat
+	 *        au retour.
+	 * L'interface pose le dorsal et l'invite avant le lancement ; le fil écrit la sortie puis l'état. Chacun lâche sa
+	 * part, et le dernier qui lâche libère l'objet.
+	 * @ingroup ConverseModule
+	 */
 	struct NkTacheIA {
 			// ── poses par l'INTERFACE, AVANT le lancement, jamais retouches ──
 			NkIConverseBackend *dorsal = nullptr;
@@ -60,26 +82,35 @@ namespace nkentseu::converse {
 				(nkentseu::uint8)NkEtatTache::EnCours}; ///< travailleur -> interface
 			nkentseu::NkAtomicBool annule{false};	   ///< interface -> travailleur
 
-			/// Le compteur de proprietaires : 2 a la creation (un par fil).
+			/** @brief Le compteur de propriétaires : 2 à la création (un par fil). */
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 
+			/**
+			 * @brief L'état de la tâche, lu avec l'ordre mémoire « acquire » (la sortie écrite avant est alors
+			 *        visible).
+			 * @return l'état courant.
+			 */
 			NkEtatTache Etat() const {
 				return (NkEtatTache)etat.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE);
 			}
 
-			/// ⚠️ LACHER, C'EST OUBLIER. Apres cet appel, celui qui appelle n'a
-			///    plus le droit de toucher l'objet — ni d'ecrire, ni de LIRE.
-			///    C'est la seule facon de detruire sans se demander « l'autre a-t-il
-			///    fini ? », question a laquelle on repond toujours trop tot.
+			/**
+			 * @brief Rend sa part de l'objet ; le dernier des deux (interface, fil) qui lâche le libère.
+			 * @note Lâcher, c'est oublier : après cet appel, l'appelant ne touche plus l'objet, ni en écriture ni en
+			 *       lecture. C'est la seule façon de détruire sans se demander « l'autre a-t-il fini ? ».
+			 */
 			void Lacher() {
 				if (parts.FetchSub(1u) == 1u)
 					delete this;
 			}
 	};
 
-	/// LE TRAVAIL, hors de toute classe : il ne doit rien voir d'autre que sa
-	/// tache. Une lambda capturant le panneau aurait mis le panneau a portee du
-	/// second fil — et un jour quelqu'un s'en serait servi.
+	/**
+	 * @brief Le travail du second fil : appelle le dorsal avec l'invite de la tâche, range la réponse, publie l'état,
+	 *        puis lâche.
+	 * Une fonction libre, pas une lambda : le fil ne voit que sa tâche, jamais le panneau.
+	 * @param t la tâche (rien ne se passe si elle est nulle).
+	 */
 	inline void NkTravailIA(NkTacheIA *t) {
 		if (!t)
 			return;
@@ -116,6 +147,12 @@ namespace nkentseu::converse {
 	//  Elle ne sait rien du contenu : elle lance, elle compte les images, elle
 	//  recolte une fois, elle annule. Tout ce qui juge la reponse reste dans la
 	//  conversation.
+	/**
+	 * @brief La poignée côté interface d'une génération qui ne gèle pas la fenêtre : lancer, récolter à chaque image,
+	 *        annuler.
+	 * Elle ne juge pas la réponse ; la conversation s'en charge. Le destructeur annule sans attendre.
+	 * @ingroup ConverseModule
+	 */
 	class NkEnvoiAsync {
 		public:
 			~NkEnvoiAsync() {
@@ -124,14 +161,22 @@ namespace nkentseu::converse {
 				Annuler();
 			}
 
+			/**
+			 * @brief Dit si une génération est en vol.
+			 * @return true entre Lancer et la récolte (ou l'annulation).
+			 */
 			bool EnCours() const {
 				return mTache != nullptr;
 			}
 
-			/// Lancer. Rend faux (et `pourquoi` rempli) si une tache tourne deja ou
-			/// s'il n'y a pas de dorsal — jamais deux generations en vol : la
-			/// seconde ecraserait la reponse de la premiere, et le materiel ne
-			/// tient de toute facon pas deux modeles.
+			/**
+			 * @brief Lance une génération sur un fil détaché.
+			 * @param dorsal le dorsal à appeler ; il doit vivre jusqu'à la fin de la tâche.
+			 * @param invite l'invite à envoyer.
+			 * @param pourquoi vidé, puis reçoit la raison d'un refus.
+			 * @return false si une génération est déjà en vol ou s'il n'y a pas de dorsal : jamais deux générations à
+			 *         la fois.
+			 */
 			bool Lancer(NkIConverseBackend *dorsal, const NkString &invite, NkString &pourquoi) {
 				pourquoi = NkString("");
 				if (mTache) {
@@ -158,14 +203,16 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// A APPELER A CHAQUE IMAGE. Rend vrai UNE SEULE FOIS, quand la tache
-			/// s'acheve ; `texte` et `erreur` sont alors remplis et la poignee
-			/// redevient libre.
-			///
-			/// ⚠️ C'EST AUSSI LE COMPTEUR DE PREUVE : chaque passage pendant
-			///    l'attente incremente `mImages`. Si la fenetre etait figee, ce
-			///    nombre vaudrait 1. C'est la mesure que le banc lit — pas une
-			///    impression de fluidite.
+			/**
+			 * @brief À appeler à chaque image : rend true une seule fois, quand la tâche s'achève, et libère la
+			 *        poignée.
+			 * Chaque appel pendant l'attente compte une image (voir Images) : c'est la preuve que la fenêtre a vécu.
+			 * @param texte reçoit la réponse si la tâche a réussi, sinon une chaîne vide.
+			 * @param erreur reçoit l'erreur si la tâche a échoué, sinon une chaîne vide.
+			 * @param reussi reçoit true si la tâche a fini avec une réponse.
+			 * @return true quand le résultat vient d'être récolté ; false tant que la tâche tourne ou s'il n'y a pas
+			 *         de tâche.
+			 */
 			bool Recolter(NkString &texte, NkString &erreur, bool &reussi) {
 				if (!mTache)
 					return false;
@@ -183,7 +230,9 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// Annuler. Ne tue rien — voir la regle en tete de fichier.
+			/**
+			 * @brief Annuler. Ne tue rien : voir la règle en tête de fichier.
+			 */
 			void Annuler() {
 				if (!mTache)
 					return;
@@ -193,13 +242,18 @@ namespace nkentseu::converse {
 				mSecondes = mHorloge.Elapsed().ToSeconds();
 			}
 
-			/// Le nombre d'images passees pendant l'attente. La PREUVE que la
-			/// fenetre a vecu.
+			/**
+			 * @brief Le nombre d'images passées pendant l'attente : la preuve que la fenêtre n'a pas gelé.
+			 * @return le compte de Recolter appelés pendant que la tâche tournait.
+			 */
 			nkentseu::uint32 Images() const {
 				return mImages;
 			}
-			/// Secondes ecoulees : pendant l'attente, la mesure vive ; apres, la
-			/// duree de la derniere course.
+			/**
+			 * @brief Le temps écoulé : pendant l'attente, la mesure en direct ; après, la durée de la dernière
+			 *        génération.
+			 * @return des secondes.
+			 */
 			nkentseu::float64 Secondes() const {
 				return mTache ? mHorloge.Elapsed().ToSeconds() : mSecondes;
 			}
@@ -221,6 +275,12 @@ namespace nkentseu::converse {
 	//     rien, longtemps.
 	//  ⚠️ Et il rend la mesure REPRODUCTIBLE : un banc cale sur le vrai modele
 	//     dependrait de la VRAM libre, du pilote et de la longueur de l'invite.
+	/**
+	 * @brief Dorsal de banc qui dort un temps réglé puis rend une réponse fixe, pour mesurer le non-blocage sans
+	 *        modèle.
+	 * La mesure est reproductible : elle ne dépend ni de la carte graphique ni de ce qu'un modèle répond.
+	 * @ingroup ConverseModule
+	 */
 	class NkDorsalLent final : public NkIConverseBackend {
 		public:
 			nkentseu::int64 millisecondes = 1000;

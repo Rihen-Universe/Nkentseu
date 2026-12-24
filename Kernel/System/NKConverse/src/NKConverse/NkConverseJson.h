@@ -36,6 +36,12 @@
 //   - Profondeur bornee (128) : un corps malveillant ne fait pas deborder la pile.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseJson.h
+ * @brief Un document JSON à pool : lire, parcourir, modifier, copier, fusionner et réécrire.
+ * @ingroup ConverseModule
+ */
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
@@ -46,7 +52,11 @@
 
 namespace nkentseu::converse {
 
-	/// Ajoute `s` a `out` echappe pour une chaine JSON (sans les guillemets).
+	/**
+	 * @brief Ajoute un texte à une chaîne JSON, échappé, sans les guillemets qui l'entourent.
+	 * @param s le texte (rien n'est ajouté s'il est nul).
+	 * @param out reçoit le texte échappé, à la suite de son contenu.
+	 */
 	inline void NkJsonEchapper(const char *s, NkString &out) {
 		if (!s)
 			return;
@@ -70,22 +80,50 @@ namespace nkentseu::converse {
 				out.Append(static_cast<char>(c));
 		}
 	}
+	/**
+	 * @brief Ajoute un texte à une chaîne JSON, échappé, sans les guillemets qui l'entourent.
+	 * @param s le texte.
+	 * @param out reçoit le texte échappé, à la suite de son contenu.
+	 */
 	inline void NkJsonEchapper(const NkString &s, NkString &out) {
 		NkJsonEchapper(s.CStr(), out);
 	}
-	/// La chaine JSON complete : `"..."`.
+	/**
+	 * @brief Ajoute une chaîne JSON complète, guillemets compris : « "..." ».
+	 * @param s le texte.
+	 * @param out reçoit la chaîne, à la suite de son contenu.
+	 */
 	inline void NkJsonChaine(const char *s, NkString &out) {
 		out.Append('"');
 		NkJsonEchapper(s, out);
 		out.Append('"');
 	}
+	/**
+	 * @brief Ajoute une chaîne JSON complète, guillemets compris : « "..." ».
+	 * @param s le texte.
+	 * @param out reçoit la chaîne, à la suite de son contenu.
+	 */
 	inline void NkJsonChaine(const NkString &s, NkString &out) {
 		NkJsonChaine(s.CStr(), out);
 	}
 
+	/**
+	 * @brief Un document JSON en mémoire, ses nœuds rangés dans un pool et désignés par leur indice.
+	 * On peut le lire, le parcourir (Membre, Chemin), le modifier, le copier, le fusionner et le réécrire compact. Un
+	 * indice négatif veut dire « absent » ; toutes les lectures l'acceptent.
+	 * @ingroup ConverseModule
+	 * @note Exemple compilé : Docs/exemples/System/NKConverse/json.cpp.
+	 */
 	class NkJsonDoc {
 		public:
+			/**
+			 * @brief Le genre d'un nœud : nul, booléen, nombre, texte, tableau ou objet.
+			 */
 			enum Genre : uint8 { NUL = 0, BOOLEEN, NOMBRE, TEXTE, TABLEAU, OBJET };
+			/**
+			 * @brief Un nœud du pool : son genre, sa valeur (booléen, texte ou lexème du nombre), ses clés et ses
+			 *        enfants.
+			 */
 			struct Noeud {
 					uint8 genre = NUL;
 					bool b = false;
@@ -95,8 +133,13 @@ namespace nkentseu::converse {
 			};
 
 			// ── LIRE ────────────────────────────────────────────────────────
-			/// Rend false ET NOMME la raison (avec l'octet) si le texte n'est pas
-			/// un JSON complet. Un document refuse est vide : on ne lit pas a moitie.
+			/**
+			 * @brief Lit un texte JSON complet ; le document est d'abord vidé.
+			 * @param t le début du texte.
+			 * @param n sa longueur en octets.
+			 * @param erreur s'il n'est pas nul, reçoit la raison d'un refus, avec la position de l'octet.
+			 * @return true si le texte est un JSON complet ; sinon le document reste vide (on ne lit pas à moitié).
+			 */
 			bool Lire(const char *t, usize n, NkString *erreur = nullptr) {
 				mPool.Clear();
 				mRacine = -1;
@@ -118,46 +161,108 @@ namespace nkentseu::converse {
 				mRacine = r;
 				return true;
 			}
+			/**
+			 * @brief Lit un texte JSON complet ; le document est d'abord vidé.
+			 * @param s le texte.
+			 * @param erreur s'il n'est pas nul, reçoit la raison d'un refus.
+			 * @return true si le texte est un JSON complet.
+			 */
 			bool Lire(const NkString &s, NkString *erreur = nullptr) {
 				return Lire(s.CStr(), static_cast<usize>(s.Length()), erreur);
 			}
 
+			/**
+			 * @brief L'indice du nœud racine.
+			 * @return l'indice, ou -1 si le document est vide.
+			 */
 			int32 Racine() const {
 				return mRacine;
 			}
+			/**
+			 * @brief Dit si un indice désigne un nœud du document.
+			 * @param i l'indice.
+			 * @return true s'il est dans le pool.
+			 */
 			bool Valide(int32 i) const {
 				return i >= 0 && i < static_cast<int32>(mPool.Size());
 			}
+			/**
+			 * @brief Le genre d'un nœud.
+			 * @param i l'indice du nœud.
+			 * @return son genre, ou NUL si l'indice n'est pas valide.
+			 */
 			uint8 GenreDe(int32 i) const {
 				return Valide(i) ? mPool[static_cast<usize>(i)].genre : static_cast<uint8>(NUL);
 			}
+			/**
+			 * @brief Dit si un nœud est un objet.
+			 * @param i l'indice du nœud.
+			 * @return true pour un objet valide.
+			 */
 			bool EstObjet(int32 i) const {
 				return GenreDe(i) == OBJET && Valide(i);
 			}
+			/**
+			 * @brief Dit si un nœud est un tableau.
+			 * @param i l'indice du nœud.
+			 * @return true pour un tableau valide.
+			 */
 			bool EstTableau(int32 i) const {
 				return GenreDe(i) == TABLEAU && Valide(i);
 			}
+			/**
+			 * @brief Dit si un nœud est un texte.
+			 * @param i l'indice du nœud.
+			 * @return true pour un texte valide.
+			 */
 			bool EstTexte(int32 i) const {
 				return GenreDe(i) == TEXTE && Valide(i);
 			}
+			/**
+			 * @brief Accès direct à un nœud.
+			 * @param i l'indice du nœud.
+			 * @return le nœud, ou nullptr si l'indice n'est pas valide.
+			 * @note Le pointeur ne vaut que jusqu'à la prochaine création de nœud (le pool peut grandir).
+			 */
 			const Noeud *N(int32 i) const {
 				return Valide(i) ? &mPool[static_cast<usize>(i)] : nullptr;
 			}
-			/// Le nombre d'enfants (objet, tableau), 0 sinon.
+			/**
+			 * @brief Le nombre d'enfants d'un objet ou d'un tableau.
+			 * @param i l'indice du nœud.
+			 * @return le nombre d'enfants, 0 pour les autres genres.
+			 */
 			uint32 Taille(int32 i) const {
 				return Valide(i) ? static_cast<uint32>(mPool[static_cast<usize>(i)].enfants.Size()) : 0u;
 			}
+			/**
+			 * @brief Le k-ième enfant d'un tableau (ou d'un objet).
+			 * @param tab l'indice du tableau.
+			 * @param k le rang de l'enfant.
+			 * @return l'indice de l'enfant, ou -1 hors limites.
+			 */
 			int32 Element(int32 tab, uint32 k) const {
 				if (!Valide(tab) || k >= Taille(tab))
 					return -1;
 				return mPool[static_cast<usize>(tab)].enfants[k];
 			}
+			/**
+			 * @brief La clé du k-ième membre d'un objet.
+			 * @param obj l'indice de l'objet.
+			 * @param k le rang du membre.
+			 * @return la clé, ou une chaîne vide hors limites (le pointeur vit tant que l'objet n'est pas modifié).
+			 */
 			const char *Cle(int32 obj, uint32 k) const {
 				if (!EstObjet(obj) || k >= Taille(obj))
 					return "";
 				return mPool[static_cast<usize>(obj)].cles[k].CStr();
 			}
-			/// Le membre `cle` d'un objet, -1 s'il manque (le DERNIER s'il est repete).
+			/**
+			 * @brief Le membre d'un objet, par sa clé.
+			 * @param obj l'indice de l'objet.
+			 * @param cle la clé.
+			 * @return l'indice du membre (le dernier si la clé est répétée), ou -1 s'il manque.
+			 */
 			int32 Membre(int32 obj, const char *cle) const {
 				if (!EstObjet(obj) || !cle)
 					return -1;
@@ -167,8 +272,13 @@ namespace nkentseu::converse {
 						return o.enfants[k - 1];
 				return -1;
 			}
-			/// Un CHEMIN pointe : « message.tool_calls.0.function.name ». Un segment
-			/// tout en chiffres indexe un tableau. -1 au premier pas manque.
+			/**
+			 * @brief Suit un chemin pointé depuis un nœud, par exemple « message.tool_calls.0.function.name ».
+			 * Un segment tout en chiffres indexe un tableau ; les autres désignent un membre.
+			 * @param i le nœud de départ.
+			 * @param chemin le chemin.
+			 * @return l'indice du nœud atteint, ou -1 au premier pas qui manque.
+			 */
 			int32 Chemin(int32 i, const char *chemin) const {
 				const char *p = chemin;
 				while (p && *p && i >= 0) {
@@ -187,15 +297,33 @@ namespace nkentseu::converse {
 				}
 				return i;
 			}
-			/// Le texte d'une chaine ; un nombre rend son lexeme ; sinon `defaut`.
+			/**
+			 * @brief Le texte d'un nœud : la chaîne décodée, ou le lexème d'un nombre.
+			 * @param i l'indice du nœud.
+			 * @param defaut le texte rendu pour un autre genre ou un nœud absent.
+			 * @return le texte, ou defaut.
+			 */
 			NkString Texte(int32 i, const char *defaut = "") const {
 				if (Valide(i) && (GenreDe(i) == TEXTE || GenreDe(i) == NOMBRE))
 					return mPool[static_cast<usize>(i)].texte;
 				return NkString(defaut ? defaut : "");
 			}
+			/**
+			 * @brief Le texte du nœud atteint par un chemin (voir Chemin et Texte).
+			 * @param obj le nœud de départ.
+			 * @param chemin le chemin pointé.
+			 * @param defaut le texte rendu si le nœud manque ou n'est pas un texte.
+			 * @return le texte, ou defaut.
+			 */
 			NkString TexteDe(int32 obj, const char *chemin, const char *defaut = "") const {
 				return Texte(Chemin(obj, chemin), defaut);
 			}
+			/**
+			 * @brief La valeur d'un nombre ; un texte qui contient un nombre (« "2.5" ») est accepté.
+			 * @param i l'indice du nœud.
+			 * @param defaut la valeur rendue sinon.
+			 * @return la valeur, ou defaut.
+			 */
 			double Nombre(int32 i, double defaut = 0.0) const {
 				if (Valide(i) && GenreDe(i) == NOMBRE)
 					return std::atof(mPool[static_cast<usize>(i)].texte.CStr());
@@ -210,6 +338,13 @@ namespace nkentseu::converse {
 				}
 				return defaut;
 			}
+			/**
+			 * @brief La valeur d'un booléen ; les textes « true », « vrai », « oui » et « false », « faux », « non »
+			 *        sont acceptés.
+			 * @param i l'indice du nœud.
+			 * @param defaut la valeur rendue sinon.
+			 * @return la valeur, ou defaut.
+			 */
 			bool Booleen(int32 i, bool defaut = false) const {
 				if (Valide(i) && GenreDe(i) == BOOLEEN)
 					return mPool[static_cast<usize>(i)].b;
@@ -224,7 +359,11 @@ namespace nkentseu::converse {
 			}
 
 			// ── ECRIRE ──────────────────────────────────────────────────────
-			/// La forme COMPACTE du noeud `i` (le document entier : Racine()).
+			/**
+			 * @brief Écrit un nœud en JSON compact (Racine() pour le document entier).
+			 * @param i l'indice du nœud (« null » s'il n'est pas valide).
+			 * @param out reçoit le JSON, à la suite de son contenu.
+			 */
 			void Ecrire(int32 i, NkString &out) const {
 				if (!Valide(i)) {
 					out.Append("null");
@@ -268,6 +407,11 @@ namespace nkentseu::converse {
 						out.Append("null");
 				}
 			}
+			/**
+			 * @brief Écrit un nœud en JSON compact.
+			 * @param i l'indice du nœud.
+			 * @return le JSON.
+			 */
 			NkString Ecrire(int32 i) const {
 				NkString s;
 				Ecrire(i, s);
@@ -275,17 +419,35 @@ namespace nkentseu::converse {
 			}
 
 			// ── MODIFIER ────────────────────────────────────────────────────
+			/**
+			 * @brief Crée un objet vide dans le pool (non rattaché).
+			 * @return son indice.
+			 */
 			int32 NouvelObjet() {
 				return Nouveau(OBJET);
 			}
+			/**
+			 * @brief Crée un tableau vide dans le pool (non rattaché).
+			 * @return son indice.
+			 */
 			int32 NouveauTableau() {
 				return Nouveau(TABLEAU);
 			}
+			/**
+			 * @brief Crée un nœud texte dans le pool (non rattaché).
+			 * @param t le texte (vide si nul).
+			 * @return son indice.
+			 */
 			int32 NouveauTexte(const char *t) {
 				const int32 i = Nouveau(TEXTE);
 				mPool[static_cast<usize>(i)].texte = NkString(t ? t : "");
 				return i;
 			}
+			/**
+			 * @brief Crée un nœud nombre dans le pool (non rattaché), écrit avec 9 chiffres significatifs.
+			 * @param v la valeur.
+			 * @return son indice.
+			 */
 			int32 NouveauNombre(double v) {
 				char b[48];
 				std::snprintf(b, sizeof(b), "%.9g", v);
@@ -293,12 +455,23 @@ namespace nkentseu::converse {
 				mPool[static_cast<usize>(i)].texte = NkString(b);
 				return i;
 			}
+			/**
+			 * @brief Crée un nœud booléen dans le pool (non rattaché).
+			 * @param v la valeur.
+			 * @return son indice.
+			 */
 			int32 NouveauBooleen(bool v) {
 				const int32 i = Nouveau(BOOLEEN);
 				mPool[static_cast<usize>(i)].b = v;
 				return i;
 			}
-			/// Pose (ou REMPLACE) le membre `cle` de l'objet `obj`.
+			/**
+			 * @brief Pose ou remplace le membre d'un objet.
+			 * @param obj l'indice de l'objet.
+			 * @param cle la clé.
+			 * @param val l'indice du nœud à poser.
+			 * @note Rien ne se passe si obj n'est pas un objet ou si val n'est pas valide.
+			 */
 			void Poser(int32 obj, const char *cle, int32 val) {
 				if (!EstObjet(obj) || !Valide(val))
 					return;
@@ -311,11 +484,22 @@ namespace nkentseu::converse {
 				o.cles.PushBack(NkString(cle ? cle : ""));
 				o.enfants.PushBack(val);
 			}
+			/**
+			 * @brief Ajoute un élément à la fin d'un tableau.
+			 * @param tab l'indice du tableau.
+			 * @param val l'indice du nœud à ajouter.
+			 */
 			void Ajouter(int32 tab, int32 val) {
 				if (EstTableau(tab) && Valide(val))
 					mPool[static_cast<usize>(tab)].enfants.PushBack(val);
 			}
-			/// Copie PROFONDE du noeud `i` d'un autre document dans celui-ci.
+			/**
+			 * @brief Copie en profondeur un nœud d'un autre document dans celui-ci.
+			 * @param src le document source.
+			 * @param i l'indice du nœud dans src.
+			 * @param profondeur le niveau courant (0 à l'appel) ; au-delà de 128, un nœud nul est créé.
+			 * @return l'indice de la copie dans ce document.
+			 */
 			int32 Copier(const NkJsonDoc &src, int32 i, uint32 profondeur = 0u) {
 				if (!src.Valide(i) || profondeur > 128u)
 					return Nouveau(NUL);
@@ -331,9 +515,14 @@ namespace nkentseu::converse {
 				}
 				return d;
 			}
-			/// FUSION PROFONDE : chaque membre de `patch` (un objet de `src`) entre
-			/// dans l'objet `cible` ; deux objets se fusionnent, tout le reste
-			/// REMPLACE. C'est la forme du « change ces trois champs, garde le reste ».
+			/**
+			 * @brief Fusion profonde : chaque membre d'un objet patch entre dans l'objet cible.
+			 * Deux objets se fusionnent ; tout le reste remplace. C'est « change ces trois champs, garde le reste ».
+			 * @param cible l'objet de ce document qui reçoit.
+			 * @param src le document qui porte le patch.
+			 * @param patch l'objet patch dans src.
+			 * @param profondeur le niveau courant (0 à l'appel), 128 au plus.
+			 */
 			void Fusionner(int32 cible, const NkJsonDoc &src, int32 patch, uint32 profondeur = 0u) {
 				if (!EstObjet(cible) || !src.EstObjet(patch) || profondeur > 128u)
 					return;

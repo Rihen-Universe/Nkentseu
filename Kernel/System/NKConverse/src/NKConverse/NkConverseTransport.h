@@ -33,6 +33,12 @@
 //   arrete tout : la requete NKNetwork est coupee, curl est termine.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseTransport.h
+ * @brief Le transport HTTP des fournisseurs : NKNetwork, ou curl quand HTTPS n'est pas compilé, en flux ou non.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverse.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -49,41 +55,77 @@
 
 namespace nkentseu::converse {
 
+	/**
+	 * @brief Un en-tête HTTP : son nom et sa valeur.
+	 * @ingroup ConverseModule
+	 */
 	struct NkEnteteIA {
 			NkString cle;
 			NkString valeur;
 	};
 
+	/**
+	 * @brief Une requête HTTP vers un fournisseur : méthode (POST ou GET), adresse, en-têtes, corps et délai.
+	 * Le délai est un délai d'inactivité en flux, un délai total sinon (300 s par défaut : le premier appel d'un
+	 * modèle local le charge depuis le disque).
+	 * @ingroup ConverseModule
+	 * @note Les en-têtes peuvent porter une clé : ils ne se journalisent jamais.
+	 */
 	struct NkRequeteHttpIA {
 			bool post = true;
 			NkString url;
 			NkVector<NkEnteteIA> entetes; ///< ⚠️ peut porter une CLE : jamais journalise
 			NkString corps;
-			/// Delai d'INACTIVITE en flux, delai total sinon. Le premier appel d'un
-			/// modele local le charge depuis le disque : 34,7 s mesurees le 17/09.
+			/**
+			 * @brief Délai d'INACTIVITÉ en flux, délai total sinon. Le premier appel d'un modèle local le charge
+			 *        depuis le disque : 34,7 s mesurées le 17/09.
+			 */
 			nkentseu::uint32 delaiMs = 300000u;
 	};
 
+	/**
+	 * @brief Le résultat d'une requête : statut (0 si personne n'a répondu), corps entier, erreur et en-têtes de
+	 *        réponse.
+	 * viaCurl dit que la requête est passée par curl ; annule, que le lecteur du flux a demandé l'arrêt.
+	 * @ingroup ConverseModule
+	 */
 	struct NkResultatHttpIA {
 			nkentseu::uint32 statut = 0u; ///< 0 = personne n'a repondu
 			NkString corps;				  ///< le corps ENTIER (aussi en flux)
 			NkString erreur;			  ///< ce qui a manque, quand `statut == 0`
 			bool viaCurl = false;
 			bool annule = false;		  ///< le lecteur du flux a demande l'arret
-			/// (11/12/2026, connexion-ia-3) Les en-tetes de la reponse (chemin NKNetwork ; vide par curl) : un serveur MCP
-			/// de l'ancienne ere y rend sa session « Mcp-Session-Id ».
+			/**
+			 * @brief Les en-têtes de la réponse (chemin NKNetwork ; vide par curl) : un
+			 *        serveur MCP de l'ancienne ère y rend sa session « Mcp-Session-Id ».
+			 */
 			NkVector<NkEnteteIA> entetesReponse;
 	};
 
+	/**
+	 * @brief Le lecteur d'une réponse en flux : il reçoit le statut puis chaque morceau (début, longueur), et rend
+	 *        false pour arrêter.
+	 * @ingroup ConverseModule
+	 */
 	using NkFluxHttpIA = nkentseu::NkFunction<bool(nkentseu::uint32, const char *, nkentseu::uint32)>;
 
 	namespace transportdetail {
 
+		/**
+		 * @brief Dit si un texte commence par un préfixe.
+		 * @param s le texte.
+		 * @param p le préfixe.
+		 * @return true s'il commence par p.
+		 */
 		inline bool CommencePar(const NkString &s, const char *p) {
 			return s.StartsWith(p);
 		}
 
-		/// Un nom de fichier temporaire UNIQUE (processus, compteur, horloge).
+		/**
+		 * @brief Un nom de fichier temporaire unique (processus, compteur, horloge), dans TEMP ou TMP.
+		 * @param suffixe la fin du nom, par exemple « corps.json ».
+		 * @return le chemin complet ; le fichier n'est pas créé.
+		 */
 		inline NkString FichierTemporaire(const char *suffixe) {
 			static nkentseu::NkAtomic<nkentseu::uint32> sCompteur{0u};
 			const nkentseu::uint32 n = sCompteur.FetchAdd(1u);
@@ -107,8 +149,10 @@ namespace nkentseu::converse {
 			return NkString(b);
 		}
 
-		/// L'executable curl : celui de Windows d'abord (il est la depuis 1803),
-		/// puis le PATH. Chaine vide = aucun.
+		/**
+		 * @brief L'exécutable curl : celui de Windows d'abord (System32, présent depuis 1803), sinon celui du PATH.
+		 * @return le chemin ou le nom de l'exécutable.
+		 */
 		inline NkString CurlExe() {
 #if defined(_WIN32)
 			if (const char *sr = std::getenv("SystemRoot")) {
@@ -123,9 +167,14 @@ namespace nkentseu::converse {
 #endif
 		}
 
-		/// Lance `ligne`, livre sa sortie (stdout + stderr) au fil de l'eau a `lire`.
-		/// `lire` rend false : le processus est termine. Rend false si le lancement
-		/// lui-meme echoue ; `code` = le code de sortie.
+		/**
+		 * @brief Lance une ligne de commande et livre sa sortie (stdout et stderr) au fil de l'eau.
+		 * @param ligne la ligne de commande complète.
+		 * @param lire reçoit chaque morceau de sortie ; s'il rend false, le processus est arrêté.
+		 * @param code reçoit le code de sortie du processus (-1 au départ).
+		 * @param coupe reçoit true si lire a demandé l'arrêt.
+		 * @return false si le lancement lui-même échoue.
+		 */
 		inline bool LancerEnFlux(const NkString &ligne, const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> &lire,
 								 nkentseu::int32 &code, bool &coupe) {
 			code = -1;
@@ -199,8 +248,13 @@ namespace nkentseu::converse {
 #endif
 		}
 
-		/// (11/12/2026, connexion-ia-3) L'appelant a-t-il pose son propre « Content-Type » (formulaire OAuth) ? Alors le
-		/// JSON par defaut n'est PAS ajoute : deux Content-Type, et le serveur lit le premier.
+		/**
+		 * @brief Dit si l'appelant a posé son propre en-tête « Content-Type » (un formulaire OAuth, par exemple).
+		 * Dans ce cas le « application/json » par défaut n'est pas ajouté : avec deux Content-Type, le serveur lit le
+		 * premier.
+		 * @param rq la requête.
+		 * @return true si un Content-Type est déjà présent (sans tenir compte de la casse).
+		 */
 		inline bool AUnType(const NkRequeteHttpIA &rq) {
 			for (nkentseu::usize i = 0; i < rq.entetes.Size(); ++i) {
 				NkString c = rq.entetes[i].cle;
@@ -211,7 +265,12 @@ namespace nkentseu::converse {
 			return false;
 		}
 
-		/// Le chemin NKNetwork (http, ou https quand TLS est compile).
+		/**
+		 * @brief Envoie la requête par NKNetwork (http, ou https quand TLS est compilé).
+		 * @param rq la requête.
+		 * @param res reçoit le résultat.
+		 * @param flux le lecteur du flux, ou nul pour une réponse entière.
+		 */
 		inline void ParNKNetwork(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux) {
 			nkentseu::net::NkHTTPClient http;
 			nkentseu::net::NkHTTPClient::Config cfg;
@@ -242,7 +301,13 @@ namespace nkentseu::converse {
 			res.annule = rep.error == "flux arrete par l'appelant";
 		}
 
-		/// Le chemin curl : en-tetes et corps dans des FICHIERS (voir l'en-tete).
+		/**
+		 * @brief Envoie la requête par curl, en-têtes et corps passés par des fichiers temporaires.
+		 * La clé n'apparaît donc jamais sur la ligne de commande.
+		 * @param rq la requête.
+		 * @param res reçoit le résultat (viaCurl à true).
+		 * @param flux le lecteur du flux, ou nul pour une réponse entière.
+		 */
 		inline void ParCurl(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux) {
 			res.viaCurl = true;
 			const NkString fEntetes = FichierTemporaire("entetes.txt");
@@ -346,7 +411,15 @@ namespace nkentseu::converse {
 
 	} // namespace transportdetail
 
-	/// LA requete. https sans TLS compile -> curl, en le disant (`viaCurl`).
+	/**
+	 * @brief Envoie une requête HTTP à un fournisseur, en flux si un lecteur est donné.
+	 * Le chemin NKNetwork passe d'abord ; une adresse https sans TLS compilé passe ensuite par curl, et le résultat
+	 * le dit.
+	 * @param rq la requête.
+	 * @param res remis à zéro, puis reçoit le résultat.
+	 * @param flux le lecteur du flux, ou nul pour attendre la réponse entière.
+	 * @return true si un serveur a répondu (un statut quelconque, même une erreur HTTP).
+	 */
 	inline bool NkHttpIA(const NkRequeteHttpIA &rq, NkResultatHttpIA &res, const NkFluxHttpIA *flux = nullptr) {
 		res = NkResultatHttpIA();
 		const bool https = transportdetail::CommencePar(rq.url, "https://");

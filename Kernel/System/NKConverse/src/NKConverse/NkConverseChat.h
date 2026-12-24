@@ -10,25 +10,49 @@
 // du document : ce fichier etait deja neutre, il ne le savait pas.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseChat.h
+ * @brief La conversation libre (tours, invite, transcription) et le document de spécification « nkuispec 1 ».
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverse.h"
 
 namespace nkentseu::converse {
 
 
 	// ── UN TOUR DE PAROLE ───────────────────────────────────────────────────
+	/**
+	 * @brief Qui parle dans un tour : l'humain (Moi) ou le dorsal (IA).
+	 * @ingroup ConverseModule
+	 */
 	enum class NkQui : nkentseu::uint8 {
 		Moi = 0,  ///< l'humain
 		IA,		  ///< le dorsal, quel qu'il soit
 		Count
 	};
 
+	/**
+	 * @brief Le mot qui écrit l'orateur dans les fichiers : « moi » ou « ia ».
+	 * @param q l'orateur.
+	 * @return « moi » pour Moi, « ia » sinon.
+	 */
 	inline const char *NkQuiNom(NkQui q) {
 		return q == NkQui::Moi ? "moi" : "ia";
 	}
+	/**
+	 * @brief Relit un orateur écrit par NkQuiNom.
+	 * @param s le mot lu (peut être nul).
+	 * @return IA si le texte commence par « ia », Moi sinon.
+	 */
 	inline NkQui NkQuiParse(const char *s) {
 		return (s && s[0] == 'i' && s[1] == 'a') ? NkQui::IA : NkQui::Moi;
 	}
 
+	/**
+	 * @brief Un tour de parole : qui parle et ce qu'il dit.
+	 * @ingroup ConverseModule
+	 */
 	struct NkConverseTour {
 			NkQui qui = NkQui::Moi;
 			NkString texte;
@@ -40,6 +64,13 @@ namespace nkentseu::converse {
 	// est celui du moindre appareil : le format reste lisible a l'oeil et
 	// l'aller-retour est EXACT — la sonde le prouve sur un texte qui contient
 	// les deux caracteres pieges.
+	/**
+	 * @brief Écrit un texte sur une seule ligne : « \ » devient « \\ », un saut de ligne devient « \n », un CR seul
+	 *        disparaît.
+	 * L'aller-retour avec NkDesechapper est exact.
+	 * @param in le texte d'origine.
+	 * @param out reçoit le texte échappé, à la suite de son contenu.
+	 */
 	inline void NkEchapper(const NkString &in, NkString &out) {
 		const char *p = in.Data() ? in.Data() : "";
 		for (; *p; ++p) {
@@ -53,6 +84,12 @@ namespace nkentseu::converse {
 				out.Append(*p);
 		}
 	}
+	/**
+	 * @brief Rend le texte d'origine d'une ligne écrite par NkEchapper.
+	 * @param p la ligne échappée (peut être nulle).
+	 * @param out reçoit le texte, à la suite de son contenu.
+	 * @note Un antislash final est rendu tel quel.
+	 */
 	inline void NkDesechapper(const char *p, NkString &out) {
 		for (; p && *p; ++p) {
 			if (*p != '\\') {
@@ -80,26 +117,53 @@ namespace nkentseu::converse {
 	//     c'est la seule facon de rendre VRAI par construction « discuter ne
 	//     dessine pas ». Une conversation qui aurait acces au document
 	//     finirait, un jour, par le modifier « juste un peu ».
+	/**
+	 * @brief Une conversation libre avec un dorsal, pour définir une interface avant de la dessiner.
+	 * Elle ne prend aucun document en paramètre : discuter ne dessine pas, par construction.
+	 * @ingroup ConverseModule
+	 * @note Exemple compilé : Docs/exemples/System/NKConverse/conversation.cpp.
+	 */
 	class NkConverseConversation {
 		public:
-			/// Le sujet, pose une fois : de quoi on parle. Il entre dans l'invite
-			/// a chaque tour (le dorsal n'a pas de memoire garantie).
+			/**
+			 * @brief Le sujet, posé une fois : de quoi on parle. Il entre dans l'invite à chaque tour (le dorsal n'a
+			 *        pas de mémoire garantie).
+			 */
 			NkString sujet;
 
+			/**
+			 * @brief Les tours de la conversation, dans l'ordre.
+			 * @return une référence vers la liste des tours.
+			 */
 			const nkentseu::NkVector<NkConverseTour> &Tours() const {
 				return mTours;
 			}
+			/**
+			 * @brief Le nombre de tours.
+			 * @return le nombre de tours.
+			 */
 			nkentseu::uint32 Count() const {
 				return (nkentseu::uint32)mTours.Size();
 			}
+			/**
+			 * @brief Dit si la conversation n'a aucun tour.
+			 * @return true si elle est vide.
+			 */
 			bool Vide() const {
 				return mTours.Size() == 0;
 			}
+			/**
+			 * @brief Retire tous les tours (le sujet reste).
+			 */
 			void Effacer() {
 				mTours.Clear();
 			}
-			/// Poser un tour a la main — ce qui permet de REJOUER une conversation
-			/// enregistree, et a la sonde d'exercer la chaine sans dorsal.
+			/**
+			 * @brief Pose un tour à la main, sans dorsal : pour rejouer une conversation enregistrée, ou pour un
+			 *        banc.
+			 * @param qui l'orateur.
+			 * @param texte le texte du tour (vide si nul).
+			 */
 			void Ajouter(NkQui qui, const char *texte) {
 				NkConverseTour t;
 				t.qui = qui;
@@ -107,13 +171,16 @@ namespace nkentseu::converse {
 				mTours.PushBack(t);
 			}
 
-			/// ENVOYER. Ajoute le tour humain, demande au dorsal, ajoute le tour
-			/// IA. Rend faux avec `erreur` remplie si le dorsal refuse.
-			///
-			/// ⚠️ SUR REFUS, LE TOUR HUMAIN RESTE ET AUCUN TOUR IA N'EST AJOUTE.
-			///    Retirer ce que l'utilisateur vient de taper parce que le modele
-			///    n'a pas repondu lui ferait perdre sa phrase — et un tour IA vide
-			///    ferait croire que la machine a repondu « rien ».
+			/**
+			 * @brief Envoie un tour humain : l'ajoute, demande au dorsal, puis ajoute sa réponse comme tour IA.
+			 * @param dorsal le dorsal à appeler.
+			 * @param texte ce que l'humain a tapé.
+			 * @param erreur vidé, puis reçoit la raison d'un échec.
+			 * @return false si le texte est vide, s'il n'y a pas de dorsal ou si le dorsal refuse.
+			 * @note Sur un refus du dorsal, le tour humain reste et aucun tour IA n'est ajouté : l'utilisateur ne
+			 *       perd pas sa phrase.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseConversation.md.
+			 */
 			bool Envoyer(NkIConverseBackend *dorsal, const char *texte, NkString &erreur) {
 				erreur = NkString("");
 				if (!texte || !*texte) {
@@ -138,9 +205,11 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// La transcription lisible — celle qu'on colle dans la specification
-			/// et celle que le panneau affiche. Une seule fonction : deux
-			/// transcriptions auraient diverge des le premier champ ajoute.
+			/**
+			 * @brief La transcription lisible, une ligne par tour (« moi> ... », « ia> ... »), pour le panneau et la
+			 *        spécification.
+			 * @param out reçoit la transcription, à la suite de son contenu.
+			 */
 			void Transcrire(NkString &out) const {
 				for (nkentseu::uint32 i = 0; i < (nkentseu::uint32)mTours.Size(); ++i) {
 					out.Append(NkQuiNom(mTours[i].qui));
@@ -150,15 +219,13 @@ namespace nkentseu::converse {
 				}
 			}
 
-			/// L'INVITE DE CONVERSATION. Publique parce que la sonde veut pouvoir
-			/// la LIRE : une invite qu'on ne peut pas inspecter est une invite
-			/// qu'on croit sur parole.
-			///
-			/// ⚠️ ELLE NE DEMANDE PAS DE DOCUMENT, ET C'EST TOUT L'INTERET. Elle
-			///    demande de POSER DES QUESTIONS et de resumer des besoins. C'est
-			///    la difference entre `DesignAI::BuildPrompt` (qui exige un
-			///    `nkuidoc` et rejette tout le reste) et celle-ci : ici, du texte
-			///    libre est la bonne reponse.
+			/**
+			 * @brief L'invite de conversation : poser des questions et résumer les besoins, sans produire de
+			 *        document.
+			 * Publique pour que les bancs puissent la lire.
+			 * @param out reçoit l'invite (son contenu précédent est remplacé).
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseConversation.md.
+			 */
 			void BatirInvite(NkString &out) const {
 				out = NkString("Tu aides a DEFINIR une interface avant de la dessiner.\n");
 				out.Append("Tu ne produis AUCUN document, AUCUN code, AUCUNE maquette a ce stade.\n");
@@ -191,25 +258,43 @@ namespace nkentseu::converse {
 	//      exigence = <une par ligne>
 	//      tour moi = <echappe>
 	//      tour ia  = <echappe>
+	/**
+	 * @brief Le document de spécification (format « nkuispec 1 ») : un nom, un titre, des exigences et les tours
+	 *        d'origine.
+	 * Même patron que « nkuidoc 1 » : une ligne d'en-tête, puis des lignes « clé = valeur ».
+	 * @ingroup ConverseModule
+	 * @note Exemple compilé : Docs/exemples/System/NKConverse/conversation.cpp (tirer, affiner, écrire, relire).
+	 */
 	struct NkSpecification {
 			NkString nom;   ///< l'identite. VIDE = pas de specification.
 			NkString titre; ///< lisible, pour l'affichage
 			nkentseu::NkVector<NkString> exigences;
 			nkentseu::NkVector<NkConverseTour> tours; ///< la tracabilite : d'ou viennent les exigences
 
+			/**
+			 * @brief Dit si la spécification est vide (pas de nom).
+			 * @return true si le nom est vide.
+			 */
 			bool Vide() const {
 				return nom.Length() == 0;
 			}
+			/**
+			 * @brief Le nombre d'exigences.
+			 * @return le nombre d'exigences.
+			 */
 			nkentseu::uint32 CountExigences() const {
 				return (nkentseu::uint32)exigences.Size();
 			}
 
 			// ── FABRIQUER, SANS AUCUN MODELE ────────────────────────────────
-			/// Les exigences sont ce que L'HUMAIN a dit vouloir, tour par tour.
-			/// Aucune invention : on ne recopie pas les reponses du dorsal dans
-			/// les exigences, parce qu'une exigence est une DEMANDE, pas une
-			/// suggestion. Les reponses restent dans `tours`, qui est la
-			/// tracabilite.
+			/**
+			 * @brief Fabrique une spécification sans modèle : chaque tour humain non vide devient une exigence.
+			 * Les réponses du dorsal ne deviennent pas des exigences ; elles restent dans les tours, pour la
+			 * traçabilité.
+			 * @param c la conversation.
+			 * @param nomSpec le nom de la spécification (vide si nul).
+			 * @param out reçoit la spécification (son contenu précédent est remplacé).
+			 */
 			static void DepuisConversation(const NkConverseConversation &c, const char *nomSpec,
 										   NkSpecification &out) {
 				out = NkSpecification();
@@ -224,15 +309,17 @@ namespace nkentseu::converse {
 			}
 
 			// ── AFFINER AVEC UN DORSAL — et n'ecraser QUE si ca reussit ──────
-			/// Demande au dorsal de reformuler l'echange en exigences numerotees.
-			/// Rend vrai seulement si AU MOINS UNE exigence a ete lue dans sa
-			/// reponse ; sinon `pourquoi` nomme le refus et `spec` N'EST PAS
-			/// TOUCHEE.
-			///
-			/// ⚠️ POURQUOI « au moins une » ET PAS « la reponse est non vide » :
-			///    un modele qui repond « Bien sur ! Voici : » sans liste rendrait
-			///    une reponse non vide et une specification VIDE. Le critere porte
-			///    donc sur ce qu'on a su LIRE, pas sur ce qu'on a recu.
+			/**
+			 * @brief Demande au dorsal de reformuler l'échange en exigences, une par ligne.
+			 * @param c la conversation.
+			 * @param dorsal le dorsal à appeler.
+			 * @param spec reçoit les exigences lues ; elle n'est pas touchée en cas d'échec.
+			 * @param pourquoi vidé, puis reçoit la raison d'un échec.
+			 * @return true seulement si au moins une exigence a été lue dans la réponse.
+			 * @note Le critère porte sur ce qu'on a su lire, pas sur une réponse non vide : « Bien sûr ! Voici : »
+			 *       sans liste échoue.
+			 * @note Explication longue : Docs/reference/fr/NKConverse/NkSpecification.md.
+			 */
 			static bool Affiner(const NkConverseConversation &c, NkIConverseBackend *dorsal,
 								NkSpecification &spec, NkString &pourquoi) {
 				pourquoi = NkString("");
@@ -269,8 +356,11 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// Les lignes qui commencent par `-`, `*` ou un chiffre suivi de `.`
-			/// ou `)`. Publique : la sonde veut l'exercer sans dorsal.
+			/**
+			 * @brief Relève les lignes qui commencent par « - », « * » ou un nombre suivi de « . » ou « ) ».
+			 * @param texte le texte à lire.
+			 * @param out vidé, puis reçoit le contenu de chaque ligne retenue.
+			 */
 			static void LireExigences(const char *texte, nkentseu::NkVector<NkString> &out) {
 				out.Clear();
 				const char *l = texte;
@@ -308,6 +398,10 @@ namespace nkentseu::converse {
 			}
 
 			// ── ECRIRE ET RELIRE ────────────────────────────────────────────
+			/**
+			 * @brief Écrit la spécification au format « nkuispec 1 » (exigences et tours échappés sur une ligne).
+			 * @param out reçoit le texte du fichier (son contenu précédent est remplacé).
+			 */
 			void Ecrire(NkString &out) const {
 				out = NkString("nkuispec 1\n");
 				out.Append("nom = ");
@@ -329,6 +423,11 @@ namespace nkentseu::converse {
 				}
 			}
 
+			/**
+			 * @brief Relit un texte au format « nkuispec 1 » ; la spécification est d'abord remise à vide.
+			 * @param texte le texte du fichier.
+			 * @return true si l'en-tête « nkuispec 1 » a été trouvé ; false pour un autre fichier ou un texte nul.
+			 */
 			bool Lire(const char *texte) {
 				*this = NkSpecification();
 				if (!texte)
@@ -368,10 +467,10 @@ namespace nkentseu::converse {
 				return enTete;
 			}
 
-			/// LE TEXTE QUI PART AU GENERATEUR. Ce n'est PAS le fichier entier :
-			/// la transcription n'a rien a y faire — elle documente d'ou vient
-			/// l'exigence, elle ne la remplace pas, et l'envoyer diluerait la
-			/// demande dans du bavardage.
+			/**
+			 * @brief Le texte envoyé au générateur : le titre et la liste des exigences, sans la transcription.
+			 * @param out reçoit le texte ; vide si la spécification est vide.
+			 */
 			void PourLeGenerateur(NkString &out) const {
 				out = NkString("");
 				if (Vide())
@@ -386,6 +485,12 @@ namespace nkentseu::converse {
 				}
 			}
 
+			/**
+			 * @brief Dit si une chaîne commence par un préfixe.
+			 * @param s la chaîne (peut être nulle).
+			 * @param prefixe le préfixe (peut être nul).
+			 * @return true si s commence par prefixe ; false si l'un des deux est nul.
+			 */
 			static bool Commence(const char *s, const char *prefixe) {
 				if (!s || !prefixe)
 					return false;

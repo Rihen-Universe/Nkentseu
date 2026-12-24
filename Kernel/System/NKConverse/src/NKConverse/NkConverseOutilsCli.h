@@ -25,13 +25,22 @@
 // LE LANCEUR est celui de l'application (NkConverseLanceurApp, NkConverseMcp.h) : sans fenêtre, entrée par tuyau.
 // Contre-épreuve du banc : NK_CONVERSE_MUTATION=outil-sans-geste (le dorsal lance sans accord : le banc rougit).
 // =============================================================================
+
+/**
+ * @file NkConverseOutilsCli.h
+ * @brief Le pont vers les outils officiels en ligne de commande des fournisseurs, lancés après l'accord de l'utilisateur.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverse.h"
 #include "NKConverse/NkConverseMcp.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu::converse {
 
-	/// Un outil officiel. Les drapeaux viennent de la documentation de chaque éditeur (date dans `source`).
+	/**
+	 * @brief Un outil officiel. Les drapeaux viennent de la documentation de chaque éditeur (date dans `source`).
+	 * @ingroup ConverseModule
+	 */
 	struct NkOutilCli {
 			const char *id;			 ///< stable : « claude-code », « codex », « gemini-cli », « grok-build », « copilot-cli »
 			const char *nom;		 ///< ce qui s'affiche (le nom exact de l'outil : mention permise, en texte simple)
@@ -41,6 +50,13 @@ namespace nkentseu::converse {
 			const char *source;		 ///< où ces drapeaux sont écrits, et quand on l'a lu
 	};
 
+	/**
+	 * @brief Les outils officiels en ligne de commande connus : Claude Code, Codex, Gemini CLI, Grok Build et Copilot
+	 *        CLI.
+	 * Pour chacun : identifiant, nom, exécutable, arguments du mode sans tête, geste de connexion et source vérifiée.
+	 * @param n reçoit le nombre d'outils.
+	 * @return un tableau statique de n outils (ne pas libérer).
+	 */
 	inline const NkOutilCli *NkOutilsCli(int32 &n) {
 		static const NkOutilCli k[] = {
 			{"claude-code", "Claude Code (Anthropic)", "claude", "-p --safe-mode --tools \"\" --strict-mcp-config --no-session-persistence --output-format text",
@@ -56,6 +72,11 @@ namespace nkentseu::converse {
 		n = static_cast<int32>(sizeof(k) / sizeof(k[0]));
 		return k;
 	}
+	/**
+	 * @brief Cherche un outil connu par son identifiant (« codex », « gemini-cli »...).
+	 * @param id l'identifiant.
+	 * @return l'outil, ou nullptr s'il est inconnu.
+	 */
 	inline const NkOutilCli *NkOutilCliTrouver(const NkString &id) {
 		int32 n = 0;
 		const NkOutilCli *k = NkOutilsCli(n);
@@ -67,6 +88,10 @@ namespace nkentseu::converse {
 
 	namespace outilsdetail {
 		constexpr int32 kMax = 16;
+		/**
+		 * @brief L'état partagé des outils : ceux que l'utilisateur a accordés, les remplacements des bancs, le
+		 *        compte des lancements.
+		 */
 		struct Etat {
 				NkString accordes[kMax];
 				int32 nAccordes = 0;
@@ -74,11 +99,21 @@ namespace nkentseu::converse {
 				int32 nRemplaces = 0;
 				uint32 lancements = 0; ///< combien de fois un outil a été lancé (le banc le lit)
 		};
+		/**
+		 * @brief L'état unique des outils.
+		 * @return une référence vers l'instance unique.
+		 */
 		inline Etat &E() {
 			static Etat e;
 			return e;
 		}
-		/// L'invite en argument : guillemets, %, retours, et métacaractères neutralisés ; bornée (cmd.exe : 8 191).
+		/**
+		 * @brief Prépare une invite pour la passer en argument : guillemets, %, ^, !, retours et tabulations
+		 *        neutralisés.
+		 * @param invite l'invite.
+		 * @param o vidé, puis reçoit l'argument neutralisé.
+		 * @return false si l'argument dépasse 6 000 caractères (cmd.exe s'arrête à 8 191).
+		 */
 		inline bool ArgumentSur(const NkString &invite, NkString &o) {
 			o.Clear();
 			for (usize i = 0; i < invite.Length(); ++i) {
@@ -96,7 +131,10 @@ namespace nkentseu::converse {
 		}
 	} // namespace outilsdetail
 
-	/// LE GESTE : appelé par l'interface au clic « Utiliser cet outil », jamais ailleurs.
+	/**
+	 * @brief Accorde le droit de lancer un outil ; à appeler au seul clic « Utiliser cet outil » de l'interface.
+	 * @param id l'identifiant de l'outil.
+	 */
 	inline void NkOutilCliAccorder(const NkString &id) {
 		outilsdetail::Etat &e = outilsdetail::E();
 		for (int32 i = 0; i < e.nAccordes; ++i)
@@ -105,6 +143,10 @@ namespace nkentseu::converse {
 		if (e.nAccordes < outilsdetail::kMax)
 			e.accordes[e.nAccordes++] = id;
 	}
+	/**
+	 * @brief Retire l'accord donné à un outil.
+	 * @param id l'identifiant de l'outil.
+	 */
 	inline void NkOutilCliRetirer(const NkString &id) {
 		outilsdetail::Etat &e = outilsdetail::E();
 		for (int32 i = 0; i < e.nAccordes; ++i)
@@ -114,6 +156,11 @@ namespace nkentseu::converse {
 				return;
 			}
 	}
+	/**
+	 * @brief Dit si l'utilisateur a accordé un outil.
+	 * @param id l'identifiant de l'outil.
+	 * @return true si l'outil a été accordé et pas retiré.
+	 */
 	inline bool NkOutilCliAccorde(const NkString &id) {
 		const outilsdetail::Etat &e = outilsdetail::E();
 		for (int32 i = 0; i < e.nAccordes; ++i)
@@ -121,11 +168,18 @@ namespace nkentseu::converse {
 				return true;
 		return false;
 	}
+	/**
+	 * @brief Combien de fois un outil a été lancé depuis le démarrage (les bancs le lisent).
+	 * @return le nombre de lancements.
+	 */
 	inline uint32 NkOutilCliLancements() {
 		return outilsdetail::E().lancements;
 	}
-	/// BANCS SEULEMENT : remplace l'exécutable d'un outil (un FAUX outil ; jamais le vrai dans un banc). `commande` est
-	/// le début de ligne COMPLET, déjà entre guillemets (« "C:/…/NKCode.exe" --faux-outil-cli »).
+	/**
+	 * @brief Bancs seulement : remplace l'exécutable d'un outil par un faux outil (jamais le vrai dans un banc).
+	 * @param id l'identifiant de l'outil.
+	 * @param commande le début de ligne complet, déjà entre guillemets (« "C:/.../NKCode.exe" --faux-outil-cli »).
+	 */
 	inline void NkOutilCliRemplacer(const NkString &id, const NkString &commande) {
 		outilsdetail::Etat &e = outilsdetail::E();
 		for (int32 i = 0; i < e.nRemplaces; ++i)
@@ -140,6 +194,12 @@ namespace nkentseu::converse {
 	}
 
 	namespace outilsdetail {
+		/**
+		 * @brief Le début de la ligne de commande d'un outil : son remplacement de banc s'il existe, sinon son
+		 *        exécutable.
+		 * @param o l'outil.
+		 * @return l'exécutable, entre guillemets.
+		 */
 		inline NkString Executable(const NkOutilCli &o) {
 			const Etat &e = E();
 			for (int32 i = 0; i < e.nRemplaces; ++i)
@@ -147,7 +207,17 @@ namespace nkentseu::converse {
 					return e.remplacesPar[i];
 			return NkString("\"") + o.executable + "\"";
 		}
-		/// Le portail unique : l'accord, puis le lanceur. `pourquoi` dit le refus.
+		/**
+		 * @brief Le seul portail de lancement d'un outil : il vérifie l'accord, puis passe par le lanceur de
+		 *        l'application.
+		 * @param o l'outil.
+		 * @param args les arguments, ajoutés après l'exécutable.
+		 * @param entree le texte envoyé sur l'entrée standard de l'outil.
+		 * @param sortie reçoit la sortie de l'outil.
+		 * @param code reçoit le code de sortie.
+		 * @param pourquoi reçoit la raison d'un refus (outil non accordé, aucun lanceur).
+		 * @return true si l'outil a été lancé.
+		 */
 		inline bool Lancer(const NkOutilCli &o, const NkString &args, const NkString &entree, NkString &sortie, int32 &code, NkString &pourquoi) {
 			const char *mut = env::GetEnvVar("NK_CONVERSE_MUTATION");
 			const bool sansGeste = mut && NkString(mut) == "outil-sans-geste"; // CONTRE-EPREUVE : l'accord ignoré
@@ -170,8 +240,14 @@ namespace nkentseu::converse {
 		}
 	} // namespace outilsdetail
 
-	/// Service du kit (NkAiConnexionServices::outilVerifier) : APRÈS le geste, l'outil répond-il à « --version » ?
-	/// Ne lit aucun fichier de l'outil : sa connexion se vérifie au premier message (son propre refus s'affiche).
+	/**
+	 * @brief Après l'accord, vérifie qu'un outil répond à « --version » (service outilVerifier du kit).
+	 * Aucun fichier de l'outil n'est lu : sa connexion se vérifie au premier message, où son propre refus s'affiche.
+	 * @param id l'identifiant de l'outil.
+	 * @param version reçoit la version annoncée.
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return true si l'outil s'est lancé et a rendu 0.
+	 */
 	inline bool NkOutilCliVerifier(const NkString &id, NkString &version, NkString &pourquoi) {
 		const NkOutilCli *o = NkOutilCliTrouver(id);
 		if (!o) {
@@ -191,7 +267,10 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// LE DORSAL : une conversation passe par l'outil choisi, avec SA connexion.
+	/**
+	 * @brief LE DORSAL : une conversation passe par l'outil choisi, avec SA connexion.
+	 * @ingroup ConverseModule
+	 */
 	class NkConverseBackendOutilCli final : public NkIConverseBackend {
 		public:
 			NkString id; ///< l'outil (NkOutilsCli)

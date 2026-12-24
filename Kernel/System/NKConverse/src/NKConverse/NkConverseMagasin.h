@@ -32,6 +32,12 @@
 // Banc : tests/test_magasin.cpp. Contre-épreuves (NK_IA_MAGASIN_MUTATION) : sha-faux, sans-blobs, taille-ignoree,
 // priorite-ignoree, dernier-gagne, sans-plus ; chacune doit rougir le banc.
 // =============================================================================
+
+/**
+ * @file NkConverseMagasin.h
+ * @brief Le magasin de modèles connu de toutes nos applications : dossiers, manifestes, modèle par défaut, service.txt.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseEmpreinte.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -55,6 +61,11 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LES DOSSIERS DU MAGASIN
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief D'où vient un dossier du magasin de modèles : l'utilisateur (on y écrit), un dossier en plus, le kit
+	 *        portable ou Ollama (lecture seule).
+	 * @ingroup ConverseModule
+	 */
 	enum class NkIaSourceMagasin : uint8 {
 		NK_UTILISATEUR = 0, ///< le magasin de l'utilisateur (on y écrit)
 		NK_PLUS,			///< un dossier en plus : partagé, réseau (lecture)
@@ -62,6 +73,11 @@ namespace nkentseu::converse {
 		NK_OLLAMA			///< le magasin d'Ollama (lecture seule, ses manifestes JSON)
 	};
 
+	/**
+	 * @brief Le nom lisible d'une source du magasin.
+	 * @param s la source.
+	 * @return « utilisateur », « partagé », « portable », « ollama », ou « ? ».
+	 */
 	inline const char *NkIaSourceMagasinNom(NkIaSourceMagasin s) {
 		switch (s) {
 			case NkIaSourceMagasin::NK_UTILISATEUR: return "utilisateur";
@@ -72,6 +88,10 @@ namespace nkentseu::converse {
 		return "?";
 	}
 
+	/**
+	 * @brief Un dossier du magasin : son chemin, sa source, et s'il existe sur le disque.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaDossierMagasin {
 			NkString chemin;
 			NkIaSourceMagasin source = NkIaSourceMagasin::NK_UTILISATEUR;
@@ -79,17 +99,37 @@ namespace nkentseu::converse {
 	};
 
 	namespace magasindetail {
+		/**
+		 * @brief La valeur d'une variable d'environnement.
+		 * @param nom le nom de la variable.
+		 * @return sa valeur, ou une chaîne vide si elle est absente ou vide.
+		 */
 		inline NkString Env(const char *nom) {
 			const char *v = env::GetEnvVar(nom);
 			return (v && *v) ? NkString(v) : NkString();
 		}
+		/**
+		 * @brief Dit si une contre-épreuve du magasin est demandée (NK_IA_MAGASIN_MUTATION).
+		 * @param nom le nom de la contre-épreuve.
+		 * @return true si la variable vaut ce nom.
+		 */
 		inline bool Mutation(const char *nom) {
 			const char *v = env::GetEnvVar("NK_IA_MAGASIN_MUTATION");
 			return v && NkString(v) == nom;
 		}
+		/**
+		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
+		 * @param c le caractère.
+		 * @return true pour un blanc.
+		 */
 		inline bool Blanc(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
+		/**
+		 * @brief Retire les blancs au début et à la fin d'un texte.
+		 * @param s le texte.
+		 * @return le texte rogné.
+		 */
 		inline NkString Rogner(const NkString &s) {
 			const char *p = s.CStr();
 			usize n = static_cast<usize>(s.Length());
@@ -100,10 +140,20 @@ namespace nkentseu::converse {
 				--n;
 			return s.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
+		/**
+		 * @brief Joint un chemin et un nom (NkPath).
+		 * @param a le chemin.
+		 * @param b le nom à ajouter.
+		 * @return le chemin joint.
+		 */
 		inline NkString Joindre(const NkString &a, const char *b) {
 			return (NkPath(a.CStr()) / b).ToString();
 		}
-		/// Pour comparer deux chemins : `/`, sans `/` final, minuscules (Windows ne distingue pas la casse).
+		/**
+		 * @brief La forme d'un chemin qui sert à comparer : « / » partout, sans « / » final, en minuscules.
+		 * @param chemin le chemin.
+		 * @return la clé de comparaison (Windows ne distingue pas la casse).
+		 */
 		inline NkString Cle(const NkString &chemin) {
 			NkString o;
 			const char *p = chemin.CStr();
@@ -117,6 +167,11 @@ namespace nkentseu::converse {
 				o.PopBack();
 			return o;
 		}
+		/**
+		 * @brief Le dernier élément d'un chemin, sans les séparateurs de fin.
+		 * @param chemin le chemin.
+		 * @return le dernier élément.
+		 */
 		inline NkString DernierMorceau(const NkString &chemin) {
 			const char *p = chemin.CStr();
 			usize n = static_cast<usize>(chemin.Length());
@@ -127,6 +182,12 @@ namespace nkentseu::converse {
 				--d;
 			return chemin.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
+		/**
+		 * @brief Lit un entier décimal, éventuellement négatif, sans aucun autre caractère.
+		 * @param s le texte.
+		 * @param v reçoit la valeur.
+		 * @return false si le texte est vide ou contient autre chose que des chiffres.
+		 */
 		inline bool LireEntier(const NkString &s, int64 &v) {
 			const char *p = s.CStr();
 			if (!*p)
@@ -145,6 +206,11 @@ namespace nkentseu::converse {
 			v = moins ? -r : r;
 			return true;
 		}
+		/**
+		 * @brief Écrit un entier signé en décimal.
+		 * @param v la valeur.
+		 * @return le texte décimal de v.
+		 */
 		inline NkString Entier(int64 v) {
 			char t[24];
 			int32 i = 23;
@@ -159,7 +225,11 @@ namespace nkentseu::converse {
 				t[--i] = '-';
 			return NkString(t + i);
 		}
-		/// Un nom ou une étiquette : [a-z0-9._-], non vide, sans `..`.
+		/**
+		 * @brief Dit si un nom ou une étiquette est sûr : non vide, fait de [a-z0-9._-], sans « .. ».
+		 * @param s le nom.
+		 * @return true s'il est sûr.
+		 */
 		inline bool NomSur(const NkString &s) {
 			const char *p = s.CStr();
 			if (!*p || s.Contains(".."))
@@ -171,7 +241,11 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
-		/// Les lignes d'un texte, rognées, sans les vides ni les commentaires `#`.
+		/**
+		 * @brief Les lignes d'un texte, rognées, sans les lignes vides ni les commentaires « # ».
+		 * @param t le texte.
+		 * @param out vidé, puis reçoit les lignes.
+		 */
 		inline void Lignes(const NkString &t, NkVector<NkString> &out) {
 			out.Clear();
 			NkString cur;
@@ -190,6 +264,12 @@ namespace nkentseu::converse {
 				}
 			}
 		}
+		/**
+		 * @brief Ajoute un dossier à la liste, sauf s'il y est déjà (même chemin, comparé par Cle).
+		 * @param out la liste des dossiers.
+		 * @param chemin le chemin du dossier (ignoré s'il est vide).
+		 * @param s sa source.
+		 */
 		inline void Ajouter(NkVector<NkIaDossierMagasin> &out, const NkString &chemin, NkIaSourceMagasin s) {
 			const NkString c = Rogner(chemin);
 			if (c.Empty())
@@ -206,7 +286,10 @@ namespace nkentseu::converse {
 		}
 	} // namespace magasindetail
 
-	/// Le magasin de l'utilisateur, le seul où l'on écrit.
+	/**
+	 * @brief Le magasin de l'utilisateur, le seul où l'on écrit : NK_IA_MODELES, sinon ~/.nkentseu/modeles.
+	 * @return le chemin du dossier (il peut ne pas exister).
+	 */
 	inline NkString NkIaMagasinUtilisateur() {
 		const NkString e = magasindetail::Env("NK_IA_MODELES");
 		if (!e.Empty())
@@ -214,7 +297,10 @@ namespace nkentseu::converse {
 		return (NkDirectory::GetHomeDirectory() / ".nkentseu" / "modeles").ToString();
 	}
 
-	/// Le magasin d'Ollama (lecture seule).
+	/**
+	 * @brief Le magasin d'Ollama, lu seulement : OLLAMA_MODELS, sinon ~/.ollama/models.
+	 * @return le chemin du dossier.
+	 */
 	inline NkString NkIaMagasinOllama() {
 		const NkString e = magasindetail::Env("OLLAMA_MODELS");
 		if (!e.Empty())
@@ -222,7 +308,12 @@ namespace nkentseu::converse {
 		return (NkDirectory::GetHomeDirectory() / ".ollama" / "models").ToString();
 	}
 
-	/// TOUS les dossiers, dans l'ordre de recherche, sans doublon (même chemin écrit deux fois = une fois).
+	/**
+	 * @brief Tous les dossiers du magasin, dans l'ordre de recherche et sans doublon.
+	 * L'utilisateur ; les dossiers en plus (NK_IA_MODELES_PLUS séparés par « ; », puis dossiers.txt du magasin de
+	 * l'utilisateur) ; « modeles » à côté de l'exécutable ; Ollama.
+	 * @param out vidé, puis reçoit les dossiers.
+	 */
 	inline void NkIaMagasinDossiers(NkVector<NkIaDossierMagasin> &out) {
 		using namespace magasindetail;
 		out.Clear();
@@ -251,6 +342,11 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE MANIFESTE
 	// ═══════════════════════════════════════════════════════════════════════
+	/**
+	 * @brief Un fichier d'un modèle : son rôle (poids, adaptateur, vision, licence...), son empreinte, sa taille et
+	 *        où il a été trouvé.
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaFichierModele {
 			NkString role;		///< « poids », « adaptateur », « vision », « licence »...
 			NkString empreinte; ///< 64 chiffres hexadécimaux (SHA-256), vide = non calculée
@@ -260,6 +356,11 @@ namespace nkentseu::converse {
 			bool present = false;
 	};
 
+	/**
+	 * @brief Un modèle du magasin, tel que le décrit son manifeste, complété par la recherche (complet, motif,
+	 *        dossier).
+	 * @ingroup ConverseModule
+	 */
 	struct NkIaModele {
 			NkString nom;
 			NkString etiquette = NkString("latest");
@@ -280,9 +381,18 @@ namespace nkentseu::converse {
 			bool complet = false;
 			NkString motif; ///< pourquoi il est incomplet
 
+			/**
+			 * @brief Le nom complet du modèle : « nom:étiquette ».
+			 * @return le nom complet.
+			 */
 			NkString NomComplet() const {
 				return nom + ":" + etiquette;
 			}
+			/**
+			 * @brief Le fichier du modèle qui a un rôle donné.
+			 * @param role le rôle cherché (« poids », « adaptateur »...).
+			 * @return le fichier, ou nullptr s'il n'y en a pas.
+			 */
 			const NkIaFichierModele *Fichier(const char *role) const {
 				for (usize i = 0; i < fichiers.Size(); ++i)
 					if (fichiers[i].role == role)
@@ -291,7 +401,13 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// « ilyana » -> (ilyana, latest) ; « ilyana:bolt-e4b » -> (ilyana, bolt-e4b). Minuscules.
+	/**
+	 * @brief Coupe un nom de modèle en nom et étiquette, en minuscules : « ilyana » donne (ilyana, latest).
+	 * @param s le nom demandé (peut être nul).
+	 * @param nom reçoit le nom.
+	 * @param etiquette reçoit l'étiquette (« latest » s'il n'y en a pas).
+	 * @note Un « : » suivi d'un « / » (un chemin Windows) n'est pas une étiquette.
+	 */
 	inline void NkIaNomEtiquette(const char *s, NkString &nom, NkString &etiquette) {
 		NkString t;
 		for (const char *p = s ? s : ""; *p; ++p) {
@@ -314,7 +430,13 @@ namespace nkentseu::converse {
 			etiquette = NkString("latest");
 	}
 
-	/// Lit un manifeste (le texte). Faux, avec l'erreur, s'il manque le nom ou si une ligne `fichier` est fausse.
+	/**
+	 * @brief Lit le texte d'un manifeste de modèle (lignes « clé = valeur »).
+	 * @param texte le texte du manifeste.
+	 * @param m reçoit le modèle (son contenu précédent est remplacé).
+	 * @param erreur vidé, puis reçoit la raison d'un refus.
+	 * @return false s'il manque le nom ou si une ligne « fichier » est fausse.
+	 */
 	inline bool NkIaLireManifeste(const NkString &texte, NkIaModele &m, NkString &erreur) {
 		using namespace magasindetail;
 		m = NkIaModele();
@@ -383,7 +505,11 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// Écrit un manifeste (le texte).
+	/**
+	 * @brief Écrit le texte du manifeste d'un modèle ; les champs vides ne sont pas écrits.
+	 * @param m le modèle.
+	 * @return le texte du manifeste.
+	 */
 	inline NkString NkIaEcrireManifeste(const NkIaModele &m) {
 		using namespace magasindetail;
 		NkString t("# Manifeste de modèle Nkentseu, version 1 (NkConverseMagasin.h)\n");
@@ -422,6 +548,13 @@ namespace nkentseu::converse {
 	//  LA RECHERCHE
 	// ═══════════════════════════════════════════════════════════════════════
 	namespace magasindetail {
+		/**
+		 * @brief Cherche un modèle de même nom et même étiquette dans une liste.
+		 * @param ms la liste.
+		 * @param m le modèle.
+		 * @param ou reçoit son rang s'il y est.
+		 * @return true s'il y est déjà.
+		 */
 		inline bool Deja(const NkVector<NkIaModele> &ms, const NkIaModele &m, usize &ou) {
 			for (usize i = 0; i < ms.Size(); ++i)
 				if (ms[i].nom == m.nom && ms[i].etiquette == m.etiquette) {
@@ -430,7 +563,12 @@ namespace nkentseu::converse {
 				}
 			return false;
 		}
-		/// Range un modèle trouvé : le premier gagne (contre-épreuve dernier-gagne : le dernier remplace).
+		/**
+		 * @brief Range un modèle trouvé : s'il y est déjà, le premier trouvé gagne.
+		 * @param ms la liste des modèles.
+		 * @param m le modèle trouvé.
+		 * @note NK_IA_MAGASIN_MUTATION=dernier-gagne inverse la règle : c'est la contre-épreuve des bancs.
+		 */
 		inline void Ranger(NkVector<NkIaModele> &ms, const NkIaModele &m) {
 			usize ou = 0;
 			if (!Deja(ms, m, ou))
@@ -438,6 +576,11 @@ namespace nkentseu::converse {
 			else if (Mutation("dernier-gagne"))
 				ms[ou] = m;
 		}
+		/**
+		 * @brief Lit les manifestes d'un dossier du magasin (manifestes/<nom>/<étiquette>) et range les modèles.
+		 * @param d le dossier du magasin.
+		 * @param ms reçoit les modèles, à la suite.
+		 */
 		inline void LireNosManifestes(const NkIaDossierMagasin &d, NkVector<NkIaModele> &ms) {
 			const NkString racine = Joindre(d.chemin, "manifestes");
 			if (!NkDirectory::Exists(racine.CStr()))
@@ -459,6 +602,11 @@ namespace nkentseu::converse {
 				}
 			}
 		}
+		/**
+		 * @brief Traduit un type de couche d'Ollama en rôle de fichier.
+		 * @param type le type MIME de la couche.
+		 * @return « poids », « vision », « adaptateur », « licence », ou nullptr pour un autre type.
+		 */
 		inline const char *RoleOllama(const NkString &type) {
 			if (type == "application/vnd.ollama.image.model")
 				return "poids";
@@ -470,7 +618,12 @@ namespace nkentseu::converse {
 				return "licence";
 			return nullptr;
 		}
-		/// Les manifestes JSON d'Ollama : manifests/<hôte>/<espace>/<modèle>/<étiquette>. Lus, jamais écrits.
+		/**
+		 * @brief Lit les manifestes JSON d'Ollama (manifests/<hôte>/<espace>/<modèle>/<étiquette>), sans jamais les
+		 *        écrire.
+		 * @param d le dossier du magasin d'Ollama.
+		 * @param ms reçoit les modèles, à la suite.
+		 */
 		inline void LireOllama(const NkIaDossierMagasin &d, NkVector<NkIaModele> &ms) {
 			const NkString racine = Joindre(d.chemin, "manifests");
 			if (!NkDirectory::Exists(racine.CStr()))
@@ -525,7 +678,12 @@ namespace nkentseu::converse {
 				}
 			}
 		}
-		/// Où est ce fichier ? D'abord dans les blobs de TOUS les magasins (par empreinte), puis au chemin déclaré.
+		/**
+		 * @brief Trouve un fichier de modèle : d'abord dans les blobs de tous les magasins (par empreinte), puis au
+		 *        chemin déclaré.
+		 * @param f le fichier ; resolu et present sont remplis.
+		 * @param ds les dossiers du magasin.
+		 */
 		inline void Resoudre(NkIaFichierModele &f, const NkVector<NkIaDossierMagasin> &ds) {
 			f.resolu = NkString();
 			f.present = false;
@@ -547,7 +705,12 @@ namespace nkentseu::converse {
 		}
 	} // namespace magasindetail
 
-	/// Dit si ce modèle est utilisable : tous ses fichiers présents, à la bonne taille ; un adaptateur a sa base.
+	/**
+	 * @brief Dit si chaque modèle est utilisable : tous ses fichiers présents, à la bonne taille, et la base d'un
+	 *        adaptateur trouvée.
+	 * @param ms les modèles ; complet et motif sont remplis.
+	 * @param ds les dossiers du magasin.
+	 */
 	inline void NkIaResoudreModeles(NkVector<NkIaModele> &ms, const NkVector<NkIaDossierMagasin> &ds) {
 		using namespace magasindetail;
 		for (usize i = 0; i < ms.Size(); ++i) {
@@ -582,7 +745,11 @@ namespace nkentseu::converse {
 		}
 	}
 
-	/// TOUS les modèles trouvés, dans l'ordre des dossiers (le premier `nom:etiquette` gagne), résolus.
+	/**
+	 * @brief Tous les modèles du magasin, dans l'ordre des dossiers (le premier « nom:étiquette » gagne), résolus.
+	 * @param out vidé, puis reçoit les modèles.
+	 * @param dossiers s'il n'est pas nul, reçoit les dossiers parcourus.
+	 */
 	inline void NkIaChercherModeles(NkVector<NkIaModele> &out, NkVector<NkIaDossierMagasin> *dossiers = nullptr) {
 		using namespace magasindetail;
 		out.Clear();
@@ -601,7 +768,12 @@ namespace nkentseu::converse {
 			*dossiers = ds;
 	}
 
-	/// L'indice du modèle `nom[:etiquette]`, ou -1.
+	/**
+	 * @brief Cherche un modèle par son nom, avec ou sans étiquette.
+	 * @param ms les modèles.
+	 * @param nom « nom » ou « nom:étiquette ».
+	 * @return son rang, ou -1.
+	 */
 	inline int32 NkIaTrouverModele(const NkVector<NkIaModele> &ms, const char *nom) {
 		NkString n, e;
 		NkIaNomEtiquette(nom, n, e);
@@ -614,8 +786,12 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE DÉFAUT
 	// ═══════════════════════════════════════════════════════════════════════
-	/// (19/12/2026, ilyana-partout-2) La valeur de `<cle> = ` dans `<fichier>` (texte maison `cle = valeur`, `#` en tête
-	/// de ligne = commentaire), vide si le fichier ou la clé manque. La PREMIÈRE occurrence gagne.
+	/**
+	 * @brief Lit la valeur d'une clé dans un fichier « clé = valeur » (« # » en tête de ligne : commentaire).
+	 * @param fichier le chemin du fichier.
+	 * @param cle la clé.
+	 * @return la valeur de la première occurrence, ou une chaîne vide si le fichier ou la clé manque.
+	 */
 	inline NkString NkIaLireValeur(const NkString &fichier, const char *cle) {
 		using namespace magasindetail;
 		if (!NkFile::Exists(fichier.CStr()))
@@ -630,19 +806,31 @@ namespace nkentseu::converse {
 		return NkString();
 	}
 
-	/// (19/12/2026, ilyana-partout-2) Un réglage du magasin : `<cle> = ` de `<magasin utilisateur>/reglages.txt`
-	/// (« defaut », « moteur.nkinfer », « moteur.nkinfer.format »...).
+	/**
+	 * @brief Un réglage du magasin, lu dans reglages.txt du magasin de l'utilisateur (« defaut »,
+	 *        « moteur.nkinfer »...).
+	 * @param cle la clé du réglage.
+	 * @return sa valeur, ou une chaîne vide.
+	 */
 	inline NkString NkIaReglageMagasin(const char *cle) {
 		return NkIaLireValeur(magasindetail::Joindre(NkIaMagasinUtilisateur(), "reglages.txt"), cle);
 	}
 
-	/// Le `defaut = ` de `<magasin utilisateur>/reglages.txt`, vide s'il n'y en a pas.
-	/// (19/12/2026, ilyana-partout-2) Par NkIaReglageMagasin : la même lecture, partagée (rien ne change pour « defaut »).
+	/**
+	 * @brief Le réglage « defaut » de reglages.txt.
+	 * @return le nom du modèle par défaut écrit, ou une chaîne vide.
+	 */
 	inline NkString NkIaDefautReglage() {
 		return NkIaReglageMagasin("defaut");
 	}
 
-	/// Le modèle par défaut (`nom:etiquette`), ou VIDE : l'application garde alors le sien. `pourquoi` dit d'où il vient.
+	/**
+	 * @brief Le modèle par défaut : NK_IA_MODELE, puis le réglage « defaut », puis la plus haute priorité du magasin.
+	 * Un modèle demandé mais incomplet est sauté, et pourquoi le dit.
+	 * @param ms les modèles du magasin.
+	 * @param pourquoi s'il n'est pas nul, reçoit d'où vient le choix.
+	 * @return « nom:étiquette », ou une chaîne vide : l'application garde alors le sien.
+	 */
 	inline NkString NkIaModeleParDefaut(const NkVector<NkIaModele> &ms, NkString *pourquoi = nullptr) {
 		using namespace magasindetail;
 		NkString note;
@@ -681,7 +869,11 @@ namespace nkentseu::converse {
 		return NkString();
 	}
 
-	/// Raccourci pour une application : cherche, puis rend le défaut (vide = garder le sien).
+	/**
+	 * @brief Raccourci pour une application : cherche les modèles, puis rend le défaut.
+	 * @param pourquoi s'il n'est pas nul, reçoit d'où vient le choix.
+	 * @return « nom:étiquette », ou une chaîne vide (l'application garde le sien).
+	 */
 	inline NkString NkIaModeleParDefautDuMagasin(NkString *pourquoi = nullptr) {
 		NkVector<NkIaModele> ms;
 		NkIaChercherModeles(ms);
@@ -691,9 +883,15 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  DÉCLARER, CHOISIR (les seules écritures : dans le magasin de l'utilisateur)
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Écrit le manifeste de `m` dans `magasin`. Chaque fichier qui a un chemin et pas d'empreinte est LU (jamais
-	/// copié, jamais modifié) pour son empreinte et sa taille. Un manifeste qui existait est rangé, pas écrasé :
-	/// `manifestes_anciens/<nom>/<etiquette>.<n>`.
+	/**
+	 * @brief Déclare un modèle : écrit son manifeste dans un magasin.
+	 * Un fichier qui a un chemin et pas d'empreinte est lu (jamais copié ni modifié) pour son empreinte et sa taille.
+	 * Un manifeste qui existait est rangé dans manifestes_anciens/<nom>/<étiquette>.<n>, pas écrasé.
+	 * @param m le modèle ; empreintes et tailles calculées y sont écrites.
+	 * @param magasin le dossier du magasin où écrire.
+	 * @param erreur vidé, puis reçoit la raison d'un refus (nom non sûr, aucun fichier, fichier illisible...).
+	 * @return true si le manifeste est écrit.
+	 */
 	inline bool NkIaDeclarerModele(NkIaModele &m, const NkString &magasin, NkString &erreur) {
 		using namespace magasindetail;
 		erreur = NkString();
@@ -753,7 +951,11 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// Écrit `defaut = <nom>` dans `<magasin utilisateur>/reglages.txt` (les autres lignes sont gardées).
+	/**
+	 * @brief Écrit « defaut = <nom> » dans reglages.txt du magasin de l'utilisateur ; les autres lignes sont gardées.
+	 * @param nom le nom du modèle par défaut.
+	 * @return false si le dossier ou le fichier ne peut pas être écrit.
+	 */
 	inline bool NkIaEcrireDefaut(const NkString &nom) {
 		using namespace magasindetail;
 		const NkString u = NkIaMagasinUtilisateur();
@@ -790,7 +992,10 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  (19/12/2026, ilyana-partout-2) LE FICHIER DU SERVICE : service.txt
 	// ═══════════════════════════════════════════════════════════════════════
-	/// Le numéro du processus courant (NKIa servir l'écrit dans service.txt).
+	/**
+	 * @brief Le numéro du processus courant (NKIa servir l'écrit dans service.txt).
+	 * @return le pid.
+	 */
 	inline uint32 NkIaPidCourant() {
 #if defined(_WIN32)
 		return static_cast<uint32>(GetCurrentProcessId());
@@ -799,9 +1004,13 @@ namespace nkentseu::converse {
 #endif
 	}
 
-	/// Vrai si le processus `pid` tourne encore. Un service.txt laissé par un service TUÉ (qui n'a pas pu l'effacer)
-	/// porte un pid mort : les applications l'ignorent, au lieu d'activer « nos-modeles » sur un service absent.
-	/// Contre-épreuve : NK_IA_MAGASIN_MUTATION=pid-ignore (tout pid passe pour vivant).
+	/**
+	 * @brief Dit si un processus tourne encore.
+	 * Un service.txt laissé par un service tué porte un pid mort : les applications l'ignorent.
+	 * @param pid le numéro du processus.
+	 * @return true s'il tourne (ou s'il existe sous un autre compte) ; false pour 0.
+	 * @note NK_IA_MAGASIN_MUTATION=pid-ignore fait passer tout pid pour vivant : c'est la contre-épreuve des bancs.
+	 */
 	inline bool NkIaProcessusVivant(uint32 pid) {
 		if (magasindetail::Mutation("pid-ignore"))
 			return true;
@@ -820,12 +1029,20 @@ namespace nkentseu::converse {
 #endif
 	}
 
-	/// Le chemin de `<magasin utilisateur>/service.txt`.
+	/**
+	 * @brief Le chemin de service.txt, dans le magasin de l'utilisateur.
+	 * @return le chemin.
+	 */
 	inline NkString NkIaFichierService() {
 		return magasindetail::Joindre(NkIaMagasinUtilisateur(), "service.txt");
 	}
 
-	/// Lit service.txt : `adresse = http://127.0.0.1:<port>` et `pid = <n>` (0 si la ligne manque). Faux sans fichier.
+	/**
+	 * @brief Lit service.txt : l'adresse du service et son pid.
+	 * @param adresse reçoit l'adresse (« http://127.0.0.1:<port> »).
+	 * @param pid reçoit le pid, 0 si la ligne manque.
+	 * @return false si le fichier n'existe pas.
+	 */
 	inline bool NkIaLireFichierService(NkString &adresse, uint32 &pid) {
 		const NkString f = NkIaFichierService();
 		adresse = NkString();

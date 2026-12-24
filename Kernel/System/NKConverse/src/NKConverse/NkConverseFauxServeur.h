@@ -32,6 +32,12 @@
 //     REELLEMENT parti (le message systeme, les outils, les resultats).
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseFauxServeur.h
+ * @brief Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverseFournisseurs.h"
 #include "NKCore/NkAtomic.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -45,31 +51,55 @@
 
 namespace nkentseu::converse {
 
+	/**
+	 * @brief Un faux serveur local qui parle comme Ollama, un serveur compatible OpenAI et l'API Anthropic, pour les
+	 *        bancs.
+	 * Il écoute sur 127.0.0.1, rejoue des tours préparés (texte en morceaux, appels d'outils, refus) et garde ce
+	 * qu'il a reçu (corps, chemins, en-têtes) pour que le banc le relise. Rien à installer.
+	 * @ingroup ConverseModule
+	 */
 	class NkFauxServeurIA {
 		public:
+			/**
+			 * @brief Un modèle que le faux serveur annonce : nom, outils, vision, taille et quantification.
+			 */
 			struct Modele {
 					NkString nom;
 					bool outils = true;
 					bool vision = false; ///< (16/12/2026) la capacite « vision » de /api/show
-					/// (22/12/2026, nkagency-27) la taille et la quantification que /api/tags dit de CE modele. Avant : « 7.6B » et
-					/// « Q4_K_M » pour tous (d'ou « 7.6B · Q4_K_M » sur chaque ligne des vues) ; le defaut reste celui d'avant.
+					/**
+					 * @brief La taille et la quantification que /api/tags dit de CE modèle.
+					 *        Avant : « 7.6B » et « Q4_K_M » pour tous (d'où « 7.6B · Q4_K_M » sur chaque ligne des
+					 *        vues) ; le défaut reste celui d'avant.
+					 */
 					NkString parametres = NkString("7.6B");
 					NkString quantif = NkString("Q4_K_M");
 			};
+			/**
+			 * @brief Une réponse préparée : des morceaux de texte, des appels d'outils, ou un refus du modèle
+			 *        (Anthropic).
+			 */
 			struct Tour {
 					nkentseu::NkVector<NkString> morceaux;
 					nkentseu::NkVector<NkAppelOutil> appels;
-					/// (22/12/2026, nkagency-27) Anthropic : le tour finit par « stop_reason: refusal » (un refus des garde-fous du
-					/// modele, HTTP 200), apres les morceaux eventuels
+					/**
+					 * @brief Anthropic : le tour finit par « stop_reason: refusal » (un
+					 *        refus des garde-fous du modèle, HTTP 200), après les morceaux éventuels.
+					 */
 					bool refus = false;
 			};
 
 			nkentseu::NkVector<Modele> modeles;
-			/// Non vide : OpenAI exige « Authorization: Bearer <cle> », Anthropic
-			/// « x-api-key: <cle> ». Ollama n'en demande jamais (comme le vrai).
+			/**
+			 * @brief Non vide : OpenAI exige « Authorization: Bearer <cle> », Anthropic « x-api-key: <cle> ». Ollama
+			 *        n'en demande jamais (comme le vrai).
+			 */
 			NkString cleAttendue;
-			/// (06/12/2026, connexion-ia-2) Vrai : /api/tags et /api/show rendent un JSON AERE (`"name": "x"`, des
-			/// retours a la ligne), comme un faux Ollama en Python : le lecteur de NkConverseModeles doit le lire.
+			/**
+			 * @brief Vrai : /api/tags et /api/show rendent un JSON AÉRÉ (`"name": "x"`,
+			 *        des retours à la ligne), comme un faux Ollama en Python : le lecteur de NkConverseModeles doit
+			 *        le lire.
+			 */
 			bool aere = false;
 			nkentseu::uint32 pauseMs = 30u; ///< entre deux morceaux du flux
 
@@ -80,7 +110,12 @@ namespace nkentseu::converse {
 				Arreter();
 			}
 
-			/// Ecoute sur 127.0.0.1, au premier port libre a partir de `premier`.
+			/**
+			 * @brief Ouvre l'écoute sur 127.0.0.1, au premier port libre à partir de premier (40 essais), et lance le
+			 *        fil du serveur.
+			 * @param premier le premier port essayé.
+			 * @return false si aucun port n'est libre.
+			 */
 			bool Demarrer(nkentseu::uint16 premier = 39410u) {
 				Arreter();
 				(void)nkentseu::net::NkSocket::PlatformInit();
@@ -102,6 +137,9 @@ namespace nkentseu::converse {
 				mFil = new nkentseu::threading::NkThread([this](void *) { Boucle(); });
 				return true;
 			}
+			/**
+			 * @brief Arrête le fil du serveur (en l'attendant) et ferme l'écoute.
+			 */
 			void Arreter() {
 				if (mFil) {
 					mStop.Store(true);
@@ -112,26 +150,48 @@ namespace nkentseu::converse {
 				mEcoute.Close();
 				mPort = 0u;
 			}
+			/**
+			 * @brief Le port d'écoute.
+			 * @return le port, ou 0 si le serveur est arrêté.
+			 */
 			nkentseu::uint16 Port() const {
 				return mPort;
 			}
+			/**
+			 * @brief L'adresse de base du serveur : « http://127.0.0.1:<port> ».
+			 * @return l'adresse.
+			 */
 			NkString Adresse() const {
 				char b[48];
 				std::snprintf(b, sizeof(b), "http://127.0.0.1:%u", static_cast<unsigned>(mPort));
 				return NkString(b);
 			}
 
+			/**
+			 * @brief Ajoute un tour à la file des réponses ; chaque requête de conversation en consomme un.
+			 * @param t le tour à rejouer.
+			 */
 			void Pousser(const Tour &t) {
 				threading::NkLockGuard g(mVerrou);
 				mTours.PushBack(t);
 			}
-			/// Raccourcis : un tour de texte coupe en morceaux, un tour d'outil.
+			/**
+			 * @brief Raccourci : ajoute un tour de texte, livré en morceaux.
+			 * @param morceaux les morceaux de texte, dans l'ordre.
+			 * @param n leur nombre.
+			 */
 			void PousserTexte(const char *const *morceaux, nkentseu::uint32 n) {
 				Tour t;
 				for (nkentseu::uint32 i = 0; i < n; ++i)
 					t.morceaux.PushBack(NkString(morceaux[i]));
 				Pousser(t);
 			}
+			/**
+			 * @brief Raccourci : ajoute un tour qui appelle un outil, précédé d'un texte si on le donne.
+			 * @param nom le nom de l'outil appelé.
+			 * @param argumentsJson les arguments en JSON (« {} » si nul).
+			 * @param texteAvant le texte dit avant l'appel, ou nul.
+			 */
 			void PousserOutil(const char *nom, const char *argumentsJson, const char *texteAvant = nullptr) {
 				Tour t;
 				if (texteAvant)
@@ -142,29 +202,51 @@ namespace nkentseu::converse {
 				t.appels.PushBack(a);
 				Pousser(t);
 			}
+			/**
+			 * @brief Le nombre de tours préparés qui n'ont pas encore servi.
+			 * @return la taille de la file.
+			 */
 			nkentseu::uint32 ToursRestants() {
 				threading::NkLockGuard g(mVerrou);
 				return static_cast<nkentseu::uint32>(mTours.Size());
 			}
-			/// Les corps des requetes de CONVERSATION recues, dans l'ordre.
+			/**
+			 * @brief Le nombre de requêtes de conversation reçues.
+			 * @return le nombre de corps gardés.
+			 */
 			nkentseu::uint32 Requetes() {
 				threading::NkLockGuard g(mVerrou);
 				return static_cast<nkentseu::uint32>(mCorps.Size());
 			}
+			/**
+			 * @brief Le corps d'une requête de conversation reçue.
+			 * @param i son rang, dans l'ordre d'arrivée.
+			 * @return le corps, ou une chaîne vide si i est hors limites.
+			 */
 			NkString Requete(nkentseu::uint32 i) {
 				threading::NkLockGuard g(mVerrou);
 				return i < mCorps.Size() ? mCorps[i] : NkString();
 			}
+			/**
+			 * @brief Le corps de la dernière requête de conversation reçue.
+			 * @return le corps, ou une chaîne vide s'il n'y en a pas.
+			 */
 			NkString DerniereRequete() {
 				threading::NkLockGuard g(mVerrou);
 				return mCorps.Empty() ? NkString() : mCorps[mCorps.Size() - 1];
 			}
-			/// Tous les chemins demandes (« GET /api/tags »...).
+			/**
+			 * @brief Le nombre de requêtes reçues, tous chemins confondus (« GET /api/tags »...).
+			 * @return le nombre de chemins gardés.
+			 */
 			nkentseu::uint32 Appels() {
 				threading::NkLockGuard g(mVerrou);
 				return static_cast<nkentseu::uint32>(mChemins.Size());
 			}
-			/// (22/12/2026, nkagency-26) Tous les chemins demandes, un par ligne (« DELETE /api/delete »...).
+			/**
+			 * @brief Tous les chemins demandés, un par ligne (« DELETE /api/delete »...).
+			 * @return le texte des chemins.
+			 */
 			NkString Chemins() {
 				threading::NkLockGuard g(mVerrou);
 				NkString t;
@@ -172,9 +254,11 @@ namespace nkentseu::converse {
 					t += mChemins[i] + "\n";
 				return t;
 			}
-			/// (22/12/2026, nkagency-27) Les en-tetes de chaque requete recue, dans l'ordre : « METHODE /chemin », puis une ligne
-			/// par en-tete (« \r\nnom: valeur »), les requetes separees par « \n==== ». Le banc y lit ce qui est REELLEMENT parti
-			/// (« Authorization: Bearer », aucun « x-api-key »).
+			/**
+			 * @brief Les en-têtes de chaque requête reçue, pour que le banc vérifie ce qui est réellement parti.
+			 * Pour chaque requête : « METHODE /chemin », puis une ligne par en-tête, puis « ==== » sur sa ligne.
+			 * @return le texte de toutes les requêtes, dans l'ordre.
+			 */
 			NkString Entetes() {
 				threading::NkLockGuard g(mVerrou);
 				NkString t;
@@ -182,9 +266,15 @@ namespace nkentseu::converse {
 					t += mEntetes[i] + "\n====\n";
 				return t;
 			}
-			/// (22/12/2026, nkagency-27) Vrai : /v1/messages exige l'en-tete « anthropic-version » (400 sinon), comme le vrai.
+			/**
+			 * @brief Vrai : /v1/messages exige l'en-tête « anthropic-version » (400 sinon),
+			 *        comme le vrai.
+			 */
 			bool exigerVersion = false;
-			/// (22/12/2026, nkagency-26) Les noms des modeles encore servis (apres un DELETE /api/delete), separes par « , ».
+			/**
+			 * @brief Les noms des modèles encore servis (après un DELETE /api/delete), séparés par des virgules.
+			 * @return la liste des noms.
+			 */
 			NkString NomsModeles() {
 				threading::NkLockGuard g(mVerrou);
 				NkString t;
@@ -223,8 +313,10 @@ namespace nkentseu::converse {
 				return t.Empty() || s.Send(t.CStr(), static_cast<nkentseu::uint32>(t.Length())) ==
 										nkentseu::net::NkNetResult::NK_NET_OK;
 			}
-			/// (06/12/2026, connexion-ia-2) Le JSON aere : une espace apres « : », un retour et deux espaces apres
-			/// « { » et « , » (hors des chaines).
+			/**
+			 * @brief Le JSON aéré : une espace après « : », un retour et deux espaces
+			 *        après « { » et « , » (hors des chaînes).
+			 */
 			static NkString Aerer(const NkString &j) {
 				NkString o;
 				bool chaine = false, echappe = false;

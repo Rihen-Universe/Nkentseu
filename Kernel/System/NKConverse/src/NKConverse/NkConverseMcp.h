@@ -33,26 +33,51 @@
 // ⚠️ Le jeton porteur n'est JAMAIS journalisé. Contre-épreuve du banc : NK_CONVERSE_MUTATION=mcp-sans-meta (le
 // _meta oublié : un serveur moderne doit refuser, le banc doit rougir).
 // =============================================================================
+
+/**
+ * @file NkConverseMcp.h
+ * @brief Le client MCP : brancher un serveur MCP (HTTP ou commande), lister et appeler ses outils, lire ses ressources.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu::converse {
 
-	/// Le lanceur d'une commande avec son entrée standard (posé par l'application) : `sortie` reçoit ce qu'elle écrit.
+	/**
+	 * @brief Le lanceur d'une commande avec son entrée standard (posé par l'application) : `sortie` reçoit ce qu'elle écrit.
+	 */
 	using NkLanceurEntree = bool (*)(const NkString &commande, const char *entree, usize n, NkString &sortie, int32 &code);
+	/**
+	 * @brief Le lanceur de commandes posé par l'application (nul tant qu'elle n'en a pas posé).
+	 * Les outils CLI, « ant » et les serveurs MCP par commande ne lancent rien eux-mêmes : ils passent par ce lanceur.
+	 * @return une référence vers le pointeur du lanceur.
+	 */
 	inline NkLanceurEntree &NkConverseLanceurApp() {
 		static NkLanceurEntree f = nullptr;
 		return f;
 	}
+	/**
+	 * @brief Pose le lanceur de commandes de l'application, une fois au démarrage.
+	 * @param f le lanceur (nul pour le retirer).
+	 */
 	inline void NkConversePoserLanceur(NkLanceurEntree f) {
 		NkConverseLanceurApp() = f;
 	}
 
+	/**
+	 * @brief Un outil d'un serveur MCP : nom, description et schéma des arguments (JSON compact).
+	 * @ingroup ConverseModule
+	 */
 	struct NkMcpOutil {
 			NkString nom, description;
 			NkString schema; ///< inputSchema, réécrit en JSON compact
 	};
+	/**
+	 * @brief Une ressource d'un serveur MCP : adresse (uri), nom et type MIME.
+	 * @ingroup ConverseModule
+	 */
 	struct NkMcpRessource {
 			NkString uri, nom, type;
 	};
@@ -61,6 +86,11 @@ namespace nkentseu::converse {
 		inline constexpr const char *kModerne = "2026-07-28";
 		inline constexpr const char *kAncienne = "2025-11-25";
 
+		/**
+		 * @brief Écrit un entier signé en décimal.
+		 * @param v la valeur.
+		 * @return le texte décimal de v.
+		 */
 		inline NkString Nombre(int64 v) {
 			char r[24] = {};
 			char b[24] = {};
@@ -78,12 +108,20 @@ namespace nkentseu::converse {
 				b[k++] = r[n - 1u - i];
 			return NkString(b);
 		}
-		/// Une copie en minuscules (les noms d'en-têtes se comparent sans la casse).
+		/**
+		 * @brief Une copie en minuscules (les noms d'en-têtes se comparent sans la casse).
+		 * @param s le texte.
+		 * @return la copie en minuscules.
+		 */
 		inline NkString Min(NkString s) {
 			s.ToLower();
 			return s;
 		}
-		/// Base64 standard (RFC 4648, avec bourrage) : l'en-tête « =?base64?...?= ».
+		/**
+		 * @brief Encode un texte en base64 standard (RFC 4648, avec bourrage), pour l'en-tête « =?base64?...?= ».
+		 * @param s le texte.
+		 * @return le texte encodé.
+		 */
 		inline NkString Base64(const NkString &s) {
 			static const char *k = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 			NkString o;
@@ -111,7 +149,12 @@ namespace nkentseu::converse {
 			}
 			return o;
 		}
-		/// La valeur d'un en-tête miroir : telle quelle si ASCII visible sans blanc en bord ni sentinelle, sinon base64.
+		/**
+		 * @brief La valeur d'un en-tête miroir : telle quelle si elle est sûre, sinon encodée « =?base64?...?= ».
+		 * Sûre : non vide, en ASCII visible (ou tabulation), sans espace au bord, et pas déjà de la forme encodée.
+		 * @param v la valeur.
+		 * @return la valeur à écrire dans l'en-tête.
+		 */
 		inline NkString ValeurEntete(const NkString &v) {
 			bool sure = !v.Empty() && v.CStr()[0] != ' ' && v.CStr()[v.Length() - 1u] != ' ';
 			for (usize i = 0; sure && i < v.Length(); ++i) {
@@ -122,7 +165,11 @@ namespace nkentseu::converse {
 				sure = false;
 			return sure ? v : NkString("=?base64?") + Base64(v) + "?=";
 		}
-		/// Un nom d'en-tête (token RFC 9110) valide ?
+		/**
+		 * @brief Dit si un texte est un nom d'en-tête valide (« token » de la RFC 9110).
+		 * @param s le texte.
+		 * @return true s'il est non vide et ne contient que des caractères permis.
+		 */
 		inline bool JetonHttp(const NkString &s) {
 			if (s.Empty())
 				return false;
@@ -136,7 +183,14 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
-		/// Le corps d'une réponse : JSON direct, ou flux SSE (on garde le message qui porte `id`).
+		/**
+		 * @brief Lit le corps d'une réponse MCP : du JSON direct, ou un flux SSE dont on garde le message qui porte
+		 *        l'id.
+		 * @param corps le corps de la réponse.
+		 * @param id l'identifiant de la requête attendue.
+		 * @param d reçoit le document JSON lu.
+		 * @return true si un objet JSON a été lu.
+		 */
 		inline bool LireReponse(const NkString &corps, int64 id, NkJsonDoc &d) {
 			if (d.Lire(corps) && d.EstObjet(d.Racine()))
 				return true;
@@ -179,7 +233,12 @@ namespace nkentseu::converse {
 			}
 			return false;
 		}
-		/// Une erreur moderne reconnue (le serveur est moderne : ne pas retomber sur l'ancienne ère) ?
+		/**
+		 * @brief Dit si la réponse est une erreur que seul un serveur MCP moderne rend (codes -32020 à -32022).
+		 * Dans ce cas on ne retombe pas sur le protocole de l'ancienne ère.
+		 * @param d la réponse lue.
+		 * @return true pour une de ces erreurs.
+		 */
 		inline bool ErreurModerne(const NkJsonDoc &d) {
 			const int32 e = d.Membre(d.Racine(), "error");
 			if (e < 0)
@@ -187,8 +246,18 @@ namespace nkentseu::converse {
 			const double c = d.Nombre(d.Membre(e, "code"), 0.0);
 			return c == -32022.0 || c == -32020.0 || c == -32021.0;
 		}
-		/// Les « x-mcp-header » d'un schéma, par la seule chaîne des « properties » (spécification, Schema Extension) :
-		/// nom de l'en-tête, chemin des propriétés. Faux : une annotation invalide (l'outil est alors écarté).
+		/**
+		 * @brief Relève les annotations « x-mcp-header » d'un schéma d'outil : le nom de l'en-tête et le chemin de la
+		 *        propriété.
+		 * La recherche suit la seule chaîne des « properties », sur 8 niveaux au plus.
+		 * @param d le document qui contient le schéma.
+		 * @param schema le nœud du schéma.
+		 * @param prefixe le chemin des propriétés parentes (vide à la racine).
+		 * @param noms reçoit, à la suite, les noms d'en-têtes.
+		 * @param chemins reçoit, à la suite, les chemins des propriétés.
+		 * @param profondeur le niveau courant (0 à l'appel).
+		 * @return false si une annotation est invalide : l'outil est alors écarté.
+		 */
 		inline bool EntetesParametres(const NkJsonDoc &d, int32 schema, const NkString &prefixe, NkVector<NkString> &noms,
 									  NkVector<NkString> &chemins, uint32 profondeur = 0u) {
 			if (profondeur > 8u)
@@ -219,7 +288,10 @@ namespace nkentseu::converse {
 		}
 	} // namespace mcpdetail
 
-	/// UN serveur MCP : `cible` est une adresse « http(s)://... » (HTTP) ou une ligne de commande (stdio).
+	/**
+	 * @brief UN serveur MCP : `cible` est une adresse « http(s)://... » (HTTP) ou une ligne de commande (stdio).
+	 * @ingroup ConverseModule
+	 */
 	class NkMcpClient {
 		public:
 			NkString cible;
@@ -230,11 +302,20 @@ namespace nkentseu::converse {
 			bool ereConnue = false;
 			uint32 delaiMs = 30000u;
 
+			/**
+			 * @brief Dit si la cible est un serveur HTTP (sinon c'est une commande à lancer).
+			 * @return true si la cible commence par « http:// » ou « https:// ».
+			 */
 			bool EstHttp() const {
 				return cible.StartsWith("http://") || cible.StartsWith("https://");
 			}
 
-			/// Les outils du serveur (toutes les pages). Un outil à l'annotation « x-mcp-header » invalide est écarté.
+			/**
+			 * @brief Liste les outils du serveur, toutes les pages (20 au plus).
+			 * Un outil dont l'annotation « x-mcp-header » est invalide est écarté.
+			 * @param out vidé, puis reçoit les outils.
+			 * @return false si une requête échoue (erreur dit pourquoi).
+			 */
 			bool Outils(NkVector<NkMcpOutil> &out) {
 				out.Clear();
 				mEntetesOutils.Clear();
@@ -272,8 +353,14 @@ namespace nkentseu::converse {
 				return true;
 			}
 
-			/// Appelle l'outil `nom` avec `argumentsJson` (un objet JSON). `texte` : les morceaux de texte du résultat ;
-			/// `erreurOutil` : l'outil a dit « isError ».
+			/**
+			 * @brief Appelle un outil du serveur.
+			 * @param nom le nom de l'outil.
+			 * @param argumentsJson les arguments, un objet JSON (« {} » si vide).
+			 * @param texte vidé, puis reçoit les morceaux de texte du résultat.
+			 * @param erreurOutil reçoit true si l'outil a répondu « isError ».
+			 * @return false si l'appel n'a pas abouti (arguments illisibles, requête échouée ; erreur dit pourquoi).
+			 */
 			bool Appeler(const NkString &nom, const NkString &argumentsJson, NkString &texte, bool &erreurOutil) {
 				texte.Clear();
 				erreurOutil = false;
@@ -320,6 +407,11 @@ namespace nkentseu::converse {
 				return true;
 			}
 
+			/**
+			 * @brief Liste les ressources du serveur, toutes les pages (20 au plus).
+			 * @param out vidé, puis reçoit les ressources.
+			 * @return false si une requête échoue.
+			 */
 			bool Ressources(NkVector<NkMcpRessource> &out) {
 				out.Clear();
 				NkString curseur;
@@ -345,6 +437,12 @@ namespace nkentseu::converse {
 				return true;
 			}
 
+			/**
+			 * @brief Lit une ressource du serveur et met bout à bout ses textes.
+			 * @param uri l'adresse de la ressource.
+			 * @param texte vidé, puis reçoit le texte.
+			 * @return false si la requête échoue.
+			 */
 			bool Lire(const NkString &uri, NkString &texte) {
 				texte.Clear();
 				NkString params("\"uri\":");
@@ -366,7 +464,7 @@ namespace nkentseu::converse {
 			NkString mSession; ///< ancienne ère, HTTP : « Mcp-Session-Id »
 			int64 mId = 0;
 
-			/// Le message JSON-RPC complet. `moderneMeta` : ajoute le _meta de l'ère moderne.
+			/** @brief Le message JSON-RPC complet. `moderneMeta` : ajoute le _meta de l'ère moderne. */
 			NkString Message(int64 id, const char *methode, const NkString &params, bool moderneMeta) const {
 				NkString m("{\"jsonrpc\":\"2.0\",");
 				if (id >= 0)
@@ -503,7 +601,7 @@ namespace nkentseu::converse {
 				}
 				return true;
 			}
-			/// La ligne de `sortie` qui porte la réponse `id`.
+			/** @brief La ligne de `sortie` qui porte la réponse `id`. */
 			static bool Ligne(const NkString &sortie, int64 id, NkJsonDoc &d) {
 				usize p = 0;
 				while (p < sortie.Length()) {
@@ -562,7 +660,7 @@ namespace nkentseu::converse {
 				erreur.Clear();
 				return EstHttp() ? RequeteHttp(methode, params, nom, d, extra) : RequeteStdio(methode, params, d);
 			}
-			/// Une réponse lue : un résultat (vrai) ou une erreur JSON-RPC (faux, nommée).
+			/** @brief Une réponse lue : un résultat (vrai) ou une erreur JSON-RPC (faux, nommée). */
 			bool Conclure(const NkJsonDoc &d) {
 				const int32 e = d.Membre(d.Racine(), "error");
 				if (e >= 0) {
@@ -578,8 +676,14 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// Service du kit (NkAiConnexionServices::mcpEssayer) : brancher `cible`, lister ses outils. `rapport` : « n outils :
-	/// a, b, c (version) » ; jamais le jeton.
+	/**
+	 * @brief Branche un serveur MCP et liste ses outils (service mcpEssayer du kit).
+	 * @param cible l'adresse HTTP ou la commande du serveur.
+	 * @param jeton le jeton d'accès, ou vide.
+	 * @param rapport reçoit « n outils : a, b, c (MCP version) », 8 noms au plus ; jamais le jeton.
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return true si la liste des outils a été lue.
+	 */
 	inline bool NkMcpEssayer(const NkString &cible, const NkString &jeton, NkString &rapport, NkString &pourquoi) {
 		NkMcpClient c;
 		c.cible = cible;

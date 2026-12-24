@@ -1,0 +1,9 @@
+lu : true
+modèle : petit
+premier rôle : user
+température : true
+messages : tableau true, 1 élément(s)
+absent : non précisé
+{"model":"petit","options":{"temperature":0.5},"messages":[{"role":"user","content":"Bonjour"},{"role":"assistant","content":"Salut !"}],"stream":false}
+lu : false
+raison donnée : true

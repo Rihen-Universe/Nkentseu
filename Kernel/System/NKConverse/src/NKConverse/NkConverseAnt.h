@@ -23,6 +23,12 @@
 // Rien n'est lancé au démarrage : chaque fonction part d'un geste (le clic dans la fenêtre, l'envoi d'un message).
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkConverseAnt.h
+ * @brief La console d'Anthropic par son outil officiel « ant » : jeton court et connexion, après un geste de l'utilisateur.
+ * @ingroup ConverseModule
+ */
+
 #include "NKConverse/NkConverseMcp.h" // NkConverseLanceurApp : le lanceur posé par l'application
 #include "NKCore/NkAtomic.h"
 #include "NKFileSystem/NkFile.h"
@@ -34,17 +40,29 @@
 namespace nkentseu::converse {
 
 	namespace antdetail {
-		/// Efface un secret de la mémoire : les octets d'abord, la longueur ensuite.
+		/**
+		 * @brief Efface un secret de la mémoire : les octets d'abord (mis à zéro), la longueur ensuite.
+		 * @param s la chaîne à effacer.
+		 */
 		inline void Effacer(NkString &s) {
 			char *d = const_cast<char *>(s.CStr());
 			for (usize i = 0; i < s.Length(); ++i)
 				d[i] = 0;
 			s.Clear();
 		}
+		/**
+		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
+		 * @param c le caractère.
+		 * @return true pour un blanc.
+		 */
 		inline bool Blanc(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
-		/// La première ligne non vide, sans ses blancs (au plus 200 caractères).
+		/**
+		 * @brief La première ligne non vide d'un texte, sans ses blancs de tête, coupée à 200 caractères.
+		 * @param s le texte.
+		 * @return la ligne.
+		 */
 		inline NkString PremiereLigne(const NkString &s) {
 			usize a = 0;
 			while (a < s.Length() && Blanc(s.CStr()[a]))
@@ -55,7 +73,11 @@ namespace nkentseu::converse {
 			NkString l = s.SubStr(a, b - a);
 			return l.Length() > 200u ? l.SubStr(0, 200) : l;
 		}
-		/// Un jeton : une seule ligne, sans blanc, caractères imprimables, assez long.
+		/**
+		 * @brief Dit si un texte a l'allure d'un jeton : 16 caractères au moins, tous imprimables, sans blanc.
+		 * @param s le texte à tester.
+		 * @return true s'il ressemble à un jeton.
+		 */
 		inline bool CommeUnJeton(const NkString &s) {
 			if (s.Length() < 16u)
 				return false;
@@ -66,16 +88,31 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
-		/// Un message montrable : jamais une ligne qui ressemble à un jeton (un message a des espaces).
+		/**
+		 * @brief La première ligne d'une sortie si elle peut s'afficher : jamais une ligne qui ressemble à un jeton.
+		 * @param sortie la sortie de l'outil.
+		 * @return la ligne si elle contient un espace (un message), sinon une chaîne vide.
+		 */
 		inline NkString Montrable(const NkString &sortie) {
 			const NkString l = PremiereLigne(sortie);
 			return l.Contains(" ") ? l : NkString();
 		}
+		/**
+		 * @brief Dit si une sortie vient d'Apache Ant, l'outil de construction Java qui porte le même nom.
+		 * @param s la sortie à examiner.
+		 * @return true si elle cite « Buildfile », « build.xml » ou « Apache Ant ».
+		 */
 		inline bool ApacheAnt(const NkString &s) {
 			return s.Contains("Buildfile") || s.Contains("build.xml") || s.Contains("Apache Ant");
 		}
 
-		/// La commande de « ant », entre guillemets. `etat` : 2 introuvable, 3 un autre outil porte ce nom.
+		/**
+		 * @brief Trouve la commande « ant » : NK_ANT d'abord, sinon le PATH.
+		 * @param cmd reçoit le chemin de l'outil, entre guillemets.
+		 * @param etat en cas d'échec, reçoit 2 (introuvable) ou 3 (un autre outil porte ce nom).
+		 * @param pourquoi en cas d'échec, la raison.
+		 * @return true si l'outil est trouvé.
+		 */
 		inline bool Resoudre(NkString &cmd, uint8 &etat, NkString &pourquoi) {
 			const char *faux = env::GetEnvVar("NK_ANT");
 			if (faux != nullptr && faux[0] != 0) {
@@ -126,22 +163,34 @@ namespace nkentseu::converse {
 			return false;
 		}
 
-		/// L'état de « ant auth login » lancé sur un clic : 0 en cours, 1 fini, 2 échec, 3 rien.
+		/**
+		 * @brief L'état de « ant auth login » lancé sur un clic : 0 en cours, 1 fini, 2 échec, 3 rien.
+		 */
 		struct Connexion {
 				NkAtomicInt32 etat{3};
 				threading::NkMutex verrou;
 				NkString commande, message;
 				threading::NkThread *fil = nullptr;
 		};
+		/**
+		 * @brief L'état unique de la connexion en cours par « ant auth login ».
+		 * @return une référence vers l'instance unique.
+		 */
 		inline Connexion &C() {
 			static Connexion c;
 			return c;
 		}
 	} // namespace antdetail
 
-	/// Service du kit (NkAiConnexionServices::antJeton) : un jeton court de la console, par « ant ». Rend 0 prêt (`jeton`),
-	/// 1 pas connecté (ou plus connecté), 2 « ant » introuvable, 3 un autre outil porte ce nom (Apache Ant), 4 aucun lanceur.
-	/// `jeton` est à effacer par l'appelant dès qu'il a servi ; il ne passe par aucun fichier.
+	/**
+	 * @brief Demande à « ant » un jeton court de la console Anthropic (service NkAiConnexionServices::antJeton du
+	 *        kit).
+	 * @param jeton vidé, puis reçoit le jeton quand tout va bien ; l'appelant l'efface dès qu'il a servi.
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return 0 prêt, 1 pas connecté (ou plus connecté), 2 « ant » introuvable, 3 un autre outil porte ce nom, 4
+	 *         aucun lanceur.
+	 * @note Le jeton ne passe par aucun fichier.
+	 */
 	inline uint8 NkAntJeton(NkString &jeton, NkString &pourquoi) {
 		antdetail::Effacer(jeton);
 		NkString cmd;
@@ -186,8 +235,12 @@ namespace nkentseu::converse {
 		return r;
 	}
 
-	/// Service du kit (NkAiConnexionServices::antConnexion) : APRÈS le clic, « ant auth login » est lancé sans être attendu
-	/// (« ant » ouvre le navigateur ; l'utilisateur valide). Une seule fois à la fois. Faux, avec la raison, s'il ne part pas.
+	/**
+	 * @brief Lance « ant auth login » sans l'attendre, après un clic de l'utilisateur (service antConnexion du kit).
+	 * « ant » ouvre le navigateur et l'utilisateur valide ; une seule connexion à la fois.
+	 * @param pourquoi en cas d'échec, la raison.
+	 * @return true si la connexion est partie ou déjà en cours ; false si elle ne part pas.
+	 */
 	inline bool NkAntConnexion(NkString &pourquoi) {
 		antdetail::Connexion &c = antdetail::C();
 		if (c.etat.Load() == 0)
@@ -225,8 +278,11 @@ namespace nkentseu::converse {
 		return true;
 	}
 
-	/// Service du kit (NkAiConnexionServices::antConnexionSonder) : 0 en cours, 1 fini, 2 échec (`pourquoi`), 3 rien en cours.
-	/// Une fin n'est rendue qu'une fois.
+	/**
+	 * @brief Où en est la connexion lancée par NkAntConnexion (service antConnexionSonder du kit).
+	 * @param pourquoi reçoit le message de fin quand la connexion vient de finir ou d'échouer.
+	 * @return 0 en cours, 1 finie, 2 échec, 3 rien en cours. Une fin n'est rendue qu'une fois.
+	 */
 	inline uint8 NkAntConnexionSonder(NkString &pourquoi) {
 		antdetail::Connexion &c = antdetail::C();
 		const int32 s = c.etat.Load();

@@ -10,13 +10,24 @@
 //   POST <adresse> {"code": ..., "code_verifier": ..., "code_challenge_method": "S256"}  ->  {"key": "..."}
 // ⚠️ La cle recue et le verificateur ne sont JAMAIS journalises ; `pourquoi` ne porte que le statut et un motif.
 // =============================================================================
+
+/**
+ * @file NkConverseOAuth.h
+ * @brief L'échange d'un code d'autorisation PKCE contre une clé, sans rien laisser du secret en mémoire.
+ * @ingroup ConverseModule
+ */
 #include "NKConverse/NkConverseTransport.h"
 
 namespace nkentseu {
 	namespace converse {
 
 		namespace oauthdetail {
-			/// Une valeur JSON sure : les guillemets et barres obliques inverses echappes, les controles retires.
+			/**
+			 * @brief Ajoute un texte à une chaîne JSON en échappant guillemets et barres obliques inverses, et en
+			 *        retirant les caractères de contrôle.
+			 * @param s le texte à ajouter.
+			 * @param o la chaîne JSON qui reçoit le texte, à la suite de son contenu.
+			 */
 			inline void Echapper(const NkString &s, NkString &o) {
 				for (usize i = 0; i < s.Length(); ++i) {
 					const char c = s.CStr()[i];
@@ -28,7 +39,14 @@ namespace nkentseu {
 					}
 				}
 			}
-			/// La valeur texte du champ `nom` (premier niveau, sans echappement complexe) ; faux s'il manque.
+			/**
+			 * @brief Lit la valeur texte d'un champ JSON par une recherche simple, sans analyseur.
+			 * @param json le texte JSON.
+			 * @param nom le nom du champ cherché (sa première occurrence).
+			 * @param v reçoit la valeur, sans les guillemets.
+			 * @return true si le champ existe et que sa valeur n'est pas vide.
+			 * @note Une séquence « \x » est lue comme x : cela suffit pour une clé, pas pour un texte quelconque.
+			 */
 			inline bool Champ(const NkString &json, const char *nom, NkString &v) {
 				const NkString motif = NkString("\"") + nom + "\"";
 				NkString::SizeType p = json.Find(motif.CStr());
@@ -51,6 +69,10 @@ namespace nkentseu {
 				}
 				return false;
 			}
+			/**
+			 * @brief Écrase de zéros le contenu d'une chaîne, puis la vide, pour ne pas laisser un secret en mémoire.
+			 * @param s la chaîne à effacer.
+			 */
 			inline void Effacer(NkString &s) {
 				char *d = const_cast<char *>(s.CStr());
 				for (usize i = 0; i < s.Length(); ++i)
@@ -59,8 +81,18 @@ namespace nkentseu {
 			}
 		} // namespace oauthdetail
 
-		/// Echange `code` (+ `verificateur`) contre une cle a `adresseJeton`. Vrai : `cle` la porte (a ranger au coffre,
-		/// puis a effacer). Faux : `pourquoi` dit le statut, sans rien du secret.
+		/**
+		 * @brief Échange un code d'autorisation (avec son vérificateur PKCE) contre une clé, auprès de l'adresse du
+		 *        jeton.
+		 * La réponse du service est effacée de la mémoire après lecture.
+		 * @param adresseJeton l'adresse HTTPS du service qui délivre la clé.
+		 * @param code le code d'autorisation reçu après la connexion.
+		 * @param verificateur le vérificateur PKCE dont le défi a été envoyé à la connexion.
+		 * @param cle reçoit la clé (champ « key ») : à ranger au coffre, puis à effacer.
+		 * @param pourquoi en cas d'échec, la raison (service muet, statut refusé, réponse sans clé), sans rien du
+		 *                 secret.
+		 * @return true si une clé a été reçue.
+		 */
 		inline bool NkOAuthEchangerCodePkce(const NkString &adresseJeton, const NkString &code, const NkString &verificateur,
 											NkString &cle, NkString &pourquoi) {
 			NkRequeteHttpIA rq;
