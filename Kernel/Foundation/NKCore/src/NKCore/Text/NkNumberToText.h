@@ -1,3 +1,9 @@
+/**
+ * @file NkNumberToText.h
+ * @brief Le cœur nombre vers texte sans la bibliothèque C : entiers en bases 2, 8, 10 et 16, et flottants
+ *        exacts (f, e, g, a), avec la sémantique de printf.
+ * @ingroup CoreModule
+ */
 // =============================================================================
 // NKCore/Text/NkNumberToText.h
 // Conversion nombre -> texte SANS libc : entiers (bases 2/8/10/16) et flottants
@@ -54,13 +60,19 @@ namespace nkentseu {
 		// CONSTANTES
 		// =====================================================================
 
-		/// Chiffres decimaux maximum de la partie entiere d'un double (2^1024 ~ 1,8e308).
+		/**
+		 * @brief Chiffres decimaux maximum de la partie entiere d'un double (2^1024 ~ 1,8e308).
+		 */
 		constexpr uint32 kMaxIntDigits = 310u;
-		/// Precision maximale GENEREE. Au-dela, les chiffres sont des zeros exacts
-		/// (un double a au plus 1074 chiffres fractionnaires non nuls) : on les
-		/// ajoute sans les calculer.
+		/**
+		 * @brief Precision maximale GENEREE. Au-dela, les chiffres sont des zeros exacts
+		 * (un double a au plus 1074 chiffres fractionnaires non nuls) : on les
+		 * ajoute sans les calculer.
+		 */
 		constexpr uint32 kMaxPrecision = 1100u;
-		/// Taille d'un tampon pouvant recevoir n'importe quel corps de flottant.
+		/**
+		 * @brief Taille d'un tampon pouvant recevoir n'importe quel corps de flottant.
+		 */
 		constexpr uint32 kBodyMax = kMaxIntDigits + kMaxPrecision + 16u;
 
 		// =====================================================================
@@ -81,25 +93,38 @@ namespace nkentseu {
 
 				NkCharSink(char *b, usize c) : buf(b), cap(b ? c : 0u), len(0u) {}
 
-				/// @brief Ajoute un caractère (écrit seulement s'il reste de la place ; compté dans tous les cas).
+				/**
+				 * @brief Ajoute un caractère (écrit seulement s'il reste de la place ; compté dans tous les cas).
+				 * @param c Le caractère à ajouter.
+				 */
 				void Put(char c) {
 					if (len < cap)
 						buf[len] = c;
 					++len;
 				}
 
-				/// @brief Ajoute les `n` premiers caractères de `s` (zéros compris : `n` fait foi).
+				/**
+				 * @brief Ajoute les `n` premiers caractères de `s` (zéros compris : `n` fait foi).
+				 * @param s Les caractères à ajouter ; au moins `n` lisibles.
+				 * @param n Le nombre de caractères à prendre dans `s`.
+				 */
 				void Put(const char *s, usize n) {
 					for (usize i = 0u; i < n; ++i)
 						Put(s[i]);
 				}
 
-				/// @brief Ajoute `n` fois le caractère `c` (remplissage d'espaces ou de zéros).
+				/**
+				 * @brief Ajoute `n` fois le caractère `c` (remplissage d'espaces ou de zéros).
+				 * @param c Le caractère de remplissage.
+				 * @param n Le nombre de répétitions.
+				 */
 				void Fill(char c, usize n) {
 					for (usize i = 0u; i < n; ++i)
 						Put(c);
 				}
-				/// Termine toujours par '\0' quand il y a un tampon (meme tronque).
+				/**
+				 * @brief Termine toujours par '\0' quand il y a un tampon (meme tronque).
+				 */
 				void Terminate() {
 					if (cap > 0u)
 						buf[len < cap ? len : cap - 1u] = '\0';
@@ -110,7 +135,9 @@ namespace nkentseu {
 		// SPECIFICATION D'UNE CONVERSION (drapeaux printf)
 		// =====================================================================
 
-		/// @brief Une conversion de format décodée : sa lettre et ses drapeaux, comme dans printf.
+		/**
+		 * @brief Une conversion de format décodée : sa lettre et ses drapeaux, comme dans printf.
+		 */
 		struct NkNumSpec {
 				char conv = 'd';	   ///< d i u x X o b B f F e E g G a A c s p
 				bool left = false;	   ///< '-'
@@ -140,8 +167,15 @@ namespace nkentseu {
 			return n;
 		}
 
-		/// Ecrit les chiffres de v en base `base` (2..16), poids fort d'abord,
-		/// sans terminateur. `out` doit avoir au moins 64 octets. v == 0 -> "0".
+		/**
+		 * @brief Ecrit les chiffres de v en base `base` (2..16), poids fort d'abord,
+		 * sans terminateur. `out` doit avoir au moins 64 octets. v == 0 -> "0".
+		 * @param v La valeur à écrire.
+		 * @param base La base, de 2 à 16 (non vérifiée).
+		 * @param upper true : chiffres A-F en majuscules ; false : a-f.
+		 * @param out Le tampon de l'appelant, au moins 64 octets ; aucun '\0' n'est ajouté.
+		 * @return Le nombre de chiffres écrits dans `out`.
+		 */
 		inline usize NkUIntToDigits(uint64 v, unsigned base, bool upper, char *out) {
 			const char *digs = upper ? "0123456789ABCDEF" : "0123456789abcdef";
 			char tmp[64];
@@ -159,9 +193,13 @@ namespace nkentseu {
 		// ENTIERS
 		// =====================================================================
 
-		/// Emet un entier avec la semantique printf complete.
-		/// @param negative Vrai si la valeur signee est negative (mag = |valeur|)
-		/// @param mag      Magnitude (ou motif de bits pour u/x/o)
+		/**
+		 * @brief Emet un entier avec la semantique printf complete.
+		 * @param negative Vrai si la valeur signee est negative (mag = |valeur|)
+		 * @param mag      Magnitude (ou motif de bits pour u/x/o)
+		 * @param out      Le puits qui reçoit le texte (NkCharSink ou équivalent avec Put et Fill).
+		 * @param sp       La conversion décodée : lettre, drapeaux, largeur, précision.
+		 */
 		template <typename Sink> void NkEmitInteger(Sink &out, const NkNumSpec &sp, bool negative, uint64 mag) {
 			unsigned base = 10u;
 			bool upper = false;
@@ -299,18 +337,26 @@ namespace nkentseu {
 						limb[i] = 0u;
 				}
 
-				/// @brief Vrai si la valeur est zéro.
+				/**
+				 * @brief Vrai si la valeur est zéro.
+				 * @return true si aucun membre n'est utilisé (n == 0).
+				 */
 				bool IsZero() const {
 					return n == 0u;
 				}
 
-				/// @brief Recalcule `n` en retirant les membres de poids fort nuls (invariant : limb[n-1] != 0).
+				/**
+				 * @brief Recalcule `n` en retirant les membres de poids fort nuls (invariant : limb[n-1] != 0).
+				 */
 				void Normalize() {
 					while (n > 0u && limb[n - 1u] == 0u)
 						--n;
 				}
 
-				/// @brief Remplace la valeur par l'entier 64 bits `v`.
+				/**
+				 * @brief Remplace la valeur par l'entier 64 bits `v`.
+				 * @param v La nouvelle valeur.
+				 */
 				void SetU64(uint64 v) {
 					for (uint32 i = 0u; i < kMaxLimbs; ++i)
 						limb[i] = 0u;
@@ -320,7 +366,10 @@ namespace nkentseu {
 					Normalize();
 				}
 
-				/// *= 2^bits
+				/**
+				 * @brief *= 2^bits
+				 * @param bits Le nombre de bits du décalage à gauche ; le résultat doit tenir dans kMaxLimbs membres.
+				 */
 				void ShiftLeft(unsigned bits) {
 					if (IsZero() || bits == 0u)
 						return;
@@ -345,7 +394,10 @@ namespace nkentseu {
 					}
 				}
 
-				/// *= m (m petit)
+				/**
+				 * @brief *= m (m petit)
+				 * @param m Le multiplicateur (32 bits).
+				 */
 				void MulSmall(uint32 m) {
 					uint64 carry = 0u;
 					for (uint32 i = 0u; i < n; ++i) {
@@ -357,7 +409,11 @@ namespace nkentseu {
 						limb[n++] = static_cast<uint32>(carry);
 				}
 
-				/// /= d (d petit), rend le reste
+				/**
+				 * @brief /= d (d petit), rend le reste
+				 * @param d Le diviseur, non nul (32 bits).
+				 * @return Le reste de la division, entre 0 et d - 1.
+				 */
 				uint32 DivSmall(uint32 d) {
 					uint64 rem = 0u;
 					for (uint32 i = n; i-- > 0u;) {
@@ -369,7 +425,11 @@ namespace nkentseu {
 					return static_cast<uint32>(rem);
 				}
 
-				/// @brief Vrai si le bit de rang `i` (0 = poids faible) vaut 1 ; faux au-delà de la valeur.
+				/**
+				 * @brief Vrai si le bit de rang `i` (0 = poids faible) vaut 1 ; faux au-delà de la valeur.
+				 * @param i Le rang du bit.
+				 * @return true si ce bit vaut 1.
+				 */
 				bool TestBit(unsigned i) const {
 					const unsigned li = i >> 5;
 					if (li >= n)
@@ -377,7 +437,11 @@ namespace nkentseu {
 					return ((limb[li] >> (i & 31u)) & 1u) != 0u;
 				}
 
-				/// Un bit a 1 parmi [0, i) ?
+				/**
+				 * @brief Un bit a 1 parmi [0, i) ?
+				 * @param i La borne exclue : on regarde les bits de rang 0 à i - 1.
+				 * @return true si l'un de ces bits vaut 1 (sert à l'arrondi : « reste-t-il quelque chose ? »).
+				 */
 				bool AnyBitBelow(unsigned i) const {
 					const unsigned li = i >> 5;
 					const unsigned b = i & 31u;
@@ -389,7 +453,11 @@ namespace nkentseu {
 					return false;
 				}
 
-				/// Rend la valeur des bits >= k (supposee < 16) et les efface.
+				/**
+				 * @brief Rend la valeur des bits >= k (supposee < 16) et les efface.
+				 * @param k Le rang du premier bit pris.
+				 * @return Les 4 bits à partir du rang k (un chiffre hexadécimal) ; 0 si la valeur est plus courte.
+				 */
 				unsigned ExtractAbove(unsigned k) {
 					const unsigned li = k >> 5;
 					const unsigned b = k & 31u;
@@ -407,8 +475,12 @@ namespace nkentseu {
 					return digit;
 				}
 
-				/// Ecrit la valeur en decimal (poids fort d'abord), rend le nombre
-				/// de chiffres. Detruit la valeur. Zero -> aucun chiffre.
+				/**
+				 * @brief Ecrit la valeur en decimal (poids fort d'abord), rend le nombre
+				 * de chiffres. Detruit la valeur. Zero -> aucun chiffre.
+				 * @param out Le tampon de l'appelant, au moins kMaxIntDigits octets ; aucun '\0' n'est ajouté.
+				 * @return Le nombre de chiffres écrits.
+				 */
 				usize ToDecimal(char *out) {
 					uint32 chunks[40];
 					uint32 nc = 0u;
@@ -434,7 +506,9 @@ namespace nkentseu {
 		// DECOMPOSITION D'UN DOUBLE
 		// =====================================================================
 
-		/// @brief Un double décomposé : ses bits bruts, sa mantisse entière, son exposant et sa catégorie.
+		/**
+		 * @brief Un double décomposé : ses bits bruts, sa mantisse entière, son exposant et sa catégorie.
+		 */
 		struct NkDoubleBits {
 				uint64 bits = 0u;		///< Les 64 bits IEEE 754 tels quels.
 				uint64 mant = 0u;		///< mantisse entiere (bit cache inclus)
@@ -531,7 +605,10 @@ namespace nkentseu {
 					frac.SetU64(fp);
 				}
 
-				/// @brief Produit le chiffre fractionnaire suivant (0 à 9) ; 0 pour toujours une fois le reste nul.
+				/**
+				 * @brief Produit le chiffre fractionnaire suivant (0 à 9) ; 0 pour toujours une fois le reste nul.
+				 * @return Le chiffre suivant, de 0 à 9.
+				 */
 				unsigned NextFracDigit() {
 					if (frac.IsZero())
 						return 0u;
@@ -539,12 +616,18 @@ namespace nkentseu {
 					return frac.ExtractAbove(k);
 				}
 
-				/// @brief Vrai si tous les chiffres fractionnaires restants sont des zéros.
+				/**
+				 * @brief Vrai si tous les chiffres fractionnaires restants sont des zéros.
+				 * @return true si le reste fractionnaire est nul.
+				 */
 				bool FracIsZero() const {
 					return frac.IsZero();
 				}
 
-				/// Reste fractionnaire compare a 1/2 : -1, 0 (egalite exacte), +1
+				/**
+				 * @brief Reste fractionnaire compare a 1/2 : -1, 0 (egalite exacte), +1
+				 * @return -1 si le reste est inférieur à 1/2 (ou nul), 0 s'il vaut exactement 1/2, +1 s'il est supérieur.
+				 */
 				int FracVsHalf() const {
 					if (k == 0u || frac.IsZero())
 						return -1;
@@ -558,9 +641,15 @@ namespace nkentseu {
 		// ARRONDI AU PLUS PROCHE, EGALITE VERS LE PAIR
 		// =====================================================================
 
-		/// Arrondit d[0..n) selon le reste r (-1/0/+1). Rend vrai si la retenue
-		/// est sortie par la gauche (les chiffres valent alors tous '0' et il faut
-		/// prefixer un '1').
+		/**
+		 * @brief Arrondit d[0..n) selon le reste r (-1/0/+1). Rend vrai si la retenue
+		 * est sortie par la gauche (les chiffres valent alors tous '0' et il faut
+		 * prefixer un '1').
+		 * @param d Les chiffres décimaux en caractères ('0' à '9'), modifiés sur place.
+		 * @param n Le nombre de chiffres de `d`.
+		 * @param r Le reste comparé à 1/2 (voir FracVsHalf) : -1, 0 ou +1 ; 0 arrondit vers le chiffre pair.
+		 * @return true si la retenue sort par la gauche (tous les chiffres sont devenus '0').
+		 */
 		inline bool NkRoundDigits(char *d, usize n, int r) {
 			if (n == 0u)
 				return false;
@@ -583,7 +672,14 @@ namespace nkentseu {
 		// CORPS DE FLOTTANTS (sans signe, sans largeur)
 		// =====================================================================
 
-		/// %f : `out` doit avoir kBodyMax octets ; rend la longueur.
+		/**
+		 * @brief %f : `out` doit avoir kBodyMax octets ; rend la longueur.
+		 * @param b Le double décomposé (mantisse, exposant), sans son signe.
+		 * @param prec La précision demandée ; négative : 6, comme printf.
+		 * @param alt Drapeau '#' : garde le point même sans décimale.
+		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
+		 * @return Le nombre de caractères écrits dans `out`.
+		 */
 		inline usize NkFixedBody(const NkDoubleBits &b, int prec, bool alt, char *out) {
 			const uint32 effPrec = prec < 0 ? 6u : static_cast<uint32>(prec);
 			const uint32 gen = effPrec > kMaxPrecision ? kMaxPrecision : effPrec;
@@ -623,7 +719,16 @@ namespace nkentseu {
 			return len;
 		}
 
-		/// %e : rend la longueur ; `expOut` recoit l'exposant decimal APRES arrondi.
+		/**
+		 * @brief %e : rend la longueur ; `expOut` recoit l'exposant decimal APRES arrondi.
+		 * @param b Le double décomposé (mantisse, exposant), sans son signe.
+		 * @param prec La précision demandée ; négative : 6, comme printf.
+		 * @param alt Drapeau '#' : garde le point même sans décimale.
+		 * @param upper true : « E » ; false : « e ».
+		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
+		 * @param expOut Reçoit l'exposant décimal après arrondi ; nul accepté.
+		 * @return Le nombre de caractères écrits dans `out`.
+		 */
 		inline usize NkExpBody(const NkDoubleBits &b, int prec, bool alt, bool upper, char *out, int *expOut) {
 			const uint32 effPrec = prec < 0 ? 6u : static_cast<uint32>(prec);
 			const uint32 gen = effPrec > kMaxPrecision ? kMaxPrecision : effPrec;
@@ -713,7 +818,15 @@ namespace nkentseu {
 			return len;
 		}
 
-		/// %g : rend la longueur.
+		/**
+		 * @brief %g : rend la longueur.
+		 * @param b Le double décomposé (mantisse, exposant), sans son signe.
+		 * @param prec Le nombre de chiffres significatifs ; négatif : 6 ; 0 compte pour 1, comme printf.
+		 * @param alt Drapeau '#' : garde le point et les zéros de fin.
+		 * @param upper true : « E » ; false : « e ».
+		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
+		 * @return Le nombre de caractères écrits dans `out`.
+		 */
 		inline usize NkGeneralBody(const NkDoubleBits &b, int prec, bool alt, bool upper, char *out) {
 			int P = prec < 0 ? 6 : (prec == 0 ? 1 : prec);
 			int X = 0;
@@ -755,7 +868,15 @@ namespace nkentseu {
 			return len;
 		}
 
-		/// %a : hexadecimal flottant (0x1.8p+1). Rend la longueur.
+		/**
+		 * @brief %a : hexadecimal flottant (0x1.8p+1). Rend la longueur.
+		 * @param b Le double décomposé (mantisse, exposant), sans son signe.
+		 * @param prec Le nombre de chiffres hexadécimaux après le point ; négatif : juste ce qu'il faut pour être exact.
+		 * @param alt Drapeau '#' : garde le point même sans chiffre après.
+		 * @param upper true : « 0X », « P » et chiffres A-F ; false : minuscules.
+		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
+		 * @return Le nombre de caractères écrits dans `out`.
+		 */
 		inline usize NkHexBody(const NkDoubleBits &b, int prec, bool alt, bool upper, char *out) {
 			const char *digs = upper ? "0123456789ABCDEF" : "0123456789abcdef";
 			usize len = 0u;
@@ -818,8 +939,16 @@ namespace nkentseu {
 			return len;
 		}
 
-		/// Corps d'un flottant fini selon la conversion (f F e E g G a A).
-		/// Signe et largeur exclus. `out` doit avoir kBodyMax octets.
+		/**
+		 * @brief Corps d'un flottant fini selon la conversion (f F e E g G a A).
+		 * Signe et largeur exclus. `out` doit avoir kBodyMax octets.
+		 * @param b Le double fini, décomposé, sans son signe.
+		 * @param conv La lettre de conversion ; une lettre inconnue est traitée comme 'g'.
+		 * @param prec La précision demandée ; négative : la valeur par défaut de la conversion.
+		 * @param alt Drapeau '#'.
+		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
+		 * @return Le nombre de caractères écrits dans `out`.
+		 */
 		inline usize NkFloatBody(const NkDoubleBits &b, char conv, int prec, bool alt, char *out) {
 			switch (conv) {
 				case 'f':
@@ -841,7 +970,15 @@ namespace nkentseu {
 			}
 		}
 
-		/// Corps d'un flottant QUELCONQUE (inf / nan compris), sans signe.
+		/**
+		 * @brief Corps d'un flottant QUELCONQUE (inf / nan compris), sans signe.
+		 * @param b Le double décomposé, sans son signe ; infini et NaN acceptés.
+		 * @param conv La lettre de conversion ; une majuscule donne « INF » et « NAN ».
+		 * @param prec La précision demandée (ignorée pour inf et nan).
+		 * @param alt Drapeau '#'.
+		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
+		 * @return Le nombre de caractères écrits dans `out`.
+		 */
 		inline usize NkFloatBodyAny(const NkDoubleBits &b, char conv, int prec, bool alt, char *out) {
 			const bool upper = (conv == 'F' || conv == 'E' || conv == 'G' || conv == 'A');
 			if (b.isNan) {
@@ -861,7 +998,12 @@ namespace nkentseu {
 			return NkFloatBody(b, conv, prec, alt, out);
 		}
 
-		/// Emet un flottant avec la semantique printf complete.
+		/**
+		 * @brief Emet un flottant avec la semantique printf complete.
+		 * @param out Le puits qui reçoit le texte (NkCharSink ou équivalent avec Put et Fill).
+		 * @param sp La conversion décodée : lettre, drapeaux, largeur, précision.
+		 * @param v La valeur ; son signe, l'infini et NaN sont gérés ici.
+		 */
 		template <typename Sink> void NkEmitFloat(Sink &out, const NkNumSpec &sp, double v) {
 			const NkDoubleBits b = NkDecompose(v);
 			char body[kBodyMax];
@@ -893,9 +1035,14 @@ namespace nkentseu {
 				out.Fill(' ', pad);
 		}
 
-		/// Emet un pointeur : « 0x » + hexadecimal minimal (nullptr -> 0x0).
-		/// Choix delibere, identique sur toutes les plateformes (la CRT MinGW
-		/// imprime 16 chiffres sans prefixe, glibc « 0x… » ou « (nil) »).
+		/**
+		 * @brief Emet un pointeur : « 0x » + hexadecimal minimal (nullptr -> 0x0).
+		 * Choix delibere, identique sur toutes les plateformes (la CRT MinGW
+		 * imprime 16 chiffres sans prefixe, glibc « 0x… » ou « (nil) »).
+		 * @param out Le puits qui reçoit le texte.
+		 * @param sp La conversion décodée ; on en garde la largeur et les drapeaux '-' et '0' (elle devient %#x).
+		 * @param p L'adresse, en entier non signé.
+		 */
 		template <typename Sink> void NkEmitPointer(Sink &out, const NkNumSpec &sp, uintptr p) {
 			NkNumSpec s = sp;
 			s.conv = 'x';

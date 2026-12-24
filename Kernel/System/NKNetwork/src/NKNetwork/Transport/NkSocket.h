@@ -65,6 +65,9 @@
 #include <ws2tcpip.h>
 
 // Alias de type pour le handle de socket Windows.
+/**
+ * @brief Type natif d'un socket sur Windows.
+ */
 using NkNativeSocketHandle = SOCKET;
 
 // Valeur constante représentant un socket invalide sous Windows.
@@ -330,6 +333,7 @@ namespace nkentseu {
 				 * @brief (16/12/2026) L'adresse est juste, même sans port.
 				 * @note IsValid() refuse le port 0, qui ne désigne personne à JOINDRE ; pour ÉCOUTER, il veut dire
 				 *       « que le système en choisisse un ».
+				 * @return vrai si la condition est vraie
 				 */
 				[[nodiscard]] bool HasHost() const noexcept {
 					return mValid;

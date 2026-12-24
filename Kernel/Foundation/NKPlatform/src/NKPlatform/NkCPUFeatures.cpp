@@ -9,7 +9,7 @@
 //  - Fallback vers des valeurs par défaut conservatrices
 //  - Thread-safe grâce au singleton avec initialisation statique locale
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

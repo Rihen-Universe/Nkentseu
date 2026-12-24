@@ -154,6 +154,19 @@ def main():
     # Une unité renommée (table des noms de fichiers) se compile sous son nouveau nom pour
     # la version de travail, sous l'ancien pour la référence (l'ancien fichier est remis le
     # temps de compiler, comme toute source modifiée).
+    # Une unité renommée AVANT la référence n'a plus son ancien nom dans la référence : on la
+    # compile alors sous son nouveau nom des deux côtés (sinon « fichier absent », à tort).
+    listed = subprocess.run(["git", "-C", root, "ls-tree", "-r", "--name-only", options.ref],
+                            capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    in_reference = {line.strip().lower() for line in listed.splitlines() if line.strip()}
+
+    def reference_source(path, entry):
+        old = entry.get("reference_file")
+        if not old:
+            return path
+        relative = os.path.relpath(old, root).replace("\\", "/").lower()
+        return old if relative in in_reference else path
+
     jobs = []
     reference_jobs = []
     for directory in options.dirs:
@@ -161,7 +174,7 @@ def main():
             entry = database.entries_by_file[nk_clang.normalize_path(path)]
             jobs.append((path, entry["arguments"], entry["directory"]))
             reference_jobs.append((path, entry["arguments"], entry["directory"],
-                                   entry.get("reference_file", path)))
+                                   reference_source(path, entry)))
 
     # Seules les sources C et C++ comptent pour la compilation ; les outils, la table et
     # les textes ne sont jamais échangés (un script en cours d'usage peut être verrouillé).

@@ -1,0 +1,6 @@
+corps : 1 et 2
+paire 1 - 2 : normale (1.0, 0.0, 0.0), profondeur 0.50
+pas 1 : entrées 1, séjours 0, sorties 0
+pas 2 : entrées 0, séjours 1, sorties 0
+pas 3 : entrées 0, séjours 0, sorties 1
+rayon : corps 1, distance 4.00, point (-1.0, 0.0, 0.0)

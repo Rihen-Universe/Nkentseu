@@ -8,7 +8,7 @@
 // LE DÉFAUT : le rayon du monde lisait un champ de hauteur comme sa boîte
 // englobante (NkCollisionWorld.cpp, « concave non géré -> AABB »). Le rayon exact
 // est NkRayHeightfield3D (NkColConcave.h) ; l'ancien chemin reste joignable par
-// NkRayonChampAncien(true), pour la contre-épreuve DANS CE BINAIRE.
+// NkUseLegacyHeightfieldRay(true), pour la contre-épreuve DANS CE BINAIRE.
 //
 // LES CRITÈRES SONT ÉCRITS ICI AVANT LA PREMIÈRE MESURE (25/11, recopiés de
 // Tests/agents_14-10/ETAT_monde-ouvert-1.md). Un critère changé après mesure le dit
@@ -368,14 +368,14 @@ namespace {
 		// R1 contre-épreuve : l'ancien chemin, même binaire
 		// 50 rayons verticaux seulement : l'ancien chemin parcourt les 16,8 M hauteurs à
 		// CHAQUE rayon (NkComputeAABB3D), 4 000 rayons dureraient des heures en Debug.
-		collision::NkRayonChampAncien(true);
+		collision::NkUseLegacyHeightfieldRay(true);
 		const Bilan1 anc = Comparer(w, c, L, R, R.debut[0], R.debut[0] + 50u);
 		collision::NkRayHit3D h0;
 		collision::NkRay3D haut = R.r[0];
 		haut.origin.y = 1000.f; // un rayon venu d'au-dessus de la boîte
 		haut.maxT = 2000.f;
 		const bool ok0 = w.Raycast3D(haut, h0);
-		collision::NkRayonChampAncien(false);
+		collision::NkUseLegacyHeightfieldRay(false);
 		const collision::NkAABB3D boite = collision::NkComputeAABB3D(c.Forme());
 		Dire("  contre-épreuve (ancien chemin) : verticaux %u désaccords, erreur max %.1f mm ; d'en haut, touché à "
 			 "y = %.3f (sommet de la boîte %.3f)",
@@ -537,9 +537,9 @@ namespace {
 		const Pente p4 = RoulerPente(true, false, 4);
 		Dire("  V1 diagnostic, 4 sous-pas par pas : déplacement %.3f mm (1 sous-pas : %.3f mm)", p4.depl * 1e3,
 			 p.depl * 1e3);
-		collision::NkRayonChampAncien(true);
+		collision::NkUseLegacyHeightfieldRay(true);
 		const Pente anc = RoulerPente(true);
-		collision::NkRayonChampAncien(false);
+		collision::NkUseLegacyHeightfieldRay(false);
 		Dire("  contre-épreuve (ancien chemin) : tangage %.3f°, déplacement %.3f mm, roues au sol %u/4, centre %.3f m",
 			 anc.tangage, anc.depl * 1e3, anc.sol, anc.garde);
 		Dire("  (l'ancienne contre-épreuve « perd la pente », fausse, voir plus haut : %s)",
@@ -638,9 +638,9 @@ namespace {
 		Verifier(ok2, "V2 aucune roue à plus de 2 cm sous le sol");
 		Verifier(ok3, "V2 roues en l'air <= 1 % des images-roues");
 		Verifier(ok4, "V2 la voiture a passé la bosse (z >= +60 m)");
-		collision::NkRayonChampAncien(true);
+		collision::NkUseLegacyHeightfieldRay(true);
 		const Colline a = RoulerColline();
-		collision::NkRayonChampAncien(false);
+		collision::NkUseLegacyHeightfieldRay(false);
 		const float64 airA = a.imagesRoues ? (float64)a.enLAir / (float64)a.imagesRoues : 1.0;
 		Dire("  contre-épreuve (ancien chemin) : écart max %.1f mm ; plus bas %.1f mm ; en l'air %.2f %% ; z final %.1f m",
 			 a.ecartMax * 1e3, a.sousMin * 1e3, airA * 100.0, a.zFin);
