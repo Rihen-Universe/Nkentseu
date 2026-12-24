@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoStream.cpp — Streaming REEL visible (NkStreamingSystem)
 // -----------------------------------------------------------------------------

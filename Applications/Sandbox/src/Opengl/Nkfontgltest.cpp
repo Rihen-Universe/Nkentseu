@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file    NkFontGLTest.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief   Test NKFont SANS NKRHI — OpenGL 3.3 direct via GLAD.
  *
  * OBJECTIF : Valider que NKFont produit des pixels corrects

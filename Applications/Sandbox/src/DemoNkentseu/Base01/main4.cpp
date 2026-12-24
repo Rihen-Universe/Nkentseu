@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ex03_pattern_b_polling.cpp
 // Pattern B - Polling direct (NkInputQuery / NkInput)

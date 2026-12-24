@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo6_HierarchicalMaterials.cpp  — M.4 : Hierarchical Material Instances
 //

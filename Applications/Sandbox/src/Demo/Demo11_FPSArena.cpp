@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo11_FPSArena.cpp  — Arene FPS style ce_que_je_veux.jpg
 //

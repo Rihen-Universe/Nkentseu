@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // usage_example.cpp
 // Démonstrations : suffisance du NkSurfaceDesc + multi-renderer

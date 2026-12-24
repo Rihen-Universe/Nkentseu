@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHIDemoFull_NkSL.cpp  — v3.0 (NkSL shader language)
 //

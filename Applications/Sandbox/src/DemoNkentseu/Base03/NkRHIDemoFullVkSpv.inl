@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHIDemoFullVkSpv.inl - SPIR-V precompiled for NkRHIDemoFull (Vulkan)
 // Generated from GLSL shaders with ndcZScale/ndcZOffset support.

@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUIDemoMain.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Point d'entrée de la démo NkUI complète.
  *          Utilise NkUIDemo (header-only) + NkUICPURenderer offline.
  *

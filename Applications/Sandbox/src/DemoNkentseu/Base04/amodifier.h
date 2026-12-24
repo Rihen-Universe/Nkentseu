@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * PATCH : Intégration NkUIMultiViewportManager dans nkmain.cpp
  *
