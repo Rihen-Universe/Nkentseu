@@ -8,6 +8,77 @@
 
 ---
 
+## En bref
+
+NKFileSystem manipule les fichiers, les dossiers et les chemins de la même façon sur toutes les plateformes, sans
+bibliothèque standard : `NkPath` (chemin normalisé avec « / »), `NkFile` (fichier RAII et lectures/écritures d'un
+coup), `NkDirectory` (création, énumération avec filtre, copie, dossiers de l'utilisateur), `NkFileSystem` (lecteurs,
+attributs, espace disque), `NkFileWatcher` (surveillance asynchrone) et `NkFileCreateExclusive` (créer un fichier
+seulement si son nom est libre, atomique entre processus). Tous les chemins `const char *` sont en UTF-8 ; sous
+Windows, ils passent par les API larges, donc un dossier « Été 2026 » fonctionne.
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKMemory`, `NKContainers`, `NKThreading`, `NKLogger` (déclarées dans
+`NKFileSystem.jenga`). Construction par Jenga depuis la racine du dépôt ; les passages « CMake » et « Makefile » plus
+bas datent d'avant Jenga et ne sont plus à suivre.
+
+**Exemple** (compilé avec les drapeaux du module, lié aux bibliothèques de `Build/Lib/Debug-Windows` et exécuté : code
+0 ; la sortie est celle donnée dessous, et une attente faussée change bien la sortie) :
+
+```cpp
+#include <new>                    // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKFileSystem/NkDirectory.h"
+#include "NKFileSystem/NkFile.h"
+#include "NKFileSystem/NkFileExclusive.h"
+#include "NKFileSystem/NkPath.h"
+#include "NKContainers/String/NkPrint.h"
+
+using namespace nkentseu;
+
+int main() {
+    // Un dossier de travail sous le dossier temporaire, repris à zéro.
+    NkPath root = NkPath::GetTempDirectory() / "nk_exemple_filesystem";
+    NkDirectory::Delete(root, true);
+    NkDirectory::CreateRecursive(root / "notes");
+
+    // Écrire puis relire un fichier texte (chemins UTF-8, séparateur « / » partout).
+    NkPath file = root / "notes" / "hello.txt";
+    NkFile::WriteAllText(file, NkString("bonjour"));
+    NkPrintln("relu : {}", NkFile::ReadAllText(file).CStr());
+    NkPrintln("nom : {}, extension : {}", file.GetFileName().CStr(), file.GetExtension().CStr());
+
+    // Lister les fichiers d'un dossier avec un filtre.
+    NkVector<NkString> found = NkDirectory::GetFiles(root / "notes", "*.txt");
+    NkPrintln("{} fichier(s) .txt", found.Size());
+
+    // Réserver un nom : un seul appel réussit, même entre processus.
+    NkPath lock = root / "verrou.txt";
+    NkCreateExclusiveResult first = NkFileCreateExclusive(lock.CStr(), "a", 1);
+    NkCreateExclusiveResult second = NkFileCreateExclusive(lock.CStr(), "b", 1);
+    NkPrintln("premier : {}, second : {}", first == NkCreateExclusiveResult::NK_CREATED,
+              second == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
+
+    NkDirectory::Delete(root, true);
+    return 0;
+}
+```
+
+```text
+relu : bonjour
+nom : hello.txt, extension : .txt
+1 fichier(s) .txt
+premier : true, second : true
+```
+
+**Noms en anglais.** Les aides internes s'appellent `NkSpecialFolderUtf8`, `NkFsToUtf8`, `NkFsIsDotOrDotDot`,
+`NormalizeFolder`, `JoinFolder`, `AddFolder`, `AddParentFolders` ; les énumérateurs de `NkDirectory::NkDirProbe` sont
+`NK_DirProbe_Unreadable`, `NK_DirProbe_Empty` et `NK_DirProbe_NotEmpty` (ex-`Illisible`, `Vide`, `Plein`). La table
+de renommage rejouable est `Tools/EnglishNaming/rename_table_NKFileSystem.tsv`.
+
+**Dates.** Les dates de `NkFileAttributes` sont brutes : des FILETIME (100 ns depuis 1601) sous Windows, des secondes
+depuis 1970 sous POSIX ; `NkFileChangeEvent::Timestamp` est toujours en secondes depuis 1970.
+
+---
+
 ## 📋 Table des Matières
 
 1. [Aperçu](#-aperçu)
@@ -286,6 +357,7 @@ if (!NkFileSystem::IsSymbolicLink("current")) {
 | **NKCore**       | 1.0.0            | Types de base (`nk_int64`, `usize`, etc.)        |
 | **NKContainers** | 1.0.0            | `NkString`, `NkVector<T>`                        |
 | **NKPlatform**   | 1.0.0            | Détection de plateforme (`NKENTSEU_PLATFORM_*`) |
+| **NKMemory**, **NKThreading**, **NKLogger** | 1.0.0 | Mémoire, fil du watcher, journal (voir `NKFileSystem.jenga`) |
 | **Compilateur**  | C++11 minimum    | Support des enums class, constexpr, etc.         |
 
 ### Intégration dans un Projet CMake
