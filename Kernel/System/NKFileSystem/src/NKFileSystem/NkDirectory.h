@@ -47,9 +47,9 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.1 : Structure NkDirectoryEntry
 	// =====================================================================
-	// Représente une entrée de répertoire (fichier ou sous-répertoire)
-	// avec métadonnées associées.
-
+	/// Une entrée de répertoire (fichier ou sous-répertoire) avec ses métadonnées.
+	/// Renvoyée par NkDirectory::GetEntries ; chaque champ est copié, l'entrée ne
+	/// garde aucun lien avec le système de fichiers après sa création.
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDirectoryEntry {
 			// -------------------------------------------------------------
 			// Champs publics — métadonnées de l'entrée
@@ -74,8 +74,7 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.2 : Enum NkSearchOption — Options de recherche
 	// =====================================================================
-	// Contrôle la profondeur de parcours lors de l'énumération.
-
+	/// Profondeur de parcours d'une énumération de répertoire.
 	enum class NkSearchOption {
 		NK_TOP_DIRECTORY_ONLY, ///< Ne parcourir que le répertoire spécifié
 		NK_ALL_DIRECTORIES	   ///< Parcours récursif de tous les sous-répertoires
@@ -84,9 +83,11 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.3 : Classe NkDirectory — Utilitaires statiques
 	// =====================================================================
-	// Classe utilitaire fournissant des opérations statiques sur les répertoires.
-	// Aucune instanciation requise : toutes les méthodes sont statiques.
-
+	/// Opérations sur les répertoires : création, suppression, copie, déplacement,
+	/// énumération avec filtre glob, dossiers spéciaux de l'utilisateur.
+	/// Classe utilitaire sans état : toutes les méthodes sont statiques, aucune
+	/// instance n'est nécessaire. Les chemins sont en UTF-8 ; les méthodes sont
+	/// appelables depuis n'importe quel fil (aucun état partagé).
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDirectory {
 		public:
 			// -------------------------------------------------------------
@@ -134,7 +135,12 @@ namespace nkentseu {
 			///       freedesktop (~/.local/share/Trash). macOS : ~/.Trash.
 			/// @return true si déplacé ; false si non supporté/échec (l'appelant peut alors
 			///         retomber sur Delete pour une suppression définitive).
+			/// @param path Chemin du fichier ou du répertoire à mettre à la corbeille
 			static bool MoveToTrash(const char *path);
+
+			/// Version NkPath de MoveToTrash(const char *).
+			/// @param path Chemin du fichier ou du répertoire à mettre à la corbeille
+			/// @return true si déplacé ; false si non supporté ou en échec
 			static bool MoveToTrash(const NkPath &path);
 
 			/// Vérifie si un répertoire existe sur le système.
@@ -297,6 +303,9 @@ namespace nkentseu {
 			//    sous le profil, et un Linux en francais suit `XDG_DESKTOP_DIR`. Le
 			//    selecteur de fichiers du kit en a besoin pour sa section « Acces rapide » ;
 			//    la connaissance appartient au systeme de fichiers, pas a l'editeur.
+
+			/// Les dossiers usuels de l'utilisateur, à résoudre avec GetUserFolder().
+			/// `Count` n'est pas un dossier : c'est le nombre de dossiers de la liste.
 			enum class NkUserFolder : nkentseu::uint8 {
 				Desktop = 0,
 				Documents,
@@ -337,6 +346,8 @@ namespace nkentseu {
 			//    volume demonte) n'est ni vide ni plein. `Empty()` rend `true` dans ce cas
 			//    -- il annonce « vide » ce qu'il n'a pas pu lire. L'appelant doit pouvoir
 			//    dire « je ne sais pas », sinon l'interface ment.
+
+			/// Verdict à trois états de Probe() : illisible, vide, ou non vide.
 			enum class NkDirProbe : nkentseu::uint8 {
 				NK_DirProbe_Unreadable = 0, ///< le dossier n'existe pas, ou son ouverture est refusee
 				NK_DirProbe_Empty,		   ///< ouvert, parcouru, rien qui compte
@@ -393,8 +404,13 @@ namespace nkentseu {
 	// Fournit des alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
+		/// Alias de transition de ::nkentseu::NkDirectoryEntry.
 		using NkDirectoryEntry = ::nkentseu::NkDirectoryEntry;
+
+		/// Alias de transition de ::nkentseu::NkSearchOption.
 		using NkSearchOption = ::nkentseu::NkSearchOption;
+
+		/// Alias de transition de ::nkentseu::NkDirectory.
 		using NkDirectory = ::nkentseu::NkDirectory;
 	} // namespace entseu
 

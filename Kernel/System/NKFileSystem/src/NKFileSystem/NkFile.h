@@ -46,9 +46,9 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.1 : Enum NkFileMode — Flags d'ouverture de fichier
 	// =====================================================================
-	// Combinaison de flags pour spécifier le mode d'accès et le comportement
-	// lors de l'ouverture d'un fichier. Compatible avec les modes fopen C.
-
+	/// Mode d'ouverture d'un fichier : combinaison de flags d'accès, de comportement
+	/// et de format, équivalente aux modes de `fopen` (« r », « wb+ », ...).
+	/// Se combine avec `|` et se teste avec NkHasFlag().
 	enum class NkFileMode : uint32 {
 		NK_NONE = 0, ///< Aucun mode (valeur par défaut)
 
@@ -103,15 +103,21 @@ namespace nkentseu {
 		NK_READ_APPEND_BINARY = NK_READ | NK_APPEND | NK_BINARY ///< Lecture/ajout binaire : "ab+"
 	};
 
-	// Alias pour compatibilité avec les opérations bitwise
+	/// Alias de NkFileMode, nommé pour les combinaisons de flags (opérations bit à bit).
 	using NkFileModeFlags = NkFileMode;
 
-	// Opérateur OR pour combinaison de flags
+	/// Combine deux modes d'ouverture (OU bit à bit).
+	/// @param a Premier mode
+	/// @param b Second mode
+	/// @return Le mode portant les flags de `a` et de `b`
 	inline NkFileModeFlags operator|(NkFileModeFlags a, NkFileModeFlags b) {
 		return static_cast<NkFileModeFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
 	}
 
-	// Opérateur AND pour test de flags
+	/// Isole les flags communs à deux modes (ET bit à bit), pour tester un flag.
+	/// @param a Premier mode
+	/// @param b Second mode
+	/// @return Le mode portant les seuls flags présents dans `a` ET dans `b`
 	inline NkFileModeFlags operator&(NkFileModeFlags a, NkFileModeFlags b) {
 		return static_cast<NkFileModeFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
 	}
@@ -127,8 +133,7 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.2 : Enum NkSeekOrigin — Origines de recherche
 	// =====================================================================
-	// Spécifie le point de référence pour les opérations de Seek().
-
+	/// Point de référence d'un déplacement de la position de lecture/écriture (Seek()).
 	enum class NkSeekOrigin {
 		NK_BEGIN,	///< Début du fichier (équivalent à SEEK_SET)
 		NK_CURRENT, ///< Position courante (équivalent à SEEK_CUR)
@@ -138,9 +143,12 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.3 : Classe NkFile — Gestion RAII des fichiers
 	// =====================================================================
-	// Encapsule un descripteur fichier (FILE*) derrière un pointeur void* opaque.
-	// Politique RAII : Close() est automatiquement appelé par le destructeur.
-
+	/// Fichier ouvert, en lecture et/ou écriture, avec des fonctions statiques pour
+	/// les opérations « d'un coup » (existence, copie, lecture complète, ...).
+	/// Possède un descripteur opaque (FILE*, ou AAsset* sur Android) : le destructeur
+	/// appelle Close(). Non copiable ; déplaçable (la source est alors fermée).
+	/// Une instance se manipule depuis un seul fil à la fois ; les fonctions statiques
+	/// sont appelables depuis n'importe quel fil. Chemins en UTF-8.
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFile {
 		private:
 			// -------------------------------------------------------------
@@ -374,8 +382,13 @@ namespace nkentseu {
 
 			/// Déplace un fichier vers la corbeille du système (annulable). Voir
 			/// NkDirectory::MoveToTrash (implémentation partagée, gère fichiers et dossiers).
+			/// @param path Chemin du fichier à mettre à la corbeille
 			/// @return true si déplacé ; false si non supporté/échec.
 			static bool MoveToTrash(const char *path);
+
+			/// Version NkPath de MoveToTrash(const char *).
+			/// @param path Chemin du fichier à mettre à la corbeille
+			/// @return true si déplacé ; false si non supporté/échec.
 			static bool MoveToTrash(const NkPath &path);
 
 			/// Copie un fichier vers une destination.
@@ -569,8 +582,13 @@ namespace nkentseu {
 	// Fournit des alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
+		/// Alias de transition de ::nkentseu::NkFileMode.
 		using NkFileMode = ::nkentseu::NkFileMode;
+
+		/// Alias de transition de ::nkentseu::NkSeekOrigin.
 		using NkSeekOrigin = ::nkentseu::NkSeekOrigin;
+
+		/// Alias de transition de ::nkentseu::NkFile.
 		using NkFile = ::nkentseu::NkFile;
 	} // namespace entseu
 

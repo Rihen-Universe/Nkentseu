@@ -36,13 +36,13 @@ namespace nkentseu {
 			static const int kMax = 4096; ///< NTFS accepte bien plus que MAX_PATH avec les API larges
 			wchar_t w[kMax];
 			bool ok = false;
-			explicit NkFsLarge(const char *chemin) noexcept {
+			explicit NkFsLarge(const char *path) noexcept {
 				w[0] = 0;
-				if (!chemin)
+				if (!path)
 					return;
-				ok = !NkFsMutationAnsi() && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, chemin, -1, w, kMax) > 0;
+				ok = !NkFsMutationAnsi() && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, w, kMax) > 0;
 				if (!ok)
-					ok = MultiByteToWideChar(CP_ACP, 0, chemin, -1, w, kMax) > 0;
+					ok = MultiByteToWideChar(CP_ACP, 0, path, -1, w, kMax) > 0;
 			}
 	};
 
@@ -54,7 +54,7 @@ namespace nkentseu {
 	}
 
 	/// « . » ou « .. » (en UTF-16).
-	inline bool NkFsPointOuPoints(const wchar_t *n) noexcept {
+	inline bool NkFsIsDotOrDotDot(const wchar_t *n) noexcept {
 		return n[0] == L'.' && (n[1] == L'\0' || (n[1] == L'.' && n[2] == L'\0'));
 	}
 

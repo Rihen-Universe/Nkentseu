@@ -46,8 +46,7 @@ namespace nkentseu {
 	// =====================================================================
 	//  Énumération : NkFileChangeType
 	// =====================================================================
-	// Types d'événements de changement de fichier supportés par le watcher.
-
+	/// Nature d'un changement détecté par NkFileWatcher.
 	enum class NkFileChangeType {
 		NK_CREATED,			 ///< Fichier ou répertoire nouvellement créé.
 		NK_DELETED,			 ///< Fichier ou répertoire supprimé.
@@ -59,8 +58,10 @@ namespace nkentseu {
 	// =====================================================================
 	//  Structure : NkFileChangeEvent
 	// =====================================================================
-	// Conteneur de données transportant les informations d'un événement détecté.
-
+	/// Un changement détecté : sa nature, le chemin concerné et sa date.
+	/// Transmis par référence constante à NkFileWatcherCallback::OnFileChanged ;
+	/// la valeur n'existe que le temps de l'appel (la copier pour la garder).
+	/// `Timestamp` est en secondes depuis le 1er janvier 1970 (heure de la détection).
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileChangeEvent {
 			NkFileChangeType Type; ///< Type de l'événement survenu.
 			NkString Path;		   ///< Chemin complet de l'élément concerné.
@@ -83,9 +84,10 @@ namespace nkentseu {
 	// =====================================================================
 	//  Interface : NkFileWatcherCallback
 	// =====================================================================
-	// Interface abstraite pour recevoir les notifications de changement de fichiers.
-	// Les utilisateurs doivent hériter de cette classe et implémenter OnFileChanged().
-
+	/// Interface de réception des changements de fichiers.
+	/// Dériver de cette classe et implémenter OnFileChanged(), puis la passer à
+	/// NkFileWatcher. L'objet doit rester vivant tant que le watcher tourne
+	/// (le watcher ne le possède pas).
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileWatcherCallback {
 		public:
 			// -------------------------------------------------------------
@@ -109,9 +111,11 @@ namespace nkentseu {
 	// =====================================================================
 	//  Classe : NkFileWatcher
 	// =====================================================================
-	// Classe principale de surveillance asynchrone des changements de fichiers.
-	// Encapsule la logique multi-plateforme et notifie via un callback utilisateur.
-
+	/// Surveillance asynchrone des changements dans un répertoire (récursive ou non).
+	/// Un fil dédié, démarré par Start() et arrêté par Stop() (et par le destructeur),
+	/// attend les notifications du système (ReadDirectoryChangesW sous Windows,
+	/// inotify sous Linux) et appelle le callback utilisateur depuis ce fil.
+	/// Le watcher ne possède pas le callback ; le chemin surveillé est copié.
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileWatcher {
 		private:
 			// -------------------------------------------------------------
@@ -248,9 +252,10 @@ namespace nkentseu {
 	// =================================================================
 	//  Classe : NkSimpleFileWatcher
 	// =================================================================
-	// Adaptateur permettant d'utiliser NkFileWatcher avec une simple fonction
-	// ou lambda, sans créer de classe dérivée de NkFileWatcherCallback.
-
+	/// Adaptateur : surveille un répertoire en appelant une simple fonction
+	/// (`OnChanged`), sans écrire de classe dérivée de NkFileWatcherCallback.
+	/// La fonction est appelée depuis le fil du watcher : elle doit être sûre
+	/// vis-à-vis des fils.
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkSimpleFileWatcher : public NkFileWatcherCallback {
 		private:
 			// ---------------------------------------------------------

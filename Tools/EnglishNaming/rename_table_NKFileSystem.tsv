@@ -71,3 +71,5 @@ NKFileSystem	token	SurveillerUnDossierAccentue	WatchAccentedFolder	Kernel/System
 NKFileSystem	token	NKFileSystemExclusif	NKFileSystemExclusive	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	groupe de TEST_CASE (argument de macro)
 NKFileSystem	token	NomLibreNomPrisParentAbsent	FreeNameTakenNameMissingParent	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	nom du cas de TEST_CASE (argument de macro)
 NKFileSystem	token	QuatreFilsUnSeulGagnantParManche	FourThreadsSingleWinnerPerRound	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	nom du cas de TEST_CASE (argument de macro)
+NKFileSystem	function	nkentseu::NkFsPointOuPoints	NkFsIsDotOrDotDot		
+NKFileSystem	parameter	nkentseu::NkFsLarge::NkFsLarge()::chemin	path	Kernel/System/NKFileSystem/src/NKFileSystem/NkFsLarge.h	

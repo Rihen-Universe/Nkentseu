@@ -458,7 +458,7 @@ namespace nkentseu {
 		// Parcours de toutes les entrées du répertoire
 		do {
 			// Ignorer les entrées spéciales "." et ".."
-			if (NkFsPointOuPoints(findData.cFileName)) {
+			if (NkFsIsDotOrDotDot(findData.cFileName)) {
 				continue;
 			}
 			char name[1024];
@@ -550,7 +550,7 @@ namespace nkentseu {
 		}
 
 		do {
-			if (NkFsPointOuPoints(findData.cFileName)) {
+			if (NkFsIsDotOrDotDot(findData.cFileName)) {
 				continue;
 			}
 			char name[1024];

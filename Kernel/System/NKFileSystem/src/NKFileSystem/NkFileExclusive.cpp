@@ -52,8 +52,11 @@ namespace nkentseu {
 	}
 
 	NkCreateExclusiveResult NkFileCreateExclusive(const char *path, const void *data, usize size) {
+		// Arguments invalides : échec immédiat, rien n'est créé.
 		if (!path || !*path || (size > 0 && !data))
 			return NkCreateExclusiveResult::NK_FAILED;
+
+		// Banc de contre-épreuve : la variante non atomique prend la place de la vraie.
 		if (NkFileExclusiveMutation())
 			return NkFeNonAtomic(path, data, size);
 
@@ -65,6 +68,7 @@ namespace nkentseu {
 		NkFsLarge large(path);
 		if (!large.ok)
 			return NkCreateExclusiveResult::NK_FAILED;
+
 		// CREATE_NEW : le système crée le fichier SEULEMENT si le nom est libre, en une opération.
 		HANDLE h = CreateFileW(large.w, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL,
 							   nullptr);
@@ -78,6 +82,8 @@ namespace nkentseu {
 				return NkCreateExclusiveResult::NK_ALREADY_EXISTS;
 			return NkCreateExclusiveResult::NK_FAILED;
 		}
+
+		// Écriture par morceaux d'au plus 1 Gio (limite d'un appel WriteFile).
 		while (remaining > 0) {
 			const DWORD chunk = remaining > 0x40000000u ? 0x40000000u : static_cast<DWORD>(remaining);
 			DWORD n = 0;
@@ -88,8 +94,10 @@ namespace nkentseu {
 			p += n;
 			remaining -= n;
 		}
+
 		if (!CloseHandle(h))
 			written = false;
+
 		if (!written) {
 			// Le fichier que CET appel vient de créer ne contient que des octets partiels de cet appel : on le retire,
 			// pour que le nom redevienne libre (aucune donnée d'autrui n'est touchée).
@@ -102,6 +110,8 @@ namespace nkentseu {
 		const int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
 		if (fd < 0)
 			return errno == EEXIST ? NkCreateExclusiveResult::NK_ALREADY_EXISTS : NkCreateExclusiveResult::NK_FAILED;
+
+		// Écriture jusqu'au dernier octet ; un appel interrompu (EINTR) est repris.
 		while (remaining > 0) {
 			const ssize_t n = write(fd, p, remaining);
 			if (n < 0 && errno == EINTR)
@@ -113,8 +123,10 @@ namespace nkentseu {
 			p += n;
 			remaining -= static_cast<usize>(n);
 		}
+
 		if (close(fd) != 0)
 			written = false;
+
 		if (!written) {
 			// Même règle que sous Windows : seul le fichier partiel de CET appel est retiré.
 			unlink(path);

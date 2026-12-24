@@ -53,7 +53,13 @@
 
 namespace nkentseu {
 
-	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/// Un chemin de fichier ou de répertoire, normalisé avec le séparateur « / »
+	/// sur toutes les plateformes (les « \ » saisis sont convertis).
+	/// Valeur : copiable, possède sa propre chaîne ; aucun accès au disque dans
+	/// les méthodes de manipulation de texte (GetFileName, Combine, ...). Les
+	/// fonctions statiques de fin de classe interrogent l'environnement (dossier
+	/// courant, de l'exécutable, temporaire) et sont appelables depuis tout fil.
+	/// Classe exportée : les méthodes n'ont PAS besoin de macro d'export.
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkPath {
 		private:
 			// -------------------------------------------------------------
@@ -284,6 +290,10 @@ namespace nkentseu {
 			/// @note Utilise getcwd/_getcwd selon la plateforme
 			static NkPath GetCurrentDirectory();
 
+			/// Même chose que GetCurrentDirectory(), sous un nom que la macro
+			/// `GetCurrentDirectory` de <windows.h> ne peut pas remplacer : à utiliser
+			/// dans le code qui inclut <windows.h> après ce fichier.
+			/// @return NkPath contenant le chemin absolu du cwd
 			static NkPath GetNkCurrentDirectory();
 
 			/// Obtient le répertoire contenant l'exécutable courant.
@@ -365,7 +375,7 @@ namespace nkentseu {
 	// Fournit un alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
-		// Alias vers le type principal pour compatibilité ascendante
+		/// Alias de transition de ::nkentseu::NkPath, pour compatibilité ascendante.
 		using NkPath = ::nkentseu::NkPath;
 	} // namespace entseu
 
