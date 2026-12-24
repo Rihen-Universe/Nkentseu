@@ -15,16 +15,17 @@
  * @Design
  *  NkUIDrawList est une liste de commandes de dessin qui peuvent être
  *  envoyées à n'importe quel backend (CPU NkImage, OpenGL, Vulkan, DX11).
- *  Inspiré de ImDrawList mais avec :
- *    - Support des paths SVG
- *    - Gradients linéaires et radiaux
- *    - Clip rects empilés
- *    - Textures/Images
- *    - Primitives texte
- *    - Coins arrondis par coin individuellement
+ *  Elle offre :
+ *    - des chemins (lignes, arcs, Bézier) remplis ou tracés
+ *    - un dégradé à quatre couleurs (AddRectFilledMultiColor)
+ *    - une pile de rectangles de découpe (32 niveaux)
+ *    - des images texturées
+ *    - des coins arrondis au choix (AddRectFilledCorners)
+ *  Le texte ne passe pas par AddText (bouchon) mais par NkUIFont::RenderText.
  *
- *  Mémoire : buffer circulaire fixe dans une NkMemArena.
- *  Pas de malloc/free — tout est réinitialisé à chaque frame.
+ *  Mémoire : sommets et indices alloués par memory::NkAlloc dans Init, puis
+ *  agrandis par NkRealloc quand ils sont pleins ; les commandes ont une
+ *  capacité fixe. Reset vide tout à chaque image sans rien libérer.
  *
  *  Architecture :
  *    DrawCmd  : une commande (type + données)
@@ -40,20 +41,19 @@ namespace nkentseu {
 		//  Vertex — structure minimale pour le GPU
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un sommet : position à l'écran en pixels, coordonnées de texture et couleur empaquetée
+		 *        (NkColor::ToU32, r dans l'octet bas).
 		 */
 		struct NkUIVertex {
 				NkVec2 pos;
-				NkVec2 uv;	// [0,1] — (0,0) = couleur solide (pas de texture)
-				uint32 col; // RGBA packed
+				NkVec2 uv;	// [0,1] ; NkUIDrawList écrit (-1, -1) pour une primitive pleine, sans texture
+				uint32 col; // NkColor::ToU32 : r dans l'octet bas, a dans l'octet haut
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Commandes de dessin
 		// ─────────────────────────────────────────────────────────────────────────────
-		/**
-		 * @brief À ÉCRIRE
-		 */
+		/** @brief Le genre d'une commande de dessin. */
 		enum class NkUIDrawCmdType : uint8 {
 			NK_TRIANGLES,	  // liste de triangles (vertex + index)
 			NK_TEXTURED_TRIS, // triangles avec texture
@@ -61,9 +61,7 @@ namespace nkentseu {
 			NK_SET_FONT,	  // change de police
 		};
 
-		/**
-		 * @brief À ÉCRIRE
-		 */
+		/** @brief Une commande : une plage d'indices à dessiner avec une texture et un rectangle de découpe. */
 		struct NKUI_API NkUIDrawCmd {
 				NkUIDrawCmdType type = NkUIDrawCmdType::NK_TRIANGLES;
 				uint32 idxOffset = 0;
@@ -76,7 +74,8 @@ namespace nkentseu {
 		//  NkUIDrawList
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief La liste de dessin d'une image : tampons de sommets et d'indices, commandes, pile de découpe et tampon
+		 *        de chemin.
 		 */
 		struct NKUI_API NkUIDrawList {
 				// Buffers de géométrie
@@ -109,37 +108,38 @@ namespace nkentseu {
 
 				// ── Initialisation / Reset ────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param maxVtx À ÉCRIRE
-				 * @param maxIdx À ÉCRIRE
-				 * @param maxCmds À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Alloue les tampons par memory::NkAlloc, puis vide la liste.
+				 * @param maxVtx Nombre de sommets au départ (le tampon grandit ensuite seul).
+				 * @param maxIdx Nombre d'indices au départ (le tampon grandit ensuite seul).
+				 * @param maxCmds Nombre maximal de commandes ; ce tampon ne grandit pas : au-delà, aucune commande
+				 *                neuve n'est ouverte et le dessin qui suit garde la découpe de la dernière.
+				 * @return Vrai si les trois allocations ont réussi ; sinon tout est libéré et la fonction rend faux.
 				 */
 				bool Init(uint32 maxVtx = 65536, uint32 maxIdx = 196608, uint32 maxCmds = 512) noexcept;
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Libère les tampons et remet les capacités à zéro ; Init peut être rappelé ensuite. */
 				void Destroy() noexcept;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Vide la liste au début de chaque image : sommets, indices, commandes, pile de découpe, chemin,
+				 *        et rétablit les couleurs et l'épaisseur par défaut.
 				 */
 				void Reset() noexcept; // chaque début de frame
 
 				// ── Clip rect ─────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param intersect À ÉCRIRE
+				 * @brief Empile un rectangle de découpe (32 niveaux au plus) et ouvre une commande NK_CLIP_RECT.
+				 * @param r Rectangle en pixels.
+				 * @param intersect Vrai pour le couper par le rectangle courant ; faux pour le prendre tel quel.
 				 */
 				void PushClipRect(NkRect r, bool intersect = true) noexcept;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Dépile le rectangle courant et ouvre une commande NK_CLIP_RECT avec celui d'en dessous. Un
+				 *        Push au-delà du 32e n'empile rien, mais chaque Pop dépile : rester sous 32 niveaux.
 				 */
 				void PopClipRect() noexcept;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le rectangle de découpe courant.
+				 * @return Le sommet de la pile, ou un rectangle immense (0, 0, 1e9, 1e9) si la pile est vide.
 				 */
 				NkRect GetClipRect() const noexcept {
 					return clipDepth > 0 ? clipStack[clipDepth - 1] : NkRect{0, 0, 1e9f, 1e9f};
@@ -147,325 +147,332 @@ namespace nkentseu {
 
 				// ── Primitives basse couche ───────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param a À ÉCRIRE
-				 * @param b À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Contour d'un triangle : trois segments de l'épaisseur courante strokeWidth.
+				 * @param a Premier sommet.
+				 * @param b Deuxième sommet.
+				 * @param c Troisième sommet.
+				 * @param col Couleur du trait.
 				 */
 				void AddTriangle(NkVec2 a, NkVec2 b, NkVec2 c, NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param a À ÉCRIRE
-				 * @param b À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Triangle plein, sans texture.
+				 * @param a Premier sommet.
+				 * @param b Deuxième sommet.
+				 * @param c Troisième sommet.
+				 * @param col Couleur de remplissage.
 				 */
 				void AddTriangleFilled(NkVec2 a, NkVec2 b, NkVec2 c, NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param a À ÉCRIRE
-				 * @param b À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
+				 * @brief Segment épais, dessiné comme un quadrilatère ; un segment de moins de 0,001 pixel n'est pas
+				 *        dessiné.
+				 * @param a Départ.
+				 * @param b Arrivée.
+				 * @param col Couleur.
+				 * @param thickness Épaisseur en pixels.
 				 */
 				void AddLine(NkVec2 a, NkVec2 b, NkColor col, float32 thickness = 1.f) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pts À ÉCRIRE
-				 * @param n À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param closed À ÉCRIRE
+				 * @brief Ligne brisée : un segment par paire de points voisins.
+				 * @param pts Tableau des points.
+				 * @param n Nombre de points ; moins de 2 ne dessine rien.
+				 * @param col Couleur.
+				 * @param thickness Épaisseur en pixels.
+				 * @param closed Vrai pour relier aussi le dernier point au premier.
 				 */
 				void AddPolyline(const NkVec2 *pts, int32 n, NkColor col, float32 thickness = 1.f,
 								 bool closed = false) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pts À ÉCRIRE
-				 * @param n À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Polygone convexe plein, découpé en éventail depuis le premier point.
+				 * @param pts Tableau des points, dans l'ordre du contour.
+				 * @param n Nombre de points ; moins de 3 ne dessine rien.
+				 * @param col Couleur de remplissage.
 				 */
 				void AddConvexPolyFilled(const NkVec2 *pts, int32 n, NkColor col) noexcept;
 
 				// ── Rectangles ────────────────────────────────────────────────────────────
-				// rx[0]=TL, rx[1]=TR, rx[2]=BR, rx[3]=BL — 0=carré
+				// Un seul rayon par rectangle ; AddRectFilledCorners choisit les coins par cornerMask
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param rx À ÉCRIRE
-				 * @param ry À ÉCRIRE
+				 * @brief Contour d'un rectangle, aux coins vifs ou arrondis.
+				 * @param r Rectangle en pixels ; vide ou hors découpe, rien n'est dessiné.
+				 * @param col Couleur ; un alpha de 1 ou moins ne dessine rien.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param rx Rayon des coins ; si rx et ry valent 0, les coins sont vifs.
+				 * @param ry Rayon pris seulement si rx vaut 0 : un seul rayon sert aux quatre coins.
 				 */
 				void AddRect(NkRect r, NkColor col, float32 thickness = 1.f, float32 rx = 0, float32 ry = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param rx À ÉCRIRE
-				 * @param ry À ÉCRIRE
+				 * @brief Rectangle plein, aux coins vifs ou arrondis.
+				 * @param r Rectangle en pixels ; vide ou hors découpe, rien n'est dessiné.
+				 * @param col Couleur ; un alpha de 1 ou moins ne dessine rien.
+				 * @param rx Rayon des coins ; si rx et ry valent 0, les coins sont vifs.
+				 * @param ry Rayon pris seulement si rx vaut 0 : un seul rayon sert aux quatre coins.
 				 */
 				void AddRectFilled(NkRect r, NkColor col, float32 rx = 0, float32 ry = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param colTL À ÉCRIRE
-				 * @param colTR À ÉCRIRE
-				 * @param colBR À ÉCRIRE
-				 * @param colBL À ÉCRIRE
+				 * @brief Rectangle plein en dégradé : une couleur par coin, mélangée entre les sommets.
+				 * @param r Rectangle en pixels.
+				 * @param colTL Couleur du coin haut gauche.
+				 * @param colTR Couleur du coin haut droit.
+				 * @param colBR Couleur du coin bas droit.
+				 * @param colBL Couleur du coin bas gauche.
 				 */
 				void AddRectFilledMultiColor(NkRect r, NkColor colTL, NkColor colTR, NkColor colBR,
 											 NkColor colBL) noexcept;
 				// Coins individuels : masque = TL|TR|BR|BL (bits 0-3)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param radius À ÉCRIRE
-				 * @param cornerMask À ÉCRIRE
+				 * @brief Rectangle plein dont seuls les coins choisis sont arrondis.
+				 * @param r Rectangle en pixels.
+				 * @param col Couleur de remplissage.
+				 * @param radius Rayon, borné à la moitié de la largeur et de la hauteur ; 0 donne un rectangle vif.
+				 * @param cornerMask Coins arrondis : 1 haut gauche, 2 haut droit, 4 bas droit, 8 bas gauche (0xF : les
+				 *                   quatre).
 				 */
 				void AddRectFilledCorners(NkRect r, NkColor col, float32 radius, uint8 cornerMask = 0xF) noexcept;
 
 				// ── Cercles / Ellipses ────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Contour d'un cercle.
+				 * @param c Centre.
+				 * @param r Rayon en pixels ; 0 ou moins ne dessine rien.
+				 * @param col Couleur du trait.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon (de 8 à 128).
 				 */
 				void AddCircle(NkVec2 c, float32 r, NkColor col, float32 thickness = 1.f, int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Disque plein.
+				 * @param c Centre.
+				 * @param r Rayon en pixels ; 0 ou moins ne dessine rien.
+				 * @param col Couleur de remplissage.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon (de 8 à 128).
 				 */
 				void AddCircleFilled(NkVec2 c, float32 r, NkColor col, int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param rx À ÉCRIRE
-				 * @param ry À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Ellipse pleine, aux axes alignés sur l'écran.
+				 * @param c Centre.
+				 * @param rx Demi-axe horizontal en pixels.
+				 * @param ry Demi-axe vertical en pixels.
+				 * @param col Couleur de remplissage.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon moyen (de 8 à 128).
 				 */
 				void AddEllipseFilled(NkVec2 c, float32 rx, float32 ry, NkColor col, int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param center À ÉCRIRE
-				 * @param rx À ÉCRIRE
-				 * @param ry À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Contour d'une ellipse, aux axes alignés sur l'écran.
+				 * @param center Centre.
+				 * @param rx Demi-axe horizontal en pixels.
+				 * @param ry Demi-axe vertical en pixels.
+				 * @param col Couleur du trait.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon moyen (128 au plus). À partir de 256,
+				 *             l'écriture déborde le tableau local de 256 points (défaut connu).
 				 */
 				void AddEllipse(NkVec2 center, float32 rx, float32 ry, NkColor col, float32 thickness = 1.f,
 								int32 segs = 0) noexcept;
 
 				// ── Arcs ──────────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param a0 À ÉCRIRE
-				 * @param a1 À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Arc de cercle ouvert, du premier angle au second.
+				 * @param c Centre.
+				 * @param r Rayon en pixels.
+				 * @param a0 Angle de départ en radians (0 : à droite, pi/2 : en bas, l'axe y descend).
+				 * @param a1 Angle d'arrivée en radians.
+				 * @param col Couleur du trait.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon (de 8 à 128).
 				 */
 				void AddArc(NkVec2 c, float32 r, float32 a0, float32 a1, NkColor col, float32 thickness = 1.f,
 							int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param a0 À ÉCRIRE
-				 * @param a1 À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Secteur plein (part de tarte) entre deux angles.
+				 * @param c Centre.
+				 * @param r Rayon en pixels.
+				 * @param a0 Angle de départ en radians (0 : à droite, pi/2 : en bas).
+				 * @param a1 Angle d'arrivée en radians.
+				 * @param col Couleur de remplissage.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon (de 8 à 128).
 				 */
 				void AddArcFilled(NkVec2 c, float32 r, float32 a0, float32 a1, NkColor col, int32 segs = 0) noexcept;
 
 				// ── Bezier ────────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param p0 À ÉCRIRE
-				 * @param p1 À ÉCRIRE
-				 * @param p2 À ÉCRIRE
-				 * @param p3 À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Courbe de Bézier cubique, en trait.
+				 * @param p0 Point de départ.
+				 * @param p1 Premier point de contrôle.
+				 * @param p2 Second point de contrôle.
+				 * @param p3 Point d'arrivée.
+				 * @param col Couleur du trait.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param segs Nombre de segments ; 0 en prend 32.
 				 */
 				void AddBezierCubic(NkVec2 p0, NkVec2 p1, NkVec2 p2, NkVec2 p3, NkColor col, float32 thickness = 1.f,
 									int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param p0 À ÉCRIRE
-				 * @param p1 À ÉCRIRE
-				 * @param p2 À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Courbe de Bézier quadratique, en trait.
+				 * @param p0 Point de départ.
+				 * @param p1 Point de contrôle.
+				 * @param p2 Point d'arrivée.
+				 * @param col Couleur du trait.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param segs Nombre de segments ; 0 en prend 24.
 				 */
 				void AddBezierQuadratic(NkVec2 p0, NkVec2 p1, NkVec2 p2, NkColor col, float32 thickness = 1.f,
 										int32 segs = 0) noexcept;
 
 				// ── Texte ─────────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pos À ÉCRIRE
-				 * @param text À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param size À ÉCRIRE
-				 * @param fontId À ÉCRIRE
+				 * @brief Bouchon : ne dessine rien. Le texte se dessine par NkUIFont::RenderText.
+				 * @param pos Ignoré.
+				 * @param text Ignoré.
+				 * @param col Ignoré.
+				 * @param size Ignoré.
+				 * @param fontId Ignoré.
 				 */
 				void AddText(NkVec2 pos, const char *text, NkColor col, float32 size = 0.f, uint32 fontId = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param bounds À ÉCRIRE
-				 * @param text À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param size À ÉCRIRE
-				 * @param fontId À ÉCRIRE
+				 * @brief Bouchon : ne dessine rien. Le texte à la ligne se dessine par NkUIFont::RenderTextWrapped.
+				 * @param bounds Ignoré.
+				 * @param text Ignoré.
+				 * @param col Ignoré.
+				 * @param size Ignoré.
+				 * @param fontId Ignoré.
 				 */
 				void AddTextWrapped(NkRect bounds, const char *text, NkColor col, float32 size = 0.f,
 									uint32 fontId = 0) noexcept;
 
 				// ── Images / Textures ─────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param texId À ÉCRIRE
-				 * @param dst À ÉCRIRE
-				 * @param uvMin À ÉCRIRE
-				 * @param uvMax À ÉCRIRE
-				 * @param tint À ÉCRIRE
+				 * @brief Image texturée dans un rectangle ; deux images de suite avec la même texture et la même
+				 *        découpe partagent une commande.
+				 * @param texId Identifiant de texture, propre au dorsal de rendu.
+				 * @param dst Rectangle de destination en pixels ; vide ou hors découpe, rien n'est dessiné.
+				 * @param uvMin Coordonnées de texture du coin haut gauche.
+				 * @param uvMax Coordonnées de texture du coin bas droit.
+				 * @param tint Teinte multipliée ; un alpha de 1 ou moins ne dessine rien.
 				 */
 				void AddImage(uint32 texId, NkRect dst, NkVec2 uvMin = {0, 0}, NkVec2 uvMax = {1, 1},
 							  NkColor tint = NkColor::White) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param texId À ÉCRIRE
-				 * @param dst À ÉCRIRE
-				 * @param radius À ÉCRIRE
-				 * @param tint À ÉCRIRE
+				 * @brief Image texturée ; les coins ne sont PAS arrondis : radius est ignoré et l'appel revient à
+				 *        AddImage.
+				 * @param texId Identifiant de texture, propre au dorsal de rendu.
+				 * @param dst Rectangle de destination en pixels.
+				 * @param radius Ignoré pour l'instant.
+				 * @param tint Teinte multipliée.
 				 */
 				void AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint = NkColor::White) noexcept;
 
 				// ── Path builder (SVG-like) ───────────────────────────────────────────────
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Efface le chemin en cours. */
 				void PathClear() noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param p À ÉCRIRE
+				 * @brief Commence un chemin neuf en p : les points déjà posés sont effacés.
+				 * @param p Premier point.
 				 */
 				void PathMoveTo(NkVec2 p) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param p À ÉCRIRE
+				 * @brief Ajoute un point au chemin (4096 points au plus ; au-delà, ils sont ignorés).
+				 * @param p Point à ajouter.
 				 */
 				void PathLineTo(NkVec2 p) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param a0 À ÉCRIRE
-				 * @param a1 À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Ajoute au chemin les points d'un arc de cercle, sans effacer ceux déjà posés.
+				 * @param c Centre.
+				 * @param r Rayon en pixels.
+				 * @param a0 Angle de départ en radians (0 : à droite, pi/2 : en bas).
+				 * @param a1 Angle d'arrivée en radians.
+				 * @param segs Nombre de segments ; 0 le calcule selon le rayon (de 8 à 128).
 				 */
 				void PathArcTo(NkVec2 c, float32 r, float32 a0, float32 a1, int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param p1 À ÉCRIRE
-				 * @param p2 À ÉCRIRE
-				 * @param p3 À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Ajoute une Bézier cubique qui part du dernier point du chemin ; sans point posé, rien n'est
+				 *        ajouté.
+				 * @param p1 Premier point de contrôle.
+				 * @param p2 Second point de contrôle.
+				 * @param p3 Point d'arrivée.
+				 * @param segs Nombre de segments ; 0 en prend 32.
 				 */
 				void PathBezierCubicTo(NkVec2 p1, NkVec2 p2, NkVec2 p3, int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param p1 À ÉCRIRE
-				 * @param p2 À ÉCRIRE
-				 * @param segs À ÉCRIRE
+				 * @brief Ajoute une Bézier quadratique qui part du dernier point du chemin ; sans point posé, rien
+				 *        n'est ajouté.
+				 * @param p1 Point de contrôle.
+				 * @param p2 Point d'arrivée.
+				 * @param segs Nombre de segments ; 0 en prend 24.
 				 */
 				void PathBezierQuadTo(NkVec2 p1, NkVec2 p2, int32 segs = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param rx À ÉCRIRE
+				 * @brief Commence un chemin neuf : le contour d'un rectangle, aux coins vifs ou arrondis.
+				 * @param r Rectangle en pixels.
+				 * @param rx Rayon des coins, borné à la moitié des côtés ; 0 donne des coins vifs.
 				 */
 				void PathRect(NkRect r, float32 rx = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Remplit le chemin comme un polygone convexe, puis l'efface.
+				 * @param col Couleur de remplissage.
 				 */
 				void PathFill(NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param closed À ÉCRIRE
+				 * @brief Trace le chemin en ligne brisée, puis l'efface.
+				 * @param col Couleur du trait.
+				 * @param thickness Épaisseur du trait en pixels.
+				 * @param closed Vrai pour relier le dernier point au premier.
 				 */
 				void PathStroke(NkColor col, float32 thickness = 1.f, bool closed = true) noexcept;
 
 				// ── Widget helpers composites (utilisés par NkUIWidgets) ─────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param radius À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param offset À ÉCRIRE
+				 * @brief Ombre portée approchée : quatre rectangles arrondis décalés, de plus en plus petits et
+				 *        transparents.
+				 * @param r Rectangle qui porte l'ombre.
+				 * @param radius Rayon des coins, et largeur du flou approché.
+				 * @param col Couleur ; son alpha est réduit à 30 % au plus.
+				 * @param offset Décalage de l'ombre en pixels.
 				 */
 				void AddShadow(NkRect r, float32 radius, NkColor col, NkVec2 offset = {2, 2}) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pos À ÉCRIRE
-				 * @param sz À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Coche en forme de V, d'épaisseur sz * 0,15.
+				 * @param pos Coin haut gauche de la coche.
+				 * @param sz Largeur de la coche en pixels.
+				 * @param col Couleur.
 				 */
 				void AddCheckMark(NkVec2 pos, float32 sz, NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param center À ÉCRIRE
-				 * @param sz À ÉCRIRE
-				 * @param dir À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Flèche triangulaire pleine, centrée.
+				 * @param center Centre.
+				 * @param sz Taille du triangle en pixels.
+				 * @param dir Sens : 0 droite, 1 bas, 2 gauche, toute autre valeur haut.
+				 * @param col Couleur.
 				 */
 				void AddArrow(NkVec2 center, float32 sz, int32 dir, NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pos À ÉCRIRE
-				 * @param sz À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Poignée de redimensionnement : trois diagonales parallèles de 1 pixel, longues de sz / 3, 2 sz
+				 *        / 3 et sz.
+				 * @param pos Coin d'où partent les diagonales, vers la droite et vers le bas.
+				 * @param sz Longueur de la plus grande diagonale.
+				 * @param col Couleur.
 				 */
 				void AddResizeGrip(NkVec2 pos, float32 sz, NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param col À ÉCRIRE
-				 * @param vertical À ÉCRIRE
+				 * @brief Curseur de barre de défilement : rectangle plein aux bouts ronds.
+				 * @param r Rectangle du curseur.
+				 * @param col Couleur.
+				 * @param vertical Ignoré : le sens se déduit du rectangle.
 				 */
 				void AddScrollbarThumb(NkRect r, NkColor col, bool vertical) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param center À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param angle À ÉCRIRE
-				 * @param col À ÉCRIRE
+				 * @brief Indicateur de chargement : arc de 1,4 pi radians et 2 pixels d'épaisseur, qui part de angle.
+				 * @param center Centre.
+				 * @param r Rayon en pixels.
+				 * @param angle Angle de départ en radians : l'augmenter à chaque image le fait tourner.
+				 * @param col Couleur.
 				 */
 				void AddSpinner(NkVec2 center, float32 r, float32 angle, NkColor col) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param hue À ÉCRIRE
-				 * @param sat À ÉCRIRE
-				 * @param val À ÉCRIRE
+				 * @brief Roue de teintes : 36 secteurs pleins, plus un petit cercle blanc sur la teinte choisie.
+				 * @param r Rectangle qui contient la roue (rayon : la moitié du plus petit côté).
+				 * @param hue Teinte marquée, de 0 à 1.
+				 * @param sat Saturation des secteurs, de 0 à 1.
+				 * @param val Valeur (luminosité) des secteurs, de 0 à 1.
 				 */
 				void AddColorWheel(NkRect r, float32 hue, float32 sat, float32 val) noexcept;
 
