@@ -2,6 +2,50 @@
 
 > **Vérifié le 11/12/2026.** Générateurs présents dans `CodeGen/` : GLSL, GLSL Vulkan, HLSL (DX11, DX12), MSL (dont une voie par SPIRV-Cross), C++ et bytecode ; SPIR-V vient de glslang. `NkSLIntegration` (cité plus bas) n'est pas dans NKSL : il vit dans `Kernel/Runtime/NKRHI/src/NKRHI/SL/`.
 
+## En bref (24/12/2026)
+
+**Rôle.** NKSL compile un seul texte de nuanceur, le NkSL (la syntaxe de GLSL, avec des annotations `@` pour les
+liaisons et l'étage), vers chaque dorsal : GLSL OpenGL, GLSL Vulkan, SPIR-V, HLSL DirectX 11 et 12, MSL, C++ et
+bytecode. Les pièces :
+- `NkSLCompiler` (Compiler/NkSLCompiler.h) : prétraitement, analyse, génération, cache ; `Compile`,
+  `CompileWithReflection`, `CompileAllTargets`, `Validate` ; `NkSLShaderLibrary` y garde des nuanceurs nommés et
+  les recharge à chaud ;
+- `NkShaderConverter` (ShaderConvert/NkShaderConvert.h) : GLSL Vulkan vers SPIR-V (glslang), SPIR-V vers GLSL, HLSL,
+  MSL (SPIRV-Cross) ; `NkShaderCache` y garde les conversions sur disque, la clé hachant `kNkSLGeneratorVersion` ;
+- `NkSLVM` (VM/) : exécute le bytecode NkSL pour le rendu logiciel.
+
+**Dépendances.** `NKMath`, `NKLogger`, `NKContainers`, `NKMemory`, `NKCore`, `NKPlatform`, `NKThreading`,
+`NKFileSystem`, plus `NKGLSlang` et `NKSPIRVCross` quand ils sont activés (déclarés dans `NKSL.jenga`). NKSL ne
+connaît pas NKRHI : la conversion en `NkShaderDesc` vit dans `Kernel/Runtime/NKRHI/src/NKRHI/SL/`. Construction
+par Jenga depuis la racine.
+
+**Exemple** : `Docs/exemples/Runtime/NKSL/compiler_un_nuanceur.cpp` (sortie attendue à côté). Syntaxe vérifiée le
+24/12 (clang -fsyntax-only : 0 erreur ; la contre-épreuve qui appelle une méthode absente rend 1) ; sa
+construction et son exécution passent par `NkDocExemples.jenga`.
+
+```cpp fragment
+NkSLCompiler compilateur;
+NkSLCompileResult gl = compilateur.Compile(NkString(kSommets), NkSLStage::NK_VERTEX, NkSLTarget::NK_GLSL);
+if (!gl.success) { /* gl.errors : ligne, colonne, message */ }
+NkVector<NkSLCompileError> diagnostics = compilateur.Validate(source);   // sans rien générer
+```
+
+**Pièges.** Toute erreur du prétraitement (un `#include` introuvable) fait échouer `Compile`. `CompileWithSemantic`
+rend l'analyse sémantique bloquante, `Compile` non. `NkShaderCache::Load` rend un texte enregistré dans `binary`,
+jamais dans `source`. Tout changement de `CodeGen/` incrémente `kNkSLGeneratorVersion` dans le même commit, sinon
+le cache ressert l'ancien texte.
+
+**Défauts connus**, écrits en `@note « DÉFAUT CONNU »` dans les en-têtes et non corrigés (la documentation ne change
+pas le code) : `NkSLResolvedType::IsScalar` et `IsVector` (l'énumération entrelace scalaires et vecteurs),
+`NkSLSymbolTable::BinaryResultType` (`op >= "<="` compare des chaînes : `^`, `|`, `>>` typés bool), `NkSLSymbolTable`
+sans destructeur, `NkSLShaderLibrary::HotReload` (compte toutes les entrées), `GetSpirvWordsCopy` (déborde si la
+taille n'est pas un multiple de 4).
+
+**Noms en anglais.** La table est `Tools/EnglishNaming/tables/rename_NKSL.tsv`. Les sections plus bas datent d'avant
+cette refonte : les noms exacts sont ceux des en-têtes (par exemple `NkSLStage::NK_VERTEX`).
+
+---
+
 Système de langage de shader cross-platform pour NKEngine.  
 **Un source → sept cibles** : GLSL (OpenGL), GLSL (Vulkan), SPIR-V, HLSL DX11 (SM5), HLSL DX12 (SM6+), MSL, C++ (software rasterizer).
 

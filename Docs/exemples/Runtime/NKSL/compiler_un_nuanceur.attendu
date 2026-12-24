@@ -1,0 +1,7 @@
+GLSL réussi : true
+GLSL, erreurs : 0
+GLSL, c'est du texte : true
+GLSL, contient main : true
+HLSL DX11 réussi : true
+HLSL DX11, contient SV_Position : true
+texte fautif, diagnostics trouvés : true
