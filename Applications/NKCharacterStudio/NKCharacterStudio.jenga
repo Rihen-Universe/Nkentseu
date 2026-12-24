@@ -31,8 +31,10 @@ with project("NKCharacterStudio"):
 
     # NkAvatarZonesParam lit ses bases par les chargeurs de NKRenderer (OBJ, glTF) et ses profils de brosse
     # (Tools/MeshSculpt) : la chaine de liaison de NKRenderer, comme NKEditMeshHarness.
+    # (24/12/2026, nkcharacter-modele-15, lot -17) NKAnima en tete : l'IK du validateur reutilise son solveur a deux os
+    # (NkSolveTwoBoneIK, celui des controles NK_RigControlKind_IK_Deux_Os de NkAutoRig). Ancienne liste : la meme sans NKAnima.
     nkentseudependson(
-        ["NKRenderer", "NKRHI", "NKSL", "NKWindow", "NKEvent", "NKFont", "NKImage",
+        ["NKAnima", "NKRenderer", "NKRHI", "NKSL", "NKWindow", "NKEvent", "NKFont", "NKImage",
          "NKFileSystem", "NKSerialization", "NKReflection", "NKGlad", "NKMath", "NKTime",
          "NKStream", "NKLogger", "NKContainers", "NKMemory", "NKCore", "NKPlatform",
          "NKThreading", "NKGLSlang", "NKSPIRVCross"],
