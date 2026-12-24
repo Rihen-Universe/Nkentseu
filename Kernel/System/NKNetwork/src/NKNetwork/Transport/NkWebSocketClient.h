@@ -129,7 +129,7 @@ namespace nkentseu {
 				void PollAt(uint64 maintenantMs);
 				/**
 				 * @brief Retire l'evenement le plus ancien de la file.
-				 * @param evenement recoit l'evenement
+				 * @param event recoit l'evenement
 				 * @return vrai si un evenement a ete rendu dans le parametre
 				 */
 				bool NextEvent(NkWebSocketEvent &event);

@@ -125,8 +125,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief La valeur d'un en-tête HTTP, sans tenir compte de la casse du nom. Vide s'il est absent.
-		 * @param combien Reçoit, s'il est donné, le nombre de fois où l'en-tête est écrit.
-		 * @param requete le texte de la requete HTTP
+		 * @param howMany Reçoit, s'il est donné, le nombre de fois où l'en-tête est écrit.
+		 * @param request le texte de la requete HTTP
 		 * @param name le nom de l'en-tete, du protocole ou de l'interface
 		 * @return la valeur de l'en-tete, vide s'il est absent
 		 */

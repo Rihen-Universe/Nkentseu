@@ -202,7 +202,7 @@ namespace nkentseu {
 				void PollAt(uint64 maintenantMs);
 				/**
 				 * @brief Prend l'événement suivant. Le serveur cesse de lire ses clients si personne ne les prend.
-				 * @param evenement recoit l'evenement
+				 * @param event recoit l'evenement
 				 * @return vrai si un evenement a ete rendu dans le parametre
 				 */
 				bool NextEvent(NkWebSocketEvent &event);
@@ -272,7 +272,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Les refus depuis Start, par raison.
-				 * @param raison la cause du refus
+				 * @param reason la cause du refus
 				 * @return le nombre de refus pour cette cause
 				 */
 				uint64 Refusals(NkWebSocketRefusal reason) const noexcept;
@@ -283,7 +283,7 @@ namespace nkentseu {
 				uint64 RefusalCount() const noexcept;
 				/**
 				 * @brief La raison en clair (« trop de clients »).
-				 * @param raison la cause du refus
+				 * @param reason la cause du refus
 				 * @return la phrase du refus
 				 */
 				static const char *RefusalText(NkWebSocketRefusal reason) noexcept;
