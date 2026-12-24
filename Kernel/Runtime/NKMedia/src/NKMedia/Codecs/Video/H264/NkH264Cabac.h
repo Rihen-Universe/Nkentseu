@@ -1,24 +1,22 @@
 // =============================================================================
-// NKMedia/Codecs/Video/H264/NkH264Cabac.h
-// -----------------------------------------------------------------------------
-// Décodeur arithmétique binaire adaptatif au contexte (CABAC) — H.264 §9.3.
-// C'est l'entropie des profils Main/High (la majorité des MP4 réels : téléphone,
-// YouTube, export ffmpeg par défaut), par opposition au CAVLC baseline.
-//
-// Ce header fournit le MOTEUR (brique A) :
-//   - NkCabacEngine : codIRange/codIOffset + curseur d'octets sur le RBSP.
-//     InitEngine (§9.3.1.2), DecodeDecision (§9.3.3.2.1), DecodeBypass
-//     (§9.3.3.2.3), DecodeTerminate (§9.3.3.2.4), RenormD (§9.3.3.2.2).
-//   - NkCabacCtx : état d'un modèle de contexte (pStateIdx 0..63, valMPS 0/1).
-//   - Tables de transition d'état rangeTabLPS[64][4], transIdxLPS[64],
-//     transIdxMPS[64] (Tables 9-44 / 9-45).
-//
-// L'INITIALISATION des ~460 contextes depuis (m,n)+QP et le décodage des éléments
-// de syntaxe (mb_type, résidus…) viennent dans les briques suivantes.
-// Zero-STL, namespace nkentseu::media. From-scratch.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkH264Cabac.h
+ * @brief Le moteur CABAC de H.264 (§ 9.3) : décodage arithmétique binaire adaptatif au contexte, avec
+ *        l'initialisation des contextes et les tables de transition.
+ * @ingroup MediaModule
+ * @note CABAC est l'entropie des profils Main et High (la plupart des MP4 réels : téléphone, YouTube, export
+ *       ffmpeg par défaut), par opposition au CAVLC du profil de base. On y trouve NkCabacEngine (InitEngine
+ *       § 9.3.1.2, DecodeDecision § 9.3.3.2.1, DecodeBypass § 9.3.3.2.3, DecodeTerminate § 9.3.3.2.4, RenormD
+ *       § 9.3.3.2.2), NkCabacCtx, l'initialisation § 9.3.1.1 depuis (m, n) et le QP de la slice, et les tables
+ *       9-44 et 9-45.
+ *       Périmé au 24/12/2026 : l'ancien en-tête disait que l'initialisation des contextes et le décodage des
+ *       éléments de syntaxe viendraient « dans les briques suivantes ». L'initialisation est ici et les éléments
+ *       se décodent dans NkH264IntraDecoder.cpp.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -27,11 +25,22 @@ namespace nkentseu {
 	namespace media {
 
 		// Un modèle de contexte : indice d'état de probabilité + symbole le plus probable.
+		/**
+		 * @brief Un modèle de contexte CABAC : l'indice d'état de probabilité et le symbole le plus probable.
+		 * @ingroup MediaModule
+		 */
 		struct NkCabacCtx {
 				uint8 pStateIdx = 0; // 0..63
 				uint8 valMPS = 0;	 // 0 ou 1
 		};
 
+		/**
+		 * @brief Clip3 de la norme : borne v dans [lo, hi].
+		 * @param lo La borne basse.
+		 * @param hi La borne haute.
+		 * @param v La valeur.
+		 * @return La valeur bornée.
+		 */
 		static inline int32 NkCabacClip3(int32 lo, int32 hi, int32 v) {
 			return v < lo ? lo : (v > hi ? hi : v);
 		}
@@ -39,6 +48,14 @@ namespace nkentseu {
 		// §9.3.1.1 : dérive l'état initial d'UN contexte depuis (m,n) et SliceQPY.
 		//   preCtxState = Clip3(1,126, ((m*Clip3(0,51,QP))>>4) + n)
 		//   preCtxState<=63 -> pStateIdx=63-pre, valMPS=0 ; sinon pStateIdx=pre-64, valMPS=1.
+		/**
+		 * @brief L'état initial d'un contexte depuis (m, n) et SliceQPY (§ 9.3.1.1).
+		 * @param m La pente de la table normative.
+		 * @param n L'ordonnée de la table normative.
+		 * @param sliceQp Le QP de la slice, borné à 0..51.
+		 * @return Le contexte : preCtxState <= 63 donne pStateIdx = 63 - pre et valMPS = 0, sinon
+		 *         pStateIdx = pre - 64 et valMPS = 1.
+		 */
 		static inline NkCabacCtx NkCabacInitOne(int32 m, int32 n, int32 sliceQp) {
 			const int32 pre = NkCabacClip3(1, 126, ((m * NkCabacClip3(0, 51, sliceQp)) >> 4) + n);
 			NkCabacCtx c;
@@ -53,6 +70,13 @@ namespace nkentseu {
 		}
 
 		// Remplit out[0..count-1] depuis une table (m,n) (int8 paires) et SliceQPY.
+		/**
+		 * @brief Initialise count contextes depuis une table de paires (m, n) et SliceQPY.
+		 * @param out Reçoit les count contextes.
+		 * @param mn La table des paires (m, n).
+		 * @param count Le nombre de contextes.
+		 * @param sliceQp Le QP de la slice.
+		 */
 		static inline void NkCabacInitContexts(NkCabacCtx *out, const int8 (*mn)[2], int32 count, int32 sliceQp) {
 			for (int32 i = 0; i < count; ++i)
 				out[i] = NkCabacInitOne(mn[i][0], mn[i][1], sliceQp);
@@ -94,6 +118,10 @@ namespace nkentseu {
 		};
 
 		// Moteur arithmétique CABAC : opère sur un RBSP dé-émulé, curseur en OCTETS.
+		/**
+		 * @brief Le moteur arithmétique CABAC, sur un RBSP sans octets d'émulation, avec un curseur en octets.
+		 * @ingroup MediaModule
+		 */
 		struct NkCabacEngine {
 				const uint8 *data = nullptr;
 				usize size = 0;	  // taille en octets
@@ -103,6 +131,10 @@ namespace nkentseu {
 				uint32 codIOffset = 0;
 
 				// Lit UN bit MSB-first du flux (0 au-delà de la fin).
+				/**
+				 * @brief Lit un bit, poids fort d'abord.
+				 * @return Le bit lu ; 0 au-delà de la fin.
+				 */
 				uint32 ReadBit() {
 					if (bytePos >= size)
 						return 0;
@@ -115,6 +147,12 @@ namespace nkentseu {
 				}
 
 				// §9.3.1.2 : initialise le moteur. `startByte` = 1er octet du slice_data (aligné).
+				/**
+				 * @brief Initialise le moteur (§ 9.3.1.2) : codIRange = 510, puis 9 bits dans codIOffset.
+				 * @param rbsp Le RBSP de la slice.
+				 * @param nbytes Sa taille en octets.
+				 * @param startByte Le premier octet de slice_data (aligné).
+				 */
 				void InitEngine(const uint8 *rbsp, usize nbytes, usize startByte) {
 					data = rbsp;
 					size = nbytes;
@@ -127,6 +165,9 @@ namespace nkentseu {
 				}
 
 				// §9.3.3.2.2 : renormalisation.
+				/**
+				 * @brief Renormalise (§ 9.3.3.2.2) jusqu'à codIRange >= 256.
+				 */
 				void RenormD() {
 					while (codIRange < 256) {
 						codIRange <<= 1;
@@ -135,6 +176,11 @@ namespace nkentseu {
 				}
 
 				// §9.3.3.2.1 : décode un bin régulier avec le contexte `ctx` (mis à jour).
+				/**
+				 * @brief Décode un bin régulier (§ 9.3.3.2.1).
+				 * @param ctx Le contexte, mis à jour.
+				 * @return Le bin décodé, 0 ou 1.
+				 */
 				uint32 DecodeDecision(NkCabacCtx &ctx) {
 					const uint32 qIdx = (codIRange >> 6) & 3;
 					const uint32 codIRangeLPS = kCabacRangeTabLPS[ctx.pStateIdx][qIdx];
@@ -156,6 +202,10 @@ namespace nkentseu {
 				}
 
 				// §9.3.3.2.3 : bin en contournement (équiprobable).
+				/**
+				 * @brief Décode un bin en contournement, équiprobable (§ 9.3.3.2.3).
+				 * @return Le bin décodé, 0 ou 1.
+				 */
 				uint32 DecodeBypass() {
 					codIOffset = (codIOffset << 1) | ReadBit();
 					if (codIOffset >= codIRange) {
@@ -166,6 +216,10 @@ namespace nkentseu {
 				}
 
 				// §9.3.3.2.4 : bin de terminaison (end_of_slice_flag / I_PCM).
+				/**
+				 * @brief Décode un bin de terminaison (§ 9.3.3.2.4), pour end_of_slice_flag et I_PCM.
+				 * @return 1 en fin (sans renormalisation), sinon 0.
+				 */
 				uint32 DecodeTerminate() {
 					codIRange -= 2;
 					if (codIOffset >= codIRange)
