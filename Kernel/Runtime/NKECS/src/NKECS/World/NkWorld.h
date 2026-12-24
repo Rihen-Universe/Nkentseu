@@ -237,7 +237,7 @@ namespace nkentseu {
 				 * @warning Comme AddDeferred et DestroyDeferred, le tampon n'est PAS protégé entre fils : l'appeler
 				 *          depuis le fil principal ou un système Sequential() (les systèmes de script le sont).
 				 */
-				void Defer(NkFunction<void(NkWorld &)> commande) noexcept;
+				void Defer(NkFunction<void(NkWorld &)> command) noexcept;
 
 				/// Le nombre d'opérations différées en attente.
 				[[nodiscard]] nk_usize DeferredCount() const noexcept {
@@ -322,7 +322,7 @@ namespace nkentseu {
 				// AddRaw : ajoute, ou remplace s'il est déjà là ; `valeur` = octets initiaux, ou
 				// nullptr pour le défaut (zéro pour un composant dynamique). Rend l'adresse du
 				// composant, ou nullptr (entité morte, identifiant inconnu, marqueur vide).
-				void *AddRaw(NkEntityId id, NkComponentId cid, const void *valeur = nullptr) noexcept;
+				void *AddRaw(NkEntityId id, NkComponentId cid, const void *value = nullptr) noexcept;
 				[[nodiscard]] void *GetRaw(NkEntityId id, NkComponentId cid) noexcept;
 				[[nodiscard]] bool HasRaw(NkEntityId id, NkComponentId cid) const noexcept;
 				void RemoveRaw(NkEntityId id, NkComponentId cid) noexcept;
@@ -332,8 +332,8 @@ namespace nkentseu {
 				// retirer de composant pendant le parcours (même règle que Query).
 				// Rend le nombre d'entités visitées.
 				static constexpr uint32 kMaxRawQuery = 16u;
-				using NkRawEachFn = void (*)(void *utilisateur, NkEntityId entite, void *const *comps);
-				uint32 ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *utilisateur) noexcept;
+				using NkRawEachFn = void (*)(void *userData, NkEntityId entity, void *const *comps);
+				uint32 ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *userData) noexcept;
 
 				// ── Système de requêtes (Queries) ───────────────────────────
 				/**
@@ -394,9 +394,9 @@ namespace nkentseu {
 
 				// (25/11/2026) L'exemplaire rendu par Add<T> quand T est un marqueur VIDE (sans
 				// stockage dans l'archétype) : un objet vide n'a pas d'état, le partager est sans effet.
-				template <typename T> static T &MarqueurVide() noexcept {
-					static T sMarqueur{};
-					return sMarqueur;
+				template <typename T> static T &EmptyMarker() noexcept {
+					static T sMarker{};
+					return sMarker;
 				}
 
 				void RemoveImpl(NkEntityId id, NkComponentId cid) noexcept;
@@ -584,7 +584,7 @@ namespace nkentseu {
 						// (25/11/2026) Un marqueur VIDE (NkInactive...) n'a pas de stockage : voir plus bas.
 						(void)ptr;
 						(void)value;
-						return MarqueurVide<T>();
+						return EmptyMarker<T>();
 					} else {
 						NKECS_ASSERT(ptr);
 						*ptr = traits::NkForward<TVal>(value);
@@ -628,7 +628,7 @@ namespace nkentseu {
 				// marqueur vide n'a rien à écrire : on rend un exemplaire partagé, sans état.
 				(void)ptr;
 				(void)value;
-				return MarqueurVide<T>();
+				return EmptyMarker<T>();
 			} else {
 				NKECS_ASSERT(ptr);
 				*ptr = traits::NkForward<TVal>(value);

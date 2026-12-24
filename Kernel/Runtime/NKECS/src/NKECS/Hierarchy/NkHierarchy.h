@@ -111,9 +111,9 @@ namespace nkentseu {
 			if (!world.IsAlive(parent) || parent == child || NkIsDescendantOf(world, parent, child)) {
 				return false;
 			}
-			NkParent lien;
-			lien.entity = parent;
-			world.Add<NkParent>(child, lien);
+			NkParent link;
+			link.entity = parent;
+			world.Add<NkParent>(child, link);
 			return true;
 		}
 
@@ -131,20 +131,20 @@ namespace nkentseu {
 		/// enfants : l'ordre qu'il faut pour propager une transformation.
 		inline void NkCollectDescendants(NkWorld &world, NkEntityId root, NkVector<NkEntityId> &out) noexcept {
 			out.Clear();
-			NkVector<NkEntityId> niveau;
-			NkCollectChildren(world, root, niveau);
-			NkVector<NkEntityId> suivant;
-			NkVector<NkEntityId> enfants;
-			for (uint32 d = 0; d < kMaxHierarchyDepth && niveau.Size() > 0u; ++d) {
-				suivant.Clear();
-				for (nk_usize i = 0; i < niveau.Size(); ++i) {
-					out.PushBack(niveau[i]);
-					NkCollectChildren(world, niveau[i], enfants);
-					for (nk_usize k = 0; k < enfants.Size(); ++k) {
-						suivant.PushBack(enfants[k]);
+			NkVector<NkEntityId> level;
+			NkCollectChildren(world, root, level);
+			NkVector<NkEntityId> next;
+			NkVector<NkEntityId> children;
+			for (uint32 d = 0; d < kMaxHierarchyDepth && level.Size() > 0u; ++d) {
+				next.Clear();
+				for (nk_usize i = 0; i < level.Size(); ++i) {
+					out.PushBack(level[i]);
+					NkCollectChildren(world, level[i], children);
+					for (nk_usize k = 0; k < children.Size(); ++k) {
+						next.PushBack(children[k]);
 					}
 				}
-				niveau = suivant;
+				level = next;
 			}
 		}
 
@@ -155,10 +155,10 @@ namespace nkentseu {
 			if (!world.IsAlive(root)) {
 				return;
 			}
-			NkVector<NkEntityId> tous;
-			NkCollectDescendants(world, root, tous);
-			for (nk_usize i = tous.Size(); i > 0u; --i) {
-				world.Destroy(tous[i - 1u]);
+			NkVector<NkEntityId> all;
+			NkCollectDescendants(world, root, all);
+			for (nk_usize i = all.Size(); i > 0u; --i) {
+				world.Destroy(all[i - 1u]);
 			}
 			world.Destroy(root);
 		}

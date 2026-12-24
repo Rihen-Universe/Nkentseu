@@ -18,7 +18,7 @@ namespace nkentseu {
 		namespace reflect {
 
 			/// (scripts-7) Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
-			[[nodiscard]] inline bool NkMemesNoms(const char *a, const char *b) noexcept {
+			[[nodiscard]] inline bool NkSameNames(const char *a, const char *b) noexcept {
 				if (a == nullptr || b == nullptr) {
 					return false;
 				}
@@ -199,7 +199,7 @@ namespace nkentseu {
 					// ── Helpers ──────────────────────────────────────────────────────────
 					[[nodiscard]] const NkFieldInfo *FindField(const char *name) const noexcept {
 						for (uint32 i = 0; i < fieldCount; ++i) {
-							if (NkMemesNoms(fields[i].name, name)) {
+							if (NkSameNames(fields[i].name, name)) {
 								return &fields[i];
 							}
 						}
@@ -243,7 +243,7 @@ namespace nkentseu {
 					// Récupère les infos d'un type par nom
 					[[nodiscard]] const NkTypeInfo *GetByName(const char *name) const noexcept {
 						for (uint32 i = 0; i < mCount; ++i) {
-							if (NkMemesNoms(mTypes[i].name, name)) {
+							if (NkSameNames(mTypes[i].name, name)) {
 								return &mTypes[i];
 							}
 						}
@@ -486,7 +486,7 @@ void Exemple_EditeurUI() {
 		}
 
 		// Afficher la catégorie
-		if (NkMemesNoms(field.category, "Stats")) {
+		if (NkSameNames(field.category, "Stats")) {
 			printf("=== %s ===\n", field.category);
 		}
 

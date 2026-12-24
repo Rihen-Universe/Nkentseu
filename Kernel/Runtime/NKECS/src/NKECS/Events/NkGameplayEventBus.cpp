@@ -140,10 +140,10 @@ namespace nkentseu {
 
 		// Marque des identifiants d'abonnement sans gabarit : le bit de poids fort (les
 		// identifiants typés valent (typeId << 32) | handle, avec typeId < kMaxComponentTypes).
-		static constexpr NkGameplayEventBus::SubscriptionId kMarqueRaw = 1ull << 63u;
+		static constexpr NkGameplayEventBus::SubscriptionId kRawMarker = 1ull << 63u;
 
 		NkGameplayEventBus::SubscriptionId NkGameplayEventBus::SubscribeRaw(NkComponentId typeId, NkRawEventFn fn,
-																			void *utilisateur) noexcept {
+																			void *userData) noexcept {
 			if (fn == nullptr || typeId == kInvalidComponentId) {
 				return 0u;
 			}
@@ -154,19 +154,19 @@ namespace nkentseu {
 			RawEntry &e = mRaw[mRawCount++];
 			e.typeId = typeId;
 			e.fn = fn;
-			e.utilisateur = utilisateur;
+			e.userData = userData;
 			e.id = mRawNextId++;
-			return kMarqueRaw | static_cast<SubscriptionId>(e.id);
+			return kRawMarker | static_cast<SubscriptionId>(e.id);
 		}
 
 		void NkGameplayEventBus::UnsubscribeRaw(SubscriptionId id) noexcept {
-			if ((id & kMarqueRaw) == 0u) {
+			if ((id & kRawMarker) == 0u) {
 				return;
 			}
-			const uint32 cherche = static_cast<uint32>(id & 0xFFFFFFFFu);
+			const uint32 wantedId = static_cast<uint32>(id & 0xFFFFFFFFu);
 			threading::NkScopedLockMutex lock(mMutex);
 			for (uint32 i = 0; i < mRawCount; ++i) {
-				if (mRaw[i].id == cherche) {
+				if (mRaw[i].id == wantedId) {
 					// Garde l'ordre des abonnements : décale la fin d'une case.
 					for (uint32 j = i + 1u; j < mRawCount; ++j) {
 						mRaw[j - 1u] = mRaw[j];
@@ -178,27 +178,27 @@ namespace nkentseu {
 			}
 		}
 
-		void NkGameplayEventBus::EmitRaw(NkComponentId typeId, const void *evenement) noexcept {
-			if (evenement == nullptr || typeId == kInvalidComponentId) {
+		void NkGameplayEventBus::EmitRaw(NkComponentId typeId, const void *event) noexcept {
+			if (event == nullptr || typeId == kInvalidComponentId) {
 				return;
 			}
 			// (25/11/2026, scripts-2) Copie sous le verrou, appels verrou rendu (voir l'en-tête).
-			RawCall bruts[kMaxRawSubscribers];
-			uint32 nbBruts = 0;
-			IEventQueue *canal = nullptr;
+			RawCall rawCalls[kMaxRawSubscribers];
+			uint32 rawCount = 0;
+			IEventQueue *channel = nullptr;
 			{
 				threading::NkScopedLockMutex lock(mMutex);
-				nbBruts = CopyRawNoLock(typeId, bruts);
+				rawCount = CopyRawNoLock(typeId, rawCalls);
 				for (uint32 i = 0; i < mCount; ++i) {
 					if (mEntries[i].typeId == typeId && mEntries[i].queue != nullptr) {
-						canal = mEntries[i].queue;
+						channel = mEntries[i].queue;
 						break;
 					}
 				}
 			}
-			CallRaw(bruts, nbBruts, evenement);
-			if (canal != nullptr) {
-				canal->EmitErased(evenement); // les abonnés typés (Subscribe<T>)
+			CallRaw(rawCalls, rawCount, event);
+			if (channel != nullptr) {
+				channel->EmitErased(event); // les abonnés typés (Subscribe<T>)
 			}
 		}
 
@@ -207,23 +207,23 @@ namespace nkentseu {
 			for (uint32 i = 0; i < mRawCount; ++i) {
 				if (mRaw[i].typeId == typeId && mRaw[i].fn != nullptr) {
 					dst[n].fn = mRaw[i].fn;
-					dst[n].utilisateur = mRaw[i].utilisateur;
+					dst[n].userData = mRaw[i].userData;
 					++n;
 				}
 			}
 			return n;
 		}
 
-		void NkGameplayEventBus::CallRaw(const RawCall *appels, uint32 n, const void *evenement) noexcept {
+		void NkGameplayEventBus::CallRaw(const RawCall *calls, uint32 n, const void *event) noexcept {
 			for (uint32 i = 0; i < n; ++i) {
-				appels[i].fn(appels[i].utilisateur, evenement);
+				calls[i].fn(calls[i].userData, event);
 			}
 		}
 
-		void NkGameplayEventBus::DispatchRawNoLock(NkComponentId typeId, const void *evenement) noexcept {
+		void NkGameplayEventBus::DispatchRawNoLock(NkComponentId typeId, const void *event) noexcept {
 			for (uint32 i = 0; i < mRawCount; ++i) {
 				if (mRaw[i].typeId == typeId && mRaw[i].fn != nullptr) {
-					mRaw[i].fn(mRaw[i].utilisateur, evenement);
+					mRaw[i].fn(mRaw[i].userData, event);
 				}
 			}
 		}

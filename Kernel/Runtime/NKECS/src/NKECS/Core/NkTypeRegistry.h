@@ -293,10 +293,10 @@ namespace nkentseu {
 						return kInvalidComponentId;
 					}
 					UniqueLock lock(mMutex);
-					const NkComponentId existant = FindByNameNoLock(name);
-					if (existant != kInvalidComponentId) {
-						const ComponentMeta &m = mMetas[existant];
-						return (m.isDynamic && m.size == size && m.align == align) ? existant : kInvalidComponentId;
+					const NkComponentId existing = FindByNameNoLock(name);
+					if (existing != kInvalidComponentId) {
+						const ComponentMeta &m = mMetas[existing];
+						return (m.isDynamic && m.size == size && m.align == align) ? existing : kInvalidComponentId;
 					}
 					const NkComponentId id = detail::gNextComponentId.fetch_add(1u); // (28/11, sans-std) etait memory_order_relaxed ; l'ordre par defaut est plus fort, sous le verrou mMutex
 					if (id >= kMaxComponentTypes) {

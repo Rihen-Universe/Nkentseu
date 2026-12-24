@@ -275,10 +275,10 @@ namespace nkentseu {
 					// dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est plus ecrit par le
 					// pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit en identifiant
 					// LOCAL au fichier et le recoud au chargement.
-					const NkType &typeChamp =
+					const NkType &propType =
 						f.type == NkFieldType::EntityId ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
 					NkProperty *prop =
-						new (store.PropAt(i)) NkProperty(f.name, typeChamp, static_cast<nk_usize>(f.offset), 0u);
+						new (store.PropAt(i)) NkProperty(f.name, propType, static_cast<nk_usize>(f.offset), 0u);
 
 					// 4.c — Metaflags : les bits NkMetaFlag (ECS) sont IDENTIQUES
 					// a NkReflectMeta (NKReflection) — pont 1:1 (cf. NkReflectMeta.h).

@@ -130,10 +130,10 @@ static void TestRegistration() {
 	const NkTypeInfo *info = NkReflectRegistry::Global().Get(NkIdOf<Transform>());
 	EXPECT_TRUE(info != nullptr);
 	const NkFieldInfo *fPx = info != nullptr ? info->FindField("px") : nullptr;
-	const NkFieldInfo *fNb = info != nullptr ? info->FindField("nbChildren") : nullptr;
+	const NkFieldInfo *fChildCount = info != nullptr ? info->FindField("nbChildren") : nullptr;
 	const NkFieldInfo *fAlive = info != nullptr ? info->FindField("alive") : nullptr;
 	EXPECT_TRUE(fPx != nullptr && fPx->size == 4u);
-	EXPECT_TRUE(fNb != nullptr && fNb->size == 4u);
+	EXPECT_TRUE(fChildCount != nullptr && fChildCount->size == 4u);
 	EXPECT_TRUE(fAlive != nullptr && fAlive->size == 1u);
 	EXPECT_TRUE(info != nullptr && info->FindField("inconnu") == nullptr);
 }

@@ -483,11 +483,11 @@ namespace nkentseu {
 				// ou se désabonner (un désabonné pendant l'émission reçoit encore CETTE émission, comme les
 				// événements de C#). Avant : interblocage (le verrou SRW n'est pas réentrant). Les abonnés
 				// typés (Subscribe<T>) tournent toujours sous le verrou de LEUR canal (NkEventChannel::Emit).
-				using NkRawEventFn = void (*)(void *utilisateur, const void *evenement);
+				using NkRawEventFn = void (*)(void *userData, const void *event);
 				static constexpr uint32 kMaxRawSubscribers = 128u;
-				SubscriptionId SubscribeRaw(NkComponentId typeId, NkRawEventFn fn, void *utilisateur) noexcept;
+				SubscriptionId SubscribeRaw(NkComponentId typeId, NkRawEventFn fn, void *userData) noexcept;
 				void UnsubscribeRaw(SubscriptionId id) noexcept;
-				void EmitRaw(NkComponentId typeId, const void *evenement) noexcept;
+				void EmitRaw(NkComponentId typeId, const void *event) noexcept;
 
 				// ── Drain / Clear coordonnés sur tous les canaux ───────────
 				/**
@@ -576,7 +576,7 @@ namespace nkentseu {
 				struct RawEntry {
 						NkComponentId typeId = kInvalidComponentId;
 						NkRawEventFn fn = nullptr;
-						void *utilisateur = nullptr;
+						void *userData = nullptr;
 						uint32 id = 0;
 				};
 				RawEntry mRaw[kMaxRawSubscribers] = {};
@@ -585,17 +585,17 @@ namespace nkentseu {
 
 				/// (25/11/2026, scripts) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
 				/// (25/11/2026, scripts-2) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
-				void DispatchRawNoLock(NkComponentId typeId, const void *evenement) noexcept;
+				void DispatchRawNoLock(NkComponentId typeId, const void *event) noexcept;
 				/// (25/11/2026, scripts-2) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
 				/// sur la pile ne coûte rien quand personne n'écoute).
 				struct RawCall {
 						NkRawEventFn fn;
-						void *utilisateur;
+						void *userData;
 				};
 				/// Copie (verrou TENU) les abonnés sans gabarit de `typeId` ; rend leur nombre.
 				uint32 CopyRawNoLock(NkComponentId typeId, RawCall *dst) const noexcept;
 				/// Appelle les `n` abonnés copiés (verrou RENDU).
-				static void CallRaw(const RawCall *appels, uint32 n, const void *evenement) noexcept;
+				static void CallRaw(const RawCall *calls, uint32 n, const void *event) noexcept;
 
 				/**
 				 * @brief Récupère ou crée un canal NkEventChannel<T> pour le type T.
@@ -762,34 +762,34 @@ namespace nkentseu {
 		// (25/11/2026, scripts-2) Le verrou du bus ne couvre plus que la recherche du canal et la copie des
 		// abonnés sans gabarit ; les rappels tournent verrou rendu (voir SubscribeRaw).
 		template <typename T> void NkGameplayEventBus::Emit(const T &event) noexcept {
-			RawCall bruts[kMaxRawSubscribers];
-			uint32 nbBruts = 0;
+			RawCall rawCalls[kMaxRawSubscribers];
+			uint32 rawCount = 0;
 			NkEventChannel<T> *ch = nullptr;
 			{
 				threading::NkScopedLockMutex lock(mMutex);
 				if (mRawCount != 0u) { // (25/11/2026, scripts) abonnés sans gabarit d'abord
-					nbBruts = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), bruts);
+					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
 				ch = Find<T>();
 			}
-			CallRaw(bruts, nbBruts, &event);
+			CallRaw(rawCalls, rawCount, &event);
 			if (ch) {
 				ch->Emit(event);
 			}
 		}
 
 		template <typename T> void NkGameplayEventBus::Emit(T &&event) noexcept {
-			RawCall bruts[kMaxRawSubscribers];
-			uint32 nbBruts = 0;
+			RawCall rawCalls[kMaxRawSubscribers];
+			uint32 rawCount = 0;
 			NkEventChannel<T> *ch = nullptr;
 			{
 				threading::NkScopedLockMutex lock(mMutex);
 				if (mRawCount != 0u) { // (25/11/2026, scripts) AVANT le déplacement de `event`
-					nbBruts = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), bruts);
+					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
 				ch = Find<T>();
 			}
-			CallRaw(bruts, nbBruts, &event);
+			CallRaw(rawCalls, rawCount, &event);
 			if (ch) {
 				ch->Emit(traits::NkForward<T>(event));
 			}

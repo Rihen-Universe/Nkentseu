@@ -46,14 +46,14 @@ namespace nkentseu {
 		using NkSystemTypeId = uint64;
 
 		namespace detail {
-			template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKeyBrut() noexcept {
-				static const NkSystemTypeId sCle = FNV1a(NKENTSEU_FUNCTION_NAME);
-				return sCle;
+			template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKeyRaw() noexcept {
+				static const NkSystemTypeId sKey = FNV1a(NKENTSEU_FUNCTION_NAME);
+				return sKey;
 			}
 		} // namespace detail
 
 		template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKey() noexcept {
-			return detail::NkSystemTypeKeyBrut<traits::NkRemoveCV_t<T>>();
+			return detail::NkSystemTypeKeyRaw<traits::NkRemoveCV_t<T>>();
 		}
 
 		// =====================================================================

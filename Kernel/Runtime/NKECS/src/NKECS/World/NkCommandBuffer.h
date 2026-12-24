@@ -36,79 +36,79 @@ namespace nkentseu {
 
 		class NkParallelCommandBuffer {
 			public:
-				static constexpr uint32 kMaxFils = 64u;					// au-delà : un tampon commun, sous verrou
-				static constexpr uint32 kGenProvisoire = 0xFFFFFFFFu; // la génération d'une entité provisoire
-				static constexpr uint32 kMaxCreesParFil = 1u << 24u;
+				static constexpr uint32 kMaxThreadBuffers = 64u;					// au-delà : un tampon commun, sous verrou
+				static constexpr uint32 kProvisionalGen = 0xFFFFFFFFu; // la génération d'une entité provisoire
+				static constexpr uint32 kMaxCreatedPerThread = 1u << 24u;
 
-				NkParallelCommandBuffer() noexcept : mEpoque(ProchaineEpoque()) {
+				NkParallelCommandBuffer() noexcept : mEpoch(NextEpoch()) {
 				}
 				NkParallelCommandBuffer(const NkParallelCommandBuffer &) = delete;
 				NkParallelCommandBuffer &operator=(const NkParallelCommandBuffer &) = delete;
 
-				[[nodiscard]] static bool EstProvisoire(NkEntityId e) noexcept {
-					return e.gen == kGenProvisoire;
+				[[nodiscard]] static bool IsProvisional(NkEntityId e) noexcept {
+					return e.gen == kProvisionalGen;
 				}
 
 				// ── Écriture : depuis N'IMPORTE QUEL fil ─────────────────────────────────────────────────────
 				/// Une entité PROVISOIRE (Invalid si le fil a déjà créé 2^24 entités dans cette époque).
-				NkEntityId CreateEntity(uint32 cle) noexcept {
-					const uint32 fil = MonFil();
-					Fil &f = mFils[fil];
-					if (fil == kMaxFils) {
-						threading::NkScopedLockMutex verrou(mMutex);
-						return CreerDans(f, fil, cle);
+				NkEntityId CreateEntity(uint32 key) noexcept {
+					const uint32 threadBuffer = CurrentThreadBuffer();
+					ThreadBuffer &f = mThreadBuffers[threadBuffer];
+					if (threadBuffer == kMaxThreadBuffers) {
+						threading::NkScopedLockMutex guard(mMutex);
+						return CreateIn(f, threadBuffer, key);
 					}
-					return CreerDans(f, fil, cle);
+					return CreateIn(f, threadBuffer, key);
 				}
 
-				void Destroy(uint32 cle, NkEntityId e) noexcept {
-					Pousser(cle, Genre::Detruire, e, NkFunction<void(NkWorld &, NkEntityId)>());
+				void Destroy(uint32 key, NkEntityId e) noexcept {
+					Push(key, CommandKind::NK_CommandKind_Destroy, e, NkFunction<void(NkWorld &, NkEntityId)>());
 				}
 
-				template <typename T> void Add(uint32 cle, NkEntityId e, const T &valeur = T{}) noexcept {
-					NkParallelCommandBuffer *soi = this;
-					Pousser(cle, Genre::Ajouter, e, [valeur, soi](NkWorld &w, NkEntityId cible) {
-						w.Add<T>(cible, valeur);
+				template <typename T> void Add(uint32 key, NkEntityId e, const T &value = T{}) noexcept {
+					NkParallelCommandBuffer *self = this;
+					Push(key, CommandKind::NK_CommandKind_Add, e, [value, self](NkWorld &w, NkEntityId target) {
+						w.Add<T>(target, value);
 						const ComponentMeta *meta = NkTypeRegistry::Global().Get(NkIdOf<T>());
-						T *c = w.Get<T>(cible);
+						T *c = w.Get<T>(target);
 						if (meta != nullptr && meta->reflectClass != nullptr && c != nullptr) {
-							serialization::ForEachEntityRef(meta->reflectClass, c, [soi](NkEntityId &r) {
-								if (EstProvisoire(r)) {
-									r = soi->Resoudre(r);
+							serialization::ForEachEntityRef(meta->reflectClass, c, [self](NkEntityId &r) {
+								if (IsProvisional(r)) {
+									r = self->Resolve(r);
 								}
 							});
 						}
 					});
 				}
 
-				template <typename T> void Remove(uint32 cle, NkEntityId e) noexcept {
-					Pousser(cle, Genre::Retirer, e, [](NkWorld &w, NkEntityId cible) { w.Remove<T>(cible); });
+				template <typename T> void Remove(uint32 key, NkEntityId e) noexcept {
+					Push(key, CommandKind::NK_CommandKind_Remove, e, [](NkWorld &w, NkEntityId target) { w.Remove<T>(target); });
 				}
 
 				/// Une commande libre (elle reçoit le monde ; Resoudre lui rend les vraies entités).
-				void Call(uint32 cle, NkFunction<void(NkWorld &)> commande) noexcept {
-					Pousser(cle, Genre::Appeler, NkEntityId::Invalid(),
-							[c = traits::NkMove(commande)](NkWorld &w, NkEntityId) mutable { c(w); });
+				void Call(uint32 key, NkFunction<void(NkWorld &)> command) noexcept {
+					Push(key, CommandKind::NK_CommandKind_Call, NkEntityId::Invalid(),
+							[c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable { c(w); });
 				}
 
 				// ── Lecture : le fil principal, aucun écrivain actif ─────────────────────────────────────────
 				/// La vraie entité d'une provisoire (après sa création par Playback ; Invalid avant) ; `e` sinon.
-				[[nodiscard]] NkEntityId Resoudre(NkEntityId e) const noexcept {
-					if (!EstProvisoire(e)) {
+				[[nodiscard]] NkEntityId Resolve(NkEntityId e) const noexcept {
+					if (!IsProvisional(e)) {
 						return e;
 					}
-					const uint32 fil = e.index >> 24u;
-					const uint32 k = e.index & (kMaxCreesParFil - 1u);
-					if (fil > kMaxFils || k >= static_cast<uint32>(mReelles[fil].Size())) {
+					const uint32 threadBuffer = e.index >> 24u;
+					const uint32 k = e.index & (kMaxCreatedPerThread - 1u);
+					if (threadBuffer > kMaxThreadBuffers || k >= static_cast<uint32>(mRealEntities[threadBuffer].Size())) {
 						return NkEntityId::Invalid();
 					}
-					return mReelles[fil][k];
+					return mRealEntities[threadBuffer][k];
 				}
 
 				[[nodiscard]] nk_usize Count() const noexcept {
 					nk_usize n = 0;
-					for (uint32 i = 0; i <= kMaxFils; ++i) {
-						n += mFils[i].commandes.Size();
+					for (uint32 i = 0; i <= kMaxThreadBuffers; ++i) {
+						n += mThreadBuffers[i].commands.Size();
 					}
 					return n;
 				}
@@ -117,170 +117,170 @@ namespace nkentseu {
 				/// nouvelle époque. Rend le nombre de commandes jouées. Une commande sur une entité morte, ou sur une
 				/// provisoire pas encore créée (la clé de sa création vient APRÈS), est sautée et comptée.
 				uint32 Playback(NkWorld &w) noexcept {
-					NkVector<Ref> ordre;
-					for (uint32 fil = 0; fil <= kMaxFils; ++fil) {
-						Fil &f = mFils[fil];
-						for (uint32 i = 0; i < static_cast<uint32>(f.commandes.Size()); ++i) {
-							ordre.PushBack(Ref{f.commandes[i].cle, f.commandes[i].rang, fil, i});
+					NkVector<Ref> order;
+					for (uint32 threadBuffer = 0; threadBuffer <= kMaxThreadBuffers; ++threadBuffer) {
+						ThreadBuffer &f = mThreadBuffers[threadBuffer];
+						for (uint32 i = 0; i < static_cast<uint32>(f.commands.Size()); ++i) {
+							order.PushBack(Ref{f.commands[i].key, f.commands[i].index, threadBuffer, i});
 						}
-						mReelles[fil].Clear();
-						mReelles[fil].Resize(f.crees, NkEntityId::Invalid());
+						mRealEntities[threadBuffer].Clear();
+						mRealEntities[threadBuffer].Resize(f.created, NkEntityId::Invalid());
 					}
-					if (!ordre.Empty()) {
-						NkSort(ordre.Data(), ordre.Data() + ordre.Size(), [](const Ref &a, const Ref &b) {
-							if (a.cle != b.cle) {
-								return a.cle < b.cle;
+					if (!order.Empty()) {
+						NkSort(order.Data(), order.Data() + order.Size(), [](const Ref &a, const Ref &b) {
+							if (a.key != b.key) {
+								return a.key < b.key;
 							}
-							if (a.rang != b.rang) {
-								return a.rang < b.rang;
+							if (a.index != b.index) {
+								return a.index < b.index;
 							}
-							return a.fil < b.fil; // (seulement si le contrat est rompu : une clé sur deux fils)
+							return a.threadBuffer < b.threadBuffer; // (seulement si le contrat est rompu : une clé sur deux fils)
 						});
 					}
-					uint32 jouees = 0u;
-					mSautees = 0u;
-					for (nk_size i = 0; i < ordre.Size(); ++i) {
-						Commande &c = mFils[ordre[i].fil].commandes[ordre[i].i];
-						if (c.genre == Genre::Creer) {
-							const NkEntityId reelle = w.CreateEntity();
-							const uint32 fil = c.entite.index >> 24u;
-							const uint32 k = c.entite.index & (kMaxCreesParFil - 1u);
-							if (fil <= kMaxFils && k < static_cast<uint32>(mReelles[fil].Size())) {
-								mReelles[fil][k] = reelle;
+					uint32 played = 0u;
+					mSkipped = 0u;
+					for (nk_size i = 0; i < order.Size(); ++i) {
+						Command &c = mThreadBuffers[order[i].threadBuffer].commands[order[i].i];
+						if (c.kind == CommandKind::NK_CommandKind_Create) {
+							const NkEntityId real = w.CreateEntity();
+							const uint32 threadBuffer = c.entity.index >> 24u;
+							const uint32 k = c.entity.index & (kMaxCreatedPerThread - 1u);
+							if (threadBuffer <= kMaxThreadBuffers && k < static_cast<uint32>(mRealEntities[threadBuffer].Size())) {
+								mRealEntities[threadBuffer][k] = real;
 							}
-							++jouees;
+							++played;
 							continue;
 						}
-						if (c.genre == Genre::Appeler) {
+						if (c.kind == CommandKind::NK_CommandKind_Call) {
 							c.fn(w, NkEntityId::Invalid());
-							++jouees;
+							++played;
 							continue;
 						}
-						const NkEntityId e = Resoudre(c.entite);
+						const NkEntityId e = Resolve(c.entity);
 						if (!w.IsAlive(e)) {
-							++mSautees;
+							++mSkipped;
 							continue;
 						}
-						if (c.genre == Genre::Detruire) {
+						if (c.kind == CommandKind::NK_CommandKind_Destroy) {
 							w.Destroy(e);
 						} else {
 							c.fn(w, e);
 						}
-						++jouees;
+						++played;
 					}
-					for (uint32 fil = 0; fil <= kMaxFils; ++fil) {
-						mFils[fil].commandes.Clear();
-						mFils[fil].crees = 0u;
-						mFils[fil].rang = 0u;
+					for (uint32 threadBuffer = 0; threadBuffer <= kMaxThreadBuffers; ++threadBuffer) {
+						mThreadBuffers[threadBuffer].commands.Clear();
+						mThreadBuffers[threadBuffer].created = 0u;
+						mThreadBuffers[threadBuffer].index = 0u;
 					}
-					mDerniersFils = mNbFils;
-					mNbFils = 0u;
-					mEpoque.Store(ProchaineEpoque());
-					return jouees;
+					mLastThreadBuffers = mThreadBufferCount;
+					mThreadBufferCount = 0u;
+					mEpoch.Store(NextEpoch());
+					return played;
 				}
 
 				/// Les commandes sautées au dernier Playback (entité morte, ou provisoire créée trop tard).
-				[[nodiscard]] uint32 Sautees() const noexcept {
-					return mSautees;
+				[[nodiscard]] uint32 Skipped() const noexcept {
+					return mSkipped;
 				}
 
 				/// Le nombre de fils qui avaient écrit avant le dernier Playback (le banc : la preuve du parallèle).
-				[[nodiscard]] uint32 DerniersFils() const noexcept {
-					return mDerniersFils;
+				[[nodiscard]] uint32 LastThreadBuffers() const noexcept {
+					return mLastThreadBuffers;
 				}
 
 			private:
-				enum class Genre : uint8 { Creer, Detruire, Ajouter, Retirer, Appeler };
+				enum class CommandKind : uint8 { NK_CommandKind_Create, NK_CommandKind_Destroy, NK_CommandKind_Add, NK_CommandKind_Remove, NK_CommandKind_Call };
 
-				struct Commande {
-						uint32 cle = 0u;
-						uint32 rang = 0u; // l'ordre d'écriture dans le tampon de ce fil
-						Genre genre = Genre::Appeler;
-						NkEntityId entite;
+				struct Command {
+						uint32 key = 0u;
+						uint32 index = 0u; // l'ordre d'écriture dans le tampon de ce fil
+						CommandKind kind = CommandKind::NK_CommandKind_Call;
+						NkEntityId entity;
 						NkFunction<void(NkWorld &, NkEntityId)> fn;
 				};
 
-				struct Fil {
-						NkVector<Commande> commandes;
-						uint32 crees = 0u;
-						uint32 rang = 0u;
+				struct ThreadBuffer {
+						NkVector<Command> commands;
+						uint32 created = 0u;
+						uint32 index = 0u;
 				};
 
 				struct Ref {
-						uint32 cle;
-						uint32 rang;
-						uint32 fil;
+						uint32 key;
+						uint32 index;
+						uint32 threadBuffer;
 						uint32 i;
 				};
 
 				struct Cache {
-						const NkParallelCommandBuffer *tampon;
-						uint32 epoque;
-						uint32 fil;
+						const NkParallelCommandBuffer *commandBuffer;
+						uint32 epoch;
+						uint32 threadBuffer;
 				};
 
 				// Une époque UNIQUE dans le programme : un tampon détruit puis recréé à la même adresse ne reprend pas
 				// le fil d'un autre.
-				static uint32 ProchaineEpoque() noexcept {
-					static NkAtomic<uint32> sEpoques{1u};
-					return sEpoques.FetchAdd(1u);
+				static uint32 NextEpoch() noexcept {
+					static NkAtomic<uint32> sEpochs{1u};
+					return sEpochs.FetchAdd(1u);
 				}
 
 				// Le tampon de CE fil : pris une fois par fil et par époque, sous verrou ; ensuite sans verrou.
-				uint32 MonFil() noexcept {
+				uint32 CurrentThreadBuffer() noexcept {
 					static NKENTSEU_THREAD_LOCAL Cache tCache = {nullptr, 0u, 0u};
-					const uint32 ep = mEpoque.Load();
-					if (tCache.tampon == this && tCache.epoque == ep) {
-						return tCache.fil;
+					const uint32 ep = mEpoch.Load();
+					if (tCache.commandBuffer == this && tCache.epoch == ep) {
+						return tCache.threadBuffer;
 					}
-					threading::NkScopedLockMutex verrou(mMutex);
-					const uint32 fil = mNbFils < kMaxFils ? mNbFils++ : kMaxFils;
-					tCache = Cache{this, ep, fil};
-					return fil;
+					threading::NkScopedLockMutex guard(mMutex);
+					const uint32 threadBuffer = mThreadBufferCount < kMaxThreadBuffers ? mThreadBufferCount++ : kMaxThreadBuffers;
+					tCache = Cache{this, ep, threadBuffer};
+					return threadBuffer;
 				}
 
-				NkEntityId CreerDans(Fil &f, uint32 fil, uint32 cle) noexcept {
-					if (f.crees >= kMaxCreesParFil) {
+				NkEntityId CreateIn(ThreadBuffer &f, uint32 threadBuffer, uint32 key) noexcept {
+					if (f.created >= kMaxCreatedPerThread) {
 						return NkEntityId::Invalid();
 					}
 					NkEntityId e;
-					e.index = (fil << 24u) | f.crees;
-					e.gen = kGenProvisoire;
-					++f.crees;
-					Commande c;
-					c.cle = cle;
-					c.rang = f.rang++;
-					c.genre = Genre::Creer;
-					c.entite = e;
-					f.commandes.PushBack(traits::NkMove(c));
+					e.index = (threadBuffer << 24u) | f.created;
+					e.gen = kProvisionalGen;
+					++f.created;
+					Command c;
+					c.key = key;
+					c.index = f.index++;
+					c.kind = CommandKind::NK_CommandKind_Create;
+					c.entity = e;
+					f.commands.PushBack(traits::NkMove(c));
 					return e;
 				}
 
-				void Pousser(uint32 cle, Genre genre, NkEntityId e, NkFunction<void(NkWorld &, NkEntityId)> fn) noexcept {
-					const uint32 fil = MonFil();
-					Fil &f = mFils[fil];
-					Commande c;
-					c.cle = cle;
-					c.genre = genre;
-					c.entite = e;
+				void Push(uint32 key, CommandKind kind, NkEntityId e, NkFunction<void(NkWorld &, NkEntityId)> fn) noexcept {
+					const uint32 threadBuffer = CurrentThreadBuffer();
+					ThreadBuffer &f = mThreadBuffers[threadBuffer];
+					Command c;
+					c.key = key;
+					c.kind = kind;
+					c.entity = e;
 					c.fn = traits::NkMove(fn);
-					if (fil == kMaxFils) {
-						threading::NkScopedLockMutex verrou(mMutex);
-						c.rang = f.rang++;
-						f.commandes.PushBack(traits::NkMove(c));
+					if (threadBuffer == kMaxThreadBuffers) {
+						threading::NkScopedLockMutex guard(mMutex);
+						c.index = f.index++;
+						f.commands.PushBack(traits::NkMove(c));
 						return;
 					}
-					c.rang = f.rang++;
-					f.commandes.PushBack(traits::NkMove(c));
+					c.index = f.index++;
+					f.commands.PushBack(traits::NkMove(c));
 				}
 
-				Fil mFils[kMaxFils + 1u];				   // [kMaxFils] : le tampon commun
-				NkVector<NkEntityId> mReelles[kMaxFils + 1u]; // les vraies entités des provisoires, par fil
+				ThreadBuffer mThreadBuffers[kMaxThreadBuffers + 1u];				   // [kMaxThreadBuffers] : le tampon commun
+				NkVector<NkEntityId> mRealEntities[kMaxThreadBuffers + 1u]; // les vraies entités des provisoires, par fil
 				threading::NkMutex mMutex;
-				uint32 mNbFils = 0u;
-				NkAtomic<uint32> mEpoque;
-				uint32 mSautees = 0u;
-				uint32 mDerniersFils = 0u;
+				uint32 mThreadBufferCount = 0u;
+				NkAtomic<uint32> mEpoch;
+				uint32 mSkipped = 0u;
+				uint32 mLastThreadBuffers = 0u;
 		};
 
 	} // namespace ecs

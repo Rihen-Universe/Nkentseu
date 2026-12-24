@@ -13,21 +13,21 @@ namespace nkentseu {
 			// (25/11/2026, scripts) Remplace le contenu d'un composant déjà construit par les
 			// octets de `valeur` : par ses crochets s'il en a (type C++), sinon par copie
 			// d'octets (composant dynamique, trivial).
-			void EcrireComposant(const ComponentMeta &meta, void *dst, const void *valeur) noexcept {
-				if (meta.isZeroSize || dst == nullptr || valeur == nullptr || dst == valeur) {
+			void WriteComponent(const ComponentMeta &meta, void *dst, const void *value) noexcept {
+				if (meta.isZeroSize || dst == nullptr || value == nullptr || dst == value) {
 					return;
 				}
 				if (meta.copyConstruct != nullptr) {
 					if (meta.destruct != nullptr) {
 						meta.destruct(dst, 1u);
 					}
-					meta.copyConstruct(dst, valeur, 1u);
+					meta.copyConstruct(dst, value, 1u);
 				} else {
-					::nkentseu::memory::NkMemCopy(dst, valeur, meta.size);
+					::nkentseu::memory::NkMemCopy(dst, value, meta.size);
 				}
 			}
 
-			void *AdresseDans(NkArchetype *arch, const ComponentMeta &meta, uint32 row) noexcept {
+			void *AddressIn(NkArchetype *arch, const ComponentMeta &meta, uint32 row) noexcept {
 				if (arch == nullptr || meta.isZeroSize) {
 					return nullptr;
 				}
@@ -77,13 +77,13 @@ namespace nkentseu {
 				 NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) { w.Destroy(eid); })});
 		}
 
-		void NkWorld::Defer(NkFunction<void(NkWorld &)> commande) noexcept {
-			if (!commande) {
+		void NkWorld::Defer(NkFunction<void(NkWorld &)> command) noexcept {
+			if (!command) {
 				return;
 			}
 			mDeferredOps.PushBack({DeferredOp::Kind::Call, NkEntityId::Invalid(), kInvalidComponentId,
 								   NkFunction<void(NkWorld &, NkEntityId)>(
-									   [c = traits::NkMove(commande)](NkWorld &w, NkEntityId) mutable { c(w); })});
+									   [c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable { c(w); })});
 		}
 
 		void NkWorld::FlushDeferred() noexcept {
@@ -91,19 +91,19 @@ namespace nkentseu {
 			// (27/11/2026, ecs-std-5) PAR LOTS : une commande peut en différer d'autres (Defer qui ajoute des
 			// composants par AddDeferred) ; elles forment le lot suivant, joué dans ce même Flush, après elle. Avant,
 			// l'opération en cours était lue PAR RÉFÉRENCE dans le tableau qu'elle agrandissait : un PushBack qui
-			// le déplaçait détruisait la fonction pendant son propre appel. Au plus kMaxLots lots : une commande qui se
+			// le déplaçait détruisait la fonction pendant son propre appel. Au plus kMaxBatches lots : une commande qui se
 			// redifférerait sans fin attend le Flush suivant au lieu de bloquer l'image.
-			constexpr uint32 kMaxLots = 64u;
+			constexpr uint32 kMaxBatches = 64u;
 			// (27/11/2026, ecs-std-6) D'abord le tampon entre fils (les systèmes parallèles de l'image), fusionné
 			// dans l'ordre (clé, rang d'écriture) : le même monde, quel que soit l'ordre des fils.
 			if (mParallel != nullptr) {
 				(void)mParallel->Playback(*this);
 			}
-			for (uint32 lot = 0; lot < kMaxLots && !mDeferredOps.Empty(); ++lot) {
-				NkVector<DeferredOp> enCours;
-				enCours.Swap(mDeferredOps);
-				for (nk_usize i = 0; i < enCours.Size(); ++i) {
-					DeferredOp &op = enCours[i];
+			for (uint32 batch = 0; batch < kMaxBatches && !mDeferredOps.Empty(); ++batch) {
+				NkVector<DeferredOp> inProgress;
+				inProgress.Swap(mDeferredOps);
+				for (nk_usize i = 0; i < inProgress.Size(); ++i) {
+					DeferredOp &op = inProgress[i];
 					if (op.fn) {
 						op.fn(*this, op.entity);
 					}
@@ -161,7 +161,7 @@ namespace nkentseu {
 		// (25/11/2026, scripts) Accès SANS GABARIT (déclarations : NkWorld.h)
 		// =====================================================================
 
-		void *NkWorld::AddRaw(NkEntityId id, NkComponentId cid, const void *valeur) noexcept {
+		void *NkWorld::AddRaw(NkEntityId id, NkComponentId cid, const void *value) noexcept {
 			const ComponentMeta *meta = NkTypeRegistry::Global().Get(cid);
 			if (meta == nullptr || meta->id != cid || !mEntityIndex.IsAlive(id)) {
 				return nullptr;
@@ -175,8 +175,8 @@ namespace nkentseu {
 			if (rec->archetypeId != kInvalidArchetypeId) {
 				NkArchetype *arch = mGraph.Get(rec->archetypeId);
 				if (arch != nullptr && arch->Has(cid)) {
-					void *p = AdresseDans(arch, *meta, rec->row);
-					EcrireComposant(*meta, p, valeur);
+					void *p = AddressIn(arch, *meta, rec->row);
+					WriteComponent(*meta, p, value);
 					return p;
 				}
 			}
@@ -203,8 +203,8 @@ namespace nkentseu {
 			}
 			mEntityIndex.SetRecord(id, newArchId, newRow);
 
-			void *p = AdresseDans(newArch, *meta, newRow);
-			EcrireComposant(*meta, p, valeur);
+			void *p = AddressIn(newArch, *meta, newRow);
+			WriteComponent(*meta, p, value);
 			return p;
 		}
 
@@ -219,7 +219,7 @@ namespace nkentseu {
 			if (arch == nullptr || !arch->Has(cid)) {
 				return nullptr;
 			}
-			return AdresseDans(arch, *meta, rec->row);
+			return AddressIn(arch, *meta, rec->row);
 		}
 
 		bool NkWorld::HasRaw(NkEntityId id, NkComponentId cid) const noexcept {
@@ -235,33 +235,33 @@ namespace nkentseu {
 			RemoveImpl(id, cid);
 		}
 
-		uint32 NkWorld::ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *utilisateur) noexcept {
+		uint32 NkWorld::ForEachRaw(const NkComponentId *ids, uint32 n, NkRawEachFn fn, void *userData) noexcept {
 			if (ids == nullptr || fn == nullptr || n == 0u || n > kMaxRawQuery) {
 				return 0u;
 			}
 			const ComponentMeta *metas[kMaxRawQuery] = {};
-			NkComponentMask requis;
+			NkComponentMask required;
 			for (uint32 i = 0; i < n; ++i) {
 				metas[i] = NkTypeRegistry::Global().Get(ids[i]);
 				if (metas[i] == nullptr || metas[i]->id != ids[i]) {
 					return 0u;
 				}
-				requis.Set(ids[i]);
+				required.Set(ids[i]);
 			}
-			NkComponentMask aucun{};
-			uint32 visites = 0u;
-			mGraph.ForEachMatching(requis, aucun, [&](NkArchetype *arch) {
+			NkComponentMask noneMask{};
+			uint32 visited = 0u;
+			mGraph.ForEachMatching(required, noneMask, [&](NkArchetype *arch) {
 				void *comps[kMaxRawQuery] = {};
-				const uint32 lignes = arch->Count();
-				for (uint32 row = 0; row < lignes; ++row) {
+				const uint32 rows = arch->Count();
+				for (uint32 row = 0; row < rows; ++row) {
 					for (uint32 i = 0; i < n; ++i) {
-						comps[i] = AdresseDans(arch, *metas[i], row);
+						comps[i] = AddressIn(arch, *metas[i], row);
 					}
-					fn(utilisateur, arch->GetEntity(row), comps);
-					++visites;
+					fn(userData, arch->GetEntity(row), comps);
+					++visited;
 				}
 			});
-			return visites;
+			return visited;
 		}
 
 	} // namespace ecs
