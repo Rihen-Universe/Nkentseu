@@ -164,13 +164,13 @@ namespace nkentseu {
 									   NK_WPROP(NK_WindowProp_Hide_System_UI) | NK_WPROP(NK_WindowProp_Lock_Orientation);
 
 #if defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY)
-		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Bg_Color));
+		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color));
 
 #elif defined(NKENTSEU_PLATFORM_UWP)
 		NkWindowAuditConfig(config, "UWP", kBase, kWithoutDesktop | kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_XBOX)
-		NkWindowAuditConfig(config, "Xbox", kBase | NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Bg_Color),
+		NkWindowAuditConfig(config, "Xbox", kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color),
 							  kWithoutDesktop | kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -199,14 +199,14 @@ namespace nkentseu {
 		// Cocoa lit resizable et minimizable ; closable est pose SANS CONDITION
 		// avec le cadre (le champ n'est jamais relu), donc il n'est pas promis.
 		NkWindowAuditConfig(config, "Cocoa",
-							  kBase | NK_WPROP(Resizable) | NK_WPROP(Minimizable) | NK_WPROP(Centered) |
-								  NK_WPROP(Frame) | NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(Transparent) |
-								  NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(Opacity),
+							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Minimizable) | NK_WPROP(NK_WindowProp_Centered) |
+								  NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Has_Shadow) | NK_WPROP(NK_WindowProp_Transparent) |
+								  NK_WPROP(NK_WindowProp_Always_On_Top) | NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity),
 							  kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_IOS)
 		NkWindowAuditConfig(config, "UIKit",
-							  kBase | NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation),
+							  kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation),
 							  kWithoutDesktop);
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
@@ -227,31 +227,31 @@ namespace nkentseu {
 		// au-dessus », ni opacite par fenetre : ce sont des protocoles
 		// d'extension que nous n'implementons pas.
 		NkWindowAuditConfig(config, "Wayland",
-							  kBase | NK_WPROP(Resizable) | NK_WPROP(Frame) | NK_WPROP(Transparent) |
+							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame) | NK_WPROP(NK_WindowProp_Transparent) |
 								  NK_WPROP(NK_WindowProp_Drop_Enabled) | NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Min_Size) |
 								  NK_WPROP(NK_WindowProp_Max_Size),
-							  kWithoutMobile | NK_WPROP(Centered));
+							  kWithoutMobile | NK_WPROP(NK_WindowProp_Centered));
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
 		NkWindowAuditConfig(config, "XCB",
-							  kBase | NK_WPROP(Resizable) | NK_WPROP(Centered) | NK_WPROP(Frame) |
-								  NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
-								  NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(Opacity) | NK_WPROP(NK_WindowProp_Min_Size),
+							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Centered) | NK_WPROP(NK_WindowProp_Frame) |
+								  NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
+								  NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_Min_Size),
 							  kWithoutMobile);
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
 		NkWindowAuditConfig(config, "XLib",
-							  kBase | NK_WPROP(Resizable) | NK_WPROP(Centered) | NK_WPROP(Frame) |
-								  NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
-								  NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(Opacity) | NK_WPROP(NK_WindowProp_Min_Size),
+							  kBase | NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Centered) | NK_WPROP(NK_WindowProp_Frame) |
+								  NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color) | NK_WPROP(NK_WindowProp_Always_On_Top) |
+								  NK_WPROP(NK_WindowProp_Click_Through) | NK_WPROP(NK_WindowProp_Opacity) | NK_WPROP(NK_WindowProp_Min_Size),
 							  kWithoutMobile);
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		NkWindowAuditConfig(config, "Emscripten",
-							  kBase | NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation), kWithoutDesktop);
+							  kBase | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Screen_Orientation), kWithoutDesktop);
 
 #else
-		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(Transparent) | NK_WPROP(NK_WindowProp_Bg_Color));
+		NkWindowAuditConfig(config, "Noop", kBase, kWithoutDesktop | kWithoutMobile | NK_WPROP(NK_WindowProp_Transparent) | NK_WPROP(NK_WindowProp_Bg_Color));
 #endif
 	}
 
