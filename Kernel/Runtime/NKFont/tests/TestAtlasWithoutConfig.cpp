@@ -112,6 +112,7 @@ namespace {
 			if (px[i] != 0)
 				++m.nonZero;
 		}
+
 		if (const NkFontGlyph *g = font->FindGlyphNoFallback('A'))
 			m.advanceA = g->advanceX;
 		if (const NkFontGlyph *g = font->FindGlyphNoFallback('i'))
@@ -149,12 +150,14 @@ int main() {
 		std::printf("  [FAIL] aucune police embarquee disponible : le banc ne peut rien mesurer\n");
 		return 1;
 	}
+
 	nkft_uint32 size = 0;
 	nkft_uint8 *bytes = NkFontEmbedded::DecompressData(*font, &size);
 	if (!bytes || size == 0) {
 		std::printf("  [FAIL] la police « %s » ne se decompresse pas\n", font->name);
 		return 1;
 	}
+
 	std::printf("  police : %s, %u octets\n", font->name, static_cast<unsigned>(size));
 
 	// ── la reference : la configuration par defaut, ecrite en toutes lettres ──
@@ -185,6 +188,7 @@ int main() {
 		reused = Read(*atlas, atlas->AddFontFromMemory(bytes, size, 18.f, nullptr));
 		delete atlas;
 	}
+
 	Report("sans configuration, apres Clear()", reused);
 
 	// ── le repli CHOISI : `glyphFallback` doit etre honore, seul puis avec une police fusionnee ──
@@ -202,6 +206,7 @@ int main() {
 		merged = Read(*atlas, base);
 		delete atlas;
 	}
+
 	Report("repli X + une police fusionnee", merged);
 
 	std::printf("\n");

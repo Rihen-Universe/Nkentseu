@@ -27,6 +27,7 @@ namespace nkentseu {
 			const NkVec2f &p1 = contour[(i + 1) % n];
 			area += p0.x * p1.y - p0.y * p1.x;
 		}
+
 		return area * 0.5f;
 	}
 
@@ -43,6 +44,7 @@ namespace nkentseu {
 				inside = !inside;
 			}
 		}
+
 		return inside;
 	}
 
@@ -143,6 +145,7 @@ namespace nkentseu {
 				current.Clear();
 			}
 		}
+
 		if (current.Size() >= 3)
 			contours.PushBack(current);
 
@@ -166,6 +169,7 @@ namespace nkentseu {
 				if (i != j && contours[j].Size() > 0 && IsPointInPolygon(contours[j], contours[i][0]))
 					++depth;
 			}
+
 			float area = ComputeContourArea(contours[i]);
 			contourInfos.PushBack({contours[i], (depth % 2 == 0), area});
 		}
@@ -184,6 +188,7 @@ namespace nkentseu {
 					c[l] = c[r];
 					c[r] = tmp;
 				}
+
 				ci.area = -ci.area;
 			}
 		}
@@ -206,6 +211,7 @@ namespace nkentseu {
 				if (IsPointInPolygon(group.outer.contour, contourInfos[j].contour[0]))
 					group.holes.PushBack(contourInfos[j]);
 			}
+
 			groups.PushBack(group);
 		}
 
@@ -242,6 +248,7 @@ namespace nkentseu {
 					float v = (pt.y - gl->y0) / (gl->y1 - gl->y0 + 1e-6f);
 					uvs.PushBack({math::NkClamp(u, 0.f, 1.f), math::NkClamp(v, 0.f, 1.f)});
 				}
+
 				flatOffset += hn;
 			}
 
@@ -364,6 +371,7 @@ namespace nkentseu {
 
 			curX += glyphMesh.advanceX;
 		}
+
 		return mesh;
 	}
 

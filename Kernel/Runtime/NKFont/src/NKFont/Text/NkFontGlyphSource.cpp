@@ -28,6 +28,7 @@ namespace nkentseu {
 				++a;
 				++b;
 			}
+
 			return *a - *b;
 		}
 
@@ -43,9 +44,11 @@ namespace nkentseu {
 				else
 					NkFontEmbedded::FreeDecompressedData(mFaces[i].ttf);
 			}
+
 			mFaces[i].ttf = nullptr;
 			mFaces[i].ok = false;
 		}
+
 		mNbFaces = 0;
 		mActive = -1;
 	}
@@ -63,17 +66,20 @@ namespace nkentseu {
 			std::fclose(f);
 			return false;
 		}
+
 		nkft_uint8 *buf = (nkft_uint8 *)memory::NkAlloc((usize)size);
 		if (!buf) {
 			std::fclose(f);
 			return false;
 		}
+
 		const usize read = std::fread(buf, 1, (usize)size, f);
 		std::fclose(f);
 		if (read != (usize)size) {
 			memory::NkFree(buf);
 			return false;
 		}
+
 		Face &fa = mFaces[mNbFaces];
 		std::strncpy(fa.family, family, sizeof(fa.family) - 1);
 		fa.family[sizeof(fa.family) - 1] = 0;
@@ -87,6 +93,7 @@ namespace nkentseu {
 			logger.Warn("[NkFontGlyphSource] « {0} » n'est pas une fonte lisible.", path);
 			return false;
 		}
+
 		++mNbFaces;
 		return true;
 	}
@@ -108,6 +115,7 @@ namespace nkentseu {
 				best = i;
 			}
 		}
+
 		if (best >= 0)
 			return best;
 		for (int32 i = 0; i < mNbFaces; ++i)
@@ -127,6 +135,7 @@ namespace nkentseu {
 				break;
 			}
 		}
+
 		const NkEmbeddedFontData *d = NkFontEmbedded::GetData(chosen);
 		Face &f = mFaces[mNbFaces];
 		std::strncpy(f.family, family, sizeof(f.family) - 1);
@@ -136,17 +145,20 @@ namespace nkentseu {
 			logger.Warn("[NkFontGlyphSource] aucune police embarquee dans ce binaire.");
 			return -1;
 		}
+
 		nkft_uint32 size = 0;
 		f.ttf = NkFontEmbedded::DecompressData(*d, &size);
 		if (!f.ttf || size == 0) {
 			logger.Warn("[NkFontGlyphSource] decompression de « {0} » echouee.", d->name);
 			return -1;
 		}
+
 		f.ok = nkfont::NkInitFontFace(&f.info, f.ttf, (nkft_size)size, 0);
 		if (!f.ok) {
 			logger.Warn("[NkFontGlyphSource] police « {0} » illisible (tables).", d->name);
 			return -1;
 		}
+
 		return mNbFaces - 1;
 	}
 
@@ -178,6 +190,7 @@ namespace nkentseu {
 		if (mActive < 0 || !mFaces[mActive].ok)
 			return 0.f;
 		const nkfont::NkFontFaceInfo *info = &mFaces[mActive].info;
+
 		// `font-size` EST LE CADRATIN : echelle = taille / unitsPerEm (CSS, SVG).
 		const float32 ech = nkfont::NkScaleForEmToPixels(const_cast<nkfont::NkFontFaceInfo *>(info), fontSize);
 		const NkGlyphId gid = nkfont::NkFindGlyphIndex(info, (NkFontCodepoint)codepoint);
@@ -213,6 +226,7 @@ namespace nkentseu {
 			return false;
 
 		const float32 ech = nkfont::NkScaleForEmToPixels(const_cast<nkfont::NkFontFaceInfo *>(info), fontSize);
+
 		// L'AXE Y EST RETOURNE ICI, une fois : la police monte, l'image descend.
 		// Chaque appelant qui le referait serait un appelant de plus a pouvoir se
 		// tromper de signe.
@@ -242,6 +256,7 @@ namespace nkentseu {
 					break;
 			}
 		}
+
 		if (isOpen)
 			sink.GlyphClose();
 		return isOpen;

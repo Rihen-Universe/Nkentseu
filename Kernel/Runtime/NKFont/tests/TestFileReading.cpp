@@ -54,6 +54,7 @@ namespace {
 			if (px[i] != 0)
 				++e.nonZero;
 		}
+
 		if (const NkFontGlyph *g = font->FindGlyphNoFallback('A'))
 			e.advanceA = g->advanceX;
 		return e;
@@ -80,6 +81,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 		if (i + 1 < size && bytes[i] == 0x0Du && bytes[i + 1] == 0x0Au)
 			++crlf;
 	}
+
 	char name[256];
 	NkSnprintf(name, sizeof(name),
 			   "la police du banc contient %u paires 0x0D 0x0A et %u octets 0x1A (un mode texte la tronquerait)", crlf,
@@ -94,6 +96,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 			f.Close();
 		}
 	}
+
 	NkSnprintf(name, sizeof(name), "le banc ecrit la police (%u octets) dans %s", static_cast<unsigned>(size), path);
 	check(written && NkFile::GetFileSize(path) == static_cast<nk_int64>(size), name);
 
@@ -104,6 +107,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 		memory = Measure(*atlas, atlas->AddFontFromMemory(bytes, size, 18.f, nullptr));
 		delete atlas;
 	}
+
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();
 		NkFont *font = atlas->AddFontFromFile(path, 18.f, nullptr);
@@ -111,6 +115,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 		file = Measure(*atlas, font);
 		delete atlas;
 	}
+
 	check(read, "AddFontFromFile lit la police ecrite sur le disque (une police, pas nullptr)");
 	NkSnprintf(name, sizeof(name),
 			   "police lue du fichier = la meme donnee en memoire, a l'octet pres (atlas %dx%d, somme %llu, %u non nuls)",

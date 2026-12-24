@@ -44,6 +44,7 @@ namespace {
 				miny = v.y < miny ? v.y : miny;
 				maxy = v.y > maxy ? v.y : maxy;
 			}
+
 			const int mx = (maxx - minx) * 6 / 10 + 8, my = (maxy - miny) * 6 / 10 + 8;
 			for (nkft_uint32 i = begin; i < end; ++i) {
 				const NkFontVertex &v = b.verts[i];
@@ -51,8 +52,10 @@ namespace {
 					(v.cx < minx - mx || v.cx > maxx + mx || v.cy < miny - my || v.cy > maxy + my))
 					++stray;
 			}
+
 			begin = end;
 		}
+
 		return stray;
 	}
 
@@ -83,6 +86,7 @@ void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
 				nkft_uint32 cp;
 				const char *name;
 		};
+
 		const Case cases[] = {{0x2026, "l'ellipse « … »"}, {0x00E9, "é"}, {0x00FC, "ü"}, {0x00E0, "à"}, {0x00EA, "ê"}};
 		for (const Case &c : cases) {
 			const NkGlyphId g = NkFindGlyphIndex(&info, c.cp);
@@ -97,6 +101,7 @@ void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
 			check(read && StrayGlyphs(shape) == 0, label);
 			if (c.cp == 0x2026) {
 				check(read && Contours(shape) >= 3, "glyphes composes : l'ellipse a ses trois points (trois contours)");
+
 				// NEGATIF : le defaut remis sur une copie (point de controle du dernier contour ramene a l'origine)
 				copy = shape;
 				nkft_uint32 last = 0;
@@ -112,5 +117,6 @@ void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
 			}
 		}
 	}
+
 	NkFontEmbedded::FreeDecompressedData(bytes);
 }

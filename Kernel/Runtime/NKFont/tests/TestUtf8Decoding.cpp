@@ -48,6 +48,7 @@ namespace {
 				++*str;
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = ((nkft_uint32)(b0 & 0x1F) << 6) | (s[1] & 0x3F);
 			*str = (const char *)(s + 2);
 		} else if ((b0 & 0xF0) == 0xE0) {
@@ -55,6 +56,7 @@ namespace {
 				++*str;
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = ((nkft_uint32)(b0 & 0x0F) << 12) | ((nkft_uint32)(s[1] & 0x3F) << 6) | (s[2] & 0x3F);
 			*str = (const char *)(s + 3);
 		} else if ((b0 & 0xF8) == 0xF0) {
@@ -62,6 +64,7 @@ namespace {
 				++*str;
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = ((nkft_uint32)(b0 & 0x07) << 18) | ((nkft_uint32)(s[1] & 0x3F) << 12) |
 				 ((nkft_uint32)(s[2] & 0x3F) << 6) | (s[3] & 0x3F);
 			*str = (const char *)(s + 4);
@@ -69,6 +72,7 @@ namespace {
 			++*str;
 			return NKFONT_CODEPOINT_REPLACEMENT;
 		}
+
 		return cp;
 	}
 
@@ -90,6 +94,7 @@ namespace {
 				break;
 			l.cp[l.n++] = c;
 		}
+
 		l.stop = p;
 		return l;
 	}
@@ -131,6 +136,7 @@ namespace {
 			const Reading c = Read(d, a.stop, t + L);
 			r.accents = Equal(a, begin, 16) && Equal(b, expectedEnd, 14) && b.stop == t + L && Equal(c, expectedEnd, 14) && c.stop == t + L;
 		}
+
 		{ // coupee par le TERMINATEUR, avec des octets de suite laisses APRES le zero (la memoire que l'ancien lisait)
 			const char m2a[] = {'R', '\xC3', '\0', '\xA9', '\xA9', '\xA9', 'X', '\0'};
 			const char m2b[] = {'R', '\xC3', '\0', '\x41', '\x42', '\x43', 'Y', '\0'}; // meme chaine, autre memoire apres le zero
@@ -142,6 +148,7 @@ namespace {
 			r.truncatedZero = Equal(la, att, 2) && la.stop == m2a + 2 && Equal(lb, att, 2) && lb.stop == m2b + 2 && Equal(l3, att34, 2) &&
 							l3.stop == m3 + 3 && Equal(l4, att34, 2) && l4.stop == m4 + 4;
 		}
+
 		{ // coupee par la BORNE : le dernier octet du tableau est le debut de « é » (ou les deux premiers de « € »)
 			const char b2[2] = {'A', '\xC3'};
 			const char b3[2] = {'\xE2', '\x82'};
@@ -149,6 +156,7 @@ namespace {
 			const Reading l2 = Read(d, b2, b2 + 2), l3 = Read(d, b3, b3 + 2);
 			r.truncatedBound = Equal(l2, att2, 2) && l2.stop == b2 + 2 && Equal(l3, att3, 1) && l3.stop <= b3 + 2;
 		}
+
 		{ // la chaine vide, la plage vide, le pointeur nul : 0, sans bouger
 			const char *empty = "";
 			const char *p = empty;
@@ -160,6 +168,7 @@ namespace {
 			const bool c = d(&null, nullptr) == 0 && null == nullptr;
 			r.empty = a && b && c;
 		}
+
 		{ // un debut orphelin ne mange pas le caractere qui suit
 			const NkFontCodepoint att[] = {R, 'A', 'b'};
 			r.orphan = Equal(Read(d, "\xC3"
@@ -167,14 +176,17 @@ namespace {
 								   nullptr),
 							  att, 3);
 		}
+
 		{ // les formes trop longues (« / » ecrit sur 2 et 3 octets) ne deviennent pas « / »
 			const Reading a = Read(d, "\xC0\xAF", nullptr), b = Read(d, "\xE0\x80\xAF", nullptr);
 			r.tooLong = a.n >= 1 && a.cp[0] == R && (a.n < 2 || a.cp[1] == R) && b.n >= 1 && b.cp[0] == R;
 		}
+
 		{ // un demi-codet (D800) n'est pas un caractere
 			const Reading a = Read(d, "\xED\xA0\x80", nullptr);
 			r.halfCodeUnit = a.n == 1 && a.cp[0] == R;
 		}
+
 		{ // un octet de suite isole : U+FFFD, puis la lecture reprend
 			const NkFontCodepoint att[] = {R, 'A'};
 			r.isolatedContinuation = Equal(Read(d, "\x80"
@@ -182,6 +194,7 @@ namespace {
 									   nullptr),
 								 att, 2);
 		}
+
 		return r;
 	}
 

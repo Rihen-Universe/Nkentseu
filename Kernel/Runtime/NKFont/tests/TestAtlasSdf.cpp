@@ -47,6 +47,7 @@ namespace {
 	struct Rect {
 			int x = 0, y = 0, w = 0, h = 0;
 	};
+
 	Rect RectDe(const NkFontGlyph &g, int width, int height) {
 		Rect r;
 		r.x = static_cast<int>(g.u0 * static_cast<float>(width) + 0.5f);
@@ -70,6 +71,7 @@ namespace {
 			delete atlas;
 			return nullptr;
 		}
+
 		return atlas;
 	}
 
@@ -115,6 +117,7 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 		delete sdf;
 		return;
 	}
+
 	nkft_uint8 *pxN = nullptr, *pxS = nullptr;
 	nkft_int32 lN = 0, hN = 0, lS = 0, hS = 0;
 	normal->GetTexDataAsAlpha8(&pxN, &lN, &hN);
@@ -140,6 +143,7 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 			for (int x = 0; x < rS.w && same; ++x)
 				same = pxS[(rS.y + y) * lS + rS.x + x] == expected[y * rS.w + x];
 		correct += same ? 1 : 0;
+
 		// L'APPEL D'AVANT, rejoue sur l'atlas ordinaire : la fonction sans pas, sur un pointeur dans l'atlas.
 		// (Elle lit des lignes de la largeur du glyphe dans un tampon dont le pas est la largeur de l'atlas.)
 		std::memset(before, 0, sizeof(before));
@@ -150,6 +154,7 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 				sameBefore = before[y * rN.w + x] == expected[y * rN.w + x];
 		differentBefore += sameBefore ? 0 : 1;
 	}
+
 	std::printf("  %d glyphe(s) compare(s), %d egal(aux) au SDF de leur image ; l'appel d'avant en rend %d different(s)\n", glyphs, correct,
 				differentBefore);
 	check(glyphs >= 4 && correct == glyphs, "(s2) l'atlas SDF porte, pour chaque glyphe, le SDF de SA propre image, a l'octet pres");

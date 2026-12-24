@@ -64,6 +64,7 @@ namespace nkentseu {
 						curY += shelfH + padding;
 						shelfH = 0;
 					}
+
 					if (curY + rh > atlasH - padding)
 						return false;
 					r.x = curX;
@@ -127,6 +128,7 @@ namespace nkentseu {
 				outPoints.PushBack(p2);
 				return;
 			}
+
 			NkVec2f m01 = {(p0.x + p1.x) / 2, (p0.y + p1.y) / 2};
 			NkVec2f m12 = {(p1.x + p2.x) / 2, (p1.y + p2.y) / 2};
 			NkVec2f mm = {(m01.x + m12.x) / 2, (m01.y + m12.y) / 2};
@@ -148,6 +150,7 @@ namespace nkentseu {
 				outPoints.PushBack(p3);
 				return;
 			}
+
 			NkVec2f m01 = {(p0.x + p1.x) / 2, (p0.y + p1.y) / 2};
 			NkVec2f m12 = {(p1.x + p2.x) / 2, (p1.y + p2.y) / 2};
 			NkVec2f m23 = {(p2.x + p3.x) / 2, (p2.y + p3.y) / 2};
@@ -199,6 +202,7 @@ namespace nkentseu {
 		memset(fonts, 0, sizeof(fonts));
 		memset(fontDataBufs, 0, sizeof(fontDataBufs));
 		memset(customRects, 0, sizeof(customRects));
+
 		// (13/10) ⚠️ PLUS DE `memset(configs, 0, sizeof(configs));` ICI. `NkFontConfig` DECLARE ses valeurs par
 		// defaut (rasterizerMultiply = 1, glyphMaxAdvanceX = 1e9, glyphFallback = '?', oversampleH = 2) et
 		// `configs[]` les porte deja en entrant ici. Le memset les EFFACAIT : une police ajoutee sans
@@ -214,6 +218,7 @@ namespace nkentseu {
 
 	void NkFontAtlas::Clear() {
 		ClearTexData();
+
 		// Les polices FUSIONNÉES (mergeMode) partagent le MÊME NkFont* que leur police de
 		// base (cf. AddFontFromMemoryOwned) : fonts[] contient donc des pointeurs DUPLIQUÉS.
 		// Il faut ne détruire chaque pointeur unique QU'UNE fois — sinon double-free / tas
@@ -228,6 +233,7 @@ namespace nkentseu {
 					fonts[j] = nullptr;
 			nkentseu::memory::NkGetDefaultAllocator().Delete(p);
 		}
+
 		fontCount = 0;
 		for (nkft_uint32 i = 0; i < NK_FONT_ATLAS_MAX_FONTS; ++i) {
 			if (fontDataBufs[i]) {
@@ -235,6 +241,7 @@ namespace nkentseu {
 				fontDataBufs[i] = nullptr;
 			}
 		}
+
 		customRectCount = 0;
 		texReady = false;
 	}
@@ -244,10 +251,12 @@ namespace nkentseu {
 			nkentseu::memory::NkFree(texPixels);
 			texPixels = nullptr;
 		}
+
 		if (mTexPixelsRGBA) {
 			nkentseu::memory::NkFree(mTexPixelsRGBA);
 			mTexPixelsRGBA = nullptr;
 		}
+
 		texWidth = 0;
 		texHeight = 0;
 		texReady = false;
@@ -268,16 +277,19 @@ namespace nkentseu {
 			logger.Info("[NkFontAtlas] Fichier introuvable:{0}\n", path);
 			return nullptr;
 		}
+
 		const nk_int64 sz = file.GetSize();
 		if (sz <= 0) {
 			file.Close();
 			return nullptr;
 		}
+
 		nkft_uint8 *d = (nkft_uint8 *)nkentseu::memory::NkAlloc((nk_size)sz);
 		if (!d) {
 			file.Close();
 			return nullptr;
 		}
+
 		// Un AAsset peut rendre moins que demande en un appel : on lit jusqu'au bout, ou jusqu'a un appel vide.
 		nk_int64 read = 0;
 		while (read < sz) {
@@ -286,14 +298,17 @@ namespace nkentseu {
 				break;
 			read += (nk_int64)n;
 		}
+
 		file.Close();
 		if (read != sz) {
 			nkentseu::memory::NkFree(d);
 			return nullptr;
 		}
+
 		logger.Info("[NkFontAtlas] TTF lu:{0}({1}o)\n", path, (long long)sz);
 		return AddFontFromMemoryOwned(d, (nkft_size)sz, sp, cfg);
 	}
+
 	// L'ancien corps (jusqu'au 27/11/2026), garde pour memoire : il ne lisait pas les assets d'un APK.
 	//	{
 	//		std::ifstream f(path);
@@ -341,7 +356,9 @@ namespace nkentseu {
 			logger.Info("[NkFontAtlas] Limite atteinte\n");
 			return nullptr;
 		}
+
 		NkFontConfig &cfg = configs[fontCount];
+
 		// (13/10) Sans configuration, l'emplacement recoit les VALEURS PAR DEFAUT, pas ce qu'il contenait :
 		// apres Clear(), il gardait le reglage de la police d'avant (multiplicateur, avance maximale, repli).
 		// Avant : `if (inCfg) cfg = *inCfg;`
@@ -366,6 +383,7 @@ namespace nkentseu {
 					break;
 				}
 			}
+
 			if (!font)
 				font = fonts[fontCount - 1];
 		} else {
@@ -373,6 +391,7 @@ namespace nkentseu {
 			font->containerAtlas = this;
 			font->config = cfg;
 		}
+
 		fonts[fontCount] = font;
 		++fontCount;
 		texReady = false;
@@ -405,6 +424,7 @@ namespace nkentseu {
 			logger.Info("[NkFontAtlas] Build():aucune fonte\n");
 			return false;
 		}
+
 		threading::NkScopedLock<threading::NkRecursiveMutex> lock(nkfont::NkFontLock()); // tampons statiques : un fil a la fois (gels-9)
 		ClearTexData();
 
@@ -434,11 +454,14 @@ namespace nkentseu {
 				logger.Info("[NkFontAtlas] Config{0} sans donnees\n", i);
 				return false;
 			}
+
 			if (!nkfont::NkInitFontFace(&faceInfos[i], cfg.fontData, cfg.fontDataSize, cfg.fontIndex)) {
 				logger.Info("[NkFontAtlas] InitFontFace echec config{0}\n", i);
 				return false;
 			}
+
 			scales[i] = nkfont::NkScaleForPixelHeight(&faceInfos[i], cfg.sizePixels);
+
 			// (27/11/2026, scripts-23) Le calage vertical de cette configuration (NkFontConfig::verticalSnapping) :
 			// nul sans l'option, avec un contour ou en SDF (le contour se dilate sur la forme d'origine).
 			snappingOf[i] = nullptr;
@@ -449,9 +472,11 @@ namespace nkentseu {
 				if (!cfg.verticalSnapping) {
 					snappings[i].n = 0; // les hampes seules : y d'origine
 				}
+
 				snappings[i].stems = stems;
 				snappingOf[i] = &snappings[i];
 			}
+
 			if (!cfg.mergeMode) {
 				NkFont *font = fonts[i];
 				if (!font)
@@ -463,6 +488,7 @@ namespace nkentseu {
 				font->ascent = (nkft_float32)asc * scales[i];
 				font->descent = (nkft_float32)desc * scales[i];
 				font->lineAdvance = (nkft_float32)(asc - desc + lg) * scales[i];
+
 				// Stockage du faceInfo pour l'extraction des contours
 				font->m_FaceInfo = &faceInfos[i];
 			}
@@ -483,10 +509,12 @@ namespace nkentseu {
 			return c.contourPx > 0.f ? static_cast<nkft_int32>(math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleH)))
 									 : 0;
 		};
+
 		const auto marginY = [](const NkFontConfig &c) -> nkft_int32 {
 			return c.contourPx > 0.f ? static_cast<nkft_int32>(math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleV)))
 									 : 0;
 		};
+
 		const auto filterX = [](const NkFontConfig &c) -> nkft_int32 {
 			return (c.subpixelH && c.oversampleH > 1) ? c.oversampleH - 1 : 0;
 		};
@@ -518,6 +546,7 @@ namespace nkentseu {
 					++totalRects;
 				}
 			}
+
 			if (totalRects < MAX_RECTS) {
 				NkGlyphId gid = nkfont::NkFindGlyphIndex(&fi, cfg.glyphFallback);
 				if (gid) {
@@ -566,6 +595,7 @@ namespace nkentseu {
 				atlasW *= 2;
 			}
 		}
+
 		nkft_int32 atlasH = atlasW;
 
 		bool packOk = false;
@@ -580,6 +610,7 @@ namespace nkentseu {
 					break;
 				}
 			}
+
 			if (!packOk) {
 				if (atlasW == atlasH)
 					atlasW *= 2;
@@ -587,6 +618,7 @@ namespace nkentseu {
 					atlasH = atlasW;
 			}
 		}
+
 		if (!packOk) {
 			logger.Info("[NkFontAtlas] Build():packing echec\n");
 			return false;
@@ -654,6 +686,7 @@ namespace nkentseu {
 						CalcMultiplyLookup(mt, cfg.rasterizerMultiply);
 						ApplyMultiplyRect(mt, texPixels, r.x + mx, r.y + my, drawW, drawH, atlasW);
 					}
+
 					if (cfg.coverageContrast > 0.f) { // (scripts-23) la courbe et le contraste, en une table
 						nkft_uint8 gt[256];
 						CalcContrastCurveLookup(gt, cfg.coverageGamma, cfg.coverageContrast);
@@ -663,9 +696,11 @@ namespace nkentseu {
 						CalcGammaLookup(gt, cfg.coverageGamma);
 						ApplyMultiplyRect(gt, texPixels, r.x + mx, r.y + my, drawW, drawH, atlasW);
 					}
+
 					if (fx > 0) {
 						nkfont::NkFilterSubpixel(frame, frameW, frameH, atlasW, cfg.oversampleH);
 					}
+
 					if (cfg.contourPx > 0.f) {
 						// Un sommet (x, y) est au texel (x sc osH - bx0 + mx, -y sc osV - by0 + my) du glyphe brut ; apres le
 						// filtre, le texel i represente le pixel centre (osH - 1) / 2 texels plus a gauche : le trace se
@@ -676,6 +711,7 @@ namespace nkentseu {
 												frame, frameW, frameH, atlasW, 1.f / static_cast<nkft_float32>(cfg.oversampleH),
 												1.f / static_cast<nkft_float32>(cfg.oversampleV), cfg.contourPx);
 					}
+
 					++glyphsRast;
 				}
 			} else if (!isSpace && bw > 0 && bh > 0) {
@@ -694,6 +730,7 @@ namespace nkentseu {
 
 				if (sdfMode && sdfTemp) {
 					nkft_uint8 *sdfDst = sdfTemp + r.y * atlasW + r.x;
+
 					// (14/10/2026) le glyphe est dans l'atlas : une ligne y fait atlasW octets, pas drawW. Sans le pas,
 					// la fonction lisait et ecrivait au mauvais endroit (atlas SDF corrompu, trouve par un apprenant).
 					// Banc : tests/TestAtlasSdf.cpp (s2).
@@ -708,6 +745,7 @@ namespace nkentseu {
 					CalcMultiplyLookup(mt, cfg.rasterizerMultiply);
 					ApplyMultiplyRect(mt, texPixels, r.x, r.y, drawW, drawH, atlasW);
 				}
+
 				if (cfg.coverageContrast > 0.f) { // (scripts-23) la courbe et le contraste, en une table
 					nkft_uint8 gt[256];
 					CalcContrastCurveLookup(gt, cfg.coverageGamma, cfg.coverageContrast);
@@ -717,6 +755,7 @@ namespace nkentseu {
 					CalcGammaLookup(gt, cfg.coverageGamma);
 					ApplyMultiplyRect(gt, texPixels, r.x, r.y, drawW, drawH, atlasW);
 				}
+
 				++glyphsRast;
 			}
 
@@ -776,6 +815,7 @@ namespace nkentseu {
 				g.u0 += hpx;
 				g.u1 -= hpx;
 			}
+
 			if (!isSpace && cfg.oversampleV > 1) {
 				nkft_float32 hpy = 0.5f / (nkft_float32)atlasH;
 				g.v0 += hpy;
@@ -784,6 +824,7 @@ namespace nkentseu {
 
 			font->AddGlyph(g);
 		}
+
 		// Compter ce qui a REELLEMENT ete ecrit dans l'atlas, et non le nombre
 		// de glyphes traites.
 		//
@@ -800,6 +841,7 @@ namespace nkentseu {
 					++nonZero;
 				}
 			}
+
 			logger.Info("[NkFontAtlas] Build():{0} glyphes rasterises, atlas {1}x{2}, {3} points non nuls\n",
 						glyphsRast, atlasW, atlasH, nonZero);
 		}
@@ -829,10 +871,12 @@ namespace nkentseu {
 				logger.Info("[NkFontAtlas] Font{0}:0 glyphes\n", fi);
 				continue;
 			}
+
 			// (13/10) LA TABLE D'ABORD : FindGlyphNoFallback lit `indexLookup`, que BuildLookupTable remplit.
 			// Appelee APRES la recherche du repli, elle laissait `fallbackGlyph` nul pour TOUTE police :
 			// `glyphFallback` n'etait jamais honore, seul le '?' ecrit en dur dans FindGlyph tenait.
 			font->BuildLookupTable();
+
 			// Une police FUSIONNEE (mergeMode) partage le NkFont de sa base : le repli est celui de la BASE,
 			// deja pose a son tour de boucle. La configuration fusionnee ne le remplace pas.
 			if (configs[fi].mergeMode && font->fallbackGlyph)
@@ -842,9 +886,11 @@ namespace nkentseu {
 			if (!font->fallbackGlyph && fb != 0x003Fu) {
 				font->fallbackGlyph = font->FindGlyphNoFallback(0x003Fu);
 			}
+
 			if (font->fallbackGlyph) {
 				font->fallbackAdvanceX = font->fallbackGlyph->advanceX;
 			}
+
 			// font->BuildLookupTable();  -- deplacee AVANT la recherche du repli (13/10), voir plus haut.
 		}
 
@@ -868,6 +914,7 @@ namespace nkentseu {
 				*ob = 0;
 			return;
 		}
+
 		if (op)
 			*op = texPixels;
 		if (ow)
@@ -884,6 +931,7 @@ namespace nkentseu {
 				*op = nullptr;
 			return;
 		}
+
 		if (!mTexPixelsRGBA) {
 			mTexPixelsRGBA = (nkft_uint8 *)nkentseu::memory::NkAlloc((nk_size)(texWidth * texHeight * 4));
 			if (!mTexPixelsRGBA) {
@@ -891,6 +939,7 @@ namespace nkentseu {
 					*op = nullptr;
 				return;
 			}
+
 			const nkft_uint8 *src = texPixels;
 			nkft_uint8 *dst = mTexPixelsRGBA;
 			for (nkft_int32 i = 0; i < texWidth * texHeight; ++i) {
@@ -901,6 +950,7 @@ namespace nkentseu {
 				*dst++ = a;
 			}
 		}
+
 		if (op)
 			*op = mTexPixelsRGBA;
 		if (ow)
@@ -937,6 +987,7 @@ namespace nkentseu {
 			if (glyphSortedCodepoints[i] > g.codepoint)
 				break; // tri croissant -> absent
 		}
+
 		glyphs[glyphCount] = g;
 		AddGlyphSorted(g);
 		++glyphCount;
@@ -954,10 +1005,12 @@ namespace nkentseu {
 				break;
 			}
 		}
+
 		for (nkft_uint32 i = sortedCount; i > pos; --i) {
 			glyphSortedCodepoints[i] = glyphSortedCodepoints[i - 1];
 			glyphSortedIndices[i] = glyphSortedIndices[i - 1];
 		}
+
 		glyphSortedCodepoints[pos] = cp;
 		glyphSortedIndices[pos] = idx;
 		++sortedCount;
@@ -978,6 +1031,7 @@ namespace nkentseu {
 			nkft_uint16 idx = indexLookup[c];
 			return (idx != 0xFFFF) ? (nkft_int32)idx : -1;
 		}
+
 		nkft_uint32 lo = 0, hi = sortedCount;
 		while (lo < hi) {
 			nkft_uint32 mid = (lo + hi) >> 1;
@@ -989,6 +1043,7 @@ namespace nkentseu {
 				return (nkft_int32)glyphSortedIndices[mid];
 			}
 		}
+
 		return -1;
 	}
 
@@ -1017,6 +1072,7 @@ namespace nkentseu {
 			const NkFontGlyph *g = FindGlyph(cp);
 			w += g ? g->advanceX : fallbackAdvanceX;
 		}
+
 		return w;
 	}
 
@@ -1045,6 +1101,7 @@ namespace nkentseu {
 			*str = (const char *)(s + 1);
 			return b0;
 		}
+
 		nkft_int32 n = 0;
 		NkFontCodepoint cp = 0, minimum = 0;
 		if (b0 >= 0xC2 && b0 <= 0xDF) {
@@ -1063,14 +1120,17 @@ namespace nkentseu {
 			*str = (const char *)(s + 1);
 			return NKFONT_CODEPOINT_REPLACEMENT;
 		}
+
 		for (nkft_int32 k = 1; k < n; ++k) {
 			// la borne AVANT la lecture ; un zero (le terminateur) n'est pas un octet de suite : on s'arrete dessus
 			if ((e && s + k >= e) || (s[k] & 0xC0) != 0x80) {
 				*str = (const char *)(s + k);
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = (cp << 6) | (NkFontCodepoint)(s[k] & 0x3F);
 		}
+
 		*str = (const char *)(s + n);
 		if (cp < minimum || cp > 0x10FFFFu || (cp >= 0xD800u && cp <= 0xDFFFu))
 			return NKFONT_CODEPOINT_REPLACEMENT;
@@ -1096,6 +1156,7 @@ namespace nkentseu {
 				++*str;
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = ((nkft_uint32)(b0 & 0x1F) << 6) | (s[1] & 0x3F);
 			*str = (const char *)(s + 2);
 		} else if ((b0 & 0xF0) == 0xE0) {
@@ -1103,6 +1164,7 @@ namespace nkentseu {
 				++*str;
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = ((nkft_uint32)(b0 & 0x0F) << 12) | ((nkft_uint32)(s[1] & 0x3F) << 6) | (s[2] & 0x3F);
 			*str = (const char *)(s + 3);
 		} else if ((b0 & 0xF8) == 0xF0) {
@@ -1110,6 +1172,7 @@ namespace nkentseu {
 				++*str;
 				return NKFONT_CODEPOINT_REPLACEMENT;
 			}
+
 			cp = ((nkft_uint32)(b0 & 0x07) << 18) | ((nkft_uint32)(s[1] & 0x3F) << 12) |
 				 ((nkft_uint32)(s[2] & 0x3F) << 6) | (s[3] & 0x3F);
 			*str = (const char *)(s + 4);
@@ -1117,6 +1180,7 @@ namespace nkentseu {
 			++*str;
 			return NKFONT_CODEPOINT_REPLACEMENT;
 		}
+
 		return cp;
 	}
 #endif
@@ -1141,6 +1205,7 @@ namespace nkentseu {
 			out[3] = (char)(0x80 | (c & 0x3F));
 			return 4;
 		}
+
 		return 0;
 	}
 
@@ -1176,6 +1241,7 @@ namespace nkentseu {
 
 		for (nkft_uint32 i = 0; i < vb.count; ++i) {
 			const nkfont::NkFontVertex &v = vb.verts[i];
+
 			// Transformation : flip Y (car TrueType a Y vers le haut, l'écran a Y vers le bas)
 			NkVec2f pt(v.x * sx + ox, -v.y * sy + oy);
 
@@ -1185,6 +1251,7 @@ namespace nkentseu {
 						contours.PushBack(currentContour);
 						currentContour.Clear();
 					}
+
 					started = true;
 					currentContour.PushBack(pt);
 					break;
@@ -1213,6 +1280,7 @@ namespace nkentseu {
 				}
 			}
 		}
+
 		if (started && currentContour.Size() > 0) {
 			contours.PushBack(currentContour);
 		}

@@ -30,6 +30,7 @@ namespace nkentseu {
 			nkft_float32 MinF(nkft_float32 a, nkft_float32 b) {
 				return a < b ? a : b;
 			}
+
 			nkft_float32 MaxF(nkft_float32 a, nkft_float32 b) {
 				return a > b ? a : b;
 			}
@@ -123,22 +124,27 @@ namespace nkentseu {
 			if (!info || !buf || w <= 0 || h <= 0 || stride < w || radius <= 0.f || stepX <= 0.f || stepY <= 0.f) {
 				return false;
 			}
+
 			NkFontVertexBuffer *vb = static_cast<NkFontVertexBuffer *>(memory::NkAlloc(sizeof(NkFontVertexBuffer)));
 			nkft_float32 *d2 = static_cast<nkft_float32 *>(memory::NkAlloc(static_cast<nk_size>(w) * static_cast<nk_size>(h) * sizeof(nkft_float32)));
 			if (!vb || !d2) {
 				if (vb) {
 					memory::NkFree(vb);
 				}
+
 				if (d2) {
 					memory::NkFree(d2);
 				}
+
 				return false;
 			}
+
 			vb->count = 0;
 			const nkft_int32 n = w * h;
 			for (nkft_int32 i = 0; i < n; ++i) {
 				d2[i] = VERY_FAR;
 			}
+
 			Distances dist;
 			dist.d2 = d2;
 			dist.w = w;
@@ -159,6 +165,7 @@ namespace nkentseu {
 							if (isOpen && (px != beginX || py != beginY)) {
 								dist.Segment(px, py, beginX, beginY); // un contour se ferme toujours
 							}
+
 							beginX = vx;
 							beginY = vy;
 							isOpen = true;
@@ -177,9 +184,11 @@ namespace nkentseu {
 						default:
 							break;
 					}
+
 					px = vx;
 					py = vy;
 				}
+
 				if (isOpen && (px != beginX || py != beginY)) {
 					dist.Segment(px, py, beginX, beginY);
 				}
@@ -196,6 +205,7 @@ namespace nkentseu {
 					line[i] = static_cast<nkft_uint8>(m * 255.f + 0.5f);
 				}
 			}
+
 			memory::NkFree(d2);
 			memory::NkFree(vb);
 			return true;
@@ -205,6 +215,7 @@ namespace nkentseu {
 			if (!buf || w <= 0 || h <= 0 || factor < 2) {
 				return;
 			}
+
 			// Boite de `facteur` texels (un pixel ecran) : out[i] = moyenne de in[i - facteur + 1 .. i]. De droite a
 			// gauche, en place : out[i] ne lit que des in[k <= i], pas encore reecrits.
 			for (nkft_int32 j = 0; j < h; ++j) {
@@ -215,6 +226,7 @@ namespace nkentseu {
 						const nkft_int32 x = i - k;
 						sum += x >= 0 ? static_cast<nkft_int32>(line[x]) : 0;
 					}
+
 					line[i] = static_cast<nkft_uint8>((sum + factor / 2) / factor);
 				}
 			}

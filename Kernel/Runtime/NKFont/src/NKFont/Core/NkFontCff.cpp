@@ -104,6 +104,7 @@ namespace nkentseu {
 							end = at + 2;
 							return true;
 						}
+
 						if (!s.IsValid(at + 2, 1))
 							return false;
 						offSize = s.data[at + 2];
@@ -192,6 +193,7 @@ namespace nkentseu {
 									realEnd = true;
 							}
 						}
+
 						buffer[k] = 0;
 						push(atof(buffer));
 					} else if (b >= 32 && b <= 246) {
@@ -215,6 +217,7 @@ namespace nkentseu {
 								return;
 							op = 1200 + *p++;
 						}
+
 						f(op, stack, n);
 						n = 0;
 					} else
@@ -265,6 +268,7 @@ namespace nkentseu {
 							return s.data[p + 2];
 					}
 				}
+
 				return 0;
 			}
 
@@ -273,6 +277,7 @@ namespace nkentseu {
 					ReadPrivate(info, info->cffPrivate, info->cffPrivateLen, pr);
 					return;
 				}
+
 				Index fdA;
 				nkft_uint32 d = 0, l = 0;
 				if (!fdA.Read(info->data, info->cffFDArray) || !fdA.Item(GlyphFd(info, g), d, l))
@@ -300,6 +305,7 @@ namespace nkentseu {
 							return;
 					return;
 				}
+
 				if (cs == 1 || cs == 2)
 					return; // Expert / ExpertSubset : polices de titrage, absentes des documents
 				const NkFontDataSpan &s = info->data;
@@ -348,6 +354,7 @@ namespace nkentseu {
 					len = static_cast<nkft_int32>(strlen(p));
 					return true;
 				}
+
 				Index st;
 				nkft_uint32 d = 0, l = 0;
 				if (!st.Read(info->data, info->cffStrings) || !st.Item(sid - kNbStd, d, l))
@@ -461,22 +468,26 @@ namespace nkentseu {
 								p += 2;
 								continue;
 							}
+
 							if (b >= 32 && b <= 246) {
 								Push(static_cast<double>(b) - 139.0);
 								continue;
 							}
+
 							if (b >= 247 && b <= 250) {
 								if (p >= e)
 									return false;
 								Push((b - 247) * 256.0 + *p++ + 108.0);
 								continue;
 							}
+
 							if (b >= 251 && b <= 254) {
 								if (p >= e)
 									return false;
 								Push(-(b - 251) * 256.0 - *p++ - 108.0);
 								continue;
 							}
+
 							if (b == 255) { // 16.16 fixe
 								if (e - p < 4)
 									return false;
@@ -487,6 +498,7 @@ namespace nkentseu {
 								p += 4;
 								continue;
 							}
+
 							switch (b) {
 								case 1:	 // hstem
 								case 3:	 // vstem
@@ -541,6 +553,7 @@ namespace nkentseu {
 										else
 											LineTo(0.0, stack[i]);
 									}
+
 									n = 0;
 									break;
 								}
@@ -606,6 +619,7 @@ namespace nkentseu {
 										i += last ? 5 : 4;
 										h = !h;
 									}
+
 									n = 0;
 									break;
 								}
@@ -634,6 +648,7 @@ namespace nkentseu {
 										seacBase = static_cast<nkft_uint32>(stack[2]);
 										seacAccent = static_cast<nkft_uint32>(stack[3]);
 									}
+
 									Close();
 									done = true;
 									n = 0;
@@ -650,6 +665,7 @@ namespace nkentseu {
 									break;
 							}
 						}
+
 						return true;
 					}
 
@@ -662,6 +678,7 @@ namespace nkentseu {
 							n -= 2;
 							return true;
 						};
+
 						double a = 0.0, bb = 0.0;
 						switch (c) {
 							case 35: // flex
@@ -669,6 +686,7 @@ namespace nkentseu {
 									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], stack[5]);
 									CurveTo(stack[6], stack[7], stack[8], stack[9], stack[10], stack[11]);
 								}
+
 								n = 0;
 								break;
 							case 34: // hflex
@@ -676,6 +694,7 @@ namespace nkentseu {
 									CurveTo(stack[0], 0.0, stack[1], stack[2], stack[3], 0.0);
 									CurveTo(stack[4], 0.0, stack[5], -stack[2], stack[6], 0.0);
 								}
+
 								n = 0;
 								break;
 							case 36: // hflex1
@@ -683,6 +702,7 @@ namespace nkentseu {
 									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], 0.0);
 									CurveTo(stack[5], 0.0, stack[6], stack[7], stack[8], -(stack[1] + stack[3] + stack[7]));
 								}
+
 								n = 0;
 								break;
 							case 37: // flex1
@@ -692,10 +712,12 @@ namespace nkentseu {
 										dx += stack[k];
 										dy += stack[k + 1];
 									}
+
 									const bool horiz = fabs(dx) > fabs(dy);
 									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], stack[5]);
 									CurveTo(stack[6], stack[7], stack[8], stack[9], horiz ? stack[10] : -dx, horiz ? -dy : stack[10]);
 								}
+
 								n = 0;
 								break;
 							case 3: // and
@@ -747,6 +769,7 @@ namespace nkentseu {
 									const nkft_int32 i = static_cast<nkft_int32>(stack[n - 1]);
 									stack[n - 1] = (i >= 0 && i < 32) ? transient[i] : 0.0;
 								}
+
 								break;
 							case 22: // ifelse : s1 s2 v1 v2
 								if (n >= 4) {
@@ -754,6 +777,7 @@ namespace nkentseu {
 									n -= 4;
 									Push(r);
 								}
+
 								break;
 							case 23: // random : deterministe (un rendu doit etre reproductible)
 								Push(0.5);
@@ -776,6 +800,7 @@ namespace nkentseu {
 									stack[n - 1] = stack[n - 2];
 									stack[n - 2] = t;
 								}
+
 								break;
 							case 29: // index
 								if (n >= 1) {
@@ -784,6 +809,7 @@ namespace nkentseu {
 										i = 0;
 									stack[n - 1] = (i < n - 1) ? stack[n - 2 - i] : 0.0;
 								}
+
 								break;
 							case 30: // roll : N J
 								if (two(a, bb)) {
@@ -800,6 +826,7 @@ namespace nkentseu {
 											stack[begin + k] = tmp[k];
 									}
 								}
+
 								break;
 							default: // dotsection et reserves
 								n = 0;
@@ -827,6 +854,7 @@ namespace nkentseu {
 					it.lbias = Bias(it.lsubrs.count);
 				it.Run(info->data.At(d), l, 0); // un charstring tronque garde ce qu'il a trace
 				it.Close();
+
 				// « seac » : glyphe de base a l'origine, accent decale de (adx, ady) ; les
 				// deux designes par leur code dans StandardEncoding (TN 5177, annexe C).
 				if (it.seac && seacAllowed && !info->cffCid) {
@@ -837,6 +865,7 @@ namespace nkentseu {
 					if (ga)
 						Draw(info, ga, buf, ox + it.seacAdx, oy + it.seacAdy, false);
 				}
+
 				return true;
 			}
 
@@ -872,6 +901,7 @@ namespace nkentseu {
 							privLen = static_cast<nkft_uint32>(v[0]);
 							privOff = static_cast<nkft_uint32>(v[1]);
 						}
+
 						break;
 					case 15:
 						if (n >= 1)
@@ -991,6 +1021,7 @@ namespace nkentseu {
 					length = l < cap - 1 ? l : cap - 1;
 					memcpy(out, p, static_cast<size_t>(length));
 				}
+
 				return true;
 			});
 			out[length] = 0;
@@ -1039,6 +1070,7 @@ namespace nkentseu {
 					if (s.data[at] == code)
 						return GlyphFromSid(info, NkReadU16(s.At(at + 1)));
 			}
+
 			return 0;
 		}
 

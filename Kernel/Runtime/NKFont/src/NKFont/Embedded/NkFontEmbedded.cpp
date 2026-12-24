@@ -51,9 +51,11 @@ namespace nkentseu {
             void Init(const nkft_uint8* data, nkft_size size) {
                 ptr=data; end=data+size; buf=0; bits=0;
             }
+
             void Fill() {
                 while (bits<=24 && ptr<end) { buf|=(nkft_uint32)(*ptr++)<<bits; bits+=8; }
             }
+
             nkft_uint32 Peek(nkft_int32 n) { Fill(); return buf&((1u<<n)-1); }
             void Consume(nkft_int32 n) { buf>>=n; bits-=n; }
             nkft_uint32 Read(nkft_int32 n) { nkft_uint32 v=Peek(n); Consume(n); return v; }
@@ -94,12 +96,14 @@ namespace nkentseu {
                 nkft_uint32 idx=br.buf&511;
                 nkft_int16 v=lookup[idx];
                 if (v>=0) { br.Consume(v>>9); return v&511; }
+
                 // Table lente
                 for (nkft_int32 i=0;i<slowCount;++i) {
                     nkft_uint32 rev=0,c=slow[i].code;
                     for (nkft_int32 b=0;b<slow[i].len;++b) rev=(rev<<1)|(c>>b&1);
                     if ((br.buf&((1u<<slow[i].len)-1))==rev) { br.Consume(slow[i].len); return slow[i].sym; }
                 }
+
                 return -1;
             }
         };
@@ -153,8 +157,10 @@ namespace nkentseu {
                             else if (s==17) { nkft_int32 rep=(nkft_int32)br.Read(3)+3; while(rep--&&i<hlit+hdist) lens[i++]=0; }
                             else            { nkft_int32 rep=(nkft_int32)br.Read(7)+11; while(rep--&&i<hlit+hdist) lens[i++]=0; }
                         }
+
                         lit.Build(lens,hlit); dist.Build(lens+hlit,hdist);
                     }
+
                     // Décodage LZ77
                     while (true) {
                         nkft_int32 sym=lit.Decode(br);
@@ -174,6 +180,7 @@ namespace nkentseu {
                     }
                 } else break; // type 3 = erreur
             }
+
             return (nkft_uint32)(outPtr-out);
         }
 
@@ -20423,6 +20430,7 @@ namespace nkentseu {
             nkentseu::memory::NkFree(out);
             return nullptr;
         }
+
         return out;
     }
 
@@ -20462,8 +20470,10 @@ namespace nkentseu {
         // Détecte le profil depuis les données décompressées
         NkFontProfile profile = NkFontDetector::AnalyzeBuffer(ttfData, data.originalSize);
         NkFontDetector::ApplyOptimalConfig(profile, sizePx, &cfg);
+
         // (19/11/2026) une face demandee « sous le pixel » garde SON sur-echantillonnage (il fixe le pas de position)
         if (baseCfg && baseCfg->subpixelH && baseCfg->oversampleH > 1) cfg.oversampleH = baseCfg->oversampleH;
+
         // (27/11/2026, scripts-22) une face demandee NETTE garde un texel par pixel
         else if (baseCfg && baseCfg->sharp) cfg.oversampleH = 1;
         cfg.glyphRanges = cfg.glyphRanges ? cfg.glyphRanges : NkFontAtlas::GetGlyphRangesDefault();
@@ -20529,6 +20539,7 @@ namespace nkentseu {
             fprintf(out, "0x%02X,", data[i]);
             if (i % 16 == 15 || i == sz - 1) fprintf(out, "\n");
         }
+
         fprintf(out, "};\n");
 
         fclose(out);

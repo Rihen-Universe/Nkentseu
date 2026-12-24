@@ -52,6 +52,7 @@ namespace nkentseu {
 				return true;
 			}
 		}
+
 		return false;
 	}
 
@@ -87,6 +88,7 @@ namespace nkentseu {
 				}
 			}
 		}
+
 		return 0.f;
 	}
 
@@ -173,6 +175,7 @@ namespace nkentseu {
 		if (!nkfont::NkInitFontFace(&info, data, size, faceIndex)) {
 			return NkFontProfile{};
 		}
+
 		return Analyze(&info);
 	}
 
@@ -194,6 +197,7 @@ namespace nkentseu {
 			fclose(f);
 			return NkFontProfile{};
 		}
+
 		fread(data, 1, (nkft_size)sz, f);
 		fclose(f);
 

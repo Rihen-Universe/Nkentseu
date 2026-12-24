@@ -107,7 +107,9 @@ namespace nkentseu {
 				nkft_float32 src[NK_STEMS_MAX] = {};
 				nkft_float32 dst[NK_STEMS_MAX] = {};
 		};
+
 		static const NkStemSnapping *sRStems = nullptr;
+
 		// Les barres du glyphe en cours : son calage vertical PROPRE (les zones et ses barres) ; nul : sRSnapping.
 		static const NkStemSnapping *sRBars = nullptr;
 
@@ -116,16 +118,20 @@ namespace nkentseu {
 			if (n <= 0) {
 				return v;
 			}
+
 			if (v <= src[0]) {
 				return dst[0] + (v - src[0]);
 			}
+
 			if (v >= src[n - 1]) {
 				return dst[n - 1] + (v - src[n - 1]);
 			}
+
 			nkft_int32 i = 0;
 			while (i + 1 < n && src[i + 1] <= v) {
 				++i;
 			}
+
 			const nkft_float32 t = (v - src[i]) / (src[i + 1] - src[i]);
 			return dst[i] + t * (dst[i + 1] - dst[i]);
 		}
@@ -156,6 +162,7 @@ namespace nkentseu {
 			if (sRPoolTop >= NK_RE_MAX_ACTIVE) {
 				return nullptr;
 			}
+
 			return &sRPool[sRPoolTop++];
 		}
 
@@ -172,9 +179,11 @@ namespace nkentseu {
 			if (y0 == y1) {
 				return;
 			}
+
 			if (sRNum >= NK_RE_MAX_EDGES) {
 				return;
 			}
+
 			NkREdge &e = sREdges[sRNum++];
 
 			// Normaliser pour que y0 < y1 (top en premier)
@@ -306,6 +315,7 @@ namespace nkentseu {
 						if (py != vy) {
 							NkPushEdge(px, py, vx, vy, 1);
 						}
+
 						px = vx;
 						py = vy;
 						break;
@@ -345,6 +355,7 @@ namespace nkentseu {
 					sREdges[j + 1] = sREdges[j];
 					--j;
 				}
+
 				sREdges[j + 1] = t;
 			}
 		}
@@ -366,13 +377,16 @@ namespace nkentseu {
 			if (y0 > e->ey) {
 				return;
 			}
+
 			if (y1 < e->sy) {
 				return;
 			}
+
 			if (y0 < e->sy) {
 				x0 += (x1 - x0) * (e->sy - y0) / (y1 - y0);
 				y0 = e->sy;
 			}
+
 			if (y1 > e->ey) {
 				x1 += (x1 - x0) * (e->ey - y1) / (y1 - y0);
 				y1 = e->ey;
@@ -449,6 +463,7 @@ namespace nkentseu {
 						x_top = x0;
 						sy0 = y_top;
 					}
+
 					if (e->ey < y_bottom) {
 						x_bottom = x0 + dx * (e->ey - y_top);
 						sy1 = e->ey;
@@ -500,6 +515,7 @@ namespace nkentseu {
 
 							// Intersection avec la colonne x1+1
 							y_crossing = y_top + dy * (x1 + 1 - x0);
+
 							// Intersection avec la colonne x2
 							y_final = y_top + dy * (x2 - x0);
 
@@ -563,6 +579,7 @@ namespace nkentseu {
 						}
 					}
 				}
+
 				e = e->next;
 			}
 		}
@@ -612,6 +629,7 @@ namespace nkentseu {
 							nkft_float32 dxdy = (sREdges[ei].x1 - sREdges[ei].x0) / (sREdges[ei].y1 - sREdges[ei].y0);
 							z->fdx = dxdy;
 							z->fdy = (dxdy != 0.f) ? (1.f / dxdy) : 0.f;
+
 							// fx = position X au TOP de la scanline (scan_y_top)
 							z->fx = sREdges[ei].x0 + dxdy * (scan_y_top - sREdges[ei].y0);
 							z->fx -= (nkft_float32)off_x; // décalage bitmap
@@ -623,10 +641,12 @@ namespace nkentseu {
 							if (j == 0 && off_y != 0 && z->ey < scan_y_top) {
 								z->ey = scan_y_top;
 							}
+
 							z->next = active;
 							active = z;
 						}
 					}
+
 					++ei;
 				}
 
@@ -649,6 +669,7 @@ namespace nkentseu {
 						if (m > 255) {
 							m = 255;
 						}
+
 						row[i] = (nkft_uint8)m;
 					}
 				}
@@ -736,8 +757,10 @@ namespace nkentseu {
 			if (!info || !out || !(sy > 0.f)) {
 				return false;
 			}
+
 			out->n = 0;
 			out->xHeight = 0.f;
+
 			// La borne haute (ou basse) de la lettre `cp`, en unites ; false : la face ne l'a pas.
 			const auto bound = [info](NkFontCodepoint cp, bool top, nkft_float32 *v) -> bool {
 				const NkGlyphId g = NkFindGlyphIndex(info, cp);
@@ -745,9 +768,11 @@ namespace nkentseu {
 				if (g == 0 || !NkGetGlyphBox(info, g, &x0, &y0, &x1, &y1)) {
 					return false;
 				}
+
 				*v = static_cast<nkft_float32>(top ? y1 : y0);
 				return true;
 			};
+
 			// Le noeud (y, rangee entiere `px`) ; `px` en texels, ramene en unites.
 			const auto node = [out, sy](nkft_float32 y, nkft_float32 px) {
 				if (out->n < NkVerticalSnapping::NK_SNAPPING_MAX) {
@@ -756,7 +781,9 @@ namespace nkentseu {
 					++out->n;
 				}
 			};
+
 			const auto row = [sy](nkft_float32 y) -> nkft_float32 { return floorf(y * sy + 0.5f); };
+
 			// Une zone : sa hauteur principale posee sur la rangee `p`, et le depassement de sa ronde (arrondi a part).
 			const auto zone = [&](nkft_float32 main, bool hasRound, nkft_float32 round, nkft_float32 p) {
 				node(main, p);
@@ -764,10 +791,13 @@ namespace nkentseu {
 					node(round, p + floorf((round - main) * sy + 0.5f));
 				}
 			};
+
 			nkft_float32 v = 0.f, r = 0.f;
 			bool letters = false;
+
 			// La ligne de base, et le bas de « o ».
 			zone(0.f, bound(0x6Fu, false, &r) && r < 0.f, r, 0.f);
+
 			// La hauteur d'x, et le haut de « o ». AUX PETITES TAILLES (moins de 7 texels d'x), elle s'arrondit vers le
 			// HAUT des qu'elle depasse sa rangee d'un cinquieme (ce que font les hinters, « x-height increase » de
 			// ttfautohint) : a 7 px, 3,2 texels d'x font 4 rangees au lieu de 3, et un « a », un « e », un « o » ont
@@ -780,27 +810,33 @@ namespace nkentseu {
 				rowX = t < 7.f ? floorf(t + 0.8f) : row(v);
 				zone(v, bound(0x6Fu, true, &r) && r > v, r, rowX);
 			}
+
 			// Au-dessus de la hauteur d'x, une rangee de plus au moins (une capitale ne se confond pas avec une
 			// minuscule quand la hauteur d'x monte).
 			const auto aboveX = [&](nkft_float32 p) -> nkft_float32 { return (rowX >= 0.f && p < rowX + 1.f) ? rowX + 1.f : p; };
+
 			// Les capitales, et le haut de « O ».
 			if (bound(0x48u, true, &v)) {
 				letters = true;
 				zone(v, bound(0x4Fu, true, &r) && r > v, r, aboveX(row(v)));
 			}
+
 			// Les montantes (« d ») et les descendantes (« p »).
 			if (bound(0x64u, true, &v)) {
 				letters = true;
 				zone(v, false, 0.f, aboveX(row(v)));
 			}
+
 			if (bound(0x70u, false, &v) && v < 0.f) {
 				letters = true;
 				zone(v, false, 0.f, row(v));
 			}
+
 			if (!letters) {
 				out->n = 0;
 				return false;
 			}
+
 			// Du plus bas au plus haut (tri par insertion) ; un noeud a moins d'une demi-unite d'un autre s'en va ;
 			// les y cales ne redescendent jamais (le contour reste dans son ordre).
 			for (nkft_int32 i = 1; i < out->n; ++i) {
@@ -811,18 +847,22 @@ namespace nkentseu {
 					out->dst[j + 1] = out->dst[j];
 					--j;
 				}
+
 				out->src[j + 1] = s;
 				out->dst[j + 1] = d;
 			}
+
 			nkft_int32 k = 0;
 			for (nkft_int32 i = 0; i < out->n; ++i) {
 				if (k > 0 && out->src[i] - out->src[k - 1] < 0.5f) {
 					continue;
 				}
+
 				out->src[k] = out->src[i];
 				out->dst[k] = (k > 0 && out->dst[i] < out->dst[k - 1]) ? out->dst[k - 1] : out->dst[i];
 				++k;
 			}
+
 			out->n = k;
 			return k > 0;
 		}
@@ -856,9 +896,11 @@ namespace nkentseu {
 			if (!(sx > 0.f) || !(xHeight > 0.f) || vb.count < 2) {
 				return 0;
 			}
+
 			// La position (sur l'axe) et l'etendue (l'autre axe) d'un point.
 			const auto U = [axis](nkft_float32 x, nkft_float32 y) -> nkft_float32 { return axis == 0 ? x : y; };
 			const auto L = [axis](nkft_float32 x, nkft_float32 y) -> nkft_float32 { return axis == 0 ? y : x; };
+
 			// 1. L'orientation : l'aire signee (y vers le haut ; positive = sens trigonometrique = PostScript).
 			nkft_float32 area = 0.f;
 			{
@@ -868,19 +910,23 @@ namespace nkentseu {
 					if (v.type != NK_FONT_VERTEX_MOVE) {
 						area += px * (nkft_float32)v.y - (nkft_float32)v.x * py;
 					}
+
 					px = (nkft_float32)v.x;
 					py = (nkft_float32)v.y;
 				}
 			}
+
 			// Le sens (sur l'etendue) d'un bord « bas » d'encre (l'encre du cote des positions croissantes) : en x, un
 			// bord gauche monte dans une face TrueType ; en y (les axes echanges renversent l'orientation), un bord
 			// bas va vers les x decroissants.
 			const nkft_int32 leftDirection = (area > 0.f ? -1 : 1) * (axis == 0 ? 1 : -1);
+
 			// 2. Les bords.
 			struct Edge {
 					nkft_float32 x, y0, y1;
 					nkft_int32 direction;
 			};
+
 			static constexpr nkft_int32 kEdges = 96;
 			Edge edges[kEdges];
 			nkft_int32 nb = 0;
@@ -896,10 +942,12 @@ namespace nkentseu {
 						return;
 					}
 				}
+
 				if (nb < kEdges) {
 					edges[nb++] = Edge{x, y0, y1, direction};
 				}
 			};
+
 			nkft_uint32 begin = 0; // l'indice du MOVE du contour en cours
 			for (nkft_uint32 i = 0; i < vb.count; ++i) {
 				const NkFontVertex &v = vb.verts[i];
@@ -907,10 +955,12 @@ namespace nkentseu {
 					begin = i;
 					continue;
 				}
+
 				const NkFontVertex &p = vb.verts[i - 1]; // i > debut : le point d'avant existe
 				// (« x » : la position sur l'axe ; « y » : l'etendue, sur l'autre axe)
 				const nkft_float32 vx = U((nkft_float32)v.x, (nkft_float32)v.y), vy = L((nkft_float32)v.x, (nkft_float32)v.y);
 				const nkft_float32 px = U((nkft_float32)p.x, (nkft_float32)p.y), py = L((nkft_float32)p.x, (nkft_float32)p.y);
+
 				// (a) un segment droit presque perpendiculaire a l'axe, assez long
 				if (v.type == NK_FONT_VERTEX_LINE) {
 					const nkft_float32 dx = vx - px, dy = vy - py;
@@ -919,19 +969,23 @@ namespace nkentseu {
 						add(0.5f * (px + vx), py, vy, dy > 0.f ? 1 : -1);
 					}
 				}
+
 				// (b) le point v, ou la tangente est verticale (le flanc d'une ronde) : la poignee d'entree et celle
 				// de sortie de part et d'autre de v en hauteur, a peu pres a son aplomb.
 				nkft_uint32 s = i + 1;
 				if (s >= vb.count || vb.verts[s].type == NK_FONT_VERTEX_MOVE) {
 					s = begin + 1; // le contour se referme : la sortie est son premier segment
 				}
+
 				if (s >= vb.count || s == i) {
 					continue;
 				}
+
 				const NkFontVertex &w = vb.verts[s];
 				if (v.type != NK_FONT_VERTEX_CURVE && w.type != NK_FONT_VERTEX_CURVE) {
 					continue; // deux droites : (a) s'en charge
 				}
+
 				const nkft_float32 ax = v.type == NK_FONT_VERTEX_CURVE ? U((nkft_float32)v.cx, (nkft_float32)v.cy) : px;
 				const nkft_float32 ay = v.type == NK_FONT_VERTEX_CURVE ? L((nkft_float32)v.cx, (nkft_float32)v.cy) : py;
 				const nkft_float32 bx = w.type == NK_FONT_VERTEX_CURVE ? U((nkft_float32)w.cx, (nkft_float32)w.cy) : U((nkft_float32)w.x, (nkft_float32)w.y);
@@ -944,6 +998,7 @@ namespace nkentseu {
 					add(vx, ay, by, extent > 0.f ? 1 : -1);
 				}
 			}
+
 			// 3. Les fûts : un bord gauche, le bord droit le plus proche a sa droite qui le chevauche en hauteur.
 			const nkft_float32 maxLarge = 0.45f * xHeight;
 			nkft_int32 n = 0;
@@ -952,28 +1007,34 @@ namespace nkentseu {
 				if (g.direction != leftDirection) {
 					continue;
 				}
+
 				nkft_int32 best = -1;
 				for (nkft_int32 b = 0; b < nb; ++b) {
 					const Edge &d = edges[b];
 					if (d.direction == leftDirection || d.x <= g.x || d.x - g.x > maxLarge) {
 						continue;
 					}
+
 					const nkft_float32 top = g.y1 < d.y1 ? g.y1 : d.y1, bottom = g.y0 > d.y0 ? g.y0 : d.y0;
 					const nkft_float32 lg = g.y1 - g.y0, ld = d.y1 - d.y0;
 					if (top - bottom < 0.3f * (lg < ld ? lg : ld)) {
 						continue;
 					}
+
 					if (best < 0 || d.x < edges[best].x) {
 						best = b;
 					}
 				}
+
 				if (best < 0 || n >= maxStems) {
 					continue;
 				}
+
 				stems[n].a = g.x;
 				stems[n].b = edges[best].x;
 				++n;
 			}
+
 			return n;
 		}
 
@@ -992,9 +1053,11 @@ namespace nkentseu {
 					dst[j + 1] = dst[j];
 					--j;
 				}
+
 				src[j + 1] = s;
 				dst[j + 1] = d;
 			}
+
 			const nkft_float32 unPx = 1.f / sx;
 			for (nkft_int32 i = 0; i < n && h->n < NkStemSnapping::NK_STEMS_MAX; ++i) {
 				if (h->n > 0) {
@@ -1004,6 +1067,7 @@ namespace nkentseu {
 						continue;
 					}
 				}
+
 				h->src[h->n] = src[i];
 				h->dst[h->n] = dst[i];
 				++h->n;
@@ -1028,6 +1092,7 @@ namespace nkentseu {
 				dst[n + 1] = (left + W) / sx;
 				n += 2;
 			}
+
 			if (n > 0) {
 				NkSortNodes(src, dst, n, sx, h);
 			}
@@ -1043,6 +1108,7 @@ namespace nkentseu {
 			if (nf <= 0) {
 				return;
 			}
+
 			nkft_float32 src[NkStemSnapping::NK_STEMS_MAX], dst[NkStemSnapping::NK_STEMS_MAX];
 			nkft_int32 n = 0;
 			for (nkft_int32 i = 0; i < c.n && n < NkStemSnapping::NK_STEMS_MAX; ++i) {
@@ -1050,11 +1116,13 @@ namespace nkentseu {
 				dst[n] = c.dst[i];
 				++n;
 			}
+
 			// Sur une rangee entiere, a l'arrondi du flottant pres.
 			const auto whole = [](nkft_float32 v) -> bool {
 				const nkft_float32 e = v - floorf(v + 0.5f);
 				return e < 0.01f && e > -0.01f;
 			};
+
 			for (nkft_int32 k = 0; k < nf && n + 2 <= NkStemSnapping::NK_STEMS_MAX; ++k) {
 				const nkft_float32 ga = NkSnapY(c, stems[k].a) * sy, gb = NkSnapY(c, stems[k].b) * sy; // en texels
 				const nkft_float32 l = (stems[k].b - stems[k].a) * sy;
@@ -1067,12 +1135,14 @@ namespace nkentseu {
 				} else {
 					bottom = floorf(0.5f * (ga + gb) - 0.5f * W + 0.5f);
 				}
+
 				src[n] = stems[k].a;
 				dst[n] = bottom / sy;
 				src[n + 1] = stems[k].b;
 				dst[n + 1] = (bottom + W) / sy;
 				n += 2;
 			}
+
 			NkSortNodes(src, dst, n, sy, h);
 		}
 
@@ -1085,16 +1155,19 @@ namespace nkentseu {
 			if (!c) {
 				return;
 			}
+
 			nkft_int32 gx0 = 0, gy0 = 0, gx1 = 0, gy1 = 0;
 			if (!NkGetGlyphBox(info, glyph, &gx0, &gy0, &gx1, &gy1)) {
 				return;
 			}
+
 			// Les bords CALES (chaque calage est monotone : le contour cale reste entre eux). La tolerance : un bord
 			// cale tombe sur une rangee (une colonne) entiere, l'arrondi du flottant ne doit pas en ajouter une vide.
 			if (bars && bars->n > 0) {
 				if (iy0) {
 					*iy0 = (nkft_int32)floorf(-NkSnapX(*bars, (nkft_float32)gy1) * sy + shy + 1e-3f);
 				}
+
 				if (iy1) {
 					*iy1 = (nkft_int32)ceilf(-NkSnapX(*bars, (nkft_float32)gy0) * sy + shy - 1e-3f);
 				}
@@ -1102,14 +1175,17 @@ namespace nkentseu {
 				if (iy0) {
 					*iy0 = (nkft_int32)floorf(-NkSnapY(*c, (nkft_float32)gy1) * sy + shy + 1e-3f);
 				}
+
 				if (iy1) {
 					*iy1 = (nkft_int32)ceilf(-NkSnapY(*c, (nkft_float32)gy0) * sy + shy - 1e-3f);
 				}
 			}
+
 			if (h && h->n > 0) {
 				if (ix0) {
 					*ix0 = (nkft_int32)floorf(NkSnapX(*h, (nkft_float32)gx0) * sx + shx + 1e-3f);
 				}
+
 				if (ix1) {
 					*ix1 = (nkft_int32)ceilf(NkSnapX(*h, (nkft_float32)gx1) * sx + shx - 1e-3f);
 				}
@@ -1128,9 +1204,11 @@ namespace nkentseu {
 					NkPrepareStems(vb, sx, c->xHeight, &h);
 					NkPrepareBars(vb, sy, *c, &bars);
 				}
+
 				NkSnappedBox(info, glyph, sx, sy, shx, shy, ix0, iy0, ix1, iy1, c, &h, &bars);
 				return;
 			}
+
 			NkSnappedBox(info, glyph, sx, sy, shx, shy, ix0, iy0, ix1, iy1, c, nullptr);
 		}
 
@@ -1142,21 +1220,26 @@ namespace nkentseu {
 				NkMakeGlyphBitmapExact(info, output, outW, outH, outStride, scaleX, scaleY, shiftX, shiftY, glyph);
 				return;
 			}
+
 			if (!info || !output || outW <= 0 || outH <= 0) {
 				return;
 			}
+
 			for (nkft_int32 r = 0; r < outH; ++r) {
 				memset(output + r * outStride, 0, (nkft_size)outW);
 			}
+
 			NkFontVertexBuffer vb;
 			if (!NkGetGlyphShape(info, glyph, &vb) || vb.count == 0) {
 				return;
 			}
+
 			NkStemSnapping h, bars;
 			if (c->stems) {
 				NkPrepareStems(vb, scaleX, c->xHeight, &h);
 				NkPrepareBars(vb, scaleY, *c, &bars);
 			}
+
 			nkft_int32 bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
 			NkSnappedBox(info, glyph, scaleX, scaleY, shiftX, shiftY, &bx0, &by0, &bx1, &by1, c, &h, &bars);
 			sRSnapping = c;
@@ -1169,11 +1252,13 @@ namespace nkentseu {
 			if (sRNum == 0) {
 				return;
 			}
+
 			NkSortEdges();
 			if (sRNum < NK_RE_MAX_EDGES) {
 				sREdges[sRNum].y0 = 1e10f;
 				sREdges[sRNum].y1 = 1e10f;
 			}
+
 			NkDoRasterize(output, outW, outH, outStride, 0, 0);
 		}
 
