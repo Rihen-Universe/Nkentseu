@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKVideoTest — création vidéo from-scratch (SANS ffmpeg).
 // Génère des trames animées (dégradé + disque qui rebondit) et écrit :

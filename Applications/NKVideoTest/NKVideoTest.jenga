@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NKVideoTest — creation video from-scratch (AVI: MJPEG + RAW), sans ffmpeg."""
 from Jenga import *
 from jengaconfig import *
