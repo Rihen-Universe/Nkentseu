@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkOpenGLComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le calcul (compute shaders) sur OpenGL.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkOpenGLComputeContext.h — Compute via OpenGL Compute Shaders (GL 4.3+)
 // =============================================================================
@@ -12,18 +18,43 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le calcul (compute shaders) sur OpenGL, dans le contexte GL courant d'un contexte graphique.
+	 * @ingroup CanvasModule
+	 */
 	class NkOpenGLComputeContext final : public NkIComputeContext {
 		public:
+			/**
+			 * @brief Une fonction qui rend l'adresse d'un point d'entrée OpenGL d'après son nom.
+			 */
 			using ProcAddressLoader = void *(*)(const char *);
 
 			NkOpenGLComputeContext() = default;
 			~NkOpenGLComputeContext() override;
 
 			// Standalone (crée un contexte GL headless sans fenêtre — optionnel)
+			/**
+			 * @brief Le contexte autonome (sans fenêtre), NON écrit : rend toujours faux et laisse le contexte
+			 *        invalide.
+			 * @param desc Ignoré.
+			 * @return Toujours faux ; passer par InitFromGraphicsContext.
+			 */
 			bool Init(const NkContextDesc &desc);
 
 			// Depuis contexte graphique existant (partage le contexte GL courant)
+			/**
+			 * @brief Se branche sur le contexte GL courant d'un contexte graphique, sans le posséder. Avec NK_NO_GLAD2,
+			 *        charge d'abord les points d'entrée par le chargeur du contexte, et reste invalide si cela échoue.
+			 *        Ne fait rien si gfx est nul ou invalide.
+			 * @param gfx Un contexte graphique OpenGL valide.
+			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
+			/**
+			 * @brief Charge les points d'entrée OpenGL du calcul par ce chargeur. Sans NK_NO_GLAD2 (glad charge déjà
+			 *        tout), ne fait rien et rend vrai.
+			 * @param loader Le chargeur ; nul, l'appel échoue (avec NK_NO_GLAD2).
+			 * @return Vrai si les points d'entrée nécessaires sont chargés, ou sans NK_NO_GLAD2 ; faux sinon.
+			 */
 			bool SetProcAddressLoader(ProcAddressLoader loader);
 
 			bool IsValid() const override;

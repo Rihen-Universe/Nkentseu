@@ -8,7 +8,7 @@
 #include "NKVFX/NkVfxLumieresEmises.h"
 
 #include "NKPlatform/NkEnv.h"
-#include "NKVFXCore/NkVfxNoyau2D.h"
+#include "NKVFXCore/NkVfxKernel2D.h"
 
 namespace nkentseu {
 	namespace vfx {
@@ -68,9 +68,9 @@ namespace nkentseu {
 
 			const float32 hauteur = sommePoids > 0.0 ? static_cast<float32>(sommeHauteur / sommePoids) : 0.f;
 
-			NkVfxGroupeLumiere groupes[NK_VFX_LUMIERES_3D_MAX];
-			NkVfxBilanGroupes bg;
-			const uint32 k = lues > 0u ? NkVfxRegrouperEmissions(plan, lues, cellule, groupes, plafond, &bg, true) : 0u;
+			NkVfxLightGroup groupes[NK_VFX_LUMIERES_3D_MAX];
+			NkVfxGroupingStats bg;
+			const uint32 k = lues > 0u ? NkVfxGroupEmissions(plan, lues, cellule, groupes, plafond, &bg, true) : 0u;
 
 			const bool axesEchanges = MutationDemandee("vfx-lumieres-axes");
 			for (uint32 i = 0u; i < k; ++i) {
@@ -81,14 +81,14 @@ namespace nkentseu {
 				l.r = groupes[i].r;
 				l.g = groupes[i].g;
 				l.b = groupes[i].b;
-				l.nb = groupes[i].nb;
+				l.nb = groupes[i].count;
 				sortie[i] = l;
 			}
 
 			compte.braises = bg.points;
 			compte.lumieres = k;
-			compte.fusionnees = bg.fusionnes;
-			compte.debordees = bg.debordes;
+			compte.fusionnees = bg.merged;
+			compte.debordees = bg.overflowed;
 
 			if (bilan != nullptr) {
 				*bilan = compte;

@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRectangleShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Un rectangle (comme sf::RectangleShape).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRectangleShape.h — Rectangle 2D (style SFML)
 //
@@ -20,6 +26,11 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Un rectangle dont le coin haut gauche est à l'origine locale (0, 0) ; ses quatre sommets suivent le
+		 *        sens (0, 0), (L, 0), (L, H), (0, H).
+		 * @ingroup CanvasModule
+		 */
 		class NkRectangleShape : public NkShape {
 			public:
 				NkRectangleShape() noexcept = default;
@@ -27,10 +38,18 @@ namespace nkentseu {
 				explicit NkRectangleShape(NkVec2f size) noexcept : mSize(size) {
 				}
 
+				/**
+				 * @brief Change la taille ; la géométrie est relue au prochain Draw.
+				 * @param size Largeur et hauteur.
+				 */
 				void SetSize(NkVec2f size) noexcept {
 					mSize = size;
 				}
 
+				/**
+				 * @brief La taille actuelle.
+				 * @return Largeur et hauteur.
+				 */
 				NkVec2f GetSize() const noexcept {
 					return mSize;
 				}

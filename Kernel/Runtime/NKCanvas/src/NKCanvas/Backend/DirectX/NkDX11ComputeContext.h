@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkDX11ComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le calcul (compute shaders) sur Direct3D 11.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkDX11ComputeContext.h — Compute DX11 via ID3D11ComputeShader (CS_5_0)
 // =============================================================================
@@ -14,12 +20,28 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le calcul (compute shaders) sur Direct3D 11, par l'appareil et le contexte immédiat d'un contexte
+	 *        graphique Direct3D 11.
+	 * @ingroup CanvasModule
+	 */
 	class NkDX11ComputeContext final : public NkIComputeContext {
 		public:
 			NkDX11ComputeContext() = default;
 			~NkDX11ComputeContext() override;
 
+			/**
+			 * @brief Le contexte autonome, NON écrit : rend toujours faux (journal « Standalone DX11 compute: use
+			 *        InitFromGraphicsContext »).
+			 * @param desc Ignoré.
+			 * @return Toujours faux ; passer par InitFromGraphicsContext.
+			 */
 			bool Init(const NkContextDesc &desc);
+			/**
+			 * @brief Reprend l'appareil et le contexte immédiat du contexte graphique. Ne fait rien si gfx est nul ou
+			 *        invalide.
+			 * @param gfx Un contexte graphique Direct3D 11 valide.
+			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 
 			bool IsValid() const override;

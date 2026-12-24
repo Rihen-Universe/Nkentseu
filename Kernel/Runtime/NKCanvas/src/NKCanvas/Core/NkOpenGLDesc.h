@@ -1,11 +1,23 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkOpenGLDesc.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les réglages d'un contexte OpenGL à créer : version, profil, drapeaux de création, intervalle de présentation,
+ *        tampons, indications GLX et EGL, format de pixel WGL de repli.
+ * @ingroup CanvasModule
+ */
 // NkOpenGLDesc.h — Descripteur complet contexte OpenGL
 #include "NKCore/NkTypes.h"
 #include "NkWGLPixelFormat.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le profil du contexte OpenGL demandé : cœur, compatibilité ou OpenGL ES. Core, Compatibility et ES sont
+	 *        des alias gardés pour l'ancien code.
+	 * @ingroup CanvasModule
+	 */
 	enum class NkGLProfile : uint32 {
 		NK_GL_PROFILE_CORE = 0,
 		NK_GL_PROFILE_COMPATIBILITY = 1,
@@ -17,6 +29,12 @@ namespace nkentseu {
 		ES = NK_GL_PROFILE_ES
 	};
 
+	/**
+	 * @brief Les drapeaux de création du contexte (débogage, compatibilité ascendante, accès robuste, sans erreur),
+	 *        combinables avec l'opérateur | et testés par HasFlag. Les noms en casse mixte sont des alias gardés pour
+	 *        l'ancien code.
+	 * @ingroup CanvasModule
+	 */
 	enum class NkGLContextFlags : uint32 {
 		NK_GL_CONTEXT_FLAG_NONE = 0,
 		NK_GL_CONTEXT_FLAG_DEBUG = 1 << 0,
@@ -32,14 +50,31 @@ namespace nkentseu {
 		NoError = NK_GL_CONTEXT_FLAG_NO_ERROR
 	};
 
+	/**
+	 * @brief Combine deux ensembles de drapeaux de contexte (OU bit à bit).
+	 * @param a Le premier ensemble.
+	 * @param b Le second ensemble.
+	 * @return L'union des deux ensembles.
+	 */
 	inline NkGLContextFlags operator|(NkGLContextFlags a, NkGLContextFlags b) {
 		return static_cast<NkGLContextFlags>(uint32(a) | uint32(b));
 	}
 
+	/**
+	 * @brief Dit si un ensemble de drapeaux contient au moins un des drapeaux d'un autre.
+	 * @param s L'ensemble à tester.
+	 * @param f Le ou les drapeaux cherchés.
+	 * @return Vrai si s et f ont au moins un bit commun ; faux pour f vide.
+	 */
 	inline bool HasFlag(NkGLContextFlags s, NkGLContextFlags f) {
 		return (uint32(s) & uint32(f)) != 0;
 	}
 
+	/**
+	 * @brief L'intervalle de présentation : immédiat (0), synchronisé sur l'écran (1) ou synchronisation adaptative
+	 *        (-1, si le pilote la propose). Immediate, VSync et AdaptiveVSync sont des alias gardés pour l'ancien code.
+	 * @ingroup CanvasModule
+	 */
 	enum class NkGLSwapInterval : int32 {
 		NK_GL_SWAP_IMMEDIATE = 0,
 		NK_GL_SWAP_VSYNC = 1,
@@ -51,6 +86,11 @@ namespace nkentseu {
 		AdaptiveVSync = NK_GL_SWAP_ADAPTIVE_VSYNC
 	};
 
+	/**
+	 * @brief Les réglages propres à GLX (Linux sous X11) : stéréo, tampon d'image en flottants, pixmap, pbuffer, bits
+	 *        par canal. transparentWindow n'est lu nulle part.
+	 * @ingroup CanvasModule
+	 */
 	struct NkGLXHints {
 			bool stereoRendering = false;
 			bool floatingPointFB = false;
@@ -60,6 +100,11 @@ namespace nkentseu {
 			int32 redBits = 8, greenBits = 8, blueBits = 8, alphaBits = 8;
 	};
 
+	/**
+	 * @brief Les réglages propres à EGL (Wayland, Android, HarmonyOS) : bits par canal et surface pbuffer.
+	 *        bindToTextureRGBA et openGLConformant ne sont lus nulle part.
+	 * @ingroup CanvasModule
+	 */
 	struct NkEGLHints {
 			int32 redBits = 8, greenBits = 8, blueBits = 8, alphaBits = 8;
 			bool bindToTextureRGBA = false;
@@ -67,6 +112,11 @@ namespace nkentseu {
 			bool openGLConformant = false;
 	};
 
+	/**
+	 * @brief Les options d'exécution du contexte : charger soi-même les fonctions OpenGL (ignoré avec NK_NO_GLAD2),
+	 *        vérifier la version obtenue, installer le rappel de débogage et son niveau de gravité.
+	 * @ingroup CanvasModule
+	 */
 	struct NkOpenGLRuntimeOptions {
 			// If true, the context may auto-load OpenGL entry points via an internal loader.
 			// When NK_NO_GLAD2 is defined, this option is ignored and external loading is expected.
@@ -76,6 +126,13 @@ namespace nkentseu {
 			uint32 debugSeverityLevel = 2;
 	};
 
+	/**
+	 * @brief La description complète d'un contexte OpenGL : version et profil, drapeaux, bits du tampon d'image,
+	 *        multiéchantillonnage, sRGB, double tampon, intervalle de présentation, options d'exécution, et les
+	 *        réglages propres à WGL, GLX et EGL. Par défaut : OpenGL 4.6 cœur, compatibilité ascendante, RGBA 8 bits,
+	 *        profondeur 24, stencil 8, sans MSAA, sRGB, synchronisation verticale. accumBuffer n'est lu nulle part.
+	 * @ingroup CanvasModule
+	 */
 	struct NkOpenGLDesc {
 			int32 majorVersion = 4;
 			int32 minorVersion = 6;
@@ -102,6 +159,12 @@ namespace nkentseu {
 			NkGLXHints glxHints;
 			NkEGLHints eglHints;
 
+			/**
+			 * @brief Une description pour OpenGL 4.6 cœur, compatibilité ascendante ; le reste par défaut.
+			 * @param dbg Vrai pour ajouter le drapeau de débogage et installer le rappel de débogage ; faux pour ne pas
+			 *            installer le rappel.
+			 * @return La description OpenGL 4.6.
+			 */
 			static NkOpenGLDesc Desktop46(bool dbg = false) {
 				NkOpenGLDesc d;
 				d.majorVersion = 4;
@@ -113,6 +176,12 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description pour OpenGL 3.3 cœur, compatibilité ascendante ; le reste par défaut.
+			 * @param dbg Vrai pour ajouter le drapeau de débogage. Le rappel de débogage reste demandé dans les deux
+			 *            cas (installDebugCallback garde sa valeur par défaut, vrai).
+			 * @return La description OpenGL 3.3.
+			 */
 			static NkOpenGLDesc Desktop33(bool dbg = false) {
 				NkOpenGLDesc d;
 				d.majorVersion = 3;
@@ -123,6 +192,10 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description pour OpenGL ES 3.2, sans drapeau et sans rappel de débogage ; le reste par défaut.
+			 * @return La description OpenGL ES 3.2.
+			 */
 			static NkOpenGLDesc ES32() {
 				NkOpenGLDesc d;
 				d.majorVersion = 3;

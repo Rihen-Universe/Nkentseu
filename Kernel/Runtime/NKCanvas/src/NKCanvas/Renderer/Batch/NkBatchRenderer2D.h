@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkBatchRenderer2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le regroupement des dessins 2D en lots, commun aux backends.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkBatchRenderer2D.h — Shared vertex batching system for all 2D backends
 //
@@ -21,6 +27,11 @@ namespace nkentseu {
 		class NkTexture;
 
 		// ── A single draw group (one GPU draw call) ──────────────────────────────
+		/**
+		 * @brief Un groupe de dessin (un appel GPU) : la texture et le mode de mélange partagés, et la plage d'indices
+		 *        qu'il couvre.
+		 * @ingroup CanvasModule
+		 */
 		struct NkBatchGroup {
 				const NkTexture *texture = nullptr;
 				NkBlendMode blendMode = NkBlendMode::NK_ALPHA;
@@ -29,6 +40,13 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
+		/**
+		 * @brief La base commune des moteurs 2D (OpenGL, Vulkan, DirectX 11 et 12, Metal, logiciel) : elle accumule
+		 *        sommets et indices sur le processeur, les groupe par texture et mode de mélange, et passe les lots au
+		 *        backend (SubmitBatches) à la fin de la trame (End) et à chaque changement d'état (mélange, découpe,
+		 *        projection). Elle applique aussi les politiques de redimensionnement de la vue.
+		 * @ingroup CanvasModule
+		 */
 		class NkBatchRenderer2D : public NkIRenderer2D {
 			public:
 				// Maximum vertices / indices before an automatic flush.
@@ -62,20 +80,28 @@ namespace nkentseu {
 					return mDefaultView;
 				}
 
-				/// Revient a la vue par defaut ET rend la main au suivi automatique.
+				/**
+				 * Revient a la vue par defaut ET rend la main au suivi automatique.
+				 */
 				void ResetView() override;
 
 				bool IsViewCustom() const override {
 					return mViewIsCustom;
 				}
 
-				/// Centre du rectangle de reference des politiques d'ajustement.
+				/**
+				 * @brief Centre du rectangle de reference des politiques d'ajustement.
+				 * @return Le centre du rectangle de conception (mDesignSize / 2), en unités de la vue.
+				 */
 				NkVec2f CentreDeReference() const noexcept;
 
-				/// Pose la vue SANS la marquer custom. Reserve a la machinerie interne
-				/// (NkRenderTexture installe la vue de sa cible offscreen le temps d'un
-				/// rendu, puis restaure) : marquer custom ici, ce serait confisquer le
-				/// suivi automatique de la fenetre a la premiere texture de rendu.
+				/**
+				 * @brief Pose la vue SANS la marquer custom. Reserve a la machinerie interne
+				 * (NkRenderTexture installe la vue de sa cible offscreen le temps d'un
+				 * rendu, puis restaure) : marquer custom ici, ce serait confisquer le
+				 * suivi automatique de la fenetre a la premiere texture de rendu.
+				 * @param view La vue à installer ; elle reste non « custom ».
+				 */
 				void SetViewInternal(const NkView2D &view);
 
 				void SetViewport(const NkRect2i &vp) override {
@@ -188,12 +214,16 @@ namespace nkentseu {
 				NkView2D mCurrentView;
 				NkView2D mDefaultView;
 				NkRect2i mViewport;
-				/// Vraie des qu'une vue a ete posee par SetView, fausse apres ResetView.
-				/// Remplace l'ancienne comparaison en egalite flottante exacte.
+				/**
+				 * Vraie des qu'une vue a ete posee par SetView, fausse apres ResetView.
+				 * Remplace l'ancienne comparaison en egalite flottante exacte.
+				 */
 				bool mViewIsCustom = false;
 				NkResizePolicy mResizePolicy = NkResizePolicy::NK_FOLLOW_WINDOW;
-				/// Resolution de reference des politiques d'ajustement. A zero tant
-				/// qu'aucune politique d'ajustement n'a ete demandee.
+				/**
+				 * Resolution de reference des politiques d'ajustement. A zero tant
+				 * qu'aucune politique d'ajustement n'a ete demandee.
+				 */
 				NkVec2f mDesignSize{0.f, 0.f};
 				NkBlendMode mBlendMode = NkBlendMode::NK_ALPHA;
 				NkRenderStats2D mStats;

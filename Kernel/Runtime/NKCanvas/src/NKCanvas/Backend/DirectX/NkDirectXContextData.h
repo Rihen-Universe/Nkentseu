@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkDirectXContextData.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les objets natifs des contextes Direct3D 11 et Direct3D 12.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkDirectXContextData.h — Données internes DX11 et DX12
 // =============================================================================
@@ -34,6 +40,12 @@ namespace nkentseu {
 	// =========================================================================
 	// DX11
 	// =========================================================================
+	/**
+	 * @brief Les objets Direct3D 11 d'un contexte : appareil, contexte immédiat, chaîne d'échange, cibles de rendu et
+	 *        de profondeur, cible multi-échantillon résolue vers le tampon arrière avant Present (vide si msaaCount
+	 *        vaut 1), fenêtre, taille, infos de la carte. Le calcul passe par le même appareil et le même contexte.
+	 * @ingroup CanvasModule
+	 */
 	struct NkDX11ContextData {
 			ComPtr<ID3D11Device1> device;
 			ComPtr<ID3D11DeviceContext1> context;
@@ -60,6 +72,12 @@ namespace nkentseu {
 	// =========================================================================
 	// DX12
 	// =========================================================================
+	/**
+	 * @brief Les objets Direct3D 12 d'un contexte : fabrique, adaptateur, appareil, files graphique et de calcul,
+	 *        chaîne d'échange, tas de descripteurs, tampons arrière et de profondeur, allocateurs de commandes par
+	 *        image, listes de commandes (rendu et calcul), une fence et sa valeur par image, synchronisation verticale.
+	 * @ingroup CanvasModule
+	 */
 	struct NkDX12ContextData {
 			ComPtr<IDXGIFactory6> factory;
 			ComPtr<IDXGIAdapter4> adapter;

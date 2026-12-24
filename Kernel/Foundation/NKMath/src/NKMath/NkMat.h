@@ -25,6 +25,13 @@
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkMat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Matrices 2x2, 3x3 et 4x4 rangées par colonnes : produits, inverses, transformations et projections.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_MATRIX_H__
@@ -78,9 +85,15 @@ namespace nkentseu {
 		// peut pas le depasser). Une matrice de l'ordre de l'unite est jugee comme avant.
 		// Banc : tests/test_robustesse.cpp (A4), rouge avant ce changement.
 		// -------------------------------------------------------------------------
-		/// Vrai si une matrice n x n (`data` rangée par colonnes) est singulière : son déterminant, en valeur
-		/// absolue, ne dépasse pas `NkMatrixEpsilon` fois le produit des normes de ses colonnes (borne de Hadamard)
-		/// ; un déterminant NaN est singulier.
+		/**
+		 * @brief Vrai si une matrice n x n (`data` rangée par colonnes) est singulière : son déterminant, en valeur
+		 * absolue, ne dépasse pas `NkMatrixEpsilon` fois le produit des normes de ses colonnes (borne de Hadamard)
+		 * ; un déterminant NaN est singulier.
+		 * @param data Coefficients, rangés par colonnes
+		 * @param n Ordre de la matrice (nombre de rangées et de colonnes)
+		 * @param determinant Déterminant de la matrice
+		 * @return Vrai si une matrice n x n (`data` rangée par colonnes) est singulière, faux sinon
+		 */
 		template <typename T> NK_FORCE_INLINE bool NkMatIsSingular(const T *data, int n, float64 determinant) noexcept {
 			float64 product = 1.0;
 			for (int c = 0; c < n; ++c) {
@@ -94,17 +107,23 @@ namespace nkentseu {
 			return !(NkFabs(determinant) > static_cast<float64>(NkMatrixEpsilon) * product);
 		}
 
-		/// Matrice 2x2 sur `T`, rangée par colonnes (column-major).
+		/**
+		 * @brief Matrice 2x2 sur `T`, rangée par colonnes (column-major).
+		 */
 		template <typename T> struct NkMat2T {
 				// -----------------------------------------------------------------
 				// Section : Union de données (accès flexible)
 				// -----------------------------------------------------------------
-				/// Accès aux coefficients par tableau linéaire, par éléments nommés (m00...) ou par colonnes.
+				/**
+				 * @brief Accès aux coefficients par tableau linéaire, par éléments nommés (m00...) ou par colonnes.
+				 */
 				union {
 						// Accès linéaire column-major pour opérations bas-niveau
 						T data[4];
 
-						/// Accès nommé par éléments individuels
+						/**
+						 * @brief Accès nommé par éléments individuels
+						 */
 						struct {
 								T m00; ///< Élément ligne 0, colonne 0
 								T m01; ///< Élément ligne 1, colonne 0
@@ -146,18 +165,28 @@ namespace nkentseu {
 				// Constructeur de copie : généré par défaut (optimisation compilateur)
 				NkMat2T(const NkMat2T &) noexcept = default;
 
-				/// Opérateur d'affectation : généré par défaut (optimisation compilateur)
+				/**
+				 * @brief Opérateur d'affectation : généré par défaut (optimisation compilateur)
+				 */
 				NkMat2T &operator=(const NkMat2T &) noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Section : Accesseurs et conversions
 				// -----------------------------------------------------------------
-				/// Opérateur d'indexation mutable : retourne pointeur vers colonne c
+				/**
+				 * @brief Opérateur d'indexation mutable : retourne pointeur vers colonne c
+				 * @param columnIndex Indice de la colonne, à partir de 0
+				 * @return La valeur calculée : opérateur d'indexation mutable
+				 */
 				NK_FORCE_INLINE T *operator[](int columnIndex) noexcept {
 					return &data[columnIndex * 2];
 				}
 
-				/// Opérateur d'indexation constant : retourne pointeur vers colonne c
+				/**
+				 * @brief Opérateur d'indexation constant : retourne pointeur vers colonne c
+				 * @param columnIndex Indice de la colonne, à partir de 0
+				 * @return La valeur calculée : opérateur d'indexation constant
+				 */
 				NK_FORCE_INLINE const T *operator[](int columnIndex) const noexcept {
 					return &data[columnIndex * 2];
 				}
@@ -175,7 +204,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs arithmétiques binaires
 				// -----------------------------------------------------------------
-				/// Addition composante par composante
+				/**
+				 * @brief Addition composante par composante
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return La matrice obtenue : addition composante par composante
+				 */
 				NkMat2T operator+(const NkMat2T &other) const noexcept {
 					NkMat2T result;
 					for (int index = 0; index < 4; ++index) {
@@ -184,7 +217,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Soustraction composante par composante
+				/**
+				 * @brief Soustraction composante par composante
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return La matrice obtenue : soustraction composante par composante
+				 */
 				NkMat2T operator-(const NkMat2T &other) const noexcept {
 					NkMat2T result;
 					for (int index = 0; index < 4; ++index) {
@@ -193,13 +230,21 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Produit matriciel : multiplication de deux matrices 2×2
+				/**
+				 * @brief Produit matriciel : multiplication de deux matrices 2×2
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return La matrice obtenue : produit matriciel
+				 */
 				NkMat2T operator*(const NkMat2T &other) const noexcept {
 					return {m00 * other.m00 + m10 * other.m01, m01 * other.m00 + m11 * other.m01,
 							m00 * other.m10 + m10 * other.m11, m01 * other.m10 + m11 * other.m11};
 				}
 
-				/// Multiplication par scalaire : scale chaque élément de la matrice
+				/**
+				 * @brief Multiplication par scalaire : scale chaque élément de la matrice
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @return La matrice obtenue : multiplication par scalaire
+				 */
 				NkMat2T operator*(T scalar) const noexcept {
 					NkMat2T result;
 					for (int index = 0; index < 4; ++index) {
@@ -208,7 +253,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Transformation d'un vecteur colonne : calcule M * v
+				/**
+				 * @brief Transformation d'un vecteur colonne : calcule M * v
+				 * @param vector Vecteur sur lequel porte l'opération
+				 * @return Le vecteur obtenu : transformation d'un vecteur colonne
+				 */
 				NkVec2T<T> operator*(const NkVec2T<T> &vector) const noexcept {
 					return {m00 * vector.x + m10 * vector.y, m01 * vector.x + m11 * vector.y};
 				}
@@ -216,31 +265,52 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs d'affectation composée
 				// -----------------------------------------------------------------
-				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
+				/**
+				 * @brief Ajoute `other` en place, composante par composante ; rend l'objet modifié.
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkMat2T &operator+=(const NkMat2T &other) noexcept {
 					*this = *this + other;
 					return *this;
 				}
 
-				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
+				/**
+				 * @brief Retranche `other` en place, composante par composante ; rend l'objet modifié.
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkMat2T &operator-=(const NkMat2T &other) noexcept {
 					*this = *this - other;
 					return *this;
 				}
 
-				/// Remplace cette matrice par le produit matriciel `*this * other` ; rend l'objet modifié.
+				/**
+				 * @brief Remplace cette matrice par le produit matriciel `*this * other` ; rend l'objet modifié.
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return Référence vers cette matrice, remplacée par le produit matriciel `*this * other`
+				 */
 				NkMat2T &operator*=(const NkMat2T &other) noexcept {
 					*this = *this * other;
 					return *this;
 				}
 
-				/// Multiplie chaque coefficient par `scalar`, en place ; rend l'objet modifié.
+				/**
+				 * @brief Multiplie chaque coefficient par `scalar`, en place ; rend l'objet modifié.
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @return Référence vers cette matrice, remplacée par le produit matriciel `*this * other`
+				 */
 				NkMat2T &operator*=(T scalar) noexcept {
 					*this = *this * scalar;
 					return *this;
 				}
 
-				/// Multiplication scalaire commutative (fonction amie)
+				/**
+				 * @brief Multiplication scalaire commutative (fonction amie)
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return La matrice obtenue : multiplication scalaire commutative (fonction amie)
+				 */
 				friend NkMat2T operator*(T scalar, const NkMat2T &matrix) noexcept {
 					return matrix * scalar;
 				}
@@ -248,7 +318,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				/// Égalité avec tolérance flottante via NkMatrixEpsilon
+				/**
+				 * @brief Égalité avec tolérance flottante via NkMatrixEpsilon
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : égalité avec tolérance flottante via NkMatrixEpsilon
+				 */
 				bool operator==(const NkMat2T &other) const noexcept {
 					for (int index = 0; index < 4; ++index) {
 						if (NkFabs(static_cast<float64>(data[index] - other.data[index])) >
@@ -259,7 +333,11 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Inégalité déléguée à l'opérateur d'égalité (principe DRY)
+				/**
+				 * @brief Inégalité déléguée à l'opérateur d'égalité (principe DRY)
+				 * @param other Autre matrice 2x2, opérande de l'opération
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : inégalité déléguée à l'opérateur d'égalité (principe DRY)
+				 */
 				bool operator!=(const NkMat2T &other) const noexcept {
 					return !(*this == other);
 				}
@@ -267,22 +345,34 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Algèbre linéaire (méthodes statiques et membres)
 				// -----------------------------------------------------------------
-				/// Matrice identité 2×2 statique
+				/**
+				 * @brief Matrice identité 2×2 statique
+				 * @return La matrice obtenue : matrice identité 2×2 statique
+				 */
 				static NkMat2T Identity() noexcept {
 					return {};
 				}
 
-				/// Transposée : échange lignes et colonnes
+				/**
+				 * @brief Transposée : échange lignes et colonnes
+				 * @return La matrice obtenue, par l'opération : échange lignes et colonnes
+				 */
 				NkMat2T Transpose() const noexcept {
 					return {m00, m10, m01, m11};
 				}
 
-				/// Déterminant : mesure du facteur de scaling de l'aire
+				/**
+				 * @brief Déterminant : mesure du facteur de scaling de l'aire
+				 * @return La valeur calculée : mesure du facteur de scaling de l'aire
+				 */
 				T Determinant() const noexcept {
 					return m00 * m11 - m10 * m01;
 				}
 
-				/// Inverse : matrice inverse via formule analytique 2×2
+				/**
+				 * @brief Inverse : matrice inverse via formule analytique 2×2
+				 * @return La matrice obtenue : matrice inverse via formule analytique 2×2
+				 */
 				NkMat2T Inverse() const noexcept {
 					T determinant = Determinant();
 					if (NkMatIsSingular(data, 2, static_cast<float64>(determinant))) {
@@ -292,7 +382,10 @@ namespace nkentseu {
 					return {m11 * inverseDet, -m01 * inverseDet, -m10 * inverseDet, m00 * inverseDet};
 				}
 
-				/// Trace : somme des éléments diagonaux
+				/**
+				 * @brief Trace : somme des éléments diagonaux
+				 * @return La valeur calculée : somme des éléments diagonaux
+				 */
 				NK_FORCE_INLINE T Trace() const noexcept {
 					return m00 + m11;
 				}
@@ -300,8 +393,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Conversion Row-Major (pour DirectX / HLSL)
 				// -----------------------------------------------------------------
-				/// Copie les 4 valeurs en layout row-major dans le tableau de sortie
-				/// Utiliser avant upload vers un cbuffer DirectX/HLSL
+				/**
+				 * @brief Copie les 4 valeurs en layout row-major dans le tableau de sortie
+				 * Utiliser avant upload vers un cbuffer DirectX/HLSL
+				 * @param output Tableau de sortie, rempli par la fonction
+				 */
 				void ToRowMajor(T output[4]) const noexcept {
 					output[0] = m00; // Ligne 0, Colonne 0
 					output[1] = m10; // Ligne 0, Colonne 1
@@ -312,12 +408,19 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				/// Conversion en chaîne formatée pour débogage et logging
+				/**
+				 * @brief Conversion en chaîne formatée pour débogage et logging
+				 * @return La chaîne obtenue : conversion en chaîne formatée pour débogage et logging
+				 */
 				NkString ToString() const {
 					return NkFormat("NkMat2T[\n  [{0}, {1}]\n  [{2}, {3}]\n]", m00, m10, m01, m11);
 				}
 
-				/// Surcharge globale de ToString pour appel fonctionnel libre
+				/**
+				 * @brief Surcharge globale de ToString pour appel fonctionnel libre
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return La chaîne obtenue : surcharge globale de ToString pour appel fonctionnel libre
+				 */
 				friend NkString ToString(const NkMat2T &matrix) {
 					return matrix.ToString();
 				}
@@ -335,17 +438,23 @@ namespace nkentseu {
 		// Utilisation typique : rotations 3D, projections 2D, transformations
 		// affines dans l'espace 3D (sans translation homogène).
 		// =================================================================
-		/// Matrice 3x3 sur `T`, rangée par colonnes (column-major).
+		/**
+		 * @brief Matrice 3x3 sur `T`, rangée par colonnes (column-major).
+		 */
 		template <typename T> struct NkMat3T {
 				// -----------------------------------------------------------------
 				// Union de données (accès flexible)
 				// -----------------------------------------------------------------
-				/// Accès aux coefficients par tableau linéaire, par éléments nommés (m00...) ou par colonnes.
+				/**
+				 * @brief Accès aux coefficients par tableau linéaire, par éléments nommés (m00...) ou par colonnes.
+				 */
 				union {
 						// Accès linéaire column-major pour opérations bas-niveau
 						T data[9];
 
-						/// Accès nommé par éléments individuels
+						/**
+						 * @brief Accès nommé par éléments individuels
+						 */
 						struct {
 								T m00, m01, m02; ///< Colonne 0 : éléments lignes 0,1,2
 								T m10, m11, m12; ///< Colonne 1 : éléments lignes 0,1,2
@@ -389,18 +498,28 @@ namespace nkentseu {
 				// Constructeur de copie : généré par défaut
 				NkMat3T(const NkMat3T &) noexcept = default;
 
-				/// Opérateur d'affectation : généré par défaut
+				/**
+				 * @brief Opérateur d'affectation : généré par défaut
+				 */
 				NkMat3T &operator=(const NkMat3T &) noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Accesseurs
 				// -----------------------------------------------------------------
-				/// Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				/**
+				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				 * @param columnIndex Indice de la colonne, à partir de 0
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 */
 				NK_FORCE_INLINE T *operator[](int columnIndex) noexcept {
 					return &data[columnIndex * 3];
 				}
 
-				/// Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				/**
+				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				 * @param columnIndex Indice de la colonne, à partir de 0
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 */
 				NK_FORCE_INLINE const T *operator[](int columnIndex) const noexcept {
 					return &data[columnIndex * 3];
 				}
@@ -416,7 +535,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Arithmétique
 				// -----------------------------------------------------------------
-				/// Somme composante par composante des deux matrices ; rend une nouvelle matrice.
+				/**
+				 * @brief Somme composante par composante des deux matrices ; rend une nouvelle matrice.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return La matrice obtenue : somme composante par composante des deux matrices
+				 */
 				NkMat3T operator+(const NkMat3T &other) const noexcept {
 					NkMat3T result;
 					for (int index = 0; index < 9; ++index) {
@@ -425,7 +548,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Différence composante par composante des deux matrices ; rend une nouvelle matrice.
+				/**
+				 * @brief Différence composante par composante des deux matrices ; rend une nouvelle matrice.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return La matrice obtenue : différence composante par composante des deux matrices
+				 */
 				NkMat3T operator-(const NkMat3T &other) const noexcept {
 					NkMat3T result;
 					for (int index = 0; index < 9; ++index) {
@@ -434,7 +561,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Produit matriciel 3×3 : multiplication standard
+				/**
+				 * @brief Produit matriciel 3×3 : multiplication standard
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return La matrice obtenue : produit matriciel 3×3
+				 */
 				NkMat3T operator*(const NkMat3T &other) const noexcept {
 					NkMat3T result;
 					for (int col = 0; col < 3; ++col) {
@@ -449,7 +580,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Multiplie chaque coefficient par `scalar` ; rend un nouvel objet.
+				/**
+				 * @brief Multiplie chaque coefficient par `scalar` ; rend un nouvel objet.
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @return La matrice obtenue, par l'opération : multiplie chaque coefficient par `scalar`
+				 */
 				NkMat3T operator*(T scalar) const noexcept {
 					NkMat3T result;
 					for (int index = 0; index < 9; ++index) {
@@ -458,7 +593,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Transformation d'un vecteur 3D : calcule M * v
+				/**
+				 * @brief Transformation d'un vecteur 3D : calcule M * v
+				 * @param vector Vecteur sur lequel porte l'opération
+				 * @return Le vecteur obtenu : transformation d'un vecteur 3D
+				 */
 				NkVec3T<T> operator*(const NkVec3T<T> &vector) const noexcept {
 					return {m00 * vector.x + m10 * vector.y + m20 * vector.z,
 							m01 * vector.x + m11 * vector.y + m21 * vector.z,
@@ -468,31 +607,52 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Affectation composée
 				// -----------------------------------------------------------------
-				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
+				/**
+				 * @brief Ajoute `other` en place, composante par composante ; rend l'objet modifié.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkMat3T &operator+=(const NkMat3T &other) noexcept {
 					*this = *this + other;
 					return *this;
 				}
 
-				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
+				/**
+				 * @brief Retranche `other` en place, composante par composante ; rend l'objet modifié.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkMat3T &operator-=(const NkMat3T &other) noexcept {
 					*this = *this - other;
 					return *this;
 				}
 
-				/// Remplace cette matrice par le produit matriciel `*this * other` ; rend l'objet modifié.
+				/**
+				 * @brief Remplace cette matrice par le produit matriciel `*this * other` ; rend l'objet modifié.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return Référence vers cette matrice, remplacée par le produit matriciel `*this * other`
+				 */
 				NkMat3T &operator*=(const NkMat3T &other) noexcept {
 					*this = *this * other;
 					return *this;
 				}
 
-				/// Multiplie chaque coefficient par `scalar`, en place ; rend l'objet modifié.
+				/**
+				 * @brief Multiplie chaque coefficient par `scalar`, en place ; rend l'objet modifié.
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @return Référence vers cette matrice, remplacée par le produit matriciel `*this * other`
+				 */
 				NkMat3T &operator*=(T scalar) noexcept {
 					*this = *this * scalar;
 					return *this;
 				}
 
-				/// Produit du scalaire par chaque composante (opérande scalaire à gauche).
+				/**
+				 * @brief Produit du scalaire par chaque composante (opérande scalaire à gauche).
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return La matrice obtenue : produit du scalaire par chaque composante (opérande scalaire à gauche)
+				 */
 				friend NkMat3T operator*(T scalar, const NkMat3T &matrix) noexcept {
 					return matrix * scalar;
 				}
@@ -500,7 +660,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`.
+				/**
+				 * @brief Égalité : vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return Vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`, faux sinon
+				 */
 				bool operator==(const NkMat3T &other) const noexcept {
 					for (int index = 0; index < 9; ++index) {
 						if (NkFabs(static_cast<float64>(data[index] - other.data[index])) >
@@ -511,7 +675,11 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Inégalité : négation de `operator==`.
+				/**
+				 * @brief Inégalité : négation de `operator==`.
+				 * @param other Autre matrice 3x3, opérande de l'opération
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : négation de `operator==`
+				 */
 				bool operator!=(const NkMat3T &other) const noexcept {
 					return !(*this == other);
 				}
@@ -519,23 +687,35 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Algèbre linéaire
 				// -----------------------------------------------------------------
-				/// Matrice identité.
+				/**
+				 * @brief Matrice identité.
+				 * @return La matrice obtenue : matrice identité
+				 */
 				static NkMat3T Identity() noexcept {
 					return {};
 				}
 
-				/// Matrice transposée ; rend une nouvelle matrice.
+				/**
+				 * @brief Matrice transposée ; rend une nouvelle matrice.
+				 * @return La matrice obtenue : matrice transposée
+				 */
 				NkMat3T Transpose() const noexcept {
 					return {m00, m10, m20, m01, m11, m21, m02, m12, m22};
 				}
 
-				/// Déterminant de la matrice.
+				/**
+				 * @brief Déterminant de la matrice.
+				 * @return La valeur calculée : déterminant de la matrice
+				 */
 				T Determinant() const noexcept {
 					return m00 * (m11 * m22 - m21 * m12) - m10 * (m01 * m22 - m21 * m02) +
 						   m20 * (m01 * m12 - m11 * m02);
 				}
 
-				/// Matrice inverse ; rend l'identité si la matrice est singulière (voir NkMatIsSingular).
+				/**
+				 * @brief Matrice inverse ; rend l'identité si la matrice est singulière (voir NkMatIsSingular).
+				 * @return La matrice obtenue : matrice inverse
+				 */
 				NkMat3T Inverse() const noexcept {
 					T determinant = Determinant();
 					if (NkMatIsSingular(data, 3, static_cast<float64>(determinant))) {
@@ -555,12 +735,18 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Somme des éléments de la diagonale.
+				/**
+				 * @brief Somme des éléments de la diagonale.
+				 * @return La valeur calculée : somme des éléments de la diagonale
+				 */
 				NK_FORCE_INLINE T Trace() const noexcept {
 					return m00 + m11 + m22;
 				}
 
-				/// Diagonale de la matrice, rendue dans un vecteur 3D.
+				/**
+				 * @brief Diagonale de la matrice, rendue dans un vecteur 3D.
+				 * @return Le vecteur obtenu : diagonale de la matrice, rendue dans un vecteur 3D
+				 */
 				NK_FORCE_INLINE NkVec3T<T> Diagonal() const noexcept {
 					return {m00, m11, m22};
 				}
@@ -568,8 +754,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Conversion Row-Major
 				// -----------------------------------------------------------------
-				/// Écrit la matrice dans `output` (9 éléments) ligne par ligne (row-major), pour les API qui attendent cet
-				/// ordre.
+				/**
+				 * @brief Écrit la matrice dans `output` (9 éléments) ligne par ligne (row-major), pour les API qui attendent cet
+				 * ordre.
+				 * @param output Tableau de sortie, rempli par la fonction
+				 */
 				void ToRowMajor(T output[9]) const noexcept {
 					// Ligne 0 : éléments [col0][row0], [col1][row0], [col2][row0]
 					output[0] = m00;
@@ -588,13 +777,20 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// E/S
 				// -----------------------------------------------------------------
-				/// Représente l'objet sous forme de texte lisible (journaux, débogage).
+				/**
+				 * @brief Représente l'objet sous forme de texte lisible (journaux, débogage).
+				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible (journaux, débogage)
+				 */
 				NkString ToString() const {
 					return NkFormat("NkMat3T[\n  [{0}, {1}, {2}]\n  [{3}, {4}, {5}]\n  [{6}, {7}, {8}]\n]", m00, m10,
 									m20, m01, m11, m21, m02, m12, m22);
 				}
 
-				/// Représente l'objet sous forme de texte lisible.
+				/**
+				 * @brief Représente l'objet sous forme de texte lisible.
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible
+				 */
 				friend NkString ToString(const NkMat3T &matrix) {
 					return matrix.ToString();
 				}
@@ -618,12 +814,16 @@ namespace nkentseu {
 		//   Extract() utilise quaternion intermédiaire (Shoemake 1994) pour
 		//   éviter le gimbal lock lors de la conversion matrice→Euler.
 		// =================================================================
-		/// Matrice 4x4 sur `T`, rangée par colonnes (column-major) ; la translation est dans la colonne 3.
+		/**
+		 * @brief Matrice 4x4 sur `T`, rangée par colonnes (column-major) ; la translation est dans la colonne 3.
+		 */
 		template <typename T> struct NkMat4T {
 				// -----------------------------------------------------------------
 				// Union de données (accès flexible)
 				// -----------------------------------------------------------------
-				/// Accès aux coefficients par tableau linéaire, par éléments nommés (m00...) ou par colonnes.
+				/**
+				 * @brief Accès aux coefficients par tableau linéaire, par éléments nommés (m00...) ou par colonnes.
+				 */
 				union {
 						// Accès linéaire column-major pour opérations bas-niveau/SIMD
 						T data[16];
@@ -631,7 +831,9 @@ namespace nkentseu {
 						// Accès bidimensionnel mat[col][row] pour lisibilité
 						T mat[4][4];
 
-						/// Accès nommé par éléments individuels (column-major)
+						/**
+						 * @brief Accès nommé par éléments individuels (column-major)
+						 */
 						struct {
 								T m00, m01, m02, m03; ///< Colonne 0 : axe X local (right)
 								T m10, m11, m12, m13; ///< Colonne 1 : axe Y local (up)
@@ -639,7 +841,9 @@ namespace nkentseu {
 								T m30, m31, m32, m33; ///< Colonne 3 : translation + w
 						};
 
-						/// Accès sémantique par axes de transformation
+						/**
+						 * @brief Accès sémantique par axes de transformation
+						 */
 						struct {
 								NkVec4T<T> right;	 ///< Colonne 0 — axe X du repère local
 								NkVec4T<T> up;		 ///< Colonne 1 — axe Y du repère local
@@ -681,7 +885,10 @@ namespace nkentseu {
 					}
 				}
 
-				/// Matrice construite par défaut (constructeur sans argument).
+				/**
+				 * @brief Matrice construite par défaut (constructeur sans argument).
+				 * @return La matrice obtenue : matrice construite par défaut (constructeur sans argument)
+				 */
 				static NkMat4T Zero() {
 					return NkMat4T();
 				}
@@ -734,18 +941,28 @@ namespace nkentseu {
 				// Constructeur de copie : généré par défaut
 				NkMat4T(const NkMat4T &) noexcept = default;
 
-				/// Opérateur d'affectation : généré par défaut
+				/**
+				 * @brief Opérateur d'affectation : généré par défaut
+				 */
 				NkMat4T &operator=(const NkMat4T &) noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Accesseurs
 				// -----------------------------------------------------------------
-				/// Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				/**
+				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				 * @param columnIndex Indice de la colonne, à partir de 0
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 */
 				NK_FORCE_INLINE T *operator[](int columnIndex) noexcept {
 					return &data[columnIndex * 4];
 				}
 
-				/// Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				/**
+				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
+				 * @param columnIndex Indice de la colonne, à partir de 0
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 */
 				NK_FORCE_INLINE const T *operator[](int columnIndex) const noexcept {
 					return &data[columnIndex * 4];
 				}
@@ -761,7 +978,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`.
+				/**
+				 * @brief Égalité : vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return Vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`, faux sinon
+				 */
 				bool operator==(const NkMat4T &other) const noexcept {
 					for (int index = 0; index < 16; ++index) {
 						if (NkFabs(static_cast<float64>(data[index] - other.data[index])) >
@@ -772,7 +993,11 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Inégalité : négation de `operator==`.
+				/**
+				 * @brief Inégalité : négation de `operator==`.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : négation de `operator==`
+				 */
 				bool operator!=(const NkMat4T &other) const noexcept {
 					return !(*this == other);
 				}
@@ -780,7 +1005,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Arithmétique
 				// -----------------------------------------------------------------
-				/// Somme composante par composante des deux matrices ; rend une nouvelle matrice.
+				/**
+				 * @brief Somme composante par composante des deux matrices ; rend une nouvelle matrice.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return La matrice obtenue : somme composante par composante des deux matrices
+				 */
 				NkMat4T operator+(const NkMat4T &other) const noexcept {
 					NkMat4T result;
 					for (int index = 0; index < 16; ++index) {
@@ -789,7 +1018,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Différence composante par composante des deux matrices ; rend une nouvelle matrice.
+				/**
+				 * @brief Différence composante par composante des deux matrices ; rend une nouvelle matrice.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return La matrice obtenue : différence composante par composante des deux matrices
+				 */
 				NkMat4T operator-(const NkMat4T &other) const noexcept {
 					NkMat4T result;
 					for (int index = 0; index < 16; ++index) {
@@ -798,7 +1031,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Produit matriciel 4×4 column-major correct
+				/**
+				 * @brief Produit matriciel 4×4 column-major correct
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return La matrice obtenue : produit matriciel 4×4 column-major correct
+				 */
 				NkMat4T operator*(const NkMat4T &other) const noexcept {
 					NkMat4T result;
 					for (int col = 0; col < 4; ++col) {
@@ -813,7 +1050,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Multiplie chaque coefficient par `scalar` ; rend un nouvel objet.
+				/**
+				 * @brief Multiplie chaque coefficient par `scalar` ; rend un nouvel objet.
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @return La matrice obtenue, par l'opération : multiplie chaque coefficient par `scalar`
+				 */
 				NkMat4T operator*(T scalar) const noexcept {
 					NkMat4T result;
 					for (int index = 0; index < 16; ++index) {
@@ -822,30 +1063,51 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Produit du scalaire par chaque composante (opérande scalaire à gauche).
+				/**
+				 * @brief Produit du scalaire par chaque composante (opérande scalaire à gauche).
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return La matrice obtenue : produit du scalaire par chaque composante (opérande scalaire à gauche)
+				 */
 				friend NkMat4T operator*(T scalar, const NkMat4T &matrix) noexcept {
 					return matrix * scalar;
 				}
 
-				/// Ajoute `other` en place, composante par composante ; rend l'objet modifié.
+				/**
+				 * @brief Ajoute `other` en place, composante par composante ; rend l'objet modifié.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkMat4T &operator+=(const NkMat4T &other) noexcept {
 					*this = *this + other;
 					return *this;
 				}
 
-				/// Retranche `other` en place, composante par composante ; rend l'objet modifié.
+				/**
+				 * @brief Retranche `other` en place, composante par composante ; rend l'objet modifié.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié
+				 */
 				NkMat4T &operator-=(const NkMat4T &other) noexcept {
 					*this = *this - other;
 					return *this;
 				}
 
-				/// Remplace cette matrice par le produit matriciel `*this * other` ; rend l'objet modifié.
+				/**
+				 * @brief Remplace cette matrice par le produit matriciel `*this * other` ; rend l'objet modifié.
+				 * @param other Autre matrice 4x4, opérande de l'opération
+				 * @return Référence vers cette matrice, remplacée par le produit matriciel `*this * other`
+				 */
 				NkMat4T &operator*=(const NkMat4T &other) noexcept {
 					*this = *this * other;
 					return *this;
 				}
 
-				/// Multiplie chaque coefficient par `scalar`, en place ; rend l'objet modifié.
+				/**
+				 * @brief Multiplie chaque coefficient par `scalar`, en place ; rend l'objet modifié.
+				 * @param scalar Scalaire appliqué à chaque composante
+				 * @return Référence vers cette matrice, remplacée par le produit matriciel `*this * other`
+				 */
 				NkMat4T &operator*=(T scalar) noexcept {
 					*this = *this * scalar;
 					return *this;
@@ -854,7 +1116,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Transformation de vecteurs
 				// -----------------------------------------------------------------
-				/// Multiplication matrice × vecteur colonne 4D : M * v
+				/**
+				 * @brief Multiplication matrice × vecteur colonne 4D : M * v
+				 * @param vector Vecteur sur lequel porte l'opération
+				 * @return Le vecteur obtenu : multiplication matrice × vecteur colonne 4D
+				 */
 				NkVec4T<T> operator*(const NkVec4T<T> &vector) const noexcept {
 					return {m00 * vector.x + m10 * vector.y + m20 * vector.z + m30 * vector.w,
 							m01 * vector.x + m11 * vector.y + m21 * vector.z + m31 * vector.w,
@@ -862,15 +1128,24 @@ namespace nkentseu {
 							m03 * vector.x + m13 * vector.y + m23 * vector.z + m33 * vector.w};
 				}
 
-				/// Multiplication matrice × vecteur 3D homogène (w=1 implicite)
+				/**
+				 * @brief Multiplication matrice × vecteur 3D homogène (w=1 implicite)
+				 * @param vector Vecteur sur lequel porte l'opération
+				 * @return Le vecteur obtenu : multiplication matrice × vecteur 3D homogène (w=1 implicite)
+				 */
 				NkVec3T<T> operator*(const NkVec3T<T> &vector) const noexcept {
 					return {m00 * vector.x + m10 * vector.y + m20 * vector.z + m30,
 							m01 * vector.x + m11 * vector.y + m21 * vector.z + m31,
 							m02 * vector.x + m12 * vector.y + m22 * vector.z + m32};
 				}
 
-				/// Multiplication vecteur ligne × matrice (row-major) : v * M
-				/// Utile pour DirectX sans transposition préalable du buffer GPU
+				/**
+				 * @brief Multiplication vecteur ligne × matrice (row-major) : v * M
+				 * Utile pour DirectX sans transposition préalable du buffer GPU
+				 * @param vector Vecteur sur lequel porte l'opération
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return Le vecteur obtenu : multiplication vecteur ligne × matrice (row-major)
+				 */
 				friend NkVec4T<T> operator*(const NkVec4T<T> &vector, const NkMat4T &matrix) noexcept {
 					return {vector.x * matrix.mat[0][0] + vector.y * matrix.mat[0][1] + vector.z * matrix.mat[0][2] +
 								vector.w * matrix.mat[0][3],
@@ -885,12 +1160,18 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Algèbre linéaire
 				// -----------------------------------------------------------------
-				/// Matrice identité.
+				/**
+				 * @brief Matrice identité.
+				 * @return La matrice obtenue : matrice identité
+				 */
 				static NkMat4T Identity() noexcept {
 					return NkMat4T(T(1));
 				}
 
-				/// Matrice transposée ; rend une nouvelle matrice.
+				/**
+				 * @brief Matrice transposée ; rend une nouvelle matrice.
+				 * @return La matrice obtenue : matrice transposée
+				 */
 				NkMat4T Transpose() const noexcept {
 					NkMat4T result;
 					for (int col = 0; col < 4; ++col) {
@@ -901,7 +1182,12 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Cofacteur de l'élément (row, col) pour calcul du déterminant/inverse
+				/**
+				 * @brief Cofacteur de l'élément (row, col) pour calcul du déterminant/inverse
+				 * @param row Indice de la rangée
+				 * @param col Indice de la colonne
+				 * @return La valeur calculée : cofacteur de l'élément (row, col) pour calcul du déterminant/inverse
+				 */
 				T Cofactor(int row, int col) const noexcept {
 					T minor[9];
 					int index = 0;
@@ -922,7 +1208,10 @@ namespace nkentseu {
 					return (((row + col) & 1) == 0) ? det3 : -det3;
 				}
 
-				/// Déterminant de la matrice.
+				/**
+				 * @brief Déterminant de la matrice.
+				 * @return La valeur calculée : déterminant de la matrice
+				 */
 				T Determinant() const noexcept {
 					T determinant = T(0);
 					for (int col = 0; col < 4; ++col) {
@@ -931,7 +1220,10 @@ namespace nkentseu {
 					return determinant;
 				}
 
-				/// Matrice inverse ; rend l'identité si la matrice est singulière (voir NkMatIsSingular).
+				/**
+				 * @brief Matrice inverse ; rend l'identité si la matrice est singulière (voir NkMatIsSingular).
+				 * @return La matrice obtenue : matrice inverse
+				 */
 				NkMat4T Inverse() const noexcept {
 					NkMat4T adjugate;
 					// Matrice adjointe = TRANSPOSEE de la matrice des cofacteurs :
@@ -957,12 +1249,15 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Décomposition affine TRS : translation + rotation + scale
 				// -----------------------------------------------------------------
-				/// Extrait la translation (colonne 3), le scale (longueur de chaque
-				/// colonne de base) et la rotation (base orthonormée, en MATRICE pour
-				/// éviter le cycle d'include NkMat↔NkQuat — convertir via NkQuatT(rot)).
-				/// Suppose une matrice affine sans shear/projection (cas transforms).
-				/// Indispensable pour interpoler des transforms (slerp la rotation
-				/// plutôt que lerp les 16 éléments, qui déforme la rotation).
+				/**
+				 * @brief Extrait la translation (colonne 3), le scale (longueur de chaque
+				 * colonne de base) et la rotation (base orthonormée, en MATRICE pour
+				 * éviter le cycle d'include NkMat↔NkQuat — convertir via NkQuatT(rot)).
+				 * @param outTranslation Reçoit la translation
+				 * @param outRotation Reçoit la rotation
+				 * @param outScale Reçoit l'échelle sur chaque axe
+				 * @note Détail : Docs/reference/fr/NKMath/NkMat.md (section « DecomposeTRS »)
+				 */
 				void DecomposeTRS(NkVec3T<T> &outTranslation, NkMat4T<T> &outRotation,
 								  NkVec3T<T> &outScale) const noexcept {
 					outTranslation = NkVec3T<T>(m30, m31, m32);
@@ -990,8 +1285,10 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Orthogonalisation des axes de rotation
 				// -----------------------------------------------------------------
-				/// OrthoNormalize : réorthonormalise les axes right/up/forward
-				/// Préserve l'orientation mais force l'orthogonalité parfaite
+				/**
+				 * @brief OrthoNormalize : réorthonormalise les axes right/up/forward
+				 * Préserve l'orientation mais force l'orthogonalité parfaite
+				 */
 				void OrthoNormalize() noexcept {
 					// Extraction des axes 3D depuis les colonnes
 					NkVec3T<T> rightAxis(right.x, right.y, right.z);
@@ -1015,7 +1312,9 @@ namespace nkentseu {
 					forward = NkVec4T<T>(forwardAxis, T(0));
 				}
 
-				/// OrthoNormalizeScaled : comme OrthoNormalize mais préserve les scales
+				/**
+				 * @brief OrthoNormalizeScaled : comme OrthoNormalize mais préserve les scales
+				 */
 				void OrthoNormalizeScaled() noexcept {
 					NkVec3T<T> rightAxis(right.x, right.y, right.z);
 					NkVec3T<T> upAxis(up.x, up.y, up.z);
@@ -1037,15 +1336,21 @@ namespace nkentseu {
 					forward = NkVec4T<T>(forwardAxis * scaleFactors.z, T(0));
 				}
 
-				/// Versions immuables retournant une nouvelle matrice
+				/**
+				 * @brief Versions immuables retournant une nouvelle matrice
+				 * @return La matrice obtenue : versions immuables retournant une nouvelle matrice
+				 */
 				NkMat4T OrthoNormalized() const noexcept {
 					NkMat4T copy(*this);
 					copy.OrthoNormalize();
 					return copy;
 				}
 
-				/// Copie orthonormalisée : les trois axes de rotation sont rendus orthogonaux et unitaires, l'échelle de
-				/// chaque axe étant conservée.
+				/**
+				 * @brief Copie orthonormalisée : les trois axes de rotation sont rendus orthogonaux et unitaires, l'échelle de
+				 * chaque axe étant conservée.
+				 * @return La matrice obtenue, par l'opération : copie orthonormalisée
+				 */
 				NkMat4T OrthoNormalizeScaled() const noexcept {
 					NkMat4T copy(*this);
 					copy.OrthoNormalizeScaled();
@@ -1055,8 +1360,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Transformation de points / vecteurs / normales
 				// -----------------------------------------------------------------
-				/// TransformPoint : transforme un point 3D avec division perspective
-				/// Gère correctement les coordonnées homogènes (w != 1)
+				/**
+				 * @brief TransformPoint : transforme un point 3D avec division perspective
+				 * Gère correctement les coordonnées homogènes (w != 1)
+				 * @param point Point testé ou transformé
+				 * @return Le vecteur obtenu (type NkVec3T<T>)
+				 */
 				NkVec3T<T> TransformPoint(const NkVec3T<T> &point) const noexcept {
 					NkVec4T<T> result = (*this) * NkVec4T<T>(point, T(1));
 					if (result.w == T(0) || result.w == T(1)) {
@@ -1065,25 +1374,23 @@ namespace nkentseu {
 					return result.xyz() / result.w;
 				}
 
-				/// TransformVector : transforme un vecteur directionnel (w=0)
-				/// Ignore la translation, applique uniquement rotation+scale
-				///
-				/// ⚠️ REPAREE LE 2026-09-13. Le corps rendait `(*this) * NkVec4T(v, 0)`,
-				/// donc un NkVec4T, la ou la signature promet un NkVec3T : erreur de type
-				/// franche. Elle a dormi parce que TransformVector est un MODELE -- tant
-				/// que personne ne l'INSTANCIE, le corps n'est pas verifie. Trois sites
-				/// l'avaient contournee sans la corriger, chacun en recopiant sa propre
-				/// version (NkGLTFLoader.cpp:179 « conversion ambigue », Demo3DMannequin.cpp:86
-				/// « NE COMPILE PAS », et la sonde VEHICULE de Demo3D). Le correctif est
-				/// `.xyz()`, comme TransformPoint juste au-dessus. Une INSTANCIATION vit
-				/// desormais dans NkSystemsRevivalTest : sans elle, la panne se reperdrait
-				/// au prochain appelant au lieu de rougir ici.
+				/**
+				 * @brief TransformVector : transforme un vecteur directionnel (w=0)
+				 * Ignore la translation, applique uniquement rotation+scale
+				 * @param vector Vecteur sur lequel porte l'opération
+				 * @return Le vecteur obtenu, par l'opération : transforme un vecteur directionnel
+				 * @note Détail : Docs/reference/fr/NKMath/NkMat.md (section « TransformVector »)
+				 */
 				NkVec3T<T> TransformVector(const NkVec3T<T> &vector) const noexcept {
 					return ((*this) * NkVec4T<T>(vector, T(0))).xyz();
 				}
 
-				/// TransformNormal : transforme une normale via inverse-transposée
-				/// Préserve la perpendicularité après transformations non-uniformes
+				/**
+				 * @brief TransformNormal : transforme une normale via inverse-transposée
+				 * Préserve la perpendicularité après transformations non-uniformes
+				 * @param normal Normale de la surface
+				 * @return Le vecteur obtenu (type NkVec3T<T>)
+				 */
 				NkVec3T<T> TransformNormal(const NkVec3T<T> &normal) const noexcept {
 					NkMat4T normalMatrix = Inverse().Transpose();
 					return NkVec3T<T>(
@@ -1096,29 +1403,46 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Extraction TRS robuste (via quaternion — résistant au gimbal)
 				// -----------------------------------------------------------------
-				/// Extract : décompose la matrice en Translation, Rotation (Euler), Scale
-				/// Algorithme : Shoemake 1994 via quaternion intermédiaire
-				/// Évite le gimbal lock grâce à la détection de singularité
+				/**
+				 * @brief Extract : décompose la matrice en Translation, Rotation (Euler), Scale
+				 * Algorithme : Shoemake 1994 via quaternion intermédiaire
+				 * Évite le gimbal lock grâce à la détection de singularité
+				 * @param outPosition Reçoit la position
+				 * @param outEuler Reçoit la rotation en angles d'Euler
+				 * @param outScale Reçoit l'échelle sur chaque axe
+				 */
 				void Extract(NkVec3T<T> &outPosition, NkEulerAngle &outEuler, NkVec3T<T> &outScale) const noexcept;
 
 				// -----------------------------------------------------------------
 				// Fabriques statiques : matrices de transformation prédéfinies
 				// -----------------------------------------------------------------
-				/// Translation : matrice de translation pure
+				/**
+				 * @brief Translation : matrice de translation pure
+				 * @param position Position dans le monde, en mètres
+				 * @return La matrice obtenue : matrice de translation pure
+				 */
 				static NkMat4T Translation(const NkVec3T<T> &position) noexcept {
 					NkMat4T result(T(1));
 					result.position = NkVec4T<T>(position, T(1));
 					return result;
 				}
 
-				/// Matrice de translation par `position`.
+				/**
+				 * @brief Matrice de translation par `position`.
+				 * @param position Position dans le monde, en mètres
+				 * @return La matrice obtenue : matrice de translation par `position`
+				 */
 				static NkMat4T Translate(const NkVec3T<T> &position) noexcept {
 					NkMat4T result(T(1));
 					result.position = NkVec4T<T>(position, T(1));
 					return result;
 				}
 
-				/// Scaling : matrice de mise à l'échelle diagonale
+				/**
+				 * @brief Scaling : matrice de mise à l'échelle diagonale
+				 * @param scaleFactors Facteurs d'échelle sur X, Y et Z
+				 * @return La matrice obtenue : matrice de mise à l'échelle diagonale
+				 */
 				static NkMat4T Scaling(const NkVec3T<T> &scaleFactors) noexcept {
 					NkMat4T result(T(1));
 					result.mat[0][0] = scaleFactors.x;
@@ -1127,7 +1451,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Scaling : matrice de mise à l'échelle diagonale
+				/**
+				 * @brief Scaling : matrice de mise à l'échelle diagonale
+				 * @param scaleFactors Facteurs d'échelle sur X, Y et Z
+				 * @return La matrice obtenue : matrice de mise à l'échelle diagonale
+				 */
 				static NkMat4T Scale(const NkVec3T<T> &scaleFactors) noexcept {
 					NkMat4T result(T(1));
 					result.mat[0][0] = scaleFactors.x;
@@ -1136,16 +1464,27 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Compose TRS = Translation * Rotation * Scale. `rotation` = un type
-				/// exposant .ToMat4() (typiquement NkQuat). Template pour eviter le cycle
-				/// d'include NkMat <-> NkQuat (resolu au site d'appel). Inverse de DecomposeTRS.
+				/**
+				 * @brief Compose TRS = Translation * Rotation * Scale. `rotation` = un type
+				 * exposant .ToMat4() (typiquement NkQuat). Template pour eviter le cycle
+				 * d'include NkMat <-> NkQuat (resolu au site d'appel). Inverse de DecomposeTRS.
+				 * @param translation Translation
+				 * @param rotation Rotation
+				 * @param scale Échelle
+				 * @return Matrice composée Translation * Rotation * Scale
+				 */
 				template <typename TRot>
 				static NkMat4T TRS(const NkVec3T<T> &translation, const TRot &rotation,
 								   const NkVec3T<T> &scale) noexcept {
 					return Translation(translation) * rotation.ToMat4() * Scale(scale);
 				}
 
-				/// Rotation autour d'un axe arbitraire (formule de Rodrigues)
+				/**
+				 * @brief Rotation autour d'un axe arbitraire (formule de Rodrigues)
+				 * @param axis Axe de rotation
+				 * @param angle Angle concerné
+				 * @return La matrice obtenue : rotation autour d'un axe arbitraire (formule de Rodrigues)
+				 */
 				static NkMat4T Rotation(const NkVec3T<T> &axis, const NkAngle &angle) noexcept {
 					float64 cosine = NkCos(angle.Rad());
 					float64 sine = NkSin(angle.Rad());
@@ -1164,17 +1503,14 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Rotation autour de l'axe X (pitch / tangage)
-				/// Convention column-major + M*v : la matrice standard est
-				///   | 1  0    0    0 |
-				///   | 0  cos  -sin 0 |  <- M[1][1]=cos, M[1][2]=-sin
-				///   | 0  sin  cos  0 |  <- M[2][1]=sin,  M[2][2]=cos
-				///   | 0  0    0    1 |
-				/// En storage column-major : mat[col][row] = M[row][col]. Donc
-				///   mat[1][2] = M[2][1] = +sin
-				///   mat[2][1] = M[1][2] = -sin
-				/// L'ancienne version inversait les deux signes (matrice transposee
-				/// = rotation -angle au lieu de +angle).
+				/**
+				 * @brief Rotation autour de l'axe X (pitch / tangage)
+				 * Convention column-major + M*v : la matrice standard est
+				 *   | 1  0    0    0 |
+				 * @param pitch Angle de tangage
+				 * @return La matrice obtenue (type NkMat4T)
+				 * @note Détail : Docs/reference/fr/NKMath/NkMat.md (section « RotationX »)
+				 */
 				static NkMat4T RotationX(const NkAngle &pitch) noexcept {
 					float64 cosine = NkCos(pitch.Rad());
 					float64 sine = NkSin(pitch.Rad());
@@ -1186,7 +1522,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Rotation autour de l'axe Y (yaw / lacet)
+				/**
+				 * @brief Rotation autour de l'axe Y (yaw / lacet)
+				 * @param yaw Angle de lacet
+				 * @return La matrice obtenue : rotation autour de l'axe Y (yaw / lacet)
+				 */
 				static NkMat4T RotationY(const NkAngle &yaw) noexcept {
 					float64 cosine = NkCos(yaw.Rad());
 					float64 sine = NkSin(yaw.Rad());
@@ -1198,7 +1538,11 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Rotation autour de l'axe Z (roll / roulis)
+				/**
+				 * @brief Rotation autour de l'axe Z (roll / roulis)
+				 * @param roll Angle de roulis
+				 * @return La matrice obtenue : rotation autour de l'axe Z (roll / roulis)
+				 */
 				static NkMat4T RotationZ(const NkAngle &roll) noexcept {
 					float64 cosine = NkCos(roll.Rad());
 					float64 sine = NkSin(roll.Rad());
@@ -1210,12 +1554,24 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Rotation depuis angles d'Euler (ordre ZYX : roll → yaw → pitch)
+				/**
+				 * @brief Rotation depuis angles d'Euler (ordre ZYX : roll → yaw → pitch)
+				 * @param euler Angles d'Euler
+				 * @return La matrice obtenue : rotation depuis angles d'Euler (ordre ZYX
+				 */
 				static NkMat4T Rotation(const NkEulerAngle &euler) noexcept {
 					return RotationZ(euler.roll) * RotationY(euler.yaw) * RotationX(euler.pitch);
 				}
 
-				/// Projection perspective (FOV vertical, aspect ratio, plans near/far)
+				/**
+				 * @brief Projection perspective (FOV vertical, aspect ratio, plans near/far)
+				 * @param fieldOfViewY Champ de vision vertical
+				 * @param aspectRatio Rapport largeur / hauteur
+				 * @param nearPlane Distance du plan proche
+				 * @param farPlane Distance du plan lointain
+				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1] (OpenGL) (défaut : false)
+				 * @return La matrice obtenue : projection perspective (FOV vertical, aspect ratio, plans near/far)
+				 */
 				static NkMat4T Perspective(const NkAngle &fieldOfViewY, T aspectRatio, T nearPlane, T farPlane,
 										   bool depthZeroToOne = false) noexcept {
 					float64 tanHalfFov = NkTan(fieldOfViewY.Rad() * 0.5f);
@@ -1235,7 +1591,15 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Projection orthogonale (largeur × hauteur, plans near/far)
+				/**
+				 * @brief Projection orthogonale (largeur × hauteur, plans near/far)
+				 * @param width Largeur
+				 * @param height Hauteur
+				 * @param nearPlane Distance du plan proche
+				 * @param farPlane Distance du plan lointain
+				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1] (OpenGL) (défaut : false)
+				 * @return La matrice obtenue : projection orthogonale (largeur × hauteur, plans near/far)
+				 */
 				static NkMat4T Orthogonal(T width, T height, T nearPlane, T farPlane,
 										  bool depthZeroToOne = false) noexcept {
 					NkMat4T result(T(1));
@@ -1251,7 +1615,15 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Projection orthogonale avec coins explicits (2D UI, ortho camera)
+				/**
+				 * @brief Projection orthogonale avec coins explicits (2D UI, ortho camera)
+				 * @param bottomLeft Coin bas-gauche
+				 * @param topRight Coin haut-droit
+				 * @param nearPlane Distance du plan proche
+				 * @param farPlane Distance du plan lointain
+				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1] (OpenGL) (défaut : false)
+				 * @return La matrice obtenue : projection orthogonale avec coins explicits (2D UI, ortho camera)
+				 */
 				static NkMat4T Orthogonal(const NkVec2T<T> &bottomLeft, const NkVec2T<T> &topRight, T nearPlane,
 										  T farPlane, bool depthZeroToOne = false) noexcept {
 					NkMat4T result(T(1));
@@ -1271,7 +1643,13 @@ namespace nkentseu {
 					return result;
 				}
 
-				/// Matrice de vue LookAt (convention OpenGL, column-major)
+				/**
+				 * @brief Matrice de vue LookAt (convention OpenGL, column-major)
+				 * @param eyePosition Position de l'oeil (caméra)
+				 * @param targetCenter Point visé
+				 * @param worldUp Direction du haut du monde
+				 * @return La matrice obtenue : matrice de vue LookAt (convention OpenGL, column-major)
+				 */
 				static NkMat4T LookAt(const NkVec3T<T> &eyePosition, const NkVec3T<T> &targetCenter,
 									  const NkVec3T<T> &worldUp) noexcept {
 					// View matrix column-major standard (convention OpenGL).
@@ -1300,7 +1678,11 @@ namespace nkentseu {
 					return viewMatrix;
 				}
 
-				/// Matrice de réflexion par rapport à un plan de normale donnée
+				/**
+				 * @brief Matrice de réflexion par rapport à un plan de normale donnée
+				 * @param planeNormal Normale du plan
+				 * @return La matrice obtenue : matrice de réflexion par rapport à un plan de normale donnée
+				 */
 				static NkMat4T Reflection(const NkVec3T<T> &planeNormal) noexcept {
 					NkVec3T<T> normalizedNormal = planeNormal.Normalized();
 					NkMat4T result(T(1));
@@ -1322,8 +1704,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Conversion Row-Major (pour DirectX / HLSL)
 				// -----------------------------------------------------------------
-				/// ToRowMajor : copie les 16 valeurs en layout row-major dans output
-				/// Utiliser avant upload vers un cbuffer DirectX/HLSL sans transposition
+				/**
+				 * @brief ToRowMajor : copie les 16 valeurs en layout row-major dans output
+				 * Utiliser avant upload vers un cbuffer DirectX/HLSL sans transposition
+				 * @param output Tableau de sortie, rempli par la fonction
+				 */
 				void ToRowMajor(T output[16]) const noexcept {
 					for (int col = 0; col < 4; ++col) {
 						for (int row = 0; row < 4; ++row) {
@@ -1332,8 +1717,11 @@ namespace nkentseu {
 					}
 				}
 
-				/// AsRowMajor : alias sémantique retournant la transposée
-				/// Équivaut à un layout row-major pour le GPU sans modifier this
+				/**
+				 * @brief AsRowMajor : alias sémantique retournant la transposée
+				 * Équivaut à un layout row-major pour le GPU sans modifier this
+				 * @return La matrice obtenue (type NkMat4T)
+				 */
 				NK_FORCE_INLINE NkMat4T AsRowMajor() const noexcept {
 					return Transpose();
 				}
@@ -1341,7 +1729,10 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sérialisation et E/S
 				// -----------------------------------------------------------------
-				/// ToString : conversion en chaîne formatée avec précision .4
+				/**
+				 * @brief ToString : conversion en chaîne formatée avec précision .4
+				 * @return La chaîne obtenue : conversion en chaîne formatée avec précision .4
+				 */
 				NkString ToString() const {
 					return NkFormat("NkMat4T[\n"
 									"  [{0:  .4}, {1:  .4}, {2:  .4}, {3:  .4}]\n"
@@ -1359,7 +1750,11 @@ namespace nkentseu {
 									mat[0][3], mat[1][3], mat[2][3], mat[3][3]);
 				}
 
-				/// Représente l'objet sous forme de texte lisible.
+				/**
+				 * @brief Représente l'objet sous forme de texte lisible.
+				 * @param matrix Matrice sur laquelle porte l'opération
+				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible
+				 */
 				friend NkString ToString(const NkMat4T &matrix) {
 					return matrix.ToString();
 				}
@@ -1493,44 +1888,80 @@ namespace nkentseu {
 		// =================================================================
 		// Note : pas de variants entiers pour les matrices (pas de sens géométrique)
 		// =================================================================
-		/// Alias de `NkMat2T<float32>`.
+		/**
+		 * @brief Alias de `NkMat2T<float32>`.
+		 */
 		using NkMatrix2f = NkMat2T<float32>;
-		/// Alias de `NkMat2T<float64>`.
+		/**
+		 * @brief Alias de `NkMat2T<float64>`.
+		 */
 		using NkMatrix2d = NkMat2T<float64>;
-		/// Alias de `NkMat3T<float32>`.
+		/**
+		 * @brief Alias de `NkMat3T<float32>`.
+		 */
 		using NkMatrix3f = NkMat3T<float32>;
-		/// Alias de `NkMat3T<float64>`.
+		/**
+		 * @brief Alias de `NkMat3T<float64>`.
+		 */
 		using NkMatrix3d = NkMat3T<float64>;
-		/// Alias de `NkMat4T<float32>`.
+		/**
+		 * @brief Alias de `NkMat4T<float32>`.
+		 */
 		using NkMatrix4f = NkMat4T<float32>;
-		/// Alias de `NkMat4T<float64>`.
+		/**
+		 * @brief Alias de `NkMat4T<float64>`.
+		 */
 		using NkMatrix4d = NkMat4T<float64>;
 
-		/// Alias courts pour usage courant
+		/**
+		 * @brief Alias courts pour usage courant
+		 */
 		using NkMat2f = NkMatrix2f;
-		/// Alias de `NkMatrix2d`.
+		/**
+		 * @brief Alias de `NkMatrix2d`.
+		 */
 		using NkMat2d = NkMatrix2d;
-		/// Alias de `NkMatrix3f`.
+		/**
+		 * @brief Alias de `NkMatrix3f`.
+		 */
 		using NkMat3f = NkMatrix3f;
-		/// Alias de `NkMatrix3d`.
+		/**
+		 * @brief Alias de `NkMatrix3d`.
+		 */
 		using NkMat3d = NkMatrix3d;
-		/// Alias de `NkMatrix4f`.
+		/**
+		 * @brief Alias de `NkMatrix4f`.
+		 */
 		using NkMat4f = NkMatrix4f;
-		/// Alias de `NkMatrix4d`.
+		/**
+		 * @brief Alias de `NkMatrix4d`.
+		 */
 		using NkMat4d = NkMatrix4d;
 
-		/// Alias legacy pour compatibilité avec ancien codebase
+		/**
+		 * @brief Alias legacy pour compatibilité avec ancien codebase
+		 */
 		using NkMatrix2 = NkMatrix2f;
-		/// Alias de `NkMatrix3f`.
+		/**
+		 * @brief Alias de `NkMatrix3f`.
+		 */
 		using NkMatrix3 = NkMatrix3f;
-		/// Alias de `NkMatrix4f`.
+		/**
+		 * @brief Alias de `NkMatrix4f`.
+		 */
 		using NkMatrix4 = NkMatrix4f;
-		/// Ancien alias français, doublon de NkMatrix4 (aucun appelant) : gardé en commentaire.
-		/// using NkMatrice4 = NkMatrix4f;
+		/**
+		 * @brief Ancien alias français, doublon de NkMatrix4 (aucun appelant) : gardé en commentaire.
+		 * using NkMatrice4 = NkMatrix4f;
+		 */
 		using NkMat2 = NkMatrix2f;
-		/// Alias de `NkMatrix3f`.
+		/**
+		 * @brief Alias de `NkMatrix3f`.
+		 */
 		using NkMat3 = NkMatrix3f;
-		/// Alias de `NkMatrix4f`.
+		/**
+		 * @brief Alias de `NkMatrix4f`.
+		 */
 		using NkMat4 = NkMatrix4f;
 
 	} // namespace math
@@ -1541,19 +1972,34 @@ namespace nkentseu {
 	// Permet d'utiliser NkMat2T/3T/4T avec NkFormat() et les utilitaires d'E/S
 	// du projet, avec support des options de formatage via NkFormatProps.
 	// =====================================================================
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param matrix Matrice sur laquelle porte l'opération
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkMat2T<T> &matrix, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(matrix.ToString()), false);
 	}
 
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param matrix Matrice sur laquelle porte l'opération
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkMat3T<T> &matrix, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(matrix.ToString()), false);
 	}
 
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param matrix Matrice sur laquelle porte l'opération
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkMat4T<T> &matrix, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(matrix.ToString()), false);

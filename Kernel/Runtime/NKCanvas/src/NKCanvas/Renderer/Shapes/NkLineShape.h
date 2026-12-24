@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkLineShape.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Un segment épais dessiné comme un quadrilatère.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkLineShape.h — Segment de droite epais represente comme un quad (style SFML)
 //
@@ -28,6 +34,13 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Un segment épais dessiné comme un quadrilatère : les deux extrémités A et B, décalées de la moitié de
+		 *        l'épaisseur le long de la normale au segment, donnent les 4 coins. Le remplissage, le contour, la
+		 *        texture et la transformation viennent de NkShape. Si A et B sont confondus, les 4 coins valent A et
+		 *        rien ne se voit.
+		 * @ingroup CanvasModule
+		 */
 		class NkLineShape : public NkShape {
 			public:
 				NkLineShape() noexcept = default;
@@ -37,35 +50,64 @@ namespace nkentseu {
 					Recompute();
 				}
 
+				/**
+				 * @brief Déplace l'extrémité A et recalcule les coins.
+				 * @param a La nouvelle extrémité A, en coordonnées locales.
+				 */
 				void SetA(NkVec2f a) noexcept {
 					mA = a;
 					Recompute();
 				}
 
+				/**
+				 * @brief Déplace l'extrémité B et recalcule les coins.
+				 * @param b La nouvelle extrémité B, en coordonnées locales.
+				 */
 				void SetB(NkVec2f b) noexcept {
 					mB = b;
 					Recompute();
 				}
 
+				/**
+				 * @brief Pose les deux extrémités à la fois et recalcule les coins une seule fois.
+				 * @param a La nouvelle extrémité A, en coordonnées locales.
+				 * @param b La nouvelle extrémité B, en coordonnées locales.
+				 */
 				void SetEndpoints(NkVec2f a, NkVec2f b) noexcept {
 					mA = a;
 					mB = b;
 					Recompute();
 				}
 
+				/**
+				 * @brief Change l'épaisseur du trait et recalcule les coins.
+				 * @param t L'épaisseur, en unités locales (mesurée en travers du segment) ; elle n'est pas bornée.
+				 */
 				void SetThickness(float32 t) noexcept {
 					mThickness = t;
 					Recompute();
 				}
 
+				/**
+				 * @brief L'extrémité A.
+				 * @return L'extrémité A, en coordonnées locales.
+				 */
 				NkVec2f GetA() const noexcept {
 					return mA;
 				}
 
+				/**
+				 * @brief L'extrémité B.
+				 * @return L'extrémité B, en coordonnées locales.
+				 */
 				NkVec2f GetB() const noexcept {
 					return mB;
 				}
 
+				/**
+				 * @brief L'épaisseur du trait.
+				 * @return L'épaisseur, en unités locales (1 par défaut).
+				 */
 				float32 GetThickness() const noexcept {
 					return mThickness;
 				}

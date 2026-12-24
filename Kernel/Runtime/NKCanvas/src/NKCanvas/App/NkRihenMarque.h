@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkRihenMarque.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le symbole de Rihen, embarqué en texte SVG.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRihenMarque.h — le symbole Rihen, EMBARQUE
 //
@@ -43,12 +49,15 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Le symbole Rihen, en SVG, tel quel.
-		///
-		/// ⚠️ Chaine BRUTE (`R"NKSVG(...)NKSVG"`) : le SVG contient des
-		/// guillemets doubles a chaque attribut. Les echapper un par un serait
-		/// une occasion d'en oublier un — et un SVG casse ne se voit qu'a
-		/// l'execution, sous la forme d'un logo absent.
+		/**
+		 * @brief Le symbole Rihen, en SVG, tel quel.
+		 *
+		 * ⚠️ Chaine BRUTE (`R"NKSVG(...)NKSVG"`) : le SVG contient des
+		 * guillemets doubles a chaque attribut. Les echapper un par un serait
+		 * une occasion d'en oublier un — et un SVG casse ne se voit qu'a
+		 * l'execution, sous la forme d'un logo absent.
+		 * @return Le texte SVG du symbole, chaîne statique.
+		 */
 		inline const char *NkRihenMarqueSVG() noexcept {
 			return R"NKSVG(<svg xmlns="http://www.w3.org/2000/svg" viewBox="370 305 390 390" width="390" height="390">
   <path fill="#0A555F" d="M395.87,435.93c14.12-58.15,91.99-114.9,166.64-115.44,71.45-.52,153.06,56.41,166.67,115.55l-333.31-.1h0Z"/>
@@ -56,23 +65,29 @@ namespace nkentseu {
 </svg>)NKSVG";
 		}
 
-		/// La taille de rasterisation.
-		///
-		/// 256 px : assez pour un ecran dense sans peser. Le symbole est carre,
-		/// donc une seule dimension suffit — et la supposer carree ailleurs
-		/// serait une hypothese de plus a tenir.
+		/**
+		 * @brief La taille de rasterisation.
+		 *
+		 * 256 px : assez pour un ecran dense sans peser. Le symbole est carre,
+		 * donc une seule dimension suffit — et la supposer carree ailleurs
+		 * serait une hypothese de plus a tenir.
+		 * @return 256 (pixels de côté).
+		 */
 		inline int32 NkRihenMarqueTaille() noexcept {
 			return 256;
 		}
 
-		/// L'identifiant de texture reserve au symbole.
-		///
-		/// ⚠️ IL DOIT ETRE DISTINCT DE CEUX DES POLICES. `NkCanvasGuiApp` pose
-		/// `0x4E4B4654` et les deux suivants pour ses trois polices ; celui-ci
-		/// est pris volontairement loin de cette plage. Deux ressources qui
-		/// partagent un identifiant ne provoquent aucune erreur : la seconde
-		/// ECRASE la premiere, et le symptome est un texte qui devient une
-		/// image, ou l'inverse.
+		/**
+		 * @brief L'identifiant de texture reserve au symbole.
+		 *
+		 * ⚠️ IL DOIT ETRE DISTINCT DE CEUX DES POLICES. `NkCanvasGuiApp` pose
+		 * `0x4E4B4654` et les deux suivants pour ses trois polices ; celui-ci
+		 * est pris volontairement loin de cette plage. Deux ressources qui
+		 * partagent un identifiant ne provoquent aucune erreur : la seconde
+		 * ECRASE la premiere, et le symptome est un texte qui devient une
+		 * image, ou l'inverse.
+		 * @return 0x4E4B524D ('NKRM').
+		 */
 		inline uint32 NkRihenMarqueTexId() noexcept {
 			return 0x4E4B524Du; // 'NKRM'
 		}

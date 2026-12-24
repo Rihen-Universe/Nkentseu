@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkFont.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les polices de caractères du rendu 2D et leurs pages d'atlas de glyphes.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkFont.h — TrueType / OpenType font rasterization via FreeType 2
 // Similar to sf::Font — loads a font, rasterizes glyphs, packs into a texture atlas.
@@ -21,6 +27,10 @@ namespace nkentseu {
 	// renderer::NkFont ci-dessous est un WRAPPER GPU autour de ces types CPU.
 	struct NkFontAtlas;
 	struct NkFont;
+	/**
+	 * @brief L'identifiant d'une police embarquée du module NKFont, déclaré ici sans ses valeurs (elles sont dans
+	 *        NKFont/Embedded).
+	 */
 	enum class NkEmbeddedFontId : unsigned int; // NKFont/Embedded (nkft_uint32)
 
 	namespace renderer {
@@ -28,6 +38,12 @@ namespace nkentseu {
 		class NkIRenderer2D;
 
 		// ── Per-glyph metrics ────────────────────────────────────────────────────
+		/**
+		 * @brief Les mesures d'un glyphe à une taille : son rectangle dans l'atlas (pixels), son rectangle local par
+		 *        rapport au curseur (décalage et taille), son avance horizontale, et valid (faux si le glyphe n'a pas
+		 *        été trouvé).
+		 * @ingroup CanvasModule
+		 */
 		struct NkGlyph {
 				NkRect2i textureRect;  // Sub-rect in the atlas texture (pixels)
 				NkRect2f bounds;	   // Local bounding box (bearing + size, in units)
@@ -36,6 +52,11 @@ namespace nkentseu {
 		};
 
 		// ── Font rendering style flags ───────────────────────────────────────────
+		/**
+		 * @brief Les styles de texte, combinables avec l'opérateur | et testés par HasStyle : normal, gras, italique,
+		 *        souligné, barré.
+		 * @ingroup CanvasModule
+		 */
 		enum class NkTextStyle : uint32 {
 			NK_REGULAR = 0,
 			NK_BOLD = 1 << 0,
@@ -44,10 +65,22 @@ namespace nkentseu {
 			NK_STRIKE_THROUGH = 1 << 3,
 		};
 
+		/**
+		 * @brief Combine deux ensembles de styles (OU bit à bit).
+		 * @param a Le premier ensemble.
+		 * @param b Le second ensemble.
+		 * @return L'union des deux ensembles.
+		 */
 		inline NkTextStyle operator|(NkTextStyle a, NkTextStyle b) {
 			return static_cast<NkTextStyle>(uint32(a) | uint32(b));
 		}
 
+		/**
+		 * @brief Dit si un ensemble de styles contient au moins un des styles d'un autre.
+		 * @param s L'ensemble à tester.
+		 * @param f Le ou les styles cherchés.
+		 * @return Vrai si s et f ont au moins un bit commun.
+		 */
 		inline bool HasStyle(NkTextStyle s, NkTextStyle f) {
 			return (uint32(s) & uint32(f)) != 0;
 		}
@@ -63,6 +96,12 @@ namespace nkentseu {
 		//
 		// API conservée pour NkText (SFML-like). GetGlyph(cp, charSize, bold).
 		// =========================================================================
+		/**
+		 * @brief La police rastérisée de NKCanvas (comme sf::Font) : elle garde les données de la police (fichier,
+		 *        mémoire ou police embarquée de NKFont) et crée à la demande une page par taille de caractère, un atlas
+		 *        rastérisé par le module NKFont et sa texture GPU. Le gras demandé est ignoré et le crénage vaut 0.
+		 * @ingroup CanvasModule
+		 */
 		class NkFont {
 			public:
 				NkFont() = default;
@@ -75,33 +114,98 @@ namespace nkentseu {
 				NkFont &operator=(const NkFont &) = delete;
 
 				NkFont(NkFont &&other) noexcept;
+				/**
+				 * @brief Prend les données et les pages d'une autre police, qui reste vide.
+				 * @param other La police dont on prend le contenu.
+				 * @return Cette police.
+				 */
 				NkFont &operator=(NkFont &&other) noexcept;
 
 				// ── Load (le renderer sert à créer les textures atlas GPU) ──────────
+				/**
+				 * @brief Charge une police depuis un fichier (TTF, OTF) : le fichier est lu en mémoire, puis comme
+				 *        LoadFromMemory.
+				 * @param renderer Le moteur 2D qui créera les textures des atlas ; il doit vivre aussi longtemps que la
+				 *                 police.
+				 * @param path Le chemin du fichier.
+				 * @return Vrai si le fichier est lu et non vide ; faux pour un chemin nul ou un fichier vide ou absent.
+				 *         La police n'est vraiment analysée qu'à la création de la première page.
+				 */
 				bool LoadFromFile(NkIRenderer2D &renderer, const char *path);
+				/**
+				 * @brief Charge une police depuis la mémoire : les octets sont copiés, les pages viennent plus tard, à
+				 *        la première taille demandée.
+				 * @param renderer Le moteur 2D qui créera les textures des atlas ; il doit vivre aussi longtemps que la
+				 *                 police.
+				 * @param data Les octets de la police (TTF, OTF).
+				 * @param sizeBytes Le nombre d'octets.
+				 * @return Vrai si les octets sont copiés ; faux pour des données nulles ou une taille nulle. Les octets
+				 *         ne sont pas vérifiés ici.
+				 */
 				bool LoadFromMemory(NkIRenderer2D &renderer, const void *data, usize sizeBytes);
 				// Police EMBARQUÉE du module NKFont (aucun fichier sur disque) —
 				// passe par NkFontEmbedded::AddToAtlas, qui applique la config
 				// optimale (profil détecté, oversampling, hinting) : le rendu le
 				// plus net, à préférer pour l'UI (demande Rihen, NkRef 2026-08-11).
+				/**
+				 * @brief Charge une police embarquée du module NKFont, sans fichier, avec les réglages optimaux de
+				 *        NkFontEmbedded::AddToAtlas ; à préférer pour l'interface.
+				 * @param renderer Le moteur 2D qui créera les textures des atlas.
+				 * @param id L'identifiant de la police embarquée.
+				 * @return Vrai si la police est disponible dans cette construction.
+				 */
 				bool LoadEmbedded(NkIRenderer2D &renderer, NkEmbeddedFontId id);
 
 				// ── Glyph access ────────────────────────────────────────────────────
 				// bold ignoré (le module ne fait pas de faux-gras ; charger une
 				// fonte bold dédiée si nécessaire).
+				/**
+				 * @brief Les mesures d'un glyphe à une taille ; la page de cette taille est créée au premier appel.
+				 * @param codepoint Le point de code Unicode.
+				 * @param characterSize La taille de caractère, en pixels.
+				 * @param bold Ignoré (pas de faux gras ; charger une police grasse si besoin).
+				 * @return Une référence vers un glyphe interne, réécrit à chaque appel : la copier avant l'appel
+				 *         suivant. valid est faux si la page ou le glyphe manque.
+				 */
 				const NkGlyph &GetGlyph(uint32 codepoint, uint32 characterSize, bool bold = false) const;
 
 				// Le module NKFont n'expose pas le kerning par paire -> 0.
+				/**
+				 * @brief Le crénage entre deux caractères ; le module NKFont ne le donne pas.
+				 * @param first Le premier point de code.
+				 * @param second Le second point de code.
+				 * @param characterSize La taille de caractère.
+				 * @return Toujours 0.
+				 */
 				float32 GetKerning(uint32 first, uint32 second, uint32 characterSize) const;
 
+				/**
+				 * @brief La hauteur de ligne à une taille.
+				 * @param characterSize La taille de caractère, en pixels.
+				 * @return L'avance de ligne de la police à cette taille ; à défaut, characterSize x 1,2.
+				 */
 				float32 GetLineHeight(uint32 characterSize) const;
 
+				/**
+				 * @brief La texture de l'atlas d'une taille ; la page est créée au premier appel.
+				 * @param characterSize La taille de caractère, en pixels.
+				 * @return La texture, gardée par la police ; nullptr si la page n'a pu être créée.
+				 */
 				const NkTexture *GetAtlasTexture(uint32 characterSize) const;
 
+				/**
+				 * @brief Dit si une police est chargée.
+				 * @return Vrai si des données de police sont gardées ou si une police embarquée est choisie.
+				 */
 				bool IsValid() const {
 					return mUseEmbedded || !mFontData.Empty();
 				}
 
+				/**
+				 * @brief Libère les pages (atlas et textures) et les données de la police, et oublie le moteur. Appelé
+				 *        aussi par le destructeur et avant chaque chargement. Défaut : le mode « police embarquée »
+				 *        n'est pas remis à faux, IsValid reste donc vrai après Destroy d'une police embarquée.
+				 */
 				void Destroy();
 
 			private:

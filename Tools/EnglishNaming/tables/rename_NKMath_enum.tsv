@@ -1,0 +1,16 @@
+module	kind	old_name	new_name	scope	note
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_CHAR	NK_PrimitiveType_Char		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_SIGNED_CHAR	NK_PrimitiveType_Signed_Char		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_UNSIGNED_CHAR	NK_PrimitiveType_Unsigned_Char		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_SHORT	NK_PrimitiveType_Short		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_UNSIGNED_SHORT	NK_PrimitiveType_Unsigned_Short		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_INT	NK_PrimitiveType_Int		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_UNSIGNED_INT	NK_PrimitiveType_Unsigned_Int		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_LONG	NK_PrimitiveType_Long		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_UNSIGNED_LONG	NK_PrimitiveType_Unsigned_Long		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_LONG_LONG	NK_PrimitiveType_Long_Long		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_UNSIGNED_LONG_LONG	NK_PrimitiveType_Unsigned_Long_Long		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_FLOAT	NK_PrimitiveType_Float		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_DOUBLE	NK_PrimitiveType_Double		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_LONG_DOUBLE	NK_PrimitiveType_Long_Double		
+NKMath	enumerator	nkentseu::math::NkPrimitiveType::NK_BOOL	NK_PrimitiveType_Bool		

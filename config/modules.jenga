@@ -130,7 +130,7 @@ _REGISTRY: dict = {
     # (10/12/2026, vfx-4) NKVFXCore : le NOYAU SANS HOTE des effets (lumiere emise, distorsion, ruban), NKMath seul,
     # rien de graphique. Unkeny (2D, NKCanvas) et NKVFX (3D, NKRenderer) le tirent tous deux. Decision de Rodolf du
     # 10/12 vers 23:27 : il entre dans NKVFX maintenant (PV3DE reconstruit et eprouve avant le samedi 12/12 04:00).
-    # NKVFX l'honore par NKVFX/NkVfxLumieresEmises.cpp. Banc du graphe : Kernel/Runtime/NKVFXCore/tests/graphe_sans_cycle.py.
+    # NKVFX l'honore par NKVFX/NkVfxLumieresEmises.cpp. Banc du graphe : Kernel/Runtime/NKVFXCore/tests/no_cycle_graph.py.
     "NKVFXCore"      : _m("NKENTSEU_VFXCORE",      ["NKPlatform", "NKCore", "NKMath"]),
     "NKVFX"          : _m("NKENTSEU_VFX",          ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKTime", "NKRenderer", "NKVFXCore"]),
     # (23/12/2026, nkplan-1) NKPlan : le coeur des plans parametriques (format .nkplan, murs deduits, surfaces nettes,

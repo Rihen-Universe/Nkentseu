@@ -19,7 +19,7 @@
 
 #include "NKVFX/NkVfxEffet.h"
 #include "NKVFXCore/NkVfxFormat.h"
-#include "NKVFXCore/NkVfxProducteur.h"
+#include "NKVFXCore/NkVfxProducer.h"
 #include "NKMemory/NkAllocator.h"
 
 using namespace nkentseu;
@@ -67,30 +67,30 @@ namespace {
 
 	/// Le producteur TÉMOIN : même texte, mêmes pas, sans rien de NKVFX.
 	struct Temoin {
-			vfx::NkVfxSysteme s;
-			vfx::NkVfxParticule reservoir[1024];
-			vfx::NkVfxProducteur p;
+			vfx::NkVfxSystem s;
+			vfx::NkVfxParticle reservoir[1024];
+			vfx::NkVfxProducer p;
 			bool Lancer() {
-				if (!vfx::NkVfxLireTexte(kFeu, static_cast<uint32>(sizeof(kFeu) - 1u), s))
+				if (!vfx::NkVfxReadText(kFeu, static_cast<uint32>(sizeof(kFeu) - 1u), s))
 					return false;
-				p.Commencer(s, reservoir, 1024u);
+				p.Start(s, reservoir, 1024u);
 				for (uint32 k = 0; k < kPas; ++k)
-					(void)p.Avancer(1.f / 60.f);
+					(void)p.Advance(1.f / 60.f);
 				return true;
 			}
 	};
 
 	/// Vrai si chaque enregistrement est la particule témoin dans le plan (ax, ay) autour de (2, 3, 4).
 	bool DansLePlan(const renderer::NkParticleInstance *r, uint32 n, const Temoin &t, math::NkVec3f ax, math::NkVec3f ay) {
-		if (n != t.p.Nb())
+		if (n != t.p.Count())
 			return false;
-		const vfx::NkVfxParticule *q = t.p.Particules();
+		const vfx::NkVfxParticle *q = t.p.Particles();
 		for (uint32 i = 0; i < n; ++i) {
 			const float32 x = 2.f + ax.x * q[i].x + ay.x * q[i].y, y = 3.f + ax.y * q[i].x + ay.y * q[i].y,
 						  z = 4.f + ax.z * q[i].x + ay.z * q[i].y;
 			if (AbsF(r[i].pos.x - x) > 1e-6f || AbsF(r[i].pos.y - y) > 1e-6f || AbsF(r[i].pos.z - z) > 1e-6f)
 				return false;
-			if (r[i].size != q[i].taille || r[i].rotation != q[i].angle)
+			if (r[i].size != q[i].size || r[i].rotation != q[i].angle)
 				return false;
 		}
 		return true;
@@ -119,10 +119,10 @@ TEST_CASE(NKVFXEffet, E2_LaCouleur) {
 	ASSERT_TRUE_MSG(s != nullptr && gTemoin.Lancer(), "le feu et le témoin se lisent");
 	uint32 n = 0u;
 	const renderer::NkParticleInstance *r = vfx::NkVfxInstancesEffet(s, n);
-	ASSERT_TRUE_MSG(n == gTemoin.p.Nb() && n > 0u, "même nombre de particules");
+	ASSERT_TRUE_MSG(n == gTemoin.p.Count() && n > 0u, "même nombre de particules");
 	bool ok = true;
 	for (uint32 i = 0; i < n; ++i) {
-		const uint32 c = gTemoin.p.Particules()[i].couleur;
+		const uint32 c = gTemoin.p.Particles()[i].color;
 		ok = ok && (r[i].color & 0xFFu) == (c >> 24) && (r[i].color >> 24) == (c & 0xFFu);
 	}
 	ASSERT_TRUE_MSG(ok, "rouge dans l'octet bas, alpha dans l'octet haut");

@@ -17,7 +17,7 @@ NKVFX les **regroupe** : c'est le premier usage de NKVFXCore par NKVFX.
 `NkVfxLumieresDesBraises` reçoit des braises (`NkVfxEmission3D` : position, y vers le haut, et énergie, c'est-à-dire
 couleur linéaire × intensité × alpha) et une taille de cellule.
 
-1. Le plan horizontal (x, z) de la scène devient le plan (x, y) du noyau sans hôte : `vfx::NkVfxRegrouperEmissions`,
+1. Le plan horizontal (x, z) de la scène devient le plan (x, y) du noyau sans hôte : `vfx::NkVfxGroupEmissions`,
    le même calcul que le dessin léger 2D, regroupe les braises par cellules carrées de `cellule`.
 2. Chaque groupe devient **une** lumière ponctuelle (`NkVfxLumiere3D`), au barycentre de l'énergie de ses braises sur
    le plan, avec la somme de leur énergie et leur nombre (`nb`, fusions comprises).

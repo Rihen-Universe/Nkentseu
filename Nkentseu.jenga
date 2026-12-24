@@ -504,7 +504,7 @@ with workspace("Nkentseu", location="."):
         pass
     # (10/12/2026, vfx-4) NKVFXCore (PUBLIC) : le noyau sans hote des effets (lumiere emise, distorsion, ruban), NKMath
     # seul. Unkeny (2D) et NKVFX (3D) le tirent ; inclus AVANT Unkeny, son premier client. Banc : NKVFXCore_Tests (N1-N7)
-    # et Kernel/Runtime/NKVFXCore/tests/graphe_sans_cycle.py (G1-G5).
+    # et Kernel/Runtime/NKVFXCore/tests/no_cycle_graph.py (G1-G5).
     with include("Kernel/Runtime/NKVFXCore/NKVFXCore.jenga"):
         pass
     # Unkeny — moteur de jeu 2D sur NKCanvas. Il COMPOSE NKECS, NKCollision

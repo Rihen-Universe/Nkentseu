@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderTextureBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La table de rappels par laquelle NkRenderTexture agit sur le backend actif.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRenderTextureBackend.h — Dispatch GPU pour NkRenderTexture (cross-API)
 //
@@ -24,6 +30,11 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief La table de rappels par laquelle NkRenderTexture crée, détruit, lie et lit ses cibles hors écran sur
+		 *        le backend actif. Un identifiant 0 rendu par Create veut dire « échec ».
+		 * @ingroup CanvasModule
+		 */
 		struct NkRenderTextureBackend {
 				uint32 (*Create)(uint32 width, uint32 height) = nullptr;
 				void (*Destroy)(uint32 handle) = nullptr;
@@ -32,13 +43,21 @@ namespace nkentseu {
 				uint32 (*GetColorTextureGPUId)(uint32 handle) = nullptr;
 		};
 
-		/// Enregistre la table de dispatch active pour les render textures.
-		/// Appele par chaque backend renderer en fin d'Initialize.
+		/**
+		 * @brief Enregistre la table de dispatch active pour les render textures.
+		 * Appele par chaque backend renderer en fin d'Initialize.
+		 * @param backend La table du backend ; elle remplace la précédente.
+		 */
 		void NkRenderTextureSetBackend(const NkRenderTextureBackend &backend);
 
-		/// Helper stub pour les renderers sans support FBO encore implemente
-		/// (Software/Vulkan/DX11/DX12 au 2026-05-30). Create retourne 0 ;
-		/// NkRenderTexture::Create renverra false.
+		/**
+		 * @brief Helper stub pour les renderers sans support FBO encore implemente
+		 * (Software/Vulkan/DX11/DX12 au 2026-05-30). Create retourne 0 ;
+		 * NkRenderTexture::Create renverra false.
+		 * @param backendName Nom du backend, réservé à un journal futur (ignoré aujourd'hui). Seul Metal installe
+		 *                    encore ce stub : OpenGL, Vulkan, DirectX 11 et 12 et le logiciel enregistrent leur propre
+		 *                    table.
+		 */
 		void NkRenderTextureInstallUnsupportedBackend(const char *backendName);
 
 	} // namespace renderer

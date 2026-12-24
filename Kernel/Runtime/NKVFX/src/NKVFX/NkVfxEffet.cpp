@@ -8,7 +8,7 @@
 #include "NKMemory/NkAllocator.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKVFXCore/NkVfxFormat.h"
-#include "NKVFXCore/NkVfxProducteur.h"
+#include "NKVFXCore/NkVfxProducer.h"
 
 namespace nkentseu {
 	namespace vfx {
@@ -47,27 +47,27 @@ namespace nkentseu {
 			/// l'émetteur par NkVFXSystem.
 			class NkVfxStockageEffet final : public renderer::NkIParticleStore {
 				public:
-					NkVfxSysteme systeme;
+					NkVfxSystem systeme;
 					NkVfxPlan plan;
-					NkVector<NkVfxParticule> reservoir;
+					NkVector<NkVfxParticle> reservoir;
 					NkVector<renderer::NkParticleInstance> instances; ///< bâtis à chaque pas, même sans device (bancs)
-					NkVfxProducteur producteur;
+					NkVfxProducer producteur;
 					uint32 pasFaits = 0u;
 					bool demarre = false;
 
 					bool Demarrer(NkIDevice *device) noexcept {
 						mDevice = device;
-						mCapacite = systeme.plafond > 0u ? systeme.plafond : 1u;
+						mCapacite = systeme.cap > 0u ? systeme.cap : 1u;
 						// (24/12/2026, nogee-materiaux-2) un émetteur à forme « trait » : jusqu'à kSpritesParTrait instances
 						// par particule (voir Pas) ; le tampon d'instances est agrandi d'autant, jamais dépassé.
 						bool trait = false;
-						for (uint32 e = 0; e < systeme.nbEmetteurs; ++e)
-							trait = trait || systeme.emetteurs[e].forme == NkVfxForme::NK_TRAIT;
+						for (uint32 e = 0; e < systeme.emitterCount; ++e)
+							trait = trait || systeme.emitters[e].shape == NkVfxShape::NK_VfxShape_Streak;
 						mInstancesMax = mCapacite * (trait ? kSpritesParTrait : 1u);
 						reservoir.Resize(mCapacite);
 						instances.Clear();
 						instances.Reserve(mInstancesMax);
-						producteur.Commencer(systeme, reservoir.Data(), mCapacite);
+						producteur.Start(systeme, reservoir.Data(), mCapacite);
 						pasFaits = 0u;
 						mVivantes = 0u;
 						demarre = true;
@@ -81,25 +81,25 @@ namespace nkentseu {
 					uint32 Pas(float32 dt, const math::NkVec3f &o) noexcept {
 						if (!demarre)
 							(void)Demarrer(nullptr);
-						pasFaits += producteur.Avancer(dt);
+						pasFaits += producteur.Advance(dt);
 						const bool echange = MutationDemandee("vfx-effet-plan");
 						const math::NkVec3f ax = echange ? plan.axeY : plan.axeX;
 						const math::NkVec3f ay = echange ? plan.axeX : plan.axeY;
-						const NkVfxParticule *p = producteur.Particules();
-						const uint32 n = producteur.Nb();
+						const NkVfxParticle *p = producteur.Particles();
+						const uint32 n = producteur.Count();
 						const bool point = MutationDemandee("vfx-trait-point");
 						instances.Clear();
 						for (uint32 i = 0; i < n; ++i) {
 							renderer::NkParticleInstance r;
-							r.size = p[i].taille;
-							r.color = VersInstance(p[i].couleur);
+							r.size = p[i].size;
+							r.color = VersInstance(p[i].color);
 							r.rotation = p[i].angle;
 							// La chaîne d'un trait (k = 1 : le point d'avant) : de la queue pos - (vx, vy)/30 à la tête pos,
 							// k sprites, le plus petit k qui les espace d'au plus une taille, borné à kSpritesParTrait et
 							// à la place qui reste dans le tampon (une particule de plus garde au moins sa tête).
-							const uint8 em = p[i].emetteur;
-							const bool trait = !point && em < systeme.nbEmetteurs &&
-											   systeme.emetteurs[em].forme == NkVfxForme::NK_TRAIT;
+							const uint8 em = p[i].emitter;
+							const bool trait = !point && em < systeme.emitterCount &&
+											   systeme.emitters[em].shape == NkVfxShape::NK_VfxShape_Streak;
 							const float32 dx = p[i].vx / 30.f, dy = p[i].vy / 30.f;
 							uint32 k = 1u;
 							if (trait && r.size > 0.f) {
@@ -187,19 +187,19 @@ namespace nkentseu {
 		renderer::NkIParticleStore *NkVfxCreerStockageEffet(const char *texte, uint32 taille, const NkVfxPlan &plan,
 															 NkVfxEffetInfo *info) noexcept {
 			NkVfxEffetInfo lu;
-			NkVfxSysteme s;
-			NkVfxErreurFormat erreur;
-			if (texte == nullptr || taille == 0u || !NkVfxLireTexte(texte, taille, s, &erreur)) {
-				lu.ligneErreur = erreur.ligne;
-				lu.raison = erreur.raison != nullptr ? erreur.raison : "texte vide";
+			NkVfxSystem s;
+			NkVfxFormatError erreur;
+			if (texte == nullptr || taille == 0u || !NkVfxReadText(texte, taille, s, &erreur)) {
+				lu.ligneErreur = erreur.line;
+				lu.raison = erreur.reason != nullptr ? erreur.reason : "texte vide";
 				if (info != nullptr)
 					*info = lu;
 				return nullptr;
 			}
-			lu.plafond = s.plafond;
-			lu.emetteurs = s.nbEmetteurs;
-			for (uint32 e = 0; e < s.nbEmetteurs; ++e)
-				lu.additif = lu.additif || s.emetteurs[e].additif;
+			lu.plafond = s.cap;
+			lu.emetteurs = s.emitterCount;
+			for (uint32 e = 0; e < s.emitterCount; ++e)
+				lu.additif = lu.additif || s.emitters[e].additive;
 			if (info != nullptr)
 				*info = lu;
 			NkVfxStockageEffet *st = memory::NkGetDefaultAllocator().New<NkVfxStockageEffet>();

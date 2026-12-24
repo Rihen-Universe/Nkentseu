@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkDXContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les contextes graphiques Direct3D 11 et Direct3D 12 (Windows seulement).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkDXContext.h — Déclarations DX11 et DX12
 // =============================================================================
@@ -14,6 +20,12 @@ namespace nkentseu {
 	// =========================================================================
 	// DX11
 	// =========================================================================
+	/**
+	 * @brief Le contexte DirectX 11 de NKCanvas (Windows seulement) : périphérique, contexte immédiat et chaîne
+	 *        d'échange de la fenêtre, cibles de rendu, redimensionnement, synchronisation verticale, changement du
+	 *        nombre d'échantillons et reprise après perte du périphérique.
+	 * @ingroup CanvasModule
+	 */
 	class NkDX11Context final : public NkIGraphicsContext {
 		public:
 			NkDX11Context() = default;
@@ -35,10 +47,18 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
+			/**
+			 * @brief Le périphérique DirectX 11.1.
+			 * @return L'ID3D11Device1, ou nullptr avant l'initialisation ; la référence reste au contexte.
+			 */
 			ID3D11Device1 *GetDevice() {
 				return mData.device.Get();
 			}
 
+			/**
+			 * @brief Le contexte immédiat DirectX 11.1.
+			 * @return L'ID3D11DeviceContext1, ou nullptr avant l'initialisation ; la référence reste au contexte.
+			 */
 			ID3D11DeviceContext1 *GetContext() {
 				return mData.context.Get();
 			}
@@ -58,6 +78,13 @@ namespace nkentseu {
 	// =========================================================================
 	// DX12
 	// =========================================================================
+	/**
+	 * @brief Le contexte DirectX 12 de NKCanvas (Windows seulement) : périphérique, files de commandes, chaîne
+	 *        d'échange, tas de descripteurs, cibles de rendu et tampon de profondeur, un allocateur de commandes par
+	 *        trame, une liste de commandes et une barrière (fence) pour attendre le GPU ; rappels de recréation de la
+	 *        chaîne, messages de débogage du GPU renvoyés vers NkLogger, et capture de la dernière image.
+	 * @ingroup CanvasModule
+	 */
 	class NkDX12Context final : public NkIGraphicsContext {
 		public:
 			NkDX12Context() = default;
@@ -78,31 +105,70 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
+			/**
+			 * @brief Le périphérique DirectX 12.
+			 * @return L'ID3D12Device5, ou nullptr avant l'initialisation ; la référence reste au contexte.
+			 */
 			ID3D12Device5 *GetDevice() {
 				return mData.device.Get();
 			}
 
+			/**
+			 * @brief La file de commandes graphiques (type DIRECT).
+			 * @return L'ID3D12CommandQueue, ou nullptr avant l'initialisation.
+			 */
 			ID3D12CommandQueue *GetCommandQueue() {
 				return mData.commandQueue.Get();
 			}
 
+			/**
+			 * @brief La liste de commandes de la trame.
+			 * @return L'ID3D12GraphicsCommandList4, ou nullptr avant l'initialisation.
+			 */
 			ID3D12GraphicsCommandList4 *GetCommandList() {
 				return mData.cmdList.Get();
 			}
 
+			/**
+			 * @brief Attend que le GPU ait fini tout le travail envoyé (un signal sur la barrière, puis l'attente). À
+			 *        appeler avant Shutdown ou un redimensionnement fait à la main.
+			 */
 			void FlushGPU(); // WaitIdle — appeler avant Shutdown ou resize manuel
 
-			/// (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
-			/// chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
-			/// back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
-			/// NkOpenGLContext::KeepLastFrame. `LireDerniereImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
-			/// Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
+			/**
+			 * @brief (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
+			 * chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
+			 * back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
+			 * NkOpenGLContext::KeepLastFrame. `LireDerniereImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
+			 * Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
+			 * @param garder Vrai pour copier chaque image avant sa présentation, faux pour arrêter (et oublier l'image
+			 *               gardée). Ignoré si NK_LISSAGE_MUTATION vaut « dx12-capture-ignoree » ; une chaîne
+			 *               multiéchantillonnée n'est pas copiée.
+			 */
 			void KeepLastFrame(bool garder);
+			/**
+			 * @brief Rend la dernière image gardée, convertie en RGBA (w x h x 4) ; attend d'abord le GPU (FlushGPU).
+			 * @param rgba Reçoit les pixels, 4 octets par pixel.
+			 * @param w Reçoit la largeur de l'image, en pixels.
+			 * @param h Reçoit la hauteur de l'image, en pixels.
+			 * @return Vrai si une image a été lue ; faux si le contexte n'est pas valide, si aucune image n'est gardée,
+			 *         si la chaîne n'est pas en 8 bits RGBA ou BGRA, ou si le tampon de relecture ne se projette pas.
+			 */
 			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
 
 			// Callback ID3D12InfoQueue1 : forwarde les messages debug GPU vers
 			// NkLogger (sans ca, les messages partent vers OutputDebugString et
 			// sont invisibles hors debugger). Signature stdcall imposee par DX12.
+			/**
+			 * @brief Le rappel donné à ID3D12InfoQueue1 : il renvoie chaque message de débogage du GPU vers NkLogger
+			 *        (erreur pour CORRUPTION et ERROR, avertissement pour WARNING, information sinon), au lieu
+			 *        d'OutputDebugString. Convention d'appel __stdcall imposée par DirectX 12.
+			 * @param category La catégorie du message (ignorée).
+			 * @param severity La gravité, qui choisit le niveau du journal.
+			 * @param id L'identifiant du message, écrit dans le journal.
+			 * @param description Le texte du message ; nul s'écrit « (null) ».
+			 * @param context Le pointeur donné à l'inscription (ignoré).
+			 */
 			static void __stdcall DebugMessageCallback(D3D12_MESSAGE_CATEGORY category, D3D12_MESSAGE_SEVERITY severity,
 													   D3D12_MESSAGE_ID id, LPCSTR description, void *context);
 
@@ -125,7 +191,9 @@ namespace nkentseu {
 			void DestroySwapchainDependents();
 			bool RecreateSwapchainDependents(uint32 w, uint32 h);
 			void WaitForFence(uint32 frameIndex);
-			/// (antialiasing-4) la copie du back buffer `frame` vers le tampon de relecture (dans la liste de EndFrame).
+			/**
+			 * (antialiasing-4) la copie du back buffer `frame` vers le tampon de relecture (dans la liste de EndFrame).
+			 */
 			void CopierPourCapture(uint32 frame);
 
 			// (antialiasing-4) La capture : le tampon de relecture (tas READBACK) et l'empreinte de la derniere copie.

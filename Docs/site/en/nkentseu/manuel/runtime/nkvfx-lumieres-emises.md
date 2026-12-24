@@ -18,7 +18,7 @@ A fire throws hundreds of embers; the renderer cannot carry hundreds of lights. 
 intensity × alpha) and a cell size.
 
 1. The horizontal plane (x, z) of the scene becomes the plane (x, y) of the hostless core:
-   `vfx::NkVfxRegrouperEmissions`, the same computation as the light 2D drawing, groups the embers by square cells of
+   `vfx::NkVfxGroupEmissions`, the same computation as the light 2D drawing, groups the embers by square cells of
    `cellule`.
 2. Each group becomes **one** point light (`NkVfxLumiere3D`), at the energy barycentre of its embers on the plane, with
    the sum of their energy and their count (`nb`, merges included).

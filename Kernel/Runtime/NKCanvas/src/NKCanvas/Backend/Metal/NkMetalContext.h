@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMetalContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le contexte graphique Metal (macOS et iOS) et ses objets natifs.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkMetalContext.h + NkMetalContext.mm
 // Metal (macOS/iOS) — production ready
@@ -12,6 +18,12 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Les objets natifs d'un contexte Metal, en void* pour que l'en-tête reste du C++ pur : device, file de
+	 *        commandes, CAMetalLayer, image et tampon de commandes de l'image en cours, encodeur, texture de
+	 *        profondeur, bibliothèque de nuanceurs ; puis la taille en pixels et les chaînes du pilote.
+	 * @ingroup CanvasModule
+	 */
 	struct NkMetalContextData {
 			void *device = nullptr;			 // id<MTLDevice>
 			void *commandQueue = nullptr;	 // id<MTLCommandQueue>
@@ -31,6 +43,12 @@ namespace nkentseu {
 			uint32 vramMB = 0;
 	};
 
+	/**
+	 * @brief Le contexte graphique Metal (macOS et iOS) : il tient une CAMetalLayer, ouvre une passe par image
+	 *        (effacée à la couleur donnée par SetClearColor) et présente l'image. Son code est dans
+	 *        NkMetalContext.mm, compilé en Objective-C++.
+	 * @ingroup CanvasModule
+	 */
 	class NkMetalContext final : public NkIGraphicsContext {
 		public:
 			NkMetalContext() = default;

@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkDrawable.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'interface des objets qui se dessinent sur une cible (comme sf::Drawable).
+ * @ingroup CanvasModule
+ */
 
 // =============================================================================
 // NkDrawable.h — Interface abstraite des objets dessinables (style SFML)
@@ -41,14 +47,23 @@ namespace nkentseu {
 		class NkRenderTarget;  // NkRenderTarget.h — pas encore livre (etape A.5)
 		struct NkRenderStates; // NkRenderStates.h  — etat compose (etape A.2, fait)
 
+		/**
+		 * @brief Ce qui sait se dessiner sur une cible, comme sf::Drawable : formes, sprites, textes, tableaux de
+		 *        sommets. NkRenderTarget::Draw(drawable, states) appelle sa méthode Draw.
+		 * @ingroup CanvasModule
+		 */
 		class NkDrawable {
 			public:
 				virtual ~NkDrawable() noexcept = default;
 
-				/// Methode de rendu : le drawable se dessine sur `target`, en
-				/// composant son propre etat avec `states`.
-				/// `const` : un drawable ne mute pas pendant son rendu ;
-				/// les caches mutables (NkTransformable) restent valides.
+				/**
+				 * @brief Methode de rendu : le drawable se dessine sur `target`, en
+				 * composant son propre etat avec `states`.
+				 * `const` : un drawable ne mute pas pendant son rendu ;
+				 * les caches mutables (NkTransformable) restent valides.
+				 * @param target La cible où dessiner.
+				 * @param states L'état reçu du parent ; le drawable y compose le sien (sa transformation, par exemple).
+				 */
 				virtual void Draw(NkRenderTarget &target, const NkRenderStates &states) const = 0;
 		};
 
