@@ -8,7 +8,7 @@
 #include "NKTime/NkChrono.h"	// mesure du cout de la re-voxelisation / injection
 #include "NKMemory/NkFunction.h" // (09/11/2026) memory::NkSet
 #include "NKThreading/NkThreadPool.h" // (18/11/2026, trr8) l'injection en parallele
-#include "NKCore/Text/NkSortie.h"		 // (cour-temps-reel-41) NkPrintfOutput : le N de « P » jusqu'au journal
+#include "NKCore/Text/NkOutput.h"		 // (cour-temps-reel-41) NkPrintfOutput : le N de « P » jusqu'au journal
 #include "NKPlatform/NkEnv.h"			 // (cour-temps-reel-41) env::GetEnvVar pour NK_VOXEL_COUV_AXES (garde std)
 #include <cstring>
 #include <cmath>

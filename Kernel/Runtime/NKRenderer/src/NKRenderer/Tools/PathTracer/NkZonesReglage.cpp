@@ -18,7 +18,7 @@
 #include "NKFileSystem/NkDirectory.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
 

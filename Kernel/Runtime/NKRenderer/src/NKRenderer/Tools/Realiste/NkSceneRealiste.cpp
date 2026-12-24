@@ -15,7 +15,7 @@
 #include "NKRenderer/NkRenderer.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"
 #include "NKMemory/NkUtils.h"

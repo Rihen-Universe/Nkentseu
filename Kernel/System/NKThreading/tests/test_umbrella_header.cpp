@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_entete_parapluie.cpp
+// test_umbrella_header.cpp
 //
 // NKThreading/NKThreading.h, l'en-tete « un seul include pour tout le module » (sa propre documentation),
 // compile SEUL et s'emploie. Cette unite de traduction n'inclut QUE lui (et le cadre de test).

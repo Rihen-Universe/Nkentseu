@@ -10,7 +10,7 @@
 #include "NKImage/Core/NkImage.h"
 #include "NKContainers/String/NkString.h"
 #include "NKPlatform/NkEnv.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {

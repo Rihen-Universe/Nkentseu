@@ -61,7 +61,7 @@
 #include "NKWindow/Core/NkDialogs.h" // Ouvrir/Enregistrer natifs
 #include "NKCore/NkTraits.h"		 // NkMove (transferts d'octets sans copie)
 #include "NKPlatform/NkEnv.h"		 // (20/11/2026) env::GetEnvVar : NK_AGENT_DEPOT, NK_FENETRE_CACHEE, NK_NKREF_MUTATION
-#include "NKCore/Text/NkSortie.h"	 // (20/11/2026) NkPrintfOutput : la ligne du depot simule, sans libc
+#include "NKCore/Text/NkOutput.h"	 // (20/11/2026) NkPrintfOutput : la ligne du depot simule, sans libc
 
 #include "NkRef/NkRefView.h"
 #include "NkRef/NkRefBoard.h"

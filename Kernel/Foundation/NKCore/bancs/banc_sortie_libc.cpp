@@ -19,7 +19,7 @@
 // DATE : 2026-10-22
 // LICENCE : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKCore/Text/NkSnprintf.h"
 
 #include <cstdio>

@@ -3,7 +3,7 @@
 // =============================================================================
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKPlatform/NkEnv.h" // (21/10) env::GetEnvVar : la contre-epreuve des cadres
-#include "NKCore/Text/NkSortie.h" // (26/10) NkPrintfOutput, pas printf (garde std)
+#include "NKCore/Text/NkOutput.h" // (26/10) NkPrintfOutput, pas printf (garde std)
 #include <cstdio>
 #include <cstring>
 

@@ -8,7 +8,7 @@
 // CONTRE-EPREUVE : sans repli au bord (NkTexMutationNonPeriodique), les motifs a cases doivent se voir rouges.
 
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKTexture/NkTexAtelier.h"
 #include "NKTexture/NkTexDocument.h"
 #include "ia.h"

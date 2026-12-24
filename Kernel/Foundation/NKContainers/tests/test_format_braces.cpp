@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_format_accolades.cpp
+// test_format_braces.cpp
 //
 // NkFormat et ses champs « {} » : chaque champ vide prend l'argument SUIVANT.
 //

@@ -10,7 +10,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKGeometry/NkGeoTexte.h"
 #include "NKMath/NkFunctions.h"

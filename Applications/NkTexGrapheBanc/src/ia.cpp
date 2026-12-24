@@ -16,7 +16,7 @@
 
 #include "NKConverse/NkConverseFournisseurs.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
 #include "NKTexture/NkTexIA.h"

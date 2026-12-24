@@ -122,7 +122,7 @@
 //   - l'alias global NkSpinLock visait threading::NkSpinLock, alors que la classe vit dans nkentseu::memory ;
 //   - sous Windows, winbase.h definit la macro obsolete « Yield() » (vide, heritee de Win16) : elle effacait
 //     la declaration de threading::Yield() et de son alias global.
-// Banc : NKThreading/tests/test_entete_parapluie.cpp (n'inclut que cet en-tete et s'en sert).
+// Banc : NKThreading/tests/test_umbrella_header.cpp (n'inclut que cet en-tete et s'en sert).
 #include "NKPlatform/NkCPUFeatures.h"
 #if defined(Yield)
 	#undef Yield

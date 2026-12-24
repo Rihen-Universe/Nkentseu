@@ -6,7 +6,7 @@
 //
 // (1) NkAddress::ToString() rendait « 172.172.172.172:172 » : la cause est dans
 //     NkFormat (chaque « {} » relisait l'argument 0), voir
-//     NKContainers/tests/test_format_accolades.cpp. Ici, le temoin cote reseau :
+//     NKContainers/tests/test_format_braces.cpp. Ici, le temoin cote reseau :
 //     l'adresse 172.16.0.1:8080 que l'enonce fait afficher.
 //
 // (2) WriteF32Q bornait le code a steps - 1 : la derniere marche n'etait jamais

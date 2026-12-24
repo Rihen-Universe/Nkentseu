@@ -1,0 +1,13 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Table des noms de FICHIERS (ancien -> nouveau), appliquée par nk_rename_files.py. Voir README.md à côté.
+NKCore	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.h	Kernel/Foundation/NKCore/src/NKCore/Text/NkOutput.h	garder		sortie standard sans libc ; inclus par des applications : renvoi gardé
+NKCore	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	Kernel/Foundation/NKCore/src/NKCore/Text/NkOutput.cpp
+NKPlatform	Kernel/Foundation/NKPlatform/tests/temoin_noms_additifs.cpp	Kernel/Foundation/NKPlatform/tests/witness_additive_names.cpp			témoin compilé sur quatre cibles par le script ci-dessous
+NKPlatform	Kernel/Foundation/NKPlatform/tests/run_temoin_noms_additifs.sh	Kernel/Foundation/NKPlatform/tests/run_witness_additive_names.sh
+NKContainers	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	Kernel/Foundation/NKContainers/tests/test_cpp11_guards.cpp			suite NKCpp11Guards
+NKContainers	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	Kernel/Foundation/NKContainers/tests/test_format_braces.cpp			suite NKContainersFormatBraces
+NKLogger	Kernel/System/NKLogger/tests/test_exemples_documentation.cpp	Kernel/System/NKLogger/tests/test_documentation_examples.cpp
+NKThreading	Kernel/System/NKThreading/tests/test_entete_parapluie.cpp	Kernel/System/NKThreading/tests/test_umbrella_header.cpp		Kernel/System/NKThreading	un homonyme existe dans NKSerialization : formes courtes limitées au module
+NKThreading	Kernel/System/NKThreading/tests/test_future_fils.cpp	Kernel/System/NKThreading/tests/test_future_threads.cpp			suite NKThreadingFutureThreads
+NKThreading	Kernel/System/NKThreading/tests/test_future_seul.cpp	Kernel/System/NKThreading/tests/test_future_standalone.cpp			suite NKThreadingFutureStandalone

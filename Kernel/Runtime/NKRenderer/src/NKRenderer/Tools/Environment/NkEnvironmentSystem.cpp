@@ -22,7 +22,7 @@
 #include "NKImage/Codecs/HDR/NkHDRCodec.h" // Phase N v0 : decoder Radiance .hdr
 #include "NkIBLCompute.h"				   // Phase N v1 : convolutions GPU (compute)
 #include "NKTime/NkChrono.h"			   // timings GPU vs CPU
-#include "NKCore/Text/NkSortie.h"		   // (18/11/2026, trr8) le chrono du ciel procedural, sur la sortie
+#include "NKCore/Text/NkOutput.h"		   // (18/11/2026, trr8) le chrono du ciel procedural, sur la sortie
 #include "NKThreading/NkThread.h"		   // (18/11/2026, trr8) le ciel hors du fil de l'image
 #include "NKCore/NkAtomic.h"
 #include "NKMemory/NkUtils.h"

@@ -27,7 +27,7 @@
 //
 // LICENCE : Proprietary - All Rights Reserved (see LICENSE)
 #include "NKCore/NkPlatform.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include <malloc.h>
 
 namespace {

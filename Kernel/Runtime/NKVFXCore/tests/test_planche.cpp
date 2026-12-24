@@ -21,7 +21,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKVFXCore/NkVfxFormat.h"
 #include "NKVFXCore/NkVfxPlanche.h"
 

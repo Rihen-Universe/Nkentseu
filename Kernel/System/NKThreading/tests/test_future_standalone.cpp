@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_future_seul.cpp
+// test_future_standalone.cpp
 //
 // NkFuture.h doit compiler SEUL : cette unite de traduction n'inclut que lui
 // (et le cadre de test). Retour de deux apprenants (kit Canvas du 13/10/2026) :

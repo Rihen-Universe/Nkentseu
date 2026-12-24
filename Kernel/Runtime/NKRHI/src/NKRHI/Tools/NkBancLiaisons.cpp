@@ -7,7 +7,7 @@
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRHI/Core/NkLiaisonsOrphelines.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #ifdef NK_RHI_DX11_ENABLED

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_exemples_documentation.cpp
+// test_documentation_examples.cpp
 //
 // Les exemples des commentaires de NkLogger.h (lignes 107, 181, 186) COMPILENT.
 //

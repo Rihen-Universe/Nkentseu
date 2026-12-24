@@ -33,7 +33,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkDirectory.h" // (nkora-enligne-19) T6 : le dossier d'autorités fait sur place
 #include "NKFileSystem/NkFile.h"
 #include "NKNetwork/Transport/NkTlsAutorites.h" // (nkora-enligne-19) T6

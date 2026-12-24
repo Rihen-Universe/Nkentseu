@@ -87,7 +87,7 @@ empreintes MD5 de `--demo=format` inchangées
 ### Le témoin
 
 ```
-bash Kernel/Foundation/NKPlatform/tests/run_temoin_noms_additifs.sh
+bash Kernel/Foundation/NKPlatform/tests/run_witness_additive_names.sh
     code 0 = les deux noms répondent vrai, sans sur-définition
     code 1 = au moins une attente non tenue.  Il ÉCHOUE, il n'affiche pas.
 ```

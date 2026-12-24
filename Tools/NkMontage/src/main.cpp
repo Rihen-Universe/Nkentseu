@@ -39,7 +39,7 @@
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKFont/Core/NkFontParser.h"
 #include "NKFont/Embedded/NkFontEmbedded.h"

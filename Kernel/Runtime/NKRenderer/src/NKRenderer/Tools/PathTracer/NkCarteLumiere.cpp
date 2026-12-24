@@ -12,7 +12,7 @@
 #include "NKContainers/Utilities/NkSort.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
-#include "NKCore/Text/NkSortie.h" // (09/12/2026, hall-temps-reel-13) le diagnostic de la cuisson en des points
+#include "NKCore/Text/NkOutput.h" // (09/12/2026, hall-temps-reel-13) le diagnostic de la cuisson en des points
 #include "NKPlatform/NkEnv.h" // (21/12/2026) NK_CARTE_ARETES_MUTATION
 
 namespace nkentseu {

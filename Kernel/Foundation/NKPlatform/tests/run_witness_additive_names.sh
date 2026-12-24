@@ -6,7 +6,7 @@
 # Arbitrage de Rodolf (2026-08-17) :
 #     « WEB et EMSCRIPT sont permis. ARM32, ARM64 et ARM aussi. »
 #
-# Ce script compile temoin_noms_additifs.cpp sur QUATRE cibles et verifie en
+# Ce script compile witness_additive_names.cpp sur QUATRE cibles et verifie en
 # plus que la victime vivante est guerie : la cascade d'architecture de
 # NkPlatform.cpp, extraite du VRAI fichier (pas recopiee), doit rendre
 # NK_ARM32 sur armeabi-v7a la ou elle rendait NK_UNKNOWN.
@@ -25,7 +25,7 @@ set -u
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RACINE="$(cd "$ICI/../../../.." && pwd)"
 INC="$RACINE/Kernel/Foundation/NKPlatform/src"
-SRC="$ICI/temoin_noms_additifs.cpp"
+SRC="$ICI/witness_additive_names.cpp"
 PLATFORM_CPP="$RACINE/Kernel/Foundation/NKCore/src/NKCore/NkPlatform.cpp"
 
 NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-C:/Android/ndk/27.0.12077973}}"

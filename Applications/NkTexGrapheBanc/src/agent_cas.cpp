@@ -13,7 +13,7 @@
 
 #include "NKConverse/NkConverseFauxServeur.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKTexture/NkTexAgentConverse.h"
 #include "NKTime/NkChrono.h"

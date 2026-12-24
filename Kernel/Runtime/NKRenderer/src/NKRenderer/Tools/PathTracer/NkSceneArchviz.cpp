@@ -15,7 +15,7 @@
 #include "NKFileSystem/NkDirectory.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {

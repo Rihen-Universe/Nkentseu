@@ -25,7 +25,7 @@
 #include "NKNetwork/Transport/NkWebSocketClient.h"
 #include "NKNetwork/Transport/NkWebSocketHost.h"
 
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKLogger/NkLog.h"
 #include "NKLogger/NkSink.h"
 #include "NKMemory/NKMemory.h"

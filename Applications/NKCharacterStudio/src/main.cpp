@@ -15,7 +15,7 @@
 #include "NKCharacterStudio/NkCsValidateur.h"
 #include "NKCharacterStudio/NkCsVisage.h"
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 
 namespace {
 	bool Egal(const char *a, const char *b) {

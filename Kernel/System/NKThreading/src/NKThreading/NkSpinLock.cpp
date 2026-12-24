@@ -19,7 +19,7 @@ namespace nkentseu {
 		// banc de l'en-tete parapluie NKThreading.h, et par l'essai des DLL du 21/10). La voici, telle que
 		// l'en-tete la decrit : attendre en LECTURE (peu de trafic de cache) avec l'instruction PAUSE, puis
 		// ceder le processeur au systeme apres 32 tours, et retenter l'echange atomique quand le verrou
-		// parait libre. Banc : NKThreading/tests/test_entete_parapluie.cpp (P3, P5).
+		// parait libre. Banc : NKThreading/tests/test_umbrella_header.cpp (P3, P5).
 		void NkSpinLock::LockSlow() noexcept {
 			nk_uint32 spins = 0;
 			for (;;) {

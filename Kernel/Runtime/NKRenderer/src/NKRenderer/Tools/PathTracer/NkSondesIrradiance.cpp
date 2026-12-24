@@ -10,7 +10,7 @@
 #include "NKThreading/NKThreading.h"
 #include "NKMemory/NkUtils.h"
 #include "NKContainers/Utilities/NkSort.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
 #include "NKPlatform/NkEnv.h"

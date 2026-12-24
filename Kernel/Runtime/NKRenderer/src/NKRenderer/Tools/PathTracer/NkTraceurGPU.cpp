@@ -15,7 +15,7 @@
 #include "NKSL/Compiler/NkGLSLCompiler.h" // (13/11, plan RTX etape 3) SPIR-V 1.5 pour rayQuery
 #include "NKSL/ShaderConvert/NkShaderConvert.h"
 #include "NKRHI/Core/NkDeviceFactory.h" // (13/11, plan RTX etape 3) le dispositif Vulkan du lancer de rayons materiel
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"

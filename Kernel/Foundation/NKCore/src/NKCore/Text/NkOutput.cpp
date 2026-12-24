@@ -1,6 +1,6 @@
 // =============================================================================
-// NKCore/Text/NkSortie.cpp
-// Voir NkSortie.h : tampon par flux, politique de vidage de la libc, un appel
+// NKCore/Text/NkOutput.cpp
+// Voir NkOutput.h : tampon par flux, politique de vidage de la libc, un appel
 // système par paquet, UTF-8 vers UTF-16 pour la console Windows.
 //
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -9,7 +9,7 @@
 // =============================================================================
 
 #include "pch.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKCore/Text/NkSnprintf.h"
 
 #if defined(_WIN32)

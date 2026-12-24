@@ -7,7 +7,7 @@
 
 #include "NKRenderer/Tools/PathTracer/NkFinitionImage.h"
 #include "NKContainers/Sequential/NkVector.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKThreading/NkThread.h" // (24/11/2026, film-final-maison) la finition sur plusieurs fils

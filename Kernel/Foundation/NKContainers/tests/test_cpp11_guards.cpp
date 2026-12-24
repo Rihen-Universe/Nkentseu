@@ -1,5 +1,5 @@
 // =============================================================================
-// test_cpp11_gardes.cpp — TÉMOINS D'INSTANCIATION des gardes NK_CPP11.
+// test_cpp11_guards.cpp — TÉMOINS D'INSTANCIATION des gardes NK_CPP11.
 // -----------------------------------------------------------------------------
 // Les 914 lignes derrière `#if defined(NK_CPP11)` ont été écrites dès l'origine
 // mais JAMAIS compilées : la macro n'était définie nulle part (verrou : un

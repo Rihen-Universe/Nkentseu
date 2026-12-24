@@ -19,7 +19,7 @@
 //   NkTexGrapheBanc --ia <modele> <d> [dix|essais|neuves] [n]   un vrai modele local (ia.cpp)
 
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKRenderer/Tools/PathTracer/NkMatieresProcedurales.h"
 #include "NKTexture/NkTexAgent.h"
 #include "NKTexture/NkTexAtelier.h"

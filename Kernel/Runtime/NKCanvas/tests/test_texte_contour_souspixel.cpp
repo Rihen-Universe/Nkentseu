@@ -38,7 +38,7 @@
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKCanvas/Backend/Software/NkSWBalayage.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 
 using namespace nkentseu;

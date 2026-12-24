@@ -11,7 +11,7 @@
 #include "NKContainers/String/NkStringUtils.h"
 #include "NKContainers/String/NkStringView.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"

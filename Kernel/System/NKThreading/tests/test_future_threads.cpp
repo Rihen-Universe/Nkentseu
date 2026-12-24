@@ -1,8 +1,8 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_future_fils.cpp
+// test_future_threads.cpp
 //
-// NkFuture / NkPromise entre deux fils (complement de test_future_seul.cpp, qui
+// NkFuture / NkPromise entre deux fils (complement de test_future_standalone.cpp, qui
 // prouve que l'en-tete compile seul). Ici : le consommateur bloque dans Get()
 // ou Wait() jusqu'a ce que l'autre fil satisfasse la promesse, et WaitFor
 // attend vraiment son delai avant d'expirer.

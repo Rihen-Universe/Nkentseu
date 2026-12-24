@@ -26,7 +26,7 @@
 #include "NKMedia/Codecs/Video/H264/NkH264Encoder.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"

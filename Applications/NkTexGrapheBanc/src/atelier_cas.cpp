@@ -9,7 +9,7 @@
 #include "ia.h"
 
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKTexture/NkTexAtelier.h"
 #include "NKTime/NkChrono.h"
 

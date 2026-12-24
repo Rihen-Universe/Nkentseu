@@ -21,7 +21,7 @@
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr10) la gigue des sous-images du mode film
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h" // (hall-temps-reel-10) les compteurs de la passe miroir, sur la sortie
+#include "NKCore/Text/NkOutput.h" // (hall-temps-reel-10) les compteurs de la passe miroir, sur la sortie
 #include "NKLogger/NkLog.h"
 #include <cstring>
 #include <algorithm>

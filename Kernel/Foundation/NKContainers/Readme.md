@@ -59,7 +59,7 @@ int main() {
 **Ce qui reste.** `NkPrint.h` appelle `std::fputs` et `std::puts` ; `pch/pch.h` inclut des en-têtes de la
 bibliothèque standard (`<vector>`, `<string>`, `<memory>`...). Avec `-Wall -Wextra`, l'exemple fait apparaître
 5 avertissements venus d'en-têtes (NkEndianness.h, NkPlatform.h, NkStringView.h, NkFormat.h), aucun dans
-l'exemple. Les noms de FICHIERS français (`test_cpp11_gardes.cpp`, `test_format_accolades.cpp`) restent.
+l'exemple. Les noms de FICHIERS français (`test_cpp11_guards.cpp`, `test_format_braces.cpp`) restent.
 
 La suite de ce fichier est un fragment d'un document plus long (son début manquait déjà), gardé tel quel.
 

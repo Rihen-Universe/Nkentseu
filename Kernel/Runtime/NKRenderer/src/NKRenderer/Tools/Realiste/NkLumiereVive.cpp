@@ -6,7 +6,7 @@
 #include "NKRenderer/Core/NkLoiLumiere.h"
 
 #include "NKContainers/String/NkString.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKRenderer/NkRenderer.h"

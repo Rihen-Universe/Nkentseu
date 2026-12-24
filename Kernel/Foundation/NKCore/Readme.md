@@ -32,7 +32,7 @@ Point d'entrée : `NKCore/NKCore.h`.
 ```cpp
 #include "NKCore/NkTypes.h"
 #include "NKCore/NkAtomic.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 
 using namespace nkentseu;
 
@@ -52,10 +52,10 @@ void OnFrame() {
 
 ## Noms en anglais (24/12/2026)
 
-Les noms français de `Text/NkSortie.h` et `NkSignalInterface.h` sont passés en anglais (par exemple `NkFlux` ->
+Les noms français de `Text/NkOutput.h` et `NkSignalInterface.h` sont passés en anglais (par exemple `NkFlux` ->
 `NkStdStream`, `NkPrintfSortie` -> `NkPrintfOutput`, `NkSignalerInterface` -> `NkNotifyInterface`). La table complète
 est `Tools/EnglishNaming/rename_table.tsv` ; l'outil `Tools/EnglishNaming/nk_rename.py` la rejoue sur tout code écrit
-avec les anciens noms. Les noms de fichiers (`NkSortie.h`) restent à traiter.
+avec les anciens noms. Les noms de fichiers (`NkOutput.h`) restent à traiter.
 
 ## Construction et tests
 

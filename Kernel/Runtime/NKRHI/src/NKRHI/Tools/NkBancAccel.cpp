@@ -10,7 +10,7 @@
 #include "NKSL/Compiler/NkGLSLCompiler.h"
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKContainers/Sequential/NkVector.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {

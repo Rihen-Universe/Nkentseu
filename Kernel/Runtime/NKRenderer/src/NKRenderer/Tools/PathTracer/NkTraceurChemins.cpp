@@ -14,7 +14,7 @@
 #include "NKThreading/NkThread.h" // (24/11/2026, film-final-maison) la fin d'image en tache de fond
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
 #include "NKPlatform/NkEnv.h"

@@ -16,7 +16,7 @@
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKMemory/NkUtils.h" // (19/11/2026, trr9) NkMemCompare, NkMemCopy : la memoire du facteur du ciel
-#include "NKCore/Text/NkSortie.h" // (18/11/2026) NkPrintfOutput : la ligne [ciel-physique]
+#include "NKCore/Text/NkOutput.h" // (18/11/2026) NkPrintfOutput : la ligne [ciel-physique]
 
 namespace nkentseu {
 	namespace renderer {

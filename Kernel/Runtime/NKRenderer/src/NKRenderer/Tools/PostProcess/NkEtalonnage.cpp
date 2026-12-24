@@ -4,7 +4,7 @@
 #include "NKRenderer/Tools/PostProcess/NkLireReel.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 #include "NKThreading/NkMutex.h" // (trr25) la table du traceur final, gardee sous un verrou
 
 namespace nkentseu {

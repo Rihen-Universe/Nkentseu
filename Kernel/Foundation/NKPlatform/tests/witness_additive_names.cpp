@@ -34,7 +34,7 @@
 // points 1 et 2 doivent ECHOUER a la compilation. Un temoin qui passe des deux
 // cotes du correctif ne discrimine rien.
 //
-// Lancement : bash Kernel/Foundation/NKPlatform/tests/run_temoin_noms_additifs.sh
+// Lancement : bash Kernel/Foundation/NKPlatform/tests/run_witness_additive_names.sh
 // =========================================================================
 
 #include "NKPlatform/NkArchDetect.h"
