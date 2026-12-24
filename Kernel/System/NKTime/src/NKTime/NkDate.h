@@ -79,17 +79,23 @@ namespace nkentseu {
 			// Toutes les méthodes d'accès sont const, noexcept et inline
 			// pour permettre l'optimisation par le compilateur.
 
-			/// @return Année courante [1601, 30827]
+			/**
+			 * @brief @return Année courante [1601, 30827]
+			 */
 			NKTIME_NODISCARD int32 GetYear() const noexcept {
 				return year;
 			}
 
-			/// @return Mois courant [1, 12]
+			/**
+			 * @brief @return Mois courant [1, 12]
+			 */
 			NKTIME_NODISCARD int32 GetMonth() const noexcept {
 				return month;
 			}
 
-			/// @return Jour courant [1, 31 selon le mois]
+			/**
+			 * @brief @return Jour courant [1, 31 selon le mois]
+			 */
 			NKTIME_NODISCARD int32 GetDay() const noexcept {
 				return day;
 			}
@@ -100,19 +106,25 @@ namespace nkentseu {
 			// Les mutateurs valident les valeurs d'entrée via Validate().
 			// Ils utilisent NKENTSEU_ASSERT_MSG pour le debugging en mode dev.
 
-			/// Définit l'année. Doit être dans [1601, 30827].
-			/// @param year Nouvelle valeur de l'année
-			/// @note Re-valide la date complète après modification.
+			/**
+			 * @brief Définit l'année. Doit être dans [1601, 30827].
+			 * @param year Nouvelle valeur de l'année
+			 * @note Re-valide la date complète après modification.
+			 */
 			void SetYear(int32 year);
 
-			/// Définit le mois. Doit être dans [1, 12].
-			/// @param month Nouvelle valeur du mois
-			/// @note Re-valide la date complète après modification.
+			/**
+			 * @brief Définit le mois. Doit être dans [1, 12].
+			 * @param month Nouvelle valeur du mois
+			 * @note Re-valide la date complète après modification.
+			 */
 			void SetMonth(int32 month);
 
-			/// Définit le jour. Doit être valide pour le mois/année courants.
-			/// @param day Nouvelle valeur du jour
-			/// @note Re-valide la date complète après modification.
+			/**
+			 * @brief Définit le jour. Doit être valide pour le mois/année courants.
+			 * @param day Nouvelle valeur du jour
+			 * @note Re-valide la date complète après modification.
+			 */
 			void SetDay(int32 day);
 
 			// -------------------------------------------------------------
@@ -121,22 +133,28 @@ namespace nkentseu {
 			// Méthodes de classe fournissant des fonctionnalités communes
 			// sans nécessiter d'instance de NkDate.
 
-			/// Obtient la date système locale actuelle.
-			/// @return Objet NkDate représentant la date courante
-			/// @note Thread-safe : utilise localtime_r/localtime_s selon plateforme.
+			/**
+			 * @brief Obtient la date système locale actuelle.
+			 * @return Objet NkDate représentant la date courante
+			 * @note Thread-safe : utilise localtime_r/localtime_s selon plateforme.
+			 */
 			NKTIME_NODISCARD static NkDate GetCurrent();
 
-			/// Calcule le nombre de jours dans un mois donné.
-			/// @param year Année de référence (pour détection année bissextile)
-			/// @param month Mois [1, 12]
-			/// @return Nombre de jours dans ce mois (28-31)
-			/// @note Tient compte des années bissextiles pour février.
+			/**
+			 * @brief Calcule le nombre de jours dans un mois donné.
+			 * @param year Année de référence (pour détection année bissextile)
+			 * @param month Mois [1, 12]
+			 * @return Nombre de jours dans ce mois (28-31)
+			 * @note Tient compte des années bissextiles pour février.
+			 */
 			NKTIME_NODISCARD static int32 DaysInMonth(int32 year, int32 month);
 
-			/// Détermine si une année est bissextile selon le calendrier grégorien.
-			/// @param year Année à tester
-			/// @return true si bissextile, false sinon
-			/// @note Règle : (y%4==0 && y%100!=0) || (y%400==0)
+			/**
+			 * @brief Détermine si une année est bissextile selon le calendrier grégorien.
+			 * @param year Année à tester
+			 * @return true si bissextile, false sinon
+			 * @note Règle : (y%4==0 && y%100!=0) || (y%400==0)
+			 */
 			NKTIME_NODISCARD static bool IsLeapYear(int32 year) noexcept;
 
 			// -------------------------------------------------------------
@@ -144,14 +162,18 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes de conversion vers des représentations textuelles.
 
-			/// Convertit cette date en chaîne formatée ISO 8601.
-			/// Format : "YYYY-MM-DD" avec zéros de remplissage.
-			/// @return NkString contenant la représentation textuelle
+			/**
+			 * @brief Convertit cette date en chaîne formatée ISO 8601.
+			 * Format : "YYYY-MM-DD" avec zéros de remplissage.
+			 * @return NkString contenant la représentation textuelle
+			 */
 			NKTIME_NODISCARD NkString ToString() const;
 
-			/// Obtient le nom du mois en français.
-			/// @return NkString contenant "Janvier", "Février", etc.
-			/// @note Noms localisés en français uniquement (extension possible).
+			/**
+			 * @brief Obtient le nom du mois en français.
+			 * @return NkString contenant "Janvier", "Février", etc.
+			 * @note Noms localisés en français uniquement (extension possible).
+			 */
 			NKTIME_NODISCARD NkString GetMonthName() const;
 
 			// -------------------------------------------------------------
@@ -160,39 +182,53 @@ namespace nkentseu {
 			// Comparaisons chronologiques basées sur l'ordre année/mois/jour.
 			// Toutes les méthodes sont noexcept pour garantir l'absence d'exceptions.
 
-			/// Égalité : vrai si année, mois et jour sont identiques.
-			/// @param o Autre objet à comparer
-			/// @return true si égaux, false sinon
+			/**
+			 * @brief Égalité : vrai si année, mois et jour sont identiques.
+			 * @param o Autre objet à comparer
+			 * @return true si égaux, false sinon
+			 */
 			NKTIME_NODISCARD bool operator==(const NkDate &o) const noexcept;
 
-			/// Inégalité : inverse de operator==
-			/// @param o Autre objet à comparer
-			/// @return true si différents, false sinon
+			/**
+			 * @brief Inégalité : inverse de operator==
+			 * @param o Autre objet à comparer
+			 * @return true si différents, false sinon
+			 */
 			NKTIME_NODISCARD bool operator!=(const NkDate &o) const noexcept;
 
-			/// Infériorité stricte : vrai si cette date est antérieure.
-			/// @param o Autre objet à comparer
-			/// @return true si *this < o, false sinon
+			/**
+			 * @brief Infériorité stricte : vrai si cette date est antérieure.
+			 * @param o Autre objet à comparer
+			 * @return true si *this < o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator<(const NkDate &o) const noexcept;
 
-			/// Infériorité ou égalité
-			/// @param o Autre objet à comparer
-			/// @return true si *this <= o, false sinon
+			/**
+			 * @brief Infériorité ou égalité
+			 * @param o Autre objet à comparer
+			 * @return true si *this <= o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator<=(const NkDate &o) const noexcept;
 
-			/// Supériorité stricte : vrai si cette date est postérieure.
-			/// @param o Autre objet à comparer
-			/// @return true si *this > o, false sinon
+			/**
+			 * @brief Supériorité stricte : vrai si cette date est postérieure.
+			 * @param o Autre objet à comparer
+			 * @return true si *this > o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator>(const NkDate &o) const noexcept;
 
-			/// Supériorité ou égalité
-			/// @param o Autre objet à comparer
-			/// @return true si *this >= o, false sinon
+			/**
+			 * @brief Supériorité ou égalité
+			 * @param o Autre objet à comparer
+			 * @return true si *this >= o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator>=(const NkDate &o) const noexcept;
 
-			/// Fonction amie pour formatage via ADL (Argument-Dependent Lookup).
-			/// @param d Objet NkDate à formater
-			/// @return NkString contenant la représentation textuelle
+			/**
+			 * @brief Fonction amie pour formatage via ADL (Argument-Dependent Lookup).
+			 * @param d Objet NkDate à formater
+			 * @return NkString contenant la représentation textuelle
+			 */
 			friend NkString ToString(const NkDate &d) {
 				return d.ToString();
 			}

@@ -127,15 +127,20 @@ def inspect(cursor, lines):
     @param lines  Lignes de son fichier.
     @return Tuple (liste de fautes, bloc trouvé ou None, paramètres manquants, @return manquant).
     """
+    # Une fonction `= default` n'a rien à décrire de plus que son @brief.
+    defaulted = cursor.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.CONSTRUCTOR) and cursor.is_default_method()
     block = comment_above(lines, cursor.extent.start.line)
     if block is None:
         end_index = cursor.extent.end.line - 1
         tail = lines[end_index][cursor.extent.end.column - 1:] if 0 <= end_index < len(lines) else ""
-        if cursor.kind == cindex.CursorKind.TYPEDEF_DECL or cursor.kind == cindex.CursorKind.TYPE_ALIAS_DECL:
-            if "///<" in tail or "/**<" in tail:
+        # Une ligne courte en fin de déclaration (`///< Copie (par défaut)`) suffit à un alias de
+        # type et à une fonction `= default`.
+        if defaulted or cursor.kind in (cindex.CursorKind.TYPEDEF_DECL, cindex.CursorKind.TYPE_ALIAS_DECL):
+            if "///<" in tail or "/**<" in tail or "//!<" in tail:
                 return [], None, [], False
-        return ["absente"], None, parameter_names(cursor) if cursor.kind in _FUNCTION_KINDS else [], \
-            cursor.kind in _FUNCTION_KINDS and returns_value(cursor)
+        is_function = cursor.kind in _FUNCTION_KINDS and not defaulted
+        return ["absente"], None, parameter_names(cursor) if is_function else [], \
+            is_function and returns_value(cursor)
 
     style, start, end = block
     text = "\n".join(lines[start:end + 1])
@@ -149,8 +154,6 @@ def inspect(cursor, lines):
 
     missing = []
     missing_return = False
-    # Une fonction `= default` n'a rien à décrire de plus que son @brief.
-    defaulted = cursor.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.CONSTRUCTOR) and cursor.is_default_method()
     if cursor.kind in _FUNCTION_KINDS and not defaulted:
         documented = set(_PARAM_PATTERN.findall(text))
         names = parameter_names(cursor)

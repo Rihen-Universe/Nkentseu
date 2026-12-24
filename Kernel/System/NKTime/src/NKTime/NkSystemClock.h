@@ -36,8 +36,10 @@
 
 namespace nkentseu {
 
-	/// Instant du calendrier, décomposé. Champs déjà séparés parce que c'est
-	/// sous cette forme qu'on s'en sert : horodater, nommer, afficher.
+	/**
+	 * @brief Instant du calendrier, décomposé. Champs déjà séparés parce que c'est
+	 * sous cette forme qu'on s'en sert : horodater, nommer, afficher.
+	 */
 	struct NkSystemDateTime {
 			int32 year = 0;        ///< année pleine (2026)
 			int32 month = 0;       ///< 1..12
@@ -59,27 +61,45 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_TIME_CLASS_EXPORT NkSystemClock {
 		public:
-			/// Secondes écoulées depuis le 1er janvier 1970, UTC.
-			/// Pour horodater, comparer, ou semer un générateur.
+			/**
+			 * @brief Secondes écoulées depuis le 1er janvier 1970, UTC.
+			 * Pour horodater, comparer, ou semer un générateur.
+			 * @return Le nombre de secondes entières (UnixMilliseconds() / 1000).
+			 */
 			static int64 UnixSeconds() noexcept;
 
-			/// Millisecondes depuis la même époque, quand la seconde est trop
-			/// grossière (séquences d'images, journaux).
+			/**
+			 * @brief Millisecondes depuis la même époque, quand la seconde est trop
+			 * grossière (séquences d'images, journaux).
+			 * @return Le nombre de millisecondes depuis le 1er janvier 1970, UTC.
+			 */
 			static int64 UnixMilliseconds() noexcept;
 
-			/// Heure LOCALE décomposée — celle qu'attend un utilisateur qui lit
-			/// un nom de fichier.
+			/**
+			 * @brief Heure LOCALE décomposée — celle qu'attend un utilisateur qui lit
+			 * un nom de fichier.
+			 * @return La date et l'heure locales ; `valid` vaut false si le système n'a pas pu les lire.
+			 */
 			static NkSystemDateTime LocalNow() noexcept;
 
-			/// Heure UTC décomposée — celle qu'il faut dès que deux machines
-			/// comparent leurs traces.
+			/**
+			 * @brief Heure UTC décomposée — celle qu'il faut dès que deux machines
+			 * comparent leurs traces.
+			 * @return La date et l'heure UTC ; `valid` vaut false si le système n'a pas pu les lire.
+			 */
 			static NkSystemDateTime UtcNow() noexcept;
 
-			/// Horodatage compact `AAAAMMJJ_HHMMSS`, écrit dans `out`.
-			/// Rend false si le tampon est trop petit ou l'heure illisible ;
-			/// dans ce cas `out` reçoit une chaîne vide plutôt qu'un contenu
-			/// partiel — une date à moitié écrite est pire qu'aucune.
-			/// `outSize` doit valoir au moins 16 octets.
+			/**
+			 * @brief Horodatage compact `AAAAMMJJ_HHMMSS`, écrit dans `out`.
+			 * Rend false si le tampon est trop petit ou l'heure illisible ;
+			 * dans ce cas `out` reçoit une chaîne vide plutôt qu'un contenu
+			 * partiel — une date à moitié écrite est pire qu'aucune.
+			 * `outSize` doit valoir au moins 16 octets.
+			 * @param out Tampon qui reçoit la chaîne terminée par zéro.
+			 * @param outSize Taille du tampon en octets, au moins 16.
+			 * @param utc true pour l'heure UTC, false (par défaut) pour l'heure locale.
+			 * @return true si l'horodatage est écrit ; false si `out` est nul, trop petit ou l'heure illisible.
+			 */
 			static bool StampCompact(char *out, usize outSize, bool utc = false) noexcept;
 	};
 
