@@ -77,6 +77,81 @@ def split_words(identifier):
 # Genres dont la documentation est attendue quand ils sont publics dans un en-tête.
 _DOCUMENTED_KINDS = {"class", "struct", "union", "enum", "function", "method", "typedef"}
 
+# Lignes d'un fichier source, lues une fois (voir _documented_across_directives).
+_FILE_LINES = {}
+
+
+def _is_template_specialization(cursor):
+    """
+    @brief Vrai si le curseur est une spécialisation, partielle ou complète, d'un modèle de classe.
+    @param cursor Curseur (ou None).
+    @return Booléen. Une spécialisation complète se reconnaît à son nom affiché, qui porte
+            les arguments du modèle (`NkIsIntegralBase<int>`).
+    """
+    if cursor is None:
+        return False
+    if cursor.kind == cindex.CursorKind.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION:
+        return True
+    return (cursor.kind in (cindex.CursorKind.STRUCT_DECL, cindex.CursorKind.CLASS_DECL,
+                            cindex.CursorKind.UNION_DECL)
+            and "<" in (cursor.displayname or ""))
+
+
+def _documented_across_directives(cursor):
+    """
+    @brief Vrai si un commentaire de documentation suit la déclaration sur sa dernière ligne
+           (`///<`), ou la précède, séparé d'elle seulement par des lignes vides ou des
+           directives du préprocesseur.
+
+    libclang n'attache pas un commentaire séparé par `#if` / `#else` (cas des types qui
+    changent selon la plateforme : la doc est écrite une fois, au-dessus du `#if`).
+    Doxygen, qui évalue le préprocesseur, l'attache.
+
+    @param cursor Curseur de la déclaration.
+    @return Booléen.
+    """
+    path = cursor.location.file.name
+    if path not in _FILE_LINES:
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                _FILE_LINES[path] = handle.read().splitlines()
+        except OSError:
+            _FILE_LINES[path] = []
+    lines = _FILE_LINES[path]
+
+    # Commentaire de fin de ligne (`using u8 = nk_uint8; ///< ...`) : Doxygen l'attache à la
+    # déclaration qu'il suit ; libclang seulement pour les champs et les énumérateurs.
+    end_index = cursor.extent.end.line - 1
+    if 0 <= end_index < len(lines):
+        tail = lines[end_index][cursor.extent.end.column - 1:]
+        if "///<" in tail or "//!<" in tail or "/**<" in tail:
+            return True
+
+    index = cursor.extent.start.line - 2  # la ligne au-dessus de la déclaration (base 0)
+    crossed_directive = False
+    while index >= 0:
+        text = lines[index].strip()
+        if not text:
+            index -= 1
+            continue
+        if text.startswith("#"):
+            crossed_directive = True
+            index -= 1
+            continue
+        break
+    if index < 0 or not crossed_directive:
+        return False
+
+    text = lines[index].strip()
+    if text.startswith(("///", "//!")):
+        return True
+    if text.endswith("*/"):
+        # Remonter jusqu'au début du bloc : il doit s'ouvrir par /** ou /*!.
+        while index >= 0 and "/*" not in lines[index]:
+            index -= 1
+        return index >= 0 and ("/**" in lines[index] or "/*!" in lines[index])
+    return False
+
 
 def is_public_api(cursor, kind):
     """
@@ -97,6 +172,11 @@ def is_public_api(cursor, kind):
         return False
 
     if cursor.access_specifier in (cindex.AccessSpecifier.PRIVATE, cindex.AccessSpecifier.PROTECTED):
+        return False
+
+    # Une spécialisation de modèle (`template <> struct NkIsPointer<T *>`) et ses membres
+    # suivent la documentation du modèle principal : on ne les compte pas à part.
+    if _is_template_specialization(cursor) or _is_template_specialization(cursor.semantic_parent):
         return False
 
     parent = cursor.semantic_parent
@@ -147,7 +227,7 @@ def collect_declarations(unit, module_dir, seen, documentation):
         if is_public_api(cursor, kind):
             doc_key = (key[0], key[2], key[3])
             # Attention : libclang rend une chaîne VIDE (pas None) quand il n'y a rien.
-            documented = bool(cursor.raw_comment)
+            documented = bool(cursor.raw_comment) or _documented_across_directives(cursor)
             documentation[doc_key] = documentation.get(doc_key, False) or documented
     return visited_files
 
