@@ -26,8 +26,8 @@
 
 #pragma once
 
-#ifndef __NKENTSEU_NKVFXCORE_NKVFXNOYAU2D_H__
-#define __NKENTSEU_NKVFXCORE_NKVFXNOYAU2D_H__
+#ifndef __NKENTSEU_NKVFXCORE_NKVFXKERNEL2D_H__
+#define __NKENTSEU_NKVFXCORE_NKVFXKERNEL2D_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
@@ -50,79 +50,79 @@ namespace nkentseu {
 		};
 
 		/// Un groupe de braises devenu UNE lumière.
-		struct NkVfxGroupeLumiere {
+		struct NkVfxLightGroup {
 				float32 x = 0.f;	 ///< barycentre de l'énergie
 				float32 y = 0.f;
 				float32 r = 0.f;	 ///< somme des énergies
 				float32 g = 0.f;
 				float32 b = 0.f;
-				float32 poids = 0.f; ///< r + g + b : ce qui ordonne les groupes quand le plafond mord
-				uint32 nb = 0u;		 ///< braises du groupe (fusions comprises)
+				float32 weight = 0.f; ///< r + g + b : ce qui ordonne les groupes quand le plafond mord
+				uint32 count = 0u;		 ///< braises du groupe (fusions comprises)
 				int32 cx = 0;		 ///< la cellule d'origine (ordre de sortie, stable)
 				int32 cy = 0;
 		};
 
 		/// Le compte d'un regroupement : rien ne disparaît sans être compté.
-		struct NkVfxBilanGroupes {
+		struct NkVfxGroupingStats {
 				uint32 points = 0u;		///< braises retenues (énergie > 0)
-				uint32 groupes = 0u;	///< groupes rendus
-				uint32 fusionnes = 0u;	///< groupes écartés par le plafond, versés dans le plus proche gardé
-				uint32 debordes = 0u;	///< braises tombées hors du travail (plus de NK_VFX_GROUPES_TRAVAIL cellules)
+				uint32 groups = 0u;	///< groupes rendus
+				uint32 merged = 0u;	///< groupes écartés par le plafond, versés dans le plus proche gardé
+				uint32 overflowed = 0u;	///< braises tombées hors du travail (plus de NK_VFX_WORKING_GROUPS cellules)
 		};
 
 		/// Les cellules distinctes suivies à la fois ; au-delà, une braise rejoint le groupe le plus proche (comptée).
-		constexpr uint32 NK_VFX_GROUPES_TRAVAIL = 64u;
+		constexpr uint32 NK_VFX_WORKING_GROUPS = 64u;
 
 		/// Regroupe `n` émissions par cellules carrées de `cellule` (même unité que les positions) et rend au plus `max`
 		/// groupes dans `sortie`, rangés par cellule (cy puis cx). `conserver` faux : les groupes écartés par le plafond
 		/// sont JETÉS (l'ancienne façon naïve ; seule la contre-épreuve du banc s'en sert). Rend le nombre de groupes.
-		uint32 NkVfxRegrouperEmissions(const NkVfxEmission *pts, uint32 n, float32 cellule, NkVfxGroupeLumiere *sortie,
-									   uint32 max, NkVfxBilanGroupes *bilan = nullptr, bool conserver = true) noexcept;
+		uint32 NkVfxGroupEmissions(const NkVfxEmission *pts, uint32 n, float32 cell, NkVfxLightGroup *output,
+									   uint32 max, NkVfxGroupingStats *stats = nullptr, bool conserve = true) noexcept;
 
 		// ---------------------------------------------------------------------
 		// LA DISTORSION DE CHALEUR
 		// ---------------------------------------------------------------------
 
 		/// Une zone de distorsion, dans le repère où l'on déplace (par exemple l'écran de l'hôte, en pixels, y vers le BAS).
-		struct NkVfxZoneDistorsion {
+		struct NkVfxDistortionZone {
 				float32 x0 = 0.f;		///< le rectangle [x0, x1] x [y0, y1] ; y1 est le BAS (le pied de la colonne chaude)
 				float32 y0 = 0.f;
 				float32 x1 = 0.f;
 				float32 y1 = 0.f;
-				float32 force = 0.f;	///< amplitude maximale du déplacement
-				float32 longueur = 1.f; ///< longueur d'onde des ondulations
-				float32 vitesse = 0.f;	///< vitesse de montée des ondulations (unités par seconde)
-				float32 bord = 0.5f;	///< ]0, 1] : la part de la demi-largeur (et du haut) où le champ s'estompe
-				float32 temps = 0.f;	///< secondes (l'horloge de l'hôte : pas fixe compté, jamais l'horloge murale)
+				float32 strength = 0.f;	///< amplitude maximale du déplacement
+				float32 length = 1.f; ///< longueur d'onde des ondulations
+				float32 speed = 0.f;	///< vitesse de montée des ondulations (unités par seconde)
+				float32 edge = 0.5f;	///< ]0, 1] : la part de la demi-largeur (et du haut) où le champ s'estompe
+				float32 time = 0.f;	///< secondes (l'horloge de l'hôte : pas fixe compté, jamais l'horloge murale)
 				float32 phase = 0.f;	///< tirée de la graine : deux feux voisins ne battent pas ensemble
 		};
 
 		/// La phase d'une graine, [0, 2 pi[ (hachage entier : même graine, même phase sur toute machine).
-		float32 NkVfxPhaseDeGraine(uint32 graine) noexcept;
+		float32 NkVfxSeedPhase(uint32 seed) noexcept;
 
 		/// Vrai si le point est DANS le rectangle de la zone (bords compris).
-		bool NkVfxDansZone(const NkVfxZoneDistorsion &z, float32 x, float32 y) noexcept;
+		bool NkVfxInZone(const NkVfxDistortionZone &z, float32 x, float32 y) noexcept;
 
 		/// Le déplacement en (x, y). NUL hors du rectangle et EXACTEMENT nul sur son bord (smoothstep de 0 à 1) : une
 		/// géométrie coupée le long du bord se recolle sans fissure. |d| <= 1,1 x force.
-		math::NkVec2f NkVfxDecalageDistorsion(const NkVfxZoneDistorsion &z, float32 x, float32 y) noexcept;
+		math::NkVec2f NkVfxDistortionOffset(const NkVfxDistortionZone &z, float32 x, float32 y) noexcept;
 
 		// ---------------------------------------------------------------------
 		// LE RUBAN
 		// ---------------------------------------------------------------------
 
 		/// Le plafond des points d'un ruban construit en une fois.
-		constexpr uint32 NK_VFX_RUBAN_POINTS_MAX = 64u;
+		constexpr uint32 NK_VFX_RIBBON_POINTS_MAX = 64u;
 
 		/// Les deux bords d'un ruban le long de `pts` (n points, du plus récent au plus ancien), de demi-largeur
-		/// `demiLargeurs[i]` en chaque point. Un point confondu avec le précédent gardé (moins de 1e-6) est sauté ;
+		/// `halfWidths[i]` en chaque point. Un point confondu avec le précédent gardé (moins de 1e-6) est sauté ;
 		/// `source[k]` (facultatif) dit de quel point d'entrée vient la sortie k. L'onglet d'un coude est borné à
-		/// `ongletMax` fois la demi-largeur (un coude en épingle ne lance pas une pointe à l'infini). Rend le nombre de
-		/// paires écrites (0 si moins de deux points distincts). Au plus NK_VFX_RUBAN_POINTS_MAX points lus.
-		uint32 NkVfxConstruireRuban(const math::NkVec2f *pts, const float32 *demiLargeurs, uint32 n, float32 ongletMax,
-									math::NkVec2f *gauche, math::NkVec2f *droite, uint32 *source = nullptr) noexcept;
+		/// `maxMiter` fois la demi-largeur (un coude en épingle ne lance pas une pointe à l'infini). Rend le nombre de
+		/// paires écrites (0 si moins de deux points distincts). Au plus NK_VFX_RIBBON_POINTS_MAX points lus.
+		uint32 NkVfxBuildRibbon(const math::NkVec2f *pts, const float32 *halfWidths, uint32 n, float32 maxMiter,
+									math::NkVec2f *left, math::NkVec2f *right, uint32 *source = nullptr) noexcept;
 
 	} // namespace vfx
 } // namespace nkentseu
 
-#endif // __NKENTSEU_NKVFXCORE_NKVFXNOYAU2D_H__
+#endif // __NKENTSEU_NKVFXCORE_NKVFXKERNEL2D_H__

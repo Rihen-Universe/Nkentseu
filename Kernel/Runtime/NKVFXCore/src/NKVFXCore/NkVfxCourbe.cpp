@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxCourbe.cpp
+// NkVfxCurve.cpp
 // =============================================================================
-// Les courbes et les dégradés sur la vie d'une particule (voir NkVfxCourbe.h).
+// Les courbes et les dégradés sur la vie d'une particule (voir NkVfxCurve.h).
 //
 // Deux contre-épreuves du CODE (variable NK_WS_MUTATION, la même pour tous les bancs) :
 //   - `vfx-courbe-segment-precedent` : l'instant d'une clé est rangé dans le segment PRÉCÉDENT (fraction 1 au lieu
@@ -18,75 +18,75 @@ namespace nkentseu {
 
 		namespace {
 
-			bool MutationDemandee(const char *nom) noexcept {
+			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
-				if (m == nullptr || nom == nullptr) {
+				if (m == nullptr || name == nullptr) {
 					return false;
 				}
-				while (*m != '\0' && *m == *nom) {
+				while (*m != '\0' && *m == *name) {
 					++m;
-					++nom;
+					++name;
 				}
-				return *m == '\0' && *nom == '\0';
+				return *m == '\0' && *name == '\0';
 			}
 
 			/// Les contre-épreuves, lues une fois (l'évaluation est appelée pour chaque particule).
 			struct Mutations {
-					bool segmentPrecedent;
-					bool lisseLineaire;
+					bool previousSegment;
+					bool smoothAsLinear;
 			};
 
-			const Mutations &Lues() noexcept {
-				static const Mutations m = {MutationDemandee("vfx-courbe-segment-precedent"),
-											MutationDemandee("vfx-courbe-lisse-lineaire")};
+			const Mutations &ReadMutations() noexcept {
+				static const Mutations m = {MutationRequested("vfx-courbe-segment-precedent"),
+											MutationRequested("vfx-courbe-lisse-lineaire")};
 				return m;
 			}
 
 			/// Où tombe `t` parmi les `nb` clés (nb >= 1) : -1 sur ou avant la première (NaN compris), +1 sur ou après
 			/// la dernière, 0 dans le segment [k, k + 1[ à la fraction `s` de [0, 1[.
 			template <typename Cle>
-			int32 Situer(const Cle *cles, uint32 nb, float32 t, uint32 &k, float32 &s) noexcept {
-				const bool precedent = Lues().segmentPrecedent;
-				if (!(t > cles[0].t)) {
+			int32 Locate(const Cle *keys, uint32 count, float32 t, uint32 &k, float32 &s) noexcept {
+				const bool previous = ReadMutations().previousSegment;
+				if (!(t > keys[0].t)) {
 					return -1;
 				}
-				const float32 derniere = cles[nb - 1u].t;
-				if (precedent ? t > derniere : !(t < derniere)) {
+				const float32 last = keys[count - 1u].t;
+				if (previous ? t > last : !(t < last)) {
 					return 1;
 				}
 				k = 0u;
-				for (uint32 i = 1u; i + 1u < nb; ++i) {
-					if (precedent ? cles[i].t < t : cles[i].t <= t) {
+				for (uint32 i = 1u; i + 1u < count; ++i) {
+					if (previous ? keys[i].t < t : keys[i].t <= t) {
 						k = i;
 					} else {
 						break;
 					}
 				}
-				s = (t - cles[k].t) / (cles[k + 1u].t - cles[k].t);
+				s = (t - keys[k].t) / (keys[k + 1u].t - keys[k].t);
 				return 0;
 			}
 
 			/// La part du chemin entre deux clés, selon l'interpolation.
-			float32 Part(NkVfxInterpolation mode, float32 s) noexcept {
-				if (mode == NkVfxInterpolation::NK_PALIER) {
+			float32 EaseFraction(NkVfxInterpolation mode, float32 s) noexcept {
+				if (mode == NkVfxInterpolation::NK_VfxInterpolation_Step) {
 					return 0.f;
 				}
-				if (mode == NkVfxInterpolation::NK_LISSE && !Lues().lisseLineaire) {
+				if (mode == NkVfxInterpolation::NK_VfxInterpolation_Smooth && !ReadMutations().smoothAsLinear) {
 					return s * s * (3.f - 2.f * s);
 				}
 				return s;
 			}
 
 			template <typename Cle>
-			bool InstantsValides(const Cle *cles, uint32 nb, NkVfxInterpolation mode) noexcept {
-				if (nb == 0u || nb > NK_VFX_CLES_MAX || static_cast<uint8>(mode) > 2u) {
+			bool KeyTimesValid(const Cle *keys, uint32 count, NkVfxInterpolation mode) noexcept {
+				if (count == 0u || count > NK_VFX_KEYS_MAX || static_cast<uint8>(mode) > 2u) {
 					return false;
 				}
-				if (!(cles[0].t >= 0.f) || !(cles[nb - 1u].t <= 1.f)) {
+				if (!(keys[0].t >= 0.f) || !(keys[count - 1u].t <= 1.f)) {
 					return false;
 				}
-				for (uint32 i = 1u; i < nb; ++i) {
-					if (!(cles[i].t > cles[i - 1u].t)) {
+				for (uint32 i = 1u; i < count; ++i) {
+					if (!(keys[i].t > keys[i - 1u].t)) {
 						return false;
 					}
 				}
@@ -95,58 +95,58 @@ namespace nkentseu {
 
 		} // namespace
 
-		bool NkVfxCourbeValide(const NkVfxCourbe &c) noexcept {
-			return InstantsValides(c.cles, c.nb, c.mode);
+		bool NkVfxCurveValid(const NkVfxCurve &c) noexcept {
+			return KeyTimesValid(c.keys, c.count, c.mode);
 		}
 
-		bool NkVfxDegradeValide(const NkVfxDegrade &d) noexcept {
-			return InstantsValides(d.cles, d.nb, d.mode);
+		bool NkVfxGradientValid(const NkVfxGradient &d) noexcept {
+			return KeyTimesValid(d.keys, d.count, d.mode);
 		}
 
-		float32 NkVfxEvaluer(const NkVfxCourbe &c, float32 t) noexcept {
-			if (c.nb == 0u) {
+		float32 NkVfxEvaluate(const NkVfxCurve &c, float32 t) noexcept {
+			if (c.count == 0u) {
 				return 0.f;
 			}
-			const uint32 nb = c.nb > NK_VFX_CLES_MAX ? NK_VFX_CLES_MAX : c.nb;
+			const uint32 count = c.count > NK_VFX_KEYS_MAX ? NK_VFX_KEYS_MAX : c.count;
 			uint32 k = 0u;
 			float32 s = 0.f;
-			const int32 ou = Situer(c.cles, nb, t, k, s);
-			if (ou < 0) {
-				return c.cles[0].v;
+			const int32 where = Locate(c.keys, count, t, k, s);
+			if (where < 0) {
+				return c.keys[0].v;
 			}
-			if (ou > 0) {
-				return c.cles[nb - 1u].v;
+			if (where > 0) {
+				return c.keys[count - 1u].v;
 			}
-			const float32 a = c.cles[k].v;
-			const float32 b = c.cles[k + 1u].v;
-			return a + (b - a) * Part(c.mode, s);
+			const float32 a = c.keys[k].v;
+			const float32 b = c.keys[k + 1u].v;
+			return a + (b - a) * EaseFraction(c.mode, s);
 		}
 
-		uint32 NkVfxEvaluer(const NkVfxDegrade &d, float32 t) noexcept {
-			if (d.nb == 0u) {
+		uint32 NkVfxEvaluate(const NkVfxGradient &d, float32 t) noexcept {
+			if (d.count == 0u) {
 				return 0u;
 			}
-			const uint32 nb = d.nb > NK_VFX_CLES_MAX ? NK_VFX_CLES_MAX : d.nb;
+			const uint32 count = d.count > NK_VFX_KEYS_MAX ? NK_VFX_KEYS_MAX : d.count;
 			uint32 k = 0u;
 			float32 s = 0.f;
-			const int32 ou = Situer(d.cles, nb, t, k, s);
-			if (ou < 0) {
-				return d.cles[0].couleur;
+			const int32 where = Locate(d.keys, count, t, k, s);
+			if (where < 0) {
+				return d.keys[0].color;
 			}
-			if (ou > 0) {
-				return d.cles[nb - 1u].couleur;
+			if (where > 0) {
+				return d.keys[count - 1u].color;
 			}
-			const uint32 a = d.cles[k].couleur;
-			const uint32 b = d.cles[k + 1u].couleur;
-			const float32 f = Part(d.mode, s);
+			const uint32 a = d.keys[k].color;
+			const uint32 b = d.keys[k + 1u].color;
+			const float32 f = EaseFraction(d.mode, s);
 			uint32 r = 0u;
 			for (uint32 i = 0u; i < 4u; ++i) {
-				const uint32 decalage = 24u - 8u * i;
-				const float32 ca = static_cast<float32>((a >> decalage) & 0xFFu);
-				const float32 cb = static_cast<float32>((b >> decalage) & 0xFFu);
+				const uint32 offset = 24u - 8u * i;
+				const float32 ca = static_cast<float32>((a >> offset) & 0xFFu);
+				const float32 cb = static_cast<float32>((b >> offset) & 0xFFu);
 				float32 v = ca + (cb - ca) * f + 0.5f;
 				v = v < 0.f ? 0.f : (v > 255.f ? 255.f : v);
-				r |= (static_cast<uint32>(v) & 0xFFu) << decalage;
+				r |= (static_cast<uint32>(v) & 0xFFu) << offset;
 			}
 			return r;
 		}

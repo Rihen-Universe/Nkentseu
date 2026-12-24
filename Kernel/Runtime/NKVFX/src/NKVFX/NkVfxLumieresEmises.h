@@ -4,7 +4,7 @@
 // Description :
 //   LES LUMIÈRES ÉMISES EN 3D (10/12/2026, vfx-4). Le premier usage de NKVFXCore par NKVFX : des centaines de braises
 //   d'une scène 3D ne peuvent pas être des centaines de lumières du renderer. On les REGROUPE sur le plan horizontal
-//   (x, z) par le noyau sans hôte (vfx::NkVfxRegrouperEmissions, le même calcul que le dessin léger 2D) : un groupe
+//   (x, z) par le noyau sans hôte (vfx::NkVfxGroupEmissions, le même calcul que le dessin léger 2D) : un groupe
 //   devient UNE lumière ponctuelle, au barycentre de l'énergie de ses braises sur le plan, de la somme de leur énergie.
 //   L'énergie est CONSERVÉE quand le plafond de lumières mord (le noyau verse un groupe écarté dans le plus proche).
 //

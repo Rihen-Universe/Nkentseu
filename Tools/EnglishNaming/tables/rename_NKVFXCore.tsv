@@ -1,0 +1,849 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKVFXCore : noms français -> anglais (etude-createurs-2, 24/12/2026), appliquée par nk_rename.py --table.
+# Portée vide : nom public distinctif (NkVfx..., NK_...) ; un membre public au nom courant est écrit deux fois,
+# portée NKVFXCore et portée NKVFX (ses seuls appelants dans ce dépôt). Pour rejouer sur un dépôt privé qui inclut
+# NKVFXCore (Unkeny...), ajouter une copie de ces lignes avec la portée de ce dépôt. Les autres : le dossier du module.
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Ajouter	Append	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::AjouterEntier	AppendInteger	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Etendre	GrowBox	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Melange	Lerp	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::MelangeCouleur	LerpColor	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Melanger	MixBits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::MutationDemandee	MutationRequested	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Regime	SteadyStateCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Unite	UnitFloat	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::NkVfxDecrire	NkVfxDescribe		
+NKVFXCore	function	nkentseu::vfx::NkVfxEffetNeuf	NkVfxNewEffect		
+NKVFXCore	function	nkentseu::vfx::NkVfxInstantane	NkVfxSnapshot		
+NKVFXCore	function	nkentseu::vfx::NkVfxResumer	NkVfxSummarize		
+NKVFXCore	local	nkentseu::vfx::(anonymous)::AjouterEntier()::chiffres	digits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::AjouterEntier()::endroit	place	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::MelangeCouleur()::decalage	offset	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Regime()::plafond	cap	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Regime()::vie	life	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxDecrire()::premier	first	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxEffetNeuf()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::borne	bound	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::facteur	factor	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::graine	seed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::immobile	still	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::nbE	emitterCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::part	share	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::premierSeul	firstOnly	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::rafaleSeule	burstOnly	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::regimes	steadyCounts	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::taille	size	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::vie	life	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxInstantane()::vitesse	speed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Ajouter()::capacite	capacity	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Ajouter()::tampon	buffer	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::AjouterEntier()::capacite	capacity	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::AjouterEntier()::tampon	buffer	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::MutationDemandee()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxDecrire()::capacite	capacity	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxDecrire()::tampon	buffer	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxEffetNeuf()::sortie	output	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxInstantane()::boite	box	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxInstantane()::sortie	output	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::additif	additive	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::additif	additive	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::couleur	color	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::couleur	color	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::emetteur	emitter	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::emetteur	emitter	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::forme	shape	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::forme	shape	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::rayon	radius	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxPointApercu::rayon	radius	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::distorsions	distortions	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::distorsions	distortions	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::emetteurs	emitters	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::emetteurs	emitters	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::lumieres	lights	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::lumieres	lights	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::plafond	cap	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::plafond	cap	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::trainees	trails	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxResume::trainees	trails	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	struct	nkentseu::vfx::NkVfxBoiteApercu	NkVfxPreviewBox		
+NKVFXCore	struct	nkentseu::vfx::NkVfxPointApercu	NkVfxPreviewPoint		
+NKVFXCore	struct	nkentseu::vfx::NkVfxResume	NkVfxSummary		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_APERCU_POINTS	NK_VFX_PREVIEW_POINTS		
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Mutations::lisseLineaire	smoothAsLinear	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Mutations::segmentPrecedent	previousSegment	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::InstantsValides	KeyTimesValid	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Lues	ReadMutations	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Part	EaseFraction	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Situer	Locate	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::NkVfxCourbeValide	NkVfxCurveValid		
+NKVFXCore	function	nkentseu::vfx::NkVfxDegradeValide	NkVfxGradientValid		
+NKVFXCore	function	nkentseu::vfx::NkVfxEvaluer	NkVfxEvaluate		
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Situer()::derniere	last	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Situer()::precedent	previous	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxEvaluer()::decalage	offset	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxEvaluer()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxEvaluer()::ou	where	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::InstantsValides()::cles	keys	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::InstantsValides()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Situer()::cles	keys	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Situer()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxInterpolation::NK_LINEAIRE	NK_VfxInterpolation_Linear		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxInterpolation::NK_LISSE	NK_VfxInterpolation_Smooth		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxInterpolation::NK_PALIER	NK_VfxInterpolation_Step		
+NKVFXCore	field	nkentseu::vfx::NkVfxCleCouleur::couleur	color	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxCleCouleur::couleur	color	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxCourbe::cles	keys	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxCourbe::cles	keys	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxCourbe::nb	count	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxCourbe::nb	count	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxDegrade::cles	keys	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxDegrade::cles	keys	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxDegrade::nb	count	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxDegrade::nb	count	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	struct	nkentseu::vfx::NkVfxCle	NkVfxKey		
+NKVFXCore	struct	nkentseu::vfx::NkVfxCleCouleur	NkVfxColorKey		
+NKVFXCore	struct	nkentseu::vfx::NkVfxCourbe	NkVfxCurve		
+NKVFXCore	struct	nkentseu::vfx::NkVfxDegrade	NkVfxGradient		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_CLES_MAX	NK_VFX_KEYS_MAX		
+NKVFXCore	enum	nkentseu::vfx::(anonymous)::Genre	FieldKind	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enum	nkentseu::vfx::(anonymous)::Porteur	FieldOwner	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::BOOLEEN	NK_FieldKind_Boolean	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::CLES	NK_FieldKind_Keys	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::CLES_COULEUR	NK_FieldKind_Color_Keys	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::COULEUR	NK_FieldKind_Color	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::DIMENSION	NK_FieldKind_Dimension	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::ENTIER	NK_FieldKind_Integer	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::ESPACE	NK_FieldKind_Space	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::FORME	NK_FieldKind_Shape	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::INTERPOLATION	NK_FieldKind_Interpolation	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::NOM	NK_FieldKind_Name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::REEL	NK_FieldKind_Real	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Genre::ZONE	NK_FieldKind_Zone	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Porteur::EMETTEUR	NK_FieldOwner_Emitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enumerator	nkentseu::vfx::(anonymous)::Porteur::SYSTEME	NK_FieldOwner_System	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Champ::cle	key	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Champ::decalage	offset	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Champ::depuis	sinceVersion	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Champ::genre	kind	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Ecrivain::deborde	overflowed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Ligne::mot	words	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Ligne::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Ligne::taille	sizes	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Ligne::tropLongue	tooLong	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::champs	fields	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::depuis	sinceVersion	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::drapeau	flag	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::mot	keyword	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::porteur	owner	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Section::verifier	check	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::BitsDe	FloatToBits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::DeBits	BitsToFloat	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Decouper	SplitWords	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::EcrireSection	WriteSection	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::EcrireValeur	WriteValue	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Egal	Equal	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::EmetteurDe	EmitterOf	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::EstChiffre	IsDigit	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::LireEntier	ReadInteger	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::LireHexa8	ReadHex8	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::LireReel	ReadReal	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::LireValeur	ReadValue	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::MemeNom	SameName	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::MotsDe	EnumWords	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::NomValide	IsValidName	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::ValeurHexa	HexValue	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierCourbeRotation	CheckRotationCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierCourbeTaille	CheckSizeCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierCourbeVitesse	CheckSpeedCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierDegrade	CheckGradient	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierImages	CheckFlipbook	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierLiens	CheckLinks	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierSous	CheckSubEmitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierSousMort	CheckSubOnDeath	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::VerifierSousNaissance	CheckSubOnBirth	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::NkVfxEcrireTexte	NkVfxWriteText		
+NKVFXCore	function	nkentseu::vfx::NkVfxLireTexte	NkVfxReadText		
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Decouper()::debut	start	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::EcrireValeur()::mots	words	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::EcrireValeur()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::EcrireValeur()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Ecrivain::Hexa8()::kHexa	kHexDigits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::Ecrivain::Reel()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireReel()::eChiffre	exponentDigit	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireReel()::kPlein	kFullDigits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireReel()::kPuissances	kPowers	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireReel()::negatif	negative	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireReel()::unChiffre	anyDigit	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::couleur	color	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::courbe	curve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::degrade	gradient	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::deux	two	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::fin	end	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::mots	words	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::liens	links	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::pas	step	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::suivant	next	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::vers	to	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::courant	current	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::egal	equal	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::entete	header	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::fin	end	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::laxiste	lax	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::mot	word	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::numero	number	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::raison	reason	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::versionIgnoree	versionIgnored	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_VFX_CHAMP_E	NK_VFX_FIELD_E	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_VFX_CHAMP_E2	NK_VFX_FIELD_E2	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_VFX_CHAMP_S	NK_VFX_FIELD_S	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_VFX_DRAPEAU	NK_VFX_FLAG	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_VFX_NB	NK_VFX_COUNT	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::(anonymous)::Ecrivain::Car	AppendChar	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::(anonymous)::Ecrivain::Entier	AppendInteger	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::(anonymous)::Ecrivain::Hexa8	AppendHex8	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::(anonymous)::Ecrivain::Reel	AppendReal	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::(anonymous)::Ecrivain::Texte	AppendText	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::EcrireSection()::sixChiffres	sixDigits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::EcrireValeur()::sixChiffres	sixDigits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Ecrivain::Reel()::sixChiffres	sixDigits	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::MotsDe()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::NomValide()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxEcrireTexte()::capacite	capacity	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxEcrireTexte()::tampon	buffer	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxLireTexte()::erreur	error	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxLireTexte()::sortie	output	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxLireTexte()::taille	size	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxLireTexte()::texte	text	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Champ	Field	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Ecrivain	Writer	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Ligne	Line	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::MOTS_MAX	WORDS_MAX	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::SANS_DRAPEAU	NO_FLAG	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kApparition	kSpawn	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kCouleur	kColor	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kCourbeRotation	kRotationCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kCourbeTaille	kSizeCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kCourbeVitesse	kSpeedCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kDegrade	kGradient	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kDistorsion	kDistortion	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kEclairage	kLighting	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kEmetteur	kEmitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kEspaces	kSpaces	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kForme	kShape	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kFormes	kShapes	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kImages	kFlipbook	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kLumiere	kLight	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kMouvement	kMotion	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kNbSections	kSectionCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kSousMort	kSubOnDeath	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kSousNaissance	kSubOnBirth	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kSysteme	kSystem	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kTaille	kSize	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kTrainee	kTrail	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kVent	kWind	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kVie	kLife	Kernel/Runtime/NKVFXCore	
+NKVFXCore	enum	nkentseu::vfx::NkVfxEspace	NkVfxSpace		
+NKVFXCore	enum	nkentseu::vfx::NkVfxForme	NkVfxShape		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxEspace::NK_LOCAL	NK_VfxSpace_Local		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxEspace::NK_MONDE	NK_VfxSpace_World		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxForme::NK_DOUCE	NK_VfxShape_Soft		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxForme::NK_PLEINE	NK_VfxShape_Solid		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxForme::NK_RUBAN	NK_VfxShape_Ribbon		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxForme::NK_TRAIT	NK_VfxShape_Streak		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxZone::NK_BOITE	NK_VfxZone_Box		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxZone::NK_DISQUE	NK_VfxZone_Disc		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxZone::NK_LIGNE	NK_VfxZone_Line		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxZone::NK_POINT	NK_VfxZone_Point		
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::additif	additive	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::additif	additive	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::boucle	loop	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::boucle	loop	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::couleurDebut	startColor	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::couleurDebut	startColor	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::couleurFin	endColor	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::couleurFin	endColor	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::couleurMilieu	midColor	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::couleurMilieu	midColor	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::courbeRotation	rotationCurve	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::courbeRotation	rotationCurve	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::courbeTaille	sizeCurve	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::courbeTaille	sizeCurve	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::courbeVitesse	speedCurve	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::courbeVitesse	speedCurve	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::debit	spawnRate	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::debit	spawnRate	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::decalageX	offsetX	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::decalageX	offsetX	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::decalageY	offsetY	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::decalageY	offsetY	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::degrade	gradient	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::degrade	gradient	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::dispersion	spread	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::dispersion	spread	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::distorsion	distortion	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::distorsion	distortion	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::duree	duration	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::duree	duration	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::eclairage	lighting	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::eclairage	lighting	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::forme	shape	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::forme	shape	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::frein	drag	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::frein	drag	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::graine	seed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::graine	seed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::gravite	gravity	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::gravite	gravity	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::graviteX	gravityX	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::graviteX	gravityX	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::images	flipbook	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::images	flipbook	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::largeurZone	zoneWidth	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::largeurZone	zoneWidth	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::lumiere	light	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::lumiere	light	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::maxParticules	maxParticles	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::maxParticules	maxParticles	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::nom	name	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::nom	name	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::rafale	burst	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::rafale	burst	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::rayonZone	zoneRadius	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::rayonZone	zoneRadius	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::sousMort	subOnDeath	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::sousMort	subOnDeath	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::sousNaissance	subOnBirth	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::sousNaissance	subOnBirth	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::tailleDebut	startSize	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::tailleDebut	startSize	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::tailleFin	endSize	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::tailleFin	endSize	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::trainee	trail	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::trainee	trail	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vent	wind	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vent	wind	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vieMax	maxLife	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vieMax	maxLife	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vieMin	minLife	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vieMin	minLife	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vitesseMax	maxSpeed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vitesseMax	maxSpeed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vitesseMin	minSpeed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxEmetteur::vitesseMin	minSpeed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxErreurFormat::ligne	line	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxErreurFormat::ligne	line	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxErreurFormat::raison	reason	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxErreurFormat::raison	reason	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::bord	edge	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::bord	edge	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::force	strength	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::force	strength	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::graine	seed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::graine	seed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::longueur	length	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::longueur	length	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::pas	step	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::pas	step	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::suitEmetteur	followsEmitter	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::suitEmetteur	followsEmitter	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::vitesse	speed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleDistorsion::vitesse	speed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::couleur	color	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::couleur	color	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::intensite	intensity	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::intensite	intensity	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::ombres	shadows	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::ombres	shadows	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::portee	range	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::portee	range	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::scintillement	flicker	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleEclairage::scintillement	flicker	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::cellule	cell	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::cellule	cell	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::chaleur	heat	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::chaleur	heat	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::couleur	color	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::couleur	color	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::groupesMax	maxGroups	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::groupesMax	maxGroups	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::intensite	intensity	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::intensite	intensity	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::portee	range	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleLumiere::portee	range	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleSous::cible	target	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleSous::cible	target	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleSous::heritage	inheritVelocity	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleSous::heritage	inheritVelocity	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleSous::nombre	count	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleSous::nombre	count	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleTrainee::intervalle	interval	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleTrainee::intervalle	interval	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleTrainee::largeur	width	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleTrainee::largeur	width	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleTrainee::opacite	opacity	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleTrainee::opacite	opacity	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleVent::prise	influence	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleVent::prise	influence	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleVent::souffle	gust	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleVent::souffle	gust	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::emetteurs	emitters	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::emetteurs	emitters	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::espace	space	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::espace	space	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::graine	seed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::graine	seed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::nbEmetteurs	emitterCount	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::nbEmetteurs	emitterCount	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::plafond	cap	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxSysteme::plafond	cap	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	struct	nkentseu::vfx::NkVfxEmetteur	NkVfxEmitter		
+NKVFXCore	struct	nkentseu::vfx::NkVfxErreurFormat	NkVfxFormatError		
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleDistorsion	NkVfxModuleDistortion		
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleEclairage	NkVfxModuleLighting		
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleLumiere	NkVfxModuleLight		
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleSous	NkVfxModuleSubEmitter		
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleTrainee	NkVfxModuleTrail		
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleVent	NkVfxModuleWind		
+NKVFXCore	struct	nkentseu::vfx::NkVfxSysteme	NkVfxSystem		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_EMETTEURS_MAX	NK_VFX_EMITTERS_MAX		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_NOM_MAX	NK_VFX_NAME_MAX		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_SOUS_NOMBRE_MAX	NK_VFX_SUB_COUNT_MAX		
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Cumul::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Cumul::poids	weight	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::AvantCellule	LessByCell	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::AvantPoids	LessByWeight	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Borne	Clamp	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Lisse01	SmoothStep01	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Normer	SafeNormalize	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::PlusProche	Nearest	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Verser	MergeInto	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::NkVfxConstruireRuban	NkVfxBuildRibbon		
+NKVFXCore	function	nkentseu::vfx::NkVfxDansZone	NkVfxInZone		
+NKVFXCore	function	nkentseu::vfx::NkVfxDecalageDistorsion	NkVfxDistortionOffset		
+NKVFXCore	function	nkentseu::vfx::NkVfxPhaseDeGraine	NkVfxSeedPhase		
+NKVFXCore	function	nkentseu::vfx::NkVfxRegrouperEmissions	NkVfxGroupEmissions		
+NKVFXCore	local	nkentseu::vfx::(anonymous)::PlusProche()::meilleur	best	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::apres	after	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::avant	before	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::dApres	dAfter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::dAvant	dBefore	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::garde	kept	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRegrouperEmissions()::cible	target	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRegrouperEmissions()::cumuls	accumulators	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRegrouperEmissions()::garde	kept	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRegrouperEmissions()::ordre	order	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRegrouperEmissions()::tous	all	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::PlusProche()::cumuls	accumulators	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::PlusProche()::liste	list	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Verser()::dans	into	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Verser()::de	from	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxConstruireRuban()::demiLargeurs	halfWidths	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxConstruireRuban()::droite	right	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxConstruireRuban()::gauche	left	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxConstruireRuban()::ongletMax	maxMiter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxPhaseDeGraine()::graine	seed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxRegrouperEmissions()::bilan	stats	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxRegrouperEmissions()::cellule	cell	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxRegrouperEmissions()::conserver	conserve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxRegrouperEmissions()::sortie	output	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Cumul	Accumulator	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::(anonymous)::kDeuxPi	kTwoPi	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanGroupes::debordes	overflowed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanGroupes::debordes	overflowed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanGroupes::fusionnes	merged	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanGroupes::fusionnes	merged	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanGroupes::groupes	groups	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanGroupes::groupes	groups	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxGroupeLumiere::nb	count	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxGroupeLumiere::nb	count	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxGroupeLumiere::poids	weight	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxGroupeLumiere::poids	weight	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::bord	edge	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::bord	edge	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::force	strength	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::force	strength	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::longueur	length	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::longueur	length	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::temps	time	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::temps	time	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::vitesse	speed	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxZoneDistorsion::vitesse	speed	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	struct	nkentseu::vfx::NkVfxBilanGroupes	NkVfxGroupingStats		
+NKVFXCore	struct	nkentseu::vfx::NkVfxGroupeLumiere	NkVfxLightGroup		
+NKVFXCore	struct	nkentseu::vfx::NkVfxZoneDistorsion	NkVfxDistortionZone		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_GROUPES_TRAVAIL	NK_VFX_WORKING_GROUPS		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_RUBAN_POINTS_MAX	NK_VFX_RIBBON_POINTS_MAX		
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Decalee	ShiftedMutation	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::NkVfxImageAuTemps	NkVfxFrameAtTime		
+NKVFXCore	function	nkentseu::vfx::NkVfxImagesTotal	NkVfxFrameCount		
+NKVFXCore	function	nkentseu::vfx::NkVfxImagesValide	NkVfxFlipbookValid		
+NKVFXCore	function	nkentseu::vfx::NkVfxRectDeImage	NkVfxFrameRectOf		
+NKVFXCore	local	nkentseu::vfx::NkVfxImageAuTemps()::depart	start	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxImageAuTemps()::pas	step	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRectDeImage()::col	column	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxImageAuTemps()::tirage	draw	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxImageAuTemps()::vie	life	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxRectDeImage()::image	frame	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::boucle	loop	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::boucle	loop	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::cadence	frameRate	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::cadence	frameRate	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::colonnes	columns	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::colonnes	columns	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::hasard	randomStart	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::hasard	randomStart	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::lignes	rows	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::lignes	rows	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::nombre	count	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxModuleImages::nombre	count	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	struct	nkentseu::vfx::NkVfxModuleImages	NkVfxModuleFlipbook		
+NKVFXCore	struct	nkentseu::vfx::NkVfxRectImage	NkVfxFrameRect		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_PLANCHE_COTE_MAX	NK_VFX_FLIPBOOK_SIDE_MAX		
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Mutations::indiceDecale	shiftedIndex	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::(anonymous)::Mutations::sousMuet	silentSub	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::IndiceDe	EmitterIndex	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	nkentseu::vfx::(anonymous)::Tirage	DrawHash	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Annoncer()::cible	target	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Annoncer()::cle	key	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Annoncer()::sous	sub	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Avancer()::faits	done	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Avancer()::pas	step	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Habiller()::taille	size	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Naitre()::vitesse	speed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Pas()::etat	state	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Pas()::naissances	births	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Pas()::nee	born	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Pas()::nombre	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxProducteur::Pas()::sous	sub	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Annoncer	QueueEvent	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Annoncer	QueueEvent	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Avancer	Advance	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Avancer	Advance	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Commencer	Start	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Commencer	Start	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Habiller	UpdateAppearance	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Habiller	UpdateAppearance	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Naitre	Spawn	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Naitre	Spawn	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Pas	Step	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Pas	Step	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::IndiceDe()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Tirage()::canal	channel	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Tirage()::cle	key	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Tirage()::indice	index	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxProducteur::Annoncer()::mort	onDeath	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxProducteur::Commencer()::capacite	capacity	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxProducteur::Commencer()::reservoir	pool	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxProducteur::Naitre()::cle	key	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	nkentseu::vfx::NkVfxProducteur::Naitre()::indice	index	Kernel/Runtime/NKVFXCore	
+NKVFXCore	class	nkentseu::vfx::NkVfxProducteur	NkVfxProducer		
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::evenementsPerdus	lostEvents	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::evenementsPerdus	lostEvents	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::morts	deaths	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::morts	deaths	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::naissances	births	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::naissances	births	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::pas	steps	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::pas	steps	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::pasJetes	droppedSteps	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::pasJetes	droppedSteps	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::refuseesEmetteur	rejectedByEmitter	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::refuseesEmetteur	rejectedByEmitter	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::refuseesPlafond	rejectedByCap	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::refuseesPlafond	rejectedByCap	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::sousNees	subBirths	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxBilanProducteur::sousNees	subBirths	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::couleur	color	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::couleur	color	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::emetteur	emitter	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::emetteur	emitter	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::image	frame	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::image	frame	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::indice	index	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::indice	index	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::taille	size	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::taille	size	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::tirage	draw	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::tirage	draw	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::vie	life	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxParticule::vie	life	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::EtatEmetteur::accumulateur	accumulator	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::EtatEmetteur::cle	key	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::EtatEmetteur::naissances	births	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::EtatEmetteur::rafaleFaite	burstDone	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::EtatEmetteur::vivantes	alive	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::Evenement::cible	target	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::Evenement::cle	key	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::Evenement::indice	index	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::Evenement::mort	onDeath	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mBilan	mStats	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mCapacite	mCapacity	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mCibleMort	mDeathTarget	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mCibleNaissance	mBirthTarget	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mEtats	mStates	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mEvenements	mEvents	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mNb	mCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mNbEvenements	mEventCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mPlafond	mCap	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mReservoir	mPool	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mReste	mRemainder	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	nkentseu::vfx::NkVfxProducteur::mSysteme	mSystem	Kernel/Runtime/NKVFXCore	
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Bilan	Stats	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Bilan	Stats	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Nb	Count	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Nb	Count	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Particules	Particles	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
+NKVFXCore	method	nkentseu::vfx::NkVfxProducteur::Particules	Particles	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
+NKVFXCore	struct	nkentseu::vfx::NkVfxBilanProducteur	NkVfxProducerStats		
+NKVFXCore	struct	nkentseu::vfx::NkVfxParticule	NkVfxParticle		
+NKVFXCore	struct	nkentseu::vfx::NkVfxProducteur::EtatEmetteur	EmitterState	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	nkentseu::vfx::NkVfxProducteur::Evenement	Event	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_EVENEMENTS_MAX	NK_VFX_EVENTS_MAX		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_PAS	NK_VFX_STEP		
+NKVFXCore	variable	nkentseu::vfx::NK_VFX_PAS_PAR_APPEL_MAX	NK_VFX_STEPS_PER_CALL_MAX		
+NKVFXCore	function	(anonymous)::Canal	Channel	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Compte	CountOfEmitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Droit	StraightEmitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::EcartLoi	LawGap	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Egal	Equal	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Proche	ColorNear	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	(anonymous)::EcartLoi()::attendu	expected	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	(anonymous)::EcartLoi()::pire	worst	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	(anonymous)::Exp()::somme	sum	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	(anonymous)::Exp()::terme	term	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA1_DeterministeTestCase::Run()::change	changes	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA1_DeterministeTestCase::Run()::memes	same	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA1_DeterministeTestCase::Run()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA4_VieTestCase::Run()::bas	bottom	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA4_VieTestCase::Run()::dedans	inside	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA4_VieTestCase::Run()::haut	top	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA4_VieTestCase::Run()::jeune	young	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA4_VieTestCase::Run()::vieux	old	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA5_ResumeTestCase::Run()::petit	tiny	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreApercuA6_EffetNeufTestCase::Run()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Compte()::emetteur	emitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Droit()::debit	rate	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::EcartLoi()::loi	law	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	(anonymous)::TEXTE	TEXT	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	(anonymous)::gTexte	gText	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::DeBits	BitsToFloat	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Poser	SetKeys	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::UnFeu	MakeFire	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC1_ClesAuBitTestCase::Run()::couleurs	colors	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC1_ClesAuBitTestCase::Run()::couleursJustes	colorsExact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC1_ClesAuBitTestCase::Run()::justes	exact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC2_EntreLesClesTestCase::Run()::avant	before	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC2_EntreLesClesTestCase::Run()::fautes	faults	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC2_EntreLesClesTestCase::Run()::monte	rises	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC2_EntreLesClesTestCase::Run()::segAvant	segBefore	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC3_BordsTestCase::Run()::une	one	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC3_BordsTestCase::Run()::vide	empty	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC4_DegradeTestCase::Run()::alphaBouge	alphaMoves	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC4_DegradeTestCase::Run()::avant	before	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC4_DegradeTestCase::Run()::rgbTouche	rgbTouches	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC5_ValiditeTestCase::Run()::bon1	good1	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC5_ValiditeTestCase::Run()::bon2	good2	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC5_ValiditeTestCase::Run()::bon3	good3	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC5_ValiditeTestCase::Run()::refusees	rejected	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC5_ValiditeTestCase::Run()::valides	valid	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::colores	colored	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::coloresSans	coloredWithout	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::deux	two	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::eteint	off	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::fois2	times2	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::nuls	zeroRadii	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::rayonsNonNuls	nonZeroRadii	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreCourbeC6_ApercuTestCase::Run()::sans	without	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Poser()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreFormatF5_StrictTestCase::Run()::Cas::faux	bad	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreFormatF5_StrictTestCase::Run()::Cas::juste	good	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreFormatF5_StrictTestCase::Run()::Cas::ligne	line	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::Cas::faux	bad	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::Cas::juste	good	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::Cas::ligne	line	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Contient	Contains	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::EstParDefaut	IsDefault	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Exemple	Example	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Longueur	Length	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::MemesOctets	SameBytes	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Nommer	SetName	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::NommerCible	SetTargetName	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Remplir	Fill	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	(anonymous)::Exemple()::noms	names	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF1_AllerRetourAuBitTestCase::Run()::abime	damaged	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF1_AllerRetourAuBitTestCase::Run()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF2_AllerRetourALOctetTestCase::Run()::attendu	expected	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF2_AllerRetourALOctetTestCase::Run()::libre	freeText	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF2_AllerRetourALOctetTestCase::Run()::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF2_AllerRetourALOctetTestCase::Run()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF3_FlottantsAuHasardTestCase::Run()::ecarts	gaps	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF3_FlottantsAuHasardTestCase::Run()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF3_FlottantsAuHasardTestCase::Run()::replisUtiles	fallbacksUseful	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF3_FlottantsAuHasardTestCase::Run()::tires	drawn	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::bon	good	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::cas	cases	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::corrigesLus	fixedRead	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::neuf	fresh	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::refusJustes	rejectionsExact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF5_StrictTestCase::Run()::tete	head	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF6_TamponTestCase::Run()::court	tooShort	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF6_TamponTestCase::Run()::mauvais	bad	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::cas	cases	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::corps	body	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::corps2	body2	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::corrigesLus	fixedRead	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::invalide	invalid	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::memes	same	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::refusJustes	rejectionsExact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_DIFF_COURBE	NK_DIFF_CURVE	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	NK_DIFF_SOUS	NK_DIFF_SUB	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Contient()::motif	pattern	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Contient()::texte	text	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::MemesOctets()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Nommer()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::NommerCible()::nom	name	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	NKVFXCoreFormatF5_StrictTestCase::Run()::Cas	Case	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	NKVFXCoreFormatF7_VersionUnEtDeuxTestCase::Run()::Cas	Case	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	(anonymous)::TAMPON	BUFFER	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Energie	Energy	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Fini	IsFinite	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Somme	Sum	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN4_DeterminismeTestCase::Run()::cellules	cells	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN4_DeterminismeTestCase::Run()::memes	same	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN4_DeterminismeTestCase::Run()::nb	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN6_DistorsionTestCase::Run()::bordNul	edgeZero	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN6_DistorsionTestCase::Run()::borne	bound	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN6_DistorsionTestCase::Run()::coeur	core	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN6_DistorsionTestCase::Run()::horsNul	outsideZero	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN7_RubanTestCase::Run()::bords	edges	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN7_RubanTestCase::Run()::borne	bound	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN7_RubanTestCase::Run()::droite	right	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreNoyauN7_RubanTestCase::Run()::epingle	hairpin	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas::ligne	line	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas::texte	text	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Hacher	Hash	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Planche	MakeFlipbook	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::avant	before	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::justes	exact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::reculs	backtracks	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::vie	life	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::vues	seen	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI3_HasardTestCase::Run()::changees	changed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI3_HasardTestCase::Run()::compte	count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI3_HasardTestCase::Run()::hors	outside	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI3_HasardTestCase::Run()::nonNulles	nonZero	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI4_CasesTestCase::Run()::coutures	seams	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI4_CasesTestCase::Run()::derniere	last	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI4_CasesTestCase::Run()::premiere	first	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI5_NombreTestCase::Run()::maxi	highest	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::bon	good	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::cas	cases	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::justes	exact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::refusees	rejected	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas	Case	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::Cas::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	field	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::Cas::texte	text	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Compter	Count	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Courbe	MakeCurve	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Egales	EqualParticles	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Famille	MakeFamily	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::MemesParticules	SameParticles	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Riche	MakeRichSystem	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	(anonymous)::Famille()::sous	sub	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP1_DeterminismeAuBitTestCase::Run()::autre	other	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP1_DeterminismeAuBitTestCase::Run()::tranches	slices	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::aLaPlace	inPlace	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::eclats	shards	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::parPosition	perPosition	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::pas	step	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::quatre	four	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::sansChance	noChance	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP2_SousEmetteurALaMortTestCase::Run()::sansSous	noSub	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP3_SousEmetteurALaNaissanceTestCase::Run()::fils	children	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP3_SousEmetteurALaNaissanceTestCase::Run()::generationUn	generationOne	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::borne	bound	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::comptes	counts	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::libre	freeText	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::maxVivantes	maxAlive	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::pas	step	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::serre	tight	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::trouvees	found	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP4_PlafondsComptesTiragesStablesTestCase::Run()::verifiees	checked	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::bon	good	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::bouge	movingSystem	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::bougees	movedCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::fige	frozenSystem	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::figees	frozenCount	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::image	frame	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::justes	exact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::taille	size	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP5_CourbesEtPlanchePorteesTestCase::Run()::vues	seen	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::aller	outbound	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::auBit	bitExact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::cas	cases	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::chaine	chain	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::justes	exact	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::lu	read	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::relu	reread	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Compter()::emetteur	emitter	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Famille()::avecSous	withSub	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Famille()::mort	death	Kernel/Runtime/NKVFXCore	
+NKVFXCore	parameter	(anonymous)::Riche()::graine	seed	Kernel/Runtime/NKVFXCore	
+NKVFXCore	struct	NKVFXCoreProducteurP6_FormatDesSousEmetteursTestCase::Run()::Cas	Case	Kernel/Runtime/NKVFXCore	
+NKVFXCore	variable	(anonymous)::CAPACITE	CAPACITY	Kernel/Runtime/NKVFXCore	
+NKVFXCore	macro	__NKENTSEU_NKVFXCORE_NKVFXAPERCU_H__	__NKENTSEU_NKVFXCORE_NKVFXPREVIEW_H__	Kernel/Runtime/NKVFXCore/src	garde d'inclusion
+NKVFXCore	macro	__NKENTSEU_NKVFXCORE_NKVFXCOURBE_H__	__NKENTSEU_NKVFXCORE_NKVFXCURVE_H__	Kernel/Runtime/NKVFXCore/src	garde d'inclusion
+NKVFXCore	macro	__NKENTSEU_NKVFXCORE_NKVFXNOYAU2D_H__	__NKENTSEU_NKVFXCORE_NKVFXKERNEL2D_H__	Kernel/Runtime/NKVFXCore/src	garde d'inclusion
+NKVFXCore	macro	__NKENTSEU_NKVFXCORE_NKVFXPLANCHE_H__	__NKENTSEU_NKVFXCORE_NKVFXFLIPBOOK_H__	Kernel/Runtime/NKVFXCore/src	garde d'inclusion
+NKVFXCore	macro	__NKENTSEU_NKVFXCORE_NKVFXPRODUCTEUR_H__	__NKENTSEU_NKVFXCORE_NKVFXPRODUCER_H__	Kernel/Runtime/NKVFXCore/src	garde d'inclusion
+NKVFXCore	token	NKVFXCoreApercu	NKVFXCorePreview	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	A1_Deterministe	A1_Deterministic	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	A2_MouvementExact	A2_ExactMotion	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	A3_Repartition	A3_Distribution	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	A4_Vie	A4_Life	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	A5_Resume	A5_Summary	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	A6_EffetNeuf	A6_NewEffect	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	NKVFXCoreCourbe	NKVFXCoreCurve	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	C1_ClesAuBit	C1_KeysBitExact	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	C2_EntreLesCles	C2_BetweenKeys	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	C3_Bords	C3_Edges	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	C4_Degrade	C4_Gradient	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	C5_Validite	C5_Validity	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	C6_Apercu	C6_Preview	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	F1_AllerRetourAuBit	F1_RoundTripBitExact	Kernel/Runtime/NKVFXCore/tests/test_format.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	F2_AllerRetourALOctet	F2_RoundTripByteExact	Kernel/Runtime/NKVFXCore/tests/test_format.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	F3_FlottantsAuHasard	F3_RandomFloats	Kernel/Runtime/NKVFXCore/tests/test_format.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	F4_Lisible	F4_Readable	Kernel/Runtime/NKVFXCore/tests/test_format.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	F6_Tampon	F6_Buffer	Kernel/Runtime/NKVFXCore/tests/test_format.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	F7_VersionUnEtDeux	F7_VersionOneAndTwo	Kernel/Runtime/NKVFXCore/tests/test_format.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	NKVFXCoreNoyau	NKVFXCoreKernel	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N1_EnergieConservee	N1_EnergyConserved	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N2_Barycentre	N2_Centroid	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N3_PlafondCompteEnergieGardee	N3_CapCountedEnergyKept	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N4_Determinisme	N4_Determinism	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N5_SansEnergieNiNaN	N5_NoEnergyNoNaN	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N6_Distorsion	N6_Distortion	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	N7_Ruban	N7_Ribbon	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	NKVFXCorePlanche	NKVFXCoreFlipbook	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	I1_SurLaVie	I1_OverLife	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	I2_Cadence	I2_FrameRate	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	I3_Hasard	I3_Random	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	I4_Cases	I4_Cells	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	I5_Nombre	I5_Count	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	I6_ValiditeEtFormat	I6_ValidityAndFormat	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	NKVFXCoreProducteur	NKVFXCoreProducer	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	P1_DeterminismeAuBit	P1_BitExactDeterminism	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	P2_SousEmetteurALaMort	P2_SubEmitterOnDeath	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	P3_SousEmetteurALaNaissance	P3_SubEmitterOnBirth	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	P4_PlafondsComptesTiragesStables	P4_CapsCountedStableDraws	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	P5_CourbesEtPlanchePortees	P5_CurvesAndFlipbookCarried	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)
+NKVFXCore	token	P6_FormatDesSousEmetteurs	P6_SubEmitterFormat	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	nom de cas de banc (TEST_CASE)

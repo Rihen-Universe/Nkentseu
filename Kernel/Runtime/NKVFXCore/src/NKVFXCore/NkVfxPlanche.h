@@ -23,8 +23,8 @@
 
 #pragma once
 
-#ifndef __NKENTSEU_NKVFXCORE_NKVFXPLANCHE_H__
-#define __NKENTSEU_NKVFXCORE_NKVFXPLANCHE_H__
+#ifndef __NKENTSEU_NKVFXCORE_NKVFXFLIPBOOK_H__
+#define __NKENTSEU_NKVFXCORE_NKVFXFLIPBOOK_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -32,21 +32,21 @@ namespace nkentseu {
 	namespace vfx {
 
 		/// Le plus de colonnes (et de lignes) d'une planche.
-		constexpr uint32 NK_VFX_PLANCHE_COTE_MAX = 64u;
+		constexpr uint32 NK_VFX_FLIPBOOK_SIDE_MAX = 64u;
 
-		struct NkVfxModuleImages {
+		struct NkVfxModuleFlipbook {
 				bool present = false;
-				uint32 colonnes = 1u;  ///< 1 à NK_VFX_PLANCHE_COTE_MAX
-				uint32 lignes = 1u;	   ///< 1 à NK_VFX_PLANCHE_COTE_MAX
-				uint32 nombre = 0u;	   ///< images utilisées depuis la première (0 : colonnes x lignes)
-				float32 cadence = 0.f; ///< images par seconde (>= 0) ; 0 : la planche une fois sur la vie
-				bool hasard = false;   ///< l'image de départ est tirée (par particule)
-				bool boucle = true;	   ///< cadence > 0 : reprend au début (sinon reste sur la dernière)
+				uint32 columns = 1u;  ///< 1 à NK_VFX_FLIPBOOK_SIDE_MAX
+				uint32 rows = 1u;	   ///< 1 à NK_VFX_FLIPBOOK_SIDE_MAX
+				uint32 count = 0u;	   ///< images utilisées depuis la première (0 : colonnes x lignes)
+				float32 frameRate = 0.f; ///< images par seconde (>= 0) ; 0 : la planche une fois sur la vie
+				bool randomStart = false;   ///< l'image de départ est tirée (par particule)
+				bool loop = true;	   ///< cadence > 0 : reprend au début (sinon reste sur la dernière)
 		};
 
 		/// Le rectangle d'une image sur la planche, en coordonnées de texture : u vers la droite, v vers le BAS (la
 		/// ligne 0 est en haut), [0, 1] x [0, 1].
-		struct NkVfxRectImage {
+		struct NkVfxFrameRect {
 				float32 u0 = 0.f;
 				float32 v0 = 0.f;
 				float32 u1 = 1.f;
@@ -54,19 +54,19 @@ namespace nkentseu {
 		};
 
 		/// Vrai si colonnes et lignes sont dans [1, 64], nombre <= colonnes x lignes, cadence finie et >= 0.
-		bool NkVfxImagesValide(const NkVfxModuleImages &m) noexcept;
+		bool NkVfxFlipbookValid(const NkVfxModuleFlipbook &m) noexcept;
 
 		/// Le nombre d'images jouées (nombre, ou colonnes x lignes) ; 1 pour un module invalide.
-		uint32 NkVfxImagesTotal(const NkVfxModuleImages &m) noexcept;
+		uint32 NkVfxFrameCount(const NkVfxModuleFlipbook &m) noexcept;
 
 		/// L'image montrée à l'âge `age` (s) d'une particule de vie `vie` (s), dans [0, total[. `tirage` : un entier
 		/// tiré pour CETTE particule (seul le hasard s'en sert). Âge négatif ou NaN : comme 0.
-		uint32 NkVfxImageAuTemps(const NkVfxModuleImages &m, float32 age, float32 vie, uint32 tirage) noexcept;
+		uint32 NkVfxFrameAtTime(const NkVfxModuleFlipbook &m, float32 age, float32 life, uint32 draw) noexcept;
 
 		/// Le rectangle de l'image `image` (hors planche : la dernière case jouée).
-		NkVfxRectImage NkVfxRectDeImage(const NkVfxModuleImages &m, uint32 image) noexcept;
+		NkVfxFrameRect NkVfxFrameRectOf(const NkVfxModuleFlipbook &m, uint32 frame) noexcept;
 
 	} // namespace vfx
 } // namespace nkentseu
 
-#endif // __NKENTSEU_NKVFXCORE_NKVFXPLANCHE_H__
+#endif // __NKENTSEU_NKVFXCORE_NKVFXFLIPBOOK_H__

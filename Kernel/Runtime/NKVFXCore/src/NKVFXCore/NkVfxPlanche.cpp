@@ -16,94 +16,94 @@ namespace nkentseu {
 
 		namespace {
 
-			bool MutationDemandee(const char *nom) noexcept {
+			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
-				if (m == nullptr || nom == nullptr) {
+				if (m == nullptr || name == nullptr) {
 					return false;
 				}
-				while (*m != '\0' && *m == *nom) {
+				while (*m != '\0' && *m == *name) {
 					++m;
-					++nom;
+					++name;
 				}
-				return *m == '\0' && *nom == '\0';
+				return *m == '\0' && *name == '\0';
 			}
 
-			bool Decalee() noexcept {
-				static const bool m = MutationDemandee("vfx-images-decalee");
+			bool ShiftedMutation() noexcept {
+				static const bool m = MutationRequested("vfx-images-decalee");
 				return m;
 			}
 
 		} // namespace
 
-		bool NkVfxImagesValide(const NkVfxModuleImages &m) noexcept {
-			if (m.colonnes == 0u || m.colonnes > NK_VFX_PLANCHE_COTE_MAX || m.lignes == 0u ||
-				m.lignes > NK_VFX_PLANCHE_COTE_MAX) {
+		bool NkVfxFlipbookValid(const NkVfxModuleFlipbook &m) noexcept {
+			if (m.columns == 0u || m.columns > NK_VFX_FLIPBOOK_SIDE_MAX || m.rows == 0u ||
+				m.rows > NK_VFX_FLIPBOOK_SIDE_MAX) {
 				return false;
 			}
-			if (m.nombre > m.colonnes * m.lignes) {
+			if (m.count > m.columns * m.rows) {
 				return false;
 			}
-			return m.cadence >= 0.f && m.cadence < 3.4e38f; // NaN et infini refusés
+			return m.frameRate >= 0.f && m.frameRate < 3.4e38f; // NaN et infini refusés
 		}
 
-		uint32 NkVfxImagesTotal(const NkVfxModuleImages &m) noexcept {
-			if (!NkVfxImagesValide(m)) {
+		uint32 NkVfxFrameCount(const NkVfxModuleFlipbook &m) noexcept {
+			if (!NkVfxFlipbookValid(m)) {
 				return 1u;
 			}
-			return m.nombre != 0u ? m.nombre : m.colonnes * m.lignes;
+			return m.count != 0u ? m.count : m.columns * m.rows;
 		}
 
-		uint32 NkVfxImageAuTemps(const NkVfxModuleImages &m, float32 age, float32 vie, uint32 tirage) noexcept {
-			if (!NkVfxImagesValide(m)) {
+		uint32 NkVfxFrameAtTime(const NkVfxModuleFlipbook &m, float32 age, float32 life, uint32 draw) noexcept {
+			if (!NkVfxFlipbookValid(m)) {
 				return 0u;
 			}
-			const uint32 total = NkVfxImagesTotal(m);
+			const uint32 total = NkVfxFrameCount(m);
 			if (!(age > 0.f)) {
 				age = 0.f; // négatif ou NaN
 			}
-			const uint32 depart = m.hasard ? tirage % total : 0u;
-			if (m.cadence <= 0.f) {
-				if (m.hasard) {
-					return depart; // un jeu de variantes : l'image tirée reste
+			const uint32 start = m.randomStart ? draw % total : 0u;
+			if (m.frameRate <= 0.f) {
+				if (m.randomStart) {
+					return start; // un jeu de variantes : l'image tirée reste
 				}
-				if (!(vie > 0.f)) {
+				if (!(life > 0.f)) {
 					return 0u;
 				}
-				const float32 u = age / vie;
+				const float32 u = age / life;
 				if (!(u < 1.f)) {
 					return total - 1u;
 				}
 				uint32 k = static_cast<uint32>(u * static_cast<float32>(total));
-				if (Decalee()) {
+				if (ShiftedMutation()) {
 					++k; // CONTRE-ÉPREUVE seulement
 				}
 				return k < total ? k : total - 1u;
 			}
-			const float32 p = age * m.cadence;
-			const uint64 pas = p >= 4.0e9f ? 4000000000ull : static_cast<uint64>(p);
-			const uint64 i = static_cast<uint64>(depart) + pas;
-			if (m.boucle) {
+			const float32 p = age * m.frameRate;
+			const uint64 step = p >= 4.0e9f ? 4000000000ull : static_cast<uint64>(p);
+			const uint64 i = static_cast<uint64>(start) + step;
+			if (m.loop) {
 				return static_cast<uint32>(i % total);
 			}
 			return i >= total ? total - 1u : static_cast<uint32>(i);
 		}
 
-		NkVfxRectImage NkVfxRectDeImage(const NkVfxModuleImages &m, uint32 image) noexcept {
-			NkVfxRectImage r;
-			if (!NkVfxImagesValide(m)) {
+		NkVfxFrameRect NkVfxFrameRectOf(const NkVfxModuleFlipbook &m, uint32 frame) noexcept {
+			NkVfxFrameRect r;
+			if (!NkVfxFlipbookValid(m)) {
 				return r; // la planche entière
 			}
-			const uint32 total = NkVfxImagesTotal(m);
-			if (image >= total) {
-				image = total - 1u;
+			const uint32 total = NkVfxFrameCount(m);
+			if (frame >= total) {
+				frame = total - 1u;
 			}
-			const uint32 col = image % m.colonnes;
-			const uint32 lig = image / m.colonnes;
-			const float32 cf = static_cast<float32>(m.colonnes);
-			const float32 lf = static_cast<float32>(m.lignes);
+			const uint32 column = frame % m.columns;
+			const uint32 lig = frame / m.columns;
+			const float32 cf = static_cast<float32>(m.columns);
+			const float32 lf = static_cast<float32>(m.rows);
 			// Le même calcul pour le bord droit d'une case et le bord gauche de la suivante : aucune couture.
-			r.u0 = static_cast<float32>(col) / cf;
-			r.u1 = static_cast<float32>(col + 1u) / cf;
+			r.u0 = static_cast<float32>(column) / cf;
+			r.u1 = static_cast<float32>(column + 1u) / cf;
 			r.v0 = static_cast<float32>(lig) / lf;
 			r.v1 = static_cast<float32>(lig + 1u) / lf;
 			return r;
