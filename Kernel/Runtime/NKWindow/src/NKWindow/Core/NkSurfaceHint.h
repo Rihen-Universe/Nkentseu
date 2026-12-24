@@ -21,6 +21,14 @@
 // et n'ont pas besoin de hints pré-création.
 // =============================================================================
 
+/**
+ * @file NkSurfaceHint.h
+ * @brief Hints opaques transmis par NkWindowConfig avant la création de la fenêtre, puis recopiés dans NkSurfaceDesc.
+ * @ingroup NKWindow
+ * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/surface_et_reglages.cpp.
+ * @note NkWindow ne sait pas ce que ces hints signifient : il les transmet au dorsal de plateforme (XLib, XCB), qui les applique mécaniquement.
+ */
+
 #include "NkTypes.h" // uint32, uintptr (= uintptr_t)
 #include "NKContainers/CacheFriendly/NkArray.h"
 
@@ -30,6 +38,10 @@ namespace nkentseu {
 	// NkSurfaceHintKey — identifiants opaques de hint
 	// NkWindow voit ces clés comme de simples entiers.
 	// ---------------------------------------------------------------------------
+	/**
+	 * @brief Identifiants opaques de hint (GLX, EGL, WGL) : NkWindow les voit comme de simples entiers.
+	 * @ingroup NKWindow
+	 */
 	enum class NkSurfaceHintKey : uint32 {
 		NK_SurfaceHintKey_None = 0,
 
@@ -58,6 +70,10 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	// NkSurfaceHint — une paire (clé, valeur opaque)
 	// ---------------------------------------------------------------------------
+	/**
+	 * @brief Une paire (clé, valeur opaque) de hint.
+	 * @ingroup NKWindow
+	 */
 	struct NkSurfaceHint {
 			NkSurfaceHintKey key = NkSurfaceHintKey::NK_SurfaceHintKey_None;
 			uintptr value = 0; ///< uintptr = uintptr_t
@@ -66,13 +82,22 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	// NkSurfaceHints — tableau compact, zéro allocation dynamique
 	// ---------------------------------------------------------------------------
+	/**
+	 * @brief Tableau compact de hints, sans allocation dynamique (8 au plus).
+	 * @ingroup NKWindow
+	 */
 	struct NkSurfaceHints {
 			static constexpr uint32 kMaxHints = 8;
 
 			NkArray<NkSurfaceHint, kMaxHints> hints{};
 			uint32 count = 0;
 
-			/// Ajoute ou remplace un hint.
+			/**
+			 * @brief Ajoute un hint, ou remplace sa valeur s'il existe déjà.
+			 * @param key Clé du hint.
+			 * @param value Valeur opaque associée.
+			 * @note Au-delà de kMaxHints hints distincts, l'ajout est ignoré sans signal.
+			 */
 			void Set(NkSurfaceHintKey key, uintptr value) {
 				for (uint32 i = 0; i < count; ++i) {
 					if (hints[i].key == key) {
@@ -84,7 +109,12 @@ namespace nkentseu {
 					hints[count++] = {key, value};
 			}
 
-			/// Retourne la valeur d'un hint, ou defaultVal si absent.
+			/**
+			 * @brief Lit la valeur d'un hint.
+			 * @param key Clé du hint.
+			 * @param defaultVal Valeur rendue si le hint est absent.
+			 * @return La valeur du hint, ou defaultVal s'il est absent.
+			 */
 			uintptr Get(NkSurfaceHintKey key, uintptr defaultVal = 0) const {
 				for (uint32 i = 0; i < count; ++i)
 					if (hints[i].key == key)
@@ -92,6 +122,11 @@ namespace nkentseu {
 				return defaultVal;
 			}
 
+			/**
+			 * @brief Dit si un hint est présent.
+			 * @param key Clé du hint.
+			 * @return true si la clé a été posée.
+			 */
 			bool Has(NkSurfaceHintKey key) const {
 				for (uint32 i = 0; i < count; ++i)
 					if (hints[i].key == key)
@@ -99,6 +134,9 @@ namespace nkentseu {
 				return false;
 			}
 
+			/**
+			 * @brief Efface tous les hints.
+			 */
 			void Clear() {
 				hints = {};
 				count = 0;

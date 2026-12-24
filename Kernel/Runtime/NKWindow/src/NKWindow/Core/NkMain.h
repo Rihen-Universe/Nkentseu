@@ -29,6 +29,13 @@
 //   }
 // =============================================================================
 
+/**
+ * @file NkMain.h
+ * @brief Inclut le point d'entrée natif de la plateforme courante.
+ * @ingroup NKWindow
+ * @note À inclure UNE SEULE FOIS, dans le fichier qui définit nkmain().
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NkEntry.h"
 

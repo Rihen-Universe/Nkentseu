@@ -18,6 +18,14 @@
 //   nkentseu::NkClose();
 // =============================================================================
 
+/**
+ * @file NkWindow.h
+ * @brief Fenêtre publique multiplateforme : cycle de vie, taille et position, presse-papiers, souris, curseur, clavier logiciel, IME et surface graphique.
+ * @ingroup NKWindow
+ * @note Les membres propres à une plateforme sont encapsulés dans NkWindowData, défini par le dorsal (NkWin32Window.h, NkXLibWindow.h...).
+ * @note Usage : NkInitialise(), puis NkWindow window(cfg), puis une boucle while (window.IsOpen()) { NkEvents().PollEvents(); }, puis NkClose().
+ */
+
 #include "NkWindowConfig.h"
 #include "NKEvent/NkSafeArea.h"
 #include "NkSurface.h"
@@ -69,11 +77,20 @@ namespace nkentseu {
 	// les 12 codecs). Même choix que NkDropImageData côté NKEvent. L'application
 	// qui veut un NkImage recopie les pixels (NkImage::Create + memcpy).
 	// ---------------------------------------------------------------------------
+	/**
+	 * @brief Image du presse-papiers en pixels bruts RGBA8 (lignes du haut vers le bas).
+	 * @note Pixels bruts et non un NkImage : NKWindow ne dépend pas de NKImage (même choix que NkDropImageData côté NKEvent). L'application qui veut un NkImage recopie les pixels.
+	 * @ingroup NKWindow
+	 */
 	struct NkClipboardImage {
 			uint32 width = 0;
 			uint32 height = 0;
 			NkVector<uint8> pixels; ///< RGBA8, taille = width * height * 4
 
+			/**
+			 * @brief Dit si l'image est utilisable.
+			 * @return true si la largeur et la hauteur sont non nulles et que pixels contient exactement width * height * 4 octets.
+			 */
 			bool IsValid() const {
 				return width > 0 && height > 0 && pixels.Size() == static_cast<usize>(width) * height * 4u;
 			}
@@ -83,6 +100,10 @@ namespace nkentseu {
 	// NkWindow — façade de fenêtre cross-plateforme
 	// ---------------------------------------------------------------------------
 
+	/**
+	 * @brief Façade de fenêtre multiplateforme ; non copiable, déplaçable.
+	 * @ingroup NKWindow
+	 */
 	class NkWindow {
 		public:
 			NkWindow();
@@ -92,34 +113,91 @@ namespace nkentseu {
 			NkWindow(const NkWindow &) = delete;
 			NkWindow &operator=(const NkWindow &) = delete;
 			NkWindow(NkWindow &&) = default;
+			/**
+			 * @brief Déplace une fenêtre dans une autre.
+			 * @return Cette fenêtre.
+			 */
 			NkWindow &operator=(NkWindow &&) = default;
 
 			// --- Cycle de vie ---
+			/**
+			 * @brief Crée la fenêtre native.
+			 * @param config Configuration de création.
+			 * @return true si la fenêtre native a été obtenue ; sinon GetLastError() dit pourquoi.
+			 */
 			bool Create(const NkWindowConfig &config);
+			/**
+			 * @brief Ferme la fenêtre native.
+			 */
 			void Close();
+			/**
+			 * @brief Dit si la fenêtre est ouverte.
+			 * @return true si la fenêtre n'a pas été fermée.
+			 */
 			bool IsOpen() const;
+			/**
+			 * @brief Dit si la fenêtre est ouverte et possède une fenêtre native.
+			 * @return true si elle est ouverte et que la poignée native existe.
+			 */
 			bool IsValid() const;
 
 			// --- Identifiant ---
+			/**
+			 * @brief Donne l'identifiant de la fenêtre dans le registre de NkWESystem.
+			 * @return L'identifiant.
+			 */
 			NkWindowId GetId() const {
 				return mId;
 			}
 
 			// --- Propriétés ---
+			/**
+			 * @brief Donne le titre de la fenêtre.
+			 * @return Le titre.
+			 */
 			NkString GetTitle() const;
+			/**
+			 * @brief Change le titre de la fenêtre.
+			 * @param title Nouveau titre.
+			 */
 			void SetTitle(const NkString &title);
-			/// Taille de la zone CLIENT, en pixels — la surface dessinable, sans
-			/// barre de titre ni bordure. Interroge le SYSTEME, pas `mConfig`.
-			/// ⚠️ `SetSize(GetSize())` est une IDENTITE : c'est le contrat, et il est
-			///    mesure (NkWindowSonde, essai G). Cf. le bloc LE CONTRAT en tete de
-			///    NkWindowConfig.h.
+			/**
+			 * @brief Donne la taille de la zone client, en pixels : la surface dessinable, sans barre de titre ni bordure.
+			 * @return La taille client, interrogée au système et non à la configuration.
+			 * @note SetSize(GetSize()) est une identité : c'est le contrat, et il est mesuré (NkWindowSonde, essai G). Voir le bloc « Le contrat taille et position » en tête de NkWindowConfig.h.
+			 */
 			math::NkVec2u GetSize() const;
-			/// Coin haut-gauche de la FENETRE (cadre compris), en pixels ecran.
+			/**
+			 * @brief Donne le coin haut-gauche de la fenêtre, cadre compris, en pixels écran.
+			 * @return La position.
+			 */
 			math::NkVec2u GetPosition() const;
+			/**
+			 * @brief Donne l'échelle DPI de la fenêtre.
+			 * @return L'échelle (1.0 = 96 DPI).
+			 */
 			float32 GetDpiScale() const;
+			/**
+			 * @brief Donne la taille de l'écran.
+			 * @return La taille de l'écran, en pixels.
+			 * @note Win32 : l'écran principal (SM_CXSCREEN, SM_CYSCREEN) ; pour l'écran qui porte la fenêtre, utiliser GetCurrentMonitor().
+			 */
 			math::NkVec2u GetDisplaySize() const;
+			/**
+			 * @brief Donne la position de l'écran dans le bureau virtuel.
+			 * @return La position de l'écran.
+			 * @note Win32 : toujours (0, 0).
+			 */
 			math::NkVec2u GetDisplayPosition() const;
+			/**
+			 * @brief Donne la dernière erreur de la fenêtre.
+			 * @return L'erreur ; IsOk() vaut true s'il n'y en a pas.
+			 */
 			NkError GetLastError() const;
+			/**
+			 * @brief Donne une copie de la configuration de la fenêtre.
+			 * @return La configuration.
+			 */
 			NkWindowConfig GetConfig() const;
 
 			// --- Moniteurs / Display (hot-plug + DPI runtime) ---
@@ -127,25 +205,52 @@ namespace nkentseu {
 			// (refl�te l'�tat courant � utile apr�s un NkSystemDisplayEvent de
 			// hot-plug). Le premier �l�ment n'est pas garanti d'�tre le primaire :
 			// utiliser NkDisplayInfo::isPrimary pour l'identifier.
+			/**
+			 * @brief Énumère tous les moniteurs connectés ; recalculé à chaque appel pour refléter l'état courant (utile après un NkSystemDisplayEvent de branchement à chaud).
+			 * @return Les moniteurs ; le premier n'est pas garanti d'être le principal : utiliser NkDisplayInfo::isPrimary.
+			 */
 			NkVector<NkDisplayInfo> EnumerateMonitors() const;
 			// Moniteur qui contient (majoritairement) cette fen�tre. Sur les
 			// plateformes mono-�cran (mobile/web) retourne l'�cran courant.
+			/**
+			 * @brief Donne le moniteur qui contient, en majorité, cette fenêtre.
+			 * @return Le moniteur ; sur les plateformes à écran unique (mobile, web), l'écran courant.
+			 */
 			NkDisplayInfo GetCurrentMonitor() const;
 			// Nombre de moniteurs connect�s (>= 1 si au moins un �cran).
+			/**
+			 * @brief Compte les moniteurs connectés.
+			 * @return Le nombre de moniteurs (au moins 1 s'il y a un écran).
+			 */
 			uint32 GetMonitorCount() const;
 
 			// --- Manipulation ---
-			/// Pose la taille de la zone CLIENT. Le cadre est ajoute par le dorsal,
-			/// a UN seul endroit et jamais par l'appelant.
+			/**
+			 * @brief Pose la taille de la zone client ; le cadre est ajouté par le dorsal, à un seul endroit, jamais par l'appelant.
+			 * @param width Largeur client, en pixels.
+			 * @param height Hauteur client, en pixels.
+			 */
 			void SetSize(uint32 width, uint32 height);
 
+			/**
+			 * @brief Pose la taille de la zone client ; variante à vecteur de SetSize(width, height).
+			 * @param size Taille client, en pixels.
+			 */
 			void SetSize(const math::NkVec2u &size) {
 				SetSize(size.x, size.y);
 			}
 
-			/// Pose le coin haut-gauche de la FENETRE (cadre compris).
+			/**
+			 * @brief Pose le coin haut-gauche de la fenêtre, cadre compris.
+			 * @param x Abscisse écran, en pixels.
+			 * @param y Ordonnée écran, en pixels.
+			 */
 			void SetPosition(int32 x, int32 y);
 
+			/**
+			 * @brief Pose le coin haut-gauche de la fenêtre ; variante à vecteur de SetPosition(x, y).
+			 * @param pos Position écran, en pixels.
+			 */
 			void SetPosition(const math::NkVec2u &pos) {
 				SetPosition(pos.x, pos.y);
 			}
@@ -154,60 +259,144 @@ namespace nkentseu {
 			//    2026-09-26, site par site. Ce n'est pas un renvoi omis : il n'y a
 			//    rien ou renvoyer. Pour savoir si la fenetre est affichee, il faut
 			//    suivre soi-meme ce qu'on a demande -- ou ajouter le getter.
+			/**
+			 * @brief Montre ou cache la fenêtre.
+			 * @param visible true pour montrer, false pour cacher.
+			 * @note Aucun IsVisible() n'existe, ni ici ni dans NKEvent : pour savoir si la fenêtre est affichée, suivre soi-même ce qu'on a demandé.
+			 */
 			void SetVisible(bool visible);
+			/**
+			 * @brief Réduit la fenêtre dans la barre des tâches.
+			 */
 			void Minimize();
+			/**
+			 * @brief Agrandit la fenêtre.
+			 */
 			void Maximize();
+			/**
+			 * @brief Rend à la fenêtre sa taille normale après réduction ou agrandissement.
+			 */
 			void Restore();
+			/**
+			 * @brief Dit si la fenêtre est agrandie (utile pour une barre de titre dessinée).
+			 * @return true si la fenêtre est agrandie.
+			 */
 			bool IsMaximized() const; ///< true si la fenetre est maximisee (pour barre de titre custom)
-			/// true si la fenetre est REDUITE (barre des taches). A interroger avant
-			/// de rendre/redimensionner : une fenetre reduite garde un rect de
-			/// placeholder non nul (~160x28 sous Windows), tester la taille ne
-			/// detecte donc jamais la minimisation.
+			/**
+			 * @brief Dit si la fenêtre est réduite dans la barre des tâches.
+			 * @return true si la fenêtre est réduite.
+			 * @note À interroger avant de rendre ou de redimensionner : une fenêtre réduite garde un rectangle de remplacement non nul (environ 160x28 sous Windows), donc tester la taille ne détecte jamais la réduction.
+			 */
 			bool IsMinimized() const;
+			/**
+			 * @brief Passe la main au système pour déplacer la fenêtre (barre de titre dessinée, fenêtre sans bordure).
+			 */
 			void BeginDragMove();	  ///< hand-off natif du deplacement (barre de titre custom, fenetre sans bordure)
 			// Presse-papiers texte (UTF-8). Win32 = vrai presse-papiers OS ; autres
 			// plateformes = fallback interne a l'application (copier/coller intra-app).
+			/**
+			 * @brief Dépose du texte UTF-8 dans le presse-papiers.
+			 * @param text Texte à déposer.
+			 * @note Win32 : vrai presse-papiers du système ; autres plateformes : repli interne à l'application (copier-coller dans l'application seulement).
+			 */
 			void SetClipboardText(const NkString &text);
+			/**
+			 * @brief Lit le texte UTF-8 du presse-papiers.
+			 * @return Le texte ; vide s'il n'y en a pas.
+			 */
 			NkString GetClipboardText() const;
-			/// (Q9, 21/09) L'IMAGE du presse-papiers -- un bitmap copie (capture,
-			/// navigateur). RGBA 8 bits, du haut vers le bas. Win32 lit CF_DIBV5 puis
-			/// CF_DIB (24 et 32 bits) ; les autres plateformes rendent faux AVEC leur
-			/// motif (pas de silence).
+			/**
+			 * @brief Lit l'image du presse-papiers (un bitmap copié : capture, navigateur) en RGBA 8 bits, du haut vers le bas.
+			 * @param rgba Reçoit les pixels.
+			 * @param w Reçoit la largeur.
+			 * @param h Reçoit la hauteur.
+			 * @param reason Reçoit le motif quand la réponse est false.
+			 * @return false s'il n'y a pas d'image ou si la plateforme ne sait pas, avec son motif (jamais en silence).
+			 * @note Win32 lit CF_DIBV5 puis CF_DIB (24 et 32 bits).
+			 */
 			bool GetClipboardImage(NkVector<uint8> &rgba, int32 &w, int32 &h, NkString &reason) const;
-			/// (05/11) LES FICHIERS du presse-papiers, dans le format de l'Explorateur de Windows (CF_HDROP + « Preferred
-			/// DropEffect » : `couper` = deplacer au collage). Un SEUL presse-papiers : poser des fichiers remplace le texte,
-			/// poser du texte remplace les fichiers. Faux : la plateforme ne sait pas (un repli interne tient alors la liste).
+			/**
+			 * @brief Pose des fichiers dans le presse-papiers, au format de l'Explorateur de Windows (CF_HDROP et « Preferred DropEffect »).
+			 * @param paths Chemins des fichiers.
+			 * @param cut true pour couper (le collage déplace), false pour copier.
+			 * @return false si la plateforme ne sait pas (un repli interne tient alors la liste).
+			 * @note Un seul presse-papiers : poser des fichiers remplace le texte, poser du texte remplace les fichiers.
+			 */
 			bool SetClipboardFiles(const NkVector<NkString> &paths, bool cut);
-			/// Les fichiers du presse-papiers (copies dans l'Explorateur, dans NKCode...). Faux : aucun.
+			/**
+			 * @brief Lit les fichiers du presse-papiers (copiés dans l'Explorateur, dans NKCode...).
+			 * @param paths Reçoit les chemins.
+			 * @param cut Reçoit true si les fichiers sont à déplacer.
+			 * @return false s'il n'y a aucun fichier.
+			 */
 			bool GetClipboardFiles(NkVector<NkString> &paths, bool &cut) const;
-			/// (05/11) Glisse ces fichiers HORS de la fenetre (OLE DoDragDrop, l'Explorateur, une autre instance, une autre
-			/// application) ; BLOQUE jusqu'au lacher. `effet` : 0 rien, 1 copie, 2 deplacement (la CIBLE l'a fait : l'appelant
-			/// ne touche pas aux originaux, il releit seulement). `allowMove` faux : copie seule. Faux : indisponible.
+			/**
+			 * @brief Glisse ces fichiers hors de la fenêtre (OLE DoDragDrop : l'Explorateur, une autre instance, une autre application) ; bloque jusqu'au lâcher.
+			 * @param paths Chemins des fichiers à glisser.
+			 * @param allowMove false pour n'autoriser que la copie.
+			 * @param effect Reçoit l'effet : 0 rien, 1 copie, 2 déplacement (c'est la cible qui l'a fait : l'appelant ne touche pas aux originaux, il relit seulement).
+			 * @return false si indisponible.
+			 */
 			bool BeginFileDrag(const NkVector<NkString> &paths, bool allowMove, int32 &effect);
-			/// (05/11, point 18) LE BOUTON AGRANDIR de la barre de titre DESSINEE par l'application (fenetre sans cadre), en
-			/// pixels client ; a poser a chaque image. Windows 11 y ouvre au survol le panneau des dispositions (Snap Layouts) :
-			/// le systeme ne sait pas ou est un bouton qu'on dessine, sauf si WM_NCHITTEST lui rend HTMAXBUTTON. Largeur nulle :
-			/// aucun bouton. Sans effet hors Windows.
+			/**
+			 * @brief Pose le bouton Agrandir de la barre de titre dessinée par l'application (fenêtre sans cadre), en pixels client ; à poser à chaque image.
+			 * @param x Abscisse client du bouton.
+			 * @param y Ordonnée client du bouton.
+			 * @param w Largeur ; nulle : aucun bouton.
+			 * @param h Hauteur du bouton.
+			 * @note Windows 11 y ouvre au survol le panneau des dispositions (Snap Layouts) : le système ne sait pas où est un bouton dessiné, sauf si WM_NCHITTEST lui rend HTMAXBUTTON. Sans effet hors Windows.
+			 */
 			void SetMaxButtonRect(int32 x, int32 y, int32 w, int32 h);
-			/// (05/11, bancs) Ce que le SYSTEME repond pour un point client (WM_NCHITTEST) : 1 = HTCLIENT, 9 = HTMAXBUTTON...
-			/// Hors Windows : 1.
+			/**
+			 * @brief Donne ce que le système répond pour un point client (WM_NCHITTEST), pour les bancs : 1 = HTCLIENT, 9 = HTMAXBUTTON...
+			 * @param x Abscisse client.
+			 * @param y Ordonnée client.
+			 * @return La réponse du système ; 1 hors Windows.
+			 */
 			int32 NativeHitTest(int32 x, int32 y) const;
-			/// (05/11) La poignee NATIVE de la fenetre (Win32 : le HWND), opaque, pour les composants natifs fils (NkWebView). Nul : aucune.
+			/**
+			 * @brief Donne la poignée native de la fenêtre (Win32 : le HWND), opaque, pour les composants natifs fils (NkWebView).
+			 * @return La poignée ; nulle s'il n'y en a aucune.
+			 */
 			void *NativeWindowHandle() const;
-			/// (05/11, bancs) Les vrais messages de souris de Windows, envoyes a la fenetre sans toucher au vrai pointeur : le
-			/// chemin complet que suit un utilisateur, depuis le systeme. Sans effet hors Windows.
+			/**
+			 * @brief Gestes de souris que NativeMouse envoie à la fenêtre pour les bancs : survol, appui, relâchement et sortie du bouton Agrandir, déplacement, appui et relâchement.
+			 * @ingroup NKWindow
+			 */
 			enum class NkBenchMouse { NK_BenchMouse_Maximize_Hover, NK_BenchMouse_Maximize_Press, NK_BenchMouse_Maximize_Release, NK_BenchMouse_Maximize_Leave, NK_BenchMouse_Move, NK_BenchMouse_Press, NK_BenchMouse_Release };
+			/**
+			 * @brief Envoie à la fenêtre les vrais messages de souris de Windows, sans toucher au vrai pointeur : le chemin complet que suit un utilisateur, depuis le système (pour les bancs).
+			 * @param gesture Geste à envoyer.
+			 * @param x Abscisse client.
+			 * @param y Ordonnée client.
+			 * @note Sans effet hors Windows.
+			 */
 			void NativeMouse(NkBenchMouse gesture, int32 x, int32 y);
-			/// (05/11, bancs) Hauteur de la fenetre moins celle de sa zone client. Hors Windows : 0.
+			/**
+			 * @brief Donne la hauteur de la fenêtre moins celle de sa zone client, pour les bancs.
+			 * @return La hauteur du cadre ; 0 hors Windows.
+			 */
 			int32 NativeFrameHeight() const;
-			/// Bord de redimensionnement pour BeginResize (fenetre sans bordure).
+			/**
+			 * @brief Bord ou coin de redimensionnement pour BeginResize (fenêtre sans bordure).
+			 * @ingroup NKWindow
+			 */
 			enum class NkResizeEdge { NK_ResizeEdge_Left, NK_ResizeEdge_Right, NK_ResizeEdge_Top, NK_ResizeEdge_Bottom, NK_ResizeEdge_Top_Left, NK_ResizeEdge_Top_Right, NK_ResizeEdge_Bottom_Left, NK_ResizeEdge_Bottom_Right };
+			/**
+			 * @brief Passe la main au système pour redimensionner la fenêtre par un bord.
+			 * @param edge Bord ou coin saisi.
+			 */
 			void BeginResize(NkResizeEdge edge); ///< hand-off natif du redimensionnement par un bord
 			// ⚠️ AUCUN `IsFullscreen()` N'EXISTE, nulle part (verifie le 2026-09-26).
 			//    `IsMaximized()` et `IsMinimized()` existent, eux -- mais ils ne
 			//    repondent PAS a la meme question : une fenetre plein ecran n'est ni
 			//    maximisee ni minimisee. *Un renvoi vers une fonction au contrat
 			//    different enverrait droit dans le piege suivant.*
+			/**
+			 * @brief Entre dans le plein écran ou en sort.
+			 * @param fullscreen true pour entrer, false pour sortir.
+			 * @note Aucun IsFullscreen() n'existe nulle part. IsMaximized() et IsMinimized() ne répondent pas à la même question : une fenêtre plein écran n'est ni agrandie ni réduite.
+			 */
 			void SetFullscreen(bool fullscreen);
 
 			// ── Decoration de la fenetre (bordure + barre de titre de l'OS) ──
@@ -221,7 +410,16 @@ namespace nkentseu {
 			// Mise en oeuvre : _MOTIF_WM_HINTS sous X11 (XLib/XCB),
 			// zxdg_toplevel_decoration_v1 sous Wayland, style de fenetre sous
 			// Win32. Sans effet la ou la notion n'existe pas (mobile, Web).
+			/**
+			 * @brief Montre ou retire la décoration de l'OS (bordure et barre de titre), à l'exécution.
+			 * @param decorated true pour décorer, false pour une fenêtre sans cadre.
+			 * @note Mise en œuvre : _MOTIF_WM_HINTS sous X11 (XLib, XCB), zxdg_toplevel_decoration_v1 sous Wayland, style de fenêtre sous Win32. Sans effet là où la notion n'existe pas (mobile, web).
+			 */
 			void SetDecorated(bool decorated);
+			/**
+			 * @brief Dit si la fenêtre porte la décoration de l'OS.
+			 * @return true si elle est décorée.
+			 */
 			bool IsDecorated() const;
 
 			// ── Fenêtre discrète (outil flottant type tableau de références) ──
@@ -248,10 +446,16 @@ namespace nkentseu {
 			//                    effet, chantier noté dans la ROADMAP.
 			//   - mobile / Web / consoles : notions inexistantes → sans effet.
 
-			/// Opacité globale de la fenêtre, contenu compris. [0..1], borné ;
-			/// 1 = opaque. Indépendant de NkWindowConfig::transparent (qui, lui,
-			/// rend le FOND composité : les deux se combinent).
+			/**
+			 * @brief Pose l'opacité globale de la fenêtre, contenu compris ; indépendante de NkWindowConfig::transparent (qui rend le fond composité : les deux se combinent).
+			 * @param opacity Opacité dans [0..1], bornée ; 1 = opaque.
+			 * @note Win32 (WS_EX_LAYERED), X11 XLib et XCB (_NET_WM_WINDOW_OPACITY), macOS (NSWindow.alphaValue). Wayland : pas de protocole client, sans effet. Mobile, web, consoles : sans effet.
+			 */
 			void SetOpacity(float32 opacity);
+			/**
+			 * @brief Donne l'opacité de la fenêtre.
+			 * @return L'opacité ; 1.0 là où elle n'a pas été appliquée.
+			 */
 			float32 GetOpacity() const;
 
 			// ── LA COULEUR DE FOND, APRES LA CREATION (26/09) ─────────────────
@@ -277,23 +481,43 @@ namespace nkentseu {
 			// @param rgba Couleur au format 0xRRGGBBAA. L'alpha est ignore : une
 			//             brosse GDI n'en a pas. Pour de la transparence, voyez
 			//             `SetOpacity` et `NkWindowConfig::transparent`.
+			/**
+			 * @brief Change la couleur de fond après la création (par exemple pour un thème clair ou sombre qui bascule).
+			 * @param rgba Couleur 0xRRGGBBAA ; l'alpha est ignoré (une brosse GDI n'en a pas). Pour de la transparence : SetOpacity et NkWindowConfig::transparent.
+			 * @note Pose une brosse par fenêtre, qui l'emporte sur celle de la classe de fenêtre : deux fenêtres de même name peuvent ainsi avoir deux fonds différents, ce que la création seule refusait.
+			 * @note Ce fond n'est peint que si personne ne peint par-dessus : une application qui rend sa propre image à chaque tour le couvre.
+			 */
 			void SetBackgroundColor(uint32 rgba);
 
-			/// @brief La couleur de fond courante, 0xRRGGBBAA.
+			/**
+			 * @brief Donne la couleur de fond courante.
+			 * @return La couleur, au format 0xRRGGBBAA.
+			 */
 			uint32 GetBackgroundColor() const;
 
-			/// La fenêtre reste au-dessus de toutes les fenêtres normales,
-			/// même sans focus. L'utilisateur doit pouvoir le désactiver
-			/// (c'est une option d'outil, jamais un état imposé).
+			/**
+			 * @brief Garde la fenêtre au-dessus de toutes les fenêtres normales, même sans focus.
+			 * @param onTop true pour garder au-dessus.
+			 * @note Option d'outil que l'utilisateur doit pouvoir désactiver, jamais un état imposé. Win32 (HWND_TOPMOST), X11 (_NET_WM_STATE_ABOVE), macOS (NSFloatingWindowLevel) ; Wayland : sans effet.
+			 */
 			void SetAlwaysOnTop(bool onTop);
+			/**
+			 * @brief Dit si la fenêtre reste au-dessus des autres.
+			 * @return true si elle est au-dessus ; false là où la propriété n'a pas été appliquée.
+			 */
 			bool IsAlwaysOnTop() const;
 
-			/// La souris TRAVERSE la fenêtre : clics, molette et survol vont à la
-			/// fenêtre du dessous. À coupler avec une opacité réduite, sinon la
-			/// fenêtre semble « morte ». Prévoir une sortie clavier/raccourci
-			/// global : une fois transparente aux clics, la fenêtre ne reçoit
-			/// plus l'événement souris qui permettrait de la re-solidifier.
+			/**
+			 * @brief Laisse la souris traverser la fenêtre : clics, molette et survol vont à la fenêtre du dessous.
+			 * @param clickThrough true pour laisser traverser.
+			 * @note À coupler avec une opacité réduite, sinon la fenêtre semble morte. Prévoir une sortie par clavier ou raccourci global : une fois transparente aux clics, la fenêtre ne reçoit plus l'événement souris qui permettrait de la rendre à nouveau solide.
+			 * @note Win32 (WS_EX_TRANSPARENT), macOS (ignoresMouseEvents), Wayland (région d'entrée vide) ; X11 : sans effet, l'extension Shape n'est pas liée.
+			 */
 			void SetClickThrough(bool clickThrough);
+			/**
+			 * @brief Dit si la souris traverse la fenêtre.
+			 * @return true si elle la traverse ; false là où la propriété n'a pas été appliquée.
+			 */
 			bool IsClickThrough() const;
 
 			// ── Presse-papiers image (RGBA8 brut, cf. NkClipboardImage) ──
@@ -310,26 +534,72 @@ namespace nkentseu {
 			// NKWindow ne tire pas. Dans la pratique, capture d'écran Windows et
 			// navigateurs posent aussi un DIB.
 
-			/// Dépose une image dans le presse-papiers. Retourne false si l'image
-			/// est invalide ou si l'OS refuse.
+			/**
+			 * @brief Dépose une image dans le presse-papiers.
+			 * @param image Image RGBA8 brute.
+			 * @return false si l'image est invalide ou si l'OS refuse.
+			 * @note Win32 : vrai presse-papiers (CF_DIBV5 et CF_DIB, alpha préservé quand la source le fournit) ; autres plateformes : repli interne à l'application. Limite Win32 assumée : les sources qui ne posent qu'un PNG, sans DIB, ne sont pas lues (décoder du PNG exigerait NKImage).
+			 */
 			bool SetClipboardImage(const NkClipboardImage &image);
-			/// Lit l'image du presse-papiers vers `out`. Retourne false s'il n'y
-			/// a pas d'image (out est alors laissée vide/invalide).
+			/**
+			 * @brief Lit l'image du presse-papiers.
+			 * @param out Reçoit l'image ; laissée vide et invalide s'il n'y en a pas.
+			 * @return false s'il n'y a pas d'image.
+			 */
 			bool GetClipboardImage(NkClipboardImage &out) const;
-			/// Vrai s'il y a une image disponible — test léger, sans copier les
-			/// pixels (pour activer/griser un « Coller »).
+			/**
+			 * @brief Dit s'il y a une image disponible, sans copier les pixels (pour activer ou griser un « Coller »).
+			 * @return true s'il y a une image.
+			 */
 			bool HasClipboardImage() const;
 
+			/**
+			 * @brief Dit si la plateforme sait régler l'orientation de l'écran.
+			 * @return true si la plateforme la règle.
+			 */
 			bool SupportsOrientationControl() const;
+			/**
+			 * @brief Demande une orientation de l'écran.
+			 * @param orientation Orientation voulue.
+			 * @note Sans objet sur un bureau : un refus nommé est écrit au journal.
+			 */
 			void SetScreenOrientation(NkScreenOrientation orientation);
+			/**
+			 * @brief Donne l'orientation demandée.
+			 * @return L'orientation.
+			 */
 			NkScreenOrientation GetScreenOrientation() const;
+			/**
+			 * @brief Active ou coupe la rotation automatique suivant le capteur.
+			 * @param enabled true pour activer.
+			 */
 			void SetAutoRotateEnabled(bool enabled);
+			/**
+			 * @brief Dit si la rotation automatique est active.
+			 * @return true si elle est active.
+			 */
 			bool IsAutoRotateEnabled() const;
 
 			// --- Android specifics ---
+			/**
+			 * @brief Masque la barre d'état et la barre de navigation (Android).
+			 * @param hide true pour masquer.
+			 */
 			void SetHideSystemUI(bool hide); // Masquer status bar + navigation bar
+			/**
+			 * @brief Dit si l'interface système est masquée.
+			 * @return true si elle est masquée.
+			 */
 			bool GetHideSystemUI() const;
+			/**
+			 * @brief Empêche ou autorise la rotation (Android).
+			 * @param lock true pour empêcher la rotation.
+			 */
 			void SetLockOrientation(bool lock); // Emp�cher la rotation
+			/**
+			 * @brief Dit si la rotation est verrouillée.
+			 * @return true si elle est verrouillée.
+			 */
 			bool GetLockOrientation() const;
 
 			// --- Souris ---
@@ -339,6 +609,13 @@ namespace nkentseu {
 			//    la lecture la ou est l'ecriture, ce qui est le reflexe normal.
 			//    *Une moitie de geste sans renvoi vers l'autre est un silence, pas
 			//    une absence.*
+			/**
+			 * @brief Replace le curseur de la souris.
+			 * @param x Abscisse.
+			 * @param y Ordonnée.
+			 * @note Le contrat varie selon la plateforme : Win32 appelle SetCursorPos (coordonnées écran), XCB et XLib font un warp relatif à la fenêtre. Pour un sens identique partout, utiliser SetMousePositionClient ou NkPlaceMouseInWindow.
+			 * @note Pour lire la position de la souris : NkInput.MouseX() et MouseY() dans NKEvent (NkEventDispatcher.h), il n'y a pas de getter ici.
+			 */
 			void SetMousePosition(uint32 x, uint32 y);
 
 			// ── LA POSITION EN COORDONNEES **CLIENT** ────────────────────────────
@@ -360,6 +637,13 @@ namespace nkentseu {
 			//    sont en coordonnees CLIENT, donc elles s'accordent avec CELLE-CI,
 			//    pas avec `SetMousePosition` dont le contrat varie par plateforme.
 			//    C'est la paire coherente : ecrire ici, lire la.
+			/**
+			 * @brief Replace le curseur en coordonnées client, avec le même sens sur toutes les plateformes.
+			 * @param x Abscisse en pixels de la zone client, origine en haut à gauche.
+			 * @param y Ordonnée en pixels de la zone client.
+			 * @return true si le curseur a été replacé ; false, avec une ligne au journal, si la plateforme ne sait pas ou si l'appel système échoue (jamais un repli muet).
+			 * @note Pour lire : NkInput.MouseX() et MouseY() (NKEvent), en coordonnées client elles aussi : c'est la paire cohérente.
+			 */
 			bool SetMousePositionClient(int32 x, int32 y);
 
 			// ── LA MEME CHOSE, MAIS LA FENETRE EST NOMMEE (2026-09-26) ────────
@@ -384,8 +668,20 @@ namespace nkentseu {
 			//    *Le graphe impose la coupe.* L'en-tete de `NkInput` RENVOIE donc
 			//    ici : les deux moities du geste restent nommees au meme endroit,
 			//    ce qui etait le vrai besoin.
+			/**
+			 * @brief Replace le curseur en coordonnées client en nommant la fenêtre dans la signature ; délégation pure vers SetMousePositionClient.
+			 * @param window Fenêtre visée.
+			 * @param x Abscisse client.
+			 * @param y Ordonnée client.
+			 * @return Le résultat de SetMousePositionClient.
+			 * @note Elle n'est pas dans NkInput, car NkInput vit dans NKEvent et NKWindow dépend de NKEvent : le graphe de dépendances impose la coupe.
+			 */
 			friend bool NkPlaceMouseInWindow(NkWindow &window, int32 x, int32 y);
 
+			/**
+			 * @brief Replace le curseur de la souris ; variante à vecteur de SetMousePosition(x, y).
+			 * @param pos Position voulue.
+			 */
 			void SetMousePosition(const math::NkVec2u &pos) {
 				SetMousePosition(pos.x, pos.y);
 			}
@@ -395,6 +691,11 @@ namespace nkentseu {
 			//    COMPTEUR, pas un booleen -- deux appels a false demandent deux
 			//    appels a true pour revenir. Le banc `NkWindowSonde` (essai I) le
 			//    mesure en interrogeant le systeme, faute de getter.
+			/**
+			 * @brief Montre ou cache le curseur de la souris.
+			 * @param show true pour montrer.
+			 * @note Aucune lecture de la visibilité n'existe. Sur Win32, ShowCursor est un compteur et non un booléen : deux appels avec false demandent deux appels avec true pour revenir.
+			 */
 			void ShowMouse(bool show);
 			// 🔴 LE CHAMP DE LECTURE EXISTE ET PERSONNE NE L'ALIMENTE.
 			//    `NkMouseInputState::captured` (NKEvent, NkEventState.h:583) est
@@ -413,6 +714,11 @@ namespace nkentseu {
 			//    un branchement. En attendant : pour savoir si la capture est active,
 			//    interroger le systeme (`GetCapture()` sur Win32), comme le fait
 			//    `NkWindowSonde` essai I.
+			/**
+			 * @brief Capture ou libère la souris pour la fenêtre.
+			 * @param capture true pour capturer.
+			 * @note Implémenté par dorsal ; NkMouseInputState::captured n'est jamais alimenté : pour savoir si la capture est active, interroger le système (GetCapture() sous Win32).
+			 */
 			void CaptureMouse(bool capture);
 
 			// --- Curseur ---
@@ -423,6 +729,11 @@ namespace nkentseu {
 			// console sont sans objet. La phrase d avant -- "no-op sur mobile/web" --
 			// est celle qu un utilisateur a lue avant de conclure que ses appels
 			// etaient bons. Table : wiki/Runtime/NKWindow/Curseur-par-dorsal.md
+			/**
+			 * @brief Forme du curseur dans la zone client (poignée de redimensionnement, lien, champ de texte...), mappée sur les curseurs natifs.
+			 * @note Implémentée sur Win32 seulement : X11, Wayland et macOS écrivent un refus nommé au journal ; mobile, web et console sont sans objet. Table : wiki/Runtime/NKWindow/Curseur-par-dorsal.md.
+			 * @ingroup NKWindow
+			 */
 			enum class NkCursorType {
 				NK_CursorType_Arrow = 0,	///< fl�che standard
 				NK_CursorType_Text_Input,	///< I-beam (saisie texte)
@@ -441,6 +752,12 @@ namespace nkentseu {
 			//    25/09. La table complete dorsal par dorsal :
 			//    `wiki/Runtime/NKWindow/Curseur-par-dorsal.md`, et la demo
 			//    `NkDemoCurseur` reproduit le piege a volonte.
+			/**
+			 * @brief Pose la forme du curseur.
+			 * @param cursor Forme voulue.
+			 * @note Persistant : à rappeler à chaque image avec la forme voulue, sinon, sur certaines plateformes, le système la réinitialise à la flèche.
+			 * @note Aucun GetCursor() n'existe : sur Win32 la forme est réimposée à chaque mouvement (WM_SETCURSOR), donc un getter rendrait ce qu'on a demandé et non ce que l'utilisateur voit. La démo NkDemoCurseur reproduit le piège.
+			 */
 			void SetCursor(NkCursorType cursor);
 
 			// Empeche le curseur de sortir de la zone client de la fenetre
@@ -455,12 +772,23 @@ namespace nkentseu {
 			//    ⚠️ Et le confinement SURVIT au processus s'il n'est pas relache :
 			//    tout appelant doit appeler `ClipMouseToClient(false)` avant de
 			//    quitter. `NkDemoCurseur` et `NkDemoDeltaSouris` le font.
+			/**
+			 * @brief Empêche le curseur de sortir de la zone client (clip rectangulaire), pour les FPS et les RTS.
+			 * @param clip true pour confiner, false pour relâcher.
+			 * @note Natif quand c'est possible (Win32 ClipCursor, XLib XGrabPointer) ; sans effet sur les plateformes sans curseur.
+			 * @note Le confinement survit au processus s'il n'est pas relâché : tout appelant doit appeler ClipMouseToClient(false) avant de quitter. Aucune lecture du confinement n'existe (GetClipCursor() sous Win32).
+			 */
 			void ClipMouseToClient(bool clip);
 
 			// --- Clavier logiciel (mobile : iOS / Android) ---
 			// Type de clavier logiciel demand� � influe sur la disposition des
 			// touches propos�es par l'OS (mapp� sur UIKeyboardType iOS / inputType
 			// Android). Ignor� sur les plateformes � clavier physique.
+			/**
+			 * @brief Type de clavier logiciel demandé : influe sur la disposition des touches proposées par l'OS (UIKeyboardType sous iOS, inputType sous Android).
+			 * @note Ignoré sur les plateformes à clavier physique.
+			 * @ingroup NKWindow
+			 */
 			enum class NkSoftKeyboardType {
 				NK_SoftKeyboardType_Default = 0, ///< clavier alphanum�rique standard
 				NK_SoftKeyboardType_ASCII,		 ///< ASCII uniquement (identifiants, code)
@@ -471,10 +799,18 @@ namespace nkentseu {
 				NK_SoftKeyboardType_Decimal		 ///< num�rique avec s�parateur d�cimal
 			};
 			// Libell� / s�mantique de la touche de retour du clavier logiciel.
+			/**
+			 * @brief Libellé et sémantique de la touche de retour du clavier logiciel : défaut, terminé, aller, suivant, rechercher, envoyer.
+			 * @ingroup NKWindow
+			 */
 			enum class NkSoftKeyboardReturnKey { NK_SoftKeyboardReturnKey_Default = 0, NK_SoftKeyboardReturnKey_Done, NK_SoftKeyboardReturnKey_Go, NK_SoftKeyboardReturnKey_Next, NK_SoftKeyboardReturnKey_Search, NK_SoftKeyboardReturnKey_Send };
 
 			// Options d'un clavier logiciel (valeurs par d�faut = saisie de texte
 			// g�n�rique avec correction automatique).
+			/**
+			 * @brief Options d'un clavier logiciel ; les défauts font une saisie de texte générique avec correction automatique.
+			 * @ingroup NKWindow
+			 */
 			struct NkSoftKeyboardConfig {
 					NkSoftKeyboardType type = NkSoftKeyboardType::NK_SoftKeyboardType_Default;
 					NkSoftKeyboardReturnKey returnKey = NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Default;
@@ -495,11 +831,24 @@ namespace nkentseu {
 			// la classe englobante est incompl�te ("default member initializer for
 			// 'type' needed within definition of enclosing class"). Pour un appel
 			// "d�fauts", passer explicitement `NkSoftKeyboardConfig{}`.
+			/**
+			 * @brief Affiche le clavier logiciel (mobile) et démarre une session de saisie.
+			 * @param config Options du clavier ; pour les défauts, passer NkSoftKeyboardConfig{} (pas de valeur par défaut ici : clang-mingw refuse un brace-init d'une structure imbriquée tant que la classe englobante est incomplète).
+			 * @note La saisie arrive par le système d'événements : NkTextInputEvent pour chaque caractère Unicode, NkKeyPressEvent et NkKeyReleaseEvent pour NK_BACK, NK_ENTER et NK_TAB.
+			 * @note À appeler quand un champ de texte prend le focus ; sans effet sur bureau et sur les dorsaux sans clavier logiciel.
+			 */
 			void ShowSoftKeyboard(const NkSoftKeyboardConfig &config);
 			// Masque le clavier logiciel et termine la session de saisie. No-op
 			// l� o� ShowSoftKeyboard l'est.
+			/**
+			 * @brief Masque le clavier logiciel et termine la session de saisie ; sans effet là où ShowSoftKeyboard l'est.
+			 */
 			void HideSoftKeyboard();
 			// true si le clavier logiciel est actuellement affich� par cette fen�tre.
+			/**
+			 * @brief Dit si le clavier logiciel est affiché par cette fenêtre.
+			 * @return true s'il est affiché.
+			 */
 			bool IsSoftKeyboardVisible() const;
 
 			// --- Composition IME (29/09) ---
@@ -509,16 +858,40 @@ namespace nkentseu {
 			// IMPLEMENTEE SUR WIN32 (IMM32) ; ailleurs, un refus NOMME au journal,
 			// une seule fois (NkWindowRefuseMethod). La composition elle-meme
 			// arrive par NkTextCompositionEvent (NKEvent/NkTextCompositionEvent.h).
+			/**
+			 * @brief Pose la zone où le texte se saisit : l'IME y ouvre sa composition et place sa liste de candidats juste dessous, sans la recouvrir.
+			 * @param x Abscisse client de la zone.
+			 * @param y Ordonnée client de la zone.
+			 * @param width Largeur de la zone.
+			 * @param height Hauteur de la zone.
+			 * @note À rappeler quand le curseur du champ bouge. Implémentée sur Win32 (IMM32) ; ailleurs, un refus nommé au journal, une seule fois (NkWindowRefuseMethod). La composition arrive par NkTextCompositionEvent.
+			 */
 			void SetTextInputArea(int32 x, int32 y, int32 width, int32 height);
 			// true : l'APPLICATION dessine la composition dans son champ (NKGui le
 			// sait), et l'IME n'affiche plus la sienne. false (DEFAUT) : l'IME
 			// garde sa fenetre de composition, comme avant ce jour -- une
 			// application qui ne lit pas NkTextCompositionEvent ne perd rien.
+			/**
+			 * @brief Choisit qui dessine la composition de l'IME.
+			 * @param inlineComposition true : l'application la dessine dans son champ (NKGui le sait) et l'IME n'affiche plus la sienne ; false (défaut) : l'IME garde sa fenêtre de composition.
+			 */
 			void SetImeInlineComposition(bool inlineComposition);
+			/**
+			 * @brief Dit si l'application dessine la composition de l'IME.
+			 * @return true si la composition est dessinée par l'application.
+			 */
 			bool GetImeInlineComposition() const;
 
 			// --- Web / WASM ---
+			/**
+			 * @brief Règle la capture des entrées du dorsal web.
+			 * @param options Options de capture.
+			 */
 			void SetWebInputOptions(const NkWebInputOptions &options);
+			/**
+			 * @brief Donne les options de capture des entrées du dorsal web.
+			 * @return Les options.
+			 */
 			NkWebInputOptions GetWebInputOptions() const;
 
 			// --- OS extras ---
@@ -526,12 +899,25 @@ namespace nkentseu {
 			//    2026-09-26). La valeur n'est pas conservee : elle est poussee au
 			//    systeme (barre des taches, dock) et oubliee. Un appelant qui a besoin
 			//    de la relire doit la garder lui-meme.
+			/**
+			 * @brief Pousse une progression à la barre des tâches ou au dock.
+			 * @param progress Progression dans [0..1].
+			 * @note Aucun GetProgress() n'existe : la valeur est poussée au système et oubliée ; un appelant qui doit la relire la garde lui-même.
+			 */
 			void SetProgress(float progress);
 
 			// --- Safe Area (mobile) ---
+			/**
+			 * @brief Donne les marges de la zone sûre (mobile) : où se trouvent encoche et découpes.
+			 * @return Les marges.
+			 */
 			NkSafeAreaInsets GetSafeAreaInsets() const;
 
 			// --- Surface graphique ---
+			/**
+			 * @brief Donne le descripteur de surface natif, seul point de contact avec les dorsaux graphiques.
+			 * @return Le descripteur de surface.
+			 */
 			NkSurfaceDesc GetSurfaceDesc() const;
 
 			// Platform data — accessed directly by backend .cpp files
@@ -539,6 +925,10 @@ namespace nkentseu {
 
 			// Config accessible aux backends (.cpp plateforme), comme mData : permet
 			// aux callbacks libres (ex. Wayland configure) de synchroniser la config.
+			/**
+			 * @brief Donne la configuration modifiable, pour les dorsaux de plateforme : permet aux rappels libres (par exemple Wayland configure) de synchroniser la configuration.
+			 * @return La configuration de la fenêtre.
+			 */
 			NkWindowConfig &ConfigData() noexcept {
 				return mConfig;
 			}

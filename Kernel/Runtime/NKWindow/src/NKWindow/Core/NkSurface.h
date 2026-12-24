@@ -21,6 +21,13 @@
 //   Software               : tous (pixel buffer géré par le contexte)
 // =============================================================================
 
+/**
+ * @file NkSurface.h
+ * @brief Descripteur de surface natif rendu par NkWindow::GetSurfaceDesc().
+ * @ingroup NKWindow
+ * @note C'est le seul point de contact entre la fenêtre et les dorsaux graphiques.
+ */
+
 #include "NkTypes.h"
 #include "NkSurfaceHint.h"
 #include "NKPlatform/NkPlatformDetect.h"
@@ -128,6 +135,11 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	// NkSurfaceDesc
 	// ---------------------------------------------------------------------------
+	/**
+	 * @brief Poignées natives d'une fenêtre : de quoi créer un contexte OpenGL, Vulkan, Metal ou DirectX.
+	 * @note La structure ne possède rien : la fenêtre garde la propriété des poignées.
+	 * @ingroup NKWindow
+	 */
 	struct NkSurfaceDesc {
 			// --- Dimensions physiques (pixels) ---
 			uint32 width = 0;
@@ -227,6 +239,10 @@ namespace nkentseu {
 			NkSurfaceHints appliedHints;
 
 			// --- Validation ---
+			/**
+			 * @brief Dit si les poignées de la plateforme courante sont renseignées.
+			 * @return true si la surface peut servir à créer un contexte graphique.
+			 */
 			bool IsValid() const {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				return hwnd != nullptr && width > 0 && height > 0;

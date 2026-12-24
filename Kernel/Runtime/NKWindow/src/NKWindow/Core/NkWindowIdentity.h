@@ -29,37 +29,64 @@
 // l'icone epinglee de NKCode. NK_DIRE_AUMID=1 : la fenetre Win32 dit l'identifiant que Windows tient.
 // =============================================================================
 
+/**
+ * @file NkWindowIdentity.h
+ * @brief Identité d'une application auprès de l'OS (AUMID sous Windows) : calcul, déclaration et pose.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowIdentity.md.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/identite.cpp.
+ * @note Priorité : variable d'environnement NkAppUserModelID, puis identifiant déclaré, puis Rihen.Nkentseu.<nom de l'exécutable>.
+ */
+
 #include "NKContainers/String/NkString.h"
 
 namespace nkentseu {
 
-	/// Declare l'identifiant de l'application (AUMID sous Windows). A appeler
-	/// AVANT la premiere fenetre : l'OS lit l'identifiant du processus quand la
-	/// fenetre apparait. `nullptr` ou vide : retour au calcul par defaut.
+	/**
+	 * @brief Déclare l'identifiant de l'application (AUMID sous Windows).
+	 * @param identifier Identifiant voulu ; nullptr ou vide pour revenir au calcul par défaut.
+	 * @note À appeler avant la première fenêtre : l'OS lit l'identifiant du processus quand la fenêtre apparaît.
+	 */
 	void NkWindowDeclareIdentity(const char *identifier) noexcept;
 
-	/// Le nom de l'executable de CE processus, sans dossier ni extension
-	/// (« UnkenyEditor », « NKCode »). Vide si l'OS ne le dit pas.
+	/**
+	 * @brief Donne le nom de l'exécutable de ce processus, sans dossier ni extension (par exemple UnkenyEditor, NKCode).
+	 * @return Le nom, ou une chaîne vide si l'OS ne le dit pas.
+	 */
 	NkString NkWindowExecutableName() noexcept;
 
-	/// Un nom quelconque rendu en segment d'AUMID : lettres, chiffres, '.', '-'
-	/// gardes ; tout le reste devient '-' ; 64 caracteres au plus.
+	/**
+	 * @brief Convertit un nom quelconque en segment d'AUMID : lettres, chiffres, '.' et '-' sont gardés, le reste devient '-', 64 caractères au plus.
+	 * @param name Nom à convertir.
+	 * @return Le segment obtenu.
+	 */
 	NkString NkWindowIdentitySegment(const char *name) noexcept;
 
-	/// L'identifiant par defaut d'un executable : `Rihen.Nkentseu.<segment>`.
-	/// Fonction PURE : c'est elle que le banc compare pour deux noms.
+	/**
+	 * @brief Calcule l'identifiant par défaut d'un exécutable : Rihen.Nkentseu.<segment>.
+	 * @param nameExecutable Nom de l'exécutable.
+	 * @return L'identifiant par défaut.
+	 * @note Fonction pure : c'est elle que le banc compare pour deux noms.
+	 */
 	NkString NkWindowIdentityForExecutable(const char *nameExecutable) noexcept;
 
-	/// L'identifiant que CE processus prendra : environnement > declare > exe.
+	/**
+	 * @brief Calcule l'identifiant que ce processus prendra, par priorité : environnement, puis déclaré, puis exécutable.
+	 * @return L'identifiant calculé.
+	 */
 	NkString NkWindowComputedIdentity() noexcept;
 
-	/// Pose l'identifiant calcule (une seule fois par processus ; les appels
-	/// suivants ne font rien). Rend vrai si l'OS l'a accepte. Sans objet hors
-	/// Windows (rend vrai).
+	/**
+	 * @brief Pose l'identifiant calculé auprès de l'OS, une seule fois par processus (les appels suivants ne font rien).
+	 * @return true si l'OS l'a accepté.
+	 * @note Sans objet hors Windows : rend true.
+	 */
 	bool NkWindowApplyIdentity() noexcept;
 
-	/// L'identifiant effectivement tenu par l'OS pour ce processus (Windows :
-	/// GetCurrentProcessExplicitAppUserModelID). Vide s'il n'y en a pas.
+	/**
+	 * @brief Lit l'identifiant effectivement tenu par l'OS pour ce processus (Windows : GetCurrentProcessExplicitAppUserModelID).
+	 * @return L'identifiant, ou une chaîne vide s'il n'y en a pas.
+	 */
 	NkString NkWindowSetIdentity() noexcept;
 
 } // namespace nkentseu

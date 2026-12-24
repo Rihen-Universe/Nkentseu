@@ -27,6 +27,16 @@
 // `wiki/Runtime/NKWindow/Proprietes-par-dorsal.md`.
 // =============================================================================
 
+/**
+ * @file NkWindowAudit.h
+ * @brief Audit des réglages de fenêtre : un réglage demandé mais non tenu par le dorsal sort au journal en refus nommé, jamais en silence.
+ * @ingroup NKWindow
+ * @note Explication détaillée : Docs/reference/fr/NKWindow/NkWindowAudit.md.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKWindow/surface_et_reglages.cpp.
+ * @note Le refus ne se déclenche que si la valeur demandée diffère du défaut, et une seule fois par propriété et par processus.
+ * @note La table de vérité (propriété par dorsal) vit dans wiki/Runtime/NKWindow/Proprietes-par-dorsal.md.
+ */
+
 #include "NkTypes.h"
 
 namespace nkentseu {
@@ -37,6 +47,11 @@ namespace nkentseu {
 	// NkWindowProp — les réglages auditables. L'ordre fixe le numéro de bit :
 	// ne PAS réordonner, seulement ajouter avant `Count`.
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Réglages auditables d'une fenêtre ; l'ordre fixe le numéro de bit.
+	 * @note Ne pas réordonner : ajouter seulement avant NK_WindowProp_Count.
+	 * @ingroup NKWindow
+	 */
 	enum class NkWindowProp : uint32 {
 		NK_WindowProp_Resizable = 0,
 		NK_WindowProp_Movable,
@@ -66,14 +81,27 @@ namespace nkentseu {
 		NK_WindowProp_Count
 	};
 
+	/**
+	 * @brief Donne le masque d'un bit pour une propriété.
+	 * @param p Propriété.
+	 * @return Le masque 1 << numéro de la propriété.
+	 * @note La macro NK_WPROP(x) l'écrit à partir du nom de l'énumérateur, à composer par | : NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame).
+	 */
 	inline constexpr uint64 NkWindowPropBit(NkWindowProp p) {
 		return 1ull << static_cast<uint32>(p);
 	}
 
-/// Masque d'une propriété, à composer par `|` : `NK_WPROP(Resizable) | NK_WPROP(Frame)`.
+/**
+ * @brief Masque d'une propriété, à composer par | : NK_WPROP(NK_WindowProp_Resizable) | NK_WPROP(NK_WindowProp_Frame).
+ * @param x Nom complet de l'énumérateur de NkWindowProp (la macro ajoute le préfixe NkWindowProp::).
+ */
 #define NK_WPROP(x) (::nkentseu::NkWindowPropBit(::nkentseu::NkWindowProp::x))
 
-	/// Nom lisible de la propriété, tel qu'il apparaît dans `NkWindowConfig`.
+	/**
+	 * @brief Donne le nom lisible de la propriété, tel qu'il apparaît dans NkWindowConfig.
+	 * @param p Propriété.
+	 * @return Le nom de la propriété.
+	 */
 	const char *NkWindowPropName(NkWindowProp p);
 
 	// -------------------------------------------------------------------------
@@ -94,6 +122,14 @@ namespace nkentseu {
 	//                    fait », et l'appelant n'a pas la même décision à
 	//                    prendre dans les deux cas.
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Audite la configuration : toute propriété demandée que le dorsal ne tient pas sort au journal en refus nommé.
+	 * @param config Configuration telle que l'appelant l'a écrite.
+	 * @param platform Nom du dorsal, tel qu'il doit apparaître au journal (« Win32 », « Wayland », « Android »).
+	 * @param held Masque des propriétés que ce dorsal honore vraiment ; y écrire une propriété non tenue remet le silence en place.
+	 * @param withoutObject Masque des propriétés sans objet sur cette plateforme ; elles sont dites aussi, avec leurs mots, car « sans objet » n'est pas « pas encore fait ».
+	 * @note À appeler une fois par NkWindow::Create, une fois la fenêtre native obtenue (ou juste avant de rendre false).
+	 */
 	void NkWindowAuditConfig(const NkWindowConfig &config, const char *platform, uint64 held,
 							   uint64 withoutObject = 0);
 
@@ -112,8 +148,20 @@ namespace nkentseu {
 	// `NkWindow::Create` traversent tous. Les masques vivent dans
 	// NkWindowAudit.cpp : un seul endroit dit ce que chaque dorsal tient.
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Audite la configuration pour le dorsal réellement compilé, masques compris.
+	 * @param config Configuration de la fenêtre.
+	 * @note Appelée une fois par fenêtre depuis NkWESystem::RegisterWindow ; les masques vivent dans NkWindowAudit.cpp, seul endroit qui dit ce que chaque dorsal tient.
+	 */
 	void NkWindowAuditCurrentBackend(const NkWindowConfig &config);
 
+	/**
+	 * @brief Refus ponctuel, hors audit de création : un setter qui ne peut rien faire (SetScreenOrientation sur un bureau, SetAlwaysOnTop sous Wayland).
+	 * @param p Propriété refusée.
+	 * @param platform Nom du dorsal.
+	 * @param reason Raison du refus, écrite au journal.
+	 * @note Parle une fois par propriété et par processus, comme l'audit.
+	 */
 	void NkWindowRefuseOnce(NkWindowProp p, const char *platform, const char *reason);
 
 	// ── LE REFUS NOMME DES METHODES, a cote de celui des PROPRIETES ─────────
@@ -133,11 +181,19 @@ namespace nkentseu {
 	// ⚠️ ET SEULEMENT SI ON A APPELE. Une application qui ne touche pas au
 	//    curseur ne doit voir aucun avertissement -- meme regle que les
 	//    proprietes : le journal ne parle que de ce qui a ete DEMANDE.
+	/**
+	 * @brief Refus nommé d'une méthode non tenue par le dorsal (par exemple SetCursor hors Win32, CaptureMouse sous XLib et XCB).
+	 * @param method Nom de la méthode refusée.
+	 * @param platform Nom du dorsal.
+	 * @param reason Raison du refus, écrite au journal.
+	 * @note Une fois par méthode et par processus, et seulement si la méthode a été appelée : une application qui n'y touche pas ne voit aucun avertissement.
+	 */
 	void NkWindowRefuseMethod(const char *method, const char *platform, const char *reason);
 
-	/// Remet les compteurs « déjà dit » à zéro. RÉSERVÉ AUX BANCS : une sonde qui
-	/// mesure plusieurs configurations dans un seul processus doit pouvoir
-	/// réentendre les refus de la deuxième.
+	/**
+	 * @brief Remet à zéro les compteurs « déjà dit » de l'audit.
+	 * @note Réservé aux bancs : une sonde qui mesure plusieurs configurations dans un seul processus doit pouvoir réentendre les refus de la suivante.
+	 */
 	void NkWindowAuditReset();
 
 } // namespace nkentseu

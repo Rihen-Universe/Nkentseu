@@ -7,6 +7,13 @@
 // et dÃ©truite aprÃ¨s le retour de nkmain().
 // =============================================================================
 
+/**
+ * @file NkEntry.h
+ * @brief État de démarrage par plateforme (NkEntryState), réglages d'AppData du point d'entrée et prototype de nkmain().
+ * @ingroup NKWindow
+ * @note La variable globale gState est créée par le point d'entrée de la plateforme et détruite après le retour de nkmain().
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTraits.h"
 #include "NKContainers/String/NkStringUtils.h"
@@ -39,6 +46,10 @@ namespace nkentseu {
 	// NkEntryState
 	// ---------------------------------------------------------------------------
 
+	/**
+	 * @brief Conteneur des arguments de démarrage et des poignées natives optionnelles de la plateforme (nullptr ou 0 ailleurs).
+	 * @ingroup NKWindow
+	 */
 	struct NkEntryState {
 			// --- Arguments communs Ã  toutes les plateformes ---
 			NkString appName;
@@ -156,24 +167,23 @@ namespace nkentseu {
 			//
 			//  ⚠️ NE CHANGE PAS ce que rend `GetArgs()` : 21 sites en dependent
 			//     dans sa forme actuelle. Pour du code neuf, prefere `UserArgs()`.
+			/**
+			 * @brief Donne les arguments tels que reçus, args[0] compris.
+			 * @return Les arguments.
+			 * @note args[0] n'est jamais un argument utilisateur, comme argv[0] en C : une boucle de lecture commence à 1. Sa valeur change selon la plateforme : chemin de l'exécutable (bureau et web), nom de paquet (Android, NkAndroid.h) ou NK_APP_NAME (HarmonyOS, NkHarmonyOS.h).
+			 * @note Sur Android et HarmonyOS, args ne contient que cet élément et aucun argument utilisateur : retirer args[0] à la source viderait la seule information transmise.
+			 * @note Ne change pas ce que GetArgs() rend, car 21 sites du dépôt en dépendent dans cette forme ; pour du code neuf, préférer UserArgs().
+			 */
 			const NkVector<NkString> &GetArgs() const {
 				return args;
 			}
 
-			/// Les arguments UTILISATEUR seuls — `args` sans son premier element.
-			///
-			/// A preferer a `GetArgs()` dans tout code neuf : la boucle s'ecrit
-			/// alors depuis 0 sans piege, et l'oubli du saut devient impossible.
-			///
-			/// ⚠️ SUR ANDROID ET HARMONYOS, CETTE LISTE EST VIDE — et c'est JUSTE :
-			///    ces plateformes ne transmettent aucun argument, leur unique
-			///    element etant le nom du paquet ou de l'application. Un appelant
-			///    qui a besoin de ce nom le demande a `GetAppName()`, jamais a
-			///    `args[0]`.
-			///
-			/// Rend une COPIE : garder une seconde vue par reference obligerait
-			/// `NkEntryState` a stocker deux vecteurs, dont un qui ne servirait
-			/// qu'aux appelants qui n'existent pas encore.
+			/**
+			 * @brief Donne les arguments utilisateur seuls : args sans son premier élément.
+			 * @return Une copie des arguments, vide sur Android et HarmonyOS qui ne transmettent aucun argument.
+			 * @note À préférer à GetArgs() dans du code neuf : la boucle s'écrit depuis 0 sans piège. Pour le nom du paquet ou de l'application, appeler GetAppName() et jamais args[0].
+			 * @note Rend une copie : garder une seconde vue par référence obligerait NkEntryState à stocker deux vecteurs.
+			 */
 			NkVector<NkString> UserArgs() const {
 				NkVector<NkString> out;
 				if (args.Size() <= 1)
@@ -184,6 +194,10 @@ namespace nkentseu {
 				return out;
 			}
 
+			/**
+			 * @brief Donne le nom de l'application.
+			 * @return Le nom de l'application.
+			 */
 			const NkString &GetAppName() const {
 				return appName;
 			}
@@ -199,7 +213,16 @@ namespace nkentseu {
 	// Runtime lifecycle helpers pour les entrypoints
 	// -----------------------------------------------------------------------
 
+	/**
+	 * @brief Fonction qui ajuste les réglages d'AppData avant le démarrage du runtime.
+	 * @param data Réglages à modifier.
+	 */
 	using NkEntryAppDataUpdater = void (*)(NkAppData &);
+	/**
+	 * @brief Pose la fonction qui ajuste AppData au démarrage ; la dernière posée remplace la précédente.
+	 * @param updater Fonction d'ajustement, ou nullptr pour aucune.
+	 * @note NkEntryAppDataAutoRegister l'appelle pendant l'initialisation statique de l'unité.
+	 */
 	inline void NkSetEntryAppDataUpdater(NkEntryAppDataUpdater updater);
 
 	/**
@@ -216,21 +239,37 @@ namespace nkentseu {
 			}
 	};
 
+	/**
+	 * @brief Donne l'emplacement qui garde la fonction d'ajustement d'AppData.
+	 * @return Une référence à l'emplacement, initialement nullptr.
+	 */
 	inline NkEntryAppDataUpdater &NkEntryAppDataUpdaterSlot() {
 		static NkEntryAppDataUpdater sUpdater = nullptr;
 		return sUpdater;
 	}
 
+	/**
+	 * @brief Donne l'emplacement qui garde l'AppData imposée par NkSetEntryAppData.
+	 * @return Une référence à cet AppData.
+	 */
 	inline NkAppData &NkEntryAppDataOverrideSlot() {
 		static NkAppData sData{};
 		return sData;
 	}
 
+	/**
+	 * @brief Donne l'indicateur qui dit qu'une AppData a été imposée.
+	 * @return Une référence à l'indicateur, initialement faux.
+	 */
 	inline nk_bool &NkEntryHasAppDataOverrideSlot() {
 		static nk_bool sHasOverride = false;
 		return sHasOverride;
 	}
 
+	/**
+	 * @brief Donne l'emplacement de l'AppData effectivement utilisée par le runtime démarré.
+	 * @return Une référence à cet AppData.
+	 */
 	inline NkAppData &NkEntryRuntimeAppDataSlot() {
 		static NkAppData sRuntimeAppData{};
 		return sRuntimeAppData;
@@ -240,19 +279,35 @@ namespace nkentseu {
 		NkEntryAppDataUpdaterSlot() = updater;
 	}
 
+	/**
+	 * @brief Enregistre la fonction d'ajustement d'AppData ; équivalent de NkSetEntryAppDataUpdater.
+	 * @param updater Fonction d'ajustement.
+	 */
 	inline void NkRegisterEntryAppDataUpdater(NkEntryAppDataUpdater updater) {
 		NkSetEntryAppDataUpdater(updater);
 	}
 
+	/**
+	 * @brief Impose l'AppData de départ du runtime.
+	 * @param data AppData à utiliser à la place de celle par défaut.
+	 */
 	inline void NkSetEntryAppData(const NkAppData &data) {
 		NkEntryAppDataOverrideSlot() = data;
 		NkEntryHasAppDataOverrideSlot() = true;
 	}
 
+	/**
+	 * @brief Retire l'AppData imposée par NkSetEntryAppData.
+	 */
 	inline void NkClearEntryAppDataOverride() {
 		NkEntryHasAppDataOverrideSlot() = false;
 	}
 
+	/**
+	 * @brief Construit l'AppData de départ : celle imposée, sinon celle par défaut, puis ajustée par la fonction d'ajustement.
+	 * @param defaultAppName Nom d'application utilisé quand aucun nom n'a été imposé ; nullptr ou vide pour aucun.
+	 * @return L'AppData à passer à NkInitialise.
+	 */
 	inline NkAppData NkBuildEntryAppData(const char *defaultAppName = nullptr) {
 		const nk_bool hasOverride = NkEntryHasAppDataOverrideSlot();
 		NkAppData data = hasOverride ? NkEntryAppDataOverrideSlot() : NkAppData{};
@@ -267,10 +322,19 @@ namespace nkentseu {
 		return data;
 	}
 
+	/**
+	 * @brief Donne l'AppData effectivement utilisée par le runtime démarré.
+	 * @return L'AppData du runtime ; vide hors d'un runtime démarré.
+	 */
 	inline const NkAppData &NkGetEntryRuntimeAppData() {
 		return NkEntryRuntimeAppDataSlot();
 	}
 
+	/**
+	 * @brief Fixe le nom d'application de l'état : celui du runtime, sinon le nom de repli.
+	 * @param state État de démarrage à compléter.
+	 * @param fallbackAppName Nom de repli quand le runtime n'en a pas ; nullptr ou vide pour aucun.
+	 */
 	inline void NkApplyEntryAppName(NkEntryState &state, const char *fallbackAppName = nullptr) {
 		const NkString &runtimeAppName = NkGetEntryRuntimeAppData().appName;
 		if (!runtimeAppName.Empty()) {
@@ -283,6 +347,11 @@ namespace nkentseu {
 		}
 	}
 
+	/**
+	 * @brief Démarre le runtime pour un point d'entrée : initialise le système mémoire puis NKWindow.
+	 * @param defaultAppName Nom d'application par défaut.
+	 * @return true si NKWindow a démarré ; en cas d'échec, le système mémoire est arrêté et le résultat est false.
+	 */
 	inline nk_bool NkEntryRuntimeInit(const char *defaultAppName = nullptr) {
 		memory::NkMemorySystem::Instance().Initialize(nullptr);
 
@@ -296,6 +365,10 @@ namespace nkentseu {
 		return true;
 	}
 
+	/**
+	 * @brief Arrête le runtime : ferme NKWindow (idempotent), puis vide le système mémoire et le GC global.
+	 * @param reportLeaks true pour signaler les fuites mémoire.
+	 */
 	inline void NkEntryRuntimeShutdown(nk_bool reportLeaks = true) {
 		// Ferme proprement le runtime fenêtre/événements (idempotent).
 		NkClose();
@@ -307,16 +380,39 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_UWP)
 	// API runtime exposÃ©e par l'entrypoint UWP (NkUWP.h) et utilisÃ©e
 	// par le backend UWP dans NkUWPWindow/NkUWPEventSystem.
+	/**
+	 * @brief Dit si la CoreWindow UWP fournie par le runtime est prête.
+	 * @return true si la CoreWindow existe (toujours false sans C++/WinRT).
+	 */
 	bool NkUWPIsCoreWindowReady();
+	/**
+	 * @brief Donne la poignée opaque de la CoreWindow, pour le dorsal UWP.
+	 * @return La poignée ; nullptr sans C++/WinRT ou avant SetWindow.
+	 */
 	void *NkUWPGetCoreWindowHandle();
+	/**
+	 * @brief Traite les événements système en attente de la CoreWindow, sans bloquer.
+	 * @note Sans effet sans C++/WinRT ou sans CoreWindow.
+	 */
 	void NkUWPPumpSystemEvents();
 #endif
 
 #if defined(NKENTSEU_PLATFORM_XBOX)
 	// API runtime exposée par l'entrypoint Xbox (NkXbox.h) et utilisée
 	// par le backend Xbox dans NkXboxWindow/NkXboxEventSystem.
+	/**
+	 * @brief Dit si la fenêtre native Xbox est connue (la première fenêtre active ou au premier plan est capturée au premier appel).
+	 * @return true si une fenêtre native a été trouvée.
+	 */
 	bool NkXboxIsNativeWindowReady();
+	/**
+	 * @brief Donne la poignée opaque de la fenêtre native Xbox, capturée au premier appel.
+	 * @return La poignée ; nullptr si aucune fenêtre n'est trouvée.
+	 */
 	void *NkXboxGetNativeWindowHandle();
+	/**
+	 * @brief Traite les messages Windows en attente (PeekMessage, TranslateMessage, DispatchMessage), sans bloquer.
+	 */
 	void NkXboxPumpSystemEvents();
 #endif
 
@@ -365,4 +461,9 @@ namespace nkentseu {
 // Prototype de la fonction utilisateur Ã  implÃ©menter
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Fonction utilisateur à implémenter : le programme commence ici, appelée par le point d'entrée de la plateforme.
+ * @param state État de démarrage (arguments et poignées natives).
+ * @return Le code de sortie du programme.
+ */
 int nkmain(const nkentseu::NkEntryState &state);
