@@ -5,6 +5,62 @@ Supporte JSON, YAML, XML, Binary (NKS0) et NkNative (NKS1) avec un système de f
 
 ---
 
+## En bref (24/12/2026)
+
+**Rôle.** Écrire et relire les données de Nkentseu sous plusieurs formats à partir d'une même représentation, l'archive
+(`NkArchive` : un arbre clé -> valeur) : JSON, YAML, XML, binaire (`NKS0`), NkNative (`NKS1`) et le format de l'éditeur
+(`NkGuiArchive`). Il porte aussi le système d'assets : identifiants 128 bits (`NkAssetId`), métadonnées et fichiers
+`.nkasset` (`NkAssetMetadata`, `NkAssetIO`), registre (`NkAssetRegistry`), fichiers compagnons `.nkmeta`, import et
+cuisson, format du payload d'une texture cuite (`NkTextureAssetFormat.h`), versions de schéma et registre des composants.
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKMemory`, `NKContainers`, `NKReflection`, `NKFileSystem`, `NKLogger`
+(déclarées dans `NKSerialization.jenga`). Construction par Jenga depuis la racine.
+
+**Exemple** (compilé avec les drapeaux du module, lié aux bibliothèques et exécuté : code 0 ; la contre-épreuve qui
+attend 2027 au lieu de 2026 rend 1) :
+
+```cpp
+#include <new>                        // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKSerialization/NkArchive.h"
+#include "NKSerialization/JSON/NkJSONReader.h"
+#include "NKSerialization/JSON/NkJSONWriter.h"
+#include "NKSerialization/Asset/NkAssetMetadata.h"
+
+using namespace nkentseu;
+
+int main() {
+    // Une archive est un arbre cle -> valeur, independant du format de fichier.
+    NkArchive source;
+    source.SetString("name", "Nkentseu");
+    source.SetInt64("build", 2026);
+
+    // L'ecrire en JSON, puis la relire dans une autre archive.
+    NkString json;
+    bool written = NkJSONWriter::WriteArchive(source, json, true);
+
+    NkArchive loaded;
+    NkString error;
+    bool read = NkJSONReader::ReadArchive(json.View(), loaded, &error);
+
+    NkString name;
+    nk_int64 build = 0;
+    bool gotName = loaded.GetString("name", name);
+    bool gotBuild = loaded.GetInt64("build", build);
+
+    // Un identifiant d'asset tire d'un nom est le meme a chaque appel.
+    bool stable = NkAssetId::FromName("/Game/Meshes/Cube") == NkAssetId::FromName("/Game/Meshes/Cube");
+
+    return (written && read && gotName && gotBuild && build == 2026 && stable && name == "Nkentseu") ? 0 : 1;
+}
+```
+
+**Noms en anglais.** Les noms français de la partie textures et assets sont renommés (`NkTexView`, `NkTexBakeSettings`,
+`NkTexLevelView`, `NkTexFormatIsSrgb`, `NkWriteTextureAsset`, `NKTEXFMT_UNKNOWN`, `NKTEXFLAG_NONE`...). La table est
+`Tools/EnglishNaming/rename_table.tsv` ; les appelants (NKImage, NKRenderer, `Tools/NkTexBake`) sont mis à jour par
+l'outil. Les noms de fichiers restent.
+
+---
+
 ## Architecture
 
 ```
