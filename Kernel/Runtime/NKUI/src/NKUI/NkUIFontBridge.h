@@ -1,39 +1,12 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NkUIFontBridge.h
-// DESCRIPTION: Pont entre NKUIFont et NKFont.
-//              Permet à NKUIFont d'utiliser NKFont comme backend par défaut,
-//              tout en laissant l'utilisateur brancher son propre système
-//              via des fonctions de callback.
-//
-// ARCHITECTURE :
-//
-//   NkUIFont (UI layer)
-//       │
-//       ├── Backend par défaut : NkUIFontBridge → NKFont
-//       │        • Chargement TTF/OTF/WOFF
-//       │        • Rastérisation vers atlas NkUIFontAtlas
-//       │        • Métriques automatiques
-//       │
-//       └── Backend utilisateur : NkUIFontLoaderDesc (callbacks)
-//                • LoadFont(path, size, ...) → opaque handle
-//                • GetGlyph(handle, codepoint, ...) → NkUIGlyph
-//                • GetMetrics(handle, ...) → NkUIFontMetrics
-//                • DestroyFont(handle)
-//
-// USAGE — Backend NKFont (défaut) :
-//   NkUIFontBridge bridge;
-//   bridge.Init(&atlas, "Resources/Fonts/Roboto.ttf", 16.f);
-//   // atlas est rempli, fonts[0].atlas = &atlas
-//
-// USAGE — Backend custom (FreeType, DirectWrite...) :
-//   NkUIFontLoaderDesc desc;
-//   desc.LoadFont   = [](const char* path, float size, void* user, void** handle) { ... };
-//   desc.GetGlyph   = [](void* handle, uint32 cp, NkUIGlyph* out, void* user) { ... };
-//   desc.GetMetrics = [](void* handle, NkUIFontMetrics* out, void* user) { ... };
-//   desc.Destroy    = [](void* handle, void* user) { ... };
-//   desc.userData   = myFreeTypeLib;
-//   bridge.InitCustom(&atlas, "arial.ttf", 16.f, &desc);
-// -----------------------------------------------------------------------------
+/**
+ * @file    NkUIFontBridge.h
+ * @brief   Pont entre les polices de NKUI et NKFont : remplit un atlas et une NkUIFont depuis un fichier, un tampon,
+ *          ou des fonctions fournies par l'application.
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @ingroup NKUI
+ * @note    Les deux chemins et un exemple : Docs/reference/fr/NKUI/NkUIFontBridge.md (l'ancien commentaire, périmé,
+ *          est gardé dans Docs/reference/fr/NKUI/archives/NkUIFontBridge_ancien_entete.txt).
+ */
 #pragma once
 
 #include "NKUI/NkUIFont.h"			  // NkUIFontAtlas, NkUIGlyph, NkUIFontMetrics

@@ -1,35 +1,13 @@
 #pragma once
 
-/*
- * NkUIViewport3D.h
- * Viewport 3D complet, à la manière des éditeurs 3D professionnels.
- *
- * Fonctionnalités :
- *  ┌─────────────────────────────────────────────────────┐
- *  │  Barre d'outils supérieure (mode transform, vue, snap, stats)
- *  │  ┌──────────────────────────────┬──────────────────┐
- *  │  │                              │                  │
- *  │  │   Viewport 3D                │   Outliner       │
- *  │  │   - Grille infinie           │   - Liste objets │
- *  │  │   - Axes XYZ                 │   - Icônes type  │
- *  │  │   - Gizmo multi-mode         │                  │
- *  │  │   - Objets 3D                ├──────────────────┤
- *  │  │   - Minimap caméra           │   Détails        │
- *  │  │                              │   - Transform    │
- *  │  │   Navigation info            │   - Couleur      │
- *  │  └──────────────────────────────┴──────────────────┘
- *  │  Barre de statut (pos, rot, scale, fps, infos)
- *  └─────────────────────────────────────────────────────┘
- *
- *  Navigation :
- *   - LMB drag   : orbite caméra
- *   - RMB drag   : pan
- *   - Molette    : zoom
- *   - F          : focus sur objet sélectionné
- *   - Numpad 1/3/7 : vues front/right/top
- *   - G/R/S       : activer mode translate/rotate/scale
- *   - Ctrl+Z     : undo (1 niveau)
- *   - Del        : supprimer objet
+/**
+ * @file    NkUIViewport3D.h
+ * @brief   Viewport 3D complet en mode immédiat : barre d'outils, vue 3D avec grille et gizmo, liste des objets,
+ *          détails et barre d'état.
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @ingroup NKUI
+ * @note    Les zones et les commandes au clavier et à la souris : Docs/reference/fr/NKUI/NkUIViewport3D.md (l'ancien
+ *          commentaire est gardé dans Docs/reference/fr/NKUI/archives/NkUIViewport3D_ancien_entete.txt).
  */
 
 #include "NKUI/NkUIContext.h"

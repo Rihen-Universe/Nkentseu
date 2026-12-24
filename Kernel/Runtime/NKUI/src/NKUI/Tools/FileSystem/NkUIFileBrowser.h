@@ -7,6 +7,14 @@
  * Change this file when: provider contract, view modes, or asset types evolve.
  */
 
+/**
+ * @file    NkUIFileBrowser.h
+ * @brief   Navigateur de fichiers (NkUIFileBrowser) et explorateur de contenu d'éditeur (NkUIContentBrowser) en mode
+ *          immédiat ; le disque n'est lu qu'au travers d'un NkUIFSProvider fourni par l'application.
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @ingroup NKUI
+ */
+
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIFont.h"
 #include "NKUI/NkUILayout.h"

@@ -1,13 +1,14 @@
 #pragma once
 
-/*
- * NkUIGizmo.h — v3 final
- *
- * Corrections v3 :
- *  - axisLength est dans NkUIGizmoConfig UNIQUEMENT (pas dans NkUIGizmo3DDesc)
- *  - Comparaisons d'axes via constantes uint8 explicites (évite conflit NkStringView)
- *  - Grille infinie (fondu vers l'horizon, comme dans les modeleurs 3D)
- *  - Plan de sol plein ou wireframe (cfg.gridSolid)
+/**
+ * @file    NkUIGizmo.h
+ * @brief   Gizmo de transformation (déplacement, rotation, échelle) en 2D et en 3D, et grille de sol, dessinés avec la
+ *          liste de dessin de NKUI.
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
+ * @ingroup NKUI
+ * @note    La longueur des axes (NkUIGizmoConfig::axisLength) est fixe en pixels ; le sol plein se règle par
+ *          NkUIGridConfig::solid. Ancien journal des corrections :
+ *          Docs/reference/fr/NKUI/archives/NkUIGizmo_ancien_entete.txt.
  */
 
 #include "NKUI/NkUIContext.h"

@@ -1,0 +1,7 @@
+sommets : 7, indices : 9, commandes : 4
+commande 0 : triangles, 6 indices a partir de 0
+commande 1 : decoupe, 0 indices a partir de 6
+commande 2 : triangles, 3 indices a partir de 6
+commande 3 : decoupe, 0 indices a partir de 9
+uv du premier sommet : -1 -1
+apres Reset : 0 sommets, 0 commandes
