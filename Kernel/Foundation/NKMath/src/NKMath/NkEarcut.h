@@ -332,9 +332,9 @@ namespace nkentseu {
 	 *
 	 * @param points   le contour, `nb` points.
 	 * @param nb       le nombre de points (< 3 → aucun triangle).
-	 * @param noeuds   tampon de travail de l'appelant, au moins `nb` nœuds.
+	 * @param nodes     tampon de travail de l'appelant, au moins `nb` nœuds.
 	 * @param capN     sa capacité.
-	 * @param sortie   où écrire les indices, au moins `3 * (nb - 2)`.
+	 * @param output   où écrire les indices, au moins `3 * (nb - 2)`.
 	 * @param capS     sa capacité.
 	 *
 	 * @return le nombre de TRIANGLES écrits (donc `3 x` ce nombre d'indices), et

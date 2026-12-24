@@ -23,15 +23,31 @@
 namespace nkentseu {
 	namespace math {
 
-		/// La fonction d'erreur erf(x) = 2/√π ∫0..x e^(-t²) dt.
+		/**
+		 * @brief La fonction d'erreur erf(x) = 2/√π ∫0..x e^(-t²) dt.
+		 * @param x Argument réel de la fonction
+		 * @return La fonction d'erreur erf(x) = 2/√π ∫0..x e^(-t²) dt (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkErf(float64 x) noexcept;
-		/// La fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x grand (pas de
-		/// soustraction qui perdrait les petites valeurs).
+		/**
+		 * @brief La fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x grand (pas de
+		 * soustraction qui perdrait les petites valeurs).
+		 * @param x Argument réel de la fonction
+		 * @return La fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x grand (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkErfc(float64 x) noexcept;
-		/// Fonction d'erreur erf(x), en simple précision (calculée en double précision puis ramenée).
+		/**
+		 * @brief Fonction d'erreur erf(x), en simple précision (calculée en double précision puis ramenée).
+		 * @param x Argument réel de la fonction
+		 * @return Fonction d'erreur erf(x), en simple précision (type float32)
+		 */
 		NKENTSEU_MATH_API float32 NkErf(float32 x) noexcept;
-		/// Fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision (calculée en double précision
-		/// puis ramenée).
+		/**
+		 * @brief Fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision (calculée en double précision
+		 * puis ramenée).
+		 * @param x Argument réel de la fonction
+		 * @return Fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision (type float32)
+		 */
 		NKENTSEU_MATH_API float32 NkErfc(float32 x) noexcept;
 
 	} // namespace math

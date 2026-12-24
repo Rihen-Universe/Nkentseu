@@ -487,13 +487,19 @@ namespace nkentseu {
 		/**
 		 * @brief Alias legacy pour NkRadiansFromDegrees (float32)
 		 * @deprecated Préférer NkRadiansFromDegrees pour clarté sémantique
+		 * @param degrees Valeur réelle
+		 * @return Alias legacy pour NkRadiansFromDegrees (type float32)
 		 */
 		NK_FORCE_INLINE
 		float32 NkToRadians(float32 degrees) noexcept {
 			return NkRadiansFromDegrees(degrees);
 		}
 
-		/** @copydoc NkToRadians(float32) */
+		/**
+		 * @brief @copydoc NkToRadians(float32)
+		 * @param degrees Valeur réelle
+		 * @return @copydoc NkToRadians(float32) (type float64)
+		 */
 		NK_FORCE_INLINE
 		float64 NkToRadians(float64 degrees) noexcept {
 			return NkRadiansFromDegrees(degrees);
@@ -502,13 +508,19 @@ namespace nkentseu {
 		/**
 		 * @brief Alias legacy pour NkDegreesFromRadians (float32)
 		 * @deprecated Préférer NkDegreesFromRadians pour clarté sémantique
+		 * @param radians Valeur réelle
+		 * @return Alias legacy pour NkDegreesFromRadians (type float32)
 		 */
 		NK_FORCE_INLINE
 		float32 NkToDegrees(float32 radians) noexcept {
 			return NkDegreesFromRadians(radians);
 		}
 
-		/** @copydoc NkToDegrees(float32) */
+		/**
+		 * @brief @copydoc NkToDegrees(float32)
+		 * @param radians Valeur réelle
+		 * @return @copydoc NkToDegrees(float32) (type float64)
+		 */
 		NK_FORCE_INLINE
 		float64 NkToDegrees(float64 radians) noexcept {
 			return NkDegreesFromRadians(radians);
@@ -554,7 +566,11 @@ namespace nkentseu {
 		 * float32 t = nkentseu::math::NkSaturate(alpha);  // Équivalent à Clamp(alpha, 0, 1)
 		 * @endcode
 		 */
-		/** @{ */
+		/**
+		 * @brief Valeur absolue de `t` (version générique).
+		 * @param t Valeur dont on prend la valeur absolue
+		 * @return Valeur absolue de `t` (type T)
+		 */
 
 		template <typename T> T NkAbs(const T &t) {
 			return t < (T)0 ? -t : t;
@@ -884,7 +900,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkFloor(float32 x) noexcept;
 
-		/** @copydoc NkFloor(float32) */
+		/**
+		 * @brief @copydoc NkFloor(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkFloor(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkFloor(float64 x) noexcept;
 
 		/**
@@ -894,7 +914,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCeil(float32 x) noexcept;
 
-		/** @copydoc NkCeil(float32) */
+		/**
+		 * @brief @copydoc NkCeil(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkCeil(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkCeil(float64 x) noexcept;
 
 		/**
@@ -904,7 +928,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkTrunc(float32 x) noexcept;
 
-		/** @copydoc NkTrunc(float32) */
+		/**
+		 * @brief @copydoc NkTrunc(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkTrunc(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkTrunc(float64 x) noexcept;
 
 		/**
@@ -914,7 +942,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkRound(float32 x) noexcept;
 
-		/** @copydoc NkRound(float32) */
+		/**
+		 * @brief @copydoc NkRound(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkRound(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkRound(float64 x) noexcept;
 
 		/** @} */ // End of RoundingFunctions
@@ -968,7 +1000,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSqrt(float32 x) noexcept;
 
-		/** @copydoc NkSqrt(float32) */
+		/**
+		 * @brief @copydoc NkSqrt(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkSqrt(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkSqrt(float64 x) noexcept;
 
 		/**
@@ -981,7 +1017,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkRsqrt(float32 x) noexcept;
 
-		/** @copydoc NkRsqrt(float32) */
+		/**
+		 * @brief @copydoc NkRsqrt(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkRsqrt(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkRsqrt(float64 x) noexcept;
 
 		/**
@@ -991,7 +1031,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCbrt(float32 x) noexcept;
 
-		/** @copydoc NkCbrt(float32) */
+		/**
+		 * @brief @copydoc NkCbrt(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkCbrt(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkCbrt(float64 x) noexcept;
 
 		/**
@@ -1001,7 +1045,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkExp(float32 x) noexcept;
 
-		/** @copydoc NkExp(float32) */
+		/**
+		 * @brief @copydoc NkExp(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkExp(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkExp(float64 x) noexcept;
 
 		/**
@@ -1011,7 +1059,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkLog(float32 x) noexcept;
 
-		/** @copydoc NkLog(float32) */
+		/**
+		 * @brief @copydoc NkLog(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkLog(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkLog(float64 x) noexcept;
 
 		/**
@@ -1025,7 +1077,11 @@ namespace nkentseu {
 			return NkLog(x) / NK_LN10_F;
 		}
 
-		/** @copydoc NkLog10(float32) */
+		/**
+		 * @brief @copydoc NkLog10(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkLog10(float32) (type float64)
+		 */
 		NK_FORCE_INLINE
 		float64 NkLog10(float64 x) noexcept {
 			return NkLog(x) / NK_LN10_D;
@@ -1042,7 +1098,11 @@ namespace nkentseu {
 			return NkLog(x) / NK_LN2_F;
 		}
 
-		/** @copydoc NkLog2(float32) */
+		/**
+		 * @brief @copydoc NkLog2(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkLog2(float32) (type float64)
+		 */
 		NK_FORCE_INLINE
 		float64 NkLog2(float64 x) noexcept {
 			return NkLog(x) / NK_LN2_D;
@@ -1051,7 +1111,7 @@ namespace nkentseu {
 		/**
 		 * @brief Puissance réelle (x^y)
 		 * @param x Base
-		 * @param y Exposant réel
+		 * @param y Exposant
 		 * @return x^y = exp(y * ln(x))
 		 * @note
 		 *   - Plus lent que NkPowInt pour exposants entiers
@@ -1059,7 +1119,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkPow(float32 x, float32 y) noexcept;
 
-		/** @copydoc NkPow(float32,float32) */
+		/**
+		 * @brief @copydoc NkPow(float32,float32)
+		 * @param x Base
+		 * @param y Exposant
+		 * @return @copydoc NkPow(float32,float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkPow(float64 x, float64 y) noexcept;
 
 		/**
@@ -1082,7 +1147,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkPowInt(float32 x, int32 n) noexcept;
 
-		/** @copydoc NkPowInt(float32,int32) */
+		/**
+		 * @brief @copydoc NkPowInt(float32,int32)
+		 * @param x Base
+		 * @param n Exposant entier (peut être négatif)
+		 * @return @copydoc NkPowInt(float32,int32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkPowInt(float64 x, int32 n) noexcept;
 
 		/** @} */ // End of PowerLogFunctions
@@ -1131,7 +1201,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSin(float32 x) noexcept;
 
-		/** @copydoc NkSin(float32) */
+		/**
+		 * @brief @copydoc NkSin(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkSin(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkSin(float64 x) noexcept;
 
 		/**
@@ -1141,7 +1215,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCos(float32 x) noexcept;
 
-		/** @copydoc NkCos(float32) */
+		/**
+		 * @brief @copydoc NkCos(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkCos(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkCos(float64 x) noexcept;
 
 		/**
@@ -1158,7 +1236,11 @@ namespace nkentseu {
 			return c != 0.0f ? NkSin(x) / c : 0.0f;
 		}
 
-		/** @copydoc NkTan(float32) */
+		/**
+		 * @brief @copydoc NkTan(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkTan(float32) (type float64)
+		 */
 		NK_FORCE_INLINE
 		float64 NkTan(float64 x) noexcept {
 			const float64 c = NkCos(x);
@@ -1172,7 +1254,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkAtan(float32 x) noexcept;
 
-		/** @copydoc NkAtan(float32) */
+		/**
+		 * @brief @copydoc NkAtan(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkAtan(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkAtan(float64 x) noexcept;
 
 		/**
@@ -1186,28 +1272,41 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkAtan2(float32 y, float32 x) noexcept;
 
-		/** @copydoc NkAtan2(float32,float32) */
+		/**
+		 * @brief @copydoc NkAtan2(float32,float32)
+		 * @param y Composante Y
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkAtan2(float32,float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkAtan2(float64 y, float64 x) noexcept;
 
 		/**
 		 * @brief Arc sinus (retour en radians)
-		 * @param a Valeur d'entrée (doit être ∈ [-1, 1])
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
 		 * @return asin(a) ∈ [-π/2, π/2]
 		 * @note Comportement indéfini si |a| > 1 : clamer l'input si nécessaire
 		 */
 		NKENTSEU_MATH_API float32 NkAsin(float32 a) noexcept;
 
-		/** @copydoc NkAsin(float32) */
+		/**
+		 * @brief @copydoc NkAsin(float32)
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
+		 * @return @copydoc NkAsin(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkAsin(float64 a) noexcept;
 
 		/**
 		 * @brief Arc cosinus (retour en radians)
-		 * @param a Valeur d'entrée (doit être ∈ [-1, 1])
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
 		 * @return acos(a) ∈ [0, π]
 		 */
 		NKENTSEU_MATH_API float32 NkAcos(float32 a) noexcept;
 
-		/** @copydoc NkAcos(float32) */
+		/**
+		 * @brief @copydoc NkAcos(float32)
+		 * @param a Valeur dont on prend l'arc (doit être dans [-1, 1])
+		 * @return @copydoc NkAcos(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkAcos(float64 a) noexcept;
 
 		/** @} */ // End of TrigFunctions
@@ -1247,7 +1346,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSinh(float32 x) noexcept;
 
-		/** @copydoc NkSinh(float32) */
+		/**
+		 * @brief @copydoc NkSinh(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkSinh(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkSinh(float64 x) noexcept;
 
 		/**
@@ -1257,7 +1360,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkCosh(float32 x) noexcept;
 
-		/** @copydoc NkCosh(float32) */
+		/**
+		 * @brief @copydoc NkCosh(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkCosh(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkCosh(float64 x) noexcept;
 
 		/**
@@ -1270,7 +1377,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkTanh(float32 x) noexcept;
 
-		/** @copydoc NkTanh(float32) */
+		/**
+		 * @brief @copydoc NkTanh(float32)
+		 * @param x Argument réel de la fonction
+		 * @return @copydoc NkTanh(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkTanh(float64 x) noexcept;
 
 		/** @} */ // End of HyperbolicFunctions
@@ -1325,7 +1436,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkFmod(float32 x, float32 y) noexcept;
 
-		/** @copydoc NkFmod(float32,float32) */
+		/**
+		 * @brief @copydoc NkFmod(float32,float32)
+		 * @param x Argument réel de la fonction
+		 * @param y Composante Y
+		 * @return @copydoc NkFmod(float32,float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkFmod(float64 x, float64 y) noexcept;
 
 		/**
@@ -1375,7 +1491,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkFrexp(float32 x, int32 *exp) noexcept;
 
-		/** @copydoc NkFrexp(float32,int32*) */
+		/**
+		 * @brief @copydoc NkFrexp(float32,int32*)
+		 * @param x Argument réel de la fonction
+		 * @param exp Reçoit (sortie) : entier
+		 * @return Résultat de type float64
+		 */
 		NKENTSEU_MATH_API float64 NkFrexp(float64 x, int32 *exp) noexcept;
 
 		/**
@@ -1389,7 +1510,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkLdexp(float32 x, int32 exp) noexcept;
 
-		/** @copydoc NkLdexp(float32,int32) */
+		/**
+		 * @brief @copydoc NkLdexp(float32,int32)
+		 * @param x Argument réel de la fonction
+		 * @param exp Entier
+		 * @return @copydoc NkLdexp(float32,int32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkLdexp(float64 x, int32 exp) noexcept;
 
 		/**
@@ -1403,7 +1529,12 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkModf(float32 x, float32 *iptr) noexcept;
 
-		/** @copydoc NkModf(float32,float32*) */
+		/**
+		 * @brief @copydoc NkModf(float32,float32*)
+		 * @param x Argument réel de la fonction
+		 * @param iptr Reçoit (sortie) : valeur réelle
+		 * @return Résultat de type float64
+		 */
 		NKENTSEU_MATH_API float64 NkModf(float64 x, float64 *iptr) noexcept;
 
 		/**
@@ -1550,7 +1681,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Compte les zéros en tête (Count Leading Zeros) pour uint32
-		 * @param x Valeur d'entrée
+		 * @param x Entier non signé à examiner
 		 * @return Nombre de zéros avant le premier bit à 1 (0-32), 32 si x=0
 		 * @note
 		 *   - Wrapper vers NkBits::CountLeadingZeros ou intrinsics compiler
@@ -1558,24 +1689,32 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API uint32 NkClz(uint32 x) noexcept;
 
-		/** @copydoc NkClz(uint32) */
+		/**
+		 * @brief @copydoc NkClz(uint32)
+		 * @param x Entier non signé à examiner
+		 * @return @copydoc NkClz(uint32) (type uint32)
+		 */
 		NKENTSEU_MATH_API uint32 NkClz(uint64 x) noexcept;
 
 		/**
 		 * @brief Compte les zéros en queue (Count Trailing Zeros) pour uint32
-		 * @param x Valeur d'entrée
+		 * @param x Entier non signé à examiner
 		 * @return Nombre de zéros après le dernier bit à 1 (0-32), 32 si x=0
 		 * @note
 		 *   - Utile pour trouver le premier bit actif, factorisation de puissances de 2
 		 */
 		NKENTSEU_MATH_API uint32 NkCtz(uint32 x) noexcept;
 
-		/** @copydoc NkCtz(uint32) */
+		/**
+		 * @brief @copydoc NkCtz(uint32)
+		 * @param x Entier non signé à examiner
+		 * @return @copydoc NkCtz(uint32) (type uint32)
+		 */
 		NKENTSEU_MATH_API uint32 NkCtz(uint64 x) noexcept;
 
 		/**
 		 * @brief Compte les bits à 1 (Population Count) pour uint32
-		 * @param x Valeur d'entrée
+		 * @param x Entier non signé à examiner
 		 * @return Nombre de bits positionnés à 1 (0-32)
 		 * @note
 		 *   - Wrapper vers NkBits::CountBits ou instruction POPCNT si disponible
@@ -1583,7 +1722,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API uint32 NkPopcount(uint32 x) noexcept;
 
-		/** @copydoc NkPopcount(uint32) */
+		/**
+		 * @brief @copydoc NkPopcount(uint32)
+		 * @param x Entier non signé à examiner
+		 * @return @copydoc NkPopcount(uint32) (type uint32)
+		 */
 		NKENTSEU_MATH_API uint32 NkPopcount(uint64 x) noexcept;
 
 		/** @} */ // End of IntegerBitUtilities
@@ -1670,7 +1813,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSmoothstep(float32 t) noexcept;
 
-		/** @copydoc NkSmoothstep(float32) */
+		/**
+		 * @brief @copydoc NkSmoothstep(float32)
+		 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
+		 * @return @copydoc NkSmoothstep(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkSmoothstep(float64 t) noexcept;
 
 		/**
@@ -1691,7 +1838,11 @@ namespace nkentseu {
 		 */
 		NKENTSEU_MATH_API float32 NkSmootherstep(float32 t) noexcept;
 
-		/** @copydoc NkSmootherstep(float32) */
+		/**
+		 * @brief @copydoc NkSmootherstep(float32)
+		 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
+		 * @return @copydoc NkSmootherstep(float32) (type float64)
+		 */
 		NKENTSEU_MATH_API float64 NkSmootherstep(float64 t) noexcept;
 
 		/** @} */ // End of InterpolationFunctions

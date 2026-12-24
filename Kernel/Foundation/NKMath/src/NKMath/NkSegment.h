@@ -61,8 +61,10 @@ namespace nkentseu {
 		//   - x1,y1,x2,y2 : accès scalaire direct aux coordonnées
 		//   - ptr[4] : accès tableau brut pour opérations SIMD/low-level
 		// =================================================================
-		/// Segment de droite 2D défini par ses extrémités A (origine) et B ; données accessibles par points, par
-		/// coordonnées (x1, y1, x2, y2) ou par tableau brut.
+		/**
+		 * @brief Segment de droite 2D défini par ses extrémités A (origine) et B ; données accessibles par points, par
+		 * coordonnées (x1, y1, x2, y2) ou par tableau brut.
+		 */
 		class NkSegment {
 				// -----------------------------------------------------------------
 				// Section : Membres publics (interface)
@@ -71,12 +73,16 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Union de données (stockage flexible)
 				// -----------------------------------------------------------------
-				/// Union permettant plusieurs vues sur les mêmes données mémoire
+				/**
+				 * @brief Union permettant plusieurs vues sur les mêmes données mémoire
+				 */
 				union {
 						// Vue par vecteurs : deux points NkVector2f
 						NkVector2f points[2];
 
-						/// Vue scalaire : coordonnées individuelles nommées
+						/**
+						 * @brief Vue scalaire : coordonnées individuelles nommées
+						 */
 						struct {
 								float32 x1; ///< Coordonnée X du point A (origine)
 								float32 y1; ///< Coordonnée Y du point A (origine)
@@ -113,7 +119,11 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Opérateur d'affectation
 				// -----------------------------------------------------------------
-				/// Affectation avec protection contre l'auto-affectation
+				/**
+				 * @brief Affectation avec protection contre l'auto-affectation
+				 * @param other Autre segment, opérande de l'opération
+				 * @return Affectation avec protection contre l'auto-affectation (type NkSegment &)
+				 */
 				NkSegment &operator=(const NkSegment &other) noexcept {
 					if (this != &other) {
 						points[0] = other.points[0];
@@ -125,32 +135,59 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Méthodes géométriques (définies dans .cpp)
 				// -----------------------------------------------------------------
-				/// Projection du segment sur un axe directionnel 'onto'
-				/// Retourne l'intervalle [min, max] des projections scalaires
+				/**
+				 * @brief Projection du segment sur un axe directionnel 'onto'
+				 * Retourne l'intervalle [min, max] des projections scalaires
+				 * @param axisDirection Direction de l'axe
+				 * @return Résultat de type NkRangeFloat
+				 */
 				NkRangeFloat Project(const NkVector2f &axisDirection);
 
-				/// Longueur euclidienne du segment : distance entre A et B
+				/**
+				 * @brief Longueur euclidienne du segment : distance entre A et B
+				 * @return Longueur euclidienne du segment (type float32)
+				 */
 				float32 Length() const;
 
-				/// Alias sémantique pour Length()
+				/**
+				 * @brief Alias sémantique pour Length()
+				 * @return Alias sémantique pour Length() (type float32)
+				 */
 				float32 Len();
 
-				/// Test d'équivalence géométrique : même longueur ou mêmes points
+				/**
+				 * @brief Test d'équivalence géométrique : même longueur ou mêmes points
+				 * @param other Autre segment, opérande de l'opération
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				bool Equivalent(const NkSegment &other);
 
 				// -----------------------------------------------------------------
 				// Sous-section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				/// Conversion en chaîne formatée pour débogage et logging
+				/**
+				 * @brief Conversion en chaîne formatée pour débogage et logging
+				 * @return Conversion en chaîne formatée pour débogage et logging (type NkString)
+				 */
 				NkString ToString() const;
 
 				// -----------------------------------------------------------------
 				// Sous-section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				/// Égalité stricte : les deux points doivent être identiques
+				/**
+				 * @brief Égalité stricte : les deux points doivent être identiques
+				 * @param left Segment
+				 * @param right Segment
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend bool operator==(const NkSegment &left, const NkSegment &right) noexcept;
 
-				/// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				/**
+				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @param left Segment
+				 * @param right Segment
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend bool operator!=(const NkSegment &left, const NkSegment &right) noexcept;
 
 		}; // class NkSegment
@@ -163,7 +200,12 @@ namespace nkentseu {
 	// Doit être dans namespace nkentseu (pas math) pour être trouvé par ADL
 	// depuis nkentseu::detail::adl::Invoke (utilisé par NkFormat/NkFormatter).
 	// =====================================================================
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param segment Segment
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return Résultat de type NkString : formate l'objet en texte lisible, avec les propriétés de format `props`
+	 */
 	inline NkString NkToString(const math::NkSegment &segment, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(segment.ToString()), false);
 	}

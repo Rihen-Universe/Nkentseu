@@ -68,7 +68,9 @@
 namespace nkentseu {
 	namespace math {
 
-		/// Ce qu'une MATIÈRE fait de l'eau qu'elle reçoit.
+		/**
+		 * @brief Ce qu'une MATIÈRE fait de l'eau qu'elle reçoit.
+		 */
 		struct NkWetMaterial {
 				// tau du séchage (s). ⚠️ Direction artistique, pas une mesure -- voir l'en-tête.
 				// Ordre voulu (Rodolf) : sable vite, cuir lentement.
@@ -88,22 +90,31 @@ namespace nkentseu {
 				float32 waterLayer = 0.f;
 		};
 
-		/// Quelques matières nommées. Constantes de DIRECTION ARTISTIQUE (en-tête) ;
-		/// ce qui est garanti est l'ORDRE des temps de séchage, pas leur valeur.
+		/**
+		 * @brief Quelques matières nommées. Constantes de DIRECTION ARTISTIQUE (en-tête) ;
+		 * ce qui est garanti est l'ORDRE des temps de séchage, pas leur valeur.
+		 * @return Quelques matières nommées (type NkWetMaterial)
+		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetSand() noexcept {
 			NkWetMaterial m;
 			m.dryingTime = 20.f;
 			m.porosity = 1.f;
 			return m;
 		}
-		/// Matériau mouillable « cuir » : séchage lent (300 s), porosité 0,6.
+		/**
+		 * @brief Matériau mouillable « cuir » : séchage lent (300 s), porosité 0,6.
+		 * @return Matériau mouillable « cuir » (type NkWetMaterial)
+		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetLeather() noexcept {
 			NkWetMaterial m;
 			m.dryingTime = 300.f; // 15 x le sable : le cuir garde l'eau
 			m.porosity = 0.6f;
 			return m;
 		}
-		/// Matériau mouillable « tissu » : séchage de 120 s, porosité 0,85, gain de masse à saturation de 0,6.
+		/**
+		 * @brief Matériau mouillable « tissu » : séchage de 120 s, porosité 0,85, gain de masse à saturation de 0,6.
+		 * @return Matériau mouillable « tissu » (type NkWetMaterial)
+		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetCloth() noexcept {
 			NkWetMaterial m;
 			m.dryingTime = 120.f;
@@ -111,7 +122,10 @@ namespace nkentseu {
 			m.saturatedMassGain = 0.6f;
 			return m;
 		}
-		/// Matériau mouillable « pierre » : séchage de 60 s, porosité 0,35.
+		/**
+		 * @brief Matériau mouillable « pierre » : séchage de 60 s, porosité 0,35.
+		 * @return Matériau mouillable « pierre » (type NkWetMaterial)
+		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetStone() noexcept {
 			NkWetMaterial m;
 			m.dryingTime = 60.f;
@@ -119,16 +133,26 @@ namespace nkentseu {
 			return m;
 		}
 
-		/// Ce que le nuanceur applique. Le CPU (témoins) et NkSL calculent la MÊME chose :
-		/// cette fonction est la référence, le .nksl la recopie ligne pour ligne.
+		/**
+		 * @brief Ce que le nuanceur applique. Le CPU (témoins) et NkSL calculent la MÊME chose :
+		 * cette fonction est la référence, le .nksl la recopie ligne pour ligne.
+		 */
 		struct NkWetShading {
 				NkVec3f albedo = {1.f, 1.f, 1.f};
 				float32 roughness = 1.f;
 				float32 f0 = 0.04f;
 		};
 
-		/// Calcule l'ombrage (albédo, rugosité, F0) d'une surface mouillée à partir de ses valeurs sèches et du
-		/// mouillage `wet` borné à [0, 1] ; référence CPU recopiée par le nuanceur.
+		/**
+		 * @brief Calcule l'ombrage (albédo, rugosité, F0) d'une surface mouillée à partir de ses valeurs sèches et du
+		 * mouillage `wet` borné à [0, 1] ; référence CPU recopiée par le nuanceur.
+		 * @param albedoDry Albédo de la surface sèche
+		 * @param roughnessDry Rugosité de la surface sèche
+		 * @param f0Dry Réflectance à incidence normale de la surface sèche
+		 * @param wet Mouillage, de 0 (sec) à 1 (trempé)
+		 * @param mat Matrice concernée
+		 * @return Résultat de type NkWetShading : calcule l'ombrage
+		 */
 		NK_FORCE_INLINE NkWetShading NkApplyWetness(const NkVec3f &albedoDry, float32 roughnessDry, float32 f0Dry,
 													float32 wet, const NkWetMaterial &mat) noexcept {
 			const float32 w = NkClamp(wet, 0.f, 1.f);
@@ -151,46 +175,72 @@ namespace nkentseu {
 		// =====================================================================
 		// La carte : un canal accumulé en espace UV [0, 1]^2, qui sèche.
 		// =====================================================================
-		/// Carte de mouillage : un canal accumulé en espace UV [0, 1]^2, qui sèche avec le temps selon `material`.
-		/// Une seule instance par surface ; pas de verrou interne (un seul fil écrit).
+		/**
+		 * @brief Carte de mouillage : un canal accumulé en espace UV [0, 1]^2, qui sèche avec le temps selon `material`.
+		 * Une seule instance par surface ; pas de verrou interne (un seul fil écrit).
+		 */
 		class NkWetnessMap {
 			public:
 				NkWetMaterial material;
 
-				/// Alloue la carte `width` x `height` (au moins 1 x 1) et la remet à zéro (sèche).
+				/**
+				 * @brief Alloue la carte `width` x `height` (au moins 1 x 1) et la remet à zéro (sèche).
+				 * @param width Largeur
+				 * @param height Hauteur
+				 */
 				void Create(uint32 width, uint32 height) {
 					mW = width ? width : 1u;
 					mH = height ? height : 1u;
 					mData.Resize((size_t)mW * (size_t)mH, 0.f);
 					mDry = true;
 				}
-				/// Remet toute la carte à zéro (sèche) sans changer ses dimensions.
+				/**
+				 * @brief Remet toute la carte à zéro (sèche) sans changer ses dimensions.
+				 */
 				void Clear() {
 					for (size_t i = 0; i < mData.Size(); ++i)
 						mData[i] = 0.f;
 					mDry = true;
 				}
 
-				/// Largeur de la carte, en texels.
+				/**
+				 * @brief Largeur de la carte, en texels.
+				 * @return Largeur de la carte, en texels (type uint32)
+				 */
 				uint32 Width() const noexcept {
 					return mW;
 				}
-				/// Hauteur de la carte, en texels.
+				/**
+				 * @brief Hauteur de la carte, en texels.
+				 * @return Hauteur de la carte, en texels (type uint32)
+				 */
 				uint32 Height() const noexcept {
 					return mH;
 				}
-				/// Mémoire de la carte CPU (float32). La texture GPU équivalente en R8
-				/// vaut le quart : Bytes() / 4.
+				/**
+				 * @brief Mémoire de la carte CPU (float32). La texture GPU équivalente en R8
+				 * vaut le quart : Bytes() / 4.
+				 * @return Mémoire de la carte CPU (type uint32)
+				 */
 				uint32 Bytes() const noexcept {
 					return (uint32)(mData.Size() * sizeof(float32));
 				}
-				/// Vrai si la carte est entièrement sèche (indicateur tenu à jour par les dépôts et le séchage).
+				/**
+				 * @brief Vrai si la carte est entièrement sèche (indicateur tenu à jour par les dépôts et le séchage).
+				 * @return Vrai si la carte est entièrement sèche, faux sinon
+				 */
 				bool IsDry() const noexcept {
 					return mDry;
 				}
 
-				/// Dépose `amount` de mouillage autour de (u, v), rayon en UV, profil
-				/// linéaire (1 au centre, 0 au bord). Le canal sature à 1.
+				/**
+				 * @brief Dépose `amount` de mouillage autour de (u, v), rayon en UV, profil
+				 * linéaire (1 au centre, 0 au bord). Le canal sature à 1.
+				 * @param u Coordonnée de texture U
+				 * @param v Coordonnée de texture V
+				 * @param radiusUV Rayon, en coordonnées UV
+				 * @param amount Quantité
+				 */
 				void Splat(float32 u, float32 v, float32 radiusUV, float32 amount) {
 					if (mData.Size() == 0 || amount <= 0.f)
 						return;
@@ -221,8 +271,12 @@ namespace nkentseu {
 					mDry = false;
 				}
 
-				/// Séchage : w *= exp(-dt / tau). MUTATION : `enabled = false` ne sèche
-				/// pas -- le témoin (d4) doit rougir.
+				/**
+				 * @brief Séchage : w *= exp(-dt / tau). MUTATION : `enabled = false` ne sèche
+				 * pas -- le témoin (d4) doit rougir.
+				 * @param dt Pas de temps, en secondes
+				 * @param enabled Active ou non (défaut : true)
+				 */
 				void Dry(float32 dt, bool enabled = true) {
 					if (!enabled || dt <= 0.f || mData.Size() == 0)
 						return;
@@ -239,8 +293,13 @@ namespace nkentseu {
 					mDry = allDry;
 				}
 
-				/// Échantillonnage bilinéaire, bords pincés (un contact au bord d'une
-				/// nappe ne doit pas boucler de l'autre côté).
+				/**
+				 * @brief Échantillonnage bilinéaire, bords pincés (un contact au bord d'une
+				 * nappe ne doit pas boucler de l'autre côté).
+				 * @param u Coordonnée de texture U
+				 * @param v Coordonnée de texture V
+				 * @return Échantillonnage bilinéaire, bords pincés (type float32)
+				 */
 				float32 Sample(float32 u, float32 v) const noexcept {
 					if (mData.Size() == 0)
 						return 0.f;
@@ -255,11 +314,19 @@ namespace nkentseu {
 					return (a + (b - a) * tx) + ((c + (d - c) * tx) - (a + (b - a) * tx)) * ty;
 				}
 
-				/// Valeur de mouillage du texel (`x`, `y`), sans contrôle de borne.
+				/**
+				 * @brief Valeur de mouillage du texel (`x`, `y`), sans contrôle de borne.
+				 * @param x Indice de colonne du texel
+				 * @param y Indice de rangée du texel
+				 * @return Valeur de mouillage du texel (type float32)
+				 */
 				float32 At(uint32 x, uint32 y) const noexcept {
 					return mData[(size_t)y * (size_t)mW + (size_t)x];
 				}
-				/// Moyenne du mouillage sur toute la carte (0 si la carte est vide).
+				/**
+				 * @brief Moyenne du mouillage sur toute la carte (0 si la carte est vide).
+				 * @return Moyenne du mouillage sur toute la carte (type float32)
+				 */
 				float32 Mean() const noexcept {
 					if (mData.Size() == 0)
 						return 0.f;
@@ -268,7 +335,10 @@ namespace nkentseu {
 						s += mData[i];
 					return s / (float32)mData.Size();
 				}
-				/// Valeur de mouillage maximale de la carte.
+				/**
+				 * @brief Valeur de mouillage maximale de la carte.
+				 * @return Valeur de mouillage maximale de la carte (type float32)
+				 */
 				float32 Max() const noexcept {
 					float32 m = 0.f;
 					for (size_t i = 0; i < mData.Size(); ++i)
@@ -276,19 +346,28 @@ namespace nkentseu {
 							m = mData[i];
 					return m;
 				}
-				/// Somme du canal : c'est ce qui pilote la MASSE (une nappe deux fois
-				/// plus mouillée est deux fois plus lourde en eau).
+				/**
+				 * @brief Somme du canal : c'est ce qui pilote la MASSE (une nappe deux fois
+				 * plus mouillée est deux fois plus lourde en eau).
+				 * @return Somme du canal (type float32)
+				 */
 				float32 Sum() const noexcept {
 					float32 s = 0.f;
 					for (size_t i = 0; i < mData.Size(); ++i)
 						s += mData[i];
 					return s;
 				}
-				/// Pointeur vers les texels (lecture), rangés ligne par ligne ; propriété de la carte.
+				/**
+				 * @brief Pointeur vers les texels (lecture), rangés ligne par ligne ; propriété de la carte.
+				 * @return Pointeur vers les texels (type float32 *)
+				 */
 				const float32 *Data() const noexcept {
 					return mData.Data();
 				}
-				/// Pointeur vers les texels (écriture), rangés ligne par ligne ; propriété de la carte.
+				/**
+				 * @brief Pointeur vers les texels (écriture), rangés ligne par ligne ; propriété de la carte.
+				 * @return Pointeur vers les texels (type float32 *)
+				 */
 				float32 *Data() noexcept {
 					return mData.Data();
 				}
@@ -310,15 +389,23 @@ namespace nkentseu {
 		// C'est le projecteur des surfaces horizontales (sable, sol, plan d'eau) ;
 		// une nappe de tissu n'en a pas besoin (sa grille EST son UV).
 		// =====================================================================
-		/// Projecteur planaire : fait correspondre un point du monde à des coordonnées UV d'une carte de mouillage,
-		/// à partir d'une origine et de deux vecteurs `du` et `dv`.
+		/**
+		 * @brief Projecteur planaire : fait correspondre un point du monde à des coordonnées UV d'une carte de mouillage,
+		 * à partir d'une origine et de deux vecteurs `du` et `dv`.
+		 */
 		class NkPlanarProjector {
 			public:
 				NkVec3f origin = {0.f, 0.f, 0.f}; // coin (u = 0, v = 0)
 				NkVec3f du = {1.f, 0.f, 0.f};	  // le vecteur qui va de u = 0 à u = 1
 				NkVec3f dv = {0.f, 0.f, 1.f};	  // idem pour v
 
-				/// Faux si le point tombe hors du carreau (le contact n'écrit rien).
+				/**
+				 * @brief Faux si le point tombe hors du carreau (le contact n'écrit rien).
+				 * @param p Point de l'espace à projeter sur le carreau
+				 * @param u Reçoit (sortie) : coordonnée de texture U
+				 * @param v Reçoit (sortie) : coordonnée de texture V
+				 * @return Faux si le point tombe hors du carreau, vrai sinon
+				 */
 				bool Project(const NkVec3f &p, float32 &u, float32 &v) const noexcept {
 					const NkVec3f d = p - origin;
 					const float32 lu = du.x * du.x + du.y * du.y + du.z * du.z;

@@ -33,7 +33,9 @@
 namespace nkentseu {
 	namespace math {
 
-		/// Un contact résolu par un solveur, tel qu'il est publié à qui veut le lire.
+		/**
+		 * @brief Un contact résolu par un solveur, tel qu'il est publié à qui veut le lire.
+		 */
 		struct NkContactEvent {
 				NkVec3f position = {0.f, 0.f, 0.f}; // m, point de contact (sur la surface)
 				NkVec3f normal = {0.f, 1.f, 0.f};	// unitaire, du SOLIDE vers le FLUIDE
@@ -57,25 +59,36 @@ namespace nkentseu {
 		// rapporte un chiffre : « 128 gouttes sur 300 contacts, dont 172 perdus »
 		// n'est pas « 128 gouttes ».
 		// =====================================================================
-		/// File bornée d'événements de contact, sans allocation en régime : on réserve une fois, puis chaque dépôt
-		/// est compté (déposé, refusé faute de place).
+		/**
+		 * @brief File bornée d'événements de contact, sans allocation en régime : on réserve une fois, puis chaque dépôt
+		 * est compté (déposé, refusé faute de place).
+		 */
 		class NkContactQueue {
 			public:
-				/// Réserve `capacity` événements et vide la file ; seule opération qui alloue.
+				/**
+				 * @brief Réserve `capacity` événements et vide la file ; seule opération qui alloue.
+				 * @param capacity Capacité
+				 */
 				void Reserve(uint32 capacity) {
 					mBuf.Resize((size_t)capacity);
 					mCapacity = capacity;
 					Clear();
 				}
 
-				/// Vide la file ET remet les compteurs du pas à zéro.
+				/**
+				 * @brief Vide la file ET remet les compteurs du pas à zéro.
+				 */
 				void Clear() noexcept {
 					mCount = 0;
 					mDropped = 0;
 					mTotal = 0;
 				}
 
-				/// Faux = la file était pleine (l'événement est PERDU, et compté).
+				/**
+				 * @brief Faux = la file était pleine (l'événement est PERDU, et compté).
+				 * @param e Événement de contact
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				bool Push(const NkContactEvent &e) {
 					++mTotal;
 					if (mCount >= mCapacity) {
@@ -87,31 +100,53 @@ namespace nkentseu {
 					return true;
 				}
 
-				/// Nombre d'événements actuellement dans la file.
+				/**
+				 * @brief Nombre d'événements actuellement dans la file.
+				 * @return Nombre d'événements actuellement dans la file (type uint32)
+				 */
 				uint32 Count() const noexcept {
 					return mCount;
 				}
-				/// Nombre d'événements refusés faute de place depuis le dernier vidage.
+				/**
+				 * @brief Nombre d'événements refusés faute de place depuis le dernier vidage.
+				 * @return Nombre d'événements refusés faute de place depuis le dernier vidage (type uint32)
+				 */
 				uint32 Dropped() const noexcept {
 					return mDropped;
 				}
-				/// Nombre total d'événements proposés depuis le dernier vidage (déposés et refusés).
+				/**
+				 * @brief Nombre total d'événements proposés depuis le dernier vidage (déposés et refusés).
+				 * @return Nombre total d'événements proposés depuis le dernier vidage (type uint32)
+				 */
 				uint32 Total() const noexcept {
 					return mTotal;
 				}
-				/// Capacité réservée de la file.
+				/**
+				 * @brief Capacité réservée de la file.
+				 * @return Capacité réservée de la file (type uint32)
+				 */
 				uint32 Capacity() const noexcept {
 					return mCapacity;
 				}
-				/// Vrai si au moins un événement a été refusé faute de place.
+				/**
+				 * @brief Vrai si au moins un événement a été refusé faute de place.
+				 * @return Vrai si au moins un événement a été refusé faute de place, faux sinon
+				 */
 				bool Overflowed() const noexcept {
 					return mDropped != 0;
 				}
-				/// Pointeur vers le premier événement (lecture) ; valide jusqu'au prochain dépôt ou vidage.
+				/**
+				 * @brief Pointeur vers le premier événement (lecture) ; valide jusqu'au prochain dépôt ou vidage.
+				 * @return Pointeur vers le premier événement (type NkContactEvent *)
+				 */
 				const NkContactEvent *Data() const noexcept {
 					return mBuf.Data();
 				}
-				/// Événement de rang `i` (sans contrôle de borne).
+				/**
+				 * @brief Événement de rang `i` (sans contrôle de borne).
+				 * @param i Indice i
+				 * @return Événement de rang `i` (type NkContactEvent &)
+				 */
 				const NkContactEvent &operator[](uint32 i) const noexcept {
 					return mBuf[(size_t)i];
 				}

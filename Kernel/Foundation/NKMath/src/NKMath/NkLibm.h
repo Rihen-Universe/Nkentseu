@@ -59,18 +59,31 @@ namespace nkentseu {
 				}
 			} // namespace detail
 
-			/// Valeur absolue de `x` ; exacte, par masquage du bit de signe.
+			/**
+			 * @brief Valeur absolue de `x` ; exacte, par masquage du bit de signe.
+			 * @param x Argument réel de la fonction
+			 * @return Valeur absolue de `x` (type float64)
+			 */
 			inline float64 Fabs(float64 x) noexcept {
 				return detail::DeBits(detail::Bits(x) & 0x7FFFFFFFFFFFFFFFull);
 			}
 
-			/// Valeur absolue de `x` avec le signe de `sign` ; exact, par manipulation des bits.
+			/**
+			 * @brief Valeur absolue de `x` avec le signe de `sign` ; exact, par manipulation des bits.
+			 * @param x Argument réel de la fonction
+			 * @param sign Valeur dont on prend le signe
+			 * @return Valeur absolue de `x` avec le signe de `sign` (type float64)
+			 */
 			inline float64 Copysign(float64 x, float64 sign) noexcept {
 				return detail::DeBits((detail::Bits(x) & 0x7FFFFFFFFFFFFFFFull) |
 									  (detail::Bits(sign) & 0x8000000000000000ull));
 			}
 
-			/// Partie entière de `x` (arrondi vers zéro) ; exacte.
+			/**
+			 * @brief Partie entière de `x` (arrondi vers zéro) ; exacte.
+			 * @param x Argument réel de la fonction
+			 * @return Partie entière de `x` (type float64)
+			 */
 			inline float64 Trunc(float64 x) noexcept {
 				// |x| < 2^52 : la conversion vers un entier de 64 bits tronque, en une
 				// instruction (cvttsd2si), et l'aller-retour est exact. Au-delà, x est
@@ -80,21 +93,33 @@ namespace nkentseu {
 				return x;
 			}
 
-			/// Floor, Ceil, Round SANS BRANCHEMENT : la comparaison devient 0 ou 1
-			/// (mesuré le 22/10 : avec un « ? : », Ceil et Round coûtaient trois fois
-			/// la libm sur des valeurs au hasard, le processeur se trompant de branche).
+			/**
+			 * @brief Floor, Ceil, Round SANS BRANCHEMENT : la comparaison devient 0 ou 1
+			 * (mesuré le 22/10 : avec un « ? : », Ceil et Round coûtaient trois fois
+			 * la libm sur des valeurs au hasard, le processeur se trompant de branche).
+			 * @param x Argument réel de la fonction
+			 * @return Floor, Ceil, Round SANS BRANCHEMENT (type float64)
+			 */
 			inline float64 Floor(float64 x) noexcept {
 				const float64 t = Trunc(x);
 				return t - (float64)(t > x); // seul un négatif non entier descend ; -0 reste -0
 			}
 
-			/// Plus petit entier supérieur ou égal à `x` ; exact, sans branchement.
+			/**
+			 * @brief Plus petit entier supérieur ou égal à `x` ; exact, sans branchement.
+			 * @param x Argument réel de la fonction
+			 * @return Plus petit entier supérieur ou égal à `x` (type float64)
+			 */
 			inline float64 Ceil(float64 x) noexcept {
 				const float64 t = Trunc(x);
 				return Copysign(t + (float64)(t < x), x); // Copysign : ceil(-0,5) = -0
 			}
 
-			/// Entier le plus proche de `x` ; la moitié s'éloigne de zéro, comme `round()`.
+			/**
+			 * @brief Entier le plus proche de `x` ; la moitié s'éloigne de zéro, comme `round()`.
+			 * @param x Argument réel de la fonction
+			 * @return Entier le plus proche de `x` (type float64)
+			 */
 			inline float64 Round(float64 x) noexcept { // la moitié s'éloigne de zéro, comme round()
 				const float64 t = Trunc(x);
 				// x - t est exact (t est x sans ses bits de fraction) : pas le piège
@@ -102,34 +127,87 @@ namespace nkentseu {
 				return t + Copysign((float64)(Fabs(x - t) >= 0.5), x);
 			}
 
-			/// Racine carrée de `x`, float64 ; instruction du processeur, résultat identique à la libm au bit près.
+			/**
+			 * @brief Racine carrée de `x`, float64 ; instruction du processeur, résultat identique à la libm au bit près.
+			 * @param x Argument réel de la fonction
+			 * @return Racine carrée de `x`, float64 (type float64)
+			 */
 			NKENTSEU_MATH_API float64 Sqrt(float64 x) noexcept;
-			/// Racine carrée de `x`, float32 ; calculée en float64 puis ramenée.
+			/**
+			 * @brief Racine carrée de `x`, float32 ; calculée en float64 puis ramenée.
+			 * @param x Argument réel de la fonction
+			 * @return Racine carrée de `x`, float32 (type float32)
+			 */
 			NKENTSEU_MATH_API float32 Sqrt(float32 x) noexcept;
 
-			/// ── 2. Trigonométrie (radians) ─────────────────────────────────
+			/**
+			 * @brief Sinus de `x`, en radians.
+			 * @param x Argument réel de la fonction
+			 * @return Sinus de `x`, en radians (type float64)
+			 */
 			NKENTSEU_MATH_API float64 Sin(float64 x) noexcept;
-			/// Cosinus de `x` (radians), float64 ; réduction modulo pi/2 puis polynôme (méthode fdlibm).
+			/**
+			 * @brief Cosinus de `x` (radians), float64 ; réduction modulo pi/2 puis polynôme (méthode fdlibm).
+			 * @param x Argument réel de la fonction
+			 * @return Cosinus de `x` (type float64)
+			 */
 			NKENTSEU_MATH_API float64 Cos(float64 x) noexcept;
-			/// Tangente de `x` (radians), float64 ; réduction modulo pi/2 puis polynôme (méthode fdlibm).
+			/**
+			 * @brief Tangente de `x` (radians), float64 ; réduction modulo pi/2 puis polynôme (méthode fdlibm).
+			 * @param x Argument réel de la fonction
+			 * @return Tangente de `x` (type float64)
+			 */
 			NKENTSEU_MATH_API float64 Tan(float64 x) noexcept;
-			/// Sinus de `x` (radians), float32 ; calculé en float64 puis ramené.
+			/**
+			 * @brief Sinus de `x` (radians), float32 ; calculé en float64 puis ramené.
+			 * @param x Argument réel de la fonction
+			 * @return Sinus de `x` (type float32)
+			 */
 			NKENTSEU_MATH_API float32 Sin(float32 x) noexcept;
-			/// Cosinus de `x` (radians), float32 ; calculé en float64 puis ramené.
+			/**
+			 * @brief Cosinus de `x` (radians), float32 ; calculé en float64 puis ramené.
+			 * @param x Argument réel de la fonction
+			 * @return Cosinus de `x` (type float32)
+			 */
 			NKENTSEU_MATH_API float32 Cos(float32 x) noexcept;
-			/// Tangente de `x` (radians), float32 ; calculée en float64 puis ramenée.
+			/**
+			 * @brief Tangente de `x` (radians), float32 ; calculée en float64 puis ramenée.
+			 * @param x Argument réel de la fonction
+			 * @return Tangente de `x` (type float32)
+			 */
 			NKENTSEU_MATH_API float32 Tan(float32 x) noexcept;
 
-			/// ── 3. Exponentielle et logarithme ─────────────────────────────
+			/**
+			 * @brief Exponentielle de `x`.
+			 * @param x Argument réel de la fonction
+			 * @return Exponentielle de `x` (type float64)
+			 */
 			NKENTSEU_MATH_API float64 Exp(float64 x) noexcept;
-			/// Logarithme népérien de `x`, float64 ; réduction par ln 2 puis approximation de fdlibm.
+			/**
+			 * @brief Logarithme népérien de `x`, float64 ; réduction par ln 2 puis approximation de fdlibm.
+			 * @param x Argument réel de la fonction
+			 * @return Logarithme népérien de `x`, float64 (type float64)
+			 */
 			NKENTSEU_MATH_API float64 Log(float64 x) noexcept;
-			/// Exponentielle de `x`, float32 ; calculée en float64 puis ramenée.
+			/**
+			 * @brief Exponentielle de `x`, float32 ; calculée en float64 puis ramenée.
+			 * @param x Argument réel de la fonction
+			 * @return Exponentielle de `x`, float32 (type float32)
+			 */
 			NKENTSEU_MATH_API float32 Exp(float32 x) noexcept;
-			/// Logarithme népérien de `x`, float32 ; calculé en float64 puis ramené.
+			/**
+			 * @brief Logarithme népérien de `x`, float32 ; calculé en float64 puis ramené.
+			 * @param x Argument réel de la fonction
+			 * @return Logarithme népérien de `x`, float32 (type float32)
+			 */
 			NKENTSEU_MATH_API float32 Log(float32 x) noexcept;
 
-			/// x * 2^n, sans perte tant que le résultat est représentable.
+			/**
+			 * @brief x * 2^n, sans perte tant que le résultat est représentable.
+			 * @param x Valeur à multiplier
+			 * @param n Exposant de la puissance de 2 (résultat : x * 2^n)
+			 * @return Résultat de type float64
+			 */
 			NKENTSEU_MATH_API float64 Scalbn(float64 x, int32 n) noexcept;
 
 		} // namespace libm

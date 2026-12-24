@@ -143,12 +143,20 @@ namespace nkentseu {
 			struct nk_simd_vec4f {
 					nk_float32 data[4];
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice i
+					 * @return Accès à la composante d'indice `i`, sans contrôle de borne (type nk_float32 &)
+					 */
 					nk_float32 &operator[](int i) noexcept {
 						return data[i];
 					}
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice i
+					 * @return Accès à la composante d'indice `i`, sans contrôle de borne (type nk_float32)
+					 */
 					nk_float32 operator[](int i) const noexcept {
 						return data[i];
 					}
@@ -163,12 +171,20 @@ namespace nkentseu {
 			struct nk_simd_vec8f {
 					nk_float32 data[8];
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice i
+					 * @return Accès à la composante d'indice `i`, sans contrôle de borne (type nk_float32 &)
+					 */
 					nk_float32 &operator[](int i) noexcept {
 						return data[i];
 					}
 
-					/// Accès à la composante d'indice `i`, sans contrôle de borne.
+					/**
+					 * @brief Accès à la composante d'indice `i`, sans contrôle de borne.
+					 * @param i Indice i
+					 * @return Accès à la composante d'indice `i`, sans contrôle de borne (type nk_float32)
+					 */
 					nk_float32 operator[](int i) const noexcept {
 						return data[i];
 					}
@@ -273,7 +289,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkSqrtVec4 quand SIMD indisponible */
+			/**
+			 * @brief Fallback scalaire pour NkSqrtVec4 quand SIMD indisponible
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Fallback scalaire pour NkSqrtVec4 quand SIMD indisponible (type nk_simd_vec4f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkSqrtVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -313,7 +333,11 @@ namespace nkentseu {
 				return _mm256_mul_ps(x, y);
 			}
 #else
-			/** @brief Fallback scalaire pour NkSqrtVec8 quand AVX2 indisponible */
+			/**
+			 * @brief Fallback scalaire pour NkSqrtVec8 quand AVX2 indisponible
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Fallback scalaire pour NkSqrtVec8 quand AVX2 indisponible (type nk_simd_vec8f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkSqrtVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -380,7 +404,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkExpFastVec4 */
+			/**
+			 * @brief Fallback scalaire pour NkExpFastVec4
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Fallback scalaire pour NkExpFastVec4 (type nk_simd_vec4f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkExpFastVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -425,7 +453,11 @@ namespace nkentseu {
 				return p;
 			}
 #else
-			/** @brief Fallback scalaire pour NkExpFastVec8 */
+			/**
+			 * @brief Fallback scalaire pour NkExpFastVec8
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Fallback scalaire pour NkExpFastVec8 (type nk_simd_vec8f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkExpFastVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -496,7 +528,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkSinFastVec4 */
+			/**
+			 * @brief Fallback scalaire pour NkSinFastVec4
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Fallback scalaire pour NkSinFastVec4 (type nk_simd_vec4f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkSinFastVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -527,7 +563,11 @@ namespace nkentseu {
 #endif
 			}
 #else
-			/** @brief Fallback scalaire pour NkCosFastVec4 */
+			/**
+			 * @brief Fallback scalaire pour NkCosFastVec4
+			 * @param x Vecteur SIMD de 4 flottants
+			 * @return Fallback scalaire pour NkCosFastVec4 (type nk_simd_vec4f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec4f NkCosFastVec4(nk_simd_vec4f x) noexcept {
 				nk_simd_vec4f result;
@@ -576,7 +616,11 @@ namespace nkentseu {
 				return result;
 			}
 #else
-			/** @brief Fallback scalaire pour NkSinFastVec8 */
+			/**
+			 * @brief Fallback scalaire pour NkSinFastVec8
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Fallback scalaire pour NkSinFastVec8 (type nk_simd_vec8f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkSinFastVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -599,7 +643,11 @@ namespace nkentseu {
 				return NkSinFastVec8(_mm256_add_ps(x, pi_2));
 			}
 #else
-			/** @brief Fallback scalaire pour NkCosFastVec8 */
+			/**
+			 * @brief Fallback scalaire pour NkCosFastVec8
+			 * @param x Vecteur SIMD de 8 flottants
+			 * @return Fallback scalaire pour NkCosFastVec8 (type nk_simd_vec8f)
+			 */
 			NKENTSEU_MATH_API_FORCE_INLINE
 			nk_simd_vec8f NkCosFastVec8(nk_simd_vec8f x) noexcept {
 				nk_simd_vec8f result;
@@ -614,6 +662,7 @@ namespace nkentseu {
 			// SECTION PUBLIQUE : FONCTIONS BATCH EXPORTÉES (NON-INLINE)
 			// ====================================================================
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de racine carrée sur tableau de flottants (4-wide)
 			 * @param values Pointeur vers le tableau de flottants à traiter (aligné 16 bytes)
@@ -627,9 +676,9 @@ namespace nkentseu {
 			 *   - count DOIT être multiple de 4 : les éléments excédentaires sont ignorés
 			 *   - Comportement indéfini si values[i] < 0 : retourne 0.0f (robustesse)
 			 */
-			NKENTSEU_MATH_API
 			void NkSqrtBatch4(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de racine carrée sur tableau de flottants (8-wide AVX2)
 			 * @param values Pointeur vers le tableau de flottants à traiter (aligné 32 bytes)
@@ -643,9 +692,9 @@ namespace nkentseu {
 			 *   - Le tableau DOIT être aligné sur 32 bytes (utiliser NKENTSEU_ALIGN_32)
 			 *   - count DOIT être multiple de 8 : les éléments excédentaires sont ignorés
 			 */
-			NKENTSEU_MATH_API
 			void NkSqrtBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch d'exponentielle rapide sur tableau (8-wide AVX2)
 			 * @param values Pointeur vers le tableau de flottants à traiter (aligné 32 bytes)
@@ -658,9 +707,9 @@ namespace nkentseu {
 			 *   - Précision réduite vs std::exp : ne pas utiliser pour calculs financiers/scientifiques
 			 *   - Overflow possible pour |x| > 80 : retourne FLT_MAX ou 0 selon le signe
 			 */
-			NKENTSEU_MATH_API
 			void NkExpBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de sinus rapide sur tableau (8-wide AVX2)
 			 * @param values Pointeur vers le tableau d'angles en radians (aligné 32 bytes)
@@ -673,9 +722,9 @@ namespace nkentseu {
 			 *   - Précision réduite vs std::sin : ne pas utiliser pour géométrie critique
 			 *   - La LUT 4096 entrées doit être liée séparément ou générée à la compilation
 			 */
-			NKENTSEU_MATH_API
 			void NkSinBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Traitement batch de cosinus rapide sur tableau (8-wide AVX2)
 			 * @param values Pointeur vers le tableau d'angles en radians (aligné 32 bytes)
@@ -685,7 +734,6 @@ namespace nkentseu {
 			 *   - Utilise NkCosFastVec8 en boucle pour traiter par blocs de 8
 			 *   - Même précision et performance que NkSinBatch8
 			 */
-			NKENTSEU_MATH_API
 			void NkCosBatch8(nk_float32 *NKENTSEU_RESTRICT values, nk_uint32 count) noexcept;
 
 			// ====================================================================
@@ -705,6 +753,7 @@ namespace nkentseu {
 				return NK_SIMD_AVAILABLE != 0;
 			}
 
+			NKENTSEU_MATH_API
 			/**
 			 * @brief Retourne le backend SIMD actif sous forme de chaîne lisible
 			 * @return "AVX2", "SSE4.2", "NEON", ou "Fallback" selon la configuration
@@ -712,7 +761,6 @@ namespace nkentseu {
 			 *   - Utile pour le logging de performance ou le debugging
 			 *   - Ne pas utiliser dans du code critique en performance (allocation de string)
 			 */
-			NKENTSEU_MATH_API
 			const char *NkSimdGetBackendName() noexcept;
 
 			/**

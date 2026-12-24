@@ -59,7 +59,9 @@ namespace nkentseu {
 		//
 		// Invariant : mMin <= mMax est toujours maintenu par les mutateurs.
 		// =================================================================
-		/// Intervalle fermé [min, max] sur le type `T` ; l'invariant min <= max est maintenu par les mutateurs.
+		/**
+		 * @brief Intervalle fermé [min, max] sur le type `T` ; l'invariant min <= max est maintenu par les mutateurs.
+		 */
 		template <typename T> struct NkRangeT {
 				// -----------------------------------------------------------------
 				// Section : Membres publics
@@ -82,24 +84,35 @@ namespace nkentseu {
 				// Constructeur de copie : généré par défaut (optimisation compilateur)
 				NkRangeT(const NkRangeT &) noexcept = default;
 
-				/// Opérateur d'affectation : généré par défaut (optimisation compilateur)
+				/**
+				 * @brief Opérateur d'affectation : généré par défaut (optimisation compilateur)
+				 */
 				NkRangeT &operator=(const NkRangeT &) noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Sous-section : Accesseurs en lecture/écriture
 				// -----------------------------------------------------------------
-				/// Obtention de la borne inférieure (lecture seule)
+				/**
+				 * @brief Obtention de la borne inférieure (lecture seule)
+				 * @return La borne inférieure (type T)
+				 */
 				NK_FORCE_INLINE T GetMin() const noexcept {
 					return mMin;
 				}
 
-				/// Obtention de la borne supérieure (lecture seule)
+				/**
+				 * @brief Obtention de la borne supérieure (lecture seule)
+				 * @return La borne supérieure (type T)
+				 */
 				NK_FORCE_INLINE T GetMax() const noexcept {
 					return mMax;
 				}
 
-				/// Définition de la borne inférieure avec réajustement automatique
-				/// Si la nouvelle valeur dépasse mMax, les bornes sont échangées
+				/**
+				 * @brief Définition de la borne inférieure avec réajustement automatique
+				 * Si la nouvelle valeur dépasse mMax, les bornes sont échangées
+				 * @param newValue Nouvelle valeur
+				 */
 				void SetMin(T newValue) noexcept {
 					mMin = newValue;
 					if (mMin > mMax) {
@@ -109,8 +122,11 @@ namespace nkentseu {
 					}
 				}
 
-				/// Définition de la borne supérieure avec réajustement automatique
-				/// Si la nouvelle valeur est inférieure à mMin, les bornes sont échangées
+				/**
+				 * @brief Définition de la borne supérieure avec réajustement automatique
+				 * Si la nouvelle valeur est inférieure à mMin, les bornes sont échangées
+				 * @param newValue Nouvelle valeur
+				 */
 				void SetMax(T newValue) noexcept {
 					mMax = newValue;
 					if (mMax < mMin) {
@@ -123,42 +139,70 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Requêtes géométriques (const)
 				// -----------------------------------------------------------------
-				/// Longueur de l'intervalle : différence entre max et min
+				/**
+				 * @brief Longueur de l'intervalle : différence entre max et min
+				 * @return Longueur de l'intervalle (type T)
+				 */
 				NK_FORCE_INLINE T Length() const noexcept {
 					return mMax - mMin;
 				}
 
-				/// Alias sémantique pour Length()
+				/**
+				 * @brief Alias sémantique pour Length()
+				 * @return Alias sémantique pour Length() (type T)
+				 */
 				NK_FORCE_INLINE T Len() const noexcept {
 					return mMax - mMin;
 				}
 
-				/// Centre de l'intervalle : point médian entre min et max
+				/**
+				 * @brief Centre de l'intervalle : point médian entre min et max
+				 * @return Centre de l'intervalle (type T)
+				 */
 				NK_FORCE_INLINE T Center() const noexcept {
 					return (mMin + mMax) / T(2);
 				}
 
-				/// Test d'intervalle vide : vrai si min == max (longueur nulle)
+				/**
+				 * @brief Test d'intervalle vide : vrai si min == max (longueur nulle)
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				NK_FORCE_INLINE bool IsEmpty() const noexcept {
 					return mMin == mMax;
 				}
 
-				/// Test d'appartenance d'une valeur à l'intervalle [min, max]
+				/**
+				 * @brief Test d'appartenance d'une valeur à l'intervalle [min, max]
+				 * @param value Valeur réelle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				NK_FORCE_INLINE bool Contains(T value) const noexcept {
 					return (value >= mMin) && (value <= mMax);
 				}
 
-				/// Test d'inclusion : cet intervalle contient-il entièrement 'other' ?
+				/**
+				 * @brief Test d'inclusion : cet intervalle contient-il entièrement 'other' ?
+				 * @param other Autre intervalle, opérande de l'opération
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				NK_FORCE_INLINE bool Contains(const NkRangeT &other) const noexcept {
 					return (mMin <= other.mMin) && (mMax >= other.mMax);
 				}
 
-				/// Test de chevauchement : les intervalles ont-ils une intersection ?
+				/**
+				 * @brief Test de chevauchement : les intervalles ont-ils une intersection ?
+				 * @param other Autre intervalle, opérande de l'opération
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				NK_FORCE_INLINE bool Overlaps(const NkRangeT &other) const noexcept {
 					return (mMin <= other.mMax) && (mMax >= other.mMin);
 				}
 
-				/// Clamp : projette une valeur dans l'intervalle [min, max]
+				/**
+				 * @brief Clamp : projette une valeur dans l'intervalle [min, max]
+				 * @param value Valeur réelle
+				 * @return Clamp (type T)
+				 */
 				NK_FORCE_INLINE T Clamp(T value) const noexcept {
 					if (value < mMin) {
 						return mMin;
@@ -172,13 +216,19 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Mutations (modifient l'instance)
 				// -----------------------------------------------------------------
-				/// Translation : décale l'intervalle entier de 'delta'
+				/**
+				 * @brief Translation : décale l'intervalle entier de 'delta'
+				 * @param delta Variation
+				 */
 				void Shift(T delta) noexcept {
 					mMin += delta;
 					mMax += delta;
 				}
 
-				/// Expansion : agrandit l'intervalle de 'margin' de chaque côté
+				/**
+				 * @brief Expansion : agrandit l'intervalle de 'margin' de chaque côté
+				 * @param margin Marge
+				 */
 				void Expand(T margin) noexcept {
 					mMin -= margin;
 					mMax += margin;
@@ -187,25 +237,46 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Opérations statiques (algorithmes)
 				// -----------------------------------------------------------------
-				/// Intersection : retourne l'intervalle commun à a et b
-				/// Si pas d'intersection, retourne un intervalle invalide (min > max potentiel)
+				/**
+				 * @brief Intersection : retourne l'intervalle commun à a et b
+				 * Si pas d'intersection, retourne un intervalle invalide (min > max potentiel)
+				 * @param first Premier opérande
+				 * @param second Second opérande
+				 * @return Intersection (type NkRangeT)
+				 */
 				static NkRangeT Intersect(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return {NkMax(first.mMin, second.mMin), NkMin(first.mMax, second.mMax)};
 				}
 
-				/// Union : retourne le plus petit intervalle contenant a et b
+				/**
+				 * @brief Union : retourne le plus petit intervalle contenant a et b
+				 * @param first Premier opérande
+				 * @param second Second opérande
+				 * @return Union (type NkRangeT)
+				 */
 				static NkRangeT Union(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return {NkMin(first.mMin, second.mMin), NkMax(first.mMax, second.mMax)};
 				}
 
-				/// Alias sémantique pour Union() : "Hull" comme enveloppe convexe 1D
+				/**
+				 * @brief Alias sémantique pour Union() : "Hull" comme enveloppe convexe 1D
+				 * @param first Premier opérande
+				 * @param second Second opérande
+				 * @return Alias sémantique pour Union() (type NkRangeT)
+				 */
 				static NkRangeT Hull(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return Union(first, second);
 				}
 
-				/// Split : découpe l'intervalle r en deux sous-intervalles à la position 'cutPoint'
-				/// Si cutPoint n'est pas dans r, les deux outputs reçoivent une copie de r
-				/// Utilisation : subdivision spatiale, partitionnement de données
+				/**
+				 * @brief Split : découpe l'intervalle r en deux sous-intervalles à la position 'cutPoint'
+				 * Si cutPoint n'est pas dans r, les deux outputs reçoivent une copie de r
+				 * Utilisation : subdivision spatiale, partitionnement de données
+				 * @param source Objet source de la conversion
+				 * @param cutPoint Point de coupure
+				 * @param outputLeft Reçoit la gauche du résultat
+				 * @param outputRight Reçoit la droite du résultat
+				 */
 				static void Split(const NkRangeT &source, T cutPoint, NkRangeT &outputLeft,
 								  NkRangeT &outputRight) noexcept {
 					if (source.Contains(cutPoint)) {
@@ -220,12 +291,20 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : comparaison stricte des deux bornes
+				/**
+				 * @brief Égalité : comparaison stricte des deux bornes
+				 * @param other Autre intervalle, opérande de l'opération
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				bool operator==(const NkRangeT &other) const noexcept {
 					return (mMin == other.mMin) && (mMax == other.mMax);
 				}
 
-				/// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				/**
+				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @param other Autre intervalle, opérande de l'opération
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				bool operator!=(const NkRangeT &other) const noexcept {
 					return !(*this == other);
 				}
@@ -233,12 +312,19 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sous-section : Sérialisation et E/S
 				// -----------------------------------------------------------------
-				/// ToString : conversion en chaîne formatée "[min, max]"
+				/**
+				 * @brief ToString : conversion en chaîne formatée "[min, max]"
+				 * @return ToString (type NkString)
+				 */
 				NkString ToString() const {
 					return NkFormat("[{0}, {1}]", mMin, mMax);
 				}
 
-				/// Surcharge globale de ToString pour appel fonctionnel libre
+				/**
+				 * @brief Surcharge globale de ToString pour appel fonctionnel libre
+				 * @param range Intervalle
+				 * @return Surcharge globale de ToString pour appel fonctionnel libre (type NkString)
+				 */
 				friend NkString ToString(const NkRangeT &range) {
 					return range.ToString();
 				}
@@ -255,15 +341,25 @@ namespace nkentseu {
 		// =================================================================
 		// Aliases de types : variantes pour types scalaires courants
 		// =================================================================
-		/// Alias de `NkRangeT<float32>`.
+		/**
+		 * @brief Alias de `NkRangeT<float32>`.
+		 */
 		using NkRange = NkRangeT<float32>;		 // Alias par défaut : float 32 bits
-		/// Alias de `NkRangeT<float32>`.
+		/**
+		 * @brief Alias de `NkRangeT<float32>`.
+		 */
 		using NkRangeFloat = NkRangeT<float32>;	 // Float 32 bits explicite
-		/// Alias de `NkRangeT<float64>`.
+		/**
+		 * @brief Alias de `NkRangeT<float64>`.
+		 */
 		using NkRangeDouble = NkRangeT<float64>; // Float 64 bits pour précision
-		/// Alias de `NkRangeT<int32>`.
+		/**
+		 * @brief Alias de `NkRangeT<int32>`.
+		 */
 		using NkRangeInt = NkRangeT<int32>;		 // Entier signé 32 bits
-		/// Alias de `NkRangeT<uint32>`.
+		/**
+		 * @brief Alias de `NkRangeT<uint32>`.
+		 */
 		using NkRangeUInt = NkRangeT<uint32>;	 // Entier non-signé 32 bits
 
 	} // namespace math
@@ -274,7 +370,12 @@ namespace nkentseu {
 	// Permet d'utiliser NkRangeT<T> avec NkFormat() et les utilitaires d'E/S
 	// du projet, avec support des options de formatage via NkFormatProps.
 	// =====================================================================
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param range Intervalle
+	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
+	 * @return Résultat de type NkString : formate l'objet en texte lisible, avec les propriétés de format `props`
+	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkRangeT<T> &range, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(range.ToString()), false);

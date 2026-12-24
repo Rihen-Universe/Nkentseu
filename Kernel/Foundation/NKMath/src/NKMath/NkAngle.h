@@ -320,45 +320,77 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS BINAIRES (NKANGLET ±/*÷ NKANGLET)
 				// ====================================================================
 			public:
-				/// Somme des deux angles ; rend un nouvel angle.
+				/**
+				 * @brief Somme des deux angles ; rend un nouvel angle.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Somme des deux angles (type NkAngleT)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator+(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg + o.mDeg);
 				}
 
-				/// Différence des deux angles ; rend un nouvel angle.
+				/**
+				 * @brief Différence des deux angles ; rend un nouvel angle.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Différence des deux angles (type NkAngleT)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator-(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg - o.mDeg);
 				}
 
-				/// Produit des deux angles ; rend un nouvel angle.
+				/**
+				 * @brief Produit des deux angles ; rend un nouvel angle.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Produit des deux angles (type NkAngleT)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator*(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg * o.mDeg);
 				}
 
-				/// Quotient des deux angles ; rend un nouvel angle.
+				/**
+				 * @brief Quotient des deux angles ; rend un nouvel angle.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Quotient des deux angles (type NkAngleT)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator/(const NkAngleT &o) const noexcept {
 					return NkAngleT(mDeg / o.mDeg);
 				}
 
-				/// Ajoute `o` en place ; rend l'objet modifié.
+				/**
+				 * @brief Ajoute `o` en place ; rend l'objet modifié.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator+=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg + o.mDeg);
 					return *this;
 				}
 
-				/// Retranche `o` en place ; rend l'objet modifié.
+				/**
+				 * @brief Retranche `o` en place ; rend l'objet modifié.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator-=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg - o.mDeg);
 					return *this;
 				}
 
-				/// Multiplie en place par `o` ; rend l'objet modifié.
+				/**
+				 * @brief Multiplie en place par `o` ; rend l'objet modifié.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator*=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg * o.mDeg);
 					return *this;
 				}
 
-				/// Divise en place par `o` ; rend l'objet modifié.
+				/**
+				 * @brief Divise en place par `o` ; rend l'objet modifié.
+				 * @param o Autre angle, opérande de l'opération
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator/=(const NkAngleT &o) noexcept {
 					mDeg = Wrap(mDeg / o.mDeg);
 					return *this;
@@ -368,45 +400,77 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS BINAIRES (NKANGLET ±/*÷ PRECISION)
 				// ====================================================================
 			public:
-				/// Ajoute `d` au nombre de degrés ; rend un nouvel objet.
+				/**
+				 * @brief Ajoute `d` au nombre de degrés ; rend un nouvel objet.
+				 * @param d Nombre de degrés à ajouter
+				 * @return Résultat de type NkAngleT : ajoute `d` au nombre de degrés
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator+(Precision d) const noexcept {
 					return NkAngleT(mDeg + d);
 				}
 
-				/// Retranche `d` du nombre de degrés ; rend un nouvel objet.
+				/**
+				 * @brief Retranche `d` du nombre de degrés ; rend un nouvel objet.
+				 * @param d Nombre de degrés à retrancher
+				 * @return Résultat de type NkAngleT : retranche `d` du nombre de degrés
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator-(Precision d) const noexcept {
 					return NkAngleT(mDeg - d);
 				}
 
-				/// Multiplie le nombre de degrés par `s` ; rend un nouvel objet.
+				/**
+				 * @brief Multiplie le nombre de degrés par `s` ; rend un nouvel objet.
+				 * @param s Facteur par lequel on multiplie le nombre de degrés
+				 * @return Résultat de type NkAngleT : multiplie le nombre de degrés par `s`
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator*(Precision s) const noexcept {
 					return NkAngleT(mDeg * s);
 				}
 
-				/// Divise le nombre de degrés par `s` ; rend un nouvel objet.
+				/**
+				 * @brief Divise le nombre de degrés par `s` ; rend un nouvel objet.
+				 * @param s Diviseur du nombre de degrés
+				 * @return Résultat de type NkAngleT : divise le nombre de degrés par `s`
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator/(Precision s) const noexcept {
 					return NkAngleT(mDeg / s);
 				}
 
-				/// Ajoute `d` au nombre de degrés, en place ; rend l'objet modifié.
+				/**
+				 * @brief Ajoute `d` au nombre de degrés, en place ; rend l'objet modifié.
+				 * @param d Nombre de degrés à ajouter
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator+=(Precision d) noexcept {
 					mDeg = Wrap(mDeg + d);
 					return *this;
 				}
 
-				/// Retranche `d` du nombre de degrés, en place ; rend l'objet modifié.
+				/**
+				 * @brief Retranche `d` du nombre de degrés, en place ; rend l'objet modifié.
+				 * @param d Nombre de degrés à retrancher
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator-=(Precision d) noexcept {
 					mDeg = Wrap(mDeg - d);
 					return *this;
 				}
 
-				/// Multiplie le nombre de degrés par `s`, en place ; rend l'objet modifié.
+				/**
+				 * @brief Multiplie le nombre de degrés par `s`, en place ; rend l'objet modifié.
+				 * @param s Facteur par lequel on multiplie le nombre de degrés
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator*=(Precision s) noexcept {
 					mDeg = Wrap(mDeg * s);
 					return *this;
 				}
 
-				/// Divise le nombre de degrés par `s`, en place ; rend l'objet modifié.
+				/**
+				 * @brief Divise le nombre de degrés par `s`, en place ; rend l'objet modifié.
+				 * @param s Diviseur du nombre de degrés
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator/=(Precision s) noexcept {
 					mDeg = Wrap(mDeg / s);
 					return *this;
@@ -416,22 +480,42 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS FRIENDS (PRECISION ±/*÷ NKANGLET)
 				// ====================================================================
 			public:
-				/// Somme du scalaire et de chaque composante (opérande scalaire à gauche).
+				/**
+				 * @brief Somme de `d` degrés et de l'angle `a` ; rend un nouvel angle.
+				 * @param d Nombre de degrés à ajouter
+				 * @param a Angle
+				 * @return Somme de `d` degrés et de l'angle `a` (type NkAngleT)
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator+(Precision d, const NkAngleT &a) noexcept {
 					return NkAngleT(d + a.mDeg);
 				}
 
-				/// Différence entre le scalaire et chaque composante (opérande scalaire à gauche).
+				/**
+				 * @brief Différence entre `d` degrés et l'angle `a` ; rend un nouvel angle.
+				 * @param d Nombre de degrés à retrancher
+				 * @param a Angle
+				 * @return Différence entre `d` degrés et l'angle `a` (type NkAngleT)
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator-(Precision d, const NkAngleT &a) noexcept {
 					return NkAngleT(d - a.mDeg);
 				}
 
-				/// Produit du scalaire par chaque composante (opérande scalaire à gauche).
+				/**
+				 * @brief Produit de `s` par l'angle `a` ; rend un nouvel angle.
+				 * @param s Facteur par lequel on multiplie le nombre de degrés
+				 * @param a Angle
+				 * @return Produit de `s` par l'angle `a` (type NkAngleT)
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator*(Precision s, const NkAngleT &a) noexcept {
 					return NkAngleT(s * a.mDeg);
 				}
 
-				/// Quotient du scalaire par chaque composante (opérande scalaire à gauche).
+				/**
+				 * @brief Quotient de `s` par le nombre de degrés de l'angle `a` ; rend un nouvel angle.
+				 * @param s Diviseur du nombre de degrés
+				 * @param a Angle
+				 * @return Quotient de `s` par le nombre de degrés de l'angle `a` (type NkAngleT)
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator/(Precision s, const NkAngleT &a) noexcept {
 					return NkAngleT(s / a.mDeg);
 				}
@@ -440,26 +524,38 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : INCRÉMENT/DÉCRÉMENT (PAS DE 1 DEGRÉ)
 				// ====================================================================
 			public:
-				/// Incrémente l'angle d'un degré (préfixe) ; rend l'objet modifié.
+				/**
+				 * @brief Incrémente l'angle d'un degré (préfixe) ; rend l'objet modifié.
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator++() noexcept {
 					mDeg = Wrap(mDeg + static_cast<Precision>(1));
 					return *this;
 				}
 
-				/// Décrémente l'angle d'un degré (préfixe) ; rend l'objet modifié.
+				/**
+				 * @brief Décrémente l'angle d'un degré (préfixe) ; rend l'objet modifié.
+				 * @return Référence vers l'objet courant, modifié (type NkAngleT &)
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT &operator--() noexcept {
 					mDeg = Wrap(mDeg - static_cast<Precision>(1));
 					return *this;
 				}
 
-				/// Incrémente l'angle d'un degré (suffixe) ; rend la valeur d'avant.
+				/**
+				 * @brief Incrémente l'angle d'un degré (suffixe) ; rend la valeur d'avant.
+				 * @return Résultat de type NkAngleT : incrémente l'angle d'un degré
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator++(int) noexcept {
 					NkAngleT t(*this);
 					++(*this);
 					return t;
 				}
 
-				/// Décrémente l'angle d'un degré (suffixe) ; rend la valeur d'avant.
+				/**
+				 * @brief Décrémente l'angle d'un degré (suffixe) ; rend la valeur d'avant.
+				 * @return Résultat de type NkAngleT : décrémente l'angle d'un degré
+				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkAngleT operator--(int) noexcept {
 					NkAngleT t(*this);
 					--(*this);
@@ -470,32 +566,62 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS DE COMPARAISON
 				// ====================================================================
 			public:
-				/// Égalité : vrai si les deux mesures en degrés diffèrent d'au plus `kEpsilon`.
+				/**
+				 * @brief Égalité : vrai si les deux mesures en degrés diffèrent d'au plus `kEpsilon`.
+				 * @param a Premier angle
+				 * @param b Deuxième angle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator==(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return NkFabs(a.mDeg - b.mDeg) <= kEpsilon;
 				}
 
-				/// Inégalité : négation de `operator==`.
+				/**
+				 * @brief Inégalité : négation de `operator==`.
+				 * @param a Premier angle
+				 * @param b Deuxième angle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator!=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return !(a == b);
 				}
 
-				/// Comparaison strictement inférieure des mesures des deux angles.
+				/**
+				 * @brief Comparaison strictement inférieure des mesures des deux angles.
+				 * @param a Premier angle
+				 * @param b Deuxième angle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator<(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg < b.mDeg;
 				}
 
-				/// Comparaison inférieure ou égale des mesures des deux angles.
+				/**
+				 * @brief Comparaison inférieure ou égale des mesures des deux angles.
+				 * @param a Premier angle
+				 * @param b Deuxième angle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator<=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg <= b.mDeg;
 				}
 
-				/// Comparaison strictement supérieure des mesures des deux angles.
+				/**
+				 * @brief Comparaison strictement supérieure des mesures des deux angles.
+				 * @param a Premier angle
+				 * @param b Deuxième angle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator>(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg > b.mDeg;
 				}
 
-				/// Comparaison supérieure ou égale des mesures des deux angles.
+				/**
+				 * @brief Comparaison supérieure ou égale des mesures des deux angles.
+				 * @param a Premier angle
+				 * @param b Deuxième angle
+				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator>=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg >= b.mDeg;
 				}
@@ -504,6 +630,7 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : REPRÉSENTATION TEXTE (I/O)
 				// ====================================================================
 			public:
+				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit l'angle en chaîne de caractères lisible
 				 * @return NkString au format "{value}_deg" (ex: "45_deg", "-179.5_deg")
@@ -511,7 +638,6 @@ namespace nkentseu {
 				 * @note Non-inline : allocation de string, pas critique en performance
 				 * @note Méthode const : ne modifie pas l'état de l'angle
 				 */
-				NKENTSEU_MATH_API
 				NkString ToString() const;
 
 				/**
@@ -754,6 +880,9 @@ namespace nkentseu {
 	 * @brief Surcharge ADL de NkToString pour NkAngleT avec support de formatage.
 	 *        Doit être dans namespace nkentseu pour être trouvée par la recherche ADL
 	 *        depuis nkentseu::detail::adl::Invoke (utilisé par NkFormat/NkFormatter).
+	 * @param a Angle
+	 * @param props Options de formatage du texte produit (type de format, largeur)
+	 * @return Surcharge ADL de NkToString pour NkAngleT avec support de formatage (type NkString)
 	 */
 
 	inline NkString NkToString(const math::NkAngleT<float32> &a, const NkFormatProps &props) {
@@ -766,7 +895,12 @@ namespace nkentseu {
 		return props.ApplyWidth(NkStringView(NkFormat("{0}", a.Deg())), false);
 	}
 
-	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	/**
+	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
+	 * @param a Angle
+	 * @param props Options de formatage du texte produit (type de format, largeur)
+	 * @return Résultat de type NkString : formate l'objet en texte lisible, avec les propriétés de format `props`
+	 */
 	inline NkString NkToString(const math::NkAngleT<float64> &a, const NkFormatProps &props) {
 		if (props.type == 'd') {
 			return props.ApplyWidth(NkStringView(NkFormat("{0}_deg", a.Deg())), false);
