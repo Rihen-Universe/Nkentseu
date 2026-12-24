@@ -55,7 +55,9 @@ void OnFrame() {
 Les noms français de `Text/NkOutput.h` et `NkSignalInterface.h` sont passés en anglais (par exemple `NkFlux` ->
 `NkStdStream`, `NkPrintfSortie` -> `NkPrintfOutput`, `NkSignalerInterface` -> `NkNotifyInterface`). La table complète
 est `Tools/EnglishNaming/rename_table.tsv` ; l'outil `Tools/EnglishNaming/nk_rename.py` la rejoue sur tout code écrit
-avec les anciens noms. Les noms de fichiers (`NkOutput.h`) restent à traiter.
+avec les anciens noms. Les fichiers aussi : la sortie standard s'appelle `Text/NkOutput.h` et `Text/NkOutput.cpp`
+(table `Tools/EnglishNaming/file_table.tsv`, rejouée par `nk_rename_files.py`) ; l'ancien nom d'en-tête reste un
+simple renvoi vers `NkOutput.h`, le temps que tous les appelants l'aient quitté.
 
 ## Construction et tests
 
