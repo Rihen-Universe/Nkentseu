@@ -26,6 +26,7 @@
 
 /**
  * @file NkRegistry.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkRegistry, le registre global des types et des classes réfléchis, et les macros de déclaration et
  *        d'enregistrement (NKENTSEU_REFLECT_CLASS, NKENTSEU_PROPERTY, NKENTSEU_REGISTER_CLASS...).
  * @ingroup ReflectionModule

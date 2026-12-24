@@ -26,6 +26,7 @@
 
 /**
  * @file NkContainerTrait.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Réflexion des conteneurs séquentiels : NkContainerDescriptor parcourt et modifie un NkVector<T> reçu en
  *        void* (compter, lire un élément, ajouter, vider) sans connaître T à la compilation.
  * @ingroup ReflectionModule

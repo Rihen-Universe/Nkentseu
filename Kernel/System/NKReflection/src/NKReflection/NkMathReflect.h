@@ -9,6 +9,7 @@
 
 /**
  * @file NkMathReflect.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Réflexion optionnelle des types de NKMath (vecteurs, quaternions, couleurs...) : un consommateur qui a
  *        NKMath inclut cet en-tête et appelle NkRegisterMathReflection ; NKReflection ne dépend pas de NKMath.
  * @ingroup ReflectionModule

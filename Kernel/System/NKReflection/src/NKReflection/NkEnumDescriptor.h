@@ -25,6 +25,7 @@
 
 /**
  * @file NkEnumDescriptor.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Réflexion des énumérations : NkEnumDescriptor (nom de l'enum et paires nom, valeur), son registre, et la
  *        macro NKENTSEU_REFLECT_ENUM qui permet d'écrire et de relire un enum par son nom.
  * @ingroup ReflectionModule

@@ -25,6 +25,7 @@
 
 /**
  * @file NkMethod.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkMethod, les métadonnées d'une méthode (nom, type de retour, drapeaux, paramètres) et son appel indirect,
  *        liée à un objet ou à sa classe ; NkMethodFlags et l'aide MakeThreadEntry.
  * @ingroup ReflectionModule

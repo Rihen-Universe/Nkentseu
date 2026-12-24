@@ -26,6 +26,7 @@
 
 /**
  * @file NkClass.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkClass, les métadonnées d'une classe à l'exécution : nom, type associé, classe de base, propriétés,
  *        méthodes, et fonctions de construction et de destruction.
  * @ingroup ReflectionModule

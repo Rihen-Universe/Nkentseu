@@ -23,6 +23,7 @@
 
 /**
  * @file NkReflectMeta.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkReflectMeta, les drapeaux d'édition sur 64 bits d'une propriété (visibilité, édition, plage, aide,
  *        catégorie, sérialisation, Blueprint, réseau) et le bloc NkEditMeta qui les accompagne.
  * @ingroup ReflectionModule

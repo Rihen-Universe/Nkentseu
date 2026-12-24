@@ -23,6 +23,7 @@
 
 /**
  * @file NkReflectVariant.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkReflectVariant, une valeur à type effacé (un NkType et son stockage) pour lire et écrire une propriété
  *        réfléchie sans connaître son type à la compilation, avec conversions vers entier, flottant, booléen et texte.
  * @ingroup ReflectionModule

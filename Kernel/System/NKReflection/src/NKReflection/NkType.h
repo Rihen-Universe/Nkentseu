@@ -25,6 +25,7 @@
 
 /**
  * @file NkType.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkType, les métadonnées d'un type à l'exécution (nom, taille, alignement, catégorie NkTypeCategory), et
  *        NkTypeOf qui les rend pour tout type C++.
  * @ingroup ReflectionModule

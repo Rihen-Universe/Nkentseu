@@ -26,6 +26,7 @@
 
 /**
  * @file NkProperty.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkProperty, les métadonnées d'une propriété (nom, type, décalage, drapeaux, métadonnées d'édition) et son
  *        accès direct par décalage ou indirect par accesseurs ; NkPropertyFlags.
  * @ingroup ReflectionModule

@@ -31,6 +31,7 @@
 
 /**
  * @file NkReflectionApi.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Visibilité des symboles de NKReflection : le mode de construction (partagé, statique, en-têtes seuls) et la
  *        macro d'export NKENTSEU_REFLECTION_API, bâtis sur les macros de NKPlatform.
  * @ingroup ReflectionModule

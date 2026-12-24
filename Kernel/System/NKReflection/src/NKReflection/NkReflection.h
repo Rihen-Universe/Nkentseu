@@ -33,6 +33,7 @@
 
 /**
  * @file NkReflection.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Point d'entrée unique de NKReflection : inclut tous les en-têtes publics du module (types, propriétés,
  *        méthodes, classes, registre, énumérations, conteneurs, variant, inspecteur) et ses fonctions d'aide.
  * @ingroup ReflectionModule

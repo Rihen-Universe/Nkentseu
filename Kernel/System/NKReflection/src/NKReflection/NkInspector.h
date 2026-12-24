@@ -29,6 +29,7 @@
 
 /**
  * @file NkInspector.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'API de l'inspecteur : la liste des propriétés éditables d'un objet réfléchi (NkEditableProperty), et la
  *        lecture et l'écriture d'une propriété par son nom, en respectant la lecture seule.
  * @ingroup ReflectionModule
