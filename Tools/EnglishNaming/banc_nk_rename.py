@@ -50,6 +50,29 @@ FILES = {
         "#define NK_LITERAL(CharT, str) str\n"
         "#endif\n"
     ),
+    # (24/12, vague 1) Les balises qui nomment le symbole : un nom distinctif (NkChose) est mis à jour dans
+    # `@class`, un mot simple (Remplir) ne l'est PAS dans `@fn` : les balises se posent APRÈS le renommage.
+    "d/NkTags.h": (
+        "#pragma once\n"
+        "namespace nkentseu {\n"
+        "    /**\n"
+        "     * @class NkChose\n"
+        "     * @brief Une chose.\n"
+        "     */\n"
+        "    class NkChose {\n"
+        "    public:\n"
+        "        /**\n"
+        "         * @fn Remplir\n"
+        "         * @brief Remplit.\n"
+        "         */\n"
+        "        void Remplir() {}\n"
+        "    };\n"
+        "}\n"
+    ),
+    "d/tags.cpp": (
+        "#include \"d/NkTags.h\"\n"
+        "void Tags() { nkentseu::NkChose chose; chose.Remplir(); }\n"
+    ),
     "a/use.cpp": (
         "#include \"a/NkLog.h\"\n"
         "#include \"b/NkStream.h\"\n"
@@ -85,6 +108,15 @@ EXPECTED = {
     },
     "b/NkStream.h": {},
     "c/NkMacros.h": {},
+    "d/NkTags.h": {
+        4: "     * @class NkThing",
+        7: "    class NkThing {",
+        10: "         * @fn Remplir",  # NON mis à jour : mot simple (voir plus haut)
+        13: "        void Fill() {}",
+    },
+    "d/tags.cpp": {
+        2: "void Tags() { nkentseu::NkThing chose; chose.Fill(); }",
+    },
     "a/use.cpp": {
         5: "    NkLogLevel level = NkLogLevel::NK_LogLevel_Error;",
         8: "    NkLogLevel autreNiveau = NkLogLevel::NK_LogLevel_Error;",
@@ -102,6 +134,8 @@ TABLE = (
     "NKLog\tenumerator\tnkentseu::NkPatternToken::NK_PATTERN_END\tNK_PatternToken_End\t\t\n"
     "NKLog\tenumerator\tnkentseu::NkEmbeddedFontId::ProggyClean\tNK_EmbeddedFontId_Proggy_Clean\t\t\n"
     "NKLog\tenumerator\tnkentseu::NkEmbeddedFontId::Roboto\tNK_EmbeddedFontId_Roboto\t\t\n"
+    "NKLog\tclass\tnkentseu::NkChose\tNkThing\t\t\n"
+    "NKLog\tmethod\tnkentseu::NkChose::Remplir\tFill\t\t\n"
 )
 
 
@@ -122,8 +156,10 @@ def main():
                 handle.write(text)
 
         source = os.path.join(root, "a", "use.cpp").replace("\\", "/")
-        database = [{"directory": root.replace("\\", "/"), "file": source,
-                     "arguments": ["clang++", "-std=c++17", "-I" + root.replace("\\", "/"), "-c", source]}]
+        tags = os.path.join(root, "d", "tags.cpp").replace("\\", "/")
+        database = [{"directory": root.replace("\\", "/"), "file": unit,
+                     "arguments": ["clang++", "-std=c++17", "-I" + root.replace("\\", "/"), "-c", unit]}
+                    for unit in (source, tags)]
         db_path = os.path.join(work, "compile_commands.json")
         with open(db_path, "w", encoding="utf-8") as handle:
             json.dump(database, handle)
