@@ -7,7 +7,7 @@
 //  LE VISAGE PARAMETRIQUE (NKCharacter Studio, 25/11/2026)
 // =============================================================================
 //  Un .nkchar (NKGeometry) donne la source, les definitions de parametres (.nkparams) et les valeurs. Les valeurs
-//  deviennent des COMMANDES pour la source choisie (NkGeoEvaluer), puis :
+//  deviennent des COMMANDES pour la source choisie (NkGeoEvaluate), puis :
 //    source A (NOTRE methode) : une pile d'operations de zone (NkAvatarZonesParam, appele tel quel) sur la tete de
 //      base `base` (un .obj) et ses zones `zones` ; la pile est ECRITE a cote de la sortie (sortie.pile.nkpile) ;
 //    source B (MakeHuman, CC0) : des reglages macro et des modificateurs (NkSourceMakeHuman) sur les donnees `base` ;

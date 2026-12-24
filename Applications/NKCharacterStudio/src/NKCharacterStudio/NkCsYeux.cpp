@@ -46,15 +46,15 @@ namespace nkentseu {
 
 			/// Les lignes `v` d'un OBJ, dans l'ordre. Faux si une ligne `v` est illisible.
 			bool LirePositions(const NkString &t, NkVector<math::NkVec3f> &P) {
-				geometry::texte::Lignes L(t.Data(), t.Length());
-				char j[geometry::texte::kJetons][geometry::texte::kTailleJeton];
+				geometry::text::Lines L(t.Data(), t.Length());
+				char j[geometry::text::kTokens][geometry::text::kTokenSize];
 				uint32 nj = 0u;
-				while (L.Suivante(j, nj)) {
-					if (nj == 0u || nj > geometry::texte::kJetons || !geometry::texte::Egal(j[0], "v"))
+				while (L.Next(j, nj)) {
+					if (nj == 0u || nj > geometry::text::kTokens || !geometry::text::Equal(j[0], "v"))
 						continue;
 					float64 x = 0.0, y = 0.0, z = 0.0;
-					if (nj < 4u || !geometry::texte::Reel(j[1], x) || !geometry::texte::Reel(j[2], y) ||
-						!geometry::texte::Reel(j[3], z))
+					if (nj < 4u || !geometry::text::Real(j[1], x) || !geometry::text::Real(j[2], y) ||
+						!geometry::text::Real(j[3], z))
 						return false;
 					P.PushBack(math::NkVec3f((float32)x, (float32)y, (float32)z));
 				}

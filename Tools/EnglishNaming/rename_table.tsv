@@ -539,3 +539,56 @@ NKSerialization	function	nkentseu::nktexdetail::LireU32	ReadU32
 NKSerialization	token	NKSerializationEnteteParapluie	NKSerializationUmbrellaHeader	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
 NKSerialization	token	S1_ArchiveEcrireLire	S1_ArchiveWriteRead	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
 NKSerialization	token	S2_CleAbsente	S2_KeyMissing	Kernel/System/NKSerialization/tests/test_entete_parapluie.cpp	nom du cas de TEST_CASE (argument de macro)
+NKGeometry	struct	nkentseu::geometry::NkGeoValeur	NkGeoValue		
+NKGeometry	struct	nkentseu::geometry::NkGeoPersonnage	NkGeoCharacter		
+NKGeometry	struct	nkentseu::geometry::NkGeoCommande	NkGeoCommand		
+NKGeometry	struct	nkentseu::geometry::NkGeoPilote	NkGeoDriver		
+NKGeometry	struct	nkentseu::geometry::NkGeoParametre	NkGeoParameter		
+NKGeometry	function	nkentseu::geometry::NkGeoEcrireNkchar	NkGeoWriteNkchar		
+NKGeometry	function	nkentseu::geometry::NkGeoLireNkchar	NkGeoReadNkchar		
+NKGeometry	function	nkentseu::geometry::NkGeoValeurDe	NkGeoValueOf		
+NKGeometry	function	nkentseu::geometry::NkGeoLireDefinitions	NkGeoReadDefinitions		
+NKGeometry	function	nkentseu::geometry::NkGeoIndiceParametre	NkGeoParameterIndex		
+NKGeometry	function	nkentseu::geometry::NkGeoEvaluer	NkGeoEvaluate		
+NKGeometry	field	nkentseu::geometry::NkGeoPersonnage::valeurs	values		
+NKGeometry	field	nkentseu::geometry::NkGeoPersonnage::inconnues	unknownLines		
+NKGeometry	field	nkentseu::geometry::NkGeoCommande::cible	target		
+NKGeometry	field	nkentseu::geometry::NkGeoCommande::nv	valueCount		
+NKGeometry	field	nkentseu::geometry::NkGeoPilote::cible	target		
+NKGeometry	field	nkentseu::geometry::NkGeoPilote::nk	outputCount		
+NKGeometry	field	nkentseu::geometry::NkGeoParametre::categorie	category		
+NKGeometry	field	nkentseu::geometry::NkGeoParametre::defaut	defaultValue		
+NKGeometry	field	nkentseu::geometry::NkGeoParametre::mn	minValue		
+NKGeometry	field	nkentseu::geometry::NkGeoParametre::mx	maxValue		
+NKGeometry	field	nkentseu::geometry::NkGeoParametre::symetrie	symmetric		
+NKGeometry	field	nkentseu::geometry::NkGeoParametre::pilotes	drivers		
+NKGeometry	namespace	nkentseu::geometry::texte	text		
+NKGeometry	function	nkentseu::geometry::texte::Egal	Equal		
+NKGeometry	function	nkentseu::geometry::texte::Copier	Copy		
+NKGeometry	function	nkentseu::geometry::texte::Reel	Real		
+NKGeometry	struct	nkentseu::geometry::texte::Lignes	Lines		
+NKGeometry	method	nkentseu::geometry::texte::Lignes::Suivante	Next		
+NKGeometry	field	nkentseu::geometry::texte::Lignes::fin	end		
+NKGeometry	field	nkentseu::geometry::texte::Lignes::numero	number		
+NKGeometry	variable	nkentseu::geometry::texte::kJetons	kTokens		
+NKGeometry	variable	nkentseu::geometry::texte::kTailleJeton	kTokenSize		
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireNkchar()::texte	text	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireNkchar()::pourquoi	reason	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireNkchar()::t	text	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireNkchar()::pq	reason	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp	
+NKGeometry	local	nkentseu::geometry::NkGeoLireNkchar()::avant	before	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp	
+NKGeometry	local	nkentseu::geometry::NkGeoLireNkchar()::debutLigne	lineStart	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp	
+NKGeometry	local	nkentseu::geometry::NkGeoLireNkchar()::nj	tokenCount	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoValeurDe()::defaut	fallback	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoValeurDe()::defaut	fallback	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireDefinitions()::texte	text	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireDefinitions()::pourquoi	reason	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireDefinitions()::t	text	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoLireDefinitions()::pq	reason	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
+NKGeometry	local	nkentseu::geometry::NkGeoLireDefinitions()::nj	tokenCount	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoEvaluer()::valeurs	values	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoEvaluer()::ramenees	clamped	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoEvaluer()::couper	disable	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h	
+NKGeometry	parameter	nkentseu::geometry::NkGeoEvaluer()::valeurs	values	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoEvaluer()::ramenees	clamped	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
+NKGeometry	parameter	nkentseu::geometry::NkGeoEvaluer()::couper	disable	Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp	
