@@ -61,7 +61,7 @@ namespace nkentseu {
 		const NkTexOutil &NkTexOutilAt(uint32 i);
 		/**
 		 * @brief Cherche un outil par son nom, puis par ses alias.
-		 * @param nom Le nom ecrit par le modele.
+		 * @param name Le nom ecrit par le modele.
 		 * @return L'outil, ou nullptr.
 		 * @ingroup NKTexture
 		 */
@@ -94,8 +94,8 @@ namespace nkentseu {
 				bool (*Exporter)(void *d, NkTexAtelier &a, int32 taille, NkString &reponse) = nullptr;
 				/**
 				 * @brief Ou iront les images, demande AVANT de les calculer.
-				 * @note `objet` nul : un export ; sinon l'objet vise (vide : celui qui est choisi). Faux : refuse, et
-				 *       `reponse` dit pourquoi. Les fichiers s'ecrivent alors sur un autre fil, et le geste qui suit les
+				 * @note `object` nul : un export ; sinon l'objet vise (vide : celui qui est choisi). Faux : refuse, et
+				 *       `answer` dit pourquoi. Les fichiers s'ecrivent alors sur un autre fil, et le geste qui suit les
 				 *       trouve faits. Absent : tout se fait d'un trait.
 				 */
 				bool (*Dossier)(void *d, NkTexAtelier &a, const char *objet, NkString &dossier, NkString &reponse) = nullptr;
@@ -132,7 +132,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Premier temps d'un appel d'outil, sur le fil de l'application : prepare et copie.
-				 * @param nom Le nom de l'outil (ou un alias).
+				 * @param name Le nom de l'outil (ou un alias).
 				 * @param arguments Ses arguments, en JSON (un JSON presque juste est repare).
 				 * @param e Recoit l'effet ; complet si l'appel rend vrai.
 				 * @return Vrai : `e` est complet. Faux : un calcul reste a faire (Calculer, puis Conclure).
@@ -149,7 +149,7 @@ namespace nkentseu {
 				void Conclure(NkTexEffet &e);
 				/**
 				 * @brief Les trois temps d'un trait : Appeler, puis au besoin Calculer et Conclure.
-				 * @param nom Le nom de l'outil.
+				 * @param name Le nom de l'outil.
 				 * @param arguments Ses arguments, en JSON.
 				 * @param e Recoit l'effet complet.
 				 */
@@ -223,7 +223,7 @@ namespace nkentseu {
 		};
 		/**
 		 * @brief Releve les appels d'outils qu'un modele a ECRITS dans son texte au lieu de les appeler.
-		 * @param texte Le texte du modele.
+		 * @param text Le texte du modele.
 		 * @param out Recoit les appels trouves.
 		 * @param prose Recoit le reste, ce qui se lit.
 		 * @ingroup NKTexture
@@ -231,7 +231,7 @@ namespace nkentseu {
 		void NkTexAppelsDuTexte(const char *texte, NkVector<NkTexAppel> &out, NkString &prose);
 		/**
 		 * @brief Un JSON presque juste, remis d'aplomb : virgule de trop, apostrophes pour guillemets, accolades oubliees.
-		 * @param texte Le JSON ecrit par le modele.
+		 * @param text Le JSON ecrit par le modele.
 		 * @return Le JSON repare.
 		 * @ingroup NKTexture
 		 */
@@ -239,7 +239,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : un refus se tait (le modele lit « fait »).
-		 * @param actif Vrai pour casser volontairement, faux pour le comportement normal.
+		 * @param active Vrai pour casser volontairement, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationRefusAvale(bool actif);

@@ -81,7 +81,7 @@ namespace nkentseu {
 		 * @brief Pose dans un graphe une instance d'un sous-graphe, en refusant tout de suite la recursion.
 		 * @param doc Le document qui contient les deux graphes.
 		 * @param graphIdx Index du graphe qui recoit l'instance.
-		 * @param nomDuSousGraphe Nom du graphe a instancier.
+		 * @param nameOfUnderGraph Nom du graphe a instancier.
 		 * @param outInstance Recoit l'identifiant du noeud pose (NK_NODE_INVALID en cas de refus) ; peut etre nul.
 		 * @return NkGroupError::Ok, ou UnknownGraph, UnknownSubgraph, Recursive (le document n'est alors pas touche).
 		 * @note Les sockets de l'instance se deduisent des noeuds d'entree et de sortie du sous-graphe ; ses types
@@ -172,7 +172,7 @@ namespace nkentseu {
 		 * @param graphIdx Index du graphe ou se trouve la selection.
 		 * @param sel Les identifiants des noeuds selectionnes.
 		 * @param n Le nombre d'identifiants dans `sel`.
-		 * @param nom Le nom du nouveau sous-graphe ; il doit etre libre et non vide.
+		 * @param name Le nom du nouveau sous-graphe ; il doit etre libre et non vide.
 		 * @param outInstance Recoit l'identifiant de l'instance posee (NK_NODE_INVALID en cas de refus) ; peut etre nul.
 		 * @return NkGroupError::Ok, ou la raison du refus (rien n'est alors modifie).
 		 * @note Les entrees et sorties du groupe se DEDUISENT des fils qui traversent la frontiere ; deux fils

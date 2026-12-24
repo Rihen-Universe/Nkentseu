@@ -64,9 +64,9 @@ namespace nkentseu {
 		void NkTexDireMesures(const NkTexMesures &m, NkString &out);
 		/**
 		 * @brief Ce qui separe deux etats d'une matiere, en phrases courtes.
-		 * @param avant Les cartes d'avant.
+		 * @param before Les cartes d'avant.
 		 * @param ma Leurs mesures.
-		 * @param apres Les cartes de maintenant.
+		 * @param after Les cartes de maintenant.
 		 * @param mp Leurs mesures.
 		 * @param out Recoit le texte.
 		 * @return La part des pixels qui ont visiblement change (0..1).
@@ -77,8 +77,8 @@ namespace nkentseu {
 		/**
 		 * @brief L'image qu'on montre a un modele : la tuile a plat, puis la matiere sur une boule.
 		 * @param c Les cartes de maintenant.
-		 * @param avant Les cartes d'avant, ou nul ; avec elles, deux rangees : avant en haut, maintenant en bas.
-		 * @param cote Le cote d'une vignette, en pixels.
+		 * @param before Les cartes d'avant, ou nul ; avec elles, deux rangees : avant en haut, maintenant en bas.
+		 * @param side Le cote d'une vignette, en pixels.
 		 * @param out Recoit l'image, couleurs deja en sRGB.
 		 * @return Faux si une vignette n'a pas pu etre calculee.
 		 * @ingroup NKTexture

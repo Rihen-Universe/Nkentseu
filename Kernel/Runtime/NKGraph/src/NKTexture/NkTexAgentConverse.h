@@ -20,7 +20,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Dit si un modele est petit (moins de 5 milliards de parametres) : il se perd dans vingt outils, on lui en donne moins.
-		 * @param parametres La taille annoncee par le service, par exemple « 3.8B » ou « 500M ».
+		 * @param parameters La taille annoncee par le service, par exemple « 3.8B » ou « 500M ».
 		 * @return Vrai pour moins de 5 B, ou une taille en M ; faux si le service ne dit pas sa taille.
 		 * @ingroup NKTexture
 		 */
@@ -62,7 +62,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Lance une demande ; une requete en cours est annulee.
-				 * @param phrase La demande, en langue naturelle.
+				 * @param sentence La demande, en langue naturelle.
 				 * @note Un autre modele que celui qui a refuse les outils natifs retente le natif.
 				 */
 				void Demander(const char *phrase) {

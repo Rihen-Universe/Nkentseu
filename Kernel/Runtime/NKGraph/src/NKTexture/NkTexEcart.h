@@ -21,10 +21,10 @@ namespace nkentseu {
 	namespace textures {
 
 		/**
-		 * @brief Les commandes qui menent du graphe de `doc` a `copie`.
+		 * @brief Les commandes qui menent du graphe de `doc` a `copy`.
 		 * @param doc Le document, dans son etat actuel.
-		 * @param copie La copie du graphe editee par la toile.
-		 * @param commandes Recoit les commandes, une par ligne de texte (videe d'abord).
+		 * @param copy La copie du graphe editee par la toile.
+		 * @param commands Recoit les commandes, une par ligne de texte (videe d'abord).
 		 * @note Les noeuds se reconnaissent a leur identite ET a leur type ; un noeud neuf sans nom, ou dont le
 		 *       nom est pris, en recoit un.
 		 * @ingroup NKTexture
@@ -32,10 +32,10 @@ namespace nkentseu {
 		void NkTexEcart(const NkTexDocument &doc, const graph::NkNodeGraph &copie, NkVector<NkString> &commandes);
 
 		/**
-		 * @brief Joue en UN lot (un seul cran d'annulation) les commandes qui menent du document a `copie`.
+		 * @brief Joue en UN lot (un seul cran d'annulation) les commandes qui menent du document a `copy`.
 		 * @param doc Le document a modifier.
-		 * @param copie La copie du graphe editee par la toile.
-		 * @param rendu Recoit la raison d'un refus.
+		 * @param copy La copie du graphe editee par la toile.
+		 * @param render Recoit la raison d'un refus.
 		 * @return Faux si rien n'a change, ou si une commande est refusee : le document est alors celui d'avant.
 		 * @ingroup NKTexture
 		 */
@@ -43,7 +43,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : les fils coupes ne sont plus ecrits.
-		 * @param actif Vrai pour casser volontairement l'ecart, faux pour le comportement normal.
+		 * @param active Vrai pour casser volontairement l'ecart, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationEcart(bool actif);

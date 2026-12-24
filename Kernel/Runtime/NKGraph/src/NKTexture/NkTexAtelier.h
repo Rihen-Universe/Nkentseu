@@ -44,7 +44,7 @@ namespace nkentseu {
 				 * qu'il couvre (une reduction par saut ferait scintiller un tissage).
 				 * @param im L'image calculee (lineaire) ; invalide, l'image devient vide (w = h = 0).
 				 * @param srgb Vrai : les valeurs sont converties en sRGB ; faux : copiees telles quelles.
-				 * @param cote Reduite a ce carre si 0 < cote < la taille de `im` ; 0 garde la taille.
+				 * @param side Reduite a ce carre si 0 < cote < la taille de `im` ; 0 garde la taille.
 				 */
 				void De(const NkTexImage &im, bool srgb, int32 cote = 0);
 		};
@@ -76,7 +76,7 @@ namespace nkentseu {
 				// ── Commencer ────────────────────────────────────────────────────
 				/**
 				 * @brief Ouvre un modele de la bibliotheque : il devient la matiere, sans fichier.
-				 * @param modele La cle ou le nom du modele (voir NkTexTrouveModele).
+				 * @param model La cle ou le nom du modele (voir NkTexTrouveModele).
 				 * @return true si le modele existe et a ete pose ; false sinon (le message dit pourquoi).
 				 */
 				bool Choisir(const char *modele);
@@ -93,7 +93,7 @@ namespace nkentseu {
 				// ── Modifier ─────────────────────────────────────────────────────
 				/**
 				 * @brief Joue une commande sur le document ; acceptee, la toile suit.
-				 * @param commande Une ligne du langage des commandes (voir NkTexDocument::Executer).
+				 * @param command Une ligne du langage des commandes (voir NkTexDocument::Executer).
 				 * @return true si le document l'a acceptee ; false sinon, et le message dit le refus.
 				 */
 				bool Jouer(const char *commande);
@@ -122,8 +122,8 @@ namespace nkentseu {
 				 * @brief Change un reglage d'un noeud, par la commande « regler » ; une valeur qui contient une espace
 				 * ou un point-virgule est mise entre guillemets.
 				 * @param n Le noeud a regler.
-				 * @param reglage Le nom du reglage.
-				 * @param valeur La valeur, en texte.
+				 * @param setting Le nom du reglage.
+				 * @param value La valeur, en texte.
 				 * @return false si le noeud n'existe pas ou si la commande est refusee ; true sinon.
 				 */
 				bool Regler(graph::NkNodeId n, const char *reglage, const char *valeur);
@@ -146,7 +146,7 @@ namespace nkentseu {
 				NkVector<NkTexProposition> propositions;
 				/**
 				 * @brief La variante choisie devient la matiere, en un cran.
-				 * @param rang Son rang dans `propositions`.
+				 * @param rank Son rang dans `propositions`.
 				 * @return false si le rang n'existe pas ou si son document ne se relit pas ; true sinon.
 				 */
 				bool Prendre(uint32 rang);
@@ -160,7 +160,7 @@ namespace nkentseu {
 				uint32 Couleurs(NkVector<NkTexArret> &out) const;
 				/**
 				 * @brief Change une couleur de la matiere (voir Couleurs), par une commande « regler ».
-				 * @param rang Le rang de la couleur, comme Couleurs les rend.
+				 * @param rank Le rang de la couleur, comme Couleurs les rend.
 				 * @param lin La couleur neuve, lineaire (rouge, vert, bleu).
 				 * @return false si ce rang n'existe pas ou si le reglage est refuse ; true sinon.
 				 */
@@ -169,20 +169,20 @@ namespace nkentseu {
 				// ── Le fichier ───────────────────────────────────────────────────
 				/**
 				 * @brief Ecrit la matiere dans un fichier ; il devient le fichier de la matiere.
-				 * @param fichier Le chemin du fichier a ecrire.
+				 * @param file Le chemin du fichier a ecrire.
 				 * @return false si le chemin est vide ou si l'ecriture echoue ; true sinon.
 				 */
 				bool Enregistrer(const char *fichier);
 				/**
 				 * @brief Lit une matiere depuis un fichier ; les variantes sont oubliees.
-				 * @param fichier Le chemin du fichier a lire.
+				 * @param file Le chemin du fichier a lire.
 				 * @return false si le fichier n'existe pas, est vide ou n'est pas une matiere ; true sinon.
 				 */
 				bool Ouvrir(const char *fichier);
 				/**
 				 * @brief Exporte les cartes de la matiere en images (voir NkTexDocument::Exporter).
-				 * @param dossier Le dossier ou ecrire les images.
-				 * @param taille Le cote des images, en pixels.
+				 * @param folder Le dossier ou ecrire les images.
+				 * @param size Le cote des images, en pixels.
 				 * @return true si l'export a reussi ; le message dit ce qui a ete ecrit, ou l'erreur.
 				 */
 				bool Exporter(const char *dossier, int32 taille);
@@ -198,7 +198,7 @@ namespace nkentseu {
 				/**
 				 * @brief Commence. Puis l'hote envoie Session().Messages() a un modele et rend sa reponse a
 				 * Repondre, tant que celui-ci dit NK_ENCORE ; ou SansModele s'il n'y en a pas.
-				 * @param phrase La demande de l'utilisateur ; a l'accueil la session cree, sinon elle choisit seule.
+				 * @param sentence La demande de l'utilisateur ; a l'accueil la session cree, sinon elle choisit seule.
 				 */
 				void Demander(const char *phrase);
 				/**
@@ -217,7 +217,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Rend a la session la reponse du modele ; a la fin, la copie est posee sur la matiere.
-				 * @param reponse Le texte brut du modele.
+				 * @param answer Le texte brut du modele.
 				 * @return L'etat rendu par NkTexIASession::Recevoir ; NK_ECHEC si aucune demande n'attend.
 				 */
 				NkTexIAEtat Repondre(const char *reponse);
@@ -237,7 +237,7 @@ namespace nkentseu {
 				/**
 				 * @brief Ce qu'on dit a l'utilisateur, dans la barre.
 				 * @param ok Faux : le message dit un refus (`refus` passe a vrai).
-				 * @param texte Le message, recopie dans `message`.
+				 * @param text Le message, recopie dans `message`.
 				 * @return `ok`, pour qu'une methode puisse finir par « return Dire(...) ».
 				 */
 				bool Dire(bool ok, const NkString &texte);
@@ -281,7 +281,7 @@ namespace nkentseu {
 		 * faire. Un type sans exemple ecrit en recoit un selon ses prises : un catalogue qui grandit n'a pas de case vide.
 		 * @param n Le type de noeud a montrer.
 		 * @param d Le document ou l'exemple est construit ; il est vide d'abord.
-		 * @param noeud Recoit le noeud a regarder (« vue », ou la sortie pour le type « sortie »).
+		 * @param node Recoit le noeud a regarder (« vue », ou la sortie pour le type « sortie »).
 		 * @return true si l'exemple s'est construit sans refus et que le noeud existe.
 		 */
 		bool NkTexNatureExemple(const NkTexNature &n, NkTexDocument &d, graph::NkNodeId &noeud);
@@ -320,12 +320,12 @@ namespace nkentseu {
 				/**
 				 * @brief La matiere a montrer ; la derniere demandee l'emporte. Rien si sa version est deja faite.
 				 * @param doc Le document a calculer ; son graphe est copie, le fil ne le lit plus ensuite.
-				 * @param voir Ce que l'apercu a plat doit montrer.
+				 * @param view Ce que l'apercu a plat doit montrer.
 				 */
 				void Demander(const NkTexDocument &doc, const NkTexVoir &voir = NkTexVoir());
 				/**
 				 * @brief Le cote des vignettes des noeuds, en pixels : la matiere montree se refait a cette taille.
-				 * @param cote Le cote en pixels ; egal a l'actuel, rien ne se refait.
+				 * @param side Le cote en pixels ; egal a l'actuel, rien ne se refait.
 				 */
 				void Vignettes(int32 cote);
 				/**
@@ -336,24 +336,24 @@ namespace nkentseu {
 				bool Recevoir(NkTexRendu &out);
 				/**
 				 * @brief Les vignettes de la bibliotheque, calculees quand rien d'autre n'attend.
-				 * @param cote Le cote des vignettes en pixels ; seul le premier appel compte.
+				 * @param side Le cote des vignettes en pixels ; seul le premier appel compte.
 				 */
 				void Bibliotheque(int32 cote);
 				/**
 				 * @brief La vignette suivante de la bibliotheque, dans l'ordre des modeles ; la fabrique ne la garde pas.
-				 * @param indice Recoit le rang du modele.
+				 * @param index Recoit le rang du modele.
 				 * @param out Recoit la vignette.
 				 * @return true si une vignette neuve etait prete ; false sinon.
 				 */
 				bool RecevoirModele(uint32 &indice, NkTexPixels &out);
 				/**
 				 * @brief Une vignette par type de noeud du catalogue, dans son ordre (vide : il ne peut pas se montrer seul).
-				 * @param cote Le cote des vignettes en pixels ; seul le premier appel compte.
+				 * @param side Le cote des vignettes en pixels ; seul le premier appel compte.
 				 */
 				void Catalogue(int32 cote);
 				/**
 				 * @brief La vignette suivante du catalogue des types de noeud, dans son ordre ; la fabrique ne la garde pas.
-				 * @param indice Recoit le rang du type de noeud.
+				 * @param index Recoit le rang du type de noeud.
 				 * @param out Recoit la vignette (vide si le type ne peut pas se montrer seul).
 				 * @return true si une vignette neuve etait prete ; false sinon.
 				 */
@@ -399,7 +399,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : vrai, un geste continu n'est plus groupe en un cran.
-		 * @param actif true pour ne plus grouper, false pour revenir au fonctionnement normal.
+		 * @param active true pour ne plus grouper, false pour revenir au fonctionnement normal.
 		 */
 		void NkTexMutationAtelier(bool actif);
 

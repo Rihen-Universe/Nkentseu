@@ -67,7 +67,7 @@ namespace nkentseu {
 		uint32 NkTexCoucheMesures();
 		/**
 		 * @brief Le motif que ce mot designe (« tache » -> « taches »), ou nullptr.
-		 * @param mot Le mot a lire.
+		 * @param word Le mot a lire.
 		 * @return La cle du motif, ou nullptr si le mot n'en designe aucun.
 		 */
 		const char *NkTexCoucheMotif(const char *mot);
@@ -75,26 +75,26 @@ namespace nkentseu {
 		 * @brief Les commandes qui posent la couche sur `d`. Faux : refus motive dans `rep`.
 		 * @param d Le document sur lequel la couche se pose (il n'est pas modifie).
 		 * @param c La couche ; elle doit changer au moins une chose (couleur, rugosite, metal, relief ou matiere).
-		 * @param lignes Recoit les commandes, ajoutees a la suite.
+		 * @param lines Recoit les commandes, ajoutees a la suite.
 		 * @param rep Recoit le refus, ajoute a la suite.
 		 * @return false si le motif est inconnu ou si la couche ne change rien ; true sinon.
 		 */
 		bool NkTexCoucheTexte(const NkTexDocument &d, const NkTexCouche &c, NkString &lignes, NkString &rep);
 
 		/**
-		 * @brief Les commandes d'un MASQUE de calque sous le nom `nom` : un motif de couche, ou « relief » (les hauts),
-		 * « occlusion » (les creux larges). `hauteur`, `occlusion` : ce qu'il y a dessous (« noeud.prise », ou vide).
-		 * `valeur` : la prise qui porte le masque ; vide : tout est couvert.
+		 * @brief Les commandes d'un MASQUE de calque sous le nom `name` : un motif de couche, ou « relief » (les hauts),
+		 * « occlusion » (les creux larges). `height`, `occlusion` : ce qu'il y a dessous (« noeud.prise », ou vide).
+		 * `value` : la prise qui porte le masque ; vide : tout est couvert.
 		 * @param d Le document (il n'est pas modifie).
-		 * @param nom Le nom du masque ; ses noeuds en portent le prefixe.
-		 * @param motif Un motif de couche, « relief » ou « occlusion ».
-		 * @param quantite La part couverte, de 0 a 1.
-		 * @param echelle L'echelle du motif ; 0 ou moins : celle du motif.
-		 * @param graine La graine des bruits.
-		 * @param hauteur Le relief du dessous (« noeud.prise »), ou une chaine vide.
+		 * @param name Le nom du masque ; ses noeuds en portent le prefixe.
+		 * @param pattern Un motif de couche, « relief » ou « occlusion ».
+		 * @param quantity La part couverte, de 0 a 1.
+		 * @param scale L'echelle du motif ; 0 ou moins : celle du motif.
+		 * @param seed La graine des bruits.
+		 * @param height Le relief du dessous (« noeud.prise »), ou une chaine vide.
 		 * @param occlusion L'occlusion du dessous (« noeud.prise »), ou une chaine vide.
-		 * @param lignes Recoit les commandes, ajoutees a la suite.
-		 * @param valeur Recoit la prise qui porte le masque ; vide : tout est couvert.
+		 * @param lines Recoit les commandes, ajoutees a la suite.
+		 * @param value Recoit la prise qui porte le masque ; vide : tout est couvert.
 		 * @param rep Recoit le refus, ajoute a la suite.
 		 * @return false si le motif est inconnu, ou si « relief » (ou « occlusion » sans occlusion dessous)
 		 *         n'a aucun relief a lire ; true sinon.
@@ -109,7 +109,7 @@ namespace nkentseu {
 		struct NkTexHote {
 				void *donnees = nullptr;
 				/**
-				 * @brief Pose la matiere sur l'objet nomme (vide : l'objet choisi). `reponse` dit quoi, ou pourquoi non.
+				 * @brief Pose la matiere sur l'objet nomme (vide : l'objet choisi). `answer` dit quoi, ou pourquoi non.
 				 */
 				bool (*Appliquer)(void *d, NkTexDocument &doc, const char *objet, NkString &reponse) = nullptr;
 		};
@@ -141,21 +141,21 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief LA PORTE. `reponse` : le resultat, ou le refus motive. Une ligne vide ou un
+				 * @brief LA PORTE. `answer` : le resultat, ou le refus motive. Une ligne vide ou un
 				 * commentaire (#) est acceptee et ne fait rien.
-				 * @param ligne Une commande, du verbe a ses arguments.
-				 * @param reponse Recoit (apres avoir ete videe) le resultat, ou le refus et ce qui est permis.
+				 * @param line Une commande, du verbe a ses arguments.
+				 * @param answer Recoit (apres avoir ete videe) le resultat, ou le refus et ce qui est permis.
 				 * @return true si la commande est acceptee ; false si elle est refusee, et l'etat d'avant revient en entier.
 				 */
 				bool Executer(const char *ligne, NkString &reponse);
 
 				/**
 				 * @brief Un texte de plusieurs lignes, en UN lot. Rend le nombre de refus ; chaque refus
-				 * est situe (« ligne 3 : ... »). `toutOuRien` : au premier refus, l'etat d'avant revient.
-				 * @param texte Les commandes, une par ligne.
-				 * @param reponse Recoit (apres avoir ete videe) les refus, un par ligne.
-				 * @param toutOuRien Vrai : au premier refus, l'etat d'avant le lot revient et la lecture s'arrete.
-				 * @param outFaites Si non nul, recoit le nombre de lignes acceptees qui ont repondu quelque chose.
+				 * est situe (« ligne 3 : ... »). `allOrNothing` : au premier refus, l'etat d'avant revient.
+				 * @param text Les commandes, une par ligne.
+				 * @param answer Recoit (apres avoir ete videe) les refus, un par ligne.
+				 * @param allOrNothing Vrai : au premier refus, l'etat d'avant le lot revient et la lecture s'arrete.
+				 * @param outDone Si non nul, recoit le nombre de lignes acceptees qui ont repondu quelque chose.
 				 * @return Le nombre de refus ; 0 : tout est passe.
 				 */
 				uint32 ExecuterTexte(const char *texte, NkString &reponse, bool toutOuRien = false, uint32 *outFaites = nullptr);
@@ -180,7 +180,7 @@ namespace nkentseu {
 				/**
 				 * @brief Dit si les commandes qui suivent sont celles de l'assistant (elles appartiennent au chantier)
 				 * ou celles de l'utilisateur. Sans chantier ouvert, rien.
-				 * @param oui true : la main est a l'assistant ; false : a l'utilisateur.
+				 * @param yes true : la main est a l'assistant ; false : a l'utilisateur.
 				 */
 				void ChantierAgit(bool oui) {
 					mAgit = oui && mChantier != 0;
@@ -231,8 +231,8 @@ namespace nkentseu {
 				void Ecrire(NkString &out, bool positions = true) const;
 				/**
 				 * @brief Remplace le document (annulable). Au premier refus, rien ne change.
-				 * @param texte Le document, en commandes (le format .nktexg).
-				 * @param erreur Si non nul, recoit les refus quand la lecture echoue.
+				 * @param text Le document, en commandes (le format .nktexg).
+				 * @param error Si non nul, recoit les refus quand la lecture echoue.
 				 * @return true si tout le texte est passe ; false sinon, et le document n'a pas change.
 				 */
 				bool Lire(const char *texte, NkString *erreur = nullptr);
@@ -274,33 +274,33 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Le noeud vivant qui porte ce nom.
-				 * @param nom Le nom du noeud.
+				 * @param name Le nom du noeud.
 				 * @return Son identifiant, ou NK_NODE_INVALID s'il est absent.
 				 */
 				graph::NkNodeId Trouve(const char *nom) const;
 				/**
-				 * @brief Le noeud qui donne sa couleur a la MATIERE, sous ses couches : une rampe, ou (si `rampe`
+				 * @brief Le noeud qui donne sa couleur a la MATIERE, sous ses couches : une rampe, ou (si `ramp`
 				 * est faux) une couleur unie. NK_NODE_INVALID : aucun.
-				 * @param rampe Vrai : seule une rampe convient ; faux : une rampe ou un noeud uniforme.
+				 * @param ramp Vrai : seule une rampe convient ; faux : une rampe ou un noeud uniforme.
 				 * @return Le noeud trouve en remontant de la sortie, ou NK_NODE_INVALID.
 				 */
 				graph::NkNodeId NoeudCouleur(bool rampe = false) const;
 
 				/**
 				 * @brief Calcule les cartes (memoire par noeud gardee d'un appel a l'autre).
-				 * @param taille Le cote des cartes, en pixels (16 a 4096).
+				 * @param size Le cote des cartes, en pixels (16 a 4096).
 				 * @param out Recoit les cartes.
-				 * @param erreur Si non nul, recoit la raison d'un refus.
-				 * @param tout Vrai : calcule aussi les noeuds que la sortie ne lit pas.
+				 * @param error Si non nul, recoit la raison d'un refus.
+				 * @param all Vrai : calcule aussi les noeuds que la sortie ne lit pas.
 				 * @return Le resultat de NkTexCalcul::Calculer.
 				 */
 				bool Calculer(int32 taille, NkTexCartes &out, NkString *erreur = nullptr, bool tout = false);
 				/**
-				 * @brief Ecrit les quatre cartes en PNG et le document `.nktexg` dans `dossier`.
+				 * @brief Ecrit les quatre cartes en PNG et le document `.nktexg` dans `folder`.
 				 * Rien n'a change depuis le dernier export au meme endroit : les fichiers sont la, il ne refait rien.
-				 * @param dossier Le dossier ; les fichiers y portent le nom du titre (« titre_couleur.png », « titre.nktexg »).
-				 * @param taille Le cote des cartes, en pixels.
-				 * @param reponse Recoit (apres avoir ete videe) ce qui a ete ecrit, ou l'erreur.
+				 * @param folder Le dossier ; les fichiers y portent le nom du titre (« titre_couleur.png », « titre.nktexg »).
+				 * @param size Le cote des cartes, en pixels.
+				 * @param answer Recoit (apres avoir ete videe) ce qui a ete ecrit, ou l'erreur.
 				 * @return false si le calcul ou une ecriture echoue ; true sinon.
 				 */
 				bool Exporter(const char *dossier, int32 taille, NkString &reponse);
@@ -346,7 +346,7 @@ namespace nkentseu {
 				bool OuvrirPrise(graph::NkNodeId n, const char *reglage, NkString &rep);
 				bool Verbe(const NkString &verbe, Mots &m, NkString &rep, bool &change);
 				/**
-				 * @brief `seul` : un noeud (« regler fils taille=2 ») ; sinon toute la matiere.
+				 * @brief `single` : un noeud (« regler fils taille=2 ») ; sinon toute la matiere.
 				 */
 				bool Variante(Mots &m, NkString &rep, graph::NkNodeId seul = graph::NK_NODE_INVALID);
 				bool Palette(Mots &m, NkString &rep);
@@ -385,14 +385,14 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : vrai, un chantier fermé garde toutes ses étapes (autant de Ctrl+Z).
-		 * @param actif true pour garder les etapes, false pour revenir au fonctionnement normal.
+		 * @param active true pour garder les etapes, false pour revenir au fonctionnement normal.
 		 */
 		void NkTexMutationChantier(bool actif);
 
 		/**
 		 * @brief Le verbe qu'une personne ou un modele voulait dire (« supprimer » -> « retirer ») ;
 		 * nullptr : ce mot n'est pas un verbe.
-		 * @param mot Le mot a lire ; il est normalise.
+		 * @param word Le mot a lire ; il est normalise.
 		 * @return Le verbe du langage des commandes, ou nullptr.
 		 */
 		const char *NkTexVerbe(const char *mot);
@@ -413,11 +413,11 @@ namespace nkentseu {
 
 		/**
 		 * @brief Ecrit une image du graphe en PNG (couleur : encodee en sRGB si `srgb`).
-		 * `opacite` (de la meme taille) devient la transparence de l'image ; nulle ou vide : tout est plein.
+		 * `opacity` (de la meme taille) devient la transparence de l'image ; nulle ou vide : tout est plein.
 		 * @param im L'image a ecrire.
-		 * @param chemin Le chemin du fichier PNG.
+		 * @param path Le chemin du fichier PNG.
 		 * @param srgb Vrai : les canaux sont encodes en sRGB.
-		 * @param opacite Une image grise de la meme taille, ou nullptr.
+		 * @param opacity Une image grise de la meme taille, ou nullptr.
 		 * @return false si l'image ne se cree pas ou si l'ecriture echoue ; true sinon.
 		 */
 		bool NkTexEcrirePNG(const NkTexImage &im, const char *chemin, bool srgb, const NkTexImage *opacite = nullptr);
@@ -460,7 +460,7 @@ namespace nkentseu {
 		const NkTexModele &NkTexModeleAt(uint32 i);
 		/**
 		 * @brief Un modele par sa cle, ou par un de ses mots cles (« parquet » mene au bois).
-		 * @param cle La cle ou le mot ; il est normalise.
+		 * @param key La cle ou le mot ; il est normalise.
 		 * @return Le modele, ou nullptr.
 		 */
 		const NkTexModele *NkTexTrouveModele(const char *cle);
@@ -468,15 +468,15 @@ namespace nkentseu {
 		/**
 		 * @brief « COMMENT C'EST FAIT » (NkTexExemples.cpp) : les commandes qui refont un motif pret avec les seuls elements de
 		 * base. Le dernier noeud s'appelle « refait ». nullptr : pas encore ecrit pour ce motif.
-		 * @param cle La cle du motif.
+		 * @param key La cle du motif.
 		 * @return Les commandes, ou nullptr.
 		 */
 		const char *NkTexCommentCestFait(const char *cle);
 		/**
-		 * @brief Les memes commandes, avec des noms libres dans `d` (la commande « refaire nom »). `dernier` : le noeud a regarder.
+		 * @brief Les memes commandes, avec des noms libres dans `d` (la commande « refaire nom »). `last` : le noeud a regarder.
 		 * @param d Le document ou les commandes seront jouees (pour choisir des noms libres).
-		 * @param cle La cle du motif.
-		 * @param dernier Recoit le nom du dernier noeud (« refait » suivi du suffixe).
+		 * @param key La cle du motif.
+		 * @param last Recoit le nom du dernier noeud (« refait » suivi du suffixe).
 		 * @return Les commandes renommees ; vide si le motif n'a pas de recette.
 		 */
 		NkString NkTexRefaireTexte(const NkTexDocument &d, const char *cle, NkString &dernier);

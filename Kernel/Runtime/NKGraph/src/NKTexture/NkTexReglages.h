@@ -50,7 +50,7 @@ namespace nkentseu {
 		const char *NkTexUnite(const NkTexReglage &r);
 		/**
 		 * @brief Une cle telle qu'on la LIT (« echelle_x » : « échelle x »), accents compris.
-		 * @param cle La cle du reglage.
+		 * @param key La cle du reglage.
 		 * @return Le texte a afficher.
 		 * @ingroup NKTexture
 		 */
@@ -89,7 +89,7 @@ namespace nkentseu {
 		 * @brief Tient une valeur dans les bornes du reglage, et l'arrondit.
 		 * @param r Le reglage.
 		 * @param v La valeur.
-		 * @param pas L'arrondi (0 : sans arrondi).
+		 * @param step L'arrondi (0 : sans arrondi).
 		 * @return La valeur bornee et arrondie.
 		 * @ingroup NKTexture
 		 */
@@ -112,7 +112,7 @@ namespace nkentseu {
 		float32 NkTexImageNoeud();
 		/**
 		 * @brief Choisit le cote de la vignette des noeuds, pour tout le programme.
-		 * @param cote Le cote, en unites du graphe (une des valeurs de NK_TEX_NOEUD_IMAGES).
+		 * @param side Le cote, en unites du graphe (une des valeurs de NK_TEX_NOEUD_IMAGES).
 		 * @ingroup NKTexture
 		 */
 		void NkTexPoserImageNoeud(float32 cote);
@@ -121,8 +121,8 @@ namespace nkentseu {
 		/**
 		 * @brief La hauteur du bloc d'un noeud : sa vignette, et ses reglages.
 		 * @param n La nature du noeud.
-		 * @param montres Faux : la vignette seule.
-		 * @param tous Vrai : tous les reglages visibles ; faux : les principaux.
+		 * @param shown Faux : la vignette seule.
+		 * @param all Vrai : tous les reglages visibles ; faux : les principaux.
 		 * @return La hauteur, en unites du graphe.
 		 * @ingroup NKTexture
 		 */
@@ -161,9 +161,9 @@ namespace nkentseu {
 		/**
 		 * @brief La plage proposee a l'ouverture d'une prise : un gris moyen garde a peu pres la valeur d'avant.
 		 * @param r Le reglage.
-		 * @param valeur Sa valeur actuelle.
-		 * @param noir Recoit la valeur du noir.
-		 * @param blanc Recoit la valeur du blanc.
+		 * @param value Sa valeur actuelle.
+		 * @param black Recoit la valeur du noir.
+		 * @param white Recoit la valeur du blanc.
 		 * @ingroup NKTexture
 		 */
 		void NkTexPlageImage(const NkTexReglage &r, float32 valeur, float32 &noir, float32 &blanc);
@@ -186,7 +186,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : une image branchee sur un reglage n'est pas lue.
-		 * @param actif Vrai pour casser volontairement, faux pour le comportement normal.
+		 * @param active Vrai pour casser volontairement, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationPrises(bool actif);

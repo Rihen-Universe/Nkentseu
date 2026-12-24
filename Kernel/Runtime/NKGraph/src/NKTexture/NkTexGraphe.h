@@ -146,19 +146,19 @@ namespace nkentseu {
 
 				/**
 				 * @brief Le rang d'une entree, par son nom.
-				 * @param nom Le nom de l'entree.
+				 * @param name Le nom de l'entree.
 				 * @return Son rang dans `entrees`, ou -1 si le type n'a pas cette entree.
 				 */
 				int32 TrouveEntree(const char *nom) const;
 				/**
 				 * @brief Le rang d'une sortie, par son nom.
-				 * @param nom Le nom de la sortie.
+				 * @param name Le nom de la sortie.
 				 * @return Son rang dans `sorties`, ou -1 si le type n'a pas cette sortie.
 				 */
 				int32 TrouveSortie(const char *nom) const;
 				/**
 				 * @brief Le rang d'un reglage, par son nom.
-				 * @param nom Le nom du reglage.
+				 * @param name Le nom du reglage.
 				 * @return Son rang dans `reglages`, ou -1 si le type n'a pas ce reglage.
 				 */
 				int32 TrouveReglage(const char *nom) const;
@@ -177,7 +177,7 @@ namespace nkentseu {
 		const NkTexNature &NkTexNatureAt(uint32 i);
 		/**
 		 * @brief Par cle exacte, puis par synonyme ; accents et majuscules ignores. nullptr sinon.
-		 * @param cle La cle ou un synonyme du type (« bruit », « noise »).
+		 * @param key La cle ou un synonyme du type (« bruit », « noise »).
 		 * @return Le type trouve, ou nullptr.
 		 */
 		const NkTexNature *NkTexTrouveNature(const char *cle);
@@ -267,7 +267,7 @@ namespace nkentseu {
 		 * @param in La couleur lineaire de depart.
 		 * @param rotation La rotation de teinte, en degres.
 		 * @param saturation Le facteur de saturation (1 : inchangee).
-		 * @param lumiere Le facteur de lumiere (1 : inchangee).
+		 * @param light Le facteur de lumiere (1 : inchangee).
 		 * @param out Recoit la couleur lineaire (trois valeurs).
 		 */
 		void NkTexTeinter(const float32 in[3], float32 rotation, float32 saturation, float32 lumiere, float32 *out);
@@ -290,7 +290,7 @@ namespace nkentseu {
 		 * @brief Lit une rampe « 0 #101010 ; 0.5 #804020 ; 1 #ffffff » : des positions de 0 a 1, croissantes, et leurs couleurs.
 		 * @param s Le texte de la rampe.
 		 * @param out Recoit les arrets ; videe avant d'etre remplie.
-		 * @param erreur Si non nul, recoit la raison d'un refus.
+		 * @param error Si non nul, recoit la raison d'un refus.
 		 * @return true si la rampe a de 1 a 32 arrets bien ordonnes ; false sinon.
 		 */
 		bool NkTexLireRampe(const char *s, NkVector<NkTexArret> &out, NkString *erreur = nullptr);
@@ -313,13 +313,13 @@ namespace nkentseu {
 				float32 instant = 0.f;
 
 				/**
-				 * @brief Calcule tout le graphe en `taille` x `taille` (16 a 4096). `tout` : aussi les
+				 * @brief Calcule tout le graphe en `size` x `size` (16 a 4096). `all` : aussi les
 				 * noeuds que la sortie ne lit pas (les vignettes du canevas).
 				 * @param g Le graphe de la matiere.
-				 * @param taille Le cote des cartes, en pixels (16 a 4096).
+				 * @param size Le cote des cartes, en pixels (16 a 4096).
 				 * @param out Recoit les cartes de la matiere.
-				 * @param erreur Si non nul, recoit la raison d'un refus.
-				 * @param tout Vrai : calcule aussi les noeuds que la sortie ne lit pas.
+				 * @param error Si non nul, recoit la raison d'un refus.
+				 * @param all Vrai : calcule aussi les noeuds que la sortie ne lit pas.
 				 * @return false si la taille est hors bornes, si le graphe a un cycle, un type inconnu, une entree sans image,
 				 *         ou s'il n'a pas de noeud sortie ; true sinon.
 				 */
@@ -328,7 +328,7 @@ namespace nkentseu {
 				/**
 				 * @brief L'image d'un noeud a la derniere evaluation (nullptr : pas calculee).
 				 * @param n Le noeud.
-				 * @param sortie Le rang de sa sortie.
+				 * @param output Le rang de sa sortie.
 				 * @return L'image gardee en memoire, ou nullptr.
 				 */
 				const NkTexImage *ImageDe(graph::NkNodeId n, uint32 sortie = 0) const;
@@ -375,37 +375,37 @@ namespace nkentseu {
 
 		// ── VOIR SANS CARTE GRAPHIQUE (NkTexApercu.cpp) ──────────────────────────
 		/**
-		 * @brief La matiere sur une boule eclairee, `repeter` tuiles sur un demi-tour : le brillant et le
+		 * @brief La matiere sur une boule eclairee, `repeat` tuiles sur un demi-tour : le brillant et le
 		 * relief ne se lisent pas sur une carte a plat. Couleur lineaire.
 		 * @param c Les cartes de la matiere ; couleur, normale et orm doivent etre valides.
-		 * @param taille Le cote de l'image, en pixels (16 a 4096).
-		 * @param repeter Le nombre de tuiles sur un demi-tour.
+		 * @param size Le cote de l'image, en pixels (16 a 4096).
+		 * @param repeat Le nombre de tuiles sur un demi-tour.
 		 * @param out Recoit l'image, en couleur lineaire.
 		 * @return false si une carte manque ou si la taille est hors bornes ; true sinon.
 		 */
 		bool NkTexBoule(const NkTexCartes &c, int32 taille, float32 repeter, NkTexImage &out);
 		/**
-		 * @brief La matiere posee a plat, `fois` x `fois` tuiles, sous la meme lumiere que la boule ; trouee, elle laisse voir un fond clair.
+		 * @brief La matiere posee a plat, `times` x `times` tuiles, sous la meme lumiere que la boule ; trouee, elle laisse voir un fond clair.
 		 * @param c Les cartes de la matiere ; couleur, normale et orm doivent etre valides.
-		 * @param taille Le cote de l'image, en pixels (16 a 4096).
-		 * @param fois Le nombre de tuiles sur chaque cote.
+		 * @param size Le cote de l'image, en pixels (16 a 4096).
+		 * @param times Le nombre de tuiles sur chaque cote.
 		 * @param out Recoit l'image, en couleur lineaire.
 		 * @return false si une carte manque ou si la taille est hors bornes ; true sinon.
 		 */
 		bool NkTexPlat(const NkTexCartes &c, int32 taille, float32 fois, NkTexImage &out);
 		/**
-		 * @brief La tuile repetee `fois` x `fois` : une couture ou une tache qui revient s'y voit.
+		 * @brief La tuile repetee `times` x `times` : une couture ou une tache qui revient s'y voit.
 		 * @param im La tuile.
-		 * @param taille Le cote de l'image, en pixels (16 au moins).
-		 * @param fois Le nombre de tuiles sur chaque cote (1 au moins).
+		 * @param size Le cote de l'image, en pixels (16 au moins).
+		 * @param times Le nombre de tuiles sur chaque cote (1 au moins).
 		 * @param out Recoit l'image, avec les canaux de la tuile.
-		 * @return false si la tuile est invalide, `fois` < 1 ou `taille` < 16 ; true sinon.
+		 * @return false si la tuile est invalide, `times` < 1 ou `size` < 16 ; true sinon.
 		 */
 		bool NkTexRepete(const NkTexImage &im, int32 taille, int32 fois, NkTexImage &out);
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : vrai, les bruits ne se replient plus au bord.
-		 * @param actif true pour casser le repli, false pour revenir au fonctionnement normal.
+		 * @param active true pour casser le repli, false pour revenir au fonctionnement normal.
 		 */
 		void NkTexMutationNonPeriodique(bool actif);
 

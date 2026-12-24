@@ -61,7 +61,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Le modele de la bibliotheque dont les mots sont dans la phrase (nullptr : aucun).
-		 * @param phrase La demande, en texte libre ; elle est normalisee avant la recherche. Apres « sur »,
+		 * @param sentence La demande, en texte libre ; elle est normalisee avant la recherche. Apres « sur »,
 		 *        la matiere du dessous l'emporte (« de la peinture sur un beton » donne le beton).
 		 * @return Le modele qui compte le plus de mots cles dans la phrase (a egalite, celui nomme le premier),
 		 *         ou nullptr si aucun ne s'y lit.
@@ -69,19 +69,19 @@ namespace nkentseu {
 		const NkTexModele *NkTexModeleProche(const char *phrase);
 		/**
 		 * @brief Le mot dit-il quelque chose a notre lexique (couleur, matiere, adjectif, geste) ou a personne ?
-		 * @param mot Le mot a juger, deja normalise.
-		 * @param phrase La phrase d'ou vient le mot, ou nullptr ; donnee, un mot cle compose qui contient `mot`
+		 * @param word Le mot a juger, deja normalise.
+		 * @param sentence La phrase d'ou vient le mot, ou nullptr ; donnee, un mot cle compose qui contient `word`
 		 *        et se lit dans la phrase (voir NkTexIACompose) le rend connu.
 		 * @return true si un mot vide, une couleur, un modele, un motif, une demande impossible, un element, un
 		 *         verbe ou une entree du lexique le reconnait.
 		 */
 		bool NkTexIAMotConnu(const char *mot, const char *phrase = nullptr);
 		/**
-		 * @brief Le modele dont un mot cle a plusieurs mots (« ciel_etoile ») se lit dans la phrase ; avec `mot`, un mot cle qui
+		 * @brief Le modele dont un mot cle a plusieurs mots (« ciel_etoile ») se lit dans la phrase ; avec `word`, un mot cle qui
 		 * le contient. Sert quand aucun mot seul ne suffit : « ciel » et « nuit » sont d'abord des bleus.
-		 * @param phrase La demande, normalisee avant la recherche ; « ciel etoilee » et « ciels etoiles » se lisent aussi.
-		 * @param mot nullptr pour tout mot cle compose ; sinon, seuls comptent les mots cles dont une partie
-		 *        de plus de deux lettres est le debut de `mot` (« etoile » pour « etoilee »).
+		 * @param sentence La demande, normalisee avant la recherche ; « ciel etoilee » et « ciels etoiles » se lisent aussi.
+		 * @param word nullptr pour tout mot cle compose ; sinon, seuls comptent les mots cles dont une partie
+		 *        de plus de deux lettres est le debut de `word` (« etoile » pour « etoilee »).
 		 * @return Le premier modele de la bibliotheque qui convient, ou nullptr.
 		 */
 		const NkTexModele *NkTexIACompose(const char *phrase, const char *mot = nullptr);
@@ -91,10 +91,10 @@ namespace nkentseu {
 		 * code, commentaires et phrases retires ; un verbe oublie (« a -> b », « bruit t
 		 * echelle_x=4 ») est remis. Les phrases vont dans `prose`. Rend le nombre de lignes.
 		 * @param doc Le document de travail : un mot de tete qui y nomme un noeud recoit le verbe « regler ».
-		 * @param reponse Le texte brut du modele (nullptr vaut une reponse vide).
-		 * @param lignes Les commandes retenues ; videe avant d'etre remplie.
+		 * @param answer Le texte brut du modele (nullptr vaut une reponse vide).
+		 * @param lines Les commandes retenues ; videe avant d'etre remplie.
 		 * @param prose Recoit, a la suite de ce qu'elle contient deja, les phrases qui ne sont pas des commandes.
-		 * @return Le nombre de commandes dans `lignes`.
+		 * @return Le nombre de commandes dans `lines`.
 		 */
 		uint32 NkTexIALire(const NkTexDocument &doc, const char *reponse, NkVector<NkString> &lignes, NkString &prose);
 
@@ -102,59 +102,59 @@ namespace nkentseu {
 		 * @brief Le document DECRIT (et non ecrit en commandes) : un noeud par ligne, ses reglages, ce qui
 		 * l'alimente ; une couche tient en une ligne. Un petit modele a qui l'on montre des
 		 * commandes les recopie (mesure du 15/12) ; a qui l'on decrit un graphe, il repond.
-		 * Avec une `demande`, un grand graphe se resume : seuls les noeuds qu'elle nomme gardent leurs
+		 * Avec une `request`, un grand graphe se resume : seuls les noeuds qu'elle nomme gardent leurs
 		 * reglages (seize noeuds detailles noient un petit modele : il les recopie un par un).
-		 * `compte` : les autres noeuds sont comptes, sans leurs noms.
+		 * `count` : les autres noeuds sont comptes, sans leurs noms.
 		 * @param doc Le document a decrire.
 		 * @param out Recoit la description, ajoutee a la suite de son contenu.
-		 * @param demande La demande de l'utilisateur, ou nullptr pour tout detailler ; le resume ne joue
+		 * @param request La demande de l'utilisateur, ou nullptr pour tout detailler ; le resume ne joue
 		 *        qu'au-dela de huit noeuds vivants.
-		 * @param compte Vrai : les noeuds non detailles sont seulement comptes ; faux : ils sont nommes.
+		 * @param count Vrai : les noeuds non detailles sont seulement comptes ; faux : ils sont nommes.
 		 */
 		void NkTexIADecrire(const NkTexDocument &doc, NkString &out, const char *demande = nullptr, bool compte = false);
 
 		/**
 		 * @brief Les PROPOSITIONS : pour chaque mot connu de la demande, une commande toute faite.
-		 * `creer` : la demande cree une matiere, et `doc` est le modele de depart. `approche` : une couleur n'est
+		 * `create` : la demande cree une matiere, et `doc` est le modele de depart. `approach` : une couleur n'est
 		 * connue qu'a moitie (« vert amande »), celle d'un modele de langage peut etre plus juste.
-		 * @param doc Le document modifie, ou le modele de depart quand `creer` est vrai.
-		 * @param demande La demande de l'utilisateur, relue par NkTexIALirePhrase.
+		 * @param doc Le document modifie, ou le modele de depart quand `create` est vrai.
+		 * @param request La demande de l'utilisateur, relue par NkTexIALirePhrase.
 		 * @param out Les commandes proposees ; videe avant d'etre remplie.
-		 * @param creer Vrai si la demande cree une matiere (le modele de base se cherche dans la demande,
+		 * @param create Vrai si la demande cree une matiere (le modele de base se cherche dans la demande,
 		 *        et non dans le titre du document).
-		 * @param approche Si non nul, mis a vrai quand une couleur n'est connue qu'a moitie, faux sinon.
+		 * @param approach Si non nul, mis a vrai quand une couleur n'est connue qu'a moitie, faux sinon.
 		 */
 		void NkTexIAConseils(const NkTexDocument &doc, const char *demande, NkVector<NkString> &out, bool creer = false, bool *approche = nullptr);
 
 		// ── LES MOTS (NkTexIAMots.cpp) ───────────────────────────────────────────
 		/**
 		 * @brief La phrase normalisee, fautes d'une lettre corrigees, anglais traduit : « une moquete » -> « une moquette ».
-		 * @param phrase La phrase brute de l'utilisateur.
+		 * @param sentence La phrase brute de l'utilisateur.
 		 * @return La phrase relue, prete pour les autres fonctions de lecture.
 		 */
 		NkString NkTexIALirePhrase(const char *phrase);
 		/**
 		 * @brief Un mot qui ne dit rien de l'image (« fais », « une », « truc »).
-		 * @param mot Le mot normalise.
+		 * @param word Le mot normalise.
 		 * @return true si le mot a moins de trois lettres, est dans la liste des mots vides, ou n'est fait que de chiffres.
 		 */
 		bool NkTexIAMotVide(const char *mot);
 		/**
 		 * @brief Les mots de la demande que ni la bibliotheque, ni les couleurs, ni le lexique ne connaissent.
-		 * @param phrase La demande brute ; elle est relue par NkTexIALirePhrase.
+		 * @param sentence La demande brute ; elle est relue par NkTexIALirePhrase.
 		 * @param out Les mots inconnus ; videe avant d'etre remplie.
 		 */
 		void NkTexIAInconnus(const char *phrase, NkVector<NkString> &out);
 		/**
-		 * @brief La demande veut une odeur, un son, un gout : `quoi` le dit en une phrase.
-		 * @param phrase La demande brute ; elle est normalisee ici.
-		 * @param quoi Recoit la phrase d'explication quand la demande est impossible ; intact sinon.
+		 * @brief La demande veut une odeur, un son, un gout : `what` le dit en une phrase.
+		 * @param sentence La demande brute ; elle est normalisee ici.
+		 * @param what Recoit la phrase d'explication quand la demande est impossible ; intact sinon.
 		 * @return true si la demande vise ce qu'une image fixe ne rend pas (odeur, son, gout, mouvement).
 		 */
 		bool NkTexIAImpossible(const char *phrase, NkString &quoi);
 		/**
 		 * @brief Les commandes redites en francais, pour l'utilisateur : « assombrie, couche « rouille » posee ».
-		 * @param commandes Les commandes appliquees, une par entree.
+		 * @param commands Les commandes appliquees, une par entree.
 		 * @param out Recoit le recit, ajoute a la suite de son contenu, les gestes separes par des virgules.
 		 */
 		void NkTexIARaconter(const NkVector<NkString> &commandes, NkString &out);
@@ -190,7 +190,7 @@ namespace nkentseu {
 				/**
 				 * @brief Ouvre une session : copie le document, oublie la session d'avant, et prepare le premier message.
 				 * @param doc Le document de l'utilisateur ; il est copie (son historique compris) et ne bouge pas.
-				 * @param demande La demande de l'utilisateur, en texte libre (nullptr vaut une demande vide).
+				 * @param request La demande de l'utilisateur, en texte libre (nullptr vaut une demande vide).
 				 * @param mode CREER, MODIFIER, ou AUTO : creer si la phrase le dit (« cree », « genere »...) ou si le
 				 *        document est vierge, modifier sinon. Creer sur un document non vierge le videra a Poser.
 				 */
@@ -205,16 +205,16 @@ namespace nkentseu {
 				/**
 				 * @brief Lit une reponse du modele, joue ses commandes sur la copie, et prepare la relance si
 				 * des refus ou des defauts restent.
-				 * @param reponse Le texte brut rendu par le modele (nullptr vaut une reponse vide).
+				 * @param answer Le texte brut rendu par le modele (nullptr vaut une reponse vide).
 				 * @return NK_ENCORE si un nouveau message attend dans Messages ; sinon NK_FINI si au moins une
 				 *         commande est acceptee, NK_ECHEC si aucune.
 				 */
 				NkTexIAEtat Recevoir(const char *reponse);
 				/**
-				 * @brief Joue les commandes acceptees sur le document, en UN lot. `rendu` : ce qui a ete
+				 * @brief Joue les commandes acceptees sur le document, en UN lot. `render` : ce qui a ete
 				 * fait, pour l'utilisateur. Faux : rien n'a ete pose.
 				 * @param doc Le document de l'utilisateur ; « annuler » et « retablir » de tete s'y jouent hors du lot.
-				 * @param rendu Recoit (apres avoir ete vide) une ligne par commande jouee, « REFUSE » devant les refus,
+				 * @param render Recoit (apres avoir ete vide) une ligne par commande jouee, « REFUSE » devant les refus,
 				 *        puis ce qui reste a corriger.
 				 * @return true si au moins une commande a ete acceptee par le document ; false si aucune.
 				 */
@@ -320,7 +320,7 @@ namespace nkentseu {
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : vrai, les refus ne reviennent plus au modele, les propositions
 		 * oubliees ne sont plus jouees, et les fautes ne sont plus corrigees.
-		 * @param actif true pour arreter les retours, false pour revenir au fonctionnement normal.
+		 * @param active true pour arreter les retours, false pour revenir au fonctionnement normal.
 		 */
 		void NkTexMutationIASansRetour(bool actif);
 		/**

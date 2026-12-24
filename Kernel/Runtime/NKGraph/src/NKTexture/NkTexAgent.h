@@ -104,7 +104,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Une demande. La phrase entre telle quelle dans la conversation.
-				 * @param phrase La demande de l'utilisateur.
+				 * @param sentence La demande de l'utilisateur.
 				 */
 				void Demander(const char *phrase);
 				/**
@@ -128,13 +128,13 @@ namespace nkentseu {
 				void Messages(NkVector<NkTexAgentMessage> &out) const;
 				/**
 				 * @brief Donne a l'assistant la reponse du modele.
-				 * @param texte Le texte du modele.
-				 * @param appels Ses appels natifs ; vide : ils se lisent dans le texte.
+				 * @param text Le texte du modele.
+				 * @param calls Ses appels natifs ; vide : ils se lisent dans le texte.
 				 */
 				void Recevoir(const NkString &texte, const NkVector<NkTexAppel> &appels);
 				/**
 				 * @brief Le service n'a pas repondu : la demande s'arrete, ce qui est fait reste.
-				 * @param erreur Ce que le service a dit.
+				 * @param error Ce que le service a dit.
 				 */
 				void Echouer(const NkString &erreur);
 				/**
@@ -152,8 +152,8 @@ namespace nkentseu {
 				void Oublier();
 				/**
 				 * @brief Remet dans la conversation une demande d'avant, retrouvee dans une conversation rouverte.
-				 * @param phrase La demande d'alors.
-				 * @param reponse La reponse d'alors.
+				 * @param sentence La demande d'alors.
+				 * @param answer La reponse d'alors.
 				 */
 				void Reprendre(const NkString &phrase, const NkString &reponse);
 
@@ -252,7 +252,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVE des bancs : une demande ne s'arrete plus a `toursMax`.
-		 * @param actif Vrai pour casser volontairement, faux pour le comportement normal.
+		 * @param active Vrai pour casser volontairement, faux pour le comportement normal.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationSansPlafond(bool actif);

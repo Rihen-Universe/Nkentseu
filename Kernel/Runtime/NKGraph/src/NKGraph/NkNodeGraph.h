@@ -356,7 +356,7 @@ namespace nkentseu {
 				 * @param kind Son genre : Enum, Struct ou Union (Leaf est refuse).
 				 * @param members Ses membres, dans l'ordre (l'ordre fait le sens).
 				 * @param count Le nombre de membres.
-				 * @param outErreur Recoit la difference NOMMEE en cas de conflit ; peut etre nul.
+				 * @param outError Recoit la difference NOMMEE en cas de conflit ; peut etre nul.
 				 * @return Son identifiant (idempotent si la structure est identique), ou NK_TYPE_INVALID en cas de conflit.
 				 */
 				NkTypeId RegisterCompositeType(const char *name, NkTypeKind kind, const NkTypeMember *members,
@@ -398,7 +398,7 @@ namespace nkentseu {
 				/**
 				 * @brief Separe un nom qualifie en sa partie « espace » et sa partie simple (pour l'affichage).
 				 * @param n Le nom.
-				 * @param outEspace Recoit l'espace, vide si le nom n'est pas qualifie ; peut etre nul.
+				 * @param outSpace Recoit l'espace, vide si le nom n'est pas qualifie ; peut etre nul.
 				 * @param outSimple Recoit le nom simple ; peut etre nul.
 				 * @note Utilitaire de PRESENTATION : le coeur compare toujours le nom ENTIER.
 				 */
@@ -645,7 +645,7 @@ namespace nkentseu {
 				/**
 				 * @brief Pose le graphe de CONDITION d'un lien (son nom dans le document).
 				 * @param l Le lien.
-				 * @param nomGraphe Le nom du graphe ; nul ou vide retire la condition.
+				 * @param nameGraph Le nom du graphe ; nul ou vide retire la condition.
 				 * @return Faux si le lien n'existe pas.
 				 */
 				bool SetLinkSubgraph(NkLinkId l, const char *nomGraphe);
@@ -686,7 +686,7 @@ namespace nkentseu {
 				/**
 				 * @brief Vide le graphe, puis relit un texte `.nkgraph` (versions 1 a NK_NKGRAPH_VERSION).
 				 * @param text Le texte a lire.
-				 * @param outErreur Recoit, en cas de refus SEULEMENT, ce qui manque (la socket et son noeud) ; peut etre nul.
+				 * @param outError Recoit, en cas de refus SEULEMENT, ce qui manque (la socket et son noeud) ; peut etre nul.
 				 * @return Faux en cas de refus ; le graphe est alors VIDE (jamais a moitie charge).
 				 */
 				bool Deserialize(const char *text, NkString *outErreur = nullptr);

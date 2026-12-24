@@ -43,7 +43,7 @@ namespace nkentseu {
 		const char *NkTexCanal(uint32 q);
 		/**
 		 * @brief Le canal que ce mot designe (« relief » vaut « hauteur »).
-		 * @param mot Le mot, accents et majuscules ignores.
+		 * @param word Le mot, accents et majuscules ignores.
 		 * @return Le rang du canal, ou -1 si le mot n'en designe aucun.
 		 * @ingroup NKTexture
 		 */
@@ -104,9 +104,9 @@ namespace nkentseu {
 		void NkTexLirePile(const NkTexDocument &d, NkVector<NkTexCalque> &out);
 		/**
 		 * @brief Cherche un calque par son nom (accents et majuscules ignores).
-		 * @param pile Les calques lus par NkTexLirePile.
-		 * @param nom Le nom cherche.
-		 * @return Son rang dans `pile`, ou -1 s'il est absent.
+		 * @param stack Les calques lus par NkTexLirePile.
+		 * @param name Le nom cherche.
+		 * @return Son rang dans `stack`, ou -1 s'il est absent.
 		 * @ingroup NKTexture
 		 */
 		int32 NkTexTrouveCalque(const NkVector<NkTexCalque> &pile, const char *nom);
@@ -126,7 +126,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief CONTRE-EPREUVES des bancs.
-		 * @param quoi 0 : normal ; 1 : ranger un calque oublie de refaire les fils ; 2 : un masque ne suit plus ce qu'il y a dessous.
+		 * @param what 0 : normal ; 1 : ranger un calque oublie de refaire les fils ; 2 : un masque ne suit plus ce qu'il y a dessous.
 		 * @ingroup NKTexture
 		 */
 		void NkTexMutationPile(int32 quoi);

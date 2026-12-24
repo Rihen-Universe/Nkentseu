@@ -157,7 +157,7 @@ namespace nkentseu {
 			 * @brief Le hachage entier d'une case de grille : le hasard reproductible des bruits.
 			 * @param x La colonne de la case.
 			 * @param y Sa ligne.
-			 * @param graine La graine.
+			 * @param seed La graine.
 			 * @return Un entier de 32 bits.
 			 */
 			inline uint32 Hache(int32 x, int32 y, uint32 graine) {
@@ -401,12 +401,12 @@ namespace nkentseu {
 			};
 
 			/**
-			 * @brief Remplit une image `taille` x `taille` : `f(x, y, u, v, p)` est appele au centre de chaque pixel
+			 * @brief Remplit une image `size` x `size` : `f(x, y, u, v, p)` est appele au centre de chaque pixel
 			 * ((u, v) en fraction de tuile) et ecrit ses canaux dans `p`. Avec des poids poses, seuls les pixels de poids non nul
 			 * sont calcules. Les lignes se partagent entre les coeurs (Lignes).
 			 * @param o L'image a remplir ; elle est creee a la taille voulue.
-			 * @param taille Le cote, en pixels.
-			 * @param canaux Le nombre de canaux (1 ou 3).
+			 * @param size Le cote, en pixels.
+			 * @param channels Le nombre de canaux (1 ou 3).
 			 * @param f L'appel par pixel.
 			 */
 			template <typename F> void ParPixel(NkTexImage &o, int32 taille, int32 canaux, const F &f) {
@@ -466,13 +466,13 @@ namespace nkentseu {
 				ParPixel(o, e.taille, n, [&](int32 x, int32 y, float32 u, float32 v, float32 *p) { f(x, y, u, v, p, n); });
 			}
 			/**
-			 * @brief La distance (en fraction de tuile, `portee` au plus) au plus proche point blanc de l'entree `k`
-			 * (au-dessus de `seuil`), ou au plus proche point noir si `dedans`. Repliee : la tuile suivante compte.
+			 * @brief La distance (en fraction de tuile, `scope` au plus) au plus proche point blanc de l'entree `k`
+			 * (au-dessus de `threshold`), ou au plus proche point noir si `inside`. Repliee : la tuile suivante compte.
 			 * @param e Ce que voit le noeud.
 			 * @param k Le rang de l'entree.
-			 * @param seuil Le seuil du blanc.
-			 * @param dedans Vrai : la distance au plus proche point noir.
-			 * @param portee La distance la plus grande, en fraction de tuile.
+			 * @param threshold Le seuil du blanc.
+			 * @param inside Vrai : la distance au plus proche point noir.
+			 * @param scope La distance la plus grande, en fraction de tuile.
 			 * @param o Recoit l'image des distances.
 			 */
 			void Distances(const Vue &e, uint32 k, float32 seuil, bool dedans, float32 portee, NkTexImage &o);
