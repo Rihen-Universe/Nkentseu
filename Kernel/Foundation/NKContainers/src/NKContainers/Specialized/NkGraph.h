@@ -25,6 +25,12 @@
 //
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkGraph.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkGraph : graphe de sommets et d'arêtes, avec ses parcours.
+ */
+
 #pragma once
 
 #ifndef NK_CONTAINERS_SPECIALIZED_NKGRAPH_H

@@ -110,16 +110,32 @@ namespace nkentseu {
 			struct CallableBase {
 					virtual ~CallableBase() = default;
 
-					/// Invocation standard
+					/**
+					 * @brief Invocation standard
+					 * @param args Les arguments de l'appel, transmis à l'appelable.
+					 * @return Ce que rend l'appelable.
+					 */
 					virtual R Invoke(Args... args) = 0;
 
-					/// Invocation indexée — pour le binding multiple
+					/**
+					 * @brief Invocation indexée — pour le binding multiple
+					 * @param index L'indice de liaison (ignoré par les appelables de ce fichier).
+					 * @param args Les arguments de l'appel, transmis à l'appelable.
+					 * @return Ce que rend l'appelable.
+					 */
 					virtual R InvokeWithIndex(usize index, Args... args) = 0;
 
-					/// Clonage dans un allocateur donné
+					/**
+					 * @brief Clonage dans un allocateur donné
+					 * @param allocator L'allocateur où placer la copie.
+					 * @return Une copie de l'appelable, allouée dans allocator ; l'appelant la possède (à rendre par Destroy()).
+					 */
 					virtual CallableBase *Clone(memory::NkAllocator *allocator) const = 0;
 
-					/// Destruction + désallocation
+					/**
+					 * @brief Destruction + désallocation
+					 * @param allocator L'allocateur qui a alloué cet appelable (celui passé à Clone() ou à la création).
+					 */
 					virtual void Destroy(memory::NkAllocator *allocator) = 0;
 			};
 
@@ -627,22 +643,38 @@ namespace nkentseu {
 				return m_callable != nullptr;
 			}
 
-			/// Comparaison avec nullptr (syntaxe STL-like)
+			/**
+			 * @brief Comparaison avec nullptr (syntaxe STL-like)
+			 * @param fn La fonction à tester.
+			 * @return Vrai si fn est vide.
+			 */
 			friend bool operator==(const NkFunction &fn, NkNullptrT) noexcept {
 				return fn.m_callable == nullptr;
 			}
 
-			/** @brief Vrai si @p fn est vide (nullptr à gauche) */
+			/**
+			 * @brief Vrai si @p fn est vide (nullptr à gauche)
+			 * @param fn La fonction à tester.
+			 * @return Vrai si fn est vide.
+			 */
 			friend bool operator==(NkNullptrT, const NkFunction &fn) noexcept {
 				return fn.m_callable == nullptr;
 			}
 
-			/** @brief Vrai si @p fn enveloppe un callable */
+			/**
+			 * @brief Vrai si @p fn enveloppe un callable
+			 * @param fn La fonction à tester.
+			 * @return Vrai si fn enveloppe un appelable.
+			 */
 			friend bool operator!=(const NkFunction &fn, NkNullptrT) noexcept {
 				return fn.m_callable != nullptr;
 			}
 
-			/** @brief Vrai si @p fn enveloppe un callable (nullptr à gauche) */
+			/**
+			 * @brief Vrai si @p fn enveloppe un callable (nullptr à gauche)
+			 * @param fn La fonction à tester.
+			 * @return Vrai si fn enveloppe un appelable.
+			 */
 			friend bool operator!=(NkNullptrT, const NkFunction &fn) noexcept {
 				return fn.m_callable != nullptr;
 			}
@@ -695,7 +727,11 @@ namespace nkentseu {
 	// NkSwap non-membre — permet std::swap(fn1, fn2) via ADL
 	// =========================================================================
 
-	/** @brief Échange le contenu de deux NkFunction (équivaut à a.Swap(b)) */
+	/**
+	 * @brief Échange le contenu de deux NkFunction (équivaut à a.Swap(b))
+	 * @param a La première fonction ; elle reçoit le contenu de b.
+	 * @param b La seconde fonction ; elle reçoit le contenu de a.
+	 */
 	template <typename R, typename... Args> void NkSwap(NkFunction<R(Args...)> &a, NkFunction<R(Args...)> &b) noexcept {
 		a.Swap(b);
 	}

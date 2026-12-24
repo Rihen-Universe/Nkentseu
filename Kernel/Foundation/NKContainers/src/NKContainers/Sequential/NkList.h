@@ -23,6 +23,12 @@
 //     - Méthode Reverse() pour inversion in-place de la liste
 // =============================================================================
 
+/**
+ * @file NkList.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkList : liste simplement chaînée.
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_SEQUENTIAL_NKLIST_H_INCLUDED

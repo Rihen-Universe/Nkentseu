@@ -21,10 +21,14 @@ namespace nkentseu {
 	 * @note Les utilisateurs doivent spécialiser cette classe pour leurs types personnalisés.
 	 */
 	template <typename T, typename Enable = void> struct NkHash {
-			/** @brief Refusé à la compilation : NkHash doit être spécialisé pour T (static_assert) */
+			/**
+			 * @brief Refusé à la compilation : NkHash doit être spécialisé pour T (static_assert)
+			 * @param key La clé (jamais lue : ce gabarit ne compile pas sans spécialisation).
+			 * @return Rien d'utilisable : l'instanciation échoue par static_assert.
+			 */
 			constexpr usize operator()([[maybe_unused]] const T &key) const noexcept {
-				// sizeof(T) == 0 is always false for any complete type, but is
-				// T-dependent so Clang defers evaluation until instantiation.
+				// sizeof(T) == 0 est toujours faux pour un type complet, mais dépend
+				// de T : Clang n'évalue donc l'assertion qu'à l'instanciation.
 				static_assert(sizeof(T) == 0, "NkHash must be specialized for type T");
 				return 0;
 			}
@@ -117,7 +121,12 @@ namespace nkentseu {
 	 * @tparam T Type de la clé.
 	 */
 	template <typename T> struct NkEqual {
-			/** @brief Vrai si @p lhs == @p rhs */
+			/**
+			 * @brief Vrai si @p lhs == @p rhs
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs == rhs.
+			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs == rhs;
 			}
@@ -129,7 +138,12 @@ namespace nkentseu {
 	 * @tparam T Type de la clé.
 	 */
 	template <typename T> struct NkLess {
-			/** @brief Vrai si @p lhs < @p rhs */
+			/**
+			 * @brief Vrai si @p lhs < @p rhs
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs < rhs.
+			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs < rhs;
 			}
@@ -141,7 +155,12 @@ namespace nkentseu {
 	 * @tparam T Type de la clé.
 	 */
 	template <typename T> struct NkGreater {
-			/** @brief Vrai si @p lhs > @p rhs */
+			/**
+			 * @brief Vrai si @p lhs > @p rhs
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs > rhs.
+			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs > rhs;
 			}
@@ -153,7 +172,12 @@ namespace nkentseu {
 	 * @tparam T Type de la clé.
 	 */
 	template <typename T> struct NkLessEqual {
-			/** @brief Vrai si @p lhs <= @p rhs */
+			/**
+			 * @brief Vrai si @p lhs <= @p rhs
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs <= rhs.
+			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs <= rhs;
 			}
@@ -165,7 +189,12 @@ namespace nkentseu {
 	 * @tparam T Type de la clé.
 	 */
 	template <typename T> struct NkGreaterEqual {
-			/** @brief Vrai si @p lhs >= @p rhs */
+			/**
+			 * @brief Vrai si @p lhs >= @p rhs
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs >= rhs.
+			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs >= rhs;
 			}
@@ -177,7 +206,12 @@ namespace nkentseu {
 	 * @tparam T Type des opérandes.
 	 */
 	template <typename T> struct NkLogicalAnd {
-			/** @brief Vrai si @p lhs et @p rhs sont vrais (&&) */
+			/**
+			 * @brief Vrai si @p lhs et @p rhs sont vrais (&&)
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs && rhs ; pas de court-circuit : les deux opérandes sont déjà évalués à l'appel.
+			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs && rhs;
 			}
@@ -190,9 +224,10 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkLogicalOr {
 			/**
-			 * @brief Vrai si @p lhs ou @p rhs est vrai (
-			 * 
-			 * )
+			 * @brief Vrai si @p lhs ou @p rhs est vrai (||)
+			 * @param lhs L'opérande de gauche.
+			 * @param rhs L'opérande de droite.
+			 * @return lhs || rhs ; pas de court-circuit : les deux opérandes sont déjà évalués à l'appel.
 			 */
 			constexpr bool operator()(const T &lhs, const T &rhs) const noexcept {
 				return lhs || rhs;
@@ -205,7 +240,11 @@ namespace nkentseu {
 	 * @tparam T Type de l'opérande.
 	 */
 	template <typename T> struct NkLogicalNot {
-			/** @brief Négation logique de @p value (!) */
+			/**
+			 * @brief Négation logique de @p value (!)
+			 * @param value La valeur à nier.
+			 * @return !value.
+			 */
 			constexpr bool operator()(const T &value) const noexcept {
 				return !value;
 			}

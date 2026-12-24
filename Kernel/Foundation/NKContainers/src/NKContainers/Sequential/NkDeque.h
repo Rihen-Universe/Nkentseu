@@ -24,6 +24,12 @@
 //     - Gestion mémoire chunk-based avec allocation dynamique du tableau de chunks
 // =============================================================================
 
+/**
+ * @file NkDeque.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkDeque : file à double extrémité, rangée par blocs (insertion et retrait aux deux bouts).
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_SEQUENTIAL_NKDEQUE_H_INCLUDED

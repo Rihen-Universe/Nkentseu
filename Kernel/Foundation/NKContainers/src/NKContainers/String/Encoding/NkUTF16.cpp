@@ -265,7 +265,7 @@ namespace nkentseu {
 										usize &bytesWritten) {
 				// Validation des pointeurs
 				if (!src || !dst) {
-					return NkConversionResult::NK_SOURCE_ILLEGAL;
+					return NkConversionResult::NK_ConversionResult_Source_Illegal;
 				}
 
 				// Initialisation des compteurs
@@ -280,19 +280,19 @@ namespace nkentseu {
 
 					// Gestion des erreurs de décodage
 					if (units == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Encodage temporaire en UTF-8 via le module dédié
 					char buffer[4];
 					usize bytes = utf8::NkEncodeChar(codepoint, buffer);
 					if (bytes == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Vérification de l'espace destination
 					if (bytesWritten + bytes > dstLen) {
-						return NkConversionResult::NK_TARGET_EXHAUSTED;
+						return NkConversionResult::NK_ConversionResult_Target_Exhausted;
 					}
 
 					// Copie des bytes encodés
@@ -305,14 +305,14 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_SOURCE_EXHAUSTED : NkConversionResult::NK_SUCCESS;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
 			}
 
 			NkConversionResult NkToUTF32(const uint16 *src, usize srcLen, uint32 *dst, usize dstLen, usize &charsRead,
 										 usize &unitsWritten) {
 				// Validation des pointeurs
 				if (!src || !dst) {
-					return NkConversionResult::NK_SOURCE_ILLEGAL;
+					return NkConversionResult::NK_ConversionResult_Source_Illegal;
 				}
 
 				// Initialisation des compteurs
@@ -327,7 +327,7 @@ namespace nkentseu {
 
 					// Gestion des erreurs
 					if (units == 0) {
-						return NkConversionResult::NK_SOURCE_ILLEGAL;
+						return NkConversionResult::NK_ConversionResult_Source_Illegal;
 					}
 
 					// Écriture directe en UTF-32
@@ -336,7 +336,7 @@ namespace nkentseu {
 				}
 
 				// Statut final
-				return (charsRead < srcLen) ? NkConversionResult::NK_SOURCE_EXHAUSTED : NkConversionResult::NK_SUCCESS;
+				return (charsRead < srcLen) ? NkConversionResult::NK_ConversionResult_Source_Exhausted : NkConversionResult::NK_ConversionResult_Success;
 			}
 
 		} // namespace utf16
@@ -396,7 +396,7 @@ namespace nkentseu {
 				auto result = nkentseu::encoding::utf16::NkToUTF8(
 					src.data(), srcLen, nullptr, 0, charsRead, bytesWritten);
 
-				if (result != nkentseu::encoding::NkConversionResult::NK_TARGET_EXHAUSTED) {
+				if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Target_Exhausted) {
 					throw std::runtime_error("Invalid UTF-16 source");
 				}
 
@@ -406,7 +406,7 @@ namespace nkentseu {
 					src.data(), srcLen, dst.data(), bytesWritten,
 					charsRead, bytesWritten);
 
-				if (result != nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+				if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 					throw std::runtime_error("UTF-16 to UTF-8 conversion failed");
 				}
 

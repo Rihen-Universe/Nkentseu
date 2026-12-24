@@ -25,6 +25,14 @@
 //
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkFuntionV1.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Ancienne version des foncteurs (NkHash, NkEqual, NkLess…), gardée pour mémoire.
+ * @note Aucun fichier ne l'inclut : la version en service est NkFunctional.h. Son bandeau porte encore
+ *       l'ancien chemin NKCore\Functional\NkFunctional.h.
+ */
+
 #pragma once
 
 #ifndef NK_CORE_FUNCTIONAL_NKFUNCTIONAL_H

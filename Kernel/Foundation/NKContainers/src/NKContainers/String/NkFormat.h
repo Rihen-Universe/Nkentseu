@@ -18,6 +18,13 @@
 // VERSION: 4.1.0
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkFormat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Moteur de formatage de chaînes : NkFormat (accolades), NkPrintf (style printf) et l'écriture
+ *        dans un tampon fixe (NkSPrintf, NkSPrintfN).
+ */
+
 #pragma once
 
 #ifndef NK_FORMAT_NKFORMAT_H_INCLUDED
@@ -44,7 +51,9 @@
 
 namespace nkentseu {
 
-	/// Propriétés de formatage, issues du mini-langage de spécification.
+	/**
+	 * @brief Propriétés de formatage, issues du mini-langage de spécification.
+	 */
 	struct NkFormatProps {
 			char fill = ' ';	  ///< Caractère de remplissage
 			char align = '\0';	  ///< Alignement : '<' '>' '^' '='
@@ -57,19 +66,28 @@ namespace nkentseu {
 			char type = '\0';	  ///< Caractère de conversion (d, x, f, …)
 			NkStringView raw;	  ///< Spécification brute restante (extensions custom)
 
-			/** @brief Vrai si une largeur a été donnée (width >= 0) */
+			/**
+			 * @brief Vrai si une largeur a été donnée (width >= 0)
+			 * @return Vrai si width >= 0.
+			 */
 			bool HasWidth() const noexcept {
 				return width >= 0;
 			}
 
-			/** @brief Vrai si une précision a été donnée (precision >= 0) */
+			/**
+			 * @brief Vrai si une précision a été donnée (precision >= 0)
+			 * @return Vrai si precision >= 0.
+			 */
 			bool HasPrecision() const noexcept {
 				return precision >= 0;
 			}
 
-			/// Applique largeur et alignement à une chaîne déjà formatée.
-			/// @param content Chaîne à ajuster
-			/// @param numeric Vrai si la valeur est numérique (gère le zéro-padding)
+			/**
+			 * @brief Applique largeur et alignement à une chaîne déjà formatée.
+			 * @param content Chaîne à ajuster
+			 * @param numeric Vrai si la valeur est numérique (gère le zéro-padding)
+			 * @return content complété jusqu'à la largeur demandée, selon l'alignement et le caractère de remplissage ; content tel quel sans largeur.
+			 */
 			NkString ApplyWidth(const NkStringView &content, bool numeric = false) const;
 	};
 
@@ -79,16 +97,36 @@ namespace nkentseu {
 
 	// ── API publique ─────────────────────────────────────────────────┐
 
-	/// Formatage avec accolades {i:props}
+	/**
+	 * @brief Formatage avec accolades {i:props}
+	 * @param fmt Le modèle : {} prend l'argument suivant, {i} l'argument d'indice i, et :props ajoute un format ({:props}, {i:props}) ; mélanger {} et {i} est refusé.
+	 * @param args Les valeurs à insérer ; chaque type doit avoir son NkFormatter.
+	 * @return Le texte formaté.
+	 */
 	template <typename... Args> NkString NkFormat(NkStringView fmt, const Args &...args);
 
-	/// Formatage style printf (%…)
+	/**
+	 * @brief Formatage style printf (%…)
+	 * @param fmt Le modèle à la manière de printf (%d, %s, %f…).
+	 * @param args Les valeurs à insérer, dans l'ordre des spécificateurs.
+	 * @return Le texte formaté.
+	 */
 	template <typename... Args> NkString NkPrintf(NkStringView fmt, const Args &...args);
 
-	/// Ajoute le résultat d'un NkFormat dans une chaîne existante
+	/**
+	 * @brief Ajoute le résultat d'un NkFormat dans une chaîne existante
+	 * @param out La chaîne à laquelle le résultat est ajouté (son contenu est gardé).
+	 * @param fmt Le modèle à accolades, comme pour NkFormat().
+	 * @param args Les valeurs à insérer.
+	 */
 	template <typename... Args> void NkFormatTo(NkString &out, NkStringView fmt, const Args &...args);
 
-	/// Ajoute le résultat d'un NkPrintf dans une chaîne existante
+	/**
+	 * @brief Ajoute le résultat d'un NkPrintf dans une chaîne existante
+	 * @param out La chaîne à laquelle le résultat est ajouté (son contenu est gardé).
+	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
+	 * @param args Les valeurs à insérer.
+	 */
 	template <typename... Args> void NkPrintfTo(NkString &out, NkStringView fmt, const Args &...args);
 
 	// ── ECRITURE DANS UN TAMPON FIXE (remplace snprintf) ─────────────┐
@@ -99,9 +137,15 @@ namespace nkentseu {
 	// capacite retapee a la main (fausse des qu'on passe un pointeur au lieu d'un
 	// tableau) et la terminaison qui saute en cas de troncature.
 
-	/// Formate dans un TABLEAU, et rend ce tableau. La capacite est DEDUITE du
-	/// type : impossible de se tromper de taille, la terminaison est garantie.
-	/// Remplace `snprintf(buf, sizeof(buf), fmt, ...)`.
+	/**
+	 * @brief Formate dans un TABLEAU, et rend ce tableau. La capacite est DEDUITE du
+	 * type : impossible de se tromper de taille, la terminaison est garantie.
+	 * Remplace `snprintf(buf, sizeof(buf), fmt, ...)`.
+	 * @param buf Le tableau de N caractères qui reçoit le texte, tronqué à N - 1 caractères et toujours terminé par '\0'.
+	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
+	 * @param args Les valeurs à insérer.
+	 * @return buf lui-même.
+	 */
 	template <usize N, typename... Args>
 	const char *NkSPrintf(char (&buf)[N], NkStringView fmt, const Args &...args) {
 		const NkString out = NkPrintf(fmt, args...);
@@ -114,8 +158,15 @@ namespace nkentseu {
 		return buf;
 	}
 
-	/// Meme chose quand le tampon n'est pas un tableau (capacite explicite).
-	/// A n'employer que la : la version ci-dessus est plus sure.
+	/**
+	 * @brief Meme chose quand le tampon n'est pas un tableau (capacite explicite).
+	 * A n'employer que la : la version ci-dessus est plus sure.
+	 * @param buf Le tampon qui reçoit le texte, tronqué à cap - 1 caractères et terminé par '\0'.
+	 * @param cap La capacité de buf en caractères, '\0' compris ; si elle vaut 0 (ou buf est nul), rien n'est écrit.
+	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
+	 * @param args Les valeurs à insérer.
+	 * @return buf lui-même.
+	 */
 	template <typename... Args>
 	const char *NkSPrintfN(char *buf, usize cap, NkStringView fmt, const Args &...args) {
 		if (!buf || cap == 0u)

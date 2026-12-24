@@ -42,7 +42,10 @@ namespace nkentseu {
 	 * @tparam Indices Les indices portés
 	 */
 	template <usize... Indices> struct NkIndexSequence {
-			/// Retourne le nombre d'indices dans la séquence
+			/**
+			 * @brief Retourne le nombre d'indices dans la séquence
+			 * @return Le nombre d'indices de la séquence (sizeof...(Indices)).
+			 */
 			static constexpr usize size() noexcept {
 				return sizeof...(Indices);
 			}
@@ -84,7 +87,10 @@ namespace nkentseu {
 	//   NkMakeIndexSequence<5>  → NkIndexSequence<0, 1, 2, 3, 4>
 	// ---------------------------------------------------------------------
 
-	/** @brief NkIndexSequence<0, 1, ..., N-1> @tparam N Nombre d'indices */
+	/**
+	 * @brief NkIndexSequence<0, 1, ..., N-1>
+	 * @tparam N Nombre d'indices
+	 */
 	template <usize N> using NkMakeIndexSequence = typename detail::NkMakeIndexSequenceImpl<N>::Type;
 
 	// =====================================================================
@@ -206,7 +212,11 @@ namespace nkentseu {
 				return InvokeImpl(NkMakeIndexSequence<NumBound>{}, traits::NkForward<FreeArgs>(freeArgs)...);
 			}
 
-			/// Version const de l'opérateur d'invocation
+			/**
+			 * @brief Version const de l'opérateur d'invocation
+			 * @param freeArgs Les arguments libres, placés après les arguments liés.
+			 * @return Ce que rend la fonction liée, appelée avec les arguments liés puis freeArgs.
+			 */
 			template <typename... FreeArgs>
 			auto operator()(FreeArgs &&...freeArgs) const
 				-> decltype(InvokeImpl(NkMakeIndexSequence<NumBound>{}, traits::NkForward<FreeArgs>(freeArgs)...)) {
@@ -567,7 +577,11 @@ namespace nkentseu {
 				return func_(traits::NkForward<CallArgs>(args)...);
 			}
 
-			/** @brief Appel sur un objet const ; même effet que la version non const */
+			/**
+			 * @brief Appel sur un objet const ; même effet que la version non const
+			 * @param args Les arguments transmis tels quels (renvoi parfait) à la fonction enveloppée.
+			 * @return Ce que rend la fonction enveloppée.
+			 */
 			template <typename... CallArgs>
 			auto operator()(CallArgs &&...args) const -> decltype(func_(traits::NkForward<CallArgs>(args)...)) {
 				return func_(traits::NkForward<CallArgs>(args)...);

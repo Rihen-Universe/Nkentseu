@@ -477,7 +477,7 @@ namespace nkentseu {
 	 * @return NkSpan<T> avec Size() == N
 	 * @note Permet : NkSpan span(arr); sans spécifier le template parameter
 	 */
-	template <typename T, usize N> NkSpan(T (&)[N]) -> NkSpan<T>;
+	template <typename T, usize N> NkSpan(T (&arr)[N]) -> NkSpan<T>;
 
 	/**
 	 * @brief Guide de déduction : NkSpan depuis conteneur compatible
@@ -486,7 +486,7 @@ namespace nkentseu {
 	 * @return NkSpan<typename Container::ValueType>
 	 * @note Requiert que Container définisse ValueType, Data() et Size()
 	 */
-	template <typename Container> NkSpan(Container &) -> NkSpan<typename Container::ValueType>;
+	template <typename Container> NkSpan(Container &cont) -> NkSpan<typename Container::ValueType>;
 
 	// =====================================================================
 	// SECTION 7 : FONCTIONS HELPERS DE CRÉATION

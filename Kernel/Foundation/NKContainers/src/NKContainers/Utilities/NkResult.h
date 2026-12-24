@@ -224,7 +224,11 @@ namespace nkentseu {
 			// ASSIGNMENT OPERATORS
 			// ========================================
 
-			/** @brief Copie : détruit le contenu actuel puis copie la valeur ou l'erreur de @p other @param other Résultat copié */
+			/**
+			 * @brief Copie : détruit le contenu actuel puis copie la valeur ou l'erreur de @p other
+			 * @param other Résultat copié
+			 * @return *this.
+			 */
 			ThisType &operator=(const ThisType &other) {
 				if (this != &other) {
 					Destroy();
@@ -238,7 +242,11 @@ namespace nkentseu {
 				return *this;
 			}
 
-			/** @brief Déplacement : détruit le contenu actuel puis prend la valeur ou l'erreur de @p other @param other Résultat déplacé */
+			/**
+			 * @brief Déplacement : détruit le contenu actuel puis prend la valeur ou l'erreur de @p other
+			 * @param other Résultat déplacé
+			 * @return *this.
+			 */
 			ThisType &operator=(ThisType &&other) NKENTSEU_NOEXCEPT {
 				if (this != &other) {
 					Destroy();
@@ -258,6 +266,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne true si le résultat est un succès
+			 * @return Vrai si le résultat porte une valeur.
 			 */
 			bool IsOk() const NKENTSEU_NOEXCEPT {
 				return mHasValue;
@@ -265,6 +274,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne true si le résultat est une erreur
+			 * @return Vrai si le résultat porte une erreur.
 			 */
 			bool IsErr() const NKENTSEU_NOEXCEPT {
 				return !mHasValue;
@@ -283,6 +293,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Accès à la valeur lvalue (assert si erreur)
+			 * @return La valeur contenue.
 			 */
 			T &Value() & {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(mHasValue, "NkResult: Value() called on Error state");
@@ -291,6 +302,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Accès à la valeur const lvalue (assert si erreur)
+			 * @return La valeur contenue (lecture seule).
 			 */
 			const T &Value() const & {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(mHasValue, "NkResult: Value() called on Error state");
@@ -299,6 +311,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Accès à la valeur rvalue (assert si erreur)
+			 * @return La valeur contenue, déplacée hors du résultat.
 			 */
 			T &&Value() && {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(mHasValue, "NkResult: Value() called on Error state");
@@ -309,6 +322,7 @@ namespace nkentseu {
 			 * @brief Accès avec valeur par défaut (const lvalue)
 			 * @tparam U Type du fallback
 			 * @param defaultValue Valeur retournée si erreur
+			 * @return Une copie de la valeur, ou defaultValue converti en T si le résultat porte une erreur.
 			 */
 			template <typename U> T ValueOr(U &&defaultValue) const & {
 				return mHasValue ? *GetValuePtr() : static_cast<T>(traits::NkForward<U>(defaultValue));
@@ -318,6 +332,7 @@ namespace nkentseu {
 			 * @brief Accès avec valeur par défaut (rvalue)
 			 * @tparam U Type du fallback
 			 * @param defaultValue Valeur retournée si erreur
+			 * @return La valeur déplacée, ou defaultValue converti en T si le résultat porte une erreur.
 			 */
 			template <typename U> T ValueOr(U &&defaultValue) && {
 				return mHasValue ? traits::NkMove(*GetValuePtr()) : static_cast<T>(traits::NkForward<U>(defaultValue));
@@ -327,6 +342,7 @@ namespace nkentseu {
 			 * @brief Accès avec fonction de fallback (const lvalue)
 			 * @tparam F Type du callable retournant T
 			 * @param fallback Appelé si erreur, retourne T
+			 * @return Une copie de la valeur, ou ce que rend fallback() (appelée seulement en cas d'erreur).
 			 */
 			template <typename F> T ValueOrElse(F &&fallback) const & {
 				return mHasValue ? *GetValuePtr() : static_cast<T>(traits::NkForward<F>(fallback)());
@@ -336,6 +352,7 @@ namespace nkentseu {
 			 * @brief Accès avec fonction de fallback (rvalue)
 			 * @tparam F Type du callable retournant T
 			 * @param fallback Appelé si erreur, retourne T
+			 * @return La valeur déplacée, ou ce que rend fallback() (appelée seulement en cas d'erreur).
 			 */
 			template <typename F> T ValueOrElse(F &&fallback) && {
 				return mHasValue ? traits::NkMove(*GetValuePtr()) : static_cast<T>(traits::NkForward<F>(fallback)());
@@ -343,6 +360,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Opérateur -> (assert si erreur)
+			 * @return L'adresse de la valeur contenue.
 			 */
 			T *operator->() {
 				NKENTSEU_CONTAINERS_ASSERT(mHasValue);
@@ -351,6 +369,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Opérateur -> const (assert si erreur)
+			 * @return L'adresse de la valeur contenue (lecture seule).
 			 */
 			const T *operator->() const {
 				NKENTSEU_CONTAINERS_ASSERT(mHasValue);
@@ -359,6 +378,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Opérateur * lvalue (assert si erreur)
+			 * @return La valeur contenue.
 			 */
 			T &operator*() & {
 				NKENTSEU_CONTAINERS_ASSERT(mHasValue);
@@ -367,6 +387,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Opérateur * const lvalue (assert si erreur)
+			 * @return La valeur contenue (lecture seule).
 			 */
 			const T &operator*() const & {
 				NKENTSEU_CONTAINERS_ASSERT(mHasValue);
@@ -379,6 +400,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Accès à l'erreur lvalue (assert si succès)
+			 * @return L'erreur contenue.
 			 */
 			E &GetError() & {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(!mHasValue, "NkResult: GetError() called on Ok state");
@@ -387,6 +409,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Accès à l'erreur const lvalue (assert si succès)
+			 * @return L'erreur contenue (lecture seule).
 			 */
 			const E &GetError() const & {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(!mHasValue, "NkResult: GetError() called on Ok state");
@@ -395,6 +418,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Accès à l'erreur rvalue (assert si succès)
+			 * @return L'erreur contenue, déplacée hors du résultat.
 			 */
 			E &&GetError() && {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(!mHasValue, "NkResult: GetError() called on Ok state");
@@ -405,6 +429,7 @@ namespace nkentseu {
 			 * @brief Accès à l'erreur avec valeur par défaut (const lvalue)
 			 * @tparam U Type du fallback
 			 * @param defaultValue Valeur retournée si succès
+			 * @return Une copie de l'erreur, ou defaultValue converti en E si le résultat porte une valeur.
 			 */
 			template <typename U> E ErrorOr(U &&defaultValue) const & {
 				return !mHasValue ? *GetErrorPtr() : static_cast<E>(traits::NkForward<U>(defaultValue));
@@ -599,6 +624,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Unwrap : extrait la valeur, panic si erreur
+			 * @return La valeur, déplacée hors du résultat.
 			 */
 			T Unwrap() && {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(mHasValue, "NkResult::Unwrap() called on Error");
@@ -608,6 +634,7 @@ namespace nkentseu {
 			/**
 			 * @brief Expect : extrait la valeur, panic avec message si erreur
 			 * @param message Message d'erreur affiché lors du panic
+			 * @return La valeur, déplacée hors du résultat.
 			 */
 			T Expect(const nk_char *message) && {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(mHasValue, message);
@@ -616,6 +643,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief UnwrapError : extrait l'erreur, panic si succès
+			 * @return L'erreur, déplacée hors du résultat.
 			 */
 			E UnwrapError() && {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(!mHasValue, "NkResult::UnwrapError() called on Ok");
@@ -625,6 +653,7 @@ namespace nkentseu {
 			/**
 			 * @brief ExpectError : extrait l'erreur, panic avec message si succès
 			 * @param message Message d'erreur affiché lors du panic
+			 * @return L'erreur, déplacée hors du résultat.
 			 */
 			E ExpectError(const nk_char *message) && {
 				NKENTSEU_CONTAINERS_ASSERT_MSG(!mHasValue, message);
@@ -635,6 +664,7 @@ namespace nkentseu {
 			 * @brief UnwrapOr : retourne la valeur ou un fallback (const lvalue)
 			 * @tparam U Type du fallback
 			 * @param fallback Valeur retournée si erreur
+			 * @return Une copie de la valeur, ou fallback converti en T si le résultat porte une erreur.
 			 */
 			template <typename U> T UnwrapOr(U &&fallback) const & {
 				return mHasValue ? *GetValuePtr() : static_cast<T>(traits::NkForward<U>(fallback));
@@ -644,6 +674,7 @@ namespace nkentseu {
 			 * @brief UnwrapOrElse : retourne la valeur ou le résultat d'un callback (const lvalue)
 			 * @tparam F Type du callable retournant T
 			 * @param fallback Appelé si erreur, retourne T
+			 * @return Une copie de la valeur, ou ce que rend fallback() (appelée seulement en cas d'erreur).
 			 */
 			template <typename F> T UnwrapOrElse(F &&fallback) const & {
 				return mHasValue ? *GetValuePtr() : static_cast<T>(traits::NkForward<F>(fallback)());
@@ -756,7 +787,11 @@ namespace nkentseu {
 			explicit NkSimpleError(const nk_char *msg, nk_int32 c = -1) : message(msg), code(c) {
 			}
 
-			/** @brief Deux erreurs sont égales si leurs codes le sont (le message n'est pas comparé) */
+			/**
+			 * @brief Deux erreurs sont égales si leurs codes le sont (le message n'est pas comparé)
+			 * @param other L'erreur à comparer.
+			 * @return Vrai si les deux codes sont égaux.
+			 */
 			bool operator==(const NkSimpleError &other) const {
 				return code == other.code;
 			}

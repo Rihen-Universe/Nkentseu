@@ -113,8 +113,8 @@ namespace nkentseu {
 			 * @note RED = 0, BLACK = 1 : valeurs arbitraires, seule la distinction importe
 			 */
 			enum Color {
-				RED,  ///< Nœud rouge : peut avoir des enfants noirs uniquement
-				BLACK ///< Nœud noir : peut avoir des enfants de toute couleur
+				NK_Color_Red,  ///< Nœud rouge : peut avoir des enfants noirs uniquement
+				NK_Color_Black ///< Nœud noir : peut avoir des enfants de toute couleur
 			};
 
 			/**
@@ -142,7 +142,7 @@ namespace nkentseu {
 					 * @note Initialise la couleur à RED pour l'insertion standard
 					 */
 					Node(const T &value, Node *parent = nullptr)
-						: Value(value), Left(nullptr), Right(nullptr), Parent(parent), NodeColor(RED) {
+						: Value(value), Left(nullptr), Right(nullptr), Parent(parent), NodeColor(NK_Color_Red) {
 					}
 
 					/**
@@ -157,7 +157,7 @@ namespace nkentseu {
 					template <typename... Args>
 					Node(Node *parent, NkPiecewiseTag, Args &&...args)
 						: Value(traits::NkForward<Args>(args)...), Left(nullptr), Right(nullptr), Parent(parent),
-						  NodeColor(RED) {
+						  NodeColor(NK_Color_Red) {
 					}
 			};
 
@@ -482,42 +482,42 @@ namespace nkentseu {
 			 * @note Complexité O(log n) : remontée au plus jusqu'à la racine
 			 */
 			void FixInsert(Node *node) {
-				while (node->Parent && node->Parent->NodeColor == RED) {
+				while (node->Parent && node->Parent->NodeColor == NK_Color_Red) {
 					if (node->Parent == node->Parent->Parent->Left) {
 						Node *uncle = node->Parent->Parent->Right;
-						if (uncle && uncle->NodeColor == RED) {
-							node->Parent->NodeColor = BLACK;
-							uncle->NodeColor = BLACK;
-							node->Parent->Parent->NodeColor = RED;
+						if (uncle && uncle->NodeColor == NK_Color_Red) {
+							node->Parent->NodeColor = NK_Color_Black;
+							uncle->NodeColor = NK_Color_Black;
+							node->Parent->Parent->NodeColor = NK_Color_Red;
 							node = node->Parent->Parent;
 						} else {
 							if (node == node->Parent->Right) {
 								node = node->Parent;
 								RotateLeft(node);
 							}
-							node->Parent->NodeColor = BLACK;
-							node->Parent->Parent->NodeColor = RED;
+							node->Parent->NodeColor = NK_Color_Black;
+							node->Parent->Parent->NodeColor = NK_Color_Red;
 							RotateRight(node->Parent->Parent);
 						}
 					} else {
 						Node *uncle = node->Parent->Parent->Left;
-						if (uncle && uncle->NodeColor == RED) {
-							node->Parent->NodeColor = BLACK;
-							uncle->NodeColor = BLACK;
-							node->Parent->Parent->NodeColor = RED;
+						if (uncle && uncle->NodeColor == NK_Color_Red) {
+							node->Parent->NodeColor = NK_Color_Black;
+							uncle->NodeColor = NK_Color_Black;
+							node->Parent->Parent->NodeColor = NK_Color_Red;
 							node = node->Parent->Parent;
 						} else {
 							if (node == node->Parent->Left) {
 								node = node->Parent;
 								RotateRight(node);
 							}
-							node->Parent->NodeColor = BLACK;
-							node->Parent->Parent->NodeColor = RED;
+							node->Parent->NodeColor = NK_Color_Black;
+							node->Parent->Parent->NodeColor = NK_Color_Red;
 							RotateLeft(node->Parent->Parent);
 						}
 					}
 				}
-				mRoot->NodeColor = BLACK;
+				mRoot->NodeColor = NK_Color_Black;
 			}
 
 			/**
@@ -818,7 +818,7 @@ namespace nkentseu {
 			bool Insert(const T &value) {
 				if (!mRoot) {
 					mRoot = CreateNode(value);
-					mRoot->NodeColor = BLACK;
+					mRoot->NodeColor = NK_Color_Black;
 					++mSize;
 					return true;
 				}
@@ -859,7 +859,7 @@ namespace nkentseu {
 			bool Insert(T &&value) {
 				if (!mRoot) {
 					mRoot = CreateNodePiecewise(nullptr, traits::NkMove(value));
-					mRoot->NodeColor = BLACK;
+					mRoot->NodeColor = NK_Color_Black;
 					++mSize;
 					return true;
 				}
@@ -905,7 +905,7 @@ namespace nkentseu {
 				Node *newNode = CreateNodePiecewise(nullptr, traits::NkForward<Args>(args)...);
 				if (!mRoot) {
 					mRoot = newNode;
-					mRoot->NodeColor = BLACK;
+					mRoot->NodeColor = NK_Color_Black;
 					++mSize;
 					return true;
 				}

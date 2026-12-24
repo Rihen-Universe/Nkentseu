@@ -15,6 +15,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkVectorError.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Erreurs des conteneurs séquentiels : les codes NkVectorError et les classes d'exception
+ *        (hors limites, allocation, longueur).
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_ERRORS_NKVECTORERROR_H_INCLUDED
@@ -58,14 +65,14 @@ namespace nkentseu {
 		 * @see NkVectorErrorToString()
 		 */
 		enum class NkVectorError : nk_uint32 {
-			NK_SUCCESS = 0,		 ///< Opération terminée avec succès
-			NK_OUT_OF_RANGE,	 ///< Index spécifié hors des bornes valides du conteneur
-			NK_OUT_OF_MEMORY,	 ///< Échec d'allocation mémoire (heap exhaustion)
-			NK_INVALID_ARGUMENT, ///< Argument invalide ou incohérent passé à une fonction
-			NK_LENGTH_ERROR,	 ///< Erreur de longueur (ex: resize avec valeur négative)
-			NK_OVERFLOW,		 ///< Dépassement de la capacité maximale représentable
-			NK_UNDERFLOW,		 ///< Tentative d'accès avant le début du conteneur
-			NK_BAD_ALLOC		 ///< Échec d'allocation avec informations détaillées
+			NK_VectorError_Success = 0,		 ///< Opération terminée avec succès
+			NK_VectorError_Out_Of_Range,	 ///< Index spécifié hors des bornes valides du conteneur
+			NK_VectorError_Out_Of_Memory,	 ///< Échec d'allocation mémoire (heap exhaustion)
+			NK_VectorError_Invalid_Argument, ///< Argument invalide ou incohérent passé à une fonction
+			NK_VectorError_Length_Error,	 ///< Erreur de longueur (ex: resize avec valeur négative)
+			NK_VectorError_Overflow,		 ///< Dépassement de la capacité maximale représentable
+			NK_VectorError_Underflow,		 ///< Tentative d'accès avant le début du conteneur
+			NK_VectorError_Bad_Alloc		 ///< Échec d'allocation avec informations détaillées
 		};
 
 		// ====================================================================
@@ -225,7 +232,7 @@ namespace nkentseu {
 				 *       dynamiques incluant la taille valide maximale.
 				 */
 				explicit NkVectorOutOfRangeException(nk_size index, nk_size size) NKENTSEU_NOEXCEPT
-					: NkVectorException(NkVectorError::NK_OUT_OF_RANGE, "index out of range", index) {
+					: NkVectorException(NkVectorError::NK_VectorError_Out_Of_Range, "index out of range", index) {
 					(void)size;
 				}
 		};
@@ -255,7 +262,7 @@ namespace nkentseu {
 				 *       réessayer l'allocation.
 				 */
 				explicit NkVectorBadAllocException(nk_size requestedSize) NKENTSEU_NOEXCEPT
-					: NkVectorException(NkVectorError::NK_BAD_ALLOC, "memory allocation failed", requestedSize) {
+					: NkVectorException(NkVectorError::NK_VectorError_Bad_Alloc, "memory allocation failed", requestedSize) {
 				}
 		};
 
@@ -281,7 +288,7 @@ namespace nkentseu {
 				 *       contextuel décrivant l'opération et les valeurs en cause.
 				 */
 				explicit NkVectorLengthException(const nk_char *message = "length error") NKENTSEU_NOEXCEPT
-					: NkVectorException(NkVectorError::NK_LENGTH_ERROR, message) {
+					: NkVectorException(NkVectorError::NK_VectorError_Length_Error, message) {
 				}
 		};
 
@@ -436,21 +443,21 @@ namespace nkentseu {
 		NKENTSEU_CONTAINERS_API_FORCE_INLINE
 		const nk_char *NkVectorErrorToString(NkVectorError error) NKENTSEU_NOEXCEPT {
 			switch (error) {
-				case NkVectorError::NK_SUCCESS:
+				case NkVectorError::NK_VectorError_Success:
 					return "Success";
-				case NkVectorError::NK_OUT_OF_RANGE:
+				case NkVectorError::NK_VectorError_Out_Of_Range:
 					return "Out of range";
-				case NkVectorError::NK_OUT_OF_MEMORY:
+				case NkVectorError::NK_VectorError_Out_Of_Memory:
 					return "Out of memory";
-				case NkVectorError::NK_INVALID_ARGUMENT:
+				case NkVectorError::NK_VectorError_Invalid_Argument:
 					return "Invalid argument";
-				case NkVectorError::NK_LENGTH_ERROR:
+				case NkVectorError::NK_VectorError_Length_Error:
 					return "Length error";
-				case NkVectorError::NK_OVERFLOW:
+				case NkVectorError::NK_VectorError_Overflow:
 					return "Overflow";
-				case NkVectorError::NK_UNDERFLOW:
+				case NkVectorError::NK_VectorError_Underflow:
 					return "Underflow";
-				case NkVectorError::NK_BAD_ALLOC:
+				case NkVectorError::NK_VectorError_Bad_Alloc:
 					return "Bad allocation";
 				default:
 					return "Unknown error";
@@ -602,7 +609,7 @@ namespace nkentseu {
 	) {
 		const nk_char* errorDescription = NkVectorErrorToString(errorCode);
 
-		if (errorCode == NkVectorError::NK_SUCCESS) {
+		if (errorCode == NkVectorError::NK_VectorError_Success) {
 			NKENTSEU_LOG_INFO(
 				"Operation '%s' completed successfully (context: %zu)",
 				operationName,
@@ -656,14 +663,14 @@ namespace nkentseu {
 	) {
 		// Validation des arguments
 		if (newSize > vec.MaxSize()) {
-			return NkVectorError::NK_LENGTH_ERROR;
+			return NkVectorError::NK_VectorError_Length_Error;
 		}
 
 		// Tentative de redimensionnement
 		// Note : en mode sans exceptions, les erreurs internes utilisent des assertions
 		vec.Resize(newSize, defaultValue);
 
-		return NkVectorError::NK_SUCCESS;
+		return NkVectorError::NK_VectorError_Success;
 	}
 
 	// Usage :
@@ -671,7 +678,7 @@ namespace nkentseu {
 		Vector<nk_int32> vec;
 		NkVectorError result = ResizeVectorSafe(vec, 1000, 0);
 
-		if (result != NkVectorError::NK_SUCCESS) {
+		if (result != NkVectorError::NK_VectorError_Success) {
 			NKENTSEU_LOG_WARNING(
 				"Resize failed: %s",
 				NkVectorErrorToString(result)

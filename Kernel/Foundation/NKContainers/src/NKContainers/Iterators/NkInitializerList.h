@@ -171,42 +171,66 @@ namespace nkentseu {
 			// @name Itérateurs
 			// =================================================================
 
-			/** @brief Itérateur constant vers le premier élément */
+			/**
+			 * @brief Itérateur constant vers le premier élément
+			 * @return Un itérateur sur le premier élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr Iterator Begin() const noexcept {
 				return Iterator(mBegin);
 			}
 
-			/** @brief Itérateur constant vers après le dernier élément */
+			/**
+			 * @brief Itérateur constant vers après le dernier élément
+			 * @return Un itérateur juste après le dernier élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr Iterator End() const noexcept {
 				return Iterator(mEnd);
 			}
 
-			/** @brief Alias CBegin() pour compatibilité STL */
+			/**
+			 * @brief Alias CBegin() pour compatibilité STL
+			 * @return Un itérateur constant sur le premier élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr ConstIterator CBegin() const noexcept {
 				return ConstIterator(mBegin);
 			}
 
-			/** @brief Alias CEnd() pour compatibilité STL */
+			/**
+			 * @brief Alias CEnd() pour compatibilité STL
+			 * @return Un itérateur constant juste après le dernier élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr ConstIterator CEnd() const noexcept {
 				return ConstIterator(mEnd);
 			}
 
-			/** @brief Itérateur inverse vers le dernier élément */
+			/**
+			 * @brief Itérateur inverse vers le dernier élément
+			 * @return Un itérateur inverse sur le dernier élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr ReverseIterator RBegin() const noexcept {
 				return ReverseIterator(End());
 			}
 
-			/** @brief Itérateur inverse vers avant le premier élément */
+			/**
+			 * @brief Itérateur inverse vers avant le premier élément
+			 * @return Un itérateur inverse juste avant le premier élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr ReverseIterator REnd() const noexcept {
 				return ReverseIterator(Begin());
 			}
 
-			/** @brief Alias CRBegin() pour compatibilité STL */
+			/**
+			 * @brief Alias CRBegin() pour compatibilité STL
+			 * @return Le même itérateur que RBegin().
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr ConstReverseIterator CRBegin() const noexcept {
 				return RBegin();
 			}
 
-			/** @brief Alias CREnd() pour compatibilité STL */
+			/**
+			 * @brief Alias CREnd() pour compatibilité STL
+			 * @return Le même itérateur que REnd().
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr ConstReverseIterator CREnd() const noexcept {
 				return REnd();
 			}
@@ -215,32 +239,51 @@ namespace nkentseu {
 			// @name Accès aux données
 			// =================================================================
 
-			/** @brief Pointeur vers le premier élément (ou nullptr si vide) */
+			/**
+			 * @brief Pointeur vers le premier élément (ou nullptr si vide)
+			 * @return L'adresse du premier élément (nulle pour une liste vide construite par défaut).
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr const T *Data() const noexcept {
 				return mBegin;
 			}
 
-			/** @brief Nombre d'éléments dans la liste */
+			/**
+			 * @brief Nombre d'éléments dans la liste
+			 * @return Le nombre d'éléments.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr SizeType Size() const noexcept {
 				return static_cast<SizeType>(mEnd - mBegin);
 			}
 
-			/** @brief Teste si la liste est vide */
+			/**
+			 * @brief Teste si la liste est vide
+			 * @return Vrai si la liste ne contient aucun élément.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr bool Empty() const noexcept {
 				return mBegin == mEnd;
 			}
 
-			/** @brief Référence au premier élément (undefined si Empty()) */
+			/**
+			 * @brief Référence au premier élément (undefined si Empty())
+			 * @return Le premier élément (comportement indéfini si la liste est vide).
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr Reference Front() const noexcept {
 				return *mBegin;
 			}
 
-			/** @brief Référence au dernier élément (undefined si Empty()) */
+			/**
+			 * @brief Référence au dernier élément (undefined si Empty())
+			 * @return Le dernier élément (comportement indéfini si la liste est vide).
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr Reference Back() const noexcept {
 				return *(mEnd - 1);
 			}
 
-			/** @brief Accès par index (sans bounds checking) */
+			/**
+			 * @brief Accès par index (sans bounds checking)
+			 * @param index La position de l'élément, de 0 à Size() - 1 (non vérifiée).
+			 * @return L'élément à la position index.
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr Reference
 			operator[](SizeType index) const noexcept {
 				return mBegin[index];
@@ -266,7 +309,11 @@ namespace nkentseu {
 				return true;
 			}
 
-			/** @brief Non-égalité : inverse de operator== */
+			/**
+			 * @brief Non-égalité : inverse de operator==
+			 * @param other La liste à comparer.
+			 * @return Vrai si les tailles diffèrent ou si un élément diffère (inverse de operator==, qui compare élément par élément).
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr bool
 			operator!=(const NkInitializerList &other) const noexcept {
 				return !(*this == other);
@@ -276,7 +323,11 @@ namespace nkentseu {
 			// @name Assignation (pour interop avec std::initializer_list)
 			// =================================================================
 
-			/** @brief Assignation depuis une autre NkInitializerList */
+			/**
+			 * @brief Assignation depuis une autre NkInitializerList
+			 * @param other La liste dont on reprend la vue (les éléments ne sont pas copiés).
+			 * @return *this.
+			 */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkInitializerList &operator=(const NkInitializerList &other) noexcept {
 				mBegin = other.mBegin;
@@ -284,7 +335,11 @@ namespace nkentseu {
 				return *this;
 			}
 
-			/** @brief Assignation depuis std::initializer_list (non-const ref) */
+			/**
+			 * @brief Assignation depuis std::initializer_list (non-const ref)
+			 * @param init La liste d'initialisation du langage dont on reprend la vue.
+			 * @return *this.
+			 */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkInitializerList &operator=(std::initializer_list<T> init) noexcept {
 				mBegin = init.begin();
@@ -292,7 +347,11 @@ namespace nkentseu {
 				return *this;
 			}
 
-			/** @brief Assignation depuis std::initializer_list (const ref) */
+			/**
+			 * @brief Assignation depuis std::initializer_list (const ref)
+			 * @param init La liste d'initialisation du langage dont on reprend la vue.
+			 * @return *this.
+			 */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkInitializerList &operator=(const std::initializer_list<T> &init) noexcept {
 				mBegin = init.begin();
@@ -387,27 +446,43 @@ namespace nkentseu {
 		return NkInitializerListHelper<T, sizeof...(Args)>({static_cast<T>(args)...});
 	}
 
-	/** @brief Crée une NkInitializerList depuis un tableau statique */
+	/**
+	 * @brief Crée une NkInitializerList depuis un tableau statique
+	 * @param arr Le tableau C à envelopper ; il doit vivre plus longtemps que la liste rendue.
+	 * @return Une liste qui voit les N éléments de arr.
+	 */
 	template <typename T, nkentseu::nk_size N>
 	[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr NkInitializerList<T>
 	NkMakeInitializerList(const T (&arr)[N]) noexcept {
 		return NkInitializerList<T>(arr);
 	}
 
-	/** @brief Crée une NkInitializerList depuis pointeur + taille */
+	/**
+	 * @brief Crée une NkInitializerList depuis pointeur + taille
+	 * @param data L'adresse du premier élément ; la mémoire doit vivre plus longtemps que la liste rendue.
+	 * @param size Le nombre d'éléments à voir à partir de data.
+	 * @return Une liste qui voit [data, data + size).
+	 */
 	template <typename T>
 	[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr NkInitializerList<T>
 	NkMakeInitializerList(const T *data, nkentseu::nk_size size) noexcept {
 		return NkInitializerList<T>(data, size);
 	}
 
-	/** @brief Crée une NkInitializerList vide */
+	/**
+	 * @brief Crée une NkInitializerList vide
+	 * @return Une liste vide.
+	 */
 	template <typename T>
 	[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr NkInitializerList<T> NkMakeInitializerList() noexcept {
 		return NkInitializerList<T>();
 	}
 
-	/** @brief Crée une NkInitializerList depuis std::initializer_list */
+	/**
+	 * @brief Crée une NkInitializerList depuis std::initializer_list
+	 * @param init La liste d'initialisation du langage à envelopper.
+	 * @return Une liste qui voit les mêmes éléments que init.
+	 */
 	template <typename T>
 	[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr NkInitializerList<T>
 	NkMakeInitializerList(std::initializer_list<T> init) noexcept {
@@ -418,13 +493,21 @@ namespace nkentseu {
 	// Fonctions begin/end libres pour compatibilité range-based for
 	// ====================================================================
 
-	/** @brief begin() libre pour NkInitializerList */
+	/**
+	 * @brief begin() libre pour NkInitializerList
+	 * @param list La liste à parcourir.
+	 * @return L'adresse du premier élément (pour la boucle for sur intervalle).
+	 */
 	template <typename T>
 	[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr const T *begin(NkInitializerList<T> list) noexcept {
 		return list.Begin().operator->();
 	}
 
-	/** @brief end() libre pour NkInitializerList */
+	/**
+	 * @brief end() libre pour NkInitializerList
+	 * @param list La liste à parcourir.
+	 * @return L'adresse juste après le dernier élément (pour la boucle for sur intervalle).
+	 */
 	template <typename T>
 	[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr const T *end(NkInitializerList<T> list) noexcept {
 		return list.End().operator->();

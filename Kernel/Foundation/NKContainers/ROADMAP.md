@@ -124,7 +124,8 @@ Légende : ✅ Livré · 🔶 Partiel · ⏳ En cours · ❌ TODO · 🚫 Abando
 - [NkStringView.h/.cpp](src/NKContainers/String/NkStringView.h) : vue
   non-owning équivalent `std::string_view`
 - [NkBasicString.h/.cpp](src/NKContainers/String/NkBasicString.h) +
-  [NkBasicStringView.h](src/NKContainers/String/NkBasicStringView.h) :
+  [NkBasicStringView.h](hors_service/NkBasicStringView.h) (hors service depuis le 24/12/2026, voir
+  hors_service/LISEZMOI.md) :
   templates de base
 - [NkStringBuilder.h/.cpp](src/NKContainers/String/NkStringBuilder.h) :
   construction efficace de strings (équivalent std::stringstream)

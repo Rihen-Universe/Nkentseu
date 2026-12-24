@@ -9,6 +9,12 @@
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkStringHash.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Fonctions de hachage des chaînes de caractères.
+ */
+
 #pragma once
 
 #include <cstdio>

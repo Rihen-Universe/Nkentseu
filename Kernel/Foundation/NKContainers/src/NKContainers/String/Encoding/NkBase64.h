@@ -20,36 +20,59 @@ namespace nkentseu {
 
 			/**
 			 * @brief Encode data to Base64
+			 * @param data Les octets à encoder (nul est accepté : rend une chaîne vide).
+			 * @param length Le nombre d'octets de data.
+			 * @return Le texte Base64 (alphabet standard, complété par '=') ; vide si data est nul ou length vaut 0.
 			 */
 			NKENTSEU_CONTAINERS_API NkString NkEncode(const uint8 *data, usize length);
 
 			/**
 			 * @brief Decode Base64 to data
+			 * @param base64 Le texte Base64 ; le remplissage '=' et les blancs (espace, tabulation, retours à la ligne) sont ignorés.
+			 * @param out Le tampon qui reçoit les octets décodés, ou nul pour seulement compter ; aucune capacité n'est vérifiée : il doit tenir au moins base64.Size() * 3 / 4 octets.
+			 * @param outLength Reçoit le nombre d'octets décodés (obligatoire : nul fait échouer l'appel).
+			 * @return Faux si outLength est nul ou si un caractère n'appartient pas à l'alphabet ; vrai sinon.
 			 */
 			NKENTSEU_CONTAINERS_API bool NkDecode(NkStringView base64, uint8 *out, usize *outLength);
 
 			/**
 			 * @brief Decode Base64 to string
+			 * @param base64 Le texte Base64 à décoder.
+			 * @return Les octets décodés, rangés dans une chaîne ; vide si l'entrée est invalide (ou vide).
 			 */
 			NKENTSEU_CONTAINERS_API NkString NkDecodeToString(NkStringView base64);
 
 			/**
 			 * @brief Encode string to Base64
+			 * @param str Le texte dont les octets sont encodés tels quels.
+			 * @return Le texte Base64 de str (même résultat que NkEncode sur ses octets).
 			 */
 			NKENTSEU_CONTAINERS_API NkString NkEncodeString(NkStringView str);
 
 			/**
 			 * @brief URL-safe Base64 encode
+			 * @param data Les octets à encoder.
+			 * @param length Le nombre d'octets de data.
+			 * @return Le texte Base64 avec l'alphabet des adresses web ('-' et '_' au lieu de '+' et '/').
+			 * @note Déclarée mais jamais implémentée (NkBase64.cpp ne la définit pas) : un appel échoue à l'édition de liens.
 			 */
 			NKENTSEU_CONTAINERS_API NkString NkEncodeURLSafe(const uint8 *data, usize length);
 
 			/**
 			 * @brief URL-safe Base64 decode
+			 * @param base64 Le texte Base64 à alphabet des adresses web.
+			 * @param out Le tampon qui reçoit les octets décodés.
+			 * @param outLength Reçoit le nombre d'octets décodés.
+			 * @return Vrai si le décodage a réussi.
+			 * @note Déclarée mais jamais implémentée (NkBase64.cpp ne la définit pas) : un appel échoue à l'édition de liens.
 			 */
 			NKENTSEU_CONTAINERS_API bool NkDecodeURLSafe(NkStringView base64, uint8 *out, usize *outLength);
 
 			/**
 			 * @brief Check if string is valid Base64
+			 * @param base64 Le texte à examiner.
+			 * @return Vrai si base64 est un texte Base64 valide.
+			 * @note Déclarée mais jamais implémentée (NkBase64.cpp ne la définit pas) : un appel échoue à l'édition de liens.
 			 */
 			NKENTSEU_CONTAINERS_API bool NkIsValid(NkStringView base64);
 
