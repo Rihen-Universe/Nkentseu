@@ -15,7 +15,7 @@
 // interpolation sous-pel 6-tap), transformée (WHT DC + IDCT 4x4), filtre de boucle.
 // Ne PAS prétendre décoder d'images tant que ces briques ne sont pas livrées.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 
