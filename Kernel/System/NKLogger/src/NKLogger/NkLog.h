@@ -18,6 +18,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLog.h
+ * @brief Le journal par défaut : une instance unique (singleton) et son API fluide, pour journaliser sans rien créer.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLog.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKLOG_H
@@ -382,12 +390,16 @@
 			 * @brief Prévention de la duplication de l'instance singleton
 			 */
 
-			/// @brief Constructeur de copie supprimé : singleton non-copiable
-			/// @ingroup LogRules
+			/**
+			 * @brief Constructeur de copie supprimé : singleton non-copiable
+			 * @ingroup LogRules
+			 */
 			NkLog(const NkLog&) = delete;
 
-			/// @brief Opérateur d'affectation supprimé : singleton non-affectable
-			/// @ingroup LogRules
+			/**
+			 * @brief Opérateur d'affectation supprimé : singleton non-affectable
+			 * @ingroup LogRules
+			 */
 			NkLog& operator=(const NkLog&) = delete;
 
 
@@ -399,9 +411,11 @@
 			 * @brief État global du singleton (non exposé publiquement)
 			 */
 
-			/// @brief Indicateur d'initialisation explicite via Initialize()
-			/// @ingroup LogStaticMembers
-			/// @note true si Initialize() a été appelé, false sinon (defaults appliqués)
+			/**
+			 * @brief Indicateur d'initialisation explicite via Initialize()
+			 * @ingroup LogStaticMembers
+			 * @note true si Initialize() a été appelé, false sinon (defaults appliqués)
+			 */
 			static bool s_Initialized;
 
 

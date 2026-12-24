@@ -17,6 +17,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkDistributingSink.h
+ * @brief Une destination qui renvoie chaque ligne à plusieurs sous-destinations.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDistributingSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKDISTRIBUTINGSINK_H
@@ -480,16 +488,20 @@ namespace nkentseu {
 			 * @brief État interne du distributeur (non exposé publiquement)
 			 */
 
-			/// @brief Collection des sous-sinks vers lesquels distribuer les messages
-			/// @ingroup DistributingSinkMembers
-			/// @note Ownership partagé via NkSharedPtr : sinks réutilisables ailleurs
-			/// @note Modifiable via AddSink/RemoveSink/ClearSinks (thread-safe)
+			/**
+			 * @brief Collection des sous-sinks vers lesquels distribuer les messages
+			 * @ingroup DistributingSinkMembers
+			 * @note Ownership partagé via NkSharedPtr : sinks réutilisables ailleurs
+			 * @note Modifiable via AddSink/RemoveSink/ClearSinks (thread-safe)
+			 */
 			NkVector<memory::NkSharedPtr<NkISink>> m_Sinks;
 
-			/// @brief Mutex pour synchronisation thread-safe des opérations sur m_Sinks
-			/// @ingroup DistributingSinkMembers
-			/// @note mutable : permet modification dans les méthodes const (GetSinks, etc.)
-			/// @note Protège l'itération et la modification de la collection
+			/**
+			 * @brief Mutex pour synchronisation thread-safe des opérations sur m_Sinks
+			 * @ingroup DistributingSinkMembers
+			 * @note mutable : permet modification dans les méthodes const (GetSinks, etc.)
+			 * @note Protège l'itération et la modification de la collection
+			 */
 			mutable threading::NkMutex m_Mutex;
 
 	}; // class NkDistributingSink

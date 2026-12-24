@@ -17,6 +17,14 @@
 // License : Propriétaire - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkConsoleSink.h
+ * @brief La destination console : sortie standard ou d'erreur, avec des couleurs par niveau.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkConsoleSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKCONSOLESINK_H
@@ -74,10 +82,10 @@ namespace nkentseu {
 	 * @endcode
 	 */
 	enum class NkConsoleStream : uint8 {
-		/// @brief Sortie standard (stdout) : pour logs informatifs normaux
+		/** @brief Sortie standard (stdout) : pour logs informatifs normaux */
 		NK_STD_OUT = 0,
 
-		/// @brief Erreur standard (stderr) : pour logs d'erreur et diagnostics
+		/** @brief Erreur standard (stderr) : pour logs d'erreur et diagnostics */
 		NK_STD_ERR = 1
 	};
 
@@ -597,32 +605,42 @@ namespace nkentseu {
 			 * @brief État interne du sink console (non exposé publiquement)
 			 */
 
-			/// @brief Formatter pour formatage des messages avant écriture console
-			/// @ingroup ConsoleSinkMembers
-			/// @note Ownership exclusif via NkUniquePtr : libération automatique
+			/**
+			 * @brief Formatter pour formatage des messages avant écriture console
+			 * @ingroup ConsoleSinkMembers
+			 * @note Ownership exclusif via NkUniquePtr : libération automatique
+			 */
 			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
 
-			/// @brief Flux de console principal pour ce sink (stdout ou stderr)
-			/// @ingroup ConsoleSinkMembers
-			/// @note Modifiable via SetStream(), lecture via GetStream()
+			/**
+			 * @brief Flux de console principal pour ce sink (stdout ou stderr)
+			 * @ingroup ConsoleSinkMembers
+			 * @note Modifiable via SetStream(), lecture via GetStream()
+			 */
 			NkConsoleStream m_Stream;
 
-			/// @brief Indicateur d'activation des couleurs pour ce sink
-			/// @ingroup ConsoleSinkMembers
-			/// @note true = utiliser couleurs si SupportsColors(), false = toujours plain
-			/// @note Modifiable via SetColorEnabled(), lecture via IsColorEnabled()
+			/**
+			 * @brief Indicateur d'activation des couleurs pour ce sink
+			 * @ingroup ConsoleSinkMembers
+			 * @note true = utiliser couleurs si SupportsColors(), false = toujours plain
+			 * @note Modifiable via SetColorEnabled(), lecture via IsColorEnabled()
+			 */
 			bool m_UseColors;
 
-			/// @brief Indicateur de routage des erreurs vers stderr
-			/// @ingroup ConsoleSinkMembers
-			/// @note true = Error/Critical/Fatal → stderr, false = tout vers m_Stream
-			/// @note Modifiable via SetUseStderrForErrors(), lecture via IsUsingStderrForErrors()
+			/**
+			 * @brief Indicateur de routage des erreurs vers stderr
+			 * @ingroup ConsoleSinkMembers
+			 * @note true = Error/Critical/Fatal → stderr, false = tout vers m_Stream
+			 * @note Modifiable via SetUseStderrForErrors(), lecture via IsUsingStderrForErrors()
+			 */
 			bool m_UseStderrForErrors;
 
-			/// @brief Mutex pour synchronisation thread-safe des opérations
-			/// @ingroup ConsoleSinkMembers
-			/// @note mutable : permet modification dans les méthodes const (SupportsColors, etc.)
-			/// @note Protège l'accès aux membres et les écritures console concurrentes
+			/**
+			 * @brief Mutex pour synchronisation thread-safe des opérations
+			 * @ingroup ConsoleSinkMembers
+			 * @note mutable : permet modification dans les méthodes const (SupportsColors, etc.)
+			 * @note Protège l'accès aux membres et les écritures console concurrentes
+			 */
 			mutable threading::NkMutex m_Mutex;
 
 	}; // class NkConsoleSink

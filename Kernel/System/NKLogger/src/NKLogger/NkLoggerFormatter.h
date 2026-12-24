@@ -17,6 +17,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLoggerFormatter.h
+ * @brief NkLoggerFormatter : met une ligne de journal en forme selon un motif (date, niveau, nom, message...).
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerFormatter.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKLOGGERFORMATTER_H
@@ -91,67 +99,67 @@ namespace nkentseu {
 			 * Les valeurs sont arbitraires : seul le switch importe.
 			 */
 			enum class Type : uint8 {
-				/// @brief Texte littéral : copié tel quel dans la sortie
+				/** @brief Texte littéral : copié tel quel dans la sortie */
 				NK_LITERAL = 0,
 
-				/// @brief Année sur 4 chiffres : %Y → 2024
+				/** @brief Année sur 4 chiffres : %Y → 2024 */
 				NK_YEAR = 1,
 
-				/// @brief Mois sur 2 chiffres : %m → 01..12
+				/** @brief Mois sur 2 chiffres : %m → 01..12 */
 				NK_MONTH = 2,
 
-				/// @brief Jour du mois sur 2 chiffres : %d → 01..31
+				/** @brief Jour du mois sur 2 chiffres : %d → 01..31 */
 				NK_DAY = 3,
 
-				/// @brief Heure (24h) sur 2 chiffres : %H → 00..23
+				/** @brief Heure (24h) sur 2 chiffres : %H → 00..23 */
 				NK_HOUR = 4,
 
-				/// @brief Minute sur 2 chiffres : %M → 00..59
+				/** @brief Minute sur 2 chiffres : %M → 00..59 */
 				NK_MINUTE = 5,
 
-				/// @brief Seconde sur 2 chiffres : %S → 00..59
+				/** @brief Seconde sur 2 chiffres : %S → 00..59 */
 				NK_SECOND = 6,
 
-				/// @brief Millisecondes sur 3 chiffres : %e → 000..999
+				/** @brief Millisecondes sur 3 chiffres : %e → 000..999 */
 				NK_MILLIS = 7,
 
-				/// @brief Microsecondes sur 6 chiffres : %f → 000000..999999
+				/** @brief Microsecondes sur 6 chiffres : %f → 000000..999999 */
 				NK_MICROS = 8,
 
-				/// @brief Niveau de log en texte complet : %l → "info", "error"
+				/** @brief Niveau de log en texte complet : %l → "info", "error" */
 				NK_LEVEL = 9,
 
-				/// @brief Niveau de log en code court : %L → "INF", "ERR"
+				/** @brief Niveau de log en code court : %L → "INF", "ERR" */
 				NK_LEVEL_SHORT = 10,
 
-				/// @brief ID numérique du thread : %t → 12345
+				/** @brief ID numérique du thread : %t → 12345 */
 				NK_THREAD_ID = 11,
 
-				/// @brief Nom lisible du thread : %T → "MainThread"
+				/** @brief Nom lisible du thread : %T → "MainThread" */
 				NK_THREAD_NAME = 12,
 
-				/// @brief Chemin du fichier source : %s → "src/main.cpp"
+				/** @brief Chemin du fichier source : %s → "src/main.cpp" */
 				NK_SOURCE_FILE = 13,
 
-				/// @brief Numéro de ligne source : %# → 42
+				/** @brief Numéro de ligne source : %# → 42 */
 				NK_SOURCE_LINE = 14,
 
-				/// @brief Nom de la fonction émettrice : %F → "ProcessInput" (%f est pris par les microsecondes)
+				/** @brief Nom de la fonction émettrice : %F → "ProcessInput" (%f est pris par les microsecondes) */
 				NK_FUNCTION = 15,
 
-				/// @brief Contenu du message de log : %v → "Connection established"
+				/** @brief Contenu du message de log : %v → "Connection established" */
 				NK_MESSAGE = 16,
 
-				/// @brief Nom hiérarchique du logger : %n → "nkentseu.network"
+				/** @brief Nom hiérarchique du logger : %n → "nkentseu.network" */
 				NK_LOGGER_NAME = 17,
 
-				/// @brief Caractère % littéral : %% → %
+				/** @brief Caractère % littéral : %% → % */
 				NK_PERCENT = 18,
 
-				/// @brief Début de zone colorée : %^ → code ANSI vert
+				/** @brief Début de zone colorée : %^ → code ANSI vert */
 				NK_COLOR_START = 19,
 
-				/// @brief Fin de zone colorée : %$ → code ANSI reset
+				/** @brief Fin de zone colorée : %$ → code ANSI reset */
 				NK_COLOR_END = 20
 			};
 
@@ -159,11 +167,13 @@ namespace nkentseu {
 			// MEMBRES DE LA STRUCTURE
 			// -----------------------------------------------------------------
 
-			/// @brief Type du token : détermine le comportement de formatage
+			/** @brief Type du token : détermine le comportement de formatage */
 			Type type;
 
-			/// @brief Valeur associée : utilisée uniquement pour NK_LITERAL
-			/// @note Pour les autres types, la valeur est extraite du NkLogMessage
+			/**
+			 * @brief Valeur associée : utilisée uniquement pour NK_LITERAL
+			 * @note Pour les autres types, la valeur est extraite du NkLogMessage
+			 */
 			NkString value;
 
 	}; // struct NkPatternToken
@@ -340,49 +350,67 @@ namespace nkentseu {
 			 * Ils peuvent être utilisés directement ou comme base de personnalisation.
 			 */
 
-			/// @brief Pattern par défaut : équilibré entre lisibilité et informations
-			/// @ingroup FormatterPresets
-			/// @code "[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [%t] -> %v" @endcode
+			/**
+			 * @brief Pattern par défaut : équilibré entre lisibilité et informations
+			 * @ingroup FormatterPresets
+			 * @code "[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [%t] -> %v" @endcode
+			 */
 			static const char *NK_DEFAULT_PATTERN;
 
-			/// @brief Pattern minimal : uniquement le message
-			/// @ingroup FormatterPresets
-			/// @code "%v" @endcode
+			/**
+			 * @brief Pattern minimal : uniquement le message
+			 * @ingroup FormatterPresets
+			 * @code "%v" @endcode
+			 */
 			static const char *NK_SIMPLE_PATTERN;
 
-			/// @brief Pattern détaillé : toutes les métadonnées de debug
-			/// @ingroup FormatterPresets
-			/// @code "[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [thread %t] [%s:%# in %f] -> %v" @endcode
+			/**
+			 * @brief Pattern détaillé : toutes les métadonnées de debug
+			 * @ingroup FormatterPresets
+			 * @code "[%Y-%m-%d %H:%M:%S.%e] [%L] [%n] [thread %t] [%s:%# in %f] -> %v" @endcode
+			 */
 			static const char *NK_DETAILED_PATTERN;
 
-			/// @brief Pattern NKENTSEU : avec support des couleurs via %^%L%$
-			/// @ingroup FormatterPresets
-			/// @code "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] [%s:%# in %F] -> %v" @endcode
+			/**
+			 * @brief Pattern NKENTSEU : avec support des couleurs via %^%L%$
+			 * @ingroup FormatterPresets
+			 * @code "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] [%s:%# in %F] -> %v" @endcode
+			 */
 			static const char *NK_NKENTSEU_PATTERN;
 
-			/// @brief Pattern console : couleurs autour du niveau de log uniquement
-			/// @ingroup FormatterPresets
-			/// @code "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] [%t] -> %v" @endcode
+			/**
+			 * @brief Pattern console : couleurs autour du niveau de log uniquement
+			 * @ingroup FormatterPresets
+			 * @code "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] [%n] [%t] -> %v" @endcode
+			 */
 			static const char *NK_COLOR_PATTERN;
 
-			/// @brief Pattern JSON : pour ingestion dans systèmes de métriques
-			/// @ingroup FormatterPresets
-			/// @note Les champs sont échappés pour validité JSON
+			/**
+			 * @brief Pattern JSON : pour ingestion dans systèmes de métriques
+			 * @ingroup FormatterPresets
+			 * @note Les champs sont échappés pour validité JSON
+			 */
 			static const char *NK_JSON_PATTERN;
 
-			/// @brief Pattern court pour production : "12:34:56 INF Message"
-			/// @ingroup FormatterPresets
-			/// @code "%H:%M:%S %L %v" @endcode
+			/**
+			 * @brief Pattern court pour production : "12:34:56 INF Message"
+			 * @ingroup FormatterPresets
+			 * @code "%H:%M:%S %L %v" @endcode
+			 */
 			static const char *NK_SHORT_PATTERN;
 
-			/// @brief Pattern ISO 8601 : "2026-01-01T12:34:56.789Z [INF] Message"
-			/// @ingroup FormatterPresets
-			/// @code "%Y-%m-%dT%H:%M:%S.%fZ [%L] %v" @endcode
+			/**
+			 * @brief Pattern ISO 8601 : "2026-01-01T12:34:56.789Z [INF] Message"
+			 * @ingroup FormatterPresets
+			 * @code "%Y-%m-%dT%H:%M:%S.%fZ [%L] %v" @endcode
+			 */
 			static const char *NK_ISO8601_PATTERN;
 
-			/// @brief Pattern syslog : "Jan 01 12:34:56 hostname logger[12345]: Message"
-			/// @ingroup FormatterPresets
-			/// @code "%b %d %H:%M:%S %h %n[%t]: %v" @endcode
+			/**
+			 * @brief Pattern syslog : "Jan 01 12:34:56 hostname logger[12345]: Message"
+			 * @ingroup FormatterPresets
+			 * @code "%b %d %H:%M:%S %h %n[%t]: %v" @endcode
+			 */
 			static const char *NK_SYSLOG_PATTERN;
 
 			// -----------------------------------------------------------------
@@ -519,19 +547,25 @@ namespace nkentseu {
 			 * @brief État interne du formateur (non exposé publiquement)
 			 */
 
-			/// @brief Chaîne de pattern brute fournie par l'utilisateur
-			/// @ingroup FormatterMembers
-			/// @note Utilisée pour regeneration des tokens si SetPattern() appelé
+			/**
+			 * @brief Chaîne de pattern brute fournie par l'utilisateur
+			 * @ingroup FormatterMembers
+			 * @note Utilisée pour regeneration des tokens si SetPattern() appelé
+			 */
 			NkString m_Pattern;
 
-			/// @brief Tokens parsés : cache pour éviter le reparsing à chaque Format()
-			/// @ingroup FormatterMembers
-			/// @note Vecteur pré-alloué : Reserve(pattern.Size() / 2) pour performance
+			/**
+			 * @brief Tokens parsés : cache pour éviter le reparsing à chaque Format()
+			 * @ingroup FormatterMembers
+			 * @note Vecteur pré-alloué : Reserve(pattern.Size() / 2) pour performance
+			 */
 			NkVector<NkPatternToken> m_Tokens;
 
-			/// @brief Indicateur de validité du cache de tokens
-			/// @ingroup FormatterMembers
-			/// @note false après construction ou SetPattern(), true après ParsePattern()
+			/**
+			 * @brief Indicateur de validité du cache de tokens
+			 * @ingroup FormatterMembers
+			 * @note false après construction ou SetPattern(), true après ParsePattern()
+			 */
 			bool m_TokensValid;
 
 	}; // class NkLoggerFormatter

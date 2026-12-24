@@ -17,6 +17,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkSink.h
+ * @brief NkISink : l'interface de toute destination de journal (console, fichier, réseau...).
+ * @ingroup LoggerComponents
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKSINK_H
@@ -478,22 +485,28 @@ namespace nkentseu {
 			 *  - Alternative : utiliser des atomiques ou mutex internes dans les dérivées
 			 */
 
-			/// @brief Niveau minimum de log pour filtrage des messages
-			/// @ingroup SinkProtectedMembers
-			/// @note Défaut : NK_TRACE (accepte tous les niveaux)
-			/// @note Comparaison : message.level >= m_Level pour autoriser le log
+			/**
+			 * @brief Niveau minimum de log pour filtrage des messages
+			 * @ingroup SinkProtectedMembers
+			 * @note Défaut : NK_TRACE (accepte tous les niveaux)
+			 * @note Comparaison : message.level >= m_Level pour autoriser le log
+			 */
 			NkLogLevel m_Level = NkLogLevel::NK_TRACE;
 
-			/// @brief Indicateur d'activation/désactivation du sink
-			/// @ingroup SinkProtectedMembers
-			/// @note Défaut : true (sink actif)
-			/// @note Si false : Log() doit être un no-op immédiat
+			/**
+			 * @brief Indicateur d'activation/désactivation du sink
+			 * @ingroup SinkProtectedMembers
+			 * @note Défaut : true (sink actif)
+			 * @note Si false : Log() doit être un no-op immédiat
+			 */
 			bool m_Enabled = true;
 
-			/// @brief Nom identifiant ce sink pour logging et configuration
-			/// @ingroup SinkProtectedMembers
-			/// @note Défaut : chaîne vide
-			/// @note Recommandé : définir un nom explicite dans le constructeur dérivé
+			/**
+			 * @brief Nom identifiant ce sink pour logging et configuration
+			 * @ingroup SinkProtectedMembers
+			 * @note Défaut : chaîne vide
+			 * @note Recommandé : définir un nom explicite dans le constructeur dérivé
+			 */
 			NkString m_Name = NkString();
 
 	}; // class NkISink

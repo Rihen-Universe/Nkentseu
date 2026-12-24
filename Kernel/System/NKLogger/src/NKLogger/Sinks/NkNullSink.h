@@ -16,6 +16,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkNullSink.h
+ * @brief Une destination nulle : elle accepte chaque ligne et ne l'écrit nulle part.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkNullSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKNULLSINK_H

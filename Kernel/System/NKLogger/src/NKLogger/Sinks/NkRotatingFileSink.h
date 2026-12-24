@@ -17,6 +17,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkRotatingFileSink.h
+ * @brief Une destination fichier qui passe au fichier suivant quand le courant atteint une taille donnée.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichiers.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRotatingFileSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKROTATINGFILESINK_H
@@ -358,21 +366,27 @@ namespace nkentseu {
 			 * @brief État interne pour gestion de la rotation (non exposé publiquement)
 			 */
 
-			/// @brief Taille maximum en octets déclenchant la rotation
-			/// @ingroup RotatingSinkMembers
-			/// @note Modifiable via SetMaxSize(), lecture via GetMaxSize()
+			/**
+			 * @brief Taille maximum en octets déclenchant la rotation
+			 * @ingroup RotatingSinkMembers
+			 * @note Modifiable via SetMaxSize(), lecture via GetMaxSize()
+			 */
 			usize m_MaxSize;
 
-			/// @brief Nombre maximum de fichiers historiques à conserver
-			/// @ingroup RotatingSinkMembers
-			/// @note 0 = désactiver la conservation (rotation sans backup)
-			/// @note Modifiable via SetMaxFiles(), lecture via GetMaxFiles()
+			/**
+			 * @brief Nombre maximum de fichiers historiques à conserver
+			 * @ingroup RotatingSinkMembers
+			 * @note 0 = désactiver la conservation (rotation sans backup)
+			 * @note Modifiable via SetMaxFiles(), lecture via GetMaxFiles()
+			 */
 			usize m_MaxFiles;
 
-			/// @brief Estimation de la taille courante du fichier en octets
-			/// @ingroup RotatingSinkMembers
-			/// @note Mis à jour après chaque Log() via GetFileSize()
-			/// @note Peut être légèrement obsolète : utilisé pour décision de rotation uniquement
+			/**
+			 * @brief Estimation de la taille courante du fichier en octets
+			 * @ingroup RotatingSinkMembers
+			 * @note Mis à jour après chaque Log() via GetFileSize()
+			 * @note Peut être légèrement obsolète : utilisé pour décision de rotation uniquement
+			 */
 			usize m_CurrentSize;
 
 	}; // class NkRotatingFileSink

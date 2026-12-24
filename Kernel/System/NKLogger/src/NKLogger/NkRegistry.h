@@ -185,22 +185,22 @@ namespace nkentseu {
 			// VARIABLES MEMBRE PRIVÉES
 			// ---------------------------------------------------------------------
 
-			/// Map des loggers par nom
+			/** Map des loggers par nom */
 			NkVector<NkPair<NkString, memory::NkSharedPtr<NkLogger>>> m_Loggers;
 
-			/// NkLogger par défaut
+			/** NkLogger par défaut */
 			memory::NkSharedPtr<NkLogger> m_DefaultLogger;
 
-			/// Niveau de log global
+			/** Niveau de log global */
 			NkLogLevel m_GlobalLevel;
 
-			/// Pattern global
+			/** Pattern global */
 			NkString m_GlobalPattern;
 
-			/// Mutex pour la synchronisation thread-safe
+			/** Mutex pour la synchronisation thread-safe */
 			mutable threading::NkMutex m_Mutex;
 
-			/// Indicateur d'initialisation
+			/** Indicateur d'initialisation */
 			bool m_Initialized;
 	};
 

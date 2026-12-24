@@ -19,6 +19,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLogger.h
+ * @brief NkLogger : un journal nommé, avec son niveau, son motif et ses destinations (sinks).
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogger.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKLOGGER_H
@@ -547,7 +555,7 @@
 			 * @brief Log avec format string style printf et arguments variadiques
 			 * @param level Niveau de log pour ce message
 			 * @param format Chaîne de format style printf (%s, %d, %.2f, etc.)
-			 * @param ... Arguments variadiques correspondant aux spécificateurs
+			 * @param args Arguments variadiques correspondant aux spécificateurs, transmis à NkPrintf
 			 * @ingroup LoggerLogPrintf
 			 *
 			 * @note Filtrage précoce : retour immédiat si !ShouldLog(level)
@@ -578,7 +586,7 @@
 			 * @param line Numéro de ligne source (__LINE__)
 			 * @param func Nom de la fonction source (__FUNCTION__)
 			 * @param format Chaîne de format style printf
-			 * @param ... Arguments variadiques
+			 * @param args Arguments variadiques du format ; sans argument, format est pris tel quel
 			 * @ingroup LoggerLogPrintf
 			 *
 			 * @note Permet de spécifier manuellement les métadonnées de source
@@ -628,7 +636,11 @@
 				LogInternal(NkLogLevel::NK_TRACE, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
-			/** @brief Journalise au niveau DEBUG un message formaté à la printf ; voir Tracef */
+			/**
+			 * @brief Journalise au niveau DEBUG un message formaté à la printf ; voir Tracef
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Debugf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_DEBUG)) return;
@@ -636,7 +648,11 @@
 				LogInternal(NkLogLevel::NK_DEBUG, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
-			/** @brief Journalise au niveau INFO un message formaté à la printf ; voir Tracef */
+			/**
+			 * @brief Journalise au niveau INFO un message formaté à la printf ; voir Tracef
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Infof(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_INFO)) return;
@@ -644,7 +660,11 @@
 				LogInternal(NkLogLevel::NK_INFO, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
-			/** @brief Journalise au niveau WARN un message formaté à la printf ; voir Tracef */
+			/**
+			 * @brief Journalise au niveau WARN un message formaté à la printf ; voir Tracef
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Warnf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_WARN)) return;
@@ -652,7 +672,11 @@
 				LogInternal(NkLogLevel::NK_WARN, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
-			/** @brief Journalise au niveau ERROR un message formaté à la printf ; voir Tracef */
+			/**
+			 * @brief Journalise au niveau ERROR un message formaté à la printf ; voir Tracef
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Errorf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_ERROR)) return;
@@ -660,7 +684,11 @@
 				LogInternal(NkLogLevel::NK_ERROR, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
-			/** @brief Journalise au niveau CRITICAL un message formaté à la printf ; voir Tracef */
+			/**
+			 * @brief Journalise au niveau CRITICAL un message formaté à la printf ; voir Tracef
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Criticalf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_CRITICAL)) return;
@@ -668,7 +696,11 @@
 				LogInternal(NkLogLevel::NK_CRITICAL, message, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 			}
 
-			/** @brief Journalise au niveau FATAL un message formaté à la printf ; voir Tracef */
+			/**
+			 * @brief Journalise au niveau FATAL un message formaté à la printf ; voir Tracef
+			 * @param format Chaîne de format
+			 * @param args Arguments du format
+			 */
 			template<typename... Args>
 			void Fatalf(const char* format, Args&&... args) {
 				if (!ShouldLog(NkLogLevel::NK_FATAL)) return;
@@ -690,90 +722,55 @@
 			 */
 
 			/**
-			 * @brief Log avec message littéral et niveau explicite
-			 * @param level Niveau de log pour ce message
-			 * @param message Chaîne NkString contenant le message déjà formaté
+			 * @brief Écrit une ligne VIDE au niveau `level`, avec la source posée par Source().
+			 * @param level Niveau de la ligne ; rien n'est écrit si ShouldLog(level) est faux.
 			 * @ingroup LoggerLogStream
 			 *
-			 * @note Aucun formatage appliqué : le message est utilisé tel quel
-			 * @note Filtrage précoce : retour immédiat si !ShouldLog(level)
-			 * @note Source info : utilise les valeurs de Source() si configurées
-			 *
-			 * @example
-			 * @code
-			 * logger.Log(nkentseu::NkLogLevel::NK_INFO, "Application shutdown initiated");
-			 * logger.Log(nkentseu::NkLogLevel::NK_ERROR, preformattedErrorMessage);
-			 * @endcode
+			 * @note Cette surcharge ne prend AUCUN message (NkLogger.cpp passe ""). Pour un message littéral,
+			 *       `logger.Log(level, "texte")` choisit la surcharge à format (NkStringView) sans argument.
+			 *       (24/12/2026 : l'ancien texte annonçait un paramètre `message` qui n'existe pas.)
 			 */
 			void Log(NkLogLevel level);
 
 			/**
-			 * @brief Log trace avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau TRACE ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_TRACE, message)
-			 * @note Pour debugging très détaillé sans formatage
 			 */
 			void Trace();
 
 			/**
-			 * @brief Log debug avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau DEBUG ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_DEBUG, message)
-			 * @note Pour informations de débogage sans formatage
 			 */
 			void Debug();
 
 			/**
-			 * @brief Log info avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau INFO ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_INFO, message)
-			 * @note Pour messages informatifs sans formatage
 			 */
 			void Info();
 
 			/**
-			 * @brief Log warning avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau WARN ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_WARN, message)
-			 * @note Pour avertissements sans formatage
 			 */
 			void Warn();
 
 			/**
-			 * @brief Log error avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau ERROR ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_ERROR, message)
-			 * @note Pour erreurs sans formatage
 			 */
 			void Error();
 
 			/**
-			 * @brief Log critical avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau CRITICAL ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_CRITICAL, message)
-			 * @note Pour erreurs critiques sans formatage
 			 */
 			void Critical();
 
 			/**
-			 * @brief Log fatal avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau FATAL ; voir Log(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_FATAL, message)
-			 * @note Pour erreurs fatales sans formatage
 			 */
 			void Fatal();
 
@@ -791,90 +788,54 @@
 			 */
 
 			/**
-			 * @brief Log avec message littéral et niveau explicite
-			 * @param level Niveau de log pour ce message
-			 * @param message Chaîne NkString contenant le message déjà formaté
+			 * @brief Écrit une ligne VIDE au niveau `level` (même effet que Log(NkLogLevel)).
+			 * @param level Niveau de la ligne ; rien n'est écrit si ShouldLog(level) est faux.
 			 * @ingroup LoggerLogStream
 			 *
-			 * @note Aucun formatage appliqué : le message est utilisé tel quel
-			 * @note Filtrage précoce : retour immédiat si !ShouldLog(level)
-			 * @note Source info : utilise les valeurs de Source() si configurées
-			 *
-			 * @example
-			 * @code
-			 * logger.Log(nkentseu::NkLogLevel::NK_INFO, "Application shutdown initiated");
-			 * logger.Log(nkentseu::NkLogLevel::NK_ERROR, preformattedErrorMessage);
-			 * @endcode
+			 * @note Aucun message (NkLogger.cpp passe ""). (24/12/2026 : l'ancien texte annonçait un paramètre
+			 *       `message` qui n'existe pas.)
 			 */
 			void Logf(NkLogLevel level);
 
 			/**
-			 * @brief Log trace avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau TRACE ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_TRACE, message)
-			 * @note Pour debugging très détaillé sans formatage
 			 */
 			void Tracef();
 
 			/**
-			 * @brief Log debug avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau DEBUG ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_DEBUG, message)
-			 * @note Pour informations de débogage sans formatage
 			 */
 			void Debugf();
 
 			/**
-			 * @brief Log info avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau INFO ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_INFO, message)
-			 * @note Pour messages informatifs sans formatage
 			 */
 			void Infof();
 
 			/**
-			 * @brief Log warning avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau WARN ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_WARN, message)
-			 * @note Pour avertissements sans formatage
 			 */
 			void Warnf();
 
 			/**
-			 * @brief Log error avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau ERROR ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_ERROR, message)
-			 * @note Pour erreurs sans formatage
 			 */
 			void Errorf();
 
 			/**
-			 * @brief Log critical avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau CRITICAL ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_CRITICAL, message)
-			 * @note Pour erreurs critiques sans formatage
 			 */
 			void Criticalf();
 
 			/**
-			 * @brief Log fatal avec message littéral
-			 * @param message Chaîne NkString contenant le message
+			 * @brief Écrit une ligne vide au niveau FATAL ; voir Logf(NkLogLevel).
 			 * @ingroup LoggerLogStream
-			 *
-			 * @note Équivalent à Log(NkLogLevel::NK_FATAL, message)
-			 * @note Pour erreurs fatales sans formatage
 			 */
 			void Fatalf();
 
@@ -1063,19 +1024,25 @@
 			 *  - Lecture sans lock possible si immutable après construction
 			 */
 
-			/// @brief Mutex pour synchronisation thread-safe des opérations
-			/// @ingroup LoggerProtectedMembers
-			/// @note mutable : permet modification dans les méthodes const (GetName, etc.)
+			/**
+			 * @brief Mutex pour synchronisation thread-safe des opérations
+			 * @ingroup LoggerProtectedMembers
+			 * @note mutable : permet modification dans les méthodes const (GetName, etc.)
+			 */
 			mutable threading::NkMutex m_Mutex;
 
-			/// @brief Liste des sinks attachés à ce logger
-			/// @ingroup LoggerProtectedMembers
-			/// @note Ownership partagé via NkSharedPtr : sinks réutilisables
+			/**
+			 * @brief Liste des sinks attachés à ce logger
+			 * @ingroup LoggerProtectedMembers
+			 * @note Ownership partagé via NkSharedPtr : sinks réutilisables
+			 */
 			NkVector<memory::NkSharedPtr<NkISink>> m_Sinks;
 
-			/// @brief Formatter principal pour ce logger (optionnel)
-			/// @ingroup LoggerProtectedMembers
-			/// @note Propagé aux sinks via SetPattern()/SetFormatter()
+			/**
+			 * @brief Formatter principal pour ce logger (optionnel)
+			 * @ingroup LoggerProtectedMembers
+			 * @note Propagé aux sinks via SetPattern()/SetFormatter()
+			 */
 			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
 
 
@@ -1143,32 +1110,44 @@
 			 * @brief État interne du logger (non exposé publiquement)
 			 */
 
-			/// @brief Nom identifiant ce logger dans les messages
-			/// @ingroup LoggerMembers
-			/// @note Immutable après construction (sauf via SetName protégé)
+			/**
+			 * @brief Nom identifiant ce logger dans les messages
+			 * @ingroup LoggerMembers
+			 * @note Immutable après construction (sauf via SetName protégé)
+			 */
 			NkString m_Name;
 
-			/// @brief Niveau minimum de log pour filtrage des messages
-			/// @ingroup LoggerMembers
-			/// @note Défaut : NK_INFO, modifiable via SetLevel()
+			/**
+			 * @brief Niveau minimum de log pour filtrage des messages
+			 * @ingroup LoggerMembers
+			 * @note Défaut : NK_INFO, modifiable via SetLevel()
+			 */
 			NkLogLevel m_Level;
 
-			/// @brief Indicateur d'activation/désactivation du logger
-			/// @ingroup LoggerMembers
-			/// @note Défaut : true, modifiable via SetEnabled()
+			/**
+			 * @brief Indicateur d'activation/désactivation du logger
+			 * @ingroup LoggerMembers
+			 * @note Défaut : true, modifiable via SetEnabled()
+			 */
 			bool m_Enabled;
 
-			/// @brief Métadonnées de source temporaires pour le prochain log
-			/// @ingroup LoggerMembers
-			/// @note Remplies via Source(), consommées dans LogInternal(), puis réinitialisées
+			/**
+			 * @brief Métadonnées de source temporaires pour le prochain log
+			 * @ingroup LoggerMembers
+			 * @note Remplies via Source(), consommées dans LogInternal(), puis réinitialisées
+			 */
 			NkString m_SourceFile;
 
-			/// @brief Numéro de ligne source temporaire
-			/// @ingroup LoggerMembers
+			/**
+			 * @brief Numéro de ligne source temporaire
+			 * @ingroup LoggerMembers
+			 */
 			NkString m_FunctionName;
 
-			/// @brief Nom de fonction source temporaire
-			/// @ingroup LoggerMembers
+			/**
+			 * @brief Nom de fonction source temporaire
+			 * @ingroup LoggerMembers
+			 */
 			uint32 m_SourceLine;
 
 

@@ -15,6 +15,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLogMessage.h
+ * @brief NkLogMessage : tout ce que porte une ligne de journal (niveau, texte, instant, fil, source, nom du journal).
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogMessage.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_LOGGER_NKLOGMESSAGE_H
@@ -86,8 +94,10 @@ namespace nkentseu {
 			 * @brief Informations de timestamp pour ordonnancement et affichage
 			 */
 
-			/// @brief Timestamp en nanosecondes depuis Unix epoch (UTC)
-			/// @ingroup LogMessageTimestamp
+			/**
+			 * @brief Timestamp en nanosecondes depuis Unix epoch (UTC)
+			 * @ingroup LogMessageTimestamp
+			 */
 			uint64 timestamp;
 
 			// -----------------------------------------------------------------
@@ -98,13 +108,17 @@ namespace nkentseu {
 			 * @brief Identifiants pour corrélation et debugging multi-thread
 			 */
 
-			/// @brief ID numérique unique du thread émetteur
-			/// @ingroup LogMessageThread
+			/**
+			 * @brief ID numérique unique du thread émetteur
+			 * @ingroup LogMessageThread
+			 */
 			uint32 threadId;
 
-			/// @brief Nom lisible du thread (optionnel, peut être vide)
-			/// @ingroup LogMessageThread
-			/// @note Alloué dynamiquement via NkString : éviter en chemin critique
+			/**
+			 * @brief Nom lisible du thread (optionnel, peut être vide)
+			 * @ingroup LogMessageThread
+			 * @note Alloué dynamiquement via NkString : éviter en chemin critique
+			 */
 			NkString threadName;
 
 			// -----------------------------------------------------------------
@@ -115,18 +129,24 @@ namespace nkentseu {
 			 * @brief Données essentielles pour tout message de log
 			 */
 
-			/// @brief Niveau de sévérité du message
-			/// @ingroup LogMessageCore
+			/**
+			 * @brief Niveau de sévérité du message
+			 * @ingroup LogMessageCore
+			 */
 			NkLogLevel level;
 
-			/// @brief Contenu textuel du message de log
-			/// @ingroup LogMessageCore
-			/// @note Supporte UTF-8 via NkString pour internationalisation
+			/**
+			 * @brief Contenu textuel du message de log
+			 * @ingroup LogMessageCore
+			 * @note Supporte UTF-8 via NkString pour internationalisation
+			 */
 			NkString message;
 
-			/// @brief Nom du logger émetteur (hiérarchie pointée optionnelle)
-			/// @ingroup LogMessageCore
-			/// @example "nkentseu.renderer.texture", "nkentseu.network.http"
+			/**
+			 * @brief Nom du logger émetteur (hiérarchie pointée optionnelle)
+			 * @ingroup LogMessageCore
+			 * @example "nkentseu.renderer.texture", "nkentseu.network.http"
+			 */
 			NkString loggerName;
 
 			// -----------------------------------------------------------------
@@ -140,19 +160,25 @@ namespace nkentseu {
 			 *       pour réduire la taille des messages en production.
 			 */
 
-			/// @brief Chemin du fichier source ayant émis le log
-			/// @ingroup LogMessageSource
-			/// @note Peut être relatif ou absolu selon configuration du build
+			/**
+			 * @brief Chemin du fichier source ayant émis le log
+			 * @ingroup LogMessageSource
+			 * @note Peut être relatif ou absolu selon configuration du build
+			 */
 			NkString sourceFile;
 
-			/// @brief Numéro de ligne dans le fichier source
-			/// @ingroup LogMessageSource
-			/// @note Valeur 0 indique une information de ligne non disponible
+			/**
+			 * @brief Numéro de ligne dans le fichier source
+			 * @ingroup LogMessageSource
+			 * @note Valeur 0 indique une information de ligne non disponible
+			 */
 			uint32 sourceLine;
 
-			/// @brief Nom de la fonction/méthode émettrice
-			/// @ingroup LogMessageSource
-			/// @note Inclut les paramètres templates si compilé avec RTTI
+			/**
+			 * @brief Nom de la fonction/méthode émettrice
+			 * @ingroup LogMessageSource
+			 * @note Inclut les paramètres templates si compilé avec RTTI
+			 */
 			NkString functionName;
 
 			// -----------------------------------------------------------------

@@ -15,6 +15,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLogLevel.h
+ * @brief NkLogLevel : les niveaux de journal (TRACE à FATAL, OFF) et leur conversion en texte.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogLevel.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_LOGGER_NKLOGLEVEL_H
@@ -64,28 +72,28 @@ namespace nkentseu {
 	 * @endcode
 	 */
 	enum class NkLogLevel : uint8 {
-		/// @brief Niveau trace - messages de trace très détaillés (développement)
+		/** @brief Niveau trace - messages de trace très détaillés (développement) */
 		NK_TRACE = 0,
 
-		/// @brief Niveau debug - messages de débogage technique
+		/** @brief Niveau debug - messages de débogage technique */
 		NK_DEBUG = 1,
 
-		/// @brief Niveau info - messages informatifs normaux (production)
+		/** @brief Niveau info - messages informatifs normaux (production) */
 		NK_INFO = 2,
 
-		/// @brief Niveau warn - messages d'avertissement non bloquants
+		/** @brief Niveau warn - messages d'avertissement non bloquants */
 		NK_WARN = 3,
 
-		/// @brief Niveau error - erreurs récupérables nécessitant attention
+		/** @brief Niveau error - erreurs récupérables nécessitant attention */
 		NK_ERROR = 4,
 
-		/// @brief Niveau critical - erreurs critiques impactant une fonctionnalité
+		/** @brief Niveau critical - erreurs critiques impactant une fonctionnalité */
 		NK_CRITICAL = 5,
 
-		/// @brief Niveau fatal - erreurs fatales entraînant l'arrêt de l'application
+		/** @brief Niveau fatal - erreurs fatales entraînant l'arrêt de l'application */
 		NK_FATAL = 6,
 
-		/// @brief Désactivation complète du système de logging
+		/** @brief Désactivation complète du système de logging */
 		NK_OFF = 7
 	};
 

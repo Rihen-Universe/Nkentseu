@@ -17,6 +17,14 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFileSink.h
+ * @brief La destination fichier : écrit chaque ligne de journal dans un fichier.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/fichiers.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkFileSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKFILESINK_H
@@ -574,9 +582,11 @@ namespace nkentseu {
 			 *  - Lecture sans lock possible si immutable après construction
 			 */
 
-			/// @brief Mutex pour synchronisation thread-safe des opérations
-			/// @ingroup FileSinkProtectedMembers
-			/// @note mutable : permet modification dans les méthodes const (IsOpen, etc.)
+			/**
+			 * @brief Mutex pour synchronisation thread-safe des opérations
+			 * @ingroup FileSinkProtectedMembers
+			 * @note mutable : permet modification dans les méthodes const (IsOpen, etc.)
+			 */
 			mutable threading::NkMutex m_Mutex;
 
 			// -----------------------------------------------------------------
@@ -616,24 +626,32 @@ namespace nkentseu {
 			 * @brief État interne du sink fichier (non exposé publiquement)
 			 */
 
-			/// @brief Formatter pour formatage des messages avant écriture
-			/// @ingroup FileSinkMembers
-			/// @note Ownership exclusif via NkUniquePtr : libération automatique
+			/**
+			 * @brief Formatter pour formatage des messages avant écriture
+			 * @ingroup FileSinkMembers
+			 * @note Ownership exclusif via NkUniquePtr : libération automatique
+			 */
 			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
 
-			/// @brief Handle FILE* pour écriture C stdio vers le fichier
-			/// @ingroup FileSinkMembers
-			/// @note nullptr si fichier fermé ou échec d'ouverture
+			/**
+			 * @brief Handle FILE* pour écriture C stdio vers le fichier
+			 * @ingroup FileSinkMembers
+			 * @note nullptr si fichier fermé ou échec d'ouverture
+			 */
 			FILE *m_FileStream;
 
-			/// @brief Chemin du fichier cible (relatif ou absolu)
-			/// @ingroup FileSinkMembers
-			/// @note Modifiable via SetFilename() avec réouverture automatique
+			/**
+			 * @brief Chemin du fichier cible (relatif ou absolu)
+			 * @ingroup FileSinkMembers
+			 * @note Modifiable via SetFilename() avec réouverture automatique
+			 */
 			NkString m_Filename;
 
-			/// @brief Mode d'ouverture : true = truncate ("wb"), false = append ("ab")
-			/// @ingroup FileSinkMembers
-			/// @note Modifiable via SetTruncate() avec réouverture si nécessaire
+			/**
+			 * @brief Mode d'ouverture : true = truncate ("wb"), false = append ("ab")
+			 * @ingroup FileSinkMembers
+			 * @note Modifiable via SetTruncate() avec réouverture si nécessaire
+			 */
 			bool m_Truncate;
 
 	}; // class NkFileSink

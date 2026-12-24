@@ -17,6 +17,14 @@
 // License : Propriétaire - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkAsyncSink.h
+ * @brief Une destination asynchrone : les lignes passent par une file d'attente et un fil les écrit plus tard.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkAsyncSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKASYNCLOGGER_H
@@ -81,13 +89,13 @@ namespace nkentseu {
 	 * @endcode
 	 */
 	enum class NkAsyncOverflowPolicy : uint8 {
-		/// @brief Supprimer le message le plus ancien de la file pour faire de la place
+		/** @brief Supprimer le message le plus ancien de la file pour faire de la place */
 		NK_DROP_OLDEST = 0,
 
-		/// @brief Supprimer le nouveau message (celui en cours d'ajout) et continuer
+		/** @brief Supprimer le nouveau message (celui en cours d'ajout) et continuer */
 		NK_DROP_NEWEST = 1,
 
-		/// @brief Bloquer l'appelant jusqu'à ce qu'une place se libère dans la file
+		/** @brief Bloquer l'appelant jusqu'à ce qu'une place se libère dans la file */
 		NK_BLOCK = 2
 	};
 
@@ -578,59 +586,77 @@ namespace nkentseu {
 			 * @brief État interne du logger asynchrone (non exposé publiquement)
 			 */
 
-			/// @brief File d'attente des messages en attente de traitement
-			/// @ingroup AsyncLoggerMembers
-			/// @note NkQueue<NkLogMessage> : copie des messages pour isolation producteur/consommateur
-			/// @note Modifiable via Enqueue/FlushQueue (thread-safe via m_QueueMutex)
+			/**
+			 * @brief File d'attente des messages en attente de traitement
+			 * @ingroup AsyncLoggerMembers
+			 * @note NkQueue<NkLogMessage> : copie des messages pour isolation producteur/consommateur
+			 * @note Modifiable via Enqueue/FlushQueue (thread-safe via m_QueueMutex)
+			 */
 			NkQueue<NkLogMessage> m_MessageQueue;
 
-			/// @brief Taille maximum de la file d'attente (nombre de messages)
-			/// @ingroup AsyncLoggerMembers
-			/// @note Défaut : 8192, modifiable via SetMaxQueueSize()
-			/// @note Impacte la mémoire maximale allouée et la capacité d'absorption des pics
+			/**
+			 * @brief Taille maximum de la file d'attente (nombre de messages)
+			 * @ingroup AsyncLoggerMembers
+			 * @note Défaut : 8192, modifiable via SetMaxQueueSize()
+			 * @note Impacte la mémoire maximale allouée et la capacité d'absorption des pics
+			 */
 			usize m_MaxQueueSize;
 
-			/// @brief Intervalle de flush périodique en millisecondes
-			/// @ingroup AsyncLoggerMembers
-			/// @note 0 = flush uniquement sur demande (Flush() ou Stop()), >0 = wake-up périodique du worker
-			/// @note Défaut : 1000ms, modifiable via SetFlushInterval()
+			/**
+			 * @brief Intervalle de flush périodique en millisecondes
+			 * @ingroup AsyncLoggerMembers
+			 * @note 0 = flush uniquement sur demande (Flush() ou Stop()), >0 = wake-up périodique du worker
+			 * @note Défaut : 1000ms, modifiable via SetFlushInterval()
+			 */
 			uint32 m_FlushInterval;
 
-			/// @brief Politique de gestion de débordement de la file
-			/// @ingroup AsyncLoggerMembers
-			/// @note Défaut : NK_DROP_OLDEST, modifiable via SetOverflowPolicy()
-			/// @note Impacte le comportement quand m_MessageQueue.Size() >= m_MaxQueueSize
+			/**
+			 * @brief Politique de gestion de débordement de la file
+			 * @ingroup AsyncLoggerMembers
+			 * @note Défaut : NK_DROP_OLDEST, modifiable via SetOverflowPolicy()
+			 * @note Impacte le comportement quand m_MessageQueue.Size() >= m_MaxQueueSize
+			 */
 			NkAsyncOverflowPolicy m_OverflowPolicy;
 
-			/// @brief Thread worker dédié au traitement asynchrone des messages
-			/// @ingroup AsyncLoggerMembers
-			/// @note Démarré via Start(), arrêté via Stop()
-			/// @note Exécute WorkerThread() en boucle jusqu'à m_StopRequested
+			/**
+			 * @brief Thread worker dédié au traitement asynchrone des messages
+			 * @ingroup AsyncLoggerMembers
+			 * @note Démarré via Start(), arrêté via Stop()
+			 * @note Exécute WorkerThread() en boucle jusqu'à m_StopRequested
+			 */
 			threading::NkThread m_WorkerThread;
 
-			/// @brief Mutex pour synchronisation des accès à m_MessageQueue
-			/// @ingroup AsyncLoggerMembers
-			/// @note mutable : permet modification dans les méthodes const (GetQueueSize, etc.)
-			/// @note Protège l'enqueue/dequeue concurrent depuis multiples threads producteurs
+			/**
+			 * @brief Mutex pour synchronisation des accès à m_MessageQueue
+			 * @ingroup AsyncLoggerMembers
+			 * @note mutable : permet modification dans les méthodes const (GetQueueSize, etc.)
+			 * @note Protège l'enqueue/dequeue concurrent depuis multiples threads producteurs
+			 */
 			mutable threading::NkMutex m_QueueMutex;
 
-			/// @brief Condition variable pour synchronisation worker/producteurs
-			/// @ingroup AsyncLoggerMembers
-			/// @note Utilisé pour wait/notify : worker sleep quand file vide, wake-up sur nouveau message
-			/// @note Supporte wait avec timeout pour flush périodique via m_FlushInterval
+			/**
+			 * @brief Condition variable pour synchronisation worker/producteurs
+			 * @ingroup AsyncLoggerMembers
+			 * @note Utilisé pour wait/notify : worker sleep quand file vide, wake-up sur nouveau message
+			 * @note Supporte wait avec timeout pour flush périodique via m_FlushInterval
+			 */
 			threading::NkConditionVariable m_Condition;
 
-			/// @brief Indicateur atomique d'exécution du worker thread
-			/// @ingroup AsyncLoggerMembers
-			/// @note true si Start() appelé et worker actif, false sinon
-			/// @note Lecture/écriture atomique : thread-safe sans mutex supplémentaire
+			/**
+			 * @brief Indicateur atomique d'exécution du worker thread
+			 * @ingroup AsyncLoggerMembers
+			 * @note true si Start() appelé et worker actif, false sinon
+			 * @note Lecture/écriture atomique : thread-safe sans mutex supplémentaire
+			 */
 			NkAtomicBool m_Running;
 
-			/// @brief Indicateur atomique d'arrêt demandé au worker thread
-			/// @ingroup AsyncLoggerMembers
-			/// @note true si Stop() appelé, false sinon
-			/// @note Utilisé par WorkerThread() pour condition de sortie de boucle
-			/// @note Lecture/écriture atomique : thread-safe sans mutex supplémentaire
+			/**
+			 * @brief Indicateur atomique d'arrêt demandé au worker thread
+			 * @ingroup AsyncLoggerMembers
+			 * @note true si Stop() appelé, false sinon
+			 * @note Utilisé par WorkerThread() pour condition de sortie de boucle
+			 * @note Lecture/écriture atomique : thread-safe sans mutex supplémentaire
+			 */
 			NkAtomicBool m_StopRequested;
 
 	}; // class NkAsyncLogger

@@ -18,6 +18,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkDailyFileSink.h
+ * @brief Une destination fichier qui change de fichier chaque jour.
+ * @ingroup LoggerComponents
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDailyFileSink.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKDAILYFILESINK_H
@@ -444,34 +451,44 @@ namespace nkentseu {
 			 * @brief État interne pour gestion de la rotation quotidienne (non exposé publiquement)
 			 */
 
-			/// @brief Heure de rotation configurée (0-23)
-			/// @ingroup DailySinkMembers
-			/// @note Déclenche la rotation quand l'heure système atteint cette valeur
-			/// @note Modifiable via SetRotationTime(), lecture via GetRotationHour()
+			/**
+			 * @brief Heure de rotation configurée (0-23)
+			 * @ingroup DailySinkMembers
+			 * @note Déclenche la rotation quand l'heure système atteint cette valeur
+			 * @note Modifiable via SetRotationTime(), lecture via GetRotationHour()
+			 */
 			int m_RotationHour;
 
-			/// @brief Minute de rotation configurée (0-59)
-			/// @ingroup DailySinkMembers
-			/// @note Déclenche la rotation quand la minute système atteint cette valeur
-			/// @note Modifiable via SetRotationTime(), lecture via GetRotationMinute()
+			/**
+			 * @brief Minute de rotation configurée (0-59)
+			 * @ingroup DailySinkMembers
+			 * @note Déclenche la rotation quand la minute système atteint cette valeur
+			 * @note Modifiable via SetRotationTime(), lecture via GetRotationMinute()
+			 */
 			int m_RotationMinute;
 
-			/// @brief Nombre maximum de jours de backups à conserver
-			/// @ingroup DailySinkMembers
-			/// @note 0 = conservation illimitée (aucun cleanup automatique)
-			/// @note Modifiable via SetMaxDays(), lecture via GetMaxDays()
+			/**
+			 * @brief Nombre maximum de jours de backups à conserver
+			 * @ingroup DailySinkMembers
+			 * @note 0 = conservation illimitée (aucun cleanup automatique)
+			 * @note Modifiable via SetMaxDays(), lecture via GetMaxDays()
+			 */
 			usize m_MaxDays;
 
-			/// @brief Date du fichier courant (année/mois/jour uniquement)
-			/// @ingroup DailySinkMembers
-			/// @note Utilisé pour comparaison avec la date système dans CheckRotation()
-			/// @note Mis à jour après chaque rotation réussie
+			/**
+			 * @brief Date du fichier courant (année/mois/jour uniquement)
+			 * @ingroup DailySinkMembers
+			 * @note Utilisé pour comparaison avec la date système dans CheckRotation()
+			 * @note Mis à jour après chaque rotation réussie
+			 */
 			tm m_CurrentDate;
 
-			/// @brief Timestamp de la dernière vérification de rotation (nanosecondes)
-			/// @ingroup DailySinkMembers
-			/// @note Limitation : vérification exécutée max une fois par minute
-			/// @note Mis à jour à chaque appel de CheckRotation()
+			/**
+			 * @brief Timestamp de la dernière vérification de rotation (nanosecondes)
+			 * @ingroup DailySinkMembers
+			 * @note Limitation : vérification exécutée max une fois par minute
+			 * @note Mis à jour à chaque appel de CheckRotation()
+			 */
 			uint64 m_LastCheck;
 
 	}; // class NkDailyFileSink
