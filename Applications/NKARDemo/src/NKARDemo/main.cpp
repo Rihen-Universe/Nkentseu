@@ -531,11 +531,11 @@ int nkmain(const NkEntryState &state) {
 	// on ne se filme pas. La façade est donc demandée explicitement, et le
 	// choix reste programmable — NkCameraConfig::facing existe déjà, c'était
 	// simplement le réglage par défaut « n'importe laquelle » qui décidait.
-	camCfg.facing = NkCameraFacing::NK_CAMERA_FACING_BACK;
+	camCfg.facing = NkCameraFacing::NK_CameraFacing_Back;
 	{
 		const char *facingEnv = NkSetting("NK_AR_CAMERA");
 		if (facingEnv != nullptr && (facingEnv[0] == 'f' || facingEnv[0] == 'F')) {
-			camCfg.facing = NkCameraFacing::NK_CAMERA_FACING_FRONT;
+			camCfg.facing = NkCameraFacing::NK_CameraFacing_Front;
 		}
 	}
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
@@ -720,7 +720,7 @@ int nkmain(const NkEntryState &state) {
 	{
 		const auto devices = camera.EnumerateDevices();
 		for (nk_size i = 0; i < devices.Size(); ++i) {
-			if (devices[i].facing == camCfg.facing || camCfg.facing == NkCameraFacing::NK_CAMERA_FACING_ANY) {
+			if (devices[i].facing == camCfg.facing || camCfg.facing == NkCameraFacing::NK_CameraFacing_Any) {
 				const int32 o = devices[i].sensorOrientation;
 				kCameraRotation = uint32(((o % 360) + 360) % 360);
 				break;

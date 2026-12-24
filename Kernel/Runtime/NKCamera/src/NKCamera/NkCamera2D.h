@@ -3,6 +3,7 @@
 
 /**
  * @file NkCamera2D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkCamera2D : une position et une rotation, sans dorsal graphique, écrites par
  *        NkCameraSystem::UpdateVirtualCamera.
  * @defgroup CameraVirtual Caméra virtuelle
@@ -14,12 +15,14 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkCamera2D
 	 * @brief Une caméra 2D réduite à une position et une rotation, que NkCameraSystem::UpdateVirtualCamera déplace ou tourne.
 	 * @ingroup CameraVirtual
 	 */
 	class NkCamera2D {
 		public:
 			/**
+			 * @fn SetPosition
 			 * @brief Place la caméra.
 			 * @param x l'abscisse
 			 * @param y l'ordonnée
@@ -30,6 +33,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SetRotation
 			 * @brief Tourne la caméra.
 			 * @param degrees la rotation, en degrés
 			 */
@@ -38,6 +42,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetX
 			 * @brief L'abscisse de la caméra.
 			 * @return l'abscisse
 			 */
@@ -46,6 +51,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetY
 			 * @brief L'ordonnée de la caméra.
 			 * @return l'ordonnée
 			 */
@@ -54,6 +60,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetRotation
 			 * @brief La rotation de la caméra.
 			 * @return la rotation, en degrés
 			 */

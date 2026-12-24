@@ -20,10 +20,10 @@ using namespace nkentseu;
 
 namespace {
 
-	const char *const kDossier = "Build/banc_nkcamera";
+	const char *const kFolder = "Build/banc_nkcamera";
 
-	NkString Dossier(const char *nom) {
-		const NkString d = NkString(kDossier) + "/" + nom;
+	NkString Folder(const char *name) {
+		const NkString d = NkString(kFolder) + "/" + name;
 		if (NkDirectory::Exists(d.CStr()))
 			NkDirectory::Delete(d.CStr(), true);
 		NkDirectory::CreateRecursive(d.CStr());
@@ -31,7 +31,7 @@ namespace {
 	}
 
 	// 0 rouge, 1 vert, 2 bleu, 3 jaune, 4 noir, 5 autre : assez large pour survivre au JPEG et au YUV.
-	int32 Teinte(const NkImage &im, int32 x, int32 y) {
+	int32 Shade(const NkImage &im, int32 x, int32 y) {
 		const uint8 *p = im.RowPtr(y) + usize(x) * 4;
 		if (p[0] < 60 && p[1] < 60 && p[2] < 60)
 			return 4;
@@ -47,19 +47,19 @@ namespace {
 	}
 
 	// Les quatre coins, lus à un huitième du bord : haut gauche, haut droite, bas gauche, bas droite.
-	int32 Coins(const NkImage &im) {
+	int32 Corners(const NkImage &im) {
 		if (!im.IsValid())
 			return -1;
 		const int32 w = im.Width();
 		const int32 h = im.Height();
-		return Teinte(im, w / 8, h / 8) * 1000 + Teinte(im, w - 1 - w / 8, h / 8) * 100 + Teinte(im, w / 8, h - 1 - h / 8) * 10 +
-			   Teinte(im, w - 1 - w / 8, h - 1 - h / 8);
+		return Shade(im, w / 8, h / 8) * 1000 + Shade(im, w - 1 - w / 8, h / 8) * 100 + Shade(im, w / 8, h - 1 - h / 8) * 10 +
+			   Shade(im, w - 1 - w / 8, h - 1 - h / 8);
 	}
 
-	const int32 kDroit = 123;	// rouge vert / bleu jaune
-	const int32 kMiroir = 1032; // vert rouge / jaune bleu
+	const int32 kUpright = 123;	// rouge vert / bleu jaune
+	const int32 kMirrored = 1032; // vert rouge / jaune bleu
 
-	NkImage Quartiers(int32 w, int32 h) {
+	NkImage Quadrants(int32 w, int32 h) {
 		NkImage im = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		for (int32 y = 0; y < h; ++y) {
 			for (int32 x = 0; x < w; ++x) {
@@ -73,7 +73,7 @@ namespace {
 		return im;
 	}
 
-	NkVector<uint8> EnPNG(const NkImage &im) {
+	NkVector<uint8> ToPNG(const NkImage &im) {
 		uint8 *o = nullptr;
 		usize n = 0;
 		NkVector<uint8> v;
@@ -87,11 +87,11 @@ namespace {
 
 	// JPEG dont l'étiquette EXIF vaut `orientation`, et dont les pixels sont rangés COMME LE DIT la norme :
 	// « la ligne 0 est le côté visuel A, la colonne 0 est le côté visuel B ».
-	NkVector<uint8> EnJPEGOriente(const NkImage &droite, int32 orientation) {
-		const int32 w = droite.Width();
-		const int32 h = droite.Height();
-		const bool couche = orientation >= 5;
-		NkImage range = NkImage::Alloc(couche ? h : w, couche ? w : h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
+	NkVector<uint8> ToOrientedJPEG(const NkImage &upright, int32 orientation) {
+		const int32 w = upright.Width();
+		const int32 h = upright.Height();
+		const bool sideways = orientation >= 5;
+		NkImage range = NkImage::Alloc(sideways ? h : w, sideways ? w : h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		for (int32 l = 0; l < range.Height(); ++l) {
 			for (int32 c = 0; c < range.Width(); ++c) {
 				int32 x = 0;
@@ -106,7 +106,7 @@ namespace {
 					case 7: x = w - 1 - l; y = h - 1 - c; break; // droite, bas
 					default: x = l; y = h - 1 - c; break;		 // gauche, bas
 				}
-				memory::NkCopy(range.RowPtr(l) + usize(c) * 4, droite.RowPtr(y) + usize(x) * 4, 4);
+				memory::NkCopy(range.RowPtr(l) + usize(c) * 4, upright.RowPtr(y) + usize(x) * 4, 4);
 			}
 		}
 		uint8 *o = nullptr;
@@ -129,10 +129,10 @@ namespace {
 		return v;
 	}
 
-	bool Contient(const NkVector<uint8> &v, const char *texte, usize n) {
+	bool Contains(const NkVector<uint8> &v, const char *text, usize n) {
 		for (usize i = 0; i + n <= v.Size(); ++i) {
 			usize k = 0;
-			while (k < n && v[i + k] == uint8(texte[k]))
+			while (k < n && v[i + k] == uint8(text[k]))
 				++k;
 			if (k == n)
 				return true;
@@ -140,13 +140,13 @@ namespace {
 		return false;
 	}
 
-	int32 Refus(const NkVector<uint8> &v) {
+	int32 Refusal(const NkVector<uint8> &v) {
 		NkPhotoImportResult r;
 		NkPhotoImportMemory(v.Data(), v.Size(), {}, r);
 		return int32(r.error);
 	}
 
-	bool Memes(const NkVector<uint8> &a, const NkVector<uint8> &b) {
+	bool Same(const NkVector<uint8> &a, const NkVector<uint8> &b) {
 		if (a.Size() != b.Size())
 			return false;
 		for (usize i = 0; i < a.Size(); ++i) {
@@ -157,10 +157,10 @@ namespace {
 	}
 
 	// Les `lignes` premières lignes de deux images RGBA8 de même largeur, au pixel.
-	bool MemesLignes(const NkImage &a, const NkImage &b, int32 lignes) {
-		if (!a.IsValid() || !b.IsValid() || a.Width() != b.Width() || a.Height() < lignes || b.Height() < lignes)
+	bool SameRows(const NkImage &a, const NkImage &b, int32 rows) {
+		if (!a.IsValid() || !b.IsValid() || a.Width() != b.Width() || a.Height() < rows || b.Height() < rows)
 			return false;
-		for (int32 y = 0; y < lignes; ++y) {
+		for (int32 y = 0; y < rows; ++y) {
 			for (int32 x = 0; x < a.Width() * 4; ++x) {
 				if (a.RowPtr(y)[x] != b.RowPtr(y)[x])
 					return false;
@@ -170,7 +170,7 @@ namespace {
 	}
 
 	// Le fichier coupé aux num/den de sa longueur : une photo dont la copie s'est arrêtée.
-	NkVector<uint8> Couper(const NkVector<uint8> &v, int32 num, int32 den) {
+	NkVector<uint8> Truncate(const NkVector<uint8> &v, int32 num, int32 den) {
 		NkVector<uint8> c;
 		c.Resize(v.Size() * usize(num) / usize(den));
 		memory::NkCopy(c.Data(), v.Data(), c.Size());
@@ -179,7 +179,7 @@ namespace {
 
 	// Le fichier entier, dont un morceau des données (au-delà de la moitié) a été écrasé : une carte mémoire usée.
 	// Aucun octet 0xFF n'est posé : la structure reste bonne, seul le contenu ment.
-	NkVector<uint8> Corrompre(const NkVector<uint8> &v) {
+	NkVector<uint8> Corrupt(const NkVector<uint8> &v) {
 		NkVector<uint8> c = v;
 		uint32 h = 12345u;
 		for (usize i = v.Size() * 6 / 10; i < v.Size() * 7 / 10; ++i) {
@@ -190,135 +190,135 @@ namespace {
 	}
 
 	// Le « système » du banc : il répond ce qu'on lui dit, sans ouvrir de fenêtre.
-	class FournisseurDuBanc : public NkIPhotoPickProvider {
+	class BenchProvider : public NkIPhotoPickProvider {
 		public:
-			int32 reponse = 0; // 0 rien encore, 1 image, 2 annule, 3 impossible, 4 original recopié (téléphone)
+			int32 answer = 0; // 0 rien encore, 1 image, 2 annule, 3 impossible, 4 original recopié (téléphone)
 			NkString source;
-			int32 ouvertures = 0;
+			int32 openings = 0;
 
 			bool Launch(const NkPhotoPickRequest &request, const NkString &folder) override {
-				++ouvertures;
-				if (reponse == 1)
+				++openings;
+				if (answer == 1)
 					NkPhotoPicker::ImportInto(folder, request, source);
-				if (reponse == 2)
+				if (answer == 2)
 					NkPhotoPicker::WriteCancelled(folder, request.slot);
-				if (reponse == 4) { // comme Java et ArkTS : l'original est recopié tel quel, le système l'a refusé
-					const NkString copie = folder + "/" + request.slot + "@7.brute";
-					NkFile::WriteAllBytes(copie.CStr(), NkFile::ReadAllBytes(source.CStr()));
-					const NkString texte = NkString("NKPHOTO 1\netat=refusee\nraison=tronquee\nbrute=") + copie + "\n";
-					NkFile::WriteAllText(NkPhotoPicker::ResultPath(folder, request.slot).CStr(), texte.CStr());
+				if (answer == 4) { // comme Java et ArkTS : l'original est recopié tel quel, le système l'a refusé
+					const NkString copy = folder + "/" + request.slot + "@7.brute";
+					NkFile::WriteAllBytes(copy.CStr(), NkFile::ReadAllBytes(source.CStr()));
+					const NkString text = NkString("NKPHOTO 1\netat=refusee\nraison=tronquee\nbrute=") + copy + "\n";
+					NkFile::WriteAllText(NkPhotoPicker::ResultPath(folder, request.slot).CStr(), text.CStr());
 				}
-				if (reponse == 5) { // le système a rendu SON image (8 sur 6, reconnaissable) sans rien trouver à redire
+				if (answer == 5) { // le système a rendu SON image (8 sur 6, reconnaissable) sans rien trouver à redire
 					const NkString base = folder + "/" + request.slot + "@7";
 					NkFile::WriteAllBytes((base + ".brute").CStr(), NkFile::ReadAllBytes(source.CStr()));
-					NkFile::WriteAllBytes((base + ".png").CStr(), EnPNG(Quartiers(8, 6)));
-					const NkString texte =
+					NkFile::WriteAllBytes((base + ".png").CStr(), ToPNG(Quadrants(8, 6)));
+					const NkString text =
 						NkString("NKPHOTO 1\netat=choisie\nimage=") + base + ".png\nbrute=" + base + ".brute\n";
-					NkFile::WriteAllText(NkPhotoPicker::ResultPath(folder, request.slot).CStr(), texte.CStr());
+					NkFile::WriteAllText(NkPhotoPicker::ResultPath(folder, request.slot).CStr(), text.CStr());
 				}
-				return reponse != 3;
+				return answer != 3;
 			}
 	};
 
-	void Avancer(NkPhotoCamera &c, int32 tours = 6) {
-		for (int32 i = 0; i < tours; ++i)
+	void Advance(NkPhotoCamera &c, int32 turns = 6) {
+		for (int32 i = 0; i < turns; ++i)
 			c.Update();
 	}
 
 } // namespace
 
-TEST_CASE(NKPhotoImport, PNGReluAuPixel) {
-	const NkImage im = Quartiers(96, 64);
+TEST_CASE(NKPhotoImport, PNGReadBackToThePixel) {
+	const NkImage im = Quadrants(96, 64);
 	NkPhotoImportResult r;
-	const NkVector<uint8> png = EnPNG(im);
+	const NkVector<uint8> png = ToPNG(im);
 	ASSERT_TRUE(NkPhotoImportMemory(png.Data(), png.Size(), {}, r));
 	ASSERT_EQUAL(96, r.image.Width());
 	ASSERT_EQUAL(64, r.image.Height());
-	int32 faux = 0;
+	int32 wrong = 0;
 	for (int32 y = 0; y < 64; ++y) {
 		for (int32 x = 0; x < 96 * 4; ++x)
-			faux += r.image.RowPtr(y)[x] != im.RowPtr(y)[x] ? 1 : 0;
+			wrong += r.image.RowPtr(y)[x] != im.RowPtr(y)[x] ? 1 : 0;
 	}
-	ASSERT_EQUAL(0, faux);
+	ASSERT_EQUAL(0, wrong);
 }
 
-TEST_CASE(NKPhotoImport, HuitOrientationsEXIF) {
-	const NkImage im = Quartiers(160, 96);
+TEST_CASE(NKPhotoImport, EightEXIFOrientations) {
+	const NkImage im = Quadrants(160, 96);
 	for (int32 o = 1; o <= 8; ++o) {
-		const NkVector<uint8> jpg = EnJPEGOriente(im, o);
+		const NkVector<uint8> jpg = ToOrientedJPEG(im, o);
 		NkPhotoImportResult r;
 		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), {}, r));
 		ASSERT_EQUAL(160, r.image.Width());
 		ASSERT_EQUAL(96, r.image.Height());
-		ASSERT_EQUAL(kDroit, Coins(r.image));
+		ASSERT_EQUAL(kUpright, Corners(r.image));
 	}
 	// Une image CARRÉE ne dit pas par ses dimensions si elle a déjà été redressée : le décodeur et l'import ne doivent
 	// pas la tourner tous les deux. Et l'image réduite passe par le même chemin.
-	const NkImage carre = Quartiers(96, 96);
+	const NkImage square = Quadrants(96, 96);
 	for (int32 o = 1; o <= 8; ++o) {
-		const NkVector<uint8> jpg = EnJPEGOriente(carre, o);
+		const NkVector<uint8> jpg = ToOrientedJPEG(square, o);
 		NkPhotoImportResult r;
 		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), {}, r));
-		ASSERT_EQUAL(kDroit, Coins(r.image));
-		NkPhotoImportOptions petite;
-		petite.maxSide = 48;
-		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), petite, r));
+		ASSERT_EQUAL(kUpright, Corners(r.image));
+		NkPhotoImportOptions small;
+		small.maxSide = 48;
+		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), small, r));
 		ASSERT_EQUAL(48, r.image.Width());
-		ASSERT_EQUAL(kDroit, Coins(r.image));
+		ASSERT_EQUAL(kUpright, Corners(r.image));
 	}
 }
 
-TEST_CASE(NKPhotoImport, RefusNommes) {
-	const NkVector<uint8> png = EnPNG(Quartiers(200, 120));
-	const NkVector<uint8> jpg = EnJPEGOriente(Quartiers(200, 120), 1);
-	NkVector<uint8> coupePng;
-	coupePng.Resize(png.Size() / 2);
-	memory::NkCopy(coupePng.Data(), png.Data(), coupePng.Size());
-	NkVector<uint8> coupeJpg;
-	coupeJpg.Resize(jpg.Size() * 2 / 3);
-	memory::NkCopy(coupeJpg.Data(), jpg.Data(), coupeJpg.Size());
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TRUNCATED), Refus(coupePng));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TRUNCATED), Refus(coupeJpg));
+TEST_CASE(NKPhotoImport, NamedRefusals) {
+	const NkVector<uint8> png = ToPNG(Quadrants(200, 120));
+	const NkVector<uint8> jpg = ToOrientedJPEG(Quadrants(200, 120), 1);
+	NkVector<uint8> truncatedPng;
+	truncatedPng.Resize(png.Size() / 2);
+	memory::NkCopy(truncatedPng.Data(), png.Data(), truncatedPng.Size());
+	NkVector<uint8> truncatedJpg;
+	truncatedJpg.Resize(jpg.Size() * 2 / 3);
+	memory::NkCopy(truncatedJpg.Data(), jpg.Data(), truncatedJpg.Size());
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Truncated), Refusal(truncatedPng));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Truncated), Refusal(truncatedJpg));
 
 	// Un faux PNG : du texte sous une extension d'image, et une signature PNG suivie de n'importe quoi.
-	NkVector<uint8> texte;
+	NkVector<uint8> text;
 	for (int32 i = 0; i < 400; ++i)
-		texte.PushBack(uint8('a' + i % 26));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_NOT_AN_IMAGE), Refus(texte));
+		text.PushBack(uint8('a' + i % 26));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Not_An_Image), Refusal(text));
 	for (usize i = 0; i < 8; ++i)
-		texte[i] = png[i];
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TRUNCATED), Refus(texte));
+		text[i] = png[i];
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Truncated), Refusal(text));
 
 	// La bombe : 60 000 x 60 000 annoncés dans un fichier de quelques octets.
-	NkVector<uint8> bombe = png;
-	bombe[16] = 0; bombe[17] = 0; bombe[18] = 0xEA; bombe[19] = 0x60;
-	bombe[20] = 0; bombe[21] = 0; bombe[22] = 0xEA; bombe[23] = 0x60;
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE), Refus(bombe));
+	NkVector<uint8> bomb = png;
+	bomb[16] = 0; bomb[17] = 0; bomb[18] = 0xEA; bomb[19] = 0x60;
+	bomb[20] = 0; bomb[21] = 0; bomb[22] = 0xEA; bomb[23] = 0x60;
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Too_Large), Refusal(bomb));
 
 	NkVector<uint8> heic;
-	const char entete[] = "\0\0\0\x18" "ftypheic\0\0\0\0mif1heic";
-	for (usize i = 0; i + 1 < sizeof(entete); ++i)
-		heic.PushBack(uint8(entete[i]));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_UNSUPPORTED), Refus(heic));
+	const char header[] = "\0\0\0\x18" "ftypheic\0\0\0\0mif1heic";
+	for (usize i = 0; i + 1 < sizeof(header); ++i)
+		heic.PushBack(uint8(header[i]));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Unsupported), Refusal(heic));
 
 	// Chemins : absent, dossier, vide.
-	const NkString d = Dossier("refus");
+	const NkString d = Folder("refus");
 	NkPhotoImportResult r;
 	ASSERT_FALSE(NkPhotoImportFile(d + "/absent.png", {}, r));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_UNREADABLE), int32(r.error));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Unreadable), int32(r.error));
 	ASSERT_FALSE(NkPhotoImportFile(d, {}, r));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_UNREADABLE), int32(r.error));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Unreadable), int32(r.error));
 }
 
-TEST_CASE(NKPhotoImport, ChaqueOctetAbimeSansPlanter) {
+TEST_CASE(NKPhotoImport, EveryByteDamagedWithoutCrash) {
 	// Le verdict importe peu : aucun de ces fichiers ne doit faire tomber le programme.
-	const NkVector<uint8> jpg = EnJPEGOriente(Quartiers(64, 40), 6);
-	const NkVector<uint8> png = EnPNG(Quartiers(64, 40));
-	const NkString d = Dossier("abimees");
-	int32 lus = 0;
-	for (int32 graine = 1; graine <= 300; ++graine) {
-		NkVector<uint8> v = (graine & 1) ? jpg : png;
-		uint32 h = uint32(graine) * 2654435761u;
+	const NkVector<uint8> jpg = ToOrientedJPEG(Quadrants(64, 40), 6);
+	const NkVector<uint8> png = ToPNG(Quadrants(64, 40));
+	const NkString d = Folder("abimees");
+	int32 readCount = 0;
+	for (int32 seed = 1; seed <= 300; ++seed) {
+		NkVector<uint8> v = (seed & 1) ? jpg : png;
+		uint32 h = uint32(seed) * 2654435761u;
 		for (int32 k = 0; k < 4; ++k) {
 			h = h * 1664525u + 1013904223u;
 			v[(h >> 8) % v.Size()] = uint8(h >> 3);
@@ -327,65 +327,65 @@ TEST_CASE(NKPhotoImport, ChaqueOctetAbimeSansPlanter) {
 		NkFile::WriteAllBytes((d + "/derniere.img").CStr(), v);
 		NkPhotoImportResult r;
 		NkPhotoImportMemory(v.Data(), v.Size(), {}, r);
-		++lus;
+		++readCount;
 	}
-	ASSERT_EQUAL(300, lus);
+	ASSERT_EQUAL(300, readCount);
 }
 
-TEST_CASE(NKPhotoImport, ReduiteEtSansMetadonnees) {
-	const NkVector<uint8> jpg = EnJPEGOriente(Quartiers(1600, 900), 6);
-	ASSERT_TRUE(Contient(jpg, "GPS-TEMOIN", 10)); // le témoin est bien dans la source
+TEST_CASE(NKPhotoImport, ReducedAndWithoutMetadata) {
+	const NkVector<uint8> jpg = ToOrientedJPEG(Quadrants(1600, 900), 6);
+	ASSERT_TRUE(Contains(jpg, "GPS-TEMOIN", 10)); // le témoin est bien dans la source
 	NkPhotoImportResult r;
 	ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), {}, r));
 	ASSERT_EQUAL(1024, r.image.Width());
 	ASSERT_EQUAL(576, r.image.Height());
-	ASSERT_EQUAL(kDroit, Coins(r.image));
-	const NkString d = Dossier("sauve");
-	const NkString chemin = d + "/photo.jpg";
+	ASSERT_EQUAL(kUpright, Corners(r.image));
+	const NkString d = Folder("sauve");
+	const NkString path = d + "/photo.jpg";
 	NkPhotoSaveOptions s;
 	s.jpeg = true;
-	ASSERT_EQUAL(0, int32(NkPhotoSave(r.image, chemin, s)));
-	const NkVector<uint8> ecrit = NkFile::ReadAllBytes(chemin.CStr());
-	ASSERT_TRUE(ecrit.Size() > 1000);
-	ASSERT_FALSE(Contient(ecrit, "GPS-TEMOIN", 10));
-	ASSERT_FALSE(Contient(ecrit, "Exif", 4));
+	ASSERT_EQUAL(0, int32(NkPhotoSave(r.image, path, s)));
+	const NkVector<uint8> written = NkFile::ReadAllBytes(path.CStr());
+	ASSERT_TRUE(written.Size() > 1000);
+	ASSERT_FALSE(Contains(written, "GPS-TEMOIN", 10));
+	ASSERT_FALSE(Contains(written, "Exif", 4));
 	// Le poids maximal est tenu, et l'image reste lisible.
-	s.maxBytes = ecrit.Size() / 2;
-	ASSERT_EQUAL(0, int32(NkPhotoSave(r.image, chemin, s)));
-	ASSERT_TRUE(uint64(NkFile::GetFileSize(chemin.CStr())) <= s.maxBytes);
-	ASSERT_TRUE(NkPhotoImportFile(chemin, {}, r));
-	ASSERT_EQUAL(kDroit, Coins(r.image));
+	s.maxBytes = written.Size() / 2;
+	ASSERT_EQUAL(0, int32(NkPhotoSave(r.image, path, s)));
+	ASSERT_TRUE(uint64(NkFile::GetFileSize(path.CStr())) <= s.maxBytes);
+	ASSERT_TRUE(NkPhotoImportFile(path, {}, r));
+	ASSERT_EQUAL(kUpright, Corners(r.image));
 }
 
 // ── Les options : chaque correction est un choix, essayé allumé ET éteint (décision de Rodolf, 15/12/2026) ──────────
 
-TEST_CASE(NKPhotoOptions, RedresserLaPhoto) {
+TEST_CASE(NKPhotoOptions, StraightenThePhoto) {
 	for (int32 o = 1; o <= 8; ++o) {
-		const NkVector<uint8> jpg = EnJPEGOriente(Quartiers(300, 200), o);
-		NkPhotoImportResult droite;
-		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), {}, droite));
-		ASSERT_EQUAL(kDroit, Coins(droite.image));
-		ASSERT_EQUAL(o, droite.orientation);
+		const NkVector<uint8> jpg = ToOrientedJPEG(Quadrants(300, 200), o);
+		NkPhotoImportResult upright;
+		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), {}, upright));
+		ASSERT_EQUAL(kUpright, Corners(upright.image));
+		ASSERT_EQUAL(o, upright.orientation);
 
-		NkPhotoImportOptions telle;
-		telle.applyOrientation = false;
-		NkPhotoImportResult rangee;
-		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), telle, rangee));
-		ASSERT_EQUAL(o, rangee.orientation); // l'appelant sait qu'elle est couchée
-		ASSERT_EQUAL(o >= 5 ? 200 : 300, rangee.image.Width());
+		NkPhotoImportOptions asIs;
+		asIs.applyOrientation = false;
+		NkPhotoImportResult stored;
+		ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), asIs, stored));
+		ASSERT_EQUAL(o, stored.orientation); // l'appelant sait qu'elle est couchée
+		ASSERT_EQUAL(o >= 5 ? 200 : 300, stored.image.Width());
 		// Éteinte : au pixel, le même fichier dont l'étiquette dirait « droite ».
-		NkVector<uint8> sans = jpg;
-		sans[30] = 1;
+		NkVector<uint8> without = jpg;
+		without[30] = 1;
 		NkPhotoImportResult reference;
-		ASSERT_TRUE(NkPhotoImportMemory(sans.Data(), sans.Size(), {}, reference));
-		ASSERT_TRUE(MemesLignes(rangee.image, reference.image, reference.image.Height()));
+		ASSERT_TRUE(NkPhotoImportMemory(without.Data(), without.Size(), {}, reference));
+		ASSERT_TRUE(SameRows(stored.image, reference.image, reference.image.Height()));
 		if (o > 1)
-			ASSERT_FALSE(Coins(rangee.image) == kDroit);
+			ASSERT_FALSE(Corners(stored.image) == kUpright);
 	}
 }
 
-TEST_CASE(NKPhotoOptions, TailleMaximale) {
-	const NkVector<uint8> jpg = EnJPEGOriente(Quartiers(1600, 900), 1);
+TEST_CASE(NKPhotoOptions, MaximumSize) {
+	const NkVector<uint8> jpg = ToOrientedJPEG(Quadrants(1600, 900), 1);
 	NkPhotoImportOptions o;
 	NkPhotoImportResult r;
 	ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), o, r));
@@ -399,113 +399,113 @@ TEST_CASE(NKPhotoOptions, TailleMaximale) {
 	ASSERT_EQUAL(900, r.image.Height());
 	o.maxSourcePixels = 1000000; // ... dans la limite de mémoire, qui reste un refus nommé
 	ASSERT_FALSE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), o, r));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE), int32(r.error));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Too_Large), int32(r.error));
 }
 
-TEST_CASE(NKPhotoOptions, PhotoAbimee) {
-	const NkVector<uint8> saine = EnJPEGOriente(Quartiers(400, 320), 1);
-	NkPhotoImportOptions refuser;
-	NkPhotoImportOptions garder;
-	garder.damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP;
-	NkPhotoImportResult entiere;
-	ASSERT_TRUE(NkPhotoImportMemory(saine.Data(), saine.Size(), refuser, entiere));
-	ASSERT_FALSE(entiere.damaged);
-	ASSERT_EQUAL(320, int32(entiere.rowsRead));
-	ASSERT_EQUAL(320, int32(entiere.rowsTotal));
+TEST_CASE(NKPhotoOptions, DamagedPhoto) {
+	const NkVector<uint8> intact = ToOrientedJPEG(Quadrants(400, 320), 1);
+	NkPhotoImportOptions refuse;
+	NkPhotoImportOptions keep;
+	keep.damaged = NkPhotoDamaged::NK_PhotoDamaged_Keep;
+	NkPhotoImportResult whole;
+	ASSERT_TRUE(NkPhotoImportMemory(intact.Data(), intact.Size(), refuse, whole));
+	ASSERT_FALSE(whole.damaged);
+	ASSERT_EQUAL(320, int32(whole.rowsRead));
+	ASSERT_EQUAL(320, int32(whole.rowsTotal));
 
-	const NkVector<uint8> abimees[2] = {Couper(saine, 2, 3), Corrompre(saine)};
-	const NkPhotoError attendue[2] = {NkPhotoError::NK_PHOTO_ERROR_TRUNCATED, NkPhotoError::NK_PHOTO_ERROR_CORRUPT};
+	const NkVector<uint8> damagedOnes[2] = {Truncate(intact, 2, 3), Corrupt(intact)};
+	const NkPhotoError expected[2] = {NkPhotoError::NK_PhotoError_Truncated, NkPhotoError::NK_PhotoError_Corrupt};
 	for (int32 i = 0; i < 2; ++i) {
-		const NkVector<uint8> avant = abimees[i];
+		const NkVector<uint8> before = damagedOnes[i];
 		NkPhotoImportResult non;
-		ASSERT_FALSE(NkPhotoImportMemory(abimees[i].Data(), abimees[i].Size(), refuser, non));
-		ASSERT_EQUAL(int32(attendue[i]), int32(non.error));
+		ASSERT_FALSE(NkPhotoImportMemory(damagedOnes[i].Data(), damagedOnes[i].Size(), refuse, non));
+		ASSERT_EQUAL(int32(expected[i]), int32(non.error));
 		ASSERT_FALSE(non.image.IsValid());
 		ASSERT_TRUE(non.damaged); // l'information vient aussi avec le refus
 		ASSERT_EQUAL(320, int32(non.rowsTotal));
 
-		NkPhotoImportResult oui;
-		ASSERT_TRUE(NkPhotoImportMemory(abimees[i].Data(), abimees[i].Size(), garder, oui));
-		ASSERT_TRUE(oui.damaged);
-		ASSERT_EQUAL(int32(non.rowsRead), int32(oui.rowsRead));
-		ASSERT_TRUE(oui.rowsRead >= 64 && oui.rowsRead < 320);
-		ASSERT_EQUAL(400, oui.image.Width());
-		ASSERT_EQUAL(320, oui.image.Height());
+		NkPhotoImportResult yes;
+		ASSERT_TRUE(NkPhotoImportMemory(damagedOnes[i].Data(), damagedOnes[i].Size(), keep, yes));
+		ASSERT_TRUE(yes.damaged);
+		ASSERT_EQUAL(int32(non.rowsRead), int32(yes.rowsRead));
+		ASSERT_TRUE(yes.rowsRead >= 64 && yes.rowsRead < 320);
+		ASSERT_EQUAL(400, yes.image.Width());
+		ASSERT_EQUAL(320, yes.image.Height());
 		// Les lignes dites lues sont celles de la photo entière, au pixel (les deux dernières mêlent leur couleur au vide
 		// d'en dessous). Corrompue, la lecture ne perd le fil qu'un peu APRÈS l'endroit touché : seules les lignes
 		// d'avant sont sûres. Tout en bas, rien n'a été inventé.
-		ASSERT_TRUE(MemesLignes(oui.image, entiere.image, i == 0 ? int32(oui.rowsRead) - 2 : int32(oui.rowsRead) / 2));
-		ASSERT_EQUAL(4, Teinte(oui.image, 200, 319));
-		ASSERT_TRUE(Memes(avant, abimees[i])); // le fichier du joueur n'est pas touché
+		ASSERT_TRUE(SameRows(yes.image, whole.image, i == 0 ? int32(yes.rowsRead) - 2 : int32(yes.rowsRead) / 2));
+		ASSERT_EQUAL(4, Shade(yes.image, 200, 319));
+		ASSERT_TRUE(Same(before, damagedOnes[i])); // le fichier du joueur n'est pas touché
 	}
 
 	// Garder une photo SAINE ne change rien, et un PNG coupé reste refusé : son décodeur ne dit pas ce qu'il a lu.
 	NkPhotoImportResult r;
-	ASSERT_TRUE(NkPhotoImportMemory(saine.Data(), saine.Size(), garder, r));
+	ASSERT_TRUE(NkPhotoImportMemory(intact.Data(), intact.Size(), keep, r));
 	ASSERT_FALSE(r.damaged);
-	ASSERT_TRUE(MemesLignes(r.image, entiere.image, 320));
-	const NkVector<uint8> png = Couper(EnPNG(Quartiers(200, 120)), 1, 2);
-	ASSERT_FALSE(NkPhotoImportMemory(png.Data(), png.Size(), garder, r));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TRUNCATED), int32(r.error));
+	ASSERT_TRUE(SameRows(r.image, whole.image, 320));
+	const NkVector<uint8> png = Truncate(ToPNG(Quadrants(200, 120)), 1, 2);
+	ASSERT_FALSE(NkPhotoImportMemory(png.Data(), png.Size(), keep, r));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Truncated), int32(r.error));
 	ASSERT_TRUE(r.damaged);
 	// Coupé avant la première rangée : il n'y a rien à garder.
-	const NkVector<uint8> rien = Couper(saine, 1, 12);
-	ASSERT_FALSE(NkPhotoImportMemory(rien.Data(), rien.Size(), garder, r));
+	const NkVector<uint8> none = Truncate(intact, 1, 12);
+	ASSERT_FALSE(NkPhotoImportMemory(none.Data(), none.Size(), keep, r));
 }
 
-TEST_CASE(NKPhotoOptions, GarderNeDesarmePasLaSecurite) {
+TEST_CASE(NKPhotoOptions, KeepDoesNotDisarmSafety) {
 	// Toutes les corrections éteintes : les refus de sécurité restent.
-	NkPhotoImportOptions tout;
-	tout.applyOrientation = false;
-	tout.damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP;
-	tout.stripMetadata = false;
-	tout.keepOriginal = true;
-	tout.maxSide = 0;
-	const NkVector<uint8> saine = EnJPEGOriente(Quartiers(64, 40), 6);
-	usize cadre = 2;
-	while (cadre + 4 < saine.Size() && saine[cadre + 1] != 0xC0)
-		cadre += 2 + (usize(saine[cadre + 2]) << 8 | saine[cadre + 3]);
-	ASSERT_EQUAL(0xC0, int32(saine[cadre + 1]));
+	NkPhotoImportOptions all;
+	all.applyOrientation = false;
+	all.damaged = NkPhotoDamaged::NK_PhotoDamaged_Keep;
+	all.stripMetadata = false;
+	all.keepOriginal = true;
+	all.maxSide = 0;
+	const NkVector<uint8> intact = ToOrientedJPEG(Quadrants(64, 40), 6);
+	usize frameSize = 2;
+	while (frameSize + 4 < intact.Size() && intact[frameSize + 1] != 0xC0)
+		frameSize += 2 + (usize(intact[frameSize + 2]) << 8 | intact[frameSize + 3]);
+	ASSERT_EQUAL(0xC0, int32(intact[frameSize + 1]));
 	// Une bombe de 60 000 x 60 000 cachée derrière un faux petit cadre, avec des octets perdus entre les deux.
-	for (int32 perdus = 0; perdus < 2; ++perdus) {
-		NkVector<uint8> bombe;
-		for (usize i = 0; i < cadre; ++i)
-			bombe.PushBack(saine[i]);
-		const uint8 faux[] = {0xFF, 0xC1, 0, 11, 8, 0, 16, 0, 16, 1, 1, 0x11, 0};
-		for (const uint8 b : faux)
-			bombe.PushBack(b);
-		for (int32 k = 0; k < perdus * 3; ++k)
-			bombe.PushBack(0x20);
-		const usize grand = bombe.Size();
-		for (usize i = cadre; i < saine.Size(); ++i)
-			bombe.PushBack(saine[i]);
-		bombe[grand + 5] = bombe[grand + 7] = 0xEA;
-		bombe[grand + 6] = bombe[grand + 8] = 0x60;
+	for (int32 lost = 0; lost < 2; ++lost) {
+		NkVector<uint8> bomb;
+		for (usize i = 0; i < frameSize; ++i)
+			bomb.PushBack(intact[i]);
+		const uint8 wrong[] = {0xFF, 0xC1, 0, 11, 8, 0, 16, 0, 16, 1, 1, 0x11, 0};
+		for (const uint8 b : wrong)
+			bomb.PushBack(b);
+		for (int32 k = 0; k < lost * 3; ++k)
+			bomb.PushBack(0x20);
+		const usize longSide = bomb.Size();
+		for (usize i = frameSize; i < intact.Size(); ++i)
+			bomb.PushBack(intact[i]);
+		bomb[longSide + 5] = bomb[longSide + 7] = 0xEA;
+		bomb[longSide + 6] = bomb[longSide + 8] = 0x60;
 		NkPhotoImportResult r;
-		ASSERT_FALSE(NkPhotoImportMemory(bombe.Data(), bombe.Size(), tout, r));
-		ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE), int32(r.error));
+		ASSERT_FALSE(NkPhotoImportMemory(bomb.Data(), bomb.Size(), all, r));
+		ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Too_Large), int32(r.error));
 	}
-	int32 lus = 0;
-	for (int32 graine = 1; graine <= 600; ++graine) {
-		NkVector<uint8> v = saine;
-		uint32 h = uint32(graine) * 2654435761u;
+	int32 readCount = 0;
+	for (int32 seed = 1; seed <= 600; ++seed) {
+		NkVector<uint8> v = intact;
+		uint32 h = uint32(seed) * 2654435761u;
 		for (int32 k = 0; k < 5; ++k) {
 			h = h * 1664525u + 1013904223u;
-			v[(h >> 8) % (graine & 1 ? v.Size() : usize(700))] = uint8(h >> 3);
+			v[(h >> 8) % (seed & 1 ? v.Size() : usize(700))] = uint8(h >> 3);
 		}
-		if (graine % 3 == 0)
-			v = Couper(v, int32(h % 97) + 2, 100);
+		if (seed % 3 == 0)
+			v = Truncate(v, int32(h % 97) + 2, 100);
 		NkPhotoImportResult r;
-		NkPhotoImportMemory(v.Data(), v.Size(), tout, r);
+		NkPhotoImportMemory(v.Data(), v.Size(), all, r);
 		ASSERT_TRUE(r.rowsRead <= r.rowsTotal);
-		++lus;
+		++readCount;
 	}
-	ASSERT_EQUAL(600, lus);
+	ASSERT_EQUAL(600, readCount);
 }
 
-TEST_CASE(NKPhotoOptions, MetadonneesEtOriginal) {
-	const NkVector<uint8> jpg = EnJPEGOriente(Quartiers(300, 200), 6);
-	const NkString d = Dossier("metadonnees");
+TEST_CASE(NKPhotoOptions, MetadataAndOriginal) {
+	const NkVector<uint8> jpg = ToOrientedJPEG(Quadrants(300, 200), 6);
+	const NkString d = Folder("metadonnees");
 	NkPhotoImportOptions o;
 	NkPhotoImportResult r;
 	ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), o, r));
@@ -515,137 +515,137 @@ TEST_CASE(NKPhotoOptions, MetadonneesEtOriginal) {
 	o.stripMetadata = false;
 	o.keepOriginal = true;
 	ASSERT_TRUE(NkPhotoImportMemory(jpg.Data(), jpg.Size(), o, r));
-	ASSERT_TRUE(Contient(r.exif, "GPS-TEMOIN", 10));
-	ASSERT_TRUE(Memes(jpg, r.original));
+	ASSERT_TRUE(Contains(r.exif, "GPS-TEMOIN", 10));
+	ASSERT_TRUE(Same(jpg, r.original));
 	for (int32 format = 0; format < 2; ++format) {
 		NkPhotoSaveOptions s;
 		s.jpeg = format == 0;
 		s.exif = r.exif;
-		const NkString chemin = d + (s.jpeg ? "/garde.jpg" : "/garde.png");
-		ASSERT_EQUAL(0, int32(NkPhotoSave(r.image, chemin, s)));
-		const NkVector<uint8> ecrit = NkFile::ReadAllBytes(chemin.CStr());
-		ASSERT_TRUE(Contient(ecrit, "GPS-TEMOIN", 10));
-		ASSERT_TRUE(Contient(ecrit, s.jpeg ? "Exif" : "eXIf", 4));
+		const NkString path = d + (s.jpeg ? "/garde.jpg" : "/garde.png");
+		ASSERT_EQUAL(0, int32(NkPhotoSave(r.image, path, s)));
+		const NkVector<uint8> written = NkFile::ReadAllBytes(path.CStr());
+		ASSERT_TRUE(Contains(written, "GPS-TEMOIN", 10));
+		ASSERT_TRUE(Contains(written, s.jpeg ? "Exif" : "eXIf", 4));
 		// L'étiquette d'orientation est remise à « droite » : relue, la photo ne tourne pas une seconde fois.
-		NkPhotoImportResult relue;
-		ASSERT_TRUE(NkPhotoImportMemory(ecrit.Data(), ecrit.Size(), {}, relue));
-		ASSERT_FALSE(relue.damaged);
-		ASSERT_EQUAL(1, relue.orientation);
-		ASSERT_EQUAL(300, relue.image.Width());
-		ASSERT_EQUAL(kDroit, Coins(relue.image));
+		NkPhotoImportResult reread;
+		ASSERT_TRUE(NkPhotoImportMemory(written.Data(), written.Size(), {}, reread));
+		ASSERT_FALSE(reread.damaged);
+		ASSERT_EQUAL(1, reread.orientation);
+		ASSERT_EQUAL(300, reread.image.Width());
+		ASSERT_EQUAL(kUpright, Corners(reread.image));
 	}
 
 	// L'original est rendu même quand l'image est refusée.
-	const NkVector<uint8> coupee = Couper(jpg, 1, 2);
-	ASSERT_FALSE(NkPhotoImportMemory(coupee.Data(), coupee.Size(), o, r));
-	ASSERT_TRUE(Memes(coupee, r.original));
+	const NkVector<uint8> truncated = Truncate(jpg, 1, 2);
+	ASSERT_FALSE(NkPhotoImportMemory(truncated.Data(), truncated.Size(), o, r));
+	ASSERT_TRUE(Same(truncated, r.original));
 }
 
-TEST_CASE(NKPhotoOptions, LaDemandeVaJusquAuSelecteur) {
-	const NkString d = Dossier("demande");
-	const NkString source = Dossier("dehors3") + "/photo.jpg";
-	const NkVector<uint8> coupee = Couper(EnJPEGOriente(Quartiers(400, 320), 3), 2, 3);
-	NkFile::WriteAllBytes(source.CStr(), coupee);
+TEST_CASE(NKPhotoOptions, RequestReachesThePicker) {
+	const NkString d = Folder("demande");
+	const NkString source = Folder("dehors3") + "/photo.jpg";
+	const NkVector<uint8> truncated = Truncate(ToOrientedJPEG(Quadrants(400, 320), 3), 2, 3);
+	NkFile::WriteAllBytes(source.CStr(), truncated);
 	NkPhotoPickRequest q;
 	q.slot = "profil";
 	// voie 0 : l'ordinateur importe ; voie 1 : le pont du téléphone n'a fait que recopier l'original.
-	for (int32 voie = 0; voie < 2; ++voie) {
-		FournisseurDuBanc f;
-		f.reponse = voie == 0 ? 1 : 4;
+	for (int32 path = 0; path < 2; ++path) {
+		BenchProvider f;
+		f.answer = path == 0 ? 1 : 4;
 		f.source = source;
 		NkPhotoPicker p(&f);
 		p.SetFolder(d);
 
-		q.damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_REFUSE;
+		q.damaged = NkPhotoDamaged::NK_PhotoDamaged_Refuse;
 		q.keepOriginal = false;
 		q.applyOrientation = true;
 		ASSERT_TRUE(p.Open(q));
 		p.Update();
-		ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_REFUSED), int32(p.GetState()));
-		ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_TRUNCATED), int32(p.GetError()));
+		ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Refused), int32(p.GetState()));
+		ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Truncated), int32(p.GetError()));
 		ASSERT_TRUE(p.GetRefusedInfo().damaged); // de quoi dire « 200 lignes sur 320 » au joueur
 		ASSERT_TRUE(p.GetRefusedInfo().rowsRead > 0 && p.GetRefusedInfo().rowsRead < 320);
 		ASSERT_EQUAL(320, int32(p.GetRefusedInfo().rowsTotal));
 		p.Reset();
 
-		q.damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP;
+		q.damaged = NkPhotoDamaged::NK_PhotoDamaged_Keep;
 		q.keepOriginal = true;
 		q.applyOrientation = false;
 		ASSERT_TRUE(p.Open(q));
 		// Voie du téléphone : l'application meurt ici ; la neuve ne connaît pas la demande, elle la relit sur le disque.
-		NkPhotoPicker neuf;
-		neuf.SetFolder(d);
-		if (voie == 1)
-			ASSERT_TRUE(neuf.Recover("profil"));
+		NkPhotoPicker fresh;
+		fresh.SetFolder(d);
+		if (path == 1)
+			ASSERT_TRUE(fresh.Recover("profil"));
 		else
 			p.Update();
 		NkPhotoPickResult r;
-		ASSERT_TRUE((voie == 1 ? neuf : p).TakeResult(r));
+		ASSERT_TRUE((path == 1 ? fresh : p).TakeResult(r));
 		ASSERT_EQUAL(1, int32(r.files.Size()));
 		ASSERT_EQUAL(1, int32(r.originals.Size()));
 		if (r.files.Empty() || r.originals.Empty())
 			return; // déjà rouge : la suite lirait une liste vide
 		ASSERT_TRUE(r.damaged);
 		ASSERT_EQUAL(320, int32(r.rowsTotal));
-		ASSERT_TRUE(Memes(coupee, NkFile::ReadAllBytes(r.originals[0].CStr())));
-		NkPhotoImportResult relue;
-		ASSERT_TRUE(NkPhotoImportFile(r.files[0], {}, relue));
-		ASSERT_EQUAL(4, Teinte(relue.image, 200, 319)); // ni redressée, ni remplie
-		ASSERT_TRUE(Memes(coupee, NkFile::ReadAllBytes(source.CStr()))); // l'image du joueur est intacte
+		ASSERT_TRUE(Same(truncated, NkFile::ReadAllBytes(r.originals[0].CStr())));
+		NkPhotoImportResult reread;
+		ASSERT_TRUE(NkPhotoImportFile(r.files[0], {}, reread));
+		ASSERT_EQUAL(4, Shade(reread.image, 200, 319)); // ni redressée, ni remplie
+		ASSERT_TRUE(Same(truncated, NkFile::ReadAllBytes(source.CStr()))); // l'image du joueur est intacte
 	}
 }
 
 // Android lit une photo aux données écrasées sans rien en dire : le jeu doit l'apprendre quand même, et l'image du
 // système reste quand elle est bonne.
-TEST_CASE(NKPhotoOptions, LeSystemeNeDitPasTout) {
-	const NkString d = Dossier("systeme");
-	const NkString source = Dossier("dehors4") + "/photo";
-	const NkVector<uint8> saine = EnJPEGOriente(Quartiers(400, 320), 6);
-	NkVector<uint8> geante = saine; // seules les dimensions annoncées changent : 20000 sur 20000
-	for (usize i = 0; i + 8 < geante.Size(); ++i) {
-		if (geante[i] == 0xFF && geante[i + 1] == 0xC0) {
-			geante[i + 5] = geante[i + 7] = 0x4E;
-			geante[i + 6] = geante[i + 8] = 0x20;
+TEST_CASE(NKPhotoOptions, SystemDoesNotTellEverything) {
+	const NkString d = Folder("systeme");
+	const NkString source = Folder("dehors4") + "/photo";
+	const NkVector<uint8> intact = ToOrientedJPEG(Quadrants(400, 320), 6);
+	NkVector<uint8> giant = intact; // seules les dimensions annoncées changent : 20000 sur 20000
+	for (usize i = 0; i + 8 < giant.Size(); ++i) {
+		if (giant[i] == 0xFF && giant[i + 1] == 0xC0) {
+			giant[i + 5] = giant[i + 7] = 0x4E;
+			giant[i + 6] = giant[i + 8] = 0x20;
 			break;
 		}
 	}
 	// Ce que fait chaque cas : la source, la demande, la largeur attendue (0 : refusée ; 8 : l'image du système).
-	struct Cas {
-			NkVector<uint8> octets;
-			bool garder;
-			bool origine;
-			bool tait; // vrai : le système rend son image ; faux : il refuse
-			int32 largeur;
-			bool abimee;
+	struct Case {
+			NkVector<uint8> bytes;
+			bool keep;
+			bool original;
+			bool silent; // vrai : le système rend son image ; faux : il refuse
+			int32 width;
+			bool damaged;
 	};
-	const Cas cas[8] = {
-		{saine, false, false, true, 8, false},					   // bonne : la sienne reste
-		{Corrompre(saine), false, false, true, 0, true},		   // abîmée en silence : refusée, et dite
-		{Corrompre(saine), true, false, true, 200, true},		   // gardée : la nôtre, et dite
-		{EnPNG(Quartiers(40, 30)), false, false, true, 8, false},  // pas un JPEG : la sienne reste
-		{geante, false, false, true, 8, false},					   // au-delà de notre limite : la sienne reste
-		{geante, true, true, true, 8, false},					   // de même avec des options, original compris
-		{saine, false, false, false, 200, false},				   // il la refuse, nous savons la lire
-		{EnPNG(Quartiers(40, 30)), false, true, true, 40, false}}; // demande à nous : la nôtre, original compris
+	const Case cases[8] = {
+		{intact, false, false, true, 8, false},					   // bonne : la sienne reste
+		{Corrupt(intact), false, false, true, 0, true},		   // abîmée en silence : refusée, et dite
+		{Corrupt(intact), true, false, true, 200, true},		   // gardée : la nôtre, et dite
+		{ToPNG(Quadrants(40, 30)), false, false, true, 8, false},  // pas un JPEG : la sienne reste
+		{giant, false, false, true, 8, false},					   // au-delà de notre limite : la sienne reste
+		{giant, true, true, true, 8, false},					   // de même avec des options, original compris
+		{intact, false, false, false, 200, false},				   // il la refuse, nous savons la lire
+		{ToPNG(Quadrants(40, 30)), false, true, true, 40, false}}; // demande à nous : la nôtre, original compris
 	for (int32 i = 0; i < 8; ++i) {
-		const Cas &c = cas[i];
-		NkFile::WriteAllBytes(source.CStr(), c.octets);
-		FournisseurDuBanc f;
-		f.reponse = c.tait ? 5 : 4;
+		const Case &c = cases[i];
+		NkFile::WriteAllBytes(source.CStr(), c.bytes);
+		BenchProvider f;
+		f.answer = c.silent ? 5 : 4;
 		f.source = source;
 		NkPhotoPicker p(&f);
 		p.SetFolder(d);
 		NkPhotoPickRequest q;
 		q.slot = "profil";
 		q.maxSide = 200;
-		q.damaged = c.garder ? NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP : NkPhotoDamaged::NK_PHOTO_DAMAGED_REFUSE;
-		q.keepOriginal = c.origine;
+		q.damaged = c.keep ? NkPhotoDamaged::NK_PhotoDamaged_Keep : NkPhotoDamaged::NK_PhotoDamaged_Refuse;
+		q.keepOriginal = c.original;
 		ASSERT_TRUE(p.Open(q));
 		ASSERT_TRUE(NkFile::Exists(NkPhotoPicker::RequestPath(d, "profil").CStr()));
 		p.Update();
-		if (c.largeur == 0) {
-			ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_REFUSED), int32(p.GetState()));
-			ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_CORRUPT), int32(p.GetError()));
+		if (c.width == 0) {
+			ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Refused), int32(p.GetState()));
+			ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Corrupt), int32(p.GetError()));
 			ASSERT_TRUE(p.GetRefusedInfo().damaged);
 			ASSERT_TRUE(p.GetRefusedInfo().rowsTotal > 0);
 			p.Reset();
@@ -654,62 +654,62 @@ TEST_CASE(NKPhotoOptions, LeSystemeNeDitPasTout) {
 			NkPhotoPickResult r;
 			ASSERT_TRUE(p.TakeResult(r));
 			ASSERT_EQUAL(1, int32(r.files.Size()));
-			ASSERT_EQUAL(c.origine ? 1 : 0, int32(r.originals.Size()));
+			ASSERT_EQUAL(c.original ? 1 : 0, int32(r.originals.Size()));
 			if (r.files.Empty())
 				return; // déjà rouge
-			NkPhotoImportResult relue;
-			ASSERT_TRUE(NkPhotoImportFile(r.files[0], {}, relue));
-			ASSERT_EQUAL(c.largeur, relue.image.Width());
-			ASSERT_EQUAL(c.abimee, r.damaged);
+			NkPhotoImportResult reread;
+			ASSERT_TRUE(NkPhotoImportFile(r.files[0], {}, reread));
+			ASSERT_EQUAL(c.width, reread.image.Width());
+			ASSERT_EQUAL(c.damaged, r.damaged);
 			if (!r.originals.Empty())
-				ASSERT_TRUE(Memes(c.octets, NkFile::ReadAllBytes(r.originals[0].CStr())));
+				ASSERT_TRUE(Same(c.bytes, NkFile::ReadAllBytes(r.originals[0].CStr())));
 		}
 		// L'original recopié ne traîne pas, sauf quand c'est lui qui est rendu.
-		ASSERT_EQUAL(c.origine && c.largeur == 8, NkFile::Exists((d + "/profil@7.brute").CStr()));
+		ASSERT_EQUAL(c.original && c.width == 8, NkFile::Exists((d + "/profil@7.brute").CStr()));
 		NkFile::Delete((d + "/profil@7.brute").CStr());
 	}
 }
 
-TEST_CASE(NKPhotoImport, Recadrage) {
-	const NkImage im = Quartiers(300, 200);
-	const NkPhotoCropRect carre = NkPhotoCoverRect(300, 200, 1.f);
-	ASSERT_NEAR(50.f, carre.x, 0.01f);
-	ASSERT_NEAR(200.f, carre.width, 0.01f);
-	const NkImage rond = NkPhotoCrop(im, carre, 128, 128, true);
-	ASSERT_EQUAL(128, rond.Width());
-	ASSERT_EQUAL(0, int32(rond.RowPtr(0)[3]));
-	ASSERT_EQUAL(255, int32(rond.RowPtr(64)[64 * 4 + 3]));
+TEST_CASE(NKPhotoImport, Cropping) {
+	const NkImage im = Quadrants(300, 200);
+	const NkPhotoCropRect square = NkPhotoCoverRect(300, 200, 1.f);
+	ASSERT_NEAR(50.f, square.x, 0.01f);
+	ASSERT_NEAR(200.f, square.width, 0.01f);
+	const NkImage disc = NkPhotoCrop(im, square, 128, 128, true);
+	ASSERT_EQUAL(128, disc.Width());
+	ASSERT_EQUAL(0, int32(disc.RowPtr(0)[3]));
+	ASSERT_EQUAL(255, int32(disc.RowPtr(64)[64 * 4 + 3]));
 	// Un doigt qui sort de l'image : borné, jamais refusé.
-	NkPhotoCropRect loin;
-	loin.x = -500.f;
-	loin.y = 5000.f;
-	loin.width = 50.f;
-	loin.height = 50.f;
-	ASSERT_TRUE(NkPhotoCrop(im, loin, 32, 32).IsValid());
+	NkPhotoCropRect far;
+	far.x = -500.f;
+	far.y = 5000.f;
+	far.width = 50.f;
+	far.height = 50.f;
+	ASSERT_TRUE(NkPhotoCrop(im, far, 32, 32).IsValid());
 }
 
-TEST_CASE(NKPhotoPicker, ChoisirAnnulerRefuser) {
-	const NkString d = Dossier("choix");
-	const NkString source = Dossier("dehors") + "/vacances.jpg";
-	NkFile::WriteAllBytes(source.CStr(), EnJPEGOriente(Quartiers(1600, 900), 8));
-	FournisseurDuBanc banc;
-	NkPhotoPicker p(&banc);
+TEST_CASE(NKPhotoPicker, ChooseCancelRefuse) {
+	const NkString d = Folder("choix");
+	const NkString source = Folder("dehors") + "/vacances.jpg";
+	NkFile::WriteAllBytes(source.CStr(), ToOrientedJPEG(Quadrants(1600, 900), 8));
+	BenchProvider bench;
+	NkPhotoPicker p(&bench);
 	p.SetFolder(d);
 	NkPhotoPickRequest q;
 	q.slot = "profil";
 
-	banc.reponse = 1;
-	banc.source = source;
+	bench.answer = 1;
+	bench.source = source;
 	ASSERT_TRUE(p.Open(q));
 	p.Update();
-	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_CHOSEN), int32(p.GetState()));
+	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Chosen), int32(p.GetState()));
 	NkPhotoPickResult r;
 	ASSERT_TRUE(p.TakeResult(r));
 	ASSERT_EQUAL(1, int32(r.files.Size()));
 	NkPhotoImportResult im;
 	ASSERT_TRUE(NkPhotoImportFile(r.files[0], {}, im));
 	ASSERT_EQUAL(1024, im.image.Width());
-	ASSERT_EQUAL(kDroit, Coins(im.image));
+	ASSERT_EQUAL(kUpright, Corners(im.image));
 	ASSERT_FALSE(p.TakeResult(r)); // un résultat ne se rend qu'une fois
 
 	// Une seconde photo remplace la première, sans toucher à celle d'un autre nom.
@@ -722,72 +722,72 @@ TEST_CASE(NKPhotoPicker, ChoisirAnnulerRefuser) {
 	ASSERT_FALSE(NkFile::Exists(r.files[0].CStr()) && r.files[0] != r2.files[0]);
 	ASSERT_TRUE(NkFile::Exists((d + "/profil_2@1.png").CStr()));
 
-	banc.reponse = 2;
+	bench.answer = 2;
 	ASSERT_TRUE(p.Open(q));
 	p.Update();
-	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_CANCELLED), int32(p.GetState()));
+	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Cancelled), int32(p.GetState()));
 	p.Reset();
 
 	NkFile::WriteAllText(source.CStr(), "ceci n'est pas une image, malgre son nom");
-	banc.reponse = 1;
+	bench.answer = 1;
 	ASSERT_TRUE(p.Open(q));
 	p.Update();
-	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_REFUSED), int32(p.GetState()));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_NOT_AN_IMAGE), int32(p.GetError()));
+	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Refused), int32(p.GetState()));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_Not_An_Image), int32(p.GetError()));
 	p.Reset();
 
-	banc.reponse = 3;
+	bench.answer = 3;
 	ASSERT_FALSE(p.Open(q));
-	ASSERT_EQUAL(int32(NkPhotoError::NK_PHOTO_ERROR_NO_PICKER), int32(p.GetError()));
+	ASSERT_EQUAL(int32(NkPhotoError::NK_PhotoError_No_Picker), int32(p.GetError()));
 	p.Reset();
 	q.slot = "../evasion";
 	ASSERT_FALSE(p.Open(q));
 }
 
-TEST_CASE(NKPhotoPicker, ApplicationTueePendantLeChoix) {
-	const NkString d = Dossier("tuee");
-	const NkString source = Dossier("dehors2") + "/a.png";
-	NkFile::WriteAllBytes(source.CStr(), EnPNG(Quartiers(300, 200)));
+TEST_CASE(NKPhotoPicker, AppKilledDuringTheChoice) {
+	const NkString d = Folder("tuee");
+	const NkString source = Folder("dehors2") + "/a.png";
+	NkFile::WriteAllBytes(source.CStr(), ToPNG(Quadrants(300, 200)));
 	NkPhotoPickRequest q;
 	q.slot = "profil";
 	{
-		FournisseurDuBanc muet; // ouvre, puis l'application meurt avant la réponse
-		NkPhotoPicker mort(&muet);
-		mort.SetFolder(d);
-		ASSERT_TRUE(mort.Open(q));
+		BenchProvider silent; // ouvre, puis l'application meurt avant la réponse
+		NkPhotoPicker dead(&silent);
+		dead.SetFolder(d);
+		ASSERT_TRUE(dead.Open(q));
 	}
 	NkPhotoPickResult r;
 	{
 		// Vu sur l'émulateur : la réponse arrive APRÈS le démarrage du jeu. Recover ne la voit pas, Update la guette.
-		NkPhotoPicker tard;
-		tard.SetFolder(d);
-		ASSERT_FALSE(tard.Recover("profil"));
-		tard.Update();
-		ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_IDLE), int32(tard.GetState()));
+		NkPhotoPicker late;
+		late.SetFolder(d);
+		ASSERT_FALSE(late.Recover("profil"));
+		late.Update();
+		ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Idle), int32(late.GetState()));
 		NkPhotoPicker::ImportInto(d, q, source);
-		const float64 fin = NkChrono::Now().seconds + 3.0;
-		while (tard.GetState() == NkPhotoPickState::NK_PHOTO_PICK_IDLE && NkChrono::Now().seconds < fin)
-			tard.Update();
-		ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_CHOSEN), int32(tard.GetState()));
-		ASSERT_TRUE(tard.TakeResult(r));
+		const float64 end = NkChrono::Now().seconds + 3.0;
+		while (late.GetState() == NkPhotoPickState::NK_PhotoPickState_Idle && NkChrono::Now().seconds < end)
+			late.Update();
+		ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Chosen), int32(late.GetState()));
+		ASSERT_TRUE(late.TakeResult(r));
 	}
-	NkPhotoPicker neuf;
-	neuf.SetFolder(d);
+	NkPhotoPicker fresh;
+	fresh.SetFolder(d);
 	NkPhotoPicker::ImportInto(d, q, source); // ce que fait l'activité neuve
-	ASSERT_TRUE(neuf.Recover("profil"));
-	ASSERT_TRUE(neuf.TakeResult(r));
+	ASSERT_TRUE(fresh.Recover("profil"));
+	ASSERT_TRUE(fresh.TakeResult(r));
 	ASSERT_TRUE(NkFile::Exists(r.files[0].CStr()));
 
 	// Un résultat qui désigne un fichier hors du dossier privé est refusé.
-	NkVector<NkString> dehors;
-	dehors.PushBack(source);
-	NkPhotoPicker::WriteChosen(d, "profil", dehors);
-	ASSERT_TRUE(neuf.Recover("profil"));
-	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PHOTO_PICK_REFUSED), int32(neuf.GetState()));
+	NkVector<NkString> outside;
+	outside.PushBack(source);
+	NkPhotoPicker::WriteChosen(d, "profil", outside);
+	ASSERT_TRUE(fresh.Recover("profil"));
+	ASSERT_EQUAL(int32(NkPhotoPickState::NK_PhotoPickState_Refused), int32(fresh.GetState()));
 }
 
-TEST_CASE(NKPhotoCamera, DroiteDansToutesLesTenues) {
-	const NkCameraFacing cotes[2] = {NkCameraFacing::NK_CAMERA_FACING_BACK, NkCameraFacing::NK_CAMERA_FACING_FRONT};
+TEST_CASE(NKPhotoCamera, UprightInEveryGrip) {
+	const NkCameraFacing sides[2] = {NkCameraFacing::NK_CameraFacing_Back, NkCameraFacing::NK_CameraFacing_Front};
 	const NkPixelFormat formats[3] = {NkPixelFormat::NK_PIXEL_YUV420, NkPixelFormat::NK_PIXEL_NV12, NkPixelFormat::NK_PIXEL_RGBA8};
 	for (int32 f = 0; f < 3; ++f) {
 		for (int32 c = 0; c < 2; ++c) {
@@ -797,62 +797,62 @@ TEST_CASE(NKPhotoCamera, DroiteDansToutesLesTenues) {
 				cam.settings.displayRotation = rotation;
 				NkPhotoCamera photo(&cam);
 				NkPhotoCameraConfig config;
-				config.facing = cotes[c];
+				config.facing = sides[c];
 				config.width = 640;
 				config.height = 480;
 				ASSERT_TRUE(photo.Open(config));
-				Avancer(photo);
-				ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE), int32(photo.GetState()));
-				NkImage prise;
-				ASSERT_TRUE(photo.TakePhoto(prise));
-				ASSERT_EQUAL(kDroit, Coins(prise));
-				ASSERT_EQUAL(c == 1 ? kMiroir : kDroit, Coins(photo.GetPreview()));
+				Advance(photo);
+				ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PhotoCameraState_Live), int32(photo.GetState()));
+				NkImage shot;
+				ASSERT_TRUE(photo.TakePhoto(shot));
+				ASSERT_EQUAL(kUpright, Corners(shot));
+				ASSERT_EQUAL(c == 1 ? kMirrored : kUpright, Corners(photo.GetPreview()));
 				// Téléphone debout : image debout.
-				const bool debout = rotation == 0 || rotation == 180;
-				ASSERT_EQUAL(debout ? 480 : 640, prise.Width());
+				const bool portrait = rotation == 0 || rotation == 180;
+				ASSERT_EQUAL(portrait ? 480 : 640, shot.Width());
 				// Le disque reste rond : même largeur et même hauteur au pixel près.
 				int32 large = 0;
-				int32 haut = 0;
-				for (int32 x = 0; x < prise.Width(); ++x)
-					large += Teinte(prise, x, prise.Height() / 2) == 4 ? 1 : 0;
-				for (int32 y = 0; y < prise.Height(); ++y)
-					haut += Teinte(prise, prise.Width() / 2, y) == 4 ? 1 : 0;
+				int32 tall = 0;
+				for (int32 x = 0; x < shot.Width(); ++x)
+					large += Shade(shot, x, shot.Height() / 2) == 4 ? 1 : 0;
+				for (int32 y = 0; y < shot.Height(); ++y)
+					tall += Shade(shot, shot.Width() / 2, y) == 4 ? 1 : 0;
 				ASSERT_TRUE(large > 100);
-				ASSERT_NEAR(float32(large), float32(haut), 3.f);
+				ASSERT_NEAR(float32(large), float32(tall), 3.f);
 			}
 		}
 	}
 }
 
-TEST_CASE(NKPhotoCamera, PermissionsEtRefus) {
-	struct Cas {
-			NkCameraPermission reponse;
-			NkPhotoCameraError attendu;
+TEST_CASE(NKPhotoCamera, PermissionsAndRefusals) {
+	struct Case {
+			NkCameraPermission answer;
+			NkPhotoCameraError expected;
 	};
-	const Cas cas[3] = {
-		{NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED, NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NONE},
-		{NkCameraPermission::NK_CAMERA_PERMISSION_DENIED, NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_DENIED},
-		{NkCameraPermission::NK_CAMERA_PERMISSION_DENIED_FOREVER, NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_DENIED_FOREVER},
+	const Case cases[3] = {
+		{NkCameraPermission::NK_CameraPermission_Granted, NkPhotoCameraError::NK_PhotoCameraError_None},
+		{NkCameraPermission::NK_CameraPermission_Denied, NkPhotoCameraError::NK_PhotoCameraError_Denied},
+		{NkCameraPermission::NK_CameraPermission_Denied_Forever, NkPhotoCameraError::NK_PhotoCameraError_Denied_Forever},
 	};
-	for (const Cas &k : cas) {
+	for (const Case &k : cases) {
 		NkSyntheticCameraBackend cam;
-		cam.settings.permission = NkCameraPermission::NK_CAMERA_PERMISSION_NOT_ASKED;
-		cam.settings.answer = k.reponse;
+		cam.settings.permission = NkCameraPermission::NK_CameraPermission_Not_Asked;
+		cam.settings.answer = k.answer;
 		NkPhotoCamera photo(&cam);
 		ASSERT_EQUAL(0, int32(cam.askCount)); // rien n'est demandé avant de s'en servir
 		ASSERT_TRUE(photo.Open());
 		ASSERT_EQUAL(1, int32(cam.askCount));
-		ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PHOTO_CAMERA_ASKING), int32(photo.GetState()));
+		ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PhotoCameraState_Asking), int32(photo.GetState()));
 		ASSERT_EQUAL(0, int32(cam.openCount));
 		photo.OnPause(); // la question du système met le jeu en pause : elle ne s'annule pas pour autant
 		photo.OnResume();
-		Avancer(photo, 10);
-		ASSERT_EQUAL(int32(k.attendu), int32(photo.GetError()));
-		ASSERT_EQUAL(k.attendu == NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NONE ? 1 : 0, int32(cam.openCount));
+		Advance(photo, 10);
+		ASSERT_EQUAL(int32(k.expected), int32(photo.GetError()));
+		ASSERT_EQUAL(k.expected == NkPhotoCameraError::NK_PhotoCameraError_None ? 1 : 0, int32(cam.openCount));
 	}
-	const NkCameraErrorCode codes[2] = {NkCameraErrorCode::NK_CAMERA_ERROR_BUSY, NkCameraErrorCode::NK_CAMERA_ERROR_DISABLED};
-	const NkPhotoCameraError messages[2] = {NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_BUSY,
-											NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_DISABLED};
+	const NkCameraErrorCode codes[2] = {NkCameraErrorCode::NK_CameraErrorCode_Busy, NkCameraErrorCode::NK_CameraErrorCode_Disabled};
+	const NkPhotoCameraError messages[2] = {NkPhotoCameraError::NK_PhotoCameraError_Busy,
+											NkPhotoCameraError::NK_PhotoCameraError_Disabled};
 	for (int32 i = 0; i < 2; ++i) {
 		NkSyntheticCameraBackend cam;
 		cam.settings.openError = codes[i];
@@ -865,7 +865,7 @@ TEST_CASE(NKPhotoCamera, PermissionsEtRefus) {
 		cam.settings.hasBack = cam.settings.hasFront = false;
 		NkPhotoCamera photo(&cam);
 		ASSERT_FALSE(photo.Open());
-		ASSERT_EQUAL(int32(NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NO_CAMERA), int32(photo.GetError()));
+		ASSERT_EQUAL(int32(NkPhotoCameraError::NK_PhotoCameraError_No_Camera), int32(photo.GetError()));
 	}
 	{
 		NkSyntheticCameraBackend cam;
@@ -874,87 +874,87 @@ TEST_CASE(NKPhotoCamera, PermissionsEtRefus) {
 		NkPhotoCameraConfig config;
 		config.firstImageTimeout = -1.f;
 		ASSERT_TRUE(photo.Open(config));
-		Avancer(photo);
-		ASSERT_EQUAL(int32(NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NO_IMAGE), int32(photo.GetError()));
+		Advance(photo);
+		ASSERT_EQUAL(int32(NkPhotoCameraError::NK_PhotoCameraError_No_Image), int32(photo.GetError()));
 		ASSERT_FALSE(cam.IsOpen());
 	}
 }
 
-TEST_CASE(NKPhotoCamera, ArrierePlanChangementEtInterruption) {
+TEST_CASE(NKPhotoCamera, BackgroundSwitchAndInterruption) {
 	NkSyntheticCameraBackend cam;
 	NkPhotoCamera photo(&cam);
 	ASSERT_TRUE(photo.Open());
-	Avancer(photo);
-	ASSERT_EQUAL(int32(NkCameraFacing::NK_CAMERA_FACING_FRONT), int32(photo.GetFacing()));
+	Advance(photo);
+	ASSERT_EQUAL(int32(NkCameraFacing::NK_CameraFacing_Front), int32(photo.GetFacing()));
 	ASSERT_TRUE(photo.Switch());
-	Avancer(photo);
-	ASSERT_EQUAL(int32(NkCameraFacing::NK_CAMERA_FACING_BACK), int32(photo.GetFacing()));
-	ASSERT_EQUAL(kDroit, Coins(photo.GetPreview()));
+	Advance(photo);
+	ASSERT_EQUAL(int32(NkCameraFacing::NK_CameraFacing_Back), int32(photo.GetFacing()));
+	ASSERT_EQUAL(kUpright, Corners(photo.GetPreview()));
 
 	photo.OnPause();
 	ASSERT_FALSE(cam.IsOpen()); // réellement fermée, pas seulement oubliée
-	const uint32 ouvertures = cam.openCount;
-	Avancer(photo, 20);
-	ASSERT_EQUAL(int32(ouvertures), int32(cam.openCount));
+	const uint32 openings = cam.openCount;
+	Advance(photo, 20);
+	ASSERT_EQUAL(int32(openings), int32(cam.openCount));
 	photo.OnResume();
-	Avancer(photo);
-	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE), int32(photo.GetState()));
-	ASSERT_EQUAL(int32(NkCameraFacing::NK_CAMERA_FACING_BACK), int32(photo.GetFacing())); // la même caméra
+	Advance(photo);
+	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PhotoCameraState_Live), int32(photo.GetState()));
+	ASSERT_EQUAL(int32(NkCameraFacing::NK_CameraFacing_Back), int32(photo.GetFacing())); // la même caméra
 
 	cam.Interrupt();
 	photo.Update();
-	ASSERT_EQUAL(int32(NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_INTERRUPTED), int32(photo.GetError()));
+	ASSERT_EQUAL(int32(NkPhotoCameraError::NK_PhotoCameraError_Interrupted), int32(photo.GetError()));
 
-	NkSyntheticCameraBackend seule;
-	seule.settings.hasBack = false;
-	NkPhotoCamera une(&seule);
-	ASSERT_TRUE(une.Open());
-	ASSERT_FALSE(une.CanSwitch());
-	ASSERT_FALSE(une.Switch());
+	NkSyntheticCameraBackend alone;
+	alone.settings.hasBack = false;
+	NkPhotoCamera one(&alone);
+	ASSERT_TRUE(one.Open());
+	ASSERT_FALSE(one.CanSwitch());
+	ASSERT_FALSE(one.Switch());
 }
 
-TEST_CASE(NKPhotoCamera, ArrierePlanOublieParLeJeu) {
-	NkPhotoCamera jamaisOuverte;
-	jamaisOuverte.Update(); // aucun dorsal encore : ne doit rien faire, ni tomber
+TEST_CASE(NKPhotoCamera, BackgroundForgottenByTheGame) {
+	NkPhotoCamera neverOpened;
+	neverOpened.Update(); // aucun dorsal encore : ne doit rien faire, ni tomber
 
 	NkSyntheticCameraBackend cam;
 	NkPhotoCamera photo(&cam);
 	ASSERT_TRUE(photo.Open());
-	Avancer(photo);
+	Advance(photo);
 	cam.settings.background = true; // le système nous met derrière, et le jeu n'appelle PAS OnPause
 	photo.Update();
 	ASSERT_FALSE(cam.IsOpen());
-	Avancer(photo, 10);
+	Advance(photo, 10);
 	ASSERT_FALSE(cam.IsOpen());
 	cam.settings.background = false;
-	Avancer(photo);
-	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE), int32(photo.GetState()));
+	Advance(photo);
+	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PhotoCameraState_Live), int32(photo.GetState()));
 
 	// Le jeu a demandé SA pause : le retour devant ne la lève pas à sa place.
 	cam.settings.background = true;
 	photo.Update();
 	photo.OnPause();
 	cam.settings.background = false;
-	Avancer(photo, 10);
+	Advance(photo, 10);
 	ASSERT_FALSE(cam.IsOpen());
 	photo.OnResume();
 	ASSERT_TRUE(cam.IsOpen());
 
 	// La boîte de permission met l'application derrière : on attend le retour, sans ouvrir ni renoncer.
-	NkSyntheticCameraBackend neuve;
-	neuve.settings.permission = NkCameraPermission::NK_CAMERA_PERMISSION_NOT_ASKED;
-	NkPhotoCamera demande(&neuve);
-	ASSERT_TRUE(demande.Open());
-	neuve.settings.background = true;
-	Avancer(demande, 10);
-	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PHOTO_CAMERA_ASKING), int32(demande.GetState()));
-	neuve.settings.background = false;
-	Avancer(demande, 10);
-	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE), int32(demande.GetState()));
-	ASSERT_EQUAL(1, int32(neuve.openCount));
+	NkSyntheticCameraBackend fresh;
+	fresh.settings.permission = NkCameraPermission::NK_CameraPermission_Not_Asked;
+	NkPhotoCamera request(&fresh);
+	ASSERT_TRUE(request.Open());
+	fresh.settings.background = true;
+	Advance(request, 10);
+	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PhotoCameraState_Asking), int32(request.GetState()));
+	fresh.settings.background = false;
+	Advance(request, 10);
+	ASSERT_EQUAL(int32(NkPhotoCameraState::NK_PhotoCameraState_Live), int32(request.GetState()));
+	ASSERT_EQUAL(1, int32(fresh.openCount));
 }
 
-TEST_CASE(NKPhotoCamera, CinquanteOuvertures) {
+TEST_CASE(NKPhotoCamera, FiftyOpenings) {
 	NkSyntheticCameraBackend cam;
 	{
 		NkPhotoCamera photo(&cam);
@@ -963,7 +963,7 @@ TEST_CASE(NKPhotoCamera, CinquanteOuvertures) {
 		config.height = 480;
 		for (int32 i = 0; i < 50; ++i) {
 			ASSERT_TRUE(photo.Open(config));
-			Avancer(photo, 2);
+			Advance(photo, 2);
 			if (i % 3 == 0)
 				photo.Switch();
 			if (i % 2 == 0)
@@ -976,10 +976,10 @@ TEST_CASE(NKPhotoCamera, CinquanteOuvertures) {
 	ASSERT_FALSE(cam.IsOpen());
 }
 
-TEST_CASE(NKPhotoCamera, ChoixDuMode) {
+TEST_CASE(NKPhotoCamera, ModeChoice) {
 	NkSyntheticCameraBackend cam;
-	const NkVector<NkCameraDevice> liste = cam.EnumerateDevices();
-	const NkVector<NkCameraDevice::Mode> &m = liste[0].modes;
+	const NkVector<NkCameraDevice> list = cam.EnumerateDevices();
+	const NkVector<NkCameraDevice::Mode> &m = list[0].modes;
 	ASSERT_EQUAL(2, NkCameraChooseMode(m, 1280, 720));
 	ASSERT_EQUAL(3, NkCameraChooseMode(m, 800, 600)); // jamais le premier de la liste (12 millions de pixels)
 	ASSERT_EQUAL(1, NkCameraChooseMode(m, 1600, 900));

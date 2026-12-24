@@ -10,7 +10,7 @@
 //
 // Raccourcis :
 //   P     : prise de photo PNG (NkCameraSystem::SaveFrameToFile)
-//   R     : demarre / arrete un enregistrement IMAGE_SEQUENCE_ONLY
+//   R     : demarre / arrete un enregistrement NK_Mode_Image_Sequence_Only
 //   Echap : quitte la demo
 // =============================================================================
 
@@ -122,7 +122,7 @@ namespace nkentseu {
 
 			NkCameraConfig camCfg;
 			camCfg.deviceIndex = 0;
-			camCfg.preset = NkCameraResolution::NK_CAM_RES_HD;
+			camCfg.preset = NkCameraResolution::NK_CameraResolution_HD;
 			// MIROIR PAR DÉFAUT dans CE viewer, et c'est un choix d'application,
 			// pas du moteur. Cette démo montre l'utilisateur à lui-même : la
 			// convention qu'il connaît — visio, appareil photo — est le miroir,
@@ -250,10 +250,10 @@ namespace nkentseu {
 								logger.Warn("[Viewer] Pas de frame pour la photo");
 							}
 						} else if (key == NkKey::NK_R) {
-							// Toggle record IMAGE_SEQUENCE_ONLY (sequence PNG).
+							// Toggle record NK_Mode_Image_Sequence_Only (sequence PNG).
 							if (!recordActive) {
 								NkVideoRecordConfig vcfg;
-								vcfg.mode = NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY;
+								vcfg.mode = NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only;
 								vcfg.outputPath = "capture/frame";
 								if (cam.StartVideoRecord(vcfg)) {
 									recordActive = true;

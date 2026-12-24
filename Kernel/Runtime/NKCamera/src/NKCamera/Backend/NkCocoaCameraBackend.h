@@ -3,6 +3,7 @@
 
 /**
  * @file NkCocoaCameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkCocoaCameraBackend : AVCaptureSession et AVCaptureVideoDataOutput pour le flux, AVAssetWriter pour
  *        l'enregistrement vidéo H.264 en temps réel. Le corps est dans NkCocoaCameraBackend.mm.
  * @ingroup CameraBackends
@@ -37,6 +38,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkCocoaCameraBackend
 	 * @brief Le dorsal macOS : AVFoundation pour le flux et l'enregistrement.
 	 * @ingroup CameraBackends
 	 */
@@ -103,13 +105,14 @@ namespace nkentseu {
 
 			// Appelé depuis le delegate ObjC
 			/**
+			 * @fn OnSampleBuffer
 			 * @brief Reçoit une image d'AVFoundation, appelé par le délégué Objective-C, et la livre.
 			 * @param cmSampleBuffer le CMSampleBufferRef de l'image, passé sans son type
 			 */
 			void OnSampleBuffer(void *cmSampleBuffer);
 
 		private:
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			uint32 mWidth = 0, mHeight = 0, mFPS = 30;
 			uint32 mFrameIdx = 0;
 			NkString mLastError;

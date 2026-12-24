@@ -19,8 +19,11 @@ caméra simulée pour les bancs (`Synthetic`).
 `nkentseudependson`). Construction par Jenga depuis la racine.
 
 **Noms.** Les noms du code sont en anglais, la documentation en français (blocs `/** @brief @param @return */`
-au-dessus de chaque symbole public, `@ingroup` sur chaque type). Ce passage de documentation n'a renommé aucun nom :
-les valeurs d'énumération gardent leur forme actuelle (`NK_CAMERA_FACING_BACK`, `NK_PIXEL_NV12`...).
+au-dessus de chaque symbole public, `@ingroup` sur chaque type). Les tables du renommage de ce module sont
+`Tools/EnglishNaming/tables/rename_NKCamera.tsv` (les noms français : locales, paramètres, fonctions internes, membres
+privés des dorsaux, noms des cas de banc) et `rename_NKCamera_enum.tsv` (les valeurs d'énumération, rejouables avec
+`nk_rename.py apply --table`) ; les valeurs s'écrivent `NK_CameraFacing_Back`, `NK_PhotoError_Too_Large`... Les
+valeurs de `NkPixelFormat` (`NK_PIXEL_NV12`...) appartiennent à NKWindow et suivent sa table.
 
 **Exemple** (`Docs/exemples/Runtime/NKCamera/camera_synthetique.cpp` : compilé, lié, exécuté ; sa sortie est comparée
 à `camera_synthetique.attendu`) :
@@ -37,16 +40,16 @@ int main() {
     NkSyntheticCameraBackend camera;
     NkPhotoCamera photo(&camera);
     NkPhotoCameraConfig config;
-    config.facing = NkCameraFacing::NK_CAMERA_FACING_BACK;
+    config.facing = NkCameraFacing::NK_CameraFacing_Back;
     config.width = 640;
     config.height = 480;
     photo.Open(config);                 // rend tout de suite
     for (int32 i = 0; i < 6; ++i)
         photo.Update();                 // une fois par image du jeu : la vue passe en direct
 
-    NkImage prise;
-    if (photo.TakePhoto(prise))         // droite et sans miroir : 480 x 640
-        NkPrintln("photo : {} x {}", prise.Width(), prise.Height());
+    NkImage shot;
+    if (photo.TakePhoto(shot))          // droite et sans miroir : 480 x 640
+        NkPrintln("photo : {} x {}", shot.Width(), shot.Height());
     photo.Close();
     return 0;
 }

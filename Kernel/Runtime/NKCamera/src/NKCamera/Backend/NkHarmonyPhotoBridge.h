@@ -3,6 +3,7 @@
 
 /**
  * @file NkHarmonyPhotoBridge.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les fonctions du pont ArkTS de HarmonyOS : sélecteur de photos, permission de la caméra, rotation de l'écran
  *        et passage à l'arrière-plan.
  * @ingroup CameraBackends
@@ -27,6 +28,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkHarmonyPhotoReady
 	 * @brief Le pont ArkTS s'est présenté : le sélecteur et la question de permission sont possibles.
 	 * @return vrai si le pont ArkTS est posé
 	 * @ingroup CameraBackends
@@ -34,6 +36,7 @@ namespace nkentseu {
 	bool NkHarmonyPhotoReady();
 
 	/**
+	 * @fn NkHarmonyPhotoFilesDir
 	 * @brief Dossier privé de l'application (context.filesDir), donné par ArkTS. Vide tant que le pont n'est pas posé.
 	 * @return le dossier privé ; vide sans le pont
 	 * @ingroup CameraBackends
@@ -41,6 +44,7 @@ namespace nkentseu {
 	NkString NkHarmonyPhotoFilesDir();
 
 	/**
+	 * @fn NkHarmonyPhotoPick
 	 * @brief Demande au pont d'ouvrir le sélecteur. Faux : personne n'a pris la demande.
 	 * @param folder le dossier privé où écrire la réponse
 	 * @param slot le nom du choix
@@ -52,19 +56,22 @@ namespace nkentseu {
 	bool NkHarmonyPhotoPick(const NkString &folder, const NkString &slot, uint32 maxSide, uint32 maxCount);
 
 	/**
+	 * @fn NkHarmonyCameraPermission
 	 * @brief État de ohos.permission.CAMERA, relu par ArkTS au démarrage et à chaque retour devant (réglages du téléphone).
 	 * @return l'état de la permission
 	 * @ingroup CameraBackends
 	 */
 	NkCameraPermission NkHarmonyCameraPermission();
 	/**
-	 * @brief Pose la question de permission par ArkTS ; la permission passe à NK_CAMERA_PERMISSION_PENDING jusqu'à la réponse.
+	 * @fn NkHarmonyAskCamera
+	 * @brief Pose la question de permission par ArkTS ; la permission passe à NK_CameraPermission_Pending jusqu'à la réponse.
 	 * @return vrai si la question est partie ; faux sans le pont
 	 * @ingroup CameraBackends
 	 */
 	bool NkHarmonyAskCamera();
 
 	/**
+	 * @fn NkHarmonyDisplayRotation
 	 * @brief Rotation de l'écran, en degrés : 0, 90, 180 ou 270.
 	 * @return la rotation, en degrés
 	 * @ingroup CameraBackends
@@ -72,6 +79,7 @@ namespace nkentseu {
 	int32 NkHarmonyDisplayRotation();
 
 	/**
+	 * @fn NkHarmonyInBackground
 	 * @brief La fenêtre de l'application est cachée.
 	 * @return vrai si la fenêtre est cachée
 	 * @ingroup CameraBackends

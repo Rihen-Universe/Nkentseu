@@ -123,8 +123,8 @@ namespace nkentseu {
 			dev.index = idx++;
 			dev.id = [[d uniqueID] UTF8String];
 			dev.name = [[d localizedName] UTF8String];
-			dev.facing = (d.position == AVCaptureDevicePositionFront) ? NkCameraFacing::NK_CAMERA_FACING_FRONT
-																	  : NkCameraFacing::NK_CAMERA_FACING_BACK;
+			dev.facing = (d.position == AVCaptureDevicePositionFront) ? NkCameraFacing::NK_CameraFacing_Front
+																	  : NkCameraFacing::NK_CameraFacing_Back;
 			for (AVCaptureDeviceFormat *fmt in d.formats) {
 				CMVideoDimensions dim = CMVideoFormatDescriptionGetDimensions(fmt.formatDescription);
 				NkCameraDevice::Mode m;
@@ -198,7 +198,7 @@ namespace nkentseu {
 		mWidth = config.width;
 		mHeight = config.height;
 		mFPS = config.fps;
-		mState = NkCameraState::NK_CAM_STATE_STREAMING;
+		mState = NkCameraState::NK_CameraState_Streaming;
 		return true;
 	}
 
@@ -212,7 +212,7 @@ namespace nkentseu {
 		p->vidDel = nil;
 		p->photoOut = nil;
 		p->device = nil;
-		mState = NkCameraState::NK_CAM_STATE_CLOSED;
+		mState = NkCameraState::NK_CameraState_Closed;
 	}
 
 	// ---------------------------------------------------------------------------
@@ -329,7 +329,7 @@ namespace nkentseu {
 	bool NkUIKitCameraBackend::StartVideoRecord(const NkVideoRecordConfig &config) {
 		if (mRecording)
 			return false;
-		if (config.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY) {
+		if (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 			mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on UIKit backend yet";
 			return false;
 		}
@@ -364,7 +364,7 @@ namespace nkentseu {
 		mFirstFrameTime = 0;
 		mRecordStart = NkChrono::Now();
 		mRecording = true;
-		mState = NkCameraState::NK_CAM_STATE_RECORDING;
+		mState = NkCameraState::NK_CameraState_Recording;
 		return true;
 	}
 
@@ -384,8 +384,8 @@ namespace nkentseu {
 			p->wrInput = nil;
 			p->adaptor = nil;
 		}
-		if (mState == NkCameraState::NK_CAM_STATE_RECORDING)
-			mState = NkCameraState::NK_CAM_STATE_STREAMING;
+		if (mState == NkCameraState::NK_CameraState_Recording)
+			mState = NkCameraState::NK_CameraState_Streaming;
 	}
 
 	bool NkUIKitCameraBackend::IsRecording() const {

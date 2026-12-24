@@ -31,7 +31,7 @@ namespace nkentseu {
 		NkString gDossierPrive;
 		napi_threadsafe_function gOuvrir = nullptr;
 		napi_threadsafe_function gDemander = nullptr;
-		NkAtomicInt32 gPermission{nk_int32(NkCameraPermission::NK_CAMERA_PERMISSION_NOT_ASKED)};
+		NkAtomicInt32 gPermission{nk_int32(NkCameraPermission::NK_CameraPermission_Not_Asked)};
 		NkAtomicBool gDerriere{false};
 		NkAtomicInt32 gRotation{0};
 
@@ -182,7 +182,7 @@ namespace nkentseu {
 		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
 		if (!gDemander)
 			return false;
-		gPermission.Store(nk_int32(NkCameraPermission::NK_CAMERA_PERMISSION_PENDING));
+		gPermission.Store(nk_int32(NkCameraPermission::NK_CameraPermission_Pending));
 		return napi_call_threadsafe_function(gDemander, nullptr, napi_tsfn_nonblocking) == napi_ok;
 	}
 

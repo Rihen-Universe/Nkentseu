@@ -40,7 +40,7 @@ tuer) ; `Recover()` retrouve la réponse au démarrage suivant.
 
 ### `error`
 
-La cause du refus ; `NK_PHOTO_ERROR_NONE` si l'image est acceptée. Vaut « illisible » tant que rien n'a été lu.
+La cause du refus ; `NK_PhotoError_None` si l'image est acceptée. Vaut « illisible » tant que rien n'a été lu.
 
 ### `damaged`
 

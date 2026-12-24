@@ -1,0 +1,78 @@
+module	kind	old_name	new_name	scope	note
+NKCamera	enumerator	nkentseu::NkLinuxCameraBackend::RecordMode::None	NK_RecordMode_None		
+NKCamera	enumerator	nkentseu::NkLinuxCameraBackend::RecordMode::VideoPipe	NK_RecordMode_Video_Pipe		
+NKCamera	enumerator	nkentseu::NkLinuxCameraBackend::RecordMode::ImageSequence	NK_RecordMode_Image_Sequence		
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_NONE	NK_CameraErrorCode_None		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_PERMISSION	NK_CameraErrorCode_Permission		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_NO_DEVICE	NK_CameraErrorCode_No_Device		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_BUSY	NK_CameraErrorCode_Busy		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_DISABLED	NK_CameraErrorCode_Disabled		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_INTERRUPTED	NK_CameraErrorCode_Interrupted		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraErrorCode::NK_CAMERA_ERROR_INTERNAL	NK_CameraErrorCode_Internal		préfixe commun retiré : Camera_Error
+NKCamera	enumerator	nkentseu::NkCameraFacing::NK_CAMERA_FACING_ANY	NK_CameraFacing_Any		
+NKCamera	enumerator	nkentseu::NkCameraFacing::NK_CAMERA_FACING_FRONT	NK_CameraFacing_Front		
+NKCamera	enumerator	nkentseu::NkCameraFacing::NK_CAMERA_FACING_BACK	NK_CameraFacing_Back		
+NKCamera	enumerator	nkentseu::NkCameraFacing::NK_CAMERA_FACING_EXTERNAL	NK_CameraFacing_External		
+NKCamera	enumerator	nkentseu::NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED	NK_CameraPermission_Granted		
+NKCamera	enumerator	nkentseu::NkCameraPermission::NK_CAMERA_PERMISSION_NOT_ASKED	NK_CameraPermission_Not_Asked		
+NKCamera	enumerator	nkentseu::NkCameraPermission::NK_CAMERA_PERMISSION_PENDING	NK_CameraPermission_Pending		
+NKCamera	enumerator	nkentseu::NkCameraPermission::NK_CAMERA_PERMISSION_DENIED	NK_CameraPermission_Denied		
+NKCamera	enumerator	nkentseu::NkCameraPermission::NK_CAMERA_PERMISSION_DENIED_FOREVER	NK_CameraPermission_Denied_Forever		
+NKCamera	enumerator	nkentseu::NkCameraResolution::NK_CAM_RES_CUSTOM	NK_CameraResolution_Custom		préfixe commun retiré : Cam_Res
+NKCamera	enumerator	nkentseu::NkCameraResolution::NK_CAM_RES_QVGA	NK_CameraResolution_QVGA		préfixe commun retiré : Cam_Res
+NKCamera	enumerator	nkentseu::NkCameraResolution::NK_CAM_RES_VGA	NK_CameraResolution_VGA		préfixe commun retiré : Cam_Res
+NKCamera	enumerator	nkentseu::NkCameraResolution::NK_CAM_RES_HD	NK_CameraResolution_HD		préfixe commun retiré : Cam_Res
+NKCamera	enumerator	nkentseu::NkCameraResolution::NK_CAM_RES_FHD	NK_CameraResolution_FHD		préfixe commun retiré : Cam_Res
+NKCamera	enumerator	nkentseu::NkCameraResolution::NK_CAM_RES_4K	NK_CameraResolution_4_K		préfixe commun retiré : Cam_Res
+NKCamera	enumerator	nkentseu::NkCameraState::NK_CAM_STATE_CLOSED	NK_CameraState_Closed		préfixe commun retiré : Cam_State
+NKCamera	enumerator	nkentseu::NkCameraState::NK_CAM_STATE_OPENING	NK_CameraState_Opening		préfixe commun retiré : Cam_State
+NKCamera	enumerator	nkentseu::NkCameraState::NK_CAM_STATE_STREAMING	NK_CameraState_Streaming		préfixe commun retiré : Cam_State
+NKCamera	enumerator	nkentseu::NkCameraState::NK_CAM_STATE_RECORDING	NK_CameraState_Recording		préfixe commun retiré : Cam_State
+NKCamera	enumerator	nkentseu::NkCameraState::NK_CAM_STATE_PAUSED	NK_CameraState_Paused		préfixe commun retiré : Cam_State
+NKCamera	enumerator	nkentseu::NkCameraState::NK_CAM_STATE_ERROR	NK_CameraState_Error		préfixe commun retiré : Cam_State
+NKCamera	enumerator	nkentseu::NkColorRange::NK_COLOR_RANGE_UNKNOWN	NK_ColorRange_Unknown		
+NKCamera	enumerator	nkentseu::NkColorRange::NK_COLOR_RANGE_FULL	NK_ColorRange_Full		
+NKCamera	enumerator	nkentseu::NkColorRange::NK_COLOR_RANGE_VIDEO	NK_ColorRange_Video		
+NKCamera	enumerator	nkentseu::NkVideoRecordConfig::Mode::AUTO	NK_Mode_Auto		
+NKCamera	enumerator	nkentseu::NkVideoRecordConfig::Mode::VIDEO_ONLY	NK_Mode_Video_Only		
+NKCamera	enumerator	nkentseu::NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY	NK_Mode_Image_Sequence_Only		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NONE	NK_PhotoCameraError_None		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_DENIED	NK_PhotoCameraError_Denied		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_DENIED_FOREVER	NK_PhotoCameraError_Denied_Forever		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NO_CAMERA	NK_PhotoCameraError_No_Camera		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_BUSY	NK_PhotoCameraError_Busy		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_DISABLED	NK_PhotoCameraError_Disabled		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_INTERRUPTED	NK_PhotoCameraError_Interrupted		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NO_IMAGE	NK_PhotoCameraError_No_Image		
+NKCamera	enumerator	nkentseu::NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_INTERNAL	NK_PhotoCameraError_Internal		
+NKCamera	enumerator	nkentseu::NkPhotoCameraState::NK_PHOTO_CAMERA_CLOSED	NK_PhotoCameraState_Closed		préfixe commun retiré : Photo_Camera
+NKCamera	enumerator	nkentseu::NkPhotoCameraState::NK_PHOTO_CAMERA_ASKING	NK_PhotoCameraState_Asking		préfixe commun retiré : Photo_Camera
+NKCamera	enumerator	nkentseu::NkPhotoCameraState::NK_PHOTO_CAMERA_OPENING	NK_PhotoCameraState_Opening		préfixe commun retiré : Photo_Camera
+NKCamera	enumerator	nkentseu::NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE	NK_PhotoCameraState_Live		préfixe commun retiré : Photo_Camera
+NKCamera	enumerator	nkentseu::NkPhotoCameraState::NK_PHOTO_CAMERA_SUSPENDED	NK_PhotoCameraState_Suspended		préfixe commun retiré : Photo_Camera
+NKCamera	enumerator	nkentseu::NkPhotoCameraState::NK_PHOTO_CAMERA_FAILED	NK_PhotoCameraState_Failed		préfixe commun retiré : Photo_Camera
+NKCamera	enumerator	nkentseu::NkPhotoDamaged::NK_PHOTO_DAMAGED_REFUSE	NK_PhotoDamaged_Refuse		
+NKCamera	enumerator	nkentseu::NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP	NK_PhotoDamaged_Keep		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_NONE	NK_PhotoError_None		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_UNREADABLE	NK_PhotoError_Unreadable		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_NOT_AN_IMAGE	NK_PhotoError_Not_An_Image		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_UNSUPPORTED	NK_PhotoError_Unsupported		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_TRUNCATED	NK_PhotoError_Truncated		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_CORRUPT	NK_PhotoError_Corrupt		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE	NK_PhotoError_Too_Large		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_WRITE_FAILED	NK_PhotoError_Write_Failed		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_NO_PICKER	NK_PhotoError_No_Picker		
+NKCamera	enumerator	nkentseu::NkPhotoError::NK_PHOTO_ERROR_BUSY	NK_PhotoError_Busy		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_UNKNOWN	NK_PhotoFormat_Unknown		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_PNG	NK_PhotoFormat_PNG		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_JPEG	NK_PhotoFormat_JPEG		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_GIF	NK_PhotoFormat_GIF		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_BMP	NK_PhotoFormat_BMP		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_WEBP	NK_PhotoFormat_WebP		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_HEIF	NK_PhotoFormat_HEIF		
+NKCamera	enumerator	nkentseu::NkPhotoFormat::NK_PHOTO_FORMAT_TIFF	NK_PhotoFormat_TIFF		
+NKCamera	enumerator	nkentseu::NkPhotoPickState::NK_PHOTO_PICK_IDLE	NK_PhotoPickState_Idle		préfixe commun retiré : Photo_Pick
+NKCamera	enumerator	nkentseu::NkPhotoPickState::NK_PHOTO_PICK_WAITING	NK_PhotoPickState_Waiting		préfixe commun retiré : Photo_Pick
+NKCamera	enumerator	nkentseu::NkPhotoPickState::NK_PHOTO_PICK_CHOSEN	NK_PhotoPickState_Chosen		préfixe commun retiré : Photo_Pick
+NKCamera	enumerator	nkentseu::NkPhotoPickState::NK_PHOTO_PICK_CANCELLED	NK_PhotoPickState_Cancelled		préfixe commun retiré : Photo_Pick
+NKCamera	enumerator	nkentseu::NkPhotoPickState::NK_PHOTO_PICK_REFUSED	NK_PhotoPickState_Refused		préfixe commun retiré : Photo_Pick

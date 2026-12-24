@@ -23,7 +23,7 @@ TEST_CASE(NKCameraSmoke, Camera2DBasics) {
 // Une taille nommée donne sa largeur et sa hauteur ; une ligne RGBA8 de 640 pixels pèse 2560 octets.
 TEST_CASE(NKCameraSmoke, ConfigResolveAndFrameStride) {
 	NkCameraConfig cfg;
-	cfg.preset = NkCameraResolution::NK_CAM_RES_VGA;
+	cfg.preset = NkCameraResolution::NK_CameraResolution_VGA;
 	cfg.Resolve();
 
 	ASSERT_EQUAL(640, static_cast<int>(cfg.width));

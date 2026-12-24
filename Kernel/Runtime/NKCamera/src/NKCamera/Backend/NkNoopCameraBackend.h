@@ -3,6 +3,7 @@
 
 /**
  * @file NkNoopCameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkNoopCameraBackend : aucune caméra listée, un flux « ouvert » qui ne livre aucune image ; photo et enregistrement échouent.
  * @defgroup CameraBackends Dorsaux de plateforme
  * @ingroup NKCamera
@@ -16,6 +17,7 @@
 
 namespace nkentseu {
 	/**
+	 * @class NkNoopCameraBackend
 	 * @brief Le dorsal vide : Init réussit, la liste des caméras est vide, StartStreaming réussit sans jamais livrer d'image, photo et enregistrement échouent.
 	 * @ingroup CameraBackends
 	 */
@@ -36,12 +38,12 @@ namespace nkentseu {
 			}
 
 			bool StartStreaming(const NkCameraConfig &) override {
-				mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				mState = NkCameraState::NK_CameraState_Streaming;
 				return true;
 			}
 
 			void StopStreaming() override {
-				mState = NkCameraState::NK_CAM_STATE_CLOSED;
+				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
 			NkCameraState GetState() const override {
@@ -66,7 +68,7 @@ namespace nkentseu {
 			}
 
 			bool StartVideoRecord(const NkVideoRecordConfig &cfg) override {
-				if (cfg.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY)
+				if (cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only)
 					mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on NOOP backend";
 				else
 					mLastError = "Noop camera backend cannot record";
@@ -105,7 +107,7 @@ namespace nkentseu {
 			}
 
 		private:
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			NkString mLastError;
 	};
 } // namespace nkentseu

@@ -3,6 +3,7 @@
 
 /**
  * @file NkLinuxCameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkLinuxCameraBackend : Video4Linux2 pour l'énumération et le flux, l'accéléromètre du noyau pour
  *        l'orientation, ffmpeg pour la vidéo.
  * @ingroup CameraBackends
@@ -45,6 +46,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct V4L2Buf
 	 * @brief Un tampon V4L2 projeté en mémoire : son adresse et sa longueur.
 	 * @ingroup CameraBackends
 	 */
@@ -54,6 +56,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @class NkLinuxCameraBackend
 	 * @brief Le dorsal Linux : V4L2 pour le flux, l'accéléromètre du noyau pour l'orientation, ffmpeg pour la vidéo.
 	 * @ingroup CameraBackends
 	 */
@@ -107,7 +110,7 @@ namespace nkentseu {
 					dev.index = idx++;
 					dev.id = path;
 					dev.name = (const char *)cap.card;
-					dev.facing = NkCameraFacing::NK_CAMERA_FACING_EXTERNAL;
+					dev.facing = NkCameraFacing::NK_CameraFacing_External;
 
 					// Modes supportés
 					v4l2_fmtdesc fd2 = {};
@@ -240,7 +243,7 @@ namespace nkentseu {
 					return failAndCleanup("VIDIOC_STREAMON failed: " + NkString(strerror(errno)));
 
 				mRunning = true;
-				mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				mState = NkCameraState::NK_CameraState_Streaming;
 				mCaptureThread = threading::NkThread([this](void *) { CaptureLoop(); });
 				return true;
 			}
@@ -260,7 +263,7 @@ namespace nkentseu {
 					close(mFd);
 					mFd = -1;
 				}
-				mState = NkCameraState::NK_CAM_STATE_CLOSED;
+				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
 			NkCameraState GetState() const override {
@@ -342,18 +345,18 @@ namespace nkentseu {
 			// ------------------------------------------------------------------
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
 				threading::NkScopedLock<threading::NkMutex> recLock(mRecordMutex);
-				if (mRecordMode != RecordMode::None || mFfmpegPipe)
+				if (mRecordMode != RecordMode::NK_RecordMode_None || mFfmpegPipe)
 					return false;
-				if (mState != NkCameraState::NK_CAM_STATE_STREAMING) {
+				if (mState != NkCameraState::NK_CameraState_Streaming) {
 					mLastError = "Cannot start recording: camera is not streaming";
 					return false;
 				}
 
 				const NkString requestedCodec = ToLowerCopy(config.videoCodec);
-				const bool forceImageSequence = (config.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY) ||
+				const bool forceImageSequence = (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) ||
 												(requestedCodec == "images" || requestedCodec == "image-sequence" ||
 												 requestedCodec == "sequence" || requestedCodec == "frames");
-				const bool allowImageFallback = (config.mode == NkVideoRecordConfig::Mode::AUTO);
+				const bool allowImageFallback = (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Auto);
 
 				// Empêche l'arrêt brutal du process si ffmpeg ferme le pipe (SIGPIPE).
 				std::signal(SIGPIPE, SIG_IGN);
@@ -387,9 +390,9 @@ namespace nkentseu {
 
 							mFfmpegPipe = popen(cmd, "w");
 							if (mFfmpegPipe) {
-								mRecordMode = RecordMode::VideoPipe;
+								mRecordMode = RecordMode::NK_RecordMode_Video_Pipe;
 								mRecordStart = NkChrono::Now();
-								mState = NkCameraState::NK_CAM_STATE_RECORDING;
+								mState = NkCameraState::NK_CameraState_Recording;
 								return true;
 							}
 							fallbackReason = "cannot launch ffmpeg process";
@@ -408,25 +411,25 @@ namespace nkentseu {
 					return false;
 
 				mRecordStart = NkChrono::Now();
-				mState = NkCameraState::NK_CAM_STATE_RECORDING;
+				mState = NkCameraState::NK_CameraState_Recording;
 				return true;
 			}
 
 			void StopVideoRecord() override {
 				threading::NkScopedLock<threading::NkMutex> recLock(mRecordMutex);
-				if (mRecordMode == RecordMode::VideoPipe && mFfmpegPipe) {
+				if (mRecordMode == RecordMode::NK_RecordMode_Video_Pipe && mFfmpegPipe) {
 					pclose(mFfmpegPipe);
 					mFfmpegPipe = nullptr;
 				}
-				mRecordMode = RecordMode::None;
+				mRecordMode = RecordMode::NK_RecordMode_None;
 				mRecordImageDir.Clear();
 				mRecordFrameCounter = 0;
-				if (mState == NkCameraState::NK_CAM_STATE_RECORDING)
-					mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				if (mState == NkCameraState::NK_CameraState_Recording)
+					mState = NkCameraState::NK_CameraState_Streaming;
 			}
 
 			bool IsRecording() const override {
-				return mState == NkCameraState::NK_CAM_STATE_RECORDING;
+				return mState == NkCameraState::NK_CameraState_Recording;
 			}
 
 			float GetRecordingDurationSeconds() const override {
@@ -467,10 +470,10 @@ namespace nkentseu {
 				// `strtof` appartient a la bibliotheque C, pas a la STL, et reste
 				// donc autorise (cf. la convention de NkChrono.cpp).
 				auto readSysfs = [](const NkString &path) -> float {
-					const NkString contenu = NkFile::ReadAllText(path.CStr());
-					if (contenu.Empty())
+					const NkString content = NkFile::ReadAllText(path.CStr());
+					if (content.Empty())
 						return 0.f;
-					return ::strtof(contenu.CStr(), nullptr);
+					return ::strtof(content.CStr(), nullptr);
 				};
 				auto readScale = [&]() -> float {
 					NkString sp = iioPath + "/in_accel_scale";
@@ -515,9 +518,9 @@ namespace nkentseu {
 
 		private:
 			enum class RecordMode : uint8 {
-				None = 0,
-				VideoPipe,
-				ImageSequence,
+				NK_RecordMode_None = 0,
+				NK_RecordMode_Video_Pipe,
+				NK_RecordMode_Image_Sequence,
 			};
 
 			static NkString ToLowerCopy(NkString value) {
@@ -630,7 +633,7 @@ namespace nkentseu {
 					return false;
 				}
 
-				mRecordMode = RecordMode::ImageSequence;
+				mRecordMode = RecordMode::NK_RecordMode_Image_Sequence;
 				mRecordImageDir = dir.ToString();
 				mRecordFrameCounter = 0;
 				if (!reason.Empty()) {
@@ -791,14 +794,14 @@ namespace nkentseu {
 					bool recordingFailed = false;
 					{
 						threading::NkScopedLock<threading::NkMutex> recLock(mRecordMutex);
-						if (mRecordMode == RecordMode::VideoPipe && mFfmpegPipe) {
+						if (mRecordMode == RecordMode::NK_RecordMode_Video_Pipe && mFfmpegPipe) {
 							const std::size_t wanted = frame.data.Size();
 							const std::size_t wrote = std::fwrite(frame.data.Data(), 1, wanted, mFfmpegPipe);
 							if (wrote != wanted || std::ferror(mFfmpegPipe)) {
 								mLastError = "Recording pipe write failed (ffmpeg closed or errored)";
 								recordingFailed = true;
 							}
-						} else if (mRecordMode == RecordMode::ImageSequence) {
+						} else if (mRecordMode == RecordMode::NK_RecordMode_Image_Sequence) {
 							if (!WriteFrameToImageSequenceLocked(frame)) {
 								mLastError = "Image-sequence recording write failed";
 								recordingFailed = true;
@@ -812,7 +815,7 @@ namespace nkentseu {
 			}
 
 			int mFd = -1;
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			uint32 mWidth = 0, mHeight = 0, mFPS = 30, mFrameIdx = 0;
 			NkPixelFormat mFormat = NkPixelFormat::NK_PIXEL_YUYV;
 			NkString mLastError;
@@ -828,7 +831,7 @@ namespace nkentseu {
 			NkCameraHotPlugCallback mHotPlugCb;
 
 			threading::NkMutex mRecordMutex;
-			RecordMode mRecordMode = RecordMode::None;
+			RecordMode mRecordMode = RecordMode::NK_RecordMode_None;
 			FILE *mFfmpegPipe = nullptr;
 			NkString mRecordImageDir;
 			uint32 mRecordFrameCounter = 0;

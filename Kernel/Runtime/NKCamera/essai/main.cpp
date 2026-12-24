@@ -53,7 +53,7 @@ namespace {
 			NkPhotoCamera cameraSynthetique{&synthetique};
 			NkPhotoCamera *camera = &cameraReelle;
 			NkString dossier;
-			NkPhotoPickState dernierChoix = NkPhotoPickState::NK_PHOTO_PICK_IDLE;
+			NkPhotoPickState dernierChoix = NkPhotoPickState::NK_PhotoPickState_Idle;
 			uint32 dernierEtat = 0;
 			uint64 images = 0;
 			bool fini = false;
@@ -120,7 +120,7 @@ namespace {
 						if (m[i] == "telle")
 							r.applyOrientation = false;
 						else if (m[i] == "garder")
-							r.damaged = NkPhotoDamaged::NK_PHOTO_DAMAGED_KEEP;
+							r.damaged = NkPhotoDamaged::NK_PhotoDamaged_Keep;
 						else if (m[i] == "exif")
 							r.stripMetadata = false;
 						else if (m[i] == "origine")
@@ -135,15 +135,15 @@ namespace {
 				else if (c == "cameras") {
 					for (const NkCameraDevice &d : Dorsal().EnumerateDevices()) {
 						Dire(NkFormat("camera {0} {1} capteur {2} modes {3}", d.id,
-									  d.facing == NkCameraFacing::NK_CAMERA_FACING_FRONT  ? "avant"
-									  : d.facing == NkCameraFacing::NK_CAMERA_FACING_BACK ? "arriere"
+									  d.facing == NkCameraFacing::NK_CameraFacing_Front  ? "avant"
+									  : d.facing == NkCameraFacing::NK_CameraFacing_Back ? "arriere"
 																						  : "autre",
 									  d.sensorOrientation, d.modes.Size()));
 					}
 				}
 				else if (c == "ouvrir") {
 					NkPhotoCameraConfig config;
-					config.facing = a == "arriere" ? NkCameraFacing::NK_CAMERA_FACING_BACK : NkCameraFacing::NK_CAMERA_FACING_FRONT;
+					config.facing = a == "arriere" ? NkCameraFacing::NK_CameraFacing_Back : NkCameraFacing::NK_CameraFacing_Front;
 					if (m.Size() > 3) {
 						config.width = uint32(m[2].ToInt32(1280));
 						config.height = uint32(m[3].ToInt32(720));
@@ -184,12 +184,12 @@ namespace {
 					for (int32 i = 0; i < n; ++i) {
 						const float64 t0 = NkChrono::Now().seconds;
 						camera->Open({});
-						while (NkChrono::Now().seconds - t0 < 10.0 && (camera->GetState() == NkPhotoCameraState::NK_PHOTO_CAMERA_ASKING ||
-																	   camera->GetState() == NkPhotoCameraState::NK_PHOTO_CAMERA_OPENING)) {
+						while (NkChrono::Now().seconds - t0 < 10.0 && (camera->GetState() == NkPhotoCameraState::NK_PhotoCameraState_Asking ||
+																	   camera->GetState() == NkPhotoCameraState::NK_PhotoCameraState_Opening)) {
 							camera->Update();
 							NkChrono::SleepMilliseconds(5);
 						}
-						vues += camera->GetState() == NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE ? 1 : 0;
+						vues += camera->GetState() == NkPhotoCameraState::NK_PhotoCameraState_Live ? 1 : 0;
 						camera->Close();
 						const float64 d = NkChrono::Now().seconds - t0;
 						pire = d > pire ? d : pire;
@@ -230,7 +230,7 @@ namespace {
 				choix.Update();
 				if (choix.GetState() != dernierChoix) {
 					dernierChoix = choix.GetState();
-					if (dernierChoix == NkPhotoPickState::NK_PHOTO_PICK_CHOSEN) {
+					if (dernierChoix == NkPhotoPickState::NK_PhotoPickState_Chosen) {
 						NkPhotoPickResult r;
 						choix.TakeResult(r);
 						dernierChoix = choix.GetState();
@@ -245,9 +245,9 @@ namespace {
 						if (r.damaged)
 							Dire(NkFormat("abimee {0} lignes sur {1}", r.rowsRead, r.rowsTotal));
 					}
-					else if (dernierChoix == NkPhotoPickState::NK_PHOTO_PICK_CANCELLED)
+					else if (dernierChoix == NkPhotoPickState::NK_PhotoPickState_Cancelled)
 						Dire("choix annule");
-					else if (dernierChoix == NkPhotoPickState::NK_PHOTO_PICK_REFUSED)
+					else if (dernierChoix == NkPhotoPickState::NK_PhotoPickState_Refused)
 						Dire(NkFormat("choix refuse : {0}, abimee {1}, {2} lignes sur {3}", NkPhotoErrorToken(choix.GetError()),
 									  choix.GetRefusedInfo().damaged ? "oui" : "non", choix.GetRefusedInfo().rowsRead,
 									  choix.GetRefusedInfo().rowsTotal));

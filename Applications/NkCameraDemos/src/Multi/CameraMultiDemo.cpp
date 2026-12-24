@@ -134,7 +134,7 @@ namespace nkentseu {
 				NkCameraConfig camCfg;
 				camCfg.deviceIndex = devices[i].index;
 				// VGA pour limiter la bande passante (4 flux HD saturent l'USB).
-				camCfg.preset = NkCameraResolution::NK_CAM_RES_VGA;
+				camCfg.preset = NkCameraResolution::NK_CameraResolution_VGA;
 
 				NkMultiCamera::Stream &s = multi.Open(devices[i].index, camCfg);
 				slots[i].stream = &s;

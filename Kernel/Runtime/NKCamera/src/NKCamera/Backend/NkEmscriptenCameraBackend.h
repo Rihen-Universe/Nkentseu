@@ -3,6 +3,7 @@
 
 /**
  * @file NkEmscriptenCameraBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkEmscriptenCameraBackend : le flux du navigateur dessiné sur un canevas, copié dans la mémoire WASM et livré
  *        en RGBA8.
  * @ingroup CameraBackends
@@ -16,7 +17,7 @@
  *     -> appel C export _nkcam_em_on_frame(w, h, ts)
  *
  * Limitations : pas de thread (single main loop), pas d'IMU, pas
- * d'enregistrement vidéo natif (utiliser IMAGE_SEQUENCE_ONLY si besoin).
+ * d'enregistrement vidéo natif (utiliser NK_Mode_Image_Sequence_Only si besoin).
  * HTTPS requis pour getUserMedia (sauf localhost).
  */
 
@@ -36,6 +37,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkEmscriptenCameraBackend
 	 * @brief Le dorsal Web : getUserMedia, un canevas caché, et une copie RGBA8 par image.
 	 * @ingroup CameraBackends
 	 */
@@ -117,15 +119,15 @@ namespace nkentseu {
 				int32 ok = EmJsStart((int32)cfg.deviceIndex, (int32)cfg.width, (int32)cfg.height, (int32)cfg.fps,
 									 (int32)(intptr_t)mFrameBuffer.Data(), (int32)mFrameBuffer.Size());
 				if (!ok) {
-					mState = NkCameraState::NK_CAM_STATE_ERROR;
+					mState = NkCameraState::NK_CameraState_Error;
 					mLastError = "getUserMedia: refus utilisateur ou device introuvable";
 					return false;
 				}
-				mState = NkCameraState::NK_CAM_STATE_STREAMING;
+				mState = NkCameraState::NK_CameraState_Streaming;
 				return true;
 #else
 				(void)cfg;
-				mState = NkCameraState::NK_CAM_STATE_ERROR;
+				mState = NkCameraState::NK_CameraState_Error;
 				return false;
 #endif
 			}
@@ -134,7 +136,7 @@ namespace nkentseu {
 #ifdef __EMSCRIPTEN__
 				EmJsStop();
 #endif
-				mState = NkCameraState::NK_CAM_STATE_CLOSED;
+				mState = NkCameraState::NK_CameraState_Closed;
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				mHasFrame = false;
 			}
@@ -175,7 +177,7 @@ namespace nkentseu {
 			}
 
 			// Pas de recording vidéo natif Web (MediaRecorder API hors scope ici).
-			// L'appelant utilisera NkCameraSystem en mode IMAGE_SEQUENCE_ONLY si besoin.
+			// L'appelant utilisera NkCameraSystem en mode NK_Mode_Image_Sequence_Only si besoin.
 			bool StartVideoRecord(const NkVideoRecordConfig &) override {
 				return false;
 			}
@@ -214,6 +216,7 @@ namespace nkentseu {
 
 			// -- Pump interne appelé par JS (export C) ---------------------------------
 			/**
+			 * @fn EmOnFrame
 			 * @brief Livre l'image que JavaScript vient de copier dans le tampon : la copie dans la dernière image, puis appelle la fonction des images.
 			 * @param w la largeur, en pixels
 			 * @param h la hauteur, en pixels
@@ -254,7 +257,7 @@ namespace nkentseu {
 			static void EmJsStop();
 #endif
 
-			NkCameraState mState = NkCameraState::NK_CAM_STATE_CLOSED;
+			NkCameraState mState = NkCameraState::NK_CameraState_Closed;
 			NkString mLastError;
 			NkFrameCallback mFrameCb;
 			NkCameraHotPlugCallback mHotPlug;

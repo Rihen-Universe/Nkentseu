@@ -89,13 +89,13 @@ namespace nkentseu {
 
 	// L'état du dorsal, ou fermé si le système n'est pas prêt.
 	NkCameraState NkCameraSystem::GetState() const {
-		return mReady ? mBackend.GetState() : NkCameraState::NK_CAM_STATE_CLOSED;
+		return mReady ? mBackend.GetState() : NkCameraState::NK_CameraState_Closed;
 	}
 
 	// Des images arrivent en flux comme en enregistrement.
 	bool NkCameraSystem::IsStreaming() const {
 		auto s = GetState();
-		return s == NkCameraState::NK_CAM_STATE_STREAMING || s == NkCameraState::NK_CAM_STATE_RECORDING;
+		return s == NkCameraState::NK_CameraState_Streaming || s == NkCameraState::NK_CameraState_Recording;
 	}
 
 	// La fonction des images se pose sous le verrou des images.
@@ -177,10 +177,10 @@ namespace nkentseu {
 		if (cfg.outputPath.Empty())
 			cfg.outputPath = GenerateAutoPath("video", cfg.container);
 
-		// Mode IMAGE_SEQUENCE_ONLY : pris en charge par NkCameraSystem
+		// Mode NK_Mode_Image_Sequence_Only : pris en charge par NkCameraSystem
 		// (cross-platform via NKImage). outputPath sert de préfixe
 		// ou de dossier — on ajoute "_NNNNNN.ext" pour chaque frame.
-		if (cfg.mode == NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY) {
+		if (cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 			threading::NkScopedLock<threading::NkMutex> lk(mFrameMutex);
 			mImageSequenceActive = true;
 			mImageSequenceDir = cfg.outputPath; // préfixe complet attendu
@@ -193,13 +193,13 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Mode VIDEO_ONLY / AUTO : déléguer au backend natif (H.264, etc.)
+		// Mode NK_Mode_Video_Only / NK_Mode_Auto : déléguer au backend natif (H.264, etc.)
 		bool ok = mBackend.StartVideoRecord(cfg);
-		if (!ok && cfg.mode == NkVideoRecordConfig::Mode::AUTO) {
-			// Fallback transparent : si le backend natif refuse en AUTO,
+		if (!ok && cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Auto) {
+			// Fallback transparent : si le backend natif refuse en NK_Mode_Auto,
 			// on bascule en séquence d'images.
 			NkVideoRecordConfig fallback = cfg;
-			fallback.mode = NkVideoRecordConfig::Mode::IMAGE_SEQUENCE_ONLY;
+			fallback.mode = NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only;
 			return StartVideoRecord(fallback);
 		}
 		return ok;
@@ -321,9 +321,9 @@ namespace nkentseu {
 				// Le rappel utilisateur reçoit la même demande de miroir que
 				// `GetLastFrame` : deux chemins qui livreraient des images
 				// différentes seraient un piège, pas une souplesse.
-				NkCameraFrame copie = frame;
-				copie.flipHorizontal = mFlipHorizontal;
-				mUserCallback(copie);
+				NkCameraFrame copy = frame;
+				copy.flipHorizontal = mFlipHorizontal;
+				mUserCallback(copy);
 			}
 
 			if (mImageSequenceActive) {
@@ -342,7 +342,7 @@ namespace nkentseu {
 			mFrameQueue.Push(frame);
 		}
 
-		// Mode IMAGE_SEQUENCE_ONLY : sauve hors lock (I/O potentiellement lent)
+		// Mode NK_Mode_Image_Sequence_Only : sauve hors lock (I/O potentiellement lent)
 		if (doSequence) {
 			// Composition directe : plus de tampon `char[24]` intermédiaire, donc
 			// plus de troncature possible si l'index venait à grandir.
@@ -449,9 +449,9 @@ namespace nkentseu {
 	// change rien à l'écran. Le repli est une compatibilité assumée, pas une
 	// mesure ; c'est pour ça qu'il s'accompagne d'un avertissement.
 	static bool NkFrameUsesVideoRange(const NkCameraFrame &frame) {
-		if (frame.range == NkColorRange::NK_COLOR_RANGE_VIDEO)
+		if (frame.range == NkColorRange::NK_ColorRange_Video)
 			return true;
-		if (frame.range == NkColorRange::NK_COLOR_RANGE_FULL)
+		if (frame.range == NkColorRange::NK_ColorRange_Full)
 			return false;
 
 		// Repli historique : I420 était décodé en plage pleine, les autres en
@@ -482,12 +482,12 @@ namespace nkentseu {
 	// *« Toujours utiliser Nkentseu »* ne se voit dans aucun `grep` : un helper
 	// local qui double le Kernel ne casse rien, ne prévient personne, et se
 	// contente d'exister.
-	static void NkMiroirRGBA8(NkCameraFrame &frame) {
-		NkImage vue = NkImage::Wrap(frame.data.Data(), (int32)frame.width, (int32)frame.height,
+	static void NkMirrorRGBA8(NkCameraFrame &frame) {
+		NkImage view = NkImage::Wrap(frame.data.Data(), (int32)frame.width, (int32)frame.height,
 									NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
-		if (!vue.IsValid())
+		if (!view.IsValid())
 			return;
-		vue.FlipHorizontal();
+		view.FlipHorizontal();
 		// Vue NON PROPRIÉTAIRE et modèle valeur : plus rien à libérer à la main.
 		// Le destructeur ne touche aux pixels que si `mOwning` est vrai, ce qui
 		// n'est pas le cas d'un `Wrap` — les pixels appartiennent à `frame`.
@@ -721,7 +721,7 @@ namespace nkentseu {
 		// est identique à l'originale, et on conclut que le réglage ne marche
 		// pas alors qu'il marche trop.
 		if (frame.flipHorizontal) {
-			NkMiroirRGBA8(frame);
+			NkMirrorRGBA8(frame);
 			frame.flipHorizontal = false;
 		}
 		return true;
@@ -848,7 +848,7 @@ namespace nkentseu {
 
 	// L'état du dorsal, ou fermé s'il n'a pas pu être préparé.
 	NkCameraState NkMultiCamera::Stream::GetState() const {
-		return mBackendReady ? mBackend.GetState() : NkCameraState::NK_CAM_STATE_CLOSED;
+		return mBackendReady ? mBackend.GetState() : NkCameraState::NK_CameraState_Closed;
 	}
 
 	// Le message du dorsal.
