@@ -19,6 +19,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFileWatcher.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Surveillance cross-platform des changements de fichiers/répertoires.
+ * @ingroup NKFileSystem
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_FILESYSTEM_NKFILEWATCHER_H
@@ -46,7 +53,10 @@ namespace nkentseu {
 	// =====================================================================
 	//  Énumération : NkFileChangeType
 	// =====================================================================
-	/// Nature d'un changement détecté par NkFileWatcher.
+	/**
+	 * @enum NkFileChangeType
+	 * @brief Nature d'un changement détecté par NkFileWatcher.
+	 */
 	enum class NkFileChangeType {
 		NK_CREATED,			 ///< Fichier ou répertoire nouvellement créé.
 		NK_DELETED,			 ///< Fichier ou répertoire supprimé.
@@ -58,10 +68,13 @@ namespace nkentseu {
 	// =====================================================================
 	//  Structure : NkFileChangeEvent
 	// =====================================================================
-	/// Un changement détecté : sa nature, le chemin concerné et sa date.
-	/// Transmis par référence constante à NkFileWatcherCallback::OnFileChanged ;
-	/// la valeur n'existe que le temps de l'appel (la copier pour la garder).
-	/// `Timestamp` est en secondes depuis le 1er janvier 1970 (heure de la détection).
+	/**
+	 * @struct NkFileChangeEvent
+	 * @brief Un changement détecté : sa nature, le chemin concerné et sa date.
+	 *        Transmis par référence constante à NkFileWatcherCallback::OnFileChanged ;
+	 *        la valeur n'existe que le temps de l'appel (la copier pour la garder).
+	 *        `Timestamp` est en secondes depuis le 1er janvier 1970 (heure de la détection).
+	 */
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileChangeEvent {
 			NkFileChangeType Type; ///< Type de l'événement survenu.
 			NkString Path;		   ///< Chemin complet de l'élément concerné.
@@ -72,29 +85,38 @@ namespace nkentseu {
 			// Constructeurs
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : initialise tous les membres à des valeurs neutres.
+			/**
+			 * @brief Constructeur par défaut : initialise tous les membres à des valeurs neutres.
+			 */
 			NkFileChangeEvent();
 
-			/// Constructeur paramétré avec type et chemin.
-			/// @param type Type de l'événement.
-			/// @param path Chemin de l'élément concerné (peut être nullptr).
+			/**
+			 * @brief Constructeur paramétré avec type et chemin.
+			 * @param type Type de l'événement.
+			 * @param path Chemin de l'élément concerné (peut être nullptr).
+			 */
 			NkFileChangeEvent(NkFileChangeType type, const char *path);
 	};
 
 	// =====================================================================
 	//  Interface : NkFileWatcherCallback
 	// =====================================================================
-	/// Interface de réception des changements de fichiers.
-	/// Dériver de cette classe et implémenter OnFileChanged(), puis la passer à
-	/// NkFileWatcher. L'objet doit rester vivant tant que le watcher tourne
-	/// (le watcher ne le possède pas).
+	/**
+	 * @class NkFileWatcherCallback
+	 * @brief Interface de réception des changements de fichiers.
+	 *        Dériver de cette classe et implémenter OnFileChanged(), puis la passer à
+	 *        NkFileWatcher. L'objet doit rester vivant tant que le watcher tourne
+	 *        (le watcher ne le possède pas).
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileWatcherCallback {
 		public:
 			// -------------------------------------------------------------
 			// Destructeur
 			// -------------------------------------------------------------
 
-			/// Destructeur virtuel par défaut pour destruction correcte des dérivés.
+			/**
+			 * @brief Destructeur virtuel par défaut pour destruction correcte des dérivés.
+			 */
 			virtual ~NkFileWatcherCallback() {
 			}
 
@@ -102,20 +124,26 @@ namespace nkentseu {
 			// Méthodes pures virtuelles
 			// -------------------------------------------------------------
 
-			/// Callback invoqué lors de la détection d'un changement.
-			/// @param event Référence constante vers l'événement déclenché.
-			/// @warning Appelée depuis un thread dédié : implémentation thread-safe requise.
+			/**
+			 * @fn OnFileChanged
+			 * @brief Callback invoqué lors de la détection d'un changement.
+			 * @param event Référence constante vers l'événement déclenché.
+			 * @warning Appelée depuis un thread dédié : implémentation thread-safe requise.
+			 */
 			virtual void OnFileChanged(const NkFileChangeEvent &event) = 0;
 	};
 
 	// =====================================================================
 	//  Classe : NkFileWatcher
 	// =====================================================================
-	/// Surveillance asynchrone des changements dans un répertoire (récursive ou non).
-	/// Un fil dédié, démarré par Start() et arrêté par Stop() (et par le destructeur),
-	/// attend les notifications du système (ReadDirectoryChangesW sous Windows,
-	/// inotify sous Linux) et appelle le callback utilisateur depuis ce fil.
-	/// Le watcher ne possède pas le callback ; le chemin surveillé est copié.
+	/**
+	 * @class NkFileWatcher
+	 * @brief Surveillance asynchrone des changements dans un répertoire (récursive ou non).
+	 *        Un fil dédié, démarré par Start() et arrêté par Stop() (et par le destructeur),
+	 *        attend les notifications du système (ReadDirectoryChangesW sous Windows,
+	 *        inotify sous Linux) et appelle le callback utilisateur depuis ce fil.
+	 *        Le watcher ne possède pas le callback ; le chemin surveillé est copié.
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileWatcher {
 		private:
 			// -------------------------------------------------------------
@@ -123,22 +151,34 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// État interne et ressources plateforme pour la surveillance.
 
-			/// Handle natif pour l'API de surveillance (spécifique à la plateforme).
+			/**
+			 * @brief Handle natif pour l'API de surveillance (spécifique à la plateforme).
+			 */
 			void *mHandle;
 
-			/// Chemin absolu du répertoire surveillé (format normalisé).
+			/**
+			 * @brief Chemin absolu du répertoire surveillé (format normalisé).
+			 */
 			NkString mPath;
 
-			/// Pointeur vers le callback utilisateur pour la notification.
+			/**
+			 * @brief Pointeur vers le callback utilisateur pour la notification.
+			 */
 			NkFileWatcherCallback *mCallback;
 
-			/// Indicateur d'état : true si la surveillance est active.
+			/**
+			 * @brief Indicateur d'état : true si la surveillance est active.
+			 */
 			bool mIsWatching;
 
-			/// Indicateur de récursivité : inclure les sous-répertoires dans la surveillance.
+			/**
+			 * @brief Indicateur de récursivité : inclure les sous-répertoires dans la surveillance.
+			 */
 			bool mRecursive;
 
-			/// Handle du thread de surveillance (type opaque plateforme).
+			/**
+			 * @brief Handle du thread de surveillance (type opaque plateforme).
+			 */
 			void *mThread;
 
 			// -------------------------------------------------------------
@@ -146,13 +186,17 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Logique interne de surveillance et gestion du thread.
 
-			/// Boucle principale du thread de surveillance.
-			/// @details Implémentation spécifique à chaque plateforme (Windows/Linux).
+			/**
+			 * @brief Boucle principale du thread de surveillance.
+			 * @details Implémentation spécifique à chaque plateforme (Windows/Linux).
+			 */
 			void WatchThread();
 
-			/// Fonction d'entrée statique pour le thread plateforme.
-			/// @param param Pointeur vers l'instance NkFileWatcher (cast requis).
-			/// @return Toujours nullptr (convention thread POSIX/Windows).
+			/**
+			 * @brief Fonction d'entrée statique pour le thread plateforme.
+			 * @param param Pointeur vers l'instance NkFileWatcher (cast requis).
+			 * @return Toujours nullptr (convention thread POSIX/Windows).
+			 */
 			static void *ThreadProc(void *param);
 
 		public:
@@ -161,23 +205,31 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Gestion du cycle de vie avec initialisation sécurisée.
 
-			/// Constructeur par défaut : initialise tous les membres à des valeurs neutres.
+			/**
+			 * @brief Constructeur par défaut : initialise tous les membres à des valeurs neutres.
+			 */
 			NkFileWatcher();
 
-			/// Constructeur avec chemin C-string et callback.
-			/// @param path Chemin du répertoire à surveiller.
-			/// @param callback Pointeur vers l'objet callback (non-null requis pour Start()).
-			/// @param recursive Surveillance récursive des sous-répertoires (défaut: false).
+			/**
+			 * @brief Constructeur avec chemin C-string et callback.
+			 * @param path Chemin du répertoire à surveiller.
+			 * @param callback Pointeur vers l'objet callback (non-null requis pour Start()).
+			 * @param recursive Surveillance récursive des sous-répertoires (défaut: false).
+			 */
 			NkFileWatcher(const char *path, NkFileWatcherCallback *callback, bool recursive = false);
 
-			/// Constructeur avec objet NkPath et callback.
-			/// @param path Objet NkPath représentant le répertoire à surveiller.
-			/// @param callback Pointeur vers l'objet callback (non-null requis pour Start()).
-			/// @param recursive Surveillance récursive des sous-répertoires (défaut: false).
+			/**
+			 * @brief Constructeur avec objet NkPath et callback.
+			 * @param path Objet NkPath représentant le répertoire à surveiller.
+			 * @param callback Pointeur vers l'objet callback (non-null requis pour Start()).
+			 * @param recursive Surveillance récursive des sous-répertoires (défaut: false).
+			 */
 			NkFileWatcher(const NkPath &path, NkFileWatcherCallback *callback, bool recursive = false);
 
-			/// Destructeur : arrête automatiquement la surveillance si active.
-			/// @details Libère les ressources plateforme et joint le thread si nécessaire.
+			/**
+			 * @brief Destructeur : arrête automatiquement la surveillance si active.
+			 * @details Libère les ressources plateforme et joint le thread si nécessaire.
+			 */
 			~NkFileWatcher();
 
 			// -------------------------------------------------------------
@@ -185,10 +237,14 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Copie interdite pour éviter les duplications de ressources threadées.
 
-			/// Constructeur de copie supprimé.
+			/**
+			 * @brief Constructeur de copie supprimé.
+			 */
 			NkFileWatcher(const NkFileWatcher &) = delete;
 
-			/// Opérateur d'affectation supprimé.
+			/**
+			 * @brief Opérateur d'affectation supprimé.
+			 */
 			NkFileWatcher &operator=(const NkFileWatcher &) = delete;
 
 			// -------------------------------------------------------------
@@ -196,17 +252,26 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour démarrer, arrêter et interroger l'état de surveillance.
 
-			/// Démarre la surveillance asynchrone en arrière-plan.
-			/// @return true si le démarrage a réussi, false en cas d'erreur (chemin invalide, callback null, etc.).
-			/// @pre Un chemin valide et un callback non-null doivent être configurés.
+			/**
+			 * @fn Start
+			 * @brief Démarre la surveillance asynchrone en arrière-plan.
+			 * @return true si le démarrage a réussi, false en cas d'erreur (chemin invalide, callback null, etc.).
+			 * @pre Un chemin valide et un callback non-null doivent être configurés.
+			 */
 			bool Start();
 
-			/// Arrête la surveillance et libère les ressources associées.
-			/// @details Attend la fin du thread de surveillance avant de retourner (blocant).
+			/**
+			 * @fn Stop
+			 * @brief Arrête la surveillance et libère les ressources associées.
+			 * @details Attend la fin du thread de surveillance avant de retourner (blocant).
+			 */
 			void Stop();
 
-			/// Vérifie si la surveillance est actuellement active.
-			/// @return true si Start() a été appelé sans Stop() consécutif.
+			/**
+			 * @fn IsWatching
+			 * @brief Vérifie si la surveillance est actuellement active.
+			 * @return true si Start() a été appelé sans Stop() consécutif.
+			 */
 			bool IsWatching() const;
 
 			// -------------------------------------------------------------
@@ -214,30 +279,48 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour modifier les paramètres du watcher à runtime.
 
-			/// Définit le chemin à surveiller (version C-string).
-			/// @param path Nouveau chemin absolu ou relatif.
-			/// @note Si la surveillance est active, elle est redémarrée avec le nouveau chemin.
+			/**
+			 * @fn SetPath
+			 * @brief Définit le chemin à surveiller (version C-string).
+			 * @param path Nouveau chemin absolu ou relatif.
+			 * @note Si la surveillance est active, elle est redémarrée avec le nouveau chemin.
+			 */
 			void SetPath(const char *path);
 
-			/// Définit le chemin à surveiller (version NkPath).
-			/// @param path Objet NkPath représentant le nouveau chemin.
+			/**
+			 * @fn SetPath
+			 * @brief Définit le chemin à surveiller (version NkPath).
+			 * @param path Objet NkPath représentant le nouveau chemin.
+			 */
 			void SetPath(const NkPath &path);
 
-			/// Définit le callback de notification.
-			/// @param callback Pointeur vers l'objet implémentant NkFileWatcherCallback.
+			/**
+			 * @fn SetCallback
+			 * @brief Définit le callback de notification.
+			 * @param callback Pointeur vers l'objet implémentant NkFileWatcherCallback.
+			 */
 			void SetCallback(NkFileWatcherCallback *callback);
 
-			/// Active ou désactive la surveillance récursive.
-			/// @param recursive true pour inclure les sous-répertoires, false sinon.
-			/// @note Si la surveillance est active, elle est redémarrée avec la nouvelle configuration.
+			/**
+			 * @fn SetRecursive
+			 * @brief Active ou désactive la surveillance récursive.
+			 * @param recursive true pour inclure les sous-répertoires, false sinon.
+			 * @note Si la surveillance est active, elle est redémarrée avec la nouvelle configuration.
+			 */
 			void SetRecursive(bool recursive);
 
-			/// Accède au chemin actuellement surveillé.
-			/// @return Référence constante vers la chaîne contenant le chemin normalisé.
+			/**
+			 * @fn GetPath
+			 * @brief Accède au chemin actuellement surveillé.
+			 * @return Référence constante vers la chaîne contenant le chemin normalisé.
+			 */
 			const NkString &GetPath() const;
 
-			/// Vérifie si le mode récursif est activé.
-			/// @return true si la surveillance inclut les sous-répertoires.
+			/**
+			 * @fn IsRecursive
+			 * @brief Vérifie si le mode récursif est activé.
+			 * @return true si la surveillance inclut les sous-répertoires.
+			 */
 			bool IsRecursive() const;
 
 	}; // class NkFileWatcher
@@ -252,17 +335,22 @@ namespace nkentseu {
 	// =================================================================
 	//  Classe : NkSimpleFileWatcher
 	// =================================================================
-	/// Adaptateur : surveille un répertoire en appelant une simple fonction
-	/// (`OnChanged`), sans écrire de classe dérivée de NkFileWatcherCallback.
-	/// La fonction est appelée depuis le fil du watcher : elle doit être sûre
-	/// vis-à-vis des fils.
+	/**
+	 * @class NkSimpleFileWatcher
+	 * @brief Adaptateur : surveille un répertoire en appelant une simple fonction
+	 *        (`OnChanged`), sans écrire de classe dérivée de NkFileWatcherCallback.
+	 *        La fonction est appelée depuis le fil du watcher : elle doit être sûre
+	 *        vis-à-vis des fils.
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkSimpleFileWatcher : public NkFileWatcherCallback {
 		private:
 			// ---------------------------------------------------------
 			// Membres privés
 			// ---------------------------------------------------------
 
-			/// Instance interne du watcher réel qui effectue la surveillance.
+			/**
+			 * @brief Instance interne du watcher réel qui effectue la surveillance.
+			 */
 			NkFileWatcher mWatcher;
 
 		public:
@@ -270,42 +358,60 @@ namespace nkentseu {
 			// Types et callbacks
 			// ---------------------------------------------------------
 
-			/// Type de fonction callback compatible C-style.
+			/**
+			 * @typedef CallbackFunc
+			 * @brief Type de fonction callback compatible C-style.
+			 */
 			using CallbackFunc = void (*)(const NkFileChangeEvent &);
 
-			/// Pointeur vers la fonction callback utilisateur.
+			/**
+			 * @brief Pointeur vers la fonction callback utilisateur.
+			 */
 			CallbackFunc OnChanged;
 
 			// ---------------------------------------------------------
 			// Constructeur
 			// ---------------------------------------------------------
 
-			/// Constructeur avec chemin et option de récursivité.
-			/// @param path Chemin du répertoire à surveiller.
-			/// @param recursive Surveillance récursive des sous-répertoires (défaut: false).
+			/**
+			 * @brief Constructeur avec chemin et option de récursivité.
+			 * @param path Chemin du répertoire à surveiller.
+			 * @param recursive Surveillance récursive des sous-répertoires (défaut: false).
+			 */
 			NkSimpleFileWatcher(const char *path, bool recursive = false);
 
 			// ---------------------------------------------------------
 			// Implémentation du callback interne
 			// ---------------------------------------------------------
 
-			/// Implémentation du callback interne forwardant vers OnChanged.
-			/// @param event Événement détecté à forwarder vers le callback utilisateur.
+			/**
+			 * @brief Implémentation du callback interne forwardant vers OnChanged.
+			 * @param event Événement détecté à forwarder vers le callback utilisateur.
+			 */
 			void OnFileChanged(const NkFileChangeEvent &event) override;
 
 			// ---------------------------------------------------------
 			// Délégation des méthodes de contrôle
 			// ---------------------------------------------------------
 
-			/// Démarre la surveillance (délègue à mWatcher.Start()).
-			/// @return Résultat de NkFileWatcher::Start().
+			/**
+			 * @fn Start
+			 * @brief Démarre la surveillance (délègue à mWatcher.Start()).
+			 * @return Résultat de NkFileWatcher::Start().
+			 */
 			bool Start();
 
-			/// Arrête la surveillance (délègue à mWatcher.Stop()).
+			/**
+			 * @fn Stop
+			 * @brief Arrête la surveillance (délègue à mWatcher.Stop()).
+			 */
 			void Stop();
 
-			/// Vérifie l'état de surveillance (délègue à mWatcher.IsWatching()).
-			/// @return Résultat de NkFileWatcher::IsWatching().
+			/**
+			 * @fn IsWatching
+			 * @brief Vérifie l'état de surveillance (délègue à mWatcher.IsWatching()).
+			 * @return Résultat de NkFileWatcher::IsWatching().
+			 */
 			bool IsWatching() const;
 
 	}; // class NkSimpleFileWatcher
@@ -318,20 +424,35 @@ namespace nkentseu {
 	// Fournit des alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
-		/// Alias pour compatibilité avec l'ancien namespace.
+		/**
+		 * @typedef NkFileChangeType
+		 * @brief Alias pour compatibilité avec l'ancien namespace.
+		 */
 		using NkFileChangeType = ::nkentseu::NkFileChangeType;
 
-		/// Alias pour compatibilité avec l'ancien namespace.
+		/**
+		 * @typedef NkFileChangeEvent
+		 * @brief Alias pour compatibilité avec l'ancien namespace.
+		 */
 		using NkFileChangeEvent = ::nkentseu::NkFileChangeEvent;
 
-		/// Alias pour compatibilité avec l'ancien namespace.
+		/**
+		 * @typedef NkFileWatcherCallback
+		 * @brief Alias pour compatibilité avec l'ancien namespace.
+		 */
 		using NkFileWatcherCallback = ::nkentseu::NkFileWatcherCallback;
 
-		/// Alias pour compatibilité avec l'ancien namespace.
+		/**
+		 * @typedef NkFileWatcher
+		 * @brief Alias pour compatibilité avec l'ancien namespace.
+		 */
 		using NkFileWatcher = ::nkentseu::NkFileWatcher;
 
 #if defined(NK_CPP11)
-		/// Alias pour compatibilité avec l'ancien namespace (C++11).
+		/**
+		 * @typedef NkSimpleFileWatcher
+		 * @brief Alias pour compatibilité avec l'ancien namespace (C++11).
+		 */
 		using NkSimpleFileWatcher = ::nkentseu::NkSimpleFileWatcher;
 #endif
 

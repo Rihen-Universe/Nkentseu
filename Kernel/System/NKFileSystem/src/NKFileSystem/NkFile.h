@@ -19,6 +19,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkFile.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Opérations de lecture/écriture de fichiers avec RAII.
+ * @ingroup NKFileSystem
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_FILESYSTEM_NKFILE_H
@@ -46,9 +53,12 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.1 : Enum NkFileMode — Flags d'ouverture de fichier
 	// =====================================================================
-	/// Mode d'ouverture d'un fichier : combinaison de flags d'accès, de comportement
-	/// et de format, équivalente aux modes de `fopen` (« r », « wb+ », ...).
-	/// Se combine avec `|` et se teste avec NkHasFlag().
+	/**
+	 * @enum NkFileMode
+	 * @brief Mode d'ouverture d'un fichier : combinaison de flags d'accès, de comportement
+	 *        et de format, équivalente aux modes de `fopen` (« r », « wb+ », ...).
+	 *        Se combine avec `|` et se teste avec NkHasFlag().
+	 */
 	enum class NkFileMode : uint32 {
 		NK_NONE = 0, ///< Aucun mode (valeur par défaut)
 
@@ -103,29 +113,41 @@ namespace nkentseu {
 		NK_READ_APPEND_BINARY = NK_READ | NK_APPEND | NK_BINARY ///< Lecture/ajout binaire : "ab+"
 	};
 
-	/// Alias de NkFileMode, nommé pour les combinaisons de flags (opérations bit à bit).
+	/**
+	 * @typedef NkFileModeFlags
+	 * @brief Alias de NkFileMode, nommé pour les combinaisons de flags (opérations bit à bit).
+	 */
 	using NkFileModeFlags = NkFileMode;
 
-	/// Combine deux modes d'ouverture (OU bit à bit).
-	/// @param a Premier mode
-	/// @param b Second mode
-	/// @return Le mode portant les flags de `a` et de `b`
+	/**
+	 * @fn operator|
+	 * @brief Combine deux modes d'ouverture (OU bit à bit).
+	 * @param a Premier mode
+	 * @param b Second mode
+	 * @return Le mode portant les flags de `a` et de `b`
+	 */
 	inline NkFileModeFlags operator|(NkFileModeFlags a, NkFileModeFlags b) {
 		return static_cast<NkFileModeFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
 	}
 
-	/// Isole les flags communs à deux modes (ET bit à bit), pour tester un flag.
-	/// @param a Premier mode
-	/// @param b Second mode
-	/// @return Le mode portant les seuls flags présents dans `a` ET dans `b`
+	/**
+	 * @fn operator&
+	 * @brief Isole les flags communs à deux modes (ET bit à bit), pour tester un flag.
+	 * @param a Premier mode
+	 * @param b Second mode
+	 * @return Le mode portant les seuls flags présents dans `a` ET dans `b`
+	 */
 	inline NkFileModeFlags operator&(NkFileModeFlags a, NkFileModeFlags b) {
 		return static_cast<NkFileModeFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
 	}
 
-	/// Vérifie si un flag est présent dans une valeur de mode.
-	/// @param value Valeur de mode à tester
-	/// @param flag Flag à rechercher
-	/// @return true si le flag est présent, false sinon
+	/**
+	 * @fn NkHasFlag
+	 * @brief Vérifie si un flag est présent dans une valeur de mode.
+	 * @param value Valeur de mode à tester
+	 * @param flag Flag à rechercher
+	 * @return true si le flag est présent, false sinon
+	 */
 	inline bool NkHasFlag(NkFileModeFlags value, NkFileModeFlags flag) {
 		return (value & flag) != NkFileModeFlags::NK_NONE;
 	}
@@ -133,7 +155,10 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.2 : Enum NkSeekOrigin — Origines de recherche
 	// =====================================================================
-	/// Point de référence d'un déplacement de la position de lecture/écriture (Seek()).
+	/**
+	 * @enum NkSeekOrigin
+	 * @brief Point de référence d'un déplacement de la position de lecture/écriture (Seek()).
+	 */
 	enum class NkSeekOrigin {
 		NK_BEGIN,	///< Début du fichier (équivalent à SEEK_SET)
 		NK_CURRENT, ///< Position courante (équivalent à SEEK_CUR)
@@ -143,12 +168,15 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.3 : Classe NkFile — Gestion RAII des fichiers
 	// =====================================================================
-	/// Fichier ouvert, en lecture et/ou écriture, avec des fonctions statiques pour
-	/// les opérations « d'un coup » (existence, copie, lecture complète, ...).
-	/// Possède un descripteur opaque (FILE*, ou AAsset* sur Android) : le destructeur
-	/// appelle Close(). Non copiable ; déplaçable (la source est alors fermée).
-	/// Une instance se manipule depuis un seul fil à la fois ; les fonctions statiques
-	/// sont appelables depuis n'importe quel fil. Chemins en UTF-8.
+	/**
+	 * @class NkFile
+	 * @brief Fichier ouvert, en lecture et/ou écriture, avec des fonctions statiques pour
+	 *        les opérations « d'un coup » (existence, copie, lecture complète, ...).
+	 *        Possède un descripteur opaque (FILE*, ou AAsset* sur Android) : le destructeur
+	 *        appelle Close(). Non copiable ; déplaçable (la source est alors fermée).
+	 *        Une instance se manipule depuis un seul fil à la fois ; les fonctions statiques
+	 *        sont appelables depuis n'importe quel fil. Chemins en UTF-8.
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFile {
 		private:
 			// -------------------------------------------------------------
@@ -167,9 +195,11 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Helpers internes pour la gestion du fichier.
 
-			/// Retourne la chaîne de mode C correspondant à mMode.
-			/// @return Chaîne compatible fopen : "rb", "w+", "ab", etc.
-			/// @note Retourne "" pour les combinaisons invalides
+			/**
+			 * @brief Retourne la chaîne de mode C correspondant à mMode.
+			 * @return Chaîne compatible fopen : "rb", "w+", "ab", etc.
+			 * @note Retourne "" pour les combinaisons invalides
+			 */
 			const char *GetModeString() const;
 
 		public:
@@ -178,22 +208,30 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Gestion du cycle de vie avec politique RAII.
 
-			/// Constructeur par défaut : fichier non ouvert.
+			/**
+			 * @brief Constructeur par défaut : fichier non ouvert.
+			 */
 			NkFile();
 
-			/// Constructeur avec ouverture immédiate depuis C-string.
-			/// @param path Chemin du fichier en format C-string
-			/// @param mode Mode d'ouverture (défaut : NK_READ)
-			/// @note Appelle Open() en interne : vérifiez IsOpen() après construction
+			/**
+			 * @brief Constructeur avec ouverture immédiate depuis C-string.
+			 * @param path Chemin du fichier en format C-string
+			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @note Appelle Open() en interne : vérifiez IsOpen() après construction
+			 */
 			explicit NkFile(const char *path, NkFileMode mode = NkFileMode::NK_READ);
 
-			/// Constructeur avec ouverture immédiate depuis NkPath.
-			/// @param path Chemin du fichier en format NkPath
-			/// @param mode Mode d'ouverture (défaut : NK_READ)
-			/// @note Appelle Open() en interne : vérifiez IsOpen() après construction
+			/**
+			 * @brief Constructeur avec ouverture immédiate depuis NkPath.
+			 * @param path Chemin du fichier en format NkPath
+			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @note Appelle Open() en interne : vérifiez IsOpen() après construction
+			 */
 			explicit NkFile(const NkPath &path, NkFileMode mode = NkFileMode::NK_READ);
 
-			/// Destructeur : ferme automatiquement le fichier si ouvert (RAII).
+			/**
+			 * @brief Destructeur : ferme automatiquement le fichier si ouvert (RAII).
+			 */
 			~NkFile();
 
 			// -------------------------------------------------------------
@@ -206,14 +244,19 @@ namespace nkentseu {
 			NkFile(const NkFile &) = delete;
 			NkFile &operator=(const NkFile &) = delete;
 
-			/// Constructeur de déplacement : transfère la propriété du descripteur.
-			/// @param other Instance source à déplacer
-			/// @note L'instance source est laissée dans un état valide mais vide
+			/**
+			 * @brief Constructeur de déplacement : transfère la propriété du descripteur.
+			 * @param other Instance source à déplacer
+			 * @note L'instance source est laissée dans un état valide mais vide
+			 */
 			NkFile(NkFile &&other) noexcept;
 
-			/// Opérateur d'affectation par déplacement.
-			/// @param other Instance source à déplacer
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn operator=
+			 * @brief Opérateur d'affectation par déplacement.
+			 * @param other Instance source à déplacer
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkFile &operator=(NkFile &&other) noexcept;
 
 			// -------------------------------------------------------------
@@ -221,25 +264,37 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour gérer le cycle de vie du descripteur fichier.
 
-			/// Ouvre un fichier depuis une C-string.
-			/// @param path Chemin du fichier en format C-string
-			/// @param mode Mode d'ouverture (défaut : NK_READ)
-			/// @return true si l'ouverture a réussi, false sinon
-			/// @note Ferme automatiquement le fichier précédent si déjà ouvert
+			/**
+			 * @fn Open
+			 * @brief Ouvre un fichier depuis une C-string.
+			 * @param path Chemin du fichier en format C-string
+			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @return true si l'ouverture a réussi, false sinon
+			 * @note Ferme automatiquement le fichier précédent si déjà ouvert
+			 */
 			bool Open(const char *path, NkFileMode mode = NkFileMode::NK_READ);
 
-			/// Ouvre un fichier depuis un NkPath.
-			/// @param path Chemin du fichier en format NkPath
-			/// @param mode Mode d'ouverture (défaut : NK_READ)
-			/// @return true si l'ouverture a réussi, false sinon
+			/**
+			 * @fn Open
+			 * @brief Ouvre un fichier depuis un NkPath.
+			 * @param path Chemin du fichier en format NkPath
+			 * @param mode Mode d'ouverture (défaut : NK_READ)
+			 * @return true si l'ouverture a réussi, false sinon
+			 */
 			bool Open(const NkPath &path, NkFileMode mode = NkFileMode::NK_READ);
 
-			/// Ferme le fichier et libère le descripteur système.
-			/// @note Idempotent : sans effet si le fichier est déjà fermé
+			/**
+			 * @fn Close
+			 * @brief Ferme le fichier et libère le descripteur système.
+			 * @note Idempotent : sans effet si le fichier est déjà fermé
+			 */
 			void Close();
 
-			/// Vérifie si le fichier est actuellement ouvert.
-			/// @return true si ouvert, false sinon
+			/**
+			 * @fn IsOpen
+			 * @brief Vérifie si le fichier est actuellement ouvert.
+			 * @return true si ouvert, false sinon
+			 */
 			bool IsOpen() const;
 
 			// -------------------------------------------------------------
@@ -247,27 +302,39 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour lire des données depuis le fichier.
 
-			/// Lit un bloc de données brutes depuis le fichier.
-			/// @param buffer Pointeur vers le buffer de destination
-			/// @param size Nombre d'octets à lire
-			/// @return Nombre d'octets effectivement lus (peut être < size à EOF)
-			/// @note Retourne 0 en cas d'erreur ou si le fichier n'est pas ouvert
+			/**
+			 * @fn Read
+			 * @brief Lit un bloc de données brutes depuis le fichier.
+			 * @param buffer Pointeur vers le buffer de destination
+			 * @param size Nombre d'octets à lire
+			 * @return Nombre d'octets effectivement lus (peut être < size à EOF)
+			 * @note Retourne 0 en cas d'erreur ou si le fichier n'est pas ouvert
+			 */
 			usize Read(void *buffer, usize size);
 
-			/// Lit une ligne de texte jusqu'au newline.
-			/// @return NkString contenant la ligne lue (sans le newline)
-			/// @note Retourne une chaîne vide à EOF ou en cas d'erreur
-			/// @note Gère automatiquement les newlines Windows (\r\n) et Unix (\n)
+			/**
+			 * @fn ReadLine
+			 * @brief Lit une ligne de texte jusqu'au newline.
+			 * @return NkString contenant la ligne lue (sans le newline)
+			 * @note Retourne une chaîne vide à EOF ou en cas d'erreur
+			 * @note Gère automatiquement les newlines Windows (\r\n) et Unix (\n)
+			 */
 			NkString ReadLine();
 
-			/// Lit l'intégralité du fichier en une seule chaîne.
-			/// @return NkString contenant tout le contenu du fichier
-			/// @note Alloue un buffer de taille GetSize() : attention aux gros fichiers
+			/**
+			 * @fn ReadAll
+			 * @brief Lit l'intégralité du fichier en une seule chaîne.
+			 * @return NkString contenant tout le contenu du fichier
+			 * @note Alloue un buffer de taille GetSize() : attention aux gros fichiers
+			 */
 			NkString ReadAll();
 
-			/// Lit le fichier ligne par ligne dans un vecteur.
-			/// @return NkVector<NkString> contenant toutes les lignes
-			/// @note Les newlines sont supprimés de chaque ligne retournée
+			/**
+			 * @fn ReadLines
+			 * @brief Lit le fichier ligne par ligne dans un vecteur.
+			 * @return NkVector<NkString> contenant toutes les lignes
+			 * @note Les newlines sont supprimés de chaque ligne retournée
+			 */
 			NkVector<NkString> ReadLines();
 
 			// -------------------------------------------------------------
@@ -275,22 +342,31 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour écrire des données dans le fichier.
 
-			/// Écrit un bloc de données brutes dans le fichier.
-			/// @param data Pointeur vers les données à écrire
-			/// @param size Nombre d'octets à écrire
-			/// @return Nombre d'octets effectivement écrits
-			/// @note Retourne 0 en cas d'erreur ou si le fichier n'est pas ouvert
+			/**
+			 * @fn Write
+			 * @brief Écrit un bloc de données brutes dans le fichier.
+			 * @param data Pointeur vers les données à écrire
+			 * @param size Nombre d'octets à écrire
+			 * @return Nombre d'octets effectivement écrits
+			 * @note Retourne 0 en cas d'erreur ou si le fichier n'est pas ouvert
+			 */
 			usize Write(const void *data, usize size);
 
-			/// Écrit une ligne de texte avec newline automatique.
-			/// @param text Texte à écrire (sans newline)
-			/// @return true si l'écriture a réussi, false sinon
-			/// @note Ajoute automatiquement '\n' à la fin de la ligne
+			/**
+			 * @fn WriteLine
+			 * @brief Écrit une ligne de texte avec newline automatique.
+			 * @param text Texte à écrire (sans newline)
+			 * @return true si l'écriture a réussi, false sinon
+			 * @note Ajoute automatiquement '\n' à la fin de la ligne
+			 */
 			bool WriteLine(const char *text);
 
-			/// Écrit une chaîne NkString dans le fichier.
-			/// @param text Chaîne à écrire
-			/// @return true si toute la chaîne a été écrite, false sinon
+			/**
+			 * @fn Write
+			 * @brief Écrit une chaîne NkString dans le fichier.
+			 * @param text Chaîne à écrire
+			 * @return true si toute la chaîne a été écrite, false sinon
+			 */
 			bool Write(const NkString &text);
 
 			// -------------------------------------------------------------
@@ -298,31 +374,49 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour naviguer dans le fichier.
 
-			/// Obtient la position courante du curseur de lecture/écriture.
-			/// @return Position en octets depuis le début, ou -1 en cas d'erreur
+			/**
+			 * @fn Tell
+			 * @brief Obtient la position courante du curseur de lecture/écriture.
+			 * @return Position en octets depuis le début, ou -1 en cas d'erreur
+			 */
 			nk_int64 Tell() const;
 
-			/// Déplace le curseur de lecture/écriture.
-			/// @param offset Décalage en octets (signé)
-			/// @param origin Point de référence (défaut : NK_BEGIN)
-			/// @return true si le déplacement a réussi, false sinon
+			/**
+			 * @fn Seek
+			 * @brief Déplace le curseur de lecture/écriture.
+			 * @param offset Décalage en octets (signé)
+			 * @param origin Point de référence (défaut : NK_BEGIN)
+			 * @return true si le déplacement a réussi, false sinon
+			 */
 			bool Seek(nk_int64 offset, NkSeekOrigin origin = NkSeekOrigin::NK_BEGIN);
 
-			/// Déplace le curseur au début du fichier.
-			/// @return true si réussi, false sinon
+			/**
+			 * @fn SeekToBegin
+			 * @brief Déplace le curseur au début du fichier.
+			 * @return true si réussi, false sinon
+			 */
 			bool SeekToBegin();
 
-			/// Déplace le curseur à la fin du fichier.
-			/// @return true si réussi, false sinon
+			/**
+			 * @fn SeekToEnd
+			 * @brief Déplace le curseur à la fin du fichier.
+			 * @return true si réussi, false sinon
+			 */
 			bool SeekToEnd();
 
-			/// Obtient la taille totale du fichier en octets.
-			/// @return Taille en octets, ou -1 en cas d'erreur
-			/// @note Effectue un Seek temporaire : peut modifier la position courante
+			/**
+			 * @fn GetSize
+			 * @brief Obtient la taille totale du fichier en octets.
+			 * @return Taille en octets, ou -1 en cas d'erreur
+			 * @note Effectue un Seek temporaire : peut modifier la position courante
+			 */
 			nk_int64 GetSize() const;
 
-			/// Alias vers GetSize() pour concision.
-			/// @return Taille du fichier en octets
+			/**
+			 * @fn Size
+			 * @brief Alias vers GetSize() pour concision.
+			 * @return Taille du fichier en octets
+			 */
 			nk_int64 Size() const {
 				return GetSize();
 			}
@@ -331,8 +425,11 @@ namespace nkentseu {
 			// SOUS-SECTION 2.3.9 : Buffers et synchronisation
 			// -------------------------------------------------------------
 
-			/// Force l'écriture des buffers en attente vers le disque.
-			/// @note Utile avant un crash ou pour garantir la persistance immédiate
+			/**
+			 * @fn Flush
+			 * @brief Force l'écriture des buffers en attente vers le disque.
+			 * @note Utile avant un crash ou pour garantir la persistance immédiate
+			 */
 			void Flush();
 
 			// -------------------------------------------------------------
@@ -340,17 +437,26 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Accesseurs en lecture seule pour l'état du fichier.
 
-			/// Obtient le chemin associé au fichier.
-			/// @return Référence constante vers le NkPath interne
+			/**
+			 * @fn GetPath
+			 * @brief Obtient le chemin associé au fichier.
+			 * @return Référence constante vers le NkPath interne
+			 */
 			const NkPath &GetPath() const;
 
-			/// Obtient le mode d'ouverture actuel.
-			/// @return Valeur NkFileMode configurée à l'ouverture
+			/**
+			 * @fn GetMode
+			 * @brief Obtient le mode d'ouverture actuel.
+			 * @return Valeur NkFileMode configurée à l'ouverture
+			 */
 			NkFileMode GetMode() const;
 
-			/// Vérifie si la fin du fichier a été atteinte.
-			/// @return true si EOF, false sinon
-			/// @note Peut retourner false même si Read() retournerait 0 (buffering)
+			/**
+			 * @fn IsEOF
+			 * @brief Vérifie si la fin du fichier a été atteinte.
+			 * @return true si EOF, false sinon
+			 * @note Peut retourner false même si Read() retournerait 0 (buffering)
+			 */
 			bool IsEOF() const;
 
 			// -------------------------------------------------------------
@@ -358,121 +464,181 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes de commodité ne nécessitant pas d'instance NkFile.
 
-			/// Vérifie si un fichier existe sur le système.
-			/// @param path Chemin à tester en format C-string
-			/// @return true si le fichier existe et est régulier, false sinon
-			/// @note Ne vérifie pas les permissions d'accès en lecture/écriture
+			/**
+			 * @fn Exists
+			 * @brief Vérifie si un fichier existe sur le système.
+			 * @param path Chemin à tester en format C-string
+			 * @return true si le fichier existe et est régulier, false sinon
+			 * @note Ne vérifie pas les permissions d'accès en lecture/écriture
+			 */
 			static bool Exists(const char *path);
 
-			/// Vérifie si un fichier existe sur le système (version NkPath).
-			/// @param path Chemin à tester en format NkPath
-			/// @return true si le fichier existe et est régulier, false sinon
+			/**
+			 * @fn Exists
+			 * @brief Vérifie si un fichier existe sur le système (version NkPath).
+			 * @param path Chemin à tester en format NkPath
+			 * @return true si le fichier existe et est régulier, false sinon
+			 */
 			static bool Exists(const NkPath &path);
 
-			/// Supprime un fichier du système.
-			/// @param path Chemin du fichier à supprimer en format C-string
-			/// @return true si la suppression a réussi, false sinon
-			/// @note Échoue si le fichier est ouvert ou en cours d'utilisation
+			/**
+			 * @fn Delete
+			 * @brief Supprime un fichier du système.
+			 * @param path Chemin du fichier à supprimer en format C-string
+			 * @return true si la suppression a réussi, false sinon
+			 * @note Échoue si le fichier est ouvert ou en cours d'utilisation
+			 */
 			static bool Delete(const char *path);
 
-			/// Supprime un fichier du système (version NkPath).
-			/// @param path Chemin du fichier à supprimer en format NkPath
-			/// @return true si la suppression a réussi, false sinon
+			/**
+			 * @fn Delete
+			 * @brief Supprime un fichier du système (version NkPath).
+			 * @param path Chemin du fichier à supprimer en format NkPath
+			 * @return true si la suppression a réussi, false sinon
+			 */
 			static bool Delete(const NkPath &path);
 
-			/// Déplace un fichier vers la corbeille du système (annulable). Voir
-			/// NkDirectory::MoveToTrash (implémentation partagée, gère fichiers et dossiers).
-			/// @param path Chemin du fichier à mettre à la corbeille
-			/// @return true si déplacé ; false si non supporté/échec.
+			/**
+			 * @fn MoveToTrash
+			 * @brief Déplace un fichier vers la corbeille du système (annulable). Voir
+			 *        NkDirectory::MoveToTrash (implémentation partagée, gère fichiers et dossiers).
+			 * @param path Chemin du fichier à mettre à la corbeille
+			 * @return true si déplacé ; false si non supporté/échec.
+			 */
 			static bool MoveToTrash(const char *path);
 
-			/// Version NkPath de MoveToTrash(const char *).
-			/// @param path Chemin du fichier à mettre à la corbeille
-			/// @return true si déplacé ; false si non supporté/échec.
+			/**
+			 * @fn MoveToTrash
+			 * @brief Version NkPath de MoveToTrash(const char *).
+			 * @param path Chemin du fichier à mettre à la corbeille
+			 * @return true si déplacé ; false si non supporté/échec.
+			 */
 			static bool MoveToTrash(const NkPath &path);
 
-			/// Copie un fichier vers une destination.
-			/// @param source Chemin du fichier source en format C-string
-			/// @param dest Chemin de destination en format C-string
-			/// @param overwrite Si true, écrase la destination si elle existe
-			/// @return true si la copie a réussi, false sinon
-			/// @note Utilise un buffer interne de 8KB pour la copie
+			/**
+			 * @fn Copy
+			 * @brief Copie un fichier vers une destination.
+			 * @param source Chemin du fichier source en format C-string
+			 * @param dest Chemin de destination en format C-string
+			 * @param overwrite Si true, écrase la destination si elle existe
+			 * @return true si la copie a réussi, false sinon
+			 * @note Utilise un buffer interne de 8KB pour la copie
+			 */
 			static bool Copy(const char *source, const char *dest, bool overwrite = false);
 
-			/// Copie un fichier vers une destination (version NkPath).
-			/// @param source Chemin du fichier source en format NkPath
-			/// @param dest Chemin de destination en format NkPath
-			/// @param overwrite Si true, écrase la destination si elle existe
-			/// @return true si la copie a réussi, false sinon
+			/**
+			 * @fn Copy
+			 * @brief Copie un fichier vers une destination (version NkPath).
+			 * @param source Chemin du fichier source en format NkPath
+			 * @param dest Chemin de destination en format NkPath
+			 * @param overwrite Si true, écrase la destination si elle existe
+			 * @return true si la copie a réussi, false sinon
+			 */
 			static bool Copy(const NkPath &source, const NkPath &dest, bool overwrite = false);
 
-			/// Déplace/renomme un fichier.
-			/// @param source Chemin source en format C-string
-			/// @param dest Chemin destination en format C-string
-			/// @return true si le déplacement a réussi, false sinon
-			/// @note Échoue si source et dest sont sur des volumes différents (selon OS)
+			/**
+			 * @fn Move
+			 * @brief Déplace/renomme un fichier.
+			 * @param source Chemin source en format C-string
+			 * @param dest Chemin destination en format C-string
+			 * @return true si le déplacement a réussi, false sinon
+			 * @note Échoue si source et dest sont sur des volumes différents (selon OS)
+			 */
 			static bool Move(const char *source, const char *dest);
 
-			/// Déplace/renomme un fichier (version NkPath).
-			/// @param source Chemin source en format NkPath
-			/// @param dest Chemin destination en format NkPath
-			/// @return true si le déplacement a réussi, false sinon
+			/**
+			 * @fn Move
+			 * @brief Déplace/renomme un fichier (version NkPath).
+			 * @param source Chemin source en format NkPath
+			 * @param dest Chemin destination en format NkPath
+			 * @return true si le déplacement a réussi, false sinon
+			 */
 			static bool Move(const NkPath &source, const NkPath &dest);
 
-			/// Obtient la taille d'un fichier sans l'ouvrir explicitement.
-			/// @param path Chemin du fichier en format C-string
-			/// @return Taille en octets, ou -1 en cas d'erreur
+			/**
+			 * @fn GetFileSize
+			 * @brief Obtient la taille d'un fichier sans l'ouvrir explicitement.
+			 * @param path Chemin du fichier en format C-string
+			 * @return Taille en octets, ou -1 en cas d'erreur
+			 */
 			static nk_int64 GetFileSize(const char *path);
 
-			/// Obtient la taille d'un fichier (version NkPath).
-			/// @param path Chemin du fichier en format NkPath
-			/// @return Taille en octets, ou -1 en cas d'erreur
+			/**
+			 * @fn GetFileSize
+			 * @brief Obtient la taille d'un fichier (version NkPath).
+			 * @param path Chemin du fichier en format NkPath
+			 * @return Taille en octets, ou -1 en cas d'erreur
+			 */
 			static nk_int64 GetFileSize(const NkPath &path);
 
-			/// Lit l'intégralité d'un fichier texte en une seule opération.
-			/// @param path Chemin du fichier en format C-string
-			/// @return NkString contenant le contenu, ou chaîne vide en cas d'erreur
-			/// @note Ouvre et ferme automatiquement le fichier en interne
+			/**
+			 * @fn ReadAllText
+			 * @brief Lit l'intégralité d'un fichier texte en une seule opération.
+			 * @param path Chemin du fichier en format C-string
+			 * @return NkString contenant le contenu, ou chaîne vide en cas d'erreur
+			 * @note Ouvre et ferme automatiquement le fichier en interne
+			 */
 			static NkString ReadAllText(const char *path);
 
-			/// Lit l'intégralité d'un fichier texte (version NkPath).
-			/// @param path Chemin du fichier en format NkPath
-			/// @return NkString contenant le contenu, ou chaîne vide en cas d'erreur
+			/**
+			 * @fn ReadAllText
+			 * @brief Lit l'intégralité d'un fichier texte (version NkPath).
+			 * @param path Chemin du fichier en format NkPath
+			 * @return NkString contenant le contenu, ou chaîne vide en cas d'erreur
+			 */
 			static NkString ReadAllText(const NkPath &path);
 
-			/// Lit l'intégralité d'un fichier binaire en un vecteur d'octets.
-			/// @param path Chemin du fichier en format C-string
-			/// @return NkVector<nk_uint8> contenant les données, ou vecteur vide en erreur
+			/**
+			 * @fn ReadAllBytes
+			 * @brief Lit l'intégralité d'un fichier binaire en un vecteur d'octets.
+			 * @param path Chemin du fichier en format C-string
+			 * @return NkVector<nk_uint8> contenant les données, ou vecteur vide en erreur
+			 */
 			static NkVector<nk_uint8> ReadAllBytes(const char *path);
 
-			/// Lit l'intégralité d'un fichier binaire (version NkPath).
-			/// @param path Chemin du fichier en format NkPath
-			/// @return NkVector<nk_uint8> contenant les données, ou vecteur vide en erreur
+			/**
+			 * @fn ReadAllBytes
+			 * @brief Lit l'intégralité d'un fichier binaire (version NkPath).
+			 * @param path Chemin du fichier en format NkPath
+			 * @return NkVector<nk_uint8> contenant les données, ou vecteur vide en erreur
+			 */
 			static NkVector<nk_uint8> ReadAllBytes(const NkPath &path);
 
-			/// Écrit une chaîne de texte dans un fichier (overwrite).
-			/// @param path Chemin du fichier en format C-string
-			/// @param text Contenu à écrire en format C-string
-			/// @return true si l'écriture a réussi, false sinon
-			/// @note Tronque le fichier existant avant écriture
+			/**
+			 * @fn WriteAllText
+			 * @brief Écrit une chaîne de texte dans un fichier (overwrite).
+			 * @param path Chemin du fichier en format C-string
+			 * @param text Contenu à écrire en format C-string
+			 * @return true si l'écriture a réussi, false sinon
+			 * @note Tronque le fichier existant avant écriture
+			 */
 			static bool WriteAllText(const char *path, const char *text);
 
-			/// Écrit une chaîne de texte dans un fichier (version NkString/NkPath).
-			/// @param path Chemin du fichier en format NkPath
-			/// @param text Contenu à écrire en format NkString
-			/// @return true si l'écriture a réussi, false sinon
+			/**
+			 * @fn WriteAllText
+			 * @brief Écrit une chaîne de texte dans un fichier (version NkString/NkPath).
+			 * @param path Chemin du fichier en format NkPath
+			 * @param text Contenu à écrire en format NkString
+			 * @return true si l'écriture a réussi, false sinon
+			 */
 			static bool WriteAllText(const NkPath &path, const NkString &text);
 
-			/// Écrit un vecteur d'octets dans un fichier binaire (overwrite).
-			/// @param path Chemin du fichier en format C-string
-			/// @param data Données à écrire en format NkVector<nk_uint8>
-			/// @return true si l'écriture a réussi, false sinon
+			/**
+			 * @fn WriteAllBytes
+			 * @brief Écrit un vecteur d'octets dans un fichier binaire (overwrite).
+			 * @param path Chemin du fichier en format C-string
+			 * @param data Données à écrire en format NkVector<nk_uint8>
+			 * @return true si l'écriture a réussi, false sinon
+			 */
 			static bool WriteAllBytes(const char *path, const NkVector<nk_uint8> &data);
 
-			/// Écrit un vecteur d'octets dans un fichier binaire (version NkPath).
-			/// @param path Chemin du fichier en format NkPath
-			/// @param data Données à écrire en format NkVector<nk_uint8>
-			/// @return true si l'écriture a réussi, false sinon
+			/**
+			 * @fn WriteAllBytes
+			 * @brief Écrit un vecteur d'octets dans un fichier binaire (version NkPath).
+			 * @param path Chemin du fichier en format NkPath
+			 * @param data Données à écrire en format NkVector<nk_uint8>
+			 * @return true si l'écriture a réussi, false sinon
+			 */
 			static bool WriteAllBytes(const NkPath &path, const NkVector<nk_uint8> &data);
 
 			// -------------------------------------------------------------
@@ -497,22 +663,40 @@ namespace nkentseu {
 			//  ⚠️ CRÉE LE FICHIER S'IL MANQUE — c'est la sémantique du mode « a »,
 			//     et c'est ce qu'un journal attend de sa première ligne.
 
-			/// Ajoute du texte À LA FIN d'un fichier (le crée s'il manque).
-			/// @param path Chemin du fichier en format C-string
-			/// @param text Contenu à ajouter en format C-string
-			/// @return true si l'ajout a réussi, false sinon
+			/**
+			 * @fn AppendAllText
+			 * @brief Ajoute du texte À LA FIN d'un fichier (le crée s'il manque).
+			 * @param path Chemin du fichier en format C-string
+			 * @param text Contenu à ajouter en format C-string
+			 * @return true si l'ajout a réussi, false sinon
+			 */
 			static bool AppendAllText(const char *path, const char *text);
 
-			/// Ajoute du texte à la fin (version NkPath/NkString).
+			/**
+			 * @fn AppendAllText
+			 * @brief Ajoute du texte à la fin (version NkPath/NkString).
+			 * @param path Chemin du fichier en format NkPath
+			 * @param text Contenu à ajouter en format NkString
+			 * @return true si l'ajout a réussi, false sinon
+			 */
 			static bool AppendAllText(const NkPath &path, const NkString &text);
 
-			/// Ajoute des octets À LA FIN d'un fichier binaire (le crée s'il manque).
-			/// @param path Chemin du fichier en format C-string
-			/// @param data Données à ajouter
-			/// @return true si l'ajout a réussi, false sinon
+			/**
+			 * @fn AppendAllBytes
+			 * @brief Ajoute des octets À LA FIN d'un fichier binaire (le crée s'il manque).
+			 * @param path Chemin du fichier en format C-string
+			 * @param data Données à ajouter
+			 * @return true si l'ajout a réussi, false sinon
+			 */
 			static bool AppendAllBytes(const char *path, const NkVector<nk_uint8> &data);
 
-			/// Ajoute des octets à la fin (version NkPath).
+			/**
+			 * @fn AppendAllBytes
+			 * @brief Ajoute des octets à la fin (version NkPath).
+			 * @param path Chemin du fichier en format NkPath
+			 * @param data Données à ajouter
+			 * @return true si l'ajout a réussi, false sinon
+			 */
 			static bool AppendAllBytes(const NkPath &path, const NkVector<nk_uint8> &data);
 
 			// -------------------------------------------------------------
@@ -530,25 +714,35 @@ namespace nkentseu {
 			//
 			// Sur les autres plateformes, ces methodes sont no-op.
 
-			/// Enregistre l'AAssetManager Android global (a appeler une fois au
-			/// demarrage par la couche window / activity). Le pointeur est
-			/// non-owning : la duree de vie est geree par Android.
-			/// @param manager Pointeur vers AAssetManager (type void* pour
-			///                eviter une dependance NDK dans ce header).
-			///                Passer nullptr pour deregistrer.
+			/**
+			 * @fn SetAndroidAssetManager
+			 * @brief Enregistre l'AAssetManager Android global (a appeler une fois au
+			 *        demarrage par la couche window / activity). Le pointeur est
+			 *        non-owning : la duree de vie est geree par Android.
+			 * @param manager Pointeur vers AAssetManager (type void* pour
+			 *                eviter une dependance NDK dans ce header).
+			 *                Passer nullptr pour deregistrer.
+			 */
 			static void SetAndroidAssetManager(void *manager);
 
-			/// Retourne le AAssetManager enregistre (peut etre nullptr).
+			/**
+			 * @fn GetAndroidAssetManager
+			 * @brief Retourne le AAssetManager enregistre (peut etre nullptr).
+			 * @return Le pointeur enregistré par SetAndroidAssetManager, ou nullptr
+			 */
 			static void *GetAndroidAssetManager();
 
-			/// Configure un sous-dossier d'application a stripper en plus du
-			/// prefixe "Resources/" pour la resolution des assets Android.
-			/// Exemple : pour Pong qui bundle Resources/Pong/ -> assets/, on
-			/// appelle SetAndroidAssetSubFolder("Pong"). Du coup le path C++
-			/// "Resources/Pong/Textures/logo.png" sera tente, puis strip
-			/// "Resources/Pong/" -> "Textures/logo.png" qui matche l'asset.
-			/// @param name Nom du sous-dossier (sans /), ou nullptr/"" pour
-			///             desactiver ce strip supplementaire.
+			/**
+			 * @fn SetAndroidAssetSubFolder
+			 * @brief Configure un sous-dossier d'application a stripper en plus du
+			 *        prefixe "Resources/" pour la resolution des assets Android.
+			 *        Exemple : pour Pong qui bundle Resources/Pong/ -> assets/, on
+			 *        appelle SetAndroidAssetSubFolder("Pong"). Du coup le path C++
+			 *        "Resources/Pong/Textures/logo.png" sera tente, puis strip
+			 *        "Resources/Pong/" -> "Textures/logo.png" qui matche l'asset.
+			 * @param name Nom du sous-dossier (sans /), ou nullptr/"" pour
+			 *             desactiver ce strip supplementaire.
+			 */
 			static void SetAndroidAssetSubFolder(const char *name);
 
 			// -------------------------------------------------------------
@@ -564,14 +758,21 @@ namespace nkentseu {
 			//
 			// Sur les autres plateformes, ces methodes sont no-op.
 
-			/// Enregistre le NativeResourceManager HarmonyOS global (obtenu via
-			/// OH_ResourceManager_InitNativeResourceManager cote NAPI — cf.
-			/// NkHarmonyOS.h / hook NkHarmonyOnNapiInitExtra). Non-owning.
-			/// @param manager Pointeur NativeResourceManager (void* pour eviter
-			///                une dependance NDK OHOS dans ce header).
+			/**
+			 * @fn SetHarmonyResourceManager
+			 * @brief Enregistre le NativeResourceManager HarmonyOS global (obtenu via
+			 *        OH_ResourceManager_InitNativeResourceManager cote NAPI — cf.
+			 *        NkHarmonyOS.h / hook NkHarmonyOnNapiInitExtra). Non-owning.
+			 * @param manager Pointeur NativeResourceManager (void* pour eviter
+			 *                une dependance NDK OHOS dans ce header).
+			 */
 			static void SetHarmonyResourceManager(void *manager);
 
-			/// Retourne le NativeResourceManager enregistre (peut etre nullptr).
+			/**
+			 * @fn GetHarmonyResourceManager
+			 * @brief Retourne le NativeResourceManager enregistre (peut etre nullptr).
+			 * @return Le pointeur enregistré par SetHarmonyResourceManager, ou nullptr
+			 */
 			static void *GetHarmonyResourceManager();
 
 	}; // class NkFile
@@ -582,13 +783,22 @@ namespace nkentseu {
 	// Fournit des alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
-		/// Alias de transition de ::nkentseu::NkFileMode.
+		/**
+		 * @typedef NkFileMode
+		 * @brief Alias de transition de ::nkentseu::NkFileMode.
+		 */
 		using NkFileMode = ::nkentseu::NkFileMode;
 
-		/// Alias de transition de ::nkentseu::NkSeekOrigin.
+		/**
+		 * @typedef NkSeekOrigin
+		 * @brief Alias de transition de ::nkentseu::NkSeekOrigin.
+		 */
 		using NkSeekOrigin = ::nkentseu::NkSeekOrigin;
 
-		/// Alias de transition de ::nkentseu::NkFile.
+		/**
+		 * @typedef NkFile
+		 * @brief Alias de transition de ::nkentseu::NkFile.
+		 */
 		using NkFile = ::nkentseu::NkFile;
 	} // namespace entseu
 

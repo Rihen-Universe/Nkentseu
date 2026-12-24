@@ -19,7 +19,11 @@
 
 namespace nkentseu {
 
-	/// La contre-epreuve (NK_FS_MUTATION=ansi), lue une fois.
+	/**
+	 * @fn NkFsMutationAnsi
+	 * @brief La contre-epreuve (NK_FS_MUTATION=ansi), lue une fois.
+	 * @return true si la contre-épreuve est demandée par l'environnement
+	 */
 	inline bool NkFsMutationAnsi() {
 		static int state = -1;
 		if (state < 0) {
@@ -30,8 +34,11 @@ namespace nkentseu {
 		return state == 1;
 	}
 
-	/// Un chemin UTF-8 en UTF-16 (repli : la page de code locale, comme l'API « A »). `ok` faux seulement pour un
-	/// chemin nul ou trop long : l'appelant rend alors l'echec qu'il aurait rendu.
+	/**
+	 * @struct NkFsLarge
+	 * @brief Un chemin UTF-8 en UTF-16 (repli : la page de code locale, comme l'API « A »). `ok` faux seulement pour un
+	 *        chemin nul ou trop long : l'appelant rend alors l'echec qu'il aurait rendu.
+	 */
 	struct NkFsLarge {
 			static const int kMax = 4096; ///< NTFS accepte bien plus que MAX_PATH avec les API larges
 			wchar_t w[kMax];
@@ -46,14 +53,26 @@ namespace nkentseu {
 			}
 	};
 
-	/// UTF-16 vers UTF-8 (un nom rendu par une API large). Faux si la place manque.
+	/**
+	 * @fn NkFsToUtf8
+	 * @brief UTF-16 vers UTF-8 (un nom rendu par une API large). Faux si la place manque.
+	 * @param w Le nom en UTF-16, terminé par un zéro
+	 * @param out Le tampon qui reçoit le nom en UTF-8
+	 * @param cap La taille de `out`, en octets
+	 * @return true si la conversion a tenu dans `out`
+	 */
 	inline bool NkFsToUtf8(const wchar_t *w, char *out, int cap) noexcept {
 		if (!w || !out || cap <= 1)
 			return false;
 		return WideCharToMultiByte(CP_UTF8, 0, w, -1, out, cap, nullptr, nullptr) > 0;
 	}
 
-	/// « . » ou « .. » (en UTF-16).
+	/**
+	 * @fn NkFsIsDotOrDotDot
+	 * @brief « . » ou « .. » (en UTF-16).
+	 * @param n Le nom en UTF-16, terminé par un zéro
+	 * @return true si le nom est « . » ou « .. »
+	 */
 	inline bool NkFsIsDotOrDotDot(const wchar_t *n) noexcept {
 		return n[0] == L'.' && (n[1] == L'\0' || (n[1] == L'.' && n[2] == L'\0'));
 	}

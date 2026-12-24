@@ -53,13 +53,16 @@
 
 namespace nkentseu {
 
-	/// Un chemin de fichier ou de répertoire, normalisé avec le séparateur « / »
-	/// sur toutes les plateformes (les « \ » saisis sont convertis).
-	/// Valeur : copiable, possède sa propre chaîne ; aucun accès au disque dans
-	/// les méthodes de manipulation de texte (GetFileName, Combine, ...). Les
-	/// fonctions statiques de fin de classe interrogent l'environnement (dossier
-	/// courant, de l'exécutable, temporaire) et sont appelables depuis tout fil.
-	/// Classe exportée : les méthodes n'ont PAS besoin de macro d'export.
+	/**
+	 * @class NkPath
+	 * @brief Un chemin de fichier ou de répertoire, normalisé avec le séparateur « / »
+	 *        sur toutes les plateformes (les « \ » saisis sont convertis).
+	 *        Valeur : copiable, possède sa propre chaîne ; aucun accès au disque dans
+	 *        les méthodes de manipulation de texte (GetFileName, Combine, ...). Les
+	 *        fonctions statiques de fin de classe interrogent l'environnement (dossier
+	 *        courant, de l'exécutable, temporaire) et sont appelables depuis tout fil.
+	 *        Classe exportée : les méthodes n'ont PAS besoin de macro d'export.
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkPath {
 		private:
 			// -------------------------------------------------------------
@@ -80,8 +83,10 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Helpers internes pour la manipulation du chemin.
 
-			/// Normalise les séparateurs internes vers le séparateur préféré '/'.
-			/// @note Modifie mPath in-place : remplace tous '\\' par '/'
+			/**
+			 * @brief Normalise les séparateurs internes vers le séparateur préféré '/'.
+			 * @note Modifie mPath in-place : remplace tous '\\' par '/'
+			 */
 			void NormalizeSeparators();
 
 		public:
@@ -90,21 +95,29 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Tous les constructeurs normalisent automatiquement les séparateurs.
 
-			/// Constructeur par défaut : chemin vide.
+			/**
+			 * @brief Constructeur par défaut : chemin vide.
+			 */
 			NkPath();
 
-			/// Constructeur depuis une C-string.
-			/// @param path Chemin en format C-string (peut contenir '\\' ou '/')
-			/// @note Les séparateurs Windows sont automatiquement normalisés vers '/'
+			/**
+			 * @brief Constructeur depuis une C-string.
+			 * @param path Chemin en format C-string (peut contenir '\\' ou '/')
+			 * @note Les séparateurs Windows sont automatiquement normalisés vers '/'
+			 */
 			NkPath(const char *path);
 
-			/// Constructeur depuis NkString.
-			/// @param path Chemin en format NkString
-			/// @note Les séparateurs Windows sont automatiquement normalisés vers '/'
+			/**
+			 * @brief Constructeur depuis NkString.
+			 * @param path Chemin en format NkString
+			 * @note Les séparateurs Windows sont automatiquement normalisés vers '/'
+			 */
 			NkPath(const NkString &path);
 
-			/// Constructeur de copie.
-			/// @param other Autre instance NkPath à copier
+			/**
+			 * @brief Constructeur de copie.
+			 * @param other Autre instance NkPath à copier
+			 */
 			NkPath(const NkPath &other);
 
 			// -------------------------------------------------------------
@@ -112,19 +125,28 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Permettent l'assignation depuis différents types de chaînes.
 
-			/// Affectation depuis une autre instance NkPath.
-			/// @param other Instance source
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn operator=
+			 * @brief Affectation depuis une autre instance NkPath.
+			 * @param other Instance source
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &operator=(const NkPath &other);
 
-			/// Affectation depuis une C-string.
-			/// @param path Chemin en format C-string
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn operator=
+			 * @brief Affectation depuis une C-string.
+			 * @param path Chemin en format C-string
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &operator=(const char *path);
 
-			/// Affectation depuis NkString.
-			/// @param path Chemin en format NkString
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn operator=
+			 * @brief Affectation depuis NkString.
+			 * @param path Chemin en format NkString
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &operator=(const NkString &path);
 
 			// -------------------------------------------------------------
@@ -132,36 +154,54 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour concaténer des composants de chemin avec gestion automatique des séparateurs.
 
-			/// Ajoute un composant au chemin courant.
-			/// @param component Composant à ajouter (fichier ou sous-répertoire)
-			/// @return Référence vers cet objet pour chaînage
-			/// @note Ajoute automatiquement un séparateur si nécessaire
+			/**
+			 * @fn Append
+			 * @brief Ajoute un composant au chemin courant.
+			 * @param component Composant à ajouter (fichier ou sous-répertoire)
+			 * @return Référence vers cet objet pour chaînage
+			 * @note Ajoute automatiquement un séparateur si nécessaire
+			 */
 			NkPath &Append(const char *component);
 
-			/// Ajoute un autre chemin au chemin courant.
-			/// @param other Chemin à ajouter
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn Append
+			 * @brief Ajoute un autre chemin au chemin courant.
+			 * @param other Chemin à ajouter
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &Append(const NkPath &other);
 
-			/// Ajoute une chaîne au chemin courant.
-			/// @param other Chaîne à ajouter
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn Append
+			 * @brief Ajoute une chaîne au chemin courant.
+			 * @param other Chaîne à ajouter
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &Append(const NkString &other);
 
-			/// Opérateur de jointure : crée un nouveau chemin combiné.
-			/// @param component Composant à ajouter
-			/// @return Nouveau NkPath résultant de la combinaison
-			/// @note N'altère pas l'instance courante
+			/**
+			 * @fn operator/
+			 * @brief Opérateur de jointure : crée un nouveau chemin combiné.
+			 * @param component Composant à ajouter
+			 * @return Nouveau NkPath résultant de la combinaison
+			 * @note N'altère pas l'instance courante
+			 */
 			NkPath operator/(const NkString &component) const;
 
-			/// Opérateur de jointure : crée un nouveau chemin combiné.
-			/// @param component Composant C-string à ajouter
-			/// @return Nouveau NkPath résultant de la combinaison
+			/**
+			 * @fn operator/
+			 * @brief Opérateur de jointure : crée un nouveau chemin combiné.
+			 * @param component Composant C-string à ajouter
+			 * @return Nouveau NkPath résultant de la combinaison
+			 */
 			NkPath operator/(const char *component) const;
 
-			/// Opérateur de jointure : crée un nouveau chemin combiné.
-			/// @param other Autre NkPath à ajouter
-			/// @return Nouveau NkPath résultant de la combinaison
+			/**
+			 * @fn operator/
+			 * @brief Opérateur de jointure : crée un nouveau chemin combiné.
+			 * @param other Autre NkPath à ajouter
+			 * @return Nouveau NkPath résultant de la combinaison
+			 */
 			NkPath operator/(const NkPath &other) const;
 
 			// -------------------------------------------------------------
@@ -169,26 +209,41 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour extraire des composants spécifiques d'un chemin.
 
-			/// Obtient le répertoire parent du chemin.
-			/// @return NkString contenant le chemin du répertoire, ou chaîne vide si aucun parent
-			/// @note Retourne "" pour un chemin sans séparateur (fichier seul)
+			/**
+			 * @fn GetDirectory
+			 * @brief Obtient le répertoire parent du chemin.
+			 * @return NkString contenant le chemin du répertoire, ou chaîne vide si aucun parent
+			 * @note Retourne "" pour un chemin sans séparateur (fichier seul)
+			 */
 			NkString GetDirectory() const;
 
-			/// Obtient le nom du fichier avec extension.
-			/// @return NkString contenant le nom du fichier, ou le chemin complet si pas de séparateur
+			/**
+			 * @fn GetFileName
+			 * @brief Obtient le nom du fichier avec extension.
+			 * @return NkString contenant le nom du fichier, ou le chemin complet si pas de séparateur
+			 */
 			NkString GetFileName() const;
 
-			/// Obtient le nom du fichier sans son extension.
-			/// @return NkString contenant le nom sans extension
-			/// @note Retourne le nom complet si aucun point trouvé
+			/**
+			 * @fn GetFileNameWithoutExtension
+			 * @brief Obtient le nom du fichier sans son extension.
+			 * @return NkString contenant le nom sans extension
+			 * @note Retourne le nom complet si aucun point trouvé
+			 */
 			NkString GetFileNameWithoutExtension() const;
 
-			/// Obtient l'extension du fichier (incluant le point).
-			/// @return NkString contenant l'extension (ex: ".txt"), ou chaîne vide si aucune
+			/**
+			 * @fn GetExtension
+			 * @brief Obtient l'extension du fichier (incluant le point).
+			 * @return NkString contenant l'extension (ex: ".txt"), ou chaîne vide si aucune
+			 */
 			NkString GetExtension() const;
 
-			/// Obtient la racine du chemin (ex: "C:/" ou "/").
-			/// @return NkString contenant la racine, ou chaîne vide pour chemin relatif
+			/**
+			 * @fn GetRoot
+			 * @brief Obtient la racine du chemin (ex: "C:/" ou "/").
+			 * @return NkString contenant la racine, ou chaîne vide pour chemin relatif
+			 */
 			NkString GetRoot() const;
 
 			// -------------------------------------------------------------
@@ -196,20 +251,32 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes de prédicat pour inspecter les caractéristiques du chemin.
 
-			/// Vérifie si le chemin est absolu.
-			/// @return true si le chemin commence par une racine (C:/ ou /), false sinon
+			/**
+			 * @fn IsAbsolute
+			 * @brief Vérifie si le chemin est absolu.
+			 * @return true si le chemin commence par une racine (C:/ ou /), false sinon
+			 */
 			bool IsAbsolute() const;
 
-			/// Vérifie si le chemin est relatif.
-			/// @return true si !IsAbsolute(), false sinon
+			/**
+			 * @fn IsRelative
+			 * @brief Vérifie si le chemin est relatif.
+			 * @return true si !IsAbsolute(), false sinon
+			 */
 			bool IsRelative() const;
 
-			/// Vérifie si le chemin a une extension.
-			/// @return true si GetExtension() n'est pas vide, false sinon
+			/**
+			 * @fn HasExtension
+			 * @brief Vérifie si le chemin a une extension.
+			 * @return true si GetExtension() n'est pas vide, false sinon
+			 */
 			bool HasExtension() const;
 
-			/// Vérifie si le chemin a un nom de fichier.
-			/// @return true si GetFileName() n'est pas vide, false sinon
+			/**
+			 * @fn HasFileName
+			 * @brief Vérifie si le chemin a un nom de fichier.
+			 * @return true si GetFileName() n'est pas vide, false sinon
+			 */
 			bool HasFileName() const;
 
 			// -------------------------------------------------------------
@@ -217,33 +284,51 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes mutables pour transformer le chemin courant.
 
-			/// Remplace l'extension du fichier.
-			/// @param newExt Nouvelle extension (avec ou sans point initial)
-			/// @return Référence vers cet objet pour chaînage
-			/// @note Si newExt ne commence pas par '.', un point est ajouté automatiquement
+			/**
+			 * @fn ReplaceExtension
+			 * @brief Remplace l'extension du fichier.
+			 * @param newExt Nouvelle extension (avec ou sans point initial)
+			 * @return Référence vers cet objet pour chaînage
+			 * @note Si newExt ne commence pas par '.', un point est ajouté automatiquement
+			 */
 			NkPath &ReplaceExtension(const char *newExt);
 
-			/// Remplace le nom du fichier (garde le répertoire et change l'extension si incluse).
-			/// @param newName Nouveau nom de fichier
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn ReplaceFileName
+			 * @brief Remplace le nom du fichier (garde le répertoire et change l'extension si incluse).
+			 * @param newName Nouveau nom de fichier
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &ReplaceFileName(const char *newName);
 
-			/// Remplace l'extension du fichier (version NkString).
-			/// @param newExt Nouvelle extension
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn ReplaceExtension
+			 * @brief Remplace l'extension du fichier (version NkString).
+			 * @param newExt Nouvelle extension
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &ReplaceExtension(const NkString &newExt);
 
-			/// Remplace le nom du fichier (version NkString).
-			/// @param newName Nouveau nom de fichier
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn ReplaceFileName
+			 * @brief Remplace le nom du fichier (version NkString).
+			 * @param newName Nouveau nom de fichier
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &ReplaceFileName(const NkString &newName);
 
-			/// Supprime le nom du fichier, ne garde que le répertoire.
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @fn RemoveFileName
+			 * @brief Supprime le nom du fichier, ne garde que le répertoire.
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkPath &RemoveFileName();
 
-			/// Obtient le chemin parent sans modifier l'instance courante.
-			/// @return Nouveau NkPath contenant le répertoire parent
+			/**
+			 * @fn GetParent
+			 * @brief Obtient le chemin parent sans modifier l'instance courante.
+			 * @return Nouveau NkPath contenant le répertoire parent
+			 */
 			NkPath GetParent() const;
 
 			// -------------------------------------------------------------
@@ -251,18 +336,27 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour obtenir des représentations alternatives du chemin.
 
-			/// Obtient le chemin en tant que C-string.
-			/// @return Pointeur vers la chaîne interne (valide tant que l'objet existe)
-			/// @note Retourne le chemin avec séparateurs normalisés '/'
+			/**
+			 * @fn CStr
+			 * @brief Obtient le chemin en tant que C-string.
+			 * @return Pointeur vers la chaîne interne (valide tant que l'objet existe)
+			 * @note Retourne le chemin avec séparateurs normalisés '/'
+			 */
 			const char *CStr() const;
 
-			/// Convertit le chemin en NkString.
-			/// @return Copie du chemin interne en tant que NkString
+			/**
+			 * @fn ToString
+			 * @brief Convertit le chemin en NkString.
+			 * @return Copie du chemin interne en tant que NkString
+			 */
 			NkString ToString() const;
 
-			/// Convertit le chemin vers le format natif de la plateforme.
-			/// @return NkString avec séparateurs de la plateforme cible
-			/// @note Sur Windows : '/' → '\\', sur Unix : inchangé
+			/**
+			 * @fn ToNative
+			 * @brief Convertit le chemin vers le format natif de la plateforme.
+			 * @return NkString avec séparateurs de la plateforme cible
+			 * @note Sur Windows : '/' → '\\', sur Unix : inchangé
+			 */
 			NkString ToNative() const;
 
 			// -------------------------------------------------------------
@@ -270,14 +364,20 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Opérateurs pour comparer deux chemins.
 
-			/// Égalité : comparaison chaîne par chaîne.
-			/// @param other Autre chemin à comparer
-			/// @return true si les chemins internes sont identiques, false sinon
+			/**
+			 * @fn operator==
+			 * @brief Égalité : comparaison chaîne par chaîne.
+			 * @param other Autre chemin à comparer
+			 * @return true si les chemins internes sont identiques, false sinon
+			 */
 			bool operator==(const NkPath &other) const;
 
-			/// Inégalité : inverse de operator==.
-			/// @param other Autre chemin à comparer
-			/// @return true si les chemins diffèrent, false sinon
+			/**
+			 * @fn operator!=
+			 * @brief Inégalité : inverse de operator==.
+			 * @param other Autre chemin à comparer
+			 * @return true si les chemins diffèrent, false sinon
+			 */
 			bool operator!=(const NkPath &other) const;
 
 			// -------------------------------------------------------------
@@ -285,86 +385,118 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Fonctions utilitaires ne nécessitant pas d'instance.
 
-			/// Obtient le répertoire de travail courant du processus.
-			/// @return NkPath contenant le chemin absolu du cwd
-			/// @note Utilise getcwd/_getcwd selon la plateforme
+			/**
+			 * @fn GetCurrentDirectory
+			 * @brief Obtient le répertoire de travail courant du processus.
+			 * @return NkPath contenant le chemin absolu du cwd
+			 * @note Utilise getcwd/_getcwd selon la plateforme
+			 */
 			static NkPath GetCurrentDirectory();
 
-			/// Même chose que GetCurrentDirectory(), sous un nom que la macro
-			/// `GetCurrentDirectory` de <windows.h> ne peut pas remplacer : à utiliser
-			/// dans le code qui inclut <windows.h> après ce fichier.
-			/// @return NkPath contenant le chemin absolu du cwd
+			/**
+			 * @fn GetNkCurrentDirectory
+			 * @brief Même chose que GetCurrentDirectory(), sous un nom que la macro
+			 *        `GetCurrentDirectory` de <windows.h> ne peut pas remplacer : à utiliser
+			 *        dans le code qui inclut <windows.h> après ce fichier.
+			 * @return NkPath contenant le chemin absolu du cwd
+			 */
 			static NkPath GetNkCurrentDirectory();
 
-			/// Obtient le répertoire contenant l'exécutable courant.
-			/// Plus robuste que GetCurrentDirectory() si le binaire est lancé
-			/// depuis un dossier différent (ex: raccourci, IDE, CI).
-			/// @return NkPath absolu vers le dossier de l'exécutable
+			/**
+			 * @fn GetExecutableDirectory
+			 * @brief Obtient le répertoire contenant l'exécutable courant.
+			 *        Plus robuste que GetCurrentDirectory() si le binaire est lancé
+			 *        depuis un dossier différent (ex: raccourci, IDE, CI).
+			 * @return NkPath absolu vers le dossier de l'exécutable
+			 */
 			static NkPath GetExecutableDirectory();
 
-			/// TROUVE UNE RESSOURCE LIVREE (police, texture, icone, langue, shader,
-			/// document d'interface...) quel que soit le dossier de lancement.
-			///
-			/// ⚠️ POURQUOI (2026-10-01) : chaque application cherchait ses ressources
-			///    a partir du DOSSIER COURANT. Lancee par double-clic ou par un
-			///    raccourci depuis `Build/Bin/<cfg>/<App>/`, elle ne trouvait rien
-			///    (NKCode : icones vides, carre bleu a la place du logo), car le
-			///    `build` ne copie pas les ressources a cote de l'exe.
-			///
-			/// Ordre de recherche ; dans chaque dossier, TOUTES les variantes sont
-			/// essayees, dans l'ordre donne, avant de passer au dossier suivant :
-			///   1. le dossier courant (comportement historique : un lancement depuis
-			///      la racine du depot voit exactement les memes fichiers qu'avant) ;
-			///   2. le dossier de l'executable (un paquet : `data/` a cote de l'exe
-			///      passe donc avant la racine du depot trouvee en remontant) ;
-			///   3. les parents de l'executable, 8 niveaux au plus
-			///      (`Build/Bin/<cfg>/<App>/` est a 4 niveaux de la racine) ;
-			///   4. les parents du dossier courant, 8 niveaux au plus.
-			///
-			/// @param relative Chemin RELATIF d'un fichier OU d'un dossier
-			///        (« Resources/Interface/Nogee »). Un chemin absolu qui existe est
-			///        rendu tel quel.
-			/// @param warnIfMissing Si rien n'est trouve, un avertissement au journal
-			///        nomme la ressource et LISTE les dossiers essayes. Mettre false
-			///        pour une ressource facultative.
-			/// @return Le chemin ABSOLU trouve (separateurs '/'), ou une chaine VIDE.
-			///         Exception : un fichier visible seulement par NkFile (paquet
-			///         Android/HarmonyOS) est rendu relatif, tel qu'il a ete trouve.
+			/**
+			 * @fn LocateResource
+			 * @brief TROUVE UNE RESSOURCE LIVREE (police, texture, icone, langue, shader,
+			 *        document d'interface...) quel que soit le dossier de lancement.
+			 *
+			 *        ⚠️ POURQUOI (2026-10-01) : chaque application cherchait ses ressources
+			 *           a partir du DOSSIER COURANT. Lancee par double-clic ou par un
+			 *           raccourci depuis `Build/Bin/<cfg>/<App>/`, elle ne trouvait rien
+			 *           (NKCode : icones vides, carre bleu a la place du logo), car le
+			 *           `build` ne copie pas les ressources a cote de l'exe.
+			 *
+			 *        Ordre de recherche ; dans chaque dossier, TOUTES les variantes sont
+			 *        essayees, dans l'ordre donne, avant de passer au dossier suivant :
+			 *          1. le dossier courant (comportement historique : un lancement depuis
+			 *             la racine du depot voit exactement les memes fichiers qu'avant) ;
+			 *          2. le dossier de l'executable (un paquet : `data/` a cote de l'exe
+			 *             passe donc avant la racine du depot trouvee en remontant) ;
+			 *          3. les parents de l'executable, 8 niveaux au plus
+			 *             (`Build/Bin/<cfg>/<App>/` est a 4 niveaux de la racine) ;
+			 *          4. les parents du dossier courant, 8 niveaux au plus.
+			 * @param relative Chemin RELATIF d'un fichier OU d'un dossier
+			 *        (« Resources/Interface/Nogee »). Un chemin absolu qui existe est
+			 *        rendu tel quel.
+			 * @param warnIfMissing Si rien n'est trouve, un avertissement au journal
+			 *        nomme la ressource et LISTE les dossiers essayes. Mettre false
+			 *        pour une ressource facultative.
+			 * @return Le chemin ABSOLU trouve (separateurs '/'), ou une chaine VIDE.
+			 *         Exception : un fichier visible seulement par NkFile (paquet
+			 *         Android/HarmonyOS) est rendu relatif, tel qu'il a ete trouve.
+			 */
 			static NkString LocateResource(const char *relative, bool warnIfMissing = true);
 
-			/// Idem avec plusieurs VARIANTES d'un meme chemin, par exemple
-			/// { "Applications/NKCode/data/fonts", "data/fonts" } : la premiere vaut
-			/// pour le depot, la seconde pour un paquet.
+			/**
+			 * @fn LocateResource
+			 * @brief Idem avec plusieurs VARIANTES d'un meme chemin, par exemple
+			 *        { "Applications/NKCode/data/fonts", "data/fonts" } : la premiere vaut
+			 *        pour le depot, la seconde pour un paquet.
+			 * @param variants Les variantes du chemin relatif, essayées dans l'ordre
+			 * @param warnIfMissing Si rien n'est trouvé, un avertissement au journal ; false pour une ressource facultative
+			 * @return Le chemin ABSOLU trouvé, ou une chaîne VIDE
+			 */
 			static NkString LocateResource(std::initializer_list<const char *> variants,
 										   bool warnIfMissing = true);
 
-			/// Obtient le répertoire temporaire du système.
-			/// @return NkPath contenant le chemin du répertoire temp
-			/// @note Windows : GetTempPathA ou fallback "C:/Temp"
-			/// @note Unix : variable $TMPDIR ou fallback "/tmp"
+			/**
+			 * @fn GetTempDirectory
+			 * @brief Obtient le répertoire temporaire du système.
+			 * @return NkPath contenant le chemin du répertoire temp
+			 * @note Windows : GetTempPathA ou fallback "C:/Temp"
+			 * @note Unix : variable $TMPDIR ou fallback "/tmp"
+			 */
 			static NkPath GetTempDirectory();
 
-			/// Combine deux chemins en un seul.
-			/// @param path1 Premier chemin (peut être null ou vide)
-			/// @param path2 Second chemin à ajouter (peut être null ou vide)
-			/// @return Nouveau NkPath résultant de la combinaison
+			/**
+			 * @fn Combine
+			 * @brief Combine deux chemins en un seul.
+			 * @param path1 Premier chemin (peut être null ou vide)
+			 * @param path2 Second chemin à ajouter (peut être null ou vide)
+			 * @return Nouveau NkPath résultant de la combinaison
+			 */
 			static NkPath Combine(const char *path1, const char *path2);
 
-			/// Valide qu'un chemin ne contient pas de caractères interdits.
-			/// @param path Chemin à valider en format C-string
-			/// @return true si le chemin est valide, false sinon
-			/// @note Rejette : < > " | ? * et caractères de contrôle (< 32)
+			/**
+			 * @fn IsValidPath
+			 * @brief Valide qu'un chemin ne contient pas de caractères interdits.
+			 * @param path Chemin à valider en format C-string
+			 * @return true si le chemin est valide, false sinon
+			 * @note Rejette : < > " | ? * et caractères de contrôle (< 32)
+			 */
 			static bool IsValidPath(const char *path);
 
-			/// Combine deux chemins en un seul (version NkString).
-			/// @param path1 Premier chemin
-			/// @param path2 Second chemin à ajouter
-			/// @return Nouveau NkPath résultant de la combinaison
+			/**
+			 * @fn Combine
+			 * @brief Combine deux chemins en un seul (version NkString).
+			 * @param path1 Premier chemin
+			 * @param path2 Second chemin à ajouter
+			 * @return Nouveau NkPath résultant de la combinaison
+			 */
 			static NkPath Combine(const NkString &path1, const NkString &path2);
 
-			/// Valide qu'un chemin ne contient pas de caractères interdits (version NkString).
-			/// @param path Chemin à valider en format NkString
-			/// @return true si le chemin est valide, false sinon
+			/**
+			 * @fn IsValidPath
+			 * @brief Valide qu'un chemin ne contient pas de caractères interdits (version NkString).
+			 * @param path Chemin à valider en format NkString
+			 * @return true si le chemin est valide, false sinon
+			 */
 			static bool IsValidPath(const NkString &path);
 
 	}; // class NkPath
@@ -375,7 +507,10 @@ namespace nkentseu {
 	// Fournit un alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
-		/// Alias de transition de ::nkentseu::NkPath, pour compatibilité ascendante.
+		/**
+		 * @typedef NkPath
+		 * @brief Alias de transition de ::nkentseu::NkPath, pour compatibilité ascendante.
+		 */
 		using NkPath = ::nkentseu::NkPath;
 	} // namespace entseu
 

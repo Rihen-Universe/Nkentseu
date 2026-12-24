@@ -20,6 +20,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkDirectory.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Opérations utilitaires sur les répertoires : création, suppression, parcours.
+ * @ingroup NKFileSystem
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_FILESYSTEM_NKDIRECTORY_H
@@ -47,9 +54,12 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.1 : Structure NkDirectoryEntry
 	// =====================================================================
-	/// Une entrée de répertoire (fichier ou sous-répertoire) avec ses métadonnées.
-	/// Renvoyée par NkDirectory::GetEntries ; chaque champ est copié, l'entrée ne
-	/// garde aucun lien avec le système de fichiers après sa création.
+	/**
+	 * @struct NkDirectoryEntry
+	 * @brief Une entrée de répertoire (fichier ou sous-répertoire) avec ses métadonnées.
+	 *        Renvoyée par NkDirectory::GetEntries ; chaque champ est copié, l'entrée ne
+	 *        garde aucun lien avec le système de fichiers après sa création.
+	 */
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDirectoryEntry {
 			// -------------------------------------------------------------
 			// Champs publics — métadonnées de l'entrée
@@ -67,14 +77,19 @@ namespace nkentseu {
 			// Constructeur
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : initialise tous les champs à zéro/vide.
+			/**
+			 * @brief Constructeur par défaut : initialise tous les champs à zéro/vide.
+			 */
 			NkDirectoryEntry();
 	};
 
 	// =====================================================================
 	// SOUS-SECTION 2.2 : Enum NkSearchOption — Options de recherche
 	// =====================================================================
-	/// Profondeur de parcours d'une énumération de répertoire.
+	/**
+	 * @enum NkSearchOption
+	 * @brief Profondeur de parcours d'une énumération de répertoire.
+	 */
 	enum class NkSearchOption {
 		NK_TOP_DIRECTORY_ONLY, ///< Ne parcourir que le répertoire spécifié
 		NK_ALL_DIRECTORIES	   ///< Parcours récursif de tous les sous-répertoires
@@ -83,11 +98,14 @@ namespace nkentseu {
 	// =====================================================================
 	// SOUS-SECTION 2.3 : Classe NkDirectory — Utilitaires statiques
 	// =====================================================================
-	/// Opérations sur les répertoires : création, suppression, copie, déplacement,
-	/// énumération avec filtre glob, dossiers spéciaux de l'utilisateur.
-	/// Classe utilitaire sans état : toutes les méthodes sont statiques, aucune
-	/// instance n'est nécessaire. Les chemins sont en UTF-8 ; les méthodes sont
-	/// appelables depuis n'importe quel fil (aucun état partagé).
+	/**
+	 * @class NkDirectory
+	 * @brief Opérations sur les répertoires : création, suppression, copie, déplacement,
+	 *        énumération avec filtre glob, dossiers spéciaux de l'utilisateur.
+	 *        Classe utilitaire sans état : toutes les méthodes sont statiques, aucune
+	 *        instance n'est nécessaire. Les chemins sont en UTF-8 ; les méthodes sont
+	 *        appelables depuis n'importe quel fil (aucun état partagé).
+	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDirectory {
 		public:
 			// -------------------------------------------------------------
@@ -95,74 +113,110 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Création, suppression, vérification d'existence et vidage.
 
-			/// Crée un répertoire au chemin spécifié.
-			/// @param path Chemin du répertoire à créer en format C-string
-			/// @return true si la création a réussi ou si le répertoire existe déjà
-			/// @note Échoue si le répertoire parent n'existe pas (utiliser CreateRecursive)
+			/**
+			 * @fn Create
+			 * @brief Crée un répertoire au chemin spécifié.
+			 * @param path Chemin du répertoire à créer en format C-string
+			 * @return true si la création a réussi ou si le répertoire existe déjà
+			 * @note Échoue si le répertoire parent n'existe pas (utiliser CreateRecursive)
+			 */
 			static bool Create(const char *path);
 
-			/// Crée un répertoire au chemin spécifié (version NkPath).
-			/// @param path Chemin du répertoire à créer en format NkPath
-			/// @return true si la création a réussi ou si le répertoire existe déjà
+			/**
+			 * @fn Create
+			 * @brief Crée un répertoire au chemin spécifié (version NkPath).
+			 * @param path Chemin du répertoire à créer en format NkPath
+			 * @return true si la création a réussi ou si le répertoire existe déjà
+			 */
 			static bool Create(const NkPath &path);
 
-			/// Crée un répertoire et tous ses parents manquants (récursif).
-			/// @param path Chemin du répertoire à créer en format C-string
-			/// @return true si tous les répertoires ont été créés avec succès
-			/// @note Idempotent : retourne true si le chemin existe déjà
+			/**
+			 * @fn CreateRecursive
+			 * @brief Crée un répertoire et tous ses parents manquants (récursif).
+			 * @param path Chemin du répertoire à créer en format C-string
+			 * @return true si tous les répertoires ont été créés avec succès
+			 * @note Idempotent : retourne true si le chemin existe déjà
+			 */
 			static bool CreateRecursive(const char *path);
 
-			/// Crée un répertoire et tous ses parents manquants (version NkPath).
-			/// @param path Chemin du répertoire à créer en format NkPath
-			/// @return true si tous les répertoires ont été créés avec succès
+			/**
+			 * @fn CreateRecursive
+			 * @brief Crée un répertoire et tous ses parents manquants (version NkPath).
+			 * @param path Chemin du répertoire à créer en format NkPath
+			 * @return true si tous les répertoires ont été créés avec succès
+			 */
 			static bool CreateRecursive(const NkPath &path);
 
-			/// Supprime un répertoire.
-			/// @param path Chemin du répertoire à supprimer en format C-string
-			/// @param recursive Si true, supprime récursivement tout le contenu
-			/// @return true si la suppression a réussi, false sinon
-			/// @note En mode non-récursif, échoue si le répertoire n'est pas vide
+			/**
+			 * @fn Delete
+			 * @brief Supprime un répertoire.
+			 * @param path Chemin du répertoire à supprimer en format C-string
+			 * @param recursive Si true, supprime récursivement tout le contenu
+			 * @return true si la suppression a réussi, false sinon
+			 * @note En mode non-récursif, échoue si le répertoire n'est pas vide
+			 */
 			static bool Delete(const char *path, bool recursive = false);
 
-			/// Supprime un répertoire (version NkPath).
-			/// @param path Chemin du répertoire à supprimer en format NkPath
-			/// @param recursive Si true, supprime récursivement tout le contenu
-			/// @return true si la suppression a réussi, false sinon
+			/**
+			 * @fn Delete
+			 * @brief Supprime un répertoire (version NkPath).
+			 * @param path Chemin du répertoire à supprimer en format NkPath
+			 * @param recursive Si true, supprime récursivement tout le contenu
+			 * @return true si la suppression a réussi, false sinon
+			 */
 			static bool Delete(const NkPath &path, bool recursive = false);
 
-			/// Déplace un fichier OU un répertoire vers la corbeille du système (annulable).
-			/// @note Windows : Corbeille (SHFileOperation, FOF_ALLOWUNDO). Linux : spec
-			///       freedesktop (~/.local/share/Trash). macOS : ~/.Trash.
-			/// @return true si déplacé ; false si non supporté/échec (l'appelant peut alors
-			///         retomber sur Delete pour une suppression définitive).
-			/// @param path Chemin du fichier ou du répertoire à mettre à la corbeille
+			/**
+			 * @fn MoveToTrash
+			 * @brief Déplace un fichier OU un répertoire vers la corbeille du système (annulable).
+			 * @note Windows : Corbeille (SHFileOperation, FOF_ALLOWUNDO). Linux : spec
+			 *       freedesktop (~/.local/share/Trash). macOS : ~/.Trash.
+			 * @return true si déplacé ; false si non supporté/échec (l'appelant peut alors
+			 *         retomber sur Delete pour une suppression définitive).
+			 * @param path Chemin du fichier ou du répertoire à mettre à la corbeille
+			 */
 			static bool MoveToTrash(const char *path);
 
-			/// Version NkPath de MoveToTrash(const char *).
-			/// @param path Chemin du fichier ou du répertoire à mettre à la corbeille
-			/// @return true si déplacé ; false si non supporté ou en échec
+			/**
+			 * @fn MoveToTrash
+			 * @brief Version NkPath de MoveToTrash(const char *).
+			 * @param path Chemin du fichier ou du répertoire à mettre à la corbeille
+			 * @return true si déplacé ; false si non supporté ou en échec
+			 */
 			static bool MoveToTrash(const NkPath &path);
 
-			/// Vérifie si un répertoire existe sur le système.
-			/// @param path Chemin à tester en format C-string
-			/// @return true si le chemin existe et est un répertoire, false sinon
-			/// @note Ne vérifie pas les permissions d'accès en lecture/écriture
+			/**
+			 * @fn Exists
+			 * @brief Vérifie si un répertoire existe sur le système.
+			 * @param path Chemin à tester en format C-string
+			 * @return true si le chemin existe et est un répertoire, false sinon
+			 * @note Ne vérifie pas les permissions d'accès en lecture/écriture
+			 */
 			static bool Exists(const char *path);
 
-			/// Vérifie si un répertoire existe (version NkPath).
-			/// @param path Chemin à tester en format NkPath
-			/// @return true si le chemin existe et est un répertoire, false sinon
+			/**
+			 * @fn Exists
+			 * @brief Vérifie si un répertoire existe (version NkPath).
+			 * @param path Chemin à tester en format NkPath
+			 * @return true si le chemin existe et est un répertoire, false sinon
+			 */
 			static bool Exists(const NkPath &path);
 
-			/// Vérifie si un répertoire est vide (aucune entrée).
-			/// @param path Chemin du répertoire à tester en format C-string
-			/// @return true si le répertoire existe et ne contient aucune entrée
-			/// @note Retourne true si le répertoire n'existe pas (considéré comme "vide")
+			/**
+			 * @fn Empty
+			 * @brief Vérifie si un répertoire est vide (aucune entrée).
+			 * @param path Chemin du répertoire à tester en format C-string
+			 * @return true si le répertoire existe et ne contient aucune entrée
+			 * @note Retourne true si le répertoire n'existe pas (considéré comme "vide")
+			 */
 			static bool Empty(const char *path);
 
-			/// Vérifie si un répertoire est vide (version NkPath).
-			/// @param path Chemin du répertoire à tester en format NkPath
-			/// @return true si le répertoire existe et ne contient aucune entrée
+			/**
+			 * @fn Empty
+			 * @brief Vérifie si un répertoire est vide (version NkPath).
+			 * @param path Chemin du répertoire à tester en format NkPath
+			 * @return true si le répertoire existe et ne contient aucune entrée
+			 */
 			static bool Empty(const NkPath &path);
 
 			// -------------------------------------------------------------
@@ -170,53 +224,71 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Méthodes pour lister les fichiers, répertoires ou entrées mixtes.
 
-			/// Liste les fichiers correspondant à un pattern dans un répertoire.
-			/// @param path Répertoire à parcourir en format C-string
-			/// @param pattern Pattern de filtrage (glob-style : "*", "*.txt", "file?.log")
-			/// @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
-			/// @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
-			/// @note Les chemins retournés sont normalisés avec '/' comme séparateur
+			/**
+			 * @fn GetFiles
+			 * @brief Liste les fichiers correspondant à un pattern dans un répertoire.
+			 * @param path Répertoire à parcourir en format C-string
+			 * @param pattern Pattern de filtrage (glob-style : "*", "*.txt", "file?.log")
+			 * @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
+			 * @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
+			 * @note Les chemins retournés sont normalisés avec '/' comme séparateur
+			 */
 			static NkVector<NkString> GetFiles(const char *path, const char *pattern = "*",
 											   NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 
-			/// Liste les fichiers (version NkPath).
-			/// @param path Répertoire à parcourir en format NkPath
-			/// @param pattern Pattern de filtrage (glob-style)
-			/// @param option Option de recherche
-			/// @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
+			/**
+			 * @fn GetFiles
+			 * @brief Liste les fichiers (version NkPath).
+			 * @param path Répertoire à parcourir en format NkPath
+			 * @param pattern Pattern de filtrage (glob-style)
+			 * @param option Option de recherche
+			 * @return NkVector<NkString> contenant les chemins complets des fichiers trouvés
+			 */
 			static NkVector<NkString> GetFiles(const NkPath &path, const char *pattern = "*",
 											   NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 
-			/// Liste les sous-répertoires correspondant à un pattern.
-			/// @param path Répertoire parent à parcourir en format C-string
-			/// @param pattern Pattern de filtrage (glob-style)
-			/// @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
-			/// @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
+			/**
+			 * @fn GetDirectories
+			 * @brief Liste les sous-répertoires correspondant à un pattern.
+			 * @param path Répertoire parent à parcourir en format C-string
+			 * @param pattern Pattern de filtrage (glob-style)
+			 * @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
+			 * @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
+			 */
 			static NkVector<NkString> GetDirectories(const char *path, const char *pattern = "*",
 													 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 
-			/// Liste les sous-répertoires (version NkPath).
-			/// @param path Répertoire parent à parcourir en format NkPath
-			/// @param pattern Pattern de filtrage (glob-style)
-			/// @param option Option de recherche
-			/// @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
+			/**
+			 * @fn GetDirectories
+			 * @brief Liste les sous-répertoires (version NkPath).
+			 * @param path Répertoire parent à parcourir en format NkPath
+			 * @param pattern Pattern de filtrage (glob-style)
+			 * @param option Option de recherche
+			 * @return NkVector<NkString> contenant les chemins des sous-répertoires trouvés
+			 */
 			static NkVector<NkString> GetDirectories(const NkPath &path, const char *pattern = "*",
 													 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 
-			/// Liste toutes les entrées (fichiers + répertoires) avec métadonnées.
-			/// @param path Répertoire à parcourir en format C-string
-			/// @param pattern Pattern de filtrage (glob-style)
-			/// @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
-			/// @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
-			/// @note Les métadonnées (Size, ModificationTime) peuvent être 0 selon la plateforme
+			/**
+			 * @fn GetEntries
+			 * @brief Liste toutes les entrées (fichiers + répertoires) avec métadonnées.
+			 * @param path Répertoire à parcourir en format C-string
+			 * @param pattern Pattern de filtrage (glob-style)
+			 * @param option Option de recherche (défaut : NK_TOP_DIRECTORY_ONLY)
+			 * @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
+			 * @note Les métadonnées (Size, ModificationTime) peuvent être 0 selon la plateforme
+			 */
 			static NkVector<NkDirectoryEntry> GetEntries(const char *path, const char *pattern = "*",
 														 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 
-			/// Liste toutes les entrées (version NkPath).
-			/// @param path Répertoire à parcourir en format NkPath
-			/// @param pattern Pattern de filtrage (glob-style)
-			/// @param option Option de recherche
-			/// @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
+			/**
+			 * @fn GetEntries
+			 * @brief Liste toutes les entrées (version NkPath).
+			 * @param path Répertoire à parcourir en format NkPath
+			 * @param pattern Pattern de filtrage (glob-style)
+			 * @param option Option de recherche
+			 * @return NkVector<NkDirectoryEntry> contenant les entrées trouvées
+			 */
 			static NkVector<NkDirectoryEntry> GetEntries(const NkPath &path, const char *pattern = "*",
 														 NkSearchOption option = NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 
@@ -225,34 +297,46 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Opérations de manipulation de répertoires au niveau système.
 
-			/// Copie un répertoire vers une destination.
-			/// @param source Chemin source en format C-string
-			/// @param dest Chemin destination en format C-string
-			/// @param recursive Si true, copie récursivement tout le contenu (défaut : true)
-			/// @param overwrite Si true, écrase les fichiers existants à la destination
-			/// @return true si la copie a réussi, false sinon
-			/// @note Crée automatiquement le répertoire de destination s'il n'existe pas
+			/**
+			 * @fn Copy
+			 * @brief Copie un répertoire vers une destination.
+			 * @param source Chemin source en format C-string
+			 * @param dest Chemin destination en format C-string
+			 * @param recursive Si true, copie récursivement tout le contenu (défaut : true)
+			 * @param overwrite Si true, écrase les fichiers existants à la destination
+			 * @return true si la copie a réussi, false sinon
+			 * @note Crée automatiquement le répertoire de destination s'il n'existe pas
+			 */
 			static bool Copy(const char *source, const char *dest, bool recursive = true, bool overwrite = false);
 
-			/// Copie un répertoire (version NkPath).
-			/// @param source Chemin source en format NkPath
-			/// @param dest Chemin destination en format NkPath
-			/// @param recursive Si true, copie récursivement tout le contenu
-			/// @param overwrite Si true, écrase les fichiers existants à la destination
-			/// @return true si la copie a réussi, false sinon
+			/**
+			 * @fn Copy
+			 * @brief Copie un répertoire (version NkPath).
+			 * @param source Chemin source en format NkPath
+			 * @param dest Chemin destination en format NkPath
+			 * @param recursive Si true, copie récursivement tout le contenu
+			 * @param overwrite Si true, écrase les fichiers existants à la destination
+			 * @return true si la copie a réussi, false sinon
+			 */
 			static bool Copy(const NkPath &source, const NkPath &dest, bool recursive = true, bool overwrite = false);
 
-			/// Déplace/renomme un répertoire.
-			/// @param source Chemin source en format C-string
-			/// @param dest Chemin destination en format C-string
-			/// @return true si le déplacement a réussi, false sinon
-			/// @note Échoue si source et dest sont sur des volumes différents (selon OS)
+			/**
+			 * @fn Move
+			 * @brief Déplace/renomme un répertoire.
+			 * @param source Chemin source en format C-string
+			 * @param dest Chemin destination en format C-string
+			 * @return true si le déplacement a réussi, false sinon
+			 * @note Échoue si source et dest sont sur des volumes différents (selon OS)
+			 */
 			static bool Move(const char *source, const char *dest);
 
-			/// Déplace/renomme un répertoire (version NkPath).
-			/// @param source Chemin source en format NkPath
-			/// @param dest Chemin destination en format NkPath
-			/// @return true si le déplacement a réussi, false sinon
+			/**
+			 * @fn Move
+			 * @brief Déplace/renomme un répertoire (version NkPath).
+			 * @param source Chemin source en format NkPath
+			 * @param dest Chemin destination en format NkPath
+			 * @return true si le déplacement a réussi, false sinon
+			 */
 			static bool Move(const NkPath &source, const NkPath &dest);
 
 			// -------------------------------------------------------------
@@ -260,38 +344,56 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Accès aux chemins standards de l'environnement utilisateur.
 
-			/// Obtient le répertoire de travail courant du processus.
-			/// @return NkPath contenant le chemin absolu du cwd
-			/// @note Utilise getcwd/_getcwd selon la plateforme
+			/**
+			 * @fn GetCurrentDirectory
+			 * @brief Obtient le répertoire de travail courant du processus.
+			 * @return NkPath contenant le chemin absolu du cwd
+			 * @note Utilise getcwd/_getcwd selon la plateforme
+			 */
 			static NkPath GetCurrentDirectory();
 
-			/// Définit le répertoire de travail courant du processus.
-			/// @param path Nouveau répertoire de travail en format C-string
-			/// @return true si le changement a réussi, false sinon
-			/// @note Nécessite que le répertoire existe et soit accessible
+			/**
+			 * @fn SetCurrentDirectory
+			 * @brief Définit le répertoire de travail courant du processus.
+			 * @param path Nouveau répertoire de travail en format C-string
+			 * @return true si le changement a réussi, false sinon
+			 * @note Nécessite que le répertoire existe et soit accessible
+			 */
 			static bool SetCurrentDirectory(const char *path);
 
-			/// Définit le répertoire de travail courant (version NkPath).
-			/// @param path Nouveau répertoire de travail en format NkPath
-			/// @return true si le changement a réussi, false sinon
+			/**
+			 * @fn SetCurrentDirectory
+			 * @brief Définit le répertoire de travail courant (version NkPath).
+			 * @param path Nouveau répertoire de travail en format NkPath
+			 * @return true si le changement a réussi, false sinon
+			 */
 			static bool SetCurrentDirectory(const NkPath &path);
 
-			/// Obtient le répertoire temporaire du système.
-			/// @return NkPath contenant le chemin du répertoire temp
-			/// @note Windows : GetTempPathA ou fallback "C:/Temp"
-			/// @note Unix : variable $TMPDIR ou fallback "/tmp"
+			/**
+			 * @fn GetTempDirectory
+			 * @brief Obtient le répertoire temporaire du système.
+			 * @return NkPath contenant le chemin du répertoire temp
+			 * @note Windows : GetTempPathA ou fallback "C:/Temp"
+			 * @note Unix : variable $TMPDIR ou fallback "/tmp"
+			 */
 			static NkPath GetTempDirectory();
 
-			/// Obtient le répertoire personnel de l'utilisateur (home).
-			/// @return NkPath contenant le chemin du home directory
-			/// @note Windows : CSIDL_PROFILE ou HOMEDRIVE+HOMEPATH
-			/// @note Unix : variable $HOME ou entrée passwd
+			/**
+			 * @fn GetHomeDirectory
+			 * @brief Obtient le répertoire personnel de l'utilisateur (home).
+			 * @return NkPath contenant le chemin du home directory
+			 * @note Windows : CSIDL_PROFILE ou HOMEDRIVE+HOMEPATH
+			 * @note Unix : variable $HOME ou entrée passwd
+			 */
 			static NkPath GetHomeDirectory();
 
-			/// Obtient le répertoire de configuration applicative.
-			/// @return NkPath contenant le chemin AppData/.config
-			/// @note Windows : CSIDL_APPDATA (%APPDATA%)
-			/// @note Unix : ~/.config (convention XDG)
+			/**
+			 * @fn GetAppDataDirectory
+			 * @brief Obtient le répertoire de configuration applicative.
+			 * @return NkPath contenant le chemin AppData/.config
+			 * @note Windows : CSIDL_APPDATA (%APPDATA%)
+			 * @note Unix : ~/.config (convention XDG)
+			 */
 			static NkPath GetAppDataDirectory();
 
 			// =====================================================================
@@ -304,8 +406,11 @@ namespace nkentseu {
 			//    selecteur de fichiers du kit en a besoin pour sa section « Acces rapide » ;
 			//    la connaissance appartient au systeme de fichiers, pas a l'editeur.
 
-			/// Les dossiers usuels de l'utilisateur, à résoudre avec GetUserFolder().
-			/// `Count` n'est pas un dossier : c'est le nombre de dossiers de la liste.
+			/**
+			 * @enum NkUserFolder
+			 * @brief Les dossiers usuels de l'utilisateur, à résoudre avec GetUserFolder().
+			 *        `Count` n'est pas un dossier : c'est le nombre de dossiers de la liste.
+			 */
 			enum class NkUserFolder : nkentseu::uint8 {
 				Desktop = 0,
 				Documents,
@@ -316,16 +421,21 @@ namespace nkentseu {
 				Count
 			};
 
-			/// Le chemin d'un dossier usuel de l'utilisateur, RESOLU PAR LE SYSTEME.
-			/// Rend un chemin VIDE quand le systeme ne le connait pas (le dossier n'existe
-			/// pas, la plateforme n'a pas la notion) : l'appelant doit le tester, et un
-			/// chemin vide vaut mieux qu'un chemin invente.
-			/// @note Windows : `SHGetFolderPathA` (CSIDL) -- redirections OneDrive et noms
-			///       localises compris. ⚠️ `Downloads` n'a PAS de CSIDL : il est cherche
-			///       sous le profil, et ne sera donc pas trouve s'il a ete deplace.
-			/// @note Linux : `~/.config/user-dirs.dirs` (specification XDG), sinon les noms
-			///       anglais sous le profil.
-			/// @note macOS : les noms fixes sous le profil (ce sont ceux du systeme).
+			/**
+			 * @fn GetUserFolder
+			 * @brief Le chemin d'un dossier usuel de l'utilisateur, RESOLU PAR LE SYSTEME.
+			 *        Rend un chemin VIDE quand le systeme ne le connait pas (le dossier n'existe
+			 *        pas, la plateforme n'a pas la notion) : l'appelant doit le tester, et un
+			 *        chemin vide vaut mieux qu'un chemin invente.
+			 * @param which Le dossier demandé (NkUserFolder ; `Count` n'est pas un dossier)
+			 * @return Le chemin du dossier, ou un chemin VIDE si le système ne le connaît pas
+			 * @note Windows : `SHGetFolderPathA` (CSIDL) -- redirections OneDrive et noms
+			 *       localises compris. ⚠️ `Downloads` n'a PAS de CSIDL : il est cherche
+			 *       sous le profil, et ne sera donc pas trouve s'il a ete deplace.
+			 * @note Linux : `~/.config/user-dirs.dirs` (specification XDG), sinon les noms
+			 *       anglais sous le profil.
+			 * @note macOS : les noms fixes sous le profil (ce sont ceux du systeme).
+			 */
 			static NkPath GetUserFolder(NkUserFolder which);
 
 			// =====================================================================
@@ -347,22 +457,28 @@ namespace nkentseu {
 			//    -- il annonce « vide » ce qu'il n'a pas pu lire. L'appelant doit pouvoir
 			//    dire « je ne sais pas », sinon l'interface ment.
 
-			/// Verdict à trois états de Probe() : illisible, vide, ou non vide.
+			/**
+			 * @enum NkDirProbe
+			 * @brief Verdict à trois états de Probe() : illisible, vide, ou non vide.
+			 */
 			enum class NkDirProbe : nkentseu::uint8 {
 				NK_DirProbe_Unreadable = 0, ///< le dossier n'existe pas, ou son ouverture est refusee
 				NK_DirProbe_Empty,		   ///< ouvert, parcouru, rien qui compte
 				NK_DirProbe_NotEmpty		   ///< au moins un element qui compte -- on s'est arrete la
 			};
 
-			/// Le dossier contient-il AU MOINS UN element ? Arret au premier trouve.
-			/// @param path Chemin du dossier
-			/// @param directoriesOnly `true` = ne comptent que les SOUS-DOSSIERS (la
-			///        question du chevron) ; `false` = tout compte (la question de l'icone).
-			///        UN SEUL corps pour les deux questions : deux fonctions voisines
-			///        divergeraient au premier changement de regle.
-			/// @param skipHidden Ignorer les entrees cachees / systeme et celles dont le nom
-			///        commence par un point -- c'est ce que le selecteur affiche.
-			/// @return `NK_DirProbe_Unreadable`, `NK_DirProbe_Empty` ou `NK_DirProbe_NotEmpty`.
+			/**
+			 * @fn Probe
+			 * @brief Le dossier contient-il AU MOINS UN element ? Arret au premier trouve.
+			 * @param path Chemin du dossier
+			 * @param directoriesOnly `true` = ne comptent que les SOUS-DOSSIERS (la
+			 *        question du chevron) ; `false` = tout compte (la question de l'icone).
+			 *        UN SEUL corps pour les deux questions : deux fonctions voisines
+			 *        divergeraient au premier changement de regle.
+			 * @param skipHidden Ignorer les entrees cachees / systeme et celles dont le nom
+			 *        commence par un point -- c'est ce que le selecteur affiche.
+			 * @return `NK_DirProbe_Unreadable`, `NK_DirProbe_Empty` ou `NK_DirProbe_NotEmpty`.
+			 */
 			static NkDirProbe Probe(const char *path, bool directoriesOnly, bool skipHidden = true);
 
 		private:
@@ -371,29 +487,37 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			// Helpers internes pour l'implémentation des méthodes publiques.
 
-			/// Vérifie si un nom correspond à un pattern glob-style.
-			/// @param name Nom à tester (sans chemin)
-			/// @param pattern Pattern à appliquer (supporte * et ?)
-			/// @return true si le nom correspond au pattern, false sinon
-			/// @note Implémentation simple : * = n'importe quelle séquence, ? = un caractère
+			/**
+			 * @brief Vérifie si un nom correspond à un pattern glob-style.
+			 * @param name Nom à tester (sans chemin)
+			 * @param pattern Pattern à appliquer (supporte * et ?)
+			 * @return true si le nom correspond au pattern, false sinon
+			 * @note Implémentation simple : * = n'importe quelle séquence, ? = un caractère
+			 */
 			static bool MatchesPattern(const char *name, const char *pattern);
 
-			/// Parcours récursif pour collecter les fichiers.
-			/// @param path Répertoire de départ en format C-string
-			/// @param pattern Pattern de filtrage
-			/// @param results Vecteur de sortie pour accumuler les résultats
+			/**
+			 * @brief Parcours récursif pour collecter les fichiers.
+			 * @param path Répertoire de départ en format C-string
+			 * @param pattern Pattern de filtrage
+			 * @param results Vecteur de sortie pour accumuler les résultats
+			 */
 			static void GetFilesRecursive(const char *path, const char *pattern, NkVector<NkString> &results);
 
-			/// Parcours récursif pour collecter les répertoires.
-			/// @param path Répertoire de départ en format C-string
-			/// @param pattern Pattern de filtrage
-			/// @param results Vecteur de sortie pour accumuler les résultats
+			/**
+			 * @brief Parcours récursif pour collecter les répertoires.
+			 * @param path Répertoire de départ en format C-string
+			 * @param pattern Pattern de filtrage
+			 * @param results Vecteur de sortie pour accumuler les résultats
+			 */
 			static void GetDirectoriesRecursive(const char *path, const char *pattern, NkVector<NkString> &results);
 
-			/// Parcours récursif pour collecter les entrées avec métadonnées.
-			/// @param path Répertoire de départ en format C-string
-			/// @param pattern Pattern de filtrage
-			/// @param results Vecteur de sortie pour accumuler les résultats
+			/**
+			 * @brief Parcours récursif pour collecter les entrées avec métadonnées.
+			 * @param path Répertoire de départ en format C-string
+			 * @param pattern Pattern de filtrage
+			 * @param results Vecteur de sortie pour accumuler les résultats
+			 */
 			static void GetEntriesRecursive(const char *path, const char *pattern, NkVector<NkDirectoryEntry> &results);
 
 	}; // class NkDirectory
@@ -404,13 +528,22 @@ namespace nkentseu {
 	// Fournit des alias pour compatibilité avec l'ancien namespace nkentseu.
 
 	namespace entseu {
-		/// Alias de transition de ::nkentseu::NkDirectoryEntry.
+		/**
+		 * @typedef NkDirectoryEntry
+		 * @brief Alias de transition de ::nkentseu::NkDirectoryEntry.
+		 */
 		using NkDirectoryEntry = ::nkentseu::NkDirectoryEntry;
 
-		/// Alias de transition de ::nkentseu::NkSearchOption.
+		/**
+		 * @typedef NkSearchOption
+		 * @brief Alias de transition de ::nkentseu::NkSearchOption.
+		 */
 		using NkSearchOption = ::nkentseu::NkSearchOption;
 
-		/// Alias de transition de ::nkentseu::NkDirectory.
+		/**
+		 * @typedef NkDirectory
+		 * @brief Alias de transition de ::nkentseu::NkDirectory.
+		 */
 		using NkDirectory = ::nkentseu::NkDirectory;
 	} // namespace entseu
 
