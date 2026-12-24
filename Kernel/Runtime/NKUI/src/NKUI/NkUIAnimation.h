@@ -85,7 +85,7 @@ namespace nkentseu {
 		 */
 		struct NKUI_API NkUIEasing {
 				/**
-				 * @brief Applique une fonction d'easing à t ∈ [0,1] → retourne une valeur transformée
+				 * @brief Applique une courbe d'animation à t (de 0 à 1) et rend la valeur transformée.
 				 * @param ease La courbe.
 				 * @param t L'avancement, ramené entre 0 et 1 avant le calcul.
 				 * @return La progression ; elle peut sortir de [0, 1] pour les courbes élastique et de recul.
@@ -274,7 +274,7 @@ namespace nkentseu {
 				int32 numTweens = 0; // Nombre de tweens actuellement dans le pool
 
 				/**
-				 * @brief Met à jour tous les tweens actifs
+				 * @brief Avance toutes les animations actives.
 				 * @param dt Durée écoulée depuis l'appel précédent, en secondes.
 				 */
 				void Update(float32 dt) noexcept {
@@ -285,7 +285,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Démarre ou redémarre une animation. Retourne la valeur courante (from).
+				 * @brief Démarre ou redémarre une animation et rend sa valeur courante (from).
 				 * @param id Identifiant de l'animation (un NkUIID, par exemple celui du widget).
 				 * @param from Valeur de départ.
 				 * @param to Valeur d'arrivée.
@@ -317,7 +317,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Continue vers une nouvelle cible depuis la position courante
+				 * @brief Repart vers une nouvelle cible depuis la valeur courante.
 				 * @param id Identifiant de l'animation.
 				 * @param target La nouvelle valeur d'arrivée.
 				 * @param duration Durée en secondes.
@@ -392,7 +392,7 @@ namespace nkentseu {
 				// ── Effets prêts à l'emploi ───────────────────────────────────────
 
 				/**
-				 * @brief Effet shake horizontal (erreur, alerte)
+				 * @brief Secousse horizontale (erreur, alerte).
 				 * @param id Identifiant de l'effet.
 				 * @param intensity Amplitude du tremblement en pixels.
 				 * @param duration Durée en secondes ; l'effet se relance dès qu'il est fini.

@@ -20,7 +20,7 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		/**
-		 * @brief Callback de chargement d'une police.
+		 * @brief Fonction de rappel qui charge une police.
 		 * @param path     Chemin vers le fichier TTF/OTF (peut être nullptr si data fournie).
 		 * @param data     Buffer mémoire de la police (nullptr si path fourni).
 		 * @param dataSize Taille du buffer (0 si path fourni).
@@ -33,7 +33,7 @@ namespace nkentseu {
 										nkft_float32 sizePx, void *userData, void **outHandle);
 
 		/**
-		 * @brief Callback de récupération d'un glyphe.
+		 * @brief Fonction de rappel qui fournit un glyphe.
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
 		 * @param atlasPixels Buffer de l'atlas (Gray8, largeur atlasW).
@@ -49,7 +49,7 @@ namespace nkentseu {
 											void *userData, NkUIGlyph *outGlyph);
 
 		/**
-		 * @brief Callback de récupération des métriques globales.
+		 * @brief Fonction de rappel qui fournit les métriques de la police.
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param userData Données utilisateur.
 		 * @param outMetrics [out] Métriques de la police.
@@ -57,7 +57,7 @@ namespace nkentseu {
 		using NkUIFontGetMetricsFn = void (*)(void *handle, void *userData, NkUIFontMetrics *outMetrics);
 
 		/**
-		 * @brief Callback de bounding box d'un glyphe (pour allouer dans l'atlas).
+		 * @brief Fonction de rappel qui fournit la boîte englobante d'un glyphe (pour lui réserver sa place dans l'atlas).
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
 		 * @param userData Données utilisateur.
@@ -69,7 +69,7 @@ namespace nkentseu {
 										   nkft_int32 *outH);
 
 		/**
-		 * @brief Callback de destruction.
+		 * @brief Fonction de rappel qui libère la police chargée.
 		 * @param handle   Handle à libérer.
 		 * @param userData Données utilisateur.
 		 */
@@ -107,7 +107,7 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkUIFontBridge
-		 * @brief Charge une police dans NkUIFontAtlas via NKFont ou un backend custom.
+		 * @brief Charge une police dans un NkUIFontAtlas, par NKFont ou par un chargeur de l'application.
 		 *
 		 * Ce bridge remplit automatiquement un NkUIFontAtlas à partir d'une police
 		 * TTF/OTF, en utilisant NKFont comme backend par défaut.
@@ -130,7 +130,7 @@ namespace nkentseu {
 				// ── Init avec NKFont (backend par défaut) ─────────────────────────────
 
 				/**
-				 * @brief Initialise le bridge avec NKFont depuis un fichier.
+				 * @brief Prépare le pont avec NKFont, depuis un fichier.
 				 * @param atlas     Atlas à remplir.
 				 * @param fontOut   Police NkUI à configurer.
 				 * @param path      Chemin vers le fichier TTF/OTF/WOFF.
@@ -142,7 +142,7 @@ namespace nkentseu {
 								  const nkft_uint32 *ranges = nullptr);
 
 				/**
-				 * @brief Initialise le bridge avec NKFont depuis un buffer mémoire.
+				 * @brief Prépare le pont avec NKFont, depuis un tampon en mémoire.
 				 * @param atlas Atlas à remplir (non nul).
 				 * @param fontOut Police NkUI à configurer (non nulle).
 				 * @param data Contenu du fichier de police ; il est COPIÉ dans un tampon du pont, l'appelant peut
@@ -160,7 +160,7 @@ namespace nkentseu {
 				// ── Init avec un backend custom ────────────────────────────────────────
 
 				/**
-				 * @brief Initialise le bridge avec un loader custom.
+				 * @brief Prépare le pont avec un chargeur fourni par l'application.
 				 * @param atlas     Atlas à remplir.
 				 * @param fontOut   Police NkUI à configurer.
 				 * @param path      Chemin (passé tel quel au loader).

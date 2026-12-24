@@ -221,7 +221,7 @@ namespace nkentseu {
 										   float32 wantH) noexcept;
 
 				/**
-				 * @brief Signale que le dernier widget a occupé ce rect (avance le curseur)
+				 * @brief Avance le curseur après un widget qui a occupé ce rectangle.
 				 * @param ctx Le contexte de l'image.
 				 * @param stack La pile des mises en page.
 				 * @param placed Le rectangle réellement occupé par le widget.
@@ -229,7 +229,7 @@ namespace nkentseu {
 				static void AdvanceItem(NkUIContext &ctx, NkUILayoutStack &stack, NkRect placed) noexcept;
 
 				/**
-				 * @brief Résout la largeur d'un item selon sa contrainte et le layout parent
+				 * @brief Résout la largeur d'un widget selon sa contrainte et la mise en page parente.
 				 * @param node La mise en page parente (sa largeur sert aux contraintes NK_PERCENT et NK_GROW).
 				 * @param c La contrainte du widget.
 				 * @param want La largeur naturelle du widget, prise pour NK_AUTO.
@@ -247,7 +247,7 @@ namespace nkentseu {
 											 float32 want) noexcept;
 
 				/**
-				 * @brief Dessine une scrollbar verticale/horizontale, retourne true si cliquée
+				 * @brief Dessine une barre de défilement verticale ou horizontale ; rend vrai si elle est cliquée.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
 				 * @param vertical Vrai pour une barre verticale, faux pour une horizontale.
@@ -264,7 +264,7 @@ namespace nkentseu {
 										  float32 contentSize, float32 viewSize, float32 &scroll, NkUIID id) noexcept;
 
 				/**
-				 * @brief Dessine un splitter draggable, met à jour ratio
+				 * @brief Dessine une poignée de partage qu'on fait glisser, et met à jour ratio.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
 				 * @param rect Le rectangle des deux panneaux, en pixels.

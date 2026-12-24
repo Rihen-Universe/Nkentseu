@@ -76,7 +76,7 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkUIGlyph
-		 * @brief Description d'un glyphe dans l'atlas texture
+		 * @brief Description d'un glyphe dans la texture de l'atlas.
 		 */
 		struct NkUIGlyph {
 				uint32 codepoint = 0;					///< Code Unicode ou ID du caractère
@@ -106,7 +106,7 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkUIFontAtlas
-		 * @brief Atlas texture contenant tous les glyphes rasterisés
+		 * @brief La texture d'atlas qui contient tous les glyphes rastérisés.
 		 *
 		 * L'atlas utilise un shelf packer simple pour placer les glyphes
 		 * dans une texture 512x512 en niveaux de gris (Gray8).
@@ -173,7 +173,7 @@ namespace nkentseu {
 				void Clear() noexcept;
 
 				/**
-				 * @brief Upload la texture sur le GPU si nécessaire
+				 * @brief Envoie la texture à la carte graphique si nécessaire.
 				 * @param uploadFunc Fonction callback pour l'upload GPU (nullptr = pas d'upload)
 				 *
 				 * Exemple d'uploadFunc pour OpenGL :
@@ -185,7 +185,7 @@ namespace nkentseu {
 				void UploadToGPU(void *uploadFunc) noexcept;
 
 				/**
-				 * @brief Affiche les statistiques de l'atlas (debug)
+				 * @brief Affiche les statistiques de l'atlas (diagnostic).
 				 */
 				void DumpStats() const noexcept;
 		};
@@ -238,7 +238,7 @@ namespace nkentseu {
 								bool ellipsis = false) const noexcept;
 
 				/**
-				 * @brief Rendu d'un texte avec wrapping automatique
+				 * @brief Dessine un texte renvoyé à la ligne automatiquement.
 				 * @param dl DrawList
 				 * @param bounds Rectangle de délimitation
 				 * @param text Texte à afficher
@@ -258,13 +258,13 @@ namespace nkentseu {
 				void RenderChar(NkUIDrawList &dl, NkVec2 pos, uint32 codepoint, NkColor col) const noexcept;
 
 				/**
-				 * @brief Debug : affiche le bitmap d'un caractère (utile pour diagnostiquer)
+				 * @brief Pour le diagnostic : affiche l'image en points d'un caractère.
 				 * @param cp Code Unicode
 				 */
 				void DebugBitmap(uint32 cp) const noexcept;
 
 				/**
-				 * @brief Retourne la hauteur du bitmap fallback (pour les métriques)
+				 * @brief Rend la hauteur de la police en points de secours (pour les métriques).
 				 * @return La hauteur en pixels d'un caractère de la police bitmap de secours (kBitmapFontH, 10).
 				 */
 				static const int32 GetBFH() noexcept {
@@ -362,7 +362,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Upload tous les atlas sales sur le GPU
+				 * @brief Envoie à la carte graphique tous les atlas modifiés.
 				 * @param uploadFunc Fonction d'envoi à la carte, de type void (*)(uint32 texId, const uint8 *data,
 				 *                  int32 w, int32 h), passée en void * ; nullptr marque seulement les atlas propres
 				 *                  sans rien envoyer.
@@ -380,9 +380,12 @@ namespace nkentseu {
 				// On utilise un stockage opaque pour ne pas exposer NkUIFontBridge dans ce header.
 				/** @brief Nombre de places pour les ponts de polices, une par police. */
 				static constexpr int32 MAX_BRIDGES = MAX_FONTS;
-				/// Taille du stockage opaque d'un NkUIFontBridge (verifiee par static_assert
-				/// dans le .cpp). (06/10) 256 -> 384 : NkFontFaceInfo a pris les champs du
-				/// CFF complet de NKFont (NkFontCff.h), et le bridge est passe a 312 octets.
+				/**
+				 * @brief Taille en octets du stockage opaque d'un NkUIFontBridge (vérifiée par un static_assert dans
+				 *        le .cpp).
+				 * @note 06/10 : passée de 256 à 384, quand NkFontFaceInfo a pris les champs du CFF complet de NKFont
+				 *       (NkFontCff.h) et que le pont est monté à 312 octets.
+				 */
 				static constexpr usize BRIDGE_STORAGE = 384;
 
 			private:
@@ -408,7 +411,7 @@ namespace nkentseu {
 								   const uint32 *ranges = nullptr) noexcept;
 
 				/**
-				 * @brief Charge une police depuis un buffer mémoire via NKFont.
+				 * @brief Charge une police depuis un tampon en mémoire, par NKFont.
 				 * @param data Contenu du fichier de police (TTF ou OTF) ; il est COPIÉ, l'appelant peut libérer son
 				 *            tampon au retour.
 				 * @param dataSize Taille de data en octets (0 fait échouer le chargement).
@@ -424,7 +427,7 @@ namespace nkentseu {
 									 const uint32 *ranges = nullptr) noexcept;
 
 				/**
-				 * @brief Charge une police via un backend custom (FreeType, DirectWrite…).
+				 * @brief Charge une police par un chargeur fourni par l'application (FreeType, DirectWrite...).
 				 * @param path    Chemin passé tel quel au loader custom.
 				 * @param sizePx  Taille en pixels.
 				 * @param desc    Descripteur du loader custom.
