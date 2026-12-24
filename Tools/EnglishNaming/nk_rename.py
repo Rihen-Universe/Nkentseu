@@ -86,6 +86,25 @@ class RenameRow:
         # Le dernier composant du nom qualifié, sans les `()` des fonctions.
         self.old_short = old_name.split("::")[-1].replace("()", "")
 
+        # La portée en chemin absolu normalisé, posée par command_apply (vide : tout l'arbre).
+        self.scope_key = ""
+
+    def covers(self, file_key):
+        """
+        @brief Vrai si la portée de la ligne contient ce fichier.
+
+        (24/12, conquerror-regles-2) La portée ne servait qu'à trouver les fichiers candidats : une ligne d'aide
+        anonyme (`(anonymous)::Ecart`, portée un fichier de NKAnima) renommait aussi l'homonyme EXACT d'un autre
+        fichier devenu candidat par une autre ligne (NkRenduDessineProbe, NkTexGrapheBanc...), et deux lignes de
+        même nom qualifié dans deux fichiers prenaient toutes les deux le nouveau nom de la première.
+
+        @param file_key Chemin normalisé (normalize_path) du fichier où le nom est écrit.
+        @return Booléen.
+        """
+        if not self.scope_key:
+            return True
+        return file_key == self.scope_key or file_key.startswith(self.scope_key + "/")
+
     def accepts_kind(self, kind):
         """
         @brief Vrai si un curseur de ce genre peut être la déclaration de la ligne.
@@ -221,6 +240,12 @@ def find_candidates(root, rows, distinctive=None, comment_candidates=None):
     for scope, scope_rows in rows_by_scope.items():
         names = sorted({row.old_short for row in scope_rows}, key=len, reverse=True)
         pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
+        # (24/12) Un commentaire ne reçoit que les noms distinctifs des lignes de SA portée.
+        if distinctive:
+            scope_distinctive = sorted((n for n in names if n in distinctive), key=len, reverse=True)
+            distinctive_pattern = re.compile(
+                rb"\b(" + b"|".join(re.escape(n.encode()) for n in scope_distinctive) + rb")\b") \
+                if scope_distinctive else None
         for path in iter_source_files(root, scope):
             try:
                 with open(path, "rb") as handle:
@@ -274,19 +299,7 @@ def _class_bases(class_cursor, nk_clang, depth=0):
     return bases
 
 
-def _under_scope(file_key, scope):
-    """
-    @brief Dit si un fichier est sous la portée d'une ligne de la table.
-    @param file_key Chemin du fichier (absolu ou relatif, séparateurs quelconques).
-    @param scope    Portée de la ligne : fichier ou dossier relatif à la racine.
-    @return true si le chemin finit par la portée, ou passe par elle comme dossier.
-    """
-    path = file_key.replace("\\", "/").lower()
-    wanted = "/" + scope.replace("\\", "/").strip("/").lower()
-    return path.endswith(wanted) or (wanted + "/") in path
-
-
-def _match_row(cursor, rows_by_short, nk_clang):
+def _match_row(cursor, rows_by_short, nk_clang, file_key=None):
     """
     @brief Cherche la ligne de la table qui désigne la déclaration d'un curseur.
 
@@ -297,6 +310,8 @@ def _match_row(cursor, rows_by_short, nk_clang):
     @param cursor        Curseur déclaration (déjà résolu par `referenced`).
     @param rows_by_short Dictionnaire ancien nom court -> lignes.
     @param nk_clang      Module nk_clang.
+    @param file_key      Fichier (normalisé) où le nom est écrit : seules les lignes dont la portée le
+                         contient sont retenues ; None, aucune restriction (choix entre surcharges).
     @return La ligne trouvée, ou None.
     """
     import clang.cindex as cindex
@@ -309,6 +324,8 @@ def _match_row(cursor, rows_by_short, nk_clang):
         spelling = spelling.lstrip("~")
 
     candidates = rows_by_short.get(spelling)
+    if candidates and file_key is not None:
+        candidates = [row for row in candidates if row.covers(file_key)]
     if not candidates:
         return None
 
@@ -434,12 +451,7 @@ def _process_file(job):
             return
 
         result["covered"].add((file_key, offset))
-        row = _match_row(target, rows_by_short, nk_clang)
-        # Une ligne à portée ne vaut que sous sa portée : un fichier devenu candidat par une
-        # AUTRE ligne ne doit pas recevoir le renommage d'un homonyme local d'ailleurs
-        # (par exemple `(anonymous)::Remplir` d'un banc, appliqué au `Remplir` d'un autre banc).
-        if row is not None and row.scope and not _under_scope(file_key, row.scope):
-            return
+        row = _match_row(target, rows_by_short, nk_clang, file_key)
         if row is not None:
             result["edits"][(file_key, offset)] = (spelling, row.new_name)
 
@@ -613,6 +625,13 @@ def command_apply(options):
     if not rows:
         print("table vide pour ce filtre : rien à faire")
         return 0
+    for row in rows:
+        row.scope_key = normalize_path(os.path.join(root, row.scope)) if row.scope else ""
+
+    def distinctive_for(file_key):
+        """Les noms distinctifs des seules lignes dont la portée contient ce fichier (24/12)."""
+        names = {row.old_short for row in rows if row.covers(file_key)}
+        return {old: new for old, new in distinctive.items() if old in names}
 
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
     database = CompileDatabase(db_path, options.db_root or root, root)
@@ -656,11 +675,13 @@ def command_apply(options):
 
     # 2. Les jetons que le compilateur n'a pas vus, et les commentaires.
     totals = {"compiler": len(edits), "text": 0, "comment": 0}
-    token_rows = {row.old_short: row for row in rows if row.kind == "token"}
     unresolved = 0
     for file_key, path in sorted(candidate_keys.items()):
         relative = os.path.relpath(path, root).replace("\\", "/")
-        identifiers, comment_edits = _scan_tokens(path, candidates[path], distinctive)
+        # (24/12) Jetons et noms distinctifs : ceux des lignes de la portée de CE fichier seulement.
+        token_rows = {row.old_short: row for row in candidates[path] if row.kind == "token"}
+        distinctive_here = distinctive_for(file_key)
+        identifiers, comment_edits = _scan_tokens(path, candidates[path], distinctive_here)
 
         for offset, spelling, line in identifiers:
             if (file_key, offset) in covered:
@@ -669,10 +690,10 @@ def command_apply(options):
                 edits[(file_key, offset)] = (spelling, token_rows[spelling].new_name)
                 totals["text"] += 1
                 report_lines.append(f"token\t{relative}:{line}\t{spelling}\t{token_rows[spelling].new_name}")
-            elif spelling in distinctive:
-                edits[(file_key, offset)] = (spelling, distinctive[spelling])
+            elif spelling in distinctive_here:
+                edits[(file_key, offset)] = (spelling, distinctive_here[spelling])
                 totals["text"] += 1
-                report_lines.append(f"text\t{relative}:{line}\t{spelling}\t{distinctive[spelling]}")
+                report_lines.append(f"text\t{relative}:{line}\t{spelling}\t{distinctive_here[spelling]}")
             else:
                 new_name = _context_fallback(path, offset, spelling, candidates[path], root)
                 if new_name is not None:
@@ -691,7 +712,7 @@ def command_apply(options):
     for path in sorted(comment_only):
         file_key = normalize_path(path)
         candidate_keys[file_key] = path
-        _identifiers, comment_edits = _scan_tokens(path, [], distinctive)
+        _identifiers, comment_edits = _scan_tokens(path, [], distinctive_for(file_key))
         for offset, (old, new) in comment_edits.items():
             edits[(file_key, offset)] = (old, new)
             totals["comment"] += 1
