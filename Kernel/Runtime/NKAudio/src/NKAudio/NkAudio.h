@@ -13,6 +13,27 @@
 #ifndef NKENTSEU_NKAUDIO_SRC_NKAUDIO_NKAUDIO_H
 #define NKENTSEU_NKAUDIO_SRC_NKAUDIO_NKAUDIO_H
 
+/**
+ * @file NkAudio.h
+ * @brief En-tête principal de NKAudio : les types du son (échantillons, formats, voix, sources 3D), le chargeur, le
+ *        générateur, le mixeur, l'analyseur, le moteur temps réel (AudioEngine) et la fabrique des dorsaux.
+ * @ingroup AudioModule
+ * @note Les effets sont dans NkAudioEffects.h, les dorsaux natifs dans NkAudioBackends.h, le flux en continu dans
+ *       Streaming/, la capture du micro dans NkAudioCapture.h.
+ */
+
+/**
+ * @defgroup AudioModule Module NKAudio
+ * @brief Le son de Nkentseu sans bibliothèque standard : chargement (WAV, AIFF, MP3, OGG, FLAC, Opus), génération,
+ *        mixage, effets, son 3D, lecture en continu, capture, et sortie sur chaque plateforme.
+ */
+/** @defgroup AudioCore Cœur audio : types, chargeur, générateur, mixeur, analyseur, moteur @ingroup AudioModule */
+/** @defgroup AudioEffects Effets audio (délai, réverbération, compresseur, filtres...) @ingroup AudioModule */
+/** @defgroup AudioBackends Dorsaux de sortie (WASAPI, CoreAudio, ALSA, AAudio, WebAudio, nul...) @ingroup AudioModule */
+/** @defgroup AudioCodecs Décodeurs (FLAC, MP3, Ogg Vorbis, Opus) @ingroup AudioModule */
+/** @defgroup AudioStreaming Lecture en continu (flux, lecteur, conteneurs vidéo) @ingroup AudioModule */
+/** @defgroup AudioCapture Capture du micro et traitements d'entrée (débruitage) @ingroup AudioModule */
+
 // ============================================================
 // INCLUDES FONDATION (STL MAISON)
 // ============================================================
@@ -91,12 +112,13 @@ namespace nkentseu {
 
 		/**
 		 * @brief Format de conteneur audio supporté
+		 * @ingroup AudioCore
 		 */
 		enum class AudioFormat {
 			UNKNOWN = 0,
 			WAV,  ///< PCM non compressé, chargement natif complet
-			MP3,  ///< MPEG Layer-3 (décodeur interne minimp3)
-			OGG,  ///< Vorbis (décodeur interne stb_vorbis)
+			MP3,  ///< MPEG Layer-3 (décodeur interne NkMP3Codec, port de minimp3)
+			OGG,  ///< Vorbis (décodeur interne NkOGGVorbisCodec, port de stb_vorbis)
 			FLAC, ///< Free Lossless Audio Codec
 			OPUS, ///< Codec moderne (streaming, VoIP)
 			AIFF, ///< Audio Interchange File Format (Apple)
@@ -105,6 +127,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Format des échantillons (représentation binaire)
+		 * @ingroup AudioCore
 		 */
 		enum class SampleFormat {
 			UNKNOWN = 0,
@@ -118,6 +141,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Backend audio bas niveau
+		 * @ingroup AudioBackends
 		 */
 		enum class AudioBackendType {
 			AUTO = 0,	 ///< Sélection automatique selon la plateforme
@@ -135,6 +159,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Type de forme d'onde pour synthèse
+		 * @ingroup AudioCore
 		 */
 		enum class WaveformType {
 			SINE = 0,	 ///< Sinus - son pur
@@ -148,6 +173,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Type d'effet audio
+		 * @ingroup AudioEffects
 		 */
 		enum class AudioEffectType {
 			NONE = 0,
@@ -176,6 +202,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief État d'une voix audio
+		 * @ingroup AudioCore
 		 */
 		enum class VoiceState {
 			FREE = 0, ///< Voix disponible (pool)
@@ -187,6 +214,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Algorithme de distance 3D
+		 * @ingroup AudioCore
 		 */
 		enum class AttenuationModel {
 			NONE = 0,	///< Pas d'atténuation
@@ -202,6 +230,7 @@ namespace nkentseu {
 		 * LINEAR : 2 taps, le plus rapide. Aliasing audible sur sons aigus.
 		 * SINC_4 : 8 taps (Lanczos a=4). Qualite pro, ~10x plus cher.
 		 * SINC_8 : 16 taps (Lanczos a=8). Qualite mastering, ~20x plus cher.
+		 * @ingroup AudioCore
 		 */
 		enum class ResamplingQuality { LINEAR = 0, SINC_4, SINC_8 };
 
@@ -223,10 +252,16 @@ namespace nkentseu {
 		 * pattern Handle/Id des moteurs AAA (Frostbite, UE5).
 		 *
 		 * @note Invalide si id == AUDIO_INVALID_ID
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API AudioHandle {
 				uint32 id = AUDIO_INVALID_ID;
 
+				/**
+				 * @brief Dit si la poignée désigne une voix (id différent de AUDIO_INVALID_ID).
+				 * @return true pour une poignée rendue par une lecture réussie ; la voix peut toutefois être finie
+				 *         depuis (AudioEngine::IsPlaying() le dit).
+				 */
 				NKENTSEU_INLINE bool IsValid() const {
 					return id != AUDIO_INVALID_ID;
 				}
@@ -235,10 +270,20 @@ namespace nkentseu {
 					return IsValid();
 				}
 
+				/**
+				 * @brief Compare deux poignées par leur identifiant.
+				 * @param other Poignée comparée.
+				 * @return true si les deux désignent la même voix.
+				 */
 				NKENTSEU_INLINE bool operator==(const AudioHandle &other) const {
 					return id == other.id;
 				}
 
+				/**
+				 * @brief Compare deux poignées par leur identifiant.
+				 * @param other Poignée comparée.
+				 * @return true si les identifiants diffèrent.
+				 */
 				NKENTSEU_INLINE bool operator!=(const AudioHandle &other) const {
 					return id != other.id;
 				}
@@ -256,8 +301,9 @@ namespace nkentseu {
 		 * nécessaires au mixeur. Ownership explicite : les données
 		 * sont gérées par l'allocateur du framework.
 		 *
-		 * @note Format interne normalisé : Float32 interleaved stéréo.
-		 *       La conversion est faite au chargement.
+		 * @note Format interne normalisé : Float32 interleaved, avec le nombre de canaux de la source
+		 *       (les générateurs rendent du mono). La conversion est faite au chargement.
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API AudioSample {
 				// ── Données PCM ──────────────────────────────────────────────
@@ -270,20 +316,32 @@ namespace nkentseu {
 				AudioFormat format = AudioFormat::UNKNOWN;
 
 				// ── Durée calculée ───────────────────────────────────────────
+				/**
+				 * @brief Durée du son.
+				 * @return La durée en secondes (frameCount / sampleRate) ; 0 si sampleRate n'est pas positif.
+				 */
 				NKENTSEU_INLINE float32 GetDuration() const {
 					return (sampleRate > 0) ? (float32)frameCount / (float32)sampleRate : 0.0f;
 				}
 
+				/**
+				 * @brief Nombre total de valeurs float32 dans data (toutes voies confondues).
+				 * @return frameCount * channels.
+				 */
 				NKENTSEU_INLINE usize GetSampleCount() const {
 					return frameCount * (usize)channels;
 				}
 
+				/**
+				 * @brief Dit si l'échantillon contient du son utilisable.
+				 * @return true si data n'est pas nul et si frameCount, sampleRate et channels sont positifs.
+				 */
 				NKENTSEU_INLINE bool IsValid() const {
 					return data != nullptr && frameCount > 0 && sampleRate > 0 && channels > 0;
 				}
 
 				// ── Allocateur ───────────────────────────────────────────────
-				memory::NkAllocator *mAllocator = nullptr; ///< Allocateur responsable (jamais nullptr si IsValid())
+				memory::NkAllocator *mAllocator = nullptr; ///< Allocateur responsable (nullptr = allocateur global, ce que rendent les générateurs appelés sans allocateur)
 		};
 
 		// ----------------------------------------------------------------
@@ -293,6 +351,7 @@ namespace nkentseu {
 		 *
 		 * Paramètres spatiaux attachés à une voix.
 		 * Compatible HRTF (Head-Related Transfer Function).
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API AudioSource3D {
 				float32 position[3] = {0.0f, 0.0f, 0.0f};	///< Position monde
@@ -330,6 +389,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Listener 3D (oreilles du joueur / microphone)
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API AudioListener3D {
 				float32 position[3] = {0.0f, 0.0f, 0.0f};
@@ -342,6 +402,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Paramètres de lecture d'une voix
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API VoiceParams {
 				float32 volume = 1.0f;		///< Volume [0, 1+]
@@ -361,6 +422,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Envelope ADSR pour synthèse et modulation
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API AdsrEnvelope {
 				float32 attackTime = 0.01f;	 ///< Attaque (s)
@@ -373,6 +435,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Résultat retourné par AudioAnalyzer::ComputeFFT
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API FftResult {
 				NkVector<float32> magnitudes; ///< Magnitudes par bin
@@ -380,7 +443,12 @@ namespace nkentseu {
 				int32 fftSize = 0;
 				int32 sampleRate = 0;
 
-				/// Fréquence d'un bin donné
+				/**
+				 * @brief Fréquence d'un bin donné
+				 * @param bin Rang du bin, de 0 à fftSize / 2.
+				 * @return La fréquence centrale du bin en Hz (bin * sampleRate / fftSize) ; 0 si fftSize ou sampleRate
+				 *         n'est pas positif.
+				 */
 				NKENTSEU_INLINE float32 BinToFrequency(int32 bin) const {
 					if (fftSize <= 0 || sampleRate <= 0)
 						return 0.0f;
@@ -392,6 +460,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Paramètres d'initialisation du moteur audio
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API AudioEngineConfig {
 				AudioBackendType backend = AudioBackendType::AUTO;
@@ -434,6 +503,7 @@ namespace nkentseu {
 		 *       NE PAS allouer de mémoire dans Process() !
 		 *
 		 * @see AudioEffectType
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API IAudioEffect {
 			public:
@@ -463,23 +533,41 @@ namespace nkentseu {
 				 */
 				virtual void OnSampleRateChanged(int32 sampleRate) = 0;
 
-				/// Type de cet effet
+				/**
+				 * @brief Type de cet effet
+				 * @return La valeur d'AudioEffectType qui décrit l'effet (REVERB, DELAY...).
+				 */
 				virtual AudioEffectType GetType() const = 0;
 
-				/// Permet de désactiver temporairement sans retirer de la chaîne
+				/**
+				 * @brief Permet de désactiver temporairement sans retirer de la chaîne
+				 * @return true si l'effet s'applique (valeur par défaut) ; le moteur saute un effet désactivé.
+				 */
 				virtual bool IsEnabled() const {
 					return mEnabled;
 				}
 
+				/**
+				 * @brief Active ou désactive l'effet sans le retirer de sa chaîne.
+				 * @param enabled true : l'effet s'applique ; false : le son passe sans lui.
+				 */
 				virtual void SetEnabled(bool enabled) {
 					mEnabled = enabled;
 				}
 
-				/// Gain de sortie de l'effet [0, 1+]
+				/**
+				 * @brief Gain de sortie de l'effet [0, 1+]
+				 * @return La part du signal traité dans la sortie (1.0 par défaut) ; chaque effet la lit à sa façon
+				 *         (le délai et la réverbération mélangent sec et traité selon cette part).
+				 */
 				virtual float32 GetWetMix() const {
 					return mWetMix;
 				}
 
+				/**
+				 * @brief Règle la part du signal traité dans la sortie.
+				 * @param mix Part du signal traité, de 0 (sec) à 1 (tout traité).
+				 */
 				virtual void SetWetMix(float32 mix) {
 					mWetMix = mix;
 				}
@@ -507,6 +595,7 @@ namespace nkentseu {
 		 * par le thread audio natif à fréquence fixe.
 		 *
 		 * @note Toutes les méthodes sauf SetCallback() sont thread-safe.
+		 * @ingroup AudioBackends
 		 */
 		class NKENTSEU_AUDIO_API IAudioBackend {
 			public:
@@ -521,40 +610,80 @@ namespace nkentseu {
 				 */
 				using AudioCallback = NkFunction<void(float32 *buffer, int32 frames, int32 channels)>;
 
-				/// Initialise le backend avec la configuration donnée
+				/**
+				 * @brief Initialise le backend avec la configuration donnée
+				 * @param sampleRate Taux d'échantillonnage demandé, en Hz.
+				 * @param channels   Nombre de canaux de sortie.
+				 * @param bufferSize Taille de bloc souhaitée, en trames (le pilote peut en choisir une autre).
+				 * @return true si le dorsal est prêt à démarrer, false si le pilote a refusé.
+				 */
 				virtual bool Initialize(int32 sampleRate, int32 channels, int32 bufferSize) = 0;
 
-				/// Libère toutes les ressources du backend
+				/**
+				 * @brief Libère toutes les ressources du backend
+				 */
 				virtual void Shutdown() = 0;
 
-				/// Enregistre le callback de remplissage du buffer
+				/**
+				 * @brief Enregistre le callback de remplissage du buffer
+				 * @param callback Rappel appelé par le fil audio du dorsal pour chaque bloc à remplir.
+				 */
 				virtual void SetCallback(AudioCallback callback) = 0;
 
-				/// Démarre le thread audio / streaming
+				/**
+				 * @brief Démarre le thread audio / streaming
+				 */
 				virtual void Start() = 0;
 
-				/// Arrête le thread audio
+				/**
+				 * @brief Arrête le thread audio
+				 */
 				virtual void Stop() = 0;
 
-				/// Suspend le flux audio (garde les ressources)
+				/**
+				 * @brief Suspend le flux audio (garde les ressources)
+				 */
 				virtual void Pause() = 0;
 
-				/// Reprend après une pause
+				/**
+				 * @brief Reprend après une pause
+				 */
 				virtual void Resume() = 0;
 
+				/**
+				 * @brief Taux d'échantillonnage réellement utilisé par le dorsal.
+				 * @return Le taux en Hz, retenu par Initialize (il peut différer de celui demandé).
+				 */
 				virtual int32 GetSampleRate() const = 0;
+				/**
+				 * @brief Nombre de canaux réellement utilisés par le dorsal.
+				 * @return Le nombre de canaux de sortie.
+				 */
 				virtual int32 GetChannels() const = 0;
+				/**
+				 * @brief Taille de bloc réellement utilisée par le dorsal.
+				 * @return La taille d'un bloc, en trames.
+				 */
 				virtual int32 GetBufferSize() const = 0;
 
 				/**
 				 * @brief Latence totale estimée en millisecondes
-				 * @note Prend en compte buffer hw + overhead plateforme
+				 * @note Chaque dorsal l'estime à sa façon : le dorsal muet la tire de la taille de bloc,
+				 *       WASAPI la mesure à l'initialisation, d'autres rendent une valeur fixe.
+				 * @return La latence estimée, en millisecondes.
 				 */
 				virtual float32 GetLatencyMs() const = 0;
 
+				/**
+				 * @brief Indique si le dorsal joue (entre Start et Stop).
+				 * @return true si le flux de sortie tourne.
+				 */
 				virtual bool IsRunning() const = 0;
 
-				/// Nom lisible du backend (ex: "WASAPI", "CoreAudio")
+				/**
+				 * @brief Nom lisible du backend (ex: "WASAPI", "CoreAudio")
+				 * @return Une chaîne constante, valable toute la vie du programme (par exemple "Null" ou "WASAPI").
+				 */
 				virtual const char *GetName() const = 0;
 		};
 
@@ -571,18 +700,31 @@ namespace nkentseu {
 		/**
 		 * @brief Chargeur / décodeur de fichiers audio
 		 *
-		 * Supporte WAV (natif), et via décodeurs légers intégrés :
-		 * MP3 (minimp3), OGG (stb_vorbis), FLAC.
+		 * Décode WAV, et par les décodeurs internes du module (aucune bibliothèque liée) :
+		 * MP3 (NkMP3Codec, port de minimp3), OGG Vorbis (NkOGGVorbisCodec, port de stb_vorbis),
+		 * FLAC (NkFLACCodec), Opus (NkOpusCodec).
 		 * Toutes les sorties sont normalisées en Float32 interleaved.
 		 *
 		 * @note Zéro dépendance STL — utilise NkAllocator pour les buffers.
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKAudio/son_hors_ligne.cpp (reconnaissance du format).
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API AudioLoader {
 			public:
-				/// Détecte le format depuis les magic bytes
+				/**
+				 * @brief Détecte le format depuis les magic bytes
+				 * @param data Début du fichier (au moins 2 octets ; 12 pour reconnaître WAV et AIFF).
+				 * @param size Nombre d'octets lisibles dans data.
+				 * @return WAV, MP3, OGG, OPUS (page Ogg qui commence par "OpusHead"), FLAC, AIFF,
+				 *         ou UNKNOWN si rien ne correspond ou si data est nul.
+				 */
 				static AudioFormat DetectFormat(const uint8 *data, usize size);
 
-				/// Détecte depuis l'extension du chemin (ASCII uniquement)
+				/**
+				 * @brief Détecte depuis l'extension du chemin (ASCII uniquement)
+				 * @param path Chemin du fichier ; seule la dernière extension compte, sans tenir compte de la casse.
+				 * @return WAV (wav, wave), MP3, OGG (ogg, oga), FLAC, OPUS, AIFF (aif, aiff), sinon UNKNOWN.
+				 */
 				static AudioFormat DetectFormatFromPath(const char *path);
 
 				/**
@@ -601,6 +743,10 @@ namespace nkentseu {
 				 * @param size      Taille des données
 				 * @param format    Format (UNKNOWN = auto-détection)
 				 * @param allocator Allocateur pour les données PCM
+				 * @return Le sample décodé en Float32 entrelacé, ou un sample dont IsValid() vaut false
+				 *         (données vides, format inconnu ou décodage raté).
+				 * @note WAV, MP3, OGG, FLAC et OPUS se décodent ici ; AIFF est reconnu par DetectFormat
+				 *       mais ne se décode pas ici (le flux AiffStream le lit).
 				 */
 				static AudioSample LoadFromMemory(const uint8 *data, usize size,
 												  AudioFormat format = AudioFormat::UNKNOWN,
@@ -618,7 +764,9 @@ namespace nkentseu {
 				/**
 				 * @brief Libère les données PCM d'un sample
 				 *
-				 * @note Doit être appelé avec le même allocateur utilisé pour Load()
+				 * @note Le sample garde l'allocateur qui l'a créé et Free le rend à celui-là ;
+				 *       sans allocateur, la mémoire retourne à l'allocateur global. Sans effet si data est nul.
+				 * @param sample Sample à vider ; data, frameCount et l'allocateur sont remis à zéro.
 				 */
 				static void Free(AudioSample &sample);
 
@@ -627,8 +775,10 @@ namespace nkentseu {
 				/**
 				 * @brief Convertit vers un autre SampleFormat (in-place)
 				 *
-				 * @note Effectue uniquement une réinterprétation + scaling.
-				 *       La sortie interne reste Float32.
+				 * @note Sans effet aujourd'hui : les données internes sont toujours en Float32,
+				 *       la conversion se fait au chargement.
+				 * @param sample Sample visé (laissé tel quel).
+				 * @param target Format voulu (ignoré).
 				 */
 				static void ConvertSampleFormat(AudioSample &sample, SampleFormat target);
 
@@ -637,7 +787,8 @@ namespace nkentseu {
 				 *
 				 * @param sample           Sample à resampler
 				 * @param targetSampleRate Fréquence cible
-				 * @param highQuality      true = Sinc (qualité studio), false = linéaire
+				 * @param highQuality      true demande le Sinc ; il n'est pas encore écrit et retombe sur le linéaire.
+				 * @note Sans effet si le sample est invalide ou déjà à la fréquence cible.
 				 */
 				static void Resample(AudioSample &sample, int32 targetSampleRate, bool highQuality = true);
 
@@ -645,7 +796,9 @@ namespace nkentseu {
 				 * @brief Conversion mono <-> stéréo / downmix / upmix
 				 *
 				 * @param sample         Sample source
-				 * @param targetChannels Nombre de canaux cibles (1, 2, 4, 6, 8)
+				 * @param targetChannels Nombre de canaux cibles.
+				 * @note Mono vers stéréo copie le canal ; stéréo vers mono fait la moyenne des deux ;
+				 *       les autres cas copient les canaux communs et mettent les autres à zéro.
 				 */
 				static void ConvertChannels(AudioSample &sample, int32 targetChannels);
 
@@ -691,6 +844,8 @@ namespace nkentseu {
 		 *     440.0f, 2.0f, WaveformType::SINE);
 		 * AudioGenerator::ApplyEnvelope(note, env);
 		 * @endcode
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKAudio/son_hors_ligne.cpp (ton et accord).
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API AudioGenerator {
 			public:
@@ -703,6 +858,10 @@ namespace nkentseu {
 				 * @param sampleRate Fréquence d'échantillonnage
 				 * @param amplitude  Amplitude normalisée [0, 1]
 				 * @param allocator  Allocateur pour le buffer de sortie
+				 * @return Un sample mono Float32 (format RAW) à libérer par AudioLoader::Free, ou un sample
+				 *         invalide si frequency, duration ou sampleRate n'est pas positif.
+				 * @note Les formes NOISE_WHITE (graine fixe, donc le même bruit à chaque appel) et NOISE_PINK
+				 *       ignorent la fréquence.
 				 */
 				static AudioSample GenerateTone(float32 frequency, float32 duration,
 												WaveformType waveform = WaveformType::SINE,
@@ -716,6 +875,8 @@ namespace nkentseu {
 				 * @param type       NOISE_WHITE ou NOISE_PINK
 				 * @param sampleRate Fréquence d'échantillonnage
 				 * @param amplitude  Amplitude normalisée [0, 1]
+				 * @param allocator  Allocateur pour le buffer de sortie (nullptr = global).
+				 * @return Un sample mono Float32 (format RAW), comme GenerateTone qu'il appelle.
 				 */
 				static AudioSample GenerateNoise(float32 duration, WaveformType type = WaveformType::NOISE_WHITE,
 												 int32 sampleRate = AUDIO_DEFAULT_SAMPLE_RATE, float32 amplitude = 0.8f,
@@ -729,6 +890,10 @@ namespace nkentseu {
 				 * @param startFreq Fréquence de départ (Hz)
 				 * @param endFreq   Fréquence de fin (Hz)
 				 * @param duration  Durée (s)
+				 * @param sampleRate Fréquence d'échantillonnage, en Hz.
+				 * @param allocator  Allocateur pour le buffer de sortie (nullptr = global).
+				 * @return Un sample mono Float32 (format RAW) d'amplitude 0.8, ou un sample invalide si
+				 *         duration ou sampleRate n'est pas positif.
 				 */
 				static AudioSample GenerateChirp(float32 startFreq, float32 endFreq, float32 duration,
 												 int32 sampleRate = AUDIO_DEFAULT_SAMPLE_RATE,
@@ -741,6 +906,10 @@ namespace nkentseu {
 				 * @param count       Nombre de fréquences
 				 * @param duration    Durée (s)
 				 * @param amplitudes  Amplitudes individuelles (nullptr = égales)
+				 * @param sampleRate  Fréquence d'échantillonnage, en Hz.
+				 * @param allocator   Allocateur pour le buffer de sortie (nullptr = global).
+				 * @return Un sample mono Float32 (format RAW) ramené à un pic de 0.8, ou un sample invalide
+				 *         si frequencies est nul, count, duration ou sampleRate n'est pas positif.
 				 */
 				static AudioSample GenerateChord(const float32 *frequencies, int32 count, float32 duration,
 												 const float32 *amplitudes = nullptr,
@@ -776,6 +945,10 @@ namespace nkentseu {
 				 * @param startFreq   Fréquence de départ (Hz, typique: 150-200)
 				 * @param endFreq     Fréquence de fin (Hz, typique: 40-60)
 				 * @param clickAttack Durée du transient de clic (s)
+				 * @param sampleRate  Fréquence d'échantillonnage, en Hz.
+				 * @param allocator   Allocateur pour le buffer de sortie (nullptr = global).
+				 * @return Un sample mono Float32 (format RAW), ou un sample invalide si duration ou
+				 *         sampleRate n'est pas positif.
 				 */
 				static AudioSample GenerateKick(float32 duration = 0.5f, float32 startFreq = 180.0f,
 												float32 endFreq = 40.0f, float32 clickAttack = 0.002f,
@@ -788,6 +961,10 @@ namespace nkentseu {
 				 * @param duration   Durée (s)
 				 * @param toneFreq   Fréquence du corps (Hz)
 				 * @param noiseMix   Proportion de bruit [0,1]
+				 * @param sampleRate Fréquence d'échantillonnage, en Hz.
+				 * @param allocator  Allocateur pour le buffer de sortie (nullptr = global).
+				 * @return Un sample mono Float32 (format RAW), ou un sample invalide si duration ou
+				 *         sampleRate n'est pas positif.
 				 */
 				static AudioSample GenerateSnare(float32 duration = 0.2f, float32 toneFreq = 200.0f,
 												 float32 noiseMix = 0.7f, int32 sampleRate = AUDIO_DEFAULT_SAMPLE_RATE,
@@ -798,6 +975,10 @@ namespace nkentseu {
 				 *
 				 * @param duration   Durée (s)
 				 * @param closed     true = fermée, false = ouverte
+				 * @param sampleRate Fréquence d'échantillonnage, en Hz.
+				 * @param allocator  Allocateur pour le buffer de sortie (nullptr = global).
+				 * @return Un sample mono Float32 (format RAW), ou un sample invalide si duration ou
+				 *         sampleRate n'est pas positif.
 				 */
 				static AudioSample GenerateHihat(float32 duration = 0.05f, bool closed = true,
 												 int32 sampleRate = AUDIO_DEFAULT_SAMPLE_RATE,
@@ -835,6 +1016,8 @@ namespace nkentseu {
 		 * @note Pour le mixage temps réel, utiliser AudioEngine.
 		 *       Ce mixeur est destiné aux opérations offline (pré-mixage,
 		 *       export, édition de pistes type DAW).
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKAudio/son_hors_ligne.cpp (Normalize, FadeOut, Concatenate).
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API AudioMixer {
 			public:
@@ -864,6 +1047,10 @@ namespace nkentseu {
 				 * @param a            Piste de départ
 				 * @param b            Piste d'arrivée
 				 * @param crossfadeLen Durée du crossfade (s)
+				 * @return Un sample neuf au taux et aux canaux du mixeur (fondu à puissance constante),
+				 *         ou un sample invalide si a ou b l'est.
+				 * @note Les sources ne sont pas rééchantillonnées. La durée du fondu doit rester plus courte
+				 *       que a : au-delà, le calcul des positions déborde.
 				 */
 				AudioSample Crossfade(const AudioSample &a, const AudioSample &b, float32 crossfadeLen);
 
@@ -872,6 +1059,8 @@ namespace nkentseu {
 				 *
 				 * @param samples Tableau de samples
 				 * @param count   Nombre de samples
+				 * @return Un sample neuf au taux et aux canaux du mixeur ; les samples invalides sont sautés.
+				 *         Sample invalide si aucune source n'est valide.
 				 */
 				AudioSample Concatenate(const AudioSample *samples, int32 count);
 
@@ -883,10 +1072,18 @@ namespace nkentseu {
 				 */
 				void Normalize(AudioSample &sample, float32 targetPeak = 0.95f);
 
-				/// Fondu entrant (in-place)
+				/**
+				 * @brief Fondu entrant (in-place)
+				 * @param sample   Sample à modifier (sans effet s'il est invalide).
+				 * @param duration Durée du fondu en secondes, ramenée à la longueur du sample (courbe à puissance constante).
+				 */
 				void FadeIn(AudioSample &sample, float32 duration);
 
-				/// Fondu sortant (in-place)
+				/**
+				 * @brief Fondu sortant (in-place)
+				 * @param sample   Sample à modifier (sans effet s'il est invalide).
+				 * @param duration Durée du fondu final en secondes, ramenée à la longueur du sample (courbe à puissance constante).
+				 */
 				void FadeOut(AudioSample &sample, float32 duration);
 
 				/**
@@ -899,6 +1096,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Reverse le sample (in-place)
+				 * @param sample Sample dont l'ordre des trames est inversé (les canaux restent à leur place).
 				 */
 				void Reverse(AudioSample &sample);
 
@@ -943,13 +1141,23 @@ namespace nkentseu {
 		 *
 		 * @note ComputeFFT(), ComputeSpectrogram() → allocations offline
 		 *       Pour temps réel, utiliser les variantes avec buffer pré-alloué.
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKAudio/son_hors_ligne.cpp (crête, RMS, FFT).
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API AudioAnalyzer {
 			public:
-				/// Volume RMS (Root Mean Square) d'un sample
+				/**
+				 * @brief Volume RMS (Root Mean Square) d'un sample
+				 * @param sample Sample mesuré, tous canaux confondus.
+				 * @return La racine de la moyenne des carrés des échantillons, 0 si le sample est invalide.
+				 */
 				static float32 CalculateRms(const AudioSample &sample);
 
-				/// Peak absolu (valeur maximale de |sample|)
+				/**
+				 * @brief Peak absolu (valeur maximale de |sample|)
+				 * @param sample Sample mesuré, tous canaux confondus.
+				 * @return La plus grande valeur absolue, 0 si le sample est invalide.
+				 */
 				static float32 CalculatePeak(const AudioSample &sample);
 
 				/**
@@ -965,10 +1173,13 @@ namespace nkentseu {
 				/**
 				 * @brief Détection de pitch (fréquence dominante) via autocorrélation YIN
 				 *
-				 * @param sample   Sample analysé (mono, canal 0 si stéréo)
+				 * @param sample   Sample analysé (plusieurs canaux : leur moyenne) ; seules les 4096 premières trames comptent
 				 * @param minFreq  Fréquence minimale (Hz)
 				 * @param maxFreq  Fréquence maximale (Hz)
 				 * @return         Fréquence fondamentale estimée en Hz, 0 si indétectable
+				 * @note Défaut mesuré (24/12/2026) : un la pur à 440 Hz (48 000 Hz) rend 475 Hz. YinPitchDetect prend le
+				 *       premier retard sous le seuil sans descendre jusqu'au minimum local, et son interpolation
+				 *       « parabolique » n'emploie pas les valeurs voisines. À corriger dans un lot à part.
 				 */
 				static float32 DetectPitch(const AudioSample &sample, float32 minFreq = 50.0f,
 										   float32 maxFreq = 5000.0f);
@@ -1007,6 +1218,8 @@ namespace nkentseu {
 				 * @param windowSize Taille de la fenêtre (frames)
 				 * @param hopSize    Pas entre fenêtres (frames)
 				 * @param allocator  Allocateur
+				 * @return Un FftResult par fenêtre complète (les trames de fin qui ne remplissent pas une fenêtre
+				 *         sont ignorées) ; vide si le sample est invalide ou si windowSize ou hopSize n'est pas positif.
 				 */
 				static NkVector<FftResult> ComputeSpectrogram(const AudioSample &sample, int32 windowSize = 2048,
 															  int32 hopSize = 512,
@@ -1084,10 +1297,14 @@ namespace nkentseu {
 		 * AudioLoader::Free(sample);
 		 * AudioEngine::Instance().Shutdown();
 		 * @endcode
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API AudioEngine {
 			public:
-				/// Accès au singleton
+				/**
+				 * @brief Accès au singleton
+				 * @return Le moteur unique du programme (variable statique locale, créée au premier appel).
+				 */
 				static AudioEngine &Instance();
 
 				// ── Cycle de vie ─────────────────────────────────────────────
@@ -1096,9 +1313,11 @@ namespace nkentseu {
 				 * @brief Initialise le moteur audio
 				 *
 				 * @param config Configuration complète
-				 * @return true si succès
+				 * @return true si succès (et aussi si le moteur était déjà initialisé : l'appel ne fait rien)
+				 * @note Après l'ouverture du dorsal, le moteur adopte le taux et le nombre de canaux réellement
+				 *       négociés par le périphérique ; il crée les bus Master, SFX, Music, Voice et UI, et un
+				 *       limiteur sur le maître si config.enableMasterLimiter.
 				 *
-				 * @pre !IsInitialized()
 				 * @post IsInitialized() == true si succès
 				 */
 				bool Initialize(const AudioEngineConfig &config = AudioEngineConfig{});
@@ -1106,13 +1325,17 @@ namespace nkentseu {
 				/**
 				 * @brief Arrête proprement le moteur
 				 *
-				 * Stoppe toutes les voix avec fade-out, libère le backend.
+				 * Arrête et libère le backend, puis libère toutes les voix sans fondu, le limiteur automatique
+				 * du maître, les bus et le buffer de mix. Sans effet si le moteur n'est pas initialisé.
 				 *
-				 * @pre IsInitialized()
 				 * @post IsInitialized() == false
 				 */
 				void Shutdown();
 
+				/**
+				 * @brief Indique si Initialize a réussi et si Shutdown n'a pas encore été appelé.
+				 * @return true si le moteur est prêt à jouer.
+				 */
 				bool IsInitialized() const;
 
 				// ── Lecture ──────────────────────────────────────────────────
@@ -1122,7 +1345,11 @@ namespace nkentseu {
 				 *
 				 * @param sample  Sample source (doit rester valide pendant la lecture)
 				 * @param params  Paramètres de lecture
-				 * @return        Handle de contrôle, invalide si pool plein
+				 * @return        Handle de contrôle ; invalide si le moteur n'est pas initialisé, si le sample
+				 *                est invalide, ou si toutes les voix sont prises par des voix de priorité plus haute
+				 * @note Pool plein : la voix de plus basse priorité (au plus celle demandée) est volée.
+				 *       Un nom de bus inconnu laisse la voix sans bus : aucun volume de bus ne s'applique,
+				 *       pas même celui de Master.
 				 */
 				AudioHandle Play(const AudioSample &sample, const VoiceParams &params = VoiceParams{});
 
@@ -1138,53 +1365,182 @@ namespace nkentseu {
 				 * @note TEMPS RÉEL : callback ne doit pas allouer/locker
 				 */
 				using ProceduralCallback = NkFunction<void(float32 *buffer, int32 frames, int32 channels)>;
+				/**
+				 * @brief Démarre une voix dont le son est produit par un rappel (synthèse temps réel).
+				 * @param callback Rappel appelé depuis le fil audio pour remplir chaque bloc ; il ne doit ni allouer ni verrouiller.
+				 * @param params   Paramètres de la voix ; seuls volume, pitch, pan, priority, bus et source3d sont lus.
+				 * @return Handle de la voix, invalide si le moteur n'est pas initialisé, si callback est vide ou si aucune voix n'est libre.
+				 */
 				AudioHandle PlayProcedural(ProceduralCallback callback, const VoiceParams &params = VoiceParams{});
 
 				// ── Contrôle voix ────────────────────────────────────────────
 
+				/**
+				 * @brief Arrête une voix, tout de suite ou par un fondu.
+				 * @param handle      Voix visée (sans effet si elle n'existe plus).
+				 * @param fadeOutTime Durée du fondu en secondes ; 0 arrête net. La voix se libère à la fin du fondu.
+				 */
 				void Stop(AudioHandle handle, float32 fadeOutTime = 0.0f);
+				/**
+				 * @brief Met en pause une voix qui joue.
+				 * @param handle Voix visée (sans effet si elle ne joue pas).
+				 */
 				void Pause(AudioHandle handle);
+				/**
+				 * @brief Reprend une voix en pause.
+				 * @param handle Voix visée (sans effet si elle n'est pas en pause).
+				 */
 				void Resume(AudioHandle handle);
 
+				/**
+				 * @brief Indique si une voix joue.
+				 * @param handle Voix visée.
+				 * @return true si la voix existe et joue (false en pause ou une fois libérée).
+				 */
 				bool IsPlaying(AudioHandle handle) const;
+				/**
+				 * @brief Indique si une voix est en pause.
+				 * @param handle Voix visée.
+				 * @return true si la voix existe et est en pause.
+				 */
 				bool IsPaused(AudioHandle handle) const;
+				/**
+				 * @brief Indique si une voix boucle.
+				 * @param handle Voix visée.
+				 * @return true si la voix existe et boucle.
+				 */
 				bool IsLooping(AudioHandle handle) const;
 
+				/**
+				 * @brief Change le volume d'une voix.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param volume Gain linéaire (1.0 = inchangé), sans bornage.
+				 */
 				void SetVolume(AudioHandle handle, float32 volume);
+				/**
+				 * @brief Change la hauteur (vitesse de lecture) d'une voix.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param pitch  Multiplicateur de vitesse (1.0 = d'origine, 2.0 = une octave plus haut).
+				 */
 				void SetPitch(AudioHandle handle, float32 pitch);
+				/**
+				 * @brief Change le panoramique d'une voix.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param pan    Position de -1 (gauche) à 1 (droite), bornée à cet intervalle.
+				 */
 				void SetPan(AudioHandle handle, float32 pan);
+				/**
+				 * @brief Active ou coupe la boucle d'une voix.
+				 * @param handle  Voix visée (sans effet si elle n'existe plus).
+				 * @param looping true : la voix reprend au point de boucle à la fin.
+				 */
 				void SetLooping(AudioHandle handle, bool looping);
 
+				/**
+				 * @brief Volume courant d'une voix.
+				 * @param handle Voix visée.
+				 * @return Le gain linéaire, 0 si la voix n'existe plus.
+				 */
 				float32 GetVolume(AudioHandle handle) const;
+				/**
+				 * @brief Hauteur courante d'une voix.
+				 * @param handle Voix visée.
+				 * @return Le multiplicateur de vitesse, 0 si la voix n'existe plus.
+				 */
 				float32 GetPitch(AudioHandle handle) const;
+				/**
+				 * @brief Panoramique courant d'une voix.
+				 * @param handle Voix visée.
+				 * @return La position de -1 à 1, 0 si la voix n'existe plus.
+				 */
 				float32 GetPan(AudioHandle handle) const;
 
 				/**
 				 * @brief Obtient / définit la position de lecture en secondes
+				 * @param handle Voix visée.
+				 * @return La position en secondes au taux du sample, 0 si la voix n'existe plus ou est procédurale.
 				 */
 				float32 GetPlaybackPosition(AudioHandle handle) const;
+				/**
+				 * @brief Déplace la tête de lecture d'une voix.
+				 * @param handle  Voix visée (sans effet si elle n'existe plus ou est procédurale).
+				 * @param seconds Nouvelle position, en secondes depuis le début du sample.
+				 */
 				void SetPlaybackPosition(AudioHandle handle, float32 seconds);
 
 				// ── Audio 3D ─────────────────────────────────────────────────
 
+				/**
+				 * @brief Place une source dans l'espace.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param x      Coordonnée x, dans le même repère que la position de l'auditeur.
+				 * @param y      Coordonnée y.
+				 * @param z      Coordonnée z.
+				 * @note Ne compte que si la source est positionnelle (SetSourcePositional).
+				 */
 				void SetSourcePosition(AudioHandle handle, float32 x, float32 y, float32 z);
+				/**
+				 * @brief Donne la vitesse d'une source, lue pour l'effet Doppler.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param x      Composante x de la vitesse, en unités par seconde.
+				 * @param y      Composante y.
+				 * @param z      Composante z.
+				 */
 				void SetSourceVelocity(AudioHandle handle, float32 x, float32 y, float32 z);
+				/**
+				 * @brief Enregistre la direction de visée d'une source.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param x      Composante x de la direction.
+				 * @param y      Composante y.
+				 * @param z      Composante z.
+				 * @note Stockée seulement : le mixeur ne l'utilise pas encore (aucun cône de directivité).
+				 */
 				void SetSourceDirection(AudioHandle handle, float32 x, float32 y, float32 z);
+				/**
+				 * @brief Passe une voix en mode 3D ou la remet en 2D.
+				 * @param handle     Voix visée (sans effet si elle n'existe plus).
+				 * @param positional true : distance, Doppler et HRTF s'appliquent ; false : seul le panoramique compte.
+				 */
 				void SetSourcePositional(AudioHandle handle, bool positional);
+				/**
+				 * @brief Distance en deçà de laquelle la source n'est pas atténuée.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param dist   Distance minimale, dans l'unité de la scène.
+				 */
 				void SetSourceMinDistance(AudioHandle handle, float32 dist);
+				/**
+				 * @brief Distance maximale du modèle d'atténuation.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param dist   Distance maximale, dans l'unité de la scène.
+				 * @note INVERSE : la source se tait au-delà ; LINEAR : l'atténuation décroît entre la distance
+				 *       minimale et celle-ci ; EXPONENTIAL ne la lit pas.
+				 */
 				void SetSourceMaxDistance(AudioHandle handle, float32 dist);
 
-				/// Occlusion [0..1] (0 = aucun obstacle, 1 = totalement occlus).
-				/// Atténue volume + lowpass filter sur frequences hautes.
-				/// L'application fait le raycast pour calculer cette valeur.
+				/**
+				 * @brief Occlusion [0..1] (0 = aucun obstacle, 1 = totalement occlus).
+				 * Atténue volume + lowpass filter sur frequences hautes.
+				 * L'application fait le raycast pour calculer cette valeur.
+				 * @param handle    Voix visée (sans effet si elle n'existe plus).
+				 * @param occlusion Valeur bornée à [0, 1] ; à 1, le volume perd 70 % et la coupure passe à 10 % de Nyquist.
+				 */
 				void SetSourceOcclusion(AudioHandle handle, float32 occlusion);
 
-				/// Active/désactive l'air absorption (lowpass selon distance).
-				/// Simule l'attenuation des hautes frequences par l'atmosphere.
+				/**
+				 * @brief Active/désactive l'air absorption (lowpass selon distance).
+				 * Simule l'attenuation des hautes frequences par l'atmosphere.
+				 * @param handle  Voix visée (sans effet si elle n'existe plus).
+				 * @param enabled true : au-delà de 10 unités, la coupure descend jusqu'à 30 % de Nyquist.
+				 */
 				void SetSourceAirAbsorption(AudioHandle handle, bool enabled);
 
-				/// Active/desactive le HRTF sur cette voix. Necessite un dataset
-				/// charge via LoadHrtfDataset(). Recommande casque audio / VR.
+				/**
+				 * @brief Active/desactive le HRTF sur cette voix. Necessite un dataset
+				 * charge via LoadHrtfDataset(). Recommande casque audio / VR.
+				 * @param handle  Voix visée (sans effet si elle n'existe plus).
+				 * @param enabled true : la voix est convoluée par les HRIR si elle est positionnelle,
+				 *                qu'un jeu HRTF est chargé et que la sortie a au moins deux canaux.
+				 */
 				void SetSourceHRTF(AudioHandle handle, bool enabled);
 
 				// ── HRTF dataset (spatialisation 3D AAA) ──────────────────────
@@ -1214,14 +1570,40 @@ namespace nkentseu {
 				 */
 				bool GenerateSyntheticHrtf(int32 irLength = 128, int32 nAzimuths = 36, int32 nElevations = 9);
 
-				/// Decharge le dataset HRTF courant.
+				/**
+				 * @brief Decharge le dataset HRTF courant.
+				 */
 				void UnloadHrtfDataset();
 
-				/// true si un dataset HRTF est charge.
+				/**
+				 * @brief true si un dataset HRTF est charge.
+				 * @return true si un jeu HRTF (chargé ou synthétique) est en mémoire.
+				 */
 				bool IsHrtfLoaded() const;
 
+				/**
+				 * @brief Place l'auditeur dans l'espace.
+				 * @param x Coordonnée x, dans le même repère que les sources.
+				 * @param y Coordonnée y.
+				 * @param z Coordonnée z.
+				 */
 				void SetListenerPosition(float32 x, float32 y, float32 z);
+				/**
+				 * @brief Donne la vitesse de l'auditeur, lue pour l'effet Doppler.
+				 * @param x Composante x de la vitesse, en unités par seconde.
+				 * @param y Composante y.
+				 * @param z Composante z.
+				 */
 				void SetListenerVelocity(float32 x, float32 y, float32 z);
+				/**
+				 * @brief Oriente l'auditeur ; la droite se déduit du produit vectoriel avant × haut.
+				 * @param fwdX Composante x du vecteur avant (par défaut 0, 0, -1).
+				 * @param fwdY Composante y du vecteur avant.
+				 * @param fwdZ Composante z du vecteur avant.
+				 * @param upX  Composante x du vecteur haut (par défaut 0, 1, 0).
+				 * @param upY  Composante y du vecteur haut.
+				 * @param upZ  Composante z du vecteur haut.
+				 */
 				void SetListenerOrientation(float32 fwdX, float32 fwdY, float32 fwdZ, float32 upX, float32 upY,
 											float32 upZ);
 
@@ -1235,13 +1617,37 @@ namespace nkentseu {
 				 * @return true si ajout réussi (chaîne non pleine)
 				 */
 				bool AddEffect(AudioHandle handle, IAudioEffect *effect);
+				/**
+				 * @brief Retire un effet de la chaîne d'une voix.
+				 * @param handle Voix visée (sans effet si elle n'existe plus).
+				 * @param effect Effet à retirer ; l'appel attend la fin du bloc audio en cours, l'appelant peut
+				 *               donc détruire l'effet dès le retour.
+				 */
 				void RemoveEffect(AudioHandle handle, IAudioEffect *effect);
+				/**
+				 * @brief Vide la chaîne d'effets d'une voix.
+				 * @param handle Voix visée (sans effet si elle n'existe plus) ; l'appel attend la fin du bloc audio en cours.
+				 */
 				void ClearEffects(AudioHandle handle);
 
 				// ── Bus Master ───────────────────────────────────────────────
 
+				/**
+				 * @brief Ajoute un effet appliqué au mix final.
+				 * @param effect Effet à ajouter (l'appelant le garde et le détruit).
+				 * @return true si ajouté, false si la chaîne du maître est pleine (AUDIO_MAX_MASTER_EFFECTS).
+				 * @note Le limiteur automatique créé par Initialize occupe déjà une place.
+				 */
 				bool AddMasterEffect(IAudioEffect *effect);
+				/**
+				 * @brief Retire un effet de la chaîne du maître.
+				 * @param effect Effet à retirer ; l'appel attend la fin du bloc audio en cours, l'appelant peut
+				 *               donc détruire l'effet dès le retour.
+				 */
 				void RemoveMasterEffect(IAudioEffect *effect);
+				/**
+				 * @brief Vide la chaîne du maître, limiteur automatique compris ; attend la fin du bloc audio en cours.
+				 */
 				void ClearMasterEffects();
 
 				// ── Audio Buses hierarchiques (Master -> SFX/Music/Voice/UI) ─
@@ -1260,7 +1666,7 @@ namespace nkentseu {
 				NkAudioBus *GetMasterBus();
 
 				/**
-				 * @brief Cherche un bus par nom (recursif depuis Master).
+				 * @brief Cherche un bus par nom, parmi tous les bus du moteur.
 				 *
 				 * Noms standards crees au Initialize : "Master", "SFX", "Music",
 				 * "Voice", "UI".
@@ -1276,7 +1682,7 @@ namespace nkentseu {
 				 *
 				 * @param name   Nom du nouveau bus
 				 * @param parent Bus parent (nullptr = Master)
-				 * @return Bus cree (ou existant).
+				 * @return Bus cree (ou existant) ; nullptr si name est nul ou si les 32 bus sont déjà pris.
 				 */
 				NkAudioBus *GetOrCreateBus(const char *name, NkAudioBus *parent = nullptr);
 
@@ -1306,21 +1712,49 @@ namespace nkentseu {
 
 				// ── Contrôles globaux ────────────────────────────────────────
 
+				/**
+				 * @brief Règle le volume général, appliqué au mix final.
+				 * @param volume Gain linéaire, borné à [0, 4].
+				 */
 				void SetMasterVolume(float32 volume);
+				/**
+				 * @brief Volume général courant.
+				 * @return Le gain linéaire, entre 0 et 4.
+				 */
 				float32 GetMasterVolume() const;
 
+				/**
+				 * @brief Arrête net toutes les voix (sans fondu).
+				 */
 				void StopAll();
+				/**
+				 * @brief Met en pause toutes les voix qui jouent.
+				 */
 				void PauseAll();
+				/**
+				 * @brief Reprend toutes les voix en pause, y compris celles que l'application avait mises en pause elle-même.
+				 */
 				void ResumeAll();
 
-				/// (06/12/2026, mobile-suite-1) SUSPEND LA SORTIE : le flux du peripherique (AAudio, OpenSL ES, WASAPI...)
-				/// s'arrete ; les voix gardent leur etat et leur position, ResumeOutput les fait repartir ou elles
-				/// etaient. Pour un jeu passe en arriere-plan, un telephone en veille, un appel (Rodolf : « quand je mets le
-				/// telephone en veille j'entends toujours le son »). Un volume nul ou PauseAll laissaient le flux tourner
-				/// (le systeme le voit actif, la batterie aussi), et ResumeAll relance aussi les voix que l'application
-				/// avait mises en pause elle-meme. Sans effet si le moteur n'est pas demarre ; idempotent.
+				/**
+				 * @brief Suspend le flux de sortie du périphérique, sans toucher aux voix.
+				 * @note (06/12/2026, mobile-suite-1) SUSPEND LA SORTIE : le flux du peripherique (AAudio, OpenSL ES, WASAPI...)
+				 * s'arrete ; les voix gardent leur etat et leur position, ResumeOutput les fait repartir ou elles
+				 * etaient. Pour un jeu passe en arriere-plan, un telephone en veille, un appel (Rodolf : « quand je mets le
+				 * telephone en veille j'entends toujours le son »). Un volume nul ou PauseAll laissaient le flux tourner
+				 * (le systeme le voit actif, la batterie aussi), et ResumeAll relance aussi les voix que l'application
+				 * avait mises en pause elle-meme. Sans effet si le moteur n'est pas demarre ; idempotent.
+				 */
 				void SuspendOutput();
+				/**
+				 * @brief Relance le flux de sortie suspendu par SuspendOutput ; les voix repartent où elles étaient.
+				 * @note Sans effet si le moteur n'est pas initialisé ou si la sortie n'est pas suspendue.
+				 */
 				void ResumeOutput();
+				/**
+				 * @brief Indique si la sortie est suspendue par SuspendOutput.
+				 * @return true entre SuspendOutput et ResumeOutput (Shutdown remet à false).
+				 */
 				bool IsOutputSuspended() const;
 
 				/**
@@ -1340,13 +1774,45 @@ namespace nkentseu {
 
 				// ── Informations ─────────────────────────────────────────────
 
+				/**
+				 * @brief Type de dorsal demandé dans la configuration.
+				 * @return La valeur de config.backend passée à Initialize (AUTO reste AUTO ; GetBackendName dit le choix réel).
+				 */
 				AudioBackendType GetBackendType() const;
+				/**
+				 * @brief Nom du dorsal réellement ouvert.
+				 * @return Le nom donné par le dorsal (par exemple "WASAPI"), ou "None" sans dorsal.
+				 */
 				const char *GetBackendName() const;
+				/**
+				 * @brief Taux d'échantillonnage du mix.
+				 * @return Le taux en Hz ; après Initialize, celui que le périphérique a réellement négocié.
+				 */
 				int32 GetSampleRate() const;
+				/**
+				 * @brief Nombre de canaux du mix.
+				 * @return Le nombre de canaux ; après Initialize, celui que le périphérique a réellement négocié.
+				 */
 				int32 GetChannels() const;
+				/**
+				 * @brief Taille de bloc de la configuration.
+				 * @return La taille demandée dans config.bufferSize, en trames (le dorsal peut en utiliser une autre).
+				 */
 				int32 GetBufferSize() const;
+				/**
+				 * @brief Latence estimée du dorsal.
+				 * @return La latence en millisecondes donnée par le dorsal, 0 sans dorsal.
+				 */
 				float32 GetLatencyMs() const;
+				/**
+				 * @brief Nombre de voix occupées.
+				 * @return Le compteur de voix prises dans le pool (remis à 0 par Shutdown).
+				 */
 				int32 GetActiveVoices() const;
+				/**
+				 * @brief Taille du pool de voix.
+				 * @return config.maxVoices, ramené à AUDIO_MAX_VOICES au plus.
+				 */
 				int32 GetMaxVoices() const;
 
 			private:
@@ -1383,21 +1849,44 @@ namespace nkentseu {
 		 *     return nkentseu::memory::NkGetDefaultAllocator().New<MyHardwareBackend>();
 		 * });
 		 * @endcode
+		 * @ingroup AudioBackends
 		 */
 		class NKENTSEU_AUDIO_API AudioBackendFactory {
 			public:
+				/**
+				 * @brief Fonction qui fabrique un dorsal neuf, alloué par NkGetDefaultAllocator().New.
+				 */
 				using CreatorFunc = NkFunction<IAudioBackend *()>;
 
-				/// Enregistre un backend sous un nom
+				/**
+				 * @brief Enregistre un backend sous un nom
+				 * @param name    Nom d'enregistrement, non nul (63 caractères gardés au plus).
+				 * @param creator Fabrique appelée par Create.
+				 * @note Le registre tient 32 entrées ; au-delà, l'appel est ignoré. Un nom déjà pris ajoute une
+				 *       seconde entrée que Create ne trouvera pas (la première l'emporte).
+				 */
 				static void Register(const char *name, CreatorFunc creator);
 
-				/// Crée un backend par nom (nullptr si non trouvé)
+				/**
+				 * @brief Crée un backend par nom (nullptr si non trouvé)
+				 * @param name Nom exact, sensible à la casse (par exemple "WASAPI", "Null").
+				 * @return Le dorsal neuf, à détruire par NkGetDefaultAllocator().Delete, ou nullptr si le nom est inconnu.
+				 */
 				static IAudioBackend *Create(const char *name);
 
-				/// Crée le backend par défaut selon la plateforme
+				/**
+				 * @brief Crée le backend par défaut selon la plateforme
+				 * @return Le même résultat que CreateByType(AudioBackendType::AUTO).
+				 */
 				static IAudioBackend *CreateDefault();
 
-				/// Crée un backend par type enum
+				/**
+				 * @brief Crée un backend par type enum
+				 * @param type Type voulu ; AUTO choisit WASAPI (Windows), CoreAudio (macOS, iOS), AAudio puis
+				 *             OpenSLES (Android), OHAudio (HarmonyOS), ALSA (Linux), WebAudio (navigateur).
+				 * @return Le dorsal neuf, à détruire par NkGetDefaultAllocator().Delete ; s'il n'est pas enregistré,
+				 *         le dorsal muet "Null" à sa place.
+				 */
 				static IAudioBackend *CreateByType(AudioBackendType type);
 		};
 

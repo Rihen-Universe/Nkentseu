@@ -24,14 +24,23 @@
 namespace nkentseu {
 	namespace audio {
 
+		/**
+		 * @brief Décodeur Opus (fichier .opus, Ogg-Opus) : adapte le décodeur de NKMedia et rend un AudioSample float32
+		 *        entrelacé à 48 kHz.
+		 * @ingroup AudioCodecs
+		 * @note Classe sans état : seulement des fonctions statiques. Limites héritées de NKMedia : mono seulement, mode
+		 *       hybride SILK+CELT refusé.
+		 */
 		class NKENTSEU_AUDIO_API NkOpusCodec {
 			public:
-				/// Decode un buffer .opus (Ogg-Opus) complet en AudioSample.
-				/// @param data       Debut du fichier ("OggS" + flux OpusHead).
-				/// @param size       Taille du buffer en octets.
-				/// @param allocator  Allocateur pour le buffer de sortie
-				///                   (nullptr = allocateur global par defaut).
-				/// @return  AudioSample valide si decode OK, vide sinon.
+				/**
+				 * @brief Decode un buffer .opus (Ogg-Opus) complet en AudioSample.
+				 * @param data       Debut du fichier ("OggS" + flux OpusHead).
+				 * @param size       Taille du buffer en octets.
+				 * @param allocator  Allocateur pour le buffer de sortie
+				 *                   (nullptr = allocateur global par defaut).
+				 * @return  AudioSample valide si decode OK, vide sinon.
+				 */
 				static AudioSample Decode(const uint8 *data, usize size,
 										  memory::NkAllocator *allocator = nullptr) noexcept;
 		};

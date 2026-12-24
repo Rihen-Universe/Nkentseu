@@ -33,6 +33,7 @@ namespace nkentseu {
 		 * DelayEffect* delay = new DelayEffect(0.25f, 0.4f, 0.5f, 48000);
 		 * engine.AddEffect(handle, delay);
 		 * @endcode
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API DelayEffect : public IAudioEffect {
 			public:
@@ -56,7 +57,16 @@ namespace nkentseu {
 					return AudioEffectType::DELAY;
 				}
 
+				/**
+				 * @brief Change le temps de délai ; la ligne de délai est réallouée à la nouvelle taille.
+				 * @param delaySeconds Nouveau délai, en secondes.
+				 * @note Alloue : à appeler hors du fil audio.
+				 */
 				void SetDelayTime(float32 delaySeconds);
+				/**
+				 * @brief Change la part du signal retardé réinjectée dans la ligne de délai.
+				 * @param feedback Réinjection, ramenée entre 0 et 0,99.
+				 */
 				void SetFeedback(float32 feedback);
 
 			private:
@@ -81,9 +91,14 @@ namespace nkentseu {
 		 * Simule l'acoustique d'une salle en parallélisant plusieurs
 		 * lignes de délai avec un réseau de feedback.
 		 * Qualité suffisante pour jeux AAA sans algorithme convolution.
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API ReverbEffect : public IAudioEffect {
 			public:
+				/**
+				 * @brief Réglages de la réverbération : taille de salle, amortissement des aigus, mélange, pré-délai,
+				 *        diffusion.
+				 */
 				struct Params {
 						float32 roomSize = 0.7f;  ///< Taille de la salle [0,1]
 						float32 damping = 0.5f;	  ///< Amortissement HF [0,1]
@@ -107,6 +122,11 @@ namespace nkentseu {
 					return AudioEffectType::REVERB;
 				}
 
+				/**
+				 * @brief Remplace les réglages et reconstruit les lignes de délai internes.
+				 * @param params Nouveaux réglages ; diffusion n'est pas relue (le champ reste sans effet).
+				 * @note Alloue : à appeler hors du fil audio.
+				 */
 				void SetParams(const Params &params);
 
 			private:
@@ -157,9 +177,13 @@ namespace nkentseu {
 		 *
 		 * Réduit la plage dynamique pour un son plus "punchy" et constant.
 		 * Utilisé massivement en production musicale, podcasts, effets.
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API CompressorEffect : public IAudioEffect {
 			public:
+				/**
+				 * @brief Réglages du compresseur : seuil, rapport, attaque, relâche, gain de compensation, genou doux.
+				 */
 				struct Params {
 						float32 threshold = -12.0f; ///< Seuil en dBFS
 						float32 ratio = 4.0f;		///< Ratio de compression (ex: 4:1)
@@ -182,8 +206,16 @@ namespace nkentseu {
 					return AudioEffectType::COMPRESSOR;
 				}
 
+				/**
+				 * @brief Remplace les réglages et recalcule les coefficients d'attaque et de relâche.
+				 * @param params Nouveaux réglages.
+				 */
 				void SetParams(const Params &params);
 
+				/**
+				 * @brief Réduction de gain appliquée au dernier échantillon traité (pour un vumètre).
+				 * @return La réduction en dB, positive ou nulle (0 sous le seuil).
+				 */
 				float32 GetCurrentGainReduction() const {
 					return mGainReductionDb;
 				}
@@ -220,12 +252,18 @@ namespace nkentseu {
 		 * @usage
 		 * @code
 		 * auto* limiter = new LimiterEffect();          // threshold -0.5 dB par defaut
-		 * engine.GetMasterBus()->AddEffect(limiter);
-		 * // Maintenant tout l'audio est garanti sans clipping.
+		 * engine.AddMasterEffect(limiter);              // appliqué au mix final
 		 * @endcode
+		 * @note AudioEngine::Initialize en pose déjà un sur le mix final quand config.enableMasterLimiter est vrai
+		 *       (valeur par défaut). Ne pas passer par GetMasterBus()->AddEffect : le moteur n'appelle jamais
+		 *       NkAudioBus::ProcessChain, un effet de bus reste donc inaudible.
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API LimiterEffect : public IAudioEffect {
 			public:
+				/**
+				 * @brief Réglages du limiteur : plafond, attaque, relâche.
+				 */
 				struct Params {
 						float32 thresholdDb = -0.5f; ///< Plafond en dBFS (typique -0.5 a -1.0)
 						float32 attackMs = 0.1f;	 ///< Attaque ultra-rapide
@@ -245,13 +283,25 @@ namespace nkentseu {
 					return AudioEffectType::COMPRESSOR;
 				}
 
+				/**
+				 * @brief Remplace les réglages et recalcule le plafond linéaire et les coefficients.
+				 * @param params Nouveaux réglages.
+				 */
 				void SetParams(const Params &params) noexcept;
 
+				/**
+				 * @brief Réglages courants du limiteur.
+				 * @return Une référence en lecture seule, valable tant que le limiteur existe.
+				 */
 				const Params &GetParams() const noexcept {
 					return mParams;
 				}
 
-				/// Reduction de gain courante en dB (info debug / VU meter).
+				/**
+				 * @brief Reduction de gain courante en dB (info debug / VU meter).
+				 * @return La réduction en dB, NÉGATIVE ou nulle (20·log10 du gain appliqué ; 0 sous le plafond),
+				 *         à l'inverse du signe de CompressorEffect::GetCurrentGainReduction().
+				 */
 				float32 GetCurrentGainReductionDb() const noexcept {
 					return mGainReductionDb;
 				}
@@ -279,9 +329,14 @@ namespace nkentseu {
 		 * Base de tout égaliseur paramétrique professionnel.
 		 *
 		 * @note Stable numériquement grâce à la forme transposée.
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API BiquadFilter : public IAudioEffect {
 			public:
+				/**
+				 * @brief Forme du filtre biquad : passe-bas, passe-haut, passe-bande, coupe-bande, cloche, étagères basse et
+				 *        haute, passe-tout.
+				 */
 				enum class FilterType {
 					LOW_PASS,
 					HIGH_PASS,
@@ -308,9 +363,26 @@ namespace nkentseu {
 				void OnSampleRateChanged(int32 sampleRate) override;
 				AudioEffectType GetType() const override;
 
+				/**
+				 * @brief Change la fréquence de coupure (ou centrale) et recalcule les coefficients.
+				 * @param cutoffHz Fréquence en Hz.
+				 */
 				void SetCutoff(float32 cutoffHz);
+				/**
+				 * @brief Change le facteur de qualité (largeur de bande) et recalcule les coefficients.
+				 * @param q Facteur de qualité, sans unité (0,707 : réponse la plus plate).
+				 */
 				void SetQ(float32 q);
+				/**
+				 * @brief Change le gain et recalcule les coefficients ; seuls PEAK_EQ, LOW_SHELF et HIGH_SHELF s'en
+				 *        servent.
+				 * @param gainDb Gain en dB (positif : accentuer, négatif : atténuer).
+				 */
 				void SetGain(float32 gainDb);
+				/**
+				 * @brief Change la forme du filtre et recalcule les coefficients.
+				 * @param type Nouvelle forme.
+				 */
 				void SetType(FilterType type);
 
 			private:
@@ -339,9 +411,13 @@ namespace nkentseu {
 		 *
 		 * Simule un EQ hardware analogique 3 bandes.
 		 * Fréquences fixes : 100 Hz / 1 kHz / 10 kHz.
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API Eq3BandEffect : public IAudioEffect {
 			public:
+				/**
+				 * @brief Réglages de l'égaliseur : gain et fréquence de chaque bande, largeur de la bande médium.
+				 */
 				struct Params {
 						float32 lowGainDb = 0.0f;	 ///< Gain grave (dB)
 						float32 midGainDb = 0.0f;	 ///< Gain médium (dB)
@@ -365,6 +441,10 @@ namespace nkentseu {
 					return AudioEffectType::EQ_3BAND;
 				}
 
+				/**
+				 * @brief Reporte les réglages sur les trois filtres internes (étagère basse, cloche médium, étagère haute).
+				 * @param params Nouveaux réglages.
+				 */
 				void SetParams(const Params &params);
 
 			private:
@@ -384,9 +464,13 @@ namespace nkentseu {
 		 * - Soft (tube) : tanh
 		 * - Hard (transistor) : clamp brutal
 		 * - Fuzz : clipping asymétrique
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API DistortionEffect : public IAudioEffect {
 			public:
+				/**
+				 * @brief Courbe de saturation : douce (tanh), dure (écrêtage), fuzz (asymétrique), overdrive (cubique).
+				 */
 				enum class DistortionType { SOFT, HARD, FUZZ, OVERDRIVE };
 
 				DistortionEffect(DistortionType type = DistortionType::SOFT, float32 drive = 5.0f,
@@ -404,7 +488,15 @@ namespace nkentseu {
 					return AudioEffectType::DISTORTION;
 				}
 
+				/**
+				 * @brief Change le gain d'entrée appliqué avant la courbe de saturation.
+				 * @param drive Gain linéaire d'entrée (plus il est grand, plus le son sature).
+				 */
 				void SetDrive(float32 drive);
+				/**
+				 * @brief Change le gain de sortie appliqué après la courbe de saturation.
+				 * @param output Gain linéaire de sortie.
+				 */
 				void SetOutput(float32 output);
 
 			private:
@@ -424,6 +516,7 @@ namespace nkentseu {
 		 *
 		 * Crée l'illusion de plusieurs instruments légèrement désaccordés.
 		 * Classique en synthèse polyphonique et cordes.
+		 * @ingroup AudioEffects
 		 */
 		class NKENTSEU_AUDIO_API ChorusEffect : public IAudioEffect {
 			public:

@@ -1,5 +1,13 @@
 #pragma once
 
+/**
+ * @file NkWebAudioJs.h
+ * @brief Le JavaScript du dorsal audio Web (Emscripten) : l'AudioContext, le ScriptProcessor et la relance du
+ *        contexte au premier geste de l'utilisateur.
+ * @ingroup AudioBackends
+ * @note Inclus une seule fois, par NkAudioBackends.cpp (et par le banc tools/webaudio/test_webaudio.cpp).
+ */
+
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkWebAudioJs.h
@@ -31,6 +39,17 @@
 
 // Cree ou reutilise l'AudioContext global (Chrome en limite le nombre) + le ScriptProcessor, et cable le callback C.
 // unlock : 1 en production ; 0 seulement pour la contre-epreuve du banc.
+/**
+ * @brief Crée ou réutilise l'AudioContext de la page, branche un ScriptProcessor qui appelle
+ *        _NkWebAudioFillBuffer à chaque bloc, et attend le premier geste si le navigateur bloque le son.
+ * @param sampleRate Taux demandé au contexte, en Hz (pris seulement à sa création).
+ * @param channels   Nombre de canaux de sortie.
+ * @param bufferSize Taille de bloc souhaitée, en trames ; ramenée entre 256 et 16384 puis à la puissance de 2
+ *                   supérieure.
+ * @param unlock     1 : écouter les gestes (clic, touche, toucher) pour relancer le contexte ; 0 : seulement pour
+ *                   la contre-épreuve du banc.
+ * @return Le taux réel du contexte en Hz, ou 0 si le navigateur n'a pas d'AudioContext.
+ */
 EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int unlock), {
 	if (!window.NkAudioCtx) {
 		var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -96,6 +115,10 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 	return ctx.sampleRate; // le taux reel
 });
 
+/**
+ * @brief Débranche le ScriptProcessor et libère le tampon alloué côté C ; le contexte reste, pour être réutilisé.
+ * @return Rien.
+ */
 EM_JS(void, NkWebAudio_JSShutdown, (), {
 	if (window.NkAudioNode) {
 		window.NkAudioNode.disconnect();
@@ -108,12 +131,20 @@ EM_JS(void, NkWebAudio_JSShutdown, (), {
 	}
 });
 
+/**
+ * @brief Relance le contexte s'il est suspendu (sans effet s'il tourne déjà ou n'existe pas).
+ * @return Rien.
+ */
 EM_JS(void, NkWebAudio_JSResume, (), {
 	if (window.NkAudioCtx && window.NkAudioCtx.state === 'suspended') {
 		window.NkAudioCtx.resume();
 	}
 });
 
+/**
+ * @brief Suspend le contexte s'il tourne (sans effet sinon).
+ * @return Rien.
+ */
 EM_JS(void, NkWebAudio_JSSuspend, (), {
 	if (window.NkAudioCtx && window.NkAudioCtx.state === 'running') {
 		window.NkAudioCtx.suspend();

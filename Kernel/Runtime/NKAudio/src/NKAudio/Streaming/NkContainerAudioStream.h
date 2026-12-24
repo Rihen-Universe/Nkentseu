@@ -47,15 +47,26 @@
 namespace nkentseu {
 	namespace audio {
 
+		/**
+		 * @brief Flux audio lu dans un conteneur vidéo (MP4, MOV, WebM) : la piste audio est décodée paquet par paquet,
+		 *        à la demande, sans jamais tenir tout le son décodé en mémoire.
+		 * @ingroup AudioStreaming
+		 * @note Codecs pris en charge : AAC-LC, PCM non compressé, Opus mono ou stéréo dans WebM. Un autre codec fait
+		 *       échouer Open() proprement.
+		 */
 		class NKENTSEU_AUDIO_API ContainerAudioStream : public IAudioStream {
 			public:
 				ContainerAudioStream() = default;
 				~ContainerAudioStream() override = default;
 
-				/// Ouvre `path` (MP4/MOV/WebM...), demuxe la piste audio et prepare le
-				/// decodeur. Renvoie false si conteneur non supporte, pas de piste audio,
-				/// ou codec non gere (AAC/PCM/Opus seulement — echec propre : le caller
-				/// peut retomber sur autre chose, ex. RAM complete pour du MP3 embarque).
+				/**
+				 * @brief Ouvre `path` (MP4/MOV/WebM...), demuxe la piste audio et prepare le
+				 * decodeur. Renvoie false si conteneur non supporte, pas de piste audio,
+				 * ou codec non gere (AAC/PCM/Opus seulement — echec propre : le caller
+				 * peut retomber sur autre chose, ex. RAM complete pour du MP3 embarque).
+				 * @param path Chemin du fichier conteneur (chaîne C terminée par zéro).
+				 * @return true si la piste audio est prête à être lue, false sinon.
+				 */
 				bool Open(const char *path) noexcept;
 
 				int32 ReadFrames(float32 *outBuf, int32 maxFrames) noexcept override;

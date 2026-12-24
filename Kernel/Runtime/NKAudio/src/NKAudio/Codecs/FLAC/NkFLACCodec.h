@@ -32,15 +32,22 @@
 namespace nkentseu {
 	namespace audio {
 
+		/**
+		 * @brief Décodeur FLAC sans dépendance : un fichier FLAC entier en mémoire devient un AudioSample float32 entrelacé.
+		 * @ingroup AudioCodecs
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par AudioLoader pour AudioFormat::FLAC.
+		 */
 		class NKENTSEU_AUDIO_API NkFLACCodec {
 			public:
-				/// Decode un buffer FLAC complet en AudioSample (float32 interleaved).
-				/// @param data       Pointeur vers le debut du fichier FLAC (magic "fLaC").
-				/// @param size       Taille du buffer en octets.
-				/// @param allocator  Allocateur a utiliser pour le buffer sortie
-				///                   (nullptr = allocateur global par defaut).
-				/// @return  AudioSample valide si decode OK, AudioSample vide sinon.
-				///          Le caller libere via AudioLoader::Free() ou sample.Free().
+				/**
+				 * @brief Decode un buffer FLAC complet en AudioSample (float32 interleaved).
+				 * @param data       Pointeur vers le debut du fichier FLAC (magic "fLaC").
+				 * @param size       Taille du buffer en octets.
+				 * @param allocator  Allocateur a utiliser pour le buffer sortie
+				 *                   (nullptr = allocateur global par defaut).
+				 * @return  AudioSample valide si decode OK, AudioSample vide sinon.
+				 *          Le caller libere via AudioLoader::Free() ou sample.Free().
+				 */
 				static AudioSample Decode(const uint8 *data, usize size,
 										  memory::NkAllocator *allocator = nullptr) noexcept;
 		};

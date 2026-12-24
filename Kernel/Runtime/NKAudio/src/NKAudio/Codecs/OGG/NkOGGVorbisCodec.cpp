@@ -37,6 +37,9 @@
 #include <climits> // UINT_MAX (non transitivement inclus par OHOS clang)
 #include "NKLogger/NkLog.h"
 #include <cstring>
+// exp, log, pow, cos, sin, ldexp : déjà fournis par pch/pch.h du module ; l'inclusion explicite
+// rend le fichier lisible seul (outils d'analyse, construction sans en-tête précompilé).
+#include <cmath>
 
 // Remappe `assert` du code Vorbis vers NKENTSEU_ASSERT (assert Nkentseu unifie).
 #define assert(cond) NKENTSEU_ASSERT(cond)

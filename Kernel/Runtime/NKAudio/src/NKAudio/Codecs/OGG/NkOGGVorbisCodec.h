@@ -34,6 +34,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Configuration de l'encodeur OGG Vorbis.
+		 * @ingroup AudioCodecs
 		 */
 		struct NKENTSEU_AUDIO_API NkOGGVorbisEncoderConfig {
 				float32 quality = 0.4f;	   ///< Qualite [-0.1, 1.0]. 0.4 ~ 128 kbps stereo.
@@ -42,13 +43,21 @@ namespace nkentseu {
 				int32 bitrateMax = -1;
 		};
 
+		/**
+		 * @brief Décodeur Ogg Vorbis sans dépendance : un fichier .ogg entier en mémoire devient un AudioSample float32
+		 *        entrelacé.
+		 * @ingroup AudioCodecs
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par AudioLoader pour AudioFormat::OGG.
+		 */
 		class NKENTSEU_AUDIO_API NkOGGVorbisCodec {
 			public:
-				/// Decode un buffer OGG Vorbis complet en AudioSample.
-				/// @param data       Pointeur vers le debut du fichier OGG ("OggS" magic).
-				/// @param size       Taille du buffer en octets.
-				/// @param allocator  Allocateur a utiliser pour le buffer sortie.
-				/// @return  AudioSample valide si decode OK, vide sinon.
+				/**
+				 * @brief Decode un buffer OGG Vorbis complet en AudioSample.
+				 * @param data       Pointeur vers le debut du fichier OGG ("OggS" magic).
+				 * @param size       Taille du buffer en octets.
+				 * @param allocator  Allocateur a utiliser pour le buffer sortie.
+				 * @return  AudioSample valide si decode OK, vide sinon.
+				 */
 				static AudioSample Decode(const uint8 *data, usize size,
 										  memory::NkAllocator *allocator = nullptr) noexcept;
 
