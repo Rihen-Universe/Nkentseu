@@ -1,6 +1,7 @@
 #pragma once
 /**
  * @file NkIGlyphSource.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contrat qui donne les contours d'un glyphe sans savoir quelle bibliothèque de polices le fournit
  *        (NkIGlyphSource, NkIGlyphSink).
  * @ingroup CoreModule

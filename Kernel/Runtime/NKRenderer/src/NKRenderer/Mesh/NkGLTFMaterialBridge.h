@@ -12,7 +12,7 @@
 // Zero-STL : conteneurs NKContainers, allocation via NkMaterialSystem.
 // N'altere PAS NkMaterialSystem (API publique uniquement).
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKRenderer/Core/NkRendererTypes.h"

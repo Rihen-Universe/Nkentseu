@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp
 // -----------------------------------------------------------------------------

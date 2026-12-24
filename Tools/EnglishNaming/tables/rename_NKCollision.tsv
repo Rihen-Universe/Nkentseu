@@ -52,3 +52,6 @@ NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::bornei	clampIndex	K
 NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::bornes	pieceBounds	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h
 NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::nb	pieceCount	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h
 NKCollision	local	nkentseu::collision::NkDbvh::RemoveLeaf()::grand	grandParent	Kernel/Runtime/NKCollision/src/NKCollision/NkDbvh.h
+NKCollision	function	nkentseu::collision::NkBoxBox3DGardeSAT	NkBoxBox3DSATGuard		venu de main (23/12) : levier de la garde des 15 axes
+NKCollision	function	nkentseu::collision::NkBoxBox3DSepares	NkBoxBox3DSeparated		venu de main (23/12) : test exact des 15 axes
+NKCollision	local	nkentseu::collision::NkBoxBox3DGardeSAT()::actif	enabled	Kernel/Runtime/NKCollision/src/NKCollision/NkColClip.h	venu de main (23/12)

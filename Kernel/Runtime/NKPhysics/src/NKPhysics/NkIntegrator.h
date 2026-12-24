@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkIntegrator.h — Intégration semi-implicite (Euler symplectique). [SCAFFOLD]

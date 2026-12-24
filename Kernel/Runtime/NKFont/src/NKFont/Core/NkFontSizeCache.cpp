@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontSizeCache.cpp
 // DESCRIPTION: Implémentation du cache de tailles de fontes.
@@ -42,6 +43,7 @@ namespace nkentseu {
 			for (nkft_int32 i = 0; i < preloadCount && i < MAX_CACHED_SIZES; ++i) {
 				GetFont(preloadSizes[i], 0);
 			}
+
 			BuildAtlasIfNeeded();
 		}
 	}
@@ -58,6 +60,7 @@ namespace nkentseu {
 				return true;
 			}
 		}
+
 		return false;
 	}
 
@@ -80,7 +83,9 @@ namespace nkentseu {
 		for (nkft_int32 i = oldest; i < mCount - 1; ++i) {
 			mEntries[i] = mEntries[i + 1];
 		}
+
 		mEntries[--mCount] = NkFontSizeEntry{};
+
 		// Note : le rebuild complet sera nécessaire car on ne peut pas
 		// retirer un font de l'atlas sans tout reconstruire.
 		mNeedsRebuild = true;
@@ -120,6 +125,7 @@ namespace nkentseu {
 			cfg.oversampleV = 1;
 			cfg.sizePixels = sizePx;
 		}
+
 		cfg.glyphRanges = NkFontAtlas::GetGlyphRangesDefault();
 
 		// Ajoute à l'atlas (ne déclenche pas le rebuild, juste enregistre)

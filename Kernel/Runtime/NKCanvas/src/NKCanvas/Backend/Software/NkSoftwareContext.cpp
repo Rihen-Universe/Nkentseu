@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkSoftwareContext.cpp â€” Production Ready
 // Patch OnResize : mCachedSurface stocke la NkSurfaceDesc pour rÃ©initialiser
 // le presenter natif aprÃ¨s resize.

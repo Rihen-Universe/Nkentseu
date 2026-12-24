@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacBitReader.cpp — self-test du lecteur de bits MSB-first.
 // =============================================================================

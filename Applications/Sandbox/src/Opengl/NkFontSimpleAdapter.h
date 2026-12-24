@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file    NkFontSimpleAdapter.h
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief   Adaptation simplifiée du système NKFont basée sur les algorithmes d'ImGui
  *
  * Cet adaptateur expose les glyphes de l'atlas NKFont de manière direct et simple,

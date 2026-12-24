@@ -9,7 +9,7 @@
 //  - Navigation hiérarchique récursive via SetPath/GetPath
 //  - Méta-données stockées sous clé "__meta__" comme objet imbriqué
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

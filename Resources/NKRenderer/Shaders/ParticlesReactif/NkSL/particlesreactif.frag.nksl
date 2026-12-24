@@ -1,0 +1,19 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// particlesreactif.frag.nksl — NKRenderer — le masque « reactif » des particules pour le TAA (24/12/2026,
+// nogee-materiaux-2, lot 6 ; voir particlesreactif.vert.nksl). La couverture de la particule (l'alpha de sa texture
+// fois celui de sa couleur) fois sa reactivite, ecrite en NEGATIF dans l'alpha de la cible du mouvement : le pipeline
+// (NkVFXSystem::RenderReactif) n'ecrit que l'alpha, par MIN ; la cible est effacee a 0. Pourquoi negatif : sur une
+// cible sans alpha (RG16F), la lecture rend 1, et r = clamp(-a, 0, 1) vaut 0 -- le TAA des autres reste au bit.
+@location(0) in vec2 vUV;
+@location(1) in vec4 vColor;
+@location(2) in float vReactif;
+@location(0) out vec4 fragColor;
+@binding(set=0, binding=1) uniform sampler2D tParticle;
+@stage(fragment)
+@entry
+void main() {
+    vec4 t = texture(tParticle, vUV);
+    float a = vColor.a * t.a * vReactif;
+    if (a <= 0.003) discard;
+    fragColor = vec4(0.0, 0.0, 0.0, -a);
+}

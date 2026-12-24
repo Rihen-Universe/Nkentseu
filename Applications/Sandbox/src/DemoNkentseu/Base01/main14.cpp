@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================================
 // Sandbox/src/main14.cpp
 // Metal-only bootstrap + software colorization.

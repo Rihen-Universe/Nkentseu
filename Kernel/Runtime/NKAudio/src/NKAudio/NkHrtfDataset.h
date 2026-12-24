@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkHrtfDataset.h
  * @Brief   HRTF dataset : conteneur des HRIR (Head-Related Impulse Responses)
@@ -42,6 +43,7 @@ namespace nkentseu {
 		 * @brief Une paire de HRIR (gauche + droite) pour une direction donnee.
 		 *
 		 * Pointeurs vers les samples dans le buffer global du dataset.
+		 * @ingroup AudioCore
 		 */
 		struct NKENTSEU_AUDIO_API NkHrirPair {
 				const float32 *leftIR = nullptr;
@@ -55,6 +57,7 @@ namespace nkentseu {
 		 * Charge depuis un fichier .nkhrtf (format compact Nkentseu).
 		 * Permet le lookup d'une paire HRIR pour une direction donnee
 		 * (azimut + elevation), avec interpolation entre voisins.
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API NkHrtfDataset {
 			public:
@@ -130,22 +133,42 @@ namespace nkentseu {
 
 				// ── Acces lecture ────────────────────────────────────────────
 
+				/**
+				 * @brief Dit si des réponses impulsionnelles sont en mémoire (chargées ou synthétisées).
+				 * @return true après un LoadFromFile() ou un CreateSynthetic() réussi, false après Unload().
+				 */
 				bool IsLoaded() const noexcept {
 					return mData != nullptr;
 				}
 
+				/**
+				 * @brief Taux d'échantillonnage des réponses impulsionnelles.
+				 * @return Le taux en Hz ; 0 si rien n'est chargé.
+				 */
 				int32 GetSampleRate() const noexcept {
 					return mSampleRate;
 				}
 
+				/**
+				 * @brief Longueur de chaque réponse impulsionnelle (une oreille).
+				 * @return Le nombre d'échantillons ; 0 si rien n'est chargé.
+				 */
 				int32 GetIrLength() const noexcept {
 					return mIrLength;
 				}
 
+				/**
+				 * @brief Nombre de directions mesurées sur le tour horizontal.
+				 * @return Le nombre d'azimuts (au plus MAX_AZIMUTHS) ; 0 si rien n'est chargé.
+				 */
 				int32 GetAzimuthCount() const noexcept {
 					return mNumAzimuths;
 				}
 
+				/**
+				 * @brief Nombre de hauteurs mesurées, réparties de -40° à 90°.
+				 * @return Le nombre d'élévations (au plus MAX_ELEVATIONS) ; 0 si rien n'est chargé.
+				 */
 				int32 GetElevationCount() const noexcept {
 					return mNumElevations;
 				}

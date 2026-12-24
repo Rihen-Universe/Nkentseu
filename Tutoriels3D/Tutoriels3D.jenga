@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """Tutoriels3D — série d'apprentissage progressive (voir README.md) :
 5 projets, un par étape, du plus simple (fenêtre) au plus complet (meshes custom
 + sélection). Un helper unique déclare chaque étape avec les mêmes dépendances

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCocoaCameraBackend.mm — Implementation AVFoundation macOS
 // =============================================================================

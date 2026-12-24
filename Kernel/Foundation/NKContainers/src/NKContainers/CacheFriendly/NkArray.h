@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers\Containers\CacheFriendly\NkArray.h
 // DESCRIPTION: Tableau de taille fixe - Wrapper zero-cost autour de tableau C
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-09
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

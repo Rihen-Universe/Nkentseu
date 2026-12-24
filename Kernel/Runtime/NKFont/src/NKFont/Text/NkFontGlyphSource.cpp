@@ -17,7 +17,7 @@ namespace nkentseu {
 	namespace {
 
 		/// Comparaison insensible a la casse (les noms de fontes le sont).
-		int32 CmpSansCasse(const char *a, const char *b) noexcept {
+		int32 CmpCaseInsensitive(const char *a, const char *b) noexcept {
 			if (!a || !b)
 				return a == b ? 0 : 1;
 			while (*a && *b) {
@@ -28,6 +28,7 @@ namespace nkentseu {
 				++a;
 				++b;
 			}
+
 			return *a - *b;
 		}
 
@@ -38,80 +39,87 @@ namespace nkentseu {
 			if (mFaces[i].ok)
 				nkfont::NkFreeFontFace(&mFaces[i].info);
 			if (mFaces[i].ttf) {
-				if (mFaces[i].ttfPropre)
+				if (mFaces[i].ownsTtf)
 					memory::NkFree(mFaces[i].ttf);
 				else
 					NkFontEmbedded::FreeDecompressedData(mFaces[i].ttf);
 			}
+
 			mFaces[i].ttf = nullptr;
 			mFaces[i].ok = false;
 		}
+
 		mNbFaces = 0;
 		mActive = -1;
 	}
 
-	bool NkFontGlyphSource::AjouterFonteFichier(const char *famille, int32 poids, const char *chemin) noexcept {
-		if (!famille || !*famille || !chemin || !*chemin || mNbFaces >= kMaxFaces)
+	bool NkFontGlyphSource::AddFontFile(const char *family, int32 weight, const char *path) noexcept {
+		if (!family || !*family || !path || !*path || mNbFaces >= kMaxFaces)
 			return false;
-		std::FILE *f = std::fopen(chemin, "rb");
+		std::FILE *f = std::fopen(path, "rb");
 		if (!f)
 			return false;
 		std::fseek(f, 0, SEEK_END);
-		const long taille = std::ftell(f);
+		const long size = std::ftell(f);
 		std::fseek(f, 0, SEEK_SET);
-		if (taille <= 0) {
+		if (size <= 0) {
 			std::fclose(f);
 			return false;
 		}
-		nkft_uint8 *buf = (nkft_uint8 *)memory::NkAlloc((usize)taille);
+
+		nkft_uint8 *buf = (nkft_uint8 *)memory::NkAlloc((usize)size);
 		if (!buf) {
 			std::fclose(f);
 			return false;
 		}
-		const usize lus = std::fread(buf, 1, (usize)taille, f);
+
+		const usize read = std::fread(buf, 1, (usize)size, f);
 		std::fclose(f);
-		if (lus != (usize)taille) {
+		if (read != (usize)size) {
 			memory::NkFree(buf);
 			return false;
 		}
+
 		Face &fa = mFaces[mNbFaces];
-		std::strncpy(fa.famille, famille, sizeof(fa.famille) - 1);
-		fa.famille[sizeof(fa.famille) - 1] = 0;
-		fa.poids = poids > 0 ? poids : 400;
+		std::strncpy(fa.family, family, sizeof(fa.family) - 1);
+		fa.family[sizeof(fa.family) - 1] = 0;
+		fa.weight = weight > 0 ? weight : 400;
 		fa.ttf = buf;
-		fa.ttfPropre = true;
-		fa.ok = nkfont::NkInitFontFace(&fa.info, buf, (nkft_size)taille, 0);
+		fa.ownsTtf = true;
+		fa.ok = nkfont::NkInitFontFace(&fa.info, buf, (nkft_size)size, 0);
 		if (!fa.ok) {
 			memory::NkFree(buf);
 			fa.ttf = nullptr;
-			logger.Warn("[NkFontGlyphSource] « {0} » n'est pas une fonte lisible.", chemin);
+			logger.Warn("[NkFontGlyphSource] « {0} » n'est pas une fonte lisible.", path);
 			return false;
 		}
+
 		++mNbFaces;
 		return true;
 	}
 
-	int32 NkFontGlyphSource::Ouvrir(const char *famille, int32 poids) noexcept {
-		if (!famille || !*famille)
-			famille = "Inter";
+	int32 NkFontGlyphSource::Open(const char *family, int32 weight) noexcept {
+		if (!family || !*family)
+			family = "Inter";
 
 		// LA COUPE LA PLUS PROCHE de la graisse demandee, parmi celles deja
 		// ouvertes pour cette famille. Prendre la premiere venue rendrait un
 		// Regular a qui demande un Bold alors qu'on a les deux.
-		int32 meilleur = -1, ecartMin = 1 << 20;
+		int32 best = -1, minGap = 1 << 20;
 		for (int32 i = 0; i < mNbFaces; ++i) {
-			if (CmpSansCasse(mFaces[i].famille, famille) != 0 || !mFaces[i].ok)
+			if (CmpCaseInsensitive(mFaces[i].family, family) != 0 || !mFaces[i].ok)
 				continue;
-			const int32 e = (mFaces[i].poids > poids) ? (mFaces[i].poids - poids) : (poids - mFaces[i].poids);
-			if (e < ecartMin) {
-				ecartMin = e;
-				meilleur = i;
+			const int32 e = (mFaces[i].weight > weight) ? (mFaces[i].weight - weight) : (weight - mFaces[i].weight);
+			if (e < minGap) {
+				minGap = e;
+				best = i;
 			}
 		}
-		if (meilleur >= 0)
-			return meilleur;
+
+		if (best >= 0)
+			return best;
 		for (int32 i = 0; i < mNbFaces; ++i)
-			if (CmpSansCasse(mFaces[i].famille, famille) == 0)
+			if (CmpCaseInsensitive(mFaces[i].family, family) == 0)
 				return -1; // deja tentee, et elle a echoue
 		if (mNbFaces >= kMaxFaces)
 			return (mNbFaces > 0 && mFaces[0].ok) ? 0 : -1;
@@ -119,40 +127,44 @@ namespace nkentseu {
 		// La police EMBARQUEE du meme nom, sinon Inter. C'est l'appelant qui dira
 		// le repli : cette fonction rend seulement un indice.
 		int32 nbEmb = 0;
-		const NkEmbeddedFontData *toutes = NkFontEmbedded::GetAll(&nbEmb);
-		NkEmbeddedFontId choisie = NkEmbeddedFontId::Inter;
-		for (int32 i = 0; i < nbEmb && toutes; ++i) {
-			if (toutes[i].name && CmpSansCasse(toutes[i].name, famille) == 0) {
-				choisie = (NkEmbeddedFontId)i;
+		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&nbEmb);
+		NkEmbeddedFontId chosen = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
+		for (int32 i = 0; i < nbEmb && all; ++i) {
+			if (all[i].name && CmpCaseInsensitive(all[i].name, family) == 0) {
+				chosen = (NkEmbeddedFontId)i;
 				break;
 			}
 		}
-		const NkEmbeddedFontData *d = NkFontEmbedded::GetData(choisie);
+
+		const NkEmbeddedFontData *d = NkFontEmbedded::GetData(chosen);
 		Face &f = mFaces[mNbFaces];
-		std::strncpy(f.famille, famille, sizeof(f.famille) - 1);
-		f.famille[sizeof(f.famille) - 1] = 0;
+		std::strncpy(f.family, family, sizeof(f.family) - 1);
+		f.family[sizeof(f.family) - 1] = 0;
 		++mNbFaces;
 		if (!d) {
 			logger.Warn("[NkFontGlyphSource] aucune police embarquee dans ce binaire.");
 			return -1;
 		}
-		nkft_uint32 taille = 0;
-		f.ttf = NkFontEmbedded::DecompressData(*d, &taille);
-		if (!f.ttf || taille == 0) {
+
+		nkft_uint32 size = 0;
+		f.ttf = NkFontEmbedded::DecompressData(*d, &size);
+		if (!f.ttf || size == 0) {
 			logger.Warn("[NkFontGlyphSource] decompression de « {0} » echouee.", d->name);
 			return -1;
 		}
-		f.ok = nkfont::NkInitFontFace(&f.info, f.ttf, (nkft_size)taille, 0);
+
+		f.ok = nkfont::NkInitFontFace(&f.info, f.ttf, (nkft_size)size, 0);
 		if (!f.ok) {
 			logger.Warn("[NkFontGlyphSource] police « {0} » illisible (tables).", d->name);
 			return -1;
 		}
+
 		return mNbFaces - 1;
 	}
 
 	bool NkFontGlyphSource::SelectFace(const char *family, int32 weight) noexcept {
 		mWeight = weight > 0 ? weight : 400;
-		const int32 idx = Ouvrir(family, mWeight);
+		const int32 idx = Open(family, mWeight);
 		mActive = idx;
 		if (idx < 0)
 			return false;
@@ -161,9 +173,9 @@ namespace nkentseu {
 		if (!family || !*family)
 			return true;
 		int32 nbEmb = 0;
-		const NkEmbeddedFontData *toutes = NkFontEmbedded::GetAll(&nbEmb);
-		for (int32 i = 0; i < nbEmb && toutes; ++i)
-			if (toutes[i].name && CmpSansCasse(toutes[i].name, family) == 0)
+		const NkEmbeddedFontData *all = NkFontEmbedded::GetAll(&nbEmb);
+		for (int32 i = 0; i < nbEmb && all; ++i)
+			if (all[i].name && CmpCaseInsensitive(all[i].name, family) == 0)
 				return true;
 		return false; // un repli a ete pris : a l'appelant de le DIRE
 	}
@@ -171,13 +183,14 @@ namespace nkentseu {
 	const char *NkFontGlyphSource::ActiveFamily() const noexcept {
 		if (mActive < 0 || mActive >= mNbFaces)
 			return "";
-		return mFaces[mActive].famille;
+		return mFaces[mActive].family;
 	}
 
 	float32 NkFontGlyphSource::Advance(uint32 codepoint, float32 fontSize) const noexcept {
 		if (mActive < 0 || !mFaces[mActive].ok)
 			return 0.f;
 		const nkfont::NkFontFaceInfo *info = &mFaces[mActive].info;
+
 		// `font-size` EST LE CADRATIN : echelle = taille / unitsPerEm (CSS, SVG).
 		const float32 ech = nkfont::NkScaleForEmToPixels(const_cast<nkfont::NkFontFaceInfo *>(info), fontSize);
 		const NkGlyphId gid = nkfont::NkFindGlyphIndex(info, (NkFontCodepoint)codepoint);
@@ -213,21 +226,22 @@ namespace nkentseu {
 			return false;
 
 		const float32 ech = nkfont::NkScaleForEmToPixels(const_cast<nkfont::NkFontFaceInfo *>(info), fontSize);
+
 		// L'AXE Y EST RETOURNE ICI, une fois : la police monte, l'image descend.
 		// Chaque appelant qui le referait serait un appelant de plus a pouvoir se
 		// tromper de signe.
 		auto X = [&](nkft_int32 v) { return penX + (float32)v * ech; };
 		auto Y = [&](nkft_int32 v) { return baselineY - (float32)v * ech; };
 
-		bool ouvert = false;
+		bool isOpen = false;
 		for (nkft_uint32 i = 0; i < vb.count; ++i) {
 			const nkfont::NkFontVertex &v = vb.verts[i];
 			switch (v.type) {
 				case nkfont::NK_FONT_VERTEX_MOVE:
-					if (ouvert)
+					if (isOpen)
 						sink.GlyphClose();
 					sink.GlyphMoveTo(X(v.x), Y(v.y));
-					ouvert = true;
+					isOpen = true;
 					break;
 				case nkfont::NK_FONT_VERTEX_LINE:
 					sink.GlyphLineTo(X(v.x), Y(v.y));
@@ -242,9 +256,10 @@ namespace nkentseu {
 					break;
 			}
 		}
-		if (ouvert)
+
+		if (isOpen)
 			sink.GlyphClose();
-		return ouvert;
+		return isOpen;
 	}
 
 } // namespace nkentseu

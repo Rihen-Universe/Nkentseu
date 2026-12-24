@@ -2,7 +2,7 @@
 // FICHIER: Ludo/NkLudoEcran.cpp
 // DESCRIPTION: Geometrie d'ecran et dessin. Ne decide rien, ne modifie rien.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Ludo/NkLudoEcran.h"

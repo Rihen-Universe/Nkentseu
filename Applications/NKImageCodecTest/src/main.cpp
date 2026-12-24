@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKImageCodecTest — round-trip des codecs image NKImage, VÉRIFIÉ via ffmpeg.
 //   Génère un motif synthétique (dégradé, damier fin, barres saturées, « texte »),
@@ -72,7 +73,7 @@ int main(int argc, char **argv) {
 	const int W = 512, H = 512;
 
 	// Motif synthétique déterministe (RGB24).
-	NkImage img = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGB24);
+	NkImage img = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 	if (!img.IsValid()) {
 		printf("[ERREUR] Alloc\n");
 		return 1;

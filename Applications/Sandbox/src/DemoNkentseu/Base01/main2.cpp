@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ex01_diagnostic.cpp
 // TEST MINIMAL - FenAtre + events seulement

@@ -6,7 +6,7 @@
 //   Ce fichier est minimal car la plupart des méthodes sont inline
 //   dans le header pour des raisons de performance et de simplicité.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

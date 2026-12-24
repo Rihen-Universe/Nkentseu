@@ -27,7 +27,7 @@
 //  - Int64/UInt64/Float64 : parsing via ToInt64/ToUInt64/ToDouble
 //  - Null/String : texte utilisé tel quel
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

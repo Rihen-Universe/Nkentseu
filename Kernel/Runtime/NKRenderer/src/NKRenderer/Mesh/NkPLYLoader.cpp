@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkPLYLoader.cpp — NKRenderer (Mesh/) — PLY ascii + binary_little_endian.
 // =============================================================================

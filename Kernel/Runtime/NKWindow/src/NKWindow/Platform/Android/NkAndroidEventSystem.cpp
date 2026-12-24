@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkAndroidEventSystem.cpp
 // Android implementation of platform-specific NkEventSystem methods.

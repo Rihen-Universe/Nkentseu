@@ -1,7 +1,7 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkClass.h
 // MODULE   : NKReflection
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -23,6 +23,14 @@
 
 #ifndef NK_REFLECTION_NKCLASS_H
 #define NK_REFLECTION_NKCLASS_H
+
+/**
+ * @file NkClass.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkClass, les métadonnées d'une classe à l'exécution : nom, type associé, classe de base, propriétés,
+ *        méthodes, et fonctions de construction et de destruction.
+ * @ingroup ReflectionModule
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -75,6 +83,7 @@ namespace nkentseu {
 		 *       statiques de capacite fixe (64 elements) pour eviter les
 		 *       allocations dynamiques. Pour des besoins plus importants,
 		 *       envisagez d'utiliser NKContainers/NkArray avec un allocateur.
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkClass {
 			public:
@@ -493,6 +502,7 @@ namespace nkentseu {
 				 * class Player { nk_int32 health; };
 				 * auto playerClass = NkClass::MakeFromClassType<Player>("Player");
 				 * @endcode
+				 * @param name Nom lisible de la classe ; la chaine n'est pas copiee et doit rester valide.
 				 */
 				template <typename T> static NkClass MakeFromClassType(const nk_char *name) {
 					const NkType &typeMeta = NkTypeOf<T>();
@@ -667,7 +677,7 @@ namespace nkentseu {
 
 			reflection::NkClass::RegisterMemberProperty<Player, nk_bool>(
 				playerClass, &Player::isAlive, "isAlive",
-				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_READ_ONLY));
+				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Read_Only));
 
 			// Iteration sur les proprietes enregistrees
 			for (nk_usize i = 0; i < playerClass.GetPropertyCount(); ++i) {

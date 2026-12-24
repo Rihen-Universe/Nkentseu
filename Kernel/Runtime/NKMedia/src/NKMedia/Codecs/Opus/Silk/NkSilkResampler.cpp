@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkResampler.cpp
 // Port fidèle de libopus (resampler.c, resampler_private_IIR_FIR.c,

@@ -23,6 +23,7 @@
 
 /**
  * @file NkSnprintf.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkSnprintf et NkVsnprintf : le comportement exact de snprintf, sans la bibliothèque C.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/texte_formate.cpp

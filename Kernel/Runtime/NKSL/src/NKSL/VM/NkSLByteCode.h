@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSLByteCode.h — ISA du bytecode NkSL (cible NK_BYTECODE)

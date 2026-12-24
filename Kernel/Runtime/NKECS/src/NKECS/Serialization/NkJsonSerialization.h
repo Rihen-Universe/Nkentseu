@@ -30,7 +30,7 @@
 //   archive <-> JSON texte se fait via NKSerialization/JSON (NkJSONWriter /
 //   NkJSONReader) côté appelant.
 //
-//   Auteur : Rihen — 2026-06-24 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — 2026-06-24 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once

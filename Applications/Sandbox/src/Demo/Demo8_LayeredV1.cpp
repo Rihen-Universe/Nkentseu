@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo8_LayeredV1.cpp  — M.1 v1 : Material Layering N=8 layers
 //

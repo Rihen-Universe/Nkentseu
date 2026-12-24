@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================================
 // TEST MINIMAL - fenAtre + events seulement, rien d'autre
 // Objectif : confirmer si OUI ou NON les events remontent dans PollEvent()

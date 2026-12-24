@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUWPWindow.cpp
 // UWP/Xbox implementation of NkWindow without PIMPL.

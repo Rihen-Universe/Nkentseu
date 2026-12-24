@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file    NkUIFontBridge.h
  * @brief   Pont entre les polices de NKUI et NKFont : remplit un atlas et une NkUIFont depuis un fichier, un tampon,

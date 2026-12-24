@@ -65,7 +65,7 @@ namespace nkentseu {
 					NkPrintfOutput("[photo] image ILLISIBLE : %s\n", ch);
 					return false;
 				}
-				out = im.Resize(taille, taille, NkResizeFilter::NK_AREA);
+				out = im.Resize(taille, taille, NkResizeFilter::NK_ResizeFilter_Area);
 				return out.Width() == taille && out.Height() == taille && out.Channels() == 4;
 			}
 

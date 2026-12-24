@@ -5,10 +5,26 @@
 #include "NkOffscreenTarget.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKImage/Core/NkImage.h" // Capture -> NkImage::Save (multi-format)
+#include "NKPlatform/NkEnv.h"	  // (24/12/2026) NK_FUITE_COMMANDES, la contre-epreuve de LibererCommandes
 #include <cstring>
 
 namespace nkentseu {
 	namespace renderer {
+
+		// ── LES TAMPONS DE COMMANDES TRANSITOIRES SONT RENDUS (24/12/2026) ──────────
+		// L'effacement d'une cible neuve (Init) et chaque relecture (ReadbackPixels) creent un tampon de
+		// commandes pour UN envoi. Il n'etait jamais detruit : sous DX11, un contexte differe perdu par cible
+		// creee et par relecture (l'export d'image de NKCraft fait les deux a chaque image). On attend le GPU
+		// (l'envoi peut encore etre en vol sous Vulkan ou DX12), puis on le detruit.
+		// NK_FUITE_COMMANDES=1 : l'ancien chemin (le tampon abandonne), pour la contre-epreuve du banc
+		// Applications/NKCraft/tools/banc_fuite_sortie.py.
+		static void LibererCommandes(NkIDevice *device, NkICommandBuffer *&cmd) {
+			static const bool sAbandonner = env::GetEnvVar("NK_FUITE_COMMANDES") != nullptr;
+			if (!cmd || !device || sAbandonner)
+				return;
+			device->WaitIdle();
+			device->DestroyCommandBuffer(cmd);
+		}
 
 		bool NkOffscreenTarget::Init(NkIDevice *d, NkTextureLibrary *t, const NkOffscreenDesc &desc) {
 			mDevice = d;
@@ -88,6 +104,9 @@ namespace nkentseu {
 						cmd->End();
 						mDevice->Submit(&cmd, 1);
 					}
+					// (24/12/2026) Le tampon de commandes transitoire est RENDU, une fois le GPU passe (il etait
+					// abandonne : un contexte differe perdu par cible creee sous DX11). Voir LibererCommandes.
+					LibererCommandes(mDevice, cmd);
 				}
 			}
 			return true;
@@ -170,6 +189,10 @@ namespace nkentseu {
 			}
 
 			mDevice->WaitIdle();
+			// (24/12/2026) le tampon transitoire est rendu (il etait abandonne a chaque relecture) ; le GPU vient
+			// d'etre attendu ci-dessus, la seconde attente de LibererCommandes ne coute rien.
+			if (cmd)
+				LibererCommandes(mDevice, cmd);
 
 			// Map staging buffer → copier vers dst.
 			// OpenGL : origine framebuffer en BAS-gauche → le readback livre les

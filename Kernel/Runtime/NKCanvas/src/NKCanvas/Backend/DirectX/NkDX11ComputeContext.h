@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkDX11ComputeContext.h — Compute DX11 via ID3D11ComputeShader (CS_5_0)

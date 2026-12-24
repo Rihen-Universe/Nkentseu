@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // NKThreading/pch/pch.h
 // Precompiled header minimal, sans conteneurs STL.

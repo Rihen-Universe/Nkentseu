@@ -1,14 +1,17 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkIndices.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/SILK — ASSEMBLAGE des index de trame (RFC 6716 §4.2.7). Port
-// fidèle de libopus (decode_indices.c complet + decoder_set_fs.c pour la
-// sélection des tables selon Fs). Lit dans l'ordre exact du flux : type de trame
-// → index de gains → index NLSF → facteur d'interp → (si voisé) lag de pitch +
-// contour + gains LTP + échelle → graine. Aller-retour prouvé. Zero-STL.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkSilkIndices.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Tous les indices d'une trame SILK (RFC 6716 § 4.2.7), port fidèle de decode_indices.c et de
+ *        decoder_set_fs.c (choix des tables selon la fréquence).
+ * @ingroup MediaModule
+ * @note Ordre exact du flux : type de trame, gains, NLSF, facteur d'interpolation, puis, si la trame est voisée,
+ *       retard de pitch, contour, gains LTP et échelle, enfin la graine. Aller-retour prouvé.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -36,6 +39,10 @@ namespace nkentseu {
 		extern const uint8 kSilk_uniform8_iCDF[8];
 
 		// Tous les index décodés d'une trame SILK.
+		/**
+		 * @brief Tous les indices décodés d'une trame SILK.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkIndicesData {
 				int32 signalType = 0, quantOffsetType = 0;
 				int8 GainsIndices[4] = {0, 0, 0, 0};
@@ -50,20 +57,37 @@ namespace nkentseu {
 		};
 
 		// État inter-trames pour le codage delta du lag (decode_indices.c).
+		/**
+		 * @brief L'état gardé d'une trame à l'autre pour le codage delta du retard de pitch.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkIndicesState {
 				int32 ec_prevSignalType = 0;
 				int32 ec_prevLagIndex = 0;
 		};
 
 		// Config de trame (tables sélectionnées selon Fs/nb_subfr — decoder_set_fs.c).
+		/**
+		 * @brief La configuration de trame : les tables choisies selon la fréquence et le nombre de sous-trames.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkFrameConfig {
 				int32 Fs_kHz = 16, nb_subfr = 4, LPC_order = 16;
 				const NkSilkNlsfCB *nlsfCB = nullptr;
 				const uint8 *pitch_contour_iCDF = nullptr;
 				const uint8 *pitch_lag_low_bits_iCDF = nullptr;
+				/**
+				 * @brief Choisit l'ordre LPC, le dictionnaire NLSF et les tables de pitch (decoder_set_fs.c).
+				 * @param fs_kHz La fréquence interne en kHz (8, 12 ou 16).
+				 * @param nbSubfr Le nombre de sous-trames (2 ou 4).
+				 */
 				void Set(int32 fs_kHz, int32 nbSubfr);
 		};
 
+		/**
+		 * @brief La lecture de tous les indices d'une trame SILK, dans l'ordre du flux.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkIndices {
 				static constexpr int32 kCodeIndependently = 0;
 				// Side stéréo après une période mid-only : gains absolus mais LTP_scaleIndex
@@ -73,9 +97,23 @@ namespace nkentseu {
 				static constexpr int32 kCodeConditionally = 2;
 				static constexpr int32 kTypeVoiced = 2;
 
+				/**
+				 * @brief Lit tous les indices d'une trame.
+				 * @param dec Le décodeur à plage.
+				 * @param ix Reçoit les indices.
+				 * @param st L'état entre trames, lu puis mis à jour.
+				 * @param cfg La configuration de trame.
+				 * @param vadFlag Le drapeau d'activité vocale.
+				 * @param condCoding Le mode de codage (kCodeIndependently, kCodeIndependentlyNoLtpScaling ou
+				 *        kCodeConditionally).
+				 */
 				static void DecodeIndices(NkOpusRangeDecoder &dec, NkSilkIndicesData &ix, NkSilkIndicesState &st,
 										  const NkSilkFrameConfig &cfg, int32 vadFlag, int32 condCoding);
 
+				/**
+				 * @brief Encode des indices dans l'ordre du flux, les relit et vérifie l'identité.
+				 * @return true si l'aller-retour est exact.
+				 */
 				static bool SelfTest();
 		};
 

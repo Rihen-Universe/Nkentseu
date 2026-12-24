@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 # genspv.py — Compile nkrenderer2d.vert/.frag → SPIR-V → NkRenderer2DVkSpv.inl
 #

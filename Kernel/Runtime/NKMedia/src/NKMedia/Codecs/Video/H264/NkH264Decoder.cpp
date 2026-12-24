@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Decoder.cpp — brique 1 (NAL split + SPS).
 // =============================================================================
@@ -183,7 +184,7 @@ namespace nkentseu {
 		}
 
 		// (10/12/2026, unkeny-film-2) Voir la déclaration : 0 en service, posé par un banc seulement.
-		int32 NkH264Decoder::sMutationBanc = 0;
+		int32 NkH264Decoder::sBenchMutation = 0;
 
 		bool NkH264Decoder::ParseSps(const uint8 *nal, usize size, NkH264Sps &out) {
 			out = NkH264Sps{};

@@ -17,13 +17,14 @@
 //  - Utilise NKCore/Assert/NkAssert.h pour assertions de débogage
 //  - Compatible avec <intrin.h> sur MSVC, built-ins sur GCC/Clang
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkBits.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La manipulation de bits : macros de bit, comptages, rotations et changement d'ordre des octets.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/bits.cpp

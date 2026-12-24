@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Tutoriels3D / Étape 3 — UNE VRAIE SCÈNE 3D
 //

@@ -2,7 +2,7 @@
 // @File    NkMeshDecimate.cpp
 // @Brief   Decimation QEM par contraction d'aretes. Voir l'en-tete pour le
 //          POURQUOI ; ici le COMMENT.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSTLLoader.cpp — NKRenderer (Mesh/) — STL binaire + ASCII, zero-STL.
 // =============================================================================

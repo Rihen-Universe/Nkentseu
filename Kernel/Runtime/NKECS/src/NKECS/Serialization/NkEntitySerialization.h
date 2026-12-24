@@ -39,7 +39,7 @@
 //
 //   Zero-STL : NkArchive / NkString / NKMemory uniquement.
 //
-//   Auteur : Rihen — 2026-06-25 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — 2026-06-25 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
@@ -412,7 +412,7 @@ namespace nkentseu {
 				}
 
 				NKECS_INLINE uint32 TableauEntites(const ::nkentseu::reflection::NkType &t) noexcept {
-					if (t.GetCategory() != ::nkentseu::reflection::NkTypeCategory::NK_ARRAY ||
+					if (t.GetCategory() != ::nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Array ||
 						t.GetSize() % sizeof(NkEntityId) != 0u) {
 						return 0u;
 					}
@@ -421,7 +421,7 @@ namespace nkentseu {
 
 				// Le sous-type réfléchi d'une propriété (nullptr : pas une structure à descendre).
 				NKECS_INLINE const ::nkentseu::reflection::NkClass *SousClasse(const ::nkentseu::reflection::NkType &t) noexcept {
-					return t.GetCategory() == ::nkentseu::reflection::NkTypeCategory::NK_CLASS ? t.GetClass() : nullptr;
+					return t.GetCategory() == ::nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Class ? t.GetClass() : nullptr;
 				}
 
 				// Vrai si la classe (ses bases et ses sous-structures comprises) a au moins une référence d'entité.

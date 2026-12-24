@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkMicRecord — outil d'enregistrement micro -> WAV (test reel de NkAudioCapture).
 
 Console pure (AUCUN device GPU) : ouvre le micro par defaut (backend WASAPI sous

@@ -1,17 +1,19 @@
 // =============================================================================
-// NKMedia/Codecs/Video/H264/NkH264Decoder.h
-// -----------------------------------------------------------------------------
-// DÉCODEUR H.264 (AVC) — BRIQUE 1 : découpage NAL (Annex-B) + parsing SPS/PPS.
-// Le pendant de NkH264Encoder. Un décodeur H.264 baseline complet est un GROS
-// chantier (slice header, CAVLC, prédictions intra 4x4/16x16 + inter/MC, IDCT,
-// déblocage, gestion des références) réparti sur plusieurs sessions. Cette 1re
-// brique lit déjà la STRUCTURE du bitstream : elle isole les unités NAL, retire
-// l'anti-émulation (00 00 03), et décode le SPS (profil, niveau, dimensions) via
-// Exp-Golomb — la fondation indispensable de tout décodeur. Zero-STL, nkentseu::media.
-//
-// ÉTAT : parsing SPS ✅ (dimensions/profil). Décodage des IMAGES = à venir.
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkH264Decoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le décodeur H.264 (AVC), le pendant de NkH264Encoder : découpage NAL Annex-B, SPS, PPS, en-têtes de
+ *        slice et décodage des images I, P et B en YUV 4:2:0.
+ * @ingroup MediaModule
+ * @note Le décodage des images vit dans NkH264IntraDecoder.cpp : CAVLC et CABAC, prédictions intra et inter,
+ *       références multiples, B en CABAC seulement, déblocage, ordre d'affichage par POC.
+ *       Périmé au 24/12/2026 : l'ancien en-tête parlait d'une « brique 1 » (NAL, SPS, PPS) et d'un « décodage
+ *       des images à venir ».
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -21,6 +23,10 @@ namespace nkentseu {
 	namespace media {
 
 		// Une unité NAL isolée (pointe dans le buffer source ; ne copie pas).
+		/**
+		 * @brief Une unité NAL repérée dans le tampon source, sans copie.
+		 * @ingroup MediaModule
+		 */
 		struct NkH264Nal {
 				usize offset = 0; // position de l'octet d'en-tête NAL dans le buffer
 				usize size = 0;	  // taille (en-tête + RBSP, hors start code)
@@ -31,6 +37,10 @@ namespace nkentseu {
 		// Listes de quantification (profil High, scaling matrices §7.3.2.1.1). 8 listes en 4:2:0 :
 		// 4x4 [0]=IntraY [1]=IntraCb [2]=IntraCr [3]=InterY [4]=InterCb [5]=InterCr ;
 		// 8x8 [0]=IntraY [1]=InterY. Stockées en ordre RASTER (le zigzag est appliqué au parsing).
+		/**
+		 * @brief Les matrices de quantification du profil High (§ 7.3.2.1.1), en ordre raster.
+		 * @ingroup MediaModule
+		 */
 		struct NkH264ScalingLists {
 				bool present = false;		 // scaling_matrix_present_flag (SPS ou PPS)
 				nk_uint8 listPresent[8] = {0}; // scaling_list_present_flag par liste (pour le fallback B)
@@ -39,6 +49,10 @@ namespace nkentseu {
 		};
 
 		// Infos extraites d'un SPS.
+		/**
+		 * @brief Les champs lus dans un SPS.
+		 * @ingroup MediaModule
+		 */
 		struct NkH264Sps {
 				bool valid = false;
 				int32 profileIdc = 0;
@@ -66,6 +80,10 @@ namespace nkentseu {
 		};
 
 		// Infos extraites d'un PPS (baseline / CAVLC).
+		/**
+		 * @brief Les champs lus dans un PPS (CAVLC ou CABAC, extension High comprise).
+		 * @ingroup MediaModule
+		 */
 		struct NkH264Pps {
 				bool valid = false;
 				int32 ppsId = 0;
@@ -90,6 +108,10 @@ namespace nkentseu {
 		};
 
 		// En-tête de slice (chemin I-slice IDR baseline).
+		/**
+		 * @brief Les champs lus dans un en-tête de slice par ParseSliceHeader.
+		 * @ingroup MediaModule
+		 */
 		struct NkH264SliceHeader {
 				bool valid = false;
 				int32 firstMbInSlice = 0;
@@ -103,6 +125,11 @@ namespace nkentseu {
 		};
 
 		// Image décodée en plans YUV 4:2:0 (dimensions codées = multiples de 16 ; cropW/H = affichage).
+		/**
+		 * @brief Une image décodée en plans YUV 4:2:0, avec ce qu'il faut garder pour servir de référence (POC,
+		 *        champ de mouvement).
+		 * @ingroup MediaModule
+		 */
 		struct NkH264Frame {
 				NkVector<nk_uint8> y, cb, cr;
 				int32 lumaW = 0, lumaH = 0;
@@ -138,45 +165,125 @@ namespace nkentseu {
 				NkVector<nk_uint8> mb16x16OrIntra;
 		};
 
+		/**
+		 * @brief Le décodeur H.264 : fonctions statiques, sans état propre.
+		 * @ingroup MediaModule
+		 */
 		class NkH264Decoder {
 			public:
 				// (10/12/2026, unkeny-film-2) Contre-épreuves du banc aller-retour H.264
 				// (NkVideoReader::SelfTestH264), dans le MÊME binaire : 1 = « h264-premiere-tranche » (seule la
 				// 1re tranche est décodée, le défaut d'avant) ; 2 = « h264-plage-limitee » (le lecteur ignore la
 				// pleine plage signalée). 0 en service ; seul un banc le change.
-				static int32 sMutationBanc;
+				static int32 sBenchMutation;
 
 				// Découpe un flux Annex-B (start codes 00 00 01 / 00 00 00 01) en unités NAL.
+				/**
+				 * @brief Découpe un flux Annex-B (codes de départ 00 00 01 ou 00 00 00 01) en unités NAL.
+				 * @param data Le flux.
+				 * @param size Sa taille en octets.
+				 * @param out Reçoit les unités NAL trouvées.
+				 */
 				static void SplitNalsAnnexB(const uint8 *data, usize size, NkVector<NkH264Nal> &out);
 
 				// Décode UNE image IDR (I-slice) d'un flux Annex-B (SPS+PPS+slice) -> YUV 4:2:0.
+				/**
+				 * @brief Décode une image IDR d'un flux Annex-B (SPS, PPS et slice) en YUV 4:2:0 ; revient
+				 *        à DecodeFrame sans référence.
+				 * @param annexB Le flux.
+				 * @param size Sa taille en octets.
+				 * @param out Reçoit l'image.
+				 * @return true si l'image est décodée ; false dans les mêmes cas que DecodeFrame.
+				 */
 				static bool DecodeIdrFrame(const uint8 *annexB, usize size, NkH264Frame &out);
 
 				// Décode UNE image (I-slice IDR OU P-slice) baseline CAVLC. `ref` = image précédente
 				// décodée (nécessaire pour une P-slice ; nullptr pour une IDR). Renvoie false si non
 				// géré (B-slice CAVLC, I_PCM CAVLC…). (10/12/2026) Les tranches MULTIPLES sont décodées en
 				// CAVLC (toutes, dans l'ordre) ; en CABAC seule la première l'est encore.
+				/**
+				 * @brief Décode une image avec au plus une référence ; revient à la variante à références multiples.
+				 * @param annexB Le flux de l'image (SPS, PPS et tranches).
+				 * @param size Sa taille en octets.
+				 * @param ref L'image précédente, nécessaire à une slice P ou B ; nullptr pour une IDR.
+				 * @param out Reçoit l'image.
+				 * @return true si l'image est décodée ; false dans les mêmes cas que la variante à références
+				 *         multiples.
+				 * @note Vérifié au 24/12/2026 : les tranches multiples sont toutes décodées en CAVLC ; en CABAC,
+				 *       seule la première l'est encore.
+				 */
 				static bool DecodeFrame(const uint8 *annexB, usize size, const NkH264Frame *ref, NkH264Frame &out);
 
 				// Variante MULTI-RÉFÉRENCE : `refs` = RefPicList0 (index 0 = référence la plus récente),
 				// `numRefs` sa taille. Nécessaire pour les flux P baseline avec num_ref_idx_l0_active > 1
 				// (ref_idx_l0 codé par partition). Une IDR ignore la liste.
+				/**
+				 * @brief Décode une image avec une liste de références (RefPicList0, la plus récente en tête).
+				 * @param annexB Le flux de l'image (SPS, PPS et tranches).
+				 * @param size Sa taille en octets.
+				 * @param refs Les références ; ignorées par une IDR.
+				 * @param numRefs Le nombre de références.
+				 * @param out Reçoit l'image.
+				 * @return true si l'image est décodée ; false si le SPS, le PPS ou la slice manque ou se lit mal,
+				 *         pour un flux entrelacé, une slice P ou B sans référence, une B en CAVLC, une référence
+				 *         long terme ou de taille différente, des tranches d'ordre arbitraire, un I_PCM en CAVLC ou
+				 *         un macrobloc qui ne se décode pas.
+				 */
 				static bool DecodeFrame(const uint8 *annexB, usize size, const NkH264Frame *const *refs, int32 numRefs,
 										NkH264Frame &out);
 
 				// Décode un SPS depuis une unité NAL (type 7). data/size = l'unité NAL complète
 				// (en-tête inclus). Retire l'anti-émulation et lit les champs Exp-Golomb.
+				/**
+				 * @brief Lit un SPS depuis une unité NAL complète (type 7, en-tête compris), après retrait de
+				 *        l'anti-émulation.
+				 * @param nal L'unité NAL.
+				 * @param size Sa taille en octets.
+				 * @param out Reçoit les champs ; remis à zéro d'abord.
+				 * @return false si nal est nul, si size < 5, si le type n'est pas 7, si le RBSP fait moins de
+				 *         4 octets ou pour des matrices de quantification 4:4:4 ou illisibles.
+				 */
 				static bool ParseSps(const uint8 *nal, usize size, NkH264Sps &out);
 
 				// Décode un PPS depuis une unité NAL (type 8). `sps` (optionnel) : nécessaire au fallback B
 				// des scaling matrices (les listes absentes du PPS héritent de celles du SPS).
+				/**
+				 * @brief Lit un PPS depuis une unité NAL complète (type 8).
+				 * @param nal L'unité NAL.
+				 * @param size Sa taille en octets.
+				 * @param out Reçoit les champs ; remis à zéro d'abord.
+				 * @param sps Le SPS, facultatif : les listes de quantification absentes du PPS héritent des siennes
+				 *        (repli B).
+				 * @return false si nal est nul, si size < 2, si le type n'est pas 8, pour des groupes de slices
+				 *         (FMO) ou des matrices illisibles.
+				 */
 				static bool ParsePps(const uint8 *nal, usize size, NkH264Pps &out, const NkH264Sps *sps = nullptr);
 
 				// Décode l'en-tête de slice (chemin I-slice IDR). `nalType` = 5 (IDR) ou 1 (non-IDR).
+				/**
+				 * @brief Lit un en-tête de slice ; le type d'unité (5 pour IDR, 1 sinon) est tiré de l'octet
+				 *        d'en-tête.
+				 * @param nal L'unité NAL.
+				 * @param size Sa taille en octets.
+				 * @param sps Le SPS actif.
+				 * @param pps Le PPS actif.
+				 * @param out Reçoit les champs ; remis à zéro d'abord.
+				 * @return true si le QP de la slice est dans 0..51 et cabac_init_idc dans 0..2 ; false si nal est
+				 *         nul ou si size < 2.
+				 * @note Vérifié au 24/12/2026 : il n'y a pas de paramètre nalType (le commentaire ci-dessus est
+				 *       périmé), et seul le chemin des slices I est complet : pour une P ou une B, les champs avant
+				 *       slice_qp_delta (ref_pic_list_modification, pred_weight_table) ne sont pas lus. DecodeFrame
+				 *       a sa propre lecture.
+				 */
 				static bool ParseSliceHeader(const uint8 *nal, usize size, const NkH264Sps &sps, const NkH264Pps &pps,
 											 NkH264SliceHeader &out);
 
 				// Auto-test headless : parse SPS + PPS + slice header d'un flux baseline connu.
+				/**
+				 * @brief Test sans fenêtre : lit le SPS, le PPS et l'en-tête de slice d'un flux de base connu
+				 *        (48x32, produit par x264).
+				 * @return true si les champs attendus sont lus.
+				 */
 				static bool SelfTest();
 		};
 

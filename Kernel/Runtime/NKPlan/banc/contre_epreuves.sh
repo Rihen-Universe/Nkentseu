@@ -21,7 +21,8 @@ for m in ecrivain_oublie_sens lecteur_laxiste murs_non_deduits sans_mur_ignore c
 	forme_marches_absentes forme_solides_retournes forme_coupe_ignoree forme_facade_ignoree forme_plan_ignore forme_tremie_absente \
 	forme_toit_plein forme_pignon_tuile forme_poly_sans_ouverture forme_sphere_aplatie forme_voute_sans_tympan \
 	forme_voute_aplatie forme_garde_corps_absent forme_acrotere_absent forme_trait_coupe_absent forme_masse_absente \
-	forme_trait_coupe_demi forme_garde_corps_sur_axe forme_acrotere_ligne_ignoree forme_recul_englobant forme_rue_cote_ignore forme_emprise_axe; do
+	forme_trait_coupe_demi forme_garde_corps_sur_axe forme_acrotere_ligne_ignoree forme_recul_englobant forme_rue_cote_ignore forme_emprise_axe \
+	trou_boite_unique; do
 	sortie=$(NK_PLAN_MUTATION=$m "$EXE" 2>&1)
 	if [ $? -ne 0 ]; then
 		echo "ROUGE  $m (attendu) : $(echo "$sortie" | grep -c '^ROUGE') contrôles rouges, dont $(echo "$sortie" | grep '^ROUGE' | head -1 | cut -c8-70)"

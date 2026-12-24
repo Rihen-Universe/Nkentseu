@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacTns.cpp — Temporal Noise Shaping (ISO 14496-3 §4.6.9).
 // =============================================================================

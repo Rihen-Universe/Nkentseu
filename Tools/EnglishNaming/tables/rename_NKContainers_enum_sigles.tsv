@@ -1,0 +1,5 @@
+module	kind	old_name	new_name	scope	note
+NKContainers	enumerator	nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF16_Le	NK_EncodingType_UTF16_LE		
+NKContainers	enumerator	nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF16_Be	NK_EncodingType_UTF16_BE		
+NKContainers	enumerator	nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF32_Le	NK_EncodingType_UTF32_LE		
+NKContainers	enumerator	nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF32_Be	NK_EncodingType_UTF32_BE		

@@ -2365,7 +2365,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			}
 
 			const int32 W = 256, H = 256;
-			NkImage img = NkImage::Alloc(W, H, NkImagePixelFormat::NK_RGBA32);
+			NkImage img = NkImage::Alloc(W, H, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!img.IsValid()) {
 				return false;
 			}

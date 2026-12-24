@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkSLComputeCheck — vérifie la conversion du COMPUTE NkSL vers tous les backends (sans GPU)."""
 from Jenga import *
 from jengaconfig import *

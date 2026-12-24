@@ -13,7 +13,7 @@
 //  - Inclut automatiquement NKPlatform/NKPlatform.h pour les dépendances système
 //  - Peut être inclus seul si NKPlatform n'est pas requis
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

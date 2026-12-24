@@ -45,7 +45,7 @@
 //   • NkBitStream.h   : sérialisation bit-précise des messages
 //   • NkNetDefines.h  : NkNetId, NkPeerId, NkTimestampMs, canaux
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-07-12
 // VERSION  : 1.0.0
 // LICENCE  : usage régi par le fichier LICENSE à la racine du dépôt
@@ -94,15 +94,15 @@ namespace nkentseu {
 		 */
 		enum class NkNetAuthority : uint8 {
 			/// Le serveur simule et diffuse ; les clients appliquent (défaut).
-			NK_NET_AUTHORITY_SERVER = 0,
+			NK_NetAuthority_Server = 0,
 
 			/// Le client propriétaire simule (ex : son propre pawn) ; le
 			/// serveur valide puis relaie. V1 : le serveur reste l'émetteur
 			/// des snapshots, l'état client remonte via SendInput().
-			NK_NET_AUTHORITY_CLIENT,
+			NK_NetAuthority_Client,
 
 			/// Autorité partagée (objets physiques transférables).
-			NK_NET_AUTHORITY_SHARED
+			NK_NetAuthority_Shared
 		};
 
 		// =================================================================
@@ -147,7 +147,7 @@ namespace nkentseu {
 				NkPeerId ownerPeer;
 
 				/// Autorité de simulation de cette entité.
-				NkNetAuthority authority = NkNetAuthority::NK_NET_AUTHORITY_SERVER;
+				NkNetAuthority authority = NkNetAuthority::NK_NetAuthority_Server;
 
 				/// Pointeur opaque vers l'objet applicatif (non possédé).
 				void *user = nullptr;
@@ -385,10 +385,10 @@ namespace nkentseu {
 
 						/// Canal des snapshots. SEQUENCED = les snapshots en
 						/// retard sont jetés (recommandé). UNRELIABLE accepté.
-						NkNetChannel snapshotChannel = NkNetChannel::NK_NET_CHANNEL_SEQUENCED;
+						NkNetChannel snapshotChannel = NkNetChannel::NK_NetChannel_Sequenced;
 
 						/// Canal des inputs client → serveur.
-						NkNetChannel inputChannel = NkNetChannel::NK_NET_CHANNEL_SEQUENCED;
+						NkNetChannel inputChannel = NkNetChannel::NK_NetChannel_Sequenced;
 				};
 
 				NkNetWorld() noexcept = default;
@@ -519,7 +519,7 @@ namespace nkentseu {
 				 * @brief CLIENT : envoie un input opaque au serveur.
 				 * @param data Payload de l'input (format applicatif, NkBitStream).
 				 * @param size Taille du payload (≤ kNkNetMaxInputSize).
-				 * @return NK_NET_OK si parti, code d'erreur sinon.
+				 * @return NK_NetResult_OK si parti, code d'erreur sinon.
 				 * @note Numérote automatiquement (séquence croissante).
 				 */
 				[[nodiscard]] NkNetResult SendInput(const uint8 *data, uint32 size) noexcept;
@@ -577,9 +577,9 @@ namespace nkentseu {
 				// Types de messages du protocole de réplication
 				// -------------------------------------------------------------
 				enum class MsgType : uint8 {
-					NK_REPL_SNAPSHOT = 1,
-					NK_REPL_DESPAWN = 2,
-					NK_REPL_INPUT = 3
+					NK_MsgType_Snapshot = 1,
+					NK_MsgType_Despawn = 2,
+					NK_MsgType_Input = 3
 				};
 
 				/// File d'inputs par pair (serveur).

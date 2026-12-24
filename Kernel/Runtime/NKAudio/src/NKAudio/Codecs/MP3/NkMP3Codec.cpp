@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkMP3Codec.cpp
  * @Brief   Decodeur MP3 (MPEG-1/2 Layer 3) en style Nkentseu.
@@ -1353,9 +1354,9 @@ namespace nkentseu {
 		//  skippes (cf. test HdrGetLayer == 1 dans la boucle plus bas).
 		// ════════════════════════════════════════════════════════════════════
 
-		AudioSample NkMP3Codec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
+		NkAudioSample NkMP3Codec::Decode(const uint8 *data, usize size, memory::NkAllocator *allocator) noexcept {
 			using namespace mp3;
-			AudioSample empty{};
+			NkAudioSample empty{};
 			if (!data || size < 4)
 				return empty;
 
@@ -1493,12 +1494,12 @@ namespace nkentseu {
 
 			logger.Info("[MP3] Decode OK : {0} frames, {1} Hz, {2} canaux.", framePos, sampleRate, channels);
 
-			AudioSample r;
+			NkAudioSample r;
 			r.data = outBuf;
 			r.frameCount = usize(framePos);
 			r.sampleRate = int32(sampleRate);
 			r.channels = channels;
-			r.format = AudioFormat::MP3;
+			r.format = NkAudioFormat::NK_AudioFormat_MP3;
 			r.mAllocator = allocator;
 			return r;
 		}

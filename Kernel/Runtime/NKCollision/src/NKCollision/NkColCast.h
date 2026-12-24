@@ -24,6 +24,7 @@
 
 /**
  * @file NkColCast.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Lancer d'une forme convexe contre une autre (temps d'impact) et rayon contre un convexe.
  * @ingroup CollisionModule
  */

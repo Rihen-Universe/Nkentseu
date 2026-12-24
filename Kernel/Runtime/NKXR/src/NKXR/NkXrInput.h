@@ -17,7 +17,7 @@
 //     un jeu a besoin pour un clic — le fournir évite à chaque app de
 //     re-bricoler sa détection de front.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

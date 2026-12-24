@@ -12,7 +12,7 @@
 //  - Thread-safe : locks fins par size class + génération pour invalidation TLS
 //  - API NkAllocator-compatible pour substitution transparente
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

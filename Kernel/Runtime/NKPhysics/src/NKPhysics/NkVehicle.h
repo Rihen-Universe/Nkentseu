@@ -69,6 +69,52 @@ namespace nkentseu {
 				// `staticFrictionForces`). `rollingFactor` ne suffit pas : hors carte, il
 				// garde sa dernière valeur, alors que le facteur employé vaut 1.
 				float32 gripFactorStep = 1.f, rollFactorStep = 1.f;
+				// ── LE SOL POSÉ PAR L'HÔTE SOUS CETTE ROUE (23/12/2026) ──
+				// Facteurs sur le mu du pneu et sur C_rr, posés par l'hôte avant chaque pas
+				// (SetWheelSurface) d'après SA carte des sols (par exemple ciment, carrelage,
+				// sable, flaque...). Ils MULTIPLIENT ceux de la carte NkRoadSurface
+				// quand elle est posée. 1 et 1 par défaut : x * 1 = x exactement, le chemin
+				// d'avant au bit (NkBancConduite identique).
+				float32 hostGrip = 1.f, hostRolling = 1.f;
+				// ── L'ADHÉRENCE DE GLISSEMENT ET LE FREIN, POSÉS PAR L'HÔTE (23/12/2026) ──
+				// `hostSlideGrip` : taux sur mu TANT QUE la roue glisse (un pneu qui glisse
+				// tient moins qu'un pneu qui adhère ; hystérésis : elle raccroche quand la
+				// demande repasse sous la borne réduite). Mesuré sur de petits véhicules de
+				// jouet : avec ce pneu qui colle ou glisse (sans rigidité de dérive), un taux constant
+				// par essieu rend le dérapage bistable (sous-virage ou toupie) : laissé à 1.
+				// `hostBrake` : taux sur `brakeForce` pour cette roue. `brakeForce` est le même
+				// sur les quatre roues, taillé pour bloquer l'avant le plus chargé : l'arrière
+				// délesté se bloque dès le demi-frein et la pédale n'est plus dosable (banc
+				// d'un jeu hôte : demi-frein = 0,76 du plein) ; une voiture répartit 60 à 75 %
+				// sur l'avant. Posés par SetWheelSlideGrip / SetWheelBrake ; 1 et 1 = le chemin
+				// d'avant AU BIT (branches non prises). Ici et pas dans NkVehicleTuning : sa
+				// taille est gardée par NkVehicleTuningIO.h (Noge), qui sauvegarde chaque champ.
+				// Première version (même jour) : NkVehicleTuning::slideGripSteered /
+				// slideGripUnsteered / brakeUnsteeredRatio, retirés pour cette raison.
+				float32 hostSlideGrip = 1.f, hostBrake = 1.f;
+				// Vrai quand le cercle de friction a écrêté l'impulsion de cette roue au
+				// sous-pas précédent (la roue glisse) ; remis à faux roue en l'air. Lu par
+				// `hostSlideGrip`, et par qui veut savoir qu'une roue glisse (traces, crissement).
+				bool sliding = false;
+				// ── LE PNEU À COURBE, POSÉ PAR L'HÔTE (23/12/2026) ──
+				// Sans lui, le latéral ANNULE le glissement en un sous-pas, borné par mu : le
+				// pneu colle ou glisse, tout ou rien, sans rigidité de dérive ; aucun moment
+				// ne freine le lacet quand les roues glissent et le contre-braquage bascule la
+				// force avant de 0 au plein : le dérapage est bistable (toupie ou rien).
+				// Avec lui, la capacité latérale suit l'angle de dérive a = atan2(|vLat|,
+				// |vLong|) : mu·Fs·f(a / pic), f(x) = x(2 - x) jusqu'au pic (rigidité
+				// 2·mu·Fs / pic, pente nulle au pic), puis descente linéaire jusqu'au palier
+				// `hostSlipPlateau` à 2·pic, puis le palier. L'impulsion reste au plus celle
+				// qui annule le glissement : jamais de dépassement, quel que soit le pas.
+				// `hostSlipPeakRad` = 0 (défaut) : ÉTEINT, branche non prise, le contact
+				// d'avant AU BIT (NkBancConduite identique). Posé par SetWheelTyreCurve. Ici et
+				// pas dans NkVehicleTuning, pour la même raison que plus haut.
+				float32 hostSlipPeakRad = 0.f, hostSlipPlateau = 1.f;
+				// `hostSlipPeakForce` : la part de mu·Fs que la courbe atteint à son pic, EN
+				// LATÉRAL SEUL (le cercle, donc le frein et la traction, restent à mu). Un arrière
+				// qui tient un peu moins que l'avant en latéral décroche le premier à la limite (le
+				// dérapage d'arcade), sans rien changer au freinage. 1 : la courbe pleine.
+				float32 hostSlipPeakForce = 1.f;
 		};
 
 		class NkRoadSurface; // NkRoadSurface.h — la carte n'est lue que par le .cpp
@@ -121,6 +167,9 @@ namespace nkentseu {
 				// prise (empreinte de NkBancConduite, NK_BANC_EMPREINTE, 18/11). Pris en
 				// compte pour 0 < k < 1 seulement. Pneu de tourisme : ~0,16 (−PDY2/PDY1).
 				float32 loadSensitivity = 0.f;
+				// (23/12/2026) L'adhérence de glissement et la répartition du freinage
+				// sont par roue, posées par l'hôte : NkWheel::hostSlideGrip / hostBrake (la
+				// taille de ce Tuning est gardée par NkVehicleTuningIO.h).
 				// LE MONDE D'AVANT, pour pouvoir le remesurer (comme `alternateSweep` et
 				// `staticFriction`). true = on redérive mu du matériau du CHÂSSIS,
 				// c'est-à-dire 0,40, c'est-à-dire le comportement d'avant le 14/09.
@@ -302,6 +351,34 @@ namespace nkentseu {
 				NkBodyId Chassis() const noexcept { return mChassis; }
 				uint32 WheelCount() const noexcept { return (uint32)mWheels.Size(); }
 				const NkWheel &Wheel(uint32 i) const noexcept { return mWheels[(NkVector<NkWheel>::SizeType)i]; }
+				// (23/12/2026) Le sol sous la roue i, lu par l'hôte dans SA carte (voir
+				// NkWheel::hostGrip) : facteur sur le mu du pneu, facteur sur C_rr. Reste posé
+				// jusqu'au prochain appel ; (1, 1) rend le chemin d'avant au bit.
+				void SetWheelSurface(uint32 i, float32 grip, float32 rolling) noexcept {
+					if (i < WheelCount()) {
+						mWheels[(NkVector<NkWheel>::SizeType)i].hostGrip = grip;
+						mWheels[(NkVector<NkWheel>::SizeType)i].hostRolling = rolling;
+					}
+				}
+				// (23/12/2026) Voir NkWheel::hostSlideGrip / hostBrake ; 1 rend le chemin d'avant au bit.
+				void SetWheelSlideGrip(uint32 i, float32 taux) noexcept {
+					if (i < WheelCount())
+						mWheels[(NkVector<NkWheel>::SizeType)i].hostSlideGrip = taux;
+				}
+				void SetWheelBrake(uint32 i, float32 taux) noexcept {
+					if (i < WheelCount())
+						mWheels[(NkVector<NkWheel>::SizeType)i].hostBrake = taux;
+				}
+				// (23/12/2026) Voir NkWheel::hostSlipPeakRad : picRad = 0 éteint le pneu à
+				// courbe (le chemin d'avant au bit) ; palier et forceAuPic dans ]0, 1].
+				void SetWheelTyreCurve(uint32 i, float32 picRad, float32 palier, float32 forceAuPic = 1.f) noexcept {
+					if (i < WheelCount()) {
+						NkWheel &w = mWheels[(NkVector<NkWheel>::SizeType)i];
+						w.hostSlipPeakRad = picRad;
+						w.hostSlipPlateau = palier;
+						w.hostSlipPeakForce = forceAuPic;
+					}
+				}
 				NkVehicleTuning &Tuning() noexcept { return mTuning; }
 				const NkVehicleTuning &Tuning() const noexcept { return mTuning; }
 				float32 ForwardSpeed() const noexcept; // m/s, signé, le long de l'axe du châssis

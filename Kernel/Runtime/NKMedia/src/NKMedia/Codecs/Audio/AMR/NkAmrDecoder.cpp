@@ -8,7 +8,7 @@
 // Aucun fichier .c d'algorithme (3GPP TS 26.073 / opencore / ffmpeg) n'a été
 // lu : seuls les *.tab (données) et les spécifications textuelles.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NkAmrDecoder.h"
 
@@ -174,7 +174,7 @@ namespace nkentseu {
 		void NkAmrDecoder::DecodeLsf(int32 mode, const int32 *idx, int32 thirdSign, float64 lspSub[4][kLpcOrder]) {
 			float64 lspNew[kLpcOrder];
 			float64 lspMid[kLpcOrder]; // 12.2 : 2e jeu (sous-trame 2)
-			if (mode == NK_AMR_MR122) {
+			if (mode == NK_AmrMode_MR122) {
 				// SMQ 5 sous-matrices 2x2 (TS 26.090 §5.2.5 12.2) ;
 				// prédiction MA p(n) = 0.65 r̂2(n-1) (eq. 21-22).
 				const nk_int16 *dico[5] = {kDico1Lsf5, kDico2Lsf5, kDico3Lsf5, kDico4Lsf5, kDico5Lsf5};
@@ -218,8 +218,8 @@ namespace nkentseu {
 				// Split-VQ 3+3+4 (TS 26.090 §5.2.5 autres modes) ;
 				// p_j = pred_fac_j * r̂_j(n-1) (eq. 25-26).
 				float64 r[10];
-				const bool lowLsf = (mode == NK_AMR_MR475 || mode == NK_AMR_MR515);
-				const nk_int16 *d1 = (mode == NK_AMR_MR795) ? (kMr795Dico1 + idx[0] * 3) : (kDico1Lsf3 + idx[0] * 3);
+				const bool lowLsf = (mode == NK_AmrMode_MR475 || mode == NK_AmrMode_MR515);
+				const nk_int16 *d1 = (mode == NK_AmrMode_MR795) ? (kMr795Dico1 + idx[0] * 3) : (kDico1Lsf3 + idx[0] * 3);
 				// Sous-vecteur 2 : 9 bits (512 entrées) sauf 4.75/5.15 : 8 bits
 				// -> une entrée sur deux du même dictionnaire.
 				const nk_int16 *d2 = kDico2Lsf3 + (lowLsf ? (idx[1] * 2) : idx[1]) * 3;
@@ -308,7 +308,7 @@ namespace nkentseu {
 		// =====================================================================
 		void NkAmrDecoder::DecodeAdaptive(int32 mode, int32 sf, int32 index, float64 &lagOut, int32 &t0Out) {
 			const bool odd = (sf == 0 || sf == 2);
-			if (mode == NK_AMR_MR122) {
+			if (mode == NK_AmrMode_MR122) {
 				if (odd) {
 					// 9 bits : fractionnaire 1/6 sur [17 3/6, 94 3/6] puis
 					// entiers [95, 143].
@@ -328,7 +328,7 @@ namespace nkentseu {
 						tmin = 134;
 					lagOut = (float64)tmin - 0.5 + (float64)index / 6.0;
 				}
-			} else if (mode == NK_AMR_MR475 || mode == NK_AMR_MR515) {
+			} else if (mode == NK_AmrMode_MR475 || mode == NK_AmrMode_MR515) {
 				if (sf == 0) {
 					if (index < 197)
 						lagOut = (float64)(index + 58) / 3.0; // [19 1/3, 84 2/3]
@@ -349,7 +349,7 @@ namespace nkentseu {
 					lagOut = (float64)(index + 58) / 3.0;
 				else
 					lagOut = (float64)(index - 112);
-			} else if (mode == NK_AMR_MR795) {
+			} else if (mode == NK_AmrMode_MR795) {
 				// 6 bits relatifs : [T1-10 2/3, T1+9 2/3] pas 1/3.
 				int32 tmin = mPrevT1 - 10;
 				if (tmin < 20)
@@ -357,7 +357,7 @@ namespace nkentseu {
 				if (tmin > 124)
 					tmin = 124;
 				lagOut = (float64)tmin - 2.0 / 3.0 + (float64)index / 3.0;
-			} else if (mode == NK_AMR_MR74 || mode == NK_AMR_MR102) {
+			} else if (mode == NK_AmrMode_MR74 || mode == NK_AmrMode_MR102) {
 				// 5 bits relatifs : [T1-5 2/3, T1+4 2/3] pas 1/3.
 				int32 tmin = mPrevT1 - 5;
 				if (tmin < 20)
@@ -381,7 +381,7 @@ namespace nkentseu {
 			t0Out = (int32)math::NkFloor(lagOut + 0.5); // T entier le plus proche
 			// Mise à jour de T1 : sous-trames impairs (1er/3e) pour la plupart
 			// des modes ; chaque sous-trame pour 4.75/5.15.
-			if (mode == NK_AMR_MR475 || mode == NK_AMR_MR515 || odd)
+			if (mode == NK_AmrMode_MR475 || mode == NK_AmrMode_MR515 || odd)
 				mPrevT1 = t0Out;
 		}
 
@@ -442,9 +442,9 @@ namespace nkentseu {
 			const float64 kSignMap122[2] = {1.0, -1.0};
 			const float64 kSignMapStd[2] = {-1.0, 1.0};
 			const float64 *kSignMap =
-				(mode == NK_AMR_MR122 || mode == NK_AMR_MR102) ? kSignMap122 : kSignMapStd;
+				(mode == NK_AmrMode_MR122 || mode == NK_AmrMode_MR102) ? kSignMap122 : kSignMapStd;
 			switch (mode) {
-				case NK_AMR_MR122: {
+				case NK_AmrMode_MR122: {
 					// 10 impulsions, 5 pistes x 2, positions Gray-codées 3 bits,
 					// signe du 1er pulse par piste ; le 2e prend le signe opposé
 					// si sa position est plus petite (table 3 + §5.7.1).
@@ -458,7 +458,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR102: {
+				case NK_AmrMode_MR102: {
 					// 8 impulsions, 4 pistes x 2 (table 4), positions 0..9 dans
 					// la piste (pos = piste + 4*k). Mots 10 bits pour les
 					// groupes {i0,i1,i4} et {i2,i5,i6} : (base5 << 3) | parités,
@@ -495,8 +495,8 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR795:
-				case NK_AMR_MR74: {
+				case NK_AmrMode_MR795:
+				case NK_AmrMode_MR74: {
 					// 4 impulsions (table 5) : pistes 0-2 (3 bits, positions
 					// GRAY-codées) + piste 3/4 combinée (4 bits : LSB =
 					// sous-piste, pas de piste GRAY-codé) — sondes boîte noire.
@@ -506,7 +506,7 @@ namespace nkentseu {
 					c[kDGray[b >> 1] * 5 + 3 + (b & 1)] += kSignMap[sign[3]];
 					break;
 				}
-				case NK_AMR_MR67: {
+				case NK_AmrMode_MR67: {
 					// 3 impulsions (table 6), positions en binaire naturel :
 					// i0 piste 0 (3 bits) ; i1 pistes {1,3} (4 bits, LSB =
 					// piste) ; i2 pistes {2,4} (idem) — sondes boîte noire.
@@ -517,7 +517,7 @@ namespace nkentseu {
 					c[(b2 >> 1) * 5 + ((b2 & 1) ? 4 : 2)] += kSignMap[sign[2]];
 					break;
 				}
-				case NK_AMR_MR59: {
+				case NK_AmrMode_MR59: {
 					// 2 impulsions (table 7) : i0 pistes {1,3} (4 bits, LSB =
 					// piste via startPos1) ; i1 pistes {0,1,2,4} (5 bits, 2 LSB
 					// = piste via startPos2) — sondes boîte noire.
@@ -543,7 +543,7 @@ namespace nkentseu {
 		// Post-filtre adaptatif (TS 26.090 §6.2.1) + AGC.
 		// =====================================================================
 		void NkAmrDecoder::Postfilter(int32 mode, const float64 *a, const float64 *syn, float64 *out) {
-			const bool hi = (mode == NK_AMR_MR122 || mode == NK_AMR_MR102);
+			const bool hi = (mode == NK_AmrMode_MR122 || mode == NK_AmrMode_MR102);
 			const float64 gn = hi ? 0.7 : 0.55;
 			const float64 gd = hi ? 0.75 : 0.7;
 			float64 an[11], ad[11];
@@ -621,7 +621,7 @@ namespace nkentseu {
 		// Décodage d'une trame complète.
 		// =====================================================================
 		bool NkAmrDecoder::DecodeFrame(int32 frameType, const nk_uint8 *payload, nk_int16 *out) {
-			if (frameType == NK_AMR_SID || frameType == NK_AMR_NO_DATA || (frameType > 8 && frameType < 15)) {
+			if (frameType == NK_AmrMode_SID || frameType == NK_AmrMode_No_Data || (frameType > 8 && frameType < 15)) {
 				// DTX : pas de génération de bruit de confort (TS 26.092 non
 				// implémentée) -> silence.
 				for (int32 i = 0; i < kFrameSamples; ++i)
@@ -649,7 +649,7 @@ namespace nkentseu {
 			int32 lsfSign = 0;
 			NkSfPrm sf[4];
 			switch (mode) {
-				case NK_AMR_MR122: {
+				case NK_AmrMode_MR122: {
 					lsfIdx[0] = br.Get(7);
 					lsfIdx[1] = br.Get(8);
 					lsfIdx[2] = br.Get(8);
@@ -669,7 +669,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR102: {
+				case NK_AmrMode_MR102: {
 					lsfIdx[0] = br.Get(8);
 					lsfIdx[1] = br.Get(9);
 					lsfIdx[2] = br.Get(9);
@@ -684,7 +684,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR795: {
+				case NK_AmrMode_MR795: {
 					lsfIdx[0] = br.Get(9);
 					lsfIdx[1] = br.Get(9);
 					lsfIdx[2] = br.Get(9);
@@ -703,7 +703,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR74: {
+				case NK_AmrMode_MR74: {
 					lsfIdx[0] = br.Get(8);
 					lsfIdx[1] = br.Get(9);
 					lsfIdx[2] = br.Get(9);
@@ -721,7 +721,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR67: {
+				case NK_AmrMode_MR67: {
 					lsfIdx[0] = br.Get(8);
 					lsfIdx[1] = br.Get(9);
 					lsfIdx[2] = br.Get(9);
@@ -737,7 +737,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR59: {
+				case NK_AmrMode_MR59: {
 					lsfIdx[0] = br.Get(8);
 					lsfIdx[1] = br.Get(9);
 					lsfIdx[2] = br.Get(9);
@@ -751,7 +751,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NK_AMR_MR515: {
+				case NK_AmrMode_MR515: {
 					lsfIdx[0] = br.Get(8);
 					lsfIdx[1] = br.Get(8);
 					lsfIdx[2] = br.Get(7);
@@ -790,8 +790,8 @@ namespace nkentseu {
 			float64 lspSub[4][kLpcOrder];
 			DecodeLsf(mode, lsfIdx, lsfSign, lspSub);
 			// Moyenne LSP pour le lissage du gain fixe (eq. 70).
-			const bool smoothMode = (mode == NK_AMR_MR102 || mode == NK_AMR_MR67 || mode == NK_AMR_MR59 ||
-									 mode == NK_AMR_MR515 || mode == NK_AMR_MR475);
+			const bool smoothMode = (mode == NK_AmrMode_MR102 || mode == NK_AmrMode_MR67 || mode == NK_AmrMode_MR59 ||
+									 mode == NK_AmrMode_MR515 || mode == NK_AmrMode_MR475);
 			if (smoothMode)
 				for (int32 i = 0; i < kLpcOrder; ++i)
 					mLspAvg[i] = 0.84 * mLspAvg[i] + 0.16 * mLspOld[i];
@@ -813,9 +813,9 @@ namespace nkentseu {
 				DecodeAlgebraic(mode, k, sf[k].pos, sf[k].sign, sf[k].subset, c);
 				// Renforcement du pitch (§6.1-2) : c(n) += β c(n-T).
 				float64 beta;
-				if (mode == NK_AMR_MR122)
+				if (mode == NK_AmrMode_MR122)
 					beta = mPrevGp; // remplacé ci-dessous par ĝp courant
-				else if (mode == NK_AMR_MR475)
+				else if (mode == NK_AmrMode_MR475)
 					beta = mPrevOddGp;
 				else
 					beta = mPrevGp;
@@ -823,14 +823,14 @@ namespace nkentseu {
 				// (Pour 12.2 : ĝp courant est disponible avant le codebook fixe
 				// — table 9a — et sert au sharpening, borné [0,1].)
 				float64 gp = 0.0, gamma = 1.0;
-				if (mode == NK_AMR_MR122 || mode == NK_AMR_MR795) {
+				if (mode == NK_AmrMode_MR122 || mode == NK_AmrMode_MR795) {
 					gp = (float64)kQuaGainPitch[sf[k].gpIdx] / 16384.0;
 					gamma = (float64)kQuaGainCode[sf[k].gcIdx * 3] / 2048.0;
-				} else if (mode == NK_AMR_MR102 || mode == NK_AMR_MR74 || mode == NK_AMR_MR67) {
+				} else if (mode == NK_AmrMode_MR102 || mode == NK_AmrMode_MR74 || mode == NK_AmrMode_MR67) {
 					const nk_int16 *e = kGainHighRates + sf[k].gains * 4;
 					gp = (float64)e[0] / 16384.0;
 					gamma = (float64)e[1] / 4096.0;
-				} else if (mode == NK_AMR_MR59 || mode == NK_AMR_MR515) {
+				} else if (mode == NK_AmrMode_MR59 || mode == NK_AmrMode_MR515) {
 					const nk_int16 *e = kGainLowRates + sf[k].gains * 4;
 					gp = (float64)e[0] / 16384.0;
 					gamma = (float64)e[1] / 4096.0;
@@ -839,9 +839,9 @@ namespace nkentseu {
 					gp = (float64)e[(k & 1) * 2] / 16384.0;
 					gamma = (float64)e[(k & 1) * 2 + 1] / 4096.0;
 				}
-				if (mode == NK_AMR_MR122)
+				if (mode == NK_AmrMode_MR122)
 					beta = gp;
-				const float64 betaMax = (mode == NK_AMR_MR122) ? 1.0 : 0.8;
+				const float64 betaMax = (mode == NK_AmrMode_MR122) ? 1.0 : 0.8;
 				if (beta > betaMax)
 					beta = betaMax;
 				if (beta < 0.0)
@@ -902,8 +902,8 @@ namespace nkentseu {
 					gcUsed = gc * km + gAvg * (1.0 - km);
 				}
 				// --- Anti-éparpillement (§6.1-5, modes 7.95/6.7/5.9/5.15/4.75). ---
-				const bool dispMode = (mode == NK_AMR_MR795 || mode == NK_AMR_MR67 || mode == NK_AMR_MR59 ||
-									   mode == NK_AMR_MR515 || mode == NK_AMR_MR475);
+				const bool dispMode = (mode == NK_AmrMode_MR795 || mode == NK_AmrMode_MR67 || mode == NK_AmrMode_MR59 ||
+									   mode == NK_AmrMode_MR515 || mode == NK_AmrMode_MR475);
 				if (dispMode) {
 					int32 impNr = (gp < 0.6) ? 0 : (gp < 0.9) ? 1 : 2;
 					const bool onset = (gc > 2.0 * mPrevGc);
@@ -918,7 +918,7 @@ namespace nkentseu {
 					mPrevImpNr = impNr;
 					if (impNr < 2) {
 						const nk_int16 *imp;
-						if (mode == NK_AMR_MR795)
+						if (mode == NK_AmrMode_MR795)
 							imp = (impNr == 0) ? kPhImpLow795 : kPhImpMid795;
 						else
 							imp = (impNr == 0) ? kPhImpLow : kPhImpMid;
@@ -948,7 +948,7 @@ namespace nkentseu {
 				// Emphase de l'excitation + AGC (eq. 76-78).
 				float64 ue[kSubframeSamples];
 				if (gp > 0.5) {
-					const float64 f = (mode == NK_AMR_MR122) ? 0.25 : 0.5;
+					const float64 f = (mode == NK_AmrMode_MR122) ? 0.25 : 0.5;
 					float64 gpB = gp;
 					if (gpB > betaMax)
 						gpB = betaMax;

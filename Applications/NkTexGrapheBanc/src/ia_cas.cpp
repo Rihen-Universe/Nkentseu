@@ -12,7 +12,7 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
-#include "NKTexture/NkTexIA.h"
+#include "NKTexture/NkTexAI.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;
@@ -34,16 +34,16 @@ namespace {
 	}
 	NkString Texte(const NkTexDocument &d) {
 		NkString t;
-		d.Ecrire(t, false);
+		d.Write(t, false);
 		return t;
 	}
 	/// Une reponse brute -> les lignes lues, separees par « | ».
 	void Lecture(const char *brut, const char *attendu) {
 		NkTexDocument d;
 		NkString r, p, o;
-		d.ExecuterTexte("ajouter bruit veines\najouter rampe teinte_bois", r);
+		d.ExecuteText("ajouter bruit veines\najouter rampe teinte_bois", r);
 		NkVector<NkString> l;
-		NkTexIALire(d, brut, l, p);
+		NkTexAIParseAnswer(d, brut, l, p);
 		for (usize i = 0; i < l.Size(); ++i) {
 			o.Append(i ? "|" : "");
 			o.Append(l[i]);
@@ -65,11 +65,11 @@ unsigned BancIASansModele(unsigned *cas) {
 	// ── LES COULEURS PAR LEUR NOM ────────────────────────────────────────────
 	{
 		float32 a[3], c[3];
-		Verifie(NkTexLireCouleur("Bleu_Nuit", a) && NkTexLireCouleur("#151f3d", c) && a[2] == c[2] && a[0] == c[0], "une couleur par son nom");
-		Verifie(!NkTexLireCouleur("chouette", a), "un mot qui n'est pas une couleur");
+		Verifie(NkTexReadColor("Bleu_Nuit", a) && NkTexReadColor("#151f3d", c) && a[2] == c[2] && a[0] == c[0], "une couleur par son nom");
+		Verifie(!NkTexReadColor("chouette", a), "un mot qui n'est pas une couleur");
 		NkTexDocument d;
 		NkString r;
-		Verifie(d.Executer("ajouter rampe t arrets=\"0 brun_fonce; 1 creme\"", r) && Contient(Texte(d), "0 #3b2517; 1 #e9dfc6"), "une rampe en noms", Texte(d).CStr());
+		Verifie(d.Execute("ajouter rampe t arrets=\"0 brun_fonce; 1 creme\"", r) && Contient(Texte(d), "0 #3b2517; 1 #e9dfc6"), "une rampe en noms", Texte(d).CStr());
 	}
 
 	// ── LA COUCHE : la quantite dite est la quantite couverte, et « retirer » rend le document ──
@@ -78,25 +78,25 @@ unsigned BancIASansModele(unsigned *cas) {
 		for (float32 q : {0.15f, 0.4f}) {
 			NkTexDocument d;
 			NkString r, cmd;
-			d.Executer("modele pierre", r);
+			d.Execute("modele pierre", r);
 			NkSnprintf(b, sizeof(b), "couche essai motif=%s couleur=rouille quantite=%.2f rugosite=0.9 relief=0.2", m, (double)q);
-			const bool ok = d.Executer(b, r);
-			NkTexCartes c;
-			d.Calculer(512, c, &r, true);
-			const NkTexImage *im = d.calcul.ImageDe(d.Trouve("essai_masque"));
+			const bool ok = d.Execute(b, r);
+			NkTexMaps c;
+			d.Compute(512, c, &r, true);
+			const NkTexImage *im = d.evaluator.ImageOf(d.FindNode("essai_masque"));
 			uint32 n = 0;
 			for (usize i = 0; im && i < im->px.Size(); ++i)
 				n += im->px[i] > 0.5f ? 1u : 0u;
 			const float32 part = im ? (float32)n / (float32)im->px.Size() : -1.f;
 			// 3 points : le seuil est mesure a 256, l'image est a 512
 			char det[400];
-			NkSnprintf(det, sizeof(det), "%s : couvert %.3f pour %.2f ; raccord %.2f ; %s", m, (double)part, (double)q, (double)NkTexRaccord(c.couleur), r.CStr());
+			NkSnprintf(det, sizeof(det), "%s : couvert %.3f pour %.2f ; raccord %.2f ; %s", m, (double)part, (double)q, (double)NkTexSeam(c.color), r.CStr());
 			Verifie(ok && part > q - 0.03f && part < q + 0.03f, "la quantite d'une couche est mesuree", det);
-			Verifie(NkTexRaccord(c.couleur) < 2.f, "une couche se raccorde", det);
+			Verifie(NkTexSeam(c.color) < 2.f, "une couche se raccorde", det);
 		}
 	{
-		NkString liste(NkTexCoucheMotifs()), m;
-		for (uint32 k = 0; k < NkTexModeleCount(); ++k) {
+		NkString liste(NkTexOverlayPatterns()), m;
+		for (uint32 k = 0; k < NkTexPresetCount(); ++k) {
 			for (const char *p = liste.CStr();; ++p) {
 				if (*p && *p != '|') {
 					m.Append(*p);
@@ -104,19 +104,19 @@ unsigned BancIASansModele(unsigned *cas) {
 				}
 				NkTexDocument d;
 				NkString r, cmd("modele ");
-				cmd.Append(NkTexModeleAt(k).cle);
-				d.Executer(cmd.CStr(), r);
+				cmd.Append(NkTexPresetAt(k).key);
+				d.Execute(cmd.CStr(), r);
 				const NkString t0 = Texte(d);
 				cmd = NkString("couche rouille couleur=#8a4520 rugosite=0.9 relief=-0.2 metal=0.1 motif=");
 				cmd.Append(m);
-				const bool ok = d.Executer(cmd.CStr(), r);
-				const uint32 crans = d.NbAnnuler();
+				const bool ok = d.Execute(cmd.CStr(), r);
+				const uint32 crans = d.UndoCount();
 				const bool bouge = !(Texte(d) == t0);
 				cmd.Append(" sur ");
-				cmd.Append(NkTexModeleAt(k).cle);
+				cmd.Append(NkTexPresetAt(k).key);
 				cmd.Append(" : ");
 				cmd.Append(r);
-				const bool retire = d.Executer("retirer rouille", r);
+				const bool retire = d.Execute("retirer rouille", r);
 				cmd.Append(Texte(d));
 				Verifie(ok && bouge && crans == 2 && retire && Texte(d) == t0, "couche puis retirer : le document d'avant", cmd.CStr());
 				m = NkString();
@@ -131,8 +131,8 @@ unsigned BancIASansModele(unsigned *cas) {
 			NkTexDocument d;
 			NkString r;
 			const NkString t0 = Texte(d);
-			const bool ok = d.Executer(x[0], r);
-			Verifie(!ok && Contient(r, x[1]) && Texte(d) == t0 && d.NbAnnuler() == 0, x[0], r.CStr());
+			const bool ok = d.Execute(x[0], r);
+			Verifie(!ok && Contient(r, x[1]) && Texte(d) == t0 && d.UndoCount() == 0, x[0], r.CStr());
 		}
 	}
 
@@ -140,15 +140,15 @@ unsigned BancIASansModele(unsigned *cas) {
 	{
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("ajouter bruit veines\najouter rampe teinte_bois arrets=\"0 #404040; 1 #c0c0c0\"", r);
-		Verifie(d.Executer("regler rampe lissage=lisse", r) && Contient(Texte(d), "lissage=lisse"), "le seul noeud de ce type", r.CStr());
-		Verifie(d.Executer("regler teinte_bois couleur=#ff0000", r), "la couleur d'une rampe", r.CStr());
-		const graph::NkGraphValue *v = d.Graphe().FindProp(d.Trouve("teinte_bois"), "arrets");
-		NkVector<NkTexArret> a;
-		NkTexLireRampe(v->text.CStr(), a);
+		d.ExecuteText("ajouter bruit veines\najouter rampe teinte_bois arrets=\"0 #404040; 1 #c0c0c0\"", r);
+		Verifie(d.Execute("regler rampe lissage=lisse", r) && Contient(Texte(d), "lissage=lisse"), "le seul noeud de ce type", r.CStr());
+		Verifie(d.Execute("regler teinte_bois couleur=#ff0000", r), "la couleur d'une rampe", r.CStr());
+		const graph::NkGraphValue *v = d.Graph().FindProp(d.FindNode("teinte_bois"), "arrets");
+		NkVector<NkTexRampStop> a;
+		NkTexReadRamp(v->text.CStr(), a);
 		Verifie(a.Size() == 2 && a[0].c[0] > 10.f * a[0].c[1] && a[1].c[0] > 5.f * a[0].c[0], "la rampe garde ses clairs et ses sombres", v->text.CStr());
-		d.Executer("ajouter bruit cernes", r);
-		Verifie(!d.Executer("regler bruit octaves=2", r) && Contient(r, "veines, cernes"), "deux noeuds de ce type : en nommer un", r.CStr());
+		d.Execute("ajouter bruit cernes", r);
+		Verifie(!d.Execute("regler bruit octaves=2", r) && Contient(r, "veines, cernes"), "deux noeuds de ce type : en nommer un", r.CStr());
 	}
 
 	// ── RETIRER RECOUD ; « net » ne recoud pas ───────────────────────────────
@@ -156,12 +156,12 @@ unsigned BancIASansModele(unsigned *cas) {
 		const char *P = "ajouter bruit b\najouter niveaux n\najouter rampe r\nrelier b -> n\nrelier n -> r\nrelier r -> sortie.couleur";
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte(P, r);
-		d.Executer("retirer n", r);
+		d.ExecuteText(P, r);
+		d.Execute("retirer n", r);
 		Verifie(Contient(Texte(d), "relier b.valeur -> r.entree") && Contient(r, "b relie a r.entree"), "retirer recoud", r.CStr());
 		NkTexDocument e;
-		e.ExecuterTexte(P, r);
-		e.Executer("retirer n net=oui", r);
+		e.ExecuteText(P, r);
+		e.Execute("retirer n net=oui", r);
 		Verifie(!Contient(Texte(e), "-> r.entree"), "retirer net ne recoud pas", Texte(e).CStr());
 	}
 
@@ -169,52 +169,52 @@ unsigned BancIASansModele(unsigned *cas) {
 	{
 		NkTexDocument d;
 		NkString r;
-		NkTexCartes c;
-		d.ExecuterTexte("regler sortie rugosite=0.4\nvariante rugosite=0.25 relief=2", r);
-		d.Calculer(16, c);
+		NkTexMaps c;
+		d.ExecuteText("regler sortie rugosite=0.4\nvariante rugosite=0.25 relief=2", r);
+		d.Compute(16, c);
 		Verifie(c.orm.px[1] > 0.6499f && c.orm.px[1] < 0.6501f && Contient(Texte(d), "relief=4"), "variante sur une rugosite posee", Texte(d).CStr());
 		NkTexDocument e;
-		e.ExecuterTexte("ajouter valeur v valeur=0.5\nrelier v -> sortie.rugosite\nvariante rugosite=0.3\nvariante rugosite=-0.4", r);
-		e.Calculer(16, c);
-		Verifie(c.orm.px[1] > 0.3999f && c.orm.px[1] < 0.4001f && e.Graphe().NodeCount() == 3, "deux variantes, un seul noeud", Texte(e).CStr());
+		e.ExecuteText("ajouter valeur v valeur=0.5\nrelier v -> sortie.rugosite\nvariante rugosite=0.3\nvariante rugosite=-0.4", r);
+		e.Compute(16, c);
+		Verifie(c.orm.px[1] > 0.3999f && c.orm.px[1] < 0.4001f && e.Graph().NodeCount() == 3, "deux variantes, un seul noeud", Texte(e).CStr());
 	}
 
 	{
 		NkTexDocument d;
 		NkString r;
-		NkTexCartes c;
-		d.ExecuterTexte("regler sortie rugosite=0.4\nvariante mat=0.3\nvariante brillant=0.5", r);
-		d.Calculer(16, c);
+		NkTexMaps c;
+		d.ExecuteText("regler sortie rugosite=0.4\nvariante mat=0.3\nvariante brillant=0.5", r);
+		d.Compute(16, c);
 		Verifie(c.orm.px[1] > 0.1999f && c.orm.px[1] < 0.2001f, "mat puis brillant", Texte(d).CStr());
 	}
 	{ // taille et nombre, pour toute la matiere ou pour un noeud
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("ajouter briques a colonnes=4 rangees=8\najouter tissage t fils_x=64 fils_y=32\najouter rampe c arrets=\"0 #404040; 1 #808080\"", r);
-		Verifie(d.Executer("variante nombre=2", r) && Contient(Texte(d), "colonnes=8 rangees=16") && Contient(Texte(d), "fils_x=128 fils_y=64"), "variante nombre", Texte(d).CStr());
-		Verifie(d.Executer("variante taille=2", r) && Contient(Texte(d), "colonnes=4 rangees=8") && Contient(Texte(d), "fils_x=64 fils_y=32"), "variante taille", Texte(d).CStr());
-		Verifie(d.Executer("regler t taille=2 irregulier=0.2", r) && Contient(Texte(d), "fils_x=32 fils_y=16 irregulier=0.2") && Contient(Texte(d), "colonnes=4"), "regler un noeud, en taille", Texte(d).CStr());
-		Verifie(d.Executer("regler c lumiere=0", r) && Contient(Texte(d), "0 #000000; 1 #000000"), "regler une rampe, en lumiere", Texte(d).CStr());
+		d.ExecuteText("ajouter briques a colonnes=4 rangees=8\najouter tissage t fils_x=64 fils_y=32\najouter rampe c arrets=\"0 #404040; 1 #808080\"", r);
+		Verifie(d.Execute("variante nombre=2", r) && Contient(Texte(d), "colonnes=8 rangees=16") && Contient(Texte(d), "fils_x=128 fils_y=64"), "variante nombre", Texte(d).CStr());
+		Verifie(d.Execute("variante taille=2", r) && Contient(Texte(d), "colonnes=4 rangees=8") && Contient(Texte(d), "fils_x=64 fils_y=32"), "variante taille", Texte(d).CStr());
+		Verifie(d.Execute("regler t taille=2 irregulier=0.2", r) && Contient(Texte(d), "fils_x=32 fils_y=16 irregulier=0.2") && Contient(Texte(d), "colonnes=4"), "regler un noeud, en taille", Texte(d).CStr());
+		Verifie(d.Execute("regler c lumiere=0", r) && Contient(Texte(d), "0 #000000; 1 #000000"), "regler une rampe, en lumiere", Texte(d).CStr());
 	}
 	{ // redire une couche la refait ; fausse, l'ancienne reste
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("modele pierre\ncouche rouille couleur=rouille quantite=0.2", r);
-		const uint32 n = d.Graphe().NodeCount();
+		d.ExecuteText("modele pierre\ncouche rouille couleur=rouille quantite=0.2", r);
+		const uint32 n = d.Graph().NodeCount();
 		const NkString t0 = Texte(d);
-		Verifie(d.Executer("couche rouille couleur=rouille quantite=0.6", r) && d.Graphe().NodeCount() == n && Contient(r, "refaite"), "une couche redite est refaite", r.CStr());
-		d.Annuler();
-		Verifie(!d.Executer("couche rouille couleur=rouille motif=zebre", r) && Texte(d) == t0, "une couche fausse laisse l'ancienne", r.CStr());
-		Verifie(d.Executer("couche voile couleur=blanc quantite=1", r) && (d.Executer("erreurs", r), r == NkString("aucune erreur")), "une couche pleine n'a pas de noeud inutile", r.CStr());
+		Verifie(d.Execute("couche rouille couleur=rouille quantite=0.6", r) && d.Graph().NodeCount() == n && Contient(r, "refaite"), "une couche redite est refaite", r.CStr());
+		d.Undo();
+		Verifie(!d.Execute("couche rouille couleur=rouille motif=zebre", r) && Texte(d) == t0, "une couche fausse laisse l'ancienne", r.CStr());
+		Verifie(d.Execute("couche voile couleur=blanc quantite=1", r) && (d.Execute("erreurs", r), r == NkString("aucune erreur")), "une couche pleine n'a pas de noeud inutile", r.CStr());
 	}
 
 	// ── « ERREURS » ──────────────────────────────────────────────────────────
-	for (uint32 i = 0; i < NkTexModeleCount(); ++i) {
+	for (uint32 i = 0; i < NkTexPresetCount(); ++i) {
 		NkTexDocument d;
 		NkString r, cmd("modele ");
-		cmd.Append(NkTexModeleAt(i).cle);
-		d.Executer(cmd.CStr(), r);
-		d.Executer("erreurs", r);
+		cmd.Append(NkTexPresetAt(i).key);
+		d.Execute(cmd.CStr(), r);
+		d.Execute("erreurs", r);
 		cmd.Append(" : ");
 		cmd.Append(r);
 		Verifie(r == NkString("aucune erreur"), "un modele de la bibliotheque n'a pas de defaut", cmd.CStr());
@@ -222,18 +222,18 @@ unsigned BancIASansModele(unsigned *cas) {
 	{
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("modele bois\ndelier sortie.couleur", r);
-		d.Executer("erreurs", r);
+		d.ExecuteText("modele bois\ndelier sortie.couleur", r);
+		d.Execute("erreurs", r);
 		Verifie(Contient(r, "la matiere est grise") && Contient(r, "relier avec_joint -> sortie.couleur"), "erreurs : le fil manquant est nomme", r.CStr());
 	}
 
 	{
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("modele lin\ndelier sortie.hauteur", r);
-		d.Executer("erreurs", r);
+		d.ExecuteText("modele lin\ndelier sortie.hauteur", r);
+		d.Execute("erreurs", r);
 		Verifie(Contient(r, "relier fils.hauteur -> sortie.hauteur"), "erreurs : le relief perdu", r.CStr());
-		d.ExecuterTexte("nouveau\najouter bruit b\najouter melange m\nregler m masque=b fond=0.2", r);
+		d.ExecuteText("nouveau\najouter bruit b\najouter melange m\nregler m masque=b fond=0.2", r);
 		Verifie(Contient(Texte(d), "relier b.valeur -> m.masque") && Contient(Texte(d), "fond=0.2"), "regler une entree par un noeud : un fil", Texte(d).CStr());
 	}
 
@@ -241,8 +241,8 @@ unsigned BancIASansModele(unsigned *cas) {
 	{
 		static const char *const kP[][2] = {{"Des planches de chêne", "bois"}, {"un parquet", "bois"}, {"Du tissu pour un rideau", "lin"}, {"une roche", "pierre"}, {"des carreaux blancs", "carrelage"}, {"de la lave en fusion", ""}};
 		for (auto &x : kP) {
-			const NkTexModele *m = NkTexModeleProche(x[0]);
-			Verifie(NkString(m ? m->cle : "") == NkString(x[1]), x[0], m ? m->cle : "aucun");
+			const NkTexPreset *m = NkTexNearestPreset(x[0]);
+			Verifie(NkString(m ? m->key : "") == NkString(x[1]), x[0], m ? m->key : "aucun");
 		}
 	}
 
@@ -268,9 +268,9 @@ unsigned BancIASansModele(unsigned *cas) {
 		for (auto &x : kC) {
 			NkTexDocument d;
 			NkString r, t;
-			d.ExecuterTexte(x[0], r);
+			d.ExecuteText(x[0], r);
 			NkVector<NkString> l;
-			NkTexIAConseils(d, x[1], l);
+			NkTexAISuggestions(d, x[1], l);
 			for (usize i = 0; i < l.Size(); ++i) {
 				t.Append(i ? "|" : "");
 				t.Append(l[i]);
@@ -280,11 +280,11 @@ unsigned BancIASansModele(unsigned *cas) {
 		// chaque proposition se joue : une commande refusee serait une mauvaise lecon
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele bois", r);
+		d.Execute("modele bois", r);
 		NkVector<NkString> l;
-		NkTexIAConseils(d, "sombre, huile, mat, vif, terne, grossier, relief, use, sale, rouille, mousse, lichen, neige, rayures, coulures, briques, bleu", l);
+		NkTexAISuggestions(d, "sombre, huile, mat, vif, terne, grossier, relief, use, sale, rouille, mousse, lichen, neige, rayures, coulures, briques, bleu", l);
 		for (usize i = 0; i < l.Size(); ++i)
-			Verifie(d.Executer(l[i].CStr(), r), l[i].CStr(), r.CStr());
+			Verifie(d.Execute(l[i].CStr(), r), l[i].CStr(), r.CStr());
 		char b[40];
 		NkSnprintf(b, sizeof(b), "%u lignes", (uint32)l.Size());
 		Verifie(l.Size() == 16, "chaque mot a sa commande (vif et terne : la meme cle, une seule ligne)", b);
@@ -307,152 +307,152 @@ unsigned BancIASansModele(unsigned *cas) {
 	{ // « couche » sur un noeud du graphe : un reglage de ce noeud, ce que la couche ne connait pas s'oublie
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele bois", r);
-		NkTexIASession s;
-		s.Commencer(d, "deux fois plus de lames");
-		Verifie(Contient(s.Messages()[s.Messages().Size() - 1].texte, "variante nombre=2\n"), "la proposition est dans la demande");
-		s.Recevoir("couche lames motif=briques colonnes=10 rangees=1 couleur=#ffffff");
-		s.Poser(d, r);
+		d.Execute("modele bois", r);
+		NkTexAISession s;
+		s.Begin(d, "deux fois plus de lames");
+		Verifie(Contient(s.Messages()[s.Messages().Size() - 1].text, "variante nombre=2\n"), "la proposition est dans la demande");
+		s.Receive("couche lames motif=briques colonnes=10 rangees=1 couleur=#ffffff");
+		s.Apply(d, r);
 		NkTexDocument d2;
 		NkString r2;
-		d2.Executer("modele bois", r2);
-		NkTexIASession s2;
-		s2.Commencer(d2, "rends le bois plus clair et mets deux fois plus de lames");
-		s2.Recevoir("variante lumiere=1.5\ncouche bois motif=taches couleur=#f5f5dc quantite=0.8\najouter lames type=briques colonnes=10 rangees=1");
-		s2.Poser(d2, r2);
-		Verifie(Contient(r2, "regler lames colonnes=10 rangees=1 :") && !Contient(r2, "couche bois") && s2.Reponses() == 1, "« ajouter lames type=briques » regle le noeud lames, et le bois ne se recouvre pas", r2.CStr());
+		d2.Execute("modele bois", r2);
+		NkTexAISession s2;
+		s2.Begin(d2, "rends le bois plus clair et mets deux fois plus de lames");
+		s2.Receive("variante lumiere=1.5\ncouche bois motif=taches couleur=#f5f5dc quantite=0.8\najouter lames type=briques colonnes=10 rangees=1");
+		s2.Apply(d2, r2);
+		Verifie(Contient(r2, "regler lames colonnes=10 rangees=1 :") && !Contient(r2, "couche bois") && s2.AnswerCount() == 1, "« ajouter lames type=briques » regle le noeud lames, et le bois ne se recouvre pas", r2.CStr());
 		Verifie(Contient(r, "regler lames colonnes=10 rangees=1 :") && !Contient(Texte(d), "lames_motif"), "une couche sur un noeud devient un reglage", r.CStr());
 	}
 	{ // le geste de trop : la proposition est jouee, le reste est ecarte, et un modele de confiance garde tout
 		for (int32 sur = 0; sur < 2; ++sur) {
 			NkTexDocument d;
 			NkString r;
-			d.Executer("modele carrelage", r);
-			NkTexIASession s;
-			s.prudent = sur == 0;
-			s.Commencer(d, "Ajoute des taches de rouille sur le carrelage.");
-			const NkTexIAEtat e = s.Recevoir("couche rouille motif=taches couleur=#8a4520 quantite=0.25 rugosite=0.9\nregler avec_joint mode=ajouter");
-			s.Poser(d, r);
-			Verifie(e == NkTexIAEtat::NK_FINI && Contient(r, "couche rouille posee") && Contient(r, "regler avec_joint") == (sur == 1), sur ? "modele de confiance : tout passe" : "le geste de trop est ecarte", r.CStr());
+			d.Execute("modele carrelage", r);
+			NkTexAISession s;
+			s.careful = sur == 0;
+			s.Begin(d, "Ajoute des taches de rouille sur le carrelage.");
+			const NkTexAIState e = s.Receive("couche rouille motif=taches couleur=#8a4520 quantite=0.25 rugosite=0.9\nregler avec_joint mode=ajouter");
+			s.Apply(d, r);
+			Verifie(e == NkTexAIState::NK_TexAIState_Finished && Contient(r, "couche rouille posee") && Contient(r, "regler avec_joint") == (sur == 1), sur ? "modele de confiance : tout passe" : "le geste de trop est ecarte", r.CStr());
 		}
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("modele bois\ndelier sortie.couleur", r);
-		NkTexIASession s;
-		s.Commencer(d, "La matière est devenue toute grise, corrige-la.");
-		const NkTexIAEtat e = s.Recevoir("relier avec_joint -> sortie.couleur\nregler sortie couleur=#808080 rugosite=0.95");
-		s.Poser(d, r);
-		Verifie(e == NkTexIAEtat::NK_FINI && Contient(Texte(d), "relier avec_joint.sortie -> sortie.couleur"), "reparer, sans le geste de trop", r.CStr());
-		s.Commencer(d, "rends-la mate");
-		Verifie(s.Recevoir("regler avec_joint opacite=0.9") == NkTexIAEtat::NK_FINI && s.Commandes().Size() == 1 && s.Commandes()[0] == NkString("variante mat=0.3") && Contient(s.Message(), "plus mate"), "rien d'utile : la proposition est jouee, et dite", s.Message().CStr());
+		d.ExecuteText("modele bois\ndelier sortie.couleur", r);
+		NkTexAISession s;
+		s.Begin(d, "La matière est devenue toute grise, corrige-la.");
+		const NkTexAIState e = s.Receive("relier avec_joint -> sortie.couleur\nregler sortie couleur=#808080 rugosite=0.95");
+		s.Apply(d, r);
+		Verifie(e == NkTexAIState::NK_TexAIState_Finished && Contient(Texte(d), "relier avec_joint.sortie -> sortie.couleur"), "reparer, sans le geste de trop", r.CStr());
+		s.Begin(d, "rends-la mate");
+		Verifie(s.Receive("regler avec_joint opacite=0.9") == NkTexAIState::NK_TexAIState_Finished && s.Commands().Size() == 1 && s.Commands()[0] == NkString("variante mat=0.3") && Contient(s.Message(), "plus mate"), "rien d'utile : la proposition est jouee, et dite", s.Message().CStr());
 	}
 	{ // personne n'a nomme de couleur : la palette inventee s'ecarte, la couche proposee garde la sienne
 		NkTexDocument d;
 		NkString r;
-		NkTexIASession s;
-		s.Commencer(d, "un bois sombre, un peu usé");
-		s.Recevoir("modele bois\npalette #2f4f4f #3a3a3a\nvariante lumiere=0.5\ncouche usure motif=aretes couleur=#964b00 quantite=0.1");
-		s.Poser(d, r);
+		NkTexAISession s;
+		s.Begin(d, "un bois sombre, un peu usé");
+		s.Receive("modele bois\npalette #2f4f4f #3a3a3a\nvariante lumiere=0.5\ncouche usure motif=aretes couleur=#964b00 quantite=0.1");
+		s.Apply(d, r);
 		Verifie(!Contient(r, "palette") && Contient(r, "couche usure motif=aretes couleur=#9a8c78 quantite=0.1 :") && Contient(s.Prose(), "#2f4f4f"), "aucune couleur nommee : la matiere garde les siennes", r.CStr());
 	}
 	{ // dans une creation, une couche du nom de la matiere posee la cacherait : ecartee
 		NkTexDocument d;
 		NkString r;
-		NkTexIASession s;
-		s.Commencer(d, "du tissu de lin avec de la poussière");
-		s.Recevoir("modele lin\ncouche tissu motif=tissage couleur=#0d152c quantite=0.8\ncouche poussiere motif=taches couleur=#8c8064 quantite=0.2");
-		s.Poser(d, r);
+		NkTexAISession s;
+		s.Begin(d, "du tissu de lin avec de la poussière");
+		s.Receive("modele lin\ncouche tissu motif=tissage couleur=#0d152c quantite=0.8\ncouche poussiere motif=taches couleur=#8c8064 quantite=0.2");
+		s.Apply(d, r);
 		Verifie(!Contient(r, "couche tissu") && Contient(r, "couche poussiere"), "la matiere ne se recouvre pas elle-meme", r.CStr());
 	}
 	{ // une faute revient au modele, sa correction passe, et le tout fait UN cran
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele pierre", r);
+		d.Execute("modele pierre", r);
 		const NkString t0 = Texte(d);
-		const uint32 crans = d.NbAnnuler();
-		NkTexIASession s;
-		s.Commencer(d, "plus sombre, avec de la mousse");
-		Verifie(s.Mode() == NkTexIAMode::NK_MODIFIER && Contient(s.Messages()[s.Messages().Size() - 1].texte, "autres nœuds (« noeuds » les nomme)"), "le graphe est dans la demande, compte");
-		s.prudent = false;
-		s.Commencer(d, "plus sombre, avec de la mousse");
-		Verifie(Contient(s.Messages()[s.Messages().Size() - 1].texte, "pierres (cellules)"), "un modele de confiance recoit les noms");
+		const uint32 crans = d.UndoCount();
+		NkTexAISession s;
+		s.Begin(d, "plus sombre, avec de la mousse");
+		Verifie(s.Mode() == NkTexAIMode::NK_TexAIMode_Modify && Contient(s.Messages()[s.Messages().Size() - 1].text, "autres nœuds (« noeuds » les nomme)"), "le graphe est dans la demande, compte");
+		s.careful = false;
+		s.Begin(d, "plus sombre, avec de la mousse");
+		Verifie(Contient(s.Messages()[s.Messages().Size() - 1].text, "pierres (cellules)"), "un modele de confiance recoit les noms");
 		NkString nomme; // la suite aussi sans garde-fou : prudente, la session jouerait elle-meme la mousse (cas plus bas)
-		NkTexIADecrire(d, nomme, "des pierres plus grosses");
+		NkTexAIDescribe(d, nomme, "des pierres plus grosses");
 		Verifie(Contient(nomme, "pierres : cellules echelle_x=") && Contient(nomme, "detail (bruit)"), "un noeud nomme garde ses reglages", nomme.CStr());
-		const NkTexIAEtat e1 = s.Recevoir("variante lumiere=0.5\ncouche mousse motif=creu couleur=mousse");
-		const NkString &retour = s.Messages()[s.Messages().Size() - 1].texte;
-		Verifie(e1 == NkTexIAEtat::NK_ENCORE && Contient(retour, "motif inconnu « creu »") && Contient(retour, "creux"), "le refus revient au modele", retour.CStr());
+		const NkTexAIState e1 = s.Receive("variante lumiere=0.5\ncouche mousse motif=creu couleur=mousse");
+		const NkString &retour = s.Messages()[s.Messages().Size() - 1].text;
+		Verifie(e1 == NkTexAIState::NK_TexAIState_Still && Contient(retour, "motif inconnu « creu »") && Contient(retour, "creux"), "le refus revient au modele", retour.CStr());
 		Verifie(Texte(d) == t0, "le document ne bouge pas avant « Poser »");
-		const NkTexIAEtat e2 = s.Recevoir("couche mousse motif=creux couleur=mousse");
-		const bool pose = s.Poser(d, r);
-		Verifie(e2 == NkTexIAEtat::NK_FINI && s.Defauts().Empty() && pose && d.NbAnnuler() == crans + 1 && Contient(Texte(d), "mousse_masque"), "corrige, pose en un cran", r.CStr());
-		d.Annuler();
+		const NkTexAIState e2 = s.Receive("couche mousse motif=creux couleur=mousse");
+		const bool pose = s.Apply(d, r);
+		Verifie(e2 == NkTexAIState::NK_TexAIState_Finished && s.Issues().Empty() && pose && d.UndoCount() == crans + 1 && Contient(Texte(d), "mousse_masque"), "corrige, pose en un cran", r.CStr());
+		d.Undo();
 		Verifie(Texte(d) == t0, "annuler rend le document d'avant l'IA");
 	}
 	{ // un noeud relie a rien, une image qui n'a pas change : dits au modele
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele pierre", r);
-		NkTexIASession s;
-		s.Commencer(d, "ajoute du grain");
-		s.Recevoir("ajouter bruit grain echelle_x=200 echelle_y=200");
-		Verifie(Contient(s.Defauts(), "« grain » n'est relié à rien") && Contient(s.Defauts(), "n'a pas changé"), "ce qui ne se voit pas est dit", s.Defauts().CStr());
+		d.Execute("modele pierre", r);
+		NkTexAISession s;
+		s.Begin(d, "ajoute du grain");
+		s.Receive("ajouter bruit grain echelle_x=200 echelle_y=200");
+		Verifie(Contient(s.Issues(), "« grain » n'est relié à rien") && Contient(s.Issues(), "n'a pas changé"), "ce qui ne se voit pas est dit", s.Issues().CStr());
 	}
 	{ // pas d'effacement par surprise ; pas de fichier ; deux reponses au plus
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele pierre", r);
+		d.Execute("modele pierre", r);
 		const NkString t0 = Texte(d);
-		NkTexIASession s;
-		s.prudent = false;
-		s.Commencer(d, "mets de la mousse");
-		const NkTexIAEtat e1 = s.Recevoir("modele bois\nexporter C:/ailleurs");
-		Verifie(e1 == NkTexIAEtat::NK_ENCORE && Contient(s.Defauts(), "ce serait tout effacer") && Contient(s.Defauts(), "geste de l'utilisateur"), "ni effacer, ni ecrire un fichier", s.Defauts().CStr());
-		const NkTexIAEtat e2 = s.Recevoir("Je ne sais pas.");
-		Verifie(e2 == NkTexIAEtat::NK_ECHEC && !s.Poser(d, r) && Texte(d) == t0, "un echec ne touche a rien", r.CStr());
+		NkTexAISession s;
+		s.careful = false;
+		s.Begin(d, "mets de la mousse");
+		const NkTexAIState e1 = s.Receive("modele bois\nexporter C:/ailleurs");
+		Verifie(e1 == NkTexAIState::NK_TexAIState_Still && Contient(s.Issues(), "ce serait tout effacer") && Contient(s.Issues(), "geste de l'utilisateur"), "ni effacer, ni ecrire un fichier", s.Issues().CStr());
+		const NkTexAIState e2 = s.Receive("Je ne sais pas.");
+		Verifie(e2 == NkTexAIState::NK_TexAIState_Failure && !s.Apply(d, r) && Texte(d) == t0, "un echec ne touche a rien", r.CStr());
 	}
 	{ // la seconde reponse ne refait pas, et ne defait pas, ce que la premiere a reussi
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele pierre", r);
-		NkTexIASession s;
-		s.Commencer(d, "mets de la neige");
-		s.Recevoir("couche neige motif=creux couleur=blanc quantite=0.3\nregler joint entree=creux");
-		const uint32 n = (uint32)s.Commandes().Size();
-		const NkTexIAEtat e = s.Recevoir("couche neige motif=creux couleur=blanc quantite=0.3\nretirer neige\nannuler");
-		s.Poser(d, r);
-		Verifie(n == 1 && e == NkTexIAEtat::NK_FINI && s.Commandes().Size() == 1 && Contient(Texte(d), "neige_masque"), "la correction ne defait pas l'acquis", r.CStr());
-		NkTexIASession t;
-		t.Commencer(d, "plus sombre");
-		t.Recevoir("variante lumiere=0.5\nregler joint entree=creux");
-		t.Recevoir("Rien.");
-		Verifie(t.Defauts().Empty() && t.Commandes().Size() == 1, "« rien » clot la demande", t.Defauts().CStr());
+		d.Execute("modele pierre", r);
+		NkTexAISession s;
+		s.Begin(d, "mets de la neige");
+		s.Receive("couche neige motif=creux couleur=blanc quantite=0.3\nregler joint entree=creux");
+		const uint32 n = (uint32)s.Commands().Size();
+		const NkTexAIState e = s.Receive("couche neige motif=creux couleur=blanc quantite=0.3\nretirer neige\nannuler");
+		s.Apply(d, r);
+		Verifie(n == 1 && e == NkTexAIState::NK_TexAIState_Finished && s.Commands().Size() == 1 && Contient(Texte(d), "neige_masque"), "la correction ne defait pas l'acquis", r.CStr());
+		NkTexAISession t;
+		t.Begin(d, "plus sombre");
+		t.Receive("variante lumiere=0.5\nregler joint entree=creux");
+		t.Receive("Rien.");
+		Verifie(t.Issues().Empty() && t.Commands().Size() == 1, "« rien » clot la demande", t.Issues().CStr());
 	}
 	{ // creer par-dessus un document : l'ancien revient d'un cran
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele pierre", r);
+		d.Execute("modele pierre", r);
 		const NkString t0 = Texte(d);
-		NkTexIASession s;
-		s.Commencer(d, "Crée un bois clair");
-		Verifie(s.Mode() == NkTexIAMode::NK_CREER && Contient(s.Messages()[s.Messages().Size() - 1].texte, "modele bois"), "creer propose le modele proche");
-		s.Recevoir("modele bois\nvariante lumiere=1.5");
-		s.Poser(d, r);
+		NkTexAISession s;
+		s.Begin(d, "Crée un bois clair");
+		Verifie(s.Mode() == NkTexAIMode::NK_TexAIMode_Create && Contient(s.Messages()[s.Messages().Size() - 1].text, "modele bois"), "creer propose le modele proche");
+		s.Receive("modele bois\nvariante lumiere=1.5");
+		s.Apply(d, r);
 		Verifie(Contient(Texte(d), "cernes") && !Contient(Texte(d), "pierres"), "creer remplace", r.CStr());
-		d.Annuler();
+		d.Undo();
 		Verifie(Texte(d) == t0, "l'ancien document revient d'un cran", Texte(d).CStr());
 	}
 	{ // « annuler » par l'IA defait le dernier geste de l'utilisateur
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele lin", r);
+		d.Execute("modele lin", r);
 		const NkString t0 = Texte(d);
-		d.Executer("variante teinte=90", r);
-		NkTexIASession s;
-		s.Commencer(d, "annule");
-		const NkTexIAEtat e = s.Recevoir("annuler");
-		s.Poser(d, r);
-		Verifie(e == NkTexIAEtat::NK_FINI && Texte(d) == t0, "l'IA annule", r.CStr());
+		d.Execute("variante teinte=90", r);
+		NkTexAISession s;
+		s.Begin(d, "annule");
+		const NkTexAIState e = s.Receive("annuler");
+		s.Apply(d, r);
+		Verifie(e == NkTexAIState::NK_TexAIState_Finished && Texte(d) == t0, "l'IA annule", r.CStr());
 	}
 
 	// ── LES PHRASES D'UN VRAI UTILISATEUR (nkcraft-textures-3, 15/12) ─────────
@@ -460,13 +460,13 @@ unsigned BancIASansModele(unsigned *cas) {
 		static const char *const kL[][2] = {{"une moquete violette", "une moquette violette"}, {"du plastic rouge, vernni", "du plastic rouge, verni"}, {"la table est verte", "la table est verte"}, {"un livre ouvert", "un livre ouvert"},
 											{"A light green wood with old scratches", "un bois green clair avec vieux rayures"}, {"Make the stone darker and shiny", "fais le pierre fonce et brillant"}, {"un mat et un or", "un mat et un or"}};
 		for (auto &x : kL) {
-			const NkString l = NkTexIALirePhrase(x[0]);
+			const NkString l = NkTexAIReadSentence(x[0]);
 			Verifie(l == NkString(x[1]), x[0], l.CStr());
 		}
 		static const char *const kP[][2] = {{"une moquete", "moquette"}, {"Un sol en marbre", "marbre"}, {"une plaque de métal", "metal"}, {"un toit de tuiles", "tuiles"}, {"de la peinture écaillée sur un béton", "beton"}, {"a brick wall of the house", "briques"}};
 		for (auto &x : kP) {
-			const NkTexModele *m = NkTexModeleProche(NkTexIALirePhrase(x[0]).CStr());
-			Verifie(NkString(m ? m->cle : "") == NkString(x[1]), x[0], m ? m->cle : "aucun");
+			const NkTexPreset *m = NkTexNearestPreset(NkTexAIReadSentence(x[0]).CStr());
+			Verifie(NkString(m ? m->key : "") == NkString(x[1]), x[0], m ? m->key : "aucun");
 		}
 	}
 	{ // les conseils d'une CREATION lisent le modele de depart
@@ -480,9 +480,9 @@ unsigned BancIASansModele(unsigned *cas) {
 		for (auto &x : kC) {
 			NkTexDocument d;
 			NkString r, t;
-			d.ExecuterTexte(x[0], r);
+			d.ExecuteText(x[0], r);
 			NkVector<NkString> l;
-			NkTexIAConseils(d, x[1], l, true);
+			NkTexAISuggestions(d, x[1], l, true);
 			for (usize i = 0; i < l.Size(); ++i) {
 				t.Append(i ? "|" : "");
 				t.Append(l[i]);
@@ -492,55 +492,55 @@ unsigned BancIASansModele(unsigned *cas) {
 		NkVector<NkString> l;
 		bool approche = false;
 		NkTexDocument d;
-		NkTexIAConseils(d, "du vert cresson", l, true, &approche);
+		NkTexAISuggestions(d, "du vert cresson", l, true, &approche);
 		Verifie(approche, "« vert cresson » : la couleur proposee n'est qu'approchee");
-		NkTexIAConseils(d, "du vert olive", l, true, &approche);
+		NkTexAISuggestions(d, "du vert olive", l, true, &approche);
 		Verifie(!approche, "« vert olive » est connu");
-		NkTexIAConseils(d, "remets comme avant", l);
+		NkTexAISuggestions(d, "remets comme avant", l);
 		Verifie(l.Size() == 1 && l[0] == NkString("annuler"), "« comme avant » : annuler, et rien d'autre");
 		NkVector<NkString> inc;
-		NkTexIAInconnus("fais-moi un bois bleu qui ressemble à une girafe", inc);
+		NkTexAIUnknownWords("fais-moi un bois bleu qui ressemble à une girafe", inc);
 		Verifie(inc.Size() == 2 && inc[1] == NkString("girafe"), "les mots inconnus", inc.Size() ? inc[inc.Size() - 1].CStr() : "");
 	}
 	{ // une vraie matiere par-dessus une autre : elle se pose, se raccorde, se retire ; ses voisins gardent la leur
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele pierre", r);
+		d.Execute("modele pierre", r);
 		const NkString t0 = Texte(d);
-		NkTexCartes a, b;
-		d.Calculer(128, a, &r);
-		Verifie(d.Executer("couche lierre matiere=feuillage motif=taches quantite=0.5", r), "couche de matiere", r.CStr());
-		d.Calculer(128, b, &r);
+		NkTexMaps a, b;
+		d.Compute(128, a, &r);
+		Verifie(d.Execute("couche lierre matiere=feuillage motif=taches quantite=0.5", r), "couche de matiere", r.CStr());
+		d.Compute(128, b, &r);
 		uint32 pareils = 0, verts = 0;
-		for (usize i = 0; i < a.couleur.px.Size(); i += 3) {
-			const bool p = a.couleur.px[i] == b.couleur.px[i] && a.couleur.px[i + 1] == b.couleur.px[i + 1];
+		for (usize i = 0; i < a.color.px.Size(); i += 3) {
+			const bool p = a.color.px[i] == b.color.px[i] && a.color.px[i + 1] == b.color.px[i + 1];
 			pareils += p ? 1u : 0u;
-			verts += !p && b.couleur.px[i + 1] > b.couleur.px[i] ? 1u : 0u;
+			verts += !p && b.color.px[i + 1] > b.color.px[i] ? 1u : 0u;
 		}
 		char n[120];
-		NkSnprintf(n, sizeof(n), "pareils %u, verts %u sur 16384, raccord %.2f", pareils, verts, (double)NkTexRaccord(b.couleur));
-		Verifie(pareils > 16384u * 35 / 100 && pareils < 16384u * 60 / 100 && verts > 16384u * 30 / 100 && NkTexRaccord(b.couleur) < 2.f, "la moitie est de pierre, l'autre de feuilles", n);
+		NkSnprintf(n, sizeof(n), "pareils %u, verts %u sur 16384, raccord %.2f", pareils, verts, (double)NkTexSeam(b.color));
+		Verifie(pareils > 16384u * 35 / 100 && pareils < 16384u * 60 / 100 && verts > 16384u * 30 / 100 && NkTexSeam(b.color) < 2.f, "la moitie est de pierre, l'autre de feuilles", n);
 		// la palette vise la matiere, sous la couche
-		d.Executer("palette #202020 #404040 #606060", r);
+		d.Execute("palette #202020 #404040 #606060", r);
 		Verifie(Contient(r, "couleur_pierre"), "palette sous une couche : la pierre, pas le lierre", r.CStr());
-		d.Annuler();
-		d.Executer("retirer lierre", r);
+		d.Undo();
+		d.Execute("retirer lierre", r);
 		Verifie(Texte(d) == t0, "retirer la couche de matiere rend la pierre", r.CStr());
-		Verifie(!d.Executer("couche x matiere=licorne", r) && Contient(r, "pas de modele"), "matiere inconnue : refus motive", r.CStr());
+		Verifie(!d.Execute("couche x matiere=licorne", r) && Contient(r, "pas de modele"), "matiere inconnue : refus motive", r.CStr());
 	}
 	{ // veines et craquelures : la part demandee, en traits fins
 		for (const char *m : {"veines", "craquelures"}) {
 			NkTexDocument d;
 			NkString r;
-			d.ExecuterTexte("modele uni\npalette #ffffff #ffffff", r);
-			Verifie(d.Executer((NkString("couche v motif=") + NkString(m) + NkString(" couleur=#000000 quantite=0.1")).CStr(), r), m, r.CStr());
-			NkTexCartes c;
-			d.Calculer(256, c, &r);
+			d.ExecuteText("modele uni\npalette #ffffff #ffffff", r);
+			Verifie(d.Execute((NkString("couche v motif=") + NkString(m) + NkString(" couleur=#000000 quantite=0.1")).CStr(), r), m, r.CStr());
+			NkTexMaps c;
+			d.Compute(256, c, &r);
 			uint32 noirs = 0, bords = 0;
 			for (int32 i = 0; i < 65536; ++i) {
-				const bool n = c.couleur.px[(usize)i * 3] < 0.5f;
+				const bool n = c.color.px[(usize)i * 3] < 0.5f;
 				noirs += n ? 1u : 0u;
-				bords += n != (c.couleur.px[(usize)((i & ~255) | ((i + 1) & 255)) * 3] < 0.5f) ? 1u : 0u;
+				bords += n != (c.color.px[(usize)((i & ~255) | ((i + 1) & 255)) * 3] < 0.5f) ? 1u : 0u;
 			}
 			char n[80];
 			NkSnprintf(n, sizeof(n), "noirs %u, passages %u", noirs, bords);
@@ -551,25 +551,25 @@ unsigned BancIASansModele(unsigned *cas) {
 	{ // L'IMPOSSIBLE et la QUESTION se disent ; une excuse ne passe pas devant ce que nos mots savent faire
 		NkTexDocument d;
 		NkString r;
-		NkTexIASession s;
-		s.Commencer(d, "une texture qui sent la vanille");
-		NkTexIAEtat e = s.Recevoir("dire Je ne peux pas.");
-		Verifie(e == NkTexIAEtat::NK_ECHEC && s.Impossible() && Contient(s.Message(), "odeur") && Contient(s.Message(), "Rien n'a changé"), "une odeur : dite impossible", s.Message().CStr());
-		s.Commencer(d, "fais-le tourner sur lui-même");
-		e = s.Recevoir("dire Une texture ne tourne pas toute seule.");
-		Verifie(e == NkTexIAEtat::NK_ECHEC && s.Impossible() && Contient(s.Message(), "ne tourne pas"), "l'IA dit l'impossible", s.Message().CStr());
-		s.Commencer(d, "quelque chose de joli");
-		e = s.Recevoir("demander Plutôt du bois ou de la pierre ?");
-		Verifie(e == NkTexIAEtat::NK_ECHEC && s.Interroge() && Contient(s.Message(), "bois ou de la pierre"), "l'IA pose une question", s.Message().CStr());
-		s.Commencer(d, "un bois sombre");
-		e = s.Recevoir("dire Je ne sais pas faire du bois.");
-		Verifie(e == NkTexIAEtat::NK_FINI && !s.Impossible() && s.Commandes().Size() == 2 && Contient(s.Message(), "assombrie"), "une excuse ne remplace pas ce que nos mots savent faire", s.Message().CStr());
-		s.Commencer(d, "un truc zarbi");
-		s.Recevoir("");
-		e = s.Recevoir("");
-		Verifie(e == NkTexIAEtat::NK_ECHEC && Contient(s.Message(), "Rien n'a changé") && Contient(s.Message(), "un truc zarbi"), "rien compris : c'est dit", s.Message().CStr());
-		s.Commencer(d, "un cuir rouge façon girafe");
-		s.Recevoir("");
+		NkTexAISession s;
+		s.Begin(d, "une texture qui sent la vanille");
+		NkTexAIState e = s.Receive("dire Je ne peux pas.");
+		Verifie(e == NkTexAIState::NK_TexAIState_Failure && s.Impossible() && Contient(s.Message(), "odeur") && Contient(s.Message(), "Rien n'a changé"), "une odeur : dite impossible", s.Message().CStr());
+		s.Begin(d, "fais-le tourner sur lui-même");
+		e = s.Receive("dire Une texture ne tourne pas toute seule.");
+		Verifie(e == NkTexAIState::NK_TexAIState_Failure && s.Impossible() && Contient(s.Message(), "ne tourne pas"), "l'IA dit l'impossible", s.Message().CStr());
+		s.Begin(d, "quelque chose de joli");
+		e = s.Receive("demander Plutôt du bois ou de la pierre ?");
+		Verifie(e == NkTexAIState::NK_TexAIState_Failure && s.AsksQuestion() && Contient(s.Message(), "bois ou de la pierre"), "l'IA pose une question", s.Message().CStr());
+		s.Begin(d, "un bois sombre");
+		e = s.Receive("dire Je ne sais pas faire du bois.");
+		Verifie(e == NkTexAIState::NK_TexAIState_Finished && !s.Impossible() && s.Commands().Size() == 2 && Contient(s.Message(), "assombrie"), "une excuse ne remplace pas ce que nos mots savent faire", s.Message().CStr());
+		s.Begin(d, "un truc zarbi");
+		s.Receive("");
+		e = s.Receive("");
+		Verifie(e == NkTexAIState::NK_TexAIState_Failure && Contient(s.Message(), "Rien n'a changé") && Contient(s.Message(), "un truc zarbi"), "rien compris : c'est dit", s.Message().CStr());
+		s.Begin(d, "un cuir rouge façon girafe");
+		s.Receive("");
 		Verifie(Contient(s.Message(), "Pas compris : ") && Contient(s.Message(), "girafe"), "un mot non compris est cite", s.Message().CStr());
 	}
 	{ // UNE TUILE REPETEE NE MONTRE PAS SES NUAGES : les grandes plages (un huitieme de tuile) restent egales
@@ -581,13 +581,13 @@ unsigned BancIASansModele(unsigned *cas) {
 				for (; *p && *p != '\n'; ++p)
 					l.Append(*p);
 				p += *p ? 1 : 0;
-				d.Executer(l.CStr(), r);
+				d.Execute(l.CStr(), r);
 			}
-			NkTexCartes c;
-			d.Calculer(256, c, &r);
+			NkTexMaps c;
+			d.Compute(256, c, &r);
 			float32 moy = 0.f, q = 0.f, bloc[64] = {};
-			for (int32 i = 0; i < 65536 && c.couleur.px.Size() >= 65536u * 3u; ++i) {
-				const float32 *x = &c.couleur.px[(usize)i * 3];
+			for (int32 i = 0; i < 65536 && c.color.px.Size() >= 65536u * 3u; ++i) {
+				const float32 *x = &c.color.px[(usize)i * 3];
 				bloc[((i >> 13) << 3) | ((i & 255) >> 5)] += (0.2126f * x[0] + 0.7152f * x[1] + 0.0722f * x[2]) / 1024.f;
 			}
 			for (float32 b : bloc)
@@ -612,15 +612,15 @@ unsigned BancIASansModele(unsigned *cas) {
 			NkTexDocument d;
 			NkString r, o;
 			if (modele[0])
-				d.Executer((NkString("modele ") + NkString(modele)).CStr(), r);
+				d.Execute((NkString("modele ") + NkString(modele)).CStr(), r);
 			if (avant[0])
-				d.Executer(avant, r);
-			NkTexIASession s;
-			s.Commencer(d, demande);
-			if (s.Recevoir(reponse) == NkTexIAEtat::NK_ENCORE)
-				s.Recevoir("rien");
-			for (usize i = 0; i < s.Commandes().Size(); ++i)
-				o = o + s.Commandes()[i] + NkString("\n");
+				d.Execute(avant, r);
+			NkTexAISession s;
+			s.Begin(d, demande);
+			if (s.Receive(reponse) == NkTexAIState::NK_TexAIState_Still)
+				s.Receive("rien");
+			for (usize i = 0; i < s.Commands().Size(); ++i)
+				o = o + s.Commands()[i] + NkString("\n");
 			message = s.Message();
 			return o;
 		};
@@ -673,45 +673,45 @@ unsigned BancIASansModele(unsigned *cas) {
 	{ // LE CAS DU TISSU BORDEAUX : le modele regle une couleur a cote, la demande est faite quand meme
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele lin", r);
-		NkTexIASession s;
-		s.Commencer(d, "Teins ce tissu en rouge bordeaux.");
-		const NkTexIAEtat e = s.Recevoir("regler fils couleur=#8d7f68\ncouche lin motif=tissage couleur=#964b00 quantite=0.8");
-		s.Poser(d, r);
-		Verifie(e == NkTexIAEtat::NK_FINI && Contient(Texte(d), "#5c1a24") && !Contient(Texte(d), "lin_motif"), "tissu bordeaux : fait par nos mots", r.CStr());
+		d.Execute("modele lin", r);
+		NkTexAISession s;
+		s.Begin(d, "Teins ce tissu en rouge bordeaux.");
+		const NkTexAIState e = s.Receive("regler fils couleur=#8d7f68\ncouche lin motif=tissage couleur=#964b00 quantite=0.8");
+		s.Apply(d, r);
+		Verifie(e == NkTexAIState::NK_TexAIState_Finished && Contient(Texte(d), "#5c1a24") && !Contient(Texte(d), "lin_motif"), "tissu bordeaux : fait par nos mots", r.CStr());
 	}
 	{ // les quatre garde-fous du relais
 		NkTexDocument d;
 		NkString r;
-		d.Executer("modele metal", r);
-		NkTexIASession s;
-		s.Commencer(d, "rends le métal plus brillant");
-		s.Recevoir("regler couleur_metal brillant=0.7");
-		Verifie(s.Commandes().Size() == 1 && s.Commandes()[0] == NkString("variante brillant=0.7"), "« regler noeud brillant » devient une variante", s.Commandes().Size() ? s.Commandes()[0].CStr() : "");
-		s.Commencer(d, "peins-le en rouge");
-		s.Recevoir("palette #3f4a38 #7d8c6c #b4c0a0");
-		Verifie(s.Commandes().Size() == 1 && Contient(s.Commandes()[0], "#b02a22"), "la couleur nommee, pas celle d'un exemple", s.Commandes().Size() ? s.Commandes()[0].CStr() : "");
-		s.Commencer(d, "plus sombre");
-		s.Recevoir("variante lumiere=1.8 relief=2");
-		Verifie(s.Commandes().Size() == 1 && Contient(s.Commandes()[0], "lumiere=0.5"), "une variante a contresens est redressee", s.Commandes().Size() ? s.Commandes()[0].CStr() : "");
+		d.Execute("modele metal", r);
+		NkTexAISession s;
+		s.Begin(d, "rends le métal plus brillant");
+		s.Receive("regler couleur_metal brillant=0.7");
+		Verifie(s.Commands().Size() == 1 && s.Commands()[0] == NkString("variante brillant=0.7"), "« regler noeud brillant » devient une variante", s.Commands().Size() ? s.Commands()[0].CStr() : "");
+		s.Begin(d, "peins-le en rouge");
+		s.Receive("palette #3f4a38 #7d8c6c #b4c0a0");
+		Verifie(s.Commands().Size() == 1 && Contient(s.Commands()[0], "#b02a22"), "la couleur nommee, pas celle d'un exemple", s.Commands().Size() ? s.Commands()[0].CStr() : "");
+		s.Begin(d, "plus sombre");
+		s.Receive("variante lumiere=1.8 relief=2");
+		Verifie(s.Commands().Size() == 1 && Contient(s.Commands()[0], "lumiere=0.5"), "une variante a contresens est redressee", s.Commands().Size() ? s.Commands()[0].CStr() : "");
 		NkTexDocument b2;
-		b2.Executer("modele bois", r);
-		s.Commencer(b2, "les planches sont trop larges");
-		s.Recevoir("regler avec_joint taille=0.5\nregler rugosite taille=0.5\nregler relief taille=0.5");
-		Verifie(s.Commandes().Size() == 1 && s.Commandes()[0] == NkString("variante taille=0.5"), "un reglage dit trois fois n'est fait qu'une");
+		b2.Execute("modele bois", r);
+		s.Begin(b2, "les planches sont trop larges");
+		s.Receive("regler avec_joint taille=0.5\nregler rugosite taille=0.5\nregler relief taille=0.5");
+		Verifie(s.Commands().Size() == 1 && s.Commands()[0] == NkString("variante taille=0.5"), "un reglage dit trois fois n'est fait qu'une");
 		NkTexDocument neuf;
-		s.Commencer(neuf, "un sol en marbre blanc avec des veines grises");
-		s.Recevoir("modele marbre\npalette #f2f2f0 #c4c4c3 #808080\ncouche sol motif=veines couleur=#808080 quantite=0.8\nvariante relief=4");
-		Verifie(s.Commandes().Size() == 2, "tous les mots sont connus : ni couche ni reglage de trop", s.Message().CStr());
-		s.Commencer(d, "mets de la rouille");
+		s.Begin(neuf, "un sol en marbre blanc avec des veines grises");
+		s.Receive("modele marbre\npalette #f2f2f0 #c4c4c3 #808080\ncouche sol motif=veines couleur=#808080 quantite=0.8\nvariante relief=4");
+		Verifie(s.Commands().Size() == 2, "tous les mots sont connus : ni couche ni reglage de trop", s.Message().CStr());
+		s.Begin(d, "mets de la rouille");
 		NkString t("couche rouille motif=taches couleur=#8a4520 quantite=0.3\n");
 		for (int32 i = 0; i < 12; ++i) {
 			char b[96];
 			NkSnprintf(b, sizeof(b), "couche rouille%d motif=taches couleur=#8a4520 quantite=0.3\n", i);
 			t.Append(b);
 		}
-		s.Recevoir(t.CStr());
-		Verifie(s.Commandes().Size() <= 3, "un modele qui enfile les couches : trois au plus");
+		s.Receive(t.CStr());
+		Verifie(s.Commands().Size() <= 3, "un modele qui enfile les couches : trois au plus");
 	}
 	if (cas)
 		*cas = sCas;
@@ -721,11 +721,11 @@ unsigned BancIASansModele(unsigned *cas) {
 static void Valeur3() {
 	NkTexDocument d;
 	NkString r;
-	d.ExecuterTexte("ajouter uniforme u couleur=#808080\nrelier u -> sortie.couleur\nvariante chaleur=1", r);
-	NkTexCartes c;
-	d.Calculer(16, c, &r);
+	d.ExecuteText("ajouter uniforme u couleur=#808080\nrelier u -> sortie.couleur\nvariante chaleur=1", r);
+	NkTexMaps c;
+	d.Compute(16, c, &r);
 	// #808080 = 0.215861 ; l = 0.2126 x 1.45 + 0.7152 + 0.0722 x 0.55 = 1.06318 ; r = 0.215861 x 1.45 / l = 0.294399, b = 0.111669
-	const float32 *p = c.couleur.px.Data();
+	const float32 *p = c.color.px.Data();
 	char n[120];
 	NkSnprintf(n, sizeof(n), "%.4f %.4f %.4f", (double)p[0], (double)p[1], (double)p[2]);
 	Verifie(p[0] > 0.2912f && p[0] < 0.2976f && p[2] > 0.1090f && p[2] < 0.1143f, "variante chaleur=1 sur un gris", n);

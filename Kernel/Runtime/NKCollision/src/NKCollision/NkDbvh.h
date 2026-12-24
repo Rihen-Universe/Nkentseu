@@ -23,6 +23,7 @@
 
 /**
  * @file NkDbvh.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'arbre dynamique de boîtes englobantes (DBVH), phase large persistante de NkWorld.
  * @ingroup CollisionModule
  */

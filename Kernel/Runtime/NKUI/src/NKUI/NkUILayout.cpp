@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUILayout.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Logique de layout — placement, scroll, splitter.
  */
 

@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkParticules2DFabrique.h — fabriquer les corps de NkParticules2D
 //

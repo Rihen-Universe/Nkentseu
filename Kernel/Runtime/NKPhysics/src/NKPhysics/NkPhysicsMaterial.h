@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkPhysicsMaterial.h — Matériau physique (friction/restitution). [SCAFFOLD]

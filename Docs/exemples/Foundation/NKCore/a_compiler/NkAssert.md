@@ -167,7 +167,7 @@ nkentseu::NkAssertAction DevEnvironmentCallback(const nkentseu::NkAssertionInfo&
 	);
 
 	// En développement : breakpoint pour inspection interactive
-	return nkentseu::NkAssertAction::NK_BREAK;
+	return nkentseu::NkAssertAction::NK_AssertAction_Break;
 }
 
 // Handler pour tests automatisés : capture sans interruption
@@ -176,7 +176,7 @@ nkentseu::NkAssertAction TestEnvironmentCallback(const nkentseu::NkAssertionInfo
 	TestReporter::RecordAssertionFailure(info);
 
 	// Continuer l'exécution du test
-	return nkentseu::NkAssertAction::NK_CONTINUE;
+	return nkentseu::NkAssertAction::NK_AssertAction_Continue;
 }
 
 // Configuration conditionnelle au démarrage

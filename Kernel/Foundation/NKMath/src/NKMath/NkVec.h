@@ -18,7 +18,7 @@
 //     uniquement pour NkVec3T car ils ont un sens physique en 3D
 //   - NkVec2T expose les équivalents 2D lorsque cela a du sens
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfGlyphList.cpp — nom de glyphe -> texte UTF-8, d'apres la Adobe Glyph
 // List (AGL). C'est la cle qui rend LISIBLES les polices Type 1 des PDF

@@ -22,7 +22,7 @@
 // d'extension principal) plutôt que NkToString pour éviter les problèmes
 // de recherche ADL en deux phases avec les types dans nkentseu::math.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 

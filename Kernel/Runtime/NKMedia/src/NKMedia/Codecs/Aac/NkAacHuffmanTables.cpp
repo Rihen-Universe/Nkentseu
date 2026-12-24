@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacHuffmanTables.cpp - codebooks Huffman AAC-LC.
 // Donnees du standard ISO/IEC 14496-3 (obligatoires pour l'interoperabilite),

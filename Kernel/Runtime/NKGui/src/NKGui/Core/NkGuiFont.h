@@ -28,7 +28,7 @@ namespace nkentseu {
 				// (26/10) LES IDEOGRAMMES A LA DEMANDE : ce que la police a charge (pour se refaire a l'identique,
 				// ideogrammes compris), et l'etat de son repli CJK
 				bool depuisFichier = false;
-				NkEmbeddedFontId idCharge = NkEmbeddedFontId::Inter;
+				NkEmbeddedFontId idCharge = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
 				char cheminCharge[600] = {};
 				float32 tailleChargee = 0.f;
 				bool replisExternes = false;
@@ -37,7 +37,7 @@ namespace nkentseu {
 
 				// (19/11/2026) CE QUE LE CHARGEMENT APPLIQUE A L'ATLAS : a poser AVANT LoadEmbedded / LoadFromFile ; un
 				// rechargement (ideogrammes a la demande) les garde. Par defaut : l'atlas d'avant, a l'identique.
-				/// Position sous le pixel : 0 = non ; N >= 2 = N positions par pixel (NkFontConfig::sousPixelH).
+				/// Position sous le pixel : 0 = non ; N >= 2 = N positions par pixel (NkFontConfig::subpixelH).
 				int32 sousPixel = 0;
 				/// Contour par distance, en pixels : la face dessine le glyphe DILATE (NkFontConfig::contourPx).
 				float32 contourPx = 0.f;
@@ -47,16 +47,16 @@ namespace nkentseu {
 				/// un texel par pixel, calé par AddText ; avant : deux texels par pixel, que le filtre du GPU melange),
 				/// sans effet avec `sousPixel`. Faux (defaut) : l'atlas d'avant, a l'identique.
 				bool nette = false;
-				/// La courbe de couverture (NkFontConfig::gammaCouverture) ; 1 (defaut) : aucune.
+				/// La courbe de couverture (NkFontConfig::coverageGamma) ; 1 (defaut) : aucune.
 				float32 gammaCouverture = 1.f;
-				/// (27/11/2026, scripts-23) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::calageVertical :
+				/// (27/11/2026, scripts-23) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::verticalSnapping :
 				/// la ligne de base, la hauteur d'x, les capitales sur des rangees entieres). Faux (defaut) : l'atlas
 				/// d'avant, a l'identique.
 				bool calageVertical = false;
-				/// (scripts-23) Les HAMPES sur la grille (NkFontConfig::calageHampes : les fûts verticaux sur des colonnes
+				/// (scripts-23) Les HAMPES sur la grille (NkFontConfig::stemSnapping : les fûts verticaux sur des colonnes
 				/// entieres) ; ne vaut qu'avec `nette`. Faux (defaut) : l'atlas d'avant, a l'identique.
 				bool calageHampes = false;
-				/// (scripts-23) Le CONTRASTE de couverture (NkFontConfig::contrasteCouverture, k dans [0, 1]) ; 0
+				/// (scripts-23) Le CONTRASTE de couverture (NkFontConfig::coverageContrast, k dans [0, 1]) ; 0
 				/// (defaut) : aucun.
 				float32 contrasteCouverture = 0.f;
 

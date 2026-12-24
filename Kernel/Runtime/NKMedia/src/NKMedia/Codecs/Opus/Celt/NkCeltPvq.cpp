@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltPvq.cpp — PVQ/CWRS (libopus cwrs.c).
 // U(n,k) via récurrence symétrique ; icwrs (vecteur→index) + cwrsi (index→vecteur).

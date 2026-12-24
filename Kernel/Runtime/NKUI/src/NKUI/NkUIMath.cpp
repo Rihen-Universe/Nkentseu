@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUIMath.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Stub — fonctions implémentées dans NkUIContext.cpp et NkUIAnimation.cpp.
  */
 

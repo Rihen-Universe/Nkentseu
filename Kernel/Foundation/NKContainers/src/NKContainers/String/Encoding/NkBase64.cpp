@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKContainers/String/Encoding/NkBase64.cpp
 // DESCRIPTION: Base64 (RFC 4648) — implementation.
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // Le header declarait ces quatre fonctions depuis fevrier 2026 SANS aucune
 // implementation : personne ne les avait encore appelees, et une declaration

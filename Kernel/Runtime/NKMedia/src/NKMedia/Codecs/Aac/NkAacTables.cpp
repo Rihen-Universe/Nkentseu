@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacTables.cpp — tables AAC-LC (ISO/IEC 14496-3).
 // Les valeurs numériques (fréquences, swb_offset) sont des constantes du standard.

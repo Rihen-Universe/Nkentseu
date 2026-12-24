@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkSLCheck — validation console de la conversion NkSL -> backends (sans GPU)."""
 from Jenga import *
 from jengaconfig import *

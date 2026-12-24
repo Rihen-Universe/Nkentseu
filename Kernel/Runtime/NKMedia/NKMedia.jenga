@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
 NKMedia — conteneurs & codecs media (audio/video) from-scratch, C++17.
 Brique 1 : NkMediaProbe (demux d'en-tete ISOBMFF/MP4 + EBML/WebM). Zero-STL.

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkShaderIncludeResolver.cpp  — M.5 Material Functions
 // =============================================================================

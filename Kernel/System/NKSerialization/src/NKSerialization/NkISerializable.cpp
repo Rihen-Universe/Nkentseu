@@ -1,8 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKSerialization/NkISerializable.cpp — Implémentations non-template
 // =============================================================================
 /**
  * @file NkISerializable.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Implémentation des méthodes non-template de NkISerializable et NkSerializableRegistry.
  *
  * Ce fichier contient :

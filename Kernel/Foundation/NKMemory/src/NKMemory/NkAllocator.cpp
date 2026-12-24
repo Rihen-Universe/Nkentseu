@@ -8,7 +8,7 @@
 //  - Implémentations plateforme-aware avec fallbacks portables
 //  - Gestion thread-safe des singletons via Meyer's pattern
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

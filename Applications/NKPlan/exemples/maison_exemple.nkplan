@@ -1,0 +1,70 @@
+nkplan 3
+titre "Maison des formes (inventée)"
+etat "ESQUISSE"
+date "23/12/2026"
+terrain largeur 40 profondeur 32 rue 6 nord 0
+murs ext 0.2 int 0.12
+ouverts porche loggia terrasse vide galerie
+batiment maison "La maison et sa tour"
+  niveau rdc "Rez-de-chaussée" court "Rez" z 0 h 3
+    piece sejour sejour "Séjour" rect 6 8 14 15
+    piece ch chambre "Chambre" rect 14 8 18 12
+    piece esc escalier "Escalier" rect 14 12 18 15 monte +x
+    piece rang magasin "Rangement" rect 6 15 12 17
+    piece ter0 terrasse "Terrasse" rect 12 15 18 17
+    porte battant entre sejour dehors mur h pos 8 centre 10 largeur 1 vers sejour charniere min
+    porte battant entre sejour ch mur v pos 14 centre 10 largeur 0.9 vers ch charniere min
+    porte battant entre sejour esc mur v pos 14 centre 13.5 largeur 0.9 vers sejour charniere max
+    porte battant entre sejour rang mur h pos 15 centre 9 largeur 0.9 vers rang charniere min
+    fenetre sejour mur h pos 8 centre 7.5 largeur 1.6 allege 0.9 hauteur 1.3 vers dehors
+    fenetre sejour mur v pos 6 centre 11.5 largeur 1.6 allege 0.9 hauteur 1.3 vers dehors
+    fenetre ch mur v pos 18 centre 10 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors
+    forme tour0 salle circ "Tour" cercle 22 11.5 2.5
+    forme vis0 escalier tournant 22 11.5 0.15 1.4 depart 260 tour -360 marches 17
+    ouverture porte battant sur tour0 angle 270 largeur 0.9 vers dehors nom "porte de la tour"
+    ouverture fenetre sur tour0 angle 0 largeur 0.8 allege 1 hauteur 1.2 vers dehors
+  niveau r1 "Étage" court "Étage" z 3 h 2.8
+    piece bur bureau "Bureau" rect 6 8 14 15
+    piece ch2 chambre "Chambre 2" rect 14 8 18 12
+    piece pal circ "Palier" rect 14 12 18 15
+    piece ter terrasse "Terrasse" rect 6 15 18 17
+    porte battant entre bur pal mur v pos 14 centre 13.5 largeur 0.9 vers bur charniere min
+    porte battant entre ch2 pal mur h pos 12 centre 16 largeur 0.9 vers ch2 charniere min
+    porte coulissante entre bur ter mur h pos 15 centre 9 largeur 1.6 vers ter
+    fenetre bur mur h pos 8 centre 10 largeur 1.6 allege 0.9 hauteur 1.3 vers dehors
+    fenetre bur mur v pos 6 centre 11.5 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors
+    fenetre ch2 mur v pos 18 centre 10 largeur 1.2 allege 0.9 hauteur 1.3 vers dehors
+    forme toit1 toit quatre_pans 6 8 18 15 pente 30 debord 0.4
+    forme tour1 salle bureau "Tour, étage" cercle 22 11.5 2.5
+    forme vis1 escalier tournant 22 11.5 0.15 1.4 depart 260 tour 300 marches 16
+    ouverture fenetre sur tour1 angle 0 largeur 0.8 allege 1 hauteur 1.2 vers dehors
+    ouverture fenetre sur tour1 angle 180 largeur 0.8 allege 1 hauteur 1.2 vers dehors
+  niveau r2 "Belvédère" court "Belv." z 5.8 h 2.8
+    forme tour2 salle sejour "Belvédère" cercle 22 11.5 2.5
+    forme dome coupole 22 11.5 2.6 ep 0.15
+    ouverture fenetre sur tour2 angle 45 largeur 1 allege 0.6 hauteur 1.6 vers dehors
+    ouverture fenetre sur tour2 angle 135 largeur 1 allege 0.6 hauteur 1.6 vers dehors
+    ouverture fenetre sur tour2 angle 225 largeur 1 allege 0.6 hauteur 1.6 vers dehors
+    ouverture fenetre sur tour2 angle 315 largeur 1 allege 0.6 hauteur 1.6 vers dehors
+batiment annexe "Le kiosque et le garage"
+  niveau jar "Jardin" court "Jardin" z 0 h 3
+    piece gar garage "Garage" rect 28 18 34 22
+    piece cel magasin "Cellier" rect 28 24 34 28
+    piece loc tech "Local" rect 35 18 39 22
+    porte battant entre gar dehors mur h pos 18 centre 31 largeur 2.4 vers gar charniere min
+    porte battant entre cel dehors mur h pos 24 centre 31 largeur 0.9 vers cel charniere min
+    porte battant entre loc dehors mur v pos 35 centre 20 largeur 0.9 vers loc charniere min
+    forme toitg toit deux_pans 28 18 34 22 pente 35 faitage y debord 0.3
+    forme voute1 toit voute 28 24 34 28 faitage x debord 0.3
+    forme bulle salle sejour "Bulle" sphere 33 8 3
+    forme kiosque salle sejour "Kiosque" poly 6.5 19 9.5 19 11.5 21 11.5 24 9.5 26 6.5 26 4.5 24 4.5 21
+    forme c1 colonne 6.5 17.6 0.15
+    forme c2 colonne 9.5 17.6 0.15
+    forme exedre mur arc 20 22 4 200 340 ep 0.25
+    ouverture porte battant sur exedre angle 270 largeur 1 vers dehors
+    ouverture fenetre sur exedre angle 230 largeur 1.2 allege 0.8 hauteur 1.2 vers dehors
+    ouverture porte battant sur kiosque cote 1 centre 1.5 largeur 0.9 vers dehors
+    ouverture fenetre sur kiosque cote 3 centre 1.5 largeur 1.2 allege 0.9 hauteur 1.2 vers dehors
+    ouverture fenetre sur kiosque cote 4 centre 1.4142 largeur 0.8 allege 0.9 hauteur 1.2 vers dehors
+    ouverture porte battant sur bulle angle 270 largeur 0.9 vers dehors
+    ouverture fenetre sur bulle angle 90 largeur 0.8 allege 0.6 hauteur 0.8 vers dehors

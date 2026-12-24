@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkImGuiRHIBackend.cpp — Backend de rendu Dear ImGui -> NKRHI (bas niveau)
 // -----------------------------------------------------------------------------

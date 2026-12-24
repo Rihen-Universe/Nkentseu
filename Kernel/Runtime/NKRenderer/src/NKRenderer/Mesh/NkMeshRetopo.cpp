@@ -2,7 +2,7 @@
 // @File    NkMeshRetopo.cpp
 // @Brief   Champ de croix et fusion quad-dominante. Voir l'en-tete pour le
 //          POURQUOI ; ici le COMMENT.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 

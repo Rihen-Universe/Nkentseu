@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # convert_shader_fixed.ps1
 param(
     [string]$InputFile,

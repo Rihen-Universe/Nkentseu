@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # Planche 06 -- les elements decides dans la nuit du 22 au 23/08, et qui
 # n existaient nulle part en image. Rodolf a passe la nuit a decider SUR DU
 # TEXTE : cette planche est ce qu il regarde au reveil.

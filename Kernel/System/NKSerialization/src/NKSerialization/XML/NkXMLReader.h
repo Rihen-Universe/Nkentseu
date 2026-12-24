@@ -23,7 +23,7 @@
 //  - Les attributs autres que key/type/count sont ignorés
 //  - Parsing non-validant : tolérant aux erreurs mineures
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -18,13 +18,14 @@
 //  - Utilise NKCore/NkConfig.h pour NKENTSEU_ENABLE_ASSERTS et autres flags
 //  - Utilise NKCore/NkPlatform.h pour NKENTSEU_FILE_NAME, NKENTSEU_LINE_NUMBER, etc.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkAssert.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'assertion : NKENTSEU_ASSERT et ses variantes à l'exécution, et les assertions à la compilation.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssert.md
@@ -120,9 +121,9 @@
 		if (!(condition)) {                                                                                            \
 			nkentseu::NkAssertionInfo info = {#condition, message, file, static_cast<nkentseu::nk_int32>(line), func}; \
 			nkentseu::NkAssertAction action = nkentseu::NkAssertHandler::HandleAssertion(info);                        \
-			if (action == nkentseu::NkAssertAction::NK_BREAK) {                                                        \
+			if (action == nkentseu::NkAssertAction::NK_AssertAction_Break) {                                                        \
 				NKENTSEU_DEBUG_BREAK();                                                                                \
-			} else if (action == nkentseu::NkAssertAction::NK_ABORT) {                                                 \
+			} else if (action == nkentseu::NkAssertAction::NK_AssertAction_Abort) {                                                 \
 				::abort();                                                                                             \
 			}                                                                                                          \
 		}                                                                                                              \

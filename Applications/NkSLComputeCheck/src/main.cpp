@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSLComputeCheck — vérifie que le COMPUTE NkSL se convertit vers TOUS les
 // backends (GLSL-OpenGL, GLSL-Vulkan, SPIR-V, HLSL-DX11, HLSL-DX12, MSL Metal,

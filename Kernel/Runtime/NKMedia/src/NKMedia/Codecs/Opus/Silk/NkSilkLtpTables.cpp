@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkLtpTables.cpp
 // Tables pitch/LTP — GÉNÉRÉES depuis libopus (pitch_est_tables.c, tables_LTP.c,

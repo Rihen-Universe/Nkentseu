@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_xr.cpp — Self-test NKXR (standalone, ZÉRO stdlib, sans fenêtre).
 // Journalisation via NKLogger (pas de printf/<cstdio>). Couvre : projection

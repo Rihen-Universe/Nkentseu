@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKGuiDrawTest — banc TEMOIN NON VISUEL des primitives de dessin NKGui.
 //

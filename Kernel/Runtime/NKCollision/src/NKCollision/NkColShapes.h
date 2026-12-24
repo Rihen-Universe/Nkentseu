@@ -21,6 +21,7 @@
 
 /**
  * @file NkColShapes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les formes de collision (NkShape), leurs fabriques et leur boîte englobante.
  * @ingroup CollisionModule
  */

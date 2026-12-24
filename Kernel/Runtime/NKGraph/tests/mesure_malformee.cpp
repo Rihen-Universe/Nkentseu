@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Banc n°3 : une directive CONNUE mais MAL FORMEE — le troisieme cas
 // (corruption silencieuse) existe-t-il ?
 #include "NKGraph/NkGraphDocument.h"

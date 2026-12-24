@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphCompile.h
 // @Brief   Le compilateur : un graphe de materiau -> du NkSL.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI IL EMET DU NkSL ET PAS DU GLSL
@@ -440,7 +440,7 @@ namespace nkentseu {
 							pp = true;
 						if (!pp) {
 							for (uint32 k = 0; k < (uint32)n->sockets.Size() && !pp; ++k) {
-								if (n->sockets[k].dir != NkSocketDir::Input)
+								if (n->sockets[k].dir != NkSocketDir::NK_SocketDir_Input)
 									continue;
 								const graph::NkLink *l = g.IncomingOf(n->id, (int32)k);
 								if (l && out.Lit(l->fromNode))
@@ -471,7 +471,7 @@ namespace nkentseu {
 					// nommerait le dernier maillon plutot que le premier, et
 					// l'auteur corrigerait au mauvais endroit.
 					for (uint32 k = 0; k < (uint32)n->sockets.Size(); ++k) {
-						if (n->sockets[k].dir != NkSocketDir::Input)
+						if (n->sockets[k].dir != NkSocketDir::NK_SocketDir_Input)
 							continue;
 						const graph::NkLink *l = g.IncomingOf(n->id, (int32)k);
 						if (!l || !c.Lit(l->fromNode))
@@ -559,7 +559,7 @@ namespace nkentseu {
 
 				inline bool NkMatEvalCPU::Entree(const NkNode &n, const char *prise, uint32 comp,
 												 NkMatValeurCPU &out) {
-					const int32 idx = n.FindSocket(prise, NkSocketDir::Input);
+					const int32 idx = n.FindSocket(prise, NkSocketDir::NK_SocketDir_Input);
 					if (idx < 0)
 						return Echoue("prise inconnue a l evaluation", &n);
 					const graph::NkLink *l = g->IncomingOf(n.id, idx);
@@ -704,7 +704,7 @@ namespace nkentseu {
 						// pose ne doit rien changer. Meme neutre multiplicatif que
 						// le shader, et c'est le genre de detail dont l'oubli rend
 						// une sortie nulle sans qu'aucune erreur ne le dise.
-						const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+						const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 						const bool cable = iv >= 0 && g->IncomingOf(n->id, iv) != nullptr;
 						const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 						if (cable || (d && d->IsSet())) {
@@ -761,7 +761,7 @@ namespace nkentseu {
 						const NkSocket *sk = (socket >= 0 && socket < (int32)n->sockets.Size())
 												 ? &n->sockets[(uint32)socket]
 												 : nullptr;
-						if (!sk || sk->dir != NkSocketDir::Output)
+						if (!sk || sk->dir != NkSocketDir::NK_SocketDir_Output)
 							return Echoue("prise de sortie invalide sur separer_xyz", n);
 						uint32 c = 0;
 						if (sk->name == NkString("y"))
@@ -871,7 +871,7 @@ namespace nkentseu {
 						// discordants sur un noeud fraichement pose.
 						float32 f = 1.f;
 						{
-							const int32 iv = n->FindSocket("fac", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("fac", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g->IncomingOf(n->id, iv) != nullptr;
 							const NkGraphValue *d =
 								iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
@@ -1005,7 +1005,7 @@ namespace nkentseu {
 							r.source = NkString("");
 						};
 
-						const int32 idx = n->FindSocket(nomPrise, NkSocketDir::Input);
+						const int32 idx = n->FindSocket(nomPrise, NkSocketDir::NK_SocketDir_Input);
 						if (idx < 0) {
 							// Une exposition sur une prise inexistante est morte :
 							// elle ne pilotera jamais rien, et personne ne le
@@ -1374,7 +1374,7 @@ namespace nkentseu {
 							continue;
 						for (uint32 k = 0; k < (uint32)n->sockets.Size(); ++k) {
 							const graph::NkTypeKind genre = g.TypeKind(n->sockets[k].type);
-							if (genre == graph::NkTypeKind::Leaf)
+							if (genre == graph::NkTypeKind::NK_TypeKind_Leaf)
 								continue;
 							const NkString *nt = g.TypeName(n->sockets[k].type);
 							r.error = NkString("type « ");
@@ -1581,7 +1581,7 @@ namespace nkentseu {
 				// de la prise, soit le neutre documente.
 				auto ecrisEntree = [&](const NkNode &n, const char *prise, const char *typeAttendu,
 									   const char *composante) {
-					const int32 idx = n.FindSocket(prise, NkSocketDir::Input);
+					const int32 idx = n.FindSocket(prise, NkSocketDir::NK_SocketDir_Input);
 					if (idx >= 0) {
 						const graph::NkLink *l = g.IncomingOf(n.id, idx);
 						if (l) {
@@ -2222,7 +2222,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "cy");
 						s.Append(", ");
 						{
-							const int32 iv = n->FindSocket("fac", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("fac", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d =
 								iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
@@ -2253,7 +2253,7 @@ namespace nkentseu {
 						ecrisEntree(*n, "vector", "vec3", nullptr);
 						s.Append(") * (");
 						{
-							const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d =
 								iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
@@ -2291,7 +2291,7 @@ namespace nkentseu {
 						// maillage. Blender fait exactement ce repli, et il n'est
 						// pas « plausible » — c'est le comportement DEFINI du
 						// noeud, pas un bouche-trou.
-						const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+						const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 						const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 						s.Append("    vec4 ");
 						detail::PutNom(s, n->id, "texel");
@@ -2668,7 +2668,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "nts");
 						s.Append(", ");
 						{
-							const int32 iv = n->FindSocket("strength", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("strength", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2726,7 +2726,7 @@ namespace nkentseu {
 						ecrisEntree(*n, "normal", "vec3", nullptr);
 						s.Append(" - (");
 						{
-							const int32 iv = n->FindSocket("strength", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("strength", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2736,7 +2736,7 @@ namespace nkentseu {
 						}
 						s.Append(") * (");
 						{
-							const int32 iv = n->FindSocket("distance", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("distance", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2756,7 +2756,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "fac");
 						s.Append(" = NkFBM2D((");
 						{
-							const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "vector", "vec3", nullptr);
 							else
@@ -2764,7 +2764,7 @@ namespace nkentseu {
 						}
 						s.Append(").xy * ");
 						{
-							const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2774,7 +2774,7 @@ namespace nkentseu {
 						}
 						s.Append(", int(clamp(");
 						{
-							const int32 iv = n->FindSocket("detail", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("detail", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2818,7 +2818,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "co");
 						s.Append(" = ");
 						{
-							const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "vector", "vec3", nullptr);
 							else
@@ -2859,7 +2859,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "co");
 						s.Append(" = (");
 						{
-							const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "vector", "vec3", nullptr);
 							else
@@ -2867,7 +2867,7 @@ namespace nkentseu {
 						}
 						s.Append(") * ");
 						{
-							const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2903,7 +2903,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "distance");
 						s.Append(" = NkVoronoiF1((");
 						{
-							const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "vector", "vec3", nullptr);
 							else
@@ -2911,7 +2911,7 @@ namespace nkentseu {
 						}
 						s.Append(").xy * ");
 						{
-							const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2949,7 +2949,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "co");
 						s.Append(" = ");
 						{
-							const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "vector", "vec3", nullptr);
 							else
@@ -2972,7 +2972,7 @@ namespace nkentseu {
 						}
 						s.Append(") * ");
 						{
-							const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -2991,7 +2991,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "q");
 						s.Append(" = ((");
 						{
-							const int32 iv = n->FindSocket("vector", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "vector", "vec3", nullptr);
 							else
@@ -2999,7 +2999,7 @@ namespace nkentseu {
 						}
 						s.Append(").xy) * ");
 						{
-							const int32 iv = n->FindSocket("scale", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("scale", NkSocketDir::NK_SocketDir_Input);
 							const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
 							const NkGraphValue *d = iv >= 0 ? &n->sockets[(uint32)iv].defaultValue : nullptr;
 							if (cable || (d && d->IsSet()))
@@ -3080,7 +3080,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "N");
 						s.Append(" = ");
 						{
-							const int32 iv = n->FindSocket("normal", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("normal", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "normal", "vec3", nullptr);
 							else
@@ -3106,7 +3106,7 @@ namespace nkentseu {
 						detail::PutNom(s, n->id, "N");
 						s.Append(" = ");
 						{
-							const int32 iv = n->FindSocket("normal", NkSocketDir::Input);
+							const int32 iv = n->FindSocket("normal", NkSocketDir::NK_SocketDir_Input);
 							if (iv >= 0 && g.IncomingOf(n->id, iv))
 								ecrisEntree(*n, "normal", "vec3", nullptr);
 							else
@@ -3294,7 +3294,7 @@ namespace nkentseu {
 						// ecrirait ici couterait une ecriture par pixel pour une
 						// valeur constante.
 						if (n->id == sortiePixel) {
-							const int32 ivp = n->FindSocket("value", NkSocketDir::Input);
+							const int32 ivp = n->FindSocket("value", NkSocketDir::NK_SocketDir_Input);
 							const bool parValeur = ivp >= 0 && g.IncomingOf(n->id, ivp) != nullptr;
 							s.Append("    fragAux = vec4(");
 							if (parValeur) {
@@ -3435,8 +3435,8 @@ namespace nkentseu {
 						so.etage = pe->text;
 
 						// 3. Exactement une prise alimentee.
-						const int32 iv = n->FindSocket("value", NkSocketDir::Input);
-						const int32 ic = n->FindSocket("color", NkSocketDir::Input);
+						const int32 iv = n->FindSocket("value", NkSocketDir::NK_SocketDir_Input);
+						const int32 ic = n->FindSocket("color", NkSocketDir::NK_SocketDir_Input);
 						const graph::NkLink *lv = iv >= 0 ? g.IncomingOf(n->id, iv) : nullptr;
 						const graph::NkLink *lc = ic >= 0 ? g.IncomingOf(n->id, ic) : nullptr;
 						if (!lv && !lc) {

@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkVideoReadTest — teste la LECTURE vidéo NKMedia (NkVideoReader) : self-test + relecture fichier."""
 from Jenga import *
 from jengaconfig import *

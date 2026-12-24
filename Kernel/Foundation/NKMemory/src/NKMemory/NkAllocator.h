@@ -9,7 +9,7 @@
 //  - Support multi-stratégie : malloc, new, virtual, pool, arena, stack, etc.
 //  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

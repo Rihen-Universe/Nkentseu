@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkVoxelBrush.h  — NKRenderer v5.0  (Tools/Voxel/)

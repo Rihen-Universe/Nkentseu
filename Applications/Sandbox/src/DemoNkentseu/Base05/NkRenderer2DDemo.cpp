@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRenderer2DDemo.cpp
 // Démo NKRenderer v4.0 — rendu 2D fonctionnel

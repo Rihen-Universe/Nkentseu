@@ -3,7 +3,7 @@
 // @File    Applications/NkTexGrapheBanc/src/ecart_cas.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LA COPIE DU CANEVAS ET LE DOCUMENT (NkTexEcart) : ce qu'une souris fait a la copie doit arriver
+// LA COPIE DU CANEVAS ET LE DOCUMENT (NkTexDiff) : ce qu'une souris fait a la copie doit arriver
 // au document, en commandes et en UN cran d'annulation. La comparaison ne se sert pas du code
 // eprouve : chaque graphe est reduit a une SIGNATURE (nature, place, reglages, fils) triee.
 
@@ -11,7 +11,7 @@
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
-#include "NKTexture/NkTexEcart.h"
+#include "NKTexture/NkTexDiff.h"
 
 using namespace nkentseu;
 using namespace nkentseu::textures;
@@ -60,19 +60,19 @@ namespace {
 			if (!n || !n->alive)
 				continue;
 			NkString s = Repere(*n);
-			const NkTexNature *nat = NkTexTrouveNature(n->type.CStr());
-			for (uint32 k = 0; nat && k < nat->nReglages; ++k) {
+			const NkTexKind *nat = NkTexFindKind(n->type.CStr());
+			for (uint32 k = 0; nat && k < nat->nSettings; ++k) {
 				s.Append(" ");
-				s.Append(nat->reglages[k].nom);
+				s.Append(nat->settings[k].name);
 				s.Append("=");
-				s.Append(Dite(g.FindProp(n->id, nat->reglages[k].nom)));
+				s.Append(Dite(g.FindProp(n->id, nat->settings[k].name)));
 			}
 			for (usize k = 0; k < n->sockets.Size(); ++k)
-				if (n->sockets[k].dir == graph::NkSocketDir::Input) {
+				if (n->sockets[k].dir == graph::NkSocketDir::NK_SocketDir_Input) {
 					s.Append(" ");
 					s.Append(n->sockets[k].name);
 					s.Append(":");
-					s.Append(Dite(g.SocketDefault(n->id, n->sockets[k].name.CStr(), graph::NkSocketDir::Input)));
+					s.Append(Dite(g.SocketDefault(n->id, n->sockets[k].name.CStr(), graph::NkSocketDir::NK_SocketDir_Input)));
 					if (const graph::NkLink *f = g.IncomingOf(n->id, (int32)k))
 						if (const graph::NkNode *d = g.Find(f->fromNode)) {
 							s.Append("<-");
@@ -98,21 +98,21 @@ namespace {
 	}
 	NkString Texte(const NkTexDocument &d) {
 		NkString t;
-		d.Ecrire(t, true);
+		d.Write(t, true);
 		return t;
 	}
 	/// Joue la copie, et veut : le document EST la copie, en un cran, et « annuler » rend l'avant.
 	void Joue(NkTexDocument &d, const graph::NkNodeGraph &copie, const char *nom) {
 		const NkString avant = Texte(d);
-		const uint32 crans = d.NbAnnuler();
+		const uint32 crans = d.UndoCount();
 		NkString r;
-		const bool ok = NkTexJouerEcart(d, copie, r);
-		Verifie(ok && Signature(d.Graphe()) == Signature(copie), nom, r.Empty() ? "le document n'est pas la copie" : r.CStr());
-		Verifie(d.NbAnnuler() == crans + 1, "un seul cran d'annulation", nom);
-		d.Annuler();
+		const bool ok = NkTexApplyDiff(d, copie, r);
+		Verifie(ok && Signature(d.Graph()) == Signature(copie), nom, r.Empty() ? "le document n'est pas la copie" : r.CStr());
+		Verifie(d.UndoCount() == crans + 1, "un seul cran d'annulation", nom);
+		d.Undo();
 		Verifie(Texte(d) == avant, "annuler rend le document d'avant", nom);
-		d.Retablir();
-		Verifie(Signature(d.Graphe()) == Signature(copie), "retablir rend la copie", nom);
+		d.Redo();
+		Verifie(Signature(d.Graph()) == Signature(copie), "retablir rend la copie", nom);
 	}
 	graph::NkNodeId Premier(const graph::NkNodeGraph &g, uint32 rang) {
 		for (uint32 i = 0; i < g.RawNodeCount(); ++i)
@@ -124,15 +124,15 @@ namespace {
 
 unsigned BancEcart(unsigned *cas) {
 	// ── 1. Les modeles : le meme scenario sur chacun ─────────────────────────
-	for (uint32 m = 0; m < NkTexModeleCount(); ++m) {
-		const char *cle = NkTexModeleAt(m).cle;
+	for (uint32 m = 0; m < NkTexPresetCount(); ++m) {
+		const char *cle = NkTexPresetAt(m).key;
 		NkTexDocument d;
 		NkString r;
-		d.Executer((NkString("modele ") + NkString(cle)).CStr(), r);
-		graph::NkNodeGraph c = d.Graphe();
+		d.Execute((NkString("modele ") + NkString(cle)).CStr(), r);
+		graph::NkNodeGraph c = d.Graph();
 		NkVector<NkString> l;
-		NkTexEcart(d, c, l);
-		Verifie(l.Size() == 0 && !NkTexJouerEcart(d, c, r) && r.Empty(), "une copie intacte n'ecrit rien", l.Size() ? l[0].CStr() : cle);
+		NkTexDiff(d, c, l);
+		Verifie(l.Size() == 0 && !NkTexApplyDiff(d, c, r) && r.Empty(), "une copie intacte n'ecrit rien", l.Size() ? l[0].CStr() : cle);
 		uint32 vivants = c.NodeCount();
 		// bouger, regler une constante, couper un fil
 		const graph::NkNodeId a = Premier(c, 0);
@@ -142,7 +142,7 @@ unsigned BancEcart(unsigned *cas) {
 			c.Disconnect(c.LinkAt(c.LinkCount() / 2)->id);
 		Joue(d, c, cle);
 		// retirer un noeud du milieu, avec ses fils
-		c = d.Graphe();
+		c = d.Graph();
 		c.RemoveNode(Premier(c, vivants / 2));
 		Joue(d, c, cle);
 	}
@@ -152,28 +152,28 @@ unsigned BancEcart(unsigned *cas) {
 		NkTexDocument d, v;
 		NkString r;
 		const char *base = "ajouter bruit veines\najouter rampe teinte\nrelier veines -> teinte\nrelier teinte -> sortie.couleur\nplacer veines 0 0\nplacer teinte 300 0\nplacer sortie 700 0";
-		Verifie(d.ExecuterTexte(base, r, true) == 0, "document de depart", r.CStr());
-		v.ExecuterTexte(base, r, true);
-		v.ExecuterTexte("ajouter melange neuf\nplacer neuf 500 40\nregler neuf dessus=#204060\nrelier teinte -> neuf.fond\nrelier neuf -> sortie.couleur", r, true);
-		Verifie(v.Trouve("neuf") != graph::NK_NODE_INVALID, "le document temoin", r.CStr());
+		Verifie(d.ExecuteText(base, r, true) == 0, "document de depart", r.CStr());
+		v.ExecuteText(base, r, true);
+		v.ExecuteText("ajouter melange neuf\nplacer neuf 500 40\nregler neuf dessus=#204060\nrelier teinte -> neuf.fond\nrelier neuf -> sortie.couleur", r, true);
+		Verifie(v.FindNode("neuf") != graph::NK_NODE_INVALID, "le document temoin", r.CStr());
 		// la meme chose a la souris : la copie recoit un noeud cree comme le document les cree
-		graph::NkNodeGraph c = v.Graphe();
+		graph::NkNodeGraph c = v.Graph();
 		for (uint32 i = 0; i < c.RawNodeCount(); ++i)
 			if (const graph::NkNode *n = c.RawNodeAt(i); n && n->alive && n->label == NkString("neuf"))
 				c.Find(n->id)->label = NkString("veines"); // un nom deja pris
 		NkVector<NkString> l;
-		NkTexEcart(d, c, l);
+		NkTexDiff(d, c, l);
 		bool renomme = false;
 		for (usize i = 0; i < l.Size(); ++i)
 			renomme = renomme || l[i] == NkString("ajouter melange veines2");
 		Verifie(renomme, "un nom pris en recoit un libre", l.Size() ? l[0].CStr() : "rien");
 		Joue(d, c, "noeud neuf relie");
-		NkTexCartes x, y;
-		d.Calculer(32, x, &r);
-		v.Calculer(32, y, &r);
-		bool meme = x.couleur.px.Size() == y.couleur.px.Size() && x.couleur.px.Size() > 0;
-		for (usize i = 0; meme && i < x.couleur.px.Size(); ++i)
-			meme = x.couleur.px[i] == y.couleur.px[i];
+		NkTexMaps x, y;
+		d.Compute(32, x, &r);
+		v.Compute(32, y, &r);
+		bool meme = x.color.px.Size() == y.color.px.Size() && x.color.px.Size() > 0;
+		for (usize i = 0; meme && i < x.color.px.Size(); ++i)
+			meme = x.color.px[i] == y.color.px[i];
 		Verifie(meme, "l'image est celle des memes commandes");
 	}
 
@@ -181,9 +181,9 @@ unsigned BancEcart(unsigned *cas) {
 	{
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("modele beton\ncouche rouille couleur=#8a4520 quantite=0.3", r, true);
-		graph::NkNodeGraph c = d.Graphe();
-		const graph::NkNodeId n = d.Trouve("rouille");
+		d.ExecuteText("modele beton\ncouche rouille couleur=#8a4520 quantite=0.3", r, true);
+		graph::NkNodeGraph c = d.Graph();
+		const graph::NkNodeId n = d.FindNode("rouille");
 		Verifie(n != graph::NK_NODE_INVALID, "la couche « rouille » a un noeud de ce nom", r.CStr());
 		c.RemoveNode(n);
 		Joue(d, c, "un seul noeud de la couche");
@@ -193,15 +193,15 @@ unsigned BancEcart(unsigned *cas) {
 	{
 		NkTexDocument d;
 		NkString r;
-		d.ExecuterTexte("ajouter bruit a\nrelier a -> sortie.hauteur", r, true);
-		graph::NkNodeGraph c = d.Graphe();
+		d.ExecuteText("ajouter bruit a\nrelier a -> sortie.hauteur", r, true);
+		graph::NkNodeGraph c = d.Graph();
 		graph::NkGraphValue v;
 		v.type = c.Find(Premier(c, 0))->sockets[0].type; // une valeur sans type serait « jamais renseignee »
 		v.text = NkString("pas_une_valeur");
-		c.SetProp(Premier(c, 0), NkTexTrouveNature("bruit")->reglages[0].nom, v);
+		c.SetProp(Premier(c, 0), NkTexFindKind("bruit")->settings[0].name, v);
 		c.Find(Premier(c, 0))->x += 10.f;
 		const NkString avant = Texte(d);
-		Verifie(!NkTexJouerEcart(d, c, r) && !r.Empty() && Texte(d) == avant, "une valeur refusee laisse le document intact", r.CStr());
+		Verifie(!NkTexApplyDiff(d, c, r) && !r.Empty() && Texte(d) == avant, "une valeur refusee laisse le document intact", r.CStr());
 	}
 	if (cas)
 		*cas = sCas;

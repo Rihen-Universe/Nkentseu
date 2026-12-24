@@ -1,6 +1,7 @@
 /**
  * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
  * @File    NkUILayout2.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   SaveLayout/LoadLayout, ColorPicker complet, NKFont intégration,
  *          NkUIOpenGLRenderer.
  */

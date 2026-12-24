@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // RihenDefi — Portage Nkentseu du script Pygame « Défi Multi-plateforme »
 // Équivalent de : ordre de mission/semaine2/script.py

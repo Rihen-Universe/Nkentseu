@@ -10,13 +10,14 @@
 //  - Compatibilité avec les types NKCore (nk_int8, nk_uint32, etc.)
 //  - Namespace nkentseu::traits avec alias nkentseu::traits_alias
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 /**
  * @file NkTraits.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les traits de type (NkIsSame, NkRemoveReference, NkForward, NkMove...), sans <type_traits>.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTraits.md
