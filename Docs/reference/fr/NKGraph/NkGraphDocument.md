@@ -41,7 +41,7 @@ un résultat plausible.
 ### Les erreurs
 
 En cas d'échec, `NkEvalPlan::errorDetail` dit QUEL socket, DANS QUEL groupe : un code seul obligerait à chercher
-soi-même dans un document qui peut compter des dizaines de groupes. `InterfaceMismatch` signale un nœud d'instance
+soi-même dans un document qui peut compter des dizaines de groupes. `NK_PlanError_Interface_Mismatch` signale un nœud d'instance
 dont les sockets ne correspondent plus à l'interface du groupe (nom absent, en trop, ou type différent). Ce cas
 arrive dès qu'un groupe est modifié APRÈS avoir été instancié ; sans ce contrôle, une entrée se débrancherait sans
 bruit.
@@ -51,8 +51,8 @@ bruit.
 Rodolf l'a demandé le 22/08/2026 : « un groupe est un groupement de nœuds que l'utilisateur peut empaqueter pour
 réutiliser à volonté comme des fonctions », et « le groupe résultat a des entrées et des sorties ». Ces entrées et
 ces sorties ne se DÉCLARENT pas : elles se DÉDUISENT des fils qui traversent la frontière de la sélection
-(`NkGrouper`). `NkDegrouper` fait l'inverse exact : grouper puis dégrouper rend le graphe identique, aux identifiants
-près. `NkPoseInstance` est la porte par laquelle une instance doit entrer : elle refuse la récursion tout de suite.
+(`NkGroup`). `NkUngroup` fait l'inverse exact : grouper puis dégrouper rend le graphe identique, aux identifiants
+près. `NkPlaceInstance` est la porte par laquelle une instance doit entrer : elle refuse la récursion tout de suite.
 
 Pourquoi dans le cœur, et pas chez le consommateur : regrouper est une opération d'AUTORAT. Elle ne regarde que des
 nœuds, des prises et des liens ; elle ne demande jamais ce qu'un type SIGNIFIE, seulement s'il est le même.
@@ -70,7 +70,7 @@ L'ordre des prises du groupe vient d'une propriété DU GRAPHE, jamais de l'ordr
 nœud interne, puis horizontale, puis l'indice de la prise, puis l'identifiant du nœud. Grouper deux fois la même
 sélection donne donc deux nœuds de même forme.
 
-`NkDegrouper` ne supprime PAS la définition du sous-graphe : d'autres instances peuvent la désigner, et surtout le
+`NkUngroup` ne supprime PAS la définition du sous-graphe : d'autres instances peuvent la désigner, et surtout le
 document range ses graphes dans un vecteur indexé. En retirer un décalerait les index de tous les suivants, et chaque
 `graph` déjà rangé dans un `NkEvalStep` désignerait le mauvais graphe. La purge des définitions inutilisées est une
 opération à part.

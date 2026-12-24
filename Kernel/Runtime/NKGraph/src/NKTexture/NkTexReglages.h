@@ -29,7 +29,7 @@ namespace nkentseu {
 		/**
 		 * @brief Le groupe d'un reglage, tire de son genre et de son nom.
 		 * @param r Le reglage du catalogue.
-		 * @return NK_COULEUR (couleur, rampe, saturation...), NK_HASARD (graine, desordre, usure, « _alea »...),
+		 * @return NK_TexFamily_Color (couleur, rampe, saturation...), NK_TexFamily_Random (graine, desordre, usure, « _alea »...),
 		 *         sinon NK_TexFamily_Shape.
 		 * @ingroup NKTexture
 		 */

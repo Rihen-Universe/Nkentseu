@@ -580,7 +580,7 @@ namespace nkentseu {
 
 			// ── ACYCLICITE : UNIVERSELLE, SANS EXCEPTION ──────────────────
 			// 🔴 AUCUNE CONDITION DE FAMILLE ICI. Cette ligne a porte
-			// `fa == NkSocketFamily::Data &&` pendant une journee ; le voir
+			// `fa == NkSocketFamily::NK_SocketFamily_Data &&` pendant une journee ; le voir
 			// revenir, c'est voir revenir l'exception. Pourquoi elle est partie :
 			// voir le pave devant `LinkFamily`, plus haut dans ce fichier.
 			//

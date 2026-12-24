@@ -308,7 +308,7 @@ namespace nkentseu {
 				 */
 				float32 tileM = 1.f;
 				/**
-				 * @brief L'instant, en secondes, des noeuds animes (NkTexKind::temps ; aucun a ce jour).
+				 * @brief L'instant, en secondes, des noeuds animes (NkTexKind::time ; aucun a ce jour).
 				 */
 				float32 instant = 0.f;
 

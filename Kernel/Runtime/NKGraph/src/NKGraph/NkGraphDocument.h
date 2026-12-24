@@ -180,7 +180,7 @@ namespace nkentseu {
 				/**
 				 * @brief Aplatit le document depuis la racine : instances et frontieres disparaissent.
 				 * @param out Le plan rendu ; vide en cas d'echec, avec `errorDetail` rempli.
-				 * @return NkPlanError::Ok, ou la raison de l'echec.
+				 * @return NkPlanError::NK_PlanError_Ok, ou la raison de l'echec.
 				 * @note Chaque entree pointe directement sur l'etape qui produit sa valeur, meme trois groupes plus loin.
 				 */
 				NkPlanError BuildPlan(NkEvalPlan &out) const;

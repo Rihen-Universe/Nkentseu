@@ -93,7 +93,7 @@ namespace nkentseu {
 				// ── Modifier ─────────────────────────────────────────────────────
 				/**
 				 * @brief Joue une commande sur le document ; acceptee, la toile suit.
-				 * @param command Une ligne du langage des commandes (voir NkTexDocument::Executer).
+				 * @param command Une ligne du langage des commandes (voir NkTexDocument::Execute).
 				 * @return true si le document l'a acceptee ; false sinon, et le message dit le refus.
 				 */
 				bool Apply(const char *command);
@@ -180,7 +180,7 @@ namespace nkentseu {
 				 */
 				bool Open(const char *file);
 				/**
-				 * @brief Exporte les cartes de la matiere en images (voir NkTexDocument::Exporter).
+				 * @brief Exporte les cartes de la matiere en images (voir NkTexDocument::ExportToFolder).
 				 * @param folder Le dossier ou ecrire les images.
 				 * @param size Le cote des images, en pixels.
 				 * @return true si l'export a reussi ; le message dit ce qui a ete ecrit, ou l'erreur.
@@ -218,7 +218,7 @@ namespace nkentseu {
 				/**
 				 * @brief Rend a la session la reponse du modele ; a la fin, la copie est posee sur la matiere.
 				 * @param answer Le texte brut du modele.
-				 * @return L'etat rendu par NkTexAISession::Recevoir ; NK_ECHEC si aucune demande n'attend.
+				 * @return L'etat rendu par NkTexAISession::Receive ; NK_TexAIState_Failure si aucune demande n'attend.
 				 */
 				NkTexAIState ReceiveAnswer(const char *answer);
 				/**

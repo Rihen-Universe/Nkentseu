@@ -83,7 +83,7 @@ namespace nkentseu {
 		 * @param graphIdx Index du graphe qui recoit l'instance.
 		 * @param nameOfUnderGraph Nom du graphe a instancier.
 		 * @param outInstance Recoit l'identifiant du noeud pose (NK_NODE_INVALID en cas de refus) ; peut etre nul.
-		 * @return NkGroupError::Ok, ou NK_GroupError_Unknown_Graph, UnknownSubgraph, Recursive (le document n'est alors pas touche).
+		 * @return NkGroupError::NK_GroupError_Ok, ou NK_GroupError_Unknown_Graph, NK_GroupError_Unknown_Subgraph, NK_GroupError_Recursive (le document n'est alors pas touche).
 		 * @note Les sockets de l'instance se deduisent des noeuds d'entree et de sortie du sous-graphe ; ses types
 		 *       et conversions sont recopies chez le parent avant la pose.
 		 * @ingroup NKGraph
@@ -174,7 +174,7 @@ namespace nkentseu {
 		 * @param n Le nombre d'identifiants dans `sel`.
 		 * @param name Le nom du nouveau sous-graphe ; il doit etre libre et non vide.
 		 * @param outInstance Recoit l'identifiant de l'instance posee (NK_NODE_INVALID en cas de refus) ; peut etre nul.
-		 * @return NkGroupError::Ok, ou la raison du refus (rien n'est alors modifie).
+		 * @return NkGroupError::NK_GroupError_Ok, ou la raison du refus (rien n'est alors modifie).
 		 * @note Les entrees et sorties du groupe se DEDUISENT des fils qui traversent la frontiere ; deux fils
 		 *       partant de la meme prise exterieure ne font qu'une entree.
 		 * @note Un nom vide rend NK_GroupError_Name_Taken, comme un nom deja pris.
@@ -469,7 +469,8 @@ namespace nkentseu {
 		 * @param doc Le document qui contient le graphe et le sous-graphe.
 		 * @param graphIdx Index du graphe qui contient l'instance.
 		 * @param instance Identifiant du noeud d'instance.
-		 * @return NkGroupError::Ok, ou NK_GroupError_Unknown_Graph, UnknownNode, NK_GroupError_Not_An_Instance, UnknownSubgraph.
+		 * @return NkGroupError::NK_GroupError_Ok, ou NK_GroupError_Unknown_Graph, NK_GroupError_Unknown_Node, NK_GroupError_Not_An_Instance,
+		 *         NK_GroupError_Unknown_Subgraph.
 		 * @note Ne supprime PAS la definition du sous-graphe : d'autres instances peuvent la designer, et la
 		 *       retirer decalerait les index de tous les graphes suivants.
 		 * @ingroup NKGraph

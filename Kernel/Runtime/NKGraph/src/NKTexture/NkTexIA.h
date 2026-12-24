@@ -53,7 +53,7 @@ namespace nkentseu {
 		 */
 		enum class NkTexAIMode : uint8 { NK_TexAIMode_Auto = 0, NK_TexAIMode_Create, NK_TexAIMode_Modify };
 		/**
-		 * @brief Ce que rend NkTexAISession::Recevoir : il faut encore une reponse du modele (ENCORE),
+		 * @brief Ce que rend NkTexAISession::Receive : il faut encore une reponse du modele (ENCORE),
 		 * la copie est prete a poser (FINI), ou rien d'utilisable n'est venu (ECHEC).
 		 * @ingroup NKTexture
 		 */
@@ -206,8 +206,8 @@ namespace nkentseu {
 				 * @brief Lit une reponse du modele, joue ses commandes sur la copie, et prepare la relance si
 				 * des refus ou des defauts restent.
 				 * @param answer Le texte brut rendu par le modele (nullptr vaut une reponse vide).
-				 * @return NK_TexAIState_Still si un nouveau message attend dans Messages ; sinon NK_FINI si au moins une
-				 *         commande est acceptee, NK_ECHEC si aucune.
+				 * @return NK_TexAIState_Still si un nouveau message attend dans Messages ; sinon NK_TexAIState_Finished si au moins une
+				 *         commande est acceptee, NK_TexAIState_Failure si aucune.
 				 */
 				NkTexAIState Receive(const char *answer);
 				/**

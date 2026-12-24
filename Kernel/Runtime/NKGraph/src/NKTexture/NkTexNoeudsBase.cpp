@@ -6,7 +6,7 @@
 // LES ELEMENTS DE BASE (16/12/2026, Rodolf : « des element de tel sorte que en modifant les paramettre on aboutis a ca ») :
 // peu de noeuds, tres reglables, qui menent a presque tous les motifs. Les motifs prets restent a cote.
 // Un SEMEUR pose des elements ; pour chacun il tire une place, une taille, un angle, et il lit les images branchees sur ses
-// reglages au CENTRE de l'element (Vue::Au). Ses sorties : le masque, la hauteur, un gris par element, et la position
+// reglages au CENTRE de l'element (View::At). Ses sorties : le masque, la hauteur, un gris par element, et la position
 // DANS l'element (en largeur, en hauteur), avec quoi un autre noeud peut dessiner a l'interieur.
 // Regles du fichier : voir NkTexInterne.h.
 

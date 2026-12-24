@@ -6,7 +6,7 @@
 // LA COUCHE (15/12/2026) : « ajoute de la rouille », « couverte de mousse », « un mur de
 // briques ». Une phrase pour une personne, huit noeuds et douze liens dans le graphe : un
 // petit modele s'y perd, et une personne aussi. Le verbe « couche » ecrit ces noeuds EN
-// COMMANDES ORDINAIRES (NkTexDocument::Executer), groupes sous le nom de la couche : tout
+// COMMANDES ORDINAIRES (NkTexDocument::Execute), groupes sous le nom de la couche : tout
 // reste modifiable, et « retirer rouille » rend le document d'avant.
 //
 // LA QUANTITE EST MESUREE : « quantite=0.3 » couvre 30 % de la tuile, quel que soit le

@@ -292,7 +292,7 @@ namespace nkentseu {
 				 * @param out Recoit les cartes.
 				 * @param error Si non nul, recoit la raison d'un refus.
 				 * @param all Vrai : calcule aussi les noeuds que la sortie ne lit pas.
-				 * @return Le resultat de NkTexEvaluator::Calculer.
+				 * @return Le resultat de NkTexEvaluator::Compute.
 				 */
 				bool Compute(int32 size, NkTexMaps &out, NkString *error = nullptr, bool all = false);
 				/**

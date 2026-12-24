@@ -4,7 +4,7 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES NOEUDS « DEFORMER » (16/12/2026) : ce qui deplace, etire, elargit ou redistribue une image sans l'inventer.
-// Regles du fichier : voir NkTexInterne.h. L'image d'entree se raccorde : la lire en un point replie (Vue::Lire) suffit,
+// Regles du fichier : voir NkTexInterne.h. L'image d'entree se raccorde : la lire en un point replie (View::Read) suffit,
 // tant que le deplacement lui-meme se raccorde (un nombre ENTIER de tours, un champ deja sans couture).
 
 #include "NKTexture/NkTexInterne.h"

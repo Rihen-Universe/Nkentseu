@@ -40,11 +40,11 @@ int main() {
 	g.AllowConversion(reel, couleur);  // un réel peut alimenter une couleur, pas l'inverse
 
 	const NkNodeId valeur = g.AddNode("math.constante", "Valeur");
-	g.AddSocket(valeur, "sortie", reel, NkSocketDir::Output);
-	g.AddSocket(valeur, "retour", couleur, NkSocketDir::Input);
+	g.AddSocket(valeur, "sortie", reel, NkSocketDir::NK_SocketDir_Output);
+	g.AddSocket(valeur, "retour", couleur, NkSocketDir::NK_SocketDir_Input);
 	const NkNodeId teinte = g.AddNode("rendu.teinte", "Teinte");
-	g.AddSocket(teinte, "entree", couleur, NkSocketDir::Input);
-	g.AddSocket(teinte, "sortie", couleur, NkSocketDir::Output);
+	g.AddSocket(teinte, "entree", couleur, NkSocketDir::NK_SocketDir_Input);
+	g.AddSocket(teinte, "sortie", couleur, NkSocketDir::NK_SocketDir_Output);
 
 	// Connect rend une RAISON : l'interface peut dire pourquoi elle refuse.
 	NkPrintln("Valeur -> Teinte : {}", NkLinkErrorName(g.Connect(valeur, "sortie", teinte, "entree")));  // ok

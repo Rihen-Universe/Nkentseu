@@ -55,7 +55,7 @@ l'autre. Cette garantie, il faut ici la CONSTRUIRE :
 - le NOM QUALIFIÉ (`espace::nom`) répond « lequel » : il règle les collisions ;
 - l'EMPREINTE DE STRUCTURE répond « est-ce encore le même qu'à la sauvegarde ».
 
-L'empreinte ne concerne que les types qui portent une charge utile (`NkTypeKind::Enum`, `Struct`, `Union`). Une
+L'empreinte ne concerne que les types qui portent une charge utile (`NK_TypeKind_Enum`, `NK_TypeKind_Struct`, `NK_TypeKind_Union`). Une
 feuille (`reel`, `booleen`) n'en a pas besoin : SON NOM EST SA DÉFINITION. Lui en donner une obligerait à inventer un
 contenu à ce qui n'en a pas : « rien » ne se représente pas par « zéro ». `TypeFingerprint` rend donc `false` pour
 une feuille, il ne rend pas 0.
@@ -101,11 +101,11 @@ brancher exec sur exec sans toucher au cœur. Cela marcherait assez pour qu'on l
 l'entrée garderait « une seule source », la sortie « autant qu'on veut », et un croisement s'appellerait refus de
 « type » au lieu de « famille ». Rien ne le signalerait.
 
-`Data = 0` exprès : toute socket existante garde son sens, et un fichier ancien se relit inchangé.
+`NK_SocketFamily_Data = 0` exprès : toute socket existante garde son sens, et un fichier ancien se relit inchangé.
 
 L'acyclicité est UNIVERSELLE (Rodolf, 23/08/2026, le soir) : elle ne consulte pas la famille. Une boucle et une
 machine à états sont des NŒUDS ; un fil d'exécution qui revient en arrière est refusé comme un fil de données
-(`NkLinkError::WouldCycle`).
+(`NkLinkError::NK_LinkError_Would_Cycle`).
 
 La valeur d'une entrée non connectée (`NkSocket::defaultValue`) est rangée dans la socket, pas dans les propriétés du
 nœud : rangée dans un sac de nœud, elle ne se retrouverait que par une CONVENTION DE NOMMAGE, qui finit toujours par
@@ -129,7 +129,7 @@ Versions du format `.nkgraph` (`NK_NKGRAPH_VERSION`, la version du MODÈLE, pas 
 | 1 | liens et valeurs par défaut désignent leur socket par son INDEX (encore lue, plus jamais écrite) |
 | 2 | ils la désignent par son NOM |
 | 3 | les types COMPOSITES portent leur définition : genre, membres ordonnés, empreinte (lignes `typec`, `typem`) |
-| 4 | les sockets portent leur FAMILLE (ligne `sockf`, écrite seulement quand elle n'est pas `Data`) |
+| 4 | les sockets portent leur FAMILLE (ligne `sockf`, écrite seulement quand elle n'est pas `NK_SocketFamily_Data`) |
 | 5 | les LIENS peuvent être qualifiés : `liensg` (graphe de condition) et `lienp` (réglages), écrits s'ils existent |
 
 ### Le lien qualifié
@@ -143,7 +143,7 @@ réutilisé tel quel.
 ### Refuser en disant pourquoi
 
 `Connect` rend une raison ([[NkLinkError]]), jamais un simple booléen : l'interface doit pouvoir DIRE pourquoi elle
-refuse. Un croisement de familles n'est jamais un `TypeMismatch` : les deux sockets peuvent porter le même type, et
+refuse. Un croisement de familles n'est jamais un `NK_LinkError_Type_Mismatch` : les deux sockets peuvent porter le même type, et
 parler de type enverrait l'auteur chercher une conversion qui n'existe pas.
 
 ### La validation : une passe, jamais une précondition
@@ -166,9 +166,9 @@ reste réservé à « invalide ».
 
 Idempotent SI la structure est identique. En cas de conflit (même nom, autre structure, ou nom déjà déclaré comme
 feuille), rend `NK_TYPE_INVALID` et nomme la différence dans `outErreur` : jamais un écrasement silencieux, qui ferait
-dépendre le sens du graphe de l'ordre d'enregistrement. Un genre `Leaf` est refusé.
+dépendre le sens du graphe de l'ordre d'enregistrement. Un genre `NK_TypeKind_Leaf` est refusé.
 
-### `NomQualifieValide`
+### `IsValidQualifiedName`
 
 Un nom qualifié s'écrit `espace::sous_espace::nom`, chaque partie commençant par une lettre ou `_`. Le cœur ne fait
 que VÉRIFIER la forme : il ne résout rien, ne cherche pas dans un espace englobant, et n'a pas de `using`. Une
@@ -188,7 +188,7 @@ registre, et doit pouvoir relire les conversions du parent. Lecture seule.
 ### `AddSocket`
 
 Refuse (rend faux) un nœud absent, un nom nul, un type invalide, ou un nom déjà pris dans la même direction. La
-famille vaut `Data` par défaut : les appelants existants gardent leur sens.
+famille vaut `NK_SocketFamily_Data` par défaut : les appelants existants gardent leur sens.
 
 ### `RemoveNode`
 
@@ -198,7 +198,7 @@ valide et s'évaluerait faux.
 ### `SetSocketDefault`
 
 La socket se désigne par son NOM et son SENS, jamais par son index. Le type de la valeur n'est PAS contrôlé ici :
-`Validate` le signale (`DefaultTypeMismatch`).
+`Validate` le signale (`NK_GraphIssue_Default_Type_Mismatch`).
 
 ### `SocketDefault`
 
@@ -218,7 +218,7 @@ outillage). `NodeCount` ne compte que les vivants.
 ### `Connect`
 
 Une entrée de DONNÉES n'accepte qu'une source : brancher une seconde REMPLACE la première. Une sortie
-d'EXÉCUTION n'a qu'une suite : une seconde est refusée (`ExecOutputAlreadyBound`). Une entrée d'exécution peut
+d'EXÉCUTION n'a qu'une suite : une seconde est refusée (`NK_LinkError_Exec_Output_Already_Bound`). Une entrée d'exécution peut
 recevoir plusieurs fils.
 
 ### `LinkFamily`

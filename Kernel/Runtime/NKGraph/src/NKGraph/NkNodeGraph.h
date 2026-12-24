@@ -562,7 +562,7 @@ namespace nkentseu {
 				 * @param to Le noeud cible.
 				 * @param toSocket Le nom de sa socket d'ENTREE.
 				 * @param outId Recoit l'identifiant du lien (0 en cas de refus) ; peut etre nul.
-				 * @return NkLinkError::Ok, ou la raison du refus.
+				 * @return NkLinkError::NK_LinkError_Ok, ou la raison du refus.
 				 * @note Une entree de DONNEES n'a qu'une source : en brancher une seconde REMPLACE la premiere.
 				 *       Une sortie d'EXECUTION n'a qu'une suite : une seconde est refusee.
 				 */
