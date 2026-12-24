@@ -241,7 +241,7 @@ namespace nkentseu {
 			for (uint32 ci = 0; ci < dl.cmdCount; ++ci) {
 				const NkUIDrawCmd &cmd = dl.cmds[ci];
 
-				if (cmd.type == NkUIDrawCmdType::NK_CLIP_RECT) {
+				if (cmd.type == NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect) {
 					currentClip = cmd.clipRect;
 
 					// Intersection avec le viewport

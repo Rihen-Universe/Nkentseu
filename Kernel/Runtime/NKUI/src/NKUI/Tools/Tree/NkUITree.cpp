@@ -171,7 +171,7 @@ namespace nkentseu {
 				if (ctx.input.IsKeyPressed(NkKey::NK_ENTER)) {
 					if (dc.cb->onRename)
 						dc.cb->onRename(node, state.renameBuffer, dc.cb->userData);
-					dc.result->event = NkUITreeEvent::NK_TREE_NODE_RENAMED;
+					dc.result->event = NkUITreeEvent::NK_UITreeEvent_Node_Renamed;
 					dc.result->node = node;
 					state.renaming = false;
 					state.renamingNode = NKUI_TREE_NODE_NONE;
@@ -218,13 +218,13 @@ namespace nkentseu {
 					if (inArrow) {
 						bool open = state.IsOpen(node);
 						state.SetOpen(node, !open);
-						dc.result->event = NkUITreeEvent::NK_TREE_EXPAND_CHANGED;
+						dc.result->event = NkUITreeEvent::NK_UITreeEvent_Expand_Changed;
 						dc.result->node = node;
 						dc.result->expanded = !open;
 					} else {
 						const bool multi = cfg.allowMultiSelect && ctx.input.shift;
 						state.SetSelected(node, true, !multi);
-						dc.result->event = NkUITreeEvent::NK_TREE_NODE_SELECTED;
+						dc.result->event = NkUITreeEvent::NK_UITreeEvent_Node_Selected;
 						dc.result->node = node;
 						if (dc.cb->onSelect)
 							dc.cb->onSelect(state.selected, state.numSelected, dc.cb->userData);
@@ -240,7 +240,7 @@ namespace nkentseu {
 
 				// Double click → activate
 				if (ctx.input.mouseDblClick[0] && !inArrow) {
-					dc.result->event = NkUITreeEvent::NK_TREE_NODE_ACTIVATED;
+					dc.result->event = NkUITreeEvent::NK_UITreeEvent_Node_Activated;
 					dc.result->node = node;
 				}
 
@@ -267,7 +267,7 @@ namespace nkentseu {
 				if (state.dndTarget != NKUI_TREE_NODE_NONE && state.dndTarget != state.dndSource) {
 					if (dc.cb->onMove)
 						dc.cb->onMove(state.dndSource, state.dndTarget, dc.cb->userData);
-					dc.result->event = NkUITreeEvent::NK_TREE_NODE_MOVED;
+					dc.result->event = NkUITreeEvent::NK_UITreeEvent_Node_Moved;
 					dc.result->node = state.dndSource;
 					dc.result->newParent = state.dndTarget;
 				}

@@ -1,0 +1,7 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKUI : noms à la convention (export-plateformes-2, 24/12/2026), appliquée par nk_rename.py --table --module NKUI.
+# Relevé nk_survey : 14 noms à mot « français » connu, tous des faux positifs (quart = quartic, vert = vertex,
+# fin = final, est = estimated, tris = triangles, minimal) sauf caracterSpace. Un seul type sans le préfixe Nk.
+NKUI	local	nkentseu::nkui::NkUIFont::RenderText()::caracterSpace	characterSpace	Kernel/Runtime/NKUI/src/NKUI/NkUIFont.cpp	orthographe à la française de « character »
+NKUI	struct	nkentseu::nkui::TableState	NkUITableState	Kernel/Runtime/NKUI/src/NKUI/NkUIWidgets.cpp	préfixe Nk (CONVENTIONS_CODE.md § 5) ; type interne au .cpp

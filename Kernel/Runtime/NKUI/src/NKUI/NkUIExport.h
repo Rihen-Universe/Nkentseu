@@ -48,6 +48,7 @@ namespace nkentseu {
 
 		// ── NkUIID — identifiant unique de widget (hash FNV-1a) ──────────────────────
 		/**
+		 * @typedef NkUIID
 		 * @brief Identifiant d'un widget : empreinte FNV-1a sur 32 bits de son libellé (ou d'un entier), 0
 		 *       (NKUI_ID_NONE) pour « aucun ».
 		 */
@@ -56,11 +57,18 @@ namespace nkentseu {
 		static constexpr NkUIID NKUI_ID_NONE = 0;
 
 		// ── Alias vers les types NKMath ───────────────────────────────────────────────
-		/** @brief Vecteur 2D de NKUI : alias de math::NkVec2 (positions et tailles en pixels). */
+		/**
+		 * @typedef NkVec2
+		 * @brief Vecteur 2D de NKUI : alias de math::NkVec2 (positions et tailles en pixels).
+		 */
 		using NkVec2 = math::NkVec2;
-		/** @brief Couleur de NKUI : alias de math::NkColor (quatre composantes de 0 à 255). */
+		/**
+		 * @typedef NkColor
+		 * @brief Couleur de NKUI : alias de math::NkColor (quatre composantes de 0 à 255).
+		 */
 		using NkColor = math::NkColor;
 		/**
+		 * @typedef NkRect
 		 * @brief Rectangle de NKUI : alias de math::NkFloatRect (coin haut gauche x, y, largeur w, hauteur h, en
 		 *       pixels).
 		 */
@@ -68,6 +76,7 @@ namespace nkentseu {
 
 		// ── Helpers géométriques ──────────────────────────────────────────────────────
 		/**
+		 * @fn NkRectContains
 		 * @brief Dit si un point est dans un rectangle, bord gauche et haut compris, bord droit et bas exclus.
 		 * @param r Le rectangle (x, y, w, h).
 		 * @param p Le point à tester.
@@ -78,6 +87,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRectIntersect
 		 * @brief Intersection de deux rectangles.
 		 * @param a Le premier rectangle.
 		 * @param b Le second rectangle.

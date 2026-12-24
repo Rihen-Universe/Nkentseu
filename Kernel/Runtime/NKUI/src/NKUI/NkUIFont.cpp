@@ -1683,8 +1683,8 @@ namespace nkentseu {
 					RenderChar(dl, {x, y}, cp, col);
 				}
 
-				static int caracterSpace = 0;
-				x += charWidth + caracterSpace;
+				static int characterSpace = 0;
+				x += charWidth + characterSpace;
 				i += charLen;
 			}
 		}

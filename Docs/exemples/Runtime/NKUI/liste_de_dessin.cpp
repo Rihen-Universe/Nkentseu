@@ -10,11 +10,11 @@ namespace {
 	const char *NomDeCommande(nkentseu::nkui::NkUIDrawCmdType type) {
 		using nkentseu::nkui::NkUIDrawCmdType;
 		switch (type) {
-			case NkUIDrawCmdType::NK_TRIANGLES:
+			case NkUIDrawCmdType::NK_UIDrawCmdType_Triangles:
 				return "triangles";
-			case NkUIDrawCmdType::NK_TEXTURED_TRIS:
+			case NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris:
 				return "triangles textures";
-			case NkUIDrawCmdType::NK_CLIP_RECT:
+			case NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect:
 				return "decoupe";
 			default:
 				return "autre";
@@ -35,7 +35,7 @@ int main() {
 	}
 	dl.AddRectFilled({10.f, 10.f, 100.f, 40.f}, NkColor{40, 120, 220, 255});
 
-	// Un rectangle de découpe ouvre une commande NK_CLIP_RECT ; le triangle qui suit part dans une commande neuve.
+	// Un rectangle de découpe ouvre une commande NK_UIDrawCmdType_Clip_Rect ; le triangle qui suit part dans une commande neuve.
 	dl.PushClipRect({0.f, 0.f, 50.f, 50.f});
 	dl.AddTriangleFilled({5.f, 5.f}, {45.f, 5.f}, {25.f, 40.f}, NkColor{255, 255, 255, 255});
 	dl.PopClipRect();

@@ -137,6 +137,7 @@ namespace nkentseu {
 				int32 shelfH = 0; ///< Hauteur de la ligne courante
 
 				/**
+				 * @fn Alloc
 				 * @brief Alloue un rectangle dans l'atlas
 				 * @param w Largeur du rectangle
 				 * @param h Hauteur du rectangle
@@ -147,6 +148,7 @@ namespace nkentseu {
 				bool Alloc(int32 w, int32 h, int32 &outX, int32 &outY) noexcept;
 
 				/**
+				 * @fn Find
 				 * @brief Recherche un glyphe par son code Unicode
 				 * @param cp Code Unicode
 				 * @return Pointeur vers le glyphe, ou nullptr si non trouvé
@@ -154,6 +156,7 @@ namespace nkentseu {
 				const NkUIGlyph *Find(uint32 cp) const noexcept;
 
 				/**
+				 * @fn AddGlyph
 				 * @brief Ajoute un glyphe dans l'atlas
 				 * @param codepoint Code Unicode
 				 * @param x Position X dans l'atlas
@@ -169,11 +172,13 @@ namespace nkentseu {
 							  float32 bearingY) noexcept;
 
 				/**
+				 * @fn Clear
 				 * @brief Vide l'atlas
 				 */
 				void Clear() noexcept;
 
 				/**
+				 * @fn UploadToGPU
 				 * @brief Envoie la texture à la carte graphique si nécessaire.
 				 * @param uploadFunc Fonction callback pour l'upload GPU (nullptr = pas d'upload)
 				 *
@@ -186,6 +191,7 @@ namespace nkentseu {
 				void UploadToGPU(void *uploadFunc) noexcept;
 
 				/**
+				 * @fn DumpStats
 				 * @brief Affiche les statistiques de l'atlas (diagnostic).
 				 */
 				void DumpStats() const noexcept;
@@ -211,6 +217,7 @@ namespace nkentseu {
 				NkUIFontConfig config;			///< Configuration
 
 				/**
+				 * @fn MeasureWidth
 				 * @brief Mesure la largeur d'un texte
 				 * @param text Texte à mesurer
 				 * @param maxLen Longueur max (-1 = tout)
@@ -219,6 +226,7 @@ namespace nkentseu {
 				float32 MeasureWidth(const char *text, int32 maxLen = -1) const noexcept;
 
 				/**
+				 * @fn FitChars
 				 * @brief Calcule combien de caractères tiennent dans une largeur max
 				 * @param text Texte
 				 * @param maxWidth Largeur maximale
@@ -227,6 +235,7 @@ namespace nkentseu {
 				int32 FitChars(const char *text, float32 maxWidth) const noexcept;
 
 				/**
+				 * @fn RenderText
 				 * @brief Rendu d'un texte simple
 				 * @param dl DrawList
 				 * @param pos Position de départ
@@ -239,6 +248,7 @@ namespace nkentseu {
 								bool ellipsis = false) const noexcept;
 
 				/**
+				 * @fn RenderTextWrapped
 				 * @brief Dessine un texte renvoyé à la ligne automatiquement.
 				 * @param dl DrawList
 				 * @param bounds Rectangle de délimitation
@@ -250,6 +260,7 @@ namespace nkentseu {
 									   float32 lineSpacing = 1.f) const noexcept;
 
 				/**
+				 * @fn RenderChar
 				 * @brief Rendu d'un caractère unique
 				 * @param dl DrawList
 				 * @param pos Position
@@ -259,12 +270,14 @@ namespace nkentseu {
 				void RenderChar(NkUIDrawList &dl, NkVec2 pos, uint32 codepoint, NkColor col) const noexcept;
 
 				/**
+				 * @fn DebugBitmap
 				 * @brief Pour le diagnostic : affiche l'image en points d'un caractère.
 				 * @param cp Code Unicode
 				 */
 				void DebugBitmap(uint32 cp) const noexcept;
 
 				/**
+				 * @fn GetBFH
 				 * @brief Rend la hauteur de la police en points de secours (pour les métriques).
 				 * @return La hauteur en pixels d'un caractère de la police bitmap de secours (kBitmapFontH, 10).
 				 */
@@ -315,6 +328,7 @@ namespace nkentseu {
 				NkUIFontConfig defaultConfig;		   ///< Configuration par défaut
 
 				/**
+				 * @fn Init
 				 * @brief Initialise le gestionnaire avec la police bitmap intégrée
 				 * @param config Configuration
 				 * @return true si succès
@@ -322,11 +336,13 @@ namespace nkentseu {
 				bool Init(const NkUIFontConfig &config = NkUIFontConfig()) noexcept;
 
 				/**
+				 * @fn Destroy
 				 * @brief Détruit toutes les polices et atlas
 				 */
 				void Destroy() noexcept;
 
 				/**
+				 * @fn AddBuiltin
 				 * @brief Ajoute la police bitmap intégrée
 				 * @param size Taille en pixels
 				 * @return Index de la police
@@ -334,6 +350,7 @@ namespace nkentseu {
 				uint32 AddBuiltin(float32 size = 14.f) noexcept;
 
 				/**
+				 * @fn AddFromAtlas
 				 * @brief Crée une police à partir d'un atlas existant
 				 * @param name Nom de la police
 				 * @param size Taille
@@ -345,6 +362,7 @@ namespace nkentseu {
 									const NkUIFontMetrics &metrics) noexcept;
 
 				/**
+				 * @fn Get
 				 * @brief Récupère une police par son index
 				 * @param idx Indice de la police, dans l'ordre de chargement (0 = la police par défaut).
 				 * @return La police d'indice idx ; si idx est hors bornes, la police 0 ; nullptr si aucune police n'est
@@ -355,6 +373,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Default
 				 * @brief Récupère la police par défaut
 				 * @return La police 0 (la première chargée), ou nullptr si aucune police n'est chargée.
 				 */
@@ -363,6 +382,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn UploadDirtyAtlases
 				 * @brief Envoie à la carte graphique tous les atlas modifiés.
 				 * @param uploadFunc Fonction d'envoi à la carte, de type void (*)(uint32 texId, const uint8 *data,
 				 *                  int32 w, int32 h), passée en void * ; nullptr marque seulement les atlas propres
@@ -371,6 +391,7 @@ namespace nkentseu {
 				void UploadDirtyAtlases(void *uploadFunc = nullptr) noexcept;
 
 				/**
+				 * @fn SetGlobalYAxisUp
 				 * @brief Définit globalement l'orientation Y
 				 * @param yUp Vrai pour un axe Y vers le haut ; s'applique à la configuration par défaut et à tous les
 				 *           atlas déjà chargés.
@@ -401,6 +422,7 @@ namespace nkentseu {
 
 			public:
 				/**
+				 * @fn LoadFromFile
 				 * @brief Charge une police TTF/OTF depuis un fichier via NKFont.
 				 * @param path    Chemin vers le fichier de police.
 				 * @param sizePx  Taille en pixels.
@@ -412,6 +434,7 @@ namespace nkentseu {
 								   const uint32 *ranges = nullptr) noexcept;
 
 				/**
+				 * @fn LoadFromMemory
 				 * @brief Charge une police depuis un tampon en mémoire, par NKFont.
 				 * @param data Contenu du fichier de police (TTF ou OTF) ; il est COPIÉ, l'appelant peut libérer son
 				 *            tampon au retour.
@@ -428,6 +451,7 @@ namespace nkentseu {
 									 const uint32 *ranges = nullptr) noexcept;
 
 				/**
+				 * @fn LoadCustom
 				 * @brief Charge une police par un chargeur fourni par l'application (FreeType, DirectWrite...).
 				 * @param path    Chemin passé tel quel au loader custom.
 				 * @param sizePx  Taille en pixels.
@@ -440,6 +464,7 @@ namespace nkentseu {
 								 const char *name = nullptr, const uint32 *ranges = nullptr) noexcept;
 
 				/**
+				 * @fn LoadEmbedded
 				 * @brief Charge une police embarquée (TTF compressé dans le binaire).
 				 * @param id      Identifiant de la police embarquée (ex: NkEmbeddedFontId::NK_EmbeddedFontId_Roboto).
 				 * @param sizePx  Taille en pixels.

@@ -49,6 +49,7 @@ namespace nkentseu {
 		//  État d'un menu déroulant
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIMenuState
 		 * @brief L'état d'un menu déroulant : identifiant, rectangle du bouton qui l'ouvre, rectangle du panneau,
 		 *        ouvert ou non, animation d'ouverture, profondeur (0 = barre de menus) et nombre d'éléments.
 		 */
@@ -66,6 +67,7 @@ namespace nkentseu {
 		//  NkUIMenu — API statique (immédiat-mode)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIMenu
 		 * @brief Menus en mode immédiat : barre de menus, menus déroulants et sous-menus, éléments, menus contextuels,
 		 *        fenêtres surgissantes et modale. Fonctions statiques ; l'état des menus ouverts est gardé par NKUI,
 		 *        une seule barre de menus à la fois.
@@ -73,6 +75,7 @@ namespace nkentseu {
 		struct NKUI_API NkUIMenu {
 				// ── MenuBar ───────────────────────────────────────────────────────────────
 				/**
+				 * @fn BeginMenuBar
 				 * @brief Ouvre la barre de menus dans le rectangle donné (par exemple {0, 0, largeur, 25}).
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin de la barre.
@@ -82,6 +85,7 @@ namespace nkentseu {
 				 */
 				static bool BeginMenuBar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect rect) noexcept;
 				/**
+				 * @fn EndMenuBar
 				 * @brief Ferme la barre de menus ouverte par BeginMenuBar.
 				 * @param ctx Le contexte de l'image (non utilisé).
 				 */
@@ -89,6 +93,7 @@ namespace nkentseu {
 
 				// ── Menu déroulant ────────────────────────────────────────────────────────
 				/**
+				 * @fn BeginMenu
 				 * @brief Ouvre un menu déroulant de la barre, ou un sous-menu quand il est appelé dans un menu ouvert.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
@@ -101,6 +106,7 @@ namespace nkentseu {
 				static bool BeginMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 									  bool enabled = true) noexcept;
 				/**
+				 * @fn EndMenu
 				 * @brief Ferme le menu ouvert par un BeginMenu qui a rendu vrai.
 				 * @param ctx Le contexte de l'image.
 				 */
@@ -108,6 +114,7 @@ namespace nkentseu {
 
 				// ── Items ─────────────────────────────────────────────────────────────────
 				/**
+				 * @fn MenuItem
 				 * @brief Élément cliquable d'un menu, avec son libellé et, au choix, un raccourci affiché et une coche.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin (non utilisée : le panneau du menu est dessiné dans la couche des
@@ -127,6 +134,7 @@ namespace nkentseu {
 									 bool enabled = true) noexcept;
 
 				/**
+				 * @fn Separator
 				 * @brief Séparateur horizontal dans un menu.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
@@ -135,12 +143,14 @@ namespace nkentseu {
 
 				// ── Menu contextuel (clic droit) ──────────────────────────────────────────
 				/**
+				 * @fn OpenContextMenu
 				 * @brief Ouvre un menu contextuel à la position de la souris.
 				 * @param ctx Le contexte de l'image (la position de la souris est retenue).
 				 * @param id Identifiant du menu, le même que pour BeginContextMenu.
 				 */
 				static void OpenContextMenu(NkUIContext &ctx, const char *id) noexcept;
 				/**
+				 * @fn BeginContextMenu
 				 * @brief Ouvre le menu contextuel id au clic droit, puis le remplit s'il est ouvert ; un clic gauche
 				 *        hors du panneau le ferme.
 				 * @param ctx Le contexte de l'image.
@@ -152,6 +162,7 @@ namespace nkentseu {
 				static bool BeginContextMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font,
 											 const char *id = "##ctx") noexcept;
 				/**
+				 * @fn EndContextMenu
 				 * @brief Ferme le menu contextuel ouvert par un BeginContextMenu qui a rendu vrai.
 				 * @param ctx Le contexte de l'image.
 				 */
@@ -159,17 +170,20 @@ namespace nkentseu {
 
 				// ── Popup ─────────────────────────────────────────────────────────────────
 				/**
+				 * @fn OpenPopup
 				 * @brief Ouvre par le code une fenêtre surgissante, désignée par son identifiant.
 				 * @param ctx Le contexte de l'image (la position de la souris est retenue au premier appel).
 				 * @param id Identifiant de la fenêtre surgissante, le même que pour BeginPopup.
 				 */
 				static void OpenPopup(NkUIContext &ctx, const char *id) noexcept;
 				/**
+				 * @fn ClosePopup
 				 * @brief Ferme la fenêtre surgissante la plus récente.
 				 * @param ctx Le contexte de l'image (non utilisé).
 				 */
 				static void ClosePopup(NkUIContext &ctx) noexcept;
 				/**
+				 * @fn BeginPopup
 				 * @brief Ouvre le contenu d'une fenêtre surgissante non modale, ouverte par OpenPopup ; se referme par
 				 *        EndPopup.
 				 * @param ctx Le contexte de l'image.
@@ -183,6 +197,7 @@ namespace nkentseu {
 				static bool BeginPopup(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *id,
 									   NkVec2 size = {200, 0}) noexcept;
 				/**
+				 * @fn EndPopup
 				 * @brief Termine la fenêtre surgissante ouverte par un BeginPopup qui a rendu vrai.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin (non utilisée).
@@ -191,12 +206,14 @@ namespace nkentseu {
 
 				// ── Modal ─────────────────────────────────────────────────────────────────
 				/**
+				 * @fn OpenModal
 				 * @brief Ouvre la modale (une seule à la fois dans NKUI).
 				 * @param ctx Le contexte de l'image (non utilisé).
 				 * @param title Titre de la modale, copié (63 caractères au plus).
 				 */
 				static void OpenModal(NkUIContext &ctx, const char *title) noexcept;
 				/**
+				 * @fn BeginModal
 				 * @brief Dessine la modale centrée sur un voile qui bloque l'interface dessous ; Échap ou le bouton de
 				 *        fermeture de sa barre de titre la ferme.
 				 * @param ctx Le contexte de l'image.
@@ -211,6 +228,7 @@ namespace nkentseu {
 				static bool BeginModal(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *title,
 									   bool *open = nullptr, NkVec2 size = {400, 200}) noexcept;
 				/**
+				 * @fn EndModal
 				 * @brief Termine la modale ouverte par un BeginModal qui a rendu vrai.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin (non utilisée).
@@ -219,11 +237,13 @@ namespace nkentseu {
 
 				// ── État interne ──────────────────────────────────────────────────────────
 				/**
+				 * @fn CloseAllMenus
 				 * @brief Ferme tous les menus déroulants ouverts.
 				 * @param ctx Le contexte de l'image.
 				 */
 				static void CloseAllMenus(NkUIContext &ctx) noexcept;
 				/**
+				 * @fn IsAnyMenuOpen
 				 * @brief Dit si un menu déroulant est ouvert.
 				 * @param ctx Le contexte de l'image (non utilisé).
 				 * @return Vrai si au moins un menu déroulant est ouvert.

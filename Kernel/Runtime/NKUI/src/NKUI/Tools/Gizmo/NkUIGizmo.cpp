@@ -295,20 +295,20 @@ namespace nkentseu {
 			const float32 axLen = cfg.axisLength > 8.f ? cfg.axisLength : 8.f;
 			const NkVec2 endX{origin.x + axLen, origin.y};
 			const NkVec2 endY{origin.x, origin.y - axLen};
-			const bool axX = (cfg.axisMask & NK_GIZMO_AXIS_X) != 0;
-			const bool axY = (cfg.axisMask & NK_GIZMO_AXIS_Y) != 0;
+			const bool axX = (cfg.axisMask & NK_UIGizmoAxisMask_X) != 0;
+			const bool axY = (cfg.axisMask & NK_UIGizmoAxisMask_Y) != 0;
 
-			uint8 hovAxis = NK_GIZMO_AXIS_NONE;
+			uint8 hovAxis = NK_UIGizmoAxisMask_None;
 			if (!state.active && InVP(desc.viewport, ctx.input.mousePos)) {
 				if (axX && DistSeg(ctx.input.mousePos, origin, endX) <= 8.f)
 					hovAxis = NKGIZMO_AX_X;
 				if (axY && DistSeg(ctx.input.mousePos, origin, endY) <= 8.f)
 					hovAxis = NKGIZMO_AX_Y;
 			}
-			state.hovered = (hovAxis != NK_GIZMO_AXIS_NONE) || state.active;
+			state.hovered = (hovAxis != NK_UIGizmoAxisMask_None) || state.active;
 			out.hovered = state.hovered;
 
-			if (!state.active && hovAxis != NK_GIZMO_AXIS_NONE && ctx.ConsumeMouseClick(0)) {
+			if (!state.active && hovAxis != NK_UIGizmoAxisMask_None && ctx.ConsumeMouseClick(0)) {
 				state.active = true;
 				state.activeAxis = hovAxis;
 				state.dragStartPx = ctx.input.mousePos;
@@ -321,7 +321,7 @@ namespace nkentseu {
 				const NkVec2 dir = (state.activeAxis == NKGIZMO_AX_X) ? NkVec2{1.f, 0.f} : NkVec2{0.f, -1.f};
 				float32 d = Dot2(ctx.input.mouseDelta, dir);
 
-				if (cfg.mode == NkUIGizmoMode::NK_TRANSLATE) {
+				if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate) {
 					if (cfg.snap.enabled) {
 						float32 &acc = (state.activeAxis == NKGIZMO_AX_X) ? state.snapAccumX : state.snapAccumY;
 						acc += d;
@@ -336,7 +336,7 @@ namespace nkentseu {
 						transform.position.y -= d;
 						out.deltaPosition.y = -d;
 					}
-				} else if (cfg.mode == NkUIGizmoMode::NK_ROTATE) {
+				} else if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate) {
 					float32 deg = d * 0.8f;
 					if (cfg.snap.enabled) {
 						state.dragAccum += deg;
@@ -365,7 +365,7 @@ namespace nkentseu {
 
 			if (state.active && !ctx.input.mouseDown[0]) {
 				state.active = false;
-				state.activeAxis = NK_GIZMO_AXIS_NONE;
+				state.activeAxis = NK_UIGizmoAxisMask_None;
 				state.dragAccum = 0.f;
 			}
 
@@ -455,14 +455,14 @@ namespace nkentseu {
 			const float32 cR = cfg.handleRadius;
 
 			// ── Hover ─────────────────────────────────────────────────────
-			uint8 hovAxis = NK_GIZMO_AXIS_NONE;
+			uint8 hovAxis = NK_UIGizmoAxisMask_None;
 			const NkVec2 mp = ctx.input.mousePos;
 
 			if (!state.active && InVP(desc.viewport, mp)) {
 				const float32 pr = cR * 2.2f;
 
 				// Plans (priorité haute si translate)
-				if (cfg.showPlanes && cfg.mode == NkUIGizmoMode::NK_TRANSLATE) {
+				if (cfg.showPlanes && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate) {
 					if (PointInQuad(mp, pXY0, pXY1, pXY2, pXY3))
 						hovAxis = NKGIZMO_AX_XY;
 					else if (PointInQuad(mp, pXZ0, pXZ1, pXZ2, pXZ3))
@@ -472,29 +472,29 @@ namespace nkentseu {
 				}
 
 				// Centre translate libre
-				if (hovAxis == NK_GIZMO_AXIS_NONE && cfg.mode == NkUIGizmoMode::NK_TRANSLATE && cfg.showCenterMove &&
+				if (hovAxis == NK_UIGizmoAxisMask_None && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate && cfg.showCenterMove &&
 					Len2({mp.x - O.x, mp.y - O.y}) < cR * 2.f)
 					hovAxis = NKGIZMO_AX_UNI;
 
 				// Centre scale uniforme
-				if (hovAxis == NK_GIZMO_AXIS_NONE && cfg.mode == NkUIGizmoMode::NK_SCALE && cfg.showCenterScale) {
+				if (hovAxis == NK_UIGizmoAxisMask_None && cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Scale && cfg.showCenterScale) {
 					const float32 hs = cR * 1.8f;
 					if (mp.x >= O.x - hs && mp.x <= O.x + hs && mp.y >= O.y - hs && mp.y <= O.y + hs)
 						hovAxis = NKGIZMO_AX_UNI;
 				}
 
 				// Axes simples
-				if (hovAxis == NK_GIZMO_AXIS_NONE) {
-					if ((cfg.axisMask & NK_GIZMO_AXIS_X) && DistSeg(mp, O, endX) <= pr)
+				if (hovAxis == NK_UIGizmoAxisMask_None) {
+					if ((cfg.axisMask & NK_UIGizmoAxisMask_X) && DistSeg(mp, O, endX) <= pr)
 						hovAxis = NKGIZMO_AX_X;
-					else if ((cfg.axisMask & NK_GIZMO_AXIS_Y) && DistSeg(mp, O, endY) <= pr)
+					else if ((cfg.axisMask & NK_UIGizmoAxisMask_Y) && DistSeg(mp, O, endY) <= pr)
 						hovAxis = NKGIZMO_AX_Y;
-					else if ((cfg.axisMask & NK_GIZMO_AXIS_Z) && DistSeg(mp, O, endZ) <= pr)
+					else if ((cfg.axisMask & NK_UIGizmoAxisMask_Z) && DistSeg(mp, O, endZ) <= pr)
 						hovAxis = NKGIZMO_AX_Z;
 				}
 
 				// Arcs de rotation
-				if (cfg.mode == NkUIGizmoMode::NK_ROTATE && hovAxis == NK_GIZMO_AXIS_NONE) {
+				if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate && hovAxis == NK_UIGizmoAxisMask_None) {
 					const float32 arcR = axLen * 0.82f;
 					auto hArc = [&](NkVec2 ad, uint8 ax2) {
 						if (!(cfg.axisMask & ax2))
@@ -505,18 +505,18 @@ namespace nkentseu {
 							hovAxis = ax2;
 					};
 					hArc(dx, NKGIZMO_AX_X);
-					if (hovAxis == NK_GIZMO_AXIS_NONE)
+					if (hovAxis == NK_UIGizmoAxisMask_None)
 						hArc(dy, NKGIZMO_AX_Y);
-					if (hovAxis == NK_GIZMO_AXIS_NONE)
+					if (hovAxis == NK_UIGizmoAxisMask_None)
 						hArc(dz, NKGIZMO_AX_Z);
 				}
 			}
 
-			state.hovered = (hovAxis != NK_GIZMO_AXIS_NONE) || state.active;
+			state.hovered = (hovAxis != NK_UIGizmoAxisMask_None) || state.active;
 			out.hovered = state.hovered;
 
 			// ── Début du drag — GEL des axes ──────────────────────────────
-			if (!state.active && hovAxis != NK_GIZMO_AXIS_NONE && ctx.ConsumeMouseClick(0)) {
+			if (!state.active && hovAxis != NK_UIGizmoAxisMask_None && ctx.ConsumeMouseClick(0)) {
 				state.active = true;
 				state.activeAxis = hovAxis;
 				state.dragStartPx = mp;
@@ -538,7 +538,7 @@ namespace nkentseu {
 				const float32 upp = desc.unitsPerPixel > 1e-9f ? desc.unitsPerPixel : 0.014f;
 				const NkVec2 dm = ctx.input.mouseDelta;
 
-				if (cfg.mode == NkUIGizmoMode::NK_TRANSLATE) {
+				if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Translate) {
 					float32 wx = 0.f, wy = 0.f, wz = 0.f;
 
 					if (ax == NKGIZMO_AX_UNI) {
@@ -583,7 +583,7 @@ namespace nkentseu {
 					state.accumY += wy;
 					state.accumZ += wz;
 					out.totalPosition = {state.accumX, state.accumY, state.accumZ};
-				} else if (cfg.mode == NkUIGizmoMode::NK_ROTATE) {
+				} else if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate) {
 					// Direction de l'axe concerné (gelé)
 					const NkVec2 axDir = (ax == NKGIZMO_AX_X)	? state.frozenAxisX
 										 : (ax == NKGIZMO_AX_Y) ? state.frozenAxisY
@@ -670,7 +670,7 @@ namespace nkentseu {
 			// ── Fin du drag ───────────────────────────────────────────────
 			if (state.active && !ctx.input.mouseDown[0]) {
 				state.active = false;
-				state.activeAxis = NK_GIZMO_AXIS_NONE;
+				state.activeAxis = NK_UIGizmoAxisMask_None;
 				state.dragAccum = 0.f;
 				state.snapAccumX = state.snapAccumY = state.snapAccumZ = 0.f;
 			}
@@ -752,7 +752,7 @@ namespace nkentseu {
 			auto drawSnapGrid = [&]() {
 				if (!cfg.showSnapGrid || !cfg.snap.enabled || !state.active)
 					return;
-				if (cfg.mode != NkUIGizmoMode::NK_TRANSLATE)
+				if (cfg.mode != NkUIGizmoMode::NK_UIGizmoMode_Translate)
 					return;
 				const uint8 ax2 = state.activeAxis;
 				// Seulement pour les axes simples — comparaisons explicites
@@ -778,27 +778,27 @@ namespace nkentseu {
 			// ── Dessin ────────────────────────────────────────────────────
 			dl.PushClipRect(desc.viewport, true);
 
-			if (cfg.mode == NkUIGizmoMode::NK_ROTATE) {
+			if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate) {
 				// Cercle de référence externe (style Blender)
 				dl.AddCircle(O, axLen * 0.90f, {120, 120, 120, 45}, 1.f, 40);
 				// Arcs — dessinés en ordre de profondeur approximatif (Z, Y, X)
 				rotArc(dz, cZ, NKGIZMO_AX_Z);
 				rotArc(dy, cY, NKGIZMO_AX_Y);
 				rotArc(dx, cX, NKGIZMO_AX_X);
-			} else if (cfg.mode == NkUIGizmoMode::NK_SCALE) {
-				if (cfg.axisMask & NK_GIZMO_AXIS_X) {
+			} else if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Scale) {
+				if (cfg.axisMask & NK_UIGizmoAxisMask_X) {
 					dl.AddLine(O, endX, cX, cfg.axisThickness);
 					scaleBox(endX, cX);
 					if (cfg.showAxisLabels)
 						DrawAxisLabel(dl, {endX.x + 8.f, endX.y - 8.f}, "X", cX);
 				}
-				if (cfg.axisMask & NK_GIZMO_AXIS_Y) {
+				if (cfg.axisMask & NK_UIGizmoAxisMask_Y) {
 					dl.AddLine(O, endY, cY, cfg.axisThickness);
 					scaleBox(endY, cY);
 					if (cfg.showAxisLabels)
 						DrawAxisLabel(dl, {endY.x + 8.f, endY.y - 8.f}, "Y", cY);
 				}
-				if (cfg.axisMask & NK_GIZMO_AXIS_Z) {
+				if (cfg.axisMask & NK_UIGizmoAxisMask_Z) {
 					dl.AddLine(O, endZ, cZ, cfg.axisThickness);
 					scaleBox(endZ, cZ);
 					if (cfg.showAxisLabels)
@@ -820,19 +820,19 @@ namespace nkentseu {
 
 				drawSnapGrid();
 
-				if (cfg.axisMask & NK_GIZMO_AXIS_X) {
+				if (cfg.axisMask & NK_UIGizmoAxisMask_X) {
 					dl.AddLine(O, endX, cX, cfg.axisThickness);
 					arrowHead(endX, dx, cX);
 					if (cfg.showAxisLabels)
 						DrawAxisLabel(dl, {endX.x + 8.f, endX.y - 8.f}, "X", cX);
 				}
-				if (cfg.axisMask & NK_GIZMO_AXIS_Y) {
+				if (cfg.axisMask & NK_UIGizmoAxisMask_Y) {
 					dl.AddLine(O, endY, cY, cfg.axisThickness);
 					arrowHead(endY, dy, cY);
 					if (cfg.showAxisLabels)
 						DrawAxisLabel(dl, {endY.x + 8.f, endY.y - 8.f}, "Y", cY);
 				}
-				if (cfg.axisMask & NK_GIZMO_AXIS_Z) {
+				if (cfg.axisMask & NK_UIGizmoAxisMask_Z) {
 					dl.AddLine(O, endZ, cZ, cfg.axisThickness);
 					arrowHead(endZ, dz, cZ);
 					if (cfg.showAxisLabels)

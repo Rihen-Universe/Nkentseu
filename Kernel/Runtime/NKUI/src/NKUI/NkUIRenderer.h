@@ -38,6 +38,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @class NkUIRenderer
 		 * @brief Interface d'un moteur de rendu de NKUI : il reçoit, à chaque image, les listes de dessin du contexte
 		 *       et les peint.
 		 */
@@ -47,6 +48,7 @@ namespace nkentseu {
 				virtual ~NkUIRenderer() noexcept = default;
 
 				/**
+				 * @fn BeginFrame
 				 * @brief Prépare l'image à la taille de la cible (le moteur y redimensionne et efface s'il le faut).
 				 * @param w Largeur de la cible en pixels.
 				 * @param h Hauteur de la cible en pixels.
@@ -54,18 +56,21 @@ namespace nkentseu {
 				virtual void BeginFrame(int32 w, int32 h) noexcept = 0;
 
 				/**
+				 * @fn Submit
 				 * @brief Peint toutes les listes de dessin du contexte.
 				 * @param ctx Le contexte dont les couches (layers) sont dessinées, du fond vers le dessus.
 				 */
 				virtual void Submit(const NkUIContext &ctx) noexcept = 0;
 
 				/**
+				 * @fn EndFrame
 				 * @brief Termine l'image ; chaque moteur y fait ce qu'il lui faut (rien pour le rendu sur le
 				 *        processeur).
 				 */
 				virtual void EndFrame() noexcept = 0;
 
 				/**
+				 * @fn UploadTexture
 				 * @brief Crée une texture à partir de pixels ; facultatif pour un moteur.
 				 * @param pixels Pixels source, ligne après ligne.
 				 * @param w Largeur en pixels.
@@ -80,6 +85,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn FreeTexture
 				 * @brief Libère une texture créée par UploadTexture.
 				 * @param id Identifiant rendu par UploadTexture ; l'implantation par défaut ne fait rien.
 				 */
@@ -88,6 +94,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFontAtlas
 				 * @brief Rend l'identifiant de la texture de l'atlas des polices.
 				 * @return L'identifiant de la texture de l'atlas ; 0 dans l'implantation par défaut.
 				 */
@@ -102,6 +109,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @class NkUICPURenderer
 		 * @brief Moteur de rendu sur le processeur : rastérise les triangles des listes de dessin dans un tampon RGBA
 		 *       de 8 bits par composante, sans carte graphique (bancs, captures, serveurs).
 		 */
@@ -113,6 +121,7 @@ namespace nkentseu {
 				~NkUICPURenderer() noexcept override;
 
 				/**
+				 * @fn Init
 				 * @brief Alloue le tampon de pixels à la taille voulue.
 				 * @param w Largeur du tampon en pixels.
 				 * @param h Hauteur du tampon en pixels.
@@ -121,6 +130,7 @@ namespace nkentseu {
 				bool Init(int32 w, int32 h) noexcept;
 
 				/**
+				 * @fn Destroy
 				 * @brief Libère le tampon de pixels ; Init peut ensuite resservir.
 				 */
 				void Destroy() noexcept;
@@ -133,6 +143,7 @@ namespace nkentseu {
 				void EndFrame() noexcept override;
 
 				/**
+				 * @fn GetPixels
 				 * @brief Rend le tampon de pixels, à lire après EndFrame.
 				 * @return Le tampon RGBA de GetWidth() x GetHeight() pixels, possédé par le moteur ; nullptr avant
 				 *        Init() ou après Destroy().
@@ -142,6 +153,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetWidth
 				 * @brief Largeur du tampon.
 				 * @return La largeur en pixels.
 				 */
@@ -150,6 +162,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetHeight
 				 * @brief Hauteur du tampon.
 				 * @return La hauteur en pixels.
 				 */
@@ -158,6 +171,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetStride
 				 * @brief Pas d'une ligne du tampon.
 				 * @return Le nombre d'octets d'une ligne : GetWidth() x 4.
 				 */
@@ -166,6 +180,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SavePNG
 				 * @brief Écrit le rendu dans un fichier PPM binaire (P6, RVB sans alpha) nommé `<path>.ppm`, malgré son nom
 				 * @param path Chemin du fichier SANS extension : « .ppm » y est ajouté (256 caractères au plus en
 				 *            tout).

@@ -21,6 +21,7 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		/**
+		 * @typedef NkUIFontLoadFn
 		 * @brief Fonction de rappel qui charge une police.
 		 * @param path     Chemin vers le fichier TTF/OTF (peut être nullptr si data fournie).
 		 * @param data     Buffer mémoire de la police (nullptr si path fourni).
@@ -34,6 +35,7 @@ namespace nkentseu {
 										nkft_float32 sizePx, void *userData, void **outHandle);
 
 		/**
+		 * @typedef NkUIFontGetGlyphFn
 		 * @brief Fonction de rappel qui fournit un glyphe.
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
@@ -50,6 +52,7 @@ namespace nkentseu {
 											void *userData, NkUIGlyph *outGlyph);
 
 		/**
+		 * @typedef NkUIFontGetMetricsFn
 		 * @brief Fonction de rappel qui fournit les métriques de la police.
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param userData Données utilisateur.
@@ -58,6 +61,7 @@ namespace nkentseu {
 		using NkUIFontGetMetricsFn = void (*)(void *handle, void *userData, NkUIFontMetrics *outMetrics);
 
 		/**
+		 * @typedef NkUIFontGetBBoxFn
 		 * @brief Fonction de rappel qui fournit la boîte englobante d'un glyphe (pour lui réserver sa place dans l'atlas).
 		 * @param handle   Handle retourné par LoadFont.
 		 * @param cp       Codepoint Unicode.
@@ -70,6 +74,7 @@ namespace nkentseu {
 										   nkft_int32 *outH);
 
 		/**
+		 * @typedef NkUIFontDestroyFn
 		 * @brief Fonction de rappel qui libère la police chargée.
 		 * @param handle   Handle à libérer.
 		 * @param userData Données utilisateur.
@@ -81,6 +86,7 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		/**
+		 * @struct NkUIFontLoaderDesc
 		 * @brief Les cinq fonctions d'un chargeur de polices fourni par l'application, et le userData qui leur est
 		 *        rendu.
 		 */
@@ -93,6 +99,7 @@ namespace nkentseu {
 				void *userData = nullptr;				   ///< Données utilisateur
 
 				/**
+				 * @fn IsValid
 				 * @brief Dit si le descripteur est complet.
 				 * @return Vrai si les cinq fonctions (LoadFont, GetGlyph, GetBBox, GetMetrics, Destroy) sont posées ;
 				 *        userData peut rester nul.
@@ -131,6 +138,7 @@ namespace nkentseu {
 				// ── Init avec NKFont (backend par défaut) ─────────────────────────────
 
 				/**
+				 * @fn InitFromFile
 				 * @brief Prépare le pont avec NKFont, depuis un fichier.
 				 * @param atlas     Atlas à remplir.
 				 * @param fontOut   Police NkUI à configurer.
@@ -143,6 +151,7 @@ namespace nkentseu {
 								  const nkft_uint32 *ranges = nullptr);
 
 				/**
+				 * @fn InitFromMemory
 				 * @brief Prépare le pont avec NKFont, depuis un tampon en mémoire.
 				 * @param atlas Atlas à remplir (non nul).
 				 * @param fontOut Police NkUI à configurer (non nulle).
@@ -161,6 +170,7 @@ namespace nkentseu {
 				// ── Init avec un backend custom ────────────────────────────────────────
 
 				/**
+				 * @fn InitCustom
 				 * @brief Prépare le pont avec un chargeur fourni par l'application.
 				 * @param atlas     Atlas à remplir.
 				 * @param fontOut   Police NkUI à configurer.
@@ -176,6 +186,7 @@ namespace nkentseu {
 				// ── Destruction ────────────────────────────────────────────────────────
 
 				/**
+				 * @fn Destroy
 				 * @brief Libère la face NKFont et sa copie des données (ou appelle customDesc.Destroy pour un chargeur
 				 *       maison), puis oublie l'atlas et la police.
 				 */
@@ -183,16 +194,19 @@ namespace nkentseu {
 
 				// ── Plages Unicode prédéfinies ─────────────────────────────────────────
 				/**
+				 * @fn RangesASCII
 				 * @brief Plage ASCII imprimable (0x20 à 0x7E).
 				 * @return Un tableau statique { 0x20, 0x7E, 0 }, à ne pas libérer.
 				 */
 				static const nkft_uint32 *RangesASCII();
 				/**
+				 * @fn RangesLatinExtended
 				 * @brief Plages ASCII et Latin-1 imprimables (0x20 à 0x7E, 0xA0 à 0xFF).
 				 * @return Un tableau statique { 0x20, 0x7E, 0xA0, 0xFF, 0 }, à ne pas libérer.
 				 */
 				static const nkft_uint32 *RangesLatinExtended();
 				/**
+				 * @fn RangesDefault
 				 * @brief Plages prises quand ranges vaut nullptr : les mêmes que RangesLatinExtended().
 				 * @return Le tableau statique de RangesLatinExtended(), à ne pas libérer.
 				 */

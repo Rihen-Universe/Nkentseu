@@ -22,12 +22,16 @@ namespace nkentseu {
 		//  Types math
 		// =====================================================================
 
-		/** @brief Vecteur 3D minimal du gizmo (x, y, z), sans dépendance à NKMath. */
+		/**
+		 * @struct NkUIGizmoVec3
+		 * @brief Vecteur 3D minimal du gizmo (x, y, z), sans dépendance à NKMath.
+		 */
 		struct NkUIGizmoVec3 {
 				float32 x = 0.f, y = 0.f, z = 0.f;
 		};
 
 		/**
+		 * @struct NkUIGizmoTransform
 		 * @brief La transformation manipulée par le gizmo : position, rotation en degrés (x, y, z), échelle (1 par
 		 *        défaut).
 		 */
@@ -41,27 +45,34 @@ namespace nkentseu {
 		//  Enums
 		// =====================================================================
 
-		/** @brief Ce que fait le gizmo : déplacer, tourner ou mettre à l'échelle. */
-		enum class NkUIGizmoMode : uint8 { NK_TRANSLATE = 0, NK_ROTATE, NK_SCALE };
+		/**
+		 * @enum NkUIGizmoMode
+		 * @brief Ce que fait le gizmo : déplacer, tourner ou mettre à l'échelle.
+		 */
+		enum class NkUIGizmoMode : uint8 { NK_UIGizmoMode_Translate = 0, NK_UIGizmoMode_Rotate, NK_UIGizmoMode_Scale };
 
-		/** @brief Le repère des axes du gizmo : local à l'objet, monde, ou normale. */
+		/**
+		 * @enum NkUIGizmoSpace
+		 * @brief Le repère des axes du gizmo : local à l'objet, monde, ou normale.
+		 */
 		enum class NkUIGizmoSpace : uint8 {
-			NK_LOCAL = 0,
-			NK_WORLD,
-			NK_NORMAL,
+			NK_UIGizmoSpace_Local = 0,
+			NK_UIGizmoSpace_World,
+			NK_UIGizmoSpace_Normal,
 		};
 
 		// Masques d'axes — tous uint8, pas de comparaison >= avec NkStringView possible
 		/**
+		 * @enum NkUIGizmoAxisMask
 		 * @brief Les axes que le gizmo montre et laisse saisir, en drapeaux combinables (X = 1, Y = 2, Z = 4, tous =
 		 *        7).
 		 */
 		enum NkUIGizmoAxisMask : uint8 {
-			NK_GIZMO_AXIS_NONE = 0,
-			NK_GIZMO_AXIS_X = 1,
-			NK_GIZMO_AXIS_Y = 2,
-			NK_GIZMO_AXIS_Z = 4,
-			NK_GIZMO_AXIS_ALL = 7,
+			NK_UIGizmoAxisMask_None = 0,
+			NK_UIGizmoAxisMask_X = 1,
+			NK_UIGizmoAxisMask_Y = 2,
+			NK_UIGizmoAxisMask_Z = 4,
+			NK_UIGizmoAxisMask_All = 7,
 		};
 
 		// Codes d'axe actif — séparés des masques pour éviter les ambiguïtés
@@ -85,7 +96,10 @@ namespace nkentseu {
 		//  Snap
 		// =====================================================================
 
-		/** @brief L'aimantation : active ou non, pas de translation (unités), de rotation (degrés) et d'échelle. */
+		/**
+		 * @struct NkUIGizmoSnap
+		 * @brief L'aimantation : active ou non, pas de translation (unités), de rotation (degrés) et d'échelle.
+		 */
 		struct NkUIGizmoSnap {
 				bool enabled = false;
 				float32 translateStep = 0.25f;
@@ -101,13 +115,14 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIGizmoConfig
 		 * @brief Les réglages du gizmo : mode, repère, axes visibles, aimantation, tailles en pixels FIXES
 		 *        (indépendantes de la caméra), éléments montrés et couleurs des axes.
 		 */
 		struct NkUIGizmoConfig {
-				NkUIGizmoMode mode = NkUIGizmoMode::NK_TRANSLATE;
-				NkUIGizmoSpace space = NkUIGizmoSpace::NK_WORLD;
-				uint8 axisMask = NK_GIZMO_AXIS_ALL;
+				NkUIGizmoMode mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
+				NkUIGizmoSpace space = NkUIGizmoSpace::NK_UIGizmoSpace_World;
+				uint8 axisMask = NK_UIGizmoAxisMask_All;
 				NkUIGizmoSnap snap{};
 
 				// Dimensions (toutes en pixels, fixes)
@@ -143,6 +158,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIGridConfig
 		 * @brief Les réglages de la grille : axes et plans montrés, taille d'une cellule en pixels, nombre de lignes,
 		 *        fondu vers l'horizon, sol plein, couleurs.
 		 */
@@ -183,6 +199,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIGizmo3DDesc
 		 * @brief La vue 3D vue par le gizmo : rectangle du viewport, origine de l'objet à l'écran, directions projetées
 		 *        des trois axes (en pixels, normalisées) et unités du monde par pixel. L'application les calcule depuis
 		 *        sa caméra.
@@ -196,7 +213,10 @@ namespace nkentseu {
 				float32 unitsPerPixel = 0.014f; ///< 1px = N unités monde (1/scale)
 		};
 
-		/** @brief La vue 2D vue par le gizmo : rectangle du viewport et origine à l'écran, en pixels. */
+		/**
+		 * @struct NkUIGizmo2DDesc
+		 * @brief La vue 2D vue par le gizmo : rectangle du viewport et origine à l'écran, en pixels.
+		 */
 		struct NkUIGizmo2DDesc {
 				NkRect viewport{};
 				NkVec2 originPx{};
@@ -207,13 +227,14 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIGizmoState
 		 * @brief L'état d'un gizmo d'une image à l'autre : survol, saisie en cours, axe saisi, axes et origine gelés au
 		 *        début du glisser, cumuls du glisser et de l'aimantation. Il appartient à l'appelant, un par gizmo.
 		 */
 		struct NkUIGizmoState {
 				bool hovered = false;
 				bool active = false;
-				uint8 activeAxis = NK_GIZMO_AXIS_NONE;
+				uint8 activeAxis = NK_UIGizmoAxisMask_None;
 
 				NkVec2 dragStartPx{};
 				float32 dragAccum = 0.f;
@@ -236,6 +257,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIGizmoResult
 		 * @brief Ce que rend une manipulation : changé ou non, survol, saisie, axe actif, variations de l'image et
 		 *        cumuls depuis le début du glisser (position, rotation en degrés, échelle).
 		 */
@@ -243,7 +265,7 @@ namespace nkentseu {
 				bool changed = false;
 				bool hovered = false;
 				bool active = false;
-				uint8 activeAxis = NK_GIZMO_AXIS_NONE;
+				uint8 activeAxis = NK_UIGizmoAxisMask_None;
 
 				NkUIGizmoVec3 deltaPosition{};
 				NkUIGizmoVec3 deltaRotationDeg{};
@@ -259,11 +281,13 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIGizmo
 		 * @brief Gizmos de transformation et grilles, en mode immédiat : fonctions statiques qui dessinent, lisent la
 		 *        souris du contexte et modifient la transformation donnée.
 		 */
 		struct NKUI_API NkUIGizmo {
 				/**
+				 * @fn DrawGrid2D
 				 * @brief Dessine une grille 2D (le plan XY) dans un rectangle de l'écran.
 				 * @param cfg Les réglages de la grille.
 				 * @param dl La liste de dessin.
@@ -274,6 +298,7 @@ namespace nkentseu {
 									   NkVec2 originPx) noexcept;
 
 				/**
+				 * @fn DrawGrid3D
 				 * @brief Dessine une grille finie projetée sur le sol de la vue 3D ; avec cfg.infinite, les lignes
 				 *        s'effacent vers le bord, ce qui donne l'illusion d'une grille sans fin.
 				 * @param cfg Les réglages de la grille.
@@ -285,6 +310,7 @@ namespace nkentseu {
 									   const NkUIGizmoConfig &gizmoCfg) noexcept;
 
 				/**
+				 * @fn Manipulate2D
 				 * @brief Gizmo 2D : dessine les axes X et Y à l'origine, et les fait glisser à la souris (bouton
 				 *        gauche).
 				 * @param ctx Le contexte de l'image (souris, clic consommé à la saisie).
@@ -302,6 +328,7 @@ namespace nkentseu {
 													NkUIGizmoTransform &transform) noexcept;
 
 				/**
+				 * @fn Manipulate3D
 				 * @brief Gizmo 3D : dessine les poignées selon cfg.mode et les fait glisser à la souris ; les axes sont
 				 *        gelés au début du glisser.
 				 * @param ctx Le contexte de l'image (souris, clic consommé à la saisie).

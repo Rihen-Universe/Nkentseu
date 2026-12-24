@@ -24,11 +24,13 @@ namespace nkentseu {
 		//  SaveLayout / LoadLayout — persistance de la configuration UI
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUILayoutSerializer
 		 * @brief Enregistre et relit la disposition de l'interface (fenêtres et arbre d'arrimage) en JSON, dans un
 		 *        fichier ou en mémoire.
 		 */
 		struct NKUI_API NkUILayoutSerializer {
 				/**
+				 * @fn Save
 				 * @brief Écrit dans un fichier, en JSON, la disposition des fenêtres et de l'arrimage.
 				 * @param wm Les fenêtres à enregistrer (nom, position, taille, ouverte, repliée, défilement).
 				 * @param dm L'arbre d'arrimage à enregistrer.
@@ -43,6 +45,7 @@ namespace nkentseu {
 				static bool Save(const NkUIWindowManager &wm, const NkUIDockManager &dm, const char *path) noexcept;
 
 				/**
+				 * @fn Load
 				 * @brief Relit un fichier écrit par Save et l'applique aux fenêtres et à l'arrimage.
 				 * @param wm Les fenêtres à mettre à jour (retrouvées par leur nom).
 				 * @param dm L'arbre d'arrimage à reconstruire.
@@ -53,6 +56,7 @@ namespace nkentseu {
 
 				// En mémoire (buffer à libérer avec free())
 				/**
+				 * @fn SaveToMemory
 				 * @brief Met la disposition en JSON dans un tampon neuf (64 Kio au plus).
 				 * @param wm Les fenêtres à enregistrer.
 				 * @param dm L'arbre d'arrimage à enregistrer.
@@ -65,6 +69,7 @@ namespace nkentseu {
 										 usize &outLen) noexcept;
 
 				/**
+				 * @fn LoadFromMemory
 				 * @brief Applique une disposition JSON en mémoire aux fenêtres et à l'arrimage (lecture minimale des
 				 *        clés connues).
 				 * @param wm Les fenêtres à mettre à jour.
@@ -81,12 +86,14 @@ namespace nkentseu {
 		//  ColorPicker complet — HSV + sliders RGB/A + hex input
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIColorPickerFull
 		 * @brief Sélecteur de couleur complet : carré saturation et valeur, barres de teinte et d'opacité, curseurs
 		 *        RGBA, saisie hexadécimale, aperçu ancienne et nouvelle couleur. Un état par identifiant est gardé par
 		 *        NKUI.
 		 */
 		struct NKUI_API NkUIColorPickerFull {
 				/**
+				 * @fn Draw
 				 * @brief Sélecteur de couleur complet, placé dans la mise en page courante.
 				 * @return true si la couleur a changé.
 				 *
@@ -109,6 +116,7 @@ namespace nkentseu {
 
 				// Conversions HSV ↔ RGB
 				/**
+				 * @fn RGBtoHSV
 				 * @brief Convertit une couleur RVB en teinte, saturation, valeur.
 				 * @param r Rouge, de 0 à 255.
 				 * @param g Vert, de 0 à 255.
@@ -119,6 +127,7 @@ namespace nkentseu {
 				 */
 				static void RGBtoHSV(uint8 r, uint8 g, uint8 b, float32 &h, float32 &s, float32 &v) noexcept;
 				/**
+				 * @fn HSVtoRGB
 				 * @brief Convertit teinte, saturation, valeur en couleur RVB.
 				 * @param h Teinte, de 0 à 1.
 				 * @param s Saturation, de 0 à 1.
@@ -155,11 +164,13 @@ namespace nkentseu {
 		//  (activé avec #define NKUI_WITH_NKFONT avant d'inclure NkUI.h)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIFontNKFont
 		 * @brief Pont NKFont prévu pour charger une police dans un NkUIFont. Ses trois fonctions sont des bouchons qui
 		 *        rendent faux : utiliser NkUIFontManager.
 		 */
 		struct NKUI_API NkUIFontNKFont {
 				/**
+				 * @fn Load
 				 * @brief Bouchon : rend toujours faux, rien n'est chargé. Le chargement réel d'une police passe par
 				 *        NkUIFontManager::LoadFromMemory ou NkUIFontManager::LoadFromFile.
 				 *
@@ -177,6 +188,7 @@ namespace nkentseu {
 								 NkUIFont &outFont) noexcept;
 
 				/**
+				 * @fn LoadFile
 				 * @brief Bouchon : devait charger un fichier .ttf, .otf, .woff ou .woff2 ; rend toujours faux
 				 * @param path Chemin du fichier de police.
 				 * @param pixelSize Taille en pixels.
@@ -188,6 +200,7 @@ namespace nkentseu {
 									 NkUIFont &outFont) noexcept;
 
 				/**
+				 * @fn AddGlyphRange
 				 * @brief Bouchon : devait ajouter une plage de glyphes à l'atlas ; rend toujours faux
 				 * @param font Police à compléter.
 				 * @param atlas Atlas de destination.
@@ -202,6 +215,7 @@ namespace nkentseu {
 		//  NkUIOpenGLRenderer — backend GPU OpenGL (temps réel)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIOpenGLRenderer
 		 * @brief Moteur de rendu OpenGL 3.3 (contexte cœur actif requis) : tampons de sommets, nuanceur, textures,
 		 *        découpe par ciseaux. Compilé seulement avec NKUI_WITH_OPENGL ; sinon toutes ses fonctions sont des
 		 *        bouchons (Init rend faux).
@@ -237,29 +251,39 @@ namespace nkentseu {
 				bool mInitialized = false;
 
 				/**
+				 * @fn Init
 				 * @brief Crée le nuanceur et les tampons.
 				 * @param w Largeur de la cible en pixels.
 				 * @param h Hauteur de la cible en pixels.
 				 * @return Vrai si le nuanceur et les tampons sont prêts ; toujours faux sans NKUI_WITH_OPENGL.
 				 */
 				bool Init(int32 w, int32 h) noexcept;
-				/** @brief Libère le nuanceur, les tampons et la texture de police. */
+				/**
+				 * @fn Destroy
+				 * @brief Libère le nuanceur, les tampons et la texture de police.
+				 */
 				void Destroy() noexcept;
 				/**
+				 * @fn BeginFrame
 				 * @brief Prépare l'image : viewport, effacement, mélange alpha, ciseaux.
 				 * @param w Largeur de la cible en pixels.
 				 * @param h Hauteur de la cible en pixels.
 				 */
 				void BeginFrame(int32 w, int32 h) noexcept;
 				/**
+				 * @fn Submit
 				 * @brief Dessine les couches du contexte, du fond vers le dessus.
 				 * @param ctx Le contexte dont les couches sont dessinées.
 				 */
 				void Submit(const NkUIContext &ctx) noexcept;
-				/** @brief Termine l'image (désactive les ciseaux). */
+				/**
+				 * @fn EndFrame
+				 * @brief Termine l'image (désactive les ciseaux).
+				 */
 				void EndFrame() noexcept;
 
 				/**
+				 * @fn UploadTexture
 				 * @brief Crée une texture OpenGL.
 				 * @param pixels Pixels source, ligne après ligne.
 				 * @param w Largeur en pixels.
@@ -269,12 +293,14 @@ namespace nkentseu {
 				 */
 				uint32 UploadTexture(const uint8 *pixels, int32 w, int32 h, int32 channels) noexcept;
 				/**
+				 * @fn FreeTexture
 				 * @brief Détruit une texture créée par UploadTexture.
 				 * @param id Le nom de la texture OpenGL.
 				 */
 				void FreeTexture(uint32 id) noexcept;
 
 				/**
+				 * @fn SubmitDrawList
 				 * @brief Dessine une liste de dessin.
 				 * @param dl La liste de dessin.
 				 * @param fbW Largeur de la cible en pixels.
@@ -284,6 +310,7 @@ namespace nkentseu {
 
 				// Compile un shader, retourne l'ID GL ou 0 si erreur
 				/**
+				 * @fn CompileShader
 				 * @brief Compile un nuanceur.
 				 * @param type GL_VERTEX_SHADER ou GL_FRAGMENT_SHADER.
 				 * @param src Le source GLSL.
@@ -291,6 +318,7 @@ namespace nkentseu {
 				 */
 				static uint32 CompileShader(uint32 type, const char *src) noexcept;
 				/**
+				 * @fn LinkProgram
 				 * @brief Lie un programme.
 				 * @param vert Le nuanceur de sommets.
 				 * @param frag Le nuanceur de fragments.

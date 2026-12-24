@@ -116,7 +116,7 @@ Fenetre top-most:
 
 Deux niveaux:
 1. Clip rect logique dans `NkUIDrawList` (`PushClipRect` / `PopClipRect`).
-2. Scissor GPU applique par draw command `NK_CLIP_RECT`.
+2. Scissor GPU applique par draw command `NK_UIDrawCmdType_Clip_Rect`.
 
 Regles:
 - Toujours equilibrer Push/Pop.

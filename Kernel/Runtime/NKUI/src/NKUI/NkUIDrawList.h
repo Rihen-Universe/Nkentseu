@@ -42,6 +42,7 @@ namespace nkentseu {
 		//  Vertex — structure minimale pour le GPU
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIVertex
 		 * @brief Un sommet : position à l'écran en pixels, coordonnées de texture et couleur empaquetée
 		 *        (NkColor::ToU32, r dans l'octet bas).
 		 */
@@ -54,17 +55,23 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		//  Commandes de dessin
 		// ─────────────────────────────────────────────────────────────────────────────
-		/** @brief Le genre d'une commande de dessin. */
+		/**
+		 * @enum NkUIDrawCmdType
+		 * @brief Le genre d'une commande de dessin.
+		 */
 		enum class NkUIDrawCmdType : uint8 {
-			NK_TRIANGLES,	  // liste de triangles (vertex + index)
-			NK_TEXTURED_TRIS, // triangles avec texture
-			NK_CLIP_RECT,	  // push/pop clip rect
-			NK_SET_FONT,	  // change de police
+			NK_UIDrawCmdType_Triangles,	  // liste de triangles (vertex + index)
+			NK_UIDrawCmdType_Textured_Tris, // triangles avec texture
+			NK_UIDrawCmdType_Clip_Rect,	  // push/pop clip rect
+			NK_UIDrawCmdType_Set_Font,	  // change de police
 		};
 
-		/** @brief Une commande : une plage d'indices à dessiner avec une texture et un rectangle de découpe. */
+		/**
+		 * @struct NkUIDrawCmd
+		 * @brief Une commande : une plage d'indices à dessiner avec une texture et un rectangle de découpe.
+		 */
 		struct NKUI_API NkUIDrawCmd {
-				NkUIDrawCmdType type = NkUIDrawCmdType::NK_TRIANGLES;
+				NkUIDrawCmdType type = NkUIDrawCmdType::NK_UIDrawCmdType_Triangles;
 				uint32 idxOffset = 0;
 				uint32 idxCount = 0;
 				uint32 texId = 0; // handle texture (atlas font ou image)
@@ -75,6 +82,7 @@ namespace nkentseu {
 		//  NkUIDrawList
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
+		 * @struct NkUIDrawList
 		 * @brief La liste de dessin d'une image : tampons de sommets et d'indices, commandes, pile de découpe et tampon
 		 *        de chemin.
 		 */
@@ -109,6 +117,7 @@ namespace nkentseu {
 
 				// ── Initialisation / Reset ────────────────────────────────────────────────
 				/**
+				 * @fn Init
 				 * @brief Alloue les tampons par memory::NkAlloc, puis vide la liste.
 				 * @param maxVtx Nombre de sommets au départ (le tampon grandit ensuite seul).
 				 * @param maxIdx Nombre d'indices au départ (le tampon grandit ensuite seul).
@@ -117,9 +126,13 @@ namespace nkentseu {
 				 * @return Vrai si les trois allocations ont réussi ; sinon tout est libéré et la fonction rend faux.
 				 */
 				bool Init(uint32 maxVtx = 65536, uint32 maxIdx = 196608, uint32 maxCmds = 512) noexcept;
-				/** @brief Libère les tampons et remet les capacités à zéro ; Init peut être rappelé ensuite. */
+				/**
+				 * @fn Destroy
+				 * @brief Libère les tampons et remet les capacités à zéro ; Init peut être rappelé ensuite.
+				 */
 				void Destroy() noexcept;
 				/**
+				 * @fn Reset
 				 * @brief Vide la liste au début de chaque image : sommets, indices, commandes, pile de découpe, chemin,
 				 *        et rétablit les couleurs et l'épaisseur par défaut.
 				 */
@@ -127,18 +140,21 @@ namespace nkentseu {
 
 				// ── Clip rect ─────────────────────────────────────────────────────────────
 				/**
-				 * @brief Empile un rectangle de découpe (32 niveaux au plus) et ouvre une commande NK_CLIP_RECT.
+				 * @fn PushClipRect
+				 * @brief Empile un rectangle de découpe (32 niveaux au plus) et ouvre une commande NK_UIDrawCmdType_Clip_Rect.
 				 * @param r Rectangle en pixels.
 				 * @param intersect Vrai pour le couper par le rectangle courant ; faux pour le prendre tel quel.
 				 */
 				void PushClipRect(NkRect r, bool intersect = true) noexcept;
 				/**
-				 * @brief Dépile le rectangle courant et ouvre une commande NK_CLIP_RECT avec celui d'en dessous. Un
+				 * @fn PopClipRect
+				 * @brief Dépile le rectangle courant et ouvre une commande NK_UIDrawCmdType_Clip_Rect avec celui d'en dessous. Un
 				 *        Push au-delà du 32e n'empile rien, mais chaque Pop dépile : rester sous 32 niveaux.
 				 */
 				void PopClipRect() noexcept;
 
 				/**
+				 * @fn GetClipRect
 				 * @brief Le rectangle de découpe courant.
 				 * @return Le sommet de la pile, ou un rectangle immense (0, 0, 1e9, 1e9) si la pile est vide.
 				 */
@@ -148,6 +164,7 @@ namespace nkentseu {
 
 				// ── Primitives basse couche ───────────────────────────────────────────────
 				/**
+				 * @fn AddTriangle
 				 * @brief Contour d'un triangle : trois segments de l'épaisseur courante strokeWidth.
 				 * @param a Premier sommet.
 				 * @param b Deuxième sommet.
@@ -156,6 +173,7 @@ namespace nkentseu {
 				 */
 				void AddTriangle(NkVec2 a, NkVec2 b, NkVec2 c, NkColor col) noexcept;
 				/**
+				 * @fn AddTriangleFilled
 				 * @brief Triangle plein, sans texture.
 				 * @param a Premier sommet.
 				 * @param b Deuxième sommet.
@@ -164,6 +182,7 @@ namespace nkentseu {
 				 */
 				void AddTriangleFilled(NkVec2 a, NkVec2 b, NkVec2 c, NkColor col) noexcept;
 				/**
+				 * @fn AddLine
 				 * @brief Segment épais, dessiné comme un quadrilatère ; un segment de moins de 0,001 pixel n'est pas
 				 *        dessiné.
 				 * @param a Départ.
@@ -173,6 +192,7 @@ namespace nkentseu {
 				 */
 				void AddLine(NkVec2 a, NkVec2 b, NkColor col, float32 thickness = 1.f) noexcept;
 				/**
+				 * @fn AddPolyline
 				 * @brief Ligne brisée : un segment par paire de points voisins.
 				 * @param pts Tableau des points.
 				 * @param n Nombre de points ; moins de 2 ne dessine rien.
@@ -183,6 +203,7 @@ namespace nkentseu {
 				void AddPolyline(const NkVec2 *pts, int32 n, NkColor col, float32 thickness = 1.f,
 								 bool closed = false) noexcept;
 				/**
+				 * @fn AddConvexPolyFilled
 				 * @brief Polygone convexe plein, découpé en éventail depuis le premier point.
 				 * @param pts Tableau des points, dans l'ordre du contour.
 				 * @param n Nombre de points ; moins de 3 ne dessine rien.
@@ -193,6 +214,7 @@ namespace nkentseu {
 				// ── Rectangles ────────────────────────────────────────────────────────────
 				// Un seul rayon par rectangle ; AddRectFilledCorners choisit les coins par cornerMask
 				/**
+				 * @fn AddRect
 				 * @brief Contour d'un rectangle, aux coins vifs ou arrondis.
 				 * @param r Rectangle en pixels ; vide ou hors découpe, rien n'est dessiné.
 				 * @param col Couleur ; un alpha de 1 ou moins ne dessine rien.
@@ -202,6 +224,7 @@ namespace nkentseu {
 				 */
 				void AddRect(NkRect r, NkColor col, float32 thickness = 1.f, float32 rx = 0, float32 ry = 0) noexcept;
 				/**
+				 * @fn AddRectFilled
 				 * @brief Rectangle plein, aux coins vifs ou arrondis.
 				 * @param r Rectangle en pixels ; vide ou hors découpe, rien n'est dessiné.
 				 * @param col Couleur ; un alpha de 1 ou moins ne dessine rien.
@@ -210,6 +233,7 @@ namespace nkentseu {
 				 */
 				void AddRectFilled(NkRect r, NkColor col, float32 rx = 0, float32 ry = 0) noexcept;
 				/**
+				 * @fn AddRectFilledMultiColor
 				 * @brief Rectangle plein en dégradé : une couleur par coin, mélangée entre les sommets.
 				 * @param r Rectangle en pixels.
 				 * @param colTL Couleur du coin haut gauche.
@@ -221,6 +245,7 @@ namespace nkentseu {
 											 NkColor colBL) noexcept;
 				// Coins individuels : masque = TL|TR|BR|BL (bits 0-3)
 				/**
+				 * @fn AddRectFilledCorners
 				 * @brief Rectangle plein dont seuls les coins choisis sont arrondis.
 				 * @param r Rectangle en pixels.
 				 * @param col Couleur de remplissage.
@@ -232,6 +257,7 @@ namespace nkentseu {
 
 				// ── Cercles / Ellipses ────────────────────────────────────────────────────
 				/**
+				 * @fn AddCircle
 				 * @brief Contour d'un cercle.
 				 * @param c Centre.
 				 * @param r Rayon en pixels ; 0 ou moins ne dessine rien.
@@ -241,6 +267,7 @@ namespace nkentseu {
 				 */
 				void AddCircle(NkVec2 c, float32 r, NkColor col, float32 thickness = 1.f, int32 segs = 0) noexcept;
 				/**
+				 * @fn AddCircleFilled
 				 * @brief Disque plein.
 				 * @param c Centre.
 				 * @param r Rayon en pixels ; 0 ou moins ne dessine rien.
@@ -249,6 +276,7 @@ namespace nkentseu {
 				 */
 				void AddCircleFilled(NkVec2 c, float32 r, NkColor col, int32 segs = 0) noexcept;
 				/**
+				 * @fn AddEllipseFilled
 				 * @brief Ellipse pleine, aux axes alignés sur l'écran.
 				 * @param c Centre.
 				 * @param rx Demi-axe horizontal en pixels.
@@ -258,6 +286,7 @@ namespace nkentseu {
 				 */
 				void AddEllipseFilled(NkVec2 c, float32 rx, float32 ry, NkColor col, int32 segs = 0) noexcept;
 				/**
+				 * @fn AddEllipse
 				 * @brief Contour d'une ellipse, aux axes alignés sur l'écran.
 				 * @param center Centre.
 				 * @param rx Demi-axe horizontal en pixels.
@@ -272,6 +301,7 @@ namespace nkentseu {
 
 				// ── Arcs ──────────────────────────────────────────────────────────────────
 				/**
+				 * @fn AddArc
 				 * @brief Arc de cercle ouvert, du premier angle au second.
 				 * @param c Centre.
 				 * @param r Rayon en pixels.
@@ -284,6 +314,7 @@ namespace nkentseu {
 				void AddArc(NkVec2 c, float32 r, float32 a0, float32 a1, NkColor col, float32 thickness = 1.f,
 							int32 segs = 0) noexcept;
 				/**
+				 * @fn AddArcFilled
 				 * @brief Secteur plein (part de tarte) entre deux angles.
 				 * @param c Centre.
 				 * @param r Rayon en pixels.
@@ -296,6 +327,7 @@ namespace nkentseu {
 
 				// ── Bezier ────────────────────────────────────────────────────────────────
 				/**
+				 * @fn AddBezierCubic
 				 * @brief Courbe de Bézier cubique, en trait.
 				 * @param p0 Point de départ.
 				 * @param p1 Premier point de contrôle.
@@ -308,6 +340,7 @@ namespace nkentseu {
 				void AddBezierCubic(NkVec2 p0, NkVec2 p1, NkVec2 p2, NkVec2 p3, NkColor col, float32 thickness = 1.f,
 									int32 segs = 0) noexcept;
 				/**
+				 * @fn AddBezierQuadratic
 				 * @brief Courbe de Bézier quadratique, en trait.
 				 * @param p0 Point de départ.
 				 * @param p1 Point de contrôle.
@@ -321,6 +354,7 @@ namespace nkentseu {
 
 				// ── Texte ─────────────────────────────────────────────────────────────────
 				/**
+				 * @fn AddText
 				 * @brief Bouchon : ne dessine rien. Le texte se dessine par NkUIFont::RenderText.
 				 * @param pos Ignoré.
 				 * @param text Ignoré.
@@ -330,6 +364,7 @@ namespace nkentseu {
 				 */
 				void AddText(NkVec2 pos, const char *text, NkColor col, float32 size = 0.f, uint32 fontId = 0) noexcept;
 				/**
+				 * @fn AddTextWrapped
 				 * @brief Bouchon : ne dessine rien. Le texte à la ligne se dessine par NkUIFont::RenderTextWrapped.
 				 * @param bounds Ignoré.
 				 * @param text Ignoré.
@@ -342,6 +377,7 @@ namespace nkentseu {
 
 				// ── Images / Textures ─────────────────────────────────────────────────────
 				/**
+				 * @fn AddImage
 				 * @brief Image texturée dans un rectangle ; deux images de suite avec la même texture et la même
 				 *        découpe partagent une commande.
 				 * @param texId Identifiant de texture, propre au dorsal de rendu.
@@ -353,6 +389,7 @@ namespace nkentseu {
 				void AddImage(uint32 texId, NkRect dst, NkVec2 uvMin = {0, 0}, NkVec2 uvMax = {1, 1},
 							  NkColor tint = NkColor::White) noexcept;
 				/**
+				 * @fn AddImageRounded
 				 * @brief Image texturée ; les coins ne sont PAS arrondis : radius est ignoré et l'appel revient
 				 *        à AddImage.
 				 * @param texId Identifiant de texture, propre au dorsal de rendu.
@@ -363,19 +400,25 @@ namespace nkentseu {
 				void AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint = NkColor::White) noexcept;
 
 				// ── Path builder (SVG-like) ───────────────────────────────────────────────
-				/** @brief Efface le chemin en cours. */
+				/**
+				 * @fn PathClear
+				 * @brief Efface le chemin en cours.
+				 */
 				void PathClear() noexcept;
 				/**
+				 * @fn PathMoveTo
 				 * @brief Commence un chemin neuf en p : les points déjà posés sont effacés.
 				 * @param p Premier point.
 				 */
 				void PathMoveTo(NkVec2 p) noexcept;
 				/**
+				 * @fn PathLineTo
 				 * @brief Ajoute un point au chemin (4096 points au plus ; au-delà, ils sont ignorés).
 				 * @param p Point à ajouter.
 				 */
 				void PathLineTo(NkVec2 p) noexcept;
 				/**
+				 * @fn PathArcTo
 				 * @brief Ajoute au chemin les points d'un arc de cercle, sans effacer ceux déjà posés.
 				 * @param c Centre.
 				 * @param r Rayon en pixels.
@@ -385,6 +428,7 @@ namespace nkentseu {
 				 */
 				void PathArcTo(NkVec2 c, float32 r, float32 a0, float32 a1, int32 segs = 0) noexcept;
 				/**
+				 * @fn PathBezierCubicTo
 				 * @brief Ajoute une Bézier cubique qui part du dernier point du chemin ; sans point posé, rien n'est
 				 *        ajouté.
 				 * @param p1 Premier point de contrôle.
@@ -394,6 +438,7 @@ namespace nkentseu {
 				 */
 				void PathBezierCubicTo(NkVec2 p1, NkVec2 p2, NkVec2 p3, int32 segs = 0) noexcept;
 				/**
+				 * @fn PathBezierQuadTo
 				 * @brief Ajoute une Bézier quadratique qui part du dernier point du chemin ; sans point posé, rien
 				 *        n'est ajouté.
 				 * @param p1 Point de contrôle.
@@ -402,17 +447,20 @@ namespace nkentseu {
 				 */
 				void PathBezierQuadTo(NkVec2 p1, NkVec2 p2, int32 segs = 0) noexcept;
 				/**
+				 * @fn PathRect
 				 * @brief Commence un chemin neuf : le contour d'un rectangle, aux coins vifs ou arrondis.
 				 * @param r Rectangle en pixels.
 				 * @param rx Rayon des coins, borné à la moitié des côtés ; 0 donne des coins vifs.
 				 */
 				void PathRect(NkRect r, float32 rx = 0) noexcept;
 				/**
+				 * @fn PathFill
 				 * @brief Remplit le chemin comme un polygone convexe, puis l'efface.
 				 * @param col Couleur de remplissage.
 				 */
 				void PathFill(NkColor col) noexcept;
 				/**
+				 * @fn PathStroke
 				 * @brief Trace le chemin en ligne brisée, puis l'efface.
 				 * @param col Couleur du trait.
 				 * @param thickness Épaisseur du trait en pixels.
@@ -422,6 +470,7 @@ namespace nkentseu {
 
 				// ── Widget helpers composites (utilisés par NkUIWidgets) ─────────────────
 				/**
+				 * @fn AddShadow
 				 * @brief Ombre portée approchée : quatre rectangles arrondis décalés, de plus en plus petits et
 				 *        transparents.
 				 * @param r Rectangle qui porte l'ombre.
@@ -431,6 +480,7 @@ namespace nkentseu {
 				 */
 				void AddShadow(NkRect r, float32 radius, NkColor col, NkVec2 offset = {2, 2}) noexcept;
 				/**
+				 * @fn AddCheckMark
 				 * @brief Coche en forme de V, d'épaisseur sz * 0,15.
 				 * @param pos Coin haut gauche de la coche.
 				 * @param sz Largeur de la coche en pixels.
@@ -438,6 +488,7 @@ namespace nkentseu {
 				 */
 				void AddCheckMark(NkVec2 pos, float32 sz, NkColor col) noexcept;
 				/**
+				 * @fn AddArrow
 				 * @brief Flèche triangulaire pleine, centrée.
 				 * @param center Centre.
 				 * @param sz Taille du triangle en pixels.
@@ -446,6 +497,7 @@ namespace nkentseu {
 				 */
 				void AddArrow(NkVec2 center, float32 sz, int32 dir, NkColor col) noexcept;
 				/**
+				 * @fn AddResizeGrip
 				 * @brief Poignée de redimensionnement : trois diagonales parallèles de 1 pixel, longues de sz / 3, 2 sz
 				 *        / 3 et sz.
 				 * @param pos Coin d'où partent les diagonales, vers la droite et vers le bas.
@@ -454,6 +506,7 @@ namespace nkentseu {
 				 */
 				void AddResizeGrip(NkVec2 pos, float32 sz, NkColor col) noexcept;
 				/**
+				 * @fn AddScrollbarThumb
 				 * @brief Curseur de barre de défilement : rectangle plein aux bouts ronds.
 				 * @param r Rectangle du curseur.
 				 * @param col Couleur.
@@ -461,6 +514,7 @@ namespace nkentseu {
 				 */
 				void AddScrollbarThumb(NkRect r, NkColor col, bool vertical) noexcept;
 				/**
+				 * @fn AddSpinner
 				 * @brief Indicateur de chargement : arc de 1,4 pi radians et 2 pixels d'épaisseur, qui part de angle.
 				 * @param center Centre.
 				 * @param r Rayon en pixels.
@@ -469,6 +523,7 @@ namespace nkentseu {
 				 */
 				void AddSpinner(NkVec2 center, float32 r, float32 angle, NkColor col) noexcept;
 				/**
+				 * @fn AddColorWheel
 				 * @brief Roue de teintes : 36 secteurs pleins, plus un petit cercle blanc sur la teinte choisie.
 				 * @param r Rectangle qui contient la roue (rayon : la moitié du plus petit côté).
 				 * @param hue Teinte marquée, de 0 à 1.

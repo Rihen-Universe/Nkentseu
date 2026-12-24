@@ -41,13 +41,13 @@ namespace nkentseu {
 		float32 NkUILayout::ResolveWidth(const NkUILayoutNode &node, const NkUIConstraint &c, float32 want) noexcept {
 			float32 v = want;
 			switch (c.type) {
-				case NkUIConstraint::NK_FIXED:
+				case NkUIConstraint::NK_UIConstraint_Fixed:
 					v = c.value;
 					break;
-				case NkUIConstraint::NK_PERCENT:
+				case NkUIConstraint::NK_UIConstraint_Percent:
 					v = node.bounds.w * c.value;
 					break;
-				case NkUIConstraint::NK_GROW:
+				case NkUIConstraint::NK_UIConstraint_Grow:
 					v = node.bounds.w;
 					break;
 				default:
@@ -64,13 +64,13 @@ namespace nkentseu {
 		float32 NkUILayout::ResolveHeight(const NkUILayoutNode &node, const NkUIConstraint &c, float32 want) noexcept {
 			float32 v = want;
 			switch (c.type) {
-				case NkUIConstraint::NK_FIXED:
+				case NkUIConstraint::NK_UIConstraint_Fixed:
 					v = c.value;
 					break;
-				case NkUIConstraint::NK_PERCENT:
+				case NkUIConstraint::NK_UIConstraint_Percent:
 					v = node.bounds.h * c.value;
 					break;
-				case NkUIConstraint::NK_GROW:
+				case NkUIConstraint::NK_UIConstraint_Grow:
 					v = node.bounds.h;
 					break;
 				default:
@@ -102,13 +102,13 @@ namespace nkentseu {
 			float32 h = ResolveHeight(*node, node->nextH, wantH);
 
 			// Reset les contraintes one-shot
-			node->nextW = {NkUIConstraint::NK_AUTO};
-			node->nextH = {NkUIConstraint::NK_AUTO};
+			node->nextW = {NkUIConstraint::NK_UIConstraint_Auto};
+			node->nextH = {NkUIConstraint::NK_UIConstraint_Auto};
 
 			switch (node->type) {
-				case NkUILayoutType::NK_ROW:
+				case NkUILayoutType::NK_UILayoutType_Row:
 					// Horizontal : la largeur est résolue, la hauteur = max de la ligne
-					w = ResolveWidth(*node, {NkUIConstraint::NK_AUTO}, wantW);
+					w = ResolveWidth(*node, {NkUIConstraint::NK_UIConstraint_Auto}, wantW);
 					h = wantH;
 					// Limite à l'espace restant
 					{
@@ -117,30 +117,30 @@ namespace nkentseu {
 							w = rem;
 					}
 					break;
-				case NkUILayoutType::NK_COLUMN:
+				case NkUILayoutType::NK_UILayoutType_Column:
 					// Vertical : pleine largeur par défaut
 					{
 						float32 availW = node->bounds.x + node->bounds.w - x;
 						if (availW < 1.f)
 							availW = 1.f;
-						w = (node->nextW.type == NkUIConstraint::NK_AUTO) ? availW : w;
+						w = (node->nextW.type == NkUIConstraint::NK_UIConstraint_Auto) ? availW : w;
 					}
 					h = wantH;
 					break;
-				case NkUILayoutType::NK_GRID:
+				case NkUILayoutType::NK_UILayoutType_Grid:
 					w = node->gridCellW;
 					h = wantH;
 					x = node->bounds.x + node->gridCol * node->gridCellW - node->scrollX;
 					y = node->cursor.y - node->scrollY;
 					break;
-				case NkUILayoutType::NK_SCROLL:
+				case NkUILayoutType::NK_UILayoutType_Scroll:
 					x = node->cursor.x - node->scrollX;
 					y = node->cursor.y - node->scrollY;
 					{
 						float32 availW = node->bounds.x + node->bounds.w - x;
 						if (availW < 1.f)
 							availW = 1.f;
-						w = (node->nextW.type == NkUIConstraint::NK_AUTO) ? availW : w;
+						w = (node->nextW.type == NkUIConstraint::NK_UIConstraint_Auto) ? availW : w;
 					}
 					h = wantH;
 					break;
@@ -175,13 +175,13 @@ namespace nkentseu {
 				node->contentSize.y = by - node->bounds.y;
 
 			switch (node->type) {
-				case NkUILayoutType::NK_ROW:
+				case NkUILayoutType::NK_UILayoutType_Row:
 					node->cursor.x += placed.w + sp;
 					if (placed.h > node->lineH)
 						node->lineH = placed.h;
 					break;
-				case NkUILayoutType::NK_COLUMN:
-				case NkUILayoutType::NK_SCROLL:
+				case NkUILayoutType::NK_UILayoutType_Column:
+				case NkUILayoutType::NK_UILayoutType_Scroll:
 					// node->cursor.y+=placed.h+sp;
 					// if(placed.w>node->colW) node->colW=placed.w;
 					node->cursor.y += placed.h + sp;
@@ -192,7 +192,7 @@ namespace nkentseu {
 							node->contentSize.y = absY;
 					}
 					break;
-				case NkUILayoutType::NK_GRID:
+				case NkUILayoutType::NK_UILayoutType_Grid:
 					++node->gridCol;
 					if (node->gridCol >= node->gridCols) {
 						node->gridCol = 0;
@@ -337,7 +337,7 @@ namespace nkentseu {
 				dl.AddArrow({center.x, center.y + 3.f}, arrowSize, 1, handleCol);
 			}
 			if (hov || act) {
-				ctx.SetMouseCursor(vertical ? NkUIMouseCursor::NK_RESIZE_WE : NkUIMouseCursor::NK_RESIZE_NS);
+				ctx.SetMouseCursor(vertical ? NkUIMouseCursor::NK_UIMouseCursor_Resize_We : NkUIMouseCursor::NK_UIMouseCursor_Resize_Ns);
 			}
 
 			if (hov && ctx.ConsumeMouseClick(0))

@@ -42,6 +42,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @struct NkUILabelParts
 		 * @brief Les deux parts d'un libellé « Texte##id » : le texte affiché et l'identifiant.
 		 */
 		struct NkUILabelParts {
@@ -50,6 +51,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkParseLabel
 		 * @brief Sépare un libellé « Texte##id » en texte visible et identifiant ; sans « ## », le texte sert aux deux.
 		 * @param raw Libellé brut (nullptr rend deux chaînes vides) ; le texte est coupé à 255 octets, l'identifiant
 		 *            à 127.
@@ -57,6 +59,7 @@ namespace nkentseu {
 		 */
 		NKUI_API NkUILabelParts NkParseLabel(const char *raw) noexcept;
 		/**
+		 * @fn NkLabelToID
 		 * @brief L'identifiant d'un libellé : la partie après « ## » si elle existe, sinon le texte, haché par
 		 *        ctx.GetID.
 		 * @param ctx Contexte dont la pile d'identifiants préfixe le hachage.
@@ -70,27 +73,32 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @enum NkUISliderValuePlacement
 		 * @brief Où un curseur affiche sa valeur : au-dessus ou au-dessous du bouton, à gauche ou à droite de la piste,
 		 *        dans le libellé, ou nulle part.
 		 */
 		enum class NkUISliderValuePlacement : uint8 {
-			NK_ABOVE_THUMB = 0,
-			NK_BELOW_THUMB = 1,
-			NK_LEFT_OF_SLIDER = 2,
-			NK_RIGHT_OF_SLIDER = 3,
-			NK_IN_LABEL = 4,
-			NK_HIDDEN = 5
+			NK_UISliderValuePlacement_Above_Thumb = 0,
+			NK_UISliderValuePlacement_Below_Thumb = 1,
+			NK_UISliderValuePlacement_Left_Of_Slider = 2,
+			NK_UISliderValuePlacement_Right_Of_Slider = 3,
+			NK_UISliderValuePlacement_In_Label = 4,
+			NK_UISliderValuePlacement_Hidden = 5
 		};
 
-		/** @brief Réglages de l'affichage de la valeur d'un curseur (position, décalage, écart, suivi du bouton). */
+		/**
+		 * @struct NkUISliderValueOptions
+		 * @brief Réglages de l'affichage de la valeur d'un curseur (position, décalage, écart, suivi du bouton).
+		 */
 		struct NkUISliderValueOptions {
-				NkUISliderValuePlacement placement = NkUISliderValuePlacement::NK_ABOVE_THUMB;
+				NkUISliderValuePlacement placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb;
 				NkVec2 offset = {0.f, 0.f}; // Décalage relatif final (pixels)
 				float32 gap = 4.f;			// Espacement de base vis-à-vis du slider
 				bool followThumb = true;	// Above/Below: suit le thumb si true, sinon centré sur slider
 		};
 
 		/**
+		 * @struct NkUITextInputOptions
 		 * @brief Réglages des saisies de texte : texte tapé accepté, répétition des touches d'effacement (délai et
 		 *        cadence en secondes), Entrée en multiligne, interligne, espacement et retour à la ligne.
 		 */
@@ -107,6 +115,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkUIListBoxOptions
 		 * @brief Réglages d'une liste : sélection multiple dans selectedMask (au moins numItems cases), bascule au
 		 *        clic, Ctrl exigé pour ajouter.
 		 */
@@ -123,12 +132,14 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
+		 * @struct NkUI
 		 * @brief Les widgets de NKUI en mode immédiat : des fonctions statiques appelées à chaque image, qui placent,
 		 *        dessinent et rendent le résultat de l'interaction.
 		 */
 		struct NKUI_API NkUI {
 				// ── Layout ────────────────────────────────────────────────────────────────
 				/**
+				 * @fn BeginRow
 				 * @brief Ouvre une rangée : les éléments suivants se placent à la suite sur une même ligne.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -136,12 +147,14 @@ namespace nkentseu {
 				 */
 				static void BeginRow(NkUIContext &ctx, NkUILayoutStack &ls, float32 height = 0) noexcept;
 				/**
+				 * @fn EndRow
 				 * @brief Ferme la rangée et avance le curseur parent de sa hauteur plus l'espacement.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 */
 				static void EndRow(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn BeginColumn
 				 * @brief Ouvre une colonne : les éléments suivants s'empilent vers le bas.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -149,12 +162,14 @@ namespace nkentseu {
 				 */
 				static void BeginColumn(NkUIContext &ctx, NkUILayoutStack &ls, float32 width = 0) noexcept;
 				/**
+				 * @fn EndColumn
 				 * @brief Ferme la colonne et avance le curseur parent de la hauteur remplie.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 */
 				static void EndColumn(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn BeginGroup
 				 * @brief Ouvre un groupe : une colonne avec une marge intérieure.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -165,12 +180,14 @@ namespace nkentseu {
 				static void BeginGroup(NkUIContext &ctx, NkUILayoutStack &ls, const char *label = nullptr,
 									   bool border = true) noexcept;
 				/**
+				 * @fn EndGroup
 				 * @brief Ferme le groupe et avance le curseur parent de sa hauteur, marge du bas comprise.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 */
 				static void EndGroup(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn BeginGrid
 				 * @brief Ouvre une grille de cellules de largeur égale.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -180,12 +197,14 @@ namespace nkentseu {
 				 */
 				static bool BeginGrid(NkUIContext &ctx, NkUILayoutStack &ls, int32 columns, float32 cellH = 0) noexcept;
 				/**
+				 * @fn EndGrid
 				 * @brief Ferme la grille (comme EndColumn).
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 */
 				static void EndGrid(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn BeginScrollRegion
 				 * @brief Ouvre une zone défilante découpée à rect ; la molette la fait défiler quand la souris la
 				 *        survole.
 				 * @param ctx Contexte de l'interface ; le découpage se fait sur ctx.dl.
@@ -202,6 +221,7 @@ namespace nkentseu {
 				static bool BeginScrollRegion(NkUIContext &ctx, NkUILayoutStack &ls, const char *id, NkRect rect,
 											  float32 *scrollX = nullptr, float32 *scrollY = nullptr) noexcept;
 				/**
+				 * @fn EndScrollRegion
 				 * @brief Ferme la zone : applique la molette, borne le défilement au contenu et dessine les barres
 				 *        utiles.
 				 * @param ctx Contexte de l'interface.
@@ -209,6 +229,7 @@ namespace nkentseu {
 				 */
 				static void EndScrollRegion(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn BeginSplit
 				 * @brief Ouvre un partage en deux panneaux, dessine la poignée et place le premier panneau.
 				 * @param ctx Contexte de l'interface ; la poignée se dessine sur ctx.dl.
 				 * @param ls Pile de mise en page.
@@ -222,6 +243,7 @@ namespace nkentseu {
 				static bool BeginSplit(NkUIContext &ctx, NkUILayoutStack &ls, const char *id, NkRect rect,
 									   bool vertical = true, float32 *ratio = nullptr) noexcept;
 				/**
+				 * @fn BeginSplitPane2
 				 * @brief Passe au second panneau du partage ouvert par BeginSplit. Défauts connus : sa largeur est
 				 *        calculée sur le premier panneau, et en partage horizontal il recouvre le premier.
 				 * @param ctx Contexte de l'interface.
@@ -230,6 +252,7 @@ namespace nkentseu {
 				 */
 				static bool BeginSplitPane2(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn EndSplit
 				 * @brief Ferme le partage ; il ne se ferme que si BeginSplitPane2 a été appelé, sinon il reste sur la
 				 *        pile.
 				 * @param ctx Contexte de l'interface.
@@ -239,6 +262,7 @@ namespace nkentseu {
 
 				// Contrainte du prochain item
 				/**
+				 * @fn SetNextWidth
 				 * @brief Fixe la largeur du prochain élément.
 				 * @param ctx Inutilisé.
 				 * @param ls Pile de mise en page ; sans nœud ouvert, rien ne change.
@@ -246,6 +270,7 @@ namespace nkentseu {
 				 */
 				static void SetNextWidth(NkUIContext &ctx, NkUILayoutStack &ls, float32 w) noexcept;
 				/**
+				 * @fn SetNextHeight
 				 * @brief Fixe la hauteur du prochain élément.
 				 * @param ctx Inutilisé.
 				 * @param ls Pile de mise en page ; sans nœud ouvert, rien ne change.
@@ -253,6 +278,7 @@ namespace nkentseu {
 				 */
 				static void SetNextHeight(NkUIContext &ctx, NkUILayoutStack &ls, float32 h) noexcept;
 				/**
+				 * @fn SetNextWidthPct
 				 * @brief Fixe la largeur du prochain élément en part de la largeur disponible.
 				 * @param ctx Inutilisé.
 				 * @param ls Pile de mise en page ; sans nœud ouvert, rien ne change.
@@ -260,12 +286,14 @@ namespace nkentseu {
 				 */
 				static void SetNextWidthPct(NkUIContext &ctx, NkUILayoutStack &ls, float32 p) noexcept;
 				/**
+				 * @fn SetNextGrow
 				 * @brief Le prochain élément prend toute la largeur restante.
 				 * @param ctx Inutilisé.
 				 * @param ls Pile de mise en page ; sans nœud ouvert, rien ne change.
 				 */
 				static void SetNextGrow(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn SameLine
 				 * @brief Place l'élément suivant sur la même ligne que le précédent.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -275,12 +303,14 @@ namespace nkentseu {
 				static void SameLine(NkUIContext &ctx, NkUILayoutStack &ls, float32 offset = 0,
 									 float32 spacing = -1.f) noexcept;
 				/**
+				 * @fn NewLine
 				 * @brief Revient à la ligne : le curseur repart au bord gauche, une hauteur d'élément plus bas.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 */
 				static void NewLine(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn Spacing
 				 * @brief Ajoute un espace vertical.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -288,6 +318,7 @@ namespace nkentseu {
 				 */
 				static void Spacing(NkUIContext &ctx, NkUILayoutStack &ls, float32 px = -1.f) noexcept;
 				/**
+				 * @fn Separator
 				 * @brief Trace une ligne horizontale sur la largeur disponible et descend de 8 pixels.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -297,6 +328,7 @@ namespace nkentseu {
 
 				// ── Texte / Labels ────────────────────────────────────────────────────────
 				/**
+				 * @fn Text
 				 * @brief Une ligne de texte ; un texte nul ou vide ne fait rien.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -308,6 +340,7 @@ namespace nkentseu {
 				static void Text(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 								 const char *text, NkColor col = {0, 0, 0, 0}) noexcept;
 				/**
+				 * @fn TextSmall
 				 * @brief Une ligne de texte dans la couleur secondaire du thème.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -318,6 +351,7 @@ namespace nkentseu {
 				static void TextSmall(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 									  const char *text) noexcept;
 				/**
+				 * @fn TextColored
 				 * @brief Une ligne de texte dans une couleur choisie.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -329,6 +363,7 @@ namespace nkentseu {
 				static void TextColored(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										NkColor col, const char *text) noexcept;
 				/**
+				 * @fn TextWrapped
 				 * @brief Texte renvoyé à la ligne dans la largeur disponible ; la hauteur réservée est estimée d'après
 				 *        la largeur totale du texte.
 				 * @param ctx Contexte de l'interface.
@@ -340,6 +375,7 @@ namespace nkentseu {
 				static void TextWrapped(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *text) noexcept;
 				/**
+				 * @fn LabelValue
 				 * @brief Une rangée « libellé valeur » : le libellé en couleur secondaire, puis la valeur.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -353,6 +389,7 @@ namespace nkentseu {
 
 				// ── Boutons ───────────────────────────────────────────────────────────────
 				/**
+				 * @fn Button
 				 * @brief Bouton à libellé.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -365,6 +402,7 @@ namespace nkentseu {
 				static bool Button(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 								   const char *label, NkVec2 size = {0, 0}) noexcept;
 				/**
+				 * @fn ButtonSmall
 				 * @brief Bouton plus serré (marges de 5 et 3 pixels).
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -376,6 +414,7 @@ namespace nkentseu {
 				static bool ButtonSmall(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *label) noexcept;
 				/**
+				 * @fn ButtonImage
 				 * @brief Bouton fait d'une image.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -388,6 +427,7 @@ namespace nkentseu {
 				static bool ButtonImage(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, uint32 texId,
 										NkVec2 size, NkColor tint = NkColor::White) noexcept;
 				/**
+				 * @fn InvisibleButton
 				 * @brief Zone cliquable sans dessin.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -400,6 +440,7 @@ namespace nkentseu {
 
 				// ── Checkbox / Radio / Toggle ─────────────────────────────────────────────
 				/**
+				 * @fn Checkbox
 				 * @brief Case à cocher avec son libellé ; un clic inverse value.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -412,6 +453,7 @@ namespace nkentseu {
 				static bool Checkbox(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 									 const char *label, bool &value) noexcept;
 				/**
+				 * @fn RadioButton
 				 * @brief Bouton radio : choisi quand selected vaut value.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -425,6 +467,7 @@ namespace nkentseu {
 				static bool RadioButton(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *label, int32 &selected, int32 value) noexcept;
 				/**
+				 * @fn Toggle
 				 * @brief Interrupteur avec son libellé ; un clic inverse value.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -439,6 +482,7 @@ namespace nkentseu {
 
 				// ── Sliders ───────────────────────────────────────────────────────────────
 				/**
+				 * @fn SliderFloat
 				 * @brief Curseur horizontal sur un réel ; le libellé s'affiche à droite de la piste.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -459,6 +503,7 @@ namespace nkentseu {
 										const char *fmt = "%.2f", float32 width = 0,
 										const NkUISliderValueOptions *valueOpts = nullptr) noexcept;
 				/**
+				 * @fn SliderInt
 				 * @brief Curseur sur un entier : SliderFloat au format « %.0f », puis arrondi.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -477,6 +522,7 @@ namespace nkentseu {
 									  const char *label, int32 &value, int32 vmin, int32 vmax, float32 width = 0,
 									  const NkUISliderValueOptions *valueOpts = nullptr) noexcept;
 				/**
+				 * @fn SliderFloat2
 				 * @brief Deux curseurs côte à côte pour values[0] et values[1].
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -496,6 +542,7 @@ namespace nkentseu {
 										 const char *label, float32 *values, float32 vmin, float32 vmax,
 										 float32 width = 0, const NkUISliderValueOptions *valueOpts = nullptr) noexcept;
 				/**
+				 * @fn DragFloat
 				 * @brief Champ réel qu'on règle en tirant la souris horizontalement ; il affiche la valeur au format «
 				 *        %.3f », sans le libellé.
 				 * @param ctx Contexte de l'interface.
@@ -513,6 +560,7 @@ namespace nkentseu {
 									  const char *label, float32 &value, float32 speed = 0.01f, float32 vmin = -1e9f,
 									  float32 vmax = 1e9f) noexcept;
 				/**
+				 * @fn DragInt
 				 * @brief Champ entier qu'on règle en tirant : DragFloat, puis arrondi et borné.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -531,6 +579,7 @@ namespace nkentseu {
 
 				// ── Input texte ───────────────────────────────────────────────────────────
 				/**
+				 * @fn InputText
 				 * @brief Champ de texte sur une ligne : clic pour le focus, flèches, Début et Fin, effacement, saisie
 				 *        UTF-8 ; Échap ou Tab rend le focus.
 				 * @param ctx Contexte de l'interface.
@@ -548,6 +597,7 @@ namespace nkentseu {
 									  const char *label, char *buf, int32 bufSize, float32 width = 0,
 									  const NkUITextInputOptions *opts = nullptr) noexcept;
 				/**
+				 * @fn InputInt
 				 * @brief Champ entier tapé au clavier, par InputText.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -562,6 +612,7 @@ namespace nkentseu {
 									 const char *label, int32 &value,
 									 const NkUITextInputOptions *opts = nullptr) noexcept;
 				/**
+				 * @fn InputFloat
 				 * @brief Champ réel tapé au clavier, par InputText.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -577,6 +628,7 @@ namespace nkentseu {
 									   const char *label, float32 &value, const char *fmt = "%.3f",
 									   const NkUITextInputOptions *opts = nullptr) noexcept;
 				/**
+				 * @fn InputMultiline
 				 * @brief Zone de texte sur plusieurs lignes, avec défilement à la molette et retour à la ligne au
 				 *        choix.
 				 * @param ctx Contexte de l'interface.
@@ -597,6 +649,7 @@ namespace nkentseu {
 
 				// ── Combo / List ──────────────────────────────────────────────────────────
 				/**
+				 * @fn Combo
 				 * @brief Liste déroulante : un clic l'ouvre, un clic sur un élément le choisit, un clic ailleurs la
 				 *        ferme.
 				 * @param ctx Contexte de l'interface ; la liste ouverte se dessine sur la couche des surgissants.
@@ -615,6 +668,7 @@ namespace nkentseu {
 								  const char *label, int32 &selected, const char *const *items, int32 numItems,
 								  float32 width = 0) noexcept;
 				/**
+				 * @fn ListBox
 				 * @brief Liste d'éléments, large de 200 pixels, qui défile à la molette.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -634,6 +688,7 @@ namespace nkentseu {
 
 				// ── ProgressBar ───────────────────────────────────────────────────────────
 				/**
+				 * @fn ProgressBar
 				 * @brief Barre de progression horizontale.
 				 * @param ctx Contexte de l'interface (thème, et police active pour le texte).
 				 * @param ls Pile de mise en page.
@@ -645,6 +700,7 @@ namespace nkentseu {
 				static void ProgressBar(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, float32 fraction,
 										NkVec2 size = {0, 0}, const char *overlay = nullptr) noexcept;
 				/**
+				 * @fn ProgressBarVertical
 				 * @brief Barre de progression verticale, remplie du bas vers le haut.
 				 * @param ctx Contexte de l'interface (thème, et police active pour le texte).
 				 * @param ls Pile de mise en page.
@@ -657,6 +713,7 @@ namespace nkentseu {
 												float32 fraction, NkVec2 size = {0, 0},
 												const char *overlay = nullptr) noexcept;
 				/**
+				 * @fn ProgressBarCircular
 				 * @brief Anneau de progression, rempli dans le sens horaire à partir du haut.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -672,6 +729,7 @@ namespace nkentseu {
 
 				// ── ColorPicker ───────────────────────────────────────────────────────────
 				/**
+				 * @fn ColorButton
 				 * @brief Pastille de couleur cliquable, posée sur un damier qui montre la transparence.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -685,6 +743,7 @@ namespace nkentseu {
 				static bool ColorButton(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *label, NkColor &col, float32 size = 20.f) noexcept;
 				/**
+				 * @fn ColorPicker
 				 * @brief Bouchon : dessine une roue de teintes en lisant r, g et b comme teinte, saturation et valeur ;
 				 *        aucune interaction.
 				 * @param ctx Contexte de l'interface.
@@ -700,6 +759,7 @@ namespace nkentseu {
 
 				// ── Tree ──────────────────────────────────────────────────────────────────
 				/**
+				 * @fn TreeNode
 				 * @brief Nœud d'arbre repliable ; un clic l'ouvre ou le ferme, et l'état est gardé d'une image
 				 *        à l'autre.
 				 * @param ctx Contexte de l'interface.
@@ -714,6 +774,7 @@ namespace nkentseu {
 				static bool TreeNode(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 									 const char *label, bool *open = nullptr) noexcept;
 				/**
+				 * @fn TreePop
 				 * @brief Annule le décalage d'un TreeNode ouvert ; à n'appeler que si TreeNode a rendu vrai.
 				 * @param ctx Inutilisé.
 				 * @param ls Pile de mise en page.
@@ -722,6 +783,7 @@ namespace nkentseu {
 
 				// ── Table ─────────────────────────────────────────────────────────────────
 				/**
+				 * @fn BeginTable
 				 * @brief Ouvre une table : fond d'en-tête et grille de columns colonnes ; la ligne choisie est gardée
 				 *        d'une image à l'autre.
 				 * @param ctx Contexte de l'interface.
@@ -736,6 +798,7 @@ namespace nkentseu {
 				static bool BeginTable(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 									   const char *id, int32 columns, float32 width = 0) noexcept;
 				/**
+				 * @fn TableHeader
 				 * @brief Une cellule d'en-tête : le texte dans la cellule suivante de la grille.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -746,6 +809,7 @@ namespace nkentseu {
 				static void TableHeader(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *label) noexcept;
 				/**
+				 * @fn TableNextRow
 				 * @brief Commence une ligne : un clic dessus la choisit ; la ligne choisie est surlignée.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -756,12 +820,14 @@ namespace nkentseu {
 				static bool TableNextRow(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl,
 										 bool striped = true) noexcept;
 				/**
+				 * @fn TableNextCell
 				 * @brief Compte la cellule suivante ; la place vient de la grille, au prochain élément.
 				 * @param ctx Inutilisé.
 				 * @param ls Inutilisé.
 				 */
 				static void TableNextCell(NkUIContext &ctx, NkUILayoutStack &ls) noexcept;
 				/**
+				 * @fn EndTable
 				 * @brief Ferme la table, garde la ligne choisie et ferme la grille.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
@@ -771,6 +837,7 @@ namespace nkentseu {
 
 				// ── Tooltip ───────────────────────────────────────────────────────────────
 				/**
+				 * @fn Tooltip
 				 * @brief Infobulle près de la souris, après le délai du thème, tant que le même widget est survolé.
 				 * @param ctx Contexte ; l'infobulle se dessine sur sa couche du dessus.
 				 * @param dl Inutilisée.
@@ -779,6 +846,7 @@ namespace nkentseu {
 				 */
 				static void Tooltip(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *text) noexcept;
 				/**
+				 * @fn SetTooltip
 				 * @brief Retient le texte d'une infobulle ; FlushPendingTooltip l'affichera.
 				 * @param ctx Inutilisé.
 				 * @param text Texte, gardé sur 511 octets au plus ; nul ou vide efface l'infobulle en attente.
@@ -787,6 +855,7 @@ namespace nkentseu {
 
 				// ── Helpers de dessin ─────────────────────────────────────────────────────
 				/**
+				 * @fn DrawWidgetBg
 				 * @brief Dessine le fond et la bordure d'un widget selon son genre et son état.
 				 * @param dl Liste de dessin.
 				 * @param t Thème.
@@ -797,6 +866,7 @@ namespace nkentseu {
 				static void DrawWidgetBg(NkUIDrawList &dl, const NkUITheme &t, NkRect r, NkUIWidgetType type,
 										 NkUIWidgetState state) noexcept;
 				/**
+				 * @fn DrawLabel
 				 * @brief Dessine un texte centré, ou aligné à gauche avec la marge du thème, coupé à la largeur du
 				 *        rectangle.
 				 * @param dl Liste de dessin.
@@ -809,17 +879,19 @@ namespace nkentseu {
 				static void DrawLabel(NkUIDrawList &dl, NkUIFont &f, const NkUITheme &t, NkRect r, const char *text,
 									  bool centered = false) noexcept;
 				/**
+				 * @fn CalcState
 				 * @brief Calcule l'état d'un widget et prend la main : survol (hot) et clic (actif) si sa fenêtre
 				 *        reçoit les entrées.
 				 * @param ctx Contexte de l'interface.
 				 * @param id Identifiant du widget.
 				 * @param r Rectangle sensible.
-				 * @param enabled Faux rend NK_DISABLED sans rien d'autre.
+				 * @param enabled Faux rend NK_UIWidgetState_Disabled sans rien d'autre.
 				 * @return Les drapeaux d'état combinés.
 				 */
 				static NkUIWidgetState CalcState(NkUIContext &ctx, NkUIID id, NkRect r, bool enabled = true) noexcept;
 
 				/**
+				 * @fn FlushPendingTooltip
 				 * @brief Affiche l'infobulle retenue par SetTooltip ; à appeler une fois par image, après les widgets.
 				 * @param ctx Contexte de l'interface.
 				 * @param font Police.

@@ -423,8 +423,8 @@ namespace nkentseu {
 			mS3DObjects[1].transform.position = {2.f, 0.f, 0.f};
 			mS3DObjects[1].transform.scale = {1.f, 1.f, 1.f};
 
-			mS3DGizmoCfg.mode = NkUIGizmoMode::NK_TRANSLATE;
-			mS3DGizmoCfg.axisMask = NK_GIZMO_AXIS_ALL;
+			mS3DGizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
+			mS3DGizmoCfg.axisMask = NK_UIGizmoAxisMask_All;
 			mS3DGizmoCfg.axisLength = 60.f;
 			mS3DGizmoCfg.showCenter = true;
 			mS3DGizmoCfg.showAxisLabels = true;
@@ -876,7 +876,7 @@ namespace nkentseu {
 				NkUIWindow::SetNextWindowPos({1274.f, 710.f});
 				NkUIWindow::SetNextWindowSize({320.f, 160.f});
 			}
-			if (NkUIWindow::Begin(ctx, wm, dl, *mFont, ls, "About", &mShowAbout, NkUIWindowFlags::NK_NO_RESIZE)) {
+			if (NkUIWindow::Begin(ctx, wm, dl, *mFont, ls, "About", &mShowAbout, NkUIWindowFlags::NK_UIWindowFlags_No_Resize)) {
 				NkUI::Text(ctx, ls, dl, *mFont, "NkUI Demo Test Lab");
 				NkUI::Text(ctx, ls, dl, *mFont, "Goal: validate widgets, scroll, input,");
 				NkUI::Text(ctx, ls, dl, *mFont, "textures, unicode and window behavior.");
@@ -1075,19 +1075,19 @@ namespace nkentseu {
 				if (mShowDockInspector) {
 					NkUIWindowState *wi = wm.Find("Dock Inspector");
 					if (wi && !wi->isDocked) {
-						didDock |= dock.DockWindow(wm, wi->id, dock.rootIdx, NkUIDockDrop::NK_CENTER);
+						didDock |= dock.DockWindow(wm, wi->id, dock.rootIdx, NkUIDockDrop::NK_UIDockDrop_Center);
 					}
 				}
 				if (mShowDockConsole) {
 					NkUIWindowState *wc = wm.Find("Dock Console");
 					if (wc && !wc->isDocked) {
-						didDock |= dock.DockWindow(wm, wc->id, dock.rootIdx, NkUIDockDrop::NK_CENTER);
+						didDock |= dock.DockWindow(wm, wc->id, dock.rootIdx, NkUIDockDrop::NK_UIDockDrop_Center);
 					}
 				}
 				if (mShowDockAssets) {
 					NkUIWindowState *wa = wm.Find("Dock Assets");
 					if (wa && !wa->isDocked) {
-						didDock |= dock.DockWindow(wm, wa->id, dock.rootIdx, NkUIDockDrop::NK_CENTER);
+						didDock |= dock.DockWindow(wm, wa->id, dock.rootIdx, NkUIDockDrop::NK_UIDockDrop_Center);
 					}
 				}
 				mDockBootstrap = false;
@@ -1195,22 +1195,22 @@ namespace nkentseu {
 				switch (rootValuePlacement) {
 					default:
 					case 0:
-						rootValueOpts.placement = NkUISliderValuePlacement::NK_ABOVE_THUMB;
+						rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb;
 						break;
 					case 1:
-						rootValueOpts.placement = NkUISliderValuePlacement::NK_BELOW_THUMB;
+						rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Below_Thumb;
 						break;
 					case 2:
-						rootValueOpts.placement = NkUISliderValuePlacement::NK_LEFT_OF_SLIDER;
+						rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Left_Of_Slider;
 						break;
 					case 3:
-						rootValueOpts.placement = NkUISliderValuePlacement::NK_RIGHT_OF_SLIDER;
+						rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Right_Of_Slider;
 						break;
 					case 4:
-						rootValueOpts.placement = NkUISliderValuePlacement::NK_IN_LABEL;
+						rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_In_Label;
 						break;
 					case 5:
-						rootValueOpts.placement = NkUISliderValuePlacement::NK_HIDDEN;
+						rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Hidden;
 						break;
 				}
 				rootValueOpts.followThumb = true;
@@ -1397,11 +1397,11 @@ namespace nkentseu {
 					NkUIFileBrowserResult r =
 						NkUIFileBrowser::Draw(ctx, dl, *mFont, 0xFB001u, contentR, mFBConfig, mFBState, mFBProvider);
 
-					if (r.event == NkUIFileBrowserEvent::NK_FB_FILE_SELECTED)
+					if (r.event == NkUIFileBrowserEvent::NK_UIFileBrowserEvent_File_Selected)
 						PushLog("Open: %s", r.path);
-					else if (r.event == NkUIFileBrowserEvent::NK_FB_DIR_CHANGED)
+					else if (r.event == NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dir_Changed)
 						PushLog("Dir: %s", r.path);
-					else if (r.event == NkUIFileBrowserEvent::NK_FB_RENAME_COMMITTED)
+					else if (r.event == NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Rename_Committed)
 						PushLog("Renamed: %s -> %s", r.path, r.target);
 				}
 				NkUIWindow::End(ctx, wm, dl, ls);
@@ -1419,11 +1419,11 @@ namespace nkentseu {
 					NkUIContentBrowserResult r =
 						NkUIContentBrowser::Draw(ctx, dl, *mFont, 0xFB001u, contentR, mCBConfig, mCBState, mFBProvider);
 
-					// if (r.event == NkUIFileBrowserEvent::NK_FB_FILE_SELECTED)
+					// if (r.event == NkUIFileBrowserEvent::NK_UIFileBrowserEvent_File_Selected)
 					//     PushLog("Open: %s", r.path);
-					// else if (r.event == NkUIFileBrowserEvent::NK_FB_DIR_CHANGED)
+					// else if (r.event == NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Dir_Changed)
 					//     PushLog("Dir: %s", r.path);
-					// else if (r.event == NkUIFileBrowserEvent::NK_FB_RENAME_COMMITTED)
+					// else if (r.event == NkUIFileBrowserEvent::NK_UIFileBrowserEvent_Rename_Committed)
 					//     PushLog("Renamed: %s -> %s", r.path, r.target);
 				}
 				NkUIWindow::End(ctx, wm, dl, ls);
@@ -1501,13 +1501,13 @@ namespace nkentseu {
 			NkVP3DResult result = NkUIViewport3D::Draw(ctx, dl, *mFont, 0x0201u, contentR, mVPConfig, mVPState, dt);
 
 			// Log des événements
-			if (result.event == NkVP3DEvent::NK_VP3D_OBJECT_SELECTED && result.objIdx >= 0)
+			if (result.event == NkVP3DEvent::NK_VP3DEvent_Object_Selected && result.objIdx >= 0)
 				PushLog("Selected: %s", mVPState.objects[result.objIdx].name);
-			else if (result.event == NkVP3DEvent::NK_VP3D_OBJECT_TRANSFORMED && result.objIdx >= 0) {
+			else if (result.event == NkVP3DEvent::NK_VP3DEvent_Object_Transformed && result.objIdx >= 0) {
 				const NkVP3DObject &o = mVPState.objects[result.objIdx];
 				PushLog("Moved: %s  (%.2f, %.2f, %.2f)", o.name, o.transform.position.x, o.transform.position.y,
 						o.transform.position.z);
-			} else if (result.event == NkVP3DEvent::NK_VP3D_OBJECT_DELETED)
+			} else if (result.event == NkVP3DEvent::NK_VP3DEvent_Object_Deleted)
 				PushLog("Deleted object %d", result.objIdx);
 
 			NkUIWindow::End(ctx, wm, dl, ls);
@@ -1563,9 +1563,9 @@ namespace nkentseu {
 				};
 
 				const ModeBtn btns[] = {
-					{"Translate", NkUIGizmoMode::NK_TRANSLATE},
-					{"Rotate", NkUIGizmoMode::NK_ROTATE},
-					{"Scale", NkUIGizmoMode::NK_SCALE},
+					{"Translate", NkUIGizmoMode::NK_UIGizmoMode_Translate},
+					{"Rotate", NkUIGizmoMode::NK_UIGizmoMode_Rotate},
+					{"Scale", NkUIGizmoMode::NK_UIGizmoMode_Scale},
 				};
 				for (const auto &b : btns) {
 					const bool active = (mS3DGizmoCfg.mode == b.mode);

@@ -28,39 +28,49 @@ namespace nkentseu {
 		//  Enums
 		// =====================================================================
 
-		/** @brief La nature d'une entrée du système de fichiers : inconnue, fichier, dossier ou lien symbolique. */
+		/**
+		 * @enum NkUIFileType
+		 * @brief La nature d'une entrée du système de fichiers : inconnue, fichier, dossier ou lien symbolique.
+		 */
 		enum class NkUIFileType : uint8 {
-			NK_FT_UNKNOWN = 0,
-			NK_FT_FILE,
-			NK_FT_DIRECTORY,
-			NK_FT_SYMLINK,
+			NK_UIFileType_Unknown = 0,
+			NK_UIFileType_File,
+			NK_UIFileType_Directory,
+			NK_UIFileType_Symlink,
 		};
 
 		/**
+		 * @enum NkUIFBMode
 		 * @brief Le rôle du navigateur : ouvrir un fichier, enregistrer, choisir un dossier, ou sélectionner plusieurs
 		 *        fichiers.
 		 */
 		enum class NkUIFBMode : uint8 {
-			NK_FBM_OPEN = 0,
-			NK_FBM_SAVE,
-			NK_FBM_SELECT_DIR,
-			NK_FBM_MULTI,
+			NK_UIFBMode_Open = 0,
+			NK_UIFBMode_Save,
+			NK_UIFBMode_Select_Dir,
+			NK_UIFBMode_Multi,
 		};
 
-		/** @brief La présentation des entrées : liste détaillée, petites icônes, grandes icônes, ou tuiles. */
+		/**
+		 * @enum NkUIFBViewMode
+		 * @brief La présentation des entrées : liste détaillée, petites icônes, grandes icônes, ou tuiles.
+		 */
 		enum class NkUIFBViewMode : uint8 {
-			NK_FBVM_LIST = 0,	 ///< liste détaillée (colonnes)
-			NK_FBVM_ICONS_SMALL, ///< petites icônes + nom
-			NK_FBVM_ICONS_LARGE, ///< grandes icônes + miniature
-			NK_FBVM_TILES,		 ///< tuiles (icône + info)
+			NK_UIFBViewMode_List = 0,	 ///< liste détaillée (colonnes)
+			NK_UIFBViewMode_Icons_Small, ///< petites icônes + nom
+			NK_UIFBViewMode_Icons_Large, ///< grandes icônes + miniature
+			NK_UIFBViewMode_Tiles,		 ///< tuiles (icône + info)
 		};
 
-		/** @brief La colonne de tri : nom, taille, date ou type (les dossiers restent en tête). */
+		/**
+		 * @enum NkUIFBSortCol
+		 * @brief La colonne de tri : nom, taille, date ou type (les dossiers restent en tête).
+		 */
 		enum class NkUIFBSortCol : uint8 {
-			NK_FBS_NAME = 0,
-			NK_FBS_SIZE,
-			NK_FBS_DATE,
-			NK_FBS_TYPE,
+			NK_UIFBSortCol_Name = 0,
+			NK_UIFBSortCol_Size,
+			NK_UIFBSortCol_Date,
+			NK_UIFBSortCol_Type,
 		};
 
 		// =====================================================================
@@ -68,13 +78,14 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIFileEntry
 		 * @brief Une entrée du système de fichiers : nom (255 caractères), chemin complet (511), nature, taille en
 		 *        octets, date de modification, cachée, en lecture seule.
 		 */
 		struct NKUI_API NkUIFileEntry {
 				char name[256] = {};
 				char path[512] = {};
-				NkUIFileType type = NkUIFileType::NK_FT_UNKNOWN;
+				NkUIFileType type = NkUIFileType::NK_UIFileType_Unknown;
 				uint64 size = 0;
 				uint64 modifiedTime = 0;
 				bool isHidden = false;
@@ -86,29 +97,45 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @typedef NkUIFSListFn
 		 * @brief Liste un dossier : (chemin, tableau à remplir, taille du tableau, userData) ; rend le nombre d'entrées
 		 *        écrites.
 		 */
 		using NkUIFSListFn = int32 (*)(const char *, NkUIFileEntry *, int32, void *);
 		/**
+		 * @typedef NkUIFSReadFn
 		 * @brief Lit un fichier : (chemin, tampon, taille du tampon, userData) ; rend le nombre d'octets lus, ou un
 		 *        nombre négatif en cas d'échec.
 		 */
 		using NkUIFSReadFn = int64 (*)(const char *, void *, uint64, void *);
-		/** @brief Écrit un fichier : (chemin, données, taille, userData) ; rend vrai en cas de succès. */
+		/**
+		 * @typedef NkUIFSWriteFn
+		 * @brief Écrit un fichier : (chemin, données, taille, userData) ; rend vrai en cas de succès.
+		 */
 		using NkUIFSWriteFn = bool (*)(const char *, const void *, uint64, void *);
-		/** @brief Crée un dossier : (chemin, userData) ; rend vrai en cas de succès. */
+		/**
+		 * @typedef NkUIFSMkdirFn
+		 * @brief Crée un dossier : (chemin, userData) ; rend vrai en cas de succès.
+		 */
 		using NkUIFSMkdirFn = bool (*)(const char *, void *);
-		/** @brief Déplace ou renomme : (ancien chemin, nouveau chemin, userData) ; rend vrai en cas de succès. */
+		/**
+		 * @typedef NkUIFSMoveFn
+		 * @brief Déplace ou renomme : (ancien chemin, nouveau chemin, userData) ; rend vrai en cas de succès.
+		 */
 		using NkUIFSMoveFn = bool (*)(const char *, const char *, void *);
-		/** @brief Supprime un fichier ou un dossier : (chemin, userData) ; rend vrai en cas de succès. */
+		/**
+		 * @typedef NkUIFSDeleteFn
+		 * @brief Supprime un fichier ou un dossier : (chemin, userData) ; rend vrai en cas de succès.
+		 */
 		using NkUIFSDeleteFn = bool (*)(const char *, void *);
 		/**
+		 * @typedef NkUIFSStatFn
 		 * @brief Lit les informations d'une entrée : (chemin, entrée à remplir, userData) ; rend vrai si elle existe.
 		 */
 		using NkUIFSStatFn = bool (*)(const char *, NkUIFileEntry *, void *);
 
 		/**
+		 * @struct NkUIFSProvider
 		 * @brief L'accès au système de fichiers du navigateur, par fonctions : les navigateurs ne lisent le disque
 		 *        qu'au travers d'elles (NativeProvider en donne pour le disque local). Un membre nul désactive
 		 *        l'action correspondante.
@@ -124,11 +151,13 @@ namespace nkentseu {
 				void *userData = nullptr;
 
 				/**
+				 * @fn NativeProvider
 				 * @brief Le fournisseur du système de fichiers natif (Windows ou POSIX), avec ses sept fonctions.
 				 * @return Un fournisseur prêt à l'emploi, sans userData.
 				 */
 				static NkUIFSProvider NativeProvider() noexcept;
 				/**
+				 * @fn Null
 				 * @brief Un fournisseur vide.
 				 * @return Un fournisseur dont toutes les fonctions sont nulles : rien n'est listé ni modifié (pour les
 				 *         bancs et les tests).
@@ -141,32 +170,34 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @enum NkUIFileBrowserEvent
 		 * @brief L'événement rendu par NkUIFileBrowser::Draw : fichier ou fichiers choisis, enregistrement confirmé,
 		 *        dossier choisi ou changé, renommage, suppression demandée ou définitive, création de dossier ou de
 		 *        fichier, dépôt glissé, annulation.
 		 */
 		enum class NkUIFileBrowserEvent : uint8 {
-			NK_FB_NONE = 0,
-			NK_FB_FILE_SELECTED,
-			NK_FB_FILES_SELECTED,
-			NK_FB_SAVE_CONFIRMED,
-			NK_FB_DIR_SELECTED,
-			NK_FB_DIR_CHANGED,
-			NK_FB_RENAME_COMMITTED,
-			NK_FB_DELETE_REQUESTED,
-			NK_FB_DELETE_PERMANENT, ///< suppression définitive (sans corbeille)
-			NK_FB_CREATE_DIR,
-			NK_FB_CREATE_FILE,
-			NK_FB_DND_DROP,
-			NK_FB_CANCELLED,
+			NK_UIFileBrowserEvent_None = 0,
+			NK_UIFileBrowserEvent_File_Selected,
+			NK_UIFileBrowserEvent_Files_Selected,
+			NK_UIFileBrowserEvent_Save_Confirmed,
+			NK_UIFileBrowserEvent_Dir_Selected,
+			NK_UIFileBrowserEvent_Dir_Changed,
+			NK_UIFileBrowserEvent_Rename_Committed,
+			NK_UIFileBrowserEvent_Delete_Requested,
+			NK_UIFileBrowserEvent_Delete_Permanent, ///< suppression définitive (sans corbeille)
+			NK_UIFileBrowserEvent_Create_Dir,
+			NK_UIFileBrowserEvent_Create_File,
+			NK_UIFileBrowserEvent_Dnd_Drop,
+			NK_UIFileBrowserEvent_Cancelled,
 		};
 
 		/**
+		 * @struct NkUIFileBrowserResult
 		 * @brief Ce que rend NkUIFileBrowser::Draw : l'événement, le chemin concerné, la cible (renommage, dépôt) et la
 		 *        liste des chemins pour une sélection multiple (MAX_SELECTED, 64, au plus).
 		 */
 		struct NKUI_API NkUIFileBrowserResult {
-				NkUIFileBrowserEvent event = NkUIFileBrowserEvent::NK_FB_NONE;
+				NkUIFileBrowserEvent event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None;
 				char path[512] = {};
 				char target[512] = {};
 				/** @brief Nombre maximal de chemins d'une sélection multiple. */
@@ -180,6 +211,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIFBBookmark
 		 * @brief Un favori du panneau de gauche : libellé (63 caractères), chemin (511), et icône spéciale pour les
 		 *        dossiers du système.
 		 */
@@ -194,13 +226,14 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIFileBrowserConfig
 		 * @brief Les réglages du navigateur : rôle, présentation, colonnes montrées, actions permises, filtre
 		 *        d'extensions (« .png;.jpg »), dossier racine, tailles en pixels, favoris (MAX_BOOKMARKS, 20, au plus)
 		 *        et nom proposé à l'enregistrement.
 		 */
 		struct NKUI_API NkUIFileBrowserConfig {
-				NkUIFBMode mode = NkUIFBMode::NK_FBM_OPEN;
-				NkUIFBViewMode viewMode = NkUIFBViewMode::NK_FBVM_LIST;
+				NkUIFBMode mode = NkUIFBMode::NK_UIFBMode_Open;
+				NkUIFBViewMode viewMode = NkUIFBViewMode::NK_UIFBViewMode_List;
 				bool showHidden = false;
 				bool showFileSize = true;
 				bool showModifiedDate = true;
@@ -240,6 +273,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIFileBrowserState
 		 * @brief L'état d'un navigateur d'une image à l'autre : dossier courant, entrées (MAX_ENTRIES, 2048, au plus),
 		 *        sélection, historique, renommage, recherche, tri, défilement, glisser-déposer, confirmations et
 		 *        créations en cours. Il appartient à l'appelant ; il pèse environ 1,7 Mo : ne pas le poser sur la pile.
@@ -274,7 +308,7 @@ namespace nkentseu {
 				char searchBuffer[128] = {};
 				bool searchFocused = false;
 
-				NkUIFBSortCol sortCol = NkUIFBSortCol::NK_FBS_NAME;
+				NkUIFBSortCol sortCol = NkUIFBSortCol::NK_UIFBSortCol_Name;
 				bool sortAscending = true;
 
 				float32 scrollY = 0.f;
@@ -310,12 +344,14 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @struct NkUIFileBrowser
 		 * @brief Le navigateur de fichiers en mode immédiat : favoris, fil d'Ariane, liste ou grille, tri, recherche,
 		 *        renommage, suppression, création, glisser-déposer. Fonctions statiques ; l'état vit dans
 		 *        NkUIFileBrowserState.
 		 */
 		struct NKUI_API NkUIFileBrowser {
 				/**
+				 * @fn Draw
 				 * @brief Dessine le navigateur, recharge le dossier si besoin, et gère les actions de l'image.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
@@ -325,13 +361,14 @@ namespace nkentseu {
 				 * @param config Les réglages (la présentation et le tri peuvent y changer).
 				 * @param state L'état, mis à jour.
 				 * @param provider L'accès au système de fichiers.
-				 * @return L'événement de l'image, ou NK_FB_NONE.
+				 * @return L'événement de l'image, ou NK_UIFileBrowserEvent_None.
 				 */
 				static NkUIFileBrowserResult Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
 												  NkRect rect, NkUIFileBrowserConfig &config,
 												  NkUIFileBrowserState &state, const NkUIFSProvider &provider) noexcept;
 
 				/**
+				 * @fn Navigate
 				 * @brief Va dans un dossier : l'ancien entre dans l'historique, la sélection, le défilement, la
 				 *        recherche et les saisies en cours sont remis à zéro, et le rechargement est demandé.
 				 * @param state L'état du navigateur.
@@ -339,6 +376,7 @@ namespace nkentseu {
 				 */
 				static void Navigate(NkUIFileBrowserState &state, const char *path) noexcept;
 				/**
+				 * @fn Refresh
 				 * @brief Relit le dossier courant par provider.list, puis trie les entrées ; sous Windows, un chemin
 				 *        vide ou « Computer » liste les lecteurs.
 				 * @param state L'état du navigateur.
@@ -348,12 +386,14 @@ namespace nkentseu {
 				static void Refresh(NkUIFileBrowserState &state, const NkUIFSProvider &provider,
 									const NkUIFileBrowserConfig &config) noexcept;
 				/**
+				 * @fn GetSelectedPath
 				 * @brief Le chemin de la première entrée sélectionnée.
 				 * @param s L'état du navigateur.
 				 * @return Un chemin qui appartient à l'état, ou "" si rien n'est sélectionné.
 				 */
 				static const char *GetSelectedPath(const NkUIFileBrowserState &s) noexcept;
 				/**
+				 * @fn MatchesFilter
 				 * @brief Dit si une entrée passe le filtre d'extensions.
 				 * @param e L'entrée.
 				 * @param filter Les extensions acceptées, séparées par « ; » (par exemple « .png;.jpg ») ; vide ou
@@ -363,6 +403,7 @@ namespace nkentseu {
 				 */
 				static bool MatchesFilter(const NkUIFileEntry &e, const char *filter) noexcept;
 				/**
+				 * @fn AddBookmark
 				 * @brief Ajoute un favori à la fin ; ignoré si les MAX_BOOKMARKS favoris sont pris.
 				 * @param cfg Les réglages qui reçoivent le favori.
 				 * @param label Libellé affiché, copié (63 caractères au plus).
@@ -372,12 +413,14 @@ namespace nkentseu {
 				static void AddBookmark(NkUIFileBrowserConfig &cfg, const char *label, const char *path,
 										bool special = false) noexcept;
 				/**
+				 * @fn RemoveBookmark
 				 * @brief Retire un favori ; les suivants remontent.
 				 * @param cfg Les réglages.
 				 * @param idx Indice du favori ; hors bornes, l'appel est ignoré.
 				 */
 				static void RemoveBookmark(NkUIFileBrowserConfig &cfg, int32 idx) noexcept;
 				/**
+				 * @fn AddDefaultBookmarks
 				 * @brief Ajoute les favoris du système : sous Windows Bureau, Documents, Images, Téléchargements et
 				 *        Ordinateur ; ailleurs Accueil, Bureau, Documents, Images, Téléchargements et la racine « / ».
 				 * @param cfg Les réglages qui reçoivent les favoris.
@@ -476,31 +519,33 @@ namespace nkentseu {
 		// =====================================================================
 
 		/**
+		 * @enum NkUIAssetType
 		 * @brief La nature d'une ressource d'un projet, déduite de son extension : texture, maillage, son, matériau ou
 		 *        nuanceur, scène, script, police, animation, préfabriqué, dossier, ou inconnue.
 		 */
 		enum class NkUIAssetType : uint8 {
-			NK_ASSET_UNKNOWN = 0,
-			NK_ASSET_TEXTURE,
-			NK_ASSET_MESH,
-			NK_ASSET_AUDIO,
-			NK_ASSET_MATERIAL,
-			NK_ASSET_SCENE,
-			NK_ASSET_SCRIPT,
-			NK_ASSET_FONT,
-			NK_ASSET_ANIMATION,
-			NK_ASSET_PREFAB,
-			NK_ASSET_FOLDER,
+			NK_UIAssetType_Unknown = 0,
+			NK_UIAssetType_Texture,
+			NK_UIAssetType_Mesh,
+			NK_UIAssetType_Audio,
+			NK_UIAssetType_Material,
+			NK_UIAssetType_Scene,
+			NK_UIAssetType_Script,
+			NK_UIAssetType_Font,
+			NK_UIAssetType_Animation,
+			NK_UIAssetType_Prefab,
+			NK_UIAssetType_Folder,
 		};
 
 		/**
+		 * @struct NkUIAssetEntry
 		 * @brief Une ressource montrée par l'explorateur de contenu : nom, chemin, nature, taille, texture de miniature
 		 *        (0 = aucune), dossier ou non, modifications non enregistrées.
 		 */
 		struct NKUI_API NkUIAssetEntry {
 				char name[128] = {};
 				char path[512] = {};
-				NkUIAssetType type = NkUIAssetType::NK_ASSET_UNKNOWN;
+				NkUIAssetType type = NkUIAssetType::NK_UIAssetType_Unknown;
 				uint64 size = 0;
 				uint32 thumbnailTexId = 0; ///< handle GPU, 0 = pas de miniature
 				bool isFolder = false;
@@ -508,6 +553,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkUIContentBrowserConfig
 		 * @brief Les réglages de l'explorateur de contenu : taille des tuiles (bornes comprises), largeur de l'arbre,
 		 *        informations montrées, glisser permis, dossier racine, masque des natures montrées.
 		 */
@@ -525,6 +571,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkUIContentBrowserState
 		 * @brief L'état d'un explorateur de contenu d'une image à l'autre : dossier courant, ressources (MAX_ASSETS,
 		 *        2048, au plus), sélection, recherche, taille des tuiles, défilement, arbre des dossiers,
 		 *        glisser-déposer. Il appartient à l'appelant.
@@ -551,6 +598,7 @@ namespace nkentseu {
 
 				// Arbre de dossiers (panel gauche)
 				/**
+				 * @struct TreeNode
 				 * @brief Un nœud de l'arbre des dossiers : nom, chemin, indice du parent (-1 pour une racine), ouvert,
 				 *        a des enfants.
 				 */
@@ -572,26 +620,28 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkUIContentBrowserEvent
 		 * @brief L'événement rendu par NkUIContentBrowser::Draw : ressource ou ressources choisies, double clic,
 		 *        glisser, dossier changé, renommage, suppression.
 		 */
 		enum class NkUIContentBrowserEvent : uint8 {
-			NK_CB_NONE = 0,
-			NK_CB_ASSET_SELECTED,
-			NK_CB_ASSETS_SELECTED,
-			NK_CB_ASSET_DOUBLE_CLICKED,
-			NK_CB_ASSET_DRAGGED,
-			NK_CB_FOLDER_CHANGED,
-			NK_CB_ASSET_RENAMED,
-			NK_CB_ASSET_DELETED,
+			NK_UIContentBrowserEvent_None = 0,
+			NK_UIContentBrowserEvent_Asset_Selected,
+			NK_UIContentBrowserEvent_Assets_Selected,
+			NK_UIContentBrowserEvent_Asset_Double_Clicked,
+			NK_UIContentBrowserEvent_Asset_Dragged,
+			NK_UIContentBrowserEvent_Folder_Changed,
+			NK_UIContentBrowserEvent_Asset_Renamed,
+			NK_UIContentBrowserEvent_Asset_Deleted,
 		};
 
 		/**
+		 * @struct NkUIContentBrowserResult
 		 * @brief Ce que rend NkUIContentBrowser::Draw : l'événement, le chemin concerné, la cible et la liste des
 		 *        chemins d'une sélection multiple (MAX_PATHS, 64, au plus).
 		 */
 		struct NKUI_API NkUIContentBrowserResult {
-				NkUIContentBrowserEvent event = NkUIContentBrowserEvent::NK_CB_NONE;
+				NkUIContentBrowserEvent event = NkUIContentBrowserEvent::NK_UIContentBrowserEvent_None;
 				char path[512] = {};
 				char target[512] = {};
 				/** @brief Nombre maximal de chemins rendus pour une sélection multiple. */
@@ -601,11 +651,13 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkUIContentBrowser
 		 * @brief L'explorateur de contenu d'éditeur en mode immédiat : arbre des dossiers, tuiles des ressources et
 		 *        barre d'outils.
 		 */
 		struct NKUI_API NkUIContentBrowser {
 				/**
+				 * @fn Draw
 				 * @brief Dessine l'explorateur de contenu complet (barre d'outils, arbre des dossiers si showTree,
 				 *        grille des éléments) et traite ses clics.
 				 * @param ctx Le contexte de l'image.
@@ -616,7 +668,7 @@ namespace nkentseu {
 				 * @param config Les réglages.
 				 * @param state L'état, mis à jour (le dossier est rechargé si needsRefresh).
 				 * @param provider L'accès au système de fichiers.
-				 * @return L'événement de l'image, ou NK_CB_NONE.
+				 * @return L'événement de l'image, ou NK_UIContentBrowserEvent_None.
 				 */
 				static NkUIContentBrowserResult Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
 													 NkRect rect, NkUIContentBrowserConfig &config,
@@ -624,6 +676,7 @@ namespace nkentseu {
 													 const NkUIFSProvider &provider) noexcept;
 
 				/**
+				 * @fn LoadFolder
 				 * @brief Charge les ressources d'un dossier par le fournisseur du système de fichiers.
 				 * @param state L'état qui reçoit les ressources (sélection et défilement remis à zéro).
 				 * @param path Le dossier à lire, copié (511 caractères au plus) ; vide ou nullptr, l'appel est ignoré.
@@ -635,14 +688,16 @@ namespace nkentseu {
 									   const NkUIFSProvider &provider) noexcept;
 
 				/**
+				 * @fn GuessAssetType
 				 * @brief Déduit la nature d'une ressource de l'extension de son fichier.
 				 * @param filename Le nom du fichier.
 				 * @return La nature d'après l'extension, sans tenir compte de la casse (png, jpg... texture ; obj,
-				 *         gltf... maillage ; wav, ogg... son, etc.), ou NK_ASSET_UNKNOWN.
+				 *         gltf... maillage ; wav, ogg... son, etc.), ou NK_UIAssetType_Unknown.
 				 */
 				static NkUIAssetType GuessAssetType(const char *filename) noexcept;
 
 				/**
+				 * @fn AssetTypeLabel
 				 * @brief Rend le nom lisible d'une nature de ressource.
 				 * @param t La nature.
 				 * @return Un libellé anglais constant (« Texture », « Mesh », « Folder »...), à ne pas libérer.

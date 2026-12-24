@@ -274,7 +274,7 @@ namespace nkentseu {
 				findBool(objBuf, "open", open);
 				findBool(objBuf, "collapsed", col);
 				findBool(objBuf, "maximized", max);
-				NkUIWindowState *ws = wm.FindOrCreate(name, {x, y}, {w, h}, NkUIWindowFlags::NK_NONE);
+				NkUIWindowState *ws = wm.FindOrCreate(name, {x, y}, {w, h}, NkUIWindowFlags::NK_UIWindowFlags_None);
 				if (ws) {
 					ws->pos = {x, y};
 					ws->size = {w, h};
@@ -728,7 +728,7 @@ namespace nkentseu {
 
 			for (uint32 ci = 0; ci < dl.cmdCount; ++ci) {
 				const NkUIDrawCmd &cmd = dl.cmds[ci];
-				if (cmd.type == NkUIDrawCmdType::NK_CLIP_RECT) {
+				if (cmd.type == NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect) {
 					const NkRect &cr = cmd.clipRect;
 					glScissor(static_cast<int32>(cr.x), fbH - static_cast<int32>(cr.y + cr.h), static_cast<int32>(cr.w),
 							  static_cast<int32>(cr.h));

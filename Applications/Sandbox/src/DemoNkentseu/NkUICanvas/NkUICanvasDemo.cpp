@@ -103,19 +103,19 @@ static int32 ToUiMouseButton(NkMouseButton b) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
 static HCURSOR UiCursorToWin32(nkui::NkUIMouseCursor cursor) {
 	switch (cursor) {
-		case nkui::NkUIMouseCursor::NK_TEXT_INPUT:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Text_Input:
 			return LoadCursorW(nullptr, IDC_IBEAM);
-		case nkui::NkUIMouseCursor::NK_HAND:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Hand:
 			return LoadCursorW(nullptr, IDC_HAND);
-		case nkui::NkUIMouseCursor::NK_RESIZE_NS:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Resize_Ns:
 			return LoadCursorW(nullptr, IDC_SIZENS);
-		case nkui::NkUIMouseCursor::NK_RESIZE_WE:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Resize_We:
 			return LoadCursorW(nullptr, IDC_SIZEWE);
-		case nkui::NkUIMouseCursor::NK_RESIZE_NWSE:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Resize_Nwse:
 			return LoadCursorW(nullptr, IDC_SIZENWSE);
-		case nkui::NkUIMouseCursor::NK_RESIZE_NESW:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Resize_Nesw:
 			return LoadCursorW(nullptr, IDC_SIZENESW);
-		case nkui::NkUIMouseCursor::NK_ARROW:
+		case nkui::NkUIMouseCursor::NK_UIMouseCursor_Arrow:
 		default:
 			return LoadCursorW(nullptr, IDC_ARROW);
 	}

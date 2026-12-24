@@ -136,10 +136,10 @@
 // Pour créer une fenêtre "sans titre" (full-area panel) :
 /*
 	NkUIWindow::Begin(ctx, wm, dl, font, ls, "##mypanel", nullptr,
-		NkUIWindowFlags::NK_NO_TITLE_BAR |
-		NkUIWindowFlags::NK_NO_COLLAPSE  |
-		NkUIWindowFlags::NK_NO_CLOSE     |
-		NkUIWindowFlags::NK_NO_RESIZE);
+		NkUIWindowFlags::NK_UIWindowFlags_No_Title_Bar |
+		NkUIWindowFlags::NK_UIWindowFlags_No_Collapse  |
+		NkUIWindowFlags::NK_UIWindowFlags_No_Close     |
+		NkUIWindowFlags::NK_UIWindowFlags_No_Resize);
 	// ... widgets ...
 	NkUIWindow::End(ctx, wm, dl, ls);
 */
@@ -149,8 +149,8 @@
 //   la fenêtre devient automatiquement une fenêtre OS quand elle sort.
 //
 // Pour désactiver ce comportement sur une fenêtre spécifique :
-//   ws->flags |= NkUIWindowFlags::NK_NO_DOCK;  (empêche la "capture" multi-viewport)
-//   (vous pouvez réutiliser NK_NO_DOCK ou ajouter un flag NK_NO_OS_WINDOW)
+//   ws->flags |= NkUIWindowFlags::NK_UIWindowFlags_No_Dock;  (empêche la "capture" multi-viewport)
+//   (vous pouvez réutiliser NK_UIWindowFlags_No_Dock ou ajouter un flag NK_NO_OS_WINDOW)
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SECTION 8 — nkmain.cpp COMPLET avec les modifications intégrées
