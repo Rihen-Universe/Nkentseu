@@ -153,11 +153,11 @@ namespace nkentseu {
 				 */
 				bool Start(const NkAddress &adresse, const NkWebSocketLimits &bornes = NkWebSocketLimits());
 				/**
-				 * @brief Prévient chaque client (code 1001), attend leur réponse `attenteMs` au plus, puis ferme tout.
+				 * @brief Prévient chaque client (code 1001), attend leur réponse `waitMs` au plus, puis ferme tout.
 				 * Les événements déjà arrivés, et une fermeture par client, restent à lire par NextEvent.
-				 * @param attenteMs le delai laisse aux clients pour repondre, en millisecondes
+				 * @param waitMs le delai laisse aux clients pour repondre, en millisecondes
 				 */
-				void Stop(uint32 attenteMs = 1000u);
+				void Stop(uint32 waitMs = 1000u);
 
 				/**
 				 * @brief Dit si le serveur ecoute.
@@ -171,14 +171,14 @@ namespace nkentseu {
 				 * @return l'adresse d'ecoute
 				 */
 				const NkAddress &Address() const noexcept {
-					return mAdresse;
+					return mAddress;
 				}
 				/**
 				 * @brief Rend le port d'ecoute reel.
 				 * @return le port, 0 si l'ecoute est fermee
 				 */
 				uint16 Port() const noexcept {
-					return mEnMarche ? mAdresse.Port() : static_cast<uint16>(0u);
+					return mEnMarche ? mAddress.Port() : static_cast<uint16>(0u);
 				}
 				/**
 				 * @brief Rend le texte de la derniere erreur, vide s'il n'y en a pas.
@@ -202,10 +202,10 @@ namespace nkentseu {
 				void PollAt(uint64 maintenantMs);
 				/**
 				 * @brief Prend l'événement suivant. Le serveur cesse de lire ses clients si personne ne les prend.
-				 * @param evenement recoit l'evenement
+				 * @param event recoit l'evenement
 				 * @return vrai si un evenement a ete rendu dans le parametre
 				 */
-				bool NextEvent(NkWebSocketEvent &evenement);
+				bool NextEvent(NkWebSocketEvent &event);
 
 				// ── Parler aux clients ──
 
@@ -243,7 +243,7 @@ namespace nkentseu {
 				 * @return le nombre de clients
 				 */
 				uint32 ClientCount() const noexcept {
-					return mOuverts;
+					return mOpen;
 				}
 				/**
 				 * @brief Dit si le client donne est connecte.
@@ -268,14 +268,14 @@ namespace nkentseu {
 				 * @return les bornes
 				 */
 				const NkWebSocketLimits &Limits() const noexcept {
-					return mBornes;
+					return mBounds;
 				}
 				/**
 				 * @brief Les refus depuis Start, par raison.
-				 * @param raison la cause du refus
+				 * @param reason la cause du refus
 				 * @return le nombre de refus pour cette cause
 				 */
-				uint64 Refusals(NkWebSocketRefusal raison) const noexcept;
+				uint64 Refusals(NkWebSocketRefusal reason) const noexcept;
 				/**
 				 * @brief Rend le nombre total de clients refuses depuis Start.
 				 * @return le nombre de refus
@@ -283,68 +283,68 @@ namespace nkentseu {
 				uint64 RefusalCount() const noexcept;
 				/**
 				 * @brief La raison en clair (« trop de clients »).
-				 * @param raison la cause du refus
+				 * @param reason la cause du refus
 				 * @return la phrase du refus
 				 */
-				static const char *RefusalText(NkWebSocketRefusal raison) noexcept;
+				static const char *RefusalText(NkWebSocketRefusal reason) noexcept;
 
 			private:
-				struct NkLien;
+				struct NkLink;
 
-				void Accepter();
-				void Servir(NkLien &lien);
-				void Read(NkLien &lien);
-				void ReadOpening(NkLien &lien, const uint8 *octets, usize size);
-				void ReadFrames(NkLien &lien, const uint8 *octets, usize size);
-				void Ouvrir(NkLien &lien, const NkString &requete);
-				void ReceiveMessage(NkLien &lien);
-				bool MessageToken(NkLien &lien);
-				void Recharger(NkLien &lien);
-				void Delais(NkLien &lien);
-				bool Send(NkLien &lien, NkWebSocketOpcode code, const void *octets, usize size);
-				void Drain(NkLien &lien);
-				void RefuseOpening(NkLien &lien, NkWebSocketRefusal raison, const char *response);
-				void RefuserClient(NkLien &lien, NkWebSocketRefusal raison, uint16 code, const char *detail);
-				void Compter(const NkLien &lien, NkWebSocketRefusal raison, const char *detail);
-				void Fermer(NkLien &lien, uint16 code, const NkString &phrase, const NkString &raison);
-				void Annoncer(NkLien &lien, uint16 code, const NkString &raison, const NkString &received);
-				void Couper(NkLien &lien, const char *raison);
-				void Balayer();
-				NkLien *Trouver(uint32 client) const noexcept;
-				NkLien *FindOpen(uint32 client) const noexcept;
-				void Pousser(NkWebSocketEvent &&evenement);
+				void Accept();
+				void Serve(NkLink &link);
+				void Read(NkLink &link);
+				void ReadOpening(NkLink &link, const uint8 *octets, usize size);
+				void ReadFrames(NkLink &link, const uint8 *octets, usize size);
+				void Open(NkLink &link, const NkString &request);
+				void ReceiveMessage(NkLink &link);
+				bool MessageToken(NkLink &link);
+				void Reload(NkLink &link);
+				void Delays(NkLink &link);
+				bool Send(NkLink &link, NkWebSocketOpcode code, const void *octets, usize size);
+				void Drain(NkLink &link);
+				void RefuseOpening(NkLink &link, NkWebSocketRefusal reason, const char *response);
+				void RefuseClient(NkLink &link, NkWebSocketRefusal reason, uint16 code, const char *detail);
+				void Count(const NkLink &link, NkWebSocketRefusal reason, const char *detail);
+				void Close(NkLink &link, uint16 code, const NkString &phrase, const NkString &reason);
+				void Announce(NkLink &link, uint16 code, const NkString &reason, const NkString &received);
+				void Cut(NkLink &link, const char *reason);
+				void Sweep();
+				NkLink *Find(uint32 client) const noexcept;
+				NkLink *FindOpen(uint32 client) const noexcept;
+				void Push(NkWebSocketEvent &&event);
 				usize EnAttente() const noexcept {
-					return mEvenements.Size() - mPremier;
+					return mEvents.Size() - mPremier;
 				}
 
-				NkSocket mEcoute;
-				NkAddress mAdresse;
-				NkWebSocketLimits mBornes;
+				NkSocket mListen;
+				NkAddress mAddress;
+				NkWebSocketLimits mBounds;
 				NkString mError;
 				bool mEnMarche = false;
-				bool mArret = false;
+				bool mStop = false;
 
-				NkString mProtocole;
-				NkString mEnTete;
+				NkString mProtocol;
+				NkString mHeader;
 				NkString mHeaderValue;
 				NkVector<NkString> mOrigines;
 
-				NkChrono mHorloge;
+				NkChrono mClock;
 				uint64 mMaintenant = 0u;
 
 				/// Rangés par numéro croissant : un numéro se retrouve par moitiés.
-				NkVector<NkLien *> mLiens;
+				NkVector<NkLink *> mLinks;
 				uint32 mLastNumber = 0u;
-				uint32 mOuvertures = 0u; ///< ouvertures pas finies
-				uint32 mPlaces = 0u;	 ///< clients ouverts, et ceux dont la fermeture n'est pas finie
-				uint32 mOuverts = 0u;
+				uint32 mOpenings = 0u; ///< ouvertures pas finies
+				uint32 mSlots = 0u;	 ///< clients ouverts, et ceux dont la fermeture n'est pas finie
+				uint32 mOpen = 0u;
 
 				NkVector<uint8> mBuffer;
-				NkVector<NkWebSocketEvent> mEvenements;
+				NkVector<NkWebSocketEvent> mEvents;
 				usize mPremier = 0u;
 				usize mOctetsEnAttente = 0u;
 
-				uint64 mRefus[static_cast<usize>(NkWebSocketRefusal::NK_WebSocketRefusal_Count)] = {};
+				uint64 mRefusal[static_cast<usize>(NkWebSocketRefusal::NK_WebSocketRefusal_Count)] = {};
 				uint64 mLogWindow = 0u;
 				uint32 mLogLines = 0u;
 				uint32 mSuppressedLines = 0u;

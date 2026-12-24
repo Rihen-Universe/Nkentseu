@@ -97,23 +97,23 @@ namespace nkentseu {
 		enum class NkSessionState : uint8 {
 			/// État initial : session non créée ou après Leave().
 			/// Transition : vers Lobby via Create() ou Join().
-			NK_SESSION_IDLE = 0,
+			NK_SessionState_Idle = 0,
 
 			/// Salle d'attente : joueurs rejoignent, host configure.
 			/// Transition : vers Loading via Start() si conditions remplies.
-			NK_SESSION_LOBBY,
+			NK_SessionState_Lobby,
 
 			/// Chargement de la map : synchronisation des assets.
 			/// Transition : vers InProgress quand tous les joueurs sont prêts.
-			NK_SESSION_LOADING,
+			NK_SessionState_Loading,
 
 			/// Partie en cours : gameplay actif avec synchronisation réseau.
 			/// État stable : maintien jusqu'à victoire/défaite/timeout.
-			NK_SESSION_IN_PROGRESS,
+			NK_SessionState_In_Progress,
 
 			/// Partie terminée : résultats calculés, en attente de retour lobby.
 			/// Transition : vers Idle après confirmation ou timeout.
-			NK_SESSION_ENDED
+			NK_SessionState_Ended
 		};
 
 		/**
@@ -124,15 +124,15 @@ namespace nkentseu {
 		 */
 		[[nodiscard]] inline const char *NkSessionStateStr(NkSessionState s) noexcept {
 			switch (s) {
-				case NkSessionState::NK_SESSION_IDLE:
+				case NkSessionState::NK_SessionState_Idle:
 					return "Idle";
-				case NkSessionState::NK_SESSION_LOBBY:
+				case NkSessionState::NK_SessionState_Lobby:
 					return "Lobby";
-				case NkSessionState::NK_SESSION_LOADING:
+				case NkSessionState::NK_SessionState_Loading:
 					return "Loading";
-				case NkSessionState::NK_SESSION_IN_PROGRESS:
+				case NkSessionState::NK_SessionState_In_Progress:
 					return "InProgress";
-				case NkSessionState::NK_SESSION_ENDED:
+				case NkSessionState::NK_SessionState_Ended:
 					return "Ended";
 				default:
 					return "Unknown";
@@ -363,13 +363,13 @@ namespace nkentseu {
 		 * // 1. Création côté host
 		 * NkSession session;
 		 * NkSessionConfig cfg = CreateRankedConfig();
-		 * if (session.Create(cfg) == NkNetResult::NK_NET_OK) {
+		 * if (session.Create(cfg) == NkNetResult::NK_NetResult_OK) {
 		 *     // Session créée — attente des joueurs dans le lobby
 		 * }
 		 *
 		 * // 2. Rejoindre côté client
 		 * NkSession clientSession;
-		 * if (clientSession.Join(serverAddr, password) == NkNetResult::NK_NET_OK) {
+		 * if (clientSession.Join(serverAddr, password) == NkNetResult::NK_NetResult_OK) {
 		 *     // Rejoint avec succès — affichage dans le lobby
 		 * }
 		 *
@@ -407,7 +407,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Constructeur par défaut — initialise une session inactive.
-				 * @note GetState() retournera NK_SESSION_IDLE jusqu'à Create() ou Join().
+				 * @note GetState() retournera NK_SessionState_Idle jusqu'à Create() ou Join().
 				 */
 				NkSession() noexcept = default;
 
@@ -424,9 +424,9 @@ namespace nkentseu {
 				/**
 				 * @brief Crée une nouvelle session et devient host/serveur.
 				 * @param cfg Configuration complète de la session à créer.
-				 * @return NkNetResult::NK_NET_OK si création réussie, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si création réussie, code d'erreur sinon.
 				 * @note Démarre un serveur UDP interne via NkConnectionManager.
-				 * @note La session passe à NK_SESSION_LOBBY en cas de succès.
+				 * @note La session passe à NK_SessionState_Lobby en cas de succès.
 				 * @note Le créateur devient automatiquement isHost = true.
 				 */
 				[[nodiscard]] NkNetResult Create(const NkSessionConfig &cfg) noexcept;
@@ -435,17 +435,17 @@ namespace nkentseu {
 				 * @brief Rejoint une session existante en tant que client.
 				 * @param addr Adresse réseau du serveur/host à rejoindre.
 				 * @param password Mot de passe optionnel pour sessions privées.
-				 * @return NkNetResult::NK_NET_OK si join réussi, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si join réussi, code d'erreur sinon.
 				 * @note Établit une connexion via NkConnectionManager vers le serveur.
-				 * @note La session passe à NK_SESSION_LOBBY si join validé par le host.
-				 * @note Retourne NK_NET_AUTH_FAILED si mot de passe incorrect.
+				 * @note La session passe à NK_SessionState_Lobby si join validé par le host.
+				 * @note Retourne NK_NetResult_Auth_Failed si mot de passe incorrect.
 				 */
 				[[nodiscard]] NkNetResult Join(const NkAddress &addr, const char *password = nullptr) noexcept;
 
 				/**
 				 * @brief Quitte proprement la session courante.
 				 * @note Notifie le serveur (si client) ou déconnecte tous les clients (si host).
-				 * @note La session passe à NK_SESSION_IDLE après nettoyage.
+				 * @note La session passe à NK_SessionState_Idle après nettoyage.
 				 * @note Thread-safe : peut être appelée depuis n'importe quel thread.
 				 */
 				void Leave() noexcept;
@@ -456,7 +456,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Lance la partie : transition Lobby → Loading → InProgress.
-				 * @return NkNetResult::NK_NET_OK si démarrage initié, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si démarrage initié, code d'erreur sinon.
 				 * @note Uniquement valide côté host — ignoré si IsHost() == false.
 				 * @note Vérifie que minPlayers sont présents et isReady == true.
 				 * @note Notifie tous les joueurs de commencer le chargement de la map.
@@ -484,7 +484,7 @@ namespace nkentseu {
 				/**
 				 * @brief Signale que le joueur local est prêt à commencer.
 				 * @param ready true = prêt, false = annule la préparation.
-				 * @note Uniquement valide en état NK_SESSION_LOBBY.
+				 * @note Uniquement valide en état NK_SessionState_Lobby.
 				 * @note Broadcast aux autres joueurs pour affichage UI synchronisé.
 				 * @note Requis pour que le host puisse appeler Start().
 				 */
@@ -508,7 +508,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Teste si la partie est en cours (gameplay actif).
-				 * @return true si GetState() == NK_SESSION_IN_PROGRESS.
+				 * @return true si GetState() == NK_SessionState_In_Progress.
 				 */
 				[[nodiscard]] bool IsInProgress() const noexcept;
 
@@ -588,7 +588,7 @@ namespace nkentseu {
 				// -------------------------------------------------------------
 
 				/// État courant de la machine à états de session.
-				NkSessionState mState = NkSessionState::NK_SESSION_IDLE;
+				NkSessionState mState = NkSessionState::NK_SessionState_Idle;
 
 				/// Configuration complète de cette session (copie à la création).
 				NkSessionConfig mConfig;
@@ -656,7 +656,7 @@ namespace nkentseu {
 		 *
 		 * // Création d'une session
 		 * NkSessionConfig cfg = CreateDefaultConfig();
-		 * if (lobby.CreateSession(cfg) == NkNetResult::NK_NET_OK) {
+		 * if (lobby.CreateSession(cfg) == NkNetResult::NK_NetResult_OK) {
 		 *     // Session créée — afficher l'UI du lobby
 		 * }
 		 *
@@ -687,7 +687,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Constructeur par défaut — initialise un lobby inactif.
-				 * @note La session interne démarre en état NK_SESSION_IDLE.
+				 * @note La session interne démarre en état NK_SessionState_Idle.
 				 */
 				NkLobby() noexcept = default;
 
@@ -722,7 +722,7 @@ namespace nkentseu {
 				/**
 				 * @brief Crée une nouvelle session via le lobby global.
 				 * @param cfg Configuration complète de la session à créer.
-				 * @return NkNetResult::NK_NET_OK si création réussie, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si création réussie, code d'erreur sinon.
 				 * @note Délègue à mSession.Create(cfg) — voir documentation de NkSession::Create().
 				 */
 				[[nodiscard]] NkNetResult CreateSession(const NkSessionConfig &cfg) noexcept;
@@ -731,7 +731,7 @@ namespace nkentseu {
 				 * @brief Rejoint une session existante via le lobby global.
 				 * @param addr Adresse réseau du serveur/host à rejoindre.
 				 * @param pw Mot de passe optionnel pour sessions privées.
-				 * @return NkNetResult::NK_NET_OK si join réussi, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si join réussi, code d'erreur sinon.
 				 * @note Délègue à mSession.Join(addr, pw) — voir documentation de NkSession::Join().
 				 */
 				[[nodiscard]] NkNetResult JoinSession(const NkAddress &addr, const char *pw = nullptr) noexcept;
@@ -757,7 +757,7 @@ namespace nkentseu {
 				/**
 				 * @brief Envoie un message texte dans le chat du lobby.
 				 * @param msg Chaîne de caractères à broadcaster aux autres joueurs.
-				 * @note Uniquement valide en état NK_SESSION_LOBBY.
+				 * @note Uniquement valide en état NK_SessionState_Lobby.
 				 * @note Broadcast via NkConnectionManager vers tous les pairs connectés.
 				 * @note Longueur maximale : 256 caractères (troncature silencieuse si dépassement).
 				 */
@@ -1015,7 +1015,7 @@ namespace nkentseu {
 				/**
 				 * @brief Annule la recherche en cours si active.
 				 * @note Arrête immédiatement le processus de matchmaking en arrière-plan.
-				 * @note Invoque onError(NkNetResult::NK_NET_TIMEOUT) si recherche active.
+				 * @note Invoque onError(NkNetResult::NK_NetResult_Timeout) si recherche active.
 				 * @note No-op si aucune recherche n'est en cours (IsSearching() == false).
 				 */
 				void CancelSearch() noexcept;
@@ -1034,7 +1034,7 @@ namespace nkentseu {
 				 * @brief Enregistre cette session dans le service de matchmaking.
 				 * @param cfg Configuration de la session à rendre visible pour le matchmaking.
 				 * @param matchmakerUrl Endpoint du service de matchmaking (ex: "https://mm.example.com").
-				 * @return NkNetResult::NK_NET_OK si enregistrement réussi, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si enregistrement réussi, code d'erreur sinon.
 				 * @note Uniquement valide côté serveur/host — ignoré côté client.
 				 * @note L'enregistrement est périodiquement rafraîchi via heartbeat.
 				 * @note Utiliser UnregisterServer() avant shutdown pour nettoyage.
@@ -1044,7 +1044,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Désenregistre cette session du service de matchmaking.
-				 * @return NkNetResult::NK_NET_OK si désenregistrement réussi, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si désenregistrement réussi, code d'erreur sinon.
 				 * @note Appeler avant Shutdown() ou Leave() pour éviter les matches orphelins.
 				 * @note No-op si la session n'était pas enregistrée.
 				 */
@@ -1123,7 +1123,7 @@ namespace nkentseu {
 		 *     NkVector<NkDiscovery::ServerInfo> servers;
 		 *
 		 *     // Écoute bloquante pendant 2 secondes pour collecte
-		 *     if (NkDiscovery::Listen(2000, servers) == NkNetResult::NK_NET_OK)
+		 *     if (NkDiscovery::Listen(2000, servers) == NkNetResult::NK_NetResult_OK)
 		 *     {
 		 *         // Tri par ping pour affichage prioritaire
 		 *         std::sort(servers.begin(), servers.end(),
@@ -1196,7 +1196,7 @@ namespace nkentseu {
 				 * @brief Diffuse la présence d'un serveur sur le réseau local.
 				 * @param info Métadonnées du serveur à inclure dans le broadcast.
 				 * @param broadcastPort Port UDP pour le broadcast (défaut: 7778).
-				 * @return NkNetResult::NK_NET_OK si diffusion réussie, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si diffusion réussie, code d'erreur sinon.
 				 * @note Envoie un paquet UDP broadcast à 255.255.255.255:broadcastPort.
 				 * @note À appeler périodiquement (toutes les 2s) pour maintenir la visibilité.
 				 * @note Le socket doit être configuré avec SO_BROADCAST pour fonctionner.
@@ -1209,7 +1209,7 @@ namespace nkentseu {
 				 * @param timeoutMs Durée d'écoute en millisecondes (opération bloquante).
 				 * @param out Vecteur de sortie recevant la liste des serveurs trouvés.
 				 * @param broadcastPort Port UDP à écouter (doit correspondre au broadcast).
-				 * @return NkNetResult::NK_NET_OK si écoute réussie, code d'erreur sinon.
+				 * @return NkNetResult::NK_NetResult_OK si écoute réussie, code d'erreur sinon.
 				 * @note Crée un socket temporaire en mode broadcast pour la durée de l'écoute.
 				 * @note Déduplication automatique par adresse IP + port pour éviter les doublons.
 				 * @note Le ping est calculé comme délai entre envoi du broadcast et réception.
@@ -1260,7 +1260,7 @@ namespace nkentseu {
 
 		// Création de la session
 		const auto result = lobby.CreateSession(cfg);
-		if (result != NkNetResult::NK_NET_OK)
+		if (result != NkNetResult::NK_NetResult_OK)
 		{
 			NK_LOG_ERROR("Échec de création de session : {}", NkNetResultStr(result));
 			return;
@@ -1302,9 +1302,9 @@ namespace nkentseu {
 
 		// Tentative de rejoindre la session
 		const auto result = lobby.JoinSession(serverAddr, password);
-		if (result != NkNetResult::NK_NET_OK)
+		if (result != NkNetResult::NK_NetResult_OK)
 		{
-			if (result == NkNetResult::NK_NET_AUTH_FAILED)
+			if (result == NkNetResult::NK_NetResult_Auth_Failed)
 			{
 				NK_LOG_ERROR("Mot de passe incorrect");
 				// Afficher un champ de saisie de mot de passe...
@@ -1372,7 +1372,7 @@ namespace nkentseu {
 			},
 			// Callback onError : échec ou timeout
 			[](NkNetResult error) {
-				if (error == NkNetResult::NK_NET_TIMEOUT)
+				if (error == NkNetResult::NK_NetResult_Timeout)
 				{
 					NK_LOG_WARN("Aucun match trouvé dans les délais — élargir les critères ?");
 					MatchmakingUI::ShowNoMatchesFound();
@@ -1424,7 +1424,7 @@ namespace nkentseu {
 
 		// Écoute bloquante pendant 2 secondes pour collecte complète
 		const auto result = NkDiscovery::Listen(2000, servers);
-		if (result != NkNetResult::NK_NET_OK)
+		if (result != NkNetResult::NK_NetResult_OK)
 		{
 			NK_LOG_WARN("Échec de découverte LAN : {}", NkNetResultStr(result));
 			return;
@@ -1472,7 +1472,7 @@ namespace nkentseu {
 
 			// Configuration de la session
 			NkSessionConfig cfg = CreateDefaultConfig();
-			if (lobby.CreateSession(cfg) != NkNetResult::NK_NET_OK)
+			if (lobby.CreateSession(cfg) != NkNetResult::NK_NetResult_OK)
 			{
 				NK_LOG_ERROR("Échec de création de session");
 				return;
@@ -1499,11 +1499,11 @@ namespace nkentseu {
 
 			// Vérification des conditions de démarrage
 			if (session.IsHost() &&
-				session.GetState() == NkSessionState::NK_SESSION_LOBBY &&
+				session.GetState() == NkSessionState::NK_SessionState_Lobby &&
 				CountReadyPlayers() >= session.GetConfig().minPlayers)
 			{
 				// Tous les joueurs sont prêts — lancer la partie
-				if (session.Start() == NkNetResult::NK_NET_OK)
+				if (session.Start() == NkNetResult::NK_NetResult_OK)
 				{
 					NK_LOG_INFO("Partie lancée avec {} joueurs", session.GetPlayerCount());
 				}
@@ -1529,16 +1529,16 @@ namespace nkentseu {
 		{
 			switch (state)
 			{
-				case nkentseu::net::NkSessionState::NK_SESSION_LOBBY:
+				case nkentseu::net::NkSessionState::NK_SessionState_Lobby:
 					ShowLobbyUI();
 					break;
-				case nkentseu::net::NkSessionState::NK_SESSION_LOADING:
+				case nkentseu::net::NkSessionState::NK_SessionState_Loading:
 					ShowLoadingScreen();
 					break;
-				case nkentseu::net::NkSessionState::NK_SESSION_IN_PROGRESS:
+				case nkentseu::net::NkSessionState::NK_SessionState_In_Progress:
 					StartGameplayLoop();
 					break;
-				case nkentseu::net::NkSessionState::NK_SESSION_ENDED:
+				case nkentseu::net::NkSessionState::NK_SessionState_Ended:
 					ShowEndScreen();
 					break;
 				default:

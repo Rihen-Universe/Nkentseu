@@ -193,28 +193,28 @@ namespace nkentseu {
 		 */
 		enum NkRUDPFlags : uint8 {
 			/// Paquet fiable : nécessite un accusé de réception (ACK) du destinataire.
-			kFlagReliable = 1u << 0u,
+			NK_RUDPFlags_Reliable = 1u << 0u,
 
 			/// Paquet ordonné : doit être livré dans l'ordre strict des seqNum.
-			kFlagOrdered = 1u << 1u,
+			NK_RUDPFlags_Ordered = 1u << 1u,
 
 			/// Paquet ACK pur : ne contient pas de payload, seulement des accusés.
-			kFlagAck = 1u << 2u,
+			NK_RUDPFlags_Ack = 1u << 2u,
 
 			/// Paquet de handshake : utilisé pour l'établissement de connexion.
-			kFlagHandshake = 1u << 3u,
+			NK_RUDPFlags_Handshake = 1u << 3u,
 
 			/// Paquet de déconnexion : signal de fin de session gracieuse.
-			kFlagDisconnect = 1u << 4u,
+			NK_RUDPFlags_Disconnect = 1u << 4u,
 
 			/// Paquet heartbeat/ping : utilisé pour mesurer le RTT et détecter les déconnexions.
-			kFlagPing = 1u << 5u,
+			NK_RUDPFlags_Ping = 1u << 5u,
 
 			/// Paquet fragmenté : fait partie d'un message découpé en plusieurs datagrammes.
-			kFlagFragment = 1u << 6u,
+			NK_RUDPFlags_Fragment = 1u << 6u,
 
 			/// Payload chiffré : les données suivant l'en-tête sont chiffrées.
-			kFlagEncrypted = 1u << 7u
+			NK_RUDPFlags_Encrypted = 1u << 7u
 		};
 
 		// =================================================================
@@ -258,7 +258,7 @@ namespace nkentseu {
 				bool acked = false;
 
 				/// Canal logique associé (pour gestion par canal dans NkReliableChannel).
-				NkNetChannel channel = NkNetChannel::NK_NET_CHANNEL_UNRELIABLE;
+				NkNetChannel channel = NkNetChannel::NK_NetChannel_Unreliable;
 		};
 
 		// =================================================================
@@ -917,7 +917,7 @@ namespace nkentseu {
 			mRUDP.Send(
 				reinterpret_cast<const uint8*>(&input),
 				sizeof(input),
-				NkNetChannel::NK_NET_CHANNEL_UNRELIABLE
+				NkNetChannel::NK_NetChannel_Unreliable
 			);
 		}
 
@@ -930,7 +930,7 @@ namespace nkentseu {
 			NkAddress from;
 
 			// Lecture de tous les paquets disponibles (mode non-bloquant)
-			while (mSocket.RecvFrom(buffer, sizeof(buffer), receivedSize, from) == NkNetResult::NK_NET_OK)
+			while (mSocket.RecvFrom(buffer, sizeof(buffer), receivedSize, from) == NkNetResult::NK_NetResult_OK)
 			{
 				if (receivedSize > 0)
 				{
@@ -978,7 +978,7 @@ namespace nkentseu {
 		rudp.Send(
 			reinterpret_cast<const uint8*>(&pos),
 			sizeof(pos),
-			NkNetChannel::NK_NET_CHANNEL_UNRELIABLE
+			NkNetChannel::NK_NetChannel_Unreliable
 		);
 
 		// Message de chat : ReliableOrdered (garanti + dans l'ordre)
@@ -986,7 +986,7 @@ namespace nkentseu {
 		rudp.Send(
 			reinterpret_cast<const uint8*>(chatMsg.CStr()),
 			static_cast<uint32>(chatMsg.Length()),
-			NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED
+			NkNetChannel::NK_NetChannel_Reliable_Ordered
 		);
 
 		// Mise à jour d'inventaire : ReliableUnordered (garanti, ordre non critique)
@@ -994,7 +994,7 @@ namespace nkentseu {
 		rudp.Send(
 			reinterpret_cast<const uint8*>(&invUpdate),
 			sizeof(invUpdate),
-			NkNetChannel::NK_NET_CHANNEL_RELIABLE_UNORDERED
+			NkNetChannel::NK_NetChannel_Reliable_Unordered
 		);
 
 		// État de santé : Sequenced (seul le plus récent compte)
@@ -1002,7 +1002,7 @@ namespace nkentseu {
 		rudp.Send(
 			reinterpret_cast<const uint8*>(&health),
 			sizeof(health),
-			NkNetChannel::NK_NET_CHANNEL_SEQUENCED
+			NkNetChannel::NK_NetChannel_Sequenced
 		);
 	}
 */
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 		float32 loss = rudp.GetPacketLoss();
 
 		// Adaptation du canal selon les conditions réseau
-		NkNetChannel channel = NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED;
+		NkNetChannel channel = NkNetChannel::NK_NetChannel_Reliable_Ordered;
 
 		if (loss > 0.1f)  // Plus de 10% de perte
 		{

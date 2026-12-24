@@ -36,7 +36,7 @@
 //   // Requête POST asynchrone avec JSON
 //   NkHTTPRequest req;
 //   req.url = "https://api.example.com/score";
-//   req.method = NkHTTPMethod::NK_HTTP_POST;
+//   req.method = NkHTTPMethod::NK_HTTPMethod_Post;
 //   req.SetJSON(R"({"score":1000,"player":"Alice"})");
 //   req.SetBearerToken("token123");
 //   http.SendAsync(req, [](const NkHTTPResponse& r) {
@@ -100,12 +100,12 @@ namespace nkentseu {
 		 *
 		 * Cette énumération définit les verbes HTTP disponibles pour
 		 * les requêtes vers des APIs REST :
-		 *   • NK_HTTP_GET     : Récupération de ressources (idempotent)
-		 *   • NK_HTTP_POST    : Création de ressources avec corps de requête
-		 *   • NK_HTTP_PUT     : Mise à jour complète de ressources
-		 *   • NK_HTTP_PATCH   : Mise à jour partielle de ressources
-		 *   • NK_HTTP_DELETE  : Suppression de ressources
-		 *   • NK_HTTP_HEAD    : Récupération des métadonnées uniquement
+		 *   • NK_HTTPMethod_Get     : Récupération de ressources (idempotent)
+		 *   • NK_HTTPMethod_Post    : Création de ressources avec corps de requête
+		 *   • NK_HTTPMethod_Put     : Mise à jour complète de ressources
+		 *   • NK_HTTPMethod_Patch   : Mise à jour partielle de ressources
+		 *   • NK_HTTPMethod_Delete  : Suppression de ressources
+		 *   • NK_HTTPMethod_Head    : Récupération des métadonnées uniquement
 		 *
 		 * @note Le choix de la méthode impacte la sémantique de la requête
 		 *       et le traitement côté serveur (REST conventions).
@@ -114,27 +114,27 @@ namespace nkentseu {
 		enum class NkHTTPMethod : uint8 {
 			/// Récupération de ressource : paramètres dans l'URL, corps vide.
 			/// Idempotent : appels multiples = même résultat.
-			NK_HTTP_GET = 0,
+			NK_HTTPMethod_Get = 0,
 
 			/// Création de ressource : corps de requête contient les données.
 			/// Non-idempotent : appels multiples peuvent créer plusieurs ressources.
-			NK_HTTP_POST,
+			NK_HTTPMethod_Post,
 
 			/// Mise à jour complète : remplace la ressource existante.
 			/// Idempotent : appels multiples = même état final.
-			NK_HTTP_PUT,
+			NK_HTTPMethod_Put,
 
 			/// Mise à jour partielle : modifie uniquement les champs spécifiés.
 			/// Non-idempotent selon l'implémentation serveur.
-			NK_HTTP_PATCH,
+			NK_HTTPMethod_Patch,
 
 			/// Suppression de ressource : retire l'entité identifiée par l'URL.
 			/// Idempotent : supprimer une ressource déjà absente = succès.
-			NK_HTTP_DELETE,
+			NK_HTTPMethod_Delete,
 
 			/// Récupération des en-têtes uniquement : pas de corps de réponse.
 			/// Utile pour vérifier l'existence ou les métadonnées sans télécharger.
-			NK_HTTP_HEAD
+			NK_HTTPMethod_Head
 		};
 
 		// =================================================================
@@ -201,7 +201,7 @@ namespace nkentseu {
 		 * // Requête POST JSON avec authentification
 		 * NkHTTPRequest req;
 		 * req.url = "https://api.example.com/users";
-		 * req.method = NkHTTPMethod::NK_HTTP_POST;
+		 * req.method = NkHTTPMethod::NK_HTTPMethod_Post;
 		 * req.SetJSON(R"({"name":"Alice","email":"alice@example.com"})");
 		 * req.SetBearerToken("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...");
 		 * req.timeoutMs = 5000;  // 5 secondes max
@@ -222,8 +222,8 @@ namespace nkentseu {
 				NkString url;
 
 				/// Méthode HTTP définissant l'action à effectuer.
-				/// @note Défaut: NK_HTTP_GET pour compatibilité avec les URLs simples
-				NkHTTPMethod method = NkHTTPMethod::NK_HTTP_GET;
+				/// @note Défaut: NK_HTTPMethod_Get pour compatibilité avec les URLs simples
+				NkHTTPMethod method = NkHTTPMethod::NK_HTTPMethod_Get;
 
 				/// Liste des en-têtes HTTP personnalisés à inclure.
 				/// @note Les en-têtes par défaut (User-Agent, etc.) sont ajoutés automatiquement
@@ -546,7 +546,7 @@ namespace nkentseu {
 		 * // Requête POST asynchrone
 		 * NkHTTPRequest req;
 		 * req.url = "https://api.example.com/telemetry";
-		 * req.method = NkHTTPMethod::NK_HTTP_POST;
+		 * req.method = NkHTTPMethod::NK_HTTPMethod_Post;
 		 * req.SetJSON(R"({"event":"level_complete","duration":120})");
 		 * http.SendAsync(req, [](const NkHTTPResponse& r) {
 		 *     if (!r.HasError() && r.IsOK()) {
@@ -1304,7 +1304,7 @@ namespace nkentseu {
 		// Construction de la requête
 		NkHTTPRequest req;
 		req.url = "https://telemetry.example.com/events";
-		req.method = NkHTTPMethod::NK_HTTP_POST;
+		req.method = NkHTTPMethod::NK_HTTPMethod_Post;
 		req.SetJSON(
 			NkString::Format(R"({"event":"%s","value":%u,"timestamp":%llu})",
 				eventName, value, static_cast<unsigned long long>(NkNetNowMs()))

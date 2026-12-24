@@ -125,12 +125,12 @@ namespace nkentseu {
 
 		/**
 		 * @brief La valeur d'un en-tête HTTP, sans tenir compte de la casse du nom. Vide s'il est absent.
-		 * @param combien Reçoit, s'il est donné, le nombre de fois où l'en-tête est écrit.
-		 * @param requete le texte de la requete HTTP
+		 * @param howMany Reçoit, s'il est donné, le nombre de fois où l'en-tête est écrit.
+		 * @param request le texte de la requete HTTP
 		 * @param name le nom de l'en-tete, du protocole ou de l'interface
 		 * @return la valeur de l'en-tete, vide s'il est absent
 		 */
-		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &requete, const char *name, uint32 *combien = nullptr);
+		NKENTSEU_NETWORK_API NkString NkHttpHeaderValue(const NkString &request, const char *name, uint32 *howMany = nullptr);
 
 		/**
 		 * @brief Vrai si `mot` est dans cette liste séparée par des virgules, sans tenir compte de la casse.
@@ -159,9 +159,9 @@ namespace nkentseu {
 			public:
 				/**
 				 * @brief @param masked_frames Vrai chez le serveur, faux chez le client (RFC 6455 § 5.1).
-				 * @param octetsMax Le plus long message admis, tous ses morceaux réunis.
+				 * @param bytesMax Le plus long message admis, tous ses morceaux réunis.
 				 */
-				void Reset(bool masked_frames, uint32 octetsMax);
+				void Reset(bool masked_frames, uint32 bytesMax);
 
 				/**
 				 * @brief Lit jusqu'au premier événement. @return Le nombre d'octets pris ; rappeler avec le reste.

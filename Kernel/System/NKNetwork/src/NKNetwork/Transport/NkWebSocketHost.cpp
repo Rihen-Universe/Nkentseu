@@ -30,10 +30,10 @@ namespace nkentseu {
 	namespace net {
 
 		namespace {
-			using Lu = NkWebSocketReadResult;
-			using Refus = NkWebSocketRefusal;
+			using ReadResult = NkWebSocketReadResult;
+			using Refusal = NkWebSocketRefusal;
 			using Code = NkWebSocketCloseCode;
-			using Genre = NkWebSocketEventKind;
+			using Kind = NkWebSocketEventKind;
 
 			constexpr uint32 kBuffer = 16384u;
 			/// Ce qu'un tour de boucle lit d'UN client, au plus : un client bavard ne retarde pas les autres.
@@ -41,7 +41,7 @@ namespace nkentseu {
 			/// La requête d'ouverture la plus longue. Celle d'un navigateur fait moins de 1 Ko.
 			constexpr usize kOpeningMax = 8192u;
 			/// Les événements que le programme n'a pas encore pris : au-delà, le serveur ne lit plus.
-			constexpr usize kEvenementsMax = 8192u;
+			constexpr usize kEventsMax = 8192u;
 			constexpr usize kOctetsEnAttenteMax = 16u * 1024u * 1024u;
 			/// Les refus écrits au journal par seconde : un client malveillant ne remplit pas le disque de l'hôte.
 			constexpr uint32 kLinesPerSecond = 10u;
@@ -49,7 +49,7 @@ namespace nkentseu {
 			constexpr usize kKeptOutput = 65536u;
 
 			constexpr const char *kBadOpening = "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-			constexpr const char *kMauvaiseVersion =
+			constexpr const char *kBadVersion =
 				"HTTP/1.1 426 Upgrade Required\r\nSec-WebSocket-Version: 13\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 			constexpr const char *kNoToken = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 			constexpr const char *kOriginRefused = "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
@@ -60,20 +60,20 @@ namespace nkentseu {
 			enum class State : uint8 { NK_State_Opening, NK_State_Open, NK_State_Closing, NK_State_Dead };
 
 			/// Compare sans s'arrêter à la première différence : le temps de réponse n'apprend rien sur le jeton.
-			bool MemeSecret(const NkString &a, const NkString &b) {
-				uint32 ecart = a.Length() == b.Length() ? 0u : 1u;
+			bool SameSecret(const NkString &a, const NkString &b) {
+				uint32 gap = a.Length() == b.Length() ? 0u : 1u;
 				for (usize i = 0u; i < a.Length(); ++i) {
 					const char other = i < b.Length() ? b[i] : '\0';
-					ecart |= static_cast<uint32>(static_cast<uint8>(a[i]) ^ static_cast<uint8>(other));
+					gap |= static_cast<uint32>(static_cast<uint8>(a[i]) ^ static_cast<uint8>(other));
 				}
-				return ecart == 0u;
+				return gap == 0u;
 			}
 
 			/// Une seule clé, et elle porte 16 octets : RFC 6455 § 4.1.
-			bool IsKeyValid(const NkString &requete, NkString &key) {
-				uint32 combien = 0u;
-				key = NkHttpHeaderValue(requete, "Sec-WebSocket-Key", &combien);
-				if (combien != 1u || key.Length() != 24u) {
+			bool IsKeyValid(const NkString &request, NkString &key) {
+				uint32 howMany = 0u;
+				key = NkHttpHeaderValue(request, "Sec-WebSocket-Key", &howMany);
+				if (howMany != 1u || key.Length() != 24u) {
 					return false;
 				}
 				uint8 octets[32] = {};
@@ -82,20 +82,20 @@ namespace nkentseu {
 			}
 
 			/// « GET /chemin HTTP/1.1 », les en-têtes obligatoires, et rien d'ambigu.
-			bool IsOpeningRequest(const NkString &requete) {
+			bool IsOpeningRequest(const NkString &request) {
 				usize end = 0u;
-				while (end < requete.Length() && requete[end] != '\r' && requete[end] != '\n') {
+				while (end < request.Length() && request[end] != '\r' && request[end] != '\n') {
 					++end;
 				}
-				const NkStringView line(requete.CStr(), end);
-				uint32 hotes = 0u;
-				(void)NkHttpHeaderValue(requete, "Host", &hotes);
-				return line.StartsWith("GET /") && line.EndsWith(" HTTP/1.1") && hotes == 1u &&
-					   NkHttpListContains(NkHttpHeaderValue(requete, "Upgrade"), "websocket") &&
-					   NkHttpListContains(NkHttpHeaderValue(requete, "Connection"), "upgrade");
+				const NkStringView line(request.CStr(), end);
+				uint32 hosts = 0u;
+				(void)NkHttpHeaderValue(request, "Host", &hosts);
+				return line.StartsWith("GET /") && line.EndsWith(" HTTP/1.1") && hosts == 1u &&
+					   NkHttpListContains(NkHttpHeaderValue(request, "Upgrade"), "websocket") &&
+					   NkHttpListContains(NkHttpHeaderValue(request, "Connection"), "upgrade");
 			}
 
-			const char *BorneVide(const NkWebSocketLimits &b) {
+			const char *EmptyBound(const NkWebSocketLimits &b) {
 				const struct {
 						uint32 value;
 						const char *name;
@@ -118,21 +118,21 @@ namespace nkentseu {
 			}
 
 			/// Pourquoi une écoute a échoué, en clair.
-			NkString EchecEcoute(const NkAddress &adresse, int32 code) {
+			NkString ListenFailure(const NkAddress &adresse, int32 code) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				const bool pris = code == WSAEADDRINUSE || code == WSAEACCES;
-				const bool absente = code == WSAEADDRNOTAVAIL;
+				const bool absent = code == WSAEADDRNOTAVAIL;
 #elif defined(NKENTSEU_PLATFORM_POSIX)
 				const bool pris = code == EADDRINUSE;
-				const bool absente = code == EADDRNOTAVAIL;
+				const bool absent = code == EADDRNOTAVAIL;
 #else
 				const bool pris = false;
-				const bool absente = false;
+				const bool absent = false;
 #endif
 				if (pris) {
 					return NkString::Format("le port %u est déjà pris par un autre programme", static_cast<unsigned>(adresse.Port()));
 				}
-				if (absente) {
+				if (absent) {
 					return NkString("l'adresse ") + adresse.HostString() + " n'est pas une adresse de cette machine";
 				}
 				return NkString("l'écoute de ") + adresse.ToString() + NkString::Format(" est refusée par le système (code %d)", static_cast<int>(code));
@@ -140,8 +140,8 @@ namespace nkentseu {
 		} // namespace
 
 		/// Une connexion : son état, ses tampons, ses débits. Rien n'est partagé entre deux clients.
-		struct NkWebSocketHost::NkLien {
-				uint32 numero = 0u;
+		struct NkWebSocketHost::NkLink {
+				uint32 number = 0u;
 				State state = State::NK_State_Opening;
 				NkSocket socket;
 				NkAddress adresse;
@@ -150,26 +150,26 @@ namespace nkentseu {
 				uint64 lastReceived = 0u;
 				uint64 pingA = 0u;
 				uint64 closeEnd = 0u;
-				bool pingEnvoye = false;
+				bool pingSent = false;
 				bool closeReceived = false;
 				bool closeSent = false;
-				bool sourd = false; ///< on lit encore, pour que l'autre bout reçoive notre adieu, mais on jette
+				bool deaf = false; ///< on lit encore, pour que l'autre bout reçoive notre adieu, mais on jette
 				bool place = false; ///< il occupe une des places (maxClients)
 
-				NkString requete;
-				NkWebSocketReader lecteur;
+				NkString request;
+				NkWebSocketReader reader;
 				NkVector<uint8> output;
-				usize envoyes = 0u;
+				usize sent = 0u;
 
 				uint64 rechargeA = 0u;
-				float64 jetonsMessages = 0.0;
-				float64 jetonsOctets = 0.0;
+				float64 tokensMessages = 0.0;
+				float64 tokensBytes = 0.0;
 				float64 patience = 0.0;
 				uint64 lastExcess = 0u;
 				bool excess = false;
 
 				bool SendFinished() const {
-					return envoyes == output.Size();
+					return sent == output.Size();
 				}
 		};
 
@@ -178,11 +178,11 @@ namespace nkentseu {
 		}
 
 		void NkWebSocketHost::AcceptProtocol(const char *name) {
-			mProtocole = NkString(name != nullptr ? name : "");
+			mProtocol = NkString(name != nullptr ? name : "");
 		}
 
 		void NkWebSocketHost::RequireHeader(const char *name, const NkString &value) {
-			mEnTete = NkString(name != nullptr ? name : "");
+			mHeader = NkString(name != nullptr ? name : "");
 			mHeaderValue = value;
 		}
 
@@ -201,7 +201,7 @@ namespace nkentseu {
 		bool NkWebSocketHost::Start(const NkAddress &adresse, const NkWebSocketLimits &bornes) {
 			Stop(0u);
 			mError.Clear();
-			const char *vide = BorneVide(bornes);
+			const char *vide = EmptyBound(bornes);
 			if (vide != nullptr) {
 				mError = NkString("la borne ") + vide + " ne peut pas être nulle";
 				return false;
@@ -210,67 +210,67 @@ namespace nkentseu {
 				mError = "adresse d'écoute mal écrite";
 				return false;
 			}
-			if (NkSocket::PlatformInit() != NkNetResult::NK_NET_OK) {
+			if (NkSocket::PlatformInit() != NkNetResult::NK_NetResult_OK) {
 				mError = "le réseau du système ne démarre pas";
 				return false;
 			}
-			if (mEcoute.OpenListener(adresse, 128u) != NkNetResult::NK_NET_OK) {
-				mError = EchecEcoute(adresse, mEcoute.GetLastError());
+			if (mListen.OpenListener(adresse, 128u) != NkNetResult::NK_NetResult_OK) {
+				mError = ListenFailure(adresse, mListen.GetLastError());
 				return false;
 			}
-			mAdresse = mEcoute.GetLocalAddr();
-			mBornes = bornes;
-			mEvenements.Clear();
+			mAddress = mListen.GetLocalAddr();
+			mBounds = bornes;
+			mEvents.Clear();
 			mPremier = 0u;
 			mOctetsEnAttente = 0u;
-			for (uint64 &refus : mRefus) {
+			for (uint64 &refus : mRefusal) {
 				refus = 0u;
 			}
 			mLogWindow = 0u;
 			mLogLines = 0u;
 			mSuppressedLines = 0u;
 			mMaintenant = 0u;
-			(void)mHorloge.Reset();
+			(void)mClock.Reset();
 			mBuffer.Resize(kBuffer);
 			mEnMarche = true;
-			NK_NET_LOG_INFO("serveur WebSocket : écoute {0}, {1} clients au plus", mAdresse.ToString(), mBornes.maxClients);
-			if (!mAdresse.IsLoopback()) {
+			NK_NET_LOG_INFO("serveur WebSocket : écoute {0}, {1} clients au plus", mAddress.ToString(), mBounds.maxClients);
+			if (!mAddress.IsLoopback()) {
 				NK_NET_LOG_WARN("serveur WebSocket OUVERT AU RÉSEAU et SANS CHIFFREMENT : ce que les clients envoient se lit en chemin");
 			}
 			return true;
 		}
 
-		void NkWebSocketHost::Stop(uint32 attenteMs) {
+		void NkWebSocketHost::Stop(uint32 waitMs) {
 			if (!mEnMarche) {
 				return;
 			}
-			mArret = true;
-			mEcoute.Close();
-			for (usize i = 0u; i < mLiens.Size(); ++i) {
-				NkLien &lien = *mLiens[i];
-				if (lien.state == State::NK_State_Opening) {
-					Couper(lien, "arrêt du serveur");
+			mStop = true;
+			mListen.Close();
+			for (usize i = 0u; i < mLinks.Size(); ++i) {
+				NkLink &link = *mLinks[i];
+				if (link.state == State::NK_State_Opening) {
+					Cut(link, "arrêt du serveur");
 				}
-				Fermer(lien, static_cast<uint16>(Code::NK_WebSocketCloseCode_Going_Away), "serveur arrêté", "arrêt du serveur");
+				Close(link, static_cast<uint16>(Code::NK_WebSocketCloseCode_Going_Away), "serveur arrêté", "arrêt du serveur");
 			}
-			Balayer();
-			const uint64 depart = mMaintenant;
+			Sweep();
+			const uint64 start = mMaintenant;
 			const NkChrono attente;
-			uint64 ecoule = 0u;
-			while (!mLiens.Empty() && ecoule < attenteMs) {
-				PollAt(depart + ecoule);
+			uint64 elapsed = 0u;
+			while (!mLinks.Empty() && elapsed < waitMs) {
+				PollAt(start + elapsed);
 				NkChrono::SleepMilliseconds(1);
-				ecoule = static_cast<uint64>(attente.Elapsed().ToMilliseconds());
+				elapsed = static_cast<uint64>(attente.Elapsed().ToMilliseconds());
 			}
-			for (usize i = 0u; i < mLiens.Size(); ++i) {
-				Couper(*mLiens[i], "arrêt du serveur");
+			for (usize i = 0u; i < mLinks.Size(); ++i) {
+				Cut(*mLinks[i], "arrêt du serveur");
 			}
-			Balayer();
+			Sweep();
 			if (mSuppressedLines > 0u) {
 				NK_NET_LOG_WARN("{0} autre(s) refus, non détaillés", mSuppressedLines);
 				mSuppressedLines = 0u;
 			}
-			mArret = false;
+			mStop = false;
 			mEnMarche = false;
 			NK_NET_LOG_INFO("serveur WebSocket arrêté, {0} refus en tout", RefusalCount());
 		}
@@ -278,7 +278,7 @@ namespace nkentseu {
 		// ── À chaque tour de boucle ──
 
 		void NkWebSocketHost::Poll() {
-			PollAt(static_cast<uint64>(mHorloge.Elapsed().ToMilliseconds()));
+			PollAt(static_cast<uint64>(mClock.Elapsed().ToMilliseconds()));
 		}
 
 		void NkWebSocketHost::PollAt(uint64 maintenantMs) {
@@ -290,221 +290,221 @@ namespace nkentseu {
 				NK_NET_LOG_WARN("{0} autre(s) refus, non détaillés", mSuppressedLines);
 				mSuppressedLines = 0u;
 			}
-			Accepter();
-			for (usize i = 0u; i < mLiens.Size(); ++i) {
-				Servir(*mLiens[i]);
+			Accept();
+			for (usize i = 0u; i < mLinks.Size(); ++i) {
+				Serve(*mLinks[i]);
 			}
-			Balayer();
+			Sweep();
 		}
 
-		void NkWebSocketHost::Accepter() {
+		void NkWebSocketHost::Accept() {
 			// BORNE maxOpening : au-delà, les connexions attendent dans la file du système, aucune n'est refusée.
-			while (!mArret && mOuvertures < mBornes.maxOpening && EnAttente() < kEvenementsMax) {
+			while (!mStop && mOpenings < mBounds.maxOpening && EnAttente() < kEventsMax) {
 				NkSocket socket;
 				NkAddress adresse;
-				const NkNetResult r = mEcoute.Accept(socket, adresse);
-				if (r != NkNetResult::NK_NET_OK || !socket.IsValid()) {
+				const NkNetResult r = mListen.Accept(socket, adresse);
+				if (r != NkNetResult::NK_NetResult_OK || !socket.IsValid()) {
 					return;
 				}
 				// Linux ne fait pas hériter ce mode de la prise d'écoute.
-				if (socket.SetNonBlocking(true) != NkNetResult::NK_NET_OK) {
+				if (socket.SetNonBlocking(true) != NkNetResult::NK_NetResult_OK) {
 					continue;
 				}
 				(void)socket.SetNoDelay(true);
-				NkLien *lien = memory::NkGetDefaultAllocator().New<NkLien>();
-				if (lien == nullptr) {
+				NkLink *link = memory::NkGetDefaultAllocator().New<NkLink>();
+				if (link == nullptr) {
 					return;
 				}
-				lien->numero = ++mLastNumber;
-				lien->socket = traits::NkMove(socket);
-				lien->adresse = adresse;
-				lien->since = mMaintenant;
-				lien->lastReceived = mMaintenant;
-				lien->rechargeA = mMaintenant;
-				lien->jetonsMessages = static_cast<float64>(mBornes.messagesPerSecond);
-				lien->jetonsOctets = static_cast<float64>(mBornes.bytesPerSecond);
-				lien->patience = 4.0 * static_cast<float64>(mBornes.messagesPerSecond);
-				mLiens.PushBack(lien);
-				++mOuvertures;
+				link->number = ++mLastNumber;
+				link->socket = traits::NkMove(socket);
+				link->adresse = adresse;
+				link->since = mMaintenant;
+				link->lastReceived = mMaintenant;
+				link->rechargeA = mMaintenant;
+				link->tokensMessages = static_cast<float64>(mBounds.messagesPerSecond);
+				link->tokensBytes = static_cast<float64>(mBounds.bytesPerSecond);
+				link->patience = 4.0 * static_cast<float64>(mBounds.messagesPerSecond);
+				mLinks.PushBack(link);
+				++mOpenings;
 			}
 		}
 
-		void NkWebSocketHost::Servir(NkLien &lien) {
-			Recharger(lien);
+		void NkWebSocketHost::Serve(NkLink &link) {
+			Reload(link);
 			// Lire AVANT de juger les délais : après un long arrêt du programme, la réponse d'un client est déjà là.
-			Read(lien);
-			Drain(lien);
-			Delais(lien);
+			Read(link);
+			Drain(link);
+			Delays(link);
 		}
 
-		void NkWebSocketHost::Recharger(NkLien &lien) {
-			const float64 secondes = static_cast<float64>(mMaintenant - lien.rechargeA) * 0.001;
-			lien.rechargeA = mMaintenant;
-			const float64 messages = static_cast<float64>(mBornes.messagesPerSecond);
-			const float64 octets = static_cast<float64>(mBornes.bytesPerSecond);
-			const auto fill = [](float64 &seau, float64 ajout, float64 plein) { seau = seau + ajout < plein ? seau + ajout : plein; };
-			fill(lien.jetonsMessages, secondes * messages, messages);
-			fill(lien.jetonsOctets, secondes * octets, octets);
+		void NkWebSocketHost::Reload(NkLink &link) {
+			const float64 seconds = static_cast<float64>(mMaintenant - link.rechargeA) * 0.001;
+			link.rechargeA = mMaintenant;
+			const float64 messages = static_cast<float64>(mBounds.messagesPerSecond);
+			const float64 octets = static_cast<float64>(mBounds.bytesPerSecond);
+			const auto fill = [](float64 &bucket, float64 addition, float64 plein) { bucket = bucket + addition < plein ? bucket + addition : plein; };
+			fill(link.tokensMessages, seconds * messages, messages);
+			fill(link.tokensBytes, seconds * octets, octets);
 			// Un client qui dépasse d'un peu garde sa place ; celui qui envoie plus d'une fois et demie son débit, sans
 			// s'arrêter, épuise cette réserve.
-			fill(lien.patience, secondes * messages * 0.5, 4.0 * messages);
+			fill(link.patience, seconds * messages * 0.5, 4.0 * messages);
 		}
 
-		void NkWebSocketHost::Read(NkLien &lien) {
+		void NkWebSocketHost::Read(NkLink &link) {
 			uint32 rest = kReadsPerTurn;
-			while (rest > 0u && lien.state != State::NK_State_Dead) {
-				uint32 voulu = rest < kBuffer ? rest : kBuffer;
-				if (lien.state == State::NK_State_Open) {
+			while (rest > 0u && link.state != State::NK_State_Dead) {
+				uint32 wanted = rest < kBuffer ? rest : kBuffer;
+				if (link.state == State::NK_State_Open) {
 					// BORNE bytesPerSecond : ce qui dépasse n'est pas LU ; TCP fait ralentir le client.
-					voulu = lien.jetonsOctets < static_cast<float64>(voulu) ? static_cast<uint32>(lien.jetonsOctets) : voulu;
-					if (voulu == 0u || EnAttente() >= kEvenementsMax || mOctetsEnAttente >= kOctetsEnAttenteMax) {
+					wanted = link.tokensBytes < static_cast<float64>(wanted) ? static_cast<uint32>(link.tokensBytes) : wanted;
+					if (wanted == 0u || EnAttente() >= kEventsMax || mOctetsEnAttente >= kOctetsEnAttenteMax) {
 						return;
 					}
 				}
-				uint32 lus = 0u;
-				const NkNetResult r = lien.socket.Recv(mBuffer.Data(), voulu, lus);
-				if (r != NkNetResult::NK_NET_OK) {
-					Couper(lien, r == NkNetResult::NK_NET_NOT_CONNECTED ? "parti sans adieu" : "connexion perdue");
+				uint32 read = 0u;
+				const NkNetResult r = link.socket.Recv(mBuffer.Data(), wanted, read);
+				if (r != NkNetResult::NK_NetResult_OK) {
+					Cut(link, r == NkNetResult::NK_NetResult_Not_Connected ? "parti sans adieu" : "connexion perdue");
 					return;
 				}
-				if (lus == 0u) {
+				if (read == 0u) {
 					return;
 				}
-				rest -= lus;
-				lien.lastReceived = mMaintenant;
-				lien.pingEnvoye = false;
-				if (lien.state == State::NK_State_Opening) {
-					ReadOpening(lien, mBuffer.Data(), lus);
+				rest -= read;
+				link.lastReceived = mMaintenant;
+				link.pingSent = false;
+				if (link.state == State::NK_State_Opening) {
+					ReadOpening(link, mBuffer.Data(), read);
 				} else {
-					lien.jetonsOctets -= static_cast<float64>(lus);
-					ReadFrames(lien, mBuffer.Data(), lus);
+					link.tokensBytes -= static_cast<float64>(read);
+					ReadFrames(link, mBuffer.Data(), read);
 				}
 			}
 		}
 
-		void NkWebSocketHost::ReadOpening(NkLien &lien, const uint8 *octets, usize size) {
+		void NkWebSocketHost::ReadOpening(NkLink &link, const uint8 *octets, usize size) {
 			// La fin des en-têtes peut tomber entre deux morceaux : on reprend trois octets plus tôt.
-			const usize before = lien.requete.Length();
-			lien.requete.Append(reinterpret_cast<const char *>(octets), size);
+			const usize before = link.request.Length();
+			link.request.Append(reinterpret_cast<const char *>(octets), size);
 			usize end = 0u;
-			for (usize i = before > 3u ? before : 3u; i < lien.requete.Length() && end == 0u; ++i) {
-				const char *p = lien.requete.CStr() + i - 3u;
+			for (usize i = before > 3u ? before : 3u; i < link.request.Length() && end == 0u; ++i) {
+				const char *p = link.request.CStr() + i - 3u;
 				end = p[0] == '\r' && p[1] == '\n' && p[2] == '\r' && p[3] == '\n' ? i + 1u : 0u;
 			}
 			// BORNE de la requête d'ouverture.
-			if ((end == 0u ? lien.requete.Length() : end) > kOpeningMax) {
-				RefuseOpening(lien, Refus::NK_WebSocketRefusal_Bad_Opening, kTooLong);
+			if ((end == 0u ? link.request.Length() : end) > kOpeningMax) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Bad_Opening, kTooLong);
 				return;
 			}
 			if (end == 0u) {
 				return;
 			}
-			const NkString requete(lien.requete.CStr(), end);
-			lien.requete = NkString();
-			Ouvrir(lien, requete);
-			if (lien.state == State::NK_State_Open && end - before < size) {
-				ReadFrames(lien, octets + (end - before), size - (end - before));
+			const NkString request(link.request.CStr(), end);
+			link.request = NkString();
+			Open(link, request);
+			if (link.state == State::NK_State_Open && end - before < size) {
+				ReadFrames(link, octets + (end - before), size - (end - before));
 			}
 		}
 
-		void NkWebSocketHost::Ouvrir(NkLien &lien, const NkString &requete) {
+		void NkWebSocketHost::Open(NkLink &link, const NkString &request) {
 			NkString key;
-			if (!IsOpeningRequest(requete) || !IsKeyValid(requete, key)) {
-				RefuseOpening(lien, Refus::NK_WebSocketRefusal_Bad_Opening, kBadOpening);
+			if (!IsOpeningRequest(request) || !IsKeyValid(request, key)) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Bad_Opening, kBadOpening);
 				return;
 			}
-			if (!(NkHttpHeaderValue(requete, "Sec-WebSocket-Version") == "13")) {
-				RefuseOpening(lien, Refus::NK_WebSocketRefusal_Bad_Opening, kMauvaiseVersion);
+			if (!(NkHttpHeaderValue(request, "Sec-WebSocket-Version") == "13")) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Bad_Opening, kBadVersion);
 				return;
 			}
 			uint32 origines = 0u;
-			const NkString origin = NkHttpHeaderValue(requete, "Origin", &origines);
-			bool admise = origines == 0u;
-			for (usize i = 0u; i < mOrigines.Size() && !admise; ++i) {
+			const NkString origin = NkHttpHeaderValue(request, "Origin", &origines);
+			bool allowed = origines == 0u;
+			for (usize i = 0u; i < mOrigines.Size() && !allowed; ++i) {
 				const NkString &permise = mOrigines[i];
-				admise = permise == "*" || NkStringView(origin.CStr(), origin.Length()).EqualsIgnoreCase(NkStringView(permise.CStr(), permise.Length()));
+				allowed = permise == "*" || NkStringView(origin.CStr(), origin.Length()).EqualsIgnoreCase(NkStringView(permise.CStr(), permise.Length()));
 			}
 			// BORNE de l'origine : une page web que personne n'a admise.
-			if (!admise) {
-				RefuseOpening(lien, Refus::NK_WebSocketRefusal_Origin, kOriginRefused);
+			if (!allowed) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Origin, kOriginRefused);
 				return;
 			}
-			if (!mEnTete.Empty() && !MemeSecret(NkHttpHeaderValue(requete, mEnTete.CStr()), mHeaderValue)) {
-				RefuseOpening(lien, Refus::NK_WebSocketRefusal_Header, kNoToken);
+			if (!mHeader.Empty() && !SameSecret(NkHttpHeaderValue(request, mHeader.CStr()), mHeaderValue)) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Header, kNoToken);
 				return;
 			}
 			// BORNE maxClients. Un client dont la fermeture n'est pas finie tient encore sa place.
-			if (mPlaces >= mBornes.maxClients) {
-				RefuseOpening(lien, Refus::NK_WebSocketRefusal_Full, kFull);
+			if (mSlots >= mBounds.maxClients) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Full, kFull);
 				return;
 			}
 			NkString response("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ");
 			response += NkWebSocketAcceptKey(key);
 			response += "\r\n";
-			if (!mProtocole.Empty() && NkHttpListContains(NkHttpHeaderValue(requete, "Sec-WebSocket-Protocol"), mProtocole.CStr())) {
-				response += NkString("Sec-WebSocket-Protocol: ") + mProtocole + "\r\n";
+			if (!mProtocol.Empty() && NkHttpListContains(NkHttpHeaderValue(request, "Sec-WebSocket-Protocol"), mProtocol.CStr())) {
+				response += NkString("Sec-WebSocket-Protocol: ") + mProtocol + "\r\n";
 			}
 			response += "\r\n";
 			for (usize i = 0u; i < response.Length(); ++i) {
-				lien.output.PushBack(static_cast<uint8>(response[i]));
+				link.output.PushBack(static_cast<uint8>(response[i]));
 			}
-			--mOuvertures;
-			++mPlaces;
-			++mOuverts;
-			lien.place = true;
-			lien.state = State::NK_State_Open;
-			lien.lecteur.Reset(true, mBornes.maxMessageBytes);
+			--mOpenings;
+			++mSlots;
+			++mOpen;
+			link.place = true;
+			link.state = State::NK_State_Open;
+			link.reader.Reset(true, mBounds.maxMessageBytes);
 			NkWebSocketEvent e;
-			e.kind = Genre::NK_WebSocketEventKind_Opened;
-			e.client = lien.numero;
-			Pousser(traits::NkMove(e));
-			Drain(lien);
+			e.kind = Kind::NK_WebSocketEventKind_Opened;
+			e.client = link.number;
+			Push(traits::NkMove(e));
+			Drain(link);
 		}
 
-		void NkWebSocketHost::ReadFrames(NkLien &lien, const uint8 *octets, usize size) {
+		void NkWebSocketHost::ReadFrames(NkLink &link, const uint8 *octets, usize size) {
 			usize i = 0u;
-			while (i < size && !lien.sourd && lien.state != State::NK_State_Dead) {
-				Lu lu = Lu::NK_WebSocketReadResult_Need_More;
-				i += lien.lecteur.Read(octets + i, size - i, lu);
-				const bool opened = lien.state == State::NK_State_Open;
-				switch (lu) {
-					case Lu::NK_WebSocketReadResult_Message:
+			while (i < size && !link.deaf && link.state != State::NK_State_Dead) {
+				ReadResult read = ReadResult::NK_WebSocketReadResult_Need_More;
+				i += link.reader.Read(octets + i, size - i, read);
+				const bool opened = link.state == State::NK_State_Open;
+				switch (read) {
+					case ReadResult::NK_WebSocketReadResult_Message:
 						if (opened) {
-							ReceiveMessage(lien);
+							ReceiveMessage(link);
 						}
 						break;
-					case Lu::NK_WebSocketReadResult_Ping:
-						if (opened && MessageToken(lien)) {
-							(void)Send(lien, NkWebSocketOpcode::NK_WebSocketOpcode_Pong, lien.lecteur.Control(), lien.lecteur.ControlSize());
+					case ReadResult::NK_WebSocketReadResult_Ping:
+						if (opened && MessageToken(link)) {
+							(void)Send(link, NkWebSocketOpcode::NK_WebSocketOpcode_Pong, link.reader.Control(), link.reader.ControlSize());
 						}
 						break;
-					case Lu::NK_WebSocketReadResult_Close: {
-						lien.closeReceived = true;
-						const uint16 code = lien.lecteur.CloseCode();
-						const NkString received = lien.lecteur.CloseText();
+					case ReadResult::NK_WebSocketReadResult_Close: {
+						link.closeReceived = true;
+						const uint16 code = link.reader.CloseCode();
+						const NkString received = link.reader.CloseText();
 						if (opened) {
 							// On répond par le même code (1000 si le client n'en a pas donné), puis on ferme.
-							Annoncer(lien, code, "parti", received);
-							Fermer(lien, code == 1005u ? static_cast<uint16>(1000u) : code, NkString(), NkString());
+							Announce(link, code, "parti", received);
+							Close(link, code == 1005u ? static_cast<uint16>(1000u) : code, NkString(), NkString());
 						}
-						lien.sourd = true;
+						link.deaf = true;
 						break;
 					}
-					case Lu::NK_WebSocketReadResult_Refused: {
-						const uint16 code = lien.lecteur.RefusalCode();
-						Refus raison = Refus::NK_WebSocketRefusal_Bad_Frame;
+					case ReadResult::NK_WebSocketReadResult_Refused: {
+						const uint16 code = link.reader.RefusalCode();
+						Refusal reason = Refusal::NK_WebSocketRefusal_Bad_Frame;
 						const char *detail = "";
 						if (code == static_cast<uint16>(Code::NK_WebSocketCloseCode_Too_Big)) {
-							raison = Refus::NK_WebSocketRefusal_Message_Too_Long;
+							reason = Refusal::NK_WebSocketRefusal_Message_Too_Long;
 						} else if (code == static_cast<uint16>(Code::NK_WebSocketCloseCode_Invalid_Text)) {
-							raison = Refus::NK_WebSocketRefusal_Invalid_Text;
+							reason = Refusal::NK_WebSocketRefusal_Invalid_Text;
 						} else {
-							detail = lien.lecteur.RefusalText();
+							detail = link.reader.RefusalText();
 						}
 						if (opened) {
-							RefuserClient(lien, raison, code, detail);
+							RefuseClient(link, reason, code, detail);
 						}
-						lien.sourd = true;
+						link.deaf = true;
 						break;
 					}
 					default:
@@ -513,65 +513,65 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkWebSocketHost::MessageToken(NkLien &lien) {
+		bool NkWebSocketHost::MessageToken(NkLink &link) {
 			// BORNE messagesPerSecond.
-			if (lien.jetonsMessages >= 1.0) {
-				lien.jetonsMessages -= 1.0;
+			if (link.tokensMessages >= 1.0) {
+				link.tokensMessages -= 1.0;
 				return true;
 			}
 			// BORNE de l'inondation : la réserve de patience est vide.
-			if (lien.patience < 1.0) {
-				RefuserClient(lien, Refus::NK_WebSocketRefusal_Flood, static_cast<uint16>(Code::NK_WebSocketCloseCode_Policy), "");
+			if (link.patience < 1.0) {
+				RefuseClient(link, Refusal::NK_WebSocketRefusal_Flood, static_cast<uint16>(Code::NK_WebSocketCloseCode_Policy), "");
 				return false;
 			}
-			lien.patience -= 1.0;
+			link.patience -= 1.0;
 			// Compté à chaque fois, mais écrit une fois par seconde et par client.
-			if (!lien.excess || mMaintenant - lien.lastExcess >= 1000u) {
-				Compter(lien, Refus::NK_WebSocketRefusal_Too_Many_Messages, "");
-				lien.lastExcess = mMaintenant;
-				lien.excess = true;
+			if (!link.excess || mMaintenant - link.lastExcess >= 1000u) {
+				Count(link, Refusal::NK_WebSocketRefusal_Too_Many_Messages, "");
+				link.lastExcess = mMaintenant;
+				link.excess = true;
 			} else {
-				++mRefus[static_cast<usize>(Refus::NK_WebSocketRefusal_Too_Many_Messages)];
+				++mRefusal[static_cast<usize>(Refusal::NK_WebSocketRefusal_Too_Many_Messages)];
 			}
 			return false;
 		}
 
-		void NkWebSocketHost::ReceiveMessage(NkLien &lien) {
-			if (!MessageToken(lien)) {
+		void NkWebSocketHost::ReceiveMessage(NkLink &link) {
+			if (!MessageToken(link)) {
 				return;
 			}
 			NkWebSocketEvent e;
-			e.kind = Genre::NK_WebSocketEventKind_Message;
-			e.client = lien.numero;
-			e.binary = lien.lecteur.Binary();
-			e.data = traits::NkMove(lien.lecteur.Message());
-			Pousser(traits::NkMove(e));
+			e.kind = Kind::NK_WebSocketEventKind_Message;
+			e.client = link.number;
+			e.binary = link.reader.Binary();
+			e.data = traits::NkMove(link.reader.Message());
+			Push(traits::NkMove(e));
 		}
 
-		void NkWebSocketHost::Delais(NkLien &lien) {
-			switch (lien.state) {
+		void NkWebSocketHost::Delays(NkLink &link) {
+			switch (link.state) {
 				case State::NK_State_Opening:
 					// BORNE openingMs : le temps compte depuis l'ARRIVÉE, pas depuis le dernier octet.
-					if (mMaintenant - lien.since >= mBornes.openingMs) {
-						RefuseOpening(lien, Refus::NK_WebSocketRefusal_Slow_Opening, kTooSlow);
+					if (mMaintenant - link.since >= mBounds.openingMs) {
+						RefuseOpening(link, Refusal::NK_WebSocketRefusal_Slow_Opening, kTooSlow);
 					}
 					break;
 				case State::NK_State_Open:
-					if (!lien.pingEnvoye) {
-						if (mMaintenant - lien.lastReceived >= mBornes.pingAfterMs) {
-							lien.pingEnvoye = Send(lien, NkWebSocketOpcode::NK_WebSocketOpcode_Ping, nullptr, 0u);
-							lien.pingA = mMaintenant;
+					if (!link.pingSent) {
+						if (mMaintenant - link.lastReceived >= mBounds.pingAfterMs) {
+							link.pingSent = Send(link, NkWebSocketOpcode::NK_WebSocketOpcode_Ping, nullptr, 0u);
+							link.pingA = mMaintenant;
 						}
-					} else if (mMaintenant - lien.pingA >= mBornes.pongWaitMs) {
+					} else if (mMaintenant - link.pingA >= mBounds.pongWaitMs) {
 						// BORNE pongWaitMs.
-						RefuserClient(lien, Refus::NK_WebSocketRefusal_Silent_Client, static_cast<uint16>(Code::NK_WebSocketCloseCode_Policy), "");
-						Couper(lien, "muet");
+						RefuseClient(link, Refusal::NK_WebSocketRefusal_Silent_Client, static_cast<uint16>(Code::NK_WebSocketCloseCode_Policy), "");
+						Cut(link, "muet");
 					}
 					break;
 				case State::NK_State_Closing:
 					// BORNE closingMs.
-					if ((lien.closeReceived && lien.SendFinished()) || mMaintenant >= lien.closeEnd) {
-						Couper(lien, "fermé");
+					if ((link.closeReceived && link.SendFinished()) || mMaintenant >= link.closeEnd) {
+						Cut(link, "fermé");
 					}
 					break;
 				default:
@@ -581,111 +581,111 @@ namespace nkentseu {
 
 		// ── Écrire ──
 
-		bool NkWebSocketHost::Send(NkLien &lien, NkWebSocketOpcode code, const void *octets, usize size) {
+		bool NkWebSocketHost::Send(NkLink &link, NkWebSocketOpcode code, const void *octets, usize size) {
 			constexpr usize kHeader = 10u;
-			if (lien.state != State::NK_State_Open) {
+			if (link.state != State::NK_State_Open) {
 				return false;
 			}
-			if (size + kHeader > mBornes.maxSendQueueBytes) {
+			if (size + kHeader > mBounds.maxSendQueueBytes) {
 				mError = "message plus long que maxSendQueueBytes : il n'est pas envoyé";
 				return false;
 			}
 			// BORNE maxSendQueueBytes.
-			if (lien.output.Size() - lien.envoyes + size + kHeader > mBornes.maxSendQueueBytes) {
-				RefuserClient(lien, Refus::NK_WebSocketRefusal_Slow_Client, static_cast<uint16>(Code::NK_WebSocketCloseCode_Policy), "");
-				Couper(lien, "trop lent");
+			if (link.output.Size() - link.sent + size + kHeader > mBounds.maxSendQueueBytes) {
+				RefuseClient(link, Refusal::NK_WebSocketRefusal_Slow_Client, static_cast<uint16>(Code::NK_WebSocketCloseCode_Policy), "");
+				Cut(link, "trop lent");
 				return false;
 			}
-			NkWebSocketAppendFrame(lien.output, code, octets, size, nullptr);
-			Drain(lien);
-			return lien.state == State::NK_State_Open;
+			NkWebSocketAppendFrame(link.output, code, octets, size, nullptr);
+			Drain(link);
+			return link.state == State::NK_State_Open;
 		}
 
-		void NkWebSocketHost::Drain(NkLien &lien) {
-			while (lien.state != State::NK_State_Dead && !lien.SendFinished()) {
-				const usize rest = lien.output.Size() - lien.envoyes;
-				uint32 partis = 0u;
-				const NkNetResult r = lien.socket.SendSome(lien.output.Data() + lien.envoyes, static_cast<uint32>(rest < kReadsPerTurn ? rest : kReadsPerTurn), partis);
-				if (r == NkNetResult::NK_NET_BUFFER_FULL || (r == NkNetResult::NK_NET_OK && partis == 0u)) {
+		void NkWebSocketHost::Drain(NkLink &link) {
+			while (link.state != State::NK_State_Dead && !link.SendFinished()) {
+				const usize rest = link.output.Size() - link.sent;
+				uint32 gone = 0u;
+				const NkNetResult r = link.socket.SendSome(link.output.Data() + link.sent, static_cast<uint32>(rest < kReadsPerTurn ? rest : kReadsPerTurn), gone);
+				if (r == NkNetResult::NK_NetResult_Buffer_Full || (r == NkNetResult::NK_NetResult_OK && gone == 0u)) {
 					break;
 				}
-				if (r != NkNetResult::NK_NET_OK) {
-					Couper(lien, "connexion perdue");
+				if (r != NkNetResult::NK_NetResult_OK) {
+					Cut(link, "connexion perdue");
 					return;
 				}
-				lien.envoyes += partis;
+				link.sent += gone;
 			}
-			if (lien.SendFinished()) {
-				if (lien.output.Capacity() > kKeptOutput) {
-					lien.output = NkVector<uint8>();
+			if (link.SendFinished()) {
+				if (link.output.Capacity() > kKeptOutput) {
+					link.output = NkVector<uint8>();
 				} else {
-					lien.output.Clear();
+					link.output.Clear();
 				}
-				lien.envoyes = 0u;
-			} else if (lien.envoyes > kKeptOutput) {
-				const usize rest = lien.output.Size() - lien.envoyes;
-				memory::NkMove(lien.output.Data(), lien.output.Data() + lien.envoyes, rest);
-				lien.output.Resize(rest);
-				lien.envoyes = 0u;
+				link.sent = 0u;
+			} else if (link.sent > kKeptOutput) {
+				const usize rest = link.output.Size() - link.sent;
+				memory::NkMove(link.output.Data(), link.output.Data() + link.sent, rest);
+				link.output.Resize(rest);
+				link.sent = 0u;
 			}
 		}
 
 		bool NkWebSocketHost::SendText(uint32 client, const NkString &text) {
-			NkLien *lien = FindOpen(client);
-			return lien != nullptr && NkWebSocketTextIsValid(text) &&
-				   Send(*lien, NkWebSocketOpcode::NK_WebSocketOpcode_Text, text.CStr(), text.Length());
+			NkLink *link = FindOpen(client);
+			return link != nullptr && NkWebSocketTextIsValid(text) &&
+				   Send(*link, NkWebSocketOpcode::NK_WebSocketOpcode_Text, text.CStr(), text.Length());
 		}
 
 		bool NkWebSocketHost::SendBinary(uint32 client, const void *octets, usize size) {
-			NkLien *lien = FindOpen(client);
-			return lien != nullptr && (octets != nullptr || size == 0u) &&
-				   Send(*lien, NkWebSocketOpcode::NK_WebSocketOpcode_Binary, octets, size);
+			NkLink *link = FindOpen(client);
+			return link != nullptr && (octets != nullptr || size == 0u) &&
+				   Send(*link, NkWebSocketOpcode::NK_WebSocketOpcode_Binary, octets, size);
 		}
 
 		uint32 NkWebSocketHost::BroadcastText(const NkString &text, uint32 sauf) {
 			if (!NkWebSocketTextIsValid(text)) {
 				return 0u;
 			}
-			uint32 servis = 0u;
-			for (usize i = 0u; i < mLiens.Size(); ++i) {
-				if (mLiens[i]->numero != sauf && Send(*mLiens[i], NkWebSocketOpcode::NK_WebSocketOpcode_Text, text.CStr(), text.Length())) {
-					++servis;
+			uint32 served = 0u;
+			for (usize i = 0u; i < mLinks.Size(); ++i) {
+				if (mLinks[i]->number != sauf && Send(*mLinks[i], NkWebSocketOpcode::NK_WebSocketOpcode_Text, text.CStr(), text.Length())) {
+					++served;
 				}
 			}
-			return servis;
+			return served;
 		}
 
 		void NkWebSocketHost::Disconnect(uint32 client, uint16 code, const NkString &phrase) {
-			NkLien *lien = FindOpen(client);
-			if (lien != nullptr) {
+			NkLink *link = FindOpen(client);
+			if (link != nullptr) {
 				// 1005 et 1006 ne s'écrivent jamais dans une trame.
 				const bool written = code >= 1000u && code <= 4999u && code != 1004u && code != 1005u && code != 1006u;
-				Fermer(*lien, written ? code : static_cast<uint16>(1000u), NkWebSocketTextIsValid(phrase) ? phrase : NkString(), "fermé par ce serveur");
+				Close(*link, written ? code : static_cast<uint16>(1000u), NkWebSocketTextIsValid(phrase) ? phrase : NkString(), "fermé par ce serveur");
 			}
 		}
 
 		// ── Refuser et fermer ──
 
-		const char *NkWebSocketHost::RefusalText(NkWebSocketRefusal raison) noexcept {
-			switch (raison) {
-				case Refus::NK_WebSocketRefusal_Bad_Opening: return "ce n'est pas une ouverture WebSocket";
-				case Refus::NK_WebSocketRefusal_Slow_Opening: return "ouverture trop lente";
-				case Refus::NK_WebSocketRefusal_Header: return "jeton absent ou faux";
-				case Refus::NK_WebSocketRefusal_Origin: return "page web non admise";
-				case Refus::NK_WebSocketRefusal_Full: return "trop de clients";
-				case Refus::NK_WebSocketRefusal_Bad_Frame: return "trame mal formée";
-				case Refus::NK_WebSocketRefusal_Message_Too_Long: return "message trop long";
-				case Refus::NK_WebSocketRefusal_Invalid_Text: return "texte invalide";
-				case Refus::NK_WebSocketRefusal_Too_Many_Messages: return "messages au-delà du débit, refusés";
-				case Refus::NK_WebSocketRefusal_Flood: return "inondation, client coupé";
-				case Refus::NK_WebSocketRefusal_Slow_Client: return "client trop lent, coupé";
-				case Refus::NK_WebSocketRefusal_Silent_Client: return "client muet, coupé";
+		const char *NkWebSocketHost::RefusalText(NkWebSocketRefusal reason) noexcept {
+			switch (reason) {
+				case Refusal::NK_WebSocketRefusal_Bad_Opening: return "ce n'est pas une ouverture WebSocket";
+				case Refusal::NK_WebSocketRefusal_Slow_Opening: return "ouverture trop lente";
+				case Refusal::NK_WebSocketRefusal_Header: return "jeton absent ou faux";
+				case Refusal::NK_WebSocketRefusal_Origin: return "page web non admise";
+				case Refusal::NK_WebSocketRefusal_Full: return "trop de clients";
+				case Refusal::NK_WebSocketRefusal_Bad_Frame: return "trame mal formée";
+				case Refusal::NK_WebSocketRefusal_Message_Too_Long: return "message trop long";
+				case Refusal::NK_WebSocketRefusal_Invalid_Text: return "texte invalide";
+				case Refusal::NK_WebSocketRefusal_Too_Many_Messages: return "messages au-delà du débit, refusés";
+				case Refusal::NK_WebSocketRefusal_Flood: return "inondation, client coupé";
+				case Refusal::NK_WebSocketRefusal_Slow_Client: return "client trop lent, coupé";
+				case Refusal::NK_WebSocketRefusal_Silent_Client: return "client muet, coupé";
 				default: return "";
 			}
 		}
 
-		void NkWebSocketHost::Compter(const NkLien &lien, NkWebSocketRefusal raison, const char *detail) {
-			++mRefus[static_cast<usize>(raison)];
+		void NkWebSocketHost::Count(const NkLink &link, NkWebSocketRefusal reason, const char *detail) {
+			++mRefusal[static_cast<usize>(reason)];
 			if (mMaintenant - mLogWindow >= 1000u) {
 				mLogWindow = mMaintenant;
 				mLogLines = 0u;
@@ -697,99 +697,99 @@ namespace nkentseu {
 			++mLogLines;
 			// Le détail est une phrase à NOUS : rien de ce que le client envoie n'entre dans cette ligne.
 			const bool precise = detail[0] != '\0';
-			NK_NET_LOG_WARN("client {0} ({1}) : {2}{3}{4}", lien.numero, lien.adresse.ToString(), RefusalText(raison), precise ? " : " : "", detail);
+			NK_NET_LOG_WARN("client {0} ({1}) : {2}{3}{4}", link.number, link.adresse.ToString(), RefusalText(reason), precise ? " : " : "", detail);
 		}
 
-		void NkWebSocketHost::RefuseOpening(NkLien &lien, NkWebSocketRefusal raison, const char *response) {
-			Compter(lien, raison, "");
-			uint32 partis = 0u;
+		void NkWebSocketHost::RefuseOpening(NkLink &link, NkWebSocketRefusal reason, const char *response) {
+			Count(link, reason, "");
+			uint32 gone = 0u;
 			// Une réponse tient toujours dans le tampon d'une connexion neuve ; si elle ne part pas, tant pis pour elle.
-			(void)lien.socket.SendSome(response, static_cast<uint32>(NkStringView(response).Length()), partis);
-			Couper(lien, RefusalText(raison));
+			(void)link.socket.SendSome(response, static_cast<uint32>(NkStringView(response).Length()), gone);
+			Cut(link, RefusalText(reason));
 		}
 
-		void NkWebSocketHost::RefuserClient(NkLien &lien, NkWebSocketRefusal raison, uint16 code, const char *detail) {
-			Compter(lien, raison, detail);
-			Fermer(lien, code, RefusalText(raison), RefusalText(raison));
+		void NkWebSocketHost::RefuseClient(NkLink &link, NkWebSocketRefusal reason, uint16 code, const char *detail) {
+			Count(link, reason, detail);
+			Close(link, code, RefusalText(reason), RefusalText(reason));
 		}
 
-		void NkWebSocketHost::Annoncer(NkLien &lien, uint16 code, const NkString &raison, const NkString &received) {
-			if (lien.state != State::NK_State_Open) {
+		void NkWebSocketHost::Announce(NkLink &link, uint16 code, const NkString &reason, const NkString &received) {
+			if (link.state != State::NK_State_Open) {
 				return;
 			}
-			--mOuverts;
-			lien.state = State::NK_State_Closing;
-			lien.closeEnd = mMaintenant + mBornes.closingMs;
+			--mOpen;
+			link.state = State::NK_State_Closing;
+			link.closeEnd = mMaintenant + mBounds.closingMs;
 			NkWebSocketEvent e;
-			e.kind = Genre::NK_WebSocketEventKind_Closed;
-			e.client = lien.numero;
+			e.kind = Kind::NK_WebSocketEventKind_Closed;
+			e.client = link.number;
 			e.code = code;
-			e.reason = raison;
+			e.reason = reason;
 			e.data = received;
-			Pousser(traits::NkMove(e));
+			Push(traits::NkMove(e));
 		}
 
-		void NkWebSocketHost::Fermer(NkLien &lien, uint16 code, const NkString &phrase, const NkString &raison) {
-			if (lien.state == State::NK_State_Opening || lien.state == State::NK_State_Dead || lien.closeSent) {
+		void NkWebSocketHost::Close(NkLink &link, uint16 code, const NkString &phrase, const NkString &reason) {
+			if (link.state == State::NK_State_Opening || link.state == State::NK_State_Dead || link.closeSent) {
 				return;
 			}
-			lien.closeSent = true;
-			Annoncer(lien, code, raison, NkString());
+			link.closeSent = true;
+			Announce(link, code, reason, NkString());
 			NkVector<uint8> charge;
 			NkWebSocketClosePayload(code, phrase, charge);
-			NkWebSocketAppendFrame(lien.output, NkWebSocketOpcode::NK_WebSocketOpcode_Close, charge.Data(), charge.Size(), nullptr);
-			Drain(lien);
+			NkWebSocketAppendFrame(link.output, NkWebSocketOpcode::NK_WebSocketOpcode_Close, charge.Data(), charge.Size(), nullptr);
+			Drain(link);
 		}
 
-		void NkWebSocketHost::Couper(NkLien &lien, const char *raison) {
-			if (lien.state == State::NK_State_Dead) {
+		void NkWebSocketHost::Cut(NkLink &link, const char *reason) {
+			if (link.state == State::NK_State_Dead) {
 				return;
 			}
-			if (lien.state == State::NK_State_Opening) {
-				--mOuvertures;
+			if (link.state == State::NK_State_Opening) {
+				--mOpenings;
 			}
-			Annoncer(lien, static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), raison, NkString());
-			if (lien.place) {
-				--mPlaces;
-				lien.place = false;
+			Announce(link, static_cast<uint16>(Code::NK_WebSocketCloseCode_Abnormal), reason, NkString());
+			if (link.place) {
+				--mSlots;
+				link.place = false;
 			}
-			lien.socket.Close();
-			lien.output = NkVector<uint8>();
-			lien.envoyes = 0u;
-			lien.state = State::NK_State_Dead;
+			link.socket.Close();
+			link.output = NkVector<uint8>();
+			link.sent = 0u;
+			link.state = State::NK_State_Dead;
 		}
 
-		void NkWebSocketHost::Balayer() {
+		void NkWebSocketHost::Sweep() {
 			usize kept = 0u;
-			for (usize i = 0u; i < mLiens.Size(); ++i) {
-				if (mLiens[i]->state == State::NK_State_Dead) {
-					memory::NkGetDefaultAllocator().Delete(mLiens[i]);
+			for (usize i = 0u; i < mLinks.Size(); ++i) {
+				if (mLinks[i]->state == State::NK_State_Dead) {
+					memory::NkGetDefaultAllocator().Delete(mLinks[i]);
 				} else {
-					mLiens[kept++] = mLiens[i];
+					mLinks[kept++] = mLinks[i];
 				}
 			}
-			mLiens.Resize(kept);
+			mLinks.Resize(kept);
 		}
 
 		// ── Retrouver, regarder ──
 
-		NkWebSocketHost::NkLien *NkWebSocketHost::Trouver(uint32 client) const noexcept {
+		NkWebSocketHost::NkLink *NkWebSocketHost::Find(uint32 client) const noexcept {
 			usize bas = 0u;
-			usize haut = mLiens.Size();
+			usize haut = mLinks.Size();
 			while (bas < haut) {
-				const usize milieu = bas + (haut - bas) / 2u;
-				if (mLiens[milieu]->numero < client) {
-					bas = milieu + 1u;
+				const usize middle = bas + (haut - bas) / 2u;
+				if (mLinks[middle]->number < client) {
+					bas = middle + 1u;
 				} else {
-					haut = milieu;
+					haut = middle;
 				}
 			}
-			return bas < mLiens.Size() && mLiens[bas]->numero == client ? mLiens[bas] : nullptr;
+			return bas < mLinks.Size() && mLinks[bas]->number == client ? mLinks[bas] : nullptr;
 		}
 
-		NkWebSocketHost::NkLien *NkWebSocketHost::FindOpen(uint32 client) const noexcept {
-			NkLien *lien = Trouver(client);
-			return lien != nullptr && lien->state == State::NK_State_Open ? lien : nullptr;
+		NkWebSocketHost::NkLink *NkWebSocketHost::FindOpen(uint32 client) const noexcept {
+			NkLink *link = Find(client);
+			return link != nullptr && link->state == State::NK_State_Open ? link : nullptr;
 		}
 
 		bool NkWebSocketHost::IsConnected(uint32 client) const noexcept {
@@ -797,43 +797,43 @@ namespace nkentseu {
 		}
 
 		NkAddress NkWebSocketHost::ClientAddress(uint32 client) const noexcept {
-			const NkLien *lien = Trouver(client);
-			return lien != nullptr ? lien->adresse : NkAddress();
+			const NkLink *link = Find(client);
+			return link != nullptr ? link->adresse : NkAddress();
 		}
 
 		usize NkWebSocketHost::SendQueueBytes(uint32 client) const noexcept {
-			const NkLien *lien = Trouver(client);
-			return lien != nullptr ? lien->output.Size() - lien->envoyes : 0u;
+			const NkLink *link = Find(client);
+			return link != nullptr ? link->output.Size() - link->sent : 0u;
 		}
 
-		uint64 NkWebSocketHost::Refusals(NkWebSocketRefusal raison) const noexcept {
-			return raison < Refus::NK_WebSocketRefusal_Count ? mRefus[static_cast<usize>(raison)] : 0u;
+		uint64 NkWebSocketHost::Refusals(NkWebSocketRefusal reason) const noexcept {
+			return reason < Refusal::NK_WebSocketRefusal_Count ? mRefusal[static_cast<usize>(reason)] : 0u;
 		}
 
 		uint64 NkWebSocketHost::RefusalCount() const noexcept {
 			uint64 total = 0u;
-			for (const uint64 refus : mRefus) {
+			for (const uint64 refus : mRefusal) {
 				total += refus;
 			}
 			return total;
 		}
 
-		void NkWebSocketHost::Pousser(NkWebSocketEvent &&evenement) {
-			mOctetsEnAttente += evenement.data.Length();
-			mEvenements.PushBack(traits::NkMove(evenement));
+		void NkWebSocketHost::Push(NkWebSocketEvent &&event) {
+			mOctetsEnAttente += event.data.Length();
+			mEvents.PushBack(traits::NkMove(event));
 		}
 
-		bool NkWebSocketHost::NextEvent(NkWebSocketEvent &evenement) {
-			if (mPremier >= mEvenements.Size()) {
+		bool NkWebSocketHost::NextEvent(NkWebSocketEvent &event) {
+			if (mPremier >= mEvents.Size()) {
 				return false;
 			}
-			evenement = traits::NkMove(mEvenements[mPremier++]);
-			mOctetsEnAttente -= evenement.data.Length();
-			if (mPremier == mEvenements.Size()) {
-				mEvenements.Clear();
+			event = traits::NkMove(mEvents[mPremier++]);
+			mOctetsEnAttente -= event.data.Length();
+			if (mPremier == mEvents.Size()) {
+				mEvents.Clear();
 				mPremier = 0u;
 			} else if (mPremier >= 1024u) {
-				mEvenements.Erase(mEvenements.Begin(), mEvenements.Begin() + static_cast<isize>(mPremier));
+				mEvents.Erase(mEvents.Begin(), mEvents.Begin() + static_cast<isize>(mPremier));
 				mPremier = 0u;
 			}
 			return true;

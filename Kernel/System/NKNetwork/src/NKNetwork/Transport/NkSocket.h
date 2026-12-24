@@ -182,8 +182,8 @@ namespace nkentseu {
 				 * @brief Identifie la famille de protocole IP utilisée.
 				 */
 				enum class Family : uint8 {
-					NK_IP_V4 = 0, ///< Adresse IPv4 (32 bits, notation dotted-decimal)
-					NK_IP_V6	  ///< Adresse IPv6 (128 bits, notation hexadécimale)
+					NK_Family_V4 = 0, ///< Adresse IPv4 (32 bits, notation dotted-decimal)
+					NK_Family_V6	  ///< Adresse IPv6 (128 bits, notation hexadécimale)
 				};
 
 				// -------------------------------------------------------------
@@ -258,7 +258,7 @@ namespace nkentseu {
 				 * @return NkAddress configurée pour 127.0.0.1 (ou ::1 pour IPv6).
 				 * @example auto addr = NkAddress::Loopback(8080);
 				 */
-				[[nodiscard]] static NkAddress Loopback(uint16 port, Family f = Family::NK_IP_V4) noexcept;
+				[[nodiscard]] static NkAddress Loopback(uint16 port, Family f = Family::NK_Family_V4) noexcept;
 
 				/**
 				 * @brief Crée une adresse "any" (écoute sur toutes les interfaces).
@@ -267,7 +267,7 @@ namespace nkentseu {
 				 * @return NkAddress configurée pour 0.0.0.0 (ou :: pour IPv6).
 				 * @example auto addr = NkAddress::Any(0);  // Port auto-assigné
 				 */
-				[[nodiscard]] static NkAddress Any(uint16 port, Family f = Family::NK_IP_V4) noexcept;
+				[[nodiscard]] static NkAddress Any(uint16 port, Family f = Family::NK_Family_V4) noexcept;
 
 				/**
 				 * @brief Crée une adresse de broadcast IPv4.
@@ -293,7 +293,7 @@ namespace nkentseu {
 				 * @endcode
 				 */
 				[[nodiscard]] static NkVector<NkAddress> Resolve(const char *host, uint16 port,
-																 Family preferred = Family::NK_IP_V4) noexcept;
+																 Family preferred = Family::NK_Family_V4) noexcept;
 
 				// -------------------------------------------------------------
 				// Accesseurs — inspection de l'adresse
@@ -411,7 +411,7 @@ namespace nkentseu {
 				// (16/12/2026) Les valeurs de départ : « NkAddress a; » laissait ces trois champs au hasard, et IsValid()
 				// rendait parfois vrai là où la documentation du constructeur promet faux.
 				uint16 mPort = 0;				   ///< Numéro de port en host byte order
-				Family mFamily = Family::NK_IP_V4; ///< Famille d'adresse (IPv4 ou IPv6)
+				Family mFamily = Family::NK_Family_V4; ///< Famille d'adresse (IPv4 ou IPv6)
 				bool mValid = false;			   ///< Indicateur de validité après construction
 		};
 
@@ -457,7 +457,7 @@ namespace nkentseu {
 				uint32 ackMask = 0;
 
 				/// Canal logique utilisé pour ce paquet (garanties de livraison).
-				NkNetChannel channel = NkNetChannel::NK_NET_CHANNEL_UNRELIABLE;
+				NkNetChannel channel = NkNetChannel::NK_NetChannel_Unreliable;
 
 				// -------------------------------------------------------------
 				// Méthodes utilitaires
@@ -526,8 +526,8 @@ namespace nkentseu {
 				 * @brief Identifie le protocole de transport utilisé par le socket.
 				 */
 				enum class Type : uint8 {
-					NK_UDP = 0, ///< Datagrammes non-connectés — latence minimale, perte possible
-					NK_TCP		///< Flux connectés — livraison garantie, ordre préservé
+					NK_Socket_UDP = 0, ///< Datagrammes non-connectés — latence minimale, perte possible
+					NK_Socket_TCP		///< Flux connectés — livraison garantie, ordre préservé
 				};
 
 				// -------------------------------------------------------------
@@ -582,7 +582,7 @@ namespace nkentseu {
 				 * if (result == NkNetResult::OK) { /\* Socket prêt *\/ }
 				 * @endcode
 				 */
-				[[nodiscard]] NkNetResult Create(const NkAddress &localAddr, Type type = Type::NK_UDP) noexcept;
+				[[nodiscard]] NkNetResult Create(const NkAddress &localAddr, Type type = Type::NK_Socket_UDP) noexcept;
 
 				/**
 				 * @brief Ferme le socket et libère les ressources système associées.
@@ -714,10 +714,10 @@ namespace nkentseu {
 				 * @param data Pointeur vers les données à envoyer.
 				 * @param size Nombre d'octets à envoyer.
 				 * @param outSent [OUT] Nombre d'octets réellement pris par le système (0 à size).
-				 * @return NK_NET_OK si au moins un octet est parti (outSent peut être < size) ;
-				 *         NK_NET_BUFFER_FULL si rien ne part (socket non bloquant, tampon plein) ;
+				 * @return NK_NetResult_OK si au moins un octet est parti (outSent peut être < size) ;
+				 *         NK_NetResult_Buffer_Full si rien ne part (socket non bloquant, tampon plein) ;
 				 *         une erreur sinon (outSent = 0).
-				 * @note Pourquoi : Send() rend NK_NET_OK même quand un socket non bloquant n'a pris
+				 * @note Pourquoi : Send() rend NK_NetResult_OK même quand un socket non bloquant n'a pris
 				 *       qu'une partie des octets ; la fin était perdue sans que l'appelant le sache.
 				 *       Avec SendSome, l'appelant garde le reste et le renvoie plus tard (file d'envoi).
 				 */
@@ -737,7 +737,7 @@ namespace nkentseu {
 				 * @brief Ouvre une ÉCOUTE TCP d'un seul geste : adresse prise, file d'attente, mode non bloquant (16/12/2026).
 				 * @param localAddr Adresse écoutée, IPv4 ou IPv6. Port 0 : le système en choisit un libre.
 				 * @param backlog Connexions que le système garde en attente avant Accept().
-				 * @return NK_NET_OK ; GetLocalAddr() rend alors l'adresse RÉELLE, port attribué compris.
+				 * @return NK_NetResult_OK ; GetLocalAddr() rend alors l'adresse RÉELLE, port attribué compris.
 				 *         En cas d'échec, GetLastError() garde le code du système (port déjà pris...).
 				 * @note Pourquoi, à côté de Create() + Listen() : l'option d'adresse se pose AVANT bind, et elle
 				 *       dépend du système. Linux et macOS : SO_REUSEADDR, sinon un serveur relancé trouve son port
@@ -750,14 +750,14 @@ namespace nkentseu {
 				/**
 				 * @brief Commence une connexion TCP sans attendre (16/12/2026). Suivre avec ConnectionSettled().
 				 * @param remote Adresse du serveur, IPv4 ou IPv6.
-				 * @return NK_NET_OK si la connexion est partie ou déjà faite. Le socket est non bloquant.
+				 * @return NK_NetResult_OK si la connexion est partie ou déjà faite. Le socket est non bloquant.
 				 */
 				[[nodiscard]] NkNetResult OpenConnection(const NkAddress &remote) noexcept;
 
 				/**
 				 * @brief La connexion commencée par OpenConnection() est-elle finie ?
-				 * @param outResult [OUT] Quand c'est fini : NK_NET_OK (connecté), NK_NET_CONNECTION_REFUSED, ou
-				 *        NK_NET_SOCKET_ERROR.
+				 * @param outResult [OUT] Quand c'est fini : NK_NetResult_OK (connecté), NK_NetResult_Connection_Refused, ou
+				 *        NK_NetResult_Socket_Error.
 				 * @return false tant que le système attend encore la réponse du serveur.
 				 */
 				[[nodiscard]] bool ConnectionSettled(NkNetResult &outResult) noexcept;
@@ -841,7 +841,7 @@ namespace nkentseu {
 				NkNativeSocketHandle mHandle = kNkNativeInvalidSocket;
 
 				/// Type de protocole : UDP ou TCP.
-				Type mType = Type::NK_UDP;
+				Type mType = Type::NK_Socket_UDP;
 
 				/// Adresse locale sur laquelle le socket est lié.
 				NkAddress mLocalAddr;
@@ -1177,19 +1177,19 @@ namespace nkentseu {
 		if (!socket.IsValid() || !data || size == 0)
 		{
 			NK_LOG_ERROR("Paramètres invalides pour SendWithRetry");
-			return NkNetResult::NK_NET_INVALID_ARG;
+			return NkNetResult::NK_NetResult_Invalid_Arg;
 		}
 
 		for (uint32 attempt = 0; attempt < maxAttempts; ++attempt)
 		{
 			NkNetResult result = socket.SendTo(data, size, target);
 
-			if (result == NkNetResult::NK_NET_OK)
+			if (result == NkNetResult::NK_NetResult_OK)
 			{
-				return NkNetResult::NK_NET_OK;
+				return NkNetResult::NK_NetResult_OK;
 			}
 
-			if (result == NkNetResult::NK_NET_BUFFER_FULL)
+			if (result == NkNetResult::NK_NetResult_Buffer_Full)
 			{
 				// Buffer saturé — attendre un peu et réessayer
 				NK_LOG_WARN("Buffer saturé, tentative {}/{}", attempt + 1, maxAttempts);
@@ -1204,7 +1204,7 @@ namespace nkentseu {
 		}
 
 		NK_LOG_ERROR("Échec après {} tentatives", maxAttempts);
-		return NkNetResult::NK_NET_TIMEOUT;
+		return NkNetResult::NK_NetResult_Timeout;
 	}
 */
 

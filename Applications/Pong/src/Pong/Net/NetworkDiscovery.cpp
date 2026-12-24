@@ -46,8 +46,8 @@ namespace nkentseu {
 			// Bind sur une socket UDP IPv4 quelconque (port 0 = laisse l'OS choisir),
 			// on n'a besoin que d'envoyer. SetBroadcast active SO_BROADCAST
 			// necessaire pour pouvoir SendTo vers 255.255.255.255.
-			const auto rc = mBeaconSock->Create(net::NkAddress::Any(0), net::NkSocket::Type::NK_UDP);
-			if (rc != net::NkNetResult::NK_NET_OK) {
+			const auto rc = mBeaconSock->Create(net::NkAddress::Any(0), net::NkSocket::Type::NK_Socket_UDP);
+			if (rc != net::NkNetResult::NK_NetResult_OK) {
 				logger.Error("[Discovery] StartBeacon : Create socket FAILED ({0})", (int)rc);
 				delete mBeaconSock;
 				mBeaconSock = nullptr;
@@ -55,7 +55,7 @@ namespace nkentseu {
 			}
 			(void)mBeaconSock->SetNonBlocking(true);
 			const auto rb = mBeaconSock->SetBroadcast(true);
-			if (rb != net::NkNetResult::NK_NET_OK) {
+			if (rb != net::NkNetResult::NK_NetResult_OK) {
 				logger.Error("[Discovery] StartBeacon : SetBroadcast FAILED ({0})", (int)rb);
 				delete mBeaconSock;
 				mBeaconSock = nullptr;
@@ -85,8 +85,8 @@ namespace nkentseu {
 			mScanSock = new net::NkSocket();
 			// Bind sur kBeaconPort, INADDR_ANY : on reçoit les broadcasts
 			// emis vers 255.255.255.255:kBeaconPort par d'autres machines du LAN.
-			const auto rc = mScanSock->Create(net::NkAddress::Any(kBeaconPort), net::NkSocket::Type::NK_UDP);
-			if (rc != net::NkNetResult::NK_NET_OK) {
+			const auto rc = mScanSock->Create(net::NkAddress::Any(kBeaconPort), net::NkSocket::Type::NK_Socket_UDP);
+			if (rc != net::NkNetResult::NK_NetResult_OK) {
 				logger.Error("[Discovery] StartScan : Create socket FAILED ({0})", (int)rc);
 				delete mScanSock;
 				mScanSock = nullptr;
@@ -120,7 +120,7 @@ namespace nkentseu {
 				if (mBeaconTimer <= 0.0f) {
 					const auto dst = net::NkAddress::Broadcast(kBeaconPort);
 					const auto rs = mBeaconSock->SendTo(&mBeaconPkt, sizeof(mBeaconPkt), dst);
-					if (rs != net::NkNetResult::NK_NET_OK) {
+					if (rs != net::NkNetResult::NK_NetResult_OK) {
 						// On log occasionnellement, pas a chaque echec : un
 						// network down est commun (laptop ferme, wifi off).
 						static int errCount = 0;
@@ -142,7 +142,7 @@ namespace nkentseu {
 					uint32 received = 0;
 					net::NkAddress from;
 					const auto rr = mScanSock->RecvFrom(buf, sizeof(buf), received, from);
-					if (rr != net::NkNetResult::NK_NET_OK)
+					if (rr != net::NkNetResult::NK_NetResult_OK)
 						break;
 					if (received == 0)
 						break;
