@@ -379,10 +379,10 @@ namespace nkentseu::converse {
 					if (mToolHeaders[i].tool != name)
 						continue;
 					const int32 v = a.Path(a.Root(), mToolHeaders[i].path.CStr());
-					if (v < 0 || a.KindOf(v) == NkJsonDoc::NK_JsonKind_Null)
+					if (v < 0 || a.KindOf(v) == NkJsonDoc::NK_JsonDoc_Null)
 						continue;
-					NkString val = a.KindOf(v) == NkJsonDoc::NK_JsonKind_Boolean ? NkString(a.Boolean(v) ? "true" : "false") : a.Text(v);
-					if (a.KindOf(v) == NkJsonDoc::NK_JsonKind_Number)
+					NkString val = a.KindOf(v) == NkJsonDoc::NK_JsonDoc_Boolean ? NkString(a.Boolean(v) ? "true" : "false") : a.Text(v);
+					if (a.KindOf(v) == NkJsonDoc::NK_JsonDoc_Number)
 						val = a.N(v)->text; // le lexème tel qu'écrit (« 42 »), pas un double reformaté
 					extra += NkString("Mcp-Param-") + mToolHeaders[i].header + "\n" + mcpdetail::HeaderValue(val) + "\n";
 				}

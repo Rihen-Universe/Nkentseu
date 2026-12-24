@@ -1,0 +1,9 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Kind::NK_JsonKind_Null	NK_JsonDoc_Null		préfixe commun retiré : JSON_Kind
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Kind::NK_JsonKind_Boolean	NK_JsonDoc_Boolean		préfixe commun retiré : JSON_Kind
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Kind::NK_JsonKind_Number	NK_JsonDoc_Number		préfixe commun retiré : JSON_Kind
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Kind::NK_JsonKind_String	NK_JsonDoc_String		préfixe commun retiré : JSON_Kind
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Kind::NK_JsonKind_Array	NK_JsonDoc_Array		préfixe commun retiré : JSON_Kind
+NKConverse	enumerator	nkentseu::converse::NkJsonDoc::Kind::NK_JsonKind_Object	NK_JsonDoc_Object		préfixe commun retiré : JSON_Kind
+NKConverse	enumerator	nkentseu::converse::NkAIDiagnosis::NK_AIDiagnosis_Ok	NK_AIDiagnosis_OK		

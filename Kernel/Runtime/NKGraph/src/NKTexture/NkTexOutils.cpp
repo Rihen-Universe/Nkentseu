@@ -222,7 +222,7 @@ namespace nkentseu {
 				NkString Valeur(int32 i) const {
 					if (i < 0)
 						return NkString();
-					if (j.KindOf(i) == converse::NkJsonDoc::NK_JsonKind_Boolean)
+					if (j.KindOf(i) == converse::NkJsonDoc::NK_JsonDoc_Boolean)
 						return NkString(j.Boolean(i) ? "1" : "0");
 					if (j.IsArray(i)) {
 						const uint32 n = j.Size(i);
@@ -700,7 +700,7 @@ namespace nkentseu {
 			auto Reglages = [&](int32 objet, const char *sauf, NkString &cmd, NkString &vu) {
 				for (uint32 k = 0; k < a.j.Size(objet); ++k) {
 					const NkString c = Ref(NkString(a.j.Key(objet, k)));
-					if (c.Empty() || Dans(sauf, c) || a.j.KindOf(a.j.Element(objet, k)) == converse::NkJsonDoc::NK_JsonKind_Null)
+					if (c.Empty() || Dans(sauf, c) || a.j.KindOf(a.j.Element(objet, k)) == converse::NkJsonDoc::NK_JsonDoc_Null)
 						continue;
 					const NkString v = a.Valeur(a.j.Element(objet, k));
 					Ajout(cmd, " ", c.CStr(), "=", Cite(v).CStr());
@@ -1014,7 +1014,7 @@ namespace nkentseu {
 				for (uint32 k = 0; k < a.j.Size(a.j.Root()) && cmd.Empty(); ++k) {
 					const int32 el = a.j.Element(a.j.Root(), k);
 					const NkString c = Ref(NkString(a.j.Key(a.j.Root(), k)));
-					if (Dans("nom|name|calque|layer|titre|genre|type|kind|copie_de", c) || a.j.KindOf(el) == converse::NkJsonDoc::NK_JsonKind_Null)
+					if (Dans("nom|name|calque|layer|titre|genre|type|kind|copie_de", c) || a.j.KindOf(el) == converse::NkJsonDoc::NK_JsonDoc_Null)
 						continue;
 					NkString v = a.Valeur(el);
 					if (a.j.IsObject(el)) { // « reglages » d'un filtre, « modes » par carte

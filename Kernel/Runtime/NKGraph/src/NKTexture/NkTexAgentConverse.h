@@ -97,7 +97,7 @@ namespace nkentseu {
 					return mNatifs;
 				}
 
-				converse::NkAIDiagnosis diagnostic = converse::NkAIDiagnosis::NK_AIDiagnosis_Ok; ///< pourquoi la derniere demande a echoue
+				converse::NkAIDiagnosis diagnostic = converse::NkAIDiagnosis::NK_AIDiagnosis_OK; ///< pourquoi la derniere demande a echoue
 				uint64 jetonsEntree = 0, jetonsSortie = 0;
 				float64 secondes = 0.0; ///< passees a attendre le modele
 

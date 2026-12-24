@@ -119,17 +119,17 @@ namespace nkentseu::converse {
 			/**
 			 * @brief Le genre d'un nœud : nul, booléen, nombre, texte, tableau ou objet.
 			 */
-			enum Kind : uint8 { NK_JsonKind_Null = 0, NK_JsonKind_Boolean, NK_JsonKind_Number, NK_JsonKind_String, NK_JsonKind_Array, NK_JsonKind_Object };
+			enum Kind : uint8 { NK_JsonDoc_Null = 0, NK_JsonDoc_Boolean, NK_JsonDoc_Number, NK_JsonDoc_String, NK_JsonDoc_Array, NK_JsonDoc_Object };
 			/**
 			 * @brief Un nœud du pool : son genre, sa valeur (booléen, texte ou lexème du nombre), ses clés et ses
 			 *        enfants.
 			 */
 			struct Node {
-					uint8 kind = NK_JsonKind_Null;
+					uint8 kind = NK_JsonDoc_Null;
 					bool b = false;
-					NkString text;			   ///< TEXTE : la chaine decodee ; NK_JsonKind_Number : le lexeme
-					NkVector<NkString> keys;   ///< OBJET : la cle de chaque enfant
-					NkVector<int32> children;   ///< OBJET / NK_JsonKind_Array : indices dans le pool
+					NkString text;			   ///< NK_JsonDoc_String : la chaine decodee ; NK_JsonDoc_Number : le lexeme
+					NkVector<NkString> keys;   ///< NK_JsonDoc_Object : la cle de chaque enfant
+					NkVector<int32> children;   ///< NK_JsonDoc_Object / NK_JsonDoc_Array : indices dans le pool
 			};
 
 			// ── LIRE ────────────────────────────────────────────────────────
@@ -189,10 +189,10 @@ namespace nkentseu::converse {
 			/**
 			 * @brief Le genre d'un nœud.
 			 * @param i l'indice du nœud.
-			 * @return son genre, ou NUL si l'indice n'est pas valide.
+			 * @return son genre, ou NK_JsonDoc_Null si l'indice n'est pas valide.
 			 */
 			uint8 KindOf(int32 i) const {
-				return IsValid(i) ? mPool[static_cast<usize>(i)].kind : static_cast<uint8>(NK_JsonKind_Null);
+				return IsValid(i) ? mPool[static_cast<usize>(i)].kind : static_cast<uint8>(NK_JsonDoc_Null);
 			}
 			/**
 			 * @brief Dit si un nœud est un objet.
@@ -200,7 +200,7 @@ namespace nkentseu::converse {
 			 * @return true pour un objet valide.
 			 */
 			bool IsObject(int32 i) const {
-				return KindOf(i) == NK_JsonKind_Object && IsValid(i);
+				return KindOf(i) == NK_JsonDoc_Object && IsValid(i);
 			}
 			/**
 			 * @brief Dit si un nœud est un tableau.
@@ -208,7 +208,7 @@ namespace nkentseu::converse {
 			 * @return true pour un tableau valide.
 			 */
 			bool IsArray(int32 i) const {
-				return KindOf(i) == NK_JsonKind_Array && IsValid(i);
+				return KindOf(i) == NK_JsonDoc_Array && IsValid(i);
 			}
 			/**
 			 * @brief Dit si un nœud est un texte.
@@ -216,7 +216,7 @@ namespace nkentseu::converse {
 			 * @return true pour un texte valide.
 			 */
 			bool IsString(int32 i) const {
-				return KindOf(i) == NK_JsonKind_String && IsValid(i);
+				return KindOf(i) == NK_JsonDoc_String && IsValid(i);
 			}
 			/**
 			 * @brief Accès direct à un nœud.
@@ -304,7 +304,7 @@ namespace nkentseu::converse {
 			 * @return le texte, ou defaut.
 			 */
 			NkString Text(int32 i, const char *fallback = "") const {
-				if (IsValid(i) && (KindOf(i) == NK_JsonKind_String || KindOf(i) == NK_JsonKind_Number))
+				if (IsValid(i) && (KindOf(i) == NK_JsonDoc_String || KindOf(i) == NK_JsonDoc_Number))
 					return mPool[static_cast<usize>(i)].text;
 				return NkString(fallback ? fallback : "");
 			}
@@ -325,9 +325,9 @@ namespace nkentseu::converse {
 			 * @return la valeur, ou defaut.
 			 */
 			double Number(int32 i, double fallback = 0.0) const {
-				if (IsValid(i) && KindOf(i) == NK_JsonKind_Number)
+				if (IsValid(i) && KindOf(i) == NK_JsonDoc_Number)
 					return std::atof(mPool[static_cast<usize>(i)].text.CStr());
-				if (IsValid(i) && KindOf(i) == NK_JsonKind_String) {
+				if (IsValid(i) && KindOf(i) == NK_JsonDoc_String) {
 					// Un modele local ecrit souvent « "x": "2.5" » : on l'accepte, c'est
 					// une valeur, pas une faute de forme qui vaille un refus.
 					const char *s = mPool[static_cast<usize>(i)].text.CStr();
@@ -346,9 +346,9 @@ namespace nkentseu::converse {
 			 * @return la valeur, ou defaut.
 			 */
 			bool Boolean(int32 i, bool fallback = false) const {
-				if (IsValid(i) && KindOf(i) == NK_JsonKind_Boolean)
+				if (IsValid(i) && KindOf(i) == NK_JsonDoc_Boolean)
 					return mPool[static_cast<usize>(i)].b;
-				if (IsValid(i) && KindOf(i) == NK_JsonKind_String) {
+				if (IsValid(i) && KindOf(i) == NK_JsonDoc_String) {
 					const NkString &s = mPool[static_cast<usize>(i)].text;
 					if (s == "true" || s == "vrai" || s == "oui")
 						return true;
@@ -371,19 +371,19 @@ namespace nkentseu::converse {
 				}
 				const Node &n = mPool[static_cast<usize>(i)];
 				switch (n.kind) {
-					case NK_JsonKind_Null:
+					case NK_JsonDoc_Null:
 						out.Append("null");
 						break;
-					case NK_JsonKind_Boolean:
+					case NK_JsonDoc_Boolean:
 						out.Append(n.b ? "true" : "false");
 						break;
-					case NK_JsonKind_Number:
+					case NK_JsonDoc_Number:
 						out.Append(n.text);
 						break;
-					case NK_JsonKind_String:
+					case NK_JsonDoc_String:
 						NkJsonString(n.text, out);
 						break;
-					case NK_JsonKind_Array:
+					case NK_JsonDoc_Array:
 						out.Append('[');
 						for (usize k = 0; k < n.children.Size(); ++k) {
 							if (k)
@@ -392,7 +392,7 @@ namespace nkentseu::converse {
 						}
 						out.Append(']');
 						break;
-					case NK_JsonKind_Object:
+					case NK_JsonDoc_Object:
 						out.Append('{');
 						for (usize k = 0; k < n.children.Size(); ++k) {
 							if (k)
@@ -424,14 +424,14 @@ namespace nkentseu::converse {
 			 * @return son indice.
 			 */
 			int32 NewObject() {
-				return New(NK_JsonKind_Object);
+				return New(NK_JsonDoc_Object);
 			}
 			/**
 			 * @brief Crée un tableau vide dans le pool (non rattaché).
 			 * @return son indice.
 			 */
 			int32 NewArray() {
-				return New(NK_JsonKind_Array);
+				return New(NK_JsonDoc_Array);
 			}
 			/**
 			 * @brief Crée un nœud texte dans le pool (non rattaché).
@@ -439,7 +439,7 @@ namespace nkentseu::converse {
 			 * @return son indice.
 			 */
 			int32 NewString(const char *t) {
-				const int32 i = New(NK_JsonKind_String);
+				const int32 i = New(NK_JsonDoc_String);
 				mPool[static_cast<usize>(i)].text = NkString(t ? t : "");
 				return i;
 			}
@@ -451,7 +451,7 @@ namespace nkentseu::converse {
 			int32 NewNumber(double v) {
 				char b[48];
 				std::snprintf(b, sizeof(b), "%.9g", v);
-				const int32 i = New(NK_JsonKind_Number);
+				const int32 i = New(NK_JsonDoc_Number);
 				mPool[static_cast<usize>(i)].text = NkString(b);
 				return i;
 			}
@@ -461,7 +461,7 @@ namespace nkentseu::converse {
 			 * @return son indice.
 			 */
 			int32 NewBoolean(bool v) {
-				const int32 i = New(NK_JsonKind_Boolean);
+				const int32 i = New(NK_JsonDoc_Boolean);
 				mPool[static_cast<usize>(i)].b = v;
 				return i;
 			}
@@ -502,7 +502,7 @@ namespace nkentseu::converse {
 			 */
 			int32 Copy(const NkJsonDoc &src, int32 i, uint32 depth = 0u) {
 				if (!src.IsValid(i) || depth > 128u)
-					return New(NK_JsonKind_Null);
+					return New(NK_JsonDoc_Null);
 				const Node n = src.mPool[static_cast<usize>(i)]; // copie : le pool peut grandir
 				const int32 d = New(n.kind);
 				mPool[static_cast<usize>(d)].b = n.b;
@@ -510,7 +510,7 @@ namespace nkentseu::converse {
 				for (usize k = 0; k < n.children.Size(); ++k) {
 					const int32 e = Copy(src, n.children[k], depth + 1u);
 					mPool[static_cast<usize>(d)].children.PushBack(e);
-					if (n.kind == NK_JsonKind_Object)
+					if (n.kind == NK_JsonDoc_Object)
 						mPool[static_cast<usize>(d)].keys.PushBack(n.keys[k]);
 				}
 				return d;
@@ -673,7 +673,7 @@ namespace nkentseu::converse {
 				const char c = mT[mI];
 				if (c == '{') {
 					++mI;
-					const int32 o = New(NK_JsonKind_Object);
+					const int32 o = New(NK_JsonDoc_Object);
 					SkipBlanks();
 					if (mI < mN && mT[mI] == '}') {
 						++mI;
@@ -714,7 +714,7 @@ namespace nkentseu::converse {
 				}
 				if (c == '[') {
 					++mI;
-					const int32 t = New(NK_JsonKind_Array);
+					const int32 t = New(NK_JsonDoc_Array);
 					SkipBlanks();
 					if (mI < mN && mT[mI] == ']') {
 						++mI;
@@ -739,7 +739,7 @@ namespace nkentseu::converse {
 					}
 				}
 				if (c == '"') {
-					const int32 s = New(NK_JsonKind_String);
+					const int32 s = New(NK_JsonDoc_String);
 					NkString v;
 					if (!String(v))
 						return -1;
@@ -747,14 +747,14 @@ namespace nkentseu::converse {
 					return s;
 				}
 				if (Word("true")) {
-					const int32 b = New(NK_JsonKind_Boolean);
+					const int32 b = New(NK_JsonDoc_Boolean);
 					mPool[static_cast<usize>(b)].b = true;
 					return b;
 				}
 				if (Word("false"))
-					return New(NK_JsonKind_Boolean);
+					return New(NK_JsonDoc_Boolean);
 				if (Word("null"))
-					return New(NK_JsonKind_Null);
+					return New(NK_JsonDoc_Null);
 				if (c == '-' || (c >= '0' && c <= '9')) {
 					const usize start = mI;
 					++mI;
@@ -765,7 +765,7 @@ namespace nkentseu::converse {
 						else
 							break;
 					}
-					const int32 n = New(NK_JsonKind_Number);
+					const int32 n = New(NK_JsonDoc_Number);
 					mPool[static_cast<usize>(n)].text = NkString(mT + start, static_cast<NkString::SizeType>(mI - start));
 					return n;
 				}

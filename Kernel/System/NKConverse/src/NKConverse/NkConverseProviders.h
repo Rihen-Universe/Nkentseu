@@ -1064,7 +1064,7 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkAIDiagnosis : nkentseu::uint8 {
-		NK_AIDiagnosis_Ok = 0,
+		NK_AIDiagnosis_OK = 0,
 		NK_AIDiagnosis_No_Server,	 ///< personne ne repond a l'adresse
 		NK_AIDiagnosis_No_Model,	 ///< le serveur repond, le modele n'y est pas
 		NK_AIDiagnosis_No_Key,		 ///< aucune cle pour un fournisseur qui en exige une
@@ -1083,7 +1083,7 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkAIDiagnosisName(NkAIDiagnosis d) {
 		switch (d) {
-			case NkAIDiagnosis::NK_AIDiagnosis_Ok: return "ok";
+			case NkAIDiagnosis::NK_AIDiagnosis_OK: return "ok";
 			case NkAIDiagnosis::NK_AIDiagnosis_No_Server: return "serveur absent";
 			case NkAIDiagnosis::NK_AIDiagnosis_No_Model: return "modele absent";
 			case NkAIDiagnosis::NK_AIDiagnosis_No_Key: return "cle absente";
@@ -1977,7 +1977,7 @@ namespace nkentseu::converse {
 	 * @param key la clé, si le fournisseur en demande une.
 	 * @param out vidé, puis reçoit les modèles.
 	 * @param pattern vidé, puis reçoit la phrase qui explique le diagnostic.
-	 * @return le diagnostic (NK_AIDiagnosis_Ok si la liste a été lue).
+	 * @return le diagnostic (NK_AIDiagnosis_OK si la liste a été lue).
 	 */
 	inline NkAIDiagnosis NkAIListModels(const NkProviderSettings &r, const NkString &key,
 									  nkentseu::NkVector<NkConverseModelInfo> &out, NkString &pattern) {
@@ -2001,7 +2001,7 @@ namespace nkentseu::converse {
 					pattern = m2.Empty() ? NkString("Aucun modèle installé : « ollama pull qwen2.5:7b » en installe un.") : m2;
 					return NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 				}
-				return NkAIDiagnosis::NK_AIDiagnosis_Ok;
+				return NkAIDiagnosis::NK_AIDiagnosis_OK;
 			}
 			case NkProviderKind::NK_ProviderKind_OpenAI:
 			case NkProviderKind::NK_ProviderKind_Anthropic: {
@@ -2039,12 +2039,12 @@ namespace nkentseu::converse {
 					pattern = NkString("Chargez un modèle dans le serveur : il n'en liste aucun.");
 					return NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 				}
-				return NkAIDiagnosis::NK_AIDiagnosis_Ok;
+				return NkAIDiagnosis::NK_AIDiagnosis_OK;
 			}
 			case NkProviderKind::NK_ProviderKind_Claude_Cli: {
 				if (!NkConverseClaudeModels(out, pattern))
 					return NkAIDiagnosis::NK_AIDiagnosis_No_Transport;
-				return NkAIDiagnosis::NK_AIDiagnosis_Ok;
+				return NkAIDiagnosis::NK_AIDiagnosis_OK;
 			}
 			case NkProviderKind::NK_ProviderKind_Process: {
 				// Un modele local se DESIGNE (chemin .gguf ou nom Ollama) : on ne
@@ -2055,7 +2055,7 @@ namespace nkentseu::converse {
 					out.PushBack(m);
 				}
 				pattern = NkString("Saisissez le modèle : le chemin d'un .gguf, ou un nom Ollama installé.");
-				return out.Empty() ? NkAIDiagnosis::NK_AIDiagnosis_No_Model : NkAIDiagnosis::NK_AIDiagnosis_Ok;
+				return out.Empty() ? NkAIDiagnosis::NK_AIDiagnosis_No_Model : NkAIDiagnosis::NK_AIDiagnosis_OK;
 			}
 			default: break;
 		}
@@ -2073,7 +2073,7 @@ namespace nkentseu::converse {
 	 * @param key la clé, si le fournisseur en demande une.
 	 * @param message reçoit la phrase à afficher.
 	 * @param models s'il n'est pas nul, reçoit les modèles listés.
-	 * @return le diagnostic (NK_AIDiagnosis_Ok si la connexion est bonne).
+	 * @return le diagnostic (NK_AIDiagnosis_OK si la connexion est bonne).
 	 */
 	inline NkAIDiagnosis NkAITestConnection(const NkProviderSettings &r, const NkString &key, NkString &message,
 										nkentseu::NkVector<NkConverseModelInfo> *models = nullptr) {
@@ -2088,7 +2088,7 @@ namespace nkentseu::converse {
 		const NkAIDiagnosis d = NkAIListModels(r, key, list, message);
 		if (models)
 			*models = list;
-		if (d != NkAIDiagnosis::NK_AIDiagnosis_Ok)
+		if (d != NkAIDiagnosis::NK_AIDiagnosis_OK)
 			return d;
 		if (!r.model.Empty() && r.kind != NkProviderKind::NK_ProviderKind_Process) {
 			bool found = false;
@@ -2120,7 +2120,7 @@ namespace nkentseu::converse {
 			message.Append(" » prêt");
 		}
 		message.Append(r.Remote() ? " -- l'invite QUITTE ce PC." : " -- rien ne quitte ce PC.");
-		return NkAIDiagnosis::NK_AIDiagnosis_Ok;
+		return NkAIDiagnosis::NK_AIDiagnosis_OK;
 	}
 
 	/**
@@ -2240,7 +2240,7 @@ namespace nkentseu::converse {
 			if (onText != nullptr)
 				onText(out.text);
 			resp.ok = true;
-			resp.diag = NkAIDiagnosis::NK_AIDiagnosis_Ok;
+			resp.diag = NkAIDiagnosis::NK_AIDiagnosis_OK;
 			return true;
 		}
 		if (r.kind == NkProviderKind::NK_ProviderKind_Anthropic && key.Empty()) {
@@ -2324,7 +2324,7 @@ namespace nkentseu::converse {
 		}
 		(void)seenStatus;
 		resp.ok = true;
-		resp.diag = NkAIDiagnosis::NK_AIDiagnosis_Ok;
+		resp.diag = NkAIDiagnosis::NK_AIDiagnosis_OK;
 		return true;
 	}
 

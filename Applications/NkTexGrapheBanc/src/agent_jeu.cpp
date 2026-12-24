@@ -142,7 +142,7 @@ int BancAgentModele(int argc, char **argv) {
 	}
 	NkVector<converse::NkConverseModelInfo> modeles;
 	NkString motif;
-	if (converse::NkAIListModels(reg, NkString(), modeles, motif) != converse::NkAIDiagnosis::NK_AIDiagnosis_Ok) {
+	if (converse::NkAIListModels(reg, NkString(), modeles, motif) != converse::NkAIDiagnosis::NK_AIDiagnosis_OK) {
 		Dire(NkString("Ollama ne répond pas : ") + motif);
 		return 3;
 	}

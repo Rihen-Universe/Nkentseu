@@ -131,7 +131,7 @@ TEST_CASE(NKConverseService, OllamaAndFileProtocol) {
 	// La liste, comme celle d'Ollama.
 	NkVector<NkConverseModelInfo> list;
 	NkString pattern;
-	ASSERT_TRUE(NkAIListModels(ToService(svc.Address(), "petit:essai"), NkString(), list, pattern) == NkAIDiagnosis::NK_AIDiagnosis_Ok);
+	ASSERT_TRUE(NkAIListModels(ToService(svc.Address(), "petit:essai"), NkString(), list, pattern) == NkAIDiagnosis::NK_AIDiagnosis_OK);
 	bool seen = false;
 	for (usize i = 0; i < list.Size(); ++i)
 		seen = seen || Equals(list[i].name, "petit:essai");

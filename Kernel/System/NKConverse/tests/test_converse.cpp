@@ -164,7 +164,7 @@ TEST_CASE(NKConverse, ProcessBackend) {
 #if defined(_WIN32)
 	d.commandTemplate = NkString("cmd /c copy /Y {invite} {sortie}");
 #else
-	d.gabarit = NkString("cp {invite} {sortie}");
+	d.commandTemplate = NkString("cp {invite} {sortie}");
 #endif
 	ASSERT_TRUE(d.IsAvailable());
 	NkConverseReply resp;
@@ -181,7 +181,7 @@ TEST_CASE(NKConverse, ProcessBackend) {
 #if defined(_WIN32)
 	d.commandTemplate = NkString("cmd /c exit 3");
 #else
-	d.gabarit = NkString("exit 3");
+	d.commandTemplate = NkString("exit 3");
 #endif
 	NkConverseReply failure;
 	ASSERT_FALSE(d.Complete(r, failure));
