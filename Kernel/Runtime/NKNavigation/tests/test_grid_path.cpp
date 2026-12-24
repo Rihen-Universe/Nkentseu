@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_grid_path.cpp — banc de NkGridPath (parcours en largeur + ligne de vue).
+// test_grid_path.cpp : banc de NkGridPath (parcours en largeur + ligne de vue).
 //
 // PRE-ENREGISTREMENT (grille 10 x 10, mur vertical x = 5 de y = 0 a 8, passage en y = 9) :
 //   (g1) de (0,0) a (9,0) sans lissage : 28 cases (27 pas = 14 + 13), chaque pas d'une

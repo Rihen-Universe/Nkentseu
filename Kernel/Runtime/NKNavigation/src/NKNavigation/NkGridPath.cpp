@@ -1,9 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// NkGridPath.cpp : le plus court chemin sur une grille (BFS), puis le lissage par ligne de vue.
+// Une case (x, y) est rangée à l'indice y * largeur + x ; 1 veut dire bloquée, 0 libre.
 #include "NKNavigation/NkGridPath.h"
 
 namespace nkentseu {
 	namespace nav {
 
+		// Une grille neuve : toutes les cases libres ; une taille négative compte pour 0.
 		void NkGridPath::Init(int32 width, int32 height) {
 			mW = width > 0 ? width : 0;
 			mH = height > 0 ? height : 0;
@@ -13,6 +16,7 @@ namespace nkentseu {
 			}
 		}
 
+		// Bloque ou libère une case ; une case hors de la grille est ignorée.
 		void NkGridPath::SetBlocked(int32 x, int32 y, bool blocked) {
 			if (x < 0 || y < 0 || x >= mW || y >= mH) {
 				return;
@@ -20,6 +24,7 @@ namespace nkentseu {
 			mBlocked[static_cast<usize>(y) * static_cast<usize>(mW) + static_cast<usize>(x)] = blocked ? 1 : 0;
 		}
 
+		// Hors de la grille compte comme bloqué : le parcours n'en sort jamais.
 		bool NkGridPath::IsBlocked(int32 x, int32 y) const noexcept {
 			if (x < 0 || y < 0 || x >= mW || y >= mH) {
 				return true;
@@ -27,6 +32,7 @@ namespace nkentseu {
 			return mBlocked[static_cast<usize>(y) * static_cast<usize>(mW) + static_cast<usize>(x)] != 0;
 		}
 
+		// Ligne de vue : on marche de case en case de (ax, ay) vers (bx, by) ; la première case bloquée l'arrête.
 		bool NkGridPath::LineOfSight(int32 ax, int32 ay, int32 bx, int32 by) const noexcept {
 			// Bresenham : e = dx - dy est l'erreur entre la droite idéale et la case courante ;
 			// 2e >= -dy autorise un pas en x, 2e <= dx un pas en y.
@@ -63,11 +69,15 @@ namespace nkentseu {
 			}
 		}
 
+		// Plus court chemin : 1. parcours en largeur du départ jusqu'au but ; 2. remontée des parents ;
+		// 3. lissage par ligne de vue si on le demande.
 		bool NkGridPath::FindPath(int32 startX, int32 startY, int32 goalX, int32 goalY, NkVector<NkGridCell> &outPath, bool smooth) const {
 			outPath.Clear();
 			if (IsBlocked(startX, startY) || IsBlocked(goalX, goalY)) {
 				return false;
 			}
+
+			// 1. Parcours en largeur : les cases sont visitées par distance croissante au départ.
 			const usize n = static_cast<usize>(mW) * static_cast<usize>(mH);
 			// parent[i] = case d'où l'on est arrivé (-1 : non visitée, -2 : le départ)
 			NkVector<int32> parent;
@@ -110,7 +120,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Remontée du but vers le départ, puis inversion.
+			// 2. Remontée du but vers le départ, puis inversion.
 			NkVector<NkGridCell> rawPath;
 			for (int32 i = goal; i != -2; i = parent[static_cast<usize>(i)]) {
 				NkGridCell c;
@@ -128,7 +138,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			// Lissage : on garde le point visible le plus lointain depuis l'ancrage.
+			// 3. Lissage : on garde le point visible le plus lointain depuis l'ancrage.
 			usize anchor = 0;
 			outPath.PushBack(rawPath[0]);
 			while (anchor + 1 < rawPath.Size()) {
