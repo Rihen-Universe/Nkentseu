@@ -1,12 +1,15 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiFont.h
-// @Brief   Police NKGui — wrapper mince sur NKFont (atlas + glyphes). Phase 3.
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Charge une police (embarquée ou fichier), construit l'atlas, expose la face
-// NKFont + l'atlas alpha8 à uploader par le backend (texId stable).
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiFont.h
+ * @brief La police de NKGui : une enveloppe mince sur NKFont (atlas, glyphes, mesures).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

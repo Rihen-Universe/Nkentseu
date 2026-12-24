@@ -1,10 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiWidgets.h
-// @Brief   Widgets immédiats NKGui (Phase 2 : amorce — Button, Panel). Les
-//          labels texte (NKFont) et le reste des widgets arrivent en Phase 3.
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiWidgets.h
+ * @brief Les widgets immédiats : boutons, cases, champs, curseurs, conteneurs, fenêtres, docks, tables, menus,
+ * popups.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiContext.h"
@@ -33,18 +39,6 @@ namespace nkentseu {
 		// animee : le minimum qui debloque le reparentage d'arbre et le
 		// glisser d'assets.
 		//
-		//   // source — juste APRES le widget source :
-		//   if (BeginDragSource(ctx)) {
-		//       SetDragPayload(ctx, "entity", &id, sizeof(id), node->name);
-		//       EndDragSource(ctx);
-		//   }
-		//   // cible — juste APRES le widget cible :
-		//   if (BeginDropTarget(ctx)) {
-		//       if (const void *p = AcceptDragPayload(ctx, "entity"))
-		//           Reparent(*(const NkEntityId *)p, myId);
-		//       EndDropTarget(ctx);
-		//   }
-		//
 		// True tant qu'un glisser DEPUIS le dernier widget soumis est en cours
 		// (demarre apres ~4 px de mouvement souris maintenue sur ce widget).
 		/**
@@ -52,6 +46,7 @@ namespace nkentseu {
 		 * @param ctx Le contexte NKGui.
 		 * @return Vrai tant qu'un glisser parti de ce widget est en cours ; le glisser démarre quand la souris,
 		 *         appuyée sur le widget (`activeId`), s'est éloignée de plus de 4 px.
+		 * @note Exemples non compilés : Docs/exemples/Runtime/NKGui/a_compiler/NkGuiWidgets.md (glisser-déposer).
 		 */
 		NKENTSEU_NKGUI_API bool BeginDragSource(NkGuiContext &ctx) noexcept;
 		// Charge TYPEE, copiee (taille max NkGuiContext::DragPayloadMax octets).
@@ -1436,18 +1431,8 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void EndListBox(NkGuiContext &ctx) noexcept;
 
 		// ── Table (colonnes redimensionnables, zébrures, en-tête) ─────────────
-		// Idiome ImGui amélioré « à notre sauce » :
-		//   if (BeginTable(ctx,"t",3, Borders|RowBg|Resizable)) {
-		//       TableSetupColumn(ctx,"Nom",   0);     // 0 = colonne étirable
-		//       TableSetupColumn(ctx,"Type", 90);     // largeur fixe px
-		//       TableSetupColumn(ctx,"Taille",70);
-		//       TableHeadersRow(ctx);
-		//       for (…) { TableNextRow(ctx);
-		//                 TableNextColumn(ctx); Text(ctx,nom);
-		//                 TableNextColumn(ctx); Text(ctx,type);
-		//                 TableNextColumn(ctx); Text(ctx,taille); }
-		//       EndTable(ctx);
-		//   }
+		// Idiome ImGui amélioré « à notre sauce » (l'exemple d'emploi est dans
+		// Docs/exemples/Runtime/NKGui/a_compiler/NkGuiWidgets.md).
 		// AMÉLIORATIONS vs ImGui : colonnes redimensionnables PAR DÉFAUT (glisser les
 		// séparateurs d'en-tête, largeurs persistées par id) ; la table vit dans le
 		// LAYOUT courant (donc scrolle naturellement si placée dans un panneau/child).
@@ -1460,6 +1445,7 @@ namespace nkentseu {
 		 * @param columns Le nombre de colonnes, ramené à `NkGuiTableMaxCols` au plus.
 		 * @param flags Les drapeaux de table (bords, zébrures, redimensionnable, triable).
 		 * @return Vrai si la table est ouverte (fermer par `EndTable`) ; faux si `columns` < 1.
+		 * @note Exemples non compilés : Docs/exemples/Runtime/NKGui/a_compiler/NkGuiWidgets.md (table).
 		 * @note Le commentaire au-dessus dit « Tri = à venir » : le tri existe (`TableGetSortColumn`).
 		 */
 		NKENTSEU_NKGUI_API bool BeginTable(NkGuiContext &ctx, const char *idStr, int32 columns,

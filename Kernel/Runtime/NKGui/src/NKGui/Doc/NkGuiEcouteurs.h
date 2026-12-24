@@ -1,84 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiEcouteurs.h
-// @Brief   La table des ECOUTEURS : un widget qui recoit un evenement l'expose au
-//          C++, route PAR IDENTIFIANT, avec une charge NOMMEE.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  D'OU CA VIENT
-// =============================================================================
-//  Rodolf, 27/09, sur la toile infinie : « ce panneau doit recevoir les
-//  evenements clavier et souris [...] et s'il les recoit le code C++ doit les
-//  ecouter et quand il ecoute il traite en consequence. » Puis, generalisant :
-//  « donc chaque widget panel et autre expose ses evenements lorsqu'il les
-//  recoit [...] vu qu'on pourrait avoir plusieurs viewports dans une application
-//  ca sera plus facile ainsi. »
-//
-//  C'est plus juste que ce que je proposais. Ma version donnait au format un
-//  crochet de PICKING -- « ou ai-je clique, quel noeud est-ce ? ». Inutile :
-//  l'application connait DEJA sa geometrie, elle n'a besoin que des evenements.
-//  Et le routage par identifiant fait que trois viewports dans une fenetre sont
-//  trois identifiants, sans rien de particulier a prevoir.
-//
-// =============================================================================
-//  🔴 CE FICHIER N'INVENTE AUCUN VOCABULAIRE, ET C'EST LE POINT
-// =============================================================================
-//  `NkGuiEvenements.h` (26/09) porte DEJA l'enumeration `NkGuiEvenement` : les
-//  douze noms qu'un document peut ecrire dans `behavior "x" { on = Click }`. Et
-//  il dit lui-meme lesquels ont une source :
-//
-//      NkGuiEvenementADesSources()  ->  Click, Changed, Hover.  Trois sur douze.
-//
-//  Les neuf autres -- DoubleClick, ContextMenu, Focus, Blur, KeyDown, Wheel,
-//  Submit, DragStart, Drop -- y sont « reconnus, sans source » : le document peut
-//  les nommer, ils sont comptes, ils ne se declenchent jamais.
-//
-//  Ce fichier n'est donc PAS un second systeme d'evenements : c'est **la source
-//  qui manque a ces neuf-la**, et la porte par laquelle le C++ les recoit. J'ai
-//  failli ecrire une enumeration `NkGuiEvtType` en parallele -- deux vocabulaires
-//  pour le meme concept, exactement « une porte, pas neuf ». La lecture du
-//  fichier voisin l'a evite.
-//
-//  📌 CONSEQUENCE A TENIR : chaque fois qu'une source s'ajoute ici,
-//     `NkGuiEvenementADesSources()` doit l'admettre. C'est le garde-fou
-//     « declarer n'est pas livrer » de ce couple de fichiers ; le laisser mentir
-//     ferait croire livre ce qui n'est que reconnu.
-//
-// =============================================================================
-//  POURQUOI PAS LA TABLE DE RAPPELS (`NkGuiRappels`)
-// =============================================================================
-//  Elle existe, elle marche, elle a la bonne forme. Trois raisons de ne pas s'en
-//  servir, et la troisieme decide.
-//
-//   1. LE SENS DE CIRCULATION EST INVERSE. Un `Callback` part du DOCUMENT vers
-//      l'application. Un evenement arrive de l'ENTREE et doit trouver le widget
-//      sous le pointeur, ou celui qui a le focus.
-//
-//   2. LA CHARGE EST STRUCTUREE, PAS VARIADIQUE. `NkGuiAppelCallback` porte
-//      `NkGuiValeur args[4]`. Un evenement porte une position en deux reperes,
-//      trois boutons, trois modificateurs, une touche, deux molettes.
-//
-//   3. 🔴 ET C'EST CE QUI TRANCHE : une application qui lirait la coordonnee Y
-//      dans `args[2]` serait « un indice n'est pas un nom ». Le jour ou un champ
-//      s'ajoute au milieu, tous les consommateurs deviennent faux SANS QUE RIEN
-//      NE CRIE -- la faute de position payee cinq fois le 20/09, et encore le
-//      31/08 sur `NkEditorRailItem`. Une structure nommee ne se decale pas.
-//
-//  La FORME, elle, est copiee de `NkGuiRappels` (origine : 27/09) : table
-//  `nom -> fonction`, plafond, et les compteurs branches/remplaces/refuses/
-//  servis/sansDestinataire. « Trois tables posees par l'hote : une quatrieme qui
-//  s'y ajoute ne demande rien de nouveau a apprendre. »
-//
-// =============================================================================
-//  ⚠️ `NkGuiEvtDetail` EST EN AJOUT SEUL
-// =============================================================================
-//  Comme `NkEditorRailItem`, et pour la raison qui y est ecrite noir sur blanc :
-//  elle finira initialisee par position quelque part. Un champ glisse AU MILIEU
-//  decale tout ce qui suit, sans erreur de compilation quand les types
-//  s'accordent. On ajoute a la fin, toujours.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiEcouteurs.h
+ * @brief La table des écouteurs : un widget qui reçoit un événement l'expose au document.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-evenements.md
+ * @ingroup NKGui
+ */
 
 #ifndef __NKENTSEU_NKGUI_DOC_NKGUIECOUTEURS_H__
 #define __NKENTSEU_NKGUI_DOC_NKGUIECOUTEURS_H__

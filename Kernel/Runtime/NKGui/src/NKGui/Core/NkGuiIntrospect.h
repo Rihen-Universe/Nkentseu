@@ -1,60 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiIntrospect.h
-// @Brief   Introspection NKGui — demander ce qu'il y a a l'ecran.
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// LIRE. Pas modifier, pas agir : ces deux chantiers viennent apres, et rien ici
-// ne prepare leur venue. Le critere d'acceptation complet, ecrit AVANT ce
-// fichier, est dans Kernel/Runtime/NKGui/INTROSPECTION.md.
-//
-// POURQUOI CET INSTRUMENT EXISTE — trois pertes mesurees la meme semaine, sans
-// aucune IA en jeu : trois etapes livrees sans que personne ne voie la fenetre,
-// un menu contextuel cable et invisible un tour entier, un sous-menu jamais
-// photographie ouvert. Le premier client est le BANC, pas un modele.
-//
-// ⚠️ POURQUOI UN ENREGISTREMENT ET PAS UNE REQUETE. Mesure du 2026-08-28 :
-//    NkGuiContext::BeginFrame remet a zero hotId, idDepth, curPopupLevel,
-//    winCount, containerDepth, overlayDepth et les deux listes de dessin.
-//    **Aucun arbre de controles n'est retenu.** Le contexte garde de l'etat
-//    INDEXE PAR ID (openNodes, tabBarSel, scrollVals, windowMeta, popupStack…)
-//    mais ce sont des valeurs par cle, pas une hierarchie : on ne peut pas les
-//    parcourir pour reconstituer un ecran, et elles ne disent rien d'un
-//    controle sans etat persistant — un bouton, un libelle, une entree de menu.
-//    Donc chaque widget DEPOSE sa note en se soumettant, et le releve se lit
-//    apres EndFrame.
-//
-// ⚠️ CE QUI SEPARE CET INSTRUMENT DE `UiRects` (NKUIDesign), QU'IL REMPLACE.
-//    UiRects publiait `identifiant = x y w h` — des rectangles SEULS — avec
-//    trois defauts qui expliquent a eux seuls pourquoi le sous-menu des
-//    backends n'a jamais ete releve :
-//      1. l'inscription etait MANUELLE a chaque site d'appel : un controle que
-//         personne n'avait pense a instrumenter etait absent du releve, comme
-//         s'il n'existait pas. Ici, c'est le WIDGET qui note, une fois pour
-//         toutes ses appelants.
-//      2. ce qui n'etait pas visible n'etait PAS PUBLIE (garde
-//         `layout.region.w < 4`). La garde avait une bonne raison — une cible
-//         inatteignable ne doit pas passer pour prete — mais elle rendait
-//         structurellement impossible « un controle cable mais invisible doit
-//         se voir ». Ici, un rectangle degenere ou hors-vue est releve **et
-//         MARQUE** (NK_GUI_ETAT_VIDE / NK_GUI_ETAT_HORS_VUE). Absent et
-//         invisible cessent de se confondre.
-//      3. ca vivait dans UNE application. Ici c'est le socle : NKEditorKit et
-//         toutes les applications en heritent sans une ligne.
-//
-// ⚠️ SILENCIEUX PAR DEFAUT. Sans activation, aucun fichier, aucun journal,
-//    aucune allocation par trame : un instrument qui parle tout le temps finit
-//    desactive. Deux voies d'activation, aucune par defaut :
-//      - NkGuiIntrospectActiver(ctx, true) depuis le code ;
-//      - la variable d'environnement NK_GUI_INTROSPECT=1, lue une seule fois a
-//        NkGuiContext::Init.
-//
-// ⚠️ AUCUNE FONCTION D'INJECTION D'ENTREE N'EST AJOUTEE ICI, et c'est un
-//    choix. Un banc qui pilote la souris ecrit dans `ctx.input` — le meme
-//    champ public que toute application remplit depuis ses evenements OS. La
-//    frontiere lire/agir tient ; le chantier « agir » partira d'une page
-//    blanche plutot que d'une demi-abstraction posee par avance.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiIntrospect.h
+ * @brief L'introspection : demander ce qui est à l'écran (chaque widget noté avec sa nature, son rectangle et son
+ * état).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-introspection.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

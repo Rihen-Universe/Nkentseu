@@ -1,10 +1,16 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    NkGuiInput.h
-// @Brief   État d'entrée NKGui par frame (alimenté par le backend NKEvent).
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiInput.h
+ * @brief L'état des entrées d'une image (souris, clavier, texte, molette), rempli par le dorsal d'événements.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

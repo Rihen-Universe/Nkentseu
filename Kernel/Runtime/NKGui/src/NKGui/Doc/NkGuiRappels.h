@@ -1,86 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiRappels.h
-// @Brief   La table `nom -> appelable` par-dessus le point d'entrée des `Callback`.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  LA DEMANDE
-// =============================================================================
-//  Rodolf, le 27/09/2026 : « est-ce que le système pour brancher une fonction ou
-//  méthode ou lambda sur les événements callback et autres de `.nkgui` est déjà
-//  en place ? »
-//
-//  La réponse mesurée était : le FIL existe, le BRANCHEMENT non.
-//
-//    using NkGuiCallbackFn = void (*)(const NkGuiAppelCallback &, void *);
-//
-//  C'est un pointeur de fonction C nu, et il n'y en a **qu'un** pour tout le
-//  document. Trois conséquences, toutes vérifiables :
-//
-//    1. pas de table par nom : l'application reçoit TOUS les appels et écrit
-//       elle-même la chaîne de `if (appel.nom == "sauver")` ;
-//    2. une lambda CAPTURANTE ne s'y branche pas — il n'existe aucune conversion
-//       vers un pointeur de fonction ;
-//    3. une MÉTHODE non plus : il faut passer `this` dans le `void *` et écrire
-//       un trampoline statique, à la main, dans chaque application.
-//
-//  ⚠️ ET LA PREUVE DU BESOIN EST DANS LE BANC LUI-MÊME. `NKGuiInteractTest`
-//     écrit SIX fois de suite les deux mêmes lignes :
-//
-//         s.exe.eval.rappel     = &SurCallback;   // le trampoline
-//         s.exe.eval.rappelUser = &rec;           // le `this` déguisé
-//
-//     Six copies d'un même geste, c'est six occasions de le faire différemment.
-//
-// =============================================================================
-//  CE QUI N'EST PAS RÉÉCRIT, ET C'EST LE POINT
-// =============================================================================
-//  ⚠️ CETTE TABLE NE REMPLACE PAS `NkGuiCallbackFn`, ELLE LE CONSOMME. Elle EST
-//     un `NkGuiCallbackFn` (`Pont`) qui prend la table dans son `void *`. Le
-//     mécanisme du dessous reste le seul mécanisme : il n'y a pas deux chemins
-//     par lesquels un `Callback` peut atteindre l'application, donc pas deux
-//     vérités à tenir d'accord. Une application qui préfère le pointeur nu
-//     continue de marcher sans rien changer.
-//
-//  ⚠️ ET L'APPELABLE N'EST PAS ÉCRIT ICI. `NkFunction<R(Args...)>`
-//     (NKContainers/Functional) existe depuis le 10/06/2025, sans STL, et il
-//     prend déjà les quatre formes que Rodolf nomme : fonction libre, lambda
-//     capturante, méthode non-const, méthode const. En écrire un second aurait
-//     été le deuxième délégué du dépôt, et le jour où ils divergent personne ne
-//     sait lequel est le bon.
-//
-// =============================================================================
-//  UNE SEULE PORTE, ET PAS DE COMMODITÉ SANS ARGUMENT
-// =============================================================================
-//  La tentation était d'offrir aussi `Brancher(nom, NkFunction<void()>)` pour
-//  les rappels qui ignorent leurs arguments — c'est-à-dire la majorité.
-//
-//  🔴 DEUX SURCHARGES SUR UN MÊME NOM AURAIENT ÉTÉ UNE AMBIGUÏTÉ, PAS UN
-//     CONFORT. Une lambda ne se convertit que vers UNE des deux signatures, et
-//     le compilateur doit essayer les deux pour le savoir : le message d'erreur
-//     du jour où ça ne marche pas parle de résolution de surcharge, pas du
-//     rappel qu'on voulait brancher. Le paramètre s'ignore en trois caractères
-//     (`[&](const NkGuiAppelCallback &) { … }`) ; l'ambiguïté, non.
-//
-// =============================================================================
-//  LE SILENCE EST COMPTÉ
-// =============================================================================
-//  ⚠️ UN `Callback "sauver"` SANS DESTINATAIRE NE DOIT PAS DISPARAÎTRE. Ce dépôt
-//     a passé la journée du 27/09 à débusquer SEPT abandons silencieux du même
-//     genre (l'infobulle, la couleur illisible, `visible`, les enfants d'une
-//     instance, `Checkbox.value`, huit rôles du schéma, `size` en flux). Un nom
-//     qu'on n'a pas su servir est donc COMPTÉ (`sansDestinataire`) et le dernier
-//     est NOMMÉ (`dernierSansDestinataire`) : sans le nom, le compteur dit qu'il
-//     manque quelque chose sans dire quoi, et on le cherche à la main.
-//
-//  ⚠️ ET « AJOUTÉ » N'EST PAS « REMPLACÉ ». Brancher deux fois le même nom est
-//     légitime (un panneau qui reprend la main), mais un total qui confond les
-//     deux ne voit pas un remplacement — leçon payée deux fois en deux jours par
-//     deux compteurs saturés (`contenu` à 53 239, `ComptePixelsPeints` à 2 063).
-//     D'où deux chiffres : `branches` et `remplaces`.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiRappels.h
+ * @brief La table des rappels : un nom donne un appelable, par-dessus le point d'entrée des `Callback`.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rappels.md
+ * @ingroup NKGui
+ */
 
 #ifndef NK_GUI_DOC_NKGUIRAPPELS_H
 #define NK_GUI_DOC_NKGUIRAPPELS_H

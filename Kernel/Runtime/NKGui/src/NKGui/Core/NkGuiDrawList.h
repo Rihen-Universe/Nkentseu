@@ -1,14 +1,16 @@
 #pragma once
+// -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
 // @File    NkGuiDrawList.h
-// @Brief   Liste de commandes de dessin NKGui — sortie indépendante du backend.
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Géométrie (sommets + indices) + commandes (clip + texture). Un backend
-// (NKCanvas 2D / NKRHI 3D) consomme ce flux. Mémoire via NKMemory (NkVector).
-// Réécriture PROPRE (s'inspire du modèle prouvé NkUIDrawList, noms neufs).
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiDrawList.h
+ * @brief La liste de commandes de dessin (sommets, indices, découpes), indépendante du dorsal graphique.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

@@ -1,10 +1,14 @@
-// -----------------------------------------------------------------------------
 // @File    NkGuiDispositions.inl
-// @Brief   P10 — la lecture de la section `layout`.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
 #pragma once
+
+/**
+ * @file NkGuiDispositions.inl
+ * @brief La lecture de la section `layout`.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
+ * @ingroup NKGui
+ */
 
 namespace nkentseu {
 	namespace nkgui {

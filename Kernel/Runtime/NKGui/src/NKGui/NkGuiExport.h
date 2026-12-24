@@ -1,5 +1,12 @@
-// NKGui/NkGuiExport.h — Alias vers NkGuiApi.h (export/import NKGui)
 #pragma once
+
+/**
+ * @file NkGuiExport.h
+ * @brief Un alias de NkGuiApi.h (export et import de NKGui).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
+
 #include "NKGui/NkGuiApi.h"
 
 // =============================================================================

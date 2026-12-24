@@ -1,59 +1,17 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiJetons.h
-// @Brief   P1 — LES JETONS DE COULEUR `@nom`, et le thème qui les résout.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  LA DEMANDE, ET ELLE VIENT DE DEUX ENDROITS À LA FOIS
-// =============================================================================
-//  Rodolf, le 27/09/2026 : « on peut définir pour chaque application créée un
-//  SYSTÈME DE THÈME, donc l'utilisateur décide lui-même de définir le thème de
-//  son application ».
-//
-//  Et les deux spécifications d'interface le demandent, dans les mêmes termes :
-//  « toutes les couleurs viennent de jetons de thème ; aucune couleur en dur
-//  hors des jetons d'information » (NkAnimaEditor, doc 09 §0.3), et P1 figure en
-//  tête des rôles « consommés, donc prioritaires pour le monteur » (NKUIDesign,
-//  doc 21 §1).
-//
-// =============================================================================
-//  POURQUOI LA RÉSOLUTION N'EST PAS UNE PASSE SUR L'ARCHIVE
-// =============================================================================
-//  Les deux autres passes d'avant-montage — les `include` et les `component` —
-//  RÉÉCRIVENT l'archive : le contenu inclus prend la place de la ligne, le
-//  patron prend la place de l'instance. La tentation était d'en écrire une
-//  troisième qui remplace `@info.ecrit` par `#F79A28`.
-//
-//  🔴 ELLE AURAIT DÉTRUIT CE QU'ELLE SERT. Un document réécrit après cette passe
-//     porterait la COULEUR et non le JETON : le fichier perdrait son thème à la
-//     première sauvegarde, et l'éditeur qui l'ouvre ne verrait plus qu'un hexa.
-//     Le jeton n'est pas une abréviation à développer, c'est **la valeur que le
-//     document déclare** ; c'est le THÈME qui est l'information de second ordre.
-//
-//  ⚠️ ET UN THÈME SE CHANGE PENDANT QUE L'APPLICATION TOURNE. Une passe
-//     d'avant-montage obligerait à relire le document à chaque changement de
-//     thème. Ici, reposer la table suffit : l'image suivante peint le nouveau
-//     thème. C'est exactement ce que « l'utilisateur décide du thème de son
-//     application » demande.
-//
-//  La résolution vit donc **dans la lecture de la couleur**, et dans une seule.
-//
-// =============================================================================
-//  ET IL N'Y AVAIT PAS UNE PORTE, IL Y EN AVAIT DEUX
-// =============================================================================
-//  🔴 MESURE DU 27/09, avant d'écrire une ligne : `NkGuiCouleur` (monteur,
-//     3 appelants) et `NkGuiCouleurDepuisLexeme` (exécution, 3 appelants) sont
-//     **deux implémentations indépendantes de la même syntaxe** — l'une passe
-//     par `NkColorF::FromHex`, l'autre par `NkParseHex` et décale les octets à
-//     la main. Elles s'accordent aujourd'hui ; rien ne les y oblige.
-//
-//     Y ajouter `@nom` DEUX FOIS aurait doublé la divergence au lieu de la
-//     réduire. La seconde porte est donc devenue un renvoi vers la première.
-//     *Deux analyseurs du même texte finissent par ne plus être d'accord sur ce
-//     qu'il dit.*
-// =============================================================================
+// -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiJetons.h
+ * @brief Les jetons de couleur `@nom`, et le thème qui les résout.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
+ * @ingroup NKGui
+ */
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"

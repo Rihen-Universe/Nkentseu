@@ -3,10 +3,16 @@
 // @File    NkGuiContext.h
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Brief   Contexte NKGui — état par instance (IDs, thème, input, draw list,
-//          machine à états d'interaction). Phase 2.
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiContext.h
+ * @brief Le contexte NKGui : l'état d'une instance (identifiants, thème, entrées, listes de dessin, disposition,
+ * fenêtres, popups, docks).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

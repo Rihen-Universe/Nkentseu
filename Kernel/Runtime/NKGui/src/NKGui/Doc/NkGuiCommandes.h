@@ -1,76 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiCommandes.h
-// @Brief   LE DOCUMENT EST LA SOURCE DU LIBELLÉ ET DU RACCOURCI d'une commande ;
-//          le C++ ne garde que la FONCTION.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE
-// =============================================================================
-//  Rodolf, 28/09, devant `RegisterCommand("Vue: Hiérarchie", &CmdVueHierarchie,
-//  nullptr, "Ctrl+J")` : « je croyais qu'on passait par des fichiers .nkgui ?
-//  mais peut-être je confonds les choses. »
-//
-//  Il ne confondait rien. Cette ligne colle TROIS choses de nature différente :
-//
-//    `&CmdVueHierarchie`   le pointeur de fonction   → C++ (c'est le Contrôleur)
-//    `"Vue: Hiérarchie"`   le libellé affiché        → DOCUMENT (texte d'interface)
-//    `"Ctrl+J"`            le raccourci              → DOCUMENT (donnée)
-//
-//  Les deux dernières étaient DÉJÀ écrites dans le `.nkgui` — en double, donc.
-//
-// =============================================================================
-//  🔴 ET LES DEUX VÉRITÉS AVAIENT DÉJÀ DIVERGÉ, C'EST MESURÉ
-// =============================================================================
-//  Relevé du 28/09 sur NKUIDesign, avant ce fichier :
-//
-//    `Ctrl+L`      le document affichait « Verrouiller »   → le C++ ouvrait l'INSPECTEUR
-//    `Ctrl+R`      le document n'affichait RIEN            → le C++ rechargeait le document
-//    `Ctrl+Maj+Z`  le document n'affichait RIEN            → le C++ rétablissait
-//
-//  Un raccourci écrit à deux endroits n'est pas « redondant » : c'est une
-//  promesse faite à l'utilisateur d'un côté, et un câblage de l'autre, sans
-//  personne pour les tenir d'accord.
-//
-// =============================================================================
-//  ⚠️ LA NORMALISATION `Maj+` → `Shift+` N'EST PAS UNE COQUETTERIE
-// =============================================================================
-//  `NkEditorShell::TryRunShortcut` construit le combo qu'il cherche : « Ctrl+ »
-//  (+ « Shift+ ») + UN caractère tiré d'un nom de touche de la forme exacte
-//  `NK_X`. Un `Ctrl+Maj+G` écrit en français dans un document ne peut donc
-//  JAMAIS correspondre — il s'afficherait et ne partirait pas.
-//
-//  L'interface d'un produit francophone porte « Maj » ; le comparateur épelle
-//  « Shift ». La traduction se fait ICI, en un seul site, et elle est mesurée.
-//
-// =============================================================================
-//  ⚠️ CE QUI EST REFUSÉ, ET POURQUOI C'EST LE CŒUR
-// =============================================================================
-//  `NkGuiRaccourciPeutPartir` rejette tout ce que le comparateur ne pourra pas
-//  reconnaître : `F1`, `Maj+1`, `Ctrl+,`, `Échap`, `Suppr`, `Ctrl+Tab`… Ces
-//  entrées reçoivent une commande SANS raccourci plutôt qu'avec un raccourci
-//  décoratif.
-//
-//  🔴 PARCE QU'UN RACCOURCI AFFICHÉ QUI NE PART PAS EST UN PARAMÈTRE DÉCLARÉ
-//     QUI N'EST PAS HONORÉ, et ce dépôt l'a déjà payé : un `Ctrl+1` s'affichait
-//     à côté d'une commande et ne se déclenchait jamais. Le compteur
-//     `raccourcisRejetes` les NOMME au lieu de les taire — un repli muet serait
-//     exactement la faute qu'on ferme.
-//
-// =============================================================================
-//  ⚠️ `lierRaccourci = false` : LE DOCUMENT AFFICHE, QUELQU'UN D'AUTRE LIE
-// =============================================================================
-//  Certains gestes ont UNE SEULE porte, et ce n'est pas la table de commandes :
-//  `Ctrl+D`, `Ctrl+G`, `Ctrl+Maj+G` appartiennent à la TOILE, qui seule connaît
-//  le mode d'édition, le popup ouvert et le renommage en cours.
-//
-//  🔴 LES DÉCLARER DEUX FOIS A DÉJÀ COÛTÉ UN DÉFAUT RÉEL (NKUIDesign, 05/09) :
-//     une pression donnait DEUX copies de l'objet. La clé `lierRaccourci = false`
-//     dit « affiche-le, ne le lie pas » — l'entrée garde son raccourci à l'œil,
-//     et la toile garde sa porte unique.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiCommandes.h
+ * @brief Les commandes : le document est la source du libellé et du raccourci de chaque commande.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/String/NkString.h"
 #include "NKGui/Doc/NkGuiCoquille.h"

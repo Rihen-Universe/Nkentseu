@@ -1,46 +1,15 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiIcons.h
-// @Brief   Jeu d'icones NKGui — le MECANISME, jamais le vocabulaire.
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// ── POURQUOI CE FICHIER EXISTE ───────────────────────────────────────────────
-// Mesure du 2026-08-18 : il n'existait AUCUN moyen de dessiner un pictogramme
-// dans NKGui. Consequences payees deux fois :
-//   - NKCraft tient 102 glyphes (`NkIcon`, une texture PAR icone) ;
-//   - NKCode en tient 91 autres, de son cote ;
-//   - `Nogee/Panels/AssetBrowser.cpp` dessine `AddRectFilled(iconRect, ...)` —
-//     un rectangle colore LA OU LA PLANCHE MONTRE UN PICTOGRAMME.
-// Soit 193 glyphes definis deux fois, et une application qui s'en passe. C'est
-// le meme motif que MouDraw.h / NkoungDraw.h, une couche plus haut.
-//
-// ── LA REGLE QUI COMMANDE LA CONCEPTION ──────────────────────────────────────
-// **NKGui ne connait AUCUN nom d'icone, et n'en connaitra jamais.** Pas
-// d'`enum NkGuiIcon`, pas de « dossier », pas de « engrenage ». Le vocabulaire
-// appartient au projet, et devra survivre a la declaration de NkUIDesign
-// (qui portera aussi le ROLE et l'ARBRE DE SOUS-ELEMENTS, et qui DESSINERA les
-// icones). Figer une enumeration ici, ce serait ecrire du code a defaire.
-//
-// Donc : l'application fournit son jeu ET sa table de noms ; la bibliotheque
-// rend une **POIGNEE OPAQUE** dont la valeur n'a aucun sens en dehors du jeu qui
-// l'a produite. On dessine par poignee, jamais par enumeration.
-//
-// ── DEUX SOURCES, UNE SEULE POIGNEE ──────────────────────────────────────────
-// Un glyphe est de l'une ou l'autre nature, et l'appelant ne s'en occupe pas :
-//
-//   Bitmap  une decoupe d'un atlas deja rasterise. C'est ce qui EXISTE
-//           aujourd'hui (NKCraft, NKCode) — le mecanisme doit l'accepter,
-//           sinon rien ne migre.
-//   Path    des CONTOURS vectoriels, exprimes dans une boite unite [0,1]^2 et
-//           mis a l'echelle du rect demande au moment du dessin.
-//
-// **Le vectoriel est la source, la rasterisation une etape de SORTIE** (Rodolf,
-// 2026-08-18). Un glyphe `Path` se recolore par jeton de theme sans qu'on
-// livre un atlas par couleur, suit le facteur DPI **sans flou** (il n'y a aucun
-// echantillonnage : on emet la geometrie a la taille finale), et **reste
-// editable** dans NkUIDesign — c'est la demande. Les deux primitives qui le
-// rendent possible existent deja : `AddConvexPolyFilled` et `AddPolyline`.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiIcons.h
+ * @brief Le jeu d'icônes : le mécanisme de dessin, jamais le vocabulaire, qui appartient à chaque application.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-icones.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

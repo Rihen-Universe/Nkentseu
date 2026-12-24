@@ -1,97 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiCibles.h
-// @Brief   P27 — LA CIBLE : un même document porte le design de plusieurs plateformes.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  LA DEMANDE
-// =============================================================================
-//  Rodolf, le 27/09/2026 : « le système normalement doit pouvoir avoir des design
-//  spécifiques par plateforme — par exemple on peut conditionnellement intégrer des
-//  designs pour web, mobile et PC, vu que Nkentseu est multiplateforme […] et comme
-//  en plus le responsive est défini, ça pourrait encore apporter plus au système. »
-//
-// =============================================================================
-//  🔴 CE QUI EST FAIT AUTREMENT QUE DEMANDÉ, ET POURQUOI
-// =============================================================================
-//  La demande dit « le système compile conditionnellement en fonction de la
-//  plateforme ». Un `.nkgui` se lit à l'EXÉCUTION : il n'y a rien à compiler. Et
-//  c'est une chance, pas une limite.
-//
-//  ⚠️ UNE SÉLECTION À LA COMPILATION AURAIT RENDU L'APERÇU IMPOSSIBLE. NKUIDesign
-//     doit pouvoir MONTRER le design mobile depuis un PC — sinon il faut recompiler
-//     pour voir ce qu'on dessine, et un éditeur d'interface qui ne montre pas
-//     l'interface n'est pas un éditeur. En choisissant à l'exécution on obtient tout
-//     ce que la demande veut, PLUS l'aperçu, et le coût est nul : la branche qui ne
-//     correspond pas n'est simplement pas montée.
-//
-//  D'où la cible COURANTE, qui a deux sources et dans cet ordre : la plateforme
-//  compilée (le défaut, juste sans que personne n'ait rien à dire) et l'hôte, qui
-//  peut la remplacer (l'aperçu). Le défaut vient de `NkPlatform.h`.
-//
-// =============================================================================
-//  ET LA TAXONOMIE N'EST PAS INVENTÉE ICI
-// =============================================================================
-//  ⚠️ `NkPlatform.h` NOMME DÉJÀ LES CINQ FAMILLES : `NkIsDesktop`, `NkIsMobile`,
-//     `NkIsConsole`, `NkIsEmbedded`, `NkIsWeb`, chacune adossée à une macro
-//     (`NKENTSEU_PLATFORM_DESKTOP`…). En écrire une sixième liste aurait fait deux
-//     vérités sur « qu'est-ce qu'une plateforme », et le jour où elles divergent
-//     personne ne sait laquelle le moteur respecte. Les noms du FORMAT sont les
-//     seules choses que ce fichier ajoute, parce qu'un document s'écrit en mots.
-//
-// =============================================================================
-//  UNE SEULE PORTE : L'ATTRIBUT `platform`
-// =============================================================================
-//  Le format n'apprend pas un rôle, ni une section, ni un qualificateur de bloc : il
-//  apprend UN ATTRIBUT TRANSVERSE, admis partout où un attribut est déjà lu.
-//
-//      Panel "tiroir"  { platform = Mobile        ... }   // mobile seulement
-//      HBox  "barre"   { platform = [Bureau, Web] ... }   // deux cibles
-//      Panel "detail"  { ... }                            // partout (le défaut)
-//
-//      layout "defaut" { platform = Mobile
-//        dock "outils" bottom 0.3
-//      }
-//
-//  ⚠️ POURQUOI PAS UN QUALIFICATEUR `Panel(Mobile) "tiroir"`, sur le modèle
-//     d'`appearance(Hover)`. Parce qu'un état d'apparence QUALIFIE un bloc de style
-//     d'un même widget, alors qu'une cible DÉCIDE SI LE WIDGET EXISTE. Le premier se
-//     résout en choisissant des couleurs, le second en montant ou pas un sous-arbre
-//     entier. Leur donner la même graphie aurait fait croire qu'ils se combinent de
-//     la même façon — et `appearance(Hover)` sur un widget écarté par la plateforme
-//     n'a aucun sens à écrire.
-//
-//  ⚠️ ET UN ATTRIBUT, C'EST CE QUI LE FAIT MARCHER SUR LES CONTENEURS SANS RIEN
-//     AJOUTER. `platform = Mobile` sur une `VBox` écarte la boîte ET sa descendance,
-//     parce que le monteur ne descend pas dans ce qu'il ne monte pas. Un
-//     qualificateur de rôle aurait demandé d'écrire la règle pour chaque rôle.
-//
-// =============================================================================
-//  LE SILENCE EST COMPTÉ — ET ICI IL LE FAUT PLUS QU'AILLEURS
-// =============================================================================
-//  ⚠️ UN DOCUMENT PEUT DEVENIR VIDE SANS ÊTRE FAUX. Écrire `platform = Mobile`
-//     partout donne, sur un PC, une fenêtre parfaitement vide — et aucun message
-//     d'erreur, parce que rien n'est invalide. C'est le pire des silences : un
-//     document juste qui n'affiche rien. `ecartesParPlateforme` est donc COMPTÉ dans
-//     le rapport et doit apparaître dans le verdict des sondes, à côté de
-//     `invisibles` : sans ce chiffre, « mon interface a disparu » se cherche à la
-//     main.
-//
-//  ⚠️ ET UN NOM DE CIBLE INCONNU N'ÉCARTE PAS. `platform = Mobil` (faute de frappe)
-//     ne doit pas faire disparaître un panneau en silence : le lexème inconnu est
-//     COMPTÉ (`ciblesInconnues`) et le widget est MONTÉ. Écarter sur une faute de
-//     frappe aurait donné un document qui perd un panneau sans que rien ne le dise —
-//     c'est la politique inverse de celle d'un RÔLE inconnu, qui fait refuser le
-//     document entier, et la différence se justifie : un rôle inconnu rend le
-//     document inmontable, une cible inconnue laisse un document parfaitement
-//     montable dont une intention est perdue.
-//
-//  Le responsif reste ce qu'il est : `sizeRel`, `minSize`, `maxSize` adaptent la
-//  TAILLE à la fenêtre ; `platform` choisit la STRUCTURE. Les deux se composent —
-//  une `VBox` mobile dont les enfants font `sizeRel = (1, 0)`.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiCibles.h
+ * @brief La cible : un même document porte le design de plusieurs plateformes, et la cible courante choisit.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
+ * @ingroup NKGui
+ */
 
 #ifndef NK_GUI_DOC_NKGUICIBLES_H
 #define NK_GUI_DOC_NKGUICIBLES_H

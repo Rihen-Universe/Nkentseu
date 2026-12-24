@@ -1,75 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
-// =============================================================================
-// NkGuiComposants.h — UN COMPOSANT : un nom, un sous-arbre, son design, son
-//                     comportement. Et on peut l'instancier plusieurs fois.
-// =============================================================================
-//  Rodolf, le 26/09 : « un composant, c'est un élément graphique ou un groupe
-//  d'éléments graphiques ayant son design ou ses designs avec leurs propres
-//  comportements, animations, événements, etc. »
-//
-//  Le format portait déjà les morceaux — `widgets`, `appearance`, `behavior`,
-//  `animation`, `callback`, `controller`. Il manquait le NOM : aucune section
-//  ne permettait de définir « NavigateurContenu » une fois et de l'employer
-//  trois fois. Sans nom ni instanciation, il n'y a rien à partager — et c'est
-//  le partage qui est le but.
-//
-// =============================================================================
-//  LE CHOIX CENTRAL : ON DÉVELOPPE AVANT DE MONTER, PAS PENDANT
-// =============================================================================
-//  L'instanciation se fait sur l'ARCHIVE, avant que le monteur ne voie quoi que
-//  ce soit. Trois conséquences, et chacune est une raison :
-//
-//   1. LE MONTEUR NE CHANGE PAS D'UNE LIGNE. Il monte un document où les
-//      composants ont déjà disparu, remplacés par ce qu'ils contiennent. Aucun
-//      risque d'écart entre « ce qui se monte » et « ce qui s'instancie ».
-//
-//   2. ÇA SE MESURE SANS FENÊTRE NI GPU. Le développement est une
-//      transformation d'archive : on peut la comparer au texte attendu.
-//
-//   3. L'ALLER-RETOUR DU FORMAT RESTE VRAI. On ne développe pas le document
-//      qu'on réécrit sur disque : on développe une COPIE destinée au montage.
-//      Le fichier de l'auteur garde ses composants.
-//
-// =============================================================================
-//  LE CONTRAT, ET IL EST ÉTROIT EXPRÈS
-// =============================================================================
-//      component "BoutonOutil" {
-//        widgets {
-//          Button "bouton" {            <-- UNE SEULE racine, obligatoire
-//            label = "?"
-//            appearance { radius = 4 }
-//          }
-//        }
-//        behavior "bouton" { ... }      <-- 0..n, ses références sont réécrites
-//      }
-//
-//      widgets {
-//        HBox "barre" {
-//          BoutonOutil "anim.jouer" { label = "Jouer" }
-//        }
-//      }
-//
-//  ⚠️ UNE SEULE RACINE, ET C'EST REFUSÉ SINON. Avec plusieurs racines, on ne
-//     saurait pas à laquelle appliquer l'identifiant de l'instance ni ses
-//     attributs. Deviner produirait un document qui se monte en montrant autre
-//     chose que ce qui a été demandé — *la pire des trois issues, parce qu'elle
-//     est VERTE*. Un composant à plusieurs racines se déclare avec un conteneur.
-//
-//  ⚠️ LES IDENTIFIANTS SONT PRÉFIXÉS, SINON DEUX INSTANCES SE MARCHENT DESSUS.
-//     La racine prend l'identifiant de l'instance ; ses descendants deviennent
-//     `<instance>.<original>`. Sans ça, deux `BoutonOutil` partageraient la clé
-//     d'état du monteur — et la seconde case à cocher basculerait la première.
-//
-//  ⚠️ LES ATTRIBUTS DE L'INSTANCE L'EMPORTENT sur ceux de la racine. C'est ce
-//     qui rend un composant utile : sans surcharge, toutes les instances
-//     seraient identiques et on aurait renommé la copie-colle.
-//
-//  ⚠️ ET LA RÉCURSION EST REFUSÉE, PAS LIMITÉE. Un composant qui s'instancie
-//     lui-même, directement ou en boucle, est une faute d'écriture — pas un
-//     motif. Une profondeur maximale la transformerait en document à moitié
-//     développé, donc en défaut silencieux.
-// =============================================================================
+
+/**
+ * @file NkGuiComposants.h
+ * @brief Les composants : un nom, un sous-arbre, son design et son comportement, instanciables plusieurs fois.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

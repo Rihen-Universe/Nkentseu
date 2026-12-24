@@ -1,43 +1,17 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiDispositions.h
-// @Brief   P10 — la section `layout` : les dispositions d'amarrage, dans le document.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUE LA SPÉCIFICATION DEMANDE, MOT POUR MOT
-// =============================================================================
-//      layout "animation" {
-//        dock "vue"         center
-//        dock "scene"       left   0.16
-//        dock "details"     right  0.22
-//        dock "sequenceur"  bottom 0.30
-//      }
-//
-//  « Un espace de travail EST une disposition. Aujourd'hui elle vivrait dans le
-//  C++ ; elle doit vivre dans le document, comme le reste. » (doc 09 §1 P10)
-//
-// =============================================================================
-//  CE FICHIER NE POSE AUCUN PANNEAU, ET C'EST LE POINT
-// =============================================================================
-//  ⚠️ LE MONTEUR N'AMARRE RIEN, ET NE LE POURRA JAMAIS. Amarrer, c'est décider
-//     de la place d'un PANNEAU de l'application — un objet que le document ne
-//     connaît pas et que le monteur ne possède pas. C'est l'hôte qui tient les
-//     panneaux, comme c'est lui qui tient les actions, les zones, le thème et
-//     les icônes.
-//
-//     Ce fichier fait donc ce que le document 09 décrit : il LIT la section,
-//     l'expose, et compte ses refus. L'hôte applique. Le partage est le même que
-//     pour `Host` : *le document dit OÙ, l'application garde QUAND et COMMENT.*
-//
-//  ⚠️ ET « ÉCRIRE LA SECTION » N'EST PAS RIEN. La spécification dit, pour
-//     l'attente : « écrire la section (elle voyage et se compte, comme
-//     `animation`), et l'application pose la disposition en dur ». Une section
-//     lue et exposée franchit exactement la marche qui sépare « elle voyage »
-//     de « quelqu'un peut s'en servir » — sans que le document change d'un
-//     caractère le jour où l'hôte s'en saisit.
-// =============================================================================
+// -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiDispositions.h
+ * @brief La section `layout` : les dispositions d'amarrage, écrites dans le document.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
+ * @ingroup NKGui
+ */
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"

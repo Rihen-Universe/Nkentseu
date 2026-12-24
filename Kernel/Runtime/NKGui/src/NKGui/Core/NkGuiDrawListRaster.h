@@ -1,49 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiDrawListRaster.h
-// @Brief   Rasterisation LOGICIELLE d'une NkGuiDrawList vers des pixels RGBA8 --
-//          le meme flux de commandes que le GPU, sans fenetre ni GPU.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI ICI, ET PAS DANS L'APPLICATION QUI EN A EU BESOIN
-// =============================================================================
-//  NkUIDesign exporte une page en PNG (2026-09-05). Ce qu'il exporte est ce que
-//  la toile dessine : une NkGuiDrawList (sommets, indices, commandes). La liste
-//  appartient a NKGui ; celui qui la rend en pixels sans GPU appartient donc a
-//  NKGui aussi -- la couche du dessous, pas l'application (porte du 28/08).
-//
-//  MESURE AVANT D'ECRIRE : NKCanvas porte un dorsal Software
-//  (`NkSoftwareRenderer2D::RasterizeTriangle`, privee) et une cible hors ecran
-//  (`NkRenderTexture`), mais son contexte s'initialise SUR UNE FENETRE
-//  (`NkSoftwareContext::Initialize(const NkWindow &, ...)`). Sans fenetre, il
-//  n'y a donc pas de rasteriseur a reutiliser. Celui-ci est petit (un triangle
-//  a la fois, fonctions d'arete) et ne pretend pas remplacer le dorsal : il
-//  rend ce qu'une sonde et un export doivent pouvoir prouver sans ecran.
-//
-//  CE QU'IL FAIT EXACTEMENT :
-//    - un triangle par triplet d'indices, test par fonctions d'arete au centre
-//      du pixel, regle haut-gauche (une arete partagee n'est couverte qu'une
-//      fois : un quad semi-transparent n'a pas de diagonale plus sombre) ;
-//    - couleur et uv interpoles par barycentre ; textures echantillonnees en
-//      BILINEAIRE, bord repete (le filtre NK_LINEAR que le dorsal pose sur les
-//      polices et les images) ; une texture a 1 canal est un alpha sur blanc
-//      (ce que `NkGuiCanvasBackend::UploadFontGray8` fabrique) ;
-//    - la decoupe par commande (`clipRect`), comme le dorsal ;
-//    - les six modes de melange de `NkGuiBlend` avec LES FACTEURS DU DORSAL
-//      OpenGL (`NkOpenGLRenderer2D::SetBlendMode`) : Screen ONE /
-//      ONE_MINUS_SRC_COLOR, Darken MIN, Lighten MAX, PlusLighter ONE / ONE,
-//      Multiply DST_COLOR / ZERO. Le mode Alpha est le « dessus » en alpha
-//      droit : sur une destination OPAQUE (une page) il est identique au GPU ;
-//      sur une destination transparente (une selection exportee) il garde une
-//      couleur juste la ou la formule du GPU assombrirait.
-//
-//  CE QU'IL NE FAIT PAS, ET C'EST DIT : aucun anticrenelage de ses propres
-//  aretes (le dorsal GPU n'en fait pas non plus sur ces listes) ; pas de
-//  mipmaps ; les textures sont REFERENCEES, pas copiees -- l'appelant les garde
-//  vivantes jusqu'a `Rasteriser`.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiDrawListRaster.h
+ * @brief Le rendu logiciel d'une liste de dessin vers des pixels RGBA8, sans GPU (bancs et captures).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rendu-logiciel.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKGui/Core/NkGuiDrawList.h"

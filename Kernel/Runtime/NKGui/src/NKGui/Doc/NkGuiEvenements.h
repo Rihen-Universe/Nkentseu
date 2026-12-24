@@ -1,82 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
-// =============================================================================
-// NkGuiEvenements.h — QUAND un `behavior` se déclenche.
-// =============================================================================
-//  C'était la limite (5) de `NkGuiInteraction.h`, écrite noir sur blanc :
-//
-//      « QUAND un `behavior` se declenche. Le langage ne le dit pas ; c'est
-//        `on ... -> Behavior "..."` qui le dirait, et il n'existe pas dans le
-//        corpus. L'HOTE tranche donc : il les passe TOUS, une fois par image. »
-//
-//  Conséquence directe, et elle coûte cher : **tout appel devait être
-//  idempotent**. Un `Callback` qui bascule un état était un clignotant à 60 Hz.
-//  Un composant ne pouvait pas RÉPONDRE, seulement ÊTRE DANS UN ÉTAT.
-//
-//  Rodolf, le 26/09 : « penser à les brancher ». Et : « si tu juges que d'autres
-//  événements doivent être ajoutés, même pas encore utilisés mais pouvant avoir
-//  une utilité définie, alors ajoute-les ».
-//
-// =============================================================================
-//  LA SYNTAXE N'INVENTE RIEN — l'archive la porte déjà
-// =============================================================================
-//      behavior "boucle"           { ... }   <- chaque image, comme avant
-//      behavior "boucle"(Changed)  { ... }   <- SEULEMENT quand la valeur change
-//      behavior "sauver"(Click)    { ... }   <- SEULEMENT au clic
-//
-//  La parenthèse est le même emplacement que `appearance(Hover)` : l'archive le
-//  lit déjà (`NkGuiArchive::StateOf`). Aucune grammaire à ajouter, aucun lecteur
-//  à retoucher, et les documents existants ne changent pas de conduite.
-//
-//  ⚠️ STRICTEMENT ADDITIF, ET C'EST LA CONDITION. Un `behavior` SANS parenthèse
-//     se comporte EXACTEMENT comme avant : passé à chaque image. C'est ce qui
-//     laisse les documents du corpus — et les trois de NkAnimaEditor — tourner
-//     sans une ligne de changement.
-//
-//  📌 Le document 2 §5 prévoit une autre écriture, `on Changed(value) ->
-//     Behavior "..."`, qui porte en plus les PARAMÈTRES de l'événement. Elle
-//     n'est pas implémentée ici et ce n'est pas un oubli : un paramètre suppose
-//     que l'événement en transporte un, et aucun des douze ci-dessous n'en
-//     transporte encore. La parenthèse d'état dit QUAND ; le jour où il faudra
-//     dire QUOI AVEC, `on` s'ajoutera à côté sans rien casser.
-//
-// =============================================================================
-//  LES DOUZE ÉVÉNEMENTS, ET POURQUOI CHACUN
-// =============================================================================
-//  Les cinq premiers sont ceux du document 9. Les sept suivants sont ajoutés
-//  parce que leur utilité est définie — pas parce qu'ils complétaient une liste.
-//
-//   ── DÉCLENCHÉS AUJOURD'HUI ────────────────────────────────────────────────
-//   Click        le geste de base. Détecté là où l'hôte tire déjà l'action.
-//   Changed      une valeur liée a changé depuis l'image d'avant. C'est LUI qui
-//                supprime l'obligation d'idempotence : une bascule devient
-//                possible.
-//   Hover        le pointeur est sur le widget. Sert aux aperçus qui se lancent
-//                au survol (la vignette animée d'une `Tile`).
-//
-//   ── RECONNUS, PAS ENCORE DÉCLENCHÉS ───────────────────────────────────────
-//   ⚠️ Ils sont ÉCRITS, VALIDÉS et COMPTÉS (`evenementsSansSource`), jamais
-//      silencieusement ignorés. Un document qui les emploie dit son intention et
-//      le compteur dit qu'elle n'est pas encore servie. *Ce qui n'aurait pas été
-//      écrit serait perdu ; ce qui est écrit s'animera sans réécriture.*
-//
-//   DoubleClick  renommer dans une liste, ouvrir un élément. NKGui a
-//                `NkMouseDoubleClickEvent` ; le monteur ne le relaie pas encore.
-//   ContextMenu  le clic droit. Le rôle `ContextMenu` existe au format et n'est
-//                pas monté : les deux manques se lèveront ensemble.
-//   Focus Blur   savoir QUEL champ l'utilisateur édite — pour un panneau de
-//                détails qui suit la saisie, et pour valider en quittant.
-//   KeyDown      les raccourcis PROPRES à un composant, actifs seulement quand
-//                il a le focus. Sans lui, tout raccourci est global.
-//   Wheel        le zoom d'une vue, le défilement d'une piste. La molette est
-//                déjà réservée par une règle du dépôt ; l'événement dira qui la
-//                consomme.
-//   Submit       la touche Entrée dans un champ. Aujourd'hui indiscernable d'un
-//                `Changed`, alors que l'un demande d'AGIR et l'autre de SUIVRE.
-//   DragStart    prendre un mouvement dans la bibliothèque.
-//   Drop         le déposer sur un personnage. Le format a `dropEnabled` côté
-//                fenêtre ; rien ne relie encore la fenêtre au document.
-// =============================================================================
+
+/**
+ * @file NkGuiEvenements.h
+ * @brief Les événements : quand un `behavior` se déclenche.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-evenements.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

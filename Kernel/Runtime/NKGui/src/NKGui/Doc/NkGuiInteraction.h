@@ -1,106 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiInteraction.h
-// @Brief   CE QUI S'EXECUTE dans un document `.nkgui` : l'etat d'apparence
-//          atteint par l'interaction, le comportement evalue, le `Callback`
-//          appele, et la liaison `bind` a une donnee vivante.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  LA PHRASE QUI A OUVERT CE CHANTIER
-// =============================================================================
-//  « tu peux dessiner une interface. Tu ne peux pas encore poser un bouton qui
-//    fait quelque chose. »
-//
-//  Elle etait exacte le 2026-09-14 au matin, et elle l'etait pour une raison
-//  precise que le monteur nomme lui-meme : les quatre etats hors repos sont
-//  « LUS et COMPTES mais jamais peints -- **sans interaction, aucun d'eux ne
-//  peut etre atteint** ». Ce fichier ouvre cette interaction, et les etats
-//  viennent avec.
-//
-// =============================================================================
-//  CE QUI EXISTAIT DEJA, ET QUE CE FICHIER N'ECRIT DONC PAS
-// =============================================================================
-//  Mesure du 2026-09-14, par OUVERTURE des fichiers :
-//
-//   - la machine d'entree : `Core/NkGuiInput.h` tient `mousePos` et
-//     `mouseDown[3]` (« brut, pose par l'app ») et derive en `NewFrame()` les
-//     `mouseClicked` / `mouseReleased` / `mouseDownDur`. **Rien a ecrire.**
-//   - la machine d'etat : `ctx.hotId`, `hotIdPrev`, `activeId`, `inputId`,
-//     `BeginDisabled`, et surtout `ButtonBehavior(id, r, ..., &hovered, &held)`.
-//     **Rien a ecrire.**
-//   - le crochet de re-peinture : `ctx.styleFn` + `NkGuiStyleItem`. **Rien a
-//     ecrire** -- mais il n'est cable qu'a QUATRE endroits de
-//     `NkGuiWidgets.cpp` (l. 315 Button, 465 CheckMark, 2022 Selectable,
-//     103 DockTarget). Le curseur et le champ de saisie n'y passent pas ;
-//     c'est dit ici plutot que decouvert en route.
-//   - la conversion hexa : `NkParseHex(NkStringView, uint32&)` (NKContainers).
-//
-//  CE QUI MANQUAIT VRAIMENT, et c'est tout ce que ce fichier ajoute : le widget
-//  change bien de couleur au survol -- mais vers `theme.buttonHover`, **jamais
-//  vers ce que le fichier declare**. Un document qui ecrit
-//  `appearance(Hover) { fill { color = #3A8894 } }` n'avait aucun moyen de se
-//  faire entendre.
-//
-// =============================================================================
-//  LA PRIORITE DES ETATS -- elle n'est pas choisie ici, elle est CITEE
-// =============================================================================
-//  `exemples/valides/10_etats_apparence.nkgui` la tranche, mot pour mot :
-//
-//      Disabled > Pressed > Hover > FocusVisible > Focus > Normal
-//
-//  et dit pourquoi : « Le cumul permettrait de produire un rendu que PERSONNE
-//  n'a dessine ». `NkGuiResoudreEtat` applique cet ordre et rien d'autre.
-//
-// =============================================================================
-//  LE LANGAGE DE COMPORTEMENT -- il est ECRIT, je ne l'invente pas
-// =============================================================================
-//  `Applications/NKUIDesign/2_NkUIDesign_Langage_Description_NodeBlueprint.md`
-//  §4 le donne en EBNF :
-//
-//      statement     := assign_stmt | if_stmt | call_stmt
-//      assign_stmt   := "set" Identifier '=' expr
-//      if_stmt       := "if" expr '{' statement* '}' ("else" '{' statement* '}')?
-//      call_stmt     := callback_call
-//      callback_call := "Callback" String '(' arg_list? ')'
-//      expr          := literal | Identifier | expr op expr | '(' expr ')'
-//      op            := '+'|'-'|'*'|'/'|'>'|'<'|'>='|'<='|'=='|'&&'|'||'
-//      literal       := String | Number | Color | "true" | "false"
-//
-//  `NkGuiEvaluateur` implemente CETTE grammaire-la, entierement, y compris le
-//  `else`. CE QU'IL NE COUVRE PAS, et la liste est fermee :
-//
-//   (1) `behavior ... graph` (§6) -- `node` / `wire` / `pin_ref`. Aucun fichier
-//       du corpus n'en ecrit un. Une section `graph` est DETECTEE et refusee
-//       explicitement (`grapheIgnore`), jamais evaluee a moitie.
-//   (2) les litteraux `Color` et `String` dans une EXPRESSION. Le langage les
-//       admet ; aucune instruction du corpus n'en porte. Une chaine en
-//       expression rend un jeton, une couleur aussi -- ils se comparent par
-//       egalite, ils ne s'additionnent pas.
-//   (3) `!=`. Il n'est PAS dans la liste d'operateurs du document 2. Ne pas
-//       l'ajouter est un choix : le jour ou le document l'ecrit, il s'ajoute.
-//   (4) les PARAMETRES D'EVENEMENT. Le document 2 §5 dit que « toute variable
-//       non declaree par `set` fait reference a un parametre d'evenement »,
-//       transmis par `on Changed(value) -> Behavior "..."`. **Aucun fichier du
-//       corpus n'ecrit un seul `on`** : il n'y a donc aucun evenement pour
-//       porter ces parametres. Une variable non resolue rend un JETON de son
-//       propre nom, ce qui est faux comme nombre et visible comme jeton -- pas
-//       un zero silencieux.
-//   (5) QUAND un `behavior` se declenche. Le langage ne le dit pas ; c'est
-//       `on ... -> Behavior "..."` qui le dirait, et il n'existe pas dans le
-//       corpus. L'HOTE tranche donc, et il le dit : `ExecuterComportements()`
-//       les passe tous, une fois par image, APRES le montage -- pour que
-//       `n1.value` soit la valeur que le widget vient d'avoir, pas celle de
-//       l'image d'avant.
-//
-// =============================================================================
-//  OU IL VIT -- meme regle que le monteur, pour la meme raison
-// =============================================================================
-//  EN-TETE SEUL, non compile. `NKGui.jenga` fait `files(["src/**.cpp"])` : un
-//  `.h` n'y ajoute rien, et NKGui ne gagne aucune dependance vers
-//  NKSerialization. C'est l'application qui inclut qui declare.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiInteraction.h
+ * @brief Ce qui s'exécute dans un document `.nkgui` : l'état d'apparence, les comportements et leurs actions.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-interaction.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

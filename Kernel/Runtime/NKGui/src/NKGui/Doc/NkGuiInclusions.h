@@ -1,69 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
-// =============================================================================
-// NkGuiInclusions.h — `include` : un document en appelle un autre.
-// =============================================================================
-//  `include` était au vocabulaire du format **depuis toujours** — l'une des huit
-//  sections connues — et **rien ne le lisait**. Le validateur l'acceptait, le
-//  monteur le sautait avec `geometry`, `controller`, `callback` et `fonts`. Un
-//  auteur pouvait donc l'écrire, voir son document validé, et ne jamais
-//  comprendre pourquoi il ne se passait rien.
-//
-//  Rodolf, le 26/09 : « faut le lier ».
-//
-// =============================================================================
-//  À QUOI ÇA SERT, ET CE N'EST PAS DU CONFORT
-// =============================================================================
-//  Un composant n'a de valeur que s'il se PARTAGE. Tant qu'il faut le recopier
-//  dans chaque document, on a renommé la copie-colle : la première retouche
-//  désynchronise les copies. `include` est ce qui transforme un composant en
-//  **bibliothèque** — un fichier de composants, inclus par tous ceux qui s'en
-//  servent, corrigé à un seul endroit.
-//
-//      // composants/boutons.nkgui
-//      component "BoutonOutil" { widgets { Button "b" { ... } } }
-//
-//      // panneau.nkgui
-//      include "composants/boutons.nkgui"
-//      widgets { HBox "barre" { BoutonOutil "outil.deplacer" { ... } } }
-//
-// =============================================================================
-//  LA SYNTAXE N'EST PAS NEUVE — c'est celle de tous les blocs
-// =============================================================================
-//      include "chemin/relatif.nkgui"
-//
-//  L'archive lit déjà `Type "identifiant"` : le type est `include`, et le chemin
-//  EST l'identifiant. Aucune grammaire à ajouter, aucun lecteur à retoucher.
-//
-// =============================================================================
-//  CE QUI EST INCLUS, ET CE QUI NE L'EST PAS
-// =============================================================================
-//  Toutes les sections du document inclus sont ajoutées à celui qui l'inclut :
-//  ses `component`, ses `widgets`, ses `behavior`. **Sauf sa ligne de version**,
-//  qui appartient au fichier, pas à son contenu.
-//
-//  ⚠️ L'ORDRE COMPTE, ET IL EST CELUI DU TEXTE. Le contenu inclus prend la place
-//     exacte du `include`. Un `include` écrit avant `widgets` fournit donc ses
-//     composants à temps ; écrit après, ses composants arriveraient trop tard --
-//     et le développement les compterait comme des rôles inconnus. On ne réordonne
-//     pas pour rattraper l'auteur : *un outil qui devine masque la faute au lieu
-//     de la montrer*.
-//
-// =============================================================================
-//  LES QUATRE REFUS, ET CHACUN SE COMPTE
-// =============================================================================
-//   1. FICHIER INTROUVABLE -> refus nommé, avec le chemin. Jamais un document
-//      silencieusement amputé.
-//   2. FICHIER ILLISIBLE (erreur de syntaxe) -> refus nommé, avec la raison du
-//      lecteur.
-//   3. CYCLE (a inclut b qui inclut a) -> refusé, pas limité. Une profondeur
-//      maximale en ferait un document à moitié inclus, donc un défaut silencieux.
-//   4. AUCUN DOSSIER DE BASE -> `Adopter` prend un ARBRE, pas un chemin : il ne
-//      peut résoudre aucune inclusion. Les `include` restants sont alors COMPTÉS
-//      comme non résolus. C'est la conséquence assumée de la façade, pas un
-//      oubli : *le monteur reste la seule implémentation de la sémantique*, et
-//      un arbre sans provenance n'a pas de « à côté de moi ».
-// =============================================================================
+
+/**
+ * @file NkGuiInclusions.h
+ * @brief Les inclusions : `include`, un document en appelle un autre.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

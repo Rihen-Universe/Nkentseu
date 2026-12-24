@@ -1,81 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiMonteur.h
-// @Brief   LA PORTE MANQUANTE du format `.nkgui` : monter un document lu en
-//          widgets NKGui reels, qui se placent et qui dessinent.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE QUI MANQUAIT, ET CE QUE CE FICHIER EST
-// =============================================================================
-//  Le format `.nkgui` etait specifie (documents 2, 7, 9), exemplifie (21 fichiers
-//  ecrits a la main), lu (`NkGuiArchive`, 2030 lignes, purement syntaxique),
-//  reemis a l'octet et valide par role -- et **jamais MONTE**. Mesure du
-//  2026-09-14, par ouverture des fichiers et non par comptage de motifs : les
-//  seuls consommateurs de `NkGuiArchive.h` etaient `NkGuiRoundTrip.h` (qui
-//  mesure l'aller-retour) et `NkGuiValidate.h` (qui pose des diagnostics).
-//  **Aucun fichier du depot n'incluait a la fois `NkGuiArchive.h` et
-//  `NkGuiWidgets.h`.** Un format que rien n'instancie decrit des interfaces que
-//  personne ne voit.
-//
-//  Ce fichier est cette porte, et rien d'autre : il lit une `NkArchive` produite
-//  par `NkGuiArchive::Read` et appelle les widgets que NKGui a DEJA. Il n'ecrit
-//  pas un widget de plus -- les dix-huit roles du format avaient tous leur
-//  fonction dans `NkGuiWidgets.h` avant qu'une ligne d'ici ne soit ecrite.
-//
-// =============================================================================
-//  OU IL VIT, ET POURQUOI `NKGui.jenga` N'A PAS BOUGE
-// =============================================================================
-//  `NKGui` ne depend pas de `NKSerialization`. Lui ajouter cette dependance
-//  tirerait NKReflection et NKFileSystem chez TOUS ses consommateurs -- la faute
-//  exacte que `NKEditorKit` a corrigee le 2026-09-01 en RETIRANT NKCanvas de son
-//  jenga. Son commentaire donne la parade, et c'est celle-ci : « l'application
-//  qui veut NkEditorCanvasRenderer declare NKCanvas chez elle ».
-//
-//  Ce fichier est donc un EN-TETE SEUL, non compile (`NKGui.jenga` fait
-//  `files(["src/**.cpp"])`, un `.h` n'y ajoute rien), et c'est l'application qui
-//  l'inclut qui declare `NKSerialization`. Zero dependance ajoutee a NKGui, et
-//  aucun cycle : NKSerialization ne depend pas de NKGui.
-//
-// =============================================================================
-//  CE QU'IL MONTE, ET CE QU'IL NE MONTE PAS -- LA LISTE EST ICI, PAS AILLEURS
-// =============================================================================
-//  MONTE  :  l'ETAT AU REPOS du document. Les conteneurs (Window, Panel, VBox,
-//            HBox, Group), leur `gap`, leur `align`/`justify`, les `Spacer`, et
-//            les quatorze roles qui dessinent.
-//            Depuis le 2026-09-17, il monte aussi la ZONE HOTE (`Host`) : un
-//            rectangle que l'APPLICATION remplit par le crochet `RemplirHote`.
-//            C'est la frontiere du format -- le document dit OU et QUOI, l'hote
-//            garde QUAND et COMMENT -- et une zone que personne ne remplit se
-//            SIGNALE (hachures + nom) au lieu de disparaitre.
-//
-//  NE MONTE PAS, et ce n'est pas un oubli :
-//   - le COMPORTEMENT qui s'execute (`set r = n1.value * 100`, `if`) : la section
-//     `behavior` est une TRANCHE DE SOURCE VERBATIM cote lecteur, son sens n'est
-//     modelise nulle part. Elle est COMPTEE, pas interpretee ;
-//   - les EVENEMENTS et les ANIMATIONS (`duration`, `easing`) : ils demandent un
-//     temps et une boucle, ce banc n'a ni l'un ni l'autre ;
-//   - les QUATRE ETATS D'APPARENCE autres que le repos (`Hover`, `Pressed`,
-//     `Focus`/`FocusVisible`, `Disabled`). Ils sont LUS et COMPTES
-//     (`etatsNonAppliques`) mais jamais peints : **sans interaction, aucun d'eux
-//     ne peut etre atteint**, et en peindre un serait montrer un rendu que le
-//     document n'a pas demande pour cet instant ;
-//   - les LIAISONS `bind` : le chemin est lu et conserve comme CLE D'ETAT, mais
-//     il ne suit aucune donnee vivante -- il n'y a pas de modele a lier.
-//
-//  ⚠️ LE `Panel` N'OUVRE PAS `BeginPanel`, ET C'EST DELIBERE. `BeginPanel` pose
-//     un clip et sa doc dit « niveau unique pour l'instant ; l'imbrication
-//     viendra avec une pile ». Un document en imbrique (`Panel` > `VBox` > `HBox`)
-//     et un clip couperait la mesure au lieu de la rendre. Le monteur peint donc
-//     le fond (`PanelBackground`, la meme primitive) et laisse le contenu dans le
-//     flux. Le jour ou `BeginPanel` empile, cette ligne-ci change, et elle seule.
-//
-//  ⚠️ `items = [a, b]` ET `values = [1, 2, 3]` SONT DES JETONS NUS. Le lecteur le
-//     dit lui-meme : « un outil qui veut iterer dessus doit encore l'analyser
-//     lui-meme ». Le monteur le fait donc ici, du cote du CONSOMMATEUR --
-//     `LireListeNombres` / `CompterElements`. Le format n'est pas touche.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiMonteur.h
+ * @brief Le monteur : monter un document `.nkgui` lu en widgets immédiats, image après image.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-monteur.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

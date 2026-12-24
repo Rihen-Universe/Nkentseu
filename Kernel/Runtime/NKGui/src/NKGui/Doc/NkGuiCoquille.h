@@ -1,44 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiCoquille.h
-// @Brief   MONTER UN DOCUMENT `.nkgui` DANS UNE APPLICATION : une bande, ses
-//          actions nommees, ses zones nommees. La partie que toutes les
-//          applications partagent.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE, ET POURQUOI IL EST ICI
-// =============================================================================
-//  Il est ne dans `Applications/NkAnimaEditor/` le 25/09, ou il a prouve le fil
-//  complet : un document sur le disque -> une interface a l'ecran, sans
-//  recompiler. Le 26/09, le meme cablage est accorde pour Nogee.
-//
-//  ⚠️ LE RECOPIER AURAIT ETE LA FAUTE QUE CE DEPOT NOMME. Deux exemplaires de la
-//     meme semantique divergent -- *deux compteurs sans code commun*, *une
-//     derivation en double : l'un publie, l'autre lit*. Le depot porte deja
-//     quatre jeux d'icones pour la meme raison. On partage, on ne duplique pas.
-//
-//  ⚠️ ET LE DOMICILE N'EST PAS `NKEditorKit`. Ce fichier ne sait RIEN de la
-//     coquille d'editeur, et c'est une condition, pas un hasard : NKGui est SOUS
-//     NKEditorKit dans le graphe. Un en-tete de NKGui qui inclurait NKEditorKit
-//     serait une inversion de couches -- la faute exacte que NKEditorKit a
-//     corrigee le 2026-09-01 en RETIRANT NKCanvas de son jenga.
-//
-//     Ce qui connait `NkEditorFrameContext` et `NkEditorPanel` reste donc chez
-//     CHAQUE application, et ne fait que quelques lignes : les crochets de bande
-//     et la sous-classe de panneau. C'est la frontiere, et elle est verifiee --
-//     le script de scission refuse de s'executer si un seul nom de NKEditorKit
-//     traverse cette ligne.
-//
-// =============================================================================
-//  OU IL VIT -- MEME REGLE QUE LE MONTEUR, POUR LA MEME RAISON
-// =============================================================================
-//  EN-TETE SEUL, non compile : `NKGui.jenga` fait `files(["src/**.cpp"])`, un
-//  `.h` n'y ajoute rien, et NKGui ne gagne aucune dependance. C'est
-//  l'APPLICATION qui l'inclut qui declare NKSerialization et NKFileSystem --
-//  exactement ce que `NkGuiMonteur.h` dit de lui-meme, et pour le meme motif.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiCoquille.h
+ * @brief La coquille : monter un document `.nkgui` dans une application (bandes, zones de l'hôte, actions nommées).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/String/NkString.h"
 #include "NKFileSystem/NkFile.h"

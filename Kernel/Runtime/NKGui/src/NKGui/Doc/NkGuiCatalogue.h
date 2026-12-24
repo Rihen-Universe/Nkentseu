@@ -1,52 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiCatalogue.h
-// @Brief   LE CATALOGUE DES COMPOSANTS `.nkgui` : famille, catégorie, héritage,
-//          et l'extrait à coller. **Extensible par greffon.**
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE
-// =============================================================================
-//  Rodolf, 28/09 : « ce que tu fais avec les icônes doit être fait avec les
-//  composants, et classé par catégorie — widget, conteneur, fenêtre — et
-//  sous-catégorie : bouton, vbox, hbox, onglet, etc. »
-//
-//  Puis, le même jour : « n'oublie pas, les utilisateurs pourraient grâce aux
-//  greffons ajouter leurs propres catégories et sous-catégories, et ajouter
-//  leurs propres composants qui héritent ou non de composants existants. »
-//
-//  🔴 CETTE SECONDE PHRASE CHANGE LA NATURE DE L'OBJET. Une TABLE figée aurait
-//     répondu à la première et fermé la porte à la seconde : un greffon ne peut
-//     pas s'ajouter à un tableau `static const`. C'est un REGISTRE — la table
-//     des 54 rôles du format en est le contenu de départ, pas la totalité.
-//
-// =============================================================================
-//  ⚠️ CE CATALOGUE EST UNE SECONDE LISTE, ET C'EST UN DANGER NOMMÉ
-// =============================================================================
-//  La VÉRITÉ des rôles est `NkGuiRoleDepuisNom` : c'est elle que le monteur
-//  consulte. Les entrées INTÉGRÉES d'ici en sont une seconde liste — et *deux
-//  listes qui peuvent se contredire finissent par le faire*.
-//
-//  D'où `NkGuiCatalogueVerifier`, dans les DEUX sens :
-//    · tout nom INTÉGRÉ doit se RÉSOUDRE (sinon il annonce un rôle mort) ;
-//    · tout rôle du format doit être AU catalogue (sinon il est invisible).
-//  Un seul sens ne vaudrait rien : le premier laisserait un rôle neuf hors du
-//  catalogue pour toujours, sans que personne ne le sache.
-//
-//  ⚠️ ET LES ENTRÉES DE GREFFON NE SONT PAS SOUMISES AU PREMIER SENS : un
-//     composant apporté n'est pas un rôle du monteur, c'est un `component` du
-//     document. Leur demander de se résoudre les refuserait toutes.
-//
-// =============================================================================
-//  ⚠️ LE REGISTRE COPIE LES CHAÎNES, IL NE LES POINTE PAS
-// =============================================================================
-//  Un greffon se DÉCHARGE. S'il enregistrait des `const char*` de son propre
-//  module, le catalogue pointerait dans de la mémoire libérée au premier
-//  déchargement — un défaut qui ne se voit qu'après coup, et qui plante
-//  ailleurs. Les entrées sont donc copiées dans des `NkString`.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiCatalogue.h
+ * @brief Le catalogue des composants `.nkgui` : famille, catégorie, héritage, propriétés reconnues.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/String/NkString.h"
 #include "NKGui/Doc/NkGuiMonteur.h"

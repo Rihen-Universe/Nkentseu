@@ -1,65 +1,16 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiLangues.h
-// @Brief   LE mecanisme multilingue de la famille : une cle -> un texte, dans la
-//          langue courante, a chaud.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  D'OU CA VIENT, ET CE QUI EST REPRIS
-// =============================================================================
-//  Origine : `Applications/NKCode/src/NKCode/Shell/NkI18n.h`, ecrit pour NKCode.
-//  Repris ici le 27/09 sur decision de Rodolf : « vu que NKUIDesign doit aussi
-//  utiliser le multilingue, il sera le premier a recevoir le fait de decentrer
-//  donc ce systeme dans NKGui ».
-//
-//  Ce qui etait DEJA juste chez NKCode, et qu'on garde sans y toucher :
-//    - l'indexation PAR CLE (`NkT("sb.main")`), jamais par le texte affiche ;
-//    - la bascule A CHAUD, sans redemarrage ;
-//    - la priorite SURCHARGE > table compilee > anglais > la cle elle-meme ;
-//    - le repli sur la CLE plutot que sur une chaine vide -- un libelle manquant
-//      affiche `sb.main`, ce qui est laid et se corrige ; une chaine vide
-//      affiche un bouton sans texte, ce qui ne se remarque pas.
-//
-//  Mesure du 27/09 : 8 langues (fr, en, es, pt, de, it, ru, Ghɔmáláʼ), ~1 541
-//  entrees et 807 appels dans NKCode. Ce n'est donc pas un mecanisme a eprouver :
-//  c'est un mecanisme eprouve, qui etait au mauvais etage.
-//
-// =============================================================================
-//  ⚠️ CE QUI RESTE DEHORS, ET LE GRAPHE DE DEPENDANCES L'IMPOSE
-// =============================================================================
-//  La version NKCode charge des fichiers `<code>.lang` depuis `data/lang/` et
-//  `~/.nkcode/lang/`. Elle a besoin de `NKFileSystem` -- que NKGui N'A PAS
-//  (`NKGui.jenga` : NKPlatform, NKCore, NKMemory, NKMath, NKThreading, NKLogger,
-//  NKContainers, NKEvent, NKFont, NKImage).
-//
-//  Meme mur que pour les images, le meme jour, et la meme reponse :
-//
-//     ICI        le mecanisme -- langues, table(s), recherche, surcharges EN
-//                MEMOIRE. Aucune lecture de fichier.
-//     L'HOTE     lit les `.lang` et POUSSE les surcharges par `NkGuiSurcharger`.
-//
-//  Elargir la coupe du noyau pour lire un fichier de traduction aurait fait
-//  payer NKFileSystem a tout ce qui affiche un bouton.
-//
-// =============================================================================
-//  ⚠️ LA TABLE APPARTIENT A L'APPLICATION, PAS AU NOYAU
-// =============================================================================
-//  Les 1 541 entrees de NKCode sont les libelles de NKCode : `sb.main`,
-//  `ai.send`... NKUIDesign aura les siens. Les coudre ensemble dans NKGui
-//  donnerait un noyau qui grossit a chaque application, et des cles qui
-//  finiraient par se marcher dessus.
-//
-//  Chaque application POSE donc sa table -- exactement comme elle pose ses
-//  actions, ses zones, ses jetons, ses icones et ses ecouteurs. Cinq tables
-//  posees par l'hote ; une sixieme ne demande rien de nouveau a apprendre.
-//
-//  📌 PLUSIEURS TABLES PEUVENT COEXISTER (le commun de la famille + celle de
-//     l'application). La recherche les parcourt dans l'ordre de pose, la
-//     PREMIERE qui repond gagne : une application peut donc redefinir une cle
-//     commune sans toucher au commun.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiLangues.h
+ * @brief Le multilingue de la famille : une clé donne un texte, dans la langue courante, avec repli.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
+ * @ingroup NKGui
+ */
 
 #ifndef __NKENTSEU_NKGUI_DOC_NKGUILANGUES_H__
 #define __NKENTSEU_NKGUI_DOC_NKGUILANGUES_H__

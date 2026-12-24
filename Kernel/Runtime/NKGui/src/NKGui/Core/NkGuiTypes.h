@@ -1,12 +1,15 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiTypes.h
-// @Brief   Types fondamentaux NKGui : Id, alias géométriques (NKMath), enums.
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Aucun identifiant dérivé d'ImGui (cf. ARCHITECTURE.md §2). Les types
-// géométriques réutilisent NKMath — idiome Nkentseu, pas un lien ImGui.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiTypes.h
+ * @brief Les types de base de NKGui : identifiants, alias géométriques de NKMath, énumérations.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKMath/NkVec.h"

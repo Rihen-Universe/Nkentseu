@@ -1,24 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
-// =============================================================================
-// NkGuiTextUndo.h — ANNULER / REFAIRE D'UN CHAMP DE SAISIE (Ctrl+Z, Ctrl+Maj+Z, Ctrl+Y), 05/11.
-//
-// Rodolf (05/11) : « vérifie que le copier-coller fonctionne correctement Ctrl+C Ctrl+V Ctrl+X, pareil pour Ctrl+Z et
-// Ctrl+Shift+Z, ceci partout dans NKCode ». Les deux champs partages (NkOverlayTextField du kit, InputTextMultiline de
-// NKGui) copiaient, coupaient et collaient, mais AUCUN ne savait annuler : Ctrl+Z n'y faisait rien.
-//
-// Un champ est edite a la fois : l'historique est UN, rattache au tampon qui a le caret (le proprietaire). Il tient des
-// INSTANTANES (texte + caret), pas des operations : un instantane avant chaque groupe de modifications. La frappe de
-// lettres successives fait UN pas (comme VS Code, un mot a la fois) tant qu'elle se suit sans pause ni saut de caret ;
-// tout autre geste (coller, couper, effacer, remplacer) est un pas a lui seul.
-//
-// Usage, dans le champ, quand il a le focus et avant d'editer :
-//     NkGuiTextUndo &u = NkGuiTextUndoDe();
-//     u.Debut(buf, buf_proprietaire, caret, temps);      // photographie « avant »
-//     ... les editions ...
-//     u.Fin(buf, caret, frappe);                          // empile « avant » si le texte a change
-// et, sur Ctrl+Z / Ctrl+Maj+Z / Ctrl+Y : u.Annuler(...) / u.Refaire(...) -> le texte et le caret a reprendre.
-// =============================================================================
+
+/**
+ * @file NkGuiTextUndo.h
+ * @brief Annuler et refaire dans un champ de saisie (Ctrl+Z, Ctrl+Maj+Z, Ctrl+Y).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-navigation.md
+ * @ingroup NKGui
+ */
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKPlatform/NkEnv.h" // la contre-epreuve nommee (NK_NKCODE_MUTATION)

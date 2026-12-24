@@ -1,10 +1,14 @@
-// -----------------------------------------------------------------------------
 // @File    NkGuiJetons.inl
-// @Brief   P1 — la lecture d'un thème et le registre de jetons.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
 #pragma once
+
+/**
+ * @file NkGuiJetons.inl
+ * @brief La lecture d'un thème et le registre des jetons.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
+ * @ingroup NKGui
+ */
 
 namespace nkentseu {
 	namespace nkgui {

@@ -1,9 +1,15 @@
 // -----------------------------------------------------------------------------
 // @File    NkGuiCibles.inl
-// @Brief   La cible courante : le défaut compilé, et la surcharge d'aperçu.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiCibles.inl
+ * @brief La cible courante : le défaut compilé, et la surcharge d'aperçu.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
+ * @ingroup NKGui
+ */
 
 #ifndef NK_GUI_DOC_NKGUICIBLES_INL
 #define NK_GUI_DOC_NKGUICIBLES_INL

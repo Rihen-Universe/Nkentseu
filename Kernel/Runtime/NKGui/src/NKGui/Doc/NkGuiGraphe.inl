@@ -1,10 +1,14 @@
-// -----------------------------------------------------------------------------
 // @File    NkGuiGraphe.inl
-// @Brief   La compilation d'un Blueprint nodal vers le script.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
 #pragma once
+
+/**
+ * @file NkGuiGraphe.inl
+ * @brief La compilation d'un graphe nodal vers le script.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
+ * @ingroup NKGui
+ */
 
 namespace nkentseu {
 	namespace nkgui {
