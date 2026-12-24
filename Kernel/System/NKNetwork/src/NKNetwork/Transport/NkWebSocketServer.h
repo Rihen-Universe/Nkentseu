@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkWebSocketServer.h
 // @Brief   Serveur WebSocket (RFC 6455) minimal et sans dependance externe.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - Free to use and modify
 //
 // NKNetwork savait deja faire du TCP serveur (NkSocket : Listen/Accept) et
@@ -39,6 +39,9 @@ namespace nkentseu {
 
 		using namespace nkentseu;
 
+		/**
+		 * @brief Serveur WebSocket a un seul client, pour un pont local entre deux programmes.
+		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketServer {
 			public:
 				NkWebSocketServer() noexcept = default;
@@ -50,34 +53,72 @@ namespace nkentseu {
 				// Ecoute sur 127.0.0.1:port. `port` = 0 -> l'OS en choisit un libre,
 				// recuperable par Port(). Volontairement LOOPBACK : ce canal expose
 				// l'etat de l'editeur, il n'a rien a faire sur le reseau.
+				/**
+				 * @brief Ouvre l'ecoute.
+				 * @param port le port ; 0 laisse le systeme choisir
+				 * @return vrai si l'ecoute est ouverte
+				 */
 				bool Start(uint16 port = 0) noexcept;
+				/**
+				 * @brief Ferme l'ecoute et le client.
+				 */
 				void Stop() noexcept;
 
+				/**
+				 * @brief Dit si le serveur ecoute.
+				 * @return vrai si l'ecoute est active
+				 */
 				bool IsRunning() const noexcept {
 					return mRunning;
 				}
 
 				// Port REELLEMENT attribue (utile quand on a demande 0).
+				/**
+				 * @brief Rend le port d'ecoute reel.
+				 * @return le port, 0 si l'ecoute est fermee
+				 */
 				uint16 Port() const noexcept {
 					return mPort;
 				}
 
+				/**
+				 * @brief Dit si un client est connecte.
+				 * @return vrai si un client est connecte
+				 */
 				bool HasClient() const noexcept {
 					return mHasClient && mHandshakeDone;
 				}
 
 				// Avance l'etat : accepte un client, lit ce qui est disponible, repond
 				// aux ping. Ne bloque jamais. A appeler a chaque frame.
+				/**
+				 * @brief Fait avancer l'accept, les lectures et les ecritures ; a appeler souvent, sans attendre.
+				 */
 				void Poll() noexcept;
 
 				// Envoie une trame TEXTE. false si aucun client connecte.
+				/**
+				 * @brief Envoie un message texte au client.
+				 * @param payload le texte du message
+				 * @return vrai si le message est mis en file
+				 */
 				bool SendText(const NkString &payload) noexcept;
 
 				// Depile un message recu. false quand il n'y en a plus.
+				/**
+				 * @brief Retire le plus ancien message recu.
+				 * @param out recoit le resultat
+				 * @return vrai si un message a ete rendu
+				 */
 				bool PopMessage(NkString &out) noexcept;
 
 				// Chemin d'un en-tete HTTP de la requete d'ouverture (ex. « Authorization »).
 				// Vide si absent. Sert a verifier un jeton d'authentification.
+				/**
+				 * @brief Rend la valeur d'un en-tete de la requete d'ouverture.
+				 * @param name le nom de l'en-tete, du protocole ou de l'interface
+				 * @return la valeur de l'en-tete, vide s'il est absent
+				 */
 				NkString RequestHeader(const char *name) const noexcept;
 
 				// (22/10) EXIGER un en-tete de la requete d'ouverture, a cette valeur EXACTE (le nom ne
@@ -86,9 +127,18 @@ namespace nkentseu {
 				// « HTTP/1.1 401 Unauthorized » puis la fermeture, et ne devient jamais LE client : la place
 				// reste libre pour celui qui a le jeton. Usage : le pont IDE de NKCode, jeton de Claude Code
 				// (en-tete « x-claude-code-ide-authorization »). Un nom vide retire l'exigence.
-				void ExigerEnTete(const char *nom, const NkString &valeur) noexcept;
+				/**
+				 * @brief Exige un en-tete de la requete d'ouverture ; sinon le client est refuse (401).
+				 * @param name le nom de l'en-tete, du protocole ou de l'interface
+				 * @param value la valeur exigee
+				 */
+				void ExigerEnTete(const char *name, const NkString &value) noexcept;
 
 				// Combien de clients ont ete refuses par ExigerEnTete depuis Start (bancs, journal).
+				/**
+				 * @brief Rend le nombre de clients refuses faute de l'en-tete exige.
+				 * @return le nombre de refus
+				 */
 				uint32 RefusAuthentification() const noexcept {
 					return mRefusAuth;
 				}
@@ -98,9 +148,17 @@ namespace nkentseu {
 				// connexion. Le CLI de Claude Code ouvre son pont IDE avec `protocols:["mcp"]` : sans cette reponse,
 				// « Failed to connect to NKCode » (retour de Rodolf, 22/10, claude 2.1.306). FACULTATIF : tant que
 				// personne ne l'appelle, la poignee de main reste celle d'avant. Un nom vide retire l'acceptation.
-				void AccepterSousProtocole(const char *nom) noexcept;
+				/**
+				 * @brief Accepte un sous-protocole que le client peut demander.
+				 * @param name le nom de l'en-tete, du protocole ou de l'interface
+				 */
+				void AccepterSousProtocole(const char *name) noexcept;
 
 				// Le sous-protocole retenu pour le client courant (vide : aucun).
+				/**
+				 * @brief Rend le sous-protocole retenu pour le client courant.
+				 * @return le nom retenu, vide si aucun
+				 */
 				const NkString &SousProtocole() const noexcept {
 					return mProtocoleRetenu;
 				}
@@ -122,8 +180,8 @@ namespace nkentseu {
 				NkVector<uint8> mFragment;		 // message en cours (trames fragmentees)
 				NkVector<NkString> mMessages;	 // messages complets, prets a etre depiles
 				NkString mHandshakeRequest;		 // requete HTTP d'ouverture (pour RequestHeader)
-				NkString mEnTeteExige;			 // (22/10) vide : aucune exigence (le comportement d'avant)
-				NkString mValeurExigee;
+				NkString mRequiredHeader;			 // (22/10) vide : aucune exigence (le comportement d'avant)
+				NkString mRequiredValue;
 				uint32 mRefusAuth = 0;
 				NkString mProtocoleAccepte; // (22/10) vide : aucun sous-protocole renvoye (le comportement d'avant)
 				NkString mProtocoleRetenu;

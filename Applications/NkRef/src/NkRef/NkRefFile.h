@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // ============================================================================
 // NkRefFile.h — le fichier .nkref : la planche ENTIÈRE dans un seul fichier.

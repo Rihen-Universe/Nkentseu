@@ -18,7 +18,7 @@
 > Le module contient, en plus des conteneurs et codecs :
 > - `src/NKMedia/Pdf/` — **lecteur PDF, 10 990 lignes** (brique 10 ci-dessous) ;
 > - `src/NKMedia/Document/` — **1 060 lignes** d'extraction de texte : `NkEpub.h`,
->   `NkLatex.h`, `NkPageWeb.h`, `NkArchive.h`, `NkAspirateur.h`. En-têtes **sans
+>   `NkLatex.h`, `NkWebPage.h`, `NkArchive.h`, `NkCrawler.h`. En-têtes **sans
 >   `.cpp` mais implémentés en ligne** (ce ne sont pas des spécifications), écrits
 >   pour alimenter le corpus de NKIlyana. Leur rangement ici est contesté — voir
 >   « Dette documentaire » dans `DETTE_LISIBILITE.md`.

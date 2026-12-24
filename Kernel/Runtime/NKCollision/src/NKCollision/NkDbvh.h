@@ -1,25 +1,59 @@
-#pragma once
-// =============================================================================
-// NkDbvh.h — Dynamic AABB Tree (DBVH / DBVT, ZÉRO STL). Arbre binaire d'AABB
-// auto-équilibré, index-based (aucun pointeur brut), inspiré de b2DynamicTree
-// (Box2D) — amélioré à notre sauce (NkVector, NkAABB3D, free-list).
 //
-// Usage : broadphase PERSISTANTE (insert/update/remove incrémental) + requêtes
-// accélérées O(log n) : Query(AABB) et RayCast. Les feuilles portent un `userId`
-// (ex. id de corps). Les AABB des feuilles sont « grossies » d'une marge pour
-// éviter de ré-insérer à chaque petit déplacement.
+// NkDbvh.h
 // =============================================================================
+// Description :
+//   L'arbre dynamique de boîtes englobantes (DBVH) : un arbre binaire de boîtes,
+//   rééquilibré à chaque insertion, qui sert de phase large PERSISTANTE.
+//
+// Caractéristiques :
+//   - Par indices (aucun pointeur brut) et une liste de nœuds libres ; inspiré de
+//     b2DynamicTree (Box2D), avec NkVector et NkAABB3D.
+//   - Insertion, mise à jour et retrait incrémentaux ; requêtes en O(log n) :
+//     Query (boîte) et RayCast.
+//   - Chaque feuille porte un `userId` (l'identifiant d'un corps, par exemple).
+//   - Les boîtes des feuilles sont GROSSIES d'une marge : un petit déplacement
+//     ne réinsère rien.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkDbvh.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'arbre dynamique de boîtes englobantes (DBVH), phase large persistante de NkWorld.
+ * @ingroup CollisionModule
+ */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKDBVH_H__
+#define __NKENTSEU_NKCOLLISION_NKDBVH_H__
 #include "NKCollision/NkColTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 
 namespace nkentseu {
 	namespace collision {
 
+		/**
+		 * @brief L'aire de la surface d'une boîte 3D (heuristique de surface de l'arbre).
+		 * @param b La boîte.
+		 * @return 2 (dx dy + dy dz + dz dx).
+		 */
 		NK_FORCE_INLINE float32 NkAABBArea(const NkAABB3D &b) noexcept {
 			const NkVec3f d = b.max - b.min; // surface (heuristique SAH)
 			return 2.f * (d.x * d.y + d.y * d.z + d.z * d.x);
 		}
 
+		/**
+		 * @brief La plus petite boîte qui contient deux boîtes.
+		 * @param a La première boîte.
+		 * @param b La seconde boîte.
+		 * @return La boîte réunie.
+		 */
 		NK_FORCE_INLINE NkAABB3D NkAABBUnion(const NkAABB3D &a, const NkAABB3D &b) noexcept {
 			NkAABB3D r;
 			r.min = {math::NkMin(a.min.x, b.min.x), math::NkMin(a.min.y, b.min.y), math::NkMin(a.min.z, b.min.z)};
@@ -27,19 +61,42 @@ namespace nkentseu {
 			return r;
 		}
 
+		/**
+		 * @brief Dit si une boîte en contient entièrement une autre.
+		 * @param a La boîte qui contient.
+		 * @param b La boîte contenue.
+		 * @return true si b est dans a, faces comprises.
+		 */
 		NK_FORCE_INLINE bool NkAABBContains(const NkAABB3D &a, const NkAABB3D &b) noexcept { // a contient b
 			return a.min.x <= b.min.x && a.min.y <= b.min.y && a.min.z <= b.min.z && a.max.x >= b.max.x &&
 				   a.max.y >= b.max.y && a.max.z >= b.max.z;
 		}
 
+		/**
+		 * @brief L'arbre dynamique de boîtes englobantes : insère, déplace, retire des feuilles et
+		 *        trouve celles qu'une boîte ou un rayon touche.
+		 * @note Un seul fil d'exécution à la fois : aucune méthode n'est protégée. Le guide :
+		 *       Docs/reference/fr/NKCollision/NkDbvh.md.
+		 * @ingroup CollisionModule
+		 */
 		class NkDbvh {
 			public:
+				/** @brief L'indice « aucun nœud » (racine d'un arbre vide, enfant d'une feuille). */
 				static constexpr int32 kNull = -1;
 
+				/**
+				 * @brief Un arbre vide.
+				 * @param margin La marge dont chaque boîte de feuille est grossie, dans l'unité du monde.
+				 */
 				explicit NkDbvh(float32 margin = 0.1f) noexcept : mMargin(margin) {
 				}
 
-				// Insère une feuille (AABB serrée + userId) -> renvoie un proxy (index stable).
+				/**
+				 * @brief Insère une feuille.
+				 * @param tight La boîte serrée de l'objet ; l'arbre la garde grossie de la marge.
+				 * @param userId La valeur rendue par les requêtes pour cette feuille.
+				 * @return Le mandataire (« proxy ») de la feuille : un indice stable jusqu'à Remove.
+				 */
 				int32 Insert(const NkAABB3D &tight, uint32 userId) {
 					const int32 leaf = AllocNode();
 					mNodes[(uint32)leaf].aabb = Fatten(tight);
@@ -51,6 +108,10 @@ namespace nkentseu {
 					return leaf;
 				}
 
+				/**
+				 * @brief Retire une feuille et rend son nœud à la liste libre.
+				 * @param proxy Le mandataire rendu par Insert ; négatif, rien ne se passe.
+				 */
 				void Remove(int32 proxy) {
 					if (proxy < 0)
 						return;
@@ -58,8 +119,13 @@ namespace nkentseu {
 					FreeNode(proxy);
 				}
 
-				// Met à jour la feuille ; ne ré-insère que si la box serrée sort de la box grossie.
-				// Renvoie true si une ré-insertion a eu lieu.
+				/**
+				 * @brief Met à jour la boîte d'une feuille qui a bougé.
+				 * @param proxy Le mandataire rendu par Insert.
+				 * @param tight La nouvelle boîte serrée.
+				 * @return true si la feuille a été réinsérée (sa boîte serrée sortait de sa boîte grossie) ;
+				 *         false si elle y restait, ou si proxy est négatif.
+				 */
 				bool Update(int32 proxy, const NkAABB3D &tight) {
 					if (proxy < 0)
 						return false;
@@ -71,11 +137,20 @@ namespace nkentseu {
 					return true;
 				}
 
+				/**
+				 * @brief La valeur portée par une feuille.
+				 * @param proxy Le mandataire rendu par Insert (non vérifié).
+				 * @return Le userId donné à Insert.
+				 */
 				uint32 UserId(int32 proxy) const noexcept {
 					return mNodes[(uint32)proxy].userId;
 				}
 
-				// Tous les userId dont l'AABB (grossie) chevauche `box`.
+				/**
+				 * @brief Les feuilles dont la boîte (grossie) chevauche une boîte.
+				 * @param box La boîte cherchée.
+				 * @param out Vidé, puis rempli des userId trouvés, sans ordre garanti.
+				 */
 				void Query(const NkAABB3D &box, NkVector<uint32> &out) const {
 					out.Clear();
 					if (mRoot == kNull)
@@ -99,7 +174,12 @@ namespace nkentseu {
 					}
 				}
 
-				// Toutes les feuilles dont l'AABB est traversée par le rayon (filtrage large).
+				/**
+				 * @brief Les feuilles dont la boîte (grossie) est traversée par un rayon : un tri large, le
+				 *        test exact reste à faire.
+				 * @param ray Le rayon, jusqu'à ray.maxT.
+				 * @param out Vidé, puis rempli des userId trouvés, sans ordre de distance.
+				 */
 				void RayCast(const NkRay3D &ray, NkVector<uint32> &out) const {
 					out.Clear();
 					if (mRoot == kNull)
@@ -113,7 +193,7 @@ namespace nkentseu {
 							continue;
 						const NkDbvhNode &nd = mNodes[(uint32)i];
 						NkRayHit3D h;
-						if (!NkRayAABBSlab(ray, nd.aabb, h))
+						if (!RayAABBSlab(ray, nd.aabb, h))
 							continue;
 						if (nd.IsLeaf())
 							out.PushBack(nd.userId);
@@ -124,12 +204,17 @@ namespace nkentseu {
 					}
 				}
 
+				/** @brief Vide l'arbre : tous les mandataires deviennent invalides. */
 				void Clear() {
 					mNodes.Clear();
 					mRoot = kNull;
 					mFree = kNull;
 				}
 
+				/**
+				 * @brief La hauteur de l'arbre.
+				 * @return 0 pour un arbre vide ou réduit à une feuille ; sinon la hauteur de la racine.
+				 */
 				int32 Height() const noexcept {
 					return mRoot == kNull ? 0 : mNodes[(uint32)mRoot].height;
 				}
@@ -142,6 +227,10 @@ namespace nkentseu {
 						int32 height = 0;					  // feuille = 0 ; libre = -1
 						uint32 userId = 0;
 
+						/**
+						 * @brief Dit si le nœud est une feuille.
+						 * @return true si le nœud n'a pas d'enfant.
+						 */
 						NK_FORCE_INLINE bool IsLeaf() const noexcept {
 							return child1 == kNull;
 						}
@@ -154,7 +243,7 @@ namespace nkentseu {
 				}
 
 				// Ray-AABB (slab) local au DBVH (sans dépendre de NkColTests).
-				static bool NkRayAABBSlab(const NkRay3D &ray, const NkAABB3D &bx, NkRayHit3D &hit) noexcept {
+				static bool RayAABBSlab(const NkRay3D &ray, const NkAABB3D &bx, NkRayHit3D &hit) noexcept {
 					float32 tmin = 0.f, tmax = ray.maxT;
 					for (int32 a = 0; a < 3; ++a) {
 						const float32 o = ray.origin[(size_t)a], dv = ray.dir[(size_t)a];
@@ -259,17 +348,17 @@ namespace nkentseu {
 						return;
 					}
 					const int32 parent = mNodes[(uint32)leaf].parent;
-					const int32 grand = mNodes[(uint32)parent].parent;
+					const int32 grandParent = mNodes[(uint32)parent].parent;
 					const int32 sibling = (mNodes[(uint32)parent].child1 == leaf) ? mNodes[(uint32)parent].child2
 																				  : mNodes[(uint32)parent].child1;
-					if (grand != kNull) {
-						if (mNodes[(uint32)grand].child1 == parent)
-							mNodes[(uint32)grand].child1 = sibling;
+					if (grandParent != kNull) {
+						if (mNodes[(uint32)grandParent].child1 == parent)
+							mNodes[(uint32)grandParent].child1 = sibling;
 						else
-							mNodes[(uint32)grand].child2 = sibling;
-						mNodes[(uint32)sibling].parent = grand;
+							mNodes[(uint32)grandParent].child2 = sibling;
+						mNodes[(uint32)sibling].parent = grandParent;
 						FreeNode(parent);
-						RefitFrom(grand);
+						RefitFrom(grandParent);
 					} else {
 						mRoot = sibling;
 						mNodes[(uint32)sibling].parent = kNull;
@@ -370,3 +459,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKDBVH_H__

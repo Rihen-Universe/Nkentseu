@@ -15,7 +15,7 @@
 //  - PAS sur les classes/structs/templates (géré par NKENTSEU_FILESYSTEM_CLASS_EXPORT)
 //  - PAS sur les fonctions inline définies dans les headers
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

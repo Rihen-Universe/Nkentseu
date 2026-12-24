@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkNoopEventSystem.cpp
 // Headless/fallback implementation of platform-specific NkEventSystem methods.
 // =============================================================================

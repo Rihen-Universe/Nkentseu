@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoNKGen.cpp — EXEMPLE : rendre un maillage GÉNÉRÉ par l'IA (NKGen) dans le
 // renderdemo (NKRenderer v5.0). Fidèle à Demo3D.cpp.

@@ -294,8 +294,17 @@ namespace nkentseu {
 					return "tronquee";
 				case NkRrLecture::AutreScene:
 					return "celle d'autres surfaces : a refaire";
+				case NkRrLecture::SansReflets: // (24/12/2026, rendu-tr-socle-37)
+					return "sans les sondes de reflet que le bloc demande : a recuire";
 			}
 			return "?";
+		}
+
+		// (24/12/2026, rendu-tr-socle-37) voir l'en-tete : un fichier sans aucune sonde de reflet, quand le bloc en demande, est refuse
+		NkRrLecture NkRrLectureSelonReflets(NkRrLecture l, int32 demandees, int32 dansFichier) {
+			if (l == NkRrLecture::Lue && demandees > 0 && dansFichier <= 0 && !Mutation("reflets"))
+				return NkRrLecture::SansReflets;
+			return l;
 		}
 
 		void NkRrCheminLumiereEntiere(const char *cheminCarte, char *dst, usize cap) {
@@ -408,6 +417,8 @@ namespace nkentseu {
 			NkRrCheminCartePrecalculee(bloc, cheminScene, nomCarte, sizeof(nomCarte));
 			NkRrCheminLumiereEntiere(nomCarte, b.fichier, sizeof(b.fichier));
 			b.lecture = NkRrRelireLumiere(b.fichier, atlas, g, p);
+			// (24/12/2026, rendu-tr-socle-37) les sondes de reflet que la qualite du bloc demande (NkRrLectureSelonReflets)
+			b.lecture = NkRrLectureSelonReflets(b.lecture, reg.reflets, p.volume.reflets);
 			if (b.lecture == NkRrLecture::Lue)
 				return true;
 			// les surfaces gardent des uv2 qui ne menent nulle part : sans sondes liees, le nuanceur ne les lit pas ; mais une
@@ -612,6 +623,35 @@ namespace nkentseu {
 				verdict(ok && bc.actif && bc.place && q.mode == 2.125f && jeu.AvecUv2(0) == (int32)jeu.s[0].Size() &&
 							q.volume.texels.Size() == v.texels.Size(),
 						"une scene au bloc actif : placee et relue sans traceur");
+				// (24/12/2026, rendu-tr-socle-37) LE FICHIER SANS SONDES DE REFLET alors que la qualite du bloc en demande
+				// (normale) : refuse (SansReflets), le temps reel pur, les uv2 remis a zero ; « reflets 0 » au bloc : accepte.
+				{
+					NkSdVolume v0 = v;
+					v0.reflets = 0;
+					v0.D = 2 * g.ny + at.tranches;
+					v0.texels.Resize((usize)v0.W * (usize)v0.H * (usize)v0.D * 4u);
+					const bool ecrit0 = NkRrEcrireLumiere(nklp, at, v0, 2.125f);
+					PieceBanc sans;
+					sans.Poser(0.f, 0.f);
+					NkRrPrecalculApplique q0;
+					NkRrBilanChargement b0;
+					const bool pris = NkRrChargerLumierePrecalculee(scene, sans.f, 4u, sans.mn, sans.mx, q0, b0);
+					NkRrLumierePrecalculee bloc0 = bloc;
+					bloc0.reflets = 0;
+					char texte0[1024] = {0};
+					(void)NkRrEcrireLumierePrecalculee(bloc0, false, texte0, sizeof(texte0));
+					(void)NkFile::WriteAllText(scene, texte0);
+					PieceBanc sans2;
+					sans2.Poser(0.f, 0.f);
+					NkRrPrecalculApplique q1;
+					NkRrBilanChargement b1;
+					const bool pris0 = NkRrChargerLumierePrecalculee(scene, sans2.f, 4u, sans2.mn, sans2.mx, q1, b1);
+					verdict(ecrit0 && !pris && b0.lecture == NkRrLecture::SansReflets && sans.AvecUv2(0) == 0 && pris0 &&
+								b1.lecture == NkRrLecture::Lue && q1.volume.reflets == 0,
+							"un fichier SANS sondes de reflet que la qualite demande : refuse ; « reflets 0 » au bloc : accepte");
+					(void)NkFile::WriteAllText(scene, texte); // le bloc d'avant, et le fichier d'avant, pour la suite
+					(void)NkRrEcrireLumiere(nklp, at, v, 2.125f);
+				}
 				bloc.actif = false;
 				(void)NkRrEcrireLumierePrecalculee(bloc, false, texte, sizeof(texte));
 				(void)NkFile::WriteAllText(scene, texte);

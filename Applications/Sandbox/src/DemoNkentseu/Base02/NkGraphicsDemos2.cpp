@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGraphicsDemos.cpp
 // Démos complètes pour chaque API graphique.

@@ -1,7 +1,7 @@
 // =============================================================================
 // NkSableCheck — UNE ROUE PASSE, LE SOL GARDE-T-IL SON ORNIERE ? ET LE TAS
 //                S'EFFONDRE-T-IL AU-DELA DE SON ANGLE DE REPOS ?
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Sederis - Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis - Rihen
 // =============================================================================
 // Quatre familles de criteres, chacune avec ses negatifs, et cinq mutations.
 //

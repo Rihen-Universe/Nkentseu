@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontDetect.h
 // DESCRIPTION: Détection automatique du type de fonte (bitmap vs vectorielle)

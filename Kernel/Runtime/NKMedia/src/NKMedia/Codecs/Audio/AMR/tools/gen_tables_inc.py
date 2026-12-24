@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # ============================================================================
 # Generation de NkAmrTables.inc a partir des donnees extraites mecaniquement :
 #  - tabs_dump.json   : tableaux des fichiers *.tab de 3GPP TS 26.073 (donnees)

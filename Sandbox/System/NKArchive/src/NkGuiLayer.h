@@ -29,7 +29,7 @@
 //  a l'entree, et l'aller-retour serait mesure sur un fichier que personne n'a
 //  sur son disque. `fopen(..., "rb")` : les octets, tels quels.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 

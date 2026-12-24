@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUSDALoader.cpp — NKRenderer (Mesh/) — USD ASCII (.usda), zero-STL.
 // =============================================================================

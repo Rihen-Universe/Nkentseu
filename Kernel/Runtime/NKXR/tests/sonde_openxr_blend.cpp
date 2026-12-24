@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/sonde_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
 // sans ouvrir de fenetre ni de renderer.

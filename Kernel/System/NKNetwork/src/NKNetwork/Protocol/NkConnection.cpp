@@ -16,7 +16,7 @@
 //   • NkReliableUDP.h : Couche RUDP pour fiabilité du transport
 //   • NkNetDefines.h : Types fondamentaux et constantes réseau
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -59,7 +59,7 @@ namespace {
 		NK_SYS_ACK,		/// Handshake : confirmation finale (client → serveur)
 		NK_SYS_PING,	/// Heartbeat : mesure de RTT et keep-alive
 		NK_SYS_PONG,	/// Heartbeat : réponse au ping
-		NK_SYS_FIN,		/// Déconnexion gracieuse : demande de fermeture
+		NK_SYS_END,		/// Déconnexion gracieuse : demande de fermeture
 		NK_SYS_DATA		/// Paquet de données applicatives (après handshake)
 	};
 
@@ -298,13 +298,13 @@ namespace nkentseu {
 			mState = NkConnectionState::NK_CONNECTION_DISCONNECTING;
 
 			// Envoi du paquet FIN si possible
-			NkSystemHeader finHeader;
-			finHeader.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_FIN);
-			finHeader.challenge = mLocalChallenge;
-			finHeader.peerId = mLocalPeerId.value;
+			NkSystemHeader headerEnd;
+			headerEnd.type = static_cast<uint8>(NkSystemPacketType::NK_SYS_END);
+			headerEnd.challenge = mLocalChallenge;
+			headerEnd.peerId = mLocalPeerId.value;
 
 			uint8 buffer[NkSystemHeader::kSize];
-			finHeader.Serialize(buffer);
+			headerEnd.Serialize(buffer);
 
 			const NkNetResult result =
 				mRUDP.Send(buffer, NkSystemHeader::kSize, NkNetChannel::NK_NET_CHANNEL_RELIABLE_ORDERED);
@@ -471,7 +471,7 @@ namespace nkentseu {
 				if (payload[0] != kProtocolMagic || payload[1] != kProtocolVersion)
 					return false;
 				const uint8 t = payload[2];
-				return t <= static_cast<uint8>(NkSystemPacketType::NK_SYS_FIN);
+				return t <= static_cast<uint8>(NkSystemPacketType::NK_SYS_END);
 			};
 
 			auto tryProcessSystemHeader = [&](const uint8 *payload, uint32 payloadSize) -> bool {
@@ -496,7 +496,7 @@ namespace nkentseu {
 					case NkSystemPacketType::NK_SYS_PONG:
 						ProcessPong(payload, payloadSize);
 						return true;
-					case NkSystemPacketType::NK_SYS_FIN:
+					case NkSystemPacketType::NK_SYS_END:
 						NK_NET_LOG_INFO("FIN recu de {} — deconnexion", mRemoteAddr.ToString().CStr());
 						ForceDisconnect();
 						return true;

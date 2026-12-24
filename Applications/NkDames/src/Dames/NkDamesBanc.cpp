@@ -11,7 +11,7 @@
 // le banc est passe au ROUGE sur le bon cas, code de sortie 1. Un banc qui n a
 // jamais rougi est une intention, pas un controle.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Dames/NkDamesBanc.h"

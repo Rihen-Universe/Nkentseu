@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltLaplace.cpp — Laplace coder CELT (libopus laplace.c).
 // =============================================================================

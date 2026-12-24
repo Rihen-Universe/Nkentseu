@@ -5,7 +5,7 @@
 // (hooks par défaut) et NkNetWorld (registre + snapshots delta/keyframe +
 // inputs). Voir NkNetWorld.h pour l'architecture et le protocole filaire.
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-07-12
 // LICENCE  : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================

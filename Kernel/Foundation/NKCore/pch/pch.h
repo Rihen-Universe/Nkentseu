@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\pch\pch.h
 // DESCRIPTION: En-tête précompilé pour la compilation
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 

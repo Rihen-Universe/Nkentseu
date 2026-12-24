@@ -1,0 +1,465 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Table de NKMedia (mock-rig-29, 24/12/2026) : les noms français du module en anglais. Voir ../README.md.
+# Écartés à dessein : « Vert » = vertical (AV1, HEVC, VP9, H.264), xMis/yMis, par (parité), de (fin de données
+# EBML), en (Encode), et les tables « dico » de l'AMR (noms 3GPP, écrites par tools/gen_tables_inc.py).
+NKMedia	enum	nkentseu::media::(anonymous)::MatriceYuv	YuvMatrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::DiagArchive::catalogueIllisible	unreadableCatalog		
+NKMedia	field	nkentseu::media::DiagArchive::decompressionRatee	decompressionFailed		
+NKMedia	field	nkentseu::media::DiagArchive::dossiers	folders		
+NKMedia	field	nkentseu::media::DiagArchive::mauvaiseExtension	badExtension		
+NKMedia	field	nkentseu::media::DiagArchive::pasDuTexte	notText		
+NKMedia	field	nkentseu::media::DiagArchive::tropGros	tooLarge		
+NKMedia	field	nkentseu::media::EntreeZip::methode	method		
+NKMedia	field	nkentseu::media::EntreeZip::nom	name		
+NKMedia	field	nkentseu::media::EntreeZip::tailleComp	compressedSize		
+NKMedia	field	nkentseu::media::EntreeZip::tailleDecomp	uncompressedSize		
+NKMedia	field	nkentseu::media::NkAacEncoder::mDernierFacteur	mLastFactor		
+NKMedia	field	nkentseu::media::NkAacEncoder::mOuvert	mOpen		
+NKMedia	field	nkentseu::media::NkAacEncoder::mutationSansFacteurDeux	mutationWithoutFactorTwo		
+NKMedia	field	nkentseu::media::NkH264Encoder::Profil::deblocageMs	deblockingMs		
+NKMedia	field	nkentseu::media::NkH264Encoder::Profil::mbSautes	mbSkipped		
+NKMedia	field	nkentseu::media::NkH264Encoder::Profil::mouvementMs	motionMs		
+NKMedia	field	nkentseu::media::NkH264Encoder::Profil::positionsEntieres	integerPositions		
+NKMedia	field	nkentseu::media::NkH264Encoder::Profil::residuMs	residualMs		
+NKMedia	field	nkentseu::media::NkH264Encoder::Profil::sautMs	skipMs		
+NKMedia	field	nkentseu::media::NkH264Encoder::mDepuisIdr	mSinceIdr		
+NKMedia	field	nkentseu::media::NkH264Encoder::mForcerIdr	mForceIdr		
+NKMedia	field	nkentseu::media::NkH264Encoder::mPlanLignes	mPlaneLines		
+NKMedia	field	nkentseu::media::NkH264Encoder::mPlansPrets	mPlanesReady		
+NKMedia	field	nkentseu::media::NkH264Encoder::mProfil	mProfile		
+NKMedia	field	nkentseu::media::NkH264Encoder::mProfilActif	mProfileActive		
+NKMedia	field	nkentseu::media::NkH264Encoder::mutationPlansArrondi	mutationRoundedPlanes		
+NKMedia	field	nkentseu::media::NkH264Encoder::mutationRechercheZero	mutationZeroSearch		
+NKMedia	field	nkentseu::media::NkH264Encoder::rechercheExhaustive	exhaustiveSearch		
+NKMedia	field	nkentseu::media::NkH264Encoder::tranches	slices		
+NKMedia	field	nkentseu::media::NkVideoReader::SelfTestCouleurs()::Media::fichier	file	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::NkVideoReader::SelfTestCouleurs()::Media::matrice	matrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::NkVideoReader::SelfTestCouleurs()::Media::pleinePlage	fullRange	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::NkVideoReader::SelfTestH264()::Scenario::aplat	flat	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::NkVideoReader::SelfTestH264()::Scenario::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::NkVideoReader::SelfTestH264()::Scenario::pas	step	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	field	nkentseu::media::NkVideoReaderInfo::matrice	matrix		
+NKMedia	field	nkentseu::media::NkVideoReaderInfo::pleinePlage	fullRange		
+NKMedia	field	nkentseu::media::NkVideoRecorder::Item::imageCle	keyFrame		
+NKMedia	field	nkentseu::media::PageAspiree::blocsGardes	keptBlocks		
+NKMedia	field	nkentseu::media::PageAspiree::blocsJetes	droppedBlocks		
+NKMedia	field	nkentseu::media::PageAspiree::texte	text		
+NKMedia	field	nkentseu::media::ReglesAspiration::delaiMs	delayMs		
+NKMedia	field	nkentseu::media::ReglesAspiration::longueurMini	minLength		
+NKMedia	field	nkentseu::media::ReglesAspiration::profondeurMax	maxDepth		
+NKMedia	field	nkentseu::media::pdf::(anonymous)::Lex::mDernierMcid	mLastMcid	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	field	nkentseu::media::pdf::(anonymous)::T1Etat::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	field	nkentseu::media::pdf::(anonymous)::T1Etat::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	field	nkentseu::media::pdf::(anonymous)::T1Etat::pile	stack	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	field	nkentseu::media::pdf::(anonymous)::T1Std::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	field	nkentseu::media::pdf::NkPdfBloc::niveau	level		
+NKMedia	field	nkentseu::media::pdf::NkPdfBloc::texte	text		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::aFuseau	hasTimeZone		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::annee	year		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::brut	raw		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::fuseauMin	timeZoneMinutes		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::heure	hour		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::jour	day		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::mois	month		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::seconde	second		
+NKMedia	field	nkentseu::media::pdf::NkPdfDate::valide	valid		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocColonnes::hauteurMediane	medianHeight		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocColonnes::multiColonnes	multiColumn		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocColonnes::pagesAnalysees	pagesAnalyzed		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocColonnes::pagesMultiColonnes	multiColumnPages		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::auteur	author		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::createur	creator		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::langue	language		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::motsCles	keywords		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::producteur	producer		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::sujet	subject		
+NKMedia	field	nkentseu::media::pdf::NkPdfDocInfo::titre	title		
+NKMedia	field	nkentseu::media::pdf::NkPdfFont::mAvaitToUnicode	mHadToUnicode		
+NKMedia	field	nkentseu::media::pdf::NkPdfFont::mCffIndexe	mCffIndexed		
+NKMedia	field	nkentseu::media::pdf::NkPdfPageColonnes::gouttiereLargeur	gutterWidth		
+NKMedia	field	nkentseu::media::pdf::NkPdfPageColonnes::gouttiereX	gutterX		
+NKMedia	field	nkentseu::media::pdf::NkPdfPageColonnes::multiColonnes	multiColumn		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::nSondeCodes	nProbeCodes		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::nSondeTable	nProbeTable		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::sondeCodes	probeCodes		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::sondeEntrees	probeEntries		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::sondeFont	probeFont		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::sondeFontName	probeFontName		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::sondeTable	probeTable		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::sondeTwoByte	probeTwoByte		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::tuDeclaree	tuDeclared		
+NKMedia	field	nkentseu::media::pdf::NkPdfStructIndex::Entree::niveau	level		
+NKMedia	field	nkentseu::media::pdf::NkPdfStructIndex::Entree::rang	rank		
+NKMedia	field	nkentseu::media::pdf::NkPdfStructIndex::mEntrees	mEntries		
+NKMedia	field	nkentseu::media::pdf::NkPdfStructIndex::mPageObjets	mPageObjects		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::Glyphe::debut	start		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::Glyphe::longueur	length		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::Glyphe::nom	name		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mEncodage	mEncoding		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mEncodageStandard	mStandardEncoding		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mGlyphes	mGlyphs		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mMatrice	mMatrix		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mPrive	mPrivate		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mSubrDebut	mSubrStart		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mSubrLongueur	mSubrLength		
+NKMedia	field	nkentseu::media::pdf::NkPdfType1::mValide	mValid		
+NKMedia	function	nkentseu::media::(anonymous)::BornerOctet	ClampByte	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::Canal	EncodeChannel	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::H264EnParallele	H264InParallel	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::MatriceDepuisH264	MatrixFromH264	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::MatriceDepuisVp9	MatrixFromVp9	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::NomMatrice	MatrixName	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::Preparer	Prepare	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::Quantifier	Quantize	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::Spectre	Spectrum	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::YuvVersRgba	YuvToRgba	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	function	nkentseu::media::BlocDArticle	ArticleBlock		
+NKMedia	function	nkentseu::media::CheminInterdit	IsPathDisallowed		
+NKMedia	function	nkentseu::media::CommandeAGarderLArgument	CommandKeepsArgument		
+NKMedia	function	nkentseu::media::DossierDe	FolderOf		
+NKMedia	function	nkentseu::media::EnvironnementAJeter	EnvironmentToDrop		
+NKMedia	function	nkentseu::media::EstPageLisible	IsReadablePage		
+NKMedia	function	nkentseu::media::ExtraireEntree	ExtractEntry		
+NKMedia	function	nkentseu::media::HoteDe	HostOf		
+NKMedia	function	nkentseu::media::LatexVersTexte	LatexToText		
+NKMedia	function	nkentseu::media::Lire16	Read16		
+NKMedia	function	nkentseu::media::Lire32	Read32		
+NKMedia	function	nkentseu::media::LireArchive	ReadArchive		
+NKMedia	function	nkentseu::media::LireCatalogueZip	ReadZipCatalog		
+NKMedia	function	nkentseu::media::LireEpub	ReadEpub		
+NKMedia	function	nkentseu::media::LireFichierBrut	ReadRawFile		
+NKMedia	function	nkentseu::media::LireLatex	ReadLatex		
+NKMedia	function	nkentseu::media::LireRobots	ReadRobots		
+NKMedia	function	nkentseu::media::MemeMot	SameWord		
+NKMedia	function	nkentseu::media::PageWebVersTexte	WebPageToText		
+NKMedia	function	nkentseu::media::RacineDe	RootOf		
+NKMedia	function	nkentseu::media::ReleverLiens	CollectLinks		
+NKMedia	function	nkentseu::media::ResoudreLien	ResolveLink		
+NKMedia	function	nkentseu::media::RessembleADuTexte	LooksLikeText		
+NKMedia	function	nkentseu::media::XhtmlVersTexte	XhtmlToText		
+NKMedia	function	nkentseu::media::pdf::(anonymous)::Mediane	Median	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Blanc	T1Whitespace	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Chercher	T1Find	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Dechiffrer	T1Decrypt	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Detacher	T1Detach	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Egal	T1Equal	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Executer	T1Execute	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Glyphe	T1Glyph	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Jeton	T1Token	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Liens	T1Links	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Nombre	T1Number	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::pdf::(anonymous)::T1Verrou	T1Lock	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	function	nkentseu::media::pdf::AjouterUtf8	AppendUtf8		
+NKMedia	function	nkentseu::media::pdf::LireEntier	ReadInteger		
+NKMedia	function	nkentseu::media::pdf::LongueurC	CStringLength		
+NKMedia	function	nkentseu::media::pdf::NkPdfAnalyserColonnesPage	NkPdfAnalyzePageColumns		
+NKMedia	function	nkentseu::media::pdf::NkPdfAnalyserDate	NkPdfParseDate		
+NKMedia	function	nkentseu::media::pdf::NkPdfChaineVersUtf8	NkPdfStringToUtf8		
+NKMedia	function	nkentseu::media::pdf::NkPdfDetecterColonnes	NkPdfDetectColumns		
+NKMedia	function	nkentseu::media::pdf::NkPdfLireInfo	NkPdfReadInfo		
+NKMedia	function	nkentseu::media::pdf::NkPdfPartHorsStructure	NkPdfPartOutsideStructure		
+NKMedia	local	nkentseu::media::(anonymous)::Canal()::livre	book	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::Deblock()::bordGauche	leftEdge	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::Deblock()::bordHaut	topEdge	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::Fft512()::debut	start	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::Fft512()::pas	step	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::H264EnParallele()::aides	helpers	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::H264EnParallele()::faits	done	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::H264EnParallele()::sortis	exited	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::H264EnParallele()::suivant	next	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::H264EnParallele()::travail	work	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::(anonymous)::Preparer()::quart	quarter	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::BlocDArticle()::ponctue	punctuated	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	local	nkentseu::media::BlocDArticle()::separateurs	separators	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	local	nkentseu::media::CheminInterdit()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::CommandeAGarderLArgument()::liste	list	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::DossierDe()::coupe	cut	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::EnvironnementAJeter()::liste	list	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::ExtensionDeSource()::bas	lower	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	local	nkentseu::media::ExtraireEntree()::debut	start	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::ExtraireEntree()::ecrit	written	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::ExtraireEntree()::lenNom	nameLen	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::HoteDe()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::dedans	inside	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::ferme	closing	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::inclut	includes	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::marque	marker	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::ouvre	opening	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LatexVersTexte()::sous	child	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	local	nkentseu::media::LireArchive()::contenu	content	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	local	nkentseu::media::LireArchive()::entrees	entries	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	local	nkentseu::media::LireArchive()::lu	bytesRead	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	local	nkentseu::media::LireArchive()::taille	size	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	local	nkentseu::media::LireArchive()::texte	text	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	local	nkentseu::media::LireCatalogueZip()::lenNom	nameLen	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireCatalogueZip()::nbEntrees	entryCount	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireCatalogueZip()::trouve	found	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireEpub()::entrees	entries	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireEpub()::lu	bytesRead	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireEpub()::taille	size	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireEpub()::texte	text	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::LireRobots()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::LireRobots()::ligne	line	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::LireRobots()::pourTous	forAll	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::NkAacEncoder::EncodeFrame()::bas	low	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkAacEncoder::EncodeFrame()::cote	side	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkAacEncoder::EncodeFrame()::entete	header	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkAacEncoder::EncodeFrame()::haut	upper	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkAacEncoder::EncodeFrame()::hautSf	upperSf	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkAacEncoder::SelfTestMdct()::ecart	deviation	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkAacEncoder::SelfTestMdct()::graine	seed	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Decoder::DecodeFrame()::filtrer	doFilter	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Decoder::DecodeFrame()::lireEntete	readHeader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Decoder::DecodeFrame()::preparerTranche	prepareSlice	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Decoder::DecodeFrame()::tranchesNal	sliceNals	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::DeblockFrame()::(lambda)::operator()()::attendu	expected	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::DeblockFrame()::deblocMb	deblockMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::DeblockFrame()::faits	done	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::DeblockFrame()::fils	threads	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::EncodePFrame()::profils	profiles	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::EncoderTrancheP()::saute	skipped	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::EncoderTrancheP()::tSaut	tSkip	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::PreparerPlans()::(lambda)::operator()()::yDebut	yStart	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::PreparerPlans()::(lambda)::operator()()::yFin	yEnd	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::PreparerPlans()::arrondiJ	roundedJ	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::PreparerPlans()::bandes	bands	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::PreparerPlans()::fils	threads	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::RechercheRapide()::cout	cost	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::RechercheRapide()::entier	toInteger	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::RechercheRapide()::essayer	tryCandidate	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::RechercheRapide()::kInfini	kInfinity	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::RechercheRapide()::pas	step	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::WriteFrame()::tProfil0	tProfile0	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkH264Encoder::WriteFrame()::tProfil1	tProfile1	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::Impl::Decode()::matrice	matrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::Impl::Decode()::pleinePlage	fullRange	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::Impl::Vp9ScanUnits()::couleurCourante	currentColor	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::Impl::Vp9ScanUnits()::pleinePlageCourante	currentFullRange	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::Impl::Vp9ScanUnits()::premiere	first	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::critere	criterion	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::echecs	failures	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::kHauteur	kHeight	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::kLargeur	kWidth	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::kMire	kTestPattern	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::lues	framesRead	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::memes	same	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pire	worst	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pireCase	worstCase	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pireDetail	worstDetail	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::pireImage	worstImage	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestCouleurs()::tailleFausse	wrongSize	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::pres	isNear	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::rouge	red	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::critere	criterion	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::ecart	deviation	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::ecartTrop	deviationTooLarge	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::echecs	failures	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::estFond	isBackground	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::estRouge	isRed	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::fondB	backgroundB	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::fondFaux	backgroundWrong	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::fondG	backgroundG	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::fondR	backgroundR	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::lues	framesRead	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::pireEcart	worstDeviation	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::rougeManque	redMissing	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::rougeOk	redOk	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::somme	sum	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::tailleFausse	wrongSize	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::NkVideoReader::SelfTestH264()::xCarre	xSquare	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	local	nkentseu::media::PageWebVersTexte()::blanc	blank	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	local	nkentseu::media::PageWebVersTexte()::bloc	block	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	local	nkentseu::media::PageWebVersTexte()::brut	raw	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	local	nkentseu::media::PageWebVersTexte()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	local	nkentseu::media::ReleverLiens()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::ReleverLiens()::guillemet	quote	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::ReleverLiens()::lien	link	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::ResoudreLien()::diese	hash	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::ResoudreLien()::rejets	rejected	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	local	nkentseu::media::XhtmlVersTexte()::aJeter	toDrop	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::XhtmlVersTexte()::bloc	block	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::XhtmlVersTexte()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::XhtmlVersTexte()::kAJeter	kToDrop	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::XhtmlVersTexte()::remplace	replaced	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::CffIndexer()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::CffIndexer()::texteGlyphe	glyphText	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::Lex::LireMcid()::kCle	kKey	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::Lex::Next()::debutDict	dictStart	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::Mediane()::cle	key	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::T1Dechiffrer()::clair	plain	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::T1Executer()::autre	other	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::T1Indexer()::interneSeul	internalOnly	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::T1Indexer()::texteGlyphe	glyphText	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::T1Nombre()::chiffre	encrypted	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::(anonymous)::T1Nombre()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::couverture	coverage	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::grille	grid	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::hauteur	height	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::hauteurs	heights	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::largeurGouttiere	gutterWidth	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::meilleurDeb	bestStart	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::meilleurLen	bestLen	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserColonnesPage()::seuilVide	emptyThreshold	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAnalyserDate()::signe	sign	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfInfo.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAssemblerParStructure()::blocs	blocks	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAssemblerParStructure()::cle	key	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAssemblerParStructure()::rCle	rKey	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfAssemblerParStructure()::rangs	ranks	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfChaineVersUtf8()::bas	low	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfInfo.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfChaineVersUtf8()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfInfo.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDetecterColonnes()::canevas	canvas	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDetecterColonnes()::hauteurs	heights	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDetecterColonnes()::rendu	renderer	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfColonnes.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::Inflate()::essai	attempt	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::(lambda)::operator()()::octet	byteValue	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::depart	first	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::garde	guard	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::lireCode	readCode	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::pile	stack	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::precedent	previous	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::prefixe	prefix	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::seuil	threshold	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::suffixe	suffix	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfDoc::LzwDecode()::suivant	next	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfLoad.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfFont::Load()::brut	raw	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfFont::Load()::clair	plain	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfFont::Load()::lien	link	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfFont::ParseType1Encoding()::estBlanc	isBlank	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfFont::ParseType1Encoding()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfFont::ToUnicode()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfPartHorsStructure()::canevas	canvas	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfPartHorsStructure()::hors	outside	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfPartHorsStructure()::rendu	renderer	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfPath::Flatten()::corde2	chord2	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRaster.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfRenderer::Run()::mcidPile	mcidStack	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfStructIndex::Construire()::racine	root	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfStructIndex::Construire()::rang	rank	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::borne	bound	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::chiffre	encrypted	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::cle	key	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::debut	start	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::moitie	half	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::sauve	saved	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	macro	NK_MEDIA_ASPIRATEUR_H	NK_MEDIA_CRAWLER_H		
+NKMedia	method	nkentseu::media::(anonymous)::DecCtx::MbDispo	MbAvailable	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	method	nkentseu::media::NkAacEncoder::DernierFacteur	LastFactor		
+NKMedia	method	nkentseu::media::NkH264Encoder::ActiverProfil	EnableProfile		
+NKMedia	method	nkentseu::media::NkH264Encoder::EcrireEnteteTranche	WriteSliceHeader		
+NKMedia	method	nkentseu::media::NkH264Encoder::EncoderTrancheI	EncodeSliceI		
+NKMedia	method	nkentseu::media::NkH264Encoder::EncoderTrancheP	EncodeSliceP		
+NKMedia	method	nkentseu::media::NkH264Encoder::ForcerImageCle	ForceKeyFrame		
+NKMedia	method	nkentseu::media::NkH264Encoder::LireProfil	ReadProfile		
+NKMedia	method	nkentseu::media::NkH264Encoder::McLumaBorne	McLumaBounded		
+NKMedia	method	nkentseu::media::NkH264Encoder::PreparerPlans	PreparePlanes		
+NKMedia	method	nkentseu::media::NkH264Encoder::ProfilCourant	CurrentProfile		
+NKMedia	method	nkentseu::media::NkH264Encoder::ProfilMaintenantMs	ProfileNowMs		
+NKMedia	method	nkentseu::media::NkH264Encoder::RechercheRapide	FastSearch		
+NKMedia	method	nkentseu::media::NkH264Encoder::TranchesEffectives	EffectiveSlices		
+NKMedia	method	nkentseu::media::NkVideoReader::SelfTestCouleurs	SelfTestColors		
+NKMedia	method	nkentseu::media::pdf::(anonymous)::Lex::DernierMcid	LastMcid	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::Lex::LireMcid	ReadMcid	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::T1Etat::Courbe	CurveTo	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::T1Etat::Deplacer	MoveTo	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::T1Etat::Fermer	Close	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::T1Etat::Ligne	LineTo	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::T1Etat::Pousser	Push	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	method	nkentseu::media::pdf::(anonymous)::T1Etat::Tirer	Pop	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	method	nkentseu::media::pdf::NkPdfFont::AvaitToUnicode	HadToUnicode		
+NKMedia	method	nkentseu::media::pdf::NkPdfFont::NbEntreesUni	UniEntryCount		
+NKMedia	method	nkentseu::media::pdf::NkPdfStructIndex::Construire	Build		
+NKMedia	method	nkentseu::media::pdf::NkPdfStructIndex::Parcourir	Walk		
+NKMedia	method	nkentseu::media::pdf::NkPdfStructIndex::Rang	Rank		
+NKMedia	method	nkentseu::media::pdf::NkPdfStructIndex::Taille	Size		
+NKMedia	method	nkentseu::media::pdf::NkPdfStructIndex::Valide	IsValid		
+NKMedia	method	nkentseu::media::pdf::NkPdfType1::Executer	Execute		
+NKMedia	parameter	nkentseu::media::(anonymous)::CoefsDe()::pleinePlage	fullRange	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::(anonymous)::H264EnParallele()::fils	threads	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	parameter	nkentseu::media::BlocDArticle()::longueurMini	minLength	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	parameter	nkentseu::media::CheminInterdit()::interdits	disallowed	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	parameter	nkentseu::media::CommandeAGarderLArgument()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::DossierDe()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::EnvironnementAJeter()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::EstPageLisible()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	parameter	nkentseu::media::ExtensionDeSource()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	parameter	nkentseu::media::ExtraireEntree()::taille	size	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	parameter	nkentseu::media::LatexVersTexte()::dossier	folder	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::LatexVersTexte()::profondeur	depth	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::LireArchive()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	parameter	nkentseu::media::LireArchive()::fichiers	files	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	parameter	nkentseu::media::LireArchive()::tailleMax	maxSize	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkArchive.h	
+NKMedia	parameter	nkentseu::media::LireCatalogueZip()::taille	size	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	parameter	nkentseu::media::LireEpub()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	parameter	nkentseu::media::LireFichierBrut()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::LireLatex()::chemin	path	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::LireLatex()::profondeur	depth	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkLatex.h	
+NKMedia	parameter	nkentseu::media::LireRobots()::interdits	disallowed	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	parameter	nkentseu::media::MemeMot()::mot	word	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	parameter	nkentseu::media::MemeMot()::reste	remaining	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkEpub.h	
+NKMedia	parameter	nkentseu::media::NkAacEncoder::EncodeFrame()::droite	right	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	parameter	nkentseu::media::NkAacEncoder::EncodeFrame()::gauche	left	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	parameter	nkentseu::media::NkAacEncoder::EncodeFrame()::trame	frame	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	parameter	nkentseu::media::NkAacEncoder::Open()::debit	bitrate	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	parameter	nkentseu::media::NkH264Encoder::ConvertToYuv()::(lambda)::operator()()::bande	band	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	parameter	nkentseu::media::NkH264Encoder::EcrireEnteteTranche()::premierMb	firstMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	parameter	nkentseu::media::NkH264Encoder::PreparerPlans()::(lambda)::operator()()::bande	band	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestCouleurs()::(lambda)::operator()()::texte	text	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestCouleurs()::dossier	folder	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestCouleurs()::rapport	report	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::aplat	flat	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestH264()::(lambda)::operator()()::texte	text	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestH264()::dossier	folder	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestH264()::rapport	report	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoRecorder::PushVideo()::imageCle	keyFrame	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoRecorder.cpp	
+NKMedia	parameter	nkentseu::media::PageWebVersTexte()::gardes	kept	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	parameter	nkentseu::media::PageWebVersTexte()::jetes	dropped	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	parameter	nkentseu::media::PageWebVersTexte()::longueurMini	minLength	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkPageWeb.h	
+NKMedia	parameter	nkentseu::media::ResoudreLien()::lien	link	Kernel/Runtime/NKMedia/src/NKMedia/Document/NkAspirateur.h	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::CffIndexer()::noms	names	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::Lex::LireMcid()::fin	end	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Chercher()::de	from	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Dechiffrer()::sauter	skip	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Egal()::debut	start	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Executer()::prive	privateData	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Executer()::subrDebut	subrStart	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Indexer()::noms	names	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Jeton()::debut	start	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Mutation()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1MutationProg()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::(anonymous)::T1Nombre()::debut	start	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Parcourir()::niveau	level	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Parcourir()::noeud	node	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Parcourir()::pageHeritee	inheritedPage	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Parcourir()::rang	rank	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Parcourir()::typeHerite	inheritedType	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Executer()::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Executer()::profondeurSeac	seacDepth	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::GlyphIndex()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Load()::longueur1	length1	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Outline()::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	struct	nkentseu::media::EntreeZip	ZipEntry		
+NKMedia	struct	nkentseu::media::NkH264Encoder::Profil	Profile		
+NKMedia	struct	nkentseu::media::PageAspiree	CrawledPage		
+NKMedia	struct	nkentseu::media::ReglesAspiration	CrawlRules		
+NKMedia	struct	nkentseu::media::pdf::(anonymous)::T1Etat	T1State	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	struct	nkentseu::media::pdf::(anonymous)::T1Lien	T1Link	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	struct	nkentseu::media::pdf::NkPdfBloc	NkPdfBlock		
+NKMedia	struct	nkentseu::media::pdf::NkPdfDocColonnes	NkPdfDocColumns		
+NKMedia	struct	nkentseu::media::pdf::NkPdfPageColonnes	NkPdfPageColumns		
+NKMedia	struct	nkentseu::media::pdf::NkPdfStructIndex::Entree	Entry		
+NKMedia	struct	nkentseu::media::pdf::NkPdfType1::Glyphe	Glyph		
+NKMedia	variable	nkentseu::media::(anonymous)::gPret	gReady	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.cpp	
+NKMedia	variable	nkentseu::media::(anonymous)::tlProfil	tlProfile	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	variable	nkentseu::media::(anonymous)::tlTrancheHaut	tlSliceTop	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.cpp	
+NKMedia	variable	nkentseu::media::NkH264Decoder::sMutationBanc	sBenchMutation		
+NKMedia	variable	nkentseu::media::NkH264Encoder::kPlanMarge	kPlaneMargin		
+NKMedia	variable	nkentseu::media::NkVideoReader::sMutationCouleurs	sColorsMutation		
+NKMedia	variable	nkentseu::media::pdf::kNkPdfSeuilHorsStructure	kNkPdfOutsideStructureThreshold		
+NKMedia	variable	nkentseu::media::pdf::kNkPdfSeuilPagesColonnes	kNkPdfColumnPagesThreshold		

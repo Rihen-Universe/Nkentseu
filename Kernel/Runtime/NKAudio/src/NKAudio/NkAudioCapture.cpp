@@ -1,7 +1,7 @@
 // =============================================================================
 // NKAudio/NkAudioCapture.cpp — implémentation (voir NkAudioCapture.h)
 // Ring buffer SPSC lock-free (NkAtomic) + backend WASAPI capture (Windows) + Null.
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKAudio/NkAudioCapture.h"
 #include "NKCore/NkAtomic.h"

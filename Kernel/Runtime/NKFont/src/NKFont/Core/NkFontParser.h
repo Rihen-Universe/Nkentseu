@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontParser.h
 // DESCRIPTION: Parser TTF/OTF/WOFF + rastériseur scanline + SDF.

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkMatGraphCheck — banc CONSOLE du graphe de materiaux (couche 3 sur NKGraph).
 //

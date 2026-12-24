@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """Generateur de planche_01_noeuds.svg.
 
 ECRIT LE 22/08, et il arrive APRES la planche : celle-ci a ete dessinee

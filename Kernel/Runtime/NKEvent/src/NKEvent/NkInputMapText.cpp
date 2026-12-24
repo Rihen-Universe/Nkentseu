@@ -31,7 +31,7 @@
 //   Les codes sont ceux de NkInputCode::ToString / FromString : le vocabulaire
 //   des touches est celui de NkLoadBindings, il n'y en a pas un second.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

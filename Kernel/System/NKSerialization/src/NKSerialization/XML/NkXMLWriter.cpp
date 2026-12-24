@@ -9,7 +9,7 @@
 //  - Attribution du type sémantique pour préservation round-trip
 //  - Aucune allocation dynamique inutile : buffer réutilisé par l'appelant
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

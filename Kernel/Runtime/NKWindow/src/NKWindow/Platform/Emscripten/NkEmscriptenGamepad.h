@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkEmscriptenGamepad.h - WASM gamepad backend via navigator.getGamepads()

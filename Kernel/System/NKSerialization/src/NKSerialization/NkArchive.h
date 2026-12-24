@@ -17,7 +17,7 @@
 //   NkArchiveNode   → conteneur polymorphe (scalaire | objet | array)
 //   NkArchive       → table associative ordonnée clé → NkArchiveNode
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

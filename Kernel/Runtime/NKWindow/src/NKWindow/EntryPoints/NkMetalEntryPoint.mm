@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkMetalEntryPoint.mm
 // Point d'entrée applicatif macOS / iOS pour le contexte Metal NkEngine.

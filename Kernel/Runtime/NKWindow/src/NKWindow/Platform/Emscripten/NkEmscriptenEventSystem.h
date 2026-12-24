@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkEmscriptenEventSystem.h â€” WASM/Emscripten platform data for NkEventSystem

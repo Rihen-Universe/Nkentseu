@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkMP3Codec.cpp
  * @Brief   Decodeur MP3 (MPEG-1/2 Layer 3) en style Nkentseu.

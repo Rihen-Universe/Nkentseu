@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkEncoding.cpp
 // DESCRIPTION: Implémentation des fonctions de base pour la détection et validation d'encodage
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

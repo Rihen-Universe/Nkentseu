@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "NkContext.h"
 #include "NkWindow.h"
 #include "NKPlatform/NkPlatformDetect.h"

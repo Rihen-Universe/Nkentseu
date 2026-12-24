@@ -8,7 +8,7 @@
 //  - Optimisations AVX2 isolées dans des fonctions internes anonymes
 //  - Fallbacks portables garantis pour toutes les plateformes
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

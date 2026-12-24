@@ -19,7 +19,7 @@
 //     dans les signatures publiques hautes) pour que l'étage 2 puisse y
 //     accrocher le handle runtime sans changer les appelants.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

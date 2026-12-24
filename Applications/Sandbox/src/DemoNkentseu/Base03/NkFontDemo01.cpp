@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkFontDemo.cpp
 // Démo NKFont multi-backend — rendu de texte 2D

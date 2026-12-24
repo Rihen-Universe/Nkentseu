@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHIDemo.cpp
 // Démo graphique : fenêtre NkWindow + OpenGL via GLAD

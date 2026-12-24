@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo5_Materials.cpp  — Demo 5 : evolutions M.2+ par dessus Demo4
 //

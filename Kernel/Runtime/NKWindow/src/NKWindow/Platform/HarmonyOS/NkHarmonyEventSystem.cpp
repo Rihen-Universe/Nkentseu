@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkHarmonyEventSystem.cpp — HarmonyOS event system (STUB)
 //

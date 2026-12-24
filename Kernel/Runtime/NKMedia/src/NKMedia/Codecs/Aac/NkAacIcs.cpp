@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacIcs.cpp — flux d'un canal AAC-LC (ISO 14496-3 §4.4.2).
 // Chemin AAC-LC standard (pas d'ER/RVLC, pas de prédiction, pas de gain control).

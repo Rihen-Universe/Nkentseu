@@ -1,7 +1,7 @@
 """NkSableCheck -- une roue passe, le sol garde-t-il son orniere ? et le tas
 s'effondre-t-il au-dela de son angle de repos ?
 
-AUTEUR : TEUGUIA TADJUIDJE Rodolf Sederis - Rihen
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis - Rihen
 
 APPLICATION et non `tests/` : la politique du workspace desactive l'execution des
 tests unitaires depuis le 12/03 ; un banc qui doit prouver quelque chose est un

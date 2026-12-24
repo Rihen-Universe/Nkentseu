@@ -11,7 +11,7 @@
 //
 // NON supporte : USDC/USDZ binaire (crate), references/payloads, transforms de
 // Xform parents, materiaux. Sortie : NkGLTFMeshData.
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"

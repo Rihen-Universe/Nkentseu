@@ -3,7 +3,7 @@
 // FICHIER: NKAudio/tests/NkAudioTests.cpp
 // DESCRIPTION: Tests unitaires et exemples d'utilisation du module NKAudio
 //              Démontre l'usage type DAW / beatmaker / SFX temps réel
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // -----------------------------------------------------------------------------

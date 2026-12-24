@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkEmscriptenEventSystem.cpp
 // WASM/Emscripten implementation of platform-specific NkEventSystem methods.

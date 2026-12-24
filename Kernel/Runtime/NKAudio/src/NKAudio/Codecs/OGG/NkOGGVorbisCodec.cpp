@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkOGGVorbisCodec.cpp
  * @Brief   Decodeur OGG Vorbis pour Nkentseu (float32 interleaved).

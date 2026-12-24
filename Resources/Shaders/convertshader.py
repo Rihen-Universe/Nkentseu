@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # convert_to_nkentseu_format.py
 import sys
 import os

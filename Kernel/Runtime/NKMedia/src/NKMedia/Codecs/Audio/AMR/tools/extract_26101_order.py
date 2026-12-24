@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # ============================================================================
 # Extraction MECANIQUE des tables d'ordonnancement des bits (Annexe B) de
 # 3GPP TS 26.101 (26101-i00.docx, livraison officielle du standard).

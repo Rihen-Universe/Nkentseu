@@ -39,7 +39,7 @@
 //
 // Zero-STL : aucune dependance std::, conteneurs/chaines maison, NKMemory.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date   : 2026-06-24
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

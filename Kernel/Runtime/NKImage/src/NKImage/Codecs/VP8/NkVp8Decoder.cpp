@@ -12,7 +12,7 @@
 // nombre de partitions §9.5 est lu APRÈS les deltas de filtre de boucle et AVANT la
 // quantification, ce qui n'est pas évident à la simple lecture du RFC).
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKImage/Codecs/VP8/NkVp8Decoder.h"
 #include "NKImage/Codecs/VP8/NkVp8Tables.inc"

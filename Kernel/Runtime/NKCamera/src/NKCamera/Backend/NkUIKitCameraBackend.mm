@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUIKitCameraBackend.mm — AVFoundation iOS + CMMotionManager (IMU)
 // COMPLET ET FONCTIONNEL

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // World/NkWorld.cpp — Implémentation des méthodes non-inline de NkWorld
 // =============================================================================

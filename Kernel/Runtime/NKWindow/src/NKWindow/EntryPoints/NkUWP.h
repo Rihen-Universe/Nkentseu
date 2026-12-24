@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkUWP.h - Point d'entree UWP pur (CoreApplication/CoreWindow).

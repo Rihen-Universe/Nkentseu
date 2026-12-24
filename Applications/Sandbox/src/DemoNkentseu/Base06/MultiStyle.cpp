@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Example_MultiStyle.cpp
 // Exemples variés : Anime/Toon, Rendu 2D pur, Offscreen RTT, Archviz

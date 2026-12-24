@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkContainerAudioStream.cpp
  * @Brief   Implementation ContainerAudioStream (demux + decode AAC/PCM par paquets).

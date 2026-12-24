@@ -1,4 +1,4 @@
-// AUTEUR : Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // test_rigides2d.cpp — la physique RIGIDE dans le plan (2026-09-29).
 //
@@ -161,7 +161,7 @@ namespace {
 		const bool touche = w.Raycast2D(coin, h);
 		Temoin(!touche, "(r3) boite tournee : un rayon dans le coin de l'englobante la manque", touche ? h.t : 0.f);
 		NkRayHit2D hb;
-		const bool approche = w.Raycast2DBoites(coin, hb);
+		const bool approche = w.Raycast2DBoxes(coin, hb);
 		Temoin(approche, "(r3n) l'ancien chemin (englobante) la touche au coin (t)", approche ? hb.t : -1.f);
 		// De face : le long de l'axe y = 0 depuis la gauche, la boite tournee est
 		// un losange de sommet (-0,707, 0) ; normale (-0,707, +/-0,707).

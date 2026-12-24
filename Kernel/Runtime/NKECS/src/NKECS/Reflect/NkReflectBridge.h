@@ -35,7 +35,7 @@
 //   Zero-STL : aucune dependance std:: ; allocations via les conteneurs maison
 //   et les registres a stockage statique de NKReflection.
 //
-//   Auteur : Rihen — 2026-06-24 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — 2026-06-24 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once

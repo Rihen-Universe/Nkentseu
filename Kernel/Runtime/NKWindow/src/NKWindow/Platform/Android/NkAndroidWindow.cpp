@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkAndroidWindow.cpp - NkWindow implementation for Android
 // =============================================================================

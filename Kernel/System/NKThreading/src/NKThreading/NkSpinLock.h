@@ -22,7 +22,7 @@
 //   NkSpinLock         : spin-lock optimisé pour sections <100 cycles
 //   NkScopedSpinLock   : guard RAII move-only pour gestion automatique
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -11,7 +11,7 @@
 //  - Synchronisation thread-safe via NKThreading/NkMutex
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Propriétaire - All Rights Reserved (see LICENSE)
 // =============================================================================

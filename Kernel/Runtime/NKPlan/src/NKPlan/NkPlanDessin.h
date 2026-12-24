@@ -31,6 +31,18 @@ namespace nkentseu {
 		/// bâtiment, ses reculs aux quatre limites et le coefficient d'emprise au sol.
 		NkString NkPlanSvgMasse(const NkPlanDocument &doc, nk_int32 numero, nk_int32 total);
 
+		/// (24/12, pour la fenêtre NKPlan.exe) L'EMPRISE AU SOL d'un bâtiment, celle que dessine et chiffre le plan de
+		/// masse : son niveau le plus bas, sans les vides ni les pièces ouvertes.
+		struct NkPlanEmpriseBatiment {
+			nk_size batiment = 0;				 ///< son rang dans doc.batiments
+			nk_int64 aire = 0;					 ///< en quarts (demi-unités²) : au nu extérieur (FORMES-4)
+			NkVector<NkVector<NkPlanPoint>> axe; ///< ses pièces et salles à l'axe des murs (demi-unités)
+			NkVector<NkVector<NkPlanPoint>> nu;	 ///< leurs contours au nu extérieur (demi-unités) ; l'emprise est leur union
+		};
+		/// Les emprises de tous les bâtiments, leur somme (quarts) et le coefficient d'emprise au sol (dix-millièmes ;
+		/// 0 sans terrain). Le plan de masse les dessine ; la fenêtre de NKPlan les affiche : un seul calcul.
+		void NkPlanEmprises(const NkPlanDocument &doc, NkVector<NkPlanEmpriseBatiment> &sortie, nk_int64 &total, nk_int64 &ces);
+
 		/// Le dossier : toutes les feuilles (un niveau par page, puis, pour chaque bâtiment, ses quatre façades et ses
 		/// deux coupes : NkPlanElevations.h), dans une page HTML prête à imprimer en A3 paysage.
 		NkString NkPlanHtmlDossier(const NkPlanDocument &doc);

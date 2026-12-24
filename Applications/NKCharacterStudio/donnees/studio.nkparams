@@ -1,0 +1,186 @@
+nkparams 1
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (24/12/2026, nkavatar-createur-1) LES PARAMÈTRES DE LA FENÊTRE DU STUDIO : la copie fidèle de
+# Tests/agents_14-10/nkcharacter_visage/visage_v4.nkparams (nkcharacter-visage-2, version calibrée), recopiée sans
+# changement plus bas, et une section « corps » ajoutée À LA FIN (les macros du corps de la source B qui n'avaient pas
+# de curseur : taille, muscle, proportions, poitrine, fermeté). Le corps entier suit ces curseurs, le visage aussi.
+# Pour retrouver l'original : les lignes 2 à la fin de visage_v4.nkparams sont celles qui suivent ce bloc.
+# (25/11/2026, nkcharacter-visage-2) VERSION CALIBRÉE par calibrer.py (criteres_v2.json « calibrage ») : 1 unité = 1 écart-type publié de la mesure principale (calibrer.UNITE), sinon 1 unité de B et A recalé sur le déplacement des repères ; plages réalistes [-2, 2] ou [-1, 1]. La v1 reste dans visage.nkparams.
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (25/11/2026, nkcharacter-visage) LES PARAMÈTRES DU VISAGE de NKCharacter Studio (cahier des charges § 5.3).
+# Chaque paramètre pilote la même intention dans deux sources :
+#   A = NOS zones (NkAvatarZonesParam, zones de tete_hm08.nkzones ; `zone:opérateur`, valeurs relatives au rayon) ;
+#   B = MakeHuman CC0 (un modificateur `nom` ou `nom:max`, `lr-` = les deux côtés ; ou une macro).
+# Le défaut est le neutre. Les plages vont au-delà de [-1, 1] pour le stylisé et la caricature.
+# param <id> <catégorie> <min> <max> <défaut> [symetrie]
+
+# --- identité (B seulement : nos zones n'ont pas de données d'âge, de sexe ni d'ascendance)
+param age identite 1 90 25
+  pilote B age 1
+param genre identite 0 1 0.5
+  pilote B genre 1
+param africaine identite 0 1 0.333333343
+  pilote B africaine 1
+param asiatique identite 0 1 0.333333343
+  pilote B asiatique 1
+param caucasienne identite 0 1 0.333333343
+  pilote B caucasienne 1
+param graisse identite 0 1 0.5
+  pilote B poids 1
+
+# --- crâne et tête
+param tete_taille crane -2 2 0
+  pilote B head-scale-vert 0.302752
+  pilote B head-scale-horiz 0.302752
+  pilote B head-scale-depth 0.302752
+  pilote A tete:grossir 1.19927
+param crane_long crane -2 2 0
+  pilote B head-back-scale-depth 0.221477
+  pilote A crane:sortir 0.152486
+param crane_rond crane -2 2 0
+  pilote B head-round 0.424242 neg 0
+  pilote A crane:bomber 0.2
+param front_hauteur front -1 1 0
+  pilote B forehead-scale-vert 1
+  pilote A front:allonger 0.2
+param front_bombe front -1 1 0
+  pilote B forehead-trans:forward 1
+  pilote A front:sortir 0.214721
+param arcades front -2 2 0 symetrie
+  pilote B eyebrows-trans:forward 0.321089
+  pilote A arcades:sortir 0.3
+
+# --- pommettes, orbites, yeux
+param pommettes pommettes -1 1 0 symetrie
+  pilote B lr-cheek-bones 1
+  pilote A pommettes:sortir 0.540097
+param orbites_profondeur yeux -1 1 0 symetrie
+  pilote B lr-eye-push1 -1
+  pilote A orbites:sortir -0.517938
+param yeux_ecart yeux -2 2 0 symetrie
+  pilote B lr-eye-trans:out 0.465517
+  pilote A yeux:deplacer 0.143985,0,0
+param yeux_taille yeux -2 2 0 symetrie
+  pilote B lr-eye-scale 0.332977
+  pilote A yeux:grossir 0.0636917
+param yeux_inclinaison yeux -1 1 0 symetrie
+  pilote B lr-eye-corner1 1
+  # (A : pas de pilote ; tourner une zone d'oeil n'a pas d'axe sûr ici : noté, non fait)
+param paupieres yeux -1 1 0 symetrie
+  pilote B lr-eye-height2 1
+  pilote A yeux:echelle 0.578536,0,0
+
+# --- nez
+param nez_largeur nez -2 2 0
+  pilote B nose-scale-horiz 0.216495
+  pilote B nose-flaring 0.108247
+  pilote A narines:deplacer 0.43217,0,0
+param nez_longueur nez -2 2 0
+  pilote B nose-scale-vert 0.804878
+  pilote A nez:allonger 0.137917
+param nez_pointe nez -1 1 0
+  pilote B nose-trans:forward 1
+  pilote A pointe_nez:sortir 1.71148
+param nez_pont nez -1 1 0
+  pilote B nose-hump 1
+  pilote A pont_nez:sortir 1.09167
+param narines nez -1 1 0
+  pilote B nose-nostrils-width 1
+  pilote A narines:grossir 1.22812
+
+# --- bouche
+param levres_volume bouche -2 2 0
+  pilote B mouth-upperlip-volume 0.528749
+  pilote B mouth-lowerlip-volume 0.528749
+  pilote A levres:bomber 0.3
+param levres_epaisseur bouche -2 2 0
+  pilote B mouth-upperlip-height 0.433333
+  pilote B mouth-lowerlip-height 0.433333
+  pilote A levres:echelle 0.154339,0,0
+param bouche_largeur bouche -2 2 0 symetrie
+  pilote B mouth-scale-horiz 0.3
+  pilote A commissures:deplacer 0.361533,0,0
+
+# --- mâchoire, menton
+param machoire_largeur machoire -2 2 0 symetrie
+  pilote B chin-bones 9.83333
+  pilote A machoire:deplacer 0.298593,0,0
+param machoire_carree machoire -1 1 0
+  pilote B head-square 1 neg 0
+  pilote A machoire:sortir 0.811373
+param menton_projection menton -1 1 0
+  pilote B chin-prominent 1
+  pilote A menton:sortir 0.576994
+param menton_largeur menton -1 1 0
+  pilote B chin-width 1
+  pilote A menton:grossir 0.2
+param menton_hauteur menton -2 2 0
+  pilote B chin-height 0.220587
+  pilote A menton:allonger 4
+
+# --- oreilles
+param oreilles_taille oreilles -1 1 0 symetrie
+  pilote B lr-ear-scale 1
+  pilote A oreilles:grossir 0.3
+param oreilles_decollees oreilles -1 1 0 symetrie
+  pilote B lr-ear-wing 1
+  pilote A oreilles:deplacer 0.3,0,0
+
+# --- graisses
+param joues_graisse graisses -1 1 0 symetrie
+  pilote B lr-cheek-volume 1
+  pilote A joues:sortir 0.769845
+param bajoues graisses 0 1 0 symetrie
+  pilote B head-fat 0.5
+  pilote B mouth-laugh-lines:out 0.5
+  pilote A bajoues:sortir 1.88129
+  pilote A bajoues:deplacer 0,-0.940643,0
+param double_menton graisses 0 1 0
+  pilote B neck-double 1
+  pilote A double_menton:sortir 0.4
+# (25/11/2026, nkcharacter-visage-4) PARAMÈTRES AJOUTÉS pour la femme africaine refaite et la PLANCHE D'ÉTENDUE (les
+# paramètres ci-dessus sont ceux de visage_v2.nkparams, inchangés). Source B : les cibles de MakeHuman (CC0) ;
+# source A : les opérateurs pendre et pli de NKAvatar (NkAvatarZonesParam), sur nos zones. Non calibrés : 1 unité = 1
+# unité de la cible MakeHuman (|poids| <= 1, sa plage sculptée).
+param nez_grec nez -1 1 0
+  pilote B nose-greek 1
+param nez_courbe nez -1 1 0
+  pilote B nose-curve 1
+param nez_pointe_haut nez -1 1 0
+  pilote B nose-point 1
+param nez_volume nez -1 1 0
+  pilote B nose-volume 1
+param front_nubien front -1 1 0
+  pilote B forehead-nubian 1
+param paupiere_pli yeux -1 1 0 symetrie
+  pilote B lr-eye-eyefold:convex 1
+param paupiere_tombante yeux -1 1 0 symetrie
+  pilote B lr-eye-eyefold:up -1
+param yeux_poches yeux 0 1 0 symetrie
+  pilote B lr-eye-bag:incr 1
+param oreilles_lobe oreilles -1 1 0 symetrie
+  pilote B lr-ear-lobe 1
+param cou_gras graisses 0 1 0
+  pilote B neck-scale-horiz 0.5
+  pilote B neck-scale-depth 0.5
+param joues_creuses graisses 0 1 0 symetrie
+  pilote B lr-cheek-volume -1
+param affaissement graisses 0 1 0
+  pilote A joues:pendre 0.3,0.5,0.5
+  pilote A bajoues:pendre 0.4,0.4,0.5
+  pilote A double_menton:pendre 0.3,0.5,0.5
+param sillon_nasogenien graisses 0 1 0
+  pilote A joues:pli 0.12,0.6,0.15
+
+# --- corps (24/12/2026, nkavatar-createur-1) : les macros du corps entier de la source B, neutre = 0,5 (comme le
+# neutre de NkSourceMakeHuman.cpp). Une valeur relative au défaut, comme toutes les macros de ce fichier.
+param taille corps 0 1 0.5
+  pilote B taille 1
+param muscle corps 0 1 0.5
+  pilote B muscle 1
+param proportions corps 0 1 0.5
+  pilote B proportions 1
+param poitrine corps 0 1 0.5
+  pilote B poitrine 1
+param fermete corps 0 1 0.5
+  pilote B fermete 1

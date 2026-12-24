@@ -55,7 +55,7 @@
 //   • Annuler les requêtes asynchrones via Cancel() si nécessaire (cleanup)
 //   • Les callbacks asynchrones sont invoqués depuis le thread réseau
 //
-// AUTEUR   : Rihen
+// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE     : 2026-02-10
 // VERSION  : 1.0.0
 // LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
@@ -264,7 +264,7 @@ namespace nkentseu {
 				///    muet pendant `timeoutMs`, si.
 				/// Le corps reste AUSSI accumule dans la reponse, comme sans flux :
 				/// un appelant qui ne lit que la fin n'a rien a changer.
-				NkFunction<bool(uint32 statut, const char *donnees, uint32 taille)> surCorps;
+				NkFunction<bool(uint32 status, const char *data, uint32 size)> onBody;
 
 				// -------------------------------------------------------------
 				// Helpers de construction — méthodes utilitaires

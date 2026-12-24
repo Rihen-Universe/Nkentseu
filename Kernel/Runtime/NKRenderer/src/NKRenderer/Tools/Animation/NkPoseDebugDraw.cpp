@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKRenderer/Tools/Animation/NkPoseDebugDraw.cpp  —  viz debug M3 (voir .h).
 // =============================================================================

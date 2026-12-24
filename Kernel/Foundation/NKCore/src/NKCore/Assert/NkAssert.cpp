@@ -15,7 +15,7 @@
 //  - Utilise <cstdio> pour fprintf vers stderr
 //  - Utilise <cstdlib> pour ::abort()
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

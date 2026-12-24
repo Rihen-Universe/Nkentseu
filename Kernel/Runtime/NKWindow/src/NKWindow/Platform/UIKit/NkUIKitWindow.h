@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkUIKitWindow.h - UIKit (iOS/tvOS) platform data for NkWindow (data only)

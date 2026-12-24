@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKAudio/src/NKAudio/NkAudio.h
 // DESCRIPTION: Header principal du module audio Nkentseu - STL-free, AAA-grade
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // NOTES: Zero STL. Utilise NkVector, NkFunction, NkAllocator de la fondation.

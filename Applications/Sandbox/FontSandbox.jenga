@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """FontSandbox — projets Sandbox de la categorie Font (NKFont). Inclus par Sandbox.jenga.
 Variables graphiques/Wayland partagees via useconfig (graphics.jenga/wayland.jenga)."""
 from Jenga import *

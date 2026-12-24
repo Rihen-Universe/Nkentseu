@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/outil_ar_image.cpp — passer le détecteur sur une VRAIE image.
 //

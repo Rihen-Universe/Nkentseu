@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/NkFontAtlas.cpp
 // DESCRIPTION: NkFontAtlas + NkFont — Pipeline de construction de l'atlas.

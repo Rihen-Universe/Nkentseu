@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltDecoder.cpp — orchestration CELT (celt_decode).
 // Chemin MONO complet : flags + coarse/fine energy + tf_decode + spread + caps +

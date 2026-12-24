@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkFLACCodec.cpp
  * @Brief   Decodeur FLAC complet, from scratch.

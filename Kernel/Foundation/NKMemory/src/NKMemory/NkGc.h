@@ -10,7 +10,7 @@
 //  - API type-safe via templates New<T>/Delete<T> avec vérification d'héritage
 //  - Support de racines externes (NkGcRoot) pour références depuis code non-GC
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -406,7 +406,10 @@ namespace nkentseu {
 				 */
 				void SetAllocator(NkAllocator *allocator) noexcept;
 
-				/** @brief Retourne l'allocateur actuellement configuré */
+				/**
+				 * @brief Retourne l'allocateur actuellement configuré
+				 * @return Le pointeur vers l'allocateur configuré (non possédé par l'appelant).
+				 */
 				[[nodiscard]] NkAllocator *GetAllocator() const noexcept;
 
 				// =================================================================
@@ -554,7 +557,10 @@ namespace nkentseu {
 				 */
 				void Collect() noexcept;
 
-				/** @brief Retourne le nombre d'objets actuellement managés */
+				/**
+				 * @brief Retourne le nombre d'objets actuellement managés
+				 * @return Le nombre d'objets actuellement gérés par le ramasse-miettes.
+				 */
 				[[nodiscard]] nk_size ObjectCount() const noexcept;
 
 			private:

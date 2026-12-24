@@ -1,8 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkFunction.h
  * @description Conteneur polymorphe pour objets appelables — sans STL.
  *              Syntaxe identique à std::function : NkFunction<void(int, float)>.
- * @author TEUGUIA TADJUIDJE Rodolf
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @date 2025-06-10 / v2.0.0 2026-03-14
  * @license Rihen
  *

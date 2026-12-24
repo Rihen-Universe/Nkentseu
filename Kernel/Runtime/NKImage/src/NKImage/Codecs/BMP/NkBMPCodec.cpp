@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkBMPCodec.cpp
  * @Brief   Codec BMP production-ready — DIB complet.

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkStreamingSystem.cpp  — NKRenderer v5.0
 // V1 REELLE : disque + decode CPU sur worker thread, upload GPU au Update()

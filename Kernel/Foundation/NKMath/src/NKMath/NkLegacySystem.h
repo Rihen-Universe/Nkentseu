@@ -9,7 +9,7 @@
 //  - Aucune logique métier : ce header sert uniquement de pont d'inclusion
 //  - Indépendance totale : ne définit pas de nouveaux types ou fonctions
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkGraphicsApi.h
 #include "NKEvent/NkGraphicsEvent.h"

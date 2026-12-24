@@ -9,7 +9,7 @@
 //  - Templates type-safe pour swap/construct/destroy
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -71,6 +71,7 @@ namespace nkentseu {
 		 * @brief Wrappers sécurisés autour des primitives NkUtils
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Copie un bloc mémoire (source et destination non chevauchantes)
 		 * @param dst Pointeur de destination
@@ -80,9 +81,9 @@ namespace nkentseu {
 		 * @ingroup MemoryBasicOps
 		 * @note Délègue à NkMemCopy de NkUtils.h (optimisations AVX2 si disponibles)
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkCopy(void *dst, const void *src, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Copie un slice avec bounds checking
 		 * @param dst Buffer de destination
@@ -92,14 +93,15 @@ namespace nkentseu {
 		 * @param srcSize Taille totale du buffer source
 		 * @param srcOffset Offset dans le buffer source
 		 * @param size Nombre d'octets demandés
-		 * @return dst, ou dst inchangé si bounds invalides
+		 * @return dst + dstOffset si la copie a lieu ; dst si rien n'est copié (pointeur nul, size nul, offset hors
+		 *         d'un tampon)
 		 * @ingroup MemoryBasicOps
 		 * @note Copie min(dst_available, src_available, size) octets
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkCopy(void *dst, usize dstSize, usize dstOffset, const void *src, usize srcSize, usize srcOffset,
 					 usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Déplace un bloc mémoire (chevauchement autorisé)
 		 * @param dst Pointeur de destination
@@ -109,17 +111,25 @@ namespace nkentseu {
 		 * @ingroup MemoryBasicOps
 		 * @note Délègue à NkMemMove de NkUtils.h
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkMove(void *dst, const void *src, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Déplace un slice avec bounds checking
 		 * @note Même signature que NkCopy avec offsets, délègue à NkMemMove
+		 * @param dst Le tampon d'arrivée.
+		 * @param dstSize La taille totale du tampon d'arrivée, en octets.
+		 * @param dstOffset La position d'écriture dans le tampon d'arrivée.
+		 * @param src Le tampon de départ ; il peut chevaucher dst.
+		 * @param srcSize La taille totale du tampon de départ, en octets.
+		 * @param srcOffset La position de lecture dans le tampon de départ.
+		 * @param size Le nombre d'octets demandés ; ramené à ce qui reste dans chaque tampon.
+		 * @return dst + dstOffset si le déplacement a lieu ; dst si rien n'est déplacé (pointeur nul, size nul, offset hors d'un tampon).
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkMove(void *dst, usize dstSize, usize dstOffset, const void *src, usize srcSize, usize srcOffset,
 					 usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Remplit un bloc mémoire avec une valeur octet
 		 * @param dst Pointeur vers la destination
@@ -129,16 +139,22 @@ namespace nkentseu {
 		 * @ingroup MemoryBasicOps
 		 * @note Délègue à NkMemSet de NkUtils.h
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkSet(void *dst, int32 value, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Remplit un slice avec bounds checking
 		 * @note Même principe que NkCopy avec offsets
+		 * @param dst Le tampon à remplir.
+		 * @param dstSize La taille totale du tampon, en octets.
+		 * @param offset La position du premier octet à remplir.
+		 * @param value La valeur de chaque octet (seul l'octet de poids faible compte).
+		 * @param size Le nombre d'octets demandés ; ramené à ce qui reste après offset.
+		 * @return dst + offset si le remplissage a lieu ; dst si rien n'est rempli (pointeur nul, size nul, offset hors du tampon).
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkSet(void *dst, usize dstSize, usize offset, int32 value, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Compare deux blocs mémoire octet par octet
 		 * @param a Premier bloc
@@ -148,21 +164,34 @@ namespace nkentseu {
 		 * @ingroup MemoryBasicOps
 		 * @note Délègue à NkMemCompare de NkUtils.h
 		 */
-		NKENTSEU_MEMORY_API
 		int32 NkCompare(const void *a, const void *b, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Compare deux blocs avec tailles potentiellement différentes
 		 * @note Compare min(size, aSize, bSize) octets
+		 * @param a Le premier bloc.
+		 * @param aSize La taille du premier bloc, en octets.
+		 * @param b Le second bloc.
+		 * @param bSize La taille du second bloc, en octets.
+		 * @param size Le nombre d'octets demandés ; ramené à la plus petite des deux tailles.
+		 * @return 0 si les octets comparés sont égaux, ou si rien n'est comparé (pointeur nul, taille nulle) ; négatif si a vient avant b, positif sinon.
 		 */
-		NKENTSEU_MEMORY_API
 		int32 NkCompare(const void *a, usize aSize, const void *b, usize bSize, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Compare deux slices avec offsets et bounds checking
 		 * @note Compare min(available_in_a, available_in_b, size) octets
+		 * @param a Le premier tampon.
+		 * @param aSize La taille totale du premier tampon, en octets.
+		 * @param offsetA La position de départ dans le premier tampon.
+		 * @param b Le second tampon.
+		 * @param bSize La taille totale du second tampon, en octets.
+		 * @param offsetB La position de départ dans le second tampon.
+		 * @param size Le nombre d'octets demandés ; ramené à ce qui reste dans chaque tampon.
+		 * @return 0 si les octets comparés sont égaux, ou si rien n'est comparé (pointeur nul, size nul, offset hors d'un tampon) ; négatif si a vient avant b, positif sinon.
 		 */
-		NKENTSEU_MEMORY_API
 		int32 NkCompare(const void *a, usize aSize, usize offsetA, const void *b, usize bSize, usize offsetB,
 						usize size) noexcept;
 
@@ -174,6 +203,7 @@ namespace nkentseu {
 		 * @brief Fonctions de recherche de valeurs, patterns, différences
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Trouve la première occurrence d'un octet dans un buffer
 		 * @param ptr Buffer à parcourir
@@ -182,16 +212,20 @@ namespace nkentseu {
 		 * @return Pointeur vers l'occurrence, ou nullptr si non trouvé
 		 * @ingroup MemorySearch
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkFind(const void *ptr, uint8 value, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Trouve la dernière occurrence d'un octet dans un buffer
 		 * @note Parcours de fin vers début
+		 * @param buffer Le bloc à parcourir.
+		 * @param size Sa taille en octets.
+		 * @param value L'octet cherché.
+		 * @return L'adresse de la dernière occurrence de value, ou nullptr si elle est absente (ou si buffer est nul).
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkFindLast(const void *buffer, usize size, uint8 value) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Trouve le premier index où deux buffers diffèrent
 		 * @param ptr1 Premier buffer
@@ -200,9 +234,9 @@ namespace nkentseu {
 		 * @return Index de première différence, ou count si identiques
 		 * @ingroup MemorySearch
 		 */
-		NKENTSEU_MEMORY_API
 		usize NkFindDifference(const void *ptr1, const void *ptr2, usize count) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Teste si un buffer est entièrement à zéro
 		 * @param ptr Buffer à tester
@@ -211,9 +245,9 @@ namespace nkentseu {
 		 * @ingroup MemorySearch
 		 * @note Plus rapide que NkCompare avec un buffer de zéros pour petits buffers
 		 */
-		NKENTSEU_MEMORY_API
 		bool NkIsZero(const void *ptr, usize count) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Teste si deux régions mémoire se chevauchent
 		 * @param ptr1 Début de la première région
@@ -222,9 +256,9 @@ namespace nkentseu {
 		 * @return true si chevauchement détecté
 		 * @ingroup MemorySearch
 		 */
-		NKENTSEU_MEMORY_API
 		bool NkOverlaps(const void *ptr1, const void *ptr2, usize count) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Teste si un buffer commence par un pattern donné
 		 * @param buffer Buffer à tester
@@ -234,9 +268,9 @@ namespace nkentseu {
 		 * @return true si buffer commence par pattern
 		 * @ingroup MemorySearch
 		 */
-		NKENTSEU_MEMORY_API
 		bool NkEqualsPattern(const void *buffer, usize size, const void *pattern, usize patternSize) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Valide l'accessibilité d'un buffer (défensif)
 		 * @param buffer Buffer à valider
@@ -245,9 +279,9 @@ namespace nkentseu {
 		 * @note Ne garantit pas la sécurité : utilise volatile pour éviter l'optimisation
 		 * @ingroup MemorySearch
 		 */
-		NKENTSEU_MEMORY_API
 		bool NkValidateMemory(const void *buffer, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Recherche un pattern dans un buffer (première occurrence)
 		 * @param buffer Buffer à parcourir (haystack)
@@ -258,14 +292,18 @@ namespace nkentseu {
 		 * @ingroup MemorySearch
 		 * @note Implémentation naïve O(n*m) - voir NkFunctionSIMD.h pour version optimisée
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkSearchPattern(const void *buffer, usize size, const void *pattern, usize patternSize) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Recherche un pattern dans un buffer (dernière occurrence)
 		 * @note Parcours de fin vers début
+		 * @param buffer Le bloc à parcourir.
+		 * @param size Sa taille en octets.
+		 * @param pattern Le motif cherché.
+		 * @param patternSize La taille du motif, en octets.
+		 * @return L'adresse de la dernière occurrence du motif, ou nullptr s'il est absent, vide ou plus long que le bloc.
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkFindLastPattern(const void *buffer, usize size, const void *pattern, usize patternSize) noexcept;
 
 		// -------------------------------------------------------------------------
@@ -276,6 +314,7 @@ namespace nkentseu {
 		 * @brief Fonctions de modification in-place ou avec transformation
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Inverse l'ordre des octets dans un buffer
 		 * @param buffer Buffer à inverser
@@ -283,9 +322,9 @@ namespace nkentseu {
 		 * @note In-place, O(n/2) swaps
 		 * @ingroup MemoryTransform
 		 */
-		NKENTSEU_MEMORY_API
 		void NkReverse(void *buffer, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Rotation circulaire d'un buffer
 		 * @param buffer Buffer à faire pivoter
@@ -294,16 +333,19 @@ namespace nkentseu {
 		 * @note Algorithme triple-reverse : O(n) temps, O(1) espace
 		 * @ingroup MemoryTransform
 		 */
-		NKENTSEU_MEMORY_API
 		void NkRotate(void *buffer, usize size, int32 offset) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Alias vers NkSet pour clarté sémantique
 		 * @ingroup MemoryTransform
+		 * @param dst Le bloc à remplir.
+		 * @param size Le nombre d'octets à remplir.
+		 * @param value La valeur de chaque octet (seul l'octet de poids faible compte).
 		 */
-		NKENTSEU_MEMORY_API
 		void NkFill(void *dst, usize size, int32 value) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Applique une fonction de transformation octet par octet
 		 * @param dst Buffer de destination
@@ -313,9 +355,9 @@ namespace nkentseu {
 		 * @note dst et src peuvent être identiques pour transformation in-place
 		 * @ingroup MemoryTransform
 		 */
-		NKENTSEU_MEMORY_API
 		void NkTransform(void *dst, const void *src, usize size, int32 (*func)(int32)) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Copie conditionnelle basée sur un masque
 		 * @param dst Buffer de destination (modifié in-place)
@@ -325,7 +367,6 @@ namespace nkentseu {
 		 * @note Pour chaque i : if (mask[i]) dst[i] = values[i]
 		 * @ingroup MemoryTransform
 		 */
-		NKENTSEU_MEMORY_API
 		void NkConditionalSet(void *dst, const void *conditionMask, const void *values, usize size) noexcept;
 
 		// -------------------------------------------------------------------------
@@ -336,6 +377,7 @@ namespace nkentseu {
 		 * @brief Helpers pour duplication, alignement, mapping mémoire
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Duplique un buffer avec allocation automatique
 		 * @param src Buffer source à dupliquer
@@ -345,9 +387,9 @@ namespace nkentseu {
 		 * @note L'appelant est responsable de NkFree() le résultat
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkDuplicate(const void *src, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Calcule un checksum simple (FNV-1a like)
 		 * @param data Données à hasher
@@ -356,9 +398,9 @@ namespace nkentseu {
 		 * @note Non cryptographique : pour détection d'erreurs uniquement
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		uint32 NkChecksum(const void *data, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Inverse l'ordre des octets dans chaque élément (endian swap)
 		 * @param buffer Buffer contenant les éléments
@@ -367,9 +409,9 @@ namespace nkentseu {
 		 * @note Utile pour conversion big-endian ↔ little-endian
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void NkSwapEndian(void *buffer, usize elementSize, usize count) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Zero-initialisation sécurisée (anti-optimization)
 		 * @param ptr Buffer à zéro
@@ -378,16 +420,18 @@ namespace nkentseu {
 		 * @note Utile pour effacer des données sensibles (clés, mots de passe)
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void NkSecureZero(void *ptr, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Alias vers NkMemZero pour cohérence d'API
 		 * @ingroup MemoryAllocUtils
+		 * @param ptr Le bloc à mettre à zéro ; nullptr est ignoré.
+		 * @param size Le nombre d'octets.
 		 */
-		NKENTSEU_MEMORY_API
 		void NkZero(void *ptr, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Alloue de la mémoire alignée
 		 * @param alignment Alignement requis (puissance de 2)
@@ -396,9 +440,9 @@ namespace nkentseu {
 		 * @note Délègue à NkAlloc avec paramètre d'alignement
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkAllocAligned(usize alignment, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Libère une mémoire allouée via NkAllocAligned
 		 * @param ptr Pointeur à libérer
@@ -406,9 +450,9 @@ namespace nkentseu {
 		 * @note Délègue à NkFree
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void NkFreeAligned(void *ptr, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Wrapper compatible POSIX pour allocation alignée
 		 * @param ptr Output parameter pour recevoir le pointeur alloué
@@ -418,9 +462,9 @@ namespace nkentseu {
 		 * @note Signature compatible avec posix_memalign
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		int32 NkPosixAligned(void **ptr, usize alignment, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Ajuste un pointeur et un espace disponible pour alignement
 		 * @param align Alignement requis (puissance de 2)
@@ -431,9 +475,9 @@ namespace nkentseu {
 		 * @note Utile pour allocation dans un buffer pré-alloué (arena)
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		bool NkAlignPointer(usize align, usize size, void *&outPtr, usize &space) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Calcule le pointeur aligné sans modifier l'original
 		 * @param ptr Pointeur de référence
@@ -442,9 +486,9 @@ namespace nkentseu {
 		 * @return Pointeur aligné, ou nullptr si impossible
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkAlignPointer(void *ptr, usize align, usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Alloue de la mémoire virtuelle (mmap/VirtualAlloc)
 		 * @param size Taille à allouer
@@ -452,9 +496,9 @@ namespace nkentseu {
 		 * @note Délègue à NkGetVirtualAllocator().Allocate()
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkMap(usize size) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Libère une région allouée via NkMap
 		 * @param ptr Pointeur à unmapper
@@ -462,7 +506,6 @@ namespace nkentseu {
 		 * @note Délègue à NkGetVirtualAllocator().Deallocate()
 		 * @ingroup MemoryAllocUtils
 		 */
-		NKENTSEU_MEMORY_API
 		void NkUnmap(void *ptr, usize size) noexcept;
 
 		// -------------------------------------------------------------------------
@@ -506,6 +549,8 @@ namespace nkentseu {
 		/**
 		 * @brief Spécialisation de NkSwap pour pointeurs de pointeurs
 		 * @note Échange les pointeurs eux-mêmes, pas les valeurs pointées
+		 * @param a Le premier pointeur ; il reçoit la valeur de b.
+		 * @param b Le second pointeur ; il reçoit la valeur de a.
 		 */
 		template <typename T> void NkSwap(T *&a, T *&b) noexcept;
 

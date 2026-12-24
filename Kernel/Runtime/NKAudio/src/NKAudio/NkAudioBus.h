@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkAudioBus.h
  * @Brief   Audio Bus hierarchique (Master -> SFX/Music/Voice/UI -> voix).

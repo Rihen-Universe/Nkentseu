@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkMatcapLibrary.cpp — generation procedurale des 30 matcaps
 //

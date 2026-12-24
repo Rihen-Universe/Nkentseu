@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NKXRDemo — Étage 0 de la mission NKXR (XR_MISSION_IA.md) : une scène
 NKRenderer rendue en STÉRÉO SIMULÉE via le module NKXR et son backend
 simulateur desktop (souris = tête, ZQSD/WASD, stéréo côte à côte).

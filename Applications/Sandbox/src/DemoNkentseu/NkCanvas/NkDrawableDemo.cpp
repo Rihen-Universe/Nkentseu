@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkDrawableDemo.cpp — Classe dessinable CUSTOM (style SFML)
 // -----------------------------------------------------------------------------

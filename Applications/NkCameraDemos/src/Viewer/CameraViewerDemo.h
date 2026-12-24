@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // CameraViewerDemo.h -- Demo 1 : visualiseur plein ecran d'une camera physique.

@@ -9,7 +9,7 @@
 //  - Generation counter pour invalidation safe des caches TLS lors de Reset()
 //  - Registry global pour détection des allocateurs détruits dans les caches TLS
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

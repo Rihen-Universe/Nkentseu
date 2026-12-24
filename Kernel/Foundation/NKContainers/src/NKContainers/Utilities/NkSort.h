@@ -25,7 +25,7 @@
 // employé là où l'on attendait la stabilité produit un défaut qui ne se voit
 // qu'avec des doublons — donc tard, et rarement.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

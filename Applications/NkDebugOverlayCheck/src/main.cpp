@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Applications/NkDebugOverlayCheck/src/main.cpp
 // =============================================================================

@@ -10,12 +10,18 @@
 //  - Debug metadata : file/line/function/tag pour chaque allocation
 //  - Gestion centralisée des garbage collectors multiples
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
 #pragma once
+
+/**
+ * @file NKMemory.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Point d'entrée unique du module NKMemory : allocateurs, suivi des fuites, ramasse-miettes, profilage.
+ */
 
 #ifndef NKENTSEU_MEMORY_NKMEMORY_H
 #define NKENTSEU_MEMORY_NKMEMORY_H
@@ -227,7 +233,10 @@ namespace nkentseu {
 				 */
 				void Shutdown(nk_bool reportLeaks = true) noexcept;
 
-				/** @brief Teste si le système est initialisé */
+				/**
+				 * @brief Teste si le système est initialisé
+				 * @return Vrai si le système est initialisé, faux sinon.
+				 */
 				[[nodiscard]] nk_bool IsInitialized() const noexcept;
 
 				// =================================================================

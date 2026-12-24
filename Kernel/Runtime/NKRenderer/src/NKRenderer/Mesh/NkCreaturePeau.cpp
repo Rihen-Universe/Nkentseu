@@ -77,13 +77,33 @@ namespace nkentseu {
 				return e && e[0] == '1';
 			}
 
-			// (lot 6) LE RACCORD FONDU (essai, ETEINT par defaut) : NK_G2A_RACCORD=<f>, le
-			// rayon de raccord k = f x le rayon du plus fin des enfants de la jonction.
-			// Absent ou 0 : rien ne bouge (le lot 5 au bit pres). Lu en decimal simple.
+			// (lot 12, 24/12) LE CUBE PAR SON NOM : NK_G2A_CUBE=1 rend la jonction en cube du lot 7
+			// (le defaut jusqu'au lot 11), quels que soient NK_G2A_RACCORD et NK_G2A_RACCORD_VOLUME.
+			bool JonctionCube() {
+				const char *e = env::GetEnvVar("NK_G2A_CUBE");
+				return e && e[0] == '1';
+			}
+
+			// Le facteur du raccord par defaut (lot 12) : le raccord compense f = 1,5 est devenu
+			// le defaut quand le banc complet est passe a 0 rouge sur 275, gardes vertes, planches
+			// regardees (accord du coordinateur a quatre conditions, 24/12).
+			constexpr float32 kRaccordDefaut = 1.5f;
+
+			uint32 MutationG2a();
+
+			// (lot 6) LE RACCORD FONDU : NK_G2A_RACCORD=<f>, le rayon de raccord k = f x le rayon
+			// du plus fin des enfants de la jonction. 0 : rien ne bouge (le cube du lot 7 au bit
+			// pres). Lu en decimal simple.
+			// (lot 12) ABSENT : le defaut kRaccordDefaut (1,5), sauf NK_G2A_MUTE=9 (l'ancien cube)
+			// et NK_G2A_CUBE=1. Avant le lot 12, absent valait 0 :
+			//   if (!e) { return 0.f; }
 			float32 FacteurRaccord() {
+				if (JonctionCube()) {
+					return 0.f;
+				}
 				const char *e = env::GetEnvVar("NK_G2A_RACCORD");
 				if (!e) {
-					return 0.f;
+					return MutationG2a() == 9u ? 0.f : kRaccordDefaut;
 				}
 				float32 v = 0.f;
 				float32 echelle = 0.f;
@@ -472,12 +492,19 @@ namespace nkentseu {
 			// entre le cube resserre et le tube) ; =3 : 38,5 / 31,7 / 62,5 / 45,2, survie du cou rouge.
 			// Planches : E:\Rihen_Rendus\creature-1\planche_l11_raccord_*.png (bulles des jonctions
 			// reduites, encoche du poitrail adoucie). Pas tout vert : le levier reste ETEINT.
+			// (lot 12, creature-2) Le rouge de survie venait de l'INSTRUMENT (un sommet pris au bord
+			// d'un profil de 3 a 6 anneaux) ; mesure corrigee : f = 1,5 avec =1 donne 0 rouge sur 275,
+			// gardes vertes. =1 devient le DEFAUT : absent = 1 ; =0 : le raccord seul. Avant :
+			//   if (!e || e[0] < '1' || e[0] > '3') { return 0u; }
 			uint32 RaccordVolume(uint32 mute) {
 				if (mute == 9u) {
 					return 0u;
 				}
 				const char *e = env::GetEnvVar("NK_G2A_RACCORD_VOLUME");
-				if (!e || e[0] < '1' || e[0] > '3') {
+				if (!e) {
+					return 1u;
+				}
+				if (e[0] < '1' || e[0] > '3') {
 					return 0u;
 				}
 				return (uint32)(e[0] - '0');
@@ -2272,7 +2299,10 @@ namespace nkentseu {
 				}
 			}
 
-			// ── 5d. LE RACCORD FONDU (lot 6, 23/12), levier NK_G2A_RACCORD=<f>, ETEINT ──
+			// ── 5d. LE RACCORD FONDU (lot 6, 23/12), levier NK_G2A_RACCORD=<f> ──
+			// (lot 12, 24/12) C'EST LE DEFAUT : f = 1,5 compense en volume (voir FacteurRaccord et
+			// RaccordVolume) ; NK_G2A_CUBE=1 rend la jonction en cube du lot 7. Ancien titre :
+			// « levier NK_G2A_RACCORD=<f>, ETEINT ».
 			// Criteres ecrits AVANT la mesure : levier allume, `jonction-sans-facettes`
 			// VERT pour les 4 creatures (donc chaque jonction sous sa cible), la regularite
 			// du § 6 tenue, aucun autre critere rouge. Contre-epreuve : f = 0 rend le lot 5

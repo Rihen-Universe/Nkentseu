@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 # NkRef — Tableau de références d'images type PureRef, sur NKCanvas + NKGui.
 # Philosophie : le canevas EST l'application (aucune barre de menus) ; tout le

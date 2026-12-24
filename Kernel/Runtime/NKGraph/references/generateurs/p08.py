@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 u"""Planche 08 -- EXECUTION et VALEUR : la cohabitation, et le franchissement.
 
 POURQUOI ELLE EXISTE

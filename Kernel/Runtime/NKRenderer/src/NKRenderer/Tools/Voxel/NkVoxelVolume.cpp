@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "pch.h"
 // =============================================================================
 // NkVoxelVolume.cpp  — NKRenderer v5.0  (Tools/Voxel/)

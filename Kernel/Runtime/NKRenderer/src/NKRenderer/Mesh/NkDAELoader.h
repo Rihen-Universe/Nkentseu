@@ -12,7 +12,7 @@
 //
 // NON supporte : materiaux/textures, skin/anim, library_visual_scenes
 // (transforms de noeuds). Sortie : NkGLTFMeshData.
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"

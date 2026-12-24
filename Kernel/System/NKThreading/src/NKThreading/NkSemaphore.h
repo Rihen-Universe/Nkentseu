@@ -21,7 +21,7 @@
 // Types disponibles :
 //   NkSemaphore : sémaphore compteur multiplateforme
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

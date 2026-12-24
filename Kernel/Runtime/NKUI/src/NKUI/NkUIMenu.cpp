@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUIMenu.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   MenuBar, Menu, MenuItem, Popup, Modal.
  */
 

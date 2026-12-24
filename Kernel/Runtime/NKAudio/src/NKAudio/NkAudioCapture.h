@@ -7,7 +7,7 @@
 // depuis le thread de capture). Backends : WASAPI capture (Windows), Null
 // (autres plateformes / fallback ; ALSA/CoreAudio/AAudio à venir).
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

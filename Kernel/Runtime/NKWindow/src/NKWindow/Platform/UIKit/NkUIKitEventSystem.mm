@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUIKitEventSystem.mm
 // Implémentation UIKit (iOS) des méthodes platform-spécifiques de NkEventSystem.

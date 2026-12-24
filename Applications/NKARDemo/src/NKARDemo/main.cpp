@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKARDemo — Étage 3 : la réalité augmentée, de la caméra à l'objet ancré.
 //

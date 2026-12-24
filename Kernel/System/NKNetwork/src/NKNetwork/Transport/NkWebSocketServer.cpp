@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // NkWebSocketServer.cpp — RFC 6455, cote serveur, perimetre « IDE local ».
 // -----------------------------------------------------------------------------
@@ -12,16 +13,16 @@ namespace nkentseu {
 		namespace {
 			/// (15/11) NK_NKCODE_MUTATION=ide-client-mort-garde : la regle d'avant (une erreur de socket ne lache pas
 			/// le client). Lue une fois. Contre-epreuve de tools/banc_claude_ide_reel.sh --tuer.
-			bool MutationClientMortGarde() {
+			bool MutationDeadClientGuard() {
 				static int sLu = -1;
 				if (sLu < 0) {
 					const char *m = env::GetEnvVar("NK_NKCODE_MUTATION");
 					const char *v = "ide-client-mort-garde";
-					bool egal = m != nullptr;
+					bool equal = m != nullptr;
 					usize i = 0;
-					for (; egal && v[i]; ++i)
-						egal = m[i] == v[i];
-					sLu = (egal && m[i] == '\0') ? 1 : 0;
+					for (; equal && v[i]; ++i)
+						equal = m[i] == v[i];
+					sLu = (equal && m[i] == '\0') ? 1 : 0;
 				}
 				return sLu == 1;
 			}
@@ -49,13 +50,13 @@ namespace nkentseu {
 			Stop();
 		}
 
-		void NkWebSocketServer::AccepterSousProtocole(const char *nom) noexcept {
-			mProtocoleAccepte = (nom && *nom) ? NkString(nom) : NkString();
+		void NkWebSocketServer::AccepterSousProtocole(const char *name) noexcept {
+			mProtocoleAccepte = (name && *name) ? NkString(name) : NkString();
 		}
 
-		void NkWebSocketServer::ExigerEnTete(const char *nom, const NkString &valeur) noexcept {
-			mEnTeteExige = (nom && *nom) ? NkString(nom) : NkString();
-			mValeurExigee = mEnTeteExige.Empty() ? NkString() : valeur;
+		void NkWebSocketServer::ExigerEnTete(const char *name, const NkString &value) noexcept {
+			mRequiredHeader = (name && *name) ? NkString(name) : NkString();
+			mRequiredValue = mRequiredHeader.Empty() ? NkString() : value;
 		}
 
 		bool NkWebSocketServer::Start(uint16 port) noexcept {
@@ -75,9 +76,9 @@ namespace nkentseu {
 			// client nous trouve. On BALAYE donc une plage et on garde le premier port
 			// libre — celui qu'on connait est alors celui qu'on ecoute.
 			const uint16 premier = (port != 0) ? port : static_cast<uint16>(42000);
-			const uint16 dernier = (port != 0) ? port : static_cast<uint16>(42099);
-			bool ouvert = false;
-			for (uint16 p = premier; p <= dernier; ++p) {
+			const uint16 last = (port != 0) ? port : static_cast<uint16>(42099);
+			bool opened = false;
+			for (uint16 p = premier; p <= last; ++p) {
 				const NkAddress addr(127, 0, 0, 1, p);
 				if (mListen.Create(addr, NkSocket::Type::NK_TCP) != NkNetResult::NK_NET_OK)
 					continue; // port occupe : on essaie le suivant
@@ -86,10 +87,10 @@ namespace nkentseu {
 					continue;
 				}
 				mPort = p;
-				ouvert = true;
+				opened = true;
 				break;
 			}
-			if (!ouvert)
+			if (!opened)
 				return false;
 			mRunning = true;
 			return true;
@@ -154,7 +155,7 @@ namespace nkentseu {
 				return false;
 			}
 			// (22/10) L'EN-TETE EXIGE (ExigerEnTete) : absent ou faux -> 401, fermeture, et la place reste libre.
-			if (!mEnTeteExige.Empty() && !(RequestHeader(mEnTeteExige.CStr()) == mValeurExigee)) {
+			if (!mRequiredHeader.Empty() && !(RequestHeader(mRequiredHeader.CStr()) == mRequiredValue)) {
 				static const char kRefus[] = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 				(void)mClient.Send(kRefus, static_cast<uint32>(sizeof(kRefus) - 1));
 				mClient.Close();
@@ -185,13 +186,13 @@ namespace nkentseu {
 				while (*p && mProtocoleRetenu.Empty()) {
 					while (*p == ' ' || *p == '\t' || *p == ',')
 						++p;
-					NkString jeton;
+					NkString token;
 					while (*p && *p != ',')
-						jeton += *p++;
-					while (!jeton.Empty() && (jeton.CStr()[jeton.Length() - 1] == ' ' || jeton.CStr()[jeton.Length() - 1] == '\t'))
-						jeton = jeton.SubStr(0, jeton.Length() - 1);
-					if (jeton == mProtocoleAccepte)
-						mProtocoleRetenu = jeton;
+						token += *p++;
+					while (!token.Empty() && (token.CStr()[token.Length() - 1] == ' ' || token.CStr()[token.Length() - 1] == '\t'))
+						token = token.SubStr(0, token.Length() - 1);
+					if (token == mProtocoleAccepte)
+						mProtocoleRetenu = token;
 				}
 				if (!mProtocoleRetenu.Empty()) {
 					resp += "Sec-WebSocket-Protocol: ";
@@ -248,7 +249,7 @@ namespace nkentseu {
 				if (n < 2)
 					return;
 				const uint8 b0 = mRxRaw[0], b1 = mRxRaw[1];
-				const bool fin = (b0 & 0x80) != 0;
+				const bool end = (b0 & 0x80) != 0;
 				const uint8 opcode = static_cast<uint8>(b0 & 0x0F);
 				const bool masked = (b1 & 0x80) != 0;
 				uint64 len = static_cast<uint64>(b1 & 0x7F);
@@ -294,7 +295,7 @@ namespace nkentseu {
 					case 0x2: // binaire (traite comme du texte : notre protocole est du JSON)
 						for (usize i = 0; i < payload.Size(); ++i)
 							mFragment.PushBack(payload[i]);
-						if (fin) {
+						if (end) {
 							NkString msg;
 							for (usize i = 0; i < mFragment.Size(); ++i)
 								msg += static_cast<char>(mFragment[i]);
@@ -340,8 +341,8 @@ namespace nkentseu {
 				// ci-dessous : le client mort restait « present », AcceptPending refusait tout autre client, et le
 				// claude suivant ne trouvait plus NKCode (banc : tools/banc_claude_ide_reel.sh --tuer, (r1c)(r1b)).
 				// Contre-epreuve : NK_NKCODE_MUTATION=ide-client-mort-garde (la regle d'avant).
-				const bool erreur = r != NkNetResult::NK_NET_OK && r != NkNetResult::NK_NET_NOT_CONNECTED;
-				if (r == NkNetResult::NK_NET_NOT_CONNECTED || (erreur && !MutationClientMortGarde())) {
+				const bool error = r != NkNetResult::NK_NET_OK && r != NkNetResult::NK_NET_NOT_CONNECTED;
+				if (r == NkNetResult::NK_NET_NOT_CONNECTED || (error && !MutationDeadClientGuard())) {
 					mClient.Close();
 					mHasClient = false;
 					mHandshakeDone = false;

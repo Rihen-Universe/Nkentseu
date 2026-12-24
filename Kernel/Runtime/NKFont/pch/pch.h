@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // NKWindow/pch/pch.h — Precompiled header
 // Stable STL headers used throughout the windowing / rendering subsystem.

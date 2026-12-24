@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCameraSystem.cpp — Implémentation complète et fonctionnelle
 // =============================================================================

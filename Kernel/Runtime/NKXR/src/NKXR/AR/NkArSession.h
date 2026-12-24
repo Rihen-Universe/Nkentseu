@@ -18,7 +18,7 @@
 //   - Lissage exponentiel sur la position ET l'orientation (slerp) : une pose
 //     brute tremble, et le tremblement se voit bien plus qu'une petite erreur.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

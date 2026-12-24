@@ -1,0 +1,86 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""NKCharacterStudioFenetre — la fenetre du studio de personnages (24/12/2026, nkavatar-createur-1).
+
+Rodolf a lance NKCharacterStudio.exe le 24/12 : une ligne de commande. Ce projet est la fenetre : la coquille du kit
+(NKEditorKit), une vue 3D du personnage qu'on tourne a la souris, un curseur par parametre du corps et du visage,
+ouvrir et enregistrer un .nkchar. Une cible A PART : l'executable en ligne de commande (NKCharacterStudio.jenga) et
+ses bancs ne changent pas. Sources : fenetre/ (voir fenetre/README.md).
+
+DETTE (la meme que NKCharacterStudio.jenga) : la source B du studio et les sources NKAvatar de NKCraft qu'elle utilise
+sont compilees ICI PAR LEUR CHEMIN (fenetre/Dette/*.cpp), sans etre deplacees ni modifiees.
+
+Branche dans Nkentseu.jenga par
+    with includeprive("Applications/NKCharacterStudio/NKCharacterStudioFenetre.jenga"): pass
+"""
+from Jenga import *
+from jengaconfig import *
+
+_GLSLANG_LIBS_WINDOWS = [
+    "glslang", "SPIRV", "MachineIndependent", "GenericCodeGen",
+    "glslang-default-resource-limits",
+]
+_IS_MINGW = "mingw" in TC_WINDOWS.lower()
+
+with project("NKCharacterStudioFenetre"):
+    windowedapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["fenetre/**.cpp"])
+
+    # La coquille du kit (comme NKEditorKitDemo) + la chaine de NKRenderer dont NkAvatarZonesParam a besoin pour ses
+    # chargeurs (comme NKCharacterStudio). NKAnima n'y est pas : la fenetre n'appelle pas le validateur du rig.
+    nkentseudependson(
+        ["NKEditorKit", "NKCanvas", "NKGui", "NKRenderer", "NKRHI", "NKSL", "NKReflection", "NKWindow", "NKEvent",
+         "NKGlad", "NKFont", "NKImage", "NKFileSystem", "NKSerialization", "NKLogger", "NKMath", "NKTime", "NKStream",
+         "NKContainers", "NKMemory", "NKCore", "NKPlatform", "NKThreading", "NKGLSlang", "NKSPIRVCross"],
+        extra_includes=["fenetre", "src", "%{wks.location}/Applications/NKCraft/src",
+                        "%{wks.location}/Kernel/Runtime/NKGeometry/src", "%{NKGlad.location}/include"]
+                       + ([VULKAN_INCLUDE] if VULKAN_INCLUDE else []),
+        extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],
+    )
+    # NKGeometry n'est pas dans le registre de nkentseudependson : ordre par dependson, lien par links (comme
+    # NKCharacterStudio.jenga).
+    dependson(["NKGeometry"])
+    links(["NKGeometry"])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    apppublisher("Rihen Universe")
+    appversion("0.1.0")
+    licensefile("%{wks.location}/LICENSE")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        windowedapp()
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        # Jenga ne passe aucun sous-systeme a l'editeur de liens pour windowedapp() (voir NKCode.jenga) : sans ceci
+        # l'executable sortirait en programme console. A RETIRER quand Jenga passera le sous-systeme.
+        if _IS_MINGW:
+            ldflags(["-mwindows"])
+        else:
+            ldflags(["/SUBSYSTEM:WINDOWS"])
+        if VULKAN_LIB:
+            libdirs([VULKAN_LIB])
+        _WIN_LINKS = [
+            "NKGLSlang", "NKSPIRVCross",
+            "user32", "gdi32", "opengl32", "dwmapi", "shell32",
+            "mf", "mfplat", "mfreadwrite", "mfuuid",
+            "uuid", "ole32", "dinput8", "dxguid",
+            "d3d11", "d3d12", "dxgi", "d3dcompiler",
+        ]
+        if WANT_VULKAN:
+            _WIN_LINKS.append("vulkan-1")
+            if not _IS_MINGW:
+                _WIN_LINKS.extend(_GLSLANG_LIBS_WINDOWS)
+        links(_WIN_LINKS)
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)

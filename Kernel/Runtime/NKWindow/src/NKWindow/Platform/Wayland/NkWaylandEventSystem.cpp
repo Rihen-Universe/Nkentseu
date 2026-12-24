@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkWaylandEventSystem.cpp
 // Wayland-specific implementation of NkEventSystem methods.

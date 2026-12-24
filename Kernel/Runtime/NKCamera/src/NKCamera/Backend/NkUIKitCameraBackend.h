@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkUIKitCameraBackend.h — iOS AVFoundation + CMMotionManager IMU
 #include "NKCamera/NKICameraBackend.h"

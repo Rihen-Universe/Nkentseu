@@ -88,27 +88,37 @@ namespace nkentseu {
 			// Toutes les méthodes d'accès sont const, noexcept et inline
 			// pour permettre l'optimisation par le compilateur.
 
-			/// @return Heure courante [0-23]
+			/**
+			 * @brief @return Heure courante [0-23]
+			 */
 			NKTIME_NODISCARD int32 GetHour() const noexcept {
 				return mHour;
 			}
 
-			/// @return Minute courante [0-59]
+			/**
+			 * @brief @return Minute courante [0-59]
+			 */
 			NKTIME_NODISCARD int32 GetMinute() const noexcept {
 				return mMinute;
 			}
 
-			/// @return Seconde courante [0-59]
+			/**
+			 * @brief @return Seconde courante [0-59]
+			 */
 			NKTIME_NODISCARD int32 GetSecond() const noexcept {
 				return mSecond;
 			}
 
-			/// @return Milliseconde courante [0-999]
+			/**
+			 * @brief @return Milliseconde courante [0-999]
+			 */
 			NKTIME_NODISCARD int32 GetMillisecond() const noexcept {
 				return mMillisecond;
 			}
 
-			/// @return Nanoseconde courante [0-999999]
+			/**
+			 * @brief @return Nanoseconde courante [0-999999]
+			 */
 			NKTIME_NODISCARD int32 GetNanosecond() const noexcept {
 				return mNanosecond;
 			}
@@ -119,24 +129,34 @@ namespace nkentseu {
 			// Les mutateurs valident et normalisent les valeurs d'entrée.
 			// Ils utilisent NKENTSEU_ASSERT_MSG pour le debugging en mode dev.
 
-			/// Définit l'heure. Doit être dans [0, 23].
-			/// @param hour Valeur de l'heure à définir
+			/**
+			 * @brief Définit l'heure. Doit être dans [0, 23].
+			 * @param hour Valeur de l'heure à définir
+			 */
 			void SetHour(int32 hour);
 
-			/// Définit la minute. Doit être dans [0, 59].
-			/// @param minute Valeur de la minute à définir
+			/**
+			 * @brief Définit la minute. Doit être dans [0, 59].
+			 * @param minute Valeur de la minute à définir
+			 */
 			void SetMinute(int32 minute);
 
-			/// Définit la seconde. Doit être dans [0, 59].
-			/// @param second Valeur de la seconde à définir
+			/**
+			 * @brief Définit la seconde. Doit être dans [0, 59].
+			 * @param second Valeur de la seconde à définir
+			 */
 			void SetSecond(int32 second);
 
-			/// Définit la milliseconde. Doit être dans [0, 999].
-			/// @param millis Valeur de la milliseconde à définir
+			/**
+			 * @brief Définit la milliseconde. Doit être dans [0, 999].
+			 * @param millis Valeur de la milliseconde à définir
+			 */
 			void SetMillisecond(int32 millis);
 
-			/// Définit la nanoseconde. Doit être dans [0, 999999].
-			/// @param nano Valeur de la nanoseconde à définir
+			/**
+			 * @brief Définit la nanoseconde. Doit être dans [0, 999999].
+			 * @param nano Valeur de la nanoseconde à définir
+			 */
 			void SetNanosecond(int32 nano);
 
 			// -------------------------------------------------------------
@@ -146,24 +166,32 @@ namespace nkentseu {
 			// L'implémentation passe par la conversion en int64 (ns totaux)
 			// pour garantir la cohérence des calculs et gérer les dépassements.
 
-			/// Ajoute une durée à cet instant. Gère les dépassements de jour.
-			/// @param o Durée à ajouter
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Ajoute une durée à cet instant. Gère les dépassements de jour.
+			 * @param o Durée à ajouter
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkTime &operator+=(const NkTime &o) noexcept;
 
-			/// Soustrait une durée de cet instant. Gère les valeurs négatives.
-			/// @param o Durée à soustraire
-			/// @return Référence vers cet objet pour chaînage
+			/**
+			 * @brief Soustrait une durée de cet instant. Gère les valeurs négatives.
+			 * @param o Durée à soustraire
+			 * @return Référence vers cet objet pour chaînage
+			 */
 			NkTime &operator-=(const NkTime &o) noexcept;
 
-			/// Retourne un nouvel instant résultant de l'addition.
-			/// @param o Durée à ajouter
-			/// @return Nouvel objet NkTime avec le résultat
+			/**
+			 * @brief Retourne un nouvel instant résultant de l'addition.
+			 * @param o Durée à ajouter
+			 * @return Nouvel objet NkTime avec le résultat
+			 */
 			NKTIME_NODISCARD NkTime operator+(const NkTime &o) const noexcept;
 
-			/// Retourne un nouvel instant résultant de la soustraction.
-			/// @param o Durée à soustraire
-			/// @return Nouvel objet NkTime avec le résultat
+			/**
+			 * @brief Retourne un nouvel instant résultant de la soustraction.
+			 * @param o Durée à soustraire
+			 * @return Nouvel objet NkTime avec le résultat
+			 */
 			NKTIME_NODISCARD NkTime operator-(const NkTime &o) const noexcept;
 
 			// -------------------------------------------------------------
@@ -172,34 +200,46 @@ namespace nkentseu {
 			// Comparaisons basées sur la valeur totale en nanosecondes.
 			// Toutes les méthodes sont noexcept pour garantir l'absence d'exceptions.
 
-			/// Égalité : vrai si tous les composants sont identiques.
-			/// @param o Autre objet à comparer
-			/// @return true si égaux, false sinon
+			/**
+			 * @brief Égalité : vrai si tous les composants sont identiques.
+			 * @param o Autre objet à comparer
+			 * @return true si égaux, false sinon
+			 */
 			NKTIME_NODISCARD bool operator==(const NkTime &o) const noexcept;
 
-			/// Inégalité : inverse de operator==
-			/// @param o Autre objet à comparer
-			/// @return true si différents, false sinon
+			/**
+			 * @brief Inégalité : inverse de operator==
+			 * @param o Autre objet à comparer
+			 * @return true si différents, false sinon
+			 */
 			NKTIME_NODISCARD bool operator!=(const NkTime &o) const noexcept;
 
-			/// Infériorité stricte : vrai si cet instant est avant l'autre.
-			/// @param o Autre objet à comparer
-			/// @return true si *this < o, false sinon
+			/**
+			 * @brief Infériorité stricte : vrai si cet instant est avant l'autre.
+			 * @param o Autre objet à comparer
+			 * @return true si *this < o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator<(const NkTime &o) const noexcept;
 
-			/// Infériorité ou égalité
-			/// @param o Autre objet à comparer
-			/// @return true si *this <= o, false sinon
+			/**
+			 * @brief Infériorité ou égalité
+			 * @param o Autre objet à comparer
+			 * @return true si *this <= o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator<=(const NkTime &o) const noexcept;
 
-			/// Supériorité stricte : vrai si cet instant est après l'autre.
-			/// @param o Autre objet à comparer
-			/// @return true si *this > o, false sinon
+			/**
+			 * @brief Supériorité stricte : vrai si cet instant est après l'autre.
+			 * @param o Autre objet à comparer
+			 * @return true si *this > o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator>(const NkTime &o) const noexcept;
 
-			/// Supériorité ou égalité
-			/// @param o Autre objet à comparer
-			/// @return true si *this >= o, false sinon
+			/**
+			 * @brief Supériorité ou égalité
+			 * @param o Autre objet à comparer
+			 * @return true si *this >= o, false sinon
+			 */
 			NKTIME_NODISCARD bool operator>=(const NkTime &o) const noexcept;
 
 			// -------------------------------------------------------------
@@ -224,23 +264,29 @@ namespace nkentseu {
 			// SOUS-SECTION 3.7 : Méthodes statiques utilitaires
 			// -------------------------------------------------------------
 
-			/// Obtient l'heure système locale actuelle avec précision nanoseconde.
-			/// @return Objet NkTime représentant l'heure courante
-			/// @note Thread-safe : utilise les fonctions système appropriées
+			/**
+			 * @brief Obtient l'heure système locale actuelle avec précision nanoseconde.
+			 * @return Objet NkTime représentant l'heure courante
+			 * @note Thread-safe : utilise les fonctions système appropriées
+			 */
 			NKTIME_NODISCARD static NkTime GetCurrent();
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.8 : Formatage et sérialisation
 			// -------------------------------------------------------------
 
-			/// Convertit cet instant en chaîne formatée ISO 8601 étendu.
-			/// Format : "HH:MM:SS.mmm.nnnnnn"
-			/// @return NkString contenant la représentation textuelle
+			/**
+			 * @brief Convertit cet instant en chaîne formatée ISO 8601 étendu.
+			 * Format : "HH:MM:SS.mmm.nnnnnn"
+			 * @return NkString contenant la représentation textuelle
+			 */
 			NKTIME_NODISCARD NkString ToString() const;
 
-			/// Fonction amie pour formatage via ADL (Argument-Dependent Lookup)
-			/// @param t Objet NkTime à formater
-			/// @return NkString contenant la représentation textuelle
+			/**
+			 * @brief Fonction amie pour formatage via ADL (Argument-Dependent Lookup)
+			 * @param t Objet NkTime à formater
+			 * @return NkString contenant la représentation textuelle
+			 */
 			friend NkString ToString(const NkTime &t) {
 				return t.ToString();
 			}

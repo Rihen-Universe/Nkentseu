@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NKNetwork/NKNetwork.h — Point d'entrée unique du module réseau
@@ -104,47 +105,140 @@
 // ── Alias de commodité ────────────────────────────────────────────────────────
 namespace nkentseu {
 	// Types fondamentaux
+	/**
+	 * @brief Alias de net::NkPeerId, pour l'utiliser sans le namespace.
+	 */
 	using NkPeerId = net::NkPeerId;
+	/**
+	 * @brief Alias de net::NkNetId, pour l'utiliser sans le namespace.
+	 */
 	using NkNetId = net::NkNetId;
+	/**
+	 * @brief Alias de net::NkNetResult, pour l'utiliser sans le namespace.
+	 */
 	using NkNetResult = net::NkNetResult;
+	/**
+	 * @brief Alias de net::NkNetChannel, pour l'utiliser sans le namespace.
+	 */
 	using NkNetChannel = net::NkNetChannel;
+	/**
+	 * @brief Alias de net::NkAddress, pour l'utiliser sans le namespace.
+	 */
 	using NkAddress = net::NkAddress;
 
 	// Transport
+	/**
+	 * @brief Alias de net::NkSocket, pour l'utiliser sans le namespace.
+	 */
 	using NkSocket = net::NkSocket;
+	/**
+	 * @brief Alias de net::NkPacket, pour l'utiliser sans le namespace.
+	 */
 	using NkPacket = net::NkPacket;
+	/**
+	 * @brief Alias de net::NkReliableUDP, pour l'utiliser sans le namespace.
+	 */
 	using NkReliableUDP = net::NkReliableUDP;
 
 	// Protocole
+	/**
+	 * @brief Alias de net::NkBitWriter, pour l'utiliser sans le namespace.
+	 */
 	using NkBitWriter = net::NkBitWriter;
+	/**
+	 * @brief Alias de net::NkBitReader, pour l'utiliser sans le namespace.
+	 */
 	using NkBitReader = net::NkBitReader;
+	/**
+	 * @brief Alias de net::NkConnection, pour l'utiliser sans le namespace.
+	 */
 	using NkConnection = net::NkConnection;
+	/**
+	 * @brief Alias de net::NkConnectionManager, pour l'utiliser sans le namespace.
+	 */
 	using NkConnectionManager = net::NkConnectionManager;
+	/**
+	 * @brief Alias de net::NkReceiveMsg, pour l'utiliser sans le namespace.
+	 */
 	using NkReceiveMsg = net::NkReceiveMsg;
 
 	// ECS
+	/**
+	 * @brief Alias de net::NkNetEntity, pour l'utiliser sans le namespace.
+	 */
 	using NkNetEntity = net::NkNetEntity;
+	/**
+	 * @brief Alias de net::NkNetInput, pour l'utiliser sans le namespace.
+	 */
 	using NkNetInput = net::NkNetInput;
+	/**
+	 * @brief Alias de net::NkNetAuthority, pour l'utiliser sans le namespace.
+	 */
 	using NkNetAuthority = net::NkNetAuthority;
+	/**
+	 * @brief Alias de net::NkNetWorld, pour l'utiliser sans le namespace.
+	 */
 	using NkNetWorld = net::NkNetWorld;
+	/**
+	 * @brief Alias de net::NkNetSystem, pour l'utiliser sans le namespace.
+	 */
 	using NkNetSystem = net::NkNetSystem;
+	/**
+	 * @brief Alias de net::NkNetSnapshot, pour l'utiliser sans le namespace.
+	 */
 	using NkNetSnapshot = net::NkNetSnapshot;
+	/**
+	 * @brief Alias de net::NkNetInterpolator, pour l'utiliser sans le namespace.
+	 */
 	using NkNetInterpolator = net::NkNetInterpolator;
 
 	// RPC
+	/**
+	 * @brief Alias de net::NkRPCRouter, pour l'utiliser sans le namespace.
+	 */
 	using NkRPCRouter = net::NkRPCRouter;
 
 	// Lobby
+	/**
+	 * @brief Alias de net::NkSession, pour l'utiliser sans le namespace.
+	 */
 	using NkSession = net::NkSession;
+	/**
+	 * @brief Alias de net::NkSessionConfig, pour l'utiliser sans le namespace.
+	 */
 	using NkSessionConfig = net::NkSessionConfig;
+	/**
+	 * @brief Alias de net::NkLobby, pour l'utiliser sans le namespace.
+	 */
 	using NkLobby = net::NkLobby;
+	/**
+	 * @brief Alias de net::NkMatchmaker, pour l'utiliser sans le namespace.
+	 */
 	using NkMatchmaker = net::NkMatchmaker;
+	/**
+	 * @brief Alias de net::NkDiscovery, pour l'utiliser sans le namespace.
+	 */
 	using NkDiscovery = net::NkDiscovery;
+	/**
+	 * @brief Alias de net::NkPlayerInfo, pour l'utiliser sans le namespace.
+	 */
 	using NkPlayerInfo = net::NkPlayerInfo;
 
 	// HTTP
+	/**
+	 * @brief Alias de net::NkHTTPClient, pour l'utiliser sans le namespace.
+	 */
 	using NkHTTPClient = net::NkHTTPClient;
+	/**
+	 * @brief Alias de net::NkHTTPRequest, pour l'utiliser sans le namespace.
+	 */
 	using NkHTTPRequest = net::NkHTTPRequest;
+	/**
+	 * @brief Alias de net::NkHTTPResponse, pour l'utiliser sans le namespace.
+	 */
 	using NkHTTPResponse = net::NkHTTPResponse;
+	/**
+	 * @brief Alias de net::NkLeaderboard, pour l'utiliser sans le namespace.
+	 */
 	using NkLeaderboard = net::NkLeaderboard;
 } // namespace nkentseu

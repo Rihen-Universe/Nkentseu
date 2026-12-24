@@ -13,7 +13,7 @@
 //
 // PLATEFORMES : Toutes (Win32, Linux, WASM, Android)
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -521,7 +521,7 @@ void operator delete[](void *ptr, std::size_t size, std::align_val_t) noexcept {
 		nkentseu::memory::NkMemorySystem::Instance().Initialize(&myCustomAllocator);
 		// Ensuite, les allocations via NK_MEM_* utiliseront myCustomAllocator
 
-	Option 3 : Utiliser NkStlAdapter pour les conteneurs STL (voir NkStlAdapter.h)
+	Option 3 : Utiliser NkStlAdapter pour les conteneurs STL (voir Kernel/Foundation/NKMemory/hors_service/NkStlAdapter.h, hors service : LISEZMOI.md à côté)
 		std::vector<int, nkentseu::memory::NkStlAdapter<int, NkContainerAllocator>> vec(&containerAlloc);
 
 	Note : Les opérateurs globaux new/delete dans ce fichier utilisent TOUJOURS malloc/free,

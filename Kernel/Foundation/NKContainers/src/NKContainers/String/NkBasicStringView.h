@@ -2,7 +2,7 @@
 // FICHIER: NKContainers/String/NkBasicStringView.h
 // DESCRIPTION: Vue générique sur chaîne de caractères (non-possessive, lecture seule)
 //              Support multi-encodage via template CharT (char, char16_t, char32_t, wchar_t)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-07
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

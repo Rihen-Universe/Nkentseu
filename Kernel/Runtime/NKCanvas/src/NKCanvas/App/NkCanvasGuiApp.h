@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCanvasGuiApp.h — coquille NKCanvas + interface NKGui, EN-TETE SEUL
 //

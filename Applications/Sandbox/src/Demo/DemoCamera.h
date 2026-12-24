@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // DemoCamera.h — Adapter input -> NkOrbitCameraController3D pour les demos.

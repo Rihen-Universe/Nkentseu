@@ -15,7 +15,7 @@
 // du bloc de decision « SUBSTRATS ANIMATION ET COMPORTEMENT » (CLAUDE.md du
 // repertoire parent) : le renderer redevient consommateur, et son code le dit.
 //
-// AUTEUR : Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
 // =============================================================================
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKRenderer/Core/NkRendererTypes.h"

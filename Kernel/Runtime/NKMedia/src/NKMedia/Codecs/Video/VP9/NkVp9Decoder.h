@@ -1,19 +1,21 @@
 // =============================================================================
-// NKMedia/Codecs/Video/VP9/NkVp9Decoder.h
-// -----------------------------------------------------------------------------
-// Décodeur VP9 from-scratch (spec "VP9 Bitstream & Decoding Process Specification"
-// v0.7, réécrit à la sauce Nkentseu — zéro code libvpx importé). CHANTIER EN COURS,
-// brique par brique comme VP8 (NkVp8Decoder) :
-//   Brique 1 (ICI) : SUPERFRAMES (index en fin de charge utile, marqueur 0xC0|..)
-//     + EN-TÊTE DE TRAME NON COMPRESSÉ (§6.2 : profil, sync code, color config,
-//     tailles, refs, filtre de boucle, quantification, segmentation, tiles).
-//   Briques suivantes : bool decoder compressé (identique VP8), probas par défaut,
-//     modes intra, résiduels/transformées (4x4→32x32, DCT/ADST), reconstruction
-//     image clé, inter (MC 1/8 pel, compound), loop filter, branchement reader.
-// Zero-STL, namespace nkentseu::media.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkVp9Decoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le décodeur VP9 écrit sans libvpx : superframes, en-têtes non compressé et compressé, trames clés et
+ *        intra-only, trames inter, filtre de boucle, adaptation des probabilités d'une trame à l'autre.
+ * @ingroup MediaModule
+ * @note D'après la « VP9 Bitstream & Decoding Process Specification » v0.7, réécrite (aucun code libvpx importé).
+ *       L'ancien en-tête annonçait un chantier « brique 1 » (superframes et en-tête non compressé) ; c'est périmé au
+ *       24/12/2026 : les briques 2 à 6 (en-tête compressé, contenu des trames clés, reconstruction intra, filtre de
+ *       boucle, trames inter) sont dans NkVp9Decoder.cpp et NkVideoReader s'en sert. Limites relevées dans le code :
+ *       les références doivent avoir la taille de la trame (pas de mise à l'échelle) ; DecodeInterFrame suppose les
+ *       trois références à la même résolution.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -23,6 +25,10 @@ namespace nkentseu {
 	namespace media {
 
 		// Image décodée (I420 ; strides = largeurs des plans).
+		/**
+		 * @brief Une image décodée en I420 : trois plans, dont les pas valent les largeurs des plans.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9Image {
 				NkVector<nk_uint8> y, u, v;
 				int32 width = 0, height = 0;
@@ -35,6 +41,13 @@ namespace nkentseu {
 		// mouvement (les MV clampés peuvent pointer légèrement hors image). `yOrigin`/
 		// `uOrigin`/`vOrigin` pointent le pixel (0,0) logique ; lire à des offsets
 		// négatifs (jusqu'à -96) ou au-delà de width/height (jusqu'à +96) est valide.
+		/**
+		 * @brief Une image de référence avec une bordure de 96 pixels répliqués sur les quatre côtés, pour la
+		 *        compensation de mouvement.
+		 * @ingroup MediaModule
+		 * @note yOrigin, uOrigin et vOrigin pointent le pixel (0, 0) logique ; lire de -96 à +96 au-delà des bords
+		 *       est valide.
+		 */
 		struct NkVp9RefBuffer {
 				NkVector<nk_uint8> yBuf, uBuf, vBuf;
 				nk_uint8 *yOrigin = nullptr, *uOrigin = nullptr, *vOrigin = nullptr;
@@ -42,6 +55,11 @@ namespace nkentseu {
 				int32 width = 0, height = 0, uvWidth = 0, uvHeight = 0;
 
 				// Construit la bordure à partir d'une image décodée (BuildRefBuffer).
+				/**
+				 * @brief Construit la copie bordée d'une image décodée.
+				 * @param img L'image décodée.
+				 * @param out La référence à remplir (tampons, origines, pas et tailles).
+				 */
 				static void Build(const NkVp9Image &img, NkVp9RefBuffer &out);
 		};
 
@@ -49,6 +67,10 @@ namespace nkentseu {
 		// Le DERNIER octet 0b110xxxxx = marqueur : bits 0-2 = nb trames - 1,
 		// bits 3-4 = taille des entrées - 1. L'index complet (même octet au début
 		// ET à la fin) précède ce marqueur. Une charge sans marqueur = 1 trame.
+		/**
+		 * @brief Le découpage d'une superframe : jusqu'à 8 trames, avec leur position et leur taille dans la charge.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9Superframe {
 				static constexpr int32 kMaxFrames = 8;
 				int32 count = 0; // nombre de trames (>= 1)
@@ -57,29 +79,43 @@ namespace nkentseu {
 		};
 
 		// Types de trame (§7.2).
+		/**
+		 * @brief Le type d'une trame (§7.2) : clé ou non clé.
+		 * @ingroup MediaModule
+		 */
 		enum NkVp9FrameType : nk_int32 {
-			kVp9KeyFrame = 0,
-			kVp9NonKeyFrame = 1
+			NK_Vp9FrameType_Key_Frame = 0,
+			NK_Vp9FrameType_Non_Key_Frame = 1
 		};
 
 		// Filtres d'interpolation (§6.2.5).
+		/**
+		 * @brief Le filtre d'interpolation de la compensation de mouvement (§6.2.5) ; NK_Vp9InterpFilter_Switchable le choisit par
+		 *        bloc.
+		 * @ingroup MediaModule
+		 */
 		enum NkVp9InterpFilter : nk_int32 {
-			kVp9Eighttap = 0,
-			kVp9EighttapSmooth = 1,
-			kVp9EighttapSharp = 2,
-			kVp9Bilinear = 3,
-			kVp9Switchable = 4
+			NK_Vp9InterpFilter_Eight_Tap = 0,
+			NK_Vp9InterpFilter_Eight_Tap_Smooth = 1,
+			NK_Vp9InterpFilter_Eight_Tap_Sharp = 2,
+			NK_Vp9InterpFilter_Bilinear = 3,
+			NK_Vp9InterpFilter_Switchable = 4
 		};
 
 		// En-tête de trame NON COMPRESSÉ (§6.2 uncompressed_header). Les champs non
 		// présents dans le flux gardent leur valeur par défaut.
+		/**
+		 * @brief L'en-tête non compressé d'une trame (§6.2, uncompressed_header) ; un champ absent du flux garde sa
+		 *        valeur par défaut.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9FrameHeader {
 				// Trame "show existing" : réaffiche une trame de référence, aucune donnée.
 				bool showExistingFrame = false;
 				int32 frameToShowMapIdx = 0;
 
 				int32 profile = 0; // 0-3
-				int32 frameType = kVp9KeyFrame;
+				int32 frameType = NK_Vp9FrameType_Key_Frame;
 				bool showFrame = false;
 				bool errorResilient = false;
 				bool intraOnly = false; // non-key sans référence inter (fond d'écran/refresh)
@@ -103,7 +139,7 @@ namespace nkentseu {
 				int32 refFrameIdx[3] = {0, 0, 0};	  // LAST/GOLDEN/ALTREF -> slot 0-7
 				bool refFrameSignBias[3] = {false, false, false};
 				bool allowHighPrecisionMv = false;
-				int32 interpFilter = kVp9Switchable;
+				int32 interpFilter = NK_Vp9InterpFilter_Switchable;
 
 				// Contexte/parallélisme.
 				bool refreshFrameContext = false;
@@ -156,13 +192,21 @@ namespace nkentseu {
 		};
 
 		// Modes de référence de trame (§7.4.12).
+		/**
+		 * @brief Le mode de référence d'une trame (§7.4.12) : simple, composé, ou choisi par bloc.
+		 * @ingroup MediaModule
+		 */
 		enum NkVp9ReferenceMode : nk_int32 {
-			kVp9SingleReference = 0,
-			kVp9CompoundReference = 1,
-			kVp9ReferenceModeSelect = 2
+			NK_Vp9ReferenceMode_Single_Reference = 0,
+			NK_Vp9ReferenceMode_Compound_Reference = 1,
+			NK_Vp9ReferenceMode_Select = 2
 		};
 
 		// Composante de vecteur de mouvement (nmv_component).
+		/**
+		 * @brief Les probabilités d'une composante de vecteur de mouvement (nmv_component).
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9NmvComponent {
 				uint8 sign = 128;
 				uint8 classes[10] = {0};
@@ -177,6 +221,11 @@ namespace nkentseu {
 		// CONTEXTE D'ENTROPIE DE TRAME (FRAME_CONTEXT) : toutes les probabilités
 		// adaptées, initialisées aux valeurs par défaut normatives (NkVp9Tables.inc)
 		// puis mises à jour par l'en-tête compressé (diff update subexp).
+		/**
+		 * @brief Le contexte d'entropie d'une trame (FRAME_CONTEXT) : toutes les probabilités adaptables.
+		 * @ingroup MediaModule
+		 * @note Initialisé aux valeurs normatives de NkVp9Tables.inc, puis mis à jour par l'en-tête compressé.
+		 */
 		struct NkVp9FrameContext {
 				uint8 yModeProb[4][9];
 				uint8 uvModeProb[10][9];
@@ -200,6 +249,10 @@ namespace nkentseu {
 		// utilisés en fin de trame par l'adaptation "backward" des probabilités
 		// (vp9_adapt_coef_probs/vp9_adapt_mode_probs/vp9_adapt_mv_probs, §8.4.1/2/3).
 		// Remis à zéro (valeurs par défaut du struct) à chaque nouvelle trame.
+		/**
+		 * @brief Les compteurs d'une composante de vecteur de mouvement, accumulés pendant le décodage d'une trame.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9NmvComponentCounts {
 				uint32 sign[2] = {0};
 				uint32 classes[11] = {0};
@@ -210,6 +263,11 @@ namespace nkentseu {
 				uint32 class0Hp[2] = {0};
 				uint32 hp[2] = {0};
 		};
+		/**
+		 * @brief Les compteurs d'une trame (FRAME_COUNTS), qui servent en fin de trame à l'adaptation des probabilités
+		 *        (§8.4.1 à 8.4.3) ; remis à zéro à chaque trame.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9FrameCounts {
 				uint32 yMode[4][10] = {{0}};
 				uint32 uvMode[10][10] = {{0}};
@@ -239,6 +297,14 @@ namespace nkentseu {
 		// DecodeKeyFrame/DecodeInterFrame gèrent SEULS le reset (clé/intra-only/
 		// error-resilient) et l'adaptation backward de fin de trame ; ne JAMAIS
 		// modifier ces champs depuis l'appelant.
+		/**
+		 * @brief L'état d'entropie qui persiste d'une trame à l'autre d'un même flux : les quatre contextes, la carte
+		 *        de segmentation, les données de segments et les deltas du filtre de boucle.
+		 * @ingroup MediaModule
+		 * @note L'appelant en construit une instance par flux et la garde d'un appel à l'autre, sans en modifier les
+		 *       champs : DecodeKeyFrame et DecodeInterFrame font seuls la remise à zéro et l'adaptation. La première
+		 *       trame doit être une trame clé.
+		 */
 		struct NkVp9EntropyState {
 				NkVp9FrameContext frameContexts[4];
 				bool lastFrameWasKey = false;
@@ -263,15 +329,33 @@ namespace nkentseu {
 		};
 
 		// Résultat du parse de l'en-tête compressé.
+		/**
+		 * @brief Ce que l'en-tête compressé apporte en plus des probabilités : le mode de transformée et le mode de
+		 *        référence.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9CompressedHeader {
 				int32 txMode = 0;		 // 0..4 (4 = TX_MODE_SELECT)
 				int32 referenceMode = 0; // NkVp9ReferenceMode
 		};
 
+		/**
+		 * @brief Le décodeur VP9 : des fonctions statiques sans état ; l'état du flux est un NkVp9EntropyState tenu
+		 *        par l'appelant.
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9Decoder {
 			public:
 				// Découpe une charge utile (trame WebM/IVF) en trames VP9 individuelles
 				// via l'index de superframe (§Annexe B). Sans index : 1 trame = tout.
+				/**
+				 * @brief Découpe une charge utile (bloc WebM ou IVF) en trames VP9 grâce à l'index de superframe
+				 *        (annexe B) ; sans index, la charge entière est une trame.
+				 * @param data La charge utile.
+				 * @param size Sa taille en octets.
+				 * @param out Le découpage (count est remis à 0 au départ).
+				 * @return false si data est nul, si size vaut 0 ou si l'index déborde de la charge ; true sinon.
+				 */
 				static bool ParseSuperframe(const uint8 *data, usize size, NkVp9Superframe &out);
 
 				// Parse l'en-tête NON COMPRESSÉ d'une trame (§6.2). Renvoie false si le
@@ -280,10 +364,26 @@ namespace nkentseu {
 				// trame de référence (flag par réf) — le décodeur complet passera celles
 				// du slot référencé ; 0 = inconnu → width/height = sentinelle négative et
 				// tile_info/headerSize ne sont pas fiables.
+				/**
+				 * @brief Lit l'en-tête non compressé d'une trame (§6.2).
+				 * @param data Le début de la trame.
+				 * @param size Sa taille en octets.
+				 * @param out L'en-tête lu.
+				 * @param refW La largeur à prendre quand la taille est héritée d'une référence ; 0 si elle est
+				 *        inconnue (width et height reçoivent alors une valeur négative et les champs des tuiles et de
+				 *        headerSizeBytes ne sont pas fiables).
+				 * @param refH La hauteur, dans le même cas.
+				 * @return false si le marqueur de trame, le profil, le code de synchronisation ou la configuration de
+				 *         couleur est invalide, ou si la lecture déborde.
+				 */
 				static bool ParseUncompressedHeader(const uint8 *data, usize size, NkVp9FrameHeader &out,
 													int32 refW = 0, int32 refH = 0);
 
 				// Initialise le contexte aux probabilités par défaut normatives.
+				/**
+				 * @brief Remplit un contexte avec les probabilités par défaut normatives.
+				 * @param fc Le contexte à remplir.
+				 */
 				static void InitDefaultFrameContext(NkVp9FrameContext &fc);
 
 				// Parse l'EN-TÊTE COMPRESSÉ (§6.3, read_compressed_header) : bool decoder
@@ -292,11 +392,26 @@ namespace nkentseu {
 				// puis delta subexp remappé via inv_map_table). `data` pointe sur les
 				// `size` octets de l'en-tête compressé (après l'en-tête non compressé).
 				// Renvoie false si marqueur invalide ou débordement du bool decoder.
+				/**
+				 * @brief Lit l'en-tête compressé (§6.3) et applique ses mises à jour de probabilités au contexte.
+				 * @param data Le début de l'en-tête compressé, juste après l'en-tête non compressé.
+				 * @param size Sa taille en octets (headerSizeBytes).
+				 * @param hdr L'en-tête non compressé de la même trame.
+				 * @param fc Le contexte, mis à jour sur place.
+				 * @param out Le mode de transformée et le mode de référence lus.
+				 * @return false si data est nul, si size vaut 0, si le bit marqueur du décodeur booléen vaut 1 ou si
+				 *         la lecture dépasse la fin de plus de 2 octets.
+				 * @note Le décodeur booléen est celui de VP8 ; VP9 lit en plus un bit marqueur nul à l'amorçage.
+				 */
 				static bool ParseCompressedHeader(const uint8 *data, usize size, const NkVp9FrameHeader &hdr,
 												  NkVp9FrameContext &fc, NkVp9CompressedHeader &out);
 
 				// Statistiques du parse de contenu (brique 3 : consommation, pas encore
 				// de reconstruction).
+				/**
+				 * @brief Les statistiques de lecture du contenu d'une trame : tuiles, blocs, blocs sans résidu,
+				 *        coefficients lus et pire dépassement du décodeur booléen.
+				 */
 				struct NkTileParseStats {
 						int32 tiles = 0;		// tiles décodées
 						int32 blocks = 0;		// blocs feuilles (unités de prédiction)
@@ -314,6 +429,18 @@ namespace nkentseu {
 				// `tileData` = début des données de tiles (après en-têtes non compressé
 				// + compressé) ; `chdr` = résultat de ParseCompressedHeader (tx_mode).
 				// Renvoie false si une tile ne se consomme pas EXACTEMENT.
+				/**
+				 * @brief Lit le contenu d'une trame clé ou intra-only (tuiles, partitions, modes, coefficients) sans
+				 *        reconstruire l'image : sert à valider la consommation du flux.
+				 * @param tileData Le début des données de tuiles, après les deux en-têtes.
+				 * @param tileSize Leur taille en octets.
+				 * @param hdr L'en-tête non compressé.
+				 * @param fc Le contexte d'entropie de la trame.
+				 * @param chdr Le résultat de ParseCompressedHeader.
+				 * @param stats Les statistiques de lecture (remises à zéro au départ).
+				 * @return false si les données sont vides, si la taille de l'image est inconnue, si la trame n'est ni clé
+				 *         ni intra-only, ou si une tuile ne se consomme pas exactement.
+				 */
 				static bool ParseKeyFrameContent(const uint8 *tileData, usize tileSize,
 												 const NkVp9FrameHeader &hdr, const NkVp9FrameContext &fc,
 												 const NkVp9CompressedHeader &chdr,
@@ -327,6 +454,20 @@ namespace nkentseu {
 				// géré ENTIÈREMENT ici (reset past-independence + adaptation backward
 				// de fin de trame) — l'appelant le fait juste persister d'un appel à
 				// l'autre, comme refImages/prevMvs.
+				/**
+				 * @brief Décode entièrement une trame clé ou intra-only en image I420 : en-têtes, prédiction intra,
+				 *        déquantification, transformées inverses, filtre de boucle, adaptation des probabilités.
+				 * @param frame Une trame VP9, déjà extraite de sa superframe.
+				 * @param size Sa taille en octets.
+				 * @param out L'image décodée.
+				 * @param entropy L'état d'entropie du flux, remis à zéro puis adapté ici.
+				 * @param statsOut Si non nul, reçoit les statistiques de lecture.
+				 * @param applyLoopFilter false pour sauter le filtre de boucle.
+				 * @return false si l'en-tête est invalide, si la trame est un « show existing » ou une trame inter, si
+				 *         les en-têtes dépassent la trame, ou si le contenu ne se décode pas.
+				 * @note L'ancien commentaire « sans loop filter pour l'instant » est périmé : le filtre est appliqué
+				 *       quand applyLoopFilter est vrai.
+				 */
 				static bool DecodeKeyFrame(const uint8 *frame, usize size, NkVp9Image &out,
 										   NkVp9EntropyState &entropy, NkTileParseStats *statsOut = nullptr,
 										   bool applyLoopFilter = true);
@@ -344,6 +485,26 @@ namespace nkentseu {
 				// si non nul, redimensionné à miRows*miCols et rempli avec la grille
 				// MV/ref de CETTE trame (pour servir de `prevMvs` à la trame SUIVANTE,
 				// si elle est éligible).
+				/**
+				 * @brief Décode une trame inter (ni clé, ni intra-only) qui s'appuie sur trois images déjà décodées.
+				 * @param frame Une trame VP9, déjà extraite de sa superframe.
+				 * @param size Sa taille en octets.
+				 * @param refImages Les références LAST (0), GOLDEN (1) et ALTREF (2), déjà résolues par l'appelant
+				 *        à partir de hdr.refFrameIdx ; elles doivent avoir la taille de la trame.
+				 * @param out L'image décodée.
+				 * @param entropy L'état d'entropie du flux, adapté ici.
+				 * @param statsOut Si non nul, reçoit les statistiques de lecture.
+				 * @param applyLoopFilter false pour sauter le filtre de boucle.
+				 * @param usePrevFrameMvs true seulement si la trame précédente est éligible (ni clé, ni intra-only, ni
+				 *        error-resilient, même taille).
+				 * @param prevMvs La grille de vecteurs de la trame précédente (miRows x miCols), ignorée si
+				 *        usePrevFrameMvs est faux.
+				 * @param outMvGrid Si non nul, redimensionné à miRows x miCols et rempli avec la grille de cette trame,
+				 *        à passer en prevMvs à la suivante.
+				 * @return false si l'en-tête est invalide, si la trame est clé, intra-only ou « show existing », si la
+				 *         taille héritée n'est pas résolue, si les en-têtes dépassent la trame, si une référence manque
+				 *         ou n'a pas la taille de la trame, ou si le contenu ne se décode pas.
+				 */
 				static bool DecodeInterFrame(const uint8 *frame, usize size, const NkVp9Image *refImages[3],
 											NkVp9Image &out, NkVp9EntropyState &entropy,
 											NkTileParseStats *statsOut = nullptr,
@@ -351,11 +512,21 @@ namespace nkentseu {
 											const struct NkVp9MvRef *prevMvs = nullptr,
 											NkVector<struct NkVp9MvRef> *outMvGrid = nullptr);
 
+				/**
+				 * @brief Vérifie le découpage d'une superframe synthétique, d'une charge sans index et la lecture d'un
+				 *        en-tête de trame clé forgé (64x48).
+				 * @return true si les trois cas donnent les valeurs attendues.
+				 */
 				static bool SelfTest();
 		};
 
 		// Grille MV + réf sauvegardée après décodage d'une trame (pour use_prev_frame_mvs
 		// de la trame SUIVANTE). Une entrée par unité 8x8 (mi).
+		/**
+		 * @brief Les vecteurs et les références d'une unité 8x8 d'une trame décodée, gardés pour la trame suivante
+		 *        (use_prev_frame_mvs).
+		 * @ingroup MediaModule
+		 */
 		struct NkVp9MvRef {
 				int8 refFrame[2] = {-1, -1}; // -1 = NONE ; 0=INTRA (non stocké, cf note)
 				int16 mvRow[2] = {0, 0};

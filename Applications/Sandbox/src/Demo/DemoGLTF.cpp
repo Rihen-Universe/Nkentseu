@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoGLTF.cpp  — Demo glTF : chargement + affichage 3D d'un modele glTF
 //

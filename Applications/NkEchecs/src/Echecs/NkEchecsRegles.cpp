@@ -15,7 +15,7 @@
 //      chaque coup joue ; l'oublier autorise une prise en passant trois coups
 //      plus tard, et rien ne le signale.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Echecs/NkEchecsRegles.h"

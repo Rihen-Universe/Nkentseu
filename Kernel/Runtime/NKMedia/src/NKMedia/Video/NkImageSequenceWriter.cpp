@@ -22,7 +22,7 @@ namespace nkentseu {
 				dst[i] = 0;
 			}
 			inline int32 InBpp(NkVideoInputFormat f) {
-				return (f == NkVideoInputFormat::RGBA32) ? 4 : 3;
+				return (f == NkVideoInputFormat::NK_VideoInputFormat_RGBA32) ? 4 : 3;
 			}
 		} // namespace
 
@@ -39,19 +39,19 @@ namespace nkentseu {
 			mQuality = quality;
 			mFrame = 0;
 			switch (fmt) {
-				case NkImageSeqFormat::PNG:
+				case NkImageSeqFormat::NK_ImageSeqFormat_PNG:
 					mExt = "png";
 					break;
-				case NkImageSeqFormat::JPEG:
+				case NkImageSeqFormat::NK_ImageSeqFormat_JPEG:
 					mExt = "jpg";
 					break;
-				case NkImageSeqFormat::BMP:
+				case NkImageSeqFormat::NK_ImageSeqFormat_BMP:
 					mExt = "bmp";
 					break;
-				case NkImageSeqFormat::TGA:
+				case NkImageSeqFormat::NK_ImageSeqFormat_TGA:
 					mExt = "tga";
 					break;
-				case NkImageSeqFormat::QOI:
+				case NkImageSeqFormat::NK_ImageSeqFormat_QOI:
 					mExt = "qoi";
 					break;
 			}
@@ -65,7 +65,7 @@ namespace nkentseu {
 			const int32 w = mWidth, h = mHeight, ibpp = InBpp(inFmt);
 
 			// Construit une NkImage (RGB24 ou RGBA32 selon l'entrée) à partir des pixels (haut-en-bas).
-			const bool hasAlpha = (inFmt == NkVideoInputFormat::RGBA32);
+			const bool hasAlpha = (inFmt == NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
 			NkImage img = NkImage::Alloc(w, h, hasAlpha ? NkImagePixelFormat::NK_RGBA32 : NkImagePixelFormat::NK_RGB24);
 			if (!img.IsValid())
 				return false;
@@ -78,7 +78,7 @@ namespace nkentseu {
 				for (int32 x = 0; x < w; ++x) {
 					const uint8 *s = src + x * ibpp;
 					uint8 r, g, b;
-					if (inFmt == NkVideoInputFormat::BGR24) {
+					if (inFmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24) {
 						b = s[0];
 						g = s[1];
 						r = s[2];
@@ -101,19 +101,19 @@ namespace nkentseu {
 			usize outSize = 0;
 			bool okEnc = false;
 			switch (mFmt) {
-				case NkImageSeqFormat::PNG:
+				case NkImageSeqFormat::NK_ImageSeqFormat_PNG:
 					okEnc = img.EncodePNG(out, outSize);
 					break;
-				case NkImageSeqFormat::JPEG:
+				case NkImageSeqFormat::NK_ImageSeqFormat_JPEG:
 					okEnc = img.EncodeJPEG(out, outSize, mQuality);
 					break;
-				case NkImageSeqFormat::BMP:
+				case NkImageSeqFormat::NK_ImageSeqFormat_BMP:
 					okEnc = img.EncodeBMP(out, outSize);
 					break;
-				case NkImageSeqFormat::TGA:
+				case NkImageSeqFormat::NK_ImageSeqFormat_TGA:
 					okEnc = img.EncodeTGA(out, outSize);
 					break;
-				case NkImageSeqFormat::QOI:
+				case NkImageSeqFormat::NK_ImageSeqFormat_QOI:
 					okEnc = img.EncodeQOI(out, outSize);
 					break;
 			}

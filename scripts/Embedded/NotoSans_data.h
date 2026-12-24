@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
 // Source  : NotoSans-Regular.ttf
 // Taille  : 569,208 octets (original), 284,966 (zlib)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 # FICHIER: Tools/EmbedFont.py
 # DESCRIPTION: Génère un fichier C header contenant les données compressées

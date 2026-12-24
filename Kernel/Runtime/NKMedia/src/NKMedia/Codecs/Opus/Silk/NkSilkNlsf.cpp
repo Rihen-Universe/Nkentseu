@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkNlsf.cpp
 // Port fidèle de libopus (NLSF_decode.c, NLSF_unpack.c, NLSF_stabilize.c,

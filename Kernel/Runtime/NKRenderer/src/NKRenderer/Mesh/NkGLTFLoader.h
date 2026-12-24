@@ -21,7 +21,7 @@
 //   - Transformations de noeuds (scene graph) : les primitives sont chargees
 //     en espace local de leur mesh, sans appliquer les matrices de node.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Core/NkRendererTypes.h"
 #include "NKRenderer/Mesh/NkMeshSystem.h"

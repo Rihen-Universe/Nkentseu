@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkMatGraphDemo — le graphe de materiaux REND VRAIMENT, et on le prouve par des
 //                  valeurs calculables, pas par une image.

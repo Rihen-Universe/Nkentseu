@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkAudioStream.cpp
  * @Brief   Implementations IAudioStream : WavStream, MemoryStream + factory.

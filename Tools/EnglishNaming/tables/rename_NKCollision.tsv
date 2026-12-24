@@ -1,0 +1,57 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKCollision (Kernel/Runtime/NKCollision) : noms français et valeurs de NkShapeType (24/12, rendu-tr-socle-37).
+# Portée vide pour les noms publics (appelants dans NKPhysics, NKNavigation, NKRenderer, Applications).
+# Valeurs d'énumération : NK_<Type sans Nk>_<Mots>, les sigles 2D et 3D gardent leur écriture (CONVENTIONS_CODE.md § 5.1).
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_POINT2D	NK_ShapeType_Point_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_SEGMENT2D	NK_ShapeType_Segment_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CIRCLE2D	NK_ShapeType_Circle_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_BOX2D	NK_ShapeType_Box_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CAPSULE2D	NK_ShapeType_Capsule_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_TRIANGLE2D	NK_ShapeType_Triangle_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_POLYGON2D	NK_ShapeType_Polygon_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CHAIN2D	NK_ShapeType_Chain_2D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_SPHERE	NK_ShapeType_Sphere
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_BOX3D	NK_ShapeType_Box_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CAPSULE3D	NK_ShapeType_Capsule_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CYLINDER3D	NK_ShapeType_Cylinder_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CONE3D	NK_ShapeType_Cone_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_PLANE3D	NK_ShapeType_Plane_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_TRIANGLE3D	NK_ShapeType_Triangle_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_CONVEX3D	NK_ShapeType_Convex_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_HEIGHTFIELD3D	NK_ShapeType_Heightfield_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_TRIMESH3D	NK_ShapeType_Trimesh_3D
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_COMPOUND	NK_ShapeType_Compound
+NKCollision	enumerator	nkentseu::collision::NkShapeType::NK_COUNT	NK_ShapeType_Count
+NKCollision	function	nkentseu::collision::NkRayonChampAncien	NkUseLegacyHeightfieldRay		bancs seulement : rayon contre la boîte du champ de hauteur
+NKCollision	parameter	nkentseu::collision::NkRayonChampAncien()::actif	enabled	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.h
+NKCollision	parameter	nkentseu::collision::NkRayonChampAncien()::actif	enabled	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.cpp
+NKCollision	variable	nkentseu::collision::sRayonChampAncien	sLegacyHeightfieldRay	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.cpp
+NKCollision	function	nkentseu::collision::NkBodyAABBPas	NkBodyAABBForStep	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.cpp	boîte d'un corps pour Step (champ de hauteur borné en XZ)
+NKCollision	method	nkentseu::collision::NkWorld::Raycast2DBoites	Raycast2DBoxes		l'ancien Raycast2D par boîtes englobantes
+NKCollision	parameter	nkentseu::collision::NkWorld::Raycast2D()::ignorerZones	ignoreTriggers	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.h
+NKCollision	parameter	nkentseu::collision::NkWorld::Raycast2D()::ignorerZones	ignoreTriggers	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.cpp
+NKCollision	parameter	nkentseu::collision::NkWorld::Raycast2D()::ignorer	ignoreBodyId	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.h
+NKCollision	parameter	nkentseu::collision::NkWorld::Raycast2D()::ignorer	ignoreBodyId	Kernel/Runtime/NKCollision/src/NKCollision/NkCollisionWorld.cpp
+NKCollision	variable	nkentseu::collision::NkRayHit3D::kAucunTriangle	kNoTriangle
+NKCollision	method	nkentseu::collision::NkDbvh::NkRayAABBSlab	RayAABBSlab		méthode : PascalCase sans Nk
+NKCollision	local	nkentseu::collision::NkRayPolygon2D()::aire	signedArea	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h	deux fois l'aire signée
+NKCollision	local	nkentseu::collision::NkRayPolygon2D()::sens	winding	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayPolygon2D()::tEntree	tEnter	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayPolygon2D()::tSortie	tExit	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayPolygon2D()::normale	enterNormal	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayOBB2D()::signe	faceSign	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayCapsule2D()::trouve	found	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayCapsule2D()::meilleur	best	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayCapsule2D()::bouts	ends	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayShape2D()::trouve	found	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkRayShape2D()::meilleur	best	Kernel/Runtime/NKCollision/src/NKCollision/NkColRay2D.h
+NKCollision	local	nkentseu::collision::NkConvexVsHeightfield3D()::bas	lowest	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h	point d'appui le plus bas
+NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::kPetit	kTiny	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h
+NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::bornei	clampIndex	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h
+NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::bornes	pieceBounds	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h
+NKCollision	local	nkentseu::collision::NkRayHeightfield3D()::nb	pieceCount	Kernel/Runtime/NKCollision/src/NKCollision/NkColConcave.h
+NKCollision	local	nkentseu::collision::NkDbvh::RemoveLeaf()::grand	grandParent	Kernel/Runtime/NKCollision/src/NKCollision/NkDbvh.h
+NKCollision	function	nkentseu::collision::NkBoxBox3DGardeSAT	NkBoxBox3DSATGuard		venu de main (23/12) : levier de la garde des 15 axes
+NKCollision	function	nkentseu::collision::NkBoxBox3DSepares	NkBoxBox3DSeparated		venu de main (23/12) : test exact des 15 axes
+NKCollision	local	nkentseu::collision::NkBoxBox3DGardeSAT()::actif	enabled	Kernel/Runtime/NKCollision/src/NKCollision/NkColClip.h	venu de main (23/12)

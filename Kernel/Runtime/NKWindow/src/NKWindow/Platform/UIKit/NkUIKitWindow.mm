@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkUIKitWindow.mm
 // UIKit implementation of NkWindow without PIMPL.

@@ -2,7 +2,7 @@
 // FICHIER: NKAudio/src/NKAudio/NkAudioEffects.h
 // DESCRIPTION: Effets DSP AAA — Delay, Reverb, Compressor, Filters, EQ, etc.
 //              Implémentations concrètes de IAudioEffect, STL-free
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // -----------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // ============================================================
 // FILE: NkRecursiveMutex.cpp
 // DESCRIPTION: Legacy translation unit kept for build consistency.
