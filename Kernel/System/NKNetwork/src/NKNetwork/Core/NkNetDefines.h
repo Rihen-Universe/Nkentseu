@@ -59,7 +59,9 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
-/// Type opaque pour handle de socket Windows.
+/**
+ * @brief Type opaque pour handle de socket Windows.
+ */
 using NkSocketHandle = SOCKET;
 
 /// Valeur invalide pour socket Windows.
@@ -220,6 +222,9 @@ static constexpr nkentseu::uint32 kNkReplicationHistorySize = 60u;
 namespace nkentseu {
 
 	namespace net {
+		/**
+		 * @brief Reglages globaux du reseau : taille des paquets, delais, limites par defaut.
+		 */
 		struct NkNetworkConfig {
 				/// Nombre maximal de connexions simultanées (défaut: 256)
 				/// @note Ajuster selon la mémoire disponible et le cas d'usage
@@ -235,15 +240,26 @@ namespace nkentseu {
 				uint32 heartbeatIntervalMs = 250u;
 		};
 
+		/**
+		 * @brief Garde la configuration reseau unique du processus ; a configurer avant d'ouvrir le premier socket.
+		 */
 		class NkNetworkConfigManager {
 			public:
-				/// Configure le module réseau - à appeler AVANT toute initialisation
+				/**
+				 * @brief Configure le module réseau - à appeler AVANT toute initialisation
+				 * @param cfg la configuration a installer
+				 */
 				static void Configure(const NkNetworkConfig &cfg) noexcept;
 
-				/// Retourne la configuration courante
+				/**
+				 * @brief Retourne la configuration courante
+				 * @return la configuration courante
+				 */
 				[[nodiscard]] static const NkNetworkConfig &Get() noexcept;
 
-				/// Réinitialise aux valeurs par défaut
+				/**
+				 * @brief Réinitialise aux valeurs par défaut
+				 */
 				static void ResetToDefaults() noexcept;
 
 			private:
@@ -347,48 +363,64 @@ namespace nkentseu {
 				// Méthodes d'inspection
 				// -------------------------------------------------------------
 
-				/// Vérifie si l'identifiant est valide (non-null).
-				/// @return true si value != 0, false sinon.
+				/**
+				 * @brief Vérifie si l'identifiant est valide (non-null).
+				 * @return true si value != 0, false sinon.
+				 */
 				[[nodiscard]] bool IsValid() const noexcept;
 
-				/// Vérifie si cet identifiant correspond au serveur.
-				/// @return true si value == 1 (convention serveur), false sinon.
+				/**
+				 * @brief Vérifie si cet identifiant correspond au serveur.
+				 * @return true si value == 1 (convention serveur), false sinon.
+				 */
 				[[nodiscard]] bool IsServer() const noexcept;
 
 				// -------------------------------------------------------------
 				// Fabriques statiques
 				// -------------------------------------------------------------
 
-				/// Retourne un identifiant invalide (value = 0).
-				/// @return NkPeerId avec value = 0.
+				/**
+				 * @brief Retourne un identifiant invalide (value = 0).
+				 * @return NkPeerId avec value = 0.
+				 */
 				[[nodiscard]] static NkPeerId Invalid() noexcept;
 
-				/// Retourne l'identifiant réservé au serveur (value = 1).
-				/// @return NkPeerId avec value = 1.
+				/**
+				 * @brief Retourne l'identifiant réservé au serveur (value = 1).
+				 * @return NkPeerId avec value = 1.
+				 */
 				[[nodiscard]] static NkPeerId Server() noexcept;
 
-				/// Génère un nouvel identifiant unique pour un pair client.
-				/// @return NkPeerId avec valeur aléatoire/non-collisante.
-				/// @note Implémentation dans NkNetDefines.cpp pour contrôle centralisé.
+				/**
+				 * @brief Génère un nouvel identifiant unique pour un pair client.
+				 * @return NkPeerId avec valeur aléatoire/non-collisante.
+				 * @note Implémentation dans NkNetDefines.cpp pour contrôle centralisé.
+				 */
 				[[nodiscard]] static NkPeerId Generate() noexcept;
 
 				// -------------------------------------------------------------
 				// Opérateurs de comparaison
 				// -------------------------------------------------------------
 
-				/// Égalité : comparaison des valeurs numériques.
-				/// @param o Autre NkPeerId à comparer.
-				/// @return true si les valeurs sont identiques.
+				/**
+				 * @brief Égalité : comparaison des valeurs numériques.
+				 * @param o Autre NkPeerId à comparer.
+				 * @return true si les valeurs sont identiques.
+				 */
 				bool operator==(const NkPeerId &o) const noexcept;
 
-				/// Inégalité : inverse de operator==.
-				/// @param o Autre NkPeerId à comparer.
-				/// @return true si les valeurs diffèrent.
+				/**
+				 * @brief Inégalité : inverse de operator==.
+				 * @param o Autre NkPeerId à comparer.
+				 * @return true si les valeurs diffèrent.
+				 */
 				bool operator!=(const NkPeerId &o) const noexcept;
 
-				/// Ordre partiel : utile pour conteneurs triés (std::map, etc.).
-				/// @param o Autre NkPeerId à comparer.
-				/// @return true si this->value < o.value.
+				/**
+				 * @brief Ordre partiel : utile pour conteneurs triés (std::map, etc.).
+				 * @param o Autre NkPeerId à comparer.
+				 * @return true si this->value < o.value.
+				 */
 				bool operator<(const NkPeerId &o) const noexcept;
 		};
 
@@ -426,41 +458,53 @@ namespace nkentseu {
 				// Méthodes d'inspection
 				// -------------------------------------------------------------
 
-				/// Vérifie si l'identifiant est valide (id != 0).
-				/// @return true si id != 0, false sinon.
+				/**
+				 * @brief Vérifie si l'identifiant est valide (id != 0).
+				 * @return true si id != 0, false sinon.
+				 */
 				[[nodiscard]] bool IsValid() const noexcept;
 
-				/// Retourne un identifiant invalide (id = 0, owner = 0).
-				/// @return NkNetId avec tous les champs à zéro.
+				/**
+				 * @brief Retourne un identifiant invalide (id = 0, owner = 0).
+				 * @return NkNetId avec tous les champs à zéro.
+				 */
 				[[nodiscard]] static NkNetId Invalid() noexcept;
 
 				// -------------------------------------------------------------
 				// Sérialisation / Désérialisation
 				// -------------------------------------------------------------
 
-				/// Packe l'identifiant en uint64 pour transmission réseau.
-				/// @return Valeur 64-bit : (owner << 32) | id.
-				/// @note Format little-endian pour cohérence cross-platform.
+				/**
+				 * @brief Packe l'identifiant en uint64 pour transmission réseau.
+				 * @return Valeur 64-bit : (owner << 32) | id.
+				 * @note Format little-endian pour cohérence cross-platform.
+				 */
 				[[nodiscard]] uint64 Pack() const noexcept;
 
-				/// Dépacke un uint64 reçu en NkNetId.
-				/// @param v Valeur 64-bit reçue du réseau.
-				/// @return NkNetId reconstruit.
-				/// @see Pack() Pour format de sérialisation.
+				/**
+				 * @brief Dépacke un uint64 reçu en NkNetId.
+				 * @param v Valeur 64-bit reçue du réseau.
+				 * @return NkNetId reconstruit.
+				 * @see Pack() Pour format de sérialisation.
+				 */
 				[[nodiscard]] static NkNetId Unpack(uint64 v) noexcept;
 
 				// -------------------------------------------------------------
 				// Opérateurs de comparaison
 				// -------------------------------------------------------------
 
-				/// Égalité : comparaison des deux champs (id + owner).
-				/// @param o Autre NkNetId à comparer.
-				/// @return true si id et owner sont identiques.
+				/**
+				 * @brief Égalité : comparaison des deux champs (id + owner).
+				 * @param o Autre NkNetId à comparer.
+				 * @return true si id et owner sont identiques.
+				 */
 				bool operator==(const NkNetId &o) const noexcept;
 
-				/// Inégalité : inverse de operator==.
-				/// @param o Autre NkNetId à comparer.
-				/// @return true si id ou owner diffèrent.
+				/**
+				 * @brief Inégalité : inverse de operator==.
+				 * @param o Autre NkNetId à comparer.
+				 * @return true si id ou owner diffèrent.
+				 */
 				bool operator!=(const NkNetId &o) const noexcept;
 		};
 
@@ -551,12 +595,41 @@ namespace nkentseu {
 		// cela provoquait des "undefined reference" au link cote consumer.
 		// Solution simple : retirer `inline` pour garder un lien classique
 		// entre declaration ici et definition dans NkNetDefines.cpp.
+		/**
+		 * @brief Convertit un entier 16 bits de l'ordre de la machine vers l'ordre reseau.
+		 * @param v la valeur a convertir
+		 * @return la valeur en ordre reseau
+		 */
 		NKENTSEU_NETWORK_API uint16 NkHToN16(uint16 v) noexcept;
+		/**
+		 * @brief Convertit un entier 16 bits de l'ordre reseau vers l'ordre de la machine.
+		 * @param v la valeur a convertir
+		 * @return la valeur en ordre de la machine
+		 */
 		NKENTSEU_NETWORK_API uint16 NkNToH16(uint16 v) noexcept;
+		/**
+		 * @brief Convertit un entier 32 bits de l'ordre de la machine vers l'ordre reseau.
+		 * @param v la valeur a convertir
+		 * @return la valeur en ordre reseau
+		 */
 		NKENTSEU_NETWORK_API uint32 NkHToN32(uint32 v) noexcept;
+		/**
+		 * @brief Convertit un entier 32 bits de l'ordre reseau vers l'ordre de la machine.
+		 * @param v la valeur a convertir
+		 * @return la valeur en ordre de la machine
+		 */
 		NKENTSEU_NETWORK_API uint32 NkNToH32(uint32 v) noexcept;
-		/// @note Implementation logicielle : pas de htonl64 standard POSIX.
+		/**
+		 * @brief @note Implementation logicielle : pas de htonl64 standard POSIX.
+		 * @param v la valeur a convertir
+		 * @return la valeur en ordre reseau
+		 */
 		NKENTSEU_NETWORK_API uint64 NkHToN64(uint64 v) noexcept;
+		/**
+		 * @brief Convertit un entier 64 bits de l'ordre reseau vers l'ordre de la machine.
+		 * @param v la valeur a convertir
+		 * @return la valeur en ordre de la machine
+		 */
 		NKENTSEU_NETWORK_API uint64 NkNToH64(uint64 v) noexcept;
 
 		/// @} End of ByteOrderHelpers group

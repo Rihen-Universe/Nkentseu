@@ -1,0 +1,433 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKNetwork : noms français -> anglais (doc-reflection-1, 24/12/2026), appliquée par nk_rename.py --table.
+NKNetwork	local	(anonymous)::AllerRetour()::tampon	buffer	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	method	(anonymous)::Banc::Dernier	Last	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	(anonymous)::Banc::Jusqua()::fini	finished	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Banc::Tour	Turn	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	(anonymous)::Banc::hote	host	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	(anonymous)::BancTls::epingle	pin	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::BancTls::portClair	clearPort	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::BancTls::portLent	slowPort	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	struct	(anonymous)::Brut	Raw	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Brut::Brancher	Attach	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Brut::Ecrire	Write	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	(anonymous)::Brut::Ecrire()::taille	size	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Brut::Lire	Read	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	(anonymous)::Brut::Lire()::tampon	buffer	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Brut::Reponse	Response	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	(anonymous)::Brut::Reponse()::(lambda)::operator()()::fin	end	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	(anonymous)::Brut::Suivante()::entete	header	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	(anonymous)::Brut::Suivante()::reste	rest	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Brut::Texte	Text	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	(anonymous)::Brut::prise	socket	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	(anonymous)::Brut::recu	received	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	function	(anonymous)::Compte	Count	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	function	(anonymous)::Contient	Contains	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	function	(anonymous)::CorpsComplet	BodyComplete	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::CorpsComplet()::attendu	expected	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::CorpsComplet()::brut	raw	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::CorpsComplet()::finEntetes	headersEnd	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::CorpsComplet()::longueurConnue	knownLength	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::CorpsComplet()::parMorceaux	chunked	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::CorpsComplet()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::Demande()::lignes	lines	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	(anonymous)::Dire()::temoin	witness	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	(anonymous)::Echanger()::depuis	since	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	parameter	(anonymous)::Echanger()::epingle	pin	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	(anonymous)::Echanger()::hote	host	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	function	(anonymous)::Egal	Equal	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	parameter	(anonymous)::Egal()::attendu	expected	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	parameter	(anonymous)::Egal()::obtenu	actual	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	field	(anonymous)::Issue::hoteOuvert	hostOpened	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::Issue::ouvert	opened	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::Issue::ouvertureMs	openingMs	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::Issue::pollsOuverture	openingPolls	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::Issue::recuClient	clientReceived	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	field	(anonymous)::Issue::recuHote	hostReceived	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	function	(anonymous)::LireBanc	ReadBench	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	function	(anonymous)::LireCadrage	ReadFraming	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::LireCadrage()::attendu	expected	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::LireCadrage()::brut	raw	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::LireCadrage()::finEntetes	headersEnd	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::LireCadrage()::parMorceaux	chunked	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::Natif::Combien()::texte	text	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Natif::Fin	End	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Natif::Tour	Turn	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	struct	(anonymous)::NkFluxCorps	NkBodyStream	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	method	(anonymous)::NkFluxCorps::Actif	Active	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::NkFluxCorps::Avancer()::brut	raw	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::NkFluxCorps::Avancer()::debut	start	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::NkFluxCorps::Avancer()::prendre	take	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::NkFluxCorps::Avancer()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	method	(anonymous)::NkFluxCorps::Debut	Begin	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::NkFluxCorps::Debut()::brut	raw	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::NkFluxCorps::Debut()::finEntetes	headersEnd	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	method	(anonymous)::NkFluxCorps::LireStatut	ReadStatus	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::NkFluxCorps::LireStatut()::brut	raw	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	field	(anonymous)::NkFluxCorps::fini	finished	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	field	(anonymous)::NkFluxCorps::parMorceaux	chunked	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	field	(anonymous)::NkFluxCorps::resteMorceau	chunkRemaining	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	field	(anonymous)::NkFluxCorps::statut	status	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	enumerator	(anonymous)::NkSystemPacketType::NK_SYS_FIN	NK_SYS_END	Kernel/System/NKNetwork/src/NKNetwork/Protocol/NkConnection.cpp	
+NKNetwork	function	(anonymous)::NkTrouveSansCasse	NkFindCaseInsensitive	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::NkTrouveSansCasse()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::NkTrouveSansCasse()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	field	(anonymous)::Oreille::lignes	lines	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	(anonymous)::Oreille::tout	all	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	(anonymous)::Ouvrir()::ligneEnTete	headerLine	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	parameter	(anonymous)::Ouvrir()::lignes	lines	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	(anonymous)::Ouvrir()::tour	turn	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	local	(anonymous)::RecvWithTimeout()::attendu	expected	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::RecvWithTimeout()::enFlux	streaming	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::RecvWithTimeout()::finEntetes	headersEnd	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	parameter	(anonymous)::RecvWithTimeout()::flux	stream	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::RecvWithTimeout()::longueurConnue	knownLength	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	(anonymous)::RecvWithTimeout()::parMorceaux	chunked	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	struct	(anonymous)::Reponse	Response	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	field	(anonymous)::Reponse::texte	text	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	parameter	(anonymous)::Saute()::temoin	witness	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	function	(anonymous)::Trame	Frame	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	variable	(anonymous)::kJeton	kToken	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	variable	(anonymous)::kTexte	kText	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	variable	(anonymous)::kTexte	kText	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	NKNetworkRetoursQ2_ErreurAuPlusUnDemiPasTestCase::Run()::pas	step	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursQ3_FormatSurLeFilInchangeTestCase::Run()::tampon	buffer	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursQ5_CodeCorrompuBorneAuMaximumTestCase::Run()::tampon	buffer	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursQ6_ParametresInvalidesRestentAlignesTestCase::Run()::tampon	buffer	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursS1_SendSomeDitCeQuiPartTestCase::Run()::bloc	block	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursS1_SendSomeDitCeQuiPartTestCase::Run()::essai	probe	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursS1_SendSomeDitCeQuiPartTestCase::Run()::suiteJuste	validSuite	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkRetoursS1_SendSomeDitCeQuiPartTestCase::Run()::tour	turn	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	local	NKNetworkWebSocketEnTeteW2_BonJetonAccepteTestCase::Run()::ligne	line	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	local	NKNetworkWebSocketEnTeteW3_MauvaisJetonRefusePuisPlaceLibreTestCase::Run()::bon	good	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	local	NKNetworkWebSocketEnTeteW5_NomSansCasseTestCase::Run()::ligne	line	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	local	NKNetworkWebSocketEnTeteW6_SousProtocoleMcpRenvoyeTestCase::Run()::lignes	lines	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH10_CoupureAuMilieuDUneTrameTestCase::Run()::fin	end	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH10_CoupureAuMilieuDUneTrameTestCase::Run()::reste	rest	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH13_MessagesParSecondeTestCase::Run()::envoyer	send	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH16_OrigineEtJetonTestCase::Run()::autre	other	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH16_OrigineEtJetonTestCase::Run()::juste	correct	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH16_OrigineEtJetonTestCase::Run()::sans	without	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH17_MauvaisesOuverturesTestCase::Run()::texte	text	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH18_LeJournalNeRepeteRienTestCase::Run()::avant	before	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH18_LeJournalNeRepeteRienTestCase::Run()::invalide	invalid	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH18_LeJournalNeRepeteRienTestCase::Run()::ouverture	opening	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH19_ReglagesRefusesEtDitsTestCase::Run()::hote	host	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	NKNetworkWebSocketHostH20_LeClientNatifSeMefieAussiTestCase::Run()::(unnamed struct)::reponse	response		
+NKNetwork	local	NKNetworkWebSocketHostH20_LeClientNatifSeMefieAussiTestCase::Run()::tampon	buffer	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH2_SoixanteQuatreClientsEtLe65eRefuseTestCase::Run()::bon	good	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH2_SoixanteQuatreClientsEtLe65eRefuseTestCase::Run()::dernier	last	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH4_CinquanteTramesColleesTestCase::Run()::enOrdre	inOrder	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH5_TropLongueCoupeeALAnnonceTestCase::Run()::entete	header	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH5_TropLongueCoupeeALAnnonceTestCase::Run()::juste	correct	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	field	NKNetworkWebSocketHostH6_TramesMalFormeesTestCase::Run()::(unnamed struct)::nom	name		
+NKNetwork	field	NKNetworkWebSocketHostH6_TramesMalFormeesTestCase::Run()::(unnamed struct)::taille	size		
+NKNetwork	local	NKNetworkWebSocketHostH7_TexteInvalideRefuseTestCase::Run()::bon	good	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH7_TexteInvalideRefuseTestCase::Run()::dernier	last	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH7_TexteInvalideRefuseTestCase::Run()::texte	text	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH9_ClientLentCoupeTestCase::Run()::autre	other	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH9_ClientLentCoupeTestCase::Run()::fin	end	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH9_ClientLentCoupeTestCase::Run()::plusLongue	longest	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketHostH9_ClientLentCoupeTestCase::Run()::recu	received	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	NKNetworkWebSocketTlsT6_AutoritesAndroidApexDabordTestCase::Run()::debut	start	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	NKNetworkWebSocketTlsT6_AutoritesAndroidApexDabordTestCase::Run()::fin	end	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	NKNetworkWebSocketTlsT6_AutoritesAndroidApexDabordTestCase::Run()::kFin	kEnd	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	NKNetworkWebSocketTlsT6_AutoritesAndroidApexDabordTestCase::Run()::ordre	order	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	NKNetworkWebSocketTlsT6_AutoritesAndroidApexDabordTestCase::Run()::sansPem	withoutPem	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	local	NKNetworkWebSocketTlsT6_AutoritesAndroidApexDabordTestCase::Run()::texte	text	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	parameter	donnees	data	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.h	
+NKNetwork	field	nkentseu::net::(anonymous)::BorneVide()::(unnamed struct)::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	field	nkentseu::net::(anonymous)::BorneVide()::(unnamed struct)::valeur	value	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::CleJuste	IsKeyValid	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::CleJuste()::cle	key	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::CleJuste()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::CodeDeFermetureAdmis	IsCloseCodeAllowed	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::CodeHTTP()::reponse	response	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::Commence()::debut	start	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::Commence()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::EstControle	IsControl	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::EstEspace	IsSpace	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::EstUneOuverture	IsOpeningRequest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::EstUneOuverture()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::EstUneOuverture()::ligne	line	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	enum	nkentseu::net::(anonymous)::Etat	State	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	typedef	nkentseu::net::(anonymous)::Etat	State	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	enumerator	nkentseu::net::(anonymous)::Etat::NK_Etat_Fermeture	NK_State_Closing	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	enumerator	nkentseu::net::(anonymous)::Etat::NK_Etat_Mort	NK_State_Dead	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	enumerator	nkentseu::net::(anonymous)::Etat::NK_Etat_Ouvert	NK_State_Open	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	enumerator	nkentseu::net::(anonymous)::Etat::NK_Etat_Ouverture	NK_State_Opening	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	typedef	nkentseu::net::(anonymous)::Fin	End	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::MemeSecret()::autre	other	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::MutationClientMortGarde	MutationDeadClientGuard	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::MutationClientMortGarde()::egal	equal	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::PoserOption	SetOption	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::PoserOption()::prise	socket	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::Ranger()::sortie	output	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::RemettreErreur	RestoreError	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::StatutCertificat	CertificateStatus	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::TientSurUneLigne	FitsOnOneLine	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::TientSurUneLigne()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	function	nkentseu::net::(anonymous)::ToutEnvoyer	SendAll	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kComplet	kFull	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kControleMax	kControlMax	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kLectureParTour	kReadsPerTurn	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kLectureParTour	kReadsPerTurn	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kLignesParSeconde	kLinesPerSecond	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kMauvaiseOuverture	kBadOpening	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kOrigineRefusee	kOriginRefused	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kOuvertureMax	kOpeningMax	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kReponseMax	kResponseMax	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kSansJeton	kNoToken	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kSortieGardee	kKeptOutput	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kTampon	kBuffer	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kTampon	kBuffer	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kTropLent	kTooSlow	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kTropLong	kTooLong	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkAddress::NkAddress()::octet	byte	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	local	nkentseu::net::NkConnection::Disconnect()::finHeader	headerEnd	Kernel/System/NKNetwork/src/NKNetwork/Protocol/NkConnection.cpp	
+NKNetwork	local	nkentseu::net::NkHTTPClient::ParseResponse()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	local	nkentseu::net::NkHTTPClient::SendOverTCP()::flux	stream	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.cpp	
+NKNetwork	field	nkentseu::net::NkHTTPRequest::surCorps	onBody		
+NKNetwork	local	nkentseu::net::NkHttpHeaderValue()::apres	after	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkHttpHeaderValue()::debut	start	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkHttpHeaderValue()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkHttpHeaderValue()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkHttpHeaderValue()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	local	nkentseu::net::NkHttpHeaderValue()::valeur	value	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkHttpListContains()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkNetLocalInterfaces()::parDefaut	byDefault	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	local	nkentseu::net::NkNetLocalInterfaces()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	local	nkentseu::net::NkNetLocalInterfaces()::une	one	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	local	nkentseu::net::NkNetRandomBytes()::fait	done	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetRandom.cpp	
+NKNetwork	local	nkentseu::net::NkNetRandomBytes()::morceau	chunk	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetRandom.cpp	
+NKNetwork	local	nkentseu::net::NkNetRandomBytes()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetRandom.cpp	
+NKNetwork	parameter	nkentseu::net::NkNetRandomBytes()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetRandom.cpp	
+NKNetwork	parameter	nkentseu::net::NkNetRandomBytes()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetRandom.h	
+NKNetwork	local	nkentseu::net::NkSocket::ConnectionSettled()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	local	nkentseu::net::NkSocket::OpenListener()::ouvert	opened	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	local	nkentseu::net::NkSocket::OpenListener()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	function	nkentseu::net::NkTlsAutoritesDansDossier	NkTlsAuthoritiesInFolder		
+NKNetwork	parameter	nkentseu::net::NkTlsAutoritesDansDossier()::dossier	folder	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsAutorites.h	
+NKNetwork	parameter	nkentseu::net::NkTlsAutoritesDansDossier()::dossier	folder	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::descSortie	descOutput	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::egal	equal	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::epingle	pin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkTlsClient::Avancer()::fini	finished	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkTlsClient::Avancer()::fini	finished	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.h	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::lire	read	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::ouverte	opened	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::sortie	output	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Avancer()::tailles	sizes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Close()::jeton	token	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkTlsClient::Commencer()::epingle	pin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkTlsClient::Commencer()::epingle	pin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.h	
+NKNetwork	local	nkentseu::net::NkTlsClient::Handshake()::fini	finished	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Recv()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	local	nkentseu::net::NkTlsClient::Send()::fait	done	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	field	nkentseu::net::NkTlsClient::mutationEpingleIgnoree	mutationPinIgnored	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkTlsClient::mutationSansVerification	mutationNoVerification	Kernel/System/NKNetwork	
+NKNetwork	function	nkentseu::net::NkTlsDossiersAutoritesAndroid	NkTlsAndroidAuthorityFolders		
+NKNetwork	parameter	nkentseu::net::NkTlsDossiersAutoritesAndroid()::nombre	count	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsAutorites.h	
+NKNetwork	parameter	nkentseu::net::NkTlsDossiersAutoritesAndroid()::nombre	count	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAcceptKey()::cle	key	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAcceptKey()::cle	key	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	local	nkentseu::net::NkWebSocketAppendFrame()::debut	start	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::donnees	data	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::donnees	data	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	local	nkentseu::net::NkWebSocketAppendFrame()::entete	header	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::sortie	output	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::sortie	output	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::Ajouter	Append		
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Ajouter()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Ajouter()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Close()::ecrit	written	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Close()::juste	correct	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Connect()::cle	key	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Connect()::uneLigne	oneLine	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::DemanderOuverture	RequestOpening		
+NKNetwork	method	nkentseu::net::NkWebSocketClient::Envoyer	Send		
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Envoyer()::kEntete	kHeader	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Envoyer()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Envoyer()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Finir()::recu	received	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Finir()::recu	received	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::Lire	Read		
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Lire()::ouverture	opening	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Lire()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::LireReponse	ReadResponse		
+NKNetwork	local	nkentseu::net::NkWebSocketClient::LireReponse()::avant	before	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::LireReponse()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::LireReponse()::juste	correct	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::LireReponse()::reponse	response	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::LireReponse()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::LireReponse()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::LireTrames	ReadFrames		
+NKNetwork	local	nkentseu::net::NkWebSocketClient::LireTrames()::ouvert	opened	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::LireTrames()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::LireTrames()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::OuvrirTls()::epingle	pin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::OuvrirTls()::fini	finished	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::OuvrirTls()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketClient::OuvrirTls()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Recevoir()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Recevoir()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::SendBinary()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::SendBinary()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::SendText()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::SendText()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.h	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::Vider	Drain		
+NKNetwork	local	nkentseu::net::NkWebSocketClient::Vider()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mAdieuRecu	mGoodbyeReceived	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mCle	mKey	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mDepuis	mSince	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mDernierRecu	mLastReceived	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mErreur	mError	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mEtat	mState	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mFinFermeture	mCloseEnd	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mPrise	mSocket	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mReponse	mResponse	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mSortie	mOutput	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mTampon	mBuffer	Kernel/System/NKNetwork	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClosePayload()::sortie	output	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClosePayload()::sortie	output	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::AcceptProtocol()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::AcceptProtocol()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Accepter()::prise	socket	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::AllowOrigin()::origine	origin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::AllowOrigin()::origine	origin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::Annoncer()::recu	received	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::Annoncer()::recu	received	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Balayer()::gardes	kept	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::BroadcastText()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::BroadcastText()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Disconnect()::ecrit	written	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::Envoyer	Send		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Envoyer()::kEntete	kHeader	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::Envoyer()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::Envoyer()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::JetonDeMessage	MessageToken		
+NKNetwork	method	nkentseu::net::NkWebSocketHost::Lire	Read		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Lire()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::LireOuverture	ReadOpening		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::LireOuverture()::avant	before	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::LireOuverture()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::LireOuverture()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::LireOuverture()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::LireTrames	ReadFrames		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::LireTrames()::ouvert	opened	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::LireTrames()::recu	received	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::LireTrames()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::LireTrames()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::NkLien::EnvoiFini	SendFinished		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::depuis	since		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::dernierExces	lastExcess		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::dernierRecu	lastReceived		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::etat	state		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::exces	excess		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::fermetureEnvoyee	closeSent		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::fermetureRecue	closeReceived		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::finFermeture	closeEnd		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::prise	socket		
+NKNetwork	field	nkentseu::net::NkWebSocketHost::NkLien::sortie	output		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Ouvrir()::cle	key	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Ouvrir()::origine	origin	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Ouvrir()::reponse	response	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::RecevoirMessage	ReceiveMessage		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Recharger()::remplir	fill	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::RefuserOuverture	RefuseOpening		
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::RefuserOuverture()::reponse	response	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::RefuserOuverture()::reponse	response	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::RequireHeader()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::RequireHeader()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::RequireHeader()::valeur	value	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::RequireHeader()::valeur	value	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::SendBinary()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::SendBinary()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::SendText()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::SendText()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.h	
+NKNetwork	method	nkentseu::net::NkWebSocketHost::TrouverOuvert	FindOpen		
+NKNetwork	method	nkentseu::net::NkWebSocketHost::Vider	Drain		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Vider()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mDernierNumero	mLastNumber	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mErreur	mError	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mFenetreJournal	mLogWindow	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mLignesJournal	mLogLines	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mLignesTues	mSuppressedLines	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mTampon	mBuffer	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mValeurEnTete	mHeaderValue	Kernel/System/NKNetwork	
+NKNetwork	local	nkentseu::net::NkWebSocketReader::Read()::clair	clear	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketReader::Read()::reste	rest	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Read()::resultat	result	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Read()::resultat	result	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Read()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Read()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	local	nkentseu::net::NkWebSocketReader::ReadHeader()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketReader::ReadHeader()::longueur	length	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketReader::ReadHeader()::taille	size	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Reset()::trames_masquees	masked_frames	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Reset()::trames_masquees	masked_frames	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketServer::AccepterSousProtocole()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketServer::AccepterSousProtocole()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.h	
+NKNetwork	local	nkentseu::net::NkWebSocketServer::DecodeFrames()::fin	end	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketServer::ExigerEnTete()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketServer::ExigerEnTete()::nom	name	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.h	
+NKNetwork	parameter	nkentseu::net::NkWebSocketServer::ExigerEnTete()::valeur	value	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketServer::ExigerEnTete()::valeur	value	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.h	
+NKNetwork	local	nkentseu::net::NkWebSocketServer::Poll()::erreur	error	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketServer::Start()::dernier	last	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketServer::Start()::ouvert	opened	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketServer::TryHandshake()::jeton	token	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketServer.cpp	
+NKNetwork	field	nkentseu::net::NkWebSocketServer::mEnTeteExige	mRequiredHeader	Kernel/System/NKNetwork	
+NKNetwork	field	nkentseu::net::NkWebSocketServer::mValeurExigee	mRequiredValue	Kernel/System/NKNetwork	
+NKNetwork	parameter	nkentseu::net::NkWebSocketTextIsValid()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketTextIsValid()::texte	text	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.h	
+NKNetwork	parameter	statut	status	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.h	
+NKNetwork	parameter	taille	size	Kernel/System/NKNetwork/src/NKNetwork/HTTP/NkHTTPClient.h	
+NKNetwork	token	NKNetworkRetours	NKNetworkReturns	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	NKNetworkWebSocketEnTete	NKNetworkWebSocketHeader	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	N1_AdresseIPv4EnTexte	N1_AddressIPv4AsText	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q1_MinimumEtMaximumExacts	Q1_ExactMinimumAndMaximum	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q2_ErreurAuPlusUnDemiPas	Q2_ErrorAtMostHalfStep	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q3_FormatSurLeFilInchange	Q3_WireFormatUnchanged	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q4_HorsPlageEcrete	Q4_OutOfRangeClamped	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q5_CodeCorrompuBorneAuMaximum	Q5_CorruptCodeBoundedToMaximum	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q6_ParametresInvalidesRestentAlignes	Q6_InvalidParametersStayAligned	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	S1_SendSomeDitCeQuiPart	S1_SendSomeReportsWhatWasSent	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	Q7_PlagePlusPetiteQuUnDemiPas	Q7_RangeSmallerThanHalfStep	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W1_SansExigenceRienNeChange	W1_NoRequirementNothingChanges	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W2_BonJetonAccepte	W2_GoodTokenAccepted	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W3_MauvaisJetonRefusePuisPlaceLibre	W3_BadTokenRefusedThenSlotFree	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W4_JetonAbsentRefuse	W4_MissingTokenRefused	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W5_NomSansCasse	W5_NameCaseInsensitive	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W6_SousProtocoleMcpRenvoye	W6_McpSubprotocolReturned	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	W7_SansAcceptationAucunSousProtocole	W7_NoAcceptanceNoSubprotocol	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H1_PortReelReluEtPortPrisDit	H1_RealPortReadBackAndTakenPortReported	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H2_SoixanteQuatreClientsEtLe65eRefuse	H2_SixtyFourClientsAnd65thRefused	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H3_CoupeesAChaqueOctet	H3_SplitAtEveryByte	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H4_CinquanteTramesCollees	H4_FiftyFramesGluedTogether	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H5_TropLongueCoupeeALAnnonce	H5_TooLongCutAtAnnouncement	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H6_TramesMalFormees	H6_MalformedFrames	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H7_TexteInvalideRefuse	H7_InvalidTextRefused	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H8_FragmentsEtPingAuMilieu	H8_FragmentsAndPingInTheMiddle	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H9_ClientLentCoupe	H9_SlowClientCut	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H10_CoupureAuMilieuDUneTrame	H10_CutInTheMiddleOfAFrame	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H11_OuvertureTropLente	H11_OpeningTooSlow	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H12_ClientMuetCoupe	H12_SilentClientCut	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H13_MessagesParSeconde	H13_MessagesPerSecond	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H14_OctetsParSecondeSansRienPerdre	H14_BytesPerSecondLosingNothing	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H15_FermeturesPropres	H15_CleanCloses	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H16_OrigineEtJeton	H16_OriginAndToken	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H17_MauvaisesOuvertures	H17_BadOpenings	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H18_LeJournalNeRepeteRien	H18_LogRepeatsNothing	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H19_ReglagesRefusesEtDits	H19_SettingsRefusedAndReported	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	H20_LeClientNatifSeMefieAussi	H20_NativeClientIsWaryToo	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	T1_EpingleJuste	T1_CorrectPin	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	T2_EpingleFausse	T2_WrongPin	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	T3_ClairSurLePortTls	T3_ClearOnTlsPort	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	T4_SansEpingleAutoriteInconnue	T4_NoPinUnknownAuthority	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	T5_PoigneeDeMainSansGel	T5_HandshakeWithoutFreeze	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)
+NKNetwork	token	T6_AutoritesAndroidApexDabord	T6_AndroidAuthoritiesApexFirst	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	nom du cas ou de la suite de TEST_CASE (argument de macro)

@@ -36,10 +36,10 @@ namespace nkentseu {
 	namespace net {
 
 		namespace {
-			bool Commence(const char *nom, const char *debut) noexcept {
+			bool Commence(const char *name, const char *start) noexcept {
 				uint32 i = 0u;
-				while (debut[i] != '\0') {
-					if (nom[i] != debut[i]) {
+				while (start[i] != '\0') {
+					if (name[i] != start[i]) {
 						return false;
 					}
 					++i;
@@ -48,21 +48,21 @@ namespace nkentseu {
 			}
 
 			/// Range `c` à sa place : le rang d'abord, l'ordre du système ensuite.
-			void Ranger(NkVector<NkNetInterface> &sortie, const NkNetInterface &c) {
-				for (usize i = 0u; i < sortie.Size(); ++i) {
+			void Ranger(NkVector<NkNetInterface> &output, const NkNetInterface &c) {
+				for (usize i = 0u; i < output.Size(); ++i) {
 					bool pareille = true;
 					for (uint32 k = 0u; k < 4u; ++k) {
-						pareille = pareille && sortie[i].address[k] == c.address[k];
+						pareille = pareille && output[i].address[k] == c.address[k];
 					}
 					if (pareille) {
 						return;
 					}
 				}
-				sortie.PushBack(c);
-				for (usize i = sortie.Size() - 1u; i > 0u && sortie[i].rank < sortie[i - 1u].rank; --i) {
-					const NkNetInterface t = sortie[i];
-					sortie[i] = sortie[i - 1u];
-					sortie[i - 1u] = t;
+				output.PushBack(c);
+				for (usize i = output.Size() - 1u; i > 0u && output[i].rank < output[i - 1u].rank; --i) {
+					const NkNetInterface t = output[i];
+					output[i] = output[i - 1u];
+					output[i - 1u] = t;
 				}
 			}
 
@@ -122,9 +122,9 @@ namespace nkentseu {
 			loin.sin_port = htons(9u);
 			loin.sin_addr.s_addr = htonl(0xC0000201u);
 			sockaddr_in ici = {};
-			int taille = static_cast<int>(sizeof(ici));
+			int size = static_cast<int>(sizeof(ici));
 			if (::connect(s, reinterpret_cast<const sockaddr *>(&loin), static_cast<int>(sizeof(loin))) == 0 &&
-				::getsockname(s, reinterpret_cast<sockaddr *>(&ici), &taille) == 0) {
+				::getsockname(s, reinterpret_cast<sockaddr *>(&ici), &size) == 0) {
 				const uint8 *o = reinterpret_cast<const uint8 *>(&ici.sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
 					defaut[k] = o[k];
@@ -137,17 +137,17 @@ namespace nkentseu {
 				if ((c.iiFlags & IFF_UP) == 0 || (c.iiFlags & IFF_LOOPBACK) != 0 || c.iiAddress.Address.sa_family != AF_INET) {
 					continue;
 				}
-				NkNetInterface une;
+				NkNetInterface one;
 				const uint8 *adresse = reinterpret_cast<const uint8 *>(&c.iiAddress.AddressIn.sin_addr);
 				const uint8 *masque = reinterpret_cast<const uint8 *>(&c.iiNetmask.AddressIn.sin_addr);
-				bool parDefaut = true;
+				bool byDefault = true;
 				for (uint32 k = 0u; k < 4u; ++k) {
-					une.address[k] = adresse[k];
-					parDefaut = parDefaut && adresse[k] == defaut[k];
+					one.address[k] = adresse[k];
+					byDefault = byDefault && adresse[k] == defaut[k];
 				}
-				Diffusion(une, masque);
-				une.rank = parDefaut ? 0 : 1;
-				Ranger(out, une);
+				Diffusion(one, masque);
+				one.rank = byDefault ? 0 : 1;
+				Ranger(out, one);
 			}
 			return !out.Empty();
 		}
@@ -181,21 +181,21 @@ namespace nkentseu {
 				if (::ioctl(s, SIOCGIFFLAGS, &drapeaux) != 0 || (drapeaux.ifr_flags & IFF_UP) == 0 || (drapeaux.ifr_flags & IFF_LOOPBACK) != 0) {
 					continue;
 				}
-				NkNetInterface une;
-				une.name = c.ifr_name;
-				une.rank = NkNetInterfaceRank(c.ifr_name);
-				if (une.rank < 0) {
+				NkNetInterface one;
+				one.name = c.ifr_name;
+				one.rank = NkNetInterfaceRank(c.ifr_name);
+				if (one.rank < 0) {
 					continue;
 				}
 				const uint8 *adresse = reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&c.ifr_addr)->sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
-					une.address[k] = adresse[k];
+					one.address[k] = adresse[k];
 				}
 				ifreq masque = c;
 				if (::ioctl(s, SIOCGIFNETMASK, &masque) == 0) {
-					Diffusion(une, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&masque.ifr_netmask)->sin_addr));
+					Diffusion(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&masque.ifr_netmask)->sin_addr));
 				}
-				Ranger(out, une);
+				Ranger(out, one);
 			}
 			(void)::close(s);
 			return !out.Empty();
@@ -213,20 +213,20 @@ namespace nkentseu {
 				if (c->ifa_addr == nullptr || c->ifa_addr->sa_family != AF_INET || (c->ifa_flags & IFF_UP) == 0u || (c->ifa_flags & IFF_LOOPBACK) != 0u) {
 					continue;
 				}
-				NkNetInterface une;
-				une.name = c->ifa_name;
-				une.rank = NkNetInterfaceRank(c->ifa_name);
-				if (une.rank < 0) {
+				NkNetInterface one;
+				one.name = c->ifa_name;
+				one.rank = NkNetInterfaceRank(c->ifa_name);
+				if (one.rank < 0) {
 					continue;
 				}
 				const uint8 *adresse = reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_addr)->sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
-					une.address[k] = adresse[k];
+					one.address[k] = adresse[k];
 				}
 				if (c->ifa_netmask != nullptr) {
-					Diffusion(une, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
+					Diffusion(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
 				}
-				Ranger(out, une);
+				Ranger(out, one);
 			}
 			::freeifaddrs(liste);
 			return !out.Empty();
