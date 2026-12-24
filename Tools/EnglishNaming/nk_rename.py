@@ -274,6 +274,18 @@ def _class_bases(class_cursor, nk_clang, depth=0):
     return bases
 
 
+def _under_scope(file_key, scope):
+    """
+    @brief Dit si un fichier est sous la portée d'une ligne de la table.
+    @param file_key Chemin du fichier (absolu ou relatif, séparateurs quelconques).
+    @param scope    Portée de la ligne : fichier ou dossier relatif à la racine.
+    @return true si le chemin finit par la portée, ou passe par elle comme dossier.
+    """
+    path = file_key.replace("\\", "/").lower()
+    wanted = "/" + scope.replace("\\", "/").strip("/").lower()
+    return path.endswith(wanted) or (wanted + "/") in path
+
+
 def _match_row(cursor, rows_by_short, nk_clang):
     """
     @brief Cherche la ligne de la table qui désigne la déclaration d'un curseur.
@@ -423,6 +435,11 @@ def _process_file(job):
 
         result["covered"].add((file_key, offset))
         row = _match_row(target, rows_by_short, nk_clang)
+        # Une ligne à portée ne vaut que sous sa portée : un fichier devenu candidat par une
+        # AUTRE ligne ne doit pas recevoir le renommage d'un homonyme local d'ailleurs
+        # (par exemple `(anonymous)::Remplir` d'un banc, appliqué au `Remplir` d'un autre banc).
+        if row is not None and row.scope and not _under_scope(file_key, row.scope):
+            return
         if row is not None:
             result["edits"][(file_key, offset)] = (spelling, row.new_name)
 
