@@ -1,7 +1,8 @@
 # Kit R3D {VERSION} : NKRenderer, NKAudio et NKXR
 
-Pour Windows x86_64 (clang 18 et libc++, le compilateur de NKCode, llvm-mingw) et pour macOS (le compilateur
-d'Apple, libc++ ; Mac à puce Apple et Mac Intel, voir la section 8), en Debug et en Release.
+Pour Windows x86_64 (clang 18 et libc++, le compilateur de NKCode, llvm-mingw), pour macOS (le compilateur
+d'Apple, libc++ ; Mac à puce Apple et Mac Intel, voir la section 8) et pour Linux x86_64 (clang et la libstdc++ du
+système, voir la section 9), en Debug et en Release.
 Le kit contient les en-têtes (`include/`), les bibliothèques (`lib/`), les ressources lues à l'exécution
 (`Resources/NKRenderer/` : nuanceurs et tables LTC), la fonction d'usage `user3d()` (`R3D.jenga`) et deux exemples
 (`Exemples/`). Aucun fichier du dépôt Nkentseu n'est nécessaire.
@@ -11,6 +12,7 @@ Le kit contient les en-têtes (`include/`), les bibliothèques (`lib/`), les res
 Version {VERSION}, à la place du kit R3D des cours du 22 octobre 2026 (sans numéro, compté 1.0.0) :
 
 - **Nouveau : le kit pour macOS** (section 8), Mac à puce Apple (arm64) et Mac Intel (x86_64).
+- **Nouveau : le kit pour Linux x86_64** (section 9), Ubuntu 22.04 ou plus récent ; la VR y tourne en simulateur.
 - **NKXR est dans le kit.** La réalité virtuelle se construit avec le seul kit R3D (exemple `MonProjetVR`). Un kit
   NKXR d'une AUTRE livraison chargé en plus est refusé avec un message clair : deux constructions différentes des
   mêmes modules ne se mélangent plus en silence.
@@ -124,6 +126,8 @@ envoie ce journal à ton formateur, avec le numéro du kit ({VERSION}).
 - Sous Windows : le compilateur de NKCode (clang 18, libc++) ou llvm-mingw 18. Un autre compilateur (MSVC, gcc de
   MSYS2) ne lie pas ces bibliothèques.
 - Sur Mac : macOS 12 ou plus, les outils de Xcode et Jenga 2.12.1 ou plus (section 8).
+- Sous Linux : x86_64, glibc 2.35 ou plus (Ubuntu 22.04 ou plus récent), clang ou gcc, les paquets de la section 9
+  et Jenga 2.12.1 ou plus.
 - Jenga 2.12.0 ou plus : celui de NKCode 1.7.2 (éprouvé avec ce kit).
 - Le ciel physique « Prague » n'est pas dans le kit (19 Mo) : le ciel par défaut fonctionne sans lui.
 
@@ -160,3 +164,69 @@ Ce qui a été essayé sur les machines de GitHub, avec ce kit seul et le Jenga 
 `Élève Test/Documents/Cours Mac` (espaces et accents) : un projet 3D écrit depuis zéro (construit, lancé, son image
 vérifiée), un projet VR écrit depuis zéro (le simulateur, les deux yeux vérifiés), les deux exemples, et R3D chargé
 avec le kit NKXR de la même livraison.
+
+## 9. Sous Linux (x86_64)
+
+**Limite, dite d'abord : ce kit Linux a été essayé sur les machines Ubuntu 22.04 et 24.04 de GitHub (écran virtuel,
+OpenGL logiciel de Mesa), pas encore sur le poste d'un apprenant avec une vraie carte graphique. Sous Linux, la VR
+tourne en simulateur, sans casque.** Si quelque chose ne marche pas chez toi, envoie le journal à ton formateur avec
+le numéro du kit ({VERSION}).
+
+**L'archive** : `R3D-{VERSION}-linux-x86_64-...zip` (une seule pour Linux). Il faut un Linux 64 bits pour PC
+(x86_64) avec la glibc 2.35 ou plus : Ubuntu 22.04 ou plus récent, Linux Mint 21, Debian 12, Fedora 36... Seul
+Ubuntu a été essayé. Décompresse-la (clic droit, « Extraire ici », ou `unzip` dans un terminal) : elle contient un
+dossier `R3D`.
+
+**Les paquets du système**, une fois, dans un terminal (Ubuntu, Debian, Mint) :
+
+```text
+sudo apt update
+sudo apt install clang python3 git unzip libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev
+```
+
+`clang` compile ton projet (gcc convient aussi, voir plus bas) ; les paquets `-dev` donnent à l'éditeur de liens
+les bibliothèques du système que le kit utilise : X11 (la fenêtre), OpenGL (le dessin) et ALSA (le son). Sur
+Fedora (non essayé) : `sudo dnf install clang python3 git unzip libX11-devel libXrandr-devel libXext-devel
+mesa-libGL-devel alsa-lib-devel`.
+
+**Jenga 2.12.1 ou plus**, une fois :
+
+```text
+git clone --branch v2.12.1 https://github.com/Rihen-Universe/Jenga ~/Jenga
+echo 'export PYTHONPATH=~/Jenga' >> ~/.bashrc
+echo 'alias jenga="python3 -m Jenga"' >> ~/.bashrc
+```
+
+Ferme le terminal et ouvre-en un autre : la commande `jenga` existe (c'est `python3 -m Jenga`).
+
+**Le dossier du kit** : comme sous Windows (sections 1 et 2), le dossier `R3D` dans `MonProjet/Kits/`, ou une fois
+pour tous tes projets dans `~/.jenga/kits/` (ton dossier personnel, puis `.jenga/kits`, un dossier caché). Le
+`MonProjet.jenga` de la section 2 ne change pas.
+
+**Construire et lancer** (le projet de la section 4, ou les exemples de la section 3), dans un terminal ouvert dans
+le dossier du projet :
+
+```text
+jenga build
+jenga run
+```
+
+L'exécutable est aussi dans `Build/Bin/` : lance-le depuis le dossier du projet (`./Build/Bin/...`), le kit pose
+ses nuanceurs à côté de lui.
+
+**gcc au lieu de clang** : si tu n'as installé que `g++` (`sudo apt install g++`), Jenga le prend tout seul. Si tu
+as les deux et veux gcc : `jenga build --toolchain host-gcc`. Les bibliothèques du kit viennent de clang, avec la
+libstdc++ du système : gcc les lie.
+
+**L'API graphique** : OpenGL (le pilote de ta carte, ou Mesa), puis le rendu logiciel ; Vulkan n'est pas dans ce
+kit. Pour essayer le rendu logiciel, avant `jenga run` : `export NK_GFX_BACKEND=software`. La fenêtre est une
+fenêtre X11 : sur un bureau Wayland (Ubuntu récent), elle s'ouvre par XWayland, sans rien régler.
+
+**La VR** (exemple `MonProjetVR`) : le simulateur de NKXR, la tête virtuelle, sans casque. `NK_XR_BACKEND=openxr`
+(un vrai casque) est refusé sous Linux avec le message « Backend OpenXR non porté sur cette plateforme » : le
+programme le dit et s'arrête proprement (code 2).
+
+Ce qui a été essayé sur les machines Ubuntu 22.04 et 24.04 de GitHub, avec ce kit seul, les paquets ci-dessus et le
+Jenga publié, dans un dossier `Élève Test/Documents/Cours Linux` (espaces et accents) : un projet 3D écrit depuis
+zéro (construit par clang et par gcc, lancé, son image vérifiée), un projet VR écrit depuis zéro (le simulateur,
+les deux yeux vérifiés), les deux exemples, et R3D chargé avec le kit NKXR de la même livraison.

@@ -2,8 +2,9 @@
 
 (French version: `LISEZMOI.md`.)
 
-For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw) and for macOS (Apple's compiler,
-libc++; Apple silicon and Intel Macs, see section 8), in Debug and Release.
+For Windows x86_64 (clang 18 and libc++, the NKCode compiler, llvm-mingw), for macOS (Apple's compiler, libc++;
+Apple silicon and Intel Macs, see section 8) and for Linux x86_64 (clang and the system libstdc++, see section 9),
+in Debug and Release.
 The kit holds the headers (`include/`), the libraries (`lib/`), the runtime resources (`Resources/NKRenderer/`:
 shaders and LTC tables), the `user3d()` usage function (`R3D.jenga`) and two examples (`Exemples/`). No file from
 the Nkentseu repository is needed.
@@ -12,6 +13,7 @@ the Nkentseu repository is needed.
 
 Version {VERSION} replaces the R3D kit of the 22 October 2026 courses (no number, counted as 1.0.0):
 
+- **New: the Linux x86_64 kit** (section 9), Ubuntu 22.04 or newer; VR runs there in the simulator.
 - **NKXR is in the kit.** Virtual reality builds with the R3D kit alone (example `MonProjetVR`). An NKXR kit from
   ANOTHER delivery loaded on top is refused with a clear message: two different builds of the same modules are no
   longer mixed silently.
@@ -123,6 +125,8 @@ teacher, with the kit number ({VERSION}).
 - On Windows: the NKCode compiler (clang 18, libc++) or llvm-mingw 18. Another compiler (MSVC, MSYS2 gcc) does not
   link these libraries.
 - On a Mac: macOS 12 or newer, Xcode's tools and Jenga 2.12.1 or later (section 8).
+- On Linux: x86_64, glibc 2.35 or newer (Ubuntu 22.04 or newer), clang or gcc, the packages of section 9 and Jenga
+  2.12.1 or later.
 - Jenga 2.12.0 or later: the one in NKCode 1.7.2 (tested with this kit).
 - The "Prague" physical sky is not in the kit (19 MB): the default sky works without it.
 
@@ -151,3 +155,53 @@ your trainer with the kit number ({VERSION}).
 Tested on GitHub's machines, with this kit alone and the published Jenga, in a folder with spaces and accents: a 3D
 project written from scratch (built, run, its image checked), a VR project written from scratch (the simulator,
 both eyes checked), both examples, and R3D loaded with the NKXR kit of the same release.
+
+## 9. On Linux (x86_64)
+
+**The limit first: this Linux kit was tested on GitHub's Ubuntu 22.04 and 24.04 machines (virtual screen, Mesa's
+software OpenGL), not yet on a learner's computer with a real graphics card. On Linux, VR runs in the simulator,
+without a headset.** If something fails, send the log to your trainer with the kit number ({VERSION}).
+
+**The archive**: `R3D-{VERSION}-linux-x86_64-...zip` (only one for Linux), for a 64-bit PC Linux (x86_64) with glibc
+2.35 or newer: Ubuntu 22.04 or newer, Linux Mint 21, Debian 12, Fedora 36... Only Ubuntu was tested. Unzip it: it
+holds an `R3D` folder.
+
+**System packages**, once, in a terminal (Ubuntu, Debian, Mint):
+
+```text
+sudo apt update
+sudo apt install clang python3 git unzip libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev
+```
+
+Fedora (not tested): `sudo dnf install clang python3 git unzip libX11-devel libXrandr-devel libXext-devel
+mesa-libGL-devel alsa-lib-devel`.
+
+**Jenga 2.12.1 or later**, once:
+
+```text
+git clone --branch v2.12.1 https://github.com/Rihen-Universe/Jenga ~/Jenga
+echo 'export PYTHONPATH=~/Jenga' >> ~/.bashrc
+echo 'alias jenga="python3 -m Jenga"' >> ~/.bashrc
+```
+
+Close the terminal and open a new one: the `jenga` command exists (it is `python3 -m Jenga`).
+
+**The kit folder**: as on Windows (sections 1 and 2), the `R3D` folder in `MonProjet/Kits/`, or once for all your
+projects in `~/.jenga/kits/`. The `MonProjet.jenga` of section 2 does not change. Then, in the project folder,
+`jenga build` and `jenga run`.
+
+**gcc instead of clang**: with only `g++` installed, Jenga takes it by itself; with both, `jenga build --toolchain
+host-gcc`. The kit libraries come from clang, with the system libstdc++: gcc links them.
+
+**Graphics API**: OpenGL (your card's driver, or Mesa), then software rendering; Vulkan is not in this kit.
+`export NK_GFX_BACKEND=software` before `jenga run` tries software rendering. The window is an X11 window: on a
+Wayland desktop it opens through XWayland, with nothing to set.
+
+**VR** (example `MonProjetVR`): the NKXR simulator, a virtual head, no headset. `NK_XR_BACKEND=openxr` (a real
+headset) is refused on Linux with the message "Backend OpenXR non porté sur cette plateforme": the program says so
+and stops cleanly (code 2).
+
+Tested on GitHub's Ubuntu 22.04 and 24.04 machines, with this kit alone, the packages above and the published
+Jenga, in a folder with spaces and accents: a 3D project written from scratch (built by clang and by gcc, run, its
+image checked), a VR project written from scratch (the simulator, both eyes checked), both examples, and R3D loaded
+with the NKXR kit of the same release.

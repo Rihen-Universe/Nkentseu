@@ -1,0 +1,257 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =============================================================================
+# build-kits-linux.yml : LES KITS R3D ET NKXR POUR LINUX x86_64 (1.2.0, moteur de main), fabriqués par la CI.
+#
+# POURQUOI : un apprenant fait un projet VR sous Linux (24/12/2026). Les kits R3D et NKXR n'existent que pour
+# Windows x86_64 (r3d-v1.1.0 : clang 18, libc++ statique) et macOS (r3d-v1.2.0, build-kits-mac.yml, 21/12/2026).
+# La règle des kits (Rodolf, 11/12/2026) : « tout doit être testé et validé et après utilisé dans un projet depuis
+# zéro en générant ce kit comme un utilisateur lambda ».
+#
+# CE QUE ÇA FAIT :
+#   1. job `fabrication` (ubuntu-22.04 : sa glibc 2.35 devient le MINIMUM chez l'apprenant, comme build-remote.yml) :
+#      construit NKRenderer, NKAudio, NKXR (Debug et Release, clang du système et libstdc++, SANS Vulkan :
+#      OpenGL puis rendu logiciel), fabrique R3D et NKXR par scripts/MakeKit.py dans le MÊME job (la garde « un
+#      module, une origine » compare les archives ; deux constructions seraient refusées chez l'apprenant), et
+#      dépose en ARTEFACT, pour chaque kit : le zip, son SHA256, son manifeste (modèle des kits 1.1.0 et 1.2.0) ;
+#   2. job `apprenant` (ubuntu-22.04 ET ubuntu-24.04, des machines NEUVES qui n'ont jamais vu le dépôt Nkentseu :
+#      seuls les scripts d'essai et config/JENGA_VERSION y sont extraits) : un APPRENANT ORDINAIRE prend les zips
+#      (.github/scripts/kits-linux/essais.sh), installe les paquets que dit le LISEZMOI, écrit des projets DEPUIS
+#      ZÉRO (.jenga recopié du LISEZMOI), les construit avec le Jenga publié, les lance sous Xvfb (OpenGL par Mesa),
+#      juge chaque capture par un critère qui peut échouer, avec sa contre-épreuve qui DOIT échouer ; la VR sur le
+#      simulateur de NKXR (pas de casque sous Linux : un casque demandé est refusé en le disant) ; les exemples.
+# RIEN N'EST PUBLIÉ ICI : la publication est faite par le coordinateur, sur l'accord de Rodolf.
+#
+# LANCEMENT : en poussant la branche kits-linux-2412, ou à la main (le fichier doit être sur la branche par défaut) :
+#   gh workflow run build-kits-linux.yml --ref <branche> [-f version=1.2.0] [-f jenga_ref=<ref qui FABRIQUE>]
+#
+# LIMITE : essayé sur les machines Ubuntu de GitHub (écran virtuel Xvfb, OpenGL logiciel de Mesa), pas encore sur
+# le poste d'un apprenant avec une vraie carte graphique.
+# =============================================================================
+name: build-kits-linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version des kits (dans le kit, son LISEZMOI et le nom de l'archive)"
+        required: false
+        type: string
+        default: "1.2.0"
+      jenga_ref:
+        description: "Ref de Jenga qui FABRIQUE les kits (vide = f924ed8, celle des kits 1.1.0 et 1.2.0 ; elle connait --kit-version)"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches: [kits-linux-2412]
+    paths:
+      - ".github/workflows/build-kits-linux.yml"
+      - ".github/scripts/kits-linux/**"
+      - ".github/scripts/kits-mac/**"
+      - "scripts/MakeKit.py"
+      - "scripts/kits/**"
+
+permissions:
+  contents: read
+
+env:
+  # Jenga qui fabrique : f924ed8 (11/12/2026), la ref des kits 1.1.0 et des kits Mac 1.2.0 ; le tag v2.12.1 ne
+  # connait pas `jenga kit --kit-version`. L'apprenant, lui, a le tag v<config/JENGA_VERSION>.
+  JENGA_REF_FORCEE: ${{ inputs.jenga_ref || 'f924ed841b61cc5d6e3c799fe67cbbd51bb349ee' }}
+  VERSION_KITS: ${{ inputs.version || '1.2.0' }}
+
+jobs:
+  # ===========================================================================
+  # R3D (NKRenderer, NKAudio, NKXR) et NKXR seul, construits ensemble.
+  # ===========================================================================
+  fabrication:
+    name: R3D et NKXR - fabrication (Linux x86_64, Ubuntu 22.04)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      NK_ENABLE_VULKAN: "0"
+    steps:
+      - name: Depot Nkentseu (+ sous-modules Externals)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Version de Jenga exigee
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/ref-jenga.sh "$V" "${JENGA_REF_FORCEE:-}"
+
+      - name: Jenga qui FABRIQUE les kits
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: ${{ steps.jenga-version.outputs.ref }}
+          path: jenga-src
+
+      - name: Dependances systeme (clang, X11, OpenGL, ALSA)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev libasound2-dev > /dev/null
+
+      - name: La machine (on la DIT, on ne la suppose pas)
+        run: |
+          . /etc/os-release && echo "$PRETTY_NAME" ; uname -m ; nproc
+          ldd --version | head -1
+          clang++ --version | head -1 ; g++ --version | head -1
+          command -v zig || echo "zig : absent (Jenga prend donc host-clang)"
+
+      - name: Construire NKRenderer, NKAudio, NKXR (Debug et Release)
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -u
+          mkdir -p journaux
+          for CFG in Debug Release; do
+            for B in NKRenderer NKAudio NKXR; do
+              L="journaux/build_${B}_${CFG}.log"
+              python3 -m Jenga build --target "$B" --config "$CFG" --platform Linux-x86_64 --no-daemon \
+                > "$L" 2>&1 || { echo "::error::$B $CFG ne se construit pas"; tail -60 "$L"; exit 1; }
+              W=$(grep -a -c "warning:" "$L" || true)
+              echo "$B $CFG : construit ($W avertissement(s))"
+              echo "- $B $CFG : $W avertissement(s)" >> journaux/avertissements.md
+              [ "$W" = "0" ] || echo "::warning title=$B $CFG::$W avertissement(s) (journaux/$(basename "$L"))"
+            done
+          done
+
+      - name: Fabriquer les kits R3D et NKXR ${{ env.VERSION_KITS }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-src
+        run: |
+          set -eu
+          mkdir -p sortie kits
+          for KIT in R3D NKXR; do
+            python3 scripts/MakeKit.py "$KIT" --platform Linux-x86_64 --config Debug --config Release \
+              --version "$VERSION_KITS" --sortie sortie > "journaux/makekit_$KIT.log" 2>&1 \
+              || { echo "::error::MakeKit $KIT"; tail -60 "journaux/makekit_$KIT.log"; exit 1; }
+            grep -a "embarque\|kit autonome\|archive :" "journaux/makekit_$KIT.log" || true
+          done
+          # Ce que le kit EXIGE de la chaine de l'apprenant, lu dans le kit (Jenga ne refuse qu'une autre
+          # bibliotheque C++) : libstdc++ (ou aucune exigence si les archives ne citent aucun symbole propre a une
+          # bibliotheque C++), jamais libc++ ni « mixte » : clang ET gcc de l'apprenant doivent lier.
+          sed -n '/^KIT_STDLIB = {/,/^}/p;/^KIT_COMPILER = {/,/^}/p' sortie/Kits/R3D/R3D.jenga | tee journaux/kit_exige.txt
+          grep -q -E '"Linux": "(libstdc\+\+|)",' journaux/kit_exige.txt \
+            || { echo "::error::le kit Linux exige une autre bibliotheque C++ que libstdc++ (voir kit_exige.txt)"; exit 1; }
+          # La variante : le compilateur LU dans les archives (section .comment), pas celui du PATH.
+          A=$(ls sortie/Kits/R3D/lib/Release-Linux*/*NKCore.a | head -1)
+          N=$(readelf -p .comment "$A" | grep -o "clang version [0-9]*" | head -1 | grep -o "[0-9]*$")
+          test -n "$N" || { echo "::error::$A : aucun « clang version » dans .comment"; readelf -p .comment "$A" | head; exit 1; }
+          VARIANTE="clang$N-libstdcxx-statique"
+          GLIBC=$(ldd --version | head -1 | grep -o "[0-9.]*$")
+          echo "variante : $VARIANTE ; glibc de la fabrication : $GLIBC"
+          for KIT in R3D NKXR; do
+            Z=$(ls sortie/"$KIT"-"$VERSION_KITS"-*.zip | head -1)
+            Z2="$KIT-$VERSION_KITS-linux-x86_64-$VARIANTE.zip"
+            cp "$Z" "kits/$Z2"
+            python3 .github/scripts/kits-linux/manifeste_kit.py "kits/$Z2" "$KIT" "$VERSION_KITS" "$VARIANTE" \
+              "$GITHUB_SHA" "$GLIBC" "kits/$KIT-$VERSION_KITS-linux-x86_64.manifeste.json"
+          done
+          (cd kits && sha256sum *.zip | tee SHA256SUMS-r3d-nkxr-linux-x86_64.txt)
+          # La meme livraison : chaque archive commune a R3D et NKXR doit etre IDENTIQUE.
+          n=0; d=0
+          for F in sortie/Kits/NKXR/lib/*/*.a; do
+            G="sortie/Kits/R3D/lib/$(basename "$(dirname "$F")")/$(basename "$F")"
+            n=$((n + 1))
+            if ! cmp -s "$F" "$G"; then d=$((d + 1)); echo "DIFFERENTE : $F / $G"; fi
+          done
+          echo "Archives communes R3D / NKXR : $n comparees, $d differente(s)"
+          test "$n" -gt 0 && test "$d" -eq 0 || { echo "::error::R3D et NKXR ne sont pas de la meme construction"; exit 1; }
+          {
+            echo "### Kits R3D et NKXR $VERSION_KITS, Linux x86_64 ($VARIANTE, glibc $GLIBC)"
+            sed 's/^/    /' kits/SHA256SUMS-r3d-nkxr-linux-x86_64.txt
+            echo "Archives communes R3D / NKXR : $n comparees, $d differente(s)."
+            echo "Avertissements de la construction des modules :"
+            cat journaux/avertissements.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artefact - kits R3D et NKXR Linux x86_64
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kits-r3d-nkxr-linux-x86_64
+          path: kits/
+          if-no-files-found: ignore
+
+      - name: Artefact - journaux de la fabrication
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-fabrication-linux-x86_64
+          path: journaux/
+          if-no-files-found: ignore
+
+  # ===========================================================================
+  # L'apprenant, sur des machines NEUVES : il n'a que les zips, le LISEZMOI et le Jenga publie.
+  # ===========================================================================
+  apprenant:
+    name: L'apprenant depuis zero - ${{ matrix.machine }}
+    needs: fabrication
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 120
+    steps:
+      - name: Les scripts d'essai seulement (pas le moteur)
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/kits-linux/
+            /.github/scripts/kits-mac/
+            /config/JENGA_VERSION
+
+      - name: Version de Jenga de l'apprenant
+        id: jenga-version
+        run: |
+          V=$(grep -v '^#' config/JENGA_VERSION | tr -d '[:space:]')
+          test -n "$V" || { echo "::error::JENGA_VERSION vide ou introuvable"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          test ! -d Kernel || { echo "::error::le moteur est extrait : la machine n'est pas celle d'un apprenant"; exit 1; }
+
+      - name: Jenga de l'APPRENANT (tag v<JENGA_VERSION>)
+        uses: actions/checkout@v4
+        with:
+          repository: Rihen-Universe/Jenga
+          ref: v${{ steps.jenga-version.outputs.version }}
+          path: jenga-eleve
+
+      - name: Les kits telecharges
+        uses: actions/download-artifact@v4
+        with:
+          name: kits-r3d-nkxr-linux-x86_64
+          path: kits
+
+      - name: Empreintes des archives
+        run: cd kits && sha256sum -c SHA256SUMS-r3d-nkxr-linux-x86_64.txt
+
+      - name: L'ecran du banc (Xvfb, 24 bits) - pas un paquet de l'apprenant
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          sleep 3
+          pgrep -x Xvfb > /dev/null || { echo "::error::Xvfb ne demarre pas"; cat "$RUNNER_TEMP/xvfb.log"; exit 1; }
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - name: L'apprenant, depuis zero (Jenga v${{ steps.jenga-version.outputs.version }}) - ${{ matrix.machine }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/jenga-eleve
+        run: bash .github/scripts/kits-linux/essais.sh r3d-nkxr "$VERSION_KITS" kits journaux/essais "${{ matrix.machine }}"
+
+      - name: Artefact - journaux et captures ${{ matrix.machine }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-apprenant-linux-x86_64-${{ matrix.machine }}
+          path: journaux/
+          if-no-files-found: ignore
