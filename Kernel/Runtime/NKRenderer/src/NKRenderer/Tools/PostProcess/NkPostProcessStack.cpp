@@ -20,6 +20,7 @@
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h" // NkOffscreenStoredIsBottomUp : la regle de stockage
 #include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (17/11/2026) TAA v2 / v1 (NK_TAA_V1)
+#include "NKPlatform/NkEnv.h" // (24/12/2026) NK_FUITE_REDIM, la contre-epreuve de la liberation au redimensionnement
 #include "NKRenderer/Tools/PostProcess/NkLireReel.h"	 // (02/12/2026, trr20) RunTAAUInPass sans atof ni atoi
 #include "NKRenderer/Tools/PostProcess/NkPostChoix.h"	 // (02/12/2026, trr21) D1 et D2 : configuration contre variable
 #include "NKMemory/NkUtils.h"							 // (02/12/2026, trr20) memory::NkMemCopy (RunTAAUInPass, sans memcpy)
@@ -830,6 +831,26 @@ void main() {
 				return;
 			uint32 hw = mW / 2 ? mW / 2 : 1;
 			uint32 hh = mH / 2 ? mH / 2 : 1;
+			// (24/12/2026) LES CIBLES D'AVANT SONT RENDUES AVANT D'EN CREER DE NOUVELLES. OnResize rappelle cette
+			// fonction : les trois cibles ci-dessous (SSAO, Tone, Final) etaient recreees SANS que les anciennes
+			// soient liberees -- 8,25 octets par pixel perdus a chaque redimensionnement (l'export d'image de
+			// NKCraft redimensionne deux fois par image : 32,6 Mo perdus par image en 1080 x 1920, 17 Go apres
+			// 510 images). Le bloom et le gabarit SSAO, plus bas, le faisaient deja (Shutdown avant Init).
+			// NK_FUITE_REDIM=1 : l'ancien chemin (aucune liberation), pour la contre-epreuve du banc
+			// Applications/NKCraft/tools/banc_fuite_sortie.py.
+			static const bool sGarderAnciennes = env::GetEnvVar("NK_FUITE_REDIM") != nullptr;
+			if (!sGarderAnciennes) {
+				// le GPU peut encore lire les anciennes (images en vol) : sous Vulkan et DX12, DestroyTexture est
+				// immediat. Une attente par redimensionnement, et seulement s'il y a quelque chose a rendre.
+				if (mSSAOTex.IsValid() || mToneTex.IsValid() || mFinalTex.IsValid())
+					mDevice->WaitIdle();
+				if (mSSAOTex.IsValid())
+					mTex->Release(mSSAOTex);
+				if (mToneTex.IsValid())
+					mTex->Release(mToneTex);
+				if (mFinalTex.IsValid())
+					mTex->Release(mFinalTex);
+			}
 			mSSAOTex = mTex->CreateRenderTarget(hw, hh, NkGPUFormat::NK_R8_UNORM, false, true, "SSAO");
 
 			// Phase H.2 : bloom mipchain via NkRenderTarget. Chaque mip a son
