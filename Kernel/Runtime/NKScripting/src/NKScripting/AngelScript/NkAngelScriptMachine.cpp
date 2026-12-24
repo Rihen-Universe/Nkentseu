@@ -281,7 +281,7 @@ namespace nkentseu {
 
 			NkValue ToNk(const AsValue &a) noexcept {
 				NkValue v;
-				v.kind = a.kind <= static_cast<uint32>(NkValueKind::NK_VEC2) ? static_cast<NkValueKind>(static_cast<uint8>(a.kind))
+				v.kind = a.kind <= static_cast<uint32>(NkValueKind::NK_ValueKind_Vec_2) ? static_cast<NkValueKind>(static_cast<uint8>(a.kind))
 																				  : NkValueKind::NK_ValueKind_None;
 				v.x = a.x;
 				v.y = a.y;

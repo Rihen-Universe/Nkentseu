@@ -47,7 +47,7 @@ namespace nkentseu {
 		}
 		NkValue NkValue::Vec2(float64 vx, float64 vy) noexcept {
 			NkValue r;
-			r.kind = NkValueKind::NK_VEC2;
+			r.kind = NkValueKind::NK_ValueKind_Vec_2;
 			r.x = vx;
 			r.y = vy;
 			return r;

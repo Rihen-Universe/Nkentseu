@@ -30,7 +30,7 @@
 namespace nkentseu {
 	namespace scripting {
 
-		enum class NkValueKind : uint8 { NK_ValueKind_None = 0, NK_ValueKind_Real, NK_ValueKind_Integer, NK_ValueKind_Boolean, NK_ValueKind_Text, NK_ValueKind_Entity, NK_VEC2 };
+		enum class NkValueKind : uint8 { NK_ValueKind_None = 0, NK_ValueKind_Real, NK_ValueKind_Integer, NK_ValueKind_Boolean, NK_ValueKind_Text, NK_ValueKind_Entity, NK_ValueKind_Vec_2 };
 
 		/// Une valeur échangée entre le moteur et un script. Un entier reçu d'un script remplit AUSSI `entite`
 		/// (le moteur lit ce qu'il attend : `x` pour un nombre, `entite` pour une entité).

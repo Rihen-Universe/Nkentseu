@@ -255,7 +255,7 @@ namespace nkentseu {
 							case NkValueKind::NK_ValueKind_Entity:
 								lua_pushinteger(L, static_cast<lua_Integer>(v.entity));
 								break;
-							case NkValueKind::NK_VEC2:
+							case NkValueKind::NK_ValueKind_Vec_2:
 								lua_createtable(L, 0, 2);
 								lua_pushnumber(L, static_cast<lua_Number>(v.x));
 								lua_setfield(L, -2, "x");

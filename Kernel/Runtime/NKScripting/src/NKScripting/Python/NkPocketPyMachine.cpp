@@ -107,7 +107,7 @@ namespace nkentseu {
 					case NkValueKind::NK_ValueKind_Entity:
 						py_newint(out, static_cast<py_i64>(v.entity));
 						break;
-					case NkValueKind::NK_VEC2: {
+					case NkValueKind::NK_ValueKind_Vec_2: {
 						c11_vec2 p;
 						p.x = static_cast<float>(v.x);
 						p.y = static_cast<float>(v.y);
