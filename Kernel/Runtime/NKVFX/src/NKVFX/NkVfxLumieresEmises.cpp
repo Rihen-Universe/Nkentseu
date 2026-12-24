@@ -26,6 +26,7 @@ namespace nkentseu {
 					++m;
 					++nom;
 				}
+
 				return *m == '\0' && *nom == '\0';
 			}
 		} // namespace
@@ -36,6 +37,7 @@ namespace nkentseu {
 			if (braises == nullptr || sortie == nullptr) {
 				n = 0u;
 			}
+
 			const uint32 lues = n < NK_VFX_BRAISES_3D_MAX ? n : NK_VFX_BRAISES_3D_MAX;
 			compte.refusees = n - lues;
 			const uint32 plafond = max < NK_VFX_LUMIERES_3D_MAX ? max : NK_VFX_LUMIERES_3D_MAX;
@@ -47,6 +49,7 @@ namespace nkentseu {
 			NkVfxEmission plan[NK_VFX_BRAISES_3D_MAX];
 			float64 sommeHauteur = 0.0;
 			float64 sommePoids = 0.0;
+
 			for (uint32 i = 0u; i < lues; ++i) {
 				const NkVfxEmission3D &e = braises[i];
 				plan[i].x = e.x;
@@ -55,12 +58,14 @@ namespace nkentseu {
 				plan[i].g = e.g;
 				plan[i].b = e.b;
 				const float32 poids = e.r + e.g + e.b;
+
 				if (poids > 0.f && e.y == e.y) {
 					const float64 w = hauteurSansPoids ? 1.0 : static_cast<float64>(poids);
 					sommeHauteur += w * static_cast<float64>(e.y);
 					sommePoids += w;
 				}
 			}
+
 			const float32 hauteur = sommePoids > 0.0 ? static_cast<float32>(sommeHauteur / sommePoids) : 0.f;
 
 			NkVfxGroupeLumiere groupes[NK_VFX_LUMIERES_3D_MAX];
@@ -79,13 +84,16 @@ namespace nkentseu {
 				l.nb = groupes[i].nb;
 				sortie[i] = l;
 			}
+
 			compte.braises = bg.points;
 			compte.lumieres = k;
 			compte.fusionnees = bg.fusionnes;
 			compte.debordees = bg.debordes;
+
 			if (bilan != nullptr) {
 				*bilan = compte;
 			}
+
 			return k;
 		}
 
