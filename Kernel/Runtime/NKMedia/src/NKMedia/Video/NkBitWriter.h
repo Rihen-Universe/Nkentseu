@@ -1,12 +1,13 @@
 // =============================================================================
-// NKMedia/Video/NkBitWriter.h
-// -----------------------------------------------------------------------------
-// Écrivain de bits MSB-first (gros-boutiste au bit près) — requis par les codecs
-// vidéo type MPEG (flux de VLC/Huffman). Accumule dans un tampon octet croissant.
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkBitWriter.h
+ * @brief Écriture de bits, bit de poids fort d'abord, pour les codecs vidéo de la famille MPEG (codes VLC, Huffman).
+ * @ingroup MediaModule
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -15,9 +16,17 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Accumule des bits, bit de poids fort d'abord, dans un tampon d'octets qui grandit.
+		 * @ingroup MediaModule
+		 */
 		struct NkBitWriter {
 			public:
-				// Écrit les `n` bits de poids faible de `value` (0..32), MSB en premier.
+				/**
+				 * @brief Écrit les n bits de poids faible de value, le plus fort d'abord.
+				 * @param value La valeur dont on écrit les bits.
+				 * @param n Nombre de bits, de 0 à 32.
+				 */
 				void PutBits(uint32 value, int32 n) {
 					for (int32 i = n - 1; i >= 0; --i) {
 						mAcc = (uint8)((mAcc << 1) | ((value >> i) & 1u));
@@ -29,13 +38,18 @@ namespace nkentseu {
 					}
 				}
 
-				// Aligne sur l'octet en insérant des `0` (utilisé avant les start codes).
+				/**
+				 * @brief Complète l'octet en cours par des bits à 0 (avant un code de début).
+				 */
 				void AlignByteZero() {
 					while (mNbits != 0)
 						PutBits(0, 1);
 				}
 
-				// Écrit un start code 32 bits (00 00 01 xx) — DOIT être aligné octet.
+				/**
+				 * @brief Aligne sur l'octet, puis écrit un code de début de 32 bits : 00 00 01 et code.
+				 * @param code Le dernier octet du code de début.
+				 */
 				void PutStartCode(uint8 code) {
 					AlignByteZero();
 					mBytes.PushBack(0x00);
@@ -44,15 +58,33 @@ namespace nkentseu {
 					mBytes.PushBack(code);
 				}
 
+				/**
+				 * @brief Donne les octets complets écrits jusqu'ici (sans l'octet en cours).
+				 * @return Un pointeur dans le tampon, valable jusqu'à la prochaine écriture ou Clear.
+				 */
 				const uint8 *Data() const {
 					return mBytes.Data();
 				}
+
+				/**
+				 * @brief Donne le nombre d'octets complets écrits.
+				 * @return La taille du tampon, en octets.
+				 */
 				usize Size() const {
 					return (usize)mBytes.Size();
 				}
+
+				/**
+				 * @brief Donne le nombre de bits déjà posés dans l'octet en cours.
+				 * @return Une valeur de 0 à 7 ; 0 quand l'écriture est alignée sur l'octet.
+				 */
 				int32 BitPos() const {
 					return mNbits;
 				}
+
+				/**
+				 * @brief Vide le tampon et l'octet en cours.
+				 */
 				void Clear() {
 					mBytes.Clear();
 					mAcc = 0;

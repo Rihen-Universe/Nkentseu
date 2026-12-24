@@ -1,9 +1,14 @@
 // =============================================================================
-// NKMedia/Video/NkVideoTypes.h — types partagés du sous-système vidéo (évite les
-// cycles d'inclusion entre NkVideoWriter et les encodeurs de codec). Zero-STL.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkVideoTypes.h
+ * @brief Les types partagés de la vidéo ; ils vivent ici pour éviter les inclusions circulaires entre NkVideoWriter
+ *        et les encodeurs.
+ * @ingroup MediaModule
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -11,7 +16,10 @@
 namespace nkentseu {
 	namespace media {
 
-		// Format des pixels d'ENTRÉE fournis aux encodeurs vidéo.
+		/**
+		 * @brief La disposition des pixels donnés aux encodeurs vidéo (lignes de haut en bas).
+		 * @ingroup MediaModule
+		 */
 		enum class NkVideoInputFormat {
 			RGB24,	// 3 octets/pixel R,G,B, haut-en-bas
 			RGBA32, // 4 octets/pixel R,G,B,A, haut-en-bas

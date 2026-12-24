@@ -1,16 +1,15 @@
 // =============================================================================
-// NKMedia/Video/NkVideoWriter.h
-// -----------------------------------------------------------------------------
-// Création de vidéo from-scratch (SANS ffmpeg) — API haut niveau. On pousse des
-// trames RVB/RVBA, le writer les encode (brut BGR ou MJPEG via le codec JPEG de
-// NKImage) et les muxe dans un conteneur (AVI pour l'instant ; MP4/WebM à venir).
-// Objectif « comme Blender » : rendre des images → produire un fichier vidéo lisible
-// par les lecteurs standard (VLC, navigateurs, éditeurs), sans dépendance externe.
-//
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkVideoWriter.h
+ * @brief Création d'une vidéo à partir d'images RGB ou RGBA : encodage puis mise en conteneur, sans dépendance externe.
+ * @ingroup MediaModule
+ * @note Les images rendues deviennent un fichier lisible par les lecteurs courants (VLC, navigateurs). Codecs : BGR
+ *       brut, MJPEG (le JPEG de NKImage), MPEG-1. Conteneurs : AVI, MOV ou MP4, ou flux élémentaire (.m1v).
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -22,14 +21,20 @@
 namespace nkentseu {
 	namespace media {
 
-		// Codec vidéo (from-scratch). Extensible (H264/VP8… = travaux futurs lourds).
+		/**
+		 * @brief Le codec des images écrites par NkVideoWriter.
+		 * @ingroup MediaModule
+		 */
 		enum class NkVideoCodec {
 			RAW_BGR, // non compressé (DIB) — gros fichiers, qualité parfaite
 			MJPEG,	 // Motion-JPEG (chaque trame = JPEG, via NKImage) — compressé, universel
 			MPEG1,	 // MPEG-1 Video (vrai codec DCT, I-frames) → flux élémentaire .m1v
 		};
 
-		// Conteneur de sortie.
+		/**
+		 * @brief Le conteneur du fichier écrit par NkVideoWriter.
+		 * @ingroup MediaModule
+		 */
 		enum class NkVideoContainer {
 			AVI,		// RIFF — implémenté (RAW + MJPEG)
 			MOV,		// QuickTime/MP4 (ISOBMFF) — implémenté (MJPEG)
@@ -38,6 +43,10 @@ namespace nkentseu {
 
 		// (NkVideoInputFormat est défini dans NkVideoTypes.h.)
 
+		/**
+		 * @brief Les réglages de NkVideoWriter::Open : dimensions, cadence, codec, conteneur, qualité, audio facultatif.
+		 * @ingroup MediaModule
+		 */
 		struct NkVideoConfig {
 				int32 width = 0;
 				int32 height = 0;
@@ -54,26 +63,60 @@ namespace nkentseu {
 				int32 audioChannels = 0;
 		};
 
+		/**
+		 * @brief Écrit une vidéo image par image : chaque image est encodée puis placée dans le conteneur choisi.
+		 * @ingroup MediaModule
+		 * @note Un seul fil à la fois. Un objet ne sert qu'à un fichier à la fois (Open échoue s'il est déjà ouvert).
+		 */
 		class NkVideoWriter {
 			public:
-				// Ouvre le fichier de sortie et écrit les en-têtes.
+				/**
+				 * @brief Ouvre le fichier de sortie et écrit ses en-têtes.
+				 * @param path Chemin du fichier ; un fichier existant est remplacé.
+				 * @param cfg Les réglages : dimensions strictement positives, codec, conteneur, qualité, audio.
+				 * @return Faux si l'objet est déjà ouvert, si une dimension n'est pas strictement positive, si de l'audio
+				 *         est demandé en MPEG-1 ou en flux élémentaire, ou si le fichier ne s'ouvre pas ; vrai sinon.
+				 */
 				bool Open(const char *path, const NkVideoConfig &cfg);
 
-				// Écrit UNE trame. `pixels` = width*height dans `fmt` (haut-en-bas). Encode + muxe.
+				/**
+				 * @brief Encode une image et l'écrit dans le conteneur.
+				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant garde
+				 *        la mémoire.
+				 * @param fmt La disposition des pixels (RGB24, RGBA32 ou BGR24).
+				 * @return Faux si l'objet n'est pas ouvert, si pixels est nul, ou si l'encodage ou l'écriture échoue ; vrai
+				 *         sinon.
+				 */
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 
-				// Ajoute des échantillons audio PCM s16 ENTRELACÉS (frameCount trames de
-				// `audioChannels` échantillons). Appelable en flux, entrelacé avec WriteFrame
-				// (typiquement : une trame vidéo puis sampleRate/fps trames audio). Requiert
-				// audioSampleRate/audioChannels dans la config d'Open.
+				/**
+				 * @brief Ajoute des échantillons audio PCM 16 bits entrelacés.
+				 * @param interleaved Les échantillons, canaux entrelacés ; l'appelant garde la mémoire.
+				 * @param frameCount Nombre de trames (une trame = audioChannels échantillons).
+				 * @return Faux si l'objet n'est pas ouvert, si interleaved est nul, si frameCount vaut 0, ou si la
+				 *         configuration d'Open n'avait pas d'audio ; vrai sinon.
+				 * @note S'appelle en flux, entre les WriteFrame (en général une image, puis sampleRate / fps trames audio).
+				 */
 				bool AddAudioSamples(const int16 *interleaved, usize frameCount);
 
-				// Termine (index + tailles) et ferme.
+				/**
+				 * @brief Termine le fichier (index et tailles) et le ferme.
+				 * @return Faux si l'objet n'était pas ouvert ; vrai sinon.
+				 */
 				bool Close();
 
+				/**
+				 * @brief Dit si un fichier est ouvert en écriture.
+				 * @return Vrai entre un Open réussi et Close.
+				 */
 				bool IsOpen() const {
 					return mOpen;
 				}
+
+				/**
+				 * @brief Donne le nombre d'images écrites depuis Open.
+				 * @return Le compte du codec ou du conteneur actif (MPEG-1, MOV ou AVI).
+				 */
 				int32 FrameCount() const {
 					if (mCfg.codec == NkVideoCodec::MPEG1)
 						return mMpeg1.FrameCount();
