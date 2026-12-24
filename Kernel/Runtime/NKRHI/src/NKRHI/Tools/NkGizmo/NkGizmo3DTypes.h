@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkGizmo3DTypes.h
+ * @brief Les types du gizmo 3D de manipulation : espace, mode, axes, résultat d'une manipulation et réglages.
+ * @note Le gizmo lui-même (NkGizmo3D.h) n'est pas écrit ; aucun fichier n'inclut celui-ci.
+ * @ingroup RHIModule
+ */
 
 #include "NKMath/NKMath.h"
 #include "NKMath/NkColor.h"
@@ -6,6 +12,10 @@
 namespace nkentseu {
 
 	// Espace de manipulation
+	/**
+	 * @brief L'espace des axes du gizmo : local à l'objet, du monde, d'Euler (rotation seule) ou normal à la
+	 *        face (déplacement).
+	 */
 	enum class GizmoSpace : uint8 {
 		Local,	// axes locaux de l'objet
 		World,	// axes mondiaux
@@ -14,9 +24,15 @@ namespace nkentseu {
 	};
 
 	// Mode de transformation
+	/**
+	 * @brief La transformation que fait le gizmo : déplacer, tourner ou mettre à l'échelle.
+	 */
 	enum class GizmoMode : uint8 { Translate, Rotate, Scale };
 
 	// Axe ou combinaison d'axes
+	/**
+	 * @brief Un axe ou une combinaison d'axes, en drapeaux (X = 1, Y = 2, Z = 4).
+	 */
 	enum class GizmoAxis : uint8 {
 		None = 0,
 		X = 1 << 0,
@@ -28,15 +44,31 @@ namespace nkentseu {
 		XYZ = X | Y | Z
 	};
 
+	/**
+	 * @brief Réunit deux jeux d'axes.
+	 * @param a Le premier jeu.
+	 * @param b Le second jeu.
+	 * @return Les axes de a et de b.
+	 */
 	inline GizmoAxis operator|(GizmoAxis a, GizmoAxis b) {
 		return (GizmoAxis)((uint8)a | (uint8)b);
 	}
 
+	/**
+	 * @brief Dit si un jeu d'axes en partage au moins un avec un autre.
+	 * @param a Le jeu testé.
+	 * @param f Les axes cherchés.
+	 * @return Vrai si au moins un axe de f est dans a (pas tous).
+	 */
 	inline bool HasFlag(GizmoAxis a, GizmoAxis f) {
 		return ((uint8)a & (uint8)f) != 0;
 	}
 
 	// Résultat d'une manipulation
+	/**
+	 * @brief Ce qu'une manipulation a changé : écarts de position, de rotation (degrés, Euler) et d'échelle, et
+	 *        l'axe saisi.
+	 */
 	struct Gizmo3DResult {
 			bool changed = false;
 			math::NkVec3 deltaPosition = {0, 0, 0};
@@ -46,6 +78,10 @@ namespace nkentseu {
 	};
 
 	// Configuration
+	/**
+	 * @brief Les réglages du gizmo : mode, espace, axes visibles, tailles en unités du monde, aimantation
+	 *        (pas de déplacement, d'angle en degrés, d'échelle) et couleurs (RGBA de 0 à 255).
+	 */
 	struct Gizmo3DConfig {
 			GizmoMode mode = GizmoMode::Translate;
 			GizmoSpace space = GizmoSpace::World;

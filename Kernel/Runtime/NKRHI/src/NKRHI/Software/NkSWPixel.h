@@ -23,6 +23,12 @@
 // SIMD : SSE2 (disponible sur tout x86_64), NEON sur ARM/Android/HarmonyOS.
 //        HarmonyOS tourne sur Kirin (ARM64) → NEON toujours disponible.
 // =============================================================================
+/**
+ * @file NkSWPixel.h
+ * @brief L'ordre des octets d'un pixel du dorsal logiciel selon la plateforme (BGRA sous Windows, RGBA ailleurs)
+ *        et les écritures de pixels accélérées (SSE2, SSSE3, NEON ; NK_SW_NO_SIMD pour s'en passer).
+ * @ingroup RHIModule
+ */
 
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkPlatformInline.h"

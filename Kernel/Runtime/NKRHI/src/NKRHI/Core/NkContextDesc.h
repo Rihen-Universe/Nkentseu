@@ -1,9 +1,15 @@
 #pragma once
+/**
+ * @file NkContextDesc.h
+ * @brief Description unifiée de la création d'un contexte ou périphérique RHI : API, options par dorsal, carte.
+ * @ingroup RHIModule
+ */
 // NkContextDesc.h - Descripteur unifie de creation/configuration de device RHI
 #include "NKRHI/Core/NkGraphicsApi.h"
 
 namespace nkentseu {
 
+	/** @brief Préférence de carte graphique : celle du système, la plus économe, ou la plus puissante. */
 	enum class NkGpuPreference : uint8 {
 		NK_DEFAULT = 0,
 		NK_LOW_POWER = 1,
@@ -14,6 +20,11 @@ namespace nkentseu {
 	// cross-API dans NkContextDesc::swapchainFormat. Seuls les formats communs à TOUS
 	// les backends sont exposés. Marqueur [U] = universel (Software inclus),
 	// [G] = GPU uniquement (pas le rasterizer Software).
+	/**
+	 * @brief Format et espace de couleur de la chaîne d'échange, réglage global pour toutes les API.
+	 * @note BGRA8 UNORM et sRGB sont câblés sous Vulkan et OpenGL (DirectX : UNORM seul) ; les autres retombent en
+	 *       BGRA8 UNORM pour l'instant, et les formats HDR ne valent pas pour le dorsal logiciel.
+	 */
 	enum class NkSwapchainFormat : uint8 {
 		// ── 8-bit, universels [U] ────────────────────────────────────────────────
 		NK_SWAPCHAIN_BGRA8_UNORM = 0, // [U] défaut : couleur affichée telle quelle (pas de
@@ -30,10 +41,16 @@ namespace nkentseu {
 	};
 
 	// sRGB ? (encode gamma à la présentation) — centralise le test pour les devices.
+	/**
+	 * @brief Dit si un format de chaîne d'échange encode le gamma sRGB à la présentation.
+	 * @param f Format.
+	 * @return Vrai pour BGRA8 sRGB et RGBA8 sRGB.
+	 */
 	inline bool NkSwapchainFormatIsSrgb(NkSwapchainFormat f) {
 		return f == NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_SRGB || f == NkSwapchainFormat::NK_SWAPCHAIN_RGBA8_SRGB;
 	}
 
+	/** @brief Fabricant de carte graphique voulu (NK_ANY : peu importe). */
 	enum class NkGpuVendor : uint8 {
 		NK_ANY = 0,
 		NK_NVIDIA = 1,
@@ -45,6 +62,7 @@ namespace nkentseu {
 		NK_MICROSOFT = 7,
 	};
 
+	/** @brief Choix de la carte : préférence, indice d'adaptateur (-1 : automatique), fabricant, adaptateur logiciel. */
 	struct NkGpuSelectionDesc {
 			NkGpuPreference preference = NkGpuPreference::NK_DEFAULT;
 			int32 adapterIndex = -1; // -1 = auto
@@ -53,6 +71,12 @@ namespace nkentseu {
 			bool enableOpenGLPlatformHints = true;
 	};
 
+	/**
+	 * @brief Options du dorsal Vulkan : application, validation, vsync, images, MSAA, files, lancer de rayons, XR.
+	 * @note La validation est désactivée par défaut : la couche de validation peut faire planter vkCreateInstance
+	 *       selon l'environnement. rayTracing ne fait que DEMANDER les extensions ; caps.rayQuery dit si la carte
+	 *       les a.
+	 */
 	struct NkVulkanDesc {
 			const char *appName = "NkApp";
 			const char *engineName = "Noge";
@@ -96,6 +120,7 @@ namespace nkentseu {
 			void *pickPhysicalDeviceUser = nullptr;
 	};
 
+	/** @brief Options du dorsal DirectX 11 : débogage, vsync, déchirement, MSAA, tampons, adaptateur, niveau minimal. */
 	struct NkDirectX11Desc {
 			bool debugDevice = false;
 			bool vsync = true;
@@ -107,6 +132,10 @@ namespace nkentseu {
 			uint32 minFeatureLevel = 0; // 0 = D3D_FEATURE_LEVEL_11_0
 	};
 
+	/**
+	 * @brief Options du dorsal DirectX 12 : débogage, validation GPU, vsync, tampons, tailles des tas, file de calcul.
+	 * @note Le tas CBV/SRV/UAV est grand (65 536) parce que son allocateur ne libère pas les cases.
+	 */
 	struct NkDirectX12Desc {
 			bool debugDevice = false;
 			bool gpuValidation = false;
@@ -125,6 +154,7 @@ namespace nkentseu {
 			bool enableComputeQueue = true;
 	};
 
+	/** @brief Options du dorsal Metal : validation, vsync, échantillons, sRGB, et la couche CAMetalLayer reçue. */
 	struct NkMetalDesc {
 			bool validation = false;
 			bool vsync = true;
@@ -137,6 +167,7 @@ namespace nkentseu {
 			void *preferredDevice = nullptr; // id<MTLDevice> (optionnel; sinon defaut systeme)
 	};
 
+	/** @brief Options du dorsal logiciel : fils de rendu (0 : autant que de cœurs), SSE, format de pixel. */
 	struct NkSoftwareDesc {
 			bool threading = true;
 			uint32 threadCount = 0; // 0 = hardware_concurrency
@@ -144,6 +175,11 @@ namespace nkentseu {
 			uint32 pixelFormat = 0; // 0 = RGBA8
 	};
 
+	/**
+	 * @brief Activation du calcul (compute) par API.
+	 * @note enable vaut faux par défaut, ce qui veut dire « non réglé » : les dorsaux laissent alors le calcul actif
+	 *       (voir NkDeviceInitComputeEnabledForApi). Mettre enable à vrai pour que les interrupteurs par API comptent.
+	 */
 	struct NkComputeActivationDesc {
 			bool enable = false;
 			bool opengl = true;
@@ -156,6 +192,7 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
+	/** @brief Drapeaux PIXELFORMATDESCRIPTOR de Windows, pour le format de secours de WGL. */
 	enum class NkPFDFlags : uint32 {
 		NK_PFD_DRAW_TO_WINDOW = 0x00000004,
 		NK_PFD_DRAW_TO_BITMAP = 0x00000008,
@@ -168,12 +205,23 @@ namespace nkentseu {
 		NK_PFD_DEFAULT_SINGLE = 0x00000004 | 0x00000020
 	};
 
+	/**
+	 * @brief Réunit deux jeux de drapeaux PFD.
+	 * @param a Premier jeu.
+	 * @param b Second jeu.
+	 * @return Le OU bit à bit des deux.
+	 */
 	inline NkPFDFlags operator|(NkPFDFlags a, NkPFDFlags b) {
 		return static_cast<NkPFDFlags>(uint32(a) | uint32(b));
 	}
 
+	/** @brief Type de pixel PFD : RGBA ou couleur indexée. */
 	enum class NkPFDPixelType : uint8 { NK_PFD_PIXEL_RGBA = 0, NK_PFD_PIXEL_COLOR_INDEX = 1 };
 
+	/**
+	 * @brief Format de pixel de secours de WGL (Windows) : le dorsal OpenGL le pose par ChoosePixelFormat quand la
+	 *        fenêtre n'a encore aucun format de pixel.
+	 */
 	struct NkWGLFallbackPixelFormat {
 			uint8 colorBits = 32;
 			uint8 alphaBits = 8;
@@ -185,6 +233,10 @@ namespace nkentseu {
 			NkPFDPixelType pixelType = NkPFDPixelType::NK_PFD_PIXEL_RGBA;
 			NkPFDFlags flags = NkPFDFlags::NK_PFD_DEFAULT;
 
+			/**
+			 * @brief Format minimal : couleur 24 bits sans alpha, profondeur 16 bits, sans gabarit.
+			 * @return Le format.
+			 */
 			static NkWGLFallbackPixelFormat Minimal() {
 				NkWGLFallbackPixelFormat f;
 				f.colorBits = 24;
@@ -194,10 +246,18 @@ namespace nkentseu {
 				return f;
 			}
 
+			/**
+			 * @brief Format standard : couleur 32 bits, profondeur 24, gabarit 8, double tampon.
+			 * @return Le format.
+			 */
 			static NkWGLFallbackPixelFormat Standard() {
 				return {};
 			}
 
+			/**
+			 * @brief Format de haute précision : profondeur 32 bits.
+			 * @return Le format.
+			 */
 			static NkWGLFallbackPixelFormat HighPrecision() {
 				NkWGLFallbackPixelFormat f;
 				f.colorBits = 32;
@@ -205,6 +265,10 @@ namespace nkentseu {
 				return f;
 			}
 
+			/**
+			 * @brief Format standard à simple tampon.
+			 * @return Le format.
+			 */
 			static NkWGLFallbackPixelFormat SingleBuffer() {
 				NkWGLFallbackPixelFormat f;
 				f.flags = NkPFDFlags::NK_PFD_DEFAULT_SINGLE;
@@ -214,19 +278,36 @@ namespace nkentseu {
 
 #else
 
+	/** @brief Format de secours de WGL, vide hors de Windows : ses fabriques rendent une structure vide. */
 	struct NkWGLFallbackPixelFormat {
+			/**
+			 * @brief Sans effet hors de Windows.
+			 * @return Une structure vide.
+			 */
 			static NkWGLFallbackPixelFormat Minimal() {
 				return {};
 			}
 
+			/**
+			 * @brief Sans effet hors de Windows.
+			 * @return Une structure vide.
+			 */
 			static NkWGLFallbackPixelFormat Standard() {
 				return {};
 			}
 
+			/**
+			 * @brief Sans effet hors de Windows.
+			 * @return Une structure vide.
+			 */
 			static NkWGLFallbackPixelFormat HighPrecision() {
 				return {};
 			}
 
+			/**
+			 * @brief Sans effet hors de Windows.
+			 * @return Une structure vide.
+			 */
 			static NkWGLFallbackPixelFormat SingleBuffer() {
 				return {};
 			}
@@ -234,8 +315,10 @@ namespace nkentseu {
 
 #endif
 
+	/** @brief Profil du contexte OpenGL : cœur, compatibilité ou ES. */
 	enum class NkGLProfile : uint32 { NK_GL_PROFILE_CORE = 0, NK_GL_PROFILE_COMPATIBILITY = 1, NK_GL_PROFILE_ES = 2 };
 
+	/** @brief Drapeaux combinables du contexte OpenGL : débogage, compatibilité avant, accès robuste, sans erreur. */
 	enum class NkGLContextFlags : uint32 {
 		NK_GL_CONTEXT_FLAG_NONE = 0,
 		NK_GL_CONTEXT_FLAG_DEBUG = 1 << 0,
@@ -244,20 +327,34 @@ namespace nkentseu {
 		NK_GL_CONTEXT_FLAG_NO_ERROR = 1 << 3
 	};
 
+	/**
+	 * @brief Réunit deux jeux de drapeaux de contexte OpenGL.
+	 * @param a Premier jeu.
+	 * @param b Second jeu.
+	 * @return Le OU bit à bit des deux.
+	 */
 	inline NkGLContextFlags operator|(NkGLContextFlags a, NkGLContextFlags b) {
 		return static_cast<NkGLContextFlags>(uint32(a) | uint32(b));
 	}
 
+	/**
+	 * @brief Dit si un jeu de drapeaux de contexte OpenGL contient un drapeau.
+	 * @param s Jeu à examiner.
+	 * @param f Drapeau cherché.
+	 * @return Vrai si s & f n'est pas nul.
+	 */
 	inline bool HasFlag(NkGLContextFlags s, NkGLContextFlags f) {
 		return (uint32(s) & uint32(f)) != 0;
 	}
 
+	/** @brief Intervalle de présentation OpenGL : immédiat, synchronisé, ou synchronisé adaptatif (-1). */
 	enum class NkGLSwapInterval : int32 {
 		NK_GL_SWAP_IMMEDIATE = 0,
 		NK_GL_SWAP_VSYNC = 1,
 		NK_GL_SWAP_ADAPTIVE_VSYNC = -1
 	};
 
+	/** @brief Indications pour GLX (Linux X11) : stéréo, tampon flottant, fenêtre transparente, bits par canal. */
 	struct NkGLXHints {
 			bool stereoRendering = false;
 			bool floatingPointFB = false;
@@ -270,6 +367,7 @@ namespace nkentseu {
 			int32 alphaBits = 8;
 	};
 
+	/** @brief Indications pour EGL (Android, Wayland) : bits par canal, pbuffer, conformité OpenGL. */
 	struct NkEGLHints {
 			int32 redBits = 8;
 			int32 greenBits = 8;
@@ -280,6 +378,7 @@ namespace nkentseu {
 			bool openGLConformant = false;
 	};
 
+	/** @brief Options d'exécution d'OpenGL : chargement des fonctions, vérification de version, rappel de débogage. */
 	struct NkOpenGLRuntimeOptions {
 			bool autoLoadEntryPoints = false;
 			bool validateVersion = true;
@@ -287,6 +386,7 @@ namespace nkentseu {
 			uint32 debugSeverityLevel = 2;
 	};
 
+	/** @brief Options du dorsal OpenGL : version, profil, drapeaux, format du framebuffer, intervalle, indications. */
 	struct NkOpenGLDesc {
 			int32 majorVersion = 4;
 			int32 minorVersion = 6;
@@ -312,6 +412,11 @@ namespace nkentseu {
 			NkGLXHints glxHints;
 			NkEGLHints eglHints;
 
+			/**
+			 * @brief OpenGL 4.6 profil cœur, compatibilité avant.
+			 * @param dbg Vrai pour un contexte de débogage avec rappel de messages.
+			 * @return La description.
+			 */
 			static NkOpenGLDesc Desktop46(bool dbg = false) {
 				NkOpenGLDesc d;
 				d.majorVersion = 4;
@@ -324,6 +429,12 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief OpenGL 3.3 profil cœur, compatibilité avant.
+			 * @param dbg Vrai pour un contexte de débogage.
+			 * @return La description.
+			 * @note Contrairement à Desktop46, ne touche pas à runtime.installDebugCallback (vrai par défaut).
+			 */
 			static NkOpenGLDesc Desktop33(bool dbg = false) {
 				NkOpenGLDesc d;
 				d.majorVersion = 3;
@@ -335,6 +446,10 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief OpenGL ES 3.2, sans drapeau ni rappel de débogage.
+			 * @return La description.
+			 */
 			static NkOpenGLDesc ES32() {
 				NkOpenGLDesc d;
 				d.majorVersion = 3;
@@ -346,6 +461,12 @@ namespace nkentseu {
 			}
 	};
 
+	/**
+	 * @brief Description complète d'un contexte : l'API, les options de chaque dorsal, le calcul, la carte, et le
+	 *        format global de la chaîne d'échange.
+	 * @note swapchainFormat remplace les anciens réglages par API (vulkan.srgbSwapchain, opengl.srgbFramebuffer,
+	 *       metal.srgb), que les périphériques ne lisent plus.
+	 */
 	struct NkContextDesc {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			NkOpenGLDesc opengl;
@@ -364,6 +485,13 @@ namespace nkentseu {
 			// opengl.srgbFramebuffer / metal.srgb) qui ne sont plus lus par les devices.
 			NkSwapchainFormat swapchainFormat = NkSwapchainFormat::NK_SWAPCHAIN_BGRA8_UNORM;
 
+			/**
+			 * @brief Dit si le calcul est activé pour une API.
+			 * @param backendApi API du dorsal.
+			 * @return Faux si compute.enable est faux ; sinon l'interrupteur de cette API (OpenGL ES suit OpenGL).
+			 * @note Les dorsaux passent par NkDeviceInitComputeEnabledForApi, qui lit enable faux comme « actif » :
+			 *       les deux fonctions ne disent pas la même chose quand enable est faux.
+			 */
 			bool IsComputeEnabledForApi(NkGraphicsApi backendApi) const {
 				if (!compute.enable)
 					return false;
@@ -386,6 +514,13 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Contexte OpenGL de bureau.
+			 * @param maj Version majeure.
+			 * @param min Version mineure.
+			 * @param dbg Vrai pour un contexte de débogage.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeOpenGL(int maj = 4, int min = 6, bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGL;
@@ -395,6 +530,12 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Contexte OpenGL ES.
+			 * @param maj Version majeure.
+			 * @param min Version mineure.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeOpenGLES(int maj = 3, int min = 2) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
@@ -404,6 +545,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Contexte Vulkan.
+			 * @param val Vrai pour activer la couche de validation et le messager de débogage.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeVulkan(bool val = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_VULKAN;
@@ -412,6 +558,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Contexte DirectX 11.
+			 * @param dbg Vrai pour un périphérique de débogage.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeDirectX11(bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_DX11;
@@ -419,6 +570,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Contexte DirectX 12.
+			 * @param dbg Vrai pour un périphérique de débogage.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeDirectX12(bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_DX12;
@@ -426,12 +582,21 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Contexte Metal, options par défaut.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeMetal() {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_METAL;
 				return d;
 			}
 
+			/**
+			 * @brief Contexte du dorsal logiciel (rendu par le CPU).
+			 * @param threaded Vrai pour rendre sur plusieurs fils.
+			 * @return La description.
+			 */
 			static NkContextDesc MakeSoftware(bool threaded = true) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;

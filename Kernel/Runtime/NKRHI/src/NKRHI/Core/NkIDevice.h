@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkIDevice.h
+ * @brief Interface abstraite du périphérique RHI (NkIDevice), la porte d'entrée de toutes les opérations GPU.
+ * @ingroup RHIModule
+ * @note Exemple compilé : Docs/exemples/Runtime/NKRHI/premier_rendu_logiciel.cpp
+ */
 // =============================================================================
 // NkIDevice.h
 // Interface abstraite du device RHI — le coeur de la couche 1.
@@ -37,6 +43,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Capacités du device
 	// =============================================================================
+	/** @brief Capacités du périphérique : limites, fonctions prises en charge, échantillons MSAA, mémoire vidéo. */
 	struct NkDeviceCaps {
 			// Limites
 			uint32 maxTextureDim2D = 0;
@@ -139,6 +146,11 @@ namespace nkentseu {
 			// correspondant » se verifient par calcul. Le banc NkMsaaContractCheck
 			// enumere les 16 combinaisons de drapeaux, donc un drapeau ajoute sans
 			// case correspondant est DIT, il ne passe pas.
+			/**
+			 * @brief Dit si le périphérique honore un nombre d'échantillons, avant qu'un dorsal ne le reçoive.
+			 * @param s Nombre d'échantillons demandé.
+			 * @return Vrai pour 1, et pour 2, 4, 8 ou 16 si le drapeau msaa correspondant est posé ; faux sinon.
+			 */
 			bool SupportsSamples(NkSampleCount s) const {
 				// UNE SEULE REGLE, EXPRIMEE UNE SEULE FOIS.
 				// ⚠️ La premiere version portait EN PLUS une garde explicite
@@ -163,6 +175,10 @@ namespace nkentseu {
 			// Le plus grand nombre d'echantillons que ce peripherique honore.
 			// ⚠️ Etait recopie a la main dans GetContextInfo() : une seule source
 			// desormais, sinon les deux divergent le jour ou un drapeau s'ajoute.
+			/**
+			 * @brief Donne le plus grand nombre d'échantillons que le périphérique honore.
+			 * @return 16, 8, 4, 2 ou 1, d'après les drapeaux msaa.
+			 */
 			uint32 MaxSamples() const {
 				if (msaa16x) return 16u;
 				if (msaa8x) return 8u;
@@ -175,12 +191,17 @@ namespace nkentseu {
 	// =============================================================================
 	// Infos d'upload (pour NkIDevice::WriteBuffer/WriteTexture)
 	// =============================================================================
+	/** @brief Mémoire d'un tampon projetée côté CPU : adresse, taille, et pas des rangées et des tranches. */
 	struct NkMappedMemory {
 			void *ptr = nullptr;
 			uint64 size = 0;
 			uint32 rowPitch = 0;
 			uint32 depthPitch = 0;
 
+			/**
+			 * @brief Dit si la projection a réussi.
+			 * @return Vrai si l'adresse n'est pas nulle.
+			 */
 			bool IsValid() const {
 				return ptr != nullptr;
 			}
@@ -189,6 +210,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Frame context (synchronisation par frame en vol)
 	// =============================================================================
+	/** @brief Contexte d'une image en vol : son indice dans l'anneau, son numéro global et sa barrière de fin. */
 	struct NkFrameContext {
 			uint32 frameIndex = 0;	  // 0..maxFramesInFlight-1
 			uint64 frameNumber = 0;	  // compteur global croissant
@@ -202,27 +224,59 @@ namespace nkentseu {
 	// =============================================================================
 	// NkIDevice — interface abstraite complète
 	// =============================================================================
+	/**
+	 * @brief Interface abstraite d'un périphérique GPU : création des ressources, commandes, soumission, images.
+	 * @ingroup RHIModule
+	 * @note Chaque dorsal (OpenGL, Vulkan, DirectX 11 et 12, Metal, logiciel) l'implémente ; on l'obtient par
+	 *       NkDeviceFactory. Les Destroy* remettent la poignée reçue à zéro.
+	 */
 	class NkIDevice {
 		public:
 			virtual ~NkIDevice() = default;
 
 			// ── Cycle de vie ─────────────────────────────────────────────────────────
 			// Créer depuis un bloc d'init backend-agnostic.
+			/**
+			 * @brief Initialise le périphérique à partir d'un bloc d'initialisation commun à tous les dorsaux.
+			 * @param init Fenêtre, API voulue et options.
+			 * @return Vrai si le périphérique est prêt.
+			 */
 			virtual bool Initialize(const NkDeviceInitInfo &init) = 0;
+			/** @brief Libère toutes les ressources du périphérique ; il n'est plus utilisable ensuite. */
 			virtual void Shutdown() = 0;
+			/**
+			 * @brief Dit si le périphérique est initialisé et utilisable.
+			 * @return Vrai entre un Initialize réussi et Shutdown.
+			 */
 			virtual bool IsValid() const = 0;
+			/**
+			 * @brief Donne l'API graphique du dorsal.
+			 * @return L'API (OpenGL, Vulkan, DirectX 11, DirectX 12, Metal, logiciel).
+			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 
 			// Le swapchain applique-t-il l'encodage gamma sRGB à la présentation ?
 			// (dépend de NkContextDesc::swapchainFormat, cf. NkSwapchainFormat). Sert au
 			// tonemap : si true → gamma=1.0 (le swapchain encode), sinon gamma manuel.
 			// Défaut false (UNORM, comportement par défaut Nkentseu).
+			/**
+			 * @brief Dit si la chaîne d'échange encode elle-même le gamma sRGB à la présentation.
+			 * @return Vrai si le format de la chaîne est sRGB (le tonemap garde alors gamma = 1) ; faux par défaut.
+			 */
 			virtual bool IsSwapchainSrgb() const {
 				return false;
 			}
 
+			/**
+			 * @brief Donne les capacités du périphérique.
+			 * @return Une référence valable tant que le périphérique vit.
+			 */
 			virtual const NkDeviceCaps &GetCaps() const = 0;
 
+			/**
+			 * @brief Résume le contexte : API, mémoire vidéo, calcul, taille de texture et MSAA maximaux, taille de fenêtre.
+			 * @return Les informations, tirées de GetCaps et de la chaîne d'échange.
+			 */
 			virtual NkContextInfo GetContextInfo() const {
 				NkContextInfo info{};
 				info.api = GetApi();
@@ -239,32 +293,107 @@ namespace nkentseu {
 			// =========================================================================
 			// Buffers
 			// =========================================================================
+			/**
+			 * @brief Crée un tampon GPU.
+			 * @param desc Description du tampon.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkBufferHandle CreateBuffer(const NkBufferDesc &desc) = 0;
+			/**
+			 * @brief Détruit un tampon.
+			 * @param handle Poignée du tampon ; remise à zéro.
+			 */
 			virtual void DestroyBuffer(NkBufferHandle &handle) = 0;
 
 			// Upload synchrone depuis CPU (bloque jusqu'à completion)
+			/**
+			 * @brief Copie des octets du CPU dans un tampon et attend la fin de la copie.
+			 * @param buf    Tampon destination.
+			 * @param data   Octets à copier.
+			 * @param size   Nombre d'octets.
+			 * @param offset Décalage dans le tampon.
+			 * @return Vrai si la copie a eu lieu.
+			 */
 			virtual bool WriteBuffer(NkBufferHandle buf, const void *data, uint64 size, uint64 offset = 0) = 0;
 
 			// Upload via staging buffer (async, non-bloquant)
+			/**
+			 * @brief Copie des octets du CPU dans un tampon par un tampon de transit, sans attendre.
+			 * @param buf    Tampon destination.
+			 * @param data   Octets à copier (recopiés avant le retour).
+			 * @param size   Nombre d'octets.
+			 * @param offset Décalage dans le tampon.
+			 * @return Vrai si la copie est programmée.
+			 */
 			virtual bool WriteBufferAsync(NkBufferHandle buf, const void *data, uint64 size, uint64 offset = 0) = 0;
 
 			// Readback synchrone (bloque)
+			/**
+			 * @brief Relit le contenu d'un tampon vers le CPU, en attendant le GPU.
+			 * @param buf    Tampon source.
+			 * @param out    Zone qui reçoit les octets.
+			 * @param size   Nombre d'octets.
+			 * @param offset Décalage dans le tampon.
+			 * @return Vrai si la lecture a eu lieu.
+			 */
 			virtual bool ReadBuffer(NkBufferHandle buf, void *out, uint64 size, uint64 offset = 0) = 0;
 
 			// Map/Unmap (pour Upload/Readback buffers)
+			/**
+			 * @brief Projette une partie d'un tampon dans la mémoire du CPU (tampons d'envoi ou de relecture).
+			 * @param buf    Tampon.
+			 * @param offset Décalage en octets.
+			 * @param size   Nombre d'octets (0 : jusqu'à la fin).
+			 * @return La mémoire projetée ; IsValid() est faux en cas d'échec.
+			 */
 			virtual NkMappedMemory MapBuffer(NkBufferHandle buf, uint64 offset = 0, uint64 size = 0) = 0;
+			/**
+			 * @brief Termine la projection ouverte par MapBuffer.
+			 * @param buf Tampon.
+			 */
 			virtual void UnmapBuffer(NkBufferHandle buf) = 0;
 
 			// =========================================================================
 			// Textures
 			// =========================================================================
+			/**
+			 * @brief Crée une texture.
+			 * @param desc Description de la texture.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkTextureHandle CreateTexture(const NkTextureDesc &desc) = 0;
+			/**
+			 * @brief Détruit une texture.
+			 * @param handle Poignée de la texture ; remise à zéro.
+			 */
 			virtual void DestroyTexture(NkTextureHandle &handle) = 0;
 
 			// Upload d'une texture 2D entière (mip 0, layer 0)
+			/**
+			 * @brief Remplit le mip 0, couche 0, d'une texture 2D entière et attend la fin de la copie.
+			 * @param tex      Texture destination.
+			 * @param pixels   Pixels à copier.
+			 * @param rowPitch Pas d'une rangée source en octets (0 : rangées serrées).
+			 * @return Vrai si la copie a eu lieu.
+			 */
 			virtual bool WriteTexture(NkTextureHandle tex, const void *pixels, uint32 rowPitch = 0) = 0;
 
 			// Upload d'un mip/layer spécifique
+			/**
+			 * @brief Remplit une boîte d'un mip et d'une couche d'une texture, et attend la fin de la copie.
+			 * @param tex        Texture destination.
+			 * @param pixels     Pixels à copier.
+			 * @param x          Origine X de la boîte.
+			 * @param y          Origine Y de la boîte.
+			 * @param z          Origine Z de la boîte (textures 3D).
+			 * @param width      Largeur de la boîte.
+			 * @param height     Hauteur de la boîte.
+			 * @param depth      Profondeur de la boîte.
+			 * @param mipLevel   Niveau de mip.
+			 * @param arrayLayer Couche (face d'un cube, élément d'un tableau).
+			 * @param rowPitch   Pas d'une rangée source en octets (0 : rangées serrées).
+			 * @return Vrai si la copie a eu lieu.
+			 */
 			virtual bool WriteTextureRegion(NkTextureHandle tex, const void *pixels, uint32 x, uint32 y, uint32 z,
 											uint32 width, uint32 height, uint32 depth, uint32 mipLevel = 0,
 											uint32 arrayLayer = 0, uint32 rowPitch = 0) = 0;
@@ -273,6 +402,23 @@ namespace nkentseu {
 			// sont recopies avant le retour, la copie part sur la file de l'image, et ce qui est soumis apres la voit.
 			// Vulkan l'implemente (tampon de transit libere quand sa barriere de fin est passee) ; par defaut, les autres
 			// dorsaux font l'ecriture ordinaire.
+			/**
+			 * @brief Comme WriteTextureRegion, sans attendre la carte : les pixels sont recopiés avant le retour, et ce
+			 *        qui est soumis ensuite voit l'écriture.
+			 * @param tex        Texture destination.
+			 * @param pixels     Pixels à copier.
+			 * @param x          Origine X de la boîte.
+			 * @param y          Origine Y de la boîte.
+			 * @param z          Origine Z de la boîte.
+			 * @param width      Largeur de la boîte.
+			 * @param height     Hauteur de la boîte.
+			 * @param depth      Profondeur de la boîte.
+			 * @param mipLevel   Niveau de mip.
+			 * @param arrayLayer Couche.
+			 * @param rowPitch   Pas d'une rangée source (0 : rangées serrées).
+			 * @return Vrai si l'écriture est faite ou programmée.
+			 * @note Seul Vulkan l'implémente sans attente ; par défaut, les autres dorsaux appellent WriteTextureRegion.
+			 */
 			virtual bool WriteTextureRegionAsync(NkTextureHandle tex, const void *pixels, uint32 x, uint32 y, uint32 z,
 												 uint32 width, uint32 height, uint32 depth, uint32 mipLevel = 0,
 												 uint32 arrayLayer = 0, uint32 rowPitch = 0) {
@@ -280,6 +426,12 @@ namespace nkentseu {
 			}
 
 			// Génération automatique des mip-maps (synchrone)
+			/**
+			 * @brief Calcule tous les niveaux de mip d'une texture à partir du niveau 0, en attendant la fin.
+			 * @param tex    Texture.
+			 * @param filter Filtre de réduction.
+			 * @return Vrai si les mips sont produits.
+			 */
 			virtual bool GenerateMipmaps(NkTextureHandle tex, NkFilter filter = NkFilter::NK_LINEAR) = 0;
 
 			// Combien de televersements de texture COMPRESSEE le pilote a refuses
@@ -290,6 +442,10 @@ namespace nkentseu {
 			// passes inaperçus : le chiffre de chargement s'ameliorait, l'image
 			// etait noire, et rien ne comptait. Un appel qui echoue sans compteur
 			// est un appel qui reussit, du point de vue de celui qui mesure.
+			/**
+			 * @brief Compte les envois de textures compressées que le pilote a refusés depuis le début.
+			 * @return Le nombre de refus ; 0 pour un dorsal qui ne compte pas.
+			 */
 			[[nodiscard]] virtual uint32 GetCompressedUploadErrors() const {
 				return 0u;
 			}
@@ -297,29 +453,71 @@ namespace nkentseu {
 			// =========================================================================
 			// Samplers
 			// =========================================================================
+			/**
+			 * @brief Crée un échantillonneur.
+			 * @param desc Description de l'échantillonneur.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkSamplerHandle CreateSampler(const NkSamplerDesc &desc) = 0;
+			/**
+			 * @brief Détruit un échantillonneur.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroySampler(NkSamplerHandle &handle) = 0;
 
 			// =========================================================================
 			// Shaders
 			// =========================================================================
+			/**
+			 * @brief Crée un nuanceur à partir de ses étapes (le dorsal lit la source ou le binaire qui le concerne).
+			 * @param desc Description du nuanceur.
+			 * @return Sa poignée, invalide si la compilation échoue.
+			 */
 			virtual NkShaderHandle CreateShader(const NkShaderDesc &desc) = 0;
+			/**
+			 * @brief Détruit un nuanceur.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyShader(NkShaderHandle &handle) = 0;
 
 			// =========================================================================
 			// Pipelines (compilés et cachés)
 			// =========================================================================
+			/**
+			 * @brief Crée un pipeline graphique.
+			 * @param desc Description du pipeline.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkPipelineHandle CreateGraphicsPipeline(const NkGraphicsPipelineDesc &desc) = 0;
+			/**
+			 * @brief Crée un pipeline de calcul.
+			 * @param desc Description du pipeline.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkPipelineHandle CreateComputePipeline(const NkComputePipelineDesc &desc) = 0;
+			/**
+			 * @brief Détruit un pipeline, graphique ou de calcul.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyPipeline(NkPipelineHandle &handle) = 0;
 
 			// Pipeline cache — sérialise/désérialise le cache compilé sur disque
 			// Permet de sauter la recompilation au prochain lancement
+			/**
+			 * @brief Écrit sur disque le cache des pipelines compilés, pour sauter la compilation au lancement suivant.
+			 * @param path Chemin du fichier.
+			 * @return Vrai si le cache est écrit ; faux par défaut (dorsal sans cache).
+			 */
 			virtual bool SavePipelineCache(const char *path) {
 				(void)path;
 				return false;
 			}
 
+			/**
+			 * @brief Relit un cache de pipelines écrit par SavePipelineCache.
+			 * @param path Chemin du fichier.
+			 * @return Vrai si le cache est chargé ; faux par défaut (dorsal sans cache).
+			 */
 			virtual bool LoadPipelineCache(const char *path) {
 				(void)path;
 				return false;
@@ -328,10 +526,28 @@ namespace nkentseu {
 			// =========================================================================
 			// Render Passes & Framebuffers
 			// =========================================================================
+			/**
+			 * @brief Crée une passe de rendu.
+			 * @param desc Description de la passe.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkRenderPassHandle CreateRenderPass(const NkRenderPassDesc &desc) = 0;
+			/**
+			 * @brief Détruit une passe de rendu.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyRenderPass(NkRenderPassHandle &handle) = 0;
 
+			/**
+			 * @brief Crée un framebuffer qui relie une passe à des textures réelles.
+			 * @param desc Description du framebuffer.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkFramebufferHandle CreateFramebuffer(const NkFramebufferDesc &desc) = 0;
+			/**
+			 * @brief Détruit un framebuffer.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyFramebuffer(NkFramebufferHandle &handle) = 0;
 
 			// Recupere le RP associe a un fb. En Vulkan : retourne le RP utilise
@@ -341,6 +557,10 @@ namespace nkentseu {
 			// passer aux pipelines qui rendent dans ce fb. En GL/Software :
 			// retourne {} (concept inutile, GL n'a pas de renderPass concret).
 			// Defaut non-pur pour ne pas obliger tous les backends a override.
+			/**
+			 * @brief Donne la passe de rendu associée à un framebuffer (celle que Vulkan a fournie ou créée pour lui).
+			 * @return La poignée de la passe ; une poignée nulle par défaut et sous OpenGL ou le dorsal logiciel.
+			 */
 			virtual NkRenderPassHandle GetFramebufferRenderPass(NkFramebufferHandle /*fb*/) const {
 				return {};
 			}
@@ -349,28 +569,83 @@ namespace nkentseu {
 			// Conservé pour compatibilité arrière des backends existants.
 
 			// Framebuffer du swapchain (fenêtre principale) pour le frame courant
+			/**
+			 * @brief Donne le framebuffer de la chaîne d'échange pour l'image courante (fenêtre principale).
+			 * @return La poignée du framebuffer.
+			 * @note Ancienne voie, gardée pour les dorsaux existants : NkISwapchain::GetCurrentFramebuffer la remplace.
+			 */
 			virtual NkFramebufferHandle GetSwapchainFramebuffer() const = 0;
+			/**
+			 * @brief Donne la passe de rendu de la chaîne d'échange.
+			 * @return La poignée de la passe.
+			 */
 			virtual NkRenderPassHandle GetSwapchainRenderPass() const = 0;
+			/**
+			 * @brief Donne le format couleur de la chaîne d'échange.
+			 * @return Le format.
+			 */
 			virtual NkGPUFormat GetSwapchainFormat() const = 0;
+			/**
+			 * @brief Donne le format de profondeur de la chaîne d'échange.
+			 * @return Le format.
+			 */
 			virtual NkGPUFormat GetSwapchainDepthFormat() const = 0;
+			/**
+			 * @brief Donne la largeur de la chaîne d'échange.
+			 * @return Largeur en pixels.
+			 */
 			virtual uint32 GetSwapchainWidth() const = 0;
+			/**
+			 * @brief Donne la hauteur de la chaîne d'échange.
+			 * @return Hauteur en pixels.
+			 */
 			virtual uint32 GetSwapchainHeight() const = 0;
 
 			// =========================================================================
 			// Descriptor Sets
 			// =========================================================================
 			// Layout (schéma de binding — partagé entre plusieurs sets)
+			/**
+			 * @brief Crée une disposition de jeu de descripteurs, partageable entre plusieurs jeux.
+			 * @param desc Liste des liaisons.
+			 * @return Sa poignée, invalide en cas d'échec.
+			 */
 			virtual NkDescSetHandle CreateDescriptorSetLayout(const NkDescriptorSetLayoutDesc &desc) = 0;
+			/**
+			 * @brief Détruit une disposition de jeu de descripteurs.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyDescriptorSetLayout(NkDescSetHandle &handle) = 0;
 
 			// Set (instance concrète d'un layout, mise à jour avec les vraies ressources)
+			/**
+			 * @brief Alloue un jeu de descripteurs d'après une disposition.
+			 * @param layoutHandle Disposition du jeu.
+			 * @return La poignée du jeu, invalide en cas d'échec.
+			 */
 			virtual NkDescSetHandle AllocateDescriptorSet(NkDescSetHandle layoutHandle) = 0;
+			/**
+			 * @brief Libère un jeu de descripteurs.
+			 * @param handle Poignée du jeu ; remise à zéro.
+			 */
 			virtual void FreeDescriptorSet(NkDescSetHandle &handle) = 0;
 
 			// Écrire les ressources dans le set
+			/**
+			 * @brief Écrit des ressources dans des jeux de descripteurs.
+			 * @param writes Tableau des écritures.
+			 * @param count  Nombre d'écritures.
+			 */
 			virtual void UpdateDescriptorSets(const NkDescriptorWrite *writes, uint32 count) = 0;
 
 			// Shortcut pour un seul buffer uniform
+			/**
+			 * @brief Raccourci : relie un tampon d'uniformes à une liaison d'un jeu.
+			 * @param set     Jeu de descripteurs.
+			 * @param binding Numéro de la liaison.
+			 * @param buf     Tampon d'uniformes.
+			 * @param range   Octets visibles (0 : tout le tampon).
+			 */
 			void BindUniformBuffer(NkDescSetHandle set, uint32 binding, NkBufferHandle buf, uint64 range = 0) {
 				NkDescriptorWrite w{};
 				w.set = set;
@@ -382,6 +657,13 @@ namespace nkentseu {
 			}
 
 			// Shortcut texture + sampler
+			/**
+			 * @brief Raccourci : relie une texture et son échantillonneur combinés à une liaison d'un jeu.
+			 * @param set     Jeu de descripteurs.
+			 * @param binding Numéro de la liaison.
+			 * @param tex     Texture.
+			 * @param samp    Échantillonneur.
+			 */
 			void BindTextureSampler(NkDescSetHandle set, uint32 binding, NkTextureHandle tex, NkSamplerHandle samp) {
 				NkDescriptorWrite w{};
 				w.set = set;
@@ -395,42 +677,113 @@ namespace nkentseu {
 			// =========================================================================
 			// Command Buffers
 			// =========================================================================
+			/**
+			 * @brief Crée un tampon de commandes.
+			 * @param type Sorte de file visée (graphique, calcul, copie).
+			 * @return Le tampon, possédé par le périphérique ; nullptr en cas d'échec.
+			 */
 			virtual NkICommandBuffer *
 			CreateCommandBuffer(NkCommandBufferType type = NkCommandBufferType::NK_GRAPHICS) = 0;
+			/**
+			 * @brief Détruit un tampon de commandes.
+			 * @param cb Pointeur vers le tampon ; remis à nullptr.
+			 */
 			virtual void DestroyCommandBuffer(NkICommandBuffer *&cb) = 0;
 
 			// =========================================================================
 			// Soumission & Synchronisation
 			// =========================================================================
 			// Soumettre un ou plusieurs command buffers
+			/**
+			 * @brief Soumet des tampons de commandes à la file graphique.
+			 * @param cbs         Tableau des tampons.
+			 * @param count       Nombre de tampons.
+			 * @param signalFence Barrière signalée quand le GPU a fini (nulle : aucune).
+			 */
 			virtual void Submit(NkICommandBuffer *const *cbs, uint32 count,
 								NkFenceHandle signalFence = NkFenceHandle::Null()) = 0;
 
 			// Soumettre et présenter en une seule opération (cas le plus courant)
+			/**
+			 * @brief Soumet un tampon de commandes puis présente l'image de la chaîne d'échange (le cas courant).
+			 * @param cb Tampon de commandes de l'image.
+			 */
 			virtual void SubmitAndPresent(NkICommandBuffer *cb) = 0;
 
 			// Synchronisation CPU/GPU
+			/**
+			 * @brief Crée une barrière que le CPU peut attendre.
+			 * @param signaled Vrai pour la créer déjà signalée.
+			 * @return Sa poignée.
+			 */
 			virtual NkFenceHandle CreateFence(bool signaled = false) = 0;
+			/**
+			 * @brief Détruit une barrière.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyFence(NkFenceHandle &handle) = 0;
+			/**
+			 * @brief Attend qu'une barrière soit signalée.
+			 * @param fence     Barrière.
+			 * @param timeoutNs Délai maximal en nanosecondes (UINT64_MAX : sans limite).
+			 * @return Vrai si la barrière est signalée, faux si le délai a expiré.
+			 */
 			virtual bool WaitFence(NkFenceHandle fence, uint64 timeoutNs = UINT64_MAX) = 0;
+			/**
+			 * @brief Dit, sans attendre, si une barrière est signalée.
+			 * @param fence Barrière.
+			 * @return Vrai si elle l'est.
+			 */
 			virtual bool IsFenceSignaled(NkFenceHandle fence) = 0;
+			/**
+			 * @brief Remet une barrière à l'état non signalé.
+			 * @param fence Barrière.
+			 */
 			virtual void ResetFence(NkFenceHandle fence) = 0;
 
 			// Attendre que TOUT le GPU soit idle (flush complet — utiliser avec parcimonie)
+			/** @brief Attend que le GPU ait fini tout le travail soumis ; coûteux, à réserver aux fermetures et rechargements. */
 			virtual void WaitIdle() = 0;
 
 			// =========================================================================
 			// Frame management (triple buffering, frame index, etc.)
 			// =========================================================================
+			/**
+			 * @brief Commence une image : attend que son emplacement dans l'anneau soit libre et acquiert l'image de la
+			 *        chaîne d'échange.
+			 * @param frame Reçoit l'indice, le numéro et la barrière de l'image.
+			 * @return Faux si l'image ne peut pas être rendue (fenêtre réduite, chaîne à recréer) : ne rien dessiner.
+			 */
 			virtual bool BeginFrame(NkFrameContext &frame) = 0;
+			/**
+			 * @brief Termine l'image ouverte par BeginFrame et passe à l'emplacement suivant.
+			 * @param frame Contexte rendu par BeginFrame.
+			 */
 			virtual void EndFrame(NkFrameContext &frame) = 0;
+			/**
+			 * @brief Donne l'indice de l'image courante dans l'anneau des images en vol.
+			 * @return Un indice entre 0 et GetMaxFramesInFlight() - 1.
+			 */
 			virtual uint32 GetFrameIndex() const = 0;
+			/**
+			 * @brief Donne le nombre d'images que le CPU peut préparer d'avance.
+			 * @return La taille de l'anneau.
+			 */
 			virtual uint32 GetMaxFramesInFlight() const = 0;
+			/**
+			 * @brief Donne le numéro global de l'image courante.
+			 * @return Un compteur qui ne fait que croître.
+			 */
 			virtual uint64 GetFrameNumber() const = 0;
 
 			// =========================================================================
 			// Resize (fenêtre redimensionnée)
 			// =========================================================================
+			/**
+			 * @brief Adapte la chaîne d'échange à une nouvelle taille de fenêtre.
+			 * @param width  Nouvelle largeur en pixels.
+			 * @param height Nouvelle hauteur en pixels.
+			 */
 			virtual void OnResize(uint32 width, uint32 height) = 0;
 
 			// Mobile (Android/HarmonyOS) : l'OS peut DETRUIRE et RECREER la fenetre
@@ -442,6 +795,14 @@ namespace nkentseu {
 			// chaque NkWindowShownEvent ; le device re-attache sa surface si la
 			// fenetre native a change (no-op sinon, et no-op sur desktop ou la
 			// surface ne change jamais).
+			/**
+			 * @brief Rattache la surface de présentation à la fenêtre native courante, que le système mobile a pu
+			 *        détruire et recréer.
+			 * @param surf Description de la surface courante (window.GetSurfaceDesc()).
+			 * @return Vrai si la surface est utilisable ; vrai par défaut (sans effet sur ordinateur).
+			 * @note À rappeler à chaque NkWindowShownEvent sur Android et HarmonyOS : sinon le rendu « réussit » mais
+			 *       n'atteint plus l'écran.
+			 */
 			virtual bool RecreateSurface(const NkSurfaceDesc &surf) {
 				(void)surf;
 				return true;
@@ -450,16 +811,34 @@ namespace nkentseu {
 			// =========================================================================
 			// Queries GPU (timing, stats pipeline)
 			// =========================================================================
+			/**
+			 * @brief Pose un horodatage GPU de début (sans effet par défaut).
+			 * @param index Numéro de la requête.
+			 */
 			virtual void BeginTimestampQuery(uint32 index) {
 			}
 
+			/**
+			 * @brief Pose un horodatage GPU de fin (sans effet par défaut).
+			 * @param index Numéro de la requête.
+			 */
 			virtual void EndTimestampQuery(uint32 index) {
 			}
 
+			/**
+			 * @brief Relit des horodatages GPU.
+			 * @param outNs Reçoit les temps en nanosecondes.
+			 * @param count Nombre de temps à lire.
+			 * @return Vrai si les résultats sont lus ; faux par défaut.
+			 */
 			virtual bool GetTimestampResults(uint64 *outNs, uint32 count) {
 				return false;
 			}
 
+			/**
+			 * @brief Donne la durée d'un tic d'horodatage GPU.
+			 * @return Nanosecondes par tic ; 1 par défaut.
+			 */
 			virtual float32 GetTimestampPeriodNs() {
 				return 1.f;
 			}
@@ -470,20 +849,39 @@ namespace nkentseu {
 			// Par defaut : NON PRIS EN CHARGE -- poignee nulle, taille et adresse 0 (DX11, DX12 avant DXR, OpenGL, Metal,
 			// logiciel, et Vulkan sans NkVulkanDesc.rayTracing). La construction est SYNCHRONE (le dispositif attend la
 			// fin) ; une TLAS reference ses BLAS par adresse : detruire une BLAS avant la TLAS qui l'emploie est une faute.
+			/**
+			 * @brief Construit une BLAS (triangles) et attend la fin de la construction.
+			 * @return Sa poignée ; nulle par défaut (dorsal sans lancer de rayons matériel).
+			 */
 			virtual NkAccelStructHandle CreateBottomLevelAS(const NkBlasDesc & /*desc*/) {
 				return NkAccelStructHandle::Null();
 			}
+			/**
+			 * @brief Construit une TLAS à partir d'instances de BLAS, et attend la fin de la construction.
+			 * @return Sa poignée ; nulle par défaut.
+			 * @note La TLAS désigne ses BLAS par adresse : détruire une BLAS avant la TLAS qui l'emploie est une faute.
+			 */
 			virtual NkAccelStructHandle CreateTopLevelAS(const NkTlasDesc & /*desc*/) {
 				return NkAccelStructHandle::Null();
 			}
+			/**
+			 * @brief Détruit une structure d'accélération.
+			 * @param handle Poignée ; remise à zéro.
+			 */
 			virtual void DestroyAccelStruct(NkAccelStructHandle &handle) {
 				handle = NkAccelStructHandle::Null();
 			}
-			/// la taille de la structure en memoire de la carte (octets)
+			/**
+			 * @brief Donne la taille d'une structure d'accélération dans la mémoire de la carte.
+			 * @return Taille en octets ; 0 par défaut.
+			 */
 			virtual uint64 GetAccelStructSize(NkAccelStructHandle /*handle*/) const {
 				return 0;
 			}
-			/// l'adresse de la structure sur la carte (ce qu'une instance de TLAS reference)
+			/**
+			 * @brief Donne l'adresse d'une structure sur la carte (ce qu'une instance de TLAS désigne).
+			 * @return L'adresse GPU ; 0 par défaut.
+			 */
 			virtual uint64 GetAccelStructDeviceAddress(NkAccelStructHandle /*handle*/) const {
 				return 0;
 			}
@@ -491,13 +889,29 @@ namespace nkentseu {
 			// =========================================================================
 			// Accès natif (pour interop, extensions, débogage)
 			// =========================================================================
+			/**
+			 * @brief Donne l'objet natif du périphérique (VkDevice, ID3D12Device*...), pour l'interopérabilité.
+			 * @return Un pointeur opaque, à convertir selon GetApi().
+			 */
 			virtual void *GetNativeDevice() const = 0; // VkDevice, ID3D12Device*, etc.
+			/**
+			 * @brief Donne la file de commandes native (VkQueue, ID3D12CommandQueue*...).
+			 * @return Un pointeur opaque, ou nullptr si l'API n'en a pas.
+			 */
 			virtual void *GetNativeCommandQueue() const = 0;
 
+			/**
+			 * @brief Donne la carte physique native (VkPhysicalDevice, adaptateur DXGI...).
+			 * @return Un pointeur opaque ; nullptr par défaut.
+			 */
 			virtual void *GetNativePhysicalDevice() const {
 				return nullptr;
 			}
 
+			/**
+			 * @brief Détruit un sémaphore GPU créé par CreateGpuSemaphore.
+			 * @param h Poignée ; remise à zéro (seul effet par défaut).
+			 */
 			virtual void DestroyGpuSemaphore(NkSemaphoreHandle &h) {
 				h.id = 0;
 			}
@@ -505,6 +919,7 @@ namespace nkentseu {
 			// =========================================================================
 			// Statistiques et débogage
 			// =========================================================================
+			/** @brief Statistiques d'une image : appels de dessin et de calcul, primitives, changements d'état, temps. */
 			struct FrameStats {
 					uint32 drawCalls = 0, dispatchCalls = 0;
 					uint32 triangles = 0, vertices = 0;
@@ -514,11 +929,16 @@ namespace nkentseu {
 					float32 cpuSubmitTimeMs = 0.f;
 			};
 
+			/**
+			 * @brief Donne les statistiques de la dernière image.
+			 * @return Une référence ; par défaut, une structure statique à zéro.
+			 */
 			virtual const FrameStats &GetLastFrameStats() const {
 				static FrameStats s;
 				return s;
 			}
 
+			/** @brief Remet les statistiques à zéro (sans effet par défaut). */
 			virtual void ResetFrameStats() {
 			}
 
@@ -528,6 +948,7 @@ namespace nkentseu {
 			// la PREMIERE erreur est gardee, nommee, et journalisee au niveau erreur (une fois). Un appareil perdu le
 			// reste : l'application le lit ici au lieu de deviner.
 			// =========================================================================
+			/** @brief Première erreur grave rendue par le périphérique (appareil perdu, mémoire épuisée, soumission refusée). */
 			enum class NkErreurPeripherique : uint32 {
 				NK_AUCUNE = 0,			   ///< tout va bien
 				NK_PERIPHERIQUE_PERDU = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
@@ -535,17 +956,27 @@ namespace nkentseu {
 				NK_SOUMISSION_REFUSEE = 3  ///< tout autre echec d'une soumission
 			};
 
-			/// @brief La premiere erreur du peripherique (NK_AUCUNE tant que tout va bien).
+			/**
+			 * @brief Donne la première erreur du périphérique ; un appareil perdu le reste.
+			 * @return NK_AUCUNE tant que tout va bien, sinon la première erreur notée.
+			 */
 			NkErreurPeripherique GetErreurPeripherique() const {
 				return mErreurPeripherique;
 			}
 
-			/// @brief Le texte de la premiere erreur : son nom, l'appel qui l'a rendue et le code du dorsal (vide sinon).
+			/**
+			 * @brief Donne le texte de la première erreur : son nom, l'appel du dorsal qui l'a rendue et son code.
+			 * @return Une chaîne de la forme « <nom> (<appel>, code 0x<hex>) », vide s'il n'y a pas d'erreur.
+			 */
 			const char *GetErreurPeripheriqueTexte() const {
 				return mErreurPeripheriqueTexte;
 			}
 
-			/// @brief Le nom court d'une erreur du peripherique (« aucune », « peripherique perdu »...).
+			/**
+			 * @brief Donne le nom court d'une erreur du périphérique.
+			 * @param e Erreur.
+			 * @return « aucune », « peripherique perdu », « memoire epuisee » ou « soumission refusee ».
+			 */
 			static const char *NomErreurPeripherique(NkErreurPeripherique e) {
 				switch (e) {
 					case NkErreurPeripherique::NK_AUCUNE:
@@ -560,8 +991,13 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Garde la PREMIERE erreur (les suivantes ne l'ecrasent pas) et rend vrai si c'est elle.
-			/// @param e l'erreur ; @param ou l'appel du dorsal (« vkQueueSubmit »...) ; @param code son code brut.
+			/**
+			 * @brief Garde la PREMIÈRE erreur (les suivantes ne l'écrasent pas) et compose son texte.
+			 * @param e    Erreur.
+			 * @param ou   Appel du dorsal qui l'a rendue (« vkQueueSubmit »...).
+			 * @param code Code brut du dorsal.
+			 * @return Vrai si cette erreur est la première, donc gardée.
+			 */
 			bool NoterErreurPeripherique(NkErreurPeripherique e, const char *ou, int64 code) {
 				if (e == NkErreurPeripherique::NK_AUCUNE || mErreurPeripherique != NkErreurPeripherique::NK_AUCUNE)
 					return false;
@@ -593,12 +1029,27 @@ namespace nkentseu {
 		public:
 
 			// Nommage des ressources pour les outils de débogage
+			/**
+			 * @brief Nomme un tampon pour les outils de débogage (RenderDoc, PIX) ; sans effet par défaut.
+			 * @param buf  Tampon.
+			 * @param name Nom affiché.
+			 */
 			virtual void SetDebugName(NkBufferHandle buf, const char *name) {
 			}
 
+			/**
+			 * @brief Nomme une texture pour les outils de débogage ; sans effet par défaut.
+			 * @param tex  Texture.
+			 * @param name Nom affiché.
+			 */
 			virtual void SetDebugName(NkTextureHandle tex, const char *name) {
 			}
 
+			/**
+			 * @brief Nomme un pipeline pour les outils de débogage ; sans effet par défaut.
+			 * @param pipe Pipeline.
+			 * @param name Nom affiché.
+			 */
 			virtual void SetDebugName(NkPipelineHandle pipe, const char *name) {
 			}
 
@@ -608,12 +1059,23 @@ namespace nkentseu {
 			// Créer un swapchain lié à ce device et à la surface fournie.
 			// Le device ne possède pas de swapchain interne — l'application en crée
 			// autant qu'elle veut (ex: multi-fenêtre).
+			/**
+			 * @brief Crée une chaîne d'échange liée à ce périphérique et à une surface ; on peut en créer plusieurs
+			 *        (une par fenêtre).
+			 * @param init Initialisation qui porte la surface de la fenêtre.
+			 * @param desc Description de la chaîne.
+			 * @return La chaîne, possédée par l'appelant jusqu'à DestroySwapchain ; nullptr par défaut.
+			 */
 			virtual NkISwapchain *CreateSwapchain(const NkDeviceInitInfo &init, const NkSwapchainDesc &desc) {
 				(void)init;
 				(void)desc;
 				return nullptr;
 			}
 
+			/**
+			 * @brief Détruit une chaîne d'échange.
+			 * @param sc Pointeur vers la chaîne ; remis à nullptr.
+			 */
 			virtual void DestroySwapchain(NkISwapchain *&sc) {
 				sc = nullptr;
 			}
@@ -624,10 +1086,18 @@ namespace nkentseu {
 #ifdef CreateGpuSemaphore
 #undef CreateGpuSemaphore
 #endif
+			/**
+			 * @brief Crée un sémaphore qui synchronise deux soumissions GPU sans repasser par le CPU.
+			 * @return Sa poignée ; nulle par défaut.
+			 */
 			virtual NkSemaphoreHandle CreateGpuSemaphore() {
 				return {};
 			}
 
+			/**
+			 * @brief Détruit un sémaphore.
+			 * @param handle Poignée ; remise à zéro (seul effet par défaut).
+			 */
 			virtual void DestroySemaphore(NkSemaphoreHandle &handle) {
 				handle.id = 0;
 			}
@@ -637,12 +1107,22 @@ namespace nkentseu {
 			// =========================================================================
 			// Indique si le device expose une queue compute dédiée (séparée de la queue graphics).
 			// Sur Vulkan/DX12 modernes, oui. Sur OpenGL/DX11, non (tout passe par la queue unique).
+			/**
+			 * @brief Dit si le périphérique a une file de calcul distincte de la file graphique.
+			 * @return Vrai sur les Vulkan et DirectX 12 qui en ont une ; faux par défaut (OpenGL, DirectX 11).
+			 */
 			virtual bool HasDedicatedComputeQueue() const {
 				return false;
 			}
 
 			// Submit complet avec contrôle du type de queue et des semaphores.
 			// Par défaut, délègue à Submit() pour la compatibilité des backends simples.
+			/**
+			 * @brief Soumet sur une file donnée, avec sémaphores attendus et signalés.
+			 * @param queue File visée.
+			 * @param info  Tampons, sémaphores et barrière.
+			 * @note Par défaut, la file et les sémaphores sont ignorés : l'appel revient à Submit sur la file principale.
+			 */
 			virtual void SubmitOnQueue(NkQueueType queue, const NkSubmitInfo &info) {
 				// Implémentation par défaut : ignore les semaphores, soumet sur la queue principale
 				Submit(info.commandBuffers, info.commandBufferCount, info.fence);
@@ -650,6 +1130,14 @@ namespace nkentseu {
 
 			// Submit en attendant un semaphore et en en signalant un autre
 			// (helper courant pour le rendu : attendre imageAvailable, signaler renderFinished)
+			/**
+			 * @brief Raccourci : soumet un tampon sur la file graphique en attendant un sémaphore et en signalant un autre.
+			 * @param cmd       Tampon de commandes.
+			 * @param waitSem   Sémaphore attendu (invalide : aucun).
+			 * @param waitStage Étape qui attend ce sémaphore.
+			 * @param signalSem Sémaphore signalé à la fin (invalide : aucun).
+			 * @param fence     Barrière signalée à la fin.
+			 */
 			void SubmitGraphics(NkICommandBuffer *cmd, NkSemaphoreHandle waitSem, NkPipelineStage waitStage,
 								NkSemaphoreHandle signalSem, NkFenceHandle fence) {
 				NkSubmitInfo info{};
@@ -670,16 +1158,31 @@ namespace nkentseu {
 			// Crée un heap de descripteurs massif pour le bindless rendering.
 			// Le bindless permet d'indexer les textures/buffers directement dans le
 			// shader sans binding explicite — élimine les state changes.
+			/**
+			 * @brief Crée un grand tas de descripteurs que les nuanceurs indexent directement (rendu sans liaison).
+			 * @param desc Capacités du tas.
+			 * @return Sa poignée ; nulle par défaut (non pris en charge).
+			 */
 			virtual NkBindlessHeapHandle CreateBindlessHeap(const NkBindlessHeapDesc &desc) {
 				(void)desc;
 				return {}; // non supporté par défaut
 			}
 
+			/**
+			 * @brief Détruit un tas sans liaison.
+			 * @param handle Poignée du tas (non modifiée par défaut).
+			 */
 			virtual void DestroyBindlessHeap(NkBindlessHeapHandle &handle) {
 				(void)handle;
 			}
 
 			// Écrire une texture dans le heap bindless à l'index donné
+			/**
+			 * @brief Place une texture dans le tas sans liaison (sans effet par défaut).
+			 * @param heap  Tas.
+			 * @param index Case du tas, que le nuanceur utilisera.
+			 * @param tex   Texture.
+			 */
 			virtual void WriteBindlessTexture(NkBindlessHeapHandle heap, uint32 index, NkTextureHandle tex) {
 				(void)heap;
 				(void)index;
@@ -687,6 +1190,12 @@ namespace nkentseu {
 			}
 
 			// Écrire un buffer dans le heap bindless
+			/**
+			 * @brief Place un tampon dans le tas sans liaison (sans effet par défaut).
+			 * @param heap  Tas.
+			 * @param index Case du tas.
+			 * @param buf   Tampon.
+			 */
 			virtual void WriteBindlessBuffer(NkBindlessHeapHandle heap, uint32 index, NkBufferHandle buf) {
 				(void)heap;
 				(void)index;
@@ -694,6 +1203,12 @@ namespace nkentseu {
 			}
 
 			// Lier le heap bindless (une seule fois par frame, remplace tous les DescriptorSets)
+			/**
+			 * @brief Lie le tas sans liaison pour un tampon de commandes ; une fois par image, à la place des jeux
+			 *        de descripteurs (sans effet par défaut).
+			 * @param cmd  Tampon de commandes.
+			 * @param heap Tas.
+			 */
 			virtual void BindBindlessHeap(NkICommandBuffer *cmd, NkBindlessHeapHandle heap) {
 				(void)cmd;
 				(void)heap;
@@ -704,6 +1219,13 @@ namespace nkentseu {
 			// d'un autre agent dans le meme Build/) appelle alors un pointeur nul -- mesure : SIGSEGV en #0 0x0.
 			// Un chrono PAR INDEX (profil du SPH par passe) : rend le plus ancien resultat disponible de ce
 			// chrono et le consomme ; faux s'il n'y en a pas (ne bloque jamais).
+			/**
+			 * @brief Rend et consomme le plus ancien résultat disponible d'un chrono GPU, sans jamais bloquer.
+			 * @param index Numéro du chrono.
+			 * @param t0    Reçoit l'horodatage de début.
+			 * @param t1    Reçoit l'horodatage de fin.
+			 * @return Vrai si un résultat était disponible ; faux par défaut.
+			 */
 			virtual bool GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) {
 				(void)index;
 				(void)t0;

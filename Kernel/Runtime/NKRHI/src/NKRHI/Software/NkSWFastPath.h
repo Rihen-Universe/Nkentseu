@@ -10,6 +10,16 @@
 //   5. Texture resolve : chercher dans le descriptor set EN PRIORITÉ
 //      la shadow texture (depth) est ignorée pour le color pass
 // =============================================================================
+/**
+ * @file NkSWFastPath.h
+ * @brief Le chemin rapide des tracés du dorsal logiciel : il résout les ressources d'un tracé (pipeline, jeu de
+ *        descripteurs, tampons, framebuffer), fait tourner le nuanceur de sommets, puis pixellise par tuiles sur
+ *        le groupe de fils (cœur NkSWRasterCore).
+ * @note Tout est `static` dans l'en-tête : chaque unité qui l'inclut a sa copie ; seul NkSoftwareCommandBuffer.cpp
+ *       l'appelle. Inclut <cstring>, <cstdlib>, <cmath> et <immintrin.h> (SSE2 et AVX2 si le compilateur les
+ *       annonce).
+ * @ingroup RHIModule
+ */
 
 #include "NkSoftwareDevice.h"
 #include "Raster/NkSWRasterCore.h"	  // v4 : cœur barycentrique perspective-correct + clipping
@@ -34,6 +44,11 @@ namespace nkentseu {
 		// =============================================================================
 		// Pool vertex HEAP
 		// =============================================================================
+		/**
+		 * @brief La réserve de sommets transformés d'un fil, sur le tas (un tableau sur la pile débordait).
+		 * @note Une réserve par fil (tl_vertPool) ; la mémoire vient de l'allocateur par défaut et se rend à la
+		 *       destruction.
+		 */
 		struct NkSWVertexPool {
 				static constexpr uint32 kMaxVerts = 65536;
 				NkVertexSoftware *verts = nullptr;
@@ -43,6 +58,12 @@ namespace nkentseu {
 					nkentseu::memory::NkGetDefaultAllocator().DeleteArray(verts);
 				}
 
+				/**
+				 * @brief Rend un tableau d'au moins n sommets (au plus kMaxVerts), réalloué à kMaxVerts la première
+				 *        fois.
+				 * @param n Le nombre de sommets voulu ; ramené en silence à kMaxVerts (65 536) s'il le dépasse.
+				 * @return Le tableau de la réserve ; son contenu précédent n'est pas gardé.
+				 */
 				NkVertexSoftware *Alloc(uint32 n) {
 					if (n > kMaxVerts)
 						n = kMaxVerts;
@@ -76,6 +97,16 @@ namespace nkentseu {
         }
 #endif // [mort v4] FillSpanFast
 
+		/**
+		 * @brief Remplit une image RGBA8 (ordre natif de NkSWPixel) d'une seule couleur, par paquets SIMD.
+		 * @param pixels Les pixels, w * h * 4 octets.
+		 * @param w La largeur en pixels.
+		 * @param h La hauteur en pixels.
+		 * @param r Le rouge, de 0 à 255.
+		 * @param g Le vert, de 0 à 255.
+		 * @param b Le bleu, de 0 à 255.
+		 * @param a L'alpha, de 0 à 255.
+		 */
 		static void FastClearColor(uint8 *pixels, uint32 w, uint32 h, uint8 r, uint8 g, uint8 b, uint8 a) {
 			const uint32 px = sw_detail::PackNative(r, g, b, a);
 			usize total = (usize)w * h;
@@ -108,6 +139,12 @@ namespace nkentseu {
 #endif
 		}
 
+		/**
+		 * @brief Remet une profondeur à 1.0 (le plus loin) sur toute l'image.
+		 * @param buf La profondeur, w * h flottants.
+		 * @param w La largeur en pixels.
+		 * @param h La hauteur en pixels.
+		 */
 		static void FastClearDepth(float32 *buf, uint32 w, uint32 h) {
 			const uint32 one = 0x3F800000u;
 			uint32 *p = (uint32 *)buf;
@@ -296,6 +333,9 @@ namespace nkentseu {
 #define NK_SW_TEXTURE_BATCH_DEFINED
 		static constexpr uint32 kMaxTextures = 8;
 
+		/**
+		 * @brief Les textures liées d'un tracé (8 au plus), dans l'ordre des liaisons du jeu de descripteurs.
+		 */
 		struct NkSWTextureBatch {
 				const NkSWTexture *tex[kMaxTextures] = {};
 				uint32 count = 0;
@@ -468,6 +508,12 @@ namespace nkentseu {
 	   // =============================================================================
 	   // Ressources résolues
 	   // =============================================================================
+		/**
+		 * @brief Tout ce qu'un tracé lit, résolu une fois : cibles couleur et profondeur, nuanceur, constantes,
+		 *        textures, états du pipeline, tampon de sommets et vue.
+		 * @note Les pointeurs empruntent la mémoire du périphérique : valables jusqu'à la prochaine création ou
+		 *       destruction de ressource. valid vaut faux si le tracé ne peut pas se faire.
+		 */
 		struct NkSWResolvedResources {
 				uint8 *colorBuf = nullptr;
 				float32 *depthBuf = nullptr;
@@ -496,6 +542,16 @@ namespace nkentseu {
 				bool vpFlipY = true;
 		};
 
+		/**
+		 * @brief Résout les ressources d'un tracé.
+		 * @param dev Le périphérique logiciel.
+		 * @param pipelineId Le pipeline lié.
+		 * @param descSetId Le jeu de descripteurs lié (constantes et textures).
+		 * @param vbId Le tampon de sommets ; peut manquer pour un tracé plein écran qui fabrique ses sommets.
+		 * @param vbOffset Le décalage en octets dans le tampon de sommets.
+		 * @param fbId Le framebuffer ; 0 ou inconnu : celui de la chaîne d'échange.
+		 * @return Les ressources ; valid est faux sans tampon de sommets requis ou sans framebuffer.
+		 */
 		static NkSWResolvedResources ResolveResources(NkSoftwareDevice *dev, uint64 pipelineId, uint64 descSetId,
 													  uint64 vbId, uint64 vbOffset, uint64 fbId) {
 			NkSWResolvedResources r;
@@ -606,6 +662,17 @@ namespace nkentseu {
 		// =============================================================================
 		// Rasteriser une liste de triangles (batch)
 		// =============================================================================
+		/**
+		 * @brief Pixellise une liste de sommets transformés selon la topologie du pipeline, par tuiles sur le
+		 *        groupe de fils.
+		 * @param verts Les sommets, déjà passés par le nuanceur de sommets.
+		 * @param count Le nombre de sommets.
+		 * @param r Les ressources résolues du tracé.
+		 * @param cx0 Le bord gauche du rectangle de découpe, en pixels (inclus).
+		 * @param cy0 Le bord haut, en pixels (inclus).
+		 * @param cx1 Le bord droit, en pixels (exclu).
+		 * @param cy1 Le bord bas, en pixels (exclu).
+		 */
 		static void RasterizeList(NkVertexSoftware *verts, uint32 count, const NkSWResolvedResources &r, int32 cx0,
 								  int32 cy0, int32 cx1, int32 cy1) {
 			// État de rendu (perspective-correct core v4)
@@ -762,6 +829,24 @@ namespace nkentseu {
 		// =============================================================================
 		// ExecuteDrawFast
 		// =============================================================================
+		/**
+		 * @brief Exécute un tracé non indexé : résolution, nuanceur de sommets, pixellisation de chaque instance.
+		 * @param dev Le périphérique logiciel.
+		 * @param pipelineId Le pipeline lié.
+		 * @param descSetId Le jeu de descripteurs lié.
+		 * @param vbId Le tampon de sommets.
+		 * @param vbOffset Le décalage en octets dans le tampon de sommets.
+		 * @param fbId Le framebuffer cible.
+		 * @param firstVertex Le premier sommet.
+		 * @param vertexCount Le nombre de sommets ; borné par la taille du tampon ; moins de 3 : rien n'est tracé.
+		 * @param instanceCount Le nombre d'instances.
+		 * @param cx0 Le bord gauche de découpe, en pixels (inclus).
+		 * @param cy0 Le bord haut, en pixels (inclus).
+		 * @param cx1 Le bord droit, en pixels (exclu).
+		 * @param cy1 Le bord bas, en pixels (exclu).
+		 * @note Défaut connu : le nombre n'est pas borné à NkSWVertexPool::kMaxVerts alors que la réserve n'en
+		 *       tient pas plus ; au-delà de 65 536 sommets, l'écriture déborde.
+		 */
 		static void ExecuteDrawFast(NkSoftwareDevice *dev, uint64 pipelineId, uint64 descSetId, uint64 vbId,
 									uint64 vbOffset, uint64 fbId, uint32 firstVertex, uint32 vertexCount,
 									uint32 instanceCount, int32 cx0, int32 cy0, int32 cx1, int32 cy1) {
@@ -837,6 +922,26 @@ namespace nkentseu {
 		// =============================================================================
 		// ExecuteDrawIndexedFast
 		// =============================================================================
+		/**
+		 * @brief Exécute un tracé indexé.
+		 * @param dev Le périphérique logiciel.
+		 * @param pipelineId Le pipeline lié.
+		 * @param descSetId Le jeu de descripteurs lié.
+		 * @param vbId Le tampon de sommets.
+		 * @param vbOffset Le décalage en octets dans le tampon de sommets.
+		 * @param ibId Le tampon d'indices ; absent, vide ou décalage hors tampon : rien n'est tracé.
+		 * @param ibOffset Le décalage en octets dans le tampon d'indices.
+		 * @param indexUint32 Vrai pour des indices sur 32 bits, faux sur 16 bits.
+		 * @param fbId Le framebuffer cible.
+		 * @param firstIndex Le premier indice.
+		 * @param indexCount Le nombre d'indices.
+		 * @param vertexOffset Ajouté à chaque indice.
+		 * @param instanceCount Le nombre d'instances.
+		 * @param cx0 Le bord gauche de découpe, en pixels (inclus).
+		 * @param cy0 Le bord haut, en pixels (inclus).
+		 * @param cx1 Le bord droit, en pixels (exclu).
+		 * @param cy1 Le bord bas, en pixels (exclu).
+		 */
 		static void ExecuteDrawIndexedFast(NkSoftwareDevice *dev, uint64 pipelineId, uint64 descSetId, uint64 vbId,
 										   uint64 vbOffset, uint64 ibId, uint64 ibOffset, bool indexUint32, uint64 fbId,
 										   uint32 firstIndex, uint32 indexCount, int32 vertexOffset,
@@ -920,6 +1025,23 @@ namespace nkentseu {
 		// ExecuteDrawIndirectFast — version indirecte de Draw
 		// Lit les arguments depuis un buffer et appelle ExecuteDrawFast
 		// =============================================================================
+		/**
+		 * @brief Exécute un tracé non indexé dont les arguments (nombre de sommets, d'instances, premier sommet,
+		 *        première instance : 4 uint32) se lisent dans un tampon.
+		 * @param dev Le périphérique logiciel.
+		 * @param pipelineId Le pipeline lié.
+		 * @param descSetId Le jeu de descripteurs lié.
+		 * @param vbId Le tampon de sommets.
+		 * @param vbOffset Le décalage en octets dans le tampon de sommets.
+		 * @param indirectBufId Le tampon des arguments.
+		 * @param indirectOffset Le décalage en octets des arguments.
+		 * @param fbId Le framebuffer cible.
+		 * @param drawStride La taille d'un jeu d'arguments en octets (16 en général).
+		 * @param scissorRect Le rectangle de découpe.
+		 * @param scissorEnabled Si la découpe est active.
+		 * @note Défaut connu : scissorEnabled est ignoré, et le rectangle (x, y, largeur, hauteur) part comme des
+		 *       coins (x0, y0, x1, y1) ; juste seulement quand x = y = 0. Un nombre d'instances nul vaut 1.
+		 */
 		static void ExecuteDrawIndirectFast(NkSoftwareDevice *dev, uint64 pipelineId, uint64 descSetId, uint64 vbId,
 											uint64 vbOffset, uint64 indirectBufId, uint64 indirectOffset, uint64 fbId,
 											uint32 drawStride, // généralement 16 (4 * uint32)
@@ -956,6 +1078,25 @@ namespace nkentseu {
 		// ExecuteDrawIndexedIndirectFast — version indirecte de DrawIndexed
 		// Lit les arguments depuis un buffer et appelle ExecuteDrawIndexedFast
 		// =============================================================================
+		/**
+		 * @brief Exécute un tracé indexé dont les arguments (nombre d'indices, d'instances, premier indice,
+		 *        décalage de sommet, première instance : 5 mots de 32 bits) se lisent dans un tampon.
+		 * @param dev Le périphérique logiciel.
+		 * @param pipelineId Le pipeline lié.
+		 * @param descSetId Le jeu de descripteurs lié.
+		 * @param vbId Le tampon de sommets.
+		 * @param vbOffset Le décalage en octets dans le tampon de sommets.
+		 * @param ibId Le tampon d'indices.
+		 * @param ibOffset Le décalage en octets dans le tampon d'indices.
+		 * @param indexUint32 Vrai pour des indices sur 32 bits, faux sur 16 bits.
+		 * @param indirectBufId Le tampon des arguments.
+		 * @param indirectOffset Le décalage en octets des arguments.
+		 * @param fbId Le framebuffer cible.
+		 * @param drawStride La taille d'un jeu d'arguments en octets (20 en général).
+		 * @param scissorRect Le rectangle de découpe.
+		 * @param scissorEnabled Si la découpe est active.
+		 * @note Même défaut connu que ExecuteDrawIndirectFast sur la découpe.
+		 */
 		static void ExecuteDrawIndexedIndirectFast(NkSoftwareDevice *dev, uint64 pipelineId, uint64 descSetId,
 												   uint64 vbId, uint64 vbOffset, uint64 ibId, uint64 ibOffset,
 												   bool indexUint32, uint64 indirectBufId, uint64 indirectOffset,

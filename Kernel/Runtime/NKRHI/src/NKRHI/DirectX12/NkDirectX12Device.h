@@ -4,6 +4,14 @@
 // D3D12 avec descriptor heaps, command allocators par frame,
 // resource barriers explicites et pipeline state objects.
 // =============================================================================
+/**
+ * @file NkDirectX12Device.h
+ * @brief Le dorsal DirectX 12 de NkIDevice : tas de descripteurs, anneau visible des nuanceurs, barrières explicites.
+ * @note Compilé seulement avec NK_RHI_DX12_ENABLED (Windows). On ne crée pas ce périphérique à la main :
+ *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX12, init). Les méthodes publiques hors de NkIDevice servent à
+ *       NkDirectX12CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
@@ -35,6 +43,11 @@ namespace nkentseu {
 	// =============================================================================
 	// Descriptor Heap Manager (CPU + GPU ranges)
 	// =============================================================================
+	/**
+	 * @brief Un tas de descripteurs D3D12 alloué en pile : on avance `allocated`, on ne rend rien un à un.
+	 * @note Sert aux tas STAGING (CPU) et aux anneaux visibles des nuanceurs. Pas de verrou propre : le
+	 *       périphérique le protège.
+	 */
 	struct NkDX12DescHeap {
 			ComPtr<ID3D12DescriptorHeap> heap;
 			D3D12_CPU_DESCRIPTOR_HANDLE cpuBase{};
@@ -45,6 +58,11 @@ namespace nkentseu {
 
 			bool overflowed = false; ///< passé à true dès qu'AllocCPU dépasse capacity.
 
+			/**
+			 * @brief Prend l'emplacement suivant du tas.
+			 * @return Le descripteur CPU de l'emplacement. Tas plein : le DERNIER emplacement (partagé, donc rendu
+			 *         faux) et `overflowed` passe à vrai, pour éviter un retrait du périphérique.
+			 */
 			D3D12_CPU_DESCRIPTOR_HANDLE AllocCPU() {
 				// Garde-fou anti-OOB : un handle hors-limites passé à Create*View provoque
 				// un "Removing Device" silencieux. Si le heap est plein, on clamp sur le
@@ -60,18 +78,33 @@ namespace nkentseu {
 				return h;
 			}
 
+			/**
+			 * @brief Le descripteur GPU de l'emplacement `idx`.
+			 * @param idx Indice dans le tas ; aucune borne vérifiée.
+			 * @return gpuBase + idx * incrementSize (n'a de sens que pour un tas visible des nuanceurs).
+			 */
 			D3D12_GPU_DESCRIPTOR_HANDLE GPUFrom(UINT idx) const {
 				D3D12_GPU_DESCRIPTOR_HANDLE h = gpuBase;
 				h.ptr += (UINT64)idx * incrementSize;
 				return h;
 			}
 
+			/**
+			 * @brief Le descripteur CPU de l'emplacement `idx`.
+			 * @param idx Indice dans le tas ; aucune borne vérifiée.
+			 * @return cpuBase + idx * incrementSize.
+			 */
 			D3D12_CPU_DESCRIPTOR_HANDLE CPUFrom(UINT idx) const {
 				D3D12_CPU_DESCRIPTOR_HANDLE h = cpuBase;
 				h.ptr += (SIZE_T)idx * incrementSize;
 				return h;
 			}
 
+			/**
+			 * @brief L'indice d'un descripteur CPU de ce tas (l'inverse de CPUFrom).
+			 * @param h Un descripteur pris dans ce tas.
+			 * @return (h - cpuBase) / incrementSize ; incrementSize doit être non nul (tas créé).
+			 */
 			UINT IndexOf(D3D12_CPU_DESCRIPTOR_HANDLE h) const {
 				return (UINT)((h.ptr - cpuBase.ptr) / incrementSize);
 			}
@@ -132,6 +165,11 @@ namespace nkentseu {
 	// =============================================================================
 	// Internal resource structs
 	// =============================================================================
+	/**
+	 * @brief Un tampon D3D12 tenu par le périphérique (derrière un NkBufferHandle).
+	 * @note `mapped` reste projeté pour les tampons UPLOAD et READBACK. `state` est l'état suivi des barrières.
+	 *       Les indices de vues valent UINT_MAX tant que la vue n'existe pas.
+	 */
 	struct NkDX12Buffer {
 			ComPtr<ID3D12Resource> resource;
 			D3D12_GPU_VIRTUAL_ADDRESS gpuAddr = 0;
@@ -143,6 +181,12 @@ namespace nkentseu {
 			UINT uavIdx = UINT_MAX;
 	};
 
+	/**
+	 * @brief Une texture D3D12 tenue par le périphérique : ressource, vues RTV/DSV/SRV/UAV, état suivi.
+	 * @note Les indices de vues valent UINT_MAX tant que la vue n'existe pas. `isSwapchain` marque les images de
+	 *       la chaîne de présentation : DestroyTexture les relâche tout de suite, sans le délai des autres textures
+	 *       (DXGI l'exige avant un redimensionnement).
+	 */
 	struct NkDX12Texture {
 			ComPtr<ID3D12Resource> resource;
 			NkTextureDesc desc;
@@ -155,23 +199,35 @@ namespace nkentseu {
 			DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM;
 	};
 
+	/** @brief Un échantillonneur D3D12 : son indice dans le tas STAGING des échantillonneurs (UINT_MAX : aucun). */
 	struct NkDX12Sampler {
 			UINT heapIdx = UINT_MAX;
 	};
 
+	/** @brief Le code compilé d'un étage de nuanceur (DXBC ou DXIL) ; vide si l'étage est absent. */
 	struct NkDX12ShaderStage {
 			NkVector<uint8> bytecode; // DXBC ou DXIL
 
+			/**
+			 * @brief La vue D3D12 du code de l'étage, pour remplir une description de PSO.
+			 * @return Pointeur et taille de `bytecode` (non copiés : valables tant que l'étage vit).
+			 */
 			D3D12_SHADER_BYTECODE bc() const {
 				return {bytecode.Data(), static_cast<SIZE_T>(bytecode.Size())};
 			}
 	};
 
+	/** @brief Un nuanceur D3D12 : un étage par type (sommets, pixels, calcul, géométrie, coque, domaine). */
 	struct NkDX12Shader {
 			NkDX12ShaderStage vs, ps, cs, gs, hs, ds;
 			ComPtr<ID3DBlob> vsBlob; // pour InputLayout
 	};
 
+	/**
+	 * @brief Un pipeline D3D12 : PSO de base, signature racine, et variantes de PSO par formats de passe.
+	 * @note En D3D12 les formats RTV/DSV sont figés dans le PSO : un même pipeline dessiné dans une passe d'autres
+	 *       formats reçoit une variante, construite au premier usage (ResolvePipelineForRenderPass).
+	 */
 	struct NkDX12Pipeline {
 			ComPtr<ID3D12PipelineState> pso;
 			ComPtr<ID3D12RootSignature> rootSig;
@@ -195,6 +251,7 @@ namespace nkentseu {
 			// la variante était reconstruite CHAQUE frame et l'ancienne relâchée en
 			// plein enregistrement → 921 + DEVICE REMOVED en mode NK_CAPTURE.
 			// Bug conteneur à isoler côté NKContainers (map imbriquée move + ComPtr).
+			/** @brief Une variante du PSO : la signature des formats de passe et le PSO construit pour eux. */
 			struct NkPsoVariant {
 					uint64 sig = 0;
 					ComPtr<ID3D12PipelineState> pso;
@@ -202,10 +259,16 @@ namespace nkentseu {
 			NkVector<NkPsoVariant> variants;
 	};
 
+	/** @brief Une passe de rendu D3D12 : D3D12 n'a pas d'objet passe, seule la description est gardée. */
 	struct NkDX12RenderPass {
 			NkRenderPassDesc desc;
 	};
 
+	/**
+	 * @brief Un framebuffer D3D12 : les indices RTV/DSV de ses cibles et les textures qu'elles désignent.
+	 * @note `renderPassHandle` est une passe synthétisée depuis les formats des cibles (GetFramebufferRenderPass),
+	 *       pour que les PSO créés contre ce framebuffer aient les bons formats.
+	 */
 	struct NkDX12Framebuffer {
 			UINT rtvIdxs[8] = {};
 			uint64 colorTexIds[8] = {};
@@ -220,11 +283,18 @@ namespace nkentseu {
 			NkRenderPassHandle renderPassHandle{};
 	};
 
+	/** @brief Une disposition de jeu de descripteurs D3D12 : seule la description est gardée. */
 	struct NkDX12DescSetLayout {
 			NkDescriptorSetLayoutDesc desc;
 	};
 
+	/**
+	 * @brief Un jeu de descripteurs D3D12 : la liste de ce qu'il lie, par identifiant de ressource.
+	 * @note Rien n'est écrit dans un tas à la création : au dessin, les descripteurs sont copiés du STAGING vers
+	 *       l'anneau visible des nuanceurs (CopyCbvSrvUavToRing).
+	 */
 	struct NkDX12DescSet {
+			/** @brief Une liaison du jeu : le registre, le type, et l'identifiant du tampon, de la texture ou de l'échantillonneur. */
 			struct Binding {
 					uint32 slot = 0;
 					NkDescriptorType type{};
@@ -240,12 +310,18 @@ namespace nkentseu {
 	// =============================================================================
 	// Frame data (triple buffering avec command allocators séparés)
 	// =============================================================================
+	/** @brief Ce qui appartient à une image en vol : son allocateur de commandes, sa barrière et la valeur attendue. */
 	struct NkDX12FrameData {
 			ComPtr<ID3D12CommandAllocator> allocator;
 			ComPtr<ID3D12Fence> fence;
 			UINT64 fenceValue = 0;
 			HANDLE fenceEvent = nullptr;
 
+			/**
+			 * @brief Attend que le GPU ait fini cette image, puis remet l'allocateur à zéro.
+			 * @param queue Inutilisé (la barrière suffit).
+			 * @note Bloque le fil appelant sans délai maximal (INFINITE).
+			 */
 			void WaitAndReset(ID3D12CommandQueue *queue) {
 				if (fence->GetCompletedValue() < fenceValue) {
 					fence->SetEventOnCompletion(fenceValue, fenceEvent);
@@ -254,6 +330,11 @@ namespace nkentseu {
 				allocator->Reset();
 			}
 
+			/**
+			 * @brief Demande à la file de lever la barrière de l'image à `val` une fois ses commandes finies.
+			 * @param queue La file qui signale.
+			 * @param val La valeur attendue ensuite par WaitAndReset.
+			 */
 			void Signal(ID3D12CommandQueue *queue, UINT64 val) {
 				fenceValue = val;
 				queue->Signal(fence.Get(), val);
@@ -263,6 +344,13 @@ namespace nkentseu {
 	// =============================================================================
 	// NkDirectX12Device
 	// =============================================================================
+	/**
+	 * @brief Le périphérique DirectX 12 : l'implantation de NkIDevice sur D3D12 et DXGI.
+	 * @note Fil : les créations et destructions prennent le verrou du périphérique ; l'enregistrement des commandes
+	 *       passe par NkDirectX12CommandBuffer. Les descripteurs vivent dans des tas STAGING (CPU) et sont copiés à
+	 *       chaque dessin dans un anneau visible des nuanceurs, une région par image en vol. Créé par
+	 *       NkDeviceFactory ; MAX_FRAMES images en vol.
+	 */
 	class NkDirectX12Device final : public NkIDevice {
 		public:
 			NkDirectX12Device() = default;
@@ -387,9 +475,23 @@ namespace nkentseu {
 			float32 GetTimestampPeriodNs() override {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (GetTimestampFrequency)
 			}
-			/// NkDirectX12CommandBuffer::WriteTimestamp : vrai si la requete est ecrite (sa tranche rendue dans *tranche)
+			/**
+			 * @brief Écrit l'horodatage `idx` (chrono idx >> 1, début si pair, fin si impair) ; appelé par
+			 *        NkDirectX12CommandBuffer::WriteTimestamp.
+			 * @param cl La liste de commandes qui enregistre.
+			 * @param idx L'indice de requête (2k ou 2k + 1).
+			 * @param tranche Reçoit la tranche (l'image en vol) où la requête est écrite.
+			 * @return Vrai si la requête est écrite ; faux si le chrono est hors bornes ou refusé par la carte, si
+			 *         cette demande vient de créer le tas de requêtes (la mesure commence aux images suivantes), si
+			 *         la tranche n'est pas encore armée, ou pour un début en double et une fin sans début.
+			 */
 			bool Dx12ChronoEcrire(ID3D12GraphicsCommandList *cl, uint32 idx, uint32 *tranche);
-			/// NkDirectX12CommandBuffer::End : resout les requetes ecrites par ce tampon (masque de 128 bits, 2 mots)
+			/**
+			 * @brief Résout les requêtes écrites par un tampon de commandes ; appelé par NkDirectX12CommandBuffer::End.
+			 * @param cl La liste de commandes, avant sa fermeture.
+			 * @param tranche La tranche rendue par Dx12ChronoEcrire.
+			 * @param masque Les requêtes écrites (128 bits, deux mots de 64).
+			 */
 			void Dx12ChronoResoudre(ID3D12GraphicsCommandList *cl, uint32 tranche, const uint64 masque[2]);
 
 			void OnResize(uint32 w, uint32 h) override;
@@ -403,54 +505,154 @@ namespace nkentseu {
 			}
 
 			// ── Accès interne pour NkDirectX12CommandBuffer ──────────────────────────────
+			/** @brief Le périphérique D3D12 natif (non possédé par l'appelant). @return ID3D12Device, nul avant Initialize. */
 			ID3D12Device *Dev() const {
 				return mDevice.Get();
 			}
 
+			/** @brief La file graphique native (non possédée). @return ID3D12CommandQueue, nulle avant Initialize. */
 			ID3D12CommandQueue *Queue() const {
 				return mGraphicsQueue.Get();
 			}
 
+			/** @brief L'allocateur de commandes de l'image en vol courante. @return L'allocateur de mFrameData[mFrameIndex]. */
 			ID3D12CommandAllocator *FrameAlloc() const {
 				return mFrameData[mFrameIndex].allocator.Get();
 			}
 
+			/**
+			 * @brief La ressource D3D12 d'un tampon.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return La ressource (non possédée), nullptr si l'identifiant est inconnu.
+			 */
 			ID3D12Resource *GetDX12Buffer(uint64 id) const;
+			/**
+			 * @brief La ressource D3D12 d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return La ressource (non possédée), nullptr si l'identifiant est inconnu.
+			 */
 			ID3D12Resource *GetDX12Texture(uint64 id) const;
+			/**
+			 * @brief Le format DXGI d'une texture.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return Son format ; DXGI_FORMAT_R8G8B8A8_UNORM si l'identifiant est inconnu.
+			 */
 			DXGI_FORMAT GetTextureDXGIFormat(uint64 id) const;
+			/**
+			 * @brief L'adresse GPU virtuelle d'un tampon.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return L'adresse, 0 si l'identifiant est inconnu.
+			 */
 			D3D12_GPU_VIRTUAL_ADDRESS GetBufferGPUAddr(uint64 id) const;
+			/**
+			 * @brief L'indice de la vue CBV d'un tampon dans le tas STAGING.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return L'indice, UINT_MAX si le tampon ou sa vue n'existe pas.
+			 */
 			UINT GetBufferCbvIndex(uint64 id) const;
+			/**
+			 * @brief L'indice de la vue SRV d'un tampon dans le tas STAGING.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return L'indice, UINT_MAX si le tampon ou sa vue n'existe pas.
+			 */
 			UINT GetBufferSrvIndex(uint64 id) const;
+			/**
+			 * @brief L'indice de la vue UAV d'un tampon dans le tas STAGING.
+			 * @param id L'identifiant du NkBufferHandle.
+			 * @return L'indice, UINT_MAX si le tampon ou sa vue n'existe pas.
+			 */
 			UINT GetBufferUavIndex(uint64 id) const;
+			/**
+			 * @brief L'indice de la vue SRV d'une texture dans le tas STAGING.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return L'indice, UINT_MAX si la texture ou sa vue n'existe pas.
+			 */
 			UINT GetTextureSrvIndex(uint64 id) const;
+			/**
+			 * @brief L'indice de la vue UAV d'une texture dans le tas STAGING.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return L'indice, UINT_MAX si la texture ou sa vue n'existe pas.
+			 */
 			UINT GetTextureUavIndex(uint64 id) const;
+			/**
+			 * @brief L'indice d'un échantillonneur dans le tas STAGING des échantillonneurs.
+			 * @param id L'identifiant du NkSamplerHandle.
+			 * @return L'indice, UINT_MAX si l'identifiant est inconnu.
+			 */
 			UINT GetSamplerHeapIndex(uint64 id) const;
+			/**
+			 * @brief Dit si une texture est une image de la chaîne de présentation.
+			 * @param id L'identifiant du NkTextureHandle.
+			 * @return Vrai pour une image de la chaîne ; faux sinon, et si l'identifiant est inconnu.
+			 */
 			bool IsSwapchainTexture(uint64 id) const;
 
 			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) : l'indice d'un objet vivant, sinon
 			// (objet detruit encore lie) le descripteur NUL, compte et journalise. Avant : UINT_MAX, non copie, et le bloc
 			// de l'anneau gardait le descripteur PERIME d'une ressource liberee.
+			/**
+			 * @brief L'indice SRV d'une texture à copier dans l'anneau, même si elle a été détruite entre-temps.
+			 * @param id L'identifiant de la texture liée.
+			 * @return L'indice de la vue si la texture vit ; sinon l'indice du descripteur NUL, et la liaison
+			 *         orpheline est comptée et journalisée (NkLiaisonsOrphelines.h).
+			 */
 			UINT SrvTextureLiee(uint64 id);
+			/**
+			 * @brief L'indice UAV d'une texture liée, ou le descripteur NUL si elle est détruite (voir SrvTextureLiee).
+			 * @param id L'identifiant de la texture liée.
+			 * @return L'indice de la vue, ou celui du descripteur nul (liaison orpheline comptée et journalisée).
+			 */
 			UINT UavTextureLiee(uint64 id);
+			/**
+			 * @brief L'indice CBV d'un tampon lié, ou le CBV par défaut s'il est détruit (voir SrvTextureLiee).
+			 * @param id L'identifiant du tampon lié.
+			 * @return L'indice de la vue, ou celui du remplaçant (liaison orpheline comptée et journalisée).
+			 */
 			UINT CbvBufferLie(uint64 id);
+			/**
+			 * @brief L'indice SRV d'un tampon lié, ou le descripteur NUL s'il est détruit (voir SrvTextureLiee).
+			 * @param id L'identifiant du tampon lié.
+			 * @return L'indice de la vue, ou celui du descripteur nul (liaison orpheline comptée et journalisée).
+			 */
 			UINT SrvBufferLie(uint64 id);
+			/**
+			 * @brief L'indice UAV d'un tampon lié, ou le descripteur NUL s'il est détruit (voir SrvTextureLiee).
+			 * @param id L'identifiant du tampon lié.
+			 * @return L'indice de la vue, ou celui du descripteur nul (liaison orpheline comptée et journalisée).
+			 */
 			UINT UavBufferLie(uint64 id);
-			/// @brief (trr23) Faux si une cible du framebuffer est detruite (la passe est alors refusee).
+			/**
+			 * @brief (trr23) Dit si un framebuffer peut servir à une passe.
+			 * @param fbId L'identifiant du framebuffer.
+			 * @return Faux si le framebuffer est inconnu ou si une de ses cibles couleur est détruite (la passe est
+			 *         alors refusée) ; toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
+			 */
 			bool FramebufferUtilisable(uint64 fbId);
+			/** @brief Le nombre de liaisons orphelines vues depuis la création. @return Le compteur, jamais remis à zéro. */
 			uint64 LiaisonsOrphelines() const {
 				return mLiaisonsOrphelines;
 			}
-			/// @brief (trr23) Les objets vivants (textures, tampons, echantillonneurs, pipelines, jeux, framebuffers).
+			/**
+			 * @brief (trr23) Le nombre d'objets vivants, pour les bancs de fuite.
+			 * @return Textures + tampons + échantillonneurs + pipelines + jeux + framebuffers.
+			 */
 			uint64 ObjetsVivants() const {
 				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
 					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
 			}
-			/// @brief (trr23) Le retour lu, jamais ignore : un HRESULT d'echec ou un retrait devient l'erreur nommee.
+			/**
+			 * @brief (trr23) Le retour lu, jamais ignoré : un HRESULT d'échec ou un retrait devient l'erreur nommée de
+			 *        NkIDevice (la première est gardée et journalisée).
+			 * @param ou Le nom de l'appel vérifié (texte journalisé).
+			 * @param hr Le retour de l'appel ; DXGI_STATUS_OCCLUDED et DXGI_ERROR_WAS_STILL_DRAWING ne sont pas des erreurs.
+			 */
 			void VerifierRetrait(const char *ou, HRESULT hr);
-			/// @brief (trr23) Le banc des erreurs : le MEME chemin que Submit et Present, sans rien soumettre.
-			/// @brief (02/12/2026, trr25) Un emplacement de la reserve CPU (non visible des nuanceurs) garde pour
-			/// ClearBuffer : ClearUnorderedAccessViewUint y lit la vue a l'enregistrement. Reserve au premier appel ; la
-			/// reserve pleine (un emplacement deja pris serait ecrase) : ptr 0, ClearBuffer refuse.
+			/**
+			 * @brief (02/12/2026, trr25) Un emplacement de la réserve CPU (non visible des nuanceurs) gardé pour
+			 *        ClearBuffer : ClearUnorderedAccessViewUint y lit la vue à l'enregistrement.
+			 * @return Le descripteur CPU, réservé au premier appel ; réserve pleine (un emplacement déjà pris serait
+			 *         écrasé) : ptr 0, et ClearBuffer refuse.
+			 */
 			D3D12_CPU_DESCRIPTOR_HANDLE EmplacementEffacementCPU() {
 				if (mEffacementIdx == UINT_MAX) {
 					if (mCbvSrvUavHeap.allocated >= mCbvSrvUavHeap.capacity) {
@@ -461,12 +663,33 @@ namespace nkentseu {
 				}
 				return mCbvSrvUavHeap.CPUFrom(mEffacementIdx);
 			}
+			/**
+			 * @brief (trr23) Le banc des erreurs : le MÊME chemin que Submit et Present, sans rien soumettre.
+			 * @param ou Le nom de l'appel simulé.
+			 * @param hr Le retour simulé, passé à VerifierRetrait.
+			 */
 			void BancSimulerRetour(const char *ou, HRESULT hr) {
 				VerifierRetrait(ou, hr);
 			}
 
+			/**
+			 * @brief L'état interne d'un pipeline.
+			 * @param id L'identifiant du NkPipelineHandle.
+			 * @return Un pointeur dans la table du périphérique (invalidé par une création ou une destruction), nullptr
+			 *         si l'identifiant est inconnu.
+			 */
 			const NkDX12Pipeline *GetPipeline(uint64 id) const;
+			/**
+			 * @brief L'état interne d'un jeu de descripteurs.
+			 * @param id L'identifiant du NkDescSetHandle.
+			 * @return Un pointeur dans la table du périphérique, nullptr si l'identifiant est inconnu.
+			 */
 			const NkDX12DescSet *GetDescSet(uint64 id) const;
+			/**
+			 * @brief L'état interne d'un framebuffer.
+			 * @param id L'identifiant du NkFramebufferHandle.
+			 * @return Un pointeur dans la table du périphérique, nullptr si l'identifiant est inconnu.
+			 */
 			const NkDX12Framebuffer *GetFBO(uint64 id) const;
 
 			// ── Fix #613 : résolution PSO ↔ render pass actif (par formats RTV/DSV) ──────
@@ -476,28 +699,43 @@ namespace nkentseu {
 			// correspond déjà, sinon en construisant/cachant une variante. Ne touche PAS la
 			// root sig / topology / strides (identiques pour toutes les variantes).
 			// Retourne nullptr si le pipeline est invalide ou compute.
+			/**
+			 * @brief Le PSO d'un pipeline qui convient aux formats RTV/DSV d'une passe ; appelé par
+			 *        NkDirectX12CommandBuffer::BindGraphicsPipeline.
+			 * @param pipelineId L'identifiant du pipeline graphique.
+			 * @param rp La passe courante (celle du framebuffer lié).
+			 * @return Le PSO de base s'il convient, sinon une variante construite puis gardée ; nullptr si le
+			 *         pipeline est inconnu ou de calcul.
+			 * @note La signature racine, la topologie et les pas de sommets ne changent pas d'une variante à l'autre.
+			 */
 			ID3D12PipelineState *ResolvePipelineForRenderPass(uint64 pipelineId, NkRenderPassHandle rp);
 
+			/** @brief Le tas des vues de cibles de rendu (RTV). @return Une référence vers le tas du périphérique. */
 			NkDX12DescHeap &RtvHeap() {
 				return mRtvHeap;
 			}
 
+			/** @brief Le tas des vues de profondeur (DSV). @return Une référence vers le tas du périphérique. */
 			NkDX12DescHeap &DsvHeap() {
 				return mDsvHeap;
 			}
 
+			/** @brief Le tas STAGING (CPU) des vues CBV/SRV/UAV, source des copies. @return Une référence vers ce tas. */
 			NkDX12DescHeap &CbvSrvUavHeap() {
 				return mCbvSrvUavHeap;
 			} // STAGING (CPU) — source des copies
 
+			/** @brief Le tas STAGING (CPU) des échantillonneurs. @return Une référence vers ce tas. */
 			NkDX12DescHeap &SamplerHeap() {
 				return mSamplerHeap;
 			} // STAGING (CPU)
 
+			/** @brief L'anneau CBV/SRV/UAV visible des nuanceurs, destination des copies. @return Une référence vers l'anneau. */
 			NkDX12DescHeap &CbvSrvUavRing() {
 				return mCbvSrvUavRing;
 			} // shader-visible — destination/draw
 
+			/** @brief L'anneau des échantillonneurs visible des nuanceurs. @return Une référence vers l'anneau. */
 			NkDX12DescHeap &SamplerRing() {
 				return mSamplerRing;
 			} // shader-visible
@@ -505,34 +743,128 @@ namespace nkentseu {
 			// Ring de descripteurs shader-visible (1 région par frame, reset à BeginFrame).
 			// AllocCbvSrvUavRing/AllocSamplerRing : réservent un bloc CONTIGU dans la région
 			// courante et renvoient l'index de base (UINT_MAX si plus de place).
+			/**
+			 * @brief Remet les têtes des deux anneaux à zéro au début d'une image.
+			 * @param frameIdx Inutilisé : la présentation étant sérialisée, tout l'anneau est repris à chaque image.
+			 */
 			void ResetDescriptorRingForFrame(uint32 frameIdx);
+			/**
+			 * @brief Réserve un bloc CONTIGU de `count` descripteurs dans l'anneau CBV/SRV/UAV.
+			 * @param count Le nombre de descripteurs (NkDX12RootLayout::BLOCK_CBV_SRV_UAV par dessin).
+			 * @return L'indice de base du bloc, UINT_MAX si l'anneau n'a plus la place.
+			 */
 			UINT AllocCbvSrvUavRing(UINT count);
+			/**
+			 * @brief Réserve un bloc CONTIGU de `count` descripteurs dans l'anneau des échantillonneurs.
+			 * @param count Le nombre de descripteurs (NkDX12RootLayout::BLOCK_SAMPLER par dessin).
+			 * @return L'indice de base du bloc, UINT_MAX si l'anneau n'a plus la place.
+			 */
 			UINT AllocSamplerRing(UINT count);
 			// Copie 1 descripteur du STAGING (CPU) vers le RING shader-visible (no-op si idx invalide).
+			/**
+			 * @brief Copie un descripteur CBV/SRV/UAV du tas STAGING vers l'anneau.
+			 * @param destRingIdx L'emplacement d'arrivée dans l'anneau.
+			 * @param srcStagingIdx L'emplacement de départ dans le tas STAGING.
+			 * @note Ne fait rien si l'un des deux indices vaut UINT_MAX ou si l'anneau n'existe pas ; aucune autre
+			 *       borne n'est vérifiée.
+			 */
 			void CopyCbvSrvUavToRing(UINT destRingIdx, UINT srcStagingIdx);
+			/**
+			 * @brief Copie un descripteur d'échantillonneur du tas STAGING vers l'anneau.
+			 * @param destRingIdx L'emplacement d'arrivée dans l'anneau.
+			 * @param srcStagingIdx L'emplacement de départ dans le tas STAGING.
+			 * @note Ne fait rien si l'un des deux indices vaut UINT_MAX ou si l'anneau n'existe pas ; aucune autre
+			 *       borne n'est vérifiée.
+			 */
 			void CopySamplerToRing(UINT destRingIdx, UINT srcStagingIdx);
+			/**
+			 * @brief Remplit un bloc de dessin avec des descripteurs valides par défaut, avant les vraies liaisons.
+			 * @param csuBase La base du bloc CBV/SRV/UAV : CBV par défaut, SRV et UAV nuls (UINT_MAX : sauté).
+			 * @param sampBase La base du bloc des échantillonneurs : l'échantillonneur par défaut (UINT_MAX : sauté).
+			 */
 			void FillRingBlockDefaults(UINT csuBase, UINT sampBase); // remplit un bloc avec les défauts valides
 
+			/**
+			 * @brief Le descripteur CPU d'une vue RTV.
+			 * @param idx L'indice dans le tas RTV ; aucune borne vérifiée.
+			 * @return cpuBase + idx * incrementSize du tas RTV.
+			 */
 			D3D12_CPU_DESCRIPTOR_HANDLE GetRTV(UINT idx) const;
+			/**
+			 * @brief Le descripteur CPU d'une vue DSV.
+			 * @param idx L'indice dans le tas DSV ; aucune borne vérifiée.
+			 * @return cpuBase + idx * incrementSize du tas DSV.
+			 */
 			D3D12_CPU_DESCRIPTOR_HANDLE GetDSV(UINT idx) const;
+			/**
+			 * @brief Enregistre une barrière de transition sur toute la ressource.
+			 * @param cmd La liste de commandes.
+			 * @param res La ressource.
+			 * @param from L'état actuel.
+			 * @param to L'état voulu ; rien n'est enregistré si from == to.
+			 * @note N'actualise aucun état suivi : pour une texture du périphérique, préférer TransitionTextureState.
+			 */
 			void TransitionResource(ID3D12GraphicsCommandList *cmd, ID3D12Resource *res, D3D12_RESOURCE_STATES from,
 									D3D12_RESOURCE_STATES to);
+			/**
+			 * @brief Fait passer une texture du périphérique dans l'état `to`, depuis son état suivi, et le note.
+			 * @param cmd La liste de commandes (nulle : rien n'est fait).
+			 * @param textureId L'identifiant de la texture (inconnu : rien n'est fait).
+			 * @param to L'état voulu.
+			 */
 			void TransitionTextureState(ID3D12GraphicsCommandList *cmd, uint64 textureId, D3D12_RESOURCE_STATES to);
 
 			// Execute one-shot (pour uploads)
+			/**
+			 * @brief Enregistre des commandes ponctuelles (envois de données) et attend leur fin.
+			 * @param fn Reçoit une liste de commandes ouverte et y enregistre.
+			 * @note Crée un allocateur et une liste, ferme, exécute sur la file graphique, puis bloque le fil appelant
+			 *       jusqu'à la fin sur une barrière neuve.
+			 */
 			void ExecuteOneShot(NkFunction<void(ID3D12GraphicsCommandList *)> fn);
 
 			// DIAGNOSTIC (gate env NK_DX12_READBACK) : copie le pixel central du backbuffer
 			// courant dans un staging READBACK et logue sa valeur BGRA. No-op si la variable
 			// d'environnement NK_DX12_READBACK n'est pas définie. Appelé juste avant Present.
+			/**
+			 * @brief Diagnostic : journalise la valeur BGRA du pixel central de l'image de présentation courante.
+			 * @note Ne fait rien si la variable d'environnement NK_DX12_READBACK est absente ou vaut 0 (lue une fois).
+			 *       Au niveau 2, une seule fois à l'image 3, lit aussi le centre de toutes les cibles hors écran et
+			 *       les grilles HDR et de profondeur. Appelé juste avant Present.
+			 */
 			void ReadbackBackbufferCenterDiag();
 			// DIAGNOSTIC (NK_DX12_READBACK>=2) : grille 16x16 sur le HDR RT plein écran.
+			/**
+			 * @brief Diagnostic : journalise une grille 16 x 16 de la cible HDR plein écran (RGBA16F) ; appelé par
+			 *        ReadbackBackbufferCenterDiag au niveau 2.
+			 * @param res La cible lue (nulle : rien n'est fait).
+			 * @param prev Son état avant la lecture.
+			 * @param tw Sa largeur en pixels.
+			 * @param th Sa hauteur en pixels.
+			 */
 			void ReadbackHDRGridDiag(ID3D12Resource *res, D3D12_RESOURCE_STATES prev, uint32 tw, uint32 th);
 			// DIAGNOSTIC (NK_DX12_READBACK>=2) : grille de profondeur sur l'atlas d'ombre.
+			/**
+			 * @brief Diagnostic : journalise une grille de profondeurs (R32_FLOAT) de l'atlas d'ombre ; appelé par
+			 *        ReadbackBackbufferCenterDiag au niveau 2.
+			 * @param res La texture de profondeur lue (nulle : rien n'est fait).
+			 * @param prev Son état avant la lecture.
+			 * @param tw Sa largeur en pixels.
+			 * @param th Sa hauteur en pixels.
+			 * @param tid Son identifiant de texture (pour le journal).
+			 */
 			void ReadbackDepthGridDiag(ID3D12Resource *res, D3D12_RESOURCE_STATES prev, uint32 tw, uint32 th,
 									   uint64 tid);
 			// DIAGNOSTIC : lit n floats depuis la donnée mappée d'un buffer UPLOAD (UBO). false si
 			// buffer introuvable / non mappé. Utilisé pour vérifier que la matrice caméra est non-nulle.
+			/**
+			 * @brief Diagnostic : copie `n` flottants depuis la mémoire projetée d'un tampon UPLOAD.
+			 * @param bufId L'identifiant du tampon.
+			 * @param out Reçoit les `n` flottants.
+			 * @param n Le nombre de flottants.
+			 * @param floatOffset Le décalage de départ, en flottants.
+			 * @return Faux si le tampon est inconnu, non projeté, ou si la lecture dépasse sa taille.
+			 */
 			bool PeekBufferFloats(uint64 bufId, float *out, uint32 n, uint32 floatOffset = 0) const;
 
 		private:

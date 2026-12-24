@@ -5,6 +5,12 @@
 // Command buffer OpenGL : enregistre les commandes en mémoire CPU,
 // les rejoue sur le thread GL via Execute().
 // =============================================================================
+/**
+ * @file NkOpenglCommandBuffer.h
+ * @brief Le tampon de commandes OpenGL : un journal de commandes en mémoire, rejoué sur le fil du contexte GL.
+ * @note Créé par NkOpenGLDevice::CreateCommandBuffer. Défaut connu : l'en-tête inclut <cstring>.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"
@@ -20,6 +26,12 @@ namespace nkentseu {
 
 	class NkOpenGLDevice;
 
+	/**
+	 * @brief Un NkICommandBuffer OpenGL : chaque appel range une fonction dans le journal ; rien ne touche GL
+	 *        avant Execute.
+	 * @note L'enregistrement peut se faire sur n'importe quel fil ; Execute doit tourner sur le fil du contexte GL.
+	 *       Une faute se manifeste donc au rejeu, pas à l'appel.
+	 */
 	class NkOpenGLCommandBuffer final : public NkICommandBuffer {
 		public:
 			explicit NkOpenGLCommandBuffer(NkOpenGLDevice *dev, NkCommandBufferType type) : mDev(dev), mType(type) {
@@ -52,6 +64,10 @@ namespace nkentseu {
 			}
 
 			// ── Exécution (appelé par NkOpenGLDevice::Submit) ───────────────────────────
+			/**
+			 * @brief Rejoue le journal sur le contexte GL courant ; appelé par NkOpenGLDevice::Submit.
+			 * @param dev Le périphérique propriétaire.
+			 */
 			void Execute(NkOpenGLDevice *dev);
 
 			// =========================================================================

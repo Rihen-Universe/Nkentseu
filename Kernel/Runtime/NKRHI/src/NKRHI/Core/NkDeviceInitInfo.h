@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkDeviceInitInfo.h
+ * @brief Ce qu'il faut pour créer un périphérique : l'API, la description du contexte, la surface de la fenêtre, la
+ *        taille et les rappels de présentation ; inclut aussi les en-têtes natifs de chaque plateforme.
+ * @ingroup RHIModule
+ */
 
 #include "NKRHI/Core/NkGraphicsApi.h"
 #include "NKRHI/Core/NkContextDesc.h"
@@ -44,8 +50,11 @@ struct IDXGIAdapter1;
 #endif
 #include <windows.h>
 // Pointeurs de fonctions WGL ARB (utilisés quand NK_NO_GLAD2 est défini)
+/** @brief Pointeur vers wglCreateContextAttribsARB (Windows). */
 using PFNWGLCREATECONTEXTATTRIBSARBPROC = HGLRC(WINAPI *)(HDC, HGLRC, const int *);
+/** @brief Pointeur vers wglChoosePixelFormatARB (Windows). */
 using PFNWGLCHOOSEPIXELFORMATARBPROC = BOOL(WINAPI *)(HDC, const int *, const FLOAT *, UINT, int *, UINT *);
+/** @brief Pointeur vers wglSwapIntervalEXT (Windows). */
 using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
@@ -110,10 +119,21 @@ using UIView = struct objc_object;
 
 namespace nkentseu {
 
+	/** @brief Chargeur de fonctions OpenGL : rend l'adresse d'une fonction d'après son nom. */
 	using NkGLGetProcAddressFn = void *(*)(const char *);
+	/** @brief Rappel de présentation : s'il est fourni, il REMPLACE la présentation native (OpenGL et logiciel). */
 	using NkPresentCallback = NkFunction<void()>;
+	/**
+	 * @brief Rappel appelé après le redimensionnement du périphérique (OpenGL et logiciel), avec la nouvelle largeur
+	 *        et la nouvelle hauteur ; sa valeur de retour n'est pas lue.
+	 */
 	using NkResizeCallback = NkFunction<bool(uint32, uint32)>;
 
+	/**
+	 * @brief Paramètres de création d'un périphérique : API, contexte, surface native, taille, état réduit, rappels.
+	 * @note api et width/height l'emportent sur context.api et surface.width/height quand ils sont posés : lire
+	 *       NkDeviceInitApi, NkDeviceInitWidth et NkDeviceInitHeight plutôt que les champs.
+	 */
 	struct NkDeviceInitInfo {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			NkContextDesc context{};
@@ -127,20 +147,41 @@ namespace nkentseu {
 			NkResizeCallback resizeCallback{};
 	};
 
+	/**
+	 * @brief API effective d'une création de périphérique.
+	 * @param init Paramètres de création.
+	 * @return init.api s'il est posé, sinon init.context.api.
+	 */
 	inline NkGraphicsApi NkDeviceInitApi(const NkDeviceInitInfo &init) {
 		if (init.api != NkGraphicsApi::NK_GFX_API_NONE)
 			return init.api;
 		return init.context.api;
 	}
 
+	/**
+	 * @brief Largeur effective d'une création de périphérique.
+	 * @param init Paramètres de création.
+	 * @return init.width s'il est positif, sinon la largeur de la surface.
+	 */
 	inline uint32 NkDeviceInitWidth(const NkDeviceInitInfo &init) {
 		return init.width > 0 ? init.width : init.surface.width;
 	}
 
+	/**
+	 * @brief Hauteur effective d'une création de périphérique.
+	 * @param init Paramètres de création.
+	 * @return init.height s'il est positif, sinon la hauteur de la surface.
+	 */
 	inline uint32 NkDeviceInitHeight(const NkDeviceInitInfo &init) {
 		return init.height > 0 ? init.height : init.surface.height;
 	}
 
+	/**
+	 * @brief Dit si un dorsal doit activer le calcul (compute) ; c'est ce que lisent les dorsaux.
+	 * @param init Paramètres de création.
+	 * @param api API du dorsal.
+	 * @return Vrai si context.compute.enable est faux (non réglé) ; sinon context.IsComputeEnabledForApi(api).
+	 */
 	inline bool NkDeviceInitComputeEnabledForApi(const NkDeviceInitInfo &init, NkGraphicsApi api) {
 		if (!init.context.compute.enable) {
 			// Backward-compatible default: compute remains enabled unless explicitly configured.

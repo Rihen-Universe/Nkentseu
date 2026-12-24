@@ -4,6 +4,13 @@
 // Utilise un ID3D11DeviceContext différé pour l'enregistrement,
 // puis ExecuteCommandList sur le contexte immédiat lors du Submit.
 // =============================================================================
+/**
+ * @file NkDirectX11CommandBuffer.h
+ * @brief Le tampon de commandes DirectX 11 : enregistre dans un contexte différé, rejoue au Submit.
+ * @note Créé par NkDirectX11Device::CreateCommandBuffer. Défaut connu : l'en-tête inclut <vector> et
+ *       <functional>.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #ifdef NK_RHI_DX11_ENABLED
 #include <d3d11_1.h>
@@ -14,6 +21,11 @@ namespace nkentseu {
 
 	class NkDirectX11Device;
 
+	/**
+	 * @brief Un NkICommandBuffer sur un ID3D11DeviceContext différé ; End en tire une liste de commandes.
+	 * @note Un fil par tampon pendant l'enregistrement. Les relectures texture vers tampon sont faites à
+	 *       Execute, après la liste de commandes.
+	 */
 	class NkDirectX11CommandBuffer final : public NkICommandBuffer {
 		public:
 			NkDirectX11CommandBuffer(NkDirectX11Device *dev, NkCommandBufferType type);
@@ -31,6 +43,12 @@ namespace nkentseu {
 				return mType;
 			}
 
+			/**
+			 * @brief Rejoue la liste enregistrée sur le contexte immédiat, puis copie les relectures en attente
+			 *        dans leurs tampons ; appelé par NkDirectX11Device::Submit.
+			 * @param dev Le périphérique propriétaire.
+			 * @note Ne fait rien sans liste (End pas appelé). La taille d'un pixel relu vient du format.
+			 */
 			void Execute(NkDirectX11Device *dev);
 
 			bool BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area) override;

@@ -2,6 +2,12 @@
 // =============================================================================
 // NkSoftwareCommandBuffer.h — Command buffer enregistrement + replay CPU
 // =============================================================================
+/**
+ * @file NkSoftwareCommandBuffer.h
+ * @brief Le tampon de commandes logiciel : un journal de fonctions, rejoué sur le CPU au Submit.
+ * @note Créé par NkSoftwareDevice::CreateCommandBuffer. Défaut connu : l'en-tête inclut <cstring>.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"
@@ -14,6 +20,11 @@ namespace nkentseu {
 
 	// Chaque commande est un NkFunction<void(NkSoftwareDevice*)>
 	// enregistrée à l'appel de Begin()/End() et rejouée dans Execute()
+	/**
+	 * @brief Un NkICommandBuffer logiciel : chaque appel range une NkFunction<void(NkSoftwareDevice*)>, rejouée
+	 *        par Execute.
+	 * @note Toujours valide. Un fil par tampon pendant l'enregistrement.
+	 */
 	class NkSoftwareCommandBuffer final : public NkICommandBuffer {
 		public:
 			NkSoftwareCommandBuffer(NkSoftwareDevice *dev, NkCommandBufferType type);
@@ -45,6 +56,10 @@ namespace nkentseu {
 			}
 
 			// Replay toutes les commandes enregistrées
+			/**
+			 * @brief Rejoue toutes les commandes enregistrées, dans l'ordre ; appelé par NkSoftwareDevice::Submit.
+			 * @param dev Le périphérique qui les exécute.
+			 */
 			void Execute(NkSoftwareDevice *dev);
 
 			bool BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area) override;

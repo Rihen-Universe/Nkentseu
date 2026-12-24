@@ -19,6 +19,13 @@
 // Périmètre : uniquement src/NKRHI/Software/. N'inclut aucune interface partagée
 // autre que celles déjà utilisées par le backend software.
 // =============================================================================
+/**
+ * @file NkSWRasterCore.h
+ * @brief Le cœur de pixellisation du dorsal logiciel : découpe au plan proche, fonctions d'arêtes, interpolation
+ *        corrigée de la perspective, test de profondeur et mélange.
+ * @note Tout est en ligne dans l'en-tête (espace nkentseu::swraster). Défaut connu : il inclut <cmath> et <cstring>.
+ * @ingroup RHIModule
+ */
 
 #include "NKRHI/Software/NkSoftwareDevice.h"
 #include "NKRHI/Software/NkSWPixel.h"
@@ -36,6 +43,11 @@ namespace nkentseu {
 		inline thread_local float tl_fragDepth = 0.f;
 		inline thread_local bool tl_fragDepthSet = false;
 
+		/**
+		 * @brief L'état de rendu tiré du pipeline, copié par valeur dans chaque tâche (aucun partage entre fils).
+		 * @note colorFloat choisit une cible RGBA32F (16 octets par pixel, valeurs linéaires non bornées) ; sinon
+		 *       la cible est en BGRA8.
+		 */
 		struct NkSWRenderState {
 				bool depthTest = true;
 				bool depthWrite = true;
@@ -53,6 +65,7 @@ namespace nkentseu {
 		};
 
 		// Batch de textures (aligné sur swfast::NkSWTextureBatch : tex[]+count)
+		/** @brief Les textures liées à un dessin : jusqu'à 8 pointeurs non possédés, et leur nombre. */
 		struct NkSWTexBatch {
 				const NkSWTexture *tex[8] = {};
 				uint32 count = 0;
@@ -61,6 +74,7 @@ namespace nkentseu {
 		// =============================================================================
 		// Sommet en clip-space portant toutes les varyings (pour le clipping)
 		// =============================================================================
+		/** @brief Un sommet en espace de découpe (avant la division par w) avec toutes ses variables interpolées. */
 		struct ClipVert {
 				math::NkVec4 pos; // clip-space (x,y,z,w) — AVANT division
 				math::NkVec4 color;
@@ -69,6 +83,11 @@ namespace nkentseu {
 				float32 attrs[16] = {};
 				uint32 attrCount = 0;
 
+				/**
+				 * @brief Copie un sommet sorti du nuanceur de sommets.
+				 * @param v Le sommet.
+				 * @return Le sommet de découpe ; au plus 16 attributs gardés.
+				 */
 				static ClipVert From(const NkVertexSoftware &v) {
 					ClipVert c;
 					c.pos = v.position;
@@ -81,6 +100,10 @@ namespace nkentseu {
 					return c;
 				}
 
+				/**
+				 * @brief L'opération inverse de From.
+				 * @return Un NkVertexSoftware avec la position, la couleur, les UV, la normale et les attributs.
+				 */
 				NkVertexSoftware ToVertex() const {
 					NkVertexSoftware v{};
 					v.position = pos;
@@ -95,6 +118,13 @@ namespace nkentseu {
 		};
 
 		// Interpolation linéaire de deux sommets clip-space (utilisé par le clipping)
+		/**
+		 * @brief L'interpolation linéaire de deux sommets de découpe, variable par variable.
+		 * @param a Le sommet à t = 0.
+		 * @param b Le sommet à t = 1.
+		 * @param t La position entre les deux.
+		 * @return Le sommet interpolé ; il garde le plus grand des deux nombres d'attributs.
+		 */
 		static inline ClipVert LerpClip(const ClipVert &a, const ClipVert &b, float32 t) {
 			ClipVert r;
 			r.pos.x = a.pos.x + (b.pos.x - a.pos.x) * t;
@@ -121,10 +151,21 @@ namespace nkentseu {
 		// (near plane pour NDC z ∈ [-1,1], cohérent avec le mapping sz = z/w*0.5+0.5)
 		// Sutherland–Hodgman : entrée = triangle (3), sortie = polygone convexe (≤4).
 		// =============================================================================
+		/**
+		 * @brief La distance signée d'un sommet au plan proche.
+		 * @param v Le sommet.
+		 * @return z + w : positive ou nulle à l'intérieur (z NDC dans [-1, 1]).
+		 */
 		static inline float32 NearDist(const ClipVert &v) {
 			return v.pos.z + v.pos.w;
 		}
 
+		/**
+		 * @brief Découpe un triangle au plan proche (Sutherland-Hodgman), avant la division par w.
+		 * @param in Le triangle.
+		 * @param out Reçoit le polygone convexe résultant.
+		 * @return Le nombre de sommets écrits : 0 (tout dehors), 3 ou 4.
+		 */
 		static uint32 ClipNear(const ClipVert in[3], ClipVert out[4]) {
 			const float32 kEps = 1e-6f;
 			uint32 n = 0;
@@ -152,6 +193,13 @@ namespace nkentseu {
 		// =============================================================================
 		// Comparaison de profondeur selon depthOp
 		// =============================================================================
+		/**
+		 * @brief Le test de profondeur.
+		 * @param op La comparaison du pipeline (valeur inconnue : NK_LESS).
+		 * @param zn La profondeur du fragment, dans [0, 1].
+		 * @param zd La profondeur déjà écrite.
+		 * @return Vrai si le fragment passe.
+		 */
 		static inline bool DepthPass(NkCompareOp op, float32 zn, float32 zd) {
 			switch (op) {
 				case NkCompareOp::NK_NEVER:
@@ -179,6 +227,22 @@ namespace nkentseu {
 		// Blend factors configurables → multiplicateur (r,g,b,a) pour src ou dst
 		// s* = couleur source (0..1), d* = couleur destination (0..1)
 		// =============================================================================
+		/**
+		 * @brief Le facteur de mélange (r, g, b, a) d'un NkBlendFactor.
+		 * @param f Le facteur (valeur non traitée : 1).
+		 * @param sr Rouge de la source, dans [0, 1].
+		 * @param sg Vert de la source.
+		 * @param sb Bleu de la source.
+		 * @param sa Alpha de la source.
+		 * @param dr Rouge de la destination, dans [0, 1].
+		 * @param dg Vert de la destination.
+		 * @param db Bleu de la destination.
+		 * @param da Alpha de la destination.
+		 * @param fr Reçoit le facteur rouge.
+		 * @param fg Reçoit le facteur vert.
+		 * @param fb Reçoit le facteur bleu.
+		 * @param fa Reçoit le facteur alpha.
+		 */
 		static inline void BlendFactor(NkBlendFactor f, float32 sr, float32 sg, float32 sb, float32 sa, float32 dr,
 									   float32 dg, float32 db, float32 da, float32 &fr, float32 &fg, float32 &fb,
 									   float32 &fa) {
@@ -236,11 +300,27 @@ namespace nkentseu {
 			}
 		}
 
+		/**
+		 * @brief Borne un nombre à [0, 1].
+		 * @param v La valeur.
+		 * @return v ramené dans [0, 1].
+		 */
 		static inline float32 Clamp01(float32 v) {
 			return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
 		}
 
 		// Écrit un pixel (src en 0..1) selon l'état de blend
+		/**
+		 * @brief Écrit un fragment dans un pixel 8 bits, selon l'état de mélange.
+		 * @param p Le pixel (4 octets, ordre du tampon couleur).
+		 * @param st L'état de rendu.
+		 * @param sr Rouge du fragment, dans [0, 1].
+		 * @param sg Vert du fragment.
+		 * @param sb Bleu du fragment.
+		 * @param sa Alpha du fragment.
+		 * @note Sans mélange : alpha 1 écrit, alpha 0 n'écrit rien, et un alpha entre les deux fait quand même un
+		 *       « alpha par-dessus » (comportement historique gardé).
+		 */
 		static inline void OutputPixel(uint8 *p, const NkSWRenderState &st, float32 sr, float32 sg, float32 sb,
 									   float32 sa) {
 			if (st.blendEnable) {
@@ -269,6 +349,17 @@ namespace nkentseu {
 
 		// Variante FLOAT (RT HDR RGBA32F, ordre RGBA) : écrit les valeurs linéaires SANS clamp
 		// → conserve le HDR (>1.0) pour le tonemap. Blend en float. fp pointe sur 4 float32.
+		/**
+		 * @brief Écrit un fragment dans un pixel flottant RGBA32F, sans borner (le HDR au-delà de 1 est gardé).
+		 * @param fp Le pixel : 4 float32, ordre RGBA.
+		 * @param st L'état de rendu.
+		 * @param sr Rouge du fragment, linéaire.
+		 * @param sg Vert du fragment.
+		 * @param sb Bleu du fragment.
+		 * @param sa Alpha du fragment.
+		 * @note Sans mélange, même règle que OutputPixel : alpha >= 1 écrit, alpha <= 0 rien, entre les deux
+		 *       « alpha par-dessus ».
+		 */
 		static inline void OutputPixelF(float32 *fp, const NkSWRenderState &st, float32 sr, float32 sg, float32 sb,
 										float32 sa) {
 			if (st.blendEnable) {
@@ -301,6 +392,11 @@ namespace nkentseu {
 		// =============================================================================
 		// Auto-suffisant (varyings embarquées) → stockable dans un buffer de triangles
 		// pré-projetés, sans pointeur vers un ClipVert transitoire (cf. binning tuilé).
+		/**
+		 * @brief Un sommet projeté à l'écran (après la division par w), avec ses variables : il se suffit à lui-même
+		 *        et se range dans un tampon de triangles déjà projetés.
+		 * @note Champs non initialisés : passer par Project.
+		 */
 		struct ScreenVert {
 				float32 sx, sy, sz; // screen x,y ; z ∈ [0,1] (depth buffer)
 				float32 invW;		// 1/w (pour interpolation perspective-correcte)
@@ -312,11 +408,24 @@ namespace nkentseu {
 		};
 
 		// Viewport optionnel (w==0 => plein RT). Sous-rect = slots du shadow atlas.
+		/**
+		 * @brief Une fenêtre d'affichage facultative, en pixels ; w == 0 veut dire toute la cible.
+		 * @note Sert aux sous-rectangles (emplacements de l'atlas d'ombres). flipY : y NDC vers le haut.
+		 */
 		struct NkSWViewport {
 				float32 x = 0, y = 0, w = 0, h = 0;
 				bool flipY = true;
 		};
 
+		/**
+		 * @brief Projette un sommet de découpe à l'écran.
+		 * @param v Le sommet.
+		 * @param W La largeur de la cible, en pixels.
+		 * @param H Sa hauteur.
+		 * @param vp La fenêtre d'affichage ; nulle ou de largeur 0 : toute la cible, y retourné.
+		 * @return Le sommet projeté : x, y en pixels, z dans [0, 1], 1/w pour l'interpolation.
+		 * @note Un w presque nul reçoit 1/w = ±1e6 (signe gardé) pour partir hors champ, au lieu du centre.
+		 */
 		static inline ScreenVert Project(const ClipVert &v, float32 W, float32 H, const NkSWViewport *vp = nullptr) {
 			ScreenVert s;
 			// w≈0 (sommet quasi sur le plan near / à l'infini) : NE PAS mettre invW=0 (cela
@@ -343,6 +452,16 @@ namespace nkentseu {
 			return s;
 		}
 
+		/**
+		 * @brief La fonction d'arête : deux fois l'aire signée du triangle (a, b, c).
+		 * @param ax Abscisse de a.
+		 * @param ay Ordonnée de a.
+		 * @param bx Abscisse de b.
+		 * @param by Ordonnée de b.
+		 * @param cx Abscisse de c.
+		 * @param cy Ordonnée de c.
+		 * @return (b - a) × (c - a) ; son signe dit de quel côté de (a, b) se trouve c.
+		 */
 		static inline float32 Orient2D(float32 ax, float32 ay, float32 bx, float32 by, float32 cx, float32 cy) {
 			return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
 		}
@@ -352,6 +471,19 @@ namespace nkentseu {
 		//   Réf. Scratchapixel : introduction-to-texturing/introduction-to-texturing-texture-filtering
 		//                        mathematics-physics-for-computer-graphics/interpolation/bilinear-filtering
 		// =============================================================================
+		/**
+		 * @brief Lit un texel 8 bits, coordonnées bornées au bord.
+		 * @param d Les texels, ligne par ligne.
+		 * @param texW La largeur de la texture.
+		 * @param texH Sa hauteur.
+		 * @param bpp Octets par texel : 4 (RGBA), 3 (RGB, alpha 1) ou 1 (gris, alpha 1).
+		 * @param x La colonne.
+		 * @param y La ligne.
+		 * @param r Reçoit le rouge, dans [0, 1].
+		 * @param g Reçoit le vert.
+		 * @param b Reçoit le bleu.
+		 * @param a Reçoit l'alpha.
+		 */
 		static inline void ReadTexel(const uint8 *d, int32 texW, int32 texH, uint32 bpp, int32 x, int32 y, float32 &r,
 									 float32 &g, float32 &b, float32 &a) {
 			x = x < 0 ? 0 : (x >= texW ? texW - 1 : x); // clamp-to-edge
@@ -373,12 +505,38 @@ namespace nkentseu {
 			}
 		}
 
+		/**
+		 * @brief Échantillonne au plus proche, bord borné.
+		 * @param d Les texels.
+		 * @param texW La largeur.
+		 * @param texH La hauteur.
+		 * @param bpp Octets par texel (voir ReadTexel).
+		 * @param u La coordonnée horizontale, dans [0, 1].
+		 * @param v La coordonnée verticale, dans [0, 1].
+		 * @param r Reçoit le rouge.
+		 * @param g Reçoit le vert.
+		 * @param b Reçoit le bleu.
+		 * @param a Reçoit l'alpha.
+		 */
 		static inline void SampleNearest(const uint8 *d, int32 texW, int32 texH, uint32 bpp, float32 u, float32 v,
 										 float32 &r, float32 &g, float32 &b, float32 &a) {
 			ReadTexel(d, texW, texH, bpp, (int32)(u * texW), (int32)(v * texH), r, g, b, a);
 		}
 
 		// Bilinéaire, convention centre-texel (u*W-0.5), clamp-to-edge
+		/**
+		 * @brief Échantillonne en bilinéaire (centres des texels à u * W - 0,5), bord borné.
+		 * @param d Les texels.
+		 * @param texW La largeur.
+		 * @param texH La hauteur.
+		 * @param bpp Octets par texel (voir ReadTexel).
+		 * @param u La coordonnée horizontale, dans [0, 1].
+		 * @param v La coordonnée verticale, dans [0, 1].
+		 * @param r Reçoit le rouge.
+		 * @param g Reçoit le vert.
+		 * @param b Reçoit le bleu.
+		 * @param a Reçoit l'alpha.
+		 */
 		static inline void SampleBilinear(const uint8 *d, int32 texW, int32 texH, uint32 bpp, float32 u, float32 v,
 										  float32 &r, float32 &g, float32 &b, float32 &a) {
 			const float32 fx = u * texW - 0.5f, fy = v * texH - 0.5f;
@@ -399,6 +557,28 @@ namespace nkentseu {
 		// =============================================================================
 		// Rasterisation d'UN triangle screen-space (barycentrique, perspective-correct)
 		// =============================================================================
+		/**
+		 * @brief Pixellise un triangle déjà projeté : fonctions d'arêtes, variables corrigées de la perspective,
+		 *        profondeur, nuanceur de fragments, mélange.
+		 * @param A Premier sommet.
+		 * @param B Deuxième sommet.
+		 * @param C Troisième sommet.
+		 * @param colorBuf La cible couleur (nulle : profondeur seule).
+		 * @param depthBuf La profondeur, un float32 par pixel (nulle : pas de test).
+		 * @param W La largeur de la cible, en pixels.
+		 * @param H Sa hauteur.
+		 * @param clipX0 Le rectangle de découpe : colonne de début (incluse).
+		 * @param clipY0 Ligne de début (incluse).
+		 * @param clipX1 Colonne de fin (exclue).
+		 * @param clipY1 Ligne de fin (exclue).
+		 * @param shader Le nuanceur ; sans fragFn, la couleur interpolée (et la texture) est écrite.
+		 * @param uniformData Les constantes passées au nuanceur.
+		 * @param texPtr La texture du chemin sans nuanceur (NkSWTexture, facultative).
+		 * @param texBatch Les textures liées pour le nuanceur.
+		 * @param st L'état de rendu (élimination, profondeur, mélange, format de la cible).
+		 * @note Un triangle d'aire presque nulle est sauté. Sûr depuis plusieurs fils tant que leurs rectangles de
+		 *       découpe ne se recouvrent pas.
+		 */
 		static void RasterScreenTriangle(const ScreenVert &A, const ScreenVert &B, const ScreenVert &C, uint8 *colorBuf,
 										 float32 *depthBuf, uint32 W, uint32 H, int32 clipX0, int32 clipY0,
 										 int32 clipX1, int32 clipY1, const NkSWShader *shader, const void *uniformData,
@@ -596,11 +776,23 @@ namespace nkentseu {
 		// =============================================================================
 		// Triangle prêt à rasteriser (déjà clippé + projeté). Auto-suffisant → stockable
 		// dans un buffer pour le binning tuilé (setup fait une seule fois par frame).
+		/** @brief Un triangle prêt à pixelliser (découpé et projeté), rangeable pour le découpage en tuiles. */
 		struct ReadyTri {
 				ScreenVert s[3];
 		};
 
 		// Clip near-plane + projection d'un triangle clip-space → 0..2 ReadyTri (fan).
+		/**
+		 * @brief Découpe un triangle au plan proche puis le projette, en éventail de 0 à 2 triangles.
+		 * @param v0 Premier sommet, en espace de découpe.
+		 * @param v1 Deuxième sommet.
+		 * @param v2 Troisième sommet.
+		 * @param W La largeur de la cible, en pixels.
+		 * @param H Sa hauteur.
+		 * @param out Reçoit les triangles prêts.
+		 * @param vp La fenêtre d'affichage (facultative, voir Project).
+		 * @return Le nombre de triangles écrits : 0 si tout est derrière le plan proche, 1 ou 2 sinon.
+		 */
 		static inline uint32 ClipProject(const NkVertexSoftware &v0, const NkVertexSoftware &v1,
 										 const NkVertexSoftware &v2, float32 W, float32 H, ReadyTri out[2],
 										 const NkSWViewport *vp = nullptr) {
@@ -631,6 +823,25 @@ namespace nkentseu {
 			return k;
 		}
 
+		/**
+		 * @brief Dessine un triangle en espace de découpe : ClipProject puis RasterScreenTriangle sur chaque morceau.
+		 * @param v0 Premier sommet, sorti du nuanceur de sommets.
+		 * @param v1 Deuxième sommet.
+		 * @param v2 Troisième sommet.
+		 * @param colorBuf La cible couleur (nulle : profondeur seule).
+		 * @param depthBuf La profondeur (nulle : pas de test).
+		 * @param W La largeur de la cible ; 0 : rien.
+		 * @param H Sa hauteur ; 0 : rien.
+		 * @param clipX0 Rectangle de découpe, colonne de début (incluse).
+		 * @param clipY0 Ligne de début (incluse).
+		 * @param clipX1 Colonne de fin (exclue).
+		 * @param clipY1 Ligne de fin (exclue).
+		 * @param shader Le nuanceur.
+		 * @param uniformData Ses constantes.
+		 * @param texPtr La texture du chemin sans nuanceur.
+		 * @param texBatch Les textures liées.
+		 * @param st L'état de rendu.
+		 */
 		static void DrawTriangle(const NkVertexSoftware &v0, const NkVertexSoftware &v1, const NkVertexSoftware &v2,
 								 uint8 *colorBuf, float32 *depthBuf, uint32 W, uint32 H, int32 clipX0, int32 clipY0,
 								 int32 clipX1, int32 clipY1, const NkSWShader *shader, const void *uniformData,

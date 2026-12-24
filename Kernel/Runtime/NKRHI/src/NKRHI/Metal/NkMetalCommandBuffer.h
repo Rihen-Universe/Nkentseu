@@ -2,6 +2,12 @@
 // =============================================================================
 // NkMetalCommandBuffer.h — MTLCommandBuffer + encoders Metal
 // =============================================================================
+/**
+ * @file NkMetalCommandBuffer.h
+ * @brief Le tampon de commandes Metal : un MTLCommandBuffer et ses encodeurs, créé à Begin, rendu à la soumission.
+ * @note Compilé seulement avec NK_RHI_METAL_ENABLED.
+ * @ingroup RHIModule
+ */
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKRHI/Metal/NkMetalDevice.h" // NkMetalPassFormats
 #ifdef NK_RHI_METAL_ENABLED
