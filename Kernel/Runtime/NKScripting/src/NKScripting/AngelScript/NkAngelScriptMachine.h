@@ -34,7 +34,7 @@
 // - Une méthode est trouvée par son NOM ; elle reçoit au plus ce qu'elle déclare (le surplus est ignoré, le
 //   manque vaut zéro, faux ou vide : la règle de Python) ; ses paramètres sont convertis à leur type.
 // - Une native qui refuse lève une exception, que le script peut rattraper (try / catch).
-// - Chaque Charger construit un MODULE neuf : la classe rechargée sert les instances nouvelles, les anciennes
+// - Chaque Load construit un MODULE neuf : la classe rechargée sert les instances nouvelles, les anciennes
 //   gardent leur code ; un rechargement cassé ne retire rien (la dernière bonne reste).
 // - Une instance est une CASE à génération : une instance libérée ne se relit jamais (NK_CallResult_Missing).
 // - Réentrance : une native qui rappelle la même machine passe par PushState (le script appelant reprend où il

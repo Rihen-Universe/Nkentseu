@@ -261,7 +261,7 @@ namespace nkentseu {
 			if (Equal(l, "py")) {
 				return NkCreatePocketPyMachine();
 			}
-			// (02/12/2026, scripts-communs-6) « cs » : la machine Mono (chargée à l'exécution ; sans Mono, Prete() est
+			// (02/12/2026, scripts-communs-6) « cs » : la machine Mono (chargée à l'exécution ; sans Mono, IsReady() est
 			// faux et l'erreur le dit).
 			if (Equal(l, "cs")) {
 				return NkCreateMonoMachine();

@@ -203,7 +203,7 @@ namespace nkentseu {
 									uint32 count) noexcept override {
 						return CallInternal(instance, method, args, count, nullptr);
 					}
-					/// (10/12/2026, nkora-lua-7) La valeur rendue : le premier résultat de la méthode (Lire).
+					/// (10/12/2026, nkora-lua-7) La valeur rendue : le premier résultat de la méthode (Read).
 					NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
 											  NkValue &output) noexcept override {
 						output = NkValue();
@@ -211,7 +211,7 @@ namespace nkentseu {
 					}
 
 				private:
-					/// (nkora-lua-7) Le corps d'Appeler (inchangé), et `sortie` : nul, aucun résultat demandé (comme avant).
+					/// (nkora-lua-7) Le corps de Call (inchangé), et `output` : nul, aucun résultat demandé (comme avant).
 					NkCallResult CallInternal(void *instance, const char *method, const NkValue *args, uint32 count,
 										   NkValue *output) noexcept {
 						if (mL == nullptr || instance == nullptr || method == nullptr) {
@@ -227,10 +227,10 @@ namespace nkentseu {
 						for (uint32 i = 0u; i < count; ++i) {
 							Push(mL, args[i]);
 						}
-						// (nkora-lua-7) un résultat si `sortie` le demande. Avant : NkLuaProtectedCall(..., 0, ...).
+						// (nkora-lua-7) un résultat si `output` le demande. Avant : NkLuaProtectedCall(..., 0, ...).
 						const bool ok = NkLuaProtectedCall(mL, static_cast<int>(count + 1u), output != nullptr ? 1 : 0, mError, kErrorSize);
 						if (ok && output != nullptr) {
-							// Indice ABSOLU : Lire empile x puis y pour une table (un -1 glisserait). Le texte est copié
+							// Indice ABSOLU : Read empile x puis y pour une table (un -1 glisserait). Le texte est copié
 							// avant que la pile ne le rende.
 							*output = KeepReturnedValue(Read(mL, lua_gettop(mL)));
 						}

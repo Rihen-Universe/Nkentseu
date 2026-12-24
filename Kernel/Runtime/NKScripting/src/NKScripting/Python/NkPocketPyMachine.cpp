@@ -355,7 +355,7 @@ namespace nkentseu {
 						output = NkValue();
 						return CallInternal(instance, method, args, count, &output);
 					}
-					/// (nkora-lua-7) Le corps d'Appeler (inchangé), et `sortie` : nul, rien n'est lu (comme avant).
+					/// (nkora-lua-7) Le corps de Call (inchangé), et `output` : nul, rien n'est lu (comme avant).
 					NkCallResult CallInternal(void *instance, const char *method, const NkValue *args, uint32 count,
 										   NkValue *output) noexcept {
 						if (mSlot <= 0 || instance == nullptr || method == nullptr) {

@@ -611,7 +611,7 @@ namespace nkentseu {
 						}
 						const uint32 h = gM.mono_gchandle_new(o, 0);
 						// (scripts-communs-6) avant : `return h != 0u ? (void *)h : nullptr;` -- un handle libéré puis
-						// relu (Appeler après Liberer) est indéfini chez Mono. Maintenant une CASE à génération : une
+						// relu (Call après Release) est indéfini chez Mono. Maintenant une CASE à génération : une
 						// instance libérée ne se relit jamais (NK_CallResult_Missing), même si Mono réutilise le handle.
 						if (h == 0u) {
 							return nullptr;
@@ -657,7 +657,7 @@ namespace nkentseu {
 						ClearPosted();
 						return a;
 					}
-					/// (nkora-lua-7) Le corps d'Appeler (inchangé).
+					/// (nkora-lua-7) Le corps de Call (inchangé).
 					NkCallResult CallBridge(void *instance, const char *method, const NkValue *args, uint32 count) noexcept {
 						if (!IsReady() || instance == nullptr || method == nullptr) {
 							return NkCallResult::NK_CallResult_Missing;

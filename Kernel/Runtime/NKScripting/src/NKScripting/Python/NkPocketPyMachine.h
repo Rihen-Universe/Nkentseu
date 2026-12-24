@@ -38,8 +38,11 @@ namespace nkentseu {
 	namespace scripting {
 
 		/// Les genres de propriétaire d'une place : un hôte de Noge, ou la machine commune.
+		/** @brief Le genre d'une place prise par un hôte de Noge. */
 		constexpr uint32 kPyNogeKind = 1u;
+		/** @brief Le genre d'une place prise par la machine commune (NkPocketPyMachine). */
 		constexpr uint32 kPyMachineKind = 2u;
+		/** @brief Les machines de PocketPy : 0 (celle par défaut) et 1 à 15, les places à prendre. */
 		constexpr int kPySlots = 16;
 
 		/**
@@ -74,7 +77,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief (02/12/2026, scripts-communs-6) La hauteur de la pile de PocketPy de `machine`, comptée depuis sa
-		 * naissance (en valeurs). Après chaque Charger, Creer, Appeler, même en erreur, elle revient à 0 : un banc
+		 * naissance (en valeurs). Après chaque Load, Create, Call, même en erreur, elle revient à 0 : un banc
 		 * la lit avant et après une avalanche d'appels.
 		 * @param machine une machine de NkCreateMachine(« py »).
 		 * @return la hauteur ; -1 si `machine` est nulle, d'un autre langage, ou pas prête.

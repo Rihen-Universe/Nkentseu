@@ -50,10 +50,15 @@ namespace nkentseu {
 		 * @ingroup NKScripting
 		 */
 		struct NkValue {
+				/** @brief Le genre de la valeur. */
 				NkValueKind kind = NkValueKind::NK_ValueKind_None;
-				float64 x = 0.0; ///< réel, entier, booléen (0 ou 1), vec2.x
-				float64 y = 0.0; ///< vec2.y
+				/** @brief Le nombre : réel, entier, booléen (0 ou 1), ou la composante x d'un vec2. */
+				float64 x = 0.0;
+				/** @brief La composante y d'un vec2. */
+				float64 y = 0.0;
+				/** @brief L'entité du moteur, un entier opaque (un entier reçu d'un script la remplit aussi). */
 				uint64 entity = 0u;
+				/** @brief Le texte, non possédé : valide pendant l'appel seulement. */
 				const char *text = nullptr;
 
 				/**
@@ -117,8 +122,11 @@ namespace nkentseu {
 		 * @ingroup NKScripting
 		 */
 		struct NkNative {
+				/** @brief Le nom de la native dans le script. */
 				const char *name = nullptr;
+				/** @brief La fonction appelée. */
 				NkNativeFunction function = nullptr;
+				/** @brief La donnée rendue à chaque appel, premier argument de la fonction (non possédée). */
 				void *data = nullptr;
 		};
 
@@ -133,19 +141,23 @@ namespace nkentseu {
 		 * @brief La machine d'un langage de script (Lua, Python, AngelScript, C#) : natives, chargement, instances,
 		 *        appels par nom, dernière erreur.
 		 * @note Une machine n'est pas multi-fils : un seul fil l'appelle.
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKScripting/deux_langages.cpp (le même code pilote Lua et Python).
 		 * @ingroup NKScripting
 		 */
 		class NkScriptMachine {
 			public:
+				/** @brief La place du texte de LastError, en octets. */
 				static constexpr uint32 kErrorSize = 512u;
-				/// (06/12/2026, ukblob-langages-2) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
+				// static constexpr uint32 kMaxNatives = 160u; (avant le 14/12/2026)
+				/// @brief Le plafond des natives d'une machine : SetNatives refuse au-delà, en le disant.
+				/// @note (06/12/2026, ukblob-langages-2) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
 				/// native est ignoree EN SILENCE (Unkeny.DrawCircle valait nil).
-				/// (14/12/2026, nkora-vitesse-4) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
+				/// @note (14/12/2026, nkora-vitesse-4) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
 				/// (données du joueur, préchargement), et la 33 arrive. Coût : 32 places de NkNative (24 octets) par machine Lua,
 				/// AngelScript, C# et Python, et 32 relais de plus dans la table de PocketPy (PyNativeTable).
-				// static constexpr uint32 kMaxNatives = 160u; (avant le 14/12/2026)
 				static constexpr uint32 kMaxNatives = 192u;
 
+				/// @brief Détruit la machine ; NkDestroyMachine passe par lui.
 				virtual ~NkScriptMachine() noexcept = default;
 
 				/**

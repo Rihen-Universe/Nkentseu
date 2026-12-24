@@ -8,7 +8,7 @@
 // NkMonoMachine : la machine C# commune, par Mono CHARGÉ À L'EXÉCUTION (01/12/2026, scripts-communs-2).
 //
 // Rien n'est lié : la bibliothèque de Mono (mono-2.0-sgen.dll) est ouverte au premier script C#, et ses fonctions
-// lues par leur nom. Sans Mono sur la machine, le langage est refusé en le disant (Prete() faux, l'erreur nomme
+// lues par leur nom. Sans Mono sur la machine, le langage est refusé en le disant (IsReady() faux, l'erreur nomme
 // le dossier cherché) ; tout le reste marche. Le dossier : NK_MONO_DOSSIER, sinon
 // %LOCALAPPDATA%\Programs\Mono\Mono, sinon C:\Program Files\Mono.
 //
@@ -16,7 +16,7 @@
 // en une bibliothèque rangée dans le cache (NK_SCRIPTS_CACHE, sinon %TEMP%\nkscripting) :
 //   - SetNatives ÉCRIT le module des natives en C# (une classe statique `Unkeny`, une méthode par native, la
 //     classe de base `Unkeny.Script`) et le compile ;
-//   - Charger compile le script contre ce module :
+//   - Load compile le script contre ce module :
 //
 //       public class Porte : Unkeny.Script {
 //           public void WhenEnteringZone(long other, bool selfIsZone) {
