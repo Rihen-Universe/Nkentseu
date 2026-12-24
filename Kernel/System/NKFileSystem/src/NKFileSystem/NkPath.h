@@ -13,7 +13,7 @@
 //  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions inline définies dans le header
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
