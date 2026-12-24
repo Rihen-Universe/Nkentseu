@@ -6,6 +6,12 @@
 // distinctes (GameCore/GDK, XDK legacy, etc.).
 // =============================================================================
 
+/**
+ * @file NkXbox.h
+ * @brief Point d'entrée Xbox : variante séparée du dorsal UWP pur, pour des implémentations distinctes (GameCore et GDK, XDK historique).
+ * @ingroup NKWindow
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_XBOX)
@@ -59,6 +65,10 @@ namespace nkentseu {
 		}
 	} // namespace
 
+	/**
+	 * @brief Dit si la fenêtre native Xbox est connue (la première fenêtre active ou au premier plan est capturée au premier appel).
+	 * @return true si une fenêtre native a été trouvée.
+	 */
 	inline bool NkXboxIsNativeWindowReady() {
 		if (!gXboxNativeWindowOpaque) {
 			gXboxNativeWindowOpaque = NkCaptureAnyWindowHandle();
@@ -66,6 +76,10 @@ namespace nkentseu {
 		return gXboxNativeWindowOpaque != nullptr;
 	}
 
+	/**
+	 * @brief Donne la poignée opaque de la fenêtre native Xbox, capturée au premier appel.
+	 * @return La poignée ; nullptr si aucune fenêtre n'est trouvée.
+	 */
 	inline void *NkXboxGetNativeWindowHandle() {
 		if (!gXboxNativeWindowOpaque) {
 			gXboxNativeWindowOpaque = NkCaptureAnyWindowHandle();
@@ -73,6 +87,9 @@ namespace nkentseu {
 		return gXboxNativeWindowOpaque;
 	}
 
+	/**
+	 * @brief Traite les messages Windows en attente (PeekMessage, TranslateMessage, DispatchMessage), sans bloquer.
+	 */
 	inline void NkXboxPumpSystemEvents() {
 		MSG msg{};
 		while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
@@ -83,6 +100,13 @@ namespace nkentseu {
 
 } // namespace nkentseu
 
+/**
+ * @brief Point d'entrée du processus Xbox : démarre le runtime, capture la fenêtre native, appelle nkmain() puis arrête le runtime.
+ * @param hInst Instance du module.
+ * @param hPrev Instance précédente.
+ * @param nCmdShow Mode d'affichage demandé.
+ * @return Le code rendu par nkmain(), ou -1 si le runtime n'a pas démarré.
+ */
 int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, PWSTR, int nCmdShow) {
 	if (!nkentseu::NkEntryRuntimeInit(NK_APP_NAME)) {
 		return -1;

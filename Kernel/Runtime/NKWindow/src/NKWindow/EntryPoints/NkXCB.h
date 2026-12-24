@@ -5,6 +5,13 @@
 // Point d'entrée Linux XCB.
 // =============================================================================
 
+/**
+ * @file NkXCB.h
+ * @brief Point d'entrée Linux XCB : ouvre la connexion XCB, démarre le runtime, appelle nkmain() puis ferme la connexion.
+ * @ingroup NKWindow
+ * @note La connexion et l'écran sont transmis par NkEntryState ; NkXCBWindow.cpp les gère ensuite.
+ */
+
 #include "NKWindow/Core/NkEntry.h"
 
 #if defined(NKENTSEU_WINDOWING_XCB)
@@ -25,6 +32,12 @@ namespace nkentseu {
 	NkEntryState *gState = nullptr;
 }
 
+/**
+ * @brief Point d'entrée du processus : se connecte à XCB, trouve l'écran, démarre le runtime, appelle nkmain() puis arrête le runtime et se déconnecte.
+ * @param argc Nombre d'arguments.
+ * @param argv Arguments du processus.
+ * @return Le code rendu par nkmain(), 1 si la connexion XCB échoue, -1 si le runtime n'a pas démarré.
+ */
 int main(int argc, char *argv[]) {
 	// --- Connexion XCB ---
 	int screenNum = 0;

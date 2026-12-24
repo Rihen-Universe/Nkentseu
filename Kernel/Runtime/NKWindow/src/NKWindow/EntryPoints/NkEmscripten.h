@@ -3,6 +3,12 @@
 // NkEmscripten.h â€” Point d'entrÃ©e WebAssembly (Emscripten)
 // =============================================================================
 
+/**
+ * @file NkEmscripten.h
+ * @brief Point d'entrée WebAssembly (Emscripten) : démarre le runtime, appelle nkmain() puis l'arrête.
+ * @ingroup NKWindow
+ */
+
 #include "NKWindow/Core/NkEntry.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -18,6 +24,12 @@ namespace nkentseu {
 	NkEntryState *gState = nullptr;
 }
 
+/**
+ * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime (NkEntryRuntimeInit), appelle nkmain() puis arrête le runtime.
+ * @param argc Nombre d'arguments.
+ * @param argv Arguments du processus.
+ * @return Le code rendu par nkmain(), ou -1 si le runtime n'a pas démarré.
+ */
 int main(int argc, char *argv[]) {
 	nkentseu::NkVector<nkentseu::NkString> args;
 	for (int i = 0; i < argc; ++i)

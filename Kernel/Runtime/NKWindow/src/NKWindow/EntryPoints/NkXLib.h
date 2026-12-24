@@ -5,6 +5,13 @@
 // Point d'entrée Linux Xlib.
 // =============================================================================
 
+/**
+ * @file NkXLib.h
+ * @brief Point d'entrée Linux Xlib : démarre le runtime, appelle nkmain() puis l'arrête.
+ * @ingroup NKWindow
+ * @note Le Display est ouvert paresseusement par NkWindow::Create() dans NkXLibWindow.cpp.
+ */
+
 #include "NKWindow/Core/NkEntry.h"
 
 #if defined(NKENTSEU_WINDOWING_XLIB)
@@ -23,6 +30,12 @@ namespace nkentseu {
 	NkEntryState *gState = nullptr;
 }
 
+/**
+ * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime, appelle nkmain() puis l'arrête.
+ * @param argc Nombre d'arguments.
+ * @param argv Arguments du processus.
+ * @return Le code rendu par nkmain(), ou -1 si le runtime n'a pas démarré.
+ */
 int main(int argc, char *argv[]) {
 	nkentseu::NkVector<nkentseu::NkString> args;
 	for (int i = 0; i < argc; ++i)
