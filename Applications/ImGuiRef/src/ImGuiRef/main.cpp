@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // ImGuiRef — Référence vivante Dear ImGui (docking + tous widgets) sur Nkentseu.
 // PHASE 0 de la refonte UI (ROADMAP_UI_REWRITE.private.md) : le VRAI Dear ImGui
