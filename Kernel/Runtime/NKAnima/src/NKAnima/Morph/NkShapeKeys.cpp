@@ -44,26 +44,26 @@ namespace nkentseu {
 			}
 		}
 
-		NkString NkShapeKeySet::UniqueName(const char *souhait, int32 sauf) const {
-			NkString base(souhait != nullptr && souhait[0] != '\0' ? souhait : "Forme");
-			auto Pris = [&](const NkString &n) {
+		NkString NkShapeKeySet::UniqueName(const char *wanted, int32 skip) const {
+			NkString base(wanted != nullptr && wanted[0] != '\0' ? wanted : "Forme");
+			auto IsTaken = [&](const NkString &n) {
 				for (uint32 k = 0; k < Count(); ++k) {
-					if ((int32)k != sauf && keys[k].name == n) {
+					if ((int32)k != skip && keys[k].name == n) {
 						return true;
 					}
 				}
 				return false;
 			};
-			if (!Pris(base)) {
+			if (!IsTaken(base)) {
 				return base;
 			}
 			for (uint32 i = 1; i < 1000; ++i) {
 				char suf[16];
 				std::snprintf(suf, sizeof(suf), ".%03u", i);
-				NkString essai = base;
-				essai.Append(suf);
-				if (!Pris(essai)) {
-					return essai;
+				NkString candidate = base;
+				candidate.Append(suf);
+				if (!IsTaken(candidate)) {
+					return candidate;
 				}
 			}
 			return base;
@@ -131,32 +131,32 @@ namespace nkentseu {
 			s.value = v < s.sliderMin ? s.sliderMin : (v > s.sliderMax ? s.sliderMax : v);
 		}
 
-		void NkShapeKeySet::MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const NkVec3f &delta, bool symetrie,
+		void NkShapeKeySet::MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const NkVec3f &delta, bool symmetry,
 										 const NkVector<int32> *mirror) {
 			if (k >= Count() || verts == nullptr) {
 				return;
 			}
 			NkVector<NkVec3f> &p = keys[k].positions;
 			const uint32 nv = (uint32)p.Size();
-			const bool miroir = symetrie && mirror != nullptr && (uint32)mirror->Size() == nv;
+			const bool useMirror = symmetry && mirror != nullptr && (uint32)mirror->Size() == nv;
 			// Un sommet deja deplace (choisi ET miroir d'un choisi) ne bouge qu'une fois.
-			NkVector<uint8> fait;
-			fait.Resize(nv, 0);
+			NkVector<uint8> done;
+			done.Resize(nv, 0);
 			for (uint32 i = 0; i < n; ++i) {
 				const uint32 v = verts[i];
 				if (v >= nv) {
 					continue;
 				}
 				const float32 f = factors != nullptr ? factors[i] : 1.f;
-				if (!fait[v]) {
+				if (!done[v]) {
 					p[v] = Add(p[v], Mul(delta, f));
-					fait[v] = 1;
+					done[v] = 1;
 				}
-				if (miroir) {
+				if (useMirror) {
 					const int32 m = (*mirror)[v];
-					if (m >= 0 && (uint32)m != v && !fait[(uint32)m]) {
-						p[(uint32)m] = Add(p[(uint32)m], Mul(MiroirX(delta), f));
-						fait[(uint32)m] = 1;
+					if (m >= 0 && (uint32)m != v && !done[(uint32)m]) {
+						p[(uint32)m] = Add(p[(uint32)m], Mul(MirrorX(delta), f));
+						done[(uint32)m] = 1;
 					}
 				}
 			}
@@ -164,18 +164,18 @@ namespace nkentseu {
 
 		const char *NkShapeBrushName(NkShapeBrush b) {
 			switch (b) {
-				case NkShapeBrush::NK_ShapeBrush_Saisir: return "Saisir";
-				case NkShapeBrush::NK_ShapeBrush_Lisser: return "Lisser";
-				case NkShapeBrush::NK_ShapeBrush_Gonfler: return "Gonfler";
-				case NkShapeBrush::NK_ShapeBrush_Degonfler: return "Dégonfler";
-				case NkShapeBrush::NK_ShapeBrush_Effacer: return "Effacer";
+				case NkShapeBrush::NK_ShapeBrush_Grab: return "Saisir";
+				case NkShapeBrush::NK_ShapeBrush_Smooth: return "Lisser";
+				case NkShapeBrush::NK_ShapeBrush_Inflate: return "Gonfler";
+				case NkShapeBrush::NK_ShapeBrush_Deflate: return "Dégonfler";
+				case NkShapeBrush::NK_ShapeBrush_Erase: return "Effacer";
 				default: return "?";
 			}
 		}
 
 		void NkShapeKeySet::SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-										   const NkSkinMesh &mesh, bool symetrie) {
-			if (k == 0 || k >= Count() || verts == nullptr || brush == NkShapeBrush::NK_ShapeBrush_Saisir) {
+										   const NkSkinMesh &mesh, bool symmetry) {
+			if (k == 0 || k >= Count() || verts == nullptr || brush == NkShapeBrush::NK_ShapeBrush_Grab) {
 				return;
 			}
 			NkVector<NkVec3f> &p = keys[k].positions;
@@ -189,83 +189,83 @@ namespace nkentseu {
 			// Les sommets touches (et leurs miroirs), chacun une fois.
 			NkVector<uint32> vs;
 			NkVector<float32> fs;
-			NkVector<uint8> fait;
-			fait.Resize(nv, 0);
-			const bool miroir = symetrie && (uint32)mesh.mirror.Size() == nv;
+			NkVector<uint8> done;
+			done.Resize(nv, 0);
+			const bool useMirror = symmetry && (uint32)mesh.mirror.Size() == nv;
 			for (uint32 i = 0; i < n; ++i) {
 				const uint32 v = verts[i];
 				const float32 f = factors != nullptr ? factors[i] : 1.f;
 				if (v >= nv || !(f > 0.f)) {
 					continue;
 				}
-				if (!fait[v]) {
-					fait[v] = 1;
+				if (!done[v]) {
+					done[v] = 1;
 					vs.PushBack(v);
 					fs.PushBack(f > 1.f ? 1.f : f);
 				}
-				const int32 m = miroir ? mesh.mirror[v] : -1;
-				if (m >= 0 && !fait[(uint32)m]) {
-					fait[(uint32)m] = 1;
+				const int32 m = useMirror ? mesh.mirror[v] : -1;
+				if (m >= 0 && !done[(uint32)m]) {
+					done[(uint32)m] = 1;
 					vs.PushBack((uint32)m);
 					fs.PushBack(f > 1.f ? 1.f : f);
 				}
 			}
-			if (brush == NkShapeBrush::NK_ShapeBrush_Lisser) {
+			if (brush == NkShapeBrush::NK_ShapeBrush_Smooth) {
 				// Les MOYENNES d'abord, sur les decalages d'avant le coup.
-				const bool voisins = (uint32)mesh.rep.Size() == nv && !mesh.adjDebut.Empty();
-				NkVector<NkVec3f> moy;
-				moy.Resize(vs.Size(), NkVec3f{0.f, 0.f, 0.f});
+				const bool neighbors = (uint32)mesh.rep.Size() == nv && !mesh.adjStart.Empty();
+				NkVector<NkVec3f> avg;
+				avg.Resize(vs.Size(), NkVec3f{0.f, 0.f, 0.f});
 				for (uint32 i = 0; i < (uint32)vs.Size(); ++i) {
 					const uint32 v = vs[i];
 					NkVec3f d = Sub(p[v], ref[v]);
-					if (voisins) {
+					if (neighbors) {
 						const uint32 rv = mesh.rep[v];
-						const uint32 a = mesh.adjDebut[rv], z = mesh.adjDebut[rv + 1u];
+						const uint32 a = mesh.adjStart[rv], z = mesh.adjStart[rv + 1u];
 						if (z > a) {
-							NkVec3f somme{0.f, 0.f, 0.f};
+							NkVec3f sum{0.f, 0.f, 0.f};
 							for (uint32 q = a; q < z; ++q) {
-								const uint32 w = mesh.soudes[mesh.adj[q]];
-								somme = Add(somme, Sub(p[w], ref[w]));
+								const uint32 w = mesh.welded[mesh.adj[q]];
+								sum = Add(sum, Sub(p[w], ref[w]));
 							}
-							d = Mul(somme, 1.f / (float32)(z - a));
+							d = Mul(sum, 1.f / (float32)(z - a));
 						}
 					}
-					moy[i] = d;
+					avg[i] = d;
 				}
 				for (uint32 i = 0; i < (uint32)vs.Size(); ++i) {
 					const uint32 v = vs[i];
 					const NkVec3f d = Sub(p[v], ref[v]);
-					p[v] = Add(ref[v], Lerp(d, moy[i], fs[i]));
+					p[v] = Add(ref[v], Lerp(d, avg[i], fs[i]));
 				}
 				return;
 			}
-			const bool normales = (uint32)mesh.normals.Size() == nv;
+			const bool normals = (uint32)mesh.normals.Size() == nv;
 			for (uint32 i = 0; i < (uint32)vs.Size(); ++i) {
 				const uint32 v = vs[i];
-				if (brush == NkShapeBrush::NK_ShapeBrush_Effacer) {
+				if (brush == NkShapeBrush::NK_ShapeBrush_Erase) {
 					p[v] = Lerp(p[v], ref[v], fs[i]);
-				} else if (normales) {
-					const float32 sens = brush == NkShapeBrush::NK_ShapeBrush_Gonfler ? 1.f : -1.f;
+				} else if (normals) {
+					const float32 sens = brush == NkShapeBrush::NK_ShapeBrush_Inflate ? 1.f : -1.f;
 					p[v] = Add(p[v], Mul(mesh.normals[v], sens * amount * fs[i]));
 				}
 			}
 		}
 
-		int32 NkShapeKeySet::Mirror(uint32 k, const NkVector<int32> &mirror, const char *nouveauNom) {
+		int32 NkShapeKeySet::Mirror(uint32 k, const NkVector<int32> &mirror, const char *newName) {
 			if (k == 0 || k >= Count() || (uint32)mirror.Size() != VertexCount()) {
 				return -1;
 			}
-			NkString nom = nouveauNom != nullptr && nouveauNom[0] != '\0' ? NkString(nouveauNom) : NkArmature::MirrorName(keys[k].name.CStr());
-			if (nom.Empty()) {
-				nom = keys[k].name;
-				nom.Append(".miroir");
+			NkString name = newName != nullptr && newName[0] != '\0' ? NkString(newName) : NkArmature::MirrorName(keys[k].name.CStr());
+			if (name.Empty()) {
+				name = keys[k].name;
+				name.Append(".miroir");
 			}
-			int32 j = Find(nom.CStr());
+			int32 j = Find(name.CStr());
 			if (j == (int32)k) {
 				return -1;
 			}
 			if (j < 0) {
-				j = AddFromBasis(nom.CStr());
+				j = AddFromBasis(name.CStr());
 			}
 			const NkVector<NkVec3f> &base = keys[0].positions;
 			const NkVector<NkVec3f> &src = keys[k].positions;
@@ -278,7 +278,7 @@ namespace nkentseu {
 					continue;
 				}
 				const NkVec3f d = Sub(src[v], base[v]);
-				dst[(uint32)m] = Add(base[(uint32)m], MiroirX(d));
+				dst[(uint32)m] = Add(base[(uint32)m], MirrorX(d));
 			}
 			keys[(uint32)j].relativeTo = keys[k].relativeTo;
 			keys[(uint32)j].sliderMin = keys[k].sliderMin;
@@ -347,7 +347,7 @@ namespace nkentseu {
 			uint32 changes = 0;
 			for (uint32 k = 1; k < Count(); ++k) {
 				NkShapeKey &s = keys[k];
-				if (s.driver.kind != NkShapeDriverKind::NK_ShapeDriverKind_Rotation_Os) {
+				if (s.driver.kind != NkShapeDriverKind::NK_ShapeDriverKind_Bone_Rotation) {
 					continue;
 				}
 				int32 b = -1;
@@ -372,16 +372,16 @@ namespace nkentseu {
 		}
 
 		uint32 NkShapeKeySet::ApplyClip(const NkAnimationClip &clip, float32 t) {
-			uint32 jouees = 0;
+			uint32 played = 0;
 			for (uint32 i = 0; i < (uint32)clip.morphTracks.Size() && i < (uint32)clip.morphNames.Size(); ++i) {
 				const int32 k = Find(clip.morphNames[i].CStr());
 				if (k <= 0 || clip.morphTracks[i].KeyCount() == 0) {
 					continue;
 				}
 				SetValue((uint32)k, clip.morphTracks[i].Evaluate(t));
-				++jouees;
+				++played;
 			}
-			return jouees;
+			return played;
 		}
 
 	} // namespace anim

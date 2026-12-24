@@ -1186,7 +1186,7 @@ namespace nkentseu {
 				// void MarkEntered(int32 from, int32 to);
 				// (10/12/2026) `depuis` : les secondes que `to` a DEJA jouees (son fondu d'entree) ; l'entree est datee
 				// d'autant plus tot, pour que TIME_IN_STATE compte depuis le debut du clip.
-				void MarkEntered(int32 from, int32 to, float32 depuis = 0.f);
+				void MarkEntered(int32 from, int32 to, float32 since = 0.f);
 				void EnsureStarted();
 				int32 PickTransition() const;
 

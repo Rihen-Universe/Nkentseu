@@ -30,8 +30,8 @@ namespace nkentseu {
 
 				// ── Derive (BuildTopology) ─────────────────────────────────────────
 				NkVector<uint32> rep;	   ///< sommet -> indice (dans `soudes`) de son representant
-				NkVector<uint32> soudes;   ///< un sommet par position distincte
-				NkVector<uint32> adjDebut; ///< voisins (CSR) : adj[adjDebut[r] .. adjDebut[r+1])
+				NkVector<uint32> welded;   ///< un sommet par position distincte
+				NkVector<uint32> adjStart; ///< voisins (CSR) : adj[adjStart[r] .. adjStart[r+1])
 				NkVector<uint32> adj;	   ///< indices dans `soudes`
 				NkVector<int32> mirror;	   ///< sommet -> son miroir X (-1 : aucun) (BuildMirror)
 				math::NkVec3f bmin{0.f, 0.f, 0.f}, bmax{0.f, 0.f, 0.f};
@@ -60,7 +60,7 @@ namespace nkentseu {
 				/// au premier impact et sort au suivant ; `out` = le milieu des deux. Un
 				/// seul impact (maillage ouvert) : ce point. Faux si le rayon manque tout.
 				/// `epaisseur` (optionnel) : la distance entre l'entree et la sortie.
-				bool RayVolumeMiddle(const math::NkVec3f &o, const math::NkVec3f &d, math::NkVec3f &out, float32 *epaisseur = nullptr) const;
+				bool RayVolumeMiddle(const math::NkVec3f &o, const math::NkVec3f &d, math::NkVec3f &out, float32 *thickness = nullptr) const;
 		};
 
 	} // namespace anim

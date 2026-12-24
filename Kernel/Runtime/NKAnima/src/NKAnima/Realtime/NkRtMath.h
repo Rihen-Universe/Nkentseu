@@ -62,9 +62,9 @@ namespace nkentseu {
 			inline float32 Distance(const NkVec3f &a, const NkVec3f &b) {
 				return Length(Sub(a, b));
 			}
-			inline NkVec3f Normalize(const NkVec3f &a, const NkVec3f &repli) {
+			inline NkVec3f Normalize(const NkVec3f &a, const NkVec3f &fallback) {
 				const float32 l = Length(a);
-				return l > 1e-9f ? Scale(a, 1.f / l) : repli;
+				return l > 1e-9f ? Scale(a, 1.f / l) : fallback;
 			}
 			inline NkVec3f Lerp(const NkVec3f &a, const NkVec3f &b, float32 t) {
 				return V3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);

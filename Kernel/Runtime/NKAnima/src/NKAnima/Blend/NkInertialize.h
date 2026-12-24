@@ -68,16 +68,16 @@ namespace nkentseu {
 				}
 
 			private:
-				struct Os {
+				struct Bone {
 						NkVec3f dir = {0.f, 0.f, 0.f};	///< direction de l'ecart de position
 						NkInertialCurve pos;
-						NkVec3f axe = {0.f, 1.f, 0.f};	///< axe de l'ecart de rotation
+						NkVec3f axis = {0.f, 1.f, 0.f};	///< axe de l'ecart de rotation
 						NkInertialCurve rot;
 						NkVec3f ds = {0.f, 0.f, 0.f};	///< ecart d'echelle
 				};
-				NkVector<Os> mOs;
+				NkVector<Bone> mBones;
 				NkVector<float32> mMorphs;	///< ecarts des poids des formes
-				NkInertialCurve mUnite;		///< 1 -> 0 sans vitesse (echelle, formes)
+				NkInertialCurve mUnit;		///< 1 -> 0 sans vitesse (echelle, formes)
 				float32 mDuration = 0.f;
 				bool mArmed = false;
 		};

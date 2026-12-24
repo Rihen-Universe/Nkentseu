@@ -18,21 +18,21 @@ namespace nkentseu {
 			}
 
 			/// L'origine et l'orientation de l'os racine a un instant.
-			struct Racine {
+			struct RootPose {
 					NkVec3f o = {0.f, 0.f, 0.f};
 					rt::NkRtQuat q;
 			};
 
 			/// La transformation de l'os depuis une cle : locale (une racine : son monde),
 			/// ou matrice de peau d'un clip non local (peau x repos = monde).
-			NkMat4f CleMonde(const NkAnimationClip &clip, uint32 bone, const NkMat4f &m) {
+			NkMat4f WorldKey(const NkAnimationClip &clip, uint32 bone, const NkMat4f &m) {
 				if (!clip.skeletalLocal && bone < (uint32)clip.jointInverseBind.Size()) {
 					return m * clip.jointInverseBind[bone].Inverse();
 				}
 				return m;
 			}
-			Racine DepuisMat(const NkMat4f &m) {
-				Racine r;
+			RootPose FromMatrix(const NkMat4f &m) {
+				RootPose r;
 				r.o = rt::Origin(m);
 				r.q = rt::QFromMat(m);
 				return r;
@@ -47,14 +47,14 @@ namespace nkentseu {
 			/// L'os racine a `t` : origine lineaire, orientation NLERP entre deux cles, la
 			/// courbe de la cle comprise (le meme geste que l'echantillonnage des poses,
 			/// Blend/NkAnimMix.cpp EchantillonOs).
-			Racine Echantillon(const NkAnimationClip &clip, uint32 bone, float32 t) {
+			RootPose Sample(const NkAnimationClip &clip, uint32 bone, float32 t) {
 				const NkAnimationTrack<NkMat4f> &tr = clip.boneTracks[bone];
 				const uint32 n = tr.KeyCount();
 				if (n == 1 || t <= tr.GetKey(0).time) {
-					return DepuisMat(CleMonde(clip, bone, tr.GetKey(0).value));
+					return FromMatrix(WorldKey(clip, bone, tr.GetKey(0).value));
 				}
 				if (t >= tr.GetKey(n - 1).time) {
-					return DepuisMat(CleMonde(clip, bone, tr.GetKey(n - 1).value));
+					return FromMatrix(WorldKey(clip, bone, tr.GetKey(n - 1).value));
 				}
 				uint32 hi = 1;
 				while (hi < n && tr.GetKey(hi).time <= t) {
@@ -62,17 +62,17 @@ namespace nkentseu {
 				}
 				const NkKeyframe<NkMat4f> &ka = tr.GetKey(hi - 1);
 				const NkKeyframe<NkMat4f> &kb = tr.GetKey(hi);
-				const Racine a = DepuisMat(CleMonde(clip, bone, ka.value));
+				const RootPose a = FromMatrix(WorldKey(clip, bone, ka.value));
 				if (ka.interp == NkInterpMode::NK_STEP) {
 					return a;
 				}
-				const Racine b = DepuisMat(CleMonde(clip, bone, kb.value));
+				const RootPose b = FromMatrix(WorldKey(clip, bone, kb.value));
 				const float32 d = kb.time - ka.time;
 				float32 u = d > 1e-6f ? (t - ka.time) / d : 0.f;
 				if (ka.interp != NkInterpMode::NK_LINEAR && ka.interp != NkInterpMode::NK_CUBIC) {
 					u = NkAnimationTrack<float32>::Ease(u, ka.interp);
 				}
-				Racine r;
+				RootPose r;
 				r.o = rt::Lerp(a.o, b.o, u);
 				r.q = Nlerp(a.q, b.q, u);
 				return r;
@@ -80,9 +80,9 @@ namespace nkentseu {
 
 			/// Le lacet de 0 a t, CUMULE de cle en cle (chaque pas est petit, donc jamais
 			/// replie) : un demi-tour fait pi, un tour 2 pi.  MUTATION rootmotion_yaw_wrapped.
-			float32 LacetCumule(const NkAnimationClip &clip, uint32 bone, float32 t, const NkVec3f &up) {
-				const Racine r0 = Echantillon(clip, bone, 0.f);
-				const Racine rt_ = Echantillon(clip, bone, t);
+			float32 AccumulatedYaw(const NkAnimationClip &clip, uint32 bone, float32 t, const NkVec3f &up) {
+				const RootPose r0 = Sample(clip, bone, 0.f);
+				const RootPose rt_ = Sample(clip, bone, t);
 				if (Mute(NK_RM_MUT_YAW_WRAPPED)) {
 					return rt::NkRtTwistAngle(rt::QMul(rt_.q, rt::QConj(r0.q)), up);
 				}
@@ -94,14 +94,14 @@ namespace nkentseu {
 					if (ti <= 0.f || ti >= t) {
 						continue;
 					}
-					const rt::NkRtQuat qi = DepuisMat(CleMonde(clip, bone, tr.GetKey(i).value)).q;
+					const rt::NkRtQuat qi = FromMatrix(WorldKey(clip, bone, tr.GetKey(i).value)).q;
 					acc += rt::NkRtTwistAngle(rt::QMul(qi, rt::QConj(prev)), up);
 					prev = qi;
 				}
 				return acc + rt::NkRtTwistAngle(rt::QMul(rt_.q, rt::QConj(prev)), up);
 			}
 
-			float32 Duree(const NkAnimationClip &clip, uint32 bone) {
+			float32 Duration(const NkAnimationClip &clip, uint32 bone) {
 				if (clip.duration > 1e-6f) {
 					return clip.duration;
 				}
@@ -109,12 +109,12 @@ namespace nkentseu {
 				return tr.KeyCount() > 0 ? tr.GetKey(tr.KeyCount() - 1).time : 0.f;
 			}
 
-			NkVec3f Haut(const NkRootMotionSettings &s) {
+			NkVec3f Up(const NkRootMotionSettings &s) {
 				return rt::Normalize(s.up, rt::V3(0.f, 1.f, 0.f));
 			}
 
 			/// D^count par carres successifs (les puissances d'un meme deplacement commutent).
-			NkRootMotionDelta Puissance(const NkRootMotionDelta &d, uint32 count, const NkVec3f &up) {
+			NkRootMotionDelta Power(const NkRootMotionDelta &d, uint32 count, const NkVec3f &up) {
 				NkRootMotionDelta res, base = d;
 				while (count > 0u) {
 					if ((count & 1u) != 0u) {
@@ -137,7 +137,7 @@ namespace nkentseu {
 					d.yaw = m1.yaw - m0.yaw;
 					return d;
 				}
-				const NkVec3f up = Haut(s);
+				const NkVec3f up = Up(s);
 				return NkRootMotionCompose(NkRootMotionInverse(m0, up), m1, up);
 			}
 		} // namespace
@@ -192,11 +192,11 @@ namespace nkentseu {
 				return false;
 			}
 			const uint32 bone = (uint32)b;
-			const float32 dur = Duree(clip, bone);
+			const float32 dur = Duration(clip, bone);
 			t = t < 0.f ? 0.f : (t > dur ? dur : t);
-			const NkVec3f up = Haut(settings);
-			const Racine r0 = Echantillon(clip, bone, 0.f);
-			const Racine r = Echantillon(clip, bone, t);
+			const NkVec3f up = Up(settings);
+			const RootPose r0 = Sample(clip, bone, 0.f);
+			const RootPose r = Sample(clip, bone, t);
 			const NkVec3f d = rt::Sub(r.o, r0.o);
 			const NkVec3f v = rt::Scale(up, rt::Dot(d, up));
 			NkVec3f h = rt::V3(0.f, 0.f, 0.f);
@@ -206,7 +206,7 @@ namespace nkentseu {
 			if (settings.vertical) {
 				h = rt::Add(h, v);
 			}
-			const float32 y = settings.yaw ? LacetCumule(clip, bone, t, up) : 0.f;
+			const float32 y = settings.yaw ? AccumulatedYaw(clip, bone, t, up) : 0.f;
 			// tau = c + h - R(y) c : la rotation autour de la verticale de la racine au depart.
 			out.translation = rt::Sub(rt::Add(r0.o, h), rt::QRotate(rt::QFromAxisAngle(up, y), r0.o));
 			out.yaw = y;
@@ -218,11 +218,11 @@ namespace nkentseu {
 			if (b < 0) {
 				return NkRootMotionDelta();
 			}
-			const NkVec3f up = Haut(settings);
+			const NkVec3f up = Up(settings);
 			if (elapsed1 < elapsed0) {
 				return NkRootMotionInverse(NkRootMotionBetween(clip, elapsed1, elapsed0, settings), up);
 			}
-			const float32 dur = Duree(clip, (uint32)b);
+			const float32 dur = Duration(clip, (uint32)b);
 			if (dur <= 1e-6f) {
 				return NkRootMotionDelta();
 			}
@@ -240,13 +240,13 @@ namespace nkentseu {
 			NkRootMotionDelta cycle;
 			NkRootMotionAt(clip, dur, settings, cycle);
 			NkRootMotionDelta d = Segment(clip, t0, dur, settings);
-			const float32 entiers = c1 - c0 - 1.f;
-			if (entiers > 0.f) {
-				d = NkRootMotionCompose(d, Puissance(cycle, (uint32)entiers, up), up);
+			const float32 integers = c1 - c0 - 1.f;
+			if (integers > 0.f) {
+				d = NkRootMotionCompose(d, Power(cycle, (uint32)integers, up), up);
 			}
-			NkRootMotionDelta debut;
-			NkRootMotionAt(clip, t1, settings, debut);
-			return NkRootMotionCompose(d, debut, up);
+			NkRootMotionDelta start;
+			NkRootMotionAt(clip, t1, settings, start);
+			return NkRootMotionCompose(d, start, up);
 		}
 
 		bool NkRootMotionStrip(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkMat4f &rootTransform) {
@@ -257,7 +257,7 @@ namespace nkentseu {
 			if (Mute(NK_RM_MUT_STRIP_OFF)) {
 				return true;
 			}
-			const NkVec3f up = Haut(settings);
+			const NkVec3f up = Up(settings);
 			const NkRootMotionDelta inv = NkRootMotionInverse(m, up);
 			rt::RotateAbout(rootTransform, rt::QFromAxisAngle(up, inv.yaw), rt::V3(0.f, 0.f, 0.f));
 			rt::SetOrigin(rootTransform, rt::Add(rt::Origin(rootTransform), inv.translation));

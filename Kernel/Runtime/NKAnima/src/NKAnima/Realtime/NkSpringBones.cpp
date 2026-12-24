@@ -9,14 +9,14 @@ namespace nkentseu {
 		namespace rt {
 
 			namespace {
-				char Bas(char c) {
+				char LowerChar(char c) {
 					return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
 				}
 				/// `nom` contient-il `mot` (casse ignoree) ?
-				bool Contient(const char *nom, const char *mot) {
-					for (; *nom != '\0'; ++nom) {
-						const char *a = nom, *b = mot;
-						while (*a != '\0' && *b != '\0' && Bas(*a) == Bas(*b)) {
+				bool Contains(const char *name, const char *word) {
+					for (; *name != '\0'; ++name) {
+						const char *a = name, *b = word;
+						while (*a != '\0' && *b != '\0' && LowerChar(*a) == LowerChar(*b)) {
 							++a;
 							++b;
 						}
@@ -84,43 +84,43 @@ namespace nkentseu {
 					return 0u;
 				const NkRtRig &rig = *mRig;
 				const uint32 n = rig.Count();
-				NkVector<uint8> pris;
-				pris.Resize(n, (uint8)0);
-				uint32 ajoutees = 0;
-				auto Nomme = [&](uint32 j) {
+				NkVector<uint8> taken;
+				taken.Resize(n, (uint8)0);
+				uint32 added = 0;
+				auto IsNamed = [&](uint32 j) {
 					for (uint32 w = 0; w < wordCount; ++w) {
-						if (Contient(rig.Name(j), words[w]))
+						if (Contains(rig.Name(j), words[w]))
 							return true;
 					}
 					return false;
 				};
 				for (uint32 k = 0; k < n; ++k) {
 					const uint32 j = rig.Order()[k];
-					if (pris[j] || !Nomme(j))
+					if (taken[j] || !IsNamed(j))
 						continue;
 					const int32 p = rig.Parent(j);
-					if (p >= 0 && Nomme((uint32)p))
+					if (p >= 0 && IsNamed((uint32)p))
 						continue; // pas une tete de chaine
-					NkVector<uint32> chaine;
+					NkVector<uint32> chain;
 					uint32 c = j;
 					for (;;) {
-						chaine.PushBack(c);
-						pris[c] = 1;
-						int32 suivant = -1;
+						chain.PushBack(c);
+						taken[c] = 1;
+						int32 next = -1;
 						for (uint32 e = 0; e < n; ++e) {
-							if (rig.Parent(e) == (int32)c && Nomme(e)) {
-								suivant = (int32)e;
+							if (rig.Parent(e) == (int32)c && IsNamed(e)) {
+								next = (int32)e;
 								break;
 							}
 						}
-						if (suivant < 0)
+						if (next < 0)
 							break;
-						c = (uint32)suivant;
+						c = (uint32)next;
 					}
-					if (AddChain(chaine.Data(), (uint32)chaine.Size(), params) >= 0)
-						++ajoutees;
+					if (AddChain(chain.Data(), (uint32)chain.Size(), params) >= 0)
+						++added;
 				}
-				return ajoutees;
+				return added;
 			}
 
 			void NkSpringBones::Reset(const math::NkMat4f *world) {
@@ -149,7 +149,7 @@ namespace nkentseu {
 				mLastMaxSpeed = 0.f;
 				if (!mReady || dt <= 0.f)
 					return;
-				const bool explicite = NkRtMutated(NK_RT_MUT_SPRING_EXPLICIT);
+				const bool explicitStep = NkRtMutated(NK_RT_MUT_SPRING_EXPLICIT);
 				for (uint32 i = 0; i < (uint32)mChains.Size(); ++i) {
 					Chain &ch = mChains[i];
 					if (!ch.primed) {
@@ -167,18 +167,18 @@ namespace nkentseu {
 					const NkVec3f g = Scale(gravity, pr.gravity);
 					for (uint32 k = 0; k < (uint32)ch.bones.Size(); ++k) {
 						Bone &b = ch.bones[k];
-						const NkVec3f ancre = Origin(world[b.joint]);
-						const NkVec3f cible = TransformPoint(world[b.joint], b.tipLocal);
-						if (Distance(ancre, b.prevAnchor) > teleportDistance) {
-							b.p = cible;
+						const NkVec3f anchor = Origin(world[b.joint]);
+						const NkVec3f target = TransformPoint(world[b.joint], b.tipLocal);
+						if (Distance(anchor, b.prevAnchor) > teleportDistance) {
+							b.p = target;
 							b.v = V3(0.f, 0.f, 0.f);
-							b.prevTarget = cible;
-							b.prevAnchor = ancre;
+							b.prevTarget = target;
+							b.prevAnchor = anchor;
 						}
 						uint32 nsub = 1u;
-						if (!explicite) {
-							const float32 pas = maxSubstep > 1e-4f ? maxSubstep : 1e-4f;
-							nsub = (uint32)std::ceil(dt / pas);
+						if (!explicitStep) {
+							const float32 step = maxSubstep > 1e-4f ? maxSubstep : 1e-4f;
+							nsub = (uint32)std::ceil(dt / step);
 							if (nsub < 1u)
 								nsub = 1u;
 							if (nsub > 64u)
@@ -188,43 +188,43 @@ namespace nkentseu {
 							nsub += (uint32)std::ceil(dt * 20000.f);
 						const float32 h = dt / (float32)nsub;
 						// Le sol sous la pointe : un lancer par image, garde comme un plan.
-						bool solOk = false;
-						NkVec3f solP = V3(0.f, 0.f, 0.f), solN = V3(0.f, 1.f, 0.f);
+						bool groundOk = false;
+						NkVec3f groundP = V3(0.f, 0.f, 0.f), groundN = V3(0.f, 1.f, 0.f);
 						if (ground != nullptr) {
 							NkRtRayHit hit;
-							if (ground->Cast(Madd(cible, V3(0.f, 1.f, 0.f), 0.8f), V3(0.f, -1.f, 0.f), 2.f, hit)) {
-								solOk = true;
-								solP = hit.point;
-								solN = Normalize(hit.normal, V3(0.f, 1.f, 0.f));
+							if (ground->Cast(Madd(target, V3(0.f, 1.f, 0.f), 0.8f), V3(0.f, -1.f, 0.f), 2.f, hit)) {
+								groundOk = true;
+								groundP = hit.point;
+								groundN = Normalize(hit.normal, V3(0.f, 1.f, 0.f));
 							}
 						}
 						// ⚠️ PRECISION : on integre en coordonnees RELATIVES a l'ancre (des
 						// vecteurs de la taille de l'os), et la vitesse de l'ancre est prise
-						// EXACTE (vAncre). En coordonnees monde, a petit pas, l'erreur
+						// EXACTE (vAnchor). En coordonnees monde, a petit pas, l'erreur
 						// d'arrondi d'une position (1e-7 m a 3 m) divisee par h devenait une
 						// vitesse parasite : le ressort ne se posait plus a 5 000 i/s.
-						const NkVec3f vCible = Scale(Sub(cible, b.prevTarget), 1.f / dt);
-						const NkVec3f vAncre = Scale(Sub(ancre, b.prevAnchor), 1.f / dt);
-						const NkVec3f relCible0 = Sub(b.prevTarget, b.prevAnchor), relCible1 = Sub(cible, ancre);
+						const NkVec3f vTarget = Scale(Sub(target, b.prevTarget), 1.f / dt);
+						const NkVec3f vAnchor = Scale(Sub(anchor, b.prevAnchor), 1.f / dt);
+						const NkVec3f relTarget0 = Sub(b.prevTarget, b.prevAnchor), relTarget1 = Sub(target, anchor);
 						NkVec3f r = Sub(b.p, b.prevAnchor); // la pointe, relative a l'ancre
 						for (uint32 s = 1; s <= nsub; ++s) {
 							const float32 a = (float32)s / (float32)nsub;
-							const NkVec3f A = Lerp(b.prevAnchor, ancre, a);
-							const NkVec3f tRel = Lerp(relCible0, relCible1, a); // cible - ancre
+							const NkVec3f A = Lerp(b.prevAnchor, anchor, a);
+							const NkVec3f tRel = Lerp(relTarget0, relTarget1, a); // cible - ancre
 							const NkVec3f r0 = r;
-							if (explicite) {
+							if (explicitStep) {
 								// MUTATION : Euler explicite, un pas par image.
 								const NkVec3f acc = Add(Add(Scale(Sub(tRel, r0), pr.stiffness),
-															Scale(Sub(vCible, b.v), pr.damping)),
+															Scale(Sub(vTarget, b.v), pr.damping)),
 														Add(Scale(b.v, -pr.drag), g));
-								r = Add(r0, Scale(Sub(b.v, vAncre), h));
+								r = Add(r0, Scale(Sub(b.v, vAnchor), h));
 								b.v = Madd(b.v, acc, h);
 							} else {
 								const float32 den = 1.f + h * (pr.damping + pr.drag) + h * h * pr.stiffness;
 								const NkVec3f num =
-									Madd(b.v, Add(Add(Scale(Sub(tRel, r0), pr.stiffness), Scale(vCible, pr.damping)), g), h);
+									Madd(b.v, Add(Add(Scale(Sub(tRel, r0), pr.stiffness), Scale(vTarget, pr.damping)), g), h);
 								b.v = Scale(num, 1.f / den);
-								r = Add(r0, Scale(Sub(b.v, vAncre), h));
+								r = Add(r0, Scale(Sub(b.v, vAnchor), h));
 							}
 							// La longueur de l'os.
 							const NkVec3f dAnim = Normalize(tRel, V3(0.f, -1.f, 0.f));
@@ -249,36 +249,36 @@ namespace nkentseu {
 									r = Scale(Normalize(r, d), b.length);
 								}
 							}
-							if (solOk) {
+							if (groundOk) {
 								// Projection EXACTE sur (sphere de l'os) inter (demi-espace au-dessus du
 								// sol) : la composante normale remonte au minimum, la tangente garde
 								// sa direction et la longueur de l'os est exacte.
-								const float32 hMin = groundRadius - Dot(Sub(A, solP), solN);
-								const float32 rn = Dot(r, solN);
+								const float32 hMin = groundRadius - Dot(Sub(A, groundP), groundN);
+								const float32 rn = Dot(r, groundN);
 								if (rn < hMin) {
 									const float32 hn = hMin < b.length ? hMin : b.length;
-									const NkVec3f rt = Sub(r, Scale(solN, rn));
-									const float32 reste = b.length * b.length - hn * hn;
-									r = Add(Scale(solN, hn), Scale(Normalize(rt, AnyPerpendicular(solN)),
-																	 std::sqrt(reste > 0.f ? reste : 0.f)));
+									const NkVec3f rt = Sub(r, Scale(groundN, rn));
+									const float32 remaining = b.length * b.length - hn * hn;
+									r = Add(Scale(groundN, hn), Scale(Normalize(rt, AnyPerpendicular(groundN)),
+																	 std::sqrt(remaining > 0.f ? remaining : 0.f)));
 								}
 							}
-							if (!explicite)
-								b.v = Add(Scale(Sub(r, r0), 1.f / h), vAncre);
+							if (!explicitStep)
+								b.v = Add(Scale(Sub(r, r0), 1.f / h), vAnchor);
 						}
-						b.p = Add(ancre, r);						b.prevTarget = cible;
-						b.prevAnchor = ancre;
-						const float32 vit = Length(b.v);
-						if (vit > mLastMaxSpeed)
-							mLastMaxSpeed = vit;
+						b.p = Add(anchor, r);						b.prevTarget = target;
+						b.prevAnchor = anchor;
+						const float32 speed = Length(b.v);
+						if (speed > mLastMaxSpeed)
+							mLastMaxSpeed = speed;
 						// L'os tourne vers sa pointe simulee, au dosage de la chaine.
-						NkRtQuat q = QFromTo(Sub(cible, ancre), Sub(b.p, ancre));
+						NkRtQuat q = QFromTo(Sub(target, anchor), Sub(b.p, anchor));
 						if (ch.weight < 0.999f)
 							q = QScale(q, Clamp(ch.weight, 0.f, 1.f));
 						const float32 dev = QAngle(q);
 						if (dev > mLastMaxDev)
 							mLastMaxDev = dev;
-						RotateAbout(world[b.joint], q, ancre);
+						RotateAbout(world[b.joint], q, anchor);
 						rig.RefreshDescendants(b.joint, local, world);
 					}
 				}

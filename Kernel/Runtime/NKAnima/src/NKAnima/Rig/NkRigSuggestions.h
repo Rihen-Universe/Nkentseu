@@ -74,8 +74,8 @@ namespace nkentseu {
 				NkVector<math::NkVec3f> positions;
 				NkVector<int32> bones;
 				NkVector<NkString> names;
-				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoide;
-				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Chaleur;
+				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
+				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat;
 		};
 
 		/// UN CONSEIL.
@@ -94,7 +94,7 @@ namespace nkentseu {
 		struct NkRigSuggestOptions {
 				/// Le repere de l'OBJET (du repos a l'espace affiche) : la structure se lit
 				/// Y en haut, et CesiumMan est rigge couche. Identite le plus souvent.
-				math::NkMat4f objet = math::NkMat4f::Identity();
+				math::NkMat4f object = math::NkMat4f::Identity();
 				/// Ecart de symetrie d'une paire de reperes, en part de la hauteur.
 				float32 symmetryTolerance = 0.01f;
 		};
@@ -105,12 +105,12 @@ namespace nkentseu {
 		/// APPLIQUE un conseil : UNE operation du document (un seul Ctrl+Z).
 		/// `effet` (optionnel) : ce qui a change, en une phrase. Faux si rien n'a pu
 		/// etre fait (et l'historique n'en garde rien).
-		bool NkRigApplySuggestion(NkRigDocument &doc, const NkRigSuggestion &s, NkString *effet = nullptr);
+		bool NkRigApplySuggestion(NkRigDocument &doc, const NkRigSuggestion &s, NkString *effect = nullptr);
 
 		/// LA STRUCTURE d'un squelette humanoide, lue dans ses positions : pour chaque
 		/// os, le nom du gabarit (« upperarm.L »), VIDE s'il n'a pas de role reconnu.
 		/// Rend le nombre d'os nommes ; 0 si la structure n'est pas humanoide.
-		uint32 NkRigGuessHumanoidNames(const NkArmature &a, const math::NkMat4f &objet, NkVector<NkString> &noms);
+		uint32 NkRigGuessHumanoidNames(const NkArmature &a, const math::NkMat4f &object, NkVector<NkString> &names);
 
 	} // namespace anim
 } // namespace nkentseu

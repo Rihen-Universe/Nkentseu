@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKAnima/tests/test_melange.cpp — LE MELANGE D'ANIMATIONS (2026-10-01 soir).
+// NKAnima/tests/test_blend.cpp — LE MELANGE D'ANIMATIONS (2026-10-01 soir).
 //
 // PRE-ENREGISTREMENT (ecrit avant le premier build) :
 //   (m1)  la « Courbe » d'une piste de propriete est une VRAIE courbe : Hermite,
@@ -45,30 +45,30 @@ using Kind = anim::NkAnimStateMachine::NkCondKind;
 using PK = anim::NkAnimationClip::NkPropertyKind;
 
 namespace {
-	bool Pres(float32 a, float32 b, float32 tol = 1e-3f) {
+	bool Close(float32 a, float32 b, float32 tol = 1e-3f) {
 		return std::fabs(a - b) < tol;
 	}
 
 	/// Un clip de proprietes CONSTANTES : chaque (cible, propriete) tient sa valeur.
-	anim::NkAnimationClip ClipConst(const char *nom, float32 duree,
-									std::initializer_list<std::pair<const char *, float32>> valeurs, const char *cible = "") {
+	anim::NkAnimationClip ClipConst(const char *name, float32 duration,
+									std::initializer_list<std::pair<const char *, float32>> values, const char *target = "") {
 		anim::NkAnimationClip c;
-		c.name = nom;
-		c.duration = duree;
-		for (const auto &v : valeurs) {
-			anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack(cible, v.first, PK::NK_NUMBER);
+		c.name = name;
+		c.duration = duration;
+		for (const auto &v : values) {
+			anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack(target, v.first, PK::NK_NUMBER);
 			p.curve.AddKey(0.f, math::NkVec4f(v.second, 0.f, 0.f, 0.f));
-			p.curve.AddKey(duree, math::NkVec4f(v.second, 0.f, 0.f, 0.f));
+			p.curve.AddKey(duration, math::NkVec4f(v.second, 0.f, 0.f, 0.f));
 		}
 		return c;
 	}
 
 	/// Un clip d'un os, fige en x (translation pure).
-	anim::NkAnimationClip ClipOs(const char *nom, float32 x, uint32 nbOs = 1) {
+	anim::NkAnimationClip BoneClip(const char *name, float32 x, uint32 boneCount = 1) {
 		anim::NkAnimationClip c;
-		c.name = nom;
-		c.ResizeBones(nbOs);
-		for (uint32 j = 0; j < nbOs; ++j) {
+		c.name = name;
+		c.ResizeBones(boneCount);
+		for (uint32 j = 0; j < boneCount; ++j) {
 			const math::NkMat4f m = math::NkMat4f::Translate(math::NkVec3f(x, 0.f, 0.f));
 			c.AddBoneKey(j, 0.f, m);
 			c.AddBoneKey(j, 1.f, m);
@@ -77,17 +77,17 @@ namespace {
 		return c;
 	}
 
-	float32 Valeur(const anim::NkAnimPose &p, const char *cible, const char *prop) {
-		const int32 i = p.FindProp(cible, prop);
+	float32 Value(const anim::NkAnimPose &p, const char *target, const char *prop) {
+		const int32 i = p.FindProp(target, prop);
 		return i >= 0 ? p.props[(uint32)i].value.x : -999.f;
 	}
-	float32 Couverture(const anim::NkAnimPose &p, const char *cible, const char *prop) {
-		const int32 i = p.FindProp(cible, prop);
+	float32 Coverage(const anim::NkAnimPose &p, const char *target, const char *prop) {
+		const int32 i = p.FindProp(target, prop);
 		return i >= 0 ? p.props[(uint32)i].weight : -1.f;
 	}
 
 	/// Un registre de clips pour les recherches par nom.
-	struct Registre {
+	struct Registry {
 			NkVector<anim::NkAnimationClip> clips;
 			anim::NkClipLookup Lookup() {
 				return [this](const NkString &n) -> const anim::NkAnimationClip * {
@@ -103,7 +103,7 @@ namespace {
 } // namespace
 
 // (m1)
-TEST_CASE(NKAnima, MELANGE_m1_CourbeHermiteEtTangentes) {
+TEST_CASE(NKAnima, BLEND_m1_HermiteCurveAndTangents) {
 	anim::NkAnimationClip c;
 	c.name = "courbe";
 	anim::NkAnimationClip::NkPropertyTrack &p = c.AddPropertyTrack("", "x", PK::NK_NUMBER);
@@ -113,26 +113,26 @@ TEST_CASE(NKAnima, MELANGE_m1_CourbeHermiteEtTangentes) {
 	c.RecalcDuration();
 	float32 in = 1.f, out = 1.f;
 	p.KeySlopes(1, 0, in, out);
-	ASSERT_TRUE(Pres(in, 0.f) && Pres(out, 0.f)); // un sommet : plate
-	ASSERT_TRUE(Pres(p.Evaluate(0.5f).x, 5.f));	  // pentes nulles aux deux bouts
-	ASSERT_TRUE(Pres(p.Evaluate(1.25f).x, p.curve.Evaluate(1.25f).x) && Pres(p.Evaluate(1.25f).x, 8.5f)); // lineaire : inchange
+	ASSERT_TRUE(Close(in, 0.f) && Close(out, 0.f)); // un sommet : plate
+	ASSERT_TRUE(Close(p.Evaluate(0.5f).x, 5.f));	  // pentes nulles aux deux bouts
+	ASSERT_TRUE(Close(p.Evaluate(1.25f).x, p.curve.Evaluate(1.25f).x) && Close(p.Evaluate(1.25f).x, 8.5f)); // lineaire : inchange
 	// Une tangente a la main sur la cle du milieu : arriver en montant creuse avant.
 	p.tangents.Resize(3);
 	p.tangents[1].mode = anim::NkTangentMode::NK_USER;
 	p.tangents[1].out = math::NkVec4f(8.f, 0.f, 0.f, 0.f);
-	const float32 plie = p.Evaluate(0.5f).x;
-	ASSERT_TRUE(plie < 4.5f);
+	const float32 bent = p.Evaluate(0.5f).x;
+	ASSERT_TRUE(bent < 4.5f);
 	ASSERT_TRUE(c.SaveBinary("nkanima_test_tang.nkanim"));
 	anim::NkAnimationClip lu;
 	ASSERT_TRUE(lu.LoadBinary("nkanima_test_tang.nkanim"));
 	ASSERT_EQUAL(3u, (uint32)lu.propertyTracks[0].tangents.Size());
 	ASSERT_TRUE(lu.propertyTracks[0].tangents[1].mode == anim::NkTangentMode::NK_USER);
-	ASSERT_TRUE(Pres(lu.propertyTracks[0].Evaluate(0.5f).x, plie));
+	ASSERT_TRUE(Close(lu.propertyTracks[0].Evaluate(0.5f).x, bent));
 	NkFile::Delete("nkanima_test_tang.nkanim");
 }
 
 // (m2)
-TEST_CASE(NKAnima, MELANGE_m2_ProprietesParCouverture) {
+TEST_CASE(NKAnima, BLEND_m2_PropertiesByCoverage) {
 	anim::NkAnimPose a, b;
 	a.Prop("", "x").value.x = 0.f;
 	a.Prop("", "x").weight = 1.f;
@@ -150,18 +150,18 @@ TEST_CASE(NKAnima, MELANGE_m2_ProprietesParCouverture) {
 	pal0.weight = 1.f;
 	anim::NkAnimPose r = a;
 	anim::NkBlendPose(r, b, 0.25f);
-	ASSERT_TRUE(Pres(Valeur(r, "", "x"), 2.5f) && Pres(Couverture(r, "", "x"), 1.f));
-	ASSERT_TRUE(Pres(Valeur(r, "", "seul_b"), 4.f) && Pres(Couverture(r, "", "seul_b"), 0.25f));
-	ASSERT_TRUE(Pres(Couverture(r, "", "seul_a"), 0.75f));
-	ASSERT_TRUE(Pres(Valeur(r, "", "visible"), 0.f)); // un palier ne glisse pas...
+	ASSERT_TRUE(Close(Value(r, "", "x"), 2.5f) && Close(Coverage(r, "", "x"), 1.f));
+	ASSERT_TRUE(Close(Value(r, "", "seul_b"), 4.f) && Close(Coverage(r, "", "seul_b"), 0.25f));
+	ASSERT_TRUE(Close(Coverage(r, "", "seul_a"), 0.75f));
+	ASSERT_TRUE(Close(Value(r, "", "visible"), 0.f)); // un palier ne glisse pas...
 	anim::NkAnimPose r2 = a;
 	anim::NkBlendPose(r2, b, 0.6f);
-	ASSERT_TRUE(Pres(Valeur(r2, "", "visible"), 1.f)); // ...il bascule a mi-chemin
+	ASSERT_TRUE(Close(Value(r2, "", "visible"), 1.f)); // ...il bascule a mi-chemin
 }
 
 // (m3)
-TEST_CASE(NKAnima, MELANGE_m3_OsEtMasque) {
-	anim::NkAnimationClip a = ClipOs("a", 0.f, 2), b = ClipOs("b", 10.f, 2);
+TEST_CASE(NKAnima, BLEND_m3_BonesAndMask) {
+	anim::NkAnimationClip a = BoneClip("a", 0.f, 2), b = BoneClip("b", 10.f, 2);
 	a.jointNames.PushBack("Hanches");
 	a.jointNames.PushBack("Torse");
 	a.jointParent.PushBack(-1);
@@ -171,24 +171,24 @@ TEST_CASE(NKAnima, MELANGE_m3_OsEtMasque) {
 	anim::NkSampleClip(b, 0.5f, pb);
 	anim::NkAnimPose r = pa;
 	anim::NkBlendPose(r, pb, 0.3f);
-	ASSERT_TRUE(Pres(r.bones[0].t.x, 3.f) && Pres(r.bones[1].t.x, 3.f));
-	anim::NkAnimMask torse;
+	ASSERT_TRUE(Close(r.bones[0].t.x, 3.f) && Close(r.bones[1].t.x, 3.f));
+	anim::NkAnimMask torso;
 	anim::NkAnimMask::Entry e;
 	e.path = "Torse";
-	torse.entries.PushBack(e);
-	NkVector<float32> poids;
-	torse.BoneWeights(a, poids);
-	ASSERT_TRUE(poids.Size() == 2u && Pres(poids[0], 0.f) && Pres(poids[1], 1.f));
+	torso.entries.PushBack(e);
+	NkVector<float32> weight;
+	torso.BoneWeights(a, weight);
+	ASSERT_TRUE(weight.Size() == 2u && Close(weight[0], 0.f) && Close(weight[1], 1.f));
 	anim::NkAnimPose m = pa;
-	anim::NkBlendPose(m, pb, 1.f, &poids);
-	ASSERT_TRUE(Pres(m.bones[0].t.x, 0.f) && Pres(m.bones[1].t.x, 10.f)); // jambes intactes, torse remplace
+	anim::NkBlendPose(m, pb, 1.f, &weight);
+	ASSERT_TRUE(Close(m.bones[0].t.x, 0.f) && Close(m.bones[1].t.x, 10.f)); // jambes intactes, torse remplace
 	// Le meme masque pour des PROPRIETES 2D : « Torse » couvre « Torse/Bras ».
-	ASSERT_TRUE(Pres(torse.TargetWeight("Torse/Bras"), 1.f) && Pres(torse.TargetWeight("Jambes"), 0.f));
+	ASSERT_TRUE(Close(torso.TargetWeight("Torse/Bras"), 1.f) && Close(torso.TargetWeight("Jambes"), 0.f));
 }
 
 // (m4)
-TEST_CASE(NKAnima, MELANGE_m4_Additif) {
-	anim::NkAnimationClip base = ClipOs("base", 5.f), pose = ClipOs("pose", 7.f), ref = ClipOs("ref", 2.f);
+TEST_CASE(NKAnima, BLEND_m4_Additive) {
+	anim::NkAnimationClip base = BoneClip("base", 5.f), pose = BoneClip("pose", 7.f), ref = BoneClip("ref", 2.f);
 	anim::NkAnimPose pb, pp, pr, d;
 	anim::NkSampleClip(base, 0.f, pb);
 	anim::NkSampleClip(pose, 0.f, pp);
@@ -204,15 +204,15 @@ TEST_CASE(NKAnima, MELANGE_m4_Additif) {
 	pr.Prop("", "absente").value.x = 0.f;
 	pr.Prop("", "absente").weight = 1.f;
 	anim::NkMakeAdditive(pp, pr, d);
-	ASSERT_TRUE(Pres(d.bones[0].t.x, 5.f));
+	ASSERT_TRUE(Close(d.bones[0].t.x, 5.f));
 	anim::NkApplyAdditive(pb, d, 0.5f);
-	ASSERT_TRUE(Pres(pb.bones[0].t.x, 7.5f));
-	ASSERT_TRUE(Pres(Valeur(pb, "", "y"), 2.f)); // 1 + (4 - 2) x 0,5
+	ASSERT_TRUE(Close(pb.bones[0].t.x, 7.5f));
+	ASSERT_TRUE(Close(Value(pb, "", "y"), 2.f)); // 1 + (4 - 2) x 0,5
 	ASSERT_TRUE(pb.FindProp("", "absente") < 0);	 // la base ne l'anime pas
 }
 
 // (m5)
-TEST_CASE(NKAnima, MELANGE_m5_PoidsDesArbres) {
+TEST_CASE(NKAnima, BLEND_m5_TreeWeights) {
 	anim::NkBlendSpaceDef un;
 	un.dims = 1;
 	un.AddSample("idle", 0.f);
@@ -220,30 +220,30 @@ TEST_CASE(NKAnima, MELANGE_m5_PoidsDesArbres) {
 	un.AddSample("course", 3.f);
 	NkVector<float32> w;
 	un.Weights(2.f, 0.f, w);
-	ASSERT_TRUE(Pres(w[0], 0.f) && Pres(w[1], 0.5f) && Pres(w[2], 0.5f));
+	ASSERT_TRUE(Close(w[0], 0.f) && Close(w[1], 0.5f) && Close(w[2], 0.5f));
 	un.Weights(-1.f, 0.f, w);
-	ASSERT_TRUE(Pres(w[0], 1.f));
+	ASSERT_TRUE(Close(w[0], 1.f));
 	un.Weights(4.f, 0.f, w);
-	ASSERT_TRUE(Pres(w[2], 1.f));
-	anim::NkBlendSpaceDef deux;
-	deux.dims = 2;
-	deux.AddSample("idle", 0.f, 0.f);
-	deux.AddSample("avant", 0.f, 1.f);
-	deux.AddSample("gauche", -1.f, 0.f);
-	deux.AddSample("droite", 1.f, 0.f);
-	deux.Weights(0.f, 1.f, w);
-	ASSERT_TRUE(Pres(w[1], 1.f) && Pres(w[0] + w[2] + w[3], 0.f));
-	deux.Weights(0.5f, 0.5f, w);
-	float32 somme = 0.f;
+	ASSERT_TRUE(Close(w[2], 1.f));
+	anim::NkBlendSpaceDef two;
+	two.dims = 2;
+	two.AddSample("idle", 0.f, 0.f);
+	two.AddSample("avant", 0.f, 1.f);
+	two.AddSample("gauche", -1.f, 0.f);
+	two.AddSample("droite", 1.f, 0.f);
+	two.Weights(0.f, 1.f, w);
+	ASSERT_TRUE(Close(w[1], 1.f) && Close(w[0] + w[2] + w[3], 0.f));
+	two.Weights(0.5f, 0.5f, w);
+	float32 sum = 0.f;
 	for (uint32 i = 0; i < 4; ++i) {
-		somme += w[i];
+		sum += w[i];
 	}
-	ASSERT_TRUE(Pres(somme, 1.f) && w[3] > 0.f && w[1] > 0.f && Pres(w[2], 0.f));
+	ASSERT_TRUE(Close(sum, 1.f) && w[3] > 0.f && w[1] > 0.f && Close(w[2], 0.f));
 }
 
 // (m6)
-TEST_CASE(NKAnima, MELANGE_m6_ArbreDeProprietes) {
-	Registre reg;
+TEST_CASE(NKAnima, BLEND_m6_PropertyTree) {
+	Registry reg;
 	reg.clips.PushBack(ClipConst("idle", 1.f, {{"Transform.position", 0.f}}));
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"Transform.position", 10.f}}));
 	reg.clips.PushBack(ClipConst("course", 2.f, {{"Transform.position", 30.f}}));
@@ -253,29 +253,29 @@ TEST_CASE(NKAnima, MELANGE_m6_ArbreDeProprietes) {
 	bs.AddSample("marche", 1.f);
 	bs.AddSample("course", 3.f);
 	anim::NkAnimPose p;
-	float32 duree = 0.f;
-	ASSERT_TRUE(anim::NkSampleBlendSpace(bs, 2.f, 0.f, 0.3f, reg.Lookup(), p, &duree));
-	ASSERT_TRUE(Pres(Valeur(p, "", "Transform.position"), 20.f));
-	ASSERT_TRUE(Pres(duree, 1.5f)); // 0,5 x 1 s + 0,5 x 2 s
+	float32 duration = 0.f;
+	ASSERT_TRUE(anim::NkSampleBlendSpace(bs, 2.f, 0.f, 0.3f, reg.Lookup(), p, &duration));
+	ASSERT_TRUE(Close(Value(p, "", "Transform.position"), 20.f));
+	ASSERT_TRUE(Close(duration, 1.5f)); // 0,5 x 1 s + 0,5 x 2 s
 }
 
 // (m7)
-TEST_CASE(NKAnima, MELANGE_m7_PistesDeClips) {
-	Registre reg;
+TEST_CASE(NKAnima, BLEND_m7_ClipTracks) {
+	Registry reg;
 	reg.clips.PushBack(ClipConst("A", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("B", 1.f, {{"x", 10.f}}));
-	anim::NkAnimationClip ondule;
-	ondule.name = "ondule";
-	ondule.duration = 1.f;
+	anim::NkAnimationClip wavy;
+	wavy.name = "ondule";
+	wavy.duration = 1.f;
 	{
-		anim::NkAnimationClip::NkPropertyTrack &p = ondule.AddPropertyTrack("", "x", PK::NK_NUMBER);
+		anim::NkAnimationClip::NkPropertyTrack &p = wavy.AddPropertyTrack("", "x", PK::NK_NUMBER);
 		p.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f));
 		p.curve.AddKey(1.f, math::NkVec4f(2.f, 0.f, 0.f, 0.f));
 	}
-	reg.clips.PushBack(ondule);
+	reg.clips.PushBack(wavy);
 	anim::NkAnimationClip seq;
 	seq.name = "sequence";
-	anim::NkClipStripTrack piste;
+	anim::NkClipStripTrack track;
 	anim::NkClipStrip a, b;
 	a.clip = "A";
 	a.start = 0.f;
@@ -285,19 +285,19 @@ TEST_CASE(NKAnima, MELANGE_m7_PistesDeClips) {
 	b.start = 0.5f;
 	b.length = 1.f;
 	b.blendIn = 0.5f;
-	piste.strips.PushBack(a);
-	piste.strips.PushBack(b);
-	seq.clipTracks.PushBack(piste);
+	track.strips.PushBack(a);
+	track.strips.PushBack(b);
+	seq.clipTracks.PushBack(track);
 	seq.RecalcDuration();
-	ASSERT_TRUE(Pres(seq.duration, 1.5f));
+	ASSERT_TRUE(Close(seq.duration, 1.5f));
 	const anim::NkClipLookup lk = reg.Lookup();
 	anim::NkAnimPose p;
 	anim::NkSampleClip(seq, 0.25f, p, &lk);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 0.f));
+	ASSERT_TRUE(Close(Value(p, "", "x"), 0.f));
 	anim::NkSampleClip(seq, 0.75f, p, &lk);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 5.f) && Pres(Couverture(p, "", "x"), 1.f)); // fondu croise
+	ASSERT_TRUE(Close(Value(p, "", "x"), 5.f) && Close(Coverage(p, "", "x"), 1.f)); // fondu croise
 	anim::NkSampleClip(seq, 1.25f, p, &lk);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 10.f));
+	ASSERT_TRUE(Close(Value(p, "", "x"), 10.f));
 	// Une piste ADDITIVE au-dessus : l'ondulation (0 -> 2) s'ajoute.
 	anim::NkClipStripTrack add;
 	add.additive = true;
@@ -308,20 +308,20 @@ TEST_CASE(NKAnima, MELANGE_m7_PistesDeClips) {
 	add.strips.PushBack(o);
 	seq.clipTracks.PushBack(add);
 	anim::NkSampleClip(seq, 1.25f, p, &lk);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 10.5f)); // 10 + (0,5 - 0)
+	ASSERT_TRUE(Close(Value(p, "", "x"), 10.5f)); // 10 + (0,5 - 0)
 	ASSERT_TRUE(seq.SaveBinary("nkanima_test_seq.nkanim"));
 	anim::NkAnimationClip lu;
 	ASSERT_TRUE(lu.LoadBinary("nkanima_test_seq.nkanim"));
 	ASSERT_EQUAL(2u, (uint32)lu.clipTracks.Size());
-	ASSERT_TRUE(lu.clipTracks[1].additive && Pres(lu.clipTracks[0].strips[1].blendIn, 0.5f));
+	ASSERT_TRUE(lu.clipTracks[1].additive && Close(lu.clipTracks[0].strips[1].blendIn, 0.5f));
 	anim::NkSampleClip(lu, 0.75f, p, &lk);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 6.5f)); // le fondu (5), plus l'ondulation a 0,75 s (1,5)
+	ASSERT_TRUE(Close(Value(p, "", "x"), 6.5f)); // le fondu (5), plus l'ondulation a 0,75 s (1,5)
 	NkFile::Delete("nkanima_test_seq.nkanim");
 }
 
 // (m8)
-TEST_CASE(NKAnima, MELANGE_m8_CourbeDeFondu) {
-	anim::NkAnimationClip a = ClipOs("a", 0.f), b = ClipOs("b", 10.f);
+TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
+	anim::NkAnimationClip a = BoneClip("a", 0.f), b = BoneClip("b", 10.f);
 	SM sm;
 	const int32 ia = sm.AddState("A", &a);
 	const int32 ib = sm.AddState("B", &b);
@@ -335,14 +335,14 @@ TEST_CASE(NKAnima, MELANGE_m8_CourbeDeFondu) {
 	sm.SetBool("go", true);
 	sm.Update(0.25f);
 	const float32 x = sm.GetState().boneMatrices[0][3][0];
-	ASSERT_TRUE(Pres(x, 10.f * 0.15625f)); // smoothstep(0,25)
-	NkVector<nk_uint8> octets;
-	sm.SaveToBytes(octets);
+	ASSERT_TRUE(Close(x, 10.f * 0.15625f)); // smoothstep(0,25)
+	NkVector<nk_uint8> bytes;
+	sm.SaveToBytes(bytes);
 	SM lu;
-	ASSERT_TRUE(lu.LoadFromBytes(octets.Data(), octets.Size()));
+	ASSERT_TRUE(lu.LoadFromBytes(bytes.Data(), bytes.Size()));
 	ASSERT_TRUE(lu.GetTransitionCurve(0) == anim::NkFadeCurve::NK_SMOOTH);
 	// Les PROPRIETES de deux etats designes par leur nom (Unkeny) se fondent.
-	Registre reg;
+	Registry reg;
 	reg.clips.PushBack(ClipConst("repos", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"x", 10.f}}));
 	anim::NkAnimController ctl;
@@ -355,17 +355,17 @@ TEST_CASE(NKAnima, MELANGE_m8_CourbeDeFondu) {
 	anim::NkAnimControllerRuntime rt;
 	anim::NkAnimPose p;
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 0.f));
+	ASSERT_TRUE(Close(Value(p, "", "x"), 0.f));
 	ctl.base.SetFloat("vitesse", 1.f);
 	anim::NkAdvanceController(ctl, rt, 0.25f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 5.f)); // a mi-fondu
+	ASSERT_TRUE(Close(Value(p, "", "x"), 5.f)); // a mi-fondu
 	anim::NkAdvanceController(ctl, rt, 0.5f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 10.f) && rt.layers[0].rt.current == r1);
+	ASSERT_TRUE(Close(Value(p, "", "x"), 10.f) && rt.layers[0].rt.current == r1);
 }
 
 // (m9)
-TEST_CASE(NKAnima, MELANGE_m9_CouchesMasquees) {
-	Registre reg;
+TEST_CASE(NKAnima, BLEND_m9_MaskedLayers) {
+	Registry reg;
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"angle", 10.f}}, "Jambes"));
 	reg.clips[0].AddPropertyTrack("Torse", "angle", PK::NK_NUMBER).curve.AddKey(0.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f));
 	reg.clips.PushBack(ClipConst("tir", 1.f, {{"angle", 0.f}}, "Jambes"));
@@ -375,35 +375,35 @@ TEST_CASE(NKAnima, MELANGE_m9_CouchesMasquees) {
 	anim::NkAnimController ctl;
 	ctl.base.SetStateClipRef(ctl.base.AddEmptyState("Marche"), "marche");
 	ctl.base.DeclareParam("visee", SM::NkParamKind::FLOAT, 1.f);
-	anim::NkAnimMask &torse = ctl.AddMask("HautDuCorps");
+	anim::NkAnimMask &torso = ctl.AddMask("HautDuCorps");
 	anim::NkAnimMask::Entry e;
 	e.path = "Torse";
-	torse.entries.PushBack(e);
-	anim::NkAnimLayer *haut = ctl.AddLayer("Tir", anim::NkLayerMode::NK_OVERRIDE, 1.f, "HautDuCorps");
-	ASSERT_TRUE(haut != nullptr);
-	haut->machine.SetStateClipRef(haut->machine.AddEmptyState("Tirer"), "tir");
-	haut->weightParam = "visee";
+	torso.entries.PushBack(e);
+	anim::NkAnimLayer *top = ctl.AddLayer("Tir", anim::NkLayerMode::NK_OVERRIDE, 1.f, "HautDuCorps");
+	ASSERT_TRUE(top != nullptr);
+	top->machine.SetStateClipRef(top->machine.AddEmptyState("Tirer"), "tir");
+	top->weightParam = "visee";
 	anim::NkAnimControllerRuntime rt;
 	anim::NkAnimPose p;
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "Jambes", "angle"), 10.f)); // les jambes courent
-	ASSERT_TRUE(Pres(Valeur(p, "Torse", "angle"), 90.f));	// le haut tire
+	ASSERT_TRUE(Close(Value(p, "Jambes", "angle"), 10.f)); // les jambes courent
+	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 90.f));	// le haut tire
 	ctl.base.SetFloat("visee", 0.5f);
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "Torse", "angle"), 50.f)); // le parametre de poids
+	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 50.f)); // le parametre de poids
 	// Une couche ADDITIVE (le souffle, mesure a sa premiere image) par-dessus.
 	ctl.base.SetFloat("visee", 1.f);
-	anim::NkAnimLayer *souffle = ctl.AddLayer("Souffle", anim::NkLayerMode::NK_ADDITIVE, 1.f);
-	ASSERT_TRUE(souffle != nullptr);
-	souffle->machine.SetStateClipRef(souffle->machine.AddEmptyState("Respirer"), "souffle");
+	anim::NkAnimLayer *breath = ctl.AddLayer("Souffle", anim::NkLayerMode::NK_ADDITIVE, 1.f);
+	ASSERT_TRUE(breath != nullptr);
+	breath->machine.SetStateClipRef(breath->machine.AddEmptyState("Respirer"), "souffle");
 	anim::NkAnimControllerRuntime rt2;
 	anim::NkAdvanceController(ctl, rt2, 0.f, reg.Lookup(), p);
 	anim::NkAdvanceController(ctl, rt2, 0.25f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "Torse", "angle"), 92.f)); // 90 + (2 - 0)
+	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 92.f)); // 90 + (2 - 0)
 }
 
 // (m10)
-TEST_CASE(NKAnima, MELANGE_m10_ControleurAllerRetour) {
+TEST_CASE(NKAnima, BLEND_m10_ControllerRoundTrip) {
 	anim::NkAnimController ctl;
 	const int32 s0 = ctl.base.AddEmptyState("Locomotion");
 	ctl.base.SetStateBlendRef(s0, "loco", 2);
@@ -419,21 +419,21 @@ TEST_CASE(NKAnima, MELANGE_m10_ControleurAllerRetour) {
 	anim::NkAnimLayer *l = ctl.AddLayer("Tir", anim::NkLayerMode::NK_ADDITIVE, 0.7f, "Haut");
 	l->weightParam = "visee";
 	l->machine.SetStateClipRef(l->machine.AddEmptyState("Tirer"), "tir");
-	NkVector<nk_uint8> octets;
-	ctl.SaveToBytes(octets);
+	NkVector<nk_uint8> bytes;
+	ctl.SaveToBytes(bytes);
 	anim::NkAnimController lu;
-	ASSERT_TRUE(lu.LoadFromBytes(octets.Data(), octets.Size()));
+	ASSERT_TRUE(lu.LoadFromBytes(bytes.Data(), bytes.Size()));
 	ASSERT_EQUAL(1u, (uint32)lu.layers.Size());
-	ASSERT_TRUE(lu.layers[0].mode == anim::NkLayerMode::NK_ADDITIVE && Pres(lu.layers[0].weight, 0.7f) &&
+	ASSERT_TRUE(lu.layers[0].mode == anim::NkLayerMode::NK_ADDITIVE && Close(lu.layers[0].weight, 0.7f) &&
 				lu.layers[0].mask == NkString("Haut") && lu.layers[0].weightParam == NkString("visee"));
 	ASSERT_EQUAL(1, lu.layers[0].machine.GetStateCount());
 	const anim::NkBlendSpaceDef *b = lu.FindBlendSpace("loco");
-	ASSERT_TRUE(b != nullptr && b->dims == 2 && b->samples.Size() == 2u && Pres(b->samples[1].rate, 1.5f));
-	ASSERT_TRUE(lu.FindMask("Haut") != nullptr && Pres(lu.FindMask("Haut")->entries[0].weight, 0.8f));
+	ASSERT_TRUE(b != nullptr && b->dims == 2 && b->samples.Size() == 2u && Close(b->samples[1].rate, 1.5f));
+	ASSERT_TRUE(lu.FindMask("Haut") != nullptr && Close(lu.FindMask("Haut")->entries[0].weight, 0.8f));
 	ASSERT_TRUE(lu.base.GetStateRefKind(0) == 3 && lu.base.GetStateRef(0) == NkString("loco"));
-	SM seule;
-	ASSERT_TRUE(seule.LoadFromBytes(octets.Data(), octets.Size())); // les sections neuves sont sautees
-	ASSERT_EQUAL(1, seule.GetStateCount());
+	SM alone;
+	ASSERT_TRUE(alone.LoadFromBytes(bytes.Data(), bytes.Size())); // les sections neuves sont sautees
+	ASSERT_EQUAL(1, alone.GetStateCount());
 	// Sans couche, arbre ni masque : le fichier d'une machine, octet pour octet.
 	anim::NkAnimController nu;
 	nu.base.AddEmptyState("A");
@@ -444,8 +444,8 @@ TEST_CASE(NKAnima, MELANGE_m10_ControleurAllerRetour) {
 }
 
 // (m11)
-TEST_CASE(NKAnima, MELANGE_m11_EtatArbreDansLaMachine) {
-	Registre reg;
+TEST_CASE(NKAnima, BLEND_m11_TreeStateInTheMachine) {
+	Registry reg;
 	reg.clips.PushBack(ClipConst("idle", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("course", 2.f, {{"x", 30.f}}));
 	anim::NkAnimController ctl;
@@ -460,20 +460,20 @@ TEST_CASE(NKAnima, MELANGE_m11_EtatArbreDansLaMachine) {
 	anim::NkAnimPose p;
 	ctl.base.SetFloat("vitesse", 1.5f);
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 15.f));
-	ASSERT_TRUE(Pres(rt.layers[0].durCur, 1.5f));
+	ASSERT_TRUE(Close(Value(p, "", "x"), 15.f));
+	ASSERT_TRUE(Close(rt.layers[0].durCur, 1.5f));
 	anim::NkAdvanceController(ctl, rt, 0.75f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(rt.layers[0].phaseCur, 0.5f)); // 0,75 s sur 1,5 s
+	ASSERT_TRUE(Close(rt.layers[0].phaseCur, 0.5f)); // 0,75 s sur 1,5 s
 	ctl.base.SetFloat("vitesse", 3.f);
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
-	ASSERT_TRUE(Pres(Valeur(p, "", "x"), 30.f));
+	ASSERT_TRUE(Close(Value(p, "", "x"), 30.f));
 }
 
 // (m12) ajoute apres la contre-epreuve « le suivant devenu courant repart de
 // zero » que m11 laissait passer : la PHASE d'un arbre qui entre par un fondu
 // continue la ou le fondu l'a amenee.
-TEST_CASE(NKAnima, MELANGE_m12_PhaseContinueApresLeFondu) {
-	Registre reg;
+TEST_CASE(NKAnima, BLEND_m12_PhaseContinuesAfterTheFade) {
+	Registry reg;
 	reg.clips.PushBack(ClipConst("idle", 1.f, {{"x", 0.f}}));
 	reg.clips.PushBack(ClipConst("course", 1.f, {{"x", 30.f}}));
 	anim::NkAnimController ctl;
@@ -490,7 +490,7 @@ TEST_CASE(NKAnima, MELANGE_m12_PhaseContinueApresLeFondu) {
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
 	ctl.base.SetBool("go", true);
 	anim::NkAdvanceController(ctl, rt, 0.25f, reg.Lookup(), p); // mi-fondu : la phase du suivant a 0,25
-	ASSERT_TRUE(rt.layers[0].rt.next == s1 && Pres(rt.layers[0].phaseNext, 0.25f));
+	ASSERT_TRUE(rt.layers[0].rt.next == s1 && Close(rt.layers[0].phaseNext, 0.25f));
 	anim::NkAdvanceController(ctl, rt, 0.5f, reg.Lookup(), p); // le fondu finit : Loco courant
-	ASSERT_TRUE(rt.layers[0].rt.current == s1 && Pres(rt.layers[0].phaseCur, 0.75f));
+	ASSERT_TRUE(rt.layers[0].rt.current == s1 && Close(rt.layers[0].phaseCur, 0.75f));
 }

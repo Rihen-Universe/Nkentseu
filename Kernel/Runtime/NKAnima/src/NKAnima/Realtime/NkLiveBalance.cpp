@@ -14,11 +14,11 @@ namespace nkentseu {
 				struct P2 {
 						float32 x, z;
 				};
-				float32 Croix(const P2 &o, const P2 &a, const P2 &b) {
+				float32 Cross(const P2 &o, const P2 &a, const P2 &b) {
 					return (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
 				}
 				/// Enveloppe convexe (chaine monotone d'Andrew), sens trigonometrique.
-				uint32 Enveloppe(P2 *p, uint32 n, P2 *h) {
+				uint32 ConvexHull(P2 *p, uint32 n, P2 *h) {
 					// Tri par insertion (n <= 32).
 					for (uint32 i = 1; i < n; ++i) {
 						const P2 v = p[i];
@@ -36,12 +36,12 @@ namespace nkentseu {
 					}
 					uint32 k = 0;
 					for (uint32 i = 0; i < n; ++i) {
-						while (k >= 2 && Croix(h[k - 2], h[k - 1], p[i]) <= 0.f)
+						while (k >= 2 && Cross(h[k - 2], h[k - 1], p[i]) <= 0.f)
 							--k;
 						h[k++] = p[i];
 					}
 					for (uint32 i = n - 1, t = k + 1; i-- > 0;) {
-						while (k >= t && Croix(h[k - 2], h[k - 1], p[i]) <= 0.f)
+						while (k >= t && Cross(h[k - 2], h[k - 1], p[i]) <= 0.f)
 							--k;
 						h[k++] = p[i];
 					}
@@ -55,25 +55,25 @@ namespace nkentseu {
 					const float32 dx = q.x - (a.x + ux * t), dz = q.z - (a.z + uz * t);
 					return std::sqrt(dx * dx + dz * dz);
 				}
-				float32 MargeEnveloppe(const P2 &q, const P2 *h, uint32 k) {
+				float32 HullMargin(const P2 &q, const P2 *h, uint32 k) {
 					if (k == 0)
 						return -1e30f;
 					if (k == 1)
 						return -std::sqrt((q.x - h[0].x) * (q.x - h[0].x) + (q.z - h[0].z) * (q.z - h[0].z));
 					if (k == 2)
 						return -DistSegment(q, h[0], h[1]);
-					bool dedans = true;
+					bool inside = true;
 					float32 dmin = 1e30f;
 					for (uint32 i = 0; i < k; ++i) {
 						const P2 &a = h[i];
 						const P2 &b = h[(i + 1) % k];
-						if (Croix(a, b, q) < 0.f)
-							dedans = false;
+						if (Cross(a, b, q) < 0.f)
+							inside = false;
 						const float32 d = DistSegment(q, a, b);
 						if (d < dmin)
 							dmin = d;
 					}
-					return dedans ? dmin : -dmin;
+					return inside ? dmin : -dmin;
 				}
 			} // namespace
 
@@ -84,20 +84,20 @@ namespace nkentseu {
 				const uint32 n = count < kMaxSupport ? count : kMaxSupport;
 				for (uint32 i = 0; i < n; ++i)
 					tmp[i] = P2{pts[i].x, pts[i].z};
-				const uint32 k = Enveloppe(tmp, n, h);
-				return MargeEnveloppe(P2{p.x, p.z}, h, k);
+				const uint32 k = ConvexHull(tmp, n, h);
+				return HullMargin(P2{p.x, p.z}, h, k);
 			}
 
 			bool NkLiveBalance::Setup(const NkRtRig &rig, int32 pelvis) {
-				NkVector<NkString> noms;
-				noms.Resize(rig.Count());
-				bool nomme = false;
+				NkVector<NkString> names;
+				names.Resize(rig.Count());
+				bool named = false;
 				for (uint32 j = 0; j < rig.Count(); ++j) {
-					noms[j] = NkString(rig.Name(j));
-					nomme = nomme || rig.Name(j)[0] != '\0';
+					names[j] = NkString(rig.Name(j));
+					named = named || rig.Name(j)[0] != '\0';
 				}
-				if (nomme)
-					mMass.SetAnthropometric(noms);
+				if (named)
+					mMass.SetAnthropometric(names);
 				else
 					mMass.SetUniform((int32)rig.Count());
 				mPelvis = (pelvis >= 0 && (uint32)pelvis < rig.Count()) ? pelvis : -1;
@@ -120,19 +120,19 @@ namespace nkentseu {
 					mFollow = 1.f;
 					return;
 				}
-				float32 fixe = 0.f;
+				float32 pinned = 0.f;
 				for (uint32 i = 0; i < count; ++i) {
 					const uint32 a = ankles[i];
 					// La cheville et tout ce qu'elle porte restent plantes.
 					for (uint32 j = 0; j < rig.Count(); ++j) {
 						if (rig.IsInSubtree(j, a))
-							fixe += mMass.jointMass[j];
+							pinned += mMass.jointMass[j];
 					}
 					// Le genou suit a moitie (la jambe pivote autour de la cheville).
 					if (knees != nullptr && knees[i] < rig.Count())
-						fixe += 0.5f * mMass.jointMass[knees[i]];
+						pinned += 0.5f * mMass.jointMass[knees[i]];
 				}
-				mFollow = Clamp(1.f - fixe / total, 0.3f, 1.f);
+				mFollow = Clamp(1.f - pinned / total, 0.3f, 1.f);
 			}
 
 			void NkLiveBalance::Reset() {
@@ -150,8 +150,8 @@ namespace nkentseu {
 				if (mPelvis < 0)
 					return 0.f;
 				mCom = mMass.ComputeCOM(world, (int32)rig.Count());
-				float32 cibleX = 0.f, cibleZ = 0.f;
-				float32 marge = -1e30f;
+				float32 targetX = 0.f, targetZ = 0.f;
+				float32 margin = -1e30f;
 				if (support != nullptr && count > 0u) {
 					P2 tmp[kMaxSupport], h[2u * kMaxSupport + 2u];
 					const uint32 n = count < kMaxSupport ? count : kMaxSupport;
@@ -163,52 +163,52 @@ namespace nkentseu {
 					}
 					cx /= (float32)n;
 					cz /= (float32)n;
-					const uint32 k = Enveloppe(tmp, n, h);
+					const uint32 k = ConvexHull(tmp, n, h);
 					const P2 c0{mCom.x, mCom.z};
-					marge = MargeEnveloppe(c0, h, k);
-					mMarginBefore = marge;
+					margin = HullMargin(c0, h, k);
+					mMarginBefore = margin;
 					const NkLiveBalanceSettings &s = settings;
-					if (marge < s.targetMargin && !NkRtMutated(NK_RT_MUT_BALANCE_OFF)) {
+					if (margin < s.targetMargin && !NkRtMutated(NK_RT_MUT_BALANCE_OFF)) {
 						// Le plus petit pas vers le centre des appuis qui rend la marge voulue.
 						float32 lo = 0.f, hi = 1.f;
 						for (uint32 it = 0; it < 14u; ++it) {
 							const float32 m = 0.5f * (lo + hi);
 							const P2 q{c0.x + (cx - c0.x) * m, c0.z + (cz - c0.z) * m};
-							if (MargeEnveloppe(q, h, k) >= s.targetMargin)
+							if (HullMargin(q, h, k) >= s.targetMargin)
 								hi = m;
 							else
 								lo = m;
 						}
 						const float32 f = mFollow > 0.05f ? mFollow : 0.05f;
-						cibleX = (cx - c0.x) * hi / f;
-						cibleZ = (cz - c0.z) * hi / f;
-						const float32 l = std::sqrt(cibleX * cibleX + cibleZ * cibleZ);
+						targetX = (cx - c0.x) * hi / f;
+						targetZ = (cz - c0.z) * hi / f;
+						const float32 l = std::sqrt(targetX * targetX + targetZ * targetZ);
 						if (l > s.maxShift && l > 1e-9f) {
-							cibleX *= s.maxShift / l;
-							cibleZ *= s.maxShift / l;
+							targetX *= s.maxShift / l;
+							targetZ *= s.maxShift / l;
 						}
 					}
 				}
-				const float32 poids = Clamp(settings.weight, 0.f, 1.f);
-				cibleX *= poids;
-				cibleZ *= poids;
+				const float32 weight = Clamp(settings.weight, 0.f, 1.f);
+				targetX *= weight;
+				targetZ *= weight;
 				if (!mPrimed) {
-					mShiftX = cibleX;
-					mShiftZ = cibleZ;
+					mShiftX = targetX;
+					mShiftZ = targetZ;
 					mVelX = mVelZ = 0.f;
 					mPrimed = true;
 				} else {
-					NkRtSmoothDamp(mShiftX, mVelX, cibleX, settings.smoothTime, dt);
-					NkRtSmoothDamp(mShiftZ, mVelZ, cibleZ, settings.smoothTime, dt);
+					NkRtSmoothDamp(mShiftX, mVelX, targetX, settings.smoothTime, dt);
+					NkRtSmoothDamp(mShiftZ, mVelZ, targetZ, settings.smoothTime, dt);
 				}
 				const uint32 pj = (uint32)mPelvis;
 				world[pj].m30 += mShiftX;
 				world[pj].m32 += mShiftZ;
 				rig.RefreshDescendants(pj, local, world);
 				if (support == nullptr || count == 0u)
-					return marge;
-				const NkVec3f predit = V3(mCom.x + mShiftX * mFollow, mCom.y, mCom.z + mShiftZ * mFollow);
-				return SignedMargin(predit, support, count);
+					return margin;
+				const NkVec3f predicted = V3(mCom.x + mShiftX * mFollow, mCom.y, mCom.z + mShiftZ * mFollow);
+				return SignedMargin(predicted, support, count);
 			}
 
 		} // namespace rt

@@ -31,11 +31,11 @@ namespace nkentseu {
 		/// Les PARTIES d'un document (ce qu'une photo d'annulation garde).
 		enum NkRigPart : uint32 {
 			NK_RigPart_Armature = 1u,
-			NK_RigPart_Poids = 2u,
-			NK_RigPart_Formes = 4u,
-			NK_RigPart_Reperes = 8u,
-			NK_RigPart_Controles = 16u,
-			NK_RigPart_Tout = 31u,
+			NK_RigPart_Weights = 2u,
+			NK_RigPart_Shapes = 4u,
+			NK_RigPart_Landmarks = 8u,
+			NK_RigPart_Controls = 16u,
+			NK_RigPart_All = 31u,
 		};
 
 		class NkRigDocument {
@@ -45,16 +45,16 @@ namespace nkentseu {
 				NkSkinWeights weights;
 				NkShapeKeySet shapes;
 				NkVector<NkRigLandmark> landmarks;
-				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoide;
+				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
 				/// (08/12/2026, etude-rig-tripo-19, D8) poids par la chaleur : visibilite vers la partie de l'os qui
-				/// est DANS le volume (NkAutoWeightOptions::visibiliteInterieure). Faux par defaut : la chaleur d'avant.
-				bool poidsVisibiliteInterieure = false;
+				/// est DANS le volume (NkAutoWeightOptions::innerVisibility). Faux par defaut : la chaleur d'avant.
+				bool weightInnerVisibility = false;
 				/// (08/12/2026, etude-rig-tripo-20, D8) reperes : la profondeur de l'epaule au milieu du corps
-				/// (NkAutoRigOptions::reperesDansLeVolume). Faux par defaut : les reperes d'avant.
-				bool reperesDansLeVolume = false;
+				/// (NkAutoRigOptions::landmarksInsideVolume). Faux par defaut : les reperes d'avant.
+				bool landmarksInsideVolume = false;
 				NkVector<NkRigControl> controls;
 				/// La SYMETRIE X des gestes (os, reperes, peinture, sculpture).
-				bool symetrie = true;
+				bool symmetry = true;
 
 				/// Change a chaque modification (l'interface resynchronise le GPU).
 				uint32 revision = 0;
@@ -126,9 +126,9 @@ namespace nkentseu {
 				// ── Le rig automatique ──────────────────────────────────────────
 				bool DetectLandmarks(NkRigTemplate t, NkAutoRigReport *report = nullptr);
 				bool MoveLandmark(const char *id, const math::NkVec3f &p, uint32 fusion = 0);
-				/// L'armature et les controles depuis les reperes ; `poidsAuto` : les
+				/// L'armature et les controles depuis les reperes ; `autoWeights` : les
 				/// poids aussi (une seule entree d'annulation pour le tout).
-				bool BuildRig(NkRigTemplate t, bool poidsAuto, NkAutoWeightMethod methode, NkAutoWeightReport *report = nullptr);
+				bool BuildRig(NkRigTemplate t, bool autoWeights, NkAutoWeightMethod method, NkAutoWeightReport *report = nullptr);
 				/// Depuis des JOINTS existants (un glTF deja rigge) : l'armature, sans annulation.
 				void ImportJoints(const math::NkMat4f *world, const int32 *parent, const NkString *names, uint32 n);
 				/// (05/10) Les CONTROLES du gabarit sur l'armature telle qu'elle est (par
@@ -137,7 +137,7 @@ namespace nkentseu {
 				uint32 GenerateControls(NkRigTemplate t);
 
 				// ── La peau ──────────────────────────────────────────────────────
-				bool AutoWeights(NkAutoWeightMethod methode, NkAutoWeightReport *report = nullptr);
+				bool AutoWeights(NkAutoWeightMethod method, NkAutoWeightReport *report = nullptr);
 				void BeginStroke(const char *label = "Peinture des poids");
 				uint32 Dab(int32 bone, const NkWeightBrush &brush, const uint32 *verts, const float32 *factors, uint32 n);
 				/// Fin du trait ; un trait qui n'a rien change est retire de l'historique.
@@ -145,11 +145,11 @@ namespace nkentseu {
 				bool InStroke() const {
 					return mTrait;
 				}
-				bool SetVertexWeight(uint32 v, int32 bone, float32 w, bool normaliser);
+				bool SetVertexWeight(uint32 v, int32 bone, float32 w, bool normalize);
 				void NormalizeWeights();
 				void LimitWeights(uint32 n);
-				uint32 PruneWeights(float32 seuil);
-				uint32 MirrorWeights(bool depuisGauche);
+				uint32 PruneWeights(float32 threshold);
+				uint32 MirrorWeights(bool fromLeft);
 				NkWeightCheck CheckWeights() const {
 					return NkCheckWeights(weights, armature);
 				}
@@ -180,7 +180,7 @@ namespace nkentseu {
 				/// sourcils_leves, clin_oeil.L/.R, levres_pincees), par deformation de
 				/// zones de la TETE (au-dessus du repere « menton », ou de l'os « head »).
 				/// Rend le nombre de formes creees ; `pourquoi` dit un refus.
-				uint32 AddFaceShapes(const NkVector<NkString> &noms, NkString *pourquoi = nullptr);
+				uint32 AddFaceShapes(const NkVector<NkString> &names, NkString *reason = nullptr);
 				static const char *const *FaceShapeNames(uint32 &n);
 
 			private:
@@ -192,10 +192,10 @@ namespace nkentseu {
 						NkShapeKeySet shapes;
 						NkVector<NkRigLandmark> landmarks;
 						NkVector<NkRigControl> controls;
-						NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoide;
+						NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
 				};
-				Photo Prendre(const char *label, uint32 parts) const;
-				void Rendre(const Photo &p);
+				Photo Capture(const char *label, uint32 parts) const;
+				void Restore(const Photo &p);
 				NkVector<Photo> mUndo, mRedo;
 				uint32 mFusion = 0;
 				bool mTrait = false;

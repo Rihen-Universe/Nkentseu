@@ -70,7 +70,7 @@ namespace nkentseu {
 				void Limit(uint32 v, uint32 n);
 				void LimitAll(uint32 n);
 				/// Retire les poids sous `seuil`, renormalise ; rend le nombre retire.
-				uint32 Prune(float32 seuil);
+				uint32 Prune(float32 threshold);
 				/// Les 4 plus fortes, triees, normalisees -- ce que le GPU recoit.
 				void ToGpu(uint32 v, float32 idx[4], float32 w[4]) const;
 				/// (08/12/2026, etude-rig-tripo-8) Les kSlots cases, triees par poids decroissant, SANS
@@ -80,10 +80,10 @@ namespace nkentseu {
 				void FromGpu(uint32 v, const float32 idx[4], const float32 w[4]);
 				/// Un os a disparu (`remap` : ancien -> nouveau, -1 retire) ; son poids
 				/// passe a `heritier[ancien]` s'il est >= 0 (le parent, en general).
-				void RemapBones(const NkVector<int32> &remap, const NkVector<int32> &heritier);
-				/// Le miroir X des poids : chaque sommet du cote `depuisGauche` (x > 0 si
+				void RemapBones(const NkVector<int32> &remap, const NkVector<int32> &heirs);
+				/// Le miroir X des poids : chaque sommet du cote `fromLeft` (x > 0 si
 				/// vrai) donne ses poids a son miroir, os remplaces par leur miroir.
-				uint32 MirrorX(const NkSkinMesh &mesh, const NkArmature &arm, bool depuisGauche);
+				uint32 MirrorX(const NkSkinMesh &mesh, const NkArmature &arm, bool fromLeft);
 
 				// ── (05/10) LES VERROUS (le cadenas d'un groupe de sommets de Blender) ──
 				/// Le poids d'un os VERROUILLE ne change plus : ni peint, ni repris par la
@@ -91,21 +91,21 @@ namespace nkentseu {
 				void Lock(int32 bone, bool on);
 				bool Locked(int32 bone) const;
 				/// La somme des poids verrouilles de `v` (sans `sauf`).
-				float32 LockedSum(uint32 v, int32 sauf = -1) const;
+				float32 LockedSum(uint32 v, int32 skip = -1) const;
 
 				NkVector<NkSkinInfluence> data; ///< count * kSlots
 				uint32 count = 0;
-				NkVector<uint8> verrous; ///< (05/10) un par os (vide : aucun verrou)
+				NkVector<uint8> locks; ///< (05/10) un par os (vide : aucun verrou)
 		};
 
 		// =====================================================================
 		// LES POIDS AUTOMATIQUES
 		// =====================================================================
-		enum class NkAutoWeightMethod : uint8 { NK_AutoWeightMethod_Chaleur = 0, NK_AutoWeightMethod_Voxels_Geodesiques, NK_AutoWeightMethod_Proximite, NK_AutoWeightMethod_Count };
+		enum class NkAutoWeightMethod : uint8 { NK_AutoWeightMethod_Heat = 0, NK_AutoWeightMethod_Geodesic_Voxels, NK_AutoWeightMethod_Proximity, NK_AutoWeightMethod_Count };
 		const char *NkAutoWeightMethodName(NkAutoWeightMethod m);
 
 		struct NkAutoWeightOptions {
-				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Chaleur;
+				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat;
 				uint32 maxInfluences = 4;	 ///< limite finale (le GPU en lit 4)
 				float32 pruneBelow = 0.01f;	 ///< poids retires sous ce seuil
 				uint32 voxelResolution = 72; ///< voxels sur la plus grande dimension
@@ -114,15 +114,15 @@ namespace nkentseu {
 				/// (08/12/2026, etude-rig-tripo-19, D8) chaleur : quand le point de l'os le plus proche d'un sommet
 				/// tombe HORS du volume (os mal place, par exemple l'epaule derriere le dos), la visibilite se
 				/// teste vers le point du segment le plus proche de lui qui est DANS le volume. Faux : comme avant.
-				bool visibiliteInterieure = false;
+				bool innerVisibility = false;
 		};
 
 		struct NkAutoWeightReport {
 				bool ok = false;
 				NkString message;
 				uint32 iterations = 0;	  ///< chaleur : iterations du gradient conjugue (somme)
-				uint32 voxelsSolides = 0; ///< voxels : interieur + surface
-				uint32 osDeformants = 0;
+				uint32 solidVoxels = 0; ///< voxels : interieur + surface
+				uint32 deformingBones = 0;
 		};
 
 		/// Calcule les poids de `mesh` pour les os DEFORMANTS de `arm` (au repos).
@@ -132,11 +132,11 @@ namespace nkentseu {
 		// =====================================================================
 		// LA PEINTURE
 		// =====================================================================
-		enum class NkBrushMode : uint8 { NK_BrushMode_Ajouter = 0, NK_BrushMode_Soustraire, NK_BrushMode_Lisser, NK_BrushMode_Remplacer, NK_BrushMode_Count };
+		enum class NkBrushMode : uint8 { NK_BrushMode_Add = 0, NK_BrushMode_Subtract, NK_BrushMode_Smooth, NK_BrushMode_Replace, NK_BrushMode_Count };
 		const char *NkBrushModeName(NkBrushMode m);
 
 		struct NkWeightBrush {
-				NkBrushMode mode = NkBrushMode::NK_BrushMode_Ajouter;
+				NkBrushMode mode = NkBrushMode::NK_BrushMode_Add;
 				float32 strength = 0.5f; ///< 0..1 par touche
 				float32 value = 1.f;	 ///< la valeur visee (REMPLACER)
 				bool autoNormalize = true;
@@ -161,15 +161,15 @@ namespace nkentseu {
 		// =====================================================================
 		struct NkWeightCheck {
 				uint32 vertices = 0;
-				uint32 sansPoids = 0;	   ///< aucun os ne les tire
-				uint32 sommesFausses = 0;  ///< somme loin de 1
-				uint32 tropInfluences = 0; ///< plus de 4 os
+				uint32 unweighted = 0;	   ///< aucun os ne les tire
+				uint32 wrongSums = 0;  ///< somme loin de 1
+				uint32 tooManyInfluences = 0; ///< plus de 4 os
 				uint32 maxInfluences = 0;
-				NkVector<int32> osOrphelins;	///< os deformants qui ne tirent aucun sommet
-				NkVector<int32> osNonDeformants; ///< os non deformants qui ont des poids
-				NkVector<uint32> exemplesSansPoids; ///< les premiers sommets sans poids
+				NkVector<int32> orphanBones;	///< os deformants qui ne tirent aucun sommet
+				NkVector<int32> nonDeformingBones; ///< os non deformants qui ont des poids
+				NkVector<uint32> unweightedExamples; ///< les premiers sommets sans poids
 				bool Ok() const {
-					return sansPoids == 0 && sommesFausses == 0 && tropInfluences == 0 && osOrphelins.Empty();
+					return unweighted == 0 && wrongSums == 0 && tooManyInfluences == 0 && orphanBones.Empty();
 				}
 				/// Une phrase par probleme, ou « Les poids sont sains ».
 				NkString Describe(const NkArmature &arm) const;

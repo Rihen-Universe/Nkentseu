@@ -21,7 +21,7 @@
 //      la chute aussi.
 //
 // Aucune allocation apres Setup. Le cout par image est mesure par le banc
-// (tests/test_temps_reel.cpp, critere « cout »).
+// (tests/test_realtime.cpp, critere « cout »).
 // =============================================================================
 
 #include "NKAnima/Realtime/NkFootIK.h"
@@ -86,7 +86,7 @@ namespace nkentseu {
 					uint32 mSupportCount = 0;
 					float32 mLastDt = 1.f / 60.f;
 					bool mHasPrev = false;
-					NkRagdollPhase mPhaseAvant = NkRagdollPhase::Animated;
+					NkRagdollPhase mPhaseBefore = NkRagdollPhase::Animated;
 			};
 
 		} // namespace rt

@@ -16,10 +16,10 @@ namespace nkentseu {
 			bool Mute(uint32 bit) {
 				return (gInertializeMutations & bit) != 0u;
 			}
-			rt::NkRtQuat VersRt(const NkQuatf &q) {
+			rt::NkRtQuat ToRt(const NkQuatf &q) {
 				return rt::Q(q.x, q.y, q.z, q.w);
 			}
-			NkQuatf DepuisRt(const rt::NkRtQuat &q) {
+			NkQuatf FromRt(const rt::NkRtQuat &q) {
 				return NkQuatf(q.x, q.y, q.z, q.w);
 			}
 		} // namespace
@@ -75,45 +75,45 @@ namespace nkentseu {
 		void NkInertialBlend::Start(const NkAnimPose &prev, const NkAnimPose &prevPrev, float32 dt, const NkAnimPose &target, float32 duration) {
 			mDuration = duration > 1e-6f ? duration : 1e-6f;
 			mArmed = true;
-			mUnite.Set(1.f, 0.f, mDuration);
+			mUnit.Set(1.f, 0.f, mDuration);
 			const uint32 n = (uint32)(prev.bones.Size() < target.bones.Size() ? prev.bones.Size() : target.bones.Size());
-			const bool avecVitesse = dt > 1e-6f && prevPrev.bones.Size() >= n;
-			const bool rien = Mute(NK_IN_MUT_NO_OFFSET); // MUTATION inertia_no_offset
-			mOs.Resize(n);
+			const bool withVelocity = dt > 1e-6f && prevPrev.bones.Size() >= n;
+			const bool noOffset = Mute(NK_IN_MUT_NO_OFFSET); // MUTATION inertia_no_offset
+			mBones.Resize(n);
 			for (uint32 j = 0; j < n; ++j) {
-				Os &o = mOs[j];
-				o = Os();
-				if (rien) {
+				Bone &o = mBones[j];
+				o = Bone();
+				if (noOffset) {
 					continue;
 				}
 				const NkBoneTRS &p = prev.bones[j];
-				const NkBoneTRS &cible = target.bones[j];
+				const NkBoneTRS &targetTrs = target.bones[j];
 				// Position.
-				const NkVec3f e = rt::Sub(p.t, cible.t);
+				const NkVec3f e = rt::Sub(p.t, targetTrs.t);
 				const float32 x0 = rt::Length(e);
 				o.dir = x0 > 1e-9f ? rt::Scale(e, 1.f / x0) : rt::V3(0.f, 0.f, 0.f);
 				float32 v0 = 0.f;
-				if (avecVitesse && x0 > 1e-9f) {
-					v0 = (x0 - rt::Dot(rt::Sub(prevPrev.bones[j].t, cible.t), o.dir)) / dt;
+				if (withVelocity && x0 > 1e-9f) {
+					v0 = (x0 - rt::Dot(rt::Sub(prevPrev.bones[j].t, targetTrs.t), o.dir)) / dt;
 				}
 				o.pos.Set(x0, v0, mDuration);
 				// Rotation : l'ecart prev * cible^-1, par le chemin court.
-				const rt::NkRtQuat qc = rt::QConj(VersRt(cible.r));
-				const NkVec3f rv = rt::QToRotVec(rt::QMul(VersRt(p.r), qc));
+				const rt::NkRtQuat qc = rt::QConj(ToRt(targetTrs.r));
+				const NkVec3f rv = rt::QToRotVec(rt::QMul(ToRt(p.r), qc));
 				const float32 r0 = rt::Length(rv);
-				o.axe = r0 > 1e-9f ? rt::Scale(rv, 1.f / r0) : rt::V3(0.f, 1.f, 0.f);
+				o.axis = r0 > 1e-9f ? rt::Scale(rv, 1.f / r0) : rt::V3(0.f, 1.f, 0.f);
 				float32 w0 = 0.f;
-				if (avecVitesse && r0 > 1e-9f) {
-					w0 = (r0 - rt::NkRtTwistAngle(rt::QMul(VersRt(prevPrev.bones[j].r), qc), o.axe)) / dt;
+				if (withVelocity && r0 > 1e-9f) {
+					w0 = (r0 - rt::NkRtTwistAngle(rt::QMul(ToRt(prevPrev.bones[j].r), qc), o.axis)) / dt;
 				}
 				o.rot.Set(r0, w0, mDuration);
 				// Echelle.
-				o.ds = rt::Sub(p.s, cible.s);
+				o.ds = rt::Sub(p.s, targetTrs.s);
 			}
 			const uint32 nm = (uint32)(prev.morphs.Size() < target.morphs.Size() ? prev.morphs.Size() : target.morphs.Size());
 			mMorphs.Resize(nm);
 			for (uint32 i = 0; i < nm; ++i) {
-				mMorphs[i] = rien ? 0.f : prev.morphs[i] - target.morphs[i];
+				mMorphs[i] = noOffset ? 0.f : prev.morphs[i] - target.morphs[i];
 			}
 		}
 
@@ -121,10 +121,10 @@ namespace nkentseu {
 			if (!Active(elapsed)) {
 				return;
 			}
-			const float32 u = mUnite.Eval(elapsed);
-			const uint32 n = (uint32)(pose.bones.Size() < mOs.Size() ? pose.bones.Size() : mOs.Size());
+			const float32 u = mUnit.Eval(elapsed);
+			const uint32 n = (uint32)(pose.bones.Size() < mBones.Size() ? pose.bones.Size() : mBones.Size());
 			for (uint32 j = 0; j < n; ++j) {
-				const Os &o = mOs[j];
+				const Bone &o = mBones[j];
 				NkBoneTRS &b = pose.bones[j];
 				const float32 x = o.pos.Eval(elapsed);
 				if (x != 0.f) {
@@ -132,7 +132,7 @@ namespace nkentseu {
 				}
 				const float32 r = o.rot.Eval(elapsed);
 				if (r != 0.f) {
-					b.r = DepuisRt(rt::QNormalize(rt::QMul(rt::QFromAxisAngle(o.axe, r), VersRt(b.r))));
+					b.r = FromRt(rt::QNormalize(rt::QMul(rt::QFromAxisAngle(o.axis, r), ToRt(b.r))));
 				}
 				if (u != 0.f) {
 					b.s = rt::Madd(b.s, o.ds, u);

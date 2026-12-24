@@ -1,0 +1,22 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKAnima : noms de fichiers français -> anglais (conquerror-regles-2, 24/12/2026), par nk_rename_files.py --table.
+NKAnima	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkRythmeEpaule.h	Kernel/Runtime/NKAnima/src/NKAnima/Rig/NkShoulderRhythm.h	garder		inclus par NkAnimaEditor et PV3DE (dépôts privés) : renvoi gardé
+NKAnima	Kernel/Runtime/NKAnima/tests/test_contraintes.cpp	Kernel/Runtime/NKAnima/tests/test_constraints.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_couches_de_pose.cpp	Kernel/Runtime/NKAnima/tests/test_pose_layers.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_cycle_de_marche.cpp	Kernel/Runtime/NKAnima/tests/test_gait_cycle.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_editeur.cpp	Kernel/Runtime/NKAnima/tests/test_editor.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_equilibre_dose.cpp	Kernel/Runtime/NKAnima/tests/test_weighted_balance.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_evenements.cpp	Kernel/Runtime/NKAnima/tests/test_events.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_formes_combinaison.cpp	Kernel/Runtime/NKAnima/tests/test_combination_shapes.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_ik_charniere.cpp	Kernel/Runtime/NKAnima/tests/test_hinge_ik.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_inertie.cpp	Kernel/Runtime/NKAnima/tests/test_inertia.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_lois_de_temps.cpp	Kernel/Runtime/NKAnima/tests/test_easing_laws.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_melange.cpp	Kernel/Runtime/NKAnima/tests/test_blend.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_miroir.cpp	Kernel/Runtime/NKAnima/tests/test_mirror.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_mouvement_racine.cpp	Kernel/Runtime/NKAnima/tests/test_root_motion.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_pli.cpp	Kernel/Runtime/NKAnima/tests/test_bend.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_squelette2d.cpp	Kernel/Runtime/NKAnima/tests/test_skeleton2d.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_temps_reel.cpp	Kernel/Runtime/NKAnima/tests/test_realtime.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_torsion.cpp	Kernel/Runtime/NKAnima/tests/test_twist.cpp			
+NKAnima	Kernel/Runtime/NKAnima/tests/test_tourner_chaine.cpp	Kernel/Runtime/NKAnima/tests/test_chain_turn.cpp			

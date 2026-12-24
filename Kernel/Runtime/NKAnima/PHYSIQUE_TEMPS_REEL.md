@@ -47,7 +47,7 @@ le corps à terre, il joue son animation de relèvement (ventre ou dos : `ragdol
 le recalage (`ragdoll.Relocation()`) reste appliqué, ou l'hôte le reprend dans sa propre
 transformation (`TakeRelocation`).
 
-## Le banc (`NKAnima_Tests`, `tests/test_temps_reel.cpp`)
+## Le banc (`NKAnima_Tests`, `tests/test_realtime.cpp`)
 
 Chaque critère est mesuré et a sa mutation, dans le même binaire (`NK_RT_MUTATION=nom`) :
 ressort qui converge sans exploser (`spring_explicit`), IK des pieds sur une marche et dans un

@@ -62,44 +62,44 @@ namespace nkentseu {
 
 		class NkClipRegistry {
 			public:
-				static constexpr nk_uint64 kInvalide = 0ull;
+				static constexpr nk_uint64 kInvalid = 0ull;
 
 				// Enregistre un clip et rend sa poignée. Le registre NE PREND PAS
 				// la propriété : `clip` doit rester vivant tant qu'on veut le
-				// résoudre. Rend `kInvalide` si `clip` est nul.
+				// résoudre. Rend `kInvalid` si `clip` est nul.
 				//
 				// Enregistrer DEUX FOIS le même pointeur rend DEUX poignées
 				// différentes, volontairement : fusionner en silence ferait qu'un
 				// retrait invaliderait une poignée que l'appelant croit à lui.
 				nk_uint64 Register(const NkAnimationClip *clip) noexcept {
-					mRefus = "";
+					mRejection = "";
 					if (clip == nullptr) {
-						mRefus = "clip nul : rien a designer";
-						return kInvalide;
+						mRejection = "clip nul : rien a designer";
+						return kInvalid;
 					}
-					Entree e;
-					e.handle = mProchain++;
+					Entry e;
+					e.handle = mNext++;
 					e.clip = clip;
-					mEntrees.PushBack(static_cast<Entree &&>(e));
+					mEntries.PushBack(static_cast<Entry &&>(e));
 					return e.handle;
 				}
 
 				// Résout une poignée. Rend `nullptr` si elle est inconnue, retirée
 				// ou nulle — JAMAIS un clip de substitution. La raison est lisible
-				// par `DernierRefus()`.
+				// par `LastRejection()`.
 				const NkAnimationClip *Resolve(nk_uint64 handle) const noexcept {
-					mRefus = "";
-					if (handle == kInvalide) {
-						mRefus = "poignee 0 : jamais valide (valeur par defaut d'une piste vide)";
+					mRejection = "";
+					if (handle == kInvalid) {
+						mRejection = "poignee 0 : jamais valide (valeur par defaut d'une piste vide)";
 						return nullptr;
 					}
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i)
-						if (mEntrees[i].handle == handle)
-							return mEntrees[i].clip;
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i)
+						if (mEntries[i].handle == handle)
+							return mEntries[i].clip;
 					// Distinguer « jamais enregistrée » de « retirée » aide à
 					// diagnostiquer : la première accuse l'appelant, la seconde
 					// accuse l'ordre des opérations.
-					mRefus = (handle < mProchain) ? "poignee retiree du registre"
+					mRejection = (handle < mNext) ? "poignee retiree du registre"
 												  : "poignee jamais enregistree";
 					return nullptr;
 				}
@@ -108,56 +108,56 @@ namespace nkentseu {
 				// ultérieure de cette poignée échouera, et n'ira jamais chercher un
 				// voisin.
 				bool Unregister(nk_uint64 handle) noexcept {
-					mRefus = "";
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i) {
-						if (mEntrees[i].handle == handle) {
-							mEntrees.Erase(mEntrees.Begin() + i);
+					mRejection = "";
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i) {
+						if (mEntries[i].handle == handle) {
+							mEntries.Erase(mEntries.Begin() + i);
 							return true;
 						}
 					}
-					mRefus = "poignee inconnue : rien a retirer";
+					mRejection = "poignee inconnue : rien a retirer";
 					return false;
 				}
 
 				// Vide les désignations. Ne détruit AUCUN clip — le registre n'en a
 				// jamais possédé un seul. Le compteur ne redescend pas.
 				void Clear() noexcept {
-					mEntrees.Clear();
-					mRefus = "";
+					mEntries.Clear();
+					mRejection = "";
 				}
 
 				[[nodiscard]] uint32 Count() const noexcept {
-					return (uint32)mEntrees.Size();
+					return (uint32)mEntries.Size();
 				}
 
 				[[nodiscard]] bool Contains(nk_uint64 handle) const noexcept {
-					if (handle == kInvalide)
+					if (handle == kInvalid)
 						return false;
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i)
-						if (mEntrees[i].handle == handle)
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i)
+						if (mEntries[i].handle == handle)
 							return true;
 					return false;
 				}
 
 				// Raison du dernier refus, en clair. Jamais nulle.
-				[[nodiscard]] const char *DernierRefus() const noexcept {
-					return mRefus;
+				[[nodiscard]] const char *LastRejection() const noexcept {
+					return mRejection;
 				}
 
 			private:
-				struct Entree {
-						nk_uint64 handle = kInvalide;
+				struct Entry {
+						nk_uint64 handle = kInvalid;
 						const NkAnimationClip *clip = nullptr;
 				};
 
-				NkVector<Entree> mEntrees;
+				NkVector<Entry> mEntries;
 				// Monotone, et il commence à 1 : le 0 reste l'absence.
-				nk_uint64 mProchain = 1ull;
+				nk_uint64 mNext = 1ull;
 				// `mutable` parce que `Resolve` est `const` et doit pourtant
 				// pouvoir nommer son refus. L'alternative — rendre `Resolve` non
 				// const — obligerait tous les appelants à tenir un registre
 				// modifiable pour une simple lecture.
-				mutable const char *mRefus = "";
+				mutable const char *mRejection = "";
 		};
 
 	} // namespace anim

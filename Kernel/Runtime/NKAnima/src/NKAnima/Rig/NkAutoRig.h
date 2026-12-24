@@ -30,7 +30,7 @@
 namespace nkentseu {
 	namespace anim {
 
-		enum class NkRigTemplate : uint8 { NK_RigTemplate_Humanoide = 0, NK_RigTemplate_Quadrupede, NK_RigTemplate_Chaine, NK_RigTemplate_Count };
+		enum class NkRigTemplate : uint8 { NK_RigTemplate_Humanoid = 0, NK_RigTemplate_Quadruped, NK_RigTemplate_Chain, NK_RigTemplate_Count };
 		const char *NkRigTemplateName(NkRigTemplate t);
 
 		/// Un REPERE du rig automatique.
@@ -38,27 +38,27 @@ namespace nkentseu {
 				NkString id;	///< « poignet.L » (le suffixe dit le cote, la symetrie s'en sert)
 				NkString label; ///< « Poignet gauche »
 				math::NkVec3f position{0.f, 0.f, 0.f};
-				bool manuel = false; ///< deplace par l'utilisateur (ou l'IA) depuis la detection
+				bool manual = false; ///< deplace par l'utilisateur (ou l'IA) depuis la detection
 		};
 
 		struct NkAutoRigReport {
 				bool ok = false;
 				NkString message;	  ///< ce qui a ete trouve, ce qui a ete suppose
-				float32 hauteur = 0.f;
-				float32 aineY = 0.f;
-				float32 demiTronc = 0.f;
-				uint32 coupes = 0;
+				float32 height = 0.f;
+				float32 groinY = 0.f;
+				float32 halfTrunk = 0.f;
+				uint32 slices = 0;
 		};
 
 		struct NkAutoRigOptions {
-				uint32 coupes = 96;		 ///< coupes horizontales du maillage
-				uint32 maillonsChaine = 6; ///< NK_RigTemplate_Chaine : nombre d'os
-				uint32 vertebres = 3;	 ///< humanoide : os de la colonne (bassin compris)
+				uint32 slices = 96;		 ///< coupes horizontales du maillage
+				uint32 chainLinks = 6; ///< NK_RigTemplate_Chain : nombre d'os
+				uint32 vertebrae = 3;	 ///< humanoide : os de la colonne (bassin compris)
 				/// (08/12/2026, etude-rig-tripo-20, D8) humanoide : la PROFONDEUR (z) de l'epaule est posee au milieu de
 				/// l'avant et de l'arriere du corps, dans la tranche du maillage a sa hauteur et a son ecartement (le
 				/// point de l'axe du bras prolonge sortait du volume, derriere le dos, sur un bras en A tourne vers
 				/// l'avant). Coude, poignet et main gardent leur calcul. Faux par defaut : les reperes d'avant, au bit.
-				bool reperesDansLeVolume = false;
+				bool landmarksInsideVolume = false;
 		};
 
 		/// Les reperes d'un modele, a leur place par defaut dans une boite (sans
@@ -70,7 +70,7 @@ namespace nkentseu {
 		/// Le repere d'id `id`, ou -1.
 		int32 NkRigFindLandmark(const NkVector<NkRigLandmark> &l, const char *id);
 		/// Deplace un repere ; `symetrie` : son miroir (poignet.L <-> poignet.R) suit en miroir X.
-		bool NkRigMoveLandmark(NkVector<NkRigLandmark> &l, const char *id, const math::NkVec3f &p, bool symetrie);
+		bool NkRigMoveLandmark(NkVector<NkRigLandmark> &l, const char *id, const math::NkVec3f &p, bool symmetry);
 		/// CONSTRUIT l'armature du modele depuis les reperes.
 		bool NkRigBuildArmature(NkRigTemplate t, const NkVector<NkRigLandmark> &l, const NkAutoRigOptions &opt, NkArmature &out);
 
@@ -78,21 +78,21 @@ namespace nkentseu {
 		// LES CONTROLES (Rigify / Control Rig)
 		// =====================================================================
 		enum class NkRigControlKind : uint8 {
-			NK_RigControlKind_IK_Deux_Os = 0, ///< bras, jambe : cible de l'extremite + pole du coude/genou
-			NK_RigControlKind_Colonne,		   ///< la colonne : une poignee au sommet, la chaine se courbe
-			NK_RigControlKind_Racine,		   ///< deplace tout le personnage
-			NK_RigControlKind_Regard,		   ///< la tete vise la cible
+			NK_RigControlKind_IK_Two_Bone = 0, ///< bras, jambe : cible de l'extremite + pole du coude/genou
+			NK_RigControlKind_Spine,		   ///< la colonne : une poignee au sommet, la chaine se courbe
+			NK_RigControlKind_Root,		   ///< deplace tout le personnage
+			NK_RigControlKind_Look_At,		   ///< la tete vise la cible
 			NK_RigControlKind_Count
 		};
 		const char *NkRigControlKindName(NkRigControlKind k);
 
 		struct NkRigControl {
 				NkString name;		  ///< « IK_bras.L »
-				NkRigControlKind kind = NkRigControlKind::NK_RigControlKind_IK_Deux_Os;
+				NkRigControlKind kind = NkRigControlKind::NK_RigControlKind_IK_Two_Bone;
 				NkVector<int32> chain; ///< os, de la racine de la chaine a son bout
 				math::NkVec3f target{0.f, 0.f, 0.f}; ///< au repos : le bout de la chaine
 				math::NkVec3f pole{0.f, 0.f, 0.f};	 ///< IK : ou pointe le coude / le genou
-				bool actif = true;
+				bool active = true;
 		};
 
 		/// Les controles d'un modele, sur l'armature construite (par les NOMS du modele).
@@ -102,13 +102,13 @@ namespace nkentseu {
 		/// `cible`, le coude dans le plan (a, cible, pole). Rend les nouvelles
 		/// positions de b et c ; faux si la cible est hors de portee (la chaine se
 		/// tend alors vers elle).
-		bool NkSolveTwoBoneIK(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c, const math::NkVec3f &cible,
+		bool NkSolveTwoBoneIK(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c, const math::NkVec3f &target,
 							  const math::NkVec3f &pole, math::NkVec3f &bOut, math::NkVec3f &cOut);
 		/// La meme, sur des MATRICES monde de joints : `world[ia]`, `world[ib]`,
 		/// `world[ic]` tournent (rotation minimale) pour que les joints arrivent sur
 		/// les positions resolues ; les enfants de la chaine ne sont pas touches
 		/// (l'appelant refait la FK).
-		bool NkApplyTwoBoneIK(math::NkMat4f *world, uint32 ia, uint32 ib, uint32 ic, const math::NkVec3f &cible, const math::NkVec3f &pole);
+		bool NkApplyTwoBoneIK(math::NkMat4f *world, uint32 ia, uint32 ib, uint32 ic, const math::NkVec3f &target, const math::NkVec3f &pole);
 
 	} // namespace anim
 } // namespace nkentseu

@@ -13,28 +13,28 @@ namespace nkentseu {
 			bool Mute(uint32 bit) {
 				return (gShapeComboMutations & bit) != 0u;
 			}
-			bool Indice(int32 k, uint32 count) {
+			bool IsValidIndex(int32 k, uint32 count) {
 				return k >= 1 && (uint32)k < count;
 			}
-			bool GroupeValide(const NkShapeInBetween &g, uint32 count) {
-				if (!Indice(g.primary, count) || g.shapes.Empty() || g.shapes.Size() != g.at.Size()) {
+			bool IsValidGroup(const NkShapeInBetween &g, uint32 count) {
+				if (!IsValidIndex(g.primary, count) || g.shapes.Empty() || g.shapes.Size() != g.at.Size()) {
 					return false;
 				}
-				float32 avant = 0.f;
+				float32 previous = 0.f;
 				for (usize i = 0; i < g.shapes.Size(); ++i) {
-					if (!Indice(g.shapes[i], count) || g.shapes[i] == g.primary || !(g.at[i] > avant) || !(g.at[i] < 1.f)) {
+					if (!IsValidIndex(g.shapes[i], count) || g.shapes[i] == g.primary || !(g.at[i] > previous) || !(g.at[i] < 1.f)) {
 						return false;
 					}
-					avant = g.at[i];
+					previous = g.at[i];
 				}
 				return true;
 			}
-			bool CombinaisonValide(const NkShapeCombination &c, uint32 count) {
-				if (!Indice(c.shape, count) || c.drivers.Empty()) {
+			bool IsValidCombination(const NkShapeCombination &c, uint32 count) {
+				if (!IsValidIndex(c.shape, count) || c.drivers.Empty()) {
 					return false;
 				}
 				for (usize i = 0; i < c.drivers.Size(); ++i) {
-					if (!Indice(c.drivers[i], count) || c.drivers[i] == c.shape) {
+					if (!IsValidIndex(c.drivers[i], count) || c.drivers[i] == c.shape) {
 						return false;
 					}
 				}
@@ -68,29 +68,29 @@ namespace nkentseu {
 			// Chaque forme a au plus UN maitre : une seule course (pleine ou intermediaire
 			// d'un seul groupe) ou une seule combinaison ; sinon le dernier ecrit gagne en
 			// silence.
-			NkVector<uint8> pris;
-			pris.Resize(count, 0u);
-			auto Prendre = [&](int32 k) {
+			NkVector<uint8> taken;
+			taken.Resize(count, 0u);
+			auto Capture = [&](int32 k) {
 				// MUTATION combo_two_masters : une forme deja menee est acceptee.
-				if (!Indice(k, count) || (pris[(uint32)k] != 0u && !Mute(NK_SC_MUT_TWO_MASTERS))) {
+				if (!IsValidIndex(k, count) || (taken[(uint32)k] != 0u && !Mute(NK_SC_MUT_TWO_MASTERS))) {
 					return false;
 				}
-				pris[(uint32)k] = 1u;
+				taken[(uint32)k] = 1u;
 				return true;
 			};
 			for (usize i = 0; i < inBetweens.Size(); ++i) {
 				const NkShapeInBetween &g = inBetweens[i];
-				if (!GroupeValide(g, count) || !Prendre(g.primary)) {
+				if (!IsValidGroup(g, count) || !Capture(g.primary)) {
 					return false;
 				}
 				for (usize j = 0; j < g.shapes.Size(); ++j) {
-					if (!Prendre(g.shapes[j])) {
+					if (!Capture(g.shapes[j])) {
 						return false;
 					}
 				}
 			}
 			for (usize i = 0; i < combinations.Size(); ++i) {
-				if (!CombinaisonValide(combinations[i], count) || !Prendre(combinations[i].shape)) {
+				if (!IsValidCombination(combinations[i], count) || !Capture(combinations[i].shape)) {
 					return false;
 				}
 			}
@@ -110,7 +110,7 @@ namespace nkentseu {
 			if (!Mute(NK_SC_MUT_NO_INBETWEEN)) {
 				for (usize gi = 0; gi < inBetweens.Size(); ++gi) {
 					const NkShapeInBetween &g = inBetweens[gi];
-					if (!GroupeValide(g, count)) {
+					if (!IsValidGroup(g, count)) {
 						continue;
 					}
 					const uint32 n = (uint32)g.shapes.Size();
@@ -121,24 +121,24 @@ namespace nkentseu {
 					}
 					// La station i : 0 = la base, 1..n = les intermediaires, n+1 = la forme pleine.
 					auto Position = [&](uint32 i) { return i == 0 ? 0.f : (i <= n ? g.at[i - 1] : 1.f); };
-					auto Forme = [&](uint32 i) { return i == 0 ? -1 : (i <= n ? g.shapes[i - 1] : g.primary); };
+					auto Shape = [&](uint32 i) { return i == 0 ? -1 : (i <= n ? g.shapes[i - 1] : g.primary); };
 					uint32 s = 0;
 					while (s < n && v > Position(s + 1)) {
 						++s;
 					}
 					const float32 p0 = Position(s), p1 = Position(s + 1);
 					const float32 u = (v - p0) / (p1 - p0);
-					if (Forme(s) >= 0) {
-						weights[Forme(s)] += 1.f - u;
+					if (Shape(s) >= 0) {
+						weights[Shape(s)] += 1.f - u;
 					}
-					weights[Forme(s + 1)] += u;
+					weights[Shape(s + 1)] += u;
 				}
 			}
 			// Les combinaisons : lisent les CURSEURS.  MUTATION combo_off.
 			if (!Mute(NK_SC_MUT_COMBO_OFF)) {
 				for (usize ci = 0; ci < combinations.Size(); ++ci) {
 					const NkShapeCombination &c = combinations[ci];
-					if (!CombinaisonValide(c, count)) {
+					if (!IsValidCombination(c, count)) {
 						continue;
 					}
 					float32 r = 1.f; // le neutre du produit comme du minimum (les rampes rendent 0..1)

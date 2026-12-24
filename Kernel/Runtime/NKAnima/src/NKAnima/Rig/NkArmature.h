@@ -40,10 +40,10 @@ namespace nkentseu {
 
 		/// Le cote d'un os, lu dans son NOM d'abord (.L/.R, Left/Right...), sinon
 		/// dans sa position (x > 0 : gauche).
-		enum class NkBoneSide : uint8 { NK_BoneSide_Centre = 0, NK_BoneSide_Gauche, NK_BoneSide_Droite };
+		enum class NkBoneSide : uint8 { NK_BoneSide_Center = 0, NK_BoneSide_Left, NK_BoneSide_Right };
 
 		/// La forme d'affichage d'un os (Blender : Octahedral, Stick, Envelope, B-Bone).
-		enum class NkBoneDisplay : uint8 { NK_BoneDisplay_Octaedre = 0, NK_BoneDisplay_Baton, NK_BoneDisplay_Enveloppe, NK_BoneDisplay_BBone, NK_BoneDisplay_Count };
+		enum class NkBoneDisplay : uint8 { NK_BoneDisplay_Octahedral = 0, NK_BoneDisplay_Stick, NK_BoneDisplay_Envelope, NK_BoneDisplay_BBone, NK_BoneDisplay_Count };
 
 		struct NkArmatureBone {
 				NkString name;
@@ -132,7 +132,7 @@ namespace nkentseu {
 				/// Renomme ; un nom deja pris recoit un suffixe « .001 ». Rend le nom pose.
 				NkString Rename(uint32 i, const char *name);
 				/// Le nom libre le plus proche de `souhait` (« Os », « Os.001 »...).
-				NkString UniqueName(const char *souhait, int32 sauf = -1) const;
+				NkString UniqueName(const char *wanted, int32 skip = -1) const;
 				/// La SYMETRIE X : cree (ou met a jour) le miroir de `i` -- nom miroir
 				/// (.L <-> .R ; un os de cote sans suffixe recoit .L/.R), tete et queue
 				/// x -> -x, roulis oppose, parent miroir s'il existe. Rend l'indice du
@@ -152,20 +152,20 @@ namespace nkentseu {
 				/// au compte rendu.
 				uint32 ImportTwist(const NkString *sources, const float32 *fractions, uint32 n, const NkString *swingSources = nullptr,
 								   const float32 *swingFractions = nullptr) {
-					uint32 contraints = 0;
+					uint32 constrained = 0;
 					for (uint32 i = 0; i < n && i < Count(); ++i) {
 						bones[i].twistSource = sources != nullptr ? sources[i] : NkString();
 						bones[i].twistFraction = fractions != nullptr ? fractions[i] : 0.f;
 						if (!bones[i].twistSource.Empty() && Find(bones[i].twistSource.CStr()) >= 0) {
-							++contraints;
+							++constrained;
 						}
 						bones[i].swingSource = swingSources != nullptr ? swingSources[i] : NkString();
 						bones[i].swingFraction = swingFractions != nullptr ? swingFractions[i] : 0.f;
 						if (!bones[i].swingSource.Empty() && Find(bones[i].swingSource.CStr()) >= 0) {
-							++contraints;
+							++constrained;
 						}
 					}
-					return contraints;
+					return constrained;
 				}
 
 				// ── Noms et cotes ────────────────────────────────────────────────

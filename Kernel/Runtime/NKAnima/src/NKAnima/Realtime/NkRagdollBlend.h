@@ -84,22 +84,22 @@ namespace nkentseu {
 					}
 
 				private:
-					struct Contrainte {
+					struct Constraint {
 							uint32 a = 0, b = 0;
-							float32 mini = 0.f, maxi = 0.f;
-							bool os = false; ///< un os (rigide), pour MaxBoneStretch
+							float32 minimum = 0.f, maximum = 0.f;
+							bool isBone = false; ///< un os (rigide), pour MaxBoneStretch
 					};
-					void Contraindre(uint32 a, uint32 b, float32 mini, float32 maxi, bool os);
-					void Recalculer() const;
+					void Constrain(uint32 a, uint32 b, float32 minimum, float32 maximum, bool isBone);
+					void Recompute() const;
 
 					const NkRtRig *mRig = nullptr;
 					NkVector<math::NkMat4f> mBind;
 					uint32 mJoints = 0;			   ///< les particules 0..mJoints-1 sont les joints
 					NkVector<NkVec3f> mX, mXPrev;  ///< joints, puis particules virtuelles
 					NkVector<float32> mInvMass;
-					NkVector<uint8> mSolOk;		   ///< le sol sous chaque particule (ce sous-pas)
-					NkVector<NkVec3f> mSolP, mSolN;
-					NkVector<Contrainte> mC;
+					NkVector<uint8> mGroundOk;		   ///< le sol sous chaque particule (ce sous-pas)
+					NkVector<NkVec3f> mGroundP, mGroundN;
+					NkVector<Constraint> mC;
 					NkVector<int32> mVirtual;	   ///< par joint : sa particule virtuelle, ou -1
 					NkVector<NkVec3f> mVirtLocal;  ///< la particule virtuelle dans le repere du joint
 					NkVector<uint32> mVirtOwner;   ///< par particule virtuelle : son joint
@@ -163,15 +163,15 @@ namespace nkentseu {
 					bool TakeRelocation(math::NkMat4f &out);
 
 				private:
-					void Melanger(const NkRtRig &rig, const math::NkMat4f *a, const math::NkMat4f *b, float32 t,
+					void Blend(const NkRtRig &rig, const math::NkMat4f *a, const math::NkMat4f *b, float32 t,
 								  math::NkMat4f *out);
-					void CalculerRecalage(const NkRtRig &rig, const math::NkMat4f *anim);
+					void ComputeRealignment(const NkRtRig &rig, const math::NkMat4f *anim);
 
 					NkRagdollPhase mPhase = NkRagdollPhase::Animated;
 					float32 mTime = 0.f, mBlend = 0.f;
 					bool mFaceUp = true;
 					bool mRelocActive = false;
-					bool mRecalagePret = false;
+					bool mRealignmentReady = false;
 					math::NkMat4f mReloc = math::NkMat4f::Identity();
 					math::NkMat4f mDeltaFrame = math::NkMat4f::Identity(); ///< le recalage ajoute a l'image du relevement
 					math::NkMat4f mBindPelvis = math::NkMat4f::Identity();

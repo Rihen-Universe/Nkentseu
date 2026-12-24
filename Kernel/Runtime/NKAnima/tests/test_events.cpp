@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NKAnima/tests/test_evenements.cpp : LE BANC DES EVENEMENTS D'UN CLIP
+// NKAnima/tests/test_events.cpp : LE BANC DES EVENEMENTS D'UN CLIP
 // (Clip/NkClipEvents.h, 14/10/2026).
 //
 // Une marche d'une seconde, en boucle : « pied_gauche » a 0, « pied_droit » a 0,5
@@ -43,7 +43,7 @@ namespace {
 			}
 	};
 
-	void Marche(NkClipEventTrack &p) {
+	void Stair(NkClipEventTrack &p) {
 		p.Add(0.8f, NkString("souffle"));
 		p.Add(0.f, NkString("pied_gauche"));
 		p.Add(0.5f, NkString("pied_droit"));
@@ -59,26 +59,26 @@ namespace {
 // imprime (constat : il ne tire qu'au premier cycle).
 //                                  [mutations : clip_events_closed ; clip_events_no_loop]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, EV1_Chaque_evenement_une_fois_par_cycle) {
+TEST_CASE(NKAnima, EV1_Each_event_once_per_cycle) {
 	Mutations _m;
 	NkClipEventTrack p;
-	Marche(p);
+	Stair(p);
 	ASSERT_TRUE(p.events[0].name == NkString("pied_gauche") && p.events[2].name == NkString("souffle"));
-	uint32 compte[3] = {0, 0, 0};
-	NkVector<uint32> tout, out;
+	uint32 count[3] = {0, 0, 0};
+	NkVector<uint32> all, out;
 	for (int32 i = 0; i < 180; ++i) {
 		const float32 e0 = (float32)i / 60.f, e1 = (float32)(i + 1) / 60.f;
 		out.Clear();
 		p.Collect(1.f, true, e0, e1, out, i == 0);
 		for (usize k = 0; k < out.Size(); ++k) {
-			++compte[out[k]];
-			tout.PushBack(out[k]);
+			++count[out[k]];
+			all.PushBack(out[k]);
 		}
 	}
 	// L'ordre du temps : gauche (0), droit (0,5), souffle (0,8), gauche (1), ...
-	bool ordre = tout.Size() == 10u;
-	for (usize k = 0; ordre && k < tout.Size(); ++k) {
-		ordre = tout[k] == (uint32)(k % 3u);
+	bool order = all.Size() == 10u;
+	for (usize k = 0; order && k < all.Size(); ++k) {
+		order = all[k] == (uint32)(k % 3u);
 	}
 	// Le lecteur existant, pour memoire.
 	NkAnimationClip clip;
@@ -86,20 +86,20 @@ TEST_CASE(NKAnima, EV1_Chaque_evenement_une_fois_par_cycle) {
 	clip.loop = true;
 	clip.position.AddKey(0.f, NkVec3f{0.f, 0.f, 0.f});
 	clip.position.AddKey(1.f, NkVec3f{0.f, 0.f, 1.f});
-	NkAnimationPlayer lecteur;
-	lecteur.SetClip(&clip);
-	uint32 lecteurPas = 0;
-	lecteur.AddMarker(0.5f, NkString("pied_droit"));
-	lecteur.SetMarkerCallback([&lecteurPas](const NkString &) { ++lecteurPas; });
-	lecteur.Play(NkPlayMode::NK_LOOP, 1.f);
+	NkAnimationPlayer reader;
+	reader.SetClip(&clip);
+	uint32 readerStep = 0;
+	reader.AddMarker(0.5f, NkString("pied_droit"));
+	reader.SetMarkerCallback([&readerStep](const NkString &) { ++readerStep; });
+	reader.Play(NkPlayMode::NK_LOOP, 1.f);
 	for (int32 i = 0; i < 180; ++i) {
-		lecteur.Update(1.f / 60.f);
+		reader.Update(1.f / 60.f);
 	}
 	std::printf("  [EV1] 3 s a 60 Hz : pied_gauche %u (4 : a 0, 1, 2, 3 s), pied_droit %u (3), souffle %u (3), ordre du temps = %d ; "
 				"pour memoire, le marker du lecteur NkAnimationPlayer a tire %u fois\n",
-				compte[0], compte[1], compte[2], ordre ? 1 : 0, lecteurPas);
-	ASSERT_TRUE_MSG(compte[0] == 4u && compte[1] == 3u && compte[2] == 3u, "chaque evenement tire une fois par cycle, meme pose sur une image");
-	ASSERT_TRUE_MSG(ordre, "dans l'ordre du temps");
+				count[0], count[1], count[2], order ? 1 : 0, readerStep);
+	ASSERT_TRUE_MSG(count[0] == 4u && count[1] == 3u && count[2] == 3u, "chaque evenement tire une fois par cycle, meme pose sur une image");
+	ASSERT_TRUE_MSG(order, "dans l'ordre du temps");
 }
 
 // -----------------------------------------------------------------------------
@@ -109,28 +109,28 @@ TEST_CASE(NKAnima, EV1_Chaque_evenement_une_fois_par_cycle) {
 // du plus tard au plus tot. Un clip qui ne boucle pas : de 0,3 a 5 s, pied_droit
 // et souffle, une fois.                                  [mutation : clip_events_no_loop]
 // -----------------------------------------------------------------------------
-TEST_CASE(NKAnima, EV2_Les_sauts_de_temps_et_le_rebours) {
+TEST_CASE(NKAnima, EV2_Time_jumps_and_reverse_play) {
 	Mutations _m;
 	NkClipEventTrack p;
-	Marche(p);
-	NkVector<uint32> saut, rebours, une;
-	p.Collect(1.f, true, 0.7f, 3.2f, saut);
-	p.Collect(1.f, true, 1.6f, 0.4f, rebours);
-	p.Collect(1.f, false, 0.3f, 5.f, une);
+	Stair(p);
+	NkVector<uint32> jump, backward, one;
+	p.Collect(1.f, true, 0.7f, 3.2f, jump);
+	p.Collect(1.f, true, 1.6f, 0.4f, backward);
+	p.Collect(1.f, false, 0.3f, 5.f, one);
 	// Attendus : 0,8 1,0 1,5 1,8 2,0 2,5 2,8 3,0 -> souffle, gauche, droit, souffle, gauche, droit, souffle, gauche.
-	const uint32 attenduSaut[8] = {2, 0, 1, 2, 0, 1, 2, 0};
-	bool sautJuste = saut.Size() == 8u;
-	for (usize k = 0; sautJuste && k < 8u; ++k) {
-		sautJuste = saut[k] == attenduSaut[k];
+	const uint32 expectedJump[8] = {2, 0, 1, 2, 0, 1, 2, 0};
+	bool correctJump = jump.Size() == 8u;
+	for (usize k = 0; correctJump && k < 8u; ++k) {
+		correctJump = jump[k] == expectedJump[k];
 	}
-	const bool reboursJuste = rebours.Size() == 4u && rebours[0] == 1u && rebours[1] == 0u && rebours[2] == 2u && rebours[3] == 1u;
-	const bool uneJuste = une.Size() == 2u && une[0] == 1u && une[1] == 2u;
+	const bool backwardCorrect = backward.Size() == 4u && backward[0] == 1u && backward[1] == 0u && backward[2] == 2u && backward[3] == 1u;
+	const bool oneCorrect = one.Size() == 2u && one[0] == 1u && one[1] == 2u;
 	std::printf("  [EV2] 0,7 -> 3,2 s : %u evenements (8), dans l'ordre = %d ; 1,6 -> 0,4 s a rebours : %u (4), ordre = %d ; sans boucle 0,3 -> 5 s : "
 				"%u (2) = %d\n",
-				(uint32)saut.Size(), sautJuste ? 1 : 0, (uint32)rebours.Size(), reboursJuste ? 1 : 0, (uint32)une.Size(), uneJuste ? 1 : 0);
-	ASSERT_TRUE_MSG(sautJuste, "un saut de temps traverse tous les cycles, dans l'ordre");
-	ASSERT_TRUE_MSG(reboursJuste, "a rebours : du plus tard au plus tot");
-	ASSERT_TRUE_MSG(uneJuste, "un clip qui ne boucle pas : ses evenements une fois");
+				(uint32)jump.Size(), correctJump ? 1 : 0, (uint32)backward.Size(), backwardCorrect ? 1 : 0, (uint32)one.Size(), oneCorrect ? 1 : 0);
+	ASSERT_TRUE_MSG(correctJump, "un saut de temps traverse tous les cycles, dans l'ordre");
+	ASSERT_TRUE_MSG(backwardCorrect, "a rebours : du plus tard au plus tot");
+	ASSERT_TRUE_MSG(oneCorrect, "un clip qui ne boucle pas : ses evenements une fois");
 
 	// Un evenement pose a la FIN du clip (t = D) : c'est le debut du cycle suivant. De
 	// 0,6 a 2,6 s : milieu (0,7), fin (1,0), milieu (1,7), fin (2,0) ; 2,7 est hors.
@@ -139,7 +139,7 @@ TEST_CASE(NKAnima, EV2_Les_sauts_de_temps_et_le_rebours) {
 	q.Add(0.7f, NkString("milieu")); // indice 0 (range avant « fin », indice 1)
 	NkVector<uint32> f;
 	q.Collect(1.f, true, 0.6f, 2.6f, f);
-	const bool finJuste = f.Size() == 4u && f[0] == 0u && f[1] == 1u && f[2] == 0u && f[3] == 1u;
-	std::printf("  [EV2] evenement pose a t = D : %u rencontres (4), ordre milieu / fin / milieu / fin = %d\n", (uint32)f.Size(), finJuste ? 1 : 0);
-	ASSERT_TRUE_MSG(finJuste, "un evenement pose a la fin du clip tire au debut de chaque cycle, a son rang");
+	const bool correctEnd = f.Size() == 4u && f[0] == 0u && f[1] == 1u && f[2] == 0u && f[3] == 1u;
+	std::printf("  [EV2] evenement pose a t = D : %u rencontres (4), ordre milieu / fin / milieu / fin = %d\n", (uint32)f.Size(), correctEnd ? 1 : 0);
+	ASSERT_TRUE_MSG(correctEnd, "un evenement pose a la fin du clip tire au debut de chaque cycle, a son rang");
 }

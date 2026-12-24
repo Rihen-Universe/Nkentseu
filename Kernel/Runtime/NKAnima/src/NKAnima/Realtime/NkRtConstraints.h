@@ -110,7 +110,7 @@ namespace nkentseu {
 			/// rien : les rotations locales se relisent dans la pose.) Un membre tendu n'a pas
 			/// de cote : on rend le pole le long de `repli` (unitaire), pris depuis `b`.
 			[[nodiscard]] NkVec3f NkRtPoleFromPose(const math::NkMat4f *world, uint32 a, uint32 b, uint32 c, float32 distance,
-												   const NkVec3f &repli) noexcept;
+												   const NkVec3f &fallback) noexcept;
 
 			// ── 1 bis. LA CHAINE SUR UNE COURBE (IK de courbe : colonne, queue, serpent) ──
 			/// Le plus grand nombre de points de controle d'une courbe.

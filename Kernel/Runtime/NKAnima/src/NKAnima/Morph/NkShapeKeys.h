@@ -39,11 +39,11 @@ namespace nkentseu {
 		/// voisins), GONFLER / DEGONFLER (le long de la normale), EFFACER (retour
 		/// vers la forme de reference).
 		enum class NkShapeBrush : uint8 {
-			NK_ShapeBrush_Saisir = 0,
-			NK_ShapeBrush_Lisser,
-			NK_ShapeBrush_Gonfler,
-			NK_ShapeBrush_Degonfler,
-			NK_ShapeBrush_Effacer,
+			NK_ShapeBrush_Grab = 0,
+			NK_ShapeBrush_Smooth,
+			NK_ShapeBrush_Inflate,
+			NK_ShapeBrush_Deflate,
+			NK_ShapeBrush_Erase,
 			NK_ShapeBrush_Count
 		};
 		const char *NkShapeBrushName(NkShapeBrush b);
@@ -52,12 +52,12 @@ namespace nkentseu {
 
 		/// Ce qui pilote une forme (en plus de son curseur).
 		enum class NkShapeDriverKind : uint8 {
-			NK_ShapeDriverKind_Aucun = 0,
-			NK_ShapeDriverKind_Rotation_Os, ///< l'angle d'un os par rapport a son repos
+			NK_ShapeDriverKind_None = 0,
+			NK_ShapeDriverKind_Bone_Rotation, ///< l'angle d'un os par rapport a son repos
 		};
 
 		struct NkShapeDriver {
-				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_Aucun;
+				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_None;
 				NkString bone;		   ///< le nom de l'os qui pilote
 				uint8 axis = 3;		   ///< 0 X, 1 Y, 2 Z (angle autour de l'axe local), 3 angle total
 				float32 angleMin = 0.f;	 ///< degres : la forme vaut 0 ici...
@@ -101,20 +101,20 @@ namespace nkentseu {
 				bool Remove(uint32 k);
 				/// Renomme (unique) ; rend le nom pose.
 				NkString Rename(uint32 k, const char *name);
-				NkString UniqueName(const char *souhait, int32 sauf = -1) const;
+				NkString UniqueName(const char *wanted, int32 skip = -1) const;
 				void SetValue(uint32 k, float32 v);
 				/// Deplace des sommets d'une forme. `symetrie` : le miroir de chaque
 				/// sommet (table `mirror`, -1 aucun) recoit le deplacement en miroir X.
 				void MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const math::NkVec3f &delta,
-								  bool symetrie, const NkVector<int32> *mirror);
+								  bool symmetry, const NkVector<int32> *mirror);
 				/// (05/10) Un coup de PINCEAU de sculpture (sauf Saisir : MoveVertices).
 				/// `amount` : la hauteur de Gonfler / Degonfler (unite du maillage) ;
 				/// `mesh` : les voisins (Lisser), les normales (Gonfler), le miroir.
 				void SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-									const NkSkinMesh &mesh, bool symetrie);
+									const NkSkinMesh &mesh, bool symmetry);
 				/// Le MIROIR X d'une forme : « sourire.L » -> « sourire.R » (nouvelle
 				/// forme ou mise a jour). Rend l'indice, -1 si refus.
-				int32 Mirror(uint32 k, const NkVector<int32> &mirror, const char *nouveauNom = nullptr);
+				int32 Mirror(uint32 k, const NkVector<int32> &mirror, const char *newName = nullptr);
 
 				/// Le resultat a des valeurs donnees (null : les valeurs des formes).
 				void Evaluate(NkVector<math::NkVec3f> &out, const float32 *values = nullptr) const;

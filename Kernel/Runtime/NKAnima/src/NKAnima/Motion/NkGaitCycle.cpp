@@ -13,16 +13,16 @@ namespace nkentseu {
 		using math::NkVec3f;
 
 		namespace {
-			NkVec3f Plus(const NkVec3f &a, const NkVec3f &b) {
+			NkVec3f VecAdd(const NkVec3f &a, const NkVec3f &b) {
 				return NkVec3f(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
-			NkVec3f Moins(const NkVec3f &a, const NkVec3f &b) {
+			NkVec3f VecSub(const NkVec3f &a, const NkVec3f &b) {
 				return NkVec3f(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
-			NkVec3f Fois(const NkVec3f &a, float32 s) {
+			NkVec3f VecScale(const NkVec3f &a, float32 s) {
 				return NkVec3f(a.x * s, a.y * s, a.z * s);
 			}
-			float32 Longueur(const NkVec3f &a) {
+			float32 VecLength(const NkVec3f &a) {
 				return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
 			}
 			/// La phase ramenee a [0 ; 1[.
@@ -31,13 +31,13 @@ namespace nkentseu {
 				return (u >= 0.f && u < 1.f) ? u : 0.f;
 			}
 			/// Une suite periodique de N images (la derniere vaut la premiere), lue a la phase `phase`.
-			NkVec3f Lire(const NkVector<NkVec3f> &suite, float32 phase) {
-				const usize n = suite.Size();
+			NkVec3f SampleAt(const NkVector<NkVec3f> &sequence, float32 phase) {
+				const usize n = sequence.Size();
 				if (n == 0) {
 					return NkVec3f(0.f, 0.f, 0.f);
 				}
 				if (n == 1) {
-					return suite[0];
+					return sequence[0];
 				}
 				const float32 x = Phase(phase) * (float32)(n - 1);
 				usize k = (usize)x;
@@ -45,16 +45,16 @@ namespace nkentseu {
 					k = n - 2;
 				}
 				const float32 t = x - (float32)k;
-				return Plus(suite[k], Fois(Moins(suite[k + 1], suite[k]), t));
+				return VecAdd(sequence[k], VecScale(VecSub(sequence[k + 1], sequence[k]), t));
 			}
 		} // namespace
 
 		float32 NkGaitCycle::StrideLength() const noexcept {
-			return Longueur(stride);
+			return VecLength(stride);
 		}
 
 		float32 NkGaitCycle::Speed() const noexcept {
-			return duration > 0.f ? Longueur(stride) / duration : 0.f;
+			return duration > 0.f ? VecLength(stride) / duration : 0.f;
 		}
 
 		bool NkAnalyseGait(const NkVector<NkVec3f> &root, const NkVector<NkVector<NkVec3f>> &feet, float32 duration, float32 plantSpeed,
@@ -74,45 +74,45 @@ namespace nkentseu {
 			// LA FOULEE : la derniere image est la premiere, avancee d'une foulee.
 			// MUTATION gait_no_stride : elle n'est pas retiree -- la racine et les pieds
 			// gardent leur avance, le repere moyen ne bouge plus.
-			out.stride = rt::NkRtMutated(rt::NK_RT_MUT_GAIT_NO_STRIDE) ? NkVec3f(0.f, 0.f, 0.f) : Moins(root[n - 1], root[0]);
-			const float32 pas = 1.f / (float32)(n - 1);
-			const float32 dt = duration * pas;
-			auto Repere = [&](usize k) { return Plus(out.origin, Fois(out.stride, (float32)k * pas)); };
+			out.stride = rt::NkRtMutated(rt::NK_RT_MUT_GAIT_NO_STRIDE) ? NkVec3f(0.f, 0.f, 0.f) : VecSub(root[n - 1], root[0]);
+			const float32 step = 1.f / (float32)(n - 1);
+			const float32 dt = duration * step;
+			auto Frame = [&](usize k) { return VecAdd(out.origin, VecScale(out.stride, (float32)k * step)); };
 			out.residual.Resize(n);
 			for (usize k = 0; k < n; ++k) {
-				out.residual[k] = Moins(root[k], Repere(k));
+				out.residual[k] = VecSub(root[k], Frame(k));
 			}
 			// La foulee VRAIE ferme la boucle des pieds dans le monde, mutation ou pas :
 			// c'est elle qui dit ou est l'image d'avant la premiere, et ce qu'est « lent ».
-			const NkVec3f boucle = Moins(root[n - 1], root[0]);
-			const float32 seuil = plantSpeed > 0.f ? plantSpeed : Longueur(boucle) / duration / 8.f;
+			const NkVec3f loop = VecSub(root[n - 1], root[0]);
+			const float32 threshold = plantSpeed > 0.f ? plantSpeed : VecLength(loop) / duration / 8.f;
 			out.feet.Resize(feet.Size());
 			for (usize i = 0; i < feet.Size(); ++i) {
 				NkGaitFoot &f = out.feet[i];
-				const NkVector<NkVec3f> &monde = feet[i];
+				const NkVector<NkVec3f> &world = feet[i];
 				f.track.Resize(n);
 				f.planted.Resize(n);
-				f.floor = monde[0].y;
+				f.floor = world[0].y;
 				for (usize k = 0; k < n; ++k) {
-					f.track[k] = Moins(monde[k], Repere(k));
-					f.floor = monde[k].y < f.floor ? monde[k].y : f.floor;
+					f.track[k] = VecSub(world[k], Frame(k));
+					f.floor = world[k].y < f.floor ? world[k].y : f.floor;
 				}
 				// Plante : la cheville ne bouge pas dans le MONDE (vitesse centree, la boucle
 				// prolongee d'une foulee de part et d'autre).
-				uint32 plantes = 0;
+				uint32 planted = 0;
 				for (usize k = 0; k < n; ++k) {
-					const NkVec3f avant = k > 0 ? monde[k - 1] : Moins(monde[n - 2], boucle);
-					const NkVec3f apres = k + 1 < n ? monde[k + 1] : Plus(monde[1], boucle);
-					const float32 v = Longueur(Moins(apres, avant)) / (2.f * dt);
-					f.planted[k] = v < seuil ? 1u : 0u;
+					const NkVec3f prev = k > 0 ? world[k - 1] : VecSub(world[n - 2], loop);
+					const NkVec3f next = k + 1 < n ? world[k + 1] : VecAdd(world[1], loop);
+					const float32 v = VecLength(VecSub(next, prev)) / (2.f * dt);
+					f.planted[k] = v < threshold ? 1u : 0u;
 					if (k + 1 < n && f.planted[k] != 0u) {
-						++plantes;
+						++planted;
 					}
 				}
-				f.plantedShare = (float32)plantes * pas;
+				f.plantedShare = (float32)planted * step;
 				for (usize k = 0; k + 1 < n; ++k) {
 					if (f.planted[k] != 0u && f.planted[k + 1] != 0u) {
-						const float32 d = Longueur(Moins(monde[k + 1], monde[k]));
+						const float32 d = VecLength(VecSub(world[k + 1], world[k]));
 						f.slip = d > f.slip ? d : f.slip;
 					}
 				}
@@ -121,18 +121,18 @@ namespace nkentseu {
 		}
 
 		NkVec3f NkGaitSample(const NkVector<NkVec3f> &track, float32 phase) noexcept {
-			return Lire(track, phase);
+			return SampleAt(track, phase);
 		}
 
 		NkVec3f NkGaitRootResidual(const NkGaitCycle &g, float32 phase) noexcept {
-			return Lire(g.residual, phase);
+			return SampleAt(g.residual, phase);
 		}
 
 		NkVec3f NkGaitFootPoint(const NkGaitCycle &g, uint32 foot, float32 phase) noexcept {
 			if (foot >= (uint32)g.feet.Size()) {
 				return NkVec3f(0.f, 0.f, 0.f);
 			}
-			return Lire(g.feet[foot].track, phase);
+			return SampleAt(g.feet[foot].track, phase);
 		}
 
 		float32 NkGaitFootLift(const NkGaitCycle &g, uint32 foot, float32 phase) noexcept {
@@ -140,7 +140,7 @@ namespace nkentseu {
 				return 0.f;
 			}
 			const float32 u = Phase(phase);
-			const float32 y = Lire(g.feet[foot].track, phase).y + g.origin.y + g.stride.y * u;
+			const float32 y = SampleAt(g.feet[foot].track, phase).y + g.origin.y + g.stride.y * u;
 			const float32 h = y - g.feet[foot].floor;
 			return h > 0.f ? h : 0.f;
 		}

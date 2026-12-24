@@ -56,17 +56,17 @@ namespace nkentseu {
 				return Len(Sub(a, b));
 			}
 			/// Normalise ; un vecteur nul rend `repli`.
-			inline NkVec3f Norm(const NkVec3f &a, const NkVec3f &repli = V(0.f, 1.f, 0.f)) {
+			inline NkVec3f Norm(const NkVec3f &a, const NkVec3f &fallback = V(0.f, 1.f, 0.f)) {
 				const float32 l = Len(a);
-				return l > 1e-12f ? Mul(a, 1.f / l) : repli;
+				return l > 1e-12f ? Mul(a, 1.f / l) : fallback;
 			}
 			/// Le miroir par le plan x = 0 (la symetrie X du rig).
-			inline NkVec3f MiroirX(const NkVec3f &a) {
+			inline NkVec3f MirrorX(const NkVec3f &a) {
 				return V(-a.x, a.y, a.z);
 			}
 
 			/// Rotation de `v` autour de l'axe UNITAIRE `k`, angle en RADIANS (Rodrigues).
-			inline NkVec3f Tourner(const NkVec3f &v, const NkVec3f &k, float32 angle) {
+			inline NkVec3f RotateVector(const NkVec3f &v, const NkVec3f &k, float32 angle) {
 				const float32 c = std::cos(angle), s = std::sin(angle);
 				const NkVec3f kxv = Cross(k, v);
 				const float32 kv = Dot(k, v);
@@ -75,7 +75,7 @@ namespace nkentseu {
 			}
 
 			/// Une matrice depuis ses trois axes et son origine (colonnes, comme NkMat4f).
-			inline NkMat4f Repere(const NkVec3f &x, const NkVec3f &y, const NkVec3f &z, const NkVec3f &o) {
+			inline NkMat4f Frame(const NkVec3f &x, const NkVec3f &y, const NkVec3f &z, const NkVec3f &o) {
 				NkMat4f m = NkMat4f::Identity();
 				m.m00 = x.x;
 				m.m01 = x.y;
@@ -91,16 +91,16 @@ namespace nkentseu {
 				m.m32 = o.z;
 				return m;
 			}
-			inline NkVec3f AxeX(const NkMat4f &m) {
+			inline NkVec3f AxisX(const NkMat4f &m) {
 				return V(m.m00, m.m01, m.m02);
 			}
-			inline NkVec3f AxeY(const NkMat4f &m) {
+			inline NkVec3f AxisY(const NkMat4f &m) {
 				return V(m.m10, m.m11, m.m12);
 			}
-			inline NkVec3f AxeZ(const NkMat4f &m) {
+			inline NkVec3f AxisZ(const NkMat4f &m) {
 				return V(m.m20, m.m21, m.m22);
 			}
-			inline NkVec3f Origine(const NkMat4f &m) {
+			inline NkVec3f Origin(const NkMat4f &m) {
 				return V(m.m30, m.m31, m.m32);
 			}
 			/// Un point par une matrice affine (w = 1).
@@ -116,7 +116,7 @@ namespace nkentseu {
 			/// La symetrie X d'une matrice : S * M * S, S = diag(-1, 1, 1). Une
 			/// ROTATION reste une rotation (det inchange) : c'est ce qui rend le repere
 			/// d'un os miroir coherent avec l'os de depart.
-			inline NkMat4f MiroirMatriceX(const NkMat4f &m) {
+			inline NkMat4f MirrorMatrixX(const NkMat4f &m) {
 				NkMat4f r = m;
 				// S*M*S : la ligne 0 et la colonne 0 changent de signe (l'element 00 deux fois).
 				r.m01 = -m.m01;
@@ -131,7 +131,7 @@ namespace nkentseu {
 			/// Le quaternion (x, y, z, w) de la partie ROTATION d'une matrice (axes
 			/// renormalises : une echelle ne fausse pas l'angle). Shepperd.
 			inline void Quaternion(const NkMat4f &m, float32 &qx, float32 &qy, float32 &qz, float32 &qw) {
-				const NkVec3f ax = Norm(AxeX(m), V(1.f, 0.f, 0.f)), ay = Norm(AxeY(m)), az = Norm(AxeZ(m), V(0.f, 0.f, 1.f));
+				const NkVec3f ax = Norm(AxisX(m), V(1.f, 0.f, 0.f)), ay = Norm(AxisY(m)), az = Norm(AxisZ(m), V(0.f, 0.f, 1.f));
 				// r_ij : ligne i, colonne j (les colonnes sont les axes).
 				const float32 r00 = ax.x, r10 = ax.y, r20 = ax.z;
 				const float32 r01 = ay.x, r11 = ay.y, r21 = ay.z;
