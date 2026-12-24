@@ -3133,6 +3133,17 @@ namespace nkentseu {
 			if (const char *ai = env::GetEnvVar("NK_CS_RIG_AIDE"))
 				aide = NkCsLireReel(ai);
 			const int32 iBrasC[2] = {TrouverOs(S, "upperarm01.L"), TrouverOs(S, "upperarm01.R")};
+			// (24/12, nkcharacter-modele-16, criteres_humerus_m16.json) l'aide suit aussi la moitie de la rotation de upperarm02
+			// (la partie basse de l'humerus) quand c'est lui l'os pose. Raison mesuree : torsion_humerus_45 de zones2, l'aide
+			// restait immobile et retenait la moitie de son poids dans le creux de l'aisselle (etirement 1,55-1,65 ; 1,25 sans
+			// l'aide, emulateur m16/emul_humerus.py). NK_CS_RIG_AIDE_HUMERUS2=0 rend l'ancien calcul (l'aide immobile).
+			// (addendum_hum1, essai suivant) la demi-rotation tirait le torse (neutre 1,50) ; sans l'aide le skinning lineaire tient
+			// (1,21-1,26) : l'aide de CE cote se retire pour la pose. Modes : 1 (defaut) l'aide se retire ; 2 la demi-rotation
+			// (exe56, gardee pour la trace) ; 0 l'aide immobile (exe55).
+			const int32 iHum2C[2] = {TrouverOs(S, "upperarm02.L"), TrouverOs(S, "upperarm02.R")};
+			int32 aideHumerus2 = 1;
+			if (const char *ah = env::GetEnvVar("NK_CS_RIG_AIDE_HUMERUS2"))
+				aideHumerus2 = ah[0] == '0' ? 0 : (ah[0] == '2' ? 2 : 1);
 			NkVector<uint8> brasDe; // 0 : hors des bras ; 1 : sous-arbre gauche ; 2 : droit
 			brasDe.Resize(nos);
 			for (uint32 b = 0; b < nos; ++b) {
@@ -3193,17 +3204,23 @@ namespace nkentseu {
 					coteAide[i] = 0u;
 			}
 			// le facteur du poids de l'os b au sommet v (1 hors de la zone de l'aide)
+			// (24/12, addendum_hum1 de criteres_humerus_m16.json) l'echelle de l'aide de chaque cote POUR LA POSE en cours : 1
+			// (l'aide joue), 0 (elle se retire : upperarm02 est l'os pose de ce cote). Une echelle de 1 rend les memes nombres
+			// au bit (h x 1 = h).
+			float64 echelleAide[2] = {1.0, 1.0};
 			auto facteurAide = [&](uint32 b, uint32 v) -> float64 {
 				if (coteAide[v] == 0u)
 					return 1.0;
 				const float64 A = partBras[v];
-				const float64 h = hAide[v];
+				// ancien, garde (raison : l'echelle de la pose, addendum_hum1) : const float64 h = hAide[v];
+				const float64 h = hAide[v] * echelleAide[coteAide[v] - 1u];
 				if (brasDe[b] == coteAide[v])
 					return A > 1e-12 ? (A - 0.5 * h) / A : 1.0;
 				return 1.0 - A > 1e-12 ? (1.0 - A - 0.5 * h) / (1.0 - A) : 1.0;
 			};
 			Rigide Haide[2];
 			NkPrintfSortie("RIGAIDE aide=%.4f sommets=%u\n", aide, nAide);
+			NkPrintfSortie("RIGAIDEHUMERUS2 mode=%d\n", aideHumerus2);
 			// (07/12, nkcharacter-modele-12) les formes correctrices de l'epaule et de l'aisselle (NkCsRig.h) ;
 			// NK_CS_RIG_CORR_TORSE, NK_CS_RIG_CORR_BRAS, NK_CS_RIG_CORR_ANGLE les remplacent (0 et 0 : la mutation de retour)
 			float64 corrTorse = kNkCsRigCorrTorse;
@@ -3862,16 +3879,30 @@ namespace nkentseu {
 				// rotation locale de l'humerus (identite si l'humerus n'est pas l'os pose)
 				for (int32 c = 0; c < 2; ++c) {
 					Haide[c] = Rigide();
+					echelleAide[c] = 1.0;
 					if (iBrasC[c] < 0)
 						continue;
 					const int32 par = S.os[(uint32)iBrasC[c]].parentIndex;
 					const Rigide base = par >= 0 ? M[(uint32)par] : Rigide();
 					const int32 ti = S.os[(uint32)iBrasC[c]].teteIndex;
+					// (24/12, criteres_humerus_m16.json) upperarm02 pose : l'aide prend la moitie de SA rotation locale, autour de
+					// sa tete (upperarm01 ne bouge pas dans ces poses : M de upperarm01 = base)
+					const int32 ti2 = iHum2C[c] >= 0 ? S.os[(uint32)iHum2C[c]].teteIndex : -1;
 					if (iBrasC[c] == cible && ti >= 0) {
 						const math::NkVec3f &tb = J[(uint32)ti];
 						Haide[c] = Composer(base, DemiRotation(local, Fv(0.1 * tb.x, 0.1 * tb.y, 0.1 * tb.z)));
-					} else
+					} else if (aideHumerus2 == 2 && iHum2C[c] >= 0 && iHum2C[c] == cible && ti2 >= 0 &&
+							   S.os[(uint32)iHum2C[c]].parentIndex == iBrasC[c]) {
+						// mode 2 (exe56) : la demi-rotation de upperarm02 autour de sa tete
+						const math::NkVec3f &tb2 = J[(uint32)ti2];
+						Haide[c] = Composer(base, DemiRotation(local, Fv(0.1 * tb2.x, 0.1 * tb2.y, 0.1 * tb2.z)));
+					} else {
 						Haide[c] = base;
+						// mode 1 (defaut) : upperarm02 pose de ce cote, l'aide se retire (poids d'origine)
+						if (aideHumerus2 == 1 && iHum2C[c] >= 0 && iHum2C[c] == cible &&
+							S.os[(uint32)iHum2C[c]].parentIndex == iBrasC[c])
+							echelleAide[c] = 0.0;
+					}
 				}
 				// le skinning lineaire
 				pose.p.Resize(nv);
@@ -3895,7 +3926,8 @@ namespace nkentseu {
 				// (06/12, nkcharacter-modele-7) la part de l'aide (en unites de wsum, divisee ensuite comme les autres)
 				for (uint32 i = 0; i < nv; ++i)
 					if (coteAide[i])
-						pose.p[i] = Add(pose.p[i], Mul(Appliquer(Haide[coteAide[i] - 1u], repos.p[i]), hAide[i] * wsum[i]));
+						pose.p[i] = Add(pose.p[i], Mul(Appliquer(Haide[coteAide[i] - 1u], repos.p[i]),
+													   (hAide[i] * echelleAide[coteAide[i] - 1u]) * wsum[i]));
 				for (uint32 i = 0; i < nv; ++i)
 					pose.p[i] = wsum[i] > 0.0 ? Mul(pose.p[i], 1.0 / wsum[i]) : repos.p[i];
 				// (06/12, nkcharacter-modele-5) DQS ou mixte : p = (1 - a) lineaire + a DQS, a = la part du DQS du sommet
@@ -3966,7 +3998,7 @@ namespace nkentseu {
 						const QuatDual &q = qAide[coteAide[i] - 1u];
 						const QuatDual &qr = Q[refOs[i]];
 						const float64 pr = q.r[0] * qr.r[0] + q.r[1] * qr.r[1] + q.r[2] * qr.r[2] + q.r[3] * qr.r[3];
-						const float64 w = (pr < 0.0 ? -1.0 : 1.0) * hAide[i] * wsum[i];
+						const float64 w = (pr < 0.0 ? -1.0 : 1.0) * (hAide[i] * echelleAide[coteAide[i] - 1u]) * wsum[i];
 						for (int32 c = 0; c < 4; ++c) {
 							acc[i].r[c] += w * q.r[c];
 							acc[i].d[c] += w * q.d[c];
@@ -4956,7 +4988,7 @@ namespace nkentseu {
 							continue;
 						if (coteAide[i]) {
 							const Rigide &H = Haide[coteAide[i] - 1u];
-							const float64 f = hAide[i] * wsum[i];
+							const float64 f = (hAide[i] * echelleAide[coteAide[i] - 1u]) * wsum[i];
 							for (int32 j = 0; j < 9; ++j)
 								Bm[i].r[j] += f * H.r[j];
 							for (int32 j = 0; j < 3; ++j)
@@ -5164,7 +5196,7 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nv; ++i)
 					if (coteAide[i])
 						for (uint32 c = 0; c < 9u; ++c)
-							rotV[9u * i + c] += hAide[i] * Haide[coteAide[i] - 1u].r[c];
+							rotV[9u * i + c] += (hAide[i] * echelleAide[coteAide[i] - 1u]) * Haide[coteAide[i] - 1u].r[c];
 				for (uint32 i = 0; i < nv; ++i)
 					if (wsum[i] <= 0.0)
 						for (uint32 c = 0; c < 9u; ++c)
