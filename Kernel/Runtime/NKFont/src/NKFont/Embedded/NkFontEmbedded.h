@@ -85,7 +85,7 @@ namespace nkentseu {
 
 		// ── Monospace large couverture Unicode ────────────────────────────────
 		/** @brief Monospace + box-drawing + grec/cyrillique (Bitstream Vera). */
-		NK_EmbeddedFontId_Deja_Vu_Sans_Mono = 8,
+		NK_EmbeddedFontId_DejaVu_Sans_Mono = 8,
 
 		// ── Interface (proportionnelle, moderne) ──────────────────────────────
 		/** @brief Sans-serif d'interface (OFL) — proche de Segoe UI. */

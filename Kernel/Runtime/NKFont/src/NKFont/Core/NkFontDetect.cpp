@@ -106,7 +106,7 @@ namespace nkentseu {
 
 		// ── Détection CFF ─────────────────────────────────────────────────────
 		if (info->isCFF) {
-			profile.kind = NkFontKind::NK_FontKind_Vector_Cff;
+			profile.kind = NkFontKind::NK_FontKind_Vector_CFF;
 			profile.oversampleH = 2;
 			profile.oversampleV = 1;
 			profile.useNearestFilter = false;

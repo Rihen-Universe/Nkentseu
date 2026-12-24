@@ -251,7 +251,7 @@ namespace nkentseu {
 					cadres.glyphRanges = kCadres;
 					cadres.mergeMode = true;
 					commeLaFace(cadres);
-					(void)NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_Deja_Vu_Sans_Mono, sizePx > 0.f ? sizePx : 16.f,
+					(void)NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono, sizePx > 0.f ? sizePx : 16.f,
 													 &cadres);
 				}
 			}

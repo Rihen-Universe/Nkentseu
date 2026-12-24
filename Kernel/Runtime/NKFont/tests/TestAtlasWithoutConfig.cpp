@@ -86,7 +86,7 @@ namespace {
 
 	/// La premiere police vectorielle embarquee disponible : le banc ne depend d'aucun fichier.
 	const NkEmbeddedFontData *Font() {
-		const NkEmbeddedFontId order[] = {NkEmbeddedFontId::NK_EmbeddedFontId_Inter, NkEmbeddedFontId::NK_EmbeddedFontId_Deja_Vu_Sans_Mono,
+		const NkEmbeddedFontId order[] = {NkEmbeddedFontId::NK_EmbeddedFontId_Inter, NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono,
 										  NkEmbeddedFontId::NK_EmbeddedFontId_Default};
 		for (NkEmbeddedFontId id : order)
 			if (NkFontEmbedded::IsAvailable(id))

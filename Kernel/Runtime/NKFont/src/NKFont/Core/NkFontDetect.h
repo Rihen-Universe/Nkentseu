@@ -53,7 +53,7 @@ namespace nkentseu {
 		 *       NkFontCff.h lit les subroutines locales et globales. Texte d'origine : voir
 		 *       Docs/reference/fr/NKFont/NkFontDetector.md.
 		 */
-		NK_FontKind_Vector_Cff = 3,
+		NK_FontKind_Vector_CFF = 3,
 	};
 
 	// ============================================================
@@ -127,7 +127,7 @@ namespace nkentseu {
 			 * @param info    Face de fonte déjà initialisée via InitFontFace().
 			 * @param testCps Codepoints à tester (nullptr = jeu par défaut ASCII).
 			 * @param testCount Nombre de codepoints à tester.
-			 * @return Le profil ; un profil par défaut (NK_FontKind_Unknown) si info est nul. Une police CFF est rendue NK_FontKind_Vector_Cff
+			 * @return Le profil ; un profil par défaut (NK_FontKind_Unknown) si info est nul. Une police CFF est rendue NK_FontKind_Vector_CFF
 			 *         sans examen des glyphes.
 			 * @note Si aucun caractère testé n'est dans la police, le rapport de courbes vaut 0 et la police est
 			 *       classée NK_FontKind_Bitmap.
