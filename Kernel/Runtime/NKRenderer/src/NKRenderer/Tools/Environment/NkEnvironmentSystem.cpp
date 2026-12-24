@@ -1343,7 +1343,7 @@ namespace nkentseu {
 			copie.Resize(octets);
 			memory::NkMemCopy(copie.Data(), donnees, octets);
 			const bool ok = NkFile::WriteAllBytes(sChemin, copie);
-			NkPrintfSortie("[environnement] NK_LUT_VIDAGE : %u octets -> %s (%s)\n", (unsigned)octets, sChemin,
+			NkPrintfOutput("[environnement] NK_LUT_VIDAGE : %u octets -> %s (%s)\n", (unsigned)octets, sChemin,
 						   ok ? "ecrit" : "ECHEC");
 		}
 
@@ -1372,7 +1372,7 @@ namespace nkentseu {
 				RemplirTableBrdfTraceur(table.Data(), lutSize, ::nkentseu::threading::NkThreadPool::GetGlobal());
 			VidangerLut(table.Data(), table.Size());
 			mDevice->WriteTexture(mBrdfLUT, table.Data());
-			NkPrintfSortie("[environnement] TABLE BRDF DU TRACEUR (Smith separable exact, %u echantillons, %s) ecrite en %.1f ms\n",
+			NkPrintfOutput("[environnement] TABLE BRDF DU TRACEUR (Smith separable exact, %u echantillons, %s) ecrite en %.1f ms\n",
 						   octetsLut == 4u ? kLutEchantillonsDemi : 256u, octetsLut == 4u ? "RG16F" : "RG8",
 						   (NkChrono::Now() - tLut0).ToMilliseconds());
 		}
@@ -1496,11 +1496,11 @@ namespace nkentseu {
 			const NkGPUFormat fmtIBL = demi29 ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RGBA8_UNORM;
 			// (rendu-tr-socle, A1) le contrat se dit toujours (il est le defaut) ; NK_IBL_OCTETS=1 : celui d'avant
 			if (NkIBLDemiDemande())
-				NkPrintfSortie("[environnement] CONTRAT DE COULEUR : %s\n",
+				NkPrintfOutput("[environnement] CONTRAT DE COULEUR : %s\n",
 							   demi29 ? "irradiance et prefiltre en demi-flottants (RGBA16F), sans borne ; table (A, B) en RG16F"
 									  : "REPLI : dorsal hors DX11/DX12/Vulkan/OpenGL, cubes en RGBA8 bornes, table en RG8");
 			else
-				NkPrintfSortie("[environnement] CONTRAT DE COULEUR : NK_IBL_OCTETS=1, celui d'avant (cubes RGBA8, table RG8)\n");
+				NkPrintfOutput("[environnement] CONTRAT DE COULEUR : NK_IBL_OCTETS=1, celui d'avant (cubes RGBA8, table RG8)\n");
 
 			{
 				auto td = NkTextureDesc::Cubemap(irrSize, fmtIBL, 1);
@@ -1740,7 +1740,7 @@ namespace nkentseu {
 				return; // la suite a l'image suivante
 			// (03/12/2026, cour-temps-reel-2) les cubes de ce ciel sont tous sur la carte : leur echelle devient la bonne
 			mEchelleStockage = d.P.echelleStockage > 0.f ? d.P.echelleStockage : 1.f;
-			NkPrintfSortie("[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
+			NkPrintfOutput("[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
 						   "(tranche la plus longue %.1f ms), retard %.0f ms (demande -> envoi)%s\n",
 						   (int)d.ecritures.Size(), (int)d.tranches, (d.tFin - d.tDemande).ToMilliseconds(), d.msEnvoi, d.msEnvoiMax,
 						   (NkChrono::Now() - d.tDemande).ToMilliseconds(), d.aAttente ? " ; un autre attend" : "");
@@ -1855,13 +1855,13 @@ namespace nkentseu {
 				char chemin23[600];
 				nkentseu::NkSnprintf(chemin23, sizeof(chemin23), "%s/ciel_rt23_%d.f32", dossier23, (int)n23);
 				const bool ok23 = NkFile::WriteAllBytes(chemin23, octets23);
-				NkPrintfSortie("[eau23] IBL %d : modele %d, vers le soleil %.5f %.5f %.5f, trouble %.3f, soleil %.4f, nuages %d, "
+				NkPrintfOutput("[eau23] IBL %d : modele %d, vers le soleil %.5f %.5f %.5f, trouble %.3f, soleil %.4f, nuages %d, "
 							   "sol eclaire %d, ech %.6f, differe %d -> %s : %s\n",
 							   (int)n23, (int)P.model, (double)-P.sunDirection.x, (double)-P.sunDirection.y,
 							   (double)-P.sunDirection.z, (double)P.turbidity, (double)P.sunIntensity, P.clouds ? 1 : 0,
 							   P.solEclaire ? 1 : 0, (double)ech, mEcritureDifferee ? 1 : 0, chemin23, ok23 ? "ecrite" : "ECHEC");
 				// (cour-temps-reel-24, 08/12) meme instrument : l'albedo de sol (P.ground) que recoit Hosek pour CE cube
-				NkPrintfSortie("[eau24] IBL %d : sol (P.ground, albedo de Hosek) %.5f %.5f %.5f\n", (int)n23, (double)P.ground.x,
+				NkPrintfOutput("[eau24] IBL %d : sol (P.ground, albedo de Hosek) %.5f %.5f %.5f\n", (int)n23, (double)P.ground.x,
 							   (double)P.ground.y, (double)P.ground.z);
 			}
 			tC1 = NkChrono::Now();
@@ -1921,7 +1921,7 @@ namespace nkentseu {
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				if (TryLoadIBLCache(path, hash, mDevice, mBrdfLUT, mIrradiance, mPrefilter, irrSize, prefSize, prefMips,
 									lutSize, (uint32)octetsTexel29)) {
-					NkPrintfSortie("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache LU %.1f)\n",
+					NkPrintfOutput("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache LU %.1f)\n",
 								   (NkChrono::Now() - tC0).ToMilliseconds(), (tC1 - tC0).ToMilliseconds(), (tC2 - tC1).ToMilliseconds(),
 								   (NkChrono::Now() - tC2).ToMilliseconds());
 					return; // charge depuis cache : aucun calcul CPU
@@ -2062,11 +2062,11 @@ namespace nkentseu {
 						canaux += 3;
 					}
 				if (demi29)
-					NkPrintfSortie("[environnement] IBL : echelle de stockage %.6f ; irradiance en demi-flottants : maximum %.4f "
+					NkPrintfOutput("[environnement] IBL : echelle de stockage %.6f ; irradiance en demi-flottants : maximum %.4f "
 								   "(x 1/ech = %.3f) sur %d canaux, aucun ecretage\n",
 								   (double)ech, (double)maxDemi29, (double)(maxDemi29 / ech), (int)canaux);
 				else
-					NkPrintfSortie("[environnement] IBL : echelle de stockage %.6f ; irradiance : %d canal(aux) ecrete(s) sur %d\n",
+					NkPrintfOutput("[environnement] IBL : echelle de stockage %.6f ; irradiance : %d canal(aux) ecrete(s) sur %d\n",
 								   (double)ech, (int)satures, (int)canaux);
 			}
 
@@ -2141,7 +2141,7 @@ namespace nkentseu {
 				SaveIBLCache(path, hash, irrSize, prefSize, prefMips, lutSize, lutData.data(), irrData, prefData,
 							 (uint32)octetsTexel29);
 			}
-			NkPrintfSortie("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache %.1f, LUT BRDF %.1f, irradiance %.1f, "
+			NkPrintfOutput("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache %.1f, LUT BRDF %.1f, irradiance %.1f, "
 						   "prefiltre %.1f, sauvegarde %.1f)\n",
 						   (NkChrono::Now() - tC0).ToMilliseconds(), (tC1 - tC0).ToMilliseconds(), (tC2 - tC1).ToMilliseconds(),
 						   (tC3 - tC2).ToMilliseconds(), (tC4 - tC3).ToMilliseconds(), (tC5 - tC4).ToMilliseconds(),
@@ -2162,13 +2162,13 @@ namespace nkentseu {
 			// telle quelle, NkTraceurChemins.cpp) ; le noyau GPU (octets Reinhard) est evite ; le cache a sa cle demi.
 			// Sans la variable, rien ne change au bit (les expressions d'avant, a l'identique).
 			// if (NkIBLDemiPour(mDevice)) {
-			// 	NkPrintfSortie("[environnement] NK_IBL_DEMI_FLOTTANT : LoadFromHDR '%s' REFUSE (chemin en octets non converti)\n",
+			// 	NkPrintfOutput("[environnement] NK_IBL_DEMI_FLOTTANT : LoadFromHDR '%s' REFUSE (chemin en octets non converti)\n",
 			// 				   path.CStr());
 			// 	return false;
 			// }
 			const bool demiHdr = NkIBLDemiPour(mDevice);
 			if (demiHdr)
-				NkPrintfSortie("[environnement] LoadFromHDR en demi (radiance brute) : '%s'\n", path.CStr());
+				NkPrintfOutput("[environnement] LoadFromHDR en demi (radiance brute) : '%s'\n", path.CStr());
 			if (!mDevice)
 				return false;
 			AttendreIBL(true); // (trr8) une image HDR remplace le ciel de fond (et celui qui attendait)

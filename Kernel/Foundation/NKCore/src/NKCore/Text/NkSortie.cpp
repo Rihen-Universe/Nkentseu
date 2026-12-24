@@ -45,54 +45,54 @@ namespace nkentseu {
 
 		// 64 Kio : seize fois le tampon de la CRT de Windows (4 Kio) et de la
 		// glibc pour un fichier (4 à 8 Kio) : seize fois moins d'appels système.
-		constexpr usize kTamponMax = 64u * 1024u;
+		constexpr usize kMaxBufferSize = 64u * 1024u;
 
-		enum Etat : int {
-			EtatInconnu = 0,
-			EtatConsole = 1, // un terminal : vidé à chaque fin de ligne
-			EtatFichier = 2, // un fichier ou un tube : vidé quand le tampon est plein
-			EtatAucun = 3	 // pas de flux (application fenêtrée sans console)
+		enum StreamKind : int {
+			NK_StreamKind_Unknown = 0,
+			NK_StreamKind_Console = 1, // un terminal : vidé à chaque fin de ligne
+			NK_StreamKind_File = 2, // un fichier ou un tube : vidé quand le tampon est plein
+			NK_StreamKind_None = 3	 // pas de flux (application fenêtrée sans console)
 		};
 
 		// AUCUN constructeur : ces objets sont mis à zéro avant toute
 		// initialisation dynamique, donc utilisables par le code qui écrit
 		// pendant l'initialisation des autres variables globales.
-		struct Flux {
-				char tampon[kTamponMax];
+		struct StreamState {
+				char buffer[kMaxBufferSize];
 				usize n;				 // octets retenus
-				usize capacite;			 // 0 = pas encore fixée ; voir CapaciteEffective
-				bool capaciteFixee;		 // fixée par NkSortieFixerTampon
-				bool sansTampon;		 // capacité fixée à 0 : chaque appel va au système
-				bool fini;				 // après la fin du programme : plus rien n'est retenu
-				int etat;				 // Etat
-				volatile long verrou;	 // verrou rotatif minimal
-				uint64 appels;			 // appels système faits (pour les bancs)
-				void *poignee;			 // la poignée lue au dernier appel système
-				unsigned char reste[4];	 // console Windows : octets UTF-8 d'une séquence incomplète
-				usize nReste;
-				char ligne[1024];		 // (nkora-unkeny-8) la ligne en cours, pour le journal du système
-				usize nLigne;
+				usize capacity;			 // 0 = pas encore fixée ; voir EffectiveCapacity
+				bool capacitySet;		 // fixée par NkOutputSetBufferSize
+				bool unbuffered;		 // capacité fixée à 0 : chaque appel va au système
+				bool finished;				 // après la fin du programme : plus rien n'est retenu
+				int kind;				 // Etat
+				volatile long lock;	 // verrou rotatif minimal
+				uint64 systemCalls;			 // appels système faits (pour les bancs)
+				void *handle;			 // la poignée lue au dernier appel système
+				unsigned char pending[4];	 // console Windows : octets UTF-8 d'une séquence incomplète
+				usize pendingCount;
+				char line[1024];		 // (nkora-unkeny-8) la ligne en cours, pour le journal du système
+				usize lineLength;
 		};
 
 		// (10/12/2026, nkora-unkeny-8) Le journal qui remplace celui de la plateforme (les bancs) ; nul : la plateforme.
-		NkSortieJournal gJournal = nullptr;
-		void *gJournalDonnees = nullptr;
+		NkOutputLogCallback gLogCallback = nullptr;
+		void *gLogUserData = nullptr;
 
-		Flux gSortie;
-		Flux gErreur;
+		StreamState gOutput;
+		StreamState gError;
 
-		Flux &Choisir(NkFlux flux) noexcept {
-			return flux == NkFlux::Erreur ? gErreur : gSortie;
+		StreamState &Select(NkStdStream stream) noexcept {
+			return stream == NkStdStream::NK_StdStream_Error ? gError : gOutput;
 		}
 
 		// ── Le verrou ───────────────────────────────────────────────────────
-		void Verrouiller(Flux &f) noexcept {
+		void Lock(StreamState &f) noexcept {
 #if defined(_MSC_VER) && !defined(__clang__)
-			while (_InterlockedExchange(&f.verrou, 1) != 0) {
+			while (_InterlockedExchange(&f.lock, 1) != 0) {
 				YieldProcessor();
 			}
 #else
-			while (__atomic_exchange_n(&f.verrou, 1L, __ATOMIC_ACQUIRE) != 0) {
+			while (__atomic_exchange_n(&f.lock, 1L, __ATOMIC_ACQUIRE) != 0) {
 #if defined(__i386__) || defined(__x86_64__)
 				__builtin_ia32_pause();
 #elif defined(__aarch64__) || defined(__arm__)
@@ -102,27 +102,27 @@ namespace nkentseu {
 #endif
 		}
 
-		void Deverrouiller(Flux &f) noexcept {
+		void Unlock(StreamState &f) noexcept {
 #if defined(_MSC_VER) && !defined(__clang__)
-			_InterlockedExchange(&f.verrou, 0);
+			_InterlockedExchange(&f.lock, 0);
 #else
-			__atomic_store_n(&f.verrou, 0L, __ATOMIC_RELEASE);
+			__atomic_store_n(&f.lock, 0L, __ATOMIC_RELEASE);
 #endif
 		}
 
-		usize Longueur(const char *texte) noexcept {
+		usize Length(const char *text) noexcept {
 			usize n = 0;
-			while (texte[n] != '\0')
+			while (text[n] != '\0')
 				++n;
 			return n;
 		}
 
-		void Copier(char *dst, const char *src, usize n) noexcept {
+		void Copy(char *dst, const char *src, usize n) noexcept {
 			for (usize i = 0; i < n; ++i)
 				dst[i] = src[i];
 		}
 
-		bool ContientFinDeLigne(const char *p, usize n) noexcept {
+		bool ContainsNewline(const char *p, usize n) noexcept {
 			for (usize i = 0; i < n; ++i) {
 				if (p[i] == '\n')
 					return true;
@@ -130,71 +130,71 @@ namespace nkentseu {
 			return false;
 		}
 
-		usize CapaciteEffective(const Flux &f) noexcept {
-			if (f.sansTampon)
+		usize EffectiveCapacity(const StreamState &f) noexcept {
+			if (f.unbuffered)
 				return 0;
-			if (f.capaciteFixee)
-				return f.capacite;
-			return kTamponMax;
+			if (f.capacitySet)
+				return f.capacity;
+			return kMaxBufferSize;
 		}
 
 		// ── L'appel système ─────────────────────────────────────────────────
 #if defined(_WIN32)
 		// Longueur du plus long préfixe fait de séquences UTF-8 COMPLÈTES : une
 		// séquence coupée en deux attend la suite au prochain appel.
-		usize PrefixeComplet(const char *p, usize n) noexcept {
-#if defined(NK_SORTIE_CONTRE_EPREUVE_DECOUPE)
+		usize CompletePrefixLength(const char *p, usize n) noexcept {
+#if defined(NK_OUTPUT_MUTATION_BLIND_SPLIT)
 			// Contre-épreuve du banc (bancs/banc_sortie_libc.cpp, opération
 			// « console ») : on coupe sans regarder, le « é » à cheval sur deux
 			// blocs doit alors se relire FAUX. Jamais défini dans le produit.
 			(void)p;
 			return n;
 #endif
-			usize debut = n;
-			for (usize recul = 0; recul < 4 && debut > 0; ++recul) {
-				--debut;
-				const unsigned char c = (unsigned char)p[debut];
+			usize start = n;
+			for (usize step = 0; step < 4 && start > 0; ++step) {
+				--start;
+				const unsigned char c = (unsigned char)p[start];
 				if ((c & 0xC0) != 0x80) { // un octet de tête (ou ASCII)
-					usize attendu = 1;
+					usize expected = 1;
 					if ((c & 0xE0) == 0xC0)
-						attendu = 2;
+						expected = 2;
 					else if ((c & 0xF0) == 0xE0)
-						attendu = 3;
+						expected = 3;
 					else if ((c & 0xF8) == 0xF0)
-						attendu = 4;
-					return (debut + attendu > n) ? debut : n;
+						expected = 4;
+					return (start + expected > n) ? start : n;
 				}
 			}
 			return n;
 		}
 
-		bool EcrireConsole(Flux &f, HANDLE h, const char *p, usize n) noexcept {
-			constexpr usize kBloc = 2048;
-			char bloc[kBloc + 4];
-			wchar_t large[kBloc + 4];
+		bool WriteConsoleUtf8(StreamState &f, HANDLE h, const char *p, usize n) noexcept {
+			constexpr usize kBlockSize = 2048;
+			char block[kBlockSize + 4];
+			wchar_t wide[kBlockSize + 4];
 			while (n > 0) {
 				usize k = 0;
-				for (usize i = 0; i < f.nReste; ++i)
-					bloc[k++] = (char)f.reste[i];
-				f.nReste = 0;
-				const usize prendre = (n < kBloc - k) ? n : kBloc - k;
-				Copier(bloc + k, p, prendre);
-				k += prendre;
-				p += prendre;
-				n -= prendre;
-				const usize complet = PrefixeComplet(bloc, k);
-				for (usize i = complet; i < k; ++i)
-					f.reste[f.nReste++] = (unsigned char)bloc[i];
-				if (complet == 0)
+				for (usize i = 0; i < f.pendingCount; ++i)
+					block[k++] = (char)f.pending[i];
+				f.pendingCount = 0;
+				const usize take = (n < kBlockSize - k) ? n : kBlockSize - k;
+				Copy(block + k, p, take);
+				k += take;
+				p += take;
+				n -= take;
+				const usize complete = CompletePrefixLength(block, k);
+				for (usize i = complete; i < k; ++i)
+					f.pending[f.pendingCount++] = (unsigned char)block[i];
+				if (complete == 0)
 					continue;
-				const int nl = MultiByteToWideChar(CP_UTF8, 0, bloc, (int)complet, large, (int)(kBloc + 4));
-				int fait = 0;
-				while (fait < nl) {
-					DWORD ecrit = 0;
-					if (!WriteConsoleW(h, large + fait, (DWORD)(nl - fait), &ecrit, nullptr) || ecrit == 0)
+				const int nl = MultiByteToWideChar(CP_UTF8, 0, block, (int)complete, wide, (int)(kBlockSize + 4));
+				int done = 0;
+				while (done < nl) {
+					DWORD written = 0;
+					if (!WriteConsoleW(h, wide + done, (DWORD)(nl - done), &written, nullptr) || written == 0)
 						return false;
-					++f.appels;
-					fait += (int)ecrit;
+					++f.systemCalls;
+					done += (int)written;
 				}
 			}
 			return true;
@@ -203,7 +203,7 @@ namespace nkentseu {
 
 		// ── (10/12/2026, nkora-unkeny-8) Le journal du système ─────────────
 		// Actif sur Android (logcat), ou quand un banc branche son rappel ; jamais sous la contre-épreuve.
-		bool JournalActif() noexcept {
+		bool IsLogActive() noexcept {
 			static int mutation = -1; // lue une fois : -1 inconnue, 0 non, 1 oui
 			if (mutation < 0) {
 				const char *v = env::GetEnvVar("NK_WS_MUTATION");
@@ -219,79 +219,79 @@ namespace nkentseu {
 #if defined(__ANDROID__) || defined(__OHOS__)
 			return true;
 #else
-			return gJournal != nullptr;
+			return gLogCallback != nullptr;
 #endif
 		}
 
-		void LigneVersJournal(Flux &f, NkFlux flux) noexcept {
-			f.ligne[f.nLigne] = '\0';
-			f.nLigne = 0;
-			if (gJournal != nullptr) {
-				gJournal(gJournalDonnees, flux, f.ligne);
+		void FlushLineToLog(StreamState &f, NkStdStream stream) noexcept {
+			f.line[f.lineLength] = '\0';
+			f.lineLength = 0;
+			if (gLogCallback != nullptr) {
+				gLogCallback(gLogUserData, stream, f.line);
 				return;
 			}
 #if defined(__ANDROID__)
-			__android_log_write(flux == NkFlux::Erreur ? ANDROID_LOG_WARN : ANDROID_LOG_INFO, "NkSortie", f.ligne);
+			__android_log_write(stream == NkStdStream::NK_StdStream_Error ? ANDROID_LOG_WARN : ANDROID_LOG_INFO, "NkSortie", f.line);
 #elif defined(__OHOS__)
 			// (11/12/2026, harmonyos-1) Même étiquette que sur Android. Domaine 0x3200 et %{public}s : comme NKLogger
 			// (NkConsoleSink.cpp) ; sans %{public}, hilog remplace la ligne par <private>.
-			OH_LOG_Print(LOG_APP, flux == NkFlux::Erreur ? LOG_WARN : LOG_INFO, 0x3200, "NkSortie", "%{public}s", f.ligne);
+			OH_LOG_Print(LOG_APP, stream == NkStdStream::NK_StdStream_Error ? LOG_WARN : LOG_INFO, 0x3200, "NkSortie", "%{public}s", f.line);
 #endif
 		}
 
 		// Les octets qui partent au système partent AUSSI au journal, ligne par ligne (le retour chariot est ôté ; une
 		// ligne plus longue que le tampon part en morceaux de 1 023 octets : rien n'est perdu).
-		void Journaliser(Flux &f, NkFlux flux, const char *p, usize n) noexcept {
-			if (n == 0 || !JournalActif())
+		void LogBytes(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
+			if (n == 0 || !IsLogActive())
 				return;
 			for (usize i = 0; i < n; ++i) {
 				const char c = p[i];
 				if (c == '\n') {
-					LigneVersJournal(f, flux);
+					FlushLineToLog(f, stream);
 					continue;
 				}
 				if (c == '\r')
 					continue;
-				f.ligne[f.nLigne++] = c;
-				if (f.nLigne + 1 >= sizeof(f.ligne))
-					LigneVersJournal(f, flux);
+				f.line[f.lineLength++] = c;
+				if (f.lineLength + 1 >= sizeof(f.line))
+					FlushLineToLog(f, stream);
 			}
 		}
 
-		bool EcrireSysteme(Flux &f, NkFlux flux, const char *p, usize n) noexcept {
-			Journaliser(f, flux, p, n); // (nkora-unkeny-8) avant l'appel système, qui peut aller nulle part
+		bool WriteToSystem(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
+			LogBytes(f, stream, p, n); // (nkora-unkeny-8) avant l'appel système, qui peut aller nulle part
 #if defined(_WIN32)
 			// La poignée se relit à chaque fois : AllocConsole (NKWindow en Debug)
 			// remplace les poignées standard après le démarrage.
-			HANDLE h = GetStdHandle(flux == NkFlux::Erreur ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
-			if ((void *)h != f.poignee || f.etat == EtatInconnu) {
-				f.poignee = (void *)h;
+			HANDLE h = GetStdHandle(stream == NkStdStream::NK_StdStream_Error ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
+			if ((void *)h != f.handle || f.kind == NK_StreamKind_Unknown) {
+				f.handle = (void *)h;
 				DWORD mode = 0;
 				if (h == nullptr || h == INVALID_HANDLE_VALUE)
-					f.etat = EtatAucun;
+					f.kind = NK_StreamKind_None;
 				else if (GetFileType(h) == FILE_TYPE_CHAR && GetConsoleMode(h, &mode))
-					f.etat = EtatConsole;
+					f.kind = NK_StreamKind_Console;
 				else
-					f.etat = EtatFichier;
+					f.kind = NK_StreamKind_File;
 			}
-			if (f.etat == EtatAucun)
+			if (f.kind == NK_StreamKind_None)
 				return true; // comme la CRT d'une application fenêtrée : écrit nulle part, sans erreur
-			if (f.etat == EtatConsole)
-				return EcrireConsole(f, h, p, n);
+			if (f.kind == NK_StreamKind_Console)
+				return WriteConsoleUtf8(f, h, p, n);
 			while (n > 0) {
-				const DWORD morceau = n > 0x40000000u ? 0x40000000u : (DWORD)n;
-				DWORD ecrit = 0;
-				if (!WriteFile(h, p, morceau, &ecrit, nullptr))
+				const DWORD chunk = n > 0x40000000u ? 0x40000000u : (DWORD)n;
+				DWORD written = 0;
+				if (!WriteFile(h, p, chunk, &written, nullptr))
 					return false;
-				++f.appels;
-				p += ecrit;
-				n -= ecrit;
+				++f.systemCalls;
+				p += written;
+				n -= written;
 			}
 			return true;
 #else
-			const int fd = flux == NkFlux::Erreur ? 2 : 1;
-			if (f.etat == EtatInconnu)
-				f.etat = isatty(fd) ? EtatConsole : EtatFichier;
+			const int fd = stream == NkStdStream::NK_StdStream_Error ? 2 : 1;
+			if (f.kind == NK_StreamKind_Unknown)
+				f.kind = isatty(fd) ? NK_StreamKind_Console : NK_StreamKind_File;
 			while (n > 0) {
 				const ssize_t r = write(fd, p, n);
 				if (r < 0) {
@@ -299,7 +299,7 @@ namespace nkentseu {
 						continue;
 					return false;
 				}
-				++f.appels;
+				++f.systemCalls;
 				p += r;
 				n -= (usize)r;
 			}
@@ -307,211 +307,211 @@ namespace nkentseu {
 #endif
 		}
 
-		bool Vider(Flux &f, NkFlux flux) noexcept {
+		bool Flush(StreamState &f, NkStdStream stream) noexcept {
 			if (f.n == 0)
 				return true;
 			const usize n = f.n;
 			f.n = 0;
-			return EcrireSysteme(f, flux, f.tampon, n);
+			return WriteToSystem(f, stream, f.buffer, n);
 		}
 
 		// L'état du flux doit être connu pour décider du vidage.
-		void ConnaitreEtat(Flux &f, NkFlux flux) noexcept {
-			if (f.etat == EtatInconnu)
-				EcrireSysteme(f, flux, "", 0);
+		void ResolveKind(StreamState &f, NkStdStream stream) noexcept {
+			if (f.kind == NK_StreamKind_Unknown)
+				WriteToSystem(f, stream, "", 0);
 		}
 
 		// Le cœur : ajoute n octets, sous verrou.
-		bool Ajouter(Flux &f, NkFlux flux, const char *p, usize n) noexcept {
-			const usize cap = f.fini ? 0 : CapaciteEffective(f);
+		bool Append(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
+			const usize cap = f.finished ? 0 : EffectiveCapacity(f);
 			if (cap == 0 || n >= cap) {
-				if (!Vider(f, flux))
+				if (!Flush(f, stream))
 					return false;
-				return EcrireSysteme(f, flux, p, n);
+				return WriteToSystem(f, stream, p, n);
 			}
-			if (f.n + n > cap && !Vider(f, flux))
+			if (f.n + n > cap && !Flush(f, stream))
 				return false;
-			Copier(f.tampon + f.n, p, n);
+			Copy(f.buffer + f.n, p, n);
 			f.n += n;
 			return true;
 		}
 
 		// La politique de fin d'appel : l'erreur ne retient rien ; la console se
 		// vide si une fin de ligne a été écrite.
-		bool FinDAppel(Flux &f, NkFlux flux, bool finDeLigne) noexcept {
-			ConnaitreEtat(f, flux);
+		bool EndOfCall(StreamState &f, NkStdStream stream, bool hasNewline) noexcept {
+			ResolveKind(f, stream);
 			// (nkora-unkeny-8) avec un journal du système, chaque fin de ligne s'y lit tout de suite (pas au tampon plein).
-			// Avant : if (flux == NkFlux::Erreur || (finDeLigne && f.etat == EtatConsole))
-			if (flux == NkFlux::Erreur || (finDeLigne && (f.etat == EtatConsole || JournalActif())))
-				return Vider(f, flux);
+			// Avant : if (flux == NkStdStream::Erreur || (hasNewline && f.etat == NK_StreamKind_Console))
+			if (stream == NkStdStream::NK_StdStream_Error || (hasNewline && (f.kind == NK_StreamKind_Console || IsLogActive())))
+				return Flush(f, stream);
 			return true;
 		}
 
 		// À la fin du programme, ce qui reste est écrit ; ensuite plus rien
 		// n'est retenu (les destructeurs globaux qui écrivent encore passent
 		// directement).
-		struct Videur {
-				~Videur() {
-					NkFflushTout();
-					gSortie.fini = true;
-					gErreur.fini = true;
+		struct ExitFlusher {
+				~ExitFlusher() {
+					NkFflushAll();
+					gOutput.finished = true;
+					gError.finished = true;
 				}
 		};
-		Videur gVideur;
+		ExitFlusher gExitFlusher;
 
 	} // namespace
 
 	// (10/12/2026, nkora-unkeny-8) Ce qui était retenu part d'abord au journal d'avant ; une ligne commencée ne passe pas
 	// d'un journal à l'autre.
-	void NkSortieBrancherJournal(NkSortieJournal rappel, void *donnees) noexcept {
-		NkFflushTout();
-		Verrouiller(gSortie);
-		Verrouiller(gErreur);
-		gJournal = rappel;
-		gJournalDonnees = donnees;
-		gSortie.nLigne = 0;
-		gErreur.nLigne = 0;
-		Deverrouiller(gErreur);
-		Deverrouiller(gSortie);
+	void NkOutputSetLogCallback(NkOutputLogCallback callback, void *userData) noexcept {
+		NkFflushAll();
+		Lock(gOutput);
+		Lock(gError);
+		gLogCallback = callback;
+		gLogUserData = userData;
+		gOutput.lineLength = 0;
+		gError.lineLength = 0;
+		Unlock(gError);
+		Unlock(gOutput);
 	}
 
-	int NkFputs(const char *texte, NkFlux flux) noexcept {
-		if (texte == nullptr)
+	int NkFputs(const char *text, NkStdStream stream) noexcept {
+		if (text == nullptr)
 			return -1;
-		Flux &f = Choisir(flux);
-		const usize n = Longueur(texte);
-		Verrouiller(f);
-		bool ok = Ajouter(f, flux, texte, n);
-		ok = FinDAppel(f, flux, ContientFinDeLigne(texte, n)) && ok;
-		Deverrouiller(f);
+		StreamState &f = Select(stream);
+		const usize n = Length(text);
+		Lock(f);
+		bool ok = Append(f, stream, text, n);
+		ok = EndOfCall(f, stream, ContainsNewline(text, n)) && ok;
+		Unlock(f);
 		return ok ? (int)(n & 0x7FFFFFFF) : -1;
 	}
 
-	int NkPuts(const char *texte) noexcept {
-		if (texte == nullptr)
+	int NkPuts(const char *text) noexcept {
+		if (text == nullptr)
 			return -1;
-		Flux &f = gSortie;
-		const usize n = Longueur(texte);
-		Verrouiller(f);
-		bool ok = Ajouter(f, NkFlux::Sortie, texte, n);
-		ok = Ajouter(f, NkFlux::Sortie, "\n", 1) && ok;
-		ok = FinDAppel(f, NkFlux::Sortie, true) && ok;
-		Deverrouiller(f);
+		StreamState &f = gOutput;
+		const usize n = Length(text);
+		Lock(f);
+		bool ok = Append(f, NkStdStream::NK_StdStream_Output, text, n);
+		ok = Append(f, NkStdStream::NK_StdStream_Output, "\n", 1) && ok;
+		ok = EndOfCall(f, NkStdStream::NK_StdStream_Output, true) && ok;
+		Unlock(f);
 		return ok ? (int)((n + 1) & 0x7FFFFFFF) : -1;
 	}
 
-	int NkFputc(int c, NkFlux flux) noexcept {
-		Flux &f = Choisir(flux);
-		const char octet = (char)(unsigned char)c;
-		Verrouiller(f);
-		bool ok = Ajouter(f, flux, &octet, 1);
-		ok = FinDAppel(f, flux, octet == '\n') && ok;
-		Deverrouiller(f);
+	int NkFputc(int c, NkStdStream stream) noexcept {
+		StreamState &f = Select(stream);
+		const char byte = (char)(unsigned char)c;
+		Lock(f);
+		bool ok = Append(f, stream, &byte, 1);
+		ok = EndOfCall(f, stream, byte == '\n') && ok;
+		Unlock(f);
 		return ok ? (int)(unsigned char)c : -1;
 	}
 
-	usize NkFwrite(const void *donnees, usize taille, NkFlux flux) noexcept {
-		if (donnees == nullptr || taille == 0)
+	usize NkFwrite(const void *data, usize size, NkStdStream stream) noexcept {
+		if (data == nullptr || size == 0)
 			return 0;
-		Flux &f = Choisir(flux);
-		const char *p = (const char *)donnees;
-		Verrouiller(f);
-		bool ok = Ajouter(f, flux, p, taille);
-		ok = FinDAppel(f, flux, ContientFinDeLigne(p, taille)) && ok;
-		Deverrouiller(f);
-		return ok ? taille : 0;
+		StreamState &f = Select(stream);
+		const char *p = (const char *)data;
+		Lock(f);
+		bool ok = Append(f, stream, p, size);
+		ok = EndOfCall(f, stream, ContainsNewline(p, size)) && ok;
+		Unlock(f);
+		return ok ? size : 0;
 	}
 
-	int NkFflush(NkFlux flux) noexcept {
-		Flux &f = Choisir(flux);
-		Verrouiller(f);
-		const bool ok = Vider(f, flux);
-		Deverrouiller(f);
+	int NkFflush(NkStdStream stream) noexcept {
+		StreamState &f = Select(stream);
+		Lock(f);
+		const bool ok = Flush(f, stream);
+		Unlock(f);
 		return ok ? 0 : -1;
 	}
 
-	void NkFflushTout() noexcept {
-		NkFflush(NkFlux::Sortie);
-		NkFflush(NkFlux::Erreur);
+	void NkFflushAll() noexcept {
+		NkFflush(NkStdStream::NK_StdStream_Output);
+		NkFflush(NkStdStream::NK_StdStream_Error);
 	}
 
-	int NkVfprintf(NkFlux flux, const char *format, va_list args) noexcept {
+	int NkVfprintf(NkStdStream stream, const char *format, va_list args) noexcept {
 		if (format == nullptr)
 			return -1;
-		Flux &f = Choisir(flux);
-		Verrouiller(f);
-		const usize cap = f.fini ? 0 : CapaciteEffective(f);
+		StreamState &f = Select(stream);
+		Lock(f);
+		const usize cap = f.finished ? 0 : EffectiveCapacity(f);
 
 		// Le chemin rapide : formater DIRECTEMENT dans le tampon du flux, sans
 		// copie intermédiaire (ce que fait la libc).
 		if (cap > 0) {
-			for (int essai = 0; essai < 2; ++essai) {
-				const usize libre = cap - f.n;
-				va_list copie;
-				va_copy(copie, args);
-				const int n = NkVsnprintf(f.tampon + f.n, libre, format, copie);
-				va_end(copie);
+			for (int attempt = 0; attempt < 2; ++attempt) {
+				const usize available = cap - f.n;
+				va_list argsCopy;
+				va_copy(argsCopy, args);
+				const int n = NkVsnprintf(f.buffer + f.n, available, format, argsCopy);
+				va_end(argsCopy);
 				if (n < 0) {
-					Deverrouiller(f);
+					Unlock(f);
 					return -1;
 				}
-				if ((usize)n < libre) { // tout tient, '\0' compris
-					const bool ligne = ContientFinDeLigne(f.tampon + f.n, (usize)n);
+				if ((usize)n < available) { // tout tient, '\0' compris
+					const bool hasNewline = ContainsNewline(f.buffer + f.n, (usize)n);
 					f.n += (usize)n;
-					const bool ok = FinDAppel(f, flux, ligne);
-					Deverrouiller(f);
+					const bool ok = EndOfCall(f, stream, hasNewline);
+					Unlock(f);
 					return ok ? n : -1;
 				}
-				if ((usize)n >= cap || !Vider(f, flux))
+				if ((usize)n >= cap || !Flush(f, stream))
 					break; // trop grand pour le tampon : le chemin lent
 			}
 		}
 
 		// Le chemin lent : un texte plus grand que le tampon, ou pas de tampon.
-		va_list copie;
-		va_copy(copie, args);
-		const int n = NkVsnprintf(nullptr, 0, format, copie);
-		va_end(copie);
+		va_list argsCopy;
+		va_copy(argsCopy, args);
+		const int n = NkVsnprintf(nullptr, 0, format, argsCopy);
+		va_end(argsCopy);
 		if (n < 0) {
-			Deverrouiller(f);
+			Unlock(f);
 			return -1;
 		}
-		char *tas = new char[(usize)n + 1];
-		NkVsnprintf(tas, (usize)n + 1, format, args);
-		bool ok = Vider(f, flux) && EcrireSysteme(f, flux, tas, (usize)n);
-		delete[] tas;
-		Deverrouiller(f);
+		char *heapBuffer = new char[(usize)n + 1];
+		NkVsnprintf(heapBuffer, (usize)n + 1, format, args);
+		bool ok = Flush(f, stream) && WriteToSystem(f, stream, heapBuffer, (usize)n);
+		delete[] heapBuffer;
+		Unlock(f);
 		return ok ? n : -1;
 	}
 
-	int NkFprintf(NkFlux flux, const char *format, ...) noexcept {
+	int NkFprintf(NkStdStream stream, const char *format, ...) noexcept {
 		va_list args;
 		va_start(args, format);
-		const int n = NkVfprintf(flux, format, args);
+		const int n = NkVfprintf(stream, format, args);
 		va_end(args);
 		return n;
 	}
 
-	int NkPrintfSortie(const char *format, ...) noexcept {
+	int NkPrintfOutput(const char *format, ...) noexcept {
 		va_list args;
 		va_start(args, format);
-		const int n = NkVfprintf(NkFlux::Sortie, format, args);
+		const int n = NkVfprintf(NkStdStream::NK_StdStream_Output, format, args);
 		va_end(args);
 		return n;
 	}
 
-	void NkSortieFixerTampon(NkFlux flux, usize taille) noexcept {
-		Flux &f = Choisir(flux);
-		Verrouiller(f);
-		Vider(f, flux);
-		f.capaciteFixee = true;
-		f.sansTampon = taille == 0;
-		f.capacite = taille > kTamponMax ? kTamponMax : taille;
-		Deverrouiller(f);
+	void NkOutputSetBufferSize(NkStdStream stream, usize size) noexcept {
+		StreamState &f = Select(stream);
+		Lock(f);
+		Flush(f, stream);
+		f.capacitySet = true;
+		f.unbuffered = size == 0;
+		f.capacity = size > kMaxBufferSize ? kMaxBufferSize : size;
+		Unlock(f);
 	}
 
-	uint64 NkSortieAppelsSysteme(NkFlux flux) noexcept {
-		return Choisir(flux).appels;
+	uint64 NkOutputSystemCallCount(NkStdStream stream) noexcept {
+		return Select(stream).systemCalls;
 	}
 
 } // namespace nkentseu

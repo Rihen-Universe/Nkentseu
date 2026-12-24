@@ -823,7 +823,7 @@ namespace nkentseu {
 					const float64 fm = m > 0 ? 1.0 / (float64)m : 0.0;
 					const int32 ouverts = m - ferme;
 					const float64 fo = ouverts > 0 ? 1.0 / (float64)ouverts : 0.0, ff = ferme > 0 ? 1.0 / (float64)ferme : 0.0;
-					NkPrintfSortie("[carte-diag] point %d (%.3f %.3f %.3f ; n %.2f %.2f %.2f) : %d point(s) a moins de %.2f m, %d enferme(s) "
+					NkPrintfOutput("[carte-diag] point %d (%.3f %.3f %.3f ; n %.2f %.2f %.2f) : %d point(s) a moins de %.2f m, %d enferme(s) "
 								   "(%.1f %%), texel moyen %.4f m ; OUVERTS : BRUT direct %.4f indirect %.4f, LISSE direct %.4f indirect %.4f, "
 								   "TEXELS ECRITS %.4f (%d) ; ENFERMES : BRUT direct %.4f indirect %.4f, LISSE direct %.4f indirect %.4f ; TOUS : "
 								   "TEXELS ECRITS %.4f (%d)\n",
@@ -852,7 +852,7 @@ namespace nkentseu {
 						++faits;
 					}
 					const float64 f = faits > 0 ? 1.0 / (float64)faits : 0.0;
-					NkPrintfSortie("[carte-diag] point %d, RAYONS relances sur %d point(s) ouvert(s) (%d refus, traceur %s%s) : FERMETURE ecart "
+					NkPrintfOutput("[carte-diag] point %d, RAYONS relances sur %d point(s) ouvert(s) (%d refus, traceur %s%s) : FERMETURE ecart "
 								   "relatif max %.3e (indirect relance %.4f, brut %.4f) ; CIEL LIBRE %.4f (%.1f %% des rayons), CIEL PAR UNE "
 								   "VITRE %.4f (%.1f %%), SURFACES DE FACE %.4f (%.1f %%), ARRIERES %.4f (%.1f %%) ; le traceur du processeur : "
 								   "%.4f (%.1f %%), %.4f (%.1f %%), %.4f (%.1f %%), %.4f (%.1f %%) ; ecretage %.3g, rebonds %d\n",

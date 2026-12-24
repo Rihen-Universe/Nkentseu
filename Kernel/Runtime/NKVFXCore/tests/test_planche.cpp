@@ -93,7 +93,7 @@ TEST_CASE(NKVFXCorePlanche, I1_SurLaVie) {
 		vues |= 1u << i;
 		avant = i;
 	}
-	NkPrintfSortie("[I1] %u justes sur 10, %u reculs, images vues %02X (attendu FF)\n", justes, reculs, vues);
+	NkPrintfOutput("[I1] %u justes sur 10, %u reculs, images vues %02X (attendu FF)\n", justes, reculs, vues);
 	ASSERT_TRUE_MSG(justes == 10u, "l'image 0 a la naissance, la k au milieu de sa part, la 7 a la mort");
 	ASSERT_TRUE_MSG(reculs == 0u && vues == 0xFFu, "la suite ne recule pas et montre les 8 images");
 }
@@ -105,7 +105,7 @@ TEST_CASE(NKVFXCorePlanche, I2_Cadence) {
 	const uint32 b = vfx::NkVfxImageAuTemps(m, 1.f, 5.f, 0u);
 	m.boucle = false;
 	const uint32 c = vfx::NkVfxImageAuTemps(m, 1.f, 5.f, 0u);
-	NkPrintfSortie("[I2] 0,25 s : %u ; 1 s en boucle : %u ; 1 s sans boucle : %u\n", a, b, c);
+	NkPrintfOutput("[I2] 0,25 s : %u ; 1 s en boucle : %u ; 1 s sans boucle : %u\n", a, b, c);
 	ASSERT_TRUE_MSG(a == 2u, "10 images/s : la 2 a 0,25 s");
 	ASSERT_TRUE_MSG(b == 2u, "en boucle : 10 modulo 8");
 	ASSERT_TRUE_MSG(c == 7u, "sans boucle : la derniere");
@@ -133,7 +133,7 @@ TEST_CASE(NKVFXCorePlanche, I3_Hasard) {
 	for (uint32 p = 0; p < 100u; ++p) {
 		nonNulles += vfx::NkVfxImageAuTemps(m, 0.f, 2.f, Hacher(p)) != 0u ? 1u : 0u;
 	}
-	NkPrintfSortie("[I3] changees en vie : %u ; comptes %u %u %u %u %u %u %u %u ; hors bornes : %u ; sans hasard non "
+	NkPrintfOutput("[I3] changees en vie : %u ; comptes %u %u %u %u %u %u %u %u ; hors bornes : %u ; sans hasard non "
 				   "nulles : %u\n",
 				   changees, compte[0], compte[1], compte[2], compte[3], compte[4], compte[5], compte[6], compte[7], hors,
 				   nonNulles);
@@ -145,7 +145,7 @@ TEST_CASE(NKVFXCorePlanche, I3_Hasard) {
 TEST_CASE(NKVFXCorePlanche, I4_Cases) {
 	const vfx::NkVfxModuleImages m = Planche(4u, 2u);
 	const vfx::NkVfxRectImage r = vfx::NkVfxRectDeImage(m, 5u);
-	NkPrintfSortie("[I4] image 5 : (%.9g ; %.9g)-(%.9g ; %.9g)\n", static_cast<float64>(r.u0),
+	NkPrintfOutput("[I4] image 5 : (%.9g ; %.9g)-(%.9g ; %.9g)\n", static_cast<float64>(r.u0),
 				   static_cast<float64>(r.v0), static_cast<float64>(r.u1), static_cast<float64>(r.v1));
 	ASSERT_TRUE_MSG(r.u0 == 0.25f && r.v0 == 0.5f && r.u1 == 0.5f && r.v1 == 1.f, "image 5 de 4 x 2");
 	const vfx::NkVfxModuleImages t = Planche(3u, 3u);
@@ -163,7 +163,7 @@ TEST_CASE(NKVFXCorePlanche, I4_Cases) {
 	}
 	const vfx::NkVfxRectImage premiere = vfx::NkVfxRectDeImage(t, 0u);
 	const vfx::NkVfxRectImage derniere = vfx::NkVfxRectDeImage(t, 8u);
-	NkPrintfSortie("[I4] 3 x 3 : %u coutures ; bords %.9g %.9g %.9g %.9g\n", coutures,
+	NkPrintfOutput("[I4] 3 x 3 : %u coutures ; bords %.9g %.9g %.9g %.9g\n", coutures,
 				   static_cast<float64>(premiere.u0), static_cast<float64>(premiere.v0),
 				   static_cast<float64>(derniere.u1), static_cast<float64>(derniere.v1));
 	ASSERT_TRUE_MSG(coutures == 0u, "les cases se touchent au bit");
@@ -180,7 +180,7 @@ TEST_CASE(NKVFXCorePlanche, I5_Nombre) {
 		const uint32 i = vfx::NkVfxImageAuTemps(m, static_cast<float32>(s) / 1000.f, 1.f, 0u);
 		maxi = i > maxi ? i : maxi;
 	}
-	NkPrintfSortie("[I5] 13 images sur 16 cases : la plus haute montree %u\n", maxi);
+	NkPrintfOutput("[I5] 13 images sur 16 cases : la plus haute montree %u\n", maxi);
 	ASSERT_TRUE_MSG(maxi == 12u, "jamais au-dela de la 12, la 12 a la mort");
 	ASSERT_TRUE_MSG(vfx::NkVfxImagesTotal(m) == 13u, "13 images jouees");
 }
@@ -216,7 +216,7 @@ TEST_CASE(NKVFXCorePlanche, I6_ValiditeEtFormat) {
 		const bool bon = lu == cas[i].lu && (lu ? s.emetteurs[0].images.present : e.ligne == cas[i].ligne);
 		justes += bon ? 1u : 0u;
 		if (!bon) {
-			NkPrintfSortie("[I6] cas %u : lu=%d ligne=%u raison=%s\n", i, lu ? 1 : 0, e.ligne,
+			NkPrintfOutput("[I6] cas %u : lu=%d ligne=%u raison=%s\n", i, lu ? 1 : 0, e.ligne,
 						   e.raison != nullptr ? e.raison : "-");
 		}
 	}
@@ -230,7 +230,7 @@ TEST_CASE(NKVFXCorePlanche, I6_ValiditeEtFormat) {
 	const bool relu = n > 0u && vfx::NkVfxLireTexte(gTexte, n, r);
 	s.emetteurs[0].images.lignes = 0u;
 	const uint32 n0 = vfx::NkVfxEcrireTexte(s, gTexte, sizeof(gTexte));
-	NkPrintfSortie("[I6] %u cas de texte justes sur 6 ; aller-retour %d ; module invalide ecrit : %u octets\n", justes,
+	NkPrintfOutput("[I6] %u cas de texte justes sur 6 ; aller-retour %d ; module invalide ecrit : %u octets\n", justes,
 				   relu ? 1 : 0, n0);
 	ASSERT_TRUE_MSG(justes == 6u, "v1 refuse images, v2 l'accepte, ses fautes refusees a leur ligne");
 	ASSERT_TRUE_MSG(relu && r.emetteurs[0].images.present && r.emetteurs[0].images.colonnes == 3u &&

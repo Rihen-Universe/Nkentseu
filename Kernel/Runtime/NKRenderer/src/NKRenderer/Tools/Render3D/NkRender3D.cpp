@@ -3539,7 +3539,7 @@ namespace nkentseu {
 			static bool sMiroirDit = false;
 			if (planPbr && !sMiroirDit && sMiroirDessins > 0) {
 				sMiroirDit = true;
-				NkPrintfSortie("[NkRender3D] PASSE MIROIR : %u dessin(s) ecarte(s) hors du miroir sur %u%s\n", sMiroirEcartes,
+				NkPrintfOutput("[NkRender3D] PASSE MIROIR : %u dessin(s) ecarte(s) hors du miroir sur %u%s\n", sMiroirEcartes,
 							   sMiroirDessins, MiroirSansCull() ? " (NK_MIROIR_SANS_CULL : aucun)" : "");
 			}
 

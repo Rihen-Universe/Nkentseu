@@ -316,7 +316,7 @@ TEST_CASE(NKCanvasTexte, S1_S2_PositionSousLePixel) {
 	MesurerPositions(gSous12, ecart3, encre3);
 	MesurerPositions(gSous12x4, ecart4, encre4);
 	MesurerPositions(gDefaut12, ecartDefaut, encreDefaut);
-	NkPrintfSortie("[texte] (s1) ecart de position : 3 positions %.3f px, 4 positions %.3f px, face par defaut %.3f px ; "
+	NkPrintfOutput("[texte] (s1) ecart de position : 3 positions %.3f px, 4 positions %.3f px, face par defaut %.3f px ; "
 				   "(s2) encre %.3f / %.3f\n",
 				   static_cast<double>(ecart3), static_cast<double>(ecart4), static_cast<double>(ecartDefaut),
 				   static_cast<double>(encre3), static_cast<double>(encre4));
@@ -347,7 +347,7 @@ TEST_CASE(NKCanvasTexte, K1_K2_K3_ContourParDistance) {
 	DessinerO(gDefaut66, true);
 	const float32 marcheAncien = MarcheDuContour(gEncre);
 
-	NkPrintfSortie("[texte] (k1) marche du bord : O plein %.3f px ; contour par distance %.3f px ; O plein de la face "
+	NkPrintfOutput("[texte] (k1) marche du bord : O plein %.3f px ; contour par distance %.3f px ; O plein de la face "
 				   "par defaut %.3f px, son ancien contour %.3f px ; (k2) epaisseur gauche %.3f droite %.3f px (attendu %.1f)\n",
 				   static_cast<double>(marchePlein), static_cast<double>(marche), static_cast<double>(marchePleinDefaut),
 				   static_cast<double>(marcheAncien), static_cast<double>(gauchePlein - gauche),

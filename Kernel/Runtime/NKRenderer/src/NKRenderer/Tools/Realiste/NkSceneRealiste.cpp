@@ -209,7 +209,7 @@ namespace nkentseu {
 					t = tl->Load(NkString(m.cartes[c]), o);
 				}
 				if (!t.IsValid()) {
-					NkPrintfSortie("[scene-realiste] texture introuvable : %s\n", m.cartes[c]);
+					NkPrintfOutput("[scene-realiste] texture introuvable : %s\n", m.cartes[c]);
 					continue;
 				}
 				if (textures)
@@ -344,7 +344,7 @@ namespace nkentseu {
 			p.mode = 0.f; // celui par defaut
 			const bool posee = cuite && NkRrAppliquerPrecalcul(r, p);
 			// (22/12/2026, rendu-tr-socle-27) ... et les sondes de reflet (NkVxReglages::reflets) : nombre, cote, rayons, duree
-			NkPrintfSortie("[rendu-realiste] SONDES DE LA GRILLE : %s%s ; %dx%dx%d au pas de %.2f m (%d eteinte(s)), %u face(s), sol dehors "
+			NkPrintfOutput("[rendu-realiste] SONDES DE LA GRILLE : %s%s ; %dx%dx%d au pas de %.2f m (%d eteinte(s)), %u face(s), sol dehors "
 						   "%.3f ; ciel %s ; faces %.0f ms, rebonds %.0f ms, sondes %.0f ms ; sondes de reflet %d (demandees %d), %dx%d texels, "
 						   "%.1f M rayons, %.0f ms\n",
 						   posee ? "liees" : "REFUSEES", d.reglages.radianceUnique ? " (MUTATION : une radiance par case)" : "", (int)d.place.nx,
@@ -413,7 +413,7 @@ namespace nkentseu {
 		int32 NkRrBancSceneRealiste(const char *dossier) {
 			int32 echecs = 0;
 			auto dit = [&echecs](const char *quoi, bool ok) {
-				NkPrintfSortie("[banc-scene-realiste] %s : %s\n", quoi, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[banc-scene-realiste] %s : %s\n", quoi, ok ? "VERT" : "ROUGE");
 				echecs += ok ? 0 : 1;
 			};
 			// une piece de trois morceaux : un sol, un mur, une vitre
@@ -491,7 +491,7 @@ namespace nkentseu {
 			(void)NkSnprintf(ch, sizeof(ch), "%s/banc_vue.nkvue", dossier && dossier[0] ? dossier : ".");
 			dit("la vue s'ecrit et se relit", NkRrVueEcrire(ch, v) && NkRrVueLire(ch, w) && w.oeil[1] == 1.5f && w.fovY == 73.7f &&
 												  w.lumieres.Size() == 1 && w.lumieres[0].position.y == 2.f);
-			NkPrintfSortie("[banc-scene-realiste] %d echec(s) -> %s\n", (int)echecs, echecs == 0 ? "VERT" : "ROUGE");
+			NkPrintfOutput("[banc-scene-realiste] %d echec(s) -> %s\n", (int)echecs, echecs == 0 ? "VERT" : "ROUGE");
 			return echecs;
 		}
 	} // namespace renderer

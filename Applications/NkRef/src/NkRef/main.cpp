@@ -61,7 +61,7 @@
 #include "NKWindow/Core/NkDialogs.h" // Ouvrir/Enregistrer natifs
 #include "NKCore/NkTraits.h"		 // NkMove (transferts d'octets sans copie)
 #include "NKPlatform/NkEnv.h"		 // (20/11/2026) env::GetEnvVar : NK_AGENT_DEPOT, NK_FENETRE_CACHEE, NK_NKREF_MUTATION
-#include "NKCore/Text/NkSortie.h"	 // (20/11/2026) NkPrintfSortie : la ligne du depot simule, sans libc
+#include "NKCore/Text/NkSortie.h"	 // (20/11/2026) NkPrintfOutput : la ligne du depot simule, sans libc
 
 #include "NkRef/NkRefView.h"
 #include "NkRef/NkRefBoard.h"
@@ -69,7 +69,7 @@
 
 // (01/12/2026) Plus aucune bibliothèque standard dans NkRef : le dépôt de départ du projet de décembre d'AN 2
 // impose « aucune bibliothèque standard, nulle part ». Les trois en-têtes d'avant, gardés pour mémoire :
-//   #include <cstdio>  // snprintf, printf  -> NkSnprintf, NkPrintfSortie
+//   #include <cstdio>  // snprintf, printf  -> NkSnprintf, NkPrintfOutput
 //   #include <cstdlib> // getenv, atoi       -> env::GetEnvVar, NkRefEntier (plus bas)
 //   #include <cstring> // strchr, strlen, memcpy -> NkRefTrouver, NkRefLongueur, memory::NkMemCopy
 #include "NKCore/Text/NkSnprintf.h" // NkSnprintf (chemins, titre)
@@ -230,7 +230,7 @@ namespace {
 	}
 #else
 	bool NkCaptureWholeWindow(NkWindow &, const char *) {
-		NkPrintfSortie("[NkRef] capture : pas encore portee sur cette plateforme\n");
+		NkPrintfOutput("[NkRef] capture : pas encore portee sur cette plateforme\n");
 		return false;
 	}
 #endif
@@ -596,7 +596,7 @@ int nkmain(const NkEntryState &state) {
 	bool hasFont = uiFont.LoadEmbedded(*target.GetRenderer(), NkEmbeddedFontId::DroidSans);
 	if (!hasFont)
 		hasFont = uiFont.LoadFromFile(*target.GetRenderer(), "Resources/Fonts/Karla-Regular.ttf");
-	NkPrintfSortie("[NkRef] police en-tete : %s\n", hasFont ? "chargee" : "INTROUVABLE (lancer depuis la racine)");
+	NkPrintfOutput("[NkRef] police en-tete : %s\n", hasFont ? "chargee" : "INTROUVABLE (lancer depuis la racine)");
 
 	nkref::NkRefView view;
 	nkref::NkRefBoard board;
@@ -1053,7 +1053,7 @@ int nkmain(const NkEntryState &state) {
 		boardDirty = false;
 		titleCooldown = 0;
 		addRecent(path);
-		NkPrintfSortie("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
+		NkPrintfOutput("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
 		return true;
 	};
 
@@ -1141,7 +1141,7 @@ int nkmain(const NkEntryState &state) {
 		boardDirty = false;
 		titleCooldown = 0;
 		addRecent(path);
-		NkPrintfSortie("[NkRef] planche ouverte <- %s (%u images)\n", path.CStr(), (unsigned)board.items.Size());
+		NkPrintfOutput("[NkRef] planche ouverte <- %s (%u images)\n", path.CStr(), (unsigned)board.items.Size());
 		return true;
 	};
 
@@ -1560,8 +1560,8 @@ int nkmain(const NkEntryState &state) {
 			dd.AddPath(NkString(agent.depotPath));
 			NkDropFileEvent e(dd, window.GetId());
 			events.Enqueue_Public(e, window.GetId());
-			NkPrintfSortie("[NkRef] depot simule : %s au pixel (%d, %d)\n", agent.depotPath, (int)agent.depotPx, (int)agent.depotPy);
-			NkFflush(NkFlux::Sortie);
+			NkPrintfOutput("[NkRef] depot simule : %s au pixel (%d, %d)\n", agent.depotPath, (int)agent.depotPx, (int)agent.depotPy);
+			NkFflush(NkStdStream::NK_StdStream_Output);
 		}
 		if (agent.themeFrame > 0 && agentFrame == agent.themeFrame) {
 			darkTheme = agent.themeDark; // même chemin que la case du panneau
@@ -2298,7 +2298,7 @@ int nkmain(const NkEntryState &state) {
 				char capPath[256];
 				if (NkNextCapturePath("nkref", capPath, (int32)sizeof(capPath))) {
 					const bool okCap = NkCaptureWholeWindow(window, capPath);
-					NkPrintfSortie("[NkRef] capture -> %s : %s\n", capPath, okCap ? "ecrite" : "ECHEC");
+					NkPrintfOutput("[NkRef] capture -> %s : %s\n", capPath, okCap ? "ecrite" : "ECHEC");
 				}
 			}
 		}

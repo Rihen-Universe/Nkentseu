@@ -104,24 +104,24 @@ namespace nkentseu {
 			cho.Append(".yeux.obj");
 			const char *libres = env::GetEnvVar("NK_CS_YEUX_LIBRES");
 			if (libres && libres[0] == '1') {
-				NkPrintfSortie("[yeux] CONTRE-EPREUVE (NK_CS_YEUX_LIBRES) : les yeux de la base copies tels quels\n");
+				NkPrintfOutput("[yeux] CONTRE-EPREUVE (NK_CS_YEUX_LIBRES) : les yeux de la base copies tels quels\n");
 				return EcrireTexte(cho.CStr(), ty) ? 0 : 2;
 			}
 			NkVector<math::NkVec3f> E;
 			if (!LirePositions(ty, E) || E.Size() == 0u) {
-				NkPrintfSortie("[yeux] ECHEC : %s : sommets illisibles\n", chy.CStr());
+				NkPrintfOutput("[yeux] ECHEC : %s : sommets illisibles\n", chy.CStr());
 				return 2;
 			}
 			avatar::NkAvZpMaillage m;
 			char pq[256] = {0};
 			if (!avatar::NkAvZpCharger(base, m, pq, sizeof(pq))) {
-				NkPrintfSortie("[yeux] ECHEC : base %s : %s\n", base, pq);
+				NkPrintfOutput("[yeux] ECHEC : base %s : %s\n", base, pq);
 				return 2;
 			}
 			NkString ts;
 			NkVector<math::NkVec3f> P;
 			if (!LireTexte(sortie, ts) || !LirePositions(ts, P) || P.Size() != m.repos.Size()) {
-				NkPrintfSortie("[yeux] ECHEC : %s : %u points, la base en a %u\n", sortie, (unsigned)P.Size(),
+				NkPrintfOutput("[yeux] ECHEC : %s : %u points, la base en a %u\n", sortie, (unsigned)P.Size(),
 							   (unsigned)m.repos.Size());
 				return 2;
 			}
@@ -194,15 +194,15 @@ namespace nkentseu {
 						E[e].y += T.y;
 						E[e].z += T.z;
 					}
-				NkPrintfSortie("[yeux] cote %s : anneau %u points, globe deplace de (%.3f, %.3f, %.3f) mm\n",
+				NkPrintfOutput("[yeux] cote %s : anneau %u points, globe deplace de (%.3f, %.3f, %.3f) mm\n",
 							   cote > 0 ? "x>0" : "x<0", (unsigned)na, (double)(1000.f * T.x), (double)(1000.f * T.y),
 							   (double)(1000.f * T.z));
 			}
 			if (!avatar::NkAvZpEcrireObj(m, sortie) || !EcrireTexte(cho.CStr(), RemplacerPositions(ty, E))) {
-				NkPrintfSortie("[yeux] ECHEC : %s ou %s non ecrit\n", sortie, cho.CStr());
+				NkPrintfOutput("[yeux] ECHEC : %s ou %s non ecrit\n", sortie, cho.CStr());
 				return 2;
 			}
-			NkPrintfSortie("[yeux] %u points de peau ramenes vers le mouvement du globe ; %s ecrit\n", (unsigned)ramenes,
+			NkPrintfOutput("[yeux] %u points de peau ramenes vers le mouvement du globe ; %s ecrit\n", (unsigned)ramenes,
 						   cho.CStr());
 			return 0;
 		}

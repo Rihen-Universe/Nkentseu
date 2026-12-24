@@ -27,9 +27,9 @@ using namespace nkentseu::textures;
 namespace {
 
 	void Dire(const char *s) {
-		NkFputs(s, NkFlux::Sortie);
-		NkFputs("\n", NkFlux::Sortie);
-		NkFflush(NkFlux::Sortie); // la course dure des minutes : chaque verdict se lit aussitot
+		NkFputs(s, NkStdStream::NK_StdStream_Output);
+		NkFputs("\n", NkStdStream::NK_StdStream_Output);
+		NkFflush(NkStdStream::NK_StdStream_Output); // la course dure des minutes : chaque verdict se lit aussitot
 	}
 
 	// ── LE TRANSPORT ─────────────────────────────────────────────────────────

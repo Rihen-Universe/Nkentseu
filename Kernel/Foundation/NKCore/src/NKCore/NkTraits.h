@@ -52,11 +52,11 @@
 // n'a `__has_builtin` que depuis VS2022, et il répondrait « non » à des
 // primitives qu'il possède.
 #if defined(_MSC_VER)
-#	define NK_A_INTRINSEQUE(primitive) 1
+#	define NK_HAS_INTRINSIC(primitive) 1
 #elif defined(__has_builtin)
-#	define NK_A_INTRINSEQUE(primitive) __has_builtin(primitive)
+#	define NK_HAS_INTRINSIC(primitive) __has_builtin(primitive)
 #else
-#	define NK_A_INTRINSEQUE(primitive) 0
+#	define NK_HAS_INTRINSIC(primitive) 0
 #endif
 
 // `<type_traits>` disponible : le repli exact, quand la primitive manque.
@@ -954,7 +954,7 @@ namespace nkentseu {
 // Traits pour les types composés (classes, unions, enums, fonctions).
 
 // Détection via intrinsèques du compilateur si disponibles
-#if NK_A_INTRINSEQUE(__is_enum)
+#if NK_HAS_INTRINSIC(__is_enum)
 		/**
 		 * @brief Vérification de type enum
 		 * @struct NkIsEnum
@@ -1428,7 +1428,7 @@ namespace nkentseu {
  *
  * Équivalent à std::is_base_of. Utilise __is_base_of si disponible.
  */
-#if NK_A_INTRINSEQUE(__is_base_of)
+#if NK_HAS_INTRINSIC(__is_base_of)
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkBoolConstant<__is_base_of(Base, Derived)> {};
 #elif NK_A_TYPE_TRAITS
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkBoolConstant<std::is_base_of<Base, Derived>::value> {};
@@ -1600,7 +1600,7 @@ namespace nkentseu {
  *
  * Utilise __is_trivially_destructible si disponible, sinon assume true.
  */
-#if NK_A_INTRINSEQUE(__is_trivially_destructible)
+#if NK_HAS_INTRINSIC(__is_trivially_destructible)
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = __is_trivially_destructible(T);
 #elif NK_A_TYPE_TRAITS
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = std::is_trivially_destructible<T>::value;
@@ -1619,7 +1619,7 @@ namespace nkentseu {
  *
  * Utilise __is_trivially_constructible si disponible.
  */
-#if NK_A_INTRINSEQUE(__is_trivially_constructible)
+#if NK_HAS_INTRINSIC(__is_trivially_constructible)
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = __is_trivially_constructible(T);
 #elif NK_A_TYPE_TRAITS
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = std::is_trivially_constructible<T>::value;
@@ -1640,7 +1640,7 @@ namespace nkentseu {
  *
  * Retourne true si T peut être construit sans arguments.
  */
-#if NK_A_INTRINSEQUE(__is_constructible)
+#if NK_HAS_INTRINSIC(__is_constructible)
 		template <typename T> struct NkIsDefaultConstructible : NkBoolConstant<__is_constructible(T)> {};
 #elif NK_A_TYPE_TRAITS
 		template <typename T> struct NkIsDefaultConstructible : NkBoolConstant<std::is_default_constructible<T>::value> {};
@@ -1668,7 +1668,7 @@ namespace nkentseu {
  *
  * Retourne true si une instance de T peut être assignée depuis U.
  */
-#if NK_A_INTRINSEQUE(__is_assignable)
+#if NK_HAS_INTRINSIC(__is_assignable)
 		template <typename T, typename U> struct NkIsAssignable : NkBoolConstant<__is_assignable(T, U)> {};
 #elif NK_A_TYPE_TRAITS
 		template <typename T, typename U> struct NkIsAssignable : NkBoolConstant<std::is_assignable<T, U>::value> {};
@@ -1717,7 +1717,7 @@ namespace nkentseu {
  *
  * Utilise __is_standard_layout si disponible, sinon assume true pour les types simples.
  */
-#if NK_A_INTRINSEQUE(__is_standard_layout)
+#if NK_HAS_INTRINSIC(__is_standard_layout)
 		template <typename T> struct NkIsStandardLayout : NkBoolConstant<__is_standard_layout(T)> {};
 #elif NK_A_TYPE_TRAITS
 		template <typename T> struct NkIsStandardLayout : NkBoolConstant<std::is_standard_layout<T>::value> {};
@@ -1780,7 +1780,7 @@ namespace nkentseu {
  *
  * Utilise __is_empty si disponible, sinon vérifie sizeof == 1.
  */
-#if NK_A_INTRINSEQUE(__is_empty)
+#if NK_HAS_INTRINSIC(__is_empty)
 		template <typename T> struct NkIsEmpty : NkBoolConstant<__is_empty(T)> {};
 #elif NK_A_TYPE_TRAITS
 		template <typename T> struct NkIsEmpty : NkBoolConstant<std::is_empty<T>::value> {};
@@ -1806,7 +1806,7 @@ namespace nkentseu {
  *
  * Utilise __is_polymorphic si disponible, sinon assume false.
  */
-#if NK_A_INTRINSEQUE(__is_polymorphic)
+#if NK_HAS_INTRINSIC(__is_polymorphic)
 		template <typename T> struct NkIsPolymorphic : NkBoolConstant<__is_polymorphic(T)> {};
 #elif NK_A_TYPE_TRAITS
 		template <typename T> struct NkIsPolymorphic : NkBoolConstant<std::is_polymorphic<T>::value> {};

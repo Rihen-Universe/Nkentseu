@@ -84,19 +84,19 @@ namespace nkentseu {
 			char pq[512] = {0};
 			geometry::NkGeoPersonnage p;
 			if (!LirePersonnage(fnkchar, p, pq, sizeof(pq))) {
-				NkPrintfSortie("[visage] ECHEC : %s\n", pq);
+				NkPrintfOutput("[visage] ECHEC : %s\n", pq);
 				return 2;
 			}
 			NkString td;
 			geometry::NkGeoDefinitions d;
 			if (!Lire(p.definitions, td) || !geometry::NkGeoLireDefinitions(td.Data(), td.Length(), d, pq, sizeof(pq))) {
-				NkPrintfSortie("[visage] ECHEC : definitions %s : %s\n", p.definitions, pq[0] ? pq : "illisibles");
+				NkPrintfOutput("[visage] ECHEC : definitions %s : %s\n", p.definitions, pq[0] ? pq : "illisibles");
 				return 2;
 			}
 			// chaque valeur doit nommer un parametre (une faute de frappe ne passe pas en silence)
 			for (usize i = 0; i < p.valeurs.Size(); ++i)
 				if (geometry::NkGeoIndiceParametre(d, p.valeurs[i].id) < 0) {
-					NkPrintfSortie("[visage] ECHEC : parametre inconnu : %s\n", p.valeurs[i].id);
+					NkPrintfOutput("[visage] ECHEC : parametre inconnu : %s\n", p.valeurs[i].id);
 					return 2;
 				}
 			NkVector<float32> v;
@@ -108,7 +108,7 @@ namespace nkentseu {
 			NkVector<geometry::NkGeoCommande> cmd;
 			uint32 ramenees = 0u;
 			geometry::NkGeoEvaluer(d, v.Data(), p.source, cmd, ramenees, couper);
-			NkPrintfSortie("[visage] %s : source %c, %u parametres definis (version %u), %u valeurs, %u commandes, %u "
+			NkPrintfOutput("[visage] %s : source %c, %u parametres definis (version %u), %u valeurs, %u commandes, %u "
 						   "ramenees%s%s\n",
 						   fnkchar, p.source, (unsigned)d.params.Size(), (unsigned)d.version, (unsigned)p.valeurs.Size(),
 						   (unsigned)cmd.Size(), (unsigned)ramenees, couper ? " ; COUPE : " : "", couper ? couper : "");
@@ -154,7 +154,7 @@ namespace nkentseu {
 				NkString ch(sortie);
 				ch.Append(".nkmh");
 				if (!Ecrire(ch.CStr(), texte)) {
-					NkPrintfSortie("[visage] ECHEC : %s non ecrit\n", ch.CStr());
+					NkPrintfOutput("[visage] ECHEC : %s non ecrit\n", ch.CStr());
 					return 2;
 				}
 				return Lisser(p, sortie, avatar::NkAvBancMh(p.base, ch.CStr(), sortie));
@@ -172,7 +172,7 @@ namespace nkentseu {
 					}
 					zone[i] = 0;
 					if (cmd[c].cible[i] != ':') {
-						NkPrintfSortie("[visage] ECHEC : cible A sans « zone:operateur » : %s\n", cmd[c].cible);
+						NkPrintfOutput("[visage] ECHEC : cible A sans « zone:operateur » : %s\n", cmd[c].cible);
 						return 2;
 					}
 					NkSnprintf(op, sizeof(op), "%s", cmd[c].cible + i + 1u);
@@ -188,7 +188,7 @@ namespace nkentseu {
 				NkString ch(sortie);
 				ch.Append(".pile.nkpile");
 				if (!Ecrire(ch.CStr(), texte)) {
-					NkPrintfSortie("[visage] ECHEC : %s non ecrit\n", ch.CStr());
+					NkPrintfOutput("[visage] ECHEC : %s non ecrit\n", ch.CStr());
 					return 2;
 				}
 				// (25/11, nkcharacter-visage-3) les yeux de la base suivent les paupieres, et les paupieres le globe
@@ -198,7 +198,7 @@ namespace nkentseu {
 					r = NkCsYeuxSuivent(p.base, sortie);
 				return Lisser(p, sortie, r);
 			}
-			NkPrintfSortie("[visage] ECHEC : source %c non disponible (A : nos zones ; B : MakeHuman)\n", p.source);
+			NkPrintfOutput("[visage] ECHEC : source %c non disponible (A : nos zones ; B : MakeHuman)\n", p.source);
 			return 2;
 		}
 
@@ -206,13 +206,13 @@ namespace nkentseu {
 			char pq[512] = {0};
 			geometry::NkGeoPersonnage a, b;
 			if (!LirePersonnage(fnkchar, a, pq, sizeof(pq))) {
-				NkPrintfSortie("[nkchar] ECHEC : %s\n", pq);
+				NkPrintfOutput("[nkchar] ECHEC : %s\n", pq);
 				return 2;
 			}
 			NkString t;
 			geometry::NkGeoEcrireNkchar(a, t);
 			if (!Ecrire(copie, t) || !LirePersonnage(copie, b, pq, sizeof(pq))) {
-				NkPrintfSortie("[nkchar] ECHEC : la copie %s : %s\n", copie, pq);
+				NkPrintfOutput("[nkchar] ECHEC : la copie %s : %s\n", copie, pq);
 				return 2;
 			}
 			NkString t2;
@@ -232,7 +232,7 @@ namespace nkentseu {
 				ok = Egal(a.valeurs[i].id, b.valeurs[i].id) && x.u == y.u;
 				bits += ok ? 1u : 0u;
 			}
-			NkPrintfSortie("[nkchar] aller-retour %s -> %s : %u valeurs identiques au bit, %u lignes inconnues gardees : %s\n",
+			NkPrintfOutput("[nkchar] aller-retour %s -> %s : %u valeurs identiques au bit, %u lignes inconnues gardees : %s\n",
 						   fnkchar, copie, (unsigned)bits, (unsigned)a.inconnues.Size(), ok ? "VERT" : "ROUGE");
 			return ok ? 0 : 1;
 		}

@@ -798,14 +798,14 @@ namespace {
 	int32 Monter(Montage &m) {
 		Police police;
 		if (!ChargerPolice(police, m.police.CStr())) {
-			NkPrintfSortie("[NkMontage] ECHEC : police illisible (%s)\n", m.police.CStr());
+			NkPrintfOutput("[NkMontage] ECHEC : police illisible (%s)\n", m.police.CStr());
 			return 2;
 		}
 		for (usize pi = 0; pi < m.plans.Size(); ++pi)
 			for (usize ei = 0; ei < m.plans[pi].elements.Size(); ++ei) {
 				Element &e = m.plans[pi].elements[ei];
 				if (e.genre == Genre::Carton && !PreparerCarton(police, e)) {
-					NkPrintfSortie("[NkMontage] ECHEC : carton vide (ligne %d)\n", e.ligne);
+					NkPrintfOutput("[NkMontage] ECHEC : carton vide (ligne %d)\n", e.ligne);
 					return 1;
 				}
 				// La place exacte de chaque carton : le monteur vérifie les zones sûres d'un canal (le haut, le bas et
@@ -813,14 +813,14 @@ namespace {
 				if (e.genre == Genre::Carton) {
 					const int32 cx = e.cx >= 0 ? e.cx : m.l / 2, cy = e.cy >= 0 ? e.cy : m.h / 2;
 					const int32 x0 = cx - e.sl / 2, y0 = cy - e.sh / 2;
-					NkPrintfSortie("[NkMontage] carton ligne %d : boite x %d..%d, y %d..%d (%dx%d)%s\n", e.ligne, x0,
+					NkPrintfOutput("[NkMontage] carton ligne %d : boite x %d..%d, y %d..%d (%dx%d)%s\n", e.ligne, x0,
 								   x0 + e.sl, y0, y0 + e.sh, e.sl, e.sh,
 								   (x0 < 0 || y0 < 0 || x0 + e.sl > m.l || y0 + e.sh > m.h) ? " DEBORDE de l'image" : "");
 				}
 			}
 		media::NkH264Encoder enc;
 		if (!enc.Open(m.sortie.CStr(), m.l, m.h, m.ips, 1, m.qp, m.ips)) {
-			NkPrintfSortie("[NkMontage] ECHEC : encodeur (%s, %dx%d)\n", m.sortie.CStr(), m.l, m.h);
+			NkPrintfOutput("[NkMontage] ECHEC : encodeur (%s, %dx%d)\n", m.sortie.CStr(), m.l, m.h);
 			return 2;
 		}
 		NkVector<uint8> img;
@@ -843,7 +843,7 @@ namespace {
 				Lecteur *lc = new Lecteur();
 				lecteurs.PushBack(lc);
 				if (!lc->lecteur.Open(e.chemin.CStr())) {
-					NkPrintfSortie("[NkMontage] ECHEC : film illisible (ligne %d) : %s\n", e.ligne, e.chemin.CStr());
+					NkPrintfOutput("[NkMontage] ECHEC : film illisible (ligne %d) : %s\n", e.ligne, e.chemin.CStr());
 					code = 2;
 					break;
 				}
@@ -851,7 +851,7 @@ namespace {
 				lc->ips = inf.fps > 0.0 ? (float32)inf.fps : (float32)m.ips;
 				lc->depart = Mute("debut-ignore") ? 0 : Arrondi(e.debut * lc->ips);
 				if (lc->depart > 0 && !lc->lecteur.SeekFrame(lc->depart)) {
-					NkPrintfSortie("[NkMontage] ECHEC : debut hors du film (ligne %d)\n", e.ligne);
+					NkPrintfOutput("[NkMontage] ECHEC : debut hors du film (ligne %d)\n", e.ligne);
 					code = 2;
 					break;
 				}
@@ -894,21 +894,21 @@ namespace {
 					}
 				}
 				if (!enc.WriteFrame(&img[0], media::NkVideoInputFormat::RGB24)) {
-					NkPrintfSortie("[NkMontage] ECHEC : encodage de l'image %d\n", total);
+					NkPrintfOutput("[NkMontage] ECHEC : encodage de l'image %d\n", total);
 					code = 2;
 				}
 				++total;
 			}
 			for (usize i = 0; i < lecteurs.Size(); ++i)
 				delete lecteurs[i];
-			NkPrintfSortie("[NkMontage] plan %d (ligne %d) : %d image(s)\n", (int32)pi + 1, pl.ligne, n);
+			NkPrintfOutput("[NkMontage] plan %d (ligne %d) : %d image(s)\n", (int32)pi + 1, pl.ligne, n);
 		}
 		if (!enc.Close() && code == 0) {
-			NkPrintfSortie("[NkMontage] ECHEC : fermeture du mp4\n");
+			NkPrintfOutput("[NkMontage] ECHEC : fermeture du mp4\n");
 			code = 2;
 		}
 		if (code == 0)
-			NkPrintfSortie("[NkMontage] OK : %d image(s), %.3f s, %dx%d a %d ips, qp %d -> %s\n", total,
+			NkPrintfOutput("[NkMontage] OK : %d image(s), %.3f s, %dx%d a %d ips, qp %d -> %s\n", total,
 						   (double)total / (double)m.ips, m.l, m.h, m.ips, m.qp, m.sortie.CStr());
 		return code;
 	}
@@ -956,7 +956,7 @@ namespace {
 		const NkString sortie = NkString::Format("%s/banc_sortie.mp4", dossier);
 		const NkString descr = NkString::Format("%s/banc.nkmontage", dossier);
 		if (!FabriquerSource(a.CStr(), 30, false) || !FabriquerSource(b.CStr(), 15, true)) {
-			NkPrintfSortie("[banc] ECHEC : sources synthetiques (dossier %s)\n", dossier);
+			NkPrintfOutput("[banc] ECHEC : sources synthetiques (dossier %s)\n", dossier);
 			return 1;
 		}
 		const NkString texte = NkString::Format("# banc de NkMontage\n"
@@ -973,19 +973,19 @@ namespace {
 												"video \"%s\" source=0,0,160,96 cible=0,0,96,160\n",
 												sortie.CStr(), a.CStr(), b.CStr());
 		if (!NkFile::WriteAllText(descr.CStr(), texte.CStr())) {
-			NkPrintfSortie("[banc] ECHEC : description non ecrite\n");
+			NkPrintfOutput("[banc] ECHEC : description non ecrite\n");
 			return 1;
 		}
 		int32 rouges = 0;
 		auto critere = [&](const char *nom, bool ok, const NkString &detail) {
-			NkPrintfSortie("[banc] %s %s (%s)\n", nom, ok ? "VERT" : "ROUGE", detail.CStr());
+			NkPrintfOutput("[banc] %s %s (%s)\n", nom, ok ? "VERT" : "ROUGE", detail.CStr());
 			if (!ok)
 				++rouges;
 		};
 		Montage m;
 		NkString err;
 		if (!Lire(descr.CStr(), m, err)) {
-			NkPrintfSortie("[banc] ECHEC : description refusee : %s\n", err.CStr());
+			NkPrintfOutput("[banc] ECHEC : description refusee : %s\n", err.CStr());
 			return 1;
 		}
 		// b0 (11:45) : les rectangles lus EXACTEMENT. Les critères d'image se prennent au milieu des zones et ne voyaient
@@ -1013,7 +1013,7 @@ namespace {
 			return 1;
 		media::NkVideoReader r;
 		if (!r.Open(sortie.CStr())) {
-			NkPrintfSortie("[banc] ECHEC : le mp4 produit ne se relit pas\n");
+			NkPrintfOutput("[banc] ECHEC : le mp4 produit ne se relit pas\n");
 			return 1;
 		}
 		const media::NkVideoReaderInfo inf = r.Info();
@@ -1057,7 +1057,7 @@ namespace {
 		critere("b5 carton", clairs5 >= 20, NkString::Format("%d pixel(s) clairs, au moins 20", clairs5));
 		// b6 : la coupe franche entre les plans (image 14 : A ; image 15 : B).
 		critere("b6 coupe", rouge14 >= 190 && vert15 >= 100, NkString::Format("rouge %d en 14, vert-rouge %d en 15", rouge14, vert15));
-		NkPrintfSortie("[banc] NkMontage : %s (%d rouge(s))\n", rouges == 0 ? "VERT" : "ROUGE", rouges);
+		NkPrintfOutput("[banc] NkMontage : %s (%d rouge(s))\n", rouges == 0 ? "VERT" : "ROUGE", rouges);
 		return rouges == 0 ? 0 : 1;
 	}
 
@@ -1065,7 +1065,7 @@ namespace {
 
 int main(int argc, char **argv) {
 	if (argc < 2 || Egal(argv[1], "--aide")) {
-		NkPrintfSortie("NkMontage : monte des films en H.264 d'apres une description (.nkmontage)\n"
+		NkPrintfOutput("NkMontage : monte des films en H.264 d'apres une description (.nkmontage)\n"
 					   "  NkMontage <fichier.nkmontage>\n"
 					   "  NkMontage --banc=<dossier existant>   (NK_MONTAGE_MUTATION pour la contre-epreuve)\n"
 					   "Le format est decrit en tete de Tools/NkMontage/src/main.cpp.\n");
@@ -1077,7 +1077,7 @@ int main(int argc, char **argv) {
 	Montage m;
 	NkString err;
 	if (!Lire(a, m, err)) {
-		NkPrintfSortie("[NkMontage] description refusee : %s\n", err.CStr());
+		NkPrintfOutput("[NkMontage] description refusee : %s\n", err.CStr());
 		return 1;
 	}
 	return Monter(m);

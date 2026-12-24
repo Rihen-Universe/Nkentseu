@@ -181,7 +181,7 @@ namespace nkentseu {
 	int32 NkRhiBancErreurs() {
 		int32 echecs = 0;
 		const bool mutation = NkRhiSoumissionMutation();
-		NkPrintfSortie("[erreurs-banc] contre-epreuve NK_RHI_SOUMISSION_MUTATION : %s\n",
+		NkPrintfOutput("[erreurs-banc] contre-epreuve NK_RHI_SOUMISSION_MUTATION : %s\n",
 					   mutation ? "POSEE (le retour est ignore : le banc doit rougir)" : "absente");
 		const NkGraphicsApi apis[3] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12,
 									   NkGraphicsApi::NK_GFX_API_VULKAN};
@@ -189,7 +189,7 @@ namespace nkentseu {
 			const NkGraphicsApi api = apis[a];
 			const char *nom = NomApi(api);
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[erreurs-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", nom, quoi, mesure, attendu,
+				NkPrintfOutput("[erreurs-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", nom, quoi, mesure, attendu,
 							   ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
@@ -208,7 +208,7 @@ namespace nkentseu {
 			}
 			// (1) les limites du Dispatch
 			const NkDeviceCaps &caps = dev->GetCaps();
-			NkPrintfSortie("[erreurs-banc] %-6s maxComputeWorkGroupCount = %u x %u x %u\n", nom,
+			NkPrintfOutput("[erreurs-banc] %-6s maxComputeWorkGroupCount = %u x %u x %u\n", nom,
 						   (unsigned)caps.maxComputeWorkGroupCountX, (unsigned)caps.maxComputeWorkGroupCountY,
 						   (unsigned)caps.maxComputeWorkGroupCountZ);
 			const bool limites = caps.maxComputeWorkGroupCountX >= 65535 && caps.maxComputeWorkGroupCountY >= 65535 &&
@@ -295,7 +295,7 @@ namespace nkentseu {
 #endif
 			if (simule) {
 				const char *t = dev->GetErreurPeripheriqueTexte();
-				NkPrintfSortie("[erreurs-banc] %-6s texte : « %s »\n", nom, t);
+				NkPrintfOutput("[erreurs-banc] %-6s texte : « %s »\n", nom, t);
 				verdict(dev->GetErreurPeripherique() == NkIDevice::NkErreurPeripherique::NK_PERIPHERIQUE_PERDU,
 						"retour d'echec : « peripherique perdu », la premiere gardee",
 						(float64)(uint32)dev->GetErreurPeripherique(), 1.0);
@@ -309,14 +309,14 @@ namespace nkentseu {
 			dev->WaitIdle();
 			NkDeviceFactory::Destroy(dev);
 		}
-		NkPrintfSortie("[erreurs-banc] FIN : %d echec(s)\n", (int)echecs);
+		NkPrintfOutput("[erreurs-banc] FIN : %d echec(s)\n", (int)echecs);
 		return echecs;
 	}
 
 	int32 NkRhiBancLiaisons() {
 		int32 echecs = 0;
 		const bool mutation = NkRhiLiaisonsMutation();
-		NkPrintfSortie("[liaisons-banc] contre-epreuve NK_RHI_LIAISONS_MUTATION : %s\n",
+		NkPrintfOutput("[liaisons-banc] contre-epreuve NK_RHI_LIAISONS_MUTATION : %s\n",
 					   mutation ? "POSEE (la verification des dorsaux est coupee : le banc doit rougir)" : "absente");
 		const NkGraphicsApi apis[3] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12,
 									   NkGraphicsApi::NK_GFX_API_VULKAN};
@@ -324,7 +324,7 @@ namespace nkentseu {
 			const NkGraphicsApi api = apis[a];
 			const char *nom = NomApi(api);
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[liaisons-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", nom, quoi, mesure, attendu,
+				NkPrintfOutput("[liaisons-banc] %-6s %-62s mesure %.6g attendu %.6g : %s\n", nom, quoi, mesure, attendu,
 							   ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
@@ -423,7 +423,7 @@ namespace nkentseu {
 							passeA ? 1.0 : 0.0, attendu ? 1.0 : 0.0);
 					verdict(true, "apres : la suite de commandes soumise et attendue sans plantage", 1.0, 1.0);
 				} else {
-					NkPrintfSortie("[liaisons-banc] %-6s verification ABSENTE : ARRET avant toute liaison (jamais de lecture "
+					NkPrintfOutput("[liaisons-banc] %-6s verification ABSENTE : ARRET avant toute liaison (jamais de lecture "
 								   "d'une vue liberee)\n",
 								   nom);
 				}
@@ -446,14 +446,14 @@ namespace nkentseu {
 			dev->WaitIdle();
 			NkDeviceFactory::Destroy(dev);
 		}
-		NkPrintfSortie("[liaisons-banc] FIN : %d echec(s)\n", (int)echecs);
+		NkPrintfOutput("[liaisons-banc] FIN : %d echec(s)\n", (int)echecs);
 		return echecs;
 	}
 
 	// (02/12/2026, trr25) le banc de l'effacement des tampons : voir NkBancLiaisons.h
 	int32 NkRhiBancEffacement() {
 		int32 echecs = 0;
-		NkPrintfSortie("[effacement-banc] contre-epreuve NK_RHI_EFFACEMENT_MUTATION : %s\n",
+		NkPrintfOutput("[effacement-banc] contre-epreuve NK_RHI_EFFACEMENT_MUTATION : %s\n",
 					   NkRhiEffacementMutation() ? "POSEE (DX11 et DX12 n'effacent rien : le banc doit rougir)" : "absente");
 		const NkGraphicsApi apis[3] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12,
 									   NkGraphicsApi::NK_GFX_API_VULKAN};
@@ -464,7 +464,7 @@ namespace nkentseu {
 			// const bool compte = api != NkGraphicsApi::NK_GFX_API_DX11;
 			const bool compte = true;
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[effacement-banc] %-6s %-58s mesure %.6g attendu %.6g : %s\n", nom, quoi, mesure, attendu,
+				NkPrintfOutput("[effacement-banc] %-6s %-58s mesure %.6g attendu %.6g : %s\n", nom, quoi, mesure, attendu,
 							   ok ? "VERT" : (compte ? "ROUGE" : "NON PRIS EN CHARGE (rapporte)"));
 				if (!ok && compte)
 					++echecs;
@@ -533,7 +533,7 @@ namespace nkentseu {
 				dev->DestroyBuffer(tampon);
 			NkDeviceFactory::Destroy(dev);
 		}
-		NkPrintfSortie("[effacement-banc] FIN : %d echec(s)\n", (int)echecs);
+		NkPrintfOutput("[effacement-banc] FIN : %d echec(s)\n", (int)echecs);
 		return echecs;
 	}
 

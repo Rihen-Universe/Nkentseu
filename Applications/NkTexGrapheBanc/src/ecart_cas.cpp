@@ -26,7 +26,7 @@ namespace {
 			return;
 		const char *const t[] = {"ROUGE ", nom, " : ", detail, "\n"};
 		for (const char *x : t)
-			NkFputs(x, NkFlux::Sortie);
+			NkFputs(x, NkStdStream::NK_StdStream_Output);
 	}
 	bool Avant(const NkString &a, const NkString &b) {
 		const usize n = a.Length() < b.Length() ? a.Length() : b.Length();

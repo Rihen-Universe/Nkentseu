@@ -47,12 +47,12 @@ int main(int argc, char **argv) {
 		for (const char *c = argv[4]; *c >= '0' && *c <= '9'; ++c)
 			n = n * 10u + (uint32)(*c - '0');
 		if (n < 1u || n > 4u) {
-			NkPrintfSortie("[subdiviser] ECHEC : niveaux %s (1 a 4)\n", argv[4]);
+			NkPrintfOutput("[subdiviser] ECHEC : niveaux %s (1 a 4)\n", argv[4]);
 			return 2;
 		}
 		return (int)studio::NkCsSubdiviser(argv[2], argv[3], n);
 	}
-	NkPrintfSortie("NKCharacterStudio : --visage <f.nkchar> <sortie.obj> | --nkchar-aller-retour <f.nkchar> <copie> | "
+	NkPrintfOutput("NKCharacterStudio : --visage <f.nkchar> <sortie.obj> | --nkchar-aller-retour <f.nkchar> <copie> | "
 				   "--source-mh <donnees> <reglages.nkmh> <sortie.obj> | --subdiviser <cage.obj> <sortie.obj> <niveaux>\n");
 	return 1;
 }

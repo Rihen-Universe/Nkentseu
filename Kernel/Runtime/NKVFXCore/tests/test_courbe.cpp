@@ -81,7 +81,7 @@ TEST_CASE(NKVFXCoreCourbe, C1_ClesAuBit) {
 			if (Bits(r) == Bits(v[i])) {
 				++justes;
 			} else {
-				NkPrintfSortie("[C1] mode %u cle %u : %.9g au lieu de %.9g\n", m, i, static_cast<float64>(r),
+				NkPrintfOutput("[C1] mode %u cle %u : %.9g au lieu de %.9g\n", m, i, static_cast<float64>(r),
 							   static_cast<float64>(v[i]));
 			}
 		}
@@ -101,7 +101,7 @@ TEST_CASE(NKVFXCoreCourbe, C1_ClesAuBit) {
 			couleursJustes += vfx::NkVfxEvaluer(d, t[i]) == couleurs[i] ? 1u : 0u;
 		}
 	}
-	NkPrintfSortie("[C1] %u cles justes sur 15, %u couleurs justes sur 12\n", justes, couleursJustes);
+	NkPrintfOutput("[C1] %u cles justes sur 15, %u couleurs justes sur 12\n", justes, couleursJustes);
 	ASSERT_TRUE_MSG(justes == 15u, "chaque cle est atteinte au bit, dans les trois interpolations");
 	ASSERT_TRUE_MSG(couleursJustes == 12u, "chaque couleur de cle est rendue");
 }
@@ -116,7 +116,7 @@ TEST_CASE(NKVFXCoreCourbe, C2_EntreLesCles) {
 	const float32 rLin = vfx::NkVfxEvaluer(lin, 0.25f);
 	const float32 rLis = vfx::NkVfxEvaluer(lis, 0.25f);
 	const float32 rPal = vfx::NkVfxEvaluer(pal, 0.999f);
-	NkPrintfSortie("[C2] lineaire(0,25)=%.9g lisse(0,25)=%.9g palier(0,999)=%.9g\n", static_cast<float64>(rLin),
+	NkPrintfOutput("[C2] lineaire(0,25)=%.9g lisse(0,25)=%.9g palier(0,999)=%.9g\n", static_cast<float64>(rLin),
 				   static_cast<float64>(rLis), static_cast<float64>(rPal));
 	ASSERT_TRUE_MSG(rLin == 0.5f, "lineaire : 0,5 au quart");
 	ASSERT_TRUE_MSG(rLis == 0.3125f, "lisse : 0,3125 au quart (smoothstep)");
@@ -151,7 +151,7 @@ TEST_CASE(NKVFXCoreCourbe, C2_EntreLesCles) {
 		avant = r;
 		segAvant = k;
 	}
-	NkPrintfSortie("[C2] zigzag lisse : %u fautes (depassement ou retour) sur 1001 echantillons\n", fautes);
+	NkPrintfOutput("[C2] zigzag lisse : %u fautes (depassement ou retour) sur 1001 echantillons\n", fautes);
 	ASSERT_TRUE_MSG(fautes == 0u, "lisse : ni depassement ni retour dans un segment");
 }
 
@@ -181,7 +181,7 @@ TEST_CASE(NKVFXCoreCourbe, C4_Degrade) {
 	d.cles[1].t = 1.f;
 	d.cles[1].couleur = 0xFF00C0FFu;
 	const uint32 mi = vfx::NkVfxEvaluer(d, 0.5f);
-	NkPrintfSortie("[C4] lineaire a mi-chemin : %08X (attendu 8080A0A0)\n", mi);
+	NkPrintfOutput("[C4] lineaire a mi-chemin : %08X (attendu 8080A0A0)\n", mi);
 	ASSERT_TRUE_MSG(mi == 0x8080A0A0u, "chaque composante interpolee, arrondie au plus proche");
 	d.mode = vfx::NkVfxInterpolation::NK_PALIER;
 	ASSERT_TRUE_MSG(vfx::NkVfxEvaluer(d, 0.5f) == 0x00FF8040u, "palier : la couleur de gauche");
@@ -197,7 +197,7 @@ TEST_CASE(NKVFXCoreCourbe, C4_Degrade) {
 		alphaBouge += (c & 0xFFu) != avant ? 1u : 0u;
 		avant = c & 0xFFu;
 	}
-	NkPrintfSortie("[C4] alpha seul : rgb touche %u fois, alpha change %u fois sur 101\n", rgbTouche, alphaBouge);
+	NkPrintfOutput("[C4] alpha seul : rgb touche %u fois, alpha change %u fois sur 101\n", rgbTouche, alphaBouge);
 	ASSERT_TRUE_MSG(rgbTouche == 0u, "un degrade d'alpha seul ne touche pas le RGB");
 	ASSERT_TRUE_MSG(alphaBouge > 50u, "NEGATIF : l'alpha, lui, change");
 }
@@ -230,14 +230,14 @@ TEST_CASE(NKVFXCoreCourbe, C5_Validite) {
 		if (!vfx::NkVfxCourbeValide(f[i])) {
 			++refusees;
 		} else {
-			NkPrintfSortie("[C5] courbe fautive %u acceptee\n", i);
+			NkPrintfOutput("[C5] courbe fautive %u acceptee\n", i);
 		}
 	}
 	vfx::NkVfxDegrade dg;
 	dg.nb = 2u;
 	dg.cles[0].t = 0.7f;
 	dg.cles[1].t = 0.2f;
-	NkPrintfSortie("[C5] %u valides sur 3, %u fautives refusees sur 8\n", valides, refusees);
+	NkPrintfOutput("[C5] %u valides sur 3, %u fautives refusees sur 8\n", valides, refusees);
 	ASSERT_TRUE_MSG(valides == 3u, "les courbes valides passent");
 	ASSERT_TRUE_MSG(refusees == 8u, "chaque faute est refusee");
 	ASSERT_TRUE_MSG(!vfx::NkVfxDegradeValide(dg), "un degrade aux instants decroissants est refuse");
@@ -276,7 +276,7 @@ TEST_CASE(NKVFXCoreCourbe, C6_Apercu) {
 	for (uint32 i = 0; i < n0; ++i) {
 		coloresSans += gA[i].couleur == 0x11223344u ? 1u : 0u;
 	}
-	NkPrintfSortie("[C6] %u points ; x2 au bit : %u ; eteints : %u/%u ; colores : %u ; sans module : %u rayons > 0, "
+	NkPrintfOutput("[C6] %u points ; x2 au bit : %u ; eteints : %u/%u ; colores : %u ; sans module : %u rayons > 0, "
 				   "%u colores\n",
 				   n0, doubles, nuls, n3, colores, rayonsNonNuls, coloresSans);
 	ASSERT_TRUE_MSG(n2 == n0 && doubles == n0, "courbeTaille 2 : chaque rayon double au bit");

@@ -203,17 +203,17 @@ namespace {
 
 	bool Saute(const BancTls &b, const char *temoin) {
 		if (!b.present) {
-			NkPrintfSortie("[tls] %s saute : NK_BANC_TLS absent (le banc wss le donne)\n", temoin);
+			NkPrintfOutput("[tls] %s saute : NK_BANC_TLS absent (le banc wss le donne)\n", temoin);
 		}
 		return !b.present;
 	}
 
 	void Dire(const char *temoin, const Issue &r) {
-		NkPrintfSortie("[tls] %s VU : ouvert=%d hote_ouvert=%d code=%u raison=« %s » recu_hote=« %s » recu_client=« %s »\n", temoin,
+		NkPrintfOutput("[tls] %s VU : ouvert=%d hote_ouvert=%d code=%u raison=« %s » recu_hote=« %s » recu_client=« %s »\n", temoin,
 					   r.ouvert ? 1 : 0, r.hoteOuvert ? 1 : 0, static_cast<unsigned>(r.code), r.raison.CStr(), r.recuHote.CStr(),
 					   r.recuClient.CStr());
 		// (nkora-enligne-18) le refus du certificat, et le temps de l'ouverture (millisecondes entières)
-		NkPrintfSortie("[tls] %s MESURE : cert_refuse=%d poll_max_ms=%u ouverture_ms=%u polls=%d\n", temoin, r.certRefuse ? 1 : 0,
+		NkPrintfOutput("[tls] %s MESURE : cert_refuse=%d poll_max_ms=%u ouverture_ms=%u polls=%d\n", temoin, r.certRefuse ? 1 : 0,
 					   static_cast<unsigned>(r.pollMaxMs), static_cast<unsigned>(r.ouvertureMs), static_cast<int>(r.pollsOuverture));
 	}
 
@@ -280,14 +280,14 @@ TEST_CASE(NKNetworkWebSocketTls, T5_PoigneeDeMainSansGel) {
 		return;
 	}
 	if (b.portLent == 0u) {
-		NkPrintfSortie("[tls] T5 saute : NK_BANC_TLS_LENT absent (le banc wss le donne)\n");
+		NkPrintfOutput("[tls] T5 saute : NK_BANC_TLS_LENT absent (le banc wss le donne)\n");
 		return;
 	}
 	const char *m = env::GetEnvVar("NK_BANC_TLS_MUTATION");
 	const bool unSeulTenant = m != nullptr && NkString(m) == NkString("un-seul-tenant");
 	const Issue r = Echanger(b, b.epingle, true, b.portLent, unSeulTenant);
 	Dire("T5", r);
-	NkPrintfSortie("[tls] T5 BORNE : retard=%u ms ; il faut ouverture_ms >= %u et poll_max_ms < %u%s\n",
+	NkPrintfOutput("[tls] T5 BORNE : retard=%u ms ; il faut ouverture_ms >= %u et poll_max_ms < %u%s\n",
 				   static_cast<unsigned>(b.retardMs), static_cast<unsigned>(2u * b.retardMs), static_cast<unsigned>(b.retardMs / 3u),
 				   unSeulTenant ? " (MUTATION un-seul-tenant)" : "");
 	ASSERT_TRUE_MSG(r.ouvert, r.raison.CStr());
@@ -307,7 +307,7 @@ TEST_CASE(NKNetworkWebSocketTls, T5_PoigneeDeMainSansGel) {
 TEST_CASE(NKNetworkWebSocketTls, T6_AutoritesAndroidApexDabord) {
 	usize n = 0u;
 	const char *const *d = NkTlsDossiersAutoritesAndroid(n);
-	NkPrintfSortie("[tls] T6 VU : %u dossier(s) ; le premier : %s\n", static_cast<unsigned>(n), n > 0u ? d[0] : "(aucun)");
+	NkPrintfOutput("[tls] T6 VU : %u dossier(s) ; le premier : %s\n", static_cast<unsigned>(n), n > 0u ? d[0] : "(aucun)");
 	// Une seule condition : un ASSERT raté ne sort pas du test, et d[1] n'existe pas quand n vaut 1 (vu à 12:23 : la
 	// contre-épreuve lisait hors du tableau).
 	const bool ordre = n == 2u && NkString(d[0]) == NkString("/apex/com.android.conscrypt/cacerts") &&
@@ -315,7 +315,7 @@ TEST_CASE(NKNetworkWebSocketTls, T6_AutoritesAndroidApexDabord) {
 	ASSERT_TRUE_MSG(ordre, "T6a : l'APEX de Conscrypt d'abord, /system ensuite");
 	const int32 absent = NkTlsAutoritesDansDossier("/nk_tls_t6_dossier_absent");
 	if (absent < 0) {
-		NkPrintfSortie("[tls] T6b saute : le moteur mbed-TLS n'est pas compile ici (Windows : Schannel)\n");
+		NkPrintfOutput("[tls] T6b saute : le moteur mbed-TLS n'est pas compile ici (Windows : Schannel)\n");
 		return;
 	}
 	const NkString magasin = NkFile::ReadAllText("/etc/ssl/certs/ca-certificates.crt");
@@ -333,7 +333,7 @@ TEST_CASE(NKNetworkWebSocketTls, T6_AutoritesAndroidApexDabord) {
 	(void)NkFile::WriteAllText((base + "texte/5ed36f99.0").CStr(), texte.CStr());
 	const int32 lues = NkTlsAutoritesDansDossier((base + "android").CStr());
 	const int32 sansPem = NkTlsAutoritesDansDossier((base + "texte").CStr());
-	NkPrintfSortie("[tls] T6b VU : format Android %d autorite(s), sans PEM %d, dossier absent %d\n", static_cast<int>(lues),
+	NkPrintfOutput("[tls] T6b VU : format Android %d autorite(s), sans PEM %d, dossier absent %d\n", static_cast<int>(lues),
 				   static_cast<int>(sansPem), static_cast<int>(absent));
 	(void)NkDirectory::Delete(base.CStr(), true);
 	ASSERT_TRUE(lues == 1);

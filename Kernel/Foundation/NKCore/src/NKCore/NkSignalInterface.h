@@ -16,9 +16,9 @@
 //   est le seul module dont ils dependent TOUS, d'ou ce fichier ici.
 //
 // LE CONTRAT
-//   - `NkSignalerInterface()` : sur de N'IMPORTE QUEL fil, sans verrou, sans
-//     allocation. Il compte (`NkSignauxInterface`), puis appelle le rappel pose.
-//   - `NkPoserRappelSignalInterface(rappel, donnee)` : la coquille y pose SON
+//   - `NkNotifyInterface()` : sur de N'IMPORTE QUEL fil, sans verrou, sans
+//     allocation. Il compte (`NkInterfaceSignalCount`), puis appelle le rappel pose.
+//   - `NkSetInterfaceWakeCallback(rappel, donnee)` : la coquille y pose SON
 //     reveil (Windows : `SetEvent` d'un evenement auto-rearme).
 //
 // ⚠️ LE RAPPEL DOIT REVEILLER UN OBJET DU NOYAU QUI GARDE LE SIGNAL (evenement
@@ -38,33 +38,33 @@
 namespace nkentseu {
 
 	/// Le reveil pose par la coquille. Appele depuis n'importe quel fil : bref, sans verrou.
-	using NkRappelSignalInterface = void (*)(void *donnee);
+	using NkInterfaceWakeCallback = void (*)(void *userData);
 
 	namespace signalinterface {
-		struct NkEtatSignalInterface {
-				NkAtomic<uint64> compte;
-				NkAtomic<NkRappelSignalInterface> rappel;
-				NkAtomic<void *> donnee;
+		struct NkInterfaceSignalState {
+				NkAtomic<uint64> count;
+				NkAtomic<NkInterfaceWakeCallback> callback;
+				NkAtomic<void *> userData;
 		};
 		/// Un seul etat par programme (les modules se lient en statique dans l'executable).
-		inline NkEtatSignalInterface &NkEtat() noexcept {
-			static NkEtatSignalInterface e;
+		inline NkInterfaceSignalState &NkSignalState() noexcept {
+			static NkInterfaceSignalState e;
 			return e;
 		}
 	} // namespace signalinterface
 
 	/// Un autre fil a du neuf a montrer : reveille l'interface. Sur de tout fil.
-	inline void NkSignalerInterface() noexcept {
-		signalinterface::NkEtatSignalInterface &e = signalinterface::NkEtat();
-		e.compte.FetchAdd(1);
-		const NkRappelSignalInterface r = e.rappel.Load();
+	inline void NkNotifyInterface() noexcept {
+		signalinterface::NkInterfaceSignalState &e = signalinterface::NkSignalState();
+		e.count.FetchAdd(1);
+		const NkInterfaceWakeCallback r = e.callback.Load();
 		if (r)
-			r(e.donnee.Load());
+			r(e.userData.Load());
 	}
 
 	/// Le nombre de signaux depuis le debut du programme. La coquille compare au compte vu a l'image d'avant.
-	inline uint64 NkSignauxInterface() noexcept {
-		return signalinterface::NkEtat().compte.Load();
+	inline uint64 NkInterfaceSignalCount() noexcept {
+		return signalinterface::NkSignalState().count.Load();
 	}
 
 	/// (22/12/2026, etape 5) LES SOURCES, pour le banc de latence : chaque producteur note l'instant de son dernier
@@ -72,37 +72,37 @@ namespace nkentseu {
 	/// coquille le lit avant chaque image (NK_TRACE_IMAGES) : de l'evenement a la presentation, meme quand le
 	/// producteur est rendu muet par sa contre-epreuve (le temoin ne depend pas du signal).
 	enum NkSourceInterface : int32 {
-		NkSourcePty = 0,	   ///< un terminal a recu une sortie (NkPty::NoterSortieRecue)
-		NkSourceJenga = 1,	   ///< le Jenga embarque de NKCode a pousse une ligne (NkEmbeddedJenga::PushLine)
-		NkSourceProcessus = 2, ///< un programme lance par NKCode a ecrit une ligne (NkProcess::Push)
-		NkSourceIA = 3,		   ///< un tour d'IA est fini (NKConverse)
-		NkSourceGit = 4,	   ///< une commande git est finie (NkGitProc)
-		NkSourceCollab = 5,	   ///< la collaboration a recu du neuf (NkCollab)
-		NkSourceNombre = 6
+		NK_SourceInterface_Pty = 0,	   ///< un terminal a recu une sortie (NkPty::NoterSortieRecue)
+		NK_SourceInterface_Jenga = 1,	   ///< le Jenga embarque de NKCode a pousse une ligne (NkEmbeddedJenga::PushLine)
+		NK_SourceInterface_Process = 2, ///< un programme lance par NKCode a ecrit une ligne (NkProcess::Push)
+		NK_SourceInterface_AI = 3,		   ///< un tour d'IA est fini (NKConverse)
+		NK_SourceInterface_Git = 4,	   ///< une commande git est finie (NkGitProc)
+		NK_SourceInterface_Collab = 5,	   ///< la collaboration a recu du neuf (NkCollab)
+		NK_SourceInterface_Count = 6
 	};
 
 	namespace signalinterface {
-		inline NkAtomic<int64> *NkInstantsSources() noexcept {
-			static NkAtomic<int64> t[NkSourceNombre];
+		inline NkAtomic<int64> *NkSourceInstants() noexcept {
+			static NkAtomic<int64> t[NK_SourceInterface_Count];
 			return t;
 		}
 	} // namespace signalinterface
 
 	/// Le producteur `source` a du neuf a l'instant `instantNs` (sa propre horloge, en nanosecondes).
-	inline void NkNoterSourceInterface(int32 source, int64 instantNs) noexcept {
-		if (source >= 0 && source < NkSourceNombre)
-			signalinterface::NkInstantsSources()[source].Store(instantNs);
+	inline void NkRecordInterfaceSource(int32 source, int64 instantNs) noexcept {
+		if (source >= 0 && source < NK_SourceInterface_Count)
+			signalinterface::NkSourceInstants()[source].Store(instantNs);
 	}
 
 	/// L'instant du dernier evenement de `source` (0 : aucun encore).
-	inline int64 NkDerniereSourceInterface(int32 source) noexcept {
-		return (source >= 0 && source < NkSourceNombre) ? signalinterface::NkInstantsSources()[source].Load() : 0;
+	inline int64 NkLastInterfaceSourceInstant(int32 source) noexcept {
+		return (source >= 0 && source < NK_SourceInterface_Count) ? signalinterface::NkSourceInstants()[source].Load() : 0;
 	}
 
 	/// (22/12/2026, etape 5) La contre-epreuve d'un producteur : `NK_CADENCE_MUTATION` vaut-il « <source>-muette » ?
-	/// Le producteur la lit UNE fois (`static const bool muette = NkSignalMuette("pty");`) et ne signale plus : le banc
+	/// Le producteur la lit UNE fois (`static const bool muette = NkIsSignalMuted("pty");`) et ne signale plus : le banc
 	/// de latence de cette source doit alors rougir (la veille de 0,5 s ne passe pas le critere de 50 ms).
-	inline bool NkSignalMuette(const char *source) noexcept {
+	inline bool NkIsSignalMuted(const char *source) noexcept {
 		const char *m = getenv("NK_CADENCE_MUTATION");
 		if (!m || !source)
 			return false;
@@ -110,23 +110,23 @@ namespace nkentseu {
 		for (; source[i]; ++i)
 			if (m[i] != source[i])
 				return false;
-		const char *suite = "-muette";
-		for (usize k = 0; suite[k]; ++k)
-			if (m[i + k] != suite[k])
+		const char *suffix = "-muette";
+		for (usize k = 0; suffix[k]; ++k)
+			if (m[i + k] != suffix[k])
 				return false;
 		return m[i + 7] == '\0';
 	}
 
 	/// Pose (ou retire, avec `nullptr`) le reveil de la coquille. `donnee` d'abord, le rappel ensuite : un fil
 	/// qui voit le rappel voit sa donnee.
-	inline void NkPoserRappelSignalInterface(NkRappelSignalInterface rappel, void *donnee) noexcept {
-		signalinterface::NkEtatSignalInterface &e = signalinterface::NkEtat();
-		if (!rappel) {
-			e.rappel.Store(nullptr);
+	inline void NkSetInterfaceWakeCallback(NkInterfaceWakeCallback callback, void *userData) noexcept {
+		signalinterface::NkInterfaceSignalState &e = signalinterface::NkSignalState();
+		if (!callback) {
+			e.callback.Store(nullptr);
 			return;
 		}
-		e.donnee.Store(donnee);
-		e.rappel.Store(rappel);
+		e.userData.Store(userData);
+		e.callback.Store(callback);
 	}
 
 } // namespace nkentseu

@@ -62,7 +62,7 @@ int main(int argc, char **argv) {
 	const nk_size alignements[] = {16, 64, 256, 4096};
 	const nk_size depart = OctetsVivants();
 	bool vert = true;
-	NkPrintfSortie("[banc_aligne] %d blocs de %u octets par alignement ; octets vivants au depart %u\n", n,
+	NkPrintfOutput("[banc_aligne] %d blocs de %u octets par alignement ; octets vivants au depart %u\n", n,
 				   static_cast<unsigned>(taille), static_cast<unsigned>(depart));
 	for (nk_size alignement : alignements) {
 		int allocations = 0;
@@ -91,13 +91,13 @@ int main(int argc, char **argv) {
 		}
 		const bool ok = allocations == n && liberations == n && desalignes == 0;
 		vert = vert && ok;
-		NkPrintfSortie("[banc_aligne] alignement %u : %d allocations, %d liberations, %d desalignes : %s\n",
+		NkPrintfOutput("[banc_aligne] alignement %u : %d allocations, %d liberations, %d desalignes : %s\n",
 					   static_cast<unsigned>(alignement), allocations, liberations, desalignes, ok ? "OK" : "ECHEC");
 	}
 	const nk_size fin = OctetsVivants();
-	NkPrintfSortie("[banc_aligne] octets vivants a la fin %u (depart %u, ecart %d)\n", static_cast<unsigned>(fin),
+	NkPrintfOutput("[banc_aligne] octets vivants a la fin %u (depart %u, ecart %d)\n", static_cast<unsigned>(fin),
 				   static_cast<unsigned>(depart), static_cast<int>(fin) - static_cast<int>(depart));
-	NkPrintfSortie("BANC ALIGNE %s\n", vert ? "VERT" : "ROUGE");
-	NkFflushTout();
+	NkPrintfOutput("BANC ALIGNE %s\n", vert ? "VERT" : "ROUGE");
+	NkFflushAll();
 	return vert ? 0 : 1;
 }

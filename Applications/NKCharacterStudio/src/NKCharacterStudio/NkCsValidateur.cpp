@@ -539,7 +539,7 @@ namespace nkentseu {
 						for (uint32 i = 0; i < nv; ++i)
 							if (m.p[i].x <= hi)
 								m.p[i] = Add(m.p[i], dep);
-						NkPrintfSortie("VALIDER abime_traverser sommets=%u deplacement_mm=%.1f\n", (unsigned)nb,
+						NkPrintfOutput("VALIDER abime_traverser sommets=%u deplacement_mm=%.1f\n", (unsigned)nb,
 									   1000.0 * math::NkSqrt(Len2(dep)));
 					}
 				}
@@ -549,7 +549,7 @@ namespace nkentseu {
 				static avatar::NkMhMaillage src;
 				char pq[512] = {0};
 				if (!avatar::NkMhLireMaillage(chemin, src, pq, sizeof(pq))) {
-					NkPrintfSortie("[valider] ECHEC : %s\n", pq);
+					NkPrintfOutput("[valider] ECHEC : %s\n", pq);
 					return false;
 				}
 				Depuis(src, 1.0, nullptr, m);
@@ -630,18 +630,18 @@ namespace nkentseu {
 				V3 ex[5];
 				uint32 nEx = 0u, dansRegion = 0u;
 				const uint32 ai = AutoIntersections(m, g, reg, dansRegion, ex, 5u, nEx);
-				NkPrintfSortie("VALIDER %ssommets=%u faces=%u triangles=%u part_quads=%.4f pire_rapport_aretes=%.4f\n",
+				NkPrintfOutput("VALIDER %ssommets=%u faces=%u triangles=%u part_quads=%.4f pire_rapport_aretes=%.4f\n",
 							   prefixe, (unsigned)m.p.Size(), m.NbFaces(), m.NbTri(),
 							   m.NbFaces() ? (float64)quads / (float64)m.NbFaces() : 0.0, pireRapport);
-				NkPrintfSortie("VALIDER %saretes_incoherentes=%u aretes_non_manifold=%u aretes_de_bord=%u\n", prefixe,
+				NkPrintfOutput("VALIDER %saretes_incoherentes=%u aretes_non_manifold=%u aretes_de_bord=%u\n", prefixe,
 							   inco, nonm, bord);
-				NkPrintfSortie("VALIDER %ssymetrie_moy_mm=%.4f symetrie_max_mm=%.4f\n", prefixe, 1000.0 * symMoy,
+				NkPrintfOutput("VALIDER %ssymetrie_moy_mm=%.4f symetrie_max_mm=%.4f\n", prefixe, 1000.0 * symMoy,
 							   1000.0 * symMax);
-				NkPrintfSortie("VALIDER %sauto_intersections=%u%s", prefixe, ai, reg.active ? "" : "\n");
+				NkPrintfOutput("VALIDER %sauto_intersections=%u%s", prefixe, ai, reg.active ? "" : "\n");
 				if (reg.active)
-					NkPrintfSortie(" dans_region=%u\n", dansRegion);
+					NkPrintfOutput(" dans_region=%u\n", dansRegion);
 				for (uint32 k = 0; k < nEx; ++k)
-					NkPrintfSortie("VALIDER %sexemple_intersection_m=%.4f,%.4f,%.4f\n", prefixe, ex[k].x, ex[k].y, ex[k].z);
+					NkPrintfOutput("VALIDER %sexemple_intersection_m=%.4f,%.4f,%.4f\n", prefixe, ex[k].x, ex[k].y, ex[k].z);
 			}
 
 			// ---------------------------------------------------------------------------------------------------------
@@ -1513,7 +1513,7 @@ namespace nkentseu {
 					Pl.sommets[k] = N.sommets[k];
 					Pl.poids[k] = N.poids[k];
 				}
-				NkPrintfSortie("RIGCHALEUR c=%.4f zone=%u couronne=%u candidats=%u sans_os_vu=%u iterations_max=%u\n", c,
+				NkPrintfOutput("RIGCHALEUR c=%.4f zone=%u couronne=%u candidats=%u sans_os_vu=%u iterations_max=%u\n", c,
 							   (uint32)zl.Size(), nCour, nc, sansVu, itMax);
 			}
 
@@ -1737,7 +1737,7 @@ namespace nkentseu {
 					c.mT.PushBack(t);
 					c.mA.PushBack(a);
 				}
-				NkPrintfSortie("RIGCORRPREP cote=%d sommets=%u libres=%u iterations=%u rayon_fut_cm=%.3f theta0_deg=%.3f\n",
+				NkPrintfOutput("RIGCORRPREP cote=%d sommets=%u libres=%u iterations=%u rayon_fut_cm=%.3f theta0_deg=%.3f\n",
 							   cote, (uint32)c.sommets.Size(), nLibre, it, 100.0 * rb, c.th0);
 			}
 
@@ -1888,7 +1888,7 @@ namespace nkentseu {
 					a.nListe[rempli[a.ea[e]]++] = a.eb[e];
 					a.nListe[rempli[a.eb[e]]++] = a.ea[e];
 				}
-				NkPrintfSortie("RIGAISSELLEPREP cote=%d mobiles=%u aretes=%u rayon_m=%.3f libres_seuls=%d\n", cote,
+				NkPrintfOutput("RIGAISSELLEPREP cote=%d mobiles=%u aretes=%u rayon_m=%.3f libres_seuls=%d\n", cote,
 							   (uint32)a.mobiles.Size(), (uint32)a.ea.Size(), rayon, libresSeuls ? 1 : 0);
 			}
 
@@ -2051,7 +2051,7 @@ namespace nkentseu {
 					const float64 h = n1 > n0 ? Dot(Sub(Mul(m, 1.0 / (float64)(n1 - n0)), repos.p[v]), n[v]) : 0.0;
 					k.h0.PushBack(h);
 				}
-				NkPrintfSortie("RIGCREUXPREP cote=%d sommets=%u rayon_m=%.3f\n", cote, (uint32)k.mobiles.Size(), rayon);
+				NkPrintfOutput("RIGCREUXPREP cote=%d sommets=%u rayon_m=%.3f\n", cote, (uint32)k.mobiles.Size(), rayon);
 			}
 
 			/// La forme sculptee d'un cote ajoutee a la pose ; w est deja le poids de l'angle ; rend le deplacement max (m).
@@ -2374,7 +2374,7 @@ namespace nkentseu {
 				return 2;
 			Abimer(m, abime);
 			if (abime)
-				NkPrintfSortie("VALIDER abime=%s\n", abime);
+				NkPrintfOutput("VALIDER abime=%s\n", abime);
 			static Grille g;
 			Construire(g, m);
 			MesurerSeul(m, g, "");
@@ -2400,7 +2400,7 @@ namespace nkentseu {
 				ab /= (float64)m.p.Size();
 			if (b.p.Size() > 0u)
 				ba /= (float64)b.p.Size();
-			NkPrintfSortie("VALIDER chamfer_mm=%.4f hausdorff_mm=%.4f vers_brut_moy_mm=%.4f depuis_brut_moy_mm=%.4f\n",
+			NkPrintfOutput("VALIDER chamfer_mm=%.4f hausdorff_mm=%.4f vers_brut_moy_mm=%.4f depuis_brut_moy_mm=%.4f\n",
 						   500.0 * (ab + ba), 1000.0 * Max2(abMax, baMax), 1000.0 * ab, 1000.0 * ba);
 			return 0;
 		}
@@ -2411,18 +2411,18 @@ namespace nkentseu {
 			char pq[512] = {0};
 			static avatar::NkAvMhDonnees d;
 			if (!avatar::NkAvMhCharger(donnees, d, pq, sizeof(pq))) {
-				NkPrintfSortie("[valider-rig] ECHEC : %s\n", pq);
+				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			static avatar::NkAvMhPersonnage per;
 			if (reglages && !Egal(reglages, "-") && !avatar::NkAvMhLireReglages(reglages, per, pq, sizeof(pq))) {
-				NkPrintfSortie("[valider-rig] ECHEC : %s\n", pq);
+				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			static NkVector<math::NkVec3f> G;
 			avatar::NkAvMhBilan bilan;
 			if (!avatar::NkAvMhConstruire(d, per.global, G, bilan, pq, sizeof(pq))) {
-				NkPrintfSortie("[valider-rig] ECHEC : %s\n", pq);
+				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			const uint32 nv = (uint32)G.Size();
@@ -2431,7 +2431,7 @@ namespace nkentseu {
 			char chemin[600];
 			NkSnprintf(chemin, sizeof(chemin), "%s/rigs/default.mhskel", donnees);
 			if (!avatar::NkMhLireSquelette(chemin, nv, S, pq, sizeof(pq))) {
-				NkPrintfSortie("[valider-rig] ECHEC : %s\n", pq);
+				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			NkSnprintf(chemin, sizeof(chemin), "%s/rigs/default_weights.mhw", donnees);
@@ -2444,11 +2444,11 @@ namespace nkentseu {
 			// if (const char *mhw = env::GetEnvVar("NK_CS_RIG_MHW")) {
 			// 	if (mhw[0]) {
 			// 		NkSnprintf(chemin, sizeof(chemin), "%s", mhw);
-			// 		NkPrintfSortie("RIGMHW %s\n", chemin);
+			// 		NkPrintfOutput("RIGMHW %s\n", chemin);
 			// 	}
 			// }
 			if (!avatar::NkMhLirePoids(chemin, S, nv, P, pq, sizeof(pq))) {
-				NkPrintfSortie("[valider-rig] ECHEC : %s\n", pq);
+				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			// le repos : la forme (decimetres -> metres), les faces du corps, les articulations regressees
@@ -2490,7 +2490,7 @@ namespace nkentseu {
 					}
 				}
 				PreparerRaffinement(repos, ghs, nGh, raffineR, raf);
-				NkPrintfSortie("RIGRAFFINE rayon_m=%.3f neufs=%u triangles_fins=%u triangles=%u%s\n", raffineR,
+				NkPrintfOutput("RIGRAFFINE rayon_m=%.3f neufs=%u triangles_fins=%u triangles=%u%s\n", raffineR,
 							   (uint32)raf.repos.p.Size() - raf.nv0, raf.repos.NbTri(), repos.NbTri(),
 							   raffineMuter ? " MUTE" : "");
 			}
@@ -2572,7 +2572,7 @@ namespace nkentseu {
 					if (e[0])
 						pb = NkCsLireReel(e);
 				const uint32 nc = pb > pa ? PoidsPoignet(S, G, J, pa, pb, P) : 0u;
-				NkPrintfSortie("RIGPOIGNET fenetre=%.3f %.3f sommets_changes=%u\n", pa, pb, nc);
+				NkPrintfOutput("RIGPOIGNET fenetre=%.3f %.3f sommets_changes=%u\n", pa, pb, nc);
 				// NK_CS_RIG_POIGNET_ECRIRE=<fichier> : les poids BRUTS apres la regle (« o <os> <nom> » puis
 				// « w <os> <sommet> <poids> », %.9g : le float32 exact), pour les comparer a poignet_poids.py (banc)
 				if (const char *pe = env::GetEnvVar("NK_CS_RIG_POIGNET_ECRIRE")) {
@@ -2658,7 +2658,7 @@ namespace nkentseu {
 						++nTrap;
 					}
 				}
-				NkPrintfSortie("RIGTRAPEZE trapeze=%.4f entrees=%u poids_transfere=%.6f\n", trapeze, nTrap, transfere);
+				NkPrintfOutput("RIGTRAPEZE trapeze=%.4f entrees=%u poids_transfere=%.6f\n", trapeze, nTrap, transfere);
 			}
 			// (06/12, nkcharacter-modele-10) les poids de l'epaule par diffusion de chaleur (NkCsRig.h, kNkCsRigChaleur) ;
 			// NK_CS_RIG_CHALEUR=<c> (0 : la mutation de retour, aucun poids touche)
@@ -2760,7 +2760,7 @@ namespace nkentseu {
 							const float64 d = lisse[i] - partA[i];
 							ecartMax = (d > ecartMax ? d : (-d > ecartMax ? -d : ecartMax));
 						}
-					NkPrintfSortie("RIGPOIDSLISSE iterations=%d rayon=%.3f sommets=%u ecart_max=%.4f\n", nIt, rLisse, nZone,
+					NkPrintfOutput("RIGPOIDSLISSE iterations=%d rayon=%.3f sommets=%u ecart_max=%.4f\n", nIt, rLisse, nZone,
 								   ecartMax);
 				}
 			}
@@ -2875,7 +2875,7 @@ namespace nkentseu {
 							transfere += dw;
 						}
 					}
-					NkPrintfSortie("RIGTRAPEZESUIT k=%.3f sommets=%u poids_transfere=%.4f\n", kSuit, nSuit, transfere);
+					NkPrintfOutput("RIGTRAPEZESUIT k=%.3f sommets=%u poids_transfere=%.4f\n", kSuit, nSuit, transfere);
 				}
 			}
 			const avatar::NkMhPoids &W = ancien ? P : Pl;
@@ -2928,7 +2928,7 @@ namespace nkentseu {
 			V3 ex[1];
 			const uint32 ai0 = AutoIntersections(repos, g0, aucune, r0, ex, 0u, nEx);
 			const float64 vol0 = Volume(repos);
-			NkPrintfSortie("RIG repos os=%u sommets_corps_sans_poids=%u triangles=%u auto_intersections=%u volume_l=%.3f%s "
+			NkPrintfOutput("RIG repos os=%u sommets_corps_sans_poids=%u triangles=%u auto_intersections=%u volume_l=%.3f%s "
 						   "poids=%s\n",
 						   nos, sansPoids, repos.NbTri(), ai0, 1000.0 * vol0, echanger ? " ABIME=poids" : "",
 						   ancien ? "bruts(NK_CS_RIG_ANCIEN)" : "lisses");
@@ -2974,7 +2974,7 @@ namespace nkentseu {
 			bool ancienCompte = false;
 			if (const char *c0 = env::GetEnvVar("NK_CS_RIG_COS0"))
 				ancienCompte = c0[0] == '1';
-			NkPrintfSortie("RIGMODE skinning=%s retournees=%s\n",
+			NkPrintfOutput("RIGMODE skinning=%s retournees=%s\n",
 						   modeSkin == 1 ? "dqs" : (modeSkin == 2 ? "mixte" : (modeSkin == 3 ? "torsion" : (modeSkin == 4 ? "epaule" : "lineaire"))),
 						   ancienCompte ? "cos<0(NK_CS_RIG_COS0)" : "cos<-0.01");
 			const int32 ia = TrouverOs(S, "lowerarm01.L");
@@ -3054,10 +3054,10 @@ namespace nkentseu {
 			const bool epauleVolDevant =
 				evDevEnv && evDevEnv[0] ? evDevEnv[0] == '1' : (!defautB9 && kNkCsRigEpauleVolDevant == 1);
 			// ancien, garde (raison : les leviers de 18 h 20 s'ajoutent a la ligne) :
-			// NkPrintfSortie("RIGCORRECTIFS aisselle_post=%.3f devant=%d epaule_vol=%.3f rayon=%.3f\n", aissellePost,
+			// NkPrintfOutput("RIGCORRECTIFS aisselle_post=%.3f devant=%d epaule_vol=%.3f rayon=%.3f\n", aissellePost,
 			// 			   aissellePostDevant ? 1 : 0, epauleVol, epauleVolR);
 			if (aissellePost != 0.0 || epauleVol != 0.0)
-				NkPrintfSortie("RIGCORRECTIFS aisselle_post=%.3f devant=%d av=%d rayon_aide=%.3f epaule_vol=%.3f rayon=%.3f "
+				NkPrintfOutput("RIGCORRECTIFS aisselle_post=%.3f devant=%d av=%d rayon_aide=%.3f epaule_vol=%.3f rayon=%.3f "
 							   "vol_devant=%d\n",
 							   aissellePost, aissellePostDevant ? 1 : 0, aisselleAv ? 1 : 0, aissellePostR, epauleVol,
 							   epauleVolR, epauleVolDevant ? 1 : 0);
@@ -3068,7 +3068,7 @@ namespace nkentseu {
 				if (e[0])
 					omoplateF = NkCsLireReel(e);
 			if (omoplate != 0)
-				NkPrintfSortie("RIGOMOPLATE %d f=%.3f\n", (int)omoplate, omoplateF);
+				NkPrintfOutput("RIGOMOPLATE %d f=%.3f\n", (int)omoplate, omoplateF);
 			// (23/12, lot -16i) NK_CS_RIG_CLAVICULE=1 : la clavicule des sources (McClure et al. 2001, JSES 10:269 ; Ludewig
 			// et al. 2009, JBJS Am 91:378 ; criteres_cou_epaule.json) : elevation clavElev x (theta - seuil) autour de l'axe
 			// antero-posterieur et retraction clavRetr x (theta - seuil) autour de la verticale, a la sterno-claviculaire ;
@@ -3085,7 +3085,7 @@ namespace nkentseu {
 				if (e[0])
 					clavRetr = NkCsLireReel(e);
 			if (clavicule)
-				NkPrintfSortie("RIGCLAVICULE elev=%.3f retr=%.3f figee=%d\n", clavElev, clavRetr, clavFigee ? 1 : 0);
+				NkPrintfOutput("RIGCLAVICULE elev=%.3f retr=%.3f figee=%d\n", clavElev, clavRetr, clavFigee ? 1 : 0);
 			bool dqsSansT = false;
 			if (const char *st = env::GetEnvVar("NK_CS_RIG_DQS_SANS_T"))
 				dqsSansT = st[0] == '1';
@@ -3188,7 +3188,7 @@ namespace nkentseu {
 				return 1.0 - A > 1e-12 ? (1.0 - A - 0.5 * h) / (1.0 - A) : 1.0;
 			};
 			Rigide Haide[2];
-			NkPrintfSortie("RIGAIDE aide=%.4f sommets=%u\n", aide, nAide);
+			NkPrintfOutput("RIGAIDE aide=%.4f sommets=%u\n", aide, nAide);
 			// (07/12, nkcharacter-modele-12) les formes correctrices de l'epaule et de l'aisselle (NkCsRig.h) ;
 			// NK_CS_RIG_CORR_TORSE, NK_CS_RIG_CORR_BRAS, NK_CS_RIG_CORR_ANGLE les remplacent (0 et 0 : la mutation de retour)
 			float64 corrTorse = kNkCsRigCorrTorse;
@@ -3215,7 +3215,7 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_CORR_LISSE_M"))
 				corrLisseM = (int32)NkCsLireReel(e);
 			if (corrLisseM > 0)
-				NkPrintfSortie("RIGCORRLISSEM passes=%d\n", corrLisseM);
+				NkPrintfOutput("RIGCORRLISSEM passes=%d\n", corrLisseM);
 			static CorrEpaule corrEp[2];
 			for (int32 c = 0; c < 2; ++c) {
 				corrEp[c].sommets.Resize(0u);
@@ -3231,11 +3231,11 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_CORR_ROT"))
 				corrRot = e[0] == '1';
 			if (corrRot)
-				NkPrintfSortie("RIGCORRROT 1\n");
+				NkPrintfOutput("RIGCORRROT 1\n");
 			if (corrRr != 1.8 || corrY != 0.07 || corrAngleT != corrAngle || corrS0 != 0.30)
-				NkPrintfSortie("RIGCORRANCRES rayon_torse=%.4f sous_torse_m=%.4f angle_torse_deg=%.2f debut_fut=%.3f\n", corrRr, corrY,
+				NkPrintfOutput("RIGCORRANCRES rayon_torse=%.4f sous_torse_m=%.4f angle_torse_deg=%.2f debut_fut=%.3f\n", corrRr, corrY,
 							   corrAngleT, corrS0);
-			NkPrintfSortie("RIGCORR torse=%.4f bras=%.4f angle_deg=%.2f sommets_g=%u sommets_d=%u\n", corrTorse, corrBras,
+			NkPrintfOutput("RIGCORR torse=%.4f bras=%.4f angle_deg=%.2f sommets_g=%u sommets_d=%u\n", corrTorse, corrBras,
 						   corrAngle, (uint32)corrEp[0].sommets.Size(), (uint32)corrEp[1].sommets.Size());
 			// (23/12, nkcharacter-modele-15, lot -16) la forme du creux de l'aisselle (NkCsRig.h) ; NK_CS_RIG_AISSELLE=<gain>
 			// (0 : coupee, la mutation de retour ; -1 : la contre-epreuve, la forme retournee), NK_CS_RIG_AISSELLE_IT=<n>,
@@ -3260,7 +3260,7 @@ namespace nkentseu {
 					PreparerCorrAisselle(corrEp[c], repos, aisselleR, c, aisselleMode == 1, corrAis[c]);
 			}
 			if (aisselle != 0.0)
-				NkPrintfSortie("RIGAISSELLE gain=%.4f passes=%d rayon_m=%.3f\n", aisselle, aisselleIt, aisselleR);
+				NkPrintfOutput("RIGAISSELLE gain=%.4f passes=%d rayon_m=%.3f\n", aisselle, aisselleIt, aisselleR);
 			// (23/12, lot -16b) la forme sculptee du creux (NkCsRig.h) ; NK_CS_RIG_CREUX=<gain> (0 : coupee, rien n'est
 			// prepare ni ecrit, l'ancien calcul au bit ; -1 : la contre-epreuve), _IT, _R, _A, _B (banc)
 			float64 creux = kNkCsRigCreux;
@@ -3289,7 +3289,7 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_CREUX_GLISSE"))
 				creuxGlisse = (e[0] == '1') ? 1 : ((e[0] == '2') ? 2 : 0);
 			if (creuxGlisse != 0 && creux != 0.0)
-				NkPrintfSortie("RIGCREUXGLISSE %d\n", (int)creuxGlisse);
+				NkPrintfOutput("RIGCREUXGLISSE %d\n", (int)creuxGlisse);
 			static CorrCreux corrCreux[2];
 			for (int32 c = 0; c < 2; ++c) {
 				corrCreux[c].mobiles.Resize(0u);
@@ -3304,7 +3304,7 @@ namespace nkentseu {
 					PreparerCorrCreux(corrEp[c], raf.repos, creuxR, c, creuxFiltre, corrCreuxFin[c]);
 			}
 			if (creux != 0.0)
-				NkPrintfSortie("RIGCREUX gain=%.4f passes=%d rayon_m=%.3f angles_deg=%.1f %.1f\n", creux, creuxIt, creuxR, creuxA,
+				NkPrintfOutput("RIGCREUX gain=%.4f passes=%d rayon_m=%.3f angles_deg=%.1f %.1f\n", creux, creuxIt, creuxR, creuxA,
 							   creuxB);
 			// (23/12, lot -16) NK_CS_RIG_JEU=aisselle : kPosesAisselle (les captures du creux, 0, 90 et 150 deg sur le cote).
 			// Ancien choix, garde (raison : un troisieme jeu s'y ajoute) :
@@ -3350,7 +3350,7 @@ namespace nkentseu {
 			static NkVector<Rigide> lienLocal;
 			lienActif.Resize(nos);
 			lienLocal.Resize(nos);
-			NkPrintfSortie("RIGJEU %s delta_deg=%.9f rythme=%.4f dqs_sans_t=%d\n",
+			NkPrintfOutput("RIGJEU %s delta_deg=%.9f rythme=%.4f dqs_sans_t=%d\n",
 						   jeuTorsion ? "torsion" : (jeuAisselle ? "aisselle" : (jeuBras ? "bras" : (jeuZones2 ? "zones2" : "six_poses"))),
 						   deltaDeg, rythme, dqsSansT ? 1 : 0);
 			// (24/12) le reglage en vigueur (m4 par defaut, d31 sur NK_CS_RIG_REGLAGE=d31) et ce que chaque levier en recoit
@@ -3360,10 +3360,10 @@ namespace nkentseu {
 				const char *mp = NkCsValeurRig("NK_CS_RIG_MASSE_PORTE");
 				const char *pr = NkCsValeurRig("NK_CS_RIG_PLI_RELACHE");
 				const char *pc = NkCsValeurRig("NK_CS_RIG_PLI_RELACHE_COU");
-				NkPrintfSortie("RIGREGLAGE rythme_cote=%s masse_cible=%s masse_porte=%s pli_relache=%s pli_relache_cou=%s\n", rc ? rc : "-",
+				NkPrintfOutput("RIGREGLAGE rythme_cote=%s masse_cible=%s masse_porte=%s pli_relache=%s pli_relache_cou=%s\n", rc ? rc : "-",
 							   mc ? mc : "-", mp ? mp : "-", pr ? pr : "-", pc ? pc : "-");
 			}
-			NkPrintfSortie("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f\n", liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1]);
+			NkPrintfOutput("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f\n", liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1]);
 			// (24/12, lot -17 (2)) L'IK : NK_CS_RIG_IK=1 (eteint par defaut) sur le jeu ik ; NK_CS_RIG_IK_POLE_INVERSE=1 : le pole
 			// renverse (la contre-epreuve : le coude, le genou plient a l'envers). L'etat d'une pose IK vit entre ses passes
 			// (la passe 0 est la FK de reference ; les suivantes rejouent la meme pose avec la direction de l'IK).
@@ -3392,14 +3392,14 @@ namespace nkentseu {
 			float64 ikThetaFk = 0.0;
 			const int32 iGenouIK = TrouverOs(S, "lowerleg01.L"), iPiedIK = TrouverOs(S, "foot.L");
 			// ancien, garde (raison : la ligne s'allonge des leviers des addenda i1 et i2) :
-			// NkPrintfSortie("RIGIKJEU actif=%d pole_inverse=%d\n", ikActif ? 1 : 0, ikPoleInverse ? 1 : 0);
-			NkPrintfSortie("RIGIKJEU actif=%d pole_inverse=%d maj_directe=%d pole_declare=%d rythme_mode=%d\n", ikActif ? 1 : 0,
+			// NkPrintfOutput("RIGIKJEU actif=%d pole_inverse=%d\n", ikActif ? 1 : 0, ikPoleInverse ? 1 : 0);
+			NkPrintfOutput("RIGIKJEU actif=%d pole_inverse=%d maj_directe=%d pole_declare=%d rythme_mode=%d\n", ikActif ? 1 : 0,
 						   ikPoleInverse ? 1 : 0, ikMajDirecte ? 1 : 0, ikPoleDeclare ? 1 : 0, ikRythmeMode ? 1 : 0);
 			for (uint32 ip = 0; ip < nJeu; ++ip) {
 				const Pose &ps = jeu[ip];
 				const int32 cible = TrouverOs(S, ps.os);
 				if (cible < 0 || S.os[(uint32)cible].teteIndex < 0 || S.os[(uint32)cible].queueIndex < 0) {
-					NkPrintfSortie("[valider-rig] ECHEC : os %s absent\n", ps.os);
+					NkPrintfOutput("[valider-rig] ECHEC : os %s absent\n", ps.os);
 					return 2;
 				}
 				const math::NkVec3f &th = J[(uint32)S.os[(uint32)cible].teteIndex];
@@ -3556,7 +3556,7 @@ namespace nkentseu {
 							dtl = Fv(gw.r[0] * dt.x + gw.r[3] * dt.y + gw.r[6] * dt.z, gw.r[1] * dt.x + gw.r[4] * dt.y + gw.r[7] * dt.z,
 									 gw.r[2] * dt.x + gw.r[5] * dt.y + gw.r[8] * dt.z);
 							clavSuit = true;
-							NkPrintfSortie("RIGCLAVPOSE %s elev_deg=%.3f retr_deg=%.3f omoplate_deg=%.3f\n", ps.nom, eps / kRad,
+							NkPrintfOutput("RIGCLAVPOSE %s elev_deg=%.3f retr_deg=%.3f omoplate_deg=%.3f\n", ps.nom, eps / kRad,
 										   rho / kRad, (st - eps) / kRad);
 						}
 					}
@@ -3635,12 +3635,12 @@ namespace nkentseu {
 						lx.t[2] = tete.z - lt.z;
 						local = localO;
 						localHum2 = lx;
-						NkPrintfSortie("RIGOMOPLATE3 %s torsion_o1_deg=%.3f\n", ps.nom, tauO / kRad);
+						NkPrintfOutput("RIGOMOPLATE3 %s torsion_o1_deg=%.3f\n", ps.nom, tauO / kRad);
 					}
-					NkPrintfSortie("RIGBRAS %s angle_repos_deg=%.2f vise_deg=%.2f ceinture_deg=%.3f\n", ps.nom, th0 / kRad,
+					NkPrintfOutput("RIGBRAS %s angle_repos_deg=%.2f vise_deg=%.2f ceinture_deg=%.3f\n", ps.nom, th0 / kRad,
 								   th / kRad, ceinture ? st / kRad : 0.0);
 					if (anatomique)
-						NkPrintfSortie("RIGTORSION %s torsion_deg=%.3f part_haut=%.4f articulation=%d\n", ps.nom, torsionDeg,
+						NkPrintfOutput("RIGTORSION %s torsion_deg=%.3f part_haut=%.4f articulation=%d\n", ps.nom, torsionDeg,
 									   torsionHaut, torsion2 ? 1 : 0);
 				}
 				// (24/12, lot -17) LES LIENS DE TORSION : si l'os pose est la source d'os de torsion (ses ancetres listes dans
@@ -3691,7 +3691,7 @@ namespace nkentseu {
 					if (nLie > 0u) {
 						// ancien, garde (raison : liens eteints rend ce calcul) : local = Rotation(axe, theta, tete) (plus haut)
 						local = Rotation(axe, (1.0 - fDernier) * theta, tete);
-						NkPrintfSortie("RIGLIENS %s liens=%u f_dernier=%.3f\n", ps.nom, nLie, fDernier);
+						NkPrintfOutput("RIGLIENS %s liens=%u f_dernier=%.3f\n", ps.nom, nLie, fDernier);
 					}
 				}
 				// du parent vers l'enfant (passes jusqu'a ce que tout soit fait)
@@ -3737,7 +3737,7 @@ namespace nkentseu {
 					const int32 iMil = jambe ? iGenouIK : ia;
 					const int32 iBout = jambe ? iPiedIK : iPoignet;
 					if (iMil < 0 || iBout < 0 || S.os[(uint32)iMil].teteIndex < 0 || S.os[(uint32)iBout].teteIndex < 0) {
-						NkPrintfSortie("[valider-rig] ECHEC : chaine IK incomplete pour %s\n", ps.nom);
+						NkPrintfOutput("[valider-rig] ECHEC : chaine IK incomplete pour %s\n", ps.nom);
 						return 2;
 					}
 					auto repos3 = [&](int32 b) {
@@ -3827,7 +3827,7 @@ namespace nkentseu {
 						return Dot(Sub(mi, r), unitaire(pp));
 					};
 					const V3 dh = unitaire(Sub(mi, r));
-					NkPrintfSortie("RIGIK %s membre=%s passes=%d err_mm=%.6f theta_fk_deg=%.4f theta_ik_deg=%.4f cote_pole_cm=%.4f "
+					NkPrintfOutput("RIGIK %s membre=%s passes=%d err_mm=%.6f theta_fk_deg=%.4f theta_ik_deg=%.4f cote_pole_cm=%.4f "
 								   "cote_anat_cm=%.4f\n",
 								   ps.nom, jambe ? "jambe" : "bras", ikPasse, 1000.0 * err, ikThetaFk / kRad,
 								   math::NkAtan2(math::NkSqrt(dh.x * dh.x + dh.z * dh.z), -dh.y) / kRad, 100.0 * coteDe(ikPole),
@@ -3965,7 +3965,7 @@ namespace nkentseu {
 					const float64 g =
 						AppliquerCorrEpaule(corrEp[c], M, repos, corrTorse, corrBras, corrAngle, corrAngleT, corrRot, pose);
 					if (g > 0.0)
-						NkPrintfSortie("RIGCORRPOSE %s cote=%d g=%.4f\n", ps.nom, c, g);
+						NkPrintfOutput("RIGCORRPOSE %s cote=%d g=%.4f\n", ps.nom, c, g);
 					// (23/12, lot -16f, R1) l'aide de l'aisselle posterieure : un sommet du dos derriere et sous la tete
 					// humerale suit l'omoplate (shoulder01) pour la part f phi (phi : 1 jusqu'a 7,5 cm, 0 a 15 cm, fois la
 					// part hors bras de ses poids) ; apres la forme de l'epaule, qui ancrerait le dos au torse
@@ -4020,7 +4020,7 @@ namespace nkentseu {
 					// (23/12, lot -16) la forme du creux de l'aisselle, pilotee par le meme g
 					const float64 dAis = AppliquerCorrAisselle(corrAis[c], aisselle, g, aisselleIt, aisselleMode, pose);
 					if (dAis > 0.0)
-						NkPrintfSortie("RIGAISSELLEPOSE %s cote=%d g=%.4f depl_max_cm=%.3f\n", ps.nom, c, g, 100.0 * dAis);
+						NkPrintfOutput("RIGAISSELLEPOSE %s cote=%d g=%.4f depl_max_cm=%.3f\n", ps.nom, c, g, 100.0 * dAis);
 					// (23/12, lot -16b) la forme sculptee du creux, ponderee par l'elevation (theta0 + g (angle - theta0))
 					if (creux != 0.0 && g > 0.0 && creuxB > creuxA) {
 						const float64 th = corrEp[c].th0 + g * (corrAngle - corrEp[c].th0);
@@ -4033,7 +4033,7 @@ namespace nkentseu {
 						const float64 dCr =
 							raffine ? 0.0 : AppliquerCorrCreux(corrCreux[c], creux, wc, creuxIt, creuxGlisse, repos, pose);
 						if (dCr > 0.0)
-							NkPrintfSortie("RIGCREUXPOSE %s cote=%d theta_deg=%.2f w=%.4f depl_max_cm=%.3f\n", ps.nom, c, th, wc,
+							NkPrintfOutput("RIGCREUXPOSE %s cote=%d theta_deg=%.2f w=%.4f depl_max_cm=%.3f\n", ps.nom, c, th, wc,
 										   100.0 * dCr);
 					}
 				}
@@ -4249,7 +4249,7 @@ namespace nkentseu {
 							const float64 l = math::NkSqrt(Len2(d));
 							dMax = l > dMax ? l : dMax;
 						}
-						NkPrintfSortie("RIGTRAPEZEFORME %s k=%.3f angle_clav_deg=%.2f a_max=%.3f depl_max_cm=%.3f\n", ps.nom, kForme,
+						NkPrintfOutput("RIGTRAPEZEFORME %s k=%.3f angle_clav_deg=%.2f a_max=%.3f depl_max_cm=%.3f\n", ps.nom, kForme,
 									   angClav / kRad, aMax, 100.0 * dMax);
 					}
 				}
@@ -4371,7 +4371,7 @@ namespace nkentseu {
 								const float64 l = math::NkSqrt(Len2(dM[i]));
 								dMaxM = l > dMaxM ? l : dMaxM;
 							}
-							NkPrintfSortie("RIGMASSE %s A=%.3f corp=%.2f fc=%.3f angle_clav_deg=%.2f pilote=%.3f depl_max_cm=%.3f\n",
+							NkPrintfOutput("RIGMASSE %s A=%.3f corp=%.2f fc=%.3f angle_clav_deg=%.2f pilote=%.3f depl_max_cm=%.3f\n",
 										   ps.nom, aMasse, corp, fc, angClav / kRad, pilote, 100.0 * dMaxM);
 						}
 					}
@@ -4546,7 +4546,7 @@ namespace nkentseu {
 									pose.p[i] = Add(pose.p[i], dC[i]);
 									dMaxC = dC[i].y > dMaxC ? dC[i].y : dMaxC;
 								}
-								NkPrintfSortie("RIGMASSECIBLE %s corp=%.2f tau=%.3f ht_cm=%.2f lobe=%.4f bas_avant_cm=%.2f depl_max_cm=%.3f\n",
+								NkPrintfOutput("RIGMASSECIBLE %s corp=%.2f tau=%.3f ht_cm=%.2f lobe=%.4f bas_avant_cm=%.2f depl_max_cm=%.3f\n",
 											   ps.nom, corp, tau, 100.0 * ht, lobe, 100.0 * (lobe - cont[kg + 1]), 100.0 * dMaxC);
 							}
 						}
@@ -4709,7 +4709,7 @@ namespace nkentseu {
 								const float64 d = math::NkSqrt(Len2(Sub(pose.p[i], departP[i])));
 								deplMaxP = d > deplMaxP ? d : deplMaxP;
 							}
-							NkPrintfSortie("RIGPLI %s passes=%d marques_premiere=%u marques_derniere=%u depl_max_cm=%.3f\n", ps.nom, nPasses,
+							NkPrintfOutput("RIGPLI %s passes=%d marques_premiere=%u marques_derniere=%u depl_max_cm=%.3f\n", ps.nom, nPasses,
 										   marquesPremier, marquesDernier, 100.0 * deplMaxP);
 						}
 					}
@@ -4800,7 +4800,7 @@ namespace nkentseu {
 						const float64 dCr =
 							AppliquerCorrCreux(corrCreuxFin[c], creux, wcCote[c], creuxIt, creuxGlisse, raf.repos, poseFine);
 						if (dCr > 0.0)
-							NkPrintfSortie("RIGCREUXPOSE %s cote=%d theta_deg=%.2f w=%.4f depl_max_cm=%.3f fin\n", ps.nom, c,
+							NkPrintfOutput("RIGCREUXPOSE %s cote=%d theta_deg=%.2f w=%.4f depl_max_cm=%.3f fin\n", ps.nom, c,
 										   thCote[c], wcCote[c], 100.0 * dCr);
 					}
 				}
@@ -4817,7 +4817,7 @@ namespace nkentseu {
 							M[b] = Composer(rt, M[b]);
 						for (uint32 c = 0; c < 2u; ++c)
 							Haide[c] = Composer(rt, Haide[c]);
-						NkPrintfSortie("RIGTEST %s rigide_deg=%.1f\n", ps.nom, deg);
+						NkPrintfOutput("RIGTEST %s rigide_deg=%.1f\n", ps.nom, deg);
 					}
 				}
 				// NK_CS_RIG_TEST_RETOURNE=<rayon m> : la piece de peau (rayon au repos) autour du sommet le plus proche de la
@@ -4856,7 +4856,7 @@ namespace nkentseu {
 									pose.p[i] = Sub(pose.p[i], Mul(dir, 2.0 * Dot(Sub(pose.p[i], centre), dir)));
 									++nMiroir;
 								}
-							NkPrintfSortie("RIGTEST %s retourne_rayon=%.3f sommets=%u\n", ps.nom, rayon, nMiroir);
+							NkPrintfOutput("RIGTEST %s retourne_rayon=%.3f sommets=%u\n", ps.nom, rayon, nMiroir);
 						}
 					}
 				}
@@ -4878,7 +4878,7 @@ namespace nkentseu {
 							}
 						}
 						pose.p[iC] = Add(pose.p[iC], Fv(tete.x >= 0.0 ? depl : -depl, 0.0, 0.0));
-						NkPrintfSortie("RIGTEST %s etire_m=%.3f sommet=%u\n", ps.nom, depl, iC);
+						NkPrintfOutput("RIGTEST %s etire_m=%.3f sommet=%u\n", ps.nom, depl, iC);
 					}
 				}
 				// (06/12, nkcharacter-modele-5) NK_CS_RIG_POSES=<prefixe> : la forme posee (metres, triangles du corps) dans
@@ -5013,14 +5013,14 @@ namespace nkentseu {
 				uint32 rp = 0u;
 				const uint32 ai = AutoIntersections(pose, gp, aucune, rp, ex, 0u, nEx);
 				const V3 qp = Appliquer(M[(uint32)cible], queue);
-				NkPrintfSortie("RIG %s retournees=%u part_retournees=%.5f etirement_max=%.4f volume_rel=%.5f "
+				NkPrintfOutput("RIG %s retournees=%u part_retournees=%.5f etirement_max=%.4f volume_rel=%.5f "
 							   "auto_intersections=%u nouvelles=%d queue_m=%.3f,%.3f,%.3f->%.3f,%.3f,%.3f\n",
 							   ps.nom, retournees, repos.NbTri() ? (float64)retournees / (float64)repos.NbTri() : 0.0,
 							   etirement, vol0 != 0.0 ? Volume(pose) / vol0 - 1.0 : 0.0, ai, (int)ai - (int)ai0, queue.x,
 							   queue.y, queue.z, qp.x, qp.y, qp.z);
 				// (06/12, nkcharacter-modele-6) les retournees LOCALES (ligne a part : les lecteurs de la ligne RIG ne
 				// changent pas) et, avec NK_CS_RIG_POSES, leurs indices dans <prefixe>_<pose>.rouges pour la planche
-				NkPrintfSortie("RIGLOC %s retournees_locales=%u\n", ps.nom, (uint32)rougesLoc.Size());
+				NkPrintfOutput("RIGLOC %s retournees_locales=%u\n", ps.nom, (uint32)rougesLoc.Size());
 				if (const char *prefixe = env::GetEnvVar("NK_CS_RIG_POSES")) {
 					if (prefixe[0]) {
 						char chemin[700];
@@ -5090,14 +5090,14 @@ namespace nkentseu {
 							rigidite = e;
 					}
 				}
-				NkPrintfSortie("RIG %s_detail angle_deg=%.4f tete_m=%.3f,%.3f,%.3f pire_m=%.3f,%.3f,%.3f rigidite_12cm=%.4f\n",
+				NkPrintfOutput("RIG %s_detail angle_deg=%.4f tete_m=%.3f,%.3f,%.3f pire_m=%.3f,%.3f,%.3f rigidite_12cm=%.4f\n",
 							   ps.nom, ang * 180.0 / 3.14159265358979323846, tete.x, tete.y, tete.z, ouPire.x, ouPire.y,
 							   ouPire.z, rigidite);
 				pireEtirement = Max2(pireEtirement, etirement);
 				if (retournees > pireRetournees)
 					pireRetournees = retournees;
 			}
-			NkPrintfSortie("RIG pire etirement_max=%.4f retournees_max=%u\n", pireEtirement, pireRetournees);
+			NkPrintfOutput("RIG pire etirement_max=%.4f retournees_max=%u\n", pireEtirement, pireRetournees);
 			return 0;
 		}
 

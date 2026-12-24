@@ -28,7 +28,7 @@ namespace {
 			return;
 		const char *const t[] = {"ROUGE ", nom, " : ", detail, "\n"};
 		for (const char *x : t)
-			NkFputs(x, NkFlux::Sortie);
+			NkFputs(x, NkStdStream::NK_StdStream_Output);
 	}
 	NkString Texte(const NkTexDocument &d, bool positions = true) {
 		NkString t;
@@ -293,7 +293,7 @@ namespace {
 				const bool ok3 = orig.Executer(kSur, r);
 				const float64 ms2 = h.Elapsed().ToMilliseconds();
 				Verifie(ok2 && ok3 && NkTexCoucheMesures() == n2, "l'original profite de la mesure faite sur la copie");
-				NkPrintfSortie("  masque d'aretes sur l'herbe : mesure %.1f ms, puis rejoue %.1f ms\n", ms1, ms2);
+				NkPrintfOutput("  masque d'aretes sur l'herbe : mesure %.1f ms, puis rejoue %.1f ms\n", ms1, ms2);
 			}
 			const NkTexCalque un = Lu(d);
 			NkTexCartes g, h;

@@ -182,7 +182,7 @@ namespace nkentseu {
 				if (durees[i] <= repos + 5.f)
 					continue;
 				++lentes[k];
-				NkPrintfSortie("[a-coup] %s : image %u, %.2f ms, %.1f ms apres le changement ; %s -> %s\n", nom, (unsigned)i, (double)durees[i],
+				NkPrintfOutput("[a-coup] %s : image %u, %.2f ms, %.1f ms apres le changement ; %s -> %s\n", nom, (unsigned)i, (double)durees[i],
 							   debut - (fins[0] - (float64)durees[0]), kNoms[MomentA(debut)], kNoms[MomentA(fins[i])]);
 			}
 			const char *basse = env::GetEnvVar("NK_CUISSON_PRIORITE");
@@ -192,11 +192,11 @@ namespace nkentseu {
 					float64 fin = 0.0; // le debut du Moment suivant
 					for (usize s = k + 1u; s < kN && fin <= 0.0; ++s)
 						fin = mBilan.moments[s];
-					NkPrintfSortie("[a-coup] %s : %s, %.0f ms, %u image(s) dont %u lente(s), pire %.2f ms ; %u fil(s), priorite %s\n", nom, kNoms[k],
+					NkPrintfOutput("[a-coup] %s : %s, %.0f ms, %u image(s) dont %u lente(s), pire %.2f ms ; %u fil(s), priorite %s\n", nom, kNoms[k],
 								   fin > 0.0 ? fin - mBilan.moments[k] : 0.0, (unsigned)images[k], (unsigned)lentes[k], (double)pire[k],
 								   mGroupe ? (unsigned)mGroupe->GetNumWorkers() : 0u, sous ? "basse" : "normale");
 				}
-			NkFflush(NkFlux::Sortie);
+			NkFflush(NkStdStream::NK_StdStream_Output);
 		}
 		bool NkRrLumiereVive::DoitLancer(bool juste, bool repos, float64 depuisS) {
 			return !juste && repos && depuisS >= kEntreCuissons;
@@ -366,7 +366,7 @@ namespace nkentseu {
 				mAnnonce = mBilan.posees + mBilan.retours;
 				mBilan.delaiS = (float32)(Secondes() - mVuA);
 				Marquer(Moment::Montree, Secondes());
-				NkPrintfSortie("[lumiere-vive] LA LUMIERE EST JUSTE : %.2f s apres le changement (cuisson %.2f s, montee %u image(s)) ; "
+				NkPrintfOutput("[lumiere-vive] LA LUMIERE EST JUSTE : %.2f s apres le changement (cuisson %.2f s, montee %u image(s)) ; "
 							   "pire cout sur le fil de l'image %.2f ms (comparer %.2f, joindre %.2f, grille %.2f, ouvrir %.2f, sondes %.2f, "
 							   "lier %.2f, lancer %.2f) ; %s\n",
 							   (double)mBilan.delaiS, (double)mBilan.cuissonS, (unsigned)mBilan.imagesMontee, (double)mBilan.pireMs,

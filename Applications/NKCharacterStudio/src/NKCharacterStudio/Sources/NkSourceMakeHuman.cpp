@@ -1545,24 +1545,24 @@ namespace nkentseu {
 			char pq[512] = {0};
 			NkAvMhDonnees d;
 			if (!NkAvMhCharger(donnees, d, pq, sizeof(pq))) {
-				NkPrintfSortie("[source-mh] ECHEC : %s\n", pq);
+				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
 			NkAvMhPersonnage p;
 			if (!NkAvMhLireReglages(reglages, p, pq, sizeof(pq))) {
-				NkPrintfSortie("[source-mh] ECHEC : %s\n", pq);
+				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
-			NkPrintfSortie("[source-mh] donnees %s : %u sommets hm08, corps %u, %u modificateurs definis, yeux %u sommets%s%s\n",
+			NkPrintfOutput("[source-mh] donnees %s : %u sommets hm08, corps %u, %u modificateurs definis, yeux %u sommets%s%s\n",
 						   donnees, (unsigned)d.base.sommets.Size(), (unsigned)d.corps.Size(), (unsigned)d.definitions.Size(),
 						   (unsigned)d.yeux.decalage.Size(), couper ? " ; COUPE : " : "", couper ? couper : "");
 			NkAvMhBilan b;
 			NkVector<math::NkVec3f> G;
 			if (!NkAvMhConstruire(d, p.global, G, b, pq, sizeof(pq), couper)) {
-				NkPrintfSortie("[source-mh] ECHEC : %s\n", pq);
+				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
-			NkPrintfSortie("[source-mh] forme globale : %u formes dosees, %u manquantes (la premiere : %s), %u optionnelles "
+			NkPrintfOutput("[source-mh] forme globale : %u formes dosees, %u manquantes (la premiere : %s), %u optionnelles "
 						   "absentes, %u valeurs ramenees\n",
 						   (unsigned)b.dosees, (unsigned)b.manquantes, b.manquantes ? b.premiereManquante : "aucune",
 						   (unsigned)b.absentes, (unsigned)b.ramenees);
@@ -1573,12 +1573,12 @@ namespace nkentseu {
 			NkString chRepos(sortie);
 			chRepos.Append(".repos.obj");
 			if (!EcrireCorps(d, repos, chRepos.CStr())) {
-				NkPrintfSortie("[source-mh] ECHEC : %s non ecrit\n", chRepos.CStr());
+				NkPrintfOutput("[source-mh] ECHEC : %s non ecrit\n", chRepos.CStr());
 				return 2;
 			}
 			NkAvZpMaillage m;
 			if (!NkAvZpCharger(chRepos.CStr(), m, pq, sizeof(pq))) {
-				NkPrintfSortie("[source-mh] ECHEC : %s\n", pq);
+				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
 			// (25/11) le chargeur de NKRenderer dedouble les sommets par UV (14 517 pour 13 380) puis les zones les soudent
@@ -1586,7 +1586,7 @@ namespace nkentseu {
 			NkVector<uint32> ptCorps;
 			const uint32 sansPoint = PointsDuCorps(m, repos, ptCorps);
 			if (sansPoint != 0u) {
-				NkPrintfSortie("[source-mh] ECHEC : %u sommets du corps sans point dans la base relue (%u points)\n",
+				NkPrintfOutput("[source-mh] ECHEC : %u sommets du corps sans point dans la base relue (%u points)\n",
 							   (unsigned)sansPoint, (unsigned)m.repos.Size());
 				return 2;
 			}
@@ -1595,7 +1595,7 @@ namespace nkentseu {
 			if (avecZones) {
 				NkVector<NkAvZpZone> zones;
 				if (!NkAvZpLireZones(p.zones, zones, pq, sizeof(pq))) {
-					NkPrintfSortie("[source-mh] ECHEC : %s\n", pq);
+					NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 					return 2;
 				}
 				// le poids de chaque sommet hm08 par zone : celui du point de son sommet de corps ; un sommet aide (les yeux)
@@ -1664,10 +1664,10 @@ namespace nkentseu {
 					NkAvMhBilan bz;
 					NkVector<math::NkVec3f> S;
 					if (!NkAvMhConstruire(d, rz, S, bz, pq, sizeof(pq), couper)) {
-						NkPrintfSortie("[source-mh] ECHEC (zone %s) : %s\n", zo.nom, pq);
+						NkPrintfOutput("[source-mh] ECHEC (zone %s) : %s\n", zo.nom, pq);
 						return 2;
 					}
-					NkPrintfSortie("[source-mh] zone %s : %u sommets touches, %u formes dosees, %u manquantes\n", zo.nom,
+					NkPrintfOutput("[source-mh] zone %s : %u sommets touches, %u formes dosees, %u manquantes\n", zo.nom,
 								   (unsigned)touches, (unsigned)bz.dosees, (unsigned)bz.manquantes);
 					for (usize i = 0; i < nb; ++i) {
 						const float64 w = (float64)wc[proche[i]];
@@ -1696,7 +1696,7 @@ namespace nkentseu {
 					X[i] = math::NkVec3f((float32)(x + g * (float64)G[i].x), (float32)(y + g * (float64)G[i].y),
 										 (float32)(z + g * (float64)G[i].z));
 				}
-				NkPrintfSortie("[source-mh] zones %s : %u zones, %u surchargees, %u surcharges\n", p.zones,
+				NkPrintfOutput("[source-mh] zones %s : %u zones, %u surchargees, %u surcharges\n", p.zones,
 							   (unsigned)zones.Size(), (unsigned)zonesUtiles, (unsigned)p.surcharges.Size());
 			}
 			// (25/11, nkcharacter-visage-3) les paupieres suivent le globe (PaupieresSuiventGlobe), AVANT d'ecrire le
@@ -1705,27 +1705,27 @@ namespace nkentseu {
 			// (visage-4) le facteur du globe de chaque oeil (x>0, x<0), applique aux yeux ecrits plus bas ; 1 : inchange
 			float64 facteurGlobe[2] = {1.0, 1.0};
 			if (libres && libres[0] == '1') {
-				NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_YEUX_LIBRES) : les paupieres ne suivent pas le globe\n");
+				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_YEUX_LIBRES) : les paupieres ne suivent pas le globe\n");
 			} else {
 				// la reference : le meme personnage, ses macros seules ; s'il n'a aucun modificateur, rien ne bouge (au bit)
 				NkAvMhBilan bR;
 				NkVector<math::NkVec3f> R;
 				float64 rg[2][6] = {{0.0, 0.0, 0.0, 0.0, 1.0, 1.0}, {0.0, 0.0, 0.0, 0.0, 1.0, 1.0}};
 				if (!NkAvMhConstruire(d, p.global, R, bR, pq, sizeof(pq), couper, true)) {
-					NkPrintfSortie("[source-mh] ECHEC : reference sans les yeux : %s\n", pq);
+					NkPrintfOutput("[source-mh] ECHEC : reference sans les yeux : %s\n", pq);
 					return 2;
 				}
 				// NK_CS_GLOBE_FIXE=1 : la contre-epreuve du globe qui grandit (le globe de v3, au bit)
 				const char *fixe = env::GetEnvVar("NK_CS_GLOBE_FIXE");
 				const bool globeFixe = fixe && fixe[0] == '1';
 				if (globeFixe)
-					NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_GLOBE_FIXE) : le globe ne grandit pas\n");
+					NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_GLOBE_FIXE) : le globe ne grandit pas\n");
 				if (bR.dosees < b.dosees)
 					PaupieresSuiventGlobe(d, R, X, globeFixe ? 1.0 : (float64)p.globeBorne, rg);
 				for (uint32 c = 0; c < 2u; ++c)
 					if (rg[c][3] > 0.0) {
 						facteurGlobe[c] = rg[c][5];
-						NkPrintfSortie("[source-mh] paupieres %s : %u sommets ramenes sur le globe, de %.3f mm en moyenne, "
+						NkPrintfOutput("[source-mh] paupieres %s : %u sommets ramenes sur le globe, de %.3f mm en moyenne, "
 									   "%.3f mm au plus ; globe x%.4f (paupiere x%.4f, borne %.3f)\n",
 									   c == 0u ? "x>0" : "x<0", (unsigned)rg[c][0], 100.0 * rg[c][1], 100.0 * rg[c][2], rg[c][5],
 									   rg[c][4], globeFixe ? 1.0 : (double)p.globeBorne);
@@ -1735,7 +1735,7 @@ namespace nkentseu {
 			// AVANT la fente ; NK_CS_LEVRES_ORIGINES_LIBRES=1 : la contre-epreuve (les levres de l'identite, v4 au bit)
 			const char *originesLibres = env::GetEnvVar("NK_CS_LEVRES_ORIGINES_LIBRES");
 			if (originesLibres && originesLibres[0] == '1') {
-				NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ORIGINES_LIBRES) : les levres gardent leurs origines\n");
+				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ORIGINES_LIBRES) : les levres gardent leurs origines\n");
 			} else {
 				NkAvMhReglages r13 = p.global;
 				r13.macro[kNkAvMhAfricaine] = 1.f / 3.f;
@@ -1758,7 +1758,7 @@ namespace nkentseu {
 				const char *ancrerTout = env::GetEnvVar("NK_CS_LEVRES_ANCRER_TOUT");
 				const bool toutAncre = ancrerTout && ancrerTout[0] == '1';
 				if (toutAncre) {
-					NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ANCRER_TOUT) : la reference des levres est "
+					NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_ANCRER_TOUT) : la reference des levres est "
 								   "l'identite seule\n");
 				} else {
 					r13.cibles.Clear();
@@ -1770,12 +1770,12 @@ namespace nkentseu {
 					NkAvMhBilan b13;
 					NkVector<math::NkVec3f> R13;
 					if (!NkAvMhConstruire(d, r13, R13, b13, pq, sizeof(pq), couper, toutAncre)) {
-						NkPrintfSortie("[source-mh] ECHEC : reference aux origines 1/3 : %s\n", pq);
+						NkPrintfOutput("[source-mh] ECHEC : reference aux origines 1/3 : %s\n", pq);
 						return 2;
 					}
 					float64 ro[2] = {0.0, 0.0};
 					LevresContactOrigines(d, G, R13, X, ro);
-					NkPrintfSortie("[source-mh] levres sur les origines 1/3 : %u sommets, %.3f mm au plus\n", (unsigned)ro[0],
+					NkPrintfOutput("[source-mh] levres sur les origines 1/3 : %u sommets, %.3f mm au plus\n", (unsigned)ro[0],
 								   100.0 * ro[1]);
 				}
 			}
@@ -1783,11 +1783,11 @@ namespace nkentseu {
 			// contre-epreuve (les levres telles que MakeHuman les pose, v3 au bit)
 			const char *jointes = env::GetEnvVar("NK_CS_LEVRES_JOINTES");
 			if (jointes && jointes[0] == '1') {
-				NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_JOINTES) : la fente des levres n'est pas ouverte\n");
+				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_LEVRES_JOINTES) : la fente des levres n'est pas ouverte\n");
 			} else {
 				float64 rl[2] = {0.0, 0.0};
 				LevresEntrouvertes(d, X, 0.003, rl);
-				NkPrintfSortie("[source-mh] levres entrouvertes de 0,3 mm : %u sommets, %.3f mm au plus\n", (unsigned)rl[0],
+				NkPrintfOutput("[source-mh] levres entrouvertes de 0,3 mm : %u sommets, %.3f mm au plus\n", (unsigned)rl[0],
 							   100.0 * rl[1]);
 			}
 			// (06/12, nkcharacter-modele-3) les faces que les cibles d'origine plient (PlisOrigines), en DERNIER : aucune
@@ -1795,7 +1795,7 @@ namespace nkentseu {
 			// deja a 1/3 : la part d'origine est nulle, rien ne bouge (la reference n'est pas construite).
 			const char *plisLibres = env::GetEnvVar("NK_CS_PLIS_LIBRES");
 			if (plisLibres && plisLibres[0] == '1') {
-				NkPrintfSortie("[source-mh] CONTRE-EPREUVE (NK_CS_PLIS_LIBRES) : les plis des origines restent\n");
+				NkPrintfOutput("[source-mh] CONTRE-EPREUVE (NK_CS_PLIS_LIBRES) : les plis des origines restent\n");
 			} else if (!(p.global.macro[kNkAvMhAfricaine] == 1.f / 3.f && p.global.macro[kNkAvMhAsiatique] == 1.f / 3.f &&
 						 p.global.macro[kNkAvMhCaucasienne] == 1.f / 3.f)) {
 				NkAvMhReglages ro = p.global;
@@ -1805,12 +1805,12 @@ namespace nkentseu {
 				NkAvMhBilan bo;
 				NkVector<math::NkVec3f> Ro;
 				if (!NkAvMhConstruire(d, ro, Ro, bo, pq, sizeof(pq), couper)) {
-					NkPrintfSortie("[source-mh] ECHEC : reference des plis aux origines 1/3 : %s\n", pq);
+					NkPrintfOutput("[source-mh] ECHEC : reference des plis aux origines 1/3 : %s\n", pq);
 					return 2;
 				}
 				float64 rp[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
 				PlisOrigines(d, G, Ro, X, rp);
-				NkPrintfSortie("[source-mh] plis des origines : %u faces pliees au depart, %u sommets, %.3f mm au plus, %u "
+				NkPrintfOutput("[source-mh] plis des origines : %u faces pliees au depart, %u sommets, %.3f mm au plus, %u "
 							   "tours, %u encore pliees\n",
 							   (unsigned)rp[3], (unsigned)rp[0], 100.0 * rp[1], (unsigned)rp[2], (unsigned)rp[4]);
 			}
@@ -1818,7 +1818,7 @@ namespace nkentseu {
 			float64 dy = 0.0;
 			VersMetres(d, X, corps, dy);
 			if (!EcrireCorps(d, corps, sortie)) {
-				NkPrintfSortie("[source-mh] ECHEC : %s non ecrit\n", sortie);
+				NkPrintfOutput("[source-mh] ECHEC : %s non ecrit\n", sortie);
 				return 2;
 			}
 			NkVector<math::NkVec3f> yeux;
@@ -1891,11 +1891,11 @@ namespace nkentseu {
 			float64 ymax = 0.0;
 			for (usize c = 0; c < corps.Size(); ++c)
 				ymax = (float64)corps[c].y > ymax ? (float64)corps[c].y : ymax;
-			NkPrintfSortie("[source-mh] stature %.4f m ; yeux poses (centre a %.4f dm du centre de l'orbite) ; garde : %u faces retournees, "
+			NkPrintfOutput("[source-mh] stature %.4f m ; yeux poses (centre a %.4f dm du centre de l'orbite) ; garde : %u faces retournees, "
 						   "%u paires de triangles qui se coupent\n",
 						   ymax, ecartYeux > 0.0 ? (double)math::NkSqrt(ecartYeux) : 0.0, (unsigned)g.retournees,
 						   (unsigned)g.intersections);
-			NkPrintfSortie("[source-mh] empreinte %016llx (%u sommets du corps) -> %s\n",
+			NkPrintfOutput("[source-mh] empreinte %016llx (%u sommets du corps) -> %s\n",
 						   (unsigned long long)NkAvMhEmpreinte(corps), (unsigned)corps.Size(), sortie);
 			return 0;
 		}

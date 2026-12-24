@@ -8,7 +8,7 @@
 #include "NKTime/NkChrono.h"	// mesure du cout de la re-voxelisation / injection
 #include "NKMemory/NkFunction.h" // (09/11/2026) memory::NkSet
 #include "NKThreading/NkThreadPool.h" // (18/11/2026, trr8) l'injection en parallele
-#include "NKCore/Text/NkSortie.h"		 // (cour-temps-reel-41) NkPrintfSortie : le N de « P » jusqu'au journal
+#include "NKCore/Text/NkSortie.h"		 // (cour-temps-reel-41) NkPrintfOutput : le N de « P » jusqu'au journal
 #include "NKPlatform/NkEnv.h"			 // (cour-temps-reel-41) env::GetEnvVar pour NK_VOXEL_COUV_AXES (garde std)
 #include <cstring>
 #include <cmath>
@@ -1749,7 +1749,7 @@ namespace nkentseu {
 				if (couvAxes == 5) {
 					logger.Info("[NkVoxelAOSystem] couverture P : {0} voxels gardent l'ancien calcul\n", nAncienne);
 					// (cour-temps-reel-41) le logger n'arrive pas au journal de la course : la meme ligne sur la sortie
-					NkPrintfSortie("[NkVoxelAOSystem] couverture P : %u voxels gardent l'ancien calcul\n", (unsigned)nAncienne);
+					NkPrintfOutput("[NkVoxelAOSystem] couverture P : %u voxels gardent l'ancien calcul\n", (unsigned)nAncienne);
 				}
 			}
 			mCouvTriangles = echantillonnes;

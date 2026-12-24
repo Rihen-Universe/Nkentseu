@@ -36,10 +36,10 @@ namespace {
 			return;
 		const char *const t[] = {"ROUGE [", sOu, "] ", nom, " : ", detail, "\n"};
 		for (const char *x : t)
-			NkFputs(x, NkFlux::Sortie);
+			NkFputs(x, NkStdStream::NK_StdStream_Output);
 		for (usize i = 0; sVue && i < sVue->Etapes().Size(); ++i) {
 			const NkTexEtape &e = sVue->Etapes()[i];
-			NkFputs((NkString("      . ") + e.ligne + NkString("   <= ") + e.outil + NkString(" ") + e.arguments + NkString("\n")).CStr(), NkFlux::Sortie);
+			NkFputs((NkString("      . ") + e.ligne + NkString("   <= ") + e.outil + NkString(" ") + e.arguments + NkString("\n")).CStr(), NkStdStream::NK_StdStream_Output);
 		}
 	}
 	NkString Texte(const NkTexDocument &d) {
@@ -298,7 +298,7 @@ namespace {
 			t.Tout("regarder", "{}", e);
 			NkSnprintf(b, sizeof(b), "%s : %.440s", NkTexModeleAt(i).cle, e.texte.CStr());
 			Verifie(e.ok && !e.change && Contient(e.texte, "Couleurs : ") && Contient(e.texte, "Surface ") && Contient(e.texte, "Relief ") && !Contient(e.texte, "nan") && Contient(e.texte, "Pas de couture") && e.image.Empty(), "regarder decrit chaque matiere", b);
-			NkFputs((NkString("  regard ") + NkString(b) + NkString("\n")).CStr(), NkFlux::Sortie);
+			NkFputs((NkString("  regard ") + NkString(b) + NkString("\n")).CStr(), NkStdStream::NK_StdStream_Output);
 		}
 		struct {
 				const char *modele, *commande, *dit;
@@ -756,7 +756,7 @@ namespace {
 			char b[80];
 			NkSnprintf(b, sizeof(b), "%u octets envoyes", (unsigned)q.s.Requete(0).Length());
 			Verifie(q.s.Requete(0).Length() < 14000u, "une invite qui tient dans la fenetre d'un petit modele", b);
-			NkFputs((NkString("  invite reduite : ") + NkString(b) + NkString("\n")).CStr(), NkFlux::Sortie);
+			NkFputs((NkString("  invite reduite : ") + NkString(b) + NkString("\n")).CStr(), NkStdStream::NK_StdStream_Output);
 		}
 		{
 			sOu = "26 longue conversation";
@@ -888,7 +888,7 @@ unsigned BancAgent(unsigned *cas) {
 	Conversations();
 	char b[300];
 	NkSnprintf(b, sizeof(b), "  assistant : le plus long temps pris a la fenetre, %.1f ms (%s)\n", sPire, sPireQuoi.CStr());
-	NkFputs(b, NkFlux::Sortie);
+	NkFputs(b, NkStdStream::NK_StdStream_Output);
 	*cas = sCas;
 	return sRouges;
 }

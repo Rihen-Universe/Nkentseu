@@ -31,9 +31,9 @@ namespace {
 #include "agent_jeu4.inl"
 
 	void Dire(const NkString &s) {
-		NkFputs(s.CStr(), NkFlux::Sortie);
-		NkFputs("\n", NkFlux::Sortie);
-		NkFflush(NkFlux::Sortie);
+		NkFputs(s.CStr(), NkStdStream::NK_StdStream_Output);
+		NkFputs("\n", NkStdStream::NK_StdStream_Output);
+		NkFflush(NkStdStream::NK_StdStream_Output);
 	}
 	void Planche(NkTexDocument &avant, NkTexDocument &apres, const char *chemin) {
 		NkTexCartes a, b;

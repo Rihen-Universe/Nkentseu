@@ -16,7 +16,7 @@
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKMemory/NkUtils.h" // (19/11/2026, trr9) NkMemCompare, NkMemCopy : la memoire du facteur du ciel
-#include "NKCore/Text/NkSortie.h" // (18/11/2026) NkPrintfSortie : la ligne [ciel-physique]
+#include "NKCore/Text/NkSortie.h" // (18/11/2026) NkPrintfOutput : la ligne [ciel-physique]
 
 namespace nkentseu {
 	namespace renderer {
@@ -167,7 +167,7 @@ namespace nkentseu {
 			// (cour-temps-reel-24, 08/12) instrument NK_EAU23_INSTRUMENT (lecture seule) : l'albedo de sol (sp.ground) que
 			// recoit Hosek pour la table du traceur et le facteur du temps reel ; a comparer a la ligne [eau24] IBL.
 			if (env::GetEnvVar("NK_EAU23_INSTRUMENT"))
-				NkPrintfSortie("[eau24] CIEL PHYSIQUE (table du traceur) : sol (sp.ground, albedo de Hosek) %.5f %.5f %.5f, "
+				NkPrintfOutput("[eau24] CIEL PHYSIQUE (table du traceur) : sol (sp.ground, albedo de Hosek) %.5f %.5f %.5f, "
 							   "trouble %.3f\n",
 							   (double)sp.ground.x, (double)sp.ground.y, (double)sp.ground.z, (double)sp.turbidity);
 			NkVector<float32> t;
@@ -203,7 +203,7 @@ namespace nkentseu {
 				if (s.cielType == kNkScCielClair) {
 					const float64 eKh = 0.8 + 15.5 * (float64)math::NkSqrt(sinH);
 					f = (float32)(eKh / (eHosek * dOmega));
-					NkPrintfSortie("[ciel-physique] sin(hauteur) %.4f : E_kh %.3f klux (ciel clair, IES) ; degrade d'avant %.3f klux "
+					NkPrintfOutput("[ciel-physique] sin(hauteur) %.4f : E_kh %.3f klux (ciel clair, IES) ; degrade d'avant %.3f klux "
 								   "(x%.2f) ; soleil %.2f klux ; facteur %.5f (avant %.5f)\n",
 								   (double)sinH, eKh, eAvant * dOmega, eKh / (eAvant * dOmega + 1e-12), (double)s.soleilE, (double)f,
 								   eAvant / eHosek);
@@ -250,7 +250,7 @@ namespace nkentseu {
 					for (usize i = 0; i < t.Size(); ++i)
 						t[i] *= fm;
 					f = (float32)(eKh / (eHosek * dOmega));
-					NkPrintfSortie("[ciel-physique] CIEL %s : sin(hauteur) %.4f : E_kh %.3f klux (IES) ; part du ciel couvert CIE %.2f ; "
+					NkPrintfOutput("[ciel-physique] CIEL %s : sin(hauteur) %.4f : E_kh %.3f klux (IES) ; part du ciel couvert CIE %.2f ; "
 								   "nuages %.2f ; soleil %.2f klux ; facteur du Hosek seul %.5f\n",
 								   NkScCielTypeNom(s.cielType), (double)sinH, eKh, (double)w, (double)nu.cloudCoverage,
 								   (double)s.soleilE, (double)f);

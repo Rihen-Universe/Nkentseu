@@ -102,7 +102,7 @@ namespace nkentseu {
 		int32 NkRrBancSansFenetre(const char *dossier) {
 			int32 echecs = 0;
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[rendu-moteur-banc] %-56s mesure %.4f attendu %.4f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[rendu-moteur-banc] %-56s mesure %.4f attendu %.4f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
@@ -143,7 +143,7 @@ namespace nkentseu {
 				NkSnprintf(png, sizeof(png), "%s/banc_moteur_%s.png", dossier ? dossier : ".", noms[k]);
 				const bool ok = NkTcRendre(cam, r, png, &st) && Moyenne(png, moy[k]);
 				lues[k] = ok;
-				NkPrintfSortie("[rendu-moteur-banc] %s : %s ; moyenne r %.4f g %.4f b %.4f\n", noms[k], ok ? png : "IMAGE ABSENTE",
+				NkPrintfOutput("[rendu-moteur-banc] %s : %s ; moyenne r %.4f g %.4f b %.4f\n", noms[k], ok ? png : "IMAGE ABSENTE",
 							   moy[k][0], moy[k][1], moy[k][2]);
 			}
 			auto lum = [](const float64 *m) {
@@ -158,7 +158,7 @@ namespace nkentseu {
 				verdict(rbC > rbJ * 1.15, "couchant plus chaud que le jour (R/B, rapport)", rbC / (rbJ > 1e-6 ? rbJ : 1e-6), 1.15);
 				verdict(ln < lj * 0.25, "nuit : sans soleil ni ciel (luminance / jour)", ln / (lj > 1e-6 ? lj : 1e-6), 0.25);
 			}
-			NkPrintfSortie("[rendu-moteur-banc] BANC DU RENDU REALISTE DU MOTEUR (sans fenetre, sans NKCraft) : %s (%d echec(s))\n",
+			NkPrintfOutput("[rendu-moteur-banc] BANC DU RENDU REALISTE DU MOTEUR (sans fenetre, sans NKCraft) : %s (%d echec(s))\n",
 						   echecs == 0 ? "VERT" : "ROUGE", (int)echecs);
 			return echecs;
 		}

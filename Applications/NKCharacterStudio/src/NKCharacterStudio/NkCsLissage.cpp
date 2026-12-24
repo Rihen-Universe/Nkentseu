@@ -38,7 +38,7 @@ namespace nkentseu {
 		int32 NkCsSubdiviser(const char *cage, const char *sortie, uint32 niveaux) {
 			NkFile fe(cage, NkFileMode::NK_READ_BINARY);
 			if (!fe.IsOpen()) {
-				NkPrintfSortie("[subdiviser] ECHEC : %s illisible\n", cage);
+				NkPrintfOutput("[subdiviser] ECHEC : %s illisible\n", cage);
 				return 2;
 			}
 			NkString t = fe.ReadAll();
@@ -59,7 +59,7 @@ namespace nkentseu {
 					float64 x = 0.0, y = 0.0, z = 0.0;
 					if (nj < 4u || !geometry::texte::Reel(j[1], x) || !geometry::texte::Reel(j[2], y) ||
 						!geometry::texte::Reel(j[3], z)) {
-						NkPrintfSortie("[subdiviser] ECHEC : %s ligne %u : sommet illisible\n", cage, L.numero);
+						NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : sommet illisible\n", cage, L.numero);
 						return 2;
 					}
 					renderer::NkVertex3D s{};
@@ -67,14 +67,14 @@ namespace nkentseu {
 					v.PushBack(s);
 				} else if (geometry::texte::Egal(j[0], "f")) {
 					if (nj < 4u || nj > geometry::texte::kJetons) {
-						NkPrintfSortie("[subdiviser] ECHEC : %s ligne %u : face de %u coins (3 a %u)\n", cage, L.numero,
+						NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : face de %u coins (3 a %u)\n", cage, L.numero,
 									   nj > 0u ? nj - 1u : 0u, geometry::texte::kJetons - 1u);
 						return 2;
 					}
 					for (uint32 k = 1u; k < nj; ++k) {
 						uint32 i = 0u;
 						if (!IndiceCoin(j[k], i)) {
-							NkPrintfSortie("[subdiviser] ECHEC : %s ligne %u : coin illisible (%s)\n", cage, L.numero,
+							NkPrintfOutput("[subdiviser] ECHEC : %s ligne %u : coin illisible (%s)\n", cage, L.numero,
 										   j[k]);
 							return 2;
 						}
@@ -90,12 +90,12 @@ namespace nkentseu {
 			const uint32 nv = (uint32)v.Size(), nf = (uint32)debut.Size() - 1u;
 			for (usize k = 0; k < coins.Size(); ++k)
 				if (coins[k] >= nv) {
-					NkPrintfSortie("[subdiviser] ECHEC : %s : un coin nomme le sommet %u, la cage en a %u\n", cage,
+					NkPrintfOutput("[subdiviser] ECHEC : %s : un coin nomme le sommet %u, la cage en a %u\n", cage,
 								   (unsigned)(coins[k] + 1u), (unsigned)nv);
 					return 2;
 				}
 			if (nv == 0u || nf == 0u) {
-				NkPrintfSortie("[subdiviser] ECHEC : %s : cage vide\n", cage);
+				NkPrintfOutput("[subdiviser] ECHEC : %s : cage vide\n", cage);
 				return 2;
 			}
 
@@ -103,7 +103,7 @@ namespace nkentseu {
 			renderer::NkEditMesh m;
 			m.BuildFromPolygons(v.Data(), nv, debut.Data(), nf, coins.Data());
 			if (niveaux > 0u && !m.SubdivideCatmullClark((int32)niveaux)) {
-				NkPrintfSortie("[subdiviser] ECHEC : %s : la subdivision n'a rien produit\n", cage);
+				NkPrintfOutput("[subdiviser] ECHEC : %s : la subdivision n'a rien produit\n", cage);
 				return 2;
 			}
 			NkVector<renderer::NkVertex3D> ov;
@@ -167,12 +167,12 @@ namespace nkentseu {
 			}
 			NkFile fs(sortie, NkFileMode::NK_WRITE_BINARY);
 			if (!fs.IsOpen()) {
-				NkPrintfSortie("[subdiviser] ECHEC : %s non ecrit\n", sortie);
+				NkPrintfOutput("[subdiviser] ECHEC : %s non ecrit\n", sortie);
 				return 2;
 			}
 			fs.Write(out.Data(), out.Length());
 			fs.Close();
-			NkPrintfSortie("[subdiviser] cage %u sommets, %u faces (%u quads, %u autres) -> niveau %u : %u sommets, %u "
+			NkPrintfOutput("[subdiviser] cage %u sommets, %u faces (%u quads, %u autres) -> niveau %u : %u sommets, %u "
 						   "faces : %s\n",
 						   (unsigned)nv, (unsigned)nf, (unsigned)quads, (unsigned)autres, (unsigned)niveaux, (unsigned)mv,
 						   (unsigned)mf, sortie);

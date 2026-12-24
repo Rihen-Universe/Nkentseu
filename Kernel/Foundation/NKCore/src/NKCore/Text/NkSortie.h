@@ -52,38 +52,38 @@
 namespace nkentseu {
 
 	/// Les deux flux : stdout et stderr.
-	enum class NkFlux : uint32 {
-		Sortie = 1,
-		Erreur = 2
+	enum class NkStdStream : uint32 {
+		NK_StdStream_Output = 1,
+		NK_StdStream_Error = 2
 	};
 
 	/// fputs : écrit le texte (sans fin de ligne).
-	NKENTSEU_CORE_API int NkFputs(const char *texte, NkFlux flux) noexcept;
+	NKENTSEU_CORE_API int NkFputs(const char *text, NkStdStream stream) noexcept;
 
 	/// puts : écrit le texte puis « \n » sur la sortie standard.
-	NKENTSEU_CORE_API int NkPuts(const char *texte) noexcept;
+	NKENTSEU_CORE_API int NkPuts(const char *text) noexcept;
 
 	/// fputc / putchar : écrit un octet.
-	NKENTSEU_CORE_API int NkFputc(int c, NkFlux flux) noexcept;
+	NKENTSEU_CORE_API int NkFputc(int c, NkStdStream stream) noexcept;
 
 	/// fwrite : écrit `taille` octets. Rend le nombre d'octets écrits.
-	NKENTSEU_CORE_API usize NkFwrite(const void *donnees, usize taille, NkFlux flux) noexcept;
+	NKENTSEU_CORE_API usize NkFwrite(const void *data, usize size, NkStdStream stream) noexcept;
 
 	/// fflush : écrit ce que le tampon retient. 0, ou -1 en cas d'échec.
-	NKENTSEU_CORE_API int NkFflush(NkFlux flux) noexcept;
+	NKENTSEU_CORE_API int NkFflush(NkStdStream stream) noexcept;
 
 	/// Vide les deux flux (appelé aussi à la fin du programme).
-	NKENTSEU_CORE_API void NkFflushTout() noexcept;
+	NKENTSEU_CORE_API void NkFflushAll() noexcept;
 
 	/// fprintf / vfprintf / printf : le format de NkSnprintf.
-	NKENTSEU_CORE_API int NkVfprintf(NkFlux flux, const char *format, va_list args) noexcept NK_PRINTF_FORMAT(2, 0);
-	NKENTSEU_CORE_API int NkFprintf(NkFlux flux, const char *format, ...) noexcept NK_PRINTF_FORMAT(2, 3);
-	NKENTSEU_CORE_API int NkPrintfSortie(const char *format, ...) noexcept NK_PRINTF_FORMAT(1, 2);
+	NKENTSEU_CORE_API int NkVfprintf(NkStdStream stream, const char *format, va_list args) noexcept NK_PRINTF_FORMAT(2, 0);
+	NKENTSEU_CORE_API int NkFprintf(NkStdStream stream, const char *format, ...) noexcept NK_PRINTF_FORMAT(2, 3);
+	NKENTSEU_CORE_API int NkPrintfOutput(const char *format, ...) noexcept NK_PRINTF_FORMAT(1, 2);
 
 	/// Pour les bancs : la taille du tampon d'un flux (0 = sans tampon), et le
 	/// nombre d'appels système faits depuis le début.
-	NKENTSEU_CORE_API void NkSortieFixerTampon(NkFlux flux, usize taille) noexcept;
-	NKENTSEU_CORE_API uint64 NkSortieAppelsSysteme(NkFlux flux) noexcept;
+	NKENTSEU_CORE_API void NkOutputSetBufferSize(NkStdStream stream, usize size) noexcept;
+	NKENTSEU_CORE_API uint64 NkOutputSystemCallCount(NkStdStream stream) noexcept;
 
 	/// (10/12/2026, nkora-unkeny-8) LE JOURNAL DU SYSTÈME. Sur Android, la sortie standard d'une application va dans
 	/// /dev/null : les messages des applications (le joueur d'Unkeny, ses scripts, ses bancs) n'atteignaient pas logcat.
@@ -91,8 +91,8 @@ namespace nkentseu {
 	/// et le flux se vide alors à chaque fin de ligne. Le rappel ci-dessous REMPLACE ce journal (les bancs, sur toute
 	/// plateforme) ; nul : le journal de la plateforme (logcat sur Android, aucun ailleurs). Le rappel est appelé sous le
 	/// verrou du flux : il n'écrit JAMAIS sur la sortie. Contre-épreuve : NK_WS_MUTATION=sortie-sans-journal-systeme.
-	using NkSortieJournal = void (*)(void *donnees, NkFlux flux, const char *ligne);
-	NKENTSEU_CORE_API void NkSortieBrancherJournal(NkSortieJournal rappel, void *donnees) noexcept;
+	using NkOutputLogCallback = void (*)(void *userData, NkStdStream stream, const char *line);
+	NKENTSEU_CORE_API void NkOutputSetLogCallback(NkOutputLogCallback callback, void *userData) noexcept;
 
 } // namespace nkentseu
 

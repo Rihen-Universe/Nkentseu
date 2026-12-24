@@ -430,7 +430,7 @@ TEST_CASE(NKNetworkWebSocketHost, H2_SoixanteQuatreClientsEtLe65eRefuse) {
 	for (int32 i = 0; i < 1000; ++i) {
 		banc.hote.PollAt(banc.heure);
 	}
-	NkPrintfSortie("    mesure : un tour à vide de 64 clients, %.1f microsecondes\n", chrono.Elapsed().ToMilliseconds());
+	NkPrintfOutput("    mesure : un tour à vide de 64 clients, %.1f microsecondes\n", chrono.Elapsed().ToMilliseconds());
 	for (usize i = 0u; i < clients.Size(); ++i) {
 		memory::NkGetDefaultAllocator().Delete(clients[i]);
 	}
@@ -639,7 +639,7 @@ TEST_CASE(NKNetworkWebSocketHost, H9_ClientLentCoupe) {
 		plusLongue = file > plusLongue ? file : plusLongue;
 		++envois;
 	}
-	NkPrintfSortie("    mesure : %u envois de 65 Ko avant la coupure, file la plus longue %u octets\n", static_cast<unsigned>(envois),
+	NkPrintfOutput("    mesure : %u envois de 65 Ko avant la coupure, file la plus longue %u octets\n", static_cast<unsigned>(envois),
 				   static_cast<unsigned>(plusLongue));
 	ASSERT_TRUE(envois < 4096u);
 	ASSERT_TRUE(plusLongue <= 200000u);

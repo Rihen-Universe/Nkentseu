@@ -3,7 +3,7 @@
 // =============================================================================
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKPlatform/NkEnv.h" // (21/10) env::GetEnvVar : la contre-epreuve des cadres
-#include "NKCore/Text/NkSortie.h" // (26/10) NkPrintfSortie, pas printf (garde std)
+#include "NKCore/Text/NkSortie.h" // (26/10) NkPrintfOutput, pas printf (garde std)
 #include <cstdio>
 #include <cstring>
 
@@ -172,7 +172,7 @@ namespace nkentseu {
 				if (NkEstIdeogramme((uint32)c) && !face->FindGlyphNoFallback(c)) {
 					f->cjkDemande = true;
 					if (env::GetEnvVar("NK_TRACE_POLICE"))
-						NkPrintfSortie("[police] ideogramme U+%04X demande : l'atlas se refait a l'image suivante\n", (unsigned)c);
+						NkPrintfOutput("[police] ideogramme U+%04X demande : l'atlas se refait a l'image suivante\n", (unsigned)c);
 					return;
 				}
 			}
@@ -201,7 +201,7 @@ namespace nkentseu {
 				if (ok && televerser)
 					(void)televerser(f->texId, f->pixels, f->atlasW, f->atlasH, user);
 				if (env::GetEnvVar("NK_TRACE_POLICE"))
-					NkPrintfSortie("[police] atlas refait avec les ideogrammes : %d x %d (%s)\n", (int)f->atlasW, (int)f->atlasH,
+					NkPrintfOutput("[police] atlas refait avec les ideogrammes : %d x %d (%s)\n", (int)f->atlasW, (int)f->atlasH,
 								ok ? "ok" : "ECHEC");
 				++n;
 			}

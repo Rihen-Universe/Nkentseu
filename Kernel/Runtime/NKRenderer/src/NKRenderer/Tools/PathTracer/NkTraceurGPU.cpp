@@ -113,7 +113,7 @@ namespace nkentseu {
 												bool grille = false, bool guide = false, bool apprendre = false) {
 				const NkString lu = NkFile::ReadAllText(kCheminNuanceur);
 				if (lu.Empty()) {
-					NkPrintfSortie("[traceur-gpu] nuanceur introuvable : %s (lancer depuis la racine Nkentseu)\n", kCheminNuanceur);
+					NkPrintfOutput("[traceur-gpu] nuanceur introuvable : %s (lancer depuis la racine Nkentseu)\n", kCheminNuanceur);
 					return ::nkentseu::NkShaderHandle{};
 				}
 				NkString src = rtx ? NkString("#define NK_RTX 1\n") + lu : lu;
@@ -190,7 +190,7 @@ namespace nkentseu {
 							src = NkString("#define NK_TACHES_BLOQUES 1\n") + src;
 						if (mots.Find("ttous") != NkString::npos)
 							src = NkString("#define NK_TACHES_TOUS 1\n") + src;
-						NkPrintfSortie("[traceur-gpu] DIAGNOSTIC DES PORTAILS (NK_TRACEUR_PORTAILS_DIAG) : %s\n", pd);
+						NkPrintfOutput("[traceur-gpu] DIAGNOSTIC DES PORTAILS (NK_TRACEUR_PORTAILS_DIAG) : %s\n", pd);
 					}
 					// (06/12/2026, guidage-rayons-4) LE COUT DES PORTAILS, les remedes (options, rien sans les variables) :
 					// NK_TRACEUR_PORTAILS_RAPIDE=1 : NK_PORTAILS_RAPIDE (la somme des poids calculee une fois par sommet, la densite
@@ -255,7 +255,7 @@ namespace nkentseu {
 						src = NkString("#define NK_VITRE_DISQUE_SEUL 1\n") + src;
 					if (mots.Find("ombre") != NkString::npos)
 						src = NkString("#define NK_VITRE_COMPTE_OMBRE 1\n") + src;
-					NkPrintfSortie("[traceur-gpu] DIAGNOSTIC DES VITRES (NK_TRACEUR_VITRE_DIAG) : %s\n", vd);
+					NkPrintfOutput("[traceur-gpu] DIAGNOSTIC DES VITRES (NK_TRACEUR_VITRE_DIAG) : %s\n", vd);
 				}
 				// (05/12/2026, guidage-rayons-2) LE DIAGNOSTIC DES SOURCES : NK_TRACEUR_DIAG_SOURCE=k (1 soleil direct, 2 soleil
 				// indirect, 3 ciel direct, 4 ciel indirect, 5 lampes, 6 autre) ; l'image ne garde que la part de la classe k, le
@@ -274,7 +274,7 @@ namespace nkentseu {
 						if (const char *dm = env::GetEnvVar("NK_TRACEUR_DIAG_SOURCE_MUTATION"))
 							if (dm[0] == '1')
 								src = NkString("#define NK_DIAG_MUTATION 1\n") + src;
-						NkPrintfSortie("[traceur-gpu] DIAGNOSTIC DES SOURCES (NK_TRACEUR_DIAG_SOURCE) : classe %c\n", ds[0]);
+						NkPrintfOutput("[traceur-gpu] DIAGNOSTIC DES SOURCES (NK_TRACEUR_DIAG_SOURCE) : classe %c\n", ds[0]);
 					}
 				}
 				// (05/12/2026, guidage-rayons-2) LE RENDU HEMISPHERIQUE (NK_TRACEUR_HEMI=1, banc de la qualite du guide) : l'oeil
@@ -283,7 +283,7 @@ namespace nkentseu {
 				if (const char *hm = env::GetEnvVar("NK_TRACEUR_HEMI")) {
 					if (hm[0] == '1') {
 						src = NkString("#define NK_HEMI 1\n") + src;
-						NkPrintfSortie("[traceur-gpu] RENDU HEMISPHERIQUE (NK_TRACEUR_HEMI) : les directions d'aire egale depuis l'oeil\n");
+						NkPrintfOutput("[traceur-gpu] RENDU HEMISPHERIQUE (NK_TRACEUR_HEMI) : les directions d'aire egale depuis l'oeil\n");
 					}
 				}
 				NkSLCompiler slc;
@@ -291,19 +291,19 @@ namespace nkentseu {
 					const NkSLCompileResult glr = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
 					if (!glr.success) {
 						for (uint32 i = 0; i < glr.errors.Size() && i < 5; ++i)
-							NkPrintfSortie("[traceur-rtx] NkSL, ligne %u : %s\n", (unsigned)glr.errors[i].line, glr.errors[i].message.CStr());
+							NkPrintfOutput("[traceur-rtx] NkSL, ligne %u : %s\n", (unsigned)glr.errors[i].line, glr.errors[i].message.CStr());
 						// (09/12/2026, hall-temps-reel-12) un refus sans erreur listee se dit aussi (avant : « nuanceur refuse » seul)
 						if (glr.errors.Empty())
-							NkPrintfSortie("[traceur-rtx] NkSL refuse, sans erreur listee\n");
+							NkPrintfOutput("[traceur-rtx] NkSL refuse, sans erreur listee\n");
 						return ::nkentseu::NkShaderHandle{};
 					}
 					// (09/12/2026, hall-temps-reel-12) INSTRUMENT NK_TRACEUR_ECRIRE_GLSL (voir la voie du calcul, plus bas)
 					if (const char *eg = env::GetEnvVar("NK_TRACEUR_ECRIRE_GLSL"))
 						if (eg[0] != '\0')
-							NkPrintfSortie("[traceur-rtx] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, glr.source.CStr()) ? "ok" : "ECHEC");
+							NkPrintfOutput("[traceur-rtx] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, glr.source.CStr()) ? "ok" : "ECHEC");
 					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_COMPUTE, glr.source.CStr(), "main", 105u);
 					if (!spv.success) {
-						NkPrintfSortie("[traceur-rtx] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
+						NkPrintfOutput("[traceur-rtx] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
 						return ::nkentseu::NkShaderHandle{};
 					}
 					NkShaderDesc sdr;
@@ -313,22 +313,22 @@ namespace nkentseu {
 					// (09/12/2026, hall-temps-reel-12) le refus du dispositif se dit (le journal du RHI ne va pas sur la sortie)
 					const ::nkentseu::NkShaderHandle hr = device->CreateShader(sdr);
 					if (!hr.IsValid())
-						NkPrintfSortie("[traceur-rtx] CreateShader refuse (SPIR-V de %u mots)\n", (unsigned)spv.spirv.Size());
+						NkPrintfOutput("[traceur-rtx] CreateShader refuse (SPIR-V de %u mots)\n", (unsigned)spv.spirv.Size());
 					return hr;
 				}
 				NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
 				if (!gl.success) {
 					for (uint32 i = 0; i < gl.errors.Size() && i < 5; ++i)
-						NkPrintfSortie("[traceur-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
+						NkPrintfOutput("[traceur-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
 					if (gl.errors.Empty()) // (09/12/2026, hall-temps-reel-12)
-						NkPrintfSortie("[traceur-gpu] NkSL refuse, sans erreur listee\n");
+						NkPrintfOutput("[traceur-gpu] NkSL refuse, sans erreur listee\n");
 					return ::nkentseu::NkShaderHandle{};
 				}
 				// (09/12/2026, hall-temps-reel-12) INSTRUMENT : NK_TRACEUR_ECRIRE_GLSL=<fichier> y ecrit le GLSL que NkSL produit
 				// (accepte ou non ensuite ; les numeros de ligne d'un refus de glslang sont les siens). Sans la variable : rien.
 				if (const char *eg = env::GetEnvVar("NK_TRACEUR_ECRIRE_GLSL"))
 					if (eg[0] != '\0')
-						NkPrintfSortie("[traceur-gpu] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, gl.source.CStr()) ? "ok" : "ECHEC");
+						NkPrintfOutput("[traceur-gpu] GLSL ecrit : %s (%s)\n", eg, NkFile::WriteAllText(eg, gl.source.CStr()) ? "ok" : "ECHEC");
 				NkShaderDesc sd;
 				sd.debugName = "traceur_chemins";
 				NkShaderConvertResult hl, sp, ms;
@@ -337,7 +337,7 @@ namespace nkentseu {
 				if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
 					hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_COMPUTE, 50u, "traceur_chemins");
 					if (!hl.success) {
-						NkPrintfSortie("[traceur-gpu] GLSL -> HLSL refuse : %s\n", hl.errors.CStr());
+						NkPrintfOutput("[traceur-gpu] GLSL -> HLSL refuse : %s\n", hl.errors.CStr());
 						return ::nkentseu::NkShaderHandle{};
 					}
 					sd.AddHLSL(NkShaderStage::NK_COMPUTE, hl.source.CStr(), "main");
@@ -346,7 +346,7 @@ namespace nkentseu {
 					if (!sp.success) {
 						// (09/12/2026, hall-temps-reel-12) le refus se dit (avant : « nuanceur refuse » seul) ; le GLSL refuse :
 						// NK_TRACEUR_ECRIRE_GLSL (plus haut)
-						NkPrintfSortie("[traceur-gpu] GLSL -> SPIR-V refuse : %s\n", sp.errors.CStr());
+						NkPrintfOutput("[traceur-gpu] GLSL -> SPIR-V refuse : %s\n", sp.errors.CStr());
 						return ::nkentseu::NkShaderHandle{};
 					}
 					sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
@@ -366,7 +366,7 @@ namespace nkentseu {
 				// (09/12/2026, hall-temps-reel-12) le refus du dispositif se dit (le journal du RHI ne va pas sur la sortie)
 				const ::nkentseu::NkShaderHandle hs = device->CreateShader(sd);
 				if (!hs.IsValid())
-					NkPrintfSortie("[traceur-gpu] CreateShader refuse (API %d)\n", (int)api);
+					NkPrintfOutput("[traceur-gpu] CreateShader refuse (API %d)\n", (int)api);
 				return hs;
 			}
 
@@ -381,13 +381,13 @@ namespace nkentseu {
 				init.height = 64;
 				NkIDevice *d = NkDeviceFactory::CreateForApi(NkGraphicsApi::NK_GFX_API_VULKAN, init);
 				if (!d || !d->IsValid()) {
-					NkPrintfSortie("[traceur-rtx] REPLI SUR LE CALCUL : pas de dispositif Vulkan sans fenetre\n");
+					NkPrintfOutput("[traceur-rtx] REPLI SUR LE CALCUL : pas de dispositif Vulkan sans fenetre\n");
 					if (d)
 						NkDeviceFactory::Destroy(d);
 					return nullptr;
 				}
 				if (!d->GetCaps().rayQuery) {
-					NkPrintfSortie("[traceur-rtx] REPLI SUR LE CALCUL : la carte n'a ni structures d'acceleration ni rayQuery\n");
+					NkPrintfOutput("[traceur-rtx] REPLI SUR LE CALCUL : la carte n'a ni structures d'acceleration ni rayQuery\n");
 					NkDeviceFactory::Destroy(d);
 					return nullptr;
 				}
@@ -447,7 +447,7 @@ namespace nkentseu {
 					d->DestroyAccelStruct(c.blas2); // (video-rapide-2) invalide sans la BLAS en deux : rien a faire
 					NkDeviceFactory::Destroy(d);
 				}
-				NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE LIBEREE apres %u image(s)\n", (unsigned)c.images);
+				NkPrintfOutput("[traceur-gpu] PREPARATION GARDEE LIBEREE apres %u image(s)\n", (unsigned)c.images);
 				c.valide = false;
 				c.device = nullptr;
 				c.rtx = c.rtxDemande = false;
@@ -548,7 +548,7 @@ namespace nkentseu {
 				int32 ix = (int32)((p[0] - h[0]) / h[3]);
 				int32 iy = (int32)((p[1] - h[1]) / h[3]);
 				int32 iz = (int32)((p[2] - h[2]) / h[3]);
-				NkPrintfSortie("[traceur-gpu] GUIDE VIDE : impact a %.3f m, point %.3f %.3f %.3f, case %d %d %d (dos %d)\n", (double)dist,
+				NkPrintfOutput("[traceur-gpu] GUIDE VIDE : impact a %.3f m, point %.3f %.3f %.3f, case %d %d %d (dos %d)\n", (double)dist,
 							   (double)p[0], (double)p[1], (double)p[2], (int)ix, (int)iy, (int)iz, (int)dos);
 				// (06/12/2026, guidage-rayons-3) l'en-tete porte `fin` (1 : la cle d'avant) : le long de l'axe de l'orientation,
 				// l'indice fin (GuideCases::fin de NkTraceurChemins.cpp, GuideCaseBrute du nuanceur)
@@ -574,17 +574,17 @@ namespace nkentseu {
 						pl = (pl + 1) & (cap - 1);
 					}
 					if (ci < 0) {
-						NkPrintfSortie("[traceur-gpu]   orientation %d : pas de case\n", (int)cl);
+						NkPrintfOutput("[traceur-gpu]   orientation %d : pas de case\n", (int)cl);
 						continue;
 					}
 					const float32 *q = &cum[(usize)ci * 512u];
-					NkPrintfSortie("[traceur-gpu]   orientation %d : case %d, cumul final %.3f ; points :", (int)cl, (int)ci, (double)q[511]);
+					NkPrintfOutput("[traceur-gpu]   orientation %d : case %d, cumul final %.3f ; points :", (int)cl, (int)ci, (double)q[511]);
 					for (int32 j = 0; j < 4; ++j) {
 						const float32 *pp = &pq.scene[((usize)offPts + (usize)ci * 8u + 2u * (usize)j) * 4u];
-						NkPrintfSortie(" (%.2f %.2f %.2f | %.2f %.2f %.2f)", (double)pp[0], (double)pp[1], (double)pp[2], (double)pp[4], (double)pp[5],
+						NkPrintfOutput(" (%.2f %.2f %.2f | %.2f %.2f %.2f)", (double)pp[0], (double)pp[1], (double)pp[2], (double)pp[4], (double)pp[5],
 									   (double)pp[6]);
 					}
-					NkPrintfSortie("\n");
+					NkPrintfOutput("\n");
 					for (int32 iu = 0; iu < 16; ++iu) {
 						char ligne[40];
 						for (int32 ip = 0; ip < 32; ++ip) {
@@ -604,14 +604,14 @@ namespace nkentseu {
 							ligne[ip] = ch;
 						}
 						ligne[32] = 0;
-						NkPrintfSortie("[traceur-gpu]     y %+.2f  %s\n", (double)(-1.f + ((float32)iu + 0.5f) * 0.125f), ligne);
+						NkPrintfOutput("[traceur-gpu]     y %+.2f  %s\n", (double)(-1.f + ((float32)iu + 0.5f) * 0.125f), ligne);
 					}
 					// (05/12/2026, guidage-rayons-2) LA QUALITE DU GUIDE : les 512 probabilites de la case, en clair (une ligne,
 					// lue par le banc qui les compare a la radiance de reference du rendu hemispherique, NK_TRACEUR_HEMI)
-					NkPrintfSortie("[traceur-gpu]   GUIDE BRUT orientation %d :", (int)cl);
+					NkPrintfOutput("[traceur-gpu]   GUIDE BRUT orientation %d :", (int)cl);
 					for (int32 b = 0; b < 512; ++b)
-						NkPrintfSortie(" %.5g", (double)(q[b] - (b > 0 ? q[b - 1] : 0.f)));
-					NkPrintfSortie("\n");
+						NkPrintfOutput(" %.5g", (double)(q[b] - (b > 0 ? q[b - 1] : 0.f)));
+					NkPrintfOutput("\n");
 				}
 			}
 			bool ApprendreGuide(NkIDevice *device, bool rtx, bool portails, bool compte, bool grille, const NkTcPaquet &pq,
@@ -620,7 +620,7 @@ namespace nkentseu {
 				const NkElapsedTime t0 = NkChrono::Now();
 				::nkentseu::NkShaderHandle sh = Compiler(device, rtx, portails, compte, grille, true, true);
 				if (!sh.IsValid()) {
-					NkPrintfSortie("[traceur-gpu] GUIDE : nuanceur d'apprentissage refuse\n");
+					NkPrintfOutput("[traceur-gpu] GUIDE : nuanceur d'apprentissage refuse\n");
 					return false;
 				}
 				NkComputePipelineDesc cpd;
@@ -630,7 +630,7 @@ namespace nkentseu {
 				NkPipelineHandle pipe = device->CreateComputePipeline(cpd);
 				if (!pipe.IsValid()) {
 					device->DestroyShader(sh);
-					NkPrintfSortie("[traceur-gpu] GUIDE : pipeline d'apprentissage refuse\n");
+					NkPrintfOutput("[traceur-gpu] GUIDE : pipeline d'apprentissage refuse\n");
 					return false;
 				}
 				const int32 nc = pq.guideCases;
@@ -669,7 +669,7 @@ namespace nkentseu {
 						}
 						eclMoyen /= (float64)(nc > 0 ? nc : 1);
 						if (!device->WriteBuffer(bScene, ecl.Data(), (uint64)nc * 16u, (uint64)(pq.guideOffCumuls - nc) * 16u)) {
-							NkPrintfSortie("[traceur-gpu] GUIDE : ecriture de l'eclairement refusee\n");
+							NkPrintfOutput("[traceur-gpu] GUIDE : ecriture de l'eclairement refusee\n");
 							device->DestroyPipeline(pipe);
 							device->DestroyShader(sh);
 							return false;
@@ -699,7 +699,7 @@ namespace nkentseu {
 						Reposer(dt);
 					}
 					if (!device->ReadBuffer(bScene, v.Data(), (uint64)nv * 4u, (uint64)pq.guideOffCumuls * 16u)) {
-						NkPrintfSortie("[traceur-gpu] GUIDE : relecture refusee\n");
+						NkPrintfOutput("[traceur-gpu] GUIDE : relecture refusee\n");
 						device->DestroyPipeline(pipe);
 						device->DestroyShader(sh);
 						return false;
@@ -716,7 +716,7 @@ namespace nkentseu {
 				if (un && un[0] == '1') {
 					for (usize i = 0u; i < nv; ++i)
 						v[i] = 1.f;
-					NkPrintfSortie("[traceur-gpu] GUIDE UNIFORME (diagnostic NK_TRACEUR_GUIDAGE_UNIFORME=1)\n");
+					NkPrintfOutput("[traceur-gpu] GUIDE UNIFORME (diagnostic NK_TRACEUR_GUIDAGE_UNIFORME=1)\n");
 				}
 				// LE FLOU (NK_TRACEUR_GUIDAGE_FLOU=<passes>) : chaque passe, un noyau 1-2-1 en phi (periodique) puis en y (borne)
 				// sur les valeurs apprises : une case couvre des points qui ne voient pas tout a fait les memes directions, et
@@ -794,7 +794,7 @@ namespace nkentseu {
 					}
 				}
 				if (!device->WriteBuffer(bScene, v.Data(), (uint64)nv * 4u, (uint64)pq.guideOffCumuls * 16u)) {
-					NkPrintfSortie("[traceur-gpu] GUIDE : ecriture des cumuls refusee\n");
+					NkPrintfOutput("[traceur-gpu] GUIDE : ecriture des cumuls refusee\n");
 					return false;
 				}
 				// l'empreinte du guide (FNV-1a 64 bits sur les octets des cumuls) : deux courses identiques, la meme
@@ -805,7 +805,7 @@ namespace nkentseu {
 					emp *= 1099511628211ULL;
 				}
 				const int32 eclairees = nc - vides;
-				NkPrintfSortie("[traceur-gpu] GUIDE APPRIS (guidage-rayons-1) : %d cases, %d sans lumiere, %d iteration(s) (eclairement moyen %.4g) ; les 16 directions les plus fortes "
+				NkPrintfOutput("[traceur-gpu] GUIDE APPRIS (guidage-rayons-1) : %d cases, %d sans lumiere, %d iteration(s) (eclairement moyen %.4g) ; les 16 directions les plus fortes "
 							   "portent %.1f %% en moyenne ; carte %.0f ms en %d envois (le plus long %.1f ms), total %.0f ms ; empreinte %016llx\n",
 							   (int)nc, (int)vides, (int)iterations, eclMoyen, eclairees > 0 ? 100.0 * concentration / (float64)eclairees : 0.0, msCarte, (int)envois,
 							   envoiMax, (NkChrono::Now() - t0).ToMilliseconds(), (unsigned long long)emp);
@@ -838,7 +838,7 @@ namespace nkentseu {
 				if (GuReel(ec, x) && x > 0.f) {
 					ecretage = x;
 					if (bavard)
-						NkPrintfSortie("[traceur-gpu] ECRETAGE %.3g (diagnostic NK_TRACEUR_ECRETAGE ; d'ordinaire %.3g)\n", (double)x,
+						NkPrintfOutput("[traceur-gpu] ECRETAGE %.3g (diagnostic NK_TRACEUR_ECRETAGE ; d'ordinaire %.3g)\n", (double)x,
 									   (double)r.ecretage);
 				}
 			}
@@ -866,14 +866,14 @@ namespace nkentseu {
 			}
 			const bool rtx = reprise ? C.rtx : finRtx.d != nullptr;
 			if (!device || !device->GetCaps().computeShaders) {
-				NkPrintfSortie("[traceur-gpu] pas de nuanceur de calcul sur ce device : rendu GPU impossible\n");
+				NkPrintfOutput("[traceur-gpu] pas de nuanceur de calcul sur ce device : rendu GPU impossible\n");
 				return false;
 			}
 			const NkElapsedTime t0 = NkChrono::Now();
 			NkTcPaquet pqLocal;
 			NkTcPaquet &pq = reprise ? C.pq : pqLocal;
 			if (!reprise && !NkTcEmpaqueter(pq)) {
-				NkPrintfSortie("[traceur-gpu] scene non preparee\n");
+				NkPrintfOutput("[traceur-gpu] scene non preparee\n");
 				return false;
 			}
 			// (13/11) LE MILIEU PARTICIPANT (NkTcReglages.vol*) : trois vec4 a la suite de la scene -- (extinction,
@@ -920,7 +920,7 @@ namespace nkentseu {
 				// repli si un pilote se trompait).
 				const char *zp = env::GetEnvVar("NK_TRACEUR_ZERO_PROCESSEUR");
 				if (gm && gm[0] == '1')
-					NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE -- MUTATION : la sortie n'est pas remise a zero\n");
+					NkPrintfOutput("[traceur-gpu] PREPARATION GARDEE -- MUTATION : la sortie n'est pas remise a zero\n");
 				else if (device->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN && !(zp && zp[0] == '1'))
 					zeroSurCarte = true;
 				else {
@@ -930,14 +930,14 @@ namespace nkentseu {
 					for (usize i = 0; i < zeros.Size(); ++i)
 						zeros[i] = 0.f;
 					if (!device->WriteBuffer(bSortie, zeros.Data(), (uint64)n * 16u * sections, 0)) {
-						NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE : remise a zero de la sortie refusee\n");
+						NkPrintfOutput("[traceur-gpu] PREPARATION GARDEE : remise a zero de la sortie refusee\n");
 						return false;
 					}
 				}
 			} else {
 				sh = Compiler(device, rtx, pq.nPortails > 0, compte, pq.offGrille > 0, pq.offGuide > 0); // (trr17) NK_PORTAILS si le paquet a des portails ; (04/12) NK_GRILLE_LAMPES s'il a une grille ; (05/12) NK_GUIDAGE s'il a un guide
 				if (!sh.IsValid()) {
-					NkPrintfSortie("[traceur-gpu] nuanceur refuse\n");
+					NkPrintfOutput("[traceur-gpu] nuanceur refuse\n");
 					return false;
 				}
 				NkDescriptorSetLayoutDesc ld;
@@ -954,7 +954,7 @@ namespace nkentseu {
 				cpd.descriptorSetLayouts.PushBack(layout);
 				pipe = device->CreateComputePipeline(cpd);
 				if (!pipe.IsValid()) {
-					NkPrintfSortie("[traceur-gpu] pipeline de calcul refuse\n");
+					NkPrintfOutput("[traceur-gpu] pipeline de calcul refuse\n");
 					return false;
 				}
 				NkBufferDesc bs = NkBufferDesc::Storage((uint64)pq.scene.Size() * 4u, false);
@@ -978,7 +978,7 @@ namespace nkentseu {
 				bSortie = device->CreateBuffer(bo);
 				bUbo = device->CreateBuffer(NkBufferDesc::Uniform(sizeof(Params)));
 				if (!bScene.IsValid() || !bCartes.IsValid() || !bSortie.IsValid() || !bUbo.IsValid()) {
-					NkPrintfSortie("[traceur-gpu] tampons refuses\n");
+					NkPrintfOutput("[traceur-gpu] tampons refuses\n");
 					return false;
 				}
 				set = device->AllocateDescriptorSet(layout);
@@ -1001,7 +1001,7 @@ namespace nkentseu {
 					const NkElapsedTime ta = NkChrono::Now();
 					NkVector<float32> pos;
 					if (!NkTcTrianglesOrdonnes(pos)) {
-						NkPrintfSortie("[traceur-rtx] triangles de la scene absents\n");
+						NkPrintfOutput("[traceur-rtx] triangles de la scene absents\n");
 						return false;
 					}
 					const uint32 nv = (uint32)(pos.Size() / 3u);
@@ -1077,10 +1077,10 @@ namespace nkentseu {
 					td.debugName = "traceur_tlas";
 					tlas = blas.IsValid() && (!enDeux || blas2.IsValid()) ? device->CreateTopLevelAS(td) : NkAccelStructHandle::Null();
 					if (blasOpaque)
-						NkPrintfSortie("[traceur-rtx] BLAS OPAQUE (NK_TRACEUR_BLAS_OPAQUE=1) : %u triangles opaques sur %u%s\n",
+						NkPrintfOutput("[traceur-rtx] BLAS OPAQUE (NK_TRACEUR_BLAS_OPAQUE=1) : %u triangles opaques sur %u%s\n",
 									   (unsigned)nOpaques, (unsigned)nt, enDeux ? " ; deux BLAS" : "");
 					if (!tlas.IsValid()) {
-						NkPrintfSortie("[traceur-rtx] structures d'acceleration refusees (%u triangles)\n", (unsigned)(nv / 3u));
+						NkPrintfOutput("[traceur-rtx] structures d'acceleration refusees (%u triangles)\n", (unsigned)(nv / 3u));
 						return false;
 					}
 					NkDescriptorWrite wa{};
@@ -1089,7 +1089,7 @@ namespace nkentseu {
 					wa.type = NkDescriptorType::NK_ACCELERATION_STRUCTURE;
 					wa.accelStruct = tlas;
 					device->UpdateDescriptorSets(&wa, 1);
-					NkPrintfSortie("[traceur-rtx] MATERIEL : BLAS de %u triangles (%.1f Mo), TLAS (%.1f Ko), construites en %.0f ms\n",
+					NkPrintfOutput("[traceur-rtx] MATERIEL : BLAS de %u triangles (%.1f Mo), TLAS (%.1f Ko), construites en %.0f ms\n",
 								   (unsigned)(nv / 3u), (float64)device->GetAccelStructSize(blas) / 1048576.0,
 								   (float64)device->GetAccelStructSize(tlas) / 1024.0, (NkChrono::Now() - ta).ToMilliseconds());
 				}
@@ -1162,7 +1162,7 @@ namespace nkentseu {
 			if (!reprise && pq.offGuide > 0 && pq.guideCases > 0) {
 				Pose(pr.p0, 0.f, 0.f, (float32)r.rebonds, ecretage);
 				if (!ApprendreGuide(device, rtx, pq.nPortails > 0, compte, pq.offGrille > 0, pq, layout, set, bScene, bUbo, pr, r))
-					NkPrintfSortie("[traceur-gpu] GUIDE NON APPRIS : les cumuls restent a zero, le rendu se fait sans guide\n");
+					NkPrintfOutput("[traceur-gpu] GUIDE NON APPRIS : les cumuls restent a zero, le rendu se fait sans guide\n");
 			}
 			const float64 msPrep = (NkChrono::Now() - t0).ToMilliseconds();
 			// LES PASSES : 1 echantillon par pixel et par bande de 200 lignes par envoi (un envoi
@@ -1205,7 +1205,7 @@ namespace nkentseu {
 									   NkPipelineStage::NK_TRANSFER, NkPipelineStage::NK_COMPUTE_SHADER};
 					cmd->Barrier(&bz, 1, nullptr, 0);
 					if (bavard)
-						NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE : sortie remise a zero PAR LA CARTE (%.1f Mo)%s\n",
+						NkPrintfOutput("[traceur-gpu] PREPARATION GARDEE : sortie remise a zero PAR LA CARTE (%.1f Mo)%s\n",
 									   (float64)octets / 1048576.0, moitie ? " -- MUTATION : la moitie seulement" : "");
 				}
 				cmd->BindComputePipeline(pipe);
@@ -1217,7 +1217,7 @@ namespace nkentseu {
 				device->WaitIdle();
 				device->DestroyCommandBuffer(cmd);
 				if (bavard)
-					NkPrintfSortie("[traceur-gpu] echauffement : %.1f ms\n", (NkChrono::Now() - tw).ToMilliseconds());
+					NkPrintfOutput("[traceur-gpu] echauffement : %.1f ms\n", (NkChrono::Now() - tw).ToMilliseconds());
 			}
 			for (int32 s = 0; s < r.spp; ++s) {
 				if (r.adaptSeuil > 0.f && plancher > 0.f) {
@@ -1291,7 +1291,7 @@ namespace nkentseu {
 				}
 			}
 			if (actifsFin >= 0)
-				NkPrintfSortie("[traceur-gpu] ADAPTATIF : seuil %.3f, minimum %d, plancher %.5f ; %d passe(s), %d pixel(s) encore actifs "
+				NkPrintfOutput("[traceur-gpu] ADAPTATIF : seuil %.3f, minimum %d, plancher %.5f ; %d passe(s), %d pixel(s) encore actifs "
 							   "(%.2f %%)\n",
 							   (double)r.adaptSeuil, (int)r.adaptMin, (double)plancher, (int)fait, (int)actifsFin,
 							   100.0 * (float64)actifsFin / (float64)n);
@@ -1310,7 +1310,7 @@ namespace nkentseu {
 					rayons += (uint64)s4[i * 4];
 			}
 			if (bavard)
-				NkPrintfSortie("[traceur-gpu] %dx%d, %d ech./pixel : preparation %.0f ms (compilation, tampons %.1f + %.1f Mo), rendu %.2f s "
+				NkPrintfOutput("[traceur-gpu] %dx%d, %d ech./pixel : preparation %.0f ms (compilation, tampons %.1f + %.1f Mo), rendu %.2f s "
 						   "(%.1f Mech./s)%s%s\n",
 						   (int)cam.L, (int)cam.H, (int)fait, msPrep, (float64)pq.scene.Size() * 4.0 / 1048576.0,
 						   (float64)pq.cartes.Size() * 4.0 / 1048576.0, msRendu / 1000.0,
@@ -1318,13 +1318,13 @@ namespace nkentseu {
 						   mutation ? " -- MUTATION (rayons d'ombre coupes : pas d'ombre)" : "",
 						   rtx ? " -- MATERIEL (rayQuery, plan RTX etape 3)" : "");
 			if (bavard)
-				NkPrintfSortie("[traceur-gpu] ENVOI LE PLUS LONG : %.1f ms, le premier %.1f ms (bandes de %d a %d lignes ; borne visee "
+				NkPrintfOutput("[traceur-gpu] ENVOI LE PLUS LONG : %.1f ms, le premier %.1f ms (bandes de %d a %d lignes ; borne visee "
 							   "500 ms, le pilote coupe vers 2 s)%s\n",
 							   envoiMax, envoiPremier, (int)bandeMin, (int)bandeMax,
 							   (envoiMax > 500.0 || envoiPremier > 500.0) ? " -- AU-DELA DE 500 ms" : "");
 			if (Partage().part > 0) { // (21/12/2026, rendu-tr-socle-15)
 				if (bavard)
-					NkPrintfSortie("[traceur-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : repos %.0f ms compris dans le rendu\n",
+					NkPrintfOutput("[traceur-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : repos %.0f ms compris dans le rendu\n",
 								   (int)Partage().part, Partage().repos);
 				Partage().repos = 0.0;
 			}
@@ -1367,7 +1367,7 @@ namespace nkentseu {
 				}
 				++C.images;
 				if (bavard || !reprise)
-					NkPrintfSortie("[traceur-gpu] PREPARATION GARDEE (NK_TRACEUR_GARDER=1) : image %u sur la meme preparation%s\n",
+					NkPrintfOutput("[traceur-gpu] PREPARATION GARDEE (NK_TRACEUR_GARDER=1) : image %u sur la meme preparation%s\n",
 								   (unsigned)C.images, reprise ? " (reprise)" : " (premiere)");
 			} else {
 				device->FreeDescriptorSet(set);
@@ -1455,7 +1455,7 @@ namespace nkentseu {
 				const NkSLCompileResult gl = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_GLSL_VULKAN);
 				if (!gl.success) {
 					for (uint32 i = 0; i < gl.errors.Size() && i < 5; ++i)
-						NkPrintfSortie("[sondes-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
+						NkPrintfOutput("[sondes-gpu] NkSL, ligne %u : %s\n", (unsigned)gl.errors[i].line, gl.errors[i].message.CStr());
 					return ::nkentseu::NkShaderHandle{};
 				}
 				NkShaderDesc sd;
@@ -1463,7 +1463,7 @@ namespace nkentseu {
 				if (rtx) {
 					const NkGLSLCompileResult spv = NkGLSLToSPIRV(NkSLStage::NK_COMPUTE, gl.source.CStr(), "main", 105u);
 					if (!spv.success) {
-						NkPrintfSortie("[sondes-gpu] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
+						NkPrintfOutput("[sondes-gpu] GLSL -> SPIR-V refuse : %s\n", spv.errorLog ? spv.errorLog : "?");
 						return ::nkentseu::NkShaderHandle{};
 					}
 					sd.AddSPIRV(NkShaderStage::NK_COMPUTE, spv.spirv.Data(), (uint64)spv.spirv.Size() * 4u);
@@ -1471,7 +1471,7 @@ namespace nkentseu {
 				}
 				const NkShaderConvertResult sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_COMPUTE, "traceur_sondes");
 				if (!sp.success) {
-					NkPrintfSortie("[sondes-gpu] GLSL -> SPIR-V refuse\n");
+					NkPrintfOutput("[sondes-gpu] GLSL -> SPIR-V refuse\n");
 					return ::nkentseu::NkShaderHandle{};
 				}
 				sd.AddSPIRV(NkShaderStage::NK_COMPUTE, sp.binary.Data(), (uint64)sp.binary.Size());
@@ -1567,7 +1567,7 @@ namespace nkentseu {
 					g.raison = "chaine de calcul des sondes refusee";
 					return false;
 				}
-				NkPrintfSortie("[sondes-gpu] dispositif des sondes : Vulkan sans fenetre, %s ; nuanceur compile en %.0f ms\n",
+				NkPrintfOutput("[sondes-gpu] dispositif des sondes : Vulkan sans fenetre, %s ; nuanceur compile en %.0f ms\n",
 							   g.rtx ? "lancer MATERIEL (rayQuery)" : "BVH en calcul", (NkChrono::Now() - tc).ToMilliseconds());
 				return true;
 			}
@@ -1611,7 +1611,7 @@ namespace nkentseu {
 							g.pq.cosSoleil = pl.cosSoleil; // (03/12/2026, archviz-photos-27) le type de ciel
 							g.pq.puissanceTotale = pl.puissanceTotale;
 							g.lumieresAReprendre = false;
-							NkPrintfSortie("[sondes-gpu] scene gardee : lumieres ecrites a leur place en %.0f ms (%d source(s), ciel %dx%d)\n",
+							NkPrintfOutput("[sondes-gpu] scene gardee : lumieres ecrites a leur place en %.0f ms (%d source(s), ciel %dx%d)\n",
 										   (NkChrono::Now() - tl).ToMilliseconds(), (int)pl.nSources, (int)pl.cielW, (int)pl.cielH);
 							if (sVerif) {
 								NkTcPaquet pc;
@@ -1631,7 +1631,7 @@ namespace nkentseu {
 								for (int32 a = 0; a < 3; ++a)
 									amb = amb && pc.soleilDir[a] == g.pq.soleilDir[a] && pc.soleilE[a] == g.pq.soleilE[a] &&
 										  pc.zenith[a] == g.pq.zenith[a] && pc.horizon[a] == g.pq.horizon[a];
-								NkPrintfSortie("[sondes-gpu] VERIF LUMIERES SEULES : %s (%llu flottant(s) differents sur %llu, le premier %llu ; "
+								NkPrintfOutput("[sondes-gpu] VERIF LUMIERES SEULES : %s (%llu flottant(s) differents sur %llu, le premier %llu ; "
 											   "ambiance %s)%s\n",
 											   !lus ? "ILLISIBLE" : (ecarts == 0 && amb ? "IDENTIQUE AU BIT au paquet entier" : "DIFFERENT"),
 											   (unsigned long long)ecarts, (unsigned long long)g.tailleScene, (unsigned long long)premier,
@@ -1652,7 +1652,7 @@ namespace nkentseu {
 						pq.cartes = NkVector<uint32>{};
 						g.pq = pq;
 						g.lumieresAReprendre = false;
-						NkPrintfSortie("[sondes-gpu] scene gardee : lumieres reecrites en %.0f ms\n", (NkChrono::Now() - tl).ToMilliseconds());
+						NkPrintfOutput("[sondes-gpu] scene gardee : lumieres reecrites en %.0f ms\n", (NkChrono::Now() - tl).ToMilliseconds());
 						return true;
 					}
 				}
@@ -1741,7 +1741,7 @@ namespace nkentseu {
 					g.d->UpdateDescriptorSets(&wa, 1);
 				}
 				const NkElapsedTime tsFin = NkChrono::Now();
-				NkPrintfSortie("[sondes-gpu] scene televersee en %.0f ms (%.1f + %.1f Mo, %u rayons par lot)%s ; emballage %.0f, tampons %.0f, "
+				NkPrintfOutput("[sondes-gpu] scene televersee en %.0f ms (%.1f + %.1f Mo, %u rayons par lot)%s ; emballage %.0f, tampons %.0f, "
 							   "triangles ordonnes %.0f, structures %.0f ms\n",
 							   (tsFin - ts).ToMilliseconds(), (float64)g.pq.scene.Size() * 4.0 / 1048576.0,
 							   (float64)g.pq.cartes.Size() * 4.0 / 1048576.0, (unsigned)capacite, g.rtx ? " ; BLAS + TLAS" : "",
@@ -1769,7 +1769,7 @@ namespace nkentseu {
 			if (!SondesOuvrir(g) || !SondesScene(g, total)) {
 				if (!g.dit) {
 					g.dit = true;
-					NkPrintfSortie("[sondes-gpu] REPLI SUR LE PROCESSEUR : %s\n", g.raison ? g.raison : "?");
+					NkPrintfOutput("[sondes-gpu] REPLI SUR LE PROCESSEUR : %s\n", g.raison ? g.raison : "?");
 				}
 				return false;
 			}
@@ -1889,7 +1889,7 @@ namespace nkentseu {
 			if (!SondesOuvrir(g) || !SondesScene(g, (fin + 1u) / 2u)) {
 				if (!g.dit) {
 					g.dit = true;
-					NkPrintfSortie("[sondes-gpu] REPLI SUR LE PROCESSEUR : %s\n", g.raison ? g.raison : "?");
+					NkPrintfOutput("[sondes-gpu] REPLI SUR LE PROCESSEUR : %s\n", g.raison ? g.raison : "?");
 				}
 				return false;
 			}
@@ -1988,10 +1988,10 @@ namespace nkentseu {
 		void NkTcSondesGPUFinir() {
 			SondesGPU &g = SG();
 			if (g.lots > 0)
-				NkPrintfSortie("[sondes-gpu] %d lot(s) : emballage %.0f ms, envoi %.0f ms, calcul %.0f ms, relecture %.0f ms\n",
+				NkPrintfOutput("[sondes-gpu] %d lot(s) : emballage %.0f ms, envoi %.0f ms, calcul %.0f ms, relecture %.0f ms\n",
 							   (int)g.lots, g.msEmballage, g.msEnvoi, g.msCalcul, g.msRelecture);
 			if (Partage().part > 0) { // (21/12/2026, rendu-tr-socle-15)
-				NkPrintfSortie("[sondes-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : envoi le plus long %.1f ms, repos %.0f ms compris dans le calcul\n",
+				NkPrintfOutput("[sondes-gpu] CARTE PARTAGEE (NK_CARTE_PARTAGE=%d) : envoi le plus long %.1f ms, repos %.0f ms compris dans le calcul\n",
 							   (int)Partage().part, g.envoiMax, Partage().repos);
 				Partage().repos = 0.0;
 			}

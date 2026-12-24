@@ -27,7 +27,7 @@ namespace {
 		if (ok)
 			return;
 		++sRouges;
-		NkPrintfSortie("ROUGE noeuds : %s : %s\n", nom, detail);
+		NkPrintfOutput("ROUGE noeuds : %s : %s\n", nom, detail);
 	}
 
 	struct Attendu {
@@ -249,7 +249,7 @@ unsigned BancNoeuds(unsigned *cas) {
 	NkSnprintf(b, sizeof(b), "%u noeuds de famille, %u coutures vues sans repli", familles, coutures);
 	Verifie(familles >= 20u, "les familles sont au catalogue", b);
 	Verifie(coutures >= 5u, "contre-epreuve : sans repli, la couture se voit", b);
-	NkPrintfSortie("%s\n", b);
+	NkPrintfOutput("%s\n", b);
 	if (cas)
 		*cas = sCas;
 	return sRouges;
@@ -279,7 +279,7 @@ int BancMotifs(const char *fichier, const char *dossier) {
 			++p;
 		NkTexImage im;
 		const bool ok = Rendu(lignes.CStr(), 384, im, r) && NkTexEcrirePNG(im, (NkString(dossier) + NkString("/") + nom + NkString(".png")).CStr(), im.canaux >= 3);
-		NkPrintfSortie("%s : %s couture %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), ok ? (double)Couture(im) : 99.0);
+		NkPrintfOutput("%s : %s couture %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), ok ? (double)Couture(im) : 99.0);
 		rates += ok ? 0 : 1;
 	}
 	return rates;
@@ -324,13 +324,13 @@ int BancMatieres(int argc, char **argv) {
 		const NkString base = NkString(argv[3]) + NkString("/") + nom;
 		const bool ok = lu && NkTexBoule(c, 640, 2.f, im) && NkTexEcrirePNG(im, (base + NkString("_boule.png")).CStr(), true) && NkTexPlat(c, 1024, 1.f, im) &&
 						NkTexEcrirePNG(im, (base + NkString("_plat.png")).CStr(), true) && NkTexRepete(c.couleur, 640, 2, im) && NkTexEcrirePNG(im, (base + NkString("_2x2.png")).CStr(), true);
-		NkPrintfSortie("%s : %s couture couleur %.2f hauteur %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), lu ? (double)Couture(c.couleur) : 99.0, lu ? (double)Couture(c.hauteur) : 99.0);
+		NkPrintfOutput("%s : %s couture couleur %.2f hauteur %.2f\n", nom.CStr(), ok ? "ok" : r.CStr(), lu ? (double)Couture(c.couleur) : 99.0, lu ? (double)Couture(c.hauteur) : 99.0);
 		if (lu && std::getenv("NK_TEX_TEMPS")) { // le temps d'un calcul entier, a froid (clock : le temps du mur, sous Windows)
 			for (const int32 taille : {512, 1024, 2048}) {
 				d.calcul.Oublier();
 				const std::clock_t t0 = std::clock();
 				d.Calculer(taille, c, &r);
-				NkPrintfSortie("  %s en %d : %.2f s\n", nom.CStr(), (int)taille, (double)(std::clock() - t0) / CLOCKS_PER_SEC);
+				NkPrintfOutput("  %s en %d : %.2f s\n", nom.CStr(), (int)taille, (double)(std::clock() - t0) / CLOCKS_PER_SEC);
 			}
 		}
 		rates += ok ? 0 : 1;
@@ -371,6 +371,6 @@ int BancNoeudsImages(int argc, char **argv) {
 		if (!Refait(cle, 384, im, r) || !NkTexEcrirePNG(im, (NkString(argv[2]) + NkString("/") + NkString(cle) + NkString(".refait.png")).CStr(), false))
 			++rates;
 	}
-	NkPrintfSortie("%d images manquees\n", rates);
+	NkPrintfOutput("%d images manquees\n", rates);
 	return rates;
 }

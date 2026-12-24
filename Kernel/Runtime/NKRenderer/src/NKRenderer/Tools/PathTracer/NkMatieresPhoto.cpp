@@ -62,7 +62,7 @@ namespace nkentseu {
 				NkSnprintf(ch, sizeof(ch), "%s/%s/%s", racine, nom, fichier);
 				NkImage im;
 				if (!im.Load(ch, 4) || im.Width() <= 0 || im.Height() <= 0 || im.Channels() != 4) {
-					NkPrintfSortie("[photo] image ILLISIBLE : %s\n", ch);
+					NkPrintfOutput("[photo] image ILLISIBLE : %s\n", ch);
 					return false;
 				}
 				out = im.Resize(taille, taille, NkResizeFilter::NK_AREA);
@@ -228,7 +228,7 @@ namespace nkentseu {
 					return false;
 				CuireCouleur(src, cq, kq, dst, out.medLin);
 				if (!dst.SavePNG(out.couleur)) {
-					NkPrintfSortie("[photo] ecriture IMPOSSIBLE : %s\n", out.couleur);
+					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.couleur);
 					return false;
 				}
 			}
@@ -238,7 +238,7 @@ namespace nkentseu {
 					return false;
 				CuireOrm(src, rq, kq, dst, out.medRug);
 				if (!dst.SavePNG(out.orm)) {
-					NkPrintfSortie("[photo] ecriture IMPOSSIBLE : %s\n", out.orm);
+					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.orm);
 					return false;
 				}
 			}
@@ -248,7 +248,7 @@ namespace nkentseu {
 					return false;
 				CuireNormale(src, !mutation, dst);
 				if (!dst.SavePNG(out.normale)) {
-					NkPrintfSortie("[photo] ecriture IMPOSSIBLE : %s\n", out.normale);
+					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.normale);
 					return false;
 				}
 			}
@@ -276,7 +276,7 @@ namespace nkentseu {
 				const float32 rug = 0.5f;
 				NkPhotoJeu j;
 				if (!NkPhotoPreparer(racine, nom, c, rug, 1.f, cache, 1024, j)) {
-					NkPrintfSortie("[photo] BANC %s : cuisson IMPOSSIBLE -> ROUGE\n", nom);
+					NkPrintfOutput("[photo] BANC %s : cuisson IMPOSSIBLE -> ROUGE\n", nom);
 					++echecs;
 					continue;
 				}
@@ -326,13 +326,13 @@ namespace nkentseu {
 				const bool vert = moyOk && sensOk;
 				if (!vert)
 					++echecs;
-				NkPrintfSortie("[photo] BANC %-30s echelle %.3f m ; mediane cuite - decrite : couleur %.4f, rugosite %.4f ; "
+				NkPrintfOutput("[photo] BANC %-30s echelle %.3f m ; mediane cuite - decrite : couleur %.4f, rugosite %.4f ; "
 							   "sens de la normale (correlation avec la pente du deplacement) x %.3f%s y %.3f%s%s -> %s\n",
 							   nom, (double)j.echelle, (double)ec, (double)er, cor[0], decX ? "" : " (indecidable)", cor[1],
 							   decY ? "" : " (indecidable)", mutation ? " (MUTATION : vert non inverse)" : "", vert ? "VERT" : "ROUGE");
 			}
 			const bool assez = ydecides >= 10;
-			NkPrintfSortie("[photo] BANC DES PHOTOS : %d photo(s), %d echec(s), %d au sens vertical decide et juste (10 exigees) -> %s\n",
+			NkPrintfOutput("[photo] BANC DES PHOTOS : %d photo(s), %d echec(s), %d au sens vertical decide et juste (10 exigees) -> %s\n",
 						   (int)vus, (int)echecs, (int)ydecides, (echecs == 0 && assez) ? "VERT" : "ROUGE");
 			return echecs + (assez ? 0 : 1);
 		}

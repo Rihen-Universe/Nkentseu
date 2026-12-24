@@ -387,7 +387,7 @@ namespace nkentseu {
 		int32 NkFinitionBanc() {
 			int32 echecs = 0;
 			auto juge = [&](bool ok, const char *quoi, float64 a, float64 b) {
-				NkPrintfSortie("[finition] BANC %-58s %.5f / %.5f -> %s\n", quoi, a, b, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[finition] BANC %-58s %.5f / %.5f -> %s\n", quoi, a, b, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
@@ -570,14 +570,14 @@ namespace nkentseu {
 				for (usize i = 0; i < src.Size() && !change; ++i)
 					change = ref[i] != src[i];
 				const float64 ms[3] = {(t1 - t0).ToMilliseconds(), (t2 - t1).ToMilliseconds(), (t3 - t2).ToMilliseconds()};
-				NkPrintfSortie("[finition] FILS : 1920 x 1080, reference (colonnes, 1 fil) %.0f ms, tranches 1 fil %.0f ms, 8 fils %.0f ms ; "
+				NkPrintfOutput("[finition] FILS : 1920 x 1080, reference (colonnes, 1 fil) %.0f ms, tranches 1 fil %.0f ms, 8 fils %.0f ms ; "
 							   "valeurs differentes de la reference : %d et %d%s\n",
 							   ms[0], ms[1], ms[2], (int)differents(un), (int)differents(plus),
 							   MutationFils() ? " (MUTATION : chaque tranche oublie son dernier indice)" : "");
 				juge(change && memes(un), "fils : tranches sur 1 fil = passe en colonnes, au bit", ms[1], ms[0]);
 				juge(change && memes(plus), "fils : 8 fils = passe en colonnes, au bit", ms[2], ms[0]);
 			}
-			NkPrintfSortie("[finition] BANC DE LA FINITION : %d echec(s)%s -> %s\n", (int)echecs,
+			NkPrintfOutput("[finition] BANC DE LA FINITION : %d echec(s)%s -> %s\n", (int)echecs,
 						   Mutation() ? " (MUTATION : halo ajoute, vignette cos^2, aberration inversee)" : "", echecs == 0 ? "VERT" : "ROUGE");
 			return echecs;
 		}

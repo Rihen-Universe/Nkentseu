@@ -704,10 +704,10 @@ namespace nkentseu {
 
 		int32 NkEtalonnageBanc() {
 			int32 echecs = 0;
-			NkPrintfSortie("[etalonnage-banc] contre-epreuve NK_ETALONNAGE_MUTATION : %s\n",
+			NkPrintfOutput("[etalonnage-banc] contre-epreuve NK_ETALONNAGE_MUTATION : %s\n",
 						   EtalonnageMutation() ? "POSEE (saturation et courbe ignorees : le banc doit rougir)" : "absente");
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[etalonnage-banc] %-66s mesure %.7g attendu %.7g : %s\n", quoi, mesure, attendu,
+				NkPrintfOutput("[etalonnage-banc] %-66s mesure %.7g attendu %.7g : %s\n", quoi, mesure, attendu,
 							   ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
@@ -1067,7 +1067,7 @@ namespace nkentseu {
 				verdict(g1 == 0.4f && g2 == 1.f && g3 == 0.f, "grain du traceur : pose, borne a 1, negatif = 0", g2, 1.0);
 			}
 			echecs += NkEtalonnageBancCinema();
-			NkPrintfSortie("[etalonnage-banc] FIN : %d echec(s)\n", (int)echecs);
+			NkPrintfOutput("[etalonnage-banc] FIN : %d echec(s)\n", (int)echecs);
 			return echecs;
 		}
 
@@ -1088,7 +1088,7 @@ namespace nkentseu {
 		int32 NkEtalonnageBancCinema() {
 			int32 echecs = 0;
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, const char *attendu) {
-				NkPrintfSortie("[etalonnage-banc] cinema : %-58s mesure %.5g (%s) : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[etalonnage-banc] cinema : %-58s mesure %.5g (%s) : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
@@ -1234,7 +1234,7 @@ namespace nkentseu {
 					}
 				}
 			verdict(pire <= 0.01f, "table du traceur (ombres 1,85) = calcul direct (affiche, <= 0,01)", pire, "<= 0,01");
-			NkPrintfSortie("[etalonnage-banc] cinema : %d echec(s)\n", (int)echecs);
+			NkPrintfOutput("[etalonnage-banc] cinema : %d echec(s)\n", (int)echecs);
 			return echecs;
 		}
 

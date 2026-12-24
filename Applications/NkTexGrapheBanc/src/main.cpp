@@ -35,16 +35,16 @@ using namespace nkentseu::textures;
 static uint32 sCas = 0, sRouges = 0;
 
 static void Dire(const char *s) {
-	NkFputs(s, NkFlux::Sortie);
-	NkFputs("\n", NkFlux::Sortie);
+	NkFputs(s, NkStdStream::NK_StdStream_Output);
+	NkFputs("\n", NkStdStream::NK_StdStream_Output);
 }
 static void Verifie(bool ok, const char *nom, const char *detail = "") {
 	++sCas;
 	sRouges += ok ? 0u : 1u;
 	if (!ok) {
-		NkFputs("ROUGE ", NkFlux::Sortie);
-		NkFputs(nom, NkFlux::Sortie);
-		NkFputs(" : ", NkFlux::Sortie);
+		NkFputs("ROUGE ", NkStdStream::NK_StdStream_Output);
+		NkFputs(nom, NkStdStream::NK_StdStream_Output);
+		NkFputs(" : ", NkStdStream::NK_StdStream_Output);
 		Dire(detail);
 	}
 }

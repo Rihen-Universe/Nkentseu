@@ -63,9 +63,9 @@ int main(int argc, char **argv) {
 	const long n = std::atol(argv[3]);
 	const bool nk = std::strcmp(mode, "libc") != 0;
 	if (std::strcmp(mode, "nk0") == 0)
-		NkSortieFixerTampon(NkFlux::Sortie, 0);
+		NkOutputSetBufferSize(NkStdStream::NK_StdStream_Output, 0);
 	else if (std::strncmp(mode, "nk", 2) == 0 && mode[2] >= '1' && mode[2] <= '9')
-		NkSortieFixerTampon(NkFlux::Sortie, (usize)std::atol(mode + 2) * 1024u); // « nk16 » : 16 Kio
+		NkOutputSetBufferSize(NkStdStream::NK_StdStream_Output, (usize)std::atol(mode + 2) * 1024u); // « nk16 » : 16 Kio
 	if (!nk)
 		_setmode(_fileno(stdout), _O_BINARY); // « \n » reste « \n », comme NkSortie
 
@@ -82,9 +82,9 @@ int main(int argc, char **argv) {
 		long_[2048] = '\xA9';
 		long_[2049] = '\n';
 		if (nk) {
-			NkFputs("accents : \xC3\xA9 \xC3\xA8 \xC3\xA0 \xC3\xA7\n", NkFlux::Sortie);
-			NkFwrite(long_, 2050, NkFlux::Sortie);
-			NkFflush(NkFlux::Sortie);
+			NkFputs("accents : \xC3\xA9 \xC3\xA8 \xC3\xA0 \xC3\xA7\n", NkStdStream::NK_StdStream_Output);
+			NkFwrite(long_, 2050, NkStdStream::NK_StdStream_Output);
+			NkFflush(NkStdStream::NK_StdStream_Output);
 		} else {
 			std::fputs("accents : \xC3\xA9 \xC3\xA8 \xC3\xA0 \xC3\xA7\n", stdout);
 			std::fwrite(long_, 1, 2050, stdout);
@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
 		if (std::strcmp(op, "fputs") == 0) {
 			NkSnprintf(ligne, sizeof(ligne), "ligne %ld : %s\n", i, kTexte);
 			if (nk)
-				NkFputs(ligne, NkFlux::Sortie);
+				NkFputs(ligne, NkStdStream::NK_StdStream_Output);
 			else
 				std::fputs(ligne, stdout);
 		} else if (std::strcmp(op, "puts") == 0) {
@@ -131,25 +131,25 @@ int main(int argc, char **argv) {
 				std::puts(ligne);
 		} else if (std::strcmp(op, "printf") == 0) {
 			if (nk)
-				NkPrintfSortie("ligne %ld : %s\n", i, kTexte);
+				NkPrintfOutput("ligne %ld : %s\n", i, kTexte);
 			else
 				std::printf("ligne %ld : %s\n", i, kTexte);
 		} else if (std::strcmp(op, "fputc") == 0) {
 			const int c = (i % 64 == 63) ? '\n' : ('a' + (int)(i % 26));
 			if (nk)
-				NkFputc(c, NkFlux::Sortie);
+				NkFputc(c, NkStdStream::NK_StdStream_Output);
 			else
 				std::fputc(c, stdout);
 		} else if (std::strcmp(op, "fwrite") == 0) {
 			const int l = NkSnprintf(ligne, sizeof(ligne), "ligne %ld : %s\n", i, kTexte);
 			if (nk)
-				NkFwrite(ligne, (usize)l, NkFlux::Sortie);
+				NkFwrite(ligne, (usize)l, NkStdStream::NK_StdStream_Output);
 			else
 				std::fwrite(ligne, 1, (size_t)l, stdout);
 		}
 	}
 	if (nk)
-		NkFflush(NkFlux::Sortie);
+		NkFflush(NkStdStream::NK_StdStream_Output);
 	else
 		std::fflush(stdout);
 	const long long t1 = Maintenant();
@@ -158,7 +158,7 @@ int main(int argc, char **argv) {
 	QueryPerformanceFrequency(&f);
 	char mesure[160];
 	NkSnprintf(mesure, sizeof(mesure), "%lld %llu\n", (t1 - t0) * 1000000LL / f.QuadPart,
-			   (unsigned long long)NkSortieAppelsSysteme(NkFlux::Sortie));
+			   (unsigned long long)NkOutputSystemCallCount(NkStdStream::NK_StdStream_Output));
 	EcrireMesure(argv[4], mesure);
 	return 0;
 }

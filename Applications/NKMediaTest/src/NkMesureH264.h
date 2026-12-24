@@ -182,16 +182,16 @@ namespace nkentseu {
 	inline void NkMesureDire(const char *nom, const NkMesureResultat &R, int32 images) {
 		const media::NkH264Encoder::Profil &p = R.profil;
 		const float64 nP = p.imagesP > 0 ? (float64)p.imagesP : 1.0;
-		NkPrintfSortie(
+		NkPrintfOutput(
 			"[mesure-h264] %s : par image I %.1f ms, P %.1f ms (max %.1f), toutes %.1f ms, 95e centile %.1f ms\n", nom,
 			R.moyI, R.moyP, R.maxP, R.moyTout, R.p95);
-		NkPrintfSortie(
+		NkPrintfOutput(
 			"[mesure-h264] %s : par image P -> conversion %.1f, plans %.1f, essais P_Skip %.1f, mouvement %.1f, "
 			"residu %.1f, deblocage %.1f ms\n",
 			nom, p.conversionMs / (float64)images, p.plansMs / nP, p.sautMs / nP, p.mouvementMs / nP, p.residuMs / nP,
 			p.deblocageMs / (float64)images);
 		const int64 mb = p.mbCodes + p.mbSautes;
-		NkPrintfSortie(
+		NkPrintfOutput(
 			"[mesure-h264] %s : macroblocs P codes %lld / %lld, positions entieres par macrobloc code %.0f ; "
 			"%lld octets = %.0f kbit/s a 15 i/s\n",
 			nom, (long long)p.mbCodes, (long long)mb,
@@ -205,7 +205,7 @@ namespace nkentseu {
 		const int32 qp = NkMesureEntier(argc >= 5 ? argv[4] : nullptr, 26);
 		const bool sorties = argc >= 6 && argv[5][0] == '1';
 		if (images < 2 || images > 45) {
-			NkPrintfSortie("[mesure-h264] ECHEC D'INSTRUMENT : 2 a 45 images (la scene a sa marge)\n");
+			NkPrintfOutput("[mesure-h264] ECHEC D'INSTRUMENT : 2 a 45 images (la scene a sa marge)\n");
 			return 2;
 		}
 		const char *mut = env::GetEnvVar("NK_NKMEDIA_MUTATION");
@@ -213,7 +213,7 @@ namespace nkentseu {
 		NkMesureScene scene;
 		const float64 t0 = NkChrono::Now().milliseconds;
 		scene.Construire();
-		NkPrintfSortie(
+		NkPrintfOutput(
 			"[mesure-h264] source : 1280x720 RGBA, 15 i/s, %d images, QP %d, IDR toutes les 30 ; chaque image "
 			"change en entier (defilement 3x2 px, disque, scintillement, bruit +-3) ; scene en %.0f ms\n",
 			images, qp, NkChrono::Now().milliseconds - t0);
@@ -231,20 +231,20 @@ namespace nkentseu {
 		const NkMesureResultat exh = NkMesureUnePasse(scene, (dossier + "/exhaustive.h264").CStr(), nullptr, nullptr,
 													  images, qp, true, false, false, 1);
 		if (!rapide.ok || !exh.ok) {
-			NkPrintfSortie("[mesure-h264] ECHEC D'INSTRUMENT : l'encodeur n'a pas ouvert ou refuse une image\n");
+			NkPrintfOutput("[mesure-h264] ECHEC D'INSTRUMENT : l'encodeur n'a pas ouvert ou refuse une image\n");
 			return 2;
 		}
 		NkMesureDire("direct", rapide, images);
 		NkMesureDire("exhaustive", exh, images);
 		const float64 budget = 1000.0 / 15.0;
-		NkPrintfSortie("[mesure-h264] budget du temps reel : %.1f ms par image ; direct %.1f ms en moyenne (%.0f %%), "
+		NkPrintfOutput("[mesure-h264] budget du temps reel : %.1f ms par image ; direct %.1f ms en moyenne (%.0f %%), "
 					   "95e centile %.1f ms ; exhaustive %.1f ms (%.0f %%)\n",
 					   budget, rapide.moyTout, 100.0 * rapide.moyTout / budget, rapide.p95, exh.moyTout,
 					   100.0 * exh.moyTout / budget);
-		NkPrintfSortie("[mesure-h264] taille : direct %lld octets, exhaustive %lld octets (rapport %.4f)\n",
+		NkPrintfOutput("[mesure-h264] taille : direct %lld octets, exhaustive %lld octets (rapport %.4f)\n",
 					   (long long)rapide.octets, (long long)exh.octets,
 					   exh.octets ? (float64)rapide.octets / (float64)exh.octets : 0.0);
-		NkFflush(NkFlux::Sortie);
+		NkFflush(NkStdStream::NK_StdStream_Output);
 		return 0;
 	}
 

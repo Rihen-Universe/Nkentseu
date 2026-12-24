@@ -367,13 +367,13 @@ namespace nkentseu {
 		int32 NkRrBancLumierePrecalculee() {
 			int32 echecs = 0;
 			auto verdict = [&](bool ok, const char *quoi) {
-				NkPrintfSortie("[lumiere-precalculee-banc] %-78s : %s\n", quoi, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[lumiere-precalculee-banc] %-78s : %s\n", quoi, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
 			const char *mute = env::GetEnvVar("NK_LUMIERE_PRECALCULEE_MUTATION");
 			if (mute && mute[0] == '1')
-				NkPrintfSortie("[lumiere-precalculee-banc] CONTRE-EPREUVE : la lecture du bloc est cassee, le banc doit etre ROUGE\n");
+				NkPrintfOutput("[lumiere-precalculee-banc] CONTRE-EPREUVE : la lecture du bloc est cassee, le banc doit etre ROUGE\n");
 
 			// 1) une scene SANS bloc (celle de la piece d'essai) : rien n'est lu, le bloc reste au defaut, inactif
 			const char *sansBloc = "# une scene d'avant\nscene piece\npartie sol forme maillage fichier sol.obj origine 0 0 0\n";
@@ -467,7 +467,7 @@ namespace nkentseu {
 				verdict(Egal(c1, "E:/a.b/scenes/piece_a4.nkcl") && Egal(c2, "E:/a.b/scenes/sans_extension.nkcl") && Egal(c3, "F:/c.nkcl"),
 						"fichier de la carte : a cote de la scene, ou celui du bloc");
 			}
-			NkPrintfSortie("[lumiere-precalculee-banc] BANC DE LA LUMIERE PRECALCULEE PAR SCENE (sans fenetre, sans cuisson) : %s (%d echec(s))\n",
+			NkPrintfOutput("[lumiere-precalculee-banc] BANC DE LA LUMIERE PRECALCULEE PAR SCENE (sans fenetre, sans cuisson) : %s (%d echec(s))\n",
 						   echecs == 0 ? "VERT" : "ROUGE", (int)echecs);
 			return echecs;
 		}

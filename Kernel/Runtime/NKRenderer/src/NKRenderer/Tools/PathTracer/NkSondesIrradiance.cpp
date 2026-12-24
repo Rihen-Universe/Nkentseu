@@ -516,7 +516,7 @@ namespace nkentseu {
 						ecartCiel /= (float32)(kT > 0 ? kT : 1);
 						const float64 rapportE = eCpu > 1e-6 ? eCarte / eCpu : (eCarte > 1e-6 ? 99.0 : 1.0);
 						const bool accord = traces && ecartCiel <= 0.05f && desaccords <= 1 && rapportE >= 0.8 && rapportE <= 1.25;
-						NkPrintfSortie("[sondes] TEMOIN DE LA CARTE : %d sonde(s) retracee(s) par le processeur en %.0f ms ; part du ciel a %.3f "
+						NkPrintfOutput("[sondes] TEMOIN DE LA CARTE : %d sonde(s) retracee(s) par le processeur en %.0f ms ; part du ciel a %.3f "
 									   "pres, %d extinction(s) en desaccord, irradiance carte / processeur %.3f : %s%s\n",
 									   (int)kT, (NkChrono::Now() - tt).ToMilliseconds(), (double)ecartCiel, (int)desaccords, rapportE,
 									   accord ? "D'ACCORD" : "REFUS, le processeur fait la cuisson",
@@ -529,7 +529,7 @@ namespace nkentseu {
 						pool.ParallelFor((nk_size)lot, ecrire, (nk_size)4);
 						pool.Join();
 					} else
-						NkPrintfSortie("[sondes] la carte refuse le lot entier des sondes %d a %d : %s fait la suite\n", (int)debut,
+						NkPrintfOutput("[sondes] la carte refuse le lot entier des sondes %d a %d : %s fait la suite\n", (int)debut,
 									   (int)(debut + m - 1), r.rayonsLot ? "la carte (rayons seuls)" : "le processeur");
 					msLot += (NkChrono::Now() - tc).ToMilliseconds();
 					lotsLot += lotFait ? 1 : 0;
@@ -545,7 +545,7 @@ namespace nkentseu {
 										   tDist.Data(), tDos.Data(), &ryc);
 					phaseLot = parCarte ? 2 : 0;
 					if (!parCarte)
-						NkPrintfSortie("[sondes] la carte refuse le lot des sondes %d a %d : le processeur fait la suite\n", (int)debut,
+						NkPrintfOutput("[sondes] la carte refuse le lot des sondes %d a %d : le processeur fait la suite\n", (int)debut,
 									   (int)(debut + m - 1));
 					msCarte += (NkChrono::Now() - tc).ToMilliseconds();
 					lotsCarte += parCarte ? 1 : 0;
@@ -591,7 +591,7 @@ namespace nkentseu {
 				st->sondes = total;
 				st->eteintes = nEteintes;
 			}
-			NkPrintfSortie("[sondes] CUISSON : %dx%dx%d sondes (pas %.2f m, origine %.2f %.2f %.2f), %d rayons/sonde, %d eteinte(s) ; "
+			NkPrintfOutput("[sondes] CUISSON : %dx%dx%d sondes (pas %.2f m, origine %.2f %.2f %.2f), %d rayons/sonde, %d eteinte(s) ; "
 						   "%.0f ms, %.1f Mrayons ; volume %dx%dx%d RGBA16F (%.1f Mo)\n",
 						   (int)g.nx, (int)g.ny, (int)g.nz, (double)g.pas, (double)g.origine[0], (double)g.origine[1],
 						   (double)g.origine[2], (int)n, (int)nEteintes, ms, (double)ry * 1e-6, (int)v.W, (int)v.H, (int)v.D,
@@ -615,15 +615,15 @@ namespace nkentseu {
 					o.Resize(v.texels.Size() * sizeof(uint16));
 					memory::NkMemCopy(o.Data(), v.texels.Data(), o.Size());
 					const bool ok = NkFile::WriteAllBytes(chemin, o);
-					NkPrintfSortie("[sondes] VIDAGE : volume %dx%dx%d (%llu octets) %s : %s\n", (int)v.W, (int)v.H, (int)v.D,
+					NkPrintfOutput("[sondes] VIDAGE : volume %dx%dx%d (%llu octets) %s : %s\n", (int)v.W, (int)v.H, (int)v.D,
 								   (unsigned long long)o.Size(), ok ? "ecrit" : "NON ecrit", chemin);
 				}
 			}
 			if (r.rayonsLot) // (trr9) brique 3 : la part de la carte (les rayons comptes : un par direction, sans les rebonds)
-				NkPrintfSortie("[sondes] PAR LA CARTE : %d lot(s) sur %d, %.0f ms (directions, carte, sans la reduction)%s\n", (int)lotsCarte,
+				NkPrintfOutput("[sondes] PAR LA CARTE : %d lot(s) sur %d, %.0f ms (directions, carte, sans la reduction)%s\n", (int)lotsCarte,
 							   (int)((total + lot - 1) / lot), msCarte, parCarte ? "" : " ; REPLI sur le processeur");
 			if (r.lotCarte) // (trr10) le lot entier : sondes, carte (rayons + reduction), texels ecrits
-				NkPrintfSortie("[sondes] LOT ENTIER PAR LA CARTE : %d lot(s) sur %d, %.0f ms (sondes, carte, texels)%s\n", (int)lotsLot,
+				NkPrintfOutput("[sondes] LOT ENTIER PAR LA CARTE : %d lot(s) sur %d, %.0f ms (sondes, carte, texels)%s\n", (int)lotsLot,
 							   (int)((total + lot - 1) / lot), msLot, parLot ? "" : " ; REPLI");
 			return true;
 		}
@@ -632,7 +632,7 @@ namespace nkentseu {
 		int32 NkSdBanc() {
 			int32 echecs = 0;
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[sondes-banc] %-44s mesure %.5f attendu %.5f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[sondes-banc] %-44s mesure %.5f attendu %.5f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
@@ -800,7 +800,7 @@ namespace nkentseu {
 					verdict(false, "mur : cuisson", 0.0, 1.0);
 			} else
 				verdict(false, "mur : preparation", 0.0, 1.0);
-			NkPrintfSortie("[sondes-banc] %s : %d echec(s)\n", echecs ? "ROUGE" : "VERT", (int)echecs);
+			NkPrintfOutput("[sondes-banc] %s : %d echec(s)\n", echecs ? "ROUGE" : "VERT", (int)echecs);
 			return echecs;
 		}
 

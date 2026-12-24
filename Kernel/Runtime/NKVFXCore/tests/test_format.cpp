@@ -341,7 +341,7 @@ TEST_CASE(NKVFXCoreFormat, F1_AllerRetourAuBit) {
 	ASSERT_TRUE_MSG(vfx::NkVfxLireTexte(gT1, n, relu, &err), "le texte ecrit se relit");
 	const char *d = Difference(s, relu);
 	if (d != nullptr) {
-		NkPrintfSortie("[F1] premier champ different : %s\n", d);
+		NkPrintfOutput("[F1] premier champ different : %s\n", d);
 	}
 	ASSERT_TRUE_MSG(d == nullptr, "chaque champ revient au bit pres");
 	// NÉGATIF 1 : le comparateur voit un seul ulp.
@@ -377,7 +377,7 @@ TEST_CASE(NKVFXCoreFormat, F2_AllerRetourALOctet) {
 	vfx::NkVfxErreurFormat err;
 	const bool ok = vfx::NkVfxLireTexte(libre, Longueur(libre), lu, &err);
 	if (!ok) {
-		NkPrintfSortie("[F2] refus ligne %u : %s\n", err.ligne, err.raison != nullptr ? err.raison : "?");
+		NkPrintfOutput("[F2] refus ligne %u : %s\n", err.ligne, err.raison != nullptr ? err.raison : "?");
 	}
 	ASSERT_TRUE_MSG(ok, "le texte non canonique se lit");
 	vfx::NkVfxSysteme attendu;
@@ -420,7 +420,7 @@ TEST_CASE(NKVFXCoreFormat, F3_FlottantsAuHasard) {
 			++replisUtiles;
 		}
 	}
-	NkPrintfSortie("[F3] %u tires, %u ecarts au bit, %u replis sur les bits dans [1e-6, 1e6]\n", tires, ecarts,
+	NkPrintfOutput("[F3] %u tires, %u ecarts au bit, %u replis sur les bits dans [1e-6, 1e6]\n", tires, ecarts,
 				   replisUtiles);
 	ASSERT_TRUE_MSG(ecarts == 0u, "aucun flottant ne change au bit");
 	ASSERT_TRUE_MSG(replisUtiles == 0u, "le decimal suffit dans [1e-6, 1e6]");
@@ -491,17 +491,17 @@ TEST_CASE(NKVFXCoreFormat, F5_Strict) {
 		if (bon) {
 			++refusJustes;
 		} else {
-			NkPrintfSortie("[F5] cas %u : lu=%d ligne=%u (attendu %u) raison=%s defaut=%d\n", i, lu ? 1 : 0, err.ligne,
+			NkPrintfOutput("[F5] cas %u : lu=%d ligne=%u (attendu %u) raison=%s defaut=%d\n", i, lu ? 1 : 0, err.ligne,
 						   cas[i].ligne, err.raison != nullptr ? err.raison : "-", EstParDefaut(s) ? 1 : 0);
 		}
 		vfx::NkVfxSysteme c;
 		if (vfx::NkVfxLireTexte(cas[i].juste, Longueur(cas[i].juste), c)) {
 			++corrigesLus;
 		} else {
-			NkPrintfSortie("[F5] cas %u corrige refuse\n", i);
+			NkPrintfOutput("[F5] cas %u corrige refuse\n", i);
 		}
 	}
-	NkPrintfSortie("[F5] %u refus a la bonne ligne sur 11, %u corriges lus sur 11\n", refusJustes, corrigesLus);
+	NkPrintfOutput("[F5] %u refus a la bonne ligne sur 11, %u corriges lus sur 11\n", refusJustes, corrigesLus);
 	ASSERT_TRUE_MSG(refusJustes == 11u, "chaque faute est refusee a sa ligne, sortie remise au defaut");
 	ASSERT_TRUE_MSG(corrigesLus == 11u, "NEGATIF : les memes textes corriges passent");
 }
@@ -589,7 +589,7 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionUnEtDeux) {
 	vfx::NkVfxErreurFormat err;
 	const bool lu = vfx::NkVfxLireTexte(v1, n1, s, &err);
 	if (!lu) {
-		NkPrintfSortie("[F7] v1 refuse ligne %u : %s\n", err.ligne, err.raison != nullptr ? err.raison : "-");
+		NkPrintfOutput("[F7] v1 refuse ligne %u : %s\n", err.ligne, err.raison != nullptr ? err.raison : "-");
 	}
 	ASSERT_TRUE_MSG(lu, "le texte v1 se lit");
 	const vfx::NkVfxEmetteur &e = s.emetteurs[0];
@@ -604,7 +604,7 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionUnEtDeux) {
 	const uint32 n = vfx::NkVfxEcrireTexte(s, gT1, TAMPON);
 	const bool memes = MemesOctets(gT1, n, v2, n2);
 	if (!memes) {
-		NkPrintfSortie("[F7] reecrit (%u octets, attendu %u) :\n%s\n", n, n2, gT1);
+		NkPrintfOutput("[F7] reecrit (%u octets, attendu %u) :\n%s\n", n, n2, gT1);
 	}
 	ASSERT_TRUE_MSG(memes, "reecrit : nkvfx 2 puis le meme corps (cles v2 a 0), octet pour octet");
 	ASSERT_TRUE_MSG(!MemesOctets(gT1, n, v1, n1), "NEGATIF : l'en-tete, lui, a change");
@@ -644,17 +644,17 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionUnEtDeux) {
 		if (!l && er.ligne == cas[i].ligne && EstParDefaut(r)) {
 			++refusJustes;
 		} else {
-			NkPrintfSortie("[F7] cas %u : lu=%d ligne=%u (attendu %u) raison=%s\n", i, l ? 1 : 0, er.ligne, cas[i].ligne,
+			NkPrintfOutput("[F7] cas %u : lu=%d ligne=%u (attendu %u) raison=%s\n", i, l ? 1 : 0, er.ligne, cas[i].ligne,
 						   er.raison != nullptr ? er.raison : "-");
 		}
 		vfx::NkVfxSysteme c;
 		if (vfx::NkVfxLireTexte(cas[i].juste, Longueur(cas[i].juste), c)) {
 			++corrigesLus;
 		} else {
-			NkPrintfSortie("[F7] cas %u corrige refuse\n", i);
+			NkPrintfOutput("[F7] cas %u corrige refuse\n", i);
 		}
 	}
-	NkPrintfSortie("[F7] %u refus a la bonne ligne sur 9, %u corriges lus sur 9\n", refusJustes, corrigesLus);
+	NkPrintfOutput("[F7] %u refus a la bonne ligne sur 9, %u corriges lus sur 9\n", refusJustes, corrigesLus);
 	ASSERT_TRUE_MSG(refusJustes == 9u, "v2 dans un texte v1, courbes fautives : refuses a leur ligne");
 	ASSERT_TRUE_MSG(corrigesLus == 9u, "NEGATIF : corriges, ils passent");
 	vfx::NkVfxSysteme invalide = Exemple();

@@ -783,10 +783,10 @@ namespace nkentseu {
 				const bool ok = proche(c.lu, c.attendu, c.tol);
 				if (!ok)
 					++ko;
-				NkPrintfSortie("[ciel-type-banc] %-22s lu %.6f attendu %.6f : %s\n", c.nom, (double)c.lu, (double)c.attendu,
+				NkPrintfOutput("[ciel-type-banc] %-22s lu %.6f attendu %.6f : %s\n", c.nom, (double)c.lu, (double)c.attendu,
 							   ok ? "VERT" : "ROUGE");
 			}
-			NkPrintfSortie("[ciel-type-banc] %d echec(s) sur %d\n", (int)ko, (int)(sizeof(cas) / sizeof(cas[0])));
+			NkPrintfOutput("[ciel-type-banc] %d echec(s) sur %d\n", (int)ko, (int)(sizeof(cas) / sizeof(cas[0])));
 			return ko;
 		}
 
@@ -846,7 +846,7 @@ namespace nkentseu {
 				const bool r = NkScRegexCherche(k[i].m, k[i].t);
 				if (r != k[i].attendu) {
 					++echecs;
-					NkPrintfSortie("[scene] BANC regex ROUGE : '%s' dans '%s' -> %d (attendu %d)\n", k[i].m, k[i].t, (int)r,
+					NkPrintfOutput("[scene] BANC regex ROUGE : '%s' dans '%s' -> %d (attendu %d)\n", k[i].m, k[i].t, (int)r,
 								   (int)k[i].attendu);
 				}
 			}
@@ -855,9 +855,9 @@ namespace nkentseu {
 			if (!j.ok || j.Num(j.Elem(j.Get(r, "a"), 1)) != 25.0 || !Egal(j.Txt(j.Get(j.Get(r, "b"), "c")), "x\\dy") ||
 				j.Num(j.Get(r, "d")) != 1.0 || j.Nb(j.Get(r, "a")) != 3) {
 				++echecs;
-				NkPrintfSortie("[scene] BANC json ROUGE\n");
+				NkPrintfOutput("[scene] BANC json ROUGE\n");
 			}
-			NkPrintfSortie("[scene] BANC regex + json : %d echec(s) sur %d cas\n", (int)echecs,
+			NkPrintfOutput("[scene] BANC regex + json : %d echec(s) sur %d cas\n", (int)echecs,
 						   (int)(sizeof(k) / sizeof(k[0]) + 1));
 			// (03/12/2026, archviz-photos-27) les formules du type de ciel (IES), dans le meme banc (NK_REALISTE=banc_traceur)
 			echecs += NkScCielTypeBanc();
@@ -1034,7 +1034,7 @@ namespace nkentseu {
 				Piece &pc = pieces[ip];
 				const NkString t = NkFile::ReadAllText(pc.fichier);
 				if (t.Empty()) {
-					NkPrintfSortie("[scene] piece illisible : %s\n", pc.fichier);
+					NkPrintfOutput("[scene] piece illisible : %s\n", pc.fichier);
 					continue;
 				}
 				// le .mtl (teintes de repli ; (11/11) et les cartes d'objet : map_Kd, map_d, nk_translucide)
@@ -1445,13 +1445,13 @@ namespace nkentseu {
 								s.cielSol[q] = at.mats[(usize)im].couleur[q];
 							s.cielSolDecrit = true;
 						} else
-							NkPrintfSortie("[archviz] ciel.sol_matiere '%s' inconnue de la bibliotheque : sol par defaut\n", nomSol);
+							NkPrintfOutput("[archviz] ciel.sol_matiere '%s' inconnue de la bibliotheque : sol par defaut\n", nomSol);
 					} else if (jl.Get(ci, "sol") >= 0) {
 						jl.Vec3(jl.Get(ci, "sol"), s.cielSol);
 						s.cielSolDecrit = true;
 					}
 					if (s.cielSolDecrit)
-						NkPrintfSortie("[archviz] ciel de '%s' : sol (albedo de Hosek) %.4f %.4f %.4f%s%s\n", ambiance,
+						NkPrintfOutput("[archviz] ciel de '%s' : sol (albedo de Hosek) %.4f %.4f %.4f%s%s\n", ambiance,
 									   (double)s.cielSol[0], (double)s.cielSol[1], (double)s.cielSol[2], nomSol[0] ? ", matiere " : "",
 									   nomSol);
 				}
@@ -1471,7 +1471,7 @@ namespace nkentseu {
 					if (demiAngle <= 0.0)
 						s.soleilCosDemiAngle = NkScCielTypeCosDemiAngle(s.cielType);
 					s.cielIntensite *= NkScCielTypeEkh(s.cielType, sinH) / NkScCielTypeEkh(kNkScCielClair, sinH);
-					NkPrintfSortie("[scene] CIEL %s (ambiance %s) : soleil direct x%.4f -> %.3f klux, demi-angle du soleil %.3f deg, "
+					NkPrintfOutput("[scene] CIEL %s (ambiance %s) : soleil direct x%.4f -> %.3f klux, demi-angle du soleil %.3f deg, "
 								   "degrade x%.3f, nuages %.2f\n",
 								   NkScCielTypeNom(s.cielType), ambiance, (double)NkScCielTypeSoleil(s.cielType, sinH),
 								   (double)s.soleilE, (double)(math::NkAcos(s.soleilCosDemiAngle) * 180.f / kPi),
@@ -1525,7 +1525,7 @@ namespace nkentseu {
 					}
 					s.cielW = W;
 					s.cielH = H;
-					NkPrintfSortie("[scene] ciel a nuages : couverture %.2f, densite %.2f, echelle %.2f, table %d x %d\n", (double)cov,
+					NkPrintfOutput("[scene] ciel a nuages : couverture %.2f, densite %.2f, echelle %.2f, table %d x %d\n", (double)cov,
 								   (double)P.cloudDensity, (double)P.cloudScale, (int)W, (int)H);
 				}
 			}
@@ -1535,13 +1535,13 @@ namespace nkentseu {
 			s.piecesParRegle = at.parRegle;
 			s.piecesParMtl = at.parMtl;
 			const int32 nBib = at.nBib;
-			NkPrintfSortie("[scene] %d piece(s), %d triangle(s) ; matieres : %d nommees, %d par nom d'objet, %d par regle, %d par "
+			NkPrintfOutput("[scene] %d piece(s), %d triangle(s) ; matieres : %d nommees, %d par nom d'objet, %d par regle, %d par "
 						   "repli .mtl ; %d source(s) (ambiance %s, %d hors scene) ; json %s/%s\n",
 						   (int)pieces.Size(), (int)triangles, (int)nBib, (int)s.piecesParNom, (int)s.piecesParRegle,
 						   (int)s.piecesParMtl, (int)s.sources.Size(), ambiance, (int)horsScene, at.jsonLu ? "ok" : "ERREUR",
 						   jl.ok ? "ok" : "ERREUR");
 			if (jour && gPiecesSombresN > 0)
-				NkPrintfSortie("[scene] JOUR : %d source(s) allumee(s) dans %d piece(s) sombre(s) (NK_PIECES_SOMBRES_MUTATION=1 : "
+				NkPrintfOutput("[scene] JOUR : %d source(s) allumee(s) dans %d piece(s) sombre(s) (NK_PIECES_SOMBRES_MUTATION=1 : "
 							   "aucune)\n",
 							   (int)s.sourcesPiecesSombres, (int)gPiecesSombresN);
 			return triangles > 0;

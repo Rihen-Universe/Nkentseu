@@ -553,7 +553,7 @@ namespace nkentseu {
 				if (NkZrLireLigne(ligne, z, &err))
 					zones.PushBack(z);
 				else
-					NkPrintfSortie("[zones-reglage] ligne %d ECARTEE : %s\n", (int)numero, err ? err : "?");
+					NkPrintfOutput("[zones-reglage] ligne %d ECARTEE : %s\n", (int)numero, err ? err : "?");
 			}
 			return (int32)zones.Size();
 		}
@@ -731,12 +731,12 @@ namespace nkentseu {
 		int32 NkZrBanc(const char *dossier) {
 			int32 echecs = 0;
 			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfSortie("[zones-banc] %-62s mesure %10.4f attendu %10.4f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[zones-banc] %-62s mesure %10.4f attendu %10.4f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
 			const char *mu = env::GetEnvVar("NK_ADAPTATIF_MUTATION");
-			NkPrintfSortie("[zones-banc] LE GRAIN PAR PAQUETS ET LES ZONES DE REGLAGE (processeur)%s%s\n", mu ? " -- MUTATION " : "",
+			NkPrintfOutput("[zones-banc] LE GRAIN PAR PAQUETS ET LES ZONES DE REGLAGE (processeur)%s%s\n", mu ? " -- MUTATION " : "",
 						   mu ? mu : "");
 
 			// ── 1. L'ESTIMATEUR, sur des pixels a variance connue ──
@@ -1130,7 +1130,7 @@ namespace nkentseu {
 					const bool ruOk = NkTcRendre(cam, ru, pu, &su);
 					const bool rpOk = NkTcRendre(cam, rp, pp, &sp);
 					const float64 lu = ruOk ? LumMoyenne(pu) : -1.0, lp = rpOk ? LumMoyenne(pp) : -1.0;
-					NkPrintfSortie("[zones-banc] 4c. uniforme : %.1f ech./pixel, %.0f ms ; paquets : %.1f ech./pixel en moyenne, %d pixel(s) au "
+					NkPrintfOutput("[zones-banc] 4c. uniforme : %.1f ech./pixel, %.0f ms ; paquets : %.1f ech./pixel en moyenne, %d pixel(s) au "
 								   "plafond, %.0f ms ; luminance moyenne %.4f contre %.4f\n",
 								   (double)su.sppMoyen, su.msRendu, (double)sp.sppMoyen, (int)sp.pixelsPlafond, sp.msRendu, lp, lu);
 					verdict(rpOk && sp.sppMoyen < 0.5f * 512.f, "4c. paquets : echantillons moyens < la moitie du plafond", (float64)sp.sppMoyen,
@@ -1140,9 +1140,9 @@ namespace nkentseu {
 				}
 			}
 
-			NkPrintfSortie("[zones-banc] BANC DU GRAIN PAR PAQUETS ET DES ZONES DE REGLAGE : %s (%d echec(s))\n",
+			NkPrintfOutput("[zones-banc] BANC DU GRAIN PAR PAQUETS ET DES ZONES DE REGLAGE : %s (%d echec(s))\n",
 						   echecs == 0 ? "VERT" : "ROUGE", (int)echecs);
-			NkFflush(NkFlux::Sortie);
+			NkFflush(NkStdStream::NK_StdStream_Output);
 			return echecs;
 		}
 

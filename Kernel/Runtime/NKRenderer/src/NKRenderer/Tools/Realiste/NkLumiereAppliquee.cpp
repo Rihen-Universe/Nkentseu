@@ -471,12 +471,12 @@ namespace nkentseu {
 		int32 NkRrBancLumiereAppliquee() {
 			int32 echecs = 0;
 			auto verdict = [&](bool ok, const char *quoi) {
-				NkPrintfSortie("[lumiere-appliquee-banc] %-86s : %s\n", quoi, ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[lumiere-appliquee-banc] %-86s : %s\n", quoi, ok ? "VERT" : "ROUGE");
 				if (!ok)
 					++echecs;
 			};
 			const char *mute = env::GetEnvVar("NK_LUMIERE_APPLIQUEE_MUTATION");
-			NkPrintfSortie("[lumiere-appliquee-banc] mutation : %s\n", mute ? mute : "aucune");
+			NkPrintfOutput("[lumiere-appliquee-banc] mutation : %s\n", mute ? mute : "aucune");
 
 			// 1. le mode : les valeurs que pbr.frag et NkSondes.glsli lisent (celles de NKCraft avant le deplacement)
 			{
@@ -624,7 +624,7 @@ namespace nkentseu {
 			}
 			(void)NkFile::Delete(nklp);
 			(void)NkFile::Delete(scene);
-			NkPrintfSortie("[lumiere-appliquee-banc] %d echec(s) : %s\n", (int)echecs, echecs == 0 ? "VERT" : "ROUGE");
+			NkPrintfOutput("[lumiere-appliquee-banc] %d echec(s) : %s\n", (int)echecs, echecs == 0 ? "VERT" : "ROUGE");
 			return echecs;
 		}
 

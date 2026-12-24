@@ -121,7 +121,7 @@ namespace nkentseu {
 	int32 NkRhiBancAccel() {
 		int32 echecs = 0;
 		auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-			NkPrintfSortie("[rtx-banc] %-60s mesure %.6g attendu %.6g : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
+			NkPrintfOutput("[rtx-banc] %-60s mesure %.6g attendu %.6g : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
 			if (!ok)
 				++echecs;
 		};
@@ -138,7 +138,7 @@ namespace nkentseu {
 							  vk.source.Contains("rayQueryInitializeEXT(") && vk.source.Contains("gl_RayFlagsOpaqueEXT");
 			if (!vk.success)
 				for (uint32 k = 0; k < vk.errors.Size() && k < 4; ++k)
-					NkPrintfSortie("[rtx-banc]   NkSL, ligne %u : %s\n", (unsigned)vk.errors[k].line, vk.errors[k].message.CStr());
+					NkPrintfOutput("[rtx-banc]   NkSL, ligne %u : %s\n", (unsigned)vk.errors[k].line, vk.errors[k].message.CStr());
 			verdict(okVk, "NkSL -> GLSL Vulkan : extension, types et fonctions EXT", okVk ? 1.0 : 0.0, 1.0);
 			const NkSLCompileResult sp = slc.Compile(src, NkSLStage::NK_COMPUTE, NkSLTarget::NK_SPIRV);
 			bool capacite = false;
@@ -158,8 +158,8 @@ namespace nkentseu {
 			}
 			if (!sp.success)
 				for (uint32 k = 0; k < sp.errors.Size() && k < 4; ++k)
-					NkPrintfSortie("[rtx-banc]   SPIR-V : %s\n", sp.errors[k].message.CStr());
-			NkPrintfSortie("[rtx-banc] SPIR-V de NkSL : %u octets, magique 0x%08x, version 0x%08x, capacite RayQueryKHR %d\n",
+					NkPrintfOutput("[rtx-banc]   SPIR-V : %s\n", sp.errors[k].message.CStr());
+			NkPrintfOutput("[rtx-banc] SPIR-V de NkSL : %u octets, magique 0x%08x, version 0x%08x, capacite RayQueryKHR %d\n",
 						   (unsigned)sp.bytecode.Size(), (unsigned)magique, (unsigned)version, capacite ? 1 : 0);
 			verdict(sp.success && capacite && version >= 0x00010400u, "NkSL -> SPIR-V : version 1.4 ou plus, capacite RayQueryKHR",
 					(float64)((version >> 8) & 0xFFu) / 10.0 + (float64)((version >> 16) & 0xFFu), 1.4);
@@ -171,7 +171,7 @@ namespace nkentseu {
 			for (int32 t = 0; t < 7; ++t) {
 				const NkSLCompileResult r = slc.Compile(src, NkSLStage::NK_COMPUTE, autres[t]);
 				const bool clair = !r.success && !r.errors.Empty() && r.errors[0].message.Contains("non pris en charge");
-				NkPrintfSortie("[rtx-banc]   %-16s : %s\n", NkSLTargetName(autres[t]),
+				NkPrintfOutput("[rtx-banc]   %-16s : %s\n", NkSLTargetName(autres[t]),
 							   clair ? r.errors[0].message.CStr() : (r.success ? "ACCEPTE (aucun refus)" : "refus SANS le message attendu"));
 				if (clair)
 					++refus;
@@ -334,7 +334,7 @@ namespace nkentseu {
 					dev->UpdateDescriptorSets(w, 3);
 				}
 				const bool pret = sh.IsValid() && pipe.IsValid() && bR.IsValid() && bO.IsValid() && set.IsValid();
-				NkPrintfSortie("[rtx-banc] --- passe %s : pipeline %s\n", nom, pret ? "pret" : "REFUSE");
+				NkPrintfOutput("[rtx-banc] --- passe %s : pipeline %s\n", nom, pret ? "pret" : "REFUSE");
 				verdict(pret, "pipeline de calcul rayQuery et tampons", pret ? 1.0 : 0.0, 1.0);
 				if (pret) {
 					NkICommandBuffer *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_COMPUTE);
@@ -361,7 +361,7 @@ namespace nkentseu {
 						const int32 idg = (int32)(o4[(usize)k * 4u] + (o4[(usize)k * 4u] < 0.f ? -0.5f : 0.5f));
 						if (idg != idAttendu[(usize)k]) {
 							if (faux < 4)
-								NkPrintfSortie("[rtx-banc]   rayon %d : instance %d sur la carte, %d au processeur\n", (int)k, idg,
+								NkPrintfOutput("[rtx-banc]   rayon %d : instance %d sur la carte, %d au processeur\n", (int)k, idg,
 											   (int)idAttendu[(usize)k]);
 							++faux;
 						} else if (idg >= 0) {
@@ -370,7 +370,7 @@ namespace nkentseu {
 								ecartT = e;
 						}
 					}
-					NkPrintfSortie("[rtx-banc] %d rayons : %d compares, %d ignores (a moins de 1e-4 d'une arete), %d touches (7 : %d, 9 : %d, 3 : %d)\n",
+					NkPrintfOutput("[rtx-banc] %d rayons : %d compares, %d ignores (a moins de 1e-4 d'une arete), %d touches (7 : %d, 9 : %d, 3 : %d)\n",
 								   (int)N, (int)compares, (int)ignores, (int)touches, (int)vus[0], (int)vus[1], (int)vus[2]);
 					verdict(faux == 0, "instance touchee : rayons en desaccord avec le processeur", (float64)faux, 0.0);
 					verdict(ecartT < 1e-3, "distance : ecart max avec le processeur (m)", ecartT, 0.0);
@@ -394,7 +394,7 @@ namespace nkentseu {
 			NkGLSLCompileResult spv = NkGLSLToSPIRV(NkShaderStage::NK_COMPUTE, kNuanceurBanc, "main", 105u);
 			verdict(spv.success, "nuanceur GLSL rayQuery compile (SPIR-V 1.5)", spv.success ? (float64)spv.spirv.Size() : 0.0, 1.0);
 			if (!spv.success && spv.errorLog)
-				NkPrintfSortie("[rtx-banc] %s\n", spv.errorLog);
+				NkPrintfOutput("[rtx-banc] %s\n", spv.errorLog);
 			NkVector<uint8> octetsGlsl;
 			if (spv.success) {
 				octetsGlsl.Resize(spv.spirv.Size() * 4u);
@@ -420,7 +420,7 @@ namespace nkentseu {
 			ii.height = 64;
 			NkIDevice *d = NkDeviceFactory::CreateForApi(api, ii);
 			if (!d || !d->IsValid()) {
-				NkPrintfSortie("[rtx-banc] %s : dispositif non cree sans fenetre (verification sautee)\n", nom);
+				NkPrintfOutput("[rtx-banc] %s : dispositif non cree sans fenetre (verification sautee)\n", nom);
 				if (d)
 					NkDeviceFactory::Destroy(d);
 				if (vulkan)

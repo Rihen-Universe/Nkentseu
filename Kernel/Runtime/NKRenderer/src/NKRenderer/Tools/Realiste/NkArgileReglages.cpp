@@ -352,7 +352,7 @@ namespace nkentseu {
 				const bool ok = lu && NkArgileRestaurer(relu, r, actif) && NkArgileEgaux(r, cas[i]) && actif == ((i & 1) != 0);
 				if (!ok)
 					++echecs;
-				NkPrintfSortie("[argile] BANC DOCUMENT cas %d (%s) : %s\n", (int)i,
+				NkPrintfOutput("[argile] BANC DOCUMENT cas %d (%s) : %s\n", (int)i,
 							   NkArgileQuelPrereglage(cas[i]) >= 0 ? NkArgilePrereglageNom(NkArgileQuelPrereglage(cas[i])) : "reglages libres",
 							   ok ? "IDENTIQUE apres JSON" : "DIFFERENT apres JSON");
 			}
@@ -367,11 +367,11 @@ namespace nkentseu {
 								a.exposition == 1 && math::NkFabs(a.ev - 13.5f) < 1e-4f && a.gris;
 				if (!ok)
 					++echecs;
-				NkPrintfSortie("[argile] BANC LIGNES DE LISTE : %s\n", ok ? "VERT" : "ROUGE");
+				NkPrintfOutput("[argile] BANC LIGNES DE LISTE : %s\n", ok ? "VERT" : "ROUGE");
 			}
-			NkPrintfSortie("[argile] BANC DOCUMENT : %d echec(s)%s\n", (int)echecs,
+			NkPrintfOutput("[argile] BANC DOCUMENT : %d echec(s)%s\n", (int)echecs,
 						   Mutation() ? " (NK_ARGILE_MUTATION=1 : la cle n'est pas ecrite -- doit etre ROUGE)" : "");
-			NkFflush(NkFlux::Sortie);
+			NkFflush(NkStdStream::NK_StdStream_Output);
 			return echecs;
 		}
 

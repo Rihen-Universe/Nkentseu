@@ -526,7 +526,7 @@ namespace nkentseu {
 			NkVector<Point> pts;
 			pts.Resize((usize)(T * T));
 			int32 echecs = 0;
-			NkPrintfSortie("[matieres] BANC%s : %d classes, cartes %dx%d\n", mutation ? " (MUTATION : bruit non periodique)" : "",
+			NkPrintfOutput("[matieres] BANC%s : %d classes, cartes %dx%d\n", mutation ? " (MUTATION : bruit non periodique)" : "",
 						   (int)kMatClasses, (int)T, (int)T);
 			for (int32 c = 0; c < kMatClasses; ++c) {
 				const NkMatiereParams &M = NkMatiereDe(c);
@@ -583,13 +583,13 @@ namespace nkentseu {
 				const bool ok = couture && relief && moy;
 				if (!ok)
 					++echecs;
-				NkPrintfSortie("[matieres]   %-10s couture u %.2f v %.2f | lum moy %.3f ecart %.3f | hauteur ecart %.3f : %s%s%s%s\n",
+				NkPrintfOutput("[matieres]   %-10s couture u %.2f v %.2f | lum moy %.3f ecart %.3f | hauteur ecart %.3f : %s%s%s%s\n",
 							   M.nom, rU, rV, m, sd, sdh, ok ? "VERT" : "ROUGE", couture ? "" : " (couture)",
 							   relief ? "" : " (plat)", moy ? "" : " (moyenne)");
 			}
 			sNonPeriodique = false;
-			NkPrintfSortie("[matieres] BANC : %d echec(s)\n", (int)echecs);
-			NkFflush(NkFlux::Sortie);
+			NkPrintfOutput("[matieres] BANC : %d echec(s)\n", (int)echecs);
+			NkFflush(NkStdStream::NK_StdStream_Output);
 			return echecs;
 		}
 

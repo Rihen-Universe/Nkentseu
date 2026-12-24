@@ -216,7 +216,7 @@ TEST_CASE(NKVFXCoreProducteur, P1_DeterminismeAuBit) {
 		d.Pas();
 	}
 	const bool ad = MemesParticules(a, d);
-	NkPrintfSortie("[P1] pas %u/%u/%u ; %u particules (%u sous-nees, %u morts) ; 1x2 %d ; tranches %d ; autre graine "
+	NkPrintfOutput("[P1] pas %u/%u/%u ; %u particules (%u sous-nees, %u morts) ; 1x2 %d ; tranches %d ; autre graine "
 				   "identique %d\n",
 				   a.Bilan().pas, b.Bilan().pas, c.Bilan().pas, a.Nb(), a.Bilan().sousNees, a.Bilan().morts, ab ? 1 : 0,
 				   ac ? 1 : 0, ad ? 1 : 0);
@@ -281,7 +281,7 @@ TEST_CASE(NKVFXCoreProducteur, P2_SousEmetteurALaMort) {
 		sansChance = q.Bilan().sousNees;
 		sansSous = r.Bilan().sousNees;
 	}
-	NkPrintfSortie("[P2] morts au pas %u ; %u eclats (%u sous-nes), %u a la place d'un parent, %u positions x4 ; chance "
+	NkPrintfOutput("[P2] morts au pas %u ; %u eclats (%u sous-nes), %u a la place d'un parent, %u positions x4 ; chance "
 				   "0 : %u ; sans sous-emetteur : %u\n",
 				   pas, eclats, p.Bilan().sousNees, aLaPlace, quatre, sansChance, sansSous);
 	ASSERT_TRUE_MSG(eclats == 40u && p.Bilan().sousNees == 40u, "dix morts, quarante eclats");
@@ -309,7 +309,7 @@ TEST_CASE(NKVFXCoreProducteur, P3_SousEmetteurALaNaissance) {
 			}
 		}
 	}
-	NkPrintfSortie("[P3] chance 1 : %u parents %u fils ; 0,5 : %u parents %u fils (%u de generation 1) ; 0 : %u parents "
+	NkPrintfOutput("[P3] chance 1 : %u parents %u fils ; 0,5 : %u parents %u fils (%u de generation 1) ; 0 : %u parents "
 				   "%u fils\n",
 				   parents[0], fils[0], parents[1], fils[1], generationUn, parents[2], fils[2]);
 	ASSERT_TRUE_MSG(parents[0] > 100u && fils[0] == 2u * parents[0], "chance 1 : deux fils par parent");
@@ -357,7 +357,7 @@ TEST_CASE(NKVFXCoreProducteur, P4_PlafondsComptesTiragesStables) {
 		c.Pas();
 		maxVivantes = c.Nb() > maxVivantes ? c.Nb() : maxVivantes;
 	}
-	NkPrintfSortie("[P4] borne : %u refusees, %u nees ; libre : %u nees ; %u/%u particules egales a leur jumelle ; "
+	NkPrintfOutput("[P4] borne : %u refusees, %u nees ; libre : %u nees ; %u/%u particules egales a leur jumelle ; "
 				   "plafond 25 : max %u vivantes, %u refusees par le systeme, %u par l'emetteur\n",
 				   b.Bilan().refuseesEmetteur, b.Bilan().naissances, a.Bilan().naissances, trouvees, verifiees,
 				   maxVivantes, c.Bilan().refuseesPlafond, c.Bilan().refuseesEmetteur);
@@ -417,7 +417,7 @@ TEST_CASE(NKVFXCoreProducteur, P5_CourbesEtPlanchePortees) {
 	for (uint32 i = 0; i < g.Nb(); ++i) {
 		bougees += (g.Particules()[i].x != 0.f || g.Particules()[i].y != 0.f) ? 1u : 0u;
 	}
-	NkPrintfSortie("[P5] %u/%u particules a l'allure de leurs courbes ; vitesse nulle : %u/%u figees ; sans courbe : "
+	NkPrintfOutput("[P5] %u/%u particules a l'allure de leurs courbes ; vitesse nulle : %u/%u figees ; sans courbe : "
 				   "%u/%u bougent (les nees de ce pas n'ont pas bouge)\n",
 				   justes, vues, figees, f.Nb(), bougees, g.Nb());
 	ASSERT_TRUE_MSG(vues > 30u && justes == vues, "taille, couleur, angle, image : ceux des courbes et de la planche");
@@ -446,7 +446,7 @@ TEST_CASE(NKVFXCoreProducteur, P6_FormatDesSousEmetteurs) {
 		const bool lu = vfx::NkVfxLireTexte(cas[i].texte, Longueur(cas[i].texte), s, &e);
 		justes += lu == cas[i].lu ? 1u : 0u;
 		if (lu != cas[i].lu) {
-			NkPrintfSortie("[P6] cas %u : lu=%d ligne=%u raison=%s\n", i, lu ? 1 : 0, e.ligne,
+			NkPrintfOutput("[P6] cas %u : lu=%d ligne=%u raison=%s\n", i, lu ? 1 : 0, e.ligne,
 						   e.raison != nullptr ? e.raison : "-");
 		}
 		if (lu) {
@@ -465,7 +465,7 @@ TEST_CASE(NKVFXCoreProducteur, P6_FormatDesSousEmetteurs) {
 	Nommer(cycle.emetteurs[2].sousMort.cible, "a");
 	cycle.emetteurs[2].sousMort.present = true;
 	const uint32 nCycle = vfx::NkVfxEcrireTexte(cycle, gTexte, sizeof(gTexte));
-	NkPrintfSortie("[P6] %u cas justes sur 5 ; aller-retour au bit %d ; cycle ecrit : %u octets\n", justes,
+	NkPrintfOutput("[P6] %u cas justes sur 5 ; aller-retour au bit %d ; cycle ecrit : %u octets\n", justes,
 				   auBit ? 1 : 0, nCycle);
 	ASSERT_TRUE_MSG(justes == 5u, "cible inconnue, soi-meme, cycle, v1 : refuses ; la chaine passe");
 	ASSERT_TRUE_MSG(auBit, "la chaine fait l'aller-retour au bit");

@@ -643,7 +643,7 @@ namespace nkentseu {
 		int32 NkRrBancReglagesImage(const char *dossier) {
 			int32 echecs = 0;
 			auto verdict = [&](const char *quoi, bool ok) {
-				NkPrintfSortie("[reglages-image] %s : %s\n", ok ? "VERT " : "ROUGE", quoi);
+				NkPrintfOutput("[reglages-image] %s : %s\n", ok ? "VERT " : "ROUGE", quoi);
 				echecs += ok ? 0 : 1;
 			};
 			char f[512], l[256];
@@ -730,7 +730,7 @@ namespace nkentseu {
 			verdict("le chemin : piece.nkscene donne piece.nkimage",
 					NkString(c1) == NkString("E:/a.b/piece.nkimage") && NkString(c2) == NkString(c1));
 			(void)NkFile::Delete(f);
-			NkPrintfSortie("[reglages-image] %s (%d echec(s))\n", echecs == 0 ? "BANC VERT" : "BANC ROUGE", (int)echecs);
+			NkPrintfOutput("[reglages-image] %s (%d echec(s))\n", echecs == 0 ? "BANC VERT" : "BANC ROUGE", (int)echecs);
 			return echecs;
 		}
 	} // namespace renderer
