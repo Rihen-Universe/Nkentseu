@@ -7,6 +7,8 @@
 #   python3 critere_image.py rouge   <image> <nom>   le cube rouge du projet 3D depuis zéro : au moins 1 % de
 #                                                    pixels rouges (r >= 90, r >= 1,8 g, r >= 1,8 b), au moins
 #                                                    8 couleurs, et moins de 60 % de rouge (pas une image pleine) ;
+#   python3 critere_image.py rouge-plat <image> <nom> le même cube peint par le rendu logiciel (faces unies) :
+#                                                    voir RougePlat ; un aplat rouge uni le manque ;
 #   python3 critere_image.py stereo  <image> <nom>   le projet VR depuis zéro (deux yeux côte à côte) : le cube
 #                                                    orange dans CHAQUE moitié (>= 40 pixels), et l'œil gauche le
 #                                                    voit plus à DROITE que l'œil droit d'au moins 1 pixel (l'écart
@@ -119,6 +121,27 @@ def Rouge(l, h, lignes, nom):
     return 1.0 <= pc < 60.0 and nc >= 8
 
 
+# Le rendu logiciel de NKRHI (NK_GFX_BACKEND=software) peint des faces UNIES, sans lissage des bords ni ombres :
+# le cube rouge y fait 2 ou 3 couleurs, l'image entière 7 (run 51668091451, Ubuntu 22.04 et 24.04 au pixel près),
+# et le seuil de 8 couleurs du critère rouge, fait pour le rendu lissé, ne se tient pas. Ce critère juge le cube
+# autrement : des pixels rougeâtres (r >= 120, r - max(g, b) >= 60) entre 1 % et 60 % de l'image, en au moins DEUX
+# teintes qui couvrent chacune 0,5 % de l'image (deux faces éclairées différemment : le cube a du relief, ce n'est
+# pas un aplat), et au moins 4 couleurs (le cube, le sol, le fond). Un rectangle rouge uni le manque.
+def RougePlat(l, h, lignes, nom):
+    teintes = {}
+    for ligne in lignes:
+        for p in ligne:
+            r, g, b = p
+            if r >= 120 and r - max(g, b) >= 60:
+                teintes[p] = teintes.get(p, 0) + 1
+    n = sum(teintes.values())
+    faces = sum(1 for k in teintes.values() if 100.0 * k / (l * h) >= 0.5)
+    pc, nc = 100.0 * n / (l * h), Couleurs(lignes)
+    print("%s : image %dx%d, %.2f %% de pixels rougeatres en %d teintes dont %d de 0,5 %% au moins, %d couleurs"
+          % (nom, l, h, pc, len(teintes), faces, nc))
+    return 1.0 <= pc < 60.0 and faces >= 2 and nc >= 4
+
+
 def EstOrange(p):
     r, g, b = p
     return abs(r - 242) + abs(g - 153) + abs(b - 51) <= 30
@@ -157,7 +180,7 @@ def Scene(l, h, lignes, nom):
     return pc >= 5.0 and nc >= 8
 
 
-CRITERES = {"rouge": Rouge, "stereo": Stereo, "magenta": Magenta, "scene": Scene}
+CRITERES = {"rouge": Rouge, "rouge-plat": RougePlat, "stereo": Stereo, "magenta": Magenta, "scene": Scene}
 
 
 def main():

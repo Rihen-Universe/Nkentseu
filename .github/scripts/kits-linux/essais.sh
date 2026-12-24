@@ -425,12 +425,24 @@ Sonde3D() { # <dossier du projet 3D>
 	else
 		PILE="$(grep -a -o -E ' in [A-Za-z_][A-Za-z0-9_:~]* \(' "$J/3D-sonde_run.log.pile.txt" 2> /dev/null | sed 's/^ in //; s/ ($//' \
 			| sort | uniq -c | sort -rn | head -6 | awk '{ printf "%s x%s ; ", $2, $1 }')"
-		Noter ROUGE "3D sonde : durée" "code $code en ${D:-?} s ; dernière image dite : ${IMG:-aucune} ; $GL ; cache de Mesa ${C0:-0} -> ${C1:-0} Ko ; pile : ${PILE:-aucune}"
+		# Un diagnostic, qui ne juge rien et ne change pas le rouge : le même programme par softpipe, le rasteriseur
+		# de Mesa SANS compilation par LLVM (run 51668091451, 22.04 : bloqué dans glMemoryBarrier, les fils de
+		# llvmpipe dans leur code compilé, à l'image 3). S'il dépasse l'image 3, le blocage tient à la compilation de
+		# llvmpipe (LLVM 15) ; s'il s'arrête au même endroit, il tient au programme de rendu.
+		local CS IS GS DS
+		(cd "$P" && GALLIUM_DRIVER=softpipe bash "$ICI/lancer.sh" 600 "$J/3D-sonde-softpipe_run.log" "$X" --images 6)
+		CS=$?
+		IS=$(grep -a -o "Execute frame=[0-9]*\|(image [0-9]*)" "$J/3D-sonde-softpipe_run.log" | tail -1)
+		GS=$(grep -a -o "Initialized (GL [^)]*)[^)]*)" "$J/3D-sonde-softpipe_run.log" | head -1)
+		DS=$(grep -a -o "^duree [0-9]*" "$J/3D-sonde-softpipe_run.log" | tail -1 | grep -o "[0-9]*")
+		Noter ROUGE "3D sonde : durée" "code $code en ${D:-?} s ; dernière image dite : ${IMG:-aucune} ; $GL ; cache de Mesa ${C0:-0} -> ${C1:-0} Ko ; pile : ${PILE:-aucune} ; diagnostic softpipe (6 images, sans LLVM) : code $CS en ${DS:-?} s, dernière image dite : ${IS:-aucune}, ${GS:-GL non dit}"
 	fi
 }
 
 # LE RENDU LOGICIEL DE NKRHI, que le LISEZMOI conseille sans carte graphique (NK_GFX_BACKEND=software) : le projet 3D
-# en Debug (son journal dit l'API retenue), le cube rouge doit se voir et l'API doit être « Software ».
+# en Debug (son journal dit l'API retenue), le cube rouge doit se voir et l'API doit être « Software ». Ce rendu
+# peint des faces unies (7 couleurs dans l'image, run 51668091451) : il est jugé par le critère rouge-plat, pas par
+# le critère rouge du rendu lissé, qui reste celui d'OpenGL ; sa contre-épreuve est le projet sans CUBE_ROUGE.
 EssaiLogiciel() { # <nom> <dossier du projet 3D>
 	local NOM="$1" P="$2" X PNG code VERDICT API
 	X="$(Executable "$P" Debug MonProjet)"
@@ -440,10 +452,28 @@ EssaiLogiciel() { # <nom> <dossier du projet 3D>
 	(cd "$P" && NK_GFX_BACKEND=software bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}_run_Debug.log" "$X" --images 120 --capture "$PNG")
 	code=$?
 	API="$(grep -a -h -o "API graphique : [A-Za-z0-9 ]*" "$J/${NOM}_run_Debug.log" | head -1)"
-	if [ -s "$PNG" ] && VERDICT="$(Juger rouge "$PNG" "$NOM Debug")" && [ "$API" = "API graphique : Software" ]; then
+	if [ -s "$PNG" ] && VERDICT="$(Juger rouge-plat "$PNG" "$NOM Debug")" && [ "$API" = "API graphique : Software" ]; then
 		Noter VERT "$NOM" "NK_GFX_BACKEND=software : code $code ; $VERDICT ; $API ; $(grep -a -o "^duree [0-9]* s" "$J/${NOM}_run_Debug.log" | tail -1)"
 	else
 		Noter ROUGE "$NOM" "NK_GFX_BACKEND=software : code $code ; ${VERDICT:-aucune capture} ; ${API:-API non dite} ; $(grep -a -o "^duree [0-9]* s" "$J/${NOM}_run_Debug.log" | tail -1)"
+	fi
+	# La contre-épreuve du rendu logiciel : le projet sans la ligne CUBE_ROUGE (construit en Release par EssaiDessin),
+	# lancé en rendu logiciel : le critère rouge-plat doit MANQUER.
+	X="$(Executable "$P-contre-epreuve" Release MonProjet)"
+	if [ -z "$X" ]; then Noter ROUGE "$NOM : contre-épreuve" "exécutable de la contre-épreuve introuvable"; return; fi
+	PNG="$CAPTURES/${NOM}-$MACHINE-contre-epreuve.png"
+	rm -f "$PNG"
+	(cd "$P-contre-epreuve" && NK_GFX_BACKEND=software bash "$ICI/lancer.sh" "$DELAI_FENETRE" "$J/${NOM}-contre-epreuve_run.log" "$X" --images 120 --capture "$PNG")
+	code=$?
+	if [ ! -s "$PNG" ]; then
+		Noter ROUGE "$NOM : contre-épreuve" "aucune capture (code $code) : la contre-épreuve ne juge rien"
+		return
+	fi
+	VERDICT="$(Juger rouge-plat "$PNG" "$NOM contre-epreuve")"
+	if [ $? -eq 1 ]; then
+		Noter VERT "$NOM : contre-épreuve" "sans la ligne CUBE_ROUGE, le critère rouge-plat MANQUE comme attendu ; $VERDICT"
+	else
+		Noter ROUGE "$NOM : contre-épreuve" "sans la ligne CUBE_ROUGE, le critère rouge-plat ne manque pas : il ne prouve rien ; $VERDICT"
 	fi
 }
 

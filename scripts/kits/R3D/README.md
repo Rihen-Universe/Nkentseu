@@ -194,14 +194,20 @@ projects in `~/.jenga/kits/`. The `MonProjet.jenga` of section 2 does not change
 host-gcc`. The kit libraries come from clang, with the system libstdc++: gcc links them.
 
 **Graphics API**: OpenGL (your card's driver, or Mesa), then software rendering; Vulkan is not in this kit.
-`export NK_GFX_BACKEND=software` before `jenga run` tries software rendering. The window is an X11 window: on a
-Wayland desktop it opens through XWayland, with nothing to set.
+`export NK_GFX_BACKEND=software` before `jenga run` tries software rendering. It is simplified: flat faces, no
+edge smoothing, no shadows. The window is an X11 window: on a Wayland desktop it opens through XWayland, with
+nothing to set.
+
+**Without a graphics card on Ubuntu 22.04** (Mesa 23.2 software OpenGL, "llvmpipe"), the 3D project hangs at its
+third frame: set `export NK_GFX_BACKEND=software`. On Ubuntu 24.04, Mesa's software OpenGL draws it. With a real
+graphics card and its driver, this does not apply to you.
 
 **VR** (example `MonProjetVR`): the NKXR simulator, a virtual head, no headset. `NK_XR_BACKEND=openxr` (a real
 headset) is refused on Linux with the message "Backend OpenXR non porté sur cette plateforme": the program says so
 and stops cleanly (code 2).
 
 Tested on GitHub's Ubuntu 22.04 and 24.04 machines, with this kit alone, the packages above and the published
-Jenga, in a folder with spaces and accents: a 3D project written from scratch (built by clang and by gcc, run, its
-image checked), a VR project written from scratch (the simulator, both eyes checked), both examples, and R3D loaded
+Jenga, in a folder with spaces and accents: a 3D project written from scratch (built by clang and by gcc, run with
+OpenGL and with software rendering, its image checked; on 22.04, with software rendering only, see above), a VR
+project written from scratch (the simulator, both eyes checked), both examples, and R3D loaded
 with the NKXR kit of the same release.
