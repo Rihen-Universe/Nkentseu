@@ -1,0 +1,9 @@
+nkchar 1
+source B
+definitions Applications/NKCharacterStudio/donnees/studio.nkparams
+base D:\Rihen\References\personnages\makehuman_cc0\data
+style realiste
+valeur genre 1
+valeur africaine 1
+valeur asiatique 0
+valeur caucasienne 0

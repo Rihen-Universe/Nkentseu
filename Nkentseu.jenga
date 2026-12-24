@@ -572,6 +572,9 @@ with workspace("Nkentseu", location="."):
         pass
     with includeprive("Applications/NKCharacterStudio/NKCharacterStudio.jenga"):
         pass
+    # (24/12/2026, nkavatar-createur-1) la fenetre du studio : une cible a part, l'outil en ligne de commande ne change pas
+    with includeprive("Applications/NKCharacterStudio/NKCharacterStudioFenetre.jenga"):
+        pass
 
     # NKNavigation (NavMesh + pathfinding A*, sur NKCollision -- raycast reel
     # de sondage walkable). Voir Engine/Noge/ROADMAP.md, pilier Navigation IA.
