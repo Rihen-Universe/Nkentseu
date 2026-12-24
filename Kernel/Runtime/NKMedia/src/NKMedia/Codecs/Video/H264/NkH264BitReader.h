@@ -9,6 +9,7 @@
  * @note Il lit un RBSP déjà débarrassé de ses octets d'émulation (00 00 03). Il fournit la lecture de n bits,
  *       l'Exp-Golomb ue(v) et se(v), et la lecture sans consommer (Peek) qu'exige le décodage des VLC de CAVLC.
  *       Tout est dans l'en-tête.
+ * @note Exemple compilé : Docs/exemples/Runtime/NKMedia/exp_golomb.cpp
  */
 
 #pragma once

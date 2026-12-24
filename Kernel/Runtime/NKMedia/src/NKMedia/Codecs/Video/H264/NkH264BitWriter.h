@@ -10,6 +10,7 @@
  * @note Base de l'encodeur H.264 écrit sans ffmpeg. Les unités NAL commencent par 00 00 00 01 ; un 0x03 est
  *       inséré après deux 0x00 suivis d'un octet <= 0x03. Algorithmes réécrits à la sauce Nkentseu (référence
  *       lue : minih264 de lieff, norme H.264).
+ * @note Exemple compilé : Docs/exemples/Runtime/NKMedia/exp_golomb.cpp
  */
 
 #pragma once
