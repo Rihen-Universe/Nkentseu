@@ -38,31 +38,31 @@ namespace nkentseu {
 		 * sait monter.
 		 */
 		enum class NkGuiRole : uint8 {
-			Inconnu = 0,
-			Window,
-			Panel,
-			VBox,
-			HBox,
-			Group,
-			Text,
-			Button,
-			RepeatButton,
-			Checkbox,
-			Slider,
-			TextField,
-			Dropdown,
-			Progress,
-			Separator,
-			Spacer,
-			Image,
-			Chart,
-			TabBar,
-			Expander,
-			Splitter,
-			ListBox,
-			Item,
-			TreeItem,
-			DockSpace,
+			NK_GuiRole_Unknown = 0,
+			NK_GuiRole_Window,
+			NK_GuiRole_Panel,
+			NK_GuiRole_V_Box,
+			NK_GuiRole_H_Box,
+			NK_GuiRole_Group,
+			NK_GuiRole_Text,
+			NK_GuiRole_Button,
+			NK_GuiRole_Repeat_Button,
+			NK_GuiRole_Checkbox,
+			NK_GuiRole_Slider,
+			NK_GuiRole_Text_Field,
+			NK_GuiRole_Dropdown,
+			NK_GuiRole_Progress,
+			NK_GuiRole_Separator,
+			NK_GuiRole_Spacer,
+			NK_GuiRole_Image,
+			NK_GuiRole_Chart,
+			NK_GuiRole_Tab_Bar,
+			NK_GuiRole_Expander,
+			NK_GuiRole_Splitter,
+			NK_GuiRole_List_Box,
+			NK_GuiRole_Item,
+			NK_GuiRole_Tree_Item,
+			NK_GuiRole_Dock_Space,
 			// 🔴 `Callback` ETAIT ICI, ET C'ETAIT UN HOMONYME. Le mot appartient deja DEUX
 			//    FOIS au format : `callback` est l'une des huit sections, et
 			//    `Callback "alerte"(...)` est un APPEL DE COMPORTEMENT -- la grammaire
@@ -73,7 +73,7 @@ namespace nkentseu {
 			//    document invalide pouvait atteindre. On ne le legalise pas, on le retire.
 			/// LA ZONE QUE L'APPLICATION REMPLIT -- viseur 3D, toile, editeur de texte.
 			/// Le document dit OU et QUOI ; l'hote garde QUAND et COMMENT.
-			Host,
+			NK_GuiRole_Host,
 			/// LA TOILE (27/09). Une zone hote QUI PORTE SON CADRAGE : le format tient
 			/// le deplacement, l'echelle et la grille ; l'application dessine son
 			/// contenu en coordonnees MONDE et repond aux evenements par la table
@@ -85,11 +85,11 @@ namespace nkentseu {
 			///    le changent. C'est cet etat qui justifie un role a part -- sans lui,
 			///    chaque application reecrirait son zoom au curseur, et trois sur quatre
 			///    zoomeraient au centre.
-			Canvas,
+			NK_GuiRole_Canvas,
 			/// LA ZONE DEFILANTE. Elle etait au vocabulaire du VALIDATEUR
 			/// (`NkGuiValidate.h`, `axis` et `always`) et absente d'ici : un document
 			/// que le format accepte perdait tout son contenu au montage.
-			Scroll,
+			NK_GuiRole_Scroll,
 			// =================================================================
 			//  LES MENUS (2026-09-26) -- LE FORMAT LES PORTAIT, LE MONTEUR NON
 			// =================================================================
@@ -105,9 +105,9 @@ namespace nkentseu {
 			//     dans ce chantier. `MenuItem` du format porte `label`/`shortcut`/
 			//     `checked` ; `MenuItem` de NKGui prend `label, shortcut, enabled,
 			//     checked` : les deux vocabulaires coincident sans qu'on invente un mot.
-			MenuBar,
-			Menu,
-			MenuItem,
+			NK_GuiRole_Menu_Bar,
+			NK_GuiRole_Menu,
+			NK_GuiRole_Menu_Item,
 			// =================================================================
 			//  DEUX CONTENEURS DE PLUS (2026-09-26), ET DEUX SEULEMENT
 			// =================================================================
@@ -135,22 +135,22 @@ namespace nkentseu {
 			//
 			//  Le detail, role par role, est dans
 			//  `echanges/interface-document.reponses.md`.
-			Flow,
-			Grid,
+			NK_GuiRole_Flow,
+			NK_GuiRole_Grid,
 			// ── LES HUIT DU 27/09 ────────────────────────────────────────
 			//  Au schema du format depuis toujours, montes seulement
 			//  maintenant. Le `switch` de `MountBlock` porte, pour chacun, la
 			//  limite qui lui reste et l'attribut qu'il COMPTE au lieu de
 			//  l'inventer. Voir la note de refus ci-dessus : elle avait raison
 			//  sur les faits, la reponse a change.
-			NumberField,
-			Drag,
-			ColorField,
-			Switch,
-			RadioGroup,
-			ImageButton,
-			Stack,
-			Table,
+			NK_GuiRole_Number_Field,
+			NK_GuiRole_Drag,
+			NK_GuiRole_Color_Field,
+			NK_GuiRole_Switch,
+			NK_GuiRole_Radio_Group,
+			NK_GuiRole_Image_Button,
+			NK_GuiRole_Stack,
+			NK_GuiRole_Table,
 			// ── LES HUIT ROLES PROPOSES, ENTRES LE MEME JOUR ─────────────
 			//  Decrits par les deux specifications d'interface (NkAnimaEditor
 			//  doc 09 §1, NKUIDesign doc 21 §1), chacune donnant pour chacun
@@ -158,14 +158,14 @@ namespace nkentseu {
 			//  attendant : leur schema entre au format le meme jour, dans le
 			//  meme lot, parce qu'un role au schema que le monteur ignore fait
 			//  REFUSER le document entier.
-			ToggleButton,
-			Badge,
-			Tile,
-			KeyDiamond,
-			SplitButton,
-			TimecodeField,
-			VectorField,
-			TokenField,
+			NK_GuiRole_Toggle_Button,
+			NK_GuiRole_Badge,
+			NK_GuiRole_Tile,
+			NK_GuiRole_Key_Diamond,
+			NK_GuiRole_Split_Button,
+			NK_GuiRole_Timecode_Field,
+			NK_GuiRole_Vector_Field,
+			NK_GuiRole_Token_Field,
 			// ── `ContextMenu` : LE REFUS EST LEVE (27/09), ET PAR L'OUTIL QU'IL
 			//    RECLAMAIT LUI-MEME ─────────────────────────────────────────────
 			// L'ancienne note disait : « NKGui a bien `BeginPopupMenu`, mais il ne rend
@@ -186,7 +186,7 @@ namespace nkentseu {
 			//    (`openContextMenus`) et ce qui est reste ferme faute de crochet
 			//    (`contextMenusWithoutHost`) : le second est le chiffre qui dit « ce
 			//    document declare un menu que personne n'ouvrira jamais ».
-			ContextMenu,
+			NK_GuiRole_Context_Menu,
 			// ── P7 — `CurveField` : la courbe EDITABLE (27/09) ────────────────
 			// Doc 09 §P7 : « la vitesse le long d'une trajectoire, la part de physique
 			// dans le temps, l'intensite d'un vent — une courbe editable EN PLACE dans
@@ -198,7 +198,7 @@ namespace nkentseu {
 			//    donc `NkGuiMountHooks::BoundCurve` / `ModifiedCurve`, de la meme forme
 			//    que `FillHost` et `AnchoredZone` : le document dit OU, COMMENT HAUT et
 			//    ENTRE QUELLES BORNES, l'application dit QUOI et recoit les changements.
-			CurveField,
+			NK_GuiRole_Curve_Field,
 			// ── QUATRE CONTENEURS DE PLUS (27/09) ─────────────────────────────
 			// Rodolf : « je pense qu'il y a encore plein de conteneurs qu'on peut
 			// ajouter, donc integre-les. »
@@ -213,10 +213,10 @@ namespace nkentseu {
 			// Les quatre ci-dessous ne se composent PAS a la main dans le format : il
 			// n'existe aucune facon d'ecrire « centre ceci », « rentre ceci de 12 px »,
 			// « garde ce rapport » ni « peins ceci par-dessus » avec les roles existants.
-			Center,	 ///< centre ses enfants dans son rectangle
-			Padding, ///< rentre son contenu d'une marge
-			Aspect,	 ///< impose un rapport largeur/hauteur
-			Overlay	 ///< peint ses enfants PAR-DESSUS le reste
+			NK_GuiRole_Center,	 ///< centre ses enfants dans son rectangle
+			NK_GuiRole_Padding, ///< rentre son contenu d'une marge
+			NK_GuiRole_Aspect,	 ///< impose un rapport largeur/hauteur
+			NK_GuiRole_Overlay	 ///< peint ses enfants PAR-DESSUS le reste
 		};
 
 		/**
@@ -271,63 +271,63 @@ namespace nkentseu {
 		/**
 		 * @brief Lit un nom de rôle écrit dans un document.
 		 * @param n Le nom.
-		 * @return Le rôle reconnu, ou NkGuiRole::Inconnu.
+		 * @return Le rôle reconnu, ou NkGuiRole::NK_GuiRole_Unknown.
 		 */
 		inline NkGuiRole NkGuiRoleFromName(NkStringView n) noexcept {
-			if (NkGWordEqual(n, "Window")) return NkGuiRole::Window;
-			if (NkGWordEqual(n, "Panel")) return NkGuiRole::Panel;
-			if (NkGWordEqual(n, "VBox")) return NkGuiRole::VBox;
-			if (NkGWordEqual(n, "HBox")) return NkGuiRole::HBox;
-			if (NkGWordEqual(n, "Group")) return NkGuiRole::Group;
-			if (NkGWordEqual(n, "Text")) return NkGuiRole::Text;
-			if (NkGWordEqual(n, "Button")) return NkGuiRole::Button;
-			if (NkGWordEqual(n, "RepeatButton")) return NkGuiRole::RepeatButton;
-			if (NkGWordEqual(n, "Checkbox")) return NkGuiRole::Checkbox;
-			if (NkGWordEqual(n, "Slider")) return NkGuiRole::Slider;
-			if (NkGWordEqual(n, "TextField")) return NkGuiRole::TextField;
-			if (NkGWordEqual(n, "Dropdown")) return NkGuiRole::Dropdown;
-			if (NkGWordEqual(n, "Progress")) return NkGuiRole::Progress;
-			if (NkGWordEqual(n, "NumberField")) return NkGuiRole::NumberField;
-			if (NkGWordEqual(n, "Drag")) return NkGuiRole::Drag;
-			if (NkGWordEqual(n, "ColorField")) return NkGuiRole::ColorField;
-			if (NkGWordEqual(n, "Switch")) return NkGuiRole::Switch;
-			if (NkGWordEqual(n, "RadioGroup")) return NkGuiRole::RadioGroup;
-			if (NkGWordEqual(n, "ImageButton")) return NkGuiRole::ImageButton;
-			if (NkGWordEqual(n, "Stack")) return NkGuiRole::Stack;
-			if (NkGWordEqual(n, "Table")) return NkGuiRole::Table;
-			if (NkGWordEqual(n, "ToggleButton")) return NkGuiRole::ToggleButton;
-			if (NkGWordEqual(n, "Badge")) return NkGuiRole::Badge;
-			if (NkGWordEqual(n, "Tile")) return NkGuiRole::Tile;
-			if (NkGWordEqual(n, "KeyDiamond")) return NkGuiRole::KeyDiamond;
-			if (NkGWordEqual(n, "SplitButton")) return NkGuiRole::SplitButton;
-			if (NkGWordEqual(n, "TimecodeField")) return NkGuiRole::TimecodeField;
-			if (NkGWordEqual(n, "VectorField")) return NkGuiRole::VectorField;
-			if (NkGWordEqual(n, "TokenField")) return NkGuiRole::TokenField;
-			if (NkGWordEqual(n, "ContextMenu")) return NkGuiRole::ContextMenu;
-			if (NkGWordEqual(n, "CurveField")) return NkGuiRole::CurveField;
-			if (NkGWordEqual(n, "Center")) return NkGuiRole::Center;
-			if (NkGWordEqual(n, "Padding")) return NkGuiRole::Padding;
-			if (NkGWordEqual(n, "Aspect")) return NkGuiRole::Aspect;
-			if (NkGWordEqual(n, "Overlay")) return NkGuiRole::Overlay;
-			if (NkGWordEqual(n, "Separator")) return NkGuiRole::Separator;
-			if (NkGWordEqual(n, "Spacer")) return NkGuiRole::Spacer;
-			if (NkGWordEqual(n, "Image")) return NkGuiRole::Image;
-			if (NkGWordEqual(n, "Chart")) return NkGuiRole::Chart;
-			if (NkGWordEqual(n, "TabBar")) return NkGuiRole::TabBar;
-			if (NkGWordEqual(n, "Expander")) return NkGuiRole::Expander;
-			if (NkGWordEqual(n, "Splitter")) return NkGuiRole::Splitter;
-			if (NkGWordEqual(n, "ListBox")) return NkGuiRole::ListBox;
-			if (NkGWordEqual(n, "Item")) return NkGuiRole::Item;
-			if (NkGWordEqual(n, "TreeItem")) return NkGuiRole::TreeItem;
-			if (NkGWordEqual(n, "DockSpace")) return NkGuiRole::DockSpace;
-			if (NkGWordEqual(n, "Host")) return NkGuiRole::Host;
-			if (NkGWordEqual(n, "Canvas")) return NkGuiRole::Canvas;
-			if (NkGWordEqual(n, "Scroll")) return NkGuiRole::Scroll;
-			if (NkGWordEqual(n, "MenuBar")) return NkGuiRole::MenuBar;
-			if (NkGWordEqual(n, "Menu")) return NkGuiRole::Menu;
-			if (NkGWordEqual(n, "MenuItem")) return NkGuiRole::MenuItem;
-			if (NkGWordEqual(n, "Flow")) return NkGuiRole::Flow;
-			if (NkGWordEqual(n, "Grid")) return NkGuiRole::Grid;
+			if (NkGWordEqual(n, "Window")) return NkGuiRole::NK_GuiRole_Window;
+			if (NkGWordEqual(n, "Panel")) return NkGuiRole::NK_GuiRole_Panel;
+			if (NkGWordEqual(n, "VBox")) return NkGuiRole::NK_GuiRole_V_Box;
+			if (NkGWordEqual(n, "HBox")) return NkGuiRole::NK_GuiRole_H_Box;
+			if (NkGWordEqual(n, "Group")) return NkGuiRole::NK_GuiRole_Group;
+			if (NkGWordEqual(n, "Text")) return NkGuiRole::NK_GuiRole_Text;
+			if (NkGWordEqual(n, "Button")) return NkGuiRole::NK_GuiRole_Button;
+			if (NkGWordEqual(n, "RepeatButton")) return NkGuiRole::NK_GuiRole_Repeat_Button;
+			if (NkGWordEqual(n, "Checkbox")) return NkGuiRole::NK_GuiRole_Checkbox;
+			if (NkGWordEqual(n, "Slider")) return NkGuiRole::NK_GuiRole_Slider;
+			if (NkGWordEqual(n, "TextField")) return NkGuiRole::NK_GuiRole_Text_Field;
+			if (NkGWordEqual(n, "Dropdown")) return NkGuiRole::NK_GuiRole_Dropdown;
+			if (NkGWordEqual(n, "Progress")) return NkGuiRole::NK_GuiRole_Progress;
+			if (NkGWordEqual(n, "NumberField")) return NkGuiRole::NK_GuiRole_Number_Field;
+			if (NkGWordEqual(n, "Drag")) return NkGuiRole::NK_GuiRole_Drag;
+			if (NkGWordEqual(n, "ColorField")) return NkGuiRole::NK_GuiRole_Color_Field;
+			if (NkGWordEqual(n, "Switch")) return NkGuiRole::NK_GuiRole_Switch;
+			if (NkGWordEqual(n, "RadioGroup")) return NkGuiRole::NK_GuiRole_Radio_Group;
+			if (NkGWordEqual(n, "ImageButton")) return NkGuiRole::NK_GuiRole_Image_Button;
+			if (NkGWordEqual(n, "Stack")) return NkGuiRole::NK_GuiRole_Stack;
+			if (NkGWordEqual(n, "Table")) return NkGuiRole::NK_GuiRole_Table;
+			if (NkGWordEqual(n, "ToggleButton")) return NkGuiRole::NK_GuiRole_Toggle_Button;
+			if (NkGWordEqual(n, "Badge")) return NkGuiRole::NK_GuiRole_Badge;
+			if (NkGWordEqual(n, "Tile")) return NkGuiRole::NK_GuiRole_Tile;
+			if (NkGWordEqual(n, "KeyDiamond")) return NkGuiRole::NK_GuiRole_Key_Diamond;
+			if (NkGWordEqual(n, "SplitButton")) return NkGuiRole::NK_GuiRole_Split_Button;
+			if (NkGWordEqual(n, "TimecodeField")) return NkGuiRole::NK_GuiRole_Timecode_Field;
+			if (NkGWordEqual(n, "VectorField")) return NkGuiRole::NK_GuiRole_Vector_Field;
+			if (NkGWordEqual(n, "TokenField")) return NkGuiRole::NK_GuiRole_Token_Field;
+			if (NkGWordEqual(n, "ContextMenu")) return NkGuiRole::NK_GuiRole_Context_Menu;
+			if (NkGWordEqual(n, "CurveField")) return NkGuiRole::NK_GuiRole_Curve_Field;
+			if (NkGWordEqual(n, "Center")) return NkGuiRole::NK_GuiRole_Center;
+			if (NkGWordEqual(n, "Padding")) return NkGuiRole::NK_GuiRole_Padding;
+			if (NkGWordEqual(n, "Aspect")) return NkGuiRole::NK_GuiRole_Aspect;
+			if (NkGWordEqual(n, "Overlay")) return NkGuiRole::NK_GuiRole_Overlay;
+			if (NkGWordEqual(n, "Separator")) return NkGuiRole::NK_GuiRole_Separator;
+			if (NkGWordEqual(n, "Spacer")) return NkGuiRole::NK_GuiRole_Spacer;
+			if (NkGWordEqual(n, "Image")) return NkGuiRole::NK_GuiRole_Image;
+			if (NkGWordEqual(n, "Chart")) return NkGuiRole::NK_GuiRole_Chart;
+			if (NkGWordEqual(n, "TabBar")) return NkGuiRole::NK_GuiRole_Tab_Bar;
+			if (NkGWordEqual(n, "Expander")) return NkGuiRole::NK_GuiRole_Expander;
+			if (NkGWordEqual(n, "Splitter")) return NkGuiRole::NK_GuiRole_Splitter;
+			if (NkGWordEqual(n, "ListBox")) return NkGuiRole::NK_GuiRole_List_Box;
+			if (NkGWordEqual(n, "Item")) return NkGuiRole::NK_GuiRole_Item;
+			if (NkGWordEqual(n, "TreeItem")) return NkGuiRole::NK_GuiRole_Tree_Item;
+			if (NkGWordEqual(n, "DockSpace")) return NkGuiRole::NK_GuiRole_Dock_Space;
+			if (NkGWordEqual(n, "Host")) return NkGuiRole::NK_GuiRole_Host;
+			if (NkGWordEqual(n, "Canvas")) return NkGuiRole::NK_GuiRole_Canvas;
+			if (NkGWordEqual(n, "Scroll")) return NkGuiRole::NK_GuiRole_Scroll;
+			if (NkGWordEqual(n, "MenuBar")) return NkGuiRole::NK_GuiRole_Menu_Bar;
+			if (NkGWordEqual(n, "Menu")) return NkGuiRole::NK_GuiRole_Menu;
+			if (NkGWordEqual(n, "MenuItem")) return NkGuiRole::NK_GuiRole_Menu_Item;
+			if (NkGWordEqual(n, "Flow")) return NkGuiRole::NK_GuiRole_Flow;
+			if (NkGWordEqual(n, "Grid")) return NkGuiRole::NK_GuiRole_Grid;
 			// =================================================================
 			//  `Row` ET `Column` SONT DES SYNONYMES (2026-09-26, tranche par Rodolf)
 			// =================================================================
@@ -363,10 +363,10 @@ namespace nkentseu {
 			//     bricole : il demandera un attribut d'ENFANT que le format ne porte pas
 			//     encore, et le chemin `BeginRow`/`BeginColumn` de NKGui l'attend deja.
 			//     C'est un lot a part, pas un effet de bord de ce renommage.
-			if (NkGWordEqual(n, "Row")) return NkGuiRole::HBox;
-			if (NkGWordEqual(n, "Column")) return NkGuiRole::VBox;
+			if (NkGWordEqual(n, "Row")) return NkGuiRole::NK_GuiRole_H_Box;
+			if (NkGWordEqual(n, "Column")) return NkGuiRole::NK_GuiRole_V_Box;
 			// `ContextMenu` n'est PAS traduit : voir le refus motive dans l'enumeration.
-			return NkGuiRole::Inconnu;
+			return NkGuiRole::NK_GuiRole_Unknown;
 		}
 
 		/**
@@ -863,11 +863,11 @@ namespace nkentseu {
 						if (layouts[i].target == here)
 							return &layouts[i];
 					for (uint32 i = 0; i < n; ++i)
-						if (layouts[i].target == NkGuiTarget::Toutes
+						if (layouts[i].target == NkGuiTarget::NK_GuiTarget_All
 							&& NkGWordEqual(NkStringView(layouts[i].name.CStr()), "defaut"))
 							return &layouts[i];
 					for (uint32 i = 0; i < n; ++i)
-						if (layouts[i].target == NkGuiTarget::Toutes)
+						if (layouts[i].target == NkGuiTarget::NK_GuiTarget_All)
 							return &layouts[i];
 					return &layouts[0];
 				}
@@ -2438,7 +2438,7 @@ namespace nkentseu {
 					}
 
 					const NkGuiRole role = NkGuiRoleFromName(t);
-					if (role == NkGuiRole::Inconnu) {
+					if (role == NkGuiRole::NK_GuiRole_Unknown) {
 						++rap.unknownRoles;
 						// ⚠️ IL NE DOIT PLUS EMPORTER SES ENFANTS. Le `return` sec qui
 						//    vivait ici jetait le SOUS-ARBRE ENTIER, pas seulement le
@@ -2470,13 +2470,13 @@ namespace nkentseu {
 					// des coordonnees ne sont pas ignorees en silence : le VALIDATEUR les
 					// refuse (`E-PLACEMENT`). Le monteur n'a pas a deviner ce que le format
 					// interdit -- il monte ce qui est juste.
-					const bool isContainer = (role == NkGuiRole::Window || role == NkGuiRole::Panel
-										  || role == NkGuiRole::Group || role == NkGuiRole::VBox
-										  || role == NkGuiRole::HBox
+					const bool isContainer = (role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel
+										  || role == NkGuiRole::NK_GuiRole_Group || role == NkGuiRole::NK_GuiRole_V_Box
+										  || role == NkGuiRole::NK_GuiRole_H_Box
 										  // La barre de menus est une BANDE : si le document la
 										  // pose, c'est un rectangle de conteneur qu'il pose, pas
 										  // la place d'un widget dans un flux.
-										  || role == NkGuiRole::MenuBar);
+										  || role == NkGuiRole::NK_GuiRole_Menu_Bar);
 					NkGuiPlacement pl;
 					if (parentAbsolute)
 						pl = NkGuiReadPlacement(w, ctx.layout.region, ctx.ItemHeight(), isContainer);
@@ -2562,7 +2562,7 @@ namespace nkentseu {
 						bool correspond = false;
 						bool atMinusOneRead = false;
 						for (uint32 i = 0; i < nC; ++i) {
-							NkGuiTarget c = NkGuiTarget::Toutes;
+							NkGuiTarget c = NkGuiTarget::NK_GuiTarget_All;
 							if (!NkGuiTargetFromName(targets[i].CStr(), (uint32)targets[i].Size(),
 													 c)) {
 								// ⚠️ UN NOM INCONNU N'ECARTE PAS, IL SE COMPTE. `platform =
@@ -2578,7 +2578,7 @@ namespace nkentseu {
 								continue;
 							}
 							atMinusOneRead = true;
-							if (c == NkGuiTarget::Toutes || c == current)
+							if (c == NkGuiTarget::NK_GuiTarget_All || c == current)
 								correspond = true;
 						}
 						if (atMinusOneRead && !correspond) {
@@ -2666,18 +2666,18 @@ namespace nkentseu {
 					//     restent comptes : mieux vaut un fond absent et compte
 					//     qu'une mise en page fausse.
 					const bool isContainerBackground =
-						(role == NkGuiRole::Window || role == NkGuiRole::Panel
-						 || role == NkGuiRole::Group || role == NkGuiRole::VBox
-						 || role == NkGuiRole::HBox || role == NkGuiRole::Grid
-						 || role == NkGuiRole::Flow || role == NkGuiRole::Scroll
-						 || role == NkGuiRole::Splitter || role == NkGuiRole::DockSpace
-						 || role == NkGuiRole::MenuBar || role == NkGuiRole::Menu
-						 || role == NkGuiRole::Expander || role == NkGuiRole::TabBar);
+						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel
+						 || role == NkGuiRole::NK_GuiRole_Group || role == NkGuiRole::NK_GuiRole_V_Box
+						 || role == NkGuiRole::NK_GuiRole_H_Box || role == NkGuiRole::NK_GuiRole_Grid
+						 || role == NkGuiRole::NK_GuiRole_Flow || role == NkGuiRole::NK_GuiRole_Scroll
+						 || role == NkGuiRole::NK_GuiRole_Splitter || role == NkGuiRole::NK_GuiRole_Dock_Space
+						 || role == NkGuiRole::NK_GuiRole_Menu_Bar || role == NkGuiRole::NK_GuiRole_Menu
+						 || role == NkGuiRole::NK_GuiRole_Expander || role == NkGuiRole::NK_GuiRole_Tab_Bar);
 					// Ces deux-la ont une hauteur que le document decide, pas le theme.
 					const bool heightFree =
-						(role == NkGuiRole::Chart || role == NkGuiRole::Host
-						 || role == NkGuiRole::Image
-						 || (role == NkGuiRole::Text && NkGBoolean(w, "wrap", false)));
+						(role == NkGuiRole::NK_GuiRole_Chart || role == NkGuiRole::NK_GuiRole_Host
+						 || role == NkGuiRole::NK_GuiRole_Image
+						 || (role == NkGuiRole::NK_GuiRole_Text && NkGBoolean(w, "wrap", false)));
 					bool backgroundPaintedHere = false;
 					// P11 : vrai des que le motif a ete pose sur un rectangle connu,
 					// pour que le bloc generique d'apres le `switch` ne le repose pas
@@ -2746,7 +2746,7 @@ namespace nkentseu {
 						return v && v[0] && v[0] != '0';
 					}();
 					if (app.aBackground && pl.pose && !backgroundPaintedHere && !mutationWithoutBackground
-						&& role != NkGuiRole::Window && role != NkGuiRole::Panel) {
+						&& role != NkGuiRole::NK_GuiRole_Window && role != NkGuiRole::NK_GuiRole_Panel) {
 						ctx.DL().AddRectFilled(pl.rect, app.background,
 											   app.radius >= 0.f ? app.radius : ctx.theme.rounding);
 						++rap.paintedAppearances;
@@ -2774,8 +2774,8 @@ namespace nkentseu {
 					//    compteur. Ajouter un role a l'avenir le fera compter par
 					//    defaut, jamais disparaitre.
 					const bool backgroundHeldElsewhere =
-						(role == NkGuiRole::Window || role == NkGuiRole::Panel
-						 || role == NkGuiRole::Button || role == NkGuiRole::RepeatButton);
+						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel
+						 || role == NkGuiRole::NK_GuiRole_Button || role == NkGuiRole::NK_GuiRole_Repeat_Button);
 					if (app.aBackground && !backgroundPaintedHere && !backgroundHeldElsewhere)
 						++rap.unpaintedAppearances;
 
@@ -2830,8 +2830,8 @@ namespace nkentseu {
 
 					switch (role) {
 						// ── CONTENEURS ───────────────────────────────────────
-						case NkGuiRole::Window:
-						case NkGuiRole::Panel: {
+						case NkGuiRole::NK_GuiRole_Window:
+						case NkGuiRole::NK_GuiRole_Panel: {
 							// Le fond, puis le contenu. `BeginPanel` n'est pas ouvert ici : voir
 							// l'en-tete du fichier.
 							NkRect r = pl.pose ? pl.rect : CurrentRegion(ctx, w);
@@ -2943,7 +2943,7 @@ namespace nkentseu {
 								const NkRect bar{r.x, r.y, r.w, ctx.ItemHeight()};
 								const NkGuiId idWin = ctx.GetId(id.CStr());
 								bool hovF = false, heldF = false;
-								ctx.ButtonBehavior(idWin, bar, NkGuiButtonFlags::None, -1.f, -1.f,
+								ctx.ButtonBehavior(idWin, bar, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 												   &hovF, &heldF);
 								if (ctx.activeId == idWin) {
 									// ⚠️ UN CUMUL DE DELTAS, PAS UNE POSITION ABSOLUE. Le
@@ -3050,7 +3050,7 @@ namespace nkentseu {
 						// ⚠️ ET SI `BeginChild` REFUSE, ON MONTE QUAND MEME LE CONTENU, en flux.
 						//    Un `return` sec ici aurait reintroduit, pour ce seul role, le defaut
 						//    que ce lot corrige : perdre le sous-arbre sans le dire.
-						case NkGuiRole::Scroll: {
+						case NkGuiRole::NK_GuiRole_Scroll: {
 							const NkString ax = NkGText(w, "axis", "Vertical");
 							const bool horiz = NkGWordEqual(NkStringView(ax.CStr()), "Horizontal")
 											   || NkGWordEqual(NkStringView(ax.CStr()), "Both");
@@ -3073,7 +3073,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Group: {
+						case NkGuiRole::NK_GuiRole_Group: {
 							// ⚠️ UN `Group` PEUT DECLARER `placement = absolute` -- c'est l'un des
 							//    trois conteneurs NEUTRES (avec `Window` et `Panel`). Une `VBox` ne le
 							//    peut pas : son NOM dit deja son agencement.
@@ -3114,7 +3114,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::VBox: {
+						case NkGuiRole::NK_GuiRole_V_Box: {
 							const float32 gap = NkGA(w, "gap") ? NkGCount(w, "gap", -1.f) : -1.f;
 							// ⚠️ UNE BOITE SE POSE, MAIS NE DECLARE PAS `placement`. Son NOM dit
 							//    deja son agencement, et le validateur refuse `placement` sur elle
@@ -3155,7 +3155,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::HBox: {
+						case NkGuiRole::NK_GuiRole_H_Box: {
 							const float32 gap = NkGA(w, "gap") ? NkGCount(w, "gap", -1.f) : -1.f;
 							// ⚠️ UNE BOITE SE POSE, MAIS NE DECLARE PAS `placement`. Son NOM dit
 							//    deja son agencement, et le validateur refuse `placement` sur elle
@@ -3195,7 +3195,7 @@ namespace nkentseu {
 						}
 
 						// ── FEUILLES ─────────────────────────────────────────
-						case NkGuiRole::Text: {
+						case NkGuiRole::NK_GuiRole_Text: {
 							const NkString s = NkGText(w, "text", "");
 							// ⚠️ UN `Text` N'A PAS DE SURFACE. Son apparence honoree est son ENCRE
 							//    (`text { color }`). Un `fill` ecrit sur lui demande un fond que NKGui
@@ -3211,7 +3211,7 @@ namespace nkentseu {
 								Text(ctx, s.CStr());
 							break;
 						}
-						case NkGuiRole::Button: {
+						case NkGuiRole::NK_GuiRole_Button: {
 							const NkString s = NkGLabel(w, id);
 							// ⚠️ UNE FEUILLE : la surcharge ne peut fuir vers personne, et elle est
 							//    RENDUE juste apres. C'est ce qui la rend sure ici et interdite sur
@@ -3226,7 +3226,7 @@ namespace nkentseu {
 							ctx.theme.button = saved;
 							break;
 						}
-						case NkGuiRole::RepeatButton: {
+						case NkGuiRole::NK_GuiRole_Repeat_Button: {
 							// Le seul role sans forme auto-placee : on lui donne le
 							// rectangle que le layout aurait donne, pas un rectangle
 							// invente.
@@ -3236,7 +3236,7 @@ namespace nkentseu {
 											   NkGCount(w, "repeatRate", -1.f));
 							break;
 						}
-						case NkGuiRole::Checkbox: {
+						case NkGuiRole::NK_GuiRole_Checkbox: {
 							const NkString s = NkGLabel(w, id);
 							if (e) {
 								// 🔴 ELLE NE LISAIT PAS SON `value` (corrige le 27/09).
@@ -3260,7 +3260,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::Slider: {
+						case NkGuiRole::NK_GuiRole_Slider: {
 							if (e) {
 								const float32 vmin = NkGCount(w, "min", 0.f);
 								const float32 vmax = NkGCount(w, "max", 1.f);
@@ -3287,7 +3287,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::TextField: {
+						case NkGuiRole::NK_GuiRole_Text_Field: {
 							if (e) {
 								// ⚠️ LE `placeholder` N'EST PAS UNE VALEUR. La premiere
 								//    version le copiait dans le tampon : l'image
@@ -3342,7 +3342,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::Dropdown: {
+						case NkGuiRole::NK_GuiRole_Dropdown: {
 							const uint32 n = NkGListCount(w, "items");
 							const NkString preview = NkGText(w, "preview", "");
 							if (BeginCombo(ctx, lbl, preview.CStr(), (int32)n))
@@ -3368,7 +3368,7 @@ namespace nkentseu {
 						//     (`unhonoredAttributes`) -- l'idiome que `Grid.sizes`
 						//     emploie deja. *Un document rendu partiellement et
 						//     compte vaut mieux qu'un document refuse en entier.*
-						case NkGuiRole::NumberField: {
+						case NkGuiRole::NK_GuiRole_Number_Field: {
 							// `valueType` decide entier ou flottant ; `step` est le
 							// pas des fleches. Le modele ne stocke qu'un `float32` :
 							// un entier y tient sans perte jusqu'a 2^24.
@@ -3406,7 +3406,7 @@ namespace nkentseu {
 							aValueMounted = true;
 							break;
 						}
-						case NkGuiRole::Drag: {
+						case NkGuiRole::NK_GuiRole_Drag: {
 							if (!e) {
 								aDrawn = false;
 								break;
@@ -3438,7 +3438,7 @@ namespace nkentseu {
 							aValueMounted = true;
 							break;
 						}
-						case NkGuiRole::ColorField: {
+						case NkGuiRole::NK_GuiRole_Color_Field: {
 							// 🔴 LA RAISON DU REFUS DE 09/26 ETAIT JUSTE, ET ELLE A UNE
 							//    SORTIE. « `bind` passe par un modele qui ne stocke
 							//    QU'UN `float32` -- une couleur n'y tient pas. » Vrai.
@@ -3462,8 +3462,8 @@ namespace nkentseu {
 											  (float32)c.b / 255.f, (float32)c.a / 255.f};
 							const bool withAlpha = NkGBoolean(w, "alpha", true);
 							if (ColorEdit4(ctx, lbl, col,
-										   withAlpha ? NkGuiColorFlags::None
-													 : NkGuiColorFlags::NoAlpha)) {
+										   withAlpha ? NkGuiColorFlags::NK_GuiColorFlags_None
+													 : NkGuiColorFlags::NK_GuiColorFlags_No_Alpha)) {
 								// Reecrit la graphie du document : huit chiffres,
 								// majuscules, `#` en tete.
 								static const char *kHex = "0123456789ABCDEF";
@@ -3482,7 +3482,7 @@ namespace nkentseu {
 								++rap.unhonoredAttributes;
 							break;
 						}
-						case NkGuiRole::Switch: {
+						case NkGuiRole::NK_GuiRole_Switch: {
 							// « AUCUNE fonction dans NKGui. Du neuf. » — c'est exact,
 							// et c'est peu : un interrupteur est une piste arrondie,
 							// un bouton qui glisse, et le comportement d'un bouton.
@@ -3506,7 +3506,7 @@ namespace nkentseu {
 							// L'identifiant, pas le libelle : voir `TreeNodeEx`.
 							const NkGuiId idS = ctx.GetId(id.CStr());
 							bool hovS = false, heldS = false;
-							if (ctx.ButtonBehavior(idS, rAll, NkGuiButtonFlags::None, -1.f, -1.f,
+							if (ctx.ButtonBehavior(idS, rAll, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 												   &hovS, &heldS))
 								e->b = !e->b;
 							ctx.DL().AddRectFilled(track,
@@ -3526,7 +3526,7 @@ namespace nkentseu {
 							aValueMounted = true;
 							break;
 						}
-						case NkGuiRole::RadioGroup: {
+						case NkGuiRole::NK_GuiRole_Radio_Group: {
 							// Un groupe de choix EXCLUSIFS. `options` porte les
 							// libelles ; `bind` porte l'INDICE choisi.
 							//
@@ -3570,7 +3570,7 @@ namespace nkentseu {
 								}
 								const NkGuiId idR = ctx.GetId(idOpt.CStr());
 								bool hovR = false, heldR = false;
-								if (ctx.ButtonBehavior(idR, rR, NkGuiButtonFlags::None, -1.f, -1.f,
+								if (ctx.ButtonBehavior(idR, rR, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 													   &hovR, &heldR))
 									e->f = (float32)k;
 								const bool chosen = ((uint32)(e->f + 0.5f) == k);
@@ -3589,7 +3589,7 @@ namespace nkentseu {
 							aValueMounted = true;
 							return;
 						}
-						case NkGuiRole::ImageButton: {
+						case NkGuiRole::NK_GuiRole_Image_Button: {
 							// L'IMAGE EST DESSINEE (27/09) -- voir `NkGuiImages.h`. Le
 							// bouton garde son comportement et son libellé ; l'image se
 							// pose PAR-DESSUS son rectangle.
@@ -3617,7 +3617,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::Stack: {
+						case NkGuiRole::NK_GuiRole_Stack: {
 							// 🔴 LE REFUS DISAIT : « `BeginStack` EXIGE une taille que
 							//    le schema (`anchor` seul) ne porte pas -- il faudrait
 							//    l'inventer. » Ce n'est plus vrai depuis le 26-27/09 :
@@ -3696,7 +3696,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Table: {
+						case NkGuiRole::NK_GuiRole_Table: {
 							// `columns` est une LISTE de noms : son compte donne le
 							// nombre de colonnes, et les noms font l'en-tete.
 							//
@@ -3740,7 +3740,7 @@ namespace nkentseu {
 						// ═════════════════════════════════════════════════════
 						//  LES HUIT ROLES PROPOSES (27/09)
 						// ═════════════════════════════════════════════════════
-						case NkGuiRole::ToggleButton: {
+						case NkGuiRole::NK_GuiRole_Toggle_Button: {
 							// P2. « Un `Checkbox` n'a pas la forme d'un bouton
 							// d'outil ; un `Button` n'a pas d'etat. »
 							//
@@ -3791,7 +3791,7 @@ namespace nkentseu {
 							aValueMounted = true;
 							break;
 						}
-						case NkGuiRole::Badge: {
+						case NkGuiRole::NK_GuiRole_Badge: {
 							// P3. « Non interactif, petite pilule. Un `Text` n'a pas
 							// de fond, et `fill` n'est pas peint sur `Text`. »
 							//
@@ -3821,7 +3821,7 @@ namespace nkentseu {
 								(void)TextAt(ctx, {rB.x + rB.h * 0.3f, rB.y}, txtB.CStr());
 							break;
 						}
-						case NkGuiRole::Tile: {
+						case NkGuiRole::NK_GuiRole_Tile: {
 							// P4. Vignette + libelle + legende, cliquable.
 							//
 							// ⚠️ LA VIGNETTE EST COMPTEE, PAS INVENTEE — meme raison
@@ -3847,7 +3847,7 @@ namespace nkentseu {
 							// L'identifiant, pas le libelle : voir `TreeNodeEx`.
 							const NkGuiId idT = ctx.GetId(id.CStr());
 							bool hovT = false, heldT = false;
-							(void)ctx.ButtonBehavior(idT, rT, NkGuiButtonFlags::None, -1.f, -1.f,
+							(void)ctx.ButtonBehavior(idT, rT, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 													 &hovT, &heldT);
 							ctx.DL().AddRectFilled(rT, hovT ? ctx.theme.buttonHover : ctx.theme.button,
 												   ctx.theme.rounding);
@@ -3871,7 +3871,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::KeyDiamond: {
+						case NkGuiRole::NK_GuiRole_Key_Diamond: {
 							// P6. Trois etats : vide (non anime), plein (cle a
 							// l'image courante), demi (anime, pas de cle ici).
 							//
@@ -3886,7 +3886,7 @@ namespace nkentseu {
 								const NkRect rK = ctx.NextItemRect(hK, hK);
 								const NkGuiId idK = ctx.GetId(id.CStr());
 								bool hovK = false, heldK = false;
-								(void)ctx.ButtonBehavior(idK, rK, NkGuiButtonFlags::None, -1.f,
+								(void)ctx.ButtonBehavior(idK, rK, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f,
 														 -1.f, &hovK, &heldK);
 								const NkVec2 c{rK.x + rK.w * 0.5f, rK.y + rK.h * 0.5f};
 								const float32 r0 = hK * 0.3f;
@@ -3915,7 +3915,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::SplitButton: {
+						case NkGuiRole::NK_GuiRole_Split_Button: {
 							// P18. « Le bouton affiche l'outil courant, la fleche la
 							// famille. » Deux zones cliquables dans un rectangle.
 							//
@@ -3945,12 +3945,12 @@ namespace nkentseu {
 								//    survoler l'une aurait allume l'autre. La fleche prend
 								//    donc un suffixe.
 								(void)ctx.ButtonBehavior(ctx.GetId(id.CStr()), rPrinc,
-														 NkGuiButtonFlags::None, -1.f, -1.f, &hovP,
+														 NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hovP,
 														 &heldP);
 								NkString idArrow(id);
 								idArrow.Append("#fleche");
 								(void)ctx.ButtonBehavior(ctx.GetId(idArrow.CStr()), rArrow,
-														 NkGuiButtonFlags::None, -1.f, -1.f, &hovF,
+														 NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hovF,
 														 &heldF);
 								ctx.DL().AddRectFilled(rPrinc,
 													   hovP ? ctx.theme.buttonHover
@@ -3975,7 +3975,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::TimecodeField: {
+						case NkGuiRole::NK_GuiRole_Timecode_Field: {
 							// P13. Un temps qui se LIT en heures:minutes:secondes:images.
 							//
 							// ⚠️ LE `fps` VIENT DU DOCUMENT ET N'EST PAS DEVINE. Sans
@@ -4008,7 +4008,7 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::VectorField: {
+						case NkGuiRole::NK_GuiRole_Vector_Field: {
 							// P5. « Le champ X/Y/Z a lisere rouge/vert/bleu est LA
 							// signature du panneau Details UE5. La couleur porte
 							// l'axe : c'est de l'information. »
@@ -4063,7 +4063,7 @@ namespace nkentseu {
 								return;
 							}
 						}
-						case NkGuiRole::TokenField: {
+						case NkGuiRole::NK_GuiRole_Token_Field: {
 							// P23. « `ColorField` choisit une VALEUR ; un jeton est
 							// un NOM qui se resout par theme. »
 							//
@@ -4099,16 +4099,16 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkGuiRole::Progress: {
+						case NkGuiRole::NK_GuiRole_Progress: {
 							const float32 v = e ? e->f : NkGCount(w, "value", 0.f);
 							ProgressBar(ctx, v);
 							break;
 						}
-						case NkGuiRole::Separator: {
+						case NkGuiRole::NK_GuiRole_Separator: {
 							Separator(ctx);
 							break;
 						}
-						case NkGuiRole::Spacer: {
+						case NkGuiRole::NK_GuiRole_Spacer: {
 							// `size = 12` est UN nombre : c'est l'axe du conteneur qui
 							// dit lequel des deux cotes il mesure.
 							const float32 s = NkGCount(w, "size", 0.f);
@@ -4137,13 +4137,13 @@ namespace nkentseu {
 							Spacer(ctx, horizontal ? s : 0.f, horizontal ? 0.f : s);
 							break;
 						}
-						case NkGuiRole::Image: {
+						case NkGuiRole::NK_GuiRole_Image: {
 							const float32 iw = NkGCount(w, "width", 64.f);
 							const float32 ih = NkGCount(w, "height", 64.f);
 							Image(ctx, 0u, iw, ih);
 							break;
 						}
-						case NkGuiRole::Chart: {
+						case NkGuiRole::NK_GuiRole_Chart: {
 							float32 vals[64];
 							const uint32 n = NkGNumberList(w, "values", vals, 64u);
 							const uint32 m = n < 64u ? n : 64u;
@@ -4181,7 +4181,7 @@ namespace nkentseu {
 						// ⚠️ LE MONTEUR NE RESOUT AUCUN PANNEAU : il DEMANDE a l'hote. NKGui ne
 						//    sait pas quels panneaux une application fournit, et inventer une
 						//    table ici en ferait une seconde autorite.
-						case NkGuiRole::DockSpace: {
+						case NkGuiRole::NK_GuiRole_Dock_Space: {
 							static const bool kMutedMasc = []() {
 								const char *v = getenv("NK_DOCK_MUTATION"); // =muet : pas de marqueur
 								return v && v[0] == 'm';
@@ -4304,7 +4304,7 @@ namespace nkentseu {
 						//    d'une scene est une DONNEE de l'application, pas une
 						//    disposition. On ne l'invente pas dans le document -- on la
 						//    nomme, et une liste liee que personne ne remplit SE SIGNALE.
-						case NkGuiRole::ListBox: {
+						case NkGuiRole::NK_GuiRole_List_Box: {
 							static const bool kMutedFem = []() {
 								const char *v = getenv("NK_LISTE_MUTATION"); // =muette : pas de marqueur
 								return v && v[0] == 'm';
@@ -4357,11 +4357,11 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Item: {
+						case NkGuiRole::NK_GuiRole_Item: {
 							(void)SelectItem(ctx, NkGText(w, "label", lbl).CStr());
 							break;
 						}
-						case NkGuiRole::TreeItem: {
+						case NkGuiRole::NK_GuiRole_Tree_Item: {
 							// MEME FAUTE, MEME CORRECTIF QUE `Expander` : `expanded` est un
 							// etat INITIAL. Le reposer a chaque image refermait la branche
 							// sous le doigt de qui vient de l'ouvrir.
@@ -4403,7 +4403,7 @@ namespace nkentseu {
 						//    le `.nkgui`**, et c'est ce qui garde le fichier partageable.
 						//    Le ratio plutot que des pixels : `SplitterRatio` le dit
 						//    lui-meme, « un ratio survit au redimensionnement de la fenetre ».
-						case NkGuiRole::Splitter: {
+						case NkGuiRole::NK_GuiRole_Splitter: {
 							// MUTATION DE BANC, NK_SEPARATEUR_MUTATION=fige : le ratio de
 							// l'etat est ignore et le defaut du document repris a chaque
 							// image. Le geste n'a alors plus d'effet -- c'est ce que le
@@ -4460,7 +4460,7 @@ namespace nkentseu {
 						//    `CollapsingHeader` : le widget garde son etat par identifiant, et
 						//    sans cette ligne le document ne commanderait rien -- la propriete
 						//    serait un decor, exactement ce que ce fichier reproche ailleurs.
-						case NkGuiRole::Expander: {
+						case NkGuiRole::NK_GuiRole_Expander: {
 							// MUTATION DE BANC, NK_PLIABLE_MUTATION=toujours : tout est ouvert.
 							// Elle prouve que le critere de l'enfant cache teste quelque chose.
 							static const bool kAlways = []() {
@@ -4523,7 +4523,7 @@ namespace nkentseu {
 						// ⚠️ ET ON N'ECRIT PAS DE WIDGET : `TabBar` existe dans NKGui depuis
 						//    toujours. Le monteur appelle ce qui est la, comme pour les
 						//    quatorze autres roles.
-						case NkGuiRole::TabBar: {
+						case NkGuiRole::NK_GuiRole_Tab_Bar: {
 							// MUTATION DE BANC, NK_ONGLETS_MUTATION=vide : la liste est
 							// ignoree. Elle prouve que le critere de l'image teste quelque
 							// chose ; sans la variable, rien ne change.
@@ -4575,7 +4575,7 @@ namespace nkentseu {
 						//  DEUX CONTENEURS DE PLUS -- ET DEUX SEULEMENT
 						// ═══════════════════════════════════════════════════
 						// ── QUATRE CONTENEURS DE PLUS (27/09) ───────────────
-						case NkGuiRole::Padding: {
+						case NkGuiRole::NK_GuiRole_Padding: {
 							// `padding = 12` ou `padding = (gauche, haut, droite, bas)`.
 							// Le plus simple des quatre, et le plus demande : il n'existe
 							// aucune facon d'ecrire « rentre ceci » avec les roles existants.
@@ -4632,7 +4632,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Aspect: {
+						case NkGuiRole::NK_GuiRole_Aspect: {
 							// `ratio = 1.777` — la largeur du flux decide, la hauteur suit.
 							// C'est ce qu'un apercu de camera, une vignette ou une zone de
 							// rendu demandent, et aucun role existant ne sait le dire.
@@ -4666,7 +4666,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Overlay: {
+						case NkGuiRole::NK_GuiRole_Overlay: {
 							// ⚠️ LA BRIQUE EXISTE DEJA : `PushOverlay`/`PopOverlay`. Ce role
 							//    ne fait que l'ouvrir au format — et c'est precisement ce qui
 							//    manquait, puisque le monteur n'avait aucune facon de dire
@@ -4685,7 +4685,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Center: {
+						case NkGuiRole::NK_GuiRole_Center: {
 							// ⚠️ CENTRER DEMANDE DE CONNAITRE LA TAILLE AVANT DE PLACER, ET
 							//    UNE INTERFACE IMMEDIATE NE LA CONNAIT QU'APRES. C'est la
 							//    vraie difficulte de ce role, et elle ne se contourne pas
@@ -4764,7 +4764,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Flow: {
+						case NkGuiRole::NK_GuiRole_Flow: {
 							// Horizontal AVEC retour a la ligne : c'est la seule difference avec
 							// une `HBox`, et NKGui la porte deja (`BeginFlow`).
 							const float32 gapF = NkGA(w, "gap") ? NkGCount(w, "gap", -1.f) : -1.f;
@@ -4776,7 +4776,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Grid: {
+						case NkGuiRole::NK_GuiRole_Grid: {
 							// `columns` est le seul attribut que NKGui demande. Un document qui ne
 							// le donne pas decrit une grille d'UNE colonne -- ce qui est une
 							// colonne, pas une erreur.
@@ -4804,7 +4804,7 @@ namespace nkentseu {
 						//  Les trois cas qui suivent ne contiennent PAS UNE SEULE
 						//  primitive de dessin, et c'est le point : `BeginMenuBar`,
 						//  `BeginMenu` et `MenuItem` existaient. On relie, on n'ecrit pas.
-						case NkGuiRole::MenuBar: {
+						case NkGuiRole::NK_GuiRole_Menu_Bar: {
 							// La bande prend la largeur de sa region et la hauteur d'un
 							// item, sauf si le document pose sa taille. `BeginMenuBar` se
 							// sert de `rect.h` pour la hauteur des titres : une bande
@@ -4870,7 +4870,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Menu: {
+						case NkGuiRole::NK_GuiRole_Menu: {
 							const NkString lbl = NkGLabel(w, id);
 							++rap.menus;
 							// ⚠️ LE CONTENU D'UN MENU FERME NE SE MONTE PAS, et ce n'est pas
@@ -4889,7 +4889,7 @@ namespace nkentseu {
 							return;
 						}
 						// ── P7 : LA COURBE EDITABLE ──────────────────────────
-						case NkGuiRole::CurveField: {
+						case NkGuiRole::NK_GuiRole_Curve_Field: {
 							const NkString link = NkGText(w, "bind", "");
 							const float32 vmin = NkGCount(w, "min", 0.f);
 							const float32 vmax = NkGCount(w, "max", 1.f);
@@ -4977,7 +4977,7 @@ namespace nkentseu {
 													   i);
 								bool hoverP = false, held = false;
 								(void)ctx.ButtonBehavior(ctx.GetId(key), handle,
-														 NkGuiButtonFlags::None, -1.f, -1.f,
+														 NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 														 &hoverP, &held);
 								if (held && !rangeNull && hUseful > 0.f) {
 									const NkVec2 g = ctx.PositionGesture();
@@ -5026,7 +5026,7 @@ namespace nkentseu {
 							return;
 						}
 						// ── LE MENU CONTEXTUEL (refus leve le 27/09) ────────
-						case NkGuiRole::ContextMenu: {
+						case NkGuiRole::NK_GuiRole_Context_Menu: {
 							// Le crochet decide, et le document dit CE QU'IL Y A DEDANS.
 							// C'est le partage que le refus d'origine demandait : l'hote
 							// sait QUAND et OU, le fichier sait QUOI.
@@ -5057,7 +5057,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::MenuItem: {
+						case NkGuiRole::NK_GuiRole_Menu_Item: {
 							// ⚠️ HORS D'UNE CHAINE DE MENUS, ON REFUSE ET ON COMPTE. NKGui
 							//    ne sait dessiner une entree que dans un popup ouvert
 							//    (`curPopupLevel >= 0`) ; le document, lui, peut en ecrire
@@ -5083,7 +5083,7 @@ namespace nkentseu {
 							++rap.elementsMenu;
 							break;
 						}
-						case NkGuiRole::Canvas: {
+						case NkGuiRole::NK_GuiRole_Canvas: {
 							// ── LE RECTANGLE, comme une zone hote ───────────────
 							const NkGuiRelSize relC = NkGuiReadRelativeSize(w, ctx.layout.region);
 							const NkRect zone = ctx.NextItemRect(relC.aW ? relC.w : -1.f,
@@ -5187,7 +5187,7 @@ namespace nkentseu {
 							++rap.mounted;
 							return;
 						}
-						case NkGuiRole::Host: {
+						case NkGuiRole::NK_GuiRole_Host: {
 							++rap.hosts;
 							// Un `pos`/`size` pose a deja arme `SetNextItemRect` avant le switch :
 							// `NextItemRect` le rend tel quel. Sinon, la zone lit sa TAILLE RELATIVE
@@ -5388,7 +5388,7 @@ namespace nkentseu {
 								const NkGuiIconDraw done =
 									AddIcon(ctx.DL(), *set, set->Find(icon.CStr()), square,
 											ctx.theme.text);
-								if (done != NkGuiIconDraw::Glyph)
+								if (done != NkGuiIconDraw::NK_GuiIconDraw_Glyph)
 									++rap.missingIcons;
 							}
 						}
@@ -5542,15 +5542,15 @@ namespace nkentseu {
 						if (!cd->array[k].IsObject() || !cd->array[k].object)
 							continue;
 						const NkString name(NkGuiArchive::IdOf(*cd->array[k].object));
-						NkGuiSide side = NkGuiSide::Centre;
+						NkGuiSide side = NkGuiSide::NK_GuiSide_Center;
 						float32 frac = 0.f;
 						NkRect r{0.f, 0.f, 0.f, 0.f};
 						if (state.Docking(name.CStr(), side, frac)
-							&& side != NkGuiSide::Centre) {
+							&& side != NkGuiSide::NK_GuiSide_Center) {
 							float32 d = 0.f;
 							switch (side) {
-								case NkGuiSide::Gauche:
-								case NkGuiSide::Droite:
+								case NkGuiSide::NK_GuiSide_Left:
+								case NkGuiSide::NK_GuiSide_Right:
 									d = zone.w * frac;
 									if (d > rest.w)
 										d = rest.w;
@@ -5561,14 +5561,14 @@ namespace nkentseu {
 										d = rest.h;
 									break;
 							}
-							if (side == NkGuiSide::Gauche) {
+							if (side == NkGuiSide::NK_GuiSide_Left) {
 								r = {rest.x, rest.y, d, rest.h};
 								rest.x += d;
 								rest.w -= d;
-							} else if (side == NkGuiSide::Droite) {
+							} else if (side == NkGuiSide::NK_GuiSide_Right) {
 								r = {rest.x + rest.w - d, rest.y, d, rest.h};
 								rest.w -= d;
-							} else if (side == NkGuiSide::Haut) {
+							} else if (side == NkGuiSide::NK_GuiSide_Top) {
 								r = {rest.x, rest.y, rest.w, d};
 								rest.y += d;
 								rest.h -= d;
@@ -5860,17 +5860,17 @@ namespace nkentseu {
 					e.shift = in.shiftDown;
 					e.alt = in.altDown;
 					e.hovered = inside;
-					e.pointer = NkGuiEvtDetail::Device::Souris;
+					e.pointer = NkGuiEvtDetail::Device::NK_Device_Mouse;
 
 					if (inside && !insideBefore) {
-						e.type = NkGuiEvent::PointerEnter;
+						e.type = NkGuiEvent::NK_GuiEvent_Pointer_Enter;
 						(void)tab->Serve(e);
 					} else if (!inside && insideBefore) {
 						// ⚠️ LA SORTIE SE REMET MEME SI LE POINTEUR EST LOIN. C'est le
 						//    seul evenement qu'on envoie a une zone NON survolee : sans
 						//    lui, un widget garderait son etat de survol pour toujours
 						//    des que la souris en sort vite.
-						e.type = NkGuiEvent::PointerLeave;
+						e.type = NkGuiEvent::NK_GuiEvent_Pointer_Leave;
 						(void)tab->Serve(e);
 						++rap.exposedEvents;
 						return;
@@ -5878,7 +5878,7 @@ namespace nkentseu {
 					if (!inside)
 						return;
 					if (in.mouseDelta.x != 0.f || in.mouseDelta.y != 0.f) {
-						e.type = NkGuiEvent::PointerMove;
+						e.type = NkGuiEvent::NK_GuiEvent_Pointer_Move;
 						e.delta = in.mouseDelta;
 						(void)tab->Serve(e);
 						e.delta = NkVec2(0.f, 0.f);
@@ -5886,15 +5886,15 @@ namespace nkentseu {
 					for (int32 b = 0; b < 3; ++b) {
 						e.button = b;
 						if (in.mouseClicked[b]) {
-							e.type = NkGuiEvent::PointerDown;
+							e.type = NkGuiEvent::NK_GuiEvent_Pointer_Down;
 							(void)tab->Serve(e);
 						}
 						if (in.mouseReleased[b]) {
-							e.type = NkGuiEvent::PointerUp;
+							e.type = NkGuiEvent::NK_GuiEvent_Pointer_Up;
 							(void)tab->Serve(e);
 						}
 						if (in.mouseDoubleClicked[b]) {
-							e.type = NkGuiEvent::DoubleClick;
+							e.type = NkGuiEvent::NK_GuiEvent_Double_Click;
 							(void)tab->Serve(e);
 						}
 					}
@@ -5904,7 +5904,7 @@ namespace nkentseu {
 					//    lire telle quelle suffit, et c'est ce qui empeche une toile de
 					//    zoomer « a travers » un menu ouvert.
 					if (in.wheel != 0.f || in.wheelH != 0.f) {
-						e.type = NkGuiEvent::Wheel;
+						e.type = NkGuiEvent::NK_GuiEvent_Wheel;
 						e.delta = NkVec2(in.wheelH, in.wheel);
 						(void)tab->Serve(e);
 					}

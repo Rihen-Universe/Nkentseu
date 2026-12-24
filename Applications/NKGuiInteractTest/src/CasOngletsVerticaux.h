@@ -52,7 +52,7 @@ static void CasOngletsVerticaux() {
 		int32 n = 0;
 		const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
 		for (int32 i = 0; i < n && v.n < 8u; ++i)
-			if (notes[i].nature == NkGuiNature::Onglet)
+			if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab)
 				v.r[v.n++] = notes[i].rect;
 		return v;
 	};

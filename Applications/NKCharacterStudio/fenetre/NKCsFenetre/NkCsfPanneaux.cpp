@@ -95,12 +95,12 @@ namespace nkentseu {
 			const float32 t = math::NkTan(0.5f * kChampVertical);
 			if (mode == 1) {
 				// le visage : 32 cm de haut, centre 13 cm sous le sommet
-				mCible = math::NkVec3f(cx, M.bmax.y - 0.13f, cz);
+				mCible = math::NkVec3f(cx, NK_GuiKey_M.bmax.y - 0.13f, cz);
 				mDist = 0.5f * 0.32f / t;
 				mLacet = 0.25f;
 				mTangage = 0.02f;
 			} else {
-				mCible = math::NkVec3f(cx, M.bmin.y + 0.5f * h, cz);
+				mCible = math::NkVec3f(cx, NK_GuiKey_M.bmin.y + 0.5f * h, cz);
 				mDist = 0.5f * h * 1.12f / t;
 				mLacet = mode == 2 ? 0.5f * kPi : 0.35f;
 				mTangage = 0.05f;
@@ -168,8 +168,8 @@ namespace nkentseu {
 			float32 zmin = 1e30f, zmax = 0.f;
 			for (usize t = 0u; t + 2u < M.tri.Size(); t += 3u) {
 				const uint32 ia = M.tri[t], ib = M.tri[t + 1u], ic = M.tri[t + 2u];
-				const NkVec2 &A = mPts[ia], &B = mPts[ib], &C = mPts[ic];
-				const float32 aire = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+				const NkVec2 &A = mPts[ia], &NK_GuiKey_B = mPts[ib], &NK_GuiKey_C = mPts[ic];
+				const float32 aire = (NK_GuiKey_B.x - NK_GuiKey_A.x) * (NK_GuiKey_C.y - NK_GuiKey_A.y) - (NK_GuiKey_B.y - NK_GuiKey_A.y) * (NK_GuiKey_C.x - NK_GuiKey_A.x);
 				if (aire >= 0.f) // face de dos (l'ecran a son y vers le bas : le sens direct des OBJ donne une aire negative)
 					continue;
 				const float32 z = (mProf[ia] + mProf[ib] + mProf[ic]) * (1.f / 3.f);
@@ -182,7 +182,7 @@ namespace nkentseu {
 			const float32 et = zmax - zmin > 1e-6f ? zmax - zmin : 1e-6f;
 			for (uint32 k = 0u; k < nt; ++k) {
 				const uint32 t = mTmp[k];
-				const float32 z = (mProf[M.tri[t]] + mProf[M.tri[t + 1u]] + mProf[M.tri[t + 2u]]) * (1.f / 3.f);
+				const float32 z = (mProf[NK_GuiKey_M.tri[t]] + mProf[NK_GuiKey_M.tri[t + 1u]] + mProf[NK_GuiKey_M.tri[t + 2u]]) * (1.f / 3.f);
 				// la plus lointaine d'abord : grande profondeur -> petite cle
 				mCles[k] = (uint16)((zmax - z) / et * 65535.f);
 			}
@@ -208,9 +208,9 @@ namespace nkentseu {
 			mIdx.Resize(nt * 3u);
 			for (uint32 k = 0u; k < nt; ++k) {
 				const uint32 t = mTmp[ordre[k]];
-				mIdx[3u * k] = M.tri[t];
-				mIdx[3u * k + 1u] = M.tri[t + 1u];
-				mIdx[3u * k + 2u] = M.tri[t + 2u];
+				mIdx[3u * k] = NK_GuiKey_M.tri[t];
+				mIdx[3u * k + 1u] = NK_GuiKey_M.tri[t + 1u];
+				mIdx[3u * k + 2u] = NK_GuiKey_M.tri[t + 2u];
 			}
 			trianglesPeints = nt;
 		}
@@ -241,7 +241,7 @@ namespace nkentseu {
 			// l'entree : glisser tourne, la molette rapproche, le milieu deplace le point vise
 			bool survol = false, tenu = false;
 			const nkgui::NkGuiId id = ctx.GetId("##csf_vue3d");
-			ctx.ButtonBehavior(id, a, nkgui::NkGuiButtonFlags::None, -1.f, -1.f, &survol, &tenu);
+			ctx.ButtonBehavior(id, a, nkgui::NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &survol, &tenu);
 			if (tenu) {
 				mLacet -= ctx.input.mouseDelta.x * 0.008f;
 				mTangage += ctx.input.mouseDelta.y * 0.008f;

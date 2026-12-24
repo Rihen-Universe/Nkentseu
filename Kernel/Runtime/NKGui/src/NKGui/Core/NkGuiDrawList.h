@@ -37,8 +37,8 @@ namespace nkentseu {
 		 * @brief Nature d'une commande de dessin : triangles unis ou triangles texturés (texte, atlas, image).
 		 */
 		enum class NkGuiDrawCmdType : uint8 {
-			Triangles,		  ///< triangles unis
-			TexturedTriangles ///< triangles texturés (texte/atlas/image)
+			NK_GuiDrawCmdType_Triangles,		  ///< triangles unis
+			NK_GuiDrawCmdType_Textured_Triangles ///< triangles texturés (texte/atlas/image)
 		};
 
 		/**
@@ -49,12 +49,12 @@ namespace nkentseu {
 		 * ne connait pas une valeur peint en alpha.
 		 */
 		enum class NkGuiBlend : uint8 {
-			Alpha = 0,
-			Multiply,
-			Screen,
-			Darken,
-			Lighten,
-			PlusLighter
+			NK_GuiBlend_Alpha = 0,
+			NK_GuiBlend_Multiply,
+			NK_GuiBlend_Screen,
+			NK_GuiBlend_Darken,
+			NK_GuiBlend_Lighten,
+			NK_GuiBlend_Plus_Lighter
 		};
 
 		/**
@@ -62,12 +62,12 @@ namespace nkentseu {
 		 * mélange.
 		 */
 		struct NkGuiDrawCmd {
-				NkGuiDrawCmdType type = NkGuiDrawCmdType::Triangles;
+				NkGuiDrawCmdType type = NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
 				uint32 idxOffset = 0;
 				uint32 idxCount = 0;
 				uint32 texId = 0;
 				NkRect clipRect = {0.f, 0.f, 1.0e9f, 1.0e9f};
-				NkGuiBlend blend = NkGuiBlend::Alpha; ///< 2026-09-04 : additif, defaut alpha
+				NkGuiBlend blend = NkGuiBlend::NK_GuiBlend_Alpha; ///< 2026-09-04 : additif, defaut alpha
 		};
 
 		// Empaquetage couleur (cohérent avec le dépaquetage côté backend).
@@ -132,10 +132,10 @@ namespace nkentseu {
 				// ── 2026-09-04 : le mode de melange en vigueur (additif) ──────────
 				/**
 				 * @brief Le mode de mélange en vigueur.
-				 * @return Le sommet de la pile de mélange, ou NkGuiBlend::Alpha si elle est vide.
+				 * @return Le sommet de la pile de mélange, ou NkGuiBlend::NK_GuiBlend_Alpha si elle est vide.
 				 */
 				NkGuiBlend CurrentBlend() const noexcept {
-					return blendDepth > 0 ? blendStack[blendDepth - 1] : NkGuiBlend::Alpha;
+					return blendDepth > 0 ? blendStack[blendDepth - 1] : NkGuiBlend::NK_GuiBlend_Alpha;
 				}
 				/**
 				 * @brief Empile un mode de mélange pour les primitives suivantes.

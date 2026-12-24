@@ -82,7 +82,7 @@ static void NkcbmMesurerBande(const NkGuiContext &ctx, float32 &bordMax, uint32 
 	if (!notes)
 		return;
 	for (int32 i = 0; i < n; ++i) {
-		if (notes[i].nature != NkGuiNature::Menu || notes[i].level != -1)
+		if (notes[i].nature != NkGuiNature::NK_GuiNature_Menu || notes[i].level != -1)
 			continue;
 		// (17/12/2026, W2) Le puits SANS AUCUN TITRE DEVANT LUI se dit « ☰ » (E2 98 B0) : c'est le menu unique de la
 		// maquette validee. C'est le cas de (m6) (reserve absurde : aucun titre ne tient) ; le puits y existe toujours
@@ -113,7 +113,7 @@ static uint32 NkcbmCompterDansLePuits(const NkGuiContext &ctx) {
 	if (!notes)
 		return 0u;
 	for (int32 i = 0; i < n; ++i)
-		if (notes[i].nature == NkGuiNature::Menu && notes[i].level == 0)
+		if (notes[i].nature == NkGuiNature::NK_GuiNature_Menu && notes[i].level == 0)
 			++n0;
 	return n0;
 }

@@ -193,7 +193,7 @@ NKENTSEU_DEFINE_APP_DATA(([]() {
 // Prouve qu'on peut re-styliser un widget SANS toucher a sa logique (Button() inchange).
 static bool DemoStyle(NkGuiContext &ctx, const NkGuiStyleItem &it, void *) {
 	using namespace nkentseu::nkgui;
-	if (it.kind == NkGuiStyleKind::Button && it.label && it.label[0] == '*') {
+	if (it.kind == NkGuiStyleKind::NK_GuiStyleKind_Button && it.label && it.label[0] == '*') {
 		const NkColor a = it.active	   ? NkColor{255, 200, 90, 255}
 						  : it.hovered ? NkColor{255, 160, 60, 255}
 									   : NkColor{235, 120, 40, 255};
@@ -212,7 +212,7 @@ static bool DemoStyle(NkGuiContext &ctx, const NkGuiStyleItem &it, void *) {
 		return true; // dessine par l'app -> NKGui saute le defaut
 	}
 	// #1 : pastilles de dock 100% CUSTOM (rondes + orange si visée ; bord = ligne orange).
-	if (it.kind == NkGuiStyleKind::DockTarget) {
+	if (it.kind == NkGuiStyleKind::NK_GuiStyleKind_Dock_Target) {
 		if (it.value == 5) {
 			ctx.DL().AddRectFilled(it.rect, NkColor{255, 130, 50, 255}, 0.f);
 			return true;
@@ -369,34 +369,34 @@ int nkmain(const NkEntryState &state) {
 	auto setKey = [&](NkKey k, bool down) {
 		switch (k) {
 			case NkKey::NK_LEFT:
-				ctx.input.SetKey(NkGuiKey::Left, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Left, down);
 				break;
 			case NkKey::NK_RIGHT:
-				ctx.input.SetKey(NkGuiKey::Right, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Right, down);
 				break;
 			case NkKey::NK_UP:
-				ctx.input.SetKey(NkGuiKey::Up, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Up, down);
 				break;
 			case NkKey::NK_DOWN:
-				ctx.input.SetKey(NkGuiKey::Down, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Down, down);
 				break;
 			case NkKey::NK_HOME:
-				ctx.input.SetKey(NkGuiKey::Home, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Home, down);
 				break;
 			case NkKey::NK_END:
-				ctx.input.SetKey(NkGuiKey::End, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_End, down);
 				break;
 			case NkKey::NK_BACK:
-				ctx.input.SetKey(NkGuiKey::Backspace, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Backspace, down);
 				break;
 			case NkKey::NK_DELETE:
-				ctx.input.SetKey(NkGuiKey::Delete, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Delete, down);
 				break;
 			case NkKey::NK_ENTER:
-				ctx.input.SetKey(NkGuiKey::Enter, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Enter, down);
 				break;
 			case NkKey::NK_ESCAPE:
-				ctx.input.SetKey(NkGuiKey::Escape, down);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Escape, down);
 				break;
 			default:
 				break;
@@ -555,9 +555,9 @@ int nkmain(const NkEntryState &state) {
 			Text(ctx, "Options :");
 			// Case TRI-ÉTAT « tout sélectionner » : Mixed quand 1 ou 2/3 cochées.
 			const int32 onCount = (cbVisible ? 1 : 0) + (cbLock ? 1 : 0) + (cbShadow ? 1 : 0);
-			NkGuiCheck all = (onCount == 0) ? NkGuiCheck::Off : (onCount == 3) ? NkGuiCheck::On : NkGuiCheck::Mixed;
+			NkGuiCheck all = (onCount == 0) ? NkGuiCheck::NK_GuiCheck_Off : (onCount == 3) ? NkGuiCheck::NK_GuiCheck_On : NkGuiCheck::NK_GuiCheck_Mixed;
 			if (CheckboxTristate(ctx, "Tout selectionner", all)) {
-				const bool v = (all == NkGuiCheck::On);
+				const bool v = (all == NkGuiCheck::NK_GuiCheck_On);
 				cbVisible = cbLock = cbShadow = v;
 			}
 			Checkbox(ctx, "Visible", cbVisible);
@@ -571,7 +571,7 @@ int nkmain(const NkEntryState &state) {
 			static float32 dragF = 1.5f;
 			DragFloat(ctx, "Drag H (glisser/2-clic)", dragF, 0.05f, 0.f, 100.f);
 			static float32 dragV = 50.f;
-			DragFloat(ctx, "Drag V (vertical)", dragV, 0.2f, 0.f, 100.f, NkGuiDragDir::Vertical);
+			DragFloat(ctx, "Drag V (vertical)", dragV, 0.2f, 0.f, 100.f, NkGuiDragDir::NK_GuiDragDir_Vertical);
 			static int32 stepI = 10;
 			InputInt(ctx, "Stepper (-/+)", stepI, 1, 0, 999);
 
@@ -582,13 +582,13 @@ int nkmain(const NkEntryState &state) {
 			static char pathBuf[96] = "";
 			InputText(ctx, "Chemin", pathBuf, static_cast<int32>(sizeof(pathBuf)));
 			static char pwBuf[32] = "secret";
-			InputTextEx(ctx, "Mot de passe", pwBuf, 32, NkGuiInputFlags::Password);
+			InputTextEx(ctx, "Mot de passe", pwBuf, 32, NkGuiInputFlags::NK_GuiInputFlags_Password);
 			static char numBuf[16] = "";
-			InputTextEx(ctx, "Numerique", numBuf, 16, NkGuiInputFlags::CharsDecimal);
+			InputTextEx(ctx, "Numerique", numBuf, 16, NkGuiInputFlags::NK_GuiInputFlags_Chars_Decimal);
 			static char codeBuf[32] = "AB12";
-			InputTextEx(ctx, "Code MAJ (max 6)", codeBuf, 32, NkGuiInputFlags::Uppercase | NkGuiInputFlags::NoBlank, 6);
+			InputTextEx(ctx, "Code MAJ (max 6)", codeBuf, 32, NkGuiInputFlags::NK_GuiInputFlags_Uppercase | NkGuiInputFlags::NK_GuiInputFlags_No_Blank, 6);
 			static char roBuf[32] = "Lecture seule";
-			InputTextEx(ctx, "Read-only", roBuf, 32, NkGuiInputFlags::ReadOnly);
+			InputTextEx(ctx, "Read-only", roBuf, 32, NkGuiInputFlags::NK_GuiInputFlags_Read_Only);
 
 			Separator(ctx);
 			Text(ctx, "Liste deroulante (combo, popup overlay) :");
@@ -621,7 +621,7 @@ int nkmain(const NkEntryState &state) {
 			static float32 col1[4] = {0.40f, 0.70f, 1.00f, 1.00f};
 			ColorEdit4(ctx, "Barre", col1);
 			static float32 col2[4] = {1.00f, 0.55f, 0.20f, 1.00f};
-			ColorEdit4(ctx, "Roue", col2, NkGuiColorFlags::Wheel);
+			ColorEdit4(ctx, "Roue", col2, NkGuiColorFlags::NK_GuiColorFlags_Wheel);
 
 			Separator(ctx);
 			Text(ctx, "Image reelle (chargee via NKImage) :");
@@ -689,7 +689,7 @@ int nkmain(const NkEntryState &state) {
 			static bool listSel[6] = {};
 			static char listItems[6][64] = {"Pomme", "Banane", "Cerise", "Datte", "Figue", "Goyave"};
 			static const char *listIds[6] = {"f0", "f1", "f2", "f3", "f4", "f5"};
-			ctx.BeginSelectList("fruits", listSel, 6, NkGuiSelectFlags::MultiSelect);
+			ctx.BeginSelectList("fruits", listSel, 6, NkGuiSelectFlags::NK_GuiSelectFlags_Multi_Select);
 			for (int32 i = 0; i < 6; ++i)
 				SelectItemEditable(ctx, listIds[i], listItems[i], 64);
 			ctx.EndSelectList();
@@ -700,8 +700,8 @@ int nkmain(const NkEntryState &state) {
 			Text(ctx, "Arbre a cases (Alt+clic = cascade recursive) :");
 			// Etat initial : wood.png coche, rock.png decoche -> Textures et Assets
 			// s'affichent en MIXTE (tiret) des le demarrage (preuve tri-etat).
-			static NkGuiCheck cs[6] = {NkGuiCheck::Off, NkGuiCheck::Off, NkGuiCheck::On,
-									   NkGuiCheck::Off, NkGuiCheck::Off, NkGuiCheck::Off};
+			static NkGuiCheck cs[6] = {NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_On,
+									   NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off, NkGuiCheck::NK_GuiCheck_Off};
 			static const int32 par[6] = {-1, 0, 1, 1, 0, 4}; // hierarchie
 			static char nAssets[32] = "Assets", nTex[32] = "Textures", nWood[32] = "wood.png", nRock[32] = "rock.png",
 						nSnd[32] = "Sounds", nBeep[32] = "beep.wav";
@@ -744,8 +744,8 @@ int nkmain(const NkEntryState &state) {
 			static const int32 tSizes[6] = {1240, 18650, 920, 4096, 65536, 312};
 			static const char *nameIds[6] = {"n0", "n1", "n2", "n3", "n4", "n5"};
 			if (BeginTable(ctx, "files", 3,
-						   NkGuiTableFlags::Borders | NkGuiTableFlags::RowBg | NkGuiTableFlags::Resizable |
-							   NkGuiTableFlags::ResizableOuter | NkGuiTableFlags::Sortable)) {
+						   NkGuiTableFlags::NK_GuiTableFlags_Borders | NkGuiTableFlags::NK_GuiTableFlags_Row_Bg | NkGuiTableFlags::NK_GuiTableFlags_Resizable |
+							   NkGuiTableFlags::NK_GuiTableFlags_Resizable_Outer | NkGuiTableFlags::NK_GuiTableFlags_Sortable)) {
 				TableSetupColumn(ctx, "Nom", 0.f); // 0 = colonne etirable
 				TableSetupColumn(ctx, "Type", 80.f);
 				TableSetupColumn(ctx, "Taille", 70.f);
@@ -812,7 +812,7 @@ int nkmain(const NkEntryState &state) {
 				dragOff = {ctx.input.mousePos.x - boxPos.x, ctx.input.mousePos.y - boxPos.y};
 			}
 			if (ctx.activeId == boxId) {
-				ctx.interact = NkGuiInteract::MoveWindow;
+				ctx.interact = NkGuiInteract::NK_GuiInteract_Move_Window;
 				boxPos = {ctx.input.mousePos.x - dragOff.x, ctx.input.mousePos.y - dragOff.y};
 				if (ctx.input.mouseReleased[0])
 					ctx.activeId = NKGUI_ID_NONE;
@@ -852,7 +852,7 @@ int nkmain(const NkEntryState &state) {
 
 		// Zone a SCROLL HORIZONTAL (contenu plus large que la vue) — sous le panneau.
 		if (showHScroll) {
-			ctx.hscrollMod = NkGuiKeyMod::Ctrl; // CONFIGURABLE : ici Ctrl+molette (défaut framework = Maj)
+			ctx.hscrollMod = NkGuiKeyMod::NK_GuiKeyMod_Ctrl; // CONFIGURABLE : ici Ctrl+molette (défaut framework = Maj)
 			const NkRect hsR = {40.f, H - 96.f, 440.f, 64.f};
 			TextAt(ctx, {hsR.x, hsR.y - 22.f}, "Scroll horizontal (Ctrl+molette / barre basse) :");
 			if (BeginChild(ctx, "hsBox", hsR, true, /*horizontal=*/true)) {
@@ -1023,16 +1023,16 @@ int nkmain(const NkEntryState &state) {
 		{
 			NkWindow::NkCursorType c = NkWindow::NkCursorType::Arrow;
 			switch (ctx.wantCursor) {
-				case NkGuiCursor::Text:
+				case NkGuiCursor::NK_GuiCursor_Text:
 					c = NkWindow::NkCursorType::TextInput;
 					break;
-				case NkGuiCursor::Hand:
+				case NkGuiCursor::NK_GuiCursor_Hand:
 					c = NkWindow::NkCursorType::Hand;
 					break;
-				case NkGuiCursor::ResizeEW:
+				case NkGuiCursor::NK_GuiCursor_Resize_Ew:
 					c = NkWindow::NkCursorType::ResizeWE;
 					break;
-				case NkGuiCursor::ResizeNS:
+				case NkGuiCursor::NK_GuiCursor_Resize_Ns:
 					c = NkWindow::NkCursorType::ResizeNS;
 					break;
 				default:

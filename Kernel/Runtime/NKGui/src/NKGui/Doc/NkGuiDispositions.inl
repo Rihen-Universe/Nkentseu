@@ -164,15 +164,15 @@ namespace nkentseu {
 				out.panel = name;
 				const NkStringView cv(side.CStr());
 				if (NkGDWordEqual(cv, "center") || NkGDWordEqual(cv, "centre"))
-					out.side = NkGuiSide::Centre;
+					out.side = NkGuiSide::NK_GuiSide_Center;
 				else if (NkGDWordEqual(cv, "left") || NkGDWordEqual(cv, "gauche"))
-					out.side = NkGuiSide::Gauche;
+					out.side = NkGuiSide::NK_GuiSide_Left;
 				else if (NkGDWordEqual(cv, "right") || NkGDWordEqual(cv, "droite"))
-					out.side = NkGuiSide::Droite;
+					out.side = NkGuiSide::NK_GuiSide_Right;
 				else if (NkGDWordEqual(cv, "top") || NkGDWordEqual(cv, "haut"))
-					out.side = NkGuiSide::Haut;
+					out.side = NkGuiSide::NK_GuiSide_Top;
 				else if (NkGDWordEqual(cv, "bottom") || NkGDWordEqual(cv, "bas"))
-					out.side = NkGuiSide::Bas;
+					out.side = NkGuiSide::NK_GuiSide_Bottom;
 				else
 					return false; // côté inconnu : l'appelant le compte et le nomme
 
@@ -190,10 +190,10 @@ namespace nkentseu {
 
 		inline const char *NkGuiSideName(NkGuiSide c) noexcept {
 			switch (c) {
-				case NkGuiSide::Gauche: return "gauche";
-				case NkGuiSide::Droite: return "droite";
-				case NkGuiSide::Haut: return "haut";
-				case NkGuiSide::Bas: return "bas";
+				case NkGuiSide::NK_GuiSide_Left: return "gauche";
+				case NkGuiSide::NK_GuiSide_Right: return "droite";
+				case NkGuiSide::NK_GuiSide_Top: return "haut";
+				case NkGuiSide::NK_GuiSide_Bottom: return "bas";
 				default: return "centre";
 			}
 		}
@@ -244,7 +244,7 @@ namespace nkentseu {
 					const NkArchiveNode *np = sec.FindNode(NkStringView("platform"));
 					if (np) {
 						const NkString lex(np->Lexeme());
-						NkGuiTarget c = NkGuiTarget::Toutes;
+						NkGuiTarget c = NkGuiTarget::NK_GuiTarget_All;
 						if (NkGuiTargetFromName(lex.CStr(), (uint32)lex.Size(), c)) {
 							d.target = c;
 						} else {
@@ -275,7 +275,7 @@ namespace nkentseu {
 						{
 							NkString val;
 							if (detail::NkGDReadPlatform(n.Lexeme(), val)) {
-								NkGuiTarget c = NkGuiTarget::Toutes;
+								NkGuiTarget c = NkGuiTarget::NK_GuiTarget_All;
 								if (NkGuiTargetFromName(val.CStr(), (uint32)val.Size(), c)) {
 									d.target = c;
 								} else {
@@ -318,7 +318,7 @@ namespace nkentseu {
 							rap.rejected.PushBack(r);
 							continue;
 						}
-						if (a.side == NkGuiSide::Centre) {
+						if (a.side == NkGuiSide::NK_GuiSide_Center) {
 							++centers;
 							// Le centre ne se dimensionne pas : il prend ce qui
 							// reste. Une fraction sur lui dirait deux choses.

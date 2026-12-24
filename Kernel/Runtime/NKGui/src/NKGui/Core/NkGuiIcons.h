@@ -72,17 +72,17 @@ namespace nkentseu {
 		 * muet a la place d'une icone est exactement le defaut qu'on corrige.
 		 */
 		enum class NkGuiIconDraw : uint8 {
-			None = 0, ///< rien dessine (poignee invalide, etrangere, ou rect nul)
-			Glyph,	  ///< le glyphe demande
-			Fallback  ///< le glyphe de SECOURS — la demande n'a pas abouti, et on le dit
+			NK_GuiIconDraw_None = 0, ///< rien dessine (poignee invalide, etrangere, ou rect nul)
+			NK_GuiIconDraw_Glyph,	  ///< le glyphe demande
+			NK_GuiIconDraw_Fallback  ///< le glyphe de SECOURS — la demande n'a pas abouti, et on le dit
 		};
 
 		/**
 		 * @brief Source d'un glyphe d'icône : découpe d'un atlas (`Bitmap`) ou contours vectoriels (`Path`).
 		 */
 		enum class NkGuiIconKind : uint8 {
-			Bitmap = 0, ///< decoupe d'un atlas rasterise
-			Path		///< contours vectoriels (boite unite), mis a l'echelle au dessin
+			NK_GuiIconKind_Bitmap = 0, ///< decoupe d'un atlas rasterise
+			NK_GuiIconKind_Path		///< contours vectoriels (boite unite), mis a l'echelle au dessin
 		};
 
 		/**
@@ -105,7 +105,7 @@ namespace nkentseu {
 		 */
 		struct NkGuiIconGlyph {
 				char name[NkGuiIconNameMax] = {};
-				NkGuiIconKind kind = NkGuiIconKind::Bitmap;
+				NkGuiIconKind kind = NkGuiIconKind::NK_GuiIconKind_Bitmap;
 				// ── Bitmap ──
 				int32 x = 0, y = 0, w = 0, h = 0; ///< pixels dans l'atlas
 				uint32 texId = 0;				  ///< 0 = la texture du jeu

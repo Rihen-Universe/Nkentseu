@@ -40,7 +40,7 @@ namespace nkentseu {
 		 *    la frontiere juste : le dernier repere que le format possede vraiment.
 		 */
 		struct NkGuiEvtDetail {
-				NkGuiEvent type = NkGuiEvent::Aucun; ///< LE vocabulaire du 26/09
+				NkGuiEvent type = NkGuiEvent::NK_GuiEvent_None; ///< LE vocabulaire du 26/09
 				NkString zone; ///< l'identifiant du widget qui expose -- la cle de routage
 				NkVec2 screen{0.f, 0.f};
 				NkVec2 local{0.f, 0.f};
@@ -49,7 +49,7 @@ namespace nkentseu {
 				/// Wheel : (wheelH, wheel) -- l'horizontale en x, la verticale en y.
 				NkVec2 delta{0.f, 0.f};
 				int32 button = -1;					///< 0=gauche 1=droit 2=milieu ; -1 = aucun
-				NkGuiKey key = NkGuiKey::Count;	///< `Count` = aucune
+				NkGuiKey key = NkGuiKey::NK_GuiKey_Count;	///< `Count` = aucune
 				uint32 codePoint = 0;				///< saisie de texte, pas une touche
 				bool ctrl = false;
 				bool shift = false;
@@ -73,8 +73,8 @@ namespace nkentseu {
 				 *    seul geste -- donc en oublier un sur mobile, ou personne ne
 				 *    teste. `NkPointerEvent.h` existe pour cette raison.
 				 */
-				enum class Device : uint8 { Inconnu = 0, Souris, Tactile, Stylet };
-				Device pointer = Device::Souris;
+				enum class Device : uint8 { NK_Device_Unknown = 0, NK_Device_Mouse, NK_Device_Touch, NK_Device_Pen };
+				Device pointer = Device::NK_Device_Mouse;
 				/// L'identifiant du contact. ⚠️ INDISPENSABLE AU MULTI-TOUCHE : deux
 				/// doigts emettent deux suites d'evenements entrelacees, et sans cet
 				/// identifiant elles sont indiscernables -- un pincement ressemblerait

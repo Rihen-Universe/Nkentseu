@@ -93,7 +93,7 @@ static void CasHoteDansMenu() {
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::EntreeMenu && notes[i].key[0]
+				if (notes[i].nature == NkGuiNature::NK_GuiNature_Menu_Entry && notes[i].key[0]
 					&& MemeMot(notes[i].key, "avant"))
 					avant = notes[i].rect;
 		}

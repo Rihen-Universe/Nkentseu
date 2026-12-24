@@ -100,7 +100,7 @@ namespace nkentseu {
 			NkGuiIconGlyph g;
 			if (!NameCopy(g.name, name))
 				return NkGuiIconHandle{};
-			g.kind = NkGuiIconKind::Bitmap;
+			g.kind = NkGuiIconKind::NK_GuiIconKind_Bitmap;
 			g.x = x;
 			g.y = y;
 			g.w = w;
@@ -126,7 +126,7 @@ namespace nkentseu {
 			NkGuiIconGlyph g;
 			if (!NameCopy(g.name, name))
 				return NkGuiIconHandle{};
-			g.kind = NkGuiIconKind::Path;
+			g.kind = NkGuiIconKind::NK_GuiIconKind_Path;
 			g.firstContour = static_cast<int32>(mOutlines.Size());
 			g.contourCount = 0;
 
@@ -246,23 +246,23 @@ namespace nkentseu {
 		NkGuiIconDraw AddIcon(NkGuiDrawList &dl, const NkGuiIconSet &set, NkGuiIconHandle h, const NkRect &r,
 							  const NkColor &tint) noexcept {
 			if (r.w <= 0.f || r.h <= 0.f)
-				return NkGuiIconDraw::None;
+				return NkGuiIconDraw::NK_GuiIconDraw_None;
 
 			const NkGuiIconGlyph *g = set.Glyph(h);
-			NkGuiIconDraw result = NkGuiIconDraw::Glyph;
+			NkGuiIconDraw result = NkGuiIconDraw::NK_GuiIconDraw_Glyph;
 
 			if (!g) {
 				// Poignee invalide OU etrangere au jeu. On ne devine pas : soit
 				// l'application a declare un secours, soit on ne dessine RIEN.
 				g = set.Glyph(set.Fallback());
 				if (!g)
-					return NkGuiIconDraw::None;
-				result = NkGuiIconDraw::Fallback;
+					return NkGuiIconDraw::NK_GuiIconDraw_None;
+				result = NkGuiIconDraw::NK_GuiIconDraw_Fallback;
 			}
 
-			if (g->kind == NkGuiIconKind::Path) {
+			if (g->kind == NkGuiIconKind::NK_GuiIconKind_Path) {
 				if (g->contourCount <= 0)
-					return NkGuiIconDraw::None; // glyphe ouvert mais jamais rempli
+					return NkGuiIconDraw::NK_GuiIconDraw_None; // glyphe ouvert mais jamais rempli
 				DrawPath(dl, set, *g, r, tint);
 				return result;
 			}
@@ -270,7 +270,7 @@ namespace nkentseu {
 			// Bitmap : UV exactes de la region declaree.
 			const uint32 tex = g->texId ? g->texId : set.TexId();
 			if (tex == 0u)
-				return NkGuiIconDraw::None;
+				return NkGuiIconDraw::NK_GuiIconDraw_None;
 			// Normalisation par les dimensions de l'atlas, portees par le jeu.
 			const NkVec2 uv0{static_cast<float32>(g->x), static_cast<float32>(g->y)};
 			const NkVec2 uv1{static_cast<float32>(g->x + g->w), static_cast<float32>(g->y + g->h)};
@@ -278,7 +278,7 @@ namespace nkentseu {
 			// ce cas n'est plus atteignable par l'API publique. On le garde quand
 			// meme — il vaut mieux ne rien dessiner qu'emettre des UV en pixels.
 			if (set.AtlasW() <= 0 || set.AtlasH() <= 0)
-				return NkGuiIconDraw::None;
+				return NkGuiIconDraw::NK_GuiIconDraw_None;
 			const float32 sw = static_cast<float32>(set.AtlasW());
 			const float32 sh = static_cast<float32>(set.AtlasH());
 			dl.AddImage(tex, r, {uv0.x / sw, uv0.y / sh}, {uv1.x / sw, uv1.y / sh}, tint);

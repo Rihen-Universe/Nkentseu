@@ -425,8 +425,8 @@ entrees dans le socle, additivement :
 
 | besoin de l'application | ce qui a ete ajoute |
 |---|---|
-| publier une **zone calculee** (region d'un panneau hote, aire de dessin) qui n'est le rectangle d'aucun widget | `NkGuiNature::Region` |
-| publier **quatre nombres qui ne sont pas une geometrie** (`canvas.vue` portait zoom / panX / panY / selection dans un `NkRect`) | `NkGuiNature::Mesure` + `NkGuiRecordMeasure` |
+| publier une **zone calculee** (region d'un panneau hote, aire de dessin) qui n'est le rectangle d'aucun widget | `NkGuiNature::NK_GuiNature_Region` |
+| publier **quatre nombres qui ne sont pas une geometrie** (`canvas.vue` portait zoom / panX / panY / selection dans un `NkRect`) | `NkGuiNature::NK_GuiNature_Measure` + `NkGuiRecordMeasure` |
 | donner au widget une **cle stable** qui ne bouge pas quand le libelle change | champ `cle` + `NkGuiIntrospectCler` |
 
 🔴 **`Mesure` n'est pas un confort, c'est une garde.** Sans elle, le releve

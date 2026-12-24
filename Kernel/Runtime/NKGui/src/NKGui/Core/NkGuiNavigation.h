@@ -26,7 +26,7 @@ namespace nkentseu {
 		 * @ingroup NKGuiCore
 		 * @note `Aucune` : le focus reste où il est.
 		 */
-		enum class NkGuiNavDirection : uint8 { Aucune = 0, Haut, Bas, Gauche, Droite };
+		enum class NkGuiNavDirection : uint8 { NK_GuiNavDirection_None = 0, NK_GuiNavDirection_Up, NK_GuiNavDirection_Down, NK_GuiNavDirection_Left, NK_GuiNavDirection_Right };
 
 		/**
 		 * @brief État de la navigation au focus (manette, flèches, télécommande), tenu par l'application.

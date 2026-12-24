@@ -242,7 +242,7 @@ int main() {
 		// Chaque jeton decrit doit etre atteignable par son nom.
 		bool reach = true;
 		for (int32 i = 0; i < n; ++i) {
-			const bool ok = (t[i].type == NkGuiTokenType::Color) ? (NkGuiThemeColor(th, t[i].name) != nullptr)
+			const bool ok = (t[i].type == NkGuiTokenType::NK_GuiTokenType_Color) ? (NkGuiThemeColor(th, t[i].name) != nullptr)
 																 : (NkGuiThemeScalar(th, t[i].name) != nullptr);
 			if (!ok)
 				reach = false;
@@ -284,7 +284,7 @@ int main() {
 		NkGuiDrawList dl;
 		const NkRect dst{10.f, 10.f, 32.f, 32.f};
 		const NkGuiIconDraw res = AddIcon(dl, set, a, dst, col);
-		Check(res == NkGuiIconDraw::Glyph, "poignee valide -> le glyphe demande");
+		Check(res == NkGuiIconDraw::NK_GuiIconDraw_Glyph, "poignee valide -> le glyphe demande");
 		Check(dl.vtx.Size() == 4u && dl.idx.Size() == 6u, "un quad : 4 sommets, 6 indices");
 		Check(dl.cmds.Size() == 1u && dl.cmds[0].texId == 7u, "commande TEXTUREE sur la texture du jeu");
 		bool uvOk = true;
@@ -330,13 +330,13 @@ int main() {
 		const NkRect dst{0.f, 0.f, 32.f, 32.f};
 
 		NkGuiDrawList d1;
-		Check(AddIcon(d1, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::None,
+		Check(AddIcon(d1, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
 			  "poignee invalide sans secours -> None");
 		Check(d1.idx.Size() == 0u, "... et rien n'est dessine");
 
 		set.SetFallback(a);
 		NkGuiDrawList d2;
-		Check(AddIcon(d2, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::Fallback,
+		Check(AddIcon(d2, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_Fallback,
 			  "poignee invalide AVEC secours -> Fallback (et il le DIT)");
 		Check(d2.idx.Size() > 0u, "... et le glyphe de secours est bien dessine");
 
@@ -351,7 +351,7 @@ int main() {
 		noFb.Reset(7u, 128, 64);
 		noFb.AddBitmap("a", 0, 0, 16, 16);
 		NkGuiDrawList d3;
-		Check(AddIcon(d3, noFb, foreign, dst, col) == NkGuiIconDraw::None,
+		Check(AddIcon(d3, noFb, foreign, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
 			  "poignee etrangere sans secours -> None, PAS un mauvais glyphe");
 
 		// COROLLAIRE D'INTEROPERABILITE (mesure le 2026-08-18, pour NkUIDesign).
@@ -365,7 +365,7 @@ int main() {
 		Check(tronquee.v != a.v, "controle positif : 16 bits amputent bien la poignee");
 		Check(set.Glyph(tronquee) == nullptr, "poignee amputee -> rejetee par le jeu qui l'a emise");
 		NkGuiDrawList d4;
-		Check(AddIcon(d4, noFb, tronquee, dst, col) == NkGuiIconDraw::None,
+		Check(AddIcon(d4, noFb, tronquee, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
 			  "poignee amputee -> None, jamais un glyphe voisin");
 		Check(d4.idx.Size() == 0u, "... et rien n'est dessine");
 
@@ -406,7 +406,7 @@ int main() {
 
 		NkGuiDrawList dl;
 		const NkRect dst{100.f, 200.f, 40.f, 40.f};
-		Check(AddIcon(dl, set, tri, dst, col) == NkGuiIconDraw::Glyph, "le glyphe vectoriel se dessine");
+		Check(AddIcon(dl, set, tri, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_Glyph, "le glyphe vectoriel se dessine");
 		Check(dl.vtx.Size() == 3u && dl.idx.Size() == 3u, "3 points -> 1 triangle (aucune rasterisation)");
 		Check(AllInside(dl, dst, 0.001f), "la geometrie tient dans le rect demande");
 		Check(dl.cmds.Size() == 1u && dl.cmds[0].texId == 0u,
@@ -437,14 +437,14 @@ int main() {
 		const NkVec2 sq[4] = {{0.2f, 0.2f}, {0.8f, 0.2f}, {0.8f, 0.8f}, {0.2f, 0.8f}};
 		Check(set.AddContour(box, sq, 4, false, 0.1f, true), "un contour en TRAIT s'ajoute");
 		NkGuiDrawList dbox;
-		Check(AddIcon(dbox, set, box, {0.f, 0.f, 40.f, 40.f}, col) == NkGuiIconDraw::Glyph,
+		Check(AddIcon(dbox, set, box, {0.f, 0.f, 40.f, 40.f}, col) == NkGuiIconDraw::NK_GuiIconDraw_Glyph,
 			  "le contour en trait se dessine");
 		Check(dbox.vtx.Size() == 16u, "trait ferme de 4 points -> 4 segments -> 16 sommets");
 
 		// Zeros, chacun double d'un controle positif.
 		const NkGuiIconHandle vide = set.AddPath("vide");
 		NkGuiDrawList dv;
-		Check(AddIcon(dv, set, vide, dst, col) == NkGuiIconDraw::None, "glyphe vectoriel SANS contour -> None");
+		Check(AddIcon(dv, set, vide, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None, "glyphe vectoriel SANS contour -> None");
 		Check(!set.AddContour(tri, pts, 3, true), "contour sur un glyphe qui n'est plus ouvert -> refuse");
 		Check(set.AddContour(vide, pts, 3, true), "controle positif : sur le glyphe ouvert -> accepte");
 		Check(!set.AddContour(vide, pts, 2, true), "remplissage a 2 points -> refuse");

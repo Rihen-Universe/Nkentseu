@@ -526,14 +526,14 @@ namespace nkentseu {
 					//     Deviner le lien par la graphie aurait marché sur l'exemple
 					//     et menti sur le cas suivant.
 					if (e && memory.Compare(NkStringView(e->key.CStr()), e->b, e->f, e->text))
-						events.Note(NkGuiEvent::Changed, NkGuiArchive::IdOf(w));
+						events.Note(NkGuiEvent::NK_GuiEvent_Changed, NkGuiArchive::IdOf(w));
 
 					// ── `Hover` : le pointeur est sur CE widget ────────────────
 					//  ⚠️ NOTÉ POUR TOUT RÔLE, pas seulement les boutons. Une `Tile`
 					//     qui lance sa vignette au survol n'est pas un bouton, et une
 					//     ligne de liste qui se met en avant non plus.
 					if (ctx.IsItemHovered())
-						events.Note(NkGuiEvent::Hover, NkGuiArchive::IdOf(w));
+						events.Note(NkGuiEvent::NK_GuiEvent_Hover, NkGuiArchive::IdOf(w));
 
 					if (!NkGWordEqual(role, "Button") && !NkGWordEqual(role, "RepeatButton")
 						&& !NkGWordEqual(role, "MenuItem"))
@@ -546,7 +546,7 @@ namespace nkentseu {
 					//  Une seconde condition écrite ailleurs aurait fini par diverger
 					//  de celle-ci -- *deux compteurs sans code commun*. Le clic qui
 					//  déclenche un `behavior` est EXACTEMENT celui qui tire l'action.
-					events.Note(NkGuiEvent::Click, NkGuiArchive::IdOf(w));
+					events.Note(NkGuiEvent::NK_GuiEvent_Click, NkGuiArchive::IdOf(w));
 					Trigger(NkGuiArchive::IdOf(w));
 				}
 
@@ -573,7 +573,7 @@ namespace nkentseu {
 						if (!e)
 							continue;
 						if (memory.Compare(NkStringView(e->key.CStr()), e->b, e->f, e->text))
-							events.Note(NkGuiEvent::Changed, NkStringView(e->key.CStr()));
+							events.Note(NkGuiEvent::NK_GuiEvent_Changed, NkStringView(e->key.CStr()));
 					}
 					evts.done = events.Count();
 				}
@@ -640,13 +640,13 @@ namespace nkentseu {
 						//    faire tomber sur « chaque image » ferait d'une faute de
 						//    frappe un comportement qui tourne en boucle -- vert à
 						//    l'œil, faux en fond. On refuse, et on compte.
-						if (ev == NkGuiEvent::Inconnu) {
+						if (ev == NkGuiEvent::NK_GuiEvent_Unknown) {
 							++evts.unknownEvents;
 							continue;
 						}
 
 						// Pas de parenthèse : le comportement d'avant, intact.
-						if (ev == NkGuiEvent::Aucun) {
+						if (ev == NkGuiEvent::NK_GuiEvent_None) {
 							eval.RunSection(sec);
 							++evts.triggeredBehaviors;
 							continue;

@@ -186,9 +186,9 @@ namespace nkentseu {
 			time += dt;			   // blink du caret
 			hotIdPrev = hotId;	   // le survol résolu de la frame précédente
 			hotId = NKGUI_ID_NONE; // re-calculé par les widgets (greedy)
-			interact = NkGuiInteract::None;
+			interact = NkGuiInteract::NK_GuiInteract_None;
 			lastItemHovered = false;
-			wantCursor = NkGuiCursor::Arrow;
+			wantCursor = NkGuiCursor::NK_GuiCursor_Arrow;
 			idDepth = 0;
 			disabledDepth = 0;
 			inputClickConsumed = false;
@@ -389,7 +389,7 @@ namespace nkentseu {
 			// Fermeture de la chaîne de popups : Échap ferme le niveau le plus
 			// profond ; un clic hors de TOUS les popups (et hors de l'ancre) ferme tout.
 			if (popupDepth > 0) {
-				if (input.KeyPressed(NkGuiKey::Escape)) {
+				if (input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 					--popupDepth;
 				} else if (input.mouseClicked[0]) {
 					bool inside = NkGuiRectContains(popupAnchor, input.mousePos);
@@ -714,7 +714,7 @@ namespace nkentseu {
 			curSelList = GetId(id);
 			selMask = mask;
 			selCount = count;
-			selMulti = NkGuiHasSelectFlag(flags, NkGuiSelectFlags::MultiSelect);
+			selMulti = NkGuiHasSelectFlag(flags, NkGuiSelectFlags::NK_GuiSelectFlags_Multi_Select);
 			selIdx = 0;
 			const int32 selSlot = FindKey(selKeys, curSelList);
 			selFocus = (selSlot >= 0) ? selFocusStore[selSlot] : -1;
@@ -723,9 +723,9 @@ namespace nkentseu {
 			// Navigation clavier (seulement si cette liste a le focus).
 			if (activeSelList == curSelList && count > 0 && mask) {
 				int32 nf = selFocus;
-				if (input.KeyPressedRepeat(NkGuiKey::Down))
+				if (input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Down))
 					nf = (nf < 0) ? 0 : (nf + 1 < count ? nf + 1 : count - 1);
-				if (input.KeyPressedRepeat(NkGuiKey::Up))
+				if (input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Up))
 					nf = (nf < 0) ? 0 : (nf - 1 >= 0 ? nf - 1 : 0);
 				if (nf != selFocus) {
 					selFocus = nf;
@@ -745,7 +745,7 @@ namespace nkentseu {
 					}
 				}
 
-				if (input.KeyPressed(NkGuiKey::Enter) && selFocus >= 0) {
+				if (input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && selFocus >= 0) {
 					if (selMulti)
 						mask[selFocus] = !mask[selFocus];
 					else {
@@ -942,7 +942,7 @@ namespace nkentseu {
 										  float32 repeatDelayOverride, float32 repeatRateOverride, bool *outHovered,
 										  bool *outHeld) noexcept {
 			const bool hovered = ItemHoverable(r, id); // respecte le z-ordre
-			const bool repeat = NkGuiHasFlag(flags, NkGuiButtonFlags::Repeat);
+			const bool repeat = NkGuiHasFlag(flags, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat);
 
 			bool pressed = false;
 			if (hovered && input.mouseClicked[0]) {
@@ -953,7 +953,7 @@ namespace nkentseu {
 
 			const bool held = (activeId == id);
 			if (held) {
-				interact = NkGuiInteract::EditWidget;
+				interact = NkGuiInteract::NK_GuiInteract_Edit_Widget;
 				// Rafale : déclenchements typematic tant que maintenu DANS le rect.
 				if (repeat && input.mouseDown[0] && NkGuiRectContains(r, input.mousePos)) {
 					const float32 rd = repeatDelayOverride >= 0.f ? repeatDelayOverride : repeatDelay;
@@ -970,7 +970,7 @@ namespace nkentseu {
 					activeId = NKGUI_ID_NONE;
 				}
 			} else if (hovered) {
-				interact = NkGuiInteract::HoverWidget;
+				interact = NkGuiInteract::NK_GuiInteract_Hover_Widget;
 			}
 
 			if (outHovered)
@@ -990,8 +990,8 @@ namespace nkentseu {
 		// NKUIEditor. Ajouter un jeton = une ligne ici + un champ dans la struct ;
 		// le banc temoin verifie que les deux restent en phase.
 		namespace {
-#define NKGUI_TOK_C(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::Color, static_cast<uint16>(offsetof(NkGuiTheme, field))}
-#define NKGUI_TOK_S(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::Scalar, static_cast<uint16>(offsetof(NkGuiTheme, field))}
+#define NKGUI_TOK_C(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Color, static_cast<uint16>(offsetof(NkGuiTheme, field))}
+#define NKGUI_TOK_S(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Scalar, static_cast<uint16>(offsetof(NkGuiTheme, field))}
 
 			const NkGuiTokenDesc kTokens[] = {
 				// surfaces
@@ -1071,14 +1071,14 @@ namespace nkentseu {
 		}
 
 		NkColor *NkGuiThemeColor(NkGuiTheme &theme, const char *name) noexcept {
-			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::Color);
+			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::NK_GuiTokenType_Color);
 			if (!d)
 				return nullptr;
 			return reinterpret_cast<NkColor *>(reinterpret_cast<uint8 *>(&theme) + d->offset);
 		}
 
 		float32 *NkGuiThemeScalar(NkGuiTheme &theme, const char *name) noexcept {
-			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::Scalar);
+			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::NK_GuiTokenType_Scalar);
 			if (!d)
 				return nullptr;
 			return reinterpret_cast<float32 *>(reinterpret_cast<uint8 *>(&theme) + d->offset);

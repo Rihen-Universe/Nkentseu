@@ -31,7 +31,7 @@
 //           une barre qui renverrait bêtement son entrée passerait aussi. On
 //           vérifie donc dans le RELEVÉ quel onglet porte `SELECTION`.
 //   (p4) LES PASTILLES ENTRENT DANS LE RELEVÉ. C'est le bénéfice direct, et
-//        il se mesure : `NkGuiNature::Onglet` doit rendre `count` notes.
+//        il se mesure : `NkGuiNature::NK_GuiNature_Tab` doit rendre `count` notes.
 // -----------------------------------------------------------------------------
 
 static void CasPastillesOnglets() {
@@ -115,7 +115,7 @@ static void CasPastillesOnglets() {
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(ctx, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::Onglet)
+				if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab)
 					++nOnglets;
 		}
 		printf("        notes de nature `Onglet` = %d\n", nOnglets);
@@ -200,7 +200,7 @@ static void CasPastillesOnglets() {
 			int32 n = 0, k = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(c, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::Onglet) {
+				if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab) {
 					if (notes[i].states & NK_GUI_ETAT_SELECTION)
 						return k;
 					++k;

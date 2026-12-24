@@ -65,7 +65,7 @@ namespace nkentseu {
 
 		// Pré-déclarations (définitions plus bas).
 		static bool TextEditField(NkGuiContext &ctx, const NkRect &field, char *buf, int32 bufSize, bool focused,
-								  NkGuiInputFlags flags = NkGuiInputFlags::None, int32 maxChars = -1) noexcept;
+								  NkGuiInputFlags flags = NkGuiInputFlags::NK_GuiInputFlags_None, int32 maxChars = -1) noexcept;
 		// Popup générique (défini plus bas ; utilisé par ColorEdit pour le picker).
 		static bool BeginPopupLevel(NkGuiContext &ctx, NkGuiId id, int32 level, const NkRect &rect,
 									const NkRect &anchor) noexcept;
@@ -104,7 +104,7 @@ namespace nkentseu {
 				return false;
 			const int32 save = ctx.curPopupLevel;
 			ctx.curPopupLevel = 0; // → ctx.DL() == dlOverlay
-			const bool handled = StyleDraw(ctx, NkGuiStyleKind::DockTarget, r, NKGUI_ID_NONE, nullptr, targeted,
+			const bool handled = StyleDraw(ctx, NkGuiStyleKind::NK_GuiStyleKind_Dock_Target, r, NKGUI_ID_NONE, nullptr, targeted,
 										   targeted, false, false, dir);
 			ctx.curPopupLevel = save;
 			return handled;
@@ -320,12 +320,12 @@ namespace nkentseu {
 			//    tout bouton re-skinne par l'application deviendrait invisible au
 			//    releve — c'est-a-dire exactement les boutons d'un editeur qui
 			//    soigne son apparence, donc ceux qu'on cherche le plus souvent.
-			NkGuiRecord(ctx, NkGuiNature::Bouton, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Button, id, label, r,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (hovered ? NK_GUI_ETAT_SURVOLE : 0) | (held ? NK_GUI_ETAT_ENFONCE : 0)));
 
 			// Hook de style : l'app peut re-skinner totalement le bouton.
-			if (StyleDraw(ctx, NkGuiStyleKind::Button, r, id, label, hovered, held, false, ctx.IsDisabled()))
+			if (StyleDraw(ctx, NkGuiStyleKind::NK_GuiStyleKind_Button, r, id, label, hovered, held, false, ctx.IsDisabled()))
 				return pressed;
 
 			const NkColor col = held ? ctx.theme.buttonActive : hovered ? ctx.theme.buttonHover : ctx.theme.button;
@@ -339,12 +339,12 @@ namespace nkentseu {
 		}
 
 		bool Button(NkGuiContext &ctx, const char *label, const NkRect &r) noexcept {
-			return ButtonEx(ctx, label, r, NkGuiButtonFlags::None);
+			return ButtonEx(ctx, label, r, NkGuiButtonFlags::NK_GuiButtonFlags_None);
 		}
 
 		bool RepeatButton(NkGuiContext &ctx, const char *label, const NkRect &r, float32 repeatDelay,
 						  float32 repeatRate) noexcept {
-			return ButtonEx(ctx, label, r, NkGuiButtonFlags::Repeat, repeatDelay, repeatRate);
+			return ButtonEx(ctx, label, r, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat, repeatDelay, repeatRate);
 		}
 
 		// ── Widgets auto-layout ─────────────────────────────────────────────────
@@ -357,7 +357,7 @@ namespace nkentseu {
 			// Un libelle n'a pas d'identite : il n'appelle jamais GetId. On en
 			// derive une pour le releve seulement — elle sert a comparer deux
 			// releves, jamais a piloter une interaction.
-			NkGuiRecord(ctx, NkGuiNature::Texte, ctx.GetId(s), s, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Text, ctx.GetId(s), s, r,
 					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0));
 		}
 
@@ -447,7 +447,7 @@ namespace nkentseu {
 			// Meme raison que Text : un libelle n'a pas d'identite propre, on en
 			// derive une pour comparer deux releves. Le releve porte le texte
 			// ENTIER, pas les lignes coupees -- c'est lui qu'un banc compare.
-			NkGuiRecord(ctx, NkGuiNature::Texte, ctx.GetId(text), text, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Text, ctx.GetId(text), text, r,
 					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0));
 			for (int32 i = 0; i < n; ++i) {
 				const float32 baseY = r.y + i * lineH + ctx.font->Ascent();
@@ -471,25 +471,25 @@ namespace nkentseu {
 			const NkGuiId id = ctx.GetId(label);
 
 			bool hov = false, held = false;
-			const bool pressed = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool pressed = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
-			NkGuiRecord(ctx, NkGuiNature::Case, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Checkbox, id, label, r,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
-										   (state == NkGuiCheck::On ? NK_GUI_ETAT_COCHE : 0) |
-										   (state == NkGuiCheck::Mixed ? NK_GUI_ETAT_MIXTE : 0) |
+										   (state == NkGuiCheck::NK_GuiCheck_On ? NK_GUI_ETAT_COCHE : 0) |
+										   (state == NkGuiCheck::NK_GuiCheck_Mixed ? NK_GUI_ETAT_MIXTE : 0) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0) | (held ? NK_GUI_ETAT_ENFONCE : 0)));
 
 			const NkRect boxR = {r.x, r.y + (r.h - box) * 0.5f, box, box};
 			// Hook de style : l'app peut redessiner la case (boîte + coche).
-			if (!StyleDraw(ctx, NkGuiStyleKind::CheckMark, boxR, id, label, hov, held, state == NkGuiCheck::On,
+			if (!StyleDraw(ctx, NkGuiStyleKind::NK_GuiStyleKind_Check_Mark, boxR, id, label, hov, held, state == NkGuiCheck::NK_GuiCheck_On,
 						   ctx.IsDisabled())) {
 				ctx.DL().AddRectFilled(boxR, hov ? ctx.theme.buttonHover : ctx.theme.button, 3.f);
 				ctx.DL().AddRect(boxR, ctx.theme.border, 1.f, 3.f);
 
-				if (state == NkGuiCheck::On) {
+				if (state == NkGuiCheck::NK_GuiCheck_On) {
 					ctx.DL().AddRectFilled({boxR.x + 4.f, boxR.y + 4.f, boxR.w - 8.f, boxR.h - 8.f}, ctx.theme.accent,
 										   2.f);
-				} else if (state == NkGuiCheck::Mixed) {
+				} else if (state == NkGuiCheck::NK_GuiCheck_Mixed) {
 					// Tiret central = état indéterminé.
 					ctx.DL().AddRectFilled({boxR.x + 4.f, boxR.y + boxR.h * 0.5f - 2.f, boxR.w - 8.f, 4.f},
 										   ctx.theme.accent, 1.f);
@@ -505,7 +505,7 @@ namespace nkentseu {
 		}
 
 		bool Checkbox(NkGuiContext &ctx, const char *label, bool &value) noexcept {
-			const bool pressed = CheckboxCore(ctx, label, value ? NkGuiCheck::On : NkGuiCheck::Off);
+			const bool pressed = CheckboxCore(ctx, label, value ? NkGuiCheck::NK_GuiCheck_On : NkGuiCheck::NK_GuiCheck_Off);
 			if (pressed)
 				value = !value;
 			return pressed;
@@ -514,7 +514,7 @@ namespace nkentseu {
 		bool CheckboxTristate(NkGuiContext &ctx, const char *label, NkGuiCheck &state) noexcept {
 			const bool pressed = CheckboxCore(ctx, label, state);
 			if (pressed)
-				state = (state == NkGuiCheck::On) ? NkGuiCheck::Off : NkGuiCheck::On;
+				state = (state == NkGuiCheck::NK_GuiCheck_On) ? NkGuiCheck::NK_GuiCheck_Off : NkGuiCheck::NK_GuiCheck_On;
 			return pressed;
 		}
 
@@ -525,21 +525,21 @@ namespace nkentseu {
 			const NkGuiId id = ctx.GetId(idStr);
 
 			bool hov = false, held = false;
-			const bool pressed = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool pressed = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 			const NkRect boxR = {r.x, r.y + (r.h - box) * 0.5f, box, box};
 			ctx.DL().AddRectFilled(boxR, hov ? ctx.theme.buttonHover : ctx.theme.button, 3.f);
 			ctx.DL().AddRect(boxR, ctx.theme.border, 1.f, 3.f);
 
-			if (state == NkGuiCheck::On) {
+			if (state == NkGuiCheck::NK_GuiCheck_On) {
 				ctx.DL().AddRectFilled({boxR.x + 4.f, boxR.y + 4.f, boxR.w - 8.f, boxR.h - 8.f}, ctx.theme.accent, 2.f);
-			} else if (state == NkGuiCheck::Mixed) {
+			} else if (state == NkGuiCheck::NK_GuiCheck_Mixed) {
 				ctx.DL().AddRectFilled({boxR.x + 4.f, boxR.y + boxR.h * 0.5f - 2.f, boxR.w - 8.f, 4.f},
 									   ctx.theme.accent, 1.f);
 			}
 
 			if (pressed)
-				state = (state == NkGuiCheck::On) ? NkGuiCheck::Off : NkGuiCheck::On;
+				state = (state == NkGuiCheck::NK_GuiCheck_On) ? NkGuiCheck::NK_GuiCheck_Off : NkGuiCheck::NK_GuiCheck_On;
 			return pressed;
 		}
 
@@ -551,8 +551,8 @@ namespace nkentseu {
 							  NkGuiCheck value) noexcept {
 			if (!states || !parent || node < 0 || node >= count)
 				return;
-			if (value == NkGuiCheck::Mixed)
-				value = NkGuiCheck::On;
+			if (value == NkGuiCheck::NK_GuiCheck_Mixed)
+				value = NkGuiCheck::NK_GuiCheck_On;
 			states[node] = value;
 			for (int32 i = 0; i < count; ++i) { // tout descendant de `node`
 				int32 p = parent[i], guard = 0;
@@ -579,9 +579,9 @@ namespace nkentseu {
 						if (parent[j] != i)
 							continue;
 						hasChild = true;
-						if (states[j] == NkGuiCheck::On)
+						if (states[j] == NkGuiCheck::NK_GuiCheck_On)
 							anyOn = true;
-						else if (states[j] == NkGuiCheck::Off)
+						else if (states[j] == NkGuiCheck::NK_GuiCheck_Off)
 							anyOff = true;
 						else
 							anyMixed = true;
@@ -589,9 +589,9 @@ namespace nkentseu {
 
 					if (!hasChild)
 						continue; // feuille : on n'y touche pas
-					const NkGuiCheck ns = (anyMixed || (anyOn && anyOff)) ? NkGuiCheck::Mixed
-										  : anyOn						  ? NkGuiCheck::On
-																		  : NkGuiCheck::Off;
+					const NkGuiCheck ns = (anyMixed || (anyOn && anyOff)) ? NkGuiCheck::NK_GuiCheck_Mixed
+										  : anyOn						  ? NkGuiCheck::NK_GuiCheck_On
+																		  : NkGuiCheck::NK_GuiCheck_Off;
 					if (states[i] != ns) {
 						states[i] = ns;
 						changed = true;
@@ -616,7 +616,7 @@ namespace nkentseu {
 				ctx.activeId = id;
 			bool changed = false;
 			if (ctx.activeId == id) {
-				ctx.interact = NkGuiInteract::EditWidget;
+				ctx.interact = NkGuiInteract::NK_GuiInteract_Edit_Widget;
 				const float32 denom = track.w > 1.f ? track.w : 1.f;
 				float32 t = (ctx.PositionGesture().x - track.x) / denom;
 				if (t < 0.f)
@@ -692,9 +692,9 @@ namespace nkentseu {
 				ctx.inputClickConsumed = true;
 				const bool clickAway = ctx.input.mouseClicked[0] && !NkGuiRectContains(field, ctx.input.mousePos);
 				const bool submitted = TextEditField(ctx, field, ctx.dragBuf, static_cast<int32>(sizeof(ctx.dragBuf)),
-													 true, NkGuiInputFlags::CharsDecimal);
+													 true, NkGuiInputFlags::NK_GuiInputFlags_Chars_Decimal);
 				bool done = false;
-				if (ctx.input.KeyPressed(NkGuiKey::Escape))
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape))
 					done = true;
 				else if (submitted || clickAway) {
 					float32 nv = *v;
@@ -749,7 +749,7 @@ namespace nkentseu {
 			const bool over = ctx.ItemHoverable(field, id);
 			// Curseur ↔/↕ pendant le survol/le glisser (l'app l'applique si elle veut).
 			if (over || ctx.activeId == id)
-				ctx.wantCursor = (dir == NkGuiDragDir::Vertical) ? NkGuiCursor::ResizeNS : NkGuiCursor::ResizeEW;
+				ctx.wantCursor = (dir == NkGuiDragDir::NK_GuiDragDir_Vertical) ? NkGuiCursor::NK_GuiCursor_Resize_Ns : NkGuiCursor::NK_GuiCursor_Resize_Ew;
 			if (over && ctx.input.mouseDoubleClicked[0]) {
 				ctx.dragEditId = id;
 				ctx.inputId = id;
@@ -773,11 +773,11 @@ namespace nkentseu {
 			}
 
 			if (ctx.activeId == id) {
-				ctx.interact = NkGuiInteract::EditWidget;
+				ctx.interact = NkGuiInteract::NK_GuiInteract_Edit_Widget;
 				float32 delta = 0.f;
-				if (dir == NkGuiDragDir::Horizontal || dir == NkGuiDragDir::Both)
+				if (dir == NkGuiDragDir::NK_GuiDragDir_Horizontal || dir == NkGuiDragDir::NK_GuiDragDir_Both)
 					delta += ctx.PositionGesture().x - ctx.dragLastX;
-				if (dir == NkGuiDragDir::Vertical || dir == NkGuiDragDir::Both)
+				if (dir == NkGuiDragDir::NK_GuiDragDir_Vertical || dir == NkGuiDragDir::NK_GuiDragDir_Both)
 					delta -= ctx.PositionGesture().y - ctx.dragLastY; // haut = augmente
 				ctx.dragLastX = ctx.input.mousePos.x;
 				ctx.dragLastY = ctx.input.mousePos.y;
@@ -848,17 +848,17 @@ namespace nkentseu {
 
 		// Filtre/transforme un codepoint selon les flags ; 0 = rejeté.
 		static uint32 FilterChar(uint32 cp, NkGuiInputFlags flags) noexcept {
-			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::NoBlank) && cp == ' ')
+			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_No_Blank) && cp == ' ')
 				return 0u;
-			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::Uppercase) && cp >= 'a' && cp <= 'z')
+			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_Uppercase) && cp >= 'a' && cp <= 'z')
 				cp -= 32u;
-			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::CharsDecimal)) {
+			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_Chars_Decimal)) {
 				const bool ok = (cp >= '0' && cp <= '9') || cp == '.' || cp == '+' || cp == '-' || cp == ',';
 				if (!ok)
 					return 0u;
 			}
 
-			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::CharsHex)) {
+			if (NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_Chars_Hex)) {
 				const bool ok = (cp >= '0' && cp <= '9') || (cp >= 'a' && cp <= 'f') || (cp >= 'A' && cp <= 'F');
 				if (!ok)
 					return 0u;
@@ -884,12 +884,12 @@ namespace nkentseu {
 				caret = 0;
 
 			const float32 padX = 6.f;
-			const bool pw = NkGuiHasInputFlag(flags, NkGuiInputFlags::Password);
-			const bool readOnly = NkGuiHasInputFlag(flags, NkGuiInputFlags::ReadOnly);
+			const bool pw = NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_Password);
+			const bool readOnly = NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_Read_Only);
 
 			bool submitted = false;
 			if (focused) {
-				ctx.interact = NkGuiInteract::EditWidget;
+				ctx.interact = NkGuiInteract::NK_GuiInteract_Edit_Widget;
 				// Clic → caret. En mot de passe : fin de champ (repositionnement aux flèches).
 				if (ctx.input.mouseClicked[0] && NkGuiRectContains(field, ctx.input.mousePos) && ctx.font &&
 					ctx.font->Valid()) {
@@ -924,7 +924,7 @@ namespace nkentseu {
 						}
 					}
 
-					if (ctx.input.KeyPressedRepeat(NkGuiKey::Backspace) && caret > 0) {
+					if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Backspace) && caret > 0) {
 						const int32 p = PrevCharStart(buf, caret);
 						const int32 n = caret - p;
 						::memmove(buf + p, buf + caret, static_cast<usize>(len - caret + 1));
@@ -932,7 +932,7 @@ namespace nkentseu {
 						len -= n;
 					}
 
-					if (ctx.input.KeyPressedRepeat(NkGuiKey::Delete) && caret < len) {
+					if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Delete) && caret < len) {
 						const int32 nx = NextCharStart(buf, len, caret);
 						const int32 n = nx - caret;
 						::memmove(buf + caret, buf + nx, static_cast<usize>(len - nx + 1));
@@ -941,15 +941,15 @@ namespace nkentseu {
 				}
 
 				// Navigation caret (autorisée même en lecture seule).
-				if (ctx.input.KeyPressedRepeat(NkGuiKey::Left) && caret > 0)
+				if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Left) && caret > 0)
 					caret = PrevCharStart(buf, caret);
-				if (ctx.input.KeyPressedRepeat(NkGuiKey::Right) && caret < len)
+				if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Right) && caret < len)
 					caret = NextCharStart(buf, len, caret);
-				if (ctx.input.KeyPressed(NkGuiKey::Home))
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Home))
 					caret = 0;
-				if (ctx.input.KeyPressed(NkGuiKey::End))
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_End))
 					caret = len;
-				if (ctx.input.KeyPressed(NkGuiKey::Enter))
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter))
 					submitted = true;
 				ctx.inputCaret = caret;
 			}
@@ -1094,7 +1094,7 @@ namespace nkentseu {
 			//    lignes, le jour où un chantier en a besoin. `SELECTION` marque le
 			//    champ qui a le focus clavier — un pilote sait alors si sa frappe
 			//    arrivera, avant de taper.
-			NkGuiRecord(ctx, NkGuiNature::Champ, id, label, field,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Field, id, label, field,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (focused ? NK_GUI_ETAT_SELECTION : 0)));
 			const bool submitted = TextEditField(ctx, field, buf, bufSize, focused, flags, maxChars);
@@ -1109,7 +1109,7 @@ namespace nkentseu {
 		}
 
 		bool InputText(NkGuiContext &ctx, const char *label, char *buf, int32 bufSize) noexcept {
-			return InputTextEx(ctx, label, buf, bufSize, NkGuiInputFlags::None, -1);
+			return InputTextEx(ctx, label, buf, bufSize, NkGuiInputFlags::NK_GuiInputFlags_None, -1);
 		}
 
 		// ── Helpers de lignes (multi-ligne) — texte = lignes séparées par '\n' ─
@@ -1219,7 +1219,7 @@ namespace nkentseu {
 			if (!buf || bufSize <= 1)
 				return false;
 			const NkGuiId id = ctx.GetId(idStr);
-			const bool readOnly = NkGuiHasInputFlag(flags, NkGuiInputFlags::ReadOnly);
+			const bool readOnly = NkGuiHasInputFlag(flags, NkGuiInputFlags::NK_GuiInputFlags_Read_Only);
 			const NkFont *face = (ctx.font && ctx.font->Valid()) ? ctx.font->Face() : nullptr;
 			const float32 lineH = (ctx.font && ctx.font->Valid()) ? ctx.font->LineHeight() : 16.f;
 			const float32 padX = 6.f, padY = 4.f;
@@ -1302,7 +1302,7 @@ namespace nkentseu {
 			if (anchor > len)
 				anchor = len;
 			if (focused) {
-				ctx.interact = NkGuiInteract::EditWidget;
+				ctx.interact = NkGuiInteract::NK_GuiInteract_Edit_Widget;
 				auto hasSel = [&]() { return anchor >= 0 && anchor != caret; };
 				auto selLo = [&]() { return anchor < caret ? anchor : caret; };
 				auto selHi = [&]() { return anchor < caret ? caret : anchor; };
@@ -1382,8 +1382,8 @@ namespace nkentseu {
 				undo.Start(buf, buf, caret, ctx.time);
 				bool editedOtherwise = false; // un coller / couper : un pas a lui seul
 				if (!readOnly && ctx.input.ctrlDown && !ctx.input.altDown &&
-					(ctx.input.KeyPressed(NkGuiKey::Z) || ctx.input.KeyPressed(NkGuiKey::Y))) {
-					const bool redo = ctx.input.KeyPressed(NkGuiKey::Y) || ctx.input.shiftDown;
+					(ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Z) || ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Y))) {
+					const bool redo = ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Y) || ctx.input.shiftDown;
 					NkString t;
 					int32 c = 0;
 
@@ -1476,7 +1476,7 @@ namespace nkentseu {
 					}
 
 					// Entrée = saut de ligne (pas de validation en multi-ligne).
-					if (ctx.input.KeyPressed(NkGuiKey::Enter) && len + 1 < bufSize &&
+					if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && len + 1 < bufSize &&
 						(maxChars < 0 || CountCp(buf, buf + len) < maxChars)) {
 						if (hasSel())
 							delSel();
@@ -1488,7 +1488,7 @@ namespace nkentseu {
 						changed = true;
 					}
 
-					if (ctx.input.KeyPressedRepeat(NkGuiKey::Backspace)) {
+					if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Backspace)) {
 						if (hasSel())
 							delSel();
 						else if (caret > 0) {
@@ -1502,7 +1502,7 @@ namespace nkentseu {
 						}
 					}
 
-					if (ctx.input.KeyPressedRepeat(NkGuiKey::Delete)) {
+					if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Delete)) {
 						if (hasSel())
 							delSel();
 						else if (caret < len) {
@@ -1527,7 +1527,7 @@ namespace nkentseu {
 						anchor = caret;
 				};
 
-				if (ctx.input.KeyPressedRepeat(NkGuiKey::Left)) {
+				if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Left)) {
 					if (shift) {
 						startSel();
 						if (caret > 0)
@@ -1541,7 +1541,7 @@ namespace nkentseu {
 					}
 				}
 
-				if (ctx.input.KeyPressedRepeat(NkGuiKey::Right)) {
+				if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Right)) {
 					if (shift) {
 						startSel();
 						if (caret < len)
@@ -1555,7 +1555,7 @@ namespace nkentseu {
 					}
 				}
 
-				if ((ctx.input.KeyPressedRepeat(NkGuiKey::Up) || ctx.input.KeyPressedRepeat(NkGuiKey::Down)) && face) {
+				if ((ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Up) || ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Down)) && face) {
 					if (shift)
 						startSel();
 					else
@@ -1564,7 +1564,7 @@ namespace nkentseu {
 					const int32 cls = vStartOf(cl);
 					const float32 cx = face->CalcTextSizeX(buf + cls, buf + caret); // colonne pixel courante
 					const int32 nL = vCount();
-					int32 tl = cl + (ctx.input.KeyPressedRepeat(NkGuiKey::Up) ? -1 : 1);
+					int32 tl = cl + (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Up) ? -1 : 1);
 
 					if (tl >= 0 && tl < nL) {
 						const int32 tls = vStartOf(tl);
@@ -1573,7 +1573,7 @@ namespace nkentseu {
 					}
 				}
 
-				if (ctx.input.KeyPressed(NkGuiKey::Home)) {
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Home)) {
 					if (shift)
 						startSel();
 					else
@@ -1581,7 +1581,7 @@ namespace nkentseu {
 					caret = vStartOf(vLineOf(caret));
 				}
 
-				if (ctx.input.KeyPressed(NkGuiKey::End)) {
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_End)) {
 					if (shift)
 						startSel();
 					else
@@ -1676,7 +1676,7 @@ namespace nkentseu {
 				const NkRect thumb = {track.x + 2.f, thumbY, sbW - 4.f, thumbH};
 				const NkGuiId sbId = id ^ 0x4D4C5343u;
 				bool hov = false, held = false;
-				ctx.ButtonBehavior(sbId, thumb, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(sbId, thumb, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 				if (ctx.activeId == sbId && (track.h - thumbH) > 0.f) {
 					st.y = ((ctx.PositionGesture().y - track.y - thumbH * 0.5f) / (track.h - thumbH)) * maxY;
@@ -1722,7 +1722,7 @@ namespace nkentseu {
 				const float32 margin = h * 0.15f;
 				ctx.DL().AddRectFilled({rv.x, rv.y + margin, 1.f, h - 2.f * margin},
 									   ctx.theme.border);
-				NkGuiRecord(ctx, NkGuiNature::Separateur, NKGUI_ID_NONE, "", rv, NK_GUI_ETAT_AUCUN);
+				NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", rv, NK_GUI_ETAT_AUCUN);
 				return;
 			}
 
@@ -1739,7 +1739,7 @@ namespace nkentseu {
 				ctx.DL().AddRectFilled({r.x, r.y, r.w, 1.f}, ctx.theme.border);
 			// Sans lui, deux groupes d'un menu se lisent comme une liste plate :
 			// le releve perdrait le decoupage que l'oeil voit a l'ecran.
-			NkGuiRecord(ctx, NkGuiNature::Separateur, NKGUI_ID_NONE, "", r, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Separator, NKGUI_ID_NONE, "", r, NK_GUI_ETAT_AUCUN);
 			// Dans un menu deroulant auto-dimensionne : contribue a la hauteur
 			// mesuree — sinon chaque separateur « vole » sa hauteur consommee et
 			// le DERNIER item du menu sort du popup (partiellement invisible).
@@ -1978,7 +1978,7 @@ namespace nkentseu {
 			const NkGuiId id = ctx.GetId(idStr);
 			bool hov = false, held = false;
 			// L'interaction porte sur la zone ELARGIE, le dessin sur la fine.
-			ctx.ButtonBehavior(id, hit, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			ctx.ButtonBehavior(id, hit, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			const bool active = (ctx.activeId == id);
 
 			bool changed = false;
@@ -2002,7 +2002,7 @@ namespace nkentseu {
 			}
 
 			if (hov || active)
-				ctx.wantCursor = vertical ? NkGuiCursor::ResizeEW : NkGuiCursor::ResizeNS;
+				ctx.wantCursor = vertical ? NkGuiCursor::NK_GuiCursor_Resize_Ew : NkGuiCursor::NK_GuiCursor_Resize_Ns;
 			ctx.DL().AddRectFilled(vis, (hov || active) ? ctx.theme.accent : ctx.theme.separator, 0.f);
 			return changed;
 		}
@@ -2028,7 +2028,7 @@ namespace nkentseu {
 				}
 			}
 
-			ctx.ButtonBehavior(id, hit, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			ctx.ButtonBehavior(id, hit, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			const bool active = (ctx.activeId == id);
 			bool changed = false;
 
@@ -2048,7 +2048,7 @@ namespace nkentseu {
 			}
 
 			if (hov || active)
-				ctx.wantCursor = vertical ? NkGuiCursor::ResizeEW : NkGuiCursor::ResizeNS;
+				ctx.wantCursor = vertical ? NkGuiCursor::NK_GuiCursor_Resize_Ew : NkGuiCursor::NK_GuiCursor_Resize_Ns;
 			ctx.DL().AddRectFilled(handle, (hov || active) ? ctx.theme.buttonHover : ctx.theme.border, 0.f);
 			return changed;
 		}
@@ -2102,7 +2102,7 @@ namespace nkentseu {
 			bool open = ctx.IsNodeOpen(id);
 			bool hov = false, held = false;
 
-			if (ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held)) {
+			if (ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held)) {
 				open = !open;
 				ctx.SetNodeOpen(id, open);
 			}
@@ -2110,7 +2110,7 @@ namespace nkentseu {
 			// ⚠️ `ouvert` est l'etat INTERMEDIAIRE d'une section, comme pour
 			//    un menu : c'est lui qui prouve qu'un corps de section est
 			//    reellement dessine -- l'inspecteur en a eu besoin le 29/08.
-			NkGuiRecord(ctx, NkGuiNature::Section, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Section, id, label, r,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 			ctx.DL().AddRectFilled(r, hov ? ctx.theme.buttonHover : ctx.theme.header, ctx.theme.rounding);
@@ -2157,7 +2157,7 @@ namespace nkentseu {
 			bool open = ctx.IsNodeOpen(id);
 
 			bool hov = false, held = false;
-			if (ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held)) {
+			if (ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held)) {
 				open = !open;
 				ctx.SetNodeOpen(id, open);
 			}
@@ -2222,7 +2222,7 @@ namespace nkentseu {
 				ctx.inputClickConsumed = true;
 				const bool submitted = TextEditField(ctx, editR, label, bufSize, true);
 
-				if (ctx.input.KeyPressed(NkGuiKey::Escape)) {
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 					int32 n = 0;
 					while (n < bufSize - 1 && ctx.renameBackup[n]) {
 						label[n] = ctx.renameBackup[n];
@@ -2244,7 +2244,7 @@ namespace nkentseu {
 			}
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 			if (clicked) {
 				open = !open;
@@ -2254,7 +2254,7 @@ namespace nkentseu {
 			// Double-clic → renommer (sauf allowRename=false), et on annule la
 			// bascule du 1er clic qui a précédé.
 			const bool startRename = (hov && ctx.input.mouseDoubleClicked[0]) ||
-									 (hov && ctx.input.KeyPressed(NkGuiKey::Enter) && ctx.input.shiftDown);
+									 (hov && ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && ctx.input.shiftDown);
 			if (startRename && allowRename && !ctx.IsDisabled()) {
 				open = !open;
 				ctx.SetNodeOpen(id, open); // restaure l'état d'avant le double-clic
@@ -2293,16 +2293,16 @@ namespace nkentseu {
 			const NkGuiId id = ctx.GetId(label);
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 			// Avant le hook, meme raison que pour ButtonEx : `StyleDraw` sort.
-			NkGuiRecord(ctx, NkGuiNature::Element, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Element, id, label, r,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (selected ? NK_GUI_ETAT_SELECTION : 0) | (hov ? NK_GUI_ETAT_SURVOLE : 0) |
 										   (held ? NK_GUI_ETAT_ENFONCE : 0)));
 
 			// Hook de style (re-skin total de la ligne).
-			if (StyleDraw(ctx, NkGuiStyleKind::Selectable, r, id, label, hov, held, selected, ctx.IsDisabled()))
+			if (StyleDraw(ctx, NkGuiStyleKind::NK_GuiStyleKind_Selectable, r, id, label, hov, held, selected, ctx.IsDisabled()))
 				return clicked;
 
 			if (selected)
@@ -2335,7 +2335,7 @@ namespace nkentseu {
 				ctx.inputClickConsumed = true;
 				const bool submitted = TextEditField(ctx, r, label, bufSize, true);
 
-				if (ctx.input.KeyPressed(NkGuiKey::Escape)) {
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 					int32 n = 0;
 					while (n < bufSize - 1 && ctx.renameBackup[n]) {
 						label[n] = ctx.renameBackup[n];
@@ -2354,12 +2354,12 @@ namespace nkentseu {
 			}
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 			// Double-clic (ou Maj+Entrée pendant survol) → renommer — sauf si
 			// l'appelant refuse le renommage de cet élément (allowRename=false).
 			const bool startRename = (hov && ctx.input.mouseDoubleClicked[0]) ||
-									 (hov && ctx.input.KeyPressed(NkGuiKey::Enter) && ctx.input.shiftDown);
+									 (hov && ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && ctx.input.shiftDown);
 			if (startRename && allowRename && !ctx.IsDisabled()) {
 				ctx.renameId = id;
 				ctx.inputId = id;
@@ -2400,7 +2400,7 @@ namespace nkentseu {
 			const NkGuiId id = ctx.GetId(label);
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			if (clicked)
 				ctx.ApplySelectClick(idx);
 
@@ -2443,7 +2443,7 @@ namespace nkentseu {
 				ctx.inputId = id;			   // garde le focus sur l'éditeur
 				ctx.inputClickConsumed = true; // empêche EndFrame de défocaliser
 				const bool submitted = TextEditField(ctx, r, label, bufSize, true);
-				if (ctx.input.KeyPressed(NkGuiKey::Escape)) {
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 					int32 n = 0;
 					while (n < bufSize - 1 && ctx.renameBackup[n]) {
 						label[n] = ctx.renameBackup[n];
@@ -2462,7 +2462,7 @@ namespace nkentseu {
 			}
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			if (clicked)
 				ctx.ApplySelectClick(idx);
 
@@ -2472,7 +2472,7 @@ namespace nkentseu {
 			// Double-clic OU Maj+Entrée sur l'item focalisé → entrer en renommage
 			// (sauf si l'appelant refuse via allowRename=false).
 			const bool startRename = (hov && ctx.input.mouseDoubleClicked[0]) ||
-									 (focused && ctx.input.KeyPressed(NkGuiKey::Enter) && ctx.input.shiftDown);
+									 (focused && ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && ctx.input.shiftDown);
 			if (startRename && allowRename && !ctx.IsDisabled()) {
 				ctx.renameId = id;
 				ctx.inputId = id;
@@ -2600,7 +2600,7 @@ namespace nkentseu {
 
 				bool hov = false, held = false;
 				if (en) {
-					if (ctx.ButtonBehavior(tid, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held)) {
+					if (ctx.ButtonBehavior(tid, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held)) {
 						// ⚠️ REFERMABLE : cliquer l'onglet ACTIF le deselectionne.
 						//    Sans ce test, une pastille ouverte se rouvrirait a
 						//    chaque clic et le tiroir ne se fermerait jamais.
@@ -2648,7 +2648,7 @@ namespace nkentseu {
 				//    et un onglet non selectionne se ressemblent au compteur, et
 				//    c'est justement la difference qu'un critere doit pouvoir
 				//    lire.
-				NkGuiRecord(ctx, NkGuiNature::Onglet, tid, lib, r,
+				NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Tab, tid, lib, r,
 						   static_cast<uint16>((selected ? NK_GUI_ETAT_SELECTION : 0)
 											   | (en ? 0 : NK_GUI_ETAT_GRISE)
 											   | (hov ? NK_GUI_ETAT_SURVOLE : 0)));
@@ -2726,7 +2726,7 @@ namespace nkentseu {
 					ctx.inputClickConsumed = true;
 					const bool submitted = TextEditField(ctx, r, labels[i], labelBufSize, true);
 
-					if (ctx.input.KeyPressed(NkGuiKey::Escape)) {
+					if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 						int32 n = 0;
 						while (n < labelBufSize - 1 && ctx.renameBackup[n]) {
 							labels[i][n] = ctx.renameBackup[n];
@@ -2748,7 +2748,7 @@ namespace nkentseu {
 				bool hov = false, held = false;
 
 				if (en) {
-					if (ctx.ButtonBehavior(tid, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held)) {
+					if (ctx.ButtonBehavior(tid, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held)) {
 						sel = i;
 						ctx.SetTabIndex(bar, i);
 					}
@@ -2824,7 +2824,7 @@ namespace nkentseu {
 			//    Un panneau cache derriere un onglet arrive ici avec un rectangle
 			//    degenere : il est note quand meme, et marque `vide` — la
 			//    difference avec « absent du releve » est tout l'interet (C2).
-			NkGuiRecord(ctx, NkGuiNature::Panneau, id, (title && *title) ? title : "", r, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Panel, id, (title && *title) ? title : "", r, NK_GUI_ETAT_AUCUN);
 			return BeginScrollFrame(ctx, id, content, false);
 		}
 
@@ -2877,9 +2877,9 @@ namespace nkentseu {
 				for (int32 i = 0; i < 8; ++i) {
 					const NkGuiId zid = id ^ (0x51000000u + static_cast<NkGuiId>(i));
 					bool hv = false, hd = false;
-					ctx.ButtonBehavior(zid, z[i].r, NkGuiButtonFlags::None, -1.f, -1.f, &hv, &hd);
+					ctx.ButtonBehavior(zid, z[i].r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hv, &hd);
 					if (hv || ctx.activeId == zid)
-						ctx.wantCursor = z[i].ns ? NkGuiCursor::ResizeNS : NkGuiCursor::ResizeEW;
+						ctx.wantCursor = z[i].ns ? NkGuiCursor::NK_GuiCursor_Resize_Ns : NkGuiCursor::NK_GuiCursor_Resize_Ew;
 					if (ctx.activeId == zid) {
 						const uint8 m = z[i].m;
 						if (m & 0x2)
@@ -2945,7 +2945,7 @@ namespace nkentseu {
 				const NkRect titleR0 = {wr0.x, wr0.y, wr0.w, tt};
 				{
 					bool hv = false, hd = false; // déplacement (barre de titre)
-					ctx.ButtonBehavior(hostId ^ 0x70571u, titleR0, NkGuiButtonFlags::None, -1.f, -1.f, &hv, &hd);
+					ctx.ButtonBehavior(hostId ^ 0x70571u, titleR0, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hv, &hd);
 					if (ctx.activeId == (hostId ^ 0x70571u)) {
 						if (ctx.input.mouseClicked[0])
 							ctx.winDragOff = {ctx.input.mousePos.x - wr0.x, ctx.input.mousePos.y - wr0.y};
@@ -3079,7 +3079,7 @@ namespace nkentseu {
 					EnsureHostRendered(ctx, m, mid, id); // dessine chrome+arbre (1×/frame, winDL → pose dockDL)
 					m = &ctx.windowMeta[mid];
 					return BeginDockedTabContent(ctx, m, id, m->dockDL, id,
-												  NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoScrollbar)); // l'onglet de l'hôte lui-même
+												  NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Scrollbar)); // l'onglet de l'hôte lui-même
 				}
 			}
 
@@ -3134,7 +3134,7 @@ namespace nkentseu {
 					} else if (m->dockNode >= 0) {
 						// dockDL = LA draw-list où le FOND a été peint → le contenu la suit.
 						return BeginDockedTabContent(ctx, m, id, m->dockDL, m->dockHost,
-													 NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoScrollbar));
+													 NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Scrollbar));
 					}
 				}
 			}
@@ -3152,11 +3152,11 @@ namespace nkentseu {
 				m->zOrder = ++ctx.windowZTop;
 			ctx.winZ[k] = m->zOrder;
 
-			const bool hasTitle = !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoTitleBar);
-			const bool canMove = hasTitle && !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoMove);
-			const bool canResize = !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoResize);
-			const bool canCol = hasTitle && !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoCollapse);
-			const bool canClose = hasTitle && open && !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoClose);
+			const bool hasTitle = !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Title_Bar);
+			const bool canMove = hasTitle && !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Move);
+			const bool canResize = !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Resize);
+			const bool canCol = hasTitle && !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Collapse);
+			const bool canClose = hasTitle && open && !NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Close);
 			const float32 th = hasTitle ? ctx.ItemHeight() : 0.f;
 			NkRect &wr = m->rect;
 			const NkRect wr0 = wr; // ancres figées (préhension)
@@ -3169,14 +3169,14 @@ namespace nkentseu {
 				if (canCol) {
 					const NkRect cr = {wr0.x + 2.f, wr0.y, th, th};
 					bool hv = false, hd = false;
-					if (ctx.ButtonBehavior(id ^ 0x1111u, cr, NkGuiButtonFlags::None, -1.f, -1.f, &hv, &hd))
+					if (ctx.ButtonBehavior(id ^ 0x1111u, cr, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hv, &hd))
 						m->collapsed = !m->collapsed;
 				}
 
 				if (canClose) {
 					const NkRect xr = {wr0.x + wr0.w - th, wr0.y, th, th};
 					bool hd = false;
-					if (ctx.ButtonBehavior(id ^ 0x2222u, xr, NkGuiButtonFlags::None, -1.f, -1.f, &closeHov, &hd) &&
+					if (ctx.ButtonBehavior(id ^ 0x2222u, xr, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &closeHov, &hd) &&
 						open)
 						*open = false;
 				}
@@ -3185,7 +3185,7 @@ namespace nkentseu {
 					const float32 lp = canCol ? th : 0.f, rp = canClose ? th : 0.f;
 					const NkRect drag = {wr0.x + lp, wr0.y, wr0.w - lp - rp, th};
 					bool hv = false, hd = false;
-					ctx.ButtonBehavior(id ^ 0x3333u, drag, NkGuiButtonFlags::None, -1.f, -1.f, &hv, &hd);
+					ctx.ButtonBehavior(id ^ 0x3333u, drag, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hv, &hd);
 
 					if (ctx.activeId == (id ^ 0x3333u)) {
 						if (ctx.input.mouseClicked[0])
@@ -3321,7 +3321,7 @@ namespace nkentseu {
 			//    contenu (large explicite, image, SameLine…) DÉPASSE vraiment. ──
 			const NkRect content = {wr.x, wr.y + th, wr.w, wr.h - th};
 			BeginScrollFrame(ctx, id ^ 0x5555u, content, /*horizontal=*/true, /*fillWidth=*/true,
-							 NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoScrollbar));
+							 NkGuiHasWinFlag(flags, NkGuiWindowFlags::NK_GuiWindowFlags_No_Scrollbar));
 			return true;
 		}
 
@@ -3741,7 +3741,7 @@ namespace nkentseu {
 							const NkRect tab = {tx, r.y, tw, th};
 							const NkGuiId tid = node.windows[i] ^ 0xDA8u;
 							bool hov = false, hd = false;
-							const bool clicked = ctx.ButtonBehavior(tid, {tab.x, tab.y, tab.w - cw, tab.h}, NkGuiButtonFlags::None,
+							const bool clicked = ctx.ButtonBehavior(tid, {tab.x, tab.y, tab.w - cw, tab.h}, NkGuiButtonFlags::NK_GuiButtonFlags_None,
 																	-1.f, -1.f, &hov, &hd);
 							bool crossHov = false, crossClick = false;
 							NkRect crossR = {0.f, 0.f, 0.f, 0.f};
@@ -3749,7 +3749,7 @@ namespace nkentseu {
 							if (cw > 0.f) {
 								crossR = {tab.x + tab.w - cw + 1.f, r.y + 4.f, cw - 6.f, th - 8.f};
 								bool cd = false;
-								crossClick = ctx.ButtonBehavior(node.windows[i] ^ 0xC105Eu, crossR, NkGuiButtonFlags::None, -1.f, -1.f,
+								crossClick = ctx.ButtonBehavior(node.windows[i] ^ 0xC105Eu, crossR, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 															   &crossHov, &cd);
 							}
 
@@ -3818,7 +3818,7 @@ namespace nkentseu {
 							const NkGuiId ovId = static_cast<NkGuiId>(0x0FF00000u) + static_cast<NkGuiId>(ni);
 							bool oh = false, od = false;
 
-							if (ctx.ButtonBehavior(ovId, ovR, NkGuiButtonFlags::None, -1.f, -1.f, &oh, &od)) {
+							if (ctx.ButtonBehavior(ovId, ovR, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &oh, &od)) {
 								ctx.dockOverflowNode = ni;
 								ctx.dockOverflowPopup = ovId ^ 0x9999u;
 								ctx.dockOverflowPos = {ovR.x - 150.f + th, ovR.y + th};
@@ -3836,7 +3836,7 @@ namespace nkentseu {
 							const NkRect addR = {r.x + r.w - addW, r.y, addW, th};
 							const NkGuiId addId = static_cast<NkGuiId>(0x0ADD0000u) + static_cast<NkGuiId>(ni);
 							bool ah = false, ad = false;
-							if (ctx.ButtonBehavior(addId, addR, NkGuiButtonFlags::None, -1.f, -1.f, &ah, &ad))
+							if (ctx.ButtonBehavior(addId, addR, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &ah, &ad))
 								ctx.dockTabAddNode = ni;
 							ctx.DL().AddRectFilled(addR, ah ? ctx.theme.tabHover : ctx.theme.tabBar, 0.f);
 							const float32 cx = addR.x + addW * 0.5f, cy = addR.y + th * 0.5f, a = 5.f;
@@ -3889,10 +3889,10 @@ namespace nkentseu {
 					}
 
 					bool hov = false, hd = false;
-					ctx.ButtonBehavior(sid, sbHit, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &hd);
+					ctx.ButtonBehavior(sid, sbHit, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &hd);
 					const bool act = (ctx.activeId == sid);
 					if (hov || act)
-						ctx.wantCursor = node.vertical ? NkGuiCursor::ResizeEW : NkGuiCursor::ResizeNS;
+						ctx.wantCursor = node.vertical ? NkGuiCursor::NK_GuiCursor_Resize_Ew : NkGuiCursor::NK_GuiCursor_Resize_Ns;
 					// ═══════════════════════════════════════════════════════
 					//  🔴 LE SEPARATEUR CONSOMME L'APPUI QU'IL PREND
 					// ═══════════════════════════════════════════════════════
@@ -4521,16 +4521,16 @@ namespace nkentseu {
 			if (NkGuiRectContains(area, ctx.input.mousePos)) {
 				bool modHeld = false;
 				switch (ctx.hscrollMod) {
-					case NkGuiKeyMod::None:
+					case NkGuiKeyMod::NK_GuiKeyMod_None:
 						modHeld = true;
 						break;
-					case NkGuiKeyMod::Shift:
+					case NkGuiKeyMod::NK_GuiKeyMod_Shift:
 						modHeld = ctx.input.shiftDown;
 						break;
-					case NkGuiKeyMod::Ctrl:
+					case NkGuiKeyMod::NK_GuiKeyMod_Ctrl:
 						modHeld = ctx.input.ctrlDown;
 						break;
-					case NkGuiKeyMod::Alt:
+					case NkGuiKeyMod::NK_GuiKeyMod_Alt:
 						modHeld = ctx.input.altDown;
 						break;
 				}
@@ -4624,9 +4624,9 @@ namespace nkentseu {
 					const NkRect up = {full.x, full.y, kScrollBarW, kScrollBarW};
 					const NkRect dn = {full.x, full.y + full.h - kScrollBarW, kScrollBarW, kScrollBarW};
 					bool uh = false, dhh = false, hld = false;
-					if (ctx.ButtonBehavior(f.id ^ 0x11111111u, up, NkGuiButtonFlags::Repeat, 0.35f, 0.05f, &uh, &hld))
+					if (ctx.ButtonBehavior(f.id ^ 0x11111111u, up, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat, 0.35f, 0.05f, &uh, &hld))
 						sy -= sbStep;
-					if (ctx.ButtonBehavior(f.id ^ 0x22222222u, dn, NkGuiButtonFlags::Repeat, 0.35f, 0.05f, &dhh, &hld))
+					if (ctx.ButtonBehavior(f.id ^ 0x22222222u, dn, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat, 0.35f, 0.05f, &dhh, &hld))
 						sy += sbStep;
 					if (sy < 0.f)
 						sy = 0.f;
@@ -4656,7 +4656,7 @@ namespace nkentseu {
 				const float32 thumbY = track.y + (maxY > 0.f ? (sy / maxY) : 0.f) * (track.h - thumbH);
 				const NkRect thumb = {track.x + 2.f, thumbY, kScrollBarW - 4.f, thumbH};
 				bool hov = false, held = false;
-				ctx.ButtonBehavior(f.id ^ 0x5C12AB37u, thumb, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(f.id ^ 0x5C12AB37u, thumb, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 				if (ctx.activeId == (f.id ^ 0x5C12AB37u) && (track.h - thumbH) > 0.f) {
 					sy = ((ctx.input.mousePos.y - track.y - thumbH * 0.5f) / (track.h - thumbH)) * maxY;
@@ -4678,9 +4678,9 @@ namespace nkentseu {
 					const NkRect lf = {full.x, full.y, kScrollBarW, kScrollBarW};
 					const NkRect rg = {full.x + full.w - kScrollBarW, full.y, kScrollBarW, kScrollBarW};
 					bool lh = false, rh = false, hld = false;
-					if (ctx.ButtonBehavior(f.id ^ 0x33333333u, lf, NkGuiButtonFlags::Repeat, 0.35f, 0.05f, &lh, &hld))
+					if (ctx.ButtonBehavior(f.id ^ 0x33333333u, lf, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat, 0.35f, 0.05f, &lh, &hld))
 						sx -= sbStep;
-					if (ctx.ButtonBehavior(f.id ^ 0x44444444u, rg, NkGuiButtonFlags::Repeat, 0.35f, 0.05f, &rh, &hld))
+					if (ctx.ButtonBehavior(f.id ^ 0x44444444u, rg, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat, 0.35f, 0.05f, &rh, &hld))
 						sx += sbStep;
 					if (sx < 0.f)
 						sx = 0.f;
@@ -4710,7 +4710,7 @@ namespace nkentseu {
 				const float32 thumbX = track.x + (maxX > 0.f ? (sx / maxX) : 0.f) * (track.w - thumbW);
 				const NkRect thumb = {thumbX, track.y + 2.f, thumbW, kScrollBarW - 4.f};
 				bool hov = false, held = false;
-				ctx.ButtonBehavior(f.id ^ 0x37AB125Cu, thumb, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(f.id ^ 0x37AB125Cu, thumb, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 				if (ctx.activeId == (f.id ^ 0x37AB125Cu) && (track.w - thumbW) > 0.f) {
 					sx = ((ctx.input.mousePos.x - track.x - thumbW * 0.5f) / (track.w - thumbW)) * maxX;
@@ -4981,9 +4981,9 @@ namespace nkentseu {
 			TableEnsureLayout(ctx);
 			const int32 n = ctx.tblCols;
 			const float32 h = ctx.tblRowH;
-			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::Borders)) != 0;
-			const bool resize = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::Resizable)) != 0;
-			const bool sortable = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::Sortable)) != 0;
+			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Borders)) != 0;
+			const bool resize = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Resizable)) != 0;
+			const bool sortable = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Sortable)) != 0;
 			const NkRect hdr = {ctx.tblX, ctx.tblY, ctx.tblColX[n] - ctx.tblX, h};
 			ctx.DL().AddRectFilled(hdr, ctx.theme.header, 0.f);
 
@@ -4993,7 +4993,7 @@ namespace nkentseu {
 				if (sortable) {
 					bool hh = false, hd = false;
 					const NkGuiId hid = ctx.tblId ^ (0x540F0000u + static_cast<NkGuiId>(c));
-					const bool clicked = ctx.ButtonBehavior(hid, cell, NkGuiButtonFlags::None, -1.f, -1.f, &hh, &hd);
+					const bool clicked = ctx.ButtonBehavior(hid, cell, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hh, &hd);
 					if (hh)
 						ctx.DL().AddRectFilled(cell, ctx.theme.buttonHover, 0.f); // survol
 					if (clicked) {
@@ -5036,9 +5036,9 @@ namespace nkentseu {
 					const NkRect grab = {bx - 3.f, ctx.tblY, 6.f, h};
 					const NkGuiId gid = ctx.tblId ^ (0x7AB10000u + static_cast<NkGuiId>(c));
 					bool hov = false, held = false;
-					ctx.ButtonBehavior(gid, grab, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+					ctx.ButtonBehavior(gid, grab, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 					if (hov || ctx.activeId == gid)
-						ctx.wantCursor = NkGuiCursor::ResizeEW;
+						ctx.wantCursor = NkGuiCursor::NK_GuiCursor_Resize_Ew;
 					if (ctx.activeId == gid) {
 						// Redistribue ENTRE les deux colonnes voisines : la frontière
 						// bouge, mais les bords c-1 (gauche) et c+1 (droite) restent
@@ -5071,7 +5071,7 @@ namespace nkentseu {
 				return;
 			TableEnsureLayout(ctx);
 			TableEndCell(ctx);
-			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::Borders)) != 0;
+			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Borders)) != 0;
 
 			if (ctx.tblRowIdx >= 0) {
 				ctx.tblY += ctx.tblRowH; // après la ligne précédente
@@ -5085,7 +5085,7 @@ namespace nkentseu {
 			const float32 base = ctx.ItemHeight();
 			ctx.tblRowH = (minHeight > base) ? minHeight : base;
 			// Zébrures : fond alterné (RowBg).
-			if ((ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::RowBg)) != 0) {
+			if ((ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Row_Bg)) != 0) {
 				const NkColor &a = ctx.theme.panel;
 				const NkColor b = {static_cast<uint8>(a.r + 10 > 255 ? 255 : a.r + 10),
 								   static_cast<uint8>(a.g + 10 > 255 ? 255 : a.g + 10),
@@ -5100,7 +5100,7 @@ namespace nkentseu {
 				return false;
 			TableEndCell(ctx);
 			ctx.tblCurCol = n;
-			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::Borders)) != 0;
+			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Borders)) != 0;
 			if (borders && n > 0)
 				ctx.DL().AddRectFilled({ctx.tblColX[n], ctx.tblY, 1.f, ctx.tblRowH}, ctx.theme.border);
 			const NkRect cell = {ctx.tblColX[n], ctx.tblY, ctx.tblColX[n + 1] - ctx.tblColX[n], ctx.tblRowH};
@@ -5129,7 +5129,7 @@ namespace nkentseu {
 				return;
 			TableEndCell(ctx);
 			const int32 n = ctx.tblCols;
-			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::Borders)) != 0;
+			const bool borders = (ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Borders)) != 0;
 			const float32 top = ctx.tblSavedLayout.cursor.y;
 			const float32 bottom = (ctx.tblRowIdx >= 0) ? ctx.tblY + ctx.tblRowH : ctx.tblY;
 			const NkRect outer = {ctx.tblX, top, ctx.tblColX[n] - ctx.tblX, bottom - top};
@@ -5151,13 +5151,13 @@ namespace nkentseu {
 			// Poignée sur le bord droit du tableau ; on override tblWidth (les colonnes
 			// étirables absorbent le delta). Borné à [120, largeur dispo].
 			float32 newTotal = tw->total;
-			if ((ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::ResizableOuter)) != 0) {
+			if ((ctx.tblFlags & static_cast<uint32>(NkGuiTableFlags::NK_GuiTableFlags_Resizable_Outer)) != 0) {
 				const NkRect grab = {ctx.tblColX[n] - 3.f, top, 6.f, bottom - top};
 				const NkGuiId gid = ctx.tblId ^ 0x7AB1FFFFu;
 				bool hov = false, held = false;
-				ctx.ButtonBehavior(gid, grab, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(gid, grab, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 				if (hov || ctx.activeId == gid)
-					ctx.wantCursor = NkGuiCursor::ResizeEW;
+					ctx.wantCursor = NkGuiCursor::NK_GuiCursor_Resize_Ew;
 				if (ctx.activeId == gid) {
 					float32 nt = ctx.input.mousePos.x - ctx.tblX;
 					if (nt < 120.f)
@@ -5487,7 +5487,7 @@ namespace nkentseu {
 			const NkRect r = ctx.NextItemRect(ww, hh);
 			bool hov = false, held = false;
 			const bool clicked =
-				ctx.ButtonBehavior(ctx.GetId(idStr), r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(ctx.GetId(idStr), r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			ctx.DL().AddRectFilled(r, ColFromF(col, false), ctx.theme.rounding);
 			ctx.DL().AddRect(r, hov ? ctx.theme.accent : ctx.theme.border, 1.f, ctx.theme.rounding);
 			return clicked;
@@ -5495,17 +5495,17 @@ namespace nkentseu {
 
 		bool ColorPicker4(NkGuiContext &ctx, const char *label, float32 *col, NkGuiColorFlags flags) noexcept {
 			const NkGuiId id = ctx.GetId(label);
-			const bool noAlpha = NkGuiHasColorFlag(flags, NkGuiColorFlags::NoAlpha);
-			const bool wheel = NkGuiHasColorFlag(flags, NkGuiColorFlags::Wheel);
-			const bool noInputs = NkGuiHasColorFlag(flags, NkGuiColorFlags::NoInputs);
+			const bool noAlpha = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_No_Alpha);
+			const bool wheel = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_Wheel);
+			const bool noInputs = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_No_Inputs);
 			const NkVec4 hsv = PickerGetHSV(ctx, id, col);
 			float32 H = hsv.x, S = hsv.y, V = hsv.z, A = noAlpha ? 1.f : col[3];
 			bool changed = false;
 
 			const NkColor WHITE{255, 255, 255, 255}, BLACK{0, 0, 0, 255};
-			const bool disc = NkGuiHasColorFlag(flags, NkGuiColorFlags::Disc);
-			const bool hexg = NkGuiHasColorFlag(flags, NkGuiColorFlags::Hexagon);
-			const bool honey = NkGuiHasColorFlag(flags, NkGuiColorFlags::Honeycomb);
+			const bool disc = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_Disc);
+			const bool hexg = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_Hexagon);
+			const bool honey = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_Honeycomb);
 			const bool radial = disc || hexg;
 			const bool bar = !wheel && !radial && !honey;
 			const float32 sq = 160.f, barW = 16.f, gap = 12.f;
@@ -5726,7 +5726,7 @@ namespace nkentseu {
 
 		bool ColorEdit4(NkGuiContext &ctx, const char *label, float32 *col, NkGuiColorFlags flags) noexcept {
 			const NkGuiId id = ctx.GetId(label);
-			const bool noAlpha = NkGuiHasColorFlag(flags, NkGuiColorFlags::NoAlpha);
+			const bool noAlpha = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_No_Alpha);
 			const float32 h = ctx.ItemHeight();
 			const NkRect row = ctx.NextItemRect(0.f, h);
 			bool changed = false;
@@ -5734,7 +5734,7 @@ namespace nkentseu {
 			// Pastille cliquable (gauche).
 			const NkRect sw = {row.x, row.y, h * 1.4f, h};
 			bool shov = false, sheld = false;
-			const bool sclick = ctx.ButtonBehavior(id, sw, NkGuiButtonFlags::None, -1.f, -1.f, &shov, &sheld);
+			const bool sclick = ctx.ButtonBehavior(id, sw, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &shov, &sheld);
 			ctx.DL().AddRectFilled(sw, ColFromF(col, false), ctx.theme.rounding);
 			ctx.DL().AddRect(sw, (shov || ctx.IsPopupOpen(id)) ? ctx.theme.accent : ctx.theme.border, 1.f, ctx.theme.rounding);
 
@@ -5764,9 +5764,9 @@ namespace nkentseu {
 
 			// Popup picker sous la pastille (dimensionné selon mode + champs).
 			if (ctx.IsPopupOpen(id)) {
-				const bool noInputs = NkGuiHasColorFlag(flags, NkGuiColorFlags::NoInputs);
+				const bool noInputs = NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_No_Inputs);
 				const float32 visualW =
-					(NkGuiHasColorFlag(flags, NkGuiColorFlags::Wheel) ? 160.f : 160.f + 12.f + 16.f) +
+					(NkGuiHasColorFlag(flags, NkGuiColorFlags::NK_GuiColorFlags_Wheel) ? 160.f : 160.f + 12.f + 16.f) +
 					(noAlpha ? 0.f : 12.f + 16.f);
 				const float32 pw = visualW + 24.f;
 				const int32 nFields = noInputs ? 0 : (6 + (noAlpha ? 0 : 1));
@@ -5815,7 +5815,7 @@ namespace nkentseu {
 			const NkRect r = ctx.NextItemRect(ww, hh);
 			bool hov = false, held = false;
 			const bool clicked =
-				ctx.ButtonBehavior(ctx.GetId(idStr), r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(ctx.GetId(idStr), r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			ctx.DL().AddRectFilled(r,
 								   held	 ? ctx.theme.buttonActive
 								   : hov ? ctx.theme.buttonHover
@@ -5839,7 +5839,7 @@ namespace nkentseu {
 				ctx.inputClickConsumed = true;
 				const bool submitted = TextEditField(ctx, field, buf, bufSize, true);
 
-				if (ctx.input.KeyPressed(NkGuiKey::Escape)) {
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 					int32 n = 0;
 					while (n < bufSize - 1 && ctx.renameBackup[n]) {
 						buf[n] = ctx.renameBackup[n];
@@ -5864,9 +5864,9 @@ namespace nkentseu {
 			// ── Affichage (+ amorce d'édition au double-clic si editable) ─────
 			bool hov = false, held = false;
 			if (editable) {
-				ctx.ButtonBehavior(id, field, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				ctx.ButtonBehavior(id, field, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 				if (hov)
-					ctx.wantCursor = NkGuiCursor::Text;
+					ctx.wantCursor = NkGuiCursor::NK_GuiCursor_Text;
 				if (hov && ctx.input.mouseDoubleClicked[0] && !ctx.IsDisabled()) {
 					ctx.renameId = id;
 					ctx.inputId = id;
@@ -6012,7 +6012,7 @@ namespace nkentseu {
 			const NkRect field = {rowR.x, rowR.y, rowR.w - labelW, rowR.h};
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, field, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, field, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 
 			if (clicked) {
 				if (ctx.IsPopupOpen(id))
@@ -6030,12 +6030,12 @@ namespace nkentseu {
 			// Echap ferme.
 			if (open) {
 				const int32 cn = itemCount < 1 ? 1 : itemCount;
-				if (ctx.input.KeyPressedRepeat(NkGuiKey::Down))
+				if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Down))
 					ctx.comboNav = (ctx.comboNav + 1) % cn;
-				if (ctx.input.KeyPressedRepeat(NkGuiKey::Up))
+				if (ctx.input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Up))
 					ctx.comboNav = (ctx.comboNav - 1 + cn) % cn;
-				ctx.comboEnter = ctx.input.KeyPressed(NkGuiKey::Enter);
-				if (ctx.input.KeyPressed(NkGuiKey::Escape))
+				ctx.comboEnter = ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Enter);
+				if (ctx.input.KeyPressed(NkGuiKey::NK_GuiKey_Escape))
 					ctx.ClosePopup();
 			}
 
@@ -6167,7 +6167,7 @@ namespace nkentseu {
 			ctx.menuBarOverflows = false;
 			ctx.menuBarOverflowOpen = false;
 			ctx.menuBarOverflowCount = 0;
-			NkGuiRecord(ctx, NkGuiNature::BarreMenus, ctx.GetId("##barre-menus"), "", rect, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu_Bar, ctx.GetId("##barre-menus"), "", rect, NK_GUI_ETAT_AUCUN);
 			return true;
 		}
 
@@ -6251,7 +6251,7 @@ namespace nkentseu {
 			ctx.menuBarX = x + kMenuBarOverflowW;
 
 			bool hov = false, held = false;
-			(void)ctx.ButtonBehavior(id, titleR, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			(void)ctx.ButtonBehavior(id, titleR, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			const bool alreadyOpen = (ctx.popupDepth > 0 && ctx.popupStack[0] == id);
 			// MÊME RÈGLE QUE LES TITRES DE LA BANDE : ouverture au PRESS par test
 			// géométrique (pas sur le survol résolu de l'image précédente), et le
@@ -6271,7 +6271,7 @@ namespace nkentseu {
 			// titres devant lui, il reste « … ».
 			const bool menuUnique = ctx.menuBarPlacedTitles == 0;
 			const char *sign = menuUnique ? "\xE2\x98\xB0" : "\xE2\x80\xA6";
-			NkGuiRecord(ctx, NkGuiNature::Menu, id, sign, titleR,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu, id, sign, titleR,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 			if (hov || open)
@@ -6397,7 +6397,7 @@ namespace nkentseu {
 			}
 
 			bool hov = false, held = false;
-			const bool clicked = ctx.ButtonBehavior(id, titleR, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+			const bool clicked = ctx.ButtonBehavior(id, titleR, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 			const bool curOpen = (ctx.popupDepth > level && ctx.popupStack[level] == id);
 
 			if (inBar) {
@@ -6432,7 +6432,7 @@ namespace nkentseu {
 			//    « rien ne s'est passe » d'« un menu attend un choix » — c'est
 			//    exactement ce qui a laisse le sous-menu des backends non prouve
 			//    deux tours de suite.
-			NkGuiRecord(ctx, NkGuiNature::Menu, id, label, titleR,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu, id, label, titleR,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 
@@ -6574,7 +6574,7 @@ namespace nkentseu {
 
 			bool clicked = false, hov = false, held = false;
 			if (enabled) {
-				clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
+				clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hov, &held);
 				if (hov) {
 					if (style)
 						ctx.DL().AddRectFilled(r, ms.hover, ms.radius);
@@ -6591,7 +6591,7 @@ namespace nkentseu {
 			//    devaient etre releves ICI et nulle part ailleurs. C'est le
 			//    critere C3 — sans eux, le grisage exige par Rodolf sur les menus
 			//    des deux applications reste improuvable.
-			NkGuiRecord(ctx, NkGuiNature::EntreeMenu, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Menu_Entry, id, label, r,
 					   static_cast<uint16>((enabled ? 0 : NK_GUI_ETAT_GRISE) | (checked ? NK_GUI_ETAT_COCHE : 0) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)),
 					   shortcut);

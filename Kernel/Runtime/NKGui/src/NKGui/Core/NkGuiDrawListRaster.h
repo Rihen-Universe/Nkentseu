@@ -128,7 +128,7 @@ namespace nkentseu {
 								continue;
 						}
 						const NkGuiRasterTexture *tex = nullptr;
-						if (c.type == NkGuiDrawCmdType::TexturedTriangles && c.texId != 0u) {
+						if (c.type == NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles && c.texId != 0u) {
 							tex = Texture(c.texId);
 							if (!tex)
 								++unknown;
@@ -233,24 +233,24 @@ namespace nkentseu {
 									  (float32)d[3] / 255.f};
 					float32 o[4];
 					switch (mode) {
-						case NkGuiBlend::Multiply: // GL_DST_COLOR / GL_ZERO, sur les quatre canaux
+						case NkGuiBlend::NK_GuiBlend_Multiply: // GL_DST_COLOR / GL_ZERO, sur les quatre canaux
 							for (int32 k = 0; k < 4; ++k)
 								o[k] = s[k] * dst[k];
 							break;
-						case NkGuiBlend::Screen: // ONE / ONE_MINUS_SRC_COLOR ; alpha ONE / ONE_MINUS_SRC_ALPHA
+						case NkGuiBlend::NK_GuiBlend_Screen: // ONE / ONE_MINUS_SRC_COLOR ; alpha ONE / ONE_MINUS_SRC_ALPHA
 							for (int32 k = 0; k < 3; ++k)
 								o[k] = s[k] + dst[k] * (1.f - s[k]);
 							o[3] = s[3] + dst[3] * (1.f - s[3]);
 							break;
-						case NkGuiBlend::Darken: // equation MIN (facteurs ignores), les quatre canaux
+						case NkGuiBlend::NK_GuiBlend_Darken: // equation MIN (facteurs ignores), les quatre canaux
 							for (int32 k = 0; k < 4; ++k)
 								o[k] = s[k] < dst[k] ? s[k] : dst[k];
 							break;
-						case NkGuiBlend::Lighten: // equation MAX
+						case NkGuiBlend::NK_GuiBlend_Lighten: // equation MAX
 							for (int32 k = 0; k < 4; ++k)
 								o[k] = s[k] > dst[k] ? s[k] : dst[k];
 							break;
-						case NkGuiBlend::PlusLighter: // ONE / ONE ; alpha ONE / ONE_MINUS_SRC_ALPHA
+						case NkGuiBlend::NK_GuiBlend_Plus_Lighter: // ONE / ONE ; alpha ONE / ONE_MINUS_SRC_ALPHA
 							for (int32 k = 0; k < 3; ++k)
 								o[k] = s[k] + dst[k];
 							o[3] = s[3] + dst[3] * (1.f - s[3]);
@@ -346,7 +346,7 @@ namespace nkentseu {
 								for (int32 k = 0; k < 4; ++k)
 									s[k] *= t[k];
 							}
-							if (s[3] <= 0.f && mode == NkGuiBlend::Alpha)
+							if (s[3] <= 0.f && mode == NkGuiBlend::NK_GuiBlend_Alpha)
 								continue;
 							Blend(mPx.Data() + ((usize)y * (usize)mW + (usize)x) * 4u, s, mode);
 						}

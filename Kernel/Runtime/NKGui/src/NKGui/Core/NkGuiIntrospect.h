@@ -30,27 +30,27 @@ namespace nkentseu {
 		 * @note `Count` sert aussi de « toute nature » dans NkGuiIntrospectFind.
 		 */
 		enum class NkGuiNature : uint8 {
-			Inconnu = 0,
-			Fenetre,	///< Begin/End (fenetre flottante ou ancree)
-			Panneau,	///< BeginPanel/BeginChild (zone titree)
-			BarreMenus, ///< BeginMenuBar
-			Menu,		///< BeginMenu (titre de barre OU sous-menu)
-			EntreeMenu, ///< MenuItem
-			Separateur,
-			Bouton,
-			Case,	 ///< Checkbox / tri-etat
-			Texte,	 ///< Text (libelle non interactif)
-			Element, ///< Selectable (ligne de liste, item d'arbre)
-			Onglet,
-			Champ,   ///< saisie texte
-			Reglage,
-			Region,  ///< zone CALCULEE par l'application (region d'un panneau hote,
+			NK_GuiNature_Unknown = 0,
+			NK_GuiNature_Window,	///< Begin/End (fenetre flottante ou ancree)
+			NK_GuiNature_Panel,	///< BeginPanel/BeginChild (zone titree)
+			NK_GuiNature_Menu_Bar, ///< BeginMenuBar
+			NK_GuiNature_Menu,		///< BeginMenu (titre de barre OU sous-menu)
+			NK_GuiNature_Menu_Entry, ///< MenuItem
+			NK_GuiNature_Separator,
+			NK_GuiNature_Button,
+			NK_GuiNature_Checkbox,	 ///< Checkbox / tri-etat
+			NK_GuiNature_Text,	 ///< Text (libelle non interactif)
+			NK_GuiNature_Element, ///< Selectable (ligne de liste, item d'arbre)
+			NK_GuiNature_Tab,
+			NK_GuiNature_Field,   ///< saisie texte
+			NK_GuiNature_Setting,
+			NK_GuiNature_Region,  ///< zone CALCULEE par l'application (region d'un panneau hote,
 					 ///< aire de dessin) : un vrai rectangle, mais pas un widget
-			Section, ///< CollapsingHeader (en-tete repliable) -- ajoute le 29/08,
+			NK_GuiNature_Section, ///< CollapsingHeader (en-tete repliable) -- ajoute le 29/08,
 					 ///< le jour ou l'inspecteur a eu besoin de prouver ses
 					 ///< sections ouvertes : la regle « trois lignes le jour ou un
 					 ///< chantier en a besoin », appliquee
-			Mesure,  ///< ⚠️ QUATRE NOMBRES QUI NE SONT PAS UNE GEOMETRIE (zoom,
+			NK_GuiNature_Measure,  ///< ⚠️ QUATRE NOMBRES QUI NE SONT PAS UNE GEOMETRIE (zoom,
 					 ///< deplacement, compte...). Une application publie parfois un
 					 ///< etat interne dans le releve parce qu'aucun banc ne peut
 					 ///< l'atteindre autrement — le cas mesure est `canvas.vue`, qui
@@ -60,7 +60,7 @@ namespace nkentseu {
 					 ///< deplacement nul. **Une fausse alerte dans un instrument coute
 					 ///< plus cher que pas d'alerte du tout** : elle apprend a ne plus
 					 ///< le lire.
-			Count
+			NK_GuiNature_Count
 		};
 
 		// Etats, en MASQUE : ils se cumulent (une entree peut etre grisee ET
@@ -117,7 +117,7 @@ namespace nkentseu {
 				static constexpr int32 KeyMax = 48;
 
 				NkGuiId id = NKGUI_ID_NONE;
-				NkGuiNature nature = NkGuiNature::Inconnu;
+				NkGuiNature nature = NkGuiNature::NK_GuiNature_Unknown;
 				uint16 states = NK_GUI_ETAT_AUCUN;
 				int16 level = 0; ///< imbrication : -1 = couche principale, 0..N = niveau de popup
 				NkRect rect = {0.f, 0.f, 0.f, 0.f};
@@ -242,11 +242,11 @@ namespace nkentseu {
 		 *    EST dans le releve avec NK_GUI_ETAT_VIDE ou NK_GUI_ETAT_HORS_VUE.
 		 * @param ctx Le contexte NKGui, après EndFrame.
 		 * @param label Le libellé cherché, comparé exactement.
-		 * @param nature La nature exigée ; NkGuiNature::Count : toute nature.
+		 * @param nature La nature exigée ; NkGuiNature::NK_GuiNature_Count : toute nature.
 		 * @return La première note trouvée, ou nul si aucun contrôle de ce nom ne s'est soumis.
 		 */
 		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectFind(const NkGuiContext &ctx, const char *label,
-																   NkGuiNature nature = NkGuiNature::Count) noexcept;
+																   NkGuiNature nature = NkGuiNature::NK_GuiNature_Count) noexcept;
 
 		// ── Rendu texte ───────────────────────────────────────────────────────
 		/**

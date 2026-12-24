@@ -125,7 +125,7 @@ namespace {
 	}
 
 	/// Une commande d'un carré (deux triangles) ; `rang` change ses positions et sa couleur.
-	void Carre(NkGuiDrawList &dl, int32 rang, uint32 texture, NkRect coupe, NkGuiBlend melange = NkGuiBlend::Alpha) {
+	void Carre(NkGuiDrawList &dl, int32 rang, uint32 texture, NkRect coupe, NkGuiBlend melange = NkGuiBlend::NK_GuiBlend_Alpha) {
 		const float32 x = static_cast<float32>(rang % 17) * 3.f, y = static_cast<float32>(rang % 11) * 5.f;
 		const uint32 base = dl.vtx.Size(), col = 0xFF102030u + static_cast<uint32>(rang) * 7u;
 		const float32 c[4][2] = {{0.f, 0.f}, {9.f, 0.f}, {9.f, 9.f}, {0.f, 9.f}};
@@ -137,7 +137,7 @@ namespace {
 			dl.vtx.PushBack(v);
 		}
 		NkGuiDrawCmd dc;
-		dc.type = texture ? NkGuiDrawCmdType::TexturedTriangles : NkGuiDrawCmdType::Triangles;
+		dc.type = texture ? NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles : NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
 		dc.texId = texture;
 		dc.clipRect = coupe;
 		dc.blend = melange;
@@ -170,8 +170,8 @@ namespace {
 				t.w = x1 - x0;
 				t.h = y1 - y0;
 			}
-			t.texture = dc.type == NkGuiDrawCmdType::TexturedTriangles && dc.texId == imageId ? imageDorsal : 0u;
-			t.melange = dc.blend == NkGuiBlend::Multiply ? NkBlendMode::NK_MULTIPLY : NkBlendMode::NK_ALPHA;
+			t.texture = dc.type == NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles && dc.texId == imageId ? imageDorsal : 0u;
+			t.melange = dc.blend == NkGuiBlend::NK_GuiBlend_Multiply ? NkBlendMode::NK_MULTIPLY : NkBlendMode::NK_ALPHA;
 			for (uint32 k = 0; k < dc.idxCount; k += 3u) {
 				for (int32 i = 0; i < 3; ++i) {
 					const NkGuiVertex &v = dl.vtx[dl.idx[dc.idxOffset + k + static_cast<uint32>(i)]];
@@ -217,7 +217,7 @@ namespace {
 		Carre(dl, n++, 0u, TOUT);
 		Carre(dl, n++, IMAGE, TOUT);
 		Carre(dl, n++, 0u, SALLE);
-		Carre(dl, n++, IMAGE, SALLE, NkGuiBlend::Multiply);
+		Carre(dl, n++, IMAGE, SALLE, NkGuiBlend::NK_GuiBlend_Multiply);
 		Carre(dl, n++, 0u, SALLE);
 	}
 

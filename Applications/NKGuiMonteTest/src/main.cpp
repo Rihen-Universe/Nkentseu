@@ -2199,7 +2199,7 @@ int main(int argc, char **argv) {
 		//     avait ete une passe sur l'archive, ce cas exigerait un rechargement
 		//     du document -- et l'utilisateur ne pourrait pas basculer en cours
 		//     de route.
-		table.SetVariant(NkGuiThemeVariant::Clair);
+		table.SetVariant(NkGuiThemeVariant::NK_GuiThemeVariant_Light);
 		const Montage clair = MonterTexte(kDocJ, (uint32)(sizeof(kDocJ) - 1u), 300, 80);
 		g_garderPixels = false;
 		const uint32 orangeClair = ComptePixelsCouleur(clair, 0xC97A08FFu);
@@ -2210,7 +2210,7 @@ int main(int argc, char **argv) {
 		CheckEq(sombreEnClair, 0u,
 				"   NEGATIF : et la valeur Sombre a DISPARU — ce n'est pas un ajout");
 		Check(clair.empreinte != sombre.empreinte, "   les deux images different");
-		table.SetVariant(NkGuiThemeVariant::Sombre);
+		table.SetVariant(NkGuiThemeVariant::NK_GuiThemeVariant_Dark);
 
 		// ── (4) UN JETON INCONNU NE DEVIENT PAS NOIR ──────────────────────
 		static const char kInconnu[] =
@@ -2658,15 +2658,15 @@ int main(int argc, char **argv) {
 				printf("        %-12s %-7s %.2f\n", disp[0].dockings[k].panel.CStr(),
 					   NkGuiSideName(disp[0].dockings[k].side),
 					   (double)disp[0].dockings[k].fraction);
-			Check(disp[0].dockings[0].side == NkGuiSide::Centre, "   `vue` au centre");
+			Check(disp[0].dockings[0].side == NkGuiSide::NK_GuiSide_Center, "   `vue` au centre");
 			// ⚠️ LE CENTRE N'A PAS DE FRACTION, et c'est un critere : il prend ce
 			//    qui reste. Lui en donner une lui ferait dire deux choses.
 			Check(!disp[0].dockings[0].aFraction, "   et le centre n'a PAS de fraction");
-			Check(disp[0].dockings[1].side == NkGuiSide::Gauche
+			Check(disp[0].dockings[1].side == NkGuiSide::NK_GuiSide_Left
 					  && disp[0].dockings[1].fraction > 0.15f
 					  && disp[0].dockings[1].fraction < 0.17f,
 				  "   `scene` a gauche a 0,16 — le POINT decimal est lu, pas la virgule");
-			Check(disp[0].dockings[3].side == NkGuiSide::Bas, "   `sequenceur` en bas");
+			Check(disp[0].dockings[3].side == NkGuiSide::NK_GuiSide_Bottom, "   `sequenceur` en bas");
 		}
 
 		// ── LES TROIS REFUS, ET ILS NE SE CONFONDENT PAS ─────────────────

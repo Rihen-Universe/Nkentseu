@@ -48,7 +48,7 @@ namespace nkentseu {
 		 * @note L'application écrit l'état brut avant NkGuiContext::BeginFrame, qui appelle NkGuiInput::NewFrame.
 		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiInput {
-				static constexpr int32 KeyCount = static_cast<int32>(NkGuiKey::Count);
+				static constexpr int32 KeyCount = static_cast<int32>(NkGuiKey::NK_GuiKey_Count);
 
 				NkVec2 mousePos{0.f, 0.f};
 				/// Le deplacement depuis l'image precedente. DERIVE par `NewFrame`,

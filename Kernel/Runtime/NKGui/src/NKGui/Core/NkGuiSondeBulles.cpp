@@ -18,7 +18,7 @@ namespace nkentseu {
 
 		namespace {
 
-			enum class NkPhase : uint8 { Eteinte, Attente, Reference, Point, Fin };
+			enum class NkPhase : uint8 { NK_Phase_Off, NK_Phase_Wait, NK_Phase_Reference, NK_Phase_Point, NK_Phase_End };
 
 			struct NkBox {
 					float32 x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
@@ -56,7 +56,7 @@ namespace nkentseu {
 					bool active = false;   ///< la sonde promene la souris
 					bool draw = false; ///< seulement les boites d'un releve
 					char snapshot[512] = {};
-					NkPhase phase = NkPhase::Eteinte;
+					NkPhase phase = NkPhase::NK_Phase_Off;
 					int32 image = 0;
 					int32 pending = 120;
 					int32 step = 8;
@@ -316,7 +316,7 @@ namespace nkentseu {
 				if (d && *d) {
 					e.draw = true;
 					ReadSnapshot(e, d);
-					e.phase = NkPhase::Fin;
+					e.phase = NkPhase::NK_Phase_End;
 					return;
 				}
 
@@ -338,7 +338,7 @@ namespace nkentseu {
 					e.zh = q[3];
 				}
 
-				e.phase = NkPhase::Attente;
+				e.phase = NkPhase::NK_Phase_Wait;
 			}
 
 			void WriteSnapshot() noexcept {
@@ -531,7 +531,7 @@ namespace nkentseu {
 			const NkProbeState &e = E();
 			if (!e.active && !e.draw)
 				return 0;
-			return e.phase == NkPhase::Fin ? 2 : 1;
+			return e.phase == NkPhase::NK_Phase_End ? 2 : 1;
 		}
 
 		void NkGuiBubbleProbeFrameStart(NkGuiContext &ctx, float32 &dt) noexcept {
@@ -550,7 +550,7 @@ namespace nkentseu {
 			if (!e.active && !e.draw)
 				return;
 			float32 x = -40.f, y = -40.f; // dehors, sans etre une sentinelle
-			if (e.phase == NkPhase::Point)
+			if (e.phase == NkPhase::NK_Phase_Point)
 				CurrentPoint(e, x, y);
 			ctx.input.mousePos = NkVec2{x, y};
 		}
@@ -560,7 +560,7 @@ namespace nkentseu {
 			if (!e.active && !e.draw)
 				return;
 			if (ctx.tooltipPose && e.active) {
-				if (e.phase == NkPhase::Point) {
+				if (e.phase == NkPhase::NK_Phase_Point) {
 					e.bubbleSeen = true;
 					Copy(e.bubbleText, (int32)sizeof(e.bubbleText), ctx.tooltipText);
 				}
@@ -568,7 +568,7 @@ namespace nkentseu {
 				ctx.tooltipPose = false; // jamais peinte : elle changerait l'image comparee
 			}
 
-			if (e.phase != NkPhase::Fin || !ctx.font || !ctx.font->Valid())
+			if (e.phase != NkPhase::NK_Phase_End || !ctx.font || !ctx.font->Valid())
 				return;
 			int32 n = 0;
 			for (usize i = 0; i < e.elements.Size(); ++i) {
@@ -593,15 +593,15 @@ namespace nkentseu {
 			e.viewH = ctx.viewH;
 
 			switch (e.phase) {
-				case NkPhase::Attente:
+				case NkPhase::NK_Phase_Wait:
 					if (e.image == 0)
 						printf("[sonde-bulles] attente %d images ; pas %d px\n", e.pending, e.step);
 					if (++e.image >= e.pending) {
-						e.phase = NkPhase::Reference;
+						e.phase = NkPhase::NK_Phase_Reference;
 						e.image = 0;
 					}
 					break;
-				case NkPhase::Reference: {
+				case NkPhase::NK_Phase_Reference: {
 					// Deux images souris dehors ; la reference est la seconde.
 					if (++e.image < 2)
 						break;
@@ -633,16 +633,16 @@ namespace nkentseu {
 					e.bubbleSeen = false;
 
 					if (e.iy < e.ny) {
-						e.phase = NkPhase::Point;
+						e.phase = NkPhase::NK_Phase_Point;
 					} else {
 						RemoveFollowMouse(e);
 						WriteSnapshot();
 						printf("[sonde-bulles] releve ecrit : %s\n", e.snapshot);
-						e.phase = NkPhase::Fin;
+						e.phase = NkPhase::NK_Phase_End;
 					}
 					break;
 				}
-				case NkPhase::Point: {
+				case NkPhase::NK_Phase_Point: {
 					// Deux images par point : le survol de NKGui suit d'une image (hotIdPrev).
 					if (++e.image < 2)
 						break;
@@ -674,7 +674,7 @@ namespace nkentseu {
 						printf("[sonde-bulles] rangee %d/%d ; elements %d ; reactifs %d ; bruit %d\n", e.iy, e.ny,
 							   (int)e.elements.Size(), e.reactive, e.noise);
 						fflush(stdout);
-						e.phase = NkPhase::Reference;
+						e.phase = NkPhase::NK_Phase_Reference;
 					}
 					break;
 				}

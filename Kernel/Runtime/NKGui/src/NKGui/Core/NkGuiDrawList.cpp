@@ -76,7 +76,7 @@ namespace nkentseu {
 				c.blend = blend;
 				c.idxOffset = static_cast<uint32>(idx.Size());
 				c.idxCount = 0;
-				c.type = texId ? NkGuiDrawCmdType::TexturedTriangles : NkGuiDrawCmdType::Triangles;
+				c.type = texId ? NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles : NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
 				cmds.PushBack(c);
 			}
 

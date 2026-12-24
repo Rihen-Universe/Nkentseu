@@ -24,10 +24,10 @@ namespace nkentseu {
 		 *    l'autre, et le désaccord se serait vu en PIXELS, jamais dans un compteur.
 		 *    C'est exactement la forme que prennent déjà les registres des jetons et
 		 *    des icônes.
-		 * @return La cible courante, modifiable, statique au processus ; NkGuiTarget::Toutes au départ.
+		 * @return La cible courante, modifiable, statique au processus ; NkGuiTarget::NK_GuiTarget_All au départ.
 		 */
 		inline NkGuiTarget &NkGMutableTarget() noexcept {
-			static NkGuiTarget s = NkGuiTarget::Toutes;
+			static NkGuiTarget s = NkGuiTarget::NK_GuiTarget_All;
 			return s;
 		}
 
@@ -37,7 +37,7 @@ namespace nkentseu {
 			// compilation dit. Mettre le défaut compilé DANS la variable à
 			// l'initialisation aurait marché aussi — et aurait rendu impossible de
 			// distinguer « l'hôte a demandé Bureau » de « on tourne sur un PC ».
-			if (c == NkGuiTarget::Toutes)
+			if (c == NkGuiTarget::NK_GuiTarget_All)
 				return NkGuiCompiledTarget();
 			return c;
 		}

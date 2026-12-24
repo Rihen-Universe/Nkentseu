@@ -1685,7 +1685,7 @@ int nkmain(const NkEntryState &state) {
 		if (settingsOpen && hasGui) {
 			nkgui::SetNextWindowPos(gui, (vp.x - 500.0f) * 0.5f, (vp.y - 470.0f) * 0.5f);
 			nkgui::SetNextWindowSize(gui, 500.0f, 470.0f);
-			if (nkgui::Begin(gui, "Reglages", &settingsOpen, nkgui::NkGuiWindowFlags::NoCollapse)) {
+			if (nkgui::Begin(gui, "Reglages", &settingsOpen, nkgui::NkGuiWindowFlags::NK_GuiWindowFlags_No_Collapse)) {
 				if (nkgui::Button(gui, settingsTab == 0 ? "[ Preferences ]" : "Preferences"))
 					settingsTab = 0;
 				gui.SameLine();
@@ -1913,7 +1913,7 @@ int nkmain(const NkEntryState &state) {
 				nkgui::SetNextWindowPos(gui, (vp.x - 470.0f) * 0.5f, (vp.y - 180.0f) * 0.5f);
 				nkgui::SetNextWindowSize(gui, 470.0f, 180.0f);
 				bool ouverte = true;
-				if (nkgui::Begin(gui, "Fermer NkRef", &ouverte, nkgui::NkGuiWindowFlags::NoCollapse)) {
+				if (nkgui::Begin(gui, "Fermer NkRef", &ouverte, nkgui::NkGuiWindowFlags::NK_GuiWindowFlags_No_Collapse)) {
 					nkgui::Text(gui, "Cette planche a change depuis le dernier enregistrement.");
 					nkgui::Separator(gui);
 					if (nkgui::Button(gui, "Enregistrer et fermer")) {

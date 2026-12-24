@@ -87,21 +87,21 @@ namespace nkentseu {
 		 *       contenu.
 		 */
 		enum class NkGuiInteract : uint8 {
-			None = 0,
-			HoverWidget,  ///< survol d'un widget
-			EditWidget,	  ///< édition active (slider/input…)
-			MoveWindow,	  ///< déplacement d'une fenêtre (barre de titre / onglet)
-			ResizeWindow, ///< redimensionnement (bord/coin — cf. edge)
-			DragSplitter, ///< glissement d'un séparateur de dock
-			DragTab,	  ///< glissement d'un onglet (réordre / détache)
-			DockTarget	  ///< visée d'une cible de dock (boussole)
+			NK_GuiInteract_None = 0,
+			NK_GuiInteract_Hover_Widget,  ///< survol d'un widget
+			NK_GuiInteract_Edit_Widget,	  ///< édition active (slider/input…)
+			NK_GuiInteract_Move_Window,	  ///< déplacement d'une fenêtre (barre de titre / onglet)
+			NK_GuiInteract_Resize_Window, ///< redimensionnement (bord/coin — cf. edge)
+			NK_GuiInteract_Drag_Splitter, ///< glissement d'un séparateur de dock
+			NK_GuiInteract_Drag_Tab,	  ///< glissement d'un onglet (réordre / détache)
+			NK_GuiInteract_Dock_Target	  ///< visée d'une cible de dock (boussole)
 		};
 
 		// Bord/coin concerné lors d'un ResizeWindow (bitmask).
 		/**
 		 * @brief Bords et coins concernés par un redimensionnement de fenêtre, en masque de bits.
 		 */
-		enum class NkGuiEdge : uint8 { None = 0, Left = 1 << 0, Right = 1 << 1, Top = 1 << 2, Bottom = 1 << 3 };
+		enum class NkGuiEdge : uint8 { NK_GuiEdge_None = 0, NK_GuiEdge_Left = 1 << 0, NK_GuiEdge_Right = 1 << 1, NK_GuiEdge_Top = 1 << 2, NK_GuiEdge_Bottom = 1 << 3 };
 
 		/**
 		 * @brief Réunit deux masques de bords.
@@ -128,67 +128,67 @@ namespace nkentseu {
 		 * @brief Les touches d'édition suivies par NKGui (pour la répétition au maintien et les raccourcis).
 		 */
 		enum class NkGuiKey : uint8 {
-			Left = 0,
-			Right,
-			Up,
-			Down,
-			Home,
-			End,
-			Backspace,
-			Delete,
-			Enter,
-			Escape,
+			NK_GuiKey_Left = 0,
+			NK_GuiKey_Right,
+			NK_GuiKey_Up,
+			NK_GuiKey_Down,
+			NK_GuiKey_Home,
+			NK_GuiKey_End,
+			NK_GuiKey_Backspace,
+			NK_GuiKey_Delete,
+			NK_GuiKey_Enter,
+			NK_GuiKey_Escape,
 			// Touches additionnelles pour les raccourcis (Ctrl+lettre, F2/F5, Tab, chiffres).
-			Tab,
-			F2,
-			F5,
-			C,
-			D,
-			H,
-			L,
-			N,
-			Num0,
-			Num1,
-			Num2,
+			NK_GuiKey_Tab,
+			NK_GuiKey_F2,
+			NK_GuiKey_F5,
+			NK_GuiKey_C,
+			NK_GuiKey_D,
+			NK_GuiKey_H,
+			NK_GuiKey_L,
+			NK_GuiKey_N,
+			NK_GuiKey_Num_0,
+			NK_GuiKey_Num_1,
+			NK_GuiKey_Num_2,
 			// Raccourcis éditeur (Phase 4) : G, K, /, [, ], Z/Y (undo/redo).
-			G,
-			K,
-			Slash,
-			LBracket,
-			RBracket,
-			Z,
-			Y,
+			NK_GuiKey_G,
+			NK_GuiKey_K,
+			NK_GuiKey_Slash,
+			NK_GuiKey_L_Bracket,
+			NK_GuiKey_R_Bracket,
+			NK_GuiKey_Z,
+			NK_GuiKey_Y,
 			// Zoom éditeur (Ctrl+-/Ctrl+=) : touches - et =.
-			Minus,
-			Equal,
+			NK_GuiKey_Minus,
+			NK_GuiKey_Equal,
 			// Recherche/remplacement : F (Ctrl+F). H existe déjà (Ctrl+H).
-			F,
+			NK_GuiKey_F,
 			// Autocompletion manuelle (Ctrl+Espace).
-			Space,
+			NK_GuiKey_Space,
 			// QoL editeur : F8 erreurs, F12 references, chords Ctrl+K (J/I/0), onglets (W/T),
 			// Ctrl+Maj+O structure, Ctrl+Maj+\ minimap.
-			F8,
-			F12,
-			J,
-			W,
-			T,
+			NK_GuiKey_F8,
+			NK_GuiKey_F12,
+			NK_GuiKey_J,
+			NK_GuiKey_W,
+			NK_GuiKey_T,
 			// Raccourcis de scene du modeleur : X supprime, P parente.
-			X,
-			P,
-			V,
-			I,
-			O,
-			Backslash,
-			Period, // Ctrl+. : quick fix
+			NK_GuiKey_X,
+			NK_GuiKey_P,
+			NK_GuiKey_V,
+			NK_GuiKey_I,
+			NK_GuiKey_O,
+			NK_GuiKey_Backslash,
+			NK_GuiKey_Period, // Ctrl+. : quick fix
 			// Navigation du launcher (Ctrl+3..6) et Parametres (Ctrl+,).
 			// Ces touches MANQUAIENT : l'ecran Parametres annoncait pourtant
 			// Ctrl+1..6 et Ctrl+, — des raccourcis qu'aucun code ne pouvait
 			// recevoir, faute de code de touche. Signale en beta (issue #12).
-			Num3,
-			Num4,
-			Num5,
-			Num6,
-			Comma,
+			NK_GuiKey_Num_3,
+			NK_GuiKey_Num_4,
+			NK_GuiKey_Num_5,
+			NK_GuiKey_Num_6,
+			NK_GuiKey_Comma,
 			// ── LE MEME MANQUE, RELEVE UNE SECONDE FOIS (NkUIDesign, 2026-09-01) ──
 			// 📌 A ET R MANQUENT ENCORE, et le symptome est exactement celui
 			//    raconte juste au-dessus : NkUIDesign a branche six raccourcis
@@ -221,7 +221,7 @@ namespace nkentseu {
 			//    avant d'ecrire, pas suppose : `NkGuiKey` n'est **serialisee nulle
 			//    part**, n'est **jamais convertie en un nombre stocke**, et sa
 			//    seule lecture numerique est
-			//    `NkGuiInput::KeyCount = (int32)NkGuiKey::Count`, qui dimensionne
+			//    `NkGuiInput::KeyCount = (int32)NkGuiKey::NK_GuiKey_Count`, qui dimensionne
 			//    un tableau EN MEMOIRE. Ajouter avant `Count` ne fait donc que
 			//    l'agrandir.
 			//
@@ -236,32 +236,32 @@ namespace nkentseu {
 			//    qu'elle a l'air presente : on la lit dans l'enum, on conclut que
 			//    le socle sait la recevoir, et on cherche le defaut ailleurs.*
 			//    Corrige dans le meme lot. C'est la que la boucle se referme.
-			A,
-			B,
-			E,
-			M,
-			Q,
-			R,
-			S,
-			U,
+			NK_GuiKey_A,
+			NK_GuiKey_B,
+			NK_GuiKey_E,
+			NK_GuiKey_M,
+			NK_GuiKey_Q,
+			NK_GuiKey_R,
+			NK_GuiKey_S,
+			NK_GuiKey_U,
 			// (05/10) Le PAVE NUMERIQUE, distinct des chiffres du haut : les vues 3D
 			// de la famille (NKCraft : 1 face, 3 droite, 7 dessus, 5 ortho, . cadrer).
-			Kp0,
-			Kp1,
-			Kp2,
-			Kp3,
-			Kp4,
-			Kp5,
-			Kp6,
-			Kp7,
-			Kp8,
-			Kp9,
-			KpPoint,
+			NK_GuiKey_Kp_0,
+			NK_GuiKey_Kp_1,
+			NK_GuiKey_Kp_2,
+			NK_GuiKey_Kp_3,
+			NK_GuiKey_Kp_4,
+			NK_GuiKey_Kp_5,
+			NK_GuiKey_Kp_6,
+			NK_GuiKey_Kp_7,
+			NK_GuiKey_Kp_8,
+			NK_GuiKey_Kp_9,
+			NK_GuiKey_Kp_Point,
 			// (07/10) Page haut / Page bas : une liste longue (l'explorateur de NKCode) s'y
 			// parcourt par pages, comme VS Code. AJOUTEES AVANT `Count` (cf. plus haut).
-			PageUp,
-			PageDown,
-			Count
+			NK_GuiKey_Page_Up,
+			NK_GuiKey_Page_Down,
+			NK_GuiKey_Count
 		};
 
 		// ── Flags de Table ────────────────────────────────────────────────────
@@ -269,13 +269,13 @@ namespace nkentseu {
 		 * @brief Options d'une table (bordures, zébrures, tri...), en masque de bits.
 		 */
 		enum class NkGuiTableFlags : uint32 {
-			None = 0,
-			Borders = 1 << 0,		 ///< traits entre colonnes/lignes + contour
-			RowBg = 1 << 1,			 ///< fond alterné des lignes (zébrures)
-			Resizable = 1 << 2,		 ///< séparateurs INTERNES (redistribue, largeur globale stable)
-			Header = 1 << 3,		 ///< (info) une ligne d'en-tête est dessinée
-			ResizableOuter = 1 << 4, ///< poignée au BORD DROIT → change la largeur GLOBALE (opt-in)
-			Sortable = 1 << 5		 ///< en-têtes cliquables (cycle asc/desc) + flèche de tri (opt-in)
+			NK_GuiTableFlags_None = 0,
+			NK_GuiTableFlags_Borders = 1 << 0,		 ///< traits entre colonnes/lignes + contour
+			NK_GuiTableFlags_Row_Bg = 1 << 1,			 ///< fond alterné des lignes (zébrures)
+			NK_GuiTableFlags_Resizable = 1 << 2,		 ///< séparateurs INTERNES (redistribue, largeur globale stable)
+			NK_GuiTableFlags_Header = 1 << 3,		 ///< (info) une ligne d'en-tête est dessinée
+			NK_GuiTableFlags_Resizable_Outer = 1 << 4, ///< poignée au BORD DROIT → change la largeur GLOBALE (opt-in)
+			NK_GuiTableFlags_Sortable = 1 << 5		 ///< en-têtes cliquables (cycle asc/desc) + flèche de tri (opt-in)
 		};
 
 		/**
@@ -303,13 +303,13 @@ namespace nkentseu {
 		 * @brief Options d'édition de couleur (ColorEdit, ColorPicker, ColorButton), en masque de bits.
 		 */
 		enum class NkGuiColorFlags : uint32 {
-			None = 0,
-			NoAlpha = 1 << 0,  ///< ignore le canal alpha (3 composantes au lieu de 4)
-			Wheel = 1 << 1,	   ///< roue de teinte + triangle SV
-			NoInputs = 1 << 2, ///< masque les champs numériques HSV/RGB sous le picker
-			Disc = 1 << 3,	   ///< disque plein (teinte=angle, saturation=rayon) + barre valeur
-			Hexagon = 1 << 4,  ///< hexagone dégradé continu (6 teintes + centre blanc) + barre valeur
-			Honeycomb = 1 << 5 ///< palette en nid d'abeille (pastilles hexagonales discrètes)
+			NK_GuiColorFlags_None = 0,
+			NK_GuiColorFlags_No_Alpha = 1 << 0,  ///< ignore le canal alpha (3 composantes au lieu de 4)
+			NK_GuiColorFlags_Wheel = 1 << 1,	   ///< roue de teinte + triangle SV
+			NK_GuiColorFlags_No_Inputs = 1 << 2, ///< masque les champs numériques HSV/RGB sous le picker
+			NK_GuiColorFlags_Disc = 1 << 3,	   ///< disque plein (teinte=angle, saturation=rayon) + barre valeur
+			NK_GuiColorFlags_Hexagon = 1 << 4,  ///< hexagone dégradé continu (6 teintes + centre blanc) + barre valeur
+			NK_GuiColorFlags_Honeycomb = 1 << 5 ///< palette en nid d'abeille (pastilles hexagonales discrètes)
 		};
 
 		/**
@@ -338,15 +338,15 @@ namespace nkentseu {
 		 * @brief Curseur souhaité par un widget ; l'application le traduit vers sa fenêtre si elle le veut.
 		 */
 		enum class NkGuiCursor : uint8 {
-			Arrow = 0, ///< flèche standard
-			Text,	   ///< I-beam (champ texte)
-			Hand,	   ///< main (cliquable)
-			ResizeEW,  ///< redimensionnement horizontal ↔ (DragFloat/splitter)
-			ResizeNS,  ///< redimensionnement vertical ↕
+			NK_GuiCursor_Arrow = 0, ///< flèche standard
+			NK_GuiCursor_Text,	   ///< I-beam (champ texte)
+			NK_GuiCursor_Hand,	   ///< main (cliquable)
+			NK_GuiCursor_Resize_Ew,  ///< redimensionnement horizontal ↔ (DragFloat/splitter)
+			NK_GuiCursor_Resize_Ns,  ///< redimensionnement vertical ↕
 			// (17/12/2026, W2) les COINS d'une fenetre : sans elles, les coins montraient la fleche horizontale.
 			// AJOUTEES A LA FIN : les valeurs d'avant ne bougent pas.
-			ResizeNWSE, ///< diagonale ↘↖ (coins haut-gauche et bas-droit)
-			ResizeNESW	///< diagonale ↗↙ (coins haut-droit et bas-gauche)
+			NK_GuiCursor_Resize_Nwse, ///< diagonale ↘↖ (coins haut-gauche et bas-droit)
+			NK_GuiCursor_Resize_Nesw	///< diagonale ↗↙ (coins haut-droit et bas-gauche)
 		};
 
 		// ── Direction de glissement d'un DragFloat/DragInt (au choix de l'app) ────
@@ -354,9 +354,9 @@ namespace nkentseu {
 		 * @brief Direction de glissement d'un DragFloat ou d'un DragInt.
 		 */
 		enum class NkGuiDragDir : uint8 {
-			Horizontal = 0, ///< glisser ←→ (défaut)
-			Vertical,		///< glisser ↑↓ (haut = augmente)
-			Both			///< les deux axes combinés
+			NK_GuiDragDir_Horizontal = 0, ///< glisser ←→ (défaut)
+			NK_GuiDragDir_Vertical,		///< glisser ↑↓ (haut = augmente)
+			NK_GuiDragDir_Both			///< les deux axes combinés
 		};
 
 		// ── Modificateur clavier (combinaison configurable, ex. scroll horizontal) ─
@@ -364,10 +364,10 @@ namespace nkentseu {
 		 * @brief Modificateur clavier exigé par un geste configurable (ex. défilement horizontal).
 		 */
 		enum class NkGuiKeyMod : uint8 {
-			None = 0, ///< aucune touche requise (toujours actif)
-			Shift = 1,
-			Ctrl = 2,
-			Alt = 3
+			NK_GuiKeyMod_None = 0, ///< aucune touche requise (toujours actif)
+			NK_GuiKeyMod_Shift = 1,
+			NK_GuiKeyMod_Ctrl = 2,
+			NK_GuiKeyMod_Alt = 3
 		};
 
 		// ── État d'une case à cocher (tri-état) ───────────────────────────────
@@ -375,9 +375,9 @@ namespace nkentseu {
 		 * @brief État d'une case à cocher à trois états : décochée, cochée, indéterminée.
 		 */
 		enum class NkGuiCheck : uint8 {
-			Off = 0,  ///< décoché
-			On = 1,	  ///< coché
-			Mixed = 2 ///< indéterminé (ex. « tout sélectionner » partiel)
+			NK_GuiCheck_Off = 0,  ///< décoché
+			NK_GuiCheck_On = 1,	  ///< coché
+			NK_GuiCheck_Mixed = 2 ///< indéterminé (ex. « tout sélectionner » partiel)
 		};
 
 		// ── Flags de liste sélectionnable ─────────────────────────────────────
@@ -385,8 +385,8 @@ namespace nkentseu {
 		 * @brief Options d'une liste sélectionnable, en masque de bits.
 		 */
 		enum class NkGuiSelectFlags : uint32 {
-			None = 0,
-			MultiSelect = 1 << 0 ///< Ctrl+clic = toggle, Shift+clic = plage
+			NK_GuiSelectFlags_None = 0,
+			NK_GuiSelectFlags_Multi_Select = 1 << 0 ///< Ctrl+clic = toggle, Shift+clic = plage
 		};
 
 		/**
@@ -404,13 +404,13 @@ namespace nkentseu {
 		 * @brief Options d'un champ de saisie (InputText), en masque de bits.
 		 */
 		enum class NkGuiInputFlags : uint32 {
-			None = 0,
-			Password = 1 << 0,	   ///< affiche des points (masque la saisie)
-			CharsDecimal = 1 << 1, ///< n'accepte que 0-9 . + -
-			CharsHex = 1 << 2,	   ///< n'accepte que 0-9 a-f A-F
-			Uppercase = 1 << 3,	   ///< force les minuscules ASCII en majuscules
-			NoBlank = 1 << 4,	   ///< interdit les espaces
-			ReadOnly = 1 << 5	   ///< affiché mais non éditable (caret de lecture ok)
+			NK_GuiInputFlags_None = 0,
+			NK_GuiInputFlags_Password = 1 << 0,	   ///< affiche des points (masque la saisie)
+			NK_GuiInputFlags_Chars_Decimal = 1 << 1, ///< n'accepte que 0-9 . + -
+			NK_GuiInputFlags_Chars_Hex = 1 << 2,	   ///< n'accepte que 0-9 a-f A-F
+			NK_GuiInputFlags_Uppercase = 1 << 3,	   ///< force les minuscules ASCII en majuscules
+			NK_GuiInputFlags_No_Blank = 1 << 4,	   ///< interdit les espaces
+			NK_GuiInputFlags_Read_Only = 1 << 5	   ///< affiché mais non éditable (caret de lecture ok)
 		};
 
 		/**
@@ -438,8 +438,8 @@ namespace nkentseu {
 		 * @brief Options d'un bouton, en masque de bits.
 		 */
 		enum class NkGuiButtonFlags : uint32 {
-			None = 0,
-			Repeat = 1 << 0 ///< rafale : déclenche en continu tant que maintenu
+			NK_GuiButtonFlags_None = 0,
+			NK_GuiButtonFlags_Repeat = 1 << 0 ///< rafale : déclenche en continu tant que maintenu
 		};
 
 		/**
@@ -467,13 +467,13 @@ namespace nkentseu {
 		 * @brief Options d'une fenêtre flottante (Begin/End), en masque de bits.
 		 */
 		enum class NkGuiWindowFlags : uint32 {
-			None = 0,
-			NoResize = 1 << 0,	 ///< pas de redimensionnement
-			NoMove = 1 << 1,	 ///< pas de déplacement (barre de titre figée)
-			NoCollapse = 1 << 2, ///< pas de bouton repli
-			NoTitleBar = 1 << 3, ///< pas de barre de titre
-			NoClose = 1 << 4,	 ///< pas de bouton fermer (même si `open` fourni)
-			NoScrollbar = 1 << 5 ///< pas de barre de défilement externe (molette conservée)
+			NK_GuiWindowFlags_None = 0,
+			NK_GuiWindowFlags_No_Resize = 1 << 0,	 ///< pas de redimensionnement
+			NK_GuiWindowFlags_No_Move = 1 << 1,	 ///< pas de déplacement (barre de titre figée)
+			NK_GuiWindowFlags_No_Collapse = 1 << 2, ///< pas de bouton repli
+			NK_GuiWindowFlags_No_Title_Bar = 1 << 3, ///< pas de barre de titre
+			NK_GuiWindowFlags_No_Close = 1 << 4,	 ///< pas de bouton fermer (même si `open` fourni)
+			NK_GuiWindowFlags_No_Scrollbar = 1 << 5 ///< pas de barre de défilement externe (molette conservée)
 		};
 
 		/**
@@ -554,13 +554,13 @@ namespace nkentseu {
 		 * @brief L'élément visuel proposé au crochet de style (`ctx.styleFn`) avant son rendu par défaut.
 		 */
 		enum class NkGuiStyleKind : uint8 {
-			Button = 0, ///< cadre + libellé d'un bouton
-			FrameBg,	///< fond d'un champ/cadre (input, slider track…)
-			CheckMark,	///< case à cocher (boîte + coche)
-			Header,		///< bandeau (TreeNode, en-tête de panneau)
-			Selectable, ///< ligne sélectionnable (liste/arbre)
-			DockTarget, ///< pastille/ligne de cible d'ancrage (docking) — `value` = direction
-			Count
+			NK_GuiStyleKind_Button = 0, ///< cadre + libellé d'un bouton
+			NK_GuiStyleKind_Frame_Bg,	///< fond d'un champ/cadre (input, slider track…)
+			NK_GuiStyleKind_Check_Mark,	///< case à cocher (boîte + coche)
+			NK_GuiStyleKind_Header,		///< bandeau (TreeNode, en-tête de panneau)
+			NK_GuiStyleKind_Selectable, ///< ligne sélectionnable (liste/arbre)
+			NK_GuiStyleKind_Dock_Target, ///< pastille/ligne de cible d'ancrage (docking) — `value` = direction
+			NK_GuiStyleKind_Count
 		};
 
 		/**
@@ -569,7 +569,7 @@ namespace nkentseu {
 		 * @note Si le crochet rend vrai, il a dessiné lui-même et le rendu par défaut est sauté.
 		 */
 		struct NkGuiStyleItem {
-				NkGuiStyleKind kind = NkGuiStyleKind::Button;
+				NkGuiStyleKind kind = NkGuiStyleKind::NK_GuiStyleKind_Button;
 				NkRect rect = {0.f, 0.f, 0.f, 0.f};
 				NkGuiId id = NKGUI_ID_NONE;
 				const char *label = nullptr;

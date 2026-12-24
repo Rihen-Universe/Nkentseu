@@ -110,8 +110,8 @@ namespace nkentseu {
 		 * @brief Type d'un jeton du thème : couleur (NkColor) ou grandeur (float32).
 		 */
 		enum class NkGuiTokenType : uint8 {
-			Color = 0, ///< NkColor
-			Scalar	   ///< float32
+			NK_GuiTokenType_Color = 0, ///< NkColor
+			NK_GuiTokenType_Scalar	   ///< float32
 		};
 
 		/**
@@ -120,7 +120,7 @@ namespace nkentseu {
 		struct NkGuiTokenDesc {
 				const char *name;  ///< nom stable du jeton ("accent", "rounding"…)
 				const char *group; ///< regroupement pour l'interface ("surface", "texte", "etat", "geometrie")
-				NkGuiTokenType type = NkGuiTokenType::Color;
+				NkGuiTokenType type = NkGuiTokenType::NK_GuiTokenType_Color;
 				uint16 offset = 0; ///< decalage dans NkGuiTheme (offsetof)
 		};
 
@@ -223,7 +223,7 @@ namespace nkentseu {
 				float32 scrollX = 0.f;
 				float32 scrollY = 0.f;
 				bool horizontal = false;
-				/// Cadre défilable SANS barre visible (NkGuiWindowFlags::NoScrollbar) :
+				/// Cadre défilable SANS barre visible (NkGuiWindowFlags::NK_GuiWindowFlags_No_Scrollbar) :
 				/// molette et bornage restent, seuls piste/flèches/pouce ne se
 				/// dessinent pas — pour un panneau qui porte ses propres ascenseurs
 				/// et où la grande barre externe faisait doublon (NkUIDesign, 01/09).
@@ -864,7 +864,7 @@ namespace nkentseu {
 				/// LA DERNIERE POSITION DE SOURIS VALIDE, gardee pendant qu'un widget tient le
 				/// pointeur. Cf. la regle « une sentinelle n'est pas une position », BeginFrame.
 				NkVec2 mouseValid{0.f, 0.f};
-				NkGuiInteract interact = NkGuiInteract::None;
+				NkGuiInteract interact = NkGuiInteract::NK_GuiInteract_None;
 				bool lastItemHovered = false; ///< le DERNIER widget interactif est-il survolé ? (tooltips)
 
 				// ── Glisser-deposer (2026-08-17) — l'etat vit ICI, l'application
@@ -926,7 +926,7 @@ namespace nkentseu {
 
 				// Curseur souhaité cette frame (posé par les widgets, ex. DragFloat → ↔).
 				// L'app le mappe vers NkWindow::SetCursor (OPTIONNEL). Reset chaque frame.
-				NkGuiCursor wantCursor = NkGuiCursor::Arrow;
+				NkGuiCursor wantCursor = NkGuiCursor::NK_GuiCursor_Arrow;
 				/// (Q8, 21/09) L'INFOBULLE RETENUE, peinte par `EndFrame` au SOMMET de
 				/// l'overlay : aucun panneau, menu ou tiroir peint apres elle ne la
 				/// recouvre plus.
@@ -971,9 +971,9 @@ namespace nkentseu {
 				// Couche overlay forcée (PushOverlay/PopOverlay → dessin AU-DESSUS du contenu).
 				int32 overlayDepth = 0;
 				// Modificateur déclenchant le scroll HORIZONTAL via la molette verticale.
-				// CONFIGURABLE par l'app (`ctx.hscrollMod = NkGuiKeyMod::Ctrl;`). Défaut =
+				// CONFIGURABLE par l'app (`ctx.hscrollMod = NkGuiKeyMod::NK_GuiKeyMod_Ctrl;`). Défaut =
 				// Maj (convention navigateurs/éditeurs). None = molette = horizontal direct.
-				NkGuiKeyMod hscrollMod = NkGuiKeyMod::Shift;
+				NkGuiKeyMod hscrollMod = NkGuiKeyMod::NK_GuiKeyMod_Shift;
 
 				// ── Table (BeginTable/EndTable) ───────────────────────────────────
 				// Une seule table active à la fois (pas d'imbrication v1). La table vit
@@ -1384,7 +1384,7 @@ namespace nkentseu {
 				 * @return Sans Repeat : vrai au relâchement dans le rectangle (un clic). Avec Repeat : vrai à l'appui
 				 *         et à chaque rafale.
 				 */
-				bool ButtonBehavior(NkGuiId id, const NkRect &r, NkGuiButtonFlags flags = NkGuiButtonFlags::None,
+				bool ButtonBehavior(NkGuiId id, const NkRect &r, NkGuiButtonFlags flags = NkGuiButtonFlags::NK_GuiButtonFlags_None,
 									float32 repeatDelayOverride = -1.f, float32 repeatRateOverride = -1.f,
 									bool *outHovered = nullptr, bool *outHeld = nullptr) noexcept;
 		};

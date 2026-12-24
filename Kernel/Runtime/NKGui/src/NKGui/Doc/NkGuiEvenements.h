@@ -20,19 +20,19 @@ namespace nkentseu {
 		 * chaque image).
 		 */
 		enum class NkGuiEvent : uint8 {
-			Aucun = 0,	 ///< pas de parenthèse : le comportement passe à chaque image
-			Click,		 ///< déclenché
-			Changed,	 ///< déclenché
-			Hover,		 ///< déclenché
-			DoubleClick, ///< reconnu, sans source
-			ContextMenu, ///< reconnu, sans source
-			Focus,		 ///< reconnu, sans source
-			Blur,		 ///< reconnu, sans source
-			KeyDown,	 ///< reconnu, sans source
-			Wheel,		 ///< reconnu, sans source
-			Submit,		 ///< reconnu, sans source
-			DragStart,	 ///< reconnu, sans source
-			Drop,		 ///< reconnu, sans source
+			NK_GuiEvent_None = 0,	 ///< pas de parenthèse : le comportement passe à chaque image
+			NK_GuiEvent_Click,		 ///< déclenché
+			NK_GuiEvent_Changed,	 ///< déclenché
+			NK_GuiEvent_Hover,		 ///< déclenché
+			NK_GuiEvent_Double_Click, ///< reconnu, sans source
+			NK_GuiEvent_Context_Menu, ///< reconnu, sans source
+			NK_GuiEvent_Focus,		 ///< reconnu, sans source
+			NK_GuiEvent_Blur,		 ///< reconnu, sans source
+			NK_GuiEvent_Key_Down,	 ///< reconnu, sans source
+			NK_GuiEvent_Wheel,		 ///< reconnu, sans source
+			NK_GuiEvent_Submit,		 ///< reconnu, sans source
+			NK_GuiEvent_Drag_Start,	 ///< reconnu, sans source
+			NK_GuiEvent_Drop,		 ///< reconnu, sans source
 			// ═══════════════════════════════════════════════════════════════
 			//  L'ELARGISSEMENT DU 27/09 — Rodolf : « le système d'événements
 			//  doit être complet et toucher même les custom event gamepad bref
@@ -62,25 +62,25 @@ namespace nkentseu {
 			//    `NkPointerEvent.h` existe précisément pour ça. L'appareil se lit
 			//    dans la charge (`NkGuiEvtDetail::pointeur`), il ne se lit pas
 			//    dans le nom de l'événement.
-			PointerDown,   ///< reconnu, sans source — appui (souris, doigt, stylet)
-			PointerUp,	   ///< reconnu, sans source
-			PointerMove,   ///< reconnu, sans source
-			PointerEnter,  ///< reconnu, sans source — entrée dans la zone
-			PointerLeave,  ///< reconnu, sans source
-			PointerCancel, ///< reconnu, sans source — le geste est ANNULE (appel,
+			NK_GuiEvent_Pointer_Down,   ///< reconnu, sans source — appui (souris, doigt, stylet)
+			NK_GuiEvent_Pointer_Up,	   ///< reconnu, sans source
+			NK_GuiEvent_Pointer_Move,   ///< reconnu, sans source
+			NK_GuiEvent_Pointer_Enter,  ///< reconnu, sans source — entrée dans la zone
+			NK_GuiEvent_Pointer_Leave,  ///< reconnu, sans source
+			NK_GuiEvent_Pointer_Cancel, ///< reconnu, sans source — le geste est ANNULE (appel,
 						   ///< changement d'application, paume détectée). Sans lui,
 						   ///< un glisser interrompu reste « en cours » pour toujours.
 
 			// ── CLAVIER ET TEXTE ──────────────────────────────────────────
-			KeyUp, ///< reconnu, sans source
-			Char,  ///< reconnu, sans source — un CARACTERE, pas une touche : `KeyDown`
+			NK_GuiEvent_Key_Up, ///< reconnu, sans source
+			NK_GuiEvent_Char,  ///< reconnu, sans source — un CARACTERE, pas une touche : `KeyDown`
 				   ///< dit quelle touche, `Char` dit ce qui s'écrit. Les confondre rend
 				   ///< la saisie fausse dès qu'un clavier n'est pas le nôtre.
 
 			// ── GLISSER-DEPOSER, COMPLETE ─────────────────────────────────
-			DragOver, ///< reconnu, sans source — sans lui, aucun retour visuel pendant
+			NK_GuiEvent_Drag_Over, ///< reconnu, sans source — sans lui, aucun retour visuel pendant
 					  ///< le survol : l'utilisateur ne sait pas où il peut lâcher.
-			DragEnd,  ///< reconnu, sans source — le glisser finit SANS dépôt
+			NK_GuiEvent_Drag_End,  ///< reconnu, sans source — le glisser finit SANS dépôt
 
 			// ── LA FENETRE ────────────────────────────────────────────────
 			// 📌 CETTE FAMILLE A ETE COMPLETEE SUR UNE REMARQUE DE RODOLF (27/09) :
@@ -93,56 +93,56 @@ namespace nkentseu {
 			//    « custom » aurait fait ecrire a chaque application le nom de son
 			//    choix pour la meme chose : trois applications, trois orthographes de
 			//    « minimise », et aucune reutilisable.
-			Resize,		  ///< reconnu, sans source
-			Moved,		  ///< reconnu, sans source
-			CloseRequest, ///< reconnu, sans source — DEMANDE de fermeture, refusable
+			NK_GuiEvent_Resize,		  ///< reconnu, sans source
+			NK_GuiEvent_Moved,		  ///< reconnu, sans source
+			NK_GuiEvent_Close_Request, ///< reconnu, sans source — DEMANDE de fermeture, refusable
 						  ///< (« enregistrer avant de quitter ? »)
-			DpiChanged,	  ///< reconnu, sans source — l'écran change d'échelle
+			NK_GuiEvent_DPI_Changed,	  ///< reconnu, sans source — l'écran change d'échelle
 			// ⚠️ `ResizeBegin`/`ResizeEnd` NE SONT PAS DU CONFORT. Pendant un
 			//    redimensionnement tire a la souris, `Resize` arrive a chaque image :
 			//    ce qui coute cher (reagencer, re-rastériser, relire un fichier) doit
 			//    se faire UNE FOIS, a la fin. Sans ces deux bornes, soit on le fait
 			//    soixante fois par seconde, soit on ne le fait pas du tout.
-			ResizeBegin,	   ///< reconnu, sans source
-			ResizeEnd,		   ///< reconnu, sans source
-			MoveBegin,		   ///< reconnu, sans source
-			MoveEnd,		   ///< reconnu, sans source
-			Minimized,		   ///< reconnu, sans source
-			Maximized,		   ///< reconnu, sans source
-			Restored,		   ///< reconnu, sans source — sortie de minimise/maximise
-			Fullscreen,		   ///< reconnu, sans source
-			Windowed,		   ///< reconnu, sans source — retour du plein ecran
-			Shown,			   ///< reconnu, sans source
-			Hidden,			   ///< reconnu, sans source
-			WindowCreated,	   ///< reconnu, sans source
-			WindowDestroyed,   ///< reconnu, sans source
+			NK_GuiEvent_Resize_Begin,	   ///< reconnu, sans source
+			NK_GuiEvent_Resize_End,		   ///< reconnu, sans source
+			NK_GuiEvent_Move_Begin,		   ///< reconnu, sans source
+			NK_GuiEvent_Move_End,		   ///< reconnu, sans source
+			NK_GuiEvent_Minimized,		   ///< reconnu, sans source
+			NK_GuiEvent_Maximized,		   ///< reconnu, sans source
+			NK_GuiEvent_Restored,		   ///< reconnu, sans source — sortie de minimise/maximise
+			NK_GuiEvent_Fullscreen,		   ///< reconnu, sans source
+			NK_GuiEvent_Windowed,		   ///< reconnu, sans source — retour du plein ecran
+			NK_GuiEvent_Shown,			   ///< reconnu, sans source
+			NK_GuiEvent_Hidden,			   ///< reconnu, sans source
+			NK_GuiEvent_Window_Created,	   ///< reconnu, sans source
+			NK_GuiEvent_Window_Destroyed,   ///< reconnu, sans source
 			/// ⚠️ DISTINCT DE `Focus`/`Blur`, ET LE NOM LE DIT EXPRES. Ceux-la sont le
 			///    focus d'un WIDGET (quel champ reçoit les touches) ; ceux-ci celui de
 			///    la FENETRE (l'application est-elle au premier plan). Les confondre
 			///    ferait perdre le focus d'un champ chaque fois qu'on change
 			///    d'application -- et le curseur reviendrait ailleurs.
-			WindowFocusGained, ///< reconnu, sans source
-			WindowFocusLost,   ///< reconnu, sans source
+			NK_GuiEvent_Window_Focus_Gained, ///< reconnu, sans source
+			NK_GuiEvent_Window_Focus_Lost,   ///< reconnu, sans source
 			/// Le theme du SYSTEME a change (clair <-> sombre). C'est ce qui permet a un
 			/// document de suivre le reglage de l'utilisateur sans qu'il le redemande.
-			ThemeChanged, ///< reconnu, sans source
+			NK_GuiEvent_Theme_Changed, ///< reconnu, sans source
 
 			// ── LA MANETTE ────────────────────────────────────────────────
 			// Sa source est la plus complète du dépôt : boutons, axes, mappage
 			// persistant, HID génériques. Elle attend l'acheminement, pas l'écriture.
-			GamepadButtonDown,	 ///< reconnu, sans source
-			GamepadButtonUp,	 ///< reconnu, sans source
-			GamepadAxis,		 ///< reconnu, sans source — sticks et gâchettes
-			GamepadConnected,	 ///< reconnu, sans source
-			GamepadDisconnected, ///< reconnu, sans source — une manette qui se
+			NK_GuiEvent_Gamepad_Button_Down,	 ///< reconnu, sans source
+			NK_GuiEvent_Gamepad_Button_Up,	 ///< reconnu, sans source
+			NK_GuiEvent_Gamepad_Axis,		 ///< reconnu, sans source — sticks et gâchettes
+			NK_GuiEvent_Gamepad_Connected,	 ///< reconnu, sans source
+			NK_GuiEvent_Gamepad_Disconnected, ///< reconnu, sans source — une manette qui se
 								 ///< débranche en pleine partie doit pouvoir METTRE EN
 								 ///< PAUSE, pas laisser le personnage courir.
-			HidInput,			 ///< reconnu, sans source — périphérique générique
+			NK_GuiEvent_HID_Input,			 ///< reconnu, sans source — périphérique générique
 
 			// ── PRESSE-PAPIERS ────────────────────────────────────────────
-			Copy,  ///< reconnu, sans source
-			Cut,   ///< reconnu, sans source
-			Paste, ///< reconnu, sans source
+			NK_GuiEvent_Copy,  ///< reconnu, sans source
+			NK_GuiEvent_Cut,   ///< reconnu, sans source
+			NK_GuiEvent_Paste, ///< reconnu, sans source
 
 			// ── ET CE QUE LE FORMAT NE PEUT PAS CONNAITRE ─────────────────
 			// 🔴 `Custom` PORTE UN NOM, PAS UN TYPE. Le format route le FAIT que
@@ -151,9 +151,9 @@ namespace nkentseu {
 			//    une charge inconnue aurait donné un tableau de valeurs
 			//    positionnelles — « un indice n'est pas un nom », la faute que
 			//    cette structure existe pour éviter.
-			Custom,
+			NK_GuiEvent_Custom,
 
-			Inconnu ///< le mot n'est pas du vocabulaire : REFUSÉ et compté
+			NK_GuiEvent_Unknown ///< le mot n'est pas du vocabulaire : REFUSÉ et compté
 		};
 
 		/**
@@ -178,8 +178,8 @@ namespace nkentseu {
 		 * @return Vrai pour Click, Changed et Hover, les seuls que NKGui produit aujourd'hui.
 		 */
 		inline bool NkGuiEventHasSources(NkGuiEvent e) noexcept {
-			return e == NkGuiEvent::Click || e == NkGuiEvent::Changed
-				   || e == NkGuiEvent::Hover;
+			return e == NkGuiEvent::NK_GuiEvent_Click || e == NkGuiEvent::NK_GuiEvent_Changed
+				   || e == NkGuiEvent::NK_GuiEvent_Hover;
 		}
 
 		namespace detail {
@@ -201,68 +201,68 @@ namespace nkentseu {
 
 		/**
 		 * @brief Lit un nom d'événement écrit dans un document.
-		 * @param n Le nom ; vide : NkGuiEvent::Aucun.
+		 * @param n Le nom ; vide : NkGuiEvent::NK_GuiEvent_None.
 		 * @return L'événement reconnu.
 		 */
 		inline NkGuiEvent NkGuiEventFromName(NkStringView n) noexcept {
 			using detail::NkGEWordEqual;
 			if (n.Size() == 0u)
-				return NkGuiEvent::Aucun;
-			if (NkGEWordEqual(n, "Click")) return NkGuiEvent::Click;
-			if (NkGEWordEqual(n, "Changed")) return NkGuiEvent::Changed;
-			if (NkGEWordEqual(n, "Hover")) return NkGuiEvent::Hover;
-			if (NkGEWordEqual(n, "DoubleClick")) return NkGuiEvent::DoubleClick;
-			if (NkGEWordEqual(n, "ContextMenu")) return NkGuiEvent::ContextMenu;
-			if (NkGEWordEqual(n, "Focus")) return NkGuiEvent::Focus;
-			if (NkGEWordEqual(n, "Blur")) return NkGuiEvent::Blur;
-			if (NkGEWordEqual(n, "KeyDown")) return NkGuiEvent::KeyDown;
-			if (NkGEWordEqual(n, "Wheel")) return NkGuiEvent::Wheel;
-			if (NkGEWordEqual(n, "Submit")) return NkGuiEvent::Submit;
-			if (NkGEWordEqual(n, "DragStart")) return NkGuiEvent::DragStart;
-			if (NkGEWordEqual(n, "Drop")) return NkGuiEvent::Drop;
+				return NkGuiEvent::NK_GuiEvent_None;
+			if (NkGEWordEqual(n, "Click")) return NkGuiEvent::NK_GuiEvent_Click;
+			if (NkGEWordEqual(n, "Changed")) return NkGuiEvent::NK_GuiEvent_Changed;
+			if (NkGEWordEqual(n, "Hover")) return NkGuiEvent::NK_GuiEvent_Hover;
+			if (NkGEWordEqual(n, "DoubleClick")) return NkGuiEvent::NK_GuiEvent_Double_Click;
+			if (NkGEWordEqual(n, "ContextMenu")) return NkGuiEvent::NK_GuiEvent_Context_Menu;
+			if (NkGEWordEqual(n, "Focus")) return NkGuiEvent::NK_GuiEvent_Focus;
+			if (NkGEWordEqual(n, "Blur")) return NkGuiEvent::NK_GuiEvent_Blur;
+			if (NkGEWordEqual(n, "KeyDown")) return NkGuiEvent::NK_GuiEvent_Key_Down;
+			if (NkGEWordEqual(n, "Wheel")) return NkGuiEvent::NK_GuiEvent_Wheel;
+			if (NkGEWordEqual(n, "Submit")) return NkGuiEvent::NK_GuiEvent_Submit;
+			if (NkGEWordEqual(n, "DragStart")) return NkGuiEvent::NK_GuiEvent_Drag_Start;
+			if (NkGEWordEqual(n, "Drop")) return NkGuiEvent::NK_GuiEvent_Drop;
 			// ── L'ELARGISSEMENT DU 27/09 ───────────────────────────────────
-			if (NkGEWordEqual(n, "PointerDown")) return NkGuiEvent::PointerDown;
-			if (NkGEWordEqual(n, "PointerUp")) return NkGuiEvent::PointerUp;
-			if (NkGEWordEqual(n, "PointerMove")) return NkGuiEvent::PointerMove;
-			if (NkGEWordEqual(n, "PointerEnter")) return NkGuiEvent::PointerEnter;
-			if (NkGEWordEqual(n, "PointerLeave")) return NkGuiEvent::PointerLeave;
-			if (NkGEWordEqual(n, "PointerCancel")) return NkGuiEvent::PointerCancel;
-			if (NkGEWordEqual(n, "KeyUp")) return NkGuiEvent::KeyUp;
-			if (NkGEWordEqual(n, "Char")) return NkGuiEvent::Char;
-			if (NkGEWordEqual(n, "DragOver")) return NkGuiEvent::DragOver;
-			if (NkGEWordEqual(n, "DragEnd")) return NkGuiEvent::DragEnd;
-			if (NkGEWordEqual(n, "Resize")) return NkGuiEvent::Resize;
-			if (NkGEWordEqual(n, "Moved")) return NkGuiEvent::Moved;
-			if (NkGEWordEqual(n, "CloseRequest")) return NkGuiEvent::CloseRequest;
-			if (NkGEWordEqual(n, "DpiChanged")) return NkGuiEvent::DpiChanged;
-			if (NkGEWordEqual(n, "ResizeBegin")) return NkGuiEvent::ResizeBegin;
-			if (NkGEWordEqual(n, "ResizeEnd")) return NkGuiEvent::ResizeEnd;
-			if (NkGEWordEqual(n, "MoveBegin")) return NkGuiEvent::MoveBegin;
-			if (NkGEWordEqual(n, "MoveEnd")) return NkGuiEvent::MoveEnd;
-			if (NkGEWordEqual(n, "Minimized")) return NkGuiEvent::Minimized;
-			if (NkGEWordEqual(n, "Maximized")) return NkGuiEvent::Maximized;
-			if (NkGEWordEqual(n, "Restored")) return NkGuiEvent::Restored;
-			if (NkGEWordEqual(n, "Fullscreen")) return NkGuiEvent::Fullscreen;
-			if (NkGEWordEqual(n, "Windowed")) return NkGuiEvent::Windowed;
-			if (NkGEWordEqual(n, "Shown")) return NkGuiEvent::Shown;
-			if (NkGEWordEqual(n, "Hidden")) return NkGuiEvent::Hidden;
-			if (NkGEWordEqual(n, "WindowCreated")) return NkGuiEvent::WindowCreated;
-			if (NkGEWordEqual(n, "WindowDestroyed")) return NkGuiEvent::WindowDestroyed;
-			if (NkGEWordEqual(n, "WindowFocusGained")) return NkGuiEvent::WindowFocusGained;
-			if (NkGEWordEqual(n, "WindowFocusLost")) return NkGuiEvent::WindowFocusLost;
-			if (NkGEWordEqual(n, "ThemeChanged")) return NkGuiEvent::ThemeChanged;
-			if (NkGEWordEqual(n, "GamepadButtonDown")) return NkGuiEvent::GamepadButtonDown;
-			if (NkGEWordEqual(n, "GamepadButtonUp")) return NkGuiEvent::GamepadButtonUp;
-			if (NkGEWordEqual(n, "GamepadAxis")) return NkGuiEvent::GamepadAxis;
-			if (NkGEWordEqual(n, "GamepadConnected")) return NkGuiEvent::GamepadConnected;
+			if (NkGEWordEqual(n, "PointerDown")) return NkGuiEvent::NK_GuiEvent_Pointer_Down;
+			if (NkGEWordEqual(n, "PointerUp")) return NkGuiEvent::NK_GuiEvent_Pointer_Up;
+			if (NkGEWordEqual(n, "PointerMove")) return NkGuiEvent::NK_GuiEvent_Pointer_Move;
+			if (NkGEWordEqual(n, "PointerEnter")) return NkGuiEvent::NK_GuiEvent_Pointer_Enter;
+			if (NkGEWordEqual(n, "PointerLeave")) return NkGuiEvent::NK_GuiEvent_Pointer_Leave;
+			if (NkGEWordEqual(n, "PointerCancel")) return NkGuiEvent::NK_GuiEvent_Pointer_Cancel;
+			if (NkGEWordEqual(n, "KeyUp")) return NkGuiEvent::NK_GuiEvent_Key_Up;
+			if (NkGEWordEqual(n, "Char")) return NkGuiEvent::NK_GuiEvent_Char;
+			if (NkGEWordEqual(n, "DragOver")) return NkGuiEvent::NK_GuiEvent_Drag_Over;
+			if (NkGEWordEqual(n, "DragEnd")) return NkGuiEvent::NK_GuiEvent_Drag_End;
+			if (NkGEWordEqual(n, "Resize")) return NkGuiEvent::NK_GuiEvent_Resize;
+			if (NkGEWordEqual(n, "Moved")) return NkGuiEvent::NK_GuiEvent_Moved;
+			if (NkGEWordEqual(n, "CloseRequest")) return NkGuiEvent::NK_GuiEvent_Close_Request;
+			if (NkGEWordEqual(n, "DpiChanged")) return NkGuiEvent::NK_GuiEvent_DPI_Changed;
+			if (NkGEWordEqual(n, "ResizeBegin")) return NkGuiEvent::NK_GuiEvent_Resize_Begin;
+			if (NkGEWordEqual(n, "ResizeEnd")) return NkGuiEvent::NK_GuiEvent_Resize_End;
+			if (NkGEWordEqual(n, "MoveBegin")) return NkGuiEvent::NK_GuiEvent_Move_Begin;
+			if (NkGEWordEqual(n, "MoveEnd")) return NkGuiEvent::NK_GuiEvent_Move_End;
+			if (NkGEWordEqual(n, "Minimized")) return NkGuiEvent::NK_GuiEvent_Minimized;
+			if (NkGEWordEqual(n, "Maximized")) return NkGuiEvent::NK_GuiEvent_Maximized;
+			if (NkGEWordEqual(n, "Restored")) return NkGuiEvent::NK_GuiEvent_Restored;
+			if (NkGEWordEqual(n, "Fullscreen")) return NkGuiEvent::NK_GuiEvent_Fullscreen;
+			if (NkGEWordEqual(n, "Windowed")) return NkGuiEvent::NK_GuiEvent_Windowed;
+			if (NkGEWordEqual(n, "Shown")) return NkGuiEvent::NK_GuiEvent_Shown;
+			if (NkGEWordEqual(n, "Hidden")) return NkGuiEvent::NK_GuiEvent_Hidden;
+			if (NkGEWordEqual(n, "WindowCreated")) return NkGuiEvent::NK_GuiEvent_Window_Created;
+			if (NkGEWordEqual(n, "WindowDestroyed")) return NkGuiEvent::NK_GuiEvent_Window_Destroyed;
+			if (NkGEWordEqual(n, "WindowFocusGained")) return NkGuiEvent::NK_GuiEvent_Window_Focus_Gained;
+			if (NkGEWordEqual(n, "WindowFocusLost")) return NkGuiEvent::NK_GuiEvent_Window_Focus_Lost;
+			if (NkGEWordEqual(n, "ThemeChanged")) return NkGuiEvent::NK_GuiEvent_Theme_Changed;
+			if (NkGEWordEqual(n, "GamepadButtonDown")) return NkGuiEvent::NK_GuiEvent_Gamepad_Button_Down;
+			if (NkGEWordEqual(n, "GamepadButtonUp")) return NkGuiEvent::NK_GuiEvent_Gamepad_Button_Up;
+			if (NkGEWordEqual(n, "GamepadAxis")) return NkGuiEvent::NK_GuiEvent_Gamepad_Axis;
+			if (NkGEWordEqual(n, "GamepadConnected")) return NkGuiEvent::NK_GuiEvent_Gamepad_Connected;
 			if (NkGEWordEqual(n, "GamepadDisconnected"))
-				return NkGuiEvent::GamepadDisconnected;
-			if (NkGEWordEqual(n, "HidInput")) return NkGuiEvent::HidInput;
-			if (NkGEWordEqual(n, "Copy")) return NkGuiEvent::Copy;
-			if (NkGEWordEqual(n, "Cut")) return NkGuiEvent::Cut;
-			if (NkGEWordEqual(n, "Paste")) return NkGuiEvent::Paste;
-			if (NkGEWordEqual(n, "Custom")) return NkGuiEvent::Custom;
-			return NkGuiEvent::Inconnu;
+				return NkGuiEvent::NK_GuiEvent_Gamepad_Disconnected;
+			if (NkGEWordEqual(n, "HidInput")) return NkGuiEvent::NK_GuiEvent_HID_Input;
+			if (NkGEWordEqual(n, "Copy")) return NkGuiEvent::NK_GuiEvent_Copy;
+			if (NkGEWordEqual(n, "Cut")) return NkGuiEvent::NK_GuiEvent_Cut;
+			if (NkGEWordEqual(n, "Paste")) return NkGuiEvent::NK_GuiEvent_Paste;
+			if (NkGEWordEqual(n, "Custom")) return NkGuiEvent::NK_GuiEvent_Custom;
+			return NkGuiEvent::NK_GuiEvent_Unknown;
 		}
 
 		/**
@@ -272,64 +272,64 @@ namespace nkentseu {
 		 */
 		inline const char *NkGuiEventName(NkGuiEvent e) noexcept {
 			switch (e) {
-				case NkGuiEvent::Aucun: return "(chaque image)";
-				case NkGuiEvent::Click: return "Click";
-				case NkGuiEvent::Changed: return "Changed";
-				case NkGuiEvent::Hover: return "Hover";
-				case NkGuiEvent::DoubleClick: return "DoubleClick";
-				case NkGuiEvent::ContextMenu: return "ContextMenu";
-				case NkGuiEvent::Focus: return "Focus";
-				case NkGuiEvent::Blur: return "Blur";
-				case NkGuiEvent::KeyDown: return "KeyDown";
-				case NkGuiEvent::Wheel: return "Wheel";
-				case NkGuiEvent::Submit: return "Submit";
-				case NkGuiEvent::DragStart: return "DragStart";
-				case NkGuiEvent::Drop: return "Drop";
+				case NkGuiEvent::NK_GuiEvent_None: return "(chaque image)";
+				case NkGuiEvent::NK_GuiEvent_Click: return "Click";
+				case NkGuiEvent::NK_GuiEvent_Changed: return "Changed";
+				case NkGuiEvent::NK_GuiEvent_Hover: return "Hover";
+				case NkGuiEvent::NK_GuiEvent_Double_Click: return "DoubleClick";
+				case NkGuiEvent::NK_GuiEvent_Context_Menu: return "ContextMenu";
+				case NkGuiEvent::NK_GuiEvent_Focus: return "Focus";
+				case NkGuiEvent::NK_GuiEvent_Blur: return "Blur";
+				case NkGuiEvent::NK_GuiEvent_Key_Down: return "KeyDown";
+				case NkGuiEvent::NK_GuiEvent_Wheel: return "Wheel";
+				case NkGuiEvent::NK_GuiEvent_Submit: return "Submit";
+				case NkGuiEvent::NK_GuiEvent_Drag_Start: return "DragStart";
+				case NkGuiEvent::NK_GuiEvent_Drop: return "Drop";
 				// ⚠️ CHAQUE NOM AJOUTE A L'ENUMERATION DOIT VENIR ICI AUSSI, et le
 				//    `default` est précisément ce qui rend l'oubli silencieux : un
 				//    événement neuf s'afficherait « (inconnu) » dans tous les relevés
 				//    alors qu'il est parfaitement reconnu. C'est arrivé le 27/09 sur
 				//    les 23 noms de l'élargissement — corrigé dans le même souffle.
-				case NkGuiEvent::PointerDown: return "PointerDown";
-				case NkGuiEvent::PointerUp: return "PointerUp";
-				case NkGuiEvent::PointerMove: return "PointerMove";
-				case NkGuiEvent::PointerEnter: return "PointerEnter";
-				case NkGuiEvent::PointerLeave: return "PointerLeave";
-				case NkGuiEvent::PointerCancel: return "PointerCancel";
-				case NkGuiEvent::KeyUp: return "KeyUp";
-				case NkGuiEvent::Char: return "Char";
-				case NkGuiEvent::DragOver: return "DragOver";
-				case NkGuiEvent::DragEnd: return "DragEnd";
-				case NkGuiEvent::Resize: return "Resize";
-				case NkGuiEvent::Moved: return "Moved";
-				case NkGuiEvent::CloseRequest: return "CloseRequest";
-				case NkGuiEvent::DpiChanged: return "DpiChanged";
-				case NkGuiEvent::ResizeBegin: return "ResizeBegin";
-				case NkGuiEvent::ResizeEnd: return "ResizeEnd";
-				case NkGuiEvent::MoveBegin: return "MoveBegin";
-				case NkGuiEvent::MoveEnd: return "MoveEnd";
-				case NkGuiEvent::Minimized: return "Minimized";
-				case NkGuiEvent::Maximized: return "Maximized";
-				case NkGuiEvent::Restored: return "Restored";
-				case NkGuiEvent::Fullscreen: return "Fullscreen";
-				case NkGuiEvent::Windowed: return "Windowed";
-				case NkGuiEvent::Shown: return "Shown";
-				case NkGuiEvent::Hidden: return "Hidden";
-				case NkGuiEvent::WindowCreated: return "WindowCreated";
-				case NkGuiEvent::WindowDestroyed: return "WindowDestroyed";
-				case NkGuiEvent::WindowFocusGained: return "WindowFocusGained";
-				case NkGuiEvent::WindowFocusLost: return "WindowFocusLost";
-				case NkGuiEvent::ThemeChanged: return "ThemeChanged";
-				case NkGuiEvent::GamepadButtonDown: return "GamepadButtonDown";
-				case NkGuiEvent::GamepadButtonUp: return "GamepadButtonUp";
-				case NkGuiEvent::GamepadAxis: return "GamepadAxis";
-				case NkGuiEvent::GamepadConnected: return "GamepadConnected";
-				case NkGuiEvent::GamepadDisconnected: return "GamepadDisconnected";
-				case NkGuiEvent::HidInput: return "HidInput";
-				case NkGuiEvent::Copy: return "Copy";
-				case NkGuiEvent::Cut: return "Cut";
-				case NkGuiEvent::Paste: return "Paste";
-				case NkGuiEvent::Custom: return "Custom";
+				case NkGuiEvent::NK_GuiEvent_Pointer_Down: return "PointerDown";
+				case NkGuiEvent::NK_GuiEvent_Pointer_Up: return "PointerUp";
+				case NkGuiEvent::NK_GuiEvent_Pointer_Move: return "PointerMove";
+				case NkGuiEvent::NK_GuiEvent_Pointer_Enter: return "PointerEnter";
+				case NkGuiEvent::NK_GuiEvent_Pointer_Leave: return "PointerLeave";
+				case NkGuiEvent::NK_GuiEvent_Pointer_Cancel: return "PointerCancel";
+				case NkGuiEvent::NK_GuiEvent_Key_Up: return "KeyUp";
+				case NkGuiEvent::NK_GuiEvent_Char: return "Char";
+				case NkGuiEvent::NK_GuiEvent_Drag_Over: return "DragOver";
+				case NkGuiEvent::NK_GuiEvent_Drag_End: return "DragEnd";
+				case NkGuiEvent::NK_GuiEvent_Resize: return "Resize";
+				case NkGuiEvent::NK_GuiEvent_Moved: return "Moved";
+				case NkGuiEvent::NK_GuiEvent_Close_Request: return "CloseRequest";
+				case NkGuiEvent::NK_GuiEvent_DPI_Changed: return "DpiChanged";
+				case NkGuiEvent::NK_GuiEvent_Resize_Begin: return "ResizeBegin";
+				case NkGuiEvent::NK_GuiEvent_Resize_End: return "ResizeEnd";
+				case NkGuiEvent::NK_GuiEvent_Move_Begin: return "MoveBegin";
+				case NkGuiEvent::NK_GuiEvent_Move_End: return "MoveEnd";
+				case NkGuiEvent::NK_GuiEvent_Minimized: return "Minimized";
+				case NkGuiEvent::NK_GuiEvent_Maximized: return "Maximized";
+				case NkGuiEvent::NK_GuiEvent_Restored: return "Restored";
+				case NkGuiEvent::NK_GuiEvent_Fullscreen: return "Fullscreen";
+				case NkGuiEvent::NK_GuiEvent_Windowed: return "Windowed";
+				case NkGuiEvent::NK_GuiEvent_Shown: return "Shown";
+				case NkGuiEvent::NK_GuiEvent_Hidden: return "Hidden";
+				case NkGuiEvent::NK_GuiEvent_Window_Created: return "WindowCreated";
+				case NkGuiEvent::NK_GuiEvent_Window_Destroyed: return "WindowDestroyed";
+				case NkGuiEvent::NK_GuiEvent_Window_Focus_Gained: return "WindowFocusGained";
+				case NkGuiEvent::NK_GuiEvent_Window_Focus_Lost: return "WindowFocusLost";
+				case NkGuiEvent::NK_GuiEvent_Theme_Changed: return "ThemeChanged";
+				case NkGuiEvent::NK_GuiEvent_Gamepad_Button_Down: return "GamepadButtonDown";
+				case NkGuiEvent::NK_GuiEvent_Gamepad_Button_Up: return "GamepadButtonUp";
+				case NkGuiEvent::NK_GuiEvent_Gamepad_Axis: return "GamepadAxis";
+				case NkGuiEvent::NK_GuiEvent_Gamepad_Connected: return "GamepadConnected";
+				case NkGuiEvent::NK_GuiEvent_Gamepad_Disconnected: return "GamepadDisconnected";
+				case NkGuiEvent::NK_GuiEvent_HID_Input: return "HidInput";
+				case NkGuiEvent::NK_GuiEvent_Copy: return "Copy";
+				case NkGuiEvent::NK_GuiEvent_Cut: return "Cut";
+				case NkGuiEvent::NK_GuiEvent_Paste: return "Paste";
+				case NkGuiEvent::NK_GuiEvent_Custom: return "Custom";
 				default: return "(inconnu)";
 			}
 		}
@@ -349,7 +349,7 @@ namespace nkentseu {
 				 * @brief Un fait de l'image : quel événement, et sur quel widget.
 				 */
 				struct Done {
-						NkGuiEvent what = NkGuiEvent::Aucun;
+						NkGuiEvent what = NkGuiEvent::NK_GuiEvent_None;
 						NkString who; ///< l'identifiant du widget
 				};
 
@@ -366,7 +366,7 @@ namespace nkentseu {
 				 * @param who L'identifiant du widget ; vide : ignoré.
 				 */
 				void Note(NkGuiEvent what, NkStringView who) noexcept {
-					if (what == NkGuiEvent::Aucun || who.Size() == 0u)
+					if (what == NkGuiEvent::NK_GuiEvent_None || who.Size() == 0u)
 						return;
 					Done f;
 					f.what = what;

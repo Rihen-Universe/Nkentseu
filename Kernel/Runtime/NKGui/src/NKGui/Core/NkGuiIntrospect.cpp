@@ -42,7 +42,7 @@ namespace nkentseu {
 				"ouvert", "replie", "mixte", "hors-vue", "vide",
 			};
 
-			const char *const kNatureNames[static_cast<int32>(NkGuiNature::Count)] = {
+			const char *const kNatureNames[static_cast<int32>(NkGuiNature::NK_GuiNature_Count)] = {
 				"inconnu", "fenetre", "panneau", "barre-menus", "menu", "entree",
 				"separateur", "bouton", "case", "texte", "element", "onglet",
 				"champ", "reglage", "region", "section", "mesure",
@@ -84,7 +84,7 @@ namespace nkentseu {
 			//    deplacement nul sortiraient « vide,hors-vue » — une fausse alerte,
 			//    et une fausse alerte apprend a ne plus lire l'instrument.
 			uint16 e = states;
-			if (nature != NkGuiNature::Mesure) {
+			if (nature != NkGuiNature::NK_GuiNature_Measure) {
 				if (rect.w <= 0.f || rect.h <= 0.f)
 					e |= NK_GUI_ETAT_VIDE;
 				const float32 vw = static_cast<float32>(ctx.viewW);
@@ -112,7 +112,7 @@ namespace nkentseu {
 							  float32 d) noexcept {
 			if (!ctx.introspect.active)
 				return;
-			NkGuiRecord(ctx, NkGuiNature::Mesure, NkGuiHashStr(key ? key : ""), key, {a, b, c, d},
+			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Measure, NkGuiHashStr(key ? key : ""), key, {a, b, c, d},
 					   NK_GUI_ETAT_AUCUN);
 			NkGuiIntrospectCler(ctx, key);
 		}
@@ -149,7 +149,7 @@ namespace nkentseu {
 			const int32 n = static_cast<int32>(ctx.introspect.notes.Size());
 			for (int32 i = 0; i < n; ++i) {
 				const NkGuiNote &no = ctx.introspect.notes[static_cast<uint32>(i)];
-				if (nature != NkGuiNature::Count && no.nature != nature)
+				if (nature != NkGuiNature::NK_GuiNature_Count && no.nature != nature)
 					continue;
 				if (std::strcmp(no.label, label) == 0)
 					return &no;
@@ -160,7 +160,7 @@ namespace nkentseu {
 
 		const char *NkGuiNatureName(NkGuiNature nature) noexcept {
 			const int32 i = static_cast<int32>(nature);
-			if (i < 0 || i >= static_cast<int32>(NkGuiNature::Count))
+			if (i < 0 || i >= static_cast<int32>(NkGuiNature::NK_GuiNature_Count))
 				return "inconnu";
 			return kNatureNames[i];
 		}

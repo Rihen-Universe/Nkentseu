@@ -489,7 +489,7 @@ static void SurCallback(const NkGuiCallCallback &a, void *user) {
 	r->dernierNom = a.name;
 	r->dernierNbArgs = a.nbArgs;
 	if (a.nbArgs > 0) {
-		r->dernierArgEstJeton = (a.args[0].type == NkGuiValue::Type::Jeton);
+		r->dernierArgEstJeton = (a.args[0].type == NkGuiValue::Type::NK_GuiValue_Token);
 		r->dernierArg = a.args[0].token;
 	}
 }
@@ -1004,7 +1004,7 @@ printf("\n-- (b13) LA TABLE DE RAPPELS — lambda capturante, METHODE, et le sil
 				//    ne compilait pas, et c'est tant mieux : un champ qui aurait
 				//    existe et rendu du vide aurait fait un critere vert sur un
 				//    argument perdu.
-				if (a.nbArgs > 0u && a.args[0].type == NkGuiValue::Type::Jeton)
+				if (a.nbArgs > 0u && a.args[0].type == NkGuiValue::Type::NK_GuiValue_Token)
 					dernier = a.args[0].token;
 			}
 	};
@@ -1713,9 +1713,9 @@ printf("\n-- (b18) P27 : UN document, TROIS plateformes — et l'apercu depuis l
 	// Le meme document, lu par trois cibles. Ce que chacune doit voir est ecrit
 	// AVANT la mesure — un attendu calcule apres coup n'est pas un attendu.
 	const Attendu kCas[] = {
-		{NkGuiTarget::Bureau, "Bureau", true, false, false},
-		{NkGuiTarget::Mobile, "Mobile", false, true, true},
-		{NkGuiTarget::Web, "Web", false, false, true},
+		{NkGuiTarget::NK_GuiTarget_Desktop, "Bureau", true, false, false},
+		{NkGuiTarget::NK_GuiTarget_Mobile, "Mobile", false, true, true},
+		{NkGuiTarget::NK_GuiTarget_Web, "Web", false, false, true},
 	};
 
 	for (uint32 c = 0; c < 3u; ++c) {
@@ -1769,7 +1769,7 @@ printf("\n-- (b18) P27 : UN document, TROIS plateformes — et l'apercu depuis l
 			"    }\n"
 			"  }\n"
 			"}\n";
-		NkGuiSetTarget(NkGuiTarget::Bureau);
+		NkGuiSetTarget(NkGuiTarget::NK_GuiTarget_Desktop);
 		Scene s;
 		Check(s.Charger(kVide, (uint32)(sizeof(kVide) - 1u), 320, 120),
 			  "(b18) [vide] le document se charge");
@@ -1807,7 +1807,7 @@ printf("\n-- (b18) P27 : UN document, TROIS plateformes — et l'apercu depuis l
 			"  dock \"scene\" center\n"
 			"}\n";
 		NkRect rOutils[2];
-		const NkGuiTarget cibles[2] = {NkGuiTarget::Bureau, NkGuiTarget::Mobile};
+		const NkGuiTarget cibles[2] = {NkGuiTarget::NK_GuiTarget_Desktop, NkGuiTarget::NK_GuiTarget_Mobile};
 		const char *noms[2] = {"Bureau", "Mobile"};
 		bool lus = true;
 		for (uint32 k = 0; k < 2u; ++k) {
@@ -1853,7 +1853,7 @@ printf("\n-- (b18) P27 : UN document, TROIS plateformes — et l'apercu depuis l
 	// ⚠️ ON REMET LA CIBLE. Elle est globale au processus : la laisser sur `Mobile`
 	//    ferait mentir tous les cas qui suivent, et le defaut `Toutes` est celui
 	//    qui rend la plateforme compilee.
-	NkGuiSetTarget(NkGuiTarget::Toutes);
+	NkGuiSetTarget(NkGuiTarget::NK_GuiTarget_All);
 }
 }
 
@@ -1991,21 +1991,21 @@ int main(int argc, char **argv) {
 					 "SIX apparences hors repos dans CE fichier (4 + 1 + 1)");
 			if (valider) {
 				// ATTENDU ECRIT AVANT : les couleurs du fichier, chiffre par chiffre.
-				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::Normal].background), 0x2F6F7AFFu,
+				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].background), 0x2F6F7AFFu,
 						 "valider/Normal   = #2F6F7A");
-				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::Hover].background), 0x3A8894FFu,
+				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::NK_GuiAppState_Hover].background), 0x3A8894FFu,
 						 "valider/Hover    = #3A8894");
-				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::Pressed].background), 0x24565EFFu,
+				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::NK_GuiAppState_Pressed].background), 0x24565EFFu,
 						 "valider/Pressed  = #24565E");
-				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::Disabled].background), 0x6B7B7EFFu,
+				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::NK_GuiAppState_Disabled].background), 0x6B7B7EFFu,
 						 "valider/Disabled = #6B7B7E");
-				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::FocusVisible].contour),
+				CheckEqU(Empaquete(valider->states[(uint32)NkGuiAppState::NK_GuiAppState_Focus_Visible].contour),
 						 0xF79A28FFu, "valider/FocusVisible = contour #F79A28");
-				Check(!valider->states[(uint32)NkGuiAppState::Focus].declared,
+				Check(!valider->states[(uint32)NkGuiAppState::NK_GuiAppState_Focus].declared,
 					  "et le fichier NE declare PAS `Focus` sur le bouton (seulement FocusVisible)");
 			}
 			if (champ)
-				CheckEqU(Empaquete(champ->states[(uint32)NkGuiAppState::Focus].contour), 0xF79A28FFu,
+				CheckEqU(Empaquete(champ->states[(uint32)NkGuiAppState::NK_GuiAppState_Focus].contour), 0xF79A28FFu,
 						 "recherche/Focus  = contour #F79A28");
 
 			// --- REPOS : le pointeur est dans le vide (coin bas-droit, hors widgets)
@@ -2027,7 +2027,7 @@ int main(int argc, char **argv) {
 			CheckEqU(pressedRepos, 0u, "et ZERO pixel de la couleur Pressed");
 			CheckEqU(anneauRepos, 0u, "et ZERO pixel de l'anneau de focus");
 			CheckEqU(grisRepos, 0u, "et ZERO pixel de la couleur Disabled");
-			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Hover], 0u,
+			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Hover], 0u,
 					 "aucun widget peint en Hover");
 			CheckEqU(s.exe.painted, 2u, "DEUX widgets peints par le document (les deux boutons)");
 
@@ -2059,7 +2059,7 @@ int main(int argc, char **argv) {
 
 				// ── (b1.a) HOVER : la couleur devient CELLE DU FICHIER ──────
 				s.Png("b1_a_hover.png");
-				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Hover], 1u,
+				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Hover], 1u,
 						 "(b1.a) UN widget peint en Hover");
 				Check(ComptePixelsCouleur(s.ras, 0x3A8894FFu) > 0u,
 					  "(b1.a) la couleur Hover du fichier (#3A8894) est PRESENTE");
@@ -2091,7 +2091,7 @@ int main(int argc, char **argv) {
 				s.exe.SetButton(s.ctx, 0, true);
 				s.Image();
 				s.Png("b1_b_pressed.png");
-				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Pressed], 1u,
+				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Pressed], 1u,
 						 "(b1.b) UN widget peint en Pressed");
 				Check(ComptePixelsCouleur(s.ras, 0x24565EFFu) > 0u,
 					  "(b1.b) la couleur Pressed du fichier (#24565E) est PRESENTE");
@@ -2108,7 +2108,7 @@ int main(int argc, char **argv) {
 				s.exe.DonnerFocus(NkStringView("valider"), true);
 				s.Image();
 				s.Png("b1_c_focusvisible.png");
-				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::FocusVisible], 1u,
+				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Focus_Visible], 1u,
 						 "(b1.c) UN widget peint en FocusVisible");
 				Check(ComptePixelsCouleur(s.ras, 0xF79A28FFu) > 0u,
 					  "(b1.c) l'anneau orange (#F79A28) est PRESENT");
@@ -2124,7 +2124,7 @@ int main(int argc, char **argv) {
 				s.exe.DonnerFocus(NkStringView("valider"), false); // focus pris a la SOURIS
 				s.Image();
 				s.Png("b1_c_focus_souris.png");
-				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::FocusVisible], 0u,
+				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Focus_Visible], 0u,
 						 "(b1.c) NEGATIF : un focus pris A LA SOURIS ne peint PAS FocusVisible");
 				CheckEqU(ComptePixelsCouleur(s.ras, 0xF79A28FFu), 0u,
 						 "(b1.c) NEGATIF : et l'anneau orange a disparu");
@@ -2135,7 +2135,7 @@ int main(int argc, char **argv) {
 				s.exe.DonnerFocus(NkStringView("recherche"), true);
 				s.Image();
 				s.Png("b1_d_champ_focus.png");
-				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Focus], 1u,
+				CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Focus], 1u,
 						 "(b1.d) le CHAMP est peint en Focus (le fichier declare `Focus`, pas FocusVisible)");
 				Check(ComptePixelsCouleur(s.ras, 0xF79A28FFu) > 0u,
 					  "(b1.d) son contour orange est PRESENT");
@@ -2217,7 +2217,7 @@ int main(int argc, char **argv) {
 			// Disabled quoi qu'il arrive -- c'est le mot du canal.
 			s.PoserEtStabiliser(r.x + r.w * 0.5f, r.y + r.h * 0.5f);
 			s.Png("b1_f_disabled.png");
-			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Disabled], 1u,
+			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Disabled], 1u,
 					 "(b1.f) peint en Disabled");
 			Check(ComptePixelsCouleur(s.ras, 0x6B7B7EFFu) > 0u,
 				  "(b1.f) la couleur Disabled du fichier (#6B7B7E) est PRESENTE");
@@ -2280,11 +2280,11 @@ int main(int argc, char **argv) {
 		const NkGuiInfoWidget *w = s.exe.infos.Find(NkStringView("ecrire"));
 		Check(w != nullptr, "(b1.g) le widget est lu");
 		if (w) {
-			Check(w->states[(uint32)NkGuiAppState::Normal].aEncre,
+			Check(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].aEncre,
 				  "(b1.g) l'encre du REPOS est lue depuis le document");
-			CheckEqU(Empaquete(w->states[(uint32)NkGuiAppState::Normal].encre), 0x10222BFFu,
+			CheckEqU(Empaquete(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].encre), 0x10222BFFu,
 					 "(b1.g) ecrire/Normal encre = #10222B");
-			CheckEqU(Empaquete(w->states[(uint32)NkGuiAppState::Hover].encre), 0x7A2E00FFu,
+			CheckEqU(Empaquete(w->states[(uint32)NkGuiAppState::NK_GuiAppState_Hover].encre), 0x7A2E00FFu,
 					 "(b1.g) ecrire/Hover  encre = #7A2E00");
 		}
 		s.Image();
@@ -2313,7 +2313,7 @@ int main(int argc, char **argv) {
 
 			// ── SURVOLE : l'encre CHANGE avec l'etat ──────────────────────
 			s.PoserEtStabiliser(r.x + r.w * 0.5f, r.y + r.h * 0.5f);
-			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Hover], 1u,
+			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Hover], 1u,
 					 "(b1.g) le bouton est bien peint en Hover");
 			const uint32 hoverDoc =
 				ComptePlusProchesDe(s.ras, r, encreHover, encreRepos, 0xFFB055FFu, bord);
@@ -2358,7 +2358,7 @@ int main(int argc, char **argv) {
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 320, 120),
 			  "(b1.i) le document a encre d'ETAT SEUL se charge");
 		const NkGuiInfoWidget *w = s.exe.infos.Find(NkStringView("ecrire"));
-		Check(w && !w->states[(uint32)NkGuiAppState::Normal].aEncre,
+		Check(w && !w->states[(uint32)NkGuiAppState::NK_GuiAppState_Normal].aEncre,
 			  "(b1.i) le REPOS ne declare aucune encre -- le monteur n'a rien a poser");
 		s.Image();
 		s.Image();
@@ -2380,7 +2380,7 @@ int main(int argc, char **argv) {
 				  "(b1.i) au repos le libelle porte l'encre du THEME (rien d'autre n'est ecrit)");
 
 			s.PoserEtStabiliser(r.x + r.w * 0.5f, r.y + r.h * 0.5f);
-			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Hover], 1u,
+			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Hover], 1u,
 					 "(b1.i) le bouton est peint en Hover");
 			const uint32 survolDoc =
 				ComptePlusProchesDe(s.ras, r, encreHover, ref.theme.text, 0xFFB055FFu, bord);
@@ -2433,7 +2433,7 @@ int main(int argc, char **argv) {
 			const uint32 bord = Empaquete(ref.theme.border);
 			const NkColor encreRepos{0x10, 0x22, 0x2B, 0xFF};
 			s.PoserEtStabiliser(r.x + r.w * 0.5f, r.y + r.h * 0.5f);
-			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::Hover], 1u,
+			CheckEqU(s.exe.paintedByState[(uint32)NkGuiAppState::NK_GuiAppState_Hover], 1u,
 					 "(b1.h) le bouton est peint en Hover");
 			Check(ComptePixelsCouleur(s.ras, 0xFFB055FFu) > 0u,
 				  "(b1.h) le fond du survol est bien celui de l'etat (#FFB055)");
@@ -2868,7 +2868,7 @@ int main(int argc, char **argv) {
 			ev.RunSlice(NkStringView("set r = inconnu"));
 			NkGuiValue v;
 			Check(ev.Variable(NkStringView("r"), v), "une variable non resolue se pose quand meme");
-			Check(v.type == NkGuiValue::Type::Jeton,
+			Check(v.type == NkGuiValue::Type::NK_GuiValue_Token,
 				  "        -> en JETON, pas en zero silencieux");
 			Check(v.token.Compare(NkString("inconnu")) == 0, "        -> et il porte son nom");
 		}

@@ -688,7 +688,7 @@ R"MSL(
                 }
                 cmd->SetScissor(scissor);
 
-                const uint32 texId = (dc.type == NkGuiDrawCmdType::TexturedTriangles) ? dc.texId : 0u;
+                const uint32 texId = (dc.type == NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles) ? dc.texId : 0u;
                 BindTexture(cmd, texId);
                 cmd->DrawIndexed(dc.idxCount, 1, dc.idxOffset, 0, 0);
             }

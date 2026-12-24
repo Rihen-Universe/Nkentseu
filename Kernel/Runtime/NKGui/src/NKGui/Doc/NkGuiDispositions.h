@@ -26,11 +26,11 @@ namespace nkentseu {
 		 * zone qui reste quand les quatre autres ont pris leur part.
 		 */
 		enum class NkGuiSide : uint8 {
-			Centre = 0,
-			Gauche,
-			Droite,
-			Haut,
-			Bas
+			NK_GuiSide_Center = 0,
+			NK_GuiSide_Left,
+			NK_GuiSide_Right,
+			NK_GuiSide_Top,
+			NK_GuiSide_Bottom
 		};
 
 		/**
@@ -38,7 +38,7 @@ namespace nkentseu {
 		 */
 		struct NkGuiDocking {
 				NkString panel;  ///< le nom que l'hôte connaît
-				NkGuiSide side = NkGuiSide::Centre;
+				NkGuiSide side = NkGuiSide::NK_GuiSide_Center;
 				/// La fraction de la zone parente, entre 0 et 1. ⚠️ ABSENTE pour
 				/// `center` : le centre prend ce qui reste, il ne se dimensionne
 				/// pas. Lui donner une fraction serait lui faire dire deux choses.
@@ -65,7 +65,7 @@ namespace nkentseu {
 				///
 				///     layout "defaut" {                    dock "outils" left 0.16   }
 				///     layout "defaut" { platform = Mobile  dock "outils" bottom 0.3  }
-				NkGuiTarget target = NkGuiTarget::Toutes;
+				NkGuiTarget target = NkGuiTarget::NK_GuiTarget_All;
 		};
 
 		/**

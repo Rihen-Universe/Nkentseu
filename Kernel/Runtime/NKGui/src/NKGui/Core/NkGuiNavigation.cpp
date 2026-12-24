@@ -27,15 +27,15 @@ namespace nkentseu {
 				}
 
 				switch (n.nature) {
-					case NkGuiNature::Bouton:
-					case NkGuiNature::Case:
-					case NkGuiNature::Element:
-					case NkGuiNature::Onglet:
-					case NkGuiNature::Champ:
-					case NkGuiNature::Reglage:
-					case NkGuiNature::EntreeMenu:
-					case NkGuiNature::Menu:
-					case NkGuiNature::Section:
+					case NkGuiNature::NK_GuiNature_Button:
+					case NkGuiNature::NK_GuiNature_Checkbox:
+					case NkGuiNature::NK_GuiNature_Element:
+					case NkGuiNature::NK_GuiNature_Tab:
+					case NkGuiNature::NK_GuiNature_Field:
+					case NkGuiNature::NK_GuiNature_Setting:
+					case NkGuiNature::NK_GuiNature_Menu_Entry:
+					case NkGuiNature::NK_GuiNature_Menu:
+					case NkGuiNature::NK_GuiNature_Section:
 						return true;
 					default:
 						return false;
@@ -86,7 +86,7 @@ namespace nkentseu {
 				}
 			}
 
-			const bool request = direction != NkGuiNavDirection::Aucune || enable;
+			const bool request = direction != NkGuiNavDirection::NK_GuiNavDirection_None || enable;
 			if (current == nullptr && request) {
 				// Premier geste : on montre OU l'on est, sans encore bouger. Le
 				// premier controle, en haut a gauche.
@@ -101,9 +101,9 @@ namespace nkentseu {
 					}
 				}
 
-				direction = NkGuiNavDirection::Aucune;
+				direction = NkGuiNavDirection::NK_GuiNavDirection_None;
 				enable = false;
-			} else if (current != nullptr && direction != NkGuiNavDirection::Aucune) {
+			} else if (current != nullptr && direction != NkGuiNavDirection::NK_GuiNavDirection_None) {
 				// ── Le plus proche dans la direction : ecart dans l'axe + deux
 				//    fois l'ecart de travers. Sans le facteur 2, « en bas » sautait
 				//    a un controle lointain en diagonale plutot qu'a celui dessous. ──
@@ -124,10 +124,10 @@ namespace nkentseu {
 					float32 through = 0.f;
 
 					switch (direction) {
-						case NkGuiNavDirection::Bas:    axis = dy;  through = dx; break;
-						case NkGuiNavDirection::Haut:   axis = -dy; through = dx; break;
-						case NkGuiNavDirection::Droite: axis = dx;  through = dy; break;
-						case NkGuiNavDirection::Gauche: axis = -dx; through = dy; break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Down:    axis = dy;  through = dx; break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Up:   axis = -dy; through = dx; break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Right: axis = dx;  through = dy; break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Left: axis = -dx; through = dy; break;
 						default:                        break;
 					}
 
@@ -187,10 +187,10 @@ namespace nkentseu {
 
 			// ── Annuler : Echap, pose une image puis relache ──
 			if (nav.escapeSet) {
-				ctx.input.SetKey(NkGuiKey::Escape, false);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Escape, false);
 				nav.escapeSet = false;
 			} else if (cancel) {
-				ctx.input.SetKey(NkGuiKey::Escape, true);
+				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Escape, true);
 				nav.escapeSet = true;
 			}
 		}

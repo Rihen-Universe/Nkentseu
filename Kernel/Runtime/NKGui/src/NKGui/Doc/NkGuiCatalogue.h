@@ -28,13 +28,13 @@ namespace nkentseu {
 		 *    Rodolf demande de permettre.
 		 */
 		enum class NkGuiFamily : uint8 {
-			Fenetre = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
-			Conteneur,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
-			Widget,		 ///< ce qui se voit et s'actionne : Button, Slider…
-			Menu,		 ///< la famille des menus, qui a ses propres règles
-			Special,	 ///< ni l'un ni l'autre : Host, Canvas…
-			Greffon,	 ///< une famille apportée : son nom vit dans `familyName`
-			Count
+			NK_GuiFamily_Window = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
+			NK_GuiFamily_Container,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
+			NK_GuiFamily_Widget,		 ///< ce qui se voit et s'actionne : Button, Slider…
+			NK_GuiFamily_Menu,		 ///< la famille des menus, qui a ses propres règles
+			NK_GuiFamily_Special,	 ///< ni l'un ni l'autre : Host, Canvas…
+			NK_GuiFamily_Plugin,	 ///< une famille apportée : son nom vit dans `familyName`
+			NK_GuiFamily_Count
 		};
 
 		/**
@@ -44,15 +44,15 @@ namespace nkentseu {
 		 */
 		inline const char *NkGuiFamilyName(NkGuiFamily f) noexcept {
 			switch (f) {
-				case NkGuiFamily::Fenetre:
+				case NkGuiFamily::NK_GuiFamily_Window:
 					return "Fenêtres";
-				case NkGuiFamily::Conteneur:
+				case NkGuiFamily::NK_GuiFamily_Container:
 					return "Conteneurs";
-				case NkGuiFamily::Widget:
+				case NkGuiFamily::NK_GuiFamily_Widget:
 					return "Widgets";
-				case NkGuiFamily::Menu:
+				case NkGuiFamily::NK_GuiFamily_Menu:
 					return "Menus";
-				case NkGuiFamily::Greffon:
+				case NkGuiFamily::NK_GuiFamily_Plugin:
 					return "Greffons";
 				default:
 					return "Spéciaux";
@@ -75,7 +75,7 @@ namespace nkentseu {
 				NkString inherited;	 ///< le composant dont il hérite (vide = aucun)
 				NkString origin; ///< « système » ou le nom du greffon
 				NkString familyName; ///< rempli quand `famille == Greffon`
-				NkGuiFamily family = NkGuiFamily::Widget;
+				NkGuiFamily family = NkGuiFamily::NK_GuiFamily_Widget;
 				bool builtin = true; ///< true = rôle du format ; false = apporté
 
 				/**
@@ -83,7 +83,7 @@ namespace nkentseu {
 				 * @return Le nom propre au greffon s'il en a un, sinon le nom de la famille.
 				 */
 				const char *Family() const noexcept {
-					if (family == NkGuiFamily::Greffon && familyName.Size() > 0u)
+					if (family == NkGuiFamily::NK_GuiFamily_Plugin && familyName.Size() > 0u)
 						return familyName.CStr();
 					return NkGuiFamilyName(family);
 				}
@@ -213,116 +213,116 @@ namespace nkentseu {
 					(void)r.Add(NkGCatEntry(n, f, c, s, x));
 				};
 				// ── FENÊTRES ────────────────────────────────────────────────
-				A("Window", F::Fenetre, "Surfaces", "Une fenêtre : le seul rôle qui honore pos/size.",
+				A("Window", F::NK_GuiFamily_Window, "Surfaces", "Une fenêtre : le seul rôle qui honore pos/size.",
 				  "Window \"fenetre\" { pos = \"0 0\", size = \"400 300\" }");
-				A("Panel", F::Fenetre, "Surfaces", "Un panneau titré, ancrable dans le dock.",
+				A("Panel", F::NK_GuiFamily_Window, "Surfaces", "Un panneau titré, ancrable dans le dock.",
 				  "Panel \"panneau\" { title = \"Mon panneau\" }");
-				A("DockSpace", F::Fenetre, "Surfaces", "La zone où les panneaux s'ancrent.",
+				A("DockSpace", F::NK_GuiFamily_Window, "Surfaces", "La zone où les panneaux s'ancrent.",
 				  "DockSpace \"dock\" {}");
-				A("Overlay", F::Fenetre, "Surfaces", "Une couche par-dessus, sans place réservée.",
+				A("Overlay", F::NK_GuiFamily_Window, "Surfaces", "Une couche par-dessus, sans place réservée.",
 				  "Overlay \"surimpression\" {}");
 				// ── CONTENEURS ──────────────────────────────────────────────
-				A("VBox", F::Conteneur, "Boîtes", "Empile ses enfants du haut vers le bas.",
+				A("VBox", F::NK_GuiFamily_Container, "Boîtes", "Empile ses enfants du haut vers le bas.",
 				  "VBox \"colonne\" { gap = 6 }");
-				A("HBox", F::Conteneur, "Boîtes", "Aligne ses enfants de gauche à droite.",
+				A("HBox", F::NK_GuiFamily_Container, "Boîtes", "Aligne ses enfants de gauche à droite.",
 				  "HBox \"ligne\" { gap = 6 }");
-				A("Flow", F::Conteneur, "Boîtes", "Comme HBox, mais revient à la ligne.",
+				A("Flow", F::NK_GuiFamily_Container, "Boîtes", "Comme HBox, mais revient à la ligne.",
 				  "Flow \"flux\" { gap = 6 }");
-				A("Grid", F::Conteneur, "Boîtes", "Une grille à N colonnes.",
+				A("Grid", F::NK_GuiFamily_Container, "Boîtes", "Une grille à N colonnes.",
 				  "Grid \"grille\" { columns = 3, gap = 6 }");
-				A("Stack", F::Conteneur, "Boîtes", "Superpose ses enfants au même endroit.",
+				A("Stack", F::NK_GuiFamily_Container, "Boîtes", "Superpose ses enfants au même endroit.",
 				  "Stack \"pile\" {}");
-				A("Group", F::Conteneur, "Groupes", "Un cadre titré autour d'un groupe.",
+				A("Group", F::NK_GuiFamily_Container, "Groupes", "Un cadre titré autour d'un groupe.",
 				  "Group \"groupe\" { label = \"Réglages\" }");
-				A("Expander", F::Conteneur, "Groupes", "Une section qui se replie.",
+				A("Expander", F::NK_GuiFamily_Container, "Groupes", "Une section qui se replie.",
 				  "Expander \"section\" { label = \"Avancé\" }");
-				A("Splitter", F::Conteneur, "Groupes", "Deux zones et une poignée entre elles.",
+				A("Splitter", F::NK_GuiFamily_Container, "Groupes", "Deux zones et une poignée entre elles.",
 				  "Splitter \"separateur\" {}");
-				A("Scroll", F::Conteneur, "Groupes", "Une zone qui défile quand ça déborde.",
+				A("Scroll", F::NK_GuiFamily_Container, "Groupes", "Une zone qui défile quand ça déborde.",
 				  "Scroll \"defilement\" {}");
-				A("Center", F::Conteneur, "Cadrage", "Centre son enfant dans la place reçue.",
+				A("Center", F::NK_GuiFamily_Container, "Cadrage", "Centre son enfant dans la place reçue.",
 				  "Center \"centre\" {}");
-				A("Padding", F::Conteneur, "Cadrage", "Une marge intérieure autour de l'enfant.",
+				A("Padding", F::NK_GuiFamily_Container, "Cadrage", "Une marge intérieure autour de l'enfant.",
 				  "Padding \"marge\" { pad = 8 }");
-				A("Aspect", F::Conteneur, "Cadrage", "Tient un rapport largeur/hauteur.",
+				A("Aspect", F::NK_GuiFamily_Container, "Cadrage", "Tient un rapport largeur/hauteur.",
 				  "Aspect \"rapport\" { ratio = 1.777 }");
-				A("TabBar", F::Conteneur, "Onglets", "Une barre d'onglets. `orientation` la met en colonne.",
+				A("TabBar", F::NK_GuiFamily_Container, "Onglets", "Une barre d'onglets. `orientation` la met en colonne.",
 				  "TabBar \"onglets\" { tabs = [\"Un\", \"Deux\"], orientation = \"verticale\" }");
-				A("Table", F::Conteneur, "Listes", "Un tableau à colonnes.",
+				A("Table", F::NK_GuiFamily_Container, "Listes", "Un tableau à colonnes.",
 				  "Table \"tableau\" { columns = 3 }");
-				A("ListBox", F::Conteneur, "Listes", "Une liste d'éléments sélectionnables.",
+				A("ListBox", F::NK_GuiFamily_Container, "Listes", "Une liste d'éléments sélectionnables.",
 				  "ListBox \"liste\" {}");
-				A("Item", F::Conteneur, "Listes", "Une ligne de liste.",
+				A("Item", F::NK_GuiFamily_Container, "Listes", "Une ligne de liste.",
 				  "Item \"ligne\" { label = \"Élément\" }");
-				A("TreeItem", F::Conteneur, "Listes", "Un nœud d'arbre, qui peut en contenir.",
+				A("TreeItem", F::NK_GuiFamily_Container, "Listes", "Un nœud d'arbre, qui peut en contenir.",
 				  "TreeItem \"noeud\" { label = \"Dossier\" }");
 				// ── WIDGETS ─────────────────────────────────────────────────
-				A("Text", F::Widget, "Texte", "Du texte. Accepte `@t:clé` pour la traduction.",
+				A("Text", F::NK_GuiFamily_Widget, "Texte", "Du texte. Accepte `@t:clé` pour la traduction.",
 				  "Text \"titre\" { text = \"Bonjour\" }");
-				A("Badge", F::Widget, "Texte", "Une pastille de texte courte.",
+				A("Badge", F::NK_GuiFamily_Widget, "Texte", "Une pastille de texte courte.",
 				  "Badge \"etat\" { label = \"neuf\" }");
-				A("Button", F::Widget, "Boutons", "Un bouton. Son identifiant NOMME l'action.",
+				A("Button", F::NK_GuiFamily_Widget, "Boutons", "Un bouton. Son identifiant NOMME l'action.",
 				  "Button \"mon.action\" { label = \"Valider\" }");
-				A("RepeatButton", F::Widget, "Boutons", "Un bouton qui se répète si on le tient.",
+				A("RepeatButton", F::NK_GuiFamily_Widget, "Boutons", "Un bouton qui se répète si on le tient.",
 				  "RepeatButton \"incr\" { label = \"+\" }");
-				A("ImageButton", F::Widget, "Boutons", "Un bouton dont le visage est une image.",
+				A("ImageButton", F::NK_GuiFamily_Widget, "Boutons", "Un bouton dont le visage est une image.",
 				  "ImageButton \"img\" { image = \"icone.png\" }");
-				A("ToggleButton", F::Widget, "Boutons", "Un bouton qui reste enfoncé.",
+				A("ToggleButton", F::NK_GuiFamily_Widget, "Boutons", "Un bouton qui reste enfoncé.",
 				  "ToggleButton \"gras\" { label = \"G\" }");
-				A("SplitButton", F::Widget, "Boutons", "Une action, plus un chevron de variantes.",
+				A("SplitButton", F::NK_GuiFamily_Widget, "Boutons", "Une action, plus un chevron de variantes.",
 				  "SplitButton \"exporter\" { label = \"Exporter\" }");
-				A("Checkbox", F::Widget, "Choix", "Une case à cocher.",
+				A("Checkbox", F::NK_GuiFamily_Widget, "Choix", "Une case à cocher.",
 				  "Checkbox \"visible\" { label = \"Visible\", checked = true }");
-				A("Switch", F::Widget, "Choix", "Un interrupteur : la même chose, en plus lisible.",
+				A("Switch", F::NK_GuiFamily_Widget, "Choix", "Un interrupteur : la même chose, en plus lisible.",
 				  "Switch \"actif\" { label = \"Actif\" }");
-				A("RadioGroup", F::Widget, "Choix", "Un choix exclusif parmi N.",
+				A("RadioGroup", F::NK_GuiFamily_Widget, "Choix", "Un choix exclusif parmi N.",
 				  "RadioGroup \"mode\" { options = [\"Un\", \"Deux\"] }");
-				A("Dropdown", F::Widget, "Choix", "Une liste déroulante.",
+				A("Dropdown", F::NK_GuiFamily_Widget, "Choix", "Une liste déroulante.",
 				  "Dropdown \"choix\" { options = [\"A\", \"B\"] }");
-				A("TextField", F::Widget, "Saisie", "Un champ de texte.",
+				A("TextField", F::NK_GuiFamily_Widget, "Saisie", "Un champ de texte.",
 				  "TextField \"nom\" { placeholder = \"Nom…\" }");
-				A("NumberField", F::Widget, "Saisie", "Un champ numérique.",
+				A("NumberField", F::NK_GuiFamily_Widget, "Saisie", "Un champ numérique.",
 				  "NumberField \"largeur\" { value = 100 }");
-				A("TokenField", F::Widget, "Saisie", "Des étiquettes qu'on ajoute et retire.",
+				A("TokenField", F::NK_GuiFamily_Widget, "Saisie", "Des étiquettes qu'on ajoute et retire.",
 				  "TokenField \"mots\" {}");
-				A("TimecodeField", F::Widget, "Saisie", "Un temps, en heures:minutes:images.",
+				A("TimecodeField", F::NK_GuiFamily_Widget, "Saisie", "Un temps, en heures:minutes:images.",
 				  "TimecodeField \"temps\" {}");
-				A("VectorField", F::Widget, "Saisie", "Deux à quatre nombres d'un coup.",
+				A("VectorField", F::NK_GuiFamily_Widget, "Saisie", "Deux à quatre nombres d'un coup.",
 				  "VectorField \"position\" { size = 2 }");
-				A("ColorField", F::Widget, "Saisie", "Une couleur et son sélecteur.",
+				A("ColorField", F::NK_GuiFamily_Widget, "Saisie", "Une couleur et son sélecteur.",
 				  "ColorField \"fond\" { value = \"#2196F3\" }");
-				A("Slider", F::Widget, "Réglages", "Une valeur entre deux bornes.",
+				A("Slider", F::NK_GuiFamily_Widget, "Réglages", "Une valeur entre deux bornes.",
 				  "Slider \"opacite\" { min = 0, max = 1, value = 1 }");
-				A("Drag", F::Widget, "Réglages", "Une valeur qu'on tire à la souris.",
+				A("Drag", F::NK_GuiFamily_Widget, "Réglages", "Une valeur qu'on tire à la souris.",
 				  "Drag \"vitesse\" { value = 1 }");
-				A("CurveField", F::Widget, "Réglages", "Une courbe éditable.",
+				A("CurveField", F::NK_GuiFamily_Widget, "Réglages", "Une courbe éditable.",
 				  "CurveField \"courbe\" {}");
-				A("KeyDiamond", F::Widget, "Réglages", "Le losange d'une clé d'animation.",
+				A("KeyDiamond", F::NK_GuiFamily_Widget, "Réglages", "Le losange d'une clé d'animation.",
 				  "KeyDiamond \"cle\" {}");
-				A("Progress", F::Widget, "Retour", "Une barre de progression.",
+				A("Progress", F::NK_GuiFamily_Widget, "Retour", "Une barre de progression.",
 				  "Progress \"avancement\" { value = 0.5 }");
-				A("Image", F::Widget, "Retour", "Une image, chargée par l'hôte.",
+				A("Image", F::NK_GuiFamily_Widget, "Retour", "Une image, chargée par l'hôte.",
 				  "Image \"visuel\" { image = \"photo.png\" }");
-				A("Chart", F::Widget, "Retour", "Un graphique simple.", "Chart \"courbes\" {}");
-				A("Tile", F::Widget, "Retour", "Une tuile cliquable : image et légende.",
+				A("Chart", F::NK_GuiFamily_Widget, "Retour", "Un graphique simple.", "Chart \"courbes\" {}");
+				A("Tile", F::NK_GuiFamily_Widget, "Retour", "Une tuile cliquable : image et légende.",
 				  "Tile \"tuile\" { label = \"Modèle\" }");
-				A("Separator", F::Widget, "Mise en page", "Un trait. Il suit l'AXE de son conteneur.",
+				A("Separator", F::NK_GuiFamily_Widget, "Mise en page", "Un trait. Il suit l'AXE de son conteneur.",
 				  "Separator \"sep\" {}");
-				A("Spacer", F::Widget, "Mise en page", "Un vide. Sans `size`, il prend le reste.",
+				A("Spacer", F::NK_GuiFamily_Widget, "Mise en page", "Un vide. Sans `size`, il prend le reste.",
 				  "Spacer \"vide\" { size = 12 }");
 				// ── MENUS ───────────────────────────────────────────────────
-				A("MenuBar", F::Menu, "Menus", "La bande des menus. Porte `maxMenus`.",
+				A("MenuBar", F::NK_GuiFamily_Menu, "Menus", "La bande des menus. Porte `maxMenus`.",
 				  "MenuBar \"barre\" { maxMenus = 9 }");
-				A("Menu", F::Menu, "Menus", "Un menu déroulant, imbricable.",
+				A("Menu", F::NK_GuiFamily_Menu, "Menus", "Un menu déroulant, imbricable.",
 				  "Menu \"fichier\" { label = \"Fichier\" }");
-				A("MenuItem", F::Menu, "Menus", "Une entrée. Son identifiant NOMME l'action.",
+				A("MenuItem", F::NK_GuiFamily_Menu, "Menus", "Une entrée. Son identifiant NOMME l'action.",
 				  "MenuItem \"mon.action\" { label = \"Ouvrir\", shortcut = \"Ctrl+O\" }");
-				A("ContextMenu", F::Menu, "Menus", "Le menu du clic droit ; l'hôte l'ouvre.",
+				A("ContextMenu", F::NK_GuiFamily_Menu, "Menus", "Le menu du clic droit ; l'hôte l'ouvre.",
 				  "ContextMenu \"menu.scene\" {}");
 				// ── SPÉCIAUX ────────────────────────────────────────────────
-				A("Host", F::Special, "Hôte", "Un trou que l'application peint elle-même.",
+				A("Host", F::NK_GuiFamily_Special, "Hôte", "Un trou que l'application peint elle-même.",
 				  "Host \"ma.zone\" { hint: \"ce que l'hôte y met\" }");
-				A("Canvas", F::Special, "Hôte", "Une surface que le C++ dessine et écoute.",
+				A("Canvas", F::NK_GuiFamily_Special, "Hôte", "Une surface que le C++ dessine et écoute.",
 				  "Canvas \"toile\" {}");
 			}
 
@@ -376,17 +376,17 @@ namespace nkentseu {
 			//    format aurait interdit la sienne.
 			const char *f = family ? family : "";
 			if (NkGWordEqual(NkStringView(f), "Fenêtres") || NkGWordEqual(NkStringView(f), "Fenetres"))
-				e.family = NkGuiFamily::Fenetre;
+				e.family = NkGuiFamily::NK_GuiFamily_Window;
 			else if (NkGWordEqual(NkStringView(f), "Conteneurs"))
-				e.family = NkGuiFamily::Conteneur;
+				e.family = NkGuiFamily::NK_GuiFamily_Container;
 			else if (NkGWordEqual(NkStringView(f), "Widgets"))
-				e.family = NkGuiFamily::Widget;
+				e.family = NkGuiFamily::NK_GuiFamily_Widget;
 			else if (NkGWordEqual(NkStringView(f), "Menus"))
-				e.family = NkGuiFamily::Menu;
+				e.family = NkGuiFamily::NK_GuiFamily_Menu;
 			else if (NkGWordEqual(NkStringView(f), "Spéciaux") || NkGWordEqual(NkStringView(f), "Speciaux"))
-				e.family = NkGuiFamily::Special;
+				e.family = NkGuiFamily::NK_GuiFamily_Special;
 			else {
-				e.family = NkGuiFamily::Greffon;
+				e.family = NkGuiFamily::NK_GuiFamily_Plugin;
 				e.familyName = NkString(f[0] ? f : "Greffons");
 			}
 			return NkGuiGlobalCatalog().Add(e);
@@ -425,7 +425,7 @@ namespace nkentseu {
 					// ⚠️ SEULES LES ENTRÉES INTÉGRÉES DOIVENT SE RÉSOUDRE : un
 					//    composant de greffon est un `component` du document, pas
 					//    un rôle du monteur. L'exiger les refuserait toutes.
-					if (NkGuiRoleFromName(NkStringView(e->name.CStr())) == NkGuiRole::Inconnu) {
+					if (NkGuiRoleFromName(NkStringView(e->name.CStr())) == NkGuiRole::NK_GuiRole_Unknown) {
 						++rap.unknownNames;
 						if (rap.firstUnknownName.Size() == 0u)
 							rap.firstUnknownName = e->name;

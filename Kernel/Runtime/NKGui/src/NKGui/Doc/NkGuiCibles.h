@@ -27,12 +27,12 @@ namespace nkentseu {
 		 * prédicats de `NkPlatform.h`, jamais une seconde liste.
 		 */
 		enum class NkGuiTarget : uint8 {
-			Toutes = 0, ///< aucun `platform` écrit : le document vaut partout
-			Bureau,		///< `NkIsDesktop` — Windows, Linux, macOS, BSD
-			Mobile,		///< `NkIsMobile` — Android, iOS
-			Web,		///< `NkIsWeb` — Emscripten
-			Console,	///< `NkIsConsole`
-			Embarque	///< `NkIsEmbedded`
+			NK_GuiTarget_All = 0, ///< aucun `platform` écrit : le document vaut partout
+			NK_GuiTarget_Desktop,		///< `NkIsDesktop` — Windows, Linux, macOS, BSD
+			NK_GuiTarget_Mobile,		///< `NkIsMobile` — Android, iOS
+			NK_GuiTarget_Web,		///< `NkIsWeb` — Emscripten
+			NK_GuiTarget_Console,	///< `NkIsConsole`
+			NK_GuiTarget_Embedded	///< `NkIsEmbedded`
 		};
 
 		/**
@@ -47,11 +47,11 @@ namespace nkentseu {
 		 */
 		inline const char *NkGuiTargetName(NkGuiTarget c) noexcept {
 			switch (c) {
-				case NkGuiTarget::Bureau: return "Bureau";
-				case NkGuiTarget::Mobile: return "Mobile";
-				case NkGuiTarget::Web: return "Web";
-				case NkGuiTarget::Console: return "Console";
-				case NkGuiTarget::Embarque: return "Embarque";
+				case NkGuiTarget::NK_GuiTarget_Desktop: return "Bureau";
+				case NkGuiTarget::NK_GuiTarget_Mobile: return "Mobile";
+				case NkGuiTarget::NK_GuiTarget_Web: return "Web";
+				case NkGuiTarget::NK_GuiTarget_Console: return "Console";
+				case NkGuiTarget::NK_GuiTarget_Embedded: return "Embarque";
 				default: return "Toutes";
 			}
 		}
@@ -78,11 +78,11 @@ namespace nkentseu {
 					NkGuiTarget target;
 			};
 			static const Pair kTable[] = {
-				{"Toutes", NkGuiTarget::Toutes},	  {"All", NkGuiTarget::Toutes},
-				{"Bureau", NkGuiTarget::Bureau},	  {"Desktop", NkGuiTarget::Bureau},
-				{"PC", NkGuiTarget::Bureau},		  {"Mobile", NkGuiTarget::Mobile},
-				{"Web", NkGuiTarget::Web},		  {"Console", NkGuiTarget::Console},
-				{"Embarque", NkGuiTarget::Embarque}, {"Embedded", NkGuiTarget::Embarque},
+				{"Toutes", NkGuiTarget::NK_GuiTarget_All},	  {"All", NkGuiTarget::NK_GuiTarget_All},
+				{"Bureau", NkGuiTarget::NK_GuiTarget_Desktop},	  {"Desktop", NkGuiTarget::NK_GuiTarget_Desktop},
+				{"PC", NkGuiTarget::NK_GuiTarget_Desktop},		  {"Mobile", NkGuiTarget::NK_GuiTarget_Mobile},
+				{"Web", NkGuiTarget::NK_GuiTarget_Web},		  {"Console", NkGuiTarget::NK_GuiTarget_Console},
+				{"Embarque", NkGuiTarget::NK_GuiTarget_Embedded}, {"Embedded", NkGuiTarget::NK_GuiTarget_Embedded},
 			};
 			for (uint32 k = 0; k < (uint32)(sizeof(kTable) / sizeof(kTable[0])); ++k) {
 				const char *m = kTable[k].word;
@@ -106,20 +106,20 @@ namespace nkentseu {
 		 */
 		inline NkGuiTarget NkGuiCompiledTarget() noexcept {
 			if (NkIsWeb())
-				return NkGuiTarget::Web;
+				return NkGuiTarget::NK_GuiTarget_Web;
 			if (NkIsMobile())
-				return NkGuiTarget::Mobile;
+				return NkGuiTarget::NK_GuiTarget_Mobile;
 			if (NkIsConsole())
-				return NkGuiTarget::Console;
+				return NkGuiTarget::NK_GuiTarget_Console;
 			if (NkIsEmbedded())
-				return NkGuiTarget::Embarque;
+				return NkGuiTarget::NK_GuiTarget_Embedded;
 			if (NkIsDesktop())
-				return NkGuiTarget::Bureau;
+				return NkGuiTarget::NK_GuiTarget_Desktop;
 			// ⚠️ PAS DE REPLI SILENCIEUX SUR `Bureau`. Une plateforme que
 			//    `NkPlatform.h` ne classe dans aucune famille ne doit pas se faire
 			//    passer pour un PC : `Toutes` laisse TOUT monter, ce qui est le
 			//    comportement d'avant ce fichier, donc sans régression.
-			return NkGuiTarget::Toutes;
+			return NkGuiTarget::NK_GuiTarget_All;
 		}
 
 		/**
@@ -136,7 +136,7 @@ namespace nkentseu {
 		/**
 		 * @brief Remplace la cible courante — c'est l'aperçu de NKUIDesign. `Toutes` remet
 		 * le défaut compilé.
-		 * @param c La cible ; NkGuiTarget::Toutes remet le défaut compilé.
+		 * @param c La cible ; NkGuiTarget::NK_GuiTarget_All remet le défaut compilé.
 		 */
 		void NkGuiSetTarget(NkGuiTarget c) noexcept;
 

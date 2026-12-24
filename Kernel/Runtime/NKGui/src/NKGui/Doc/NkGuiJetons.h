@@ -26,8 +26,8 @@ namespace nkentseu {
 		 * « Sombre (défaut) » et « Clair » (doc 09 §2).
 		 */
 		enum class NkGuiThemeVariant : uint8 {
-			Sombre = 0,
-			Clair = 1
+			NK_GuiThemeVariant_Dark = 0,
+			NK_GuiThemeVariant_Light = 1
 		};
 
 		/**
@@ -153,7 +153,7 @@ namespace nkentseu {
 						if (!SameName(NkStringView(mTokens[i].name.CStr()), name))
 							continue;
 						const NkGuiToken &j = mTokens[i];
-						if (mVariant == NkGuiThemeVariant::Clair) {
+						if (mVariant == NkGuiThemeVariant::NK_GuiThemeVariant_Light) {
 							if (!j.aLight)
 								return false;
 							out = j.light;
@@ -179,7 +179,7 @@ namespace nkentseu {
 
 				NkGuiToken mTokens[kMax];
 				uint32 mNb = 0u;
-				NkGuiThemeVariant mVariant = NkGuiThemeVariant::Sombre;
+				NkGuiThemeVariant mVariant = NkGuiThemeVariant::NK_GuiThemeVariant_Dark;
 		};
 
 		/**

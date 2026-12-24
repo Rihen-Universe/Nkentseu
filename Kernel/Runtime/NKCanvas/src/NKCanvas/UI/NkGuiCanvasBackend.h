@@ -678,7 +678,7 @@ namespace nkentseu {
 						// meme mode alpha du dorsal.
 						bool prevValide = false;
 						const nkentseu::renderer::NkTexture *prevTex = nullptr;
-						nkentseu::nkgui::NkGuiBlend prevBlend = nkentseu::nkgui::NkGuiBlend::Alpha;
+						nkentseu::nkgui::NkGuiBlend prevBlend = nkentseu::nkgui::NkGuiBlend::NK_GuiBlend_Alpha;
 						bool prevClip = false;
 						nkentseu::int32 prevX = 0, prevY = 0, prevW = 0, prevH = 0;
 						nkentseu::int64 transT = 0, transB = 0, transC = 0, cmdsExec = 0;
@@ -835,19 +835,19 @@ namespace nkentseu {
 
 						// 2026-09-04 : le mode de melange de la commande -> l'etat du dorsal
 						switch (dc.blend) {
-							case nkgui::NkGuiBlend::Multiply:
+							case nkgui::NkGuiBlend::NK_GuiBlend_Multiply:
 								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_MULTIPLY);
 								break;
-							case nkgui::NkGuiBlend::Screen:
+							case nkgui::NkGuiBlend::NK_GuiBlend_Screen:
 								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_SCREEN);
 								break;
-							case nkgui::NkGuiBlend::Darken:
+							case nkgui::NkGuiBlend::NK_GuiBlend_Darken:
 								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_DARKEN);
 								break;
-							case nkgui::NkGuiBlend::Lighten:
+							case nkgui::NkGuiBlend::NK_GuiBlend_Lighten:
 								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_LIGHTEN);
 								break;
-							case nkgui::NkGuiBlend::PlusLighter:
+							case nkgui::NkGuiBlend::NK_GuiBlend_Plus_Lighter:
 								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_PLUS_LIGHTER);
 								break;
 							default:
@@ -860,7 +860,7 @@ namespace nkentseu {
 							hPoste = NkChrono();
 						}
 						renderer::NkTexture *tex = nullptr;
-						if (dc.type == nkgui::NkGuiDrawCmdType::TexturedTriangles) {
+						if (dc.type == nkgui::NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles) {
 							for (uint32 fi = 0; fi < mFonts.Size(); ++fi)
 								if (mFonts[fi].id == dc.texId) {
 									tex = mFonts[fi].tex;

@@ -360,7 +360,7 @@ namespace nkentseu {
 		 * @return Vrai à l'image du clic.
 		 */
 		NKENTSEU_NKGUI_API bool ColorButton(NkGuiContext &ctx, const char *idStr, const float32 *col, float32 w = 0.f,
-											float32 h = 0.f, NkGuiColorFlags flags = NkGuiColorFlags::None) noexcept;
+											float32 h = 0.f, NkGuiColorFlags flags = NkGuiColorFlags::NK_GuiColorFlags_None) noexcept;
 		// Sélecteur complet : carré Saturation/Valeur + barre de Teinte (+ barre Alpha).
 		// Glisser dans chaque zone modifie la couleur. La TEINTE est préservée même au
 		// noir/blanc (HSV mémorisé par id). Retourne true si la couleur a changé.
@@ -375,7 +375,7 @@ namespace nkentseu {
 		 * @return Vrai à chaque image où la couleur a changé.
 		 */
 		NKENTSEU_NKGUI_API bool ColorPicker4(NkGuiContext &ctx, const char *label, float32 *col,
-											 NkGuiColorFlags flags = NkGuiColorFlags::None) noexcept;
+											 NkGuiColorFlags flags = NkGuiColorFlags::NK_GuiColorFlags_None) noexcept;
 		// Pastille + code hexadécimal sur une ligne ; clic sur la pastille → ouvre le
 		// ColorPicker en popup (overlay). Retourne true si la couleur a changé.
 		/**
@@ -388,7 +388,7 @@ namespace nkentseu {
 		 * @return Vrai à chaque image où la couleur a changé.
 		 */
 		NKENTSEU_NKGUI_API bool ColorEdit4(NkGuiContext &ctx, const char *label, float32 *col,
-										   NkGuiColorFlags flags = NkGuiColorFlags::None) noexcept;
+										   NkGuiColorFlags flags = NkGuiColorFlags::NK_GuiColorFlags_None) noexcept;
 
 		// ── Image / Icône (quad texturé) ──────────────────────────────────────
 		// Dessine la texture `texId` (id backend) à la taille w×h. `tint` multiplie
@@ -441,7 +441,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool DragFloat(NkGuiContext &ctx, const char *label, float32 &v, float32 speed = 0.1f,
 										  float32 vmin = -1.0e30f, float32 vmax = 1.0e30f,
-										  NkGuiDragDir dir = NkGuiDragDir::Horizontal) noexcept;
+										  NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		/**
 		 * @brief Champ entier qu'on change en glissant dessus ; un double-clic ouvre la saisie au clavier.
 		 * @param ctx Le contexte NKGui.
@@ -455,7 +455,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool DragInt(NkGuiContext &ctx, const char *label, int32 &v, float32 speed = 0.25f,
 										int32 vmin = -2147483640, int32 vmax = 2147483640,
-										NkGuiDragDir dir = NkGuiDragDir::Horizontal) noexcept;
+										NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		/**
 		 * @brief Champ flottant avec boutons - et + ; il se glisse aussi (vitesse = quart du pas) et se saisit au
 		 * double-clic.
@@ -470,7 +470,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool InputFloat(NkGuiContext &ctx, const char *label, float32 &v, float32 step = 1.f,
 										   float32 vmin = -1.0e30f, float32 vmax = 1.0e30f,
-										   NkGuiDragDir dir = NkGuiDragDir::Horizontal) noexcept;
+										   NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		/**
 		 * @brief Champ entier avec boutons - et + ; il se glisse aussi (vitesse = quart du pas) et se saisit au
 		 * double-clic.
@@ -485,7 +485,7 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool InputInt(NkGuiContext &ctx, const char *label, int32 &v, int32 step = 1,
 										 int32 vmin = -2147483640, int32 vmax = 2147483640,
-										 NkGuiDragDir dir = NkGuiDragDir::Horizontal) noexcept;
+										 NkGuiDragDir dir = NkGuiDragDir::NK_GuiDragDir_Horizontal) noexcept;
 		// Champ de saisie mono-ligne (focus, caret UTF-8, défilement, blink).
 		// `buf`/`bufSize` = tampon C éditable. Retourne true à la pression d'Entrée.
 		/**
@@ -554,7 +554,7 @@ namespace nkentseu {
 		 * @return Vrai à chaque image où le texte a changé ; faux si `buf` est nul ou `bufSize` <= 1.
 		 */
 		NKENTSEU_NKGUI_API bool InputTextMultiline(NkGuiContext &ctx, const char *idStr, char *buf, int32 bufSize,
-												   const NkRect &rect, NkGuiInputFlags flags = NkGuiInputFlags::None,
+												   const NkRect &rect, NkGuiInputFlags flags = NkGuiInputFlags::NK_GuiInputFlags_None,
 												   int32 maxChars = -1, bool wrap = false) noexcept;
 		/**
 		 * @brief Trait de séparation : horizontal sur toute la largeur, vertical dans une ligne horizontale (flux 1).
@@ -1122,7 +1122,7 @@ namespace nkentseu {
 		 *         onglet inactif d'un dock, ou si `NkGuiContext::WinMax` fenêtres sont déjà ouvertes dans l'image.
 		 */
 		NKENTSEU_NKGUI_API bool Begin(NkGuiContext &ctx, const char *title, bool *open = nullptr,
-									  NkGuiWindowFlags flags = NkGuiWindowFlags::None) noexcept;
+									  NkGuiWindowFlags flags = NkGuiWindowFlags::NK_GuiWindowFlags_None) noexcept;
 		/**
 		 * @brief Ferme la fenêtre ouverte par `Begin` (seulement si `Begin` a rendu vrai).
 		 * @param ctx Le contexte NKGui ; sans fenêtre courante, l'appel ne fait rien.
@@ -1449,7 +1449,7 @@ namespace nkentseu {
 		 * @note Le commentaire au-dessus dit « Tri = à venir » : le tri existe (`TableGetSortColumn`).
 		 */
 		NKENTSEU_NKGUI_API bool BeginTable(NkGuiContext &ctx, const char *idStr, int32 columns,
-										   NkGuiTableFlags flags = NkGuiTableFlags::Borders) noexcept;
+										   NkGuiTableFlags flags = NkGuiTableFlags::NK_GuiTableFlags_Borders) noexcept;
 		// Définit une colonne (libellé + largeur souhaitée px ; <=0 = étirable). À
 		// appeler `columns` fois juste après BeginTable, avant TableHeadersRow.
 		/**
