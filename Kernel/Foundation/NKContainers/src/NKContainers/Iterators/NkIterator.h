@@ -11,7 +11,7 @@
 //  - Fonctions utilitaires : GetBegin/End, NkForeach, NkAdvance, NkDistance, etc.
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

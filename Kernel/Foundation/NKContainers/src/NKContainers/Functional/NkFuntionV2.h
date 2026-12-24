@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKMemory\NkFunction.h
 // DESCRIPTION: Conteneur polymorphe pour objets appelables — sans dépendance STL
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf / Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2025-06-10 / Mise à jour: 2026-03-14
 // VERSION: 2.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)

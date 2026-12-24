@@ -11,7 +11,7 @@
 //  - Interopérabilité STL : constructeur/assignation depuis std::initializer_list<T>
 //  - constexpr-friendly : toutes les méthodes sont constexpr pour évaluation compile-time
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

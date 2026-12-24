@@ -9,7 +9,7 @@
 //  - Compatibilité avec les modes de build indépendants
 //  - Réutilisation des macros NKPlatform via NKCore
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

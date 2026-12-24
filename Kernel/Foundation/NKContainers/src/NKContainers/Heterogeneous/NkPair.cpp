@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core\Nkentseu\src\Nkentseu\Containers\Heterogeneous\NkPair.cpp
 // DESCRIPTION: Implémentation de Conteneurs et structures de données
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 

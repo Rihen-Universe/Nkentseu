@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKCore\Functional\NkFunctional.h
 // DESCRIPTION: Foncteurs utilitaires pour le framework Nkentseu (équivalents STL::functional)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf / Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2025-06-10
 // VERSION: 1.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
