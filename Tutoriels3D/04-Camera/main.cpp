@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Tutoriels3D / Étape 4 — CAMÉRA INTERACTIVE (souris + clavier)
 //
