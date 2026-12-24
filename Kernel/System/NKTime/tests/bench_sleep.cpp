@@ -20,7 +20,7 @@
 // Deux régimes : sans, puis avec `timeBeginPeriod(1)`. La différence entre les
 // deux EST la contribution de la minuterie — le reste est ailleurs.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -37,62 +37,68 @@ using namespace nkentseu;
 
 namespace {
 
-	constexpr int kRepets = 40;
+	// Répétitions par palier : assez pour lisser l'ordonnanceur, assez peu pour un banc court.
+	constexpr int REPEAT_COUNT = 40;
 
-	// Durée réelle moyenne d'un Sleep(demandeMs), en millisecondes.
-	float64 MesurerSommeil(int64 demandeMs, float64 &pire) {
+	// Durée réelle moyenne d'un Sleep(requestedMs), en millisecondes ;
+	// `worst` reçoit le plus long sommeil observé.
+	float64 MeasureSleep(int64 requestedMs, float64 &worst) {
 		float64 total = 0.0;
-		pire = 0.0;
-		for (int i = 0; i < kRepets; ++i) {
+		worst = 0.0;
+		for (int i = 0; i < REPEAT_COUNT; ++i) {
 			const NkElapsedTime t0 = NkChrono::Now();
-			NkChrono::SleepMilliseconds(demandeMs);
+			NkChrono::SleepMilliseconds(requestedMs);
 			const float64 ms = (float64)(NkChrono::Now() - t0).ToMicroseconds() / 1000.0;
 			total += ms;
-			if (ms > pire)
-				pire = ms;
+			if (ms > worst) {
+				worst = ms;
+			}
 		}
-		return total / (float64)kRepets;
+		return total / (float64)REPEAT_COUNT;
 	}
 
-	void Passe(const char *titre) {
-		::printf("\n--- %s ---\n", titre);
+	// Une passe : chaque palier demandé, sa moyenne réelle, son pire et son surcoût.
+	void RunPass(const char *title) {
+		::printf("\n--- %s ---\n", title);
 		::printf("  demande   reel moyen   pire   surcout\n");
 		for (int64 d = 1; d <= 16; d += (d < 4 ? 1 : 4)) {
-			float64 pire = 0.0;
-			const float64 reel = MesurerSommeil(d, pire);
-			::printf("  %4lld ms   %8.2f ms  %6.2f  %+7.2f\n", (long long)d, reel, pire,
-					 reel - (float64)d);
+			float64 worst = 0.0;
+			const float64 actual = MeasureSleep(d, worst);
+			::printf("  %4lld ms   %8.2f ms  %6.2f  %+7.2f\n", (long long)d, actual, worst,
+					 actual - (float64)d);
 		}
 	}
 
 } // namespace
 
 int main() {
-	::printf("Sommeil reel de NkChrono::SleepMilliseconds — %d repetitions par palier.\n", kRepets);
+	::printf("Sommeil reel de NkChrono::SleepMilliseconds — %d repetitions par palier.\n", REPEAT_COUNT);
 
-	Passe("SANS timeBeginPeriod (ce que vit toute app SANS NKRenderer)");
+	// Premier régime : la minuterie par défaut de Windows.
+	RunPass("SANS timeBeginPeriod (ce que vit toute app SANS NKRenderer)");
 
+	// Second régime : la minuterie fine, comme NKRenderer la demande.
 #if defined(_WIN32)
 	timeBeginPeriod(1);
-	Passe("AVEC timeBeginPeriod(1) (ce que fait NKRenderer a son init)");
+	RunPass("AVEC timeBeginPeriod(1) (ce que fait NKRenderer a son init)");
 	timeEndPeriod(1);
 #endif
 
 	// Ce que la boucle du viewer subit reellement : travail + Sleep(16 - travail).
 	::printf("\n--- Trame simulee : Sleep(16 - travail) ---\n");
 	::printf("  travail   trame reelle   img/s\n");
-	for (int64 travail = 1; travail <= 13; travail += 3) {
+	for (int64 workMs = 1; workMs <= 13; workMs += 3) {
 		float64 total = 0.0;
-		for (int i = 0; i < kRepets; ++i) {
+		for (int i = 0; i < REPEAT_COUNT; ++i) {
 			const NkElapsedTime t0 = NkChrono::Now();
-			// On occupe le processeur `travail` ms sans dormir, comme une image.
-			while ((float64)(NkChrono::Now() - t0).ToMicroseconds() / 1000.0 < (float64)travail) {
+			// On occupe le processeur `workMs` ms sans dormir, comme une image.
+			while ((float64)(NkChrono::Now() - t0).ToMicroseconds() / 1000.0 < (float64)workMs) {
 			}
-			NkChrono::SleepMilliseconds(16 - travail);
+			NkChrono::SleepMilliseconds(16 - workMs);
 			total += (float64)(NkChrono::Now() - t0).ToMicroseconds() / 1000.0;
 		}
-		const float64 trame = total / (float64)kRepets;
-		::printf("  %4lld ms   %9.2f ms   %5.1f\n", (long long)travail, trame, 1000.0 / trame);
+		const float64 frameMs = total / (float64)REPEAT_COUNT;
+		::printf("  %4lld ms   %9.2f ms   %5.1f\n", (long long)workMs, frameMs, 1000.0 / frameMs);
 	}
 
 	return 0;

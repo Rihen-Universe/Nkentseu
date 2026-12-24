@@ -54,7 +54,8 @@
  * // Création avec backing allocator personnalisé (optionnel)
  * nkentseu::memory::NkContainerAllocator containerAlloc(&myCustomAllocator, 64*1024, "MyContainers");
  *
- * // Utilisation avec std::vector (via std::allocator_traits adaptation)
+ * // Utilisation avec std::vector (via std::allocator_traits adaptation ; NkStlAdapter est hors service :
+ * // voir Kernel/Foundation/NKMemory/hors_service/NkStlAdapter.h et son LISEZMOI.md)
  * std::vector<int, nkentseu::memory::NkStlAdapter<int, nkentseu::memory::NkContainerAllocator>> vec(&containerAlloc);
  * vec.reserve(1000);  // Allocations rapides via size class 16 ou 32 bytes
  *

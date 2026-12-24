@@ -101,6 +101,8 @@ longueur
 manquant
 melange
 milieu
+minimal
+minimale
 morceau
 muette
 nom
@@ -115,6 +117,7 @@ ordre
 ouverte
 ouvertes
 pareil
+periode
 petite
 petites
 plusieurs
@@ -139,6 +142,8 @@ reste
 retirer
 retrouve
 sans
+seconde
+secondes
 seuil
 seulement
 signale

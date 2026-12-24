@@ -363,27 +363,35 @@ namespace nkentseu {
 		// sinon le compteur du système ne redescend pas.
 		unsigned int g_minPeriod = 0;
 
-		unsigned int NkPeriodeMinimale() noexcept {
-			if (g_minPeriod != 0)
+		unsigned int MinimumTimerPeriod() noexcept {
+			// Déjà demandée : la même valeur pour Begin et End.
+			if (g_minPeriod != 0) {
 				return g_minPeriod;
+			}
+
+			// Première demande : la période la plus fine que la machine annonce.
 			NkWinTimeCaps caps{0, 0};
-			if (::timeGetDevCaps(&caps, sizeof(NkWinTimeCaps)) == 0 && caps.wPeriodMin > 0)
+			if (::timeGetDevCaps(&caps, sizeof(NkWinTimeCaps)) == 0 && caps.wPeriodMin > 0) {
 				g_minPeriod = caps.wPeriodMin;
-			else
+			} else {
 				g_minPeriod = 1; // repli : la machine n'a pas répondu, on demande le plus fin
+			}
 			return g_minPeriod;
 		}
 #endif
 	} // namespace
 
 	void NkChrono::BeginPreciseTiming() noexcept {
-		if (g_fineTimer)
+		// Une seule demande par processus.
+		if (g_fineTimer) {
 			return;
+		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// TIMERR_NOERROR == 0. Un refus du système ne doit rien marquer comme
 		// actif, sinon `EndPreciseTiming` rendrait une demande jamais faite.
-		if (::timeBeginPeriod(NkPeriodeMinimale()) != 0)
+		if (::timeBeginPeriod(MinimumTimerPeriod()) != 0) {
 			return;
+		}
 #endif
 		// Hors Windows, le corps est vide et le drapeau passe quand même à vrai :
 		// `IsPreciseTimingActive()` répond alors « oui, c'est demandé », ce qui
@@ -393,12 +401,14 @@ namespace nkentseu {
 	}
 
 	void NkChrono::EndPreciseTiming() noexcept {
-		if (!g_fineTimer)
+		// Rien à rendre si rien n'a été demandé.
+		if (!g_fineTimer) {
 			return;
+		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// MÊME période qu'à la demande : le système apparie par valeur, et un
 		// `End` avec une autre période laisserait le compteur en l'air.
-		::timeEndPeriod(NkPeriodeMinimale());
+		::timeEndPeriod(MinimumTimerPeriod());
 #endif
 		g_fineTimer = false;
 	}

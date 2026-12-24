@@ -1,9 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkNavMesh.cpp — génération de NavMesh (grille filtrée pente/obstacles) +
-// pathfinding A* sur le graphe d'adjacence des triangles.
+// NkNavMesh.cpp : la génération du NavMesh (grille sondée, filtrée par la pente et
+// les obstacles) et la recherche de chemin A* sur le graphe des triangles voisins.
 // =============================================================================
 #include "NKNavigation/NkNavMesh.h"
-#include "NKCollision/NkColTests.h" // collision::NkRayTriangle3D (raycast RÉEL, réutilisé — pas réimplémenté)
+#include "NKCollision/NkColTests.h" // collision::NkRayTriangle3D (raycast RÉEL, réutilisé, pas réimplémenté)
 #include "NKContainers/Associative/NkHashMap.h"
 
 namespace nkentseu {
@@ -17,6 +18,7 @@ namespace nkentseu {
 			// d'arrondi flottant sur une pente exactement à la limite).
 			constexpr float32 kSlopeEpsilon = 1e-4f;
 
+			// Clé d'une arête (a, b) dans la table : le même nombre pour (a, b) et (b, a).
 			NK_FORCE_INLINE uint64 MakeEdgeKey(uint32 a, uint32 b) noexcept {
 				const uint32 lo = (a < b) ? a : b;
 				const uint32 hi = (a < b) ? b : a;
@@ -31,7 +33,7 @@ namespace nkentseu {
 			};
 
 			// Sonde la géométrie de sol source par un RAYCAST VERTICAL RÉEL
-			// (collision::NkRayTriangle3D, NKCollision) — zéro réimplémentation
+			// (collision::NkRayTriangle3D, NKCollision) : zéro réimplémentation
 			// locale d'intersection rayon/triangle. Renvoie le point d'impact le
 			// plus haut (surface la plus proche du sommet de la sonde).
 			bool ProbeGround(float32 x, float32 z, float32 topY, float32 botY, const NkVec3f *verts,
@@ -67,14 +69,19 @@ namespace nkentseu {
 
 		} // namespace
 
+		// Vide les sommets et les triangles.
 		void NkNavMesh::Clear() noexcept {
 			mVertices.Clear();
 			mTriangles.Clear();
 		}
 
+		// Génération en trois étapes : 1. sonde verticale sur une grille de sommets ; 2. deux triangles par
+		// case, gardés s'ils ont du sol sous leurs trois sommets, une pente permise et aucun obstacle ;
+		// 3. graphe des voisins par arête partagée.
 		bool NkNavMesh::Build(const NkNavMeshBuildDesc &desc) noexcept {
 			Clear();
 
+			// Réglages invalides : aucun NavMesh.
 			if (desc.cellSize <= 0.f || !desc.groundVerts || desc.groundVertCount == 0 || !desc.groundIndices ||
 				desc.groundIndexCount < 3)
 				return false;
@@ -141,7 +148,7 @@ namespace nkentseu {
 
 				const NkVec3f centroid = (pa + pb + pc) * (1.f / 3.f);
 
-				// Obstacles : empreinte XZ dilatée du rayon de l'agent (v1 — voir
+				// Obstacles : empreinte XZ dilatée du rayon de l'agent (v1 : voir
 				// note de NkNavObstacle : hypothèse "obstacle posé au sol", pas de
 				// test vertical fin).
 				for (uint32 o = 0; o < desc.obstacleCount; ++o) {
@@ -174,7 +181,7 @@ namespace nkentseu {
 				}
 			}
 
-			// ── 3. Graphe d'adjacence (arêtes partagées) — table de hachage générale, ──
+			// ── 3. Graphe d'adjacence (arêtes partagées) : table de hachage générale, ──
 			// valable pour n'importe quelle triangulation (pas seulement la grille) ─────
 			NkHashMap<uint64, EdgeRef> edgeOwner;
 			const uint32 triCount = TriangleCount();
@@ -205,6 +212,7 @@ namespace nkentseu {
 			return !mTriangles.IsEmpty();
 		}
 
+		// Point dans le triangle vu de dessus : les trois produits en croix ont le même signe (ou valent 0 sur un bord).
 		bool NkNavMesh::ContainsXZ(const NkNavTriangle &tri, const NkVec3f &p) const noexcept {
 			const NkVec3f &a = mVertices[tri.v0];
 			const NkVec3f &b = mVertices[tri.v1];
@@ -223,6 +231,7 @@ namespace nkentseu {
 			return !(hasNeg && hasPos);
 		}
 
+		// Premier triangle qui contient p ; sinon, celui dont le centre est le plus proche.
 		int32 NkNavMesh::FindTriangle(const NkVec3f &p) const noexcept {
 			const uint32 n = TriangleCount();
 			if (n == 0)
@@ -249,6 +258,7 @@ namespace nkentseu {
 			return best;
 		}
 
+		// Milieu de l'arête que le triangle triIndex partage avec neighborTri (le « portail » entre les deux).
 		NkVec3f NkNavMesh::PortalMidpoint(uint32 triIndex, int32 neighborTri) const noexcept {
 			const NkNavTriangle &tri = mTriangles[triIndex];
 			const uint32 vs[3] = {tri.v0, tri.v1, tri.v2};
@@ -262,6 +272,8 @@ namespace nkentseu {
 			return tri.centroid; // ne devrait pas arriver si neighborTri est bien un voisin
 		}
 
+		// A* sur les triangles : coût = distance entre centres, heuristique = distance au centre du triangle
+		// d'arrivée. Le chemin rendu : start, le milieu de chaque arête franchie, goal.
 		NkPathStatus NkNavMesh::FindPath(const NkVec3f &start, const NkVec3f &goal,
 										  NkVector<NkVec3f> &outWaypoints) const noexcept {
 			outWaypoints.Clear();

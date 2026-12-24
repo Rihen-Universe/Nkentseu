@@ -17,6 +17,12 @@
 
 #pragma once
 
+/**
+ * @file NkSharedPtr.h
+ * @brief Pointeur partagé à compteur de références atomique (NkSharedPtr) et pointeur faible (NkWeakPtr), avec
+ *        allocateur.
+ */
+
 #ifndef NKENTSEU_MEMORY_NKSHAREDPTR_H
 #define NKENTSEU_MEMORY_NKSHAREDPTR_H
 
@@ -110,7 +116,10 @@ namespace nkentseu {
 				// @name Interrogation d'état (thread-safe)
 				// =================================================================
 
-				/** @brief Retourne le nombre actuel de shared_ptr pointant vers l'objet */
+				/**
+				 * @brief Retourne le nombre actuel de shared_ptr pointant vers l'objet
+				 * @return Le nombre de NkSharedPtr qui possèdent l'objet (lecture atomique).
+				 */
 				[[nodiscard]] nk_int32 StrongCount() const noexcept {
 					return mStrong.Load();
 				}
@@ -118,12 +127,16 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne le nombre de weak_ptr (exclut la référence interne du bloc)
 				 * @note weak_count = mWeak.Load() - 1 (la soustraction retire la référence du bloc)
+				 * @return Le nombre de NkWeakPtr qui observent l'objet, sans la référence interne du bloc.
 				 */
 				[[nodiscard]] nk_int32 WeakCount() const noexcept {
 					return mWeak.Load() - 1;
 				}
 
-				/** @brief Teste si l'objet géré a été détruit (strong_count == 0) */
+				/**
+				 * @brief Teste si l'objet géré a été détruit (strong_count == 0)
+				 * @return Vrai si l'objet géré a été détruit (plus aucun NkSharedPtr).
+				 */
 				[[nodiscard]] nk_bool Expired() const noexcept {
 					return mStrong.Load() == 0;
 				}
@@ -346,6 +359,7 @@ namespace nkentseu {
 				 *       conversion, AddSink(NkMakeShared<NkConsoleSink>()) (l'exemple de la
 				 *       documentation, recopie par des apprenants) ne compilait pas.
 				 *       Banc : NKMemory/tests/test_sharedptr_conversion.cpp.
+				 * @param other Le pointeur partagé du type dérivé ; l'objet est désormais partagé aussi par celui-ci.
 				 */
 				template <typename U, typename = traits::NkEnableIf_t<NkIsPointerConvertible<U, T>::value>>
 				NkSharedPtr(const NkSharedPtr<U> &other) noexcept : mPtr(other.mPtr), mControl(other.mControl) {
@@ -354,7 +368,10 @@ namespace nkentseu {
 					}
 				}
 
-				/** @brief Conversion vers une base (deplacement) : la source devient vide */
+				/**
+				 * @brief Conversion vers une base (deplacement) : la source devient vide
+				 * @param other Le pointeur partagé du type dérivé ; il est vidé, sa part de possession passe à celui-ci.
+				 */
 				template <typename U, typename = traits::NkEnableIf_t<NkIsPointerConvertible<U, T>::value>>
 				NkSharedPtr(NkSharedPtr<U> &&other) noexcept : mPtr(other.mPtr), mControl(other.mControl) {
 					other.mPtr = nullptr;
@@ -399,6 +416,8 @@ namespace nkentseu {
 				 * @brief Assignation par copie : gère proprement l'ancien et le nouveau
 				 * @note Utilise l'idiome copy-and-swap pour la sécurité exception
 				 * @note Thread-safe : les incréments/décréments de compteurs sont atomiques
+				 * @param other Le pointeur partagé à copier ; l'objet est désormais partagé aussi par celui-ci.
+				 * @return *this. L'ancien objet est relâché (détruit s'il n'avait plus d'autre propriétaire).
 				 */
 				NkSharedPtr &operator=(const NkSharedPtr &other) noexcept {
 					if (this != &other) {
@@ -408,7 +427,11 @@ namespace nkentseu {
 					return *this;
 				}
 
-				/** @brief Assignation par mouvement : transfert efficace sans toucher aux compteurs */
+				/**
+				 * @brief Assignation par mouvement : transfert efficace sans toucher aux compteurs
+				 * @param other Le pointeur partagé source ; il est vidé.
+				 * @return *this. L'ancien objet est relâché (détruit s'il n'avait plus d'autre propriétaire).
+				 */
 				NkSharedPtr &operator=(NkSharedPtr &&other) noexcept {
 					if (this != &other) {
 						NkSharedPtr(traits::NkMove(other)).Swap(*this);
@@ -416,7 +439,10 @@ namespace nkentseu {
 					return *this;
 				}
 
-				/** @brief Assignation depuis nullptr : équivaut à Reset() */
+				/**
+				 * @brief Assignation depuis nullptr : équivaut à Reset()
+				 * @return *this, désormais vide.
+				 */
 				NkSharedPtr &operator=(decltype(nullptr)) noexcept {
 					Reset();
 					return *this;
@@ -463,17 +489,26 @@ namespace nkentseu {
 				// @name Accès et interrogation
 				// =================================================================
 
-				/** @brief Retourne le pointeur brut géré (peut être nullptr) */
+				/**
+				 * @brief Retourne le pointeur brut géré (peut être nullptr)
+				 * @return Le pointeur brut géré, ou nullptr ; la possession reste partagée.
+				 */
 				[[nodiscard]] T *Get() const noexcept {
 					return mPtr;
 				}
 
-				/** @brief Déférencement : accès à l'objet pointé */
+				/**
+				 * @brief Déférencement : accès à l'objet pointé
+				 * @return Une référence vers l'objet pointé (non vérifié : le pointeur ne doit pas être nul).
+				 */
 				[[nodiscard]] T &operator*() const noexcept {
 					return *mPtr;
 				}
 
-				/** @brief Accès membre : équivalent à Get()->member */
+				/**
+				 * @brief Accès membre : équivalent à Get()->member
+				 * @return Le pointeur brut géré (non vérifié : il ne doit pas être nul pour accéder à un membre).
+				 */
 				[[nodiscard]] T *operator->() const noexcept {
 					return mPtr;
 				}
@@ -482,17 +517,24 @@ namespace nkentseu {
 				 * @brief Retourne le nombre de shared_ptr partageant cet objet
 				 * @note Thread-safe : lecture atomique du compteur
 				 * @note Retourne 0 si ce shared_ptr est vide
+				 * @return Le nombre de NkSharedPtr qui partagent l'objet, ou 0 si celui-ci est vide.
 				 */
 				[[nodiscard]] nk_int32 UseCount() const noexcept {
 					return mControl ? mControl->StrongCount() : 0;
 				}
 
-				/** @brief Teste si ce shared_ptr est le seul propriétaire (use_count == 1) */
+				/**
+				 * @brief Teste si ce shared_ptr est le seul propriétaire (use_count == 1)
+				 * @return Vrai si UseCount() vaut 1.
+				 */
 				[[nodiscard]] nk_bool Unique() const noexcept {
 					return UseCount() == 1;
 				}
 
-				/** @brief Teste si le pointeur est valide (non-null) */
+				/**
+				 * @brief Teste si le pointeur est valide (non-null)
+				 * @return Vrai si le pointeur géré n'est pas nul.
+				 */
 				[[nodiscard]] nk_bool IsValid() const noexcept {
 					return mPtr != nullptr;
 				}
@@ -591,7 +633,11 @@ namespace nkentseu {
 				// @name Opérateurs d'assignation
 				// =================================================================
 
-				/** @brief Assignation par copie : observe le même objet que `other` (le compteur faible suit) */
+				/**
+				 * @brief Assignation par copie : observe le même objet que `other` (le compteur faible suit)
+				 * @param other Le pointeur faible à copier.
+				 * @return *this, qui observe désormais le même objet que other.
+				 */
 				NkWeakPtr &operator=(const NkWeakPtr &other) noexcept {
 					if (this != &other) {
 						NkWeakPtr(other).Swap(*this);
@@ -599,13 +645,21 @@ namespace nkentseu {
 					return *this;
 				}
 
-				/** @brief Assignation depuis NkSharedPtr : commence à observer cet objet */
+				/**
+				 * @brief Assignation depuis NkSharedPtr : commence à observer cet objet
+				 * @param shared Le pointeur partagé dont l'objet est à observer.
+				 * @return *this, qui observe désormais l'objet de shared.
+				 */
 				NkWeakPtr &operator=(const NkSharedPtr<T> &shared) noexcept {
 					NkWeakPtr(shared).Swap(*this);
 					return *this;
 				}
 
-				/** @brief Assignation par déplacement : reprend l'observation de `other`, qui devient vide */
+				/**
+				 * @brief Assignation par déplacement : reprend l'observation de `other`, qui devient vide
+				 * @param other Le pointeur faible source ; il est vidé.
+				 * @return *this, qui observe désormais l'objet que other observait.
+				 */
 				NkWeakPtr &operator=(NkWeakPtr &&other) noexcept {
 					if (this != &other) {
 						NkWeakPtr(traits::NkMove(other)).Swap(*this);
@@ -622,7 +676,10 @@ namespace nkentseu {
 					NkWeakPtr().Swap(*this);
 				}
 
-				/** @brief Échange l'observation avec un autre weak_ptr */
+				/**
+				 * @brief Échange l'observation avec un autre weak_ptr
+				 * @param other Le pointeur faible avec lequel échanger.
+				 */
 				void Swap(NkWeakPtr &other) noexcept {
 					T *tmpPtr = mPtr;
 					mPtr = other.mPtr;
@@ -637,17 +694,26 @@ namespace nkentseu {
 				// @name Interrogation et promotion
 				// =================================================================
 
-				/** @brief Retourne le nombre de shared_ptr pointant vers l'objet observé */
+				/**
+				 * @brief Retourne le nombre de shared_ptr pointant vers l'objet observé
+				 * @return Le nombre de NkSharedPtr qui possèdent l'objet observé, ou 0 s'il n'y en a plus.
+				 */
 				[[nodiscard]] nk_int32 UseCount() const noexcept {
 					return mControl ? mControl->StrongCount() : 0;
 				}
 
-				/** @brief Teste si l'objet observé a été détruit (strong_count == 0) */
+				/**
+				 * @brief Teste si l'objet observé a été détruit (strong_count == 0)
+				 * @return Vrai si l'objet observé a été détruit, ou si rien n'est observé.
+				 */
 				[[nodiscard]] nk_bool Expired() const noexcept {
 					return !mControl || mControl->Expired();
 				}
 
-				/** @brief Alias pour Expired() : plus explicite dans certains contextes */
+				/**
+				 * @brief Teste si l'objet observé existe encore : l'inverse de Expired()
+				 * @return Vrai si l'objet observé existe encore : l'inverse de Expired().
+				 */
 				[[nodiscard]] nk_bool IsValid() const noexcept {
 					return !Expired();
 				}

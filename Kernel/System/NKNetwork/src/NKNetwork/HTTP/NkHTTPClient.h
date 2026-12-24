@@ -264,7 +264,7 @@ namespace nkentseu {
 				///    muet pendant `timeoutMs`, si.
 				/// Le corps reste AUSSI accumule dans la reponse, comme sans flux :
 				/// un appelant qui ne lit que la fin n'a rien a changer.
-				NkFunction<bool(uint32 statut, const char *donnees, uint32 taille)> surCorps;
+				NkFunction<bool(uint32 status, const char *data, uint32 size)> onBody;
 
 				// -------------------------------------------------------------
 				// Helpers de construction — méthodes utilitaires
