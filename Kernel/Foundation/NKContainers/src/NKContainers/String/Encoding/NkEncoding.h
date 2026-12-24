@@ -51,16 +51,16 @@ namespace nkentseu {
 			NK_EncodingType_UTF8,
 
 			/// UTF-16 Little Endian (2 ou 4 bytes par codepoint)
-			NK_EncodingType_UTF16_Le,
+			NK_EncodingType_UTF16_LE,
 
 			/// UTF-16 Big Endian (2 ou 4 bytes par codepoint)
-			NK_EncodingType_UTF16_Be,
+			NK_EncodingType_UTF16_BE,
 
 			/// UTF-32 Little Endian (4 bytes fixes par codepoint)
-			NK_EncodingType_UTF32_Le,
+			NK_EncodingType_UTF32_LE,
 
 			/// UTF-32 Big Endian (4 bytes fixes par codepoint)
-			NK_EncodingType_UTF32_Be,
+			NK_EncodingType_UTF32_BE,
 
 			/// Latin-1 / ISO-8859-1 (8 bits, 256 caractères)
 			NK_EncodingType_Latin_1,

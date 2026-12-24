@@ -63,12 +63,12 @@ namespace nkentseu {
 			if (size >= 4) {
 				// Vérification UTF-32LE : FF FE 00 00
 				if (bytes[0] == 0xFF && bytes[1] == 0xFE && bytes[2] == 0x00 && bytes[3] == 0x00) {
-					return NkEncodingType::NK_EncodingType_UTF32_Le;
+					return NkEncodingType::NK_EncodingType_UTF32_LE;
 				}
 
 				// Vérification UTF-32BE : 00 00 FE FF
 				if (bytes[0] == 0x00 && bytes[1] == 0x00 && bytes[2] == 0xFE && bytes[3] == 0xFF) {
-					return NkEncodingType::NK_EncodingType_UTF32_Be;
+					return NkEncodingType::NK_EncodingType_UTF32_BE;
 				}
 			}
 
@@ -88,12 +88,12 @@ namespace nkentseu {
 			if (size >= 2) {
 				// Vérification UTF-16LE : FF FE
 				if (bytes[0] == 0xFF && bytes[1] == 0xFE) {
-					return NkEncodingType::NK_EncodingType_UTF16_Le;
+					return NkEncodingType::NK_EncodingType_UTF16_LE;
 				}
 
 				// Vérification UTF-16BE : FE FF
 				if (bytes[0] == 0xFE && bytes[1] == 0xFF) {
-					return NkEncodingType::NK_EncodingType_UTF16_Be;
+					return NkEncodingType::NK_EncodingType_UTF16_BE;
 				}
 			}
 
@@ -154,7 +154,7 @@ namespace nkentseu {
 				break;
 			}
 
-			case nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF16_Le: {
+			case nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF16_LE: {
 				const uint16* text = static_cast<const uint16*>(
 					static_cast<const uint8*>(rawData) + 2);
 				usize len = (dataSize - 2) / sizeof(uint16);
