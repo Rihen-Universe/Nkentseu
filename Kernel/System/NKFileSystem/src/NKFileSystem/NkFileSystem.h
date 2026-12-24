@@ -64,9 +64,8 @@ namespace nkentseu {
 	// =====================================================================
 	//  Énumération : NkFileSystemType
 	// =====================================================================
-	// Types de systèmes de fichiers supportés pour identification des volumes.
-	// NOTE : NK_UNKNOW est conservé pour compatibilité API (faute de frappe historique).
-
+	/// Types de systèmes de fichiers reconnus pour identifier un volume.
+	/// @note NK_UNKNOW est conservé pour compatibilité API (faute de frappe historique).
 	enum class NkFileSystemType {
 		NK_UNKNOW, ///< Type inconnu ou non détecté (compatibilité legacy).
 		NK_NTFS,   ///< NTFS : système de fichiers Windows moderne.
@@ -82,8 +81,9 @@ namespace nkentseu {
 	// =====================================================================
 	//  Structure : NkDriveInfo
 	// =====================================================================
-	// Conteneur d'informations sur un lecteur/volume du système.
-
+	/// Informations sur un lecteur ou un volume monté, telles que les rend
+	/// NkFileSystem::GetDrives(). Les tailles sont en octets ; une valeur copiée,
+	/// sans lien avec le volume après sa création.
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkDriveInfo {
 			NkString Name;			 ///< Nom du lecteur (ex: "C:/" ou "/").
 			NkString Label;			 ///< Étiquette volumique (nom convivial du volume).
@@ -104,8 +104,12 @@ namespace nkentseu {
 	// =====================================================================
 	//  Structure : NkFileAttributes
 	// =====================================================================
-	// Conteneur d'attributs et métadonnées d'un fichier ou répertoire.
-
+	/// Attributs et dates d'un fichier ou d'un répertoire, tels que les rend
+	/// NkFileSystem::GetFileAttributes().
+	/// Les dates sont brutes : sous Windows, des FILETIME (intervalles de 100 ns
+	/// depuis le 1er janvier 1601, SANS conversion) ; sous POSIX, des secondes
+	/// depuis le 1er janvier 1970. Comparer deux dates de la même plateforme, ne
+	/// pas les mélanger.
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileAttributes {
 			bool IsReadOnly;		 ///< Indicateur : fichier en lecture seule.
 			bool IsHidden;			 ///< Indicateur : fichier masqué (Windows uniquement).
@@ -128,9 +132,11 @@ namespace nkentseu {
 	// =====================================================================
 	//  Classe : NkFileSystem
 	// =====================================================================
-	// Classe utilitaire statique pour l'accès aux métadonnées du système de fichiers.
-	// Toutes les méthodes sont statiques : aucune instanciation requise.
-
+	/// Accès aux métadonnées du système de fichiers : lecteurs, attributs, dates,
+	/// espace disque, chemins absolus.
+	/// Classe utilitaire sans état : toutes les méthodes sont statiques, aucune
+	/// instance n'est nécessaire ; les chemins sont en UTF-8 et les méthodes
+	/// appelables depuis n'importe quel fil.
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileSystem {
 		public:
 			// -------------------------------------------------------------

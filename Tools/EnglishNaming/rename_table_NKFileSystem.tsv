@@ -1,0 +1,75 @@
+module	kind	old_name	new_name	scope	note
+NKFileSystem	function	NkDossierSpecialUtf8	NkSpecialFolderUtf8	Kernel/System/NKFileSystem/src/NKFileSystem/NkDirectory.cpp	
+NKFileSystem	function	nkentseu::NkFsVersUtf8	NkFsToUtf8		
+NKFileSystem	local	nkentseu::NkFsMutationAnsi()::etat	state	Kernel/System/NKFileSystem/src/NKFileSystem/NkFsLarge.h	
+NKFileSystem	local	nkentseu::NkFileExclusiveMutation()::etat	state	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileExclusive.cpp	
+NKFileSystem	local	nkentseu::NkFileCreateExclusive()::ecrit	written	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileExclusive.cpp	
+NKFileSystem	local	nkentseu::NkFileCreateExclusive()::morceau	chunk	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileExclusive.cpp	
+NKFileSystem	local	nkentseu::NkFileCreateExclusive()::reste	remaining	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileExclusive.cpp	
+NKFileSystem	function	nkentseu::(anonymous)::NkFeEgal	NkFeEqual	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileExclusive.cpp	
+NKFileSystem	function	nkentseu::(anonymous)::NkFeNonAtomique	NkFeNonAtomic	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileExclusive.cpp	
+NKFileSystem	local	nkentseu::NkFileSystem::GetDrives()::wSysteme	wSystem	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileSystem.cpp	
+NKFileSystem	local	nkentseu::NkFileSystem::GetDrives()::wracine	wRoot	Kernel/System/NKFileSystem/src/NKFileSystem/NkFileSystem.cpp	
+NKFileSystem	local	nkentseu::NkDirectory::GetFiles()::nom	name	Kernel/System/NKFileSystem/src/NKFileSystem/NkDirectory.cpp	
+NKFileSystem	local	nkentseu::NkDirectory::GetDirectories()::nom	name	Kernel/System/NKFileSystem/src/NKFileSystem/NkDirectory.cpp	
+NKFileSystem	local	nkentseu::NkDirectory::Probe()::verdict	result	Kernel/System/NKFileSystem/src/NKFileSystem/NkDirectory.cpp	
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkDirProbe::Illisible	NK_DirProbe_Unreadable		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkDirProbe::Vide	NK_DirProbe_Empty		
+NKFileSystem	enumerator	nkentseu::NkDirectory::NkDirProbe::Plein	NK_DirProbe_NotEmpty		
+NKFileSystem	function	nkentseu::(anonymous)::DossierNet	NormalizeFolder	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	function	nkentseu::(anonymous)::Joindre	JoinFolder	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	function	nkentseu::(anonymous)::Existe	PathExists	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	function	nkentseu::(anonymous)::Ajouter	AddFolder	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	function	nkentseu::(anonymous)::AjouterParents	AddParentFolders	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	parameter	nkentseu::(anonymous)::Joindre()::dossier	folder	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	parameter	nkentseu::(anonymous)::Joindre()::relatif	relative	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	parameter	nkentseu::(anonymous)::Ajouter()::dossiers	folders	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	parameter	nkentseu::(anonymous)::AjouterParents()::dossiers	folders	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	local	nkentseu::(anonymous)::AjouterParents()::courant	current	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	local	nkentseu::NkPath::LocateResource()::dossiers	folders	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	local	nkentseu::NkPath::LocateResource()::quoi	wanted	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	local	nkentseu::NkPath::LocateResource()::ou	searched	Kernel/System/NKFileSystem/src/NKFileSystem/NkPath.cpp	
+NKFileSystem	function	(anonymous)::NkTcaRacine	NkTcaRoot	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	function	(anonymous)::NkTcaDossier	NkTcaFolder	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	function	(anonymous)::NkTcaContient	NkTcaContains	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	parameter	(anonymous)::NkTcaContient()::nom	name	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	class	(anonymous)::NkTcaTemoin	NkTcaWitness	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	field	(anonymous)::NkTcaTemoin::evenements	events	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	field	(anonymous)::NkTcaTemoin::vuLeNom	sawName	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsCreerEcrireListerSupprimerTestCase::Run()::dossier	folder	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsCreerEcrireListerSupprimerTestCase::Run()::nomFichier	fileName	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsCreerEcrireListerSupprimerTestCase::Run()::fichier	file	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsCreerEcrireListerSupprimerTestCase::Run()::vu	seen	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsSurveillerUnDossierAccentueTestCase::Run()::dossier	folder	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsSurveillerUnDossierAccentueTestCase::Run()::temoin	witness	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	local	NKFileSystemAccentsSurveillerUnDossierAccentueTestCase::Run()::veille	watcher	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	
+NKFileSystem	function	(anonymous)::NkTceRacine	NkTceRoot	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	function	(anonymous)::NkTceMemesOctets	NkTceSameBytes	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	parameter	(anonymous)::NkTceMemesOctets()::lu	actual	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	parameter	(anonymous)::NkTceMemesOctets()::attendu	expected	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifNomLibreNomPrisParentAbsentTestCase::Run()::autre	other	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifNomLibreNomPrisParentAbsentTestCase::Run()::contenu	content	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifNomLibreNomPrisParentAbsentTestCase::Run()::racine	root	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::racine	root	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::kManches	kRounds	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::kFils	kThreads	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::manchesFausses	badRounds	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::plusieursGagnants	multipleWinners	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::nom	name	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::depart	start	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::prets	ready	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::gagnants	winners	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemExclusifQuatreFilsUnSeulGagnantParMancheTestCase::Run()::fils	threads	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	
+NKFileSystem	local	NKFileSystemSmokeLocateResourceTestCase::Run()::absente	missing	Kernel/System/NKFileSystem/tests/test_smoke.cpp	
+NKFileSystem	local	NKFileSystemSmokeLocateResourceTestCase::Run()::enHaut	fromAbove	Kernel/System/NKFileSystem/tests/test_smoke.cpp	
+NKFileSystem	local	NKFileSystemSmokeLocateResourceTestCase::Run()::ici	here	Kernel/System/NKFileSystem/tests/test_smoke.cpp	
+NKFileSystem	local	NKFileSystemSmokeLocateResourceTestCase::Run()::kMarque	kMarker	Kernel/System/NKFileSystem/tests/test_smoke.cpp	
+NKFileSystem	local	NKFileSystemSmokeLocateResourceTestCase::Run()::racine	root	Kernel/System/NKFileSystem/tests/test_smoke.cpp	
+NKFileSystem	local	NKFileSystemSmokeLocateResourceTestCase::Run()::variante	variant	Kernel/System/NKFileSystem/tests/test_smoke.cpp	
+NKFileSystem	token	CreerEcrireListerSupprimer	CreateWriteListDelete	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	nom du cas de TEST_CASE (argument de macro)
+NKFileSystem	token	SurveillerUnDossierAccentue	WatchAccentedFolder	Kernel/System/NKFileSystem/tests/test_chemins_accentues.cpp	nom du cas de TEST_CASE (argument de macro)
+NKFileSystem	token	NKFileSystemExclusif	NKFileSystemExclusive	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	groupe de TEST_CASE (argument de macro)
+NKFileSystem	token	NomLibreNomPrisParentAbsent	FreeNameTakenNameMissingParent	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	nom du cas de TEST_CASE (argument de macro)
+NKFileSystem	token	QuatreFilsUnSeulGagnantParManche	FourThreadsSingleWinnerPerRound	Kernel/System/NKFileSystem/tests/test_creation_exclusive.cpp	nom du cas de TEST_CASE (argument de macro)
+NKFileSystem	function	nkentseu::NkFsPointOuPoints	NkFsIsDotOrDotDot		
+NKFileSystem	parameter	nkentseu::NkFsLarge::NkFsLarge()::chemin	path	Kernel/System/NKFileSystem/src/NKFileSystem/NkFsLarge.h	

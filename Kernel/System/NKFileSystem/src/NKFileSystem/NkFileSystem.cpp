@@ -101,20 +101,20 @@ namespace nkentseu {
 
 				// Vérification du type et de l'état du lecteur. (22/10) API LARGES (NkFsLarge.h) : l'etiquette d'un
 				// volume (« Données ») revenait dans la page de code locale, illisible pour le moteur qui parle UTF-8.
-				const wchar_t wracine[4] = {static_cast<wchar_t>(L'A' + i), L':', L'\\', L'\0'};
-				const UINT driveType = GetDriveTypeW(wracine);
+				const wchar_t wRoot[4] = {static_cast<wchar_t>(L'A' + i), L':', L'\\', L'\0'};
+				const UINT driveType = GetDriveTypeW(wRoot);
 				info.IsReady = (driveType != DRIVE_NO_ROOT_DIR);
 
 				if (info.IsReady) {
 					// Récupération des métadonnées du volume
 					wchar_t wVolume[MAX_PATH];
-					wchar_t wSysteme[MAX_PATH];
+					wchar_t wSystem[MAX_PATH];
 					char volumeName[MAX_PATH * 3];
 					char fileSystemName[MAX_PATH * 3];
 
-					if (GetVolumeInformationW(wracine, wVolume, MAX_PATH, NULL, NULL, NULL, wSysteme, MAX_PATH) &&
-						NkFsVersUtf8(wVolume, volumeName, static_cast<int>(sizeof(volumeName))) &&
-						NkFsVersUtf8(wSysteme, fileSystemName, static_cast<int>(sizeof(fileSystemName)))) {
+					if (GetVolumeInformationW(wRoot, wVolume, MAX_PATH, NULL, NULL, NULL, wSystem, MAX_PATH) &&
+						NkFsToUtf8(wVolume, volumeName, static_cast<int>(sizeof(volumeName))) &&
+						NkFsToUtf8(wSystem, fileSystemName, static_cast<int>(sizeof(fileSystemName)))) {
 						// Stockage de l'étiquette volumique
 						info.Label = volumeName;
 
@@ -134,7 +134,7 @@ namespace nkentseu {
 					ULARGE_INTEGER totalBytes;
 					ULARGE_INTEGER availBytes;
 
-					if (GetDiskFreeSpaceExW(wracine, &availBytes, &totalBytes, &freeBytes)) {
+					if (GetDiskFreeSpaceExW(wRoot, &availBytes, &totalBytes, &freeBytes)) {
 						info.TotalSize = static_cast<nk_int64>(totalBytes.QuadPart);
 						info.FreeSpace = static_cast<nk_int64>(freeBytes.QuadPart);
 						info.AvailableSpace = static_cast<nk_int64>(availBytes.QuadPart);
@@ -606,7 +606,7 @@ namespace nkentseu {
 		wchar_t wbuffer[NkFsLarge::kMax];
 		char buffer[NkFsLarge::kMax * 3];
 		if (l.ok && GetFullPathNameW(l.w, NkFsLarge::kMax, wbuffer, NULL) &&
-			NkFsVersUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer)))) {
+			NkFsToUtf8(wbuffer, buffer, static_cast<int>(sizeof(buffer)))) {
 			return NkString(buffer);
 		}
 #else
