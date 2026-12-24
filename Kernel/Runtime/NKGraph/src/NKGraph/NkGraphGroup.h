@@ -25,7 +25,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkGroupError : uint8 {
-			NK_GroupError_Ok = 0,
+			NK_GroupError_OK = 0,
 			NK_GroupError_Empty_Selection, ///< rien a empaqueter
 			NK_GroupError_Unknown_Node,	///< un identifiant de la selection n'est pas dans ce graphe
 			NK_GroupError_Unknown_Graph,	///< l'index de graphe n'existe pas dans le document
@@ -46,7 +46,7 @@ namespace nkentseu {
 		 */
 		inline const char *NkGroupErrorName(NkGroupError e) {
 			switch (e) {
-				case NkGroupError::NK_GroupError_Ok:
+				case NkGroupError::NK_GroupError_OK:
 					return "ok";
 				case NkGroupError::NK_GroupError_Empty_Selection:
 					return "selection-vide";

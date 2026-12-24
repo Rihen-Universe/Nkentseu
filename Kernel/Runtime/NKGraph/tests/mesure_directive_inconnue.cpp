@@ -53,7 +53,7 @@ int main() {
     const NkLinkError le = g.Connect(a, "R", b, "In", &lid);
     printf("temoin : Connect -> %s ; lien_id=%u ; noeuds=%u liens=%u\n",
            NkLinkErrorName(le), (uint32)lid, g.NodeCount(), g.LinkCount());
-    if (le != NkLinkError::NK_LinkError_Ok) { printf("ARRET : le temoin ne se construit pas\n"); return 2; }
+    if (le != NkLinkError::NK_LinkError_OK) { printf("ARRET : le temoin ne se construit pas\n"); return 2; }
 
     NkString ref; g.Serialize(ref);
     Dump("SERIALISE DE REFERENCE", ref);

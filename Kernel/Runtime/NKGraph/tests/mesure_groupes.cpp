@@ -42,7 +42,7 @@ int main() {
         g.AllowConversion(t2, t1);
         const NkLinkError le2 = g.Connect(b, "Out", a, "In", NULL);
         printf("  apres AllowConversion : Connect=%s\n", NkLinkErrorName(le2));
-        CHECK(le2 == NkLinkError::NK_LinkError_Ok, "A4 : une conversion declaree a l'execution est prise en compte");
+        CHECK(le2 == NkLinkError::NK_LinkError_OK, "A4 : une conversion declaree a l'execution est prise en compte");
 
         NkString s; g.Serialize(s);
         NkNodeGraph r; r.Deserialize(s.CStr());
@@ -74,7 +74,7 @@ int main() {
         const NkLinkError e1 = G.Connect(in,  "V", mul, "A", NULL);
         const NkLinkError e2 = G.Connect(mul, "R", out, "R", NULL);
         printf("  interieur : %s / %s\n", NkLinkErrorName(e1), NkLinkErrorName(e2));
-        CHECK(e1 == NkLinkError::NK_LinkError_Ok && e2 == NkLinkError::NK_LinkError_Ok, "B1 : l'interface se declare par deux noeuds ORDINAIRES");
+        CHECK(e1 == NkLinkError::NK_LinkError_OK && e2 == NkLinkError::NK_LinkError_OK, "B1 : l'interface se declare par deux noeuds ORDINAIRES");
     }
     {   // --- racine : DEUX instances du meme groupe
         NkNodeGraph &G = doc.GraphAt(gRacine);
@@ -87,7 +87,7 @@ int main() {
             G.AddSocket(inst, "V", t, NkSocketDir::NK_SocketDir_Input);
             G.AddSocket(inst, "R", t, NkSocketDir::NK_SocketDir_Output);
             const NkLinkError e = G.Connect(src, "R", inst, "V", NULL);
-            CHECK(e == NkLinkError::NK_LinkError_Ok, i == 0 ? "B2 : instance 1 branchee" : "B3 : instance 2 branchee");
+            CHECK(e == NkLinkError::NK_LinkError_OK, i == 0 ? "B2 : instance 1 branchee" : "B3 : instance 2 branchee");
         }
     }
 
@@ -113,7 +113,7 @@ int main() {
         NkEvalPlan plan;
         const NkPlanError pe = doc.BuildPlan(plan);
         printf("  BuildPlan -> %s ; etapes=%u\n", NkPlanErrorName(pe), plan.Size());
-        CHECK(pe == NkPlanError::NK_PlanError_Ok, "D1 : le plan se construit");
+        CHECK(pe == NkPlanError::NK_PlanError_OK, "D1 : le plan se construit");
         bool frontiere = false;
         for (uint32 i = 0; i < plan.Size(); ++i) {
             const NkEvalStep &st = plan.steps[i];

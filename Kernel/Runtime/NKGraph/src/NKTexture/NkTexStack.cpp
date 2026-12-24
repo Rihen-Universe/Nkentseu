@@ -145,7 +145,7 @@ namespace nkentseu {
 			bool Connect(NkNodeGraph &g, NkNodeId id, const char *input, const Source &s) {
 				Disconnect(g, id, input);
 				if (s.of != NK_NODE_INVALID)
-					return g.Connect(s.of, s.socket.CStr(), id, input) == graph::NkLinkError::NK_LinkError_Ok;
+					return g.Connect(s.of, s.socket.CStr(), id, input) == graph::NkLinkError::NK_LinkError_OK;
 				const NkTexKind *nat = NkTexFindKind(g.Find(id)->type.CStr());
 				const NkTexSocket &p = nat->inputs[nat->FindInput(input)];
 				NkGraphValue v; // la valeur du catalogue ne s'écrit pas : le document d'avant le calque revient au caractère près

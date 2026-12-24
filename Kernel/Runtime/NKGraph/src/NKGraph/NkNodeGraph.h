@@ -259,7 +259,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkLinkError : uint8 {
-			NK_LinkError_Ok = 0,			   ///< le lien est pose
+			NK_LinkError_OK = 0,			   ///< le lien est pose
 			NK_LinkError_Unknown_Node,	   ///< un des deux noeuds n'existe pas
 			NK_LinkError_Unknown_Socket,	   ///< une des deux sockets n'existe pas
 			NK_LinkError_Same_Node,		   ///< un noeud ne se connecte pas a lui-meme
@@ -287,7 +287,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkGraphIssue : uint8 {
-			NK_GraphIssue_Ok = 0,
+			NK_GraphIssue_OK = 0,
 			NK_GraphIssue_Link_Unknown_Node,	 ///< un lien designe un noeud absent ou mort
 			NK_GraphIssue_Link_Socket_Out_Of_Range, ///< index de socket hors des bornes du noeud
 			NK_GraphIssue_Link_Direction,		 ///< la source n'est pas une sortie, ou la cible pas une entree
@@ -315,7 +315,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		struct NkGraphDiag {
-				NkGraphIssue issue = NkGraphIssue::NK_GraphIssue_Ok; ///< le probleme trouve
+				NkGraphIssue issue = NkGraphIssue::NK_GraphIssue_OK; ///< le probleme trouve
 				NkNodeId node = NK_NODE_INVALID; ///< le noeud en cause, s'il y en a un
 				NkLinkId link = 0; ///< le lien en cause, s'il y en a un
 				NkString detail; ///< la phrase qui le decrit
@@ -562,7 +562,7 @@ namespace nkentseu {
 				 * @param to Le noeud cible.
 				 * @param toSocket Le nom de sa socket d'ENTREE.
 				 * @param outId Recoit l'identifiant du lien (0 en cas de refus) ; peut etre nul.
-				 * @return NkLinkError::NK_LinkError_Ok, ou la raison du refus.
+				 * @return NkLinkError::NK_LinkError_OK, ou la raison du refus.
 				 * @note Une entree de DONNEES n'a qu'une source : en brancher une seconde REMPLACE la premiere.
 				 *       Une sortie d'EXECUTION n'a qu'une suite : une seconde est refusee.
 				 */

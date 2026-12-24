@@ -92,7 +92,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkPlanError : uint8 {
-			NK_PlanError_Ok = 0,			   ///< le plan est construit
+			NK_PlanError_OK = 0,			   ///< le plan est construit
 			NK_PlanError_Empty_Document,	   ///< aucun graphe, ou racine hors du document
 			NK_PlanError_Unknown_Subgraph,   ///< un noeud d'instance nomme un graphe absent
 			NK_PlanError_Recursive_Subgraph, ///< un groupe s'instancie lui-meme, direct ou non
@@ -180,7 +180,7 @@ namespace nkentseu {
 				/**
 				 * @brief Aplatit le document depuis la racine : instances et frontieres disparaissent.
 				 * @param out Le plan rendu ; vide en cas d'echec, avec `errorDetail` rempli.
-				 * @return NkPlanError::NK_PlanError_Ok, ou la raison de l'echec.
+				 * @return NkPlanError::NK_PlanError_OK, ou la raison de l'echec.
 				 * @note Chaque entree pointe directement sur l'etape qui produit sa valeur, meme trois groupes plus loin.
 				 */
 				NkPlanError BuildPlan(NkEvalPlan &out) const;

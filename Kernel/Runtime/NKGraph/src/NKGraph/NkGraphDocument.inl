@@ -11,7 +11,7 @@ namespace nkentseu {
 
 		inline const char *NkPlanErrorName(NkPlanError e) {
 			switch (e) {
-				case NkPlanError::NK_PlanError_Ok:
+				case NkPlanError::NK_PlanError_OK:
 					return "ok";
 				case NkPlanError::NK_PlanError_Empty_Document:
 					return "document-vide";
@@ -330,7 +330,7 @@ namespace nkentseu {
 						NkVector<GraphBinding> childOut;
 						const NkPlanError e =
 							GraphExpand(ctx, (uint32)target, childIn, childOut, childPath, depth + 1u);
-						if (e != NkPlanError::NK_PlanError_Ok) {
+						if (e != NkPlanError::NK_PlanError_OK) {
 							ctx.active.PopBack();
 							return e;
 						}
@@ -372,7 +372,7 @@ namespace nkentseu {
 				}
 
 				ctx.active.PopBack();
-				return NkPlanError::NK_PlanError_Ok;
+				return NkPlanError::NK_PlanError_OK;
 			}
 
 		} // namespace detail
@@ -387,7 +387,7 @@ namespace nkentseu {
 			NkVector<detail::GraphBinding> noIn, rootOut;
 			const NkString path = mNames[mRoot];
 			const NkPlanError e = detail::GraphExpand(ctx, mRoot, noIn, rootOut, path, 0u);
-			if (e != NkPlanError::NK_PlanError_Ok) {
+			if (e != NkPlanError::NK_PlanError_OK) {
 				// On vide les etapes — un plan partiel serait pire qu'aucun plan —
 				// mais on GARDE le message : c'est tout ce qui reste a montrer.
 				const NkString why = out.errorDetail;

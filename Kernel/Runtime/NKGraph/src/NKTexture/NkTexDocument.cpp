@@ -570,7 +570,7 @@ namespace nkentseu {
 				return false;
 			}
 			const graph::NkLinkError e = mE.g.Connect(a, sa.CStr(), b, eb.CStr());
-			if (e != graph::NkLinkError::NK_LinkError_Ok) {
+			if (e != graph::NkLinkError::NK_LinkError_OK) {
 				if (e == graph::NkLinkError::NK_LinkError_Would_Cycle || e == graph::NkLinkError::NK_LinkError_Same_Node)
 					Append(rep, "lien refuse : ", count.CStr(), " nourrit deja ", na.CStr(), " ; un graphe de texture ne boucle pas.");
 				else
@@ -1190,7 +1190,7 @@ namespace nkentseu {
 				uint32 kept = 0;
 				for (usize i = 0; i < aMake.Size(); ++i)
 					if (!aMake[i].a.Empty() && !aMake[i].b.Empty() &&
-						g.Connect(aMake[i].of, aMake[i].a.CStr(), aMake[i].to, aMake[i].b.CStr()) == graph::NkLinkError::NK_LinkError_Ok)
+						g.Connect(aMake[i].of, aMake[i].a.CStr(), aMake[i].to, aMake[i].b.CStr()) == graph::NkLinkError::NK_LinkError_OK)
 						++kept;
 				if (!Settings(id))
 					return false;
@@ -1617,7 +1617,7 @@ namespace nkentseu {
 			for (usize i = 0; i < to.Size(); ++i) {
 				const NkNode *q = mE.g.Find(to[i]);
 				if (of != graph::NK_NODE_INVALID) {
-					if (mE.g.Connect(of, outputOf.CStr(), to[i], input[i].CStr()) == graph::NkLinkError::NK_LinkError_Ok)
+					if (mE.g.Connect(of, outputOf.CStr(), to[i], input[i].CStr()) == graph::NkLinkError::NK_LinkError_OK)
 						Append(rep, " ; ", mE.g.Find(of)->label.CStr(), " relie a ", q->label.CStr(), (NkString(".") + input[i]).CStr());
 				} else if (constant.IsSet()) {
 					// la valeur du catalogue ne s'ecrit pas : le document d'avant la couche revient au bit

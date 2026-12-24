@@ -31,7 +31,7 @@ namespace nkentseu {
 
 		inline const char *NkLinkErrorName(NkLinkError e) {
 			switch (e) {
-				case NkLinkError::NK_LinkError_Ok:
+				case NkLinkError::NK_LinkError_OK:
 					return "ok";
 				case NkLinkError::NK_LinkError_Unknown_Node:
 					return "noeud-inconnu";
@@ -562,7 +562,7 @@ namespace nkentseu {
 			// ⚠️ L'ORDRE EST LA MOITIE DE LA REGLE. Deux prises de familles
 			// differentes portent tres souvent le MEME type -- dans le banc,
 			// « apres » (exec) et « valeur » (donnee) sont toutes deux `reel`.
-			// Comparer les types d'abord rendrait `NK_LinkError_Ok` sur un croisement, ou,
+			// Comparer les types d'abord rendrait `NK_LinkError_OK` sur un croisement, ou,
 			// si les types differaient, rendrait `NK_LinkError_Type_Mismatch` : l'auteur
 			// chercherait une conversion, et il n'y en a pas a trouver.
 			const NkSocketFamily fa = a->sockets[(uint32)cond].family;
@@ -631,7 +631,7 @@ namespace nkentseu {
 			mLinks.PushBack(l);
 			if (outId)
 				*outId = l.id;
-			return NkLinkError::NK_LinkError_Ok;
+			return NkLinkError::NK_LinkError_OK;
 		}
 
 		// ── QUALIFIER UN LIEN ───────────────────────────────────────────────────
@@ -905,7 +905,7 @@ namespace nkentseu {
 		// ── VALIDATION ──────────────────────────────────────────────────────────
 		inline const char *NkGraphIssueName(NkGraphIssue i) {
 			switch (i) {
-				case NkGraphIssue::NK_GraphIssue_Ok:
+				case NkGraphIssue::NK_GraphIssue_OK:
 					return "ok";
 				case NkGraphIssue::NK_GraphIssue_Link_Unknown_Node:
 					return "lien-noeud-inconnu";
