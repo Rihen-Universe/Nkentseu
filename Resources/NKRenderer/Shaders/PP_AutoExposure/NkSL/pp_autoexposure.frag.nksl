@@ -192,21 +192,52 @@ void main() {
     // dans un premier filtre (même vitesse) ; l'exposition la suit deux fois plus vite.
     float tolDepart = pc.p1.z;
     float tolArret  = pc.p1.w;
+    // float tolArret  = abs(pc.p1.w); // (24/12) essai « l'arrêt attend la cible », retiré : voir plus bas
     float enMarche  = 0.0;
     float lisse     = target;
+    // (24/12/2026, nogee-materiaux-1) L'ADAPTATION EN LOGARITHME, dans la branche à tolérance (Noge seul : la
+    // tolérance vaut 0 par défaut dans NkPostConfig). En logarithme (en IL, comme l'oeil), un même écart se rattrape à
+    // la même vitesse dans les deux sens ; mesuré au temps réel (1/60 s par image) sur le retour du banc des ombres de
+    // Nogee, après une vue où le ciel domine : sol 89,1 à 3,5 s contre 83,9 en linéaire. Une vitesse NÉGATIVE
+    // (NK_AUTOEXP_LINEAIRE=1, posée par NkPostProcessStack) rend le linéaire d'avant : la contre-épreuve. La branche
+    // sans tolérance (PV3DE, NKCraft, le film) reste à l'identique.
+    // (Une première explication, « le linéaire revenait en 20 à 80 s », venait d'un banc à pas long : elle était
+    // fausse. La vraie cause de l'assombrissement est l'ARRÊT, plus bas.)
+    bool  lineaire  = speed < 0.0;
+    float vitesse   = abs(speed);
+    // (24/12/2026, nogee-materiaux-1) ESSAI RETIRÉ, « l'arrêt attend la cible » : en marche, ne se poser que si la cible
+    // aussi est à moins de tolArret de la lissée. Mesuré sur le retour du banc des ombres (10 s au temps réel) : les
+    // mêmes valeurs AU DIXIÈME que sans lui (sol figé à 94,7 contre 99,4). Dans un retour exponentiel, la lissée est
+    // déjà à tolArret de la cible quand l'exposition la rattrape : l'erreur finale vaut environ 2 x tolArret, et c'est
+    // le seuil d'arrêt de Noge (NkRenduNoge.h, arretExpoIL) qui la fixe. Le code reste ici, sans effet prouvé :
+    // bool  arretAncien = pc.p1.w < 0.0;
     if (prev > 0.0) {
-        float k = 1.0 - exp(-max(dt, 0.0) * max(speed, 0.0));
+        // float k = 1.0 - exp(-max(dt, 0.0) * max(speed, 0.0)); // (24/12) avant : vitesse négative = 0 ; abs() la garde
+        float k = 1.0 - exp(-max(dt, 0.0) * vitesse);
         if (tolDepart > 0.0 && dt < 0.0) {
             adapted = target; // l'amorçage (dt < 0, posé par NkPostProcessStack avec la tolérance) : sur la cible
         } else if (tolDepart > 0.0 && k < 0.999) {
             float lissePrec = texture(uPrevLuma, vec2(0.5, 0.5)).b;
-            lisse = (lissePrec > 0.0) ? lissePrec + (target - lissePrec) * clamp(k, 0.0, 1.0) : target;
+            // lisse = (lissePrec > 0.0) ? lissePrec + (target - lissePrec) * clamp(k, 0.0, 1.0) : target; // (24/12) linéaire
+            if (lissePrec > 0.0) {
+                lisse = lineaire ? lissePrec + (target - lissePrec) * clamp(k, 0.0, 1.0)
+                                 : exp(mix(log(lissePrec), log(target), clamp(k, 0.0, 1.0)));
+            } else {
+                lisse = target;
+            }
             float ecartIL = abs(log(lisse / prev)) * 1.44269504;
             float marchait = texture(uPrevLuma, vec2(0.5, 0.5)).g;
             float seuil = (marchait > 0.5) ? tolArret : tolDepart;
+            // (24/12) l'essai retiré (voir arretAncien plus haut) :
+            // float ecartCibleIL = abs(log(target / lisse)) * 1.44269504;
+            // bool  cibleLoin = (marchait > 0.5) && !arretAncien && ecartCibleIL > tolArret;
+            // if (ecartIL > seuil || cibleLoin) {
             if (ecartIL > seuil) {
-                float k2 = 1.0 - exp(-max(dt, 0.0) * max(speed, 0.0) * 2.0);
-                adapted = prev + (lisse - prev) * clamp(k2, 0.0, 1.0);
+                // float k2 = 1.0 - exp(-max(dt, 0.0) * max(speed, 0.0) * 2.0); // (24/12) voir k
+                float k2 = 1.0 - exp(-max(dt, 0.0) * vitesse * 2.0);
+                // adapted = prev + (lisse - prev) * clamp(k2, 0.0, 1.0); // (24/12) linéaire, gardé pour la contre-épreuve
+                adapted = lineaire ? prev + (lisse - prev) * clamp(k2, 0.0, 1.0)
+                                   : exp(mix(log(prev), log(lisse), clamp(k2, 0.0, 1.0)));
                 enMarche = 1.0;
             } else {
                 adapted = prev;

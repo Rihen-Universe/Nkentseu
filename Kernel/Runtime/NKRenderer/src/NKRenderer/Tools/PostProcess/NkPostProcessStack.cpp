@@ -2048,6 +2048,17 @@ void main() {
 			// de sauter sur la cible. Sans tolerance, le chemin d'avant (dt = 0) reste tel quel.
 			if (pc.pad0 > 0.f && mLumaWrite < 0)
 				pc.dt = -1.f;
+			// (24/12/2026, nogee-materiaux-1) avec la tolerance, PP_AutoExposure adapte en LOGARITHME (le retour apres une vue
+			// claire prenait 20 a 80 s en lineaire). NK_AUTOEXP_LINEAIRE=1 : la vitesse passe en negatif, le nuanceur reprend
+			// le lineaire d'avant (la contre-epreuve du banc des ombres de Nogee).
+			static const bool sAutoExpLineaire = env::GetEnvVar("NK_AUTOEXP_LINEAIRE") != nullptr;
+			if (sAutoExpLineaire && pc.pad0 > 0.f)
+				pc.speed = -pc.speed;
+			// (24/12/2026, nogee-materiaux-1) ESSAI RETIRÉ (« l'arrêt attend la cible », sans effet mesuré : voir
+			// pp_autoexposure.frag.nksl) ; sa contre-épreuve, gardée pour la lecture :
+			// static const bool sAutoExpArretAncien = env::GetEnvVar("NK_AUTOEXP_ARRET_ANCIEN") != nullptr;
+			// if (sAutoExpArretAncien && pc.pad0 > 0.f && pc.pad1 > 0.f)
+			// 	pc.pad1 = -pc.pad1;
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 			cmd->Draw(3, 1, 0, 0);
 			mLumaRT[write].EndRender(cmd);

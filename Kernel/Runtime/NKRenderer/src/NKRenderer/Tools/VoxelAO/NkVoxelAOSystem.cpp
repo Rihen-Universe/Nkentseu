@@ -695,7 +695,15 @@ namespace nkentseu {
 				const float32 d = u - v;
 				return (d < 0.f ? -d : d) < 1e-4f;
 			};
-			return a.type == b.type && a.attenuationMode == b.attenuationMode && near3(a.position, b.position) && near3(a.direction, b.direction) && near3(a.color, b.color) &&
+			// (23/12/2026, nogee-materiaux-1) UNE DIRECTIONNELLE N'A PAS DE POSITION : seule sa direction compte. Avant, la
+			// position comparée tenait l'entité « Soleil » de Nogee clouée à celle de la description (déplacée, elle faisait
+			// tomber la lumière précalculée sans rien changer à l'éclairage). Contre-épreuve NK_MEME_LUMIERE_POSITION=1 :
+			// la comparaison d'avant.
+			//     return a.type == b.type && a.attenuationMode == b.attenuationMode && near3(a.position, b.position) && ...
+			static const bool sPositionToujours = env::GetEnvVar("NK_MEME_LUMIERE_POSITION") != nullptr;
+			const bool sansPosition = a.type == NkLightType::NK_DIRECTIONAL && !sPositionToujours;
+			return a.type == b.type && a.attenuationMode == b.attenuationMode && (sansPosition || near3(a.position, b.position)) &&
+				   near3(a.direction, b.direction) && near3(a.color, b.color) &&
 				   near1(a.intensity, b.intensity) && near1(a.range, b.range) && near1(a.innerAngle, b.innerAngle) &&
 				   near1(a.outerAngle, b.outerAngle);
 		}

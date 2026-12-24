@@ -941,7 +941,22 @@ namespace nkentseu {
 
 			// Sync ring frame slot avec NkRender3D pour eviter le data hazard
 			// entre frames in flight (CPU vs GPU).
-			mCurFrameSlot = mRender3D->GetFrameSlot();
+			// (23/12/2026, nogee-materiaux-1) L'ANNEAU DE L'IMAGE EN COURS. La passe « Shadows » s'exécute AVANT
+			// NkRender3D::Flush, qui seul pose son indice (GetFrameIndex() % n) : GetFrameSlot() rendait ici celui de l'image
+			// PRÉCÉDENTE. La table des emplacements partait dans l'anneau d'avant et l'éclairage, qui lit l'anneau de l'image
+			// en cours, voyait la table d'une image plus tôt. Invisible tant que les lumières à ombre ne changent pas ; quand
+			// elles changent (une lampe éteinte, son ombre décochée), une image lisait l'atlas neuf avec l'ancien rangement :
+			// le soleil perdait son ombre, le sol de la pièce devenait blanc (banc des lumières de Nogee, seq_pG). Et le
+			// processeur écrivait dans un anneau que la carte pouvait encore lire. Maintenant le même indice que Flush.
+			// Contre-épreuve NK_VSM_ANNEAU_ANCIEN=1 : l'indice d'avant. AVANT :
+			//     mCurFrameSlot = mRender3D->GetFrameSlot();
+			static const bool sAnneauAncien = env::GetEnvVar("NK_VSM_ANNEAU_ANCIEN") != nullptr;
+			// le modulo de NkRender3D (son jeu de descripteurs i lie l'anneau i), pas celui de l'anneau d'ici
+			const uint32 nImages = mRender3D->GetFramesInFlight();
+			if (!sAnneauAncien && mDevice != nullptr && nImages > 0)
+				mCurFrameSlot = mDevice->GetFrameIndex() % nImages;
+			else
+				mCurFrameSlot = mRender3D->GetFrameSlot();
 			if (mCurFrameSlot >= mUBOSlotsRing.Size())
 				mCurFrameSlot = 0;
 
