@@ -44,13 +44,25 @@ namespace nkentseu {
 	// =========================================================================
 	// NkIGlyphSink — recoit les contours d'un glyphe, segment par segment
 	// =========================================================================
+
+	/**
+	 * @brief Récepteur des contours d'un glyphe, appelé segment par segment par NkIGlyphSource::Outline.
+	 *
+	 * Les coordonnées suivent la convention du fichier : repère d'image (Y vers le bas), origine au point de
+	 * départ du glyphe sur la ligne de base. Le récepteur n'alloue rien ; il aplatit les courbes avec sa
+	 * propre tolérance.
+	 */
 	class NkIGlyphSink {
 		public:
 			virtual ~NkIGlyphSink() = default;
 
 			/// Ouvre un contour. Un glyphe en a un ou plusieurs (le « o » en a deux).
 			virtual void GlyphMoveTo(float32 x, float32 y) noexcept = 0;
+
+			/// @brief Segment droit du point courant jusqu'à (x, y), qui devient le point courant.
 			virtual void GlyphLineTo(float32 x, float32 y) noexcept = 0;
+
+
 			/// Bezier quadratique (TrueType).
 			virtual void GlyphQuadTo(float32 cx, float32 cy, float32 x, float32 y) noexcept = 0;
 			/// Bezier cubique (CFF / PostScript).
@@ -65,6 +77,14 @@ namespace nkentseu {
 	// =========================================================================
 	// NkIGlyphSource — la fonte, vue par celui qui veut juste dessiner
 	// =========================================================================
+
+	/**
+	 * @brief Une fonte vue par celui qui veut seulement dessiner du texte : choisir une face, mesurer une
+	 *        avance, lire les métriques et les contours d'un glyphe.
+	 *
+	 * NKCore déclare seulement le contrat : NKFont l'implémente (NkFontGlyphSource), NKImage le consomme sans
+	 * connaître NKFont, et l'application injecte (ou non) une source. Sans source, le texte est sauté et dit.
+	 */
 	class NkIGlyphSource {
 		public:
 			virtual ~NkIGlyphSource() = default;

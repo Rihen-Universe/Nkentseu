@@ -133,12 +133,12 @@ namespace nkentseu {
 	using uint64 = unsigned __int64;
 #else
 	// GCC/Clang et compatibles : types standards C++
-	using int16 = short;
-	using uint16 = unsigned short;
-	using int32 = int;
-	using uint32 = unsigned int;
-	using int64 = long long;
-	using uint64 = unsigned long long;
+	using int16 = short;			  ///< Entier signé 16 bits.
+	using uint16 = unsigned short;	  ///< Entier non signé 16 bits.
+	using int32 = int;				  ///< Entier signé 32 bits.
+	using uint32 = unsigned int;	  ///< Entier non signé 32 bits.
+	using int64 = long long;		  ///< Entier signé 64 bits.
+	using uint64 = unsigned long long; ///< Entier non signé 64 bits.
 #endif
 
 	// ====================================================================
@@ -559,10 +559,10 @@ namespace nkentseu {
  */
 #if defined(NKENTSEU_ARCH_64BIT)
 	using intptr = int64;
-	using uintptr = uint64;
+	using uintptr = uint64; ///< Entier non signé capable de contenir un pointeur.
 #else
 	using intptr = int32;
-	using uintptr = uint32;
+	using uintptr = uint32; ///< Entier non signé capable de contenir un pointeur.
 #endif
 
 	// ====================================================================
@@ -573,70 +573,70 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// Types entiers signés
 	// -------------------------------------------------------------------------
-	using nk_int8 = int8;
-	using nk_int16 = int16;
-	using nk_int32 = int32;
-	using nk_int64 = int64;
-	using nk_int128 = int128;
+	using nk_int8 = int8;	  ///< Entier signé 8 bits.
+	using nk_int16 = int16;	  ///< Entier signé 16 bits.
+	using nk_int32 = int32;	  ///< Entier signé 32 bits.
+	using nk_int64 = int64;	  ///< Entier signé 64 bits.
+	using nk_int128 = int128; ///< Entier signé 128 bits (sans __int128 : deux moitiés, sans arithmétique).
 
 	// -------------------------------------------------------------------------
 	// Types entiers non signés
 	// -------------------------------------------------------------------------
-	using nk_uint8 = uint8;
-	using nk_uint16 = uint16;
-	using nk_uint32 = uint32;
-	using nk_uint64 = uint64;
-	using nk_uint128 = uint128;
+	using nk_uint8 = uint8;		///< Entier non signé 8 bits.
+	using nk_uint16 = uint16;	///< Entier non signé 16 bits.
+	using nk_uint32 = uint32;	///< Entier non signé 32 bits.
+	using nk_uint64 = uint64;	///< Entier non signé 64 bits.
+	using nk_uint128 = uint128; ///< Entier non signé 128 bits (sans __int128 : deux moitiés, sans arithmétique).
 
 	// -------------------------------------------------------------------------
 	// Types flottants
 	// -------------------------------------------------------------------------
-	using nk_float32 = float32;
-	using nk_float64 = float64;
-	using nk_float80 = float80;
+	using nk_float32 = float32; ///< Flottant simple précision (IEEE 754, 32 bits).
+	using nk_float64 = float64; ///< Flottant double précision (IEEE 754, 64 bits).
+	using nk_float80 = float80; ///< Flottant étendu (long double ; sa taille dépend du compilateur).
 
 	// -------------------------------------------------------------------------
 	// Types de taille machine
 	// -------------------------------------------------------------------------
-	using nk_size = usize;
-	using nk_ptrdiff = ptrdiff;
-	using nk_intptr = intptr;
-	using nk_uintptr = uintptr;
+	using nk_size = usize;		 ///< Taille ou nombre d'éléments (non signé, largeur d'un pointeur).
+	using nk_ptrdiff = ptrdiff;	 ///< Différence entre deux pointeurs (signée).
+	using nk_intptr = intptr;	 ///< Entier signé qui peut contenir un pointeur.
+	using nk_uintptr = uintptr;	 ///< Entier non signé qui peut contenir un pointeur.
 
 	// -------------------------------------------------------------------------
 	// Types booléens
 	// -------------------------------------------------------------------------
-	using nk_bool = Bool;
-	using nk_boolean = Boolean;
-	using nk_bool8 = uint8;
-	using nk_bool32 = bool32;
+	using nk_bool = Bool;		 ///< Booléen du langage (bool).
+	using nk_boolean = Boolean;	 ///< Booléen 8 bits de taille garantie (formats binaires).
+	using nk_bool8 = uint8;		 ///< Booléen stocké sur 8 bits (0 ou 1).
+	using nk_bool32 = bool32;	 ///< Booléen stocké sur 32 bits (alignement GPU, API système).
 
 	// -------------------------------------------------------------------------
 	// Types caractères
 	// -------------------------------------------------------------------------
-	using nk_char = Char;
-	using nk_char8 = char8;
-	using nk_uchar = unsigned char;
-	using nk_char16 = char16;
-	using nk_char32 = char32;
-	using nk_wchar = wchar;
+	using nk_char = Char;			///< Caractère de texte (char).
+	using nk_char8 = char8;			///< Unité de code UTF-8.
+	using nk_uchar = unsigned char; ///< Caractère non signé.
+	using nk_char16 = char16;		///< Unité de code UTF-16.
+	using nk_char32 = char32;		///< Point de code UTF-32.
+	using nk_wchar = wchar;			///< Caractère large : UTF-16 sous Windows, UTF-32 ailleurs.
 
 	// -------------------------------------------------------------------------
 	// Types octets
 	// -------------------------------------------------------------------------
-	using nk_byte = uint8;
-	using nk_sbyte = int8;
+	using nk_byte = uint8; ///< Octet non signé (donnée brute).
+	using nk_sbyte = int8; ///< Octet signé.
 
 	// -------------------------------------------------------------------------
 	// Types pointeurs
 	// -------------------------------------------------------------------------
-	using nk_ptr = PTR;
-	using nk_constbyteptr = ConstBytePtr;
-	using nk_constvoidptr = ConstVoidPtr;
-	using nk_byteptr = BytePtr;
-	using nk_voidptr = VoidPtr;
-	using nk_uptr = UPTR;
-	using nk_usize = usize;
+	using nk_ptr = PTR;						///< Pointeur générique.
+	using nk_constbyteptr = ConstBytePtr;	///< Pointeur vers des octets en lecture seule.
+	using nk_constvoidptr = ConstVoidPtr;	///< Pointeur générique en lecture seule.
+	using nk_byteptr = BytePtr;				///< Pointeur vers des octets modifiables.
+	using nk_voidptr = VoidPtr;				///< Pointeur générique modifiable.
+	using nk_uptr = UPTR;					///< Adresse sous forme d'entier non signé.
+	using nk_usize = usize;					///< Autre nom de nk_size.
 
 	// ====================================================================
 	// SECTION 14 : ALIAS COURTS POUR USAGE INTERNE (COMPATIBILITÉ)
@@ -647,37 +647,37 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// Entiers signés courts
 	// -------------------------------------------------------------------------
-	using i8 = nk_int8;
-	using i16 = nk_int16;
-	using i32 = nk_int32;
-	using i64 = nk_int64;
+	using i8 = nk_int8;	  ///< Nom court de nk_int8.
+	using i16 = nk_int16; ///< Nom court de nk_int16.
+	using i32 = nk_int32; ///< Nom court de nk_int32.
+	using i64 = nk_int64; ///< Nom court de nk_int64.
 #if NKENTSEU_INT128_AVAILABLE
-	using i128 = nk_int128;
+	using i128 = nk_int128; ///< Nom court de nk_int128 (seulement si le compilateur a __int128).
 #endif
 
 	// -------------------------------------------------------------------------
 	// Entiers non signés courts
 	// -------------------------------------------------------------------------
-	using u8 = nk_uint8;
-	using u16 = nk_uint16;
-	using u32 = nk_uint32;
-	using u64 = nk_uint64;
+	using u8 = nk_uint8;   ///< Nom court de nk_uint8.
+	using u16 = nk_uint16; ///< Nom court de nk_uint16.
+	using u32 = nk_uint32; ///< Nom court de nk_uint32.
+	using u64 = nk_uint64; ///< Nom court de nk_uint64.
 #if NKENTSEU_INT128_AVAILABLE
-	using u128 = nk_uint128;
+	using u128 = nk_uint128; ///< Nom court de nk_uint128 (seulement si le compilateur a __int128).
 #endif
 
 	// -------------------------------------------------------------------------
 	// Flottants courts
 	// -------------------------------------------------------------------------
-	using f32 = nk_float32;
-	using f64 = nk_float64;
-	using f80 = nk_float80;
+	using f32 = nk_float32; ///< Nom court de nk_float32.
+	using f64 = nk_float64; ///< Nom court de nk_float64.
+	using f80 = nk_float80; ///< Nom court de nk_float80.
 
 	// -------------------------------------------------------------------------
 	// Tailles courtes
 	// -------------------------------------------------------------------------
-	using usize = nk_size;
-	using isize = nk_ptrdiff;
+	using usize = nk_size;	  ///< Taille ou nombre d'éléments (non signé) : le type des tailles de tout Nkentseu.
+	using isize = nk_ptrdiff; ///< Taille signée (différence de pointeurs, index qui peut être négatif).
 
 // ====================================================================
 // SECTION 15 : CONSTANTES ET LIMITES DES TYPES
@@ -1084,7 +1084,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_MATH_USE_DOUBLE)
 		using NkReal = float64;
 #else
-		using NkReal = float32;
+		using NkReal = float32; ///< Flottant des calculs mathématiques (float64 si NKENTSEU_MATH_USE_DOUBLE).
 #endif
 
 		/**

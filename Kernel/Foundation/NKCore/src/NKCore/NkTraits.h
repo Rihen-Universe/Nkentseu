@@ -200,7 +200,7 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		template <typename T> struct NkTypeIdentity {
-				using type = T;
+				using type = T; ///< Le type T, inchangé.
 		};
 
 		/**
@@ -268,7 +268,7 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		template <nk_bool B, typename T, typename F> struct NkConditional {
-				using type = T;
+				using type = T; ///< T si B est vrai (la spécialisation pour faux donne F).
 		};
 
 		/**
@@ -348,7 +348,7 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		template <typename T> struct NkRemoveConst {
-				using type = T;
+				using type = T; ///< T sans son const de premier niveau.
 		};
 
 		/**
@@ -376,7 +376,7 @@ namespace nkentseu {
 		 * Équivalent à std::remove_volatile. Supprime la qualification volatile si présente.
 		 */
 		template <typename T> struct NkRemoveVolatile {
-				using type = T;
+				using type = T; ///< T sans son volatile de premier niveau.
 		};
 
 		/**
@@ -404,7 +404,7 @@ namespace nkentseu {
 		 * Équivalent à std::remove_cv. Supprime const et volatile.
 		 */
 		template <typename T> struct NkRemoveCV {
-				using type = NkRemoveVolatile_t<NkRemoveConst_t<T>>;
+				using type = NkRemoveVolatile_t<NkRemoveConst_t<T>>; ///< T sans const ni volatile de premier niveau.
 		};
 
 		/**
@@ -424,7 +424,7 @@ namespace nkentseu {
 		 * Équivalent à std::remove_reference. Supprime les références & et &&.
 		 */
 		template <typename T> struct NkRemoveReference {
-				using type = T;
+				using type = T; ///< T sans référence (& ou &&).
 		};
 
 		/**
@@ -460,7 +460,7 @@ namespace nkentseu {
 		 * Équivalent à std::add_lvalue_reference. Ajoute une référence & si possible.
 		 */
 		template <typename T> struct NkAddLValueReference {
-				using type = T &;
+				using type = T &; ///< T& (void reste void, voir les spécialisations).
 		};
 
 		// Spécialisations pour void (ne peuvent pas avoir de référence)
@@ -497,7 +497,7 @@ namespace nkentseu {
 		 * Équivalent à std::add_rvalue_reference. Ajoute une référence && si possible.
 		 */
 		template <typename T> struct NkAddRValueReference {
-				using type = T &&;
+				using type = T &&; ///< T&& (void reste void, voir les spécialisations).
 		};
 
 		// Spécialisations pour void
@@ -534,7 +534,7 @@ namespace nkentseu {
 		 * Équivalent à std::remove_pointer. Supprime une indirection * si présente.
 		 */
 		template <typename T> struct NkRemovePointer {
-				using type = T;
+				using type = T; ///< Le type pointé si T est un pointeur, T sinon.
 		};
 
 		// Spécialisations pour différents types de pointeurs
@@ -571,7 +571,7 @@ namespace nkentseu {
 		 * Équivalent à std::remove_extent. Transforme T[N] ou T[] en T.
 		 */
 		template <typename T> struct NkRemoveExtent {
-				using type = T;
+				using type = T; ///< Le type d'un élément si T est un tableau, T sinon.
 		};
 
 		template <typename T> struct NkRemoveExtent<T[]> {
@@ -1067,7 +1067,7 @@ namespace nkentseu {
 		 * Équivalent à std::add_pointer. Transforme T en T* (gère les références).
 		 */
 		template <typename T> struct NkAddPointer {
-				using type = NkRemoveReference_t<T> *;
+				using type = NkRemoveReference_t<T> *; ///< Pointeur vers T (sa référence ôtée d'abord).
 		};
 
 		/**
@@ -1161,6 +1161,8 @@ namespace nkentseu {
 				using U = NkRemoveReference_t<T>;
 
 			public:
+				/// Le type « dégradé », comme un argument passé par valeur : tableau -> pointeur, fonction -> pointeur
+				/// de fonction, sinon T sans référence, const ni volatile.
 				using type = NkConditional_t<NkIsArray_v<U>, NkAddPointer_t<NkRemoveExtent_t<U>>,
 											 NkConditional_t<NkIsFunction_v<U>, NkAddPointer_t<U>, NkRemoveCV_t<U>>>;
 		};
@@ -1197,6 +1199,7 @@ namespace nkentseu {
 		 */
 		template <typename T> NkAddRValueReference_t<T> NkDeclval() noexcept;
 
+		/// @brief Le type de NkDeclval<T>() (T&&, ou T& pour une référence lvalue) : raccourci pour decltype.
 		template <typename T> using NkDeclVal = decltype(NkDeclval<T>()); // ou bien garder l'ancienne fonction ?
 
 /**
@@ -1275,6 +1278,7 @@ namespace nkentseu {
 			return static_cast<T &&>(value);
 		}
 
+		/// @brief Surcharge de NkForward pour une rvalue ; refuse à la compilation de la transférer comme lvalue.
 		template <typename T> constexpr T &&NkForward(NkRemoveReference_t<T> &&value) noexcept {
 			static_assert(!NkIsLValueReference_v<T>, "NkForward<T>(rvalue) with lvalue T");
 			return static_cast<T &&>(value);
@@ -1474,7 +1478,7 @@ namespace nkentseu {
 		 * Retourne le type de base sans qualifications ni références.
 		 */
 		template <typename T> struct NkNounType {
-				using type = NkRemoveCV_t<NkRemoveReference_t<T>>;
+				using type = NkRemoveCV_t<NkRemoveReference_t<T>>; ///< T sans référence, const ni volatile.
 		};
 
 		/**
@@ -1542,6 +1546,9 @@ namespace nkentseu {
 		 */
 		template <typename T> struct NkIsCopyConstructible : NkBoolConstant<__is_constructible(T, const T &)> {};
 
+		/// @brief Détection de la construction par copie par SFINAE, utilisée nulle part dans le dépôt public
+		///        (NkIsCopyConstructible passe par l'intrinsèque __is_constructible). Constat du 24/12 : sa
+		///        spécialisation cite std::declval.
 		template <typename T, typename = void> struct NkIsCopyConstructibleImpl : NkFalseType {};
 
 		template <typename T>

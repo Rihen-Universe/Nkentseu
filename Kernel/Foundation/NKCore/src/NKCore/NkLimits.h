@@ -218,14 +218,17 @@ namespace nkentseu {
 			static constexpr nk_bool is_signed = true;
 			static constexpr nk_bool is_integer = true;
 
+			/// @brief Valeur minimale représentable : -32 768.
 			static constexpr nk_int16 min() noexcept {
 				return NKENTSEU_INT16_MIN;
 			}
 
+			/// @brief Valeur maximale représentable : 32 767.
 			static constexpr nk_int16 max() noexcept {
 				return NKENTSEU_INT16_MAX;
 			}
 
+			/// @brief Plus petite valeur (identique à min() pour un entier).
 			static constexpr nk_int16 lowest() noexcept {
 				return min();
 			}
@@ -247,14 +250,17 @@ namespace nkentseu {
 			static constexpr nk_bool is_signed = false;
 			static constexpr nk_bool is_integer = true;
 
+			/// @brief Valeur minimale représentable : 0.
 			static constexpr nk_uint16 min() noexcept {
 				return 0;
 			}
 
+			/// @brief Valeur maximale représentable : 65 535.
 			static constexpr nk_uint16 max() noexcept {
 				return NKENTSEU_UINT16_MAX;
 			}
 
+			/// @brief Plus petite valeur (identique à min() pour un entier).
 			static constexpr nk_uint16 lowest() noexcept {
 				return min();
 			}
@@ -281,14 +287,17 @@ namespace nkentseu {
 			static constexpr nk_bool is_signed = true;
 			static constexpr nk_bool is_integer = true;
 
+			/// @brief Valeur minimale représentable : -2 147 483 648.
 			static constexpr nk_int32 min() noexcept {
 				return NKENTSEU_INT32_MIN;
 			}
 
+			/// @brief Valeur maximale représentable : 2 147 483 647.
 			static constexpr nk_int32 max() noexcept {
 				return NKENTSEU_INT32_MAX;
 			}
 
+			/// @brief Plus petite valeur (identique à min() pour un entier).
 			static constexpr nk_int32 lowest() noexcept {
 				return min();
 			}
@@ -310,14 +319,17 @@ namespace nkentseu {
 			static constexpr nk_bool is_signed = false;
 			static constexpr nk_bool is_integer = true;
 
+			/// @brief Valeur minimale représentable : 0.
 			static constexpr nk_uint32 min() noexcept {
 				return 0;
 			}
 
+			/// @brief Valeur maximale représentable : 4 294 967 295.
 			static constexpr nk_uint32 max() noexcept {
 				return NKENTSEU_UINT32_MAX;
 			}
 
+			/// @brief Plus petite valeur (identique à min() pour un entier).
 			static constexpr nk_uint32 lowest() noexcept {
 				return min();
 			}
@@ -344,14 +356,17 @@ namespace nkentseu {
 			static constexpr nk_bool is_signed = true;
 			static constexpr nk_bool is_integer = true;
 
+			/// @brief Valeur minimale représentable : -2^63.
 			static constexpr nk_int64 min() noexcept {
 				return NKENTSEU_INT64_MIN;
 			}
 
+			/// @brief Valeur maximale représentable : 2^63 - 1.
 			static constexpr nk_int64 max() noexcept {
 				return NKENTSEU_INT64_MAX;
 			}
 
+			/// @brief Plus petite valeur (identique à min() pour un entier).
 			static constexpr nk_int64 lowest() noexcept {
 				return min();
 			}
@@ -373,14 +388,17 @@ namespace nkentseu {
 			static constexpr nk_bool is_signed = false;
 			static constexpr nk_bool is_integer = true;
 
+			/// @brief Valeur minimale représentable : 0.
 			static constexpr nk_uint64 min() noexcept {
 				return 0;
 			}
 
+			/// @brief Valeur maximale représentable : 2^64 - 1.
 			static constexpr nk_uint64 max() noexcept {
 				return NKENTSEU_UINT64_MAX;
 			}
 
+			/// @brief Plus petite valeur (identique à min() pour un entier).
 			static constexpr nk_uint64 lowest() noexcept {
 				return min();
 			}
@@ -511,23 +529,30 @@ namespace nkentseu {
 			static constexpr nk_bool is_integer = false;
 			static constexpr nk_bool is_exact = false;
 
+			/// @brief Plus petite valeur normalisée positive : ~2,225074e-308 (2^-1022). Ce n'est PAS la plus négative.
 			static constexpr nk_float64 min() noexcept {
 				return NKENTSEU_FLOAT64_MIN;
 			}
 
+			/// @brief Plus grande valeur finie : ~1,797693e+308.
 			static constexpr nk_float64 max() noexcept {
 				return NKENTSEU_FLOAT64_MAX;
 			}
 
+			/// @brief Plus petite valeur finie (la plus négative) : -max().
 			static constexpr nk_float64 lowest() noexcept {
 				return -NKENTSEU_FLOAT64_MAX;
 			}
 
+			/// @brief Écart entre 1.0 et le double suivant : 2^-52.
 			static constexpr nk_float64 epsilon() noexcept {
 				return 2.2204460492503131e-16; ///< 2^-52
 			}
 
+			/// @brief L'infini positif (non constexpr : construit bit à bit, voir NkLimits.cpp).
 			static nk_float64 infinity() noexcept;
+
+			/// @brief Un NaN silencieux (non constexpr : construit bit à bit, voir NkLimits.cpp).
 			static nk_float64 quiet_NaN() noexcept;
 
 			static constexpr nk_int32 digits = 53;

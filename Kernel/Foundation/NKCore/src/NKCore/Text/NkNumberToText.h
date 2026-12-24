@@ -67,22 +67,34 @@ namespace nkentseu {
 		// PUITS D'ECRITURE (semantique snprintf : compte tout, ecrit jusqu'a cap)
 		// =====================================================================
 
+		/**
+		 * @brief Puits d'écriture dans un tampon de taille fixe, avec la sémantique de snprintf : compte tous
+		 *        les caractères, n'écrit que ceux qui tiennent.
+		 *
+		 * Le tampon appartient à l'appelant. Après l'écriture, `len` est la longueur qu'aurait eue le texte
+		 * complet (la valeur de retour de snprintf), même si elle dépasse `cap`.
+		 */
 		struct NkCharSink {
-				char *buf;
-				usize cap;
-				usize len;
+				char *buf;	///< Tampon de destination (nul : on compte seulement).
+				usize cap;	///< Capacité du tampon en caractères, zéro final compris (0 si `buf` est nul).
+				usize len;	///< Caractères produits jusqu'ici, écrits ou non.
 
 				NkCharSink(char *b, usize c) : buf(b), cap(b ? c : 0u), len(0u) {}
 
+				/// @brief Ajoute un caractère (écrit seulement s'il reste de la place ; compté dans tous les cas).
 				void Put(char c) {
 					if (len < cap)
 						buf[len] = c;
 					++len;
 				}
+
+				/// @brief Ajoute les `n` premiers caractères de `s` (zéros compris : `n` fait foi).
 				void Put(const char *s, usize n) {
 					for (usize i = 0u; i < n; ++i)
 						Put(s[i]);
 				}
+
+				/// @brief Ajoute `n` fois le caractère `c` (remplissage d'espaces ou de zéros).
 				void Fill(char c, usize n) {
 					for (usize i = 0u; i < n; ++i)
 						Put(c);
@@ -98,6 +110,7 @@ namespace nkentseu {
 		// SPECIFICATION D'UNE CONVERSION (drapeaux printf)
 		// =====================================================================
 
+		/// @brief Une conversion de format décodée : sa lettre et ses drapeaux, comme dans printf.
 		struct NkNumSpec {
 				char conv = 'd';	   ///< d i u x X o b B f F e E g G a A c s p
 				bool left = false;	   ///< '-'
@@ -113,6 +126,11 @@ namespace nkentseu {
 		// OUTILS
 		// =====================================================================
 
+		/**
+		 * @brief Longueur d'une chaîne terminée par un zéro (équivalent de strlen, sans la bibliothèque C).
+		 * @param s Chaîne ; nul accepté.
+		 * @return Le nombre de caractères avant le zéro final ; 0 si `s` est nul.
+		 */
 		inline usize NkCStrLen(const char *s) {
 			if (!s)
 				return 0u;
@@ -240,6 +258,14 @@ namespace nkentseu {
 		// TEXTE (%s, %c) : precision = troncature, largeur = espaces
 		// =====================================================================
 
+		/**
+		 * @brief Écrit un texte (%s, %c) selon la spécification : la précision tronque, la largeur ajoute des espaces.
+		 * @tparam Sink Un puits qui offre Put(const char*, usize) et Fill(char, usize), par exemple NkCharSink.
+		 * @param out Puits de destination.
+		 * @param sp  Spécification décodée (seuls `left`, `width` et `precision` comptent ici).
+		 * @param s   Texte à écrire (pas forcément terminé par un zéro).
+		 * @param len Longueur de `s` en caractères.
+		 */
 		template <typename Sink> void NkEmitText(Sink &out, const NkNumSpec &sp, const char *s, usize len) {
 			if (sp.precision >= 0 && len > static_cast<usize>(sp.precision))
 				len = static_cast<usize>(sp.precision);
@@ -257,6 +283,12 @@ namespace nkentseu {
 		// GRAND ENTIER NON SIGNE (base 2^32, poids faible d'abord)
 		// =====================================================================
 
+		/**
+		 * @brief Grand entier non signé de taille fixe (1 280 bits, en base 2^32, poids faible d'abord), sur la pile.
+		 *
+		 * Assez grand pour la partie entière exacte d'un double (2^1024) et le calcul exact de ses chiffres
+		 * décimaux ; aucune allocation.
+		 */
 		struct NkBigUInt {
 				static constexpr uint32 kMaxLimbs = 40u; // 1280 bits > 1024 + 53 + 4
 				uint32 limb[kMaxLimbs];
@@ -267,15 +299,18 @@ namespace nkentseu {
 						limb[i] = 0u;
 				}
 
+				/// @brief Vrai si la valeur est zéro.
 				bool IsZero() const {
 					return n == 0u;
 				}
 
+				/// @brief Recalcule `n` en retirant les membres de poids fort nuls (invariant : limb[n-1] != 0).
 				void Normalize() {
 					while (n > 0u && limb[n - 1u] == 0u)
 						--n;
 				}
 
+				/// @brief Remplace la valeur par l'entier 64 bits `v`.
 				void SetU64(uint64 v) {
 					for (uint32 i = 0u; i < kMaxLimbs; ++i)
 						limb[i] = 0u;
@@ -334,6 +369,7 @@ namespace nkentseu {
 					return static_cast<uint32>(rem);
 				}
 
+				/// @brief Vrai si le bit de rang `i` (0 = poids faible) vaut 1 ; faux au-delà de la valeur.
 				bool TestBit(unsigned i) const {
 					const unsigned li = i >> 5;
 					if (li >= n)
@@ -398,16 +434,23 @@ namespace nkentseu {
 		// DECOMPOSITION D'UN DOUBLE
 		// =====================================================================
 
+		/// @brief Un double décomposé : ses bits bruts, sa mantisse entière, son exposant et sa catégorie.
 		struct NkDoubleBits {
-				uint64 bits = 0u;
-				uint64 mant = 0u; ///< mantisse entiere (bit cache inclus)
-				int exp = 0;	  ///< valeur = mant * 2^exp
-				bool negative = false;
-				bool isInf = false;
-				bool isNan = false;
-				bool isZero = false;
+				uint64 bits = 0u;		///< Les 64 bits IEEE 754 tels quels.
+				uint64 mant = 0u;		///< mantisse entiere (bit cache inclus)
+				int exp = 0;			///< valeur = mant * 2^exp
+				bool negative = false;	///< Signe ; toujours faux pour un NaN (son signe ne s'imprime pas).
+				bool isInf = false;		///< Infini.
+				bool isNan = false;		///< Pas un nombre (NaN).
+				bool isZero = false;	///< Zéro (positif ou négatif selon `negative`).
 		};
 
+		/**
+		 * @brief Décompose un double sans la bibliothèque C (copie octet par octet, pas de transtypage de pointeur
+		 *        interdit par l'aliasing strict).
+		 * @param d Le nombre.
+		 * @return Sa décomposition ; pour un nombre fini non nul, d = mant * 2^exp (dénormaux compris).
+		 */
 		inline NkDoubleBits NkDecompose(double d) {
 			NkDoubleBits r;
 			uint64 u = 0u;
@@ -446,12 +489,21 @@ namespace nkentseu {
 		// DEVELOPPEMENT DECIMAL EXACT D'UN DOUBLE FINI POSITIF
 		// =====================================================================
 
+		/**
+		 * @brief Développement décimal EXACT d'un double fini positif : les chiffres de la partie entière, puis
+		 *        ceux de la partie fractionnaire, produits un par un à la demande.
+		 */
 		struct NkDecimalExpansion {
 				char intDigits[kMaxIntDigits + 8u];
 				uint32 intCount = 0u; ///< 0 <=> partie entiere nulle
 				NkBigUInt frac;		  ///< partie fractionnaire = frac / 2^k
 				unsigned k = 0u;
 
+				/**
+				 * @brief Prépare le développement de la valeur mant * 2^exp2 (voir NkDecompose).
+				 * @param mant Mantisse entière.
+				 * @param exp2 Exposant en base 2.
+				 */
 				void Init(uint64 mant, int exp2) {
 					intCount = 0u;
 					k = 0u;
@@ -479,6 +531,7 @@ namespace nkentseu {
 					frac.SetU64(fp);
 				}
 
+				/// @brief Produit le chiffre fractionnaire suivant (0 à 9) ; 0 pour toujours une fois le reste nul.
 				unsigned NextFracDigit() {
 					if (frac.IsZero())
 						return 0u;
@@ -486,6 +539,7 @@ namespace nkentseu {
 					return frac.ExtractAbove(k);
 				}
 
+				/// @brief Vrai si tous les chiffres fractionnaires restants sont des zéros.
 				bool FracIsZero() const {
 					return frac.IsZero();
 				}

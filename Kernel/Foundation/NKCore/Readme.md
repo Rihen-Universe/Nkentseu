@@ -21,6 +21,42 @@ NKContainers, NKRHI, NKRenderer…) s'appuie dessus. Il n'utilise pas la bibliot
 
 Point d'entrée : `NKCore/NKCore.h`.
 
+## Dépendances
+
+- **NKPlatform** seulement (détection de la plateforme et du compilateur à la compilation) ; C++20, aucune
+  bibliothèque standard.
+- Android : la bibliothèque système `log` (logcat) ; HarmonyOS : `hilog_ndk.z`. Ailleurs, rien.
+
+## Exemple
+
+```cpp
+#include "NKCore/NkTypes.h"
+#include "NKCore/NkAtomic.h"
+#include "NKCore/Text/NkSortie.h"
+
+using namespace nkentseu;
+
+NkAtomic<uint64> gFrames(0); // compteur partagé entre fils
+
+void OnFrame() {
+    const uint64 n = gFrames.FetchAdd(1) + 1; // FetchAdd rend l'ancienne valeur
+
+    // Équivalent de printf, sans libc : tamponné, vidé selon la destination.
+    NkPrintfOutput("image %llu\n", (unsigned long long)n);
+
+    // Équivalent de fprintf(stderr, ...) : jamais retenu.
+    if (n % 1000 == 0)
+        NkFprintf(NkStdStream::NK_StdStream_Error, "%llu images\n", (unsigned long long)n);
+}
+```
+
+## Noms en anglais (24/12/2026)
+
+Les noms français de `Text/NkSortie.h` et `NkSignalInterface.h` sont passés en anglais (par exemple `NkFlux` ->
+`NkStdStream`, `NkPrintfSortie` -> `NkPrintfOutput`, `NkSignalerInterface` -> `NkNotifyInterface`). La table complète
+est `Tools/EnglishNaming/rename_table.tsv` ; l'outil `Tools/EnglishNaming/nk_rename.py` la rejoue sur tout code écrit
+avec les anciens noms. Les noms de fichiers (`NkSortie.h`) restent à traiter.
+
 ## Construction et tests
 
 - Module décrit dans `NKCore.jenga`.

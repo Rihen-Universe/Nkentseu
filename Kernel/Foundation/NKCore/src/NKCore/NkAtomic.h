@@ -174,6 +174,8 @@ namespace nkentseu {
 
 			// Suppression des opérations de copie pour éviter les copies non-atomiques
 			NkAtomic(const NkAtomic &) = delete;
+
+			/// @brief Interdit : copier un atomique n'est pas une opération atomique (utiliser Load puis Store).
 			NkAtomic &operator=(const NkAtomic &) = delete;
 
 			// --------------------------------------------------------
@@ -965,12 +967,15 @@ namespace nkentseu {
 
 			// Suppression des opérations de copie et déplacement
 			NkScopedSpinLock(const NkScopedSpinLock &) = delete;
+
+			/// @brief Interdit : un garde possède son verrou pour toute sa portée, il ne se copie pas.
 			NkScopedSpinLock &operator=(const NkScopedSpinLock &) = delete;
 
 		private:
 			NkSpinLock &mLock; ///< Référence vers le lock géré
 	};
 
+	/// @brief Autre nom de NkScopedSpinLock (garde de portée : verrouille à la construction, libère à la destruction).
 	using NkSpinLockGuard = NkScopedSpinLock;
 
 } // namespace nkentseu

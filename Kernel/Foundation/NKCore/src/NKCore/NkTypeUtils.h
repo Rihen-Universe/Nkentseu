@@ -152,86 +152,110 @@ namespace nkentseu {
 	// sur l'idiome std::literals : les suffixes sont visibles depuis nkentseu::.
 	inline namespace literals {
 
+		// Tous ces suffixes convertissent par static_cast, sans contrôle de dépassement :
+		// 300_u8 vaut 44, comme (nk_uint8)300. Ils servent à écrire le type d'une constante,
+		// pas à la vérifier.
+
+		/// @brief Littéral `42_u8` : entier non signé 8 bits.
 		constexpr nk_uint8 operator""_u8(unsigned long long val) noexcept {
 			return static_cast<nk_uint8>(val);
 		}
 
+		/// @brief Littéral `42_u16` : entier non signé 16 bits.
 		constexpr nk_uint16 operator""_u16(unsigned long long val) noexcept {
 			return static_cast<nk_uint16>(val);
 		}
 
+		/// @brief Littéral `42_u32` : entier non signé 32 bits.
 		constexpr nk_uint32 operator""_u32(unsigned long long val) noexcept {
 			return static_cast<nk_uint32>(val);
 		}
 
+		/// @brief Littéral `42_u64` : entier non signé 64 bits.
 		constexpr nk_uint64 operator""_u64(unsigned long long val) noexcept {
 			return static_cast<nk_uint64>(val);
 		}
 
+		/// @brief Littéral `42_i8` : entier signé 8 bits. Attention : `-5_i8` est `-(5_i8)`, promu en int par le moins.
 		constexpr nk_int8 operator""_i8(unsigned long long val) noexcept {
 			return static_cast<nk_int8>(val);
 		}
 
+		/// @brief Littéral `42_i16` : entier signé 16 bits.
 		constexpr nk_int16 operator""_i16(unsigned long long val) noexcept {
 			return static_cast<nk_int16>(val);
 		}
 
+		/// @brief Littéral `42_i32` : entier signé 32 bits.
 		constexpr nk_int32 operator""_i32(unsigned long long val) noexcept {
 			return static_cast<nk_int32>(val);
 		}
 
+		/// @brief Littéral `42_i64` : entier signé 64 bits.
 		constexpr nk_int64 operator""_i64(unsigned long long val) noexcept {
 			return static_cast<nk_int64>(val);
 		}
 
+		/// @brief Littéral `1.5_f32` : flottant 32 bits (le nombre doit s'écrire avec un point ou un exposant).
 		constexpr nk_float32 operator""_f32(long double val) noexcept {
 			return static_cast<nk_float32>(val);
 		}
 
+		/// @brief Littéral `1.5_f64` : flottant 64 bits.
 		constexpr nk_float64 operator""_f64(long double val) noexcept {
 			return static_cast<nk_float64>(val);
 		}
 
+		/// @brief Littéral `1.5_f80` : flottant étendu (long double ; sa taille dépend du compilateur).
 		constexpr nk_float80 operator""_f80(long double val) noexcept {
 			return static_cast<nk_float80>(val);
 		}
 
+		/// @brief Littéral `1_b32` : booléen 32 bits ; toute valeur non nulle donne 1.
 		constexpr nk_bool32 operator""_b32(unsigned long long val) noexcept {
 			return static_cast<nk_bool32>(val != 0);
 		}
 
+		/// @brief Littéral `'a'_cb` : caractère nk_char.
 		constexpr nk_char operator""_cb(char c) noexcept {
 			return static_cast<nk_char>(c);
 		}
 
+		/// @brief Littéral `'a'_c8` : unité de code UTF-8.
 		constexpr nk_char8 operator""_c8(char c) noexcept {
 			return static_cast<nk_char8>(c);
 		}
 
+		/// @brief Littéral `0x00E9_c16` : unité de code UTF-16, écrite par sa valeur numérique.
 		constexpr nk_char16 operator""_c16(unsigned long long val) noexcept {
 			return static_cast<nk_char16>(val);
 		}
 
+		/// @brief Littéral `0x1F600_c32` : point de code UTF-32, écrit par sa valeur numérique.
 		constexpr nk_char32 operator""_c32(unsigned long long val) noexcept {
 			return static_cast<nk_char32>(val);
 		}
 
 #if defined(_WIN32) || defined(_WIN64)
+		/// @brief Littéral `L'a'_cw` : caractère large (Windows seulement, où wchar_t fait 16 bits).
 		constexpr nk_wchar operator""_cw(nk_wchar val) noexcept {
 			return static_cast<nk_wchar>(val);
 		}
 #endif
 
 #if NKENTSEU_INT128_AVAILABLE
+		/// @brief Littéral `42_u128` : entier non signé 128 bits (valeur limitée à 64 bits par l'écriture).
 		constexpr nk_uint128 operator""_u128(unsigned long long val) noexcept {
 			return static_cast<nk_uint128>(val);
 		}
 
+		/// @brief Littéral `42_i128` : entier signé 128 bits (valeur limitée à 64 bits par l'écriture).
 		constexpr nk_int128 operator""_i128(unsigned long long val) noexcept {
 			return static_cast<nk_int128>(val);
 		}
 #endif
 
+		/// @brief Littéral `0x0F_b` : octet typé Byte (voir Byte::from).
 		constexpr Byte operator""_b(unsigned long long v) noexcept {
 			return Byte::from(v);
 		}
