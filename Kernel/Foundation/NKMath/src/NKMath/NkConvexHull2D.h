@@ -46,7 +46,7 @@ namespace nkentseu {
 
 	} // namespace detail
 
-	/// Enveloppe convexe de `n` points ; `sortie` recoit les sommets en ordre anti-horaire.
+	/// Enveloppe convexe de `n` points ; `output` recoit les sommets en ordre anti-horaire.
 	inline void NkConvexHull2D(const NkVec2f *points, usize n, NkVector<NkVec2f> &output) {
 		output.Clear();
 		if (n == 0 || points == nullptr) {

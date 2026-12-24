@@ -500,7 +500,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
+				/// Égalité : vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`.
 				bool operator==(const NkMat3T &other) const noexcept {
 					for (int index = 0; index < 9; ++index) {
 						if (NkFabs(static_cast<float64>(data[index] - other.data[index])) >
@@ -761,7 +761,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
+				/// Égalité : vrai si chaque coefficient diffère de moins de `NkMatrixEpsilon`.
 				bool operator==(const NkMat4T &other) const noexcept {
 					for (int index = 0; index < 16; ++index) {
 						if (NkFabs(static_cast<float64>(data[index] - other.data[index])) >

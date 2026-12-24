@@ -792,7 +792,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
+				/// Égalité : à `NkVectorEpsilon` près sur chaque composante pour les types flottants, exacte pour les entiers.
 				friend NK_FORCE_INLINE bool operator==(const NkVec3T &left, const NkVec3T &right) noexcept {
 					if constexpr (traits::NkIsFloatingPoint_v<T>) {
 						return NkFabs(left.x - right.x) <= T(NkVectorEpsilon) &&
@@ -1293,7 +1293,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Comparaison
 				// -----------------------------------------------------------------
-				/// Égalité : vrai si les deux objets ont les mêmes valeurs.
+				/// Égalité : à `NkVectorEpsilon` près sur chaque composante pour les types flottants, exacte pour les entiers.
 				friend NK_FORCE_INLINE bool operator==(const NkVec4T &left, const NkVec4T &right) noexcept {
 					if constexpr (traits::NkIsFloatingPoint_v<T>) {
 						return NkFabs(left.x - right.x) <= T(NkVectorEpsilon) &&

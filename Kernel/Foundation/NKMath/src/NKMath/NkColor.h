@@ -1433,7 +1433,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Ombre la couleur : multiplie le RGB par `facteur`, puis borne à [0, 255]
+				 * @brief Ombre la couleur : multiplie le RGB par `factor`, puis borne à [0, 255]
 				 * @param facteur Multiplicateur (< 1 assombrit, 1 inchange, > 1 eclaircit, 0 = noir)
 				 * @note Contrairement a Darken (facteur dans [0, 1] seulement), Shade accepte
 				 *       un facteur > 1 : un « ombrage » de jeu 2.5D multiplie la teinte par un
