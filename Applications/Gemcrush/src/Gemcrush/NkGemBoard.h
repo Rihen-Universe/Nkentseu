@@ -15,7 +15,7 @@
 //              re-vérification), permettant les réactions en chaîne tout en
 //              gardant NkGem totalement ignorante de cette logique.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-26
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

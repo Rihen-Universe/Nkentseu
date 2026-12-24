@@ -12,7 +12,7 @@
 //              deux sons pris au hasard sur cette gamme ne peuvent pas sonner
 //              faux ensemble, et un match-3 en superpose beaucoup.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

@@ -21,7 +21,7 @@
 //              POINT D'EXTENSION : un nouveau bruitage s'ajoute dans
 //              NkGemSfx + sa recette dans BuildSample() (NkGemAudio.cpp).
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
