@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkGuiArchive.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le lecteur et l'écrivain .nkgui, côté NkArchive, qui gardent la forme écrite du fichier.
+ * @ingroup NKSerialization
+ */
 // =============================================================================
 // NKSerialization/NkGui/NkGuiArchive.h
 // Le LECTEUR et l'ECRIVAIN `.nkgui`, cote NkArchive.
@@ -236,19 +242,32 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// LES CLES RESERVEES
 			// -----------------------------------------------------------------
-			/// Le mot qui ouvre un bloc (`VBox`, `widgets`, `fill`...)
+			/**
+			 * @fn KeyType
+			 * @brief Le mot qui ouvre un bloc (`VBox`, `widgets`, `fill`...)
+			 * @return La cle reservee "$type".
+			 */
 			static const char *KeyType() noexcept {
 				return "$type";
 			}
-			/// Le nom entre guillemets qui suit le type, quand il y en a un
+			/**
+			 * @fn KeyId
+			 * @brief Le nom entre guillemets qui suit le type, quand il y en a un
+			 * @return La cle reservee "$id".
+			 */
 			static const char *KeyId() noexcept {
 				return "$id";
 			}
-			/// Les membres non-scalaires d'un bloc, dans l'ordre du fichier
+			/**
+			 * @fn KeyBody
+			 * @brief Les membres non-scalaires d'un bloc, dans l'ordre du fichier
+			 * @return La cle reservee "$body".
+			 */
 			static const char *KeyBody() noexcept {
 				return "$body";
 			}
 			/**
+			 * @fn KeyLayout
 			 * @brief La DISPOSITION du bloc, telle que le fichier l'ecrivait
 			 *
 			 * Quatre etats, et un seul endroit :
@@ -268,11 +287,13 @@ namespace nkentseu {
 			 *    documents de grammaire) pour qu'il faille un deuxieme bit implicite,
 			 *    puis un troisieme pour les virgules. Une cle reservee les porte tous,
 			 *    elle se lit, elle se pose, et elle se voit.
+			 * @return La cle reservee "$layout".
 			 */
 			static const char *KeyLayout() noexcept {
 				return "$layout";
 			}
 			/**
+			 * @fn KeyPad
 			 * @brief L'ESPACEMENT ecrit entre l'en-tete d'un bloc et son `{`
 			 *
 			 * ⚠️ ABSENTE dans l'immense majorite des blocs, et c'est voulu : elle ne
@@ -301,11 +322,13 @@ namespace nkentseu {
 			 *       entre l'en-tete et le `{` releve de la trivia, qui a deja son
 			 *       mecanisme -- confondre les deux ferait reemettre un bloc la ou
 			 *       l'auteur ne l'avait pas mis.
+			 * @return La cle reservee "$pad".
 			 */
 			static const char *KeyPad() noexcept {
 				return "$pad";
 			}
 			/**
+			 * @fn KeyEmpty
 			 * @brief L'INTERIEUR d'un bloc VIDE, tel que le fichier l'a ecrit
 			 *
 			 * `{}` et `{ }` sont le meme bloc vide ; le fichier a choisi une
@@ -315,15 +338,21 @@ namespace nkentseu {
 			 * ⚠️ ABSENTE quand le bloc vide s'ecrit `{ }`, qui est la forme que
 			 *    l'ecrivain pose par defaut. Elle ne coute donc rien aux documents
 			 *    fabriques par le code.
+			 * @return La cle reservee "$vide".
 			 */
 			static const char *KeyEmpty() noexcept {
 				return "$vide";
 			}
-			/// La version du fichier, telle qu'ecrite
+			/**
+			 * @fn KeyVersion
+			 * @brief La version du fichier, telle qu'ecrite
+			 * @return La cle reservee "$version".
+			 */
 			static const char *KeyVersion() noexcept {
 				return "$version";
 			}
 			/**
+			 * @fn KeyState
 			 * @brief L'ETAT d'un bloc d'apparence : le `Hover` de `appearance(Hover)`
 			 *
 			 * ⚠️ ABSENTE quand le fichier n'ecrit pas de parentheses, et c'est LE
@@ -340,12 +369,14 @@ namespace nkentseu {
 			 *
 			 * Son LITTERAL porte la parenthese entiere telle qu'ecrite -- espaces
 			 * interieurs compris (`appearance(  Normal  )` revient a l'octet).
+			 * @return La cle reservee "$state".
 			 */
 			static const char *KeyState() noexcept {
 				return "$state";
 			}
 
 			/**
+			 * @fn IsReservedKey
 			 * @brief Vrai si la cle porte de la SYNTAXE et non une propriete du modele
 			 *
 			 * ⚠️ CETTE GARANTIE EST EMPRUNTEE AU LEXEUR, elle n'est pas produite ici.
@@ -355,6 +386,8 @@ namespace nkentseu {
 			 *    ajoutera `$` aux identifiants, cette couche cassera en silence --
 			 *    c'est pourquoi le canari vit AVEC le lexeur (controle « $ refuse »
 			 *    du banc corpus), pas ici.
+			 * @param key Cle a examiner.
+			 * @return true si la cle est reservee a la syntaxe, false si c'est une propriete.
 			 */
 			static bool IsReservedKey(NkStringView key) noexcept;
 
@@ -362,6 +395,7 @@ namespace nkentseu {
 			// LECTURE ET ECRITURE
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Read
 			 * @brief Analyse un texte `.nkgui` et remplit l'archive
 			 * @param src     le contenu du fichier, en octets
 			 * @param length  sa taille
@@ -373,21 +407,32 @@ namespace nkentseu {
 							 NkGuiDiag &err) noexcept;
 
 			/**
+			 * @fn Write
 			 * @brief Reemet un texte `.nkgui` depuis l'archive
 			 * @note L'archive n'est PAS retriee : elle est parcourue par rang, en
 			 *       fusionnant les proprietes et le `$body`. Une entree sans rang se
 			 *       range apres celles qui en ont un -- une propriete ajoutee par le
 			 *       code s'ecrit a la fin, elle ne s'insere pas au hasard.
+			 * @param doc Archive du document a reecrire.
+			 * @param style Mise en forme a appliquer (indentation, fins de ligne).
+			 * @return Le texte .nkgui.
 			 */
 			static NkString Write(const NkArchive &doc, const NkGuiStyle &style);
 
-			/// @brief La mise en forme lue dans la source
+			/**
+			 * @fn DetectStyle
+			 * @brief La mise en forme lue dans la source
+			 * @param src Debut du texte source.
+			 * @param length Longueur du texte source en octets.
+			 * @return La mise en forme detectee.
+			 */
 			static NkGuiStyle DetectStyle(const char *src, nk_uint32 length) noexcept;
 
 			// -----------------------------------------------------------------
 			// POSER UNE VALEUR
 			// -----------------------------------------------------------------
 			/**
+			 * @fn SetToken
 			 * @brief Pose un JETON NU (couleur, identifiant, drapeaux, vecteur)
 			 * @param ar    le bloc
 			 * @param key   le nom de la propriete
@@ -397,16 +442,27 @@ namespace nkentseu {
 			 */
 			static bool SetToken(NkArchive &ar, NkStringView key, NkStringView token) noexcept;
 
-			/// @brief La meme chose sur un noeud deja en place
+			/**
+			 * @fn SetTokenNode
+			 * @brief La meme chose sur un noeud deja en place
+			 * @param node Noeud scalaire a modifier.
+			 * @param token Jeton a poser, imprime sans guillemets.
+			 */
 			static void SetTokenNode(NkArchiveNode &node, NkStringView token) noexcept;
 
-			/// @brief Vrai si ce noeud scalaire s'imprimera NU (sans guillemets)
+			/**
+			 * @fn IsToken
+			 * @brief Vrai si ce noeud scalaire s'imprimera NU (sans guillemets)
+			 * @param node Noeud a examiner.
+			 * @return true si le noeud s'imprime sans guillemets, false sinon.
+			 */
 			static bool IsToken(const NkArchiveNode &node) noexcept;
 
 			// -----------------------------------------------------------------
 			// CONSTRUIRE UN DOCUMENT
 			// -----------------------------------------------------------------
 			/**
+			 * @fn AddBlock
 			 * @brief Cree un bloc et l'ajoute au `$body` de `parent`
 			 * @param parent le bloc (ou la racine) qui accueille
 			 * @param type   le mot qui ouvre le bloc
@@ -419,13 +475,19 @@ namespace nkentseu {
 			static NkArchiveNode *AddBlock(NkArchive &parent, NkStringView type,
 										   NkStringView id) noexcept;
 
-			/// @brief Le `$body` de `ar`, cree s'il n'existe pas
+			/**
+			 * @fn EnsureBody
+			 * @brief Le `$body` de `ar`, cree s'il n'existe pas
+			 * @param ar Archive du bloc.
+			 * @return Le noeud $body du bloc.
+			 */
 			static NkArchiveNode &EnsureBody(NkArchive &ar) noexcept;
 
 			// -----------------------------------------------------------------
 			// COMPARER DEUX DOCUMENTS
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Equal
 			 * @brief Deux archives portent-elles le MEME document ?
 			 * @param withTrivia true pour exiger aussi la meme mise en forme
 			 *
@@ -440,6 +502,9 @@ namespace nkentseu {
 			 *    controles de symetrie (ecrire puis relire) : une faute qui traverse
 			 *    l'aller ET le retour s'annule et reste invisible. Pour celles-la il
 			 *    faut regarder AU MILIEU, c'est-a-dire dans l'archive elle-meme.
+			 * @param a Premiere archive.
+			 * @param b Seconde archive.
+			 * @return true si les deux archives portent le meme document, false sinon.
 			 */
 			static bool Equal(const NkArchive &a, const NkArchive &b,
 							  bool withTrivia = true) noexcept;
@@ -448,48 +513,65 @@ namespace nkentseu {
 			// CLASSER UNE VALEUR
 			// -----------------------------------------------------------------
 			/**
+			 * @fn KindOf
 			 * @brief Le type syntaxique de la valeur portee par ce noeud
 			 * @note Travaille sur le LEXEME (`Lexeme()`), c'est-a-dire sur ce qui
 			 *       s'ecrirait dans le fichier -- pas sur le type de stockage de
 			 *       l'archive. C'est la bonne question : `.nkgui` n'a pas de type
 			 *       « chaine » distinct de « ce qui est entre guillemets ».
+			 * @param node Noeud a examiner.
+			 * @return Le type syntaxique de sa valeur.
 			 */
 			static NkGuiValueKind KindOf(const NkArchiveNode &node) noexcept;
 
-			/// @brief Le nom francais du type, pour un message de diagnostic
+			/**
+			 * @fn KindName
+			 * @brief Le nom francais du type, pour un message de diagnostic
+			 * @param k Type syntaxique.
+			 * @return Son nom en francais (chaine statique).
+			 */
 			static const char *KindName(NkGuiValueKind k) noexcept;
 
 			// -----------------------------------------------------------------
 			// LES VERSIONS ET LES MIGRATIONS  (etape 5)
 			// -----------------------------------------------------------------
 			/**
+			 * @fn DocumentType
 			 * @brief L'identifiant sous lequel les migrations `.nkgui` sont enregistrees
 			 * @note Ce n'est PAS un type serialisable : c'est un FORMAT DE DOCUMENT.
 			 *       `NkSchemaRegistry` n'a jamais eu besoin d'autre chose qu'un
 			 *       `NkTypeId`, et sa signature de migration travaille deja sur une
 			 *       `NkArchive` -- c'est-a-dire exactement ce que cette couche produit.
+			 * @return L'identifiant du format de document .nkgui.
 			 */
 			static NkTypeId DocumentType() noexcept;
 
 			/**
+			 * @fn VersionOf
 			 * @brief La version ECRITE DANS LE FICHIER, en `NkSchemaVersion`
 			 * @note ⚠️ IMPEDANCE : `.nkgui` a DEUX composantes (`0.3`),
 			 *       `NkSchemaVersion` en a TROIS. Le correctif est donc toujours 0
 			 *       pour un document `.nkgui`, et `SetVersion` refuse d'en ecrire un
 			 *       autre plutot que de le perdre en silence.
+			 * @param doc Archive du document.
+			 * @return La version ecrite dans le fichier, correctif a 0.
 			 */
 			static NkSchemaVersion VersionOf(const NkArchive &doc) noexcept;
 
 			/**
+			 * @fn SetVersion
 			 * @brief Reestampille le document
 			 * @return false si `v.patch != 0` (inexprimable en `.nkgui`)
 			 * @note ⚠️ REGLE (a) : `Write()` ne reestampille JAMAIS. Un document lu en
 			 *       0.2 se reecrit en 0.2. Reestampiller est une decision, et elle
 			 *       s'ecrit -- ici, ou dans `Migrate()`.
+			 * @param doc Archive du document.
+			 * @param v Nouvelle version ; son correctif doit etre 0.
 			 */
 			static bool SetVersion(NkArchive &doc, NkSchemaVersion v) noexcept;
 
 			/**
+			 * @fn RegisterFormat
 			 * @brief Enregistre le format et ses migrations dans `NkSchemaRegistry`
 			 * @note Idempotent -- et il a fallu le rendre tel : `RegisterMigration`
 			 *       AJOUTE une entree a chaque appel, elle n'en remplace pas.
@@ -498,6 +580,7 @@ namespace nkentseu {
 			static void RegisterFormat() noexcept;
 
 			/**
+			 * @fn Migrate
 			 * @brief Amene le document a la version que ce lecteur comprend
 			 * @param doc l'archive rendue par `Read`, modifiee sur place
 			 * @param err rempli seulement en cas d'echec ; l'archive n'est alors pas
@@ -509,15 +592,31 @@ namespace nkentseu {
 			 *    la forme `__meta__ = { schema_version = 0.3.0 }`, une propriete que
 			 *    personne n'a ecrite au milieu d'un document de l'utilisateur.
 			 *    La version d'un `.nkgui` a un seul domicile : `$version`.
+			 * @return true si le document est a la version comprise par ce lecteur, false en cas d'echec (err est rempli).
 			 */
 			static bool Migrate(NkArchive &doc, NkGuiDiag &err) noexcept;
 
-			/// @brief Le type d'un bloc, vue vide si absent
+			/**
+			 * @fn TypeOf
+			 * @brief Le type d'un bloc, vue vide si absent
+			 * @param block Archive du bloc.
+			 * @return Le type du bloc, ou une vue vide.
+			 */
 			static NkStringView TypeOf(const NkArchive &block) noexcept;
-			/// L'etat d'un bloc d'apparence, ou une vue vide s'il n'en porte pas.
+			/**
+			 * @fn StateOf
+			 * @brief L'etat d'un bloc d'apparence, ou une vue vide s'il n'en porte pas.
+			 * @param block Archive du bloc.
+			 * @return L'etat du bloc, ou une vue vide.
+			 */
 			static NkStringView StateOf(const NkArchive &block) noexcept;
 
-			/// @brief L'identifiant d'un bloc, vue vide si absent
+			/**
+			 * @fn IdOf
+			 * @brief L'identifiant d'un bloc, vue vide si absent
+			 * @param block Archive du bloc.
+			 * @return L'identifiant du bloc, ou une vue vide.
+			 */
 			static NkStringView IdOf(const NkArchive &block) noexcept;
 
 	}; // class NkGuiArchive

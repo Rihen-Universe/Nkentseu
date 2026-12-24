@@ -26,6 +26,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkSchemaVersioning.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Versions de schéma et migrations des archives d'un type entre ses versions.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -100,6 +106,7 @@ namespace nkentseu {
 	// DESCRIPTION : Génération d'un NkTypeId unique pour un type C++ donné
 	// =============================================================================
 	/**
+	 * @fn NkTypeOf
 	 * @brief Génère un identifiant unique pour un type C++
 	 * @tparam T Type pour lequel générer l'ID
 	 * @return NkTypeId unique et constant pour le type T
@@ -228,6 +235,7 @@ namespace nkentseu {
 			// MÉTHODES DE PACKING/UNPACKING
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Pack
 			 * @brief Packe la version en un entier 64-bit pour comparaison/storage
 			 * @return Valeur 64-bit : [major:16][minor:16][patch:16][reserved:16]
 			 * @note constexpr : évaluable à la compilation
@@ -239,6 +247,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Unpack
 			 * @brief Dépacke un entier 64-bit en NkSchemaVersion
 			 * @param v Valeur 64-bit packée à décomposer
 			 * @return NkSchemaVersion avec major/minor/patch extraits
@@ -255,6 +264,7 @@ namespace nkentseu {
 			// OPÉRATEURS DE COMPARAISON
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator==
 			 * @brief Égalité : compare les versions packées
 			 * @param o Autre version à comparer
 			 * @return true si major/minor/patch sont identiques
@@ -264,6 +274,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Inégalité : négation de operator==
 			 * @param o Autre version à comparer
 			 * @return true si au moins un composant diffère
@@ -273,6 +284,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<
 			 * @brief Ordre strict : compare les versions packées
 			 * @param o Autre version à comparer
 			 * @return true si cette version est strictement plus ancienne
@@ -283,6 +295,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator<=
 			 * @brief Ordre large : compare les versions packées
 			 * @param o Autre version à comparer
 			 * @return true si cette version est plus ancienne ou égale
@@ -295,6 +308,7 @@ namespace nkentseu {
 			// UTILITAIRES DE FORMATAGE
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ToString
 			 * @brief Convertit la version en chaîne de caractères "major.minor.patch"
 			 * @return NkString contenant la représentation textuelle de la version
 			 * @note Utilise NkString::Fmtf pour cohérence avec le reste du projet
@@ -415,6 +429,7 @@ namespace nkentseu {
 			// MÉTHODES D'EXÉCUTION
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Apply
 			 * @brief Applique la migration sur un archive donné
 			 * @param archive Archive contenant les données à migrer
 			 * @return true si la migration a réussi ou si fn est nullptr, false sinon
@@ -457,7 +472,10 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// TYPE ALIAS : Signature de la fonction de migration C-compatible
 			// -----------------------------------------------------------------
-			/// @brief Signature requise par NkSchemaMigration::MigrationFn
+			/**
+			 * @typedef MigrationFnPtr
+			 * @brief Signature requise par NkSchemaMigration::MigrationFn
+			 */
 			using MigrationFnPtr = nk_bool (*)(NkArchive &, NkSchemaVersion, NkSchemaVersion) noexcept;
 
 			// -----------------------------------------------------------------
@@ -478,11 +496,12 @@ namespace nkentseu {
 			// MÉTHODE : Migration C-compatible
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Migrate
 			 * @brief Fonction de migration appelée par le registry
 			 * @param archive Archive à migrer
-			 * @param from Version source (non utilisée ici)
-			 * @param to Version cible (non utilisée ici)
 			 * @return true si succès ou champ déjà présent, false en cas d'erreur
+			 * @note Les deuxième et troisième paramètres (versions source et cible, sans nom) ne sont pas
+			 *       utilisés ici.
 			 *
 			 * Logique :
 			 *  1. Vérifie si le champ existe déjà dans l'archive
@@ -514,6 +533,7 @@ namespace nkentseu {
 			// MÉTHODE : Initialisation du setter par type
 			// -----------------------------------------------------------------
 			/**
+			 * @fn InitSetter
 			 * @brief Initialise s_setter avec la fonction Set* appropriée pour ReturnType
 			 * @note Appelée une fois par instantiation de template
 			 * @note Utilise if constexpr pour la résolution à la compilation
@@ -644,6 +664,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : ACCÈS AU SINGLETON
 			// -----------------------------------------------------------------
 			/**
+			 * @fn Global
 			 * @brief Accès au singleton global du registry
 			 * @return Référence à l'instance unique de NkSchemaRegistry
 			 * @ingroup SchemaRegistry
@@ -693,6 +714,7 @@ namespace nkentseu {
 			 * @endcode
 			 */
 			/**
+			 * @fn GetCurrentVersion
 			 * @brief La version courante enregistrée pour un type
 			 * @param typeId Identifiant du type via NkTypeOf<T>()
 			 * @param found Optionnel : reçoit false si le type n'est pas enregistré
@@ -727,7 +749,12 @@ namespace nkentseu {
 				return NkSchemaVersion();
 			}
 
-			/// Fixe la version courante du type `typeId` (la cree si le type n'etait pas enregistre).
+			/**
+			 * @fn SetCurrentVersion
+			 * @brief Fixe la version courante du type `typeId` (la cree si le type n'etait pas enregistre).
+			 * @param typeId Identifiant du type dont on fixe la version.
+			 * @param version Nouvelle version courante du schema de ce type.
+			 */
 			static void SetCurrentVersion(NkTypeId typeId, NkSchemaVersion version) noexcept {
 				auto &reg = Global();
 				for (nk_size i = 0; i < reg.mVersions.Size(); ++i) {
@@ -746,6 +773,7 @@ namespace nkentseu {
 			// MÉTHODES STATIQUES : ENREGISTREMENT DES MIGRATIONS
 			// -----------------------------------------------------------------
 			/**
+			 * @fn RegisterMigration
 			 * @brief Enregistre une fonction de migration entre deux versions
 			 * @param typeId Identifiant du type via NkTypeOf<T>()
 			 * @param from Version source de la migration
@@ -790,6 +818,7 @@ namespace nkentseu {
 			// MÉTHODE STATIQUE : APPLICATION DES MIGRATIONS
 			// -----------------------------------------------------------------
 			/**
+			 * @fn MigrateArchive
 			 * @brief Applique la chaîne de migrations nécessaire pour mettre à jour un archive
 			 * @param typeId Identifiant du type via NkTypeOf<T>()
 			 * @param archive Archive contenant les données à migrer (modifié in-place)
@@ -908,6 +937,7 @@ namespace nkentseu {
 			// MÉTHODE : AddFieldMigration — VERSION COMPLÈTE
 			// =============================================================================
 			/**
+			 * @fn AddFieldMigration
 			 * @brief Ajoute un champ avec valeur par défaut via migration de schéma
 			 * @tparam DefaultFn Type du callable retournant la valeur par défaut
 			 * @param typeId Identifiant du type via NkTypeOf<T>()

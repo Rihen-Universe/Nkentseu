@@ -19,6 +19,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkJSONWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Sérialiseur JSON depuis NkArchive.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -116,6 +122,7 @@ namespace nkentseu {
 			// MÉTHODES STATIQUES : SÉRIALISATION JSON
 			// -----------------------------------------------------------------
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en texte JSON dans un buffer fourni
 			 * @param archive Archive source à sérialiser
 			 * @param outJson Référence vers NkString pour recevoir la sortie JSON
@@ -148,6 +155,7 @@ namespace nkentseu {
 										nk_int32 indentSpaces = 2);
 
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en texte JSON et retourne le résultat
 			 * @param archive Archive source à sérialiser
 			 * @param pretty true pour indentation lisible, false pour format compact

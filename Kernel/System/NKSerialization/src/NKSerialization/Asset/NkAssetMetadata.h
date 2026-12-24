@@ -16,6 +16,12 @@
 //   L'archive de métadonnées est en format NkNative (avec CRC).
 //   Le payload brut est la donnée d'asset (texture, mesh, audio…).
 // =============================================================================
+/**
+ * @file NkAssetMetadata.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Identifiant, chemin logique et métadonnées d'un asset, le conteneur .nkasset et le registre des assets.
+ * @ingroup NKSerialization
+ */
 #pragma once
 
 #ifndef NKENTSEU_SERIALIZATION_ASSET_NKASSETMETADATA_H
@@ -44,32 +50,58 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetId — GUID 128-bit
 	// =============================================================================
-	/// Identifiant 128 bits d'un asset (deux mots de 64 bits). Tout a zero = invalide.
+	/**
+	 * @struct NkAssetId
+	 * @brief Identifiant 128 bits d'un asset (deux mots de 64 bits). Tout a zero = invalide.
+	 */
 	struct NkAssetId {
 			nk_uint64 lo = 0;
 			nk_uint64 hi = 0;
 
-			/// true si l'identifiant n'est pas nul.
+			/**
+			 * @fn IsValid
+			 * @brief true si l'identifiant n'est pas nul.
+			 * @return true si l'identifiant n'est pas nul, false sinon.
+			 */
 			[[nodiscard]] bool IsValid() const noexcept {
 				return lo != 0 || hi != 0;
 			}
 
-			/// true si l'identifiant est nul (contraire de IsValid).
+			/**
+			 * @fn IsNull
+			 * @brief true si l'identifiant est nul (contraire de IsValid).
+			 * @return true si l'identifiant est nul, false sinon.
+			 */
 			[[nodiscard]] bool IsNull() const noexcept {
 				return !IsValid();
 			}
 
-			/// Egalite des deux mots.
+			/**
+			 * @fn operator==
+			 * @brief Egalite des deux mots.
+			 * @param o Identifiant compare.
+			 * @return true si les deux mots sont egaux, false sinon.
+			 */
 			bool operator==(const NkAssetId &o) const noexcept {
 				return lo == o.lo && hi == o.hi;
 			}
 
-			/// Difference : contraire de operator==.
+			/**
+			 * @fn operator!=
+			 * @brief Difference : contraire de operator==.
+			 * @param o Identifiant compare.
+			 * @return true si les identifiants different, false sinon.
+			 */
 			bool operator!=(const NkAssetId &o) const noexcept {
 				return !(*this == o);
 			}
 
-			/// Ordre total (mot haut puis mot bas), pour ranger les identifiants dans un tableau trie ou un arbre.
+			/**
+			 * @fn operator<
+			 * @brief Ordre total (mot haut puis mot bas), pour ranger les identifiants dans un tableau trie ou un arbre.
+			 * @param o Identifiant compare.
+			 * @return true si cet identifiant se range avant o, false sinon.
+			 */
 			bool operator<(const NkAssetId &o) const noexcept {
 				return hi < o.hi || (hi == o.hi && lo < o.lo);
 			}
@@ -77,7 +109,11 @@ namespace nkentseu {
 			// Génère un GUID pseudo-aléatoire basé sur le clock + adresse mémoire.
 			// Utile pour les assets transitoires sans nom stable. Pour les materiaux,
 			// textures, etc. avec un chemin logique stable, prefere FromName().
-			/// Rend un identifiant pseudo-aleatoire (non cryptographique, non reproductible) ; pour les assets transitoires, sinon preferer FromName.
+			/**
+			 * @fn Generate
+			 * @brief Rend un identifiant pseudo-aleatoire (non cryptographique, non reproductible) ; pour les assets transitoires, sinon preferer FromName.
+			 * @return Un identifiant neuf, non nul.
+			 */
 			[[nodiscard]] static NkAssetId Generate() noexcept {
 				NkAssetId id;
 				// Simple PRNG basé sur les compteurs système (non-cryptographique)
@@ -99,7 +135,12 @@ namespace nkentseu {
 			//
 			// Collision : 128 bits derive de 2 hashes FNV (seeds differentes).
 			// Probabilite negligeable (~10^-38) pour des noms distincts realistes.
-			/// Rend l'identifiant DETERMINISTE d'un nom logique (meme nom, meme identifiant entre sessions) ; jamais nul.
+			/**
+			 * @fn FromName
+			 * @brief Rend l'identifiant DETERMINISTE d'un nom logique (meme nom, meme identifiant entre sessions) ; jamais nul.
+			 * @param name Nom logique de l'asset.
+			 * @return L'identifiant derive du nom, jamais nul.
+			 */
 			[[nodiscard]] static NkAssetId FromName(NkStringView name) noexcept {
 				// FNV-1a 64-bit avec 2 seeds differentes pour generer lo + hi.
 				// Si le meme nom -> meme paire (lo, hi).
@@ -126,13 +167,22 @@ namespace nkentseu {
 			}
 
 			// Format : "{xxxxxxxxxxxxxxxx-yyyyyyyyyyyyyyyy}"
-			/// Ecrit l'identifiant au format "{HHHHHHHHHHHHHHHH-LLLLLLLLLLLLLLLL}" (hexadecimal, mot haut puis mot bas).
+			/**
+			 * @fn ToString
+			 * @brief Ecrit l'identifiant au format "{HHHHHHHHHHHHHHHH-LLLLLLLLLLLLLLLL}" (hexadecimal, mot haut puis mot bas).
+			 * @return Le texte de l'identifiant.
+			 */
 			[[nodiscard]] NkString ToString() const noexcept {
 				return NkString::Fmtf("{%016llX-%016llX}", static_cast<unsigned long long>(hi),
 									  static_cast<unsigned long long>(lo));
 			}
 
-			/// Relit le format de ToString ; rend un identifiant nul si `s` a moins de 35 caracteres.
+			/**
+			 * @fn FromString
+			 * @brief Relit le format de ToString ; rend un identifiant nul si `s` a moins de 35 caracteres.
+			 * @param s Texte au format de ToString.
+			 * @return L'identifiant relu, ou un identifiant nul si s est trop court.
+			 */
 			[[nodiscard]] static NkAssetId FromString(NkStringView s) noexcept {
 				NkAssetId id;
 				if (s.Length() < 35u)
@@ -146,7 +196,11 @@ namespace nkentseu {
 				return id;
 			}
 
-			/// Rend l'identifiant nul partage (reference valable tout le programme).
+			/**
+			 * @fn Invalid
+			 * @brief Rend l'identifiant nul partage (reference valable tout le programme).
+			 * @return L'identifiant nul partage.
+			 */
 			static const NkAssetId &Invalid() noexcept {
 				static NkAssetId s_invalid;
 				return s_invalid;
@@ -156,7 +210,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetPath — Chemin logique "/Game/Meshes/Cube"
 	// =============================================================================
-	/// Chemin logique d'un asset (ex. "/Game/Meshes/Cube") et son nom (dernier segment).
+	/**
+	 * @struct NkAssetPath
+	 * @brief Chemin logique d'un asset (ex. "/Game/Meshes/Cube") et son nom (dernier segment).
+	 */
 	struct NkAssetPath {
 			NkString path; // ex: "/Game/Meshes/Cube"
 			NkString name; // ex: "Cube"
@@ -181,25 +238,44 @@ namespace nkentseu {
 				name = NkString(raw + last, len - last);
 			}
 
-			/// true si le chemin n'est pas vide.
+			/**
+			 * @fn IsValid
+			 * @brief true si le chemin n'est pas vide.
+			 * @return true si le chemin n'est pas vide, false sinon.
+			 */
 			[[nodiscard]] bool IsValid() const noexcept {
 				return !path.Empty();
 			}
 
-			/// Egalite des chemins (le nom en est derive, il n'est pas compare).
+			/**
+			 * @fn operator==
+			 * @brief Egalite des chemins (le nom en est derive, il n'est pas compare).
+			 * @param o Chemin compare.
+			 * @return true si les deux chemins sont egaux, false sinon.
+			 */
 			bool operator==(const NkAssetPath &o) const noexcept {
 				return path == o.path;
 			}
 
 			// Retourne le répertoire parent : "/Game/Meshes/Cube" → "/Game/Meshes"
-			/// Rend le repertoire parent du chemin logique ; "/" s'il n'a pas de separateur.
+			/**
+			 * @fn GetParent
+			 * @brief Rend le repertoire parent du chemin logique ; "/" s'il n'a pas de separateur.
+			 * @return Le repertoire parent, ou "/".
+			 */
 			[[nodiscard]] NkString GetParent() const noexcept {
 				nk_size slash = path.RFind('/');
 				return (slash != NkString::npos) ? path.SubStr(0, slash) : NkString("/");
 			}
 
 			// Chemin physique : "/Game/Meshes/Cube" + rootDir → "C:/Content/Meshes/Cube.nkasset"
-			/// Rend le chemin physique : `rootDir` + chemin logique sans son premier segment + `ext` (".nkasset" par defaut).
+			/**
+			 * @fn ToFilePath
+			 * @brief Rend le chemin physique : `rootDir` + chemin logique sans son premier segment + `ext` (".nkasset" par defaut).
+			 * @param rootDir Dossier racine sur le disque.
+			 * @param ext Extension ajoutee au chemin, point compris.
+			 * @return Le chemin physique du fichier.
+			 */
 			[[nodiscard]] NkString ToFilePath(NkStringView rootDir, NkStringView ext = ".nkasset") const noexcept {
 				NkString result(rootDir);
 				// Retirer le préfixe "/Game" ou similaire (premier segment)
@@ -219,7 +295,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetType — Catégorie d'asset
 	// =============================================================================
-	/// Categorie d'un asset. Les valeurs sont ecrites dans les fichiers : on n'en change jamais le sens, on en ajoute a la fin.
+	/**
+	 * @enum NkAssetType
+	 * @brief Categorie d'un asset. Les valeurs sont ecrites dans les fichiers : on n'en change jamais le sens, on en ajoute a la fin.
+	 */
 	enum class NkAssetType : nk_uint16 {
 		Unknown = 0,
 		StaticMesh = 1,
@@ -258,7 +337,12 @@ namespace nkentseu {
 		Custom = 255,
 	};
 
-	/// Nom lisible d'une categorie d'asset (chaine statique, ne pas liberer).
+	/**
+	 * @fn NkAssetTypeName
+	 * @brief Nom lisible d'une categorie d'asset (chaine statique, ne pas liberer).
+	 * @param t Categorie d'asset.
+	 * @return Son nom lisible (chaine statique).
+	 */
 	inline const char *NkAssetTypeName(NkAssetType t) noexcept {
 		switch (t) {
 			case NkAssetType::StaticMesh:
@@ -325,7 +409,12 @@ namespace nkentseu {
 	// renomme a la main reste donc lisible et se signale — il ne corrompt rien.
 	// =============================================================================
 	// Rend l'extension SANS le point : Material -> "nkmat".
-	/// Extension de fichier d'une categorie, SANS le point (Material -> "nkmat") ; table unique, ne jamais la recopier.
+	/**
+	 * @fn NkAssetExtensionFor
+	 * @brief Extension de fichier d'une categorie, SANS le point (Material -> "nkmat") ; table unique, ne jamais la recopier.
+	 * @param t Categorie d'asset.
+	 * @return Son extension sans le point (chaine statique).
+	 */
 	inline const char *NkAssetExtensionFor(NkAssetType t) noexcept {
 		switch (t) {
 			case NkAssetType::StaticMesh:
@@ -379,7 +468,12 @@ namespace nkentseu {
 	// Accepte "nkmat", ".nkmat" et "NKMAT". Rend `Custom` pour "nkasset" (c'est
 	// sa nature) et `Unknown` pour tout le reste — l'appelant retombe alors sur
 	// l'en-tete, qui est la verite.
-	/// Categorie deduite d'une extension ("nkmat", ".nkmat" ou "NKMAT") ; NkAssetType::Unknown si elle n'est pas connue.
+	/**
+	 * @fn NkAssetTypeFromExtension
+	 * @brief Categorie deduite d'une extension ("nkmat", ".nkmat" ou "NKMAT") ; NkAssetType::Unknown si elle n'est pas connue.
+	 * @param ext Extension, avec ou sans point, casse ignoree.
+	 * @return La categorie deduite, ou NkAssetType::Unknown.
+	 */
 	inline NkAssetType NkAssetTypeFromExtension(const char *ext) noexcept {
 		if (!ext)
 			return NkAssetType::Unknown;
@@ -423,7 +517,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetDependency — Référence vers un autre asset
 	// =============================================================================
-	/// Reference d'un asset vers un autre : `hardRef` true = bloque le chargement, false = chargement paresseux.
+	/**
+	 * @struct NkAssetDependency
+	 * @brief Reference d'un asset vers un autre : `hardRef` true = bloque le chargement, false = chargement paresseux.
+	 */
 	struct NkAssetDependency {
 			NkAssetId id;
 			NkAssetPath path;
@@ -433,7 +530,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetMetadata — Métadonnées d'un asset
 	// =============================================================================
-	/// Metadonnees d'un asset : identite, chemin, version, position du payload et son CRC32, etiquettes, proprietes libres, dependances, vignette.
+	/**
+	 * @struct NkAssetMetadata
+	 * @brief Metadonnees d'un asset : identite, chemin, version, position du payload et son CRC32, etiquettes, proprietes libres, dependances, vignette.
+	 */
 	struct NkAssetMetadata {
 			// ── Identité ─────────────────────────────────────────────────────────────
 			NkAssetId id;
@@ -463,7 +563,11 @@ namespace nkentseu {
 			NkVector<nk_uint8> thumbnailData; // PNG 128x128 ou vide
 
 			// ── Helpers ───────────────────────────────────────────────────────────────
-			/// Ajoute `tag` s'il n'y est pas deja.
+			/**
+			 * @fn AddTag
+			 * @brief Ajoute `tag` s'il n'y est pas deja.
+			 * @param tag Etiquette a ajouter.
+			 */
 			void AddTag(NkStringView tag) noexcept {
 				// Évite les doublons
 				for (nk_size i = 0; i < tags.Size(); ++i)
@@ -472,7 +576,12 @@ namespace nkentseu {
 				tags.PushBack(NkString(tag));
 			}
 
-			/// true si l'asset porte l'etiquette `tag`.
+			/**
+			 * @fn HasTag
+			 * @brief true si l'asset porte l'etiquette `tag`.
+			 * @param tag Etiquette cherchee.
+			 * @return true si l'asset porte cette etiquette, false sinon.
+			 */
 			bool HasTag(NkStringView tag) const noexcept {
 				for (nk_size i = 0; i < tags.Size(); ++i)
 					if (tags[i].Compare(tag) == 0)
@@ -480,7 +589,13 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// Ajoute la dependance `depId` / `depPath` (dure si `hard`, paresseuse sinon).
+			/**
+			 * @fn AddDependency
+			 * @brief Ajoute la dependance `depId` / `depPath` (dure si `hard`, paresseuse sinon).
+			 * @param depId Identifiant de l'asset dont on depend.
+			 * @param depPath Chemin logique de l'asset dont on depend.
+			 * @param hard true pour une dependance dure, false pour une dependance paresseuse.
+			 */
 			void AddDependency(const NkAssetId &depId, NkStringView depPath, bool hard = true) noexcept {
 				for (nk_size i = 0; i < dependencies.Size(); ++i)
 					if (dependencies[i].id == depId)
@@ -493,7 +608,12 @@ namespace nkentseu {
 			}
 
 			// ── Sérialisation vers NkArchive ─────────────────────────────────────────
-			/// Ecrit les metadonnees dans `archive` ; rend true en cas de succes.
+			/**
+			 * @fn Serialize
+			 * @brief Ecrit les metadonnees dans `archive` ; rend true en cas de succes.
+			 * @param archive Archive de destination.
+			 * @return true si les metadonnees sont ecrites, false sinon.
+			 */
 			nk_bool Serialize(NkArchive &archive) const noexcept {
 				// Identité
 				archive.SetString("__id__", id.ToString().View());
@@ -546,7 +666,12 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// Relit les metadonnees depuis `archive` ; rend false si l'archive est incomplete.
+			/**
+			 * @fn Deserialize
+			 * @brief Relit les metadonnees depuis `archive` ; rend false si l'archive est incomplete.
+			 * @param archive Archive source.
+			 * @return true si les metadonnees sont relues, false si l'archive est incomplete.
+			 */
 			nk_bool Deserialize(const NkArchive &archive) noexcept {
 				NkString idStr;
 				(void)archive.GetString("__id__", idStr);
@@ -610,7 +735,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetFileHeader — En-tête du fichier .nkasset (32 bytes, taille fixe)
 	// =============================================================================
-	/// En-tete fixe (40 octets) d'un fichier `.nkasset` : magie, version du format, position, taille et CRC32 du payload, CRC32 de l'en-tete.
+	/**
+	 * @struct NkAssetFileHeader
+	 * @brief En-tete fixe (40 octets) d'un fichier `.nkasset` : magie, version du format, position, taille et CRC32 du payload, CRC32 de l'en-tete.
+	 */
 	struct NkAssetFileHeader {
 			nk_uint8 magic[8] = {'N', 'K', 'A', 'S', 'S', 'E', 'T', '0'};
 			nk_uint16 formatVersion = 1u;
@@ -627,11 +755,23 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetIO — Lecture/écriture de fichiers .nkasset
 	// =============================================================================
-	/// Lecture et ecriture des fichiers `.nkasset` (en-tete, metadonnees, payload) ; fonctions statiques bloquantes.
+	/**
+	 * @class NkAssetIO
+	 * @brief Lecture et ecriture des fichiers `.nkasset` (en-tete, metadonnees, payload) ; fonctions statiques bloquantes.
+	 */
 	class NkAssetIO {
 		public:
 			// ── Écriture ──────────────────────────────────────────────────────────────
-			/// Ecrit `filePath` : en-tete, metadonnees et payload (`payloadData`, `payloadSize` octets, copies). false en cas d'echec, `err` renseigne.
+			/**
+			 * @fn Write
+			 * @brief Ecrit `filePath` : en-tete, metadonnees et payload (`payloadData`, `payloadSize` octets, copies). false en cas d'echec, `err` renseigne.
+			 * @param filePath Chemin du fichier .nkasset a ecrire.
+			 * @param meta Metadonnees de l'asset.
+			 * @param payloadData Debut du payload ; peut etre nul si payloadSize vaut 0.
+			 * @param payloadSize Taille du payload en octets.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le fichier est ecrit, false sinon.
+			 */
 			[[nodiscard]] static nk_bool Write(const char *filePath, const NkAssetMetadata &meta,
 											   const nk_uint8 *payloadData = nullptr, nk_size payloadSize = 0u,
 											   NkString *err = nullptr) noexcept {
@@ -709,7 +849,14 @@ namespace nkentseu {
 			}
 
 			// ── Lecture des métadonnées uniquement (sans charger le payload) ──────────
-			/// Lit seulement l'en-tete et les metadonnees de `filePath` (le payload n'est pas charge) ; false et `err` si le fichier est invalide.
+			/**
+			 * @fn ReadMetadata
+			 * @brief Lit seulement l'en-tete et les metadonnees de `filePath` (le payload n'est pas charge) ; false et `err` si le fichier est invalide.
+			 * @param filePath Chemin du fichier .nkasset.
+			 * @param out Recoit les metadonnees lues.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si l'en-tete et les metadonnees sont lus, false sinon.
+			 */
 			[[nodiscard]] static nk_bool ReadMetadata(const char *filePath, NkAssetMetadata &out,
 													  NkString *err = nullptr) noexcept {
 				if (!filePath) {
@@ -775,7 +922,14 @@ namespace nkentseu {
 			}
 
 			// ── Lecture du payload uniquement ─────────────────────────────────────────
-			/// Lit seulement le payload de `filePath` dans `out`, CRC32 verifie ; false et `err` en cas d'echec.
+			/**
+			 * @fn ReadPayload
+			 * @brief Lit seulement le payload de `filePath` dans `out`, CRC32 verifie ; false et `err` en cas d'echec.
+			 * @param filePath Chemin du fichier .nkasset.
+			 * @param out Recoit le payload lu.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le payload est lu et son CRC32 juste, false sinon.
+			 */
 			[[nodiscard]] static nk_bool ReadPayload(const char *filePath, NkVector<nk_uint8> &out,
 													 NkString *err = nullptr) noexcept {
 				if (!filePath) {
@@ -835,7 +989,15 @@ namespace nkentseu {
 			}
 
 			// ── Lecture complète (metadata + payload) ─────────────────────────────────
-			/// Lit metadonnees et payload de `filePath` d'un coup ; false et `err` en cas d'echec.
+			/**
+			 * @fn ReadFull
+			 * @brief Lit metadonnees et payload de `filePath` d'un coup ; false et `err` en cas d'echec.
+			 * @param filePath Chemin du fichier .nkasset.
+			 * @param meta Recoit les metadonnees lues.
+			 * @param payload Recoit le payload lu.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si metadonnees et payload sont lus, false sinon.
+			 */
 			[[nodiscard]] static nk_bool ReadFull(const char *filePath, NkAssetMetadata &meta,
 												  NkVector<nk_uint8> &payload, NkString *err = nullptr) noexcept {
 				if (!ReadMetadata(filePath, meta, err))
@@ -847,7 +1009,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetRecord — Entrée légère dans le registre (pas de payload)
 	// =============================================================================
-	/// Entree legere du registre : identite, chemin logique, type, chemin disque du `.nkasset` et indicateur de chargement (sans payload).
+	/**
+	 * @struct NkAssetRecord
+	 * @brief Entree legere du registre : identite, chemin logique, type, chemin disque du `.nkasset` et indicateur de chargement (sans payload).
+	 */
 	struct NkAssetRecord {
 			NkAssetId id;
 			NkAssetPath assetPath;
@@ -860,10 +1025,17 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetRegistry — Registre global de tous les assets du projet
 	// =============================================================================
-	/// Registre global de tous les assets connus du projet (identifiants, chemins, types) ; non protege contre les acces concurrents.
+	/**
+	 * @class NkAssetRegistry
+	 * @brief Registre global de tous les assets connus du projet (identifiants, chemins, types) ; non protege contre les acces concurrents.
+	 */
 	class NkAssetRegistry {
 		public:
-			/// Rend l'instance unique du registre.
+			/**
+			 * @fn Global
+			 * @brief Rend l'instance unique du registre.
+			 * @return Le registre global, cree au premier appel.
+			 */
 			[[nodiscard]] static NkAssetRegistry &Global() noexcept {
 				static NkAssetRegistry s_instance;
 				return s_instance;
@@ -872,7 +1044,13 @@ namespace nkentseu {
 			// ── Enregistrement ────────────────────────────────────────────────────────
 
 			// Enregistre un asset depuis son chemin disque (lit seulement les métadonnées)
-			/// Enregistre l'asset du fichier `diskPath` (seules les metadonnees sont lues) ; met a jour l'entree si l'identifiant existe deja. false et `err` si illisible.
+			/**
+			 * @fn RegisterAsset
+			 * @brief Enregistre l'asset du fichier `diskPath` (seules les metadonnees sont lues) ; met a jour l'entree si l'identifiant existe deja. false et `err` si illisible.
+			 * @param diskPath Chemin du fichier .nkasset sur le disque.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si l'asset est enregistre, false sinon.
+			 */
 			[[nodiscard]] nk_bool RegisterAsset(NkStringView diskPath, NkString *err = nullptr) noexcept {
 				NkString pathStr(diskPath);
 				NkAssetMetadata meta;
@@ -902,7 +1080,11 @@ namespace nkentseu {
 			}
 
 			// Enregistre manuellement un record (sans fichier)
-			/// Ajoute `rec` a la main, sans fichier (remplace l'entree de meme identifiant).
+			/**
+			 * @fn Register
+			 * @brief Ajoute `rec` a la main, sans fichier (remplace l'entree de meme identifiant).
+			 * @param rec Entree a ajouter.
+			 */
 			void Register(const NkAssetRecord &rec) noexcept {
 				for (nk_size i = 0; i < mRecords.Size(); ++i) {
 					if (mRecords[i].id == rec.id) {
@@ -913,7 +1095,11 @@ namespace nkentseu {
 				mRecords.PushBack(rec);
 			}
 
-			/// Retire l'entree d'identifiant `id` (sans effet si absente).
+			/**
+			 * @fn Unregister
+			 * @brief Retire l'entree d'identifiant `id` (sans effet si absente).
+			 * @param id Identifiant de l'entree a retirer.
+			 */
 			void Unregister(const NkAssetId &id) noexcept {
 				for (nk_size i = 0; i < mRecords.Size(); ++i) {
 					if (mRecords[i].id == id) {
@@ -924,7 +1110,12 @@ namespace nkentseu {
 			}
 
 			// ── Lookup ────────────────────────────────────────────────────────────────
-			/// Entree d'identifiant `id`, ou nullptr ; le pointeur reste valable jusqu'a la prochaine modification du registre.
+			/**
+			 * @fn FindById
+			 * @brief Entree d'identifiant `id`, ou nullptr ; le pointeur reste valable jusqu'a la prochaine modification du registre.
+			 * @param id Identifiant cherche.
+			 * @return L'entree trouvee, ou nullptr.
+			 */
 			[[nodiscard]] const NkAssetRecord *FindById(const NkAssetId &id) const noexcept {
 				for (nk_size i = 0; i < mRecords.Size(); ++i)
 					if (mRecords[i].id == id)
@@ -932,7 +1123,12 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			/// Entree de chemin logique `path`, ou nullptr (meme validite que FindById).
+			/**
+			 * @fn FindByPath
+			 * @brief Entree de chemin logique `path`, ou nullptr (meme validite que FindById).
+			 * @param path Chemin logique cherche.
+			 * @return L'entree trouvee, ou nullptr.
+			 */
 			[[nodiscard]] const NkAssetRecord *FindByPath(NkStringView path) const noexcept {
 				for (nk_size i = 0; i < mRecords.Size(); ++i)
 					if (mRecords[i].assetPath.path.Compare(path) == 0)
@@ -940,7 +1136,12 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			/// Premiere entree de nom `name`, ou nullptr (meme validite que FindById).
+			/**
+			 * @fn FindByName
+			 * @brief Premiere entree de nom `name`, ou nullptr (meme validite que FindById).
+			 * @param name Nom cherche.
+			 * @return La premiere entree de ce nom, ou nullptr.
+			 */
 			[[nodiscard]] const NkAssetRecord *FindByName(NkStringView name) const noexcept {
 				for (nk_size i = 0; i < mRecords.Size(); ++i)
 					if (mRecords[i].assetPath.name.Compare(name) == 0)
@@ -949,7 +1150,12 @@ namespace nkentseu {
 			}
 
 			// Retourne tous les assets d'un type donné
-			/// Ajoute dans `out` les entrees de categorie `type`.
+			/**
+			 * @fn GetByType
+			 * @brief Ajoute dans `out` les entrees de categorie `type`.
+			 * @param type Categorie cherchee.
+			 * @param out Recoit les entrees de cette categorie.
+			 */
 			void GetByType(NkAssetType type, NkVector<const NkAssetRecord *> &out) const noexcept {
 				for (nk_size i = 0; i < mRecords.Size(); ++i)
 					if (mRecords[i].type == type)
@@ -957,30 +1163,52 @@ namespace nkentseu {
 			}
 
 			// Retourne tous les assets ayant un tag
-			/// Reserve a la recherche par etiquette : n'ajoute encore rien dans `out` (les etiquettes sont dans les fichiers, pas dans le registre).
+			/**
+			 * @fn GetByTag
+			 * @brief Reserve a la recherche par etiquette : n'ajoute encore rien dans `out` (les etiquettes sont dans les fichiers, pas dans le registre).
+			 * @param tag Etiquette cherchee (pas encore utilisee).
+			 * @param out Laisse inchange pour l'instant.
+			 */
 			void GetByTag(NkStringView tag, NkVector<NkAssetId> &out) const noexcept {
 				(void)tag; // Les tags sont dans les métadonnées complètes, pas dans le record
 				// Pour les tags, il faut charger les métadonnées depuis le disque.
 				// On expose ici juste la signature — implémentation projet-dépendante.
 			}
 
-			/// Nombre d'entrees.
+			/**
+			 * @fn Count
+			 * @brief Nombre d'entrees.
+			 * @return Le nombre d'entrees.
+			 */
 			[[nodiscard]] nk_size Count() const noexcept {
 				return mRecords.Size();
 			}
 
-			/// Toutes les entrees, dans l'ordre d'enregistrement (reference valable jusqu'a la prochaine modification).
+			/**
+			 * @fn Records
+			 * @brief Toutes les entrees, dans l'ordre d'enregistrement (reference valable jusqu'a la prochaine modification).
+			 * @return Les entrees du registre.
+			 */
 			[[nodiscard]] const NkVector<NkAssetRecord> &Records() const noexcept {
 				return mRecords;
 			}
 
-			/// Vide le registre.
+			/**
+			 * @fn Clear
+			 * @brief Vide le registre.
+			 */
 			void Clear() noexcept {
 				mRecords.Clear();
 			}
 
 			// ── Sauvegarde/chargement du registre lui-même ────────────────────────────
-			/// Ecrit le registre dans le fichier `path` ; false et `err` en cas d'echec.
+			/**
+			 * @fn SaveRegistry
+			 * @brief Ecrit le registre dans le fichier `path` ; false et `err` en cas d'echec.
+			 * @param path Chemin du fichier a ecrire.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le registre est ecrit, false sinon.
+			 */
 			[[nodiscard]] nk_bool SaveRegistry(const char *path, NkString *err = nullptr) const noexcept {
 				NkArchive archive;
 				archive.SetUInt32("count", static_cast<nk_uint32>(mRecords.Size()));
@@ -1018,7 +1246,13 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// Relit le registre depuis `path` ; false et `err` en cas d'echec.
+			/**
+			 * @fn LoadRegistry
+			 * @brief Relit le registre depuis `path` ; false et `err` en cas d'echec.
+			 * @param path Chemin du fichier a lire.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le registre est relu, false sinon.
+			 */
 			[[nodiscard]] nk_bool LoadRegistry(const char *path, NkString *err = nullptr) noexcept {
 				NkFile file;
 				if (!file.Open(path, NkFileMode::NK_READ_BINARY)) {

@@ -20,6 +20,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkYAMLWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Sérialiseur YAML depuis NkArchive.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -114,6 +120,7 @@ namespace nkentseu {
 			// MÉTHODES STATIQUES : SÉRIALISATION YAML
 			// -----------------------------------------------------------------
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en texte YAML dans un buffer fourni
 			 * @param archive Archive source à sérialiser
 			 * @param outYaml Référence vers NkString pour recevoir la sortie YAML
@@ -142,6 +149,7 @@ namespace nkentseu {
 			static nk_bool WriteArchive(const NkArchive &archive, NkString &outYaml);
 
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en texte YAML et retourne le résultat
 			 * @param archive Archive source à sérialiser
 			 * @return NkString contenant le texte YAML généré

@@ -21,6 +21,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkXMLWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Sérialiseur XML depuis NkArchive.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -127,6 +133,7 @@ namespace nkentseu {
 			// MÉTHODES STATIQUES : SÉRIALISATION XML
 			// -----------------------------------------------------------------
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en texte XML dans un buffer fourni
 			 * @param archive Archive source à sérialiser
 			 * @param outXml Référence vers NkString pour recevoir la sortie XML
@@ -159,6 +166,7 @@ namespace nkentseu {
 										nk_int32 indentSpaces = 2);
 
 			/**
+			 * @fn WriteArchive
 			 * @brief Sérialise un NkArchive en texte XML et retourne le résultat
 			 * @param archive Archive source à sérialiser
 			 * @param pretty true pour indentation lisible, false pour format compact

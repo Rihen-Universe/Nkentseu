@@ -21,6 +21,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkArchive.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Archive centrale clé/valeur, intermédiaire commun à tous les formats.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -173,6 +179,7 @@ namespace nkentseu {
 			NkArchiveValueType type = NkArchiveValueType::NK_VALUE_NULL;
 
 			/**
+			 * @union Raw
 			 * @brief Union de stockage binaire natif pour performance
 			 * @ingroup ArchiveValueInternals
 			 *
@@ -222,6 +229,7 @@ namespace nkentseu {
 			 */
 
 			/**
+			 * @fn Null
 			 * @brief Crée une valeur null (absence de donnée)
 			 * @return NkArchiveValue initialisé à NK_VALUE_NULL
 			 * @note Méthode noexcept : garantie de non-levée d'exception
@@ -229,6 +237,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue Null() noexcept;
 
 			/**
+			 * @fn FromBool
 			 * @brief Crée une valeur booléenne
 			 * @param v Valeur booléenne à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_BOOL et text "true"/"false"
@@ -236,6 +245,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromBool(nk_bool v) noexcept;
 
 			/**
+			 * @fn FromInt32
 			 * @brief Crée une valeur entier signé 32 bits (convertie en 64 bits interne)
 			 * @param v Valeur int32 à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_INT64
@@ -244,6 +254,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromInt32(nk_int32 v) noexcept;
 
 			/**
+			 * @fn FromInt64
 			 * @brief Crée une valeur entier signé 64 bits
 			 * @param v Valeur int64 à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_INT64 et formatage décimal
@@ -251,6 +262,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromInt64(nk_int64 v) noexcept;
 
 			/**
+			 * @fn FromUInt32
 			 * @brief Crée une valeur entier non-signé 32 bits (convertie en 64 bits interne)
 			 * @param v Valeur uint32 à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_UINT64
@@ -258,6 +270,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromUInt32(nk_uint32 v) noexcept;
 
 			/**
+			 * @fn FromUInt64
 			 * @brief Crée une valeur entier non-signé 64 bits
 			 * @param v Valeur uint64 à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_UINT64 et formatage décimal
@@ -265,6 +278,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromUInt64(nk_uint64 v) noexcept;
 
 			/**
+			 * @fn FromFloat32
 			 * @brief Crée une valeur flottant 32 bits (convertie en 64 bits interne)
 			 * @param v Valeur float32 à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_FLOAT64
@@ -273,6 +287,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromFloat32(nk_float32 v) noexcept;
 
 			/**
+			 * @fn FromFloat64
 			 * @brief Crée une valeur flottant 64 bits avec précision maximale
 			 * @param v Valeur float64 à encapsuler
 			 * @return NkArchiveValue avec type NK_VALUE_FLOAT64 et formatage "%.17g"
@@ -281,6 +296,7 @@ namespace nkentseu {
 			[[nodiscard]] static NkArchiveValue FromFloat64(nk_float64 v) noexcept;
 
 			/**
+			 * @fn FromString
 			 * @brief Crée une valeur chaîne de caractères
 			 * @param v Vue de chaîne à copier (NkStringView pour efficacité)
 			 * @return NkArchiveValue avec type NK_VALUE_STRING et texte copié
@@ -298,44 +314,65 @@ namespace nkentseu {
 			 * Utilisables dans des conditions de filtrage sans overhead.
 			 */
 
-			/// @brief Vérifie si la valeur est null
-			/// @return true si type == NK_VALUE_NULL
+			/**
+			 * @fn IsNull
+			 * @brief Vérifie si la valeur est null
+			 * @return true si type == NK_VALUE_NULL
+			 */
 			[[nodiscard]] bool IsNull() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_NULL;
 			}
 
-			/// @brief Vérifie si la valeur est booléenne
-			/// @return true si type == NK_VALUE_BOOL
+			/**
+			 * @fn IsBool
+			 * @brief Vérifie si la valeur est booléenne
+			 * @return true si type == NK_VALUE_BOOL
+			 */
 			[[nodiscard]] bool IsBool() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_BOOL;
 			}
 
-			/// @brief Vérifie si la valeur est entier signé
-			/// @return true si type == NK_VALUE_INT64
+			/**
+			 * @fn IsInt
+			 * @brief Vérifie si la valeur est entier signé
+			 * @return true si type == NK_VALUE_INT64
+			 */
 			[[nodiscard]] bool IsInt() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_INT64;
 			}
 
-			/// @brief Vérifie si la valeur est entier non-signé
-			/// @return true si type == NK_VALUE_UINT64
+			/**
+			 * @fn IsUInt
+			 * @brief Vérifie si la valeur est entier non-signé
+			 * @return true si type == NK_VALUE_UINT64
+			 */
 			[[nodiscard]] bool IsUInt() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_UINT64;
 			}
 
-			/// @brief Vérifie si la valeur est flottant
-			/// @return true si type == NK_VALUE_FLOAT64
+			/**
+			 * @fn IsFloat
+			 * @brief Vérifie si la valeur est flottant
+			 * @return true si type == NK_VALUE_FLOAT64
+			 */
 			[[nodiscard]] bool IsFloat() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_FLOAT64;
 			}
 
-			/// @brief Vérifie si la valeur est chaîne de caractères
-			/// @return true si type == NK_VALUE_STRING
+			/**
+			 * @fn IsString
+			 * @brief Vérifie si la valeur est chaîne de caractères
+			 * @return true si type == NK_VALUE_STRING
+			 */
 			[[nodiscard]] bool IsString() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_STRING;
 			}
 
-			/// @brief Vérifie si la valeur est numérique (int/uint/float)
-			/// @return true pour tout type permettant des opérations arithmétiques
+			/**
+			 * @fn IsNumeric
+			 * @brief Vérifie si la valeur est numérique (int/uint/float)
+			 * @return true pour tout type permettant des opérations arithmétiques
+			 */
 			[[nodiscard]] bool IsNumeric() const noexcept {
 				return type == NkArchiveValueType::NK_VALUE_INT64 || type == NkArchiveValueType::NK_VALUE_UINT64 ||
 					   type == NkArchiveValueType::NK_VALUE_FLOAT64;
@@ -345,6 +382,7 @@ namespace nkentseu {
 			// OPÉRATEURS DE COMPARAISON
 			// -----------------------------------------------------------------
 			/**
+			 * @fn operator==
 			 * @brief Égalité sémantique : compare type et représentation textuelle
 			 * @param o Autre valeur à comparer
 			 * @return true si même type et même texte canonique
@@ -355,6 +393,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn operator!=
 			 * @brief Inégalité : négation de operator==
 			 * @param o Autre valeur à comparer
 			 * @return true si les valeurs diffèrent en type ou texte
@@ -487,7 +526,11 @@ namespace nkentseu {
 			 */
 			nk_int32 sourceLine = -1;
 
-			/// @brief Vrai si ce bloc ne porte rien : il aurait pu ne pas exister
+			/**
+			 * @fn Empty
+			 * @brief Vrai si ce bloc ne porte rien : il aurait pu ne pas exister
+			 * @return true si le bloc ne porte rien, false sinon.
+			 */
 			[[nodiscard]] bool Empty() const noexcept {
 				return leading.Empty() && trailing.Empty() && literal.Empty() && sourceOrder < 0
 					   && sourceLine < 0;
@@ -597,6 +640,7 @@ namespace nkentseu {
 			NkArchiveNode(NkArchiveNode &&o) noexcept;
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie
 			 * @param o Nœud source à copier
 			 * @return Référence vers ce nœud après copie profonde
@@ -605,6 +649,7 @@ namespace nkentseu {
 			NkArchiveNode &operator=(const NkArchiveNode &o) noexcept;
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par move
 			 * @param o Nœud source dont les ressources sont transférées
 			 * @return Référence vers ce nœud après transfert
@@ -622,6 +667,7 @@ namespace nkentseu {
 			// MÉTHODES DE MUTATION DE TYPE
 			// -----------------------------------------------------------------
 			/**
+			 * @fn SetObject
 			 * @brief Configure ce nœud comme objet imbriqué
 			 * @param arc Archive à copier dans le nouveau sous-objet
 			 * @post kind = NK_NODE_OBJECT, object = new NkArchive(arc), array vidé
@@ -630,6 +676,7 @@ namespace nkentseu {
 			void SetObject(const NkArchive &arc) noexcept;
 
 			/**
+			 * @fn MakeArray
 			 * @brief Reconfigure ce nœud comme tableau vide
 			 * @post kind = NK_NODE_ARRAY, object détruite si présente, array vidé
 			 * @note Méthode noexcept : garantie de non-levée d'exception
@@ -641,6 +688,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeScalar
 			 * @brief Reconfigure ce nœud comme scalaire null
 			 * @post kind = NK_NODE_SCALAR, object détruite si présente, array vidé, value = Null()
 			 * @note Méthode noexcept : garantie de non-levée d'exception
@@ -655,20 +703,29 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// PRÉDICATS DE TYPE
 			// -----------------------------------------------------------------
-			/// @brief Vérifie si ce nœud contient un scalaire
-			/// @return true si kind == NK_NODE_SCALAR
+			/**
+			 * @fn IsScalar
+			 * @brief Vérifie si ce nœud contient un scalaire
+			 * @return true si kind == NK_NODE_SCALAR
+			 */
 			[[nodiscard]] bool IsScalar() const noexcept {
 				return kind == NkNodeKind::NK_NODE_SCALAR;
 			}
 
-			/// @brief Vérifie si ce nœud contient un objet valide
-			/// @return true si kind == NK_NODE_OBJECT ET object != nullptr
+			/**
+			 * @fn IsObject
+			 * @brief Vérifie si ce nœud contient un objet valide
+			 * @return true si kind == NK_NODE_OBJECT ET object != nullptr
+			 */
 			[[nodiscard]] bool IsObject() const noexcept {
 				return kind == NkNodeKind::NK_NODE_OBJECT && object;
 			}
 
-			/// @brief Vérifie si ce nœud contient un tableau
-			/// @return true si kind == NK_NODE_ARRAY
+			/**
+			 * @fn IsArray
+			 * @brief Vérifie si ce nœud contient un tableau
+			 * @return true si kind == NK_NODE_ARRAY
+			 */
 			[[nodiscard]] bool IsArray() const noexcept {
 				return kind == NkNodeKind::NK_NODE_ARRAY;
 			}
@@ -686,55 +743,105 @@ namespace nkentseu {
 			 * rien et produisent les memes octets.
 			 */
 
-			/// @brief Vrai si ce noeud porte un bloc de trivia
+			/**
+			 * @fn HasTrivia
+			 * @brief Vrai si ce noeud porte un bloc de trivia
+			 * @return true si le noeud porte un bloc de trivia, false sinon.
+			 */
 			[[nodiscard]] bool HasTrivia() const noexcept {
 				return mTrivia != nullptr;
 			}
 
-			/// @brief Acces lecture au bloc de trivia (nullptr si absent)
+			/**
+			 * @fn Trivia
+			 * @brief Acces lecture au bloc de trivia (nullptr si absent)
+			 * @return Le bloc de trivia en lecture, ou nullptr s'il est absent.
+			 */
 			[[nodiscard]] const NkArchiveTrivia *Trivia() const noexcept {
 				return mTrivia;
 			}
 
-			/// @brief Acces ecriture au bloc de trivia (nullptr si absent)
+			/**
+			 * @fn Trivia
+			 * @brief Acces ecriture au bloc de trivia (nullptr si absent)
+			 * @return Le bloc de trivia en ecriture, ou nullptr s'il est absent.
+			 */
 			[[nodiscard]] NkArchiveTrivia *Trivia() noexcept {
 				return mTrivia;
 			}
 
-			/// @brief Renvoie le bloc de trivia, en l'allouant s'il n'existait pas
+			/**
+			 * @fn EnsureTrivia
+			 * @brief Renvoie le bloc de trivia, en l'allouant s'il n'existait pas
+			 * @return Le bloc de trivia, alloue au besoin.
+			 */
 			NkArchiveTrivia &EnsureTrivia() noexcept;
 
-			/// @brief Detruit le bloc de trivia s'il existe
-			/// @post HasTrivia() == false ; le noeud redevient un noeud nu
+			/**
+			 * @fn ClearTrivia
+			 * @brief Detruit le bloc de trivia s'il existe
+			 * @post HasTrivia() == false ; le noeud redevient un noeud nu
+			 */
 			void ClearTrivia() noexcept;
 
-			/// @brief Definit ce qui PRECEDE l'entree dans le fichier, tel quel
+			/**
+			 * @fn SetLeadingTrivia
+			 * @brief Definit ce qui PRECEDE l'entree dans le fichier, tel quel
+			 * @param t Texte qui precede l'entree, garde tel quel.
+			 */
 			void SetLeadingTrivia(NkStringView t) noexcept;
 
-			/// @brief Definit ce qui SUIT l'entree sur la MEME ligne, tel quel
+			/**
+			 * @fn SetTrailingTrivia
+			 * @brief Definit ce qui SUIT l'entree sur la MEME ligne, tel quel
+			 * @param t Texte qui suit l'entree sur la meme ligne, garde tel quel.
+			 */
 			void SetTrailingTrivia(NkStringView t) noexcept;
 
-			/// @brief Ce qui precede l'entree ; vue vide si aucun bloc
+			/**
+			 * @fn LeadingTrivia
+			 * @brief Ce qui precede l'entree ; vue vide si aucun bloc
+			 * @return Le texte qui precede l'entree, ou une vue vide.
+			 */
 			[[nodiscard]] NkStringView LeadingTrivia() const noexcept;
 
-			/// @brief Ce qui suit l'entree sur la meme ligne ; vue vide si aucun bloc
+			/**
+			 * @fn TrailingTrivia
+			 * @brief Ce qui suit l'entree sur la meme ligne ; vue vide si aucun bloc
+			 * @return Le texte qui suit l'entree, ou une vue vide.
+			 */
 			[[nodiscard]] NkStringView TrailingTrivia() const noexcept;
 
-			/// @brief Definit le rang de l'entree dans le fichier d'origine
-			/// @param rank Rang >= 0 ; une valeur negative efface le rang
+			/**
+			 * @fn SetSourceOrder
+			 * @brief Definit le rang de l'entree dans le fichier d'origine
+			 * @param rank Rang >= 0 ; une valeur negative efface le rang
+			 */
 			void SetSourceOrder(nk_int32 rank) noexcept;
 
-			/// @brief Rang dans le fichier d'origine, -1 si inconnu
+			/**
+			 * @fn SourceOrder
+			 * @brief Rang dans le fichier d'origine, -1 si inconnu
+			 * @return Le rang dans le fichier d'origine, ou -1.
+			 */
 			[[nodiscard]] nk_int32 SourceOrder() const noexcept;
 
-			/// @brief Definit la LIGNE de l'entree dans le fichier d'origine
-			/// @param line Ligne >= 1 ; une valeur negative efface la ligne
+			/**
+			 * @fn SetSourceLine
+			 * @brief Definit la LIGNE de l'entree dans le fichier d'origine
+			 * @param line Ligne >= 1 ; une valeur negative efface la ligne
+			 */
 			void SetSourceLine(nk_int32 line) noexcept;
 
-			/// @brief Ligne dans le fichier d'origine, -1 si inconnue
+			/**
+			 * @fn SourceLine
+			 * @brief Ligne dans le fichier d'origine, -1 si inconnue
+			 * @return La ligne dans le fichier d'origine, ou -1.
+			 */
 			[[nodiscard]] nk_int32 SourceLine() const noexcept;
 
 			/**
+			 * @fn SetLiteral
 			 * @brief Enregistre la forme litterale de la valeur, telle qu'ecrite
 			 * @param literal Le lexeme du fichier ("0.50", "#F79A28", "'oui'"...)
 			 * @note Le texte canonique COURANT de la valeur est memorise avec lui.
@@ -746,10 +853,15 @@ namespace nkentseu {
 			 */
 			void SetLiteral(NkStringView literal) noexcept;
 
-			/// @brief Vrai si un litteral est present ET correspond ENCORE a la valeur
+			/**
+			 * @fn HasUsableLiteral
+			 * @brief Vrai si un litteral est present ET correspond ENCORE a la valeur
+			 * @return true si le litteral est present et correspond encore a la valeur, false sinon.
+			 */
 			[[nodiscard]] bool HasUsableLiteral() const noexcept;
 
 			/**
+			 * @fn CanonicalLexeme
 			 * @brief Forme canonique de la valeur, telle que l'archive la formaterait
 			 * @return "null" pour NK_VALUE_NULL, sinon NkArchiveValue::text
 			 * @note Ne rend du vide que pour une chaine reellement vide.
@@ -757,6 +869,7 @@ namespace nkentseu {
 			[[nodiscard]] NkStringView CanonicalLexeme() const noexcept;
 
 			/**
+			 * @fn Lexeme
 			 * @brief CE QU'IL FAUT IMPRIMER pour ce noeud scalaire
 			 * @return le litteral d'origine s'il est encore valable, sinon la forme
 			 *         canonique -- JAMAIS du vide par defaut d'information
@@ -902,14 +1015,20 @@ namespace nkentseu {
 			NkArchive(NkArchive &&o) noexcept;
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par copie
 			 * @note Auto-affectation protégée, trivia existante libérée avant copie
+			 * @param o Archive copiee.
+			 * @return Cette archive.
 			 */
 			NkArchive &operator=(const NkArchive &o) noexcept;
 
 			/**
+			 * @fn operator=
 			 * @brief Opérateur d'affectation par move
 			 * @note Auto-affectation protégée, trivia existante libérée avant transfert
+			 * @param o Archive dont le contenu est transfere.
+			 * @return Cette archive.
 			 */
 			NkArchive &operator=(NkArchive &&o) noexcept;
 
@@ -935,64 +1054,94 @@ namespace nkentseu {
 			 * Pattern : SetValue() est la méthode centrale, les autres sont des wrappers.
 			 */
 
-			/// @brief Définit une valeur null pour la clé spécifiée
-			/// @param key Clé d'identification (doit être non-vide)
-			/// @return true si l'opération a réussi, false si clé invalide
+			/**
+			 * @fn SetNull
+			 * @brief Définit une valeur null pour la clé spécifiée
+			 * @param key Clé d'identification (doit être non-vide)
+			 * @return true si l'opération a réussi, false si clé invalide
+			 */
 			nk_bool SetNull(NkStringView key) noexcept;
 
-			/// @brief Définit une valeur booléenne pour la clé spécifiée
-			/// @param key Clé d'identification
-			/// @param v Valeur booléenne à stocker
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetBool
+			 * @brief Définit une valeur booléenne pour la clé spécifiée
+			 * @param key Clé d'identification
+			 * @param v Valeur booléenne à stocker
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetBool(NkStringView key, nk_bool v) noexcept;
 
-			/// @brief Définit une valeur entier signé 32 bits
-			/// @param key Clé d'identification
-			/// @param v Valeur int32 à stocker (convertie en int64 interne)
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetInt32
+			 * @brief Définit une valeur entier signé 32 bits
+			 * @param key Clé d'identification
+			 * @param v Valeur int32 à stocker (convertie en int64 interne)
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetInt32(NkStringView key, nk_int32 v) noexcept;
 
-			/// @brief Définit une valeur entier signé 64 bits
-			/// @param key Clé d'identification
-			/// @param v Valeur int64 à stocker
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetInt64
+			 * @brief Définit une valeur entier signé 64 bits
+			 * @param key Clé d'identification
+			 * @param v Valeur int64 à stocker
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetInt64(NkStringView key, nk_int64 v) noexcept;
 
-			/// @brief Définit une valeur entier non-signé 32 bits
-			/// @param key Clé d'identification
-			/// @param v Valeur uint32 à stocker (convertie en uint64 interne)
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetUInt32
+			 * @brief Définit une valeur entier non-signé 32 bits
+			 * @param key Clé d'identification
+			 * @param v Valeur uint32 à stocker (convertie en uint64 interne)
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetUInt32(NkStringView key, nk_uint32 v) noexcept;
 
-			/// @brief Définit une valeur entier non-signé 64 bits
-			/// @param key Clé d'identification
-			/// @param v Valeur uint64 à stocker
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetUInt64
+			 * @brief Définit une valeur entier non-signé 64 bits
+			 * @param key Clé d'identification
+			 * @param v Valeur uint64 à stocker
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetUInt64(NkStringView key, nk_uint64 v) noexcept;
 
-			/// @brief Définit une valeur flottant 32 bits
-			/// @param key Clé d'identification
-			/// @param v Valeur float32 à stocker (convertie en float64 interne)
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetFloat32
+			 * @brief Définit une valeur flottant 32 bits
+			 * @param key Clé d'identification
+			 * @param v Valeur float32 à stocker (convertie en float64 interne)
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetFloat32(NkStringView key, nk_float32 v) noexcept;
 
-			/// @brief Définit une valeur flottant 64 bits
-			/// @param key Clé d'identification
-			/// @param v Valeur float64 à stocker
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetFloat64
+			 * @brief Définit une valeur flottant 64 bits
+			 * @param key Clé d'identification
+			 * @param v Valeur float64 à stocker
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetFloat64(NkStringView key, nk_float64 v) noexcept;
 
-			/// @brief Définit une valeur chaîne de caractères
-			/// @param key Clé d'identification
-			/// @param v Vue de chaîne à copier (NkStringView pour efficacité)
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetString
+			 * @brief Définit une valeur chaîne de caractères
+			 * @param key Clé d'identification
+			 * @param v Vue de chaîne à copier (NkStringView pour efficacité)
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetString(NkStringView key, NkStringView v) noexcept;
 
-			/// @brief Définit une valeur scalaire générique
-			/// @param key Clé d'identification
-			/// @param v Valeur NkArchiveValue pré-construite
-			/// @return true si succès, false si clé invalide
-			/// @note Méthode centrale : tous les autres Set* l'utilisent
+			/**
+			 * @fn SetValue
+			 * @brief Définit une valeur scalaire générique
+			 * @param key Clé d'identification
+			 * @param v Valeur NkArchiveValue pré-construite
+			 * @return true si succès, false si clé invalide
+			 * @note Méthode centrale : tous les autres Set* l'utilisent
+			 */
 			nk_bool SetValue(NkStringView key, const NkArchiveValue &v) noexcept;
 
 			// -----------------------------------------------------------------
@@ -1014,65 +1163,92 @@ namespace nkentseu {
 			 *  - Tout type numérique → string (via représentation textuelle canonique)
 			 */
 
-			/// @brief Récupère une valeur scalaire générique
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur trouvée
-			/// @return true si la clé existe et contient un scalaire, false sinon
+			/**
+			 * @fn GetValue
+			 * @brief Récupère une valeur scalaire générique
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur trouvée
+			 * @return true si la clé existe et contient un scalaire, false sinon
+			 */
 			[[nodiscard]] nk_bool GetValue(NkStringView key, NkArchiveValue &out) const noexcept;
 
-			/// @brief Récupère une valeur booléenne avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur booléenne
-			/// @return true si conversion réussie, false si clé absente ou type incompatible
-			/// @note Tente le parsing depuis string si la valeur stockée n'est pas bool
+			/**
+			 * @fn GetBool
+			 * @brief Récupère une valeur booléenne avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur booléenne
+			 * @return true si conversion réussie, false si clé absente ou type incompatible
+			 * @note Tente le parsing depuis string si la valeur stockée n'est pas bool
+			 */
 			[[nodiscard]] nk_bool GetBool(NkStringView key, nk_bool &out) const noexcept;
 
-			/// @brief Récupère un entier signé 32 bits avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur int32
-			/// @return true si conversion réussie, false sinon
-			/// @note Délègue à GetInt64() puis cast vers int32 avec vérification de bounds
+			/**
+			 * @fn GetInt32
+			 * @brief Récupère un entier signé 32 bits avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur int32
+			 * @return true si conversion réussie, false sinon
+			 * @note Délègue à GetInt64() puis cast vers int32 avec vérification de bounds
+			 */
 			[[nodiscard]] nk_bool GetInt32(NkStringView key, nk_int32 &out) const noexcept;
 
-			/// @brief Récupère un entier signé 64 bits avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur int64
-			/// @return true si conversion réussie, false sinon
-			/// @note Supporte coercition depuis uint64, float64, ou parsing depuis string
+			/**
+			 * @fn GetInt64
+			 * @brief Récupère un entier signé 64 bits avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur int64
+			 * @return true si conversion réussie, false sinon
+			 * @note Supporte coercition depuis uint64, float64, ou parsing depuis string
+			 */
 			[[nodiscard]] nk_bool GetInt64(NkStringView key, nk_int64 &out) const noexcept;
 
-			/// @brief Récupère un entier non-signé 32 bits avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur uint32
-			/// @return true si conversion réussie, false sinon
+			/**
+			 * @fn GetUInt32
+			 * @brief Récupère un entier non-signé 32 bits avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur uint32
+			 * @return true si conversion réussie, false sinon
+			 */
 			[[nodiscard]] nk_bool GetUInt32(NkStringView key, nk_uint32 &out) const noexcept;
 
-			/// @brief Récupère un entier non-signé 64 bits avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur uint64
-			/// @return true si conversion réussie, false sinon
-			/// @note Supporte coercition depuis int64, float64, ou parsing depuis string
+			/**
+			 * @fn GetUInt64
+			 * @brief Récupère un entier non-signé 64 bits avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur uint64
+			 * @return true si conversion réussie, false sinon
+			 * @note Supporte coercition depuis int64, float64, ou parsing depuis string
+			 */
 			[[nodiscard]] nk_bool GetUInt64(NkStringView key, nk_uint64 &out) const noexcept;
 
-			/// @brief Récupère un flottant 32 bits avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur float32
-			/// @return true si conversion réussie, false sinon
-			/// @note Délègue à GetFloat64() puis cast vers float32
+			/**
+			 * @fn GetFloat32
+			 * @brief Récupère un flottant 32 bits avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur float32
+			 * @return true si conversion réussie, false sinon
+			 * @note Délègue à GetFloat64() puis cast vers float32
+			 */
 			[[nodiscard]] nk_bool GetFloat32(NkStringView key, nk_float32 &out) const noexcept;
 
-			/// @brief Récupère un flottant 64 bits avec coercition
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la valeur float64
-			/// @return true si conversion réussie, false sinon
-			/// @note Supporte coercition depuis int64, uint64, ou parsing depuis string
+			/**
+			 * @fn GetFloat64
+			 * @brief Récupère un flottant 64 bits avec coercition
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la valeur float64
+			 * @return true si conversion réussie, false sinon
+			 * @note Supporte coercition depuis int64, uint64, ou parsing depuis string
+			 */
 			[[nodiscard]] nk_bool GetFloat64(NkStringView key, nk_float64 &out) const noexcept;
 
-			/// @brief Récupère une chaîne de caractères
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour la chaîne copiée
-			/// @return true si la clé existe et contient un scalaire, false sinon
-			/// @note Retourne toujours la représentation textuelle canonique
+			/**
+			 * @fn GetString
+			 * @brief Récupère une chaîne de caractères
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour la chaîne copiée
+			 * @return true si la clé existe et contient un scalaire, false sinon
+			 * @note Retourne toujours la représentation textuelle canonique
+			 */
 			[[nodiscard]] nk_bool GetString(NkStringView key, NkString &out) const noexcept;
 
 			// -----------------------------------------------------------------
@@ -1089,10 +1265,13 @@ namespace nkentseu {
 			 * @note GetObject() effectue une copie vers l'archive de sortie.
 			 */
 
-			/// @brief Définit un objet imbriqué pour la clé spécifiée
-			/// @param key Clé d'identification
-			/// @param arc Archive à copier comme sous-objet
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetObject
+			 * @brief Définit un objet imbriqué pour la clé spécifiée
+			 * @param key Clé d'identification
+			 * @param arc Archive à copier comme sous-objet
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetObject(NkStringView key, const NkArchive &arc) noexcept;
 
 /// @brief Récupère un objet imbriqué pour la clé spécifiée
@@ -1105,7 +1284,13 @@ namespace nkentseu {
 #ifdef GetObject
 #undef GetObject
 #endif
-			/// Copie dans `out` l'archive imbriquee de la cle `key` (voir ci-dessus) ; le nom GetObject est protege contre la macro de Windows.
+			/**
+			 * @fn GetObject
+			 * @brief Copie dans `out` l'archive imbriquee de la cle `key` (voir ci-dessus) ; le nom GetObject est protege contre la macro de Windows.
+			 * @param key Cle de l'archive imbriquee.
+			 * @param out Recoit une copie de l'archive imbriquee.
+			 * @return true si la cle existe et porte une archive imbriquee, false sinon.
+			 */
 			[[nodiscard]] nk_bool GetObject(NkStringView key, NkArchive &out) const noexcept;
 
 			// -----------------------------------------------------------------
@@ -1123,47 +1308,65 @@ namespace nkentseu {
 			 * @note GetArray() filtre automatiquement les éléments non-scalaires.
 			 */
 
-			/// @brief Définit un tableau de valeurs scalaires
-			/// @param key Clé d'identification
-			/// @param arr Vector de valeurs à copier dans le nouveau tableau
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetArray
+			 * @brief Définit un tableau de valeurs scalaires
+			 * @param key Clé d'identification
+			 * @param arr Vector de valeurs à copier dans le nouveau tableau
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetArray(NkStringView key, const NkVector<NkArchiveValue> &arr) noexcept;
 
-			/// @brief Récupère un tableau de valeurs scalaires
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour le vector copié
-			/// @return true si la clé existe et contient un tableau, false sinon
-			/// @note Seuls les éléments scalaires sont copiés dans `out`
+			/**
+			 * @fn GetArray
+			 * @brief Récupère un tableau de valeurs scalaires
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour le vector copié
+			 * @return true si la clé existe et contient un tableau, false sinon
+			 * @note Seuls les éléments scalaires sont copiés dans `out`
+			 */
 			[[nodiscard]] nk_bool GetArray(NkStringView key, NkVector<NkArchiveValue> &out) const noexcept;
 
-			/// @brief Définit un tableau d'OBJETS (un sous-objet par élément)
-			/// @param key Clé d'identification
-			/// @param arr Vector d'archives à copier ; chaque NkArchive devient un
-			///            élément objet du tableau ("[ {..}, {..} ]").
-			/// @return true si succès, false si clé invalide
-			/// @note Symétrique de GetObjectArray. Indispensable pour sérialiser un
-			///       conteneur d'objets réfléchis (NkVector<SousObjet>) ou la liste
-			///       des entités d'une scène. Copie profonde de chaque archive.
+			/**
+			 * @fn SetObjectArray
+			 * @brief Définit un tableau d'OBJETS (un sous-objet par élément)
+			 * @param key Clé d'identification
+			 * @param arr Vector d'archives à copier ; chaque NkArchive devient un
+			 *            élément objet du tableau ("[ {..}, {..} ]").
+			 * @return true si succès, false si clé invalide
+			 * @note Symétrique de GetObjectArray. Indispensable pour sérialiser un
+			 *       conteneur d'objets réfléchis (NkVector<SousObjet>) ou la liste
+			 *       des entités d'une scène. Copie profonde de chaque archive.
+			 */
 			nk_bool SetObjectArray(NkStringView key, const NkVector<NkArchive> &arr) noexcept;
 
-			/// @brief Récupère un tableau d'OBJETS (chaque élément objet -> NkArchive)
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie : un NkArchive (copie profonde) par objet
-			/// @return true si la clé existe et contient un tableau, false sinon
-			/// @note Complément de GetArray (scalaires) : ici on extrait les éléments
-			///       objets. Indispensable pour "[ {..}, {..} ]" (niveaux, prefabs…).
+			/**
+			 * @fn GetObjectArray
+			 * @brief Récupère un tableau d'OBJETS (chaque élément objet -> NkArchive)
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie : un NkArchive (copie profonde) par objet
+			 * @return true si la clé existe et contient un tableau, false sinon
+			 * @note Complément de GetArray (scalaires) : ici on extrait les éléments
+			 *       objets. Indispensable pour "[ {..}, {..} ]" (niveaux, prefabs…).
+			 */
 			[[nodiscard]] nk_bool GetObjectArray(NkStringView key, NkVector<NkArchive> &out) const noexcept;
 
-			/// @brief Définit un tableau de nœuds polymorphes
-			/// @param key Clé d'identification
-			/// @param arr Vector de nœuds à copier (scalaires/objets/arrays)
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetNodeArray
+			 * @brief Définit un tableau de nœuds polymorphes
+			 * @param key Clé d'identification
+			 * @param arr Vector de nœuds à copier (scalaires/objets/arrays)
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetNodeArray(NkStringView key, const NkVector<NkArchiveNode> &arr) noexcept;
 
-			/// @brief Récupère un tableau de nœuds polymorphes
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour le vector copié
-			/// @return true si la clé existe et contient un tableau, false sinon
+			/**
+			 * @fn GetNodeArray
+			 * @brief Récupère un tableau de nœuds polymorphes
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour le vector copié
+			 * @return true si la clé existe et contient un tableau, false sinon
+			 */
 			[[nodiscard]] nk_bool GetNodeArray(NkStringView key, NkVector<NkArchiveNode> &out) const noexcept;
 
 			// -----------------------------------------------------------------
@@ -1182,28 +1385,40 @@ namespace nkentseu {
 			 * @note Les pointeurs retournés sont invalidés par toute mutation de l'archive.
 			 */
 
-			/// @brief Définit un nœud brut pour la clé spécifiée
-			/// @param key Clé d'identification
-			/// @param node Nœud à copier (scalaire/objet/array)
-			/// @return true si succès, false si clé invalide
+			/**
+			 * @fn SetNode
+			 * @brief Définit un nœud brut pour la clé spécifiée
+			 * @param key Clé d'identification
+			 * @param node Nœud à copier (scalaire/objet/array)
+			 * @return true si succès, false si clé invalide
+			 */
 			nk_bool SetNode(NkStringView key, const NkArchiveNode &node) noexcept;
 
-			/// @brief Récupère un nœud brut par copie
-			/// @param key Clé à rechercher
-			/// @param out Référence de sortie pour le nœud copié
-			/// @return true si la clé existe, false sinon
+			/**
+			 * @fn GetNode
+			 * @brief Récupère un nœud brut par copie
+			 * @param key Clé à rechercher
+			 * @param out Référence de sortie pour le nœud copié
+			 * @return true si la clé existe, false sinon
+			 */
 			[[nodiscard]] nk_bool GetNode(NkStringView key, NkArchiveNode &out) const noexcept;
 
-			/// @brief Recherche un nœud par clé (version const)
-			/// @param key Clé à rechercher
-			/// @return Pointeur vers le nœud trouvé, ou nullptr si absent
-			/// @note Pointeur non-possédé : ne pas delete, valide jusqu'à prochaine mutation
+			/**
+			 * @fn FindNode
+			 * @brief Recherche un nœud par clé (version const)
+			 * @param key Clé à rechercher
+			 * @return Pointeur vers le nœud trouvé, ou nullptr si absent
+			 * @note Pointeur non-possédé : ne pas delete, valide jusqu'à prochaine mutation
+			 */
 			[[nodiscard]] const NkArchiveNode *FindNode(NkStringView key) const noexcept;
 
-			/// @brief Recherche un nœud par clé (version mutable)
-			/// @param key Clé à rechercher
-			/// @return Pointeur mutable vers le nœud trouvé, ou nullptr si absent
-			/// @note Permet la modification directe du nœud trouvé
+			/**
+			 * @fn FindNode
+			 * @brief Recherche un nœud par clé (version mutable)
+			 * @param key Clé à rechercher
+			 * @return Pointeur mutable vers le nœud trouvé, ou nullptr si absent
+			 * @note Permet la modification directe du nœud trouvé
+			 */
 			[[nodiscard]] NkArchiveNode *FindNode(NkStringView key) noexcept;
 
 			// -----------------------------------------------------------------
@@ -1241,16 +1456,22 @@ namespace nkentseu {
 			 * @endcode
 			 */
 
-			/// @brief Définit un nœud via un chemin hiérarchique
-			/// @param path Chemin dot-separated vers la cible (ex: "a.b.c")
-			/// @param node Nœud à placer à l'emplacement spécifié
-			/// @return true si succès, false si chemin invalide ou création échouée
+			/**
+			 * @fn SetPath
+			 * @brief Définit un nœud via un chemin hiérarchique
+			 * @param path Chemin dot-separated vers la cible (ex: "a.b.c")
+			 * @param node Nœud à placer à l'emplacement spécifié
+			 * @return true si succès, false si chemin invalide ou création échouée
+			 */
 			nk_bool SetPath(NkStringView path, const NkArchiveNode &node) noexcept;
 
-			/// @brief Récupère un nœud via un chemin hiérarchique
-			/// @param path Chemin dot-separated vers la cible
-			/// @return Pointeur vers le nœud trouvé, ou nullptr si chemin invalide
-			/// @note Pointeur non-possédé : valide jusqu'à prochaine mutation de l'archive
+			/**
+			 * @fn GetPath
+			 * @brief Récupère un nœud via un chemin hiérarchique
+			 * @param path Chemin dot-separated vers la cible
+			 * @return Pointeur vers le nœud trouvé, ou nullptr si chemin invalide
+			 * @note Pointeur non-possédé : valide jusqu'à prochaine mutation de l'archive
+			 */
 			[[nodiscard]] const NkArchiveNode *GetPath(NkStringView path) const noexcept;
 
 			// -----------------------------------------------------------------
@@ -1281,16 +1502,22 @@ namespace nkentseu {
 			 * @endcode
 			 */
 
-			/// @brief Définit une méta-donnée string sous la clé "__meta__.metaKey"
-			/// @param metaKey Nom de la méta-donnée (sans préfixe)
-			/// @param value Valeur string à stocker
-			/// @return true si succès, false si échec de SetPath interne
+			/**
+			 * @fn SetMeta
+			 * @brief Définit une méta-donnée string sous la clé "__meta__.metaKey"
+			 * @param metaKey Nom de la méta-donnée (sans préfixe)
+			 * @param value Valeur string à stocker
+			 * @return true si succès, false si échec de SetPath interne
+			 */
 			nk_bool SetMeta(NkStringView metaKey, NkStringView value) noexcept;
 
-			/// @brief Récupère une méta-donnée depuis "__meta__.metaKey"
-			/// @param metaKey Nom de la méta-donnée à récupérer
-			/// @param out Référence de sortie pour la valeur string
-			/// @return true si la méta-donnée existe et est un scalaire string, false sinon
+			/**
+			 * @fn GetMeta
+			 * @brief Récupère une méta-donnée depuis "__meta__.metaKey"
+			 * @param metaKey Nom de la méta-donnée à récupérer
+			 * @param out Référence de sortie pour la valeur string
+			 * @return true si la méta-donnée existe et est un scalaire string, false sinon
+			 */
 			[[nodiscard]] nk_bool GetMeta(NkStringView metaKey, NkString &out) const noexcept;
 
 			// -----------------------------------------------------------------
@@ -1301,51 +1528,75 @@ namespace nkentseu {
 			 * @brief Méthodes utilitaires pour interrogation et mutation globale
 			 */
 
-			/// @brief Vérifie si une clé existe dans l'archive
-			/// @param key Clé à rechercher
-			/// @return true si la clé est présente, false sinon
-			/// @note Recherche linéaire O(n) : optimisée pour petits dictionnaires
+			/**
+			 * @fn Has
+			 * @brief Vérifie si une clé existe dans l'archive
+			 * @param key Clé à rechercher
+			 * @return true si la clé est présente, false sinon
+			 * @note Recherche linéaire O(n) : optimisée pour petits dictionnaires
+			 */
 			[[nodiscard]] nk_bool Has(NkStringView key) const noexcept;
 
-			/// @brief Supprime une entrée par clé
-			/// @param key Clé à supprimer
-			/// @return true si la clé existait et a été supprimée, false sinon
-			/// @note Libération automatique des ressources du nœud supprimé
+			/**
+			 * @fn Remove
+			 * @brief Supprime une entrée par clé
+			 * @param key Clé à supprimer
+			 * @return true si la clé existait et a été supprimée, false sinon
+			 * @note Libération automatique des ressources du nœud supprimé
+			 */
 			nk_bool Remove(NkStringView key) noexcept;
 
-			/// @brief Vide complètement l'archive
-			/// @post mEntries vidé, toutes les ressources libérées
-			/// @note Méthode noexcept : garantie de non-levée d'exception
+			/**
+			 * @fn Clear
+			 * @brief Vide complètement l'archive
+			 * @post mEntries vidé, toutes les ressources libérées
+			 * @note Méthode noexcept : garantie de non-levée d'exception
+			 */
 			void Clear() noexcept;
 
-			/// @brief Fusionne une autre archive dans celle-ci
-			/// @param other Archive source à fusionner
-			/// @param overwrite Si true, écrase les clés existantes ; sinon, les préserve
-			/// @note Itération sur mEntries de `other` : O(m × n) worst-case
+			/**
+			 * @fn Merge
+			 * @brief Fusionne une autre archive dans celle-ci
+			 * @param other Archive source à fusionner
+			 * @param overwrite Si true, écrase les clés existantes ; sinon, les préserve
+			 * @note Itération sur mEntries de `other` : O(m × n) worst-case
+			 */
 			void Merge(const NkArchive &other, bool overwrite = true) noexcept;
 
-			/// @brief Obtient le nombre d'entrées dans l'archive
-			/// @return Nombre d'éléments dans mEntries
+			/**
+			 * @fn Size
+			 * @brief Obtient le nombre d'entrées dans l'archive
+			 * @return Nombre d'éléments dans mEntries
+			 */
 			[[nodiscard]] nk_size Size() const noexcept {
 				return mEntries.Size();
 			}
 
-			/// @brief Vérifie si l'archive est vide
-			/// @return true si Size() == 0, false sinon
+			/**
+			 * @fn Empty
+			 * @brief Vérifie si l'archive est vide
+			 * @return true si Size() == 0, false sinon
+			 */
 			[[nodiscard]] nk_bool Empty() const noexcept {
 				return mEntries.Empty();
 			}
 
-			/// @brief Accès en lecture aux entrées internes
-			/// @return Référence const vers le vector d'entrées
-			/// @note Pour itération : ne pas modifier pendant l'itération
+			/**
+			 * @fn Entries
+			 * @brief Accès en lecture aux entrées internes
+			 * @return Référence const vers le vector d'entrées
+			 * @note Pour itération : ne pas modifier pendant l'itération
+			 */
 			[[nodiscard]] const NkVector<NkArchiveEntry> &Entries() const noexcept {
 				return mEntries;
 			}
 
-			/// @brief Accès en écriture aux entrées internes
-			/// @return Référence mutable vers le vector d'entrées
-			/// @note Attention : toute mutation peut invalider les pointeurs FindNode()
+			/**
+			 * @fn Entries
+			 * @brief Accès en écriture aux entrées internes
+			 * @return Référence mutable vers le vector d'entrées
+			 * @note Attention : toute mutation peut invalider les pointeurs FindNode()
+			 */
 			[[nodiscard]] NkVector<NkArchiveEntry> &Entries() noexcept {
 				return mEntries;
 			}
@@ -1378,67 +1629,138 @@ namespace nkentseu {
 			 * n'alloue rien de plus et se serialise exactement comme avant.
 			 */
 
-			/// @brief Vrai si l'archive porte un bloc de trivia (en-tete / pied)
+			/**
+			 * @fn HasTrivia
+			 * @brief Vrai si l'archive porte un bloc de trivia (en-tete / pied)
+			 * @return true si l'archive porte un bloc de trivia, false sinon.
+			 */
 			[[nodiscard]] bool HasTrivia() const noexcept {
 				return mTrivia != nullptr;
 			}
 
-			/// @brief Acces lecture au bloc de trivia de l'archive (nullptr si absent)
+			/**
+			 * @fn Trivia
+			 * @brief Acces lecture au bloc de trivia de l'archive (nullptr si absent)
+			 * @return Le bloc de trivia en lecture, ou nullptr s'il est absent.
+			 */
 			[[nodiscard]] const NkArchiveTrivia *Trivia() const noexcept {
 				return mTrivia;
 			}
 
-			/// @brief Renvoie le bloc de trivia de l'archive, en l'allouant au besoin
+			/**
+			 * @fn EnsureTrivia
+			 * @brief Renvoie le bloc de trivia de l'archive, en l'allouant au besoin
+			 * @return Le bloc de trivia, alloue au besoin.
+			 */
 			NkArchiveTrivia &EnsureTrivia() noexcept;
 
-			/// @brief Detruit le bloc de trivia de l'archive s'il existe
+			/**
+			 * @fn ClearTrivia
+			 * @brief Detruit le bloc de trivia de l'archive s'il existe
+			 */
 			void ClearTrivia() noexcept;
 
-			/// @brief Definit l'en-tete : ce qui precede la PREMIERE entree
+			/**
+			 * @fn SetHeaderTrivia
+			 * @brief Definit l'en-tete : ce qui precede la PREMIERE entree
+			 * @param t Texte qui precede la premiere entree, garde tel quel.
+			 */
 			void SetHeaderTrivia(NkStringView t) noexcept;
 
-			/// @brief Definit le pied : ce qui suit la DERNIERE entree
+			/**
+			 * @fn SetFooterTrivia
+			 * @brief Definit le pied : ce qui suit la DERNIERE entree
+			 * @param t Texte qui suit la derniere entree, garde tel quel.
+			 */
 			void SetFooterTrivia(NkStringView t) noexcept;
 
-			/// @brief En-tete de l'archive ; vue vide si aucun bloc
+			/**
+			 * @fn HeaderTrivia
+			 * @brief En-tete de l'archive ; vue vide si aucun bloc
+			 * @return L'en-tete de l'archive, ou une vue vide.
+			 */
 			[[nodiscard]] NkStringView HeaderTrivia() const noexcept;
 
-			/// @brief Pied de l'archive ; vue vide si aucun bloc
+			/**
+			 * @fn FooterTrivia
+			 * @brief Pied de l'archive ; vue vide si aucun bloc
+			 * @return Le pied de l'archive, ou une vue vide.
+			 */
 			[[nodiscard]] NkStringView FooterTrivia() const noexcept;
 
-			/// @brief Definit ce qui precede l'entree `key`
-			/// @return false si la cle n'existe pas
+			/**
+			 * @fn SetLeadingTrivia
+			 * @brief Definit ce qui precede l'entree `key`
+			 * @return false si la cle n'existe pas
+			 * @param key Cle de l'entree.
+			 * @param t Texte qui precede l'entree, garde tel quel.
+			 */
 			nk_bool SetLeadingTrivia(NkStringView key, NkStringView t) noexcept;
 
-			/// @brief Definit ce qui suit l'entree `key` sur la meme ligne
-			/// @return false si la cle n'existe pas
+			/**
+			 * @fn SetTrailingTrivia
+			 * @brief Definit ce qui suit l'entree `key` sur la meme ligne
+			 * @return false si la cle n'existe pas
+			 * @param key Cle de l'entree.
+			 * @param t Texte qui suit l'entree sur la meme ligne, garde tel quel.
+			 */
 			nk_bool SetTrailingTrivia(NkStringView key, NkStringView t) noexcept;
 
-			/// @brief Definit la forme litterale de la valeur de `key`, telle qu'ecrite
-			/// @return false si la cle n'existe pas
-			/// @note A appeler APRES avoir pose la valeur : le garde-fou anti-perime
-			///       memorise le texte canonique courant.
+			/**
+			 * @fn SetLiteral
+			 * @brief Definit la forme litterale de la valeur de `key`, telle qu'ecrite
+			 * @return false si la cle n'existe pas
+			 * @note A appeler APRES avoir pose la valeur : le garde-fou anti-perime
+			 *       memorise le texte canonique courant.
+			 * @param key Cle de l'entree.
+			 * @param literal Forme litterale de la valeur, telle qu'ecrite dans le fichier.
+			 */
 			nk_bool SetLiteral(NkStringView key, NkStringView literal) noexcept;
 
-			/// @brief Definit le rang de `key` dans le fichier d'origine
-			/// @return false si la cle n'existe pas
+			/**
+			 * @fn SetSourceOrder
+			 * @brief Definit le rang de `key` dans le fichier d'origine
+			 * @return false si la cle n'existe pas
+			 * @param key Cle de l'entree.
+			 * @param rank Rang de l'entree dans le fichier d'origine.
+			 */
 			nk_bool SetSourceOrder(NkStringView key, nk_int32 rank) noexcept;
 
-			/// @brief Rang de `key` dans le fichier d'origine, -1 si inconnu ou absent
+			/**
+			 * @fn GetSourceOrder
+			 * @brief Rang de `key` dans le fichier d'origine, -1 si inconnu ou absent
+			 * @param key Cle de l'entree.
+			 * @return Le rang dans le fichier d'origine, ou -1.
+			 */
 			[[nodiscard]] nk_int32 GetSourceOrder(NkStringView key) const noexcept;
 
-			/// @brief Definit la ligne de `key` dans le fichier d'origine
-			/// @return false si la cle n'existe pas
+			/**
+			 * @fn SetSourceLine
+			 * @brief Definit la ligne de `key` dans le fichier d'origine
+			 * @return false si la cle n'existe pas
+			 * @param key Cle de l'entree.
+			 * @param line Ligne de l'entree dans le fichier d'origine.
+			 */
 			nk_bool SetSourceLine(NkStringView key, nk_int32 line) noexcept;
 
-			/// @brief Ligne de `key` dans le fichier d'origine, -1 si inconnue ou absente
+			/**
+			 * @fn GetSourceLine
+			 * @brief Ligne de `key` dans le fichier d'origine, -1 si inconnue ou absente
+			 * @param key Cle de l'entree.
+			 * @return La ligne dans le fichier d'origine, ou -1.
+			 */
 			[[nodiscard]] nk_int32 GetSourceLine(NkStringView key) const noexcept;
 
-			/// @brief Ce qu'il faut IMPRIMER pour `key` : litteral valable, sinon canonique
-			/// @return vue vide seulement si la cle est absente ou si la chaine est vide
+			/**
+			 * @fn Lexeme
+			 * @brief Ce qu'il faut IMPRIMER pour `key` : litteral valable, sinon canonique
+			 * @return vue vide seulement si la cle est absente ou si la chaine est vide
+			 * @param key Cle de l'entree.
+			 */
 			[[nodiscard]] NkStringView Lexeme(NkStringView key) const noexcept;
 
 			/**
+			 * @fn SortBySourceOrder
 			 * @brief Remet les entrees dans l'ordre du fichier d'origine
 			 * @param recursive true pour descendre dans les objets et les tableaux
 			 * @note Tri STABLE : les entrees sans rang (-1) conservent leur ordre
@@ -1449,6 +1771,7 @@ namespace nkentseu {
 			void SortBySourceOrder(bool recursive = true) noexcept;
 
 			/**
+			 * @fn AdoptFormatting
 			 * @brief Greffe sur cette archive la mise en forme d'une archive source
 			 * @param source Archive telle qu'elle a ete LUE du fichier
 			 *

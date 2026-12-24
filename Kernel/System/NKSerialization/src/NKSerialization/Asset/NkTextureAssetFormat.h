@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkTextureAssetFormat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le payload d'un actif texture cuit : formats de pixels, en-tête, niveaux de mips, encodage et décodage.
+ * @ingroup NKSerialization
+ */
 // =============================================================================
 // NKSerialization/Asset/NkTextureAssetFormat.h
 // =============================================================================
@@ -63,7 +69,10 @@ namespace nkentseu {
 	// famille. Les familles sont espacees pour que l'ajout d'un format non
 	// compresse n'oblige pas a decaler les codes des formats compresses.
 	// =========================================================================
-	/// Codes STABLES des formats de pixel d'une texture cuite : numerotes a la main, jamais reordonnes ni reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
+	/**
+	 * @enum NkTexFormatCode
+	 * @brief Codes STABLES des formats de pixel d'une texture cuite : numerotes a la main, jamais reordonnes ni reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
+	 */
 	enum NkTexFormatCode : nk_uint32 {
 		NKTEXFMT_UNKNOWN = 0u,
 
@@ -106,7 +115,12 @@ namespace nkentseu {
 	// les deux par `NkTexFormatIsCompressed`, sinon il calculera une taille
 	// nulle sans s'en apercevoir (c'est exactement le defaut mesure dans
 	// `NkFormatBytesPerPixel` cote RHI).
-	/// Octets par pixel d'un format non compresse ; 0 pour un format compresse OU un code inconnu (distinguer par NkTexFormatIsCompressed).
+	/**
+	 * @fn NkTexFormatBytesPerPixel
+	 * @brief Octets par pixel d'un format non compresse ; 0 pour un format compresse OU un code inconnu (distinguer par NkTexFormatIsCompressed).
+	 * @param code Code du format de texture.
+	 * @return Les octets par pixel, ou 0 pour un format compresse ou inconnu.
+	 */
 	[[nodiscard]] inline nk_uint32 NkTexFormatBytesPerPixel(nk_uint32 code) noexcept {
 		switch (code) {
 			case NKTEXFMT_R8_UNORM:
@@ -128,18 +142,33 @@ namespace nkentseu {
 		}
 	}
 
-	/// true si `code` est un format compresse par blocs.
+	/**
+	 * @fn NkTexFormatIsCompressed
+	 * @brief true si `code` est un format compresse par blocs.
+	 * @param code Code du format de texture.
+	 * @return true si le format est compresse par blocs, false sinon.
+	 */
 	[[nodiscard]] inline bool NkTexFormatIsCompressed(nk_uint32 code) noexcept {
 		return code >= 1000u && code < 2000u;
 	}
 
-	/// true si `code` est un format dont les couleurs sont en sRGB.
+	/**
+	 * @fn NkTexFormatIsSrgb
+	 * @brief true si `code` est un format dont les couleurs sont en sRGB.
+	 * @param code Code du format de texture.
+	 * @return true si le format est en sRGB, false sinon.
+	 */
 	[[nodiscard]] inline bool NkTexFormatIsSrgb(nk_uint32 code) noexcept {
 		return code == NKTEXFMT_RGB8_SRGB || code == NKTEXFMT_RGBA8_SRGB || code == NKTEXFMT_BC1_RGB_SRGB ||
 			   code == NKTEXFMT_BC3_SRGB || code == NKTEXFMT_BC7_SRGB || code == NKTEXFMT_ASTC_4X4_SRGB;
 	}
 
-	/// Nom lisible du format `code` (chaine statique, ne pas liberer).
+	/**
+	 * @fn NkTexFormatName
+	 * @brief Nom lisible du format `code` (chaine statique, ne pas liberer).
+	 * @param code Code du format de texture.
+	 * @return Le nom du format (chaine statique).
+	 */
 	[[nodiscard]] inline const char *NkTexFormatName(nk_uint32 code) noexcept {
 		switch (code) {
 			case NKTEXFMT_R8_UNORM:
@@ -188,7 +217,10 @@ namespace nkentseu {
 	// =========================================================================
 	// Drapeaux et modes
 	// =========================================================================
-	/// Drapeaux d'une texture (combinables par OU binaire).
+	/**
+	 * @enum NkTexFlag
+	 * @brief Drapeaux d'une texture (combinables par OU binaire).
+	 */
 	enum NkTexFlag : nk_uint32 {
 		NKTEXFLAG_NONE = 0u,
 		NKTEXFLAG_SRGB = 1u << 0,			 // l'echantillonnage doit deliner
@@ -197,14 +229,20 @@ namespace nkentseu {
 		NKTEXFLAG_PRECOMPUTED_MIPS = 1u << 3 // les niveaux > 0 sont dans le fichier
 	};
 
-	/// Mode d'adressage hors de [0, 1].
+	/**
+	 * @enum NkTexAddressMode
+	 * @brief Mode d'adressage hors de [0, 1].
+	 */
 	enum NkTexAddressMode : nk_uint32 {
 		NKTEXADDR_REPEAT = 0u,
 		NKTEXADDR_CLAMP = 1u,
 		NKTEXADDR_MIRROR = 2u,
 	};
 
-	/// Mode de filtrage a l'echantillonnage.
+	/**
+	 * @enum NkTexFilterMode
+	 * @brief Mode de filtrage a l'echantillonnage.
+	 */
 	enum NkTexFilterMode : nk_uint32 {
 		NKTEXFILTER_LINEAR = 0u,
 		NKTEXFILTER_NEAREST = 1u,
@@ -230,13 +268,23 @@ namespace nkentseu {
 	// =========================================================================
 	namespace nktexdetail {
 
-		/// Ecrit `v` sur 2 octets en petit boutiste dans `b`.
+		/**
+		 * @fn WriteU16
+		 * @brief Ecrit `v` sur 2 octets en petit boutiste dans `b`.
+		 * @param b Tampon auquel les octets sont ajoutes.
+		 * @param v Valeur a ecrire.
+		 */
 		inline void WriteU16(NkVector<nk_uint8> &b, nk_uint16 v) noexcept {
 			b.PushBack(nk_uint8(v & 0xFFu));
 			b.PushBack(nk_uint8((v >> 8) & 0xFFu));
 		}
 
-		/// Ecrit `v` sur 4 octets en petit boutiste dans `b`.
+		/**
+		 * @fn WriteU32
+		 * @brief Ecrit `v` sur 4 octets en petit boutiste dans `b`.
+		 * @param b Tampon auquel les octets sont ajoutes.
+		 * @param v Valeur a ecrire.
+		 */
 		inline void WriteU32(NkVector<nk_uint8> &b, nk_uint32 v) noexcept {
 			b.PushBack(nk_uint8(v & 0xFFu));
 			b.PushBack(nk_uint8((v >> 8) & 0xFFu));
@@ -244,12 +292,22 @@ namespace nkentseu {
 			b.PushBack(nk_uint8((v >> 24) & 0xFFu));
 		}
 
-		/// Lit 2 octets petit boutiste depuis `p`.
+		/**
+		 * @fn ReadU16
+		 * @brief Lit 2 octets petit boutiste depuis `p`.
+		 * @param p Adresse des 2 octets a lire.
+		 * @return La valeur lue.
+		 */
 		inline nk_uint16 ReadU16(const nk_uint8 *p) noexcept {
 			return nk_uint16(nk_uint16(p[0]) | (nk_uint16(p[1]) << 8));
 		}
 
-		/// Lit 4 octets petit boutiste depuis `p`.
+		/**
+		 * @fn ReadU32
+		 * @brief Lit 4 octets petit boutiste depuis `p`.
+		 * @param p Adresse des 4 octets a lire.
+		 * @return La valeur lue.
+		 */
 		inline nk_uint32 ReadU32(const nk_uint8 *p) noexcept {
 			return nk_uint32(p[0]) | (nk_uint32(p[1]) << 8) | (nk_uint32(p[2]) << 16) | (nk_uint32(p[3]) << 24);
 		}
@@ -259,7 +317,10 @@ namespace nkentseu {
 	// =========================================================================
 	// Un niveau (mip x couche) — description en ENTREE du four
 	// =========================================================================
-	/// Un niveau (mip x couche) fourni au four ; `data` pointe vers les pixels, que l'appelant garde.
+	/**
+	 * @struct NkTexSourceLevel
+	 * @brief Un niveau (mip x couche) fourni au four ; `data` pointe vers les pixels, que l'appelant garde.
+	 */
 	struct NkTexSourceLevel {
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
@@ -271,7 +332,10 @@ namespace nkentseu {
 	};
 
 	// Ce que le four assemble.
-	/// Tout ce que le four assemble pour une texture : format, dimensions, drapeaux, modes, alignement, niveaux et octets d'en-tete d'une version plus recente (`unknownHeader`).
+	/**
+	 * @struct NkTexBakeSettings
+	 * @brief Tout ce que le four assemble pour une texture : format, dimensions, drapeaux, modes, alignement, niveaux et octets d'en-tete d'une version plus recente (`unknownHeader`).
+	 */
 	struct NkTexBakeSettings {
 			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
 			nk_uint32 width = 0u;
@@ -293,7 +357,10 @@ namespace nkentseu {
 	// =========================================================================
 	// Un niveau, vu EN LECTURE : une fenetre sur le tampon, sans copie
 	// =========================================================================
-	/// Un niveau vu en lecture : fenetre sur le tampon decode, sans copie (valable tant que le tampon vit).
+	/**
+	 * @struct NkTexLevelView
+	 * @brief Un niveau vu en lecture : fenetre sur le tampon decode, sans copie (valable tant que le tampon vit).
+	 */
 	struct NkTexLevelView {
 			nk_uint32 width = 0u;
 			nk_uint32 height = 0u;
@@ -304,7 +371,10 @@ namespace nkentseu {
 			nk_uint32 size = 0u;
 	};
 
-	/// Une texture decodee : en-tete et un NkTexLevelView par niveau ; ne possede pas les pixels.
+	/**
+	 * @struct NkTexView
+	 * @brief Une texture decodee : en-tete et un NkTexLevelView par niveau ; ne possede pas les pixels.
+	 */
 	struct NkTexView {
 			nk_uint32 version = 0u;
 			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
@@ -320,12 +390,20 @@ namespace nkentseu {
 			NkVector<NkTexLevelView> levels;
 			NkVector<nk_uint8> unknownHeader; // copie des octets d'en-tete non compris
 
-			/// true si le drapeau sRGB est pose.
+			/**
+			 * @fn IsSrgb
+			 * @brief true si le drapeau sRGB est pose.
+			 * @return true si le drapeau sRGB est pose, false sinon.
+			 */
 			[[nodiscard]] bool IsSrgb() const noexcept {
 				return (flags & NKTEXFLAG_SRGB) != 0u;
 			}
 
-			/// true si le drapeau cubemap est pose (6 couches).
+			/**
+			 * @fn IsCubemap
+			 * @brief true si le drapeau cubemap est pose (6 couches).
+			 * @return true si le drapeau cubemap est pose, false sinon.
+			 */
 			[[nodiscard]] bool IsCubemap() const noexcept {
 				return (flags & NKTEXFLAG_CUBEMAP) != 0u;
 			}
@@ -334,11 +412,20 @@ namespace nkentseu {
 	// =========================================================================
 	// NkTexturePayload — encodage / decodage du payload
 	// =========================================================================
-	/// Encodage et decodage du payload d'une texture cuite ; fonctions statiques.
+	/**
+	 * @class NkTexturePayload
+	 * @brief Encodage et decodage du payload d'une texture cuite ; fonctions statiques.
+	 */
 	class NkTexturePayload {
 		public:
 			// Nombre de niveaux d'une chaine COMPLETE pour (w, h).
-			/// Nombre de niveaux d'une chaine de mips complete pour une image `w` x `h` (pixels), jusqu'a 1 x 1.
+			/**
+			 * @fn CountFullMips
+			 * @brief Nombre de niveaux d'une chaine de mips complete pour une image `w` x `h` (pixels), jusqu'a 1 x 1.
+			 * @param w Largeur de l'image en pixels.
+			 * @param h Hauteur de l'image en pixels.
+			 * @return Le nombre de niveaux de mips, niveau de base compris.
+			 */
 			[[nodiscard]] static nk_uint32 CountFullMips(nk_uint32 w, nk_uint32 h) noexcept {
 				nk_uint32 n = 1u;
 				while (w > 1u || h > 1u) {
@@ -352,7 +439,14 @@ namespace nkentseu {
 			}
 
 			// ── Encodage ─────────────────────────────────────────────────────
-			/// Encode `src` dans `out` ; rend false et renseigne `err` (s'il n'est pas nul) si `src` est incoherent (format inconnu, dimensions nulles, niveaux manquants...).
+			/**
+			 * @fn Encode
+			 * @brief Encode `src` dans `out` ; rend false et renseigne `err` (s'il n'est pas nul) si `src` est incoherent (format inconnu, dimensions nulles, niveaux manquants...).
+			 * @param src Reglages et pixels de la texture a encoder.
+			 * @param out Recoit le payload encode.
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le payload est encode, false si src est incoherent.
+			 */
 			[[nodiscard]] static nk_bool Encode(const NkTexBakeSettings &src, NkVector<nk_uint8> &out,
 												NkString *err = nullptr) noexcept {
 				out.Clear();
@@ -473,7 +567,15 @@ namespace nkentseu {
 			// ── Decodage ─────────────────────────────────────────────────────
 			// `data` doit rester vivant tant que `out` est utilise : les niveaux
 			// sont des FENETRES, il n'y a aucune copie de pixels.
-			/// Decode `data` (`size` octets) dans `out` ; les pixels restent dans `data`, qui doit vivre aussi longtemps que `out`. false et `err` si le payload est tronque ou invalide.
+			/**
+			 * @fn Decode
+			 * @brief Decode `data` (`size` octets) dans `out` ; les pixels restent dans `data`, qui doit vivre aussi longtemps que `out`. false et `err` si le payload est tronque ou invalide.
+			 * @param data Debut du payload ; il doit vivre aussi longtemps que out.
+			 * @param size Taille du payload en octets.
+			 * @param out Recoit la vue de la texture (en-tete et niveaux, pointant dans data).
+			 * @param err Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le payload est valide, false sinon.
+			 */
 			[[nodiscard]] static nk_bool Decode(const nk_uint8 *data, nk_size size, NkTexView &out,
 												NkString *err = nullptr) noexcept {
 				out.levels.Clear();
@@ -554,7 +656,12 @@ namespace nkentseu {
 
 			// Somme des octets de pixels d'une vue — le « combien de Mo » sans
 			// avoir a reparcourir le fichier.
-			/// Somme des octets de pixels de tous les niveaux de `v`.
+			/**
+			 * @fn PixelBytes
+			 * @brief Somme des octets de pixels de tous les niveaux de `v`.
+			 * @param v Vue de la texture.
+			 * @return Le total des octets de pixels, tous niveaux compris.
+			 */
 			[[nodiscard]] static nk_uint64 PixelBytes(const NkTexView &v) noexcept {
 				nk_uint64 s = 0u;
 				for (nk_size i = 0; i < v.levels.Size(); ++i)
@@ -578,7 +685,18 @@ namespace nkentseu {
 	// outil de ligne de commande) et le moteur appellent donc la MEME fonction,
 	// et `NkTextureAssetIO::SaveBaked` n'est plus qu'un renvoi.
 	// =========================================================================
-	/// Ecrit un actif texture cuit (en-tete du conteneur, metadonnees, payload) dans `pathDisk` apres avoir relu le payload pour le verifier ; `outId` recoit l'identifiant si non nul. false et `err` en cas d'echec.
+	/**
+	 * @fn NkWriteTextureAsset
+	 * @brief Ecrit un actif texture cuit (en-tete du conteneur, metadonnees, payload) dans `pathDisk` apres avoir relu le payload pour le verifier ; `outId` recoit l'identifiant si non nul. false et `err` en cas d'echec.
+	 * @param payload Payload de la texture cuite.
+	 * @param payloadSize Taille du payload en octets.
+	 * @param pathDisk Chemin du fichier ecrit sur le disque.
+	 * @param pathLogical Chemin logique de l'actif ; son identifiant en est derive.
+	 * @param pathSource Chemin du fichier source, memorise dans les metadonnees ; peut etre vide.
+	 * @param outId Recoit l'identifiant de l'actif ; peut etre nul.
+	 * @param err Recoit le message d'erreur ; peut etre nul.
+	 * @return true si l'actif est ecrit et relu sans faute, false sinon.
+	 */
 	[[nodiscard]] inline nk_bool NkWriteTextureAsset(const nk_uint8 *payload, nk_size payloadSize,
 													  const char *pathDisk, NkStringView pathLogical,
 													  NkStringView pathSource = NkStringView(),

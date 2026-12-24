@@ -20,6 +20,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkReflect.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Réflexion statique minimale pour la sérialisation automatique.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -281,6 +287,7 @@ namespace nkentseu {
 		// DESCRIPTION : Sérialise un objet réfléchi dans un archive
 		// -----------------------------------------------------------------
 		/**
+		 * @fn Serialize
 		 * @brief Sérialise un objet de type T dans un NkArchive
 		 * @tparam T Type de l'objet à sérialiser (doit être réfléchi ou NkISerializable)
 		 * @param obj Référence const vers l'objet à sérialiser
@@ -310,6 +317,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn Deserialize
 		 * @brief Désérialise un archive dans un objet de type T
 		 * @tparam T Type de l'objet à peupler (doit être réfléchi ou NkISerializable)
 		 * @param arc Archive source contenant les données

@@ -28,6 +28,12 @@
 //   - NKContainers (NkString, NkVector pour les buffers)
 //   - Formats : JSON, XML, YAML, Binary, Native (sous-modules internes)
 // =============================================================================
+/**
+ * @file NkSerializer.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Point d'entrée commun à tous les formats : sérialiser et désérialiser un NkISerializable en JSON, XML, YAML, binaire ou natif.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -259,6 +265,7 @@ namespace nkentseu {
 	 */
 
 	/**
+	 * @fn SerializeArchiveText
 	 * @brief Serialise une archive vers un format texte (JSON/XML/YAML)
 	 * @param archive Reference constante vers l'archive a serialiser
 	 * @param format Format de sortie souhaite (doit etre un format texte)
@@ -305,6 +312,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn SerializeArchiveBinary
 	 * @brief Serialise une archive vers un format binaire (Binary/Native)
 	 * @param archive Reference constante vers l'archive a serialiser
 	 * @param format Format de sortie souhaite (doit etre un format binaire)
@@ -347,6 +355,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn DeserializeArchiveText
 	 * @brief Deserialise un buffer texte vers une archive
 	 * @param text Vue sur la chaine de caractères contenant les donnees texte
 	 * @param format Format d'entree suppose (doit etre un format texte)
@@ -390,6 +399,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn DeserializeArchiveBinary
 	 * @brief Deserialise un buffer binaire vers une archive
 	 * @param data Pointeur vers les donnees binaires en entree
 	 * @param size Taille du buffer en octets
@@ -461,6 +471,7 @@ namespace nkentseu {
 	 */
 
 	/**
+	 * @fn Serialize
 	 * @brief Serialise un objet NkISerializable vers un format texte
 	 * @tparam T Type de l'objet a serialiser (doit heriter de NkISerializable)
 	 * @param obj Reference constante vers l'objet a serialiser
@@ -514,6 +525,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn SerializeBinary
 	 * @brief Serialise un objet NkISerializable vers un format binaire
 	 * @tparam T Type de l'objet a serialiser (doit heriter de NkISerializable)
 	 * @param obj Reference constante vers l'objet a serialiser
@@ -553,6 +565,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn Deserialize
 	 * @brief Deserialise un buffer texte vers un objet NkISerializable
 	 * @tparam T Type de l'objet cible (doit heriter de NkISerializable)
 	 * @param text Vue sur la chaine de caractères contenant les donnees texte
@@ -589,6 +602,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn DeserializeBinary
 	 * @brief Deserialise un buffer binaire vers un objet NkISerializable
 	 * @tparam T Type de l'objet cible (doit heriter de NkISerializable)
 	 * @param data Pointeur vers les donnees binaires en entree
@@ -645,6 +659,7 @@ namespace nkentseu {
 	 */
 
 	/**
+	 * @fn SaveToFile
 	 * @brief Sauvegarde un objet NkISerializable dans un fichier
 	 * @tparam T Type de l'objet a sauvegarder (doit heriter de NkISerializable)
 	 * @param obj Reference constante vers l'objet a serialiser
@@ -764,6 +779,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn LoadFromFile
 	 * @brief Charge un objet NkISerializable depuis un fichier
 	 * @tparam T Type de l'objet a charger (doit heriter de NkISerializable)
 	 * @param path Chemin du fichier d'entree (doit etre lisible)
@@ -882,6 +898,7 @@ namespace nkentseu {
 	// FACTORY POLYMORPHIQUE : CREATION DYNAMIQUE D'OBJETS SERIALISABLES
 	// =====================================================================
 	/**
+	 * @fn CreateFromArchive
 	 * @brief Cree une instance polymorphique d'un objet NkISerializable depuis une archive
 	 * @param archive Reference constante vers l'archive contenant les donnees
 	 * @return NkUniquePtr<NkISerializable> vers l'objet cree ou nullptr en cas d'echec

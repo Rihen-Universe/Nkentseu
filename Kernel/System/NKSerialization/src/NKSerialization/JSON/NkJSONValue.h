@@ -22,6 +22,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkJSONValue.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Utilitaires de chaînes JSON : échappement et retour au texte brut.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -51,6 +57,7 @@ namespace nkentseu {
 	// DESCRIPTION : Échappe une chaîne pour conformité JSON RFC 8259
 	// =============================================================================
 	/**
+	 * @fn NkJSONEscapeString
 	 * @brief Échappe une chaîne pour conformité JSON RFC 8259
 	 * @param input Vue de chaîne source à échapper
 	 * @return NkString contenant la chaîne échappée prête pour JSON
@@ -83,6 +90,7 @@ namespace nkentseu {
 	// DESCRIPTION : Décode une chaîne JSON échappée en texte brut
 	// =============================================================================
 	/**
+	 * @fn NkJSONUnescapeString
 	 * @brief Décode une chaîne JSON échappée en texte brut
 	 * @param input Vue de chaîne contenant le texte JSON échappé
 	 * @param ok Référence vers bool pour indiquer le succès de l'opération

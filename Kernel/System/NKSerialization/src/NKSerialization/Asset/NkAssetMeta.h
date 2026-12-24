@@ -32,6 +32,12 @@
 //            Copie, reproduction, modification, redistribution et usage par une
 //            IA interdits sans autorisation écrite.
 // =============================================================================
+/**
+ * @file NkAssetMeta.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le compagnon .nkmeta d'un fichier de contenu : son identité (GUID) et ses réglages d'import, qui survivent à un déplacement.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -42,20 +48,29 @@
 
 namespace nkentseu {
 
-	/// Un champ EXPOSE d'une classe de script (le cache du .nkmeta d'un source).
+	/**
+	 * @struct NkAssetMetaField
+	 * @brief Un champ EXPOSE d'une classe de script (le cache du .nkmeta d'un source).
+	 */
 	struct NkAssetMetaField {
 			NkString className; ///< « Jeu::Porte »
 			NkString name;		///< « vitesse »
 			NkString type;		///< « float », « int », « bool », « Vec2 »...
 	};
 
-	/// Un reglage d'import : une cle, une valeur en texte.
+	/**
+	 * @struct NkAssetMetaSetting
+	 * @brief Un reglage d'import : une cle, une valeur en texte.
+	 */
 	struct NkAssetMetaSetting {
 			NkString key;
 			NkString value;
 	};
 
-	/// Le contenu d'un « .nkmeta ».
+	/**
+	 * @struct NkAssetMeta
+	 * @brief Le contenu d'un « .nkmeta ».
+	 */
 	struct NkAssetMeta {
 			/// L'IDENTITE du fichier : stable a travers deplacements et renommages.
 			NkAssetId guid;
@@ -76,41 +91,111 @@ namespace nkentseu {
 			/// celui qui est a CETTE place garde l'identite, l'autre en recoit une neuve.
 			NkString lastPath;
 
-			/// La valeur d'un reglage d'import, ou `fallback`.
+			/**
+			 * @fn Setting
+			 * @brief La valeur d'un reglage d'import, ou `fallback`.
+			 * @param key Nom du reglage.
+			 * @param fallback Valeur rendue si le reglage est absent.
+			 * @return La valeur du reglage, ou fallback.
+			 */
 			NkString Setting(const char *key, const char *fallback = "") const;
-			/// Fixe (ou remplace) le reglage d'import `key` a `value`.
+			/**
+			 * @fn SetSetting
+			 * @brief Fixe (ou remplace) le reglage d'import `key` a `value`.
+			 * @param key Nom du reglage.
+			 * @param value Nouvelle valeur du reglage.
+			 */
 			void SetSetting(const char *key, const char *value);
 	};
 
-	/// Lecture et ecriture du fichier compagnon `.nkmeta` d'un fichier du projet (chemin, empreinte, texte) ; fonctions statiques.
+	/**
+	 * @class NkAssetMetaIO
+	 * @brief Lecture et ecriture du fichier compagnon `.nkmeta` d'un fichier du projet (chemin, empreinte, texte) ; fonctions statiques.
+	 */
 	class NKENTSEU_SERIALIZATION_CLASS_EXPORT NkAssetMetaIO {
 		public:
 			/// L'extension du compagnon, point compris.
 			static constexpr const char *EXTENSION = ".nkmeta";
-			/// Le compagnon de `file` : « Contenu/Porte.png » -> « Contenu/Porte.png.nkmeta ».
+			/**
+			 * @fn PathFor
+			 * @brief Le compagnon de `file` : « Contenu/Porte.png » -> « Contenu/Porte.png.nkmeta ».
+			 * @param file Chemin du fichier d'origine.
+			 * @return Le chemin de son compagnon .nkmeta.
+			 */
 			static NkString PathFor(const char *file);
-			/// `path` est-il un compagnon (« ....nkmeta ») ? Les listes de fichiers le cachent.
+			/**
+			 * @fn IsMetaPath
+			 * @brief `path` est-il un compagnon (« ....nkmeta ») ? Les listes de fichiers le cachent.
+			 * @param path Chemin a examiner.
+			 * @return true si path finit par .nkmeta.
+			 */
 			static bool IsMetaPath(const char *path);
-			/// L'empreinte de `file` (taille et date), 0 s'il n'existe pas.
+			/**
+			 * @fn Fingerprint
+			 * @brief L'empreinte de `file` (taille et date), 0 s'il n'existe pas.
+			 * @param file Chemin du fichier.
+			 * @return L'empreinte (taille et date), ou 0 si le fichier n'existe pas.
+			 */
 			static nk_uint64 Fingerprint(const char *file);
 
-			/// Ecrit `meta` en texte (le contenu du fichier `.nkmeta`).
+			/**
+			 * @fn ToText
+			 * @brief Ecrit `meta` en texte (le contenu du fichier `.nkmeta`).
+			 * @param meta Le compagnon a ecrire.
+			 * @return Le texte du fichier .nkmeta.
+			 */
 			static NkString ToText(const NkAssetMeta &meta);
-			/// Relit `meta` depuis son texte ; rend false et renseigne `error` (s'il n'est pas nul) si le texte est invalide.
+			/**
+			 * @fn FromText
+			 * @brief Relit `meta` depuis son texte ; rend false et renseigne `error` (s'il n'est pas nul) si le texte est invalide.
+			 * @param text Texte du fichier .nkmeta.
+			 * @param meta Recoit le compagnon relu.
+			 * @param error Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le texte est valide, false sinon.
+			 */
 			static bool FromText(const char *text, NkAssetMeta &meta, NkString *error = nullptr);
-			/// Lit le compagnon `metaPath` dans `meta` ; false si le fichier manque ou est invalide (`error` renseigne).
+			/**
+			 * @fn Read
+			 * @brief Lit le compagnon `metaPath` dans `meta` ; false si le fichier manque ou est invalide (`error` renseigne).
+			 * @param metaPath Chemin du fichier .nkmeta.
+			 * @param meta Recoit le compagnon lu.
+			 * @param error Recoit le message d'erreur ; peut etre nul.
+			 * @return true si le compagnon est lu, false si le fichier manque ou est invalide.
+			 */
 			static bool Read(const char *metaPath, NkAssetMeta &meta, NkString *error = nullptr);
-			/// Ecrit le compagnon (seulement si son texte change : sa date ne bouge pas
-			/// pour rien). false : ecriture impossible.
+			/**
+			 * @fn Write
+			 * @brief Ecrit le compagnon (seulement si son texte change : sa date ne bouge pas
+			 * pour rien). false : ecriture impossible.
+			 * @param metaPath Chemin du fichier .nkmeta.
+			 * @param meta Le compagnon a ecrire.
+			 * @return true si le fichier est a jour (ecrit ou deja identique), false si l'ecriture est impossible.
+			 */
 			static bool Write(const char *metaPath, const NkAssetMeta &meta);
-			/// Le compagnon de `file`, CREE (GUID neuf, nature deduite de
-			/// l'extension, empreinte) s'il manque ou s'il est illisible. `created` :
-			/// vrai si un GUID neuf a ete donne. false : ni lu ni ecrit.
+			/**
+			 * @fn Ensure
+			 * @brief Le compagnon de `file`, CREE (GUID neuf, nature deduite de
+			 * l'extension, empreinte) s'il manque ou s'il est illisible. `created` :
+			 * vrai si un GUID neuf a ete donne. false : ni lu ni ecrit.
+			 * @param file Chemin du fichier d'origine.
+			 * @param meta Recoit le compagnon lu ou cree.
+			 * @param created Recoit true si un GUID neuf a ete donne ; peut etre nul.
+			 * @return true si le compagnon est lu ou cree, false s'il n'est ni lu ni ecrit.
+			 */
 			static bool Ensure(const char *file, NkAssetMeta &meta, bool *created = nullptr);
-			/// Une IDENTITE NEUVE pour le compagnon `metaPath` (celui d'une COPIE) :
-			/// GUID neuf, le reste garde. false : illisible ou non ecrit.
+			/**
+			 * @fn Reidentify
+			 * @brief Une IDENTITE NEUVE pour le compagnon `metaPath` (celui d'une COPIE) :
+			 * GUID neuf, le reste garde. false : illisible ou non ecrit.
+			 * @param metaPath Chemin du fichier .nkmeta de la copie.
+			 * @return true si le compagnon est reecrit avec un GUID neuf, false sinon.
+			 */
 			static bool Reidentify(const char *metaPath);
-			/// Un GUID que personne d'autre n'a (ni dans cette session, ni ailleurs).
+			/**
+			 * @fn GenerateUnique
+			 * @brief Un GUID que personne d'autre n'a (ni dans cette session, ni ailleurs).
+			 * @return Un GUID neuf.
+			 */
 			static NkAssetId GenerateUnique();
 	};
 

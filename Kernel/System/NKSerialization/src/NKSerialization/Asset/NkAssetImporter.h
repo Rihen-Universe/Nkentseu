@@ -32,7 +32,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkImportOptions — Options d'import configurables
 	// =============================================================================
-	/// Options d'un import : compression, vignette, chemin logique cible, nom, etiquettes et proprietes ajoutees. Valeurs par defaut = import brut.
+	/**
+	 * @struct NkImportOptions
+	 * @brief Options d'un import : compression, vignette, chemin logique cible, nom, etiquettes et proprietes ajoutees. Valeurs par defaut = import brut.
+	 */
 	struct NkImportOptions {
 			// Compression du payload (requiert LZ4 en production)
 			bool compressPayload = false;
@@ -56,7 +59,10 @@ namespace nkentseu {
 	// =============================================================================
 	// NkImportResult — Résultat de l'import
 	// =============================================================================
-	/// Resultat d'un import : `success` ; en cas d'echec `error` dit pourquoi, sinon `assetId`, `outputPath` et les tailles sont remplis.
+	/**
+	 * @struct NkImportResult
+	 * @brief Resultat d'un import : `success` ; en cas d'echec `error` dit pourquoi, sinon `assetId`, `outputPath` et les tailles sont remplis.
+	 */
 	struct NkImportResult {
 			bool success = false;
 			NkAssetId assetId;
@@ -69,11 +75,19 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetImporter — Import de fichiers sources vers .nkasset
 	// =============================================================================
-	/// Importe un fichier source vers un `.nkasset` (type par extension, metadonnees, payload brut) ; ne fait que des fonctions statiques, aucun etat.
+	/**
+	 * @class NkAssetImporter
+	 * @brief Importe un fichier source vers un `.nkasset` (type par extension, metadonnees, payload brut) ; ne fait que des fonctions statiques, aucun etat.
+	 */
 	class NkAssetImporter {
 		public:
 			// ── Détection du type par extension ───────────────────────────────────────
-			/// Deduit le type d'asset de l'extension de `sourcePath` (insensible a la casse) ; NkAssetType::Unknown sans extension, Custom pour une extension non reconnue.
+			/**
+			 * @fn DetectType
+			 * @brief Deduit le type d'asset de l'extension de `sourcePath` (insensible a la casse) ; NkAssetType::Unknown sans extension, Custom pour une extension non reconnue.
+			 * @param sourcePath Chemin du fichier source ; seule son extension est lue.
+			 * @return Le type d'asset deduit de l'extension.
+			 */
 			[[nodiscard]] static NkAssetType DetectType(const char *sourcePath) noexcept {
 				if (!sourcePath)
 					return NkAssetType::Unknown;
@@ -128,7 +142,14 @@ namespace nkentseu {
 			// Lit le fichier source, génère les métadonnées et écrit un .nkasset.
 			// Le payload est le contenu brut du fichier source (non transformé).
 			// En production, on brancherait ici les convertisseurs (FBX→NkMesh, etc.)
-			/// Importe `sourcePath` dans `outputDir` et ecrit le `.nkasset` ; ne leve pas d'exception : l'echec est dans `NkImportResult::error`. Lecture et ecriture de fichier : appel bloquant, a faire hors du fil de rendu.
+			/**
+			 * @fn Import
+			 * @brief Importe `sourcePath` dans `outputDir` et ecrit le `.nkasset` ; ne leve pas d'exception : l'echec est dans `NkImportResult::error`. Lecture et ecriture de fichier : appel bloquant, a faire hors du fil de rendu.
+			 * @param sourcePath Chemin du fichier source a importer (non nul).
+			 * @param outputDir Dossier ou le .nkasset est ecrit (non nul).
+			 * @param opts Options d'import : nom force, chemin logique, etiquettes et proprietes ajoutees.
+			 * @return Le resultat de l'import : succes, chemin du .nkasset ecrit, ou le message d'erreur.
+			 */
 			[[nodiscard]] static NkImportResult Import(const char *sourcePath, const char *outputDir,
 													   const NkImportOptions &opts = {}) noexcept {
 				NkImportResult result;
@@ -248,7 +269,13 @@ namespace nkentseu {
 			}
 
 			// ── Re-import : mettre à jour un asset existant ───────────────────────────
-			/// Refait l'import d'un `.nkasset` existant depuis son fichier source memorise ; echec si le fichier est illisible ou n'a pas de source (asset cree a la main).
+			/**
+			 * @fn Reimport
+			 * @brief Refait l'import d'un `.nkasset` existant depuis son fichier source memorise ; echec si le fichier est illisible ou n'a pas de source (asset cree a la main).
+			 * @param assetPath Chemin du .nkasset existant.
+			 * @param opts Options d'import appliquees a ce nouvel import.
+			 * @return Le resultat du nouvel import, ou l'echec si l'asset est illisible ou sans source.
+			 */
 			[[nodiscard]] static NkImportResult Reimport(const char *assetPath, // chemin du .nkasset existant
 														 const NkImportOptions &opts = {}) noexcept {
 				NkImportResult result;
@@ -287,7 +314,12 @@ namespace nkentseu {
 			}
 
 			// ── Vérification si le fichier source a changé ────────────────────────────
-			/// true si le fichier source est plus recent que la date d'import de l'asset ; false aussi quand l'asset est illisible ou sans source.
+			/**
+			 * @fn NeedsReimport
+			 * @brief true si le fichier source est plus recent que la date d'import de l'asset ; false aussi quand l'asset est illisible ou sans source.
+			 * @param assetPath Chemin du .nkasset a examiner.
+			 * @return true si la source est plus recente que l'import, false sinon.
+			 */
 			[[nodiscard]] static bool NeedsReimport(const char *assetPath) noexcept {
 				NkAssetMetadata meta;
 				if (!NkAssetIO::ReadMetadata(assetPath, meta))
@@ -321,13 +353,22 @@ namespace nkentseu {
 	// =============================================================================
 	// NkAssetCooker — Cuisson d'assets (optimisation pour la plateforme cible)
 	// =============================================================================
-	/// Cuit un `.nkasset` pour une plateforme cible (taille des textures, retrait des chemins sources et des vignettes) ; fonctions statiques.
+	/**
+	 * @class NkAssetCooker
+	 * @brief Cuit un `.nkasset` pour une plateforme cible (taille des textures, retrait des chemins sources et des vignettes) ; fonctions statiques.
+	 */
 	class NkAssetCooker {
 		public:
-			/// Plateforme visee par la cuisson.
+			/**
+			 * @enum Platform
+			 * @brief Plateforme visee par la cuisson.
+			 */
 			enum class Platform { PC, Console, Mobile, Web };
 
-			/// Reglages de la cuisson : plateforme, compression, retrait des chemins sources et des vignettes, taille maximale des textures (pixels, 0 = sans limite).
+			/**
+			 * @struct CookOptions
+			 * @brief Reglages de la cuisson : plateforme, compression, retrait des chemins sources et des vignettes, taille maximale des textures (pixels, 0 = sans limite).
+			 */
 			struct CookOptions {
 					Platform platform = Platform::PC;
 					bool compressPayload = true;
@@ -337,7 +378,15 @@ namespace nkentseu {
 			};
 
 			// Cuit un .nkasset vers un répertoire de destination
-			/// Cuit `inputAsset` vers `outputDir` selon `opts` ; rend false et renseigne `err` (s'il n'est pas nul) en cas d'echec de lecture ou d'ecriture.
+			/**
+			 * @fn Cook
+			 * @brief Cuit `inputAsset` vers `outputDir` selon `opts` ; rend false et renseigne `err` (s'il n'est pas nul) en cas d'echec de lecture ou d'ecriture.
+			 * @param inputAsset Chemin du .nkasset a cuire.
+			 * @param outputDir Dossier ou l'asset cuit est ecrit.
+			 * @param opts Options de cuisson : plateforme cible, retrait des chemins source et des vignettes.
+			 * @param err Recoit le message d'erreur en cas d'echec ; peut etre nul.
+			 * @return true si l'asset cuit est ecrit, false en cas d'echec de lecture ou d'ecriture.
+			 */
 			[[nodiscard]] static bool Cook(const char *inputAsset, const char *outputDir, const CookOptions &opts,
 										   NkString *err = nullptr) noexcept {
 				// Lire l'asset complet

@@ -19,6 +19,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkSerializationApi.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Macros d'export et de visibilité de l'API du module.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 

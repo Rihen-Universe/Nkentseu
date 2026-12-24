@@ -32,6 +32,12 @@
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
+/**
+ * @file NkNativeFormat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Format binaire maison NKS1, avec compression et CRC32.
+ * @ingroup NKSerialization
+ */
 
 #pragma once
 
@@ -215,6 +221,7 @@ namespace nkentseu {
 				// MÉTHODE STATIQUE : CALCUL DU CRC32
 				// -----------------------------------------------------------------
 				/**
+				 * @fn Compute
 				 * @brief Calcule le CRC32 IEEE 802.3 d'un bloc de données
 				 * @param data Pointeur vers les données à checksummer
 				 * @param size Nombre de bytes à traiter
@@ -309,6 +316,7 @@ namespace nkentseu {
 			// FONCTIONS D'ÉCRITURE LITTLE-ENDIAN
 			// -----------------------------------------------------------------
 			/**
+			 * @fn WriteU8
 			 * @brief Écrit un uint8 dans un buffer de sortie
 			 * @param out Référence vers NkVector<nk_uint8> de destination
 			 * @param v Valeur uint8 à écrire
@@ -320,6 +328,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WriteU16LE
 			 * @brief Écrit un uint16 en little-endian dans un buffer de sortie
 			 * @param out Référence vers NkVector<nk_uint8> de destination
 			 * @param v Valeur uint16 à écrire
@@ -332,6 +341,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WriteU32LE
 			 * @brief Écrit un uint32 en little-endian dans un buffer de sortie
 			 * @param out Référence vers NkVector<nk_uint8> de destination
 			 * @param v Valeur uint32 à écrire
@@ -346,6 +356,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WriteU64LE
 			 * @brief Écrit un uint64 en little-endian dans un buffer de sortie
 			 * @param out Référence vers NkVector<nk_uint8> de destination
 			 * @param v Valeur uint64 à écrire
@@ -358,6 +369,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WriteF64
 			 * @brief Écrit un float64 (IEEE 754) en little-endian dans un buffer
 			 * @param out Référence vers NkVector<nk_uint8> de destination
 			 * @param v Valeur float64 à écrire
@@ -371,6 +383,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WriteBytes
 			 * @brief Écrit un bloc de bytes brut dans un buffer de sortie
 			 * @param out Référence vers NkVector<nk_uint8> de destination
 			 * @param src Pointeur const vers les données source
@@ -389,6 +402,7 @@ namespace nkentseu {
 			// FONCTIONS DE LECTURE LITTLE-ENDIAN
 			// -----------------------------------------------------------------
 			/**
+			 * @fn ReadU8
 			 * @brief Lit un uint8 depuis un buffer avec gestion d'offset
 			 * @param d Pointeur const vers le buffer source
 			 * @param sz Taille totale du buffer pour bounds-checking
@@ -405,6 +419,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReadU16LE
 			 * @brief Lit un uint16 little-endian depuis un buffer avec gestion d'offset
 			 * @param d Pointeur const vers le buffer source
 			 * @param sz Taille totale du buffer pour bounds-checking
@@ -423,6 +438,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReadU32LE
 			 * @brief Lit un uint32 little-endian depuis un buffer avec gestion d'offset
 			 * @param d Pointeur const vers le buffer source
 			 * @param sz Taille totale du buffer pour bounds-checking
@@ -443,6 +459,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReadU64LE
 			 * @brief Lit un uint64 little-endian depuis un buffer avec gestion d'offset
 			 * @param d Pointeur const vers le buffer source
 			 * @param sz Taille totale du buffer pour bounds-checking
@@ -458,6 +475,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ReadF64
 			 * @brief Lit un float64 (IEEE 754) depuis un buffer avec gestion d'offset
 			 * @param d Pointeur const vers le buffer source
 			 * @param sz Taille totale du buffer pour bounds-checking
@@ -529,6 +547,7 @@ namespace nkentseu {
 				// MÉTHODES STATIQUES : SÉRIALISATION NKS1
 				// -----------------------------------------------------------------
 				/**
+				 * @fn WriteArchive
 				 * @brief Sérialise un NkArchive en format binaire NKS1 sans options
 				 * @param archive Archive source à sérialiser
 				 * @param out Référence vers NkVector<nk_uint8> pour recevoir le payload binaire
@@ -548,6 +567,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn WriteArchiveCompressed
 				 * @brief Sérialise un NkArchive en format binaire NKS1 avec compression optionnelle
 				 * @param archive Archive source à sérialiser
 				 * @param out Référence vers NkVector<nk_uint8> pour recevoir le payload binaire
@@ -581,6 +601,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn WriteArchiveWithChecksum
 				 * @brief Sérialise un NkArchive en format binaire NKS1 avec CRC32 footer
 				 * @param archive Archive source à sérialiser
 				 * @param out Référence vers NkVector<nk_uint8> pour recevoir le payload binaire
@@ -959,6 +980,7 @@ namespace nkentseu {
 				// MÉTHODE STATIQUE : DÉSÉRIALISATION NKS1
 				// -----------------------------------------------------------------
 				/**
+				 * @fn ReadArchive
 				 * @brief Désérialise un buffer binaire NKS1 dans un NkArchive
 				 * @param data Pointeur const vers le buffer binaire source
 				 * @param size Taille du buffer en bytes
@@ -1245,6 +1267,7 @@ namespace nkentseu {
 		// HELPERS TEMPLATES : INTÉGRATION AVEC NkISerializable
 		// =============================================================================
 		/**
+		 * @fn SerializeToNative
 		 * @brief Sérialise un objet NkISerializable en format binaire NKS1
 		 * @tparam T Type de l'objet à sérialiser (doit avoir Serialize(NkArchive&))
 		 * @param obj Référence const vers l'objet à sérialiser
@@ -1286,6 +1309,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn DeserializeFromNative
 		 * @brief Désérialise un buffer NKS1 dans un objet NkISerializable
 		 * @tparam T Type de l'objet à peupler (doit avoir Deserialize(NkArchive&))
 		 * @param data Pointeur const vers le buffer binaire source
