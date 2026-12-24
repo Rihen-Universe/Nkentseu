@@ -125,13 +125,13 @@ namespace nkentseu {
 			// convexe ; l'onglet fait la meme hypothese, et elle est donc sans
 			// cout supplementaire.
 			if (mOutlineThickness > 0.f && n >= 2) {
-				const float32 demi = mOutlineThickness * 0.5f;
+				const float32 half = mOutlineThickness * 0.5f;
 				const uint32 vertCount = n * 6; // n aretes, 2 triangles chacune
 				VtxBuf vbuf;
 				NkVertex *v = vbuf.Acquire(vertCount);
 
 				// Normale unitaire de l'arete i vers i+1.
-				auto normaleArete = [&](uint32 i) -> NkVec2f {
+				auto edgeNormal = [&](uint32 i) -> NkVec2f {
 					const NkVec2f a = GetPoint(i);
 					const NkVec2f b = GetPoint((i + 1) % n);
 					float32 dx = b.x - a.x, dy = b.y - a.y;
@@ -142,27 +142,27 @@ namespace nkentseu {
 				};
 
 				// Decalage du sommet i, le long de sa bissectrice.
-				auto decalage = [&](uint32 i) -> NkVec2f {
-					const NkVec2f np = normaleArete((i + n - 1) % n); // arete entrante
-					const NkVec2f nn = normaleArete(i);				  // arete sortante
+				auto offset = [&](uint32 i) -> NkVec2f {
+					const NkVec2f np = edgeNormal((i + n - 1) % n); // arete entrante
+					const NkVec2f nn = edgeNormal(i);				  // arete sortante
 					float32 mx = np.x + nn.x, my = np.y + nn.y;
 					float32 len = math::NkSqrt(mx * mx + my * my);
 					if (len < 1e-6f) { // aretes opposees : demi-tour, pas d'onglet
-						return NkVec2f{nn.x * demi, nn.y * demi};
+						return NkVec2f{nn.x * half, nn.y * half};
 					}
 					mx /= len;
 					my /= len;
 					float32 cos = mx * nn.x + my * nn.y;
 					if (cos < 0.25f)
 						cos = 0.25f; // onglet tronque sur les angles tres aigus
-					return NkVec2f{mx * demi / cos, my * demi / cos};
+					return NkVec2f{mx * half / cos, my * half / cos};
 				};
 
 				uint32 k = 0;
 				for (uint32 i = 0; i < n; ++i) {
 					const uint32 j = (i + 1) % n;
 					const NkVec2f a = GetPoint(i), b = GetPoint(j);
-					const NkVec2f da = decalage(i), db = decalage(j);
+					const NkVec2f da = offset(i), db = offset(j);
 
 					const NkVec2f a0{a.x + da.x, a.y + da.y}, a1{a.x - da.x, a.y - da.y};
 					const NkVec2f b0{b.x + db.x, b.y + db.y}, b1{b.x - db.x, b.y - db.y};

@@ -55,26 +55,26 @@ namespace nkentseu {
 	// un exe qui importe vulkan-1.dll en statique (les autres applications), la DLL est deja la : la sonde rend vrai.
 	// SetThreadErrorMode : aucune boite de dialogue du systeme si l'image est illisible. Le module reste charge quand il
 	// est bon (le chargement differe le retrouvera ; une seule reference de plus).
-	static bool NkVulkanChargeurUtilisable() {
-		DWORD ancienMode = 0;
-		const BOOL modePose = SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &ancienMode);
-		HMODULE chargeur = LoadLibraryW(L"vulkan-1.dll");
-		const DWORD erreur = chargeur == nullptr ? GetLastError() : 0u;
+	static bool NkVulkanLoaderUsable() {
+		DWORD oldMode = 0;
+		const BOOL modePose = SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &oldMode);
+		HMODULE loader = LoadLibraryW(L"vulkan-1.dll");
+		const DWORD error = loader == nullptr ? GetLastError() : 0u;
 		if (modePose) {
-			SetThreadErrorMode(ancienMode, nullptr);
+			SetThreadErrorMode(oldMode, nullptr);
 		}
-		if (chargeur == nullptr) {
+		if (loader == nullptr) {
 			NK_VK_ERR("vulkan-1.dll introuvable ou illisible (erreur Windows %u) : pas de Vulkan sur cette machine pour ce "
 					  "programme ; dorsal Vulkan refuse sans etre touche\n",
-					  static_cast<unsigned>(erreur));
+					  static_cast<unsigned>(error));
 			return false;
 		}
-		const bool complet = GetProcAddress(chargeur, "vkGetInstanceProcAddr") != nullptr &&
-							 GetProcAddress(chargeur, "vkCreateInstance") != nullptr;
-		if (!complet) {
+		const bool full = GetProcAddress(loader, "vkGetInstanceProcAddr") != nullptr &&
+							 GetProcAddress(loader, "vkCreateInstance") != nullptr;
+		if (!full) {
 			NK_VK_ERR("vulkan-1.dll chargee mais sans vkGetInstanceProcAddr / vkCreateInstance : chargeur Vulkan incomplet ; "
 					  "dorsal Vulkan refuse sans etre touche\n");
-			FreeLibrary(chargeur);
+			FreeLibrary(loader);
 			return false;
 		}
 		return true;
@@ -100,7 +100,7 @@ namespace nkentseu {
 			return false;
 		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		if (!NkVulkanChargeurUtilisable())
+		if (!NkVulkanLoaderUsable())
 			return false;
 #endif
 
@@ -144,7 +144,7 @@ namespace nkentseu {
 		if (!mIsValid)
 			return;
 		vkDeviceWaitIdle(mData.device);
-		LibererRelecture();
+		ReleaseReadback();
 		DestroySwapchainDependents();
 
 		if (mData.renderPass) {
@@ -384,8 +384,8 @@ namespace nkentseu {
 
 		VkCommandBuffer cmd = mData.commandBuffers[mData.currentFrame];
 		vkCmdEndRenderPass(cmd);
-		if (mGarderImage)
-			CopierPourCapture(cmd);
+		if (mKeepImage)
+			CopyForCapture(cmd);
 
 		if (vkEndCommandBuffer(cmd) != VK_SUCCESS) {
 			NK_VK_ERR("vkEndCommandBuffer failed\n");
@@ -395,62 +395,62 @@ namespace nkentseu {
 	// =============================================================================
 	// (21/12/2026, nkagency-22) LA CAPTURE : garder l'image presentee, puis la lire
 	// =============================================================================
-	void NkVulkanContext::KeepLastFrame(bool garder) {
-		mGarderImage = garder;
-		if (!garder)
-			mImageGardee = false;
+	void NkVulkanContext::KeepLastFrame(bool keep) {
+		mKeepImage = keep;
+		if (!keep)
+			mKeptImage = false;
 	}
 
-	void NkVulkanContext::LibererRelecture() {
-		if (mRelecture)
-			vkDestroyBuffer(mData.device, mRelecture, nullptr);
-		if (mRelectureMemoire)
-			vkFreeMemory(mData.device, mRelectureMemoire, nullptr);
-		mRelecture = VK_NULL_HANDLE;
-		mRelectureMemoire = VK_NULL_HANDLE;
-		mRelectureTaille = 0;
-		mImageGardee = false;
+	void NkVulkanContext::ReleaseReadback() {
+		if (mReadback)
+			vkDestroyBuffer(mData.device, mReadback, nullptr);
+		if (mReadbackMemory)
+			vkFreeMemory(mData.device, mReadbackMemory, nullptr);
+		mReadback = VK_NULL_HANDLE;
+		mReadbackMemory = VK_NULL_HANDLE;
+		mReadbackSize = 0;
+		mKeptImage = false;
 	}
 
-	void NkVulkanContext::CopierPourCapture(VkCommandBuffer cmd) {
-		mImageGardee = false;
-		if (!mChaineLisible)
+	void NkVulkanContext::CopyForCapture(VkCommandBuffer cmd) {
+		mKeptImage = false;
+		if (!mReadableChain)
 			return;
-		const VkDeviceSize taille =
-			static_cast<VkDeviceSize>(mChaineEtendue.width) * static_cast<VkDeviceSize>(mChaineEtendue.height) * 4u;
-		if (!mRelecture || mRelectureTaille < taille) {
+		const VkDeviceSize size =
+			static_cast<VkDeviceSize>(mChainExtent.width) * static_cast<VkDeviceSize>(mChainExtent.height) * 4u;
+		if (!mReadback || mReadbackSize < size) {
 			vkDeviceWaitIdle(mData.device); // l'ancien tampon peut servir a une image encore en vol
-			LibererRelecture();
+			ReleaseReadback();
 			VkBufferCreateInfo bi{};
 			bi.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-			bi.size = taille;
+			bi.size = size;
 			bi.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 			bi.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-			if (vkCreateBuffer(mData.device, &bi, nullptr, &mRelecture) != VK_SUCCESS) {
-				mRelecture = VK_NULL_HANDLE;
+			if (vkCreateBuffer(mData.device, &bi, nullptr, &mReadback) != VK_SUCCESS) {
+				mReadback = VK_NULL_HANDLE;
 				return;
 			}
-			VkMemoryRequirements besoin{};
-			vkGetBufferMemoryRequirements(mData.device, mRelecture, &besoin);
+			VkMemoryRequirements need{};
+			vkGetBufferMemoryRequirements(mData.device, mReadback, &need);
 			VkMemoryAllocateInfo ai{};
 			ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-			ai.allocationSize = besoin.size;
-			const VkMemoryPropertyFlags lisible = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-			if (!FindMemoryType(besoin.memoryTypeBits, lisible | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, ai.memoryTypeIndex) &&
-				!FindMemoryType(besoin.memoryTypeBits, lisible, ai.memoryTypeIndex)) {
-				LibererRelecture();
+			ai.allocationSize = need.size;
+			const VkMemoryPropertyFlags readable = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+			if (!FindMemoryType(need.memoryTypeBits, readable | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, ai.memoryTypeIndex) &&
+				!FindMemoryType(need.memoryTypeBits, readable, ai.memoryTypeIndex)) {
+				ReleaseReadback();
 				return;
 			}
-			if (vkAllocateMemory(mData.device, &ai, nullptr, &mRelectureMemoire) != VK_SUCCESS) {
-				mRelectureMemoire = VK_NULL_HANDLE;
-				LibererRelecture();
+			if (vkAllocateMemory(mData.device, &ai, nullptr, &mReadbackMemory) != VK_SUCCESS) {
+				mReadbackMemory = VK_NULL_HANDLE;
+				ReleaseReadback();
 				return;
 			}
-			if (vkBindBufferMemory(mData.device, mRelecture, mRelectureMemoire, 0) != VK_SUCCESS) {
-				LibererRelecture();
+			if (vkBindBufferMemory(mData.device, mReadback, mReadbackMemory, 0) != VK_SUCCESS) {
+				ReleaseReadback();
 				return;
 			}
-			mRelectureTaille = taille;
+			mReadbackSize = size;
 		}
 		// La passe de rendu laisse l'image prete a presenter (CreateRenderPass, finalLayout) : on l'emprunte, on la rend.
 		VkImageMemoryBarrier b{};
@@ -467,8 +467,8 @@ namespace nkentseu {
 							 nullptr, 1, &b);
 		VkBufferImageCopy zone{};
 		zone.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-		zone.imageExtent = {mChaineEtendue.width, mChaineEtendue.height, 1};
-		vkCmdCopyImageToBuffer(cmd, b.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, mRelecture, 1, &zone);
+		zone.imageExtent = {mChainExtent.width, mChainExtent.height, 1};
+		vkCmdCopyImageToBuffer(cmd, b.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, mReadback, 1, &zone);
 		b.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
 		b.dstAccessMask = 0;
 		b.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
@@ -479,16 +479,16 @@ namespace nkentseu {
 		t.dstAccessMask = VK_ACCESS_HOST_READ_BIT;
 		t.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 		t.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-		t.buffer = mRelecture;
+		t.buffer = mReadback;
 		t.size = VK_WHOLE_SIZE;
 		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT | VK_PIPELINE_STAGE_HOST_BIT, 0, 0,
 							 nullptr, 1, &t, 1, &b);
-		mRelectureEtendue = mChaineEtendue;
-		mImageGardee = true;
+		mReadbackExtent = mChainExtent;
+		mKeptImage = true;
 	}
 
-	bool NkVulkanContext::LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h) {
-		if (!mIsValid || !mImageGardee || !mRelecture)
+	bool NkVulkanContext::ReadLastImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h) {
+		if (!mIsValid || !mKeptImage || !mReadback)
 			return false;
 		const VkFormat f = mData.swapFormat;
 		const bool bgra = f == VK_FORMAT_B8G8R8A8_UNORM || f == VK_FORMAT_B8G8R8A8_SRGB;
@@ -496,10 +496,10 @@ namespace nkentseu {
 			return false; // autre format de chaine (10 bits, 16 bits flottants) : a venir
 		vkDeviceWaitIdle(mData.device); // la copie de la derniere image est finie
 		void *p = nullptr;
-		if (vkMapMemory(mData.device, mRelectureMemoire, 0, VK_WHOLE_SIZE, 0, &p) != VK_SUCCESS || !p)
+		if (vkMapMemory(mData.device, mReadbackMemory, 0, VK_WHOLE_SIZE, 0, &p) != VK_SUCCESS || !p)
 			return false;
-		w = mRelectureEtendue.width;
-		h = mRelectureEtendue.height;
+		w = mReadbackExtent.width;
+		h = mReadbackExtent.height;
 		const usize n = static_cast<usize>(w) * static_cast<usize>(h) * 4u;
 		rgba.Resize(n);
 		const uint8 *s = static_cast<const uint8 *>(p);
@@ -510,7 +510,7 @@ namespace nkentseu {
 			o[i + 2u] = s[i + (bgra ? 0u : 2u)];
 			o[i + 3u] = s[i + 3u];
 		}
-		vkUnmapMemory(mData.device, mRelectureMemoire);
+		vkUnmapMemory(mData.device, mReadbackMemory);
 		return true;
 	}
 
@@ -1211,10 +1211,10 @@ namespace nkentseu {
 		ci.imageExtent = mData.swapExtent;
 		ci.imageArrayLayers = 1;
 		ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-		// (21/12/2026, nkagency-22) lisible quand la surface le permet : la capture (CopierPourCapture) copie l'image.
-		mChaineLisible = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
-		mChaineEtendue = ci.imageExtent;
-		if (mChaineLisible)
+		// (21/12/2026, nkagency-22) lisible quand la surface le permet : la capture (CopyForCapture) copie l'image.
+		mReadableChain = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
+		mChainExtent = ci.imageExtent;
+		if (mReadableChain)
 			ci.imageUsage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
 
 		uint32 families[] = {mData.graphicsFamily, mData.presentFamily};
@@ -1480,11 +1480,11 @@ namespace nkentseu {
 	void NkVulkanContext::Present() {
 	}
 
-	void NkVulkanContext::KeepLastFrame(bool garder) {
-		mGarderImage = garder;
+	void NkVulkanContext::KeepLastFrame(bool keep) {
+		mKeepImage = keep;
 	}
 
-	bool NkVulkanContext::LireDerniereImage(NkVector<uint8> &, uint32 &, uint32 &) {
+	bool NkVulkanContext::ReadLastImage(NkVector<uint8> &, uint32 &, uint32 &) {
 		return false;
 	}
 

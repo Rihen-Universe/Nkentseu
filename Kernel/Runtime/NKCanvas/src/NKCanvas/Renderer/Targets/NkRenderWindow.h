@@ -163,7 +163,7 @@ namespace nkentseu {
 				 * @param garder Vrai pour garder les images présentées à partir de maintenant, faux pour cesser (la
 				 *               copie coûte à chaque image).
 				 */
-				void PrepareCapture(bool garder = true);
+				void PrepareCapture(bool keep = true);
 
 				/**
 				 * @brief Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier,

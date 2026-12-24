@@ -87,13 +87,13 @@ namespace nkentseu {
 				 * une allocation par trame sur le chemin le plus chaud du moteur
 				 * couterait plus cher que le calcul lui-meme.
 				 */
-				NkVector<NkVertex2D> mProjetes;
+				NkVector<NkVertex2D> mProjected;
 
 				/**
 				 * Vrai quand la projection et le viewport se ramenent a l'identite
 				 * pixel : le chemin rapide des sprites est alors exact.
 				 */
-				bool EnEspaceEcran(const NkSoftwareFramebuffer &fb) const noexcept;
+				bool InScreenSpace(const NkSoftwareFramebuffer &fb) const noexcept;
 
 				void BlitTexture(NkSoftwareFramebuffer &fb, const NkTexture *tex, const NkRect2i &srcRect, int32 dstX,
 								 int32 dstY, int32 dstW, int32 dstH, const NkColor2D &tint);

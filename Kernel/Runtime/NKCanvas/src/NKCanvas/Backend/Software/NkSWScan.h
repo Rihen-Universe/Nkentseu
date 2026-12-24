@@ -1,12 +1,12 @@
 #pragma once
 /**
- * @file NkSWBalayage.h
+ * @file NkSWScan.h
  * @brief Le balayage d'un triangle du rendu logiciel (quelles lignes, quels pixels), tenu à part pour qu'une arête
  *        partagée ne soit peinte qu'une fois.
  * @ingroup CanvasModule
  */
 // -----------------------------------------------------------------------------
-// @File    NkSWBalayage.h
+// @File    NkSWScan.h
 // @Brief   Le balayage d'un triangle du dorsal LOGICIEL : quelles lignes, quels pixels, quelles valeurs au
 //          premier pixel. La couleur, la texture et le melange restent a NkSoftwareRenderer2D.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -17,7 +17,7 @@
 // arete interieure. Cause : le balayage couvrait un pixel de trop a droite (`floor(xR + 0.5)`) et ses lignes
 // allaient de `ceil(yHaut)` a `floor(yBas)` en echantillonnant a `y + 0.5` ; une arete PARTAGEE par deux triangles
 // etait donc peinte deux fois, et deux couches d'alpha font une ligne. Le balayage vit ici pour que le banc
-// (NKCanvas_Tests, test_couverture_logicielle.cpp) mesure LE MEME code que le rendu, sans fenetre.
+// (NKCanvas_Tests, test_software_coverage.cpp) mesure LE MEME code que le rendu, sans fenetre.
 //
 // LA REGLE, celle des GPU (Direct3D, OpenGL, Vulkan) : un pixel est couvert quand son CENTRE (x + 0.5, y + 0.5)
 // est dans le triangle ; un centre pose exactement sur une arete gauche ou haute est couvert, sur une arete droite
@@ -35,7 +35,7 @@ namespace nkentseu {
 		 * @brief Un sommet tel que le balayage le lit : position en pixels, couleur 0..255, uv.
 		 * @ingroup CanvasModule
 		 */
-		struct NkSWSommet {
+		struct NkSWVertex {
 				float32 x, y;
 				float32 r, g, b, a;
 				float32 u, v;
@@ -60,36 +60,36 @@ namespace nkentseu {
 		 * @param derniere Reçoit l'indice de la dernière ligne couverte, ceil(yBas - 0,5) - 1 ; inférieur à premiere si
 		 *                 aucune ligne n'est couverte.
 		 */
-		inline void NkSWLignesCouvertes(float32 yHaut, float32 yBas, int32 &premiere, int32 &derniere) noexcept {
-			premiere = static_cast<int32>(ceilf(yHaut - 0.5f));
-			derniere = static_cast<int32>(ceilf(yBas - 0.5f)) - 1;
+		inline void NkSWCoveredLines(float32 yTop, float32 yBottom, int32 &first, int32 &last) noexcept {
+			first = static_cast<int32>(ceilf(yTop - 0.5f));
+			last = static_cast<int32>(ceilf(yBottom - 0.5f)) - 1;
 		}
 
 		/**
-		 * @brief Les pixels d'une ligne dont le centre tombe dans [xGauche, xDroite) : de `premier` a `dernier` compris.
-		 * @param xGauche Le bord gauche, en pixels (inclus).
-		 * @param xDroite Le bord droit, en pixels (exclu).
-		 * @param premier Reçoit l'indice du premier pixel couvert, ceil(xGauche - 0,5).
-		 * @param dernier Reçoit l'indice du dernier pixel couvert, ceil(xDroite - 0,5) - 1 ; inférieur à premier si
+		 * @brief Les pixels d'une ligne dont le centre tombe dans [xLeft, xRight) : de `premier` a `dernier` compris.
+		 * @param xLeft Le bord gauche, en pixels (inclus).
+		 * @param xRight Le bord droit, en pixels (exclu).
+		 * @param premier Reçoit l'indice du premier pixel couvert, ceil(xLeft - 0,5).
+		 * @param dernier Reçoit l'indice du dernier pixel couvert, ceil(xRight - 0,5) - 1 ; inférieur à premier si
 		 *                aucun pixel n'est couvert.
 		 */
-		inline void NkSWPixelsCouverts(float32 xGauche, float32 xDroite, int32 &premier, int32 &dernier) noexcept {
-			premier = static_cast<int32>(ceilf(xGauche - 0.5f));
-			dernier = static_cast<int32>(ceilf(xDroite - 0.5f)) - 1;
+		inline void NkSWCoveredPixels(float32 xLeft, float32 xRight, int32 &first, int32 &last) noexcept {
+			first = static_cast<int32>(ceilf(xLeft - 0.5f));
+			last = static_cast<int32>(ceilf(xRight - 0.5f)) - 1;
 		}
 
 		/**
 		 * @brief Un canal est UNI sur un span quand il varie de moins d'un demi-niveau sur TOUTE sa longueur (le chemin
 		 * rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
 		 * lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
-		 * @param pasParPixel La variation du canal d'un pixel au suivant.
+		 * @param stepPerPixel La variation du canal d'un pixel au suivant.
 		 * @param nbPixels Le nombre de pixels du span.
-		 * @return Vrai si |pasParPixel| x (nbPixels - 1) est sous 0,5 niveau : le canal peut être peint d'une seule
+		 * @return Vrai si |stepPerPixel| x (nbPixels - 1) est sous 0,5 niveau : le canal peut être peint d'une seule
 		 *         valeur.
 		 */
-		inline bool NkSWCanalUni(float32 pasParPixel, int32 nbPixels) noexcept {
+		inline bool NkSWUniformChannel(float32 stepPerPixel, int32 nbPixels) noexcept {
 			const float32 n = nbPixels > 1 ? static_cast<float32>(nbPixels - 1) : 0.f;
-			return fabsf(pasParPixel) * n < 0.5f;
+			return fabsf(stepPerPixel) * n < 0.5f;
 		}
 
 		/**
@@ -101,7 +101,7 @@ namespace nkentseu {
 		 * @param o Reçoit le point de l'arête à cette hauteur, avec ses couleurs et ses uv interpolées ; si l'arête est
 		 *          horizontale (écart en y sous 1e-6), reçoit a.
 		 */
-		inline void NkSWSurArete(const NkSWSommet &a, const NkSWSommet &b, float32 y, NkSWSommet &o) noexcept {
+		inline void NkSWOnEdge(const NkSWVertex &a, const NkSWVertex &b, float32 y, NkSWVertex &o) noexcept {
 			const float32 dy = b.y - a.y;
 			if (fabsf(dy) < 1e-6f) {
 				o = a;
@@ -136,27 +136,27 @@ namespace nkentseu {
 		 *                la ligne y, la valeur au centre de x0 et le pas par pixel.
 		 */
 		template <typename FnSpan>
-		inline void NkSWBalayerTriangle(const NkSWSommet &s0, const NkSWSommet &s1, const NkSWSommet &s2, int32 cx0,
-										int32 cy0, int32 cx1, int32 cy1, FnSpan &&peindre) {
-			NkSWSommet sv[3] = {s0, s1, s2};
+		inline void NkSWScanTriangle(const NkSWVertex &s0, const NkSWVertex &s1, const NkSWVertex &s2, int32 cx0,
+										int32 cy0, int32 cx1, int32 cy1, FnSpan &&paint) {
+			NkSWVertex sv[3] = {s0, s1, s2};
 			// Tri par y croissant (stable, trois elements).
 			if (sv[0].y > sv[1].y) {
-				const NkSWSommet t = sv[0];
+				const NkSWVertex t = sv[0];
 				sv[0] = sv[1];
 				sv[1] = t;
 			}
 			if (sv[1].y > sv[2].y) {
-				const NkSWSommet t = sv[1];
+				const NkSWVertex t = sv[1];
 				sv[1] = sv[2];
 				sv[2] = t;
 			}
 			if (sv[0].y > sv[1].y) {
-				const NkSWSommet t = sv[0];
+				const NkSWVertex t = sv[0];
 				sv[0] = sv[1];
 				sv[1] = t;
 			}
 			int32 yMin = 0, yMax = -1;
-			NkSWLignesCouvertes(sv[0].y, sv[2].y, yMin, yMax);
+			NkSWCoveredLines(sv[0].y, sv[2].y, yMin, yMax);
 			if (yMin < cy0)
 				yMin = cy0;
 			if (yMax > cy1 - 1)
@@ -167,19 +167,19 @@ namespace nkentseu {
 			NkSWSpan s;
 			for (int32 y = yMin; y <= yMax; ++y) {
 				const float32 fy = static_cast<float32>(y) + 0.5f;
-				NkSWSommet g, d;
-				NkSWSurArete(sv[0], sv[2], fy, g); // cote long
+				NkSWVertex g, d;
+				NkSWOnEdge(sv[0], sv[2], fy, g); // cote long
 				if (fy < sv[1].y)
-					NkSWSurArete(sv[0], sv[1], fy, d);
+					NkSWOnEdge(sv[0], sv[1], fy, d);
 				else
-					NkSWSurArete(sv[1], sv[2], fy, d);
+					NkSWOnEdge(sv[1], sv[2], fy, d);
 				if (g.x > d.x) {
-					const NkSWSommet t = g;
+					const NkSWVertex t = g;
 					g = d;
 					d = t;
 				}
 				int32 x0 = 0, x1 = -1;
-				NkSWPixelsCouverts(g.x, d.x, x0, x1);
+				NkSWCoveredPixels(g.x, d.x, x0, x1);
 				if (x0 < cx0)
 					x0 = cx0;
 				if (x1 > cx1 - 1)
@@ -204,7 +204,7 @@ namespace nkentseu {
 				s.a = g.a + s.da * dx;
 				s.u = g.u + s.du * dx;
 				s.v = g.v + s.dv * dx;
-				peindre(s);
+				paint(s);
 			}
 		}
 

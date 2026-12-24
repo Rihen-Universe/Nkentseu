@@ -141,10 +141,10 @@ namespace nkentseu {
 		// Callbacks dispatch table NkTexture
 		// =============================================================================
 		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
-		static uint32 DX11_CreerTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+		static uint32 DX11_CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (!gDX11Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
-			const uint8 *rgba = niv[0];
+			const uint8 *rgba = level[0];
 
 			D3D11_TEXTURE2D_DESC td{};
 			td.Width = w;
@@ -162,7 +162,7 @@ namespace nkentseu {
 				(void)lh;
 				if (lw == 0)
 					lw = 1;
-				init[l].pSysMem = niv[l];
+				init[l].pSysMem = level[l];
 				init[l].SysMemPitch = lw * 4;
 			}
 
@@ -198,13 +198,13 @@ namespace nkentseu {
 		}
 
 		uint32 NkDX11Renderer2D::CreateDX11Texture(uint32 w, uint32 h, const uint8 *rgba) {
-			const uint8 *niv[1] = {rgba};
-			return DX11_CreerTextureN(w, h, 1u, niv);
+			const uint8 *level[1] = {rgba};
+			return DX11_CreateTextureN(w, h, 1u, level);
 		}
 
 		// (mips-1) Texture avec niveaux reduits (NkTextureBackend::CreateMips).
-		static uint32 DX11_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
-			return DX11_CreerTextureN(w, h, n, niv);
+		static uint32 DX11_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+			return DX11_CreateTextureN(w, h, n, level);
 		}
 
 		void NkDX11Renderer2D::UpdateDX11Texture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
@@ -309,7 +309,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkDX11Renderer2D::CreateDX11Texture;
-				backend.CreateMips = &DX11_CreerTextureMips; // (mips-1)
+				backend.CreateMips = &DX11_CreateTextureMips; // (mips-1)
 				backend.Update = &NkDX11Renderer2D::UpdateDX11Texture;
 				backend.Destroy = &NkDX11Renderer2D::DeleteDX11Texture;
 				backend.SetFilter = &NkDX11Renderer2D::SetDX11TextureFilter;
@@ -628,34 +628,34 @@ namespace nkentseu {
 			// seulement quand il est plein. Avant, CHAQUE envoi, fut-il de six sommets, demandait au pilote un tampon
 			// neuf de 5,2 Mo et un autre de 1,6 Mo : a 519 envois par image, 25 ms de la salle de NKAgency.
 			// NK_ENVOI_AVANT & 2 : l'ancien chemin, pour comparer dans le meme binaire.
-			static const bool neufChaqueFois = [] {
+			static const bool newEachTime = [] {
 				const char *e = getenv("NK_ENVOI_AVANT");
 				return e && ((e[0] - '0') & 2) != 0;
 			}();
-			if (neufChaqueFois || mPosVB + vCount > kMaxVertices || mPosIB + iCount > kMaxIndices) {
+			if (newEachTime || mPosVB + vCount > kMaxVertices || mPosIB + iCount > kMaxIndices) {
 				mPosVB = 0;
 				mPosIB = 0;
-				++mStats.tamponsNeufs;
+				++mStats.newBuffers;
 			}
-			const uint32 premierSommet = mPosVB, premierIndice = mPosIB;
+			const uint32 firstVertex = mPosVB, firstIndex = mPosIB;
 
 			// Upload vertices
 			{
 				D3D11_MAPPED_SUBRESOURCE m{};
-				if (FAILED(mDevCtx->Map(mVB.Get(), 0, premierSommet == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
+				if (FAILED(mDevCtx->Map(mVB.Get(), 0, firstVertex == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
 										0, &m)))
 					return;
-				memcpy(static_cast<NkVertex2D *>(m.pData) + premierSommet, verts, vCount * sizeof(NkVertex2D));
+				memcpy(static_cast<NkVertex2D *>(m.pData) + firstVertex, verts, vCount * sizeof(NkVertex2D));
 				mDevCtx->Unmap(mVB.Get(), 0);
 			}
 
 			// Upload indices
 			{
 				D3D11_MAPPED_SUBRESOURCE m{};
-				if (FAILED(mDevCtx->Map(mIB.Get(), 0, premierIndice == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
+				if (FAILED(mDevCtx->Map(mIB.Get(), 0, firstIndex == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
 										0, &m)))
 					return;
-				memcpy(static_cast<uint32 *>(m.pData) + premierIndice, idx, iCount * sizeof(uint32));
+				memcpy(static_cast<uint32 *>(m.pData) + firstIndex, idx, iCount * sizeof(uint32));
 				mDevCtx->Unmap(mIB.Get(), 0);
 			}
 			mPosVB += vCount;
@@ -715,7 +715,7 @@ namespace nkentseu {
 				}
 				mDevCtx->PSSetShaderResources(0, 1, &srv);
 				mDevCtx->PSSetSamplers(0, 1, &sampler);
-				mDevCtx->DrawIndexed((UINT)group.indexCount, premierIndice + group.indexStart, (INT)premierSommet);
+				mDevCtx->DrawIndexed((UINT)group.indexCount, firstIndex + group.indexStart, (INT)firstVertex);
 			}
 		}
 

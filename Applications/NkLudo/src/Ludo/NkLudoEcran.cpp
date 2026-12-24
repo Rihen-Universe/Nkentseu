@@ -6,7 +6,7 @@
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 #include "Ludo/NkLudoEcran.h"
-#include "NKCanvas/App/NkCanvasTexte.h"
+#include "NKCanvas/App/NkCanvasText.h"
 #include "NKContainers/String/NkString.h"
 
 namespace nkentseu {
@@ -16,20 +16,20 @@ namespace nkentseu {
 			namespace {
 				// Aides de texte : `topY` est le HAUT du texte, pas sa ligne de base.
 				// ⚠️ RELAIS, plus des implementations : le corps vit dans
-				// NKCanvas/App/NkCanvasTexte.h, en fonctions LIBRES. Ces trois
+				// NKCanvas/App/NkCanvasText.h, en fonctions LIBRES. Ces trois
 				// copies existaient parce que les aides avaient d'abord ete
 				// rangees en methodes protegees de NkCanvasGuiApp — invisibles
 				// depuis un fichier de dessin. Corrige le 2026-09-01.
 				float32 MesurerW(NkGuiFont *f, const char *s) noexcept {
-					return renderer::NkTexteLargeur(f, s);
+					return renderer::NkTextWidth(f, s);
 				}
 				void Texte(NkGuiDrawList &dl, NkGuiFont *f, float32 x, float32 topY, const char *s, const NkColor &c,
 						   float32 maxWidth = -1.f) {
-					renderer::NkTexte(dl, f, x, topY, s, c, maxWidth);
+					renderer::NkDrawText(dl, f, x, topY, s, c, maxWidth);
 				}
 				void TexteDansBoite(NkGuiDrawList &dl, NkGuiFont *f, const NkRect &box, const char *s,
 									const NkColor &c) {
-					renderer::NkTexteDansBoite(dl, f, box, s, c);
+					renderer::NkTextInBox(dl, f, box, s, c);
 				}
 
 				/// Un de avec de VRAIS points, pas un chiffre : on lit un de d'un

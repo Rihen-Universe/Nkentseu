@@ -18,9 +18,9 @@
 // 1. GRILLE RÉGULIÈRE (BuildGrid). L'image est découpée en `colonnes x lignes`
 //    cases égales, après retrait des marges de bord et des écarts entre cases.
 //    Pour la case (c, l), l'origine est
-//        x = margeGauche + c * (largeurCase + ecartX),
-//        y = margeHaut   + l * (hauteurCase + ecartY),
-//    avec largeurCase = (largeurImage - margeGauche - margeDroite
+//        x = marginLeft + c * (largeurCase + ecartX),
+//        y = marginTop   + l * (hauteurCase + ecartY),
+//    avec largeurCase = (imageWidth - marginLeft - marginRight
 //                        - (colonnes - 1) * ecartX) / colonnes (division entière).
 //    Une planche réelle porte souvent, dans chaque case, autre chose que le
 //    dessin : une case à cocher, une étiquette. La « zone utile » (fractions de
@@ -55,12 +55,12 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkSheetGrid {
-				int32 colonnes = 1;
-				int32 lignes = 1;
-				int32 margeGauche = 0, margeHaut = 0, margeDroite = 0, margeBas = 0; ///< pixels
-				int32 ecartX = 0, ecartY = 0;										   ///< pixels entre deux cases
+				int32 columns = 1;
+				int32 lines = 1;
+				int32 marginLeft = 0, marginTop = 0, marginRight = 0, marginBottom = 0; ///< pixels
+				int32 gapX = 0, gapY = 0;										   ///< pixels entre deux cases
 				// Zone utile de chaque case, en fractions de la case (0..1).
-				float32 utileX = 0.f, utileY = 0.f, utileL = 1.f, utileH = 1.f;
+				float32 usefulX = 0.f, usefulY = 0.f, usefulL = 1.f, usefulH = 1.f;
 		};
 
 		/**
@@ -68,7 +68,7 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkSheetCell {
-				char nom[48] = {0};
+				char name[48] = {0};
 				math::NkRect2i rect;
 		};
 
@@ -82,27 +82,27 @@ namespace nkentseu {
 			public:
 				/**
 				 * @brief Decoupe en grille. Rend le nombre de rectangles (colonnes x lignes), 0 si invalide.
-				 * @param largeurImage La largeur de l'image, en pixels.
-				 * @param hauteurImage La hauteur de l'image, en pixels.
+				 * @param imageWidth La largeur de l'image, en pixels.
+				 * @param imageHeight La hauteur de l'image, en pixels.
 				 * @param g Les paramètres de la grille : colonnes et lignes, marges, écarts, zone utile.
 				 * @return Le nombre de cases (colonnes x lignes) ; 0 si la grille ou l'image est invalide, ou si une
 				 *         case aurait une taille nulle.
 				 */
-				int32 BuildGrid(int32 largeurImage, int32 hauteurImage, const NkSheetGrid &g);
+				int32 BuildGrid(int32 imageWidth, int32 imageHeight, const NkSheetGrid &g);
 
 				/**
 				 * @brief Detection sur fond uni (voir l'en-tete). `fond` : couleur du fond ;
-				 * `tolerance` : ecart par canal tolere ; `ecartMin` : lignes vides pour
-				 * separer deux dessins ; `tailleMin` : plus petite bande retenue.
+				 * `tolerance` : ecart par canal tolere ; `gapMin` : lignes vides pour
+				 * separer deux dessins ; `sizeMin` : plus petite bande retenue.
 				 * @param image L'image de la planche.
 				 * @param fond La couleur du fond.
 				 * @param tolerance L'écart toléré par canal pour qu'un pixel compte comme du fond.
-				 * @param ecartMin Le nombre de lignes (ou colonnes) vides qui sépare deux dessins.
-				 * @param tailleMin La plus petite bande retenue, en pixels.
+				 * @param gapMin Le nombre de lignes (ou colonnes) vides qui sépare deux dessins.
+				 * @param sizeMin La plus petite bande retenue, en pixels.
 				 * @return Le nombre de dessins trouvés ; 0 si l'image n'est pas valide.
 				 */
-				int32 BuildAuto(const NkImage &image, const math::NkColor &fond, int32 tolerance, int32 ecartMin = 3,
-								int32 tailleMin = 8);
+				int32 BuildAuto(const NkImage &image, const math::NkColor &background, int32 tolerance, int32 gapMin = 3,
+								int32 sizeMin = 8);
 
 				/**
 				 * @brief Resserre chaque rectangle sur les pixels occupes (autres que le fond) qu'il
@@ -112,7 +112,7 @@ namespace nkentseu {
 				 * @param fond La couleur du fond.
 				 * @param tolerance L'écart toléré par canal.
 				 */
-				void Tighten(const NkImage &image, const math::NkColor &fond, int32 tolerance);
+				void Tighten(const NkImage &image, const math::NkColor &background, int32 tolerance);
 
 				/**
 				 * @brief (07/11, 1.5.8) EXTRAIT la sous-image `indice` de `image` : copie du rectangle, FOND retire (les pixels proches de `fond` ET reliés au bord par un
@@ -125,7 +125,7 @@ namespace nkentseu {
 				 * @param out Reçoit la sous-image RGBA, fond rendu transparent et recadrée.
 				 * @return Vrai si la sous-image est extraite.
 				 */
-				bool Extract(const NkImage &image, int32 indice, const math::NkColor &fond, int32 tolerance, NkImage &out) const;
+				bool Extract(const NkImage &image, int32 index, const math::NkColor &background, int32 tolerance, NkImage &out) const;
 
 				/**
 				 * @brief Noms dans l'ordre de lecture : `noms[0]` pour le premier rectangle, etc.
@@ -133,13 +133,13 @@ namespace nkentseu {
 				 *             est coupé à 47 caractères.
 				 * @param n Le nombre de noms ; les noms au-delà du nombre de cases sont ignorés.
 				 */
-				void SetNames(const char *const *noms, int32 n);
+				void SetNames(const char *const *names, int32 n);
 				/**
 				 * @brief Renomme une case.
 				 * @param indice L'indice de la case ; hors planche, rien ne change.
 				 * @param nom Le nouveau nom, coupé à 47 caractères ; nullptr donne un nom vide.
 				 */
-				void Rename(int32 indice, const char *nom);
+				void Rename(int32 index, const char *name);
 
 				/**
 				 * @brief Le nombre de cases.
@@ -154,16 +154,16 @@ namespace nkentseu {
 				 * @return La case, ou nullptr si l'indice est hors planche ; l'adresse change après une nouvelle
 				 *         construction.
 				 */
-				const NkSheetCell *Get(int32 indice) const noexcept;
+				const NkSheetCell *Get(int32 index) const noexcept;
 				/**
 				 * @brief Rectangle d'un nom, nullptr s'il n'existe pas.
 				 * @param nom Le nom cherché, comparé à l'exact ; nullptr ne trouve rien.
 				 * @return Le rectangle de la première case de ce nom, ou nullptr.
 				 */
-				const math::NkRect2i *Find(const char *nom) const noexcept;
+				const math::NkRect2i *Find(const char *name) const noexcept;
 
 			private:
-				void NommerParDefaut();
+				void NameByDefault();
 				NkVector<NkSheetCell> mCases;
 		};
 

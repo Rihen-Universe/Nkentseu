@@ -85,7 +85,7 @@ namespace nkentseu {
 		};
 
 		const bool veut41 = gl.majorVersion >= 4;
-		struct Essai { bool accel, msaa, profil41; const char *nom; };
+		struct Essai { bool accel, msaa, profil41; const char *name; };
 		const Essai essais[] = {
 			{true, true, veut41, "demande complete"},
 			{true, false, veut41, "sans MSAA"},
@@ -99,7 +99,7 @@ namespace nkentseu {
 			pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs.Data()];
 			if (pf) {
 				if (&e != &essais[0])
-					NK_GL_LOG("pixel format obtenu en repli : %s\n", e.nom);
+					NK_GL_LOG("pixel format obtenu en repli : %s\n", e.name);
 				break;
 			}
 		}

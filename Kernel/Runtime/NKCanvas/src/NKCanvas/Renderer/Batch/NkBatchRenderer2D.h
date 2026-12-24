@@ -91,7 +91,7 @@ namespace nkentseu {
 				 * @brief Centre du rectangle de reference des politiques d'ajustement.
 				 * @return Le centre du rectangle de conception (mDesignSize / 2), en unités de la vue.
 				 */
-				NkVec2f CentreDeReference() const noexcept;
+				NkVec2f ReferenceCenter() const noexcept;
 
 				/**
 				 * @brief Pose la vue SANS la marquer custom. Reserve a la machinerie interne

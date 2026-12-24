@@ -320,12 +320,12 @@ namespace nkentseu {
 		// =============================================================================
 
 		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
-		static uint32 VkCreerTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+		static uint32 VkCreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			VkDevice dev = gVkTexRegistry.device;
 			VkPhysicalDevice phys = gVkTexRegistry.physicalDevice;
 			if (!dev || !phys || !w || !h || n == 0)
 				return 0;
-			const uint8 *rgba = niv[0];
+			const uint8 *rgba = level[0];
 
 			// ── VkImage device-local (sampling + transfert dst) ──────────────────
 			VkImageCreateInfo ici{};
@@ -374,7 +374,7 @@ namespace nkentseu {
 						lw = 1;
 					if (lh == 0)
 						lh = 1;
-					ok = niv[l] && VkTexUploadPixels(entry.image, 0, 0, lw, lh, niv[l], true, l);
+					ok = level[l] && VkTexUploadPixels(entry.image, 0, 0, lw, lh, level[l], true, l);
 				}
 				if (!ok) {
 					vkDestroyImage(dev, entry.image, nullptr);
@@ -446,13 +446,13 @@ namespace nkentseu {
 		}
 
 		uint32 NkVulkanRenderer2D::CreateVulkanTexture(uint32 w, uint32 h, const uint8 *rgba) {
-			const uint8 *niv[1] = {rgba};
-			return VkCreerTextureN(w, h, 1u, niv);
+			const uint8 *level[1] = {rgba};
+			return VkCreateTextureN(w, h, 1u, level);
 		}
 
 		// (mips-1) NkTextureBackend::CreateMips. Le sampler est partage et deja trilineaire (maxLod illimite).
-		static uint32 VkCreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
-			return VkCreerTextureN(w, h, n, niv);
+		static uint32 VkCreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+			return VkCreateTextureN(w, h, n, level);
 		}
 
 		void NkVulkanRenderer2D::UpdateVulkanTexture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h,
@@ -559,7 +559,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkVulkanRenderer2D::CreateVulkanTexture;
-				backend.CreateMips = &VkCreerTextureMips; // (mips-1)
+				backend.CreateMips = &VkCreateTextureMips; // (mips-1)
 				backend.Update = &NkVulkanRenderer2D::UpdateVulkanTexture;
 				backend.Destroy = &NkVulkanRenderer2D::DeleteVulkanTexture;
 				backend.SetFilter = &NkVulkanRenderer2D::SetVulkanTextureFilter;

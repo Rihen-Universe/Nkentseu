@@ -53,26 +53,26 @@ namespace nkentseu {
 		//     PREMIERE instance vue est attribuee ; les groupes des autres instances
 		//     sont comptes a part et imprimes -- s'ils ne valent pas 0, l'attribution
 		//     ne couvre qu'une partie du rendu, et c'est dit.
-		struct NkReleveGroupes {
-				bool decide = false, actif = false;
+		struct NkGroupsRecord {
+				bool decide = false, active = false;
 				const void *instance = nullptr;
-				int64 images = 0, ouverts = 0, retires = 0, autresInstances = 0;
+				int64 images = 0, open = 0, removed = 0, otherInstances = 0;
 				int64 combi[16] = {0};
-				uint32 drawCallsDepart = 0;
-				bool departPose = false;
+				uint32 drawCallsStart = 0;
+				bool startPose = false;
 				// le groupe PRECEDENT, conserve a travers les vidages
-				bool dernierValide = false;
-				const NkTexture *dernierTex = nullptr;
-				NkBlendMode dernierBlend = NkBlendMode::NK_ALPHA;
-				bool dernierClip = false;
-				NkRect2i dernierRect{};
+				bool lastValid = false;
+				const NkTexture *lastTex = nullptr;
+				NkBlendMode lastBlend = NkBlendMode::NK_ALPHA;
+				bool lastClip = false;
+				NkRect2i lastRect{};
 		};
-		static NkReleveGroupes &ReleveGroupes() {
-			static NkReleveGroupes r;
+		static NkGroupsRecord &GroupsRecord() {
+			static NkGroupsRecord r;
 			if (!r.decide) {
 				r.decide = true;
 				const char *v = std::getenv("NK_PHASES");
-				r.actif = v && v[0] == '2';
+				r.active = v && v[0] == '2';
 			}
 			return r;
 		}
@@ -111,16 +111,16 @@ namespace nkentseu {
 			Flush();
 			EndBackend();
 			mInFrame = false;
-			NkReleveGroupes &rel = ReleveGroupes();
-			if (rel.actif && rel.instance == this) {
-				if (!rel.departPose) {
+			NkGroupsRecord &rel = GroupsRecord();
+			if (rel.active && rel.instance == this) {
+				if (!rel.startPose) {
 					// L'amorce est posee APRES le premier vidage : on retire ce que ce
 					// premier vidage a soumis des ouverts deja comptes, pour que la
 					// fermeture porte sur la meme fenetre.
-					rel.departPose = true;
-					rel.drawCallsDepart = mStats.drawCalls;
-					rel.ouverts = 0;
-					rel.retires = 0;
+					rel.startPose = true;
+					rel.drawCallsStart = mStats.drawCalls;
+					rel.open = 0;
+					rel.removed = 0;
 					for (int32 i = 0; i < 16; ++i)
 						rel.combi[i] = 0;
 					return;
@@ -128,34 +128,34 @@ namespace nkentseu {
 				++rel.images;
 				if ((rel.images % 300) == 0) {
 					const float64 img = (float64)rel.images;
-					const int64 soumis = (int64)(mStats.drawCalls - rel.drawCallsDepart);
-					static const char *const kNom[16] = {
+					const int64 submitted = (int64)(mStats.drawCalls - rel.drawCallsStart);
+					static const char *const kName[16] = {
 						"(rien ne change, liste non vide) IMPOSSIBLE", "T", "B", "T+B", "C", "T+C", "B+C", "T+B+C",
 						"V seul (vidage, AUCUN attribut ne change)", "T (apres vidage)", "B (apres vidage)",
 						"T+B (apres vidage)", "C (apres vidage)", "T+C (apres vidage)", "B+C (apres vidage)",
 						"T+B+C (apres vidage)"};
 					std::printf("[groupes] %lld images ; %lld groupes ouverts (= %.1f par image)\n",
-								(long long)rel.images, (long long)rel.ouverts, (float64)rel.ouverts / img);
+								(long long)rel.images, (long long)rel.open, (float64)rel.open / img);
 					for (int32 i = 0; i < 16; ++i)
 						if (rel.combi[i] || i == 0)
-							std::printf("[groupes]   %-44s %8lld  (%6.1f par image, %5.1f %%)\n", kNom[i],
+							std::printf("[groupes]   %-44s %8lld  (%6.1f par image, %5.1f %%)\n", kName[i],
 										(long long)rel.combi[i], (float64)rel.combi[i] / img,
-										rel.ouverts ? 100.0 * (float64)rel.combi[i] / (float64)rel.ouverts : 0.0);
-					int64 avecT = 0, avecB = 0, avecC = 0, avecV = 0;
+										rel.open ? 100.0 * (float64)rel.combi[i] / (float64)rel.open : 0.0);
+					int64 withT = 0, withB = 0, withC = 0, withV = 0;
 					for (int32 i = 0; i < 16; ++i) {
-						if (i & 1) avecT += rel.combi[i];
-						if (i & 2) avecB += rel.combi[i];
-						if (i & 4) avecC += rel.combi[i];
-						if (i & 8) avecV += rel.combi[i];
+						if (i & 1) withT += rel.combi[i];
+						if (i & 2) withB += rel.combi[i];
+						if (i & 4) withC += rel.combi[i];
+						if (i & 8) withV += rel.combi[i];
 					}
 					std::printf("[groupes]   (non exclusifs) texture %lld | melange %lld | rognage %lld | apres vidage %lld\n",
-								(long long)avecT, (long long)avecB, (long long)avecC, (long long)avecV);
+								(long long)withT, (long long)withB, (long long)withC, (long long)withV);
 					std::printf("[groupes]   FERMETURE : ouverts %lld contre soumis %lld + vides retires %lld = %lld "
 								"-- ecart %lld\n",
-								(long long)rel.ouverts, (long long)soumis, (long long)rel.retires,
-								(long long)(soumis + rel.retires), (long long)(rel.ouverts - soumis - rel.retires));
+								(long long)rel.open, (long long)submitted, (long long)rel.removed,
+								(long long)(submitted + rel.removed), (long long)(rel.open - submitted - rel.removed));
 					std::printf("[groupes]   autres instances (non attribuees) : %lld\n",
-								(long long)rel.autresInstances);
+								(long long)rel.otherInstances);
 					std::fflush(stdout);
 				}
 			}
@@ -183,9 +183,9 @@ namespace nkentseu {
 			}
 
 			{
-				NkReleveGroupes &rel = ReleveGroupes();
-				if (rel.actif && rel.instance == this)
-					rel.retires += (int64)(mGroups.Size() - validCount);
+				NkGroupsRecord &rel = GroupsRecord();
+				if (rel.active && rel.instance == this)
+					rel.removed += (int64)(mGroups.Size() - validCount);
 			}
 			if (validCount > 0) {
 				// Applique le clip courant juste avant la soumission : tout le batch
@@ -200,7 +200,7 @@ namespace nkentseu {
 				if (iSub > kMaxIndices)
 					iSub = kMaxIndices - (kMaxIndices % 3);
 				SubmitBatches(mGroups.Data(), validCount, mVertices.Data(), vSub, mIndices.Data(), iSub);
-				++mStats.vidages;
+				++mStats.flushes;
 				mStats.drawCalls += validCount;
 				mStats.vertexCount += mVertices.Size();
 				mStats.indexCount += mIndices.Size();
@@ -330,13 +330,13 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// CentreDeReference — le centre du rectangle de reference, (0,0)-(design).
+		// ReferenceCenter — le centre du rectangle de reference, (0,0)-(design).
 		//
 		// Tant que l'utilisateur n'a pas pose sa propre camera, une politique
 		// d'ajustement doit cadrer le monde de reference, pas le centre de la
 		// fenetre : sinon la scene dessinee en 0..L x 0..H se retrouve decalee d'un
 		// demi-ecran des que la fenetre n'a pas la taille de la reference.
-		NkVec2f NkBatchRenderer2D::CentreDeReference() const noexcept {
+		NkVec2f NkBatchRenderer2D::ReferenceCenter() const noexcept {
 			return NkVec2f{mDesignSize.x * 0.5f, mDesignSize.y * 0.5f};
 		}
 
@@ -378,16 +378,16 @@ namespace nkentseu {
 
 			// Reference des politiques d'ajustement. Sans reference utilisable, elles
 			// n'ont aucun sens : on retombe sur le suivi de fenetre.
-			NkResizePolicy politique = mResizePolicy;
-			const bool referenceValide = mDesignSize.x > 0.f && mDesignSize.y > 0.f;
-			if (!referenceValide && politique != NkResizePolicy::NK_FOLLOW_WINDOW) {
-				politique = NkResizePolicy::NK_FOLLOW_WINDOW;
+			NkResizePolicy policy = mResizePolicy;
+			const bool referenceValid = mDesignSize.x > 0.f && mDesignSize.y > 0.f;
+			if (!referenceValid && policy != NkResizePolicy::NK_FOLLOW_WINDOW) {
+				policy = NkResizePolicy::NK_FOLLOW_WINDOW;
 			}
 
 			// Viewport plein-cadre par defaut ; les ajustements le retreciront.
 			mViewport = {0, 0, iw, ih};
 
-			switch (politique) {
+			switch (policy) {
 				case NkResizePolicy::NK_FOLLOW_WINDOW: {
 					// Un pixel reste un pixel : la vue prend la taille de la fenetre.
 					if (!mViewIsCustom) {
@@ -410,7 +410,7 @@ namespace nkentseu {
 					NkView2D v = mCurrentView;
 					v.size = mDesignSize;
 					if (!mViewIsCustom)
-						v.center = CentreDeReference();
+						v.center = ReferenceCenter();
 					SetViewInternal(v);
 					break;
 				}
@@ -420,29 +420,29 @@ namespace nkentseu {
 					// Rapport conserve, tout le monde de reference visible, bandes sur
 					// deux cotes. La vue garde la taille de reference ; c'est le viewport
 					// qui retrecit et se centre.
-					float32 echelle = fw / mDesignSize.x;
-					const float32 echelleY = fh / mDesignSize.y;
-					if (echelleY < echelle)
-						echelle = echelleY;
+					float32 scale = fw / mDesignSize.x;
+					const float32 scaleY = fh / mDesignSize.y;
+					if (scaleY < scale)
+						scale = scaleY;
 
-					if (politique == NkResizePolicy::NK_INTEGER_SCALE && echelle >= 1.f) {
+					if (policy == NkResizePolicy::NK_INTEGER_SCALE && scale >= 1.f) {
 						// Arrondi a l'entier inferieur : chaque pixel de reference occupe
 						// un carre entier de pixels ecran, sans quoi le pixel art bave.
 						// En dessous de 1, l'entier vaudrait zero : on garde l'ajustement
 						// exact, faute de mieux.
-						echelle = static_cast<float32>(static_cast<int32>(echelle));
-						if (echelle < 1.f)
-							echelle = 1.f;
+						scale = static_cast<float32>(static_cast<int32>(scale));
+						if (scale < 1.f)
+							scale = 1.f;
 					}
 
-					const int32 vw = static_cast<int32>(mDesignSize.x * echelle + 0.5f);
-					const int32 vh = static_cast<int32>(mDesignSize.y * echelle + 0.5f);
+					const int32 vw = static_cast<int32>(mDesignSize.x * scale + 0.5f);
+					const int32 vh = static_cast<int32>(mDesignSize.y * scale + 0.5f);
 					mViewport = {(iw - vw) / 2, (ih - vh) / 2, vw, vh};
 
 					NkView2D v = mCurrentView;
 					v.size = mDesignSize;
 					if (!mViewIsCustom)
-						v.center = CentreDeReference();
+						v.center = ReferenceCenter();
 					SetViewInternal(v);
 					break;
 				}
@@ -452,19 +452,19 @@ namespace nkentseu {
 					// l'axe le plus long. Ici c'est la VUE qui retrecit, pas le viewport :
 					// on regarde une part plus etroite du monde de reference, et elle
 					// occupe tout l'ecran sans deformation.
-					const float32 rapportFenetre = fw / fh;
-					const float32 rapportReference = mDesignSize.x / mDesignSize.y;
+					const float32 windowRatio = fw / fh;
+					const float32 referenceRatio = mDesignSize.x / mDesignSize.y;
 
 					NkView2D v = mCurrentView;
-					if (rapportFenetre > rapportReference) {
+					if (windowRatio > referenceRatio) {
 						// Fenetre plus large : on garde la largeur, on rogne en hauteur.
-						v.size = {mDesignSize.x, mDesignSize.x / rapportFenetre};
+						v.size = {mDesignSize.x, mDesignSize.x / windowRatio};
 					} else {
 						// Fenetre plus haute : on garde la hauteur, on rogne en largeur.
-						v.size = {mDesignSize.y * rapportFenetre, mDesignSize.y};
+						v.size = {mDesignSize.y * windowRatio, mDesignSize.y};
 					}
 					if (!mViewIsCustom)
-						v.center = CentreDeReference();
+						v.center = ReferenceCenter();
 					SetViewInternal(v);
 					break;
 				}
@@ -490,34 +490,34 @@ namespace nkentseu {
 				needNew = (back.texture != tex || back.blendMode != blend);
 			}
 			if (needNew) {
-				NkReleveGroupes &rel = ReleveGroupes();
-				if (rel.actif) {
+				NkGroupsRecord &rel = GroupsRecord();
+				if (rel.active) {
 					if (!rel.instance)
 						rel.instance = this;
 					if (rel.instance != this) {
-						++rel.autresInstances;
+						++rel.otherInstances;
 					} else {
 						int32 m = mGroups.Empty() ? 8 : 0;
-						if (rel.dernierValide) {
-							if (tex != rel.dernierTex)
+						if (rel.lastValid) {
+							if (tex != rel.lastTex)
 								m |= 1;
-							if (blend != rel.dernierBlend)
+							if (blend != rel.lastBlend)
 								m |= 2;
-							const bool rectDiffere =
-								mHasClip && rel.dernierClip
-								&& (mClipRect.x != rel.dernierRect.x || mClipRect.y != rel.dernierRect.y
-									|| mClipRect.width != rel.dernierRect.width
-									|| mClipRect.height != rel.dernierRect.height);
-							if (mHasClip != rel.dernierClip || rectDiffere)
+							const bool rectDeferred =
+								mHasClip && rel.lastClip
+								&& (mClipRect.x != rel.lastRect.x || mClipRect.y != rel.lastRect.y
+									|| mClipRect.width != rel.lastRect.width
+									|| mClipRect.height != rel.lastRect.height);
+							if (mHasClip != rel.lastClip || rectDeferred)
 								m |= 4;
 						}
-						++rel.ouverts;
+						++rel.open;
 						++rel.combi[m];
-						rel.dernierValide = true;
-						rel.dernierTex = tex;
-						rel.dernierBlend = blend;
-						rel.dernierClip = mHasClip;
-						rel.dernierRect = mClipRect;
+						rel.lastValid = true;
+						rel.lastTex = tex;
+						rel.lastBlend = blend;
+						rel.lastClip = mHasClip;
+						rel.lastRect = mClipRect;
 					}
 				}
 				// Close previous group
@@ -849,9 +849,9 @@ namespace nkentseu {
 			const uint32 base = mVertices.Size();
 			mVertices.Resize(base + vCount);
 			memcpy(mVertices.Data() + base, verts, static_cast<usize>(vCount) * sizeof(NkVertex2D));
-			const uint32 debut = mIndices.Size();
-			mIndices.Resize(debut + iCount);
-			uint32 *dst = mIndices.Data() + debut;
+			const uint32 start = mIndices.Size();
+			mIndices.Resize(start + iCount);
+			uint32 *dst = mIndices.Data() + start;
 			for (uint32 i = 0; i < iCount; ++i)
 				dst[i] = idx[i] + base;
 		}

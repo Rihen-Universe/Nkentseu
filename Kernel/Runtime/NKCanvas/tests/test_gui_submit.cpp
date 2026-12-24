@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_envoi_gui.cpp
+// test_gui_submit.cpp
 //
 // (21/12/2026) COMBIEN DE FOIS NkGuiCanvasBackend::Submit VIDE LE LOT, ET CE QU'IL PEINT.
 //
@@ -29,17 +29,17 @@ using namespace nkentseu::nkgui;
 namespace {
 
 	struct Triangle {
-			bool coupe = false;
+			bool cut = false;
 			int32 x = 0, y = 0, w = 0, h = 0;
 			uint32 texture = 0; ///< l'identifiant du dorsal (0 : aplat)
-			NkBlendMode melange = NkBlendMode::NK_ALPHA;
+			NkBlendMode blend = NkBlendMode::NK_ALPHA;
 			NkVertex2D s[3];
 	};
 
-	bool Pareils(const Triangle &a, const Triangle &b) {
-		if (a.coupe != b.coupe || a.texture != b.texture || a.melange != b.melange)
+	bool Same(const Triangle &a, const Triangle &b) {
+		if (a.cut != b.cut || a.texture != b.texture || a.blend != b.blend)
 			return false;
-		if (a.coupe && (a.x != b.x || a.y != b.y || a.w != b.w || a.h != b.h))
+		if (a.cut && (a.x != b.x || a.y != b.y || a.w != b.w || a.h != b.h))
 			return false;
 		for (int32 i = 0; i < 3; ++i) {
 			const NkVertex2D &p = a.s[i], &q = b.s[i];
@@ -50,7 +50,7 @@ namespace {
 	}
 
 	/// Le dorsal témoin : il note chaque triangle avec l'état dans lequel il est soumis.
-	class RenduTemoin final : public NkBatchRenderer2D {
+	class RenderProbe final : public NkBatchRenderer2D {
 		public:
 			bool Initialize(NkIGraphicsContext *) override {
 				return true;
@@ -64,7 +64,7 @@ namespace {
 			}
 
 			NkVector<Triangle> triangles;
-			int32 envois = 0;
+			int32 submits = 0;
 
 		protected:
 			void BeginBackend() override {
@@ -73,61 +73,61 @@ namespace {
 			}
 			void UploadProjection(const float32[16]) override {
 			}
-			void SubmitBatches(const NkBatchGroup *groupes, uint32 n, const NkVertex2D *sommets, uint32, const uint32 *indices,
+			void SubmitBatches(const NkBatchGroup *groups, uint32 n, const NkVertex2D *vertices, uint32, const uint32 *indices,
 							   uint32) override {
-				++envois;
+				++submits;
 				for (uint32 g = 0; g < n; ++g)
-					for (uint32 k = 0; k + 2u < groupes[g].indexCount; k += 3u) {
+					for (uint32 k = 0; k + 2u < groups[g].indexCount; k += 3u) {
 						Triangle t;
-						t.coupe = mHasClip;
+						t.cut = mHasClip;
 						t.x = mClipRect.x;
 						t.y = mClipRect.y;
 						t.w = mClipRect.width;
 						t.h = mClipRect.height;
-						t.texture = groupes[g].texture ? groupes[g].texture->GetGPUId() : 0u;
-						t.melange = groupes[g].blendMode;
+						t.texture = groups[g].texture ? groups[g].texture->GetGPUId() : 0u;
+						t.blend = groups[g].blendMode;
 						for (int32 i = 0; i < 3; ++i)
-							t.s[i] = sommets[indices[groupes[g].indexStart + k + static_cast<uint32>(i)]];
+							t.s[i] = vertices[indices[groups[g].indexStart + k + static_cast<uint32>(i)]];
 						triangles.PushBack(t);
 					}
 			}
 	};
 
 	// ── Les textures : un dorsal qui compte ses envois ──────────────────────────
-	int32 gCreations = 0, gMisesAJour = 0;
-	uint8 gPremierPixel[4] = {0, 0, 0, 0};
+	int32 gCreations = 0, gUpdates = 0;
+	uint8 gFirstPixel[4] = {0, 0, 0, 0};
 
-	uint32 CreerTemoin(uint32, uint32, const uint8 *rgba) {
+	uint32 CreateProbe(uint32, uint32, const uint8 *rgba) {
 		for (int32 i = 0; i < 4 && rgba; ++i)
-			gPremierPixel[i] = rgba[i];
+			gFirstPixel[i] = rgba[i];
 		return static_cast<uint32>(++gCreations);
 	}
-	void MettreAJourTemoin(uint32, uint32, uint32, uint32, uint32, const uint8 *) {
-		++gMisesAJour;
+	void UpdateProbe(uint32, uint32, uint32, uint32, uint32, const uint8 *) {
+		++gUpdates;
 	}
-	void DetruireTemoin(uint32) {
+	void DestroyProbe(uint32) {
 	}
-	void FiltreTemoin(uint32, NkTextureFilter) {
+	void FilterProbe(uint32, NkTextureFilter) {
 	}
-	void BordTemoin(uint32, NkTextureWrap) {
+	void EdgeProbe(uint32, NkTextureWrap) {
 	}
 
-	void PoserTextures() {
+	void SetTextures() {
 		NkTextureBackend d{};
-		d.Create = CreerTemoin;
-		d.Update = MettreAJourTemoin;
-		d.Destroy = DetruireTemoin;
-		d.SetFilter = FiltreTemoin;
-		d.SetWrap = BordTemoin;
+		d.Create = CreateProbe;
+		d.Update = UpdateProbe;
+		d.Destroy = DestroyProbe;
+		d.SetFilter = FilterProbe;
+		d.SetWrap = EdgeProbe;
 		NkTextureSetBackend(d);
 		gCreations = 0;
-		gMisesAJour = 0;
+		gUpdates = 0;
 	}
 
 	/// Une commande d'un carré (deux triangles) ; `rang` change ses positions et sa couleur.
-	void Carre(NkGuiDrawList &dl, int32 rang, uint32 texture, NkRect coupe, NkGuiBlend melange = NkGuiBlend::Alpha) {
-		const float32 x = static_cast<float32>(rang % 17) * 3.f, y = static_cast<float32>(rang % 11) * 5.f;
-		const uint32 base = dl.vtx.Size(), col = 0xFF102030u + static_cast<uint32>(rang) * 7u;
+	void Square(NkGuiDrawList &dl, int32 rank, uint32 texture, NkRect cut, NkGuiBlend blend = NkGuiBlend::Alpha) {
+		const float32 x = static_cast<float32>(rank % 17) * 3.f, y = static_cast<float32>(rank % 11) * 5.f;
+		const uint32 base = dl.vtx.Size(), col = 0xFF102030u + static_cast<uint32>(rank) * 7u;
 		const float32 c[4][2] = {{0.f, 0.f}, {9.f, 0.f}, {9.f, 9.f}, {0.f, 9.f}};
 		for (int32 i = 0; i < 4; ++i) {
 			NkGuiVertex v;
@@ -139,8 +139,8 @@ namespace {
 		NkGuiDrawCmd dc;
 		dc.type = texture ? NkGuiDrawCmdType::TexturedTriangles : NkGuiDrawCmdType::Triangles;
 		dc.texId = texture;
-		dc.clipRect = coupe;
-		dc.blend = melange;
+		dc.clipRect = cut;
+		dc.blend = blend;
 		dc.idxOffset = dl.idx.Size();
 		dc.idxCount = 6u;
 		const uint32 f[6] = {0u, 1u, 2u, 0u, 2u, 3u};
@@ -150,13 +150,13 @@ namespace {
 	}
 
 	/// Ce que la liste demande, calculé ici sans une ligne de Submit : commande par commande.
-	NkVector<Triangle> Demande(const NkGuiDrawList &dl, uint32 imageId, uint32 imageDorsal, int32 L, int32 H) {
+	NkVector<Triangle> Request(const NkGuiDrawList &dl, uint32 imageId, uint32 imageBackend, int32 L, int32 H) {
 		NkVector<Triangle> r;
 		for (uint32 c = 0; c < dl.cmds.Size(); ++c) {
 			const NkGuiDrawCmd &dc = dl.cmds[c];
 			Triangle t;
-			t.coupe = dc.clipRect.w < 1.0e8f;
-			if (t.coupe) {
+			t.cut = dc.clipRect.w < 1.0e8f;
+			if (t.cut) {
 				int32 x0 = static_cast<int32>(dc.clipRect.x), y0 = static_cast<int32>(dc.clipRect.y);
 				int32 x1 = static_cast<int32>(dc.clipRect.x + dc.clipRect.w), y1 = static_cast<int32>(dc.clipRect.y + dc.clipRect.h);
 				x0 = x0 < 0 ? 0 : x0;
@@ -170,8 +170,8 @@ namespace {
 				t.w = x1 - x0;
 				t.h = y1 - y0;
 			}
-			t.texture = dc.type == NkGuiDrawCmdType::TexturedTriangles && dc.texId == imageId ? imageDorsal : 0u;
-			t.melange = dc.blend == NkGuiBlend::Multiply ? NkBlendMode::NK_MULTIPLY : NkBlendMode::NK_ALPHA;
+			t.texture = dc.type == NkGuiDrawCmdType::TexturedTriangles && dc.texId == imageId ? imageBackend : 0u;
+			t.blend = dc.blend == NkGuiBlend::Multiply ? NkBlendMode::NK_MULTIPLY : NkBlendMode::NK_ALPHA;
 			for (uint32 k = 0; k < dc.idxCount; k += 3u) {
 				for (int32 i = 0; i < 3; ++i) {
 					const NkGuiVertex &v = dl.vtx[dl.idx[dc.idxOffset + k + static_cast<uint32>(i)]];
@@ -192,40 +192,40 @@ namespace {
 	}
 
 	/// Le nombre de triangles qui diffèrent (la longueur aussi compte).
-	int32 Ecarts(const NkVector<Triangle> &a, const NkVector<Triangle> &b) {
+	int32 Gaps(const NkVector<Triangle> &a, const NkVector<Triangle> &b) {
 		int32 n = a.Size() > b.Size() ? static_cast<int32>(a.Size() - b.Size()) : static_cast<int32>(b.Size() - a.Size());
 		for (uint32 i = 0; i < a.Size() && i < b.Size(); ++i)
-			n += Pareils(a[i], b[i]) ? 0 : 1;
+			n += Same(a[i], b[i]) ? 0 : 1;
 		return n;
 	}
 
 	const uint32 IMAGE = 77u;
-	const NkRect SALLE = {10.f, 12.f, 300.f, 200.f}, PANNEAU = {-5.f, 0.f, 80.f, 5000.f}, DEHORS = {900.f, 0.f, 40.f, 40.f},
-				 TOUT = {0.f, 0.f, 1.0e9f, 1.0e9f};
+	const NkRect ROOM = {10.f, 12.f, 300.f, 200.f}, PANEL = {-5.f, 0.f, 80.f, 5000.f}, OUTSIDE = {900.f, 0.f, 40.f, 40.f},
+				 ALL = {0.f, 0.f, 1.0e9f, 1.0e9f};
 
 	/// Une salle : 40 postes, chacun quatre commandes (aplat, image, aplat, image) sous la même découpe, puis un
 	/// panneau, une commande hors de l'écran, une sans découpe, un mélange, et un retour à la première découpe.
-	void Salle(NkGuiDrawList &dl) {
+	void Room(NkGuiDrawList &dl) {
 		int32 n = 0;
 		for (int32 p = 0; p < 40; ++p)
 			for (int32 k = 0; k < 4; ++k)
-				Carre(dl, n++, (k & 1) ? IMAGE : 0u, SALLE);
-		Carre(dl, n++, 0u, PANNEAU);
-		Carre(dl, n++, IMAGE, PANNEAU);
-		Carre(dl, n++, 0u, DEHORS);
-		Carre(dl, n++, 0u, PANNEAU);
-		Carre(dl, n++, 0u, TOUT);
-		Carre(dl, n++, IMAGE, TOUT);
-		Carre(dl, n++, 0u, SALLE);
-		Carre(dl, n++, IMAGE, SALLE, NkGuiBlend::Multiply);
-		Carre(dl, n++, 0u, SALLE);
+				Square(dl, n++, (k & 1) ? IMAGE : 0u, ROOM);
+		Square(dl, n++, 0u, PANEL);
+		Square(dl, n++, IMAGE, PANEL);
+		Square(dl, n++, 0u, OUTSIDE);
+		Square(dl, n++, 0u, PANEL);
+		Square(dl, n++, 0u, ALL);
+		Square(dl, n++, IMAGE, ALL);
+		Square(dl, n++, 0u, ROOM);
+		Square(dl, n++, IMAGE, ROOM, NkGuiBlend::Multiply);
+		Square(dl, n++, 0u, ROOM);
 	}
 
 } // namespace
 
-TEST_CASE(NKCanvasEnvoiGui, E1_UnEnvoiParChangementPasParCommande) {
-	PoserTextures();
-	RenduTemoin r;
+TEST_CASE(NKCanvasGuiSubmit, E1_OneSubmitPerChangeNotPerCommand) {
+	SetTextures();
+	RenderProbe r;
 	r.OnResize(400, 300);
 	NkGuiCanvasBackend b;
 	b.Init(&r);
@@ -233,78 +233,78 @@ TEST_CASE(NKCanvasEnvoiGui, E1_UnEnvoiParChangementPasParCommande) {
 	ASSERT_TRUE(b.UploadImageRGBA(IMAGE, pixels, 1, 1));
 
 	NkGuiDrawList dl;
-	Salle(dl);
+	Room(dl);
 	ASSERT_TRUE(r.Begin());
 	b.Submit(dl, 400u, 300u);
 	r.End();
 
 	// salle, panneau, sans découpe, salle, mélange, salle de nouveau en alpha : 6 envois pour 169 commandes
-	ASSERT_EQUAL(6, r.envois);
-	ASSERT_EQUAL(6, static_cast<int32>(r.GetStats().vidages));
+	ASSERT_EQUAL(6, r.submits);
+	ASSERT_EQUAL(6, static_cast<int32>(r.GetStats().flushes));
 
-	const NkVector<Triangle> voulu = Demande(dl, IMAGE, 1u, 400, 300);
+	const NkVector<Triangle> voulu = Request(dl, IMAGE, 1u, 400, 300);
 	ASSERT_EQUAL(336, static_cast<int32>(voulu.Size()));
-	ASSERT_EQUAL(0, Ecarts(voulu, r.triangles));
+	ASSERT_EQUAL(0, Gaps(voulu, r.triangles));
 }
 
-TEST_CASE(NKCanvasEnvoiGui, E2_LeTemoinVoitUneDecoupeFausse) {
+TEST_CASE(NKCanvasGuiSubmit, E2_ProbeSeesAWrongClip) {
 	// Contre-épreuve du comparateur : une seule découpe, texture ou couleur fausse, un seul échange d'ordre, se voit.
 	NkGuiDrawList dl;
-	Salle(dl);
-	const NkVector<Triangle> bon = Demande(dl, IMAGE, 1u, 400, 300);
+	Room(dl);
+	const NkVector<Triangle> bon = Request(dl, IMAGE, 1u, 400, 300);
 	NkVector<Triangle> faux = bon;
 	faux[320].x += 1;
-	ASSERT_EQUAL(1, Ecarts(bon, faux));
+	ASSERT_EQUAL(1, Gaps(bon, faux));
 	faux = bon;
 	faux[5].texture = 0u;
-	ASSERT_TRUE(Ecarts(bon, faux) == (bon[5].texture == 0u ? 0 : 1));
+	ASSERT_TRUE(Gaps(bon, faux) == (bon[5].texture == 0u ? 0 : 1));
 	faux = bon;
 	faux[2].s[1].g = static_cast<uint8>(faux[2].s[1].g + 1u);
-	ASSERT_EQUAL(1, Ecarts(bon, faux));
+	ASSERT_EQUAL(1, Gaps(bon, faux));
 	faux = bon;
 	const Triangle garde = faux[0];
 	faux[0] = faux[2];
 	faux[2] = garde;
-	ASSERT_EQUAL(2, Ecarts(bon, faux));
+	ASSERT_EQUAL(2, Gaps(bon, faux));
 }
 
-TEST_CASE(NKCanvasEnvoiGui, E3_RienNeResteEnAttenteNiPose) {
+TEST_CASE(NKCanvasGuiSubmit, E3_NothingLeftPendingOrSet) {
 	// Après Submit, tout ce qui avait une découpe est déjà parti, et la découpe de l'application n'a pas bougé.
-	PoserTextures();
-	RenduTemoin r;
+	SetTextures();
+	RenderProbe r;
 	r.OnResize(400, 300);
 	NkGuiCanvasBackend b;
 	b.Init(&r);
 	NkGuiDrawList dl;
-	Carre(dl, 1, 0u, SALLE);
-	Carre(dl, 2, 0u, SALLE);
+	Square(dl, 1, 0u, ROOM);
+	Square(dl, 2, 0u, ROOM);
 	ASSERT_TRUE(r.Begin());
 	b.Submit(dl, 400u, 300u);
-	ASSERT_EQUAL(1, r.envois);
+	ASSERT_EQUAL(1, r.submits);
 	ASSERT_EQUAL(4, static_cast<int32>(r.triangles.Size()));
 	const NkVertex2D s[3] = {};
 	const uint32 i[3] = {0u, 1u, 2u};
 	r.DrawVertices(s, 3u, i, 3u, nullptr);
 	r.End();
 	ASSERT_EQUAL(5, static_cast<int32>(r.triangles.Size()));
-	ASSERT_FALSE(r.triangles[4].coupe);
+	ASSERT_FALSE(r.triangles[4].cut);
 }
 
-TEST_CASE(NKCanvasEnvoiGui, E4_UneImageNeuvePartUneFois) {
+TEST_CASE(NKCanvasGuiSubmit, E4_NewImageSentOnce) {
 	// Avant : Create envoyait du vide, puis Update envoyait l'image. Une image déjà là, elle, se met à jour.
-	PoserTextures();
-	RenduTemoin r;
+	SetTextures();
+	RenderProbe r;
 	NkGuiCanvasBackend b;
 	b.Init(&r);
 	const uint8 pixels[16] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
 	ASSERT_TRUE(b.UploadImageRGBA(IMAGE, pixels, 2, 2));
 	ASSERT_EQUAL(1, gCreations);
-	ASSERT_EQUAL(0, gMisesAJour);
-	ASSERT_EQUAL(3, static_cast<int32>(gPremierPixel[2])); // née avec ses pixels, pas vide
+	ASSERT_EQUAL(0, gUpdates);
+	ASSERT_EQUAL(3, static_cast<int32>(gFirstPixel[2])); // née avec ses pixels, pas vide
 	ASSERT_TRUE(b.UploadImageRGBA(IMAGE, pixels, 2, 2));
 	ASSERT_EQUAL(1, gCreations);
-	ASSERT_EQUAL(1, gMisesAJour);
+	ASSERT_EQUAL(1, gUpdates);
 	ASSERT_TRUE(b.UploadImageRGBA(IMAGE, pixels, 1, 2)); // une autre taille : refaite, une fois
 	ASSERT_EQUAL(2, gCreations);
-	ASSERT_EQUAL(1, gMisesAJour);
+	ASSERT_EQUAL(1, gUpdates);
 }

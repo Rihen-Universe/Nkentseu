@@ -36,7 +36,7 @@ namespace nkentseu {
 			void EndFrame() override;
 			void Present() override;
 			bool OnResize(uint32 w, uint32 h) override;
-			int32 ChangerEchantillons(uint32 echantillons) override; // (03/12/2026, antialiasing-1)
+			int32 ChangeSamples(uint32 samples) override; // (03/12/2026, antialiasing-1)
 			void SetVSync(bool enabled) override;
 			bool GetVSync() const override;
 			NkGraphicsApi GetApi() const override;
@@ -94,17 +94,17 @@ namespace nkentseu {
 			 * @brief Les echantillons du tampon par defaut, tels que le pilote les a donnes (GL_SAMPLES) : 0 ou 1 sans MSAA.
 			 * @return Le nombre d'échantillons rapporté par le pilote ; 0 tant qu'il n'a pas été lu.
 			 */
-			int32 EchantillonsObtenus() const noexcept {
-				return mEchantillonsObtenus;
+			int32 ObtainedSamples() const noexcept {
+				return mObtainedSamples;
 			}
 
 		private:
-			void GarderImageAvantPresentation();
-			bool mGarderImage = false;
-			NkVector<uint8> mDerniereImage;
-			uint32 mDerniereLargeur = 0;
-			uint32 mDerniereHauteur = 0;
-			int32 mEchantillonsObtenus = 0;
+			void KeepImageBeforePresent();
+			bool mKeepImage = false;
+			NkVector<uint8> mLastImage;
+			uint32 mLastWidth = 0;
+			uint32 mLastHeight = 0;
+			int32 mObtainedSamples = 0;
 			bool LoadOpenGLEntryPoints(const NkOpenGLDesc &gl);
 			void FillInfo();
 

@@ -448,37 +448,37 @@ namespace nkentseu {
 	// =============================================================================
 	// (03/12/2026, antialiasing-4) LA CAPTURE : garder l'image presentee, puis la lire
 	// =============================================================================
-	void NkDX12Context::KeepLastFrame(bool garder) {
+	void NkDX12Context::KeepLastFrame(bool keep) {
 		const char *m = nkentseu::env::GetEnvVar("NK_LISSAGE_MUTATION");
-		bool ignorer = m != nullptr;
-		if (ignorer) {
-			const char *attendu = "dx12-capture-ignoree";
+		bool ignore = m != nullptr;
+		if (ignore) {
+			const char *expected = "dx12-capture-ignoree";
 			usize k = 0;
-			while (attendu[k] != '\0' && m[k] == attendu[k])
+			while (expected[k] != '\0' && m[k] == expected[k])
 				++k;
-			ignorer = attendu[k] == '\0' && m[k] == '\0';
+			ignore = expected[k] == '\0' && m[k] == '\0';
 		}
-		mGarderImage = garder && !ignorer;
-		if (!mGarderImage) {
-			mImageGardee = false;
+		mKeepImage = keep && !ignore;
+		if (!mKeepImage) {
+			mKeptImage = false;
 		}
 	}
 
-	void NkDX12Context::CopierPourCapture(uint32 frame) {
+	void NkDX12Context::CopyForCapture(uint32 frame) {
 		ID3D12Resource *back = mData.backBuffers[frame].Get();
 		const D3D12_RESOURCE_DESC d = back->GetDesc();
 		if (d.SampleDesc.Count > 1 || d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D) {
-			mImageGardee = false;
+			mKeptImage = false;
 			return;
 		}
 		D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp = {};
 		UINT64 total = 0;
 		mData.device->GetCopyableFootprints(&d, 0, 1, 0, &fp, nullptr, nullptr, &total);
-		if (!mRelecture || mRelectureTaille < total) {
-			if (mRelecture) {
+		if (!mReadback || mReadbackSize < total) {
+			if (mReadback) {
 				FlushGPU(); // l'ancien tampon peut servir a une image encore en vol
 			}
-			mRelecture.Reset();
+			mReadback.Reset();
 			D3D12_HEAP_PROPERTIES hp = {};
 			hp.Type = D3D12_HEAP_TYPE_READBACK;
 			D3D12_RESOURCE_DESC bd = {};
@@ -491,13 +491,13 @@ namespace nkentseu {
 			bd.SampleDesc.Count = 1;
 			bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 			if (FAILED(mData.device->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
-															 IID_PPV_ARGS(&mRelecture)))) {
-				mRelecture.Reset();
-				mRelectureTaille = 0;
-				mImageGardee = false;
+															 IID_PPV_ARGS(&mReadback)))) {
+				mReadback.Reset();
+				mReadbackSize = 0;
+				mKeptImage = false;
 				return;
 			}
-			mRelectureTaille = total;
+			mReadbackSize = total;
 		}
 		D3D12_RESOURCE_BARRIER b = {};
 		b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -511,7 +511,7 @@ namespace nkentseu {
 		src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
 		src.SubresourceIndex = 0;
 		D3D12_TEXTURE_COPY_LOCATION dst = {};
-		dst.pResource = mRelecture.Get();
+		dst.pResource = mReadback.Get();
 		dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
 		dst.PlacedFootprint = fp;
 		mData.cmdList->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
@@ -519,16 +519,16 @@ namespace nkentseu {
 		b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_SOURCE;
 		b.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
 		mData.cmdList->ResourceBarrier(1, &b);
-		mEmpreinte = fp;
-		mRelectureFormat = d.Format;
-		mImageGardee = true;
+		mFootprint = fp;
+		mReadbackFormat = d.Format;
+		mKeptImage = true;
 	}
 
-	bool NkDX12Context::LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h) {
-		if (!mIsValid || !mImageGardee || !mRelecture) {
+	bool NkDX12Context::ReadLastImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h) {
+		if (!mIsValid || !mKeptImage || !mReadback) {
 			return false;
 		}
-		const DXGI_FORMAT f = mRelectureFormat;
+		const DXGI_FORMAT f = mReadbackFormat;
 		const bool bgra = f == DXGI_FORMAT_B8G8R8A8_UNORM || f == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
 		const bool rgba8 = f == DXGI_FORMAT_R8G8B8A8_UNORM || f == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 		if (!bgra && !rgba8) {
@@ -536,16 +536,16 @@ namespace nkentseu {
 		}
 		FlushGPU(); // la copie de la derniere image est finie
 		void *p = nullptr;
-		D3D12_RANGE lu = {0, static_cast<SIZE_T>(mRelectureTaille)};
-		if (FAILED(mRelecture->Map(0, &lu, &p)) || p == nullptr) {
+		D3D12_RANGE read = {0, static_cast<SIZE_T>(mReadbackSize)};
+		if (FAILED(mReadback->Map(0, &read, &p)) || p == nullptr) {
 			return false;
 		}
-		w = mEmpreinte.Footprint.Width;
-		h = mEmpreinte.Footprint.Height;
+		w = mFootprint.Footprint.Width;
+		h = mFootprint.Footprint.Height;
 		rgba.Resize(static_cast<usize>(w) * static_cast<usize>(h) * 4u);
-		const uint8 *base = static_cast<const uint8 *>(p) + mEmpreinte.Offset;
+		const uint8 *base = static_cast<const uint8 *>(p) + mFootprint.Offset;
 		for (uint32 y = 0; y < h; ++y) {
-			const uint8 *s = base + static_cast<usize>(y) * mEmpreinte.Footprint.RowPitch;
+			const uint8 *s = base + static_cast<usize>(y) * mFootprint.Footprint.RowPitch;
 			uint8 *o = rgba.Data() + static_cast<usize>(y) * w * 4u;
 			for (uint32 x = 0; x < w; ++x) {
 				o[x * 4u + 0u] = bgra ? s[x * 4u + 2u] : s[x * 4u + 0u];
@@ -554,8 +554,8 @@ namespace nkentseu {
 				o[x * 4u + 3u] = s[x * 4u + 3u];
 			}
 		}
-		D3D12_RANGE rien = {0, 0};
-		mRelecture->Unmap(0, &rien);
+		D3D12_RANGE nothing = {0, 0};
+		mReadback->Unmap(0, &nothing);
 		return true;
 	}
 
@@ -735,8 +735,8 @@ namespace nkentseu {
 		NK_DX12_LOG("Shutting down...");
 
 		FlushGPU();
-		mRelecture.Reset(); // (antialiasing-4) le tampon de la capture
-		mImageGardee = false;
+		mReadback.Reset(); // (antialiasing-4) le tampon de la capture
+		mKeptImage = false;
 		DestroySwapchainDependents();
 
 		if (mData.fenceEvent) {
@@ -844,8 +844,8 @@ namespace nkentseu {
 		}
 
 		// (03/12/2026, antialiasing-4) la capture : l'image gardee AVANT sa presentation (KeepLastFrame).
-		if (mGarderImage) {
-			CopierPourCapture(frame);
+		if (mKeepImage) {
+			CopyForCapture(frame);
 		}
 
 		// Transition RENDER_TARGET → PRESENT

@@ -216,8 +216,8 @@ namespace nkentseu {
 				uint32 mVAO = 0;
 				uint32 mVBO = 0;
 				uint32 mEBO = 0;
-				int32 mUniProj = -1; // uniform location: u_Projection
-				int32 mUniTex = -1;	 // uniform location: u_Texture
+				int32 mUniformProj = -1; // uniform location: u_Projection
+				int32 mUniformTex = -1;	 // uniform location: u_Texture
 
 				uint32 mLastBoundTexId = 0;
 				NkBlendMode mLastBlend = NkBlendMode::NK_NONE;

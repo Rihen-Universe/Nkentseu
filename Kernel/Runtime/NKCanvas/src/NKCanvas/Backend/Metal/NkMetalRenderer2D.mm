@@ -326,7 +326,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			// Un pipeline par mode de fusion, dans l'ordre de NkBlendMode. Memes
 			// facteurs que DX11 (NkDX11Renderer2D::CreateStates).
 			struct Fusion {
-					bool actif;
+					bool active;
 					MTLBlendFactor src, dst;
 					MTLBlendOperation op;
 					MTLBlendFactor srcA, dstA;
@@ -361,7 +361,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				pd.colorAttachments[0].pixelFormat = layer.pixelFormat;
 				pd.depthAttachmentPixelFormat = d->depthTexture ? MTLPixelFormatDepth32Float : MTLPixelFormatInvalid;
 				const Fusion &f = fusions[i];
-				pd.colorAttachments[0].blendingEnabled = f.actif ? YES : NO;
+				pd.colorAttachments[0].blendingEnabled = f.active ? YES : NO;
 				pd.colorAttachments[0].sourceRGBBlendFactor = f.src;
 				pd.colorAttachments[0].destinationRGBBlendFactor = f.dst;
 				pd.colorAttachments[0].rgbBlendOperation = f.op;

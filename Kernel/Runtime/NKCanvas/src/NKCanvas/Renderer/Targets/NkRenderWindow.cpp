@@ -192,19 +192,19 @@ namespace nkentseu {
 			//  ⚠️ ETEINTE PAR DEFAUT : sans la variable, une lecture d'environnement
 			//     a la premiere image, puis un booleen. Rien d'autre.
 			{
-				static int32 sCible = -2; // -2 = pas encore lu ; -1 = eteint
-				static char sChemin[512] = {0};
-				static int32 sAffichees = 0;
-				if (sCible == -2) {
-					sCible = -1;
+				static int32 sTarget = -2; // -2 = pas encore lu ; -1 = eteint
+				static char sPath[512] = {0};
+				static int32 sShown = 0;
+				if (sTarget == -2) {
+					sTarget = -1;
 					if (const char *v = std::getenv("NK_CAPTURE_IMAGE")) {
 						const int32 n = (int32)std::atoi(v);
 						const char *d = v;
 						while (*d && *d != ':')
 							++d;
 						if (n > 0 && *d == ':' && d[1]) {
-							std::snprintf(sChemin, sizeof(sChemin), "%s", d + 1);
-							sCible = n;
+							std::snprintf(sPath, sizeof(sPath), "%s", d + 1);
+							sTarget = n;
 							PrepareCapture(); // Metal : garder les images presentees
 							// ⚠️ LA FENETRE SE DENONCE. Une fenetre ouverte pour une mesure porte
 							//    la phrase, sans qu'aucune application ait a le prevoir : un jeu
@@ -217,9 +217,9 @@ namespace nkentseu {
 							//    n'affichera pas forcement la phrase dans cette barre-la -- d'ou le
 							//    cadre natif a demander au lancement quand l'application le permet.
 							if (mWindow) {
-								NkString titre("*** SONDE DE MESURE - CETTE FENETRE N'EST PAS LE PRODUIT *** ");
-								titre += mWindow->GetTitle();
-								mWindow->SetTitle(titre);
+								NkString title("*** SONDE DE MESURE - CETTE FENETRE N'EST PAS LE PRODUIT *** ");
+								title += mWindow->GetTitle();
+								mWindow->SetTitle(title);
 							}
 						} else {
 							std::fprintf(stderr, "[capture] REFUS : NK_CAPTURE_IMAGE mal forme"
@@ -227,14 +227,14 @@ namespace nkentseu {
 						}
 					}
 				}
-				if (sCible > 0 && ++sAffichees == sCible) {
-					const bool ok = Capture(sChemin);
+				if (sTarget > 0 && ++sShown == sTarget) {
+					const bool ok = Capture(sPath);
 					if (ok)
-						std::fprintf(stderr, "[capture] image %d ecrite : %s\n", (int)sCible, sChemin);
+						std::fprintf(stderr, "[capture] image %d ecrite : %s\n", (int)sTarget, sPath);
 					else
 						std::fprintf(stderr, "[capture] REFUS : image %d NON ecrite (%s) -- "
 											 "Capture ne sait lire que les dorsaux DX11, Metal et "
-											 "logiciel : relancer avec l'un d'eux\n", (int)sCible, sChemin);
+											 "logiciel : relancer avec l'un d'eux\n", (int)sTarget, sPath);
 					std::fflush(stderr);
 				}
 			}

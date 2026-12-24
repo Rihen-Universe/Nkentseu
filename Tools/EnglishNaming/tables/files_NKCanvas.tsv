@@ -1,0 +1,10 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Noms de FICHIERS de NKCanvas (ancien -> nouveau), appliqués par nk_rename_files.py --table (refonte, 24/12/2026).
+NKCanvas	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasText.h	garder		inclus par des applications en sous-module : renvoi gardé
+NKCanvas	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkRihenMarque.h	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkRihenBrand.h	garder		inclus par des applications en sous-module : renvoi gardé
+NKCanvas	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWScan.h			
+NKCanvas	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	Kernel/Runtime/NKCanvas/tests/test_software_coverage.cpp			
+NKCanvas	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	Kernel/Runtime/NKCanvas/tests/test_gui_submit.cpp			
+NKCanvas	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp			
+NKCanvas	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	Kernel/Runtime/NKCanvas/tests/test_tapered_stroke.cpp			

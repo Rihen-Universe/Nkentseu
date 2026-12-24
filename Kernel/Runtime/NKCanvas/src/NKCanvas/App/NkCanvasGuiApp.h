@@ -55,9 +55,9 @@
 #pragma once
 
 #include "NKCanvas/App/NkCanvasApp.h"
-#include "NKCanvas/App/NkCanvasTexte.h"
+#include "NKCanvas/App/NkCanvasText.h"
 #include "NKCanvas/UI/NkGuiCanvasBackend.h"
-#include "NKCanvas/App/NkRihenMarque.h"
+#include "NKCanvas/App/NkRihenBrand.h"
 #include "NKCanvas/App/NkRihenLogo.h"
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKGui/Core/NkGuiContext.h"
@@ -79,15 +79,15 @@ namespace nkentseu {
 				 * par pixel) et leur courbe de couverture : a poser par l'application AVANT le chargement des polices
 				 * (son constructeur). Faux, 1 (defaut) : l'atlas d'avant, a l'identique.
 				 */
-				bool mPolicesNettes = false;
-				float32 mGammaPolices = 1.f;
+				bool mSharpFonts = false;
+				float32 mFontGamma = 1.f;
 				/**
 				 * (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::calageVertical et calageHampes :
 				 * hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de couverture
 				 * (NkGuiFont::contrasteCouverture). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
 				 */
-				bool mCalagePolices = false;
-				float32 mContrastePolices = 0.f;
+				bool mFontHinting = false;
+				float32 mFontContrast = 0.f;
 
 				// --- A remplir par le jeu -------------------------------------
 
@@ -125,7 +125,7 @@ namespace nkentseu {
 				 * editeur dense (UnkenyEditor veut ~13 px). Le defaut ne change
 				 * pas : aucun jeu existant ne bouge tant qu'il ne le redefinit pas.
 				 */
-				virtual float32 TaillePoliceCorps(const NkLayoutInfo &lay) const noexcept {
+				virtual float32 BodyFontSize(const NkLayoutInfo &lay) const noexcept {
 					return SuggestedBodyPx(lay);
 				}
 
@@ -153,7 +153,7 @@ namespace nkentseu {
 				 * application morte.
 				 */
 				uint32 LogoRihenTexId() const noexcept {
-					return mLogoPret ? NkRihenMarqueTexId() : 0u;
+					return mLogoReady ? NkRihenBrandTexId() : 0u;
 				}
 
 				/**
@@ -167,8 +167,8 @@ namespace nkentseu {
 				 * police. Zero reste une reponse : l'appelant retombe alors sur
 				 * le symbole, comme avant.
 				 */
-				uint32 LogoCompletRihenTexId() const noexcept {
-					return mLogoCompletPret ? NkRihenLogoTexId() : 0u;
+				uint32 FullRihenLogoTexId() const noexcept {
+					return mFullLogoReady ? NkRihenLogoTexId() : 0u;
 				}
 
 				/**
@@ -180,7 +180,7 @@ namespace nkentseu {
 				 * second (Mou le fait) — deux backends, deux jeux de textures.
 				 * Rend false avant OnGuiInit (aucun rendu) ou si le rendu refuse.
 				 */
-				bool TeleverserImage(uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
+				bool UploadImage(uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
 					return mGuiReady && mGuiBackend.UploadImageRGBA(texId, rgba, w, h);
 				}
 
@@ -190,13 +190,13 @@ namespace nkentseu {
 				 *
 				 * ⚠️ AJOUTE LE 2026-10-01, POUR LE TERMINAL D'UNKENYEDITOR : il lui
 				 * faut une police a chasse fixe, et les trois polices de cette
-				 * coquille sont proportionnelles. Meme raison que TeleverserImage :
+				 * coquille sont proportionnelles. Meme raison que UploadImage :
 				 * le backend est prive, et un second backend ferait un second jeu de
 				 * textures. Le `texId` doit etre DISTINCT des trois polices d'ici
 				 * (voir l'en-tete du fichier, piege n.1). Rend false avant
 				 * OnGuiInit ou si la police n'a pas d'atlas.
 				 */
-				bool TeleverserPolice(const nkgui::NkGuiFont &f) noexcept {
+				bool UploadFont(const nkgui::NkGuiFont &f) noexcept {
 					return mGuiReady && f.pixels != nullptr && f.atlasW > 0 && f.atlasH > 0 &&
 						   mGuiBackend.UploadFontGray8(f.TexId(), f.pixels, f.atlasW, f.atlasH);
 				}
@@ -205,68 +205,68 @@ namespace nkentseu {
 				 * Le meme relais, en fonction LIBRE : `app` est l'application.
 				 * C'est la forme qu'attend unkeny::NkTextures2D::Brancher, qui ne
 				 * connait pas NKCanvas :
-				 *     mTextures.Brancher(&NkCanvasGuiApp::RelaisTeleversement,
+				 *     mTextures.Brancher(&NkCanvasGuiApp::UploadRelay,
 				 *                        static_cast<NkCanvasGuiApp *>(this));
 				 * ⚠️ Le static_cast n'est pas decoratif : passer `this` d'une classe
 				 * derivee a heritage multiple donnerait une adresse decalee, et ce
 				 * relais la relirait comme un NkCanvasGuiApp.
 				 */
-				static bool RelaisTeleversement(void *app, uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
-					return app != nullptr && static_cast<NkCanvasGuiApp *>(app)->TeleverserImage(texId, rgba, w, h);
+				static bool UploadRelay(void *app, uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
+					return app != nullptr && static_cast<NkCanvasGuiApp *>(app)->UploadImage(texId, rgba, w, h);
 				}
 
 				// =============================================================
-				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (NkGuiCanvasBackend.h, NkGlypheEchelle)
+				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (NkGuiCanvasBackend.h, NkGlyphScale)
 				//   L'interface travaille en POINTS : sa taille est celle de la fenetre divisee par k, la souris
-				//   aussi (a l'application de la diviser : EchelleRendu()). Les polices de la coquille sont
+				//   aussi (a l'application de la diviser : RenderScale()). Les polices de la coquille sont
 				//   rasterisees a leur taille physique puis converties. k = 1 (le defaut) : l'identite.
 				// =============================================================
 				/**
 				 * L'echelle voulue pour cette mise en page (relue a chaque OnLayout). 1 par defaut : aucun jeu,
 				 * aucune application existante ne bouge tant qu'elle ne la redefinit pas.
 				 */
-				virtual float32 EchelleVoulue(const NkLayoutInfo &lay) const noexcept {
+				virtual float32 DesiredScale(const NkLayoutInfo &lay) const noexcept {
 					(void)lay;
 					return 1.f;
 				}
-				float32 EchelleRendu() const noexcept {
-					return mEchelleRendu;
+				float32 RenderScale() const noexcept {
+					return mRenderScale;
 				}
-				float32 LargeurLogique() const noexcept {
-					return static_cast<float32>(Layout().width) / mEchelleRendu;
+				float32 LogicalWidth() const noexcept {
+					return static_cast<float32>(Layout().width) / mRenderScale;
 				}
-				float32 HauteurLogique() const noexcept {
-					return static_cast<float32>(Layout().height) / mEchelleRendu;
+				float32 LogicalHeight() const noexcept {
+					return static_cast<float32>(Layout().height) / mRenderScale;
 				}
 				/**
 				 * Pose k (borne a [1, 4]) : le dorsal, la taille de l'interface en points, les polices rechargees.
 				 */
-				void AppliquerEchelle(float32 k) noexcept {
+				void ApplyScale(float32 k) noexcept {
 					k = k < 1.f ? 1.f : (k > 4.f ? 4.f : k);
-					const bool change = k != mEchelleRendu;
-					mEchelleRendu = k;
-					mGuiBackend.PoserEchelle(k);
+					const bool change = k != mRenderScale;
+					mRenderScale = k;
+					mGuiBackend.SetScale(k);
 					if (k != 1.f || change) {
-						mGuiContext.viewW = static_cast<int32>(LargeurLogique() + 0.5f);
-						mGuiContext.viewH = static_cast<int32>(HauteurLogique() + 0.5f);
+						mGuiContext.viewW = static_cast<int32>(LogicalWidth() + 0.5f);
+						mGuiContext.viewH = static_cast<int32>(LogicalHeight() + 0.5f);
 					}
 					if (change && mGuiReady) {
-						LoadFonts(TaillePoliceCorps(Layout()));
+						LoadFonts(BodyFontSize(Layout()));
 					}
 				}
 				/**
-				 * Une police chargee a sa taille PHYSIQUE (taille en points x EchelleRendu()) : ses metriques passent
-				 * en points, puis elle part au GPU. A k = 1 : TeleverserPolice, a l'identique.
+				 * Une police chargee a sa taille PHYSIQUE (taille en points x RenderScale()) : ses metriques passent
+				 * en points, puis elle part au GPU. A k = 1 : UploadFont, a l'identique.
 				 */
-				bool ConvertirEtTeleverserPolice(nkgui::NkGuiFont &f) noexcept {
-					mGuiBackend.ConvertirPolice(f);
-					return TeleverserPolice(f);
+				bool ConvertAndUploadFont(nkgui::NkGuiFont &f) noexcept {
+					mGuiBackend.ConvertFont(f);
+					return UploadFont(f);
 				}
 				/**
 				 * Pour les bancs : la table de recalage d'une police convertie.
 				 */
-				const NkTableEchelle *TableEchelle(uint32 texId) const noexcept {
-					return mGuiBackend.TableEchelle(texId);
+				const NkScaleTable *ScaleTable(uint32 texId) const noexcept {
+					return mGuiBackend.ScaleTable(texId);
 				}
 
 				// =============================================================
@@ -281,31 +281,31 @@ namespace nkentseu {
 				// que pour ce qui herite de cette classe : c'est une PORTEE, pas
 				// un detail de style.
 				//
-				// Le corps vit desormais dans NkCanvasTexte.h, en fonctions
+				// Le corps vit desormais dans NkCanvasText.h, en fonctions
 				// libres. Ce qui reste ici n'existe que pour les appels deja
 				// ecrits — il ne doit plus jamais grossir.
 				// =============================================================
 				static float32 MeasureW(nkgui::NkGuiFont *f, const char *s) noexcept {
-					return NkTexteLargeur(f, s);
+					return NkTextWidth(f, s);
 				}
 				static float32 LineH(nkgui::NkGuiFont *f, float32 fallback) noexcept {
-					return NkTexteHauteurLigne(f, fallback);
+					return NkTextLineHeight(f, fallback);
 				}
 				static void Text(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 x, float32 topY, const char *s,
 								 const nkgui::NkColor &c, float32 maxWidth = -1.f) noexcept {
-					NkTexte(dl, f, x, topY, s, c, maxWidth);
+					NkDrawText(dl, f, x, topY, s, c, maxWidth);
 				}
 				static void TextCentered(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
 										 const char *s, const nkgui::NkColor &c) noexcept {
-					NkTexteCentre(dl, f, cx, topY, s, c);
+					NkTextCentered(dl, f, cx, topY, s, c);
 				}
 				static void TextInBox(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, const nkgui::NkRect &box,
 									  const char *s, const nkgui::NkColor &c) noexcept {
-					NkTexteDansBoite(dl, f, box, s, c);
+					NkTextInBox(dl, f, box, s, c);
 				}
 				static void TextRight(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 right, float32 topY,
 									  const char *s, const nkgui::NkColor &c) noexcept {
-					NkTexteADroite(dl, f, right, topY, s, c);
+					NkTextRightAligned(dl, f, right, topY, s, c);
 				}
 
 				// --- Cycle de vie de la coquille ------------------------------
@@ -323,8 +323,8 @@ namespace nkentseu {
 						return false;
 					}
 
-					AppliquerEchelle(EchelleVoulue(lay)); // (blueprint-refonte-3) avant les polices : elles la suivent
-					LoadFonts(TaillePoliceCorps(lay));
+					ApplyScale(DesiredScale(lay)); // (blueprint-refonte-3) avant les polices : elles la suivent
+					LoadFonts(BodyFontSize(lay));
 					mGuiContext.font = &mFontBody;
 					mGuiReady = true;
 					return OnGuiInit();
@@ -343,33 +343,33 @@ namespace nkentseu {
 				// textures de l'interface (polices, images, logo) lachent leurs identifiants de dorsal avant la
 				// destruction de la cible, puis sont refaites UNE fois depuis leur copie CPU sur la cible neuve, sous les
 				// memes texId : l'application n'a rien a retéléverser. Les deux crochets ci-dessous lui restent.
-				void OnPeripheriquePerdu() final {
-					mGuiBackend.OublierGPU();
-					OnGuiPeripheriquePerdu();
+				void OnDeviceLost() final {
+					mGuiBackend.ForgetGPU();
+					OnGuiDeviceLost();
 				}
-				void OnPeripheriqueRecree() final {
-					int32 echecs = 0;
-					const int32 refaites = mGuiBackend.RecreerGPU(Target().GetRenderer(), &echecs);
-					logger.Info("[nkcanvasgui] reprise : {0} textures refaites depuis leur copie CPU, {1} en echec", refaites, echecs);
-					OnGuiPeripheriqueRecree(refaites, echecs);
+				void OnDeviceRecreated() final {
+					int32 failures = 0;
+					const int32 redone = mGuiBackend.RecreateGPU(Target().GetRenderer(), &failures);
+					logger.Info("[nkcanvasgui] reprise : {0} textures refaites depuis leur copie CPU, {1} en echec", redone, failures);
+					OnGuiDeviceRecreated(redone, failures);
 				}
 				/**
 				 * L'application sauve ce qui doit l'etre (avant la recreation, qui peut echouer).
 				 */
-				virtual void OnGuiPeripheriquePerdu() {
+				virtual void OnGuiDeviceLost() {
 				}
 				/**
 				 * Les textures sont refaites (`echecs` : celles qui ne l'ont pas ete).
 				 */
-				virtual void OnGuiPeripheriqueRecree(int32 refaites, int32 echecs) {
-					(void)refaites;
-					(void)echecs;
+				virtual void OnGuiDeviceRecreated(int32 redone, int32 failures) {
+					(void)redone;
+					(void)failures;
 				}
 				/**
 				 * Les textures que l'interface tient (polices + images) : les bancs de longue duree.
 				 */
-				uint32 TexturesDeLInterface() const noexcept {
-					return mGuiBackend.TexturesTenues();
+				uint32 InterfaceTextures() const noexcept {
+					return mGuiBackend.HeldTextures();
 				}
 
 				void OnRender(NkRenderWindow &target) final {
@@ -377,8 +377,8 @@ namespace nkentseu {
 					mGuiContext.BeginFrame(mLastDelta);
 					// (03/12/2026, antialiasing-1) LE LISSAGE COUPE l'est aussi pour la frange des traits de NKGui (le
 					// pixel art) ; une application qui pose elle-meme traitsLisses dans OnDraw garde le dernier mot.
-					mGuiContext.dl.traitsLisses = Lissage() != 0;
-					mGuiContext.dlOverlay.traitsLisses = Lissage() != 0;
+					mGuiContext.dl.traitsLisses = Smoothing() != 0;
+					mGuiContext.dlOverlay.traitsLisses = Smoothing() != 0;
 					OnDraw(mGuiContext.dl);
 					mGuiContext.EndFrame();
 					mGuiBackend.Submit(mGuiContext.dl, size.x, size.y);
@@ -390,14 +390,14 @@ namespace nkentseu {
 						return; // OnInit n'a pas encore tourne : rien a recharger
 					}
 					// (blueprint-refonte-3) l'echelle d'abord : si elle change, les polices se rechargent avec elle.
-					const float32 kAvant = mEchelleRendu;
-					AppliquerEchelle(EchelleVoulue(layout));
-					if (mEchelleRendu != kAvant) {
+					const float32 kBefore = mRenderScale;
+					ApplyScale(DesiredScale(layout));
+					if (mRenderScale != kBefore) {
 						return;
 					}
-					const float32 wanted = TaillePoliceCorps(layout);
-					const float32 ecart = wanted > mLoadedPx ? wanted - mLoadedPx : mLoadedPx - wanted;
-					if (ecart < 1.5f) {
+					const float32 wanted = BodyFontSize(layout);
+					const float32 gap = wanted > mLoadedPx ? wanted - mLoadedPx : mLoadedPx - wanted;
+					if (gap < 1.5f) {
 						return; // sous ce seuil le rechargement ne se voit pas
 					}
 					LoadFonts(wanted);
@@ -416,33 +416,33 @@ namespace nkentseu {
 					// bureau a 100 %), rien ne change. Contre-epreuve : NK_CANVAS_MUTATION=police-bornes-pixels.
 					const float32 minSide = static_cast<float32>(lay.width < lay.height ? lay.width : lay.height);
 					const float32 px = minSide * 0.036f;
-					const float32 d = lay.density > 0.f && !MutationPolice("police-bornes-pixels") ? lay.density : 1.f;
-					const float32 bas = 11.f * d;
-					const float32 haut = 34.f * d;
-					return px < bas ? bas : (px > haut ? haut : px);
+					const float32 d = lay.density > 0.f && !FontMutation("police-bornes-pixels") ? lay.density : 1.f;
+					const float32 bottom = 11.f * d;
+					const float32 top = 34.f * d;
+					return px < bottom ? bottom : (px > top ? top : px);
 				}
 
 				/**
 				 * (nkora-ios-2) Les contre-epreuves des polices de la coquille (la meme variable que NkCanvasApp.cpp).
 				 */
-				static bool MutationPolice(const char *nom) noexcept {
+				static bool FontMutation(const char *name) noexcept {
 					const char *m = env::GetEnvVar("NK_CANVAS_MUTATION");
-					return m != nullptr && NkString(m) == nom;
+					return m != nullptr && NkString(m) == name;
 				}
 
 				/**
 				 * Rasterise le symbole embarque et le televerse. Une seule fois.
 				 */
-				void ChargerLogoRihen() {
-					if (mLogoPret) {
+				void LoadRihenLogo() {
+					if (mLogoReady) {
 						return;
 					}
-					const char *svg = NkRihenMarqueSVG();
+					const char *svg = NkRihenBrandSVG();
 					usize n = 0;
 					while (svg[n] != '\0') {
 						++n;
 					}
-					const int32 t = NkRihenMarqueTaille();
+					const int32 t = NkRihenBrandSize();
 					NkImage img = NkSVGCodec::Decode(reinterpret_cast<const uint8 *>(svg), n, t, t);
 					if (!img.IsValid() || img.Pixels() == nullptr) {
 						// On le DIT plutot que d'echouer en silence : sans cette ligne,
@@ -451,9 +451,9 @@ namespace nkentseu {
 						logger.Warn("[nkcanvasgui] symbole Rihen non rasterise — l'ouverture s'affichera sans lui");
 						return;
 					}
-					mLogoPret = mGuiBackend.UploadImageRGBA(NkRihenMarqueTexId(), img.Pixels(), img.Width(),
+					mLogoReady = mGuiBackend.UploadImageRGBA(NkRihenBrandTexId(), img.Pixels(), img.Width(),
 															   img.Height());
-					if (!mLogoPret) {
+					if (!mLogoReady) {
 						logger.Warn("[nkcanvasgui] televersement du symbole Rihen refuse");
 					}
 				}
@@ -469,8 +469,8 @@ namespace nkentseu {
 				 * symbole. On le DIT, comme pour le symbole, pour que la cause
 				 * ne se cherche pas dans le splash.
 				 */
-				void ChargerLogoCompletRihen() {
-					if (mLogoCompletPret) {
+				void LoadFullRihenLogo() {
+					if (mFullLogoReady) {
 						return;
 					}
 					const char *svg = NkRihenLogoSVG();
@@ -479,14 +479,14 @@ namespace nkentseu {
 						++n;
 					}
 					NkImage img = NkSVGCodec::Decode(reinterpret_cast<const uint8 *>(svg), n,
-													 NkRihenLogoLargeur(), NkRihenLogoHauteur());
+													 NkRihenLogoWidth(), NkRihenLogoHeight());
 					if (!img.IsValid() || img.Pixels() == nullptr) {
 						logger.Warn("[nkcanvasgui] logo complet non rasterise — l'ouverture gardera le symbole");
 						return;
 					}
-					mLogoCompletPret = mGuiBackend.UploadImageRGBA(NkRihenLogoTexId(), img.Pixels(), img.Width(),
+					mFullLogoReady = mGuiBackend.UploadImageRGBA(NkRihenLogoTexId(), img.Pixels(), img.Width(),
 																   img.Height());
-					if (!mLogoCompletPret) {
+					if (!mFullLogoReady) {
 						logger.Warn("[nkcanvasgui] televersement du logo complet refuse");
 					}
 				}
@@ -494,16 +494,16 @@ namespace nkentseu {
 				/**
 				 * (03/12/2026, antialiasing-2) le texte coupe, transmis au dorsal d'interface (NkGuiCanvasBackend)
 				 */
-				void PoserTexteCoupeAuDorsal() noexcept {
-					mGuiBackend.PoserTexteCoupe(TexteCoupePourLeDorsal());
+				void PushTextSmoothingOffToBackend() noexcept {
+					mGuiBackend.SetTextSmoothingOff(TextSmoothingOffForBackend());
 				}
 
 				/**
-				 * (antialiasing-2) ChangerTexteCoupe en cours de route : les trois polices sont retéléversées depuis leur
+				 * (antialiasing-2) ChangeTextSmoothingOff en cours de route : les trois polices sont retéléversées depuis leur
 				 * atlas (sans les rasteriser de nouveau) ; seuil et filtre suivent.
 				 */
-				void OnTexteCoupeChange() override {
-					PoserTexteCoupeAuDorsal();
+				void OnTextSmoothingOffChange() override {
+					PushTextSmoothingOffToBackend();
 					if (!mGuiReady) {
 						return; // OnInit n'a pas encore tourne : LoadFonts le lira
 					}
@@ -514,7 +514,7 @@ namespace nkentseu {
 														fonts[i]->atlasH);
 						}
 					}
-					logger.Info("[nkcanvasgui] texte coupe : {0}", mGuiBackend.TexteCoupe() ? "oui" : "non");
+					logger.Info("[nkcanvasgui] texte coupe : {0}", mGuiBackend.TextSmoothingOff() ? "oui" : "non");
 				}
 
 				void LoadFonts(float32 bodyPx) {
@@ -523,29 +523,29 @@ namespace nkentseu {
 					mFontTitle.texId = mFontBody.texId + 1u;
 					mFontSmall.texId = mFontBody.texId + 2u;
 					// (27/11/2026, scripts-22, la nettete du texte) le reglage que l'application a pose (defaut : aucun)
-					mFontBody.nette = mFontTitle.nette = mFontSmall.nette = mPolicesNettes;
-					mFontBody.gammaCouverture = mFontTitle.gammaCouverture = mFontSmall.gammaCouverture = mGammaPolices;
+					mFontBody.nette = mFontTitle.nette = mFontSmall.nette = mSharpFonts;
+					mFontBody.gammaCouverture = mFontTitle.gammaCouverture = mFontSmall.gammaCouverture = mFontGamma;
 					// (scripts-23) le calage et le contraste
-					mFontBody.calageVertical = mFontTitle.calageVertical = mFontSmall.calageVertical = mCalagePolices;
-					mFontBody.calageHampes = mFontTitle.calageHampes = mFontSmall.calageHampes = mCalagePolices;
-					mFontBody.contrasteCouverture = mFontTitle.contrasteCouverture = mFontSmall.contrasteCouverture = mContrastePolices;
+					mFontBody.calageVertical = mFontTitle.calageVertical = mFontSmall.calageVertical = mFontHinting;
+					mFontBody.calageHampes = mFontTitle.calageHampes = mFontSmall.calageHampes = mFontHinting;
+					mFontBody.contrasteCouverture = mFontTitle.contrasteCouverture = mFontSmall.contrasteCouverture = mFontContrast;
 					// (16/12/2026, nkora-ios-2) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran demandent un
 					// atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire graphique sur un telephone.
 					// Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build). Contre-epreuve : atlas-carre.
 					mFontBody.atlas.texHauteurAjustee = mFontTitle.atlas.texHauteurAjustee = mFontSmall.atlas.texHauteurAjustee =
-						!MutationPolice("atlas-carre");
+						!FontMutation("atlas-carre");
 
 					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
-					const float32 k = mEchelleRendu;
+					const float32 k = mRenderScale;
 					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * k) ||
 									mFontBody.LoadEmbedded(NkEmbeddedFontId::ProggyClean, bodyPx * k);
 					mFontTitle.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 1.85f * k);
 					mFontSmall.LoadEmbedded(NkEmbeddedFontId::DroidSans, bodyPx * 0.78f * k);
 
 					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
-					PoserTexteCoupeAuDorsal(); // (03/12/2026, antialiasing-2) avant les televersements
+					PushTextSmoothingOffToBackend(); // (03/12/2026, antialiasing-2) avant les televersements
 					for (int32 i = 0; i < 3; ++i) {
-						mGuiBackend.ConvertirPolice(*fonts[i]); // sans effet a k = 1
+						mGuiBackend.ConvertFont(*fonts[i]); // sans effet a k = 1
 						if (fonts[i]->pixels != nullptr && fonts[i]->atlasW > 0 && fonts[i]->atlasH > 0) {
 							mGuiBackend.UploadFontGray8(fonts[i]->TexId(), fonts[i]->pixels, fonts[i]->atlasW,
 														fonts[i]->atlasH);
@@ -564,19 +564,19 @@ namespace nkentseu {
 					// Le logo suit les polices : meme backend, meme instant de
 					// disponibilite. Il ne depend PAS de la taille demandee, donc il
 					// ne se recharge pas a chaque rotation d'ecran.
-					ChargerLogoRihen();
-					ChargerLogoCompletRihen();
+					LoadRihenLogo();
+					LoadFullRihenLogo();
 				}
 
 				nkgui::NkGuiContext mGuiContext;
 				NkGuiCanvasBackend mGuiBackend;
 				nkgui::NkGuiFont mFontBody, mFontTitle, mFontSmall;
 				float32 mLoadedPx = 0.f;
-				float32 mEchelleRendu = 1.f; ///< (blueprint-refonte-3) l'echelle de rendu (AppliquerEchelle)
+				float32 mRenderScale = 1.f; ///< (blueprint-refonte-3) l'echelle de rendu (ApplyScale)
 				float32 mLastDelta = 1.f / 60.f;
 				bool mGuiReady = false;
-				bool mLogoPret = false;
-				bool mLogoCompletPret = false;
+				bool mLogoReady = false;
+				bool mFullLogoReady = false;
 		};
 
 	} // namespace renderer

@@ -13,7 +13,7 @@
 // =============================================================================
 #include "NkSoftwareRenderer2D.h"
 #include "NkSWPixel.h"
-#include "NkSWBalayage.h"
+#include "NkSWScan.h"
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 #include "NKCanvas/Renderer/Resources/NkTextureBackend.h"
 #include "NKCanvas/Renderer/Resources/NkShaderBackend.h"
@@ -106,7 +106,7 @@ namespace nkentseu {
 			}
 
 			/// (mips-1) Echantillon BILINEAIRE d'un niveau (centres de texels, bords clampes), RGBA 0..255.
-			static void NkSW_EchantillonNiveau(const uint8 *px, int32 lw, int32 lh, float32 u, float32 v, float32 out[4]) {
+			static void NkSW_SampleLevel(const uint8 *px, int32 lw, int32 lh, float32 u, float32 v, float32 out[4]) {
 				const float32 fx = u * (float32)lw - 0.5f;
 				const float32 fy = v * (float32)lh - 0.5f;
 				int32 x0 = (int32)(fx < 0.f ? fx - 1.f : fx); // plancher
@@ -130,7 +130,7 @@ namespace nkentseu {
 
 			/// (mips-1) Echantillon TRILINEAIRE : deux niveaux voisins du `lod`, bilineaires, melanges. Sert le
 			/// dorsal logiciel quand la texture a des niveaux et que le filtre n'est pas « au plus proche ».
-			static void NkSW_EchantillonMip(const NkTexture *tex, float32 u, float32 v, float32 lod, float32 out[4]) {
+			static void NkSW_SampleMip(const NkTexture *tex, float32 u, float32 v, float32 lod, float32 out[4]) {
 				const uint32 n = tex->GetMipLevelCount();
 				const float32 maxLod = (float32)(n - 1u);
 				lod = lod < 0.f ? 0.f : (lod > maxLod ? maxLod : lod);
@@ -147,19 +147,19 @@ namespace nkentseu {
 					return;
 				}
 				float32 a[4], b[4];
-				NkSW_EchantillonNiveau(p0, (int32)w0, (int32)h0, u, v, a);
+				NkSW_SampleLevel(p0, (int32)w0, (int32)h0, u, v, a);
 				if (l1 == l0 || f <= 0.f) {
 					for (int32 c = 0; c < 4; ++c)
 						out[c] = a[c];
 					return;
 				}
-				NkSW_EchantillonNiveau(p1, (int32)w1, (int32)h1, u, v, b);
+				NkSW_SampleLevel(p1, (int32)w1, (int32)h1, u, v, b);
 				for (int32 c = 0; c < 4; ++c)
 					out[c] = a[c] + (b[c] - a[c]) * f;
 			}
 
 			/// (mips-1) La texture echantillonne-t-elle ses niveaux ? (reglage allume, niveaux presents, filtre != plus proche)
-			static bool NkSW_UtiliseNiveaux(const NkTexture *tex) {
+			static bool NkSW_UsesLevels(const NkTexture *tex) {
 				return tex && tex->GetMipLevelCount() > 1u && tex->GetFilter() != NkTextureFilter::NK_NEAREST &&
 					   tex->GetMipPixels(1u) != nullptr;
 			}
@@ -224,7 +224,7 @@ namespace nkentseu {
 				NkTextureBackend backend{};
 				backend.Create = &NkSW_CreateTexture;
 				backend.CreateMips = &NkSW_CreateTextureMips; // (mips-1)
-				backend.CPUSampling = true;					  // (mips-1) NkTexture garde la chaine pour NkSW_EchantillonMip
+				backend.CPUSampling = true;					  // (mips-1) NkTexture garde la chaine pour NkSW_SampleMip
 				backend.Update = &NkSW_UpdateTexture;
 				backend.Destroy = &NkSW_DeleteTexture;
 				backend.SetFilter = &NkSW_SetTextureFilter;
@@ -313,7 +313,7 @@ namespace nkentseu {
 			// Le chemin rapide blitte en pixels, donc il court-circuite la camera.
 			// Il n'est exact que si aucune vue ni aucun viewport ne s'interpose ;
 			// sinon on repasse par le batch, qui projette dans SubmitBatches.
-			const bool isSimple = (fabsf(rot) < 1e-4f) && EnEspaceEcran(fb);
+			const bool isSimple = (fabsf(rot) < 1e-4f) && InScreenSpace(fb);
 			if (isSimple) {
 				const int32 dstW = (int32)((float32)src.width * sca.x + 0.5f);
 				const int32 dstH = (int32)((float32)src.height * sca.y + 0.5f);
@@ -378,17 +378,17 @@ namespace nkentseu {
 
 			// (mips-1) Texture a niveaux reduits : niveau choisi par le rapport d'echelle du quad (texels par pixel ecran),
 			// echantillonnage trilineaire. Sans niveaux (le cas d'avant) : le chemin « au plus proche » ci-dessous.
-			if (NkSW_UtiliseNiveaux(tex)) {
-				const float32 echelle = (float32)srcRect.width / (float32)dstW; // texels par pixel ecran, en x
-				const float32 echelleV = (float32)srcRect.height / (float32)dstH;
-				const float32 lod = NkSW_Log2Approx(echelle > echelleV ? echelle : echelleV);
+			if (NkSW_UsesLevels(tex)) {
+				const float32 scale = (float32)srcRect.width / (float32)dstW; // texels par pixel ecran, en x
+				const float32 vScale = (float32)srcRect.height / (float32)dstH;
+				const float32 lod = NkSW_Log2Approx(scale > vScale ? scale : vScale);
 				for (int32 py = y0; py < y1; ++py) {
 					uint8 *dstRow = fb.pixels.Data() + py * fb.stride;
-					const float32 v = ((float32)srcRect.top + ((float32)(py - dstY) + 0.5f) * echelleV) / (float32)texH;
+					const float32 v = ((float32)srcRect.top + ((float32)(py - dstY) + 0.5f) * vScale) / (float32)texH;
 					for (int32 px = x0; px < x1; ++px) {
-						const float32 u = ((float32)srcRect.left + ((float32)(px - dstX) + 0.5f) * echelle) / (float32)texW;
+						const float32 u = ((float32)srcRect.left + ((float32)(px - dstX) + 0.5f) * scale) / (float32)texW;
 						float32 t[4];
-						NkSW_EchantillonMip(tex, u, v, lod, t);
+						NkSW_SampleMip(tex, u, v, lod, t);
 						const uint8 sa = nk_f2b(t[3] * (float32)tint.a / 255.f);
 						if (sa == 0u)
 							continue;
@@ -454,9 +454,9 @@ namespace nkentseu {
 			// Avec la vue par defaut et un viewport plein-cadre, la transformation est
 			// l'identite au flottant pres : x = 0 retombe sur la colonne 0, y = H sur
 			// la ligne H. Aucun rendu existant ne bouge donc d'un pixel.
-			const NkVertex2D *sommets = verts;
+			const NkVertex2D *vertices = verts;
 			if (mHasProj) {
-				mProjetes.Resize(vCount);
+				mProjected.Resize(vCount);
 				const float32 vx = static_cast<float32>(mViewport.left);
 				const float32 vy = static_cast<float32>(mViewport.top);
 				const float32 vw = static_cast<float32>(mViewport.width);
@@ -471,9 +471,9 @@ namespace nkentseu {
 					// le framebuffer a son Y vers le bas : d'ou le 1 - ny.
 					d.x = vx + (nx + 1.f) * 0.5f * vw;
 					d.y = vy + (1.f - ny) * 0.5f * vh;
-					mProjetes[v] = d;
+					mProjected[v] = d;
 				}
-				sommets = mProjetes.Data();
+				vertices = mProjected.Data();
 			}
 
 			for (uint32 g = 0; g < groupCount; ++g) {
@@ -483,20 +483,20 @@ namespace nkentseu {
 				for (uint32 i = group.indexStart + 2; i < end; i += 3) {
 					if (idx[i - 2] >= vCount || idx[i - 1] >= vCount || idx[i] >= vCount)
 						continue;
-					RasterizeTriangle(fb, sommets[idx[i - 2]], sommets[idx[i - 1]], sommets[idx[i]], group.texture,
+					RasterizeTriangle(fb, vertices[idx[i - 2]], vertices[idx[i - 1]], vertices[idx[i]], group.texture,
 									  group.blendMode);
 				}
 			}
 		}
 
 		// =============================================================================
-		// EnEspaceEcran — la projection et le viewport se ramenent-ils a l'identite ?
+		// InScreenSpace — la projection et le viewport se ramenent-ils a l'identite ?
 		//
 		// Le chemin rapide des sprites blitte directement en pixels, sans passer par le
 		// batch : il n'est exact que si aucune camera ne s'interpose. Sinon il faut
 		// repasser par le batch, donc par la projection de SubmitBatches.
 		// =============================================================================
-		bool NkSoftwareRenderer2D::EnEspaceEcran(const NkSoftwareFramebuffer &fb) const noexcept {
+		bool NkSoftwareRenderer2D::InScreenSpace(const NkSoftwareFramebuffer &fb) const noexcept {
 			if (!mHasProj)
 				return true;
 			if (mViewport.left != 0 || mViewport.top != 0 || mViewport.width != static_cast<int32>(fb.width) ||
@@ -522,10 +522,10 @@ namespace nkentseu {
 		//   • Texture sampling clampé [0, texW-1] × [0, texH-1]
 		// =============================================================================
 
-		// Le balayage (quelles lignes, quels pixels) vit dans NkSWBalayage.h, avec sa regle : celle des GPU, centre du
+		// Le balayage (quelles lignes, quels pixels) vit dans NkSWScan.h, avec sa regle : celle des GPU, centre du
 		// pixel dans le triangle, arete gauche/haute incluse, droite/basse exclue (19/11/2026 : une arete partagee
 		// etait peinte deux fois, d'ou des fissures claires dans les formes translucides). Ici : la couleur.
-		static NK_FORCE_INLINE NkSWSommet MakeSV(const NkVertex2D &v) noexcept {
+		static NK_FORCE_INLINE NkSWVertex MakeSV(const NkVertex2D &v) noexcept {
 			return {v.x, v.y, (float32)v.r, (float32)v.g, (float32)v.b, (float32)v.a, v.u, v.v};
 		}
 
@@ -586,20 +586,20 @@ namespace nkentseu {
 
 			// (mips-1) Texture a niveaux : niveau choisi par le rapport d'echelle du triangle (racine de l'aire en
 			// texels sur l'aire ecran), constant sur le triangle ; trilineaire. Sinon le chemin d'avant, inchange.
-			const NkTexture *texMip = (texPix && NkSW_UtiliseNiveaux(tex) && texPix == tex->GetCPUPixels()) ? tex : nullptr;
+			const NkTexture *texMip = (texPix && NkSW_UsesLevels(tex) && texPix == tex->GetCPUPixels()) ? tex : nullptr;
 			float32 lodMip = 0.f;
 			if (texMip) {
-				const float32 aireEcran = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y);
-				const float32 aireUv = ((v1.u - v0.u) * (v2.v - v0.v) - (v2.u - v0.u) * (v1.v - v0.v)) * (float32)texW * (float32)texH;
-				const float32 ae = aireEcran < 0.f ? -aireEcran : aireEcran;
-				const float32 au = aireUv < 0.f ? -aireUv : aireUv;
-				if (ae > 1e-6f && au > 0.f)
-					lodMip = 0.5f * NkSW_Log2Approx(au / ae); // 0,5 * log2(rapport d'aires) = log2(rapport d'echelle)
+				const float32 screenArea = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y);
+				const float32 areaUv = ((v1.u - v0.u) * (v2.v - v0.v) - (v2.u - v0.u) * (v1.v - v0.v)) * (float32)texW * (float32)texH;
+				const float32 ae = screenArea < 0.f ? -screenArea : screenArea;
+				const float32 to = areaUv < 0.f ? -areaUv : areaUv;
+				if (ae > 1e-6f && to > 0.f)
+					lodMip = 0.5f * NkSW_Log2Approx(to / ae); // 0,5 * log2(rapport d'aires) = log2(rapport d'echelle)
 				else
 					texMip = nullptr;
 			}
 
-			NkSWBalayerTriangle(MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1,
+			NkSWScanTriangle(MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1,
 								[&](const NkSWSpan &s) {
 				uint8 *row = fb.pixels.Data() + s.y * fb.stride;
 				const int32 count = s.x1 - s.x0 + 1;
@@ -607,9 +607,9 @@ namespace nkentseu {
 
 				// ── Cas optimisé : span uni sans texture → remplissage SIMD ──────────
 				// Uni = chaque canal varie de moins d'un demi-niveau sur TOUT le span
-				// (NkSWCanalUni) ; sinon le degrade est interpole pixel par pixel.
-				const bool uniformColor = NkSWCanalUni(s.dr, count) && NkSWCanalUni(s.dg, count) &&
-										  NkSWCanalUni(s.db, count) && NkSWCanalUni(s.da, count);
+				// (NkSWUniformChannel) ; sinon le degrade est interpole pixel par pixel.
+				const bool uniformColor = NkSWUniformChannel(s.dr, count) && NkSWUniformChannel(s.dg, count) &&
+										  NkSWUniformChannel(s.db, count) && NkSWUniformChannel(s.da, count);
 				const uint8 ca8 = nk_f2b(ca);
 
 				if (!texPix && uniformColor && ca8 == 255u) {
@@ -632,7 +632,7 @@ namespace nkentseu {
 					if (texMip) {
 						// (mips-1) trilineaire (pixels RGBA du CPU : jamais une render-texture)
 						float32 t[4];
-						NkSW_EchantillonMip(texMip, cu, cv, lodMip, t);
+						NkSW_SampleMip(texMip, cu, cv, lodMip, t);
 						sr = nk_f2b(t[0] * cr / 255.f);
 						sg = nk_f2b(t[1] * cg / 255.f);
 						sb = nk_f2b(t[2] * cb / 255.f);

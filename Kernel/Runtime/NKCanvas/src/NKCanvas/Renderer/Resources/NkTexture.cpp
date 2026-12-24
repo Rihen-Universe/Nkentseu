@@ -17,16 +17,16 @@ namespace nkentseu {
 		// les operations sur NkTexture sont des no-ops tant qu'aucun renderer
 		// n'a appele NkTextureSetBackend() a la fin de son Initialize().
 		static NkTextureBackend gTextureBackend{};
-		// (28/11/2026, nkora-plantage-07) les textures vivantes du dorsal courant (NkTexture::VivantesGPU)
-		static int32 gVivantesGPU = 0;
+		// (28/11/2026, nkora-plantage-07) les textures vivantes du dorsal courant (NkTexture::LiveOnGPU)
+		static int32 gAliveGPU = 0;
 
 		void NkTextureSetBackend(const NkTextureBackend &backend) {
 			gTextureBackend = backend;
-			gVivantesGPU = 0; // un dorsal neuf a un registre vide ; un dorsal qui part emporte le sien
+			gAliveGPU = 0; // un dorsal neuf a un registre vide ; un dorsal qui part emporte le sien
 		}
 
-		int32 NkTexture::VivantesGPU() {
-			return gVivantesGPU;
+		int32 NkTexture::LiveOnGPU() {
+			return gAliveGPU;
 		}
 
 		// White texture singleton
@@ -74,7 +74,7 @@ namespace nkentseu {
 			if (mGPUId && gTextureBackend.Destroy) {
 				gTextureBackend.Destroy(mGPUId);
 				mGPUId = 0;
-				gVivantesGPU = gVivantesGPU > 0 ? gVivantesGPU - 1 : 0;
+				gAliveGPU = gAliveGPU > 0 ? gAliveGPU - 1 : 0;
 			}
 			mHandle = nullptr;
 			mWidth = 0;
@@ -175,12 +175,12 @@ namespace nkentseu {
 				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
 				return false;
 			}
-			mGPUId = CreerSurDorsal(image.Pixels());
+			mGPUId = CreateOnBackend(image.Pixels());
 			if (!mGPUId) {
 				logger.Errorf("[NkTexture] Backend Create returned 0");
 				return false;
 			}
-			++gVivantesGPU;
+			++gAliveGPU;
 			return true;
 		}
 
@@ -216,16 +216,16 @@ namespace nkentseu {
 				}
 				if (!mCPUPixels.Empty())
 					memcpy(mCPUPixels.Data(), pixels, (usize)width * height * 4);
-				const uint32 ancienId = mGPUId;
-				const uint32 anciensNiveaux = mMipLevels;
-				const uint32 nouveauId = CreerSurDorsal(pixels);
-				if (!nouveauId) {
-					mMipLevels = anciensNiveaux;
+				const uint32 oldId = mGPUId;
+				const uint32 oldLevels = mMipLevels;
+				const uint32 newId = CreateOnBackend(pixels);
+				if (!newId) {
+					mMipLevels = oldLevels;
 					return false;
 				}
 				if (gTextureBackend.Destroy)
-					gTextureBackend.Destroy(ancienId);
-				mGPUId = nouveauId;
+					gTextureBackend.Destroy(oldId);
+				mGPUId = newId;
 				if (mFilter != NkTextureFilter::NK_LINEAR && gTextureBackend.SetFilter)
 					gTextureBackend.SetFilter(mGPUId, mFilter);
 				if (mWrap != NkTextureWrap::NK_CLAMP && gTextureBackend.SetWrap)
@@ -237,7 +237,7 @@ namespace nkentseu {
 				memcpy(mCPUPixels.Data(), pixels, (usize)width * height * 4);
 			}
 
-			// (gels-12) UNE BANDE : la copie CPU suit aussi (le dorsal logiciel et RecreerGPU la relisent) ; avant, seule la
+			// (gels-12) UNE BANDE : la copie CPU suit aussi (le dorsal logiciel et RecreateGPU la relisent) ; avant, seule la
 			// mise a jour de la texture entiere la gardait a jour.
 			if (!mCPUPixels.Empty() && !(destX == 0 && destY == 0 && width == mWidth && height == mHeight)) {
 				for (uint32 y = 0; y < height; ++y)
@@ -282,14 +282,14 @@ namespace nkentseu {
 			mWantMips = true;
 			if (!IsValid() || mMipLevels > 1 || mCPUPixels.Empty() || !gTextureBackend.Destroy)
 				return;
-			const uint32 ancienId = mGPUId;
-			const uint32 nouveauId = CreerSurDorsal(mCPUPixels.Data());
-			if (!nouveauId) {
+			const uint32 oldId = mGPUId;
+			const uint32 newId = CreateOnBackend(mCPUPixels.Data());
+			if (!newId) {
 				mMipLevels = 1;
 				return;
 			}
-			gTextureBackend.Destroy(ancienId);
-			mGPUId = nouveauId;
+			gTextureBackend.Destroy(oldId);
+			mGPUId = newId;
 			if (mFilter != NkTextureFilter::NK_LINEAR && gTextureBackend.SetFilter)
 				gTextureBackend.SetFilter(mGPUId, mFilter);
 			if (mWrap != NkTextureWrap::NK_CLAMP && gTextureBackend.SetWrap)
@@ -297,7 +297,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		uint32 NkTexture::CreerSurDorsal(const uint8 *rgba) {
+		uint32 NkTexture::CreateOnBackend(const uint8 *rgba) {
 			mMipLevels = 1;
 			mMips.pixels.Clear();
 			mMips.levels = 1;
@@ -305,11 +305,11 @@ namespace nkentseu {
 				if (!gTextureBackend.CreateMips) {
 					logger.Warnf("[NkTexture] Ce dorsal ne sait pas creer de niveaux reduits : texture creee au niveau 0");
 				} else if (NkBuildMipChain(rgba, mWidth, mHeight, mMips) && mMips.levels > 1u) {
-					const uint8 *niveaux[32] = {};
+					const uint8 *levels[32] = {};
 					const uint32 n = mMips.levels < 32u ? mMips.levels : 32u;
 					for (uint32 l = 0; l < n; ++l)
-						niveaux[l] = mMips.Level(rgba, l);
-					const uint32 id = gTextureBackend.CreateMips(mWidth, mHeight, n, niveaux);
+						levels[l] = mMips.Level(rgba, l);
+					const uint32 id = gTextureBackend.CreateMips(mWidth, mHeight, n, levels);
 					if (id) {
 						mMipLevels = n;
 						if (!gTextureBackend.CPUSampling) {
@@ -327,7 +327,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		bool NkTexture::Reserver(NkIRenderer2D &renderer, uint32 width, uint32 height) {
+		bool NkTexture::Reserve(NkIRenderer2D &renderer, uint32 width, uint32 height) {
 			if (width == 0 || height == 0)
 				return false;
 			Destroy();
@@ -339,12 +339,12 @@ namespace nkentseu {
 				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
 				return false;
 			}
-			mGPUId = CreerSurDorsal(mCPUPixels.Data());
+			mGPUId = CreateOnBackend(mCPUPixels.Data());
 			if (!mGPUId) {
 				logger.Errorf("[NkTexture] Backend Create returned 0");
 				return false;
 			}
-			++gVivantesGPU;
+			++gAliveGPU;
 			return true;
 		}
 
@@ -356,21 +356,21 @@ namespace nkentseu {
 			// Meme resultat que LoadFromImage sur du RGBA8 compact : une copie CPU, puis UN seul envoi au dorsal.
 			Destroy(); // libere l'ancien etat AVANT de remplir mCPUPixels
 			mRenderer = &renderer;
-			const usize octets = static_cast<usize>(width) * height * 4u;
-			mCPUPixels.Resize(octets, 0);
-			memcpy(mCPUPixels.Data(), rgba, octets);
+			const usize bytes = static_cast<usize>(width) * height * 4u;
+			mCPUPixels.Resize(bytes, 0);
+			memcpy(mCPUPixels.Data(), rgba, bytes);
 			mWidth = width;
 			mHeight = height;
 			if (!gTextureBackend.Create) {
 				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
 				return false;
 			}
-			mGPUId = CreerSurDorsal(mCPUPixels.Data());
+			mGPUId = CreateOnBackend(mCPUPixels.Data());
 			if (!mGPUId) {
 				logger.Errorf("[NkTexture] Backend Create returned 0");
 				return false;
 			}
-			++gVivantesGPU;
+			++gAliveGPU;
 			return true;
 		}
 

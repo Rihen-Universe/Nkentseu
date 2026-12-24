@@ -147,11 +147,11 @@ namespace nkentseu {
 				/**
 				 * Pose une vue sans la marquer comme choix de l'utilisateur.
 				 */
-				void SetVueSansMarquer(const NkView2D &v);
+				void SetViewWithoutMarking(const NkView2D &v);
 				/**
 				 * Rend a la cible principale la camera qu'elle avait avant ce rendu.
 				 */
-				void RestaurerCamera();
+				void RestoreCamera();
 
 				uint32 mHandle{0};
 				uint32 mWidth{0};
@@ -165,10 +165,10 @@ namespace nkentseu {
 				/**
 				 * Camera de la cible principale, mise de cote entre Clear et Display.
 				 */
-				NkView2D mVuePrecedente{};
-				NkRect2i mViewportPrecedent{};
-				bool mVuePrecedenteCustom{false};
-				bool mCameraSauvee{false};
+				NkView2D mPreviousView{};
+				NkRect2i mPreviousViewport{};
+				bool mPreviousViewCustom{false};
+				bool mSavedCamera{false};
 		};
 
 	} // namespace renderer

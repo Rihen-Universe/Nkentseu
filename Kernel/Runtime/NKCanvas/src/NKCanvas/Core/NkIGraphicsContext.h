@@ -131,7 +131,7 @@ namespace nkentseu {
 			 * @return Le nombre d'échantillons obtenu (1 : sans MSAA), ou -1 si ce contexte ne sait pas le changer sans
 			 *         recréer la fenêtre ; -1 par défaut.
 			 */
-			virtual int32 ChangerEchantillons(uint32 /*echantillons*/) {
+			virtual int32 ChangeSamples(uint32 /*echantillons*/) {
 				return -1;
 			}
 

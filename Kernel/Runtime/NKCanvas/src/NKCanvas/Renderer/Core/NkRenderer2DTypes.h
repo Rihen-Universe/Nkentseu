@@ -258,8 +258,8 @@ namespace nkentseu {
 				uint32 vertexCount = 0;
 				uint32 indexCount = 0;
 				uint32 textureSwap = 0;
-				uint32 vidages = 0; ///< les ENVOIS au dorsal (un par vidage du lot ; drawCalls compte les groupes)
-				uint32 tamponsNeufs = 0; ///< les tampons NEUFS demandes au pilote pour ces envois (compte par DirectX 11)
+				uint32 flushes = 0; ///< les ENVOIS au dorsal (un par vidage du lot ; drawCalls compte les groupes)
+				uint32 newBuffers = 0; ///< les tampons NEUFS demandes au pilote pour ces envois (compte par DirectX 11)
 		};
 
 	} // namespace renderer

@@ -186,8 +186,8 @@ namespace nkentseu {
 				 * une mise a jour de la texture ENTIERE refait tous les niveaux. Jamais de niveau perime.
 				 * @param actif Vrai pour calculer les niveaux au prochain chargement.
 				 */
-				void SetMipmaps(bool actif) {
-					mWantMips = actif;
+				void SetMipmaps(bool active) {
+					mWantMips = active;
 				}
 
 				/**
@@ -214,10 +214,10 @@ namespace nkentseu {
 				 *         réduit quand le dorsal n'échantillonne pas en mémoire centrale (seul le dorsal logiciel garde
 				 *         ces niveaux).
 				 */
-				const uint8 *GetMipPixels(uint32 niveau) const {
-					if (mCPUPixels.Empty() || (niveau > 0 && mMips.pixels.Empty()))
+				const uint8 *GetMipPixels(uint32 level) const {
+					if (mCPUPixels.Empty() || (level > 0 && mMips.pixels.Empty()))
 						return nullptr;
-					return mMips.Level(mCPUPixels.Data(), niveau);
+					return mMips.Level(mCPUPixels.Data(), level);
 				}
 
 				/**
@@ -240,7 +240,7 @@ namespace nkentseu {
 				 * @return Vrai si la texture du dorsal est créée (pixels à zéro, noir transparent) ; faux pour une
 				 *         taille nulle, sans dorsal installé ou si le dorsal refuse.
 				 */
-				bool Reserver(NkIRenderer2D &renderer, uint32 width, uint32 height);
+				bool Reserve(NkIRenderer2D &renderer, uint32 width, uint32 height);
 
 				/**
 				 * @brief Donne le filtrage réglé.
@@ -357,7 +357,7 @@ namespace nkentseu {
 				 *         encore détruites, depuis la dernière installation d'un dorsal (NkTextureSetBackend le remet à
 				 *         0).
 				 */
-				static int32 VivantesGPU();
+				static int32 LiveOnGPU();
 
 				/**
 				 * @brief Détruit la texture : libère la copie en mémoire centrale et les niveaux, rend l'identifiant au
@@ -400,7 +400,7 @@ namespace nkentseu {
 				/**
 				 * Cree la texture du dorsal (avec niveaux si mWantMips et supporte) a partir de `rgba` (w*h*4).
 				 */
-				uint32 CreerSurDorsal(const uint8 *rgba);
+				uint32 CreateOnBackend(const uint8 *rgba);
 
 				// White texture singleton per renderer context
 				static NkTexture *sWhiteTexture;

@@ -523,8 +523,8 @@ namespace nkentseu {
 		// resoudre. Le champ mSkipNextPresent est conserve mais neutralise ici,
 		// le temps de trouver la vraie sequence.
 		(void)mSkipNextPresent;
-		if (mGarderImage) {
-			GarderImageAvantPresentation(); // (03/12/2026, antialiasing-1) la capture lit l'image AVANT l'echange
+		if (mKeepImage) {
+			KeepImageBeforePresent(); // (03/12/2026, antialiasing-1) la capture lit l'image AVANT l'echange
 		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		SwapWGL();
@@ -545,7 +545,7 @@ namespace nkentseu {
 	// sera presente ; glReadPixels resout lui-meme un tampon par defaut multi-echantillonne. Les rangees GL vont de
 	// bas en haut : elles sont rangees de haut en bas, comme les autres dorsaux.
 	void NkOpenGLContext::KeepLastFrame(bool keep) {
-		mGarderImage = keep;
+		mKeepImage = keep;
 	}
 
 	// (03/12/2026, antialiasing-1) Le tampon par defaut garde les echantillons de sa creation ; OpenGL de bureau sait
@@ -565,70 +565,70 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(GL_SAMPLES)
 #define GL_SAMPLES 0x80A9
 #endif
-	int32 NkOpenGLContext::ChangerEchantillons(uint32 echantillons) {
+	int32 NkOpenGLContext::ChangeSamples(uint32 samples) {
 #if defined(GL_MULTISAMPLE)
 		if (!mIsValid)
 			return -1;
-		GLint obtenus = static_cast<GLint>(mEchantillonsObtenus);
-		if (obtenus <= 1) {
-			glGetIntegerv(GL_SAMPLES, &obtenus); // les autres plateformes : la question au pilote
-			mEchantillonsObtenus = static_cast<int32>(obtenus);
+		GLint obtained = static_cast<GLint>(mObtainedSamples);
+		if (obtained <= 1) {
+			glGetIntegerv(GL_SAMPLES, &obtained); // les autres plateformes : la question au pilote
+			mObtainedSamples = static_cast<int32>(obtained);
 		}
 		// (03/12/2026, antialiasing-3) LA CONTRE-EPREUVE DES BANCS : NK_LISSAGE_MUTATION=gl-interrupteur-ignore rend la
 		// meme reponse sans toucher l'interrupteur (ce que faisait Windows avant ce correctif). Un banc du changement en
 		// cours de jeu qui reste vert sous elle ne prouve rien.
 		const char *mutation = nkentseu::env::GetEnvVar("NK_LISSAGE_MUTATION");
-		bool ignorer = mutation != nullptr;
-		if (ignorer) {
-			const char *attendu = "gl-interrupteur-ignore";
+		bool ignore = mutation != nullptr;
+		if (ignore) {
+			const char *expected = "gl-interrupteur-ignore";
 			usize k = 0;
-			while (attendu[k] != '\0' && mutation[k] == attendu[k])
+			while (expected[k] != '\0' && mutation[k] == expected[k])
 				++k;
-			ignorer = attendu[k] == '\0' && mutation[k] == '\0';
+			ignore = expected[k] == '\0' && mutation[k] == '\0';
 		}
-		if (echantillons <= 1u) {
-			if (!ignorer)
+		if (samples <= 1u) {
+			if (!ignore)
 				glDisable(GL_MULTISAMPLE);
 			return 1;
 		}
-		if (obtenus <= 1)
+		if (obtained <= 1)
 			return -1; // le tampon n'a pas d'echantillons : il faut recreer la fenetre
-		if (!ignorer)
+		if (!ignore)
 			glEnable(GL_MULTISAMPLE);
-		return static_cast<int32>(obtenus);
+		return static_cast<int32>(obtained);
 #else
-		(void)echantillons;
+		(void)samples;
 		return -1;
 #endif
 	}
 
 	bool NkOpenGLContext::ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const {
-		if (mDerniereLargeur == 0u || mDerniereHauteur == 0u || mDerniereImage.Size() == 0u)
+		if (mLastWidth == 0u || mLastHeight == 0u || mLastImage.Size() == 0u)
 			return false;
-		rgba = mDerniereImage;
-		width = mDerniereLargeur;
-		height = mDerniereHauteur;
+		rgba = mLastImage;
+		width = mLastWidth;
+		height = mLastHeight;
 		return true;
 	}
 
-	void NkOpenGLContext::GarderImageAvantPresentation() {
+	void NkOpenGLContext::KeepImageBeforePresent() {
 		const uint32 w = mData.width, h = mData.height;
 		if (w == 0u || h == 0u)
 			return;
-		const usize rangee = static_cast<usize>(w) * 4u;
-		NkVector<uint8> brut;
-		brut.Resize(rangee * h);
+		const usize row = static_cast<usize>(w) * 4u;
+		NkVector<uint8> raw;
+		raw.Resize(row * h);
 		glPixelStorei(GL_PACK_ALIGNMENT, 1);
-		glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, brut.Data());
-		mDerniereImage.Resize(rangee * h);
+		glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, raw.Data());
+		mLastImage.Resize(row * h);
 		for (uint32 y = 0; y < h; ++y) {
-			const uint8 *src = brut.Data() + static_cast<usize>(h - 1u - y) * rangee;
-			uint8 *dst = mDerniereImage.Data() + static_cast<usize>(y) * rangee;
-			for (usize k = 0; k < rangee; ++k)
+			const uint8 *src = raw.Data() + static_cast<usize>(h - 1u - y) * row;
+			uint8 *dst = mLastImage.Data() + static_cast<usize>(y) * row;
+			for (usize k = 0; k < row; ++k)
 				dst[k] = src[k];
 		}
-		mDerniereLargeur = w;
-		mDerniereHauteur = h;
+		mLastWidth = w;
+		mLastHeight = h;
 	}
 
 	bool NkOpenGLContext::OnResize(uint32 w, uint32 h) {
@@ -892,8 +892,8 @@ namespace nkentseu {
 #ifdef NK_NO_GLAD2
 		// (03/12/2026, antialiasing-3) local a cette fonction : un champ de plus dans NkOpenGLContextData.h changerait
 		// la disposition lue par NkNativeContextAccess.h, donc par tous ses utilisateurs.
-		using NkLireAttributFormatWgl = BOOL(WINAPI *)(HDC, int, int, UINT, const int *, int *);
-		NkLireAttributFormatWgl lireAttributFormat = nullptr;
+		using NkReadAttributeFormatWgl = BOOL(WINAPI *)(HDC, int, int, UINT, const int *, int *);
+		NkReadAttributeFormatWgl readAttributeFormat = nullptr;
 #endif
 		mData.hwnd = static_cast<HWND>(surf.hwnd);
 		mData.hdc = GetDC(mData.hwnd);
@@ -912,44 +912,44 @@ namespace nkentseu {
 		// L'amorce d'avant, sur mData.hdc, est gardee en commentaire :
 		//   int tmpFmt = ChoosePixelFormat(mData.hdc, &pfd); SetPixelFormat(mData.hdc, tmpFmt, &pfd);
 		//   HGLRC tmpCtx = wglCreateContext(mData.hdc); wglMakeCurrent(mData.hdc, tmpCtx); gladLoadWGL(mData.hdc, ...)
-		HWND amorceWnd = CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr),
+		HWND bootstrapWnd = CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr),
 										 nullptr);
-		HDC amorceDc = amorceWnd != nullptr ? GetDC(amorceWnd) : nullptr;
-		auto libererAmorce = [&]() {
-			if (amorceDc != nullptr && amorceWnd != nullptr)
-				ReleaseDC(amorceWnd, amorceDc);
-			if (amorceWnd != nullptr)
-				DestroyWindow(amorceWnd);
-			amorceDc = nullptr;
-			amorceWnd = nullptr;
+		HDC bootstrapDc = bootstrapWnd != nullptr ? GetDC(bootstrapWnd) : nullptr;
+		auto releaseBootstrap = [&]() {
+			if (bootstrapDc != nullptr && bootstrapWnd != nullptr)
+				ReleaseDC(bootstrapWnd, bootstrapDc);
+			if (bootstrapWnd != nullptr)
+				DestroyWindow(bootstrapWnd);
+			bootstrapDc = nullptr;
+			bootstrapWnd = nullptr;
 		};
-		if (amorceDc == nullptr) {
+		if (bootstrapDc == nullptr) {
 			NK_GL_ERR("Bootstrap : fenetre d'amorce impossible\n");
-			libererAmorce();
+			releaseBootstrap();
 			return false;
 		}
 		PIXELFORMATDESCRIPTOR pfd = BuildPFD(gl.wglFallback);
-		int tmpFmt = ChoosePixelFormat(amorceDc, &pfd);
-		if (!tmpFmt || !SetPixelFormat(amorceDc, tmpFmt, &pfd)) {
+		int tmpFmt = ChoosePixelFormat(bootstrapDc, &pfd);
+		if (!tmpFmt || !SetPixelFormat(bootstrapDc, tmpFmt, &pfd)) {
 			NK_GL_ERR("Bootstrap SetPixelFormat failed\n");
-			libererAmorce();
+			releaseBootstrap();
 			return false;
 		}
-		HGLRC tmpCtx = wglCreateContext(amorceDc);
+		HGLRC tmpCtx = wglCreateContext(bootstrapDc);
 		if (!tmpCtx) {
 			NK_GL_ERR("Bootstrap wglCreateContext failed\n");
-			libererAmorce();
+			releaseBootstrap();
 			return false;
 		}
-		wglMakeCurrent(amorceDc, tmpCtx);
+		wglMakeCurrent(bootstrapDc, tmpCtx);
 
 		// Ã‰tape 2 â€” Charger les extensions WGL ARB
 #ifndef NK_NO_GLAD2
-		if (!gladLoadWGL(amorceDc, (GLADloadfunc)wglGetProcAddress)) {
+		if (!gladLoadWGL(bootstrapDc, (GLADloadfunc)wglGetProcAddress)) {
 			NK_GL_ERR("gladLoadWGL failed\n");
 			wglMakeCurrent(nullptr, nullptr);
 			wglDeleteContext(tmpCtx);
-			libererAmorce();
+			releaseBootstrap();
 			return false;
 		}
 #else
@@ -957,18 +957,18 @@ namespace nkentseu {
 		mData._wglChoosePFARB = (PFNWGLCHOOSEPIXELFORMATARBPROC)wglGetProcAddress("wglChoosePixelFormatARB");
 		mData._wglSwapIntervalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
 		// (03/12/2026, antialiasing-3) la lecture des echantillons du format retenu, comme la branche glad (etape 3)
-		lireAttributFormat = (NkLireAttributFormatWgl)wglGetProcAddress("wglGetPixelFormatAttribivARB");
+		readAttributeFormat = (NkReadAttributeFormatWgl)wglGetProcAddress("wglGetPixelFormatAttribivARB");
 		if (!mData._wglCreateCtxARB || !mData._wglChoosePFARB) {
 			NK_GL_ERR("WGL ARB extensions not found â€” driver too old?\n");
 			wglMakeCurrent(nullptr, nullptr);
 			wglDeleteContext(tmpCtx);
-			libererAmorce();
+			releaseBootstrap();
 			return false;
 		}
 #endif
 		wglMakeCurrent(nullptr, nullptr);
 		wglDeleteContext(tmpCtx);
-		libererAmorce();
+		releaseBootstrap();
 
 		// Ã‰tape 3 â€” Pixel format ARB final (attributs issus de NkOpenGLDesc)
 		const int pfAttribs[] = {WGL_DRAW_TO_WINDOW_ARB,
@@ -1005,19 +1005,19 @@ namespace nkentseu {
 		// (03/12/2026, antialiasing-1) LE LISSAGE DEMANDE N'EMPECHE JAMAIS DE DEMARRER : un pilote sans format
 		// multi-echantillonne a ce nombre d'echantillons (une machine virtuelle, un pilote logiciel) rendait « failed »
 		// et la fenetre ne s'ouvrait pas. On retente alors SANS echantillons, et le journal le dit (comme le repli EGL).
-		int pfSansMsaa[sizeof(pfAttribs) / sizeof(pfAttribs[0])];
+		int pfNoMsaa[sizeof(pfAttribs) / sizeof(pfAttribs[0])];
 		for (usize k = 0; k < sizeof(pfAttribs) / sizeof(pfAttribs[0]); ++k)
-			pfSansMsaa[k] = pfAttribs[k];
+			pfNoMsaa[k] = pfAttribs[k];
 		for (usize k = 0; k + 1u < sizeof(pfAttribs) / sizeof(pfAttribs[0]); k += 2u) {
-			if (pfSansMsaa[k] == WGL_SAMPLE_BUFFERS_ARB || pfSansMsaa[k] == WGL_SAMPLES_ARB)
-				pfSansMsaa[k + 1u] = 0;
+			if (pfNoMsaa[k] == WGL_SAMPLE_BUFFERS_ARB || pfNoMsaa[k] == WGL_SAMPLES_ARB)
+				pfNoMsaa[k + 1u] = 0;
 		}
 #ifndef NK_NO_GLAD2
 		if ((!wglChoosePixelFormatARB(mData.hdc, pfAttribs, nullptr, 1, &pixFmt, &numFmt) || numFmt == 0) &&
 			gl.msaaSamples > 1) {
 			NK_GL_LOG("MSAA x%d refuse par le pilote : format sans echantillons\n", gl.msaaSamples);
 			numFmt = 0;
-			(void)wglChoosePixelFormatARB(mData.hdc, pfSansMsaa, nullptr, 1, &pixFmt, &numFmt);
+			(void)wglChoosePixelFormatARB(mData.hdc, pfNoMsaa, nullptr, 1, &pixFmt, &numFmt);
 		}
 		if (numFmt == 0) {
 			NK_GL_ERR("wglChoosePixelFormatARB failed\n");
@@ -1026,14 +1026,14 @@ namespace nkentseu {
 		{
 			// (03/12/2026, antialiasing-1) les echantillons du format RETENU, lus a la source (GL_SAMPLES, lu plus tard,
 			// rendait 0 alors que le bord etait lisse : il depend du tampon lie a ce moment-la)
-			const int cle = WGL_SAMPLES_ARB;
-			int valeur = 0;
+			const int key = WGL_SAMPLES_ARB;
+			int value = 0;
 			if (wglGetPixelFormatAttribivARB != nullptr &&
-				wglGetPixelFormatAttribivARB(mData.hdc, pixFmt, 0, 1, &cle, &valeur))
-				mEchantillonsObtenus = static_cast<int32>(valeur);
+				wglGetPixelFormatAttribivARB(mData.hdc, pixFmt, 0, 1, &key, &value))
+				mObtainedSamples = static_cast<int32>(value);
 		}
 #else
-		(void)pfSansMsaa;
+		(void)pfNoMsaa;
 		if (!mData._wglChoosePFARB(mData.hdc, pfAttribs, nullptr, 1, &pixFmt, &numFmt) || numFmt == 0) {
 			NK_GL_ERR("wglChoosePixelFormatARB (manual) failed\n");
 			return false;
@@ -1041,10 +1041,10 @@ namespace nkentseu {
 		{
 			// (03/12/2026, antialiasing-3) les echantillons du format RETENU, lus a la source, comme la branche glad :
 			// cette branche (celle de Windows) ne les lisait pas, et la fenetre se croyait sans MSAA.
-			const int cle = WGL_SAMPLES_ARB;
-			int valeur = 0;
-			if (lireAttributFormat != nullptr && lireAttributFormat(mData.hdc, pixFmt, 0, 1, &cle, &valeur))
-				mEchantillonsObtenus = static_cast<int32>(valeur);
+			const int key = WGL_SAMPLES_ARB;
+			int value = 0;
+			if (readAttributeFormat != nullptr && readAttributeFormat(mData.hdc, pixFmt, 0, 1, &key, &value))
+				mObtainedSamples = static_cast<int32>(value);
 		}
 #endif
 
@@ -1789,7 +1789,7 @@ namespace nkentseu {
 									 distinctes, plusClair);
 					}
 					struct Point {
-							const char *nom;
+							const char *name;
 							int x, y;
 					};
 					const Point pts[] = {
@@ -1799,15 +1799,15 @@ namespace nkentseu {
 						{"haut-gauche", mx, h - 1 - my},
 						{"haut-droite", w - 1 - mx, h - 1 - my},
 					};
-					char ligne[256];
-					int n = nkentseu::NkSnprintf(ligne, sizeof(ligne), "[NkGL sonde] %dx%d :", w, h);
+					char line[256];
+					int n = nkentseu::NkSnprintf(line, sizeof(line), "[NkGL sonde] %dx%d :", w, h);
 					for (const Point &p : pts) {
 						unsigned char px[4] = {0, 0, 0, 0};
 						glReadPixels(p.x, p.y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
-						n += nkentseu::NkSnprintf(ligne + n, sizeof(ligne) - (size_t)n, " %s=%02X%02X%02X/%02X", p.nom, px[0],
+						n += nkentseu::NkSnprintf(line + n, sizeof(line) - (size_t)n, " %s=%02X%02X%02X/%02X", p.name, px[0],
 										   px[1], px[2], px[3]);
 					}
-					logger.Infof("%s\n", ligne);
+					logger.Infof("%s\n", line);
 				}
 			}
 		}

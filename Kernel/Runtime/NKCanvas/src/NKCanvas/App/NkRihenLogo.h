@@ -11,7 +11,7 @@
 //    `engendrer_logo.py`.
 //
 // POURQUOI IL EXISTE
-//   `NkRihenMarque.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
+//   `NkRihenBrand.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
 //   rasterise a 256 px — et l'ecran d'ouverture ecrivait le mot « RIHEN » avec
 //   une police. A cote de Pong, qui affiche le logo reel, le resultat paraissait
 //   degrade : un symbole de 256 px agrandi sur un ecran dense, et un mot dessine
@@ -66,7 +66,7 @@ namespace nkentseu {
 		 * il n'est jamais agrandi au-dela de sa definition dans l'ouverture.
 		 * @return 1024 (pixels).
 		 */
-		inline int32 NkRihenLogoLargeur() noexcept {
+		inline int32 NkRihenLogoWidth() noexcept {
 			return 1024;
 		}
 
@@ -74,7 +74,7 @@ namespace nkentseu {
 		 * @brief La hauteur de rasterisation, deduite du rapport d'origine.
 		 * @return 300 (pixels).
 		 */
-		inline int32 NkRihenLogoHauteur() noexcept {
+		inline int32 NkRihenLogoHeight() noexcept {
 			return 300;
 		}
 

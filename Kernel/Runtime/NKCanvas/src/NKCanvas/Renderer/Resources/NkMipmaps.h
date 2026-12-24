@@ -50,7 +50,7 @@ namespace nkentseu {
 		 * @param lw Reçoit la largeur du niveau, au moins 1.
 		 * @param lh Reçoit la hauteur du niveau, au moins 1.
 		 */
-		void NkMipLevelSize(uint32 w, uint32 h, uint32 niveau, uint32 &lw, uint32 &lh);
+		void NkMipLevelSize(uint32 w, uint32 h, uint32 level, uint32 &lw, uint32 &lh);
 
 		/**
 		 * @brief Les niveaux 1..n-1 d'une image, contigus (le niveau 0 reste celui de l'appelant).
@@ -69,7 +69,7 @@ namespace nkentseu {
 				 * @return base pour le niveau 0, l'adresse du niveau dans pixels pour les niveaux 1 à levels - 1,
 				 *         nullptr au-delà.
 				 */
-				const uint8 *Level(const uint8 *base, uint32 niveau) const;
+				const uint8 *Level(const uint8 *base, uint32 level) const;
 				/**
 				 * @brief Octets des niveaux 1..n-1 (le niveau 0 n'est pas compte).
 				 * @return Le nombre d'octets de pixels, niveau 0 non compris.
@@ -91,7 +91,7 @@ namespace nkentseu {
 		 * @return Vrai si la chaîne est calculée (ou si l'image n'a qu'un niveau) ; faux si rgba est nul ou si une
 		 *         taille est nulle.
 		 */
-		bool NkBuildMipChain(const uint8 *rgba, uint32 w, uint32 h, NkMipChain &out, bool premultiplie = true);
+		bool NkBuildMipChain(const uint8 *rgba, uint32 w, uint32 h, NkMipChain &out, bool premultiplied = true);
 
 		/**
 		 * @brief CONTRE-EPREUVES DES BANCS SEULEMENT (jamais posee par un jeu) : 0 = aucune ; 1 = chaque niveau est pris au
@@ -100,7 +100,7 @@ namespace nkentseu {
 		 * @param mode 0 pour aucune mutation ; 1 chaque niveau pris au niveau 0 sans moyenne ; 2 le niveau 1 décalé
 		 *             d'un pixel ; 3 la moyenne naïve. Le réglage est global au processus.
 		 */
-		void NkMipmapsMutationBanc(int32 mode);
+		void NkMipmapsBenchMutation(int32 mode);
 
 		/**
 		 * @brief Un identifiant d'image (televersee par NkGuiCanvasBackend::UploadImageRGBA) veut-il ses niveaux ? Le
@@ -108,14 +108,14 @@ namespace nkentseu {
 		 * @param texId L'identifiant de l'image, celui de NkGuiCanvasBackend::UploadImageRGBA.
 		 * @param actif Vrai pour lui demander ses niveaux, faux pour ne plus les demander.
 		 */
-		void NkMipmapsPoserImage(uint32 texId, bool actif);
+		void NkMipmapsSetImage(uint32 texId, bool active);
 		/**
-		 * @brief Dit si une image a demandé ses niveaux par NkMipmapsPoserImage. Le registre est global et sans verrou
+		 * @brief Dit si une image a demandé ses niveaux par NkMipmapsSetImage. Le registre est global et sans verrou
 		 *        : un seul fil doit s'en servir.
 		 * @param texId L'identifiant de l'image.
 		 * @return Le dernier réglage posé pour cet identifiant ; faux s'il n'a jamais été posé.
 		 */
-		bool NkMipmapsImageDemandee(uint32 texId);
+		bool NkMipmapsRequestedImage(uint32 texId);
 
 	} // namespace renderer
 } // namespace nkentseu
