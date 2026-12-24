@@ -389,7 +389,7 @@ namespace nkentseu {
 					out.Append(s.name);
 					out.Append('\n');
 					// ⚠️ LA FAMILLE S'ECRIT SUR UNE LIGNE A PART, ET SEULEMENT SI ELLE
-					// N'EST PAS `Data`. La ligne `sock` ne bouge donc pas d'un octet pour
+					// N'EST PAS `NK_SocketFamily_Data`. La ligne `sock` ne bouge donc pas d'un octet pour
 					// un document sans execution -- meme choix que `typec` : ce qui
 					// n'existe pas dans un document ne doit pas peser sur son fichier,
 					// et un fichier ancien se relit inchange.

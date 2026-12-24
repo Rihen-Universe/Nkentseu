@@ -465,7 +465,7 @@ namespace nkentseu {
 		//
 		// ⚠️ CE FICHIER A PORTE LE CONTRAIRE PENDANT UNE JOURNEE, et la trace
 		// reste ici parce qu'elle explique le code qu'on lit. Le 23/08 au matin,
-		// ce parcours et `TopoSort` ne suivaient QUE la famille `Data`, pour
+		// ce parcours et `TopoSort` ne suivaient QUE la famille `NK_SocketFamily_Data`, pour
 		// qu'un rebouclage d'execution devienne exprimable. ❌ RETIRE le 23/08
 		// au soir par Rodolf : « l'acyclicite reste UNIVERSELLE ».
 		//
@@ -562,7 +562,7 @@ namespace nkentseu {
 			// ⚠️ L'ORDRE EST LA MOITIE DE LA REGLE. Deux prises de familles
 			// differentes portent tres souvent le MEME type -- dans le banc,
 			// « apres » (exec) et « valeur » (donnee) sont toutes deux `reel`.
-			// Comparer les types d'abord rendrait `Ok` sur un croisement, ou,
+			// Comparer les types d'abord rendrait `NK_LinkError_Ok` sur un croisement, ou,
 			// si les types differaient, rendrait `NK_LinkError_Type_Mismatch` : l'auteur
 			// chercherait une conversion, et il n'y en a pas a trouver.
 			const NkSocketFamily fa = a->sockets[(uint32)cond].family;
@@ -587,7 +587,7 @@ namespace nkentseu {
 			// 📌 ET LA DEFENSE REDONDANTE A DISPARU AVEC L'EXCEPTION -- c'est
 			// le gain qu'on n'attendait pas, et il vaut d'etre ecrit.
 			//
-			// L'exemption s'ecrivait a DEUX endroits : ce `fa == Data &&`, et le
+			// L'exemption s'ecrivait a DEUX endroits : ce `fa == NK_SocketFamily_Data &&`, et le
 			// filtre de famille dans le parcours de `WouldCreateCycle`. DEUX
 			// encodages de la MEME regle, donc chacun invisible a une mutation a
 			// un seul defaut : M36 retirait le premier et SURVIVAIT, parce que le

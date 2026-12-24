@@ -152,7 +152,7 @@ namespace nkentseu {
 		 * @brief La famille d'une socket : COMMENT elle se branche (le type dit CE QUI passe).
 		 * @note Un axe separe du type (§ 20.2 de la specification design) : un type « exec » dans le registre
 		 *       garderait les arites des donnees sans que rien le signale. Detail : Docs/reference/fr/NKGraph/NkNodeGraph.md.
-		 * @note `Data = 0` expres : une socket ou un fichier ancien garde son sens.
+		 * @note `NK_SocketFamily_Data = 0` expres : une socket ou un fichier ancien garde son sens.
 		 * @note `Engine/Noge/.../NkBlueprint.h` (NkPinPrimitiveType) melange encore Exec aux types : a realigner
 		 *       sur cet axe, pas a recopier.
 		 * @ingroup NKGraph
@@ -705,7 +705,7 @@ namespace nkentseu {
 				NkVector<NkLink> mLinks;
 				NkVector<NkString> mTypeNames; ///< index 0 reserve = invalide
 				// Definition des types COMPOSITES, indexee comme `mTypeNames`.
-				// Une feuille y porte `kind = Leaf`, aucun membre, `aFingerprint`
+				// Une feuille y porte `kind = NK_TypeKind_Leaf`, aucun membre, `aFingerprint`
 				// faux. C'est ce drapeau -- et pas une empreinte a zero -- qui
 				// distingue « ce type n'a pas de structure » de « sa structure se
 				// resume a rien ».
