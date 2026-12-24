@@ -8,7 +8,7 @@
 //
 // Attendus écrits à la main d'après monjeu.h. Contre-épreuve dans le même
 // binaire : NKREFLECTION_REFLET_ATTENDU_FAUX=1 décale d'un champ l'attendu du
-// décalage de regenParS ; le cas ReflexionSansMacro doit alors ROUGIR.
+// décalage de regenParS ; le cas ReflectionWithoutMacro doit alors ROUGIR.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -40,36 +40,36 @@ namespace {
 
 } // namespace
 
-TEST_CASE(NKReflectionRefletGenere, ReflexionSansMacro) {
-	NkRegistry &registre = NkRegistry::Get();
+TEST_CASE(NKReflectionGeneratedReflection, ReflectionWithoutMacro) {
+	NkRegistry &registry = NkRegistry::Get();
 	// La structure seule, sans macro, est inconnue tant que le code généré n'a pas tourné.
-	ASSERT_TRUE(registre.FindClass("monjeu::Vie") == nullptr);
+	ASSERT_TRUE(registry.FindClass("monjeu::Vie") == nullptr);
 	ASSERT_TRUE(NkTypeOf<monjeu::Vie>().GetClass() == nullptr);
 
 	NkEnregistrer_monjeu();
 
-	const NkClass *vie = registre.FindClass("monjeu::Vie");
-	ASSERT_NOT_NULL(vie);
-	if (vie == nullptr) {
+	const NkClass *health = registry.FindClass("monjeu::Vie");
+	ASSERT_NOT_NULL(health);
+	if (health == nullptr) {
 		return;
 	}
-	ASSERT_TRUE(NkTypeOf<monjeu::Vie>().GetClass() == vie); // lien NkType -> NkClass posé
-	ASSERT_EQUAL(sizeof(monjeu::Vie), vie->GetSize());
-	ASSERT_EQUAL(static_cast<nk_usize>(3), vie->GetPropertyCount());
-	ASSERT_EQUAL(static_cast<nk_usize>(2), vie->GetMethodCount());
+	ASSERT_TRUE(NkTypeOf<monjeu::Vie>().GetClass() == health); // lien NkType -> NkClass posé
+	ASSERT_EQUAL(sizeof(monjeu::Vie), health->GetSize());
+	ASSERT_EQUAL(static_cast<nk_usize>(3), health->GetPropertyCount());
+	ASSERT_EQUAL(static_cast<nk_usize>(2), health->GetMethodCount());
 
 	// Les champs, dans l'ordre de la déclaration, chacun à son décalage.
-	ASSERT_TRUE(Egales("points", vie->GetPropertyAt(0)->GetName()));
-	ASSERT_TRUE(Egales("maximum", vie->GetPropertyAt(1)->GetName()));
-	ASSERT_TRUE(Egales("regenParS", vie->GetPropertyAt(2)->GetName()));
-	const NkProperty *regen = vie->GetProperty("regenParS");
+	ASSERT_TRUE(Egales("points", health->GetPropertyAt(0)->GetName()));
+	ASSERT_TRUE(Egales("maximum", health->GetPropertyAt(1)->GetName()));
+	ASSERT_TRUE(Egales("regenParS", health->GetPropertyAt(2)->GetName()));
+	const NkProperty *regen = health->GetProperty("regenParS");
 	ASSERT_NOT_NULL(regen);
 	if (regen == nullptr) {
 		return;
 	}
-	const nk_usize attenduRegen = offsetof(monjeu::Vie, regenParS) + (AttenduFaux() ? sizeof(monjeu::float32) : 0u);
-	ASSERT_EQUAL(attenduRegen, regen->GetOffset());
-	ASSERT_EQUAL(offsetof(monjeu::Vie, points), vie->GetProperty("points")->GetOffset());
+	const nk_usize expectedRegen = offsetof(monjeu::Vie, regenParS) + (AttenduFaux() ? sizeof(monjeu::float32) : 0u);
+	ASSERT_EQUAL(expectedRegen, regen->GetOffset());
+	ASSERT_EQUAL(offsetof(monjeu::Vie, points), health->GetProperty("points")->GetOffset());
 	ASSERT_TRUE(&regen->GetType() == &NkTypeOf<nk_float32>());
 	ASSERT_TRUE(Egales("regagne 5 points par seconde", regen->GetTooltip()));
 
@@ -77,31 +77,31 @@ TEST_CASE(NKReflectionRefletGenere, ReflexionSansMacro) {
 	monjeu::Vie v;
 	v.regenParS = 7.5f;
 	ASSERT_NEAR(7.5f, regen->GetValue<nk_float32>(&v), 1e-6f);
-	vie->GetProperty("points")->SetValue<nk_float32>(&v, 42.f);
+	health->GetProperty("points")->SetValue<nk_float32>(&v, 42.f);
 	ASSERT_NEAR(42.f, v.points, 1e-6f);
 
 	// Les méthodes : liées à la classe, avec le nom de leur paramètre.
-	const NkMethod *soigner = vie->GetMethod("Soigner");
-	ASSERT_NOT_NULL(soigner);
-	if (soigner == nullptr) {
+	const NkMethod *heal = health->GetMethod("Soigner");
+	ASSERT_NOT_NULL(heal);
+	if (heal == nullptr) {
 		return;
 	}
-	ASSERT_TRUE(soigner->IsClassBound());
-	ASSERT_TRUE(Egales("quantite", soigner->GetParameterName(0)));
+	ASSERT_TRUE(heal->IsClassBound());
+	ASSERT_TRUE(Egales("quantite", heal->GetParameterName(0)));
 	NkReflectVariant arg[1] = {NkReflectVariant::From<nk_float32>(100.f)};
-	soigner->InvokeVariant(&v, arg, 1);
+	heal->InvokeVariant(&v, arg, 1);
 	ASSERT_NEAR(100.f, v.points, 1e-6f); // plafonné au maximum
-	const NkMethod *manque = vie->GetMethod("Manque");
-	ASSERT_NOT_NULL(manque);
-	if (manque == nullptr) {
+	const NkMethod *missing = health->GetMethod("Manque");
+	ASSERT_NOT_NULL(missing);
+	if (missing == nullptr) {
 		return;
 	}
-	ASSERT_TRUE(manque->IsConst());
+	ASSERT_TRUE(missing->IsConst());
 	v.points = 64.f;
-	ASSERT_NEAR(36.f, static_cast<nk_float32>(manque->InvokeVariant(&v, nullptr, 0).ToFloat64()), 1e-6f);
+	ASSERT_NEAR(36.f, static_cast<nk_float32>(missing->InvokeVariant(&v, nullptr, 0).ToFloat64()), 1e-6f);
 
 	// Poison : deux champs, aucune méthode.
-	const NkClass *poison = registre.FindClass("monjeu::Poison");
+	const NkClass *poison = registry.FindClass("monjeu::Poison");
 	ASSERT_NOT_NULL(poison);
 	if (poison == nullptr) {
 		return;
@@ -111,9 +111,9 @@ TEST_CASE(NKReflectionRefletGenere, ReflexionSansMacro) {
 	ASSERT_EQUAL(offsetof(monjeu::Poison, resteS), poison->GetProperty("resteS")->GetOffset());
 
 	// Idempotent : un second appel n'ajoute rien.
-	const nk_usize classes = registre.GetClassCount();
+	const nk_usize classes = registry.GetClassCount();
 	NkEnregistrer_monjeu();
-	ASSERT_EQUAL(classes, registre.GetClassCount());
-	ASSERT_EQUAL(static_cast<nk_usize>(3), vie->GetPropertyCount());
-	ASSERT_EQUAL(static_cast<nk_usize>(2), vie->GetMethodCount());
+	ASSERT_EQUAL(classes, registry.GetClassCount());
+	ASSERT_EQUAL(static_cast<nk_usize>(3), health->GetPropertyCount());
+	ASSERT_EQUAL(static_cast<nk_usize>(2), health->GetMethodCount());
 }

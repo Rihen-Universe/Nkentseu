@@ -7,7 +7,7 @@
 //
 // Contre-épreuve DANS LE MÊME BINAIRE : NKREFLECTION_METHODE_CAPTUREE=1 construit
 // les méthodes avec l'ANCIEN MakeFromMember (instance capturée sur le premier
-// objet). Les cas InvokeViseLObjetPasse et InvokeVariantViseLObjetPasse doivent
+// objet). Les cas InvokeTargetsPassedObject et InvokeVariantTargetsPassedObject doivent
 // alors ROUGIR : l'objet modifié n'est pas celui qu'on a passé.
 // =============================================================================
 #include <Unitest/Unitest.h>
@@ -23,15 +23,15 @@ using namespace nkentseu::reflection;
 
 namespace {
 
-	struct VieBanc {
+	struct HealthBench {
 			nk_float32 points = 50.f;
 			nk_float32 maximum = 100.f;
 
-			void Soigner(nk_float32 quantite) {
-				points = points + quantite > maximum ? maximum : points + quantite;
+			void Heal(nk_float32 amount) {
+				points = points + amount > maximum ? maximum : points + amount;
 			}
 
-			nk_float32 Manque() const {
+			nk_float32 Missing() const {
 				return maximum - points;
 			}
 	};
@@ -41,21 +41,21 @@ namespace {
 		return v != nullptr && v[0] == '1';
 	}
 
-	NkMethod FaireSoigner(VieBanc *premier) {
+	NkMethod FaireSoigner(HealthBench *premier) {
 		if (Capturee()) {
-			return NkMethod::MakeFromMember(premier, &VieBanc::Soigner, "Soigner", NkTypeOf<void>());
+			return NkMethod::MakeFromMember(premier, &HealthBench::Heal, "Soigner", NkTypeOf<void>());
 		}
-		return NkMethod::MakeFromClassMember(&VieBanc::Soigner, "Soigner", NkTypeOf<void>());
+		return NkMethod::MakeFromClassMember(&HealthBench::Heal, "Soigner", NkTypeOf<void>());
 	}
 
-	NkMethod FaireManque(VieBanc *premier) {
+	NkMethod FaireManque(HealthBench *premier) {
 		if (Capturee()) {
-			return NkMethod::MakeFromMember(premier, &VieBanc::Manque, "Manque", NkTypeOf<nk_float32>());
+			return NkMethod::MakeFromMember(premier, &HealthBench::Missing, "Manque", NkTypeOf<nk_float32>());
 		}
-		return NkMethod::MakeFromClassMember(&VieBanc::Manque, "Manque", NkTypeOf<nk_float32>());
+		return NkMethod::MakeFromClassMember(&HealthBench::Missing, "Manque", NkTypeOf<nk_float32>());
 	}
 
-	bool MemesChaines(const nk_char *x, const nk_char *y) {
+	bool SameStrings(const nk_char *x, const nk_char *y) {
 		if (x == nullptr || y == nullptr) {
 			return x == y;
 		}
@@ -69,9 +69,9 @@ namespace {
 } // namespace
 
 // Invoke(void**) : la même NkMethod, deux objets ; seul l'objet passé change.
-TEST_CASE(NKReflectionMethodeDeClasse, InvokeViseLObjetPasse) {
-	VieBanc a;
-	VieBanc b;
+TEST_CASE(NKReflectionClassMethod, InvokeTargetsPassedObject) {
+	HealthBench a;
+	HealthBench b;
 	NkMethod soigner = FaireSoigner(&a);
 	ASSERT_TRUE(soigner.HasInvoke());
 
@@ -87,9 +87,9 @@ TEST_CASE(NKReflectionMethodeDeClasse, InvokeViseLObjetPasse) {
 }
 
 // InvokeVariant (le chemin des scripts et du Blueprint) : l'instance n'est plus ignorée.
-TEST_CASE(NKReflectionMethodeDeClasse, InvokeVariantViseLObjetPasse) {
-	VieBanc a;
-	VieBanc b;
+TEST_CASE(NKReflectionClassMethod, InvokeVariantTargetsPassedObject) {
+	HealthBench a;
+	HealthBench b;
 	b.points = 90.f;
 	NkMethod soigner = FaireSoigner(&a);
 
@@ -110,39 +110,39 @@ TEST_CASE(NKReflectionMethodeDeClasse, InvokeVariantViseLObjetPasse) {
 }
 
 // Une instance nulle ne fait rien et ne plante pas.
-TEST_CASE(NKReflectionMethodeDeClasse, InstanceNulleNeFaitRien) {
-	NkMethod soigner = NkMethod::MakeFromClassMember(&VieBanc::Soigner, "Soigner", NkTypeOf<void>());
-	nk_float32 quantite = 5.f;
-	void *args[] = {&quantite};
-	ASSERT_TRUE(soigner.Invoke(nullptr, args) == nullptr);
+TEST_CASE(NKReflectionClassMethod, NullInstanceDoesNothing) {
+	NkMethod heal = NkMethod::MakeFromClassMember(&HealthBench::Heal, "Soigner", NkTypeOf<void>());
+	nk_float32 amount = 5.f;
+	void *args[] = {&amount};
+	ASSERT_TRUE(heal.Invoke(nullptr, args) == nullptr);
 
-	NkMethod manque = NkMethod::MakeFromClassMember(&VieBanc::Manque, "Manque", NkTypeOf<nk_float32>());
-	ASSERT_FALSE(manque.InvokeVariant(nullptr, nullptr, 0).IsValid());
+	NkMethod missing = NkMethod::MakeFromClassMember(&HealthBench::Missing, "Manque", NkTypeOf<nk_float32>());
+	ASSERT_FALSE(missing.InvokeVariant(nullptr, nullptr, 0).IsValid());
 }
 
 // Le drapeau NK_MCLASSBOUND et les noms des paramètres.
-TEST_CASE(NKReflectionMethodeDeClasse, DrapeauEtNomsDesParametres) {
-	VieBanc a;
-	NkMethod deClasse = NkMethod::MakeFromClassMember(&VieBanc::Soigner, "Soigner", NkTypeOf<void>());
-	NkMethod capturee = NkMethod::MakeFromMember(&a, &VieBanc::Soigner, "Soigner", NkTypeOf<void>());
-	ASSERT_TRUE(deClasse.IsClassBound());
-	ASSERT_FALSE(capturee.IsClassBound());
-	ASSERT_FALSE(deClasse.IsConst());
+TEST_CASE(NKReflectionClassMethod, FlagAndParameterNames) {
+	HealthBench a;
+	NkMethod classBound = NkMethod::MakeFromClassMember(&HealthBench::Heal, "Soigner", NkTypeOf<void>());
+	NkMethod captured = NkMethod::MakeFromMember(&a, &HealthBench::Heal, "Soigner", NkTypeOf<void>());
+	ASSERT_TRUE(classBound.IsClassBound());
+	ASSERT_FALSE(captured.IsClassBound());
+	ASSERT_FALSE(classBound.IsConst());
 
-	ASSERT_EQUAL(static_cast<nk_usize>(1), deClasse.GetParameterCount());
-	ASSERT_TRUE(&deClasse.GetParameterType(0) == &NkTypeOf<nk_float32>());
+	ASSERT_EQUAL(static_cast<nk_usize>(1), classBound.GetParameterCount());
+	ASSERT_TRUE(&classBound.GetParameterType(0) == &NkTypeOf<nk_float32>());
 
 	// Sans noms donnés : "" (jamais nullptr).
-	ASSERT_NOT_NULL(deClasse.GetParameterName(0));
-	ASSERT_TRUE(deClasse.GetParameterName(0)[0] == '\0');
+	ASSERT_NOT_NULL(classBound.GetParameterName(0));
+	ASSERT_TRUE(classBound.GetParameterName(0)[0] == '\0');
 
-	static const nk_char *const kNoms[] = {"quantite"};
-	deClasse.SetParameterNames(kNoms);
-	ASSERT_TRUE(MemesChaines("quantite", deClasse.GetParameterName(0)));
-	ASSERT_TRUE(deClasse.GetParameterName(1)[0] == '\0'); // hors limites : ""
+	static const nk_char *const kNames[] = {"quantite"};
+	classBound.SetParameterNames(kNames);
+	ASSERT_TRUE(SameStrings("quantite", classBound.GetParameterName(0)));
+	ASSERT_TRUE(classBound.GetParameterName(1)[0] == '\0'); // hors limites : ""
 
 	// Une copie garde les noms (aucune copie écrite à la main ne les oublie).
-	NkMethod copie = deClasse;
-	ASSERT_TRUE(MemesChaines("quantite", copie.GetParameterName(0)));
-	ASSERT_TRUE(copie.IsClassBound());
+	NkMethod copy = classBound;
+	ASSERT_TRUE(SameStrings("quantite", copy.GetParameterName(0)));
+	ASSERT_TRUE(copy.IsClassBound());
 }

@@ -416,3 +416,42 @@ NKTime	parameter	nkentseu::(anonymous)::EcrirePadded()::valeur	value	Kernel/Syst
 NKTime	parameter	nkentseu::(anonymous)::EcrirePadded()::chiffres	digits	Kernel/System/NKTime/src/NKTime/NkSystemClock.cpp	
 NKTime	variable	nkentseu::(anonymous)::g_minuterieFine	g_fineTimer	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	timeBeginPeriod déjà demandé
 NKTime	variable	nkentseu::(anonymous)::g_periodeMin	g_minPeriod	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	
+NKReflection	token	NKReflectionCategoriesEntieres	NKReflectionIntegerCategories	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	ce2_EcritEtRelu	ce2_WrittenAndReadBack	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	NKReflectionMethodeDeClasse	NKReflectionClassMethod	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	InvokeViseLObjetPasse	InvokeTargetsPassedObject	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	InvokeVariantViseLObjetPasse	InvokeVariantTargetsPassedObject	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	InstanceNulleNeFaitRien	NullInstanceDoesNothing	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	DrapeauEtNomsDesParametres	FlagAndParameterNames	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	NKReflectionRefletGenere	NKReflectionGeneratedReflection	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	token	ReflexionSansMacro	ReflectionWithoutMacro	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	nom du cas de TEST_CASE (argument de macro)
+NKReflection	function	(anonymous)::Decalage	Offset	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	parameter	(anonymous)::Decalage()::champ	field	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	struct	(anonymous)::NkEssaiEntiers	NkIntegerProbe	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce1_CategoriesTestCase::Run()::attenduChar	expectedChar	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce1_CategoriesTestCase::Run()::attenduLong	expectedLong	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce1_CategoriesTestCase::Run()::attenduULong	expectedULong	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::ecritC	writtenC	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::ecritL	writtenL	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::ecritUL	writtenUL	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::luC	readC	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::luL	readL	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::luUL	readUL	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	local	NKReflectionCategoriesEntieresce2_EcritEtReluTestCase::Run()::valeurC	valueC	Kernel/System/NKReflection/tests/test_categories_entieres.cpp	
+NKReflection	function	(anonymous)::MemesChaines	SameStrings	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	struct	(anonymous)::VieBanc	HealthBench	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	method	(anonymous)::VieBanc::Manque	Missing	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	method	(anonymous)::VieBanc::Soigner	Heal	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	parameter	(anonymous)::VieBanc::Soigner()::quantite	amount	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseDrapeauEtNomsDesParametresTestCase::Run()::capturee	captured	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseDrapeauEtNomsDesParametresTestCase::Run()::copie	copy	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseDrapeauEtNomsDesParametresTestCase::Run()::deClasse	classBound	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseDrapeauEtNomsDesParametresTestCase::Run()::kNoms	kNames	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseInstanceNulleNeFaitRienTestCase::Run()::manque	missing	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseInstanceNulleNeFaitRienTestCase::Run()::quantite	amount	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionMethodeDeClasseInstanceNulleNeFaitRienTestCase::Run()::soigner	heal	Kernel/System/NKReflection/tests/test_methode_de_classe.cpp	
+NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::attenduRegen	expectedRegen	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
+NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::registre	registry	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
+NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::manque	missing	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
+NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::soigner	heal	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
+NKReflection	local	NKReflectionRefletGenereReflexionSansMacroTestCase::Run()::vie	health	Kernel/System/NKReflection/tests/test_reflet_genere.cpp	
