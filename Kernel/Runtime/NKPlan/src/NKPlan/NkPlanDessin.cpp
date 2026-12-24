@@ -851,6 +851,96 @@ namespace nkentseu {
 			return o;
 		}
 
+		void NkPlanEmprises(const NkPlanDocument &doc, NkVector<NkPlanEmpriseBatiment> &sortie, nk_int64 &total, nk_int64 &ces) {
+			// (24/12, NKPlan.exe) SORTI DU PLAN DE MASSE, tel quel : la fenêtre de NKPlan affiche les mêmes chiffres que la
+			// feuille (un calcul, un seul site). Le plan de masse l'appelle ; le banc relit la feuille.
+			sortie.Clear();
+			total = 0;
+			ces = 0;
+			auto rectDemi = [](const NkPlanRect &r) { // un rectangle (unités) en polygone de demi-unités
+				NkVector<NkPlanPoint> p;
+				p.PushBack(NkPlanPoint{2 * r.x0, 2 * r.y0});
+				p.PushBack(NkPlanPoint{2 * r.x1, 2 * r.y0});
+				p.PushBack(NkPlanPoint{2 * r.x1, 2 * r.y1});
+				p.PushBack(NkPlanPoint{2 * r.x0, 2 * r.y1});
+				return p;
+			};
+			for (nk_size ib = 0; ib < doc.batiments.Size(); ++ib) {
+				const NkPlanBatiment &b = doc.batiments[ib];
+				if (b.niveaux.Size() == 0)
+					continue;
+				nk_size bas = 0;
+				for (nk_size in = 1; in < b.niveaux.Size(); ++in)
+					if (b.niveaux[in].z < b.niveaux[bas].z)
+						bas = in;
+				const NkPlanNiveau &n = b.niveaux[bas];
+				NkPlanEmpriseBatiment eb;
+				eb.batiment = ib;
+				NkVector<NkVector<NkPlanPoint>> &polys = eb.axe;
+				nk_int64 aire = 0;
+				for (nk_size i = 0; i < n.pieces.Size(); ++i) {
+					const NkPlanPiece &q = n.pieces[i];
+					if (q.type == "vide" || NkPlanTypeOuvert(doc, q.type))
+						continue;
+					for (nk_size k = 0; k < q.rects.Size(); ++k) {
+						const NkPlanRect &r = q.rects[k];
+						aire += 4 * (r.x1 - r.x0) * (r.y1 - r.y0);
+						polys.PushBack(rectDemi(r));
+					}
+				}
+				for (nk_size i = 0; i < n.formes.Size(); ++i) {
+					const NkPlanForme &fo = n.formes[i];
+					if ((fo.genre != NkPlanGenreForme::NK_SALLE_CERCLE && fo.genre != NkPlanGenreForme::NK_SALLE_POLY) || NkPlanTypeOuvert(doc, fo.type))
+						continue;
+					NkVector<NkPlanPoint> c;
+					NkPlanFormeContour(fo, 0, c);
+					// NkPlanAireDemi rend des m² : 1 m² = 4e8 quarts (une demi-unité² vaut 2,5e-9 m²). Le premier essai ajoutait
+					// les m² tels quels à des quarts (les salles ne comptaient pas : relevé par le banc, 96 m² au lieu de 115,6)
+					const double a = NkPlanAireDemi(c);
+					aire += NkPlanArrondi((a < 0.0 ? -a : a) * 4.0e8);
+					polys.PushBack(c);
+				}
+				if (polys.Size() == 0)
+					continue;
+				// (FORMES-3, FORMES-4) LE CONTOUR AU NU EXTÉRIEUR : chaque pièce élargie du demi-mur extérieur (la
+				// demi-épaisseur en demi-unités vaut l'épaisseur en unités), chaque salle à son nu extérieur. Il porte les
+				// reculs (plan de masse) et, depuis FORMES-4, l'emprise : l'aire de l'UNION de ces contours (deux pièces
+				// voisines se recouvrent sur le mur qui les sépare), la projection du bâti murs compris, comme les règlements.
+				NkVector<NkVector<NkPlanPoint>> &exts = eb.nu;
+				for (nk_size i = 0; i < n.pieces.Size(); ++i) {
+					const NkPlanPiece &q = n.pieces[i];
+					if (q.type == "vide" || NkPlanTypeOuvert(doc, q.type))
+						continue;
+					for (nk_size k = 0; k < q.rects.Size(); ++k) {
+						const NkPlanRect &r = q.rects[k];
+						const nk_int64 e = doc.murExt;
+						NkVector<NkPlanPoint> p;
+						p.PushBack(NkPlanPoint{2 * r.x0 - e, 2 * r.y0 - e});
+						p.PushBack(NkPlanPoint{2 * r.x1 + e, 2 * r.y0 - e});
+						p.PushBack(NkPlanPoint{2 * r.x1 + e, 2 * r.y1 + e});
+						p.PushBack(NkPlanPoint{2 * r.x0 - e, 2 * r.y1 + e});
+						exts.PushBack(p);
+					}
+				}
+				for (nk_size i = 0; i < n.formes.Size(); ++i) {
+					const NkPlanForme &fo = n.formes[i];
+					if ((fo.genre != NkPlanGenreForme::NK_SALLE_CERCLE && fo.genre != NkPlanGenreForme::NK_SALLE_POLY) || NkPlanTypeOuvert(doc, fo.type))
+						continue;
+					NkVector<NkPlanPoint> c;
+					NkPlanFormeContour(fo, -(fo.epaisseur > 0 ? fo.epaisseur : doc.murExt), c);
+					exts.PushBack(c);
+				}
+				// (FORMES-2, gardé sous « forme_emprise_axe ») : « aire », la somme des pièces et des salles à l'axe des murs
+				if (NkPlanMutationActive() != NkPlanMutation::NK_FORME_EMPRISE_AXE)
+					aire = NkPlanArrondi(NkPlanAireUnionDemi(exts));
+				eb.aire = aire;
+				total += aire;
+				sortie.PushBack(eb);
+			}
+			const nk_int64 terrain = doc.aTerrain ? 4 * doc.terrain.largeur * doc.terrain.profondeur : 0; // quarts
+			ces = terrain > 0 ? DivArr(total * 10000, terrain) : 0;
+		}
+
 		NkString NkPlanSvgMasse(const NkPlanDocument &doc, nk_int32 numero, nk_int32 total) {
 			// (FORMES-2) LE PLAN DE MASSE. Le repère du plan a son origine au coin sud-ouest du terrain (largeur selon x,
 			// profondeur selon y) ; la rue longe la limite sud, de la largeur écrite (« rue »). L'emprise au sol d'un
@@ -914,76 +1004,19 @@ namespace nkentseu {
 			f.PolyDemi(rectDemi(NkPlanRect{0, 0, t.largeur, t.profondeur}), "#EEF3E6",
 					   " stroke=\"#1E1E1E\" stroke-width=\"0.5\" stroke-dasharray=\"3,1\" data-mesure=\"terrain\"");
 			// chaque bâtiment : son emprise, son nom, ses reculs
-			nk_int64 emprises = 0; // en quarts (demi-unités²)
-			NkString cotesRecul;   // les cotes des reculs de tous les bâtiments, posées par-dessus
-			for (nk_size ib = 0; ib < doc.batiments.Size(); ++ib) {
-				const NkPlanBatiment &b = doc.batiments[ib];
-				if (b.niveaux.Size() == 0)
-					continue;
-				nk_size bas = 0;
-				for (nk_size in = 1; in < b.niveaux.Size(); ++in)
-					if (b.niveaux[in].z < b.niveaux[bas].z)
-						bas = in;
-				const NkPlanNiveau &n = b.niveaux[bas];
-				NkVector<NkVector<NkPlanPoint>> polys;
-				nk_int64 aire = 0;
-				for (nk_size i = 0; i < n.pieces.Size(); ++i) {
-					const NkPlanPiece &q = n.pieces[i];
-					if (q.type == "vide" || NkPlanTypeOuvert(doc, q.type))
-						continue;
-					for (nk_size k = 0; k < q.rects.Size(); ++k) {
-						const NkPlanRect &r = q.rects[k];
-						aire += 4 * (r.x1 - r.x0) * (r.y1 - r.y0);
-						polys.PushBack(rectDemi(r));
-					}
-				}
-				for (nk_size i = 0; i < n.formes.Size(); ++i) {
-					const NkPlanForme &fo = n.formes[i];
-					if ((fo.genre != NkPlanGenreForme::NK_SALLE_CERCLE && fo.genre != NkPlanGenreForme::NK_SALLE_POLY) || NkPlanTypeOuvert(doc, fo.type))
-						continue;
-					NkVector<NkPlanPoint> c;
-					NkPlanFormeContour(fo, 0, c);
-					// NkPlanAireDemi rend des m² : 1 m² = 4e8 quarts (une demi-unité² vaut 2,5e-9 m²). Le premier essai ajoutait
-					// les m² tels quels à des quarts (les salles ne comptaient pas : relevé par le banc, 96 m² au lieu de 115,6)
-					const double a = NkPlanAireDemi(c);
-					aire += NkPlanArrondi((a < 0.0 ? -a : a) * 4.0e8);
-					polys.PushBack(c);
-				}
-				if (polys.Size() == 0)
-					continue;
-				// (FORMES-3, FORMES-4) LE CONTOUR AU NU EXTÉRIEUR : chaque pièce élargie du demi-mur extérieur (la
-				// demi-épaisseur en demi-unités vaut l'épaisseur en unités), chaque salle à son nu extérieur. Il porte les
-				// reculs (plus bas) et, depuis FORMES-4, l'emprise : l'aire de l'UNION de ces contours (deux pièces voisines
-				// se recouvrent sur le mur qui les sépare), la projection du bâti murs compris, comme les règlements.
-				NkVector<NkVector<NkPlanPoint>> exts;
-				for (nk_size i = 0; i < n.pieces.Size(); ++i) {
-					const NkPlanPiece &q = n.pieces[i];
-					if (q.type == "vide" || NkPlanTypeOuvert(doc, q.type))
-						continue;
-					for (nk_size k = 0; k < q.rects.Size(); ++k) {
-						const NkPlanRect &r = q.rects[k];
-						const nk_int64 e = doc.murExt;
-						NkVector<NkPlanPoint> p;
-						p.PushBack(NkPlanPoint{2 * r.x0 - e, 2 * r.y0 - e});
-						p.PushBack(NkPlanPoint{2 * r.x1 + e, 2 * r.y0 - e});
-						p.PushBack(NkPlanPoint{2 * r.x1 + e, 2 * r.y1 + e});
-						p.PushBack(NkPlanPoint{2 * r.x0 - e, 2 * r.y1 + e});
-						exts.PushBack(p);
-					}
-				}
-				for (nk_size i = 0; i < n.formes.Size(); ++i) {
-					const NkPlanForme &fo = n.formes[i];
-					if ((fo.genre != NkPlanGenreForme::NK_SALLE_CERCLE && fo.genre != NkPlanGenreForme::NK_SALLE_POLY) || NkPlanTypeOuvert(doc, fo.type))
-						continue;
-					NkVector<NkPlanPoint> c;
-					NkPlanFormeContour(fo, -(fo.epaisseur > 0 ? fo.epaisseur : doc.murExt), c);
-					exts.PushBack(c);
-				}
-				// (FORMES-2, gardé sous « forme_emprise_axe ») : « aire », la somme des pièces et des salles à l'axe des murs
+			// (24/12) les emprises, leurs contours et le CES viennent de NkPlanEmprises (le même calcul, sorti d'ici
+			// pour la fenêtre de NKPlan) ; avant : calculés dans cette boucle, bâtiment par bâtiment
+			NkVector<NkPlanEmpriseBatiment> lesEmprises;
+			nk_int64 emprises = 0, cesCalcule = 0; // en quarts (demi-unités²) ; dix-millièmes
+			NkPlanEmprises(doc, lesEmprises, emprises, cesCalcule);
+			NkString cotesRecul; // les cotes des reculs de tous les bâtiments, posées par-dessus
+			for (nk_size ie = 0; ie < lesEmprises.Size(); ++ie) {
+				const NkPlanEmpriseBatiment &eb = lesEmprises[ie];
+				const NkPlanBatiment &b = doc.batiments[eb.batiment];
+				const NkVector<NkVector<NkPlanPoint>> &polys = eb.axe;
+				const NkVector<NkVector<NkPlanPoint>> &exts = eb.nu;
+				const nk_int64 aire = eb.aire;
 				const bool auNu = NkPlanMutationActive() != NkPlanMutation::NK_FORME_EMPRISE_AXE;
-				if (auNu)
-					aire = NkPlanArrondi(NkPlanAireUnionDemi(exts));
-				emprises += aire;
 				nk_int64 x0 = polys[0][0].x, x1 = x0, y0 = polys[0][0].y, y1 = y0; // l'englobant, demi-unités
 				for (nk_size i = 0; i < polys.Size(); ++i)
 					for (nk_size k = 0; k < polys[i].Size(); ++k) {
@@ -1115,7 +1148,7 @@ namespace nkentseu {
 			o += cotesRecul;
 			// le coefficient d'emprise au sol
 			const nk_int64 terrain = 4 * t.largeur * t.profondeur; // quarts
-			const nk_int64 ces = terrain > 0 ? DivArr(emprises * 10000, terrain) : 0;
+			const nk_int64 ces = cesCalcule; // (avant : terrain > 0 ? DivArr(emprises * 10000, terrain) : 0, calculé ici)
 			o += NkString("<g data-ces=\"") + NkPlanNombreTexte(ces) + "\" data-emprise-totale=\"" + M2Attribut(emprises) + "\">\n";
 			f.TexteF(kZx0, kZy1 + 900,
 					 NkString("Terrain : ") + Metres(t.largeur) + " × " + Metres(t.profondeur) + " m = " + NkPlanQuartsFr(terrain) +

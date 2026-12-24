@@ -714,6 +714,7 @@ namespace nkentseu {
 						{"forme_recul_englobant", NkPlanMutation::NK_FORME_RECUL_ENGLOBANT},
 						{"forme_rue_cote_ignore", NkPlanMutation::NK_FORME_RUE_COTE_IGNORE},
 						{"forme_emprise_axe", NkPlanMutation::NK_FORME_EMPRISE_AXE},
+						{"trou_boite_unique", NkPlanMutation::NK_TROU_BOITE_UNIQUE}, // (24/12, nkplan-2)
 					};
 					for (const Nom &x : kFormes)
 						if (Egal(v, x.texte))

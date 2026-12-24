@@ -954,6 +954,20 @@ namespace nkentseu {
 			return sOn;
 		}
 
+		// (24/12/2026, nogee-materiaux-2, lot 6) NK_VFX_REACTIF=0 : pas de masque « réactif » des particules pour le TAA
+		// (l'interrupteur et la contre-épreuve). Lu une fois, comme NK_MOTION : BuildDefaultRenderGraph et BeginFrame
+		// doivent lire la même valeur, sinon BeginFrame rebâtirait le graphe à chaque image.
+		static bool NkVfxReactifPermis() {
+			static int sInit = 0;
+			static bool sOn = true;
+			if (!sInit) {
+				sInit = 1;
+				const char *v = env::GetEnvVar("NK_VFX_REACTIF");
+				sOn = !(v && v[0] == '0');
+			}
+			return sOn;
+		}
+
 		// ── NK_MOTION_DEBUG : la sonde qui rend la cible RG16F LISIBLE ────────
 		// La cible des vecteurs est RG16F ; le chemin de relecture eprouve du
 		// moteur est RGBA8. Sans cette sonde, aucun banc ne peut LIRE ce que la
@@ -1416,10 +1430,30 @@ namespace nkentseu {
 			// NkPostProcessStack::TAAMasqueFeuillage ; la demande de noge-rendu-8) : la cible passe en RGBA16F et la passe y
 			// range le masque en .b (NkRender3D::FlushMotionVectors). Sans lui (le defaut) : RG16F et la passe d'avant, au bit.
 			const bool masqueFeuillage = motionPourTAA && mPostProcess->TAAMasqueFeuillage();
+			// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » DES PARTICULES : sous le TAA v2, quand des particules
+			// vivent, la cible passe aussi en RGBA16F (la passe du mouvement prend le chemin du masque : .rg le vecteur, .b le
+			// feuillage, .a = 0) et la passe « VfxReactif » (après « VFX », plus bas) écrit en .a moins la réactivité des
+			// particules plus minces que deux pixels ; pp_taa.frag.nksl y relève le poids de l'image courante. Sans particule
+			// vivante, ou sous NK_VFX_REACTIF=0 (l'interrupteur et la contre-épreuve) : RG16F et la passe d'avant, au bit.
+			// Le graphe n'est bâti qu'au démarrage et aux changements (taille, options) : au démarrage aucune particule ne vit.
+			// La première image où des particules vivent le rebâtit donc une fois (BeginFrame, « même aplomb » que l'encre
+			// du rendu dessiné) ; mMasqueReactifPose rend la décision collante pour la suite.
+			// (première version, mesurée inerte le 24/12 vers 08 h 25 : le graphe bâti sans particule ne la posait jamais ;
+			// deuxième, inerte vers 09 h 05 : GetActiveParticleCount reste à 0 quand l'appelant avance son stockage, d'où
+			// ADesInstancesADessiner, le critère même de la passe VFX)
+			// const char *envReactif = env::GetEnvVar("NK_VFX_REACTIF");
+			// const bool reactifPermis = !(envReactif && envReactif[0] == '0');
+			// const bool masqueReactif =
+			// 	reactifPermis && motionPourTAA && hasVFX && mVFX->GetActiveParticleCount() > 0u;
+			const bool masqueReactif = NkVfxReactifPermis() && motionPourTAA && hasVFX &&
+									   (mMasqueReactifPose || mVFX->ADesInstancesADessiner());
+			mMasqueReactifPose = masqueReactif;
 			if (has3D && mainDepth != NK_INVALID_RES_ID && (NkMotionEnabledEnv() || motionPourTAA)) {
 				// auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_RG16_FLOAT); // (avant trr28)
+				// (lot 6) RGBA16F aussi sous le masque réactif ; avant : masqueFeuillage seul
 				auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(),
-														 masqueFeuillage ? NkGPUFormat::NK_RGBA16_FLOAT : NkGPUFormat::NK_RG16_FLOAT);
+														 (masqueFeuillage || masqueReactif) ? NkGPUFormat::NK_RGBA16_FLOAT
+																							 : NkGPUFormat::NK_RG16_FLOAT);
 				mdesc.debugName = "MotionVec";
 				motionId = g.CreateTransient("MotionVec", mdesc);
 				if (motionId != NK_INVALID_RES_ID) {
@@ -1431,10 +1465,12 @@ namespace nkentseu {
 					mv.SetColor(0, motionId, NkLoadOp::NK_CLEAR, {0.f, 0.f, 0.f, 0.f})
 						.SetDepth(mainDepth, NkLoadOp::NK_LOAD);
 					// mv.Execute([this](NkICommandBuffer *cmd) { // (avant trr28)
-					mv.Execute([this, masqueFeuillage](NkICommandBuffer *cmd) {
+					// (lot 6) le chemin du masque (RGBA16F) aussi sous le masque réactif ; avant : masqueFeuillage seul
+					const bool cibleMasque = masqueFeuillage || masqueReactif;
+					mv.Execute([this, cibleMasque](NkICommandBuffer *cmd) {
 						if (mRender3D)
 							mRender3D->FlushMotionVectors(cmd, mRenderGraph->GetPassRenderPass("MotionVectors"),
-														  masqueFeuillage);
+														  cibleMasque);
 					});
 				}
 			}
@@ -1609,6 +1645,17 @@ namespace nkentseu {
 							cmd->WriteTimestamp(3);
 						}
 					});
+				// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » (voir masqueReactif plus haut) : les mêmes
+				// particules, dans l'alpha de la cible du mouvement, chargée (le vecteur et le feuillage y restent).
+				if (masqueReactif && motionId != NK_INVALID_RES_ID) {
+					g.AddPass("VfxReactif", NkPassType::NK_TRANSPARENT)
+						.Reads(mainDepth)
+						.SetColor(0, motionId, NkLoadOp::NK_LOAD)
+						.Execute([this](NkICommandBuffer *cmd) {
+							if (mVFX)
+								(void)mVFX->RenderReactif(cmd, mRenderGraph->GetPassRenderPass("VfxReactif"));
+						});
+				}
 			}
 
 			// ── (19/11/2026, temps-reel-realiste-10) LE MODE FILM (NkFilmRendu.h) ───────────────────────────────────────
@@ -2546,6 +2593,13 @@ namespace nkentseu {
 			// la premiere soumission d'un materiau a encre ajoute ses deux passes.
 			if (mRender3D.Get() && mRender3D->ConsumeDessinGraphDirty())
 				RebuildRenderGraph();
+			// (24/12/2026, nogee-materiaux-2, lot 6) le masque « reactif » des particules se decide dans FlushGraphRebuilds,
+			// appele juste plus bas : une vue hors ecran (NogeeVue3D) appelle FlushGraphRebuilds SANS BeginFrame, et c'est
+			// elle qui porte les particules et le TAA dans Nogee (mesure a 10 h 21 : le renderer de BeginFrame, celui de
+			// l'interface, disait « vfx 0 taa 0 » ; la condition posee ici ne voyait jamais la pluie).
+			// if (!mMasqueReactifPose && mVFX.Get() && mVFX->ADesInstancesADessiner() && NkVfxReactifPermis() &&
+			// 	NkTAAVersion2() && mPostProcess.Get() && mPostProcess->IsTAAEnabled())
+			// 	RebuildRenderGraph(); // (avant 09 h 40 : la meme condition, mais muette ; mesuree inerte dans Nogee)
 
 			// Meme aplomb pour un SetPostConfig qui change le jeu de passes
 			// (SSAO/bloom/FXAA/TAA actives ou non) : cf. le commentaire de
@@ -2926,6 +2980,30 @@ namespace nkentseu {
 		void NkRendererImpl::FlushGraphRebuilds() {
 			if (NkFilm().actif != mFilmVu) // (19/11, trr10) le mode film allume ou eteint : ses passes entrent ou sortent
 				mPostGraphDirty = true;
+			// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « REACTIF » DES PARTICULES : la premiere image ou des
+			// particules sont a dessiner sous le TAA v2 pose la cible RGBA16F et la passe VfxReactif (une seule fois :
+			// mMasqueReactifPose est collant). Ici et non dans BeginFrame : une vue hors ecran (NogeeVue3D) n'appelle que
+			// FlushGraphRebuilds. Les conditions sont celles de BuildDefaultRenderGraph, sans quoi on rebatirait a chaque
+			// image. Le prix : l'historique du TAA repart une fois, a l'apparition du premier effet. L'etat des six
+			// conditions est DIT a chaque changement (une ligne par transition) : un masque qui ne se pose pas dit laquelle
+			// manque.
+			{
+				const bool aVfx = mVFX.Get() != nullptr;
+				const bool aInstances = aVfx && mVFX->ADesInstancesADessiner();
+				const bool taaActif = mPostProcess.Get() && mPostProcess->IsTAAEnabled();
+				const uint32 etat = (aVfx ? 1u : 0u) | (aInstances ? 2u : 0u) | (NkVfxReactifPermis() ? 4u : 0u) |
+									(NkTAAVersion2() ? 8u : 0u) | (taaActif ? 16u : 0u) | (mMasqueReactifPose ? 32u : 0u);
+				if (etat != mEtatReactifDit) {
+					mEtatReactifDit = etat;
+					logger.Info("[NkRendererImpl] masque reactif : vfx {0} instances {1} permis {2} taa2 {3} taa {4} pose {5}\n",
+								aVfx ? 1 : 0, aInstances ? 1 : 0, NkVfxReactifPermis() ? 1 : 0, NkTAAVersion2() ? 1 : 0,
+								taaActif ? 1 : 0, mMasqueReactifPose ? 1 : 0);
+				}
+				if (etat == 31u) { // tout est la, sauf le masque
+					logger.Info("[NkRendererImpl] masque reactif : des particules sous le TAA v2, reconstruction du graphe\n");
+					mPostGraphDirty = true;
+				}
+			}
 			if (!mPostGraphDirty)
 				return;
 			mPostGraphDirty = false;

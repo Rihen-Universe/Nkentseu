@@ -26,8 +26,20 @@ static bool Near(float32 a, float32 b, float32 e = 1e-3f) {
 	return (d < 0 ? -d : d) <= e;
 }
 
-int main() {
+// (23/12/2026) argc/argv : « --sans-garde-sat » coupe le levier des 15 axes de NkCollideBoxBox3D pour
+// TOUTE la suite (le chemin d'avant la correction : la vague 14 doit alors rougir). Avant : int main() {
+int main(int argc, char **argv) {
+	for (int i = 1; i < argc; ++i) {
+		const char *a = argv[i];
+		const char *s = "--sans-garde-sat";
+		int k = 0;
+		while (a[k] && a[k] == s[k])
+			++k;
+		if (a[k] == 0 && s[k] == 0)
+			NkBoxBox3DSATGuard() = false;
+	}
 	logger.Info("=== NKCollision self-test ===\n");
+	logger.Infof("  levier des 15 axes (box-box) : %s\n", NkBoxBox3DSATGuard() ? "ALLUME" : "COUPE (--sans-garde-sat)");
 
 	// ── 3D narrowphase ───────────────────────────────────────────────────────
 	{
@@ -615,6 +627,76 @@ int main() {
 		CHECK(w.Pairs().Size() == 1 && w.Pairs()[0].warm, "warm : frame 2 = paire PERSISTANTE (warm=true)");
 		NkManifold3D prev;
 		CHECK(w.GetPreviousManifold(a, b, prev) && prev.count == 4, "warm : manifold precedent recupere (4 pts)");
+	}
+
+	// ── VAGUE 14 (23/12/2026) : le contact FANTÔME du box-box ──────────────────────
+	// Deux boîtes de châssis de jouet (60 x 20 x 120 mm et 66 x 20 x 130 mm), même cap à
+	// 1,4 degré près, 40 mm flanc à flanc : AUCUN contact n'est possible (les axes séparateurs
+	// le prouvent). Mesuré le 23/12 dans un banc de petits véhicules : NkCollideBoxBox3D, qui
+	// croit le GJK de NkGJKEPA3D, en annonçait un sur 5 des 45 poses (hauteurs différentes, caps
+	// 30, 60, 106, 135 degrés) : un mur invisible jusqu'à 58 mm entre deux châssis de jouet en virage.
+	{
+		const float32 kDegRad = 0.01745329f;
+		const float32 caps[9] = {0.f, 15.f, 30.f, 45.f, 60.f, 90.f, 106.f, 135.f, 170.f};
+		const float32 decs[5] = {0.f, 0.019f, 0.019f, 0.019f, 0.019f};
+		const float32 dys[5] = {0.f, 0.f, 0.0039f, 0.f, 0.0039f};
+		const float32 dpsis[5] = {0.f, 0.f, 0.f, -1.4f, -1.4f};
+		const NkVec3f hA{0.030f, 0.010f, 0.060f}, hB{0.033f, 0.010f, 0.065f};
+		// Compte les poses où NkCollideBoxBox3D rend un contact (journal : les nomme).
+		auto compterFantomes = [&](bool journal) -> int32 {
+		int32 fantomes = 0;
+		for (int32 v = 0; v < 5; ++v)
+			for (int32 c = 0; c < 9; ++c) {
+				const float32 th = caps[c] * kDegRad, thB = (caps[c] + dpsis[v]) * kDegRad;
+				const math::NkQuatf qA(0.f, math::NkSin(0.5f * th), 0.f, math::NkCos(0.5f * th));
+				const math::NkQuatf qB(0.f, math::NkSin(0.5f * thB), 0.f, math::NkCos(0.5f * thB));
+				const NkVec3f av = qA * NkVec3f{0.f, 0.f, 1.f}, dr = qA * NkVec3f{1.f, 0.f, 0.f};
+				const NkVec3f pA{0.f, 0.05f, 0.f};
+				const NkVec3f pB = pA + dr * (hA.x + hB.x + 0.040f) + av * decs[v] + NkVec3f{0.f, dys[v], 0.f};
+				NkShape sA = NkShape::Box3D(pA, hA), sB = NkShape::Box3D(pB, hB);
+				sA.orientation = qA;
+				sB.orientation = qB;
+				NkManifold3D m;
+				if (NkCollideBoxBox3D(sA, sB, m) && m.count > 0) {
+					++fantomes;
+					if (journal)
+						logger.Errorf("  [fantome] cap %.0f deg, decalage %.0f mm, dy %.1f mm, dpsi %.1f deg\n", caps[c],
+									  1000.f * decs[v], 1000.f * dys[v], dpsis[v]);
+				}
+			}
+		return fantomes;
+		};
+		const int32 fantomes = compterFantomes(true);
+		logger.Infof("  vague 14 : %d contact(s) fantome(s) sur 45 poses separees de 40 mm\n", fantomes);
+		CHECK(fantomes == 0, "box-box OBB : aucun contact fantome sur 45 poses separees de 40 mm");
+		// Contre-épreuve DANS la suite : le levier des 15 axes coupé, le GJK seul (le chemin d'avant la
+		// correction) doit rendre des fantômes ; sinon ce banc ne prouve rien. (Sauté si la suite tourne
+		// déjà levier coupé, --sans-garde-sat : c'est alors le CHECK ci-dessus qui rougit.)
+		if (NkBoxBox3DSATGuard()) {
+			NkBoxBox3DSATGuard() = false;
+			const int32 sansGarde = compterFantomes(false);
+			NkBoxBox3DSATGuard() = true;
+			logger.Infof("  vague 14, contre-epreuve levier coupe : %d fantome(s) (le GJK seul)\n", sansGarde);
+			CHECK(sansGarde > 0, "contre-epreuve : levier des 15 axes coupe, les fantomes du GJK reviennent");
+		}
+		// Et deux boîtes qui se touchent VRAIMENT (2 mm de recouvrement, mêmes poses tournées) restent
+		// en contact : la correction ne doit pas tout couper.
+		int32 touches = 0;
+		const float32 capsT[2] = {30.f, 60.f};
+		for (int32 c = 0; c < 2; ++c) {
+			const float32 th = capsT[c] * kDegRad;
+			const math::NkQuatf q(0.f, math::NkSin(0.5f * th), 0.f, math::NkCos(0.5f * th));
+			const NkVec3f av = q * NkVec3f{0.f, 0.f, 1.f}, dr = q * NkVec3f{1.f, 0.f, 0.f};
+			const NkVec3f pA{0.f, 0.05f, 0.f};
+			const NkVec3f pB = pA + dr * (hA.x + hB.x - 0.002f) + av * 0.019f + NkVec3f{0.f, 0.0039f, 0.f};
+			NkShape sA = NkShape::Box3D(pA, hA), sB = NkShape::Box3D(pB, hB);
+			sA.orientation = q;
+			sB.orientation = q;
+			NkManifold3D m;
+			if (NkCollideBoxBox3D(sA, sB, m) && m.count > 0)
+				++touches;
+		}
+		CHECK(touches == 2, "box-box OBB : deux boites qui se recouvrent de 2 mm restent en contact");
 	}
 
 	logger.Info("=== NKCollision : {0} passes, {1} echecs ===\n", g_pass, g_fail);

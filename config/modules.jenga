@@ -70,6 +70,9 @@ _REGISTRY: dict = {
     "NKTrain"        : _m("NKENTSEU_TRAIN",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd", "NKNN", "NKData", "NKOptim"]),
     "NKInfer"        : _m("NKENTSEU_INFER",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor", "NKAutograd"]),
     "NKRL"           : _m("NKENTSEU_RL",            ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor"]),
+    # NKPetiteCarte (24/12/2026, petite-carte-1) : entrainer de gros modeles sur de petites cartes (formule du budget
+    # memoire, planificateur, dechargement couche par couche). Prive, Kernel/AI.
+    "NKPetiteCarte"  : _m("NKENTSEU_PETITECARTE",   ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKLogger", "NKTensor"]),
     # Jalon 4 (personnalite + raisonnement LLM) : ajoute NKInfer (NkAgentLLMReasoning
     # pont vers NkQwen2Block/NkKVCache/NkGGUFDequant, poids GGUF reels). NKFileSystem
     # (lecture selective de lignes de tenseur, cf NkAgentLLMReasoning.cpp) est un
