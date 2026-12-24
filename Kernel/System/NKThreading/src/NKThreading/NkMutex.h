@@ -66,29 +66,28 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkMutex
-		// =================================================================
-		// Mutex standard non-réentrant pour synchronisation entre threads.
-		//
-		// Représentation interne :
-		//   - Windows : SRWLOCK (Slim Reader/Writer Lock) - léger et performant
-		//   - POSIX   : pthread_mutex_t avec attributs par défaut
-		//
-		// Invariant de production :
-		//   Un mutex ne peut être déverrouillé que par le thread qui l'a verrouillé.
-		//   Violation = comportement indéfini (UB) selon les standards OS.
-		//
-		// Avantages vs autres primitives :
-		//   - Plus léger qu'un sémaphore pour l'exclusion mutuelle simple
-		//   - Plus prévisible qu'un spinlock pour les sections longues (>1µs)
-		//   - Support natif du priority inheritance sur certaines plateformes POSIX
-		//
-		// Ne pas utiliser pour :
-		//   - Sections critiques très courtes (<100ns) : préférer NkSpinLock
-		//   - Cas nécessitant un verrouillage récursif : préférer NkRecursiveMutex
-		//   - Synchronisation producteur-consommateur : préférer NkConditionVariable
-		// =================================================================
+		/**
+		 * @class NkMutex
+		 * @brief Mutex standard non-réentrant pour synchronisation entre threads.
+		 *
+		 * Représentation interne :
+		 *   - Windows : SRWLOCK (Slim Reader/Writer Lock) - léger et performant
+		 *   - POSIX   : pthread_mutex_t avec attributs par défaut
+		 *
+		 * Invariant de production :
+		 *   Un mutex ne peut être déverrouillé que par le thread qui l'a verrouillé.
+		 *   Violation = comportement indéfini (UB) selon les standards OS.
+		 *
+		 * Avantages vs autres primitives :
+		 *   - Plus léger qu'un sémaphore pour l'exclusion mutuelle simple
+		 *   - Plus prévisible qu'un spinlock pour les sections longues (>1µs)
+		 *   - Support natif du priority inheritance sur certaines plateformes POSIX
+		 *
+		 * Ne pas utiliser pour :
+		 *   - Sections critiques très courtes (<100ns) : préférer NkSpinLock
+		 *   - Cas nécessitant un verrouillage récursif : préférer NkRecursiveMutex
+		 *   - Synchronisation producteur-consommateur : préférer NkConditionVariable
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkMutex {
 			public:
 				// -------------------------------------------------------------
@@ -171,6 +170,8 @@ namespace nkentseu {
 				pthread_mutex_t &GetNativeHandle() noexcept;
 #endif
 
+				/// @brief Handle natif (SRWLOCK sous Windows, pthread_mutex_t ailleurs), sans contrôle.
+				/// @warning Usage réservé aux intégrations bas-niveau, comme GetNativeHandle.
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				SRWLOCK &Get() {
 #else
@@ -213,30 +214,29 @@ namespace nkentseu {
 				friend class NkConditionVariable;
 		};
 
-		// =================================================================
-		// CLASSE : NkRecursiveMutex
-		// =================================================================
-		// Mutex réentrant permettant le verrouillage multiple par le même thread.
-		//
-		// Représentation interne :
-		//   - Windows : CRITICAL_SECTION avec récursivité native
-		//   - POSIX   : pthread_mutex_t avec attribut PTHREAD_MUTEX_RECURSIVE
-		//
-		// Comportement récursif :
-		//   - Chaque Lock() incrémente un compteur interne de récursivité
-		//   - Chaque Unlock() décrémente ce compteur
-		//   - Le mutex n'est réellement libéré que lorsque le compteur atteint 0
-		//
-		// Utiliser pour :
-		//   - Fonctions récursives nécessitant une protection mutex
-		//   - API publique appelant des méthodes internes déjà protégées
-		//   - Cas où l'ordre d'appel des verrous n'est pas contrôlable
-		//
-		// Ne pas utiliser pour :
-		//   - Sections critiques standards (préférer NkMutex, 2-3x plus rapide)
-		//   - Code sensible aux performances (overhead de comptage + atomic)
-		//   - Nouveaux designs : souvent signe de couplage excessif
-		// =================================================================
+		/**
+		 * @class NkRecursiveMutex
+		 * @brief Mutex réentrant permettant le verrouillage multiple par le même thread.
+		 *
+		 * Représentation interne :
+		 *   - Windows : CRITICAL_SECTION avec récursivité native
+		 *   - POSIX   : pthread_mutex_t avec attribut PTHREAD_MUTEX_RECURSIVE
+		 *
+		 * Comportement récursif :
+		 *   - Chaque Lock() incrémente un compteur interne de récursivité
+		 *   - Chaque Unlock() décrémente ce compteur
+		 *   - Le mutex n'est réellement libéré que lorsque le compteur atteint 0
+		 *
+		 * Utiliser pour :
+		 *   - Fonctions récursives nécessitant une protection mutex
+		 *   - API publique appelant des méthodes internes déjà protégées
+		 *   - Cas où l'ordre d'appel des verrous n'est pas contrôlable
+		 *
+		 * Ne pas utiliser pour :
+		 *   - Sections critiques standards (préférer NkMutex, 2-3x plus rapide)
+		 *   - Code sensible aux performances (overhead de comptage + atomic)
+		 *   - Nouveaux designs : souvent signe de couplage excessif
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkRecursiveMutex {
 			public:
 				// -------------------------------------------------------------
@@ -297,22 +297,21 @@ namespace nkentseu {
 				nk_bool mInitialized; ///< Indicateur d'initialisation réussie
 		};
 
-		// =================================================================
-		// CLASSE : NkScopedLock (RAII guard pattern)
-		// =================================================================
-		// Guard RAII pour la gestion automatique et sécurisée des verrous de mutex.
-		//
-		// Pattern Resource Acquisition Is Initialization :
-		//   - Acquisition du lock dans le constructeur (immédiate)
-		//   - Libération automatique dans le destructeur (garantie même en cas d'exception)
-		//   - Sémantique de déplacement pour transfert de propriété entre scopes
-		//
-		// Avantages :
-		//   - Prévention systématique des deadlocks par oubli d'Unlock()
-		//   - Code plus lisible : la portée du lock est visuellement délimitée
-		//   - Sécurité exceptionnelle : rollback automatique sur throw
-		//   - Compatible avec les early returns et les multiples points de sortie
-		// =================================================================
+		/**
+		 * @class NkScopedLock
+		 * @brief Guard RAII pour la gestion automatique et sécurisée des verrous de mutex.
+		 *
+		 * Pattern Resource Acquisition Is Initialization :
+		 *   - Acquisition du lock dans le constructeur (immédiate)
+		 *   - Libération automatique dans le destructeur (garantie même en cas d'exception)
+		 *   - Sémantique de déplacement pour transfert de propriété entre scopes
+		 *
+		 * Avantages :
+		 *   - Prévention systématique des deadlocks par oubli d'Unlock()
+		 *   - Code plus lisible : la portée du lock est visuellement délimitée
+		 *   - Sécurité exceptionnelle : rollback automatique sur throw
+		 *   - Compatible avec les early returns et les multiples points de sortie
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkScopedLockMutex {
 			public:
 				// -------------------------------------------------------------

@@ -53,6 +53,7 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/** @brief Fuseau horaire : conversions UTC et heure locale, heure d'été (DST) en mode local */
 	class NKENTSEU_TIME_CLASS_EXPORT NkTimeZone {
 		public:
 			// -------------------------------------------------------------
@@ -61,6 +62,7 @@ namespace nkentseu {
 			// Définition des trois modes de fuseaux supportés.
 			// Utilise uint8 pour un stockage compact et un alignement optimal.
 
+			/** @brief Nature du fuseau (local, UTC, décalage fixe) */
 			enum class NkKind : uint8 {
 				NK_LOCAL = 0,		///< Fuseau système (DST possible via OS)
 				NK_UTC = 1,			///< UTC fixe (offset = 0, pas de DST)

@@ -48,31 +48,30 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE TEMPLATE : NkScopedLock<TMutex>
-		// =================================================================
-		// Guard RAII générique pour la gestion automatique des verrous.
-		//
-		// Concept requis sur TMutex (duck typing) :
-		//   - void Lock() noexcept : verrouille le mutex (bloquant ou non)
-		//   - void Unlock() noexcept : déverrouille le mutex
-		//
-		// Invariant de production :
-		//   - Le mutex est toujours verrouillé après construction réussie
-		//   - Le mutex est toujours déverrouillé à la destruction (si encore détenu)
-		//   - Aucune exception ne peut être levée (noexcept garanti)
-		//
-		// Avantages vs gestion manuelle :
-		//   - Prévention systématique des deadlocks par oubli d'Unlock()
-		//   - Sécurité exceptionnelle : rollback automatique sur throw
-		//   - Code plus lisible : la portée du lock est visuellement délimitée
-		//   - Compatible avec early returns et multiples points de sortie
-		//
-		// Sémantique de propriété :
-		//   - Non-copiable : un lock ne peut être dupliqué (ressource unique)
-		//   - Non-déplaçable : la portée du lock est liée à l'instance (design choice)
-		//   - Pour étendre la portée : utiliser un scope plus large, pas un move
-		// =================================================================
+		/**
+		 * @class NkScopedLock
+		 * @brief Guard RAII générique pour la gestion automatique des verrous.
+		 *
+		 * Concept requis sur TMutex (duck typing) :
+		 *   - void Lock() noexcept : verrouille le mutex (bloquant ou non)
+		 *   - void Unlock() noexcept : déverrouille le mutex
+		 *
+		 * Invariant de production :
+		 *   - Le mutex est toujours verrouillé après construction réussie
+		 *   - Le mutex est toujours déverrouillé à la destruction (si encore détenu)
+		 *   - Aucune exception ne peut être levée (noexcept garanti)
+		 *
+		 * Avantages vs gestion manuelle :
+		 *   - Prévention systématique des deadlocks par oubli d'Unlock()
+		 *   - Sécurité exceptionnelle : rollback automatique sur throw
+		 *   - Code plus lisible : la portée du lock est visuellement délimitée
+		 *   - Compatible avec early returns et multiples points de sortie
+		 *
+		 * Sémantique de propriété :
+		 *   - Non-copiable : un lock ne peut être dupliqué (ressource unique)
+		 *   - Non-déplaçable : la portée du lock est liée à l'instance (design choice)
+		 *   - Pour étendre la portée : utiliser un scope plus large, pas un move
+		 */
 		template <typename TMutex> class NkScopedLock {
 			public:
 				// -------------------------------------------------------------

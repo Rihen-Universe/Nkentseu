@@ -53,6 +53,10 @@ namespace nkentseu {
 			bool valid = false;
 	};
 
+	/**
+	 * @brief Horloge MURALE : l'heure du calendrier, pour dater un événement ou nommer un fichier
+	 * @note Elle peut reculer (fuseau, synchronisation, heure d'été) : pour MESURER une durée, utiliser NkChrono.
+	 */
 	class NKENTSEU_TIME_CLASS_EXPORT NkSystemClock {
 		public:
 			/// Secondes écoulées depuis le 1er janvier 1970, UTC.

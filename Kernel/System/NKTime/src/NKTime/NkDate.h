@@ -47,6 +47,7 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/** @brief Date du calendrier grégorien, validée à la construction */
 	class NKENTSEU_TIME_CLASS_EXPORT NkDate {
 		public:
 			// -------------------------------------------------------------
@@ -70,7 +71,7 @@ namespace nkentseu {
 			NkDate(const NkDate &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (noexcept pour optimisation)
-			NkDate &operator=(const NkDate &) noexcept = default;
+			NkDate &operator=(const NkDate &) noexcept = default; ///< Copie (par défaut)
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.2 : Accesseurs (Getters)

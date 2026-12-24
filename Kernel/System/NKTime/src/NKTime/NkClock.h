@@ -49,6 +49,7 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/** @brief Horloge de la boucle de jeu : un instantané temporel cohérent par image (delta, temps total, images par seconde, delta fixe, facteur de temps) */
 	class NKENTSEU_TIME_CLASS_EXPORT NkClock {
 		public:
 			// -------------------------------------------------------------
@@ -57,6 +58,7 @@ namespace nkentseu {
 			// NkTime représente l'état temporel d'une frame unique.
 			// Exporté via NKENTSEU_TIME_CLASS_EXPORT, méthodes sans macro.
 
+			/** @brief Instantané d'une image : champs publics, lus directement, sans calcul à l'accès */
 			struct NKENTSEU_TIME_CLASS_EXPORT NkTime {
 					// ---------------------------------------------------------
 					// Champs publics — lecture directe, zéro calcul à l'accès
@@ -482,7 +484,7 @@ namespace nkentseu {
 				NkClock::SleepMilliseconds(5);  // 5ms
 
 				// Mise à jour du temps écoulé
-				elapsed += NkDuration::FromMilliseconds(5);
+				elapsed += NkDuration::FromMilliseconds(int64(5));
 			}
 			return false;  // Timeout expiré
 		}

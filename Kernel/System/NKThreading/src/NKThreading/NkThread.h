@@ -68,31 +68,30 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkThread
-		// =====================================================================
-		// Wrapper C++ pour thread natif du système d'exploitation.
-		//
-		// Représentation interne :
-		//   - Windows : HANDLE + DWORD (thread ID) via CreateThread
-		//   - POSIX   : pthread_t + flag joinable via pthread_create
-		//
-		// Invariant de production :
-		//   - Un thread est soit joinable, soit détaché, soit non-initialisé
-		//   - Après Join() ou Detach(), le thread n'est plus joinable
-		//   - Le destructeur appelle Detach() si le thread est encore joinable
-		//
-		// Sémantique de propriété :
-		//   - Non-copiable : un thread OS ne peut être dupliqué
-		//   - Déplaçable : transfert de propriété via move semantics
-		//   - RAII : nettoyage automatique des ressources au destructeur
-		//
-		// Fonctionnalités avancées :
-		//   - SetName : nommage du thread pour debugging/profiling
-		//   - SetAffinity : pinning sur un core CPU spécifique
-		//   - SetPriority : ajustement de la priorité de scheduling
-		//   - GetCurrentCore : requête du core d'exécution courant
-		// =================================================================
+		/**
+		 * @class NkThread
+		 * @brief Wrapper C++ pour thread natif du système d'exploitation.
+		 *
+		 * Représentation interne :
+		 *   - Windows : HANDLE + DWORD (thread ID) via CreateThread
+		 *   - POSIX   : pthread_t + flag joinable via pthread_create
+		 *
+		 * Invariant de production :
+		 *   - Un thread est soit joinable, soit détaché, soit non-initialisé
+		 *   - Après Join() ou Detach(), le thread n'est plus joinable
+		 *   - Le destructeur appelle Detach() si le thread est encore joinable
+		 *
+		 * Sémantique de propriété :
+		 *   - Non-copiable : un thread OS ne peut être dupliqué
+		 *   - Déplaçable : transfert de propriété via move semantics
+		 *   - RAII : nettoyage automatique des ressources au destructeur
+		 *
+		 * Fonctionnalités avancées :
+		 *   - SetName : nommage du thread pour debugging/profiling
+		 *   - SetAffinity : pinning sur un core CPU spécifique
+		 *   - SetPriority : ajustement de la priorité de scheduling
+		 *   - GetCurrentCore : requête du core d'exécution courant
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkThread {
 			public:
 				// -------------------------------------------------------------

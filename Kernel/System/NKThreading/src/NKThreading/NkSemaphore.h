@@ -48,30 +48,29 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkSemaphore
-		// =================================================================
-		// Sémaphore compteur pour la synchronisation entre threads.
-		//
-		// Représentation interne :
-		//   - Compteur atomique protégé par NkMutex
-		//   - NkConditionVariable pour l'attente efficace des threads bloqués
-		//   - Limite supérieure (mMaxCount) pour éviter l'overflow du compteur
-		//
-		// Invariant de production :
-		//   - 0 <= mCount <= mMaxCount à tout instant
-		//   - Release() échoue si l'ajout dépasserait mMaxCount
-		//   - Acquire() bloque tant que mCount == 0
-		//
-		// Cas d'usage typiques :
-		//   - Pool de ressources limitées (connexions DB, buffers, workers)
-		//   - Contrôle de concurrence (max N threads dans une section)
-		//   - Synchronisation producteur-consommateur avec capacité bornée
-		//
-		// Différence vs NkMutex :
-		//   - NkMutex : exclusion mutuelle binaire (1 thread à la fois)
-		//   - NkSemaphore : accès concurrent limité à N threads (compteur)
-		// =================================================================
+		/**
+		 * @class NkSemaphore
+		 * @brief Sémaphore compteur pour la synchronisation entre threads.
+		 *
+		 * Représentation interne :
+		 *   - Compteur atomique protégé par NkMutex
+		 *   - NkConditionVariable pour l'attente efficace des threads bloqués
+		 *   - Limite supérieure (mMaxCount) pour éviter l'overflow du compteur
+		 *
+		 * Invariant de production :
+		 *   - 0 <= mCount <= mMaxCount à tout instant
+		 *   - Release() échoue si l'ajout dépasserait mMaxCount
+		 *   - Acquire() bloque tant que mCount == 0
+		 *
+		 * Cas d'usage typiques :
+		 *   - Pool de ressources limitées (connexions DB, buffers, workers)
+		 *   - Contrôle de concurrence (max N threads dans une section)
+		 *   - Synchronisation producteur-consommateur avec capacité bornée
+		 *
+		 * Différence vs NkMutex :
+		 *   - NkMutex : exclusion mutuelle binaire (1 thread à la fois)
+		 *   - NkSemaphore : accès concurrent limité à N threads (compteur)
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkSemaphore {
 			public:
 				// -------------------------------------------------------------

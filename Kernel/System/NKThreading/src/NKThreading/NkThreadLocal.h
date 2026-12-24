@@ -45,38 +45,37 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE TEMPLATE : NkThreadLocal<T>
-		// =================================================================
-		// Wrapper pour valeur stockée en mémoire thread-local.
-		//
-		// Représentation interne :
-		//   - thread_local T : stockage natif par thread (C++11)
-		//   - mInitialValue + mHasInitialValue : configuration d'initialisation
-		//   - Initialisation lazy : la valeur n'est créée qu'au premier Get()
-		//
-		// Invariant de production :
-		//   - Chaque thread voit sa propre copie indépendante de la valeur
-		//   - Aucune synchronisation requise : accès lock-free par design
-		//   - La valeur initiale est copiée/déplacée une fois par thread au premier accès
-		//
-		// Avantages vs autres approches :
-		//   - vs pthread_key_t : syntaxe C++ moderne, RAII, type-safe
-		//   - vs std::map<thread_id, T> : zero lookup overhead, cache-friendly
-		//   - vs mutex-protected global : lock-free, pas de contention
-		//
-		// Cas d'usage typiques :
-		//   - Buffers temporaires réutilisables par thread (évite realloc)
-		//   - Compteurs de statistiques par thread (agrégation finale)
-		//   - Contexte d'exécution thread-specific (logging, tracing)
-		//   - Cache de résultats intermédiaires (mémoization thread-local)
-		//
-		// Limitations :
-		//   - La valeur n'est accessible que depuis le thread qui l'a créée
-		//   - Pas de mécanisme de cleanup automatique à la fin du thread
-		//     (géré par le runtime C++ via destructeur thread_local)
-		//   - L'ordre de destruction des thread_locals est non-spécifié
-		// =================================================================
+		/**
+		 * @class NkThreadLocal
+		 * @brief Wrapper pour valeur stockée en mémoire thread-local.
+		 *
+		 * Représentation interne :
+		 *   - thread_local T : stockage natif par thread (C++11)
+		 *   - mInitialValue + mHasInitialValue : configuration d'initialisation
+		 *   - Initialisation lazy : la valeur n'est créée qu'au premier Get()
+		 *
+		 * Invariant de production :
+		 *   - Chaque thread voit sa propre copie indépendante de la valeur
+		 *   - Aucune synchronisation requise : accès lock-free par design
+		 *   - La valeur initiale est copiée/déplacée une fois par thread au premier accès
+		 *
+		 * Avantages vs autres approches :
+		 *   - vs pthread_key_t : syntaxe C++ moderne, RAII, type-safe
+		 *   - vs std::map<thread_id, T> : zero lookup overhead, cache-friendly
+		 *   - vs mutex-protected global : lock-free, pas de contention
+		 *
+		 * Cas d'usage typiques :
+		 *   - Buffers temporaires réutilisables par thread (évite realloc)
+		 *   - Compteurs de statistiques par thread (agrégation finale)
+		 *   - Contexte d'exécution thread-specific (logging, tracing)
+		 *   - Cache de résultats intermédiaires (mémoization thread-local)
+		 *
+		 * Limitations :
+		 *   - La valeur n'est accessible que depuis le thread qui l'a créée
+		 *   - Pas de mécanisme de cleanup automatique à la fin du thread
+		 *     (géré par le runtime C++ via destructeur thread_local)
+		 *   - L'ordre de destruction des thread_locals est non-spécifié
+		 */
 		template <typename T> class NkThreadLocal {
 			public:
 				// -------------------------------------------------------------

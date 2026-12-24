@@ -61,37 +61,36 @@ namespace nkentseu {
 	// =====================================================================
 	namespace memory {
 
-		// =================================================================
-		// CLASSE : NkSpinLock
-		// =================================================================
-		// Verrou à attente active optimisé pour sections critiques très courtes.
-		//
-		// Représentation interne :
-		//   - NkAtomicBool pour l'état de verrouillage (lock-free)
-		//   - Pas d'allocation dynamique, pas de syscall dans le fast-path
-		//   - Instructions CPU spécifiques (PAUSE/YIELD) pour l'efficacité
-		//
-		// Invariant de production :
-		//   - mLocked == true ⇔ un thread détient le verrou
-		//   - Seul le thread détenteur peut appeler Unlock()
-		//   - Après Unlock(), tout thread peut acquérir le lock
-		//
-		// Caractéristiques de performance :
-		//   - Acquisition (lock libre) : 3-5 cycles CPU
-		//   - Acquisition (contension modérée) : 50-200 cycles
-		//   - Acquisition (contension élevée) : 200-1000 cycles + yield OS
-		//   - Release : ~1 cycle CPU (store atomique)
-		//
-		// Utiliser pour :
-		//   - Sections critiques <100 cycles CPU (compteurs, flags, petits buffers)
-		//   - Code temps-réel où les syscalls sont interdits
-		//   - Structures lock-free comme building block
-		//
-		// Ne pas utiliser pour :
-		//   - Sections longues (>1µs) : préférer NkMutex (moins de waste CPU)
-		//   - Code avec I/O ou opérations bloquantes
-		//   - Cas où la contention est systématiquement élevée
-		// =================================================================
+		/**
+		 * @class NkSpinLock
+		 * @brief Verrou à attente active optimisé pour sections critiques très courtes.
+		 *
+		 * Représentation interne :
+		 *   - NkAtomicBool pour l'état de verrouillage (lock-free)
+		 *   - Pas d'allocation dynamique, pas de syscall dans le fast-path
+		 *   - Instructions CPU spécifiques (PAUSE/YIELD) pour l'efficacité
+		 *
+		 * Invariant de production :
+		 *   - mLocked == true ⇔ un thread détient le verrou
+		 *   - Seul le thread détenteur peut appeler Unlock()
+		 *   - Après Unlock(), tout thread peut acquérir le lock
+		 *
+		 * Caractéristiques de performance :
+		 *   - Acquisition (lock libre) : 3-5 cycles CPU
+		 *   - Acquisition (contension modérée) : 50-200 cycles
+		 *   - Acquisition (contension élevée) : 200-1000 cycles + yield OS
+		 *   - Release : ~1 cycle CPU (store atomique)
+		 *
+		 * Utiliser pour :
+		 *   - Sections critiques <100 cycles CPU (compteurs, flags, petits buffers)
+		 *   - Code temps-réel où les syscalls sont interdits
+		 *   - Structures lock-free comme building block
+		 *
+		 * Ne pas utiliser pour :
+		 *   - Sections longues (>1µs) : préférer NkMutex (moins de waste CPU)
+		 *   - Code avec I/O ou opérations bloquantes
+		 *   - Cas où la contention est systématiquement élevée
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkSpinLock {
 			public:
 				// -------------------------------------------------------------
@@ -185,26 +184,25 @@ namespace nkentseu {
 				alignas(NKENTSEU_CACHE_LINE_SIZE) NkAtomicBool mLocked;
 		};
 
-		// =================================================================
-		// CLASSE : NkScopedSpinLock (RAII guard pattern)
-		// =================================================================
-		// Guard RAII pour la gestion automatique des spin-locks.
-		//
-		// Pattern Resource Acquisition Is Initialization :
-		//   - Acquisition du lock dans le constructeur (immédiate)
-		//   - Libération automatique dans le destructeur (garantie même en cas d'exception)
-		//   - Sémantique de déplacement pour transfert de propriété entre scopes
-		//
-		// Avantages :
-		//   - Prévention systématique des oublis d'Unlock()
-		//   - Code plus lisible : la portée du lock est visuellement délimitée
-		//   - Compatible avec early returns et multiples points de sortie
-		//
-		// Différence vs NkScopedLock (mutex) :
-		//   - NkScopedSpinLock : pour NkSpinLock (sections ultra-courtes)
-		//   - NkScopedLock    : pour NkMutex (sections moyennes/longues)
-		//   - Choisir en fonction de la durée estimée de la section critique
-		// =================================================================
+		/**
+		 * @class NkScopedSpinLock
+		 * @brief Guard RAII pour la gestion automatique des spin-locks.
+		 *
+		 * Pattern Resource Acquisition Is Initialization :
+		 *   - Acquisition du lock dans le constructeur (immédiate)
+		 *   - Libération automatique dans le destructeur (garantie même en cas d'exception)
+		 *   - Sémantique de déplacement pour transfert de propriété entre scopes
+		 *
+		 * Avantages :
+		 *   - Prévention systématique des oublis d'Unlock()
+		 *   - Code plus lisible : la portée du lock est visuellement délimitée
+		 *   - Compatible avec early returns et multiples points de sortie
+		 *
+		 * Différence vs NkScopedLock (mutex) :
+		 *   - NkScopedSpinLock : pour NkSpinLock (sections ultra-courtes)
+		 *   - NkScopedLock    : pour NkMutex (sections moyennes/longues)
+		 *   - Choisir en fonction de la durée estimée de la section critique
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkScopedSpinLock {
 			public:
 				// -------------------------------------------------------------

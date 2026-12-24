@@ -51,34 +51,33 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkReaderWriterLock
-		// =====================================================================
-		// Verrou lecteur-rédacteur pour accès concurrent optimisé.
-		//
-		// Représentation interne :
-		//   - mReaders : nombre de lecteurs actuellement détenteurs du verrou
-		//   - mWriters : nombre d'écrivains actifs (0 ou 1 par invariant)
-		//   - mWritersWaiting : nombre d'écrivains en attente (pour prévention de starvation)
-		//   - mMutex : mutex interne pour protéger l'accès aux compteurs
-		//   - mReadCondVar / mWriteCondVar : conditions variables pour attente sélective
-		//
-		// Invariants de production :
-		//   - Si mWriters == 1, alors mReaders == 0 et mWritersWaiting == 0 (exclusivité)
-		//   - Si mWritersWaiting > 0, les nouveaux LockRead() bloquent (prévention starvation)
-		//   - mReaders peut être > 1 uniquement si mWriters == 0 et mWritersWaiting == 0
-		//
-		// Politique d'ordonnancement :
-		//   • Préférence aux writers en attente : évite la starvation des écritures
-		//   • Lectures concurrentes maximales : tous les readers actifs peuvent lire ensemble
-		//   • Notification sélective : NotifyOne() pour writers, NotifyAll() pour readers
-		//
-		// Cas d'usage typiques :
-		//   - Cache en mémoire avec lectures fréquentes et mises à jour rares
-		//   - Configuration partagée : lecture par nombreux threads, écriture par admin
-		//   - Structures de données immuables avec mise à jour par copy-on-write
-		//   - Index de recherche : lectures parallèles, rebuild périodique exclusif
-		// =================================================================
+		/**
+		 * @class NkReaderWriterLock
+		 * @brief Verrou lecteur-rédacteur pour accès concurrent optimisé.
+		 *
+		 * Représentation interne :
+		 *   - mReaders : nombre de lecteurs actuellement détenteurs du verrou
+		 *   - mWriters : nombre d'écrivains actifs (0 ou 1 par invariant)
+		 *   - mWritersWaiting : nombre d'écrivains en attente (pour prévention de starvation)
+		 *   - mMutex : mutex interne pour protéger l'accès aux compteurs
+		 *   - mReadCondVar / mWriteCondVar : conditions variables pour attente sélective
+		 *
+		 * Invariants de production :
+		 *   - Si mWriters == 1, alors mReaders == 0 et mWritersWaiting == 0 (exclusivité)
+		 *   - Si mWritersWaiting > 0, les nouveaux LockRead() bloquent (prévention starvation)
+		 *   - mReaders peut être > 1 uniquement si mWriters == 0 et mWritersWaiting == 0
+		 *
+		 * Politique d'ordonnancement :
+		 *   • Préférence aux writers en attente : évite la starvation des écritures
+		 *   • Lectures concurrentes maximales : tous les readers actifs peuvent lire ensemble
+		 *   • Notification sélective : NotifyOne() pour writers, NotifyAll() pour readers
+		 *
+		 * Cas d'usage typiques :
+		 *   - Cache en mémoire avec lectures fréquentes et mises à jour rares
+		 *   - Configuration partagée : lecture par nombreux threads, écriture par admin
+		 *   - Structures de données immuables avec mise à jour par copy-on-write
+		 *   - Index de recherche : lectures parallèles, rebuild périodique exclusif
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkReaderWriterLock {
 			public:
 				// -------------------------------------------------------------
@@ -160,21 +159,20 @@ namespace nkentseu {
 				mutable NkConditionVariable mWriteCondVar; ///< Condition variable pour l'attente des writers
 		};
 
-		// =================================================================
-		// CLASSE : NkReadLock (RAII guard for read access)
-		// =====================================================================
-		// Guard RAII pour verrouillage en lecture sur NkReaderWriterLock.
-		//
-		// Pattern Resource Acquisition Is Initialization :
-		//   - Acquisition du read lock dans le constructeur (immédiate)
-		//   - Libération automatique dans le destructeur (garantie même en cas d'exception)
-		//   - Non-copiable : un lock ne peut être dupliqué (ressource unique)
-		//
-		// Avantages :
-		//   - Prévention systématique des oublis d'UnlockRead()
-		//   - Code plus lisible : la portée du lock est visuellement délimitée
-		//   - Sécurité exceptionnelle : rollback automatique sur throw
-		// =================================================================
+		/**
+		 * @class NkReadLock
+		 * @brief Guard RAII pour verrouillage en lecture sur NkReaderWriterLock.
+		 *
+		 * Pattern Resource Acquisition Is Initialization :
+		 *   - Acquisition du read lock dans le constructeur (immédiate)
+		 *   - Libération automatique dans le destructeur (garantie même en cas d'exception)
+		 *   - Non-copiable : un lock ne peut être dupliqué (ressource unique)
+		 *
+		 * Avantages :
+		 *   - Prévention systématique des oublis d'UnlockRead()
+		 *   - Code plus lisible : la portée du lock est visuellement délimitée
+		 *   - Sécurité exceptionnelle : rollback automatique sur throw
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkReadLock {
 			public:
 				// -------------------------------------------------------------
@@ -211,21 +209,20 @@ namespace nkentseu {
 				NkReaderWriterLock &mLock;
 		};
 
-		// =================================================================
-		// CLASSE : NkWriteLock (RAII guard for write access)
-		// =====================================================================
-		// Guard RAII pour verrouillage en écriture sur NkReaderWriterLock.
-		//
-		// Pattern Resource Acquisition Is Initialization :
-		//   - Acquisition du write lock dans le constructeur (immédiate)
-		//   - Libération automatique dans le destructeur (garantie même en cas d'exception)
-		//   - Non-copiable : un lock ne peut être dupliqué (ressource unique)
-		//
-		// Différence vs NkReadLock :
-		//   - NkWriteLock : accès exclusif, exclut tous les autres threads
-		//   - NkReadLock  : accès partagé, compatible avec d'autres readers
-		//   - Choisir en fonction du type d'accès requis (lecture vs modification)
-		// =================================================================
+		/**
+		 * @class NkWriteLock
+		 * @brief Guard RAII pour verrouillage en écriture sur NkReaderWriterLock.
+		 *
+		 * Pattern Resource Acquisition Is Initialization :
+		 *   - Acquisition du write lock dans le constructeur (immédiate)
+		 *   - Libération automatique dans le destructeur (garantie même en cas d'exception)
+		 *   - Non-copiable : un lock ne peut être dupliqué (ressource unique)
+		 *
+		 * Différence vs NkReadLock :
+		 *   - NkWriteLock : accès exclusif, exclut tous les autres threads
+		 *   - NkReadLock  : accès partagé, compatible avec d'autres readers
+		 *   - Choisir en fonction du type d'accès requis (lecture vs modification)
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkWriteLock {
 			public:
 				// -------------------------------------------------------------

@@ -48,30 +48,29 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkLatch
-		// =====================================================================
-		// Latch de comptage à usage unique pour synchronisation de completion.
-		//
-		// Représentation interne :
-		//   - mCount : compteur restant à décrémenter avant completion
-		//   - mMutex + mCondVar : primitives natives pour synchronisation thread-safe
-		//
-		// Invariant de production :
-		//   - mCount >= 0 à tout instant (jamais négatif)
-		//   - Une fois mCount == 0, il reste à zéro (latch irréversible)
-		//   - Tous les Wait() retournent immédiatement une fois le compteur à zéro
-		//
-		// Différence vs NkBarrier :
-		//   • NkLatch : usage unique, compteur décrémente, pas de réinitialisation
-		//   • NkBarrier : réutilisable, synchronisation de phase, gestion des itérations
-		//
-		// Cas d'usage typiques :
-		//   - Attendre que N tâches d'initialisation soient terminées avant de démarrer
-		//   - Synchroniser le début d'un traitement après collecte de données parallèles
-		//   - Coordonner la fin d'un batch de travaux avant agrégation des résultats
-		//   - Pattern "start gun" : plusieurs threads attendent un signal de départ unique
-		// =================================================================
+		/**
+		 * @class NkLatch
+		 * @brief Latch de comptage à usage unique pour synchronisation de completion.
+		 *
+		 * Représentation interne :
+		 *   - mCount : compteur restant à décrémenter avant completion
+		 *   - mMutex + mCondVar : primitives natives pour synchronisation thread-safe
+		 *
+		 * Invariant de production :
+		 *   - mCount >= 0 à tout instant (jamais négatif)
+		 *   - Une fois mCount == 0, il reste à zéro (latch irréversible)
+		 *   - Tous les Wait() retournent immédiatement une fois le compteur à zéro
+		 *
+		 * Différence vs NkBarrier :
+		 *   • NkLatch : usage unique, compteur décrémente, pas de réinitialisation
+		 *   • NkBarrier : réutilisable, synchronisation de phase, gestion des itérations
+		 *
+		 * Cas d'usage typiques :
+		 *   - Attendre que N tâches d'initialisation soient terminées avant de démarrer
+		 *   - Synchroniser le début d'un traitement après collecte de données parallèles
+		 *   - Coordonner la fin d'un batch de travaux avant agrégation des résultats
+		 *   - Pattern "start gun" : plusieurs threads attendent un signal de départ unique
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkLatch {
 			public:
 				// -------------------------------------------------------------

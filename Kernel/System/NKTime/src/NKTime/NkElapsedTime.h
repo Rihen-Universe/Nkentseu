@@ -47,6 +47,7 @@
 namespace nkentseu {
 
 	// Struct exporté : les membres publics n'ont PAS besoin de macro d'export
+	/** @brief Temps écoulé, structure simple (POD) aux champs publics, faite pour la lecture */
 	struct NKENTSEU_TIME_CLASS_EXPORT NkElapsedTime {
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.1 : Champs publics — lecture directe
@@ -420,7 +421,7 @@ namespace nkentseu {
 		// Pattern : mesurer l'exécution vs spécifier un timeout
 		void ExecuteWithMonitoring() {
 			// Étape 1 : SPÉCIFIER un timeout avec NkDuration
-			NkDuration timeout = NkDuration::FromSeconds(5);
+			NkDuration timeout = NkDuration::FromSeconds(int64(5));
 
 			// Étape 2 : Exécuter et MESURER avec NkElapsedTime
 			// NkElapsedTime start = NkChrono::Now();

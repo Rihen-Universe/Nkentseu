@@ -12,7 +12,7 @@
 //  - NkTimeSpan : durée signée avec GetDays/Hours/... et GetDate/GetTime
 //                 Usage : intervalles calendaires, différence entre deux dates
 //  - NkDuration : durée simple pour API (Sleep, timeout, période de timer)
-//                 Usage : NkChrono::Sleep(NkDuration::FromMilliseconds(16))
+//                 Usage : NkChrono::Sleep(NkDuration::FromMilliseconds(int64(16)))
 //
 // Règles d'application des macros :
 //  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
@@ -53,6 +53,7 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/** @brief Intervalle de temps signé, décomposable en jours, heures, minutes, secondes (différences de dates, durées composées) */
 	class NKENTSEU_TIME_CLASS_EXPORT NkTimeSpan {
 		public:
 			// -------------------------------------------------------------
@@ -85,7 +86,7 @@ namespace nkentseu {
 			NkTimeSpan(const NkTimeSpan &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (noexcept pour optimisation)
-			NkTimeSpan &operator=(const NkTimeSpan &) noexcept = default;
+			NkTimeSpan &operator=(const NkTimeSpan &) noexcept = default; ///< Copie (par défaut)
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.2 : Fabriques statiques (Factory Methods)
@@ -544,7 +545,7 @@ namespace nkentseu {
 			// Timer::Start(timeout, []() { /\* callback *\/ });
 
 			// Inverse : durée spécifiée -> extraction calendaire
-			NkDuration deadline = NkDuration::FromDays(7);
+			NkDuration deadline = NkDuration::FromDays(int64(7));
 			// NkTimeSpan asSpan = NkTimeSpan::FromNanoseconds(
 			//     deadline.ToNanoseconds());
 			// NkDate targetDate = currentDate + asSpan.GetDate();

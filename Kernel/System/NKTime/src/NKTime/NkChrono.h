@@ -50,6 +50,10 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/**
+	 * @brief Chronomètre MONOTONE de haute précision : mesure des durées (jamais de recul, insensible aux changements d'heure), sommeils et cession du processeur
+	 * @note Pour dater un événement, utiliser NkSystemClock (horloge murale).
+	 */
 	class NKENTSEU_TIME_CLASS_EXPORT NkChrono {
 		public:
 			// -------------------------------------------------------------
@@ -67,7 +71,7 @@ namespace nkentseu {
 			// Copie autorisée : NkChrono est triviallement copiable
 			// La copie capture l'état courant du timestamp de départ
 			NkChrono(const NkChrono &) = default;
-			NkChrono &operator=(const NkChrono &) = default;
+			NkChrono &operator=(const NkChrono &) = default; ///< Copie (par défaut)
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.2 : Mesure de durée
@@ -186,7 +190,12 @@ namespace nkentseu {
 			// COÛT : une minuterie fine paie des réveils, donc de l'énergie. Sur
 			// portable et sur mobile ce n'est pas neutre — d'où le drapeau de
 			// refus dans la configuration de `NkMain`.
+			/**
+			 * @brief Demande au système une minuterie fine (1 ms) pour ce processus ; à apparier avec EndPreciseTiming (voir le commentaire ci-dessus)
+			 * @note Hors Windows : ne fait rien.
+			 */
 			static void BeginPreciseTiming() noexcept;
+			/** @brief Rend la minuterie fine demandée par BeginPreciseTiming ; hors Windows, ne fait rien */
 			static void EndPreciseTiming() noexcept;
 			/// La minuterie fine est-elle demandée par CE processus ?
 			static bool IsPreciseTimingActive() noexcept;
@@ -307,13 +316,13 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		// Sleep avec NkDuration (recommandé pour la clarté)
-		NkChrono::Sleep(NkDuration::FromMilliseconds(16));  // ~60 FPS cap
+		NkChrono::Sleep(NkDuration::FromMilliseconds(int64(16)));  // ~60 FPS cap
 
 		// Sleep avec durée flottante pour précision sub-milliseconde
 		NkChrono::Sleep(16.67);  // 16.67ms exact pour 60 FPS
 
 		// Sleep avec durée entière (commodité)
-		NkChrono::Sleep(100);  // 100ms
+		NkChrono::Sleep(int64(100));  // 100ms
 
 		// Sleep avec noms explicites pour la lisibilité
 		NkChrono::SleepMilliseconds(50);    // 50ms

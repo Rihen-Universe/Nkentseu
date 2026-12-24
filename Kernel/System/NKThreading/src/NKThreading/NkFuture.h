@@ -52,12 +52,13 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// -------------------------------------------------------------------------
-		// TYPE ALIAS : Handle d'exception opaque
-		// -------------------------------------------------------------------------
-		// Représente une exception capturée de manière type-erased.
-		// Permet de transporter des exceptions entre threads sans dépendance
-		// à <exception> ou <std::exception_ptr> pour la portabilité.
+		/**
+		 * @brief Handle d'exception opaque
+		 *
+		 * Représente une exception capturée de manière type-erased.
+		 * Permet de transporter des exceptions entre threads sans dépendance
+		 * à <exception> ou <std::exception_ptr> pour la portabilité.
+		 */
 		using NkExceptionHandle = void *;
 
 		// -------------------------------------------------------------------------
@@ -66,31 +67,30 @@ namespace nkentseu {
 		// NkPromise doit être déclaré avant NkFuture pour l'amitié template.
 		template <typename T> class NkPromise;
 
-		// =====================================================================
-		// CLASSE TEMPLATE : NkFuture<T>
-		// =====================================================================
-		// Handle de lecture pour un résultat asynchrone de type T.
-		//
-		// Représentation interne :
-		//   - État partagé (State) géré par NkSharedPtr pour référence counting
-		//   - Mutex pour protéger l'accès concurrent au résultat
-		//   - ConditionVariable pour l'attente efficace sans polling
-		//
-		// Invariant de production :
-		//   - Un futur ne peut être "satisfait" qu'une seule fois (SetValue/SetException)
-		//   - Après satisfaction, l'état est immutable et visible par tous les lecteurs
-		//   - La copie d'un NkFuture partage le même état sous-jacent (shallow copy)
-		//
-		// Sémantique d'accès :
-		//   - Get() : bloque si nécessaire, retourne const T& (pas de copie)
-		//   - IsReady() : requête non-bloquante, thread-safe
-		//   - Wait()/WaitFor() : attente bloquante avec/sans timeout
-		//
-		// Thread-safety :
-		//   - Lecture concurrente : multiple readers OK après IsReady()==true
-		//   - Écriture : seul le NkPromise associé peut appeler SetValue/SetException
-		//   - Mixte : Get() peut être appelé pendant que Set*() est en cours (bloquant)
-		// =====================================================================
+		/**
+		 * @class NkFuture
+		 * @brief Handle de lecture pour un résultat asynchrone de type T.
+		 *
+		 * Représentation interne :
+		 *   - État partagé (State) géré par NkSharedPtr pour référence counting
+		 *   - Mutex pour protéger l'accès concurrent au résultat
+		 *   - ConditionVariable pour l'attente efficace sans polling
+		 *
+		 * Invariant de production :
+		 *   - Un futur ne peut être "satisfait" qu'une seule fois (SetValue/SetException)
+		 *   - Après satisfaction, l'état est immutable et visible par tous les lecteurs
+		 *   - La copie d'un NkFuture partage le même état sous-jacent (shallow copy)
+		 *
+		 * Sémantique d'accès :
+		 *   - Get() : bloque si nécessaire, retourne const T& (pas de copie)
+		 *   - IsReady() : requête non-bloquante, thread-safe
+		 *   - Wait()/WaitFor() : attente bloquante avec/sans timeout
+		 *
+		 * Thread-safety :
+		 *   - Lecture concurrente : multiple readers OK après IsReady()==true
+		 *   - Écriture : seul le NkPromise associé peut appeler SetValue/SetException
+		 *   - Mixte : Get() peut être appelé pendant que Set*() est en cours (bloquant)
+		 */
 		template <typename T = void> class NKENTSEU_THREADING_CLASS_EXPORT NkFuture {
 			public:
 				// -------------------------------------------------------------
@@ -201,30 +201,29 @@ namespace nkentseu {
 				friend class NkPromise<T>;
 		};
 
-		// =====================================================================
-		// CLASSE TEMPLATE : NkPromise<T>
-		// =====================================================================
-		// Handle d'écriture pour produire un résultat asynchrone de type T.
-		//
-		// Responsabilités :
-		//   - Créer l'état partagé (State) lors de la construction
-		//   - Fournir un NkFuture<T> associé via GetFuture()
-		//   - Notifier les consommateurs via SetValue() ou SetException()
-		//
-		// Invariant de production :
-		//   - SetValue/SetException ne peut être appelé qu'une seule fois
-		//   - Appels multiples = comportement indéfini (à éviter par l'utilisateur)
-		//   - Après notification, l'état devient immutable et visible par tous
-		//
-		// Sémantique de transfert :
-		//   - NkPromise est move-only : la responsabilité de satisfaction
-		//     est transférée, pas copiée, pour éviter les conflits
-		//   - Le NkFuture associé reste valide même après déplacement du promise
-		//
-		// Thread-safety :
-		//   - SetValue/SetException : thread-safe, notifie atomiquement les waiters
-		//   - GetFuture : peut être appelé avant ou après SetValue (retourne le même futur)
-		// =====================================================================
+		/**
+		 * @class NkPromise
+		 * @brief Handle d'écriture pour produire un résultat asynchrone de type T.
+		 *
+		 * Responsabilités :
+		 *   - Créer l'état partagé (State) lors de la construction
+		 *   - Fournir un NkFuture<T> associé via GetFuture()
+		 *   - Notifier les consommateurs via SetValue() ou SetException()
+		 *
+		 * Invariant de production :
+		 *   - SetValue/SetException ne peut être appelé qu'une seule fois
+		 *   - Appels multiples = comportement indéfini (à éviter par l'utilisateur)
+		 *   - Après notification, l'état devient immutable et visible par tous
+		 *
+		 * Sémantique de transfert :
+		 *   - NkPromise est move-only : la responsabilité de satisfaction
+		 *     est transférée, pas copiée, pour éviter les conflits
+		 *   - Le NkFuture associé reste valide même après déplacement du promise
+		 *
+		 * Thread-safety :
+		 *   - SetValue/SetException : thread-safe, notifie atomiquement les waiters
+		 *   - GetFuture : peut être appelé avant ou après SetValue (retourne le même futur)
+		 */
 		template <typename T> class NKENTSEU_THREADING_CLASS_EXPORT NkPromise {
 			public:
 				// -------------------------------------------------------------

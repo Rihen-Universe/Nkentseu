@@ -53,29 +53,28 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkConditionVariable
-		// =================================================================
-		// Variable de condition pour la synchronisation entre threads.
-		//
-		// Représentation interne :
-		//   - Windows : CONDITION_VARIABLE (légère, intégrée aux SRWLock)
-		//   - POSIX   : pthread_cond_t avec gestion des timeouts absolus
-		//
-		// Invariant de production :
-		//   - Toujours utilisée avec un NkMutex/NkScopedLockMutex associé
-		//   - Le mutex doit être verrouillé avant tout appel à Wait/WaitFor
-		//   - Le mutex est automatiquement relâché pendant l'attente
-		//
-		// Avantages vs polling manuel :
-		//   - Attente bloquante efficace (pas de consommation CPU)
-		//   - Réveil immédiat par NotifyOne/NotifyAll
-		//   - Gestion native des timeouts par le kernel OS
-		//
-		// Pattern d'usage recommandé :
-		//   while (!condition) { condVar.Wait(lock); }
-		//   (toujours vérifier la condition après réveil - spurious wakeups)
-		// =================================================================
+		/**
+		 * @class NkConditionVariable
+		 * @brief Variable de condition pour la synchronisation entre threads.
+		 *
+		 * Représentation interne :
+		 *   - Windows : CONDITION_VARIABLE (légère, intégrée aux SRWLock)
+		 *   - POSIX   : pthread_cond_t avec gestion des timeouts absolus
+		 *
+		 * Invariant de production :
+		 *   - Toujours utilisée avec un NkMutex/NkScopedLockMutex associé
+		 *   - Le mutex doit être verrouillé avant tout appel à Wait/WaitFor
+		 *   - Le mutex est automatiquement relâché pendant l'attente
+		 *
+		 * Avantages vs polling manuel :
+		 *   - Attente bloquante efficace (pas de consommation CPU)
+		 *   - Réveil immédiat par NotifyOne/NotifyAll
+		 *   - Gestion native des timeouts par le kernel OS
+		 *
+		 * Pattern d'usage recommandé :
+		 *   while (!condition) { condVar.Wait(lock); }
+		 *   (toujours vérifier la condition après réveil - spurious wakeups)
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkConditionVariable {
 			public:
 				// -------------------------------------------------------------

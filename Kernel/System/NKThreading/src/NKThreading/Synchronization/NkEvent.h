@@ -47,35 +47,34 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkEvent
-		// =====================================================================
-		// Événement de synchronisation inspiré du modèle Win32.
-		//
-		// Représentation interne :
-		//   - mSignaled : état booléen indiquant si l'événement est signalé
-		//   - mManualReset : mode de fonctionnement (persistant vs consommé)
-		//   - mWaiters : compteur de threads actuellement en attente
-		//   - mPulseGeneration : compteur pour distinguer les signaux Pulse() successifs
-		//   - mMutex + mCondVar : primitives natives pour la synchronisation
-		//
-		// Modes de fonctionnement :
-		//   • ManualReset (true) :
-		//     - Set() signale l'événement de manière persistante
-		//     - Tous les Wait() actuels et futurs retournent immédiatement jusqu'à Reset()
-		//     - Utile pour les flags de shutdown, d'initialisation, etc.
-		//
-		//   • AutoReset (false, défaut) :
-		//     - Set() signale l'événement mais le reset automatiquement après un Wait()
-		//     - Seul un thread en attente est réveillé par Set() (NotifyOne)
-		//     - Utile pour la signalisation un-à-un ou le handoff de ressources
-		//
-		// Cas d'usage typiques :
-		//   - Signal de shutdown gracieux entre threads
-		//   - Notification de completion d'une tâche asynchrone
-		//   - Coordination producteur-consommateur avec signal explicite
-		//   - Démarrage/arrêt contrôlé de sous-systèmes
-		// =================================================================
+		/**
+		 * @class NkEvent
+		 * @brief Événement de synchronisation inspiré du modèle Win32.
+		 *
+		 * Représentation interne :
+		 *   - mSignaled : état booléen indiquant si l'événement est signalé
+		 *   - mManualReset : mode de fonctionnement (persistant vs consommé)
+		 *   - mWaiters : compteur de threads actuellement en attente
+		 *   - mPulseGeneration : compteur pour distinguer les signaux Pulse() successifs
+		 *   - mMutex + mCondVar : primitives natives pour la synchronisation
+		 *
+		 * Modes de fonctionnement :
+		 *   • ManualReset (true) :
+		 *     - Set() signale l'événement de manière persistante
+		 *     - Tous les Wait() actuels et futurs retournent immédiatement jusqu'à Reset()
+		 *     - Utile pour les flags de shutdown, d'initialisation, etc.
+		 *
+		 *   • AutoReset (false, défaut) :
+		 *     - Set() signale l'événement mais le reset automatiquement après un Wait()
+		 *     - Seul un thread en attente est réveillé par Set() (NotifyOne)
+		 *     - Utile pour la signalisation un-à-un ou le handoff de ressources
+		 *
+		 * Cas d'usage typiques :
+		 *   - Signal de shutdown gracieux entre threads
+		 *   - Notification de completion d'une tâche asynchrone
+		 *   - Coordination producteur-consommateur avec signal explicite
+		 *   - Démarrage/arrêt contrôlé de sous-systèmes
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkEvent {
 			public:
 				// -------------------------------------------------------------

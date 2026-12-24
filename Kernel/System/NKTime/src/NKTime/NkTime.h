@@ -97,7 +97,7 @@
 			// Tous les types du module sont disponibles :
 			NkClock clock;                          // Orchestrateur de frame
 			NkChrono timer;                         // Chronomètre haute précision
-			NkDuration timeout = NkDuration::FromSeconds(5);  // Durée à spécifier
+			NkDuration timeout = NkDuration::FromSeconds(int64(5));  // Durée à spécifier
 			NkDate today = NkDate::GetCurrent();    // Date courante
 			NkTime now = NkTime::GetCurrent();      // Heure courante
 			NkTimeZone tz = NkTimeZone::GetLocal(); // Fuseau local
@@ -280,7 +280,7 @@
 		// Vérifier que tous les types principaux sont accessibles
 		NkChrono chrono;
 		NkClock clock;
-		NkDuration duration = NkDuration::FromMilliseconds(100);
+		NkDuration duration = NkDuration::FromMilliseconds(int64(100));
 		NkElapsedTime elapsed = chrono.Elapsed();
 		NkDate date(2024, 12, 25);
 		NkTime time(14, 30, 0);

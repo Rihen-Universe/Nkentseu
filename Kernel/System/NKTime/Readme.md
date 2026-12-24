@@ -8,6 +8,58 @@
 
 ---
 
+## En bref (24/12/2026)
+
+**Rôle.** Le temps de Nkentseu, en deux familles qu'il ne faut pas mélanger :
+- **mesurer** : `NkChrono` (chronomètre monotone, sommeils, minuterie fine), `NkDuration` (durée en
+  nanosecondes pour les paramètres d'API), `NkElapsedTime` (temps écoulé, lu directement), `NkClock` (horloge
+  de la boucle de jeu : delta, temps total, images par seconde) ;
+- **dater** : `NkSystemClock` (heure murale, qui peut reculer ; `LocalNow`, `StampCompact` pour nommer un
+  fichier), `NkDate`, `NkTime` (instant de la journée), `NkTimeSpan` (intervalle décomposable en jours,
+  heures...), `NkTimeZone` (UTC, heure locale, heure d'été).
+
+**Dépendances.** `NKContainers`, `NKMemory`, `NKLogger`, `NKCore`, `NKPlatform` (déclarées dans
+`NKTime.jenga`) ; `winmm` sous Windows, `pthread` ailleurs. Construction par Jenga depuis la racine.
+
+**Exemple** (compilé avec les drapeaux du module, lié et exécuté : code 0 ; la contre-épreuve qui attend
+200 ms au lieu de 20 rend 1) :
+
+```cpp
+#include <new>                        // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKTime/NkChrono.h"
+#include "NKTime/NkDuration.h"
+#include "NKTime/NkSystemClock.h"
+
+using namespace nkentseu;
+
+int main() {
+    // MESURER : NkChrono est monotone, il ne recule jamais.
+    NkChrono chrono;
+    NkChrono::Sleep(NkDuration::FromMilliseconds(int64(20)));   // int64(...) : voir « Piège » plus bas
+    NkElapsedTime elapsed = chrono.Elapsed();
+    float64 ms = elapsed.ToMilliseconds();           // environ 20 (souvent plus sous Windows)
+
+    // DATER : NkSystemClock est l'heure murale, celle des noms de fichiers.
+    NkSystemDateTime now = NkSystemClock::LocalNow();
+    char buffer[32];
+    bool stamped = NkSystemClock::StampCompact(buffer, sizeof(buffer));   // « AAAAMMJJ_HHMMSS »
+
+    return (ms >= 19.0 && now.valid && now.year >= 2026 && stamped) ? 0 : 1;
+}
+```
+
+**Piège.** `NkDuration::FromMilliseconds`, `FromMicroseconds`, `FromSeconds`, `FromMinutes`, `FromHours`,
+`FromDays` et `NkChrono::Sleep` existent en deux versions, `int64` et `float64`. Un entier écrit tel quel
+(`FromMilliseconds(20)`, `Sleep(100)`) est un `int` : le compilateur ne sait pas laquelle choisir et refuse
+l'appel (vérifié : « call to 'FromMilliseconds' is ambiguous »). Écrire `int64(20)` ou `20.0`. Les exemples
+en commentaire des en-têtes et ceux de ce document sont corrigés dans ce sens.
+
+**Noms en anglais.** Les aides internes s'appellent `WritePadded(value, digits)` (`NkSystemClock.cpp`),
+`g_fineTimer` et `g_minPeriod` (`NkChrono.cpp`) ; les bancs (`tests/`) ont reçu des noms anglais. La table
+complète est `Tools/EnglishNaming/rename_table.tsv`.
+
+---
+
 ## 📋 Table des matières
 
 - [✨ Fonctionnalités](#-fonctionnalités)
@@ -304,7 +356,7 @@ NKTime Module
 NkChrono chrono;                    // Démarre à la construction
 NkElapsedTime elapsed = chrono.Elapsed();  // Lecture sans reset
 NkElapsedTime delta = chrono.Reset();      // Lecture + reset atomique
-NkChrono::Sleep(NkDuration::FromMilliseconds(16));  // Sleep du thread
+NkChrono::Sleep(NkDuration::FromMilliseconds(int64(16)));  // Sleep du thread
 NkChrono::YieldThread();            // Cède le CPU au scheduler
 ```
 
@@ -325,9 +377,9 @@ float physicsDelta = t.FixedScaled(); // fixedDelta × timeScale
 
 ```cpp
 // Fabriques statiques
-auto d1 = NkDuration::FromMilliseconds(100);
+auto d1 = NkDuration::FromMilliseconds(int64(100));   // int64(...) : voir « Piège » en tête
 auto d2 = NkDuration::FromSeconds(2.5f);
-auto d3 = NkDuration::FromMinutes(1);
+auto d3 = NkDuration::FromMinutes(int64(1));
 
 // Conversions
 int64 ms = d1.ToMilliseconds();

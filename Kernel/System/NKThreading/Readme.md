@@ -10,6 +10,63 @@
 
 ---
 
+## En bref (24/12/2026)
+
+**Rôle.** Les fils d'exécution et leur synchronisation, sans la bibliothèque standard : `NkThread`, les
+verrous (`NkMutex`, `NkRecursiveMutex`, `NkSpinLock`, `NkReaderWriterLock` avec `NkReadLock` et
+`NkWriteLock`), les verrous de portée (`NkScopedLock`, `NkScopedSpinLock`), l'attente (`NkConditionVariable`,
+`NkSemaphore`, `NkEvent`, `NkBarrier`, `NkLatch`), le stockage par fil (`NkThreadLocal`), le réservoir de
+fils (`NkThreadPool`) et le passage d'un résultat entre fils (`NkPromise`, `NkFuture`).
+
+**Dépendances.** `NKCore`, `NKPlatform`, `NKMemory`, `NKContainers` (déclarées dans `NKThreading.jenga`) ;
+`pthread` hors Windows. Construction par Jenga depuis la racine.
+
+**Exemple** (compilé avec les drapeaux du module, lié et exécuté : code 0 ; la contre-épreuve qui attend
+4001 rend 1) :
+
+```cpp
+#include <new>                         // placement new, fourni d'ordinaire par pch/pch.h
+#include "NKThreading/NKThreading.h"   // en-tête parapluie du module
+
+using namespace nkentseu;
+
+int main() {
+    threading::NkMutex mutex;
+    int counter = 0;
+
+    // Deux fils incrémentent le même compteur, protégé par le mutex.
+    auto work = [&](void *) {
+        for (int i = 0; i < 1000; ++i) {
+            threading::NkScopedLockMutex guard(mutex);   // déverrouillé en fin de portée
+            ++counter;
+        }
+    };
+    threading::NkThread a(work);
+    threading::NkThread b(work);
+    a.Join();
+    b.Join();
+
+    // Un résultat passé d'un fil à l'autre : la promesse écrit, le futur lit.
+    threading::NkPromise<int> promise;
+    threading::NkFuture<int> future = promise.GetFuture();
+    threading::NkThread producer([&](void *) { promise.SetValue(counter * 2); });
+    int result = future.Get();                             // attend la valeur
+    producer.Join();
+
+    return (counter == 2000 && result == 4000) ? 0 : 1;
+}
+```
+
+**Noms en anglais.** Dans le code du module, seule une variable locale de `NkSpinLock::LockSlow` changeait
+(`spins`) ; les bancs (`tests/`) ont reçu des noms anglais. La table complète est
+`Tools/EnglishNaming/rename_table.tsv`.
+
+**Ce qui reste.** Les exemples en commentaire de plusieurs en-têtes (`NkFuture.h`, `NkConditionVariable.h`)
+et certains blocs plus bas dans ce document utilisent encore `std::thread`, `std::queue`, `std::string` ou
+`std::vector` : ils sont à réécrire avec `NkThread` et les conteneurs de `NKContainers`.
+
+---
+
 ## 📋 Table des matières
 
 - [🎯 Vue d'ensemble](#-vue-densemble)

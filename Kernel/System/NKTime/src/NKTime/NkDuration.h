@@ -48,6 +48,7 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/** @brief Durée stockée en nanosecondes, faite pour les paramètres d'API (sommeil, délai d'attente) */
 	class NKENTSEU_TIME_CLASS_EXPORT NkDuration {
 		public:
 			// -------------------------------------------------------------
@@ -70,7 +71,7 @@ namespace nkentseu {
 			constexpr NkDuration(const NkDuration &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (constexpr pour compatibilité)
-			constexpr NkDuration &operator=(const NkDuration &) noexcept = default;
+			constexpr NkDuration &operator=(const NkDuration &) noexcept = default; ///< Copie (par défaut)
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.2 : Fabriques statiques (Factory Methods)
@@ -489,9 +490,9 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		// Création depuis différentes unités
-		NkDuration d1 = NkDuration::FromMilliseconds(500);      // 500 ms
+		NkDuration d1 = NkDuration::FromMilliseconds(int64(500));      // 500 ms
 		NkDuration d2 = NkDuration::FromSeconds(2.5f);          // 2.5 s
-		NkDuration d3 = NkDuration::FromMinutes(1);             // 1 min
+		NkDuration d3 = NkDuration::FromMinutes(int64(1));             // 1 min
 		NkDuration d4 = NkDuration::FromMicroseconds(1500.75);  // 1500.75 us
 
 		// Création directe depuis nanosecondes
@@ -512,7 +513,7 @@ namespace nkentseu {
 	void DurationConversionExample() {
 		using namespace nkentseu;
 
-		NkDuration timeout = NkDuration::FromSeconds(30);
+		NkDuration timeout = NkDuration::FromSeconds(int64(30));
 
 		// Conversions entières (tronquées)
 		int64 ms = timeout.ToMilliseconds();    // 30000
@@ -539,8 +540,8 @@ namespace nkentseu {
 		using namespace nkentseu;
 
 		// Durées de base
-		NkDuration base = NkDuration::FromSeconds(10);
-		NkDuration offset = NkDuration::FromMilliseconds(500);
+		NkDuration base = NkDuration::FromSeconds(int64(10));
+		NkDuration offset = NkDuration::FromMilliseconds(int64(500));
 
 		// Addition et soustraction
 		NkDuration total = base + offset;        // 10.5 s
@@ -548,8 +549,8 @@ namespace nkentseu {
 
 		// Opérateurs composés (modification in-place)
 		NkDuration accumulator = NkDuration::Zero();
-		accumulator += NkDuration::FromSeconds(1);
-		accumulator += NkDuration::FromMilliseconds(250);
+		accumulator += NkDuration::FromSeconds(int64(1));
+		accumulator += NkDuration::FromMilliseconds(int64(250));
 		// accumulator vaut maintenant 1.25 s
 
 		// Multiplication et division par scalaire
@@ -572,8 +573,8 @@ namespace nkentseu {
 	void DurationComparisonExample() {
 		using namespace nkentseu;
 
-		NkDuration shortDur = NkDuration::FromMilliseconds(100);
-		NkDuration longDur  = NkDuration::FromSeconds(5);
+		NkDuration shortDur = NkDuration::FromMilliseconds(int64(100));
+		NkDuration longDur  = NkDuration::FromSeconds(int64(5));
 
 		// Comparaisons directes
 		if (shortDur < longDur) {
@@ -591,9 +592,9 @@ namespace nkentseu {
 
 		// Tri de durées dans un conteneur
 		std::vector<NkDuration> delays = {
-			NkDuration::FromSeconds(3),
-			NkDuration::FromMilliseconds(500),
-			NkDuration::FromSeconds(1)
+			NkDuration::FromSeconds(int64(3)),
+			NkDuration::FromMilliseconds(int64(500)),
+			NkDuration::FromSeconds(int64(1))
 		};
 		std::sort(delays.begin(), delays.end());
 		// delays est maintenant trié : 500ms, 1s, 3s
@@ -612,8 +613,8 @@ namespace nkentseu {
 
 		// Formatage automatique (unité adaptative)
 		NkDuration d1 = NkDuration::FromNanoseconds(500);
-		NkDuration d2 = NkDuration::FromMilliseconds(1234);
-		NkDuration d3 = NkDuration::FromSeconds(90);
+		NkDuration d2 = NkDuration::FromMilliseconds(int64(1234));
+		NkDuration d3 = NkDuration::FromSeconds(int64(90));
 
 		NK_LOG_INFO("d1: {}", d1.ToString());  // "500ns"
 		NK_LOG_INFO("d2: {}", d2.ToString());  // "1.23ms"
@@ -645,7 +646,7 @@ namespace nkentseu {
 			bool Connect(const char* host, uint16 port, NkDuration timeout) {
 				if (timeout.IsZero() || timeout.IsNegative()) {
 					// Timeout invalide : utiliser une valeur par défaut
-					timeout = NkDuration::FromSeconds(30);
+					timeout = NkDuration::FromSeconds(int64(30));
 				}
 
 				// Implémentation de la connexion avec timeout...
@@ -712,7 +713,7 @@ namespace nkentseu {
 		// Pattern : timeout par défaut avec override optionnel
 		void ProcessWithTimeout(NkDuration customTimeout = NkDuration::Zero()) {
 			NkDuration effective = customTimeout.IsZero()
-				? NkDuration::FromSeconds(30)  // Valeur par défaut
+				? NkDuration::FromSeconds(int64(30))  // Valeur par défaut
 				: customTimeout;                // Valeur personnalisée
 
 			// Utilisation de effective...
@@ -732,7 +733,7 @@ namespace nkentseu {
 		// Pattern : spécifier une durée, mesurer un résultat
 		void MeasureExecution() {
 			// Étape 1 : SPÉCIFIER une durée cible avec NkDuration
-			NkDuration targetDuration = NkDuration::FromMilliseconds(100);
+			NkDuration targetDuration = NkDuration::FromMilliseconds(int64(100));
 
 			// Étape 2 : Exécuter et MESURER avec NkElapsedTime (hypothétique)
 			// NkElapsedTime elapsed = Chrono::Measure([]() {

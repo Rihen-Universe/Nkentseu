@@ -49,6 +49,7 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
+	/** @brief Instant de la journée à la nanoseconde près ; léger, copiable, comparable */
 	class NKENTSEU_TIME_CLASS_EXPORT NkTime {
 		public:
 			// -------------------------------------------------------------
@@ -79,7 +80,7 @@ namespace nkentseu {
 			NkTime(const NkTime &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (noexcept pour optimisation)
-			NkTime &operator=(const NkTime &) noexcept = default;
+			NkTime &operator=(const NkTime &) noexcept = default; ///< Copie (par défaut)
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.2 : Accesseurs (Getters)

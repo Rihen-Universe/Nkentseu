@@ -67,34 +67,33 @@ namespace nkentseu {
 		/// @note NkThreadPoolImpl est définie dans le fichier .cpp pour isolation.
 		class NkThreadPoolImpl;
 
-		// =====================================================================
-		// CLASSE : NkThreadPool
-		// =====================================================================
-		// Pool de threads avec work-stealing pour parallélisme efficace.
-		//
-		// Architecture interne (Pimpl idiom) :
-		//   - NkThreadPool : interface publique légère (forwarding vers mImpl)
-		//   - NkThreadPoolImpl : implémentation détaillée dans .cpp
-		//   - Avantage : réduction des dépendances de compilation, ABI stable
-		//
-		// Invariant de production :
-		//   - Les tâches soumises via Enqueue() sont exécutées exactement une fois
-		//   - Join() bloque jusqu'à ce que toutes les tâches soumises soient terminées
-		//   - Shutdown() arrête proprement les workers après completion des tâches
-		//   - Après Shutdown(), toute nouvelle soumission est ignorée silencieusement
-		//
-		// Modèle d'exécution :
-		//   - Chaque worker thread exécute une boucle infinie : wait → dequeue → execute
-		//   - La queue principale est protégée par mutex pour l'accès concurrent
-		//   - Work-stealing : les workers idle tentent de voler depuis les queues locales
-		//   - Affinité CPU : si spécifiée, la tâche est routée vers le worker correspondant
-		//
-		// Cas d'usage typiques :
-		//   - Parallélisation de boucles via ParallelFor()
-		//   - Exécution asynchrone de tâches indépendantes
-		//   - Pipeline de traitement avec étapes parallélisables
-		//   - Serveur concurrent avec handling de requêtes en pool
-		// =====================================================================
+		/**
+		 * @class NkThreadPool
+		 * @brief Pool de threads avec work-stealing pour parallélisme efficace.
+		 *
+		 * Architecture interne (Pimpl idiom) :
+		 *   - NkThreadPool : interface publique légère (forwarding vers mImpl)
+		 *   - NkThreadPoolImpl : implémentation détaillée dans .cpp
+		 *   - Avantage : réduction des dépendances de compilation, ABI stable
+		 *
+		 * Invariant de production :
+		 *   - Les tâches soumises via Enqueue() sont exécutées exactement une fois
+		 *   - Join() bloque jusqu'à ce que toutes les tâches soumises soient terminées
+		 *   - Shutdown() arrête proprement les workers après completion des tâches
+		 *   - Après Shutdown(), toute nouvelle soumission est ignorée silencieusement
+		 *
+		 * Modèle d'exécution :
+		 *   - Chaque worker thread exécute une boucle infinie : wait → dequeue → execute
+		 *   - La queue principale est protégée par mutex pour l'accès concurrent
+		 *   - Work-stealing : les workers idle tentent de voler depuis les queues locales
+		 *   - Affinité CPU : si spécifiée, la tâche est routée vers le worker correspondant
+		 *
+		 * Cas d'usage typiques :
+		 *   - Parallélisation de boucles via ParallelFor()
+		 *   - Exécution asynchrone de tâches indépendantes
+		 *   - Pipeline de traitement avec étapes parallélisables
+		 *   - Serveur concurrent avec handling de requêtes en pool
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkThreadPool {
 			public:
 				// -------------------------------------------------------------

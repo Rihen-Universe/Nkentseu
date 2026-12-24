@@ -48,36 +48,35 @@ namespace nkentseu {
 	// =====================================================================
 	namespace threading {
 
-		// =================================================================
-		// CLASSE : NkBarrier
-		// =====================================================================
-		// Barrière de synchronisation pour coordonner l'avancement de N threads.
-		//
-		// Représentation interne :
-		//   - mCount : nombre de threads ayant atteint la barrière dans la phase courante
-		//   - mCurrentPhase : identifiant de phase pour distinguer les itérations successives
-		//   - mMutex + mCondVar : primitives de synchronisation natives
-		//
-		// Invariant de production :
-		//   - 0 <= mCount <= mNumThreads à tout instant
-		//   - mCurrentPhase incrémente monotone à chaque completion de barrière
-		//   - Après Wait() retour, tous les threads ont atteint le point de sync
-		//
-		// Modèle d'utilisation typique :
-		//   // Phase 1 : tous les threads préparent des données
-		//   PrepareData();
-		//   barrier.Wait();  // Attendre que tous aient fini la préparation
-		//
-		//   // Phase 2 : tous les threads consomment les données préparées
-		//   ConsumeData();
-		//   barrier.Wait();  // Synchroniser avant la phase suivante
-		//
-		// Cas d'usage :
-		//   - Simulation parallèle avec étapes synchronisées (time-stepping)
-		//   - Pipeline de traitement avec barrières entre les stages
-		//   - Tests parallèles nécessitant un démarrage simultané
-		//   - Algorithmes BSP (Bulk Synchronous Parallel)
-		// =================================================================
+		/**
+		 * @class NkBarrier
+		 * @brief Barrière de synchronisation pour coordonner l'avancement de N threads.
+		 *
+		 * Représentation interne :
+		 *   - mCount : nombre de threads ayant atteint la barrière dans la phase courante
+		 *   - mCurrentPhase : identifiant de phase pour distinguer les itérations successives
+		 *   - mMutex + mCondVar : primitives de synchronisation natives
+		 *
+		 * Invariant de production :
+		 *   - 0 <= mCount <= mNumThreads à tout instant
+		 *   - mCurrentPhase incrémente monotone à chaque completion de barrière
+		 *   - Après Wait() retour, tous les threads ont atteint le point de sync
+		 *
+		 * Modèle d'utilisation typique :
+		 *   // Phase 1 : tous les threads préparent des données
+		 *   PrepareData();
+		 *   barrier.Wait();  // Attendre que tous aient fini la préparation
+		 *
+		 *   // Phase 2 : tous les threads consomment les données préparées
+		 *   ConsumeData();
+		 *   barrier.Wait();  // Synchroniser avant la phase suivante
+		 *
+		 * Cas d'usage :
+		 *   - Simulation parallèle avec étapes synchronisées (time-stepping)
+		 *   - Pipeline de traitement avec barrières entre les stages
+		 *   - Tests parallèles nécessitant un démarrage simultané
+		 *   - Algorithmes BSP (Bulk Synchronous Parallel)
+		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkBarrier {
 			public:
 				// -------------------------------------------------------------
