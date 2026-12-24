@@ -54,7 +54,7 @@ namespace nkxr = nkentseu::xr;
 
 nkxr::NkXrSessionDesc desc;
 desc.window = &window;                 // fenêtre hôte (simulateur)
-// desc.backend = nkxr::NkXrBackendType::NK_XR_BACKEND_OPENXR;  // vrai casque
+// desc.backend = nkxr::NkXrBackendType::NK_XrBackendType_OpenXR;  // vrai casque
 nkxr::NkXrSession *session = nkxr::NkXrSession::Create(desc);
 ```
 
@@ -72,11 +72,11 @@ L'ordre n'est pas négociable : le runtime cadence l'application, pas l'inverse.
 // (a) Le cycle de vie : le runtime commande, on obéit.
 nkxr::NkXrEvent ev;
 while (session->PollEvent(ev)) {
-    if (ev.type != nkxr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED) continue;
+    if (ev.type != nkxr::NkXrEventType::NK_XrEventType_State_Changed) continue;
     switch (ev.state) {
-        case nkxr::NkXrSessionState::NK_XR_STATE_READY:    session->Begin(); break;
-        case nkxr::NkXrSessionState::NK_XR_STATE_STOPPING: session->End();   break;
-        case nkxr::NkXrSessionState::NK_XR_STATE_EXITING:  running = false;  break;
+        case nkxr::NkXrSessionState::NK_XrSessionState_Ready:    session->Begin(); break;
+        case nkxr::NkXrSessionState::NK_XrSessionState_Stopping: session->End();   break;
+        case nkxr::NkXrSessionState::NK_XrSessionState_Exiting:  running = false;  break;
         default: break;
     }
 }
@@ -87,7 +87,7 @@ if (!session->WaitFrame(frame)) continue;
 session->BeginFrame();
 
 // (c) Où seront les yeux QUAND l'image s'affichera.
-nkxr::NkXrSpace stage(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
+nkxr::NkXrSpace stage(nkxr::NkXrSpaceType::NK_XrSpaceType_Stage);
 nkxr::NkXrView views[nkxr::NK_XR_EYE_COUNT];
 session->LocateViews(stage, frame.predictedDisplayTime, views);
 
@@ -130,9 +130,9 @@ mètre**. Attention : `NkQuat::Forward()` du moteur rend +Z — utiliser
 
 | Espace | Origine | Pour quoi |
 |---|---|---|
-| `NK_XR_SPACE_VIEW` | entre les deux yeux, suit la tête | réticule, HUD collé au visage |
-| `NK_XR_SPACE_LOCAL` | la tête au moment du `Begin()` | expérience assise |
-| `NK_XR_SPACE_STAGE` | **le SOL**, au centre de la zone de jeu | roomscale — le seul où `y = 0` est le plancher |
+| `NK_XrSpaceType_View` | entre les deux yeux, suit la tête | réticule, HUD collé au visage |
+| `NK_XrSpaceType_Local` | la tête au moment du `Begin()` | expérience assise |
+| `NK_XrSpaceType_Stage` | **le SOL**, au centre de la zone de jeu | roomscale — le seul où `y = 0` est le plancher |
 
 Pour poser une scène à l'échelle humaine : **STAGE**. S'accroupir change alors
 réellement la hauteur des yeux.
@@ -144,13 +144,13 @@ réellement la hauteur des yeux.
 ```cpp
 nkxr::NkXrActionSet actions;
 auto select = actions.CreateAction({ "selectionner",
-    nkxr::NkXrActionType::NK_XR_ACTION_BOOL,  nkxr::NkXrActionUsage::NK_XR_USAGE_SELECT });
+    nkxr::NkXrActionType::NK_XrActionType_Bool,  nkxr::NkXrActionUsage::NK_XrActionUsage_Select });
 auto aim    = actions.CreateAction({ "viser",
-    nkxr::NkXrActionType::NK_XR_ACTION_POSE,  nkxr::NkXrActionUsage::NK_XR_USAGE_AIM_POSE });
+    nkxr::NkXrActionType::NK_XrActionType_Pose,  nkxr::NkXrActionUsage::NK_XrActionUsage_Aim_Pose });
 auto move   = actions.CreateAction({ "deplacer",
-    nkxr::NkXrActionType::NK_XR_ACTION_VEC2,  nkxr::NkXrActionUsage::NK_XR_USAGE_MOVE });
+    nkxr::NkXrActionType::NK_XrActionType_Vec2,  nkxr::NkXrActionUsage::NK_XrActionUsage_Move });
 auto buzz   = actions.CreateAction({ "vibrer",
-    nkxr::NkXrActionType::NK_XR_ACTION_HAPTIC, nkxr::NkXrActionUsage::NK_XR_USAGE_HAPTIC });
+    nkxr::NkXrActionType::NK_XrActionType_Haptic, nkxr::NkXrActionUsage::NK_XrActionUsage_Haptic });
 session->AttachActionSet(actions);   // FIGE le jeu : une seule fois, avant Begin
 ```
 
@@ -189,7 +189,7 @@ changer, rien de plus.
 
 ```cpp
 nkxr::NkXrHand hand;
-if (session->LocateHand(nkxr::NkXrHandSide::NK_XR_HAND_RIGHT, stage,
+if (session->LocateHand(nkxr::NkXrHandSide::NK_XrHandSide_Right, stage,
                         frame.predictedDisplayTime, hand)) {
     for (uint32 j = 0; j < nkxr::NK_XR_HAND_JOINT_COUNT; ++j)   // 26 articulations
         if (hand.joints[j].valid) { /* position, orientation, radius */ }

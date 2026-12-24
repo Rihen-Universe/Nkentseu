@@ -1,5 +1,6 @@
 /**
  * @file NkArCalibration.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La calibration d'une caméra par une planche de marqueurs.
  * @ingroup NKXR
  */
@@ -36,7 +37,7 @@
 //   moderne à champ modéré, elle reste sous le pour cent au centre de l'image,
 //   là où on regarde un marqueur.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -55,6 +56,7 @@ namespace nkentseu {
 		// Une grille de marqueurs à positions CONNUES. L'identifiant du premier
 		// marqueur est `firstId` ; ils se suivent en balayant les lignes.
 		/**
+		 * @struct NkArCalibrationBoard
 		 * @brief La planche de calibration : une grille cols × rows de marqueurs à positions CONNUES, numérotés depuis firstId en balayant les lignes.
 		 *   Tailles en mètres : le côté du carré noir (markerSizeMeters) donne l'échelle.
 		 * @ingroup NKXR
@@ -73,6 +75,7 @@ namespace nkentseu {
 			float32 spacingMeters = 0.06f;
 
 			/**
+			 * @fn CenterOf
 			 * @brief Position du centre d'un marqueur dans le plan de la planche.
 			 * @param id Le code du marqueur.
 			 * @param outX Reçoit l'abscisse du centre, en mètres, origine au centre de la planche.
@@ -84,6 +87,7 @@ namespace nkentseu {
 
 		// ── Résultat ─────────────────────────────────────────────────────────
 		/**
+		 * @struct NkArCalibrationResult
 		 * @brief Le résultat d'une calibration : intrinsèques résolues, nombre de vues utilisées, erreur moyenne de reprojection (pixels) et champ horizontal (degrés).
 		 * @ingroup NKXR
 		 */
@@ -105,6 +109,7 @@ namespace nkentseu {
 
 		// ── Le calibrateur ───────────────────────────────────────────────────
 		/**
+		 * @class NkArCalibration
 		 * @brief Le calibrateur de caméra : il accumule des vues de la planche sous des angles différents et en résout les intrinsèques.
 		 *   Sans fichier : l'application range le résultat où elle veut.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArCalibration.md
@@ -113,6 +118,7 @@ namespace nkentseu {
 		class NkArCalibration {
 			public:
 				/**
+				 * @fn Initialize
 				 * @brief Pose la planche et la taille des images, et oublie les vues déjà prises.
 				 * @param board La planche filmée.
 				 * @param imageWidth La largeur des images, en pixels.
@@ -121,11 +127,13 @@ namespace nkentseu {
 				void Initialize(const NkArCalibrationBoard &board, uint32 imageWidth, uint32 imageHeight);
 
 				/**
+				 * @fn Reset
 				 * @brief Oublie les vues déjà prises ; garde la planche et la taille des images.
 				 */
 				void Reset();
 
 				/**
+				 * @fn AddView
 				 * @brief Ajoute une vue depuis les marqueurs détectés dans une image.
 				 * Rend false si la vue n'apporte rien (trop peu de marqueurs,
 				 * ou point de vue trop proche d'une vue déjà prise — deux vues
@@ -137,6 +145,7 @@ namespace nkentseu {
 				bool AddView(const NkVector<NkArDetection> &detections);
 
 				/**
+				 * @fn GetViewCount
 				 * @brief Le nombre de vues retenues.
 				 * @return Le nombre de vues.
 				 */
@@ -145,6 +154,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsReady
 				 * @brief Trois vues suffisent en théorie ; on en demande davantage,
 				 * car chacune est bruitée et la moyenne vaut mieux qu'un pari.
 				 * @return true dès que le nombre de vues retenues atteint le minimum demandé (6).
@@ -154,12 +164,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Solve
 				 * @brief Résout la géométrie de l'objectif. À appeler quand IsReady().
 				 * @return Le résultat ; valid = false s'il y a moins de trois vues ou si la solution n'est pas physique.
 				 */
 				NkArCalibrationResult Solve() const;
 
 				/**
+				 * @fn SetAssumeCenteredPrincipalPoint
 				 * @brief Supposer le centre optique AU MILIEU de l'image et ne
 				 * résoudre que les deux focales (le défaut, et le bon compromis).
 				 * @note Pourquoi : Docs/reference/fr/NKXR/NkArCalibration.md.
@@ -204,6 +216,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkArRenderCalibrationBoard
 		 * @brief Dessine la planche de calibration en niveaux de gris (255 = blanc).
 		 * L'appelant fournit un tampon de `outWidth * outHeight`.
 		 * @param board La planche à dessiner.

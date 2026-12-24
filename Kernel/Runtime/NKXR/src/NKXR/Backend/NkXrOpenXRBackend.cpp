@@ -309,16 +309,16 @@ namespace nkentseu {
 
 			NkXrSessionState MapSessionState(XrSessionState state) {
 				switch (state) {
-					case XR_SESSION_STATE_IDLE: return NkXrSessionState::NK_XR_STATE_IDLE;
-					case XR_SESSION_STATE_READY: return NkXrSessionState::NK_XR_STATE_READY;
-					case XR_SESSION_STATE_SYNCHRONIZED: return NkXrSessionState::NK_XR_STATE_SYNCHRONIZED;
-					case XR_SESSION_STATE_VISIBLE: return NkXrSessionState::NK_XR_STATE_VISIBLE;
-					case XR_SESSION_STATE_FOCUSED: return NkXrSessionState::NK_XR_STATE_FOCUSED;
-					case XR_SESSION_STATE_STOPPING: return NkXrSessionState::NK_XR_STATE_STOPPING;
+					case XR_SESSION_STATE_IDLE: return NkXrSessionState::NK_XrSessionState_Idle;
+					case XR_SESSION_STATE_READY: return NkXrSessionState::NK_XrSessionState_Ready;
+					case XR_SESSION_STATE_SYNCHRONIZED: return NkXrSessionState::NK_XrSessionState_Synchronized;
+					case XR_SESSION_STATE_VISIBLE: return NkXrSessionState::NK_XrSessionState_Visible;
+					case XR_SESSION_STATE_FOCUSED: return NkXrSessionState::NK_XrSessionState_Focused;
+					case XR_SESSION_STATE_STOPPING: return NkXrSessionState::NK_XrSessionState_Stopping;
 					// Perte du runtime = fin de partie, au même titre qu'EXITING.
 					case XR_SESSION_STATE_LOSS_PENDING:
 					case XR_SESSION_STATE_EXITING:
-					default: return NkXrSessionState::NK_XR_STATE_EXITING;
+					default: return NkXrSessionState::NK_XrSessionState_Exiting;
 				}
 			}
 
@@ -709,23 +709,23 @@ namespace nkentseu {
 			// autonome que ce dépôt ne produit pas. Ce code sert à **dire la
 			// vérité** le jour où cet APK existera, pas à promettre une capacité.
 			if (mOxr->enumBlendModes != nullptr) {
-				uint32_t nbModes = 0;
+				uint32_t modeCount = 0;
 				XrEnvironmentBlendMode modes[8] = {};
 				if (XR_SUCCEEDED(mOxr->enumBlendModes(mOxr->instance, mOxr->systemId,
-													  XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 8, &nbModes,
+													  XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 8, &modeCount,
 													  modes)) &&
-					nbModes > 0) {
-					for (uint32_t i = 0; i < nbModes && i < 8; ++i) {
-						const char *nom =
+					modeCount > 0) {
+					for (uint32_t i = 0; i < modeCount && i < 8; ++i) {
+						const char *modeName =
 							(modes[i] == XR_ENVIRONMENT_BLEND_MODE_OPAQUE)		  ? "OPAQUE (monde reel masque)"
 							: (modes[i] == XR_ENVIRONMENT_BLEND_MODE_ADDITIVE)	  ? "ADDITIVE (passthrough additif)"
 							: (modes[i] == XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND) ? "ALPHA_BLEND (passthrough compose)"
 																				  : "inconnu";
-						logger.Infof("[NKXR/OpenXR] Mode de fusion annonce %u/%u : %s (valeur %d)\n", i + 1, nbModes,
-									 nom, (int)modes[i]);
+						logger.Infof("[NKXR/OpenXR] Mode de fusion annonce %u/%u : %s (valeur %d)\n", i + 1, modeCount,
+									 modeName, (int)modes[i]);
 					}
 
-					if (nbModes == 1) {
+					if (modeCount == 1) {
 						logger.Warnf("[NKXR/OpenXR] Le runtime n'annonce QU'UN seul mode de fusion : "
 									 "le passthrough n'est pas disponible ici.\n");
 					}
@@ -733,15 +733,15 @@ namespace nkentseu {
 					// Sélection — une seule fois, ici. `EndFrame` ne fait que
 					// relire le résultat : rien de tout ceci ne se rejoue par
 					// image, et rien ne se journalise à 60 Hz.
-					bool opaqueAnnonce = false;
-					for (uint32_t i = 0; i < nbModes && i < 8; ++i) {
+					bool opaqueOffered = false;
+					for (uint32_t i = 0; i < modeCount && i < 8; ++i) {
 						if (modes[i] == XR_ENVIRONMENT_BLEND_MODE_OPAQUE) {
-							opaqueAnnonce = true;
+							opaqueOffered = true;
 							break;
 						}
 					}
 
-					if (opaqueAnnonce) {
+					if (opaqueOffered) {
 						mOxr->blendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
 						logger.Infof("[NKXR/OpenXR] Mode de fusion soumis : OPAQUE (annonce par le "
 									 "runtime). Comportement identique a avant ; pas de passthrough.\n");
@@ -763,7 +763,7 @@ namespace nkentseu {
 							 "2026-08-17.\n");
 			}
 
-			mState = NkXrSessionState::NK_XR_STATE_IDLE;
+			mState = NkXrSessionState::NK_XrSessionState_Idle;
 			return true;
 		}
 
@@ -841,7 +841,7 @@ namespace nkentseu {
 
 			memory::NkGetDefaultAllocator().Delete(mOxr);
 			mOxr = nullptr;
-			mState = NkXrSessionState::NK_XR_STATE_IDLE;
+			mState = NkXrSessionState::NK_XrSessionState_Idle;
 		}
 
 		// ── Liaison Vulkan (étape 2b) ────────────────────────────────────────
@@ -1408,7 +1408,7 @@ namespace nkentseu {
 				if (event.type == XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) {
 					const auto *stateEvent = reinterpret_cast<const XrEventDataSessionStateChanged *>(&event);
 					mState = MapSessionState(stateEvent->state);
-					outEvent.type = NkXrEventType::NK_XR_EVENT_STATE_CHANGED;
+					outEvent.type = NkXrEventType::NK_XrEventType_State_Changed;
 					outEvent.state = mState;
 					outEvent.time = NkXrTime(stateEvent->time);
 					return true;
@@ -1655,11 +1655,11 @@ namespace nkentseu {
 				nkentseu::NkSnprintf(actionInfo.localizedActionName, XR_MAX_LOCALIZED_ACTION_NAME_SIZE, "%u %s", i,
 						 (desc.name != nullptr && desc.name[0] != '\0') ? desc.name : "action");
 				switch (desc.type) {
-					case NkXrActionType::NK_XR_ACTION_BOOL: actionInfo.actionType = XR_ACTION_TYPE_BOOLEAN_INPUT; break;
-					case NkXrActionType::NK_XR_ACTION_FLOAT: actionInfo.actionType = XR_ACTION_TYPE_FLOAT_INPUT; break;
-					case NkXrActionType::NK_XR_ACTION_VEC2: actionInfo.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT; break;
-					case NkXrActionType::NK_XR_ACTION_POSE: actionInfo.actionType = XR_ACTION_TYPE_POSE_INPUT; break;
-					case NkXrActionType::NK_XR_ACTION_HAPTIC: actionInfo.actionType = XR_ACTION_TYPE_VIBRATION_OUTPUT; break;
+					case NkXrActionType::NK_XrActionType_Bool: actionInfo.actionType = XR_ACTION_TYPE_BOOLEAN_INPUT; break;
+					case NkXrActionType::NK_XrActionType_Float: actionInfo.actionType = XR_ACTION_TYPE_FLOAT_INPUT; break;
+					case NkXrActionType::NK_XrActionType_Vec2: actionInfo.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT; break;
+					case NkXrActionType::NK_XrActionType_Pose: actionInfo.actionType = XR_ACTION_TYPE_POSE_INPUT; break;
+					case NkXrActionType::NK_XrActionType_Haptic: actionInfo.actionType = XR_ACTION_TYPE_VIBRATION_OUTPUT; break;
 				}
 
 				if (XR_FAILED(mOxr->createAction(mOxr->actionSet, &actionInfo, &mOxr->actionHandles[i]))) {
@@ -1667,7 +1667,7 @@ namespace nkentseu {
 					continue;
 				}
 
-				if (desc.type == NkXrActionType::NK_XR_ACTION_POSE && mOxr->createActionSpace != nullptr) {
+				if (desc.type == NkXrActionType::NK_XrActionType_Pose && mOxr->createActionSpace != nullptr) {
 					XrActionSpaceCreateInfo spaceInfo{};
 					spaceInfo.type = XR_TYPE_ACTION_SPACE_CREATE_INFO;
 					spaceInfo.action = mOxr->actionHandles[i];
@@ -1686,19 +1686,19 @@ namespace nkentseu {
 
 			auto TouchBinding = [](NkXrActionUsage usage) -> const char * {
 				switch (usage) {
-					case NkXrActionUsage::NK_XR_USAGE_SELECT: return "/user/hand/right/input/trigger/value";
-					case NkXrActionUsage::NK_XR_USAGE_GRAB: return "/user/hand/right/input/squeeze/value";
-					case NkXrActionUsage::NK_XR_USAGE_MENU: return "/user/hand/left/input/menu/click";
-					case NkXrActionUsage::NK_XR_USAGE_MOVE: return "/user/hand/left/input/thumbstick";
-					case NkXrActionUsage::NK_XR_USAGE_AIM_POSE: return "/user/hand/right/input/aim/pose";
-					case NkXrActionUsage::NK_XR_USAGE_GRIP_POSE: return "/user/hand/right/input/grip/pose";
-					case NkXrActionUsage::NK_XR_USAGE_HAPTIC: return "/user/hand/right/output/haptic";
-					case NkXrActionUsage::NK_XR_USAGE_SELECT_LEFT: return "/user/hand/left/input/trigger/value";
-					case NkXrActionUsage::NK_XR_USAGE_GRAB_LEFT: return "/user/hand/left/input/squeeze/value";
-					case NkXrActionUsage::NK_XR_USAGE_AIM_POSE_LEFT: return "/user/hand/left/input/aim/pose";
-					case NkXrActionUsage::NK_XR_USAGE_GRIP_POSE_LEFT: return "/user/hand/left/input/grip/pose";
-					case NkXrActionUsage::NK_XR_USAGE_HAPTIC_LEFT: return "/user/hand/left/output/haptic";
-					case NkXrActionUsage::NK_XR_USAGE_MOVE_RIGHT: return "/user/hand/right/input/thumbstick";
+					case NkXrActionUsage::NK_XrActionUsage_Select: return "/user/hand/right/input/trigger/value";
+					case NkXrActionUsage::NK_XrActionUsage_Grab: return "/user/hand/right/input/squeeze/value";
+					case NkXrActionUsage::NK_XrActionUsage_Menu: return "/user/hand/left/input/menu/click";
+					case NkXrActionUsage::NK_XrActionUsage_Move: return "/user/hand/left/input/thumbstick";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose: return "/user/hand/right/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose: return "/user/hand/right/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic: return "/user/hand/right/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Select_Left: return "/user/hand/left/input/trigger/value";
+					case NkXrActionUsage::NK_XrActionUsage_Grab_Left: return "/user/hand/left/input/squeeze/value";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left: return "/user/hand/left/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left: return "/user/hand/left/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic_Left: return "/user/hand/left/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Move_Right: return "/user/hand/right/input/thumbstick";
 				}
 
 				return nullptr;
@@ -1706,15 +1706,15 @@ namespace nkentseu {
 
 			auto SimpleBinding = [](NkXrActionUsage usage) -> const char * {
 				switch (usage) {
-					case NkXrActionUsage::NK_XR_USAGE_SELECT: return "/user/hand/right/input/select/click";
-					case NkXrActionUsage::NK_XR_USAGE_MENU: return "/user/hand/left/input/menu/click";
-					case NkXrActionUsage::NK_XR_USAGE_AIM_POSE: return "/user/hand/right/input/aim/pose";
-					case NkXrActionUsage::NK_XR_USAGE_GRIP_POSE: return "/user/hand/right/input/grip/pose";
-					case NkXrActionUsage::NK_XR_USAGE_HAPTIC: return "/user/hand/right/output/haptic";
-					case NkXrActionUsage::NK_XR_USAGE_SELECT_LEFT: return "/user/hand/left/input/select/click";
-					case NkXrActionUsage::NK_XR_USAGE_AIM_POSE_LEFT: return "/user/hand/left/input/aim/pose";
-					case NkXrActionUsage::NK_XR_USAGE_GRIP_POSE_LEFT: return "/user/hand/left/input/grip/pose";
-					case NkXrActionUsage::NK_XR_USAGE_HAPTIC_LEFT: return "/user/hand/left/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Select: return "/user/hand/right/input/select/click";
+					case NkXrActionUsage::NK_XrActionUsage_Menu: return "/user/hand/left/input/menu/click";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose: return "/user/hand/right/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose: return "/user/hand/right/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic: return "/user/hand/right/output/haptic";
+					case NkXrActionUsage::NK_XrActionUsage_Select_Left: return "/user/hand/left/input/select/click";
+					case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left: return "/user/hand/left/input/aim/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left: return "/user/hand/left/input/grip/pose";
+					case NkXrActionUsage::NK_XrActionUsage_Haptic_Left: return "/user/hand/left/output/haptic";
 					default: return nullptr; // pas de stick/squeeze sur le profil simple
 				}
 			};
@@ -1793,7 +1793,7 @@ namespace nkentseu {
 			}
 
 			const uint32 index = handle - 1u;
-			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XR_ACTION_BOOL) {
+			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XrActionType_Bool) {
 				return false;
 			}
 
@@ -1820,7 +1820,7 @@ namespace nkentseu {
 			}
 
 			const uint32 index = handle - 1u;
-			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XR_ACTION_FLOAT) {
+			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XrActionType_Float) {
 				return false;
 			}
 
@@ -1846,7 +1846,7 @@ namespace nkentseu {
 			}
 
 			const uint32 index = handle - 1u;
-			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XR_ACTION_VEC2) {
+			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XrActionType_Vec2) {
 				return false;
 			}
 
@@ -1872,7 +1872,7 @@ namespace nkentseu {
 			}
 
 			const uint32 index = handle - 1u;
-			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XR_ACTION_POSE ||
+			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XrActionType_Pose ||
 				mOxr->actionSpaces[index] == XR_NULL_HANDLE) {
 				return false;
 			}
@@ -1906,7 +1906,7 @@ namespace nkentseu {
 			}
 
 			const uint32 index = handle - 1u;
-			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XR_ACTION_HAPTIC) {
+			if (mOxr->actionDescs[index].type != NkXrActionType::NK_XrActionType_Haptic) {
 				return false;
 			}
 

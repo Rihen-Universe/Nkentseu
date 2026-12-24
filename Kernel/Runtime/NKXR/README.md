@@ -7,7 +7,7 @@ AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 **Rôle.** Le runtime de réalité virtuelle et augmentée de Nkentseu, écrit sans bibliothèque standard. Côté VR,
 l'application ouvre une session (`NkXrSession`) et vit sa boucle de frame : `WaitFrame`, `BeginFrame`, `LocateViews`
 (les deux yeux, prédits pour l'instant d'affichage), rendu, `EndFrame`. Elle déclare ses entrées comme des intentions
-(`NkXrActionSet`), que le backend lie au matériel. Deux backends tiennent ce contrat (`NKIXrBackend`) : le casque
+(`NkXrActionSet`), que le backend lie au matériel. Deux backends tiennent ce contrat (`NkIXrBackend`) : le casque
 SIMULÉ sur ordinateur (souris, clavier, aucun matériel ; tous les tests tournent dessus) et OpenXR pour les vrais
 casques (Quest, Pico, runtimes PC), chargé à l'exécution. Côté AR, par marqueurs imprimés : détection et pose
 (`NkArMarker.h`), suivi et lissage (`NkArSession`), un monde persistant fondé par le premier marqueur vu
@@ -49,7 +49,7 @@ int main() {
     const bool waited = session->WaitFrame(frame);
     const bool opened = session->BeginFrame();
     NkXrView views[NK_XR_EYE_COUNT];
-    const NkXrSpace stage(NkXrSpaceType::NK_XR_SPACE_STAGE);
+    const NkXrSpace stage(NkXrSpaceType::NK_XrSpaceType_Stage);
     const bool located = session->LocateViews(stage, frame.predictedDisplayTime, views);
     NkXrFrameEndInfo end;
     end.displayTime = frame.predictedDisplayTime;
@@ -74,7 +74,7 @@ int main() {
 | `NkXrSwapchain.h` | La file d'images d'un œil (Acquire, Release). |
 | `NkXrLayer.h` | Les couches soumises à `EndFrame`. |
 | `NkXrInput.h` | Les actions, leurs états, les mains suivies. |
-| `NKIXrBackend.h` | Le contrat des backends, la description de session, la liaison Vulkan, la fabrique. |
+| `NkIXrBackend.h` | Le contrat des backends, la description de session, la liaison Vulkan, la fabrique. |
 | `NkXrSession.h` | La session. |
 | `Backend/NkXrSimulatorBackend.h`, `Backend/NkXrOpenXRBackend.h` | Les deux backends. |
 | `AR/NkArMarker.h`, `AR/NkArSession.h`, `AR/NkArWorld.h` | Les marqueurs, leur suivi, le monde. |

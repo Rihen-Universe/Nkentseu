@@ -1,5 +1,6 @@
 /**
  * @file NkXrLayer.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les couches de composition qu'une application soumet à EndFrame : projection stéréo et quads.
  * @ingroup NKXR
  */
@@ -20,7 +21,7 @@
 //   - Pointeurs non possédants : les couches décrivent, la session consomme
 //     pendant EndFrame, rien ne survit à l'appel.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -38,6 +39,7 @@ namespace nkentseu {
 
 		// ── Une vue de la couche de projection (un œil) ──────────────────────
 		/**
+		 * @struct NkXrProjectionLayerView
 		 * @brief Une vue de la couche de projection (un œil) : pose et champ utilisés au rendu, swapchain et image rendue.
 		 * @ingroup NKXR
 		 */
@@ -50,22 +52,24 @@ namespace nkentseu {
 
 		// ── Couche de projection : la scène stéréo ───────────────────────────
 		/**
+		 * @struct NkXrLayerProjection
 		 * @brief La couche de projection : la scène stéréo, une vue par œil, dans un espace de référence.
 		 * @ingroup NKXR
 		 */
 		struct NkXrLayerProjection {
 			// Espace dans lequel les poses des vues sont exprimées.
-			NkXrSpaceType space = NkXrSpaceType::NK_XR_SPACE_STAGE;
+			NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Stage;
 			NkXrProjectionLayerView views[NK_XR_EYE_COUNT]{};
 		};
 
 		// ── Couche quad : un rectangle dans le monde ─────────────────────────
 		/**
+		 * @struct NkXrLayerQuad
 		 * @brief Une couche quad : un rectangle posé dans le monde (taille en mètres), pour une interface.
 		 * @ingroup NKXR
 		 */
 		struct NkXrLayerQuad {
-			NkXrSpaceType space = NkXrSpaceType::NK_XR_SPACE_LOCAL;
+			NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Local;
 			NkXrPose pose{};             ///< Centre du quad dans l'espace.
 			NkVec2f sizeMeters{ 1.f, 1.f };
 			NkXrSwapchain *swapchain = nullptr;
@@ -74,6 +78,7 @@ namespace nkentseu {
 
 		// ── Ce qu'EndFrame reçoit ────────────────────────────────────────────
 		/**
+		 * @struct NkXrFrameEndInfo
 		 * @brief Ce que reçoit EndFrame : l'instant d'affichage de la frame, la couche de projection et les quads.
 		 *   Pointeurs non possédants, lus pendant l'appel seulement.
 		 * @ingroup NKXR

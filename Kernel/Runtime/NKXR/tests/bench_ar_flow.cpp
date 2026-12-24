@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // bench_ar_flow.cpp — Ce que vaut `NkArImageFlow`, mesuré séparément.
 //

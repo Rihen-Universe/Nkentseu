@@ -1,10 +1,11 @@
 /**
- * @file NKIXrBackend.h
+ * @file NkIXrBackend.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contrat d'un backend XR, la description de session, la liaison Vulkan et la fabrique des backends.
  * @ingroup NKXR
  */
 //
-// NKIXrBackend.h
+// NkIXrBackend.h
 // =============================================================================
 // Description :
 //   Le contrat qu'un backend XR doit remplir. Deux implémentations prévues :
@@ -19,7 +20,7 @@
 //     la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr —
 //     même geste que NkDeviceFactory de NKRHI.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -41,17 +42,19 @@ namespace nkentseu {
 
 		// ── Choix du backend ─────────────────────────────────────────────────
 		/**
+		 * @enum NkXrBackendType
 		 * @brief Le backend XR choisi : le simulateur de bureau (aucun matériel) ou OpenXR (casque réel).
 		 * @ingroup NKXR
 		 */
 		enum class NkXrBackendType : uint8 {
-			NK_XR_BACKEND_SIMULATOR = 0,
-			NK_XR_BACKEND_OPENXR = 1,    ///< Étage 2 — pas encore implémenté.
+			NK_XrBackendType_Simulator = 0,
+			NK_XrBackendType_OpenXR = 1,    ///< Étage 2 — pas encore implémenté.
 		};
 
 		// ── Description de session ───────────────────────────────────────────
 		// ── Réglages du casque SIMULÉ ────────────────────────────────────────
 		/**
+		 * @struct NkXrSimulatorConfig
 		 * @brief Les réglages du casque SIMULÉ : pose figée (captures reproductibles), champ imposé, taille, vitesse, latence, cadence.
 		 *   Angles en degrés, positions en mètres, vitesse en m/s, latence en secondes, cadence en Hz.
 		 * @ingroup NKXR
@@ -74,12 +77,13 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkXrSessionDesc
 		 * @brief La description d'une session XR : backend, fenêtre hôte (nullptr = sans tête), écart des pupilles, réglages de restitution.
 		 *   Tout se règle par le code ; NkXrApplyEnvOverrides n'est qu'une couche de développement par-dessus.
 		 * @ingroup NKXR
 		 */
 		struct NkXrSessionDesc {
-			NkXrBackendType backend = NkXrBackendType::NK_XR_BACKEND_SIMULATOR;
+			NkXrBackendType backend = NkXrBackendType::NK_XrBackendType_Simulator;
 
 			// Fenêtre hôte du simulateur (stéréo côte à côte + souris/clavier).
 			// nullptr accepté : mode « sans tête » pour les tests numériques —
@@ -113,6 +117,7 @@ namespace nkentseu {
 		// production ne l'appelle pas et garde le contrôle total par le code ;
 		// un développeur l'appelle pour régler sans recompiler.
 		/**
+		 * @fn NkXrApplyEnvOverrides
 		 * @brief Applique par-dessus une description les variables d'environnement de développement NK_XR_* (explicite et optionnel).
 		 *   Une application de production ne l'appelle pas ; une variable absente ou vide laisse le champ tel quel.
 		 * @param desc La description à compléter, modifiée en place.
@@ -127,6 +132,7 @@ namespace nkentseu {
 		// headers restent agnostiques, seuls les .cpp parlent Vulkan.
 
 		/**
+		 * @struct NkXrVulkanRequirements
 		 * @brief Les extensions Vulkan qu'exige le runtime : listes d'instance et de device, noms séparés par des espaces.
 		 * @ingroup NKXR
 		 */
@@ -138,6 +144,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkXrVulkanBinding
 		 * @brief Les handles Vulkan que l'application remet au backend après la création de son device (void* : en-têtes sans Vulkan).
 		 * @ingroup NKXR
 		 */
@@ -154,6 +161,7 @@ namespace nkentseu {
 		// lieu de le supposer (leçon des déchirures, 2026-08-12). Une valeur
 		// négative = ce compteur n'est pas servi par ce runtime.
 		/**
+		 * @struct NkXrPerfMetrics
 		 * @brief Les mesures de performance du compositeur, prises par le runtime lui-même ; -1 = compteur non servi.
 		 *   Temps en millisecondes ; staleFrames = frames réaffichées par le compositeur.
 		 * @ingroup NKXR
@@ -173,6 +181,7 @@ namespace nkentseu {
 		// horizontal), y = tan(angle vertical)) : c'est la forme que rend
 		// OpenXR, et elle se projette telle quelle sur le plan near.
 		/**
+		 * @struct NkXrVisibilityMask
 		 * @brief Le masque de visibilité d'un œil : un maillage 2D en tangentes d'angle des zones jamais vues à travers la lentille.
 		 * @ingroup NKXR
 		 */
@@ -184,16 +193,18 @@ namespace nkentseu {
 
 		// ── Le contrat backend ───────────────────────────────────────────────
 		/**
+		 * @class NkIXrBackend
 		 * @brief Le contrat d'un backend XR (simulateur ou OpenXR) : rien du backend ne doit transparaître dans l'API publique.
 		 *   Préfixe NKI des interfaces ; création et destruction par NkXrBackendFactory.
 		 * @ingroup NKXR
 		 */
-		class NKIXrBackend {
+		class NkIXrBackend {
 			public:
 				/** @brief Destructeur virtuel : un backend se détruit par NkXrBackendFactory::Destroy. */
-				virtual ~NKIXrBackend() = default;
+				virtual ~NkIXrBackend() = default;
 
 				/**
+				 * @fn Initialize
 				 * @brief Démarre le backend : instance, système et état initial selon la description.
 				 * @param desc La description de la session.
 				 * @return false si le backend ne peut pas servir (pas de runtime, pas de casque) ; la fabrique le détruit alors.
@@ -201,6 +212,7 @@ namespace nkentseu {
 				virtual bool Initialize(const NkXrSessionDesc &desc) = 0;
 
 				/**
+				 * @fn Shutdown
 				 * @brief Arrête le backend et libère ses ressources ; appelé par NkXrBackendFactory::Destroy.
 				 */
 				virtual void Shutdown() = 0;
@@ -210,6 +222,7 @@ namespace nkentseu {
 				// bien qu'une app écrite pour le casque tourne telle quelle
 				// sur lui. false = le backend EXIGE la liaison et ne l'a pas.
 				/**
+				 * @fn GetVulkanRequirements
 				 * @brief Les extensions Vulkan qu'exige le runtime, à demander AVANT la création du device NKRHI.
 				 *   Par défaut : listes vides et true (le simulateur n'exige rien).
 				 * @param outRequirements Reçoit les deux listes d'extensions.
@@ -221,6 +234,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetVulkanPhysicalDevice
 				 * @brief Le VkPhysicalDevice qu'impose le runtime, à utiliser PENDANT la création du device NKRHI.
 				 *   Par défaut : nullptr (aucune contrainte).
 				 * @param vkInstance La VkInstance de l'application, en void*.
@@ -232,6 +246,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn BindVulkan
 				 * @brief Remet au backend les handles Vulkan créés par l'application, APRÈS la création du device. Par défaut : accepté sans effet.
 				 * @param binding L'instance, le device physique, le device et la file graphique.
 				 * @return false si la liaison est refusée par le runtime.
@@ -248,6 +263,7 @@ namespace nkentseu {
 				// projection au prochain EndFrame. Le simulateur accepte tout
 				// sans rien faire : son « casque » est la fenêtre, déjà servie.
 				/**
+				 * @fn CreateHmdSwapchains
 				 * @brief Crée les swapchains du CASQUE, possédées par le backend. Par défaut (simulateur) : accepté sans effet.
 				 * @param width La largeur d'image par œil, en pixels.
 				 * @param height La hauteur d'image par œil, en pixels.
@@ -264,6 +280,7 @@ namespace nkentseu {
 				// pas seulement en rotation) : une frame manquée se voit
 				// alors à peine — c'est le remède aux « sauts ».
 				/**
+				 * @fn SubmitEyes
 				 * @brief Remet au compositeur les images d'œil rendues par l'application ; il les copie et les compose au prochain EndFrame.
 				 *   Par défaut (simulateur) : accepté sans effet. Une profondeur fournie permet la reprojection positionnelle.
 				 * @param views Les vues (pose et champ) utilisées au rendu, une par œil.
@@ -294,18 +311,21 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSystemInfo
 				 * @brief La description du système XR servi par ce backend.
 				 * @return Le nom, la taille recommandée par œil et l'écart des pupilles.
 				 */
 				virtual NkXrSystemInfo GetSystemInfo() const = 0;
 
 				/**
+				 * @fn GetState
 				 * @brief L'état courant de la session, selon la machine d'états d'OpenXR.
 				 * @return L'état de IDLE à EXITING.
 				 */
 				virtual NkXrSessionState GetState() const = 0;
 
 				/**
+				 * @fn PollEvent
 				 * @brief Retire l'événement de session le plus ancien de la file.
 				 * @param outEvent Reçoit l'événement (inchangé si la file est vide).
 				 * @return true si un événement a été retiré, false si la file est vide.
@@ -313,23 +333,27 @@ namespace nkentseu {
 				virtual bool PollEvent(NkXrEvent &outEvent) = 0;
 
 				/**
+				 * @fn BeginSession
 				 * @brief Démarre la session ; l'état doit être READY. Les changements d'état suivants arrivent par PollEvent.
 				 * @return false si la session n'est pas READY ou si le runtime refuse.
 				 */
 				virtual bool BeginSession() = 0;
 
 				/**
+				 * @fn EndSession
 				 * @brief Termine la session ; l'état doit être STOPPING.
 				 * @return false si la session n'est pas STOPPING ou si le runtime refuse.
 				 */
 				virtual bool EndSession() = 0;
 
 				/**
+				 * @fn RequestExit
 				 * @brief Demande la fin définitive de la session ; l'état passe ensuite à STOPPING puis EXITING, par événements.
 				 */
 				virtual void RequestExit() = 0;
 
 				/**
+				 * @fn WaitFrame
 				 * @brief Attend la prochaine frame et rend son instant d'affichage prédit.
 				 * @param outState Reçoit l'instant prédit, la période d'affichage et s'il faut rendre.
 				 * @return false si la session n'est pas dans un état où la boucle de frame tourne.
@@ -337,12 +361,14 @@ namespace nkentseu {
 				virtual bool WaitFrame(NkXrFrameState &outState) = 0;
 
 				/**
+				 * @fn BeginFrame
 				 * @brief Ouvre la frame courante, après WaitFrame.
 				 * @return false si le runtime refuse l'ouverture.
 				 */
 				virtual bool BeginFrame() = 0;
 
 				/**
+				 * @fn EndFrame
 				 * @brief Soumet les couches de la frame ouverte au compositeur et la ferme.
 				 * @param info L'instant d'affichage de la frame et ses couches (lues pendant l'appel seulement).
 				 * @return false si aucune frame n'est ouverte ou si le runtime refuse la soumission.
@@ -352,6 +378,7 @@ namespace nkentseu {
 				// Poses des deux yeux dans l'espace demandé, PRÉDITES pour
 				// displayTime (celui du WaitFrame de la frame en cours).
 				/**
+				 * @fn LocateViews
 				 * @brief Les poses et champs des deux yeux, PRÉDITS pour displayTime, exprimés dans l'espace demandé.
 				 * @param space L'espace de référence des poses rendues.
 				 * @param displayTime L'instant d'affichage prédit par le WaitFrame de la frame en cours.
@@ -362,6 +389,7 @@ namespace nkentseu {
 
 				// Pose de l'origine de « space » exprimée dans « base ».
 				/**
+				 * @fn LocateSpace
 				 * @brief La pose de l'origine de space exprimée dans base, à l'instant time.
 				 * @param space L'espace à localiser.
 				 * @param base L'espace dans lequel la pose est exprimée.
@@ -372,6 +400,7 @@ namespace nkentseu {
 				virtual bool LocateSpace(NkXrSpaceType space, NkXrSpaceType base, NkXrTime time, NkXrPose &outPose) = 0;
 
 				/**
+				 * @fn AttachActions
 				 * @brief Attache les actions déclarées par l'application ; leurs handles sont leurs indices + 1 dans ce tableau.
 				 * @param actions Les déclarations d'actions (copiées).
 				 * @param count Le nombre de déclarations.
@@ -379,17 +408,19 @@ namespace nkentseu {
 				virtual void AttachActions(const NkXrActionDesc *actions, uint32 count) = 0;
 
 				/**
+				 * @fn SyncActions
 				 * @brief Relit le matériel et met à jour l'état de toutes les actions attachées.
 				 * @param now L'instant de la synchronisation.
 				 * @return false si la synchronisation échoue.
 				 */
 				virtual bool SyncActions(NkXrTime now) = 0;
 
-				// Vibration (action NK_XR_ACTION_HAPTIC). amplitude [0,1],
+				// Vibration (action NK_XrActionType_Haptic). amplitude [0,1],
 				// durée en secondes, fréquence 0 = au choix du runtime.
 				// Défaut neutre : le simulateur n'a rien à faire vibrer.
 				/**
-				 * @brief Fait vibrer la manette liée à une action NK_XR_ACTION_HAPTIC. Par défaut (simulateur) : accepté sans effet.
+				 * @fn ApplyHaptic
+				 * @brief Fait vibrer la manette liée à une action NK_XrActionType_Haptic. Par défaut (simulateur) : accepté sans effet.
 				 * @param handle L'action de vibration.
 				 * @param amplitude L'amplitude, de 0 à 1.
 				 * @param durationSeconds La durée, en secondes.
@@ -406,6 +437,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetActionStateBool
 				 * @brief L'état d'une action booléenne, après le dernier SyncActions.
 				 * @param handle L'action.
 				 * @param outState Reçoit l'état (inchangé en cas d'échec).
@@ -414,6 +446,7 @@ namespace nkentseu {
 				virtual bool GetActionStateBool(NkXrActionHandle handle, NkXrActionStateBool &outState) = 0;
 
 				/**
+				 * @fn GetActionStateFloat
 				 * @brief L'état d'une action flottante, après le dernier SyncActions.
 				 * @param handle L'action.
 				 * @param outState Reçoit l'état (inchangé en cas d'échec).
@@ -422,6 +455,7 @@ namespace nkentseu {
 				virtual bool GetActionStateFloat(NkXrActionHandle handle, NkXrActionStateFloat &outState) = 0;
 
 				/**
+				 * @fn GetActionStateVec2
 				 * @brief L'état d'une action 2D, après le dernier SyncActions.
 				 * @param handle L'action.
 				 * @param outState Reçoit l'état (inchangé en cas d'échec).
@@ -430,8 +464,9 @@ namespace nkentseu {
 				virtual bool GetActionStateVec2(NkXrActionHandle handle, NkXrActionStateVec2 &outState) = 0;
 
 				/**
+				 * @fn LocateActionPose
 				 * @brief La pose d'une action de type pose (visée ou paume), exprimée dans l'espace demandé, à l'instant time.
-				 * @param handle L'action, de type NK_XR_ACTION_POSE.
+				 * @param handle L'action, de type NK_XrActionType_Pose.
 				 * @param space L'espace de référence de la pose rendue.
 				 * @param time L'instant de la localisation.
 				 * @param outPose Reçoit la pose.
@@ -444,6 +479,7 @@ namespace nkentseu {
 				// false, l'app retombe sur les manettes.
 				// Métriques du compositeur — défaut : indisponibles.
 				/**
+				 * @fn GetPerfMetrics
 				 * @brief Les mesures de performance du compositeur. Par défaut : indisponibles.
 				 * @param outMetrics Reçoit les mesures (-1 = compteur non servi).
 				 * @return true si le runtime sert ces mesures, false sinon.
@@ -455,6 +491,7 @@ namespace nkentseu {
 
 				// Cadences d'affichage proposées / courante / demandée.
 				/**
+				 * @fn GetDisplayRefreshRates
 				 * @brief Les cadences d'affichage que propose le runtime. Par défaut : aucune.
 				 * @param outRates Reçoit les cadences, en Hz ; peut être nullptr pour ne demander que le nombre.
 				 * @param capacity La place disponible dans outRates.
@@ -467,6 +504,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetDisplayRefreshRate
 				 * @brief La cadence d'affichage courante. Par défaut : 0.
 				 * @return La cadence en Hz, ou 0 si elle est inconnue.
 				 */
@@ -475,6 +513,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RequestDisplayRefreshRate
 				 * @brief Demande une cadence d'affichage au runtime. Par défaut : refusé.
 				 * @param hz La cadence voulue, en Hz, parmi celles que rend GetDisplayRefreshRates.
 				 * @return true si le runtime a accepté la demande.
@@ -486,6 +525,7 @@ namespace nkentseu {
 
 				// Masque de visibilité d'un œil (zones jamais vues).
 				/**
+				 * @fn GetVisibilityMask
 				 * @brief Le masque de visibilité d'un œil (zones jamais vues à travers la lentille). Par défaut : aucun.
 				 * @param eye L'œil.
 				 * @param outMask Reçoit le maillage ; outMask.valid dit s'il est servi.
@@ -498,6 +538,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LocateHand
 				 * @brief Les articulations d'une vraie main suivie (XR_EXT_hand_tracking). Par défaut : pas de mains, l'application retombe sur les manettes.
 				 * @param side La main voulue.
 				 * @param space L'espace de référence des articulations rendues.
@@ -516,26 +557,29 @@ namespace nkentseu {
 
 		// ── Fabrique (pattern NkDeviceFactory de NKRHI) ──────────────────────
 		/**
+		 * @class NkXrBackendFactory
 		 * @brief La fabrique des backends XR, au modèle de NkDeviceFactory de NKRHI.
 		 * @ingroup NKXR
 		 */
 		class NkXrBackendFactory {
 			public:
 				/**
+				 * @fn Create
 				 * @brief Crée le backend demandé par la description et l'initialise.
 				 * @param desc La description ; desc.backend choisit le simulateur ou OpenXR.
 				 * @return Le backend prêt, possédé par l'appelant (à rendre par Destroy), ou nullptr si Initialize a échoué.
 				 */
-				static NKIXrBackend *Create(const NkXrSessionDesc &desc);
+				static NkIXrBackend *Create(const NkXrSessionDesc &desc);
 
 				// Référence de pointeur : Shutdown + libération + nullptr, pour
 				// qu'un backend détruit ne puisse pas survivre par une copie
 				// oubliée du pointeur.
 				/**
+				 * @fn Destroy
 				 * @brief Arrête et libère un backend (Shutdown, libération), puis remet le pointeur à nullptr. Sans effet sur nullptr.
 				 * @param backend Le pointeur du backend, remis à nullptr.
 				 */
-				static void Destroy(NKIXrBackend *&backend);
+				static void Destroy(NkIXrBackend *&backend);
 		};
 
 	} // namespace xr

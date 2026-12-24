@@ -413,7 +413,7 @@ renderer ni à la fenêtre.
 # 1. brancher le Quest 2 (Link ou Air Link), le laisser actif dans Meta Horizon
 # 2. depuis la racine du dépôt :
 clang++ -std=c++17 -O2 -IExternals/Libs/NKOpenXR/include \
-    Kernel/Runtime/NKXR/tests/sonde_openxr_blend.cpp -o /tmp/sonde_xr.exe
+    Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp -o /tmp/sonde_xr.exe
 /tmp/sonde_xr.exe ; echo "code=$?"
 ```
 
@@ -463,7 +463,7 @@ réalité. On attend le matériel.
 
 ### 🔎 Sonde autonome — et sa première version m'a fait annoncer une panne inexistante
 
-`tests/sonde_openxr_blend.cpp` : un instrument qui interroge le runtime **sans
+`tests/probe_openxr_blend.cpp` : un instrument qui interroge le runtime **sans
 ouvrir de fenêtre ni de renderer**, rejoue la règle de sélection sur la liste
 annoncée, et vérifie **que le mode choisi est bien dans cette liste** — la
 propriété exacte que le correctif doit garantir.
@@ -634,7 +634,7 @@ incapable de tomber** — exactement le « repos acheté, pas d'information » q
 vient de retirer ailleurs. Un attendu manquait, pas une image.
 
 Ce qui a été fait :
-- **renommé `outil_ar_image.cpp`** — le nom `test_*` dans `tests/` était la cause
+- **renommé `tool_ar_image.cpp`** — le nom `test_*` dans `tests/` était la cause
   de l'ambiguïté, pas sa conséquence ;
 - **son message d'emploi dit ce qu'il EST** (« INSTRUMENT de diagnostic, pas un
   test ») avant de dire comment on l'appelle ;

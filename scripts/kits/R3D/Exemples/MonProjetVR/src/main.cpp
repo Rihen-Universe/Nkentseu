@@ -189,8 +189,8 @@ int nkmain(const NkEntryState &state) {
 		}
 		nkxr::NkXrEvent xe;
 		while (session->PollEvent(xe)) {
-			if (xe.type == nkxr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED &&
-				xe.state == nkxr::NkXrSessionState::NK_XR_STATE_READY)
+			if (xe.type == nkxr::NkXrEventType::NK_XrEventType_State_Changed &&
+				xe.state == nkxr::NkXrSessionState::NK_XrSessionState_Ready)
 				session->Begin();
 		}
 		if (!tourne) break;
@@ -200,7 +200,7 @@ int nkmain(const NkEntryState &state) {
 		const bool xrImage = session->WaitFrame(fs);
 		if (xrImage) {
 			session->BeginFrame();
-			const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
+			const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XrSpaceType_Stage);
 			vuesOk = session->LocateViews(scene, fs.predictedDisplayTime, vues);
 			if (vuesOk) ++vuesLocalisees;
 		}

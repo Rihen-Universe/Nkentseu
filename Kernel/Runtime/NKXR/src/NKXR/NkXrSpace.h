@@ -1,5 +1,6 @@
 /**
  * @file NkXrSpace.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les espaces de référence XR (VIEW, LOCAL, STAGE) : le contrat sur l'origine des poses.
  * @ingroup NKXR
  */
@@ -24,7 +25,7 @@
 //     dans les signatures publiques hautes) pour que l'étage 2 puisse y
 //     accrocher le handle runtime sans changer les appelants.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -40,6 +41,7 @@ namespace nkentseu {
 	namespace xr {
 
 		/**
+		 * @class NkXrSpace
 		 * @brief Un espace de référence XR : le contrat sur l'origine dans lequel les poses sont exprimées (VIEW, LOCAL ou STAGE).
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrSpace.md
 		 * @ingroup NKXR
@@ -52,6 +54,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetType
 				 * @brief Le type de cet espace.
 				 * @return VIEW, LOCAL ou STAGE.
 				 */

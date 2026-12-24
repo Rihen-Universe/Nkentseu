@@ -5,7 +5,7 @@
 //   Sélection de points saillants, appariement par vignette, puis ajustement
 //   d'une rotation de caméra sur les déplacements observés.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

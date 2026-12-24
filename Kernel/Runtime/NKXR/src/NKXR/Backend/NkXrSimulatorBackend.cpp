@@ -10,7 +10,7 @@
 //     le tracking est échantillonné, et ça garantit un échantillon par frame
 //     exactement (ni plus — dérive —, ni moins — poses figées).
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -90,14 +90,14 @@ namespace nkentseu {
 			// Le « système » simulé est prêt dès la création : READY tout de
 			// suite, mais via la MÊME mécanique d'événement que le futur
 			// backend OpenXR — l'app ne doit pas pouvoir faire la différence.
-			mState = NkXrSessionState::NK_XR_STATE_IDLE;
-			QueueStateChange(NkXrSessionState::NK_XR_STATE_READY, now);
+			mState = NkXrSessionState::NK_XrSessionState_Idle;
+			QueueStateChange(NkXrSessionState::NK_XrSessionState_Ready, now);
 			return true;
 		}
 
 		void NkXrSimulatorBackend::Shutdown() {
 			mRawMouseGuard.Release();
-			mState = NkXrSessionState::NK_XR_STATE_IDLE;
+			mState = NkXrSessionState::NK_XrSessionState_Idle;
 			mEventCount = 0u;
 			mSampleCount = 0u;
 		}
@@ -141,7 +141,7 @@ namespace nkentseu {
 			}
 
 			const uint32 tail = (mEventHead + mEventCount) % kMaxEvents;
-			mEvents[tail].type = NkXrEventType::NK_XR_EVENT_STATE_CHANGED;
+			mEvents[tail].type = NkXrEventType::NK_XrEventType_State_Changed;
 			mEvents[tail].state = newState;
 			mEvents[tail].time = now;
 			++mEventCount;
@@ -161,7 +161,7 @@ namespace nkentseu {
 		// ── Cycle de vie ─────────────────────────────────────────────────────
 
 		bool NkXrSimulatorBackend::BeginSession() {
-			if (mState != NkXrSessionState::NK_XR_STATE_READY) {
+			if (mState != NkXrSessionState::NK_XrSessionState_Ready) {
 				return false;
 			}
 
@@ -177,40 +177,40 @@ namespace nkentseu {
 			// La progression SYNCHRONIZED → VISIBLE → FOCUSED est immédiate
 			// ici, mais l'app la voit passer événement par événement — la
 			// même séquence qu'un vrai runtime, dans le même ordre.
-			QueueStateChange(NkXrSessionState::NK_XR_STATE_SYNCHRONIZED, now);
-			QueueStateChange(NkXrSessionState::NK_XR_STATE_VISIBLE, now);
-			QueueStateChange(NkXrSessionState::NK_XR_STATE_FOCUSED, now);
+			QueueStateChange(NkXrSessionState::NK_XrSessionState_Synchronized, now);
+			QueueStateChange(NkXrSessionState::NK_XrSessionState_Visible, now);
+			QueueStateChange(NkXrSessionState::NK_XrSessionState_Focused, now);
 			mFrameIndex = 0u;
 			mLastWaitTime = 0;
 			return true;
 		}
 
 		bool NkXrSimulatorBackend::EndSession() {
-			if (mState != NkXrSessionState::NK_XR_STATE_STOPPING) {
+			if (mState != NkXrSessionState::NK_XrSessionState_Stopping) {
 				return false;
 			}
 
-			QueueStateChange(NkXrSessionState::NK_XR_STATE_EXITING, NkXrNowNs());
+			QueueStateChange(NkXrSessionState::NK_XrSessionState_Exiting, NkXrNowNs());
 			return true;
 		}
 
 		void NkXrSimulatorBackend::RequestExit() {
 			const NkXrTime now = NkXrNowNs();
 			switch (mState) {
-				case NkXrSessionState::NK_XR_STATE_SYNCHRONIZED:
-				case NkXrSessionState::NK_XR_STATE_VISIBLE:
-				case NkXrSessionState::NK_XR_STATE_FOCUSED: {
+				case NkXrSessionState::NK_XrSessionState_Synchronized:
+				case NkXrSessionState::NK_XrSessionState_Visible:
+				case NkXrSessionState::NK_XrSessionState_Focused: {
 					// La boucle de frame tourne : l'app doit d'abord End().
-					QueueStateChange(NkXrSessionState::NK_XR_STATE_STOPPING, now);
+					QueueStateChange(NkXrSessionState::NK_XrSessionState_Stopping, now);
 					break;
 				}
-				case NkXrSessionState::NK_XR_STATE_IDLE:
-				case NkXrSessionState::NK_XR_STATE_READY: {
-					QueueStateChange(NkXrSessionState::NK_XR_STATE_EXITING, now);
+				case NkXrSessionState::NK_XrSessionState_Idle:
+				case NkXrSessionState::NK_XrSessionState_Ready: {
+					QueueStateChange(NkXrSessionState::NK_XrSessionState_Exiting, now);
 					break;
 				}
-				case NkXrSessionState::NK_XR_STATE_STOPPING:
-				case NkXrSessionState::NK_XR_STATE_EXITING: {
+				case NkXrSessionState::NK_XrSessionState_Stopping:
+				case NkXrSessionState::NK_XrSessionState_Exiting: {
 					break;
 				}
 			}
@@ -219,10 +219,10 @@ namespace nkentseu {
 		// ── Boucle de frame ──────────────────────────────────────────────────
 
 		bool NkXrSimulatorBackend::WaitFrame(NkXrFrameState &outState) {
-			if (mState != NkXrSessionState::NK_XR_STATE_SYNCHRONIZED &&
-				mState != NkXrSessionState::NK_XR_STATE_VISIBLE &&
-				mState != NkXrSessionState::NK_XR_STATE_FOCUSED &&
-				mState != NkXrSessionState::NK_XR_STATE_STOPPING) {
+			if (mState != NkXrSessionState::NK_XrSessionState_Synchronized &&
+				mState != NkXrSessionState::NK_XrSessionState_Visible &&
+				mState != NkXrSessionState::NK_XrSessionState_Focused &&
+				mState != NkXrSessionState::NK_XrSessionState_Stopping) {
 				return false;
 			}
 
@@ -244,7 +244,7 @@ namespace nkentseu {
 
 			// Souris/clavier — seulement en FOCUSED (le contrat des entrées)
 			// et jamais en pose scriptée.
-			if (!mFixedPose && mDesc.window != nullptr && mState == NkXrSessionState::NK_XR_STATE_FOCUSED) {
+			if (!mFixedPose && mDesc.window != nullptr && mState == NkXrSessionState::NK_XrSessionState_Focused) {
 				mYawRad -= float32(rawDX) * kMouseSensitivityRad;
 				mPitchRad -= float32(rawDY) * kMouseSensitivityRad;
 				mPitchRad = math::NkClamp(mPitchRad, -kPitchLimitRad, kPitchLimitRad);
@@ -303,8 +303,8 @@ namespace nkentseu {
 			outState.predictedDisplayPeriod = mDisplayPeriod;
 			const bool minimized = (mDesc.window != nullptr) && mDesc.window->IsMinimized();
 			outState.shouldRender = !minimized &&
-									(mState == NkXrSessionState::NK_XR_STATE_VISIBLE ||
-									 mState == NkXrSessionState::NK_XR_STATE_FOCUSED);
+									(mState == NkXrSessionState::NK_XrSessionState_Visible ||
+									 mState == NkXrSessionState::NK_XrSessionState_Focused);
 			return true;
 		}
 
@@ -409,15 +409,15 @@ namespace nkentseu {
 
 		bool NkXrSimulatorBackend::SpaceInStage(NkXrSpaceType space, NkXrTime time, NkXrPose &outPose) const {
 			switch (space) {
-				case NkXrSpaceType::NK_XR_SPACE_STAGE: {
+				case NkXrSpaceType::NK_XrSpaceType_Stage: {
 					outPose = NkXrPose::Identity();
 					return true;
 				}
-				case NkXrSpaceType::NK_XR_SPACE_LOCAL: {
+				case NkXrSpaceType::NK_XrSpaceType_Local: {
 					outPose = mLocalAnchor;
 					return true;
 				}
-				case NkXrSpaceType::NK_XR_SPACE_VIEW: {
+				case NkXrSpaceType::NK_XrSpaceType_View: {
 					if (mSampleCount == 0u) {
 						return false;
 					}
@@ -443,7 +443,7 @@ namespace nkentseu {
 
 		NkXrFov NkXrSimulatorBackend::EyeFov(NkXrEye eye) const {
 			if (mFovFromEnv) {
-				if (eye == NkXrEye::NK_XR_EYE_LEFT) {
+				if (eye == NkXrEye::NK_XrEye_Left) {
 					return mLeftFov;
 				}
 
@@ -483,22 +483,22 @@ namespace nkentseu {
 
 			NkXrPose head;
 			switch (space) {
-				case NkXrSpaceType::NK_XR_SPACE_STAGE: {
+				case NkXrSpaceType::NK_XrSpaceType_Stage: {
 					head = headStage;
 					break;
 				}
-				case NkXrSpaceType::NK_XR_SPACE_LOCAL: {
+				case NkXrSpaceType::NK_XrSpaceType_Local: {
 					head = mLocalAnchor.Inverted() * headStage;
 					break;
 				}
-				case NkXrSpaceType::NK_XR_SPACE_VIEW: {
+				case NkXrSpaceType::NK_XrSpaceType_View: {
 					head = NkXrPose::Identity();
 					break;
 				}
 			}
 
 			for (uint32 eye = 0u; eye < NK_XR_EYE_COUNT; ++eye) {
-				const float32 side = (eye == uint32(NkXrEye::NK_XR_EYE_LEFT)) ? -1.f : 1.f;
+				const float32 side = (eye == uint32(NkXrEye::NK_XrEye_Left)) ? -1.f : 1.f;
 				const NkVec3f offset(side * mIpdMeters * 0.5f, 0.f, 0.f);
 				outViews[eye].position = head.Transform(offset);
 				outViews[eye].orientation = head.orientation;
@@ -532,19 +532,19 @@ namespace nkentseu {
 				bool bound = hasInput;
 				if (hasInput) {
 					switch (action.usage) {
-						case NkXrActionUsage::NK_XR_USAGE_SELECT: {
+						case NkXrActionUsage::NK_XrActionUsage_Select: {
 							boolValue = NkInput.IsLeftDown();
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_GRAB: {
+						case NkXrActionUsage::NK_XrActionUsage_Grab: {
 							boolValue = NkInput.IsRightDown();
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_MENU: {
+						case NkXrActionUsage::NK_XrActionUsage_Menu: {
 							boolValue = NkInput.IsKeyDown(NkKey::NK_TAB);
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_MOVE: {
+						case NkXrActionUsage::NK_XrActionUsage_Move: {
 							// Flèches, PAS ZQSD/WASD : ceux-là appartiennent au
 							// déplacement de la tête simulée — les partager
 							// ferait bouger la tête ET le stick à chaque appui.
@@ -565,27 +565,27 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_AIM_POSE:
-						case NkXrActionUsage::NK_XR_USAGE_GRIP_POSE: {
+						case NkXrActionUsage::NK_XrActionUsage_Aim_Pose:
+						case NkXrActionUsage::NK_XrActionUsage_Grip_Pose: {
 							// Les poses se lisent par LocateActionPose, pas ici.
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_HAPTIC:
-						case NkXrActionUsage::NK_XR_USAGE_HAPTIC_LEFT: {
+						case NkXrActionUsage::NK_XrActionUsage_Haptic:
+						case NkXrActionUsage::NK_XrActionUsage_Haptic_Left: {
 							// Sortie : rien à lire.
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_SELECT_LEFT: {
+						case NkXrActionUsage::NK_XrActionUsage_Select_Left: {
 							// Clic MILIEU : la main gauche a son propre bouton,
 							// sinon les deux mains cliqueraient ensemble.
 							boolValue = NkInput.IsMiddleDown();
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_GRAB_LEFT: {
+						case NkXrActionUsage::NK_XrActionUsage_Grab_Left: {
 							boolValue = NkInput.IsKeyDown(NkKey::NK_LSHIFT);
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_MOVE_RIGHT: {
+						case NkXrActionUsage::NK_XrActionUsage_Move_Right: {
 							if (NkInput.IsKeyDown(NkKey::NK_L)) {
 								vec2Value.x += 1.f;
 							}
@@ -603,8 +603,8 @@ namespace nkentseu {
 							}
 							break;
 						}
-						case NkXrActionUsage::NK_XR_USAGE_AIM_POSE_LEFT:
-						case NkXrActionUsage::NK_XR_USAGE_GRIP_POSE_LEFT: {
+						case NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left:
+						case NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left: {
 							// Poses : lues par LocateActionPose.
 							break;
 						}
@@ -668,7 +668,7 @@ namespace nkentseu {
 			}
 
 			const NkXrActionDesc &action = mActions[handle - 1u];
-			if (action.type != NkXrActionType::NK_XR_ACTION_POSE) {
+			if (action.type != NkXrActionType::NK_XrActionType_Pose) {
 				return false;
 			}
 
@@ -679,11 +679,11 @@ namespace nkentseu {
 			// Main droite simulée, accrochée à la tête : visée un peu devant
 			// et sous le regard, paume plus près du corps. Assez pour exercer
 			// tout le chemin « pose d'action » de bout en bout.
-			const bool isLeft = (action.usage == NkXrActionUsage::NK_XR_USAGE_AIM_POSE_LEFT ||
-								 action.usage == NkXrActionUsage::NK_XR_USAGE_GRIP_POSE_LEFT);
+			const bool isLeft = (action.usage == NkXrActionUsage::NK_XrActionUsage_Aim_Pose_Left ||
+								 action.usage == NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left);
 			const float32 side = isLeft ? -1.f : 1.f;
-			const bool isGrip = (action.usage == NkXrActionUsage::NK_XR_USAGE_GRIP_POSE ||
-								 action.usage == NkXrActionUsage::NK_XR_USAGE_GRIP_POSE_LEFT);
+			const bool isGrip = (action.usage == NkXrActionUsage::NK_XrActionUsage_Grip_Pose ||
+								 action.usage == NkXrActionUsage::NK_XrActionUsage_Grip_Pose_Left);
 			NkXrPose offset;
 			if (isGrip) {
 				offset.position = NkVec3f(side * 0.18f, -0.30f, -0.25f);

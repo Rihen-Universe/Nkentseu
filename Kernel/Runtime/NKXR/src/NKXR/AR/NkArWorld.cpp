@@ -5,7 +5,7 @@
 //   Localisation de la caméra dans le monde depuis un marqueur connu, et
 //   extension de la carte par les marqueurs vus en même temps.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

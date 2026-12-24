@@ -185,14 +185,14 @@ int nkmain(const NkEntryState &state) {
 		++tours;
 		nkxr::NkXrEvent xe;
 		while (session->PollEvent(xe)) {
-			if (xe.type == nkxr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED &&
-				xe.state == nkxr::NkXrSessionState::NK_XR_STATE_READY)
+			if (xe.type == nkxr::NkXrEventType::NK_XrEventType_State_Changed &&
+				xe.state == nkxr::NkXrSessionState::NK_XrSessionState_Ready)
 				session->Begin();
 		}
 		nkxr::NkXrFrameState fs;
 		if (!session->WaitFrame(fs)) continue;
 		session->BeginFrame();
-		const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
+		const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XrSpaceType_Stage);
 		if (session->LocateViews(scene, fs.predictedDisplayTime, vues)) {
 			++vuesLocalisees;
 			for (uint32 oeil = 0; oeil < nkxr::NK_XR_EYE_COUNT; ++oeil) dernieres[oeil] = vues[oeil];

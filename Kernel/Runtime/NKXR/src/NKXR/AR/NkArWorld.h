@@ -1,5 +1,6 @@
 /**
  * @file NkArWorld.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le monde AR : une carte de marqueurs, la pose de la caméra dans ce monde, et des objets posés.
  * @ingroup NKXR
  */
@@ -35,7 +36,7 @@
 // demande une centrale inertielle (étage 3, Android) puis du SLAM (recherche).
 // Autrement dit : ce module rend le monde PERSISTANT, pas le suivi CONTINU.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -53,6 +54,7 @@ namespace nkentseu {
 
 		// ── Un marqueur situé dans le monde ──────────────────────────────────
 		/**
+		 * @struct NkArMapEntry
 		 * @brief Un marqueur situé dans le monde : son code, sa pose dans le monde, s'il en est l'origine, et combien de fois il a été confirmé.
 		 * @ingroup NKXR
 		 */
@@ -65,6 +67,7 @@ namespace nkentseu {
 
 		// ── Un objet posé dans le monde ──────────────────────────────────────
 		/**
+		 * @struct NkArAnchor
 		 * @brief Un objet posé dans le monde : son handle (non nul) et sa pose dans le monde.
 		 * @ingroup NKXR
 		 */
@@ -74,6 +77,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkArWorldConfig
 		 * @brief Les réglages du monde AR : extension de la carte, taille et durée minimales avant de croire un marqueur, suivi de la rotation par l'image ou les capteurs, pose perdue après maxBlindFrames.
 		 * @ingroup NKXR
 		 */
@@ -139,6 +143,7 @@ namespace nkentseu {
 
 		// ── Le monde ─────────────────────────────────────────────────────────
 		/**
+		 * @class NkArWorld
 		 * @brief Le monde AR : une carte de marqueurs dont le premier fixe l'origine, la pose de la caméra dans ce monde, et des objets posés qui y restent.
 		 *   Sans marqueur en vue, la rotation est entretenue par l'image (ou les capteurs) ; la translation ne l'est pas.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArWorld.md
@@ -147,6 +152,7 @@ namespace nkentseu {
 		class NkArWorld {
 			public:
 				/**
+				 * @fn Initialize
 				 * @brief Pose les réglages ; ne touche pas à la carte (voir Reset).
 				 * @param config Les réglages (copiés).
 				 */
@@ -155,6 +161,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Reset
 				 * @brief Oublie le monde : carte, objets, pose de la caméra (identité), suivi par l'image et compteurs.
 				 */
 				void Reset();
@@ -163,6 +170,7 @@ namespace nkentseu {
 				// la pose de la caméra dans le monde et étend la carte.
 				// Rend true si la caméra est localisée à CETTE image.
 				/**
+				 * @fn Update
 				 * @brief Met à jour la pose de la caméra dans le monde et étend la carte ; à appeler après chaque NkArSession::ProcessFrame.
 				 * @param session La session AR qui vient de traiter l'image.
 				 * @return true si la caméra est localisée PAR UN MARQUEUR à cette image (false aussi quand la pose n'est qu'entretenue par l'image).
@@ -173,6 +181,7 @@ namespace nkentseu {
 				// se lit avec IsLocalizedNow() : une pose ancienne reste
 				// utilisable, mais l'application doit savoir qu'elle vieillit.
 				/**
+				 * @fn GetCameraPose
 				 * @brief La pose de la caméra dans le monde ; une pose ancienne reste utilisable, IsLocalizedNow dit si elle est fraîche.
 				 * @return La dernière pose connue (identité avant la première localisation).
 				 */
@@ -181,6 +190,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsLocalizedNow
 				 * @brief Dit si la caméra a été localisée par un marqueur à cette image.
 				 * @return La valeur rendue par le dernier Update.
 				 */
@@ -189,6 +199,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasEverLocalized
 				 * @brief Dit si le monde a une origine, c'est-à-dire si la caméra a déjà été localisée une fois.
 				 * @return true après la première localisation.
 				 */
@@ -197,6 +208,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFramesSinceLocalized
 				 * @brief Le nombre d'images depuis la dernière localisation par marqueur.
 				 * @return 0 à l'image où la caméra est localisée.
 				 */
@@ -209,6 +221,7 @@ namespace nkentseu {
 				// place affichée reste crédible en rotation, elle dérive en
 				// translation — état à montrer, pas à taire.
 				/**
+				 * @fn IsTrackingByImage
 				 * @brief Dit si la rotation de la caméra a été mesurée PAR L'IMAGE à cette image (aucun marqueur en vue) : crédible en rotation, dérive en translation.
 				 * @return true si le suivi par l'image a servi à cette image.
 				 */
@@ -217,6 +230,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsTrackingBySensors
 				 * @brief La rotation vient-elle des CAPTEURS à cette image ? Le dire
 				 * permet à l'application d'afficher sur quoi elle s'appuie —
 				 * et ce n'est pas cosmétique : un suivi par capteur est fiable
@@ -228,6 +242,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Imu
 				 * @brief La centrale inertielle du monde, pour l'interroger ou l'arrêter.
 				 * @return Une référence sur la centrale.
 				 */
@@ -236,6 +251,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetLastFlow
 				 * @brief Le dernier résultat du suivi par l'image.
 				 * @return Le résultat du dernier Track.
 				 */
@@ -248,6 +264,7 @@ namespace nkentseu {
 				// geste réel : c'est lui, et non l'estimation d'une seule image,
 				// qui révèle une sous-estimation du suivi.
 				/**
+				 * @fn GetBlindRotationDeg
 				 * @brief La rotation CUMULÉE depuis la dernière localisation par marqueur : le chiffre à comparer au geste réel.
 				 * @return Lacet, tangage, roulis, en degrés.
 				 */
@@ -257,6 +274,7 @@ namespace nkentseu {
 				// l'entretient depuis trop longtemps : l'application doit alors
 				// CACHER ses objets plutôt que d'afficher une place inventée.
 				/**
+				 * @fn IsPoseUsable
 				 * @brief Dit si la pose de la caméra est encore utilisable ; sinon l'application doit CACHER ses objets.
 				 * @return false avant la première localisation, ou après maxBlindFrames images sans aucun repère (jamais si maxBlindFrames = 0).
 				 */
@@ -268,6 +286,7 @@ namespace nkentseu {
 				// est doit s'effacer PROGRESSIVEMENT. Disparaître d'un coup fait
 				// croire à une panne ; rester net fait croire à un mensonge.
 				/**
+				 * @fn GetPoseConfidence
 				 * @brief La confiance dans la pose, à utiliser comme opacité : 1 quand la caméra vient d'être située, puis décroissante jusqu'à 0 après maxBlindFrames images sans repère.
 				 * @return Entre 0 et 1 ; 0 avant la première localisation, 1 si maxBlindFrames = 0.
 				 */
@@ -277,6 +296,7 @@ namespace nkentseu {
 				// Poser DEVANT la caméra, à une distance donnée : le geste le
 				// plus courant (« place ça ici »).
 				/**
+				 * @fn PlaceInFrontOfCamera
 				 * @brief Pose un objet DEVANT la caméra, à une distance donnée (le geste « place ça ici »).
 				 * @param metersAhead La distance devant la caméra, en mètres.
 				 * @return Le handle de l'objet, ou 0 si le monde n'a pas encore d'origine.
@@ -284,6 +304,7 @@ namespace nkentseu {
 				uint32 PlaceInFrontOfCamera(float32 metersAhead);
 
 				/**
+				 * @fn Place
 				 * @brief Pose un objet à une pose donnée du monde.
 				 * @param poseInWorld La pose de l'objet dans le monde.
 				 * @return Le handle de l'objet, non nul.
@@ -291,6 +312,7 @@ namespace nkentseu {
 				uint32 Place(const NkXrPose &poseInWorld);
 
 				/**
+				 * @fn Remove
 				 * @brief Retire un objet posé.
 				 * @param handle Le handle rendu par Place ou PlaceInFrontOfCamera.
 				 * @return true si l'objet existait et a été retiré.
@@ -298,6 +320,7 @@ namespace nkentseu {
 				bool Remove(uint32 handle);
 
 				/**
+				 * @fn RemoveAll
 				 * @brief Retire tous les objets posés ; la carte reste.
 				 */
 				void RemoveAll();
@@ -306,6 +329,7 @@ namespace nkentseu {
 				// Rend false si la pose de la caméra n'est pas utilisable
 				// (jamais localisée, ou perdue : voir IsPoseUsable).
 				/**
+				 * @fn GetAnchorInCamera
 				 * @brief La pose d'un objet posé, dans le repère de la caméra, pour le dessiner.
 				 * @param handle Le handle de l'objet.
 				 * @param outPose Reçoit la pose dans le repère caméra.
@@ -321,6 +345,7 @@ namespace nkentseu {
 				// marqueur — il reste à sa place tant que la caméra sait où elle
 				// est.
 				/**
+				 * @fn ToCamera
 				 * @brief Transporte une pose du monde dans le repère de la caméra (pour dessiner un marqueur de la CARTE, qui reste quand on le cache).
 				 * @param poseInWorld La pose dans le monde.
 				 * @param outPose Reçoit la pose dans le repère caméra.
@@ -330,6 +355,7 @@ namespace nkentseu {
 
 				// Un marqueur de la carte, par son identifiant.
 				/**
+				 * @fn Find
 				 * @brief Un marqueur de la carte, par son code.
 				 * @param id Le code du marqueur.
 				 * @return L'entrée de la carte, ou nullptr si le marqueur n'y est pas ; valide jusqu'au prochain Update ou Reset.
@@ -339,6 +365,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetAnchors
 				 * @brief Les objets posés dans le monde.
 				 * @return La liste des objets.
 				 */
@@ -347,6 +374,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetMap
 				 * @brief Les marqueurs de la carte.
 				 * @return La liste des marqueurs situés dans le monde.
 				 */

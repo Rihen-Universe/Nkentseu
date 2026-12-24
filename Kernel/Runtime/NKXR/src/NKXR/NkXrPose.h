@@ -1,5 +1,6 @@
 /**
  * @file NkXrPose.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les poses XR (position et orientation), leurs vitesses, et leur prédiction dans le temps.
  * @ingroup NKXR
  */
@@ -24,7 +25,7 @@
 //   - Vitesse angulaire depuis deux quaternions horodatés (log du delta,
 //     via axe-angle) et intégration inverse (exp) pour extrapoler.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -40,6 +41,7 @@ namespace nkentseu {
 
 		// ── Pose : position + orientation, dans un espace de base ────────────
 		/**
+		 * @struct NkXrPose
 		 * @brief Une pose : position (mètres) et orientation, exprimées dans un espace de base.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrPose.md
 		 * @ingroup NKXR
@@ -49,6 +51,7 @@ namespace nkentseu {
 			NkQuatf orientation{};
 
 			/**
+			 * @fn Identity
 			 * @brief La pose neutre : position nulle, orientation identité.
 			 * @return Une pose identité.
 			 */
@@ -58,6 +61,7 @@ namespace nkentseu {
 
 			// Matrice MONDE de la pose (place l'entité dans l'espace de base).
 			/**
+			 * @fn ToMat4
 			 * @brief La matrice MONDE de la pose : place l'entité dans l'espace de base (translation × rotation).
 			 * @return La matrice 4 × 4 de la pose.
 			 */
@@ -70,6 +74,7 @@ namespace nkentseu {
 			// NkMat4::Inverse() — exacte, et sans le garde-fou « singulière »
 			// qui rendrait silencieusement l'identité en cas de bug amont.
 			/**
+			 * @fn ToViewMatrix
 			 * @brief La matrice de VUE quand cette pose est celle d'un œil : l'inverse analytique (conjugué, translation opposée).
 			 * @return La matrice de vue.
 			 */
@@ -79,6 +84,7 @@ namespace nkentseu {
 
 			// Applique la pose à un point de l'entité (rotation PUIS translation).
 			/**
+			 * @fn Transform
 			 * @brief Applique la pose à un point de l'entité : rotation, PUIS translation.
 			 * @param point Le point, dans le repère de l'entité.
 			 * @return Le point dans l'espace de base.
@@ -90,6 +96,7 @@ namespace nkentseu {
 			// Composition : le résultat localise « other » exprimée dans CETTE
 			// pose, dans l'espace de base de celle-ci (this ∘ other).
 			/**
+			 * @fn operator*
 			 * @brief Compose deux poses (this ∘ other) : localise « other », exprimée dans cette pose, dans l'espace de base.
 			 * @param other La pose exprimée dans le repère de cette pose.
 			 * @return La pose composée, orientation renormalisée.
@@ -103,6 +110,7 @@ namespace nkentseu {
 
 			// Pose inverse : exprime l'espace de base dans l'espace de l'entité.
 			/**
+			 * @fn Inverted
 			 * @brief La pose inverse : exprime l'espace de base dans le repère de l'entité.
 			 * @return La pose inverse.
 			 */
@@ -117,6 +125,7 @@ namespace nkentseu {
 
 		// ── Vitesses d'une pose ──────────────────────────────────────────────
 		/**
+		 * @struct NkXrVelocity
 		 * @brief Les vitesses d'une pose : linéaire (m/s) et angulaire (axe × rad/s), dans l'espace de base.
 		 * @ingroup NKXR
 		 */
@@ -129,6 +138,7 @@ namespace nkentseu {
 		// secondes : axe-angle du delta (to * from^-1, delta dans l'espace de
 		// BASE — cohérent avec l'extrapolation ci-dessous), divisé par dt.
 		/**
+		 * @fn NkXrAngularVelocity
 		 * @brief La vitesse angulaire moyenne entre deux orientations séparées de dtSeconds (axe-angle du delta, chemin court).
 		 * @param from L'orientation de départ.
 		 * @param to L'orientation d'arrivée.
@@ -159,6 +169,7 @@ namespace nkentseu {
 
 		// Extrapole une pose de dt secondes avec des vitesses constantes.
 		/**
+		 * @fn NkXrExtrapolate
 		 * @brief Extrapole une pose de dtSeconds, à vitesses constantes.
 		 * @param pose La pose de départ.
 		 * @param velocity Les vitesses linéaire et angulaire, dans l'espace de base.
@@ -183,6 +194,7 @@ namespace nkentseu {
 
 		// ── Pose horodatée : l'unité de tracking ─────────────────────────────
 		/**
+		 * @struct NkXrTimedPose
 		 * @brief Une pose horodatée avec ses vitesses : l'unité de tracking que rendent les backends.
 		 * @ingroup NKXR
 		 */
@@ -195,6 +207,7 @@ namespace nkentseu {
 			// bornée : au-delà de 100 ms le modèle « vitesses constantes » ment
 			// plus qu'il n'aide (et OpenXR borne pareil côté runtimes).
 			/**
+			 * @fn PredictAt
 			 * @brief La pose prédite à l'instant when, extrapolée depuis time ; l'écart est borné à ± 100 ms.
 			 * @param when L'instant voulu (en général predictedDisplayTime).
 			 * @return La pose prédite.

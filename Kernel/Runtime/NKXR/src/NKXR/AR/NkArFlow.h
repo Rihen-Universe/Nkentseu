@@ -1,5 +1,6 @@
 /**
  * @file NkArFlow.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le suivi de la rotation de la caméra par l'image, quand aucun marqueur n'est visible.
  * @ingroup NKXR
  */
@@ -36,7 +37,7 @@
 // s'ajoute à la précédente. Il COMBLE le trou entre deux marqueurs ; il ne le
 // remplace pas.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -53,6 +54,7 @@ namespace nkentseu {
 
 		// ── Le mouvement estimé entre deux images ────────────────────────────
 		/**
+		 * @struct NkArFlowResult
 		 * @brief La rotation de la caméra estimée entre l'image de référence et l'image courante, avec ses mesures de qualité.
 		 *   Angles en radians ; valid = false : trop peu de points fiables, ne rien conclure.
 		 * @ingroup NKXR
@@ -74,6 +76,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkArFlowConfig
 		 * @brief Les réglages du suivi par l'image : grille de sélection, vignettes, rayon de recherche, seuils de relief et d'ambiguïté, image de référence.
 		 *   Distances en pixels ; les valeurs par défaut sont celles mesurées par tests/bench_ar_flow.cpp.
 		 * @ingroup NKXR
@@ -184,6 +187,7 @@ namespace nkentseu {
 		// recherche — un suivi qui ne s'entretient pas est un suivi qui ment
 		// au moment précis où l'on a besoin de lui.
 		/**
+		 * @class NkArImageFlow
 		 * @brief L'estimateur de rotation par l'image, pour une caméra sans capteurs : il compare l'image courante à une image de référence conservée.
 		 *   Appeler Track à CHAQUE image, même quand un marqueur est visible, sinon le glissement sort du rayon de recherche.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArImageFlow.md
@@ -192,6 +196,7 @@ namespace nkentseu {
 		class NkArImageFlow {
 			public:
 				/**
+				 * @fn Initialize
 				 * @brief Pose les réglages ; n'efface pas l'image de référence (voir Reset).
 				 * @param config Les réglages (copiés).
 				 */
@@ -200,11 +205,13 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Reset
 				 * @brief Oublie l'image de référence : le prochain Track repart de zéro.
 				 */
 				void Reset();
 
 				/**
+				 * @fn Track
 				 * @brief Compare une image en niveaux de gris à la référence et en déduit la rotation de la caméra.
 				 *   La première image, ou une image de taille différente, devient la référence (résultat non valide).
 				 *   Tant que le glissement reste sous keyframeShiftPixels (et la référence plus jeune que keyframeMaxAgeFrames), la référence est gardée et le résultat est non valide ; sinon la rotation est rendue et l'image devient la nouvelle référence.
@@ -218,6 +225,7 @@ namespace nkentseu {
 									 const NkArCameraIntrinsics &intrinsics);
 
 				/**
+				 * @fn GetConfig
 				 * @brief Les réglages courants.
 				 * @return Les réglages posés par Initialize.
 				 */

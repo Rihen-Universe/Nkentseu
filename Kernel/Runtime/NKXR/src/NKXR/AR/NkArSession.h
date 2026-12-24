@@ -1,5 +1,6 @@
 /**
  * @file NkArSession.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La session AR : une image de caméra entre, des poses de marqueurs suivis et lissés en sortent.
  * @ingroup NKXR
  */
@@ -23,7 +24,7 @@
 //   - Lissage exponentiel sur la position ET l'orientation (slerp) : une pose
 //     brute tremble, et le tremblement se voit bien plus qu'une petite erreur.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -40,17 +41,19 @@ namespace nkentseu {
 
 		// ── Format des octets fournis par l'application ──────────────────────
 		/**
+		 * @enum NkArImageFormat
 		 * @brief Le format des octets de caméra fournis par l'application : gris 8 bits, RGBA 8 bits ou BGRA 8 bits.
 		 * @ingroup NKXR
 		 */
 		enum class NkArImageFormat : uint8 {
-			NK_AR_GRAY8 = 0,  ///< Déjà en niveaux de gris : rien à convertir.
-			NK_AR_RGBA8 = 1,
-			NK_AR_BGRA8 = 2,
+			NK_ArImageFormat_Gray_8 = 0,  ///< Déjà en niveaux de gris : rien à convertir.
+			NK_ArImageFormat_RGBA8 = 1,
+			NK_ArImageFormat_BGRA8 = 2,
 		};
 
 		// ── Que fait-on d'un marqueur qu'on ne voit plus ? ───────────────────
 		/**
+		 * @enum NkArAnchorMode
 		 * @brief Ce que devient la scène d'un marqueur qu'on ne voit plus : SUIVI (elle disparaît après lostToleranceFrames) ou ANCRÉ (elle reste jusqu'à Forget).
 		 *   Le mode ANCRÉ ne vaut que si la caméra ne bouge pas (pas de SLAM).
 		 * @ingroup NKXR
@@ -59,7 +62,7 @@ namespace nkentseu {
 			// SUIVI : l'objet colle au marqueur et disparaît quand il s'en va
 			// (après lostToleranceFrames). Pour manipuler un objet en le
 			// bougeant à la main.
-			NK_AR_ANCHOR_TRACKED = 0,
+			NK_ArAnchorMode_Tracked = 0,
 			// ANCRÉ : le marqueur sert à POSER la scène une fois ; ensuite il
 			// peut disparaître, la scène reste — pour toute la durée de
 			// l'application, jusqu'à Forget(). C'est le modèle « carte qui
@@ -70,17 +73,18 @@ namespace nkentseu {
 			// le MONDE demanderait de suivre le mouvement de la caméra —
 			// c'est du SLAM, que nous n'avons pas : l'objet resterait figé par
 			// rapport à l'objectif, ce qui se voit immédiatement.
-			NK_AR_ANCHOR_PERSISTENT = 1,
+			NK_ArAnchorMode_Persistent = 1,
 		};
 
 		// ── Réglages de la session AR ────────────────────────────────────────
 		/**
+		 * @struct NkArSessionConfig
 		 * @brief Les réglages de la session AR : mode d'ancrage, détecteur, intrinsèques (ou champ supposé), taille du marqueur, tolérance de perte, lissage.
 		 *   Tailles en mètres, angles en radians (sauf fallbackFovXDegrees, en degrés).
 		 * @ingroup NKXR
 		 */
 		struct NkArSessionConfig {
-			NkArAnchorMode anchorMode = NkArAnchorMode::NK_AR_ANCHOR_TRACKED;
+			NkArAnchorMode anchorMode = NkArAnchorMode::NK_ArAnchorMode_Tracked;
 			NkArDetectorConfig detector;
 			NkArCameraIntrinsics intrinsics;   ///< fx=0 → déduites du FOV ci-dessous
 			float32 fallbackFovXDegrees = 60.f;///< champ supposé si non calibrée
@@ -111,6 +115,7 @@ namespace nkentseu {
 
 		// ── Un marqueur SUIVI (pas seulement détecté) ────────────────────────
 		/**
+		 * @struct NkArTrackedMarker
 		 * @brief Un marqueur SUIVI d'une image à l'autre : code, pose lissée dans le repère caméra, derniers coins vus, visibilité et ancienneté.
 		 * @ingroup NKXR
 		 */
@@ -125,6 +130,7 @@ namespace nkentseu {
 
 		// ── La session ───────────────────────────────────────────────────────
 		/**
+		 * @class NkArSession
 		 * @brief La session AR : une image de caméra entre, des poses de marqueurs en sortent ; elle convertit en gris, suit les marqueurs d'une image à l'autre et lisse leur pose.
 		 *   L'application fournit les octets : pas de dépendance à une caméra.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArSession.md
@@ -133,6 +139,7 @@ namespace nkentseu {
 		class NkArSession {
 			public:
 				/**
+				 * @fn Initialize
 				 * @brief Prépare la session pour une taille d'image : tampons de gris et de masque, intrinsèques (déduites du champ supposé si config.intrinsics.fx <= 0), suivis effacés.
 				 * @param config Les réglages (copiés).
 				 * @param imageWidth La largeur des images, en pixels (16 au moins).
@@ -142,12 +149,14 @@ namespace nkentseu {
 				bool Initialize(const NkArSessionConfig &config, uint32 imageWidth, uint32 imageHeight);
 
 				/**
+				 * @fn Shutdown
 				 * @brief Libère les tampons et oublie tous les marqueurs suivis.
 				 */
 				void Shutdown();
 
 				// Une image → des poses. Rend le nombre de marqueurs VISIBLES.
 				/**
+				 * @fn ProcessFrame
 				 * @brief Traite une image : conversion en gris, détection, suivi et lissage des marqueurs.
 				 * @param pixels Les octets de l'image.
 				 * @param width La largeur ; doit être celle donnée à Initialize.
@@ -163,6 +172,7 @@ namespace nkentseu {
 				// perdus (framesSinceSeen > 0) : à l'application de décider si
 				// elle les affiche encore — elle a le chiffre pour trancher.
 				/**
+				 * @fn GetTracked
 				 * @brief Tous les marqueurs suivis, y compris ceux momentanément perdus (framesSinceSeen > 0) : l'application décide de les afficher.
 				 * @return La liste des marqueurs suivis, valide jusqu'au prochain ProcessFrame.
 				 */
@@ -171,6 +181,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Find
 				 * @brief Cherche un marqueur suivi par son code.
 				 * @param id Le code du marqueur.
 				 * @return Le marqueur, ou nullptr s'il n'est pas suivi ; valide jusqu'au prochain ProcessFrame.
@@ -178,6 +189,7 @@ namespace nkentseu {
 				const NkArTrackedMarker *Find(int32 id) const;
 
 				/**
+				 * @fn GetDetections
 				 * @brief Les détections BRUTES de la dernière image — sans suivi ni
 				 * lissage. La calibration en a besoin telles quelles : lisser
 				 * des coins avant de mesurer la géométrie de l'objectif
@@ -192,6 +204,7 @@ namespace nkentseu {
 				// mode ANCRÉ — sans lui, une scène posée par erreur ne
 				// pourrait plus jamais être retirée.
 				/**
+				 * @fn Forget
 				 * @brief Oublie un marqueur suivi (ou une scène ancrée), le pendant indispensable du mode ANCRÉ.
 				 * @param id Le code du marqueur.
 				 * @return true si le marqueur était suivi et a été oublié.
@@ -199,6 +212,7 @@ namespace nkentseu {
 				bool Forget(int32 id);
 
 				/**
+				 * @fn ForgetAll
 				 * @brief Oublie tous les marqueurs suivis.
 				 */
 				void ForgetAll();
@@ -206,6 +220,7 @@ namespace nkentseu {
 				// L'image en niveaux de gris de la dernière frame : utile pour
 				// afficher ce que la détection a réellement vu (diagnostic).
 				/**
+				 * @fn GetGray
 				 * @brief L'image en niveaux de gris de la dernière frame, pour voir ce que la détection a vu.
 				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
 				 */
@@ -217,6 +232,7 @@ namespace nkentseu {
 				// quand un marqueur n'est pas vu — c'est le seul moyen de
 				// savoir si le problème est le seuillage ou la géométrie.
 				/**
+				 * @fn GetMask
 				 * @brief Le masque de la dernière frame après seuillage (255 = encre), pour savoir si un échec vient du seuillage ou de la géométrie.
 				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
 				 */
@@ -225,6 +241,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetGrayWidth
 				 * @brief La largeur des images traitées.
 				 * @return La largeur en pixels donnée à Initialize.
 				 */
@@ -233,6 +250,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetGrayHeight
 				 * @brief La hauteur des images traitées.
 				 * @return La hauteur en pixels donnée à Initialize.
 				 */
@@ -241,6 +259,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Config
 				 * @brief Les réglages, modifiables en cours de route (lissage, tolérance, mode d'ancrage).
 				 * @return Une référence sur les réglages de la session.
 				 */
@@ -249,6 +268,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetIntrinsics
 				 * @brief Les intrinsèques utilisées pour les poses (données, ou déduites du champ supposé).
 				 * @return Les intrinsèques de la session.
 				 */

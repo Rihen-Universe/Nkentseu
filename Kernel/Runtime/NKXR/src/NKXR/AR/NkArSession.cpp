@@ -5,7 +5,7 @@
 //   Conversion en gris, détection, appariement par identifiant, lissage, et
 //   gestion de la vie d'un marqueur (apparu / suivi / perdu).
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -93,7 +93,7 @@ namespace nkentseu {
 			}
 
 			if (stride == 0u) {
-				stride = width * ((format == NkArImageFormat::NK_AR_GRAY8) ? 1u : 4u);
+				stride = width * ((format == NkArImageFormat::NK_ArImageFormat_Gray_8) ? 1u : 4u);
 			}
 
 			// ── Conversion en niveaux de gris ────────────────────────────────
@@ -101,19 +101,19 @@ namespace nkentseu {
 				const uint8 *row = pixels + nk_size(y) * stride;
 				uint8 *dst = &mGray[nk_size(y) * width];
 				switch (format) {
-					case NkArImageFormat::NK_AR_GRAY8: {
+					case NkArImageFormat::NK_ArImageFormat_Gray_8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = row[x];
 						}
 						break;
 					}
-					case NkArImageFormat::NK_AR_RGBA8: {
+					case NkArImageFormat::NK_ArImageFormat_RGBA8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = Luminance(row[x * 4u + 0u], row[x * 4u + 1u], row[x * 4u + 2u]);
 						}
 						break;
 					}
-					case NkArImageFormat::NK_AR_BGRA8: {
+					case NkArImageFormat::NK_ArImageFormat_BGRA8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = Luminance(row[x * 4u + 2u], row[x * 4u + 1u], row[x * 4u + 0u]);
 						}
@@ -220,7 +220,7 @@ namespace nkentseu {
 			// En mode ANCRÉ, on n'oublie JAMAIS de soi-même : c'est
 			// l'application qui décide, par Forget(). Une scène posée ne doit
 			// pas s'évaporer parce que la carte a été rangée.
-			if (mConfig.anchorMode == NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT) {
+			if (mConfig.anchorMode == NkArAnchorMode::NK_ArAnchorMode_Persistent) {
 				return visible;
 			}
 

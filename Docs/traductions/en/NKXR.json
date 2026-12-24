@@ -2,7 +2,7 @@
  "langue": "en",
  "module": "NKXR",
  "entrees": {
-  "nkentseu::xr::NKIXrBackend::ApplyHaptic(NkXrActionHandle, float32, float32, float32)|3d80b3ab5a": "Makes the controller bound to an NK_XR_ACTION_HAPTIC action vibrate. By default (simulator): accepted, no effect.",
+  "nkentseu::xr::NKIXrBackend::ApplyHaptic(NkXrActionHandle, float32, float32, float32)|3d80b3ab5a": "Makes the controller bound to an NK_XrActionType_Haptic action vibrate. By default (simulator): accepted, no effect.",
   "nkentseu::xr::NKIXrBackend::AttachActions(const NkXrActionDesc *, uint32)|3268f9bc3c": "Attaches the actions declared by the application; their handles are their indices + 1 in this array.",
   "nkentseu::xr::NKIXrBackend::BeginFrame()|31bef629cb": "Opens the current frame, after WaitFrame.",
   "nkentseu::xr::NKIXrBackend::BeginSession()|427076f782": "Starts the session; the state must be READY. The following state changes arrive through PollEvent.",
@@ -201,7 +201,7 @@
   "nkentseu::xr::NkXrProjectionFromFov(const NkXrFov &, float32, float32, bool)|8215fae8fa": "The asymmetric perspective projection of a field of view, the equivalent of xrCreateProjectionFov. Column-major matrix, right-handed (w_clip = -z_view).",
   "nkentseu::xr::NkXrProjectionLayerView|daed503037": "A view of the projection layer (one eye): pose and field of view used for rendering, swapchain and rendered image.",
   "nkentseu::xr::NkXrRight(const NkQuatf &)|98ded7d7d3": "The right direction of an XR orientation: the rotated +X axis.",
-  "nkentseu::xr::NkXrSession::ApplyHaptic(NkXrActionHandle, float32, float32, float32)|340cfb3d3a": "Makes the controller bound to an NK_XR_ACTION_HAPTIC action vibrate (no effect on the simulator).",
+  "nkentseu::xr::NkXrSession::ApplyHaptic(NkXrActionHandle, float32, float32, float32)|340cfb3d3a": "Makes the controller bound to an NK_XrActionType_Haptic action vibrate (no effect on the simulator).",
   "nkentseu::xr::NkXrSession::AttachActionSet(const NkXrActionSet &)|2d537348f6": "Attaches the action set to the backend; attaching FREEZES the set, a second call is refused (and logged).",
   "nkentseu::xr::NkXrSession::Begin()|20f5a63069": "Starts the session; refused (and logged) if the state is not READY.",
   "nkentseu::xr::NkXrSession::BeginFrame()|b0d0ab195f": "Opens the current frame; refused (and logged) if a frame is already open.",

@@ -1,5 +1,6 @@
 /**
  * @file NkXrInput.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les entrées XR par actions (intentions liées au matériel par le backend), et les mains suivies.
  * @ingroup NKXR
  */
@@ -22,7 +23,7 @@
 //     un jeu a besoin pour un clic — le fournir évite à chaque app de
 //     re-bricoler sa détection de front.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -39,15 +40,16 @@ namespace nkentseu {
 
 		// ── Type de la valeur portée par une action ──────────────────────────
 		/**
+		 * @enum NkXrActionType
 		 * @brief Le type de la valeur portée par une action : booléen, flottant, vecteur 2D, pose, ou vibration (sortie).
 		 * @ingroup NKXR
 		 */
 		enum class NkXrActionType : uint8 {
-			NK_XR_ACTION_BOOL = 0,
-			NK_XR_ACTION_FLOAT = 1,
-			NK_XR_ACTION_VEC2 = 2,
-			NK_XR_ACTION_POSE = 3,
-			NK_XR_ACTION_HAPTIC = 4, ///< Sortie : vibration de la manette.
+			NK_XrActionType_Bool = 0,
+			NK_XrActionType_Float = 1,
+			NK_XrActionType_Vec2 = 2,
+			NK_XrActionType_Pose = 3,
+			NK_XrActionType_Haptic = 4, ///< Sortie : vibration de la manette.
 		};
 
 		// ── Usage sémantique : ce que l'action VEUT DIRE ─────────────────────
@@ -57,29 +59,31 @@ namespace nkentseu {
 		// gauche déplace. Les deux mains sont servies à égalité : un pupitre
 		// de train, un volant ou un levier se manipulent à DEUX mains.
 		/**
+		 * @enum NkXrActionUsage
 		 * @brief L'usage sémantique d'une action, ce qu'elle VEUT DIRE ; le backend le lie au matériel.
 		 *   Sans suffixe : main droite (MOVE et MENU : main gauche) ; _LEFT : main gauche.
 		 * @ingroup NKXR
 		 */
 		enum class NkXrActionUsage : uint8 {
-			NK_XR_USAGE_SELECT = 0,    ///< Le « clic » principal (gâchette droite).
-			NK_XR_USAGE_GRAB = 1,      ///< Attraper (grip droit).
-			NK_XR_USAGE_MENU = 2,      ///< Bouton menu/système (gauche).
-			NK_XR_USAGE_MOVE = 3,      ///< Locomotion 2D (stick gauche).
-			NK_XR_USAGE_AIM_POSE = 4,  ///< Pose de visée de la main droite.
-			NK_XR_USAGE_GRIP_POSE = 5, ///< Pose de la paume de la main droite.
-			NK_XR_USAGE_HAPTIC = 6,    ///< Vibration de la manette droite.
+			NK_XrActionUsage_Select = 0,    ///< Le « clic » principal (gâchette droite).
+			NK_XrActionUsage_Grab = 1,      ///< Attraper (grip droit).
+			NK_XrActionUsage_Menu = 2,      ///< Bouton menu/système (gauche).
+			NK_XrActionUsage_Move = 3,      ///< Locomotion 2D (stick gauche).
+			NK_XrActionUsage_Aim_Pose = 4,  ///< Pose de visée de la main droite.
+			NK_XrActionUsage_Grip_Pose = 5, ///< Pose de la paume de la main droite.
+			NK_XrActionUsage_Haptic = 6,    ///< Vibration de la manette droite.
 			// ── Main GAUCHE (symétrique) ─────────────────────────────────
-			NK_XR_USAGE_SELECT_LEFT = 7,
-			NK_XR_USAGE_GRAB_LEFT = 8,
-			NK_XR_USAGE_AIM_POSE_LEFT = 9,
-			NK_XR_USAGE_GRIP_POSE_LEFT = 10,
-			NK_XR_USAGE_HAPTIC_LEFT = 11,
-			NK_XR_USAGE_MOVE_RIGHT = 12, ///< Stick droit (rotation/regard).
+			NK_XrActionUsage_Select_Left = 7,
+			NK_XrActionUsage_Grab_Left = 8,
+			NK_XrActionUsage_Aim_Pose_Left = 9,
+			NK_XrActionUsage_Grip_Pose_Left = 10,
+			NK_XrActionUsage_Haptic_Left = 11,
+			NK_XrActionUsage_Move_Right = 12, ///< Stick droit (rotation/regard).
 		};
 
 		// Handle opaque ; 0 = invalide (comme partout dans le moteur).
 		/**
+		 * @typedef NkXrActionHandle
 		 * @brief Le handle opaque d'une action : indice + 1 dans son jeu ; 0 (NK_XR_ACTION_INVALID) = invalide.
 		 */
 		using NkXrActionHandle = uint32;
@@ -88,17 +92,19 @@ namespace nkentseu {
 		inline constexpr NkXrActionHandle NK_XR_ACTION_INVALID = 0u;
 
 		/**
+		 * @struct NkXrActionDesc
 		 * @brief La déclaration d'une action : nom (journal seulement), type de valeur et usage sémantique.
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionDesc {
 			const char *name = "";     ///< Diagnostic/journal uniquement.
-			NkXrActionType type = NkXrActionType::NK_XR_ACTION_BOOL;
-			NkXrActionUsage usage = NkXrActionUsage::NK_XR_USAGE_SELECT;
+			NkXrActionType type = NkXrActionType::NK_XrActionType_Bool;
+			NkXrActionUsage usage = NkXrActionUsage::NK_XrActionUsage_Select;
 		};
 
 		// ── États rendus par la session après SyncActions ────────────────────
 		/**
+		 * @struct NkXrActionStateBool
 		 * @brief L'état d'une action booléenne après SyncActions : valeur, basculée depuis la sync précédente, liée, instant du dernier changement.
 		 * @ingroup NKXR
 		 */
@@ -110,6 +116,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkXrActionStateFloat
 		 * @brief L'état d'une action flottante après SyncActions : valeur, changée depuis la sync précédente, liée.
 		 * @ingroup NKXR
 		 */
@@ -120,6 +127,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkXrActionStateVec2
 		 * @brief L'état d'une action 2D (stick) après SyncActions : valeur, changée depuis la sync précédente, liée.
 		 * @ingroup NKXR
 		 */
@@ -138,15 +146,17 @@ namespace nkentseu {
 		inline constexpr uint32 NK_XR_HAND_JOINT_COUNT = 26u;
 
 		/**
+		 * @enum NkXrHandSide
 		 * @brief La main suivie : gauche (0) ou droite (1).
 		 * @ingroup NKXR
 		 */
 		enum class NkXrHandSide : uint8 {
-			NK_XR_HAND_LEFT = 0,
-			NK_XR_HAND_RIGHT = 1,
+			NK_XrHandSide_Left = 0,
+			NK_XrHandSide_Right = 1,
 		};
 
 		/**
+		 * @struct NkXrHandJoint
 		 * @brief Une articulation de main suivie : position, orientation, rayon (mètres) et validité.
 		 * @ingroup NKXR
 		 */
@@ -158,6 +168,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkXrHand
 		 * @brief Une main suivie : vue ou non par le tracking, et ses 26 articulations (disposition de XR_EXT_hand_tracking).
 		 * @ingroup NKXR
 		 */
@@ -171,6 +182,7 @@ namespace nkentseu {
 		// (par contexte de gameplay) viendront quand un besoin réel les
 		// justifiera — les empiler aujourd'hui serait de l'architecture morte.
 		/**
+		 * @class NkXrActionSet
 		 * @brief Le jeu d'actions que l'application déclare puis attache à la session ; on n'y retire jamais rien.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrActionSet.md
 		 * @ingroup NKXR
@@ -178,6 +190,7 @@ namespace nkentseu {
 		class NkXrActionSet {
 			public:
 				/**
+				 * @fn CreateAction
 				 * @brief Ajoute une action au jeu.
 				 * @param desc La déclaration de l'action (copiée).
 				 * @return Le handle de l'action : son indice + 1, stable.
@@ -191,6 +204,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Count
 				 * @brief Le nombre d'actions déclarées.
 				 * @return Le nombre d'actions.
 				 */
@@ -199,6 +213,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Data
 				 * @brief Les déclarations, dans l'ordre des handles.
 				 * @return Un pointeur sur la première déclaration (valide jusqu'au prochain CreateAction), ou nullptr si le jeu est vide.
 				 */
@@ -207,6 +222,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Get
 				 * @brief La déclaration d'une action ; le handle doit être valide (voir IsValidHandle), il n'est pas vérifié.
 				 * @param handle Le handle rendu par CreateAction.
 				 * @return La déclaration de l'action.
@@ -216,6 +232,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsValidHandle
 				 * @brief Dit si un handle désigne une action de ce jeu.
 				 * @param handle Le handle à vérifier.
 				 * @return true si le handle est non nul et au plus égal au nombre d'actions.

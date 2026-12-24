@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // tests/test_ar.cpp — Self-test AR (standalone, ZÉRO stdlib, SANS caméra).
 //
@@ -300,7 +301,7 @@ int main() {
 			rgba[i * 4u + 3u] = 255;
 		}
 
-		CHECK(session.ProcessFrame(rgba, W, H, W * 4u, NkArImageFormat::NK_AR_RGBA8) == 1u,
+		CHECK(session.ProcessFrame(rgba, W, H, W * 4u, NkArImageFormat::NK_ArImageFormat_RGBA8) == 1u,
 			  "session : marqueur vu en RGBA8");
 		const NkArTrackedMarker *m = session.Find(id);
 		CHECK(m != nullptr && m->visibleThisFrame, "session : marqueur suivi et visible");
@@ -312,12 +313,12 @@ int main() {
 			image[i] = 180;
 		}
 
-		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		m = session.Find(id);
 		CHECK(m != nullptr && !m->visibleThisFrame && m->framesSinceSeen == 1u,
 			  "session : perdu 1 frame mais TOUJOURS suivi");
 		for (uint32 k = 0; k < 4u; ++k) {
-			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		}
 
 		CHECK(session.Find(id) == nullptr, "session : oublie apres la tolerance");
@@ -331,12 +332,12 @@ int main() {
 		NkArSessionConfig cfg;
 		cfg.markerSizeMeters = BlackSquareOf(size, 4);
 		cfg.lostToleranceFrames = 2; // volontairement court : il doit etre IGNORE
-		cfg.anchorMode = NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT;
+		cfg.anchorMode = NkArAnchorMode::NK_ArAnchorMode_Persistent;
 		NkArSession session;
 		session.Initialize(cfg, W, H);
 
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.f, 0.f, -1.f));
-		CHECK(session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8) == 1u, "ancre : marqueur pose");
+		CHECK(session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8) == 1u, "ancre : marqueur pose");
 		const NkArTrackedMarker *anchored = session.Find(id);
 		CHECK(anchored != nullptr, "ancre : marqueur retenu");
 		const math::NkVec3f placed = (anchored != nullptr) ? anchored->pose.position : math::NkVec3f();
@@ -348,7 +349,7 @@ int main() {
 		}
 
 		for (uint32 k = 0; k < 100u; ++k) {
-			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		}
 
 		anchored = session.Find(id);
@@ -384,7 +385,7 @@ int main() {
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.f, 0.f, -1.f));
 		bool located = false;
 		for (uint32 f = 0; f < 8u; ++f) {
-			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			located = world.Update(session);
 		}
 
@@ -400,7 +401,7 @@ int main() {
 
 		// Vue 2 : LA CAMERA A BOUGE — le marqueur apparait decale et plus loin.
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.20f, 0.f, -1.40f));
-		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		CHECK(world.Update(session), "monde : camera re-localisee apres deplacement");
 		NkXrPose seenAfter;
 		CHECK(world.GetAnchorInCamera(anchor, seenAfter), "monde : objet toujours connu");
@@ -419,7 +420,7 @@ int main() {
 			image[i] = 180;
 		}
 
-		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		CHECK(!world.Update(session), "monde : plus localise quand aucun marqueur n'est vu");
 		CHECK(world.GetFramesSinceLocalized() >= 1u, "monde : l'age de la localisation est connu");
 		CHECK(world.GetAnchorInCamera(anchor, seenAfter), "monde : l'objet reste pose malgre la perte");
@@ -446,7 +447,7 @@ int main() {
 
 		// Une seule image ou le marqueur apparait.
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.f, 0.f, -1.f));
-		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		world.Update(session);
 		CHECK(!world.HasEverLocalized(), "fugace : une seule image ne fonde PAS le monde");
 
@@ -455,7 +456,7 @@ int main() {
 			image[i] = 180;
 		}
 
-		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		world.Update(session);
 		CHECK(world.GetMap().Size() == 0u, "fugace : rien n'est entre dans la carte");
 
@@ -463,7 +464,7 @@ int main() {
 		// le monde. Le garde-fou doit filtrer le bruit, pas le signal.
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.f, 0.f, -1.f));
 		for (uint32 f = 0; f < 8u; ++f) {
-			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
 		}
 
@@ -503,10 +504,10 @@ int main() {
 			}
 		}
 
-		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		bool locatedFlow = false;
 		for (uint32 f = 0; f < 8u; ++f) {
-			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			locatedFlow = world.Update(session);
 		}
 
@@ -520,7 +521,7 @@ int main() {
 		// l'image seule — c'est precisement le cas que l'on repare.
 		const float32 yaw = 2.f * math::NK_PI_F / 180.f;
 		WarpByRotation(background, second, W, H, K, yaw, 0.f, 0.f);
-		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		const bool localized = world.Update(session);
 		CHECK(!localized, "suivi image : plus aucun marqueur, donc plus de localisation par marqueur");
 		CHECK(world.IsTrackingByImage(), "suivi image : la rotation de la camera a ete MESUREE sur l'image");
@@ -583,9 +584,9 @@ int main() {
 
 			pasteSubject(viewA, W);
 			pasteSubject(second, W);
-			session.ProcessFrame(viewA, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(viewA, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
-			session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
 			const NkArFlowResult &sub = world.GetLastFlow();
 			logger.Infof("  [info] sujet fixe : lacet %.5f rad attendu %.5f | %u candidats, %u ambigus, %u retenus\n",
@@ -609,7 +610,7 @@ int main() {
 			// main avant d'appliquer le suivi, et le test mesurerait zero pour
 			// une raison etrangere a ce qu'il pretend prouver. On part donc de
 			// l'etat courant et l'on mesure la DIFFERENCE de cumul.
-			session.ProcessFrame(background, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(background, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
 			const float32 before = world.GetBlindRotationDeg().y;
 			const float32 stepYaw = 0.15f * math::NK_PI_F / 180.f;
@@ -617,7 +618,7 @@ int main() {
 			const uint32 steps = 12;
 			for (uint32 s = 1; s <= steps; ++s) {
 				WarpByRotation(background, frame, W, H, K, stepYaw * float32(s), 0.f, 0.f);
-				session.ProcessFrame(frame, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+				session.ProcessFrame(frame, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 				world.Update(session);
 			}
 
@@ -656,10 +657,10 @@ int main() {
 
 			const float32 poorYaw = 0.6f * math::NK_PI_F / 180.f;
 			WarpByRotation(poor, poorRot, W, H, K, poorYaw, 0.f, 0.f);
-			session.ProcessFrame(poor, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(poor, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
 			const float32 poorBefore = world.GetBlindRotationDeg().y;
-			session.ProcessFrame(poorRot, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(poorRot, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
 			const NkArFlowResult &poorFlow = world.GetLastFlow();
 			const float32 poorMeasured = world.GetBlindRotationDeg().y - poorBefore;
@@ -679,10 +680,10 @@ int main() {
 		// suivi paresseux : un objet pose deriverait tout seul, sans que
 		// personne n'ait bouge.
 		WarpByRotation(background, second, W, H, K, 0.f, 0.f, 0.f);
-		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		world.Update(session);
 		const float32 stillBefore = world.GetBlindRotationDeg().y;
-		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 		world.Update(session);
 		CHECK(Near(world.GetBlindRotationDeg().y - stillBefore, 0.f, 0.02f),
 			  "suivi image : camera immobile, aucune rotation inventee");
@@ -697,7 +698,7 @@ int main() {
 		strict.maxBlindFrames = 3;
 		world.Initialize(strict);
 		for (uint32 f = 0; f < 6u; ++f) {
-			session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_AR_GRAY8);
+			session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray_8);
 			world.Update(session);
 		}
 

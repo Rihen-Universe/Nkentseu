@@ -595,7 +595,7 @@ int nkmain(const NkEntryState &state) {
 		// ensuite en place — on peut ranger la carte. C'est le modele
 		// « carte -> systeme solaire ». Valable camera FIXE (poste, borne).
 		if (NkFlag("NK_AR_ANCHOR")) {
-			arCfg.anchorMode = nkxr::NkArAnchorMode::NK_AR_ANCHOR_PERSISTENT;
+			arCfg.anchorMode = nkxr::NkArAnchorMode::NK_ArAnchorMode_Persistent;
 		}
 	}
 	// Le MONDE : repere commun, stable, independant de la camera. Les objets y
@@ -1005,7 +1005,7 @@ int nkmain(const NkEntryState &state) {
 		const bool analyze = newFrame && !waitingForCamera;
 		if (analyze) {
 			visible = arSession.ProcessFrame(frameRGBA, arWidth, arHeight, arWidth * 4u,
-											 nkxr::NkArImageFormat::NK_AR_RGBA8);
+											 nkxr::NkArImageFormat::NK_ArImageFormat_RGBA8);
 		}
 		renderer->GetTextures()->Update(videoTex, frameRGBA, arWidth * 4u);
 		// Le monde se met à jour APRÈS la détection : il en tire la pose de la

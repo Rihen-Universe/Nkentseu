@@ -9,7 +9,7 @@
 //   - Chaque refus est JOURNALISÉ : une transition illégale silencieuse est
 //     la première cause de « ça marche sur le simulateur, pas sur le casque ».
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -25,14 +25,14 @@ namespace nkentseu {
 
 		// ── Fabrique de backend ──────────────────────────────────────────────
 
-		NKIXrBackend *NkXrBackendFactory::Create(const NkXrSessionDesc &desc) {
-			NKIXrBackend *backend = nullptr;
+		NkIXrBackend *NkXrBackendFactory::Create(const NkXrSessionDesc &desc) {
+			NkIXrBackend *backend = nullptr;
 			switch (desc.backend) {
-				case NkXrBackendType::NK_XR_BACKEND_SIMULATOR: {
+				case NkXrBackendType::NK_XrBackendType_Simulator: {
 					backend = memory::NkGetDefaultAllocator().New<NkXrSimulatorBackend>();
 					break;
 				}
-				case NkXrBackendType::NK_XR_BACKEND_OPENXR: {
+				case NkXrBackendType::NK_XrBackendType_OpenXR: {
 					// Étape 2a : négociation + instance + système. La session
 					// de casque (liaison Vulkan) arrive en 2b — Initialize
 					// échoue proprement si aucun runtime/casque n'est là.
@@ -49,7 +49,7 @@ namespace nkentseu {
 			return backend;
 		}
 
-		void NkXrBackendFactory::Destroy(NKIXrBackend *&backend) {
+		void NkXrBackendFactory::Destroy(NkIXrBackend *&backend) {
 			if (backend == nullptr) {
 				return;
 			}
@@ -62,7 +62,7 @@ namespace nkentseu {
 		// ── Cycle de vie de la session ───────────────────────────────────────
 
 		NkXrSession *NkXrSession::Create(const NkXrSessionDesc &desc) {
-			NKIXrBackend *backend = NkXrBackendFactory::Create(desc);
+			NkIXrBackend *backend = NkXrBackendFactory::Create(desc);
 			if (backend == nullptr) {
 				return nullptr;
 			}
@@ -135,7 +135,7 @@ namespace nkentseu {
 		}
 
 		bool NkXrSession::Begin() {
-			if (mBackend->GetState() != NkXrSessionState::NK_XR_STATE_READY) {
+			if (mBackend->GetState() != NkXrSessionState::NK_XrSessionState_Ready) {
 				logger.Errorf("[NKXR] Begin() refusé : la session n'est pas READY (état %d).\n", int(mBackend->GetState()));
 				return false;
 			}
@@ -145,7 +145,7 @@ namespace nkentseu {
 
 		bool NkXrSession::End() {
 			const NkXrSessionState state = mBackend->GetState();
-			if (state != NkXrSessionState::NK_XR_STATE_STOPPING) {
+			if (state != NkXrSessionState::NK_XrSessionState_Stopping) {
 				logger.Errorf("[NKXR] End() refusé : attendu en STOPPING seulement (état %d).\n", int(state));
 				return false;
 			}
@@ -275,7 +275,7 @@ namespace nkentseu {
 			// Les entrées ne sont routées qu'en FOCUSED — c'est le contrat qui
 			// évite qu'une app reçoive les clics pendant qu'un menu système
 			// (ou une autre app du casque) a la main.
-			if (mBackend->GetState() != NkXrSessionState::NK_XR_STATE_FOCUSED) {
+			if (mBackend->GetState() != NkXrSessionState::NK_XrSessionState_Focused) {
 				return false;
 			}
 

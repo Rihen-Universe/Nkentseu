@@ -1,5 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// tests/sonde_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
+// tests/probe_openxr_blend.cpp — demander au runtime OpenXR ce qu'il annonce,
 // sans ouvrir de fenetre ni de renderer.
 //
 // ⚠️ C'EST UN INSTRUMENT, PAS UN PRODUIT, PAS UNE DEMO.
@@ -53,7 +54,7 @@
 // Construction (pas de bibliotheque a lier : le loader est ouvert dynamiquement,
 // comme le fait NkXrOpenXRBackend) :
 //   clang++ -std=c++17 -O2 -IExternals/Libs/NKOpenXR/include \
-//       Kernel/Runtime/NKXR/tests/sonde_openxr_blend.cpp -o /tmp/sonde_xr.exe
+//       Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp -o /tmp/probe_xr.exe
 // =============================================================================
 #define XR_USE_PLATFORM_WIN32
 #include <openxr/openxr.h>
@@ -246,7 +247,7 @@ int main() {
 	XrInstanceCreateInfo ci{};
 	ci.type = XR_TYPE_INSTANCE_CREATE_INFO;
 	ci.applicationInfo.apiVersion = XR_CURRENT_API_VERSION;
-	snprintf(ci.applicationInfo.applicationName, XR_MAX_APPLICATION_NAME_SIZE, "sonde_openxr_blend");
+	snprintf(ci.applicationInfo.applicationName, XR_MAX_APPLICATION_NAME_SIZE, "probe_openxr_blend");
 	ci.applicationInfo.applicationVersion = 1;
 
 	XrInstance instance = XR_NULL_HANDLE;

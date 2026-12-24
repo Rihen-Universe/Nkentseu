@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 # =============================================================================
 # Banc NKXR — construit les trois auto-tests.
 #
@@ -19,7 +20,7 @@
 # CE QUE CE SCRIPT CONSTRUIT — deux bancs et un instrument, pas trois tests :
 #     test_xr.exe          AUTO-TEST, a un verdict.  66 controles.
 #     test_ar.exe          AUTO-TEST, a un verdict.  82 controles.
-#     outil_ar_image.exe   INSTRUMENT. AUCUN verdict : il rend 0 qu'il detecte
+#     tool_ar_image.exe    INSTRUMENT. AUCUN verdict : il rend 0 qu'il detecte
 #                          cinq marqueurs ou zero, donc il ne peut pas echouer
 #                          et ne compte dans AUCUN total. Renomme le 2026-08-17
 #                          (il s'appelait test_ar_image) : son nom le faisait
@@ -37,5 +38,5 @@ LIBS="-Wl,--start-group $L/NKXR.lib $L/NKWindow.lib $L/NKEvent.lib $L/NKImage.li
 mkdir -p Build/Tests/nkxrtests
 clang++ -std=c++17 -O2 $D $I Kernel/Runtime/NKXR/tests/test_ar.cpp $LIBS -o Build/Tests/nkxrtests/test_ar.exe
 clang++ -std=c++17 -O2 $D $I Kernel/Runtime/NKXR/tests/test_xr.cpp $LIBS -o Build/Tests/nkxrtests/test_xr.exe
-clang++ -std=c++17 -O2 $D $I Kernel/Runtime/NKXR/tests/outil_ar_image.cpp $LIBS -o Build/Tests/nkxrtests/outil_ar_image.exe
+clang++ -std=c++17 -O2 $D $I Kernel/Runtime/NKXR/tests/tool_ar_image.cpp $LIBS -o Build/Tests/nkxrtests/tool_ar_image.exe
 echo BUILT

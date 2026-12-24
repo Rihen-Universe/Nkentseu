@@ -1,5 +1,6 @@
 /**
  * @file NkXrSwapchain.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La swapchain XR d'un œil et sa discipline Acquire, rendre, Release.
  * @ingroup NKXR
  */
@@ -21,7 +22,7 @@
 //   - Zéro allocation : tableau d'images à taille fixe. Quatre suffisent, les
 //     runtimes réels en donnent 2 ou 3.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -36,6 +37,7 @@ namespace nkentseu {
 	namespace xr {
 
 		/**
+		 * @struct NkXrSwapchainDesc
 		 * @brief La description d'une swapchain XR : taille en pixels, nombre d'images (1 à 4), œil et nom lisible.
 		 * @ingroup NKXR
 		 */
@@ -46,11 +48,12 @@ namespace nkentseu {
 			// 1 image = rendu direct dans une cible unique (le cas simulateur :
 			// le compositeur lit la cible après le rendu, pas en parallèle).
 			uint32 imageCount = 1;
-			NkXrEye eye = NkXrEye::NK_XR_EYE_LEFT;
+			NkXrEye eye = NkXrEye::NK_XrEye_Left;
 			const char *name = "";
 		};
 
 		/**
+		 * @class NkXrSwapchain
 		 * @brief La swapchain XR d'un œil : une file d'images à taille fixe et la discipline Acquire, rendre, Release.
 		 *   Les images GPU sont des handles opaques posés par l'application (simulateur) ou fournis par le runtime (OpenXR).
 		 * @note Le détail : Docs/reference/fr/NKXR/NkXrSwapchain.md
@@ -62,6 +65,7 @@ namespace nkentseu {
 				static constexpr uint32 kMaxImages = 4u;
 
 				/**
+				 * @fn Init
 				 * @brief Prépare la swapchain : copie la description, remet la file à la première image, efface les handles.
 				 * @param desc La description ; largeur et hauteur non nulles, imageCount entre 1 et kMaxImages.
 				 * @return false si la description est refusée (rien n'est modifié), true sinon.
@@ -86,6 +90,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetWidth
 				 * @brief La largeur des images.
 				 * @return La largeur en pixels.
 				 */
@@ -94,6 +99,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetHeight
 				 * @brief La hauteur des images.
 				 * @return La hauteur en pixels.
 				 */
@@ -102,6 +108,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetImageCount
 				 * @brief Le nombre d'images de la file.
 				 * @return Entre 1 et kMaxImages après un Init réussi.
 				 */
@@ -110,8 +117,9 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetEye
 				 * @brief L'œil que sert cette swapchain.
-				 * @return NK_XR_EYE_LEFT ou NK_XR_EYE_RIGHT.
+				 * @return NK_XrEye_Left ou NK_XrEye_Right.
 				 */
 				NkXrEye GetEye() const noexcept {
 					return mDesc.eye;
@@ -121,6 +129,7 @@ namespace nkentseu {
 				// NkTexHandle, id RHI, peu importe : la swapchain ne les
 				// interprète pas, elle les restitue à la composition).
 				/**
+				 * @fn SetImageNative
 				 * @brief Enregistre le handle GPU d'une image (NkTexHandle, identifiant RHI : la swapchain ne l'interprète pas).
 				 * @param index L'indice de l'image ; ignoré s'il dépasse imageCount.
 				 * @param native Le handle opaque de l'image.
@@ -132,6 +141,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetImageNative
 				 * @brief Le handle GPU enregistré pour une image.
 				 * @param index L'indice de l'image.
 				 * @return Le handle, ou 0 si l'indice dépasse imageCount ou si rien n'a été enregistré.
@@ -143,6 +153,7 @@ namespace nkentseu {
 				// Refuse le double-Acquire : c'est l'erreur que les runtimes
 				// réels sanctionnent, autant qu'elle soit impossible dès ici.
 				/**
+				 * @fn AcquireImage
 				 * @brief Acquiert la prochaine image de la file ; un second Acquire sans Release est refusé.
 				 * @param outIndex Reçoit l'indice de l'image acquise (inchangé en cas de refus).
 				 * @return false si une image est déjà acquise, true sinon.
@@ -158,6 +169,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ReleaseImage
 				 * @brief Relâche l'image acquise et avance la file d'une image.
 				 * @return false si aucune image n'était acquise, true sinon.
 				 */
@@ -172,6 +184,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsAcquired
 				 * @brief Dit si une image est acquise et pas encore relâchée.
 				 * @return true entre AcquireImage et ReleaseImage.
 				 */
@@ -182,6 +195,7 @@ namespace nkentseu {
 				// Index de la DERNIÈRE image relâchée : celle qu'une couche
 				// peut légitimement référencer à EndFrame.
 				/**
+				 * @fn GetLastReleasedIndex
 				 * @brief L'indice de la DERNIÈRE image relâchée : celle qu'une couche peut référencer à EndFrame.
 				 * @return L'indice de l'image précédant la prochaine à acquérir.
 				 */

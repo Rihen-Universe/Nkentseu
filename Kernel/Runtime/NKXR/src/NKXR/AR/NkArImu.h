@@ -1,5 +1,6 @@
 /**
  * @file NkArImu.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La centrale inertielle : la rotation de l'appareil par ses capteurs (Android).
  * @ingroup NKXR
  */
@@ -28,7 +29,7 @@
 //     est un cadeau : elle donne gratuitement la normale du sol, dont la
 //     détection de plans aura besoin.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -43,6 +44,7 @@ namespace nkentseu {
 	namespace xr {
 
 		/**
+		 * @struct NkArImuSample
 		 * @brief Ce que rend la centrale inertielle à chaque lecture : l'incrément de rotation et la direction de la pesanteur, dans le repère de l'appareil.
 		 * @ingroup NKXR
 		 */
@@ -67,6 +69,7 @@ namespace nkentseu {
 		// poliment « pas disponible » — une application peut donc l'appeler
 		// partout sans se garder elle-même.
 		/**
+		 * @class NkArImu
 		 * @brief La centrale inertielle : la rotation de l'appareil mesurée par ses capteurs (gyroscope, accéléromètre), pas par l'image.
 		 *   Sur Android seulement (ASensorManager) ; ailleurs elle rend « pas disponible ». Ne donne PAS la translation.
 		 * @note Le détail : Docs/reference/fr/NKXR/NkArImu.md
@@ -75,17 +78,20 @@ namespace nkentseu {
 		class NkArImu {
 			public:
 				/**
+				 * @fn Initialize
 				 * @brief Ouvre les capteurs (gyroscope, accéléromètre) et leur file d'événements sur le fil appelant.
 				 * @return false hors d'Android, ou si l'appareil n'a ni gyroscope ni accéléromètre, ou si la file est refusée (journalisé).
 				 */
 				bool Initialize();
 
 				/**
+				 * @fn Shutdown
 				 * @brief Ferme les capteurs et la file ; la centrale n'est plus disponible.
 				 */
 				void Shutdown();
 
 				/**
+				 * @fn IsAvailable
 				 * @brief Dit si la centrale a été ouverte avec succès.
 				 * @return true après un Initialize réussi et avant Shutdown.
 				 */
@@ -94,6 +100,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Poll
 				 * @brief Consomme les mesures arrivées depuis l'appel précédent et rend
 				 * la rotation cumulée sur cet intervalle. À appeler une fois par
 				 * image : les mesures arrivent beaucoup plus vite que les images,

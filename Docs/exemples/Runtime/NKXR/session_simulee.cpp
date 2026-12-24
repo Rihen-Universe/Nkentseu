@@ -42,7 +42,7 @@ int main() {
 	const bool waited = session->WaitFrame(frame);
 	const bool opened = session->BeginFrame();
 	NkXrView views[NK_XR_EYE_COUNT];
-	const NkXrSpace stage(NkXrSpaceType::NK_XR_SPACE_STAGE);
+	const NkXrSpace stage(NkXrSpaceType::NK_XrSpaceType_Stage);
 	const bool located = session->LocateViews(stage, frame.predictedDisplayTime, views);
 	NkXrFrameEndInfo end;
 	end.displayTime = frame.predictedDisplayTime;

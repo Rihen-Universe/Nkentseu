@@ -1,5 +1,6 @@
 /**
  * @file NkArMarker.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La détection de marqueurs plans et l'estimation de leur pose, écrites de zéro.
  * @ingroup NKXR
  */
@@ -29,7 +30,7 @@
 //   - Homographie par DLT sur 4 correspondances (résolution 8×8 par Gauss)
 //   - Pose plane depuis l'homographie (décomposition de Zhang, réorthonormée)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
@@ -49,6 +50,7 @@ namespace nkentseu {
 		// Sans eux, une pose n'a pas d'échelle : c'est la focale qui dit si un
 		// marqueur est petit et proche ou grand et loin.
 		/**
+		 * @struct NkArCameraIntrinsics
 		 * @brief Les paramètres intrinsèques d'une caméra : focales et centre optique, en pixels. Sans eux, une pose n'a pas d'échelle.
 		 * @ingroup NKXR
 		 */
@@ -63,6 +65,7 @@ namespace nkentseu {
 			// calibration viendra (damier), mais mieux vaut une pose à 10 %
 			// près que pas d'AR du tout.
 			/**
+			 * @fn FromFovX
 			 * @brief Estime les intrinsèques d'une caméra non calibrée à partir d'un champ horizontal supposé (pixels carrés, centre au milieu).
 			 * @param width La largeur de l'image, en pixels.
 			 * @param height La hauteur de l'image, en pixels.
@@ -82,6 +85,7 @@ namespace nkentseu {
 
 		// ── Un marqueur détecté ──────────────────────────────────────────────
 		/**
+		 * @struct NkArDetection
 		 * @brief Un marqueur détecté : son code, ses quatre coins en pixels (sens horaire, coin 0 = repère du code) et son côté moyen.
 		 * @ingroup NKXR
 		 */
@@ -93,6 +97,7 @@ namespace nkentseu {
 
 		// ── Réglages de détection ────────────────────────────────────────────
 		/**
+		 * @struct NkArDetectorConfig
 		 * @brief Les réglages du détecteur de marqueurs : taille de la grille du code, taille minimale, échantillonnage, seuillage (Otsu, fixe ou adaptatif), compteurs de diagnostic.
 		 * @ingroup NKXR
 		 */
@@ -134,6 +139,7 @@ namespace nkentseu {
 		// l'encre). C'est LA façon de savoir pourquoi un marqueur n'est pas vu
 		// — on regarde ce que le détecteur regarde, au lieu de supposer.
 		/**
+		 * @fn NkArDetectMarkers
 		 * @brief Détecte les marqueurs d'une image en niveaux de gris (seuillage, contours, quadrilatères, lecture du code).
 		 * @param gray L'image, un octet par pixel, width × height, lignes contiguës.
 		 * @param width La largeur, en pixels (8 au moins).
@@ -151,6 +157,7 @@ namespace nkentseu {
 		// dans NKXR) : le marqueur est un carré de côté sizeMeters, centré sur
 		// son origine, dans le plan z = 0.
 		/**
+		 * @fn NkArPoseFromDetection
 		 * @brief La pose d'un marqueur dans le repère de la caméra (avant = -Z), par l'homographie de ses coins.
 		 *   Le marqueur est un carré de côté sizeMeters, centré sur son origine, dans le plan z = 0.
 		 * @param detection Le marqueur détecté.
@@ -168,6 +175,7 @@ namespace nkentseu {
 		// noire d'une cellule, puis gridBits × gridBits cellules utiles.
 		// Le carré NOIR mesure donc (gridBits+2)/(gridBits+4) de l'image.
 		/**
+		 * @fn NkArRenderMarker
 		 * @brief Dessine l'image carrée d'un marqueur (pour l'imprimer, et pour les tests) : marge blanche d'une cellule, bordure noire d'une cellule, puis gridBits × gridBits cellules du code.
 		 * @param id Le code à dessiner ; ses bits remplissent les cellules utiles.
 		 * @param gridBits Le nombre de cellules utiles par côté.
