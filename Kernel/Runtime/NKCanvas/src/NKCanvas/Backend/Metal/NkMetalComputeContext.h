@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkMetalComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le calcul (compute shaders) sur Metal.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkMetalComputeContext.h — Compute Metal via MTLComputeCommandEncoder
 // =============================================================================
@@ -9,6 +15,13 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le calcul (compute shaders) sur Metal : tampons MTLBuffer, nuanceurs MSL compilés au vol, un encodeur
+	 *        MTLComputeCommandEncoder par Dispatch. Init crée son propre MTLDevice ; InitFromGraphicsContext reprend
+	 *        le device et la file d'un contexte Metal. Dispatch attend la fin du travail (waitUntilCompleted). Pas de
+	 *        réels 64 bits : SupportsFloat64 rend false.
+	 * @ingroup CanvasModule
+	 */
 	class NkMetalComputeContext final : public NkIComputeContext {
 		public:
 			NkMetalComputeContext() = default;

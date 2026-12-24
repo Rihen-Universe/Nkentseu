@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVulkanComputeContext.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le calcul (compute shaders) sur Vulkan.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkVulkanComputeContext.h - Vulkan compute queue wrapper
 // =============================================================================
@@ -14,6 +20,11 @@
 namespace nkentseu {
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
+	/**
+	 * @brief Les objets Vulkan d'un contexte de calcul : appareil (emprunté au contexte graphique), file, pool et
+	 *        tampon de commandes, fence. ownsDevice est faux : l'appareil n'est jamais détruit ici.
+	 * @ingroup CanvasModule
+	 */
 	struct NkVulkanComputeData {
 			VkDevice device = VK_NULL_HANDLE;
 			VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
@@ -26,12 +37,27 @@ namespace nkentseu {
 	};
 #endif
 
+	/**
+	 * @brief Le calcul (compute shaders) sur Vulkan, branché sur l'appareil d'un contexte graphique Vulkan.
+	 * @ingroup CanvasModule
+	 */
 	class NkVulkanComputeContext final : public NkIComputeContext {
 		public:
 			NkVulkanComputeContext() = default;
 			~NkVulkanComputeContext() override;
 
+			/**
+			 * @brief Le contexte autonome, NON écrit : rend toujours faux (journal « Standalone Vulkan compute not yet
+			 *        implemented »).
+			 * @param desc Ignoré.
+			 * @return Toujours faux ; passer par InitFromGraphicsContext.
+			 */
 			bool Init(const NkContextDesc &desc);
+			/**
+			 * @brief Emprunte l'appareil du contexte graphique, sa file de calcul (ou, à défaut, sa file graphique), et
+			 *        crée un pool de commandes dédié. Ne fait rien si gfx est nul ou invalide.
+			 * @param gfx Un contexte graphique Vulkan valide.
+			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 
 			bool IsValid() const override;

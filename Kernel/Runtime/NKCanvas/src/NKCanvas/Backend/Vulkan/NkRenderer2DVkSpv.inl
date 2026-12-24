@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderer2DVkSpv.inl
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les nuanceurs de NkVulkanRenderer2D, en source GLSL et en SPIR-V compilé.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRenderer2DVkSpv.inl - SPIR-V shaders for NkVulkanRenderer2D
 //

@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCanvasGuiApp.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La coquille NkCanvasApp avec l'interface NKGui, en en-tête seul (pour ne pas imposer NKGui aux dépendants de
+ *        NKCanvas).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkCanvasGuiApp.h — coquille NKCanvas + interface NKGui, EN-TETE SEUL
 //
@@ -61,47 +68,65 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief La coquille NkCanvasApp avec l'étage NKGui, en en-tête seul (pas de .cpp, pour ne pas imposer NKGui
+		 *        aux dépendants de NKCanvas) : contexte NKGui, backend, trois polices à identifiants de texture
+		 *        distincts, taille de police qui suit l'écran, liste d'affichage prête à chaque trame.
+		 * @ingroup CanvasModule
+		 */
 		class NkCanvasGuiApp : public NkCanvasApp {
 			protected:
-				/// (27/11/2026, scripts-22, la nettete du texte) Les trois polices NETTES (NkGuiFont::nette : un texel
-				/// par pixel) et leur courbe de couverture : a poser par l'application AVANT le chargement des polices
-				/// (son constructeur). Faux, 1 (defaut) : l'atlas d'avant, a l'identique.
+				/**
+				 * (27/11/2026, scripts-22, la nettete du texte) Les trois polices NETTES (NkGuiFont::nette : un texel
+				 * par pixel) et leur courbe de couverture : a poser par l'application AVANT le chargement des polices
+				 * (son constructeur). Faux, 1 (defaut) : l'atlas d'avant, a l'identique.
+				 */
 				bool mPolicesNettes = false;
 				float32 mGammaPolices = 1.f;
-				/// (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::calageVertical et calageHampes :
-				/// hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de couverture
-				/// (NkGuiFont::contrasteCouverture). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
+				/**
+				 * (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::calageVertical et calageHampes :
+				 * hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de couverture
+				 * (NkGuiFont::contrasteCouverture). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
+				 */
 				bool mCalagePolices = false;
 				float32 mContrastePolices = 0.f;
 
 				// --- A remplir par le jeu -------------------------------------
 
-				/// Dessin de la trame. `dl` est deja ouverte et sera soumise.
+				/**
+				 * Dessin de la trame. `dl` est deja ouverte et sera soumise.
+				 */
 				virtual void OnDraw(nkgui::NkGuiDrawList &dl) {
 					(void)dl;
 				}
 
-				/// Appele apres le chargement des polices. Rendre false = abandon.
+				/**
+				 * Appele apres le chargement des polices. Rendre false = abandon.
+				 */
 				virtual bool OnGuiInit() {
 					return true;
 				}
 
-				/// Le pas de temps du jeu. (OnUpdate est deja pris par le relais
-				/// interne du delta vers NKGui : le redefinir couperait la trame.)
+				/**
+				 * Le pas de temps du jeu. (OnUpdate est deja pris par le relais
+				 * interne du delta vers NKGui : le redefinir couperait la trame.)
+				 */
 				virtual void OnTick(float32 deltaTime) {
 					(void)deltaTime;
 				}
 
-				/// La taille du corps de texte, en pixels, pour cette mise en page.
-				/// Relue a chaque OnLayout : la police se recharge si elle change
-				/// de plus de 1,5 px.
-				///
-				/// ⚠️ AJOUTE LE 2026-09-29 POUR LES EDITEURS. Le defaut suit
-				/// l'ecran (petit cote x 0,036), ce qui est juste pour un JEU
-				/// qu'on lit a bout de bras sur un telephone -- et donne 27 px
-				/// sur un bureau de 760 px de haut : bien trop gros pour un
-				/// editeur dense (UnkenyEditor veut ~13 px). Le defaut ne change
-				/// pas : aucun jeu existant ne bouge tant qu'il ne le redefinit pas.
+				/**
+				 * La taille du corps de texte, en pixels, pour cette mise en page.
+				 * Relue a chaque OnLayout : la police se recharge si elle change
+				 * de plus de 1,5 px.
+				 *
+				 * ⚠️ AJOUTE LE 2026-09-29 POUR LES EDITEURS. Le defaut suit
+				 * l'ecran (petit cote x 0,036), ce qui est juste pour un JEU
+				 * qu'on lit a bout de bras sur un telephone -- et donne 27 px
+				 * sur un bureau de 760 px de haut : bien trop gros pour un
+				 * editeur dense (UnkenyEditor veut ~13 px). Le defaut ne change
+				 * pas : aucun jeu existant ne bouge tant qu'il ne le redefinit pas.
+				 */
 				virtual float32 TaillePoliceCorps(const NkLayoutInfo &lay) const noexcept {
 					return SuggestedBodyPx(lay);
 				}
@@ -120,64 +145,74 @@ namespace nkentseu {
 					return &mFontSmall;
 				}
 
-				/// L'identifiant de texture du symbole Rihen, ou 0 s'il n'a pas pu
-				/// etre rasterise.
-				///
-				/// ⚠️ ZERO EST UNE REPONSE, PAS UNE PANNE. L'appelant doit pouvoir
-				/// dessiner sans logo — un splash qui refuserait de s'afficher parce
-				/// qu'un decodage SVG a echoue transformerait un defaut cosmetique en
-				/// application morte.
+				/**
+				 * L'identifiant de texture du symbole Rihen, ou 0 s'il n'a pas pu
+				 * etre rasterise.
+				 *
+				 * ⚠️ ZERO EST UNE REPONSE, PAS UNE PANNE. L'appelant doit pouvoir
+				 * dessiner sans logo — un splash qui refuserait de s'afficher parce
+				 * qu'un decodage SVG a echoue transformerait un defaut cosmetique en
+				 * application morte.
+				 */
 				uint32 LogoRihenTexId() const noexcept {
 					return mLogoPret ? NkRihenMarqueTexId() : 0u;
 				}
 
-				/// Le LOGO COMPLET — le mot RIHEN dessine, pas seulement le
-				/// symbole. Zero s'il n'a pas pu etre rasterise.
-				///
-				/// Rodolf, le 13 septembre 2026 : « sur ces jeux le logo de
-				/// Rihen est deteriore contrairement a Pong ». Pong affichait le
-				/// logo reel charge depuis le disque ; l'ouverture commune
-				/// n'avait que le symbole a 256 px et ecrivait le mot avec une
-				/// police. Zero reste une reponse : l'appelant retombe alors sur
-				/// le symbole, comme avant.
+				/**
+				 * Le LOGO COMPLET — le mot RIHEN dessine, pas seulement le
+				 * symbole. Zero s'il n'a pas pu etre rasterise.
+				 *
+				 * Rodolf, le 13 septembre 2026 : « sur ces jeux le logo de
+				 * Rihen est deteriore contrairement a Pong ». Pong affichait le
+				 * logo reel charge depuis le disque ; l'ouverture commune
+				 * n'avait que le symbole a 256 px et ecrivait le mot avec une
+				 * police. Zero reste une reponse : l'appelant retombe alors sur
+				 * le symbole, comme avant.
+				 */
 				uint32 LogoCompletRihenTexId() const noexcept {
 					return mLogoCompletPret ? NkRihenLogoTexId() : 0u;
 				}
 
-				/// Televerse une image RGBA (4 octets par pixel, lignes jointives)
-				/// sous `texId`, pour AddImage / AddImagePolygon.
-				///
-				/// ⚠️ AJOUTE LE 2026-09-29. Le backend est un membre PRIVE : une
-				/// application qui voulait dessiner une image devait en creer un
-				/// second (Mou le fait) — deux backends, deux jeux de textures.
-				/// Rend false avant OnGuiInit (aucun rendu) ou si le rendu refuse.
+				/**
+				 * Televerse une image RGBA (4 octets par pixel, lignes jointives)
+				 * sous `texId`, pour AddImage / AddImagePolygon.
+				 *
+				 * ⚠️ AJOUTE LE 2026-09-29. Le backend est un membre PRIVE : une
+				 * application qui voulait dessiner une image devait en creer un
+				 * second (Mou le fait) — deux backends, deux jeux de textures.
+				 * Rend false avant OnGuiInit (aucun rendu) ou si le rendu refuse.
+				 */
 				bool TeleverserImage(uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
 					return mGuiReady && mGuiBackend.UploadImageRGBA(texId, rgba, w, h);
 				}
 
-				/// Televerse l'atlas d'une police SUPPLEMENTAIRE (chargee par
-				/// l'application) sous son `texId`.
-				///
-				/// ⚠️ AJOUTE LE 2026-10-01, POUR LE TERMINAL D'UNKENYEDITOR : il lui
-				/// faut une police a chasse fixe, et les trois polices de cette
-				/// coquille sont proportionnelles. Meme raison que TeleverserImage :
-				/// le backend est prive, et un second backend ferait un second jeu de
-				/// textures. Le `texId` doit etre DISTINCT des trois polices d'ici
-				/// (voir l'en-tete du fichier, piege n.1). Rend false avant
-				/// OnGuiInit ou si la police n'a pas d'atlas.
+				/**
+				 * Televerse l'atlas d'une police SUPPLEMENTAIRE (chargee par
+				 * l'application) sous son `texId`.
+				 *
+				 * ⚠️ AJOUTE LE 2026-10-01, POUR LE TERMINAL D'UNKENYEDITOR : il lui
+				 * faut une police a chasse fixe, et les trois polices de cette
+				 * coquille sont proportionnelles. Meme raison que TeleverserImage :
+				 * le backend est prive, et un second backend ferait un second jeu de
+				 * textures. Le `texId` doit etre DISTINCT des trois polices d'ici
+				 * (voir l'en-tete du fichier, piege n.1). Rend false avant
+				 * OnGuiInit ou si la police n'a pas d'atlas.
+				 */
 				bool TeleverserPolice(const nkgui::NkGuiFont &f) noexcept {
 					return mGuiReady && f.pixels != nullptr && f.atlasW > 0 && f.atlasH > 0 &&
 						   mGuiBackend.UploadFontGray8(f.TexId(), f.pixels, f.atlasW, f.atlasH);
 				}
 
-				/// Le meme relais, en fonction LIBRE : `app` est l'application.
-				/// C'est la forme qu'attend unkeny::NkTextures2D::Brancher, qui ne
-				/// connait pas NKCanvas :
-				///     mTextures.Brancher(&NkCanvasGuiApp::RelaisTeleversement,
-				///                        static_cast<NkCanvasGuiApp *>(this));
-				/// ⚠️ Le static_cast n'est pas decoratif : passer `this` d'une classe
-				/// derivee a heritage multiple donnerait une adresse decalee, et ce
-				/// relais la relirait comme un NkCanvasGuiApp.
+				/**
+				 * Le meme relais, en fonction LIBRE : `app` est l'application.
+				 * C'est la forme qu'attend unkeny::NkTextures2D::Brancher, qui ne
+				 * connait pas NKCanvas :
+				 *     mTextures.Brancher(&NkCanvasGuiApp::RelaisTeleversement,
+				 *                        static_cast<NkCanvasGuiApp *>(this));
+				 * ⚠️ Le static_cast n'est pas decoratif : passer `this` d'une classe
+				 * derivee a heritage multiple donnerait une adresse decalee, et ce
+				 * relais la relirait comme un NkCanvasGuiApp.
+				 */
 				static bool RelaisTeleversement(void *app, uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
 					return app != nullptr && static_cast<NkCanvasGuiApp *>(app)->TeleverserImage(texId, rgba, w, h);
 				}
@@ -188,8 +223,10 @@ namespace nkentseu {
 				//   aussi (a l'application de la diviser : EchelleRendu()). Les polices de la coquille sont
 				//   rasterisees a leur taille physique puis converties. k = 1 (le defaut) : l'identite.
 				// =============================================================
-				/// L'echelle voulue pour cette mise en page (relue a chaque OnLayout). 1 par defaut : aucun jeu,
-				/// aucune application existante ne bouge tant qu'elle ne la redefinit pas.
+				/**
+				 * L'echelle voulue pour cette mise en page (relue a chaque OnLayout). 1 par defaut : aucun jeu,
+				 * aucune application existante ne bouge tant qu'elle ne la redefinit pas.
+				 */
 				virtual float32 EchelleVoulue(const NkLayoutInfo &lay) const noexcept {
 					(void)lay;
 					return 1.f;
@@ -203,7 +240,9 @@ namespace nkentseu {
 				float32 HauteurLogique() const noexcept {
 					return static_cast<float32>(Layout().height) / mEchelleRendu;
 				}
-				/// Pose k (borne a [1, 4]) : le dorsal, la taille de l'interface en points, les polices rechargees.
+				/**
+				 * Pose k (borne a [1, 4]) : le dorsal, la taille de l'interface en points, les polices rechargees.
+				 */
 				void AppliquerEchelle(float32 k) noexcept {
 					k = k < 1.f ? 1.f : (k > 4.f ? 4.f : k);
 					const bool change = k != mEchelleRendu;
@@ -217,13 +256,17 @@ namespace nkentseu {
 						LoadFonts(TaillePoliceCorps(Layout()));
 					}
 				}
-				/// Une police chargee a sa taille PHYSIQUE (taille en points x EchelleRendu()) : ses metriques passent
-				/// en points, puis elle part au GPU. A k = 1 : TeleverserPolice, a l'identique.
+				/**
+				 * Une police chargee a sa taille PHYSIQUE (taille en points x EchelleRendu()) : ses metriques passent
+				 * en points, puis elle part au GPU. A k = 1 : TeleverserPolice, a l'identique.
+				 */
 				bool ConvertirEtTeleverserPolice(nkgui::NkGuiFont &f) noexcept {
 					mGuiBackend.ConvertirPolice(f);
 					return TeleverserPolice(f);
 				}
-				/// Pour les bancs : la table de recalage d'une police convertie.
+				/**
+				 * Pour les bancs : la table de recalage d'une police convertie.
+				 */
 				const NkTableEchelle *TableEchelle(uint32 texId) const noexcept {
 					return mGuiBackend.TableEchelle(texId);
 				}
@@ -312,15 +355,21 @@ namespace nkentseu {
 					logger.Info("[nkcanvasgui] reprise : {0} textures refaites depuis leur copie CPU, {1} en echec", refaites, echecs);
 					OnGuiPeripheriqueRecree(refaites, echecs);
 				}
-				/// L'application sauve ce qui doit l'etre (avant la recreation, qui peut echouer).
+				/**
+				 * L'application sauve ce qui doit l'etre (avant la recreation, qui peut echouer).
+				 */
 				virtual void OnGuiPeripheriquePerdu() {
 				}
-				/// Les textures sont refaites (`echecs` : celles qui ne l'ont pas ete).
+				/**
+				 * Les textures sont refaites (`echecs` : celles qui ne l'ont pas ete).
+				 */
 				virtual void OnGuiPeripheriqueRecree(int32 refaites, int32 echecs) {
 					(void)refaites;
 					(void)echecs;
 				}
-				/// Les textures que l'interface tient (polices + images) : les bancs de longue duree.
+				/**
+				 * Les textures que l'interface tient (polices + images) : les bancs de longue duree.
+				 */
 				uint32 TexturesDeLInterface() const noexcept {
 					return mGuiBackend.TexturesTenues();
 				}
@@ -375,13 +424,17 @@ namespace nkentseu {
 					return px < bas ? bas : (px > haut ? haut : px);
 				}
 
-				/// (nkora-ios-2) Les contre-epreuves des polices de la coquille (la meme variable que NkCanvasApp.cpp).
+				/**
+				 * (nkora-ios-2) Les contre-epreuves des polices de la coquille (la meme variable que NkCanvasApp.cpp).
+				 */
 				static bool MutationPolice(const char *nom) noexcept {
 					const char *m = env::GetEnvVar("NK_CANVAS_MUTATION");
 					return m != nullptr && NkString(m) == nom;
 				}
 
-				/// Rasterise le symbole embarque et le televerse. Une seule fois.
+				/**
+				 * Rasterise le symbole embarque et le televerse. Une seule fois.
+				 */
 				void ChargerLogoRihen() {
 					if (mLogoPret) {
 						return;
@@ -407,15 +460,17 @@ namespace nkentseu {
 					}
 				}
 
-				/// Rasterise le LOGO COMPLET embarque et le televerse. Une fois.
-				///
-				/// Il est rasterise a sa definition d'affichage (1024 de large),
-				/// et non a 256 comme le symbole : c'est precisement l'ecart qui
-				/// faisait paraitre l'ouverture degradee a cote de Pong.
-				///
-				/// Un echec N'EST PAS une panne : l'ouverture retombe sur le
-				/// symbole. On le DIT, comme pour le symbole, pour que la cause
-				/// ne se cherche pas dans le splash.
+				/**
+				 * Rasterise le LOGO COMPLET embarque et le televerse. Une fois.
+				 *
+				 * Il est rasterise a sa definition d'affichage (1024 de large),
+				 * et non a 256 comme le symbole : c'est precisement l'ecart qui
+				 * faisait paraitre l'ouverture degradee a cote de Pong.
+				 *
+				 * Un echec N'EST PAS une panne : l'ouverture retombe sur le
+				 * symbole. On le DIT, comme pour le symbole, pour que la cause
+				 * ne se cherche pas dans le splash.
+				 */
 				void ChargerLogoCompletRihen() {
 					if (mLogoCompletPret) {
 						return;
@@ -438,13 +493,17 @@ namespace nkentseu {
 					}
 				}
 
-				/// (03/12/2026, antialiasing-2) le texte coupe, transmis au dorsal d'interface (NkGuiCanvasBackend)
+				/**
+				 * (03/12/2026, antialiasing-2) le texte coupe, transmis au dorsal d'interface (NkGuiCanvasBackend)
+				 */
 				void PoserTexteCoupeAuDorsal() noexcept {
 					mGuiBackend.PoserTexteCoupe(TexteCoupePourLeDorsal());
 				}
 
-				/// (antialiasing-2) ChangerTexteCoupe en cours de route : les trois polices sont retéléversées depuis leur
-				/// atlas (sans les rasteriser de nouveau) ; seuil et filtre suivent.
+				/**
+				 * (antialiasing-2) ChangerTexteCoupe en cours de route : les trois polices sont retéléversées depuis leur
+				 * atlas (sans les rasteriser de nouveau) ; seuil et filtre suivent.
+				 */
 				void OnTexteCoupeChange() override {
 					PoserTexteCoupeAuDorsal();
 					if (!mGuiReady) {

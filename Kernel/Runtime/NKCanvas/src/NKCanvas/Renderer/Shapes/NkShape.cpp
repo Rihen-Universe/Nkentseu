@@ -4,7 +4,7 @@
 //
 // Pattern : on compose states.transform avec notre GetTransform() (transformable
 // herite), on triangule la liste de points en fan (convex only), puis on
-// submit en NK_TRIANGLES via target.Draw(raw vertices). Outline en NK_LINES.
+// submit en NK_TRIANGLES via target.Draw(raw vertices). Outline en ruban de NK_TRIANGLES (plus bas).
 // =============================================================================
 
 #include "NKCanvas/Renderer/Shapes/NkShape.h"

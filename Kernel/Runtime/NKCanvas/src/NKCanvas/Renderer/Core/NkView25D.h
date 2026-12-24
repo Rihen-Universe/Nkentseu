@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkView25D.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La vue 2.5D : une vue 2D avec l'inclinaison de la caméra.
+ * @ingroup CanvasModule
+ */
 // NkView25D.h : la vue 2.5D : une NkView2D (centre, taille, rotation) à laquelle on ajoute l'inclinaison de la caméra,
 // la lumière et la HAUTEUR z. Créé le 05/11/2026 (Rodolf : « on ne peut pas créer une NkView héritée de NkView2D
 // qui a cet effet ? »). Remplace la structure Camera du jeu.
@@ -55,7 +61,17 @@
 namespace nkentseu {
 namespace renderer {
 
+/**
+ * @brief La vue 2.5D : une NkView2D (centre et taille de la zone visible, sans rotation) à laquelle s'ajoutent
+ *        l'inclinaison de la caméra (tilt = tan phi), la direction de la lumière pour les ombres portées et la taille
+ *        de la fenêtre. Elle projette un point du monde (x, y, hauteur z) en pixels de fenêtre par une projection
+ *        orthographique oblique, ramène un pixel au sol, et donne la profondeur du tri du peintre. Par défaut : une vue
+ *        neutre de 540 x 1000 pixels.
+ */
 struct NkView25D : NkView2D {
+    /**
+     * @brief Le vecteur 2D de flottants de NKMath, nommé ici pour la structure.
+     */
     using NkVec2f = nkentseu::math::NkVec2f;
 
     // Inclinaison de la caméra : tan(phi). 0.65 correspond à phi = 33 degrés environ. Sans unité (rapport de longueurs).
@@ -78,6 +94,12 @@ struct NkView25D : NkView2D {
     // Vue NEUTRE de w x h pixels : échelle 1, aucun décalage (Project rend la même chose que l'ancienne formule
     // (x, y * tilt - z) avec une origine nulle).
     //   w, h : taille de la fenêtre en pixels.
+    /**
+     * @brief Pose une vue neutre : une unité du plan vaut un pixel, le coin haut gauche visible est l'origine, sans
+     *        rotation.
+     * @param w La largeur de la fenêtre, en pixels.
+     * @param h La hauteur de la fenêtre, en pixels.
+     */
     void Neutral(float w, float h)
     {
         // La fenêtre fait w x h pixels.
@@ -95,6 +117,15 @@ struct NkView25D : NkView2D {
     //   winW, winH : taille de la fenêtre en pixels.   refW, refH : taille du monde de référence en unités de plan.
     // Rend le plus petit des deux rapports (le monde de référence tient entièrement dans la fenêtre), mais jamais moins
     // de 0.2 pour éviter une échelle nulle ou négative sur une fenêtre minuscule.
+    /**
+     * @brief L'échelle d'adaptation, en pixels de fenêtre par unité du plan : la plus petite des deux échelles qui font
+     *        tenir le monde de référence dans la fenêtre, au moins 0,2.
+     * @param winW La largeur de la fenêtre, en pixels.
+     * @param winH La hauteur de la fenêtre, en pixels.
+     * @param refW La largeur du monde de référence, en unités du plan (non nulle).
+     * @param refH La hauteur du monde de référence, en unités du plan (non nulle).
+     * @return min(winW / refW, winH / refH), ramené à 0,2 s'il est plus petit.
+     */
     static float ScaleFor(float winW, float winH, float refW, float refH)
     {
         // Rapport sur la largeur : combien de pixels par unité de plan si on remplit la largeur.
@@ -110,6 +141,15 @@ struct NkView25D : NkView2D {
     // Adapte la vue à une fenêtre de winW x winH pixels pour un monde de référence refW x refH (voir l'en-tête).
     // Le centre est conservé relativement au coin haut-gauche de la zone visible : on le remet donc à size / 2 ; l'appelant
     // décale ensuite `center` selon sa mise en page (le point du plan qui doit tomber au centre de la fenêtre).
+    /**
+     * @brief Adapte la vue à la fenêtre : rapport conservé, tout le monde de référence visible, et plus de monde montré
+     *        sur l'axe en trop au lieu de bandes noires. Le centre est remis au milieu de la zone visible ; l'appelant
+     *        le déplace ensuite.
+     * @param winW La largeur de la fenêtre, en pixels.
+     * @param winH La hauteur de la fenêtre, en pixels.
+     * @param refW La largeur du monde de référence, en unités du plan.
+     * @param refH La hauteur du monde de référence, en unités du plan.
+     */
     void Adapt(float winW, float winH, float refW, float refH)
     {
         // Une seule échelle pour toute la vue.
@@ -125,6 +165,10 @@ struct NkView25D : NkView2D {
     }
 
     // Pixels de fenêtre par unité de plan (vaut 1 pour une vue neutre).
+    /**
+     * @brief Le nombre de pixels de fenêtre par unité du plan.
+     * @return window.x / size.x ; 1 pour une vue neutre.
+     */
     float Scale() const
     {
         return window.x / size.x;
@@ -133,6 +177,13 @@ struct NkView25D : NkView2D {
     // Point du plan de projection (coordonnées « plan », avant la mise en fenêtre).
     //   x, y, z : point du monde (z = hauteur au-dessus du sol).
     // Rend (x, y * tilt - z) : le sol est écrasé par l'inclinaison, la hauteur remonte le point.
+    /**
+     * @brief Le point du plan de projection d'un point du monde, avant la mise en fenêtre.
+     * @param x La coordonnée x du monde (vers la droite).
+     * @param y La coordonnée y du monde (vers l'avant, le bas de l'écran).
+     * @param z La hauteur au-dessus du sol.
+     * @return (x, y * tilt - z).
+     */
     NkVec2f Plane(float x, float y, float z) const
     {
         return NkVec2f(x, y * tilt - z);
@@ -141,6 +192,13 @@ struct NkView25D : NkView2D {
     // Monde -> pixels de fenêtre : on retire le coin haut gauche de la zone visible (center - size / 2) puis on
     // multiplie par l'échelle k.
     //   x, y, z : point du monde.   Rend la position en pixels dans la fenêtre.
+    /**
+     * @brief Projette un point du monde en pixels de fenêtre.
+     * @param x La coordonnée x du monde.
+     * @param y La coordonnée y du monde.
+     * @param z La hauteur au-dessus du sol.
+     * @return La position en pixels dans la fenêtre : (plan - coin haut gauche visible) x Scale().
+     */
     NkVec2f Project(float x, float y, float z) const
     {
         // Échelle plan -> pixels.
@@ -151,6 +209,13 @@ struct NkView25D : NkView2D {
     // Pixels de fenêtre -> point (x, y) du SOL (z = 0) : l'inverse de Project sur le plan horizontal. Sert à convertir
     // un clic ou un toucher en case du plateau. Le y est divisé par tilt pour défaire l'écrasement vertical.
     //   px, py : position en pixels dans la fenêtre.   Rend le point du sol (x, y).
+    /**
+     * @brief Ramène un pixel de fenêtre au point du sol (z = 0) qu'il montre, pour changer un clic ou un toucher en
+     *        case du plateau.
+     * @param px L'abscisse en pixels de fenêtre.
+     * @param py L'ordonnée en pixels de fenêtre.
+     * @return Le point du sol (x, y) ; tilt ne doit pas être nul.
+     */
     NkVec2f Unproject(float px, float py) const
     {
         // Échelle plan -> pixels.
@@ -161,6 +226,14 @@ struct NkView25D : NkView2D {
     // Position à l'écran de l'ombre d'un point en hauteur : on décale le point sur le sol selon la lumière, puis on le
     // projette avec z = 0 (l'ombre est posée sur le sol).
     //   x, y, z : point du monde qui porte l'ombre.   Rend la position de l'ombre en pixels de fenêtre.
+    /**
+     * @brief La position à l'écran de l'ombre d'un point en hauteur : le point est décalé sur le sol selon lightDir x
+     *        z, puis projeté à z = 0.
+     * @param x La coordonnée x du point qui porte l'ombre.
+     * @param y La coordonnée y du point qui porte l'ombre.
+     * @param z La hauteur du point qui porte l'ombre.
+     * @return La position de l'ombre en pixels de fenêtre.
+     */
     NkVec2f ShadowPos(float x, float y, float z) const
     {
         return Project(x + lightDir.x * z, y + lightDir.y * z, 0.f);
@@ -168,6 +241,13 @@ struct NkView25D : NkView2D {
 
     // Profondeur pour le tri du peintre : plus la valeur est grande, plus le point est proche de la caméra (dessiné
     // après). Le premier paramètre (x) est ignoré : la profondeur ne dépend que de y et de z. Voir l'en-tête, point 3.
+    /**
+     * @brief La profondeur du tri du peintre : plus elle est grande, plus le point est proche de la caméra et se
+     *        dessine tard. Le premier paramètre (x) est ignoré.
+     * @param y La coordonnée y du monde.
+     * @param z La hauteur au-dessus du sol.
+     * @return y + z * tilt.
+     */
     float Depth(float, float y, float z) const
     {
         return y + z * tilt;

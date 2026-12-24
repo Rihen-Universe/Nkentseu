@@ -1,10 +1,22 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkContextInfo.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Ce qu'un contexte graphique dit de lui-même une fois créé (GetInfo).
+ * @ingroup CanvasModule
+ */
 // NkContextInfo.h — Infos runtime sur un contexte
 #include "NkGraphicsApi.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Ce qu'un contexte graphique dit de lui-même (GetInfo) : API, carte, fabricant, version, mémoire vidéo,
+	 *        limites, taille de la fenêtre. maxMSAASamples n'est rempli par aucun backend (il reste à 1) ; vramMB ne
+	 *        l'est ni par OpenGL ni par le logiciel (il reste à 0).
+	 * @ingroup CanvasModule
+	 */
 	struct NkContextInfo {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			const char *renderer = "";

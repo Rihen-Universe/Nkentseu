@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderWindow.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La cible de rendu d'une fenêtre (NkWindow).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRenderWindow.h — NkRenderTarget concret : rendu dans une NkWindow
 //
@@ -47,30 +53,50 @@ namespace nkentseu {
 
 		class NkIRenderer2D;
 
+		/**
+		 * @brief La cible de rendu d'une fenêtre : elle crée le contexte graphique (NkContextFactory) et le moteur 2D
+		 *        (NkRenderer2DFactory) de la NkWindow donnée, ouvre et ferme la trame autour de Clear et Display, suit
+		 *        le redimensionnement, le changement de DPI et la perte de surface, et sait capturer l'image présentée.
+		 *        Le moteur est détruit avant le contexte.
+		 * @ingroup CanvasModule
+		 */
 		class NkRenderWindow : public NkRenderTarget {
 			public:
-				/// Cree contexte + renderer pour la NkWindow donnee, avec la
-				/// configuration NkContextDesc (API graphique, swap interval, …).
-				/// CHEMIN NORMAL : NKCanvas possede et detruit le contexte.
+				/**
+				 * @brief Cree contexte + renderer pour la NkWindow donnee, avec la
+				 * configuration NkContextDesc (API graphique, swap interval, …).
+				 * CHEMIN NORMAL : NKCanvas possede et detruit le contexte.
+				 * @param window La fenêtre dont la surface reçoit le rendu.
+				 * @param desc La description du contexte à créer (API et réglages).
+				 */
 				NkRenderWindow(NkWindow &window, const NkContextDesc &desc) noexcept;
 
-				/// Variante AVANCEE : l'utilisateur fournit lui-meme le
-				/// NkIGraphicsContext (deja Initialize()). NKCanvas cree juste le
-				/// Renderer2D par-dessus et NE POSSEDE PAS le contexte (l'appelant
-				/// reste responsable de son Shutdown()/destruction, APRES celle du
-				/// NkRenderWindow). Utile quand l'app veut piloter elle-meme la
-				/// creation du contexte (partage multi-target, backend custom, etc.).
+				/**
+				 * @brief Variante AVANCEE : l'utilisateur fournit lui-meme le
+				 * NkIGraphicsContext (deja Initialize()). NKCanvas cree juste le
+				 * Renderer2D par-dessus et NE POSSEDE PAS le contexte (l'appelant
+				 * reste responsable de son Shutdown()/destruction, APRES celle du
+				 * NkRenderWindow). Utile quand l'app veut piloter elle-meme la
+				 * creation du contexte (partage multi-target, backend custom, etc.).
+				 * @param window La fenêtre dont la surface reçoit le rendu.
+				 * @param externalContext Le contexte déjà initialisé, non possédé.
+				 */
 				NkRenderWindow(NkWindow &window, NkIGraphicsContext *externalContext) noexcept;
 
-				/// Destructor : detruit renderer puis contexte dans l'ordre (le
-				/// contexte uniquement s'il est possede — cf. ctor a contexte fourni).
+				/**
+				 * @brief Detruit renderer puis contexte dans l'ordre (le
+				 * contexte uniquement s'il est possede : cf. ctor a contexte fourni).
+				 */
 				~NkRenderWindow() noexcept override;
 
 				NkRenderWindow(const NkRenderWindow &) = delete;
 				NkRenderWindow &operator=(const NkRenderWindow &) = delete;
 
 				// ── Validite ───────────────────────────────────────────────────
-				/// Retourne true si le contexte + renderer ont ete cree avec succes.
+				/**
+				 * @brief Retourne true si le contexte + renderer ont ete cree avec succes.
+				 * @return Vrai si le contexte existe et si le moteur 2D est créé et valide.
+				 */
 				bool IsValid() const noexcept;
 
 				// ── NkRenderTarget : implementations virtuelles ────────────────
@@ -120,35 +146,66 @@ namespace nkentseu {
 					return mFacade;
 				}
 
-				/// Capture le backbuffer presente vers `path` (format selon extension
-				/// via NkImage). Readback specifique au backend (DX11 ; autres a venir).
-				/// A appeler apres Display(). Cf. NkRenderWindowCapture.cpp.
+				/**
+				 * @brief Capture le backbuffer presente vers `path` (format selon extension
+				 * via NkImage) : CaptureToImage puis NkImage::Save, donc les memes dorsaux.
+				 * A appeler apres Display(). Cf. NkRenderWindowCapture.cpp.
+				 * @param path Le chemin du fichier image à écrire (non vide).
+				 * @return Vrai si l'image est lue puis enregistrée.
+				 */
 				bool Capture(const char *path) const override;
 
-				/// A appeler AVANT l'image a capturer (au moins une image avant) : les
-				/// dorsaux qui ne gardent pas l'image presentee s'y preparent (Metal :
-				/// copie CPU de chaque image presentee a partir de la). Sans effet
-				/// ailleurs. NkCanvasApp --capture et NK_CAPTURE_IMAGE l'appellent.
-				/// (21/12/2026) `garder` faux : on cesse de garder les images (la copie coute a chaque image).
+				/**
+				 * @brief A appeler AVANT l'image a capturer (au moins une image avant) : les
+				 * dorsaux qui ne gardent pas l'image presentee s'y preparent (OpenGL, Metal,
+				 * Direct3D 12 et Vulkan gardent une copie de chaque image presentee a partir
+				 * de la). Sans effet en Direct3D 11 et en logiciel. NkCanvasApp --capture et
+				 * NK_CAPTURE_IMAGE l'appellent.
+				 * (21/12/2026) `garder` faux : on cesse de garder les images (la copie coute a chaque image).
+				 * @param garder Vrai pour garder les images présentées à partir de maintenant, faux pour cesser (la
+				 *               copie coûte à chaque image).
+				 */
 				void PrepareCapture(bool garder = true);
 
-				/// Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier —
-				/// pour enregistrer une vidéo du rendu (cf. NKMedia NkVideoRecorder). DX11 pour l'instant.
+				/**
+				 * @brief Capture le backbuffer présenté DANS `out` (RGBA32, en mémoire) au lieu d'un fichier,
+				 * pour enregistrer une vidéo du rendu (cf. NKMedia NkVideoRecorder). Direct3D 11, Direct3D 12, Metal,
+				 * logiciel, OpenGL (ES, WebGL) et Vulkan.
+				 * @param out Le tampon où écrire l'image capturée, en RGBA.
+				 * @return Vrai si l'image est lue ; faux sans contexte, pour une API sans relecture, ou si la relecture
+				 *         échoue.
+				 */
 				bool CaptureToImage(NkImage &out) const;
 
 				// ── Acces avance ───────────────────────────────────────────────
+				/**
+				 * @brief Le contexte graphique de la fenêtre.
+				 * @return Le contexte, ou nullptr si sa création a échoué.
+				 */
 				NkIGraphicsContext *GetContext() noexcept {
 					return mContext;
 				}
 
+				/**
+				 * @brief Le contexte graphique de la fenêtre (lecture seule).
+				 * @return Le contexte, ou nullptr si sa création a échoué.
+				 */
 				const NkIGraphicsContext *GetContext() const noexcept {
 					return mContext;
 				}
 
+				/**
+				 * @brief La fenêtre cible.
+				 * @return La NkWindow donnée au constructeur ; elle n'appartient pas à la cible.
+				 */
 				NkWindow &GetWindow() noexcept {
 					return *mWindow;
 				}
 
+				/**
+				 * @brief La fenêtre cible (lecture seule).
+				 * @return La NkWindow donnée au constructeur.
+				 */
 				const NkWindow &GetWindow() const noexcept {
 					return *mWindow;
 				}
@@ -164,19 +221,33 @@ namespace nkentseu {
 				// session 20260529 : NkWindowDpiEvent et NkWindowResizeEvent
 				// doivent appeler la meme routine.
 
-				/// A appeler depuis le handler NkWindowResizeEvent.
-				/// width/height en pixels PHYSIQUES (post-DPI).
+				/**
+				 * @brief A appeler depuis le handler NkWindowResizeEvent.
+				 * width/height en pixels PHYSIQUES (post-DPI).
+				 * @param width Nouvelle largeur, en pixels physiques.
+				 * @param height Nouvelle hauteur, en pixels physiques.
+				 * @return Le résultat du redimensionnement du contexte (et, sous Wayland, de la recréation de la
+				 *         surface) ; faux sans contexte. Une trame ouverte est d'abord fermée ; le moteur 2D suit la
+				 *         nouvelle taille si elle n'est pas nulle.
+				 */
 				bool OnResize(uint32 width, uint32 height) noexcept;
 
-				/// A appeler depuis le handler NkWindowDpiEvent. Recalcule la
-				/// taille physique courante via NkWindow::GetSize() et delegue
-				/// a OnResize. (Le NkWindow a deja absorbe le DPI change a ce
-				/// stade : sa GetSize() retourne la nouvelle taille pixel.)
+				/**
+				 * @brief A appeler depuis le handler NkWindowDpiEvent. Recalcule la
+				 * taille physique courante via NkWindow::GetSize() et delegue
+				 * a OnResize. (Le NkWindow a deja absorbe le DPI change a ce
+				 * stade : sa GetSize() retourne la nouvelle taille pixel.)
+				 * @return Le résultat de OnResize avec la taille physique actuelle de la fenêtre ; faux sans fenêtre.
+				 */
 				bool OnDpiChange() noexcept;
 
-				/// À appeler au retour d'arrière-plan (Android : NkWindowShownEvent).
-				/// Recrée la surface de présentation depuis le native window courant
-				/// (sinon écran noir après un passage en arrière-plan).
+				/**
+				 * @brief À appeler au retour d'arrière-plan (Android : NkWindowShownEvent).
+				 * Recrée la surface de présentation depuis le native window courant
+				 * (sinon écran noir après un passage en arrière-plan).
+				 * @return Vrai si le contexte a recréé sa surface ; faux sans contexte ou sans fenêtre. Une trame
+				 *         ouverte est d'abord fermée.
+				 */
 				bool RecreateSurface() noexcept;
 
 			private:

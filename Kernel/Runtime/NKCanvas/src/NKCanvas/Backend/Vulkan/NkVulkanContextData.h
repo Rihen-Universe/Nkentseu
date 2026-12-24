@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkVulkanContextData.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les objets natifs d'un contexte Vulkan.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkVulkanContextData.h — Données internes contexte Vulkan
 // =============================================================================
@@ -37,6 +43,12 @@ namespace nkentseu {
 	static constexpr uint32 kNkVkMaxFrames = 3;
 	static constexpr uint32 kNkVkMaxImages = 8;
 
+	/**
+	 * @brief Les objets Vulkan d'un contexte NkVulkanContext : instance, surface, appareil et files, chaîne d'échange,
+	 *        profondeur, passe de rendu, tampons de commandes, synchronisation des images en vol, état de la fenêtre.
+	 *        Sans les en-têtes Vulkan (NKENTSEU_HAS_VULKAN_HEADERS absent), la structure est vide.
+	 * @ingroup CanvasModule
+	 */
 	struct NkVulkanContextData {
 			// --- Instance & surface ---
 			VkInstance instance = VK_NULL_HANDLE;

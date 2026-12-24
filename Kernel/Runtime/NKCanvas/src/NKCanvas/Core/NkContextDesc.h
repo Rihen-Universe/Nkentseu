@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkContextDesc.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La description d'un contexte graphique à créer : API, réglages par API, carte préférée.
+ * @ingroup CanvasModule
+ */
 // NkContextDesc.h — Descripteur unifié création de contexte
 #include "NkGraphicsApi.h"
 #include "NkOpenGLDesc.h"
@@ -7,12 +13,21 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief La préférence de carte graphique : défaut du système, économie d'énergie, ou performance.
+	 * @ingroup CanvasModule
+	 */
 	enum class NkGpuPreference : uint8 {
 		NK_DEFAULT = 0,
 		NK_LOW_POWER = 1,
 		NK_HIGH_PERFORMANCE = 2,
 	};
 
+	/**
+	 * @brief Le fabricant de carte préféré ; NK_ANY accepte tout. Il est comparé aux identifiants PCI par
+	 *        NkGpuPolicy::MatchesVendorPciId.
+	 * @ingroup CanvasModule
+	 */
 	enum class NkGpuVendor : uint8 {
 		NK_ANY = 0,
 		NK_NVIDIA = 1,
@@ -24,6 +39,11 @@ namespace nkentseu {
 		NK_MICROSOFT = 7,
 	};
 
+	/**
+	 * @brief Le choix de la carte : préférence, indice d'adaptateur (-1 : automatique), fabricant préféré, adaptateur
+	 *        logiciel permis, et indications posées pour OpenGL (NkGpuPolicy::ApplyPreContext).
+	 * @ingroup CanvasModule
+	 */
 	struct NkGpuSelectionDesc {
 			NkGpuPreference preference = NkGpuPreference::NK_DEFAULT;
 			int32 adapterIndex = -1; // -1  =  auto
@@ -32,6 +52,13 @@ namespace nkentseu {
 			bool enableOpenGLPlatformHints = true;
 	};
 
+	/**
+	 * @brief Les réglages du contexte Vulkan : noms et versions de l'application, version de l'API (0 : 1.3), couches
+	 *        de validation et messager de débogage, synchronisation verticale, nombre d'images de la chaîne, adaptateur
+	 *        préféré, file de calcul, extensions d'instance et de périphérique en plus. msaaSamples n'est pas lu par le
+	 *        backend Vulkan de NKCanvas (pas de MSAA en Vulkan).
+	 * @ingroup CanvasModule
+	 */
 	struct NkVulkanDesc {
 			const char *appName = "NkApp";
 			const char *engineName = "NkEngine";
@@ -50,6 +77,12 @@ namespace nkentseu {
 			uint32 extraDeviceExtCount = 0;
 	};
 
+	/**
+	 * @brief Les réglages du contexte DirectX 11 : périphérique de débogage, synchronisation verticale, déchirement
+	 *        permis, échantillons MSAA (4 par défaut), nombre de tampons de la chaîne, adaptateur préféré. msaaQuality
+	 *        et minFeatureLevel ne sont lus nulle part.
+	 * @ingroup CanvasModule
+	 */
 	struct NkDirectX11Desc {
 			bool debugDevice = false;
 			bool vsync = true;
@@ -61,6 +94,12 @@ namespace nkentseu {
 			uint32 minFeatureLevel = 0; // 0 = D3D_FEATURE_LEVEL_11_0
 	};
 
+	/**
+	 * @brief Les réglages du contexte DirectX 12 : périphérique de débogage, validation sur le GPU, synchronisation
+	 *        verticale, déchirement permis, nombre de tampons de la chaîne, tailles des tas de descripteurs (RTV, DSV,
+	 *        SRV, échantillonneurs), adaptateur préféré, file de calcul.
+	 * @ingroup CanvasModule
+	 */
 	struct NkDirectX12Desc {
 			bool debugDevice = false;
 			bool gpuValidation = false;
@@ -75,6 +114,11 @@ namespace nkentseu {
 			bool enableComputeQueue = true;
 	};
 
+	/**
+	 * @brief Les réglages du contexte Metal : validation, synchronisation verticale, nombre d'échantillons, et surface
+	 *        sRGB (fausse par défaut : les couleurs 2D de NKCanvas sont écrites pour une surface non sRGB).
+	 * @ingroup CanvasModule
+	 */
 	struct NkMetalDesc {
 			bool validation = false;
 			bool vsync = true;
@@ -86,6 +130,10 @@ namespace nkentseu {
 			bool srgb = false;
 	};
 
+	/**
+	 * @brief Les réglages du contexte logiciel. Aucun de ses champs n'est lu aujourd'hui (fils, SSE, format de pixel).
+	 * @ingroup CanvasModule
+	 */
 	struct NkSoftwareDesc {
 			bool threading = true;
 			uint32 threadCount = 0; // 0 = hardware_concurrency
@@ -93,6 +141,11 @@ namespace nkentseu {
 			uint32 pixelFormat = 0; // 0 = RGBA8
 	};
 
+	/**
+	 * @brief L'activation du calcul (compute) : l'interrupteur général enable (faux par défaut), puis un interrupteur
+	 *        par API (vrais par défaut).
+	 * @ingroup CanvasModule
+	 */
 	struct NkComputeActivationDesc {
 			bool enable = false;
 			bool opengl = true;
@@ -103,6 +156,12 @@ namespace nkentseu {
 			bool software = true;
 	};
 
+	/**
+	 * @brief La description unifiée d'un contexte graphique : l'API choisie, les réglages de chaque API, l'activation
+	 *        du calcul et le choix de la carte. Seuls les réglages de l'API choisie servent. Les fabriques MakeOpenGL,
+	 *        MakeVulkan... en donnent une prête à l'emploi.
+	 * @ingroup CanvasModule
+	 */
 	struct NkContextDesc {
 			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
 			NkOpenGLDesc opengl;
@@ -114,6 +173,12 @@ namespace nkentseu {
 			NkComputeActivationDesc compute;
 			NkGpuSelectionDesc gpu;
 
+			/**
+			 * @brief Dit si le calcul est activé pour une API.
+			 * @param backendApi L'API à tester.
+			 * @return Vrai si compute.enable est vrai et si l'interrupteur de cette API l'est aussi (OpenGL et OpenGL
+			 *         ES partagent le même) ; faux pour les autres API.
+			 */
 			bool IsComputeEnabledForApi(NkGraphicsApi backendApi) const {
 				if (!compute.enable)
 					return false;
@@ -136,6 +201,14 @@ namespace nkentseu {
 				}
 			}
 
+			/**
+			 * @brief Une description OpenGL de bureau, cœur et compatibilité ascendante (NkOpenGLDesc::Desktop46), à la
+			 *        version donnée.
+			 * @param maj La version majeure.
+			 * @param min La version mineure.
+			 * @param dbg Vrai pour le drapeau et le rappel de débogage.
+			 * @return La description OpenGL.
+			 */
 			static NkContextDesc MakeOpenGL(int maj = 4, int min = 6, bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGL;
@@ -145,6 +218,12 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description OpenGL ES (NkOpenGLDesc::ES32), à la version donnée.
+			 * @param maj La version majeure.
+			 * @param min La version mineure.
+			 * @return La description OpenGL ES.
+			 */
 			static NkContextDesc MakeOpenGLES(int maj = 3, int min = 2) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
@@ -154,6 +233,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description Vulkan, le reste par défaut.
+			 * @param val Vrai pour les couches de validation et le messager de débogage.
+			 * @return La description Vulkan.
+			 */
 			static NkContextDesc MakeVulkan(bool val = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_VULKAN;
@@ -162,6 +246,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description DirectX 11, le reste par défaut.
+			 * @param dbg Vrai pour le périphérique de débogage.
+			 * @return La description DirectX 11.
+			 */
 			static NkContextDesc MakeDirectX11(bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_DX11;
@@ -169,6 +258,11 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description DirectX 12, le reste par défaut.
+			 * @param dbg Vrai pour le périphérique de débogage.
+			 * @return La description DirectX 12.
+			 */
 			static NkContextDesc MakeDirectX12(bool dbg = false) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_DX12;
@@ -176,12 +270,21 @@ namespace nkentseu {
 				return d;
 			}
 
+			/**
+			 * @brief Une description Metal, par défaut.
+			 * @return La description Metal.
+			 */
 			static NkContextDesc MakeMetal() {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_METAL;
 				return d;
 			}
 
+			/**
+			 * @brief Une description du contexte logiciel.
+			 * @param threaded Le réglage des fils ; il n'est lu nulle part aujourd'hui.
+			 * @return La description logicielle.
+			 */
 			static NkContextDesc MakeSoftware(bool threaded = true) {
 				NkContextDesc d;
 				d.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;

@@ -1,4 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCanvasApp.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief La coquille d'application 2D sur NKCanvas : on en hérite et on remplit ses méthodes ; la fenêtre, la boucle et
+ *        le cycle de vie mobile sont déjà faits.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkCanvasApp.h — COQUILLE D'APPLICATION 2D sur NKCanvas
 //
@@ -83,11 +90,14 @@ namespace nkentseu {
 
 	namespace renderer {
 
-		/// Reglages lus UNE FOIS, avant la creation de la fenetre.
-		///
-		/// A remplir dans le constructeur de la classe derivee : c'est le seul
-		/// moment ou la fenetre n'existe pas encore. Modifier un champ apres
-		/// coup n'a aucun effet — et le journal le dit plutot que de l'ignorer.
+		/**
+		 * @brief Reglages lus UNE FOIS, avant la creation de la fenetre.
+		 *
+		 * A remplir dans le constructeur de la classe derivee : c'est le seul
+		 * moment ou la fenetre n'existe pas encore. Modifier un champ apres
+		 * coup n'a aucun effet — et le journal le dit plutot que de l'ignorer.
+		 * @ingroup CanvasModule
+		 */
 		struct NkCanvasAppConfig {
 				// ── LES SIX RACCOURCIS ────────────────────────────────────────
 				// Ils couvrent le cas courant et ne bougent pas : tout le code
@@ -126,72 +136,91 @@ namespace nkentseu {
 				//    LE CONTRAT en tete de `NkWindowConfig.h`.
 				NkWindowConfig fenetre;
 
-				/// NK_GFX_API_NONE = "choisis pour moi" : la coquille resout
-				/// selon la plateforme, apres avoir consulte la ligne de commande
-				/// et l'environnement. Poser une valeur precise ici la propose
-				/// comme DEFAUT DE L'APPLICATION — la ligne de commande et
-				/// l'environnement restent prioritaires.
-				///
-				/// ⚠️ NE PAS y mettre NK_GFX_API_AUTO : cette valeur existe dans
-				/// l'enumeration et AUCUNE fabrique ne sait la resoudre. Elle
-				/// rendait "Unknown or unsupported API: None" et fermait la
-				/// fenetre aussitot ouverte.
+				/**
+				 * NK_GFX_API_NONE = "choisis pour moi" : la coquille resout
+				 * selon la plateforme, apres avoir consulte la ligne de commande
+				 * et l'environnement. Poser une valeur precise ici la propose
+				 * comme DEFAUT DE L'APPLICATION — la ligne de commande et
+				 * l'environnement restent prioritaires.
+				 *
+				 * ⚠️ NE PAS y mettre NK_GFX_API_AUTO : cette valeur existe dans
+				 * l'enumeration et AUCUNE fabrique ne sait la resoudre. Elle
+				 * rendait "Unknown or unsupported API: None" et fermait la
+				 * fenetre aussitot ouverte.
+				 */
 				NkGraphicsApi backend = NkGraphicsApi::NK_GFX_API_NONE;
 
-				/// (03/12/2026, antialiasing-1 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
-				/// jeux et applications » ; « bien sur, le concepteur peut le desactiver s'il veut ») LE LISSAGE DE
-				/// L'APPLICATION. -1 : le defaut de la plateforme (NkCanvasLissageParDefaut : 4 sur un ordinateur, 2 sur
-				/// un telephone). 0 : COUPE, partout (pas de MSAA, pas de frange des traits de NKGui : le pixel art).
-				/// 2, 4 ou 8 : les echantillons du MSAA de la fenetre, sur les dorsaux qui en ont un (DX11, OpenGL,
-				/// OpenGL ES, WebGL) ; la frange des traits de NKGui reste active. Avant : 4 sur DX11 SEUL, 0 ailleurs
-				/// (les formes pleines et les images tournees en escalier sous OpenGL, donc sur les telephones).
-				/// --lissage=N et NK_LISSAGE=N (outil de mesure) l'emportent, dans cet ordre.
+				/**
+				 * (03/12/2026, antialiasing-1 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
+				 * jeux et applications » ; « bien sur, le concepteur peut le desactiver s'il veut ») LE LISSAGE DE
+				 * L'APPLICATION. -1 : le defaut de la plateforme (NkCanvasLissageParDefaut : 4 sur un ordinateur, 2 sur
+				 * un telephone). 0 : COUPE, partout (pas de MSAA, pas de frange des traits de NKGui : le pixel art).
+				 * 2, 4 ou 8 : les echantillons du MSAA de la fenetre, sur les dorsaux qui en ont un (DX11, OpenGL,
+				 * OpenGL ES, WebGL) ; la frange des traits de NKGui reste active. Avant : 4 sur DX11 SEUL, 0 ailleurs
+				 * (les formes pleines et les images tournees en escalier sous OpenGL, donc sur les telephones).
+				 * --lissage=N et NK_LISSAGE=N (outil de mesure) l'emportent, dans cet ordre.
+				 */
 				int32 lissage = -1;
-				/// (03/12/2026, antialiasing-2 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
-				/// entierement, texte compris s'il le veut ») LE TEXTE COUPE. Faux (defaut) : le texte garde le lissage
-				/// de l'atlas de sa police (niveaux de gris), meme quand `lissage` vaut 0. Vrai : l'atlas est seuille a
-				/// 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
-				/// pixel art. --texte-coupe[=0|1] et NK_TEXTE_COUPE=0|1 l'emportent, dans cet ordre.
+				/**
+				 * (03/12/2026, antialiasing-2 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
+				 * entierement, texte compris s'il le veut ») LE TEXTE COUPE. Faux (defaut) : le texte garde le lissage
+				 * de l'atlas de sa police (niveaux de gris), meme quand `lissage` vaut 0. Vrai : l'atlas est seuille a
+				 * 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
+				 * pixel art. --texte-coupe[=0|1] et NK_TEXTE_COUPE=0|1 l'emportent, dans cet ordre.
+				 */
 				bool texteCoupe = false;
-				/// (04/12/2026, unkeny-precompile-4) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
-				/// demande (--backend, NK_GFX_BACKEND, `backend`) est CELUI-LA, sans substitution, et la coquille se
-				/// ferme s'il ne s'initialise pas (un banc doit mesurer ce qu'il demande). Vrai, sous Windows : s'il est
-				/// refuse (Vulkan sans vulkan-1.dll ni pilote, par exemple), la coquille essaie DX11, puis OpenGL, puis
-				/// le logiciel, et le DIT dans le journal (« REPLI DE DORSAL »). Le joueur d'Unkeny le pose : un jeu
-				/// exporte demarre sur un autre dorsal plutot que de se fermer chez un joueur sans Vulkan.
+				/**
+				 * (04/12/2026, unkeny-precompile-4) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
+				 * demande (--backend, NK_GFX_BACKEND, `backend`) est CELUI-LA, sans substitution, et la coquille se
+				 * ferme s'il ne s'initialise pas (un banc doit mesurer ce qu'il demande). Vrai, sous Windows : s'il est
+				 * refuse (Vulkan sans vulkan-1.dll ni pilote, par exemple), la coquille essaie DX11, puis OpenGL, puis
+				 * le logiciel, et le DIT dans le journal (« REPLI DE DORSAL »). Le joueur d'Unkeny le pose : un jeu
+				 * exporte demarre sur un autre dorsal plutot que de se fermer chez un joueur sans Vulkan.
+				 */
 				bool repliDeDorsal = false;
 
 				NkColor2D clearColor = NkColor2D{18, 18, 24, 255};
 
-				/// Plafond du pas de temps. Au retour de veille, l'horloge rend
-				/// plusieurs secondes d'un coup : sans plafond, tout ce qui
-				/// s'integre traverse les murs en une trame.
+				/**
+				 * Plafond du pas de temps. Au retour de veille, l'horloge rend
+				 * plusieurs secondes d'un coup : sans plafond, tout ce qui
+				 * s'integre traverse les murs en une trame.
+				 */
 				float32 maxDeltaTime = 0.1f;
 
-				/// Cadence visee, en images par seconde. 0 = sans plafond.
-				///
-				/// ⚠️ SUR LE WEB, LA BOUCLE CEDE LA MAIN A CHAQUE TRAME, QUE LE
-				/// PLAFOND SOIT ACTIF OU NON. Une boucle `while` qui ne rend
-				/// jamais la main au navigateur GELE L'ONGLET : le wasm demarre,
-				/// la boucle part, et plus rien ne se peint. C'est le defaut
-				/// signale par Rodolf le 2026-09-01 sur le .bat Web.
-				///
-				/// Le mecanisme existait et etait juste — NkChrono::Sleep appelle
-				/// emscripten_sleep(ms) et YieldThread appelle emscripten_sleep(0),
-				/// tous deux avec ASYNCIFY deja actif. Ce qui manquait, c'etait
-				/// l'APPEL. Mesure du jour : Pong etait la SEULE application du
-				/// depot a plafonner sa cadence, et la seule a tourner sur le Web.
+				/**
+				 * Cadence visee, en images par seconde. 0 = sans plafond.
+				 *
+				 * ⚠️ SUR LE WEB, LA BOUCLE CEDE LA MAIN A CHAQUE TRAME, QUE LE
+				 * PLAFOND SOIT ACTIF OU NON. Une boucle `while` qui ne rend
+				 * jamais la main au navigateur GELE L'ONGLET : le wasm demarre,
+				 * la boucle part, et plus rien ne se peint. C'est le defaut
+				 * signale par Rodolf le 2026-09-01 sur le .bat Web.
+				 *
+				 * Le mecanisme existait et etait juste — NkChrono::Sleep appelle
+				 * emscripten_sleep(ms) et YieldThread appelle emscripten_sleep(0),
+				 * tous deux avec ASYNCIFY deja actif. Ce qui manquait, c'etait
+				 * l'APPEL. Mesure du jour : Pong etait la SEULE application du
+				 * depot a plafonner sa cadence, et la seule a tourner sur le Web.
+				 */
 				int32 imagesParSeconde = 60;
 		};
 
-		/// Ce que la coquille a deja lu pour l'application a chaque changement
-		/// de taille — rotation comprise.
+		/**
+		 * @brief Ce que la coquille a deja lu pour l'application a chaque changement
+		 * de taille — rotation comprise.
+		 * @ingroup CanvasModule
+		 */
 		struct NkLayoutInfo {
 				uint32 width = 0;
 				uint32 height = 0;
 				NkSafeAreaInsets safeArea; ///< encoche, barre de statut, indicateur de geste
 				float32 density = 1.f;	   ///< facteur d'echelle de l'ecran (DPI)
 
+				/**
+				 * @brief Dit si l'écran est en portrait.
+				 * @return Vrai si la hauteur est au moins égale à la largeur (un écran carré compte comme portrait).
+				 */
 				bool IsPortrait() const noexcept {
 					return height >= width;
 				}
@@ -200,6 +229,14 @@ namespace nkentseu {
 		// =====================================================================
 		// NkCanvasApp
 		// =====================================================================
+		/**
+		 * @brief La coquille d'application 2D sur NKCanvas : on en hérite, on remplit ses méthodes virtuelles (OnInit,
+		 *        OnUpdate, OnRender, OnEvent, OnPointer, OnLayout, OnPause, OnResume...), et elle crée la fenêtre et la
+		 *        cible de rendu, tient la boucle et sa cadence, lit la ligne de commande (taille, dorsal, capture,
+		 *        lissage), et suit le cycle de vie mobile (surface détruite puis recréée, zone sûre, rotation,
+		 *        périphérique perdu). Une seule fenêtre ; NKGui vient par NkCanvasGuiApp.
+		 * @ingroup CanvasModule
+		 */
 		class NkCanvasApp {
 			public:
 				NkCanvasApp() = default;
@@ -208,69 +245,118 @@ namespace nkentseu {
 				NkCanvasApp(const NkCanvasApp &) = delete;
 				NkCanvasApp &operator=(const NkCanvasApp &) = delete;
 
-				/// Point d'entree de la maniere moderne.
-				///
-				/// ⚠️ ON NE DEFINIT PAS DE NOUVEAU main. `nkmain` EST deja le
-				/// point d'entree portable du depot (NkEntry.h:311), avec seize
-				/// points d'entree de plateforme derriere lui. L'application
-				/// garde donc son nkmain et delegue en une ligne :
-				///
-				///     int nkmain(const NkEntryState &state) {
-				///         return renderer::NkCanvasApp::Run<MonJeu>(state);
-				///     }
-				///
-				/// Ecrire son nkmain n'est pas une corvee, c'est ce qui permet
-				/// a une application de repondre AVANT toute fenetre — c'est
-				/// ainsi que le banc de Gemcrush tourne sans ecran ni GPU.
-				/// OnCommandLine() offre le meme point d'arret ici.
+				/**
+				 * @brief Point d'entree de la maniere moderne.
+				 *
+				 * ⚠️ ON NE DEFINIT PAS DE NOUVEAU main. `nkmain` EST deja le
+				 * point d'entree portable du depot (NkEntry.h:311), avec seize
+				 * points d'entree de plateforme derriere lui. L'application
+				 * garde donc son nkmain et delegue en une ligne :
+				 *
+				 *     int nkmain(const NkEntryState &state) {
+				 *         return renderer::NkCanvasApp::Run<MonJeu>(state);
+				 *     }
+				 *
+				 * Ecrire son nkmain n'est pas une corvee, c'est ce qui permet
+				 * a une application de repondre AVANT toute fenetre — c'est
+				 * ainsi que le banc de Gemcrush tourne sans ecran ni GPU.
+				 * OnCommandLine() offre le meme point d'arret ici.
+				 * @param state L'état d'entrée donné à nkmain (arguments, plateforme).
+				 * @return Le code de sortie : celui que rend OnCommandLine quand il arrête tout avant la fenêtre ; -1
+				 *         si la fenêtre ou la cible n'ont pu être créées ; -2 si OnInit refuse ; sinon 0, ou 2 si une
+				 *         capture demandée n'a pas pu être prise.
+				 */
 				template <typename T> static int Run(const NkEntryState &state) {
 					T app;
 					return static_cast<NkCanvasApp &>(app).Execute(state);
 				}
 
 				// --- Services offerts a l'application -------------------------
+				/**
+				 * @brief La configuration de l'application, modifiable (à remplir avant la création de la fenêtre, dans
+				 *        OnCommandLine par exemple).
+				 * @return La configuration, modifiable.
+				 */
 				NkCanvasAppConfig &Config() noexcept {
 					return mConfig;
 				}
+				/**
+				 * @brief La configuration de l'application, en lecture.
+				 * @return La configuration, en lecture seule.
+				 */
 				const NkCanvasAppConfig &Config() const noexcept {
 					return mConfig;
 				}
 
+				/**
+				 * @brief La fenêtre de l'application.
+				 * @return La NkWindow tenue par la coquille.
+				 */
 				NkWindow &Window() noexcept {
 					return mWindow;
 				}
+				/**
+				 * @brief La cible de rendu de la fenêtre.
+				 * @return La NkRenderWindow ; elle n'existe qu'entre la création de la fenêtre et la fin de Execute (à
+				 *         ne pas appeler dans OnCommandLine).
+				 */
 				NkRenderWindow &Target() noexcept {
 					return *mTarget;
 				}
+				/**
+				 * @brief La mise en page lue à la dernière mesure : taille, zone sûre, densité.
+				 * @return La NkLayoutInfo courante, calculée avant OnInit.
+				 */
 				const NkLayoutInfo &Layout() const noexcept {
 					return mLayout;
 				}
 
-				/// (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
-				/// (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
+				/**
+				 * @brief (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
+				 * (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
+				 * @return Le nombre d'échantillons voulu, 0 si le lissage est coupé.
+				 */
 				int32 Lissage() const noexcept {
 					return mLissage;
 				}
-				/// Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
-				/// Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
+				/**
+				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
+				 * Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
+				 * @return Le nombre d'échantillons obtenu, 1 sans MSAA.
+				 */
 				int32 EchantillonsObtenus() const noexcept {
 					return mEchantillons;
 				}
-				/// Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
-				/// le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
-				/// (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
+				/**
+				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
+				 * le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
+				 * (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
+				 * @param lissage Le lissage voulu : un nombre d'échantillons (1 vaut 0, au plus 8), 0 pour couper, une
+				 *                valeur négative pour le défaut de la plateforme.
+				 * @return Vrai si le changement vaut tout de suite ; faux s'il n'agira qu'au prochain démarrage.
+				 */
 				bool ChangerLissage(int32 lissage);
-				/// Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
-				/// ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
+				/**
+				 * @brief Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
+				 * ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
+				 * @return 4 sur un ordinateur, 2 sur Android, iOS et HarmonyOS.
+				 */
 				static int32 LissageParDefaut() noexcept;
-				/// (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().texteCoupe resolu par la ligne de
-				/// commande et l'environnement).
+				/**
+				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().texteCoupe resolu par la ligne de
+				 * commande et l'environnement).
+				 * @return Vrai si le texte coupé est en vigueur.
+				 */
 				bool TexteCoupe() const noexcept {
 					return mTexteCoupe;
 				}
-				/// Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
-				/// polices tout de suite (OnTexteCoupeChange) ; une police que l'application televerse elle-meme suit a
-				/// son prochain televersement.
+				/**
+				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
+				 * polices tout de suite (OnTexteCoupeChange) ; une police que l'application televerse elle-meme suit a
+				 * son prochain televersement.
+				 * @param coupe Vrai pour activer le texte coupé, faux pour le couper ; ne fait rien si la valeur ne
+				 *              change pas.
+				 */
 				void ChangerTexteCoupe(bool coupe) {
 					if (coupe == mTexteCoupe) {
 						return;
@@ -278,32 +364,51 @@ namespace nkentseu {
 					mTexteCoupe = coupe;
 					OnTexteCoupeChange();
 				}
-				/// Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
-				/// NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
+				/**
+				 * @brief Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
+				 * NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
+				 * @return TexteCoupe(), sauf si NK_LISSAGE_MUTATION vaut « texte-ignore » : faux alors.
+				 */
 				bool TexteCoupePourLeDorsal() const noexcept;
 
-				/// (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
-				/// different seulement apres un REPLI DE DORSAL (Config().repliDeDorsal) : l'application peut alors le
-				/// dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
+				/**
+				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
+				 * different seulement apres un REPLI DE DORSAL (Config().repliDeDorsal) : l'application peut alors le
+				 * dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
+				 * @return L'API demandée par la configuration ou la ligne de commande.
+				 */
 				NkGraphicsApi DorsalDemande() const noexcept {
 					return mDorsalDemande;
 				}
+				/**
+				 * @brief L'API retenue au démarrage (valable dès OnInit) ; elle diffère de DorsalDemande seulement
+				 *        après un repli de dorsal.
+				 * @return L'API du contexte graphique créé.
+				 */
 				NkGraphicsApi DorsalRetenu() const noexcept {
 					return mBackendResolu;
 				}
 
-				/// Secondes ecoulees depuis OnInit, plafond applique.
+				/**
+				 * @brief Secondes ecoulees depuis OnInit, plafond applique.
+				 * @return Le temps écoulé depuis OnInit, en secondes (la somme des pas de temps plafonnés).
+				 */
 				float32 Time() const noexcept {
 					return mTime;
 				}
 
-				/// Demande l'arret. La trame courante se termine proprement.
+				/**
+				 * @brief Demande l'arret. La trame courante se termine proprement.
+				 */
 				void Quit() noexcept {
 					mRunning = false;
 				}
 
-				/// true entre OnPause et OnResume : la surface native n'existe
-				/// pas. Rien ne doit etre dessine dans cet etat.
+				/**
+				 * @brief true entre OnPause et OnResume : la surface native n'existe
+				 * pas. Rien ne doit etre dessine dans cet etat.
+				 * @return Vrai entre OnPause et OnResume.
+				 */
 				bool IsSuspended() const noexcept {
 					return !mSurfaceAlive;
 				}
@@ -311,17 +416,21 @@ namespace nkentseu {
 			protected:
 				// --- A remplir par l'application ------------------------------
 
-				/// Appele AVANT toute creation de fenetre. Rendre une valeur =
-				/// le programme s'arrete la avec ce code de sortie.
-				///
-				/// C'est ce qui garde un banc lancable partout : pas de fenetre,
-				/// pas de GPU, pas d'ecran. Le code de sortie EST le verdict.
+				/**
+				 * Appele AVANT toute creation de fenetre. Rendre une valeur =
+				 * le programme s'arrete la avec ce code de sortie.
+				 *
+				 * C'est ce qui garde un banc lancable partout : pas de fenetre,
+				 * pas de GPU, pas d'ecran. Le code de sortie EST le verdict.
+				 */
 				virtual NkOptional<int> OnCommandLine(const NkVector<NkString> &args) {
 					(void)args;
 					return NkOptional<int>();
 				}
 
-				/// Fenetre et cible de rendu existent. Rendre false = abandon.
+				/**
+				 * Fenetre et cible de rendu existent. Rendre false = abandon.
+				 */
 				virtual bool OnInit() {
 					return true;
 				}
@@ -335,15 +444,19 @@ namespace nkentseu {
 				virtual void OnShutdown() {
 				}
 
-				/// Le flux brut. true = consomme, la chaine s'arrete ici.
-				/// Rendre false laisse la coquille faire son travail typé.
+				/**
+				 * Le flux brut. true = consomme, la chaine s'arrete ici.
+				 * Rendre false laisse la coquille faire son travail typé.
+				 */
 				virtual bool OnEvent(const NkEvent &event) {
 					(void)event;
 					return false;
 				}
 
-				/// Geste unifie souris + doigt. Derive de OnEvent, jamais d'un
-				/// second abonnement.
+				/**
+				 * Geste unifie souris + doigt. Derive de OnEvent, jamais d'un
+				 * second abonnement.
+				 */
 				virtual bool OnPointer(const NkPointer &pointer) {
 					(void)pointer;
 					return false;
@@ -354,40 +467,46 @@ namespace nkentseu {
 					return false;
 				}
 
-				/// Taille, zone sure et densite ont change (redimensionnement,
-				/// rotation, retour d'arriere-plan). Appele AU MOINS une fois
-				/// avant la premiere trame — jamais besoin de tester "est-ce
-				/// que j'ai deja recu ma mise en page ?".
+				/**
+				 * Taille, zone sure et densite ont change (redimensionnement,
+				 * rotation, retour d'arriere-plan). Appele AU MOINS une fois
+				 * avant la premiere trame — jamais besoin de tester "est-ce
+				 * que j'ai deja recu ma mise en page ?".
+				 */
 				virtual void OnLayout(const NkLayoutInfo &layout) {
 					(void)layout;
 				}
 
-				/// DEMANDE de fermeture : croix de la fenetre, Alt+F4, geste
-				/// systeme. Rendre false REFUSE la fermeture et rend la main a
-				/// l'application.
-				///
-				/// C'est ce qui permet de poser une confirmation, de sauvegarder,
-				/// ou de fermer plus tard soi-meme par Quit(). Sans ce point de
-				/// refus, une coquille ferme toujours, et aucune application ne
-				/// peut proteger un travail non enregistre.
-				///
-				/// ⚠️ Le defaut est `true` — on ferme. Un defaut a `false`
-				/// rendrait injouable toute application qui oublie de le
-				/// redefinir : elle refuserait de se fermer, et la seule issue
-				/// serait de tuer le processus.
-				///
-				///     bool OnCloseRequested() override {
-				///         if (mTravailEnregistre) return true;
-				///         mDialogueQuitter = true;   // on affiche, on ne ferme pas
-				///         return false;
-				///     }
+				/**
+				 * DEMANDE de fermeture : croix de la fenetre, Alt+F4, geste
+				 * systeme. Rendre false REFUSE la fermeture et rend la main a
+				 * l'application.
+				 *
+				 * C'est ce qui permet de poser une confirmation, de sauvegarder,
+				 * ou de fermer plus tard soi-meme par Quit(). Sans ce point de
+				 * refus, une coquille ferme toujours, et aucune application ne
+				 * peut proteger un travail non enregistre.
+				 *
+				 * ⚠️ Le defaut est `true` — on ferme. Un defaut a `false`
+				 * rendrait injouable toute application qui oublie de le
+				 * redefinir : elle refuserait de se fermer, et la seule issue
+				 * serait de tuer le processus.
+				 *
+				 *     bool OnCloseRequested() override {
+				 *         if (mTravailEnregistre) return true;
+				 *         mDialogueQuitter = true;   // on affiche, on ne ferme pas
+				 *         return false;
+				 *     }
+				 */
 				virtual bool OnCloseRequested() {
 					return true;
 				}
 
-				/// L'application part en arriere-plan ou perd le focus.
-				/// C'est ICI que l'on coupe le son : sans cela, il continue de
-				/// jouer par-dessus ce que l'utilisateur fait ensuite.
+				/**
+				 * L'application part en arriere-plan ou perd le focus.
+				 * C'est ICI que l'on coupe le son : sans cela, il continue de
+				 * jouer par-dessus ce que l'utilisateur fait ensuite.
+				 */
 				virtual void OnPause() {
 				}
 				virtual void OnResume() {
@@ -414,8 +533,10 @@ namespace nkentseu {
 				}
 				virtual void OnPeripheriqueIrrecuperable() {
 				}
-				/// (03/12/2026, antialiasing-2) TexteCoupe() vient de changer (ChangerTexteCoupe) : NkCanvasGuiApp
-				/// retéléverse ses polices.
+				/**
+				 * (03/12/2026, antialiasing-2) TexteCoupe() vient de changer (ChangerTexteCoupe) : NkCanvasGuiApp
+				 * retéléverse ses polices.
+				 */
 				virtual void OnTexteCoupeChange() {
 				}
 				int32 PertesDuPeripherique() const {
@@ -434,43 +555,53 @@ namespace nkentseu {
 				// et le journalisent. Une methode qui rendrait `true` sans
 				// rien faire serait pire qu'absente : l'appelant la croirait.
 
-				/// Empeche l'ecran de s'eteindre. A REMETTRE A `false` en
-				/// quittant la partie : sinon on vide la batterie d'un
-				/// utilisateur qui a repose son telephone.
+				/**
+				 * Empeche l'ecran de s'eteindre. A REMETTRE A `false` en
+				 * quittant la partie : sinon on vide la batterie d'un
+				 * utilisateur qui a repose son telephone.
+				 */
 				bool GarderEcranAllume(bool actif);
 
-				/// Epingle l'ecran : accueil et applications recentes cessent
-				/// de sortir de l'application. C'est la reponse reelle a
-				/// « je veux ces boutons » -- non pas les recevoir, mais les
-				/// neutraliser.
-				///
-				/// ⚠️ Le systeme laisse une sortie deliberee (appui long sur
-				/// Retour + Recentes) hors mode proprietaire d'appareil. Une
-				/// application qui pourrait sequestrer un telephone serait une
-				/// arme : on documente la limite au lieu de la contourner.
-				/// Usage prevu : mode enfant, demonstration, examen.
+				/**
+				 * Epingle l'ecran : accueil et applications recentes cessent
+				 * de sortir de l'application. C'est la reponse reelle a
+				 * « je veux ces boutons » -- non pas les recevoir, mais les
+				 * neutraliser.
+				 *
+				 * ⚠️ Le systeme laisse une sortie deliberee (appui long sur
+				 * Retour + Recentes) hors mode proprietaire d'appareil. Une
+				 * application qui pourrait sequestrer un telephone serait une
+				 * arme : on documente la limite au lieu de la contourner.
+				 * Usage prevu : mode enfant, demonstration, examen.
+				 */
 				bool EpinglerEcran(bool actif);
 
-				/// Pourquoi l'application a perdu le premier plan.
+				/**
+				 * Pourquoi l'application a perdu le premier plan.
+				 */
 				enum class Raison {
 					ECRAN_ETEINT,		 ///< bouton power, ou veille automatique
 					PREMIER_PLAN_PERDU,	 ///< accueil, recentes, ou une autre application
 					INCONNUE			 ///< la question n'a pas pu etre posee
 				};
 
-				/// ⚠️ NE SEPARE PAS ACCUEIL DE RECENTES : aucune API publique
-				/// ne le dit, donc on ne l'invente pas. Rendre « probablement
-				/// accueil » serait une supposition que l'appelant croirait.
+				/**
+				 * ⚠️ NE SEPARE PAS ACCUEIL DE RECENTES : aucune API publique
+				 * ne le dit, donc on ne l'invente pas. Rendre « probablement
+				 * accueil » serait une supposition que l'appelant croirait.
+				 */
 				Raison RaisonDeLaPause() const {
 					return mRaisonPause;
 				}
 
-				/// (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de la
-				/// fenetre a pu changer), puis effacer, OnRender, presenter -- sans depiler les evenements ni appeler
-				/// OnUpdate. Pour le rappel de la boucle MODALE de Windows (deplacer, redimensionner :
-				/// NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans image,
-				/// la fenetre reste figee ou etiree tant que le bord est tenu. Rend vrai si une image a ete presentee.
-				/// Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor, NkEditeurApp.cpp).
+				/**
+				 * (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de la
+				 * fenetre a pu changer), puis effacer, OnRender, presenter -- sans depiler les evenements ni appeler
+				 * OnUpdate. Pour le rappel de la boucle MODALE de Windows (deplacer, redimensionner :
+				 * NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans image,
+				 * la fenetre reste figee ou etiree tant que le bord est tenu. Rend vrai si une image a ete presentee.
+				 * Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor, NkEditeurApp.cpp).
+				 */
 				bool UneImageHorsBoucle();
 
 			private:
@@ -480,26 +611,36 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_MACOS)
 				static NkVector<NkGraphicsApi> OrdreMacOS();
 #endif
-				/// (03/12/2026, antialiasing-1) le lissage dans la description du contexte (creation et reprise)
+				/**
+				 * (03/12/2026, antialiasing-1) le lissage dans la description du contexte (creation et reprise)
+				 */
 				static void PoserLissage(NkContextDesc &desc, int32 lissage) noexcept;
 				void PumpEvents();
-				/// Interroge la cible AU MOMENT de la pause : dix secondes plus
-				/// tard, l'ecran a pu s'eteindre pour une autre raison.
+				/**
+				 * Interroge la cible AU MOMENT de la pause : dix secondes plus
+				 * tard, l'ecran a pu s'eteindre pour une autre raison.
+				 */
 				void MesurerRaisonDeLaPause();
 				bool HandleLifecycle(const NkEvent &event);
 				void DispatchTyped(const NkEvent &event);
 				void RefreshLayout(bool force);
-				/// (nkora-plantage-07) recree la cible UNE fois apres une perte du peripherique (voir le .cpp)
+				/**
+				 * (nkora-plantage-07) recree la cible UNE fois apres une perte du peripherique (voir le .cpp)
+				 */
 				void ReprendreApresPerte();
-				/// Plafonne la cadence ET rend la main. Voir le .cpp : les deux
-				/// branches cedent, et c'est ce qui evite le gel de l'onglet Web.
+				/**
+				 * Plafonne la cadence ET rend la main. Voir le .cpp : les deux
+				 * branches cedent, et c'est ce qui evite le gel de l'onglet Web.
+				 */
 				void CadencerTrame(NkChrono &chrono);
 
 				NkCanvasAppConfig mConfig;
 				NkWindow mWindow;
 				NkRenderWindow *mTarget = nullptr;
 				NkGraphicsApi mBackendResolu = NkGraphicsApi::NK_GFX_API_NONE;
-				/// (04/12/2026, unkeny-precompile-4) le dorsal resolu AVANT les essais (DorsalDemande)
+				/**
+				 * (04/12/2026, unkeny-precompile-4) le dorsal resolu AVANT les essais (DorsalDemande)
+				 */
 				NkGraphicsApi mDorsalDemande = NkGraphicsApi::NK_GFX_API_NONE;
 				// Vrai quand le dorsal vient du DEFAUT de la plateforme (ni
 				// --backend, ni NK_GFX_BACKEND, ni Config().backend) : sur macOS,

@@ -1,5 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkRenderStates.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'état d'un dessin : transformation, mode de mélange, texture, nuanceur (comme sf::RenderStates).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRenderStates.h — Etat de rendu compose passe au draw (style SFML)
 //
@@ -37,32 +43,50 @@ namespace nkentseu {
 		class NkTexture; // NKCanvas/Renderer/Resources/NkTexture.h
 		class NkShader;	 // pas encore implemente dans NKCanvas — placeholder
 
+		/**
+		 * @brief L'état d'un dessin, à la manière de sf::RenderStates : transformation 2D, mode de mélange (NK_ALPHA
+		 *        par défaut), texture et shader (nullptr par défaut : couleur des sommets, pipeline 2D du backend).
+		 * @ingroup CanvasModule
+		 */
 		struct NkRenderStates {
 				NkTransform transform;
 				NkBlendMode blendMode = NkBlendMode::NK_ALPHA;
 				const NkTexture *texture = nullptr;
 				const NkShader *shader = nullptr;
 
-				/// Constructeur par defaut : tout aux valeurs neutres.
+				/**
+				 * Constructeur par defaut : tout aux valeurs neutres.
+				 */
 				NkRenderStates() noexcept = default;
 
-				/// Construction depuis une transform seule (sucre courant).
+				/**
+				 * Construction depuis une transform seule (sucre courant).
+				 */
 				explicit NkRenderStates(const NkTransform &t) noexcept : transform(t) {
 				}
 
-				/// Construction depuis une texture seule (cas drawables textures).
+				/**
+				 * Construction depuis une texture seule (cas drawables textures).
+				 */
 				explicit NkRenderStates(const NkTexture *tex) noexcept : texture(tex) {
 				}
 
-				/// Construction depuis un blend mode seul.
+				/**
+				 * Construction depuis un blend mode seul.
+				 */
 				explicit NkRenderStates(NkBlendMode bm) noexcept : blendMode(bm) {
 				}
 
-				/// Construction depuis un shader seul.
+				/**
+				 * Construction depuis un shader seul.
+				 */
 				explicit NkRenderStates(const NkShader *sh) noexcept : shader(sh) {
 				}
 
-				/// Etat par defaut (factory accessible en const&).
+				/**
+				 * @brief Etat par defaut (factory accessible en const&).
+				 * @return Une instance statique construite par défaut, partagée.
+				 */
 				static const NkRenderStates &Default() noexcept {
 					static const NkRenderStates kDefault;
 					return kDefault;
