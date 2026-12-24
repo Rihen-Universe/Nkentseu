@@ -172,16 +172,50 @@ def iter_source_files(root, scope):
                 yield os.path.join(current, name)
 
 
-def find_candidates(root, rows):
+# Commentaires, chaînes et caractères du C++ : ce qu'il faut ignorer pour chercher un nom dans le CODE.
+_NON_CODE_PATTERN = re.compile(
+    rb'//[^\n]*'                              # commentaire de ligne
+    rb'|/\*.*?\*/'                            # commentaire de bloc
+    rb'|R"([^(\s]{0,16})\(.*?\)\1"'          # chaîne brute R"delim( ... )delim"
+    rb'|"(?:\\.|[^"\\\n])*"'                  # chaîne
+    rb"|'(?:\\.|[^'\\\n])*'",                 # caractère
+    re.DOTALL,
+)
+
+
+def strip_non_code(content):
     """
-    @brief Associe à chaque fichier les lignes de la table dont il contient l'ancien nom.
-    @param root Racine de l'arbre.
-    @param rows Lignes de la table.
+    @brief Retire commentaires, chaînes et caractères d'un source C++ (en octets).
+
+    Sert au tri des candidats : `compte` ou `Sortie` sont aussi des mots des
+    commentaires en français, et chaque fichier candidat coûte une analyse complète.
+
+    @param content Octets du fichier.
+    @return Octets du code seul (les parties retirées deviennent un espace).
+    """
+    return _NON_CODE_PATTERN.sub(b" ", content)
+
+
+def find_candidates(root, rows, distinctive=None, comment_candidates=None):
+    """
+    @brief Associe à chaque fichier les lignes de la table dont il contient l'ancien nom
+           DANS SON CODE (commentaires et chaînes ignorés).
+    @param root               Racine de l'arbre.
+    @param rows               Lignes de la table.
+    @param distinctive        Noms distinctifs (ancien -> nouveau), ou None.
+    @param comment_candidates Si donné, ensemble rempli avec les fichiers qui ne citent un nom
+                              distinctif QUE dans leurs commentaires (à mettre à jour sans
+                              compilateur).
     @return Dictionnaire chemin -> liste de RenameRow.
     """
     rows_by_scope = {}
     for row in rows:
         rows_by_scope.setdefault(row.scope, []).append(row)
+
+    distinctive_pattern = None
+    if distinctive:
+        names = sorted(distinctive, key=len, reverse=True)
+        distinctive_pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
 
     candidates = {}
     for scope, scope_rows in rows_by_scope.items():
@@ -193,9 +227,18 @@ def find_candidates(root, rows):
                     content = handle.read()
             except OSError:
                 continue
-            found = set(match.group(1).decode() for match in pattern.finditer(content))
-            if not found:
+
+            # Tri rapide sur le texte brut, puis sur le code seul.
+            if not pattern.search(content):
                 continue
+            code = strip_non_code(content)
+            found = set(match.group(1).decode() for match in pattern.finditer(code))
+            if not found:
+                if comment_candidates is not None and distinctive_pattern is not None \
+                        and distinctive_pattern.search(content):
+                    comment_candidates.add(path)
+                continue
+
             for row in scope_rows:
                 if row.old_short in found:
                     candidates.setdefault(path, []).append(row)
@@ -288,7 +331,14 @@ def _overloaded_targets(cursor):
     import clang.cindex as cindex
 
     count = cindex.conf.lib.clang_getNumOverloadedDecls(cursor)
-    return [cindex.conf.lib.clang_getOverloadedDecl(cursor, index) for index in range(count)]
+    targets = []
+    for index in range(count):
+        target = cindex.conf.lib.clang_getOverloadedDecl(cursor, index)
+        # Appel direct à la bibliothèque : le curseur rendu ne connaît pas son unité de
+        # traduction, dont cindex a besoin pour en tirer d'autres curseurs (parent...).
+        target._tu = cursor._tu
+        targets.append(target)
+    return targets
 
 
 def _name_offset(content, offset, old_short):
@@ -453,6 +503,65 @@ def _scan_tokens(path, rows, distinctive):
     return identifiers, comment_edits
 
 
+_MEMBER_KINDS = {"field", "method"}
+_OWNED_KINDS = {"field", "method", "enumerator"}
+_IDENTIFIER_BEFORE_SCOPE = re.compile(rb"([A-Za-z_][A-Za-z0-9_]*)\s*::\s*$")
+
+_content_cache = {}
+
+
+def _context_fallback(path, offset, spelling, file_rows, root):
+    """
+    @brief Décide d'un jeton que le compilateur n'a pas vu (code écarté par `#if`), d'après
+           ce qui le précède dans le texte.
+
+    - précédé de `Proprietaire::` : seules les lignes dont la déclaration appartient à
+      `Proprietaire` comptent (une énumération qualifiée, un membre statique) ; la
+      qualification suffit comme preuve, même pour une ligne sans portée ;
+    - précédé de `.` ou `->` : seuls les champs et méthodes comptent, et seulement ceux
+      dont la ligne a une portée explicite qui couvre ce fichier ;
+    - sinon : seuls les noms non membres (local, paramètre, variable, fonction...) dont la
+      ligne a une portée explicite qui couvre ce fichier.
+    Le jeton n'est renommé que si toutes les lignes retenues donnent le même nouveau nom.
+
+    @param path      Fichier.
+    @param offset    Décalage du jeton, en octets.
+    @param spelling  Ancien nom.
+    @param file_rows Lignes de la table dont la portée couvre ce fichier.
+    @param root      Racine de l'arbre (pour savoir si une portée est explicite).
+    @return Le nouveau nom, ou None si le contexte ne tranche pas.
+    """
+    if path not in _content_cache:
+        with open(path, "rb") as handle:
+            _content_cache[path] = handle.read()
+    before = _content_cache[path][max(0, offset - 200):offset].rstrip()
+
+    owner_match = _IDENTIFIER_BEFORE_SCOPE.search(before)
+    retained = []
+    for row in file_rows:
+        if row.old_short != spelling or row.kind == "token":
+            continue
+
+        owner = row.old_name.rsplit("::", 1)[0].split("::")[-1].replace("()", "") if "::" in row.old_name else ""
+        if owner_match is not None:
+            if row.kind in _OWNED_KINDS and owner == owner_match.group(1).decode():
+                retained.append(row)
+            continue
+
+        if not row.scope:
+            continue
+        if before.endswith(b".") or before.endswith(b"->"):
+            if row.kind in _MEMBER_KINDS:
+                retained.append(row)
+        elif row.kind not in _OWNED_KINDS or row.kind == "enumerator":
+            retained.append(row)
+
+    new_names = {row.new_name for row in retained}
+    if len(new_names) == 1:
+        return next(iter(new_names))
+    return None
+
+
 def apply_edits(path, edits):
     """
     @brief Écrit les remplacements dans un fichier, en octets (encodage et fins de
@@ -491,7 +600,8 @@ def command_apply(options):
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")
     database = CompileDatabase(db_path, options.db_root or root, root)
     distinctive = distinctive_names(rows)
-    candidates = find_candidates(root, rows)
+    comment_only = set()
+    candidates = find_candidates(root, rows, distinctive, comment_only)
     candidate_keys = {normalize_path(path): path for path in candidates}
 
     # 1. Le compilateur : un travail par fichier candidat.
@@ -547,9 +657,24 @@ def command_apply(options):
                 totals["text"] += 1
                 report_lines.append(f"text\t{relative}:{line}\t{spelling}\t{distinctive[spelling]}")
             else:
-                unresolved += 1
-                report_lines.append(f"unresolved\t{relative}:{line}\t{spelling}\t")
+                new_name = _context_fallback(path, offset, spelling, candidates[path], root)
+                if new_name is not None:
+                    edits[(file_key, offset)] = (spelling, new_name)
+                    totals["text"] += 1
+                    report_lines.append(f"context\t{relative}:{line}\t{spelling}\t{new_name}")
+                else:
+                    unresolved += 1
+                    report_lines.append(f"unresolved\t{relative}:{line}\t{spelling}\t")
 
+        for offset, (old, new) in comment_edits.items():
+            edits[(file_key, offset)] = (old, new)
+            totals["comment"] += 1
+
+    # 3. Les fichiers qui ne citent un nom distinctif que dans leurs commentaires.
+    for path in sorted(comment_only):
+        file_key = normalize_path(path)
+        candidate_keys[file_key] = path
+        _identifiers, comment_edits = _scan_tokens(path, [], distinctive)
         for offset, (old, new) in comment_edits.items():
             edits[(file_key, offset)] = (old, new)
             totals["comment"] += 1

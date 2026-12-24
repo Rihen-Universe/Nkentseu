@@ -23,3 +23,131 @@ NKPlatform	function	(anonymous)::Egal	SameString	Kernel/Foundation/NKPlatform/te
 NKPlatform	token	EcrireLireRetirer	SetGetUnset	Kernel/Foundation/NKPlatform/tests/test_env.cpp	nom du cas de TEST_CASE (argument de macro)
 NKPlatform	local	NKPlatformEnvEcrireLireRetirerTestCase::Run()::nom	name	Kernel/Foundation/NKPlatform/tests/test_env.cpp
 NKPlatform	function	nkentseu_temoin_noms_additifs	nkentseu_additive_names_witness	Kernel/Foundation/NKPlatform/tests/temoin_noms_additifs.cpp	liaison C gardée
+# ---------------------------------------------------------------------------------------------------------------
+# NKCore (Kernel/Foundation/NKCore) : la sortie standard maison (Text/NkSortie), le réveil de l'interface
+# (NkSignalInterface.h), une macro de NkTraits.h
+# ---------------------------------------------------------------------------------------------------------------
+NKCore	enum	nkentseu::NkFlux	NkStdStream		les deux flux standard : sortie et erreur
+NKCore	enumerator	nkentseu::NkFlux::Sortie	NK_StdStream_Output		convention NK_<Type>_<Mots> (CONVENTIONS_CODE.md 5.1)
+NKCore	enumerator	nkentseu::NkFlux::Erreur	NK_StdStream_Error		
+NKCore	function	nkentseu::NkFflushTout	NkFflushAll		
+NKCore	function	nkentseu::NkPrintfSortie	NkPrintfOutput		printf vers la sortie standard
+NKCore	function	nkentseu::NkSortieFixerTampon	NkOutputSetBufferSize		
+NKCore	function	nkentseu::NkSortieAppelsSysteme	NkOutputSystemCallCount		
+NKCore	typedef	nkentseu::NkSortieJournal	NkOutputLogCallback		
+NKCore	function	nkentseu::NkSortieBrancherJournal	NkOutputSetLogCallback		
+NKCore	parameter	nkentseu::NkFputs()::texte	text	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFputs()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkPuts()::texte	text	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFputc()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFwrite()::donnees	data	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFwrite()::taille	size	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFwrite()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFflush()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkVfprintf()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkFprintf()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkSortieFixerTampon()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkSortieFixerTampon()::taille	size	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkSortieAppelsSysteme()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkSortieBrancherJournal()::rappel	callback	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	nkentseu::NkSortieBrancherJournal()::donnees	userData	Kernel/Foundation/NKCore/src/NKCore/Text	
+NKCore	parameter	donnees	userData	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.h	paramètre du type NkSortieJournal
+NKCore	parameter	flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.h	paramètre du type NkSortieJournal
+NKCore	parameter	ligne	line	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.h	paramètre du type NkSortieJournal
+NKCore	local	nkentseu::NkFputc()::octet	byte	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::NkVfprintf()::essai	attempt	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::NkVfprintf()::libre	available	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::NkVfprintf()::copie	argsCopy	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::NkVfprintf()::ligne	hasNewline	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::NkVfprintf()::tas	heapBuffer	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	variable	nkentseu::(anonymous)::kTamponMax	kMaxBufferSize	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	enum	nkentseu::(anonymous)::Etat	StreamKind	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::Etat::EtatInconnu	NK_StreamKind_Unknown	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::Etat::EtatConsole	NK_StreamKind_Console	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::Etat::EtatFichier	NK_StreamKind_File	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	enumerator	nkentseu::(anonymous)::Etat::EtatAucun	NK_StreamKind_None	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	struct	nkentseu::(anonymous)::Flux	StreamState	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::tampon	buffer	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::capacite	capacity	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::capaciteFixee	capacitySet	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::sansTampon	unbuffered	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::fini	finished	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::etat	kind	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::verrou	lock	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::appels	systemCalls	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::poignee	handle	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::reste	pending	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::nReste	pendingCount	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::ligne	line	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	field	nkentseu::(anonymous)::Flux::nLigne	lineLength	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	variable	nkentseu::(anonymous)::gJournal	gLogCallback	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	variable	nkentseu::(anonymous)::gJournalDonnees	gLogUserData	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	variable	nkentseu::(anonymous)::gSortie	gOutput	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	variable	nkentseu::(anonymous)::gErreur	gError	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	variable	nkentseu::(anonymous)::gVideur	gExitFlusher	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Choisir	Select	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Verrouiller	Lock	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Deverrouiller	Unlock	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Longueur	Length	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Copier	Copy	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::ContientFinDeLigne	ContainsNewline	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::CapaciteEffective	EffectiveCapacity	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::PrefixeComplet	CompletePrefixLength	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::EcrireConsole	WriteConsoleUtf8	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::JournalActif	IsLogActive	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::LigneVersJournal	FlushLineToLog	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Journaliser	LogBytes	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::EcrireSysteme	WriteToSystem	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Vider	Flush	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::ConnaitreEtat	ResolveKind	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::Ajouter	Append	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	function	nkentseu::(anonymous)::FinDAppel	EndOfCall	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::Choisir()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::ConnaitreEtat()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::EcrireSysteme()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::Journaliser()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::LigneVersJournal()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::Vider()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::Ajouter()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::FinDAppel()::flux	stream	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::Longueur()::texte	text	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	parameter	nkentseu::(anonymous)::FinDAppel()::finDeLigne	hasNewline	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::PrefixeComplet()::debut	start	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::PrefixeComplet()::recul	step	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::PrefixeComplet()::attendu	expected	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::kBloc	kBlockSize	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::bloc	block	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::large	wide	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::prendre	take	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::complet	complete	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::fait	done	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireConsole()::ecrit	written	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireSysteme()::morceau	chunk	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	local	nkentseu::(anonymous)::EcrireSysteme()::ecrit	written	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	struct	nkentseu::(anonymous)::Videur	ExitFlusher	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	
+NKCore	token	NK_SORTIE_CONTRE_EPREUVE_DECOUPE	NK_OUTPUT_MUTATION_BLIND_SPLIT	Kernel/Foundation/NKCore/src/NKCore/Text/NkSortie.cpp	macro de contre-épreuve, définie à la main pour le banc
+NKCore	typedef	nkentseu::NkRappelSignalInterface	NkInterfaceWakeCallback		
+NKCore	parameter	donnee	userData	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	paramètre du type NkRappelSignalInterface
+NKCore	struct	nkentseu::signalinterface::NkEtatSignalInterface	NkInterfaceSignalState		
+NKCore	field	nkentseu::signalinterface::NkEtatSignalInterface::compte	count		
+NKCore	field	nkentseu::signalinterface::NkEtatSignalInterface::rappel	callback		
+NKCore	field	nkentseu::signalinterface::NkEtatSignalInterface::donnee	userData		
+NKCore	function	nkentseu::signalinterface::NkEtat	NkSignalState		
+NKCore	function	nkentseu::NkSignalerInterface	NkNotifyInterface		
+NKCore	function	nkentseu::NkSignauxInterface	NkInterfaceSignalCount		
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourcePty	NK_SourceInterface_Pty		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourceJenga	NK_SourceInterface_Jenga		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourceProcessus	NK_SourceInterface_Process		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourceIA	NK_SourceInterface_AI		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourceGit	NK_SourceInterface_Git		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourceCollab	NK_SourceInterface_Collab		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	enumerator	nkentseu::NkSourceInterface::NkSourceNombre	NK_SourceInterface_Count		convention NK_<Type>_<Mots> ; IA (français) -> AI
+NKCore	function	nkentseu::signalinterface::NkInstantsSources	NkSourceInstants		
+NKCore	function	nkentseu::NkNoterSourceInterface	NkRecordInterfaceSource		
+NKCore	function	nkentseu::NkDerniereSourceInterface	NkLastInterfaceSourceInstant		
+NKCore	function	nkentseu::NkSignalMuette	NkIsSignalMuted		
+NKCore	local	nkentseu::NkSignalMuette()::suite	suffix	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	
+NKCore	function	nkentseu::NkPoserRappelSignalInterface	NkSetInterfaceWakeCallback		
+NKCore	parameter	nkentseu::NkPoserRappelSignalInterface()::rappel	callback	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	
+NKCore	parameter	nkentseu::NkPoserRappelSignalInterface()::donnee	userData	Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h	
+NKCore	macro	NK_A_INTRINSEQUE	NK_HAS_INTRINSIC		vrai si le compilateur offre la primitive (__has_builtin)

@@ -40,8 +40,11 @@ même table. Les usages écrits entre-temps sont renommés comme les anciens.
 3. Le constructeur et le destructeur suivent leur classe ; une méthode virtuelle redéfinie dans une classe dérivée
    suit la méthode de base (sinon la redéfinition casserait en silence).
 4. Ce que le compilateur ne voit pas (code d'une autre plateforme écarté par `#if`, corps de macro, fichier hors de
-   la base) : renommé comme texte seulement si l'ancien nom est composé et distinctif (`LectureAnsi`, pas `valeur`),
-   sinon signalé « unresolved » dans le rapport, pour une décision humaine.
+   la base) : renommé comme texte seulement si l'ancien nom est composé et distinctif (`LectureAnsi`, pas `valeur`).
+   Sinon, le contexte écrit juste avant le nom décide, s'il ne laisse qu'un seul nouveau nom possible : `Proprio::nom`
+   (membre ou énumérateur de `Proprio`), `x.nom` ou `p->nom` (membre d'une ligne portée par ce fichier), ou un nom
+   nu (variable ou paramètre d'une ligne portée par ce fichier). Sinon encore, signalé « unresolved » dans le
+   rapport, pour une décision humaine.
 5. Les commentaires : seuls les noms composés et distinctifs y sont remplacés (un mot simple comme `valeur` est aussi
    un mot du français des commentaires).
 6. Les remplacements s'écrivent en octets : encodage et fins de ligne restent tels quels.
@@ -57,6 +60,10 @@ C:/msys64/ucrt64/bin/python Tools/EnglishNaming/nk_syntax_check.py D:/Projets/20
 
 Puis lire les lignes `unresolved` et `parse_error` du rapport, construire, et lancer les bancs.
 `--dry-run` calcule sans rien écrire ; `--module NKPlatform` limite à un module.
+
+Pas d'alias de transition (`using AncienNom = NouveauNom`) : le code écrit entre-temps avec les anciens noms, dans
+`main` ou dans les branches des autres chantiers, se corrige en rejouant l'outil sur cet arbre-là. La table est la
+seule source.
 
 Dans l'arbre à part, qui ne construit pas tel quel, on prend la base de l'arbre de travail et on réécrit ses
 chemins : `--db D:/Projets/2026/Nkentseu/Nkentseu/Build/compile_commands.json --db-root D:/Projets/2026/Nkentseu/Nkentseu`.
