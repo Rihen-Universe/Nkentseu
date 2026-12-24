@@ -73,6 +73,15 @@ FILES = {
         "#include \"d/NkTags.h\"\n"
         "void Tags() { nkentseu::NkChose chose; chose.Remplir(); }\n"
     ),
+    # (24/12) Un nom aussi écrit dans une chaîne (variable d'environnement) : ses commentaires ne bougent pas.
+    "e/NkEnv.h": (
+        "#pragma once\n"
+        "namespace nkentseu {\n"
+        "    enum class NkGpuKind { NK_GPU_ENV, NK_CPU_ENV };\n"
+        "    // Choisir le dorsal : NK_GPU_ENV=vulkan dans l'environnement.\n"
+        "    inline const char* NomVariable() { return \"NK_GPU_ENV\"; }\n"
+        "}\n"
+    ),
     "a/use.cpp": (
         "#include \"a/NkLog.h\"\n"
         "#include \"b/NkStream.h\"\n"
@@ -114,6 +123,9 @@ EXPECTED = {
         10: "         * @fn Remplir",  # NON mis à jour : mot simple (voir plus haut)
         13: "        void Fill() {}",
     },
+    "e/NkEnv.h": {
+        3: "    enum class NkGpuKind { NK_GpuKind_GPU_Env, NK_CPU_ENV };",
+    },
     "d/tags.cpp": {
         2: "void Tags() { nkentseu::NkThing chose; chose.Fill(); }",
     },
@@ -135,6 +147,7 @@ TABLE = (
     "NKLog\tenumerator\tnkentseu::NkEmbeddedFontId::ProggyClean\tNK_EmbeddedFontId_Proggy_Clean\t\t\n"
     "NKLog\tenumerator\tnkentseu::NkEmbeddedFontId::Roboto\tNK_EmbeddedFontId_Roboto\t\t\n"
     "NKLog\tclass\tnkentseu::NkChose\tNkThing\t\t\n"
+    "NKLog\tenumerator\tnkentseu::NkGpuKind::NK_GPU_ENV\tNK_GpuKind_GPU_Env\t\t\n"
     "NKLog\tmethod\tnkentseu::NkChose::Remplir\tFill\t\t\n"
 )
 

@@ -689,6 +689,26 @@ def macro_names(paths):
     return names
 
 
+def names_in_strings(paths, names):
+    """
+    @brief Les noms écrits dans une chaîne de caractères (`"NK_GPU"`, `"NK_GPU=vulkan"`) d'un des fichiers.
+    @param paths Chemins des fichiers.
+    @param names Noms à chercher.
+    @return Ensemble des noms trouvés dans une chaîne.
+    """
+    found = set()
+    if not names:
+        return found
+    pattern = re.compile(rb'"(' + b"|".join(re.escape(n.encode()) for n in sorted(names, key=len, reverse=True))
+                         + rb')(?:"|=)')
+    for path in paths:
+        if path not in _content_cache:
+            with open(path, "rb") as handle:
+                _content_cache[path] = handle.read()
+        found.update(match.group(1).decode() for match in pattern.finditer(_content_cache[path]))
+    return found
+
+
 def apply_edits(path, edits):
     """
     @brief Écrit les remplacements dans un fichier, en octets (encodage et fins de
@@ -742,8 +762,13 @@ def command_apply(options):
     for row in rows:
         enumerator_only[row.old_short] = enumerator_only.get(row.old_short, True) and row.kind == "enumerator"
 
+    # (24/12) Un nom écrit aussi dans une chaîne (`getenv("NK_GPU")`, `"NK_KEY_PRESSED"`) a une seconde vie de
+    # texte : un commentaire qui le cite parle peut-être de la variable d'environnement ou du format écrit.
+    string_names = set()
+
     def comment_names(names_here):
-        return {old: new for old, new in names_here.items() if not (enumerator_only.get(old) and "_" not in old)}
+        return {old: new for old, new in names_here.items()
+                if not (enumerator_only.get(old) and "_" not in old) and old not in string_names}
 
     def qualified_for(file_key):
         result = {}
@@ -796,6 +821,9 @@ def command_apply(options):
     macro_rows = {row.old_short for row in rows if row.kind == "macro"}
     homonyms = set().union(*(result["homonyms"] for result in results)) if results else set()
     blocked |= (homonyms | macro_names(candidates)) - macro_rows
+    string_names |= names_in_strings(candidates, set(distinctive))
+    for name in sorted(string_names):
+        report_lines.append(f"string_name\t\t{name}\tcité dans une chaîne : commentaires non touchés")
     for name in sorted(blocked & set(distinctive)):
         report_lines.append(f"not_distinctive\t\t{name}\thomonyme ou macro")
 
