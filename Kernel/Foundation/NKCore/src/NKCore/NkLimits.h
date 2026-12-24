@@ -23,6 +23,7 @@
 
 /**
  * @file NkLimits.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkNumericLimits : les bornes de chaque type numérique, sans <limits>.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp

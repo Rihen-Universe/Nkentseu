@@ -24,6 +24,7 @@
 
 /**
  * @file NkBits.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La manipulation de bits : macros de bit, comptages, rotations et changement d'ordre des octets.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/bits.cpp

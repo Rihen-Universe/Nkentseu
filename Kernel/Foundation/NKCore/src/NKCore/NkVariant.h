@@ -26,6 +26,7 @@
 
 /**
  * @file NkVariant.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkVariant : une valeur qui est, à un instant donné, l'un de plusieurs types (union discriminée).
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/variant.cpp

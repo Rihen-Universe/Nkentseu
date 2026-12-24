@@ -6,6 +6,7 @@
 
 /**
  * @file NkMacros.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros utilitaires générales (taille d'un tableau, minimum, maximum, alignement, bits...).
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/macros_utiles.cpp

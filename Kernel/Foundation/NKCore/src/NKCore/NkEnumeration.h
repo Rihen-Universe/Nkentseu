@@ -24,6 +24,7 @@
 
 /**
  * @file NkEnumeration.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkEnumeration : une énumération typée, avec ses comparaisons, ses drapeaux et sa conversion en texte.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkEnumeration.md

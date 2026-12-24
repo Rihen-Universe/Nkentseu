@@ -25,6 +25,7 @@
 
 /**
  * @file NkPlatform.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que l'on sait de la machine à l'exécution (NkPlatformInfo) et des utilitaires système portables.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkPlatform.md

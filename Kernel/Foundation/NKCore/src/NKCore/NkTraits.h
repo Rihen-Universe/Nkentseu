@@ -17,6 +17,7 @@
 
 /**
  * @file NkTraits.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les traits de type (NkIsSame, NkRemoveReference, NkForward, NkMove...), sans <type_traits>.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTraits.md

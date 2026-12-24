@@ -23,6 +23,7 @@
 
 /**
  * @file NkDebugBreak.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un point d'arrêt pour le débogueur, le même sur toutes les plateformes.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkDebugBreak.md
