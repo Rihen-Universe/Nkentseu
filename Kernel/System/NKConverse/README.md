@@ -94,6 +94,6 @@ par morceaux, la même : true
 
 - Aucun appel réseau ne part sans que l'application le demande : la recherche des serveurs locaux et le lancement des
   outils en ligne de commande attendent un geste ou l'accord de l'utilisateur.
-- Les clés des fournisseurs vont au coffre du système (ou dans `cles/<id>.key`), jamais dans le fichier de réglages.
+- Les clés des fournisseurs vont au coffre du système (ou dans `cles/<id>.cle`), jamais dans le fichier de réglages.
 - `NkConverseBackendCanned` est un instrument de mesure, pas un dorsal de travail : il rend le texte qu'on lui a
   posé, pour éprouver toute la chaîne sans modèle.

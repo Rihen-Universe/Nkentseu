@@ -28,7 +28,7 @@
 //      par toutes les applications : un Ollama declare dans Unkeny l'est aussi
 //      pour NKCraft.
 //   2. LES CLES : saisies par l'utilisateur, rangees dans
-//      `<AppData>/Nkentseu/IA/cles/<id>.key` -- JAMAIS dans un depot, jamais en
+//      `<AppData>/Nkentseu/IA/cles/<id>.cle` -- JAMAIS dans un depot, jamais en
 //      ligne de commande (NkConverseTransport.h), jamais dans un journal. Une
 //      variable d'environnement passe AVANT le fichier (ANTHROPIC_API_KEY...).
 //   3. NkAIListModels : ce que le SERVEUR dit avoir (/api/tags, /v1/models),
@@ -185,7 +185,7 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
 	 * @brief Les réglages d'un fournisseur : identifiant, genre, nom, adresse, modèle et options de génération.
-	 * Ils se rangent hors de tout dépôt ; la clé, elle, va au coffre (ou dans cles/<id>.key).
+	 * Ils se rangent hors de tout dépôt ; la clé, elle, va au coffre (ou dans cles/<id>.cle).
 	 * @ingroup ConverseModule
 	 */
 	struct NkProviderSettings {
@@ -318,7 +318,7 @@ namespace nkentseu::converse {
 	}
 
 	/**
-	 * @brief Le chemin du fichier de clé d'un fournisseur : <dossier>/cles/<id>.key.
+	 * @brief Le chemin du fichier de clé d'un fournisseur : <dossier>/cles/<id>.cle.
 	 * @param folder le dossier des réglages.
 	 * @param id l'identifiant du fournisseur (rendu sûr).
 	 * @return le chemin.
@@ -330,7 +330,7 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	//  (06/12/2026, connexion-ia-2) LE COFFRE DE L'OS, BRANCHE PAR L'APPLICATION
 	// ═══════════════════════════════════════════════════════════════════════
-	// La cle allait EN CLAIR dans <dossier>/cles/<id>.key. NKConverse (Kernel) ne connait aucun coffre :
+	// La cle allait EN CLAIR dans <dossier>/cles/<id>.cle. NKConverse (Kernel) ne connait aucun coffre :
 	// l'application pose ici le sien (NKEditorKit/Services/NkCoffreIa.h : Gestionnaire d'identification Windows,
 	// Trousseau, libsecret), puis migre au demarrage (NkAIMigrateKeysToVault). Rien de pose : l'ancien fichier.
 	/**
@@ -556,14 +556,14 @@ namespace nkentseu::converse {
 	 */
 	struct NkAIMigrationReport {
 			bool refused = false; ///< rien n'a ete tente (coffre absent, banc sans dossier propre) : `message` dit pourquoi
-			int32 found = 0;	  ///< fichiers <id>.key non vides
+			int32 found = 0;	  ///< fichiers <id>.cle non vides
 			int32 migrated = 0;	  ///< copiees, relues identiques, PUIS effacees du disque
 			int32 kept = 0;	  ///< laissees en clair, intactes : la copie ou la relecture a echoue
 			NkString message;	  ///< une phrase pour l'utilisateur (vide : rien a dire)
 	};
 
 	/**
-	 * @brief Au démarrage, après NkAISetVault : copie chaque cles/<id>.key au coffre, la relit, et n'efface le
+	 * @brief Au démarrage, après NkAISetVault : copie chaque cles/<id>.cle au coffre, la relit, et n'efface le
 	 *        fichier en clair qu'après une relecture identique.
 	 * Une relecture fausse ne touche à rien. Un banc sans dossier propre (NK_FENETRE_CACHEE=1 sans NK_IA_DOSSIER) ne
 	 * migre rien.
@@ -947,7 +947,7 @@ namespace nkentseu::converse {
 	 * @param fs les fournisseurs.
 	 * @param active l'identifiant du fournisseur actif.
 	 * @return true si le fichier est écrit.
-	 * @note Aucune clé n'entre dans ce fichier : elles vont au coffre ou dans cles/<id>.key (NkAIWriteKey).
+	 * @note Aucune clé n'entre dans ce fichier : elles vont au coffre ou dans cles/<id>.cle (NkAIWriteKey).
 	 */
 	inline bool NkAIWriteSettings(const NkString &folder, const nkentseu::NkVector<NkProviderSettings> &fs,
 								   const NkString &active) {
