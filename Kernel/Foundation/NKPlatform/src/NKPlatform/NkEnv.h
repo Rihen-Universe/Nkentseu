@@ -10,7 +10,7 @@
 //  - Aucune dépendance STL, types génériques pour paires et conteneurs.
 //  - Export/import de symboles via NKENTSEU_PLATFORM_API pour DLL/statique.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -996,6 +996,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Retire une variable d'environnement du processus courant ; GetEnvVar rend ensuite nullptr.
+		 * @param name Nom de la variable, non vide.
+		 * @return true si la variable est retirée ; false si le nom est nul ou vide, ou si le système refuse.
 		 * @ingroup EnvAPI
 		 */
 		NKENTSEU_FORCE_INLINE bool UnsetEnvVar(const char *name) noexcept {

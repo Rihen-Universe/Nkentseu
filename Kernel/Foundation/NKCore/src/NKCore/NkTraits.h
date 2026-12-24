@@ -15,6 +15,13 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkTraits.h
+ * @brief Les traits de type (NkIsSame, NkRemoveReference, NkForward, NkMove...), sans <type_traits>.
+ * @ingroup CoreModule
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkTraits.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CORE_NKTRAITS_H
@@ -1161,8 +1168,10 @@ namespace nkentseu {
 				using U = NkRemoveReference_t<T>;
 
 			public:
-				/// Le type « dégradé », comme un argument passé par valeur : tableau -> pointeur, fonction -> pointeur
-				/// de fonction, sinon T sans référence, const ni volatile.
+				/**
+				 * @brief Le type « dégradé », comme un argument passé par valeur : tableau -> pointeur, fonction -> pointeur
+				 * de fonction, sinon T sans référence, const ni volatile.
+				 */
 				using type = NkConditional_t<NkIsArray_v<U>, NkAddPointer_t<NkRemoveExtent_t<U>>,
 											 NkConditional_t<NkIsFunction_v<U>, NkAddPointer_t<U>, NkRemoveCV_t<U>>>;
 		};
@@ -1199,7 +1208,9 @@ namespace nkentseu {
 		 */
 		template <typename T> NkAddRValueReference_t<T> NkDeclval() noexcept;
 
-		/// @brief Le type de NkDeclval<T>() (T&&, ou T& pour une référence lvalue) : raccourci pour decltype.
+		/**
+		 * @brief Le type de NkDeclval<T>() (T&&, ou T& pour une référence lvalue) : raccourci pour decltype.
+		 */
 		template <typename T> using NkDeclVal = decltype(NkDeclval<T>()); // ou bien garder l'ancienne fonction ?
 
 /**
@@ -1278,7 +1289,11 @@ namespace nkentseu {
 			return static_cast<T &&>(value);
 		}
 
-		/// @brief Surcharge de NkForward pour une rvalue ; refuse à la compilation de la transférer comme lvalue.
+		/**
+		 * @brief Surcharge de NkForward pour une rvalue ; refuse à la compilation de la transférer comme lvalue.
+		 * @param value La valeur temporaire (rvalue) à transmettre.
+		 * @return value, convertie en T&& (une rvalue).
+		 */
 		template <typename T> constexpr T &&NkForward(NkRemoveReference_t<T> &&value) noexcept {
 			static_assert(!NkIsLValueReference_v<T>, "NkForward<T>(rvalue) with lvalue T");
 			return static_cast<T &&>(value);
@@ -1546,9 +1561,11 @@ namespace nkentseu {
 		 */
 		template <typename T> struct NkIsCopyConstructible : NkBoolConstant<__is_constructible(T, const T &)> {};
 
-		/// @brief Détection de la construction par copie par SFINAE, utilisée nulle part dans le dépôt public
-		///        (NkIsCopyConstructible passe par l'intrinsèque __is_constructible). Constat du 24/12 : sa
-		///        spécialisation cite std::declval.
+		/**
+		 * @brief Détection de la construction par copie par SFINAE, utilisée nulle part dans le dépôt public
+		 *        (NkIsCopyConstructible passe par l'intrinsèque __is_constructible). Constat du 24/12 : sa
+		 *        spécialisation cite std::declval.
+		 */
 		template <typename T, typename = void> struct NkIsCopyConstructibleImpl : NkFalseType {};
 
 		template <typename T>
@@ -1854,228 +1871,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_CORE_NKTRAITS_H
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKTRAITS.H
-// =============================================================================
-// Ce fichier fournit une implémentation complète des traits de type C++
-// sans dépendance STL, avec des extensions spécifiques à NKCore.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Utilisation basique des traits de classification
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTraits.h"
-
-	void BasicTraitUsage() {
-		using namespace nkentseu::traits;
-
-		// Vérification de type
-		static_assert(NkIsIntegral_v<int> == true);
-		static_assert(NkIsFloatingPoint_v<double> == true);
-		static_assert(NkIsPointer_v<int*> == true);
-		static_assert(NkIsArray_v<int[10]> == true);
-
-		// Comparaison de type
-		static_assert(NkIsSame_v<int, int> == true);
-		static_assert(NkIsSame_v<int, const int> == false);
-
-		// Suppression de qualifications
-		static_assert(NkIsSame_v<NkRemoveConst_t<const int>, int>);
-		static_assert(NkIsSame_v<NkRemoveCV_t<const volatile double>, double>);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Métaprogrammation conditionnelle avec SFINAE
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTraits.h"
-
-	// Fonction template activée seulement pour les types intégraux
-	template<typename T>
-	NkEnableIf_t<NkIsIntegral_v<T>, T> AddOne(T value) {
-		return value + 1;
-	}
-
-	// Fonction template activée seulement pour les types flottants
-	template<typename T>
-	NkEnableIf_t<NkIsFloatingPoint_v<T>, T> AddOne(T value) {
-		return value + 1.0f;
-	}
-
-	// Sélection conditionnelle de type
-	template<typename T>
-	using SmartPointer = NkConditional_t<
-		NkIsTriviallyDestructible<T>,
-		T*,  // Pour les types triviaux, utiliser un pointeur brut
-		std::unique_ptr<T>  // Pour les types complexes, utiliser unique_ptr
-	>;
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Traits spécifiques NKCore pour les caractères
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTraits.h"
-
-	template<typename CharType>
-	NkEnableIf_t<NkIsCharacterType_v<CharType>, void> ProcessString(const CharType* str) {
-		// Cette fonction ne compile que pour les types caractère NKCore valides
-		while (*str) {
-			ProcessCharacter(*str++);
-		}
-	}
-
-	void TestCharacterProcessing() {
-		ProcessString("Hello");        // char*
-		ProcessString(L"World");       // wchar_t*
-		ProcessString(u8"UTF-8");      // char8_t*
-		ProcessString(u"UTF-16");      // char16_t*
-		ProcessString(U"UTF-32");      // char32_t*
-
-		// ProcessString(123);         // Erreur de compilation : int n'est pas un caractère
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Vérification de support de plateforme pour les types 128-bit
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTraits.h"
-
-	template<typename T>
-	void SafeProcess128Bit(const T& value) {
-		if constexpr (NkIsPlatformSupported_v<T>) {
-			// Traitement optimisé pour les types 128-bit natifs
-			ProcessNative128(value);
-		} else {
-			// Fallback pour les structures émulées
-			ProcessEmulated128(value);
-		}
-	}
-
-	void Test128BitSupport() {
-		nk_uint64 a = 1, b = 2;
-
-		#if NKENTSEU_INT128_AVAILABLE
-			nk_uint128 result = static_cast<nk_uint128>(a) * b;
-			SafeProcess128Bit(result);  // Utilise ProcessNative128
-		#else
-			// Utilisation de la structure émulée
-			nk_uint128 emulated{b, a};
-			SafeProcess128Bit(emulated);  // Utilise ProcessEmulated128
-		#endif
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 5 : Utilisation des nouveaux traits ajoutés (trivial, POD, etc.)
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTraits.h"
-
-	struct TrivialStruct {
-		int x;
-		float y;
-	};
-
-	struct NonTrivialStruct {
-		NonTrivialStruct() = default;
-		NonTrivialStruct(const NonTrivialStruct&) { /\* custom copy *\/ }
-		int data;
-	};
-
-	void TestExtendedTraits() {
-		using namespace nkentseu::traits;
-
-		// Vérification de trivialité
-		static_assert(NkIsTrivial_v<TrivialStruct> == true);
-		static_assert(NkIsTrivial_v<NonTrivialStruct> == false);
-
-		// Vérification de POD
-		static_assert(NkIsPOD_v<TrivialStruct> == true);
-		static_assert(NkIsPOD_v<int> == true);
-		static_assert(NkIsPOD_v<std::string> == false);
-
-		// Vérification de standard layout
-		static_assert(NkIsStandardLayout_v<TrivialStruct> == true);
-
-		// Taille en bits
-		static_assert(NkBitSize_v<uint32> == 32);
-		static_assert(NkBitSize_v<uint64> == 64);
-
-		// Vérification de type vide
-		struct Empty {};
-		static_assert(NkIsEmpty_v<Empty> == true);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 6 : Combinaison avec d'autres modules NKCore
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTypes.h"
-	#include "NKCore/NkTraits.h"
-	#include "NKPlatform/NkPlatformDetect.h"
-
-	// Template sécurisé pour les types NKCore
-	template<typename T>
-	NkEnableIf_t<
-		NkIsArithmetic_v<T> &&
-		NkIsPlatformSupported_v<T> &&
-		(NkBitSize_v<T> >= 32),
-		T
-	> SafeMultiply(T a, T b) {
-		// Multiplication sécurisée pour les types arithmétiques >= 32 bits
-		#ifdef NKENTSEU_PLATFORM_WINDOWS
-			// Implémentation Windows-specific si nécessaire
-			return _mul128(a, b, nullptr);
-		#else
-			return a * b;
-		#endif
-	}
-
-	void TestSafeArithmetic() {
-		nk_uint32 result32 = SafeMultiply(nk_uint32(1000), nk_uint32(2000));
-		nk_uint64 result64 = SafeMultiply(nk_uint64(1000000), nk_uint64(2000000));
-
-		// SafeMultiply(nk_uint8(10), nk_uint8(20));  // Erreur : < 32 bits
-		// SafeMultiply("hello", "world");           // Erreur : non arithmétique
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 7 : Utilisation de l'alias namespace pour une syntaxe concise
-// -----------------------------------------------------------------------------
-/*
-	#include "NKCore/NkTraits.h"
-
-	// Utilisation de l'alias pour une syntaxe plus concise
-	using namespace nkentseu::traits_alias;
-
-	template<typename T>
-	concept IntegralType = IsIntegral_v<T>;
-
-	template<IntegralType T>
-	T Square(T x) {
-		return x * x;
-	}
-
-	// Ou sans concepts C++20 :
-	template<typename T>
-	EnableIf_t<IsIntegral_v<T>, T> Cube(T x) {
-		return x * x * x;
-	}
-
-	void TestAliasUsage() {
-		int result1 = Square(5);    // OK
-		float result2 = Square(5.0f);  // Erreur de compilation
-
-		int result3 = Cube(3);      // OK
-		// float result4 = Cube(3.0f);  // Erreur de compilation
-	}
-*/
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

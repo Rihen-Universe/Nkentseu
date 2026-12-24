@@ -47,8 +47,8 @@ namespace nkentseu {
 		} // namespace
 #endif
 
-		bool NkNetRandomBytes(uint8 *octets, usize taille) noexcept {
-			if (taille == 0u) {
+		bool NkNetRandomBytes(uint8 *octets, usize size) noexcept {
+			if (size == 0u) {
 				return true;
 			}
 			if (octets == nullptr) {
@@ -59,14 +59,14 @@ namespace nkentseu {
 			if (tirer == nullptr) {
 				return false;
 			}
-			for (usize fait = 0u; fait < taille;) {
+			for (usize done = 0u; done < size;) {
 				// La taille de Windows fait 32 bits.
-				const usize reste = taille - fait;
-				const usize morceau = reste < 0x10000000u ? reste : 0x10000000u;
-				if (tirer(octets + fait, static_cast<ULONG>(morceau)) == 0) {
+				const usize rest = size - done;
+				const usize chunk = rest < 0x10000000u ? rest : 0x10000000u;
+				if (tirer(octets + done, static_cast<ULONG>(chunk)) == 0) {
 					return false;
 				}
-				fait += morceau;
+				done += chunk;
 			}
 			return true;
 #elif defined(NK_NET_ALEA_POSIX)
@@ -78,19 +78,19 @@ namespace nkentseu {
 			if (source < 0) {
 				return false;
 			}
-			usize fait = 0u;
-			while (fait < taille) {
-				const ssize_t lu = ::read(source, octets + fait, static_cast<size_t>(taille - fait));
+			usize done = 0u;
+			while (done < size) {
+				const ssize_t lu = ::read(source, octets + done, static_cast<size_t>(size - done));
 				if (lu < 0 && errno == EINTR) {
 					continue;
 				}
 				if (lu <= 0) {
 					break;
 				}
-				fait += static_cast<usize>(lu);
+				done += static_cast<usize>(lu);
 			}
 			::close(source);
-			return fait == taille;
+			return done == size;
 #else
 			return false;
 #endif

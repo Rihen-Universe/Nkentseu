@@ -11,7 +11,7 @@
 //  - Fonctions combinées lecture/écriture + conversion d'endianness
 //  - Compatible C++11+ avec constexpr pour évaluation à la compilation
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
