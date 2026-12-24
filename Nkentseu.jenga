@@ -918,6 +918,11 @@ with workspace("Nkentseu", location="."):
     with includeprive("Kernel/AI/Applications/NKQwen2Train/NKQwen2Train.jenga"):
         pass
 
+    # (23/12/2026, taim-1) TAIM (Training AI Model) : l'atelier d'entrainement, interne (depot prive NKAI). Il lie
+    # NKEditorKit, inclus plus haut ; sans lui, retirerprojetssansdependances() le retire. Plan : ATELIER_ENTRAINEMENT.md.
+    with includeprive("Kernel/AI/Applications/TAIM/TAIM.jenga"):
+        pass
+
     with includeprive("Kernel/AI/Applications/NKQwen2Ask/NKQwen2Ask.jenga"):
         pass
 
@@ -984,6 +989,10 @@ with workspace("Nkentseu", location="."):
         pass
 
     with includeprive("Kernel/AI/Applications/NKGen3DTest/NKGen3DTest.jenga"):
+        pass
+
+    # (24/12/2026, taim-4) NKReglageFinEssai : la course d'essai du réglage fin que TAIM lance (étape 6 du plan).
+    with includeprive("Kernel/AI/Applications/NKReglageFinEssai/NKReglageFinEssai.jenga"):
         pass
 
     with includeprive("Kernel/AI/Applications/NKGenMeshTest/NKGenMeshTest.jenga"):

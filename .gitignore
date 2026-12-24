@@ -835,3 +835,5 @@ nkuidesign_releve_menus.txt
 # signatures .sig se versionnent -- ce sont elles qu on compare.
 mesures_matgraph/**/*.png
 mesures_matgraph/**/*.log
+# (24/12/2026) Les reglages locaux de TAIM (chemins de cette machine) ne se versionnent jamais.
+TAIM.reglages
