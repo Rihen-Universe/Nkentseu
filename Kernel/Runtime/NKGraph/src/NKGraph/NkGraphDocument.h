@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkGraphDocument.h
 // @Brief   Document multi-graphes : sous-graphes reutilisables et PLAN APLATI.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI UN DOCUMENT PLUTOT QU'UN GRAPHE QUI EN CONTIENT D'AUTRES

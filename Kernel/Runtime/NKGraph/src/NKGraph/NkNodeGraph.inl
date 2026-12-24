@@ -3,7 +3,7 @@
 // @File    NkNodeGraph.inl
 // @Brief   Implantation du coeur de graphe. Incluse par NkNodeGraph.h — le module
 //          reste EN-TETE PUR tant qu'aucun consommateur ne le lie.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 

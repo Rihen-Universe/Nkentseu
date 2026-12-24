@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkGraphDocument.inl
 // @Brief   Aplatissement des sous-graphes et serialisation du document.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 

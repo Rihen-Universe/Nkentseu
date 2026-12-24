@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkGraphGroup.h
 // @Brief   REGROUPER / DEGROUPER — l'operation qui fabrique un groupe.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // CE QUE RODOLF A DEMANDE (2026-08-22, R8 et R9 de design.reponses.md)

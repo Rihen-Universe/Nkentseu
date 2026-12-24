@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """C5 - planche d'essai : a partir de quel eclaircissement un fil selectionne
 se distingue-t-il du meme fil non selectionne ?
 
