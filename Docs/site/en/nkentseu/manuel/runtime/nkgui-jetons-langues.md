@@ -27,8 +27,8 @@ Resolution therefore lives in **reading the colour**, and in only one place.
 
 ### A single door to read a colour
 
-Measured on September 27th: two functions read the same colour syntax, independently (`NkGuiCouleur` for the mounter,
-`NkGuiCouleurDepuisLexeme` for execution). They agreed, without anything forcing them to. Adding `@name` to both would
+Measured on September 27th: two functions read the same colour syntax, independently (`NkGuiColor` for the mounter,
+`NkGuiColorFromLexeme` for execution). They agreed, without anything forcing them to. Adding `@name` to both would
 have doubled the divergence: the second became a forward to the first. Two parsers of the same text end up
 disagreeing about what it says.
 
@@ -54,7 +54,7 @@ mechanism, which was only on the wrong floor.
 NKCode loaded `.lang` files; that needs NKFileSystem, which NKGui does not have. The split is therefore:
 
 - **NKGui**: the languages, the tables, the lookup and the overrides **in memory**, without reading files;
-- **the host**: it reads the `.lang` files and pushes the overrides through `NkGuiSurcharger`.
+- **the host**: it reads the `.lang` files and pushes the overrides through `NkGuiOverride`.
 
 ### Each application sets its table
 

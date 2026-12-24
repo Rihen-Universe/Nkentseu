@@ -26,7 +26,7 @@ namespace nkentseu {
 		 * @ingroup NKGuiCore
 		 * @note Le mode « dessiner un relevé » (NK_SONDE_BULLES_DESSINER) rend 2 dès le départ : il n'a rien à sonder.
 		 */
-		NKENTSEU_NKGUI_API int32 NkGuiSondeBullesEtat() noexcept;
+		NKENTSEU_NKGUI_API int32 NkGuiBubbleProbeState() noexcept;
 
 		// Les quatre points d'appel, tenus par NkGuiContext (BeginFrame, EndFrame).
 
@@ -36,28 +36,28 @@ namespace nkentseu {
 		 * @param dt Le pas de temps de l'image, en secondes ; forcé à 0,5 pendant la sonde.
 		 * @note Appelé par NkGuiContext::BeginFrame ; sans effet quand la sonde est éteinte.
 		 */
-		void NkGuiSondeBullesDebutImage(NkGuiContext &ctx, float32 &dt) noexcept;
+		void NkGuiBubbleProbeFrameStart(NkGuiContext &ctx, float32 &dt) noexcept;
 
 		/**
 		 * @brief Point d'appel de la souris : pose le pointeur virtuel sur le point sondé, ou hors de la fenêtre.
 		 * @param ctx Le contexte NKGui ; son `input.mousePos` est écrit (jamais la vraie souris).
 		 * @note Appelé par NkGuiContext::BeginFrame ; sans effet quand la sonde est éteinte.
 		 */
-		void NkGuiSondeBullesSouris(NkGuiContext &ctx) noexcept;
+		void NkGuiBubbleProbeMouse(NkGuiContext &ctx) noexcept;
 
 		/**
 		 * @brief Point d'appel avant la fin d'image : lit la bulle posée puis la retire, sans la peindre.
 		 * @param ctx Le contexte NKGui ; `tooltipPose` repasse à faux pendant la sonde.
 		 * @note À la fin du relevé, dessine aussi les boîtes (rouge sans bulle, vert avec).
 		 */
-		void NkGuiSondeBullesAvantFin(NkGuiContext &ctx) noexcept;
+		void NkGuiBubbleProbeBeforeEnd(NkGuiContext &ctx) noexcept;
 
 		/**
 		 * @brief Point d'appel après la fin d'image : compare la liste de dessin et avance la sonde d'un pas.
 		 * @param ctx Le contexte NKGui, lu (taille de la vue, liste de dessin finale).
 		 * @note Appelé par NkGuiContext::EndFrame ; sans effet quand la sonde est éteinte.
 		 */
-		void NkGuiSondeBullesApresFin(NkGuiContext &ctx) noexcept;
+		void NkGuiBubbleProbeAfterEnd(NkGuiContext &ctx) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

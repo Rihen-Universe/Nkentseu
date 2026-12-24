@@ -57,6 +57,6 @@ Pour les zones que le document déclare lui-même, le monteur applique la dispos
 par document (`Preparer`), les garde dans son état, et un `DockSpace` du document découpe sa zone selon la disposition
 active (`Amarrage` : d'abord les côtés, puis les centres et les zones qu'elle ne nomme pas).
 
-Attention à l'histoire : du 27/09 au matin jusqu'à ce branchement, `NkGuiLireDispositions` n'avait qu'un seul appelant,
+Attention à l'histoire : du 27/09 au matin jusqu'à ce branchement, `NkGuiReadLayouts` n'avait qu'un seul appelant,
 un banc. Un document qui écrivait `dock "outils" left 0.16` était analysé, validé, compté, et ignoré. Un banc qui prouve
 son propre lecteur ne prouve pas que le produit s'en sert.

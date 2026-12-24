@@ -52,11 +52,11 @@ sa descendance, parce que le monteur ne descend pas dans ce qu'il ne monte pas.
 ## Le silence est compté
 
 Un document peut devenir vide sans être faux : écris `platform = Mobile` partout et, sur un PC, tu obtiens une fenêtre
-vide sans aucun message, parce que rien n'est invalide. Le rapport du monteur compte donc `ecartesParPlateforme`, à
+vide sans aucun message, parce que rien n'est invalide. Le rapport du monteur compte donc `discardedByPlatform`, à
 côté des widgets invisibles : sans ce chiffre, « mon interface a disparu » se cherche à la main.
 
 Un nom de cible inconnu n'écarte pas : `platform = Mobil` (faute de frappe) ne fait pas disparaître le panneau. Le mot
-inconnu est compté (`ciblesInconnues`) et le widget est **monté**. C'est l'inverse d'un rôle inconnu, qui fait refuser
+inconnu est compté (`unknownTargets`) et le widget est **monté**. C'est l'inverse d'un rôle inconnu, qui fait refuser
 tout le document, et la différence se justifie : un rôle inconnu rend le document inmontable, une cible inconnue
 laisse un document montable dont une intention est perdue.
 

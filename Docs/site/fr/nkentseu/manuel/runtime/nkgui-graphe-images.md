@@ -27,7 +27,7 @@ existant exécute : un seul moteur, donc une seule vérité.
 `behavior "x" graph { … }` n'arrive jamais comme un bloc : le mot `graph` s'intercale entre l'identifiant et
 l'accolade, et le lecteur d'archive, purement syntaxique, garde cette forme en source verbatim. C'est la même situation
 que `include "x"` et `dock "scene" left 0.16`, et c'est la même lecture. L'exécution portait déjà une garde pour ce cas
-(« un graphe évalué à moitié est pire que pas évalué du tout ») et comptait `grapheIgnore` ; la compilation l'a
+(« un graphe évalué à moitié est pire que pas évalué du tout ») et comptait `ignoredGraph` ; la compilation l'a
 remplacée.
 
 ### Ce qui est compilé

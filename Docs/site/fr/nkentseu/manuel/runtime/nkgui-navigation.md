@@ -28,15 +28,15 @@ Une fois par image, après les événements et **avant** `ctx.BeginFrame` :
 
 ```cpp fragment
 nav.actif = true;                                       // une fois
-NkGuiNavAvancer(ctx, nav, direction, activer, annuler);
+NkGuiNavAdvance(ctx, nav, direction, activer, annuler);
 ctx.BeginFrame(dt);
 // ... tes widgets ...
-NkGuiNavDessiner(ctx, nav);
+NkGuiNavDraw(ctx, nav);
 ctx.EndFrame();
 ```
 
 `direction` vient de la croix, du stick ou des flèches (avec la répétition que tu veux) ; `activer` du bouton Sud,
-`annuler` du bouton Est. Quand la souris bouge, appelle `NkGuiNavSourisBougee(nav)` : la souris reprend la main.
+`annuler` du bouton Est. Quand la souris bouge, appelle `NkGuiNavMouseMoved(nav)` : la souris reprend la main.
 
 ## Annuler et refaire dans un champ
 
@@ -53,7 +53,7 @@ ne savait annuler : Ctrl+Z n'y faisait rien. `NkGuiTextUndo.h` comble ce manque.
 Dans le champ, quand il a le focus et avant d'éditer :
 
 ```cpp fragment
-NkGuiTextUndo &u = NkGuiTextUndoDe();
+NkGuiTextUndo &u = NkGuiTextUndoOf();
 u.Debut(buf, buf_proprietaire, caret, temps); // photographie « avant »
 // ... les éditions ...
 u.Fin(buf, caret, frappe);                    // empile « avant » si le texte a changé

@@ -74,7 +74,7 @@ namespace nkentseu {
 		// (pas 1e6) → le scroll H n'apparaît que si un contenu DÉPASSE réellement
 		// (fenêtres). false = contenu à largeur naturelle déborde (boîte H dédiée).
 		static bool BeginScrollFrame(NkGuiContext &ctx, NkGuiId id, const NkRect &area, bool horizontal,
-									 bool fillWidth = false, bool sansBarre = false) noexcept;
+									 bool fillWidth = false, bool withoutBar = false) noexcept;
 		static void EndScrollFrame(NkGuiContext &ctx) noexcept;
 		static NkGuiScrollState ScrollGet(NkGuiContext &ctx, NkGuiId id) noexcept;
 		static void ScrollSet(NkGuiContext &ctx, NkGuiId id, const NkGuiScrollState &s) noexcept;
@@ -320,7 +320,7 @@ namespace nkentseu {
 			//    tout bouton re-skinne par l'application deviendrait invisible au
 			//    releve — c'est-a-dire exactement les boutons d'un editeur qui
 			//    soigne son apparence, donc ceux qu'on cherche le plus souvent.
-			NkGuiNoter(ctx, NkGuiNature::Bouton, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::Bouton, id, label, r,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (hovered ? NK_GUI_ETAT_SURVOLE : 0) | (held ? NK_GUI_ETAT_ENFONCE : 0)));
 
@@ -357,7 +357,7 @@ namespace nkentseu {
 			// Un libelle n'a pas d'identite : il n'appelle jamais GetId. On en
 			// derive une pour le releve seulement — elle sert a comparer deux
 			// releves, jamais a piloter une interaction.
-			NkGuiNoter(ctx, NkGuiNature::Texte, ctx.GetId(s), s, r,
+			NkGuiRecord(ctx, NkGuiNature::Texte, ctx.GetId(s), s, r,
 					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0));
 		}
 
@@ -447,7 +447,7 @@ namespace nkentseu {
 			// Meme raison que Text : un libelle n'a pas d'identite propre, on en
 			// derive une pour comparer deux releves. Le releve porte le texte
 			// ENTIER, pas les lignes coupees -- c'est lui qu'un banc compare.
-			NkGuiNoter(ctx, NkGuiNature::Texte, ctx.GetId(text), text, r,
+			NkGuiRecord(ctx, NkGuiNature::Texte, ctx.GetId(text), text, r,
 					   static_cast<uint16>(ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0));
 			for (int32 i = 0; i < n; ++i) {
 				const float32 baseY = r.y + i * lineH + ctx.font->Ascent();
@@ -473,7 +473,7 @@ namespace nkentseu {
 			bool hov = false, held = false;
 			const bool pressed = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
 
-			NkGuiNoter(ctx, NkGuiNature::Case, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::Case, id, label, r,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (state == NkGuiCheck::On ? NK_GUI_ETAT_COCHE : 0) |
 										   (state == NkGuiCheck::Mixed ? NK_GUI_ETAT_MIXTE : 0) |
@@ -618,7 +618,7 @@ namespace nkentseu {
 			if (ctx.activeId == id) {
 				ctx.interact = NkGuiInteract::EditWidget;
 				const float32 denom = track.w > 1.f ? track.w : 1.f;
-				float32 t = (ctx.PositionGeste().x - track.x) / denom;
+				float32 t = (ctx.PositionGesture().x - track.x) / denom;
 				if (t < 0.f)
 					t = 0.f;
 				else if (t > 1.f)
@@ -776,9 +776,9 @@ namespace nkentseu {
 				ctx.interact = NkGuiInteract::EditWidget;
 				float32 delta = 0.f;
 				if (dir == NkGuiDragDir::Horizontal || dir == NkGuiDragDir::Both)
-					delta += ctx.PositionGeste().x - ctx.dragLastX;
+					delta += ctx.PositionGesture().x - ctx.dragLastX;
 				if (dir == NkGuiDragDir::Vertical || dir == NkGuiDragDir::Both)
-					delta -= ctx.PositionGeste().y - ctx.dragLastY; // haut = augmente
+					delta -= ctx.PositionGesture().y - ctx.dragLastY; // haut = augmente
 				ctx.dragLastX = ctx.input.mousePos.x;
 				ctx.dragLastY = ctx.input.mousePos.y;
 
@@ -1011,19 +1011,19 @@ namespace nkentseu {
 						compW = ctx.font->Face()->CalcTextSizeX(comp, comp + compLen);
 						// Le curseur de l'IME compte des CODE POINTS ; on le ramene
 						// en octets pour mesurer.
-						int32 octets = 0;
+						int32 bytes = 0;
 						int32 cps = 0;
 
-						while (octets < compLen && cps < ctx.input.compositionCursor) {
-							++octets;
-							while (octets < compLen && (static_cast<unsigned char>(comp[octets]) & 0xC0u) == 0x80u) {
-								++octets;
+						while (bytes < compLen && cps < ctx.input.compositionCursor) {
+							++bytes;
+							while (bytes < compLen && (static_cast<unsigned char>(comp[bytes]) & 0xC0u) == 0x80u) {
+								++bytes;
 							}
 
 							++cps;
 						}
 
-						caretDispW = caretW + ctx.font->Face()->CalcTextSizeX(comp, comp + octets);
+						caretDispW = caretW + ctx.font->Face()->CalcTextSizeX(comp, comp + bytes);
 					}
 				}
 
@@ -1094,7 +1094,7 @@ namespace nkentseu {
 			//    lignes, le jour où un chantier en a besoin. `SELECTION` marque le
 			//    champ qui a le focus clavier — un pilote sait alors si sa frappe
 			//    arrivera, avant de taper.
-			NkGuiNoter(ctx, NkGuiNature::Champ, id, label, field,
+			NkGuiRecord(ctx, NkGuiNature::Champ, id, label, field,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (focused ? NK_GUI_ETAT_SELECTION : 0)));
 			const bool submitted = TextEditField(ctx, field, buf, bufSize, focused, flags, maxChars);
@@ -1378,16 +1378,16 @@ namespace nkentseu {
 				// (05/11) ANNULER / REFAIRE : Ctrl+Z, Ctrl+Maj+Z, Ctrl+Y (Rodolf : « partout dans NKCode »). Avant, ce champ
 				// copiait, coupait et collait mais n'annulait rien. L'historique : NkGuiTextUndo.h ; la photographie
 				// « avant » est reprise apres l'annulation.
-				NkGuiTextUndo &undo = NkGuiTextUndoDe();
-				undo.Debut(buf, buf, caret, ctx.time);
-				bool editeAutrement = false; // un coller / couper : un pas a lui seul
+				NkGuiTextUndo &undo = NkGuiTextUndoOf();
+				undo.Start(buf, buf, caret, ctx.time);
+				bool editedOtherwise = false; // un coller / couper : un pas a lui seul
 				if (!readOnly && ctx.input.ctrlDown && !ctx.input.altDown &&
 					(ctx.input.KeyPressed(NkGuiKey::Z) || ctx.input.KeyPressed(NkGuiKey::Y))) {
-					const bool refaire = ctx.input.KeyPressed(NkGuiKey::Y) || ctx.input.shiftDown;
+					const bool redo = ctx.input.KeyPressed(NkGuiKey::Y) || ctx.input.shiftDown;
 					NkString t;
 					int32 c = 0;
 
-					if (refaire ? undo.Refaire(buf, caret, t, c) : undo.Annuler(buf, caret, t, c)) {
+					if (redo ? undo.Redo(buf, caret, t, c) : undo.Cancel(buf, caret, t, c)) {
 						int32 n = 0;
 						while (t.CStr()[n] && n + 1 < bufSize)
 							++n;
@@ -1399,7 +1399,7 @@ namespace nkentseu {
 						changed = true;
 					}
 
-					undo.Debut(buf, buf, caret, ctx.time);
+					undo.Start(buf, buf, caret, ctx.time);
 				}
 
 				if (ctx.input.wantSelectAll) {
@@ -1415,7 +1415,7 @@ namespace nkentseu {
 				}
 
 				if (!readOnly && ctx.input.wantCut) {
-					editeAutrement = true;
+					editedOtherwise = true;
 					if (hasSel()) {
 						copySel();
 						delSel();
@@ -1425,7 +1425,7 @@ namespace nkentseu {
 				}
 
 				if (!readOnly && ctx.input.wantPaste) {
-					editeAutrement = true;
+					editedOtherwise = true;
 					if (hasSel())
 						delSel();
 					const NkString cb = ctx.GetClipboard();
@@ -1516,7 +1516,7 @@ namespace nkentseu {
 					}
 				}
 
-				undo.Fin(buf, caret, !editeAutrement); // (05/11) le pas annulable de cette image
+				undo.End(buf, caret, !editedOtherwise); // (05/11) le pas annulable de cette image
 				if (changed) // le texte a bougé -> recalcule les lignes visuelles pour la nav/le rendu
 					rebuildV();
 				// Navigation. Maj = étend la sélection ; sinon la 1re pression sur une
@@ -1679,7 +1679,7 @@ namespace nkentseu {
 				ctx.ButtonBehavior(sbId, thumb, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
 
 				if (ctx.activeId == sbId && (track.h - thumbH) > 0.f) {
-					st.y = ((ctx.PositionGeste().y - track.y - thumbH * 0.5f) / (track.h - thumbH)) * maxY;
+					st.y = ((ctx.PositionGesture().y - track.y - thumbH * 0.5f) / (track.h - thumbH)) * maxY;
 					if (st.y < 0.f)
 						st.y = 0.f;
 					if (st.y > maxY)
@@ -1719,10 +1719,10 @@ namespace nkentseu {
 				// Le trait ne monte pas jusqu'aux bords : il respire de 15 %,
 				// sinon il touche les boutons voisins et se lit comme la bordure
 				// de l'un d'eux.
-				const float32 marge = h * 0.15f;
-				ctx.DL().AddRectFilled({rv.x, rv.y + marge, 1.f, h - 2.f * marge},
+				const float32 margin = h * 0.15f;
+				ctx.DL().AddRectFilled({rv.x, rv.y + margin, 1.f, h - 2.f * margin},
 									   ctx.theme.border);
-				NkGuiNoter(ctx, NkGuiNature::Separateur, NKGUI_ID_NONE, "", rv, NK_GUI_ETAT_AUCUN);
+				NkGuiRecord(ctx, NkGuiNature::Separateur, NKGUI_ID_NONE, "", rv, NK_GUI_ETAT_AUCUN);
 				return;
 			}
 
@@ -1730,16 +1730,16 @@ namespace nkentseu {
 			// (02/10) Le style de menu d'un hote (NkGuiMenuStyle) : un trait de 1 px au
 			// milieu d'une bande de `separateur` px, retire de 8 px de chaque cote.
 			const NkGuiMenuStyle &ms = ctx.menuStyle;
-			const bool style = ms.actif && L >= ms.niveau;
-			const float32 sh = style ? ms.separateur : 1.f;
+			const bool style = ms.active && L >= ms.level;
+			const float32 sh = style ? ms.separator : 1.f;
 			const NkRect r = ctx.NextItemRect(0.f, sh);
 			if (style)
-				ctx.DL().AddRectFilled({r.x + 8.f, r.y + (sh - 1.f) * 0.5f, r.w - 16.f, 1.f}, ms.trait);
+				ctx.DL().AddRectFilled({r.x + 8.f, r.y + (sh - 1.f) * 0.5f, r.w - 16.f, 1.f}, ms.line);
 			else
 				ctx.DL().AddRectFilled({r.x, r.y, r.w, 1.f}, ctx.theme.border);
 			// Sans lui, deux groupes d'un menu se lisent comme une liste plate :
 			// le releve perdrait le decoupage que l'oeil voit a l'ecran.
-			NkGuiNoter(ctx, NkGuiNature::Separateur, NKGUI_ID_NONE, "", r, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::Separateur, NKGUI_ID_NONE, "", r, NK_GUI_ETAT_AUCUN);
 			// Dans un menu deroulant auto-dimensionne : contribue a la hauteur
 			// mesuree — sinon chaque separateur « vole » sa hauteur consommee et
 			// le DERNIER item du menu sort du popup (partiellement invisible).
@@ -1848,7 +1848,7 @@ namespace nkentseu {
 				if (count > 12)
 					count = 12;
 				const float32 s = ctx.scale;
-				const float32 usable = avail - static_cast<float32>(count > 0 ? count - 1 : 0) * gapAxis;
+				const float32 worn = avail - static_cast<float32>(count > 0 ? count - 1 : 0) * gapAxis;
 				float32 fixed = 0.f, weight = 0.f;
 
 				for (int32 i = 0; i < count; ++i) {
@@ -1859,7 +1859,7 @@ namespace nkentseu {
 						weight += -v;
 				}
 
-				float32 free = usable - fixed;
+				float32 free = worn - fixed;
 				if (free < 0.f)
 					free = 0.f;
 				for (int32 i = 0; i < count; ++i) {
@@ -1986,7 +1986,7 @@ namespace nkentseu {
 				// Position ABSOLUE de la souris rapportee a la zone : un ratio suit
 				// le curseur meme si la fenetre a change de taille entre-temps —
 				// c'est ce qu'un deplacement cumule en pixels ne sait pas faire.
-				const NkVec2 pg = ctx.PositionGeste(); // une sentinelle n'est pas une position
+				const NkVec2 pg = ctx.PositionGesture(); // une sentinelle n'est pas une position
 				const float32 d = vertical ? (pg.x - area.x) / area.w
 										   : (pg.y - area.y) / area.h;
 				float32 v = d;
@@ -2054,7 +2054,7 @@ namespace nkentseu {
 		}
 
 		// Stack : enfants SUPERPOSÉS dans une boîte width×height, ancrés via StackAnchor
-		// (0=HautGauche … 4=Centre … 8=BasDroite). Badges, overlays, boutons flottants.
+		// (0=TopLeft … 4=Centre … 8=BasDroite). Badges, overlays, boutons flottants.
 		void BeginStack(NkGuiContext &ctx, float32 width, float32 height) noexcept {
 			BeginContainer(ctx, 3, 0, -1.f);
 			ctx.layout.stackW = width > 0.f ? width : ctx.ContentWidth();
@@ -2097,8 +2097,8 @@ namespace nkentseu {
 			const NkRect r = ctx.NextItemRect(0.f, h);
 			// MEME RAISON QUE `TreeNodeEx` : l'identite vient de `idStr`, le texte de
 			// `label`. Voir la declaration dans l'en-tete.
-			const char *cle = (idStr && *idStr) ? idStr : label;
-			const NkGuiId id = ctx.GetId(cle);
+			const char *key = (idStr && *idStr) ? idStr : label;
+			const NkGuiId id = ctx.GetId(key);
 			bool open = ctx.IsNodeOpen(id);
 			bool hov = false, held = false;
 
@@ -2110,7 +2110,7 @@ namespace nkentseu {
 			// ⚠️ `ouvert` est l'etat INTERMEDIAIRE d'une section, comme pour
 			//    un menu : c'est lui qui prouve qu'un corps de section est
 			//    reellement dessine -- l'inspecteur en a eu besoin le 29/08.
-			NkGuiNoter(ctx, NkGuiNature::Section, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::Section, id, label, r,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 			ctx.DL().AddRectFilled(r, hov ? ctx.theme.buttonHover : ctx.theme.header, ctx.theme.rounding);
@@ -2152,8 +2152,8 @@ namespace nkentseu {
 			//    complaisance : c'est ce qui rend l'ancienne forme EXACTEMENT
 			//    equivalente a ce qu'elle etait. Un appelant qui ne sait pas quoi
 			//    passer obtient le comportement d'avant, pas un arbre sans identite.
-			const char *cle = (idStr && *idStr) ? idStr : label;
-			const NkGuiId id = ctx.GetId(cle);
+			const char *key = (idStr && *idStr) ? idStr : label;
+			const NkGuiId id = ctx.GetId(key);
 			bool open = ctx.IsNodeOpen(id);
 
 			bool hov = false, held = false;
@@ -2296,7 +2296,7 @@ namespace nkentseu {
 			const bool clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
 
 			// Avant le hook, meme raison que pour ButtonEx : `StyleDraw` sort.
-			NkGuiNoter(ctx, NkGuiNature::Element, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::Element, id, label, r,
 					   static_cast<uint16>((ctx.IsDisabled() ? NK_GUI_ETAT_GRISE : 0) |
 										   (selected ? NK_GUI_ETAT_SELECTION : 0) | (hov ? NK_GUI_ETAT_SURVOLE : 0) |
 										   (held ? NK_GUI_ETAT_ENFONCE : 0)));
@@ -2510,7 +2510,7 @@ namespace nkentseu {
 
 		int32 TabBarEx(NkGuiContext &ctx, const char *id, const char *const *labels, int32 count,
 					   const bool *enabled) noexcept {
-			return TabBarOriente(ctx, id, labels, count, enabled, false);
+			return TabBarOriented(ctx, id, labels, count, enabled, false);
 		}
 
 		// ═══════════════════════════════════════════════════════════════════
@@ -2536,7 +2536,7 @@ namespace nkentseu {
 		//     vertical est un onglet.
 		// ═══════════════════════════════════════════════════════════════════
 		//  LA BARRE D'ONGLETS COMPLETE -- `TabBar`, `TabBarEx` et
-		//  `TabBarOriente` ne sont que des portes vers celle-ci.
+		//  `TabBarOriented` ne sont que des portes vers celle-ci.
 		// ═══════════════════════════════════════════════════════════════════
 		//  Rodolf, 28/09 : « ce tiroir est aussi un ensemble de fenetres, dont
 		//  les onglets verticaux ont ete remplaces par les pastilles ».
@@ -2557,20 +2557,20 @@ namespace nkentseu {
 		int32 TabBarOpt(NkGuiContext &ctx, const char *id, const char *const *labels, int32 count,
 						const bool *enabled, const NkGuiTabBarOptions &opt) noexcept {
 			if (count <= 0)
-				return opt.refermable ? -1 : 0;
+				return opt.closable ? -1 : 0;
 			const NkGuiId bar = ctx.GetId(id);
-			const bool pastille = (opt.cote > 0.f);
+			const bool badge = (opt.side > 0.f);
 
 			// ⚠️ LA SELECTION A DEUX PROPRIETAIRES POSSIBLES, ET UN SEUL A LA
 			//    FOIS. Quand l'appelant l'impose, la barre ne la memorise PAS :
 			//    elle lirait sa propre copie perimee a l'image suivante.
 			int32 sel;
-			if (opt.selectionImposee != -2) {
-				sel = opt.selectionImposee;
+			if (opt.forcedSelection != -2) {
+				sel = opt.forcedSelection;
 			} else {
 				sel = ctx.GetTabIndex(bar);
 				if (sel < 0 || sel >= count) {
-					if (opt.refermable) {
+					if (opt.closable) {
 						sel = -1;
 					} else {
 						sel = 0;
@@ -2579,22 +2579,22 @@ namespace nkentseu {
 				}
 			}
 
-			const float32 h = pastille ? opt.cote : ctx.ItemHeight();
-			const float32 ecart = (opt.ecart > 0.f) ? opt.ecart : 4.f;
+			const float32 h = badge ? opt.side : ctx.ItemHeight();
+			const float32 gap = (opt.gap > 0.f) ? opt.gap : 4.f;
 
 			for (int32 i = 0; i < count; ++i) {
 				const bool en = (enabled == nullptr) || enabled[i];
 				const char *lib = labels ? labels[i] : "";
 				const float32 tw =
-					pastille ? opt.cote
+					badge ? opt.side
 							 : (((ctx.font && ctx.font->Valid()) ? ctx.font->MeasureWidth(lib, LabelEnd(lib)) : 40.f)
 								+ 22.f);
 				if (!opt.vertical && i > 0)
-					ctx.SameLine(ecart);
+					ctx.SameLine(gap);
 				// En vertical on ne pose PAS de `SameLine` : chaque onglet prend
 				// sa ligne. Sa largeur est celle de la region (-1.f) pour que la
 				// colonne soit droite -- sauf en PASTILLE, ou elle est carree.
-				const NkRect r = (opt.vertical && !pastille) ? ctx.NextItemRect(-1.f, h)
+				const NkRect r = (opt.vertical && !badge) ? ctx.NextItemRect(-1.f, h)
 															 : ctx.NextItemRect(tw, h);
 				const NkGuiId tid = NkGuiHashStr(lib && *lib ? lib : id, bar + (NkGuiId)(i + 1));
 
@@ -2604,20 +2604,20 @@ namespace nkentseu {
 						// ⚠️ REFERMABLE : cliquer l'onglet ACTIF le deselectionne.
 						//    Sans ce test, une pastille ouverte se rouvrirait a
 						//    chaque clic et le tiroir ne se fermerait jamais.
-						const bool dejaActif = (sel == i);
-						sel = (opt.refermable && dejaActif) ? -1 : i;
-						if (opt.selectionImposee == -2)
+						const bool alreadyActive = (sel == i);
+						sel = (opt.closable && alreadyActive) ? -1 : i;
+						if (opt.forcedSelection == -2)
 							ctx.SetTabIndex(bar, sel);
 					}
 				}
 
 				const bool selected = (i == sel);
-				if (pastille) {
+				if (badge) {
 					// Fond d'ETAT seulement : le contenu vient de l'appelant.
 					if (selected) {
-						NkColor voile = ctx.theme.accent;
-						voile.a = 34; // ~13 %, la pilule de la maquette
-						ctx.DL().AddRectFilled(r, voile, 4.f);
+						NkColor veil = ctx.theme.accent;
+						veil.a = 34; // ~13 %, la pilule de la maquette
+						ctx.DL().AddRectFilled(r, veil, 4.f);
 					} else if (en && hov) {
 						ctx.DL().AddRectFilled(r, ctx.theme.buttonHover, 4.f);
 					}
@@ -2648,12 +2648,12 @@ namespace nkentseu {
 				//    et un onglet non selectionne se ressemblent au compteur, et
 				//    c'est justement la difference qu'un critere doit pouvoir
 				//    lire.
-				NkGuiNoter(ctx, NkGuiNature::Onglet, tid, lib, r,
+				NkGuiRecord(ctx, NkGuiNature::Onglet, tid, lib, r,
 						   static_cast<uint16>((selected ? NK_GUI_ETAT_SELECTION : 0)
 											   | (en ? 0 : NK_GUI_ETAT_GRISE)
 											   | (hov ? NK_GUI_ETAT_SURVOLE : 0)));
-				if (opt.icone) {
-					opt.icone(ctx, r, i, selected, en && hov, opt.iconeUser);
+				if (opt.icon) {
+					opt.icon(ctx, r, i, selected, en && hov, opt.iconUser);
 				} else {
 					const NkColor lc = !en		  ? ctx.theme.textDisabled
 									   : selected ? ctx.theme.text
@@ -2671,15 +2671,15 @@ namespace nkentseu {
 				}
 
 				// L'infobulle, quand l'appelant en fournit une.
-				if (opt.infobulles && opt.infobulles[i] && *opt.infobulles[i] && hov)
-					SetTooltip(ctx, opt.infobulles[i]);
+				if (opt.tooltips && opt.tooltips[i] && *opt.tooltips[i] && hov)
+					SetTooltip(ctx, opt.tooltips[i]);
 			}
 
 			return sel;
 		}
 
 		// La porte « orientation » : elle ne fait plus que remplir les options.
-		int32 TabBarOriente(NkGuiContext &ctx, const char *id, const char *const *labels, int32 count,
+		int32 TabBarOriented(NkGuiContext &ctx, const char *id, const char *const *labels, int32 count,
 							const bool *enabled, bool vertical) noexcept {
 			NkGuiTabBarOptions opt;
 			opt.vertical = vertical;
@@ -2824,7 +2824,7 @@ namespace nkentseu {
 			//    Un panneau cache derriere un onglet arrive ici avec un rectangle
 			//    degenere : il est note quand meme, et marque `vide` — la
 			//    difference avec « absent du releve » est tout l'interet (C2).
-			NkGuiNoter(ctx, NkGuiNature::Panneau, id, (title && *title) ? title : "", r, NK_GUI_ETAT_AUCUN);
+			NkGuiRecord(ctx, NkGuiNature::Panneau, id, (title && *title) ? title : "", r, NK_GUI_ETAT_AUCUN);
 			return BeginScrollFrame(ctx, id, content, false);
 		}
 
@@ -2883,9 +2883,9 @@ namespace nkentseu {
 					if (ctx.activeId == zid) {
 						const uint8 m = z[i].m;
 						if (m & 0x2)
-							wr.w = math::NkMax(minW, ctx.PositionGeste().x - x);
+							wr.w = math::NkMax(minW, ctx.PositionGesture().x - x);
 						if (m & 0x8)
-							wr.h = math::NkMax(minH, ctx.PositionGeste().y - y);
+							wr.h = math::NkMax(minH, ctx.PositionGesture().y - y);
 						if (m & 0x1) {
 							const float32 right = x + w;
 							float32 nx = ctx.input.mousePos.x;
@@ -2912,24 +2912,24 @@ namespace nkentseu {
 			// le contenu des onglets se dessine APRÈS, donc au-dessus du fond de l'hôte).
 			// Alloue (ou réutilise) le slot winDL de l'hôte cette frame → l'hôte vit sur
 			// la MÊME couche que les fenêtres flottantes (z-order correct).
-			int32 EnsureHostSlot(NkGuiContext &ctx, NkGuiWindowMeta *m, int32 mi) noexcept {
+			int32 EnsureHostSlot(NkGuiContext &ctx, NkGuiWindowMeta *m, int32 mid) noexcept {
 				if (m->frameDL >= 0)
 					return m->frameDL;
 				if (ctx.winCount >= NkGuiContext::WinMax)
 					return -1;
 				const int32 k = ctx.winCount++;
 				ctx.winDL[k].Reset();
-				ctx.winMeta[k] = mi;
+				ctx.winMeta[k] = mid;
 				ctx.winZ[k] = m->zOrder;
 				m->frameDL = k;
 				return k;
 			}
 
-			void EnsureHostRendered(NkGuiContext &ctx, NkGuiWindowMeta *m, int32 mi, NkGuiId hostId) noexcept {
+			void EnsureHostRendered(NkGuiContext &ctx, NkGuiWindowMeta *m, int32 mid, NkGuiId hostId) noexcept {
 				if (m->hostRendered)
 					return;
 				m->hostRendered = true;
-				const int32 slot = EnsureHostSlot(ctx, m, mi);
+				const int32 slot = EnsureHostSlot(ctx, m, mid);
 				const int32 saveWin = ctx.curWindow;
 				const NkGuiId saveId = ctx.curWindowId;
 				ctx.curWindow = slot;
@@ -2949,8 +2949,8 @@ namespace nkentseu {
 					if (ctx.activeId == (hostId ^ 0x70571u)) {
 						if (ctx.input.mouseClicked[0])
 							ctx.winDragOff = {ctx.input.mousePos.x - wr0.x, ctx.input.mousePos.y - wr0.y};
-						hr.x = ctx.PositionGeste().x - ctx.winDragOff.x;
-						hr.y = ctx.PositionGeste().y - ctx.winDragOff.y;
+						hr.x = ctx.PositionGesture().x - ctx.winDragOff.x;
+						hr.y = ctx.PositionGesture().y - ctx.winDragOff.y;
 					}
 				}
 
@@ -2980,7 +2980,7 @@ namespace nkentseu {
 			// Ouvre le contenu de l'onglet `m` ancré. `dlSlot` = winDL de l'hôte (-1 =
 			// couche fond du DockSpace central) ; `hostWinId` = id de l'hôte (occlusion).
 			bool BeginDockedTabContent(NkGuiContext &ctx, NkGuiWindowMeta *m, NkGuiId id, int32 dlSlot,
-									   NkGuiId hostWinId, bool sansBarre = false) noexcept {
+									   NkGuiId hostWinId, bool withoutBar = false) noexcept {
 				ctx.curWindow = dlSlot;
 				ctx.curWindowId = (dlSlot >= 0) ? hostWinId : NKGUI_ID_NONE;
 				ctx.curWindowDocked = false;
@@ -2989,7 +2989,7 @@ namespace nkentseu {
 				ctx.curWindowDocked = true;
 				ctx.winSavedLayout = ctx.layout;
 				BeginScrollFrame(ctx, id ^ 0x5555u, m->dockRect, /*horizontal=*/true, /*fillWidth=*/true,
-								 sansBarre);
+								 withoutBar);
 				return true;
 			}
 
@@ -3029,8 +3029,8 @@ namespace nkentseu {
 			if (open && !*open)
 				return false; // fermée → non affichée
 			const NkGuiId id = ctx.GetId(title);
-			int32 mi = -1;
-			NkGuiWindowMeta *m = WinFind(ctx, id, mi);
+			int32 mid = -1;
+			NkGuiWindowMeta *m = WinFind(ctx, id, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
@@ -3050,8 +3050,8 @@ namespace nkentseu {
 
 				nm.zOrder = ++ctx.windowZTop;
 				ctx.windowMeta.PushBack(nm);
-				mi = static_cast<int32>(ctx.windowMeta.Size()) - 1;
-				m = &ctx.windowMeta[mi];
+				mid = static_cast<int32>(ctx.windowMeta.Size()) - 1;
+				m = &ctx.windowMeta[mid];
 			}
 
 			ctx.hasNextPos = ctx.hasNextSize = false; // consommés (s'appliquent à la création)
@@ -3076,8 +3076,8 @@ namespace nkentseu {
 					m->dockActiveTab = false;
 					m->rect = m->hostRect;
 				} else {
-					EnsureHostRendered(ctx, m, mi, id); // dessine chrome+arbre (1×/frame, winDL → pose dockDL)
-					m = &ctx.windowMeta[mi];
+					EnsureHostRendered(ctx, m, mid, id); // dessine chrome+arbre (1×/frame, winDL → pose dockDL)
+					m = &ctx.windowMeta[mid];
 					return BeginDockedTabContent(ctx, m, id, m->dockDL, id,
 												  NkGuiHasWinFlag(flags, NkGuiWindowFlags::NoScrollbar)); // l'onglet de l'hôte lui-même
 				}
@@ -3112,16 +3112,16 @@ namespace nkentseu {
 						NkGuiWindowMeta *H = WinFind(ctx, hostId, hmi);
 						if (H && H->hostRoot >= 0)
 							EnsureHostRendered(ctx, H, hmi, hostId);
-						m = &ctx.windowMeta[mi];
+						m = &ctx.windowMeta[mid];
 						m->dockHost = hostId; // resync depuis l'arbre
 					} else if (root != ctx.dockRoot) {
 						// racine ni centrale ni hôte → feuille DÉTACHÉE → flottante.
-						m = &ctx.windowMeta[mi];
+						m = &ctx.windowMeta[mid];
 						m->dockNode = -1;
 						m->dockHost = NKGUI_ID_NONE;
 						m->dockActiveTab = false;
 					} else {
-						m = &ctx.windowMeta[mi];
+						m = &ctx.windowMeta[mid];
 						m->dockHost = NKGUI_ID_NONE; // central
 					}
 
@@ -3143,7 +3143,7 @@ namespace nkentseu {
 				return false;
 			const int32 k = ctx.winCount++;
 			ctx.winDL[k].Reset();
-			ctx.winMeta[k] = mi;
+			ctx.winMeta[k] = mid;
 			ctx.curWindow = k;
 			ctx.curWindowId = id;
 			ctx.winSavedLayout = ctx.layout;
@@ -3356,11 +3356,11 @@ namespace nkentseu {
 				ctx.dockNodes[ni].rect = r;
 				if (ctx.dockNodes[ni].kind != 1)
 					return;
-				const bool vert = ctx.dockNodes[ni].vertical;
+				const bool green = ctx.dockNodes[ni].vertical;
 				const float32 ratio = ctx.dockNodes[ni].ratio;
 				const int32 c0 = ctx.dockNodes[ni].child0, c1 = ctx.dockNodes[ni].child1;
 				const float32 sp = ctx.dockGap > 0.f ? ctx.dockGap : 4.f; // (01/10) îlots : écart réglable
-				if (vert) {
+				if (green) {
 					const float32 w0 = (r.w - sp) * ratio;
 					DockComputeRects(ctx, c0, {r.x, r.y, w0, r.h});
 					DockComputeRects(ctx, c1, {r.x + w0 + sp, r.y, r.w - w0 - sp, r.h});
@@ -3617,8 +3617,8 @@ namespace nkentseu {
 					return;
 				int32 hmi;
 				NkGuiWindowMeta *H = WinFind(ctx, hostId, hmi);
-				int32 ami;
-				NkGuiWindowMeta *A = WinFind(ctx, winId, ami);
+				int32 peer;
+				NkGuiWindowMeta *A = WinFind(ctx, winId, peer);
 				if (!H || !A)
 					return;
 				if (H->hostRoot < 0) { // crée l'hôte (feuille = [host])
@@ -3649,8 +3649,8 @@ namespace nkentseu {
 			void DockWindowRootEdge(NkGuiContext &ctx, NkGuiId winId, int32 side, int32 *rootRef) noexcept {
 				if (!rootRef || *rootRef < 0)
 					return;
-				int32 mi;
-				NkGuiWindowMeta *wm = WinFind(ctx, winId, mi);
+				int32 mid;
+				NkGuiWindowMeta *wm = WinFind(ctx, winId, mid);
 				if (!wm)
 					return;
 				wm->floatRect = wm->rect;
@@ -3675,7 +3675,7 @@ namespace nkentseu {
 				S.child1 = firstIsNew ? oldRoot : fresh;
 				S.ratio = firstIsNew ? 0.25f : 0.75f; // la bande ≈ 1/4
 				*rootRef = split;
-				wm = WinFind(ctx, winId, mi);
+				wm = WinFind(ctx, winId, mid);
 				if (wm) {
 					wm->dockNode = fresh;
 					wm->dockActiveTab = true;
@@ -3743,32 +3743,32 @@ namespace nkentseu {
 							bool hov = false, hd = false;
 							const bool clicked = ctx.ButtonBehavior(tid, {tab.x, tab.y, tab.w - cw, tab.h}, NkGuiButtonFlags::None,
 																	-1.f, -1.f, &hov, &hd);
-							bool croixHov = false, croixClic = false;
-							NkRect croixR = {0.f, 0.f, 0.f, 0.f};
+							bool crossHov = false, crossClick = false;
+							NkRect crossR = {0.f, 0.f, 0.f, 0.f};
 
 							if (cw > 0.f) {
-								croixR = {tab.x + tab.w - cw + 1.f, r.y + 4.f, cw - 6.f, th - 8.f};
+								crossR = {tab.x + tab.w - cw + 1.f, r.y + 4.f, cw - 6.f, th - 8.f};
 								bool cd = false;
-								croixClic = ctx.ButtonBehavior(node.windows[i] ^ 0xC105Eu, croixR, NkGuiButtonFlags::None, -1.f, -1.f,
-															   &croixHov, &cd);
+								crossClick = ctx.ButtonBehavior(node.windows[i] ^ 0xC105Eu, crossR, NkGuiButtonFlags::None, -1.f, -1.f,
+															   &crossHov, &cd);
 							}
 
 							const bool isActive = (i == active);
-							const bool survol = hov || croixHov;
+							const bool hover = hov || crossHov;
 							ctx.DL().AddRectFilled(
-								tab, isActive ? ctx.theme.tabActive : (survol ? ctx.theme.tabHover : ctx.theme.tab), 0.f);
-							if (cw > 0.f && (isActive || survol)) { // l'onglet actif, et les autres au survol (facon VS Code)
-								if (croixHov)
-									ctx.DL().AddRectFilled(croixR, ctx.theme.border, 3.f);
-								const float32 cx = croixR.x + croixR.w * 0.5f, cy = croixR.y + croixR.h * 0.5f, a = 3.5f;
-								const NkColor cc = croixHov ? ctx.theme.text : ctx.theme.textDisabled;
+								tab, isActive ? ctx.theme.tabActive : (hover ? ctx.theme.tabHover : ctx.theme.tab), 0.f);
+							if (cw > 0.f && (isActive || hover)) { // l'onglet actif, et les autres au survol (facon VS Code)
+								if (crossHov)
+									ctx.DL().AddRectFilled(crossR, ctx.theme.border, 3.f);
+								const float32 cx = crossR.x + crossR.w * 0.5f, cy = crossR.y + crossR.h * 0.5f, a = 3.5f;
+								const NkColor cc = crossHov ? ctx.theme.text : ctx.theme.textDisabled;
 								ctx.DL().AddLine({cx - a, cy - a}, {cx + a, cy + a}, cc, 1.4f);
 								ctx.DL().AddLine({cx - a, cy + a}, {cx + a, cy - a}, cc, 1.4f);
-								wm->tabCloseRect = croixR;
-								wm->tabCloseVue = true;
+								wm->tabCloseRect = crossR;
+								wm->tabCloseSeen = true;
 							}
 
-							if (croixClic)
+							if (crossClick)
 								ctx.dockTabCloseWin = node.windows[i];
 							if (isActive)
 								ctx.DL().AddRectFilled({tab.x, r.y + th - 2.f, tab.w, 2.f}, ctx.theme.accent);
@@ -3935,7 +3935,7 @@ namespace nkentseu {
 						}
 					}
 
-					if (hov || act || ctx.dockSeparateurVisible)
+					if (hov || act || ctx.dockSeparatorVisible)
 						ctx.DL().AddRectFilled(sbVis, (hov || act) ? ctx.theme.accent : ctx.theme.border, 0.f);
 				}
 			}
@@ -4111,7 +4111,7 @@ namespace nkentseu {
 
 			ctx.dockTabAddNode = -1; // (re)posé par un clic « + » cette frame
 			DockComputeRects(ctx, ctx.dockRoot, rect);
-			ctx.DL().AddRectFilled(rect, ctx.dockFond.a ? ctx.dockFond : ctx.theme.bgPrimary, 0.f);
+			ctx.DL().AddRectFilled(rect, ctx.dockBackground.a ? ctx.dockBackground : ctx.theme.bgPrimary, 0.f);
 			DockRenderNode(ctx, ctx.dockRoot);
 
 			// Popup OVERFLOW : liste des onglets de la feuille (clic = active l'onglet).
@@ -4149,15 +4149,15 @@ namespace nkentseu {
 				ctx.dockRoot = static_cast<int32>(ctx.dockNodes.Size()) - 1;
 			}
 
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
 				nm.id = wid;
 				ctx.windowMeta.PushBack(nm);
-				mi = static_cast<int32>(ctx.windowMeta.Size()) - 1;
-				m = &ctx.windowMeta[mi];
+				mid = static_cast<int32>(ctx.windowMeta.Size()) - 1;
+				m = &ctx.windowMeta[mid];
 			}
 
 			if (m->dockNode >= 0)
@@ -4199,8 +4199,8 @@ namespace nkentseu {
 
 			ctx.dockNodes[oldRoot].parent = split;
 			ctx.dockRoot = split;
-			int32 mi2;
-			NkGuiWindowMeta *wm = WinFind(ctx, wid, mi2);
+			int32 mid2;
+			NkGuiWindowMeta *wm = WinFind(ctx, wid, mid2);
 
 			if (wm) {
 				wm->dockNode = panel;
@@ -4215,15 +4215,15 @@ namespace nkentseu {
 		// dock bas. Sert à regrouper Terminal + Sortie sur une seule barre.
 		void DockBuilderDockTab(NkGuiContext &ctx, const char *windowTitle, const char *targetTitle) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
 				nm.id = wid;
 				ctx.windowMeta.PushBack(nm);
-				mi = static_cast<int32>(ctx.windowMeta.Size()) - 1;
-				m = &ctx.windowMeta[mi];
+				mid = static_cast<int32>(ctx.windowMeta.Size()) - 1;
+				m = &ctx.windowMeta[mid];
 			}
 
 			if (m->dockNode >= 0)
@@ -4246,15 +4246,15 @@ namespace nkentseu {
 			//    fenêtre doit exister dans `windowMeta` avant d'être ancrée, sinon
 			//    `DockWindow` sort sans rien faire et le panneau n'apparaît jamais.
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
 				nm.id = wid;
 				ctx.windowMeta.PushBack(nm);
-				mi = static_cast<int32>(ctx.windowMeta.Size()) - 1;
-				m = &ctx.windowMeta[mi];
+				mid = static_cast<int32>(ctx.windowMeta.Size()) - 1;
+				m = &ctx.windowMeta[mid];
 			}
 
 			if (m->dockNode >= 0)
@@ -4274,8 +4274,8 @@ namespace nkentseu {
 
 		bool DockFocusWindow(NkGuiContext &ctx, const char *windowTitle) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 			if (!m || m->dockNode < 0 || m->dockNode >= static_cast<int32>(ctx.dockNodes.Size()))
 				return false;
 			NkGuiDockNode &L = ctx.dockNodes[m->dockNode];
@@ -4296,15 +4296,15 @@ namespace nkentseu {
 
 		bool DockIsWindowDocked(NkGuiContext &ctx, const char *windowTitle) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 			return m && m->dockNode >= 0 && m->dockNode < static_cast<int32>(ctx.dockNodes.Size());
 		}
 
 		int32 DockWindowNode(NkGuiContext &ctx, const char *windowTitle) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 			return (m && m->dockNode >= 0 && m->dockNode < static_cast<int32>(ctx.dockNodes.Size())) ? m->dockNode
 																									 : -1;
 		}
@@ -4327,23 +4327,23 @@ namespace nkentseu {
 			//    retrouvait indefiniment -- premiere version : 257 elagages sur UNE
 			//    feuille vide, c'est-a-dire le garde-fou, c'est-a-dire une boucle sans
 			//    fin. Le tableau n'est pas l'arbre.
-			int32 elaguees = 0;
+			int32 pruned = 0;
 			for (;;) {
 				// Descente depuis la racine, pile explicite (zero-STL, et une
 				// recursion sur un arbre relu d'un fichier n'a pas de fond garanti).
-				int32 pile[256];
-				int32 haut = 0, cible = -1;
+				int32 stack[256];
+				int32 top = 0, target = -1;
 				if (ctx.dockRoot >= 0 && ctx.dockRoot < (int32)ctx.dockNodes.Size())
-					pile[haut++] = ctx.dockRoot;
-				while (haut > 0 && cible < 0) {
-					const int32 i = pile[--haut];
+					stack[top++] = ctx.dockRoot;
+				while (top > 0 && target < 0) {
+					const int32 i = stack[--top];
 					if (i < 0 || i >= (int32)ctx.dockNodes.Size())
 						continue;
 					const NkGuiDockNode &n = ctx.dockNodes[i];
 					if (n.kind == 1) { // separation : on descend
-						if (haut + 2 <= 256) {
-							pile[haut++] = n.child0;
-							pile[haut++] = n.child1;
+						if (top + 2 <= 256) {
+							stack[top++] = n.child0;
+							stack[top++] = n.child1;
 						}
 
 						continue;
@@ -4353,24 +4353,24 @@ namespace nkentseu {
 					// garde -- `DockCollapseLeaf` le dit deja, on ne duplique pas
 					// cette regle et on ne la contredit pas non plus.
 					if (n.kind == 2 && n.winCount == 0 && n.parent >= 0)
-						cible = i;
+						target = i;
 				}
 
-				if (cible < 0)
+				if (target < 0)
 					break;
-				DockCollapseLeaf(ctx, cible);
-				++elaguees;
-				if (elaguees > 256)
+				DockCollapseLeaf(ctx, target);
+				++pruned;
+				if (pruned > 256)
 					break; // garde-fou : un arbre incoherent ne doit pas tourner sans fin
 			}
 
-			return elaguees;
+			return pruned;
 		}
 
 		void DockWindowHideSingleTab(NkGuiContext &ctx, const char *windowTitle, bool hide) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
@@ -4389,8 +4389,8 @@ namespace nkentseu {
 		// (08/11) LA CROIX D'ONGLET (voir NkGuiWidgets.h). La meta se cree au besoin, comme pour DockWindowHideSingleTab.
 		void DockWindowClosableTab(NkGuiContext &ctx, const char *windowTitle, bool closable) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
@@ -4407,19 +4407,19 @@ namespace nkentseu {
 		}
 
 		bool DockWindowTabCloseRect(NkGuiContext &ctx, const char *windowTitle, NkRect &out) noexcept {
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, ctx.GetId(windowTitle), mi);
-			if (!m || !m->tabCloseVue)
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, ctx.GetId(windowTitle), mid);
+			if (!m || !m->tabCloseSeen)
 				return false;
 			out = m->tabCloseRect;
-			m->tabCloseVue = false;
+			m->tabCloseSeen = false;
 			return true;
 		}
 
 		bool DockWindowTabBarShown(NkGuiContext &ctx, const char *windowTitle) noexcept {
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			const NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			const NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 			if (!m)
 				return false;
 			// La feuille qui PORTE la fenetre, lue dans l'arbre (comme DockRenderNode) : `m->dockNode` peut avoir une image de retard
@@ -4468,15 +4468,15 @@ namespace nkentseu {
 			if (node < 0 || node >= static_cast<int32>(ctx.dockNodes.Size()) || ctx.dockNodes[node].kind != 2)
 				return;
 			const NkGuiId wid = ctx.GetId(windowTitle);
-			int32 mi;
-			NkGuiWindowMeta *m = WinFind(ctx, wid, mi);
+			int32 mid;
+			NkGuiWindowMeta *m = WinFind(ctx, wid, mid);
 
 			if (!m) {
 				NkGuiWindowMeta nm;
 				nm.id = wid;
 				ctx.windowMeta.PushBack(nm);
-				mi = static_cast<int32>(ctx.windowMeta.Size()) - 1;
-				m = &ctx.windowMeta[mi];
+				mid = static_cast<int32>(ctx.windowMeta.Size()) - 1;
+				m = &ctx.windowMeta[mid];
 			}
 
 			if (m->dockNode >= 0)
@@ -4513,7 +4513,7 @@ namespace nkentseu {
 		// dessinés par l'appelant). Réserve les gouttières selon les barres de la
 		// FRAME PRÉCÉDENTE (anti-oscillation). Empile une frame (imbrication OK).
 		static bool BeginScrollFrame(NkGuiContext &ctx, NkGuiId id, const NkRect &area, bool horizontal,
-									 bool fillWidth, bool sansBarre) noexcept {
+									 bool fillWidth, bool withoutBar) noexcept {
 			if (ctx.childDepth >= NkGuiContext::ChildMax)
 				return false;
 			NkGuiScrollState st = ScrollGet(ctx, id);
@@ -4560,7 +4560,7 @@ namespace nkentseu {
 			f.id = id;
 			f.area = area;
 			f.horizontal = horizontal;
-			f.sansBarre = sansBarre;
+			f.noBar = withoutBar;
 			f.scrollX = st.x;
 			f.scrollY = st.y;
 			f.contentTop = area.y - st.y;
@@ -4605,8 +4605,8 @@ namespace nkentseu {
 
 			// `sansBarre` (NoScrollbar) : le defilement et son bornage restent,
 			// la barre ne se DESSINE pas (et ne reserve plus sa gouttiere).
-			const bool barV = maxY > 0.f && !f.sansBarre;
-			const bool barH = horiz && maxX > 0.f && !f.sansBarre;
+			const bool barV = maxY > 0.f && !f.noBar;
+			const bool barH = horiz && maxX > 0.f && !f.noBar;
 			// Scrollbar UNIFORME (identique aux panneaux code/sortie/terminal) : piste
 			// subtile theme-aware, pouce contraste, + fleches aux extremites.
 			const bool sbLight =
@@ -4803,46 +4803,46 @@ namespace nkentseu {
 		//     peut pas. On ouvre, on peint, on ferme :
 		//
 		//       NkRect bande;
-		//       if (NkGuiBandeFixeDebut(ctx, 34.f, bande)) {
+		//       if (NkGuiFixedBandStart(ctx, 34.f, bande)) {
 		//           ... peindre dans `bande` ...
-		//           NkGuiBandeFixeFin(ctx);
+		//           NkGuiFixedBandEnd(ctx);
 		//       }
 		//
 		//  ⚠️ A APPELER JUSTE APRES `Begin` / `BeginChild`, avant tout widget :
 		//     la fin remet la disposition en haut du contenu, et ce qui aurait
 		//     ete pose entre les deux se retrouverait recouvert.
-		bool NkGuiBandeFixeDebut(NkGuiContext &ctx, float32 hauteur, NkRect &bandeOut) noexcept {
-			if (ctx.childDepth <= 0 || hauteur <= 0.f)
+		bool NkGuiFixedBandStart(NkGuiContext &ctx, float32 height, NkRect &bandOut) noexcept {
+			if (ctx.childDepth <= 0 || height <= 0.f)
 				return false;
 			NkGuiChildFrame &f = ctx.childStack[ctx.childDepth - 1];
 			// Une bande plus haute que la zone ne laisserait aucun contenu : on
 			// refuse, plutot que de rendre une zone de hauteur negative.
-			if (hauteur >= f.area.h)
+			if (height >= f.area.h)
 				return false;
-			bandeOut = {f.area.x, f.area.y, f.area.w, hauteur};
-			f.bandeHaute = hauteur;
+			bandOut = {f.area.x, f.area.y, f.area.w, height};
+			f.highBand = height;
 			// La marge que la disposition a posee d'elle-meme avant le premier
 			// element : on la RETIENT pour la remettre en bas de bande. Sans
 			// elle, la premiere ligne se collerait a l'en-tete alors qu'elle
 			// respire partout ailleurs -- et coder ce chiffre ici en ferait une
 			// seconde verite, fausse au premier changement de marge.
-			f.bandeMarge = ctx.layout.cursor.y - f.contentTop;
-			if (f.bandeMarge < 0.f)
-				f.bandeMarge = 0.f;
+			f.bandMargin = ctx.layout.cursor.y - f.contentTop;
+			if (f.bandMargin < 0.f)
+				f.bandMargin = 0.f;
 			// Le decoupage du contenu cede la place a celui de la bande.
 			ctx.DL().PopClipRect();
-			ctx.DL().PushClipRect(bandeOut, true);
+			ctx.DL().PushClipRect(bandOut, true);
 			return true;
 		}
 
-		void NkGuiBandeFixeFin(NkGuiContext &ctx) noexcept {
+		void NkGuiFixedBandEnd(NkGuiContext &ctx) noexcept {
 			if (ctx.childDepth <= 0)
 				return;
 			NkGuiChildFrame &f = ctx.childStack[ctx.childDepth - 1];
-			if (f.bandeHaute <= 0.f)
+			if (f.highBand <= 0.f)
 				return;
-			const float32 h = f.bandeHaute;
-			f.bandeHaute = 0.f;
+			const float32 h = f.highBand;
+			f.highBand = 0.f;
 
 			// La zone defilable commence SOUS la bande, et le haut du contenu la
 			// suit -- en gardant le decalage de defilement deja applique.
@@ -4860,18 +4860,18 @@ namespace nkentseu {
 			// DE `area.y` : c'est `contentTop` qui porte le defilement, et
 			// repartir de la zone ecrirait toujours la premiere ligne en haut de
 			// l'ecran -- un contenu qui ne defilerait plus.
-			ctx.layout.cursor.y = f.contentTop + f.bandeMarge;
+			ctx.layout.cursor.y = f.contentTop + f.bandMargin;
 			ctx.layout.cursor.x = f.contentLeft;
 			ctx.layout.lineStartX = ctx.layout.cursor.x;
 			ctx.layout.curLineH = 0.f;
 			ctx.layout.maxX = ctx.layout.cursor.x;
 		}
 
-		bool NkGuiBasVisible(NkGuiContext &ctx, float32 &basOut) noexcept {
+		bool NkGuiBottomVisible(NkGuiContext &ctx, float32 &bottomOut) noexcept {
 			if (ctx.childDepth <= 0)
 				return false;
 			const NkGuiChildFrame &f = ctx.childStack[ctx.childDepth - 1];
-			basOut = f.contentTop + f.area.h;
+			bottomOut = f.contentTop + f.area.h;
 			return true;
 		}
 
@@ -5554,14 +5554,14 @@ namespace nkentseu {
 
 				const float32 dx = ctx.input.mousePos.x - ctr.x, dy = ctx.input.mousePos.y - ctr.y;
 				const float32 dist = math::NkSqrt(dx * dx + dy * dy);
-				const NkGuiId ringId = id ^ 0xC010B001u, triId = id ^ 0xC010B002u;
+				const NkGuiId ringId = id ^ 0xC010B001u, sortId = id ^ 0xC010B002u;
 				const bool inArea = NkGuiRectContains(area, ctx.input.mousePos) &&
 									NkGuiRectContains(ctx.DL().CurrentClip(), ctx.input.mousePos);
 				if (inArea && ctx.input.mouseClicked[0] && ctx.activeId == NKGUI_ID_NONE) {
 					if (dist >= rIn - 3.f && dist <= rOut + 3.f)
 						ctx.activeId = ringId;
 					else if (dist < rIn)
-						ctx.activeId = triId;
+						ctx.activeId = sortId;
 				}
 
 				if (ctx.activeId == ringId) {
@@ -5572,7 +5572,7 @@ namespace nkentseu {
 						ang += math::NK_2PI_F;
 					H = ang / math::NK_2PI_F * 360.f;
 					changed = true;
-				} else if (ctx.activeId == triId) {
+				} else if (ctx.activeId == sortId) {
 					if (ctx.input.mouseReleased[0])
 						ctx.activeId = NKGUI_ID_NONE;
 					// Barycentrique de la souris dans (vHue, vWhite, vBlack).
@@ -5690,16 +5690,16 @@ namespace nkentseu {
 					changed = true;
 				}
 
-				int32 Hi = static_cast<int32>(H + 0.5f), Si = static_cast<int32>(S + 0.5f),
+				int32 Hi = static_cast<int32>(H + 0.5f), If = static_cast<int32>(S + 0.5f),
 					  Vi = static_cast<int32>(V + 0.5f);
 				bool hsvCh = false;
 				hsvCh |= DragInt(ctx, "H", Hi, 1.f, 0, 360);
-				hsvCh |= DragInt(ctx, "S", Si, 1.f, 0, 100);
+				hsvCh |= DragInt(ctx, "S", If, 1.f, 0, 100);
 				hsvCh |= DragInt(ctx, "V", Vi, 1.f, 0, 100);
 
 				if (hsvCh) {
 					H = static_cast<float32>(Hi);
-					S = static_cast<float32>(Si);
+					S = static_cast<float32>(If);
 					V = static_cast<float32>(Vi);
 					const NkColor rgb = NkColor::FromHSV(math::NkHSV(H, S, V));
 					col[0] = rgb.r / 255.f;
@@ -5787,15 +5787,15 @@ namespace nkentseu {
 
 		// ── Image / Icône ───────────────────────────────────────────────────────
 		bool BeginPopupId(NkGuiContext &ctx, NkGuiId id, const NkRect &rect,
-						  const NkRect &ancre) noexcept {
-			return BeginPopupLevel(ctx, id, 0, rect, ancre);
+						  const NkRect &anchor) noexcept {
+			return BeginPopupLevel(ctx, id, 0, rect, anchor);
 		}
 
 		bool BeginPopup(NkGuiContext &ctx, const char *idStr, const NkRect &rect,
-						const NkRect &ancre) noexcept {
+						const NkRect &anchor) noexcept {
 			// La porte d'entree de `EndPopup`, deja publique : elle n'ajoute aucun
 			// comportement, elle EXPOSE `BeginPopupLevel` au niveau 0.
-			return BeginPopupLevel(ctx, ctx.GetId(idStr), 0, rect, ancre);
+			return BeginPopupLevel(ctx, ctx.GetId(idStr), 0, rect, anchor);
 		}
 
 		void Image(NkGuiContext &ctx, uint32 texId, float32 w, float32 h, NkColor tint, NkVec2 uv0,
@@ -5911,10 +5911,10 @@ namespace nkentseu {
 			if (level == 0)
 				ctx.popupAnchor = anchor;
 			// (09/11) le popup de niveau 0 note ou il commence dans l'overlay : EndFrame le peindra en dernier
-			// (NkGuiContext::popupPlanDebut). Un popup ouvert depuis un autre popup est deja dans son etendue.
-			if (level == 0 && ctx.curPopupLevel < 0 && !ctx.popupPlanOuvert && ctx.popupPlanN < NkGuiContext::PopupPlanMax) {
-				ctx.popupPlanDebut[ctx.popupPlanN] = static_cast<uint32>(ctx.dlOverlay.idx.Size());
-				ctx.popupPlanOuvert = true;
+			// (NkGuiContext::popupPlanStart). Un popup ouvert depuis un autre popup est deja dans son etendue.
+			if (level == 0 && ctx.curPopupLevel < 0 && !ctx.popupPlanOpen && ctx.popupPlanN < NkGuiContext::PopupPlanMax) {
+				ctx.popupPlanStart[ctx.popupPlanN] = static_cast<uint32>(ctx.dlOverlay.idx.Size());
+				ctx.popupPlanOpen = true;
 			}
 
 			ctx.popupSaved[level] = ctx.layout;
@@ -5928,34 +5928,34 @@ namespace nkentseu {
 			// clip du menu parent, ET sa bordure (bords droit/bas) ne doit pas être
 			// rognée par un scissor serré == rect. Puis clip serré pour le CONTENU seul.
 			ctx.DL().PushClipRect({0.f, 0.f, 1.0e9f, 1.0e9f}, false); // plein écran
-			if (ctx.menuStyle.colonneEnCours) {
+			if (ctx.menuStyle.currentColumn) {
 				// (02/10) La COLONNE d'un panneau de menus (NkGuiMenuStyle::colonne) : elle
 				// est DANS le panneau de l'hote, qui porte deja le fond arrondi et le
 				// contour -- ni cadre ni coins propres ; un trait la separe a gauche.
-				ctx.menuStyle.colonneEnCours = false;
+				ctx.menuStyle.currentColumn = false;
 				ctx.DL().AddRectFilled(rect, ctx.theme.panel, 0.f);
-				ctx.DL().AddRectFilled({rect.x, rect.y, 1.f, rect.h}, ctx.menuStyle.trait);
-			} else if (ctx.menuStyle.actif && level >= ctx.menuStyle.niveau && ctx.menuStyle.rayonCadre > 0.f) {
-				// (05/10) LE CADRE DU STYLE de l'hote (NkGuiMenuStyle::rayonCadre) : une
+				ctx.DL().AddRectFilled({rect.x, rect.y, 1.f, rect.h}, ctx.menuStyle.line);
+			} else if (ctx.menuStyle.active && level >= ctx.menuStyle.level && ctx.menuStyle.frameRadius > 0.f) {
+				// (05/10) LE CADRE DU STYLE de l'hote (NkGuiMenuStyle::frameRadius) : une
 				// ombre portee douce, le fond et le contour arrondis -- le cadre des ilots.
 				const NkGuiMenuStyle &ms = ctx.menuStyle;
-				const float32 R = ms.rayonCadre;
+				const float32 R = ms.frameRadius;
 				// (07/10) une ombre DOUCE : des couches de plus en plus larges et pales, au lieu
 				// d'un rectangle sombre decale dont le bord net se voyait (« grossieres »,
 				// Rodolf). La meme recette que editorkit::NkOmbreDouce (le noyau ne voit pas le kit).
-				if (ms.ombre.a) {
-					const float32 flou = ctx.S(6.f), decal = ctx.S(2.f);
-					NkColor c = ms.ombre;
-					int32 a = (int32)ms.ombre.a * 5 / (4 * 8);
+				if (ms.shadow.a) {
+					const float32 blur = ctx.S(6.f), offset = ctx.S(2.f);
+					NkColor c = ms.shadow;
+					int32 a = (int32)ms.shadow.a * 5 / (4 * 8);
 					c.a = (uint8)(a < 1 ? 1 : a);
 
 					for (int32 i = 8; i >= 1; --i) {
-						const float32 e = flou * (float32)i / 8.f;
-						ctx.DL().AddRectFilled({rect.x - e, rect.y - e + decal, rect.w + 2.f * e, rect.h + 2.f * e}, c, R + e);
+						const float32 e = blur * (float32)i / 8.f;
+						ctx.DL().AddRectFilled({rect.x - e, rect.y - e + offset, rect.w + 2.f * e, rect.h + 2.f * e}, c, R + e);
 					}
 				}
 
-				ctx.DL().AddRectFilled(rect, ms.fond.a ? ms.fond : ctx.theme.panel, R);
+				ctx.DL().AddRectFilled(rect, ms.background.a ? ms.background : ctx.theme.panel, R);
 				ctx.DL().AddRect(rect, ms.contour.a ? ms.contour : ctx.theme.border, 1.f, R);
 			} else {
 				ctx.DL().AddRectFilled(rect, ctx.theme.panel, ctx.theme.rounding);
@@ -5966,7 +5966,7 @@ namespace nkentseu {
 			ctx.DL().PushClipRect(rect, false); // contenu
 			// (05/10) Le style de l'hote : les entrees bord a bord (leur hauteur est la
 			// leur), 6 px de marge -- la mise en page d'avant est rendue a EndPopup.
-			if (ctx.menuStyle.actif && level >= ctx.menuStyle.niveau && ctx.menuStyle.rayonCadre > 0.f) {
+			if (ctx.menuStyle.active && level >= ctx.menuStyle.level && ctx.menuStyle.frameRadius > 0.f) {
 				ctx.layout.padding = 6.f;
 				ctx.layout.itemSpacingY = 0.f;
 			}
@@ -5976,7 +5976,7 @@ namespace nkentseu {
 			// prochaine image, et lit celle mise de cote pour lui -- son contenu (une
 			// liste qui defile) la voit, ce qui est dessous ne la voit pas ; EndPopup
 			// la remet a zero pour ce qui suit.
-			ctx.input.ReserverMolette();
+			ctx.input.ReserveWheel();
 			if (ctx.input.wheelReserve != 0.f || ctx.input.wheelHReserve != 0.f) {
 				ctx.input.wheel = ctx.input.wheelReserve;
 				ctx.input.wheelH = ctx.input.wheelHReserve;
@@ -5994,10 +5994,10 @@ namespace nkentseu {
 			ctx.DL().PopClipRect();
 			ctx.layout = ctx.popupSaved[level]; // restaure le layout du parent
 			ctx.curPopupLevel = level - 1;		// revient au parent / principale
-			if (level == 0 && ctx.popupPlanOuvert) { // (09/11) l'etendue du popup s'arrete ici (voir BeginPopupLevel)
-				ctx.popupPlanFin[ctx.popupPlanN] = static_cast<uint32>(ctx.dlOverlay.idx.Size());
+			if (level == 0 && ctx.popupPlanOpen) { // (09/11) l'etendue du popup s'arrete ici (voir BeginPopupLevel)
+				ctx.popupPlanEnd[ctx.popupPlanN] = static_cast<uint32>(ctx.dlOverlay.idx.Size());
 				++ctx.popupPlanN;
-				ctx.popupPlanOuvert = false;
+				ctx.popupPlanOpen = false;
 			}
 		}
 
@@ -6144,11 +6144,11 @@ namespace nkentseu {
 		//     entrée qui ne peut rien produire se GRISE, elle ne disparaît pas —
 		//     la même raison vaut ici). Les menus versés dans le puits restent
 		//     accessibles, avec leurs sous-menus, à une porte près.
-		static constexpr float32 kMenuBarDebordW = 28.f;
+		static constexpr float32 kMenuBarOverflowW = 28.f;
 
 		bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect) noexcept {
 			ctx.DL().AddRectFilled(rect, ctx.theme.header, 0.f);
-			if (ctx.menuBarTraitBas)
+			if (ctx.menuBarBottomLine)
 				ctx.DL().AddRectFilled({rect.x, rect.y + rect.h - 1.f, rect.w, 1.f}, ctx.theme.border);
 			ctx.menuBarRect = rect;
 			ctx.menuBarX = rect.x + 4.f;
@@ -6156,55 +6156,55 @@ namespace nkentseu {
 			//    distinction est tout l'objet : l'hôte peint le fond sur TOUTE la
 			//    bande, mais ne cède aux titres que ce qui précède ce qu'il a mis
 			//    au centre. Par défaut, pas de centre : toute la bande.
-			ctx.menuBarLimite = rect.x + rect.w;
-			ctx.menuBarMaxTitres = -1; // la politique se REDÉCLARE à chaque bande :
+			ctx.menuBarLimit = rect.x + rect.w;
+			ctx.menuBarMaxTitles = -1; // la politique se REDÉCLARE à chaque bande :
 									   // une politique rémanente s'appliquerait à la
 									   // barre d'une autre fenêtre, sans que rien ne
 									   // le dise.
-			ctx.menuBarTitresPoses = 0;
-			ctx.menuBarNbTitres = 0; // (17/12, W2) les largeurs de cette image se notent a neuf
-			ctx.menuBarOuverte = true;
-			ctx.menuBarDeborde = false;
-			ctx.menuBarDebordOuvert = false;
-			ctx.menuBarDebordCompte = 0;
-			NkGuiNoter(ctx, NkGuiNature::BarreMenus, ctx.GetId("##barre-menus"), "", rect, NK_GUI_ETAT_AUCUN);
+			ctx.menuBarPlacedTitles = 0;
+			ctx.menuBarTitleCount = 0; // (17/12, W2) les largeurs de cette image se notent a neuf
+			ctx.menuBarOpen = true;
+			ctx.menuBarOverflows = false;
+			ctx.menuBarOverflowOpen = false;
+			ctx.menuBarOverflowCount = 0;
+			NkGuiRecord(ctx, NkGuiNature::BarreMenus, ctx.GetId("##barre-menus"), "", rect, NK_GUI_ETAT_AUCUN);
 			return true;
 		}
 
-		void NkGuiMenuBarPolitique(NkGuiContext &ctx, float32 limiteTitres, int32 maxTitres) noexcept {
+		void NkGuiMenuBarPolicy(NkGuiContext &ctx, float32 limitTitles, int32 maxTitles) noexcept {
 			// 🔴 PAS DE SENTINELLE ICI, ET ELLE M'A DEJA COUTE UN CRITERE.
-			//    Ma première version lisait « `limiteTitres <= 0` = ne change
+			//    Ma première version lisait « `limitTitles <= 0` = ne change
 			//    rien ». Mais une limite CALCULÉE peut légitimement être négative
 			//    — `bande.x + bande.w - reserveDroite` l'est dès que la réserve
 			//    dépasse la bande — et elle était alors silencieusement IGNORÉE :
 			//    le cas (m6) du banc, réserve 5000 sur une bande de 600, ne
 			//    posait aucun « … ». *Une sentinelle n'est pas une position.*
-			//    Qui ne veut rien changer passe `ctx.menuBarLimite` elle-même.
+			//    Qui ne veut rien changer passe `ctx.menuBarLimit` elle-même.
 			// On ne REMONTE jamais la limite au-delà de la bande : un hôte trop
 			// généreux ferait écrire les titres hors du fond qu'il vient de peindre.
-			if (limiteTitres < ctx.menuBarLimite)
-				ctx.menuBarLimite = limiteTitres;
+			if (limitTitles < ctx.menuBarLimit)
+				ctx.menuBarLimit = limitTitles;
 			// Et jamais en deçà de quoi poser le puits : une limite trop courte
 			// rendrait le « … » lui-même impossible, donc les menus INATTEIGNABLES.
 			// C'est la garde qui sépare « serré » d'« inutilisable ».
-			const float32 plancher = ctx.menuBarRect.x + 4.f + kMenuBarDebordW;
-			if (ctx.menuBarLimite < plancher)
-				ctx.menuBarLimite = plancher;
+			const float32 floor = ctx.menuBarRect.x + 4.f + kMenuBarOverflowW;
+			if (ctx.menuBarLimit < floor)
+				ctx.menuBarLimit = floor;
 			// (17/12/2026, W2) UN PLAFOND DE ZÉRO EST DÉSORMAIS VOULU : la maquette validée par Rodolf dit que s'il
 			//    tient moins de deux menus, UN menu unique « ☰ » les porte tous. La raison d'avant (« la barre ne
 			//    serait plus qu'un « … » muet ») tombe : le puits sans titre devant lui se dessine « ☰ », le signe
 			//    connu du menu de l'application. C'est la barre de fenêtre (NkBarreFenetre) qui décide du zéro.
-			// ANCIEN : ctx.menuBarMaxTitres = (maxTitres == 0) ? 1 : maxTitres;
+			// ANCIEN : ctx.menuBarMaxTitles = (maxTitles == 0) ? 1 : maxTitles;
 			//    Contre-épreuve : NK_BARRE_MUTATION=plafond-un rend cette ligne.
 			const char *mut = nkentseu::env::GetEnvVar("NK_BARRE_MUTATION");
-			const bool plafondUn = mut && std::strcmp(mut, "plafond-un") == 0;
-			ctx.menuBarMaxTitres = (maxTitres == 0 && plafondUn) ? 1 : maxTitres;
+			const bool ceilingOne = mut && std::strcmp(mut, "plafond-un") == 0;
+			ctx.menuBarMaxTitles = (maxTitles == 0 && ceilingOne) ? 1 : maxTitles;
 		}
 
-		bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect, float32 limiteTitres) noexcept {
+		bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect, float32 limitTitles) noexcept {
 			if (!BeginMenuBar(ctx, rect))
 				return false;
-			NkGuiMenuBarPolitique(ctx, limiteTitres, -1);
+			NkGuiMenuBarPolicy(ctx, limitTitles, -1);
 			return true;
 		}
 
@@ -6215,7 +6215,7 @@ namespace nkentseu {
 			// ⚠️ MÊME CLÔTURE QUE `EndMenu`, ET CE N'EST PAS UNE COPIE DÉCORATIVE :
 			//    sans le `MenuSizeSet`, le puits garderait la taille de sa toute
 			//    première image — celle d'avant toute mesure.
-			if (ctx.menuBarDebordOuvert) {
+			if (ctx.menuBarOverflowOpen) {
 				const int32 L = ctx.curPopupLevel;
 				if (L >= 0 && ctx.menuMeasureId[L] != NKGUI_ID_NONE) {
 					const float32 w = (ctx.menuMeasureW[L] > 60.f ? ctx.menuMeasureW[L] : 60.f) + 26.f;
@@ -6224,41 +6224,41 @@ namespace nkentseu {
 				}
 
 				EndPopup(ctx);
-				ctx.menuBarDebordOuvert = false;
+				ctx.menuBarOverflowOpen = false;
 			}
 
-			ctx.menuBarDeborde = false;
-			ctx.menuBarOuverte = false;
+			ctx.menuBarOverflows = false;
+			ctx.menuBarOpen = false;
 		}
 
 		// Ouvre le puits « … » : pose son titre dans la bande, et s'il est déroulé,
 		// entre dans son popup (niveau 0) pour que les menus suivants s'y versent
 		// en LIGNES DE SOUS-MENU. Rend vrai si le popup est entré.
-		static bool MenuBarOuvrirPuits(NkGuiContext &ctx) noexcept {
-			ctx.menuBarDeborde = true; // vrai même si le puits reste fermé : à partir
+		static bool MenuBarOpenSink(NkGuiContext &ctx) noexcept {
+			ctx.menuBarOverflows = true; // vrai même si le puits reste fermé : à partir
 									   // d'ici, plus aucun titre ne retourne dans la
 									   // bande — sinon un menu étroit sauterait par
 									   // dessus un large, et l'ordre mentirait.
 			const NkGuiId id = ctx.GetId("##barre-menus-debord");
-			ctx.menuBarDebordId = id;
+			ctx.menuBarOverflowId = id;
 			const float32 h = ctx.menuBarRect.h;
 			float32 x = ctx.menuBarX;
-			if (x + kMenuBarDebordW > ctx.menuBarLimite)
-				x = ctx.menuBarLimite - kMenuBarDebordW; // il se serre, il ne sort pas
+			if (x + kMenuBarOverflowW > ctx.menuBarLimit)
+				x = ctx.menuBarLimit - kMenuBarOverflowW; // il se serre, il ne sort pas
 			if (x < ctx.menuBarRect.x)
 				x = ctx.menuBarRect.x;
-			const NkRect titleR = {x, ctx.menuBarRect.y, kMenuBarDebordW, h};
-			ctx.menuBarX = x + kMenuBarDebordW;
+			const NkRect titleR = {x, ctx.menuBarRect.y, kMenuBarOverflowW, h};
+			ctx.menuBarX = x + kMenuBarOverflowW;
 
 			bool hov = false, held = false;
 			(void)ctx.ButtonBehavior(id, titleR, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
-			const bool dejaOuvert = (ctx.popupDepth > 0 && ctx.popupStack[0] == id);
+			const bool alreadyOpen = (ctx.popupDepth > 0 && ctx.popupStack[0] == id);
 			// MÊME RÈGLE QUE LES TITRES DE LA BANDE : ouverture au PRESS par test
 			// géométrique (pas sur le survol résolu de l'image précédente), et le
 			// survol bascule quand un autre menu de la bande est déjà déroulé.
 			const bool pressInside = ctx.input.mouseClicked[0] && NkGuiRectContains(titleR, ctx.input.mousePos);
 			if (pressInside) {
-				if (dejaOuvert)
+				if (alreadyOpen)
 					ctx.ClosePopup();
 				else
 					ctx.OpenPopupLevel(id, 0);
@@ -6269,9 +6269,9 @@ namespace nkentseu {
 			// (17/12/2026, W2) SANS AUCUN TITRE DEVANT LUI, le puits est le MENU UNIQUE de la maquette : il se dit et se
 			// dessine « ☰ » (trois traits peints, pas un glyphe : la police de l'hote peut ne pas l'avoir). Avec des
 			// titres devant lui, il reste « … ».
-			const bool menuUnique = ctx.menuBarTitresPoses == 0;
-			const char *signe = menuUnique ? "\xE2\x98\xB0" : "\xE2\x80\xA6";
-			NkGuiNoter(ctx, NkGuiNature::Menu, id, signe, titleR,
+			const bool menuUnique = ctx.menuBarPlacedTitles == 0;
+			const char *sign = menuUnique ? "\xE2\x98\xB0" : "\xE2\x80\xA6";
+			NkGuiRecord(ctx, NkGuiNature::Menu, id, sign, titleR,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 			if (hov || open)
@@ -6285,7 +6285,7 @@ namespace nkentseu {
 				DrawCenteredLabel(ctx, titleR, "\xE2\x80\xA6", ctx.theme.text);
 			}
 
-			// ANCIEN (avant le menu unique) : NkGuiNoter(..., "\xE2\x80\xA6", ...) et DrawCenteredLabel(..., "…", ...)
+			// ANCIEN (avant le menu unique) : NkGuiRecord(..., "\xE2\x80\xA6", ...) et DrawCenteredLabel(..., "…", ...)
 			//    toujours, meme sans titre devant.
 			if (!open)
 				return false;
@@ -6305,7 +6305,7 @@ namespace nkentseu {
 			ctx.menuMeasureId[0] = id;
 			ctx.menuMeasureW[0] = 0.f;
 			ctx.menuMeasureH[0] = 0.f;
-			ctx.menuBarDebordOuvert = true;
+			ctx.menuBarOverflowOpen = true;
 			return true;
 		}
 
@@ -6327,29 +6327,29 @@ namespace nkentseu {
 			//    Un titre se note UNE fois : dans la bande, ou -- quand le puits est DEROULE -- dans le puits (niveau 0),
 			//    ou il arrive sans `inBar` (les titres qui suivent celui qui l'a ouvert, et le second tour de celui-ci).
 			//    Le premier passage d'un titre qui va faire ce second tour ne se note donc pas.
-			const bool titreDansPuitsOuvert = !inBar && ctx.menuBarOuverte && ctx.menuBarDebordOuvert
+			const bool titleInSinkOpen = !inBar && ctx.menuBarOpen && ctx.menuBarOverflowOpen
 											  && ctx.curPopupLevel == 0;
-			if (titreDansPuitsOuvert) {
-				if (ctx.menuBarNbTitres < NkGuiContext::kMenuBarLargeursMax)
-					ctx.menuBarLargeurs[ctx.menuBarNbTitres] = tw + 20.f;
-				++ctx.menuBarNbTitres;
+			if (titleInSinkOpen) {
+				if (ctx.menuBarTitleCount < NkGuiContext::kMenuBarMaxWidths)
+					ctx.menuBarWidths[ctx.menuBarTitleCount] = tw + 20.f;
+				++ctx.menuBarTitleCount;
 			}
 
 			if (inBar) {
-				const bool tropLarge = ctx.menuBarX + tw + 20.f > ctx.menuBarLimite;
-				const bool tropNombreux = ctx.menuBarMaxTitres >= 0
-										  && ctx.menuBarTitresPoses >= ctx.menuBarMaxTitres;
-				if (!ctx.menuBarDeborde && (tropLarge || tropNombreux))
-					MenuBarOuvrirPuits(ctx);
-				if (!(ctx.menuBarDeborde && ctx.menuBarDebordOuvert)) {
-					if (ctx.menuBarNbTitres < NkGuiContext::kMenuBarLargeursMax)
-						ctx.menuBarLargeurs[ctx.menuBarNbTitres] = tw + 20.f;
-					++ctx.menuBarNbTitres;
+				const bool tooLarge = ctx.menuBarX + tw + 20.f > ctx.menuBarLimit;
+				const bool tooMany = ctx.menuBarMaxTitles >= 0
+										  && ctx.menuBarPlacedTitles >= ctx.menuBarMaxTitles;
+				if (!ctx.menuBarOverflows && (tooLarge || tooMany))
+					MenuBarOpenSink(ctx);
+				if (!(ctx.menuBarOverflows && ctx.menuBarOverflowOpen)) {
+					if (ctx.menuBarTitleCount < NkGuiContext::kMenuBarMaxWidths)
+						ctx.menuBarWidths[ctx.menuBarTitleCount] = tw + 20.f;
+					++ctx.menuBarTitleCount;
 				}
 
-				if (ctx.menuBarDeborde) {
-					++ctx.menuBarDebordCompte;
-					if (!ctx.menuBarDebordOuvert)
+				if (ctx.menuBarOverflows) {
+					++ctx.menuBarOverflowCount;
+					if (!ctx.menuBarOverflowOpen)
 						return false; // puits replié : l'appelant saute son EndMenu
 					// ⚠️ RÉCURSION D'UN SEUL TOUR, ET ELLE EST BORNÉE PAR
 					//    CONSTRUCTION : le puits vient de faire monter
@@ -6363,9 +6363,9 @@ namespace nkentseu {
 			// (02/10) Le style de menu d'un hote (NkGuiMenuStyle) : entree, icone, chevron,
 			// et -- depuis le niveau de son panneau -- le sous-menu DANS sa colonne.
 			const NkGuiMenuStyle &ms = ctx.menuStyle;
-			const bool style = !inBar && ms.actif && ctx.curPopupLevel >= ms.niveau;
-			const bool enColonne = style && ctx.curPopupLevel == ms.niveau && ms.colonne.w > 0.f;
-			const float32 gouttiere = (style && ms.icone > 0.f) ? ms.icone + ms.ecart : 0.f;
+			const bool style = !inBar && ms.active && ctx.curPopupLevel >= ms.level;
+			const bool enColumn = style && ctx.curPopupLevel == ms.level && ms.column.w > 0.f;
+			const float32 gutter = (style && ms.icon > 0.f) ? ms.icon + ms.gap : 0.f;
 
 			NkRect titleR;
 			NkVec2 popupAt;
@@ -6375,17 +6375,17 @@ namespace nkentseu {
 				const float32 h = ctx.menuBarRect.h;
 				titleR = {ctx.menuBarX, ctx.menuBarRect.y, tw + 20.f, h};
 				ctx.menuBarX += tw + 20.f;
-				++ctx.menuBarTitresPoses; // ce qui COMPTE pour `maxMenus`, c'est ce
+				++ctx.menuBarPlacedTitles; // ce qui COMPTE pour `maxMenus`, c'est ce
 										  // qui est réellement posé dans la bande
 				popupAt = {titleR.x, titleR.y + titleR.h}; // popup SOUS le titre
 				anchor = ctx.menuBarRect;				   // toute la barre = ancre
 			} else {
-				const float32 h = style ? ms.hauteur : ctx.ItemHeight();
+				const float32 h = style ? ms.height : ctx.ItemHeight();
 				titleR = ctx.NextItemRect(0.f, h);
 				const int32 L = ctx.curPopupLevel; // mesure dans le menu parent
 				if (L >= 0 && ctx.menuMeasureId[L] != NKGUI_ID_NONE) {
-					if (tw + 34.f + gouttiere > ctx.menuMeasureW[L])
-						ctx.menuMeasureW[L] = tw + 34.f + gouttiere;
+					if (tw + 34.f + gutter > ctx.menuMeasureW[L])
+						ctx.menuMeasureW[L] = tw + 34.f + gutter;
 					ctx.menuMeasureH[L] += h + ctx.layout.itemSpacingY;
 				}
 
@@ -6432,7 +6432,7 @@ namespace nkentseu {
 			//    « rien ne s'est passe » d'« un menu attend un choix » — c'est
 			//    exactement ce qui a laisse le sous-menu des backends non prouve
 			//    deux tours de suite.
-			NkGuiNoter(ctx, NkGuiNature::Menu, id, label, titleR,
+			NkGuiRecord(ctx, NkGuiNature::Menu, id, label, titleR,
 					   static_cast<uint16>((open ? NK_GUI_ETAT_OUVERT : NK_GUI_ETAT_REPLIE) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)));
 
@@ -6441,22 +6441,22 @@ namespace nkentseu {
 				// (02/10) Style de l'hote : survol doux arrondi, icone dans sa colonne, le
 				// libelle garde sa couleur, chevron au trait (celui de la maquette D).
 				if (hov || open)
-					ctx.DL().AddRectFilled(titleR, ms.survol, ms.rayon);
-				float32 tx = titleR.x + ms.retrait;
+					ctx.DL().AddRectFilled(titleR, ms.hover, ms.radius);
+				float32 tx = titleR.x + ms.indent;
 				const float32 cy = titleR.y + titleR.h * 0.5f;
 
-				if (gouttiere > 0.f) {
-					NkColor ti = ms.teinte;
-					const uint32 tex = ms.iconeDe ? ms.iconeDe(ms.iconeUser, label, LabelEnd(label), &ti) : 0u;
+				if (gutter > 0.f) {
+					NkColor ti = ms.tint;
+					const uint32 tex = ms.iconOf ? ms.iconOf(ms.iconUser, label, LabelEnd(label), &ti) : 0u;
 					if (tex)
-						ctx.DL().AddImage(tex, {tx, cy - ms.icone * 0.5f, ms.icone, ms.icone}, {0.f, 0.f}, {1.f, 1.f},
+						ctx.DL().AddImage(tex, {tx, cy - ms.icon * 0.5f, ms.icon, ms.icon}, {0.f, 0.f}, {1.f, 1.f},
 										  ti);
-					tx += gouttiere;
+					tx += gutter;
 				}
 
 				if (ctx.font && ctx.font->Valid())
 					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {tx, CenteredBaseline(ctx, titleR)}, label,
-									 ms.texte, -1.f, 0.f, LabelEnd(label));
+									 ms.text, -1.f, 0.f, LabelEnd(label));
 				const float32 a = 3.5f, cx = titleR.x + titleR.w - 12.f;
 				ctx.DL().AddLine({cx - a * 0.5f, cy - a}, {cx + a * 0.5f, cy}, ms.discret, 1.4f);
 				ctx.DL().AddLine({cx + a * 0.5f, cy}, {cx - a * 0.5f, cy + a}, ms.discret, 1.4f);
@@ -6482,11 +6482,11 @@ namespace nkentseu {
 			const NkVec2 sz = MenuSizeGet(ctx, id);
 			NkRect pr = {popupAt.x, popupAt.y, sz.x, sz.y};
 
-			if (enColonne) {
+			if (enColumn) {
 				// (02/10) DANS LA COLONNE DU PANNEAU : jamais un menu surgissant hors de
 				// lui. L'ancre reste celle du panneau (un clic dedans ne ferme rien).
-				pr = ms.colonne;
-				ctx.menuStyle.colonneEnCours = true;
+				pr = ms.column;
+				ctx.menuStyle.currentColumn = true;
 			} else {
 			if (pr.x + pr.w > static_cast<float32>(ctx.viewW))
 				pr.x = (inBar ? (titleR.x + titleR.w - pr.w) : (titleR.x - pr.w + 2.f));
@@ -6499,22 +6499,22 @@ namespace nkentseu {
 			}
 
 			const bool o = BeginPopupLevel(ctx, id, level, pr, anchor);
-			ctx.menuStyle.colonneEnCours = false;
+			ctx.menuStyle.currentColumn = false;
 
 			if (o) {
 				ctx.menuMeasureId[level] = id;
 				ctx.menuMeasureW[level] = 0.f;
 				ctx.menuMeasureH[level] = 0.f;
 
-				if (enColonne) {
+				if (enColumn) {
 					// Le titre de la colonne : le libelle du sous-menu, en capitales
 					// (« OUVRIR RÉCENT » dans la maquette), discret.
-					if (ctx.font && ctx.font->Valid() && ms.titreColonne > 0.f) {
+					if (ctx.font && ctx.font->Valid() && ms.columnTitle > 0.f) {
 						char cap[96];
 						int32 n = 0;
-						const char *fin = LabelEnd(label);
+						const char *end = LabelEnd(label);
 
-						for (const char *c = label; c < fin && n + 2 < (int32)sizeof(cap); ++c) {
+						for (const char *c = label; c < end && n + 2 < (int32)sizeof(cap); ++c) {
 							unsigned char b = (unsigned char)*c;
 							if (b >= 'a' && b <= 'z')
 								b = (unsigned char)(b - 32);
@@ -6524,7 +6524,7 @@ namespace nkentseu {
 						}
 
 						cap[n] = 0;
-						const NkRect tr = {pr.x + 14.f, pr.y + 4.f, pr.w - 20.f, ms.titreColonne - 6.f};
+						const NkRect tr = {pr.x + 14.f, pr.y + 4.f, pr.w - 20.f, ms.columnTitle - 6.f};
 						ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {tr.x, CenteredBaseline(ctx, tr)}, cap,
 										 ms.discret);
 					}
@@ -6532,7 +6532,7 @@ namespace nkentseu {
 					// Les entrees de la colonne : bord a bord, comme celles du panneau.
 					ctx.layout.itemSpacingY = 0.f;
 					ctx.layout.padding = 6.f;
-					ctx.BeginLayout({pr.x, pr.y + ms.titreColonne, pr.w, pr.h - ms.titreColonne});
+					ctx.BeginLayout({pr.x, pr.y + ms.columnTitle, pr.w, pr.h - ms.columnTitle});
 				}
 			}
 
@@ -6555,20 +6555,20 @@ namespace nkentseu {
 			const int32 L = ctx.curPopupLevel;
 			// (02/10) Le style de menu d'un hote (NkGuiMenuStyle) : inactif, rien ne change.
 			const NkGuiMenuStyle &ms = ctx.menuStyle;
-			const bool style = ms.actif && L >= ms.niveau;
-			const float32 gouttiere = (style && ms.icone > 0.f) ? ms.icone + ms.ecart : 0.f;
-			const float32 h = style ? ms.hauteur : ctx.ItemHeight();
+			const bool style = ms.active && L >= ms.level;
+			const float32 gutter = (style && ms.icon > 0.f) ? ms.icon + ms.gap : 0.f;
+			const float32 h = style ? ms.height : ctx.ItemHeight();
 			const NkRect r = ctx.NextItemRect(0.f, h);
 			const NkGuiId id = ctx.GetId(label);
-			ctx.menuDernierItem = r;
+			ctx.menuLastItem = r;
 
 			// Mesure pour l'auto-dimensionnement du menu courant.
 			if (L >= 0 && ctx.menuMeasureId[L] != NKGUI_ID_NONE) {
 				const float32 lw = (ctx.font && ctx.font->Valid()) ? ctx.font->MeasureWidth(label, LabelEnd(label)) : 40.f;
 				const float32 sw =
 					(shortcut && ctx.font && ctx.font->Valid()) ? ctx.font->MeasureWidth(shortcut) + 30.f : 12.f;
-				if (lw + sw + gouttiere > ctx.menuMeasureW[L])
-					ctx.menuMeasureW[L] = lw + sw + gouttiere;
+				if (lw + sw + gutter > ctx.menuMeasureW[L])
+					ctx.menuMeasureW[L] = lw + sw + gutter;
 				ctx.menuMeasureH[L] += h + ctx.layout.itemSpacingY;
 			}
 
@@ -6577,7 +6577,7 @@ namespace nkentseu {
 				clicked = ctx.ButtonBehavior(id, r, NkGuiButtonFlags::None, -1.f, -1.f, &hov, &held);
 				if (hov) {
 					if (style)
-						ctx.DL().AddRectFilled(r, ms.survol, ms.rayon);
+						ctx.DL().AddRectFilled(r, ms.hover, ms.radius);
 					else
 						ctx.DL().AddRectFilled(r, ctx.theme.selection, 3.f);
 					// Survol d'un item simple → referme tout sous-menu de ce niveau.
@@ -6591,30 +6591,30 @@ namespace nkentseu {
 			//    devaient etre releves ICI et nulle part ailleurs. C'est le
 			//    critere C3 — sans eux, le grisage exige par Rodolf sur les menus
 			//    des deux applications reste improuvable.
-			NkGuiNoter(ctx, NkGuiNature::EntreeMenu, id, label, r,
+			NkGuiRecord(ctx, NkGuiNature::EntreeMenu, id, label, r,
 					   static_cast<uint16>((enabled ? 0 : NK_GUI_ETAT_GRISE) | (checked ? NK_GUI_ETAT_COCHE : 0) |
 										   (hov ? NK_GUI_ETAT_SURVOLE : 0)),
 					   shortcut);
 
-			const NkColor lc = style	   ? (enabled ? ms.texte : ms.grise)
+			const NkColor lc = style	   ? (enabled ? ms.text : ms.greyed)
 							   : !enabled ? ctx.theme.textDisabled
 							   : hov	   ? NkColor{255, 255, 255, 255}
 										   : ctx.theme.text;
 			float32 lx = r.x + 8.f;
 			if (style) {
-				lx = r.x + ms.retrait;
-				if (gouttiere > 0.f) { // l'icone de l'entree (la place reste quand il n'y en a pas)
-					NkColor ti = ms.teinte;
-					const uint32 tex = ms.iconeDe ? ms.iconeDe(ms.iconeUser, label, LabelEnd(label), &ti) : 0u;
+				lx = r.x + ms.indent;
+				if (gutter > 0.f) { // l'icone de l'entree (la place reste quand il n'y en a pas)
+					NkColor ti = ms.tint;
+					const uint32 tex = ms.iconOf ? ms.iconOf(ms.iconUser, label, LabelEnd(label), &ti) : 0u;
 
 					if (tex) {
 						if (!enabled) // une entree sans backend : son icone s'eteint avec elle
 							ti.a = (uint8)(ti.a * 0.45f);
-						ctx.DL().AddImage(tex, {lx, r.y + (r.h - ms.icone) * 0.5f, ms.icone, ms.icone}, {0.f, 0.f},
+						ctx.DL().AddImage(tex, {lx, r.y + (r.h - ms.icon) * 0.5f, ms.icon, ms.icon}, {0.f, 0.f},
 										  {1.f, 1.f}, ti);
 					}
 
-					lx += gouttiere;
+					lx += gutter;
 				}
 			}
 
@@ -6624,12 +6624,12 @@ namespace nkentseu {
 				// s'ecrivaient l'un sur l'autre (capture de NKCode : « Ajouter
 				// l'occurrenceCtrl+Shift+D »). Il est coupe a la limite, jamais superpose.
 				const float32 sw = shortcut ? ctx.font->MeasureWidth(shortcut) : 0.f;
-				const float32 limite = shortcut ? (r.x + r.w - sw - 10.f - 12.f) : (r.x + r.w - 6.f);
-				const bool coupe = limite > lx;
-				if (coupe)
-					ctx.DL().PushClipRect({lx, r.y, limite - lx, r.h}, true);
+				const float32 limit = shortcut ? (r.x + r.w - sw - 10.f - 12.f) : (r.x + r.w - 6.f);
+				const bool cut = limit > lx;
+				if (cut)
+					ctx.DL().PushClipRect({lx, r.y, limit - lx, r.h}, true);
 				ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {lx, CenteredBaseline(ctx, r)}, label, lc, -1.f, 0.f, LabelEnd(label));
-				if (coupe)
+				if (cut)
 					ctx.DL().PopClipRect();
 				if (shortcut)
 					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(),
@@ -6686,71 +6686,71 @@ namespace nkentseu {
 		}
 
 		// (06/12/2026, unkeny-problemes-8) declares ici, utilises aussi par NkGuiContext.cpp (EndFrame), sans en-tete.
-		float32 NkGuiBulleLargeurMax(float32 largeurFenetre) noexcept;
-		void NkGuiBulleDecouper(const NkGuiFont *font, const char *text, const char *fin, float32 largeurMax, const char **debuts,
-								const char **fins, int32 maxLignes, int32 &n, float32 &largeur) noexcept;
+		float32 NkGuiBubbleMaxWidth(float32 widthWindow) noexcept;
+		void NkGuiBubbleSplit(const NkGuiFont *font, const char *text, const char *end, float32 widthMax, const char **starts,
+								const char **ends, int32 maxLines, int32 &n, float32 &width) noexcept;
 
 		// (06/12/2026, unkeny-problemes-8) LA LARGEUR MAXIMALE D'UNE BULLE : 420 points, jamais plus que la fenetre
 		// moins 8 (une fenetre etroite replie plus tot).
-		float32 NkGuiBulleLargeurMax(float32 largeurFenetre) noexcept {
+		float32 NkGuiBubbleMaxWidth(float32 widthWindow) noexcept {
 			float32 l = 420.f;
-			if (largeurFenetre > 0.f && l > largeurFenetre - 8.f)
-				l = largeurFenetre - 8.f;
+			if (widthWindow > 0.f && l > widthWindow - 8.f)
+				l = widthWindow - 8.f;
 			return l < 60.f ? 60.f : l;
 		}
 
-		// (06/12/2026, unkeny-problemes-8) LES LIGNES D'UNE BULLE : [text, fin) replie aux espaces a `largeurMax` ;
+		// (06/12/2026, unkeny-problemes-8) LES LIGNES D'UNE BULLE : [text, fin) replie aux espaces a `widthMax` ;
 		// un mot plus large que la ligne se coupe entre deux caracteres (jamais au milieu d'un caractere UTF-8).
-		// `debuts`/`fins` (facultatifs, `maxLignes` places) recoivent les lignes ; `n` leur nombre, `largeur` la plus
+		// `debuts`/`fins` (facultatifs, `maxLines` places) recoivent les lignes ; `n` leur nombre, `largeur` la plus
 		// large. LE MEME decoupage pour la taille (SetTooltip) et pour le dessin (NkGuiContext::EndFrame).
-		void NkGuiBulleDecouper(const NkGuiFont *font, const char *text, const char *fin, float32 largeurMax, const char **debuts,
-								const char **fins, int32 maxLignes, int32 &n, float32 &largeur) noexcept {
+		void NkGuiBubbleSplit(const NkGuiFont *font, const char *text, const char *end, float32 widthMax, const char **starts,
+								const char **ends, int32 maxLines, int32 &n, float32 &width) noexcept {
 			n = 0;
-			largeur = 0.f;
+			width = 0.f;
 			if (font == nullptr || text == nullptr)
 				return;
-			if (fin == nullptr) {
-				fin = text;
-				while (*fin)
-					++fin;
+			if (end == nullptr) {
+				end = text;
+				while (*end)
+					++end;
 			}
 
 			const char *p = text;
-			while (p < fin) {
-				while (p < fin && *p == ' ')
+			while (p < end) {
+				while (p < end && *p == ' ')
 					++p; // pas d'espace en tete d'une ligne repliee
-				if (p >= fin)
+				if (p >= end)
 					break;
-				const char *debut = p, *coupe = nullptr, *q = p;
+				const char *start = p, *cut = nullptr, *q = p;
 				// avance tant que [debut, q) tient ; retient la derniere coupure possible (un espace)
-				while (q < fin && *q != '\n') {
-					const char *suivant = q + 1;
-					while (suivant < fin && (static_cast<unsigned char>(*suivant) & 0xC0u) == 0x80u)
-						++suivant;
-					if (font->MeasureWidth(debut, suivant) > largeurMax && q > debut)
+				while (q < end && *q != '\n') {
+					const char *next = q + 1;
+					while (next < end && (static_cast<unsigned char>(*next) & 0xC0u) == 0x80u)
+						++next;
+					if (font->MeasureWidth(start, next) > widthMax && q > start)
 						break;
 					if (*q == ' ')
-						coupe = q;
-					q = suivant;
+						cut = q;
+					q = next;
 				}
 
-				const char *finLigne = q;
-				if (q < fin && *q != '\n' && coupe != nullptr && coupe > debut)
-					finLigne = coupe; // replie au dernier espace
-				const char *fl = finLigne;
-				while (fl > debut && fl[-1] == ' ')
+				const char *endLine = q;
+				if (q < end && *q != '\n' && cut != nullptr && cut > start)
+					endLine = cut; // replie au dernier espace
+				const char *fl = endLine;
+				while (fl > start && fl[-1] == ' ')
 					--fl;
-				const float32 w = font->MeasureWidth(debut, fl);
-				if (w > largeur)
-					largeur = w;
-				if (debuts != nullptr && fins != nullptr && n < maxLignes) {
-					debuts[n] = debut;
-					fins[n] = fl;
+				const float32 w = font->MeasureWidth(start, fl);
+				if (w > width)
+					width = w;
+				if (starts != nullptr && ends != nullptr && n < maxLines) {
+					starts[n] = start;
+					ends[n] = fl;
 				}
 
 				++n;
-				p = finLigne;
-				if (p < fin && *p == '\n')
+				p = endLine;
+				if (p < end && *p == '\n')
 					++p;
 			}
 		}
@@ -6769,7 +6769,7 @@ namespace nkentseu {
 			const char *tab = text;
 			while (*tab && *tab != '\t')
 				++tab;
-			const float32 ecart = 18.f;
+			const float32 gap = 18.f;
 			// (06/12/2026, unkeny-problemes-8) LA BULLE PRES DE L'ELEMENT, GARDEE DANS LA FENETRE, SUR PLUSIEURS LIGNES.
 			// Rodolf : « les infos bulle ne sont pas toujour placer au bon endroit. et c'est seulement sur une ligne ca
 			// pose probleme si le text est long ». Avant : une ligne, au curseur + (14, 18), remontee de 20 px si elle
@@ -6783,20 +6783,20 @@ namespace nkentseu {
 			//   if (r.x + r.w > viewW) r.x = viewW - r.w;   if (r.x < 0) r.x = 0;
 			//   if (r.y + r.h > viewH) r.y = m.y - r.h - 20.f; // (07/10) 20 px et non 6 (capture de Rodolf)
 			//   if (r.y < 0) r.y = 0;
-			// Desormais : le texte (avant la tabulation) se replie aux espaces a NkGuiBulleLargeurMax ; la bulle se
+			// Desormais : le texte (avant la tabulation) se replie aux espaces a NkGuiBubbleMaxWidth ; la bulle se
 			// pose SOUS l'element survole (lastItemRect, s'il contient le curseur et reste une ligne d'interface),
 			// sinon sous le curseur ; elle se RETOURNE au-dessus si elle deborde en bas, a gauche si elle deborde a
 			// droite, et reste a 4 px des bords. Contre-epreuve : NK_BULLE_MUTATION=une-ligne (le placement d'avant).
 			const float32 W = static_cast<float32>(ctx.viewW), H = static_cast<float32>(ctx.viewH);
-			static const bool kUneLigne = []() {
+			static const bool kOneLine = []() {
 				const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
 				return v != nullptr && v[0] == 'u';
 			}();
 			const NkVec2 m = ctx.input.mousePos;
 			NkRect r{0.f, 0.f, 0.f, 0.f};
 
-			if (kUneLigne) {
-				const float32 tw = *tab ? ctx.font->MeasureWidth(text, tab) + ecart + ctx.font->MeasureWidth(tab + 1)
+			if (kOneLine) {
+				const float32 tw = *tab ? ctx.font->MeasureWidth(text, tab) + gap + ctx.font->MeasureWidth(tab + 1)
 										: ctx.font->MeasureWidth(text);
 				const float32 th = ctx.font->LineHeight();
 				r = NkRect{m.x + 14.f, m.y + 18.f, tw + padX * 2.f, th + padY * 2.f};
@@ -6809,44 +6809,44 @@ namespace nkentseu {
 				if (r.y < 0.f)
 					r.y = 0.f;
 			} else {
-				const float32 marge = 4.f;
+				const float32 margin = 4.f;
 				const float32 rw = *tab ? ctx.font->MeasureWidth(tab + 1) : 0.f;
-				float32 largeurMax = NkGuiBulleLargeurMax(W) - padX * 2.f;
-				if (*tab && largeurMax > 2.f * (rw + ecart))
-					largeurMax -= rw + ecart; // le raccourci tient a droite de la premiere ligne
+				float32 widthMax = NkGuiBubbleMaxWidth(W) - padX * 2.f;
+				if (*tab && widthMax > 2.f * (rw + gap))
+					widthMax -= rw + gap; // le raccourci tient a droite de la premiere ligne
 				int32 n = 0;
 				float32 tw = 0.f;
 				const char *d0[1] = {text}, *f0[1] = {text};
-				NkGuiBulleDecouper(ctx.font, text, tab, largeurMax, d0, f0, 1, n, tw);
+				NkGuiBubbleSplit(ctx.font, text, tab, widthMax, d0, f0, 1, n, tw);
 
 				if (*tab) { // le raccourci a droite de la premiere ligne (EndFrame)
-					const float32 premiere = ctx.font->MeasureWidth(d0[0], f0[0]) + ecart + rw;
-					if (premiere > tw)
-						tw = premiere;
+					const float32 first = ctx.font->MeasureWidth(d0[0], f0[0]) + gap + rw;
+					if (first > tw)
+						tw = first;
 				}
 
 				const float32 th = ctx.font->LineHeight() * static_cast<float32>(n > 0 ? n : 1);
 				r = NkRect{0.f, 0.f, tw + padX * 2.f, th + padY * 2.f};
 				// L'ancre : l'element survole (une ligne d'interface qui contient le curseur), sinon le curseur.
 				const NkRect &it = ctx.lastItemRect;
-				const bool surElement = ctx.lastItemHovered && it.w > 0.f && it.h > 0.f && it.h <= 64.f && m.x >= it.x &&
+				const bool onElement = ctx.lastItemHovered && it.w > 0.f && it.h > 0.f && it.h <= 64.f && m.x >= it.x &&
 										m.x <= it.x + it.w && m.y >= it.y && m.y <= it.y + it.h;
-				const float32 haut = surElement ? it.y : m.y - 2.f;
-				const float32 bas = surElement ? it.y + it.h : m.y + 18.f;
+				const float32 top = onElement ? it.y : m.y - 2.f;
+				const float32 bottom = onElement ? it.y + it.h : m.y + 18.f;
 				r.x = m.x + 2.f;
-				r.y = bas + 6.f;
-				if (r.y + r.h > H - marge) // retournee au-dessus de l'element
-					r.y = haut - r.h - 6.f;
-				if (r.y < marge) { // ni dessous ni dessus : du cote qui a le plus de place, dans la fenetre
-					r.y = (H - bas) >= haut ? H - marge - r.h : marge;
-					if (r.y < marge)
-						r.y = marge;
+				r.y = bottom + 6.f;
+				if (r.y + r.h > H - margin) // retournee au-dessus de l'element
+					r.y = top - r.h - 6.f;
+				if (r.y < margin) { // ni dessous ni dessus : du cote qui a le plus de place, dans la fenetre
+					r.y = (H - bottom) >= top ? H - margin - r.h : margin;
+					if (r.y < margin)
+						r.y = margin;
 				}
 
-				if (r.x + r.w > W - marge) // retournee a gauche du curseur
+				if (r.x + r.w > W - margin) // retournee a gauche du curseur
 					r.x = m.x - r.w - 2.f;
-				if (r.x < marge)
-					r.x = marge;
+				if (r.x < margin)
+					r.x = margin;
 			}
 
 			// (21/09, Q8) L'INFOBULLE EST PEINTE EN DERNIER, PAS ICI. Peinte a
@@ -6857,12 +6857,12 @@ namespace nkentseu {
 			ctx.tooltipPose = true;
 			ctx.tooltipRect = r;
 			// (unkeny-problemes-8) la ligne de base de la PREMIERE ligne (sur une ligne : la meme que CenteredBaseline).
-			ctx.tooltipBase = kUneLigne ? CenteredBaseline(ctx, r) : r.y + padY + ctx.font->Ascent();
+			ctx.tooltipBase = kOneLine ? CenteredBaseline(ctx, r) : r.y + padY + ctx.font->Ascent();
 			ctx.tooltipPadX = padX;
 			int32 n = 0;
-			for (; text[n] && n + 1 < (int32)sizeof(ctx.tooltipTexte); ++n)
-				ctx.tooltipTexte[n] = text[n];
-			ctx.tooltipTexte[n] = 0;
+			for (; text[n] && n + 1 < (int32)sizeof(ctx.tooltipText); ++n)
+				ctx.tooltipText[n] = text[n];
+			ctx.tooltipText[n] = 0;
 		}
 
 	} // namespace nkgui

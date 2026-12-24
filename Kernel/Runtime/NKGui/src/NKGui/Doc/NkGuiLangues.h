@@ -29,38 +29,38 @@ namespace nkentseu {
 		///    milieu decalerait toutes les traductions de toutes les tables, et
 		///    afficherait de l'espagnol la ou on attend du portugais -- sans une
 		///    seule erreur de compilation.
-		static const int32 kNkGuiLangues = 8;
+		static const int32 kNkGuiLanguages = 8;
 
 		/**
 		 * @brief Le code d'une langue (« fr », « en »...).
-		 * @param lang L'indice de la langue, de 0 à kNkGuiLangues - 1.
+		 * @param lang L'indice de la langue, de 0 à kNkGuiLanguages - 1.
 		 * @return Son code, une chaîne statique ; « en » hors des bornes.
 		 */
-		const char *NkGuiCodeLangue(int32 lang) noexcept;
+		const char *NkGuiLanguageCode(int32 lang) noexcept;
 		/**
 		 * @brief Les noms des langues, chacun écrit dans sa propre langue, dans l'ordre des colonnes.
-		 * @return Un tableau statique de kNkGuiLangues chaînes.
+		 * @return Un tableau statique de kNkGuiLanguages chaînes.
 		 */
-		const char *const *NkGuiNomsLangues() noexcept;
+		const char *const *NkGuiLanguageNames() noexcept;
 
 		/**
 		 * @brief La langue courante (indice). Bascule A CHAUD : rien a redemarrer.
 		 * @return L'indice de la langue courante.
 		 */
-		int32 NkGuiLangue() noexcept;
+		int32 NkGuiLanguage() noexcept;
 		/**
 		 * @brief Change la langue courante, à chaud.
 		 * @param lang L'indice de la langue ; hors des bornes : 0 (français).
 		 */
-		void NkGuiPoserLangue(int32 lang) noexcept;
+		void NkGuiSetLanguage(int32 lang) noexcept;
 
 		/**
 		 * @brief Une ligne de table : une cle, et ses traductions dans l'ordre des
 		 * colonnes.
 		 */
-		struct NkGuiTraduction {
-				const char *cle;
-				const char *s[kNkGuiLangues];
+		struct NkGuiTranslation {
+				const char *key;
+				const char *s[kNkGuiLanguages];
 		};
 
 		/**
@@ -76,25 +76,25 @@ namespace nkentseu {
 		 * @param nb Le nombre d'entrées ; 0 ou moins : refusé.
 		 * @return Faux si la table est nulle, vide, ou si le nombre de tables posées est au plafond.
 		 */
-		bool NkGuiPoserTableLangues(const NkGuiTraduction *table, int32 nb) noexcept;
+		bool NkGuiSetLanguageTable(const NkGuiTranslation *table, int32 nb) noexcept;
 		/**
 		 * @brief Retire toutes les tables posées.
 		 */
-		void NkGuiOublierTablesLangues() noexcept;
+		void NkGuiForgetLanguageTables() noexcept;
 
 		/**
 		 * @brief Une surcharge POUSSEE par l'hote. Remplace une entree de table pour une
 		 * langue donnee.
-		 * @param cle La clé du texte ; nulle ou vide : refusé.
+		 * @param key La clé du texte ; nulle ou vide : refusé.
 		 * @param lang L'indice de la langue.
-		 * @param texte Le texte, copié ; nul : refusé.
+		 * @param text Le texte, copié ; nul : refusé.
 		 * @return Faux si un argument est refusé ; vrai sinon (une même clé dans la même langue est remplacée).
 		 */
-		bool NkGuiSurcharger(const char *cle, int32 lang, const char *texte) noexcept;
+		bool NkGuiOverride(const char *key, int32 lang, const char *text) noexcept;
 		/**
 		 * @brief Retire toutes les surcharges posées par l'hôte.
 		 */
-		void NkGuiOublierSurcharges() noexcept;
+		void NkGuiForgetOverrides() noexcept;
 
 		/**
 		 * @brief Analyse un tampon `cle=valeur`, une paire par ligne, et pose chaque
@@ -114,12 +114,12 @@ namespace nkentseu {
 		 * `//` est ignoree. Les espaces autour de la cle et de la valeur sont
 		 * retires ; ceux a l'INTERIEUR de la valeur sont gardes -- un libelle a le
 		 * droit de contenir des espaces, et c'est meme le cas courant.
-		 * @param texte Le tampon, une paire `cle=valeur` par ligne, ouvert par l'hôte.
-		 * @param taille Taille du tampon, en octets.
+		 * @param text Le tampon, une paire `cle=valeur` par ligne, ouvert par l'hôte.
+		 * @param size Taille du tampon, en octets.
 		 * @param lang L'indice de la langue des surcharges.
 		 * @return Le nombre de paires retenues.
 		 */
-		uint32 NkGuiChargerSurcharges(const char *texte, uint32 taille, int32 lang) noexcept;
+		uint32 NkGuiLoadOverrides(const char *text, uint32 size, int32 lang) noexcept;
 
 		/**
 		 * @brief 🔴 LE TEXTE D'UNE CLE, DANS LA LANGUE COURANTE.
@@ -131,10 +131,10 @@ namespace nkentseu {
 		 *    ca se voit, et ca se corrige en trente secondes. Une chaine vide
 		 *    afficherait un bouton SANS TEXTE -- que personne ne signale, parce que
 		 *    ca ressemble a une icone.
-		 * @param cle La clé du texte.
+		 * @param key La clé du texte.
 		 * @return Le texte dans la langue courante (surcharge, puis table, puis anglais), ou la clé elle-même.
 		 */
-		const char *NkGuiTexteLangue(const char *cle) noexcept;
+		const char *NkGuiLanguageText(const char *key) noexcept;
 
 		/**
 		 * @brief 🔴 LA FORME STABLE D'UN TEXTE : sa CLE s'il est traduit, lui-meme sinon.
@@ -158,38 +158,38 @@ namespace nkentseu {
 		 *    l'identite. Mais un libelle en dur NE CHANGE PAS -- le defaut est donc
 		 *    inerte pour lui. La parade couvre exactement les cas ou le defaut peut
 		 *    se produire.
-		 * @param texte Un texte affiché.
+		 * @param text Un texte affiché.
 		 * @return Sa clé s'il est traduit, sinon lui-même.
 		 */
-		NkString NkGuiFormeStable(const NkString &texte) noexcept;
+		NkString NkGuiStableShape(const NkString &text) noexcept;
 
 		/**
 		 * @brief Le releve, pour qu'une sonde puisse juger sans deviner.
 		 */
-		struct NkGuiLanguesRapport {
+		struct NkGuiLanguagesReport {
 				int32 tables = 0;
-				int32 entrees = 0;
+				int32 inputs = 0;
 				int32 surcharges = 0;
-				uint32 demandes = 0;
-				uint32 serviesParSurcharge = 0;
-				uint32 serviesParTable = 0;
-				uint32 repliAnglais = 0;
+				uint32 requests = 0;
+				uint32 servedByOverride = 0;
+				uint32 servedByTable = 0;
+				uint32 englishFallback = 0;
 				/// 🔴 LE CHIFFRE QUI COMPTE. Une cle qui retombe sur elle-meme est un
 				///    libelle qu'on a oublie de traduire ; sans ce compteur, il ne se
 				///    voit qu'a l'ecran, et seulement par quelqu'un qui parle la
 				///    langue.
-				uint32 repliCle = 0;
-				NkString derniereSansTraduction;
+				uint32 keyFallback = 0;
+				NkString lastWithoutTranslation;
 		};
 		/**
 		 * @brief Le relevé des langues : tables, entrées et surcharges posées, textes demandés et leur source.
 		 * @return Le relevé courant, statique.
 		 */
-		const NkGuiLanguesRapport &NkGuiLanguesReleve() noexcept;
+		const NkGuiLanguagesReport &NkGuiLanguagesSnapshot() noexcept;
 		/**
 		 * @brief Remet le relevé des langues à zéro.
 		 */
-		void NkGuiLanguesRemiseAZero() noexcept;
+		void NkGuiLanguagesResetToZero() noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

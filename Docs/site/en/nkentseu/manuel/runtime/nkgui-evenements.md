@@ -32,7 +32,7 @@ parenthesis says **when**; the day it is needed to say **with what**, `on` will 
 
 ### The twelve events
 
-The first three are **fired** today (`NkGuiEvenementADesSources`):
+The first three are **fired** today (`NkGuiEventHasSources`):
 
 | Event | What it is for |
 | --- | --- |
@@ -40,7 +40,7 @@ The first three are **fired** today (`NkGuiEvenementADesSources`):
 | `Changed` | a bound value changed since the previous frame; it is what lifts the idempotence obligation |
 | `Hover` | the pointer is over the widget (a preview that starts on hover) |
 
-The nine others are **recognised**, written, validated and counted (`evenementsSansSource`), but not yet fired for a
+The nine others are **recognised**, written, validated and counted (`eventsWithoutSource`), but not yet fired for a
 `behavior`. A document that uses them states its intention, and the counter says it is not served yet:
 
 | Event | What it will be for |
@@ -65,8 +65,8 @@ viewports in a window are three identifiers, with nothing special to plan.
 
 ### Not a second vocabulary
 
-The table invents no name: it reuses the `NkGuiEvenement` enumeration. It is the **missing source** for the nine
-recognised events, on the C++ side. Each time a source is added for the `behavior`, `NkGuiEvenementADesSources()` must
+The table invents no name: it reuses the `NkGuiEvent` enumeration. It is the **missing source** for the nine
+recognised events, on the C++ side. Each time a source is added for the `behavior`, `NkGuiEventHasSources()` must
 admit it: declaring is not delivering, and letting it lie would make believe delivered what is only recognised.
 
 ### Why not the callback table

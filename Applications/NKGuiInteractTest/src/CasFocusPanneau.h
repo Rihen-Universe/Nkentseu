@@ -44,7 +44,7 @@ struct SceneFocus {
 		NkRect rB{210.f, 30.f, 190.f, 270.f};
 		bool barre = true;			 ///< dessiner la barre de menus
 		bool champDansA = false;	 ///< un champ NKGui (InputText) dans A
-		bool frappeKitA = false;	 ///< un champ du kit en frappe dans A (NoterFrappe)
+		bool frappeKitA = false;	 ///< un champ du kit en frappe dans A (NoteTyped)
 		bool frappeKitB = false;	 ///< ... dans B
 		bool frappeKitHors = false;	 ///< ... hors de tout panneau (une palette)
 		bool appModalDeclare = false; ///< une modale declaree par l'hote a cette image
@@ -73,7 +73,7 @@ struct SceneFocus {
 			if (barre && BeginMenuBar(ctx, {0.f, 0.f, 400.f, 24.f})) {
 				if (BeginMenu(ctx, "Fichier")) {
 					(void)MenuItem(ctx, "Ouvrir");
-					itemMenu = ctx.menuDernierItem;
+					itemMenu = ctx.menuLastItem;
 					EndMenu(ctx);
 				}
 				EndMenuBar(ctx);
@@ -84,22 +84,22 @@ struct SceneFocus {
 				ctx.PushOcclusion(rSurface, 50);
 			}
 			if (frappeKitHors)
-				ctx.NoterFrappe();
-			ctx.PanneauDebut(idA, rA);
-			clavierA = ctx.PanneauAuClavier(idA);
+				ctx.NoteTyped();
+			ctx.PanelStart(idA, rA);
+			clavierA = ctx.KeyboardPanel(idA);
 			if (champDansA) {
 				champARect = {rA.x + 10.f, rA.y + 40.f, 150.f, 22.f};
 				ctx.SetNextItemRect(champARect);
 				(void)InputText(ctx, "##champA", champA, (int32)sizeof(champA));
 			}
 			if (frappeKitA)
-				ctx.NoterFrappe();
-			ctx.PanneauFin();
-			ctx.PanneauDebut(idB, rB);
-			clavierB = ctx.PanneauAuClavier(idB);
+				ctx.NoteTyped();
+			ctx.PanelEnd();
+			ctx.PanelStart(idB, rB);
+			clavierB = ctx.KeyboardPanel(idB);
 			if (frappeKitB)
-				ctx.NoterFrappe();
-			ctx.PanneauFin();
+				ctx.NoteTyped();
+			ctx.PanelEnd();
 			if (appModalDeclare)
 				ctx.appModal = true;
 			ctx.EndFrame();
@@ -158,12 +158,12 @@ static ObsAB FocusObsAB() {
 	s->Init();
 	s->Image();
 	s->Clic(s->cxA(), s->cy());
-	o.apresA = s->ctx.panneauFocus;
+	o.apresA = s->ctx.panelFocus;
 	s->Image(); // la question posee PENDANT le dessin lit l'etat resolu a l'image d'avant
 	o.clavierAApresA = s->clavierA;
 	o.clavierBApresA = s->clavierB;
 	s->Clic(s->cxB(), s->cy());
-	o.apresB = s->ctx.panneauFocus;
+	o.apresB = s->ctx.panelFocus;
 	s->Image();
 	o.clavierAApresB = s->clavierA;
 	o.clavierBApresB = s->clavierB;
@@ -178,7 +178,7 @@ static NkGuiId FocusApresClicVide() {
 	s->Image();
 	s->Clic(s->cxA(), s->cy());
 	s->Clic(200.f, s->cy()); // entre A (x < 190) et B (x >= 210)
-	const NkGuiId f = s->ctx.panneauFocus;
+	const NkGuiId f = s->ctx.panelFocus;
 	delete s;
 	return f;
 }
@@ -190,7 +190,7 @@ static NkGuiId FocusApresClicDroit() {
 	s->Image();
 	s->Clic(s->cxB(), s->cy());
 	s->Clic(s->cxA(), s->cy(), 1);
-	const NkGuiId f = s->ctx.panneauFocus;
+	const NkGuiId f = s->ctx.panelFocus;
 	delete s;
 	return f;
 }
@@ -208,7 +208,7 @@ static ObsMenu FocusObsMenu() {
 	s->Image();
 	s->Clic(s->cxB(), s->cy()); // B a le focus
 	s->Clic(20.f, 12.f);		// le titre « Fichier » : le menu s'ouvre
-	o.apresTitre = s->ctx.panneauFocus;
+	o.apresTitre = s->ctx.panelFocus;
 	// ⚠️ PLUSIEURS IMAGES : un menu se MESURE une image et s'applique a la suivante.
 	for (int32 i = 0; i < 3; ++i)
 		s->Image();
@@ -225,9 +225,9 @@ static ObsMenu FocusObsMenu() {
 	s->Image();
 	s->Image();
 	s->Appui(p.x, p.y);
-	o.apresItem = s->ctx.panneauFocus;
+	o.apresItem = s->ctx.panelFocus;
 	s->Relache(); // l'entree est validee au relache : le menu se referme
-	o.apresRelache = s->ctx.panneauFocus;
+	o.apresRelache = s->ctx.panelFocus;
 	s->Image();
 	s->Image();
 	o.clavierBMenuFerme = s->clavierB && !s->menuOuvert;
@@ -244,7 +244,7 @@ static NkGuiId FocusApresSurface50() {
 	s->surface50 = true;
 	s->Image(); // la surface est lue a l'image SUIVANTE (comme l'occultation)
 	s->Clic(s->rSurface.x + 30.f, s->rSurface.y + 30.f); // dans la surface, SUR A
-	const NkGuiId f = s->ctx.panneauFocus;
+	const NkGuiId f = s->ctx.panelFocus;
 	delete s;
 	return f;
 }
@@ -256,7 +256,7 @@ static NkGuiId FocusApresClicSousModale() {
 	s->appModalDeclare = true;
 	s->Image();
 	s->Clic(200.f, s->cy()); // dans le vide, mais une modale est ouverte
-	const NkGuiId f = s->ctx.panneauFocus;
+	const NkGuiId f = s->ctx.panelFocus;
 	delete s;
 	return f;
 }
@@ -268,7 +268,7 @@ static NkGuiId FocusApresClicBarreTitre() {
 	s->Image();
 	s->Clic(s->cxA(), s->cy());
 	s->Clic(300.f, 10.f);
-	const NkGuiId f = s->ctx.panneauFocus;
+	const NkGuiId f = s->ctx.panelFocus;
 	delete s;
 	return f;
 }
@@ -291,7 +291,7 @@ static ObsFrappe FocusObsFrappe() {
 		s->ctx.inputId = s->ctx.GetId("##palette");
 		s->Image();
 		s->Image();
-		o.champHorsFocusA = s->ctx.PanneauAFocus(s->idA);
+		o.champHorsFocusA = s->ctx.FocusedPanel(s->idA);
 		o.champHorsClavierA = s->clavierA;
 		delete s;
 	}
@@ -329,7 +329,7 @@ static ObsFrappe FocusObsFrappe() {
 		s->Image();
 		s->Clic(s->champARect.x + 20.f, s->champARect.y + 10.f);
 		s->Image();
-		o.champDansAFocus = s->ctx.inputId != NKGUI_ID_NONE && s->ctx.PanneauAFocus(s->idA);
+		o.champDansAFocus = s->ctx.inputId != NKGUI_ID_NONE && s->ctx.FocusedPanel(s->idA);
 		o.champDansAClavierA = s->clavierA;
 		o.champDansAClavierB = s->clavierB;
 		delete s;

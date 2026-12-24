@@ -27,13 +27,13 @@ namespace nkentseu {
 		 *    format aurait interdit une catégorie neuve — exactement ce que
 		 *    Rodolf demande de permettre.
 		 */
-		enum class NkGuiFamille : uint8 {
+		enum class NkGuiFamily : uint8 {
 			Fenetre = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
 			Conteneur,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
 			Widget,		 ///< ce qui se voit et s'actionne : Button, Slider…
 			Menu,		 ///< la famille des menus, qui a ses propres règles
 			Special,	 ///< ni l'un ni l'autre : Host, Canvas…
-			Greffon,	 ///< une famille apportée : son nom vit dans `familleNom`
+			Greffon,	 ///< une famille apportée : son nom vit dans `familyName`
 			Count
 		};
 
@@ -42,17 +42,17 @@ namespace nkentseu {
 		 * @param f La famille.
 		 * @return Son nom, une chaîne statique.
 		 */
-		inline const char *NkGuiNomDeFamille(NkGuiFamille f) noexcept {
+		inline const char *NkGuiFamilyName(NkGuiFamily f) noexcept {
 			switch (f) {
-				case NkGuiFamille::Fenetre:
+				case NkGuiFamily::Fenetre:
 					return "Fenêtres";
-				case NkGuiFamille::Conteneur:
+				case NkGuiFamily::Conteneur:
 					return "Conteneurs";
-				case NkGuiFamille::Widget:
+				case NkGuiFamily::Widget:
 					return "Widgets";
-				case NkGuiFamille::Menu:
+				case NkGuiFamily::Menu:
 					return "Menus";
-				case NkGuiFamille::Greffon:
+				case NkGuiFamily::Greffon:
 					return "Greffons";
 				default:
 					return "Spéciaux";
@@ -68,24 +68,24 @@ namespace nkentseu {
 		 *    format.
 		 */
 		struct NkGuiRoleInfo {
-				NkString nom;		 ///< le mot écrit dans le document
-				NkString categorie;	 ///< la sous-catégorie (Boutons, Saisie…)
+				NkString name;		 ///< le mot écrit dans le document
+				NkString category;	 ///< la sous-catégorie (Boutons, Saisie…)
 				NkString resume;	 ///< une phrase, pas un paragraphe
-				NkString extrait;	 ///< à coller dans un `.nkgui`
-				NkString herite;	 ///< le composant dont il hérite (vide = aucun)
-				NkString provenance; ///< « système » ou le nom du greffon
-				NkString familleNom; ///< rempli quand `famille == Greffon`
-				NkGuiFamille famille = NkGuiFamille::Widget;
-				bool integre = true; ///< true = rôle du format ; false = apporté
+				NkString extract;	 ///< à coller dans un `.nkgui`
+				NkString inherited;	 ///< le composant dont il hérite (vide = aucun)
+				NkString origin; ///< « système » ou le nom du greffon
+				NkString familyName; ///< rempli quand `famille == Greffon`
+				NkGuiFamily family = NkGuiFamily::Widget;
+				bool builtin = true; ///< true = rôle du format ; false = apporté
 
 				/**
 				 * @brief Le nom de famille À AFFICHER, quelle que soit la provenance.
 				 * @return Le nom propre au greffon s'il en a un, sinon le nom de la famille.
 				 */
-				const char *Famille() const noexcept {
-					if (famille == NkGuiFamille::Greffon && familleNom.Size() > 0u)
-						return familleNom.CStr();
-					return NkGuiNomDeFamille(famille);
+				const char *Family() const noexcept {
+					if (family == NkGuiFamily::Greffon && familyName.Size() > 0u)
+						return familyName.CStr();
+					return NkGuiFamilyName(family);
 				}
 		};
 
@@ -96,14 +96,14 @@ namespace nkentseu {
 		 * @brief Le catalogue des composants (rôles du format et apports des greffons) : nom, famille, extrait,
 		 * héritage, provenance.
 		 */
-		class NkGuiCatalogueRegistre {
+		class NkGuiCatalogRegistry {
 			public:
 				/**
 				 * @brief Nombre d'entrées du catalogue.
 				 * @return Le nombre d'entrées.
 				 */
-				uint32 Taille() const noexcept {
-					return (uint32)mEntrees.Size();
+				uint32 Size() const noexcept {
+					return (uint32)mInputs.Size();
 				}
 
 				/**
@@ -112,20 +112,20 @@ namespace nkentseu {
 				 * @return L'entrée, ou nul hors des bornes.
 				 */
 				const NkGuiRoleInfo *At(uint32 i) const noexcept {
-					return i < (uint32)mEntrees.Size() ? &mEntrees[i] : nullptr;
+					return i < (uint32)mInputs.Size() ? &mInputs[i] : nullptr;
 				}
 
 				/**
 				 * @brief Une entrée par nom.
-				 * @param nom Le nom du composant ; nul ou vide : nul.
+				 * @param name Le nom du composant ; nul ou vide : nul.
 				 * @return L'entrée, ou nul si le nom est inconnu.
 				 */
-				const NkGuiRoleInfo *Trouver(const char *nom) const noexcept {
-					if (!nom || !*nom)
+				const NkGuiRoleInfo *Find(const char *name) const noexcept {
+					if (!name || !*name)
 						return nullptr;
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i)
-						if (mEntrees[i].nom.Compare(NkString(nom)) == 0)
-							return &mEntrees[i];
+					for (uint32 i = 0; i < (uint32)mInputs.Size(); ++i)
+						if (mInputs[i].name.Compare(NkString(name)) == 0)
+							return &mInputs[i];
 					return nullptr;
 				}
 
@@ -142,14 +142,14 @@ namespace nkentseu {
 				 * @param e L'entrée, copiée.
 				 * @return Faux si rien n'est ajouté (nom vide ou déjà pris, `herite` inconnu).
 				 */
-				bool Ajouter(const NkGuiRoleInfo &e) noexcept {
-					if (e.nom.Size() == 0u)
+				bool Add(const NkGuiRoleInfo &e) noexcept {
+					if (e.name.Size() == 0u)
 						return false;
-					if (Trouver(e.nom.CStr()))
+					if (Find(e.name.CStr()))
 						return false;
-					if (e.herite.Size() > 0u && !Trouver(e.herite.CStr()))
+					if (e.inherited.Size() > 0u && !Find(e.inherited.CStr()))
 						return false;
-					mEntrees.PushBack(e);
+					mInputs.PushBack(e);
 					return true;
 				}
 
@@ -157,49 +157,49 @@ namespace nkentseu {
 				 * @brief Retire tout ce qu'un greffon a apporté — à appeler quand il se
 				 * décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
 				 *    on cliquerait un composant que plus rien ne sait monter.
-				 * @param provenance Le nom du greffon ; nul ou vide : rien n'est retiré.
+				 * @param origin Le nom du greffon ; nul ou vide : rien n'est retiré.
 				 * @return Le nombre d'entrées retirées.
 				 */
-				uint32 RetirerProvenance(const char *provenance) noexcept {
-					if (!provenance || !*provenance)
+				uint32 RemoveOrigin(const char *origin) noexcept {
+					if (!origin || !*origin)
 						return 0u;
-					NkVector<NkGuiRoleInfo> garde;
-					uint32 retires = 0u;
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i) {
-						if (mEntrees[i].provenance.Compare(NkString(provenance)) == 0) {
-							++retires;
+					NkVector<NkGuiRoleInfo> guard;
+					uint32 removed = 0u;
+					for (uint32 i = 0; i < (uint32)mInputs.Size(); ++i) {
+						if (mInputs[i].origin.Compare(NkString(origin)) == 0) {
+							++removed;
 							continue;
 						}
-						garde.PushBack(mEntrees[i]);
+						guard.PushBack(mInputs[i]);
 					}
-					mEntrees = garde;
-					return retires;
+					mInputs = guard;
+					return removed;
 				}
 
 				/**
 				 * @brief Retire toutes les entrées.
 				 */
-				void Vider() noexcept {
-					mEntrees.Clear();
+				void Clear() noexcept {
+					mInputs.Clear();
 				}
 
 			private:
-				NkVector<NkGuiRoleInfo> mEntrees;
+				NkVector<NkGuiRoleInfo> mInputs;
 		};
 
 		namespace detail {
 
-			inline NkGuiRoleInfo NkGCatEntree(const char *nom, NkGuiFamille fam,
-											  const char *categorie, const char *resume,
-											  const char *extrait) noexcept {
+			inline NkGuiRoleInfo NkGCatInput(const char *name, NkGuiFamily fam,
+											  const char *category, const char *resume,
+											  const char *extract) noexcept {
 				NkGuiRoleInfo e;
-				e.nom = NkString(nom);
-				e.famille = fam;
-				e.categorie = NkString(categorie);
+				e.name = NkString(name);
+				e.family = fam;
+				e.category = NkString(category);
 				e.resume = NkString(resume);
-				e.extrait = NkString(extrait);
-				e.provenance = NkString("système");
-				e.integre = true;
+				e.extract = NkString(extract);
+				e.origin = NkString("système");
+				e.builtin = true;
 				return e;
 			}
 
@@ -207,10 +207,10 @@ namespace nkentseu {
 			/// ⚠️ L'ORDRE EST LE GROUPEMENT : le panneau pose un titre quand la
 			///    famille ou la catégorie change. Trier ailleurs donnerait un
 			///    second ordre à tenir d'accord avec celui-ci.
-			inline void NkGCatRemplirIntegres(NkGuiCatalogueRegistre &r) noexcept {
-				using F = NkGuiFamille;
+			inline void NkGCatFillBuiltins(NkGuiCatalogRegistry &r) noexcept {
+				using F = NkGuiFamily;
 				auto A = [&](const char *n, F f, const char *c, const char *s, const char *x) {
-					(void)r.Ajouter(NkGCatEntree(n, f, c, s, x));
+					(void)r.Add(NkGCatInput(n, f, c, s, x));
 				};
 				// ── FENÊTRES ────────────────────────────────────────────────
 				A("Window", F::Fenetre, "Surfaces", "Une fenêtre : le seul rôle qui honore pos/size.",
@@ -336,12 +336,12 @@ namespace nkentseu {
 		 *    dans une copie n'apparaîtrait nulle part.
 		 * @return Le registre statique du programme.
 		 */
-		inline NkGuiCatalogueRegistre &NkGuiCatalogueGlobal() noexcept {
-			static NkGuiCatalogueRegistre s_reg;
-			static bool s_rempli = false;
-			if (!s_rempli) {
-				s_rempli = true;
-				detail::NkGCatRemplirIntegres(s_reg);
+		inline NkGuiCatalogRegistry &NkGuiGlobalCatalog() noexcept {
+			static NkGuiCatalogRegistry s_reg;
+			static bool s_filled = false;
+			if (!s_filled) {
+				s_filled = true;
+				detail::NkGCatFillBuiltins(s_reg);
 			}
 			return s_reg;
 		}
@@ -349,61 +349,61 @@ namespace nkentseu {
 		/**
 		 * @brief Enregistre un composant apporté par un greffon.
 		 * `herite` peut être nul ; s'il est donné, le parent DOIT exister.
-		 * @param nom Le nom du composant.
-		 * @param famille La famille à afficher ; vide : « Greffons ».
-		 * @param categorie La catégorie ; nulle : « Divers ».
+		 * @param name Le nom du composant.
+		 * @param family La famille à afficher ; vide : « Greffons ».
+		 * @param category La catégorie ; nulle : « Divers ».
 		 * @param resume Le résumé d'une ligne.
-		 * @param extrait L'extrait .nkgui inséré au clic.
-		 * @param herite Le composant parent ; doit être au catalogue.
-		 * @param provenance Le nom du greffon, pour NkGuiCatalogueRegistre::RetirerProvenance.
-		 * @return Le résultat de NkGuiCatalogueRegistre::Ajouter.
+		 * @param extract L'extrait .nkgui inséré au clic.
+		 * @param inherited Le composant parent ; doit être au catalogue.
+		 * @param origin Le nom du greffon, pour NkGuiCatalogRegistry::RemoveOrigin.
+		 * @return Le résultat de NkGuiCatalogRegistry::Ajouter.
 		 */
-		inline bool NkGuiCatalogueAjouterGreffon(const char *nom, const char *famille,
-												 const char *categorie, const char *resume,
-												 const char *extrait, const char *herite,
-												 const char *provenance) noexcept {
+		inline bool NkGuiCatalogAddPlugin(const char *name, const char *family,
+												 const char *category, const char *resume,
+												 const char *extract, const char *inherited,
+												 const char *origin) noexcept {
 			NkGuiRoleInfo e;
-			e.nom = NkString(nom ? nom : "");
-			e.categorie = NkString(categorie ? categorie : "Divers");
+			e.name = NkString(name ? name : "");
+			e.category = NkString(category ? category : "Divers");
 			e.resume = NkString(resume ? resume : "");
-			e.extrait = NkString(extrait ? extrait : "");
-			e.herite = NkString(herite ? herite : "");
-			e.provenance = NkString(provenance && *provenance ? provenance : "greffon");
-			e.integre = false;
+			e.extract = NkString(extract ? extract : "");
+			e.inherited = NkString(inherited ? inherited : "");
+			e.origin = NkString(origin && *origin ? origin : "greffon");
+			e.builtin = false;
 			// La famille : un nom connu s'y range, tout autre nom CRÉE la sienne.
 			// ⚠️ C'est la demande exacte de Rodolf — « ajouter leurs propres
 			//    catégories et sous-catégories ». Forcer les cinq familles du
 			//    format aurait interdit la sienne.
-			const char *f = famille ? famille : "";
-			if (NkGMotEgal(NkStringView(f), "Fenêtres") || NkGMotEgal(NkStringView(f), "Fenetres"))
-				e.famille = NkGuiFamille::Fenetre;
-			else if (NkGMotEgal(NkStringView(f), "Conteneurs"))
-				e.famille = NkGuiFamille::Conteneur;
-			else if (NkGMotEgal(NkStringView(f), "Widgets"))
-				e.famille = NkGuiFamille::Widget;
-			else if (NkGMotEgal(NkStringView(f), "Menus"))
-				e.famille = NkGuiFamille::Menu;
-			else if (NkGMotEgal(NkStringView(f), "Spéciaux") || NkGMotEgal(NkStringView(f), "Speciaux"))
-				e.famille = NkGuiFamille::Special;
+			const char *f = family ? family : "";
+			if (NkGWordEqual(NkStringView(f), "Fenêtres") || NkGWordEqual(NkStringView(f), "Fenetres"))
+				e.family = NkGuiFamily::Fenetre;
+			else if (NkGWordEqual(NkStringView(f), "Conteneurs"))
+				e.family = NkGuiFamily::Conteneur;
+			else if (NkGWordEqual(NkStringView(f), "Widgets"))
+				e.family = NkGuiFamily::Widget;
+			else if (NkGWordEqual(NkStringView(f), "Menus"))
+				e.family = NkGuiFamily::Menu;
+			else if (NkGWordEqual(NkStringView(f), "Spéciaux") || NkGWordEqual(NkStringView(f), "Speciaux"))
+				e.family = NkGuiFamily::Special;
 			else {
-				e.famille = NkGuiFamille::Greffon;
-				e.familleNom = NkString(f[0] ? f : "Greffons");
+				e.family = NkGuiFamily::Greffon;
+				e.familyName = NkString(f[0] ? f : "Greffons");
 			}
-			return NkGuiCatalogueGlobal().Ajouter(e);
+			return NkGuiGlobalCatalog().Add(e);
 		}
 
 		/**
 		 * @brief Ce qu'une vérification du catalogue a trouvé.
 		 */
-		struct NkGuiCatalogueRapport {
-				uint32 entrees = 0;
-				uint32 integrees = 0;
-				uint32 apportees = 0;
-				uint32 nomsInconnus = 0;	///< INTÉGRÉ, mais le monteur ne le résout pas
-				uint32 rolesSansEntree = 0; ///< rôle du format absent du catalogue
-				uint32 heritagesOrphelins = 0; ///< `herite` vers un parent absent
-				NkString premierNomInconnu;
-				NkString premierRoleSansEntree;
+		struct NkGuiCatalogReport {
+				uint32 inputs = 0;
+				uint32 builtin = 0;
+				uint32 brought = 0;
+				uint32 unknownNames = 0;	///< INTÉGRÉ, mais le monteur ne le résout pas
+				uint32 rolesWithoutInput = 0; ///< rôle du format absent du catalogue
+				uint32 orphanInheritances = 0; ///< `herite` vers un parent absent
+				NkString firstUnknownName;
+				NkString firstRoleWithoutInput;
 		};
 
 		/**
@@ -413,30 +413,30 @@ namespace nkentseu {
 		 * @note Vérifie dans les deux sens : chaque entrée intégrée doit être montable, et chaque rôle du format doit
 		 *       avoir son entrée.
 		 */
-		inline bool NkGuiCatalogueVerifier(NkGuiCatalogueRapport &rap) noexcept {
-			NkGuiCatalogueRegistre &reg = NkGuiCatalogueGlobal();
-			rap.entrees = reg.Taille();
-			for (uint32 i = 0; i < rap.entrees; ++i) {
+		inline bool NkGuiCatalogCheck(NkGuiCatalogReport &rap) noexcept {
+			NkGuiCatalogRegistry &reg = NkGuiGlobalCatalog();
+			rap.inputs = reg.Size();
+			for (uint32 i = 0; i < rap.inputs; ++i) {
 				const NkGuiRoleInfo *e = reg.At(i);
 				if (!e)
 					continue;
-				if (e->integre) {
-					++rap.integrees;
+				if (e->builtin) {
+					++rap.builtin;
 					// ⚠️ SEULES LES ENTRÉES INTÉGRÉES DOIVENT SE RÉSOUDRE : un
 					//    composant de greffon est un `component` du document, pas
 					//    un rôle du monteur. L'exiger les refuserait toutes.
-					if (NkGuiRoleDepuisNom(NkStringView(e->nom.CStr())) == NkGuiRole::Inconnu) {
-						++rap.nomsInconnus;
-						if (rap.premierNomInconnu.Size() == 0u)
-							rap.premierNomInconnu = e->nom;
+					if (NkGuiRoleFromName(NkStringView(e->name.CStr())) == NkGuiRole::Inconnu) {
+						++rap.unknownNames;
+						if (rap.firstUnknownName.Size() == 0u)
+							rap.firstUnknownName = e->name;
 					}
 				} else {
-					++rap.apportees;
+					++rap.brought;
 				}
-				if (e->herite.Size() > 0u && !reg.Trouver(e->herite.CStr()))
-					++rap.heritagesOrphelins;
+				if (e->inherited.Size() > 0u && !reg.Find(e->inherited.CStr()))
+					++rap.orphanInheritances;
 			}
-			static const char *const kNoms[] = {
+			static const char *const kNames[] = {
 				"Window", "Panel", "VBox", "HBox", "Group", "Text", "Button", "RepeatButton",
 				"Checkbox", "Slider", "TextField", "Dropdown", "Progress", "Separator", "Spacer",
 				"Image", "Chart", "TabBar", "Expander", "Splitter", "ListBox", "Item", "TreeItem",
@@ -445,15 +445,15 @@ namespace nkentseu {
 				"Stack", "Table", "ToggleButton", "Badge", "Tile", "KeyDiamond", "SplitButton",
 				"TimecodeField", "VectorField", "TokenField", "ContextMenu", "CurveField",
 				"Center", "Padding", "Aspect", "Overlay"};
-			for (uint32 r = 0; r < (uint32)(sizeof(kNoms) / sizeof(kNoms[0])); ++r) {
-				if (reg.Trouver(kNoms[r]))
+			for (uint32 r = 0; r < (uint32)(sizeof(kNames) / sizeof(kNames[0])); ++r) {
+				if (reg.Find(kNames[r]))
 					continue;
-				++rap.rolesSansEntree;
-				if (rap.premierRoleSansEntree.Size() == 0u)
-					rap.premierRoleSansEntree = NkString(kNoms[r]);
+				++rap.rolesWithoutInput;
+				if (rap.firstRoleWithoutInput.Size() == 0u)
+					rap.firstRoleWithoutInput = NkString(kNames[r]);
 			}
-			return rap.nomsInconnus == 0u && rap.rolesSansEntree == 0u
-				   && rap.heritagesOrphelins == 0u;
+			return rap.unknownNames == 0u && rap.rolesWithoutInput == 0u
+				   && rap.orphanInheritances == 0u;
 		}
 
 	} // namespace nkgui

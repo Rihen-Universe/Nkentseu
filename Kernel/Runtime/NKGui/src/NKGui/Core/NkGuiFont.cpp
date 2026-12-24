@@ -103,31 +103,31 @@ namespace nkentseu {
 		}
 
 		// ── (26/10) LES IDEOGRAMMES A LA DEMANDE (voir NkGuiFont.h) ─────────────────────
-		static int32 gCjkALaDemande = -1; // -1 : pas encore lu (NK_POLICE_CJK)
-		static NkGuiFont *gPolicesDifferees[32] = {};
+		static int32 gCjkOnDemand = -1; // -1 : pas encore lu (NK_POLICE_CJK)
+		static NkGuiFont *gDeferredFonts[32] = {};
 
-		void NkSetCjkALaDemande(bool aLaDemande) noexcept {
-			gCjkALaDemande = aLaDemande ? 1 : 0;
+		void NkSetCjkOnDemand(bool aTheRequest) noexcept {
+			gCjkOnDemand = aTheRequest ? 1 : 0;
 		}
 
-		bool NkCjkALaDemande() noexcept {
-			if (gCjkALaDemande < 0) {
+		bool NkCjkOnDemand() noexcept {
+			if (gCjkOnDemand < 0) {
 				const char *v = env::GetEnvVar("NK_POLICE_CJK");
 				const char *imm = "immediat";
-				bool immediat = v != nullptr;
-				for (usize k = 0; immediat && (v[k] || imm[k]); ++k)
-					immediat = v[k] == imm[k];
-				gCjkALaDemande = immediat ? 0 : 1;
+				bool immediate = v != nullptr;
+				for (usize k = 0; immediate && (v[k] || imm[k]); ++k)
+					immediate = v[k] == imm[k];
+				gCjkOnDemand = immediate ? 0 : 1;
 			}
 
-			return gCjkALaDemande == 1;
+			return gCjkOnDemand == 1;
 		}
 
-		static void NkInscrireDifferee(NkGuiFont *f) noexcept {
-			for (NkGuiFont *&e : gPolicesDifferees)
+		static void NkRegisterDeferred(NkGuiFont *f) noexcept {
+			for (NkGuiFont *&e : gDeferredFonts)
 				if (e == f)
 					return;
-			for (NkGuiFont *&e : gPolicesDifferees)
+			for (NkGuiFont *&e : gDeferredFonts)
 				if (!e) {
 					e = f;
 					return;
@@ -135,12 +135,12 @@ namespace nkentseu {
 		}
 
 		NkGuiFont::~NkGuiFont() {
-			for (NkGuiFont *&e : gPolicesDifferees)
+			for (NkGuiFont *&e : gDeferredFonts)
 				if (e == this)
 					e = nullptr;
 		}
 
-		static bool NkEstIdeogramme(uint32 c) noexcept {
+		static bool NkIsIdeogram(uint32 c) noexcept {
 			const uint32 *r = NkCjkRanges();
 			for (usize i = 0; r[i]; i += 2u)
 				if (c >= r[i] && c <= r[i + 1u])
@@ -148,22 +148,22 @@ namespace nkentseu {
 			return false;
 		}
 
-		void NkGuiPolicesSignalerTexte(const NkFont *face, const char *debut, const char *fin) noexcept {
-			if (!face || !debut)
+		void NkGuiFontsReportText(const NkFont *face, const char *start, const char *end) noexcept {
+			if (!face || !start)
 				return;
 			NkGuiFont *f = nullptr;
-			for (NkGuiFont *e : gPolicesDifferees)
-				if (e && e->face == face && !e->cjkCharge && !e->cjkDemande) {
+			for (NkGuiFont *e : gDeferredFonts)
+				if (e && e->face == face && !e->cjkLoaded && !e->cjkRequest) {
 					f = e;
 					break;
 				}
 			if (!f)
 				return; // la face n'attend aucun ideogramme : rien a lire
-			const char *p = debut;
-			const char *e = fin;
+			const char *p = start;
+			const char *e = end;
 
 			if (!e) {
-				e = debut;
+				e = start;
 				while (*e)
 					++e;
 			}
@@ -176,8 +176,8 @@ namespace nkentseu {
 				const NkFontCodepoint c = NkFontDecodeUTF8(&p, e);
 				if (c == 0u)
 					break;
-				if (NkEstIdeogramme((uint32)c) && !face->FindGlyphNoFallback(c)) {
-					f->cjkDemande = true;
+				if (NkIsIdeogram((uint32)c) && !face->FindGlyphNoFallback(c)) {
+					f->cjkRequest = true;
 					if (env::GetEnvVar("NK_TRACE_POLICE"))
 						NkPrintfOutput("[police] ideogramme U+%04X demande : l'atlas se refait a l'image suivante\n", (unsigned)c);
 					return;
@@ -185,29 +185,29 @@ namespace nkentseu {
 			}
 		}
 
-		uint32 NkGuiPolicesAppliquerDemandes(NkGuiTeleverserPolice televerser, void *user) noexcept {
+		uint32 NkGuiFontsApplyRequests(NkGuiUploadFont upload, void *user) noexcept {
 			// `NK_POLICE_CJK=sans-repli` : la CONTRE-EPREUVE du banc (la demande n'est jamais servie : le texte
 			// chinois reste en glyphes de repli)
 			{
 				const char *v = env::GetEnvVar("NK_POLICE_CJK");
 				const char *sr = "sans-repli";
-				bool sans = v != nullptr;
-				for (usize k = 0; sans && (v[k] || sr[k]); ++k)
-					sans = v[k] == sr[k];
-				if (sans)
+				bool without = v != nullptr;
+				for (usize k = 0; without && (v[k] || sr[k]); ++k)
+					without = v[k] == sr[k];
+				if (without)
 					return 0u;
 			}
 
 			uint32 n = 0u;
-			for (NkGuiFont *f : gPolicesDifferees) {
-				if (!f || !f->cjkDemande || f->cjkCharge)
+			for (NkGuiFont *f : gDeferredFonts) {
+				if (!f || !f->cjkRequest || f->cjkLoaded)
 					continue;
 				const uint32 tex = f->texId;
-				const bool ok = f->depuisFichier ? f->LoadFromFile(f->cheminCharge, f->tailleChargee, f->replisExternes)
-												 : f->LoadEmbedded(f->idCharge, f->tailleChargee, f->replisExternes);
+				const bool ok = f->fromFile ? f->LoadFromFile(f->pathLoaded, f->sizeLoaded, f->externalFallbacks)
+												 : f->LoadEmbedded(f->idLoaded, f->sizeLoaded, f->externalFallbacks);
 				f->texId = tex;
-				if (ok && televerser)
-					(void)televerser(f->texId, f->pixels, f->atlasW, f->atlasH, user);
+				if (ok && upload)
+					(void)upload(f->texId, f->pixels, f->atlasW, f->atlasH, user);
 				if (env::GetEnvVar("NK_TRACE_POLICE"))
 					NkPrintfOutput("[police] atlas refait avec les ideogrammes : %d x %d (%s)\n", (int)f->atlasW, (int)f->atlasH,
 								ok ? "ok" : "ECHEC");
@@ -221,22 +221,22 @@ namespace nkentseu {
 		// ext=false : n'incorpore AUCUN repli externe (broad/CJK/emoji = plusieurs milliers
 		// de glyphes) -> atlas MINUSCULE + build tres rapide. Reserve aux polices MONOSPACE
 		// (code) : leur police embarquee couvre deja Latin-1/etendu, box-drawing, fleches...
-		// (26/10) `avecCjk` faux : les ideogrammes attendent d'etre demandes (NkGuiFont.h).
-		static void NkMergeFallback(NkFontAtlas &atlas, float32 sizePx, bool ext, bool avecCjk = true,
-									const NkFontConfig *modele = nullptr) noexcept {
+		// (26/10) `withCjk` faux : les ideogrammes attendent d'etre demandes (NkGuiFont.h).
+		static void NkMergeFallback(NkFontAtlas &atlas, float32 sizePx, bool ext, bool withCjk = true,
+									const NkFontConfig *templateDoc = nullptr) noexcept {
 			if (!ext)
 				return;
 			// (19/11/2026) un repli fusionne recoit le meme traitement que la face (sous le pixel, contour)
-			const auto commeLaFace = [modele](NkFontConfig &c) {
-				if (modele) {
-					c.oversampleH = modele->oversampleH;
-					c.subpixelH = modele->subpixelH;
-					c.contourPx = modele->contourPx;
-					c.coverageGamma = modele->coverageGamma; // (scripts-22)
-					c.sharp = modele->sharp;
-					c.verticalSnapping = modele->verticalSnapping; // (scripts-23)
-					c.stemSnapping = modele->stemSnapping;
-					c.coverageContrast = modele->coverageContrast;
+			const auto asTheFace = [templateDoc](NkFontConfig &c) {
+				if (templateDoc) {
+					c.oversampleH = templateDoc->oversampleH;
+					c.subpixelH = templateDoc->subpixelH;
+					c.contourPx = templateDoc->contourPx;
+					c.coverageGamma = templateDoc->coverageGamma; // (scripts-22)
+					c.sharp = templateDoc->sharp;
+					c.verticalSnapping = templateDoc->verticalSnapping; // (scripts-23)
+					c.stemSnapping = templateDoc->stemSnapping;
+					c.coverageContrast = templateDoc->coverageContrast;
 				}
 			};
 
@@ -251,18 +251,18 @@ namespace nkentseu {
 			// (tools/banc_cadres.sh) : NK_POLICE_MUTATION=sans-cadres, l'etat d'avant.
 			{
 				const char *mut = env::GetEnvVar("NK_POLICE_MUTATION");
-				const char *nom = "sans-cadres";
-				bool sans = mut != nullptr;
-				for (usize k = 0; sans && (mut[k] || nom[k]); ++k)
-					sans = mut[k] == nom[k];
-				if (!sans) {
-					static const uint32 kCadres[] = {0x2500, 0x259F, 0};
-					NkFontConfig cadres;
-					cadres.glyphRanges = kCadres;
-					cadres.mergeMode = true;
-					commeLaFace(cadres);
+				const char *name = "sans-cadres";
+				bool without = mut != nullptr;
+				for (usize k = 0; without && (mut[k] || name[k]); ++k)
+					without = mut[k] == name[k];
+				if (!without) {
+					static const uint32 kFrames[] = {0x2500, 0x259F, 0};
+					NkFontConfig frames;
+					frames.glyphRanges = kFrames;
+					frames.mergeMode = true;
+					asTheFace(frames);
 					(void)NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono, sizePx > 0.f ? sizePx : 16.f,
-													 &cadres);
+													 &frames);
 				}
 			}
 
@@ -277,34 +277,34 @@ namespace nkentseu {
 				NkFontConfig fb;
 				fb.glyphRanges = ranges;
 				fb.mergeMode = true;
-				commeLaFace(fb);
+				asTheFace(fb);
 				const bool ok = atlas.AddFontFromFile(path, sizePx > 0.f ? sizePx : 16.f, &fb) != nullptr;
 				if (std::getenv("NK_TRACE_POLICE"))
 					std::printf("[police] repli %s : %s\n", ok ? "FUSIONNE" : "REFUSE PAR L'ATLAS", path);
 			};
 
 			add(gFbBroad, NkBroadRanges());
-			if (avecCjk)
+			if (withCjk)
 				add(gFbCjk, NkCjkRanges());
 			add(gFbEmoji, NkEmojiRanges());
 		}
 
 		// (19/11/2026) Les reglages que la police porte (NkGuiFont.h) : plages, position sous le pixel, contour.
-		static void NkReglagesDeFace(const NkGuiFont &f, NkFontConfig &cfg) noexcept {
-			cfg.glyphRanges = f.plages ? f.plages : NkGlyphRanges();
-			if (f.sousPixel >= 2) {
-				cfg.oversampleH = f.sousPixel;
+		static void NkFaceSettings(const NkGuiFont &f, NkFontConfig &cfg) noexcept {
+			cfg.glyphRanges = f.ranges ? f.ranges : NkGlyphRanges();
+			if (f.subPixel >= 2) {
+				cfg.oversampleH = f.subPixel;
 				cfg.subpixelH = true;
-			} else if (f.nette) {
+			} else if (f.sharp) {
 				cfg.oversampleH = 1; // (27/11/2026, scripts-22) un texel par pixel
 				cfg.sharp = true;	 // (le detecteur de NkFontEmbedded ne le remplace pas)
 			}
 
 			cfg.contourPx = f.contourPx > 0.f ? f.contourPx : 0.f;
-			cfg.coverageGamma = f.gammaCouverture > 0.f ? f.gammaCouverture : 1.f;
-			cfg.verticalSnapping = f.calageVertical; // (27/11/2026, scripts-23)
-			cfg.stemSnapping = f.calageHampes;
-			cfg.coverageContrast = f.contrasteCouverture > 0.f ? f.contrasteCouverture : 0.f;
+			cfg.coverageGamma = f.coverageGamma > 0.f ? f.coverageGamma : 1.f;
+			cfg.verticalSnapping = f.verticalAlignment; // (27/11/2026, scripts-23)
+			cfg.stemSnapping = f.stemAlignment;
+			cfg.coverageContrast = f.coverageContrast > 0.f ? f.coverageContrast : 0.f;
 		}
 
 		bool NkGuiFont::LoadEmbedded(NkEmbeddedFontId id, float32 sizePx, bool extFallback) noexcept {
@@ -312,21 +312,21 @@ namespace nkentseu {
 			face = nullptr;
 			pixels = nullptr; // rechargeable
 			NkFontConfig cfg;
-			NkReglagesDeFace(*this, cfg);
+			NkFaceSettings(*this, cfg);
 			face = NkFontEmbedded::AddToAtlas(atlas, id, sizePx, &cfg);
 			if (!face)
 				return false;
 			// (26/10) LES IDEOGRAMMES A LA DEMANDE : sans demande, l'atlas ne les porte pas ; la police s'inscrit pour
 			// se refaire a l'identique quand un texte les demandera
-			depuisFichier = false;
-			idCharge = id;
-			tailleChargee = sizePx;
-			replisExternes = extFallback;
-			const bool differe = extFallback && gFbCjk[0] && NkCjkALaDemande() && !cjkDemande;
-			cjkCharge = extFallback && gFbCjk[0] && !differe;
-			if (differe)
-				NkInscrireDifferee(this);
-			NkMergeFallback(atlas, sizePx, extFallback, !differe, &cfg); // repli pour les glyphes manquants
+			fromFile = false;
+			idLoaded = id;
+			sizeLoaded = sizePx;
+			externalFallbacks = extFallback;
+			const bool deferred = extFallback && gFbCjk[0] && NkCjkOnDemand() && !cjkRequest;
+			cjkLoaded = extFallback && gFbCjk[0] && !deferred;
+			if (deferred)
+				NkRegisterDeferred(this);
+			NkMergeFallback(atlas, sizePx, extFallback, !deferred, &cfg); // repli pour les glyphes manquants
 			if (!atlas.Build())
 				return false;
 			int32 bpp = 0;
@@ -344,26 +344,26 @@ namespace nkentseu {
 			face = nullptr;
 			pixels = nullptr; // rechargeable
 			NkFontConfig cfg;
-			NkReglagesDeFace(*this, cfg);
+			NkFaceSettings(*this, cfg);
 			face = atlas.AddFontFromFile(path, sizePx > 0.f ? sizePx : 16.f, &cfg);
 			if (!face)
 				return false;
 			// (26/10) les ideogrammes a la demande, comme LoadEmbedded
-			if (path != cheminCharge) {
+			if (path != pathLoaded) {
 				usize i = 0;
-				for (; path[i] && i + 1u < sizeof(cheminCharge); ++i)
-					cheminCharge[i] = path[i];
-				cheminCharge[i] = 0;
+				for (; path[i] && i + 1u < sizeof(pathLoaded); ++i)
+					pathLoaded[i] = path[i];
+				pathLoaded[i] = 0;
 			}
 
-			depuisFichier = true;
-			tailleChargee = sizePx;
-			replisExternes = extFallback;
-			const bool differe = extFallback && gFbCjk[0] && NkCjkALaDemande() && !cjkDemande;
-			cjkCharge = extFallback && gFbCjk[0] && !differe;
-			if (differe)
-				NkInscrireDifferee(this);
-			NkMergeFallback(atlas, sizePx > 0.f ? sizePx : 16.f, extFallback, !differe, &cfg);
+			fromFile = true;
+			sizeLoaded = sizePx;
+			externalFallbacks = extFallback;
+			const bool deferred = extFallback && gFbCjk[0] && NkCjkOnDemand() && !cjkRequest;
+			cjkLoaded = extFallback && gFbCjk[0] && !deferred;
+			if (deferred)
+				NkRegisterDeferred(this);
+			NkMergeFallback(atlas, sizePx > 0.f ? sizePx : 16.f, extFallback, !deferred, &cfg);
 			if (!atlas.Build())
 				return false;
 			int32 bpp = 0;

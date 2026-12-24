@@ -29,7 +29,7 @@ NKSerialization. Aucune dépendance ajoutée à NKGui, et aucun cycle.
 
 - l'**état au repos** du document : les conteneurs (`Window`, `Panel`, `VBox`, `HBox`, `Group`), leur `gap`, leur
   `align` et `justify`, les `Spacer`, et les rôles qui dessinent ;
-- la **zone hôte** (`Host`, depuis le 17/09) : un rectangle que l'application remplit par le crochet `RemplirHote`.
+- la **zone hôte** (`Host`, depuis le 17/09) : un rectangle que l'application remplit par le crochet `FillHost`.
   C'est la frontière du format : le document dit **où** et **quoi**, l'hôte garde **quand** et **comment**. Une zone que
   personne ne remplit se **signale** (hachures et nom) au lieu de disparaître ;
 - les [dispositions](@/manuel/runtime/nkgui-coquille) d'un `DockSpace` du document, la
@@ -38,8 +38,8 @@ NKSerialization. Aucune dépendance ajoutée à NKGui, et aucun cycle.
 
 Les états d'apparence hors repos (`Hover`, `Pressed`, `Focus`, `Disabled`), les comportements, les `Callback` et `bind`
 relèvent de la [couche d'interaction](@/manuel/runtime/nkgui-interaction). Ce que le monteur ne sait pas honorer, il le
-compte dans son rapport (`rolesInconnus`, `etatsNonAppliques`, `attributsNonHonores`, `invisibles`,
-`ecartesParPlateforme`…) : un document qui se monte mal le dit au lieu de se taire.
+compte dans son rapport (`unknownRoles`, `unappliedStates`, `unhonoredAttributes`, `invisibles`,
+`discardedByPlatform`…) : un document qui se monte mal le dit au lieu de se taire.
 
 ## Deux choix à connaître
 

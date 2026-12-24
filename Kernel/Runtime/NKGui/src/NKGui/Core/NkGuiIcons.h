@@ -273,7 +273,7 @@ namespace nkentseu {
 
 			private:
 				NkVector<NkGuiIconGlyph> mGlyphs;
-				NkVector<NkGuiIconContour> mContours;
+				NkVector<NkGuiIconContour> mOutlines;
 				NkVector<NkVec2> mPoints;
 				NkGuiIconHandle mFallback;
 				uint32 mTexId = 0;

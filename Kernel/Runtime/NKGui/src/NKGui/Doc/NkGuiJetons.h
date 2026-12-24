@@ -25,7 +25,7 @@ namespace nkentseu {
 		 * @brief Les deux variantes qu'un thème porte. La spécification les nomme
 		 * « Sombre (défaut) » et « Clair » (doc 09 §2).
 		 */
-		enum class NkGuiVarianteTheme : uint8 {
+		enum class NkGuiThemeVariant : uint8 {
 			Sombre = 0,
 			Clair = 1
 		};
@@ -39,13 +39,13 @@ namespace nkentseu {
 		 *    donc il n'a pas de raison d'exister. Le document 20 §11.1 le pose
 		 *    en toutes lettres : « un jeton sans phrase ne s'enregistre pas ».
 		 */
-		struct NkGuiJeton {
-				NkString nom;	///< `@info.ecrit`, `@` compris
-				NkString sens;	///< la phrase, obligatoire
-				NkColor sombre{0, 0, 0, 255};
-				NkColor clair{0, 0, 0, 255};
-				bool aSombre = false;
-				bool aClair = false;
+		struct NkGuiToken {
+				NkString name;	///< `@info.ecrit`, `@` compris
+				NkString direction;	///< la phrase, obligatoire
+				NkColor dark{0, 0, 0, 255};
+				NkColor light{0, 0, 0, 255};
+				bool aDark = false;
+				bool aLight = false;
 		};
 
 		/**
@@ -55,20 +55,20 @@ namespace nkentseu {
 		 *    en silence ferait retomber la couleur sur « non résolue » très loin
 		 *    de là, dans un document qui n'y est pour rien.
 		 */
-		struct NkGuiRapportTheme {
-				NkString nomTheme;			  ///< `theme "UE5 Rihen"`
-				uint32 jetons = 0;			  ///< entrées retenues
-				uint32 sansSens = 0;		  ///< refusées faute de phrase
-				uint32 sansValeur = 0;		  ///< refusées faute de couleur lisible
-				uint32 debordees = 0;		  ///< au-delà de la capacité de la table
-				NkVector<NkString> refuses;	  ///< chacune, nommée
+		struct NkGuiThemeReport {
+				NkString themeName;			  ///< `theme "UE5 Rihen"`
+				uint32 tokens = 0;			  ///< entrées retenues
+				uint32 noDirection = 0;		  ///< refusées faute de phrase
+				uint32 noValue = 0;		  ///< refusées faute de couleur lisible
+				uint32 overflowed = 0;		  ///< au-delà de la capacité de la table
+				NkVector<NkString> rejected;	  ///< chacune, nommée
 
 				/**
 				 * @brief Indique si la lecture du thème n'a rien refusé.
 				 * @return Vrai sans jeton sans sens, sans valeur ni débordement de la table.
 				 */
-				bool Propre() const noexcept {
-					return sansSens == 0u && sansValeur == 0u && debordees == 0u;
+				bool Own() const noexcept {
+					return noDirection == 0u && noValue == 0u && overflowed == 0u;
 				}
 		};
 
@@ -82,14 +82,14 @@ namespace nkentseu {
 		 *    LONGTEMPS que les montages qui la lisent. Une table locale à une
 		 *    fonction qui rend la main est un défaut, pas une commodité.
 		 */
-		class NkGuiTableJetons {
+		class NkGuiTokenTable {
 			public:
 				static const uint32 kMax = 128u;
 
 				/**
 				 * @brief Vide la table des jetons.
 				 */
-				void Vider() noexcept {
+				void Clear() noexcept {
 					mNb = 0u;
 				}
 
@@ -97,7 +97,7 @@ namespace nkentseu {
 				 * @brief Nombre de jetons de la table.
 				 * @return Le nombre de jetons.
 				 */
-				uint32 Nombre() const noexcept {
+				uint32 Count() const noexcept {
 					return mNb;
 				}
 
@@ -106,16 +106,16 @@ namespace nkentseu {
 				 * @param i L'indice, de 0 à Nombre() - 1 (non vérifié).
 				 * @return Le jeton.
 				 */
-				const NkGuiJeton &A(uint32 i) const noexcept {
-					return mJetons[i];
+				const NkGuiToken &A(uint32 i) const noexcept {
+					return mTokens[i];
 				}
 
 				/**
 				 * @brief La variante de thème courante (sombre ou claire).
 				 * @return La variante.
 				 */
-				NkGuiVarianteTheme Variante() const noexcept {
-					return mVariante;
+				NkGuiThemeVariant Variant() const noexcept {
+					return mVariant;
 				}
 
 				/**
@@ -123,8 +123,8 @@ namespace nkentseu {
 				 * basculement Sombre / Clair immédiat.
 				 * @param v La variante.
 				 */
-				void PoserVariante(NkGuiVarianteTheme v) noexcept {
-					mVariante = v;
+				void SetVariant(NkGuiThemeVariant v) noexcept {
+					mVariant = v;
 				}
 
 				/**
@@ -132,10 +132,10 @@ namespace nkentseu {
 				 * @param j Le jeton, copié.
 				 * @return Faux si la table est pleine.
 				 */
-				bool Ajouter(const NkGuiJeton &j) noexcept {
+				bool Add(const NkGuiToken &j) noexcept {
 					if (mNb >= kMax)
 						return false;
-					mJetons[mNb++] = j;
+					mTokens[mNb++] = j;
 					return true;
 				}
 
@@ -144,31 +144,31 @@ namespace nkentseu {
 				 * courante. Faux = jeton inconnu, ou sans valeur pour CETTE
 				 * variante — deux causes distinctes, jamais confondues avec
 				 * « noir ».
-				 * @param nom Le nom du jeton, avec son `@`.
+				 * @param name Le nom du jeton, avec son `@`.
 				 * @param out Reçoit la couleur.
 				 * @return Faux si le jeton est inconnu ou sans valeur pour la variante courante.
 				 */
-				bool Resoudre(NkStringView nom, NkColor &out) const noexcept {
+				bool Resolve(NkStringView name, NkColor &out) const noexcept {
 					for (uint32 i = 0; i < mNb; ++i) {
-						if (!MemeNom(NkStringView(mJetons[i].nom.CStr()), nom))
+						if (!SameName(NkStringView(mTokens[i].name.CStr()), name))
 							continue;
-						const NkGuiJeton &j = mJetons[i];
-						if (mVariante == NkGuiVarianteTheme::Clair) {
-							if (!j.aClair)
+						const NkGuiToken &j = mTokens[i];
+						if (mVariant == NkGuiThemeVariant::Clair) {
+							if (!j.aLight)
 								return false;
-							out = j.clair;
+							out = j.light;
 							return true;
 						}
-						if (!j.aSombre)
+						if (!j.aDark)
 							return false;
-						out = j.sombre;
+						out = j.dark;
 						return true;
 					}
 					return false;
 				}
 
 			private:
-				static bool MemeNom(NkStringView a, NkStringView b) noexcept {
+				static bool SameName(NkStringView a, NkStringView b) noexcept {
 					if (a.Size() != b.Size())
 						return false;
 					for (usize i = 0; i < a.Size(); ++i)
@@ -177,9 +177,9 @@ namespace nkentseu {
 					return true;
 				}
 
-				NkGuiJeton mJetons[kMax];
+				NkGuiToken mTokens[kMax];
 				uint32 mNb = 0u;
-				NkGuiVarianteTheme mVariante = NkGuiVarianteTheme::Sombre;
+				NkGuiThemeVariant mVariant = NkGuiThemeVariant::Sombre;
 		};
 
 		/**
@@ -187,18 +187,18 @@ namespace nkentseu {
 		 *
 		 * ⚠️ POURQUOI UN REGISTRE ET PAS UN PARAMÈTRE. La couleur se lit dans six
 		 *    endroits dont aucun n'a de contexte sous la main
-		 *    (`NkGuiLireApparenceRepos(w)` ne reçoit qu'un bloc d'archive). Faire
+		 *    (`NkGuiReadRestAppearance(w)` ne reçoit qu'un bloc d'archive). Faire
 		 *    descendre une table jusque-là aurait changé la signature de tout le
 		 *    monteur pour une propriété que le document déclare. C'est la même
 		 *    forme que les tables d'actions et de zones, déjà posées par l'hôte.
 		 * @return La table posée par l'hôte, ou nul.
 		 */
-		NkGuiTableJetons *NkGuiJetonsPoses() noexcept;
+		NkGuiTokenTable *NkGuiTokensSet() noexcept;
 		/**
 		 * @brief Pose la table de jetons de l'hôte, lue par le lecteur de couleurs.
 		 * @param table La table, possédée par l'hôte ; nul : aucune.
 		 */
-		void NkGuiPoserJetons(NkGuiTableJetons *table) noexcept;
+		void NkGuiSetTokens(NkGuiTokenTable *table) noexcept;
 
 		// =====================================================================
 		//  P12 — LE JEU D'ICÔNES, POSÉ PAR L'HÔTE
@@ -219,12 +219,12 @@ namespace nkentseu {
 		 * @brief Le jeu d'icônes posé par l'hôte, lu par le monteur.
 		 * @return Le jeu, ou nul.
 		 */
-		const NkGuiIconSet *NkGuiIconesPosees() noexcept;
+		const NkGuiIconSet *NkGuiIconsSet() noexcept;
 		/**
 		 * @brief Pose le jeu d'icônes de l'hôte.
-		 * @param jeu Le jeu, possédé par l'hôte ; nul : aucun.
+		 * @param set Le jeu, possédé par l'hôte ; nul : aucun.
 		 */
-		void NkGuiPoserIcones(const NkGuiIconSet *jeu) noexcept;
+		void NkGuiSetIcons(const NkGuiIconSet *set) noexcept;
 
 		/**
 		 * @brief ⚠️ DÉCLARÉE ICI, DÉFINIE DANS `NkGuiMonteur.h` — et c'est voulu. Lire
@@ -236,7 +236,7 @@ namespace nkentseu {
 		 * @param out Reçoit la couleur.
 		 * @return Faux si le lexème n'est pas une couleur lisible ou si le jeton ne se résout pas.
 		 */
-		inline bool NkGuiCouleur(NkStringView lex, NkColor &out) noexcept;
+		inline bool NkGuiColor(NkStringView lex, NkColor &out) noexcept;
 
 		/**
 		 * @brief Lit la section `theme "nom" { jeton "@x" { sombre = #..., clair = #...,
@@ -251,8 +251,8 @@ namespace nkentseu {
 		 * @param rap Le rapport, complété des comptes et des refus.
 		 * @return Vrai si au moins une section `theme` a été lue ; faux sans corps de document ou sans section.
 		 */
-		bool NkGuiLireTheme(const NkArchive &doc, NkGuiTableJetons &table,
-							NkGuiRapportTheme &rap) noexcept;
+		bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table,
+							NkGuiThemeReport &rap) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

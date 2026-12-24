@@ -31,7 +31,7 @@ namespace nkentseu {
 		/**
 		 * @brief État d'apparence d'un widget du document : Normal, Hover, Pressed, Focus, FocusVisible, Disabled.
 		 */
-		enum class NkGuiEtatApp : uint8 {
+		enum class NkGuiAppState : uint8 {
 			Normal = 0,
 			Hover,
 			Pressed,
@@ -40,21 +40,21 @@ namespace nkentseu {
 			Disabled,
 			Compte
 		};
-		static constexpr uint32 kNkGuiEtatCompte = (uint32)NkGuiEtatApp::Compte;
+		static constexpr uint32 kNkGuiStateCount = (uint32)NkGuiAppState::Compte;
 
 		/**
 		 * @brief Le nom d'un état, pour les traces et les relevés.
 		 * @param e L'état.
 		 * @return Son nom, une chaîne statique.
 		 */
-		inline const char *NkGuiNomEtat(NkGuiEtatApp e) noexcept {
+		inline const char *NkGuiStateName(NkGuiAppState e) noexcept {
 			switch (e) {
-				case NkGuiEtatApp::Normal: return "Normal";
-				case NkGuiEtatApp::Hover: return "Hover";
-				case NkGuiEtatApp::Pressed: return "Pressed";
-				case NkGuiEtatApp::Focus: return "Focus";
-				case NkGuiEtatApp::FocusVisible: return "FocusVisible";
-				case NkGuiEtatApp::Disabled: return "Disabled";
+				case NkGuiAppState::Normal: return "Normal";
+				case NkGuiAppState::Hover: return "Hover";
+				case NkGuiAppState::Pressed: return "Pressed";
+				case NkGuiAppState::Focus: return "Focus";
+				case NkGuiAppState::FocusVisible: return "FocusVisible";
+				case NkGuiAppState::Disabled: return "Disabled";
 				default: return "?";
 			}
 		}
@@ -67,18 +67,18 @@ namespace nkentseu {
 		 * @param lex Le lexème, parenthèse comprise (« (Hover) ») ; vide : Normal.
 		 * @return L'état reconnu.
 		 */
-		inline NkGuiEtatApp NkGuiEtatDepuisLexeme(NkStringView lex) noexcept {
+		inline NkGuiAppState NkGuiStateFromLexeme(NkStringView lex) noexcept {
 			if (lex.Size() == 0)
-				return NkGuiEtatApp::Normal;
+				return NkGuiAppState::Normal;
 			// FocusVisible AVANT Focus : « Focus » est un prefixe de l'autre, et
 			// chercher le court d'abord rendrait `Focus` pour `(FocusVisible)`.
-			static const char *kNoms[] = {"FocusVisible", "Disabled", "Pressed",
+			static const char *kNames[] = {"FocusVisible", "Disabled", "Pressed",
 										  "Hover", "Focus", "Normal"};
-			static const NkGuiEtatApp kVals[] = {NkGuiEtatApp::FocusVisible, NkGuiEtatApp::Disabled,
-												 NkGuiEtatApp::Pressed, NkGuiEtatApp::Hover,
-												 NkGuiEtatApp::Focus, NkGuiEtatApp::Normal};
+			static const NkGuiAppState kVals[] = {NkGuiAppState::FocusVisible, NkGuiAppState::Disabled,
+												 NkGuiAppState::Pressed, NkGuiAppState::Hover,
+												 NkGuiAppState::Focus, NkGuiAppState::Normal};
 			for (uint32 k = 0; k < 6u; ++k) {
-				const char *m = kNoms[k];
+				const char *m = kNames[k];
 				uint32 lm = 0;
 				while (m[lm])
 					++lm;
@@ -93,7 +93,7 @@ namespace nkentseu {
 						return kVals[k];
 				}
 			}
-			return NkGuiEtatApp::Normal;
+			return NkGuiAppState::Normal;
 		}
 
 		// =====================================================================
@@ -104,7 +104,7 @@ namespace nkentseu {
 		 * Le `#` est retire puis la conversion passe par `NkParseHex`, celui de
 		 * NKContainers -- je n'en ecris pas un second.
 		 * 🔴 CETTE FONCTION ÉTAIT UN SECOND ANALYSEUR (corrigé le 27/09). Elle
-		 *    lisait la même syntaxe que `NkGuiCouleur` du monteur, par un autre
+		 *    lisait la même syntaxe que `NkGuiColor` du monteur, par un autre
 		 *    chemin — `NkParseHex` et des décalages écrits à la main contre
 		 *    `NkColorF::FromHex`. Les deux s'accordaient ; **rien ne les y
 		 *    obligeait**, et il a suffi que P1 ajoute `@nom` pour que la question
@@ -115,10 +115,10 @@ namespace nkentseu {
 		 *    que le nom dit ce qu'elle fait. Elle ne garde pas son corps.
 		 * @param lex Le lexème de couleur.
 		 * @param out Reçoit la couleur.
-		 * @return Le résultat de NkGuiCouleur : faux si le lexème ne se lit pas.
+		 * @return Le résultat de NkGuiColor : faux si le lexème ne se lit pas.
 		 */
-		inline bool NkGuiCouleurDepuisLexeme(NkStringView lex, NkColor &out) noexcept {
-			return NkGuiCouleur(lex, out);
+		inline bool NkGuiColorFromLexeme(NkStringView lex, NkColor &out) noexcept {
+			return NkGuiColor(lex, out);
 		}
 
 		// =====================================================================
@@ -128,19 +128,19 @@ namespace nkentseu {
 		 * @brief Ce qu'un état demande de peindre (fond, bordure, texte, arrondi...), propriété par propriété, avec
 		 * ce qui est déclaré.
 		 */
-		struct NkGuiPeinture {
-				bool declare = false; ///< un bloc `appearance` existe pour cet etat
-				bool aFond = false;
-				NkColor fond{0, 0, 0, 255};
+		struct NkGuiPaint {
+				bool declared = false; ///< un bloc `appearance` existe pour cet etat
+				bool aBackground = false;
+				NkColor background{0, 0, 0, 255};
 				bool aContour = false;
 				NkColor contour{0, 0, 0, 255};
-				float32 contourLargeur = 1.f;
-				bool aRayon = false;
-				float32 rayon = 0.f;
+				float32 contourWidth = 1.f;
+				bool aRadius = false;
+				float32 radius = 0.f;
 				// ── L'ENCRE (2026-09-26) ─────────────────────────────────────
 				/// 🔴 CE QUI MANQUAIT, ET CE QUE CA COUTAIT. `text { color }` etait LU
 				///    par le format et honore par le monteur sur un `Text`
-				///    (`NkGuiApparenceRepos::encre`) -- et ce chemin-ci n'en savait
+				///    (`NkGuiRestAppearance::encre`) -- et ce chemin-ci n'en savait
 				///    rien. Or des qu'un widget declare UNE apparence, c'est CE chemin
 				///    qui peint, y compris AU REPOS. Le bouton orange de NkAnimaEditor
 				///    demandait donc une encre sombre (#10222B) et recevait celle du
@@ -156,7 +156,7 @@ namespace nkentseu {
 				/// écriture fautive, ou jeton `@nom` que le thème ne connaît pas.
 				/// ⚠️ Comptées, jamais tues : une couleur illisible rendait ce
 				///    widget exactement comme s'il n'avait rien demandé.
-				uint32 nonLues = 0;
+				uint32 unread = 0;
 		};
 
 		/**
@@ -165,10 +165,10 @@ namespace nkentseu {
 		 */
 		struct NkGuiInfoWidget {
 				NkString id;   ///< `Button "valider"` -> "valider"
-				NkString cle;  ///< son `bind` s'il en a un, sinon son id (meme regle que le monteur)
+				NkString key;  ///< son `bind` s'il en a un, sinon son id (meme regle que le monteur)
 				NkString role; ///< "Button", "TextField"...
-				bool actif = true; ///< `enabled = false` le met a faux
-				NkGuiPeinture etats[kNkGuiEtatCompte];
+				bool active = true; ///< `enabled = false` le met a faux
+				NkGuiPaint states[kNkGuiStateCount];
 		};
 
 		// =====================================================================
@@ -184,17 +184,17 @@ namespace nkentseu {
 				 * @brief Lit les apparences de tous les widgets du document ; la lecture précédente est oubliée.
 				 * @param doc Le document .nkgui lu.
 				 */
-				void Lire(const NkArchive &doc) noexcept {
+				void Read(const NkArchive &doc) noexcept {
 					mW.Clear();
-					const NkArchiveNode *corps = NkGMonteCorps(doc);
-					if (!corps)
+					const NkArchiveNode *body = NkGMountBody(doc);
+					if (!body)
 						return;
-					for (uint32 i = 0; i < (uint32)corps->array.Size(); ++i) {
-						if (!corps->array[i].IsObject() || !corps->array[i].object)
+					for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
+						if (!body->array[i].IsObject() || !body->array[i].object)
 							continue;
-						const NkArchive &sec = *corps->array[i].object;
-						if (NkGMotEgal(NkGuiArchive::TypeOf(sec), "widgets"))
-							LireCorps(sec);
+						const NkArchive &sec = *body->array[i].object;
+						if (NkGWordEqual(NkGuiArchive::TypeOf(sec), "widgets"))
+							ReadBody(sec);
 					}
 				}
 
@@ -203,7 +203,7 @@ namespace nkentseu {
 				 * @param id L'identifiant du widget.
 				 * @return Les informations, possédées par l'objet, ou nul si l'identifiant est inconnu.
 				 */
-				const NkGuiInfoWidget *Trouver(NkStringView id) const noexcept {
+				const NkGuiInfoWidget *Find(NkStringView id) const noexcept {
 					for (uint32 i = 0; i < (uint32)mW.Size(); ++i)
 						if (mW[i].id.Compare(NkString(id)) == 0)
 							return &mW[i];
@@ -215,7 +215,7 @@ namespace nkentseu {
 				 * @param id L'identifiant du widget.
 				 * @return Les informations, possédées par l'objet, ou nul si l'identifiant est inconnu.
 				 */
-				NkGuiInfoWidget *TrouverMod(NkStringView id) noexcept {
+				NkGuiInfoWidget *FindMod(NkStringView id) noexcept {
 					for (uint32 i = 0; i < (uint32)mW.Size(); ++i)
 						if (mW[i].id.Compare(NkString(id)) == 0)
 							return &mW[i];
@@ -226,7 +226,7 @@ namespace nkentseu {
 				 * @brief Nombre de widgets lus.
 				 * @return Le nombre de widgets.
 				 */
-				uint32 Taille() const noexcept {
+				uint32 Size() const noexcept {
 					return (uint32)mW.Size();
 				}
 				/**
@@ -240,22 +240,22 @@ namespace nkentseu {
 
 				/**
 				 * @brief Combien d'apparences hors repos le document declare. Ce nombre doit
-				 * recouper `NkGuiMonteRapport::etatsNonAppliques` -- deux chemins
+				 * recouper `NkGuiMountReport::etatsNonAppliques` -- deux chemins
 				 * independants vers le meme fait, ce qui rend un ecart lisible.
 				 * @return Le nombre d'apparences hors repos déclarées, tous widgets confondus.
 				 */
-				uint32 EtatsHorsRepos() const noexcept {
+				uint32 NonRestStates() const noexcept {
 					uint32 n = 0;
 					for (uint32 i = 0; i < (uint32)mW.Size(); ++i)
-						for (uint32 s = 1; s < kNkGuiEtatCompte; ++s)
-							if (mW[i].etats[s].declare)
+						for (uint32 s = 1; s < kNkGuiStateCount; ++s)
+							if (mW[i].states[s].declared)
 								++n;
 					return n;
 				}
 
 			private:
-				void LireCorps(const NkArchive &bloc) noexcept {
-					const NkArchiveNode *c = NkGMonteCorps(bloc);
+				void ReadBody(const NkArchive &block) noexcept {
+					const NkArchiveNode *c = NkGMountBody(block);
 					if (!c)
 						return;
 					for (uint32 k = 0; k < (uint32)c->array.Size(); ++k) {
@@ -263,48 +263,48 @@ namespace nkentseu {
 							continue;
 						const NkArchive &w = *c->array[k].object;
 						const NkStringView t = NkGuiArchive::TypeOf(w);
-						if (NkGEstApparence(t))
+						if (NkGIsAppearance(t))
 							continue;
-						if (NkGuiRoleDepuisNom(t) == NkGuiRole::Inconnu)
+						if (NkGuiRoleFromName(t) == NkGuiRole::Inconnu)
 							continue;
 						NkGuiInfoWidget info;
 						info.id = NkString(NkGuiArchive::IdOf(w));
 						info.role = NkString(t);
 						const NkArchiveNode *b = w.FindNode(NkStringView("bind"));
-						info.cle = b ? NkString(b->Lexeme()) : info.id;
-						info.actif = NkGBooleen(w, "enabled", true);
-						LireApparences(w, info);
+						info.key = b ? NkString(b->Lexeme()) : info.id;
+						info.active = NkGBoolean(w, "enabled", true);
+						ReadAppearances(w, info);
 						mW.PushBack(info);
-						LireCorps(w);
+						ReadBody(w);
 					}
 				}
 
-				static void LireApparences(const NkArchive &w, NkGuiInfoWidget &info) noexcept {
-					const NkArchiveNode *c = NkGMonteCorps(w);
+				static void ReadAppearances(const NkArchive &w, NkGuiInfoWidget &info) noexcept {
+					const NkArchiveNode *c = NkGMountBody(w);
 					if (!c)
 						return;
 					for (uint32 k = 0; k < (uint32)c->array.Size(); ++k) {
 						if (!c->array[k].IsObject() || !c->array[k].object)
 							continue;
 						const NkArchive &a = *c->array[k].object;
-						if (!NkGMotEgal(NkGuiArchive::TypeOf(a), "appearance"))
+						if (!NkGWordEqual(NkGuiArchive::TypeOf(a), "appearance"))
 							continue;
-						const NkGuiEtatApp e = NkGuiEtatDepuisLexeme(NkGuiArchive::StateOf(a));
-						NkGuiPeinture &p = info.etats[(uint32)e];
-						p.declare = true;
+						const NkGuiAppState e = NkGuiStateFromLexeme(NkGuiArchive::StateOf(a));
+						NkGuiPaint &p = info.states[(uint32)e];
+						p.declared = true;
 						float32 rad = 0.f;
 						if (a.GetFloat32(NkStringView("radius"), rad)) {
-							p.aRayon = true;
-							p.rayon = rad;
+							p.aRadius = true;
+							p.radius = rad;
 						}
-						LireEffets(a, p);
+						ReadEffects(a, p);
 					}
 				}
 
 				/// `fill { color = ... }` et `stroke { color = ..., width = ... }`
 				/// sont des BLOCS, pas des proprietes : ils vivent dans le `$body`.
-				static void LireEffets(const NkArchive &app, NkGuiPeinture &p) noexcept {
-					const NkArchiveNode *c = NkGMonteCorps(app);
+				static void ReadEffects(const NkArchive &app, NkGuiPaint &p) noexcept {
+					const NkArchiveNode *c = NkGMountBody(app);
 					if (!c)
 						return;
 					for (uint32 k = 0; k < (uint32)c->array.Size(); ++k) {
@@ -318,25 +318,25 @@ namespace nkentseu {
 						//    COMPTE. Sans ce compteur, l'état d'un widget dont la
 						//    couleur est mal écrite se rendrait comme s'il n'avait
 						//    rien déclaré, et rien ne le dirait.
-						if (NkGMotEgal(t, "fill")) {
-							if (col && NkGuiCouleurDepuisLexeme(col->Lexeme(), p.fond))
-								p.aFond = true;
+						if (NkGWordEqual(t, "fill")) {
+							if (col && NkGuiColorFromLexeme(col->Lexeme(), p.background))
+								p.aBackground = true;
 							else
-								++p.nonLues;
-						} else if (NkGMotEgal(t, "stroke")) {
-							if (col && NkGuiCouleurDepuisLexeme(col->Lexeme(), p.contour))
+								++p.unread;
+						} else if (NkGWordEqual(t, "stroke")) {
+							if (col && NkGuiColorFromLexeme(col->Lexeme(), p.contour))
 								p.aContour = true;
 							float32 lw = 1.f;
 							if (eff.GetFloat32(NkStringView("width"), lw))
-								p.contourLargeur = lw;
-						} else if (NkGMotEgal(t, "text")) {
+								p.contourWidth = lw;
+						} else if (NkGWordEqual(t, "text")) {
 							// ⚠️ MEME PORTE QUE LE MONTEUR : `text { color }`. Le monteur
 							//    l'appelle « encre » et l'applique a `theme.text` sur un
 							//    `Text` ; ici elle sert le LIBELLE du widget repeint.
-							if (col && NkGuiCouleurDepuisLexeme(col->Lexeme(), p.encre))
+							if (col && NkGuiColorFromLexeme(col->Lexeme(), p.encre))
 								p.aEncre = true;
 							else
-								++p.nonLues;
+								++p.unread;
 						}
 						// `shadow` et `blur` sont LUS par le format et NON peints ici :
 						// le rasteriseur de ce chantier n'a ni flou ni ombre portee.
@@ -352,14 +352,14 @@ namespace nkentseu {
 		// =====================================================================
 		/**
 		 * @brief Les conditions d'un widget à cette image (survolé, enfoncé, focalisé, désactivé), entrée de
-		 * NkGuiResoudreEtat.
+		 * NkGuiResolveState.
 		 */
 		struct NkGuiCondition {
-				bool survole = false;
-				bool enfonce = false;
+				bool hovered = false;
+				bool pressed = false;
 				bool focalise = false;
-				bool focusClavier = false; ///< le focus vient-il du CLAVIER ?
-				bool desactive = false;
+				bool keyboardFocus = false; ///< le focus vient-il du CLAVIER ?
+				bool disabled = false;
 		};
 
 		/**
@@ -384,29 +384,29 @@ namespace nkentseu {
 		 *    est le dessous de tous. Hover ne se melange jamais a Pressed ; les deux
 		 *    se posent sur Normal.
 		 * @param info Les informations du widget.
-		 * @param etat L'état.
+		 * @param state L'état.
 		 * @return La peinture du repos, recouverte propriété par propriété par celle de l'état.
 		 */
-		inline NkGuiPeinture NkGuiPeintureEffective(const NkGuiInfoWidget &info,
-													NkGuiEtatApp etat) noexcept {
-			const NkGuiPeinture &socle = info.etats[(uint32)NkGuiEtatApp::Normal];
-			if (etat == NkGuiEtatApp::Normal)
-				return socle;
-			const NkGuiPeinture &dessus = info.etats[(uint32)etat];
-			NkGuiPeinture r = socle;
-			r.declare = socle.declare || dessus.declare;
-			if (dessus.aFond) {
-				r.aFond = true;
-				r.fond = dessus.fond;
+		inline NkGuiPaint NkGuiEffectivePaint(const NkGuiInfoWidget &info,
+													NkGuiAppState state) noexcept {
+			const NkGuiPaint &base = info.states[(uint32)NkGuiAppState::Normal];
+			if (state == NkGuiAppState::Normal)
+				return base;
+			const NkGuiPaint &over = info.states[(uint32)state];
+			NkGuiPaint r = base;
+			r.declared = base.declared || over.declared;
+			if (over.aBackground) {
+				r.aBackground = true;
+				r.background = over.background;
 			}
-			if (dessus.aContour) {
+			if (over.aContour) {
 				r.aContour = true;
-				r.contour = dessus.contour;
-				r.contourLargeur = dessus.contourLargeur;
+				r.contour = over.contour;
+				r.contourWidth = over.contourWidth;
 			}
-			if (dessus.aRayon) {
-				r.aRayon = true;
-				r.rayon = dessus.rayon;
+			if (over.aRadius) {
+				r.aRadius = true;
+				r.radius = over.radius;
 			}
 			// L'encre suit la MEME regle de socle : l'etat la remplace s'il en
 			// declare une, sinon celle du repos reste. Un `appearance(Hover)` qui ne
@@ -415,7 +415,7 @@ namespace nkentseu {
 			// ⚠️ ET CETTE LIGNE-CI N'A AUJOURD'HUI AUCUN EFFET OBSERVABLE -- c'est
 			//    MESURE, pas suppose. La supprimer laisse le banc a 172/172. Raison :
 			//    quand le REPOS declare une encre, le monteur l'a deja posee dans
-			//    `theme.text` autour du widget (`EncreDuDocument`), et le repli de
+			//    `theme.text` autour du widget (`DocumentInk`), et le repli de
 			//    `Style()` retombe donc sur la meme couleur. Les deux chemins lisent
 			//    le MEME `text { color }` du MEME document : il n'existe pas de cas
 			//    ou l'un l'aurait et pas l'autre, donc **aucun temoin ne peut les
@@ -427,9 +427,9 @@ namespace nkentseu {
 			//    appelant futur qui n'aurait pas le monteur derriere lui trouverait
 			//    l'encre a sa place. (L'encre d'un ETAT, elle, n'a que ce chemin-la,
 			//    et le cas (b1.i) la mesure.)
-			if (dessus.aEncre) {
+			if (over.aEncre) {
 				r.aEncre = true;
-				r.encre = dessus.encre;
+				r.encre = over.encre;
 			}
 			return r;
 		}
@@ -446,17 +446,17 @@ namespace nkentseu {
 		 * @param c Ses conditions à cette image.
 		 * @return L'état choisi ; Normal si aucun état déclaré ne tient.
 		 */
-		inline NkGuiEtatApp NkGuiResoudreEtat(const NkGuiInfoWidget &info,
+		inline NkGuiAppState NkGuiResolveState(const NkGuiInfoWidget &info,
 											  const NkGuiCondition &c) noexcept {
-			const NkGuiEtatApp ordre[] = {NkGuiEtatApp::Disabled, NkGuiEtatApp::Pressed,
-										  NkGuiEtatApp::Hover, NkGuiEtatApp::FocusVisible,
-										  NkGuiEtatApp::Focus};
-			const bool vrai[] = {c.desactive, c.enfonce, c.survole,
-								 c.focalise && c.focusClavier, c.focalise};
+			const NkGuiAppState order[] = {NkGuiAppState::Disabled, NkGuiAppState::Pressed,
+										  NkGuiAppState::Hover, NkGuiAppState::FocusVisible,
+										  NkGuiAppState::Focus};
+			const bool trueValue[] = {c.disabled, c.pressed, c.hovered,
+								 c.focalise && c.keyboardFocus, c.focalise};
 			for (uint32 i = 0; i < 5u; ++i)
-				if (vrai[i] && info.etats[(uint32)ordre[i]].declare)
-					return ordre[i];
-			return NkGuiEtatApp::Normal;
+				if (trueValue[i] && info.states[(uint32)order[i]].declared)
+					return order[i];
+			return NkGuiAppState::Normal;
 		}
 
 		// =====================================================================
@@ -468,25 +468,25 @@ namespace nkentseu {
 		 *    verifier l'argument RECU, pas seulement l'appel. Le reduire a 0.0
 		 *    aurait rendu un compteur vert sur un argument perdu.
 		 */
-		struct NkGuiValeur {
+		struct NkGuiValue {
 				/**
 				 * @brief Type d'une valeur de l'évaluateur : nombre, booléen ou jeton (texte).
 				 */
 				enum class Type : uint8 { Nombre = 0, Booleen, Jeton };
 				Type type = Type::Nombre;
-				float32 nombre = 0.f;
-				bool booleen = false;
-				NkString jeton;
+				float32 number = 0.f;
+				bool boolean = false;
+				NkString token;
 
 				/**
 				 * @brief Fabrique une valeur numérique.
 				 * @param v Le nombre.
 				 * @return La valeur.
 				 */
-				static NkGuiValeur DeNombre(float32 v) noexcept {
-					NkGuiValeur r;
+				static NkGuiValue FromNumber(float32 v) noexcept {
+					NkGuiValue r;
 					r.type = Type::Nombre;
-					r.nombre = v;
+					r.number = v;
 					return r;
 				}
 				/**
@@ -494,11 +494,11 @@ namespace nkentseu {
 				 * @param v Le booléen.
 				 * @return La valeur.
 				 */
-				static NkGuiValeur DeBooleen(bool v) noexcept {
-					NkGuiValeur r;
+				static NkGuiValue FromBool(bool v) noexcept {
+					NkGuiValue r;
 					r.type = Type::Booleen;
-					r.booleen = v;
-					r.nombre = v ? 1.f : 0.f;
+					r.boolean = v;
+					r.number = v ? 1.f : 0.f;
 					return r;
 				}
 				/**
@@ -506,41 +506,41 @@ namespace nkentseu {
 				 * @param s Le texte, copié.
 				 * @return La valeur.
 				 */
-				static NkGuiValeur DeJeton(NkStringView s) noexcept {
-					NkGuiValeur r;
+				static NkGuiValue FromToken(NkStringView s) noexcept {
+					NkGuiValue r;
 					r.type = Type::Jeton;
-					r.jeton = NkString(s);
+					r.token = NkString(s);
 					return r;
 				}
 				/**
 				 * @brief La valeur en nombre.
 				 * @return Le nombre ; 1 ou 0 pour un booléen ; le champ `nombre` pour un jeton.
 				 */
-				float32 EnNombre() const noexcept {
-					return type == Type::Booleen ? (booleen ? 1.f : 0.f) : nombre;
+				float32 AsNumber() const noexcept {
+					return type == Type::Booleen ? (boolean ? 1.f : 0.f) : number;
 				}
 				/**
 				 * @brief La valeur en booléen.
 				 * @return Le booléen ; pour un jeton, vrai s'il n'est pas vide ; pour un nombre, vrai s'il n'est pas
 				 *         nul.
 				 */
-				bool EnBooleen() const noexcept {
+				bool AsBool() const noexcept {
 					if (type == Type::Booleen)
-						return booleen;
+						return boolean;
 					if (type == Type::Jeton)
-						return jeton.Size() > 0;
-					return nombre != 0.f;
+						return token.Size() > 0;
+					return number != 0.f;
 				}
 		};
 
 		/**
 		 * @brief Un appel de `Callback` qui a REELLEMENT atteint l'application.
 		 */
-		struct NkGuiAppelCallback {
-				NkString nom;			  ///< `Callback "alerte"` -> "alerte"
-				NkString comportement;	  ///< le `behavior` d'ou il part
+		struct NkGuiCallCallback {
+				NkString name;			  ///< `Callback "alerte"` -> "alerte"
+				NkString behavior;	  ///< le `behavior` d'ou il part
 				static constexpr uint32 ArgMax = 4;
-				NkGuiValeur args[ArgMax];
+				NkGuiValue args[ArgMax];
 				uint32 nbArgs = 0;
 		};
 
@@ -548,7 +548,7 @@ namespace nkentseu {
 		 * @brief Rappel de l'application pour un `Callback` du document : reçoit l'appel et la donnée de
 		 * l'application.
 		 */
-		using NkGuiCallbackFn = void (*)(const NkGuiAppelCallback &, void *);
+		using NkGuiCallbackFn = void (*)(const NkGuiCallCallback &, void *);
 
 		// =====================================================================
 		//  LE MODELE -- la donnee VIVANTE derriere `bind = modele.valeur`
@@ -557,88 +557,88 @@ namespace nkentseu {
 		 * @brief Les chemins de donnees que le document lie, et leur valeur.
 		 *
 		 * ⚠️ IL EST DEHORS, ET C'EST LE POINT. Le monteur garde deja la valeur
-		 *    editee dans `NkGuiMonteEtat`, cle par `bind` -- mais cette valeur
+		 *    editee dans `NkGuiMountState`, cle par `bind` -- mais cette valeur
 		 *    naissait du FICHIER et y restait. Un modele est ce que l'application
 		 *    possede : elle peut l'ecrire (le widget bouge) et le relire (le
 		 *    widget l'a change). Sans lui, `bind` n'est qu'un nom de rangement.
 		 */
-		class NkGuiModele {
+		class NkGuiTemplate {
 			public:
 				/**
 				 * @brief Écrit la valeur d'un chemin de données (le widget lié bouge) ; un chemin inconnu est ajouté.
-				 * @param chemin Le chemin, tel qu'écrit dans `bind`.
+				 * @param path Le chemin, tel qu'écrit dans `bind`.
 				 * @param v La valeur.
 				 */
-				void Poser(NkStringView chemin, float32 v) noexcept {
-					const int32 i = Index(chemin);
+				void Set(NkStringView path, float32 v) noexcept {
+					const int32 i = Index(path);
 					if (i >= 0) {
-						mV[(uint32)i].valeur = v;
-						++mV[(uint32)i].ecritures;
+						mV[(uint32)i].value = v;
+						++mV[(uint32)i].writes;
 						return;
 					}
-					Entree e;
-					e.chemin = NkString(chemin);
-					e.valeur = v;
-					e.ecritures = 1u;
+					Input e;
+					e.path = NkString(path);
+					e.value = v;
+					e.writes = 1u;
 					mV.PushBack(e);
 				}
 
 				/**
 				 * @brief Lit la valeur d'un chemin de données.
-				 * @param chemin Le chemin.
+				 * @param path Le chemin.
 				 * @param out Reçoit la valeur.
 				 * @return Faux si le chemin est inconnu.
 				 */
-				bool Lire(NkStringView chemin, float32 &out) const noexcept {
-					const int32 i = Index(chemin);
+				bool Read(NkStringView path, float32 &out) const noexcept {
+					const int32 i = Index(path);
 					if (i < 0)
 						return false;
-					out = mV[(uint32)i].valeur;
+					out = mV[(uint32)i].value;
 					return true;
 				}
 
 				/**
 				 * @brief Indique si un chemin de données est connu.
-				 * @param chemin Le chemin.
+				 * @param path Le chemin.
 				 * @return Vrai s'il est dans le modèle.
 				 */
-				bool Existe(NkStringView chemin) const noexcept {
-					return Index(chemin) >= 0;
+				bool Exists(NkStringView path) const noexcept {
+					return Index(path) >= 0;
 				}
 
 				/**
 				 * @brief Combien de fois ce chemin a ete ECRIT. Le compteur du critere (b4) :
 				 * « bouger le widget -> la donnee change » se mesure sur une ecriture
 				 * de plus, pas sur une valeur qui se trouve egale.
-				 * @param chemin Le chemin.
+				 * @param path Le chemin.
 				 * @return Le nombre d'écritures de ce chemin ; 0 s'il est inconnu.
 				 */
-				uint32 Ecritures(NkStringView chemin) const noexcept {
-					const int32 i = Index(chemin);
-					return i < 0 ? 0u : mV[(uint32)i].ecritures;
+				uint32 Writes(NkStringView path) const noexcept {
+					const int32 i = Index(path);
+					return i < 0 ? 0u : mV[(uint32)i].writes;
 				}
 
 				/**
 				 * @brief Nombre de chemins du modèle.
 				 * @return Le nombre de chemins.
 				 */
-				uint32 Taille() const noexcept {
+				uint32 Size() const noexcept {
 					return (uint32)mV.Size();
 				}
 
 			private:
-				struct Entree {
-						NkString chemin;
-						float32 valeur = 0.f;
-						uint32 ecritures = 0u;
+				struct Input {
+						NkString path;
+						float32 value = 0.f;
+						uint32 writes = 0u;
 				};
 				int32 Index(NkStringView c) const noexcept {
 					for (uint32 i = 0; i < (uint32)mV.Size(); ++i)
-						if (mV[i].chemin.Compare(NkString(c)) == 0)
+						if (mV[i].path.Compare(NkString(c)) == 0)
 							return (int32)i;
 					return -1;
 				}
-				NkVector<Entree> mV;
+				NkVector<Input> mV;
 		};
 
 		// =====================================================================
@@ -648,35 +648,35 @@ namespace nkentseu {
 		 * @brief Ce qu'une passe d'evaluation a fait. Un evaluateur qui n'a rien lu doit
 		 * annoncer autre chose qu'un evaluateur dont tout a echoue.
 		 */
-		struct NkGuiRapportEval {
+		struct NkGuiEvalReport {
 				uint32 instructions = 0;   ///< instructions RECONNUES et executees
-				uint32 affectations = 0;   ///< `set`
+				uint32 assignments = 0;   ///< `set`
 				uint32 conditions = 0;	   ///< `if` rencontres
-				uint32 branchesPrises = 0; ///< `if` dont la condition etait vraie
+				uint32 takenBranches = 0; ///< `if` dont la condition etait vraie
 				uint32 branchesElse = 0;   ///< `else` empruntes
-				uint32 appels = 0;		   ///< `Callback` reellement appeles
-				uint32 refusees = 0;	   ///< instructions non reconnues (compte, jamais devinees)
-				uint32 grapheIgnore = 0;   ///< sections `behavior ... graph`, refusees en bloc
+				uint32 calls = 0;		   ///< `Callback` reellement appeles
+				uint32 rejected = 0;	   ///< instructions non reconnues (compte, jamais devinees)
+				uint32 ignoredGraph = 0;   ///< sections `behavior ... graph`, refusees en bloc
 				uint32 variables = 0;	   ///< variables locales posees par `set`
 				// ── P25 : LES INSTRUCTIONS D'INTERFACE (27/09) ───────────────
 				/// ⚠️ TROIS COMPTEURS, PARCE QUE TROIS ISSUES DIFFERENTES.
-				///    `uiReconnues` : l'evaluateur a compris l'instruction.
-				///    `uiServies`   : l'hote l'a faite. **La difference entre les
+				///    `recognizedUi` : l'evaluateur a compris l'instruction.
+				///    `servedUi`   : l'hote l'a faite. **La difference entre les
 				///                    deux est exactement ce que l'application ne
 				///                    sait pas encore faire** — et c'est la seule
 				///                    facon de le voir sans lancer l'application.
-				///    `uiSansHote`  : aucun hote pose. Ce n'est pas un refus de
+				///    `uiWithoutHost`  : aucun hote pose. Ce n'est pas un refus de
 				///                    l'hote, c'est son absence : les confondre
 				///                    ferait chercher un defaut la ou il n'y a
 				///                    qu'un cablage manquant.
-				uint32 uiReconnues = 0;
-				uint32 uiServies = 0;
-				uint32 uiSansHote = 0;
+				uint32 recognizedUi = 0;
+				uint32 servedUi = 0;
+				uint32 uiWithoutHost = 0;
 				/// Ce que la compilation des graphes a produit et refuse.
 				/// ⚠️ Il vit DANS le rapport de l'evaluateur parce qu'un graphe
 				///    compile devient du script : ses instructions se comptent avec
 				///    les autres, et c'est ce qui prouve qu'il n'y a qu'un moteur.
-				NkGuiRapportGraphe graphe;
+				NkGuiGraphReport graph;
 		};
 
 		// =====================================================================
@@ -717,18 +717,18 @@ namespace nkentseu {
 		 * @brief Ce qu'une instruction demande. Les champs inutiles a l'instruction
 		 * restent vides — leur presence ne se devine pas, elle se lit.
 		 */
-		struct NkGuiDemande {
-				NkGuiInstruction quoi = NkGuiInstruction::Montrer;
-				NkString cible;	   ///< widget, ecran, service, evenement ou theme
-				NkString propriete; ///< `set x.PROP = ...`
-				NkGuiValeur valeur; ///< la valeur de `set`, le texte d'un `toast`…
-				NkString raison;   ///< `disable ... because` — jamais invente
+		struct NkGuiRequest {
+				NkGuiInstruction what = NkGuiInstruction::Montrer;
+				NkString target;	   ///< widget, ecran, service, evenement ou theme
+				NkString property; ///< `set x.PROP = ...`
+				NkGuiValue value; ///< la valeur de `set`, le texte d'un `toast`…
+				NkString reason;   ///< `disable ... because` — jamais invente
 				bool modal = false; ///< `open ... as modal`
-				float32 delai = 0.f; ///< `after MS { ... }`
+				float32 delay = 0.f; ///< `after MS { ... }`
 				/// Le corps d'un `after` / `message -> r { }` / `call -> r { }`,
 				/// en SOURCE VERBATIM. ⚠️ Il n'est pas evalue ici : l'hote decide
-				/// QUAND, et le rejouera par `ExecuterTranche`.
-				NkString corps;
+				/// QUAND, et le rejouera par `RunSlice`.
+				NkString body;
 				NkString variable; ///< le `-> r` qui recevra la reponse
 		};
 
@@ -736,50 +736,50 @@ namespace nkentseu {
 		 * @brief L'hote sert l'instruction. Faux = « je ne sais pas faire ceci » — et
 		 * l'evaluateur le COMPTE au lieu de croire que c'est fait.
 		 */
-		using NkGuiAgirFn = bool (*)(const NkGuiDemande &d, void *user);
+		using NkGuiActFn = bool (*)(const NkGuiRequest &d, void *user);
 
 		/**
 		 * @brief Resolution d'un chemin pointe vers une valeur. Rendue par l'hote.
 		 */
-		using NkGuiResolveurFn = bool (*)(NkStringView chemin, NkGuiValeur &out, void *user);
+		using NkGuiResolverFn = bool (*)(NkStringView path, NkGuiValue &out, void *user);
 
 		/**
 		 * @brief L'évaluateur des `behavior` d'un document : il calcule, appelle l'application et remet les
 		 * instructions d'interface à l'hôte, sans rien toucher lui-même.
 		 */
-		class NkGuiEvaluateur {
+		class NkGuiEvaluator {
 			public:
-				NkGuiResolveurFn resolveur = nullptr;
-				void *resolveurUser = nullptr;
-				NkGuiCallbackFn rappel = nullptr;
-				void *rappelUser = nullptr;
+				NkGuiResolverFn resolver = nullptr;
+				void *resolverUser = nullptr;
+				NkGuiCallbackFn callback = nullptr;
+				void *callbackUser = nullptr;
 				/// P25 — l'hôte qui SERT les instructions d'interface. Absent, elles
-				/// sont reconnues et comptées (`uiSansHote`), jamais devinées.
-				NkGuiAgirFn agir = nullptr;
-				void *agirUser = nullptr;
+				/// sont reconnues et comptées (`uiWithoutHost`), jamais devinées.
+				NkGuiActFn act = nullptr;
+				void *actUser = nullptr;
 
 				/// Les appels emis pendant la derniere execution (pour les mesurer).
-				NkVector<NkGuiAppelCallback> appels;
-				NkGuiRapportEval rapport;
+				NkVector<NkGuiCallCallback> calls;
+				NkGuiEvalReport report;
 
 				/**
 				 * @brief Vide les appels, les variables et le rapport avant une exécution.
 				 */
-				void Reinitialiser() noexcept {
-					appels.Clear();
+				void Reset() noexcept {
+					calls.Clear();
 					mVars.Clear();
-					rapport = NkGuiRapportEval();
+					report = NkGuiEvalReport();
 				}
 
 				/**
 				 * @brief Toutes les sections `behavior` du document, dans l'ordre du fichier.
 				 * @param doc Le document .nkgui lu ; sans corps : rien.
 				 */
-				void ExecuterDocument(const NkArchive &doc) noexcept {
-					const NkArchiveNode *corps = NkGMonteCorps(doc);
-					if (!corps)
+				void RunDocument(const NkArchive &doc) noexcept {
+					const NkArchiveNode *body = NkGMountBody(doc);
+					if (!body)
 						return;
-					for (uint32 i = 0; i < (uint32)corps->array.Size(); ++i) {
+					for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
 						// ── LE GRAPHE ARRIVE EN TRANCHE BRUTE (27/09) ────────
 						//  🔴 `behavior "x" graph { … }` n'est PAS un bloc pour le
 						//     lecteur d'archive : le mot `graph` s'intercale entre
@@ -793,57 +793,57 @@ namespace nkentseu {
 						//     d'opérateurs et sa propre idée de « vide » : le jour
 						//     où les deux auraient divergé, personne n'aurait su
 						//     lequel avait raison.
-						if (!corps->array[i].IsObject()) {
-							NkString nomG, evtG, scriptG;
-							if (NkGuiCompilerGraphe(corps->array[i].Lexeme(), nomG, evtG, scriptG,
-													rapport.graphe)) {
-								mComportement = nomG;
+						if (!body->array[i].IsObject()) {
+							NkString nameG, evtG, scriptG;
+							if (NkGuiCompileGraph(body->array[i].Lexeme(), nameG, evtG, scriptG,
+													report.graph)) {
+								mBehavior = nameG;
 								if (scriptG.Size() > 0u)
-									ExecuterTranche(
+									RunSlice(
 										NkStringView(scriptG.Data(), (usize)scriptG.Size()));
 							}
 							continue;
 						}
-						if (!corps->array[i].object)
+						if (!body->array[i].object)
 							continue;
-						const NkArchive &sec = *corps->array[i].object;
-						if (!NkGMotEgal(NkGuiArchive::TypeOf(sec), "behavior"))
+						const NkArchive &sec = *body->array[i].object;
+						if (!NkGWordEqual(NkGuiArchive::TypeOf(sec), "behavior"))
 							continue;
-						ExecuterSection(sec);
+						RunSection(sec);
 					}
-					rapport.variables = (uint32)mVars.Size();
+					report.variables = (uint32)mVars.Size();
 				}
 
 				/**
 				 * @brief Une section `behavior "nom" { ... }`.
 				 * @param sec La section, une archive.
 				 */
-				void ExecuterSection(const NkArchive &sec) noexcept {
+				void RunSection(const NkArchive &sec) noexcept {
 					// ⚠️ `behavior "x" graph { ... }` : le mot `graph` s'intercale entre
 					//    l'identifiant et l'accolade. Le lecteur, purement syntaxique,
 					//    ne reconnait pas cette forme comme un bloc -- elle tombe donc
 					//    en tranche brute et n'arrive meme pas ici. Le controle reste,
 					//    parce qu'une evolution du lecteur la ferait arriver, et qu'un
 					//    graphe evalue a moitie est pire que pas evalue du tout.
-					// ✅ DEPUIS LE 27/09, UN GRAPHE SE COMPILE (voir `ExecuterTranche`,
+					// ✅ DEPUIS LE 27/09, UN GRAPHE SE COMPILE (voir `RunSlice`,
 					//    qui reçoit les tranches brutes). Cette garde reste pour la
 					//    forme BLOC : si le lecteur d'archive évoluait au point de
 					//    reconnaître `behavior "x" graph {`, il arriverait ici sans
 					//    être passé par le compilateur — et *un graphe évalué à
 					//    moitié est pire que pas évalué du tout*.
 					if (sec.FindNode(NkStringView("graph"))) {
-						++rapport.grapheIgnore;
+						++report.ignoredGraph;
 						return;
 					}
-					mComportement = NkString(NkGuiArchive::IdOf(sec));
-					const NkArchiveNode *c = NkGMonteCorps(sec);
+					mBehavior = NkString(NkGuiArchive::IdOf(sec));
+					const NkArchiveNode *c = NkGMountBody(sec);
 					if (!c)
 						return;
 					for (uint32 k = 0; k < (uint32)c->array.Size(); ++k) {
 						const NkArchiveNode &n = c->array[k];
 						if (!n.IsScalar())
 							continue; // un BLOC dans un behavior : pas une instruction
-						ExecuterTranche(n.Lexeme());
+						RunSlice(n.Lexeme());
 					}
 				}
 
@@ -852,23 +852,23 @@ namespace nkentseu {
 				 * (corps compris -- `SpanEnd` court jusqu'a l'equilibre des accolades).
 				 * @param src Le source, copié.
 				 */
-				void ExecuterTranche(NkStringView src) noexcept {
+				void RunSlice(NkStringView src) noexcept {
 					mSrc = NkString(src);
 					mI = 0;
 					Lexer();
 					mT = 0;
-					ExecuterBloc(true);
+					RunBlock(true);
 				}
 
 				/**
 				 * @brief Valeur d'une variable locale posee par `set` (pour la mesurer).
-				 * @param nom Le nom de la variable.
+				 * @param name Le nom de la variable.
 				 * @param out Reçoit sa valeur.
 				 * @return Faux si la variable n'a pas été posée.
 				 */
-				bool Variable(NkStringView nom, NkGuiValeur &out) const noexcept {
+				bool Variable(NkStringView name, NkGuiValue &out) const noexcept {
 					for (uint32 i = 0; i < (uint32)mVars.Size(); ++i)
-						if (mVars[i].nom.Compare(NkString(nom)) == 0) {
+						if (mVars[i].name.Compare(NkString(name)) == 0) {
 							out = mVars[i].v;
 							return true;
 						}
@@ -878,27 +878,27 @@ namespace nkentseu {
 			private:
 				// ── jetons ───────────────────────────────────────────────────
 				enum class Tk : uint8 { Fin = 0, Ident, Nombre, Chaine, Sym };
-				struct Jeton {
+				struct Token {
 						Tk k = Tk::Fin;
 						NkString t;
 						float32 n = 0.f;
 				};
 				struct Var {
-						NkString nom;
-						NkGuiValeur v;
+						NkString name;
+						NkGuiValue v;
 				};
 
 				NkString mSrc;
 				uint32 mI = 0;
-				NkVector<Jeton> mJ;
+				NkVector<Token> mJ;
 				uint32 mT = 0;
 				NkVector<Var> mVars;
-				NkString mComportement;
+				NkString mBehavior;
 
-				static bool EstLettre(char c) noexcept {
+				static bool IsLetter(char c) noexcept {
 					return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 				}
-				static bool EstChiffre(char c) noexcept {
+				static bool IsDigit(char c) noexcept {
 					return c >= '0' && c <= '9';
 				}
 
@@ -919,29 +919,29 @@ namespace nkentseu {
 								++i;
 							continue;
 						}
-						Jeton j;
-						if (EstLettre(c)) {
+						Token j;
+						if (IsLetter(c)) {
 							const uint32 d = i;
-							while (i < n && (EstLettre(p[i]) || EstChiffre(p[i]) || p[i] == '.'))
+							while (i < n && (IsLetter(p[i]) || IsDigit(p[i]) || p[i] == '.'))
 								++i;
 							j.k = Tk::Ident;
 							j.t = NkString(p + d, (NkString::SizeType)(i - d));
-						} else if (EstChiffre(c)
-								   || (c == '-' && i + 1 < n && EstChiffre(p[i + 1])
-									   && PrecedentEstOperateur())) {
+						} else if (IsDigit(c)
+								   || (c == '-' && i + 1 < n && IsDigit(p[i + 1])
+									   && PreviousIsOperator())) {
 							const uint32 d = i;
 							if (p[i] == '-')
 								++i;
-							while (i < n && EstChiffre(p[i]))
+							while (i < n && IsDigit(p[i]))
 								++i;
 							if (i < n && p[i] == '.') {
 								++i;
-								while (i < n && EstChiffre(p[i]))
+								while (i < n && IsDigit(p[i]))
 									++i;
 							}
 							j.k = Tk::Nombre;
 							j.t = NkString(p + d, (NkString::SizeType)(i - d));
-							j.n = EnFlottant(j.t);
+							j.n = AsFloat(j.t);
 						} else if (c == '"') {
 							++i;
 							const uint32 d = i;
@@ -962,19 +962,19 @@ namespace nkentseu {
 							//    donc une negation suivie d'une affectation dans une
 							//    EXPRESSION — du charabia que l'evaluateur comptait en
 							//    `refusees` sans dire lequel.
-							const bool deux =
+							const bool two =
 								(i + 1 < n)
 								&& ((c == '>' && p[i + 1] == '=') || (c == '<' && p[i + 1] == '=')
 									|| (c == '=' && p[i + 1] == '=') || (c == '!' && p[i + 1] == '=')
 									|| (c == '&' && p[i + 1] == '&')
 									|| (c == '|' && p[i + 1] == '|'));
 							j.k = Tk::Sym;
-							j.t = NkString(p + i, (NkString::SizeType)(deux ? 2u : 1u));
-							i += deux ? 2u : 1u;
+							j.t = NkString(p + i, (NkString::SizeType)(two ? 2u : 1u));
+							i += two ? 2u : 1u;
 						}
 						mJ.PushBack(j);
 					}
-					Jeton f;
+					Token f;
 					f.k = Tk::Fin;
 					mJ.PushBack(f);
 				}
@@ -983,57 +983,57 @@ namespace nkentseu {
 				/// operateur ou une ouverture, une SOUSTRACTION sinon. Sans cette
 				/// question, `a - 1` se lisait `a` puis `-1` -- deux valeurs de suite,
 				/// et l'expression s'arretait la sans rien dire.
-				bool PrecedentEstOperateur() const noexcept {
+				bool PreviousIsOperator() const noexcept {
 					if (mJ.Empty())
 						return true;
-					const Jeton &d = mJ[(uint32)mJ.Size() - 1u];
+					const Token &d = mJ[(uint32)mJ.Size() - 1u];
 					if (d.k == Tk::Sym)
 						return !Sym(d, ")");
 					return false;
 				}
 
-				static float32 EnFlottant(const NkString &s) noexcept {
+				static float32 AsFloat(const NkString &s) noexcept {
 					const char *p = s.Data();
 					const uint32 n = (uint32)s.Size();
 					uint32 i = 0;
-					float32 signe = 1.f;
+					float32 sign = 1.f;
 					if (i < n && p[i] == '-') {
-						signe = -1.f;
+						sign = -1.f;
 						++i;
 					}
 					float32 v = 0.f;
-					while (i < n && EstChiffre(p[i]))
+					while (i < n && IsDigit(p[i]))
 						v = v * 10.f + (float32)(p[i++] - '0');
 					if (i < n && p[i] == '.') {
 						++i;
 						float32 d = 0.1f;
-						while (i < n && EstChiffre(p[i])) {
+						while (i < n && IsDigit(p[i])) {
 							v += (float32)(p[i++] - '0') * d;
 							d *= 0.1f;
 						}
 					}
-					return signe * v;
+					return sign * v;
 				}
 
-				static bool Sym(const Jeton &j, const char *s) noexcept {
-					return j.k == Tk::Sym && NkGMotEgal(NkStringView(j.t.Data(), (usize)j.t.Size()), s);
+				static bool Sym(const Token &j, const char *s) noexcept {
+					return j.k == Tk::Sym && NkGWordEqual(NkStringView(j.t.Data(), (usize)j.t.Size()), s);
 				}
-				static bool Mot(const Jeton &j, const char *s) noexcept {
-					return j.k == Tk::Ident && NkGMotEgal(NkStringView(j.t.Data(), (usize)j.t.Size()), s);
+				static bool Word(const Token &j, const char *s) noexcept {
+					return j.k == Tk::Ident && NkGWordEqual(NkStringView(j.t.Data(), (usize)j.t.Size()), s);
 				}
-				const Jeton &J() const noexcept {
+				const Token &J() const noexcept {
 					return mJ[mT];
 				}
-				const Jeton &J(uint32 d) const noexcept {
+				const Token &J(uint32 d) const noexcept {
 					const uint32 i = mT + d;
 					return mJ[i < (uint32)mJ.Size() ? i : (uint32)mJ.Size() - 1u];
 				}
 
 				// ── instructions ─────────────────────────────────────────────
 				/// `racine` : la tranche entiere (pas de `}` fermante a consommer).
-				void ExecuterBloc(bool racine) noexcept {
+				void RunBlock(bool root) noexcept {
 					while (J().k != Tk::Fin) {
-						if (!racine && Sym(J(), "}")) {
+						if (!root && Sym(J(), "}")) {
 							++mT;
 							return;
 						}
@@ -1045,27 +1045,27 @@ namespace nkentseu {
 				/// Avance jusqu'apres le bloc `{ ... }` courant SANS rien executer --
 				/// c'est la branche non prise d'un `if`. Un saut naif sur la premiere
 				/// `}` sauterait le mauvais bloc des qu'un `if` en imbrique un autre.
-				void SauterBloc() noexcept {
+				void SkipBlock() noexcept {
 					if (!Sym(J(), "{"))
 						return;
 					++mT;
-					uint32 prof = 1;
-					while (J().k != Tk::Fin && prof > 0) {
+					uint32 depth = 1;
+					while (J().k != Tk::Fin && depth > 0) {
 						if (Sym(J(), "{"))
-							++prof;
+							++depth;
 						else if (Sym(J(), "}"))
-							--prof;
+							--depth;
 						++mT;
 					}
 				}
 
 				bool Instruction() noexcept {
-					if (Mot(J(), "set"))
-						return Affectation();
-					if (Mot(J(), "if"))
+					if (Word(J(), "set"))
+						return Assignment();
+					if (Word(J(), "if"))
 						return Condition();
-					if (Mot(J(), "Callback"))
-						return Appel();
+					if (Word(J(), "Callback"))
+						return Call();
 					// ── P25 : LES INSTRUCTIONS D'INTERFACE ───────────────────
 					//  ⚠️ ELLES SONT ESSAYEES APRES LES TROIS ANCIENNES, et l'ordre
 					//     n'est pas indifferent : `set` a deux formes désormais
@@ -1075,7 +1075,7 @@ namespace nkentseu {
 					if (InstructionInterface())
 						return true;
 					// Rien de connu : on COMPTE et on s'arrete, on ne devine pas.
-					++rapport.refusees;
+					++report.rejected;
 					return false;
 				}
 
@@ -1084,34 +1084,34 @@ namespace nkentseu {
 				bool InstructionInterface() noexcept {
 					if (J().k != Tk::Ident)
 						return false;
-					const NkStringView mot(J().t.Data(), (usize)J().t.Size());
+					const NkStringView word(J().t.Data(), (usize)J().t.Size());
 
 					// ── Celles qui prennent UN widget ────────────────────────
 					NkGuiInstruction q = NkGuiInstruction::Montrer;
-					bool surWidget = false;
-					if (NkGMotEgal(mot, "show")) {
+					bool onWidget = false;
+					if (NkGWordEqual(word, "show")) {
 						q = NkGuiInstruction::Montrer;
-						surWidget = true;
-					} else if (NkGMotEgal(mot, "hide")) {
+						onWidget = true;
+					} else if (NkGWordEqual(word, "hide")) {
 						q = NkGuiInstruction::Cacher;
-						surWidget = true;
-					} else if (NkGMotEgal(mot, "toggle")) {
+						onWidget = true;
+					} else if (NkGWordEqual(word, "toggle")) {
 						q = NkGuiInstruction::Basculer;
-						surWidget = true;
-					} else if (NkGMotEgal(mot, "enable")) {
+						onWidget = true;
+					} else if (NkGWordEqual(word, "enable")) {
 						q = NkGuiInstruction::Activer;
-						surWidget = true;
-					} else if (NkGMotEgal(mot, "focus")) {
+						onWidget = true;
+					} else if (NkGWordEqual(word, "focus")) {
 						q = NkGuiInstruction::Focaliser;
-						surWidget = true;
+						onWidget = true;
 					}
-					if (surWidget) {
+					if (onWidget) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = q;
-						if (!LireReferenceWidget(d.cible))
-							return VraiApresRefus();
-						return Servir(d);
+						NkGuiRequest d;
+						d.what = q;
+						if (!ReadWidgetReference(d.target))
+							return TrueAfterRefusal();
+						return Serve(d);
 					}
 
 					// ── `disable x because "raison"` ─────────────────────────
@@ -1119,136 +1119,136 @@ namespace nkentseu {
 					//     FAMILLE : « un element desactive dit pourquoi » (doc 3
 					//     §14quater). La grammaire la rend optionnelle ; l'absence
 					//     se COMPTE donc, au lieu de passer inapercue.
-					if (NkGMotEgal(mot, "disable")) {
+					if (NkGWordEqual(word, "disable")) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::Desactiver;
-						if (!LireReferenceWidget(d.cible))
-							return VraiApresRefus();
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::Desactiver;
+						if (!ReadWidgetReference(d.target))
+							return TrueAfterRefusal();
 						if (J().k == Tk::Ident
-							&& NkGMotEgal(NkStringView(J().t.Data(), (usize)J().t.Size()),
+							&& NkGWordEqual(NkStringView(J().t.Data(), (usize)J().t.Size()),
 										  "because")) {
 							++mT;
-							const NkGuiValeur r = Expression();
-							d.raison = NkString(TexteDe(r));
+							const NkGuiValue r = Expression();
+							d.reason = NkString(TextOf(r));
 						}
-						return Servir(d);
+						return Serve(d);
 					}
 
 					// ── `open "ecran" [as modal]` ────────────────────────────
-					if (NkGMotEgal(mot, "open")) {
+					if (NkGWordEqual(word, "open")) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::Ouvrir;
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::Ouvrir;
 						if (J().k != Tk::Chaine)
-							return VraiApresRefus();
-						d.cible = J().t;
+							return TrueAfterRefusal();
+						d.target = J().t;
 						++mT;
 						if (J().k == Tk::Ident
-							&& NkGMotEgal(NkStringView(J().t.Data(), (usize)J().t.Size()), "as")) {
+							&& NkGWordEqual(NkStringView(J().t.Data(), (usize)J().t.Size()), "as")) {
 							++mT;
 							if (J().k == Tk::Ident
-								&& NkGMotEgal(NkStringView(J().t.Data(), (usize)J().t.Size()),
+								&& NkGWordEqual(NkStringView(J().t.Data(), (usize)J().t.Size()),
 											  "modal")) {
 								d.modal = true;
 								++mT;
 							} else {
-								return VraiApresRefus();
+								return TrueAfterRefusal();
 							}
 						}
-						return Servir(d);
+						return Serve(d);
 					}
 
 					// ── `close` / `close "ecran"` / `back` ───────────────────
-					if (NkGMotEgal(mot, "close")) {
+					if (NkGWordEqual(word, "close")) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::Fermer;
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::Fermer;
 						if (J().k == Tk::Chaine) {
-							d.cible = J().t;
+							d.target = J().t;
 							++mT;
 						}
-						return Servir(d);
+						return Serve(d);
 					}
-					if (NkGMotEgal(mot, "back")) {
+					if (NkGWordEqual(word, "back")) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::Retour;
-						return Servir(d);
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::Retour;
+						return Serve(d);
 					}
 
 					// ── `toast expr` et `theme expr` ─────────────────────────
-					if (NkGMotEgal(mot, "toast") || NkGMotEgal(mot, "theme")) {
-						const bool estToast = NkGMotEgal(mot, "toast");
+					if (NkGWordEqual(word, "toast") || NkGWordEqual(word, "theme")) {
+						const bool isToast = NkGWordEqual(word, "toast");
 						++mT;
-						NkGuiDemande d;
-						d.quoi = estToast ? NkGuiInstruction::Notifier : NkGuiInstruction::Theme;
-						d.valeur = Expression();
-						d.cible = NkString(TexteDe(d.valeur));
-						return Servir(d);
+						NkGuiRequest d;
+						d.what = isToast ? NkGuiInstruction::Notifier : NkGuiInstruction::Theme;
+						d.value = Expression();
+						d.target = NkString(TextOf(d.value));
+						return Serve(d);
 					}
 
 					// ── `emit "evt"(args)` et `call "service"(args) -> r { }` ─
-					if (NkGMotEgal(mot, "emit") || NkGMotEgal(mot, "call")) {
-						const bool estEmit = NkGMotEgal(mot, "emit");
+					if (NkGWordEqual(word, "emit") || NkGWordEqual(word, "call")) {
+						const bool isEmit = NkGWordEqual(word, "emit");
 						++mT;
-						NkGuiDemande d;
-						d.quoi = estEmit ? NkGuiInstruction::Emettre : NkGuiInstruction::Service;
+						NkGuiRequest d;
+						d.what = isEmit ? NkGuiInstruction::Emettre : NkGuiInstruction::Service;
 						if (J().k != Tk::Chaine)
-							return VraiApresRefus();
-						d.cible = J().t;
+							return TrueAfterRefusal();
+						d.target = J().t;
 						++mT;
 						if (!Sym(J(), "("))
-							return VraiApresRefus();
+							return TrueAfterRefusal();
 						++mT;
 						// Les arguments sont EVALUES — leur effet de bord compte —
 						// puis le premier sert de valeur portee a l'hote.
-						bool premier = true;
+						bool first = true;
 						while (!Sym(J(), ")") && J().k != Tk::Fin) {
-							const NkGuiValeur a = Expression();
-							if (premier) {
-								d.valeur = a;
-								premier = false;
+							const NkGuiValue a = Expression();
+							if (first) {
+								d.value = a;
+								first = false;
 							}
 							if (Sym(J(), ","))
 								++mT;
 						}
 						if (Sym(J(), ")"))
 							++mT;
-						LireSuiteEtCorps(d);
-						return Servir(d);
+						ReadNextAndBody(d);
+						return Serve(d);
 					}
 
 					// ── `message titre texte buttons [...] -> r { }` ─────────
-					if (NkGMotEgal(mot, "message")) {
+					if (NkGWordEqual(word, "message")) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::Message;
-						const NkGuiValeur titre = Expression();
-						d.cible = NkString(TexteDe(titre));
-						d.valeur = Expression();
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::Message;
+						const NkGuiValue title = Expression();
+						d.target = NkString(TextOf(title));
+						d.value = Expression();
 						if (J().k == Tk::Ident
-							&& NkGMotEgal(NkStringView(J().t.Data(), (usize)J().t.Size()),
+							&& NkGWordEqual(NkStringView(J().t.Data(), (usize)J().t.Size()),
 										  "buttons")) {
 							++mT;
 							// La liste des boutons : `[ "a", "b" ]`. Elle voyage dans
 							// `raison`, faute d'un champ de liste — et c'est ecrit
 							// plutot que devine.
 							if (Sym(J(), "["))
-								d.raison = LireListeTextuelle();
+								d.reason = ReadTextList();
 						}
-						LireSuiteEtCorps(d);
-						return Servir(d);
+						ReadNextAndBody(d);
+						return Serve(d);
 					}
 
 					// ── `after ms { ... }` ───────────────────────────────────
-					if (NkGMotEgal(mot, "after")) {
+					if (NkGWordEqual(word, "after")) {
 						++mT;
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::Differer;
-						d.delai = Expression().EnNombre();
-						d.corps = LireCorpsVerbatim();
-						return Servir(d);
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::Differer;
+						d.delay = Expression().AsNumber();
+						d.body = ReadBodyVerbatim();
+						return Serve(d);
 					}
 
 					return false;
@@ -1256,7 +1256,7 @@ namespace nkentseu {
 
 				/// Un `widget_ref` : un identifiant nu, ou une chaine quand il
 				/// contient un point.
-				bool LireReferenceWidget(NkString &out) noexcept {
+				bool ReadWidgetReference(NkString &out) noexcept {
 					if (J().k == Tk::Chaine || J().k == Tk::Ident) {
 						out = J().t;
 						++mT;
@@ -1270,21 +1270,21 @@ namespace nkentseu {
 				///    fautive. Rendre faux la ferait compter une seconde fois en
 				///    `refusees` par l'appelant, et deux compteurs pour une faute
 				///    laisseraient croire a deux fautes.
-				bool VraiApresRefus() noexcept {
-					++rapport.refusees;
-					SauterJusquAuBoutDeLInstruction();
+				bool TrueAfterRefusal() noexcept {
+					++report.rejected;
+					SkipToEndOfStatement();
 					return true;
 				}
 
 				/// Jusqu'a la fin de la ligne logique : la tranche verbatim d'une
 				/// instruction ne porte qu'elle, donc la fin des jetons suffit.
-				void SauterJusquAuBoutDeLInstruction() noexcept {
+				void SkipToEndOfStatement() noexcept {
 					while (J().k != Tk::Fin)
 						++mT;
 				}
 
 				/// `[ "a", "b" ]` rendu tel quel, separe par des barres verticales.
-				NkString LireListeTextuelle() noexcept {
+				NkString ReadTextList() noexcept {
 					NkString out;
 					if (!Sym(J(), "["))
 						return out;
@@ -1310,7 +1310,7 @@ namespace nkentseu {
 				///    repondent PLUS TARD : evaluer leur corps maintenant
 				///    l'executerait avant la reponse, c'est-a-dire toujours, et dans
 				///    les deux branches a la fois.
-				void LireSuiteEtCorps(NkGuiDemande &d) noexcept {
+				void ReadNextAndBody(NkGuiRequest &d) noexcept {
 					if (Sym(J(), "-") && mT + 1u < (uint32)mJ.Size() && Sym(mJ[mT + 1u], ">"))
 						mT += 2u;
 					else if (!Sym(J(), "->"))
@@ -1321,46 +1321,46 @@ namespace nkentseu {
 						d.variable = J().t;
 						++mT;
 					}
-					d.corps = LireCorpsVerbatim();
+					d.body = ReadBodyVerbatim();
 				}
 
 				/// Le texte d'un `{ ... }`, accolades comprises, sans l'evaluer.
-				NkString LireCorpsVerbatim() noexcept {
+				NkString ReadBodyVerbatim() noexcept {
 					NkString out;
 					if (!Sym(J(), "{"))
 						return out;
-					int32 prof = 0;
+					int32 depth = 0;
 					for (;;) {
 						if (J().k == Tk::Fin)
 							break;
 						if (Sym(J(), "{"))
-							++prof;
+							++depth;
 						else if (Sym(J(), "}"))
-							--prof;
+							--depth;
 						if (out.Size() > 0u)
 							out.Append(" ");
 						out.Append(J().t.CStr());
 						++mT;
-						if (prof == 0)
+						if (depth == 0)
 							break;
 					}
 					return out;
 				}
 
 				/// Remet la demande a l'hote, et COMPTE les trois issues.
-				bool Servir(const NkGuiDemande &d) noexcept {
-					++rapport.uiReconnues;
-					++rapport.instructions;
-					if (!agir) {
-						++rapport.uiSansHote;
+				bool Serve(const NkGuiRequest &d) noexcept {
+					++report.recognizedUi;
+					++report.instructions;
+					if (!act) {
+						++report.uiWithoutHost;
 						return true;
 					}
-					if (agir(d, agirUser))
-						++rapport.uiServies;
+					if (act(d, actUser))
+						++report.servedUi;
 					return true;
 				}
 
-				bool Affectation() noexcept {
+				bool Assignment() noexcept {
 					++mT; // `set`
 					// ⚠️ `set` A DEUX FORMES, ET UNE SEULE PORTE LES DISTINGUE.
 					//    `set r = ...` pose une VARIABLE locale ; `set "titre".text
@@ -1369,101 +1369,101 @@ namespace nkentseu {
 					//    lit ICI, parce que deux portes pour un meme mot finiraient
 					//    par ne plus s'accorder sur laquelle prend la main.
 					if (J().k != Tk::Ident && J().k != Tk::Chaine) {
-						++rapport.refusees;
+						++report.rejected;
 						return false;
 					}
-					const NkString cible = J().t;
-					const bool citee = (J().k == Tk::Chaine);
+					const NkString target = J().t;
+					const bool quoted = (J().k == Tk::Chaine);
 					++mT;
 
 					if (Sym(J(), ".")) {
 						++mT;
 						if (J().k != Tk::Ident) {
-							++rapport.refusees;
+							++report.rejected;
 							return false;
 						}
-						NkGuiDemande d;
-						d.quoi = NkGuiInstruction::PoserPropriete;
-						d.cible = cible;
-						d.propriete = J().t;
+						NkGuiRequest d;
+						d.what = NkGuiInstruction::PoserPropriete;
+						d.target = target;
+						d.property = J().t;
 						++mT;
 						if (!Sym(J(), "=")) {
-							++rapport.refusees;
+							++report.rejected;
 							return false;
 						}
 						++mT;
-						d.valeur = Expression();
-						return Servir(d);
+						d.value = Expression();
+						return Serve(d);
 					}
 
 					// ⚠️ UNE CIBLE CITEE SANS POINT N'EST PAS UNE VARIABLE. Les noms
 					//    de variables sont des identifiants nus ; `set "x" = 1`
 					//    n'est ni l'une ni l'autre forme, et se compte.
-					if (citee) {
-						++rapport.refusees;
+					if (quoted) {
+						++report.rejected;
 						return false;
 					}
 					if (!Sym(J(), "=")) {
-						++rapport.refusees;
+						++report.rejected;
 						return false;
 					}
 					++mT;
-					const NkGuiValeur v = Expression();
-					PoserVar(cible, v);
-					++rapport.affectations;
-					++rapport.instructions;
+					const NkGuiValue v = Expression();
+					SetVar(target, v);
+					++report.assignments;
+					++report.instructions;
 					return true;
 				}
 
 				bool Condition() noexcept {
 					++mT; // `if`
-					const NkGuiValeur c = Expression();
-					++rapport.conditions;
-					++rapport.instructions;
+					const NkGuiValue c = Expression();
+					++report.conditions;
+					++report.instructions;
 					if (!Sym(J(), "{")) {
-						++rapport.refusees;
+						++report.rejected;
 						return false;
 					}
-					if (c.EnBooleen()) {
-						++rapport.branchesPrises;
+					if (c.AsBool()) {
+						++report.takenBranches;
 						++mT; // `{`
-						ExecuterBloc(false);
-						if (Mot(J(), "else")) {
+						RunBlock(false);
+						if (Word(J(), "else")) {
 							++mT;
-							SauterBloc();
+							SkipBlock();
 						}
 					} else {
-						SauterBloc();
-						if (Mot(J(), "else")) {
+						SkipBlock();
+						if (Word(J(), "else")) {
 							++mT;
 							if (Sym(J(), "{")) {
-								++rapport.branchesElse;
+								++report.branchesElse;
 								++mT;
-								ExecuterBloc(false);
+								RunBlock(false);
 							}
 						}
 					}
 					return true;
 				}
 
-				bool Appel() noexcept {
+				bool Call() noexcept {
 					++mT; // `Callback`
 					if (J().k != Tk::Chaine) {
-						++rapport.refusees;
+						++report.rejected;
 						return false;
 					}
-					NkGuiAppelCallback a;
-					a.nom = J().t;
-					a.comportement = mComportement;
+					NkGuiCallCallback a;
+					a.name = J().t;
+					a.behavior = mBehavior;
 					++mT;
 					if (!Sym(J(), "(")) {
-						++rapport.refusees;
+						++report.rejected;
 						return false;
 					}
 					++mT;
 					while (!Sym(J(), ")") && J().k != Tk::Fin) {
-						const NkGuiValeur v = Expression();
-						if (a.nbArgs < NkGuiAppelCallback::ArgMax)
+						const NkGuiValue v = Expression();
+						if (a.nbArgs < NkGuiCallCallback::ArgMax)
 							a.args[a.nbArgs] = v;
 						++a.nbArgs;
 						if (Sym(J(), ","))
@@ -1473,35 +1473,35 @@ namespace nkentseu {
 					}
 					if (Sym(J(), ")"))
 						++mT;
-					appels.PushBack(a);
-					++rapport.appels;
-					++rapport.instructions;
-					if (rappel)
-						rappel(a, rappelUser);
+					calls.PushBack(a);
+					++report.calls;
+					++report.instructions;
+					if (callback)
+						callback(a, callbackUser);
 					return true;
 				}
 
 				// ── expressions (precedence du document 2 §4) ────────────────
-				NkGuiValeur Expression() noexcept {
-					return OuLogique();
+				NkGuiValue Expression() noexcept {
+					return LogicalOr();
 				}
 
-				NkGuiValeur OuLogique() noexcept {
-					NkGuiValeur a = EtLogique();
+				NkGuiValue LogicalOr() noexcept {
+					NkGuiValue a = LogicalAnd();
 					while (Sym(J(), "||")) {
 						++mT;
-						const NkGuiValeur b = EtLogique();
-						a = NkGuiValeur::DeBooleen(a.EnBooleen() || b.EnBooleen());
+						const NkGuiValue b = LogicalAnd();
+						a = NkGuiValue::FromBool(a.AsBool() || b.AsBool());
 					}
 					return a;
 				}
 
-				NkGuiValeur EtLogique() noexcept {
-					NkGuiValeur a = NonLogique();
+				NkGuiValue LogicalAnd() noexcept {
+					NkGuiValue a = LogicalNot();
 					while (Sym(J(), "&&")) {
 						++mT;
-						const NkGuiValeur b = NonLogique();
-						a = NkGuiValeur::DeBooleen(a.EnBooleen() && b.EnBooleen());
+						const NkGuiValue b = LogicalNot();
+						a = NkGuiValue::FromBool(a.AsBool() && b.AsBool());
 					}
 					return a;
 				}
@@ -1513,29 +1513,29 @@ namespace nkentseu {
 				///    n'est pas un detail : `not a == b` doit nier LA COMPARAISON, pas
 				///    `a`. Le mettre dans `Primaire` aurait donne `(not a) == b`, qui
 				///    est une autre question et rend souvent l'inverse.
-				NkGuiValeur NonLogique() noexcept {
-					const bool mot = (J().k == Tk::Ident)
-									 && NkGMotEgal(NkStringView(J().t.Data(), (usize)J().t.Size()),
+				NkGuiValue LogicalNot() noexcept {
+					const bool word = (J().k == Tk::Ident)
+									 && NkGWordEqual(NkStringView(J().t.Data(), (usize)J().t.Size()),
 												   "not");
-					if (mot || Sym(J(), "!")) {
+					if (word || Sym(J(), "!")) {
 						++mT;
-						return NkGuiValeur::DeBooleen(!NonLogique().EnBooleen());
+						return NkGuiValue::FromBool(!LogicalNot().AsBool());
 					}
-					return Egalite();
+					return Equality();
 				}
 
-				NkGuiValeur Egalite() noexcept {
-					NkGuiValeur a = Comparaison();
+				NkGuiValue Equality() noexcept {
+					NkGuiValue a = Comparison();
 					for (;;) {
-						const bool egal = Sym(J(), "==");
+						const bool equal = Sym(J(), "==");
 						const bool different = Sym(J(), "!=");
-						if (!egal && !different)
+						if (!equal && !different)
 							return a;
 						++mT;
-						const NkGuiValeur b = Comparaison();
-						a = ComparerEgalite(a, b);
+						const NkGuiValue b = Comparison();
+						a = CompareEquality(a, b);
 						if (different)
-							a = NkGuiValeur::DeBooleen(!a.EnBooleen());
+							a = NkGuiValue::FromBool(!a.AsBool());
 					}
 				}
 
@@ -1543,18 +1543,18 @@ namespace nkentseu {
 				///    ecritures de la meme comparaison finiraient par ne plus etre
 				///    d'accord — et `a != b` cesserait d'etre l'exact contraire de
 				///    `a == b`, ce que personne ne penserait a verifier.
-				static NkGuiValeur ComparerEgalite(const NkGuiValeur &a,
-												   const NkGuiValeur &b) noexcept {
+				static NkGuiValue CompareEquality(const NkGuiValue &a,
+												   const NkGuiValue &b) noexcept {
 					// Deux JETONS se comparent par leur texte : `Enum.Haut == Enum.Haut`
 					// est vrai, et le reduire a un nombre l'aurait rendu vrai pour
 					// n'importe quelle paire de jetons.
-					if (a.type == NkGuiValeur::Type::Jeton && b.type == NkGuiValeur::Type::Jeton)
-						return NkGuiValeur::DeBooleen(a.jeton.Compare(b.jeton) == 0);
-					return NkGuiValeur::DeBooleen(a.EnNombre() == b.EnNombre());
+					if (a.type == NkGuiValue::Type::Jeton && b.type == NkGuiValue::Type::Jeton)
+						return NkGuiValue::FromBool(a.token.Compare(b.token) == 0);
+					return NkGuiValue::FromBool(a.AsNumber() == b.AsNumber());
 				}
 
-				NkGuiValeur Comparaison() noexcept {
-					NkGuiValeur a = Somme();
+				NkGuiValue Comparison() noexcept {
+					NkGuiValue a = Sum();
 					for (;;) {
 						const char *op = nullptr;
 						if (Sym(J(), ">="))
@@ -1568,68 +1568,68 @@ namespace nkentseu {
 						else
 							return a;
 						++mT;
-						const NkGuiValeur b = Somme();
-						const float32 x = a.EnNombre(), y = b.EnNombre();
+						const NkGuiValue b = Sum();
+						const float32 x = a.AsNumber(), y = b.AsNumber();
 						bool r = false;
 						if (op[0] == '>')
 							r = (op[1] == '=') ? (x >= y) : (x > y);
 						else
 							r = (op[1] == '=') ? (x <= y) : (x < y);
-						a = NkGuiValeur::DeBooleen(r);
+						a = NkGuiValue::FromBool(r);
 					}
 				}
 
-				NkGuiValeur Somme() noexcept {
-					NkGuiValeur a = Produit();
+				NkGuiValue Sum() noexcept {
+					NkGuiValue a = Produced();
 					for (;;) {
 						if (Sym(J(), "+")) {
 							++mT;
-							a = NkGuiValeur::DeNombre(a.EnNombre() + Produit().EnNombre());
+							a = NkGuiValue::FromNumber(a.AsNumber() + Produced().AsNumber());
 						} else if (Sym(J(), "-")) {
 							++mT;
-							a = NkGuiValeur::DeNombre(a.EnNombre() - Produit().EnNombre());
+							a = NkGuiValue::FromNumber(a.AsNumber() - Produced().AsNumber());
 						} else
 							return a;
 					}
 				}
 
-				NkGuiValeur Produit() noexcept {
-					NkGuiValeur a = Primaire();
+				NkGuiValue Produced() noexcept {
+					NkGuiValue a = Primary();
 					for (;;) {
 						if (Sym(J(), "*")) {
 							++mT;
-							a = NkGuiValeur::DeNombre(a.EnNombre() * Primaire().EnNombre());
+							a = NkGuiValue::FromNumber(a.AsNumber() * Primary().AsNumber());
 						} else if (Sym(J(), "/")) {
 							++mT;
-							const float32 d = Primaire().EnNombre();
+							const float32 d = Primary().AsNumber();
 							// Une division par zero rend zero ET se compte : la taire
 							// donnerait un infini qui se propage sans laisser de trace.
 							if (d == 0.f) {
-								++rapport.refusees;
-								a = NkGuiValeur::DeNombre(0.f);
+								++report.rejected;
+								a = NkGuiValue::FromNumber(0.f);
 							} else
-								a = NkGuiValeur::DeNombre(a.EnNombre() / d);
+								a = NkGuiValue::FromNumber(a.AsNumber() / d);
 						} else
 							return a;
 					}
 				}
 
-				NkGuiValeur Primaire() noexcept {
+				NkGuiValue Primary() noexcept {
 					if (Sym(J(), "(")) {
 						++mT;
-						const NkGuiValeur v = Expression();
+						const NkGuiValue v = Expression();
 						if (Sym(J(), ")"))
 							++mT;
 						return v;
 					}
 					if (Sym(J(), "-")) {
 						++mT;
-						return NkGuiValeur::DeNombre(-Primaire().EnNombre());
+						return NkGuiValue::FromNumber(-Primary().AsNumber());
 					}
 					if (J().k == Tk::Nombre) {
 						const float32 v = J().n;
 						++mT;
-						return NkGuiValeur::DeNombre(v);
+						return NkGuiValue::FromNumber(v);
 					}
 					if (J().k == Tk::Chaine) {
 						const NkString s = J().t;
@@ -1642,23 +1642,23 @@ namespace nkentseu {
 						//    widget nomme `"transport`.
 						if (Sym(J(), ".") && mT + 1u < (uint32)mJ.Size()
 							&& mJ[mT + 1u].k == Tk::Ident) {
-							const NkString champ = mJ[mT + 1u].t;
+							const NkString field = mJ[mT + 1u].t;
 							mT += 2u;
-							NkString chemin = s;
-							chemin.Append(".");
-							chemin.Append(champ.CStr());
-							NkGuiValeur v;
-							if (resolveur
-								&& resolveur(NkStringView(chemin.Data(), (usize)chemin.Size()), v,
-											 resolveurUser))
+							NkString path = s;
+							path.Append(".");
+							path.Append(field.CStr());
+							NkGuiValue v;
+							if (resolver
+								&& resolver(NkStringView(path.Data(), (usize)path.Size()), v,
+											 resolverUser))
 								return v;
-							++rapport.refusees;
-							return NkGuiValeur::DeNombre(0.f);
+							++report.rejected;
+							return NkGuiValue::FromNumber(0.f);
 						}
-						return NkGuiValeur::DeJeton(NkStringView(s.Data(), (usize)s.Size()));
+						return NkGuiValue::FromToken(NkStringView(s.Data(), (usize)s.Size()));
 					}
 					if (J().k == Tk::Ident) {
-						const NkString nom = J().t;
+						const NkString name = J().t;
 						++mT;
 						// ── LES QUATRE FONCTIONS DE LA GRAMMAIRE ─────────────
 						//  `empty` `length` `matches` `contains` — §3.4.
@@ -1668,10 +1668,10 @@ namespace nkentseu {
 						//     rendent une valeur. Les confier a l'application
 						//     donnerait autant de definitions de « vide » que
 						//     d'applications.
-						if (Sym(J(), "(") && EstFonction(NkStringView(nom.Data(),
-																	  (usize)nom.Size()))) {
+						if (Sym(J(), "(") && IsFunction(NkStringView(name.Data(),
+																	  (usize)name.Size()))) {
 							++mT;
-							NkVector<NkGuiValeur> args;
+							NkVector<NkGuiValue> args;
 							while (!Sym(J(), ")") && J().k != Tk::Fin) {
 								args.PushBack(Expression());
 								if (Sym(J(), ","))
@@ -1679,32 +1679,32 @@ namespace nkentseu {
 							}
 							if (Sym(J(), ")"))
 								++mT;
-							return AppelerFonction(NkStringView(nom.Data(), (usize)nom.Size()),
+							return CallFunction(NkStringView(name.Data(), (usize)name.Size()),
 												   args);
 						}
-						if (NkGMotEgal(NkStringView(nom.Data(), (usize)nom.Size()), "true"))
-							return NkGuiValeur::DeBooleen(true);
-						if (NkGMotEgal(NkStringView(nom.Data(), (usize)nom.Size()), "false"))
-							return NkGuiValeur::DeBooleen(false);
-						NkGuiValeur v;
-						if (Variable(NkStringView(nom.Data(), (usize)nom.Size()), v))
+						if (NkGWordEqual(NkStringView(name.Data(), (usize)name.Size()), "true"))
+							return NkGuiValue::FromBool(true);
+						if (NkGWordEqual(NkStringView(name.Data(), (usize)name.Size()), "false"))
+							return NkGuiValue::FromBool(false);
+						NkGuiValue v;
+						if (Variable(NkStringView(name.Data(), (usize)name.Size()), v))
 							return v;
-						if (resolveur
-							&& resolveur(NkStringView(nom.Data(), (usize)nom.Size()), v,
-										 resolveurUser))
+						if (resolver
+							&& resolver(NkStringView(name.Data(), (usize)name.Size()), v,
+										 resolverUser))
 							return v;
 						// Non resolu : un JETON de son propre nom. Voir la limite (4)
 						// de l'en-tete -- faux comme nombre, mais VISIBLE.
-						return NkGuiValeur::DeJeton(NkStringView(nom.Data(), (usize)nom.Size()));
+						return NkGuiValue::FromToken(NkStringView(name.Data(), (usize)name.Size()));
 					}
-					++rapport.refusees;
-					return NkGuiValeur::DeNombre(0.f);
+					++report.rejected;
+					return NkGuiValue::FromNumber(0.f);
 				}
 
 				/// Les quatre noms que la grammaire réserve (§3.4 `func_call`).
-				static bool EstFonction(NkStringView n) noexcept {
-					return NkGMotEgal(n, "empty") || NkGMotEgal(n, "length")
-						   || NkGMotEgal(n, "matches") || NkGMotEgal(n, "contains");
+				static bool IsFunction(NkStringView n) noexcept {
+					return NkGWordEqual(n, "empty") || NkGWordEqual(n, "length")
+						   || NkGWordEqual(n, "matches") || NkGWordEqual(n, "contains");
 				}
 
 				/// ⚠️ LE TEXTE D'UNE VALEUR, ET IL N'Y EN A QU'UN. Un jeton porte son
@@ -1712,9 +1712,9 @@ namespace nkentseu {
 				///    graphie (« 1 » ou « 1.000000 » ?) que personne n'a choisie, et
 				///    `empty(x)` répondrait sur cette graphie plutôt que sur la valeur.
 				///    Un nombre n'est donc jamais « vide », et sa longueur est 0.
-				static NkStringView TexteDe(const NkGuiValeur &v) noexcept {
-					if (v.type == NkGuiValeur::Type::Jeton)
-						return NkStringView(v.jeton.Data(), (usize)v.jeton.Size());
+				static NkStringView TextOf(const NkGuiValue &v) noexcept {
+					if (v.type == NkGuiValue::Type::Jeton)
+						return NkStringView(v.token.Data(), (usize)v.token.Size());
 					return NkStringView("", 0u);
 				}
 
@@ -1727,7 +1727,7 @@ namespace nkentseu {
 				///    document écrit pour l'égalité se mettrait à correspondre à
 				///    autre chose le jour où on l'ajouterait. *Le plus petit sens
 				///    défendable, écrit.*
-				static bool Contient(NkStringView a, NkStringView b) noexcept {
+				static bool Contains(NkStringView a, NkStringView b) noexcept {
 					if (b.Size() == 0u)
 						return true;
 					if (b.Size() > a.Size())
@@ -1742,49 +1742,49 @@ namespace nkentseu {
 					return false;
 				}
 
-				NkGuiValeur AppelerFonction(NkStringView nom,
-											const NkVector<NkGuiValeur> &args) noexcept {
+				NkGuiValue CallFunction(NkStringView name,
+											const NkVector<NkGuiValue> &args) noexcept {
 					const uint32 n = (uint32)args.Size();
-					if (NkGMotEgal(nom, "empty")) {
+					if (NkGWordEqual(name, "empty")) {
 						if (n != 1u) {
-							++rapport.refusees;
-							return NkGuiValeur::DeBooleen(true);
+							++report.rejected;
+							return NkGuiValue::FromBool(true);
 						}
-						return NkGuiValeur::DeBooleen(TexteDe(args[0]).Size() == 0u);
+						return NkGuiValue::FromBool(TextOf(args[0]).Size() == 0u);
 					}
-					if (NkGMotEgal(nom, "length")) {
+					if (NkGWordEqual(name, "length")) {
 						if (n != 1u) {
-							++rapport.refusees;
-							return NkGuiValeur::DeNombre(0.f);
+							++report.rejected;
+							return NkGuiValue::FromNumber(0.f);
 						}
-						return NkGuiValeur::DeNombre((float32)TexteDe(args[0]).Size());
+						return NkGuiValue::FromNumber((float32)TextOf(args[0]).Size());
 					}
 					// `matches` et `contains` prennent DEUX arguments : en donner un
 					// autre nombre est une faute d'écriture, et elle se compte.
 					if (n != 2u) {
-						++rapport.refusees;
-						return NkGuiValeur::DeBooleen(false);
+						++report.rejected;
+						return NkGuiValue::FromBool(false);
 					}
-					const NkStringView a = TexteDe(args[0]), b = TexteDe(args[1]);
-					if (NkGMotEgal(nom, "contains"))
-						return NkGuiValeur::DeBooleen(Contient(a, b));
+					const NkStringView a = TextOf(args[0]), b = TextOf(args[1]);
+					if (NkGWordEqual(name, "contains"))
+						return NkGuiValue::FromBool(Contains(a, b));
 					// `matches` : égalité exacte.
 					if (a.Size() != b.Size())
-						return NkGuiValeur::DeBooleen(false);
+						return NkGuiValue::FromBool(false);
 					for (usize i = 0; i < a.Size(); ++i)
 						if (a.Data()[i] != b.Data()[i])
-							return NkGuiValeur::DeBooleen(false);
-					return NkGuiValeur::DeBooleen(true);
+							return NkGuiValue::FromBool(false);
+					return NkGuiValue::FromBool(true);
 				}
 
-				void PoserVar(const NkString &nom, const NkGuiValeur &v) noexcept {
+				void SetVar(const NkString &name, const NkGuiValue &v) noexcept {
 					for (uint32 i = 0; i < (uint32)mVars.Size(); ++i)
-						if (mVars[i].nom.Compare(nom) == 0) {
+						if (mVars[i].name.Compare(name) == 0) {
 							mVars[i].v = v;
 							return;
 						}
 					Var nv;
-					nv.nom = nom;
+					nv.name = name;
 					nv.v = v;
 					mVars.PushBack(nv);
 				}
@@ -1797,29 +1797,29 @@ namespace nkentseu {
 		 * @brief Le document monte, PUIS execute : etats peints, comportement
 		 *        evalue, callbacks appeles, liaisons vivantes.
 		 *
-		 * ⚠️ RIEN ICI N'INJECTE D'ENTREE. `PoserPointeur` et `PoserBouton` ecrivent
+		 * ⚠️ RIEN ICI N'INJECTE D'ENTREE. `SetPointer` et `SetButton` ecrivent
 		 *    dans `ctx.input.mousePos` / `ctx.input.mouseDown[]`, c'est-a-dire
 		 *    exactement les champs que `NkGuiInput.h` declare « brut, pose par
 		 *    l'app ». Ce sont les fonctions que la boucle d'evenements appelle ;
 		 *    aucune API systeme n'est touchee, aucun clic n'est simule au niveau
 		 *    de l'OS.
 		 */
-		class NkGuiExecution : public NkGuiMonteHooks {
+		class NkGuiExecution : public NkGuiMountHooks {
 			public:
 				NkGuiInfosDoc infos;
-				NkGuiModele modele;
-				NkGuiEvaluateur eval;
-				NkGuiMonteEtat *etat = nullptr; ///< pose par l'hote (le magasin du monteur)
+				NkGuiTemplate templateDoc;
+				NkGuiEvaluator eval;
+				NkGuiMountState *state = nullptr; ///< pose par l'hote (le magasin du monteur)
 
 				/// Combien de widgets ont ete peints avec l'apparence du DOCUMENT, et
 				/// dans quel etat. Le compteur du critere (b1) : il commence a zero et
 				/// ce zero se prouve (aucun widget peint tant qu'on n'a pas monte).
-				uint32 peintsParEtat[kNkGuiEtatCompte] = {};
-				uint32 peints = 0;
+				uint32 paintedByState[kNkGuiStateCount] = {};
+				uint32 painted = 0;
 				/// Widgets pour lesquels le crochet a ete appele mais dont le document
 				/// ne declare AUCUNE apparence : NKGui garde son defaut, et ca se
 				/// compte au lieu de se deviner.
-				uint32 laissesAuTheme = 0;
+				uint32 leftToTheme = 0;
 
 				// ── ce que l'evenement appelle, et rien d'autre ──────────────
 				/**
@@ -1828,19 +1828,19 @@ namespace nkentseu {
 				 * @param x Abscisse, en pixels.
 				 * @param y Ordonnée, en pixels.
 				 */
-				void PoserPointeur(NkGuiContext &ctx, float32 x, float32 y) noexcept {
+				void SetPointer(NkGuiContext &ctx, float32 x, float32 y) noexcept {
 					ctx.input.mousePos.x = x;
 					ctx.input.mousePos.y = y;
 				}
 				/**
 				 * @brief Pose l'état d'un bouton de souris dans l'entrée du contexte.
 				 * @param ctx Le contexte NKGui.
-				 * @param bouton Le bouton : 0 gauche, 1 droit, 2 milieu ; autre : ignoré.
-				 * @param enfonce Vrai s'il est enfoncé.
+				 * @param button Le bouton : 0 gauche, 1 droit, 2 milieu ; autre : ignoré.
+				 * @param pressed Vrai s'il est enfoncé.
 				 */
-				void PoserBouton(NkGuiContext &ctx, int32 bouton, bool enfonce) noexcept {
-					if (bouton >= 0 && bouton < 3)
-						ctx.input.mouseDown[bouton] = enfonce;
+				void SetButton(NkGuiContext &ctx, int32 button, bool pressed) noexcept {
+					if (button >= 0 && button < 3)
+						ctx.input.mouseDown[button] = pressed;
 				}
 
 				/**
@@ -1851,18 +1851,18 @@ namespace nkentseu {
 				 *    ce que `:focus-visible` a ete invente pour eviter ». Un focus
 				 *    pris a la souris ne doit donc PAS peindre `FocusVisible`.
 				 * @param id L'identifiant du widget.
-				 * @param parClavier Vrai si le focus vient du clavier (il peint alors FocusVisible).
+				 * @param parKeyboard Vrai si le focus vient du clavier (il peint alors FocusVisible).
 				 */
-				void DonnerFocus(NkStringView id, bool parClavier) noexcept {
+				void DonnerFocus(NkStringView id, bool parKeyboard) noexcept {
 					mFocus = NkString(id);
-					mFocusClavier = parClavier;
+					mKeyboardFocus = parKeyboard;
 				}
 				/**
 				 * @brief Retire le focus.
 				 */
-				void RetirerFocus() noexcept {
+				void RemoveFocus() noexcept {
 					mFocus.Clear();
-					mFocusClavier = false;
+					mKeyboardFocus = false;
 				}
 				/**
 				 * @brief Le widget qui a le focus.
@@ -1877,13 +1877,13 @@ namespace nkentseu {
 				 * style et les resolveurs de l'evaluateur.
 				 * @param ctx Le contexte NKGui, dont `styleFn` et `styleUser` sont posés.
 				 */
-				void Brancher(NkGuiContext &ctx) noexcept {
+				void Connect(NkGuiContext &ctx) noexcept {
 					ctx.styleFn = &NkGuiExecution::Style;
 					ctx.styleUser = this;
-					eval.resolveur = &NkGuiExecution::Resoudre;
-					eval.resolveurUser = this;
-					eval.agir = &NkGuiExecution::Agir;
-					eval.agirUser = this;
+					eval.resolver = &NkGuiExecution::Resolve;
+					eval.resolverUser = this;
+					eval.act = &NkGuiExecution::Act;
+					eval.actUser = this;
 				}
 
 				/**
@@ -1894,12 +1894,12 @@ namespace nkentseu {
 				 *    `toast`, `emit`, `after`, `call` et `theme` parlent de
 				 *    NAVIGATION, de DIALOGUES et de SERVICES — des choses que cette
 				 *    couche ne possède pas. Elles sont reconnues, comptées
-				 *    (`uiReconnues` sans `uiServies`), et **la différence entre les
+				 *    (`recognizedUi` sans `servedUi`), et **la différence entre les
 				 *    deux chiffres est exactement ce que l'application ne sait pas
 				 *    encore faire**. C'est visible sans lancer l'application.
 				 */
-				struct ServicesHote {
-						virtual ~ServicesHote() = default;
+				struct HostServices {
+						virtual ~HostServices() = default;
 						/**
 						 * @brief Sert une instruction d'interface que l'exécution ne traite pas elle-même ; à
 						 * redéfinir par l'hôte.
@@ -1908,11 +1908,11 @@ namespace nkentseu {
 						 * le compte ; il ne le devine pas.
 						 * @return Faux par défaut : « je ne sais pas faire ceci ».
 						 */
-						virtual bool Servir(const NkGuiDemande &) noexcept {
+						virtual bool Serve(const NkGuiRequest &) noexcept {
 							return false;
 						}
 				};
-				ServicesHote *services = nullptr;
+				HostServices *services = nullptr;
 
 				/**
 				 * @brief Pont de l'évaluateur vers l'exécution : traite `set` sur un widget, sinon passe la demande
@@ -1921,13 +1921,13 @@ namespace nkentseu {
 				 * @param user L'exécution (NkGuiExecution) ; nulle : faux.
 				 * @return Vrai si la demande a été servie.
 				 */
-				static bool Agir(const NkGuiDemande &d, void *user) noexcept {
+				static bool Act(const NkGuiRequest &d, void *user) noexcept {
 					NkGuiExecution *self = (NkGuiExecution *)user;
-					if (!self || !self->etat)
+					if (!self || !self->state)
 						return false;
 
 					// ── CE QUI TOUCHE UN WIDGET ─────────────────────────────
-					switch (d.quoi) {
+					switch (d.what) {
 						case NkGuiInstruction::Montrer:
 						case NkGuiInstruction::Cacher:
 						case NkGuiInstruction::Basculer:
@@ -1938,7 +1938,7 @@ namespace nkentseu {
 							break;
 						default:
 							// Navigation, dialogue, service : à l'hôte, s'il y en a un.
-							return self->services ? self->services->Servir(d) : false;
+							return self->services ? self->services->Serve(d) : false;
 					}
 
 					// ⚠️ LE WIDGET SE TROUVE PAR SON IDENTIFIANT, ET SON ÉTAT PAR SA
@@ -1947,43 +1947,43 @@ namespace nkentseu {
 					//    celle du `bind`, et l'instruction n'aurait aucun effet
 					//    VISIBLE tout en paraissant réussir.
 					const NkGuiInfoWidget *info =
-						self->infos.Trouver(NkStringView(d.cible.Data(), (usize)d.cible.Size()));
+						self->infos.Find(NkStringView(d.target.Data(), (usize)d.target.Size()));
 					if (!info)
 						return false; // widget inconnu : compté par l'évaluateur
-					NkGuiMonteEtat::Entree *e = self->etat->Get(
-						NkStringView(info->cle.Data(), (usize)info->cle.Size()));
+					NkGuiMountState::Input *e = self->state->Get(
+						NkStringView(info->key.Data(), (usize)info->key.Size()));
 					if (!e)
 						return false;
 
-					switch (d.quoi) {
+					switch (d.what) {
 						case NkGuiInstruction::Montrer:
 							e->visible = true;
-							e->visibiliteDite = true;
+							e->namedVisibility = true;
 							return true;
 						case NkGuiInstruction::Cacher:
 							e->visible = false;
-							e->visibiliteDite = true;
+							e->namedVisibility = true;
 							return true;
 						case NkGuiInstruction::Basculer:
 							e->visible = !e->visible;
-							e->visibiliteDite = true;
+							e->namedVisibility = true;
 							return true;
 						case NkGuiInstruction::Activer:
-							e->actif = true;
-							e->activiteDite = true;
-							e->raison[0] = '\0';
+							e->active = true;
+							e->namedActivity = true;
+							e->reason[0] = '\0';
 							return true;
 						case NkGuiInstruction::Desactiver: {
-							e->actif = false;
-							e->activiteDite = true;
+							e->active = false;
+							e->namedActivity = true;
 							// La raison VOYAGE jusqu'à l'infobulle. Sans elle, un
 							// élément grisé ne dit pas pourquoi — ce que la famille
 							// interdit.
-							const char *r = d.raison.CStr();
+							const char *r = d.reason.CStr();
 							uint32 k = 0;
-							for (; r && r[k] && k + 1u < sizeof(e->raison); ++k)
-								e->raison[k] = r[k];
-							e->raison[k] = '\0';
+							for (; r && r[k] && k + 1u < sizeof(e->reason); ++k)
+								e->reason[k] = r[k];
+							e->reason[k] = '\0';
 							return true;
 						}
 						case NkGuiInstruction::Focaliser:
@@ -1992,10 +1992,10 @@ namespace nkentseu {
 							//    `FocusVisible` ne doit s'allumer qu'au clavier ;
 							//    `focus x` vient d'un comportement, donc il pose le
 							//    focus sans prétendre à l'anneau.
-							self->mFocusClavier = false;
+							self->mKeyboardFocus = false;
 							return true;
 						case NkGuiInstruction::PoserPropriete:
-							return PoserProprieteWidget(*e, d);
+							return SetWidgetProperty(*e, d);
 						default:
 							return false;
 					}
@@ -2014,10 +2014,10 @@ namespace nkentseu {
 				 * @param dst Le tampon de destination.
 				 * @param cap Sa capacité, en octets.
 				 */
-				static void CopierTexte(const NkGuiDemande &d, char *dst, usize cap) noexcept {
-					const NkStringView t = (d.valeur.type == NkGuiValeur::Type::Jeton)
-											   ? NkStringView(d.valeur.jeton.Data(),
-															  (usize)d.valeur.jeton.Size())
+				static void CopyText(const NkGuiRequest &d, char *dst, usize cap) noexcept {
+					const NkStringView t = (d.value.type == NkGuiValue::Type::Jeton)
+											   ? NkStringView(d.value.token.Data(),
+															  (usize)d.value.token.Size())
 											   : NkStringView("", 0u);
 					usize k = 0;
 					for (; k < (usize)t.Size() && k + 1u < cap; ++k)
@@ -2031,50 +2031,50 @@ namespace nkentseu {
 				 * @param d La demande `set`.
 				 * @return Faux si la propriété n'est pas connue.
 				 */
-				static bool PoserProprieteWidget(NkGuiMonteEtat::Entree &e,
-												 const NkGuiDemande &d) noexcept {
-					const NkStringView p(d.propriete.Data(), (usize)d.propriete.Size());
-					if (NkGMotEgal(p, "text")) {
-						CopierTexte(d, e.texte, sizeof(e.texte));
-						e.initialise = true;
+				static bool SetWidgetProperty(NkGuiMountState::Input &e,
+												 const NkGuiRequest &d) noexcept {
+					const NkStringView p(d.property.Data(), (usize)d.property.Size());
+					if (NkGWordEqual(p, "text")) {
+						CopyText(d, e.text, sizeof(e.text));
+						e.initialized = true;
 						return true;
 					}
-					if (NkGMotEgal(p, "value")) {
-						e.f = d.valeur.EnNombre();
-						e.initialise = true;
+					if (NkGWordEqual(p, "value")) {
+						e.f = d.value.AsNumber();
+						e.initialized = true;
 						return true;
 					}
-					if (NkGMotEgal(p, "checked")) {
-						e.b = d.valeur.EnBooleen();
-						e.initialise = true;
+					if (NkGWordEqual(p, "checked")) {
+						e.b = d.value.AsBool();
+						e.initialized = true;
 						return true;
 					}
-					if (NkGMotEgal(p, "visible")) {
-						e.visible = d.valeur.EnBooleen();
-						e.visibiliteDite = true;
+					if (NkGWordEqual(p, "visible")) {
+						e.visible = d.value.AsBool();
+						e.namedVisibility = true;
 						return true;
 					}
-					if (NkGMotEgal(p, "enabled")) {
-						e.actif = d.valeur.EnBooleen();
-						e.activiteDite = true;
+					if (NkGWordEqual(p, "enabled")) {
+						e.active = d.value.AsBool();
+						e.namedActivity = true;
 						return true;
 					}
 					// ── `icon` ET `image` (Rodolf, 27/09) ────────────────────
 					// Un chevron d'accordeon qui passe de `>` a `v` est une ICONE :
 					// sans ces deux-la, le document devait ecrire deux widgets et
-					// les `show`/`hide`. Voir `NkGuiMonteEtat::Entree::icone`.
+					// les `show`/`hide`. Voir `NkGuiMountState::Entree::icone`.
 					//
 					// ⚠️ LA CHAINE VIDE EST UNE VALEUR, PAS UNE ABSENCE. `set
 					//    x.icon = ""` veut dire « retire l'icone », et le drapeau
-					//    `iconeDite` est ce qui permet de le dire.
-					if (NkGMotEgal(p, "icon")) {
-						CopierTexte(d, e.icone, sizeof(e.icone));
-						e.iconeDite = true;
+					//    `namedIcon` est ce qui permet de le dire.
+					if (NkGWordEqual(p, "icon")) {
+						CopyText(d, e.icon, sizeof(e.icon));
+						e.namedIcon = true;
 						return true;
 					}
-					if (NkGMotEgal(p, "image")) {
-						CopierTexte(d, e.image, sizeof(e.image));
-						e.imageDite = true;
+					if (NkGWordEqual(p, "image")) {
+						CopyText(d, e.image, sizeof(e.image));
+						e.namedImage = true;
 						return true;
 					}
 					// ⚠️ UNE PROPRIÉTÉ QU'ON NE SAIT PAS POSER N'EST PAS POSÉE. La
@@ -2087,7 +2087,7 @@ namespace nkentseu {
 				 * @brief Retire le crochet de style du contexte, s'il est encore le sien.
 				 * @param ctx Le contexte NKGui.
 				 */
-				void Debrancher(NkGuiContext &ctx) noexcept {
+				void Disconnect(NkGuiContext &ctx) noexcept {
 					if (ctx.styleUser == this) {
 						ctx.styleFn = nullptr;
 						ctx.styleUser = nullptr;
@@ -2097,95 +2097,95 @@ namespace nkentseu {
 				/**
 				 * @brief Remet à zéro les compteurs de peinture (peints, laissés au thème, par état).
 				 */
-				void ReinitialiserCompteurs() noexcept {
-					peints = 0;
-					laissesAuTheme = 0;
-					for (uint32 i = 0; i < kNkGuiEtatCompte; ++i)
-						peintsParEtat[i] = 0;
+				void ResetCounters() noexcept {
+					painted = 0;
+					leftToTheme = 0;
+					for (uint32 i = 0; i < kNkGuiStateCount; ++i)
+						paintedByState[i] = 0;
 				}
 
 				/**
 				 * @brief Les comportements, APRES le montage -- voir la limite (5).
 				 * @param doc Le document .nkgui lu.
 				 */
-				void ExecuterComportements(const NkArchive &doc) noexcept {
-					eval.Reinitialiser();
-					eval.ExecuterDocument(doc);
+				void RunBehaviors(const NkArchive &doc) noexcept {
+					eval.Reset();
+					eval.RunDocument(doc);
 				}
 
 				// ── crochet du monteur ───────────────────────────────────────
-				void Avant(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-						   NkGuiMonteEtat::Entree *e) noexcept override {
+				void Before(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
+						   NkGuiMountState::Input *e) noexcept override {
 					(void)role;
-					mCourant = infos.TrouverMod(NkGuiArchive::IdOf(w));
-					mDesactivePousse = false;
+					mCurrent = infos.FindMod(NkGuiArchive::IdOf(w));
+					mDisabledPushed = false;
 					// ⚠️ DEUX SOURCES, ET L'ORDRE COMPTE : le DOCUMENT pose l'etat de
 					//    depart (`enabled = false`), un COMPORTEMENT le change ensuite
 					//    (`enable` / `disable ... because`). Le second l'emporte, sinon
 					//    l'instruction n'aurait aucun effet visible — et c'est la seule
 					//    lecture, il n'y en a pas une seconde ailleurs.
-					const bool actifCourant =
-						(e && e->activiteDite) ? e->actif : (mCourant ? mCourant->actif : true);
-					if (!actifCourant) {
+					const bool activeCurrent =
+						(e && e->namedActivity) ? e->active : (mCurrent ? mCurrent->active : true);
+					if (!activeCurrent) {
 						ctx.BeginDisabled(true);
-						mDesactivePousse = true;
+						mDisabledPushed = true;
 					}
 					// La donnee vivante entre dans la valeur editee AVANT le widget.
-					if (e && mCourant) {
+					if (e && mCurrent) {
 						float32 v = 0.f;
-						if (modele.Lire(NkStringView(mCourant->cle.Data(),
-													 (usize)mCourant->cle.Size()),
+						if (templateDoc.Read(NkStringView(mCurrent->key.Data(),
+													 (usize)mCurrent->key.Size()),
 										v)) {
 							e->f = v;
-							e->initialise = true; // le modele fait foi, pas le fichier
+							e->initialized = true; // le modele fait foi, pas le fichier
 						}
 					}
 				}
 
-				void Apres(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-						   NkGuiMonteEtat::Entree *e) noexcept override {
+				void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
+						   NkGuiMountState::Input *e) noexcept override {
 					// L'anneau de focus d'un champ de saisie : `InputText` n'a AUCUN
 					// appel a `StyleDraw` (mesure : 4 sites, aucun n'est le sien).
 					// Il se peint donc ici, par-dessus, et seulement s'il est focalise.
-					if (mCourant && NkGMotEgal(role, "TextField"))
-						PeindreContourChamp(ctx);
+					if (mCurrent && NkGWordEqual(role, "TextField"))
+						PaintFieldContour(ctx);
 
 					// Et ce que l'utilisateur en a fait ressort vers la donnee vivante.
-					if (e && mCourant && e->initialise) {
-						const NkStringView cle(mCourant->cle.Data(), (usize)mCourant->cle.Size());
-						if (modele.Existe(cle)) {
+					if (e && mCurrent && e->initialized) {
+						const NkStringView key(mCurrent->key.Data(), (usize)mCurrent->key.Size());
+						if (templateDoc.Exists(key)) {
 							float32 v = 0.f;
-							modele.Lire(cle, v);
+							templateDoc.Read(key, v);
 							if (v != e->f)
-								modele.Poser(cle, e->f);
+								templateDoc.Set(key, e->f);
 						}
 					}
-					if (mDesactivePousse) {
+					if (mDisabledPushed) {
 						ctx.EndDisabled();
-						mDesactivePousse = false;
+						mDisabledPushed = false;
 					}
-					mCourant = nullptr;
+					mCurrent = nullptr;
 					(void)w;
 				}
 
 			private:
-				NkGuiInfoWidget *mCourant = nullptr;
-				bool mDesactivePousse = false;
+				NkGuiInfoWidget *mCurrent = nullptr;
+				bool mDisabledPushed = false;
 				NkString mFocus;
-				bool mFocusClavier = false;
+				bool mKeyboardFocus = false;
 
-				bool EstFocalise(const NkGuiInfoWidget &i) const noexcept {
+				bool IsFocused(const NkGuiInfoWidget &i) const noexcept {
 					return mFocus.Size() > 0 && mFocus.Compare(i.id) == 0;
 				}
 
-				void PeindreContourChamp(NkGuiContext &ctx) noexcept {
+				void PaintFieldContour(NkGuiContext &ctx) noexcept {
 					NkGuiCondition c;
-					c.focalise = EstFocalise(*mCourant);
-					c.focusClavier = mFocusClavier;
-					c.desactive = !mCourant->actif;
-					const NkGuiEtatApp s = NkGuiResoudreEtat(*mCourant, c);
-					const NkGuiPeinture p = NkGuiPeintureEffective(*mCourant, s);
-					if (!p.declare || !p.aContour)
+					c.focalise = IsFocused(*mCurrent);
+					c.keyboardFocus = mKeyboardFocus;
+					c.disabled = !mCurrent->active;
+					const NkGuiAppState s = NkGuiResolveState(*mCurrent, c);
+					const NkGuiPaint p = NkGuiEffectivePaint(*mCurrent, s);
+					if (!p.declared || !p.aContour)
 						return;
 					// `layout.prevItem` est le rectangle du dernier widget auto-place --
 					// le monteur a paye la lecon : `lastItemRect` n'est pose QUE par les
@@ -2199,71 +2199,71 @@ namespace nkentseu {
 					//        field  = { row.x, row.y, row.w - labelW, row.h }
 					//    Le meme calcul, ici, et l'anneau epouse le champ. Un compteur
 					//    de pixels de la couleur orange etait vert dans les deux cas.
-					const char *lbl = mCourant->id.CStr();
-					const NkRect rang = ctx.layout.prevItem;
-					float32 largeurLbl = 0.f;
+					const char *lbl = mCurrent->id.CStr();
+					const NkRect rank = ctx.layout.prevItem;
+					float32 widthLbl = 0.f;
 					if (ctx.font && ctx.font->Valid() && lbl && LabelEnd(lbl) != lbl)
-						largeurLbl = ctx.font->MeasureWidth(lbl, LabelEnd(lbl)) + 14.f;
-					const NkRect champ{rang.x, rang.y, rang.w - largeurLbl, rang.h};
-					ctx.DL().AddRect(champ, p.contour, p.contourLargeur,
-									 p.aRayon ? p.rayon : ctx.theme.rounding);
-					++peints;
-					++peintsParEtat[(uint32)s];
+						widthLbl = ctx.font->MeasureWidth(lbl, LabelEnd(lbl)) + 14.f;
+					const NkRect field{rank.x, rank.y, rank.w - widthLbl, rank.h};
+					ctx.DL().AddRect(field, p.contour, p.contourWidth,
+									 p.aRadius ? p.radius : ctx.theme.rounding);
+					++painted;
+					++paintedByState[(uint32)s];
 				}
 
 				/// Le crochet de style de NKGui. Vrai = j'ai peint, NKGui saute son
 				/// defaut ; faux = il peint comme d'habitude.
 				static bool Style(NkGuiContext &ctx, const NkGuiStyleItem &it, void *user) noexcept {
 					NkGuiExecution *self = (NkGuiExecution *)user;
-					if (!self || !self->mCourant)
+					if (!self || !self->mCurrent)
 						return false;
-					NkGuiInfoWidget &info = *self->mCourant;
+					NkGuiInfoWidget &info = *self->mCurrent;
 
 					NkGuiCondition c;
-					c.survole = it.hovered;
-					c.enfonce = it.active;
-					c.desactive = it.disabled;
-					c.focalise = self->EstFocalise(info);
-					c.focusClavier = self->mFocusClavier;
-					const NkGuiEtatApp s = NkGuiResoudreEtat(info, c);
+					c.hovered = it.hovered;
+					c.pressed = it.active;
+					c.disabled = it.disabled;
+					c.focalise = self->IsFocused(info);
+					c.keyboardFocus = self->mKeyboardFocus;
+					const NkGuiAppState s = NkGuiResolveState(info, c);
 					// Le repos est le SOCLE : l'etat se pose dessus, propriete par
-					// propriete. Voir `NkGuiPeintureEffective` et l'image qui l'a exige.
-					const NkGuiPeinture p = NkGuiPeintureEffective(info, s);
+					// propriete. Voir `NkGuiEffectivePaint` et l'image qui l'a exige.
+					const NkGuiPaint p = NkGuiEffectivePaint(info, s);
 
 					// Aucune apparence declaree pour AUCUN etat : le document n'a rien a
 					// dire sur ce widget, NKGui garde la main. C'est le cas de neuf des
 					// onze widgets de `01_panneau_reglages`, et c'est normal.
-					bool aQuelqueChose = false;
-					for (uint32 k = 0; k < kNkGuiEtatCompte; ++k)
-						if (info.etats[k].declare) {
-							aQuelqueChose = true;
+					bool aSomeThing = false;
+					for (uint32 k = 0; k < kNkGuiStateCount; ++k)
+						if (info.states[k].declared) {
+							aSomeThing = true;
 							break;
 						}
-					if (!aQuelqueChose) {
-						++self->laissesAuTheme;
+					if (!aSomeThing) {
+						++self->leftToTheme;
 						return false;
 					}
-					if (!p.declare && s == NkGuiEtatApp::Normal) {
+					if (!p.declared && s == NkGuiAppState::Normal) {
 						// Etats hors repos declares mais pas de repos : le repos reste
 						// celui du theme, les autres sont peints. Rien n'est invente.
-						++self->laissesAuTheme;
+						++self->leftToTheme;
 						return false;
 					}
 
-					const float32 rayon = p.aRayon ? p.rayon : ctx.theme.rounding;
-					if (p.aFond)
-						ctx.DL().AddRectFilled(it.rect, p.fond, rayon);
+					const float32 radius = p.aRadius ? p.radius : ctx.theme.rounding;
+					if (p.aBackground)
+						ctx.DL().AddRectFilled(it.rect, p.background, radius);
 					else
-						ctx.DL().AddRectFilled(it.rect, ctx.theme.button, rayon);
+						ctx.DL().AddRectFilled(it.rect, ctx.theme.button, radius);
 					if (p.aContour)
-						ctx.DL().AddRect(it.rect, p.contour, p.contourLargeur, rayon);
+						ctx.DL().AddRect(it.rect, p.contour, p.contourWidth, radius);
 					else
-						ctx.DL().AddRect(it.rect, ctx.theme.border, 1.f, rayon);
+						ctx.DL().AddRect(it.rect, ctx.theme.border, 1.f, radius);
 
 					// Le libelle -- sans lui, re-peindre un bouton le rendrait muet.
 					if (ctx.font && ctx.font->Valid() && it.label) {
-						const char *fin = LabelEnd(it.label);
-						const float32 tw = ctx.font->MeasureWidth(it.label, fin);
+						const char *end = LabelEnd(it.label);
+						const float32 tw = ctx.font->MeasureWidth(it.label, end);
 						const float32 tx = it.rect.x + (it.rect.w - tw) * 0.5f;
 						const float32 by = it.rect.y + (it.rect.h - ctx.font->LineHeight()) * 0.5f
 										   + ctx.font->Ascent();
@@ -2279,62 +2279,62 @@ namespace nkentseu {
 						//     S'il l'a dit (`appearance(Disabled)` existe), son choix
 						//     vaut, y compris l'encre heritee du repos : la, quelqu'un a
 						//     regarde.
-						const bool disabledDeclare =
-							info.etats[(uint32)NkGuiEtatApp::Disabled].declare;
+						const bool disabledDeclared =
+							info.states[(uint32)NkGuiAppState::Disabled].declared;
 						const NkColor lc =
-							(it.disabled && !disabledDeclare)
+							(it.disabled && !disabledDeclared)
 								? ctx.theme.textDisabled
 								: (p.aEncre ? p.encre
 											: (it.disabled ? ctx.theme.textDisabled
 														   : ctx.theme.text));
 						ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {tx, by}, it.label, lc,
-										 it.rect.w - 6.f, 0.f, fin);
+										 it.rect.w - 6.f, 0.f, end);
 					}
-					++self->peints;
-					++self->peintsParEtat[(uint32)s];
+					++self->painted;
+					++self->paintedByState[(uint32)s];
 					return true;
 				}
 
 				/// `n1.value` -> la valeur montee du widget `n1` ; `modele.x` -> le
 				/// modele ; sinon, non resolu (et l'evaluateur en fait un jeton).
-				static bool Resoudre(NkStringView chemin, NkGuiValeur &out, void *user) noexcept {
+				static bool Resolve(NkStringView path, NkGuiValue &out, void *user) noexcept {
 					NkGuiExecution *self = (NkGuiExecution *)user;
 					if (!self)
 						return false;
 					// 1. Le modele repond en premier quand le chemin y est ecrit tel quel
 					//    (`modele.valeur`). C'est le chemin que `bind` designe.
 					float32 v = 0.f;
-					if (self->modele.Lire(chemin, v)) {
-						out = NkGuiValeur::DeNombre(v);
+					if (self->templateDoc.Read(path, v)) {
+						out = NkGuiValue::FromNumber(v);
 						return true;
 					}
 					// 2. `<id>.value` / `<id>.checked` : l'identifiant d'un widget, suivi
 					//    de ce qu'on lui demande. On coupe au DERNIER point : un id ne
 					//    contient pas de point, mais un chemin de modele, si.
 					int32 pt = -1;
-					for (int32 i = (int32)chemin.Size() - 1; i >= 0; --i)
-						if (chemin.Data()[i] == '.') {
+					for (int32 i = (int32)path.Size() - 1; i >= 0; --i)
+						if (path.Data()[i] == '.') {
 							pt = i;
 							break;
 						}
-					if (pt <= 0 || !self->etat)
+					if (pt <= 0 || !self->state)
 						return false;
-					const NkStringView id(chemin.Data(), (usize)pt);
-					const NkStringView champ(chemin.Data() + pt + 1,
-											 (usize)((int32)chemin.Size() - pt - 1));
-					const NkGuiInfoWidget *info = self->infos.Trouver(id);
+					const NkStringView id(path.Data(), (usize)pt);
+					const NkStringView field(path.Data() + pt + 1,
+											 (usize)((int32)path.Size() - pt - 1));
+					const NkGuiInfoWidget *info = self->infos.Find(id);
 					if (!info)
 						return false;
-					NkGuiMonteEtat::Entree *e = self->etat->Get(
-						NkStringView(info->cle.Data(), (usize)info->cle.Size()));
+					NkGuiMountState::Input *e = self->state->Get(
+						NkStringView(info->key.Data(), (usize)info->key.Size()));
 					if (!e)
 						return false;
-					if (NkGMotEgal(champ, "value")) {
-						out = NkGuiValeur::DeNombre(e->f);
+					if (NkGWordEqual(field, "value")) {
+						out = NkGuiValue::FromNumber(e->f);
 						return true;
 					}
-					if (NkGMotEgal(champ, "checked")) {
-						out = NkGuiValeur::DeBooleen(e->b);
+					if (NkGWordEqual(field, "checked")) {
+						out = NkGuiValue::FromBool(e->b);
 						return true;
 					}
 					// ── LES SIX CHAMPS DE PLUS (27/09, §3.4 `Field`) ─────────
@@ -2343,33 +2343,33 @@ namespace nkentseu {
 					//     pas « qu'est-ce que le fichier disait au depart ? ». Lire
 					//     le document rendrait la condition toujours identique, et
 					//     `if empty("nom".text)` serait vrai a jamais.
-					if (NkGMotEgal(champ, "text")) {
-						out = NkGuiValeur::DeJeton(NkStringView(e->texte));
+					if (NkGWordEqual(field, "text")) {
+						out = NkGuiValue::FromToken(NkStringView(e->text));
 						return true;
 					}
-					if (NkGMotEgal(champ, "selected")) {
+					if (NkGWordEqual(field, "selected")) {
 						// Un choix dans une liste : l'indice vit dans `f`, la case
 						// dans `b`. Les deux disent « celui-ci est choisi ».
-						out = NkGuiValeur::DeBooleen(e->b || e->f > 0.5f);
+						out = NkGuiValue::FromBool(e->b || e->f > 0.5f);
 						return true;
 					}
-					if (NkGMotEgal(champ, "visible")) {
-						out = NkGuiValeur::DeBooleen(e->visible);
+					if (NkGWordEqual(field, "visible")) {
+						out = NkGuiValue::FromBool(e->visible);
 						return true;
 					}
-					if (NkGMotEgal(champ, "enabled")) {
-						out = NkGuiValeur::DeBooleen(e->actif);
+					if (NkGWordEqual(field, "enabled")) {
+						out = NkGuiValue::FromBool(e->active);
 						return true;
 					}
-					if (NkGMotEgal(champ, "focused")) {
+					if (NkGWordEqual(field, "focused")) {
 						// ⚠️ `Resoudre` EST STATIQUE (c'est un rappel), donc le focus
-						//    se lit sur `self`, qui le porte. Passer par `EstFocalise`
+						//    se lit sur `self`, qui le porte. Passer par `IsFocused`
 						//    demanderait une instance ; la comparaison est la meme.
-						out = NkGuiValeur::DeBooleen(self->mFocus.Size() > 0u
+						out = NkGuiValue::FromBool(self->mFocus.Size() > 0u
 													 && self->mFocus.Compare(info->id) == 0);
 						return true;
 					}
-					if (NkGMotEgal(champ, "count")) {
+					if (NkGWordEqual(field, "count")) {
 						// ⚠️ `count` EST LE NOMBRE D'ELEMENTS D'UNE LISTE, et le
 						//    magasin n'en tient pas. Le rendre a 0 ferait passer une
 						//    liste pleine pour vide ; on REFUSE, donc l'expression

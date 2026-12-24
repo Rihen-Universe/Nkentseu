@@ -62,19 +62,19 @@ static void CasOngletsVerticaux() {
 		Scene s;
 		Check(s.Charger(kHoriz, (uint32)(sizeof(kHoriz) - 1u), 400, 300),
 			  "(v1) le document SANS la cle se charge");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		h = lire(s);
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 	{
 		Scene s;
 		Check(s.Charger(kVert, (uint32)(sizeof(kVert) - 1u), 400, 300),
 			  "(v2) le document AVEC `orientation = verticale` se charge");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		v = lire(s);
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 
 	printf("        horizontal : %u onglet(s)", h.n);

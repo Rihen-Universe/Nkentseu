@@ -17,7 +17,7 @@
 #include "NKGui/Doc/NkGuiComposants.h"  // les composants se developpent avant le montage
 #include "NKGui/Doc/NkGuiEvenements.h"  // QUAND un `behavior` se declenche
 #include "NKGui/Doc/NkGuiInclusions.h"  // et les `include` se resolvent avant eux
-#include "NKGui/Doc/NkGuiInteraction.h" // tire NkGuiMonteur + NkGuiArchive
+#include "NKGui/Doc/NkGuiInteraction.h" // tire NkGuiBuilder + NkGuiArchive
 
 namespace nkentseu {
 	namespace nkgui {
@@ -33,8 +33,8 @@ namespace nkentseu {
 		/**
 		 * @brief Une action de l'application et le nom de bouton (identifiant du document) qui la déclenche.
 		 */
-		struct NkActionNommee {
-				const char *nom = nullptr; ///< l'identifiant du bouton dans le document
+		struct NkNamedAction {
+				const char *name = nullptr; ///< l'identifiant du bouton dans le document
 				NkActionFn fn = nullptr;
 				void *user = nullptr;
 		};
@@ -47,8 +47,8 @@ namespace nkentseu {
 		/**
 		 * @brief Une zone `Host "nom"` du document et la fonction de l'hôte qui la peint.
 		 */
-		struct NkZoneNommee {
-				const char *nom = nullptr;
+		struct NkNamedZone {
+				const char *name = nullptr;
 				NkZoneFn fn = nullptr;
 				void *user = nullptr;
 		};
@@ -94,9 +94,9 @@ namespace nkentseu {
 		 *    et `checked = "true"` entre guillemets donnerait une chaîne que
 		 *    personne ne lit comme un booléen.
 		 */
-		struct NkGuiValeurPatron {
-				const char *cle = nullptr;
-				const char *texte = nullptr;  ///< non nul : valeur chaîne
+		struct NkGuiPatternValue {
+				const char *key = nullptr;
+				const char *text = nullptr;  ///< non nul : valeur chaîne
 				const char *lexeme = nullptr; ///< sinon : jeton brut
 
 				/**
@@ -105,10 +105,10 @@ namespace nkentseu {
 				 * @param v Le texte.
 				 * @return La valeur.
 				 */
-				static NkGuiValeurPatron Texte(const char *c, const char *v) noexcept {
-					NkGuiValeurPatron p;
-					p.cle = c;
-					p.texte = v;
+				static NkGuiPatternValue Text(const char *c, const char *v) noexcept {
+					NkGuiPatternValue p;
+					p.key = c;
+					p.text = v;
 					return p;
 				}
 				/**
@@ -117,9 +117,9 @@ namespace nkentseu {
 				 * @param lex Le lexème.
 				 * @return La valeur.
 				 */
-				static NkGuiValeurPatron Brut(const char *c, const char *lex) noexcept {
-					NkGuiValeurPatron p;
-					p.cle = c;
+				static NkGuiPatternValue Raw(const char *c, const char *lex) noexcept {
+					NkGuiPatternValue p;
+					p.key = c;
 					p.lexeme = lex;
 					return p;
 				}
@@ -129,8 +129,8 @@ namespace nkentseu {
 				 * @param v La valeur.
 				 * @return La valeur.
 				 */
-				static NkGuiValeurPatron Booleen(const char *c, bool v) noexcept {
-					return Brut(c, v ? "true" : "false");
+				static NkGuiPatternValue Boolean(const char *c, bool v) noexcept {
+					return Raw(c, v ? "true" : "false");
 				}
 		};
 
@@ -147,7 +147,7 @@ namespace nkentseu {
 		 *    une ligne par identifiant ; les instances d'un patron, elles,
 		 *    naissent à l'exécution — « un dorsal par API disponible ». Les
 		 *    router par la table ferait compter chaque clic dans
-		 *    `actionsInconnues`.
+		 *    `unknownActions`.
 		 *    L'hôte qui instancie sait déjà ce que sa ligne `i` désigne : on lui
 		 *    rend donc l'activation, exactement comme `nkgui::MenuItem` la rend.
 		 *
@@ -159,11 +159,11 @@ namespace nkentseu {
 		 *    dynamique, et ce sera un autre chantier.
 		 * @param ctx Le contexte NKGui.
 		 * @param patrons Le catalogue des patrons du document.
-		 * @param nomPatron Le nom du patron.
+		 * @param namePatron Le nom du patron.
 		 * @param idInstance L'identifiant de l'instance, choisi par l'hôte ; la racine du patron le prend.
-		 * @param valeurs Les valeurs posées sur l'instance.
-		 * @param nValeurs Le nombre de valeurs.
-		 * @param etat L'état persistant du montage.
+		 * @param values Les valeurs posées sur l'instance.
+		 * @param nValues Le nombre de valeurs.
+		 * @param state L'état persistant du montage.
 		 * @param rap Le rapport du montage.
 		 * @param hooks Les crochets de la bande ; nul pour une instance engendrée (ses `behavior` ne s'exécutent
 		 *        pas).
@@ -171,17 +171,17 @@ namespace nkentseu {
 		 * @return Faux si le patron est inconnu, sans racine unique ou sans nom d'instance ; rien n'est alors
 		 *         dessiné.
 		 */
-		inline bool NkGuiMonterPatron(NkGuiContext &ctx, const NkGuiPatrons &patrons,
-									  const char *nomPatron, const char *idInstance,
-									  const NkGuiValeurPatron *valeurs, uint32 nValeurs,
-									  NkGuiMonteEtat &etat, NkGuiMonteRapport &rap,
-									  NkGuiMonteHooks *hooks = nullptr,
+		inline bool NkGuiMountPattern(NkGuiContext &ctx, const NkGuiPatrons &patrons,
+									  const char *namePatron, const char *idInstance,
+									  const NkGuiPatternValue *values, uint32 nValues,
+									  NkGuiMountState &state, NkGuiMountReport &rap,
+									  NkGuiMountHooks *hooks = nullptr,
 									  bool *activeOut = nullptr) noexcept {
 			if (activeOut)
 				*activeOut = false;
 			if (!idInstance || !*idInstance)
 				return false;
-			const NkArchive *def = patrons.Trouver(nomPatron);
+			const NkArchive *def = patrons.Find(namePatron);
 			if (!def)
 				return false;
 			// ⚠️ UNE COPIE PAR INSTANCE, ET C'EST ASSUMÉ. Le patron est un modèle
@@ -191,37 +191,37 @@ namespace nkentseu {
 			//    d'elles compte des milliers de lignes, c'est CETTE copie qu'il
 			//    faudra mesurer avant de la remplacer.
 			NkArchive inst = *def;
-			NkArchiveNode *corps = detail::NkGCCorpsMut(inst);
-			if (!corps || corps->array.Size() != 1u)
+			NkArchiveNode *body = detail::NkGCBodyMut(inst);
+			if (!body || body->array.Size() != 1u)
 				return false; // un patron = UNE racine (cf. la note ci-dessus)
-			NkArchiveNode &racineN = corps->array[0];
-			if (!racineN.IsObject() || !racineN.object)
+			NkArchiveNode &rootN = body->array[0];
+			if (!rootN.IsObject() || !rootN.object)
 				return false;
-			NkArchive &racine = *racineN.object;
+			NkArchive &root = *rootN.object;
 
-			detail::NkGCRenommage ren;
-			detail::NkGCPoserId(racine, NkString(idInstance));
-			detail::NkGCPrefixerIds(racineN, NkString(idInstance), ren);
+			detail::NkGCRename ren;
+			detail::NkGCSetId(root, NkString(idInstance));
+			detail::NkGCPrefixIds(rootN, NkString(idInstance), ren);
 
-			for (uint32 i = 0; i < nValeurs; ++i) {
-				const NkGuiValeurPatron &v = valeurs[i];
-				if (!v.cle || !*v.cle)
+			for (uint32 i = 0; i < nValues; ++i) {
+				const NkGuiPatternValue &v = values[i];
+				if (!v.key || !*v.key)
 					continue;
-				// L'identité ne se surcharge pas — même règle que `NkGCSurcharger`.
-				if (NkGuiArchive::IsReservedKey(NkStringView(v.cle)))
+				// L'identité ne se surcharge pas — même règle que `NkGCOverride`.
+				if (NkGuiArchive::IsReservedKey(NkStringView(v.key)))
 					continue;
-				if (v.texte)
-					racine.SetString(NkStringView(v.cle), NkStringView(v.texte));
+				if (v.text)
+					root.SetString(NkStringView(v.key), NkStringView(v.text));
 				else if (v.lexeme)
-					NkGuiArchive::SetToken(racine, NkStringView(v.cle),
+					NkGuiArchive::SetToken(root, NkStringView(v.key),
 										   NkStringView(v.lexeme));
 			}
-			NkGuiMonteur::MonterBloc(ctx, inst, etat, rap, hooks);
+			NkGuiBuilder::MountBlock(ctx, inst, state, rap, hooks);
 			// ⚠️ LA CONDITION EST CELLE DE LA BANDE, AU MOT PRES -- relachement,
 			//    survole, non grise. Elle est ECRITE ICI parce que l'instance ne
 			//    passe PAS par `Declencher` (son nom n'est dans aucune table), et
 			//    deux conditions ecrites separement finissent par diverger : si
-			//    celle de `NkBandeDocument::Apres` change, celle-ci doit suivre.
+			//    celle de `NkDocumentBand::Apres` change, celle-ci doit suivre.
 			//    Le patron ayant UNE seule racine, le « dernier widget soumis »
 			//    est bien l'instance.
 			if (activeOut)
@@ -234,61 +234,61 @@ namespace nkentseu {
 		// =========================================================================
 		/**
 		 * @brief ⚠️ UNE EXÉCUTION PAR BANDE, ET CE N'EST PAS DU CONFORT. `NkGuiInfosDoc`
-		 *    est indexée par identifiant de widget, et `NkGuiMonteEtat` par clé de
+		 *    est indexée par identifiant de widget, et `NkGuiMountState` par clé de
 		 *    `bind`. Deux documents partageant une exécution partageraient leurs
 		 *    identifiants : deux boutons « fermer » dans deux bandes deviendraient
 		 *    le même. Le format ne garantit l'unicité qu'à l'intérieur d'un fichier.
 		 */
-		class NkBandeDocument : public NkGuiExecution {
+		class NkDocumentBand : public NkGuiExecution {
 			public:
 				// ── l'état de chargement, et il se dit ────────────────────────
 				bool lu = false;		 ///< l'archive a été lue
-				NkString chemin;		 ///< d'où elle vient
-				NkString refus;			 ///< pourquoi elle n'a pas été lue (jamais vide si !lu)
+				NkString path;		 ///< d'où elle vient
+				NkString refusal;			 ///< pourquoi elle n'a pas été lue (jamais vide si !lu)
 				NkArchive doc; ///< le document
-				NkGuiMonteEtat etat;	 ///< le magasin des valeurs éditées
-				NkGuiMonteRapport rap;	 ///< le relevé du dernier montage
+				NkGuiMountState state;	 ///< le magasin des valeurs éditées
+				NkGuiMountReport rap;	 ///< le relevé du dernier montage
 
 				// ── ce que ce montage a fait des actions ──────────────────────
-				uint32 boutons = 0;			  ///< boutons montés à la dernière image
-				uint32 actionsTirees = 0;	  ///< actions réellement appelées (cumul)
-				uint32 actionsInconnues = 0;  ///< appuis sur un nom que personne ne sert (cumul)
-				uint32 zonesRemplies = 0;	  ///< zones hôte servies à la dernière image
+				uint32 buttons = 0;			  ///< boutons montés à la dernière image
+				uint32 dashedActions = 0;	  ///< actions réellement appelées (cumul)
+				uint32 unknownActions = 0;  ///< appuis sur un nom que personne ne sert (cumul)
+				uint32 filledZones = 0;	  ///< zones hôte servies à la dernière image
 
 				// ── les tables que l'application pose ─────────────────────────
-				const NkActionNommee *actions = nullptr;
+				const NkNamedAction *actions = nullptr;
 				uint32 nbActions = 0;
-				const NkZoneNommee *zones = nullptr;
+				const NkNamedZone *zones = nullptr;
 				uint32 nbZones = 0;
 
 				/// Ce que le développement des composants a fait, et ce qu'il a
 				/// REFUSÉ de faire. Rempli par `Adopter`, lisible ensuite : un
 				/// composant qu'on ne sait pas développer ne doit pas disparaître
 				/// en silence.
-				NkGuiRapportComposants composants;
+				NkGuiComponentsReport components;
 
 				/// LES PATRONS, gardes apres developpement (28/09). Ce sont eux que
-				/// `NkGuiMonterPatron` instancie a l'execution : sans cette table, un
+				/// `NkGuiMountPattern` instancie a l'execution : sans cette table, un
 				/// `component` declare dans le document n'existe plus une fois le
 				/// document developpe.
 				NkGuiPatrons patrons;
 
 				/// Idem pour les `include` : combien résolus, et chaque refus nommé
 				/// (introuvable, illisible, cycle, sans provenance).
-				NkGuiRapportInclusions inclusions;
+				NkGuiIncludesReport includes;
 
 				/// Ce qui s'est produit pendant l'image courante. Vidé à chaque
 				/// montage : un événement est un fait daté.
-				NkGuiJournalEvenements evenements;
+				NkGuiEventLog events;
 
 				/// La valeur de chaque donnée liée à l'image PRÉCÉDENTE. C'est la
 				/// seule source possible de `Changed`.
-				NkGuiMemoireValeurs memoire;
+				NkGuiValueMemory memory;
 
 				/// Combien de comportements ont été déclenchés, combien ignorés
 				/// faute d'événement, et ce que le document a demandé sans qu'on
 				/// sache encore le servir.
-				NkGuiRapportEvenements evts;
+				NkGuiEventsReport evts;
 
 				// ═════════════════════════════════════════════════════════════
 				//  LA FAÇADE PREND UN ARBRE, JAMAIS UN CHEMIN
@@ -314,13 +314,13 @@ namespace nkentseu {
 				 * lecture du disque n'est qu'**un appelant parmi d'autres**. Le jour où un
 				 * générateur émettra l'arbre en mémoire, il appellera `Adopter` et **rien
 				 * d'autre ne changera ici**.
-				 * @param arbre Le document, copié.
+				 * @param tree Le document, copié.
 				 * @return Toujours vrai : `refus` est vidé et le document est marqué lu ; les écarts vont aux rapports.
 				 */
-				bool Adopter(const NkArchive &arbre) noexcept {
+				bool Adopt(const NkArchive &tree) noexcept {
 					lu = false;
-					refus.Clear();
-					doc = arbre;
+					refusal.Clear();
+					doc = tree;
 
 					// ── LES INCLUSIONS D'ABORD, ET L'ORDRE N'EST PAS ARBITRAIRE ───
 					//
@@ -337,9 +337,9 @@ namespace nkentseu {
 					//     dossier courant du processus : le résultat dépendrait d'où
 					//     l'application a été lancée. *Un outil qui devine masque la
 					//     faute au lieu de la montrer.*
-					inclusions = NkGuiRapportInclusions();
-					NkGuiResoudreInclusions(doc, detail::NkGIDossierDe(chemin.CStr()).CStr(),
-											inclusions);
+					includes = NkGuiIncludesReport();
+					NkGuiResolveIncludes(doc, detail::NkGIFolderOf(path.CStr()).CStr(),
+											includes);
 
 					// ── LES COMPOSANTS SE DÉVELOPPENT ICI, ET NULLE PART AILLEURS ──
 					//
@@ -360,13 +360,13 @@ namespace nkentseu {
 					//     dit où. Refuser tout le document punirait les neuf autres
 					//     instances qui, elles, sont justes.
 					patrons = NkGuiPatrons();
-					NkGuiDevelopperComposants(doc, composants, &patrons);
+					NkGuiExpandComponents(doc, components, &patrons);
 
-					NkGuiMonteur::Preparer(doc, etat);
-					infos.Lire(doc);
-					NkGuiExecution::etat = &etat;
-					eval.rappel = &NkBandeDocument::SurCallback;
-					eval.rappelUser = this;
+					NkGuiBuilder::Prepare(doc, state);
+					infos.Read(doc);
+					NkGuiExecution::state = &state;
+					eval.callback = &NkDocumentBand::OnCallback;
+					eval.callbackUser = this;
 					lu = true;
 					return true;
 				}
@@ -382,27 +382,27 @@ namespace nkentseu {
 				 * @return Faux avec un refus nommé si le fichier manque ou ne s'analyse pas ; sinon le résultat de
 				 *         Adopter.
 				 */
-				bool ChargerDepuisFichier(const char *ch) noexcept {
+				bool LoadFromFile(const char *ch) noexcept {
 					lu = false;
-					refus.Clear();
-					chemin = NkString(ch);
-					const NkVector<nk_uint8> octets = NkFile::ReadAllBytes(ch);
-					if (octets.Size() == 0u) {
-						refus = NkString("fichier introuvable ou vide");
+					refusal.Clear();
+					path = NkString(ch);
+					const NkVector<nk_uint8> bytes = NkFile::ReadAllBytes(ch);
+					if (bytes.Size() == 0u) {
+						refusal = NkString("fichier introuvable ou vide");
 						return false;
 					}
-					NkArchive arbre;
+					NkArchive tree;
 					NkGuiDiag err;
-					if (!NkGuiArchive::Read((const char *)octets.Data(), (uint32)octets.Size(), arbre, err)) {
+					if (!NkGuiArchive::Read((const char *)bytes.Data(), (uint32)bytes.Size(), tree, err)) {
 						// LE REFUS EST NOMMÉ, et il porte la ligne. Une fenêtre vide n'est
 						// pas un échec acceptable : ce soir même, une démo a été déclarée
 						// livrée parce qu'elle « s'ouvre et tient », et elle s'ouvrait vide.
-						refus = NkPrefixeRefus(err);
+						refusal = NkRefusalPrefix(err);
 						return false;
 					}
-					const NkString garde = chemin;
-					const bool ok = Adopter(arbre);
-					chemin = garde; // `Adopter` ne connaît aucun chemin : c'est le sujet
+					const NkString guard = path;
+					const bool ok = Adopt(tree);
+					path = guard; // `Adopter` ne connaît aucun chemin : c'est le sujet
 					return ok;
 				}
 
@@ -410,8 +410,8 @@ namespace nkentseu {
 				 * @brief Monte la bande dans la région que la coquille vient de poser.
 				 * @param ctx Le contexte NKGui.
 				 */
-				void Monter(NkGuiContext &ctx) noexcept {
-					MonterInterne(ctx, nullptr);
+				void Mount(NkGuiContext &ctx) noexcept {
+					MountInternal(ctx, nullptr);
 				}
 
 				/**
@@ -420,19 +420,19 @@ namespace nkentseu {
 				 * ⚠️ ELLE EXISTE PARCE QU'UNE COQUILLE POSE SES BANDES A DES INSTANTS
 				 *    DIFFERENTS. Sans elle il fallait un FICHIER par bande : NkAntenne en
 				 *    avait 25 là où 5 suffisent, NkAnimaEditor 4, NKUIDesign 2. Le manque
-				 *    était nommé dans ces trois applications ; `NkGuiMonteur` porte
+				 *    était nommé dans ces trois applications ; `NkGuiBuilder` porte
 				 *    désormais `Monter(ctx, doc, "racine", …)` et cette méthode n'est que
 				 *    le fil jusqu'à lui.
 				 *
-				 * ⚠️ ET LE NOM NON TROUVÉ NE SE TAIT PAS : `rap.racinesIntrouvables` et
-				 *    `rap.derniereRacineIntrouvable`. Une bande vide sans message serait
+				 * ⚠️ ET LE NOM NON TROUVÉ NE SE TAIT PAS : `rap.missingRoots` et
+				 *    `rap.lastMissingRoot`. Une bande vide sans message serait
 				 *    indiscernable d'une bande qui n'affiche rien, et une faute de frappe
 				 *    dans un nom de racine est la faute la plus probable de ce mécanisme.
 				 * @param ctx Le contexte NKGui.
-				 * @param racine Le nom de la racine ; introuvable : compté dans `rap.racinesIntrouvables`.
+				 * @param root Le nom de la racine ; introuvable : compté dans `rap.missingRoots`.
 				 */
-				void Monter(NkGuiContext &ctx, const char *racine) noexcept {
-					MonterInterne(ctx, racine);
+				void Mount(NkGuiContext &ctx, const char *root) noexcept {
+					MountInternal(ctx, root);
 				}
 
 			private:
@@ -441,52 +441,52 @@ namespace nkentseu {
 				///    branchement, les comportements exécutés APRÈS — doit être identique,
 				///    sinon une bande à racine nommée ne se comporterait pas comme une
 				///    bande entière. Deux copies auraient divergé au premier ajout.
-				void MonterInterne(NkGuiContext &ctx, const char *racine) noexcept {
+				void MountInternal(NkGuiContext &ctx, const char *root) noexcept {
 					if (!lu) {
-						PeindreRefus(ctx);
+						PaintRefusal(ctx);
 						return;
 					}
-					rap = NkGuiMonteRapport();
-					boutons = 0;
-					zonesRemplies = 0;
-					ReinitialiserCompteurs();
+					rap = NkGuiMountReport();
+					buttons = 0;
+					filledZones = 0;
+					ResetCounters();
 					// ⚠️ LE JOURNAL SE VIDE ICI, AU DÉBUT DE L'IMAGE. Un événement
 					//    est un FAIT DATÉ : le garder d'une image sur l'autre
 					//    rejouerait son comportement indéfiniment, c'est-à-dire
 					//    exactement le défaut que cette couche supprime.
-					evenements.Vider();
-					evts = NkGuiRapportEvenements();
-					Brancher(ctx);
-					if (racine)
-						(void)NkGuiMonteur::Monter(ctx, doc, racine, etat, rap, this);
+					events.Clear();
+					evts = NkGuiEventsReport();
+					Connect(ctx);
+					if (root)
+						(void)NkGuiBuilder::Mount(ctx, doc, root, state, rap, this);
 					else
-						NkGuiMonteur::Monter(ctx, doc, etat, rap, this);
+						NkGuiBuilder::Mount(ctx, doc, state, rap, this);
 					// `Changed` se DÉDUIT : NKGui dit ce qu'une valeur vaut, jamais
 					// qu'elle vient de changer. On confronte donc l'état monté à
 					// celui de l'image précédente, APRÈS le montage.
-					evts.faits = evenements.Nombre();
+					evts.done = events.Count();
 					// Les comportements APRÈS le montage — la limite (5) de
 					// NkGuiInteraction.h : `n1.value` doit être la valeur que le widget
 					// vient d'avoir, pas celle de l'image d'avant.
-					ExecuterComportementsFiltres(doc);
-					Debrancher(ctx);
+					RunFilteredBehaviors(doc);
+					Disconnect(ctx);
 				}
 
 			public:
 				// ⚠️ LA PORTEE SE REFERME ICI, ET CE N'EST PAS DU RANGEMENT. `actions`,
 				//    `nbActions`, `zones` et `nbZones` sont posés DE L'EXTERIEUR
 				//    (`PoserTables`), et `Declencher` est appelé par les hôtes. Laisser
-				//    courir le `private:` de `MonterInterne` jusqu'au bas de la classe
+				//    courir le `private:` de `MountInternal` jusqu'au bas de la classe
 				//    aurait rendu tout cela inaccessible — une erreur de compilation
 				//    bruyante chez NkAnimaEditor et Nogee, pour un ajout qui ne les
 				//    concerne pas.
 
 				// ── crochet du monteur : la zone hôte, par NOM ────────────────
-				bool RemplirHote(NkGuiContext &ctx, const char *nom, const NkRect &zone) noexcept override {
+				bool FillHost(NkGuiContext &ctx, const char *name, const NkRect &zone) noexcept override {
 					for (uint32 i = 0; i < nbZones; ++i) {
-						if (zones[i].nom && zones[i].fn && NkGMotEgal(NkStringView(nom), zones[i].nom)) {
+						if (zones[i].name && zones[i].fn && NkGWordEqual(NkStringView(name), zones[i].name)) {
 							if (zones[i].fn(ctx, zone, zones[i].user)) {
-								++zonesRemplies;
+								++filledZones;
 								return true;
 							}
 							return false; // il a dit non : le monteur peindra ses hachures
@@ -496,11 +496,11 @@ namespace nkentseu {
 				}
 
 				// ── crochet du monteur : l'appui, dérivé (voir l'en-tête) ─────
-				void Apres(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-						   NkGuiMonteEtat::Entree *e) noexcept override {
+				void After(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
+						   NkGuiMountState::Input *e) noexcept override {
 					// L'exécution garde ses propres devoirs (anneau de focus, donnée
 					// vivante, EndDisabled) : on l'appelle AVANT d'ajouter les nôtres.
-					NkGuiExecution::Apres(ctx, w, role, e);
+					NkGuiExecution::After(ctx, w, role, e);
 					// ⚠️ `MenuItem` EST DE LA MEME FAMILLE, ET CE N'EST PAS UNE SUPPOSITION :
 					//    il passe par le MEME `ctx.ButtonBehavior(...)` que `Button`
 					//    (`NkGuiWidgets.cpp:5303`), donc il pose `lastItemHovered` de la meme
@@ -525,20 +525,20 @@ namespace nkentseu {
 					//     joueur.vitesse` sur une case `vitesseX` est légitime.
 					//     Deviner le lien par la graphie aurait marché sur l'exemple
 					//     et menti sur le cas suivant.
-					if (e && memoire.Confronter(NkStringView(e->cle.CStr()), e->b, e->f, e->texte))
-						evenements.Noter(NkGuiEvenement::Changed, NkGuiArchive::IdOf(w));
+					if (e && memory.Compare(NkStringView(e->key.CStr()), e->b, e->f, e->text))
+						events.Note(NkGuiEvent::Changed, NkGuiArchive::IdOf(w));
 
 					// ── `Hover` : le pointeur est sur CE widget ────────────────
 					//  ⚠️ NOTÉ POUR TOUT RÔLE, pas seulement les boutons. Une `Tile`
 					//     qui lance sa vignette au survol n'est pas un bouton, et une
 					//     ligne de liste qui se met en avant non plus.
 					if (ctx.IsItemHovered())
-						evenements.Noter(NkGuiEvenement::Hover, NkGuiArchive::IdOf(w));
+						events.Note(NkGuiEvent::Hover, NkGuiArchive::IdOf(w));
 
-					if (!NkGMotEgal(role, "Button") && !NkGMotEgal(role, "RepeatButton")
-						&& !NkGMotEgal(role, "MenuItem"))
+					if (!NkGWordEqual(role, "Button") && !NkGWordEqual(role, "RepeatButton")
+						&& !NkGWordEqual(role, "MenuItem"))
 						return;
-					++boutons;
+					++buttons;
 					// La condition de `ButtonBehavior` : relâchement, survolé, non grisé.
 					if (!ctx.IsItemHovered() || !ctx.input.mouseReleased[0] || ctx.IsDisabled())
 						return;
@@ -546,8 +546,8 @@ namespace nkentseu {
 					//  Une seconde condition écrite ailleurs aurait fini par diverger
 					//  de celle-ci -- *deux compteurs sans code commun*. Le clic qui
 					//  déclenche un `behavior` est EXACTEMENT celui qui tire l'action.
-					evenements.Noter(NkGuiEvenement::Click, NkGuiArchive::IdOf(w));
-					Declencher(NkGuiArchive::IdOf(w));
+					events.Note(NkGuiEvent::Click, NkGuiArchive::IdOf(w));
+					Trigger(NkGuiArchive::IdOf(w));
 				}
 
 				// ═════════════════════════════════════════════════════════════
@@ -566,16 +566,16 @@ namespace nkentseu {
 				 * @brief Confronte l'état monté à celui de l'image précédente et note les événements `Changed`
 				 * (jamais à la première image).
 				 */
-				void NoterLesChangements() noexcept {
-					const uint32 n = etat.Taille();
+				void NoteChanges() noexcept {
+					const uint32 n = state.Size();
 					for (uint32 i = 0; i < n; ++i) {
-						const NkGuiMonteEtat::Entree *e = etat.A(i);
+						const NkGuiMountState::Input *e = state.A(i);
 						if (!e)
 							continue;
-						if (memoire.Confronter(NkStringView(e->cle.CStr()), e->b, e->f, e->texte))
-							evenements.Noter(NkGuiEvenement::Changed, NkStringView(e->cle.CStr()));
+						if (memory.Compare(NkStringView(e->key.CStr()), e->b, e->f, e->text))
+							events.Note(NkGuiEvent::Changed, NkStringView(e->key.CStr()));
 					}
-					evts.faits = evenements.Nombre();
+					evts.done = events.Count();
 				}
 
 				// ═════════════════════════════════════════════════════════════
@@ -600,21 +600,21 @@ namespace nkentseu {
 				 * sinon seulement quand l'événement s'est produit.
 				 * @param d Le document.
 				 */
-				void ExecuterComportementsFiltres(const NkArchive &d) noexcept {
-					// ⚠️ LA MÊME REMISE À ZÉRO QUE `ExecuterComportements`, ET PAR LA
+				void RunFilteredBehaviors(const NkArchive &d) noexcept {
+					// ⚠️ LA MÊME REMISE À ZÉRO QUE `RunBehaviors`, ET PAR LA
 					//    MÊME PORTE. L'évaluateur garde ses variables d'une exécution
 					//    à l'autre ; ne pas le réinitialiser ferait fuir `set x = ...`
 					//    d'une image sur la suivante. On filtre QUI s'exécute, jamais
 					//    COMMENT.
-					eval.Reinitialiser();
-					const NkArchiveNode *corps = NkGMonteCorps(d);
-					if (!corps)
+					eval.Reset();
+					const NkArchiveNode *body = NkGMountBody(d);
+					if (!body)
 						return;
-					for (uint32 i = 0; i < (uint32)corps->array.Size(); ++i) {
-						if (!corps->array[i].IsObject() || !corps->array[i].object)
+					for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
+						if (!body->array[i].IsObject() || !body->array[i].object)
 							continue;
-						const NkArchive &sec = *corps->array[i].object;
-						if (!NkGMotEgal(NkGuiArchive::TypeOf(sec), "behavior"))
+						const NkArchive &sec = *body->array[i].object;
+						if (!NkGWordEqual(NkGuiArchive::TypeOf(sec), "behavior"))
 							continue;
 
 						// ⚠️ L'ÉVÉNEMENT EST UNE PROPRIÉTÉ, ET C'EST UNE MESURE, PAS UN
@@ -632,23 +632,23 @@ namespace nkentseu {
 						//    lecteur porte depuis toujours. Et une propriété n'est PAS
 						//    dans le corps exécutable (`$body`) : l'évaluateur ne la
 						//    verra jamais comme une instruction.
-						const NkString motEvt = NkGTexte(sec, "on", "");
-						const NkGuiEvenement ev =
-							NkGuiEvenementDepuisNom(NkStringView(motEvt.CStr()));
+						const NkString wordEvt = NkGText(sec, "on", "");
+						const NkGuiEvent ev =
+							NkGuiEventFromName(NkStringView(wordEvt.CStr()));
 
 						// ⚠️ UN MOT INCONNU NE SE DEVINE PAS, ET NE PASSE PAS. Le
 						//    faire tomber sur « chaque image » ferait d'une faute de
 						//    frappe un comportement qui tourne en boucle -- vert à
 						//    l'œil, faux en fond. On refuse, et on compte.
-						if (ev == NkGuiEvenement::Inconnu) {
-							++evts.evenementsInconnus;
+						if (ev == NkGuiEvent::Inconnu) {
+							++evts.unknownEvents;
 							continue;
 						}
 
 						// Pas de parenthèse : le comportement d'avant, intact.
-						if (ev == NkGuiEvenement::Aucun) {
-							eval.ExecuterSection(sec);
-							++evts.comportementsDeclenches;
+						if (ev == NkGuiEvent::Aucun) {
+							eval.RunSection(sec);
+							++evts.triggeredBehaviors;
 							continue;
 						}
 
@@ -656,46 +656,46 @@ namespace nkentseu {
 						//    COMPTE séparément d'un mot inconnu. L'auteur a écrit une
 						//    intention juste que la machine ne sait pas encore
 						//    servir -- ce n'est pas la même chose qu'une erreur.
-						if (!NkGuiEvenementADesSources(ev)) {
-							++evts.evenementsSansSource;
+						if (!NkGuiEventHasSources(ev)) {
+							++evts.eventsWithoutSource;
 							continue;
 						}
 
-						if (evenements.ADeclenche(ev, NkGuiArchive::IdOf(sec))) {
-							eval.ExecuterSection(sec);
-							++evts.comportementsDeclenches;
+						if (events.HasTriggered(ev, NkGuiArchive::IdOf(sec))) {
+							eval.RunSection(sec);
+							++evts.triggeredBehaviors;
 						} else {
-							++evts.comportementsIgnores;
+							++evts.ignoredBehaviors;
 						}
 					}
 				}
 
 				/**
 				 * @brief Le nom de l'action est l'identifiant du bouton.
-				 * @param nom Le nom de l'action, identifiant du bouton ; une action inconnue est comptée.
+				 * @param name Le nom de l'action, identifiant du bouton ; une action inconnue est comptée.
 				 */
-				void Declencher(NkStringView nom) noexcept {
+				void Trigger(NkStringView name) noexcept {
 					for (uint32 i = 0; i < nbActions; ++i) {
-						if (actions[i].nom && actions[i].fn && NkGMotEgal(nom, actions[i].nom)) {
+						if (actions[i].name && actions[i].fn && NkGWordEqual(name, actions[i].name)) {
 							actions[i].fn(actions[i].user);
-							++actionsTirees;
+							++dashedActions;
 							return;
 						}
 					}
 					// PERSONNE NE SERT CE NOM. On le compte plutôt que de le taire :
-					// même motif que `hotesNonRemplis`.
-					++actionsInconnues;
+					// même motif que `unfilledHosts`.
+					++unknownActions;
 				}
 
 			private:
 				/// `Callback "nom"(...)` émis par un `behavior` : même table que les boutons.
-				static void SurCallback(const NkGuiAppelCallback &a, void *user) noexcept {
-					auto *b = (NkBandeDocument *)user;
+				static void OnCallback(const NkGuiCallCallback &a, void *user) noexcept {
+					auto *b = (NkDocumentBand *)user;
 					if (b)
-						b->Declencher(NkStringView(a.nom.Data(), (usize)a.nom.Size()));
+						b->Trigger(NkStringView(a.name.Data(), (usize)a.name.Size()));
 				}
 
-				static NkString NkPrefixeRefus(const NkGuiDiag &err) noexcept {
+				static NkString NkRefusalPrefix(const NkGuiDiag &err) noexcept {
 					// Le diagnostic du lecteur, tel quel : il porte déjà la ligne et la
 					// colonne. Le reformuler ferait perdre ce qu'il sait.
 					return NkString(err.message);
@@ -703,14 +703,14 @@ namespace nkentseu {
 
 				/// Un document qu'on n'a pas pu lire ne laisse pas une bande vide : il
 				/// ÉCRIT pourquoi, là où il aurait dû se monter.
-				void PeindreRefus(NkGuiContext &ctx) noexcept {
+				void PaintRefusal(NkGuiContext &ctx) noexcept {
 					if (!ctx.font || !ctx.font->Valid())
 						return;
 					const NkRect r = ctx.layout.region;
 					NkString m = NkString("Document d'interface refusé : ");
-					m += chemin;
+					m += path;
 					m += NkString("  —  ");
-					m += refus.Size() ? refus : NkString("raison inconnue");
+					m += refusal.Size() ? refusal : NkString("raison inconnue");
 					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(),
 									 {r.x + 8.f, r.y + 4.f}, m.CStr(), NkColor{232, 96, 80, 255});
 				}

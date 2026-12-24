@@ -21,8 +21,8 @@ héritage et l'extrait à coller.
 
 ### Une seconde liste, donc un danger nommé
 
-La vérité des rôles est `NkGuiRoleDepuisNom` : c'est elle que le monteur consulte. Les entrées intégrées du catalogue
-en sont une seconde liste, et deux listes qui peuvent se contredire finissent par le faire. `NkGuiCatalogueVerifier`
+La vérité des rôles est `NkGuiRoleFromName` : c'est elle que le monteur consulte. Les entrées intégrées du catalogue
+en sont une seconde liste, et deux listes qui peuvent se contredire finissent par le faire. `NkGuiCatalogCheck`
 contrôle donc **dans les deux sens** :
 
 - tout nom intégré doit se résoudre (sinon il annonce un rôle mort) ;
@@ -62,10 +62,10 @@ pas. L'interface porte « Maj », le comparateur épelle « Shift » : la traduc
 
 ### Ce qui est refusé, et pourquoi c'est le cœur
 
-`NkGuiRaccourciPeutPartir` rejette ce que le comparateur ne pourra pas reconnaître (`F1`, `Maj+1`, `Ctrl+,`, `Échap`,
+`NkGuiShortcutCanFire` rejette ce que le comparateur ne pourra pas reconnaître (`F1`, `Maj+1`, `Ctrl+,`, `Échap`,
 `Suppr`, `Ctrl+Tab`…). La commande est alors enregistrée **sans** raccourci plutôt qu'avec un raccourci décoratif : un
 raccourci affiché qui ne part pas est une promesse non tenue (un `Ctrl+1` s'est déjà affiché sans jamais se
-déclencher). Le compteur `raccourcisRejetes` les nomme au lieu de les taire.
+déclencher). Le compteur `rejectedShortcuts` les nomme au lieu de les taire.
 
 ### `lierRaccourci = false` : le document affiche, quelqu'un d'autre lie
 
@@ -73,4 +73,4 @@ Certains gestes ont une seule porte, et ce n'est pas la table de commandes : `Ct
 appartiennent à la toile, qui seule connaît le mode d'édition, le popup ouvert et le renommage en cours. Les déclarer
 deux fois a déjà coûté un défaut réel (NKUIDesign, 05/09) : une pression donnait deux copies de l'objet. Avec
 `lierRaccourci = false`, l'entrée garde son raccourci à l'œil, la toile garde sa porte unique, et le compteur
-`raccourcisNonLies` les compte.
+`unboundShortcuts` les compte.

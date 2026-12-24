@@ -35,38 +35,38 @@ namespace nkentseu {
 
 				// (26/10) LES IDEOGRAMMES A LA DEMANDE : ce que la police a charge (pour se refaire a l'identique,
 				// ideogrammes compris), et l'etat de son repli CJK
-				bool depuisFichier = false;
-				NkEmbeddedFontId idCharge = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
-				char cheminCharge[600] = {};
-				float32 tailleChargee = 0.f;
-				bool replisExternes = false;
-				bool cjkCharge = false;	 ///< l'atlas porte les ideogrammes
-				bool cjkDemande = false; ///< un texte affiche en a demande (NkGuiPolicesSignalerTexte)
+				bool fromFile = false;
+				NkEmbeddedFontId idLoaded = NkEmbeddedFontId::NK_EmbeddedFontId_Inter;
+				char pathLoaded[600] = {};
+				float32 sizeLoaded = 0.f;
+				bool externalFallbacks = false;
+				bool cjkLoaded = false;	 ///< l'atlas porte les ideogrammes
+				bool cjkRequest = false; ///< un texte affiche en a demande (NkGuiFontsReportText)
 
 				// (19/11/2026) CE QUE LE CHARGEMENT APPLIQUE A L'ATLAS : a poser AVANT LoadEmbedded / LoadFromFile ; un
 				// rechargement (ideogrammes a la demande) les garde. Par defaut : l'atlas d'avant, a l'identique.
 				/// Position sous le pixel : 0 = non ; N >= 2 = N positions par pixel (NkFontConfig::subpixelH).
-				int32 sousPixel = 0;
+				int32 subPixel = 0;
 				/// Contour par distance, en pixels : la face dessine le glyphe DILATE (NkFontConfig::contourPx).
 				float32 contourPx = 0.f;
 				/// Plages de glyphes (paires debut, fin, terminees par 0) ; nullptr = celles de l'interface.
-				const uint32 *plages = nullptr;
+				const uint32 *ranges = nullptr;
 				/// (27/11/2026, scripts-22, la nettete du texte) Le texte NET : rasterise au pixel (oversampleH = 1 :
 				/// un texel par pixel, calé par AddText ; avant : deux texels par pixel, que le filtre du GPU melange),
-				/// sans effet avec `sousPixel`. Faux (defaut) : l'atlas d'avant, a l'identique.
-				bool nette = false;
+				/// sans effet avec `subPixel`. Faux (defaut) : l'atlas d'avant, a l'identique.
+				bool sharp = false;
 				/// La courbe de couverture (NkFontConfig::coverageGamma) ; 1 (defaut) : aucune.
-				float32 gammaCouverture = 1.f;
+				float32 coverageGamma = 1.f;
 				/// (27/11/2026, scripts-23) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::verticalSnapping :
 				/// la ligne de base, la hauteur d'x, les capitales sur des rangees entieres). Faux (defaut) : l'atlas
 				/// d'avant, a l'identique.
-				bool calageVertical = false;
+				bool verticalAlignment = false;
 				/// (scripts-23) Les HAMPES sur la grille (NkFontConfig::stemSnapping : les fûts verticaux sur des colonnes
 				/// entieres) ; ne vaut qu'avec `nette`. Faux (defaut) : l'atlas d'avant, a l'identique.
-				bool calageHampes = false;
+				bool stemAlignment = false;
 				/// (scripts-23) Le CONTRASTE de couverture (NkFontConfig::coverageContrast, k dans [0, 1]) ; 0
 				/// (defaut) : aucun.
-				float32 contrasteCouverture = 0.f;
+				float32 coverageContrast = 0.f;
 
 				NkGuiFont() = default;
 				~NkGuiFont();
@@ -192,43 +192,43 @@ namespace nkentseu {
 		// Mesure du 26/10 (NKCraft, tests/sonde_demarrage.py) : l'atlas d'Inter avec le repli CJK coutait ~570 ms
 		// avant la premiere image, pour des ideogrammes que l'interface affiche rarement (un nom de fichier chinois).
 		// Desormais, une police a replis externes se construit SANS les ideogrammes ; le premier texte AFFICHE qui en
-		// contient (NkGuiDrawList, NkGuiPolicesSignalerTexte) les demande, et l'atlas se refait ENTRE deux images
-		// (NkGuiPolicesAppliquerDemandes, appele en debut d'image par le rendu) : le texte s'affiche juste des
+		// contient (NkGuiDrawList, NkGuiFontsReportText) les demande, et l'atlas se refait ENTRE deux images
+		// (NkGuiFontsApplyRequests, appele en debut d'image par le rendu) : le texte s'affiche juste des
 		// l'image suivante. Le texte latin est rendu a l'identique (memes glyphes, meme rasterisation).
 		// `NK_POLICE_CJK=immediat` : l'ancien chemin (les ideogrammes des le chargement).
 		/**
 		 * @brief Choisit si les idéogrammes se chargent à la demande (premier texte affiché qui en porte) ou dès le
 		 * chargement.
-		 * @param aLaDemande Vrai : à la demande ; faux : dès le chargement (l'ancien chemin).
+		 * @param aTheRequest Vrai : à la demande ; faux : dès le chargement (l'ancien chemin).
 		 * @note Sans cet appel, la variable NK_POLICE_CJK décide au premier usage (« immediat » : dès le chargement).
 		 */
-		NKENTSEU_NKGUI_API void NkSetCjkALaDemande(bool aLaDemande) noexcept;
+		NKENTSEU_NKGUI_API void NkSetCjkOnDemand(bool aTheRequest) noexcept;
 		/**
 		 * @brief Indique si les idéogrammes se chargent à la demande.
-		 * @return Vrai à la demande ; lu dans NK_POLICE_CJK au premier appel si NkSetCjkALaDemande n'a rien posé.
+		 * @return Vrai à la demande ; lu dans NK_POLICE_CJK au premier appel si NkSetCjkOnDemand n'a rien posé.
 		 */
-		NKENTSEU_NKGUI_API bool NkCjkALaDemande() noexcept;
+		NKENTSEU_NKGUI_API bool NkCjkOnDemand() noexcept;
 		/**
 		 * @brief Un texte va etre affiche avec `face` : s'il porte un ideogramme absent de la face, la police qui la possede
 		 * le demande. Cout : un passage sur les octets du texte, rien sans octet >= 0xE2.
 		 * @param face La face qui va afficher le texte.
-		 * @param debut Début du texte UTF-8.
-		 * @param fin Fin exclue du texte.
+		 * @param start Début du texte UTF-8.
+		 * @param end Fin exclue du texte.
 		 */
-		NKENTSEU_NKGUI_API void NkGuiPolicesSignalerTexte(const NkFont *face, const char *debut, const char *fin) noexcept;
+		NKENTSEU_NKGUI_API void NkGuiFontsReportText(const NkFont *face, const char *start, const char *end) noexcept;
 		/**
 		 * @brief Refait les polices qui ont demande les ideogrammes ; `televerser` renvoie chaque atlas refait au GPU (meme
 		 * texId). Rend le nombre de polices refaites. A appeler hors d'une image (aucune face n'est en usage).
 		 */
-		using NkGuiTeleverserPolice = bool (*)(uint32 texId, const uint8 *pixels, int32 w, int32 h, void *user);
+		using NkGuiUploadFont = bool (*)(uint32 texId, const uint8 *pixels, int32 w, int32 h, void *user);
 		/**
 		 * @brief Refait, avec les idéogrammes, l'atlas des polices qui les ont demandés.
-		 * @param televerser Rappel qui renvoie chaque atlas refait au GPU sous le même `texId` ; nul : aucun envoi.
+		 * @param upload Rappel qui renvoie chaque atlas refait au GPU sous le même `texId` ; nul : aucun envoi.
 		 * @param user Donnée passée telle quelle au rappel.
 		 * @return Le nombre de polices refaites, réussies ou non ; 0 sous la contre-épreuve NK_POLICE_CJK=sans-repli.
 		 * @note À appeler hors d'une image, quand aucune face n'est en usage.
 		 */
-		NKENTSEU_NKGUI_API uint32 NkGuiPolicesAppliquerDemandes(NkGuiTeleverserPolice televerser, void *user) noexcept;
+		NKENTSEU_NKGUI_API uint32 NkGuiFontsApplyRequests(NkGuiUploadFont upload, void *user) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

@@ -68,9 +68,9 @@ namespace nkentseu {
 				/// (son constructeur). Faux, 1 (defaut) : l'atlas d'avant, a l'identique.
 				bool mPolicesNettes = false;
 				float32 mGammaPolices = 1.f;
-				/// (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::calageVertical et calageHampes :
+				/// (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::verticalAlignment et stemAlignment :
 				/// hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de couverture
-				/// (NkGuiFont::contrasteCouverture). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
+				/// (NkGuiFont::coverageContrast). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
 				bool mCalagePolices = false;
 				float32 mContrastePolices = 0.f;
 
@@ -329,9 +329,9 @@ namespace nkentseu {
 					const math::NkVec2u size = target.GetSize();
 					mGuiContext.BeginFrame(mLastDelta);
 					// (03/12/2026, antialiasing-1) LE LISSAGE COUPE l'est aussi pour la frange des traits de NKGui (le
-					// pixel art) ; une application qui pose elle-meme traitsLisses dans OnDraw garde le dernier mot.
-					mGuiContext.dl.traitsLisses = Lissage() != 0;
-					mGuiContext.dlOverlay.traitsLisses = Lissage() != 0;
+					// pixel art) ; une application qui pose elle-meme smoothLines dans OnDraw garde le dernier mot.
+					mGuiContext.dl.smoothLines = Lissage() != 0;
+					mGuiContext.dlOverlay.smoothLines = Lissage() != 0;
 					OnDraw(mGuiContext.dl);
 					mGuiContext.EndFrame();
 					mGuiBackend.Submit(mGuiContext.dl, size.x, size.y);
@@ -466,12 +466,12 @@ namespace nkentseu {
 					mFontTitle.texId = mFontBody.texId + 1u;
 					mFontSmall.texId = mFontBody.texId + 2u;
 					// (27/11/2026, scripts-22, la nettete du texte) le reglage que l'application a pose (defaut : aucun)
-					mFontBody.nette = mFontTitle.nette = mFontSmall.nette = mPolicesNettes;
-					mFontBody.gammaCouverture = mFontTitle.gammaCouverture = mFontSmall.gammaCouverture = mGammaPolices;
+					mFontBody.sharp = mFontTitle.sharp = mFontSmall.sharp = mPolicesNettes;
+					mFontBody.coverageGamma = mFontTitle.coverageGamma = mFontSmall.coverageGamma = mGammaPolices;
 					// (scripts-23) le calage et le contraste
-					mFontBody.calageVertical = mFontTitle.calageVertical = mFontSmall.calageVertical = mCalagePolices;
-					mFontBody.calageHampes = mFontTitle.calageHampes = mFontSmall.calageHampes = mCalagePolices;
-					mFontBody.contrasteCouverture = mFontTitle.contrasteCouverture = mFontSmall.contrasteCouverture = mContrastePolices;
+					mFontBody.verticalAlignment = mFontTitle.verticalAlignment = mFontSmall.verticalAlignment = mCalagePolices;
+					mFontBody.stemAlignment = mFontTitle.stemAlignment = mFontSmall.stemAlignment = mCalagePolices;
+					mFontBody.coverageContrast = mFontTitle.coverageContrast = mFontSmall.coverageContrast = mContrastePolices;
 					// (16/12/2026, nkora-ios-2) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran demandent un
 					// atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire graphique sur un telephone.
 					// Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build). Contre-epreuve : atlas-carre.

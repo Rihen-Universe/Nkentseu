@@ -15,11 +15,11 @@ namespace nkentseu {
 
 		namespace detail {
 
-			inline bool NkGGEspace(char c) noexcept {
+			inline bool NkGGSpace(char c) noexcept {
 				return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 			}
 
-			inline bool NkGGMotEgal(const NkString &a, const char *b) noexcept {
+			inline bool NkGGWordEqual(const NkString &a, const char *b) noexcept {
 				uint32 i = 0;
 				for (; i < (uint32)a.Size(); ++i)
 					if (b[i] == '\0' || a.CStr()[i] != b[i])
@@ -28,73 +28,73 @@ namespace nkentseu {
 			}
 
 			/// Un nœud lu : son nom, son type, et ses broches écrites.
-			struct NkGGBroche {
-					NkString nom;
-					NkString valeur; ///< telle qu'écrite : `"nom"`, `12`, `n2.value`
+			struct NkGGPin {
+					NkString name;
+					NkString value; ///< telle qu'écrite : `"nom"`, `12`, `n2.value`
 			};
-			struct NkGGNoeud {
-					NkString nom;
+			struct NkGGNode {
+					NkString name;
 					NkString type;
-					NkVector<NkGGBroche> broches;
+					NkVector<NkGGPin> pins;
 					/// ⚠️ MARQUE D'EXPANSION EN COURS, et elle existe pour les
 					///    cycles : un nœud pur qui se lit lui-même bouclerait
 					///    indéfiniment. §6.2 nomme ce refus (« cycle de nœuds
 					///    purs »).
-					bool enCours = false;
+					bool inProgress = false;
 			};
 			/// Un fil : `de.broche -> vers.broche`.
-			struct NkGGFil {
-					NkString deNoeud, deBroche, versNoeud, versBroche;
+			struct NkGGWire {
+					NkString ofNode, ofPin, toNode, toPin;
 			};
 
-			struct NkGGGraphe {
-					NkVector<NkGGNoeud> noeuds;
-					NkVector<NkGGFil> fils;
+			struct NkGGGraph {
+					NkVector<NkGGNode> nodes;
+					NkVector<NkGGWire> children;
 
-					NkGGNoeud *Trouver(const NkString &n) noexcept {
-						for (uint32 i = 0; i < (uint32)noeuds.Size(); ++i)
-							if (noeuds[i].nom.Compare(n) == 0)
-								return &noeuds[i];
+					NkGGNode *Find(const NkString &n) noexcept {
+						for (uint32 i = 0; i < (uint32)nodes.Size(); ++i)
+							if (nodes[i].name.Compare(n) == 0)
+								return &nodes[i];
 						return nullptr;
 					}
 					/// La valeur écrite d'une broche d'entrée, ou vide.
-					const NkString *Broche(const NkGGNoeud &n, const char *nom) const noexcept {
-						for (uint32 i = 0; i < (uint32)n.broches.Size(); ++i)
-							if (NkGGMotEgal(n.broches[i].nom, nom))
-								return &n.broches[i].valeur;
+					const NkString *Pin(const NkGGNode &n, const char *name) const noexcept {
+						for (uint32 i = 0; i < (uint32)n.pins.Size(); ++i)
+							if (NkGGWordEqual(n.pins[i].name, name))
+								return &n.pins[i].value;
 						return nullptr;
 					}
 					/// Le nœud branché SUR cette entrée de données, s'il y en a un.
-					const NkGGFil *FilVers(const NkString &noeud, const char *broche) const noexcept {
-						for (uint32 i = 0; i < (uint32)fils.Size(); ++i)
-							if (fils[i].versNoeud.Compare(noeud) == 0
-								&& NkGGMotEgal(fils[i].versBroche, broche))
-								return &fils[i];
+					const NkGGWire *WireTo(const NkString &node, const char *pin) const noexcept {
+						for (uint32 i = 0; i < (uint32)children.Size(); ++i)
+							if (children[i].toNode.Compare(node) == 0
+								&& NkGGWordEqual(children[i].toPin, pin))
+								return &children[i];
 						return nullptr;
 					}
 					/// La suite d'exécution partant de cette sortie.
-					const NkGGFil *FilDe(const NkString &noeud, const char *broche) const noexcept {
-						for (uint32 i = 0; i < (uint32)fils.Size(); ++i)
-							if (fils[i].deNoeud.Compare(noeud) == 0
-								&& NkGGMotEgal(fils[i].deBroche, broche))
-								return &fils[i];
+					const NkGGWire *WireFrom(const NkString &node, const char *pin) const noexcept {
+						for (uint32 i = 0; i < (uint32)children.Size(); ++i)
+							if (children[i].ofNode.Compare(node) == 0
+								&& NkGGWordEqual(children[i].ofPin, pin))
+								return &children[i];
 						return nullptr;
 					}
 			};
 
 			/// Le lecteur de la tranche : `behavior "nom" (Evt)? graph { … }`.
-			class NkGGLecteur {
+			class NkGGReader {
 				public:
-					NkGGLecteur(NkStringView s) noexcept : mS(s), mI(0) {
+					NkGGReader(NkStringView s) noexcept : mS(s), mI(0) {
 					}
 
-					void SauterEspaces() noexcept {
-						while (mI < mS.Size() && NkGGEspace(mS.Data()[mI]))
+					void SkipSpaces() noexcept {
+						while (mI < mS.Size() && NkGGSpace(mS.Data()[mI]))
 							++mI;
 					}
 
-					bool Mot(const char *m) noexcept {
-						SauterEspaces();
+					bool Word(const char *m) noexcept {
+						SkipSpaces();
 						uint32 k = 0;
 						while (m[k] && mI + k < mS.Size() && mS.Data()[mI + k] == m[k])
 							++k;
@@ -112,7 +112,7 @@ namespace nkentseu {
 					}
 
 					bool Car(char c) noexcept {
-						SauterEspaces();
+						SkipSpaces();
 						if (mI < mS.Size() && mS.Data()[mI] == c) {
 							++mI;
 							return true;
@@ -120,14 +120,14 @@ namespace nkentseu {
 						return false;
 					}
 
-					char Regarder() noexcept {
-						SauterEspaces();
+					char Look() noexcept {
+						SkipSpaces();
 						return mI < mS.Size() ? mS.Data()[mI] : '\0';
 					}
 
 					/// Un identifiant nu.
-					bool Identifiant(NkString &out) noexcept {
-						SauterEspaces();
+					bool Identifier(NkString &out) noexcept {
+						SkipSpaces();
 						out = NkString();
 						while (mI < mS.Size()) {
 							const char c = mS.Data()[mI];
@@ -144,8 +144,8 @@ namespace nkentseu {
 
 					/// Une chaîne entre guillemets, GUILLEMETS COMPRIS — c'est ce que
 					/// le script attend, et les retirer ici obligerait à les remettre.
-					bool Chaine(NkString &out) noexcept {
-						SauterEspaces();
+					bool String(NkString &out) noexcept {
+						SkipSpaces();
 						if (mI >= mS.Size() || mS.Data()[mI] != '"')
 							return false;
 						out = NkString("\"");
@@ -163,14 +163,14 @@ namespace nkentseu {
 
 					/// La valeur d'une broche : chaîne, nombre, identifiant ou
 					/// référence `n2.value`. Rendue TELLE QU'ÉCRITE.
-					bool Valeur(NkString &out) noexcept {
-						SauterEspaces();
-						if (Regarder() == '"')
-							return Chaine(out);
+					bool Value(NkString &out) noexcept {
+						SkipSpaces();
+						if (Look() == '"')
+							return String(out);
 						out = NkString();
 						while (mI < mS.Size()) {
 							const char c = mS.Data()[mI];
-							if (c == ',' || c == '}' || NkGGEspace(c))
+							if (c == ',' || c == '}' || NkGGSpace(c))
 								break;
 							const char d[2] = {c, '\0'};
 							out += d;
@@ -179,8 +179,8 @@ namespace nkentseu {
 						return out.Size() > 0u;
 					}
 
-					bool Fini() noexcept {
-						SauterEspaces();
+					bool Finished() noexcept {
+						SkipSpaces();
 						return mI >= mS.Size();
 					}
 
@@ -197,24 +197,24 @@ namespace nkentseu {
 			///    DERNIER point parce qu'un chemin de modèle en contient
 			///    plusieurs. Deux règles opposées pour deux grammaires — et les
 			///    confondre ferait chercher un nœud nommé `n2.value`.
-			inline bool NkGGCouper(const NkString &ref, NkString &noeud, NkString &broche) noexcept {
+			inline bool NkGGCut(const NkString &ref, NkString &node, NkString &pin) noexcept {
 				const char *p = ref.CStr();
 				uint32 i = 0;
 				while (p[i] && p[i] != '.')
 					++i;
 				if (!p[i])
 					return false;
-				noeud = NkString();
+				node = NkString();
 				for (uint32 k = 0; k < i; ++k) {
 					const char d[2] = {p[k], '\0'};
-					noeud += d;
+					node += d;
 				}
-				broche = NkString();
+				pin = NkString();
 				for (uint32 k = i + 1u; p[k]; ++k) {
 					const char d[2] = {p[k], '\0'};
-					broche += d;
+					pin += d;
 				}
-				return noeud.Size() > 0u && broche.Size() > 0u;
+				return node.Size() > 0u && pin.Size() > 0u;
 			}
 
 			/// La liste FERMÉE des nœuds purs que ce compilateur sait traduire.
@@ -222,13 +222,13 @@ namespace nkentseu {
 			/// ⚠️ ELLE EST FERMÉE, ET C'EST LE POINT. Traduire « ce qui ressemble
 			///    à » produirait un script que personne n'a écrit. Un type absent
 			///    d'ici fait refuser le graphe ENTIER, avec son nom.
-			inline bool NkGGEstPur(const NkString &t) noexcept {
-				static const char *kPurs[] = {
+			inline bool NkGGIsPure(const NkString &t) noexcept {
+				static const char *kPure[] = {
 					"Literal",	"GetWidgetValue", "GetVariable", "IsEmpty",	 "Length",
 					"Contains", "Matches",		  "Not",		 "And",		 "Or",
 					"Compare",	"Add",			  "Subtract",	 "Multiply", "Divide"};
-				for (uint32 i = 0; i < (uint32)(sizeof(kPurs) / sizeof(char *)); ++i)
-					if (NkGGMotEgal(t, kPurs[i]))
+				for (uint32 i = 0; i < (uint32)(sizeof(kPure) / sizeof(char *)); ++i)
+					if (NkGGWordEqual(t, kPure[i]))
 						return true;
 				return false;
 			}
@@ -238,18 +238,18 @@ namespace nkentseu {
 			/// ⚠️ ELLE EST RÉCURSIVE, ET LE CYCLE EST REFUSÉ, PAS BORNÉ. Une
 			///    profondeur maximale donnerait un graphe à moitié compilé — un
 			///    défaut silencieux, exactement ce que §6.2 interdit.
-			inline bool NkGGExpression(NkGGGraphe &g, const NkString &noeud, const char *broche,
-									   NkString &out, NkGuiRapportGraphe &rap) noexcept;
+			inline bool NkGGExpression(NkGGGraph &g, const NkString &node, const char *pin,
+									   NkString &out, NkGuiGraphReport &rap) noexcept;
 
 			/// La valeur d'une ENTRÉE de données : le fil s'il existe, sinon la
 			/// valeur écrite, sinon le défaut demandé.
-			inline bool NkGGEntree(NkGGGraphe &g, const NkGGNoeud &n, const char *broche,
-								   const char *defaut, NkString &out,
-								   NkGuiRapportGraphe &rap) noexcept {
-				const NkGGFil *f = g.FilVers(n.nom, broche);
+			inline bool NkGGInput(NkGGGraph &g, const NkGGNode &n, const char *pin,
+								   const char *fallback, NkString &out,
+								   NkGuiGraphReport &rap) noexcept {
+				const NkGGWire *f = g.WireTo(n.name, pin);
 				if (f)
-					return NkGGExpression(g, f->deNoeud, f->deBroche.CStr(), out, rap);
-				const NkString *v = g.Broche(n, broche);
+					return NkGGExpression(g, f->ofNode, f->ofPin.CStr(), out, rap);
+				const NkString *v = g.Pin(n, pin);
 				if (v) {
 					// 🔴 UNE VALEUR ÉCRITE `n3.result` EST UNE LIAISON, PAS DU TEXTE.
 					//    C'est la graphie du §6.5 — `node n4 Branch { cond =
@@ -263,78 +263,78 @@ namespace nkentseu {
 					//    passait pour la mauvaise raison : le graphe et le script
 					//    donnaient le même état par coïncidence. *Un vert obtenu pour
 					//    une raison fausse est plus coûteux qu'un rouge.*
-					NkString ref, brocheRef;
-					if (NkGGCouper(*v, ref, brocheRef) && g.Trouver(ref))
-						return NkGGExpression(g, ref, brocheRef.CStr(), out, rap);
+					NkString ref, pinRef;
+					if (NkGGCut(*v, ref, pinRef) && g.Find(ref))
+						return NkGGExpression(g, ref, pinRef.CStr(), out, rap);
 					out = *v;
 					return true;
 				}
-				if (defaut) {
-					out = NkString(defaut);
+				if (fallback) {
+					out = NkString(fallback);
 					return true;
 				}
 				NkString c("E-GRAPHE ");
-				c += n.nom;
+				c += n.name;
 				c += " (";
 				c += n.type;
 				c += ") : l'entree `";
-				c += broche;
+				c += pin;
 				c += "` n'est ni reliee ni ecrite";
 				rap.causes.PushBack(c);
 				return false;
 			}
 
-			inline bool NkGGExpression(NkGGGraphe &g, const NkString &noeud, const char *broche,
-									   NkString &out, NkGuiRapportGraphe &rap) noexcept {
-				(void)broche;
-				NkGGNoeud *n = g.Trouver(noeud);
+			inline bool NkGGExpression(NkGGGraph &g, const NkString &node, const char *pin,
+									   NkString &out, NkGuiGraphReport &rap) noexcept {
+				(void)pin;
+				NkGGNode *n = g.Find(node);
 				if (!n) {
 					NkString c("E-GRAPHE : un fil part du noeud inconnu `");
-					c += noeud;
+					c += node;
 					c += "`";
 					rap.causes.PushBack(c);
 					return false;
 				}
-				if (!NkGGEstPur(n->type)) {
+				if (!NkGGIsPure(n->type)) {
 					NkString c("E-GRAPHE ");
-					c += n->nom;
+					c += n->name;
 					c += " (";
 					c += n->type;
 					c += ") : ce type n'a pas d'equivalent d'EXPRESSION dans le script";
 					rap.causes.PushBack(c);
 					return false;
 				}
-				if (n->enCours) {
+				if (n->inProgress) {
 					NkString c("E-GRAPHE ");
-					c += n->nom;
+					c += n->name;
 					c += " : cycle de noeuds purs";
 					rap.causes.PushBack(c);
 					return false;
 				}
-				n->enCours = true;
+				n->inProgress = true;
 				bool ok = true;
 				NkString a, b;
 
-				if (NkGGMotEgal(n->type, "Literal")) {
-					ok = NkGGEntree(g, *n, "value", nullptr, out, rap);
-				} else if (NkGGMotEgal(n->type, "GetVariable")) {
-					ok = NkGGEntree(g, *n, "name", nullptr, out, rap);
+				if (NkGGWordEqual(n->type, "Literal")) {
+					ok = NkGGInput(g, *n, "value", nullptr, out, rap);
+				} else if (NkGGWordEqual(n->type, "GetVariable")) {
+					ok = NkGGInput(g, *n, "name", nullptr, out, rap);
 					// Le nom d'une variable s'ecrit nu dans le script : on retire
 					// les guillemets s'il en porte.
 					if (ok && out.Size() >= 2u && out.CStr()[0] == '"') {
-						NkString nu;
+						NkString bare;
 						for (uint32 k = 1u; k + 1u < (uint32)out.Size(); ++k) {
 							const char d[2] = {out.CStr()[k], '\0'};
-							nu += d;
+							bare += d;
 						}
-						out = nu;
+						out = bare;
 					}
-				} else if (NkGGMotEgal(n->type, "GetWidgetValue")) {
+				} else if (NkGGWordEqual(n->type, "GetWidgetValue")) {
 					// `GetWidgetValue { target = "nom", field = text }` devient
 					// `"nom".text` — la graphie EXACTE du script, guillemets
 					// compris, parce qu'un identifiant peut contenir un point.
-					ok = NkGGEntree(g, *n, "target", nullptr, a, rap)
-						 && NkGGEntree(g, *n, "field", "value", b, rap);
+					ok = NkGGInput(g, *n, "target", nullptr, a, rap)
+						 && NkGGInput(g, *n, "field", "value", b, rap);
 					if (ok) {
 						out = a;
 						out += ".";
@@ -348,49 +348,49 @@ namespace nkentseu {
 							out += b;
 						}
 					}
-				} else if (NkGGMotEgal(n->type, "IsEmpty") || NkGGMotEgal(n->type, "Length")) {
-					ok = NkGGEntree(g, *n, "value", nullptr, a, rap);
+				} else if (NkGGWordEqual(n->type, "IsEmpty") || NkGGWordEqual(n->type, "Length")) {
+					ok = NkGGInput(g, *n, "value", nullptr, a, rap);
 					if (ok) {
-						out = NkString(NkGGMotEgal(n->type, "IsEmpty") ? "empty(" : "length(");
+						out = NkString(NkGGWordEqual(n->type, "IsEmpty") ? "empty(" : "length(");
 						out += a;
 						out += ")";
 					}
-				} else if (NkGGMotEgal(n->type, "Contains") || NkGGMotEgal(n->type, "Matches")) {
-					ok = NkGGEntree(g, *n, "a", nullptr, a, rap)
-						 && NkGGEntree(g, *n, "b", nullptr, b, rap);
+				} else if (NkGGWordEqual(n->type, "Contains") || NkGGWordEqual(n->type, "Matches")) {
+					ok = NkGGInput(g, *n, "a", nullptr, a, rap)
+						 && NkGGInput(g, *n, "b", nullptr, b, rap);
 					if (ok) {
-						out = NkString(NkGGMotEgal(n->type, "Contains") ? "contains(" : "matches(");
+						out = NkString(NkGGWordEqual(n->type, "Contains") ? "contains(" : "matches(");
 						out += a;
 						out += ", ";
 						out += b;
 						out += ")";
 					}
-				} else if (NkGGMotEgal(n->type, "Not")) {
-					ok = NkGGEntree(g, *n, "a", nullptr, a, rap);
+				} else if (NkGGWordEqual(n->type, "Not")) {
+					ok = NkGGInput(g, *n, "a", nullptr, a, rap);
 					if (ok) {
 						out = NkString("not (");
 						out += a;
 						out += ")";
 					}
-				} else if (NkGGMotEgal(n->type, "Compare")) {
+				} else if (NkGGWordEqual(n->type, "Compare")) {
 					NkString op;
-					ok = NkGGEntree(g, *n, "a", nullptr, a, rap)
-						 && NkGGEntree(g, *n, "op", "\"==\"", op, rap)
-						 && NkGGEntree(g, *n, "b", nullptr, b, rap);
+					ok = NkGGInput(g, *n, "a", nullptr, a, rap)
+						 && NkGGInput(g, *n, "op", "\"==\"", op, rap)
+						 && NkGGInput(g, *n, "b", nullptr, b, rap);
 					if (ok) {
-						NkString nu;
+						NkString bare;
 						if (op.Size() >= 2u && op.CStr()[0] == '"') {
 							for (uint32 k = 1u; k + 1u < (uint32)op.Size(); ++k) {
 								const char d[2] = {op.CStr()[k], '\0'};
-								nu += d;
+								bare += d;
 							}
 						} else {
-							nu = op;
+							bare = op;
 						}
 						out = NkString("(");
 						out += a;
 						out += " ";
-						out += nu;
+						out += bare;
 						out += " ";
 						out += b;
 						out += ")";
@@ -398,14 +398,14 @@ namespace nkentseu {
 				} else {
 					// And / Or / Add / Subtract / Multiply / Divide : deux entrées,
 					// un opérateur, et rien d'autre.
-					const char *sym = NkGGMotEgal(n->type, "And")		? "&&"
-									  : NkGGMotEgal(n->type, "Or")		? "||"
-									  : NkGGMotEgal(n->type, "Add")		? "+"
-									  : NkGGMotEgal(n->type, "Subtract") ? "-"
-									  : NkGGMotEgal(n->type, "Multiply") ? "*"
+					const char *sym = NkGGWordEqual(n->type, "And")		? "&&"
+									  : NkGGWordEqual(n->type, "Or")		? "||"
+									  : NkGGWordEqual(n->type, "Add")		? "+"
+									  : NkGGWordEqual(n->type, "Subtract") ? "-"
+									  : NkGGWordEqual(n->type, "Multiply") ? "*"
 																		 : "/";
-					ok = NkGGEntree(g, *n, "a", nullptr, a, rap)
-						 && NkGGEntree(g, *n, "b", nullptr, b, rap);
+					ok = NkGGInput(g, *n, "a", nullptr, a, rap)
+						 && NkGGInput(g, *n, "b", nullptr, b, rap);
 					if (ok) {
 						out = NkString("(");
 						out += a;
@@ -416,29 +416,29 @@ namespace nkentseu {
 						out += ")";
 					}
 				}
-				n->enCours = false;
+				n->inProgress = false;
 				return ok;
 			}
 
 			/// Compile une CHAÎNE D'EXÉCUTION en instructions de script.
-			inline bool NkGGChaine(NkGGGraphe &g, const NkString &depart, NkString &out,
-								   NkGuiRapportGraphe &rap, uint32 profondeur) noexcept {
+			inline bool NkGGString(NkGGGraph &g, const NkString &start, NkString &out,
+								   NkGuiGraphReport &rap, uint32 depth) noexcept {
 				// ⚠️ UNE PROFONDEUR MAXIMALE ICI N'EST PAS UNE APPROXIMATION : un
 				//    fil d'exécution qui REMONTE est une boucle hors des nœuds de
 				//    boucle, et §6.6 la nomme comme non traduisible en script. La
 				//    borne l'attrape ; le refus la nomme.
-				if (profondeur > 256u) {
+				if (depth > 256u) {
 					rap.causes.PushBack(
 						NkString("E-GRAPHE : un fil d'execution remonte (boucle hors "
 								 "des noeuds de boucle) — intraduisible en script"));
 					return false;
 				}
-				NkString courant = depart;
-				while (courant.Size() > 0u) {
-					NkGGNoeud *n = g.Trouver(courant);
+				NkString current = start;
+				while (current.Size() > 0u) {
+					NkGGNode *n = g.Find(current);
 					if (!n) {
 						NkString c("E-GRAPHE : un fil d'execution arrive au noeud inconnu `");
-						c += courant;
+						c += current;
 						c += "`";
 						rap.causes.PushBack(c);
 						return false;
@@ -446,57 +446,57 @@ namespace nkentseu {
 					NkString a, b, v;
 					const NkString type = n->type;
 
-					if (NkGGMotEgal(type, "Comment") || NkGGMotEgal(type, "Reroute")) {
+					if (NkGGWordEqual(type, "Comment") || NkGGWordEqual(type, "Reroute")) {
 						// Sans effet à l'exécution (§6.3, « Organisation »).
-					} else if (NkGGMotEgal(type, "Branch")) {
-						if (!NkGGEntree(g, *n, "cond", nullptr, a, rap))
+					} else if (NkGGWordEqual(type, "Branch")) {
+						if (!NkGGInput(g, *n, "cond", nullptr, a, rap))
 							return false;
 						out += "if ";
 						out += a;
 						out += " {\n";
-						const NkGGFil *vrai = g.FilDe(n->nom, "true");
-						if (vrai && !NkGGChaine(g, vrai->versNoeud, out, rap, profondeur + 1u))
+						const NkGGWire *trueValue = g.WireFrom(n->name, "true");
+						if (trueValue && !NkGGString(g, trueValue->toNode, out, rap, depth + 1u))
 							return false;
 						out += "} else {\n";
-						const NkGGFil *faux = g.FilDe(n->nom, "false");
-						if (faux && !NkGGChaine(g, faux->versNoeud, out, rap, profondeur + 1u))
+						const NkGGWire *falseValue = g.WireFrom(n->name, "false");
+						if (falseValue && !NkGGString(g, falseValue->toNode, out, rap, depth + 1u))
 							return false;
 						out += "}\n";
 						// ⚠️ UN `Branch` NE CONTINUE PAS APRÈS LUI. Ses deux sorties
 						//    SONT sa suite ; chercher un `exec` de plus produirait
 						//    des instructions exécutées dans les deux branches.
 						return true;
-					} else if (NkGGMotEgal(type, "Sequence")) {
+					} else if (NkGGWordEqual(type, "Sequence")) {
 						// `then1…thenN`, dans l'ordre écrit.
 						for (uint32 k = 1; k <= 9u; ++k) {
-							char nom[8] = {'t', 'h', 'e', 'n', (char)('0' + (char)k), '\0'};
-							const NkGGFil *f = g.FilDe(n->nom, nom);
-							if (f && !NkGGChaine(g, f->versNoeud, out, rap, profondeur + 1u))
+							char name[8] = {'t', 'h', 'e', 'n', (char)('0' + (char)k), '\0'};
+							const NkGGWire *f = g.WireFrom(n->name, name);
+							if (f && !NkGGString(g, f->toNode, out, rap, depth + 1u))
 								return false;
 						}
 						return true;
-					} else if (NkGGMotEgal(type, "SetVariable")) {
-						if (!NkGGEntree(g, *n, "name", nullptr, a, rap)
-							|| !NkGGEntree(g, *n, "value", nullptr, b, rap))
+					} else if (NkGGWordEqual(type, "SetVariable")) {
+						if (!NkGGInput(g, *n, "name", nullptr, a, rap)
+							|| !NkGGInput(g, *n, "value", nullptr, b, rap))
 							return false;
-						NkString nu;
+						NkString bare;
 						if (a.Size() >= 2u && a.CStr()[0] == '"') {
 							for (uint32 k = 1u; k + 1u < (uint32)a.Size(); ++k) {
 								const char d[2] = {a.CStr()[k], '\0'};
-								nu += d;
+								bare += d;
 							}
 						} else {
-							nu = a;
+							bare = a;
 						}
 						out += "set ";
-						out += nu;
+						out += bare;
 						out += " = ";
 						out += b;
 						out += "\n";
-					} else if (NkGGMotEgal(type, "SetWidgetProperty")) {
-						if (!NkGGEntree(g, *n, "target", nullptr, a, rap)
-							|| !NkGGEntree(g, *n, "prop", nullptr, b, rap)
-							|| !NkGGEntree(g, *n, "value", nullptr, v, rap))
+					} else if (NkGGWordEqual(type, "SetWidgetProperty")) {
+						if (!NkGGInput(g, *n, "target", nullptr, a, rap)
+							|| !NkGGInput(g, *n, "prop", nullptr, b, rap)
+							|| !NkGGInput(g, *n, "value", nullptr, v, rap))
 							return false;
 						NkString prop;
 						if (b.Size() >= 2u && b.CStr()[0] == '"') {
@@ -514,82 +514,82 @@ namespace nkentseu {
 						out += " = ";
 						out += v;
 						out += "\n";
-					} else if (NkGGMotEgal(type, "Show") || NkGGMotEgal(type, "Hide")
-							   || NkGGMotEgal(type, "Toggle") || NkGGMotEgal(type, "Enable")
-							   || NkGGMotEgal(type, "Focus")) {
-						if (!NkGGEntree(g, *n, "target", nullptr, a, rap))
+					} else if (NkGGWordEqual(type, "Show") || NkGGWordEqual(type, "Hide")
+							   || NkGGWordEqual(type, "Toggle") || NkGGWordEqual(type, "Enable")
+							   || NkGGWordEqual(type, "Focus")) {
+						if (!NkGGInput(g, *n, "target", nullptr, a, rap))
 							return false;
-						out += NkGGMotEgal(type, "Show")	 ? "show "
-							   : NkGGMotEgal(type, "Hide")	 ? "hide "
-							   : NkGGMotEgal(type, "Toggle") ? "toggle "
-							   : NkGGMotEgal(type, "Enable") ? "enable "
+						out += NkGGWordEqual(type, "Show")	 ? "show "
+							   : NkGGWordEqual(type, "Hide")	 ? "hide "
+							   : NkGGWordEqual(type, "Toggle") ? "toggle "
+							   : NkGGWordEqual(type, "Enable") ? "enable "
 															 : "focus ";
 						out += a;
 						out += "\n";
-					} else if (NkGGMotEgal(type, "Disable")) {
-						if (!NkGGEntree(g, *n, "target", nullptr, a, rap))
+					} else if (NkGGWordEqual(type, "Disable")) {
+						if (!NkGGInput(g, *n, "target", nullptr, a, rap))
 							return false;
 						out += "disable ";
 						out += a;
-						if (NkGGEntree(g, *n, "because", "\"\"", b, rap) && b.Size() > 2u) {
+						if (NkGGInput(g, *n, "because", "\"\"", b, rap) && b.Size() > 2u) {
 							out += " because ";
 							out += b;
 						}
 						out += "\n";
-					} else if (NkGGMotEgal(type, "Toast") || NkGGMotEgal(type, "SetTheme")) {
-						if (!NkGGEntree(g, *n, NkGGMotEgal(type, "Toast") ? "text" : "name",
+					} else if (NkGGWordEqual(type, "Toast") || NkGGWordEqual(type, "SetTheme")) {
+						if (!NkGGInput(g, *n, NkGGWordEqual(type, "Toast") ? "text" : "name",
 										nullptr, a, rap))
 							return false;
-						out += NkGGMotEgal(type, "Toast") ? "toast " : "theme ";
+						out += NkGGWordEqual(type, "Toast") ? "toast " : "theme ";
 						out += a;
 						out += "\n";
-					} else if (NkGGMotEgal(type, "OpenScreen")) {
-						if (!NkGGEntree(g, *n, "screen", nullptr, a, rap))
+					} else if (NkGGWordEqual(type, "OpenScreen")) {
+						if (!NkGGInput(g, *n, "screen", nullptr, a, rap))
 							return false;
 						out += "open ";
 						out += a;
-						if (NkGGEntree(g, *n, "modal", "false", b, rap)
-							&& NkGGMotEgal(b, "true"))
+						if (NkGGInput(g, *n, "modal", "false", b, rap)
+							&& NkGGWordEqual(b, "true"))
 							out += " as modal";
 						out += "\n";
-					} else if (NkGGMotEgal(type, "CloseScreen")) {
+					} else if (NkGGWordEqual(type, "CloseScreen")) {
 						out += "close";
-						if (NkGGEntree(g, *n, "screen", "", a, rap) && a.Size() > 0u) {
+						if (NkGGInput(g, *n, "screen", "", a, rap) && a.Size() > 0u) {
 							out += " ";
 							out += a;
 						}
 						out += "\n";
-					} else if (NkGGMotEgal(type, "Back")) {
+					} else if (NkGGWordEqual(type, "Back")) {
 						out += "back\n";
-					} else if (NkGGMotEgal(type, "CallCallback") || NkGGMotEgal(type, "Emit")) {
-						if (!NkGGEntree(g, *n, "name", nullptr, a, rap))
+					} else if (NkGGWordEqual(type, "CallCallback") || NkGGWordEqual(type, "Emit")) {
+						if (!NkGGInput(g, *n, "name", nullptr, a, rap))
 							return false;
-						out += NkGGMotEgal(type, "Emit") ? "emit " : "Callback ";
+						out += NkGGWordEqual(type, "Emit") ? "emit " : "Callback ";
 						out += a;
 						out += "(";
 						// ⚠️ LES ARGUMENTS SONT LES BROCHES ÉCRITES AUTRES QUE `name`,
 						//    DANS L'ORDRE DU FICHIER. Le graphe ne porte pas la
 						//    signature ; inventer un ordre ferait passer le mauvais
 						//    argument à la bonne fonction.
-						bool premier = true;
-						for (uint32 k = 0; k < (uint32)n->broches.Size(); ++k) {
-							if (NkGGMotEgal(n->broches[k].nom, "name"))
+						bool first = true;
+						for (uint32 k = 0; k < (uint32)n->pins.Size(); ++k) {
+							if (NkGGWordEqual(n->pins[k].name, "name"))
 								continue;
-							if (!premier)
+							if (!first)
 								out += ", ";
-							out += n->broches[k].valeur;
-							premier = false;
+							out += n->pins[k].value;
+							first = false;
 						}
 						out += ")\n";
-					} else if (NkGGMotEgal(type, "Log")) {
-						if (!NkGGEntree(g, *n, "message", nullptr, a, rap))
+					} else if (NkGGWordEqual(type, "Log")) {
+						if (!NkGGInput(g, *n, "message", nullptr, a, rap))
 							return false;
 						out += "toast ";
 						out += a;
 						out += "\n";
 					} else {
 						NkString c("E-GRAPHE ");
-						c += n->nom;
+						c += n->name;
 						c += " (";
 						c += type;
 						c += ") : ce type n'est pas compile vers le script";
@@ -597,12 +597,12 @@ namespace nkentseu {
 						return false;
 					}
 
-					const NkGGFil *suite = g.FilDe(n->nom, "exec");
-					if (!suite)
+					const NkGGWire *next = g.WireFrom(n->name, "exec");
+					if (!next)
 						break;
-					courant = suite->versNoeud;
-					++profondeur;
-					if (profondeur > 256u) {
+					current = next->toNode;
+					++depth;
+					if (depth > 256u) {
 						rap.causes.PushBack(
 							NkString("E-GRAPHE : un fil d'execution remonte (boucle hors "
 									 "des noeuds de boucle) — intraduisible en script"));
@@ -614,87 +614,87 @@ namespace nkentseu {
 
 		} // namespace detail
 
-		inline bool NkGuiCompilerGraphe(NkStringView slice, NkString &nomOut, NkString &evenementOut,
-										NkString &scriptOut, NkGuiRapportGraphe &rap) noexcept {
+		inline bool NkGuiCompileGraph(NkStringView slice, NkString &nameOut, NkString &eventOut,
+										NkString &scriptOut, NkGuiGraphReport &rap) noexcept {
 			using namespace detail;
-			NkGGLecteur l(slice);
-			if (!l.Mot("behavior"))
+			NkGGReader l(slice);
+			if (!l.Word("behavior"))
 				return false;
-			if (!l.Chaine(nomOut))
+			if (!l.String(nameOut))
 				return false;
 			// Les guillemets du nom s'en vont : l'appelant compare a des noms nus.
-			if (nomOut.Size() >= 2u) {
-				NkString nu;
-				for (uint32 k = 1u; k + 1u < (uint32)nomOut.Size(); ++k) {
-					const char d[2] = {nomOut.CStr()[k], '\0'};
-					nu += d;
+			if (nameOut.Size() >= 2u) {
+				NkString bare;
+				for (uint32 k = 1u; k + 1u < (uint32)nameOut.Size(); ++k) {
+					const char d[2] = {nameOut.CStr()[k], '\0'};
+					bare += d;
 				}
-				nomOut = nu;
+				nameOut = bare;
 			}
-			evenementOut = NkString();
+			eventOut = NkString();
 			if (l.Car('(')) {
-				(void)l.Identifiant(evenementOut);
+				(void)l.Identifier(eventOut);
 				(void)l.Car(')');
 			}
-			if (!l.Mot("graph"))
+			if (!l.Word("graph"))
 				return false; // ce n'est pas un graphe : l'appelant fera comme avant
-			++rap.graphes;
+			++rap.graphs;
 			if (!l.Car('{')) {
 				rap.causes.PushBack(NkString("E-GRAPHE : `graph` sans corps"));
-				++rap.refuses;
+				++rap.rejected;
 				return false;
 			}
 
-			NkGGGraphe g;
+			NkGGGraph g;
 			for (;;) {
-				if (l.Car('}') || l.Fini())
+				if (l.Car('}') || l.Finished())
 					break;
-				if (l.Mot("node")) {
-					NkGGNoeud n;
-					if (!l.Identifiant(n.nom) || !l.Identifiant(n.type)) {
+				if (l.Word("node")) {
+					NkGGNode n;
+					if (!l.Identifier(n.name) || !l.Identifier(n.type)) {
 						rap.causes.PushBack(NkString("E-GRAPHE : `node` sans nom ou sans type"));
-						++rap.refuses;
+						++rap.rejected;
 						return false;
 					}
 					if (l.Car('{')) {
 						for (;;) {
 							if (l.Car('}'))
 								break;
-							NkGGBroche b;
-							if (!l.Identifiant(b.nom))
+							NkGGPin b;
+							if (!l.Identifier(b.name))
 								break;
 							if (!l.Car('='))
 								break;
-							if (!l.Valeur(b.valeur))
+							if (!l.Value(b.value))
 								break;
-							n.broches.PushBack(b);
+							n.pins.PushBack(b);
 							(void)l.Car(',');
 						}
 					}
-					++rap.noeuds;
-					g.noeuds.PushBack(n);
+					++rap.nodes;
+					g.nodes.PushBack(n);
 					continue;
 				}
-				if (l.Mot("wire")) {
+				if (l.Word("wire")) {
 					// `wire a.x -> b.y -> c.z` : une CHAÎNE, donc N-1 fils.
-					NkString precedent;
+					NkString previous;
 					for (;;) {
 						NkString ref;
-						if (!l.Identifiant(ref))
+						if (!l.Identifier(ref))
 							break;
-						if (precedent.Size() > 0u) {
-							NkGGFil f;
-							if (!NkGGCouper(precedent, f.deNoeud, f.deBroche)
-								|| !NkGGCouper(ref, f.versNoeud, f.versBroche)) {
+						if (previous.Size() > 0u) {
+							NkGGWire f;
+							if (!NkGGCut(previous, f.ofNode, f.ofPin)
+								|| !NkGGCut(ref, f.toNode, f.toPin)) {
 								rap.causes.PushBack(
 									NkString("E-GRAPHE : `wire` attend `noeud.broche`"));
-								++rap.refuses;
+								++rap.rejected;
 								return false;
 							}
-							g.fils.PushBack(f);
-							++rap.fils;
+							g.children.PushBack(f);
+							++rap.children;
 						}
-						precedent = ref;
+						previous = ref;
 						// Le `->` suivant, s'il y en a un.
 						if (!(l.Car('-') && l.Car('>')))
 							break;
@@ -704,7 +704,7 @@ namespace nkentseu {
 				// Ni `node` ni `wire` : on ne devine pas.
 				rap.causes.PushBack(
 					NkString("E-GRAPHE : une ligne du graphe n'est ni `node` ni `wire`"));
-				++rap.refuses;
+				++rap.rejected;
 				return false;
 			}
 
@@ -713,34 +713,34 @@ namespace nkentseu {
 			//     le dire vaut mieux que de le compiler en un script vide. Deux :
 			//     l'ordre d'exécution ne serait pas écrit, il serait choisi par
 			//     l'outil — et il changerait sans que le fichier change.
-			const NkGGNoeud *entree = nullptr;
-			uint32 entrees = 0u;
-			for (uint32 i = 0; i < (uint32)g.noeuds.Size(); ++i) {
-				const NkString &t = g.noeuds[i].type;
-				if (NkGGMotEgal(t, "EventClick") || NkGGMotEgal(t, "EventChanged")
-					|| NkGGMotEgal(t, "EventHover") || NkGGMotEgal(t, "EventTick")
-					|| NkGGMotEgal(t, "EventEmitted")) {
-					entree = &g.noeuds[i];
-					++entrees;
+			const NkGGNode *input = nullptr;
+			uint32 inputs = 0u;
+			for (uint32 i = 0; i < (uint32)g.nodes.Size(); ++i) {
+				const NkString &t = g.nodes[i].type;
+				if (NkGGWordEqual(t, "EventClick") || NkGGWordEqual(t, "EventChanged")
+					|| NkGGWordEqual(t, "EventHover") || NkGGWordEqual(t, "EventTick")
+					|| NkGGWordEqual(t, "EventEmitted")) {
+					input = &g.nodes[i];
+					++inputs;
 				}
 			}
-			if (entrees != 1u) {
-				rap.causes.PushBack(NkString(entrees == 0u
+			if (inputs != 1u) {
+				rap.causes.PushBack(NkString(inputs == 0u
 												 ? "E-GRAPHE : aucun noeud d'evenement — le "
 												   "graphe ne demarre jamais"
 												 : "E-GRAPHE : plusieurs noeuds d'evenement — "
 												   "l'ordre d'execution ne serait pas ECRIT"));
-				++rap.refuses;
+				++rap.rejected;
 				return false;
 			}
 
-			const NkGGFil *premier = g.FilDe(entree->nom, "exec");
+			const NkGGWire *first = g.WireFrom(input->name, "exec");
 			scriptOut = NkString();
-			if (premier && !NkGGChaine(g, premier->versNoeud, scriptOut, rap, 0u)) {
-				++rap.refuses;
+			if (first && !NkGGString(g, first->toNode, scriptOut, rap, 0u)) {
+				++rap.rejected;
 				return false;
 			}
-			++rap.compiles;
+			++rap.compiled;
 			return true;
 		}
 

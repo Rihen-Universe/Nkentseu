@@ -56,7 +56,7 @@ namespace nkentseu {
 
 		void NkGuiIconSet::Reset(uint32 texId, int32 atlasW, int32 atlasH) noexcept {
 			mGlyphs.Clear();
-			mContours.Clear();
+			mOutlines.Clear();
 			mPoints.Clear();
 			mFallback = NkGuiIconHandle{};
 			mTexId = texId;
@@ -127,7 +127,7 @@ namespace nkentseu {
 			if (!NameCopy(g.name, name))
 				return NkGuiIconHandle{};
 			g.kind = NkGuiIconKind::Path;
-			g.firstContour = static_cast<int32>(mContours.Size());
+			g.firstContour = static_cast<int32>(mOutlines.Size());
 			g.contourCount = 0;
 
 			for (uint32 i = 0; i < mGlyphs.Size(); ++i) {
@@ -162,7 +162,7 @@ namespace nkentseu {
 			c.thickness = thickness;
 			for (int32 i = 0; i < n; ++i)
 				mPoints.PushBack(pts[i]);
-			mContours.PushBack(c);
+			mOutlines.PushBack(c);
 			mGlyphs[static_cast<uint32>(mOpenPath)].contourCount++;
 			return true;
 		}
@@ -199,9 +199,9 @@ namespace nkentseu {
 		}
 
 		const NkGuiIconContour *NkGuiIconSet::ContourAt(int32 index) const noexcept {
-			if (index < 0 || static_cast<uint32>(index) >= mContours.Size())
+			if (index < 0 || static_cast<uint32>(index) >= mOutlines.Size())
 				return nullptr;
-			return &mContours[static_cast<uint32>(index)];
+			return &mOutlines[static_cast<uint32>(index)];
 		}
 
 		// ── DESSIN ───────────────────────────────────────────────────────────

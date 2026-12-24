@@ -37,7 +37,7 @@ namespace nkentseu {
 		 *    que l'installer. Tout le reste -- cache, numerotation, comptes,
 		 *    marqueur visible -- est ici et se partage.
 		 */
-		using NkGuiChargeurImage = bool (*)(const char *nom, uint32 texId, NkVec2 &tailleOut,
+		using NkGuiImageLoader = bool (*)(const char *name, uint32 texId, NkVec2 &sizeOut,
 											void *user);
 
 		/**
@@ -48,25 +48,25 @@ namespace nkentseu {
 		 * @note Changer de chargeur vide le cache : les numéros déjà distribués ne désignent plus rien chez un
 		 *       nouveau dorsal.
 		 */
-		void NkGuiPoserChargeurImage(NkGuiChargeurImage fn, void *user) noexcept;
+		void NkGuiSetImageLoader(NkGuiImageLoader fn, void *user) noexcept;
 		/**
 		 * @brief Indique si un chargeur d'images est installé.
-		 * @return Vrai si NkGuiPoserChargeurImage a posé un chargeur non nul.
+		 * @return Vrai si NkGuiSetImageLoader a posé un chargeur non nul.
 		 */
-		bool NkGuiChargeurImagePose() noexcept;
+		bool NkGuiImageLoaderSet() noexcept;
 
 		/**
 		 * @brief Ce que le registre a fait, pour que rien ne se perde en silence.
 		 */
-		struct NkGuiImagesRapport {
-				uint32 demandees = 0;	 ///< appels a `Resoudre`
-				uint32 servies = 0;		 ///< un `texId` valide a ete rendu
-				uint32 duCache = 0;		 ///< servies sans relire le fichier
-				uint32 introuvables = 0;  ///< le fichier n'existe pas / ne se decode pas
-				uint32 sansChargeur = 0; ///< aucun chargeur pose : rien ne peut monter
+		struct NkGuiImagesReport {
+				uint32 requested = 0;	 ///< appels a `Resoudre`
+				uint32 served = 0;		 ///< un `texId` valide a ete rendu
+				uint32 fromCache = 0;		 ///< servies sans relire le fichier
+				uint32 missing = 0;  ///< le fichier n'existe pas / ne se decode pas
+				uint32 noLoader = 0; ///< aucun chargeur pose : rien ne peut monter
 				/// Le premier nom qui a manque. « il manque une image » sans dire
 				/// LAQUELLE renvoie a chercher dans trente documents.
-				NkString premiereIntrouvable;
+				NkString firstMissing;
 		};
 
 		/**
@@ -79,24 +79,24 @@ namespace nkentseu {
 		 *    rend `false`, le rapport compte, et le monteur peint un marqueur
 		 *    visible. Un carre muet a la place d'une image est precisement ce que
 		 *    ce dépot a deja paye sur les icones.
-		 * @param nom Le chemin de l'image, relatif à la racine d'exécution.
+		 * @param name Le chemin de l'image, relatif à la racine d'exécution.
 		 * @param texIdOut Reçoit le numéro de texture, à partir de kNkGuiImageTexId0.
-		 * @param tailleOut Reçoit la taille de l'image, en pixels.
+		 * @param sizeOut Reçoit la taille de l'image, en pixels.
 		 * @return Faux si aucun chargeur n'est posé ou si le fichier manque ou ne se décode pas ; le rapport le
 		 *         compte.
 		 */
-		bool NkGuiResoudreImage(const char *nom, uint32 &texIdOut, NkVec2 &tailleOut) noexcept;
+		bool NkGuiResolveImage(const char *name, uint32 &texIdOut, NkVec2 &sizeOut) noexcept;
 
 		/**
 		 * @brief Le relevé courant, et sa remise a zero (une par image de rendu, comme les
 		 * autres compteurs du monteur).
 		 * @return Le relevé courant, statique.
 		 */
-		const NkGuiImagesRapport &NkGuiImagesReleve() noexcept;
+		const NkGuiImagesReport &NkGuiImagesSnapshot() noexcept;
 		/**
 		 * @brief Remet le relevé à zéro (une fois par image de rendu).
 		 */
-		void NkGuiImagesRemiseAZero() noexcept;
+		void NkGuiImagesResetToZero() noexcept;
 
 		/**
 		 * @brief Vide le cache ET libere les numeros. A appeler quand le dorsal est
@@ -106,7 +106,7 @@ namespace nkentseu {
 		 *    « deja televersee » pour des numeros que le nouveau dorsal ne connait
 		 *    pas, et les images disparaitraient sans que rien ne le signale.
 		 */
-		void NkGuiImagesOublier() noexcept;
+		void NkGuiImagesForget() noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

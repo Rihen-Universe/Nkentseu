@@ -28,15 +28,15 @@ Once per frame, after the events and **before** `ctx.BeginFrame`:
 
 ```cpp fragment
 nav.actif = true;                                       // once
-NkGuiNavAvancer(ctx, nav, direction, activer, annuler);
+NkGuiNavAdvance(ctx, nav, direction, activer, annuler);
 ctx.BeginFrame(dt);
 // ... your widgets ...
-NkGuiNavDessiner(ctx, nav);
+NkGuiNavDraw(ctx, nav);
 ctx.EndFrame();
 ```
 
 `direction` comes from the d-pad, the stick or the arrows (with the repeat you want); `activer` from the South button,
-`annuler` from the East button. When the mouse moves, call `NkGuiNavSourisBougee(nav)`: the mouse takes over again.
+`annuler` from the East button. When the mouse moves, call `NkGuiNavMouseMoved(nav)`: the mouse takes over again.
 
 ## Undo and redo in a field
 
@@ -52,7 +52,7 @@ Ctrl+Z did nothing there. `NkGuiTextUndo.h` fills that gap.
 In the field, when it has the focus and before editing:
 
 ```cpp fragment
-NkGuiTextUndo &u = NkGuiTextUndoDe();
+NkGuiTextUndo &u = NkGuiTextUndoOf();
 u.Debut(buf, buf_proprietaire, caret, temps); // takes the "before" photo
 // ... the edits ...
 u.Fin(buf, caret, frappe);                    // pushes "before" if the text changed

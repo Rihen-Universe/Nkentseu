@@ -54,6 +54,6 @@ For the zones the document declares itself, the mounter applies the layout: it r
 (`Preparer`), keeps them in its state, and a `DockSpace` of the document splits its zone according to the active
 layout (`Amarrage`: first the sides, then the centres and the zones it does not name).
 
-Mind the history: from the morning of September 27th until that wiring, `NkGuiLireDispositions` had only one caller,
+Mind the history: from the morning of September 27th until that wiring, `NkGuiReadLayouts` had only one caller,
 a bench. A document that wrote `dock "outils" left 0.16` was parsed, validated, counted, and ignored. A bench that
 proves its own reader does not prove that the product uses it.

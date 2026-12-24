@@ -31,7 +31,7 @@ Elle n'est pas choisie ici, elle est citée de `exemples/valides/10_etats_appare
 Disabled > Pressed > Hover > FocusVisible > Focus > Normal
 ```
 
-avec sa raison : « le cumul permettrait de produire un rendu que personne n'a dessiné ». `NkGuiResoudreEtat` applique
+avec sa raison : « le cumul permettrait de produire un rendu que personne n'a dessiné ». `NkGuiResolveState` applique
 cet ordre, et rien d'autre.
 
 ## Le langage de comportement
@@ -49,7 +49,7 @@ op            := '+'|'-'|'*'|'/'|'>'|'<'|'>='|'<='|'=='|'&&'|'||'
 literal       := String | Number | Color | "true" | "false"
 ```
 
-`NkGuiEvaluateur` implémente cette grammaire entièrement, `else` compris, avec un ajout : `!=` est entré dans la liste
+`NkGuiEvaluator` implémente cette grammaire entièrement, `else` compris, avec un ajout : `!=` est entré dans la liste
 des opérateurs le 27/09. Son absence n'était pas bénigne : `a != b` se lisait `!` puis `=`, une négation suivie d'une
 affectation au milieu d'une expression.
 
@@ -70,7 +70,7 @@ d'avant.
 ## `bind` et le modèle
 
 Le monteur garde déjà la valeur éditée d'un widget, rangée sous son `bind`. Mais cette valeur naissait du fichier et y
-restait. `NkGuiModele` est la donnée **que l'application possède** : elle l'écrit (le widget lié bouge) et la relit (le
+restait. `NkGuiTemplate` est la donnée **que l'application possède** : elle l'écrit (le widget lié bouge) et la relit (le
 widget l'a changée). Sans modèle, `bind` n'est qu'un nom de rangement.
 
 ## Où il vit

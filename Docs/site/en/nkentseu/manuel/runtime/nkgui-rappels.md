@@ -13,7 +13,7 @@ Rodolf, on September 27th, 2026: "is the system to wire a function or method or 
 others of `.nkgui` already in place?" The measured answer: the **thread** existed, the **wiring** did not.
 
 ```cpp fragment
-using NkGuiCallbackFn = void (*)(const NkGuiAppelCallback &, void *);
+using NkGuiCallbackFn = void (*)(const NkGuiCallCallback &, void *);
 ```
 
 It is a bare function pointer, and there is **only one** for the whole document. Hence three annoyances:
@@ -28,7 +28,7 @@ It is a bare function pointer, and there is **only one** for the whole document.
 You wire a name to a callable:
 
 ```cpp fragment
-rappels.Brancher("sauver", [&](const NkGuiAppelCallback &) { Sauver(); });
+rappels.Brancher("sauver", [&](const NkGuiCallCallback &) { Sauver(); });
 ```
 
 - **The table does not replace `NkGuiCallbackFn`, it consumes it**: it **is** a `NkGuiCallbackFn` (`Pont`) that
@@ -46,8 +46,8 @@ ignored in three characters; the ambiguity is not.
 
 ## Silence is counted
 
-A `Callback "sauver"` without a recipient does not vanish: it is counted (`sansDestinataire`) and the last one is
-**named** (`dernierSansDestinataire`). Without the name, the counter says something is missing without saying what.
+A `Callback "sauver"` without a recipient does not vanish: it is counted (`noRecipient`) and the last one is
+**named** (`lastWithoutRecipient`). Without the name, the counter says something is missing without saying what.
 September 27th had uncovered seven silent drops of that kind.
 
 Wiring the same name twice is legitimate (a panel taking over again), but a total that merges both does not see a

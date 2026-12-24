@@ -300,7 +300,7 @@ namespace nkentseu {
 			}
 			char info[160];
 			// (24/12) la taille et la masse estimee (volume x 980 kg/m3), au-dessus de la ligne technique
-			NkSnprintf(info, sizeof(info), "Taille %.2f m   Masse estimée %.0f kg", (float64)mP->maillage.taille,
+			NkSnprintf(info, sizeof(info), "Taille %.2f m   Masse estimée %.0f kg", (float64)mP->maillage.size,
 					   (float64)(mP->maillage.volume * 980.f));
 			nkgui::TextAt(ctx, NkVec2{a.x + 12.f, a.y + a.h - 64.f}, info);
 			NkSnprintf(info, sizeof(info), "%u sommets, %u faces vues, reconstruit en %.1f ms",
@@ -377,9 +377,9 @@ namespace nkentseu {
 			for (usize i = 0u; i < n; ++i) {
 				bool vu = false;
 				for (uint32 c = 0u; c < nc && !vu; ++c)
-					vu = Egal(cats[c], mP->defs.params[i].categorie);
+					vu = Egal(cats[c], mP->defs.params[i].category);
 				if (!vu && nc < 32u)
-					cats[nc++] = mP->defs.params[i].categorie;
+					cats[nc++] = mP->defs.params[i].category;
 			}
 			if (!mInit) {
 				for (uint32 c = 0u; c < 32u; ++c)
@@ -394,7 +394,7 @@ namespace nkentseu {
 					continue;
 				for (usize i = 0u; i < n; ++i) {
 					const geometry::NkGeoParameter &prm = mP->defs.params[i];
-					if (!Egal(prm.categorie, cats[c]))
+					if (!Egal(prm.category, cats[c]))
 						continue;
 					char nom[64];
 					NomLisible(prm.id, nom, sizeof(nom));

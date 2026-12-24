@@ -981,7 +981,7 @@ namespace nkentseu {
 		 * @param vertical Vrai = en colonne, chaque onglet sur toute la largeur et son liseré à gauche.
 		 * @return L'indice de l'onglet sélectionné ; 0 si aucun onglet ou si l'indice retenu sort de la barre.
 		 */
-		NKENTSEU_NKGUI_API int32 TabBarOriente(NkGuiContext &ctx, const char *id,
+		NKENTSEU_NKGUI_API int32 TabBarOriented(NkGuiContext &ctx, const char *id,
 											   const char *const *labels, int32 count,
 											   const bool *enabled, bool vertical) noexcept;
 
@@ -1007,33 +1007,33 @@ namespace nkentseu {
 				/// ① PASTILLE : l'onglet est un CARRÉ de `cote` px et son contenu
 				///    est dessiné par l'appelant (icône vectorielle, badge…) au
 				///    lieu d'un libellé. 0 = onglet ordinaire à libellé.
-				float32 cote = 0.f;
-				void (*icone)(NkGuiContext &ui, const NkRect &r, int32 index, bool actif,
-							  bool survol, void *user) = nullptr;
-				void *iconeUser = nullptr;
+				float32 side = 0.f;
+				void (*icon)(NkGuiContext &ui, const NkRect &r, int32 index, bool active,
+							  bool hover, void *user) = nullptr;
+				void *iconUser = nullptr;
 				/// ② REFERMABLE : cliquer l'onglet ACTIF le désélectionne et la
 				///    barre rend −1. Un tiroir se referme par sa propre pastille ;
 				///    une barre d'onglets ordinaire garde toujours une sélection.
-				bool refermable = false;
+				bool closable = false;
 				/// ③ SÉLECTION DÉTENUE PAR L'APPELANT. La coquille possède déjà
 				///    `mRailOuvert` et le sauvegarde dans l'état d'interface ;
 				///    laisser la barre tenir une SECONDE vérité en aurait fait
 				///    deux qui divergent au premier rechargement.
 				///    −2 = la barre garde la sienne ; sinon la valeur est imposée.
-				int32 selectionImposee = -2;
+				int32 forcedSelection = -2;
 				/// Infobulles par onglet (nullptr = le libellé).
-				const char *const *infobulles = nullptr;
+				const char *const *tooltips = nullptr;
 				/// Écart entre deux onglets, en px (0 = le défaut de l'orientation).
-				float32 ecart = 0.f;
+				float32 gap = 0.f;
 		};
 
 		/**
 		 * @brief La barre d'onglets COMPLÈTE — celle dont `TabBar`, `TabBarEx` et
-		 * `TabBarOriente` ne sont que des portes. Rend l'index sélectionné, ou
+		 * `TabBarOriented` ne sont que des portes. Rend l'index sélectionné, ou
 		 * −1 si `refermable` et que l'onglet actif vient d'être refermé.
 		 * @param ctx Le contexte NKGui.
 		 * @param id La chaîne d'identité de la barre ; la sélection est retenue sous elle, sauf si
-		 *        `opt.selectionImposee` la donne.
+		 *        `opt.forcedSelection` la donne.
 		 * @param labels Les libellés des onglets (nul = libellés vides).
 		 * @param count Le nombre d'onglets.
 		 * @param enabled Un booléen par onglet (faux = grisé, non sélectionnable) ; nullptr = tous actifs.
@@ -1378,25 +1378,25 @@ namespace nkentseu {
 		//    remplace par celui du contenu. À poser juste après `Begin`/`BeginChild`.
 		//
 		//      NkRect bande;
-		//      if (NkGuiBandeFixeDebut(ctx, 34.f, bande)) { … ; NkGuiBandeFixeFin(ctx); }
+		//      if (NkGuiFixedBandStart(ctx, 34.f, bande)) { … ; NkGuiFixedBandEnd(ctx); }
 		//
 		// Rend `false` s'il n'y a aucun cadre, ou si la bande mange toute la zone.
 		/**
 		 * @brief Réserve en haut de la zone défilable courante une bande qui ne défile pas ; le contenu commence
 		 * dessous.
 		 * @param ctx Le contexte NKGui ; à appeler juste après `Begin` ou `BeginChild`.
-		 * @param hauteur La hauteur de la bande, en pixels.
-		 * @param bandeOut Reçoit le rectangle de la bande, à peindre avant `NkGuiBandeFixeFin`.
+		 * @param height La hauteur de la bande, en pixels.
+		 * @param bandOut Reçoit le rectangle de la bande, à peindre avant `NkGuiFixedBandEnd`.
 		 * @return Vrai si la bande est posée ; faux sans zone défilable, si `hauteur` <= 0 ou si la bande mangerait
 		 *         toute la zone.
 		 */
-		NKENTSEU_NKGUI_API bool NkGuiBandeFixeDebut(NkGuiContext &ctx, float32 hauteur,
-													   NkRect &bandeOut) noexcept;
+		NKENTSEU_NKGUI_API bool NkGuiFixedBandStart(NkGuiContext &ctx, float32 height,
+													   NkRect &bandOut) noexcept;
 		/**
 		 * @brief Termine la bande fixe : la découpe du contenu remplace celle de la bande.
 		 * @param ctx Le contexte NKGui.
 		 */
-		NKENTSEU_NKGUI_API void NkGuiBandeFixeFin(NkGuiContext &ctx) noexcept;
+		NKENTSEU_NKGUI_API void NkGuiFixedBandEnd(NkGuiContext &ctx) noexcept;
 		// L'ordonnée du BAS de la zone défilable courante, en coordonnées de
 		// CONTENU — ce qu'il faut pour qu'un panneau partage sa hauteur (« la
 		// liste prend tout ce qui reste ») sans que le fond recule quand on
@@ -1410,10 +1410,10 @@ namespace nkentseu {
 		 * @brief Ordonnée du bas visible de la zone défilable courante, en coordonnées de contenu (pour qu'une liste
 		 * « prenne tout ce qui reste »).
 		 * @param ctx Le contexte NKGui.
-		 * @param basOut Reçoit l'ordonnée.
-		 * @return Vrai si une zone défilable est ouverte ; faux sinon (`basOut` n'est pas écrit).
+		 * @param bottomOut Reçoit l'ordonnée.
+		 * @return Vrai si une zone défilable est ouverte ; faux sinon (`bottomOut` n'est pas écrit).
 		 */
-		NKENTSEU_NKGUI_API bool NkGuiBasVisible(NkGuiContext &ctx, float32 &basOut) noexcept;
+		NKENTSEU_NKGUI_API bool NkGuiBottomVisible(NkGuiContext &ctx, float32 &bottomOut) noexcept;
 		// ListBox = cadre défilable ; l'app dessine ses Selectable()/SelectItem() dedans.
 		/**
 		 * @brief Ouvre une liste : une zone défilable encadrée où l'application dessine ses `Selectable` ou
@@ -1562,11 +1562,11 @@ namespace nkentseu {
 		 * @param ctx Le contexte NKGui.
 		 * @param idStr La chaîne d'identité du popup.
 		 * @param rect Où le popup se dessine, en pixels.
-		 * @param ancre Le rectangle du widget qui l'a ouvert ; un clic dedans ne le referme pas.
+		 * @param anchor Le rectangle du widget qui l'a ouvert ; un clic dedans ne le referme pas.
 		 * @return Vrai tant qu'il est ouvert : l'application y dessine ses widgets, puis `EndPopup`.
 		 */
 		NKENTSEU_NKGUI_API bool BeginPopup(NkGuiContext &ctx, const char *idStr, const NkRect &rect,
-										   const NkRect &ancre) noexcept;
+										   const NkRect &anchor) noexcept;
 		// La meme porte, par ID deja calcule : indispensable quand celui qui OUVRE
 		// et celui qui DESSINE ne sont pas dans la meme pile d'identites (un
 		// panneau ouvre, le crochet d'overlay dessine).
@@ -1576,11 +1576,11 @@ namespace nkentseu {
 		 * @param ctx Le contexte NKGui.
 		 * @param id L'identifiant du popup.
 		 * @param rect Où le popup se dessine, en pixels.
-		 * @param ancre Le rectangle du widget qui l'a ouvert.
+		 * @param anchor Le rectangle du widget qui l'a ouvert.
 		 * @return Vrai tant qu'il est ouvert ; fermer alors par `EndPopup`.
 		 */
 		NKENTSEU_NKGUI_API bool BeginPopupId(NkGuiContext &ctx, NkGuiId id, const NkRect &rect,
-											 const NkRect &ancre) noexcept;
+											 const NkRect &anchor) noexcept;
 		/**
 		 * @brief Ferme le popup courant : la molette ne passe pas à ce qui suit, la disposition du parent est
 		 * rétablie.
@@ -1598,13 +1598,13 @@ namespace nkentseu {
 		 */
 		NKENTSEU_NKGUI_API bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect) noexcept;
 		/**
-		 * @brief Même bande, mais les TITRES s'arrêtent à `limiteTitres` (x absolu) : ce
+		 * @brief Même bande, mais les TITRES s'arrêtent à `limitTitles` (x absolu) : ce
 		 * qui ne tient plus descend sous un bouton « … » déroulant, sous-menus
 		 * compris.
 		 *
 		 * 🔴 POURQUOI DEUX NOMBRES PLUTÔT QU'UNE BANDE PLUS COURTE. Le `rect`
 		 *    peint le FOND (il doit couvrir toute la bande, sinon un trou se voit
-		 *    au milieu du bandeau) ; `limiteTitres` dit jusqu'où les titres ont le
+		 *    au milieu du bandeau) ; `limitTitles` dit jusqu'où les titres ont le
 		 *    DROIT d'aller (avant le titre du document, centré par l'hôte). Une
 		 *    bande raccourcie confondrait les deux et laisserait le fond troué.
 		 *
@@ -1613,25 +1613,25 @@ namespace nkentseu {
 		 *    rendrait les menus INATTEIGNABLES, ce qui est pire que serré.
 		 * @param ctx Le contexte NKGui.
 		 * @param rect Le rectangle de la barre, peint en entier.
-		 * @param limiteTitres L'abscisse absolue où les titres s'arrêtent, bornée entre la bande et la place du « …
+		 * @param limitTitles L'abscisse absolue où les titres s'arrêtent, bornée entre la bande et la place du « …
 		 *        ».
 		 * @return Toujours vrai.
 		 */
 		NKENTSEU_NKGUI_API bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect,
-											 float32 limiteTitres) noexcept;
+											 float32 limitTitles) noexcept;
 		/**
 		 * @brief La politique de dépassement, à poser JUSTE APRÈS `BeginMenuBar`.
 		 *
-		 * `limiteTitres` : x absolu, TOUJOURS une position — il n'y a pas de
+		 * `limitTitles` : x absolu, TOUJOURS une position — il n'y a pas de
 		 *                  sentinelle. Qui ne veut pas la changer passe
-		 *                  `ctx.menuBarLimite`. (Un « ≤ 0 = ne change rien »
+		 *                  `ctx.menuBarLimit`. (Un « ≤ 0 = ne change rien »
 		 *                  avalait en silence les limites légitimement
 		 *                  négatives : *une sentinelle n'est pas une position*.)
-		 * `maxTitres`    : nombre de titres tolérés dans la bande (-1 = pas de
+		 * `maxTitles`    : nombre de titres tolérés dans la bande (-1 = pas de
 		 *                  plafond ; 0 = AUCUN titre : un menu unique « ☰ » les
 		 *                  porte tous -- la maquette validée, 17/12/2026 ; il
 		 *                  était ramené à 1 avant).
-		 * Après `EndMenuBar`, `ctx.menuBarLargeurs[0..menuBarNbTitres)` donne la
+		 * Après `EndMenuBar`, `ctx.menuBarWidths[0..menuBarTitleCount)` donne la
 		 * largeur de chaque titre déclaré (texte + 20), versés compris.
 		 *
 		 * 🔴 DEUX RÈGLES, PAS UNE, ET LA SECONDE N'EST PAS UN DOUBLON : sur un
@@ -1645,12 +1645,12 @@ namespace nkentseu {
 		 * Les documents `.nkgui` n'appellent pas ceci : leur nœud `MenuBar` porte
 		 * les clés `maxMenus` / `reserveDroite`, et le monteur les traduit ici.
 		 * @param ctx Le contexte NKGui.
-		 * @param limiteTitres L'abscisse absolue où les titres s'arrêtent (pas de sentinelle : `ctx.menuBarLimite`
+		 * @param limitTitles L'abscisse absolue où les titres s'arrêtent (pas de sentinelle : `ctx.menuBarLimit`
 		 *        pour la garder).
-		 * @param maxTitres Le nombre de titres tolérés : -1 = pas de plafond, 0 = un seul menu « ☰ » les porte tous.
+		 * @param maxTitles Le nombre de titres tolérés : -1 = pas de plafond, 0 = un seul menu « ☰ » les porte tous.
 		 */
-		NKENTSEU_NKGUI_API void NkGuiMenuBarPolitique(NkGuiContext &ctx, float32 limiteTitres,
-													  int32 maxTitres) noexcept;
+		NKENTSEU_NKGUI_API void NkGuiMenuBarPolicy(NkGuiContext &ctx, float32 limitTitles,
+													  int32 maxTitles) noexcept;
 		/**
 		 * @brief Ferme la barre de menus, et le menu « … » de dépassement s'il était ouvert.
 		 * @param ctx Le contexte NKGui.

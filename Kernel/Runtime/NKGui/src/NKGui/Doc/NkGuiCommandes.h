@@ -21,10 +21,10 @@ namespace nkentseu {
 		/**
 		 * @brief Une commande telle que le DOCUMENT la décrit, prête à être enregistrée.
 		 */
-		struct NkGuiCommandeDite {
+		struct NkGuiNamedCommand {
 				NkString id;		  ///< l'identifiant du widget dans le document
-				NkString libelle;	  ///< le texte affiché, `@t:` déjà résolu
-				NkString raccourci;	  ///< vide si aucun, ou si le comparateur ne peut le lire
+				NkString label;	  ///< le texte affiché, `@t:` déjà résolu
+				NkString shortcut;	  ///< vide si aucun, ou si le comparateur ne peut le lire
 				NkActionFn fn = nullptr;
 				void *user = nullptr;
 		};
@@ -36,27 +36,27 @@ namespace nkentseu {
 		 * ⚠️ ELLE LIT LA FORME **APRÈS** NORMALISATION : appelée sur « Ctrl+Maj+G »
 		 *    elle répondrait faux, ce qui est juste — c'est bien ce que le
 		 *    comparateur ferait.
-		 * @param s Le raccourci, déjà normalisé (NkGuiRaccourciNormalise).
+		 * @param s Le raccourci, déjà normalisé (NkGuiNormalizedShortcut).
 		 * @return Vrai pour `Ctrl+X` ou `Ctrl+Shift+X`, X d'un seul caractère ; faux sinon, et pour nul ou vide.
 		 */
-		inline bool NkGuiRaccourciPeutPartir(const char *s) noexcept {
+		inline bool NkGuiShortcutCanFire(const char *s) noexcept {
 			if (!s || !s[0])
 				return false;
 			const char *p = s;
-			auto avale = [&p](const char *mot) -> bool {
+			auto swallowed = [&p](const char *word) -> bool {
 				const char *q = p;
-				while (*mot && *q == *mot) {
+				while (*word && *q == *word) {
 					++q;
-					++mot;
+					++word;
 				}
-				if (*mot)
+				if (*word)
 					return false;
 				p = q;
 				return true;
 			};
-			if (!avale("Ctrl+"))
+			if (!swallowed("Ctrl+"))
 				return false;
-			(void)avale("Shift+");
+			(void)swallowed("Shift+");
 			// Il doit rester EXACTEMENT un caractère, et ce doit être une lettre :
 			// `NkKeyToString` ne rend `NK_X` d'un seul caractère que pour celles-là.
 			if (!p[0] || p[1])
@@ -70,7 +70,7 @@ namespace nkentseu {
 		 * @param s Le raccourci tel qu'écrit dans le document.
 		 * @return Une copie où « Maj » devient « Shift ».
 		 */
-		inline NkString NkGuiRaccourciNormalise(const NkString &s) noexcept {
+		inline NkString NkGuiNormalizedShortcut(const NkString &s) noexcept {
 			const char *d = s.Data();
 			if (!d)
 				return NkString();
@@ -92,91 +92,91 @@ namespace nkentseu {
 		 * @brief Ce que l'énumération a vu — pour qu'un banc puisse juger, et pour qu'un
 		 * rejet ne soit jamais silencieux.
 		 */
-		struct NkGuiCommandesRapport {
-				uint32 vues = 0u;			   ///< widgets porteurs d'un identifiant servi
-				uint32 retenues = 0u;		   ///< commandes produites
-				uint32 grisees = 0u;		   ///< `enabled = false` — rien à lancer
-				uint32 nonServies = 0u;		   ///< aucun nom dans la table d'actions
-				uint32 raccourcisLies = 0u;	   ///< raccourcis réellement posés
-				uint32 raccourcisRejetes = 0u; ///< écrits mais illisibles par le comparateur
-				uint32 raccourcisNonLies = 0u; ///< `lierRaccourci = false` — une autre porte
-				NkString premierRejete;		   ///< pour le NOMMER, pas seulement le compter
+		struct NkGuiCommandsReport {
+				uint32 views = 0u;			   ///< widgets porteurs d'un identifiant servi
+				uint32 kept = 0u;		   ///< commandes produites
+				uint32 greyed = 0u;		   ///< `enabled = false` — rien à lancer
+				uint32 unserved = 0u;		   ///< aucun nom dans la table d'actions
+				uint32 boundShortcuts = 0u;	   ///< raccourcis réellement posés
+				uint32 rejectedShortcuts = 0u; ///< écrits mais illisibles par le comparateur
+				uint32 unboundShortcuts = 0u; ///< `lierRaccourci = false` — une autre porte
+				NkString firstRejected;		   ///< pour le NOMMER, pas seulement le compter
 		};
 
 		namespace detail {
 
-			inline void NkGuiParcourirCommandes(const NkArchive &bloc,
-												const NkActionNommee *actions, uint32 nActions,
-												NkGuiCommandeDite *out, uint32 max, uint32 &n,
-												NkGuiCommandesRapport &rap) noexcept {
-				const NkArchiveNode *corps = NkGMonteCorps(bloc);
-				if (!corps)
+			inline void NkGuiWalkCommands(const NkArchive &block,
+												const NkNamedAction *actions, uint32 nActions,
+												NkGuiNamedCommand *out, uint32 max, uint32 &n,
+												NkGuiCommandsReport &rap) noexcept {
+				const NkArchiveNode *body = NkGMountBody(block);
+				if (!body)
 					return;
-				for (uint32 i = 0; i < (uint32)corps->array.Size(); ++i) {
-					if (!corps->array[i].IsObject() || !corps->array[i].object)
+				for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
+					if (!body->array[i].IsObject() || !body->array[i].object)
 						continue;
-					const NkArchive &w = *corps->array[i].object;
+					const NkArchive &w = *body->array[i].object;
 					const NkStringView type = NkGuiArchive::TypeOf(w);
 					// Récursif : une entrée vit dans un menu, un bouton dans une boîte.
-					NkGuiParcourirCommandes(w, actions, nActions, out, max, n, rap);
-					const bool estEntree = NkGMotEgal(type, "MenuItem");
-					if (!estEntree)
+					NkGuiWalkCommands(w, actions, nActions, out, max, n, rap);
+					const bool isInput = NkGWordEqual(type, "MenuItem");
+					if (!isInput)
 						continue;
 					const NkString id(NkGuiArchive::IdOf(w));
 					if (id.Size() == 0u)
 						continue;
-					++rap.vues;
+					++rap.views;
 					// ⚠️ UNE ENTRÉE GRISÉE NE DEVIENT PAS UNE COMMANDE. Elle
 					//    s'affiche (§5bis.1 : ça existe, pas encore ici), mais une
 					//    commande dans la palette est une promesse d'exécution.
-					bool actif = true;
-					(void)w.GetBool(NkStringView("enabled"), actif);
-					if (!actif) {
-						++rap.grisees;
+					bool active = true;
+					(void)w.GetBool(NkStringView("enabled"), active);
+					if (!active) {
+						++rap.greyed;
 						continue;
 					}
-					const NkActionNommee *act = nullptr;
+					const NkNamedAction *act = nullptr;
 					for (uint32 a = 0; a < nActions; ++a)
-						if (actions[a].nom && id.Compare(NkString(actions[a].nom)) == 0) {
+						if (actions[a].name && id.Compare(NkString(actions[a].name)) == 0) {
 							act = &actions[a];
 							break;
 						}
 					if (!act || !act->fn) {
-						++rap.nonServies;
+						++rap.unserved;
 						continue;
 					}
 					if (n >= max)
 						continue;
-					NkGuiCommandeDite &c = out[n];
+					NkGuiNamedCommand &c = out[n];
 					c.id = id;
-					c.libelle = NkGLibelle(w, id);
+					c.label = NkGLabel(w, id);
 					c.fn = act->fn;
 					c.user = act->user;
-					NkString brut;
-					(void)w.GetString(NkStringView("shortcut"), brut);
-					bool lier = true;
-					(void)w.GetBool(NkStringView("lierRaccourci"), lier);
-					if (brut.Size() == 0u) {
+					NkString raw;
+					(void)w.GetString(NkStringView("shortcut"), raw);
+					bool bind = true;
+					(void)w.GetBool(NkStringView("lierRaccourci"), bind);
+					if (raw.Size() == 0u) {
 						// rien d'écrit : rien à lier, et rien à signaler
-					} else if (!lier) {
-						++rap.raccourcisNonLies;
+					} else if (!bind) {
+						++rap.unboundShortcuts;
 					} else {
-						const NkString norm = NkGuiRaccourciNormalise(brut);
-						if (NkGuiRaccourciPeutPartir(norm.CStr())) {
-							c.raccourci = norm;
-							++rap.raccourcisLies;
+						const NkString norm = NkGuiNormalizedShortcut(raw);
+						if (NkGuiShortcutCanFire(norm.CStr())) {
+							c.shortcut = norm;
+							++rap.boundShortcuts;
 						} else {
-							++rap.raccourcisRejetes;
-							if (rap.premierRejete.Size() == 0u) {
-								rap.premierRejete = id;
-								rap.premierRejete.Append(NkString(" ("));
-								rap.premierRejete.Append(brut);
-								rap.premierRejete.Append(NkString(")"));
+							++rap.rejectedShortcuts;
+							if (rap.firstRejected.Size() == 0u) {
+								rap.firstRejected = id;
+								rap.firstRejected.Append(NkString(" ("));
+								rap.firstRejected.Append(raw);
+								rap.firstRejected.Append(NkString(")"));
 							}
 						}
 					}
 					++n;
-					++rap.retenues;
+					++rap.kept;
 				}
 			}
 
@@ -201,25 +201,25 @@ namespace nkentseu {
 		 * @param rap Le rapport, remis à zéro puis complété de ce qui a été écarté et pourquoi.
 		 * @return Le nombre de commandes écrites dans `out`, au plus `max`.
 		 */
-		inline uint32 NkGuiEnumererCommandes(const NkArchive &doc, const NkActionNommee *actions,
-											 uint32 nActions, NkGuiCommandeDite *out, uint32 max,
-											 NkGuiCommandesRapport &rap) noexcept {
-			rap = NkGuiCommandesRapport();
+		inline uint32 NkGuiEnumerateCommands(const NkArchive &doc, const NkNamedAction *actions,
+											 uint32 nActions, NkGuiNamedCommand *out, uint32 max,
+											 NkGuiCommandsReport &rap) noexcept {
+			rap = NkGuiCommandsReport();
 			uint32 n = 0u;
 			if (!out || max == 0u || !actions || nActions == 0u)
 				return 0u;
-			const NkArchiveNode *corps = NkGMonteCorps(doc);
-			if (!corps)
+			const NkArchiveNode *body = NkGMountBody(doc);
+			if (!body)
 				return 0u;
 			// Les sections de premier niveau (`widgets "menu"`, `widgets "panneau"`…)
 			// puis, sous chacune, l'arbre entier.
-			for (uint32 i = 0; i < (uint32)corps->array.Size(); ++i) {
-				if (!corps->array[i].IsObject() || !corps->array[i].object)
+			for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
+				if (!body->array[i].IsObject() || !body->array[i].object)
 					continue;
-				const NkArchive &sec = *corps->array[i].object;
-				if (!NkGMotEgal(NkGuiArchive::TypeOf(sec), "widgets"))
+				const NkArchive &sec = *body->array[i].object;
+				if (!NkGWordEqual(NkGuiArchive::TypeOf(sec), "widgets"))
 					continue;
-				detail::NkGuiParcourirCommandes(sec, actions, nActions, out, max, n, rap);
+				detail::NkGuiWalkCommands(sec, actions, nActions, out, max, n, rap);
 			}
 			return n;
 		}

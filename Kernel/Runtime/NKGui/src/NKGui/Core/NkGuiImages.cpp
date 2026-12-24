@@ -17,36 +17,36 @@ namespace nkentseu {
 
 		namespace {
 
-			struct Entree {
-					NkString nom;
+			struct Input {
+					NkString name;
 					uint32 texId = 0;
-					NkVec2 taille{0.f, 0.f};
+					NkVec2 size{0.f, 0.f};
 					/// ⚠️ UN ECHEC SE MEMORISE AUSSI, et c'est le point le plus utile de
 					///    cette structure. Sans ce drapeau, une image absente serait
 					///    RELUE A CHAQUE IMAGE DE RENDU : soixante ouvertures d'un
 					///    fichier qui n'existe pas par seconde, sur un chemin d'erreur
 					///    que personne ne regarde. Un cache doit se souvenir de ce qui
 					///    ne marche pas autant que de ce qui marche.
-					bool echouee = false;
+					bool failed = false;
 			};
 
-			struct Registre {
-					NkVector<Entree> entrees;
-					uint32 prochainId = kNkGuiImageTexId0;
-					NkGuiChargeurImage fn = nullptr;
+			struct Registry {
+					NkVector<Input> inputs;
+					uint32 nextId = kNkGuiImageTexId0;
+					NkGuiImageLoader fn = nullptr;
 					void *user = nullptr;
-					NkGuiImagesRapport rap;
+					NkGuiImagesReport rap;
 			};
 
-			Registre &R() noexcept {
-				static Registre r;
+			Registry &R() noexcept {
+				static Registry r;
 				return r;
 			}
 
-			Entree *Trouver(Registre &r, const char *nom) noexcept {
-				for (uint32 i = 0; i < (uint32)r.entrees.Size(); ++i) {
-					if (r.entrees[i].nom.Compare(nom) == 0) {
-						return &r.entrees[i];
+			Input *Find(Registry &r, const char *name) noexcept {
+				for (uint32 i = 0; i < (uint32)r.inputs.Size(); ++i) {
+					if (r.inputs[i].name.Compare(name) == 0) {
+						return &r.inputs[i];
 					}
 				}
 
@@ -55,8 +55,8 @@ namespace nkentseu {
 
 		} // namespace
 
-		void NkGuiPoserChargeurImage(NkGuiChargeurImage fn, void *user) noexcept {
-			Registre &r = R();
+		void NkGuiSetImageLoader(NkGuiImageLoader fn, void *user) noexcept {
+			Registry &r = R();
 			// ⚠️ CHANGER DE CHARGEUR VIDE LE CACHE. Un nouveau chargeur veut dire, en
 			//    pratique, un nouveau dorsal : les numeros deja distribues ne
 			//    designent plus rien chez lui. Les garder ferait dire au cache « deja
@@ -64,37 +64,37 @@ namespace nkentseu {
 			//    disparaitraient sans une seule erreur -- la perte silencieuse ne se
 			//    plaint pas.
 			if (r.fn != fn || r.user != user) {
-				r.entrees.Clear();
-				r.prochainId = kNkGuiImageTexId0;
+				r.inputs.Clear();
+				r.nextId = kNkGuiImageTexId0;
 			}
 
 			r.fn = fn;
 			r.user = user;
 		}
 
-		bool NkGuiChargeurImagePose() noexcept {
+		bool NkGuiImageLoaderSet() noexcept {
 			return R().fn != nullptr;
 		}
 
-		bool NkGuiResoudreImage(const char *nom, uint32 &texIdOut, NkVec2 &tailleOut) noexcept {
-			Registre &r = R();
-			++r.rap.demandees;
+		bool NkGuiResolveImage(const char *name, uint32 &texIdOut, NkVec2 &sizeOut) noexcept {
+			Registry &r = R();
+			++r.rap.requested;
 
-			if (!nom || !*nom) {
-				++r.rap.introuvables;
+			if (!name || !*name) {
+				++r.rap.missing;
 				return false;
 			}
 
-			if (Entree *e = Trouver(r, nom)) {
-				if (e->echouee) {
-					++r.rap.introuvables;
+			if (Input *e = Find(r, name)) {
+				if (e->failed) {
+					++r.rap.missing;
 					return false;
 				}
 
 				texIdOut = e->texId;
-				tailleOut = e->taille;
-				++r.rap.servies;
-				++r.rap.duCache;
+				sizeOut = e->size;
+				++r.rap.served;
+				++r.rap.fromCache;
 				return true;
 			}
 
@@ -105,23 +105,23 @@ namespace nkentseu {
 			//    question d'ordre de demarrage -- et le defaut ne se verrait qu'au
 			//    premier ecran, des mois plus tard.
 			if (!r.fn) {
-				++r.rap.sansChargeur;
+				++r.rap.noLoader;
 				return false;
 			}
 
-			const uint32 id = r.prochainId;
-			NkVec2 taille{0.f, 0.f};
+			const uint32 id = r.nextId;
+			NkVec2 size{0.f, 0.f};
 
-			if (!r.fn(nom, id, taille, r.user) || taille.x <= 0.f || taille.y <= 0.f) {
-				Entree e;
-				e.nom = NkString(nom);
-				e.echouee = true;
-				r.entrees.PushBack(e);
-				++r.rap.introuvables;
+			if (!r.fn(name, id, size, r.user) || size.x <= 0.f || size.y <= 0.f) {
+				Input e;
+				e.name = NkString(name);
+				e.failed = true;
+				r.inputs.PushBack(e);
+				++r.rap.missing;
 				// LE NOM, pas seulement le compte : « il manque une image » sans dire
 				// LAQUELLE renvoie chercher dans trente documents.
-				if (r.rap.premiereIntrouvable.Empty()) {
-					r.rap.premiereIntrouvable = NkString(nom);
+				if (r.rap.firstMissing.Empty()) {
+					r.rap.firstMissing = NkString(name);
 				}
 
 				// ⚠️ LE NUMERO N'EST PAS CONSOMME. Le reprendre au prochain appel evite
@@ -131,32 +131,32 @@ namespace nkentseu {
 				return false;
 			}
 
-			++r.prochainId;
+			++r.nextId;
 
-			Entree e;
-			e.nom = NkString(nom);
+			Input e;
+			e.name = NkString(name);
 			e.texId = id;
-			e.taille = taille;
-			r.entrees.PushBack(e);
+			e.size = size;
+			r.inputs.PushBack(e);
 			texIdOut = id;
-			tailleOut = taille;
-			++r.rap.servies;
+			sizeOut = size;
+			++r.rap.served;
 			return true;
 		}
 
-		const NkGuiImagesRapport &NkGuiImagesReleve() noexcept {
+		const NkGuiImagesReport &NkGuiImagesSnapshot() noexcept {
 			return R().rap;
 		}
 
-		void NkGuiImagesRemiseAZero() noexcept {
-			R().rap = NkGuiImagesRapport();
+		void NkGuiImagesResetToZero() noexcept {
+			R().rap = NkGuiImagesReport();
 		}
 
-		void NkGuiImagesOublier() noexcept {
-			Registre &r = R();
-			r.entrees.Clear();
-			r.prochainId = kNkGuiImageTexId0;
-			r.rap = NkGuiImagesRapport();
+		void NkGuiImagesForget() noexcept {
+			Registry &r = R();
+			r.inputs.Clear();
+			r.nextId = kNkGuiImageTexId0;
+			r.rap = NkGuiImagesReport();
 		}
 
 	} // namespace nkgui

@@ -21,8 +21,8 @@ namespace nkentseu {
 
 			/// Ce qu'on peut viser : ce qu'on peut ACTIVER. Un libelle, une
 			/// region calculee ou une mesure ne se focalisent pas.
-			bool Focalisable(const NkGuiNote &n) noexcept {
-				if ((n.etats & (NK_GUI_ETAT_GRISE | NK_GUI_ETAT_VIDE | NK_GUI_ETAT_HORS_VUE)) != 0) {
+			bool Focusable(const NkGuiNote &n) noexcept {
+				if ((n.states & (NK_GUI_ETAT_GRISE | NK_GUI_ETAT_VIDE | NK_GUI_ETAT_HORS_VUE)) != 0) {
 					return false;
 				}
 
@@ -42,117 +42,117 @@ namespace nkentseu {
 				}
 			}
 
-			NkVec2 Centre(const NkRect &r) noexcept {
+			NkVec2 Center(const NkRect &r) noexcept {
 				return NkVec2{r.x + r.w * 0.5f, r.y + r.h * 0.5f};
 			}
 
 		} // namespace
 
-		void NkGuiNavSourisBougee(NkGuiNavigation &nav) noexcept {
+		void NkGuiNavMouseMoved(NkGuiNavigation &nav) noexcept {
 			nav.pilote = false;
 			nav.phase = 0;
 		}
 
-		void NkGuiNavAvancer(NkGuiContext &ctx, NkGuiNavigation &nav, NkGuiNavDirection direction, bool activer,
-							 bool annuler) noexcept {
-			if (!nav.actif) {
+		void NkGuiNavAdvance(NkGuiContext &ctx, NkGuiNavigation &nav, NkGuiNavDirection direction, bool enable,
+							 bool cancel) noexcept {
+			if (!nav.active) {
 				return;
 			}
 
 			// Le releve est la carte de l'ecran : sans lui, rien a viser. Il se
 			// remplit a partir de l'image SUIVANTE.
-			if (!NkGuiIntrospectActif(ctx)) {
-				NkGuiIntrospectActiver(ctx, true);
+			if (!NkGuiIntrospectActive(ctx)) {
+				NkGuiIntrospectEnable(ctx, true);
 			}
 
-			int32 nombre = 0;
-			const NkGuiNote *notes = NkGuiIntrospectNotes(ctx, nombre);
+			int32 count = 0;
+			const NkGuiNote *notes = NkGuiIntrospectNotes(ctx, count);
 
 			// ── Un menu ou une fenetre surgissante ouverte garde le focus pour
 			//    elle : on ne navigue que dans la couche la plus haute. ──
-			int32 niveauHaut = -1000;
-			for (int32 i = 0; i < nombre; ++i) {
-				if (Focalisable(notes[i]) && notes[i].niveau > niveauHaut) {
-					niveauHaut = notes[i].niveau;
+			int32 levelTop = -1000;
+			for (int32 i = 0; i < count; ++i) {
+				if (Focusable(notes[i]) && notes[i].level > levelTop) {
+					levelTop = notes[i].level;
 				}
 			}
 
 			// ── Le focus existe-t-il encore ? ──
-			const NkGuiNote *actuel = nullptr;
-			for (int32 i = 0; i < nombre; ++i) {
-				if (notes[i].id == nav.focus && Focalisable(notes[i]) && notes[i].niveau == niveauHaut) {
-					actuel = &notes[i];
+			const NkGuiNote *current = nullptr;
+			for (int32 i = 0; i < count; ++i) {
+				if (notes[i].id == nav.focus && Focusable(notes[i]) && notes[i].level == levelTop) {
+					current = &notes[i];
 					break;
 				}
 			}
 
-			const bool demande = direction != NkGuiNavDirection::Aucune || activer;
-			if (actuel == nullptr && demande) {
+			const bool request = direction != NkGuiNavDirection::Aucune || enable;
+			if (current == nullptr && request) {
 				// Premier geste : on montre OU l'on est, sans encore bouger. Le
 				// premier controle, en haut a gauche.
-				for (int32 i = 0; i < nombre; ++i) {
-					if (!Focalisable(notes[i]) || notes[i].niveau != niveauHaut) {
+				for (int32 i = 0; i < count; ++i) {
+					if (!Focusable(notes[i]) || notes[i].level != levelTop) {
 						continue;
 					}
 
-					if (actuel == nullptr || notes[i].rect.y < actuel->rect.y ||
-						(notes[i].rect.y == actuel->rect.y && notes[i].rect.x < actuel->rect.x)) {
-						actuel = &notes[i];
+					if (current == nullptr || notes[i].rect.y < current->rect.y ||
+						(notes[i].rect.y == current->rect.y && notes[i].rect.x < current->rect.x)) {
+						current = &notes[i];
 					}
 				}
 
 				direction = NkGuiNavDirection::Aucune;
-				activer = false;
-			} else if (actuel != nullptr && direction != NkGuiNavDirection::Aucune) {
+				enable = false;
+			} else if (current != nullptr && direction != NkGuiNavDirection::Aucune) {
 				// ── Le plus proche dans la direction : ecart dans l'axe + deux
 				//    fois l'ecart de travers. Sans le facteur 2, « en bas » sautait
 				//    a un controle lointain en diagonale plutot qu'a celui dessous. ──
-				const NkVec2 c0 = Centre(actuel->rect);
-				const NkGuiNote *meilleur = nullptr;
-				float32 meilleurScore = 1.0e30f;
+				const NkVec2 c0 = Center(current->rect);
+				const NkGuiNote *best = nullptr;
+				float32 bestScore = 1.0e30f;
 
-				for (int32 i = 0; i < nombre; ++i) {
+				for (int32 i = 0; i < count; ++i) {
 					const NkGuiNote &n = notes[i];
-					if (!Focalisable(n) || n.niveau != niveauHaut || n.id == actuel->id) {
+					if (!Focusable(n) || n.level != levelTop || n.id == current->id) {
 						continue;
 					}
 
-					const NkVec2 c = Centre(n.rect);
+					const NkVec2 c = Center(n.rect);
 					const float32 dx = c.x - c0.x;
 					const float32 dy = c.y - c0.y;
-					float32 axe = 0.f;
-					float32 travers = 0.f;
+					float32 axis = 0.f;
+					float32 through = 0.f;
 
 					switch (direction) {
-						case NkGuiNavDirection::Bas:    axe = dy;  travers = dx; break;
-						case NkGuiNavDirection::Haut:   axe = -dy; travers = dx; break;
-						case NkGuiNavDirection::Droite: axe = dx;  travers = dy; break;
-						case NkGuiNavDirection::Gauche: axe = -dx; travers = dy; break;
+						case NkGuiNavDirection::Bas:    axis = dy;  through = dx; break;
+						case NkGuiNavDirection::Haut:   axis = -dy; through = dx; break;
+						case NkGuiNavDirection::Droite: axis = dx;  through = dy; break;
+						case NkGuiNavDirection::Gauche: axis = -dx; through = dy; break;
 						default:                        break;
 					}
 
-					if (axe <= 1.f) {
+					if (axis <= 1.f) {
 						continue; // pas dans la direction demandee
 					}
 
-					const float32 score = axe + 2.f * (travers < 0.f ? -travers : travers);
-					if (score < meilleurScore) {
-						meilleurScore = score;
-						meilleur = &n;
+					const float32 score = axis + 2.f * (through < 0.f ? -through : through);
+					if (score < bestScore) {
+						bestScore = score;
+						best = &n;
 					}
 				}
 
-				if (meilleur != nullptr) {
-					actuel = meilleur;
+				if (best != nullptr) {
+					current = best;
 				}
 			}
 
-			if (actuel != nullptr) {
-				nav.focus = actuel->id;
-				nav.focusRect = actuel->rect;
+			if (current != nullptr) {
+				nav.focus = current->id;
+				nav.focusRect = current->rect;
 			}
 
-			if (demande) {
+			if (request) {
 				nav.pilote = true;
 			}
 
@@ -161,10 +161,10 @@ namespace nkentseu {
 			}
 
 			// ── Le pointeur virtuel : le controle focalise est SURVOLE ──
-			ctx.input.mousePos = Centre(nav.focusRect);
+			ctx.input.mousePos = Center(nav.focusRect);
 
 			// ── L'activation : viser, appuyer, relacher (trois images) ──
-			if (activer && nav.phase == 0) {
+			if (enable && nav.phase == 0) {
 				nav.phase = 1;
 			}
 
@@ -186,17 +186,17 @@ namespace nkentseu {
 			}
 
 			// ── Annuler : Echap, pose une image puis relache ──
-			if (nav.echapPose) {
+			if (nav.escapeSet) {
 				ctx.input.SetKey(NkGuiKey::Escape, false);
-				nav.echapPose = false;
-			} else if (annuler) {
+				nav.escapeSet = false;
+			} else if (cancel) {
 				ctx.input.SetKey(NkGuiKey::Escape, true);
-				nav.echapPose = true;
+				nav.escapeSet = true;
 			}
 		}
 
-		void NkGuiNavDessiner(NkGuiContext &ctx, const NkGuiNavigation &nav) noexcept {
-			if (!nav.actif || !nav.pilote || nav.focus == NKGUI_ID_NONE) {
+		void NkGuiNavDraw(NkGuiContext &ctx, const NkGuiNavigation &nav) noexcept {
+			if (!nav.active || !nav.pilote || nav.focus == NKGUI_ID_NONE) {
 				return;
 			}
 

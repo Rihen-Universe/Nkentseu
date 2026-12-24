@@ -47,11 +47,11 @@ static void CasHoteDansMenu() {
 
 	/// L'hôte d'épreuve : il dessine UNE entrée, et retient le rectangle qu'on
 	/// lui a donné ainsi que celui de ce qu'il a dessiné.
-	struct HoteEpreuve : public NkGuiMonteHooks {
+	struct HoteEpreuve : public NkGuiMountHooks {
 			uint32 appels = 0u;
 			NkRect zoneRecue{0.f, 0.f, 0.f, 0.f};
 			NkRect itemDessine{0.f, 0.f, 0.f, 0.f};
-			bool RemplirHote(NkGuiContext &ctx, const char *nom, const NkRect &zone) noexcept override {
+			bool FillHost(NkGuiContext &ctx, const char *nom, const NkRect &zone) noexcept override {
 				(void)nom;
 				++appels;
 				zoneRecue = zone;
@@ -76,7 +76,7 @@ static void CasHoteDansMenu() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 400, 300),
 			  "(h1) le document a `Host` dans un menu se charge");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		HoteEpreuve h;
 		// ⚠️ PLUSIEURS IMAGES ET UN CLIC : un menu se MESURE une image et
 		//    s'applique a la suivante. Une seule image ne verrait jamais le
@@ -93,8 +93,8 @@ static void CasHoteDansMenu() {
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::EntreeMenu && notes[i].cle[0]
-					&& MemeMot(notes[i].cle, "avant"))
+				if (notes[i].nature == NkGuiNature::EntreeMenu && notes[i].key[0]
+					&& MemeMot(notes[i].key, "avant"))
 					avant = notes[i].rect;
 		}
 		printf("        appels = %u ; « Avant » y=%.0f h=%.0f ; entree de l'hote y=%.0f ; zone "
@@ -117,7 +117,7 @@ static void CasHoteDansMenu() {
 		//    que le trou est revenu, meme si l'ecart mesure etait bon par hasard.
 		Check(h.zoneRecue.h <= 0.5f,
 			  "(h2) la zone rendue a l'hote ne RESERVE rien (hauteur nulle)");
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 
 	// ── (h3) LE NEGATIF : HORS MENU, LA RESERVATION RESTE ──────────────
@@ -136,7 +136,7 @@ static void CasHoteDansMenu() {
 		Check(h.appels > 0u, "(h3) l'hote est appele hors menu aussi");
 		Check(h.zoneRecue.h > 1.f,
 			  "(h3) ET LA ZONE RESERVE TOUJOURS — un `Host` de panneau EST une surface");
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 }
 

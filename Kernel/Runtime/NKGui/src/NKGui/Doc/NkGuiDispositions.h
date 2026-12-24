@@ -25,7 +25,7 @@ namespace nkentseu {
 		 * @brief Les cinq côtés d'un amarrage. `Centre` n'en est pas un : c'est la
 		 * zone qui reste quand les quatre autres ont pris leur part.
 		 */
-		enum class NkGuiCote : uint8 {
+		enum class NkGuiSide : uint8 {
 			Centre = 0,
 			Gauche,
 			Droite,
@@ -36,9 +36,9 @@ namespace nkentseu {
 		/**
 		 * @brief Un panneau et la place qu'il demande.
 		 */
-		struct NkGuiAmarrage {
-				NkString panneau;  ///< le nom que l'hôte connaît
-				NkGuiCote cote = NkGuiCote::Centre;
+		struct NkGuiDocking {
+				NkString panel;  ///< le nom que l'hôte connaît
+				NkGuiSide side = NkGuiSide::Centre;
 				/// La fraction de la zone parente, entre 0 et 1. ⚠️ ABSENTE pour
 				/// `center` : le centre prend ce qui reste, il ne se dimensionne
 				/// pas. Lui donner une fraction serait lui faire dire deux choses.
@@ -49,9 +49,9 @@ namespace nkentseu {
 		/**
 		 * @brief Une disposition nommée — un espace de travail.
 		 */
-		struct NkGuiDisposition {
-				NkString nom;
-				NkVector<NkGuiAmarrage> amarrages;
+		struct NkGuiLayoutRule {
+				NkString name;
+				NkVector<NkGuiDocking> dockings;
 				/// P27 — LA CIBLE DE CETTE DISPOSITION (27/09). `Toutes` = elle vaut
 				/// partout, et c'est le défaut.
 				///
@@ -65,7 +65,7 @@ namespace nkentseu {
 				///
 				///     layout "defaut" {                    dock "outils" left 0.16   }
 				///     layout "defaut" { platform = Mobile  dock "outils" bottom 0.3  }
-				NkGuiCible cible = NkGuiCible::Toutes;
+				NkGuiTarget target = NkGuiTarget::Toutes;
 		};
 
 		/**
@@ -76,21 +76,21 @@ namespace nkentseu {
 		 *    de [0,1] est une faute de valeur ; deux centres sont une faute de
 		 *    conception. Les confondre rendrait le diagnostic inutile.
 		 */
-		struct NkGuiRapportDispositions {
-				uint32 dispositions = 0;
-				uint32 amarrages = 0;
-				uint32 cotesInconnus = 0;
-				uint32 fractionsHorsBornes = 0;
-				uint32 centresMultiples = 0;
-				NkVector<NkString> refuses;
+		struct NkGuiLayoutsReport {
+				uint32 layouts = 0;
+				uint32 dockings = 0;
+				uint32 unknownSides = 0;
+				uint32 fractionsOutOfBounds = 0;
+				uint32 multipleCenters = 0;
+				NkVector<NkString> rejected;
 
 				/**
 				 * @brief Indique si la lecture des dispositions n'a rien refusé.
 				 * @return Vrai sans côté inconnu, fraction hors de [0,1] ni centre multiple.
 				 */
-				bool Propre() const noexcept {
-					return cotesInconnus == 0u && fractionsHorsBornes == 0u
-						   && centresMultiples == 0u;
+				bool Own() const noexcept {
+					return unknownSides == 0u && fractionsOutOfBounds == 0u
+						   && multipleCenters == 0u;
 				}
 		};
 
@@ -105,8 +105,8 @@ namespace nkentseu {
 		 * @param rap Le rapport, complété des comptes et des refus nommés.
 		 * @return Vrai si au moins une section `layout` a été lue ; faux sans corps de document ou sans section.
 		 */
-		bool NkGuiLireDispositions(const NkArchive &doc, NkVector<NkGuiDisposition> &out,
-								   NkGuiRapportDispositions &rap) noexcept;
+		bool NkGuiReadLayouts(const NkArchive &doc, NkVector<NkGuiLayoutRule> &out,
+								   NkGuiLayoutsReport &rap) noexcept;
 
 		/**
 		 * @brief Le nom d'un côté, pour les traces et les messages. Jamais l'inverse :
@@ -114,7 +114,7 @@ namespace nkentseu {
 		 * @param c Le côté.
 		 * @return Son nom, une chaîne statique.
 		 */
-		const char *NkGuiNomCote(NkGuiCote c) noexcept;
+		const char *NkGuiSideName(NkGuiSide c) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

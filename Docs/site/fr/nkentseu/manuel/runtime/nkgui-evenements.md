@@ -33,7 +33,7 @@ paramètre. La parenthèse dit **quand** ; le jour où il faudra dire **avec quo
 
 ### Les douze événements
 
-Les trois premiers sont **déclenchés** aujourd'hui (`NkGuiEvenementADesSources`) :
+Les trois premiers sont **déclenchés** aujourd'hui (`NkGuiEventHasSources`) :
 
 | Événement | À quoi il sert |
 | --- | --- |
@@ -41,7 +41,7 @@ Les trois premiers sont **déclenchés** aujourd'hui (`NkGuiEvenementADesSources
 | `Changed` | une valeur liée a changé depuis l'image d'avant ; c'est lui qui lève l'obligation d'idempotence |
 | `Hover` | le pointeur est sur le widget (un aperçu qui se lance au survol) |
 
-Les neuf autres sont **reconnus**, écrits, validés et comptés (`evenementsSansSource`), mais pas encore déclenchés pour
+Les neuf autres sont **reconnus**, écrits, validés et comptés (`eventsWithoutSource`), mais pas encore déclenchés pour
 un `behavior`. Un document qui les emploie dit son intention, et le compteur dit qu'elle n'est pas encore servie :
 
 | Événement | À quoi il servira |
@@ -66,9 +66,9 @@ de crochet de « picking » (où ai-je cliqué ?) : l'application connaît déj�
 
 ### Pas un second vocabulaire
 
-La table n'invente aucun nom : elle reprend l'énumération `NkGuiEvenement`. Elle est la **source qui manquait** aux
+La table n'invente aucun nom : elle reprend l'énumération `NkGuiEvent`. Elle est la **source qui manquait** aux
 neuf événements reconnus, côté C++. Chaque fois qu'une source s'ajoute pour les `behavior`,
-`NkGuiEvenementADesSources()` doit l'admettre : déclarer n'est pas livrer, et le laisser mentir ferait croire livré ce
+`NkGuiEventHasSources()` doit l'admettre : déclarer n'est pas livrer, et le laisser mentir ferait croire livré ce
 qui n'est que reconnu.
 
 ### Pourquoi pas la table des rappels

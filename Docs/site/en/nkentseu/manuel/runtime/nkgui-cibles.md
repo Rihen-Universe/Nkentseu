@@ -52,11 +52,11 @@ its descendants, because the mounter does not go down into what it does not moun
 ## Silence is counted
 
 A document can become empty without being wrong: write `platform = Mobile` everywhere and, on a PC, you get an empty
-window without any message, because nothing is invalid. The mounter report therefore counts `ecartesParPlateforme`,
+window without any message, because nothing is invalid. The mounter report therefore counts `discardedByPlatform`,
 next to the invisible widgets: without that number, "my interface vanished" is searched by hand.
 
 An unknown target name does not drop: `platform = Mobil` (a typo) does not make the panel vanish. The unknown word is
-counted (`ciblesInconnues`) and the widget is **mounted**. It is the reverse of an unknown role, which makes the whole
+counted (`unknownTargets`) and the widget is **mounted**. It is the reverse of an unknown role, which makes the whole
 document refused, and the difference is justified: an unknown role makes the document unmountable, an unknown target
 leaves a mountable document in which one intention is lost.
 

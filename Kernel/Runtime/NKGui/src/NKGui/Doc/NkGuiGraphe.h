@@ -22,12 +22,12 @@ namespace nkentseu {
 		/**
 		 * @brief Ce qu'une compilation de graphe a produit, et ce qu'elle a refusé.
 		 */
-		struct NkGuiRapportGraphe {
-				uint32 graphes = 0;	  ///< sections `behavior … graph` rencontrées
-				uint32 noeuds = 0;	  ///< `node` lus
-				uint32 fils = 0;	  ///< liaisons `->` lues
-				uint32 compiles = 0;  ///< graphes traduits en script
-				uint32 refuses = 0;	  ///< graphes NON exécutés
+		struct NkGuiGraphReport {
+				uint32 graphs = 0;	  ///< sections `behavior … graph` rencontrées
+				uint32 nodes = 0;	  ///< `node` lus
+				uint32 children = 0;	  ///< liaisons `->` lues
+				uint32 compiled = 0;  ///< graphes traduits en script
+				uint32 rejected = 0;	  ///< graphes NON exécutés
 				/// Chaque refus, avec son nœud et sa cause. ⚠️ Un compte sans nom
 				/// envoie chercher dans tout le fichier : c'est la leçon que ce
 				/// dépôt a payée sur les débordements de région.
@@ -37,8 +37,8 @@ namespace nkentseu {
 				 * @brief Indique si aucun graphe n'a été refusé.
 				 * @return Vrai si `refuses` vaut 0.
 				 */
-				bool Propre() const noexcept {
-					return refuses == 0u;
+				bool Own() const noexcept {
+					return rejected == 0u;
 				}
 		};
 
@@ -53,14 +53,14 @@ namespace nkentseu {
 		 *    pour savoir QUEL événement déclenche ce graphe. Le relire ailleurs
 		 *    ferait deux analyses de la même ligne.
 		 * @param slice La tranche verbatim entière de la section, `behavior` compris.
-		 * @param nomOut Reçoit le nom du comportement.
-		 * @param evenementOut Reçoit l'événement qui déclenche le graphe.
+		 * @param nameOut Reçoit le nom du comportement.
+		 * @param eventOut Reçoit l'événement qui déclenche le graphe.
 		 * @param scriptOut Reçoit le texte de script compilé.
 		 * @param rap Le rapport, complété des comptes et des causes de refus.
 		 * @return Faux si la tranche n'est pas un graphe ou si elle ne compile pas (`rap.causes` dit pourquoi).
 		 */
-		bool NkGuiCompilerGraphe(NkStringView slice, NkString &nomOut, NkString &evenementOut,
-								 NkString &scriptOut, NkGuiRapportGraphe &rap) noexcept;
+		bool NkGuiCompileGraph(NkStringView slice, NkString &nameOut, NkString &eventOut,
+								 NkString &scriptOut, NkGuiGraphReport &rap) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

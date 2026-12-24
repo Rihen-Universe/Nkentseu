@@ -20,9 +20,9 @@ its category, its inheritance and the snippet to paste.
 
 ### A second list, hence a named danger
 
-The truth of the roles is `NkGuiRoleDepuisNom`: it is what the mounter consults. The built-in entries of the
+The truth of the roles is `NkGuiRoleFromName`: it is what the mounter consults. The built-in entries of the
 catalogue are a second list of it, and two lists that can contradict each other end up doing so.
-`NkGuiCatalogueVerifier` therefore checks **both ways**:
+`NkGuiCatalogCheck` therefore checks **both ways**:
 
 - every built-in name must resolve (otherwise it announces a dead role);
 - every role of the format must be in the catalogue (otherwise it is invisible).
@@ -59,10 +59,10 @@ the comparator spells "Shift": the translation happens here, in a single place.
 
 ### What is refused, and why it is the heart
 
-`NkGuiRaccourciPeutPartir` rejects what the comparator cannot recognise (`F1`, `Maj+1`, `Ctrl+,`, `Échap`, `Suppr`,
+`NkGuiShortcutCanFire` rejects what the comparator cannot recognise (`F1`, `Maj+1`, `Ctrl+,`, `Échap`, `Suppr`,
 `Ctrl+Tab`…). The command is then registered **without** a shortcut rather than with a decorative one: a displayed
 shortcut that does not fire is a broken promise (a `Ctrl+1` has already been displayed without ever triggering). The
-counter `raccourcisRejetes` names them instead of hiding them.
+counter `rejectedShortcuts` names them instead of hiding them.
 
 ### `lierRaccourci = false`: the document displays, someone else binds
 
@@ -70,4 +70,4 @@ Some gestures have a single door, and it is not the command table: `Ctrl+D`, `Ct
 canvas, which alone knows the edit mode, the open popup and the rename in progress. Declaring them twice has already
 cost a real defect (NKUIDesign, September 5th): one press gave two copies of the object. With
 `lierRaccourci = false`, the entry keeps its shortcut on display, the canvas keeps its single door, and the counter
-`raccourcisNonLies` counts them.
+`unboundShortcuts` counts them.

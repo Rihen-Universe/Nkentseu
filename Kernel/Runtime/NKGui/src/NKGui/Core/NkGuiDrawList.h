@@ -246,21 +246,21 @@ namespace nkentseu {
 				 */
 				void AddLine(const NkVec2 &a, const NkVec2 &b, const NkColor &col, float32 thickness = 1.f) noexcept;
 				// TRAIT EFFILE (04/11/2026) : un quadrilatere de `a` a `b` dont la largeur passe
-				// de `epaisseurA` (au point a) a `epaisseurB` (au point b), interpolee
+				// de `thicknessA` (au point a) a `thicknessB` (au point b), interpolee
 				// lineairement. Sert aux pattes, antennes, cornes, traits de pinceau : tout
 				// ce qui s'amincit. Meme geometrie que AddLine (normale au segment, demi-
 				// largeur de part et d'autre) ; AddLine(a, b, c, e) == AddTaperedLine(a, b, c, e, e).
 				/**
 				 * @brief Trait effilé : un quadrilatère de `a` à `b` dont la largeur passe linéairement de
-				 * `epaisseurA` à `epaisseurB`.
+				 * `thicknessA` à `thicknessB`.
 				 * @param a Premier point, en pixels.
 				 * @param b Second point, en pixels.
 				 * @param col La couleur.
-				 * @param epaisseurA Épaisseur au point `a`, en pixels.
-				 * @param epaisseurB Épaisseur au point `b`, en pixels.
+				 * @param thicknessA Épaisseur au point `a`, en pixels.
+				 * @param thicknessB Épaisseur au point `b`, en pixels.
 				 */
-				void AddTaperedLine(const NkVec2 &a, const NkVec2 &b, const NkColor &col, float32 epaisseurA,
-									float32 epaisseurB) noexcept;
+				void AddTaperedLine(const NkVec2 &a, const NkVec2 &b, const NkColor &col, float32 thicknessA,
+									float32 thicknessB) noexcept;
 				/**
 				 * @brief Triangle plein, net (sans frange).
 				 * @param a Premier sommet, en pixels.
@@ -352,20 +352,20 @@ namespace nkentseu {
 				// d'AddPolyline gardent le quad net d'avant : une frange etalerait un
 				// filet de 1 px pose sur une coordonnee entiere sur deux rangees.
 				// `false` : le chemin d'avant partout (contre-epreuve des bancs).
-				bool traitsLisses = true;
+				bool smoothLines = true;
 				/**
 				 * @brief Ligne brisee LISSEE : raccords en onglet borne, frange de 1 px ;
-				 * `boutsRonds` arrondit les deux extremites (demi-disques). Epaisseur
+				 * `endsRonds` arrondit les deux extremites (demi-disques). Epaisseur
 				 * en px (x thickScale) ; sous 1 px, l'alpha porte l'epaisseur.
 				 * @param pts Les points, en pixels.
 				 * @param n Nombre de points.
 				 * @param col La couleur.
 				 * @param thickness Épaisseur, en pixels.
 				 * @param closed Vrai : relie le dernier point au premier.
-				 * @param boutsRonds Vrai : extrémités en demi-disques.
+				 * @param endsRonds Vrai : extrémités en demi-disques.
 				 */
-				void AddPolylineLisse(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness = 1.f,
-									  bool closed = false, bool boutsRonds = false) noexcept;
+				void AddPolylineSmooth(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness = 1.f,
+									  bool closed = false, bool endsRonds = false) noexcept;
 				/**
 				 * @brief Courbe de BEZIER cubique (p0, c0, c1, p1), lissee. `segs` <= 0 : le
 				 * nombre de segments SUIT la longueur a l'ecran (`SegmentsBezier`) --
@@ -377,11 +377,11 @@ namespace nkentseu {
 				 * @param col La couleur.
 				 * @param thickness Épaisseur, en pixels.
 				 * @param segs Nombre de segments ; 0 ou moins : NkGuiDrawList::SegmentsBezier.
-				 * @param boutsRonds Vrai : extrémités en demi-disques.
+				 * @param endsRonds Vrai : extrémités en demi-disques.
 				 */
 				void AddBezierCubic(const NkVec2 &p0, const NkVec2 &c0, const NkVec2 &c1, const NkVec2 &p1,
 									const NkColor &col, float32 thickness = 1.f, int32 segs = 0,
-									bool boutsRonds = true) noexcept;
+									bool endsRonds = true) noexcept;
 				/**
 				 * @brief Le nombre de segments adaptatif d'une cubique : un tous les ~4 px de
 				 * son polygone de controle (majorant de sa longueur), borne a [8, 256].
@@ -403,7 +403,7 @@ namespace nkentseu {
 				 * @param n Nombre de sommets.
 				 * @param col La couleur.
 				 */
-				void AddConvexPolyLisse(const NkVec2 *pts, int32 n, const NkColor &col) noexcept;
+				void AddConvexPolySmooth(const NkVec2 *pts, int32 n, const NkColor &col) noexcept;
 				/**
 				 * @brief Le point de parametre `t` (0..1) de la cubique.
 				 * @param p0 Point de départ.
@@ -458,13 +458,13 @@ namespace nkentseu {
 				 * @param skew Italique factice ; 0 : droit.
 				 * @param textEnd Fin exclue de la partie dessinée ; nul : jusqu'au zéro final.
 				 */
-				void AddTextTourne(const NkFont *face, uint32 texId, const NkVec2 &baseline,
+				void AddTextRotated(const NkFont *face, uint32 texId, const NkVec2 &baseline,
 								   const char *text, const NkColor &col, float32 angleDeg,
 								   const NkVec2 &pivot, float32 maxWidth = -1.f, float32 skew = 0.f,
 								   const char *textEnd = nullptr) noexcept;
 				/**
 				 * @brief Texte sous une TRANSFORMEE AFFINE 2x3 (colonnes (x,y,1) ; |a c e| |b d f|).
-				 * C'est LA boucle de glyphes ; `AddText` (identite) et `AddTextTourne`
+				 * C'est LA boucle de glyphes ; `AddText` (identite) et `AddTextRotated`
 				 * (rotation autour d'un pivot) n'en sont que des portes. Rotation,
 				 * miroir et ECHELLE passent par la meme matrice que les formes.
 				 * @param face La face NKFont.
@@ -482,7 +482,7 @@ namespace nkentseu {
 				 * @param skew Italique factice ; 0 : droit.
 				 * @param textEnd Fin exclue de la partie dessinée ; nul : jusqu'au zéro final.
 				 */
-				void AddTextTransforme(const NkFont *face, uint32 texId, const NkVec2 &baseline,
+				void AddTextTransformed(const NkFont *face, uint32 texId, const NkVec2 &baseline,
 									   const char *text, const NkColor &col, float32 ta, float32 tb,
 									   float32 tc, float32 td, float32 te, float32 tf,
 									   float32 maxWidth = -1.f, float32 skew = 0.f,
@@ -508,7 +508,7 @@ namespace nkentseu {
 				// (05/12/2026, hud-code-23) Vrai : un glyphe mis a l'echelle garde au moins un pixel de large et de haut
 				// (sinon un glyphe d'un texel, a 0,84, peut tomber entre deux centres de pixel et disparaitre). Faux
 				// seulement pour la contre-epreuve d'un banc (NK_WS_MUTATION=hud-texte-glyphe-etroit).
-				static bool sTexteLargeurMinimale;
+				static bool sTextMinWidth;
 				// Dessine la sous-chaîne [begin, end) (sans troncature) — brique du
 				// retour à la ligne (TextWrapped) qui passe des plages de ligne.
 				/**
@@ -527,7 +527,7 @@ namespace nkentseu {
 			private:
 				NkGuiDrawCmd &CurCmd(uint32 texId) noexcept;
 				uint32 Vtx(const NkVec2 &p, const NkVec2 &uv, uint32 col) noexcept;
-				void Tri(uint32 a, uint32 b, uint32 c, uint32 texId) noexcept;
+				void Sort(uint32 a, uint32 b, uint32 c, uint32 texId) noexcept;
 		};
 
 	} // namespace nkgui

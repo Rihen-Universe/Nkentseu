@@ -37,7 +37,7 @@ The old record published bare rectangles, with three defects:
 When off, it writes no file, no log, and allocates nothing per frame: an instrument that talks all the time ends up
 disabled. Two ways to turn it on, none by default:
 
-- `NkGuiIntrospectActiver(ctx, true)` from the code;
+- `NkGuiIntrospectEnable(ctx, true)` from the code;
 - the environment variable `NK_GUI_INTROSPECT=1`, read only once by `NkGuiContext::Init`.
 
 No input injection function is added: a bench that drives the mouse writes into `ctx.input`, the same public field

@@ -28,8 +28,8 @@ La résolution vit donc dans **la lecture de la couleur**, et dans une seule.
 
 ### Une seule porte pour lire une couleur
 
-Mesure du 27/09 : deux fonctions lisaient la même syntaxe de couleur, indépendamment (`NkGuiCouleur` pour le monteur,
-`NkGuiCouleurDepuisLexeme` pour l'exécution). Elles s'accordaient, sans que rien ne les y oblige. Ajouter `@nom` aux
+Mesure du 27/09 : deux fonctions lisaient la même syntaxe de couleur, indépendamment (`NkGuiColor` pour le monteur,
+`NkGuiColorFromLexeme` pour l'exécution). Elles s'accordaient, sans que rien ne les y oblige. Ajouter `@nom` aux
 deux aurait doublé la divergence : la seconde est devenue un renvoi vers la première. Deux analyseurs du même texte
 finissent par ne plus être d'accord sur ce qu'il dit.
 
@@ -55,7 +55,7 @@ qui était seulement au mauvais étage.
 NKCode chargeait des fichiers `.lang` ; il faut pour cela NKFileSystem, que NKGui n'a pas. Le partage est donc :
 
 - **NKGui** : les langues, les tables, la recherche et les surcharges **en mémoire**, sans lecture de fichier ;
-- **l'hôte** : il lit les `.lang` et pousse les surcharges par `NkGuiSurcharger`.
+- **l'hôte** : il lit les `.lang` et pousse les surcharges par `NkGuiOverride`.
 
 ### Chaque application pose sa table
 

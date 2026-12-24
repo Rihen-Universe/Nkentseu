@@ -13,7 +13,7 @@ Rodolf, le 27/09/2026 : « est-ce que le système pour brancher une fonction ou 
 callback et autres de `.nkgui` est déjà en place ? » La réponse mesurée : le **fil** existait, le **branchement** non.
 
 ```cpp fragment
-using NkGuiCallbackFn = void (*)(const NkGuiAppelCallback &, void *);
+using NkGuiCallbackFn = void (*)(const NkGuiCallCallback &, void *);
 ```
 
 C'est un pointeur de fonction nu, et il n'y en a **qu'un** pour tout le document. D'où trois gênes :
@@ -29,7 +29,7 @@ C'est un pointeur de fonction nu, et il n'y en a **qu'un** pour tout le document
 Tu branches un nom sur un appelable :
 
 ```cpp fragment
-rappels.Brancher("sauver", [&](const NkGuiAppelCallback &) { Sauver(); });
+rappels.Brancher("sauver", [&](const NkGuiCallCallback &) { Sauver(); });
 ```
 
 - **La table ne remplace pas `NkGuiCallbackFn`, elle le consomme** : elle **est** un `NkGuiCallbackFn` (`Pont`) qui
@@ -47,8 +47,8 @@ paramètre s'ignore en trois caractères ; l'ambiguïté, non.
 
 ## Le silence est compté
 
-Un `Callback "sauver"` sans destinataire ne disparaît pas : il est compté (`sansDestinataire`) et le dernier est
-**nommé** (`dernierSansDestinataire`). Sans le nom, le compteur dit qu'il manque quelque chose sans dire quoi. Le
+Un `Callback "sauver"` sans destinataire ne disparaît pas : il est compté (`noRecipient`) et le dernier est
+**nommé** (`lastWithoutRecipient`). Sans le nom, le compteur dit qu'il manque quelque chose sans dire quoi. Le
 27/09 avait débusqué sept abandons silencieux de ce genre.
 
 Brancher deux fois le même nom est légitime (un panneau qui reprend la main), mais un total qui confond les deux ne

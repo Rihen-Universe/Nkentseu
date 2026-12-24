@@ -40,7 +40,7 @@ L'ancien relevé publiait des rectangles seuls, avec trois défauts :
 Éteinte, elle n'écrit aucun fichier, aucun journal, et n'alloue rien par image : un instrument qui parle tout le temps
 finit désactivé. Deux façons de l'allumer, aucune par défaut :
 
-- `NkGuiIntrospectActiver(ctx, true)` depuis le code ;
+- `NkGuiIntrospectEnable(ctx, true)` depuis le code ;
 - la variable d'environnement `NK_GUI_INTROSPECT=1`, lue une seule fois par `NkGuiContext::Init`.
 
 Aucune fonction d'injection d'entrée n'est ajoutée : un banc qui pilote la souris écrit dans `ctx.input`, le même

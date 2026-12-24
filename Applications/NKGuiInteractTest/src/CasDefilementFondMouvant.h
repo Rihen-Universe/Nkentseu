@@ -58,11 +58,11 @@ static void CasDefilementFondMouvant() {
 
 	/// ⚠️ ON APPELLE LA VRAIE FONCTION DE NKGui, pas une copie. Une copie
 	///    locale aurait mesure le banc lui-meme : elle resterait juste le jour
-	///    ou `NkGuiBasVisible` deviendrait fausse, et ce cas passerait au vert
+	///    ou `NkGuiBottomVisible` deviendrait fausse, et ce cas passerait au vert
 	///    sur un noyau casse.
 	auto basVisible = [](NkGuiContext &c) -> float32 {
 		float32 bas = 0.f;
-		if (NkGuiBasVisible(c, bas))
+		if (NkGuiBottomVisible(c, bas))
 			return bas;
 		return c.layout.cursor.y + 600.f;
 	};

@@ -29,7 +29,7 @@ NKSerialization. No dependency added to NKGui, and no cycle.
 
 - the **resting state** of the document: the containers (`Window`, `Panel`, `VBox`, `HBox`, `Group`), their `gap`,
   their `align` and `justify`, the `Spacer`, and the drawing roles;
-- the **host zone** (`Host`, since September 17th): a rectangle the application fills through the `RemplirHote` hook.
+- the **host zone** (`Host`, since September 17th): a rectangle the application fills through the `FillHost` hook.
   It is the border of the format: the document says **where** and **what**, the host keeps **when** and **how**. A
   zone nobody fills **reports itself** (hatching and name) instead of vanishing;
 - the [layouts](@/manuel/runtime/nkgui-coquille) of a `DockSpace` of the document, the
@@ -38,7 +38,7 @@ NKSerialization. No dependency added to NKGui, and no cycle.
 
 The non-resting appearance states (`Hover`, `Pressed`, `Focus`, `Disabled`), the behaviours, the `Callback` and `bind`
 belong to the [interaction layer](@/manuel/runtime/nkgui-interaction). What the mounter cannot honour, it counts in its
-report (`rolesInconnus`, `etatsNonAppliques`, `attributsNonHonores`, `invisibles`, `ecartesParPlateforme`…): a
+report (`unknownRoles`, `unappliedStates`, `unhonoredAttributes`, `invisibles`, `discardedByPlatform`…): a
 document that mounts badly says so instead of keeping quiet.
 
 ## Two choices to know

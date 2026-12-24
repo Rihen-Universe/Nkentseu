@@ -30,7 +30,7 @@ It is not chosen here, it is quoted from `exemples/valides/10_etats_apparence.nk
 Disabled > Pressed > Hover > FocusVisible > Focus > Normal
 ```
 
-with its reason: "stacking would allow producing a rendering nobody drew". `NkGuiResoudreEtat` applies that order, and
+with its reason: "stacking would allow producing a rendering nobody drew". `NkGuiResolveState` applies that order, and
 nothing else.
 
 ## The behaviour language
@@ -48,7 +48,7 @@ op            := '+'|'-'|'*'|'/'|'>'|'<'|'>='|'<='|'=='|'&&'|'||'
 literal       := String | Number | Color | "true" | "false"
 ```
 
-`NkGuiEvaluateur` implements this grammar entirely, `else` included, with one addition: `!=` joined the operator list
+`NkGuiEvaluator` implements this grammar entirely, `else` included, with one addition: `!=` joined the operator list
 on September 27th. Its absence was not harmless: `a != b` read as `!` then `=`, a negation followed by an assignment in
 the middle of an expression.
 
@@ -67,7 +67,7 @@ Node graphs (`behavior "x" graph { … }`) are not evaluated separately: they ar
 ## `bind` and the model
 
 The mounter already keeps the edited value of a widget, stored under its `bind`. But that value was born from the file
-and stayed there. `NkGuiModele` is the data **the application owns**: it writes it (the bound widget moves) and reads
+and stayed there. `NkGuiTemplate` is the data **the application owns**: it writes it (the bound widget moves) and reads
 it back (the widget changed it). Without a model, `bind` is only a storage name.
 
 ## Where it lives

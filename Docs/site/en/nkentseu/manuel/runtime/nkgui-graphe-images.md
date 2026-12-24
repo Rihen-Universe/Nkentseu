@@ -27,7 +27,7 @@ so a single truth.
 `behavior "x" graph { … }` never arrives as a block: the word `graph` sits between the identifier and the brace, and
 the archive reader, purely syntactic, keeps that form as verbatim source. It is the same situation as `include "x"`
 and `dock "scene" left 0.16`, and it is the same reading. Execution already carried a guard for that case ("a graph
-evaluated by half is worse than not evaluated at all") and counted `grapheIgnore`; compilation replaced it.
+evaluated by half is worse than not evaluated at all") and counted `ignoredGraph`; compilation replaced it.
 
 ### What is compiled
 

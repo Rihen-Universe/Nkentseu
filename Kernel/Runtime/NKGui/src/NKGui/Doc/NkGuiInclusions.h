@@ -20,28 +20,28 @@ namespace nkentseu {
 		/**
 		 * @brief Ce que la résolution a fait, et ce qu'elle a REFUSÉ de faire.
 		 */
-		struct NkGuiRapportInclusions {
-				uint32 resolues = 0;	 ///< documents inclus avec succès
-				uint32 introuvables = 0; ///< le fichier n'existe pas ou est vide
-				uint32 illisibles = 0;	 ///< le fichier existe et ne s'analyse pas
+		struct NkGuiIncludesReport {
+				uint32 resolved = 0;	 ///< documents inclus avec succès
+				uint32 missing = 0; ///< le fichier n'existe pas ou est vide
+				uint32 unreadable = 0;	 ///< le fichier existe et ne s'analyse pas
 				uint32 cycles = 0;		 ///< a inclut b qui inclut a
-				uint32 nonResolues = 0;	 ///< `include` rencontré sans dossier de base
-				uint32 sectionsApportees = 0; ///< sections ajoutées au document
-				NkVector<NkString> refuses;	  ///< chaque refus, nommé
+				uint32 unresolved = 0;	 ///< `include` rencontré sans dossier de base
+				uint32 broughtSections = 0; ///< sections ajoutées au document
+				NkVector<NkString> rejected;	  ///< chaque refus, nommé
 
 				/**
 				 * @brief Indique si les inclusions se sont toutes résolues.
 				 * @return Vrai sans fichier introuvable, illisible, cycle ni `include` non résolu.
 				 */
-				bool Propre() const noexcept {
-					return introuvables == 0u && illisibles == 0u && cycles == 0u
-						   && nonResolues == 0u;
+				bool Own() const noexcept {
+					return missing == 0u && unreadable == 0u && cycles == 0u
+						   && unresolved == 0u;
 				}
 		};
 
 		namespace detail {
 
-			inline bool NkGIMotEgal(NkStringView a, const char *b) noexcept {
+			inline bool NkGIWordEqual(NkStringView a, const char *b) noexcept {
 				const uint32 n = (uint32)a.Size();
 				uint32 i = 0;
 				for (; i < n && b[i]; ++i) {
@@ -56,8 +56,8 @@ namespace nkentseu {
 				return i == n && b[i] == '\0';
 			}
 
-			inline NkArchiveNode *NkGICorpsMut(NkArchive &bloc) noexcept {
-				NkArchiveNode *b = bloc.FindNode(NkStringView(NkGuiArchive::KeyBody()));
+			inline NkArchiveNode *NkGIBodyMut(NkArchive &block) noexcept {
+				NkArchiveNode *b = block.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 				return (b && b->IsArray()) ? b : nullptr;
 			}
 
@@ -66,16 +66,16 @@ namespace nkentseu {
 			///    et lu sous Linux -- ou l'inverse -- porte l'un ou l'autre, et ce
 			///    dépôt a déjà payé un aller-retour masqué par une normalisation
 			///    silencieuse. Ici on ne normalise pas : on coupe au dernier des deux.
-			inline NkString NkGIDossierDe(const char *chemin) noexcept {
-				NkString s(chemin ? chemin : "");
-				int32 coupe = -1;
+			inline NkString NkGIFolderOf(const char *path) noexcept {
+				NkString s(path ? path : "");
+				int32 cut = -1;
 				for (int32 i = 0; i < (int32)s.Size(); ++i)
 					if (s.CStr()[i] == '/' || s.CStr()[i] == '\\')
-						coupe = i;
-				if (coupe < 0)
+						cut = i;
+				if (cut < 0)
 					return NkString("");
 				NkString out;
-				for (int32 i = 0; i <= coupe; ++i) {
+				for (int32 i = 0; i <= cut; ++i) {
 					const char c[2] = {s.CStr()[i], '\0'};
 					out += c;
 				}
@@ -84,14 +84,14 @@ namespace nkentseu {
 
 			/// Joint un dossier et un chemin relatif. Un chemin déjà absolu
 			/// (commençant par `/`, `\` ou `X:`) est rendu tel quel.
-			inline NkString NkGIJoindre(const NkString &dossier, const NkString &relatif) noexcept {
-				const char *r = relatif.CStr();
-				const bool absolu = (r[0] == '/' || r[0] == '\\')
-									|| (relatif.Size() > 1u && r[1] == ':');
-				if (absolu || dossier.Size() == 0u)
-					return relatif;
-				NkString out = dossier;
-				out += relatif;
+			inline NkString NkGIJoin(const NkString &folder, const NkString &relative) noexcept {
+				const char *r = relative.CStr();
+				const bool absolute = (r[0] == '/' || r[0] == '\\')
+									|| (relative.Size() > 1u && r[1] == ':');
+				if (absolute || folder.Size() == 0u)
+					return relative;
+				NkString out = folder;
+				out += relative;
 				return out;
 			}
 
@@ -101,14 +101,14 @@ namespace nkentseu {
 		 * @brief Remplace chaque `include "..."` par le contenu du document visé.
 		 *
 		 * @param doc          l'archive, MODIFIÉE EN PLACE.
-		 * @param dossierBase  le dossier du document qui inclut. Vide = aucune
+		 * @param folderBase  le dossier du document qui inclut. Vide = aucune
 		 *                     provenance : les `include` sont alors comptés
-		 *                     `nonResolues`, jamais devinés.
+		 *                     `unresolved`, jamais devinés.
 		 * @param rap          ce qui a été fait, et ce qui a été refusé.
 		 * @return `true` si rien n'a été refusé.
 		 */
-		inline bool NkGuiResoudreInclusions(NkArchive &doc, const char *dossierBase,
-											NkGuiRapportInclusions &rap) noexcept;
+		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase,
+											NkGuiIncludesReport &rap) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu

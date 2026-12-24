@@ -4,7 +4,7 @@
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
-// ⚠️ UN POINTEUR, PAS UNE COPIE -- meme choix que les icones (`NkGuiPoserIcones`).
+// ⚠️ UN POINTEUR, PAS UNE COPIE -- meme choix que les icones (`NkGuiSetIcons`).
 //    La table appartient a l'hote : c'est lui qui la remplit, et il doit pouvoir
 //    la modifier apres l'avoir posee. En garder une copie ici donnerait DEUX
 //    tables incapables de se contredire -- l'hote brancherait un ecouteur que le
@@ -17,14 +17,14 @@ namespace nkentseu {
 	namespace nkgui {
 
 		namespace {
-			NkGuiEcouteurs *gTable = nullptr;
+			NkGuiListeners *gTable = nullptr;
 		}
 
-		NkGuiEcouteurs *NkGuiEcouteursPoses() noexcept {
+		NkGuiListeners *NkGuiListenersSet() noexcept {
 			return gTable;
 		}
 
-		void NkGuiPoserEcouteurs(NkGuiEcouteurs *table) noexcept {
+		void NkGuiSetListeners(NkGuiListeners *table) noexcept {
 			gTable = table;
 		}
 

@@ -103,7 +103,7 @@ namespace nkentseu {
 							return;
 						const float32 w = police->MeasureWidth(s.CStr());
 						const NkVec2 pied{x, y + w * 0.5f};
-						dl.AddTextTourne(police->Face(), police->TexId(), pied, s.CStr(), c, -90.f, pied);
+						dl.AddTextRotated(police->Face(), police->TexId(), pied, s.CStr(), c, -90.f, pied);
 						++emp.primitives;
 						emp.Reel(pied.x);
 						emp.Reel(pied.y);

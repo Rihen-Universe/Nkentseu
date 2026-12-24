@@ -19,7 +19,7 @@ namespace nkentseu {
 		 * @brief Événement qui déclenche un comportement d'un document .nkgui (`Aucun` : le comportement passe à
 		 * chaque image).
 		 */
-		enum class NkGuiEvenement : uint8 {
+		enum class NkGuiEvent : uint8 {
 			Aucun = 0,	 ///< pas de parenthèse : le comportement passe à chaque image
 			Click,		 ///< déclenché
 			Changed,	 ///< déclenché
@@ -49,7 +49,7 @@ namespace nkentseu {
 			//
 			//  ⚠️ EN AJOUT SEUL, APRES `Drop` ET AVANT `Inconnu`. Rien ne
 			//     persiste la valeur numérique (le format écrit des NOMS, et
-			//     `NkGuiEvenementDepuisNom` les relit), mais l'ordre reste une
+			//     `NkGuiEventFromName` les relit), mais l'ordre reste une
 			//     discipline : une énumération qu'on insère au milieu finit par
 			//     décaler un tableau indexé par elle.
 
@@ -177,13 +177,13 @@ namespace nkentseu {
 		 * @param e L'événement.
 		 * @return Vrai pour Click, Changed et Hover, les seuls que NKGui produit aujourd'hui.
 		 */
-		inline bool NkGuiEvenementADesSources(NkGuiEvenement e) noexcept {
-			return e == NkGuiEvenement::Click || e == NkGuiEvenement::Changed
-				   || e == NkGuiEvenement::Hover;
+		inline bool NkGuiEventHasSources(NkGuiEvent e) noexcept {
+			return e == NkGuiEvent::Click || e == NkGuiEvent::Changed
+				   || e == NkGuiEvent::Hover;
 		}
 
 		namespace detail {
-			inline bool NkGEMotEgal(NkStringView a, const char *b) noexcept {
+			inline bool NkGEWordEqual(NkStringView a, const char *b) noexcept {
 				const uint32 n = (uint32)a.Size();
 				uint32 i = 0;
 				for (; i < n && b[i]; ++i) {
@@ -201,68 +201,68 @@ namespace nkentseu {
 
 		/**
 		 * @brief Lit un nom d'événement écrit dans un document.
-		 * @param n Le nom ; vide : NkGuiEvenement::Aucun.
+		 * @param n Le nom ; vide : NkGuiEvent::Aucun.
 		 * @return L'événement reconnu.
 		 */
-		inline NkGuiEvenement NkGuiEvenementDepuisNom(NkStringView n) noexcept {
-			using detail::NkGEMotEgal;
+		inline NkGuiEvent NkGuiEventFromName(NkStringView n) noexcept {
+			using detail::NkGEWordEqual;
 			if (n.Size() == 0u)
-				return NkGuiEvenement::Aucun;
-			if (NkGEMotEgal(n, "Click")) return NkGuiEvenement::Click;
-			if (NkGEMotEgal(n, "Changed")) return NkGuiEvenement::Changed;
-			if (NkGEMotEgal(n, "Hover")) return NkGuiEvenement::Hover;
-			if (NkGEMotEgal(n, "DoubleClick")) return NkGuiEvenement::DoubleClick;
-			if (NkGEMotEgal(n, "ContextMenu")) return NkGuiEvenement::ContextMenu;
-			if (NkGEMotEgal(n, "Focus")) return NkGuiEvenement::Focus;
-			if (NkGEMotEgal(n, "Blur")) return NkGuiEvenement::Blur;
-			if (NkGEMotEgal(n, "KeyDown")) return NkGuiEvenement::KeyDown;
-			if (NkGEMotEgal(n, "Wheel")) return NkGuiEvenement::Wheel;
-			if (NkGEMotEgal(n, "Submit")) return NkGuiEvenement::Submit;
-			if (NkGEMotEgal(n, "DragStart")) return NkGuiEvenement::DragStart;
-			if (NkGEMotEgal(n, "Drop")) return NkGuiEvenement::Drop;
+				return NkGuiEvent::Aucun;
+			if (NkGEWordEqual(n, "Click")) return NkGuiEvent::Click;
+			if (NkGEWordEqual(n, "Changed")) return NkGuiEvent::Changed;
+			if (NkGEWordEqual(n, "Hover")) return NkGuiEvent::Hover;
+			if (NkGEWordEqual(n, "DoubleClick")) return NkGuiEvent::DoubleClick;
+			if (NkGEWordEqual(n, "ContextMenu")) return NkGuiEvent::ContextMenu;
+			if (NkGEWordEqual(n, "Focus")) return NkGuiEvent::Focus;
+			if (NkGEWordEqual(n, "Blur")) return NkGuiEvent::Blur;
+			if (NkGEWordEqual(n, "KeyDown")) return NkGuiEvent::KeyDown;
+			if (NkGEWordEqual(n, "Wheel")) return NkGuiEvent::Wheel;
+			if (NkGEWordEqual(n, "Submit")) return NkGuiEvent::Submit;
+			if (NkGEWordEqual(n, "DragStart")) return NkGuiEvent::DragStart;
+			if (NkGEWordEqual(n, "Drop")) return NkGuiEvent::Drop;
 			// ── L'ELARGISSEMENT DU 27/09 ───────────────────────────────────
-			if (NkGEMotEgal(n, "PointerDown")) return NkGuiEvenement::PointerDown;
-			if (NkGEMotEgal(n, "PointerUp")) return NkGuiEvenement::PointerUp;
-			if (NkGEMotEgal(n, "PointerMove")) return NkGuiEvenement::PointerMove;
-			if (NkGEMotEgal(n, "PointerEnter")) return NkGuiEvenement::PointerEnter;
-			if (NkGEMotEgal(n, "PointerLeave")) return NkGuiEvenement::PointerLeave;
-			if (NkGEMotEgal(n, "PointerCancel")) return NkGuiEvenement::PointerCancel;
-			if (NkGEMotEgal(n, "KeyUp")) return NkGuiEvenement::KeyUp;
-			if (NkGEMotEgal(n, "Char")) return NkGuiEvenement::Char;
-			if (NkGEMotEgal(n, "DragOver")) return NkGuiEvenement::DragOver;
-			if (NkGEMotEgal(n, "DragEnd")) return NkGuiEvenement::DragEnd;
-			if (NkGEMotEgal(n, "Resize")) return NkGuiEvenement::Resize;
-			if (NkGEMotEgal(n, "Moved")) return NkGuiEvenement::Moved;
-			if (NkGEMotEgal(n, "CloseRequest")) return NkGuiEvenement::CloseRequest;
-			if (NkGEMotEgal(n, "DpiChanged")) return NkGuiEvenement::DpiChanged;
-			if (NkGEMotEgal(n, "ResizeBegin")) return NkGuiEvenement::ResizeBegin;
-			if (NkGEMotEgal(n, "ResizeEnd")) return NkGuiEvenement::ResizeEnd;
-			if (NkGEMotEgal(n, "MoveBegin")) return NkGuiEvenement::MoveBegin;
-			if (NkGEMotEgal(n, "MoveEnd")) return NkGuiEvenement::MoveEnd;
-			if (NkGEMotEgal(n, "Minimized")) return NkGuiEvenement::Minimized;
-			if (NkGEMotEgal(n, "Maximized")) return NkGuiEvenement::Maximized;
-			if (NkGEMotEgal(n, "Restored")) return NkGuiEvenement::Restored;
-			if (NkGEMotEgal(n, "Fullscreen")) return NkGuiEvenement::Fullscreen;
-			if (NkGEMotEgal(n, "Windowed")) return NkGuiEvenement::Windowed;
-			if (NkGEMotEgal(n, "Shown")) return NkGuiEvenement::Shown;
-			if (NkGEMotEgal(n, "Hidden")) return NkGuiEvenement::Hidden;
-			if (NkGEMotEgal(n, "WindowCreated")) return NkGuiEvenement::WindowCreated;
-			if (NkGEMotEgal(n, "WindowDestroyed")) return NkGuiEvenement::WindowDestroyed;
-			if (NkGEMotEgal(n, "WindowFocusGained")) return NkGuiEvenement::WindowFocusGained;
-			if (NkGEMotEgal(n, "WindowFocusLost")) return NkGuiEvenement::WindowFocusLost;
-			if (NkGEMotEgal(n, "ThemeChanged")) return NkGuiEvenement::ThemeChanged;
-			if (NkGEMotEgal(n, "GamepadButtonDown")) return NkGuiEvenement::GamepadButtonDown;
-			if (NkGEMotEgal(n, "GamepadButtonUp")) return NkGuiEvenement::GamepadButtonUp;
-			if (NkGEMotEgal(n, "GamepadAxis")) return NkGuiEvenement::GamepadAxis;
-			if (NkGEMotEgal(n, "GamepadConnected")) return NkGuiEvenement::GamepadConnected;
-			if (NkGEMotEgal(n, "GamepadDisconnected"))
-				return NkGuiEvenement::GamepadDisconnected;
-			if (NkGEMotEgal(n, "HidInput")) return NkGuiEvenement::HidInput;
-			if (NkGEMotEgal(n, "Copy")) return NkGuiEvenement::Copy;
-			if (NkGEMotEgal(n, "Cut")) return NkGuiEvenement::Cut;
-			if (NkGEMotEgal(n, "Paste")) return NkGuiEvenement::Paste;
-			if (NkGEMotEgal(n, "Custom")) return NkGuiEvenement::Custom;
-			return NkGuiEvenement::Inconnu;
+			if (NkGEWordEqual(n, "PointerDown")) return NkGuiEvent::PointerDown;
+			if (NkGEWordEqual(n, "PointerUp")) return NkGuiEvent::PointerUp;
+			if (NkGEWordEqual(n, "PointerMove")) return NkGuiEvent::PointerMove;
+			if (NkGEWordEqual(n, "PointerEnter")) return NkGuiEvent::PointerEnter;
+			if (NkGEWordEqual(n, "PointerLeave")) return NkGuiEvent::PointerLeave;
+			if (NkGEWordEqual(n, "PointerCancel")) return NkGuiEvent::PointerCancel;
+			if (NkGEWordEqual(n, "KeyUp")) return NkGuiEvent::KeyUp;
+			if (NkGEWordEqual(n, "Char")) return NkGuiEvent::Char;
+			if (NkGEWordEqual(n, "DragOver")) return NkGuiEvent::DragOver;
+			if (NkGEWordEqual(n, "DragEnd")) return NkGuiEvent::DragEnd;
+			if (NkGEWordEqual(n, "Resize")) return NkGuiEvent::Resize;
+			if (NkGEWordEqual(n, "Moved")) return NkGuiEvent::Moved;
+			if (NkGEWordEqual(n, "CloseRequest")) return NkGuiEvent::CloseRequest;
+			if (NkGEWordEqual(n, "DpiChanged")) return NkGuiEvent::DpiChanged;
+			if (NkGEWordEqual(n, "ResizeBegin")) return NkGuiEvent::ResizeBegin;
+			if (NkGEWordEqual(n, "ResizeEnd")) return NkGuiEvent::ResizeEnd;
+			if (NkGEWordEqual(n, "MoveBegin")) return NkGuiEvent::MoveBegin;
+			if (NkGEWordEqual(n, "MoveEnd")) return NkGuiEvent::MoveEnd;
+			if (NkGEWordEqual(n, "Minimized")) return NkGuiEvent::Minimized;
+			if (NkGEWordEqual(n, "Maximized")) return NkGuiEvent::Maximized;
+			if (NkGEWordEqual(n, "Restored")) return NkGuiEvent::Restored;
+			if (NkGEWordEqual(n, "Fullscreen")) return NkGuiEvent::Fullscreen;
+			if (NkGEWordEqual(n, "Windowed")) return NkGuiEvent::Windowed;
+			if (NkGEWordEqual(n, "Shown")) return NkGuiEvent::Shown;
+			if (NkGEWordEqual(n, "Hidden")) return NkGuiEvent::Hidden;
+			if (NkGEWordEqual(n, "WindowCreated")) return NkGuiEvent::WindowCreated;
+			if (NkGEWordEqual(n, "WindowDestroyed")) return NkGuiEvent::WindowDestroyed;
+			if (NkGEWordEqual(n, "WindowFocusGained")) return NkGuiEvent::WindowFocusGained;
+			if (NkGEWordEqual(n, "WindowFocusLost")) return NkGuiEvent::WindowFocusLost;
+			if (NkGEWordEqual(n, "ThemeChanged")) return NkGuiEvent::ThemeChanged;
+			if (NkGEWordEqual(n, "GamepadButtonDown")) return NkGuiEvent::GamepadButtonDown;
+			if (NkGEWordEqual(n, "GamepadButtonUp")) return NkGuiEvent::GamepadButtonUp;
+			if (NkGEWordEqual(n, "GamepadAxis")) return NkGuiEvent::GamepadAxis;
+			if (NkGEWordEqual(n, "GamepadConnected")) return NkGuiEvent::GamepadConnected;
+			if (NkGEWordEqual(n, "GamepadDisconnected"))
+				return NkGuiEvent::GamepadDisconnected;
+			if (NkGEWordEqual(n, "HidInput")) return NkGuiEvent::HidInput;
+			if (NkGEWordEqual(n, "Copy")) return NkGuiEvent::Copy;
+			if (NkGEWordEqual(n, "Cut")) return NkGuiEvent::Cut;
+			if (NkGEWordEqual(n, "Paste")) return NkGuiEvent::Paste;
+			if (NkGEWordEqual(n, "Custom")) return NkGuiEvent::Custom;
+			return NkGuiEvent::Inconnu;
 		}
 
 		/**
@@ -270,66 +270,66 @@ namespace nkentseu {
 		 * @param e L'événement.
 		 * @return Son nom, une chaîne statique (« (chaque image) » pour `Aucun`).
 		 */
-		inline const char *NkGuiNomEvenement(NkGuiEvenement e) noexcept {
+		inline const char *NkGuiEventName(NkGuiEvent e) noexcept {
 			switch (e) {
-				case NkGuiEvenement::Aucun: return "(chaque image)";
-				case NkGuiEvenement::Click: return "Click";
-				case NkGuiEvenement::Changed: return "Changed";
-				case NkGuiEvenement::Hover: return "Hover";
-				case NkGuiEvenement::DoubleClick: return "DoubleClick";
-				case NkGuiEvenement::ContextMenu: return "ContextMenu";
-				case NkGuiEvenement::Focus: return "Focus";
-				case NkGuiEvenement::Blur: return "Blur";
-				case NkGuiEvenement::KeyDown: return "KeyDown";
-				case NkGuiEvenement::Wheel: return "Wheel";
-				case NkGuiEvenement::Submit: return "Submit";
-				case NkGuiEvenement::DragStart: return "DragStart";
-				case NkGuiEvenement::Drop: return "Drop";
+				case NkGuiEvent::Aucun: return "(chaque image)";
+				case NkGuiEvent::Click: return "Click";
+				case NkGuiEvent::Changed: return "Changed";
+				case NkGuiEvent::Hover: return "Hover";
+				case NkGuiEvent::DoubleClick: return "DoubleClick";
+				case NkGuiEvent::ContextMenu: return "ContextMenu";
+				case NkGuiEvent::Focus: return "Focus";
+				case NkGuiEvent::Blur: return "Blur";
+				case NkGuiEvent::KeyDown: return "KeyDown";
+				case NkGuiEvent::Wheel: return "Wheel";
+				case NkGuiEvent::Submit: return "Submit";
+				case NkGuiEvent::DragStart: return "DragStart";
+				case NkGuiEvent::Drop: return "Drop";
 				// ⚠️ CHAQUE NOM AJOUTE A L'ENUMERATION DOIT VENIR ICI AUSSI, et le
 				//    `default` est précisément ce qui rend l'oubli silencieux : un
 				//    événement neuf s'afficherait « (inconnu) » dans tous les relevés
 				//    alors qu'il est parfaitement reconnu. C'est arrivé le 27/09 sur
 				//    les 23 noms de l'élargissement — corrigé dans le même souffle.
-				case NkGuiEvenement::PointerDown: return "PointerDown";
-				case NkGuiEvenement::PointerUp: return "PointerUp";
-				case NkGuiEvenement::PointerMove: return "PointerMove";
-				case NkGuiEvenement::PointerEnter: return "PointerEnter";
-				case NkGuiEvenement::PointerLeave: return "PointerLeave";
-				case NkGuiEvenement::PointerCancel: return "PointerCancel";
-				case NkGuiEvenement::KeyUp: return "KeyUp";
-				case NkGuiEvenement::Char: return "Char";
-				case NkGuiEvenement::DragOver: return "DragOver";
-				case NkGuiEvenement::DragEnd: return "DragEnd";
-				case NkGuiEvenement::Resize: return "Resize";
-				case NkGuiEvenement::Moved: return "Moved";
-				case NkGuiEvenement::CloseRequest: return "CloseRequest";
-				case NkGuiEvenement::DpiChanged: return "DpiChanged";
-				case NkGuiEvenement::ResizeBegin: return "ResizeBegin";
-				case NkGuiEvenement::ResizeEnd: return "ResizeEnd";
-				case NkGuiEvenement::MoveBegin: return "MoveBegin";
-				case NkGuiEvenement::MoveEnd: return "MoveEnd";
-				case NkGuiEvenement::Minimized: return "Minimized";
-				case NkGuiEvenement::Maximized: return "Maximized";
-				case NkGuiEvenement::Restored: return "Restored";
-				case NkGuiEvenement::Fullscreen: return "Fullscreen";
-				case NkGuiEvenement::Windowed: return "Windowed";
-				case NkGuiEvenement::Shown: return "Shown";
-				case NkGuiEvenement::Hidden: return "Hidden";
-				case NkGuiEvenement::WindowCreated: return "WindowCreated";
-				case NkGuiEvenement::WindowDestroyed: return "WindowDestroyed";
-				case NkGuiEvenement::WindowFocusGained: return "WindowFocusGained";
-				case NkGuiEvenement::WindowFocusLost: return "WindowFocusLost";
-				case NkGuiEvenement::ThemeChanged: return "ThemeChanged";
-				case NkGuiEvenement::GamepadButtonDown: return "GamepadButtonDown";
-				case NkGuiEvenement::GamepadButtonUp: return "GamepadButtonUp";
-				case NkGuiEvenement::GamepadAxis: return "GamepadAxis";
-				case NkGuiEvenement::GamepadConnected: return "GamepadConnected";
-				case NkGuiEvenement::GamepadDisconnected: return "GamepadDisconnected";
-				case NkGuiEvenement::HidInput: return "HidInput";
-				case NkGuiEvenement::Copy: return "Copy";
-				case NkGuiEvenement::Cut: return "Cut";
-				case NkGuiEvenement::Paste: return "Paste";
-				case NkGuiEvenement::Custom: return "Custom";
+				case NkGuiEvent::PointerDown: return "PointerDown";
+				case NkGuiEvent::PointerUp: return "PointerUp";
+				case NkGuiEvent::PointerMove: return "PointerMove";
+				case NkGuiEvent::PointerEnter: return "PointerEnter";
+				case NkGuiEvent::PointerLeave: return "PointerLeave";
+				case NkGuiEvent::PointerCancel: return "PointerCancel";
+				case NkGuiEvent::KeyUp: return "KeyUp";
+				case NkGuiEvent::Char: return "Char";
+				case NkGuiEvent::DragOver: return "DragOver";
+				case NkGuiEvent::DragEnd: return "DragEnd";
+				case NkGuiEvent::Resize: return "Resize";
+				case NkGuiEvent::Moved: return "Moved";
+				case NkGuiEvent::CloseRequest: return "CloseRequest";
+				case NkGuiEvent::DpiChanged: return "DpiChanged";
+				case NkGuiEvent::ResizeBegin: return "ResizeBegin";
+				case NkGuiEvent::ResizeEnd: return "ResizeEnd";
+				case NkGuiEvent::MoveBegin: return "MoveBegin";
+				case NkGuiEvent::MoveEnd: return "MoveEnd";
+				case NkGuiEvent::Minimized: return "Minimized";
+				case NkGuiEvent::Maximized: return "Maximized";
+				case NkGuiEvent::Restored: return "Restored";
+				case NkGuiEvent::Fullscreen: return "Fullscreen";
+				case NkGuiEvent::Windowed: return "Windowed";
+				case NkGuiEvent::Shown: return "Shown";
+				case NkGuiEvent::Hidden: return "Hidden";
+				case NkGuiEvent::WindowCreated: return "WindowCreated";
+				case NkGuiEvent::WindowDestroyed: return "WindowDestroyed";
+				case NkGuiEvent::WindowFocusGained: return "WindowFocusGained";
+				case NkGuiEvent::WindowFocusLost: return "WindowFocusLost";
+				case NkGuiEvent::ThemeChanged: return "ThemeChanged";
+				case NkGuiEvent::GamepadButtonDown: return "GamepadButtonDown";
+				case NkGuiEvent::GamepadButtonUp: return "GamepadButtonUp";
+				case NkGuiEvent::GamepadAxis: return "GamepadAxis";
+				case NkGuiEvent::GamepadConnected: return "GamepadConnected";
+				case NkGuiEvent::GamepadDisconnected: return "GamepadDisconnected";
+				case NkGuiEvent::HidInput: return "HidInput";
+				case NkGuiEvent::Copy: return "Copy";
+				case NkGuiEvent::Cut: return "Cut";
+				case NkGuiEvent::Paste: return "Paste";
+				case NkGuiEvent::Custom: return "Custom";
 				default: return "(inconnu)";
 			}
 		}
@@ -343,47 +343,47 @@ namespace nkentseu {
 		 *    comportement indéfiniment — c'est-à-dire exactement le défaut que
 		 *    cette classe existe pour supprimer.
 		 */
-		class NkGuiJournalEvenements {
+		class NkGuiEventLog {
 			public:
 				/**
 				 * @brief Un fait de l'image : quel événement, et sur quel widget.
 				 */
-				struct Fait {
-						NkGuiEvenement quoi = NkGuiEvenement::Aucun;
-						NkString qui; ///< l'identifiant du widget
+				struct Done {
+						NkGuiEvent what = NkGuiEvent::Aucun;
+						NkString who; ///< l'identifiant du widget
 				};
 
 				/**
 				 * @brief Oublie les faits de l'image (à chaque image).
 				 */
-				void Vider() noexcept {
-					mFaits.Clear();
+				void Clear() noexcept {
+					mDone.Clear();
 				}
 
 				/**
 				 * @brief Note qu'un événement s'est produit sur un widget à cette image.
-				 * @param quoi L'événement ; `Aucun` est ignoré.
-				 * @param qui L'identifiant du widget ; vide : ignoré.
+				 * @param what L'événement ; `Aucun` est ignoré.
+				 * @param who L'identifiant du widget ; vide : ignoré.
 				 */
-				void Noter(NkGuiEvenement quoi, NkStringView qui) noexcept {
-					if (quoi == NkGuiEvenement::Aucun || qui.Size() == 0u)
+				void Note(NkGuiEvent what, NkStringView who) noexcept {
+					if (what == NkGuiEvent::Aucun || who.Size() == 0u)
 						return;
-					Fait f;
-					f.quoi = quoi;
-					f.qui = NkString(qui);
-					mFaits.PushBack(f);
+					Done f;
+					f.what = what;
+					f.who = NkString(who);
+					mDone.PushBack(f);
 				}
 
 				/**
 				 * @brief Indique si un événement s'est produit sur un widget à cette image.
-				 * @param quoi L'événement.
-				 * @param qui L'identifiant du widget.
+				 * @param what L'événement.
+				 * @param who L'identifiant du widget.
 				 * @return Vrai si le fait a été noté.
 				 */
-				bool ADeclenche(NkGuiEvenement quoi, NkStringView qui) const noexcept {
-					for (uint32 i = 0; i < (uint32)mFaits.Size(); ++i)
-						if (mFaits[i].quoi == quoi
-							&& mFaits[i].qui.Compare(NkString(qui).CStr()) == 0)
+				bool HasTriggered(NkGuiEvent what, NkStringView who) const noexcept {
+					for (uint32 i = 0; i < (uint32)mDone.Size(); ++i)
+						if (mDone[i].what == what
+							&& mDone[i].who.Compare(NkString(who).CStr()) == 0)
 							return true;
 					return false;
 				}
@@ -392,12 +392,12 @@ namespace nkentseu {
 				 * @brief Nombre de faits notés à cette image.
 				 * @return Le nombre de faits.
 				 */
-				uint32 Nombre() const noexcept {
-					return (uint32)mFaits.Size();
+				uint32 Count() const noexcept {
+					return (uint32)mDone.Size();
 				}
 
 			private:
-				NkVector<Fait> mFaits;
+				NkVector<Done> mDone;
 		};
 
 		// =====================================================================
@@ -414,69 +414,69 @@ namespace nkentseu {
 		 *    tour, ce qui est exactement le comportement d'avant — en pire,
 		 *    parce qu'on croirait avoir un événement.
 		 */
-		class NkGuiMemoireValeurs {
+		class NkGuiValueMemory {
 			public:
 				/**
 				 * @brief La dernière valeur vue d'un widget, par sa clé : booléen, nombre et texte.
 				 */
-				struct Valeur {
-						NkString cle;
+				struct Value {
+						NkString key;
 						bool b = false;
 						float32 f = 0.f;
-						char texte[256] = {0};
-						bool vue = false;
+						char text[256] = {0};
+						bool view = false;
 				};
 
 				/**
 				 * @brief Compare et met à jour. Rend vrai si la valeur a CHANGÉ (donc
 				 * jamais au premier passage).
-				 * @param cle La clé du widget.
+				 * @param key La clé du widget.
 				 * @param b Sa valeur booléenne à cette image.
 				 * @param f Sa valeur numérique à cette image.
-				 * @param texte Sa valeur texte à cette image ; nul accepté.
+				 * @param text Sa valeur texte à cette image ; nul accepté.
 				 * @return Vrai si la valeur a changé depuis l'image précédente ; jamais à la première rencontre.
 				 */
-				bool Confronter(NkStringView cle, bool b, float32 f, const char *texte) noexcept {
-					Valeur *v = Trouver(cle);
+				bool Compare(NkStringView key, bool b, float32 f, const char *text) noexcept {
+					Value *v = Find(key);
 					if (!v) {
-						Valeur n;
-						n.cle = NkString(cle);
+						Value n;
+						n.key = NkString(key);
 						n.b = b;
 						n.f = f;
-						Copier(n.texte, texte);
-						n.vue = true;
+						Copy(n.text, text);
+						n.view = true;
 						mV.PushBack(n);
 						return false; // apparition, pas changement
 					}
-					const bool change = (v->b != b) || (v->f != f) || !MemeTexte(v->texte, texte);
+					const bool change = (v->b != b) || (v->f != f) || !SameText(v->text, text);
 					v->b = b;
 					v->f = f;
-					Copier(v->texte, texte);
+					Copy(v->text, text);
 					return change;
 				}
 
 				/**
 				 * @brief Oublie toutes les valeurs retenues.
 				 */
-				void Oublier() noexcept {
+				void Forget() noexcept {
 					mV.Clear();
 				}
 
 			private:
-				Valeur *Trouver(NkStringView cle) noexcept {
+				Value *Find(NkStringView key) noexcept {
 					for (uint32 i = 0; i < (uint32)mV.Size(); ++i)
-						if (mV[i].cle.Compare(NkString(cle).CStr()) == 0)
+						if (mV[i].key.Compare(NkString(key).CStr()) == 0)
 							return &mV[i];
 					return nullptr;
 				}
-				static void Copier(char *dst, const char *src) noexcept {
+				static void Copy(char *dst, const char *src) noexcept {
 					uint32 i = 0;
 					if (src)
 						for (; i < 255u && src[i]; ++i)
 							dst[i] = src[i];
 					dst[i] = '\0';
 				}
-				static bool MemeTexte(const char *a, const char *b) noexcept {
+				static bool SameText(const char *a, const char *b) noexcept {
 					if (!b)
 						return a[0] == '\0';
 					uint32 i = 0;
@@ -485,18 +485,18 @@ namespace nkentseu {
 							return false;
 					return a[i] == b[i];
 				}
-				NkVector<Valeur> mV;
+				NkVector<Value> mV;
 		};
 
 		/**
 		 * @brief Ce que la couche d'événements a fait pendant une image.
 		 */
-		struct NkGuiRapportEvenements {
-				uint32 faits = 0;				///< événements survenus
-				uint32 comportementsDeclenches = 0; ///< `behavior` exécutés
-				uint32 comportementsIgnores = 0;	///< leur événement ne s'est pas produit
-				uint32 evenementsSansSource = 0;	///< reconnus, pas encore déclenchables
-				uint32 evenementsInconnus = 0;		///< le mot n'est pas du vocabulaire
+		struct NkGuiEventsReport {
+				uint32 done = 0;				///< événements survenus
+				uint32 triggeredBehaviors = 0; ///< `behavior` exécutés
+				uint32 ignoredBehaviors = 0;	///< leur événement ne s'est pas produit
+				uint32 eventsWithoutSource = 0;	///< reconnus, pas encore déclenchables
+				uint32 unknownEvents = 0;		///< le mot n'est pas du vocabulaire
 		};
 
 	} // namespace nkgui

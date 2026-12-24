@@ -23,9 +23,9 @@ namespace nkentseu {
 		 */
 		struct NkGuiTextUndo {
 				/** @brief Un pas de l'historique : le texte entier et la position du curseur. */
-				struct Etat {
+				struct State {
 						/** @brief Le texte du champ à ce pas. */
-						NkString texte;
+						NkString text;
 						/** @brief Position du curseur, en octets depuis le début du texte. */
 						int32 caret = 0;
 				};
@@ -33,70 +33,70 @@ namespace nkentseu {
 				static constexpr int32 kMax = 100;
 
 				/** @brief Le tampon dont c'est l'historique (adresse comparée, jamais lue). */
-				const void *proprio = nullptr;
+				const void *owner = nullptr;
 				/** @brief Ce qu'on peut annuler ; le dernier est le plus récent. */
-				NkVector<Etat> pile;
+				NkVector<State> stack;
 				/** @brief Ce qu'on peut refaire ; vidé par toute nouvelle édition. */
-				NkVector<Etat> refaire;
+				NkVector<State> redo;
 				/** @brief Le texte au début de l'image. */
-				Etat avant;
+				State before;
 				/** @brief Le dernier pas empilé était une frappe. */
-				bool frappePrecedente = false;
+				bool typedPrevious = false;
 				/** @brief Instant du dernier pas, en secondes (horloge passée à NkGuiTextUndo::Debut). */
-				float32 tempsDernierPas = 0.f;
+				float32 lastStepTime = 0.f;
 				/** @brief Position du curseur après le dernier pas de frappe ; -1 = aucun. */
-				int32 caretFinPas = -1;
+				int32 caretEndStep = -1;
 
 				/**
 				 * @brief Photographie le texte « avant » les éditions de l'image.
 				 * @param buf Le texte actuel du champ (nul vaut une chaîne vide).
-				 * @param champ L'identité du champ édité ; s'il change, l'historique repart à vide.
+				 * @param field L'identité du champ édité ; s'il change, l'historique repart à vide.
 				 * @param caret Position du curseur, en octets.
-				 * @param temps L'instant présent, en secondes ; sert à regrouper les frappes.
+				 * @param time L'instant présent, en secondes ; sert à regrouper les frappes.
 				 */
-				void Debut(const char *buf, const void *champ, int32 caret, float32 temps) {
-					if (proprio != champ) {
-						proprio = champ;
-						pile.Clear();
-						refaire.Clear();
-						frappePrecedente = false;
-						caretFinPas = -1;
+				void Start(const char *buf, const void *field, int32 caret, float32 time) {
+					if (owner != field) {
+						owner = field;
+						stack.Clear();
+						redo.Clear();
+						typedPrevious = false;
+						caretEndStep = -1;
 					}
-					avant.texte = NkString(buf ? buf : "");
-					avant.caret = caret;
-					tempsActuel = temps;
+					before.text = NkString(buf ? buf : "");
+					before.caret = caret;
+					currentTime = time;
 				}
 
 				/**
 				 * @brief Après les éditions : si le texte a changé, « avant » devient un pas annulable.
 				 * @param buf Le texte du champ après les éditions (nul vaut une chaîne vide).
 				 * @param caret Position du curseur après les éditions, en octets.
-				 * @param frappe Vrai si le changement n'est que des lettres tapées : elles se regroupent avec le pas
+				 * @param typed Vrai si le changement n'est que des lettres tapées : elles se regroupent avec le pas
 				 *        précédent quand il était aussi une frappe, au même curseur, à moins d'une seconde.
 				 * @note Toute édition vide `refaire`.
 				 */
-				void Fin(const char *buf, int32 caret, bool frappe) {
-					const NkString maintenant(buf ? buf : "");
-					if (maintenant == avant.texte)
+				void End(const char *buf, int32 caret, bool typed) {
+					const NkString now(buf ? buf : "");
+					if (now == before.text)
 						return;
-					const bool regroupe = frappe && frappePrecedente && caretFinPas == avant.caret &&
-										  (tempsActuel - tempsDernierPas) < 1.0f && !pile.Empty();
-					if (!regroupe) {
-						if (static_cast<int32>(pile.Size()) >= kMax)
-							pile.Erase(pile.Begin());
-						pile.PushBack(avant);
+					const bool groups = typed && typedPrevious && caretEndStep == before.caret &&
+										  (currentTime - lastStepTime) < 1.0f && !stack.Empty();
+					if (!groups) {
+						if (static_cast<int32>(stack.Size()) >= kMax)
+							stack.Erase(stack.Begin());
+						stack.PushBack(before);
 					}
-					refaire.Clear();
-					frappePrecedente = frappe;
-					tempsDernierPas = tempsActuel;
-					caretFinPas = caret;
+					redo.Clear();
+					typedPrevious = typed;
+					lastStepTime = currentTime;
+					caretEndStep = caret;
 				}
 
 				/**
 				 * @brief Contre-épreuve des bancs : vrai quand NK_NKCODE_MUTATION vaut exactement « saisie-sans-annuler ».
 				 * @return Vrai si l'annulation et le rétablissement doivent ne rien faire.
 				 */
-				static bool Muet() {
+				static bool Muted() {
 					const char *v = env::GetEnvVar("NK_NKCODE_MUTATION");
 					const char *m = "saisie-sans-annuler";
 					if (!v)
@@ -108,54 +108,54 @@ namespace nkentseu {
 
 				/**
 				 * @brief Ctrl+Z : rend le texte d'avant et empile l'actuel dans `refaire`.
-				 * @param actuel Le texte actuel du champ (nul vaut une chaîne vide).
-				 * @param caretActuel Position actuelle du curseur, en octets.
-				 * @param texte Reçoit le texte à remettre dans le champ.
+				 * @param current Le texte actuel du champ (nul vaut une chaîne vide).
+				 * @param caretCurrent Position actuelle du curseur, en octets.
+				 * @param text Reçoit le texte à remettre dans le champ.
 				 * @param caret Reçoit la position du curseur à remettre.
 				 * @return Faux s'il n'y a rien à annuler (ou sous la contre-épreuve) ; `texte` et `caret` restent alors
 				 *         inchangés.
 				 */
-				bool Annuler(const char *actuel, int32 caretActuel, NkString &texte, int32 &caret) {
-					if (pile.Empty() || Muet())
+				bool Cancel(const char *current, int32 caretCurrent, NkString &text, int32 &caret) {
+					if (stack.Empty() || Muted())
 						return false;
-					Etat e = pile[pile.Size() - 1];
-					pile.PopBack();
-					Etat cur;
-					cur.texte = NkString(actuel ? actuel : "");
-					cur.caret = caretActuel;
-					refaire.PushBack(cur);
-					texte = e.texte;
+					State e = stack[stack.Size() - 1];
+					stack.PopBack();
+					State cur;
+					cur.text = NkString(current ? current : "");
+					cur.caret = caretCurrent;
+					redo.PushBack(cur);
+					text = e.text;
 					caret = e.caret;
-					frappePrecedente = false; // le pas suivant ne se colle pas a un pas annule
+					typedPrevious = false; // le pas suivant ne se colle pas a un pas annule
 					return true;
 				}
 
 				/**
 				 * @brief Ctrl+Maj+Z ou Ctrl+Y : rend ce qu'on venait d'annuler et empile l'actuel dans `pile`.
-				 * @param actuel Le texte actuel du champ (nul vaut une chaîne vide).
-				 * @param caretActuel Position actuelle du curseur, en octets.
-				 * @param texte Reçoit le texte à remettre dans le champ.
+				 * @param current Le texte actuel du champ (nul vaut une chaîne vide).
+				 * @param caretCurrent Position actuelle du curseur, en octets.
+				 * @param text Reçoit le texte à remettre dans le champ.
 				 * @param caret Reçoit la position du curseur à remettre.
 				 * @return Faux s'il n'y a rien à refaire (ou sous la contre-épreuve) ; `texte` et `caret` restent alors
 				 *         inchangés.
 				 */
-				bool Refaire(const char *actuel, int32 caretActuel, NkString &texte, int32 &caret) {
-					if (refaire.Empty() || Muet())
+				bool Redo(const char *current, int32 caretCurrent, NkString &text, int32 &caret) {
+					if (redo.Empty() || Muted())
 						return false;
-					Etat e = refaire[refaire.Size() - 1];
-					refaire.PopBack();
-					Etat cur;
-					cur.texte = NkString(actuel ? actuel : "");
-					cur.caret = caretActuel;
-					pile.PushBack(cur);
-					texte = e.texte;
+					State e = redo[redo.Size() - 1];
+					redo.PopBack();
+					State cur;
+					cur.text = NkString(current ? current : "");
+					cur.caret = caretCurrent;
+					stack.PushBack(cur);
+					text = e.text;
 					caret = e.caret;
-					frappePrecedente = false;
+					typedPrevious = false;
 					return true;
 				}
 
 			private:
-				float32 tempsActuel = 0.f;
+				float32 currentTime = 0.f;
 		};
 
 		/**
@@ -164,7 +164,7 @@ namespace nkentseu {
 		 * @ingroup NKGuiCore
 		 * @note Non protégé contre les fils d'exécution : à n'appeler que depuis le fil de l'interface.
 		 */
-		inline NkGuiTextUndo &NkGuiTextUndoDe() {
+		inline NkGuiTextUndo &NkGuiTextUndoOf() {
 			static NkGuiTextUndo s;
 			return s;
 		}

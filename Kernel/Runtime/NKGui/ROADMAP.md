@@ -604,12 +604,12 @@ Dans `Core/NkGuiContext.h` (bloc « LE FOCUS DE PANNEAU ») :
 
 | ajout | rôle |
 |---|---|
-| `PanneauDebut(id, rect)` / `PanneauFin()`, ou `NkPanneauScope` | le panneau se **déclare** à chaque image, autour de son dessin (imbrication : 8 niveaux) |
-| `panneauFocus` | le panneau qui a le focus (persistant ; `NKGUI_ID_NONE` = aucun) |
-| `PanneauAFocus(id)` | le focus seul |
-| `PanneauAuClavier(id)` | **la question** : focus, aucun menu de NKGui ouvert, aucune modale qui a réservé la saisie, aucun texte en frappe **ailleurs** que chez lui |
-| `NoterFrappe()` | un champ dont le focus ne passe pas par `inputId` se déclare en frappe (le champ d'overlay du kit le fait : un seul site, `NkOverlayTextField`) |
-| `TexteEnFrappeHors(id)` | la frappe ailleurs : `inputId` (son panneau est celui où il a changé), ou une frappe déclarée (image courante ou précédente) |
+| `PanelStart(id, rect)` / `PanelEnd()`, ou `NkPanelScope` | le panneau se **déclare** à chaque image, autour de son dessin (imbrication : 8 niveaux) |
+| `panelFocus` | le panneau qui a le focus (persistant ; `NKGUI_ID_NONE` = aucun) |
+| `FocusedPanel(id)` | le focus seul |
+| `KeyboardPanel(id)` | **la question** : focus, aucun menu de NKGui ouvert, aucune modale qui a réservé la saisie, aucun texte en frappe **ailleurs** que chez lui |
+| `NoteTyped()` | un champ dont le focus ne passe pas par `inputId` se déclare en frappe (le champ d'overlay du kit le fait : un seul site, `NkOverlayTextField`) |
+| `TypedTextOutside(id)` | la frappe ailleurs : `inputId` (son panneau est celui où il a changé), ou une frappe déclarée (image courante ou précédente) |
 
 **Les règles**, toutes dérivées de l'ordre de clic déjà en place :
 
@@ -620,7 +620,7 @@ Dans `Core/NkGuiContext.h` (bloc « LE FOCUS DE PANNEAU ») :
   par-dessus, comme `hotId`) ;
 - un clic qui n'atteint aucun panneau **retire** le focus — sauf sur une
   **surcouche** : popup ouvert ou son ancre, surface d'une couche > 0, modale de
-  l'image d'avant (`modalDepth`, `appModal`, `ReserverSaisie`), barre de menus,
+  l'image d'avant (`modalDepth`, `appModal`, `ReserveInput`), barre de menus,
   barre de titre de l'hôte (`titleBarH`). Lu au **début** de l'image, comme
   `hotIdPrev` : le menu qui se referme sur ce clic compte encore ;
 - le focus se résout en **fin d'image** : la réponse ne dépend pas de l'ordre de
@@ -638,7 +638,7 @@ critères de sa règle (536, 538, 536, 532, 536, 537 sur 539).
 
 **Premier client** : le tableau blanc de NKCode (`NkVisioTableau.h`). Son bloc
 clavier (Suppr, Retour arrière, J I D O, Ctrl+Z, Ctrl+Y) se garde par
-`PanneauAuClavier` et `!E.saisie` ; la garde au survol reste en commentaire.
+`KeyboardPanel` et `!E.saisie` ; la garde au survol reste en commentaire.
 Banc : `tools/banc_tableau.sh`, témoins tb15 à tb18 (l'autre panneau est
 « Problèmes »), mutations `tableau-garde-survol` (rougit tb16 et tb18) et
 `tableau-frappe-ignoree` (rougit tb17) : **24/24 VERT** (les 20 d'avant, tb14b compris avec la 1.2.0, et les 4 neufs), **contre-essai 11/11** (chaque mutation rougit).
@@ -684,8 +684,8 @@ kit : filtre de l'explorateur, recherche) :
 | `NkVisioMarkdown.h` | Échap | aucune |
 | Pdf, Csv, Json, Markdown | Ctrl+F | `popupDepth == 0` |
 
-Le remède est le même : se déclarer (`NkPanneauScope`) et demander
-`PanneauAuClavier`. Il change une conduite (le clavier ne joue plus qu'après un
+Le remède est le même : se déclarer (`NkPanelScope`) et demander
+`KeyboardPanel`. Il change une conduite (le clavier ne joue plus qu'après un
 clic dans la vue) : à décider vue par vue, chacune avec son banc.
 
 **Un focus « maison » au clic** (déjà juste, à migrer pour n'avoir qu'une

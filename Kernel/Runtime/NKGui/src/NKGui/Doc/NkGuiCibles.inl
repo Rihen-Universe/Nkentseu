@@ -24,26 +24,26 @@ namespace nkentseu {
 		 *    l'autre, et le désaccord se serait vu en PIXELS, jamais dans un compteur.
 		 *    C'est exactement la forme que prennent déjà les registres des jetons et
 		 *    des icônes.
-		 * @return La cible courante, modifiable, statique au processus ; NkGuiCible::Toutes au départ.
+		 * @return La cible courante, modifiable, statique au processus ; NkGuiTarget::Toutes au départ.
 		 */
-		inline NkGuiCible &NkGCibleMutable() noexcept {
-			static NkGuiCible s = NkGuiCible::Toutes;
+		inline NkGuiTarget &NkGMutableTarget() noexcept {
+			static NkGuiTarget s = NkGuiTarget::Toutes;
 			return s;
 		}
 
-		inline NkGuiCible NkGuiCibleCourante() noexcept {
-			const NkGuiCible c = NkGCibleMutable();
+		inline NkGuiTarget NkGuiCurrentTarget() noexcept {
+			const NkGuiTarget c = NkGMutableTarget();
 			// `Toutes` veut dire « personne n'a rien imposé » : on rend ce que la
 			// compilation dit. Mettre le défaut compilé DANS la variable à
 			// l'initialisation aurait marché aussi — et aurait rendu impossible de
 			// distinguer « l'hôte a demandé Bureau » de « on tourne sur un PC ».
-			if (c == NkGuiCible::Toutes)
-				return NkGuiCibleCompilee();
+			if (c == NkGuiTarget::Toutes)
+				return NkGuiCompiledTarget();
 			return c;
 		}
 
-		inline void NkGuiPoserCible(NkGuiCible c) noexcept {
-			NkGCibleMutable() = c;
+		inline void NkGuiSetTarget(NkGuiTarget c) noexcept {
+			NkGMutableTarget() = c;
 		}
 
 	} // namespace nkgui

@@ -82,16 +82,16 @@ static void NkcbmMesurerBande(const NkGuiContext &ctx, float32 &bordMax, uint32 
 	if (!notes)
 		return;
 	for (int32 i = 0; i < n; ++i) {
-		if (notes[i].nature != NkGuiNature::Menu || notes[i].niveau != -1)
+		if (notes[i].nature != NkGuiNature::Menu || notes[i].level != -1)
 			continue;
 		// (17/12/2026, W2) Le puits SANS AUCUN TITRE DEVANT LUI se dit « ☰ » (E2 98 B0) : c'est le menu unique de la
 		// maquette validee. C'est le cas de (m6) (reserve absurde : aucun titre ne tient) ; le puits y existe toujours
 		// et reste atteignable, c'est ce que (m6) mesure -- son nom seul a change.
 		// ANCIEN : estPuits = libelle == « … » seulement.
-		const bool estPoints = (notes[i].libelle[0] == '\xE2' && notes[i].libelle[1] == '\x80'
-								&& notes[i].libelle[2] == '\xA6');
-		const bool estMenuUnique = (notes[i].libelle[0] == '\xE2' && notes[i].libelle[1] == '\x98'
-									&& notes[i].libelle[2] == '\xB0');
+		const bool estPoints = (notes[i].label[0] == '\xE2' && notes[i].label[1] == '\x80'
+								&& notes[i].label[2] == '\xA6');
+		const bool estMenuUnique = (notes[i].label[0] == '\xE2' && notes[i].label[1] == '\x98'
+									&& notes[i].label[2] == '\xB0');
 		const bool estPuits = estPoints || estMenuUnique;
 		if (estPuits) {
 			puitsPresent = true;
@@ -113,7 +113,7 @@ static uint32 NkcbmCompterDansLePuits(const NkGuiContext &ctx) {
 	if (!notes)
 		return 0u;
 	for (int32 i = 0; i < n; ++i)
-		if (notes[i].nature == NkGuiNature::Menu && notes[i].niveau == 0)
+		if (notes[i].nature == NkGuiNature::Menu && notes[i].level == 0)
 			++n0;
 	return n0;
 }
@@ -136,7 +136,7 @@ static void CasBarreMenus() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120),
 			  "(m1) le document a dix menus se charge");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 bord = 0.f;
 		uint32 titres = 0u;
@@ -145,11 +145,11 @@ static void CasBarreMenus() {
 		NkcbmMesurerBande(s.ctx, bord, titres, puits, rp);
 		printf("        [large, sans politique] titres dans la bande = %u, bord droit = %.1f, "
 			   "puits = %s, verses = %d\n",
-			   titres, (double)bord, puits ? "OUI" : "non", s.ctx.menuBarDebordCompte);
+			   titres, (double)bord, puits ? "OUI" : "non", s.ctx.menuBarOverflowCount);
 		CheckEqU(titres, 10u, "(m1) LES DIX TITRES SONT DANS LA BANDE — rien n'a ete verse");
 		Check(!puits, "(m1) ET AUCUN « … » N'EST APPARU — l'ajout est neutre par defaut");
-		CheckEqU((uint32)s.ctx.menuBarDebordCompte, 0u, "(m1) le compteur de verses est a zero");
-		s.exe.Debrancher(s.ctx);
+		CheckEqU((uint32)s.ctx.menuBarOverflowCount, 0u, "(m1) le compteur de verses est a zero");
+		s.exe.Disconnect(s.ctx);
 	}
 
 	// ── (m2) LA LARGEUR : aucun titre n'ecrit au-dela de la limite ──────
@@ -161,18 +161,18 @@ static void CasBarreMenus() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 300, 120),
 			  "(m2) le meme document, dans une bande ETROITE");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 bord = 0.f;
 		uint32 titres = 0u;
 		bool puits = false;
 		NkRect rp{};
 		NkcbmMesurerBande(s.ctx, bord, titres, puits, rp);
-		const float32 limite = s.ctx.menuBarLimite;
+		const float32 limite = s.ctx.menuBarLimit;
 		printf("        [etroit] titres = %u, bord droit = %.1f, limite = %.1f, puits en x = "
 			   "%.1f (l = %.1f), verses = %d\n",
 			   titres, (double)bord, (double)limite, (double)rp.x, (double)rp.w,
-			   s.ctx.menuBarDebordCompte);
+			   s.ctx.menuBarOverflowCount);
 		Check(titres > 0u && titres < 10u,
 			  "(m2) une PARTIE des titres tient — ni tout, ni rien");
 		Check(puits, "(m2) ET LE « … » EST APPARU");
@@ -182,7 +182,7 @@ static void CasBarreMenus() {
 		Check(bord <= limite, "(m2) AUCUN TITRE N'ECRIT AU-DELA DE LA LIMITE CEDEE");
 		Check(rp.x + rp.w <= s.ctx.menuBarRect.x + s.ctx.menuBarRect.w,
 			  "(m2) et le « … » lui-meme reste DANS la bande");
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 
 	// ── (m3) LA RESERVE, DECLAREE PAR LE DOCUMENT ───────────────────────
@@ -198,7 +198,7 @@ static void CasBarreMenus() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120),
 			  "(m3) un document qui DECLARE `reserveDroite = 1100`");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 bord = 0.f;
 		uint32 titres = 0u;
@@ -216,12 +216,12 @@ static void CasBarreMenus() {
 		//    une reserve qui force VRAIMENT le depassement.
 		const float32 attendu = 300.f;
 		printf("        [reserve 1100 sur 1400] titres = %u, bord droit = %.1f, limite = %.1f\n",
-			   titres, (double)bord, (double)s.ctx.menuBarLimite);
-		CheckEqF(s.ctx.menuBarLimite, attendu, 0.5f,
+			   titres, (double)bord, (double)s.ctx.menuBarLimit);
+		CheckEqF(s.ctx.menuBarLimit, attendu, 0.5f,
 				 "(m3) LA CLE DU DOCUMENT A ETE LUE — la limite est a 1400 - 1100");
 		Check(bord <= attendu, "(m3) et aucun titre n'ecrit dans la reserve");
 		Check(puits, "(m3) le « … » a pris le relais");
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 
 	// ── (m4) LE PLAFOND DE NOMBRE, SUR UNE BANDE OU TOUT TIENDRAIT ──────
@@ -240,7 +240,7 @@ static void CasBarreMenus() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120),
 			  "(m4) un document qui DECLARE `maxMenus = 3`, dans une bande LARGE");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 bord = 0.f;
 		uint32 titres = 0u;
@@ -248,11 +248,11 @@ static void CasBarreMenus() {
 		NkRect rp{};
 		NkcbmMesurerBande(s.ctx, bord, titres, puits, rp);
 		printf("        [maxMenus 3, bande large] titres = %u, puits = %s, verses = %d\n", titres,
-			   puits ? "OUI" : "non", s.ctx.menuBarDebordCompte);
+			   puits ? "OUI" : "non", s.ctx.menuBarOverflowCount);
 		CheckEqU(titres, 3u, "(m4) EXACTEMENT TROIS TITRES — c'est le NOMBRE qui a tranche");
 		Check(puits, "(m4) et le « … » porte les sept autres");
-		CheckEqU((uint32)s.ctx.menuBarDebordCompte, 7u, "(m4) sept menus verses, aucun perdu");
-		s.exe.Debrancher(s.ctx);
+		CheckEqU((uint32)s.ctx.menuBarOverflowCount, 7u, "(m4) sept menus verses, aucun perdu");
+		s.exe.Disconnect(s.ctx);
 	}
 
 	// ── (m5) RIEN NE DISPARAIT : le puits s'ouvre et les rend ───────────
@@ -269,7 +269,7 @@ static void CasBarreMenus() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 1400, 120),
 			  "(m5) le meme document a plafond trois");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 bord = 0.f;
 		uint32 titres = 0u;
@@ -281,7 +281,7 @@ static void CasBarreMenus() {
 		// devinee. Un banc qui viserait « a peu pres la » mesurerait sa propre
 		// arithmetique.
 		const float32 cx = rp.x + rp.w * 0.5f, cy = rp.y + rp.h * 0.5f;
-		s.exe.PoserPointeur(s.ctx, cx, cy);
+		s.exe.SetPointer(s.ctx, cx, cy);
 		s.ctx.input.mouseDown[0] = true;
 		s.ctx.input.mouseClicked[0] = true;
 		s.Image();
@@ -298,7 +298,7 @@ static void CasBarreMenus() {
 		printf("        [puits ouvert] menus au niveau 0 = %u\n", dansLePuits);
 		CheckEqU(dansLePuits, 7u,
 				 "(m5) LES SEPT MENUS VERSES SONT ATTEIGNABLES — rien n'a ete masque");
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 
 	// ── (m6) LE PLANCHER : « serre » n'est pas « inutilisable » ─────────
@@ -315,7 +315,7 @@ static void CasBarreMenus() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 600, 120),
 			  "(m6) une reserve ABSURDE (5000 sur une bande de 600)");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		float32 bord = 0.f;
 		uint32 titres = 0u;
@@ -336,7 +336,7 @@ static void CasBarreMenus() {
 		Check(puits && rp.w > 0.f && rp.x >= s.ctx.menuBarRect.x
 				  && rp.x + rp.w <= s.ctx.menuBarRect.x + s.ctx.menuBarRect.w,
 			  "(m6) et il est DANS la bande — les menus restent atteignables");
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 }
 
