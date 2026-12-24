@@ -28,7 +28,7 @@
 //   - Null, Bool, Int64, UInt64, Float64, String, Object, Array
 //   - Tous stockés en little-endian pour cohérence multi-plateforme
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

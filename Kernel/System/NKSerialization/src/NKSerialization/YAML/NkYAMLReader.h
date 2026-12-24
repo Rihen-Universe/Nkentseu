@@ -21,7 +21,7 @@
 //  - Pas de support des multi-line strings (| ou >)
 //  - Tableaux imbriqués simplifiés (nested arrays → ignorés ou [] )
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKSerialization/Reflection/NkReflectSerializer.cpp
 // Implementation du pont Reflection <-> Serialization.

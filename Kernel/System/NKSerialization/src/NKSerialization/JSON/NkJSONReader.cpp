@@ -9,7 +9,7 @@
 //  - Message d'erreur optionnel avec position pour debugging
 //  - Aucune allocation dynamique inutile : parsing in-place sur NkStringView
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
