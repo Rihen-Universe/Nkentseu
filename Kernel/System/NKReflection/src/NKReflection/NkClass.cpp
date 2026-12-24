@@ -156,8 +156,8 @@ namespace nkentseu {
 		 * const NkProperty* prop = FindPropertyWithFlags(
 		 *     playerClass, "health",
 		 *     0, // aucun drapeau requis
-		 *     static_cast<nk_uint32>(NkPropertyFlags::NK_TRANSIENT |
-		 *                            NkPropertyFlags::NK_WRITE_ONLY)
+		 *     static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Transient |
+		 *                            NkPropertyFlags::NK_PropertyFlags_Write_Only)
 		 * );
 		 * @endcode
 		 */
@@ -311,13 +311,13 @@ namespace nkentseu {
 				if (type.IsPrimitive()) {
 					// Lecture et ecriture directe pour les types primitifs
 					switch (type.GetCategory()) {
-						case NkTypeCategory::NK_BOOL:
+						case NkTypeCategory::NK_TypeCategory_Bool:
 							writer.WriteBool(prop->GetValue<nk_bool>(instance));
 							break;
-						case NkTypeCategory::NK_INT32:
+						case NkTypeCategory::NK_TypeCategory_Int_32:
 							writer.WriteInt(prop->GetValue<nk_int32>(instance));
 							break;
-						case NkTypeCategory::NK_FLOAT32:
+						case NkTypeCategory::NK_TypeCategory_Float_32:
 							writer.WriteFloat(prop->GetValue<nk_float32>(instance));
 							break;
 						// ... autres cas primitifs

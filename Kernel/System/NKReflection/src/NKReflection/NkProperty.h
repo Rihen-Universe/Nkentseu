@@ -24,6 +24,14 @@
 #ifndef NK_REFLECTION_NKPROPERTY_H
 #define NK_REFLECTION_NKPROPERTY_H
 
+/**
+ * @file NkProperty.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkProperty, les métadonnées d'une propriété (nom, type, décalage, drapeaux, métadonnées d'édition) et son
+ *        accès direct par décalage ou indirect par accesseurs ; NkPropertyFlags.
+ * @ingroup ReflectionModule
+ */
+
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
 // -------------------------------------------------------------------------
@@ -68,28 +76,29 @@ namespace nkentseu {
 		 *
 		 * @note Les valeurs sont des puissances de 2 pour permettre le masquage
 		 *       via l'operateur AND bit-a-bit (&).
+		 * @ingroup ReflectionModule
 		 */
 		enum class NkPropertyFlags : nk_uint32 {
 			// Aucun drapeau positionne : propriete standard en lecture/ecriture
-			NK_NONE = 0,
+			NK_PropertyFlags_None = 0,
 
 			// Propriete en lecture seule (aucun setter disponible)
-			NK_READ_ONLY = 1 << 0,
+			NK_PropertyFlags_Read_Only = 1 << 0,
 
 			// Propriete en ecriture seule (aucun getter disponible)
-			NK_WRITE_ONLY = 1 << 1,
+			NK_PropertyFlags_Write_Only = 1 << 1,
 
 			// Propriete statique de classe (non liee a une instance)
-			NK_STATIC = 1 << 2,
+			NK_PropertyFlags_Static = 1 << 2,
 
 			// Propriete constante (valeur immuable apres initialisation)
-			NK_PCONST = 1 << 3,
+			NK_PropertyFlags_Const = 1 << 3,
 
 			// Propriete transiente (exclue de la serialisation persistante)
-			NK_TRANSIENT = 1 << 4,
+			NK_PropertyFlags_Transient = 1 << 4,
 
 			// Propriete marquee comme obsolete (depreciation)
-			NK_PDEPRECATED = 1 << 5
+			NK_PropertyFlags_Deprecated = 1 << 5
 		};
 
 		// =================================================================
@@ -111,6 +120,7 @@ namespace nkentseu {
 		 * @note Deux modes d'acces sont supportes :
 		 *       1. Acces direct par offset (instance + offset → valeur)
 		 *       2. Acces indirect via getter/setter (pour proprietes calculees)
+		 * @ingroup ReflectionModule
 		 */
 		class NKENTSEU_REFLECTION_API NkProperty {
 			public:
@@ -154,14 +164,14 @@ namespace nkentseu {
 				 * @param name Nom de la propriete (chaine statique ou en duree de vie etendue)
 				 * @param type Reference vers le NkType du type de la propriete
 				 * @param offset Offset memoire de la propriete dans la classe (offsetof)
-				 * @param flags Combinaison de drapeaux NkPropertyFlags (defaut : NK_NONE)
+				 * @param flags Combinaison de drapeaux NkPropertyFlags (defaut : NK_PropertyFlags_None)
 				 *
 				 * @note Les accesseurs getter/setter doivent etre definis separatement
 				 *       via SetGetter()/SetSetter() si l'acces indirect est requis.
 				 * @note Pour les proprietes statiques, l'offset est ignore.
 				 */
 				NkProperty(const nk_char *name, const NkType &type, nk_usize offset, nk_uint32 flags = 0)
-					: mName(name), mType(&type), mOffset(offset), mFlags(flags), mMetaFlags(NK_REFLECT_META_NONE),
+					: mName(name), mType(&type), mOffset(offset), mFlags(flags), mMetaFlags(NK_ReflectMeta_None),
 					  mEditMeta(), mContainer(nullptr), mGetter(), mSetter() {
 				}
 
@@ -208,56 +218,56 @@ namespace nkentseu {
 
 				/**
 				 * @brief Verifie si la propriete est en lecture seule
-				 * @return nk_bool vrai si le drapeau NK_READ_ONLY est positionne
+				 * @return nk_bool vrai si le drapeau NK_PropertyFlags_Read_Only est positionne
 				 * @note SetValue() provoquera une assertion si appele sur une propriete read-only
 				 */
 				nk_bool IsReadOnly() const {
-					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_READ_ONLY)) != 0 ||
-						   (mMetaFlags & NK_REFLECT_READONLY) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Read_Only)) != 0 ||
+						   (mMetaFlags & NK_ReflectMeta_Read_Only) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la propriete est en ecriture seule
-				 * @return nk_bool vrai si le drapeau NK_WRITE_ONLY est positionne
+				 * @return nk_bool vrai si le drapeau NK_PropertyFlags_Write_Only est positionne
 				 * @note GetValue() retournera une valeur indefinie si appele sur une propriete write-only
 				 */
 				nk_bool IsWriteOnly() const {
-					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_WRITE_ONLY)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Write_Only)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la propriete est statique (de classe)
-				 * @return nk_bool vrai si le drapeau NK_STATIC est positionne
+				 * @return nk_bool vrai si le drapeau NK_PropertyFlags_Static est positionne
 				 * @note Pour les proprietes statiques, le parametre instance des accesseurs est ignore
 				 */
 				nk_bool IsStatic() const {
-					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_STATIC)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Static)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la propriete est constante (immuable)
-				 * @return nk_bool vrai si le drapeau NK_PCONST est positionne
+				 * @return nk_bool vrai si le drapeau NK_PropertyFlags_Const est positionne
 				 * @note Les proprietes const ne devraient pas avoir de setter defini
 				 */
 				nk_bool IsConst() const {
-					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PCONST)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Const)) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la propriete est transiente (exclue de la serialisation)
-				 * @return nk_bool vrai si le drapeau NK_TRANSIENT est positionne
+				 * @return nk_bool vrai si le drapeau NK_PropertyFlags_Transient est positionne
 				 */
 				nk_bool IsTransient() const {
-					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_TRANSIENT)) != 0 ||
-						   (mMetaFlags & NK_REFLECT_TRANSIENT) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Transient)) != 0 ||
+						   (mMetaFlags & NK_ReflectMeta_Transient) != 0;
 				}
 
 				/**
 				 * @brief Verifie si la propriete est marquee comme depreciee
-				 * @return nk_bool vrai si le drapeau NK_PDEPRECATED est positionne
+				 * @return nk_bool vrai si le drapeau NK_PropertyFlags_Deprecated est positionne
 				 */
 				nk_bool IsDeprecated() const {
-					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PDEPRECATED)) != 0;
+					return (mFlags & static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Deprecated)) != 0;
 				}
 
 				// ---------------------------------------------------------
@@ -282,6 +292,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Ajoute (OR) des drapeaux d'edition aux existants.
+				 * @param flags Masque de bits NkReflectMeta a ajouter.
 				 */
 				void AddMetaFlags(nk_uint64 flags) {
 					mMetaFlags |= flags;
@@ -298,63 +309,88 @@ namespace nkentseu {
 
 				/**
 				 * @brief Variante prenant un masque brut (nk_uint64).
+				 * @param flag Masque de bits NkReflectMeta a tester.
+				 * @return true si tous les bits de flag sont positionnes ; false si flag vaut 0.
 				 */
 				nk_bool HasMetaFlag(nk_uint64 flag) const {
 					return (mMetaFlags & flag) == flag && flag != 0;
 				}
 
 				/**
-				 * @brief Definit la plage d'edition (slider) + arme NK_REFLECT_RANGE.
+				 * @brief Definit la plage d'edition (slider) + arme NK_ReflectMeta_Range.
+				 * @param minValue Borne basse de la plage.
+				 * @param maxValue Borne haute de la plage (aucune verification min <= max).
 				 */
 				void SetRange(nk_float32 minValue, nk_float32 maxValue) {
 					mEditMeta.rangeMin = minValue;
 					mEditMeta.rangeMax = maxValue;
-					mMetaFlags |= NK_REFLECT_RANGE;
+					mMetaFlags |= NK_ReflectMeta_Range;
 				}
 
 				/**
 				 * @brief Recupere la plage d'edition.
 				 * @param outMin Recoit la borne min.
 				 * @param outMax Recoit la borne max.
-				 * @return true si NK_REFLECT_RANGE est arme (plage valide).
+				 * @return true si NK_ReflectMeta_Range est arme (plage valide).
 				 */
 				nk_bool GetRange(nk_float32 &outMin, nk_float32 &outMax) const {
 					outMin = mEditMeta.rangeMin;
 					outMax = mEditMeta.rangeMax;
-					return (mMetaFlags & NK_REFLECT_RANGE) != 0;
+					return (mMetaFlags & NK_ReflectMeta_Range) != 0;
 				}
 
-				/** @brief Definit le texte d'aide (tooltip). */
+				/**
+				 * @brief Definit le texte d'aide (tooltip).
+				 * @param tooltip Texte d'aide ; le pointeur est garde tel quel (non copie), il doit survivre a la propriete.
+				 */
 				void SetTooltip(const nk_char *tooltip) {
 					mEditMeta.tooltip = tooltip;
 				}
 
-				/** @brief Retourne le tooltip (nullptr si absent). */
+				/**
+				 * @brief Retourne le tooltip (nullptr si absent).
+				 * @return Le texte d'aide pose par SetTooltip, ou nullptr.
+				 */
 				const nk_char *GetTooltip() const {
 					return mEditMeta.tooltip;
 				}
 
-				/** @brief Definit la categorie d'inspecteur. */
+				/**
+				 * @brief Definit la categorie d'inspecteur.
+				 * @param category Nom du groupe dans l'inspecteur ; pointeur garde tel quel (non copie).
+				 */
 				void SetCategory(const nk_char *category) {
 					mEditMeta.category = category;
 				}
 
-				/** @brief Retourne la categorie (nullptr si absente). */
+				/**
+				 * @brief Retourne la categorie (nullptr si absente).
+				 * @return Le nom de groupe pose par SetCategory, ou nullptr.
+				 */
 				const nk_char *GetCategory() const {
 					return mEditMeta.category;
 				}
 
-				/** @brief Definit le nom d'affichage lisible. */
+				/**
+				 * @brief Definit le nom d'affichage lisible.
+				 * @param display Nom montre a l'utilisateur ; pointeur garde tel quel (non copie).
+				 */
 				void SetDisplayName(const nk_char *display) {
 					mEditMeta.display = display;
 				}
 
-				/** @brief Retourne le nom d'affichage (nullptr si absent). */
+				/**
+				 * @brief Retourne le nom d'affichage (nullptr si absent).
+				 * @return Le nom pose par SetDisplayName, ou nullptr.
+				 */
 				const nk_char *GetDisplayName() const {
 					return mEditMeta.display;
 				}
 
-				/** @brief Acces direct au bloc de metadonnees d'edition. */
+				/**
+				 * @brief Acces direct au bloc de metadonnees d'edition.
+				 * @return Reference constante vers le NkEditMeta interne (plage, aide, categorie, nom).
+				 */
 				const NkEditMeta &GetEditMeta() const {
 					return mEditMeta;
 				}
@@ -373,22 +409,29 @@ namespace nkentseu {
 					mContainer = desc;
 				}
 
-				/** @brief Descripteur de conteneur (nullptr si scalaire/objet). */
+				/**
+				 * @brief Descripteur de conteneur (nullptr si scalaire/objet).
+				 * @return Le descripteur pose par SetContainer, ou nullptr.
+				 */
 				const NkContainerDescriptor *GetContainer() const {
 					return mContainer;
 				}
 
-				/** @brief Vrai si la propriete est un conteneur sequentiel reflechi. */
+				/**
+				 * @brief Vrai si la propriete est un conteneur sequentiel reflechi.
+				 * @return true si un descripteur de conteneur est pose.
+				 */
 				nk_bool IsContainer() const {
 					return mContainer != nullptr;
 				}
 
 				/**
 				 * @brief Vrai si la propriete est cachee dans l'editeur.
-				 * @note Combinaison NK_REFLECT_HIDE_EDITOR / NK_REFLECT_NO_EDIT.
+				 * @note Combinaison NK_ReflectMeta_Hide_Editor / NK_ReflectMeta_No_Edit.
+				 * @return true si l'un au moins de ces deux drapeaux est pose.
 				 */
 				nk_bool IsHiddenInEditor() const {
-					return (mMetaFlags & (NK_REFLECT_HIDE_EDITOR | NK_REFLECT_NO_EDIT)) != 0;
+					return (mMetaFlags & (NK_ReflectMeta_Hide_Editor | NK_ReflectMeta_No_Edit)) != 0;
 				}
 
 				// ---------------------------------------------------------
@@ -480,6 +523,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Variante const de GetValuePtr (lecture seule).
+				 * @param instance Pointeur const vers l'instance de l'objet.
+				 * @return Adresse const de la propriete : instance decalee de l'offset du membre.
 				 */
 				const void *GetValuePtr(const void *instance) const {
 					return static_cast<const nk_char *>(instance) + mOffset;
@@ -496,7 +541,7 @@ namespace nkentseu {
 				 *
 				 * @note Mode offset direct uniquement. Si un getter indirect est defini,
 				 *       celui-ci n'est PAS utilise (limite Phase 1) : on lit par offset.
-				 * @note Pour NK_STRING, copie profonde de la NkString. Pour les primitifs
+				 * @note Pour NK_TypeCategory_String, copie profonde de la NkString. Pour les primitifs
 				 *       et types triviaux, copie binaire de taille connue.
 				 */
 				NkReflectVariant GetValueGeneric(const void *instance) const;
@@ -507,7 +552,7 @@ namespace nkentseu {
 				 * @param value Variant source (doit etre du type/taille de la propriete).
 				 * @return true si l'ecriture a eu lieu, false sinon (read-only, type incompatible).
 				 *
-				 * @note Respecte NK_READ_ONLY (no-op + retour false).
+				 * @note Respecte NK_PropertyFlags_Read_Only (no-op + retour false).
 				 * @note Mode offset direct uniquement (le setter indirect n'est pas utilise
 				 *       en Phase 1). Coercion numerique best-effort si la categorie differe
 				 *       mais reste primitive.
@@ -643,12 +688,12 @@ namespace nkentseu {
 						(instance->*setterPtr)(*static_cast<ValueType *>(value));
 					};
 
-					NkProperty prop(name, typeMeta, 0, flags | static_cast<nk_uint32>(NkPropertyFlags::NK_READ_ONLY));
+					NkProperty prop(name, typeMeta, 0, flags | static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Read_Only));
 					prop.SetGetter(GetterFn(traits::NkMove(getterWrapper)));
 					if (setterPtr != nullptr) {
 						prop.SetSetter(SetterFn(traits::NkMove(setterWrapper)));
 						// Retire le drapeau read-only si un setter est fourni
-						prop.mFlags &= ~static_cast<nk_uint32>(NkPropertyFlags::NK_READ_ONLY);
+						prop.mFlags &= ~static_cast<nk_uint32>(NkPropertyFlags::NK_PropertyFlags_Read_Only);
 					}
 					return prop;
 				}
@@ -860,7 +905,7 @@ namespace nkentseu {
 				"MaxPlayers",
 				intType,
 				0, // Offset non utilise pour les statiques
-				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_STATIC)
+				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Static)
 			);
 
 			// Acces via pointeur vers la variable statique
@@ -905,7 +950,7 @@ namespace nkentseu {
 				"id",
 				intType,
 				offsetof(ReadOnlyData, id),
-				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_READ_ONLY)
+				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Read_Only)
 			);
 
 			// Lecture autorisee

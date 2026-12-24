@@ -48,7 +48,7 @@ static int s_fail = 0;
 #define EXPECT_NEAR(a, b) EXPECT_TRUE(((a) - (b) < 0.001f) && ((b) - (a) < 0.001f))
 
 // =============================================================================
-// ENUM DE TEST (categorie NK_ENUM)
+// ENUM DE TEST (categorie NK_TypeCategory_Enum)
 // =============================================================================
 enum class WeaponType : nk_uint8 { Sword = 0, Bow = 1, Staff = 2 };
 NKENTSEU_REFLECT_ENUM(WeaponType, Sword, Bow, Staff)
@@ -72,10 +72,10 @@ class Character {
 		NKENTSEU_REFLECT_PROPERTY(weapon)
 	public:
 		// Propriete CACHEE de l'editeur (ne doit pas apparaitre dans l'enumeration).
-		NKENTSEU_PROPERTY_FLAGS(nk_int32, internalId, NK_REFLECT_HIDE_EDITOR)
+		NKENTSEU_PROPERTY_FLAGS(nk_int32, internalId, NK_ReflectMeta_Hide_Editor)
 	public:
 		// Propriete READ-ONLY (apparait mais readOnly==true, SetPropertyByName echoue).
-		NKENTSEU_PROPERTY_FLAGS(nk_int32, hashCode, NK_REFLECT_READONLY)
+		NKENTSEU_PROPERTY_FLAGS(nk_int32, hashCode, NK_ReflectMeta_Read_Only)
 	public:
 		Character()
 			: level(1), stamina(50.0f), displayName("Hero"), weapon(WeaponType::Sword), internalId(999),
@@ -124,7 +124,7 @@ static void TestInspector() {
 	// -- level : valeur courante, range, categorie, non readonly --
 	const NkEditableProperty *lvl = FindProp(props, "level");
 	if (lvl) {
-		EXPECT_EQ(lvl->category, NkTypeCategory::NK_INT32);
+		EXPECT_EQ(lvl->category, NkTypeCategory::NK_TypeCategory_Int_32);
 		EXPECT_EQ(lvl->value.ToInt64(), (nk_int64)1);
 		EXPECT_TRUE(lvl->hasRange);
 		EXPECT_NEAR(lvl->rangeMin, 1.0f);
@@ -137,7 +137,7 @@ static void TestInspector() {
 	// -- displayName : tooltip + displayName --
 	const NkEditableProperty *nm = FindProp(props, "displayName");
 	if (nm) {
-		EXPECT_EQ(nm->category, NkTypeCategory::NK_STRING);
+		EXPECT_EQ(nm->category, NkTypeCategory::NK_TypeCategory_String);
 		EXPECT_STR(nm->tooltip, "Nom affiche du personnage");
 		EXPECT_STR(nm->displayName, "Nom");
 		EXPECT_TRUE(nm->value.ToString() == NkString("Hero"));
@@ -146,7 +146,7 @@ static void TestInspector() {
 	// -- weapon : enum --
 	const NkEditableProperty *wp = FindProp(props, "weapon");
 	if (wp) {
-		EXPECT_EQ(wp->category, NkTypeCategory::NK_ENUM);
+		EXPECT_EQ(wp->category, NkTypeCategory::NK_TypeCategory_Enum);
 		EXPECT_EQ(wp->value.ToInt64(), (nk_int64)WeaponType::Sword);
 	}
 
@@ -268,7 +268,7 @@ static void TestMethodInvocation() {
 	EXPECT_TRUE(!accRet.IsValid()); // void -> variant invalide
 	EXPECT_EQ(calc.mTotal, 5);
 
-	// Methode CONST 0-arg (surcharge const + flag NK_MCONST).
+	// Methode CONST 0-arg (surcharge const + flag NK_MethodFlags_Const).
 	NkMethod getTotal = NkMethod::MakeFromMember(&calc, &Calculator::GetTotal, "GetTotal", intType);
 	EXPECT_TRUE(getTotal.IsConst());
 	NkReflectVariant tot = getTotal.InvokeVariant(&calc, nullptr, 0);

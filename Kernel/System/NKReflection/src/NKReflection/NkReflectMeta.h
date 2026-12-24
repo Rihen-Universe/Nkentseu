@@ -21,6 +21,14 @@
 #ifndef NK_REFLECTION_NKREFLECTMETA_H
 #define NK_REFLECTION_NKREFLECTMETA_H
 
+/**
+ * @file NkReflectMeta.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkReflectMeta, les drapeaux d'édition sur 64 bits d'une propriété (visibilité, édition, plage, aide,
+ *        catégorie, sérialisation, Blueprint, réseau) et le bloc NkEditMeta qui les accompagne.
+ * @ingroup ReflectionModule
+ */
+
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
@@ -42,59 +50,60 @@ namespace nkentseu {
 		 *
 		 * @note Les codes de bits sont IDENTIQUES a NkMetaFlag (NKECS) pour
 		 *       permettre un pont 1:1 si necessaire.
+		 * @ingroup ReflectionModule
 		 */
 		enum NkReflectMeta : nk_uint64 {
 			// -- Aucun --------------------------------------------------
-			NK_REFLECT_META_NONE = 0ULL,
+			NK_ReflectMeta_None = 0ULL,
 
 			// -- Visibilite ---------------------------------------------
-			NK_REFLECT_VISIBLE = 1ULL << 0,
-			NK_REFLECT_HIDE_EDITOR = 1ULL << 1,
-			NK_REFLECT_READONLY = 1ULL << 2,
-			NK_REFLECT_ADVANCED = 1ULL << 3,
+			NK_ReflectMeta_Visible = 1ULL << 0,
+			NK_ReflectMeta_Hide_Editor = 1ULL << 1,
+			NK_ReflectMeta_Read_Only = 1ULL << 2,
+			NK_ReflectMeta_Advanced = 1ULL << 3,
 
 			// -- Serialisation ------------------------------------------
-			NK_REFLECT_SERIALIZE = 1ULL << 4,
-			NK_REFLECT_TRANSIENT = 1ULL << 5, // = NkMeta_NoSerialize
-			NK_REFLECT_SERIALIZE_DEF = 1ULL << 6,
+			NK_ReflectMeta_Serialize = 1ULL << 4,
+			NK_ReflectMeta_Transient = 1ULL << 5, // = NkMeta_NoSerialize
+			NK_ReflectMeta_Serialize_Def = 1ULL << 6,
 
 			// -- Edition ------------------------------------------------
-			NK_REFLECT_EDIT_ANYWHERE = 1ULL << 8,
-			NK_REFLECT_EDIT_DEFAULTS = 1ULL << 9,
-			NK_REFLECT_EDIT_FIXEDSIZE = 1ULL << 10,
-			NK_REFLECT_NO_EDIT = 1ULL << 11,
+			NK_ReflectMeta_Edit_Anywhere = 1ULL << 8,
+			NK_ReflectMeta_Edit_Defaults = 1ULL << 9,
+			NK_ReflectMeta_Edit_Fixed_Size = 1ULL << 10,
+			NK_ReflectMeta_No_Edit = 1ULL << 11,
 
 			// -- Blueprint / Scripting ----------------------------------
-			NK_REFLECT_BP_READWRITE = 1ULL << 16,
-			NK_REFLECT_BP_READONLY = 1ULL << 17,
-			NK_REFLECT_BP_CALLABLE = 1ULL << 18,
-			NK_REFLECT_BP_PURE = 1ULL << 19,
+			NK_ReflectMeta_Bp_Read_Write = 1ULL << 16,
+			NK_ReflectMeta_Bp_Read_Only = 1ULL << 17,
+			NK_ReflectMeta_Bp_Callable = 1ULL << 18,
+			NK_ReflectMeta_Bp_Pure = 1ULL << 19,
 
 			// -- Reseau -------------------------------------------------
-			NK_REFLECT_REPLICATED = 1ULL << 24,
-			NK_REFLECT_REP_NOTIFY = 1ULL << 25,
-			NK_REFLECT_REP_SKIPOWNER = 1ULL << 26,
+			NK_ReflectMeta_Replicated = 1ULL << 24,
+			NK_ReflectMeta_Rep_Notify = 1ULL << 25,
+			NK_ReflectMeta_Rep_Skip_Owner = 1ULL << 26,
 
 			// -- UI / Affichage -----------------------------------------
-			NK_REFLECT_RANGE = 1ULL << 32,
-			NK_REFLECT_PASSWORD = 1ULL << 33,
-			NK_REFLECT_MULTILINE = 1ULL << 34,
-			NK_REFLECT_COLOR_PICKER = 1ULL << 35,
+			NK_ReflectMeta_Range = 1ULL << 32,
+			NK_ReflectMeta_Password = 1ULL << 33,
+			NK_ReflectMeta_Multiline = 1ULL << 34,
+			NK_ReflectMeta_Color_Picker = 1ULL << 35,
 
 			// -- Utilitaires --------------------------------------------
-			NK_REFLECT_INSTANCED = 1ULL << 40,
-			NK_REFLECT_DUPLICATE = 1ULL << 42,
-			NK_REFLECT_NEVER_DUP = 1ULL << 43,
+			NK_ReflectMeta_Instanced = 1ULL << 40,
+			NK_ReflectMeta_Duplicate = 1ULL << 42,
+			NK_ReflectMeta_Never_Dup = 1ULL << 43,
 
 			// -- Reserve utilisateur ------------------------------------
-			NK_REFLECT_USER0 = 1ULL << 56,
-			NK_REFLECT_USER1 = 1ULL << 57,
-			NK_REFLECT_USER2 = 1ULL << 58,
-			NK_REFLECT_USER3 = 1ULL << 59,
-			NK_REFLECT_USER4 = 1ULL << 60,
-			NK_REFLECT_USER5 = 1ULL << 61,
-			NK_REFLECT_USER6 = 1ULL << 62,
-			NK_REFLECT_USER7 = 1ULL << 63,
+			NK_ReflectMeta_User_0 = 1ULL << 56,
+			NK_ReflectMeta_User_1 = 1ULL << 57,
+			NK_ReflectMeta_User_2 = 1ULL << 58,
+			NK_ReflectMeta_User_3 = 1ULL << 59,
+			NK_ReflectMeta_User_4 = 1ULL << 60,
+			NK_ReflectMeta_User_5 = 1ULL << 61,
+			NK_ReflectMeta_User_6 = 1ULL << 62,
+			NK_ReflectMeta_User_7 = 1ULL << 63,
 		};
 
 		// =================================================================
@@ -107,10 +116,11 @@ namespace nkentseu {
 		 *
 		 * Tous les champs sont a duree de vie statique (literaux) ou par
 		 * valeur (range). Permet a l'inspecteur de generer le bon widget.
+		 * @ingroup ReflectionModule
 		 */
 		struct NkEditMeta {
-				nk_float32 rangeMin = 0.0f;		   ///< Borne min (slider) si NK_REFLECT_RANGE
-				nk_float32 rangeMax = 0.0f;		   ///< Borne max (slider) si NK_REFLECT_RANGE
+				nk_float32 rangeMin = 0.0f;		   ///< Borne min (slider) si NK_ReflectMeta_Range
+				nk_float32 rangeMax = 0.0f;		   ///< Borne max (slider) si NK_ReflectMeta_Range
 				const nk_char *tooltip = nullptr;  ///< Texte d'aide au survol
 				const nk_char *category = nullptr; ///< Categorie / regroupement UI
 				const nk_char *display = nullptr;  ///< Nom lisible (optionnel)

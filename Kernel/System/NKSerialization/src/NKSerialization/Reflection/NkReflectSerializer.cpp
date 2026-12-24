@@ -33,14 +33,14 @@ namespace nkentseu {
 		// traite ailleurs). Sert a router vers SetInt64.
 		nk_bool IsIntegerCategory(NkTypeCategory c) {
 			switch (c) {
-				case NkTypeCategory::NK_INT8:
-				case NkTypeCategory::NK_INT16:
-				case NkTypeCategory::NK_INT32:
-				case NkTypeCategory::NK_INT64:
-				case NkTypeCategory::NK_UINT8:
-				case NkTypeCategory::NK_UINT16:
-				case NkTypeCategory::NK_UINT32:
-				case NkTypeCategory::NK_UINT64:
+				case NkTypeCategory::NK_TypeCategory_Int_8:
+				case NkTypeCategory::NK_TypeCategory_Int_16:
+				case NkTypeCategory::NK_TypeCategory_Int_32:
+				case NkTypeCategory::NK_TypeCategory_Int_64:
+				case NkTypeCategory::NK_TypeCategory_Uint_8:
+				case NkTypeCategory::NK_TypeCategory_Uint_16:
+				case NkTypeCategory::NK_TypeCategory_Uint_32:
+				case NkTypeCategory::NK_TypeCategory_Uint_64:
 					return true;
 				default:
 					return false;
@@ -57,22 +57,22 @@ namespace nkentseu {
 			NkReflectVariant v = prop->GetValueGeneric(instance);
 
 			switch (cat) {
-				case NkTypeCategory::NK_BOOL:
+				case NkTypeCategory::NK_TypeCategory_Bool:
 					ar.SetBool(key, v.ToBool());
 					return true;
 
-				case NkTypeCategory::NK_FLOAT32:
-				case NkTypeCategory::NK_FLOAT64:
+				case NkTypeCategory::NK_TypeCategory_Float_32:
+				case NkTypeCategory::NK_TypeCategory_Float_64:
 					ar.SetFloat64(key, v.ToFloat64());
 					return true;
 
-				case NkTypeCategory::NK_STRING:
+				case NkTypeCategory::NK_TypeCategory_String:
 					ar.SetString(key, v.ToString().View());
 					return true;
 
 				// Enums : sauves comme NOM symbolique si un descripteur est
 				// disponible (robuste au reordering), sinon comme entier.
-				case NkTypeCategory::NK_ENUM: {
+				case NkTypeCategory::NK_TypeCategory_Enum: {
 					const nk_int64 ev = v.ToInt64();
 					const NkEnumDescriptor *ed = NkEnumRegistry::Get().Find(type.GetName());
 					const nk_char *sym = ed ? ed->ToName(ev) : nullptr;
@@ -100,27 +100,27 @@ namespace nkentseu {
 		// possible, sinon un variant int64 que NkProperty saura coercer.
 		nk_bool WriteIntToProperty(const NkProperty *prop, void *instance, const NkType &type, nk_int64 value) {
 			switch (type.GetCategory()) {
-				case NkTypeCategory::NK_INT8:
+				case NkTypeCategory::NK_TypeCategory_Int_8:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_int8>(static_cast<nk_int8>(value)));
-				case NkTypeCategory::NK_INT16:
+				case NkTypeCategory::NK_TypeCategory_Int_16:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_int16>(static_cast<nk_int16>(value)));
-				case NkTypeCategory::NK_INT32:
+				case NkTypeCategory::NK_TypeCategory_Int_32:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_int32>(static_cast<nk_int32>(value)));
-				case NkTypeCategory::NK_INT64:
+				case NkTypeCategory::NK_TypeCategory_Int_64:
 					return prop->SetValueGeneric(instance, NkReflectVariant::From<nk_int64>(value));
-				case NkTypeCategory::NK_UINT8:
+				case NkTypeCategory::NK_TypeCategory_Uint_8:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_uint8>(static_cast<nk_uint8>(value)));
-				case NkTypeCategory::NK_UINT16:
+				case NkTypeCategory::NK_TypeCategory_Uint_16:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_uint16>(static_cast<nk_uint16>(value)));
-				case NkTypeCategory::NK_UINT32:
+				case NkTypeCategory::NK_TypeCategory_Uint_32:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_uint32>(static_cast<nk_uint32>(value)));
-				case NkTypeCategory::NK_UINT64:
+				case NkTypeCategory::NK_TypeCategory_Uint_64:
 					return prop->SetValueGeneric(instance,
 												 NkReflectVariant::From<nk_uint64>(static_cast<nk_uint64>(value)));
 				default:
@@ -139,7 +139,7 @@ namespace nkentseu {
 			const nk_char *key = prop->GetName();
 
 			switch (cat) {
-				case NkTypeCategory::NK_BOOL: {
+				case NkTypeCategory::NK_TypeCategory_Bool: {
 					nk_bool b = false;
 					if (!ar.GetBool(key, b)) {
 						return false;
@@ -147,7 +147,7 @@ namespace nkentseu {
 					return prop->SetValueGeneric(instance, NkReflectVariant::From<nk_bool>(b));
 				}
 
-				case NkTypeCategory::NK_FLOAT32: {
+				case NkTypeCategory::NK_TypeCategory_Float_32: {
 					nk_float64 d = 0.0;
 					if (!ar.GetFloat64(key, d)) {
 						return false;
@@ -156,7 +156,7 @@ namespace nkentseu {
 												 NkReflectVariant::From<nk_float32>(static_cast<nk_float32>(d)));
 				}
 
-				case NkTypeCategory::NK_FLOAT64: {
+				case NkTypeCategory::NK_TypeCategory_Float_64: {
 					nk_float64 d = 0.0;
 					if (!ar.GetFloat64(key, d)) {
 						return false;
@@ -164,7 +164,7 @@ namespace nkentseu {
 					return prop->SetValueGeneric(instance, NkReflectVariant::From<nk_float64>(d));
 				}
 
-				case NkTypeCategory::NK_STRING: {
+				case NkTypeCategory::NK_TypeCategory_String: {
 					NkString s;
 					if (!ar.GetString(key, s)) {
 						return false;
@@ -172,7 +172,7 @@ namespace nkentseu {
 					return prop->SetValueGeneric(instance, NkReflectVariant::From<NkString>(s));
 				}
 
-				case NkTypeCategory::NK_ENUM: {
+				case NkTypeCategory::NK_TypeCategory_Enum: {
 					// Enum : tente d'abord la lecture par NOM symbolique (string),
 					// sinon repli sur l'entier. Resoud la valeur sous-jacente puis
 					// ecrit en respectant la taille de la destination.
@@ -215,7 +215,7 @@ namespace nkentseu {
 		nk_bool ElementToValue(const void *elemPtr, const NkType &elemType, NkArchiveValue &out) {
 			const NkTypeCategory cat = elemType.GetCategory();
 
-			if (cat == NkTypeCategory::NK_STRING) {
+			if (cat == NkTypeCategory::NK_TypeCategory_String) {
 				const NkString *s = static_cast<const NkString *>(elemPtr);
 				out = NkArchiveValue::FromString(s->View());
 				return true;
@@ -227,14 +227,14 @@ namespace nkentseu {
 				return false;
 			}
 			switch (cat) {
-				case NkTypeCategory::NK_BOOL:
+				case NkTypeCategory::NK_TypeCategory_Bool:
 					out = NkArchiveValue::FromBool(v.ToBool());
 					return true;
-				case NkTypeCategory::NK_FLOAT32:
-				case NkTypeCategory::NK_FLOAT64:
+				case NkTypeCategory::NK_TypeCategory_Float_32:
+				case NkTypeCategory::NK_TypeCategory_Float_64:
 					out = NkArchiveValue::FromFloat64(v.ToFloat64());
 					return true;
-				case NkTypeCategory::NK_ENUM:
+				case NkTypeCategory::NK_TypeCategory_Enum:
 					out = NkArchiveValue::FromInt64(v.ToInt64());
 					return true;
 				default:
@@ -251,7 +251,7 @@ namespace nkentseu {
 		nk_bool ValueToElement(const NkArchiveValue &val, void *elemPtr, const NkType &elemType) {
 			const NkTypeCategory cat = elemType.GetCategory();
 
-			if (cat == NkTypeCategory::NK_STRING) {
+			if (cat == NkTypeCategory::NK_TypeCategory_String) {
 				NkString *s = static_cast<NkString *>(elemPtr);
 				*s = val.text; // representation textuelle canonique
 				return true;
@@ -283,62 +283,62 @@ namespace nkentseu {
 			};
 
 			switch (cat) {
-				case NkTypeCategory::NK_BOOL: {
+				case NkTypeCategory::NK_TypeCategory_Bool: {
 					nk_bool b = isFloat ? (fv != 0.0) : (iv != 0);
 					putBytes(&b, sizeof(b));
 					return true;
 				}
-				case NkTypeCategory::NK_INT8: {
+				case NkTypeCategory::NK_TypeCategory_Int_8: {
 					nk_int8 v = static_cast<nk_int8>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT16: {
+				case NkTypeCategory::NK_TypeCategory_Int_16: {
 					nk_int16 v = static_cast<nk_int16>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT32: {
+				case NkTypeCategory::NK_TypeCategory_Int_32: {
 					nk_int32 v = static_cast<nk_int32>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_INT64: {
+				case NkTypeCategory::NK_TypeCategory_Int_64: {
 					nk_int64 v = isFloat ? (nk_int64)fv : iv;
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT8: {
+				case NkTypeCategory::NK_TypeCategory_Uint_8: {
 					nk_uint8 v = static_cast<nk_uint8>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT16: {
+				case NkTypeCategory::NK_TypeCategory_Uint_16: {
 					nk_uint16 v = static_cast<nk_uint16>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT32: {
+				case NkTypeCategory::NK_TypeCategory_Uint_32: {
 					nk_uint32 v = static_cast<nk_uint32>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_UINT64: {
+				case NkTypeCategory::NK_TypeCategory_Uint_64: {
 					nk_uint64 v = static_cast<nk_uint64>(isFloat ? (nk_int64)fv : iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_FLOAT32: {
+				case NkTypeCategory::NK_TypeCategory_Float_32: {
 					nk_float32 v = static_cast<nk_float32>(isFloat ? fv : (nk_float64)iv);
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_FLOAT64: {
+				case NkTypeCategory::NK_TypeCategory_Float_64: {
 					nk_float64 v = isFloat ? fv : (nk_float64)iv;
 					putBytes(&v, sizeof(v));
 					return true;
 				}
-				case NkTypeCategory::NK_ENUM: {
+				case NkTypeCategory::NK_TypeCategory_Enum: {
 					// Ecrit selon la taille du type d'enum.
 					nk_int64 v = isFloat ? (nk_int64)fv : iv;
 					putBytes(&v, elemType.GetSize() <= sizeof(nk_int64) ? elemType.GetSize() : sizeof(nk_int64));
@@ -352,7 +352,7 @@ namespace nkentseu {
 		// Declarations anticipees (recursion conteneur<objet> <-> SerializeReflected).
 		// SerializeReflected/DeserializeReflected sont membres de NkReflectSerializer.
 
-		// Serialise un conteneur d'OBJETS reflechis (NkVector<SousObjet NK_CLASS>)
+		// Serialise un conteneur d'OBJETS reflechis (NkVector<SousObjet NK_TypeCategory_Class>)
 		// en tableau d'objets (object-array). Chaque element est serialise
 		// recursivement via SerializeReflected sur le NkClass de l'element.
 		// Retourne true si pris en charge (conteneur d'objets reflechis).
@@ -360,7 +360,7 @@ namespace nkentseu {
 											 NkArchive &ar) {
 			const NkClass *elemCls = elemType.GetClass();
 			if (!elemCls) {
-				return false; // element NK_CLASS non reflechi (pas de NkClass lie)
+				return false; // element NK_TypeCategory_Class non reflechi (pas de NkClass lie)
 			}
 			const NkContainerDescriptor *desc = prop->GetContainer();
 			const void *container = prop->GetValuePtr(instance);
@@ -391,7 +391,7 @@ namespace nkentseu {
 			}
 			const NkType &elemType = *desc->elementType;
 			// Conteneur d'objets reflechis : object-array recursif.
-			if (elemType.GetCategory() == NkTypeCategory::NK_CLASS) {
+			if (elemType.GetCategory() == NkTypeCategory::NK_TypeCategory_Class) {
 				return WriteObjectContainerProperty(prop, instance, elemType, ar);
 			}
 
@@ -444,7 +444,7 @@ namespace nkentseu {
 				return false;
 			}
 			const NkType &elemType = *desc->elementType;
-			if (elemType.GetCategory() == NkTypeCategory::NK_CLASS) {
+			if (elemType.GetCategory() == NkTypeCategory::NK_TypeCategory_Class) {
 				return ReadObjectContainerProperty(prop, instance, elemType, ar);
 			}
 
@@ -518,11 +518,11 @@ namespace nkentseu {
 					continue;
 				}
 
-				// Cas objet imbrique reflechi : NK_CLASS avec NkClass associe.
-				if (cat == NkTypeCategory::NK_CLASS) {
+				// Cas objet imbrique reflechi : NK_TypeCategory_Class avec NkClass associe.
+				if (cat == NkTypeCategory::NK_TypeCategory_Class) {
 					const NkClass *subCls = type.GetClass();
 					if (!subCls) {
-						// NK_CLASS sans NkClass associe : le type n'est pas
+						// NK_TypeCategory_Class sans NkClass associe : le type n'est pas
 						// reflechi, la propriete est PERDUE. C'est un fait, pas
 						// un detail d'implementation.
 						ok = false;
@@ -540,7 +540,7 @@ namespace nkentseu {
 				}
 
 				// Cas scalaires/string/enum. Une categorie non geree
-				// (NK_POINTER, dont `const char *`) tombe ici et rend `false` :
+				// (NK_TypeCategory_Pointer, dont `const char *`) tombe ici et rend `false` :
 				// c'est la dette des pointeurs, desormais VISIBLE au lieu d'etre
 				// silencieuse.
 				if (!WriteScalarProperty(prop, instance, ar)) {
@@ -598,7 +598,7 @@ namespace nkentseu {
 				}
 
 				// Objet imbrique reflechi.
-				if (cat == NkTypeCategory::NK_CLASS) {
+				if (cat == NkTypeCategory::NK_TypeCategory_Class) {
 					const NkClass *subCls = type.GetClass();
 					if (!subCls) {
 						// Type non reflechi : si la cle est la, on ne sait pas
@@ -621,7 +621,7 @@ namespace nkentseu {
 					continue;
 				}
 
-				// Scalaires/string/enum. Une categorie non geree (NK_POINTER)
+				// Scalaires/string/enum. Une categorie non geree (NK_TypeCategory_Pointer)
 				// echoue ici ; on ne la signale que si la cle etait presente.
 				if (!ReadScalarProperty(prop, instance, ar) && present) {
 					ok = false;
