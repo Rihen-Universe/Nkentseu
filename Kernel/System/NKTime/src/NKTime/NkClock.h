@@ -448,8 +448,12 @@ namespace nkentseu {
 		float max = frameTimes[0];
 		for (float dt : frameTimes) {
 			sum += dt;
-			if (dt < min) min = dt;
-			if (dt > max) max = dt;
+			if (dt < min) {
+				min = dt;
+			}
+			if (dt > max) {
+				max = dt;
+			}
 		}
 		float avg = sum / static_cast<float>(frameTimes.size());
 
