@@ -81,21 +81,21 @@ int main() {
 	NkLogger versFichier("bench-fichier");
 	versFichier.ClearSinks();
 	versFichier.AddSink(memory::NkSharedPtr<NkISink>(new NkFileSink("logs/bench_nklogger.log")));
-	versFichier.SetLevel(NkLogLevel::NK_INFO);
+	versFichier.SetLevel(NkLogLevel::NK_LogLevel_Info);
 	const float64 nsFichier = NkMesurer(versFichier, "puits fichier");
 
 	// (2) Puits NUL — formatage et distribution, sans écriture.
 	NkLogger versNul("bench-nul");
 	versNul.ClearSinks();
 	versNul.AddSink(memory::NkSharedPtr<NkISink>(new NkNullSink()));
-	versNul.SetLevel(NkLogLevel::NK_INFO);
+	versNul.SetLevel(NkLogLevel::NK_LogLevel_Info);
 	const float64 nsNul = NkMesurer(versNul, "puits nul (sans ecriture)");
 
 	// (3) Ligne FILTRÉE — le niveau la rejette avant tout travail.
 	NkLogger filtre("bench-filtre");
 	filtre.ClearSinks();
 	filtre.AddSink(memory::NkSharedPtr<NkISink>(new NkNullSink()));
-	filtre.SetLevel(NkLogLevel::NK_ERROR); // INFO passe sous le seuil
+	filtre.SetLevel(NkLogLevel::NK_LogLevel_Error); // INFO passe sous le seuil
 	const float64 nsFiltre = NkMesurer(filtre, "ligne filtree (non emise)");
 
 	::printf("[NKLogger bench] part ecriture : %.1f ns / ligne\n", nsFichier - nsNul);

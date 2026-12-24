@@ -18,6 +18,15 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLog.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le journal par défaut : une instance unique (singleton) et son API fluide, pour journaliser sans rien créer.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLog.md
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_NKLOG_H
@@ -83,7 +92,7 @@
 		 * #include <NKLogger/NkLog.h>
 		 *
 		 * // Initialisation optionnelle au startup
-		 * nkentseu::NkLog::Initialize("MyApp", "[%L] %v", nkentseu::NkLogLevel::NK_DEBUG);
+		 * nkentseu::NkLog::Initialize("MyApp", "[%L] %v", nkentseu::NkLogLevel::NK_LogLevel_Debug);
 		 *
 		 * // Logging simplifié avec métadonnées de source automatiques
 		 * logger.Info("Application started");
@@ -98,7 +107,7 @@
 		 * @code
 		 * // Configuration temporaire pour un bloc de logs
 		 * logger.Named("NetworkModule")
-		 *       .Level(nkentseu::NkLogLevel::NK_TRACE)
+		 *       .Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
 		 *       .Info("Packet received: {0} bytes from {1}", size, sourceIp);
 		 *
 		 * // Retour à la configuration globale pour le log suivant
@@ -146,7 +155,7 @@
 			 * @brief Initialise le logger par défaut avec configuration personnalisée
 			 * @param name Nom identifiant le logger (défaut: "default")
 			 * @param pattern Pattern de formatage style spdlog (défaut: NK_DETAILED_PATTERN)
-			 * @param level Niveau minimum de log (défaut: NK_INFO)
+			 * @param level Niveau minimum de log (défaut: NK_LogLevel_Info)
 			 * @ingroup LogSingleton
 			 *
 			 * @note Méthode optionnelle : des defaults raisonnables sont appliqués si non appelée
@@ -159,14 +168,14 @@
 			 * nkentseu::NkLog::Initialize(
 			 *     "MyApp",  // Nom du logger
 			 *     "[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] %v",  // Pattern avec couleurs
-			 *     nkentseu::NkLogLevel::NK_DEBUG  // Niveau verbose pour dev
+			 *     nkentseu::NkLogLevel::NK_LogLevel_Debug  // Niveau verbose pour dev
 			 * );
 			 * @endcode
 			 */
 			static void Initialize(
 				const NkString& name = "default",
 				const NkString& pattern = NkLoggerFormatter::NK_DETAILED_PATTERN,
-				NkLogLevel level = NkLogLevel::NK_INFO
+				NkLogLevel level = NkLogLevel::NK_LogLevel_Info
 			);
 
 			/**
@@ -243,7 +252,7 @@
 			 * @example
 			 * @code
 			 * // Augmenter temporairement la verbosité pour investigation
-			 * logger.Level(nkentseu::NkLogLevel::NK_TRACE)
+			 * logger.Level(nkentseu::NkLogLevel::NK_LogLevel_Trace)
 			 *       .Debug("Verbose debug info: {0}", detailedState);
 			 *
 			 * // Retour au niveau global pour le log suivant
@@ -359,7 +368,7 @@
 			 *
 			 * @param name Nom initial du logger (défaut: "default")
 			 * @post Sinks console et fichier ajoutés par défaut
-			 * @post Niveau NK_INFO, pattern NK_NKENTSEU_PATTERN configurés
+			 * @post Niveau NK_LogLevel_Info, pattern NK_NKENTSEU_PATTERN configurés
 			 * @note Appelable uniquement par Instance() via static local
 			 */
 			explicit NkLog(const NkString& name = "default");
@@ -382,12 +391,16 @@
 			 * @brief Prévention de la duplication de l'instance singleton
 			 */
 
-			/// @brief Constructeur de copie supprimé : singleton non-copiable
-			/// @ingroup LogRules
+			/**
+			 * @brief Constructeur de copie supprimé : singleton non-copiable
+			 * @ingroup LogRules
+			 */
 			NkLog(const NkLog&) = delete;
 
-			/// @brief Opérateur d'affectation supprimé : singleton non-affectable
-			/// @ingroup LogRules
+			/**
+			 * @brief Opérateur d'affectation supprimé : singleton non-affectable
+			 * @ingroup LogRules
+			 */
 			NkLog& operator=(const NkLog&) = delete;
 
 
@@ -399,9 +412,11 @@
 			 * @brief État global du singleton (non exposé publiquement)
 			 */
 
-			/// @brief Indicateur d'initialisation explicite via Initialize()
-			/// @ingroup LogStaticMembers
-			/// @note true si Initialize() a été appelé, false sinon (defaults appliqués)
+			/**
+			 * @brief Indicateur d'initialisation explicite via Initialize()
+			 * @ingroup LogStaticMembers
+			 * @note true si Initialize() a été appelé, false sinon (defaults appliqués)
+			 */
 			static bool s_Initialized;
 
 
@@ -464,243 +479,6 @@
 
 
 #endif // NKENTSEU_NKLOG_H
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKLOG.H
-// =============================================================================
-// Ce fichier fournit le logger singleton global avec API fluide.
-// Il combine simplicité d'usage et puissance du système de logging complet.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Initialisation et usage basique via macro
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-
-	int main() {
-		// Initialisation optionnelle au startup
-		nkentseu::NkLog::Initialize(
-			"MyApp",
-			"[%Y-%m-%d %H:%M:%S.%e] [%^%L%$] %v",  // Pattern avec couleurs
-			nkentseu::NkLogLevel::NK_DEBUG  // Verbose pour développement
-		);
-
-		// Logging simplifié via macro avec métadonnées de source automatiques
-		logger.Info("Application started v{0}.{1}", MAJOR_VERSION, MINOR_VERSION);
-		logger.Debug("Config loaded from {0}", configPath);
-		logger.Warn("Deprecated API used in module {0}", moduleName);
-
-		// Shutdown propre optionnel
-		nkentseu::NkLog::Shutdown();
-		return 0;
-	}
-*/
-
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : API fluide avec chaînage de configuration temporaire
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-
-	void ProcessNetworkRequest(const nkentseu::NkString& endpoint, int statusCode) {
-		// Configuration temporaire pour ce bloc de logs
-		logger.Named("Network")
-		      .Level(nkentseu::NkLogLevel::NK_TRACE)
-		      .Pattern("[%L] %v")  // Pattern compact pour logs fréquents
-		      .Trace("Request to {0} started", endpoint);
-
-		// ... traitement de la requête ...
-
-		if (statusCode >= 400) {
-			logger.Named("Network")  // Nom persistant depuis le chaînage précédent
-			      .Level(nkentseu::NkLogLevel::NK_ERROR)
-			      .Error("Request failed: {0} returned {1}", endpoint, statusCode);
-		}
-
-		// Retour implicite à la configuration globale pour le log suivant
-		logger.Info("Request processing completed");
-	}
-*/
-
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Formatage positionnel avancé avec NkFormat
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-
-	void LogSystemMetrics(float cpuUsage, nk_uint64 memoryBytes, const nkentseu::NkString& hostname) {
-		// Formatage positionnel avec propriétés
-		logger.Info(
-			"Metrics for {0}: CPU={1:.1}%, RAM={2:w=10} bytes",
-			hostname,
-			cpuUsage,
-			memoryBytes
-		);
-
-		// Formatage hexadécimal avec padding pour addresses mémoire
-		logger.Debug(
-			"Memory map: stack=0x{0:hex16}, heap=0x{1:hex16}",
-			stackPointer,
-			heapPointer
-		);
-
-		// Échappement des accolades pour JSON ou templates
-		logger.Debug(
-			"Payload: {{\"host\": \"{0}\", \"cpu\": {1:.2}}}",
-			hostname,
-			cpuUsage
-		);
-
-		// Combinaison de types avec formatage spécifique
-		logger.Trace(
-			"Flags: {0:bin}, Priority: {1:w=2}, Tag: {2:upper}",
-			flagBits,
-			priority,
-			tagString
-		);
-	}
-*/
-
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Logging conditionnel avec filtrage précoce
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-
-	void ExpensiveDebugOperation() {
-		// Filtrage précoce manuel pour éviter un calcul coûteux
-		if (logger.ShouldLog(nkentseu::NkLogLevel::NK_TRACE)) {
-			auto debugData = ComputeExpensiveDebugSnapshot();
-			logger.Trace("Debug snapshot: {0}", debugData);
-		}
-
-		// Les méthodes Log* font déjà ce filtrage automatiquement :
-		logger.Debug("This message is skipped if level > DEBUG");
-	}
-*/
-
-
-// -----------------------------------------------------------------------------
-// Exemple 5 : Intégration avec macros de logging personnalisées
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-
-	// Macro personnalisée pour logging avec contexte métier
-	#define LOG_WITH_USER(logger, user, level, fmt, ...) \
-		(logger).Named("User:" + user).Log(level, "[User:{0}] " fmt, user, ##__VA_ARGS__)
-
-	void UserAction(const nkentseu::NkString& userId, const nkentseu::NkString& action) {
-		// Logging avec contexte utilisateur injecté automatiquement
-		LOG_WITH_USER(logger, userId, nkentseu::NkLogLevel::NK_INFO,
-			"Performed action: {0}", action);
-
-		// Équivalent explicite sans macro
-		logger.Named("User:" + userId)
-		      .Info("[User:{0}] Performed action: {1}", userId, action);
-	}
-*/
-
-
-// -----------------------------------------------------------------------------
-// Exemple 6 : Gestion dynamique de la configuration via fichier
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-	#include <NKCore/NkConfig.h>
-
-	void ApplyLoggingConfigFromFile() {
-		// Lecture de la configuration depuis fichier/env/CLI
-		auto config = nkentseu::core::Config::GetSection("logging");
-
-		// Application dynamique des paramètres
-		nkentseu::NkLog::Initialize(
-			config.GetString("name", "default"),
-			config.GetString("pattern", nkentseu::NkLoggerFormatter::NK_DEFAULT_PATTERN),
-			nkentseu::NkLogLevelFromString(config.GetString("level", "info"))
-		);
-
-		// Logging de confirmation
-		logger.Info("Logging configuration applied: name={0}, level={1}",
-			nkentseu::NkLog::Instance().GetName(),
-			nkentseu::NkLogLevelToString(nkentseu::NkLog::Instance().GetLevel()));
-	}
-*/
-
-
-// -----------------------------------------------------------------------------
-// Exemple 7 : Testing unitaire avec capture des logs
-// -----------------------------------------------------------------------------
-/*
-	#include <NKLogger/NkLog.h>
-	#include <NKLogger/Sinks/NkMemorySink.h>  // Sink fictif pour tests
-	#include <gtest/gtest.h>
-
-	TEST(LoggerTest, InfoLevelLogs) {
-		// Setup : sink mémoire pour capture des outputs
-		auto memorySink = nkentseu::memory::NkMakeShared<nkentseu::NkMemorySink>();
-		auto& globalLogger = nkentseu::NkLog::Instance();
-		globalLogger.AddSink(memorySink);
-		globalLogger.SetLevel(nkentseu::NkLogLevel::NK_INFO);
-
-		// Execution : logging via macro
-		logger.Info("Test message with {0}", 42);
-
-		// Verification : inspection du sink mémoire
-		const auto& captured = memorySink->GetMessages();
-		ASSERT_EQ(captured.Size(), 1);
-		EXPECT_EQ(captured[0].message, "Test message with 42");
-		EXPECT_EQ(captured[0].level, nkentseu::NkLogLevel::NK_INFO);
-
-		// Cleanup : retirer le sink de test
-		globalLogger.ClearSinks();
-	}
-*/
-
-
-// =============================================================================
-// NOTES DE MAINTENANCE ET BONNES PRATIQUES
-// =============================================================================
-/*
-	1. SINGLETON ET THREAD-SAFETY :
-	   - Instance() utilise static local : thread-safe en C++11+ (magic statics)
-	   - Toutes les méthodes héritées de NkLogger sont thread-safe via m_Mutex
-	   - L'API fluide retourne *this : safe car chaque appel acquiert le mutex
-
-	2. INITIALISATION LAZY VS EXPLICITE :
-	   - Defaults raisonnables appliqués si Initialize() non appelée
-	   - Initialize() est idempotente : peut être appelée multiples fois
-	   - Pour contrôle total : appeler Initialize() explicitement au startup
-
-	3. MACRO `logger` ET MÉTADONNÉES DE SOURCE :
-	   - La macro attache automatiquement __FILE__, __LINE__, __func__
-	   - Ces métadonnées sont consommées au prochain appel Log* puis réinitialisées
-	   - Ne pas chaîner plusieurs Source() sans Log* intermédiaire
-
-	4. FORMATAGE POSITIONNEL VIA NKFORMAT :
-	   - Préférer le style positionnel "msg {0}" pour le nouveau code
-	   - Type-safe, extensible via NkToString<T>, meilleure expérience IDE
-	   - Voir NKCore/NkFormat.h pour la documentation complète des propriétés
-
-	5. PERFORMANCE ET FILTRAGE PRÉCOCE :
-	   - Toutes les méthodes Log* font un filtrage précoce via ShouldLog()
-	   - Pour calculs coûteux avant logging : vérifier ShouldLog() manuellement
-	   - Exemple : if (logger.ShouldLog(DEBUG)) { auto data = Expensive(); logger.Debug(...); }
-
-	6. EXTENSIBILITÉ FUTURES :
-	   - NkLog hérite de NkLogger : toute extension de la base profite au singleton
-	   - Pour features spécifiques au singleton : ajouter des méthodes dans NkLog uniquement
-	   - Documenter clairement le contrat de chaque méthode dans les commentaires Doxygen
-
-	7. TESTING ET MOCKING :
-	   - Utiliser NkMemorySink (ou équivalent) pour capturer les logs en tests
-	   - Tester les cas limites : logger non-initialisé, sinks vides, niveaux filtrés
-	   - Valider le thread-safety avec tests concurrents (TSan, helgrind, etc.)
-*/
-
 
 // ============================================================
 // Copyright © 2024-2026 Rihen. All rights reserved.

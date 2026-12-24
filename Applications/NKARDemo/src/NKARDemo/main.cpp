@@ -788,7 +788,7 @@ int nkmain(const NkEntryState &state) {
 	// mérite d'être lu. NK_AR_DEBUG rend la verbosité quand on en a besoin.
 	if (!NkFlag("NK_AR_DEBUG")) {
 		logger.Info("[NKARDemo] Demarrage termine — journal reduit aux avertissements (NK_AR_DEBUG pour tout voir).\n");
-		logger.SetLevel(NkLogLevel::NK_WARN);
+		logger.SetLevel(NkLogLevel::NK_LogLevel_Warn);
 	}
 
 	while (running && window.IsOpen()) {

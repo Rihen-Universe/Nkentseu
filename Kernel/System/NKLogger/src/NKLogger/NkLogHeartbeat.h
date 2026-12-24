@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkLogHeartbeat.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief NkHeartbeat : dire à une boucle quand écrire une ligne de journal périodique, sans fil ni minuterie.
+ * @ingroup LoggerComponents
+ */
 // =============================================================================
 // NkLogHeartbeat.h — Le BATTEMENT : faire parler un journal pendant que
 //                    l'application vit, sans le rendre illisible.
@@ -64,29 +70,41 @@ namespace nkentseu {
 			NkHeartbeat() = default;
 			explicit NkHeartbeat(uint32 intervalMs) : mIntervalMs(intervalMs) {}
 
-			/// Intervalle minimal entre deux battements, en millisecondes.
-			/// **0 éteint le battement**, et c'est la valeur par défaut.
+			/**
+			 * @brief Intervalle minimal entre deux battements, en millisecondes.
+			 * **0 éteint le battement**, et c'est la valeur par défaut.
+			 * @param intervalMs L'intervalle en millisecondes ; 0 éteint. Le prochain ShouldBeat bat tout de suite.
+			 */
 			void SetInterval(uint32 intervalMs) {
 				mIntervalMs = intervalMs;
 				mPrimed = false;
 			}
 
-			/** @brief Intervalle minimal entre deux battements, en millisecondes (0 : éteint) */
+			/**
+			 * @brief Intervalle minimal entre deux battements, en millisecondes (0 : éteint)
+			 * @return L'intervalle DEMANDÉ, en ms (pas celui mesuré : voir GetLastIntervalMs).
+			 */
 			uint32 GetInterval() const {
 				return mIntervalMs;
 			}
-			/** @brief Vrai si le battement est allumé (intervalle non nul) */
+			/**
+			 * @brief Vrai si le battement est allumé (intervalle non nul)
+			 * @return true si l'intervalle n'est pas nul.
+			 */
 			bool IsEnabled() const {
 				return mIntervalMs > 0;
 			}
 
-			/// Vrai AU PLUS une fois par intervalle ; faux immédiatement si
-			/// éteint. À appeler depuis la boucle : c'est l'appel qui fait
-			/// avancer le temps, pas une minuterie.
-			///
-			/// Le premier appel après `SetInterval` bat TOUT DE SUITE : quand on
-			/// allume un instrument, on veut une ligne maintenant — pas dans
-			/// deux secondes, à se demander s'il fonctionne.
+			/**
+			 * @brief Vrai AU PLUS une fois par intervalle ; faux immédiatement si
+			 * éteint. À appeler depuis la boucle : c'est l'appel qui fait
+			 * avancer le temps, pas une minuterie.
+			 *
+			 * Le premier appel après `SetInterval` bat TOUT DE SUITE : quand on
+			 * allume un instrument, on veut une ligne maintenant — pas dans
+			 * deux secondes, à se demander s'il fonctionne.
+			 * @return true s'il faut battre maintenant (premier appel, ou intervalle atteint) ; false sinon, ou si éteint.
+			 */
 			bool ShouldBeat() {
 				if (mIntervalMs == 0)
 					return false;
@@ -111,27 +129,32 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// Temps RÉELLEMENT écoulé depuis le battement précédent, en ms.
-			///
-			/// ⚠️ À utiliser à la place de `GetInterval()` pour tout calcul de
-			/// débit, et ce n'est pas un détail de confort : un battement ne peut
-			/// se déclencher qu'AU MOMENT OÙ ON L'INTERROGE, donc à une frontière
-			/// d'image. L'intervalle réel est le premier multiple de la période
-			/// d'image qui dépasse la demande — jamais la demande elle-même.
-			///
-			/// Coût de l'ignorer, mesuré le 2026-08-15 sur le viewer caméra :
-			/// à 500 ms de demande, 42 img/s ; à 50 ms, **56 img/s** pour la même
-			/// application dans les mêmes conditions. 32 % d'écart, entièrement
-			/// imputable à la division par la période DEMANDÉE. J'ai lu cet écart
-			/// comme une instabilité du programme et rapporté « 35 à 55 img/s » :
-			/// c'était mon instrument qui variait, pas le programme.
+			/**
+			 * @brief Temps RÉELLEMENT écoulé depuis le battement précédent, en ms.
+			 *
+			 * ⚠️ À utiliser à la place de `GetInterval()` pour tout calcul de
+			 * débit, et ce n'est pas un détail de confort : un battement ne peut
+			 * se déclencher qu'AU MOMENT OÙ ON L'INTERROGE, donc à une frontière
+			 * d'image. L'intervalle réel est le premier multiple de la période
+			 * d'image qui dépasse la demande — jamais la demande elle-même.
+			 *
+			 * Coût de l'ignorer, mesuré le 2026-08-15 sur le viewer caméra :
+			 * à 500 ms de demande, 42 img/s ; à 50 ms, **56 img/s** pour la même
+			 * application dans les mêmes conditions. 32 % d'écart, entièrement
+			 * imputable à la division par la période DEMANDÉE. J'ai lu cet écart
+			 * comme une instabilité du programme et rapporté « 35 à 55 img/s » :
+			 * c'était mon instrument qui variait, pas le programme.
+			 * @return L'écart mesuré entre les deux derniers battements, en ms ; 0 avant le deuxième battement.
+			 */
 			float64 GetLastIntervalMs() const {
 				return mLastIntervalMs;
 			}
 
-			/// Repousser le prochain battement sans en émettre un. Utile quand
-			/// l'application vient de journaliser autre chose : on ne veut pas
-			/// deux lignes collées.
+			/**
+			 * @brief Repousser le prochain battement sans en émettre un. Utile quand
+			 * l'application vient de journaliser autre chose : on ne veut pas
+			 * deux lignes collées.
+			 */
 			void Defer() {
 				mLast = NkChrono::Now();
 				mPrimed = true;

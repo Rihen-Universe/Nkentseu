@@ -365,7 +365,7 @@ namespace nkentseu {
 		// `logger.Debug()` dans sa boucle de jeu et ne voyait RIEN. Trois causes
 		// etaient vraies EN MEME TEMPS, et aucune ne se disait :
 		//
-		//   1. le niveau du journal vaut `info`, et NK_DEBUG (1) < NK_INFO (2) :
+		//   1. le niveau du journal vaut `info`, et NK_LogLevel_Debug (1) < NK_LogLevel_Info (2) :
 		//      `logger.Debug()` est rejete par `NkLogger::LogInternal` AVANT
 		//      d'atteindre le moindre puits. Mesure : un binaire Debug branche
 		//      pourtant un puits console REGLE SUR `debug` -- il ne recoit
@@ -446,9 +446,9 @@ namespace nkentseu {
 			static const char *kNames[] = {"trace", "debug", "info",	   "warn",
 										  "error", "critical", "fatal", "off"};
 			static const NkLogLevel kLevels[] = {
-				NkLogLevel::NK_TRACE, NkLogLevel::NK_DEBUG,	   NkLogLevel::NK_INFO,
-				NkLogLevel::NK_WARN,  NkLogLevel::NK_ERROR,	   NkLogLevel::NK_CRITICAL,
-				NkLogLevel::NK_FATAL, NkLogLevel::NK_OFF};
+				NkLogLevel::NK_LogLevel_Trace, NkLogLevel::NK_LogLevel_Debug,	   NkLogLevel::NK_LogLevel_Info,
+				NkLogLevel::NK_LogLevel_Warn,  NkLogLevel::NK_LogLevel_Error,	   NkLogLevel::NK_LogLevel_Critical,
+				NkLogLevel::NK_LogLevel_Fatal, NkLogLevel::NK_LogLevel_Off};
 			for (int i = 0; i < 8; ++i) {
 				if (NkTextEqualsIgnoreCase(text, kNames[i])) {
 					out = kLevels[i];
@@ -457,7 +457,7 @@ namespace nkentseu {
 			}
 			// Alias tolere par NkStringToLogLevel
 			if (NkTextEqualsIgnoreCase(text, "warning")) {
-				out = NkLogLevel::NK_WARN;
+				out = NkLogLevel::NK_LogLevel_Warn;
 				return true;
 			}
 			return false;
@@ -554,12 +554,12 @@ namespace nkentseu {
 		// trace, et des heures passées à chercher sans instrument.
 
 		// --- 1. Le niveau du journal -----------------------------------------
-		NkLogLevel logLevel = NkLogLevel::NK_INFO;
+		NkLogLevel logLevel = NkLogLevel::NK_LogLevel_Info;
 		const char *levelText = ::getenv("NK_LOG_LEVEL");
 		bool levelFromEnv = false;
 		bool levelEnvUnreadable = false;
 		if (levelText != nullptr && levelText[0] != '\0') {
-			NkLogLevel readLevel = NkLogLevel::NK_INFO;
+			NkLogLevel readLevel = NkLogLevel::NK_LogLevel_Info;
 			if (NkLevelFromText(levelText, readLevel)) {
 				logLevel = readLevel;
 				levelFromEnv = true;
@@ -575,11 +575,11 @@ namespace nkentseu {
 		// (16/12/2026, nkora-ios-2) iOS comme Android, et pour la meme raison : sur un telephone il n'y a pas de console a
 		// polluer. La sortie standard y est celle de Xcode, ou le fichier de « simctl launch --stdout= » : vide jusqu'ici.
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_IOS)
-		NkLogLevel consoleLevel = NkLogLevel::NK_DEBUG;
+		NkLogLevel consoleLevel = NkLogLevel::NK_LogLevel_Debug;
 #elif defined(NDEBUG)
-		NkLogLevel consoleLevel = NkLogLevel::NK_ERROR;
+		NkLogLevel consoleLevel = NkLogLevel::NK_LogLevel_Error;
 #else
-		NkLogLevel consoleLevel = NkLogLevel::NK_DEBUG;
+		NkLogLevel consoleLevel = NkLogLevel::NK_LogLevel_Debug;
 #endif
 		// ⚠️ UNE SEULE VARIABLE DOIT SUFFIRE. Premiere version mesuree le
 		//    2026-09-25 : avec `NK_LOG_LEVEL=debug` seul, en Release, le journal
@@ -600,9 +600,9 @@ namespace nkentseu {
 			// « 1 » = le puits n'ajoute AUCUN filtre propre : seul le niveau du
 			// journal decide. C'est ce que veut quelqu'un qui cherche pourquoi
 			// il ne voit rien.
-			consoleLevel = NkLogLevel::NK_TRACE;
+			consoleLevel = NkLogLevel::NK_LogLevel_Trace;
 		} else {
-			NkLogLevel readLevel = NkLogLevel::NK_INFO;
+			NkLogLevel readLevel = NkLogLevel::NK_LogLevel_Info;
 			if (NkLevelFromText(::getenv("NK_LOG_CONSOLE"), readLevel)) {
 				consoleLevel = readLevel;
 			}
@@ -635,7 +635,7 @@ namespace nkentseu {
 		//    apparaitre les lignes a l'ecran mais PAS dans le fichier, et le
 		//    fichier est justement ce qu'on envoie quand on demande de l'aide.
 		const NkLogLevel fileLevel =
-			(logLevel < NkLogLevel::NK_INFO) ? logLevel : NkLogLevel::NK_INFO;
+			(logLevel < NkLogLevel::NK_LogLevel_Info) ? logLevel : NkLogLevel::NK_LogLevel_Info;
 
 		// Purge AVANT creation : ne conserver que les N derniers journaux
 		NkPurgeRunLogs(NkRunLogsToKeep());

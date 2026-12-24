@@ -307,7 +307,7 @@ namespace nkentseu {
 	// DESCRIPTION : Initialise un logger avec nom et configuration par défaut
 	// -------------------------------------------------------------------------
 	NkLogger::NkLogger(const NkString &name)
-		: m_Name(name), m_Level(NkLogLevel::NK_INFO), m_Enabled(true),
+		: m_Name(name), m_Level(NkLogLevel::NK_LogLevel_Info), m_Enabled(true),
 		  m_Formatter(memory::NkMakeUnique<NkLoggerFormatter>()), m_SourceLine(0) {
 		// Initialisation des métadonnées de source à vide
 		m_SourceFile.Clear();
@@ -502,52 +502,52 @@ namespace nkentseu {
 	}
 
 	void NkLogger::Trace() {
-		if (!ShouldLog(NkLogLevel::NK_TRACE)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_TRACE, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Trace, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Debug() {
-		if (!ShouldLog(NkLogLevel::NK_DEBUG)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_DEBUG, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Debug, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Info() {
-		if (!ShouldLog(NkLogLevel::NK_INFO)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_INFO, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Info, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Warn() {
-		if (!ShouldLog(NkLogLevel::NK_WARN)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_WARN, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Warn, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Error() {
-		if (!ShouldLog(NkLogLevel::NK_ERROR)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_ERROR, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Error, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Critical() {
-		if (!ShouldLog(NkLogLevel::NK_CRITICAL)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_CRITICAL, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Critical, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Fatal() {
-		if (!ShouldLog(NkLogLevel::NK_FATAL)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_FATAL, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Fatal, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	// -------------------------------------------------------------------------
@@ -562,52 +562,52 @@ namespace nkentseu {
 	}
 
 	void NkLogger::Tracef() {
-		if (!ShouldLog(NkLogLevel::NK_TRACE)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_TRACE, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Trace, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Debugf() {
-		if (!ShouldLog(NkLogLevel::NK_DEBUG)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_DEBUG, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Debug, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Infof() {
-		if (!ShouldLog(NkLogLevel::NK_INFO)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_INFO, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Info, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Warnf() {
-		if (!ShouldLog(NkLogLevel::NK_WARN)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_WARN, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Warn, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Errorf() {
-		if (!ShouldLog(NkLogLevel::NK_ERROR)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_ERROR, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Error, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Criticalf() {
-		if (!ShouldLog(NkLogLevel::NK_CRITICAL)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_CRITICAL, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Critical, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	void NkLogger::Fatalf() {
-		if (!ShouldLog(NkLogLevel::NK_FATAL)) {
+		if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_FATAL, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Fatal, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
 	}
 
 	// -------------------------------------------------------------------------

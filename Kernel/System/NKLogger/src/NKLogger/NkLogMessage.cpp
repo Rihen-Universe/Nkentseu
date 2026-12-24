@@ -98,7 +98,7 @@ namespace nkentseu {
 	// MÉTHODE : Constructeur par défaut
 	// DESCRIPTION : Initialise un message avec valeurs neutres et timestamp courant
 	// -------------------------------------------------------------------------
-	NkLogMessage::NkLogMessage() : timestamp(0), threadId(0), sourceLine(0), level(NkLogLevel::NK_INFO) {
+	NkLogMessage::NkLogMessage() : timestamp(0), threadId(0), sourceLine(0), level(NkLogLevel::NK_LogLevel_Info) {
 		// Acquisition du timestamp haute résolution au moment de la construction
 		timestamp = static_cast<uint64>(NkGetNowNs());
 
@@ -153,7 +153,7 @@ namespace nkentseu {
 		timestamp = 0;
 		threadId = 0;
 		sourceLine = 0;
-		level = NkLogLevel::NK_INFO;
+		level = NkLogLevel::NK_LogLevel_Info;
 
 		// Réinitialisation des champs NkString via Clear() (libération mémoire si nécessaire)
 		threadName.Clear();

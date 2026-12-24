@@ -69,23 +69,23 @@ namespace {
 	// -------------------------------------------------------------------------
 	int NkToAndroidPriority(nkentseu::NkLogLevel level) {
 		switch (level) {
-			case nkentseu::NkLogLevel::NK_TRACE:
+			case nkentseu::NkLogLevel::NK_LogLevel_Trace:
 				return ANDROID_LOG_VERBOSE;
 
-			case nkentseu::NkLogLevel::NK_DEBUG:
+			case nkentseu::NkLogLevel::NK_LogLevel_Debug:
 				return ANDROID_LOG_DEBUG;
 
-			case nkentseu::NkLogLevel::NK_INFO:
+			case nkentseu::NkLogLevel::NK_LogLevel_Info:
 				return ANDROID_LOG_INFO;
 
-			case nkentseu::NkLogLevel::NK_WARN:
+			case nkentseu::NkLogLevel::NK_LogLevel_Warn:
 				return ANDROID_LOG_WARN;
 
-			case nkentseu::NkLogLevel::NK_ERROR:
+			case nkentseu::NkLogLevel::NK_LogLevel_Error:
 				return ANDROID_LOG_ERROR;
 
-			case nkentseu::NkLogLevel::NK_CRITICAL:
-			case nkentseu::NkLogLevel::NK_FATAL:
+			case nkentseu::NkLogLevel::NK_LogLevel_Critical:
+			case nkentseu::NkLogLevel::NK_LogLevel_Fatal:
 				return ANDROID_LOG_FATAL;
 
 			default:
@@ -132,7 +132,7 @@ namespace nkentseu {
 	// DESCRIPTION : Initialisation avec stdout, couleurs activées, pattern couleur
 	// -------------------------------------------------------------------------
 	NkConsoleSink::NkConsoleSink()
-		: m_Stream(NkConsoleStream::NK_STD_OUT), m_UseColors(true), m_UseStderrForErrors(true) {
+		: m_Stream(NkConsoleStream::NK_ConsoleStream_Out), m_UseColors(true), m_UseStderrForErrors(true) {
 		// Configuration du formatter avec pattern supportant les marqueurs de couleur
 		m_Formatter = memory::NkMakeUnique<NkLoggerFormatter>(NkLoggerFormatter::NK_COLOR_PATTERN);
 	}
@@ -190,13 +190,13 @@ namespace nkentseu {
 			const NkString tag = message.loggerName;
 			LogLevel niveauHi = LOG_INFO;
 			switch (message.level) {
-				case nkentseu::NkLogLevel::NK_TRACE:
-				case nkentseu::NkLogLevel::NK_DEBUG: niveauHi = LOG_DEBUG; break;
-				case nkentseu::NkLogLevel::NK_INFO: niveauHi = LOG_INFO; break;
-				case nkentseu::NkLogLevel::NK_WARN: niveauHi = LOG_WARN; break;
-				case nkentseu::NkLogLevel::NK_ERROR: niveauHi = LOG_ERROR; break;
-				case nkentseu::NkLogLevel::NK_CRITICAL:
-				case nkentseu::NkLogLevel::NK_FATAL: niveauHi = LOG_FATAL; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Trace:
+				case nkentseu::NkLogLevel::NK_LogLevel_Debug: niveauHi = LOG_DEBUG; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Info: niveauHi = LOG_INFO; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Warn: niveauHi = LOG_WARN; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Error: niveauHi = LOG_ERROR; break;
+				case nkentseu::NkLogLevel::NK_LogLevel_Critical:
+				case nkentseu::NkLogLevel::NK_LogLevel_Fatal: niveauHi = LOG_FATAL; break;
 				default: niveauHi = LOG_INFO; break;
 			}
 			// Le domaine tient sur 16 BITS (0x0000-0xFFFF). Au-dela, hilog rejette
@@ -264,7 +264,7 @@ namespace nkentseu {
 		// Le coût est nul là où ça compte : sur ce moteur le régime établi
 		// n'émet aucune ligne (mesuré à 47 lignes au démarrage puis zéro sur
 		// Galaxy S22+, 2026-08-14). Vider sur un événement rare ne se paie pas.
-		if (message.level >= NkLogLevel::NK_WARN) {
+		if (message.level >= NkLogLevel::NK_LogLevel_Warn) {
 			(void)::fflush(outputStream);
 		}
 	}
@@ -283,12 +283,12 @@ namespace nkentseu {
 #endif
 
 		// Flush de stdout si configuré comme flux principal ou si erreurs routées vers stderr
-		if (m_Stream == NkConsoleStream::NK_STD_OUT) {
+		if (m_Stream == NkConsoleStream::NK_ConsoleStream_Out) {
 			(void)::fflush(stdout);
 		}
 
 		// Flush de stderr si configuré comme flux principal ou si erreurs routées vers stderr
-		if (m_Stream == NkConsoleStream::NK_STD_ERR || m_UseStderrForErrors) {
+		if (m_Stream == NkConsoleStream::NK_ConsoleStream_Err || m_UseStderrForErrors) {
 			(void)::fflush(stderr);
 		}
 	}
@@ -427,13 +427,13 @@ namespace nkentseu {
 	FILE *NkConsoleSink::GetStreamForLevel(NkLogLevel level) {
 		// Routage des erreurs vers stderr si configuré
 		if (m_UseStderrForErrors) {
-			if (level == NkLogLevel::NK_ERROR || level == NkLogLevel::NK_CRITICAL || level == NkLogLevel::NK_FATAL) {
+			if (level == NkLogLevel::NK_LogLevel_Error || level == NkLogLevel::NK_LogLevel_Critical || level == NkLogLevel::NK_LogLevel_Fatal) {
 				return stderr;
 			}
 		}
 
 		// Retour du flux configuré par défaut
-		return (m_Stream == NkConsoleStream::NK_STD_OUT) ? stdout : stderr;
+		return (m_Stream == NkConsoleStream::NK_ConsoleStream_Out) ? stdout : stderr;
 	}
 
 	// -------------------------------------------------------------------------
@@ -514,7 +514,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 		// Sélection du handle console selon le flux configuré
 		HANDLE consoleHandle =
-			GetStdHandle((m_Stream == NkConsoleStream::NK_STD_OUT) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+			GetStdHandle((m_Stream == NkConsoleStream::NK_ConsoleStream_Out) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
 
 		// Application de la couleur uniquement si handle valide
 		if (consoleHandle != INVALID_HANDLE_VALUE) {
@@ -534,7 +534,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 		// Sélection du handle console selon le flux configuré
 		HANDLE consoleHandle =
-			GetStdHandle((m_Stream == NkConsoleStream::NK_STD_OUT) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+			GetStdHandle((m_Stream == NkConsoleStream::NK_ConsoleStream_Out) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
 
 		// Réinitialisation uniquement si handle valide
 		if (consoleHandle != INVALID_HANDLE_VALUE) {
@@ -576,7 +576,7 @@ namespace nkentseu {
 	5. BUFFERING ET FLUSH :
 	   - stdout : line-buffered par défaut sur terminaux, fully-buffered si redirigé
 	   - stderr : unbuffered par défaut pour visibilité immédiate des erreurs
-	   - Flush automatique pour niveaux >= NK_ERROR pour visibilité garantie
+	   - Flush automatique pour niveaux >= NK_LogLevel_Error pour visibilité garantie
 
 	6. COMPATIBILITÉ MULTIPLATEFORME :
 	   - fwrite/fputc/fflush : standards C, portables partout
