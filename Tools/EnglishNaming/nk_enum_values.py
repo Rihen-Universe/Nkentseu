@@ -47,6 +47,8 @@ ACRONYMS = (
     "OK", "ECS", "FSM", "TTS", "ASR", "LLM", "RNG", "CRC", "MD5", "SHA", "ZIP", "GZIP", "LZ4", "ZSTD", "MSVC",
     "GCC", "LLVM", "MinGW", "NaN", "USB", "HID", "BLE", "NFC", "GPS", "IMU", "OCR", "LSB", "MSB", "CPP",
     "GUI", "GLFW", "SDL", "TBN", "RHI", "LB", "RB", "LT", "RT", "LX", "LY", "RX", "RY", "DPad", "OEM", "SPH", "PCF", "PCSS", "CSM", "VSM", "ESM", "LUT", "HZB", "GI", "DDGI",
+    # Formats d'image et compressions EXR (NKImage).
+    "PPM", "PGM", "PBM", "QOI", "ICO", "EXR", "CDATA", "PI", "RLE", "ZIPS", "PIZ", "PXR", "DWAA", "DWAB",
 )
 _BY_UPPER = {name.upper(): name for name in ACRONYMS}
 _MIXED = sorted((name for name in ACRONYMS if name != name.upper()), key=len, reverse=True)
@@ -86,7 +88,8 @@ def _raw_tokens(part):
 # Mots collés des noms de touches et de manettes, en capitales : leur découpe ne se devine pas.
 _GLUED = {"CAPSLOCK": ["Caps", "Lock"], "NUMLOCK": ["Num", "Lock"], "SCROLLLOCK": ["Scroll", "Lock"],
           "PAGEUP": ["Page", "Up"], "PAGEDOWN": ["Page", "Down"], "PRINTSCREEN": ["Print", "Screen"],
-          "NUMPAD": ["Numpad"], "BACKSPACE": ["Backspace"]}
+          "NUMPAD": ["Numpad"], "BACKSPACE": ["Backspace"],
+          "B44A": ["B44A"]}  # compression EXR : un sigle collé, pas B44 puis A
 for _side, _word_side in (("L", "Left"), ("R", "Right")):
     for _key in ("SHIFT", "CTRL", "CONTROL", "ALT", "SUPER", "WIN", "META", "GUI", "BRACKET", "STICK", "PAREN",
                  "BRACE", "CMD", "COMMAND", "OPTION", "TRIGGER", "BUMPER", "THUMB"):
