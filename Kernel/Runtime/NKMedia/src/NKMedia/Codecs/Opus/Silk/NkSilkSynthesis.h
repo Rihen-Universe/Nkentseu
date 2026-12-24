@@ -1,16 +1,18 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkSynthesis.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/SILK — cœur DSP (RFC 6716 §4.2.7.9). Port fidèle de libopus
-// (decode_core.c silk_decode_core + LPC_analysis_filter.c). Transforme les
-// paramètres décodés (excitation, gains, coefficients LPC & LTP, lags de pitch)
-// en signal PCM : reconstruction de l'excitation (offset + graine LCG de signe),
-// prédiction long-terme (voisé), filtre de synthèse LPC court-terme, mise à
-// l'échelle par le gain. État persistant inter-trames (mémoire LTP, état LPC,
-// historique de sortie pour le re-blanchiment). Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkSilkSynthesis.h
+ * @brief Le cœur de traitement du signal de SILK (RFC 6716 § 4.2.7.9), port fidèle de decode_core.c et de
+ *        LPC_analysis_filter.c.
+ * @ingroup MediaModule
+ * @note Des paramètres décodés (excitation, gains, LPC, LTP, retards de pitch) au PCM : reconstruction de
+ *       l'excitation (décalage et signe par graine LCG), prédiction à long terme (trames voisées), filtre de
+ *       synthèse LPC, mise à l'échelle par le gain. L'état persiste entre trames (mémoire LTP, état LPC,
+ *       historique de sortie pour le reblanchiment).
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -19,6 +21,10 @@ namespace nkentseu {
 	namespace media {
 
 		// État du décodeur SILK (buffers persistants + config de trame).
+		/**
+		 * @brief L'état du décodeur SILK : configuration de trame et tampons persistants.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkDecoderState {
 				static constexpr int32 kMaxLpcOrder = 16;
 				static constexpr int32 kMaxSubfrLength = 80;   // 16 kHz × 5 ms
@@ -35,20 +41,50 @@ namespace nkentseu {
 				int32 sLPC_Q14_buf[kMaxLpcOrder];
 				int16 outBuf[kMaxLtpMemLength + kMaxFrameLength];
 
+				/**
+				 * @brief Fixe la configuration (longueurs de sous-trame, de trame et de mémoire LTP), puis remet
+				 *        l'état à zéro.
+				 * @param fs_kHz La fréquence interne en kHz.
+				 * @param nbSubfr Le nombre de sous-trames.
+				 * @param lpcOrder L'ordre LPC.
+				 */
 				void Configure(int32 fs_kHz, int32 nbSubfr, int32 lpcOrder);
+				/**
+				 * @brief Remet à zéro les tampons et l'état entre trames (gain précédent 65536, retard 100).
+				 */
 				void Reset();
 		};
 
+		/**
+		 * @brief La synthèse d'une trame SILK à partir des paramètres décodés.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkSynthesis {
 				static constexpr int32 kLtpOrder = 5;
 
 				// Cœur : produit xq[frame_length] à partir des paramètres décodés.
 				//   PredCoef_Q12[2][order] : LPC des 2 demi-trames.
 				//   LTPCoef_Q14[nb_subfr*5], Gains_Q16[nb_subfr], pitchL[nb_subfr].
+				/**
+				 * @brief silk_decode_core : produit frame_length échantillons à partir des paramètres décodés.
+				 * @param s L'état du décodeur, lu puis mis à jour.
+				 * @param PredCoef_Q12 Les LPC des deux demi-trames, en Q12.
+				 * @param LTPCoef_Q14 Les nb_subfr x 5 coefficients LTP, en Q14.
+				 * @param Gains_Q16 Les nb_subfr gains, en Q16.
+				 * @param pitchL Les nb_subfr retards de pitch.
+				 * @param LTP_scale_Q14 L'échelle LTP, en Q14.
+				 * @param pulses Les frame_length pulsations d'excitation.
+				 * @param xq Reçoit les frame_length échantillons.
+				 */
 				static void DecodeCore(NkSilkDecoderState &s, const int16 PredCoef_Q12[2][16],
 									   const int16 *LTPCoef_Q14, const int32 *Gains_Q16, const int32 *pitchL,
 									   int32 LTP_scale_Q14, const int16 *pulses, int16 *xq);
 
+				/**
+				 * @brief Vérifie un cas analytique (trame non voisée, LPC nul : la sortie vaut l'excitation mise à
+				 *        l'échelle, recalculée à part) et le déterminisme (deux exécutions, même sortie).
+				 * @return true si tout concorde.
+				 */
 				static bool SelfTest();
 		};
 

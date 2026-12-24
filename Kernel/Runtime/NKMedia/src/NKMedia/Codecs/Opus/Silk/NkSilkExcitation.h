@@ -1,16 +1,17 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Silk/NkSilkExcitation.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/SILK — brique EXCITATION (signal résiduel, RFC 6716 §4.2.7.8).
-// Port fidèle de libopus (decode_pulses.c, shell_coder.c, code_signs.c).
-//   - niveau de débit (rate level) + nombre de pulses par bloc de 16 (+ extension
-//     LSB) ; décodage shell (arbre binaire de splits) → amplitudes non signées ;
-//     bits de poids faible ; puis signes → signal d'excitation signé.
-// Tables générées depuis la référence (bit-exactes). Aller-retour prouvé.
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkSilkExcitation.h
+ * @brief L'excitation de SILK, le signal résiduel (RFC 6716 § 4.2.7.8), port fidèle de decode_pulses.c,
+ *        shell_coder.c et code_signs.c.
+ * @ingroup MediaModule
+ * @note Niveau de débit, nombre de pulsations par bloc de 16 (avec extension des bits de poids faible), décodage
+ *       shell (arbre binaire de découpages) des amplitudes, bits de poids faible, puis signes. Tables générées
+ *       depuis la référence, exactes au bit ; aller-retour prouvé.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -30,13 +31,30 @@ namespace nkentseu {
 		extern const uint8 kSilk_sign_iCDF[42];
 		extern const uint8 kSilk_lsb_iCDF[2];
 
+		/**
+		 * @brief Le décodage du signal d'excitation SILK.
+		 * @ingroup MediaModule
+		 */
 		struct NkSilkExcitation {
 				static constexpr int32 kShellFrameLen = 16;
 
 				// Décode le signal d'excitation (pulses signés) d'une trame SILK.
+				/**
+				 * @brief Décode le signal d'excitation (pulsations signées) d'une trame SILK.
+				 * @param dec Le décodeur à plage.
+				 * @param pulses Reçoit les pulsations, frame_length arrondi au bloc de 16 supérieur.
+				 * @param signalType Le type de signal (0 inactif, 1 non voisé, 2 voisé).
+				 * @param quantOffsetType Le type de décalage de quantification (0 ou 1).
+				 * @param frame_length La longueur de la trame en échantillons.
+				 */
 				static void DecodePulses(NkOpusRangeDecoder &dec, int16 *pulses, int32 signalType,
 										 int32 quantOffsetType, int32 frame_length);
 
+				/**
+				 * @brief Encode une excitation signée comme decode_pulses l'attend, la décode et vérifie
+				 *        l'identité, pour deux classes de signal et deux décalages.
+				 * @return true si l'aller-retour est exact.
+				 */
 				static bool SelfTest();
 		};
 
