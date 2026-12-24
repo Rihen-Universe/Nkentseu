@@ -1,14 +1,15 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/NkOpusRange.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus (RFC 6716) — ÉTAPE 2 : CODEUR ENTROPIQUE (range coder, §4.1).
-// Port fidèle de la référence (libopus entdec/entenc). Fournit le DÉCODEUR (requis
-// pour décoder Opus) et l'ENCODEUR (pour prouver la correction par aller-retour).
-// Fonctions : decode/update (cdf), bit_logp, icdf, bits bruts (depuis la fin), uint.
-// Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkOpusRange.h
+ * @brief Le codeur entropique d'Opus (RFC 6716, §4.1) : le décodeur, et l'encodeur qui sert aux allers-retours de
+ *        vérification.
+ * @ingroup MediaModule
+ * @note Logique de libopus (entdec.c, entenc.c), réécrite. Les noms de champs suivent ceux de la référence.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -17,6 +18,11 @@ namespace nkentseu {
 	namespace media {
 
 		// Décodeur entropique (range decoder).
+		/**
+		 * @brief Le décodeur à plage (ec_dec) : symboles par fréquences cumulées, bits à probabilité 2^-logp, tables
+		 *        icdf, bits bruts lus depuis la fin du tampon, entiers uniformes.
+		 * @ingroup MediaModule
+		 */
 		struct NkOpusRangeDecoder {
 				const uint8 *buf = nullptr;
 				uint32 storage = 0;
@@ -31,19 +37,75 @@ namespace nkentseu {
 				int32 rem = 0;
 				int32 error = 0;
 
+				/**
+				 * @brief Démarre le décodage d'un tampon (ec_dec_init).
+				 * @param buffer Les octets codés ; ils doivent rester valides pendant le décodage.
+				 * @param storageBytes Leur nombre.
+				 */
 				void Init(const uint8 *buffer, uint32 storageBytes);
+				/**
+				 * @brief Première moitié du décodage d'un symbole de fréquence totale ft (ec_decode) ; appeler Update
+				 *        ensuite.
+				 * @param ft La fréquence totale.
+				 * @return La fréquence cumulée fs où tombe le symbole.
+				 */
 				uint32 Decode(uint32 ft);				  // renvoie fs (cf. RFC), puis appeler Update
+				/**
+				 * @brief Comme Decode, avec une fréquence totale de 2^bits (ec_decode_bin).
+				 * @param bits Le logarithme en base 2 de la fréquence totale.
+				 * @return La fréquence cumulée fs ; appeler Update ensuite.
+				 */
 				uint32 DecodeBin(uint32 bits);			  // ft = 1<<bits
+				/**
+				 * @brief Seconde moitié du décodage d'un symbole (ec_dec_update).
+				 * @param fl La fréquence cumulée basse du symbole retenu.
+				 * @param fh Sa fréquence cumulée haute.
+				 * @param ft La fréquence totale.
+				 */
 				void Update(uint32 fl, uint32 fh, uint32 ft);
+				/**
+				 * @brief Décode un bit qui vaut 1 avec la probabilité 2^-logp (ec_dec_bit_logp).
+				 * @param logp L'exposant de la probabilité.
+				 * @return Le bit (0 ou 1).
+				 */
 				int32 DecodeBitLogp(uint32 logp);		  // 1 bit avec proba 2^-logp
+				/**
+				 * @brief Décode un symbole d'après une table icdf (ec_dec_icdf).
+				 * @param icdf La table de fréquences cumulées inverses, décroissante et terminée par 0.
+				 * @param ftb Le logarithme en base 2 de la fréquence totale.
+				 * @return L'indice du symbole.
+				 */
 				int32 DecodeIcdf(const uint8 *icdf, uint32 ftb);
+				/**
+				 * @brief Lit des bits bruts depuis la fin du tampon (ec_dec_bits).
+				 * @param bits Leur nombre.
+				 * @return Leur valeur.
+				 */
 				uint32 DecodeBits(uint32 bits);			  // bits bruts (depuis la fin du buffer)
+				/**
+				 * @brief Décode un entier uniforme dans [0, ft) (ec_dec_uint).
+				 * @param ft La borne exclue.
+				 * @return L'entier ; ft - 1 si la valeur lue dépasse la borne, et error passe alors à 1.
+				 */
 				uint32 DecodeUint(uint32 ft);			  // entier uniforme [0, ft)
+				/**
+				 * @brief Le nombre de bits consommés (ec_tell).
+				 * @return nbits_total - ilog(rng).
+				 */
 				int32 Tell() const;						  // bits consommés (ec_tell) = nbits_total - ilog(rng)
+				/**
+				 * @brief Le nombre de bits consommés, en huitièmes de bit (ec_tell_frac).
+				 * @return Ce nombre.
+				 */
 				uint32 TellFrac() const;				  // bits consommés en 1/8 de bit (ec_tell_frac, BITRES=3)
 		};
 
 		// Encodeur entropique (range encoder) — pour les tests d'aller-retour.
+		/**
+		 * @brief Le codeur à plage (ec_enc), qui sert aux allers-retours de vérification.
+		 * @ingroup MediaModule
+		 * @note error passe à -1 si le tampon est trop petit.
+		 */
 		struct NkOpusRangeEncoder {
 				uint8 *buf = nullptr;
 				uint32 storage = 0;
@@ -58,20 +120,74 @@ namespace nkentseu {
 				int32 rem = 0;
 				int32 error = 0;
 
+				/**
+				 * @brief Démarre le codage dans un tampon (ec_enc_init).
+				 * @param buffer Le tampon de sortie.
+				 * @param sizeBytes Sa taille.
+				 */
 				void Init(uint8 *buffer, uint32 sizeBytes);
+				/**
+				 * @brief Code un symbole d'intervalle [fl, fh) sur une fréquence totale ft (ec_encode).
+				 * @param fl La fréquence cumulée basse.
+				 * @param fh La fréquence cumulée haute.
+				 * @param ft La fréquence totale.
+				 */
 				void Encode(uint32 fl, uint32 fh, uint32 ft);
+				/**
+				 * @brief Comme Encode, avec une fréquence totale de 2^bits (ec_encode_bin).
+				 * @param fl La fréquence cumulée basse.
+				 * @param fh La fréquence cumulée haute.
+				 * @param bits Le logarithme en base 2 de la fréquence totale.
+				 */
 				void EncodeBin(uint32 fl, uint32 fh, uint32 bits);
+				/**
+				 * @brief Code un bit de probabilité 2^-logp d'être à 1 (ec_enc_bit_logp).
+				 * @param v Le bit.
+				 * @param logp L'exposant de la probabilité.
+				 */
 				void EncodeBitLogp(int32 v, uint32 logp);
+				/**
+				 * @brief Code un symbole d'après une table icdf (ec_enc_icdf).
+				 * @param s L'indice du symbole.
+				 * @param icdf La table de fréquences cumulées inverses.
+				 * @param ftb Le logarithme en base 2 de la fréquence totale.
+				 */
 				void EncodeIcdf(int32 s, const uint8 *icdf, uint32 ftb);
+				/**
+				 * @brief Écrit des bits bruts, rangés depuis la fin du tampon (ec_enc_bits).
+				 * @param fl La valeur.
+				 * @param bits Le nombre de bits.
+				 */
 				void EncodeBits(uint32 fl, uint32 bits);
+				/**
+				 * @brief Code un entier uniforme dans [0, ft) (ec_enc_uint).
+				 * @param fl L'entier.
+				 * @param ft La borne exclue.
+				 */
 				void EncodeUint(uint32 fl, uint32 ft);
+				/**
+				 * @brief Termine le flux : vide les bits en attente et met à zéro l'espace libre entre les deux flux
+				 *        (ec_enc_done).
+				 */
 				void Done();
+				/**
+				 * @brief Le nombre d'octets écrits, aux deux bouts du tampon.
+				 * @return offs + end_offs.
+				 */
 				uint32 RangeBytes() const {
 					return offs + end_offs;
 				}
 		};
 
+		/**
+		 * @brief Le point d'entrée de la vérification du codeur à plage.
+		 * @ingroup MediaModule
+		 */
 		struct NkOpusRange {
+				/**
+				 * @brief Code puis décode une séquence de symboles icdf, de bits bruts et d'entiers uniformes.
+				 * @return true si l'aller-retour rend la séquence à l'identique.
+				 */
 				static bool SelfTest();
 		};
 
