@@ -6,7 +6,7 @@
 // fuite) de coefficient `coef0` (0.85 à 48 kHz). Aller-retour préemphase→deemphasis
 // = identité, prouvé. Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

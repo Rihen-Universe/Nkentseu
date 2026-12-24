@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Video/NkVideoReader.cpp — implémentation (AVI/MJPEG d'abord).
 // =============================================================================

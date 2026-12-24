@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Silk/NkSilkNlsfTables.cpp
 // Codebooks NLSF NB/MB + WB — GÉNÉRÉS depuis libopus (tables_NLSF_CB_NB_MB.c,

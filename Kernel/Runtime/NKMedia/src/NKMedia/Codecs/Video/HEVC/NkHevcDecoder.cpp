@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/HEVC/NkHevcDecoder.cpp — brique 1 (NAL split + VPS/SPS/PPS).
 // =============================================================================

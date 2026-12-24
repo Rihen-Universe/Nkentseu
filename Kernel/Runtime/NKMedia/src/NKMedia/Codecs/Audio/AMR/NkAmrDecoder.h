@@ -19,7 +19,7 @@
 // sont parsés et rendus en silence (pas de génération de confort TS 26.092).
 // Zero-STL. Namespace nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

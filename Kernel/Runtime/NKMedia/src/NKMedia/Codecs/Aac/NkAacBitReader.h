@@ -6,7 +6,7 @@
 // dans un tampon octet en lecture seule. Renvoie 0 en fin de flux (pas de crash).
 // Miroir en lecture de NkBitWriter. Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

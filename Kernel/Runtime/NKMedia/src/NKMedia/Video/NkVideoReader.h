@@ -13,7 +13,7 @@
 // lecture d'une piste avc1 renvoie une erreur claire tant que le décodeur n'existe pas.
 // Zero-STL, namespace nkentseu::media. From-scratch.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

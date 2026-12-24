@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfRender.h — rendu d'une page PDF vers un bitmap.
 //

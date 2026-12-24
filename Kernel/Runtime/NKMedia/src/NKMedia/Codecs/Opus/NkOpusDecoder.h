@@ -9,7 +9,7 @@
 // Sortie PCM int16 à 48 kHz, entrelacée L R L R… en stéréo (DecodePacket renvoie le
 // nombre TOTAL de valeurs int16 écrites : échantillons × canaux). Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

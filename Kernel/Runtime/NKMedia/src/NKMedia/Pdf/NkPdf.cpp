@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdf.cpp — analyseur de structure PDF (lecture seule).
 //

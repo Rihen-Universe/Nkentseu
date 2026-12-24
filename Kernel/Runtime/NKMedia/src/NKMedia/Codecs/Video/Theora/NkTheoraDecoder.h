@@ -17,7 +17,7 @@
 // compensation de mouvement pleine/demi-pel, filtre de boucle VP3). Pixels
 // YUV 4:2:0 / 4:2:2 / 4:4:4.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
 // =============================================================================
 #pragma once
 

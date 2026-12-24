@@ -7,7 +7,7 @@
 //   + interpolation + pitch/LTP) → decode_core (synthèse) → mise à jour outBuf.
 // Détient tout l'état persistant du décodeur SILK mono. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

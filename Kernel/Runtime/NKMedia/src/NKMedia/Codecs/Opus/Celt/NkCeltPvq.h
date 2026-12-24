@@ -7,7 +7,7 @@
 // [0, V(N,K)). Fournit encode/decode des pulses + le comptage V(N,K). Aller-retour
 // (vecteur → index → vecteur) prouvé en self-test. Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Video/NkVideoConverter.cpp — pipeline de conversion vidéo from-scratch.
 // Source (décodage) → RGB → Sink (réencodage). Réutilise NKImage + NkVideoWriter +

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacDequant.cpp — déquantification + scaling (ISO 14496-3).
 // =============================================================================

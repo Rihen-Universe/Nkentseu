@@ -6,7 +6,7 @@
 // code tiers : chacune provient d'une figure ou d'un tableau de la spec, avec
 // la référence de section indiquée. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine
 // =============================================================================
 #pragma once
 

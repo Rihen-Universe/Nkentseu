@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfRender.cpp — interpretation du flux de contenu (voir NkPdfRender.h).
 //

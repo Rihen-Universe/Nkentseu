@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfColonnes.h — DETECTION GEOMETRIQUE des colonnes, sans arbre de structure.
 //

@@ -6,7 +6,7 @@
 // (silence spectral qui créerait des artefacts). On la remplit d'un bruit pseudo-
 // aléatoire (LCG) calibré sur l'énergie/profondeur, puis on renormalise. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

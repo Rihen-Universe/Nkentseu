@@ -7,7 +7,7 @@
 // fractionnaire, avec compensation de délai (1 ms). Chemin décodeur uniquement.
 // Port bit-exact. Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

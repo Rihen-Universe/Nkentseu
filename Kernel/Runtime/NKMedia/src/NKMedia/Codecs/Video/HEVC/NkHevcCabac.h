@@ -22,7 +22,7 @@
 //
 // Le décodage des éléments de syntaxe CTU (sao(), coding_quadtree()…) vient
 // dans les briques suivantes. Zero-STL, nkentseu::media.
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

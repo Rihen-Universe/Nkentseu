@@ -7,7 +7,7 @@
 // (ordre, longueur, direction, coefficients) sont déjà lus par NkAacIcs ; ici on
 // les décode en coefficients LPC et on filtre le spectre en place. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

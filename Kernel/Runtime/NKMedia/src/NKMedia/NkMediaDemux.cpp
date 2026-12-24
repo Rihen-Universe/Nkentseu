@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/NkMediaDemux.cpp — extraction des paquets audio (voir .h).
 // MP4 : tables stbl (stsz/stco/co64/stsc/stts + mdhd). WebM : SimpleBlock/Cluster.

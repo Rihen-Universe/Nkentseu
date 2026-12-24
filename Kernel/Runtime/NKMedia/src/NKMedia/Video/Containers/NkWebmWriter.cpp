@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Video/Containers/NkWebmWriter.cpp — muxer WebM (EBML/Matroska).
 // EBML : identifiants (IDs) et tailles (VINT) big-endian ; contenu des blocs

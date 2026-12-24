@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfType1.h — les polices TYPE 1 embarquees (/FontFile) : leur programme lu,
 // leurs glyphes DESSINES.

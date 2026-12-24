@@ -8,7 +8,7 @@
 // gains linéaires Q16 (échelle log uniforme + hystérésis inter-sous-trame).
 // Aller-retour range-coder prouvé (SelfTest). Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

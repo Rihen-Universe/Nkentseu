@@ -10,7 +10,7 @@
 // Exp-Golomb — la fondation indispensable de tout décodeur. Zero-STL, nkentseu::media.
 //
 // ÉTAT : parsing SPS ✅ (dimensions/profil). Décodage des IMAGES = à venir.
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

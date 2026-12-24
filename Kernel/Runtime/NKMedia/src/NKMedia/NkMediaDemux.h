@@ -7,7 +7,7 @@
 // pointe dans le buffer source (offset+size) + timestamp approx. C'est l'entrée des
 // décodeurs (AAC/Opus, briques 3-4). Zero-STL, namespace nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -20,7 +20,7 @@
 // sortiraient mélangés resterait parfaitement utilisable pour l'INDEX — un
 // passage se retrouve quel que soit son rang — et gênerait surtout
 // l'entraînement, où la continuité d'un raisonnement a du sens.
-// AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #ifndef NK_MEDIA_EPUB_H
 #define NK_MEDIA_EPUB_H

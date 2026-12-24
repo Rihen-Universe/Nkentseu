@@ -20,7 +20,7 @@
 //     film grain, 10/12-bit, 4:4:4/4:2:2, monochrome.
 // Zero-STL strict (NkVector / NKMemory / NkMath). Namespace nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt.
 // =============================================================================
 #pragma once
 

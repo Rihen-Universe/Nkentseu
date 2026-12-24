@@ -9,7 +9,7 @@
 // LIMITES V1 (héritées de NkOpusDecoder) : mono uniquement (un fichier stéréo
 // est refusé proprement), mode hybride SILK+CELT non décodé. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
 // =============================================================================
 #pragma once
 

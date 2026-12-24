@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusPacket.cpp — parsing de paquet Opus (RFC 6716 §3).
 // =============================================================================

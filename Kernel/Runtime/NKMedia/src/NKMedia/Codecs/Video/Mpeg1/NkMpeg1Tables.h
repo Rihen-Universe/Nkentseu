@@ -6,7 +6,7 @@
 // balayage zig-zag. Ce sont des CONSTANTES DU FORMAT (réutilisables comme les eBands
 // d'Opus). L'algorithme d'encodage est réécrit à la sauce Nkentseu. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

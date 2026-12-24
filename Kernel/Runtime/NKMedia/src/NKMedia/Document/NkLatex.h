@@ -22,7 +22,7 @@
 //
 // LES \input ET \include SONT SUIVIS — sans quoi un livre découpé en un fichier
 // par chapitre, ce qui est l'usage courant, ne rendrait que sa page de titre.
-// AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #ifndef NK_MEDIA_LATEX_H
 #define NK_MEDIA_LATEX_H

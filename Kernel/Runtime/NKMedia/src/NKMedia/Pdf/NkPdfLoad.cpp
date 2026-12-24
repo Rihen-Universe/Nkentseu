@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfLoad.cpp — chargement d'un document PDF : index (xref), objets, filtres,
 // arbre des pages. L'analyse syntaxique elle-meme vit dans NkPdf.cpp.

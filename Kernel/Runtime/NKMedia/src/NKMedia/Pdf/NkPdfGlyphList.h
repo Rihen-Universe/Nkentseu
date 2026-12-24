@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfGlyphList.h — nom de glyphe -> texte UTF-8 (Adobe Glyph List).
 //

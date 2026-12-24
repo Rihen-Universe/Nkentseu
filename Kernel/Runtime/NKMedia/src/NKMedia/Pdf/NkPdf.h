@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdf.h — Lecture de documents PDF (structure + acces aux pages).
 //

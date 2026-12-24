@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfInfo.h — ce que le DOCUMENT dit de lui-meme : titre, auteur, dates,
 // langue.

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfStruct.cpp — parcours de /StructTreeRoot et ordre de lecture logique.
 //

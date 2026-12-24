@@ -8,7 +8,7 @@
 // Aucun fichier .c d'algorithme (3GPP TS 26.073 / opencore / ffmpeg) n'a été
 // lu : seuls les *.tab (données) et les spécifications textuelles.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NkAmrDecoder.h"
 

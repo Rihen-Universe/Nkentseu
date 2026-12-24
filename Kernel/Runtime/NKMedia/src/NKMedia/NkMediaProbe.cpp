@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/NkMediaProbe.cpp — détection conteneur + démux d'en-tête (voir .h).
 // Parseurs from-scratch : ISOBMFF (MP4) + EBML (Matroska/WebM).

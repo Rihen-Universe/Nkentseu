@@ -10,7 +10,7 @@
 //   - DecodeLtpScale : index d'échelle → gain d'échelle LTP Q14.
 // Tables pitch/LTP générées depuis la référence (bit-exactes). Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

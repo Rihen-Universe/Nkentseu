@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfInfo.cpp — metadonnees du document (/Info) et langue (/Lang).
 //

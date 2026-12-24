@@ -7,7 +7,7 @@
 // SPS/PPS) + tables stbl (stsd/stts/stsc/stsz/stco/stss). Produit un `.mp4` cliquable
 // lisible par VLC, QuickTime, navigateurs, éditeurs. Boxes big-endian. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

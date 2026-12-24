@@ -12,7 +12,7 @@
 //     image clé, inter (MC 1/8 pel, compound), loop filter, branchement reader.
 // Zero-STL, namespace nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

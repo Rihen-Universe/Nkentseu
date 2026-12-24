@@ -8,7 +8,7 @@
 // Baseline, CAVLC, sans déblocage (suffit pour valider bit-exact un flux no-deblock).
 // Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKMedia/Codecs/Video/H264/NkH264Decoder.h"
 #include "NKMedia/Codecs/Video/H264/NkH264BitReader.h"

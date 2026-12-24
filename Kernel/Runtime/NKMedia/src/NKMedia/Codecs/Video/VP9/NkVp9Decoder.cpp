@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp — briques 1-3 :
 //   1) superframes + en-tête de trame non compressé (§6.2 / Annexe B) ;

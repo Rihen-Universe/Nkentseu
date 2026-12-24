@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/H264/NkH264Encoder.cpp — encodeur H.264 baseline (brique 2b).
 // SPS/PPS + slice IDR (I) + macroblocs I_16×16 (prédiction V/H/DC) + résidu luma

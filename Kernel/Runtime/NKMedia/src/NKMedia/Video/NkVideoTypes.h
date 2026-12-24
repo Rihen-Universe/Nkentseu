@@ -2,7 +2,7 @@
 // NKMedia/Video/NkVideoTypes.h — types partagés du sous-système vidéo (évite les
 // cycles d'inclusion entre NkVideoWriter et les encodeurs de codec). Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

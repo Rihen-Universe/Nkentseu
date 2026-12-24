@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Video/HEVC/NkHevcCabac.cpp — init contextes CABAC HEVC (§9.3.2.2).
 // Tables d'initValues alignées sur la référence ffmpeg (libavcodec/hevc/cabac.c),

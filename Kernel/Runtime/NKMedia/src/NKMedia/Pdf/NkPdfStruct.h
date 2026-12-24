@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfStruct.h — ORDRE DE LECTURE LOGIQUE, via /StructTreeRoot.
 //

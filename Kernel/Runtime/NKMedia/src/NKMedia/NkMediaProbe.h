@@ -7,7 +7,7 @@
 // Parseurs from-scratch : boîtes ISOBMFF (MP4) et éléments EBML (Matroska/WebM).
 // Zero-STL, namespace nkentseu::media. Ne DÉCODE pas encore (voir ROADMAP briques 2+).
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -9,7 +9,7 @@
 // l'échelle par le gain. État persistant inter-trames (mémoire LTP, état LPC,
 // historique de sortie pour le re-blanchiment). Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

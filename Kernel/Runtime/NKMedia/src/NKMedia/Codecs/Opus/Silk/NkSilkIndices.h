@@ -7,7 +7,7 @@
 // → index de gains → index NLSF → facteur d'interp → (si voisé) lag de pitch +
 // contour + gains LTP + échelle → graine. Aller-retour prouvé. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

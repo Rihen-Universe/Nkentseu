@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfFont.h — polices d'un document PDF : chargement et contours de glyphes.
 //

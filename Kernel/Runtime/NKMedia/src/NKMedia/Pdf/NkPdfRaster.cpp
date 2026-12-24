@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfRaster.cpp — rasterisation de traces, anti-aliasee (voir NkPdfRaster.h).
 //

@@ -17,7 +17,7 @@
 // de syntaxe (mb_type, résidus…) viennent dans les briques suivantes.
 // Zero-STL, namespace nkentseu::media. From-scratch.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

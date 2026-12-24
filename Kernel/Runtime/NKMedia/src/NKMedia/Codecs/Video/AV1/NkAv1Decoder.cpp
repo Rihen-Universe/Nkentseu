@@ -13,7 +13,7 @@
 //      (NkAv1StreamDecoder) : trames P/B/altref BIT-EXACTES.
 // TOUT est écrit depuis la spécification — zéro code dav1d/libaom/ffmpeg.
 //
-// AUTEUR : Rihen.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen.
 // =============================================================================
 #include "NKMedia/Codecs/Video/AV1/NkAv1Decoder.h"
 #include "NKMedia/Codecs/Video/AV1/NkAv1Symbol.h"

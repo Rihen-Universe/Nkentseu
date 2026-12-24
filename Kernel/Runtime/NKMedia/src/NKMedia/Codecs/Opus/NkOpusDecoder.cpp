@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusDecoder.cpp
 // Dispatcher Opus : route TOC → CELT-only / SILK-only (+resample) / hybride.

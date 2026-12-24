@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkPdfColonnes.cpp — detection de gouttiere par projection sur l'axe x.
 //

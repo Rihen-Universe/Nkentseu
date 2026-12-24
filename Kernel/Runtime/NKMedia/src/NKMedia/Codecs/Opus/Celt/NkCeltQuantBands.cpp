@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltQuantBands.cpp — décodage des bandes CELT.
 // Algorithme RFC 6716 (quant_all_bands/quant_band/quant_partition/compute_theta),

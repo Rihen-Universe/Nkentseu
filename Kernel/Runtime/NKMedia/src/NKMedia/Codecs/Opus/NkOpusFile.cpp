@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Implémentation de la lecture .opus (Ogg-Opus, RFC 7845). Voir NkOpusFile.h.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
 // =============================================================================
 
 #include "NkOpusFile.h"

@@ -10,7 +10,7 @@
 // Fournit aussi l'interpolation NLSF (decode_parameters.c) entre trame
 // précédente et courante. Aller-retour prouvé. Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -6,7 +6,7 @@
 // 48 kHz). Pour une trame de facteur LM (0..3 → 120/240/480/960 éch.), les bornes
 // sont mises à l'échelle ×2^LM. Sert au décodage énergie/allocation/PVQ. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -22,7 +22,7 @@
 // adresse et la date du prélèvement sont donc consignées au catalogue : une
 // citation qui renvoie à une page devenue introuvable doit au moins dire d'où
 // elle venait, et quand.
-// AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #ifndef NK_MEDIA_PAGEWEB_H
 #define NK_MEDIA_PAGEWEB_H

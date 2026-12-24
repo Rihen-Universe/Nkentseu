@@ -10,7 +10,7 @@
 // Coût calculé en VIRGULE FIXE BIT-EXACT (log2 par carrés successifs, algorithme du
 // format RFC 6716, réécrit à la sauce Nkentseu) → compatible interop. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

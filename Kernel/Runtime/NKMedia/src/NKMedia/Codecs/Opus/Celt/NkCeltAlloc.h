@@ -8,7 +8,7 @@
 // C'est l'entrée d'`interp_bits2pulses` (répartition fine → pulses/énergie fine).
 // Port de clt_compute_allocation (partie déterministe). Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

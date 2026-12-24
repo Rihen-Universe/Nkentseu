@@ -9,7 +9,7 @@
 // θ mid/side à pdf en escalier, cas N=2 à 1 bit de signe, intensity → qn=1 + flag
 // inv, dual stereo → 2 canaux indépendants, stereo_merge). Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

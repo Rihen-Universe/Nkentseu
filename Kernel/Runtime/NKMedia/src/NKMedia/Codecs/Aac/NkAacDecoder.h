@@ -8,7 +8,7 @@
 // bit-proche vs ffmpeg (corr 1.000000). Un paquet AAC (raw_data_block) = 1024
 // échantillons/canal. Zero-STL, nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -27,7 +27,7 @@
 // blocage, ni page dont le contenu est construit par du script une fois affichée
 // — ces dernières reviennent vides, et il le dit plutôt que de rendre une page
 // blanche silencieuse.
-// AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #ifndef NK_MEDIA_ASPIRATEUR_H
 #define NK_MEDIA_ASPIRATEUR_H

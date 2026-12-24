@@ -8,7 +8,7 @@
 // dct_const_round_shift, stockage intermédiaire en int16 (wrap normatif).
 // Chaque *_Add ajoute le résidu au bloc prédit (clamp 0-255).
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

@@ -10,7 +10,7 @@
 // interpolation de prédicteurs sur 8 ms (stereo_MS_to_LR, tampons 2 échantillons).
 // Le rééchantillonnage vers 48 kHz est une étape ultérieure. Zero-STL.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

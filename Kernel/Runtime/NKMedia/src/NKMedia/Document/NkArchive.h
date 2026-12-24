@@ -18,7 +18,7 @@
 // le tokenizer decouperait en miettes, au detriment de tout le reste. Les fichiers
 // enormes (donnees generees, journaux) sont ecartes pour la meme raison : ils
 // pesent lourd et n'apprennent rien.
-// AUTEUR : Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #ifndef NK_MEDIA_ARCHIVE_H
 #define NK_MEDIA_ARCHIVE_H

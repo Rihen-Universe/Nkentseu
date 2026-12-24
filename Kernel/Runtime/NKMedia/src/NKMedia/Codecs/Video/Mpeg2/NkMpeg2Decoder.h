@@ -19,7 +19,7 @@
 // par l'encodeur mpeg2video de ffmpeg), dual-prime, et le chemin entrelacé en
 // chroma != 4:2:0. Zero-STL, namespace nkentseu::media.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

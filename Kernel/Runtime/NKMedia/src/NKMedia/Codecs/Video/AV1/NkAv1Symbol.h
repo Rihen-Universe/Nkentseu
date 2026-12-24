@@ -16,7 +16,7 @@
 // calcul), et cdf[N] = compteur d'adaptation (nb de fois adaptée, plafonné). On
 // stocke donc N+1 uint16 ; les fonctions reçoivent nsymbs = N.
 //
-// AUTEUR : Rihen — from-scratch depuis "AV1 Bitstream & Decoding Process Spec".
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — from-scratch depuis "AV1 Bitstream & Decoding Process Spec".
 // =============================================================================
 #pragma once
 
