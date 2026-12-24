@@ -36,8 +36,8 @@ namespace nkentseu {
 	 *          Envisager un allocateur personnalisé pour les environnements contraints.
 	 *
 	 * @par Gestion des erreurs :
-	 *        Les codes NK_SUCCESS et NK_SOURCE_EXHAUSTED sont considérés comme valides.
-	 *        NK_SOURCE_EXHAUSTED indique que toute la source a été consommée,
+	 *        Les codes NK_ConversionResult_Success et NK_ConversionResult_Source_Exhausted sont considérés comme valides.
+	 *        NK_ConversionResult_Source_Exhausted indique que toute la source a été consommée,
 	 *        même si le buffer de destination n'était pas entièrement rempli.
 	 */
 	NkString16 NkToUTF16(const NkString8 &utf8Str) {
@@ -79,8 +79,8 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Traitement du résultat de conversion
 		// -----------------------------------------------------------------
-		if (convResult == encoding::NkConversionResult::NK_SUCCESS ||
-			convResult == encoding::NkConversionResult::NK_SOURCE_EXHAUSTED) {
+		if (convResult == encoding::NkConversionResult::NK_ConversionResult_Success ||
+			convResult == encoding::NkConversionResult::NK_ConversionResult_Source_Exhausted) {
 			// Ajout du caractère nul terminal
 			buffer[unitsWritten] = 0;
 
@@ -156,8 +156,8 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Validation et copie du résultat
 		// -----------------------------------------------------------------
-		if (convResult == encoding::NkConversionResult::NK_SUCCESS ||
-			convResult == encoding::NkConversionResult::NK_SOURCE_EXHAUSTED) {
+		if (convResult == encoding::NkConversionResult::NK_ConversionResult_Success ||
+			convResult == encoding::NkConversionResult::NK_ConversionResult_Source_Exhausted) {
 			buffer[charsWritten] = 0;
 			result.Append(buffer, charsWritten);
 		}
@@ -230,8 +230,8 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Traitement du résultat
 		// -----------------------------------------------------------------
-		if (convResult == encoding::NkConversionResult::NK_SUCCESS ||
-			convResult == encoding::NkConversionResult::NK_SOURCE_EXHAUSTED) {
+		if (convResult == encoding::NkConversionResult::NK_ConversionResult_Success ||
+			convResult == encoding::NkConversionResult::NK_ConversionResult_Source_Exhausted) {
 			buffer[bytesWritten] = '\0';
 			result.Append(buffer, bytesWritten);
 		}
@@ -302,8 +302,8 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Validation et copie du résultat converti
 		// -----------------------------------------------------------------
-		if (convResult == encoding::NkConversionResult::NK_SUCCESS ||
-			convResult == encoding::NkConversionResult::NK_SOURCE_EXHAUSTED) {
+		if (convResult == encoding::NkConversionResult::NK_ConversionResult_Success ||
+			convResult == encoding::NkConversionResult::NK_ConversionResult_Source_Exhausted) {
 			buffer[bytesWritten] = '\0';
 			result.Append(buffer, bytesWritten);
 		}
@@ -615,7 +615,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	{
 		// Note : Les fonctions NkToUTF* retournent un résultat même en cas
-		// d'erreur partielle (NK_SOURCE_EXHAUSTED). Pour un contrôle fin :
+		// d'erreur partielle (NK_ConversionResult_Source_Exhausted). Pour un contrôle fin :
 
 		NkString16 SafeToUTF16(const NkString8& utf8Str)
 		{
@@ -641,13 +641,13 @@ namespace nkentseu {
 
 			NkString16 output;
 
-			if (result == encoding::NkConversionResult::NK_SUCCESS)
+			if (result == encoding::NkConversionResult::NK_ConversionResult_Success)
 			{
 				// Conversion complète réussie
 				buffer[unitsWritten] = 0;
 				output.Append(buffer, unitsWritten);
 			}
-			else if (result == encoding::NkConversionResult::NK_SOURCE_EXHAUSTED)
+			else if (result == encoding::NkConversionResult::NK_ConversionResult_Source_Exhausted)
 			{
 				// Source entièrement consommée, mais destination peut être partielle
 				// Décision : accepter ou rejeter selon la politique d'application

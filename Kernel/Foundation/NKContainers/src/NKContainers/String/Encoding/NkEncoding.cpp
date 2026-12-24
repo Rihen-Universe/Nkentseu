@@ -51,7 +51,7 @@ namespace nkentseu {
 		NkEncodingType NkDetectBOM(const void *data, usize size) {
 			// Vérification des paramètres d'entrée
 			if (!data || size == 0) {
-				return NkEncodingType::NK_UNKNOWN;
+				return NkEncodingType::NK_EncodingType_Unknown;
 			}
 
 			// Cast sécurisé vers tableau de bytes pour analyse
@@ -63,12 +63,12 @@ namespace nkentseu {
 			if (size >= 4) {
 				// Vérification UTF-32LE : FF FE 00 00
 				if (bytes[0] == 0xFF && bytes[1] == 0xFE && bytes[2] == 0x00 && bytes[3] == 0x00) {
-					return NkEncodingType::NK_UTF32LE;
+					return NkEncodingType::NK_EncodingType_UTF32_Le;
 				}
 
 				// Vérification UTF-32BE : 00 00 FE FF
 				if (bytes[0] == 0x00 && bytes[1] == 0x00 && bytes[2] == 0xFE && bytes[3] == 0xFF) {
-					return NkEncodingType::NK_UTF32BE;
+					return NkEncodingType::NK_EncodingType_UTF32_Be;
 				}
 			}
 
@@ -78,7 +78,7 @@ namespace nkentseu {
 			if (size >= 3) {
 				// Vérification UTF-8 : EF BB BF
 				if (bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
-					return NkEncodingType::NK_UTF8;
+					return NkEncodingType::NK_EncodingType_UTF8;
 				}
 			}
 
@@ -88,17 +88,17 @@ namespace nkentseu {
 			if (size >= 2) {
 				// Vérification UTF-16LE : FF FE
 				if (bytes[0] == 0xFF && bytes[1] == 0xFE) {
-					return NkEncodingType::NK_UTF16LE;
+					return NkEncodingType::NK_EncodingType_UTF16_Le;
 				}
 
 				// Vérification UTF-16BE : FE FF
 				if (bytes[0] == 0xFE && bytes[1] == 0xFF) {
-					return NkEncodingType::NK_UTF16BE;
+					return NkEncodingType::NK_EncodingType_UTF16_Be;
 				}
 			}
 
 			// Aucun BOM reconnu : retour inconnu
-			return NkEncodingType::NK_UNKNOWN;
+			return NkEncodingType::NK_EncodingType_Unknown;
 		}
 
 		bool NkIsValidASCII(const char *str, usize length) {
@@ -142,11 +142,11 @@ namespace nkentseu {
 
 		// Étape 2 : Adapter le traitement selon l'encodage détecté
 		switch (encoding) {
-			case nkentseu::encoding::NkEncodingType::NK_UTF8:
-			case nkentseu::encoding::NkEncodingType::NK_ASCII: {
+			case nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF8:
+			case nkentseu::encoding::NkEncodingType::NK_EncodingType_ASCII: {
 				const char* text = static_cast<const char*>(rawData) +
-					(encoding == nkentseu::encoding::NkEncodingType::NK_UTF8 ? 3 : 0);
-				usize len = dataSize - (encoding == nkentseu::encoding::NkEncodingType::NK_UTF8 ? 3 : 0);
+					(encoding == nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF8 ? 3 : 0);
+				usize len = dataSize - (encoding == nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF8 ? 3 : 0);
 
 				if (nkentseu::encoding::NkIsValidUTF8(text, len)) {
 					ProcessText(text, len);
@@ -154,7 +154,7 @@ namespace nkentseu {
 				break;
 			}
 
-			case nkentseu::encoding::NkEncodingType::NK_UTF16LE: {
+			case nkentseu::encoding::NkEncodingType::NK_EncodingType_UTF16_Le: {
 				const uint16* text = static_cast<const uint16*>(
 					static_cast<const uint8*>(rawData) + 2);
 				usize len = (dataSize - 2) / sizeof(uint16);

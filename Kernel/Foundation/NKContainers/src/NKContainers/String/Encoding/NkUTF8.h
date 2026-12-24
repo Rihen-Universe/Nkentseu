@@ -302,7 +302,7 @@ namespace nkentseu {
 			auto result = nkentseu::encoding::utf8::NkToUTF16(
 				utf8Src, srcLen, nullptr, 0, bytesRead, unitsWritten);
 
-			if (result != nkentseu::encoding::NkConversionResult::NK_TARGET_EXHAUSTED) {
+			if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Target_Exhausted) {
 				return false;  // Erreur de source
 			}
 
@@ -312,7 +312,7 @@ namespace nkentseu {
 				utf8Src, srcLen, buffer.data(), unitsWritten,
 				bytesRead, unitsWritten);
 
-			if (result == nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+			if (result == nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 				buffer[unitsWritten] = 0;  // Null-terminator
 				outWide.assign(reinterpret_cast<wchar_t*>(buffer.data()), unitsWritten);
 				return true;

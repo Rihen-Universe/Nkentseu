@@ -210,7 +210,7 @@ namespace nkentseu {
 				buffer.data(), estimatedSize,
 				charsRead, bytesWritten);
 
-			if (result == nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+			if (result == nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 				buffer.resize(bytesWritten);  // Ajuster à la taille réelle
 				return buffer;
 			}
@@ -237,7 +237,7 @@ namespace nkentseu {
 					codepoints.data(), codepoints.size(),
 					bytesRead, charsWritten);
 
-				if (result != nkentseu::encoding::NkConversionResult::NK_SUCCESS) {
+				if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success) {
 					throw std::runtime_error("Invalid UTF-8 input");
 				}
 

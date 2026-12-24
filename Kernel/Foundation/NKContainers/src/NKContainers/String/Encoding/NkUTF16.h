@@ -301,7 +301,7 @@ namespace nkentseu {
 			auto result = nkentseu::encoding::utf16::NkToUTF8(
 				src, srcUnits, nullptr, 0, charsRead, bytesWritten);
 
-			if (result != nkentseu::encoding::NkConversionResult::NK_TARGET_EXHAUSTED) {
+			if (result != nkentseu::encoding::NkConversionResult::NK_ConversionResult_Target_Exhausted) {
 				return {};  // Erreur de source
 			}
 
@@ -311,7 +311,7 @@ namespace nkentseu {
 				src, srcUnits, utf8Result.data(), bytesWritten,
 				charsRead, bytesWritten);
 
-			return (result == nkentseu::encoding::NkConversionResult::NK_SUCCESS)
+			return (result == nkentseu::encoding::NkConversionResult::NK_ConversionResult_Success)
 				   ? utf8Result
 				   : std::string{};
 		}
