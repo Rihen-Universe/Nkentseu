@@ -194,12 +194,12 @@ namespace nkentseu {
 					// n'est devine. Les PDF sortis de PowerPoint/Word en dependent
 					// pour l'essentiel de leur texte.
 					enum NkBaseEnc : uint8 {
-						NK_ENC_NONE = 0,
-						NK_ENC_WINANSI,
-						NK_ENC_MACROMAN,
-						NK_ENC_STANDARD
+						NK_BaseEnc_None = 0,
+						NK_BaseEnc_Win_Ansi,
+						NK_BaseEnc_Mac_Roman,
+						NK_BaseEnc_Standard
 					};
-					NkBaseEnc mBaseEnc = NK_ENC_NONE;
+					NkBaseEnc mBaseEnc = NK_BaseEnc_None;
 
 					// Encodage par NOMS de glyphes d'une police simple : code -> nom,
 					// venu de /Encoding /Differences (PDF) ou, a defaut, de la table

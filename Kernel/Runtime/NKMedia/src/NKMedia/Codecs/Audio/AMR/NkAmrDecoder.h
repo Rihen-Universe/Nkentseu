@@ -27,16 +27,16 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkAmrMode : int32 {
-			NK_AMR_MR475 = 0, // 4.75 kbit/s
-			NK_AMR_MR515 = 1, // 5.15 kbit/s
-			NK_AMR_MR59 = 2,  // 5.90 kbit/s
-			NK_AMR_MR67 = 3,  // 6.70 kbit/s
-			NK_AMR_MR74 = 4,  // 7.40 kbit/s
-			NK_AMR_MR795 = 5, // 7.95 kbit/s
-			NK_AMR_MR102 = 6, // 10.2 kbit/s
-			NK_AMR_MR122 = 7, // 12.2 kbit/s
-			NK_AMR_SID = 8,	  // trame de confort (DTX)
-			NK_AMR_NO_DATA = 15
+			NK_AmrMode_MR475 = 0, // 4.75 kbit/s
+			NK_AmrMode_MR515 = 1, // 5.15 kbit/s
+			NK_AmrMode_MR59 = 2,  // 5.90 kbit/s
+			NK_AmrMode_MR67 = 3,  // 6.70 kbit/s
+			NK_AmrMode_MR74 = 4,  // 7.40 kbit/s
+			NK_AmrMode_MR795 = 5, // 7.95 kbit/s
+			NK_AmrMode_MR102 = 6, // 10.2 kbit/s
+			NK_AmrMode_MR122 = 7, // 12.2 kbit/s
+			NK_AmrMode_SID = 8,	  // trame de confort (DTX)
+			NK_AmrMode_No_Data = 15
 		};
 
 		/**

@@ -23,11 +23,11 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkImageSeqFormat {
-			PNG,  // sans perte
-			JPEG, // compressé
-			BMP,  // brut
-			TGA,  // brut/RLE
-			QOI,  // sans perte rapide
+			NK_ImageSeqFormat_PNG,  // sans perte
+			NK_ImageSeqFormat_JPEG, // compressé
+			NK_ImageSeqFormat_BMP,  // brut
+			NK_ImageSeqFormat_TGA,  // brut/RLE
+			NK_ImageSeqFormat_QOI,  // sans perte rapide
 		};
 
 		/**
@@ -81,7 +81,7 @@ namespace nkentseu {
 				char mBase[128] = {0};
 				const char *mExt = "png";
 				int32 mWidth = 0, mHeight = 0, mPadding = 4, mQuality = 90, mFrame = 0;
-				NkImageSeqFormat mFmt = NkImageSeqFormat::PNG;
+				NkImageSeqFormat mFmt = NkImageSeqFormat::NK_ImageSeqFormat_PNG;
 				bool mOpen = false;
 		};
 

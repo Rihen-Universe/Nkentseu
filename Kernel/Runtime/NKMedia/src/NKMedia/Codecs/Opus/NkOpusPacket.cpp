@@ -11,18 +11,18 @@ namespace nkentseu {
 			// Table de configuration (RFC 6716 §3.1) : config 0..31 → mode/bande/durée.
 			void ConfigToParams(int32 c, NkOpusMode &mode, NkOpusBandwidth &bw, float32 &ms) {
 				if (c < 12) { // SILK-only : NB/MB/WB × {10,20,40,60} ms
-					mode = NkOpusMode::NK_SILK_ONLY;
-					bw = (c < 4) ? NkOpusBandwidth::NK_NB : (c < 8) ? NkOpusBandwidth::NK_MB : NkOpusBandwidth::NK_WB;
+					mode = NkOpusMode::NK_OpusMode_Silk_Only;
+					bw = (c < 4) ? NkOpusBandwidth::NK_OpusBandwidth_Nb : (c < 8) ? NkOpusBandwidth::NK_OpusBandwidth_Mb : NkOpusBandwidth::NK_OpusBandwidth_Wb;
 					const float32 t[4] = {10.f, 20.f, 40.f, 60.f};
 					ms = t[c & 3];
 				} else if (c < 16) { // Hybrid : SWB/FB × {10,20} ms
-					mode = NkOpusMode::NK_HYBRID;
-					bw = (c < 14) ? NkOpusBandwidth::NK_SWB : NkOpusBandwidth::NK_FB;
+					mode = NkOpusMode::NK_OpusMode_Hybrid;
+					bw = (c < 14) ? NkOpusBandwidth::NK_OpusBandwidth_Swb : NkOpusBandwidth::NK_OpusBandwidth_Fb;
 					ms = (c & 1) ? 20.f : 10.f;
 				} else { // CELT-only : NB/WB/SWB/FB × {2.5,5,10,20} ms
-					mode = NkOpusMode::NK_CELT_ONLY;
-					const NkOpusBandwidth b[4] = {NkOpusBandwidth::NK_NB, NkOpusBandwidth::NK_WB,
-												  NkOpusBandwidth::NK_SWB, NkOpusBandwidth::NK_FB};
+					mode = NkOpusMode::NK_OpusMode_Celt_Only;
+					const NkOpusBandwidth b[4] = {NkOpusBandwidth::NK_OpusBandwidth_Nb, NkOpusBandwidth::NK_OpusBandwidth_Wb,
+												  NkOpusBandwidth::NK_OpusBandwidth_Swb, NkOpusBandwidth::NK_OpusBandwidth_Fb};
 					bw = b[(c - 16) >> 2];
 					const float32 t[4] = {2.5f, 5.f, 10.f, 20.f};
 					ms = t[c & 3];
@@ -171,13 +171,13 @@ namespace nkentseu {
 				NkOpusBandwidth b;
 				float32 ms;
 				ConfigToParams(0, m, b, ms);
-				if (m != NkOpusMode::NK_SILK_ONLY || b != NkOpusBandwidth::NK_NB || ms != 10.f)
+				if (m != NkOpusMode::NK_OpusMode_Silk_Only || b != NkOpusBandwidth::NK_OpusBandwidth_Nb || ms != 10.f)
 					ok = false;
 				ConfigToParams(15, m, b, ms);
-				if (m != NkOpusMode::NK_HYBRID || b != NkOpusBandwidth::NK_FB || ms != 20.f)
+				if (m != NkOpusMode::NK_OpusMode_Hybrid || b != NkOpusBandwidth::NK_OpusBandwidth_Fb || ms != 20.f)
 					ok = false;
 				ConfigToParams(31, m, b, ms);
-				if (m != NkOpusMode::NK_CELT_ONLY || b != NkOpusBandwidth::NK_FB || ms != 20.f)
+				if (m != NkOpusMode::NK_OpusMode_Celt_Only || b != NkOpusBandwidth::NK_OpusBandwidth_Fb || ms != 20.f)
 					ok = false;
 			}
 

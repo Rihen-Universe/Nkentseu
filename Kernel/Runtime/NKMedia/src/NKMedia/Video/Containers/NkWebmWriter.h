@@ -27,13 +27,13 @@ namespace nkentseu {
 		 * @brief Le codec de la piste vidéo d'un WebM.
 		 * @ingroup MediaModule
 		 */
-		enum class NkWebmVideoCodec { NONE, VP8, VP9 };
+		enum class NkWebmVideoCodec { NK_WebmVideoCodec_None, NK_WebmVideoCodec_VP8, NK_WebmVideoCodec_VP9 };
 
 		/**
 		 * @brief Le codec de la piste audio d'un WebM (aucune, ou Opus).
 		 * @ingroup MediaModule
 		 */
-		enum class NkWebmAudioCodec { NONE, OPUS };
+		enum class NkWebmAudioCodec { NK_WebmAudioCodec_None, NK_WebmAudioCodec_Opus };
 
 		/**
 		 * @brief Les réglages passés à NkWebmWriter::Open : la piste vidéo (obligatoire) et la piste audio Opus (facultative).
@@ -42,12 +42,12 @@ namespace nkentseu {
 		 */
 		struct NkWebmConfig {
 				// --- Vidéo (obligatoire) ---
-				NkWebmVideoCodec videoCodec = NkWebmVideoCodec::VP9;
+				NkWebmVideoCodec videoCodec = NkWebmVideoCodec::NK_WebmVideoCodec_VP9;
 				int32 width = 0;
 				int32 height = 0;
 
 				// --- Audio Opus (optionnel) ---
-				NkWebmAudioCodec audioCodec = NkWebmAudioCodec::NONE;
+				NkWebmAudioCodec audioCodec = NkWebmAudioCodec::NK_WebmAudioCodec_None;
 				int32 audioSampleRate = 48000;
 				int32 audioChannels = 2;
 				// CodecPrivate = en-tête « OpusHead » (magic "OpusHead" + version +

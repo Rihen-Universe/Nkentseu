@@ -43,31 +43,31 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkHevcNalType : nk_int32 {
-			kHevcNalTrailN = 0,
-			kHevcNalTrailR = 1,
-			kHevcNalTsaN = 2,
-			kHevcNalTsaR = 3,
-			kHevcNalStsaN = 4,
-			kHevcNalStsaR = 5,
-			kHevcNalRadlN = 6,
-			kHevcNalRadlR = 7,
-			kHevcNalRaslN = 8,
-			kHevcNalRaslR = 9,
-			kHevcNalBlaWLp = 16,
-			kHevcNalBlaWRadl = 17,
-			kHevcNalBlaNLp = 18,
-			kHevcNalIdrWRadl = 19,
-			kHevcNalIdrNLp = 20,
-			kHevcNalCra = 21,
-			kHevcNalVps = 32,
-			kHevcNalSps = 33,
-			kHevcNalPps = 34,
-			kHevcNalAud = 35,
-			kHevcNalEos = 36,
-			kHevcNalEob = 37,
-			kHevcNalFd = 38,
-			kHevcNalPrefixSei = 39,
-			kHevcNalSuffixSei = 40,
+			NK_HevcNalType_Trail_N = 0,
+			NK_HevcNalType_Trail_R = 1,
+			NK_HevcNalType_Tsa_N = 2,
+			NK_HevcNalType_Tsa_R = 3,
+			NK_HevcNalType_Stsa_N = 4,
+			NK_HevcNalType_Stsa_R = 5,
+			NK_HevcNalType_Radl_N = 6,
+			NK_HevcNalType_Radl_R = 7,
+			NK_HevcNalType_Rasl_N = 8,
+			NK_HevcNalType_Rasl_R = 9,
+			NK_HevcNalType_Bla_W_Lp = 16,
+			NK_HevcNalType_Bla_W_Radl = 17,
+			NK_HevcNalType_Bla_N_Lp = 18,
+			NK_HevcNalType_Idr_W_Radl = 19,
+			NK_HevcNalType_Idr_N_Lp = 20,
+			NK_HevcNalType_Cra = 21,
+			NK_HevcNalType_Vps = 32,
+			NK_HevcNalType_Sps = 33,
+			NK_HevcNalType_Pps = 34,
+			NK_HevcNalType_Aud = 35,
+			NK_HevcNalType_Eos = 36,
+			NK_HevcNalType_Eob = 37,
+			NK_HevcNalType_Fd = 38,
+			NK_HevcNalType_Prefix_Sei = 39,
+			NK_HevcNalType_Suffix_Sei = 40,
 		};
 
 		// profile_tier_level() (§7.3.3) — seuls les champs "general_*" utiles à la
@@ -161,9 +161,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkHevcSliceType : nk_int32 {
-			kHevcSliceB = 0,
-			kHevcSliceP = 1,
-			kHevcSliceI = 2,
+			NK_HevcSliceType_B = 0,
+			NK_HevcSliceType_P = 1,
+			NK_HevcSliceType_I = 2,
 		};
 
 		// En-tête de slice — briques 2+3 : parsing COMPLET jusqu'à slice_qp_delta inclus

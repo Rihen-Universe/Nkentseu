@@ -99,7 +99,7 @@ namespace {
 		uint8 *rgb = (uint8 *)memory::NkAlloc((usize)w * h * 3);
 		for (int32 fr = 0; fr < nframes; ++fr) {
 			RenderFrame(rgb, w, h, fr, nframes);
-			if (!vw.WriteFrame(rgb, media::NkVideoInputFormat::RGB24)) {
+			if (!vw.WriteFrame(rgb, media::NkVideoInputFormat::NK_VideoInputFormat_RGB24)) {
 				::printf("  [ERREUR] trame %d\n", fr);
 				memory::NkFree(rgb);
 				vw.Close();
@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
 	// --- AVI MJPEG ---
 	{
 		++nbTotal;
-		const bool made = MakeVideo(pathMjpeg, media::NkVideoCodec::MJPEG, media::NkVideoContainer::AVI, W, H, FPS, N);
+		const bool made = MakeVideo(pathMjpeg, media::NkVideoCodec::NK_VideoCodec_MJPEG, media::NkVideoContainer::NK_VideoContainer_AVI, W, H, FPS, N);
 		int32 frames = 0;
 		const bool verified = made && VerifyAvi(pathMjpeg, frames);
 		::printf("[ %s ] AVI MJPEG -> %s  (%d trames)\n", verified && frames == N ? "OK " : "FAIL", pathMjpeg, frames);
@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
 	// --- AVI RAW BGR ---
 	{
 		++nbTotal;
-		const bool made = MakeVideo(pathRaw, media::NkVideoCodec::RAW_BGR, media::NkVideoContainer::AVI, W, H, FPS, N);
+		const bool made = MakeVideo(pathRaw, media::NkVideoCodec::NK_VideoCodec_Raw_BGR, media::NkVideoContainer::NK_VideoContainer_AVI, W, H, FPS, N);
 		int32 frames = 0;
 		const bool verified = made && VerifyAvi(pathRaw, frames);
 		::printf("[ %s ] AVI RAW   -> %s  (%d trames)\n", verified && frames == N ? "OK " : "FAIL", pathRaw, frames);
@@ -149,7 +149,7 @@ int main(int argc, char **argv) {
 	// --- MOV/MP4 MJPEG ---
 	{
 		++nbTotal;
-		const bool made = MakeVideo(pathMov, media::NkVideoCodec::MJPEG, media::NkVideoContainer::MOV, W, H, FPS, N);
+		const bool made = MakeVideo(pathMov, media::NkVideoCodec::NK_VideoCodec_MJPEG, media::NkVideoContainer::NK_VideoContainer_MOV, W, H, FPS, N);
 		// Vérif conteneur ISOBMFF : contient 'ftyp' + 'moov' + 'mdat'.
 		bool ok = made;
 		if (ok) {
@@ -184,12 +184,12 @@ int main(int argc, char **argv) {
 	{
 		++nbTotal;
 		media::NkImageSequenceWriter seq;
-		bool ok = seq.Open(outDir, "nkframe", W, H, media::NkImageSeqFormat::PNG, 4, 90);
+		bool ok = seq.Open(outDir, "nkframe", W, H, media::NkImageSeqFormat::NK_ImageSeqFormat_PNG, 4, 90);
 		if (ok) {
 			uint8 *rgb = (uint8 *)memory::NkAlloc((usize)W * H * 3);
 			for (int32 fr = 0; fr < 5 && ok; ++fr) { // 5 images d'exemple
 				RenderFrame(rgb, W, H, fr, N);
-				ok = seq.WriteFrame(rgb, media::NkVideoInputFormat::RGB24);
+				ok = seq.WriteFrame(rgb, media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 			}
 			memory::NkFree(rgb);
 			seq.Close();
@@ -211,7 +211,7 @@ int main(int argc, char **argv) {
 			uint8 *rgb = (uint8 *)memory::NkAlloc((usize)W * H * 3);
 			for (int32 fr = 0; fr < N && ok; ++fr) {
 				RenderFrame(rgb, W, H, fr, N);
-				ok = enc.WriteFrame(rgb, media::NkVideoInputFormat::RGB24);
+				ok = enc.WriteFrame(rgb, media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 			}
 			memory::NkFree(rgb);
 			enc.Close();
@@ -250,7 +250,7 @@ int main(int argc, char **argv) {
 							p[2] = 40;
 						}
 					}
-				ok = enc.WriteFrame(rgb, media::NkVideoInputFormat::RGB24);
+				ok = enc.WriteFrame(rgb, media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 			}
 			memory::NkFree(rgb);
 			enc.Close();

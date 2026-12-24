@@ -26,16 +26,16 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			enum NkPdfKind : uint8 {
-				NK_PDF_NULL = 0,
-				NK_PDF_BOOL,
-				NK_PDF_INT,
-				NK_PDF_REAL,
-				NK_PDF_STRING, // chaine litterale ou hexadecimale, deja decodee
-				NK_PDF_NAME,   // /Nom, sans la barre oblique, sequences #xx resolues
-				NK_PDF_ARRAY,
-				NK_PDF_DICT,
-				NK_PDF_STREAM, // dictionnaire + donnees brutes
-				NK_PDF_REF	   // « 12 0 R » : reference indirecte, a resoudre
+				NK_PdfKind_Null = 0,
+				NK_PdfKind_Bool,
+				NK_PdfKind_Int,
+				NK_PdfKind_Real,
+				NK_PdfKind_String, // chaine litterale ou hexadecimale, deja decodee
+				NK_PdfKind_Name,   // /Nom, sans la barre oblique, sequences #xx resolues
+				NK_PdfKind_Array,
+				NK_PdfKind_Dict,
+				NK_PdfKind_Stream, // dictionnaire + donnees brutes
+				NK_PdfKind_Ref	   // « 12 0 R » : reference indirecte, a resoudre
 			};
 
 			/**
@@ -44,7 +44,7 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfVal {
-					uint8 kind = NK_PDF_NULL;
+					uint8 kind = NK_PdfKind_Null;
 					double num = 0.0; // INT / REAL / BOOL
 
 					// STRING, NAME  : a = position dans le pool, b = longueur
@@ -60,19 +60,19 @@ namespace nkentseu {
 
 					/**
 					 * @brief Dit si la valeur est l'objet nul (aussi le résultat d'une recherche qui échoue).
-					 * @return Vrai pour NK_PDF_NULL.
+					 * @return Vrai pour NK_PdfKind_Null.
 					 */
-					bool IsNull() const { return kind == NK_PDF_NULL; }
+					bool IsNull() const { return kind == NK_PdfKind_Null; }
 					/**
 					 * @brief Dit si la valeur est un nombre.
-					 * @return Vrai pour NK_PDF_INT et NK_PDF_REAL ; faux pour un booléen.
+					 * @return Vrai pour NK_PdfKind_Int et NK_PdfKind_Real ; faux pour un booléen.
 					 */
-					bool IsNum() const { return kind == NK_PDF_INT || kind == NK_PDF_REAL; }
+					bool IsNum() const { return kind == NK_PdfKind_Int || kind == NK_PdfKind_Real; }
 					/**
 					 * @brief Dit si la valeur a des clés : un dictionnaire ou un flux.
-					 * @return Vrai pour NK_PDF_DICT et NK_PDF_STREAM.
+					 * @return Vrai pour NK_PdfKind_Dict et NK_PdfKind_Stream.
 					 */
-					bool IsDictLike() const { return kind == NK_PDF_DICT || kind == NK_PDF_STREAM; }
+					bool IsDictLike() const { return kind == NK_PdfKind_Dict || kind == NK_PdfKind_Stream; }
 			};
 
 			// Profondeur maximale d'imbrication et de chainage. Un PDF malforme peut
@@ -86,12 +86,12 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			enum NkPdfStatus : uint8 {
-				NK_PDF_OK = 0,
-				NK_PDF_ERR_OPEN,	  // fichier illisible
-				NK_PDF_ERR_SIGNATURE, // pas un PDF (%PDF- absent)
-				NK_PDF_ERR_XREF,	  // index introuvable ou incoherent
-				NK_PDF_ERR_ENCRYPTED, // /Encrypt : hors perimetre v1, dit franchement
-				NK_PDF_ERR_STRUCTURE  // catalogue ou arbre des pages inexploitable
+				NK_PdfStatus_OK = 0,
+				NK_PdfStatus_Err_Open,	  // fichier illisible
+				NK_PdfStatus_Err_Signature, // pas un PDF (%PDF- absent)
+				NK_PdfStatus_Err_Xref,	  // index introuvable ou incoherent
+				NK_PdfStatus_Err_Encrypted, // /Encrypt : hors perimetre v1, dit franchement
+				NK_PdfStatus_Err_Structure  // catalogue ou arbre des pages inexploitable
 			};
 
 			/**
@@ -102,7 +102,7 @@ namespace nkentseu {
 			class NkPdfDoc {
 				public:
 					/**
-					 * @brief Crée un document vide, dans l'état NK_PDF_ERR_OPEN.
+					 * @brief Crée un document vide, dans l'état NK_PdfStatus_Err_Open.
 					 */
 					NkPdfDoc() = default;
 					/**
@@ -123,17 +123,17 @@ namespace nkentseu {
 					/**
 					 * @brief Charge un document ; ferme d'abord le précédent.
 					 * @param path Chemin du fichier PDF.
-					 * @return NK_PDF_OK, ou la raison de l'échec : NK_PDF_ERR_OPEN (chemin nul ou vide, fichier de
-					 *         moins de 8 octets), NK_PDF_ERR_SIGNATURE (« %PDF- » absent des 1 024 premiers octets),
-					 *         NK_PDF_ERR_XREF (index illisible et aucun « N G obj » trouvé par balayage),
-					 *         NK_PDF_ERR_ENCRYPTED (/Encrypt dans le trailer), NK_PDF_ERR_STRUCTURE (pas d'arbre des
+					 * @return NK_PdfStatus_OK, ou la raison de l'échec : NK_PdfStatus_Err_Open (chemin nul ou vide, fichier de
+					 *         moins de 8 octets), NK_PdfStatus_Err_Signature (« %PDF- » absent des 1 024 premiers octets),
+					 *         NK_PdfStatus_Err_Xref (index illisible et aucun « N G obj » trouvé par balayage),
+					 *         NK_PdfStatus_Err_Encrypted (/Encrypt dans le trailer), NK_PdfStatus_Err_Structure (pas d'arbre des
 					 *         pages exploitable). La valeur est aussi gardée pour StatusCode.
 					 * @note Un index absent ou incohérent est remplacé par un balayage complet du fichier, comme le
 					 *       font les lecteurs courants sur les fichiers abîmés.
 					 */
 					NkPdfStatus Open(const char *path);
 					/**
-					 * @brief Libère tout et remet l'état à NK_PDF_ERR_OPEN.
+					 * @brief Libère tout et remet l'état à NK_PdfStatus_Err_Open.
 					 */
 					void Close();
 
@@ -143,13 +143,13 @@ namespace nkentseu {
 					// type (details dans NkX11Clean.h). C'est a notre nom de ceder.
 					/**
 					 * @brief L'état du dernier chargement.
-					 * @return NK_PDF_OK après un Open réussi ; NK_PDF_ERR_OPEN avant tout Open et après Close.
+					 * @return NK_PdfStatus_OK après un Open réussi ; NK_PdfStatus_Err_Open avant tout Open et après Close.
 					 * @note Le nom n'est surtout pas Status : X11 définit « #define Status int » (voir NkX11Clean.h).
 					 */
 					NkPdfStatus StatusCode() const { return mStatus; }
 					/**
 					 * @brief Le message, en français, de l'état courant, prêt à afficher.
-					 * @return Une chaîne constante ; vide pour NK_PDF_OK.
+					 * @return Une chaîne constante ; vide pour NK_PdfStatus_OK.
 					 */
 					const char *StatusText() const;
 
@@ -240,11 +240,11 @@ namespace nkentseu {
 					 * @param arr Le tableau.
 					 * @return Le nombre d'éléments ; 0 si arr n'est pas un tableau.
 					 */
-					int32 ArraySize(const NkPdfVal &arr) const { return arr.kind == NK_PDF_ARRAY ? arr.b : 0; }
+					int32 ArraySize(const NkPdfVal &arr) const { return arr.kind == NK_PdfKind_Array ? arr.b : 0; }
 
 					/**
 					 * @brief Le texte d'un nom ou d'une chaîne, déjà décodé.
-					 * @param v Un NK_PDF_NAME ou un NK_PDF_STRING.
+					 * @param v Un NK_PdfKind_Name ou un NK_PdfKind_String.
 					 * @param len Si non nul, reçoit la longueur en octets (0 pour un autre type) ; le texte peut contenir
 					 *        des octets nuls, seule cette longueur fait foi.
 					 * @return Un pointeur dans le stock du document, valable tant qu'il vit ; jamais nul ("" pour un autre
@@ -255,7 +255,7 @@ namespace nkentseu {
 					 * @brief Dit si une valeur est le nom PDF donné.
 					 * @param v La valeur.
 					 * @param name Le nom attendu, sans barre oblique, terminé par un zéro.
-					 * @return Vrai si v est un NK_PDF_NAME de même texte, à l'octet près ; faux sinon.
+					 * @return Vrai si v est un NK_PdfKind_Name de même texte, à l'octet près ; faux sinon.
 					 */
 					bool NameIs(const NkPdfVal &v, const char *name) const;
 
@@ -378,7 +378,7 @@ namespace nkentseu {
 					NkVector<uint8> mBuf;	// contenu integral du fichier
 					NkString mPool;			// noms et chaines, concatenes
 					NkString mUnsupported;	// 1er filtre non supporte rencontre
-					NkPdfStatus mStatus = NK_PDF_ERR_OPEN;
+					NkPdfStatus mStatus = NK_PdfStatus_Err_Open;
 
 					// Arene. `mutable` : le chargement d'un objet est PARESSEUX, donc
 					// declenche par des accesseurs const (Resolve/DictGet). L'etat

@@ -238,7 +238,7 @@ namespace nkentseu {
 			if (!nal || size < 4)
 				return false;
 			const int32 nalType = (nal[0] >> 1) & 0x3F;
-			if (nalType != kHevcNalVps)
+			if (nalType != NK_HevcNalType_Vps)
 				return false;
 			NkVector<uint8> rbsp;
 			Deemulate(nal + 2, size - 2, rbsp); // après les 2 octets d'en-tête NAL
@@ -258,7 +258,7 @@ namespace nkentseu {
 			if (!nal || size < 4)
 				return false;
 			const int32 nalType = (nal[0] >> 1) & 0x3F;
-			if (nalType != kHevcNalSps)
+			if (nalType != NK_HevcNalType_Sps)
 				return false;
 			NkVector<uint8> rbsp;
 			Deemulate(nal + 2, size - 2, rbsp);
@@ -350,7 +350,7 @@ namespace nkentseu {
 			if (!nal || size < 4)
 				return false;
 			const int32 nalType = (nal[0] >> 1) & 0x3F;
-			if (nalType != kHevcNalPps)
+			if (nalType != NK_HevcNalType_Pps)
 				return false;
 			NkVector<uint8> rbsp;
 			Deemulate(nal + 2, size - 2, rbsp);
@@ -424,14 +424,14 @@ namespace nkentseu {
 			if (nalType > 31) // au-delà de 31 = non-VCL (VPS/SPS/PPS/SEI/…), pas une slice
 				return false;
 			out.nalType = nalType;
-			out.isIdr = (nalType == kHevcNalIdrWRadl || nalType == kHevcNalIdrNLp);
+			out.isIdr = (nalType == NK_HevcNalType_Idr_W_Radl || nalType == NK_HevcNalType_Idr_N_Lp);
 			NkVector<uint8> rbsp;
 			Deemulate(nal + 2, size - 2, rbsp);
 			if (rbsp.Size() < 1)
 				return false;
 			NkH264BitReader br(rbsp.Data(), (usize)rbsp.Size());
 			out.firstSliceSegmentInPic = br.U1() != 0;
-			if (nalType >= kHevcNalBlaWLp && nalType <= 23) // BLA_W_LP(16)..RSV_IRAP_VCL23(23)
+			if (nalType >= NK_HevcNalType_Bla_W_Lp && nalType <= 23) // BLA_W_LP(16)..RSV_IRAP_VCL23(23)
 				out.noOutputOfPriorPics = br.U1() != 0;
 			out.ppsId = (int32)br.UE();
 			if (!out.firstSliceSegmentInPic) {
@@ -505,8 +505,8 @@ namespace nkentseu {
 					if (sps.chromaFormatIdc != 0 && !sps.separateColourPlane) // ChromaArrayType != 0
 						out.saoChroma = br.U1() != 0;
 				}
-				if (out.sliceType == kHevcSliceP || out.sliceType == kHevcSliceB) {
-					const bool isB = (out.sliceType == kHevcSliceB);
+				if (out.sliceType == NK_HevcSliceType_P || out.sliceType == NK_HevcSliceType_B) {
+					const bool isB = (out.sliceType == NK_HevcSliceType_B);
 					out.numRefIdxL0Active = pps.numRefIdxL0DefaultActive;
 					out.numRefIdxL1Active = isB ? pps.numRefIdxL1DefaultActive : 0;
 					if (br.U1()) { // num_ref_idx_active_override_flag
@@ -712,17 +712,17 @@ namespace nkentseu {
 			// 2 octets HEVC (contre 1 en H.264) — vérifie l'extraction type/layer/temporal.
 			uint8 buf[] = {
 				0, 0, 0, 1,										// start code
-				(uint8)(kHevcNalVps << 1), 0x01, 0xAA, 0xBB,	// VPS : layer=0, temporal_id_plus1=1
+				(uint8)(NK_HevcNalType_Vps << 1), 0x01, 0xAA, 0xBB,	// VPS : layer=0, temporal_id_plus1=1
 				0, 0, 0, 1,										// start code
-				(uint8)(kHevcNalSps << 1), 0x01, 0xCC, 0xDD, 0xEE, // SPS : layer=0, temporal_id_plus1=1
+				(uint8)(NK_HevcNalType_Sps << 1), 0x01, 0xCC, 0xDD, 0xEE, // SPS : layer=0, temporal_id_plus1=1
 			};
 			NkVector<NkHevcNal> nals;
 			NkHevcDecoder::SplitNalsAnnexB(buf, sizeof(buf), nals);
 			if (nals.Size() != 2)
 				return false;
-			if (nals[0].type != kHevcNalVps || nals[0].layerId != 0 || nals[0].temporalId != 0)
+			if (nals[0].type != NK_HevcNalType_Vps || nals[0].layerId != 0 || nals[0].temporalId != 0)
 				return false;
-			if (nals[1].type != kHevcNalSps || nals[1].layerId != 0 || nals[1].temporalId != 0)
+			if (nals[1].type != NK_HevcNalType_Sps || nals[1].layerId != 0 || nals[1].temporalId != 0)
 				return false;
 			if (nals[0].size != 4 || nals[1].size != 5) // en-tête (2) + charge utile factice
 				return false;
@@ -774,7 +774,7 @@ namespace nkentseu {
 				return false;
 			if (!sh.valid || !sh.firstSliceSegmentInPic || sh.noOutputOfPriorPics)
 				return false;
-			if (sh.ppsId != 0 || sh.sliceType != kHevcSliceI || !sh.isIdr)
+			if (sh.ppsId != 0 || sh.sliceType != NK_HevcSliceType_I || !sh.isIdr)
 				return false;
 
 			// ComputePoc (brique 9) : IDR -> 0 ; sans wraparound (poc = lsb direct, cas de

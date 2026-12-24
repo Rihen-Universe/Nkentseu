@@ -36,7 +36,7 @@ namespace nkentseu {
 			}
 
 			NkVideoInputFormat FmtOf(int32 channels) {
-				return channels == 4 ? NkVideoInputFormat::RGBA32 : NkVideoInputFormat::RGB24;
+				return channels == 4 ? NkVideoInputFormat::NK_VideoInputFormat_RGBA32 : NkVideoInputFormat::NK_VideoInputFormat_RGB24;
 			}
 
 			// Sink polymorphe (par extension) : H.264 (.mp4/.mov) ou NkVideoWriter (.avi/.m1v/.mpg).
@@ -57,11 +57,11 @@ namespace nkentseu {
 						cfg.fpsDen = fpsDen;
 						cfg.quality = quality;
 						if (EndsWith(out, ".avi")) {
-							cfg.codec = NkVideoCodec::MJPEG;
-							cfg.container = NkVideoContainer::AVI;
+							cfg.codec = NkVideoCodec::NK_VideoCodec_MJPEG;
+							cfg.container = NkVideoContainer::NK_VideoContainer_AVI;
 						} else if (EndsWith(out, ".m1v") || EndsWith(out, ".mpg") || EndsWith(out, ".mpeg")) {
-							cfg.codec = NkVideoCodec::MPEG1;
-							cfg.container = NkVideoContainer::ELEMENTARY;
+							cfg.codec = NkVideoCodec::NK_VideoCodec_MPEG1;
+							cfg.container = NkVideoContainer::NK_VideoContainer_Elementary;
 						} else {
 							return false;
 						}

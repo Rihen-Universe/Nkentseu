@@ -83,22 +83,22 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkVp9FrameType : nk_int32 {
-			kVp9KeyFrame = 0,
-			kVp9NonKeyFrame = 1
+			NK_Vp9FrameType_Key_Frame = 0,
+			NK_Vp9FrameType_Non_Key_Frame = 1
 		};
 
 		// Filtres d'interpolation (§6.2.5).
 		/**
-		 * @brief Le filtre d'interpolation de la compensation de mouvement (§6.2.5) ; kVp9Switchable le choisit par
+		 * @brief Le filtre d'interpolation de la compensation de mouvement (§6.2.5) ; NK_Vp9InterpFilter_Switchable le choisit par
 		 *        bloc.
 		 * @ingroup MediaModule
 		 */
 		enum NkVp9InterpFilter : nk_int32 {
-			kVp9Eighttap = 0,
-			kVp9EighttapSmooth = 1,
-			kVp9EighttapSharp = 2,
-			kVp9Bilinear = 3,
-			kVp9Switchable = 4
+			NK_Vp9InterpFilter_Eight_Tap = 0,
+			NK_Vp9InterpFilter_Eight_Tap_Smooth = 1,
+			NK_Vp9InterpFilter_Eight_Tap_Sharp = 2,
+			NK_Vp9InterpFilter_Bilinear = 3,
+			NK_Vp9InterpFilter_Switchable = 4
 		};
 
 		// En-tête de trame NON COMPRESSÉ (§6.2 uncompressed_header). Les champs non
@@ -114,7 +114,7 @@ namespace nkentseu {
 				int32 frameToShowMapIdx = 0;
 
 				int32 profile = 0; // 0-3
-				int32 frameType = kVp9KeyFrame;
+				int32 frameType = NK_Vp9FrameType_Key_Frame;
 				bool showFrame = false;
 				bool errorResilient = false;
 				bool intraOnly = false; // non-key sans référence inter (fond d'écran/refresh)
@@ -138,7 +138,7 @@ namespace nkentseu {
 				int32 refFrameIdx[3] = {0, 0, 0};	  // LAST/GOLDEN/ALTREF -> slot 0-7
 				bool refFrameSignBias[3] = {false, false, false};
 				bool allowHighPrecisionMv = false;
-				int32 interpFilter = kVp9Switchable;
+				int32 interpFilter = NK_Vp9InterpFilter_Switchable;
 
 				// Contexte/parallélisme.
 				bool refreshFrameContext = false;
@@ -196,9 +196,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkVp9ReferenceMode : nk_int32 {
-			kVp9SingleReference = 0,
-			kVp9CompoundReference = 1,
-			kVp9ReferenceModeSelect = 2
+			NK_Vp9ReferenceMode_Single_Reference = 0,
+			NK_Vp9ReferenceMode_Compound_Reference = 1,
+			NK_Vp9ReferenceMode_Select = 2
 		};
 
 		// Composante de vecteur de mouvement (nmv_component).

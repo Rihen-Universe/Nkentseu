@@ -26,9 +26,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkVideoCodec {
-			RAW_BGR, // non compressé (DIB) — gros fichiers, qualité parfaite
-			MJPEG,	 // Motion-JPEG (chaque trame = JPEG, via NKImage) — compressé, universel
-			MPEG1,	 // MPEG-1 Video (vrai codec DCT, I-frames) → flux élémentaire .m1v
+			NK_VideoCodec_Raw_BGR, // non compressé (DIB) — gros fichiers, qualité parfaite
+			NK_VideoCodec_MJPEG,	 // Motion-JPEG (chaque trame = JPEG, via NKImage) — compressé, universel
+			NK_VideoCodec_MPEG1,	 // MPEG-1 Video (vrai codec DCT, I-frames) → flux élémentaire .m1v
 		};
 
 		/**
@@ -36,9 +36,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkVideoContainer {
-			AVI,		// RIFF — implémenté (RAW + MJPEG)
-			MOV,		// QuickTime/MP4 (ISOBMFF) — implémenté (MJPEG)
-			ELEMENTARY, // flux élémentaire brut (MPEG-1 → .m1v)
+			NK_VideoContainer_AVI,		// RIFF — implémenté (RAW + MJPEG)
+			NK_VideoContainer_MOV,		// QuickTime/MP4 (ISOBMFF) — implémenté (MJPEG)
+			NK_VideoContainer_Elementary, // flux élémentaire brut (MPEG-1 → .m1v)
 		};
 
 		// (NkVideoInputFormat est défini dans NkVideoTypes.h.)
@@ -52,13 +52,13 @@ namespace nkentseu {
 				int32 height = 0;
 				int32 fpsNum = 30; // fps = fpsNum / fpsDen
 				int32 fpsDen = 1;
-				NkVideoCodec codec = NkVideoCodec::MJPEG;
-				NkVideoContainer container = NkVideoContainer::AVI;
+				NkVideoCodec codec = NkVideoCodec::NK_VideoCodec_MJPEG;
+				NkVideoContainer container = NkVideoContainer::NK_VideoContainer_AVI;
 				int32 quality = 90; // qualité MJPEG (1..100)
 
 				// Piste audio PCM s16 entrelacé (optionnelle) — 0 = vidéo muette.
 				// Supportée par AVI (flux '01wb' WAVE_FORMAT_PCM) et MOV/MP4 ('sowt').
-				// Non supportée par ELEMENTARY/MPEG1 (Open échoue si demandée).
+				// Non supportée par NK_VideoContainer_Elementary/MPEG1 (Open échoue si demandée).
 				int32 audioSampleRate = 0;
 				int32 audioChannels = 0;
 		};
@@ -83,7 +83,7 @@ namespace nkentseu {
 				 * @brief Encode une image et l'écrit dans le conteneur.
 				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt ; l'appelant garde
 				 *        la mémoire.
-				 * @param fmt La disposition des pixels (RGB24, RGBA32 ou BGR24).
+				 * @param fmt La disposition des pixels (NK_VideoInputFormat_RGB24, NK_VideoInputFormat_RGBA32 ou NK_VideoInputFormat_BGR24).
 				 * @return Faux si l'objet n'est pas ouvert, si pixels est nul, ou si l'encodage ou l'écriture échoue ; vrai
 				 *         sinon.
 				 */
@@ -118,9 +118,9 @@ namespace nkentseu {
 				 * @return Le compte du codec ou du conteneur actif (MPEG-1, MOV ou AVI).
 				 */
 				int32 FrameCount() const {
-					if (mCfg.codec == NkVideoCodec::MPEG1)
+					if (mCfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1)
 						return mMpeg1.FrameCount();
-					return (mCfg.container == NkVideoContainer::MOV) ? mMov.FrameCount() : mAvi.FrameCount();
+					return (mCfg.container == NkVideoContainer::NK_VideoContainer_MOV) ? mMov.FrameCount() : mAvi.FrameCount();
 				}
 
 			private:

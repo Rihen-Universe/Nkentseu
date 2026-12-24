@@ -50,7 +50,7 @@ namespace nkentseu {
 				 * @brief Encode une image (I en début de gop, P sinon) et l'écrit ; l'en-tête de séquence précède la
 				 *        première.
 				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt.
-				 * @param fmt RGBA32, ou une disposition à 3 octets par pixel.
+				 * @param fmt NK_VideoInputFormat_RGBA32 (4 octets par pixel), ou une disposition à 3 octets par pixel.
 				 * @return Faux si l'encodeur n'est pas ouvert ou si pixels est nul ; vrai sinon.
 				 */
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);

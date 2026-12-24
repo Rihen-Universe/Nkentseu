@@ -21,12 +21,12 @@ namespace nkentseu {
 		 * @brief Le mode de codage d'un paquet : SILK seul, hybride ou CELT seul.
 		 * @ingroup MediaModule
 		 */
-		enum class NkOpusMode { NK_SILK_ONLY, NK_HYBRID, NK_CELT_ONLY };
+		enum class NkOpusMode { NK_OpusMode_Silk_Only, NK_OpusMode_Hybrid, NK_OpusMode_Celt_Only };
 		/**
 		 * @brief La bande passante codée : 4, 6, 8, 12 ou 20 kHz.
 		 * @ingroup MediaModule
 		 */
-		enum class NkOpusBandwidth { NK_NB, NK_MB, NK_WB, NK_SWB, NK_FB }; // 4/6/8/12/20 kHz
+		enum class NkOpusBandwidth { NK_OpusBandwidth_Nb, NK_OpusBandwidth_Mb, NK_OpusBandwidth_Wb, NK_OpusBandwidth_Swb, NK_OpusBandwidth_Fb }; // 4/6/8/12/20 kHz
 
 		/**
 		 * @brief La position et la taille d'une trame dans son paquet.
@@ -45,8 +45,8 @@ namespace nkentseu {
 		struct NkOpusPacketInfo {
 				int32 config = 0; // 0..31 (haut de l'octet TOC)
 				bool stereo = false;
-				NkOpusMode mode = NkOpusMode::NK_CELT_ONLY;
-				NkOpusBandwidth bandwidth = NkOpusBandwidth::NK_FB;
+				NkOpusMode mode = NkOpusMode::NK_OpusMode_Celt_Only;
+				NkOpusBandwidth bandwidth = NkOpusBandwidth::NK_OpusBandwidth_Fb;
 				float32 frameSizeMs = 20.0f;
 				int32 frameCount = 0;
 				NkOpusFrame frames[48];

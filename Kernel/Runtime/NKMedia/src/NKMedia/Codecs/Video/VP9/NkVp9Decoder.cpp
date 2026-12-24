@@ -1577,13 +1577,13 @@ namespace nkentseu {
 					return;
 				}
 				int32 mode = st.referenceMode;
-				if (mode == kVp9ReferenceModeSelect) {
+				if (mode == NK_Vp9ReferenceMode_Select) {
 					const int32 rmCtx = GetReferenceModeContext(st);
 					mode = bd.GetBool(st.fc->compInterProb[rmCtx]);
 					if (st.counts)
 						++st.counts->compInter[rmCtx][mode];
 				}
-				if (mode == kVp9CompoundReference) {
+				if (mode == NK_Vp9ReferenceMode_Compound_Reference) {
 					const int32 idx = st.signBias[st.compFixedRef];
 					const int32 ctx = GetPredContextCompRefP(st);
 					const int32 bit = bd.GetBool(st.fc->compRefProb[ctx]);
@@ -2813,7 +2813,7 @@ namespace nkentseu {
 			out.showFrame = rb.Bit() != 0;
 			out.errorResilient = rb.Bit() != 0;
 
-			if (out.frameType == kVp9KeyFrame) {
+			if (out.frameType == NK_Vp9FrameType_Key_Frame) {
 				if (!ReadSyncCode(rb))
 					return false;
 				if (!ReadColorConfig(rb, out))
@@ -2872,10 +2872,10 @@ namespace nkentseu {
 					// read_interp_filter : 1 bit switchable, sinon 2 bits
 					// {smooth, eighttap, sharp, bilinear}.
 					if (rb.Bit()) {
-						out.interpFilter = kVp9Switchable;
+						out.interpFilter = NK_Vp9InterpFilter_Switchable;
 					} else {
-						static const int32 kMap[4] = {kVp9EighttapSmooth, kVp9Eighttap,
-													  kVp9EighttapSharp, kVp9Bilinear};
+						static const int32 kMap[4] = {NK_Vp9InterpFilter_Eight_Tap_Smooth, NK_Vp9InterpFilter_Eight_Tap,
+													  NK_Vp9InterpFilter_Eight_Tap_Sharp, NK_Vp9InterpFilter_Bilinear};
 						out.interpFilter = kMap[rb.Literal(2)];
 					}
 				}
@@ -3017,15 +3017,15 @@ namespace nkentseu {
 			for (int32 k = 0; k < 3; ++k)
 				DiffUpdateProb(bd, fc.skipProbs[k]);
 
-			out.referenceMode = kVp9SingleReference;
-			const bool intraOnlyFrame = (hdr.frameType == kVp9KeyFrame) || hdr.intraOnly;
+			out.referenceMode = NK_Vp9ReferenceMode_Single_Reference;
+			const bool intraOnlyFrame = (hdr.frameType == NK_Vp9FrameType_Key_Frame) || hdr.intraOnly;
 			if (!intraOnlyFrame) {
 				// inter modes.
 				for (int32 i = 0; i < 7; ++i)
 					for (int32 j = 0; j < 3; ++j)
 						DiffUpdateProb(bd, fc.interModeProbs[i][j]);
 				// filtre switchable.
-				if (hdr.interpFilter == kVp9Switchable)
+				if (hdr.interpFilter == NK_Vp9InterpFilter_Switchable)
 					for (int32 i = 0; i < 4; ++i)
 						for (int32 j = 0; j < 2; ++j)
 							DiffUpdateProb(bd, fc.switchableInterpProb[i][j]);
@@ -3035,21 +3035,21 @@ namespace nkentseu {
 				// reference mode : compound possible ssi les sign bias divergent.
 				const bool compAllowed = (hdr.refFrameSignBias[1] != hdr.refFrameSignBias[0]) ||
 										 (hdr.refFrameSignBias[2] != hdr.refFrameSignBias[0]);
-				int32 refMode = kVp9SingleReference;
+				int32 refMode = NK_Vp9ReferenceMode_Single_Reference;
 				if (compAllowed) {
 					if (bd.GetFlag())
-						refMode = bd.GetFlag() ? kVp9ReferenceModeSelect : kVp9CompoundReference;
+						refMode = bd.GetFlag() ? NK_Vp9ReferenceMode_Select : NK_Vp9ReferenceMode_Compound_Reference;
 				}
 				out.referenceMode = refMode;
-				if (refMode == kVp9ReferenceModeSelect)
+				if (refMode == NK_Vp9ReferenceMode_Select)
 					for (int32 i = 0; i < 5; ++i)
 						DiffUpdateProb(bd, fc.compInterProb[i]);
-				if (refMode != kVp9CompoundReference)
+				if (refMode != NK_Vp9ReferenceMode_Compound_Reference)
 					for (int32 i = 0; i < 5; ++i) {
 						DiffUpdateProb(bd, fc.singleRefProb[i][0]);
 						DiffUpdateProb(bd, fc.singleRefProb[i][1]);
 					}
-				if (refMode != kVp9SingleReference)
+				if (refMode != NK_Vp9ReferenceMode_Single_Reference)
 					for (int32 i = 0; i < 5; ++i)
 						DiffUpdateProb(bd, fc.compRefProb[i]);
 				// modes Y.
@@ -3293,7 +3293,7 @@ namespace nkentseu {
 			void SetupPastIndependence(NkVp9EntropyState &entropy, const NkVp9FrameHeader &hdr) {
 				NkVp9FrameContext def;
 				NkVp9Decoder::InitDefaultFrameContext(def);
-				const bool intraOnly = (hdr.frameType == kVp9KeyFrame) || hdr.intraOnly;
+				const bool intraOnly = (hdr.frameType == NK_Vp9FrameType_Key_Frame) || hdr.intraOnly;
 				if (intraOnly || hdr.errorResilient || hdr.resetFrameContext == 3) {
 					for (int32 i = 0; i < 4; ++i)
 						entropy.frameContexts[i] = def;
@@ -3381,7 +3381,7 @@ namespace nkentseu {
 			stats = NkVp9Decoder::NkTileParseStats{};
 			if (tileData == nullptr || tileSize == 0 || hdr.width <= 0 || hdr.height <= 0)
 				return false;
-			if (hdr.frameType != kVp9KeyFrame && !hdr.intraOnly)
+			if (hdr.frameType != NK_Vp9FrameType_Key_Frame && !hdr.intraOnly)
 				return false; // intra seulement (l'inter = briques suivantes)
 
 			FrameParseState st;
@@ -3571,7 +3571,7 @@ namespace nkentseu {
 				stats = NkVp9Decoder::NkTileParseStats{};
 				if (tileData == nullptr || tileSize == 0 || hdr.width <= 0 || hdr.height <= 0)
 					return false;
-				if (hdr.frameType == kVp9KeyFrame || hdr.intraOnly)
+				if (hdr.frameType == NK_Vp9FrameType_Key_Frame || hdr.intraOnly)
 					return false; // trames clés/intra-only = ParseOrDecodeKeyContent
 
 				FrameParseState st;
@@ -3771,7 +3771,7 @@ namespace nkentseu {
 			NkVp9FrameHeader hdr;
 			if (!ParseUncompressedHeader(frame, size, hdr))
 				return false;
-			if (hdr.showExistingFrame || (hdr.frameType != kVp9KeyFrame && !hdr.intraOnly))
+			if (hdr.showExistingFrame || (hdr.frameType != NK_Vp9FrameType_Key_Frame && !hdr.intraOnly))
 				return false;
 			const usize hdrBytes = (usize)hdr.uncompressedBytes + (usize)hdr.headerSizeBytes;
 			if (hdrBytes >= size || hdr.headerSizeBytes <= 0)
@@ -3883,7 +3883,7 @@ namespace nkentseu {
 			NkVp9FrameHeader hdr;
 			if (!ParseUncompressedHeader(frame, size, hdr, guessW, guessH))
 				return false;
-			if (hdr.showExistingFrame || hdr.frameType == kVp9KeyFrame || hdr.intraOnly)
+			if (hdr.showExistingFrame || hdr.frameType == NK_Vp9FrameType_Key_Frame || hdr.intraOnly)
 				return false;
 			if (hdr.width <= 0 || hdr.height <= 0)
 				return false; // taille héritée non résolue (sentinelle négative)
@@ -4041,7 +4041,7 @@ namespace nkentseu {
 				NkVp9FrameHeader h;
 				if (!NkVp9Decoder::ParseUncompressedHeader(bits, sizeof(bits), h))
 					return false;
-				if (h.frameType != kVp9KeyFrame || !h.showFrame || h.width != 64 || h.height != 48)
+				if (h.frameType != NK_Vp9FrameType_Key_Frame || !h.showFrame || h.width != 64 || h.height != 48)
 					return false;
 				if (h.colorSpace != 1 || h.bitDepth != 8 || h.subsamplingX != 1 || h.subsamplingY != 1)
 					return false;

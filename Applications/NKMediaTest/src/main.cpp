@@ -64,9 +64,9 @@ using namespace nkentseu;
 
 static const char *TrackTypeName(media::NkMediaTrackType t) {
 	switch (t) {
-		case media::NkMediaTrackType::NK_AUDIO:
+		case media::NkMediaTrackType::NK_MediaTrackType_Audio:
 			return "audio";
-		case media::NkMediaTrackType::NK_VIDEO:
+		case media::NkMediaTrackType::NK_MediaTrackType_Video:
 			return "video";
 		default:
 			return "?";
@@ -122,7 +122,7 @@ int main(int argc, char **argv) {
 				ok = false;
 				break;
 			}
-			if (!enc.WriteFrame(image, media::NkVideoInputFormat::RGB24)) {
+			if (!enc.WriteFrame(image, media::NkVideoInputFormat::NK_VideoInputFormat_RGB24)) {
 				printf("[ERREUR] l'encodeur refuse l'image %d\n", (int)n);
 				ok = false;
 				break;
@@ -324,16 +324,16 @@ int main(int argc, char **argv) {
 			media::NkVideoRecorder rec;
 			if (rec.Begin("nkq_h264.mp4", W, H, FR, 1)) {
 				for (int i = 0; i < FR; ++i)
-					rec.PushVideo(px, media::NkVideoInputFormat::RGBA32, false);
+					rec.PushVideo(px, media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32, false);
 				rec.End();
 			}
 		}
 		// MJPEG via NkVideoRecorder (codec=MJPEG dans Begin) — teste le NOUVEAU chemin recorder.
 		{
 			media::NkVideoRecorder rec;
-			if (rec.Begin("nkq_recmjpeg.mp4", W, H, FR, 1, 20, 32, media::NkRecorderCodec::MJPEG, 92)) {
+			if (rec.Begin("nkq_recmjpeg.mp4", W, H, FR, 1, 20, 32, media::NkRecorderCodec::NK_RecorderCodec_MJPEG, 92)) {
 				for (int i = 0; i < FR; ++i)
-					rec.PushVideo(px, media::NkVideoInputFormat::RGBA32, false);
+					rec.PushVideo(px, media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32, false);
 				rec.End();
 			}
 		}
@@ -344,12 +344,12 @@ int main(int argc, char **argv) {
 			cfg.width = W;
 			cfg.height = H;
 			cfg.fpsNum = FR;
-			cfg.codec = media::NkVideoCodec::MJPEG;
-			cfg.container = media::NkVideoContainer::MOV;
+			cfg.codec = media::NkVideoCodec::NK_VideoCodec_MJPEG;
+			cfg.container = media::NkVideoContainer::NK_VideoContainer_MOV;
 			cfg.quality = 92;
 			if (w.Open("nkq_mjpeg.mov", cfg)) {
 				for (int i = 0; i < FR; ++i)
-					w.WriteFrame(px, media::NkVideoInputFormat::RGBA32);
+					w.WriteFrame(px, media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32);
 				w.Close();
 			}
 		}
@@ -407,9 +407,9 @@ int main(int argc, char **argv) {
 		for (uint64 i = 0; i < info.tracks.Size(); ++i) {
 			const media::NkMediaTrack &t = info.tracks[i];
 			printf("  [%d] %-5s codec=%-6s", (int)i, TrackTypeName(t.type), t.codec.CStr());
-			if (t.type == media::NkMediaTrackType::NK_AUDIO)
+			if (t.type == media::NkMediaTrackType::NK_MediaTrackType_Audio)
 				printf(" %d Hz, %d canal(aux)", t.sampleRate, t.channels);
-			if (t.type == media::NkMediaTrackType::NK_VIDEO)
+			if (t.type == media::NkMediaTrackType::NK_MediaTrackType_Video)
 				printf(" %dx%d", t.width, t.height);
 			printf("\n");
 		}
@@ -433,8 +433,8 @@ int main(int argc, char **argv) {
 			if (au && au->codec == NkString("opus") && packets.Size() > 0) {
 				media::NkOpusPacketInfo op;
 				if (media::NkOpusPacket::Parse(bytes.Data() + packets[0].offset, packets[0].size, op)) {
-					const char *modeName = op.mode == media::NkOpusMode::NK_SILK_ONLY ? "SILK"
-										   : op.mode == media::NkOpusMode::NK_HYBRID ? "Hybrid" : "CELT";
+					const char *modeName = op.mode == media::NkOpusMode::NK_OpusMode_Silk_Only ? "SILK"
+										   : op.mode == media::NkOpusMode::NK_OpusMode_Hybrid ? "Hybrid" : "CELT";
 					printf("  Opus TOC    : config=%d mode=%s %.1fms %s frames=%d\n", op.config, modeName,
 						   op.frameSizeMs, op.stereo ? "stereo" : "mono", op.frameCount);
 				}
@@ -828,7 +828,7 @@ int main(int argc, char **argv) {
 			enc.EnableReconDump("h264_recon.yuv"); // validation déblocage vs ffmpeg
 			for (int32 f = 0; f < 12; ++f) {
 				fillFrame(f);
-				enc.WriteFrame(frame.Data(), media::NkVideoInputFormat::RGB24);
+				enc.WriteFrame(frame.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 			}
 			enc.Close();
 			printf("[i] Flux H.264 ecrit : %s (12 trames 128x96, QP26)\n", path);
@@ -853,7 +853,7 @@ int main(int argc, char **argv) {
 			int64 phase = 0;
 			for (int32 f = 0; f < 12; ++f) {
 				fillFrame(f);
-				encMp4.WriteFrame(frame.Data(), media::NkVideoInputFormat::RGB24);
+				encMp4.WriteFrame(frame.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 				for (int32 i = 0; i < aPerFrame; ++i, ++phase) {
 					const double tt = (double)phase / rate;
 					t440[(uint64)i] = (int16)(8000.0 * nkentseu::math::NkSin((float32)(6.2831853 * 440.0 * tt)));
@@ -894,10 +894,10 @@ int main(int argc, char **argv) {
 		// (a) écrit une séquence PNG puis la convertit en MP4.
 		{
 			media::NkImageSequenceWriter seq;
-			if (seq.Open(".", "cvframe", W, H, media::NkImageSeqFormat::PNG, 3)) {
+			if (seq.Open(".", "cvframe", W, H, media::NkImageSeqFormat::NK_ImageSeqFormat_PNG, 3)) {
 				for (int32 f = 0; f < 10; ++f) {
 					fill(f);
-					seq.WriteFrame(fr.Data(), media::NkVideoInputFormat::RGB24);
+					seq.WriteFrame(fr.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 				}
 				seq.Close();
 			}
@@ -913,12 +913,12 @@ int main(int argc, char **argv) {
 			cfg.height = H;
 			cfg.fpsNum = 25;
 			cfg.fpsDen = 1;
-			cfg.codec = media::NkVideoCodec::MJPEG;
-			cfg.container = media::NkVideoContainer::AVI;
+			cfg.codec = media::NkVideoCodec::NK_VideoCodec_MJPEG;
+			cfg.container = media::NkVideoContainer::NK_VideoContainer_AVI;
 			if (avi.Open("conv_src.avi", cfg)) {
 				for (int32 f = 0; f < 10; ++f) {
 					fill(f);
-					avi.WriteFrame(fr.Data(), media::NkVideoInputFormat::RGB24);
+					avi.WriteFrame(fr.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGB24);
 				}
 				avi.Close();
 			}
@@ -958,7 +958,7 @@ int main(int argc, char **argv) {
 							p[2] = 0;
 						}
 					}
-				rec.PushVideo(fb.Data(), media::NkVideoInputFormat::RGBA32); // trame capturée
+				rec.PushVideo(fb.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32); // trame capturée
 				for (int32 i = 0; i < aPerFrame; ++i, ++ph) {
 					const double t = (double)ph / rate;
 					af[(uint64)i] = (int16)(8000.0 * nkentseu::math::NkSin((float32)(6.2831853 * 440.0 * t)));

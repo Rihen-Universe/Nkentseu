@@ -28,14 +28,14 @@ namespace nkentseu {
 
 			const char *NkPdfDoc::StatusText() const {
 				switch (mStatus) {
-					case NK_PDF_OK: return "";
-					case NK_PDF_ERR_OPEN: return "Fichier illisible.";
-					case NK_PDF_ERR_SIGNATURE: return "Ce fichier n'est pas un PDF (signature %PDF- absente).";
-					case NK_PDF_ERR_XREF: return "Index du document introuvable ou corrompu.";
-					case NK_PDF_ERR_ENCRYPTED:
+					case NK_PdfStatus_OK: return "";
+					case NK_PdfStatus_Err_Open: return "Fichier illisible.";
+					case NK_PdfStatus_Err_Signature: return "Ce fichier n'est pas un PDF (signature %PDF- absente).";
+					case NK_PdfStatus_Err_Xref: return "Index du document introuvable ou corrompu.";
+					case NK_PdfStatus_Err_Encrypted:
 						return "Document chiffre : la lecture des documents proteges n'est pas encore prise en "
 							   "charge.";
-					case NK_PDF_ERR_STRUCTURE: return "Structure du document inexploitable (catalogue ou pages).";
+					case NK_PdfStatus_Err_Structure: return "Structure du document inexploitable (catalogue ou pages).";
 				}
 				return "";
 			}
@@ -56,16 +56,16 @@ namespace nkentseu {
 				mXrefSeen.Clear();
 				mTrailer = -1;
 				mRoot = -1;
-				mStatus = NK_PDF_ERR_OPEN;
+				mStatus = NK_PdfStatus_Err_Open;
 			}
 
 			NkPdfStatus NkPdfDoc::Open(const char *path) {
 				Close();
 				if (!path || !*path)
-					return (mStatus = NK_PDF_ERR_OPEN);
+					return (mStatus = NK_PdfStatus_Err_Open);
 				mBuf = NkFile::ReadAllBytes(path);
 				if (mBuf.Size() < 8)
-					return (mStatus = NK_PDF_ERR_OPEN);
+					return (mStatus = NK_PdfStatus_Err_Open);
 
 				// Signature : toleree dans les 1024 premiers octets. Certains
 				// generateurs prefixent le fichier (le decalage devient alors l'origine
@@ -78,7 +78,7 @@ namespace nkentseu {
 						break;
 					}
 				if (!sig)
-					return (mStatus = NK_PDF_ERR_SIGNATURE);
+					return (mStatus = NK_PdfStatus_Err_Signature);
 
 				mVals.PushBack(NkPdfVal()); // index 0 = objet nul partage
 
@@ -123,7 +123,7 @@ namespace nkentseu {
 						e.off = numBeg; // la version la PLUS TARDIVE gagne (mises a jour incrementales)
 					}
 					if (mXref.Empty())
-						return (mStatus = NK_PDF_ERR_XREF);
+						return (mStatus = NK_PdfStatus_Err_Xref);
 					// Trailer : cherche le dernier « trailer », sinon on trouvera le
 					// catalogue en balayant les objets (voir BuildPageList).
 					for (usize p = mBuf.Size(); p-- > 7;)
@@ -145,12 +145,12 @@ namespace nkentseu {
 				if (mTrailer >= 0) {
 					const NkPdfVal enc = DictGet(mVals[static_cast<usize>(mTrailer)], "Encrypt");
 					if (!enc.IsNull())
-						return (mStatus = NK_PDF_ERR_ENCRYPTED);
+						return (mStatus = NK_PdfStatus_Err_Encrypted);
 				}
 
 				if (!BuildPageList())
-					return (mStatus = NK_PDF_ERR_STRUCTURE);
-				return (mStatus = NK_PDF_OK);
+					return (mStatus = NK_PdfStatus_Err_Structure);
+				return (mStatus = NK_PdfStatus_OK);
 			}
 
 			// ============================================================
@@ -286,7 +286,7 @@ namespace nkentseu {
 					return false;
 				p += 3;
 				const int32 idx = ParseValueAt(p, 0);
-				if (idx < 0 || mVals[static_cast<usize>(idx)].kind != NK_PDF_STREAM)
+				if (idx < 0 || mVals[static_cast<usize>(idx)].kind != NK_PdfKind_Stream)
 					return false;
 				const NkPdfVal stm = mVals[static_cast<usize>(idx)];
 				if (mTrailer < 0)
@@ -298,7 +298,7 @@ namespace nkentseu {
 
 				// /W : largeur en octets de chacun des 3 champs.
 				const NkPdfVal w = DictGet(stm, "W");
-				if (w.kind != NK_PDF_ARRAY || w.b < 3)
+				if (w.kind != NK_PdfKind_Array || w.b < 3)
 					return false;
 				int32 wid[3] = {0, 0, 0};
 				for (int32 i = 0; i < 3; ++i)
@@ -310,7 +310,7 @@ namespace nkentseu {
 				// /Index : couples (premier, nombre). Absent => [0 /Size].
 				NkVector<int32> ranges;
 				const NkPdfVal index = DictGet(stm, "Index");
-				if (index.kind == NK_PDF_ARRAY) {
+				if (index.kind == NK_PdfKind_Array) {
 					for (int32 i = 0; i + 1 < index.b; i += 2) {
 						ranges.PushBack(static_cast<int32>(Num(ArrayAt(index, i))));
 						ranges.PushBack(static_cast<int32>(Num(ArrayAt(index, i + 1))));
@@ -444,7 +444,7 @@ namespace nkentseu {
 					if (mObjStmDone[i] == objNum)
 						return true; // deja depaquete
 				const int32 sidx = LoadObject(objNum);
-				if (sidx < 0 || mVals[static_cast<usize>(sidx)].kind != NK_PDF_STREAM)
+				if (sidx < 0 || mVals[static_cast<usize>(sidx)].kind != NK_PdfKind_Stream)
 					return false;
 				const NkPdfVal stm = mVals[static_cast<usize>(sidx)];
 				NkVector<uint8> data;
@@ -837,7 +837,7 @@ namespace nkentseu {
 
 			bool NkPdfDoc::DecodeStream(const NkPdfVal &stream, NkVector<uint8> &out) const {
 				out.Clear();
-				if (stream.kind != NK_PDF_STREAM)
+				if (stream.kind != NK_PdfKind_Stream)
 					return false;
 				if (stream.rawOff + stream.rawLen > mBuf.Size())
 					return false;
@@ -858,18 +858,18 @@ namespace nkentseu {
 					out = cur;
 					return true;
 				}
-				if (filt.kind == NK_PDF_NAME) {
+				if (filt.kind == NK_PdfKind_Name) {
 					int32 n = 0;
 					const char *s = Text(filt, &n);
 					return ApplyFilter(s, n, parms, cur, out);
 				}
-				if (filt.kind == NK_PDF_ARRAY) {
+				if (filt.kind == NK_PdfKind_Array) {
 					// Chaine de filtres : appliques dans l'ordre du tableau.
 					for (int32 i = 0; i < filt.b; ++i) {
 						const NkPdfVal f = ArrayAt(filt, i);
-						if (f.kind != NK_PDF_NAME)
+						if (f.kind != NK_PdfKind_Name)
 							return false;
-						const NkPdfVal pp = (parms.kind == NK_PDF_ARRAY) ? ArrayAt(parms, i) : parms;
+						const NkPdfVal pp = (parms.kind == NK_PdfKind_Array) ? ArrayAt(parms, i) : parms;
 						int32 n = 0;
 						const char *s = Text(f, &n);
 						NkVector<uint8> tmp;
@@ -893,7 +893,7 @@ namespace nkentseu {
 				int32 cur = rawIdx;
 				for (int32 hop = 0; hop < 32; ++hop) { // borne : cycle de references
 					const NkPdfVal &v = mVals[static_cast<usize>(cur)];
-					if (v.kind != NK_PDF_REF)
+					if (v.kind != NK_PdfKind_Ref)
 						return cur;
 					const int32 nxt = LoadObject(v.a);
 					if (nxt < 0)
@@ -926,7 +926,7 @@ namespace nkentseu {
 			}
 
 			int32 NkPdfDoc::ArrayRawAt(const NkPdfVal &arr, int32 i) const {
-				if (arr.kind != NK_PDF_ARRAY || i < 0 || i >= arr.b)
+				if (arr.kind != NK_PdfKind_Array || i < 0 || i >= arr.b)
 					return -1;
 				const usize ki = static_cast<usize>(arr.a + i);
 				if (ki >= mKids.Size())
@@ -948,7 +948,7 @@ namespace nkentseu {
 				const NkPdfVal kids = DictGet(node, "Kids");
 				// Un noeud SANS /Kids est une feuille, meme si son /Type manque : des
 				// generateurs l'omettent. Se fier au seul /Type perdrait ces pages.
-				if (kids.kind != NK_PDF_ARRAY) {
+				if (kids.kind != NK_PdfKind_Array) {
 					const NkPdfVal type = DictGet(node, "Type");
 					if (NameIs(type, "Page") || type.IsNull())
 						mPages.PushBack(nodeIdx);
@@ -1019,7 +1019,7 @@ namespace nkentseu {
 
 			bool NkPdfDoc::PageMediaBox(int32 i, double *x0, double *y0, double *x1, double *y1) const {
 				const NkPdfVal mb = Inherited(i, "MediaBox");
-				if (mb.kind != NK_PDF_ARRAY || mb.b < 4)
+				if (mb.kind != NK_PdfKind_Array || mb.b < 4)
 					return false;
 				double v[4];
 				for (int32 k = 0; k < 4; ++k)

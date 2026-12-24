@@ -712,7 +712,7 @@ namespace nkentseu {
 			bool frameIsIntra;
 			if (seq.reducedStillPictureHeader) {
 				h.showExistingFrame = false;
-				h.frameType = kAv1KeyFrame;
+				h.frameType = NK_Av1FrameType_Key_Frame;
 				frameIsIntra = true;
 				h.showFrame = true;
 				h.showableFrame = false;
@@ -726,13 +726,13 @@ namespace nkentseu {
 					return !rb.error;
 				}
 				h.frameType = (int32)rb.F(2);
-				frameIsIntra = (h.frameType == kAv1KeyFrame || h.frameType == kAv1IntraOnlyFrame);
+				frameIsIntra = (h.frameType == NK_Av1FrameType_Key_Frame || h.frameType == NK_Av1FrameType_Intra_Only_Frame);
 				h.showFrame = rb.Bit() != 0;
 				if (h.showFrame)
-					h.showableFrame = (h.frameType != kAv1KeyFrame);
+					h.showableFrame = (h.frameType != NK_Av1FrameType_Key_Frame);
 				else
 					h.showableFrame = rb.Bit() != 0;
-				if (h.frameType == kAv1SwitchFrame || (h.frameType == kAv1KeyFrame && h.showFrame))
+				if (h.frameType == NK_Av1FrameType_Switch_Frame || (h.frameType == NK_Av1FrameType_Key_Frame && h.showFrame))
 					h.errorResilientMode = true;
 				else
 					h.errorResilientMode = rb.Bit() != 0;
@@ -757,7 +757,7 @@ namespace nkentseu {
 			if (seq.frameIdNumbersPresent)
 				h.currentFrameId = (int32)rb.F(idLen);
 
-			if (h.frameType == kAv1SwitchFrame)
+			if (h.frameType == NK_Av1FrameType_Switch_Frame)
 				h.frameSizeOverride = true;
 			else if (seq.reducedStillPictureHeader)
 				h.frameSizeOverride = false;
@@ -774,7 +774,7 @@ namespace nkentseu {
 			// decoder_model_info : buffer_removal_time — sauté (non présent dans nos flux).
 			// (Si présent, il faudrait le lire ici ; nos flux de test ne l'ont pas.)
 
-			if (h.frameType == kAv1SwitchFrame || (h.frameType == kAv1KeyFrame && h.showFrame))
+			if (h.frameType == NK_Av1FrameType_Switch_Frame || (h.frameType == NK_Av1FrameType_Key_Frame && h.showFrame))
 				h.refreshFrameFlags = allFrames;
 			else
 				h.refreshFrameFlags = (int32)rb.F(8);
@@ -934,10 +934,10 @@ namespace nkentseu {
 				const uint8 *payload = data + pos + oh.payloadOffset;
 				const usize plen = oh.payloadSize;
 				switch (oh.type) {
-					case kAv1ObuTemporalDelimiter:
+					case NK_Av1ObuType_Temporal_Delimiter:
 						++stats.tdCount;
 						break;
-					case kAv1ObuSequenceHeader: {
+					case NK_Av1ObuType_Sequence_Header: {
 						++stats.seqHdrCount;
 						NkAv1SequenceHeader s;
 						if (ParseSequenceHeader(payload, plen, s)) {
@@ -946,8 +946,8 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case kAv1ObuFrameHeader:
-					case kAv1ObuRedundantFrameHeader: {
+					case NK_Av1ObuType_Frame_Header:
+					case NK_Av1ObuType_Redundant_Frame_Header: {
 						++stats.frameHdrCount;
 						if (haveSeq) {
 							NkAv1FrameHeader fh;
@@ -956,10 +956,10 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case kAv1ObuTileGroup:
+					case NK_Av1ObuType_Tile_Group:
 						++stats.tileGroupCount;
 						break;
-					case kAv1ObuFrame: {
+					case NK_Av1ObuType_Frame: {
 						++stats.frameObuCount;
 						if (haveSeq) {
 							NkAv1FrameHeader fh;
@@ -989,10 +989,10 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case kAv1ObuMetadata:
+					case NK_Av1ObuType_Metadata:
 						++stats.metadataCount;
 						break;
-					case kAv1ObuPadding:
+					case NK_Av1ObuType_Padding:
 						++stats.paddingCount;
 						break;
 					default:
@@ -1020,25 +1020,25 @@ namespace {
 // Mode_To_Angle / Mi_Width_Log2 / Subsampled_Size tables above).
 // -----------------------------------------------------------------------
 enum NkAv1YMode : int32 {
-	kModeDC=0,kModeV=1,kModeH=2,kModeD45=3,kModeD135=4,kModeD113=5,kModeD157=6,
-	kModeD203=7,kModeD67=8,kModeSmooth=9,kModeSmoothV=10,kModeSmoothH=11,
-	kModePaeth=12,kModeUvCfl=13
+	NK_Av1YMode_Dc=0,NK_Av1YMode_V=1,NK_Av1YMode_H=2,NK_Av1YMode_D45=3,NK_Av1YMode_D135=4,NK_Av1YMode_D113=5,NK_Av1YMode_D157=6,
+	NK_Av1YMode_D203=7,NK_Av1YMode_D67=8,NK_Av1YMode_Smooth=9,NK_Av1YMode_Smooth_V=10,NK_Av1YMode_Smooth_H=11,
+	NK_Av1YMode_Paeth=12,NK_Av1YMode_UV_Cfl=13
 };
 enum NkAv1Partition : int32 {
-	kPartNone=0,kPartHorz=1,kPartVert=2,kPartSplit=3,kPartHorzA=4,kPartHorzB=5,
-	kPartVertA=6,kPartVertB=7,kPartHorz4=8,kPartVert4=9
+	NK_Av1Partition_None=0,NK_Av1Partition_Horz=1,NK_Av1Partition_Vert=2,NK_Av1Partition_Split=3,NK_Av1Partition_Horz_A=4,NK_Av1Partition_Horz_B=5,
+	NK_Av1Partition_Vert_A=6,NK_Av1Partition_Vert_B=7,NK_Av1Partition_Horz_4=8,NK_Av1Partition_Vert_4=9
 };
 enum NkAv1TxType : int32 {
-	kTxDCT_DCT=0,kTxADST_DCT=1,kTxDCT_ADST=2,kTxADST_ADST=3,kTxFLIPADST_DCT=4,
-	kTxDCT_FLIPADST=5,kTxFLIPADST_FLIPADST=6,kTxADST_FLIPADST=7,kTxFLIPADST_ADST=8,
-	kTxIDTX=9,kTxV_DCT=10,kTxH_DCT=11,kTxV_ADST=12,kTxH_ADST=13,kTxV_FLIPADST=14,
-	kTxH_FLIPADST=15
+	NK_Av1TxType_Dct_Dct=0,NK_Av1TxType_Adst_Dct=1,NK_Av1TxType_Dct_Adst=2,NK_Av1TxType_Adst_Adst=3,NK_Av1TxType_Flipadst_Dct=4,
+	NK_Av1TxType_Dct_Flipadst=5,NK_Av1TxType_Flipadst_Flipadst=6,NK_Av1TxType_Adst_Flipadst=7,NK_Av1TxType_Flipadst_Adst=8,
+	NK_Av1TxType_Idtx=9,NK_Av1TxType_V_Dct=10,NK_Av1TxType_H_Dct=11,NK_Av1TxType_V_Adst=12,NK_Av1TxType_H_Adst=13,NK_Av1TxType_V_Flipadst=14,
+	NK_Av1TxType_H_Flipadst=15
 };
 // TX sizes (TX_SIZES_ALL=19), matches Tx_Width/Tx_Height table row order.
 enum NkAv1TxSize : int32 {
-	kTx4x4=0,kTx8x8=1,kTx16x16=2,kTx32x32=3,kTx64x64=4,kTx4x8=5,kTx8x4=6,
-	kTx8x16=7,kTx16x8=8,kTx16x32=9,kTx32x16=10,kTx32x64=11,kTx64x32=12,
-	kTx4x16=13,kTx16x4=14,kTx8x32=15,kTx32x8=16,kTx16x64=17,kTx64x16=18
+	NK_Av1TxSize_4_X4=0,NK_Av1TxSize_8_X8=1,NK_Av1TxSize_16_X16=2,NK_Av1TxSize_32_X32=3,NK_Av1TxSize_64_X64=4,NK_Av1TxSize_4_X8=5,NK_Av1TxSize_8_X4=6,
+	NK_Av1TxSize_8_X16=7,NK_Av1TxSize_16_X8=8,NK_Av1TxSize_16_X32=9,NK_Av1TxSize_32_X16=10,NK_Av1TxSize_32_X64=11,NK_Av1TxSize_64_X32=12,
+	NK_Av1TxSize_4_X16=13,NK_Av1TxSize_16_X4=14,NK_Av1TxSize_8_X32=15,NK_Av1TxSize_32_X8=16,NK_Av1TxSize_16_X64=17,NK_Av1TxSize_64_X16=18
 };
 
 #include "NKMedia/Codecs/Video/AV1/NkAv1Tables.inc"
@@ -1450,7 +1450,7 @@ bool IsInside(NkAv1Ctx &ctx, int32 candR, int32 candC) {
 }
 
 // is_directional_mode (§ decode_partition-adjacent).
-inline bool IsDirectionalMode(int32 mode) { return mode >= kModeV && mode <= kModeD67; }
+inline bool IsDirectionalMode(int32 mode) { return mode >= NK_Av1YMode_V && mode <= NK_Av1YMode_D67; }
 
 // -----------------------------------------------------------------------
 // Forward declarations (mutual recursion decode_partition <-> decode_block,
@@ -1536,10 +1536,10 @@ int32 GetLeftTxHeight(NkAv1Ctx &ctx, int32 row, int32 col) {
 constexpr int32 kRefNone = -1, kRefIntra = 0, kRefLast = 1, kRefLast2 = 2, kRefLast3 = 3,
 				kRefGolden = 4, kRefBwd = 5, kRefAltRef2 = 6, kRefAltRef = 7;
 enum NkAv1InterYMode : int32 {
-	kModeNearestMv = 14, kModeNearMv = 15, kModeGlobalMv = 16, kModeNewMv = 17,
-	kModeNearestNearestMv = 18, kModeNearNearMv = 19, kModeNearestNewMv = 20,
-	kModeNewNearestMv = 21, kModeNearNewMv = 22, kModeNewNearMv = 23,
-	kModeGlobalGlobalMv = 24, kModeNewNewMv = 25
+	NK_Av1InterYMode_Nearest_Mv = 14, NK_Av1InterYMode_Near_Mv = 15, NK_Av1InterYMode_Global_Mv = 16, NK_Av1InterYMode_New_Mv = 17,
+	NK_Av1InterYMode_Nearest_Nearest_Mv = 18, NK_Av1InterYMode_Near_Near_Mv = 19, NK_Av1InterYMode_Nearest_New_Mv = 20,
+	NK_Av1InterYMode_New_Nearest_Mv = 21, NK_Av1InterYMode_Near_New_Mv = 22, NK_Av1InterYMode_New_Near_Mv = 23,
+	NK_Av1InterYMode_Global_Global_Mv = 24, NK_Av1InterYMode_New_New_Mv = 25
 };
 constexpr int32 kMvBorder = 128;
 constexpr int32 kRefCatLevel = 640;
@@ -1645,8 +1645,8 @@ void SetupGlobalMv(NkAv1Ctx &ctx, int32 refList, int32 *mv) {
 }
 
 inline bool HasNewmvMode(int32 mode) {
-	return mode == kModeNewMv || mode == kModeNewNewMv || mode == kModeNearNewMv ||
-		   mode == kModeNewNearMv || mode == kModeNearestNewMv || mode == kModeNewNearestMv;
+	return mode == NK_Av1InterYMode_New_Mv || mode == NK_Av1InterYMode_New_New_Mv || mode == NK_Av1InterYMode_Near_New_Mv ||
+		   mode == NK_Av1InterYMode_New_Near_Mv || mode == NK_Av1InterYMode_Nearest_New_Mv || mode == NK_Av1InterYMode_New_Nearest_Mv;
 }
 
 // Search stack process (§7.10.2.8).
@@ -1655,7 +1655,7 @@ void SearchStack(NkAv1Ctx &ctx, int32 mvRow, int32 mvCol, int32 candList, int32 
 	const int32 candSize = Grid(ctx.miSizes, ctx.gridStride, mvRow, mvCol);
 	const bool large = NkAv1Min(BlockWidthOf(candSize), BlockHeightOf(candSize)) >= 8;
 	int32 candMv[2];
-	if ((candMode == kModeGlobalMv || candMode == kModeGlobalGlobalMv) &&
+	if ((candMode == NK_Av1InterYMode_Global_Mv || candMode == NK_Av1InterYMode_Global_Global_Mv) &&
 		ctx.fh->gmType[ctx.refFrame[0]] > kGmTranslation && large) {
 		candMv[0] = ctx.globalMvs[0][0];
 		candMv[1] = ctx.globalMvs[0][1];
@@ -1687,7 +1687,7 @@ void CompoundSearchStack(NkAv1Ctx &ctx, int32 mvRow, int32 mvCol, int32 weight) 
 	const int16 *m = MvsAt(ctx, mvRow, mvCol);
 	int32 candMvs[2][2] = {{m[0], m[1]}, {m[2], m[3]}};
 	const int32 candMode = Grid(ctx.yModes, ctx.gridStride, mvRow, mvCol);
-	if (candMode == kModeGlobalGlobalMv) {
+	if (candMode == NK_Av1InterYMode_Global_Global_Mv) {
 		for (int32 refList = 0; refList < 2; ++refList) {
 			if (ctx.fh->gmType[ctx.refFrame[refList]] > kGmTranslation) {
 				candMvs[refList][0] = ctx.globalMvs[refList][0];
@@ -2312,7 +2312,7 @@ void DecodePartition(NkAv1Ctx &ctx, int32 r, int32 c, int32 bSize) {
 	else { baseCdf = ctx.cdf.partitionW128[partCtx]; partN = 8; }
 
 	if (bSize < 3 /*BLOCK_8X8*/) {
-		partition = kPartNone;
+		partition = NK_Av1Partition_None;
 	} else if (hasRows && hasCols) {
 		uint16 *mutableCdf = (bsl == 1) ? ctx.cdf.partitionW8[partCtx] : (bsl == 2) ? ctx.cdf.partitionW16[partCtx] :
 			(bsl == 3) ? ctx.cdf.partitionW32[partCtx] : (bsl == 4) ? ctx.cdf.partitionW64[partCtx] : ctx.cdf.partitionW128[partCtx];
@@ -2320,65 +2320,65 @@ void DecodePartition(NkAv1Ctx &ctx, int32 r, int32 c, int32 bSize) {
 	} else if (hasCols) {
 		// split_or_horz : derive a 2-symbol cdf from partitionCdf (non-adaptive, discarded after use).
 		uint16 tmp[3];
-		int32 psum = (baseCdf[kPartVert] - baseCdf[kPartVert - 1]) + (baseCdf[kPartSplit] - baseCdf[kPartSplit - 1]) +
-					 (baseCdf[kPartHorzA] - baseCdf[kPartHorzA - 1]) + (baseCdf[kPartVertA] - baseCdf[kPartVertA - 1]) +
-					 (baseCdf[kPartVertB] - baseCdf[kPartVertB - 1]);
+		int32 psum = (baseCdf[NK_Av1Partition_Vert] - baseCdf[NK_Av1Partition_Vert - 1]) + (baseCdf[NK_Av1Partition_Split] - baseCdf[NK_Av1Partition_Split - 1]) +
+					 (baseCdf[NK_Av1Partition_Horz_A] - baseCdf[NK_Av1Partition_Horz_A - 1]) + (baseCdf[NK_Av1Partition_Vert_A] - baseCdf[NK_Av1Partition_Vert_A - 1]) +
+					 (baseCdf[NK_Av1Partition_Vert_B] - baseCdf[NK_Av1Partition_Vert_B - 1]);
 		if (bSize != 15 /*BLOCK_128X128*/)
-			psum += (baseCdf[kPartVert4] - baseCdf[kPartVert4 - 1]);
+			psum += (baseCdf[NK_Av1Partition_Vert_4] - baseCdf[NK_Av1Partition_Vert_4 - 1]);
 		tmp[0] = (uint16)((1 << 15) - psum);
 		tmp[1] = (uint16)(1 << 15);
 		tmp[2] = 0;
 		const int32 splitOrHorz = ctx.sd.DecodeSymbolNoAdapt(tmp, 2);
-		partition = splitOrHorz ? kPartSplit : kPartHorz;
+		partition = splitOrHorz ? NK_Av1Partition_Split : NK_Av1Partition_Horz;
 	} else if (hasRows) {
 		uint16 tmp[3];
-		int32 psum = (baseCdf[kPartHorz] - baseCdf[kPartHorz - 1]) + (baseCdf[kPartSplit] - baseCdf[kPartSplit - 1]) +
-					 (baseCdf[kPartHorzA] - baseCdf[kPartHorzA - 1]) + (baseCdf[kPartHorzB] - baseCdf[kPartHorzB - 1]) +
-					 (baseCdf[kPartVertA] - baseCdf[kPartVertA - 1]);
+		int32 psum = (baseCdf[NK_Av1Partition_Horz] - baseCdf[NK_Av1Partition_Horz - 1]) + (baseCdf[NK_Av1Partition_Split] - baseCdf[NK_Av1Partition_Split - 1]) +
+					 (baseCdf[NK_Av1Partition_Horz_A] - baseCdf[NK_Av1Partition_Horz_A - 1]) + (baseCdf[NK_Av1Partition_Horz_B] - baseCdf[NK_Av1Partition_Horz_B - 1]) +
+					 (baseCdf[NK_Av1Partition_Vert_A] - baseCdf[NK_Av1Partition_Vert_A - 1]);
 		if (bSize != 15)
-			psum += (baseCdf[kPartHorz4] - baseCdf[kPartHorz4 - 1]);
+			psum += (baseCdf[NK_Av1Partition_Horz_4] - baseCdf[NK_Av1Partition_Horz_4 - 1]);
 		tmp[0] = (uint16)((1 << 15) - psum);
 		tmp[1] = (uint16)(1 << 15);
 		tmp[2] = 0;
 		const int32 splitOrVert = ctx.sd.DecodeSymbolNoAdapt(tmp, 2);
-		partition = splitOrVert ? kPartSplit : kPartVert;
+		partition = splitOrVert ? NK_Av1Partition_Split : NK_Av1Partition_Vert;
 	} else {
-		partition = kPartSplit;
+		partition = NK_Av1Partition_Split;
 	}
 
 	const int32 subSize = kPartitionSubsize[partition][bSize];
-	const int32 splitSize = kPartitionSubsize[kPartSplit][bSize];
+	const int32 splitSize = kPartitionSubsize[NK_Av1Partition_Split][bSize];
 
-	if (partition == kPartNone) {
+	if (partition == NK_Av1Partition_None) {
 		DecodeBlock(ctx, r, c, subSize);
-	} else if (partition == kPartHorz) {
+	} else if (partition == NK_Av1Partition_Horz) {
 		DecodeBlock(ctx, r, c, subSize);
 		if (hasRows) DecodeBlock(ctx, r + half4x4, c, subSize);
-	} else if (partition == kPartVert) {
+	} else if (partition == NK_Av1Partition_Vert) {
 		DecodeBlock(ctx, r, c, subSize);
 		if (hasCols) DecodeBlock(ctx, r, c + half4x4, subSize);
-	} else if (partition == kPartSplit) {
+	} else if (partition == NK_Av1Partition_Split) {
 		DecodePartition(ctx, r, c, subSize);
 		DecodePartition(ctx, r, c + half4x4, subSize);
 		DecodePartition(ctx, r + half4x4, c, subSize);
 		DecodePartition(ctx, r + half4x4, c + half4x4, subSize);
-	} else if (partition == kPartHorzA) {
+	} else if (partition == NK_Av1Partition_Horz_A) {
 		DecodeBlock(ctx, r, c, splitSize);
 		DecodeBlock(ctx, r, c + half4x4, splitSize);
 		DecodeBlock(ctx, r + half4x4, c, subSize);
-	} else if (partition == kPartHorzB) {
+	} else if (partition == NK_Av1Partition_Horz_B) {
 		DecodeBlock(ctx, r, c, subSize);
 		DecodeBlock(ctx, r + half4x4, c, splitSize);
 		DecodeBlock(ctx, r + half4x4, c + half4x4, splitSize);
-	} else if (partition == kPartVertA) {
+	} else if (partition == NK_Av1Partition_Vert_A) {
 		DecodeBlock(ctx, r, c, splitSize);
 		DecodeBlock(ctx, r + half4x4, c, splitSize);
 		DecodeBlock(ctx, r, c + half4x4, subSize);
-	} else if (partition == kPartVertB) {
+	} else if (partition == NK_Av1Partition_Vert_B) {
 		DecodeBlock(ctx, r, c, subSize);
 		DecodeBlock(ctx, r, c + half4x4, splitSize);
 		DecodeBlock(ctx, r + half4x4, c + half4x4, splitSize);
-	} else if (partition == kPartHorz4) {
+	} else if (partition == NK_Av1Partition_Horz_4) {
 		DecodeBlock(ctx, r + quarter4x4 * 0, c, subSize);
 		DecodeBlock(ctx, r + quarter4x4 * 1, c, subSize);
 		DecodeBlock(ctx, r + quarter4x4 * 2, c, subSize);
@@ -2588,14 +2588,14 @@ void ReadDeltaLf(NkAv1Ctx &ctx) {
 void IntraAngleInfoY(NkAv1Ctx &ctx) {
 	ctx.AngleDeltaY = 0;
 	if (ctx.MiSize >= 3 /*BLOCK_8X8*/ && IsDirectionalMode(ctx.YMode)) {
-		const int32 v = ctx.sd.DecodeSymbol(ctx.cdf.angleDelta[ctx.YMode - kModeV], 7);
+		const int32 v = ctx.sd.DecodeSymbol(ctx.cdf.angleDelta[ctx.YMode - NK_Av1YMode_V], 7);
 		ctx.AngleDeltaY = v - 3;
 	}
 }
 void IntraAngleInfoUV(NkAv1Ctx &ctx) {
 	ctx.AngleDeltaUV = 0;
 	if (ctx.MiSize >= 3 && IsDirectionalMode(ctx.UVMode)) {
-		const int32 v = ctx.sd.DecodeSymbol(ctx.cdf.angleDelta[ctx.UVMode - kModeV], 7);
+		const int32 v = ctx.sd.DecodeSymbol(ctx.cdf.angleDelta[ctx.UVMode - NK_Av1YMode_V], 7);
 		ctx.AngleDeltaUV = v - 3;
 	}
 }
@@ -2625,7 +2625,7 @@ void ReadCflAlphas(NkAv1Ctx &ctx) {
 void FilterIntraModeInfo(NkAv1Ctx &ctx) {
 	ctx.useFilterIntra = false;
 	const int32 bw = kNum4x4BlocksWide[ctx.MiSize] * 4, bh = kNum4x4BlocksHigh[ctx.MiSize] * 4;
-	if (ctx.seq->enableFilterIntra && ctx.YMode == kModeDC && ctx.PaletteSizeY == 0 &&
+	if (ctx.seq->enableFilterIntra && ctx.YMode == NK_Av1YMode_Dc && ctx.PaletteSizeY == 0 &&
 		NkAv1Max(bw, bh) <= 32) {
 		ctx.useFilterIntra = ctx.sd.DecodeSymbol(ctx.cdf.filterIntra[ctx.MiSize], 2) != 0;
 		if (ctx.useFilterIntra)
@@ -2660,8 +2660,8 @@ void IntraFrameModeInfo(NkAv1Ctx &ctx) {
 		ctx.err = "intra block copy selectionne (non implemente)";
 		return;
 	}
-	const int32 abovemode = kIntraModeContext[ctx.AvailU ? (int32)Grid(ctx.yModes, ctx.gridStride, ctx.MiRow - 1, ctx.MiCol) : kModeDC];
-	const int32 leftmode = kIntraModeContext[ctx.AvailL ? (int32)Grid(ctx.yModes, ctx.gridStride, ctx.MiRow, ctx.MiCol - 1) : kModeDC];
+	const int32 abovemode = kIntraModeContext[ctx.AvailU ? (int32)Grid(ctx.yModes, ctx.gridStride, ctx.MiRow - 1, ctx.MiCol) : NK_Av1YMode_Dc];
+	const int32 leftmode = kIntraModeContext[ctx.AvailL ? (int32)Grid(ctx.yModes, ctx.gridStride, ctx.MiRow, ctx.MiCol - 1) : NK_Av1YMode_Dc];
 	ctx.YMode = ctx.sd.DecodeSymbol(ctx.cdf.intraFrameYMode[abovemode][leftmode], 13);
 	IntraAngleInfoY(ctx);
 	if (ctx.HasChroma) {
@@ -2671,7 +2671,7 @@ void IntraFrameModeInfo(NkAv1Ctx &ctx) {
 			ctx.UVMode = ctx.sd.DecodeSymbol(ctx.cdf.uvModeCflAllowed[ctx.YMode], 14);
 		else
 			ctx.UVMode = ctx.sd.DecodeSymbol(ctx.cdf.uvModeCflNotAllowed[ctx.YMode], 13);
-		if (ctx.UVMode == kModeUvCfl)
+		if (ctx.UVMode == NK_Av1YMode_UV_Cfl)
 			ReadCflAlphas(ctx);
 		IntraAngleInfoUV(ctx);
 	}
@@ -2689,7 +2689,7 @@ void IntraFrameModeInfo(NkAv1Ctx &ctx) {
 		// palette keeps the (very common, non-screen-content) has_palette_y==0
 		// path fully bit-exact instead of over-conservatively giving up frame-wide.
 		const int32 bsizeCtx = kMiWidthLog2[ctx.MiSize] + kMiHeightLog2[ctx.MiSize] - 2;
-		if (ctx.YMode == kModeDC) {
+		if (ctx.YMode == NK_Av1YMode_Dc) {
 			const int32 hasPaletteY = ctx.sd.DecodeSymbol(ctx.cdf.paletteYMode[bsizeCtx][0], 2);
 			if (hasPaletteY) {
 				ctx.ok = false;
@@ -2697,7 +2697,7 @@ void IntraFrameModeInfo(NkAv1Ctx &ctx) {
 				return;
 			}
 		}
-		if (ctx.HasChroma && ctx.UVMode == kModeDC) {
+		if (ctx.HasChroma && ctx.UVMode == NK_Av1YMode_Dc) {
 			const int32 hasPaletteUv = ctx.sd.DecodeSymbol(ctx.cdf.paletteUvMode[0], 2);
 			if (hasPaletteUv) {
 				ctx.ok = false;
@@ -3026,25 +3026,25 @@ void ReadRefFrames(NkAv1Ctx &ctx) {
 int32 GetMode(NkAv1Ctx &ctx, int32 refList) {
 	int32 compMode;
 	if (refList == 0) {
-		if (ctx.YMode < kModeNearestNearestMv)
+		if (ctx.YMode < NK_Av1InterYMode_Nearest_Nearest_Mv)
 			compMode = ctx.YMode;
-		else if (ctx.YMode == kModeNewNewMv || ctx.YMode == kModeNewNearestMv || ctx.YMode == kModeNewNearMv)
-			compMode = kModeNewMv;
-		else if (ctx.YMode == kModeNearestNearestMv || ctx.YMode == kModeNearestNewMv)
-			compMode = kModeNearestMv;
-		else if (ctx.YMode == kModeNearNearMv || ctx.YMode == kModeNearNewMv)
-			compMode = kModeNearMv;
+		else if (ctx.YMode == NK_Av1InterYMode_New_New_Mv || ctx.YMode == NK_Av1InterYMode_New_Nearest_Mv || ctx.YMode == NK_Av1InterYMode_New_Near_Mv)
+			compMode = NK_Av1InterYMode_New_Mv;
+		else if (ctx.YMode == NK_Av1InterYMode_Nearest_Nearest_Mv || ctx.YMode == NK_Av1InterYMode_Nearest_New_Mv)
+			compMode = NK_Av1InterYMode_Nearest_Mv;
+		else if (ctx.YMode == NK_Av1InterYMode_Near_Near_Mv || ctx.YMode == NK_Av1InterYMode_Near_New_Mv)
+			compMode = NK_Av1InterYMode_Near_Mv;
 		else
-			compMode = kModeGlobalMv;
+			compMode = NK_Av1InterYMode_Global_Mv;
 	} else {
-		if (ctx.YMode == kModeNewNewMv || ctx.YMode == kModeNearestNewMv || ctx.YMode == kModeNearNewMv)
-			compMode = kModeNewMv;
-		else if (ctx.YMode == kModeNearestNearestMv || ctx.YMode == kModeNewNearestMv)
-			compMode = kModeNearestMv;
-		else if (ctx.YMode == kModeNearNearMv || ctx.YMode == kModeNewNearMv)
-			compMode = kModeNearMv;
+		if (ctx.YMode == NK_Av1InterYMode_New_New_Mv || ctx.YMode == NK_Av1InterYMode_Nearest_New_Mv || ctx.YMode == NK_Av1InterYMode_Near_New_Mv)
+			compMode = NK_Av1InterYMode_New_Mv;
+		else if (ctx.YMode == NK_Av1InterYMode_Nearest_Nearest_Mv || ctx.YMode == NK_Av1InterYMode_New_Nearest_Mv)
+			compMode = NK_Av1InterYMode_Nearest_Mv;
+		else if (ctx.YMode == NK_Av1InterYMode_Near_Near_Mv || ctx.YMode == NK_Av1InterYMode_New_Near_Mv)
+			compMode = NK_Av1InterYMode_Near_Mv;
 		else
-			compMode = kModeGlobalMv;
+			compMode = NK_Av1InterYMode_Global_Mv;
 	}
 	return compMode;
 }
@@ -3107,17 +3107,17 @@ void ReadMvBlk(NkAv1Ctx &ctx, int32 refList) {
 void AssignMv(NkAv1Ctx &ctx, bool isCompound) {
 	for (int32 i = 0; i < 1 + (isCompound ? 1 : 0); ++i) {
 		const int32 compMode = GetMode(ctx, i);
-		if (compMode == kModeGlobalMv) {
+		if (compMode == NK_Av1InterYMode_Global_Mv) {
 			ctx.predMv[i][0] = ctx.globalMvs[i][0];
 			ctx.predMv[i][1] = ctx.globalMvs[i][1];
 		} else {
-			int32 pos = (compMode == kModeNearestMv) ? 0 : ctx.refMvIdx_;
-			if (compMode == kModeNewMv && ctx.numMvFound <= 1)
+			int32 pos = (compMode == NK_Av1InterYMode_Nearest_Mv) ? 0 : ctx.refMvIdx_;
+			if (compMode == NK_Av1InterYMode_New_Mv && ctx.numMvFound <= 1)
 				pos = 0;
 			ctx.predMv[i][0] = ctx.refStackMv[pos][i][0];
 			ctx.predMv[i][1] = ctx.refStackMv[pos][i][1];
 		}
-		if (compMode == kModeNewMv) {
+		if (compMode == NK_Av1InterYMode_New_Mv) {
 			ReadMvBlk(ctx, i);
 		} else {
 			ctx.mvBlk[i][0] = ctx.predMv[i][0];
@@ -3155,7 +3155,7 @@ void ReadMotionMode(NkAv1Ctx &ctx, bool isCompound) {
 	if (ctx.skipMode_) { ctx.motionModeBlk = kMotionSimple; return; }
 	if (!ctx.isMotionModeSwitchable) { ctx.motionModeBlk = kMotionSimple; return; }
 	if (NkAv1Min(BlockWidthOf(ctx.MiSize), BlockHeightOf(ctx.MiSize)) < 8) { ctx.motionModeBlk = kMotionSimple; return; }
-	if (!ctx.forceIntegerMv && (ctx.YMode == kModeGlobalMv || ctx.YMode == kModeGlobalGlobalMv)) {
+	if (!ctx.forceIntegerMv && (ctx.YMode == NK_Av1InterYMode_Global_Mv || ctx.YMode == NK_Av1InterYMode_Global_Global_Mv)) {
 		if (ctx.fh->gmType[ctx.refFrame[0]] > kGmTranslation) { ctx.motionModeBlk = kMotionSimple; return; }
 	}
 	if (isCompound || ctx.refFrame[1] == kRefIntra || !HasOverlappableCandidates(ctx)) {
@@ -3251,9 +3251,9 @@ bool NeedsInterpFilter(NkAv1Ctx &ctx) {
 	const bool large = NkAv1Min(BlockWidthOf(ctx.MiSize), BlockHeightOf(ctx.MiSize)) >= 8;
 	if (ctx.skipMode_ || ctx.motionModeBlk == kMotionLocalwarp)
 		return false;
-	if (large && ctx.YMode == kModeGlobalMv)
+	if (large && ctx.YMode == NK_Av1InterYMode_Global_Mv)
 		return ctx.fh->gmType[ctx.refFrame[0]] == kGmTranslation;
-	if (large && ctx.YMode == kModeGlobalGlobalMv)
+	if (large && ctx.YMode == NK_Av1InterYMode_Global_Global_Mv)
 		return ctx.fh->gmType[ctx.refFrame[0]] == kGmTranslation || ctx.fh->gmType[ctx.refFrame[1]] == kGmTranslation;
 	return true;
 }
@@ -3286,8 +3286,8 @@ int32 InterpFilterCtx(NkAv1Ctx &ctx, int32 dir) {
 }
 
 inline bool HasNearmv(NkAv1Ctx &ctx) {
-	return ctx.YMode == kModeNearMv || ctx.YMode == kModeNearNearMv ||
-		   ctx.YMode == kModeNearNewMv || ctx.YMode == kModeNewNearMv;
+	return ctx.YMode == NK_Av1InterYMode_Near_Mv || ctx.YMode == NK_Av1InterYMode_Near_Near_Mv ||
+		   ctx.YMode == NK_Av1InterYMode_Near_New_Mv || ctx.YMode == NK_Av1InterYMode_New_Near_Mv;
 }
 
 // inter_block_mode_info (§5.11.23).
@@ -3298,29 +3298,29 @@ void InterBlockModeInfo(NkAv1Ctx &ctx) {
 	const bool isCompound = ctx.refFrame[1] > kRefIntra;
 	FindMvStack(ctx, isCompound);
 	if (ctx.skipMode_) {
-		ctx.YMode = kModeNearestNearestMv;
+		ctx.YMode = NK_Av1InterYMode_Nearest_Nearest_Mv;
 	} else if (SegFeatureActive(ctx, 6 /*SEG_LVL_SKIP*/) || SegFeatureActive(ctx, 7 /*SEG_LVL_GLOBALMV*/)) {
-		ctx.YMode = kModeGlobalMv;
+		ctx.YMode = NK_Av1InterYMode_Global_Mv;
 	} else if (isCompound) {
 		const int32 cmctx = kCompoundModeCtxMap[ctx.refMvContext >> 1][NkAv1Min(ctx.newMvContext, 4)];
 		const int32 compoundMode = ctx.sd.DecodeSymbol(ctx.cdf.compoundMode[cmctx], 8);
-		ctx.YMode = kModeNearestNearestMv + compoundMode;
+		ctx.YMode = NK_Av1InterYMode_Nearest_Nearest_Mv + compoundMode;
 	} else {
 		const int32 newMv = ctx.sd.DecodeSymbol(ctx.cdf.newMv[ctx.newMvContext], 2);
 		if (newMv == 0) {
-			ctx.YMode = kModeNewMv;
+			ctx.YMode = NK_Av1InterYMode_New_Mv;
 		} else {
 			const int32 zeroMv = ctx.sd.DecodeSymbol(ctx.cdf.zeroMv[ctx.zeroMvContext], 2);
 			if (zeroMv == 0) {
-				ctx.YMode = kModeGlobalMv;
+				ctx.YMode = NK_Av1InterYMode_Global_Mv;
 			} else {
 				const int32 refMv = ctx.sd.DecodeSymbol(ctx.cdf.refMv[ctx.refMvContext], 2);
-				ctx.YMode = (refMv == 0) ? kModeNearestMv : kModeNearMv;
+				ctx.YMode = (refMv == 0) ? NK_Av1InterYMode_Nearest_Mv : NK_Av1InterYMode_Near_Mv;
 			}
 		}
 	}
 	ctx.refMvIdx_ = 0;
-	if (ctx.YMode == kModeNewMv || ctx.YMode == kModeNewNewMv) {
+	if (ctx.YMode == NK_Av1InterYMode_New_Mv || ctx.YMode == NK_Av1InterYMode_New_New_Mv) {
 		for (int32 idx = 0; idx < 2; ++idx) {
 			if (ctx.numMvFound > idx + 1) {
 				const int32 drlMode = ctx.sd.DecodeSymbol(ctx.cdf.drlMode[ctx.drlCtxStack[idx]], 2);
@@ -3382,7 +3382,7 @@ void IntraBlockModeInfo(NkAv1Ctx &ctx) {
 			ctx.UVMode = ctx.sd.DecodeSymbol(ctx.cdf.uvModeCflAllowed[ctx.YMode], 14);
 		else
 			ctx.UVMode = ctx.sd.DecodeSymbol(ctx.cdf.uvModeCflNotAllowed[ctx.YMode], 13);
-		if (ctx.UVMode == kModeUvCfl)
+		if (ctx.UVMode == NK_Av1YMode_UV_Cfl)
 			ReadCflAlphas(ctx);
 		IntraAngleInfoUV(ctx);
 	}
@@ -3391,7 +3391,7 @@ void IntraBlockModeInfo(NkAv1Ctx &ctx) {
 	const int32 bw = BlockWidthOf(ctx.MiSize), bh = BlockHeightOf(ctx.MiSize);
 	if (ctx.MiSize >= 3 /*BLOCK_8X8*/ && bw <= 64 && bh <= 64 && ctx.fh->allowScreenContentTools) {
 		const int32 bsizeCtx = kMiWidthLog2[ctx.MiSize] + kMiHeightLog2[ctx.MiSize] - 2;
-		if (ctx.YMode == kModeDC) {
+		if (ctx.YMode == NK_Av1YMode_Dc) {
 			const int32 hasPaletteY = ctx.sd.DecodeSymbol(ctx.cdf.paletteYMode[bsizeCtx][0], 2);
 			if (hasPaletteY) {
 				ctx.ok = false;
@@ -3399,7 +3399,7 @@ void IntraBlockModeInfo(NkAv1Ctx &ctx) {
 				return;
 			}
 		}
-		if (ctx.HasChroma && ctx.UVMode == kModeDC) {
+		if (ctx.HasChroma && ctx.UVMode == NK_Av1YMode_Dc) {
 			const int32 hasPaletteUv = ctx.sd.DecodeSymbol(ctx.cdf.paletteUvMode[0], 2);
 			if (hasPaletteUv) {
 				ctx.ok = false;
@@ -3454,7 +3454,7 @@ void ModeInfo(NkAv1Ctx &ctx) {
 // TX size (§5.11.15/16), plane residual size, transform-set lookups.
 // =========================================================================
 void ReadTxSize(NkAv1Ctx &ctx, bool allowSelect) {
-	if (ctx.Lossless) { ctx.TxSize_ = kTx4x4; return; }
+	if (ctx.Lossless) { ctx.TxSize_ = NK_Av1TxSize_4_X4; return; }
 	const int32 maxRectTxSize = kMaxTxSizeRect[ctx.MiSize];
 	const int32 maxTxDepth = kMaxTxDepth[ctx.MiSize];
 	ctx.TxSize_ = maxRectTxSize;
@@ -3500,7 +3500,7 @@ void ReadVarTxSize(NkAv1Ctx &ctx, int32 row, int32 col, int32 txSz, int32 depth)
 	if (row >= ctx.miRows || col >= ctx.miCols)
 		return;
 	int32 txfmSplit;
-	if (txSz == kTx4x4 || depth == 2 /*MAX_VARTX_DEPTH*/) {
+	if (txSz == NK_Av1TxSize_4_X4 || depth == 2 /*MAX_VARTX_DEPTH*/) {
 		txfmSplit = 0;
 	} else {
 		// ctx txfm_split (§9).
@@ -3558,9 +3558,9 @@ int32 GetTxSize(NkAv1Ctx &ctx, int32 plane, int32 txSz) {
 	if (plane == 0) return txSz;
 	const int32 uvTx = kMaxTxSizeRect[GetPlaneResidualSize(ctx, ctx.MiSize, plane)];
 	if (kTxWidth[uvTx] == 64 || kTxHeight[uvTx] == 64) {
-		if (kTxWidth[uvTx] == 16) return kTx16x32;
-		if (kTxHeight[uvTx] == 16) return kTx32x16;
-		return kTx32x32;
+		if (kTxWidth[uvTx] == 16) return NK_Av1TxSize_16_X32;
+		if (kTxHeight[uvTx] == 16) return NK_Av1TxSize_32_X16;
+		return NK_Av1TxSize_32_X32;
 	}
 	return uvTx;
 }
@@ -3568,21 +3568,21 @@ int32 GetTxSize(NkAv1Ctx &ctx, int32 plane, int32 txSz) {
 int32 GetTxSet(NkAv1Ctx &ctx, int32 txSz) {
 	const int32 txSzSqr = kTxSizeSqr[txSz];
 	const int32 txSzSqrUp = kTxSizeSqrUp[txSz];
-	if (txSzSqrUp > kTx32x32) return 0 /*TX_SET_DCTONLY*/;
+	if (txSzSqrUp > NK_Av1TxSize_32_X32) return 0 /*TX_SET_DCTONLY*/;
 	if (ctx.isInter_) {
-		if (ctx.fh->reducedTxSet || txSzSqrUp == kTx32x32) return 3 /*TX_SET_INTER_3*/;
-		if (txSzSqr == kTx16x16) return 2 /*TX_SET_INTER_2*/;
+		if (ctx.fh->reducedTxSet || txSzSqrUp == NK_Av1TxSize_32_X32) return 3 /*TX_SET_INTER_3*/;
+		if (txSzSqr == NK_Av1TxSize_16_X16) return 2 /*TX_SET_INTER_2*/;
 		return 1 /*TX_SET_INTER_1*/;
 	}
-	if (txSzSqrUp == kTx32x32) return 0;
+	if (txSzSqrUp == NK_Av1TxSize_32_X32) return 0;
 	if (ctx.fh->reducedTxSet) return 2 /*TX_SET_INTRA_2*/;
-	if (txSzSqr == kTx16x16) return 2;
+	if (txSzSqr == NK_Av1TxSize_16_X16) return 2;
 	return 1 /*TX_SET_INTRA_1*/;
 }
 
 int32 GetTxClass(int32 txType) {
-	if (txType == kTxV_DCT || txType == kTxV_ADST || txType == kTxV_FLIPADST) return 2 /*TX_CLASS_VERT*/;
-	if (txType == kTxH_DCT || txType == kTxH_ADST || txType == kTxH_FLIPADST) return 1 /*TX_CLASS_HORIZ*/;
+	if (txType == NK_Av1TxType_V_Dct || txType == NK_Av1TxType_V_Adst || txType == NK_Av1TxType_V_Flipadst) return 2 /*TX_CLASS_VERT*/;
+	if (txType == NK_Av1TxType_H_Dct || txType == NK_Av1TxType_H_Adst || txType == NK_Av1TxType_H_Flipadst) return 1 /*TX_CLASS_HORIZ*/;
 	return 0 /*TX_CLASS_2D*/;
 }
 
@@ -3623,7 +3623,7 @@ void TransformType(NkAv1Ctx &ctx, int32 x4, int32 y4, int32 txSz) {
 
 int32 ComputeTxType(NkAv1Ctx &ctx, int32 plane, int32 txSz, int32 blockX, int32 blockY) {
 	const int32 txSzSqrUp = kTxSizeSqrUp[txSz];
-	if (ctx.Lossless || txSzSqrUp > kTx32x32) return 0 /*DCT_DCT*/;
+	if (ctx.Lossless || txSzSqrUp > NK_Av1TxSize_32_X32) return 0 /*DCT_DCT*/;
 	const int32 set = GetTxSet(ctx, txSz);
 	if (plane == 0)
 		return Grid(ctx.txTypes, ctx.gridStride, blockY, blockX);
@@ -3641,55 +3641,55 @@ int32 ComputeTxType(NkAv1Ctx &ctx, int32 plane, int32 txSz, int32 blockX, int32 
 
 const nk_uint16 *GetMrowScan(int32 txSz) {
 	switch (txSz) {
-		case kTx4x4: return kMrowScan4x4;
-		case kTx4x8: return kMrowScan4x8;
-		case kTx8x4: return kMrowScan8x4;
-		case kTx8x8: return kMrowScan8x8;
-		case kTx8x16: return kMrowScan8x16;
-		case kTx16x8: return kMrowScan16x8;
-		case kTx16x16: return kMrowScan16x16;
-		case kTx4x16: return kMrowScan4x16;
+		case NK_Av1TxSize_4_X4: return kMrowScan4x4;
+		case NK_Av1TxSize_4_X8: return kMrowScan4x8;
+		case NK_Av1TxSize_8_X4: return kMrowScan8x4;
+		case NK_Av1TxSize_8_X8: return kMrowScan8x8;
+		case NK_Av1TxSize_8_X16: return kMrowScan8x16;
+		case NK_Av1TxSize_16_X8: return kMrowScan16x8;
+		case NK_Av1TxSize_16_X16: return kMrowScan16x16;
+		case NK_Av1TxSize_4_X16: return kMrowScan4x16;
 		default: return kMrowScan16x4;
 	}
 }
 const nk_uint16 *GetMcolScan(int32 txSz) {
 	switch (txSz) {
-		case kTx4x4: return kMcolScan4x4;
-		case kTx4x8: return kMcolScan4x8;
-		case kTx8x4: return kMcolScan8x4;
-		case kTx8x8: return kMcolScan8x8;
-		case kTx8x16: return kMcolScan8x16;
-		case kTx16x8: return kMcolScan16x8;
-		case kTx16x16: return kMcolScan16x16;
-		case kTx4x16: return kMcolScan4x16;
+		case NK_Av1TxSize_4_X4: return kMcolScan4x4;
+		case NK_Av1TxSize_4_X8: return kMcolScan4x8;
+		case NK_Av1TxSize_8_X4: return kMcolScan8x4;
+		case NK_Av1TxSize_8_X8: return kMcolScan8x8;
+		case NK_Av1TxSize_8_X16: return kMcolScan8x16;
+		case NK_Av1TxSize_16_X8: return kMcolScan16x8;
+		case NK_Av1TxSize_16_X16: return kMcolScan16x16;
+		case NK_Av1TxSize_4_X16: return kMcolScan4x16;
 		default: return kMcolScan16x4;
 	}
 }
 const nk_uint16 *GetDefaultScan(int32 txSz) {
 	switch (txSz) {
-		case kTx4x4: return kDefaultScan4x4;
-		case kTx4x8: return kDefaultScan4x8;
-		case kTx8x4: return kDefaultScan8x4;
-		case kTx8x8: return kDefaultScan8x8;
-		case kTx8x16: return kDefaultScan8x16;
-		case kTx16x8: return kDefaultScan16x8;
-		case kTx16x16: return kDefaultScan16x16;
-		case kTx16x32: return kDefaultScan16x32;
-		case kTx32x16: return kDefaultScan32x16;
-		case kTx4x16: return kDefaultScan4x16;
-		case kTx16x4: return kDefaultScan16x4;
-		case kTx8x32: return kDefaultScan8x32;
-		case kTx32x8: return kDefaultScan32x8;
+		case NK_Av1TxSize_4_X4: return kDefaultScan4x4;
+		case NK_Av1TxSize_4_X8: return kDefaultScan4x8;
+		case NK_Av1TxSize_8_X4: return kDefaultScan8x4;
+		case NK_Av1TxSize_8_X8: return kDefaultScan8x8;
+		case NK_Av1TxSize_8_X16: return kDefaultScan8x16;
+		case NK_Av1TxSize_16_X8: return kDefaultScan16x8;
+		case NK_Av1TxSize_16_X16: return kDefaultScan16x16;
+		case NK_Av1TxSize_16_X32: return kDefaultScan16x32;
+		case NK_Av1TxSize_32_X16: return kDefaultScan32x16;
+		case NK_Av1TxSize_4_X16: return kDefaultScan4x16;
+		case NK_Av1TxSize_16_X4: return kDefaultScan16x4;
+		case NK_Av1TxSize_8_X32: return kDefaultScan8x32;
+		case NK_Av1TxSize_32_X8: return kDefaultScan32x8;
 		default: return kDefaultScan32x32;
 	}
 }
 const nk_uint16 *GetScan(NkAv1Ctx &ctx, int32 txSz) {
-	if (txSz == kTx16x64) return kDefaultScan16x32;
-	if (txSz == kTx64x16) return kDefaultScan32x16;
-	if (kTxSizeSqrUp[txSz] == kTx64x64) return kDefaultScan32x32;
-	if (ctx.PlaneTxType == kTxIDTX) return GetDefaultScan(txSz);
-	const bool preferRow = (ctx.PlaneTxType == kTxV_DCT || ctx.PlaneTxType == kTxV_ADST || ctx.PlaneTxType == kTxV_FLIPADST);
-	const bool preferCol = (ctx.PlaneTxType == kTxH_DCT || ctx.PlaneTxType == kTxH_ADST || ctx.PlaneTxType == kTxH_FLIPADST);
+	if (txSz == NK_Av1TxSize_16_X64) return kDefaultScan16x32;
+	if (txSz == NK_Av1TxSize_64_X16) return kDefaultScan32x16;
+	if (kTxSizeSqrUp[txSz] == NK_Av1TxSize_64_X64) return kDefaultScan32x32;
+	if (ctx.PlaneTxType == NK_Av1TxType_Idtx) return GetDefaultScan(txSz);
+	const bool preferRow = (ctx.PlaneTxType == NK_Av1TxType_V_Dct || ctx.PlaneTxType == NK_Av1TxType_V_Adst || ctx.PlaneTxType == NK_Av1TxType_V_Flipadst);
+	const bool preferCol = (ctx.PlaneTxType == NK_Av1TxType_H_Dct || ctx.PlaneTxType == NK_Av1TxType_H_Adst || ctx.PlaneTxType == NK_Av1TxType_H_Flipadst);
 	if (preferRow) return GetMrowScan(txSz);
 	if (preferCol) return GetMcolScan(txSz);
 	return GetDefaultScan(txSz);
@@ -3933,13 +3933,13 @@ void Inverse2DTransform(NkAv1Ctx &ctx, int32 txSz) {
 			for (int32 j = 0; j < w; ++j) t1d.T[j] = NkAv1Round2_64(t1d.T[j] * 2896, 12);
 		if (ctx.Lossless) {
 			t1d.InvWht(2);
-		} else if (ctx.PlaneTxType == kTxDCT_DCT || ctx.PlaneTxType == kTxADST_DCT ||
-				   ctx.PlaneTxType == kTxFLIPADST_DCT || ctx.PlaneTxType == kTxH_DCT) {
+		} else if (ctx.PlaneTxType == NK_Av1TxType_Dct_Dct || ctx.PlaneTxType == NK_Av1TxType_Adst_Dct ||
+				   ctx.PlaneTxType == NK_Av1TxType_Flipadst_Dct || ctx.PlaneTxType == NK_Av1TxType_H_Dct) {
 			t1d.InvDct(log2W, rowClamp);
-		} else if (ctx.PlaneTxType == kTxDCT_ADST || ctx.PlaneTxType == kTxADST_ADST ||
-				   ctx.PlaneTxType == kTxDCT_FLIPADST || ctx.PlaneTxType == kTxFLIPADST_FLIPADST ||
-				   ctx.PlaneTxType == kTxADST_FLIPADST || ctx.PlaneTxType == kTxFLIPADST_ADST ||
-				   ctx.PlaneTxType == kTxH_ADST || ctx.PlaneTxType == kTxH_FLIPADST) {
+		} else if (ctx.PlaneTxType == NK_Av1TxType_Dct_Adst || ctx.PlaneTxType == NK_Av1TxType_Adst_Adst ||
+				   ctx.PlaneTxType == NK_Av1TxType_Dct_Flipadst || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Flipadst ||
+				   ctx.PlaneTxType == NK_Av1TxType_Adst_Flipadst || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Adst ||
+				   ctx.PlaneTxType == NK_Av1TxType_H_Adst || ctx.PlaneTxType == NK_Av1TxType_H_Flipadst) {
 			t1d.InvAdst(log2W, rowClamp);
 		} else {
 			t1d.InvIdentity(log2W);
@@ -3954,13 +3954,13 @@ void Inverse2DTransform(NkAv1Ctx &ctx, int32 txSz) {
 		for (int32 i = 0; i < h; ++i) t1d.T[i] = bs.Residual[i][j];
 		if (ctx.Lossless) {
 			t1d.InvWht(0);
-		} else if (ctx.PlaneTxType == kTxDCT_DCT || ctx.PlaneTxType == kTxDCT_ADST ||
-				   ctx.PlaneTxType == kTxDCT_FLIPADST || ctx.PlaneTxType == kTxV_DCT) {
+		} else if (ctx.PlaneTxType == NK_Av1TxType_Dct_Dct || ctx.PlaneTxType == NK_Av1TxType_Dct_Adst ||
+				   ctx.PlaneTxType == NK_Av1TxType_Dct_Flipadst || ctx.PlaneTxType == NK_Av1TxType_V_Dct) {
 			t1d.InvDct(log2H, colClamp);
-		} else if (ctx.PlaneTxType == kTxADST_DCT || ctx.PlaneTxType == kTxADST_ADST ||
-				   ctx.PlaneTxType == kTxFLIPADST_DCT || ctx.PlaneTxType == kTxFLIPADST_FLIPADST ||
-				   ctx.PlaneTxType == kTxADST_FLIPADST || ctx.PlaneTxType == kTxFLIPADST_ADST ||
-				   ctx.PlaneTxType == kTxV_ADST || ctx.PlaneTxType == kTxV_FLIPADST) {
+		} else if (ctx.PlaneTxType == NK_Av1TxType_Adst_Dct || ctx.PlaneTxType == NK_Av1TxType_Adst_Adst ||
+				   ctx.PlaneTxType == NK_Av1TxType_Flipadst_Dct || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Flipadst ||
+				   ctx.PlaneTxType == NK_Av1TxType_Adst_Flipadst || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Adst ||
+				   ctx.PlaneTxType == NK_Av1TxType_V_Adst || ctx.PlaneTxType == NK_Av1TxType_V_Flipadst) {
 			t1d.InvAdst(log2H, colClamp);
 		} else {
 			t1d.InvIdentity(log2H);
@@ -3980,15 +3980,15 @@ inline int32 Clip1_8(int32 v) { return NkAv1Clip3(0, 255, v); }
 void Reconstruct(NkAv1Ctx &ctx, int32 plane, int32 x, int32 y, int32 txSz) {
 	NkAv1BlockScratch &bs = *ctx.scratch;
 	int32 dqDenom = 1;
-	if (txSz == kTx32x32 || txSz == kTx16x32 || txSz == kTx32x16 || txSz == kTx16x64 || txSz == kTx64x16) dqDenom = 2;
-	else if (txSz == kTx64x64 || txSz == kTx32x64 || txSz == kTx64x32) dqDenom = 4;
+	if (txSz == NK_Av1TxSize_32_X32 || txSz == NK_Av1TxSize_16_X32 || txSz == NK_Av1TxSize_32_X16 || txSz == NK_Av1TxSize_16_X64 || txSz == NK_Av1TxSize_64_X16) dqDenom = 2;
+	else if (txSz == NK_Av1TxSize_64_X64 || txSz == NK_Av1TxSize_32_X64 || txSz == NK_Av1TxSize_64_X32) dqDenom = 4;
 	const int32 log2W = kTxWidthLog2[txSz], log2H = kTxHeightLog2[txSz];
 	const int32 w = 1 << log2W, h = 1 << log2H;
 	const int32 tw = NkAv1Min(32, w), th = NkAv1Min(32, h);
-	const bool flipUD = (ctx.PlaneTxType == kTxFLIPADST_DCT || ctx.PlaneTxType == kTxFLIPADST_ADST ||
-						  ctx.PlaneTxType == kTxV_FLIPADST || ctx.PlaneTxType == kTxFLIPADST_FLIPADST);
-	const bool flipLR = (ctx.PlaneTxType == kTxDCT_FLIPADST || ctx.PlaneTxType == kTxADST_FLIPADST ||
-						  ctx.PlaneTxType == kTxH_FLIPADST || ctx.PlaneTxType == kTxFLIPADST_FLIPADST);
+	const bool flipUD = (ctx.PlaneTxType == NK_Av1TxType_Flipadst_Dct || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Adst ||
+						  ctx.PlaneTxType == NK_Av1TxType_V_Flipadst || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Flipadst);
+	const bool flipLR = (ctx.PlaneTxType == NK_Av1TxType_Dct_Flipadst || ctx.PlaneTxType == NK_Av1TxType_Adst_Flipadst ||
+						  ctx.PlaneTxType == NK_Av1TxType_H_Flipadst || ctx.PlaneTxType == NK_Av1TxType_Flipadst_Flipadst);
 
 	for (int32 i = 0; i < th; ++i) {
 		for (int32 j = 0; j < tw; ++j) {
@@ -4059,7 +4059,7 @@ int32 Coeffs(NkAv1Ctx &ctx, int32 plane, int32 startX, int32 startY, int32 txSz)
 	const int32 w4 = kTxWidth[txSz] >> 2, h4 = kTxHeight[txSz] >> 2;
 	const int32 txSzCtx = (kTxSizeSqr[txSz] + kTxSizeSqrUp[txSz] + 1) >> 1;
 	const int32 ptype = plane > 0 ? 1 : 0;
-	const int32 segEob = (txSz == kTx16x64 || txSz == kTx64x16) ? 512 : NkAv1Min(1024, kTxWidth[txSz] * kTxHeight[txSz]);
+	const int32 segEob = (txSz == NK_Av1TxSize_16_X64 || txSz == NK_Av1TxSize_64_X16) ? 512 : NkAv1Min(1024, kTxWidth[txSz] * kTxHeight[txSz]);
 
 	for (int32 i = 0; i < segEob; ++i) bs.Quant[i] = 0;
 
@@ -4223,7 +4223,7 @@ inline int32 GetFilterType(NkAv1Ctx &ctx, int32 plane) {
 				return false; // voisin inter : pas un mode intra smooth (§7.11.2.7)
 			mode = Grid(ctx.uvModes, ctx.gridStride, row, col);
 		}
-		return mode == kModeSmooth || mode == kModeSmoothV || mode == kModeSmoothH;
+		return mode == NK_Av1YMode_Smooth || mode == NK_Av1YMode_Smooth_V || mode == NK_Av1YMode_Smooth_H;
 	};
 	if (plane == 0 ? ctx.AvailU : ctx.AvailUChroma) {
 		int32 r = ctx.MiRow - 1, c = ctx.MiCol;
@@ -4475,19 +4475,19 @@ void PredictIntra(NkAv1Ctx &ctx, int32 plane, int32 x, int32 y, bool haveLeft, b
 		} else { // pAngle == 180
 			for (int32 i = 0; i < h; ++i) for (int32 j = 0; j < w; ++j) pred[i][j] = LeftCol[i];
 		}
-	} else if (mode == kModeSmooth || mode == kModeSmoothV || mode == kModeSmoothH) {
+	} else if (mode == NK_Av1YMode_Smooth || mode == NK_Av1YMode_Smooth_V || mode == NK_Av1YMode_Smooth_H) {
 		const nk_int16 *wX = (log2W == 2) ? kSmWeightsTx4x4 : (log2W == 3) ? kSmWeightsTx8x8 :
 			(log2W == 4) ? kSmWeightsTx16x16 : (log2W == 5) ? kSmWeightsTx32x32 : kSmWeightsTx64x64;
 		const nk_int16 *wY = (log2H == 2) ? kSmWeightsTx4x4 : (log2H == 3) ? kSmWeightsTx8x8 :
 			(log2H == 4) ? kSmWeightsTx16x16 : (log2H == 5) ? kSmWeightsTx32x32 : kSmWeightsTx64x64;
-		if (mode == kModeSmooth) {
+		if (mode == NK_Av1YMode_Smooth) {
 			for (int32 i = 0; i < h; ++i)
 				for (int32 j = 0; j < w; ++j) {
 					const int32 sp = wY[i] * AboveRow[j] + (256 - wY[i]) * LeftCol[h - 1] +
 									 wX[j] * LeftCol[i] + (256 - wX[j]) * AboveRow[w - 1];
 					pred[i][j] = NkAv1Round2(sp, 9);
 				}
-		} else if (mode == kModeSmoothV) {
+		} else if (mode == NK_Av1YMode_Smooth_V) {
 			for (int32 i = 0; i < h; ++i)
 				for (int32 j = 0; j < w; ++j) {
 					const int32 sp = wY[i] * AboveRow[j] + (256 - wY[i]) * LeftCol[h - 1];
@@ -4500,7 +4500,7 @@ void PredictIntra(NkAv1Ctx &ctx, int32 plane, int32 x, int32 y, bool haveLeft, b
 					pred[i][j] = NkAv1Round2(sp, 8);
 				}
 		}
-	} else if (mode == kModeDC) {
+	} else if (mode == NK_Av1YMode_Dc) {
 		int32 avg;
 		if (haveLeft && haveAbove) {
 			int32 sum = 0;
@@ -4637,8 +4637,8 @@ void TransformBlock(NkAv1Ctx &ctx, int32 plane, int32 baseX, int32 baseY, int32 
 			ctx.err = "palette (non implementee)";
 			return;
 		}
-		const bool isCfl = (plane > 0 && ctx.UVMode == kModeUvCfl);
-		const int32 mode = (plane == 0) ? ctx.YMode : (isCfl ? kModeDC : ctx.UVMode);
+		const bool isCfl = (plane > 0 && ctx.UVMode == NK_Av1YMode_UV_Cfl);
+		const int32 mode = (plane == 0) ? ctx.YMode : (isCfl ? NK_Av1YMode_Dc : ctx.UVMode);
 		const int32 log2W = kTxWidthLog2[txSz], log2H = kTxHeightLog2[txSz];
 		const bool haveLeft = (plane == 0 ? ctx.AvailL : ctx.AvailLChroma) || x > 0;
 		const bool haveAbove = (plane == 0 ? ctx.AvailU : ctx.AvailUChroma) || y > 0;
@@ -4674,7 +4674,7 @@ void Residual(NkAv1Ctx &ctx) {
 			const int32 miColChunk = ctx.MiCol + (chunkX << 4);
 			const int32 planes = 1 + (ctx.HasChroma ? 2 : 0);
 			for (int32 plane = 0; plane < planes; ++plane) {
-				const int32 txSz = ctx.Lossless ? kTx4x4 : GetTxSize(ctx, plane, ctx.TxSize_);
+				const int32 txSz = ctx.Lossless ? NK_Av1TxSize_4_X4 : GetTxSize(ctx, plane, ctx.TxSize_);
 				const int32 stepX = kTxWidth[txSz] >> 2, stepY = kTxHeight[txSz] >> 2;
 				const int32 planeSz = GetPlaneResidualSize(ctx, miSizeChunk, plane);
 				const int32 num4x4W = kNum4x4BlocksWide[planeSz], num4x4H = kNum4x4BlocksHigh[planeSz];
@@ -5260,7 +5260,7 @@ void PredictInter(NkAv1Ctx &ctx, int32 plane, int32 x, int32 y, int32 w, int32 h
 		const int32 refFrame = (refList == 0) ? (int32)Grid(ctx.refFrames0, ctx.gridStride, candRow, candCol)
 											  : (int32)Grid(ctx.refFrames1, ctx.gridStride, candRow, candCol);
 		bool globalValid = false;
-		if ((ctx.YMode == kModeGlobalMv || ctx.YMode == kModeGlobalGlobalMv) &&
+		if ((ctx.YMode == NK_Av1InterYMode_Global_Mv || ctx.YMode == NK_Av1InterYMode_Global_Global_Mv) &&
 			ctx.fh->gmType[refFrame] > kGmTranslation) {
 			int32 a2, b2, g2, d2;
 			globalValid = SetupShear(ctx.fh->gmParams[refFrame], a2, b2, g2, d2);
@@ -5273,7 +5273,7 @@ void PredictInter(NkAv1Ctx &ctx, int32 plane, int32 x, int32 y, int32 w, int32 h
 			useWarp = 0;
 		else if (ctx.motionModeBlk == kMotionLocalwarp && ctx.localValid)
 			useWarp = 1;
-		else if ((ctx.YMode == kModeGlobalMv || ctx.YMode == kModeGlobalGlobalMv) &&
+		else if ((ctx.YMode == NK_Av1InterYMode_Global_Mv || ctx.YMode == NK_Av1InterYMode_Global_Global_Mv) &&
 				 ctx.fh->gmType[refFrame] > kGmTranslation && !IsScaledRef(ctx, refFrame) && globalValid)
 			useWarp = 2;
 		const NkAv1RefSlot *slot = SlotFor(ctx, refFrame);
@@ -5354,13 +5354,13 @@ void ComputePrediction(NkAv1Ctx &ctx) {
 		if (ctx.isInter_ && ctx.refFrame[1] == kRefIntra) {
 			int32 mode;
 			if (ctx.interIntraModeBlk == 0 /*II_DC_PRED*/)
-				mode = kModeDC;
+				mode = NK_Av1YMode_Dc;
 			else if (ctx.interIntraModeBlk == 1 /*II_V_PRED*/)
-				mode = kModeV;
+				mode = NK_Av1YMode_V;
 			else if (ctx.interIntraModeBlk == 2 /*II_H_PRED*/)
-				mode = kModeH;
+				mode = NK_Av1YMode_H;
 			else
-				mode = kModeSmooth;
+				mode = NK_Av1YMode_Smooth;
 			const int32 log2W = 2 + kMiWidthLog2[planeSz];
 			const int32 log2H = 2 + kMiHeightLog2[planeSz];
 			PredictIntra(ctx, plane, baseX, baseY,
@@ -5481,7 +5481,7 @@ void AdaptiveFilterStrength(NkAv1Ctx &ctx, int32 row, int32 col, int32 plane, in
 	const int32 segment = Grid(ctx.segmentIds, ctx.gridStride, row, col);
 	const int32 ref = Grid(ctx.refFrames0, ctx.gridStride, row, col);
 	const int32 mode = Grid(ctx.yModes, ctx.gridStride, row, col);
-	const int32 modeType = (mode >= kModeNearestMv && mode != kModeGlobalMv && mode != kModeGlobalGlobalMv) ? 1 : 0;
+	const int32 modeType = (mode >= NK_Av1InterYMode_Nearest_Mv && mode != NK_Av1InterYMode_Global_Mv && mode != NK_Av1InterYMode_Global_Global_Mv) ? 1 : 0;
 	int32 deltaLF;
 	if (!ctx.fh->deltaLfMulti) {
 		deltaLF = Grid(ctx.deltaLfGrid[0], ctx.gridStride, row, col);
@@ -5895,7 +5895,7 @@ bool MotionFieldProjection(NkAv1Ctx &ctx, int32 src, int32 dstSign) {
 	const NkAv1RefSlot &slot = ctx.state->refs[srcIdx];
 	const int32 w8 = ctx.mfW8, h8 = ctx.mfH8;
 	if (!slot.valid || slot.miRows != ctx.miRows || slot.miCols != ctx.miCols ||
-		slot.frameType == kAv1IntraOnlyFrame || slot.frameType == kAv1KeyFrame)
+		slot.frameType == NK_Av1FrameType_Intra_Only_Frame || slot.frameType == NK_Av1FrameType_Key_Frame)
 		return false;
 	if (slot.savedRefFrames.Size() == 0)
 		return false;
@@ -6470,7 +6470,7 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 	bool frameIsIntra;
 	if (seq.reducedStillPictureHeader) {
 		h.showExistingFrame = false;
-		h.frameType = kAv1KeyFrame;
+		h.frameType = NK_Av1FrameType_Key_Frame;
 		frameIsIntra = true;
 		h.showFrame = true;
 		h.showableFrame = false;
@@ -6482,27 +6482,27 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 				rb.F(idLen); // display_frame_id
 			h.frameType = st.refs[h.frameToShow].frameType;
 			h.refreshFrameFlags = 0;
-			if (h.frameType == kAv1KeyFrame)
+			if (h.frameType == NK_Av1FrameType_Key_Frame)
 				h.refreshFrameFlags = allFrames;
 			out = h;
 			out.valid = !rb.error;
 			return !rb.error;
 		}
 		h.frameType = (int32)rb.F(2);
-		frameIsIntra = (h.frameType == kAv1KeyFrame || h.frameType == kAv1IntraOnlyFrame);
+		frameIsIntra = (h.frameType == NK_Av1FrameType_Key_Frame || h.frameType == NK_Av1FrameType_Intra_Only_Frame);
 		h.showFrame = rb.Bit() != 0;
 		if (h.showFrame)
-			h.showableFrame = (h.frameType != kAv1KeyFrame);
+			h.showableFrame = (h.frameType != NK_Av1FrameType_Key_Frame);
 		else
 			h.showableFrame = rb.Bit() != 0;
-		if (h.frameType == kAv1SwitchFrame || (h.frameType == kAv1KeyFrame && h.showFrame))
+		if (h.frameType == NK_Av1FrameType_Switch_Frame || (h.frameType == NK_Av1FrameType_Key_Frame && h.showFrame))
 			h.errorResilientMode = true;
 		else
 			h.errorResilientMode = rb.Bit() != 0;
 	}
 	h.frameIsIntra = frameIsIntra;
 
-	if (h.frameType == kAv1KeyFrame && h.showFrame) {
+	if (h.frameType == NK_Av1FrameType_Key_Frame && h.showFrame) {
 		for (int32 i = 0; i < kNumRefFrames; ++i) {
 			st.refs[i].valid = false;
 			st.refs[i].orderHint = 0;
@@ -6530,7 +6530,7 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 	if (seq.frameIdNumbersPresent)
 		h.currentFrameId = (int32)rb.F(idLen);
 
-	if (h.frameType == kAv1SwitchFrame)
+	if (h.frameType == NK_Av1FrameType_Switch_Frame)
 		h.frameSizeOverride = true;
 	else if (seq.reducedStillPictureHeader)
 		h.frameSizeOverride = false;
@@ -6546,7 +6546,7 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 
 	// decoder model buffer_removal_time : absent de nos flux (decoder model off).
 
-	if (h.frameType == kAv1SwitchFrame || (h.frameType == kAv1KeyFrame && h.showFrame))
+	if (h.frameType == NK_Av1FrameType_Switch_Frame || (h.frameType == NK_Av1FrameType_Key_Frame && h.showFrame))
 		h.refreshFrameFlags = allFrames;
 	else
 		h.refreshFrameFlags = (int32)rb.F(8);
@@ -6856,13 +6856,13 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 				++stats.obuCount;
 				const uint8 *payload = data + pos + oh.payloadOffset;
 				const usize plen = oh.payloadSize;
-				if (oh.type == kAv1ObuTemporalDelimiter) {
+				if (oh.type == NK_Av1ObuType_Temporal_Delimiter) {
 					++stats.tdCount;
-				} else if (oh.type == kAv1ObuSequenceHeader) {
+				} else if (oh.type == NK_Av1ObuType_Sequence_Header) {
 					++stats.seqHdrCount;
 					NkAv1SequenceHeader s;
 					if (ParseSequenceHeader(payload, plen, s)) { seq = s; haveSeq = true; }
-				} else if (oh.type == kAv1ObuFrame) {
+				} else if (oh.type == NK_Av1ObuType_Frame) {
 					++stats.frameObuCount;
 					if (haveSeq) {
 						NkAv1FrameHeader h;
@@ -6873,13 +6873,13 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 							tgSize = plen - h.headerEndByte;
 						}
 					}
-				} else if (oh.type == kAv1ObuTileGroup) {
+				} else if (oh.type == NK_Av1ObuType_Tile_Group) {
 					++stats.tileGroupCount;
-				} else if (oh.type == kAv1ObuMetadata) {
+				} else if (oh.type == NK_Av1ObuType_Metadata) {
 					++stats.metadataCount;
-				} else if (oh.type == kAv1ObuPadding) {
+				} else if (oh.type == NK_Av1ObuType_Padding) {
 					++stats.paddingCount;
-				} else if (oh.type == kAv1ObuFrameHeader || oh.type == kAv1ObuRedundantFrameHeader) {
+				} else if (oh.type == NK_Av1ObuType_Frame_Header || oh.type == NK_Av1ObuType_Redundant_Frame_Header) {
 					++stats.frameHdrCount;
 				}
 				pos += oh.payloadOffset + oh.payloadSize;
@@ -6890,7 +6890,7 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 				*statsOut = stats;
 			if (!haveSeq || !haveFrame || !seq.valid || !fh.valid)
 				return false;
-			if (fh.frameType != kAv1KeyFrame)
+			if (fh.frameType != NK_Av1FrameType_Key_Frame)
 				return false;
 
 			if (!tgData)
@@ -6965,7 +6965,7 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 				}
 				const uint8 *payload = data + pos + oh.payloadOffset;
 				const usize plen = oh.payloadSize;
-				if (oh.type == kAv1ObuSequenceHeader) {
+				if (oh.type == NK_Av1ObuType_Sequence_Header) {
 					NkAv1SequenceHeader s;
 					if (NkAv1Decoder::ParseSequenceHeader(payload, plen, s)) {
 						st.seq = s;
@@ -6974,7 +6974,7 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 						st.lastError = "sequence header invalide";
 						return false;
 					}
-				} else if (oh.type == kAv1ObuFrame || oh.type == kAv1ObuFrameHeader) {
+				} else if (oh.type == NK_Av1ObuType_Frame || oh.type == NK_Av1ObuType_Frame_Header) {
 					if (!st.haveSeq) {
 						st.lastError = "frame avant sequence header";
 						return false;
@@ -6994,14 +6994,14 @@ bool ParseFrameHeaderFull(const uint8 *data, usize size, NkAv1DecoderState &st, 
 						NkAv1Image img;
 						SlotToImage(st.seq, slot, img);
 						outFrames.PushBack(img);
-						if (fh.frameType == kAv1KeyFrame) {
+						if (fh.frameType == NK_Av1FrameType_Key_Frame) {
 							// Reference frame loading (§7.21) + update de tous les slots
 							// (refresh_frame_flags == allFrames pour une keyframe montree).
 							const NkAv1RefSlot copy = slot;
 							for (int32 i = 0; i < 8; ++i)
 								st.refs[i] = copy;
 						}
-					} else if (oh.type == kAv1ObuFrame) {
+					} else if (oh.type == NK_Av1ObuType_Frame) {
 						if (fh.headerEndByte > plen) {
 							st.lastError = "frame header deborde l'OBU";
 							return false;

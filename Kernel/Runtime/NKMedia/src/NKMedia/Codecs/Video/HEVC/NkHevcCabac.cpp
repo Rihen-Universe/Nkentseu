@@ -15,7 +15,7 @@ namespace nkentseu {
 			constexpr uint8 kCnu = 154;
 
 			// [initType][ctxIdx] — §9.3.2.2 Tables 9-5..9-31, disposition ffmpeg.
-			const uint8 kHevcInitValues[3][kHevcContextCount] = {
+			const uint8 kHevcInitValues[3][NK_HevcCtxIdx_HEVC_Context_Count] = {
 				{
 					// initType 0 (slices I)
 					153,											 // sao_merge_flag
@@ -181,7 +181,7 @@ namespace nkentseu {
 			if (initType > 2)
 				initType = 2;
 			const uint8 *iv = kHevcInitValues[initType];
-			for (int32 i = 0; i < kHevcContextCount; ++i) {
+			for (int32 i = 0; i < NK_HevcCtxIdx_HEVC_Context_Count; ++i) {
 				// §9.3.2.2 : initValue 8 bits -> (m, n), puis MÊME formule qu'H.264.
 				const int32 slopeIdx = iv[i] >> 4;
 				const int32 offsetIdx = iv[i] & 15;
@@ -195,13 +195,13 @@ namespace nkentseu {
 			// 1) Cohérence du layout : la disposition chaînée doit donner 179 contextes
 			//    (comme la référence ffmpeg), et des sommes de contrôle identiques aux
 			//    valeurs calculées indépendamment depuis le fichier source ffmpeg.
-			if (kHevcContextCount != 179)
+			if (NK_HevcCtxIdx_HEVC_Context_Count != 179)
 				return false;
 			const uint32 kExpectedSums[3] = {24768, 24504, 24894};
 			for (int32 t = 0; t < 3; ++t) {
 				uint32 sum = 0;
 				const uint8 *iv = InitValues(t);
-				for (int32 i = 0; i < kHevcContextCount; ++i)
+				for (int32 i = 0; i < NK_HevcCtxIdx_HEVC_Context_Count; ++i)
 					sum += iv[i];
 				if (sum != kExpectedSums[t])
 					return false;
@@ -212,13 +212,13 @@ namespace nkentseu {
 			//    (pStateIdx=0, valMPS=1). C'est le sens de la valeur "CNU".
 			NkHevcCabacState st;
 			st.Init(26, 0);
-			if (st.ctx[kHevcCtxCuTransquantBypass].pStateIdx != 0 ||
-				st.ctx[kHevcCtxCuTransquantBypass].valMPS != 1)
+			if (st.ctx[NK_HevcCtxIdx_Cu_Transquant_Bypass].pStateIdx != 0 ||
+				st.ctx[NK_HevcCtxIdx_Cu_Transquant_Bypass].valMPS != 1)
 				return false;
 			//    sao_type_idx en I (initValue 200=0xC8 : slope 12, offset 8 -> m=15, n=48)
 			//    à QP 33 : pre = ((15*33)>>4)+48 = 78 -> pStateIdx=14, valMPS=1.
 			st.Init(33, 0);
-			if (st.ctx[kHevcCtxSaoTypeIdx].pStateIdx != 14 || st.ctx[kHevcCtxSaoTypeIdx].valMPS != 1)
+			if (st.ctx[NK_HevcCtxIdx_Sao_Type_Idx].pStateIdx != 14 || st.ctx[NK_HevcCtxIdx_Sao_Type_Idx].valMPS != 1)
 				return false;
 
 			// 3) Moteur (partagé H.264, régression mécanique) : séquence connue calculée

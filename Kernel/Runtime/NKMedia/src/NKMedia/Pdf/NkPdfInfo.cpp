@@ -60,7 +60,7 @@ namespace nkentseu {
 
 			NkString NkPdfStringToUtf8(const NkPdfDoc &doc, const NkPdfVal &v) {
 				NkString out;
-				if (v.kind != NK_PDF_STRING)
+				if (v.kind != NK_PdfKind_String)
 					return out;
 				int32 len = 0;
 				const char *p = doc.Text(v, &len);
@@ -233,9 +233,9 @@ namespace nkentseu {
 				// producteurs : on accepte les deux plutot que de rendre vide sur
 				// une forme legitime.
 				const NkPdfVal lg = doc.DictGet(doc.Catalog(), "Lang");
-				if (lg.kind == NK_PDF_STRING) {
+				if (lg.kind == NK_PdfKind_String) {
 					out.language = NkPdfStringToUtf8(doc, lg);
-				} else if (lg.kind == NK_PDF_NAME) {
+				} else if (lg.kind == NK_PdfKind_Name) {
 					int32 len = 0;
 					const char *p = doc.Text(lg, &len);
 					for (int32 i = 0; i < len; ++i)

@@ -146,7 +146,7 @@ namespace nkentseu {
 					const NkPdfVal enc = doc.DictGet(fontDict, "Encoding");
 					mIdentityCid = doc.NameIs(enc, "Identity-H") || doc.NameIs(enc, "Identity-V");
 					const NkPdfVal df = doc.DictGet(fontDict, "DescendantFonts");
-					if (df.kind == NK_PDF_ARRAY && df.b > 0)
+					if (df.kind == NK_PdfKind_Array && df.b > 0)
 						descFont = doc.ArrayAt(df, 0);
 				} else {
 					// Police SIMPLE : /Encoding peut etre un nom direct ou un
@@ -157,23 +157,23 @@ namespace nkentseu {
 					if (enc.IsDictLike())
 						encName = doc.DictGet(enc, "BaseEncoding");
 					if (doc.NameIs(encName, "WinAnsiEncoding"))
-						mBaseEnc = NK_ENC_WINANSI;
+						mBaseEnc = NK_BaseEnc_Win_Ansi;
 					else if (doc.NameIs(encName, "MacRomanEncoding"))
-						mBaseEnc = NK_ENC_MACROMAN;
+						mBaseEnc = NK_BaseEnc_Mac_Roman;
 					else if (doc.NameIs(encName, "StandardEncoding"))
-						mBaseEnc = NK_ENC_STANDARD;
+						mBaseEnc = NK_BaseEnc_Standard;
 
 					// /Differences : surcharges par NOM de glyphe. Un nombre pose le
 					// code courant, chaque nom suivant s'y assigne puis l'incremente.
 					if (enc.IsDictLike()) {
 						const NkPdfVal diff = doc.DictGet(enc, "Differences");
-						if (diff.kind == NK_PDF_ARRAY) {
+						if (diff.kind == NK_PdfKind_Array) {
 							uint32 cur = 0;
 							for (int32 i = 0; i < diff.b; ++i) {
 								const NkPdfVal v = doc.ArrayAt(diff, i);
 								if (v.IsNum()) {
 									cur = static_cast<uint32>(v.num);
-								} else if (v.kind == NK_PDF_NAME) {
+								} else if (v.kind == NK_PdfKind_Name) {
 									int32 ln = 0;
 									const char *nm = doc.Text(v, &ln);
 									NkString s;
@@ -192,14 +192,14 @@ namespace nkentseu {
 					mDefaultWidth = doc.Num(doc.DictGet(descFont, "DW"), 1000.0);
 					// /W : suite de « code [w1 w2 ...] » ou « premier dernier w ».
 					const NkPdfVal W = doc.DictGet(descFont, "W");
-					if (W.kind == NK_PDF_ARRAY) {
+					if (W.kind == NK_PdfKind_Array) {
 						int32 i = 0;
 						while (i < W.b) {
 							const NkPdfVal a = doc.ArrayAt(W, i);
 							if (!a.IsNum())
 								break;
 							const NkPdfVal b = doc.ArrayAt(W, i + 1);
-							if (b.kind == NK_PDF_ARRAY) { // code [w...]
+							if (b.kind == NK_PdfKind_Array) { // code [w...]
 								const uint32 base = static_cast<uint32>(a.num);
 								for (int32 k = 0; k < b.b; ++k) {
 									mCidCodes.PushBack(base + static_cast<uint32>(k));
@@ -225,7 +225,7 @@ namespace nkentseu {
 				} else {
 					mFirstChar = static_cast<int32>(doc.Num(doc.DictGet(fontDict, "FirstChar"), 0));
 					const NkPdfVal w = doc.DictGet(fontDict, "Widths");
-					if (w.kind == NK_PDF_ARRAY)
+					if (w.kind == NK_PdfKind_Array)
 						for (int32 i = 0; i < w.b; ++i)
 							mWidths.PushBack(doc.Num(doc.ArrayAt(w, i), 0.0));
 					const NkPdfVal fd = doc.DictGet(fontDict, "FontDescriptor");
@@ -245,7 +245,7 @@ namespace nkentseu {
 				const usize nDiff = mNameCodes.Size(); // (05/10) les noms venus de /Differences
 				if (!mTwoByte && mUniCodes.Empty() && mNames.Empty()) {
 					const NkPdfVal t1 = doc.DictGet(fd, "FontFile");
-					if (t1.kind == NK_PDF_STREAM) {
+					if (t1.kind == NK_PdfKind_Stream) {
 						NkVector<uint8> plain;
 						if (doc.DecodeStream(t1, plain) && !plain.Empty())
 							ParseType1Encoding(plain);
@@ -253,7 +253,7 @@ namespace nkentseu {
 				}
 
 				NkPdfVal prog = doc.DictGet(fd, "FontFile2"); // TrueType
-				if (prog.kind != NK_PDF_STREAM)
+				if (prog.kind != NK_PdfKind_Stream)
 					prog = doc.DictGet(fd, "FontFile3"); // CFF / OpenType
 				// /FontFile (Type 1 brut) volontairement ignore : 2,1 % du corpus, et
 				// il faudrait un interpreteur de charstrings Type 1 complet.
@@ -275,13 +275,13 @@ namespace nkentseu {
 				// d'interface), NKFont refusait le CFF NU (/FontFile3) et tout TrueType
 				// sans cmap Unicode -- c'est-a-dire toutes les polices des chapitres
 				// XeLaTeX de Rodolf : pages sans un seul caractere.
-				if (prog.kind != NK_PDF_STREAM || !doc.DecodeStream(prog, mProgram) || mProgram.Empty() ||
+				if (prog.kind != NK_PdfKind_Stream || !doc.DecodeStream(prog, mProgram) || mProgram.Empty() ||
 					!nkfont::NkInitFontFace(&mFace, mProgram.Data(), mProgram.Size(), 0, /*cmapUnicodeRequise=*/false)) {
 					mHasFace = false;
 					mUnitsPerEmInv = 1.0 / 1000.0; // convention PDF pour les largeurs
 					// (05/10) Le Type 1 brut : son programme lu, ses glyphes dessines.
 					const NkPdfVal t1 = doc.DictGet(fd, "FontFile");
-					if (!mTwoByte && t1.kind == NK_PDF_STREAM) {
+					if (!mTwoByte && t1.kind == NK_PdfKind_Stream) {
 						NkVector<uint8> raw;
 						if (doc.DecodeStream(t1, raw) && !raw.Empty()) {
 							NkPdfType1 *p = new NkPdfType1();
@@ -290,7 +290,7 @@ namespace nkentseu {
 								T1Link link;
 								link.police = this;
 								link.t1 = p;
-								const int32 be = mBaseEnc == NK_ENC_WINANSI ? 1 : mBaseEnc == NK_ENC_MACROMAN ? 2 : mBaseEnc == NK_ENC_STANDARD ? 3 : 0;
+								const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi ? 1 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2 : mBaseEnc == NK_BaseEnc_Standard ? 3 : 0;
 								T1Indexer(p, mNameCodes, mNames, nDiff, be, link.index);
 								T1Lock().Lock();
 								T1Links().PushBack(link);
@@ -305,14 +305,14 @@ namespace nkentseu {
 
 				// (06/10) Adressage des glyphes selon le programme.
 				if (mFace.isCFF && !mTwoByte) { // Type1C : par nom, comme le Type 1
-					const int32 be = mBaseEnc == NK_ENC_WINANSI ? 1 : mBaseEnc == NK_ENC_MACROMAN ? 2 : mBaseEnc == NK_ENC_STANDARD ? 3 : 0;
+					const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi ? 1 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2 : mBaseEnc == NK_BaseEnc_Standard ? 3 : 0;
 					CffIndexer(mFace, mNameCodes, mNames, nDiff, be, mCffCodeGid);
 					mCffIndexed = true;
 				}
 				if (!mFace.isCFF && mTwoByte) { // CIDFontType2 : /CIDToGIDMap en flux
 					const NkPdfVal c2g = doc.DictGet(descFont, "CIDToGIDMap");
 					NkVector<uint8> raw;
-					if (c2g.kind == NK_PDF_STREAM && doc.DecodeStream(c2g, raw))
+					if (c2g.kind == NK_PdfKind_Stream && doc.DecodeStream(c2g, raw))
 						for (usize i = 0; i + 1 < raw.Size(); i += 2)
 							mCidToGid.PushBack(static_cast<uint16>((raw[i] << 8) | raw[i + 1]));
 				}
@@ -530,7 +530,7 @@ namespace nkentseu {
 
 			void NkPdfFont::ParseToUnicode(const NkPdfDoc &doc, const NkPdfVal &fontDict) {
 				const NkPdfVal tu = doc.DictGet(fontDict, "ToUnicode");
-				if (tu.kind != NK_PDF_STREAM)
+				if (tu.kind != NK_PdfKind_Stream)
 					return;
 				// La table est DECLAREE. Ce qui suit peut encore echouer — et le
 				// noter ici est ce qui permettra de distinguer « le document ne dit
@@ -925,11 +925,11 @@ namespace nkentseu {
 				// sens de chaque code — rien n'est devine. StandardEncoding n'est
 				// rendu que sur sa zone ASCII, ou il coincide avec les autres ;
 				// au-dela il diverge et il vaut mieux se taire que se tromper.
-				if (!mTwoByte && code < 256u && mBaseEnc != NK_ENC_NONE) {
+				if (!mTwoByte && code < 256u && mBaseEnc != NK_BaseEnc_None) {
 					uint32 u = 0;
-					if (mBaseEnc == NK_ENC_WINANSI)
+					if (mBaseEnc == NK_BaseEnc_Win_Ansi)
 						u = kWinAnsiToUni[code];
-					else if (mBaseEnc == NK_ENC_MACROMAN)
+					else if (mBaseEnc == NK_BaseEnc_Mac_Roman)
 						u = kMacRomanToUni[code];
 					else if (code >= 0x20u && code <= 0x7Eu)
 						u = code;

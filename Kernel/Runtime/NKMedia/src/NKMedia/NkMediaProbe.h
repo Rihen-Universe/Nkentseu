@@ -30,20 +30,20 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkMediaContainer {
-			NK_UNKNOWN,
-			NK_MP4,	 // ISOBMFF (mp4/m4a/mov)
-			NK_WEBM, // Matroska/WebM (EBML)
-			NK_WAV,
-			NK_OGG,
-			NK_MP3,
-			NK_FLAC
+			NK_MediaContainer_Unknown,
+			NK_MediaContainer_MP4,	 // ISOBMFF (mp4/m4a/mov)
+			NK_MediaContainer_WebM, // Matroska/WebM (EBML)
+			NK_MediaContainer_WAV,
+			NK_MediaContainer_OGG,
+			NK_MediaContainer_MP3,
+			NK_MediaContainer_FLAC
 		};
 
 		/**
 		 * @brief La nature d'une piste : audio, vidéo, ou inconnue.
 		 * @ingroup MediaModule
 		 */
-		enum class NkMediaTrackType { NK_UNKNOWN, NK_AUDIO, NK_VIDEO };
+		enum class NkMediaTrackType { NK_MediaTrackType_Unknown, NK_MediaTrackType_Audio, NK_MediaTrackType_Video };
 
 		/**
 		 * @brief Une piste (audio ou vidéo) telle que l'en-tête du conteneur la décrit : codec et paramètres.
@@ -52,7 +52,7 @@ namespace nkentseu {
 		 *       pas à la piste.
 		 */
 		struct NkMediaTrack {
-				NkMediaTrackType type = NkMediaTrackType::NK_UNKNOWN;
+				NkMediaTrackType type = NkMediaTrackType::NK_MediaTrackType_Unknown;
 				NkString codec;			 // "aac","opus","vorbis","vp8","vp9","h264","pcm","mp3",...
 				int32 sampleRate = 0;	 // audio (Hz)
 				int32 channels = 0;		 // audio
@@ -73,7 +73,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkMediaInfo {
-				NkMediaContainer container = NkMediaContainer::NK_UNKNOWN;
+				NkMediaContainer container = NkMediaContainer::NK_MediaContainer_Unknown;
 				NkVector<NkMediaTrack> tracks;
 
 				/**

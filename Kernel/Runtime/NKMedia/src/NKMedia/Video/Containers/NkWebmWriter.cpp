@@ -220,9 +220,9 @@ namespace nkentseu {
 		}
 
 		bool NkWebmWriter::Open(const char *path, const NkWebmConfig &config) {
-			if (config.videoCodec == NkWebmVideoCodec::NONE || config.width <= 0 || config.height <= 0)
+			if (config.videoCodec == NkWebmVideoCodec::NK_WebmVideoCodec_None || config.width <= 0 || config.height <= 0)
 				return false;
-			if (config.audioCodec == NkWebmAudioCodec::OPUS &&
+			if (config.audioCodec == NkWebmAudioCodec::NK_WebmAudioCodec_Opus &&
 				(config.audioCodecPrivate == nullptr || config.audioCodecPrivateSize < 8))
 				return false;
 
@@ -302,13 +302,13 @@ namespace nkentseu {
 				te.ElemUint(kIdTrackUid, kVideoTrack);
 				te.ElemUint(kIdTrackType, 1); // vidéo
 				te.ElemUint(kIdFlagLacing, 0);
-				te.ElemStr(kIdCodecId, config.videoCodec == NkWebmVideoCodec::VP8 ? "V_VP8" : "V_VP9");
+				te.ElemStr(kIdCodecId, config.videoCodec == NkWebmVideoCodec::NK_WebmVideoCodec_VP8 ? "V_VP8" : "V_VP9");
 				te.ElemMaster(kIdVideo, video);
 				tracks.ElemMaster(kIdTrackEntry, te);
 			}
 
 			// TrackEntry audio Opus (optionnel).
-			if (config.audioCodec == NkWebmAudioCodec::OPUS) {
+			if (config.audioCodec == NkWebmAudioCodec::NK_WebmAudioCodec_Opus) {
 				Ebml audio;
 				audio.ElemFloat64(kIdSamplingFrequency, (double)config.audioSampleRate);
 				audio.ElemUint(kIdChannels, (uint64)(config.audioChannels > 0 ? config.audioChannels : 2));
@@ -350,7 +350,7 @@ namespace nkentseu {
 		}
 
 		bool NkWebmWriter::AddAudioFrame(const uint8 *data, usize size, int64 timestampMs) {
-			if (mConfig.audioCodec != NkWebmAudioCodec::OPUS)
+			if (mConfig.audioCodec != NkWebmAudioCodec::NK_WebmAudioCodec_Opus)
 				return false;
 			// Les trames Opus sont toutes « image-clé » côté conteneur.
 			if (!AddBlock(kAudioTrack, data, size, timestampMs, true))
@@ -445,7 +445,7 @@ namespace nkentseu {
 				pkt1[i] = (uint8)(0x10 + i);
 
 			NkWebmConfig cfg;
-			cfg.videoCodec = NkWebmVideoCodec::VP9;
+			cfg.videoCodec = NkWebmVideoCodec::NK_WebmVideoCodec_VP9;
 			cfg.width = W;
 			cfg.height = H;
 

@@ -29,16 +29,16 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkAv1ObuType : nk_int32 {
-			kAv1ObuReserved0 = 0,
-			kAv1ObuSequenceHeader = 1,
-			kAv1ObuTemporalDelimiter = 2,
-			kAv1ObuFrameHeader = 3,
-			kAv1ObuTileGroup = 4,
-			kAv1ObuMetadata = 5,
-			kAv1ObuFrame = 6, // frame_header + tile_group combinés
-			kAv1ObuRedundantFrameHeader = 7,
-			kAv1ObuTileList = 8,
-			kAv1ObuPadding = 15
+			NK_Av1ObuType_Reserved_0 = 0,
+			NK_Av1ObuType_Sequence_Header = 1,
+			NK_Av1ObuType_Temporal_Delimiter = 2,
+			NK_Av1ObuType_Frame_Header = 3,
+			NK_Av1ObuType_Tile_Group = 4,
+			NK_Av1ObuType_Metadata = 5,
+			NK_Av1ObuType_Frame = 6, // frame_header + tile_group combinés
+			NK_Av1ObuType_Redundant_Frame_Header = 7,
+			NK_Av1ObuType_Tile_List = 8,
+			NK_Av1ObuType_Padding = 15
 		};
 
 		// --- Types de trame (frame_type, §6.8.2). ---
@@ -47,10 +47,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkAv1FrameType : nk_int32 {
-			kAv1KeyFrame = 0,
-			kAv1InterFrame = 1,
-			kAv1IntraOnlyFrame = 2,
-			kAv1SwitchFrame = 3
+			NK_Av1FrameType_Key_Frame = 0,
+			NK_Av1FrameType_Inter_Frame = 1,
+			NK_Av1FrameType_Intra_Only_Frame = 2,
+			NK_Av1FrameType_Switch_Frame = 3
 		};
 
 		// En-tête d'un OBU (§5.3.2 obu_header + §5.3.1 taille LEB128).
@@ -59,7 +59,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAv1ObuHeader {
-				NkAv1ObuType type = kAv1ObuReserved0;
+				NkAv1ObuType type = NK_Av1ObuType_Reserved_0;
 				bool hasSizeField = false;
 				bool hasExtension = false;
 				int32 temporalId = 0;
@@ -226,7 +226,7 @@ namespace nkentseu {
 				int32 frameToShow = 0;
 				bool frameIsIntra = true;
 
-				int32 frameType = kAv1KeyFrame;
+				int32 frameType = NK_Av1FrameType_Key_Frame;
 				bool showFrame = true;
 				bool showableFrame = false;
 				bool errorResilientMode = false;

@@ -142,7 +142,7 @@ namespace nkentseu {
 			if (source)
 				(void)source->Write(rgba.Data(), rgba.Size());
 			const float64 t0 = NkChrono::Now().milliseconds;
-			if (!enc.WriteFrame(rgba.Data(), media::NkVideoInputFormat::RGBA32))
+			if (!enc.WriteFrame(rgba.Data(), media::NkVideoInputFormat::NK_VideoInputFormat_RGBA32))
 				return R;
 			ms.PushBack(NkChrono::Now().milliseconds - t0);
 		}

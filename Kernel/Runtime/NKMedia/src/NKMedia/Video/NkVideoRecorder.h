@@ -36,7 +36,7 @@ namespace nkentseu {
 		 *       ou AVI quand le chemin finit par « .avi » (07/10) ; vidéo seule, l'audio et les sous-titres sont
 		 *       refusés.
 		 */
-		enum class NkRecorderCodec { H264, MJPEG };
+		enum class NkRecorderCodec { NK_RecorderCodec_H264, NK_RecorderCodec_MJPEG };
 
 		/**
 		 * @brief Capture des images et du son dans un fichier vidéo ; l'encodage se fait sur un fil de fond.
@@ -65,7 +65,7 @@ namespace nkentseu {
 				 */
 				bool Begin(const char *path, int32 width, int32 height, int32 fpsNum = 60, int32 fpsDen = 1,
 						   int32 qp = 20, int32 maxQueuedFrames = 32,
-					   NkRecorderCodec codec = NkRecorderCodec::H264, int32 mjpegQuality = 90,
+					   NkRecorderCodec codec = NkRecorderCodec::NK_RecorderCodec_H264, int32 mjpegQuality = 90,
 					   int32 gop = 60); // (23/10) intervalle des images IDR (H.264)
 
 				/**
@@ -88,7 +88,7 @@ namespace nkentseu {
 				/**
 				 * @brief Copie une image capturée dans la file ; elle est encodée en fond.
 				 * @param pixels width x height pixels dans la disposition fmt ; copiés, l'appelant garde la mémoire.
-				 * @param fmt RGBA32 (capture DX11), RGB24 ou BGR24.
+				 * @param fmt NK_VideoInputFormat_RGBA32 (capture DX11), NK_VideoInputFormat_RGB24 ou NK_VideoInputFormat_BGR24.
 				 * @param flipVertical Vrai pour un tampon rangé de bas en haut (OpenGL) : l'image est retournée.
 				 * @param imageCle Vrai pour que cette image soit une IDR en H.264 (23/10) ; le direct en demande une
 				 *        toutes les 2 s d'horloge, quel que soit le nombre d'images jetées par une file pleine.
@@ -157,7 +157,7 @@ namespace nkentseu {
 				struct Item {
 						int32 type = 0;
 						NkVector<uint8> data; // pixels (vidéo) / pcm (audio) / texte UTF-8 (sous-titre)
-						NkVideoInputFormat fmt = NkVideoInputFormat::RGB24;
+						NkVideoInputFormat fmt = NkVideoInputFormat::NK_VideoInputFormat_RGB24;
 						int32 track = 0;
 						uint32 frames = 0, startMs = 0, durMs = 0;
 						bool keyFrame = false; ///< (23/10) cette trame doit etre une image IDR (H.264)

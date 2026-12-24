@@ -30,7 +30,7 @@ namespace nkentseu {
 					return;
 
 				// ── Feuille : un ENTIER NU est un MCID du flux de la page ──
-				if (node.kind == NK_PDF_INT) {
+				if (node.kind == NK_PdfKind_Int) {
 					Entry e;
 					e.page = inheritedPage;
 					e.mcid = static_cast<int32>(node.num);
@@ -42,7 +42,7 @@ namespace nkentseu {
 				}
 
 				// ── Tableau : chaque element est un enfant, dans l'ordre ──
-				if (node.kind == NK_PDF_ARRAY) {
+				if (node.kind == NK_PdfKind_Array) {
 					const int32 n = doc.ArraySize(node);
 					for (int32 i = 0; i < n; ++i)
 						Walk(doc, doc.ArrayAt(node, i), inheritedType, inheritedPage, level, vus, rank);
@@ -82,7 +82,7 @@ namespace nkentseu {
 				// descendants, /K ses enfants.
 				NkString type = inheritedType;
 				const NkPdfVal s = doc.DictGet(node, "S");
-				if (s.kind == NK_PDF_NAME) {
+				if (s.kind == NK_PdfKind_Name) {
 					int32 len = 0;
 					const char *p = doc.Text(s, &len);
 					type = NkString();

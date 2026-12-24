@@ -415,11 +415,11 @@ namespace nkentseu {
 
 		// --------------------------------------------------------------------------
 		void NkH264Encoder::ConvertToYuv(const uint8 *pixels, NkVideoInputFormat fmt) {
-			const int32 ibpp = (fmt == NkVideoInputFormat::RGBA32) ? 4 : 3;
+			const int32 ibpp = (fmt == NkVideoInputFormat::NK_VideoInputFormat_RGBA32) ? 4 : 3;
 			// (23/10) image deja multiple de 16 (720p, 1080p a 1088 pres...) : lignes lues directement, sans borner
 			// chaque pixel ni retester le format ; memes formules, memes valeurs.
 			if (mLumaW == mWidth && mLumaH == mHeight) {
-				const int32 ir = fmt == NkVideoInputFormat::BGR24 ? 2 : 0, ib = 2 - ir;
+				const int32 ir = fmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24 ? 2 : 0, ib = 2 - ir;
 				H264InParallel(mMbH, EffectiveSlices(), [&](int32 band) { // 16 lignes luma, 8 chroma
 					for (int32 y = band * 16; y < band * 16 + 16; ++y) {
 						const uint8 *p = pixels + (usize)y * mWidth * ibpp;
@@ -447,7 +447,7 @@ namespace nkentseu {
 					const int32 sx = Clamp(x, 0, mWidth - 1);
 					const uint8 *p = pixels + ((usize)sy * mWidth + sx) * ibpp;
 					int32 r, g, b;
-					if (fmt == NkVideoInputFormat::BGR24) {
+					if (fmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24) {
 						b = p[0];
 						g = p[1];
 						r = p[2];
@@ -467,7 +467,7 @@ namespace nkentseu {
 							const int32 yy = Clamp(cy * 2 + dy, 0, mHeight - 1);
 							const int32 xx = Clamp(cx * 2 + dx, 0, mWidth - 1);
 							const uint8 *p = pixels + ((usize)yy * mWidth + xx) * ibpp;
-							if (fmt == NkVideoInputFormat::BGR24) {
+							if (fmt == NkVideoInputFormat::NK_VideoInputFormat_BGR24) {
 								sb += p[0];
 								sg += p[1];
 								sr += p[2];
