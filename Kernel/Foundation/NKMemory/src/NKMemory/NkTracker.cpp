@@ -427,8 +427,8 @@ namespace nkentseu {
 
 	[EXTENSIONS POSSIBLES]
 	1. Filtrage par tag dans DumpLeaks :
-	   - Ajouter un paramètre optionnel NkMemoryTag filter = NkMemoryTag::NK_MEMORY_DEBUG
-	   - Skip les entrées dont info.tag != filter (sauf si filter == NK_MEMORY_DEBUG)
+	   - Ajouter un paramètre optionnel NkMemoryTag filter = NkMemoryTag::NK_MemoryTag_Debug
+	   - Skip les entrées dont info.tag != filter (sauf si filter == NK_MemoryTag_Debug)
 
 	2. Export vers formats externes :
 	   - Ajouter ExportToJson(const char* filepath) pour intégration avec outils externes

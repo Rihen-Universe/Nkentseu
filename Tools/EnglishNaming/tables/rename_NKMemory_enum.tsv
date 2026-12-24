@@ -1,0 +1,73 @@
+module	kind	old_name	new_name	scope	note
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_NONE	NK_MemoryFlag_None		
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_READ	NK_MemoryFlag_Read		
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_WRITE	NK_MemoryFlag_Write		
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_EXECUTE	NK_MemoryFlag_Execute		
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_RESERVE	NK_MemoryFlag_Reserve		
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_COMMIT	NK_MemoryFlag_Commit		
+NKMemory	enumerator	nkentseu::memory::NkMemoryFlag::NK_MEMORY_FLAG_ANONYMOUS	NK_MemoryFlag_Anonymous		
+NKMemory	enumerator	nkentseu::memory::NkMultiLevelAllocator::NkAllocTier::Tiny	NK_AllocTier_Tiny		
+NKMemory	enumerator	nkentseu::memory::NkMultiLevelAllocator::NkAllocTier::Small	NK_AllocTier_Small		
+NKMemory	enumerator	nkentseu::memory::NkMultiLevelAllocator::NkAllocTier::Medium	NK_AllocTier_Medium		
+NKMemory	enumerator	nkentseu::memory::NkMultiLevelAllocator::NkAllocTier::Large	NK_AllocTier_Large		
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_ENGINE	NK_MemoryTag_Engine		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CONTAINER	NK_MemoryTag_Container		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_ALLOCATOR	NK_MemoryTag_Allocator		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_3	NK_MemoryTag_Core_Reserved_3		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_4	NK_MemoryTag_Core_Reserved_4		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_5	NK_MemoryTag_Core_Reserved_5		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_6	NK_MemoryTag_Core_Reserved_6		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_7	NK_MemoryTag_Core_Reserved_7		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_8	NK_MemoryTag_Core_Reserved_8		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_CORE_RESERVED_9	NK_MemoryTag_Core_Reserved_9		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME	NK_MemoryTag_Game		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_ENTITY	NK_MemoryTag_Entity		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_SCRIPT	NK_MemoryTag_Script		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_13	NK_MemoryTag_Game_Reserved_13		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_14	NK_MemoryTag_Game_Reserved_14		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_15	NK_MemoryTag_Game_Reserved_15		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_16	NK_MemoryTag_Game_Reserved_16		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_17	NK_MemoryTag_Game_Reserved_17		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_18	NK_MemoryTag_Game_Reserved_18		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_GAME_RESERVED_19	NK_MemoryTag_Game_Reserved_19		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER	NK_MemoryTag_Render		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_TEXTURE	NK_MemoryTag_Texture		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_MESH	NK_MemoryTag_Mesh		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_SHADER	NK_MemoryTag_Shader		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER_RESERVED_24	NK_MemoryTag_Render_Reserved_24		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER_RESERVED_25	NK_MemoryTag_Render_Reserved_25		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER_RESERVED_26	NK_MemoryTag_Render_Reserved_26		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER_RESERVED_27	NK_MemoryTag_Render_Reserved_27		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER_RESERVED_28	NK_MemoryTag_Render_Reserved_28		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER_RESERVED_29	NK_MemoryTag_Render_Reserved_29		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS	NK_MemoryTag_Physics		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_COLLISION	NK_MemoryTag_Collision		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_RIGID	NK_MemoryTag_Rigid		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_33	NK_MemoryTag_Physics_Reserved_33		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_34	NK_MemoryTag_Physics_Reserved_34		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_35	NK_MemoryTag_Physics_Reserved_35		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_36	NK_MemoryTag_Physics_Reserved_36		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_37	NK_MemoryTag_Physics_Reserved_37		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_38	NK_MemoryTag_Physics_Reserved_38		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_PHYSICS_RESERVED_39	NK_MemoryTag_Physics_Reserved_39		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO	NK_MemoryTag_Audio		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_SOUND	NK_MemoryTag_Sound		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_42	NK_MemoryTag_Audio_Reserved_42		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_43	NK_MemoryTag_Audio_Reserved_43		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_44	NK_MemoryTag_Audio_Reserved_44		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_45	NK_MemoryTag_Audio_Reserved_45		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_46	NK_MemoryTag_Audio_Reserved_46		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_47	NK_MemoryTag_Audio_Reserved_47		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_48	NK_MemoryTag_Audio_Reserved_48		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_AUDIO_RESERVED_49	NK_MemoryTag_Audio_Reserved_49		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_STREAMING	NK_MemoryTag_Streaming		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_NETWORK	NK_MemoryTag_Network		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_52	NK_MemoryTag_IO_Reserved_52		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_53	NK_MemoryTag_IO_Reserved_53		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_54	NK_MemoryTag_IO_Reserved_54		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_55	NK_MemoryTag_IO_Reserved_55		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_56	NK_MemoryTag_IO_Reserved_56		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_57	NK_MemoryTag_IO_Reserved_57		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_58	NK_MemoryTag_IO_Reserved_58		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_IO_RESERVED_59	NK_MemoryTag_IO_Reserved_59		préfixe commun retiré : Memory
+NKMemory	enumerator	nkentseu::memory::NkMemoryTag::NK_MEMORY_DEBUG	NK_MemoryTag_Debug		préfixe commun retiré : Memory

@@ -53,7 +53,7 @@
  * nkentseu::memory::NkAllocationInfo info{};
  * info.userPtr = ptr;
  * info.size = size;
- * info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER);
+ * info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MemoryTag_Render);
  * info.file = __FILE__;
  * info.line = __LINE__;
  * info.function = __func__;
@@ -206,7 +206,7 @@ namespace nkentseu {
 		 *     void* ptr = malloc(size);
 		 *     if (ptr) {
 		 *         auto info = nkentseu::memory::NkAllocationInfo::Make(
-		 *             ptr, size, nkentseu::memory::NkMemoryTag::NK_MEMORY_ENGINE,
+		 *             ptr, size, nkentseu::memory::NkMemoryTag::NK_MemoryTag_Engine,
 		 *             file, line, __func__);
 		 *         gMemoryTracker.Register(info);
 		 *     }
@@ -264,7 +264,7 @@ namespace nkentseu {
 				 * @code
 				 * void* ptr = malloc(1024);
 				 * NkAllocationInfo info = NkAllocationInfo::Make(ptr, 1024,
-				 *     NkMemoryTag::NK_MEMORY_ENGINE, __FILE__, __LINE__, __func__);
+				 *     NkMemoryTag::NK_MemoryTag_Engine, __FILE__, __LINE__, __func__);
 				 * tracker.Register(info);
 				 * @endcode
 				 */
@@ -454,7 +454,7 @@ namespace nkentseu {
  * @example
  * @code
  * void* ptr = malloc(1024);
- * NK_TRACK_ALLOC(ptr, 1024, NkMemoryTag::NK_MEMORY_ENGINE);
+ * NK_TRACK_ALLOC(ptr, 1024, NkMemoryTag::NK_MemoryTag_Engine);
  * @endcode
  */
 #if !defined(NKENTSEU_DISABLE_MEMORY_TRACKING)
@@ -574,7 +574,7 @@ namespace nkentseu {
 			void* ptr = ::malloc(size);
 			if (ptr) {
 				auto info = nkentseu::memory::NkAllocationInfo::Make(
-					ptr, size, nkentseu::memory::NkMemoryTag::NK_MEMORY_DEBUG,
+					ptr, size, nkentseu::memory::NkMemoryTag::NK_MemoryTag_Debug,
 					file, line, "DebugMalloc");
 				nkentseu::memory::GetGlobalMemoryTracker().Register(info);
 			}

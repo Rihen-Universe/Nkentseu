@@ -54,13 +54,13 @@ namespace nkentseu {
 		 * bas niveau (mmap/VirtualAlloc).
 		 */
 		enum NkMemoryFlag : nk_uint32 {
-			NK_MEMORY_FLAG_NONE = 0u,			///< Aucun flag spécial
-			NK_MEMORY_FLAG_READ = 1u << 0u,		///< Permission de lecture
-			NK_MEMORY_FLAG_WRITE = 1u << 1u,	///< Permission d'écriture
-			NK_MEMORY_FLAG_EXECUTE = 1u << 2u,	///< Permission d'exécution
-			NK_MEMORY_FLAG_RESERVE = 1u << 3u,	///< Réserver l'espace d'adressage
-			NK_MEMORY_FLAG_COMMIT = 1u << 4u,	///< Allouer la mémoire physique
-			NK_MEMORY_FLAG_ANONYMOUS = 1u << 5u ///< Mapping anonyme (non fichier)
+			NK_MemoryFlag_None = 0u,			///< Aucun flag spécial
+			NK_MemoryFlag_Read = 1u << 0u,		///< Permission de lecture
+			NK_MemoryFlag_Write = 1u << 1u,	///< Permission d'écriture
+			NK_MemoryFlag_Execute = 1u << 2u,	///< Permission d'exécution
+			NK_MemoryFlag_Reserve = 1u << 3u,	///< Réserver l'espace d'adressage
+			NK_MemoryFlag_Commit = 1u << 4u,	///< Allouer la mémoire physique
+			NK_MemoryFlag_Anonymous = 1u << 5u ///< Mapping anonyme (non fichier)
 		};
 
 		// Opérateurs bitwise pour combiner les flags

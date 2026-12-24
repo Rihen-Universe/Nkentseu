@@ -1025,7 +1025,7 @@ namespace nkentseu {
 		nkentseu::memory::NkAllocationInfo info{};
 		info.userPtr = suspect;
 		info.size = 1024;
-		info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MEMORY_DEBUG);
+		info.tag = static_cast<nk_uint8>(nkentseu::memory::NkMemoryTag::NK_MemoryTag_Debug);
 		info.file = __FILE__;
 		info.line = __LINE__;
 		info.function = __func__;

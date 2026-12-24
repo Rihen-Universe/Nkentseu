@@ -299,10 +299,10 @@ namespace nkentseu {
 				 * @note Stocké dans l'header de dispatch pour deallocation correcte
 				 */
 				enum class NkAllocTier : nk_uint8 {
-					Tiny = 0,	///< Tier TINY : 1-64 bytes
-					Small = 1,	///< Tier SMALL : 65-1024 bytes
-					Medium = 2, ///< Tier MEDIUM : 1KB-1MB
-					Large = 3	///< Tier LARGE : >1MB (malloc direct)
+					NK_AllocTier_Tiny = 0,	///< Tier TINY : 1-64 bytes
+					NK_AllocTier_Small = 1,	///< Tier SMALL : 65-1024 bytes
+					NK_AllocTier_Medium = 2, ///< Tier MEDIUM : 1KB-1MB
+					NK_AllocTier_Large = 3	///< Tier LARGE : >1MB (malloc direct)
 				};
 
 			private:

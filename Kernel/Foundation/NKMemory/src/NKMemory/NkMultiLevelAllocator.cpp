@@ -77,15 +77,15 @@ namespace {
 		using Tier = nkentseu::memory::NkMultiLevelAllocator::NkAllocTier;
 
 		if (totalBytes <= nkentseu::memory::NkMultiLevelAllocator::TINY_SIZE) {
-			return Tier::Tiny;
+			return Tier::NK_AllocTier_Tiny;
 		}
 		if (totalBytes <= nkentseu::memory::NkMultiLevelAllocator::SMALL_SIZE) {
-			return Tier::Small;
+			return Tier::NK_AllocTier_Small;
 		}
 		if (totalBytes <= nkentseu::memory::NkMultiLevelAllocator::MEDIUM_THRESHOLD) {
-			return Tier::Medium;
+			return Tier::NK_AllocTier_Medium;
 		}
-		return Tier::Large;
+		return Tier::NK_AllocTier_Large;
 	}
 
 } // namespace
@@ -156,16 +156,16 @@ namespace nkentseu {
 			// Allocation backend selon le tier
 			void *rawBase = nullptr;
 			switch (tier) {
-				case NkAllocTier::Tiny:
+				case NkAllocTier::NK_AllocTier_Tiny:
 					rawBase = mTinyPool->Allocate(totalBytes, alignof(void *));
 					break;
-				case NkAllocTier::Small:
+				case NkAllocTier::NK_AllocTier_Small:
 					rawBase = mSmallPool->Allocate(totalBytes, alignof(void *));
 					break;
-				case NkAllocTier::Medium:
+				case NkAllocTier::NK_AllocTier_Medium:
 					rawBase = mMediumPool->Allocate(totalBytes, alignof(void *));
 					break;
-				case NkAllocTier::Large:
+				case NkAllocTier::NK_AllocTier_Large:
 					// Tier LARGE : allocation directe via malloc
 					rawBase = ::malloc(totalBytes);
 					break;
@@ -192,7 +192,7 @@ namespace nkentseu {
 			NkMemZero(header->reserved, sizeof(header->reserved));
 
 			// Mise à jour des stats pour tier LARGE (sous lock)
-			if (tier == NkAllocTier::Large) {
+			if (tier == NkAllocTier::NK_AllocTier_Large) {
 				NkSpinLockGuard guard(mLock);
 				mLarge.totalBytes += size;
 				++mLarge.allocationCount;
@@ -247,16 +247,16 @@ namespace nkentseu {
 
 			// Dispatch de deallocation vers le bon pool/backend
 			switch (tier) {
-				case NkAllocTier::Tiny:
+				case NkAllocTier::NK_AllocTier_Tiny:
 					mTinyPool->Deallocate(base);
 					break;
-				case NkAllocTier::Small:
+				case NkAllocTier::NK_AllocTier_Small:
 					mSmallPool->Deallocate(base);
 					break;
-				case NkAllocTier::Medium:
+				case NkAllocTier::NK_AllocTier_Medium:
 					mMediumPool->Deallocate(base);
 					break;
-				case NkAllocTier::Large: {
+				case NkAllocTier::NK_AllocTier_Large: {
 					// Mise à jour des stats LARGE sous lock
 					NkSpinLockGuard guard(mLock);
 					if (mLarge.totalBytes >= header->requestedSize) {

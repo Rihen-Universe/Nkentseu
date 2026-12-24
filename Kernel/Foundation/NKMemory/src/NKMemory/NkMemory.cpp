@@ -528,7 +528,7 @@ namespace nkentseu {
 			info.size = size;
 			info.count = count;
 			info.alignment = alignment;
-			info.tag = static_cast<nk_uint8>(NkMemoryTag::NK_MEMORY_ENGINE);
+			info.tag = static_cast<nk_uint8>(NkMemoryTag::NK_MemoryTag_Engine);
 			info.file = file;
 			info.line = line;
 			info.function = function;

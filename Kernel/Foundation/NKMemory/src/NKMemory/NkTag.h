@@ -47,16 +47,16 @@
  * @code
  * // Définir un budget pour le système de rendu
  * nkentseu::memory::NkMemoryBudget::SetBudget(
- *     nkentseu::memory::NkMemoryTag::NK_MEMORY_RENDER,
+ *     nkentseu::memory::NkMemoryTag::NK_MemoryTag_Render,
  *     256 * 1024 * 1024  // 256 MB
  * );
  *
  * // Allouer avec tagging (via wrapper d'allocateur)
- * void* texture = TaggedAlloc(1024*1024, nkentseu::memory::NkMemoryTag::NK_MEMORY_TEXTURE);
+ * void* texture = TaggedAlloc(1024*1024, nkentseu::memory::NkMemoryTag::NK_MemoryTag_Texture);
  *
  * // Vérifier l'état du budget
  * if (nkentseu::memory::NkMemoryBudget::IsOverBudget(
- *         nkentseu::memory::NkMemoryTag::NK_MEMORY_TEXTURE)) {
+ *         nkentseu::memory::NkMemoryTag::NK_MemoryTag_Texture)) {
  *     NK_FOUNDATION_LOG_WARN("Texture memory over budget!");
  * }
  *
@@ -93,131 +93,131 @@ namespace nkentseu {
 			// Core Engine (0-9)
 			// =================================================================
 			/** @brief Mémoire interne du moteur (non catégorisée ailleurs) */
-			NK_MEMORY_ENGINE = 0,
+			NK_MemoryTag_Engine = 0,
 
 			/** @brief Conteneurs génériques : vectors, maps, strings */
-			NK_MEMORY_CONTAINER = 1,
+			NK_MemoryTag_Container = 1,
 
 			/** @brief Overhead des allocateurs : metadata, free-lists */
-			NK_MEMORY_ALLOCATOR = 2,
+			NK_MemoryTag_Allocator = 2,
 
 			// Réservé pour extensions futures du core
-			NK_MEMORY_CORE_RESERVED_3 = 3,
-			NK_MEMORY_CORE_RESERVED_4 = 4,
-			NK_MEMORY_CORE_RESERVED_5 = 5,
-			NK_MEMORY_CORE_RESERVED_6 = 6,
-			NK_MEMORY_CORE_RESERVED_7 = 7,
-			NK_MEMORY_CORE_RESERVED_8 = 8,
-			NK_MEMORY_CORE_RESERVED_9 = 9,
+			NK_MemoryTag_Core_Reserved_3 = 3,
+			NK_MemoryTag_Core_Reserved_4 = 4,
+			NK_MemoryTag_Core_Reserved_5 = 5,
+			NK_MemoryTag_Core_Reserved_6 = 6,
+			NK_MemoryTag_Core_Reserved_7 = 7,
+			NK_MemoryTag_Core_Reserved_8 = 8,
+			NK_MemoryTag_Core_Reserved_9 = 9,
 
 			// =================================================================
 			// Game Systems (10-19)
 			// =================================================================
 			/** @brief Objets métier du jeu : gameplay logic */
-			NK_MEMORY_GAME = 10,
+			NK_MemoryTag_Game = 10,
 
 			/** @brief Entités et composants ECS */
-			NK_MEMORY_ENTITY = 11,
+			NK_MemoryTag_Entity = 11,
 
 			/** @brief Machine virtuelle de scripting (Lua, etc.) */
-			NK_MEMORY_SCRIPT = 12,
+			NK_MemoryTag_Script = 12,
 
 			// Réservé pour extensions futures des systèmes jeu
-			NK_MEMORY_GAME_RESERVED_13 = 13,
-			NK_MEMORY_GAME_RESERVED_14 = 14,
-			NK_MEMORY_GAME_RESERVED_15 = 15,
-			NK_MEMORY_GAME_RESERVED_16 = 16,
-			NK_MEMORY_GAME_RESERVED_17 = 17,
-			NK_MEMORY_GAME_RESERVED_18 = 18,
-			NK_MEMORY_GAME_RESERVED_19 = 19,
+			NK_MemoryTag_Game_Reserved_13 = 13,
+			NK_MemoryTag_Game_Reserved_14 = 14,
+			NK_MemoryTag_Game_Reserved_15 = 15,
+			NK_MemoryTag_Game_Reserved_16 = 16,
+			NK_MemoryTag_Game_Reserved_17 = 17,
+			NK_MemoryTag_Game_Reserved_18 = 18,
+			NK_MemoryTag_Game_Reserved_19 = 19,
 
 			// =================================================================
 			// Rendering (20-29)
 			// =================================================================
 			/** @brief Système de rendu : commandes, pipelines, descriptors */
-			NK_MEMORY_RENDER = 20,
+			NK_MemoryTag_Render = 20,
 
 			/** @brief Données de textures (CPU side, avant upload GPU) */
-			NK_MEMORY_TEXTURE = 21,
+			NK_MemoryTag_Texture = 21,
 
 			/** @brief Données de meshes : vertices, indices, skins */
-			NK_MEMORY_MESH = 22,
+			NK_MemoryTag_Mesh = 22,
 
 			/** @brief Shaders compilés, pipelines graphics/compute */
-			NK_MEMORY_SHADER = 23,
+			NK_MemoryTag_Shader = 23,
 
 			// Réservé pour extensions futures du rendu
-			NK_MEMORY_RENDER_RESERVED_24 = 24,
-			NK_MEMORY_RENDER_RESERVED_25 = 25,
-			NK_MEMORY_RENDER_RESERVED_26 = 26,
-			NK_MEMORY_RENDER_RESERVED_27 = 27,
-			NK_MEMORY_RENDER_RESERVED_28 = 28,
-			NK_MEMORY_RENDER_RESERVED_29 = 29,
+			NK_MemoryTag_Render_Reserved_24 = 24,
+			NK_MemoryTag_Render_Reserved_25 = 25,
+			NK_MemoryTag_Render_Reserved_26 = 26,
+			NK_MemoryTag_Render_Reserved_27 = 27,
+			NK_MemoryTag_Render_Reserved_28 = 28,
+			NK_MemoryTag_Render_Reserved_29 = 29,
 
 			// =================================================================
 			// Physics (30-39)
 			// =================================================================
 			/** @brief Moteur physique : broadphase, solvers, constraints */
-			NK_MEMORY_PHYSICS = 30,
+			NK_MemoryTag_Physics = 30,
 
 			/** @brief Shapes de collision : meshes convexes, primitives */
-			NK_MEMORY_COLLISION = 31,
+			NK_MemoryTag_Collision = 31,
 
 			/** @brief Corps rigides : états, transforms, velocities */
-			NK_MEMORY_RIGID = 32,
+			NK_MemoryTag_Rigid = 32,
 
 			// Réservé pour extensions futures de la physique
-			NK_MEMORY_PHYSICS_RESERVED_33 = 33,
-			NK_MEMORY_PHYSICS_RESERVED_34 = 34,
-			NK_MEMORY_PHYSICS_RESERVED_35 = 35,
-			NK_MEMORY_PHYSICS_RESERVED_36 = 36,
-			NK_MEMORY_PHYSICS_RESERVED_37 = 37,
-			NK_MEMORY_PHYSICS_RESERVED_38 = 38,
-			NK_MEMORY_PHYSICS_RESERVED_39 = 39,
+			NK_MemoryTag_Physics_Reserved_33 = 33,
+			NK_MemoryTag_Physics_Reserved_34 = 34,
+			NK_MemoryTag_Physics_Reserved_35 = 35,
+			NK_MemoryTag_Physics_Reserved_36 = 36,
+			NK_MemoryTag_Physics_Reserved_37 = 37,
+			NK_MemoryTag_Physics_Reserved_38 = 38,
+			NK_MemoryTag_Physics_Reserved_39 = 39,
 
 			// =================================================================
 			// Audio (40-49)
 			// =================================================================
 			/** @brief Système audio : mixers, buses, effects */
-			NK_MEMORY_AUDIO = 40,
+			NK_MemoryTag_Audio = 40,
 
 			/** @brief Données de sons : buffers PCM, streaming */
-			NK_MEMORY_SOUND = 41,
+			NK_MemoryTag_Sound = 41,
 
 			// Réservé pour extensions futures de l'audio
-			NK_MEMORY_AUDIO_RESERVED_42 = 42,
-			NK_MEMORY_AUDIO_RESERVED_43 = 43,
-			NK_MEMORY_AUDIO_RESERVED_44 = 44,
-			NK_MEMORY_AUDIO_RESERVED_45 = 45,
-			NK_MEMORY_AUDIO_RESERVED_46 = 46,
-			NK_MEMORY_AUDIO_RESERVED_47 = 47,
-			NK_MEMORY_AUDIO_RESERVED_48 = 48,
-			NK_MEMORY_AUDIO_RESERVED_49 = 49,
+			NK_MemoryTag_Audio_Reserved_42 = 42,
+			NK_MemoryTag_Audio_Reserved_43 = 43,
+			NK_MemoryTag_Audio_Reserved_44 = 44,
+			NK_MemoryTag_Audio_Reserved_45 = 45,
+			NK_MemoryTag_Audio_Reserved_46 = 46,
+			NK_MemoryTag_Audio_Reserved_47 = 47,
+			NK_MemoryTag_Audio_Reserved_48 = 48,
+			NK_MemoryTag_Audio_Reserved_49 = 49,
 
 			// =================================================================
 			// Streaming & Network (50-59)
 			// =================================================================
 			/** @brief Cache de streaming : assets chargés à la demande */
-			NK_MEMORY_STREAMING = 50,
+			NK_MemoryTag_Streaming = 50,
 
 			/** @brief Buffers réseau : packets, serialization */
-			NK_MEMORY_NETWORK = 51,
+			NK_MemoryTag_Network = 51,
 
 			// Réservé pour extensions futures
-			NK_MEMORY_IO_RESERVED_52 = 52,
-			NK_MEMORY_IO_RESERVED_53 = 53,
-			NK_MEMORY_IO_RESERVED_54 = 54,
-			NK_MEMORY_IO_RESERVED_55 = 55,
-			NK_MEMORY_IO_RESERVED_56 = 56,
-			NK_MEMORY_IO_RESERVED_57 = 57,
-			NK_MEMORY_IO_RESERVED_58 = 58,
-			NK_MEMORY_IO_RESERVED_59 = 59,
+			NK_MemoryTag_IO_Reserved_52 = 52,
+			NK_MemoryTag_IO_Reserved_53 = 53,
+			NK_MemoryTag_IO_Reserved_54 = 54,
+			NK_MemoryTag_IO_Reserved_55 = 55,
+			NK_MemoryTag_IO_Reserved_56 = 56,
+			NK_MemoryTag_IO_Reserved_57 = 57,
+			NK_MemoryTag_IO_Reserved_58 = 58,
+			NK_MemoryTag_IO_Reserved_59 = 59,
 
 			// =================================================================
 			// Debug & Profiling (250-255)
 			// =================================================================
 			/** @brief Allocations de debugging : non comptées dans les budgets */
-			NK_MEMORY_DEBUG = 255,
+			NK_MemoryTag_Debug = 255,
 		};
 
 		// -------------------------------------------------------------------------
@@ -318,7 +318,7 @@ namespace nkentseu {
 				 * @example
 				 * @code
 				 * // Limiter les textures à 512 MB
-				 * NkMemoryBudget::SetBudget(NkMemoryTag::NK_MEMORY_TEXTURE, 512 * 1024 * 1024);
+				 * NkMemoryBudget::SetBudget(NkMemoryTag::NK_MemoryTag_Texture, 512 * 1024 * 1024);
 				 * @endcode
 				 */
 				static void SetBudget(NkMemoryTag tag, nk_uint64 bytes) noexcept;
@@ -458,10 +458,10 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * // Allouer une texture avec tagging
-		 * void* texData = TaggedAlloc(1024*1024, NkMemoryTag::NK_MEMORY_TEXTURE);
+		 * void* texData = TaggedAlloc(1024*1024, NkMemoryTag::NK_MemoryTag_Texture);
 		 * if (texData) {
 		 *     // ... upload vers GPU ...
-		 *     TaggedFree(texData, NkMemoryTag::NK_MEMORY_TEXTURE);
+		 *     TaggedFree(texData, NkMemoryTag::NK_MemoryTag_Texture);
 		 * }
 		 * @endcode
 		 */
@@ -564,15 +564,15 @@ namespace nkentseu {
 	// Exemple 1 : Gestion de budget avec fallback
 	void LoadAssetsWithBudget() {
 		constexpr nk_uint64 TEXTURE_BUDGET = 512 * 1024 * 1024;  // 512 MB
-		NkMemoryBudget::SetBudget(NkMemoryTag::NK_MEMORY_TEXTURE, TEXTURE_BUDGET);
+		NkMemoryBudget::SetBudget(NkMemoryTag::NK_MemoryTag_Texture, TEXTURE_BUDGET);
 
 		for (const auto& asset : pendingTextures) {
-			if (NkMemoryBudget::IsOverBudget(NkMemoryTag::NK_MEMORY_TEXTURE)) {
+			if (NkMemoryBudget::IsOverBudget(NkMemoryTag::NK_MemoryTag_Texture)) {
 				NK_FOUNDATION_LOG_WARN("Texture budget exceeded, skipping %s", asset.name);
 				continue;  // Skip pour respecter le budget
 			}
 
-			void* data = TaggedAlloc(asset.size, NkMemoryTag::NK_MEMORY_TEXTURE);
+			void* data = TaggedAlloc(asset.size, NkMemoryTag::NK_MemoryTag_Texture);
 			if (data) {
 				LoadTexture(asset, data);
 			}
@@ -583,7 +583,7 @@ namespace nkentseu {
 	void EndFrameProfiling() {
 		static nk_uint64 lastFrame = 0;
 
-		auto stats = NkMemoryBudget::GetStats(NkMemoryTag::NK_MEMORY_RENDER);
+		auto stats = NkMemoryBudget::GetStats(NkMemoryTag::NK_MemoryTag_Render);
 		nk_int64 delta = static_cast<nk_int64>(stats.totalAllocated) - static_cast<nk_int64>(lastFrame);
 
 		if (delta > 0) {
@@ -615,18 +615,18 @@ namespace nkentseu {
 	// Exemple 4 : Reset pour benchmark isolé
 	void RunMemoryBenchmark() {
 		// Setup
-		NkMemoryBudget::SetBudget(NkMemoryTag::NK_MEMORY_GAME, 100 * 1024 * 1024);
+		NkMemoryBudget::SetBudget(NkMemoryTag::NK_MemoryTag_Game, 100 * 1024 * 1024);
 		NkMemoryBudget::ResetStats();  // Partir de zéro
 
 		// Code à benchmarker
 		for (int i = 0; i < 1000; ++i) {
-			void* ptr = TaggedAlloc(1024, NkMemoryTag::NK_MEMORY_GAME);
+			void* ptr = TaggedAlloc(1024, NkMemoryTag::NK_MemoryTag_Game);
 			// ... utilisation ...
-			TaggedFree(ptr, NkMemoryTag::NK_MEMORY_GAME);
+			TaggedFree(ptr, NkMemoryTag::NK_MemoryTag_Game);
 		}
 
 		// Résultats
-		auto stats = NkMemoryBudget::GetStats(NkMemoryTag::NK_MEMORY_GAME);
+		auto stats = NkMemoryBudget::GetStats(NkMemoryTag::NK_MemoryTag_Game);
 		NK_FOUNDATION_LOG_INFO("Benchmark: peak=%llu MB, avg=%.1f bytes",
 							  stats.peakAllocated / (1024*1024),
 							  stats.averageSize);
