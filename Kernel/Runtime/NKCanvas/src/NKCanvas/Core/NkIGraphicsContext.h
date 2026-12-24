@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkIGraphicsContext.h
+ * @brief L'interface des contextes graphiques, commune aux backends : image, présentation, redimensionnement,
+ *        synchronisation verticale, informations.
+ * @ingroup CanvasModule
+ */
 // NkIGraphicsContext.h — Interface abstraite contexte graphique + compute
 #include "NkContextDesc.h"
 #include "NkContextInfo.h"
@@ -18,21 +24,28 @@ namespace nkentseu {
 	// Retourne un handle pour pouvoir supprimer le callback plus tard.
 	// =========================================================================
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief L'identifiant d'un rappel de recréation de la chaîne d'échange, pour le retirer ensuite ;
+	 *        NK_INVALID_CALLBACK_HANDLE (0) quand rien n'a été inscrit.
 	 */
 	using NkSwapchainCallbackHandle = uint32;
 	static constexpr NkSwapchainCallbackHandle NK_INVALID_CALLBACK_HANDLE = 0;
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le rappel appelé AVANT la destruction de la chaîne d'échange (pour détruire pipelines et cibles qui en
+	 *        dépendent) ; sans argument, il accepte les lambdas avec captures.
 	 */
 	using NkSwapchainCleanFn = NkFunction<void()>; // appel sans argument — supporte lambdas et captures
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le rappel appelé APRÈS la recréation de la chaîne d'échange (pour reconstruire ce qui en dépend) ; sans
+	 *        argument.
 	 */
 	using NkSwapchainRecreateFn = NkFunction<void()>;
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief L'interface d'un contexte graphique de NKCanvas : création sur une fenêtre, trame (BeginFrame, EndFrame,
+	 *        Present), redimensionnement et recréation de surface, synchronisation verticale, rappels de recréation de
+	 *        la chaîne d'échange, informations, accès natif et calcul. Implémentée par les contextes OpenGL, Vulkan,
+	 *        DirectX 11 et 12, Metal et logiciel ; créée par NkContextFactory.
+	 * @ingroup CanvasModule
 	 */
 	class NkIGraphicsContext {
 		public:
@@ -40,34 +53,35 @@ namespace nkentseu {
 
 			// Cycle de vie
 			/**
-			 * @brief À ÉCRIRE
-			 * @param window À ÉCRIRE
-			 * @param desc À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Crée le contexte sur la fenêtre donnée.
+			 * @param window La fenêtre dont le contexte prend la surface.
+			 * @param desc La description du contexte ; seuls les réglages de son API servent.
+			 * @return Vrai si le contexte est prêt.
 			 */
 			virtual bool Initialize(const NkWindow &window, const NkContextDesc &desc) = 0;
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Détruit le contexte et ses ressources ; IsValid devient faux.
 			 */
 			virtual void Shutdown() = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si le contexte est prêt à rendre.
+			 * @return Vrai après un Initialize réussi et avant Shutdown.
 			 */
 			virtual bool IsValid() const = 0;
 
 			// Boucle de rendu
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Ouvre une trame : acquiert l'image de la chaîne et prépare l'enregistrement.
+			 * @return Vrai si la trame peut être dessinée ; faux si l'image n'a pu être acquise (fenêtre réduite,
+			 *         surface perdue...), et rien ne doit alors être dessiné.
 			 */
 			virtual bool BeginFrame() = 0;
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Ferme l'enregistrement de la trame et l'envoie au GPU.
 			 */
 			virtual void EndFrame() = 0;
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Présente l'image de la trame à l'écran.
 			 */
 			virtual void Present() = 0;
 
@@ -78,32 +92,34 @@ namespace nkentseu {
 			// AVANT BeginFrame -> NkRenderWindow::Clear l'appelle. Sans ca, leur fond
 			// reste une couleur en dur (gris) au lieu de celle demandee par la scene.
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief La couleur de fond (0..1) que BeginFrame utilise pour vider l'image. Sans effet par défaut :
+			 *        OpenGL et DirectX vident par le moteur 2D ; Vulkan et le logiciel vident dans BeginFrame et ont
+			 *        besoin de cette couleur avant (NkRenderWindow::Clear l'appelle).
 			 */
 			virtual void SetClearColor(float /*r*/, float /*g*/, float /*b*/, float /*a*/) {
 			}
 
 			// Rend le contexte courant pour le thread appelant (no-op sur les backends non-GL)
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Rend le contexte courant pour le fil appelant (OpenGL) ; sans effet ailleurs.
+			 * @return Vrai si le contexte est courant ; toujours vrai par défaut.
 			 */
 			virtual bool MakeCurrent() {
 				return true;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Libère le contexte courant du fil appelant (OpenGL) ; sans effet ailleurs.
 			 */
 			virtual void ReleaseCurrent() {
 			}
 
 			// Surface
 			/**
-			 * @brief À ÉCRIRE
-			 * @param width À ÉCRIRE
-			 * @param height À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Suit le changement de taille de la fenêtre : recrée ou redimensionne la chaîne d'échange.
+			 * @param width La nouvelle largeur, en pixels physiques.
+			 * @param height La nouvelle hauteur, en pixels physiques.
+			 * @return Vrai si la surface suit la nouvelle taille.
 			 */
 			virtual bool OnResize(uint32 width, uint32 height) = 0;
 			/**
@@ -112,7 +128,8 @@ namespace nkentseu {
 			 * quand ce dorsal ne sait pas les changer sans recreer la fenetre (le reglage vaut alors au prochain
 			 * demarrage, et l'application le dit). DX11 recree sa cible ; OpenGL de bureau coupe ou rallume le MSAA de
 			 * son tampon (GL_MULTISAMPLE), sans pouvoir depasser les echantillons obtenus a la creation.
-			 * @return À ÉCRIRE
+			 * @return Le nombre d'échantillons obtenu (1 : sans MSAA), ou -1 si ce contexte ne sait pas le changer sans
+			 *         recréer la fenêtre ; -1 par défaut.
 			 */
 			virtual int32 ChangerEchantillons(uint32 /*echantillons*/) {
 				return -1;
@@ -123,89 +140,96 @@ namespace nkentseu {
 			// est détruite puis recréée -> l'ancienne surface EGL devient invalide
 			// (écran noir). Défaut : no-op (backends desktop sans ce besoin).
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Recrée la surface de présentation depuis la fenêtre native actuelle, sans perdre le contexte
+			 *        (Android : retour d'arrière-plan ; Wayland : redimensionnement). Sans effet par défaut.
+			 * @return Vrai si la surface est recréée ; toujours vrai par défaut.
 			 */
 			virtual bool RecreateSurface(const NkWindow & /*window*/) {
 				return true;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param enabled À ÉCRIRE
+			 * @brief Active ou coupe la synchronisation verticale.
+			 * @param enabled Vrai pour la synchronisation verticale.
 			 */
 			virtual void SetVSync(bool enabled) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si la synchronisation verticale est active.
+			 * @return Vrai si elle est active.
 			 */
 			virtual bool GetVSync() const = 0;
 
 			// Callbacks de recréation de swapchain (défaut : no-op pour les backends sans swapchain)
 			/**
-			 * @brief À ÉCRIRE
-			 * @param fn À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Inscrit un rappel appelé avant chaque destruction de la chaîne d'échange. Seuls Vulkan et DirectX
+			 *        12 en appellent ; ailleurs, rien n'est inscrit.
+			 * @param fn Le rappel.
+			 * @return L'identifiant du rappel ; NK_INVALID_CALLBACK_HANDLE si le contexte ne prend pas en charge les
+			 *         rappels.
 			 */
 			virtual NkSwapchainCallbackHandle AddCleanUpCallback(NkSwapchainCleanFn fn) {
 				return NK_INVALID_CALLBACK_HANDLE;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param fn À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Inscrit un rappel appelé après chaque recréation de la chaîne d'échange. Seuls Vulkan et DirectX
+			 *        12 en appellent ; ailleurs, rien n'est inscrit.
+			 * @param fn Le rappel.
+			 * @return L'identifiant du rappel ; NK_INVALID_CALLBACK_HANDLE si le contexte ne prend pas en charge les
+			 *         rappels.
 			 */
 			virtual NkSwapchainCallbackHandle AddRecreateCallback(NkSwapchainRecreateFn fn) {
 				return NK_INVALID_CALLBACK_HANDLE;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Retire un rappel de destruction par son identifiant ; sans effet par défaut.
 			 */
 			virtual void RemoveCleanUpCallback(NkSwapchainCallbackHandle) {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Retire un rappel de recréation par son identifiant ; sans effet par défaut.
 			 */
 			virtual void RemoveRecreateCallback(NkSwapchainCallbackHandle) {
 			}
 
 			// Infos
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief L'API graphique du contexte.
+			 * @return L'API, par exemple NK_GFX_API_VULKAN.
 			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Les informations sur le contexte et la carte.
+			 * @return Une copie de NkContextInfo (nom de la carte, version, mémoire...).
 			 */
 			virtual NkContextInfo GetInfo() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief La description donnée à Initialize.
+			 * @return Une copie de la description.
 			 */
 			virtual NkContextDesc GetDesc() const = 0;
 
 			// Accès natif opaque — caster via NkNativeContext::XXX()
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Les données natives du contexte, à convertir par les fonctions de NkNativeContextAccess.h.
+			 * @return Un pointeur vers la structure de données propre à l'API (NkOpenGLContextData,
+			 *         NkVulkanContextData...), gardée par le contexte.
 			 */
 			virtual void *GetNativeContextData() = 0;
 
 			// Compute
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si ce contexte sait faire du calcul (compute) partagé.
+			 * @return Vrai si un contexte de calcul peut être tiré de celui-ci (NkContextFactory::ComputeFromGraphics).
 			 */
 			virtual bool SupportsCompute() const = 0;
 	};
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le pointeur unique d'un contexte graphique : il le libère par l'allocateur par défaut, celui de
+	 *        NkContextFactory ; le destructeur du contexte appelle Shutdown s'il est encore valide.
 	 */
 	using NkGraphicsContextPtr = memory::NkUniquePtr<NkIGraphicsContext>;
 

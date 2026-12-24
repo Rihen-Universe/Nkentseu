@@ -1,3 +1,8 @@
+/**
+ * @file NkRihenLogo.h
+ * @brief Le logo complet de Rihen, embarqué en texte SVG.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkRihenLogo.h — le LOGO COMPLET de Rihen, embarque
 //
@@ -37,7 +42,7 @@ namespace nkentseu {
 		 * ⚠️ Chaine BRUTE : le SVG contient des guillemets a chaque attribut.
 		 * Les echapper serait autant d'occasions d'en oublier un, et un SVG
 		 * casse ne se voit qu'a l'execution.
-		 * @return À ÉCRIRE
+		 * @return Le texte SVG du logo, chaîne statique.
 		 */
 		inline const char *NkRihenLogoSVG() noexcept {
 			return R"NKLOGO(<?xml version="1.0" encoding="utf-8"?>
@@ -59,7 +64,7 @@ namespace nkentseu {
 		 * 1024 px de large : le logo fait 1920x562, soit un rapport de 3,41. A
 		 * 1024 il reste net sur un ecran dense sans peser en memoire video, et
 		 * il n'est jamais agrandi au-dela de sa definition dans l'ouverture.
-		 * @return À ÉCRIRE
+		 * @return 1024 (pixels).
 		 */
 		inline int32 NkRihenLogoLargeur() noexcept {
 			return 1024;
@@ -67,7 +72,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief La hauteur de rasterisation, deduite du rapport d'origine.
-		 * @return À ÉCRIRE
+		 * @return 300 (pixels).
 		 */
 		inline int32 NkRihenLogoHauteur() noexcept {
 			return 300;
@@ -81,7 +86,7 @@ namespace nkentseu {
 		 * l'ecart des deux. Deux ressources qui partagent un identifiant ne
 		 * provoquent aucune erreur : la seconde ECRASE la premiere, et le
 		 * symptome est un texte qui devient une image, ou l'inverse.
-		 * @return À ÉCRIRE
+		 * @return 0x4E4B4C47 ('NKLG').
 		 */
 		inline uint32 NkRihenLogoTexId() noexcept {
 			return 0x4E4B4C47u; // 'NKLG'

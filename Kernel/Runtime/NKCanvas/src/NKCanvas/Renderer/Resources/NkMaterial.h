@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkMaterial.h
+ * @brief Un matériau 2D : nuanceur, mode de mélange, texture principale et valeurs d'uniformes.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkMaterial.h — Materiau 2D : shader + parametres preconfigures (style Godot)
 //
@@ -74,7 +79,11 @@ namespace nkentseu {
 		class NkTexture;
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un matériau 2D : un nuanceur (NkShader) qu'il ne possède pas, un mode de mélange, une texture
+		 *        principale, et des valeurs d'uniformes et de textures gardées par nom. Apply les pose sur le nuanceur
+		 *        ; States les pose puis rend les états de rendu à passer à target.Draw(objet, materiau.States()).
+		 *        Plusieurs matériaux peuvent partager un nuanceur : le dernier Apply de la trame l'emporte.
+		 * @ingroup CanvasModule
 		 */
 		class NkMaterial {
 			public:
@@ -86,34 +95,34 @@ namespace nkentseu {
 				NkMaterial(const NkMaterial &) = default;
 				NkMaterial(NkMaterial &&) noexcept = default;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Copie le nuanceur référencé, le mélange, la texture principale, les uniformes et les textures.
 				 */
 				NkMaterial &operator=(const NkMaterial &) = default;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Déplace le contenu d'un autre matériau.
 				 */
 				NkMaterial &operator=(NkMaterial &&) noexcept = default;
 
 				// ── Shader rattache ────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param s À ÉCRIRE
+				 * @brief Rattache le nuanceur.
+				 * @param s Le nuanceur, qui doit vivre plus longtemps que le matériau ; nullptr pour aucun.
 				 */
 				void SetShader(NkShader *s) noexcept {
 					mShader = s;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le nuanceur rattaché.
+				 * @return Le nuanceur, ou nullptr.
 				 */
 				NkShader *GetShader() noexcept {
 					return mShader;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le nuanceur rattaché, en lecture.
+				 * @return Le nuanceur, ou nullptr.
 				 */
 				const NkShader *GetShader() const noexcept {
 					return mShader;
@@ -121,32 +130,32 @@ namespace nkentseu {
 
 				// ── Etats GPU par defaut ───────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param m À ÉCRIRE
+				 * @brief Change le mode de mélange rendu par States.
+				 * @param m Le mode de mélange.
 				 */
 				void SetBlendMode(NkBlendMode m) noexcept {
 					mBlendMode = m;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le mode de mélange.
+				 * @return Le mode de mélange (NK_ALPHA par défaut).
 				 */
 				NkBlendMode GetBlendMode() const noexcept {
 					return mBlendMode;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param tex À ÉCRIRE
+				 * @brief Change la texture principale rendue par States.
+				 * @param tex La texture, non possédée ; nullptr pour aucune.
 				 */
 				void SetMainTexture(const NkTexture *tex) noexcept {
 					mMainTexture = tex;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La texture principale.
+				 * @return La texture, ou nullptr.
 				 */
 				const NkTexture *GetMainTexture() const noexcept {
 					return mMainTexture;
@@ -154,19 +163,19 @@ namespace nkentseu {
 
 				// ── Uniformes scalaires/vectoriels (cumules, Apply() les pose) ─
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param v À ÉCRIRE
+				 * @brief Garde un uniforme flottant ; une valeur de même nom et de même type est remplacée.
+				 * @param name Le nom de l'uniforme dans le nuanceur.
+				 * @param v La valeur.
 				 */
 				void SetFloat(const char *name, float32 v) {
 					Push(Uniform::Float, name, &v, 1);
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
+				 * @brief Garde un uniforme vec2 ; une valeur de même nom et de même type est remplacée.
+				 * @param name Le nom de l'uniforme.
+				 * @param x La composante x.
+				 * @param y La composante y.
 				 */
 				void SetVec2(const char *name, float32 x, float32 y) {
 					float32 d[2]{x, y};
@@ -174,11 +183,11 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
-				 * @param z À ÉCRIRE
+				 * @brief Garde un uniforme vec3 ; une valeur de même nom et de même type est remplacée.
+				 * @param name Le nom de l'uniforme.
+				 * @param x La composante x.
+				 * @param y La composante y.
+				 * @param z La composante z.
 				 */
 				void SetVec3(const char *name, float32 x, float32 y, float32 z) {
 					float32 d[3]{x, y, z};
@@ -186,12 +195,12 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
-				 * @param z À ÉCRIRE
-				 * @param w À ÉCRIRE
+				 * @brief Garde un uniforme vec4 ; une valeur de même nom et de même type est remplacée.
+				 * @param name Le nom de l'uniforme.
+				 * @param x La composante x.
+				 * @param y La composante y.
+				 * @param z La composante z.
+				 * @param w La composante w.
 				 */
 				void SetVec4(const char *name, float32 x, float32 y, float32 z, float32 w) {
 					float32 d[4]{x, y, z, w};
@@ -199,9 +208,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param c À ÉCRIRE
+				 * @brief Garde une couleur comme uniforme vec4, chaque canal ramené de 0..255 à 0..1.
+				 * @param name Le nom de l'uniforme.
+				 * @param c La couleur.
 				 */
 				void SetColor(const char *name, const NkColor2D &c) {
 					const float32 inv = 1.f / 255.f;
@@ -209,9 +218,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param mat16 À ÉCRIRE
+				 * @brief Garde un uniforme mat4 ; une valeur de même nom et de même type est remplacée.
+				 * @param name Le nom de l'uniforme.
+				 * @param mat16 Les 16 flottants de la matrice, non nuls, tels que le nuanceur les attend.
 				 */
 				void SetMat4(const char *name, const float32 *mat16) {
 					Push(Uniform::Mat4, name, mat16, 16);
@@ -219,10 +228,11 @@ namespace nkentseu {
 
 				// ── Uniforme texture (slot indexe) ─────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param tex À ÉCRIRE
-				 * @param slot À ÉCRIRE
+				 * @brief Garde une texture à lier à un uniforme d'échantillonneur ; une liaison de même nom est
+				 *        remplacée.
+				 * @param name Le nom de l'uniforme d'échantillonneur.
+				 * @param tex La texture, non possédée.
+				 * @param slot L'unité de texture (0 par défaut).
 				 */
 				void SetTexture(const char *name, const NkTexture *tex, uint32 slot = 0) {
 					TextureBinding tb;
@@ -277,7 +287,8 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne un NkRenderStates pret a passer a target.Draw(drawable, mat.States()).
 				 * L'Apply() est invoque implicitement (uniformes uploades juste avant).
-				 * @return À ÉCRIRE
+				 * @return Les états de rendu : le mélange, la texture principale et le nuanceur du matériau, la
+				 *         transformation identité.
 				 */
 				NkRenderStates States() const {
 					Apply();
@@ -292,7 +303,7 @@ namespace nkentseu {
 			private:
 				struct Uniform {
 						/**
-						 * @brief À ÉCRIRE
+						 * @brief Le type d'un uniforme gardé : flottant, vec2, vec3, vec4 ou mat4.
 						 */
 						enum Kind : uint8 { Float, Vec2, Vec3, Vec4, Mat4 };
 

@@ -1,3 +1,8 @@
+/**
+ * @file NkCanvasSplash.h
+ * @brief L'écran d'ouverture, identique d'un jeu à l'autre : le volet du moteur, et le nom du jeu dessous.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkCanvasSplash.h — l'ecran d'ouverture, IDENTIQUE d'un jeu a l'autre
 //
@@ -85,6 +90,7 @@ namespace nkentseu {
 		 *     ...
 		 * }
 		 * ```
+		 * @ingroup CanvasModule
 		 */
 		class NkCanvasSplash {
 			public:
@@ -96,7 +102,8 @@ namespace nkentseu {
 				 * ⚠️ La chaine n'est PAS copiee : elle doit survivre au splash.
 				 * Un litteral convient ; une NkString temporaire, non. Copier
 				 * obligerait a allouer dans un en-tete de dessin.
-				 * @param nomDuJeu À ÉCRIRE
+				 * @param nomDuJeu Le nom du jeu, affiché sous le volet du moteur ; nullptr vaut une chaîne vide (aucun
+				 *                 nom). Poser un nom relance l'ouverture (Reprendre).
 				 */
 				void PoserJeu(const char *nomDuJeu) noexcept {
 					mNom = (nomDuJeu != nullptr) ? nomDuJeu : "";
@@ -107,8 +114,10 @@ namespace nkentseu {
 				/**
 				 * @brief Avance d'une trame. Rend `true` tant que l'ouverture tient
 				 * l'ecran — l'appelant s'arrete la.
-				 * @param deltaTime À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param deltaTime Le temps écoulé depuis la trame précédente, en secondes ; il est ramené entre 0 et
+				 *                  0,1 s.
+				 * @return Vrai tant que l'ouverture occupe l'écran ; faux une fois les deux volets passés ou
+				 *         l'ouverture sautée.
 				 */
 				bool Avancer(float32 deltaTime) noexcept {
 					if (mTermine) {
@@ -133,7 +142,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Termine l'ouverture tout de suite (au toucher, par exemple) : Termine rend vrai et Dessiner ne
+				 *        peint plus rien.
 				 */
 				void Sauter() noexcept {
 					mTermine = true;
@@ -142,7 +152,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Relance l'ouverture depuis le premier volet, au temps zéro.
 				 */
 				void Reprendre() noexcept {
 					mTermine = false;
@@ -151,8 +161,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si l'ouverture est finie (passée ou sautée).
+				 * @return Vrai si l'ouverture est finie.
 				 */
 				bool Termine() const noexcept {
 					return mTermine;
@@ -175,13 +185,16 @@ namespace nkentseu {
 				 * Zero n'est pas une panne non plus : le volet retombe alors sur
 				 * le symbole et le mot ecrit avec la police, c'est-a-dire sur ce
 				 * qui existait avant le 13 septembre 2026.
-				 * @param dl À ÉCRIRE
-				 * @param titre À ÉCRIRE
-				 * @param corps À ÉCRIRE
-				 * @param petite À ÉCRIRE
-				 * @param ecran À ÉCRIRE
-				 * @param logoTexId À ÉCRIRE
-				 * @param logoCompletTexId À ÉCRIRE
+				 * @param dl La liste de dessin de NKGui où peindre.
+				 * @param titre La police du grand titre (RIHEN, NKENTSEU) ; peut être la même que les deux autres.
+				 * @param corps La police du corps (la ligne des modules et le nom du jeu).
+				 * @param petite La petite police (RIHEN UNIVERSE, la signature, l'invite « toucher pour passer »).
+				 * @param ecran Le rectangle de l'écran entier, en pixels ; les tailles sont mises à l'échelle de son
+				 *              petit côté (720 px de référence, échelle bornée entre 0,55 et 2,2).
+				 * @param logoTexId L'identifiant de texture du symbole Rihen rastérisé ; 0 dessine un anneau orange à
+				 *                  sa place.
+				 * @param logoCompletTexId L'identifiant de texture du logo complet (le mot RIHEN dessiné) ; 0 retombe
+				 *                         sur le symbole et le mot écrit avec la police du titre.
 				 */
 				void Dessiner(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *titre, nkgui::NkGuiFont *corps,
 							  nkgui::NkGuiFont *petite, const nkgui::NkRect &ecran,
@@ -377,17 +390,21 @@ namespace nkentseu {
 					dl.AddRectFilled(nkgui::NkRect{fond.x, fond.y, fond.w * avance, fond.h}, Orange(a), 1.5f);
 				}
 
-				/// L'echelle : tout est dimensionne pour une hauteur de reference
-				/// de 720 px, puis mis a l'echelle. Sans cela, le meme splash
-				/// serait minuscule sur un ecran de bureau et illisible sur un
-				/// telephone — deux defauts qui ne se voient jamais ensemble.
+				/**
+				 * L'echelle : tout est dimensionne pour une hauteur de reference
+				 * de 720 px, puis mis a l'echelle. Sans cela, le meme splash
+				 * serait minuscule sur un ecran de bureau et illisible sur un
+				 * telephone — deux defauts qui ne se voient jamais ensemble.
+				 */
 				static float32 Echelle(const nkgui::NkRect &ecran) noexcept {
 					const float32 petitCote = (ecran.w < ecran.h) ? ecran.w : ecran.h;
 					const float32 s = petitCote / 720.f;
 					return (s < 0.55f) ? 0.55f : ((s > 2.2f) ? 2.2f : s);
 				}
 
-				/// Fondu d'entree, plateau, fondu de sortie.
+				/**
+				 * Fondu d'entree, plateau, fondu de sortie.
+				 */
 				float32 Opacite() const noexcept {
 					if (mTemps < kEntree) {
 						return mTemps / kEntree;

@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkSoftwareComputeContext.h
+ * @brief Le calcul exécuté sur le processeur, de repli quand aucune carte n'est disponible.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkSoftwareComputeContext.h — Compute fallback CPU (software backend)
 // =============================================================================
@@ -14,7 +19,8 @@
 namespace nkentseu {
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le calcul exécuté sur le processeur, de repli quand aucune carte n'est disponible.
+	 * @ingroup CanvasModule
 	 */
 	class NkSoftwareComputeContext final : public NkIComputeContext {
 		public:
@@ -22,14 +28,15 @@ namespace nkentseu {
 			~NkSoftwareComputeContext() override;
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param desc À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Le contexte autonome : toujours valide (repli CPU), sans fenêtre ni contexte graphique.
+			 * @param desc Ignoré.
+			 * @return Toujours vrai.
 			 */
 			bool Init(const NkContextDesc &desc);
 			/**
-			 * @brief À ÉCRIRE
-			 * @param gfx À ÉCRIRE
+			 * @brief Se branche sur un contexte graphique logiciel ; devient invalide (journal d'erreur) si gfx est
+			 *        nul, invalide ou d'une autre API.
+			 * @param gfx Un contexte graphique NK_GFX_API_SOFTWARE valide.
 			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 

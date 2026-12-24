@@ -1,3 +1,8 @@
+/**
+ * @file NkVulkanShaderCompiler.h
+ * @brief La compilation des nuanceurs GLSL en SPIR-V pendant l'exécution, quand un compilateur est branché.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkVulkanShaderCompiler.h — Runtime GLSL → SPIR-V via glslang C++ API
 //
@@ -113,16 +118,16 @@ namespace nkentseu {
 		// ── Pas de compilateur runtime : retourne {} ─────────────────────────────────
 		// Les shaders pré-compilés (NkRenderer2DVkSpv.inl) sont obligatoires.
 		/**
-		 * @brief À ÉCRIRE
-		 * @return À ÉCRIRE
+		 * @brief Version sans compilateur (ni NK_VK2D_USE_SHADERC ni NK_VK2D_USE_GLSLANG défini) : ne compile rien.
+		 * @return Toujours un tableau vide ; les SPIR-V précompilés sont alors requis.
 		 */
 		inline NkVector<uint32> NkCompileVertGLSL(const char *) {
 			return {};
 		}
 
 		/**
-		 * @brief À ÉCRIRE
-		 * @return À ÉCRIRE
+		 * @brief Version sans compilateur du nuanceur de fragments : ne compile rien.
+		 * @return Toujours un tableau vide ; les SPIR-V précompilés sont alors requis.
 		 */
 		inline NkVector<uint32> NkCompileFragGLSL(const char *) {
 			return {};

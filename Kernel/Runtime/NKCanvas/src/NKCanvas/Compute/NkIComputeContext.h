@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkIComputeContext.h
+ * @brief L'interface des contextes de calcul (compute shaders), commune aux backends.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkIComputeContext.h — Interface abstraite Compute (GPGPU)
 //
@@ -37,7 +42,9 @@ namespace nkentseu {
 	// Descripteurs
 	// -----------------------------------------------------------------------
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief La description d'un tampon de calcul : taille en octets, lecture par le processeur (relecture), écriture
+	 *        par le processeur (envoi), accès atomiques, et données initiales facultatives.
+	 * @ingroup CanvasModule
 	 */
 	struct NkComputeBufferDesc {
 			uint64 sizeBytes = 0;
@@ -49,7 +56,9 @@ namespace nkentseu {
 
 	// Handles opaques (pas de templates pour rester compatible C linkage)
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Un tampon de calcul : un handle opaque propre au backend, sa taille en octets, et valid (faux si la
+	 *        création a échoué).
+	 * @ingroup CanvasModule
 	 */
 	struct NkComputeBuffer {
 			void *handle = nullptr;
@@ -58,7 +67,8 @@ namespace nkentseu {
 	};
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Un nuanceur de calcul : un handle opaque propre au backend, et valid.
+	 * @ingroup CanvasModule
 	 */
 	struct NkComputeShader {
 			void *handle = nullptr;
@@ -66,7 +76,8 @@ namespace nkentseu {
 	};
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Un pipeline de calcul (le nuanceur prêt à lancer) : un handle opaque propre au backend, et valid.
+	 * @ingroup CanvasModule
 	 */
 	struct NkComputePipeline {
 			void *handle = nullptr;
@@ -77,7 +88,12 @@ namespace nkentseu {
 	// NkIComputeContext
 	// -----------------------------------------------------------------------
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief L'interface d'un contexte de calcul (GPGPU) : tampons, nuanceurs de calcul, pipelines, liaison, lancement
+	 *        par groupes, synchronisation et capacités. Un contexte s'obtient autonome
+	 *        (NkContextFactory::CreateCompute) ou à partir d'un contexte graphique dont il partage le périphérique
+	 *        (NkContextFactory::ComputeFromGraphics). Implémentations : OpenGL, Vulkan, DirectX 11 et 12, Metal,
+	 *        logiciel.
+	 * @ingroup CanvasModule
 	 */
 	class NkIComputeContext {
 		public:
@@ -85,43 +101,44 @@ namespace nkentseu {
 
 			// Cycle de vie
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si le contexte est prêt.
+			 * @return Vrai après une initialisation réussie et avant Shutdown.
 			 */
 			virtual bool IsValid() const = 0;
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Libère le contexte et ce qu'il possède ; IsValid devient faux.
 			 */
 			virtual void Shutdown() = 0;
 
 			// --- Buffers ---
 			/**
-			 * @brief À ÉCRIRE
-			 * @param desc À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Crée un tampon de calcul.
+			 * @param desc La description du tampon.
+			 * @return Le tampon ; valid est faux si la création a échoué.
 			 */
 			virtual NkComputeBuffer CreateBuffer(const NkComputeBufferDesc &desc) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param buf À ÉCRIRE
+			 * @brief Libère un tampon et le remet à l'état vide.
+			 * @param buf Le tampon à libérer.
 			 */
 			virtual void DestroyBuffer(NkComputeBuffer &buf) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param buf À ÉCRIRE
-			 * @param data À ÉCRIRE
-			 * @param bytes À ÉCRIRE
-			 * @param offset À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Copie des données du processeur vers un tampon.
+			 * @param buf Le tampon de destination.
+			 * @param data Les octets à copier.
+			 * @param bytes Le nombre d'octets.
+			 * @param offset Le décalage dans le tampon, en octets (0 par défaut).
+			 * @return Vrai si la copie est faite ; faux si le tampon n'est pas valide ou si les données sont nulles (le
+			 *         contexte logiciel refuse aussi une zone qui dépasse le tampon ; OpenGL ne la vérifie pas).
 			 */
 			virtual bool WriteBuffer(NkComputeBuffer &buf, const void *data, uint64 bytes, uint64 offset = 0) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param buf À ÉCRIRE
-			 * @param outData À ÉCRIRE
-			 * @param bytes À ÉCRIRE
-			 * @param offset À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Copie des données d'un tampon vers le processeur (relecture).
+			 * @param buf Le tampon à lire ; il doit avoir été créé lisible (cpuReadable) quand le backend l'exige.
+			 * @param outData La mémoire qui reçoit les octets.
+			 * @param bytes Le nombre d'octets.
+			 * @param offset Le décalage dans le tampon, en octets (0 par défaut).
+			 * @return Vrai si la lecture est faite.
 			 */
 			virtual bool ReadBuffer(const NkComputeBuffer &buf, void *outData, uint64 bytes, uint64 offset = 0) = 0;
 
@@ -129,108 +146,110 @@ namespace nkentseu {
 			// source : GLSL (OpenGL), HLSL (DX), MSL (Metal), chemin vers .spv (Vulkan)
 			// entry  : nom du kernel (ex: "CSMain" pour HLSL, "main" pour GLSL)
 			/**
-			 * @brief À ÉCRIRE
-			 * @param source À ÉCRIRE
-			 * @param entry À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Compile un nuanceur de calcul à partir de sa source.
+			 * @param source La source dans le langage du backend : GLSL (OpenGL), HLSL (DirectX), MSL (Metal) ; pour
+			 *               Vulkan, le chemin d'un fichier .spv.
+			 * @param entry Le nom de la fonction d'entrée (« main » par défaut ; « CSMain » est courant en HLSL).
+			 * @return Le nuanceur ; valid est faux si la compilation a échoué.
 			 */
 			virtual NkComputeShader CreateShaderFromSource(const char *source, const char *entry = "main") = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param path À ÉCRIRE
-			 * @param entry À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Lit un fichier de nuanceur de calcul et le compile.
+			 * @param path Le chemin du fichier.
+			 * @param entry Le nom de la fonction d'entrée (« main » par défaut).
+			 * @return Le nuanceur ; valid est faux si la lecture ou la compilation a échoué.
 			 */
 			virtual NkComputeShader CreateShaderFromFile(const char *path, const char *entry = "main") = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param shader À ÉCRIRE
+			 * @brief Libère un nuanceur de calcul.
+			 * @param shader Le nuanceur à libérer.
 			 */
 			virtual void DestroyShader(NkComputeShader &shader) = 0;
 
 			// --- Pipelines ---
 			/**
-			 * @brief À ÉCRIRE
-			 * @param shader À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Crée le pipeline d'un nuanceur.
+			 * @param shader Le nuanceur compilé.
+			 * @return Le pipeline ; valid est faux si la création a échoué.
 			 */
 			virtual NkComputePipeline CreatePipeline(const NkComputeShader &shader) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param pipeline À ÉCRIRE
+			 * @brief Libère un pipeline.
+			 * @param pipeline Le pipeline à libérer.
 			 */
 			virtual void DestroyPipeline(NkComputePipeline &pipeline) = 0;
 
 			// --- Dispatch ---
 			/**
-			 * @brief À ÉCRIRE
-			 * @param slot À ÉCRIRE
-			 * @param buf À ÉCRIRE
+			 * @brief Lie un tampon à un emplacement du nuanceur, pour le prochain lancement.
+			 * @param slot L'emplacement (binding) dans le nuanceur.
+			 * @param buf Le tampon à lier.
 			 */
 			virtual void BindBuffer(uint32 slot, NkComputeBuffer &buf) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param pipeline À ÉCRIRE
+			 * @brief Choisit le pipeline du prochain lancement.
+			 * @param pipeline Le pipeline à utiliser.
 			 */
 			virtual void BindPipeline(const NkComputePipeline &pipeline) = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @param groupX À ÉCRIRE
-			 * @param groupY À ÉCRIRE
-			 * @param groupZ À ÉCRIRE
+			 * @brief Lance le pipeline lié sur groupX x groupY x groupZ groupes.
+			 * @param groupX Le nombre de groupes en x.
+			 * @param groupY Le nombre de groupes en y (1 par défaut).
+			 * @param groupZ Le nombre de groupes en z (1 par défaut).
 			 */
 			virtual void Dispatch(uint32 groupX, uint32 groupY = 1, uint32 groupZ = 1) = 0;
 
 			// --- Synchronisation ---
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Attend que le GPU ait fini tout le travail envoyé (bloquant).
 			 */
 			virtual void WaitIdle() = 0;	  // GPU idle — bloquant
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Pose une barrière mémoire entre deux lancements, pour que le second voie les écritures du premier.
 			 */
 			virtual void MemoryBarrier() = 0; // Barrière entre dispatches GPU→GPU
 
 			// --- Capacités ---
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief L'API du contexte.
+			 * @return L'API, par exemple NK_GFX_API_VULKAN.
 			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief La taille maximale d'un groupe en x.
+			 * @return Le nombre maximal de fils par groupe en x.
 			 */
 			virtual uint32 GetMaxGroupSizeX() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief La taille maximale d'un groupe en y.
+			 * @return Le nombre maximal de fils par groupe en y.
 			 */
 			virtual uint32 GetMaxGroupSizeY() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief La taille maximale d'un groupe en z.
+			 * @return Le nombre maximal de fils par groupe en z.
 			 */
 			virtual uint32 GetMaxGroupSizeZ() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief La mémoire partagée d'un groupe.
+			 * @return La taille de la mémoire partagée par groupe, en octets.
 			 */
 			virtual uint64 GetSharedMemoryBytes() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si les opérations atomiques sont prises en charge.
+			 * @return Vrai si elles le sont.
 			 */
 			virtual bool SupportsAtomics() const = 0;
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si les flottants 64 bits sont pris en charge.
+			 * @return Vrai si ils le sont.
 			 */
 			virtual bool SupportsFloat64() const = 0;
 	};
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le pointeur unique d'un contexte de calcul, libéré par l'allocateur par défaut (celui de
+	 *        NkContextFactory).
 	 */
 	using NkComputeContextPtr = memory::NkUniquePtr<NkIComputeContext>;
 

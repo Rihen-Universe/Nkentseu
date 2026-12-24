@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NKRenderer2D.h
+ * @brief Inclut d'un coup le rendu 2D de NKCanvas : types, interface, fabrique, textures, polices, sprites et textes.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NKRenderer2D.h — Single include for the entire NKRenderer 2D system
 //

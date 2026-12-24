@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkConvexShape.h
+ * @brief Un polygone convexe dont l'appelant donne les sommets (comme sf::ConvexShape).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkConvexShape.h — Polygone convexe arbitraire (style SFML)
 //
@@ -30,7 +35,10 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un polygone convexe dont l'appelant donne chaque sommet. La convexité n'est pas vérifiée : le
+		 *        remplissage est triangulé en éventail depuis le premier sommet (NkShape::Draw), un polygone concave se
+		 *        dessine faux.
+		 * @ingroup CanvasModule
 		 */
 		class NkConvexShape : public NkShape {
 			public:
@@ -41,17 +49,17 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param n À ÉCRIRE
+				 * @brief Change le nombre de sommets (NkVector::Resize : les nouveaux sont construits par défaut).
+				 * @param n Nombre de sommets.
 				 */
 				void SetPointCount(uint32 n) {
 					mPoints.Resize(n);
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param index À ÉCRIRE
-				 * @param p À ÉCRIRE
+				 * @brief Place un sommet ; un index hors bornes est ignoré.
+				 * @param index Index du sommet, à partir de 0.
+				 * @param p Position locale du sommet.
 				 */
 				void SetPoint(uint32 index, NkVec2f p) {
 					if (index < mPoints.Size())

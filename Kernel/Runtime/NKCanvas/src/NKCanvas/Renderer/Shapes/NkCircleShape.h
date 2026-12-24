@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkCircleShape.h
+ * @brief Un cercle dessiné comme un polygone régulier (comme sf::CircleShape).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkCircleShape.h — Cercle 2D approxime par polygone regulier (style SFML)
 //
@@ -19,7 +24,10 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un cercle dessiné comme un polygone régulier de mSegments sommets (32 par défaut). Son centre est en
+		 *        (rayon, rayon) : la boîte locale commence en (0, 0), comme NkRectangleShape ; SetOrigin({r, r}) le
+		 *        centre.
+		 * @ingroup CanvasModule
 		 */
 		class NkCircleShape : public NkShape {
 			public:
@@ -30,16 +38,16 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
+				 * @brief Change le rayon ; la géométrie est relue au prochain Draw.
+				 * @param r Rayon, en unités locales.
 				 */
 				void SetRadius(float32 r) noexcept {
 					mRadius = r;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le rayon actuel.
+				 * @return Le rayon.
 				 */
 				float32 GetRadius() const noexcept {
 					return mRadius;
@@ -48,7 +56,7 @@ namespace nkentseu {
 				/**
 				 * @brief Nombre de segments (vertices du polygone). 30+ pour visuellement
 				 * lisse a taille moyenne ; 64 pour grand cercle.
-				 * @param n À ÉCRIRE
+				 * @param n Nombre de sommets ; 0 ramène tous les points en (0, 0).
 				 */
 				void SetPointCount(uint32 n) noexcept {
 					mSegments = n;

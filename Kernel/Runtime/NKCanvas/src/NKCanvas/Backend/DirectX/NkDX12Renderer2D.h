@@ -1,5 +1,10 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkDX12Renderer2D.h
+ * @brief Le moteur de rendu 2D du backend Direct3D 12.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkDX12Renderer2D.h — DirectX 12 2D renderer backend
 // Uses root constants for projection (no CBV heap needed for a 64-byte matrix).
@@ -27,7 +32,9 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Le moteur de rendu 2D du backend Direct3D 12 : la projection passe en constantes de racine (16
+		 *        flottants), les sommets et indices dans un anneau continu.
+		 * @ingroup CanvasModule
 		 */
 		class NkDX12Renderer2D final : public NkBatchRenderer2D {
 			public:

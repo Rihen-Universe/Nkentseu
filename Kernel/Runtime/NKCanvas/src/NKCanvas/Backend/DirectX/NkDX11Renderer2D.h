@@ -1,5 +1,10 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkDX11Renderer2D.h
+ * @brief Le moteur de rendu 2D du backend Direct3D 11.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkDX11Renderer2D.h — DirectX 11 2D renderer backend
 // =============================================================================
@@ -23,7 +28,9 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Le moteur de rendu 2D du backend Direct3D 11 : il envoie les lots de NkBatchRenderer2D par des tampons
+		 *        dynamiques.
+		 * @ingroup CanvasModule
 		 */
 		class NkDX11Renderer2D final : public NkBatchRenderer2D {
 			public:

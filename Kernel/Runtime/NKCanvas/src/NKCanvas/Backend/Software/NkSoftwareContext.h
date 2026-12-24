@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkSoftwareContext.h
+ * @brief Le contexte graphique logiciel et son image en mémoire centrale (NkSoftwareFramebuffer).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkSoftwareContext.h — Rendu logiciel CPU production-ready
 // =============================================================================
@@ -14,20 +19,23 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Une image en mémoire centrale pour le rendu logiciel : pixels de 4 octets (BGRA sous Windows, RGBA
+	 *        ailleurs, voir NkSWPixel.h), tampon de profondeur facultatif et rectangle de rognage, avec ses primitives
+	 *        de dessin (points, segments, rectangles, triangles).
+	 * @ingroup CanvasModule
 	 */
 	struct NkSoftwareFramebuffer {
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Un sommet : x et y en pixels, z la profondeur (plus petit = plus proche).
 			 */
 			using Vertex = math::NkVec3;
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Une couleur à quatre composantes de 0 à 255 (math::NkColor).
 			 */
 			using Color = math::NkColor;
 
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Un sommet et sa couleur, pour FillTriangleInterpolated.
 			 */
 			struct VertexColor {
 					Vertex position;
@@ -56,9 +64,10 @@ namespace nkentseu {
 			bool depthEnabled = true;
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param w À ÉCRIRE
-			 * @param h À ÉCRIRE
+			 * @brief Change la taille de l'image : les pixels repassent à zéro (noir transparent), le rognage couvre
+			 *        toute l'image et, si la profondeur est active, elle repart à 1.
+			 * @param w La largeur en pixels.
+			 * @param h La hauteur en pixels.
 			 */
 			void Resize(uint32 w, uint32 h) {
 				width = w;
@@ -78,11 +87,12 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
+			 * @brief Remplit toute l'image d'une couleur (sans tenir compte du rognage), et remet la profondeur à 1 si
+			 *        elle est active.
+			 * @param r Le rouge (0 par défaut).
+			 * @param g Le vert (0 par défaut).
+			 * @param b Le bleu (0 par défaut).
+			 * @param a L'alpha écrit tel quel (255 par défaut).
 			 */
 			void Clear(uint8 r = 0, uint8 g = 0, uint8 b = 0, uint8 a = 255) {
 				// SIMD clear : 4 pixels/cycle (SSE2)
@@ -94,8 +104,9 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param clearValue À ÉCRIRE
+			 * @brief Remplit le tampon de profondeur d'une valeur ; rien si la profondeur est coupée. Le tampon est
+			 *        recréé s'il n'a plus la taille de l'image.
+			 * @param clearValue La valeur écrite (1 par défaut, le plus lointain).
 			 */
 			void ClearDepth(float32 clearValue = 1.0f) {
 				if (!depthEnabled)
@@ -113,9 +124,10 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param enabled À ÉCRIRE
-			 * @param clearValue À ÉCRIRE
+			 * @brief Active la profondeur, et crée alors le tampon rempli de clearValue, ou la coupe et libère le
+			 *        tampon.
+			 * @param enabled Vrai pour activer (par défaut), faux pour couper.
+			 * @param clearValue La valeur initiale du tampon (1 par défaut).
 			 */
 			void EnableDepthBuffer(bool enabled = true, float32 clearValue = 1.0f) {
 				depthEnabled = enabled;
@@ -129,8 +141,8 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si un tampon de profondeur utilisable existe.
+			 * @return Vrai si la profondeur est active et que son tampon a la taille de l'image.
 			 */
 			bool HasDepthBuffer() const {
 				return depthEnabled && !depth.Empty() &&
@@ -138,31 +150,32 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Donne le début d'une ligne de pixels, sans vérifier y.
+			 * @param y La ligne (0 en haut), à garder sous height.
+			 * @return Le premier octet de la ligne ; la suivante est stride octets plus loin.
 			 */
 			uint8 *RowPtr(uint32 y) {
 				return pixels.Data() + y * stride;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Donne le début d'une ligne de pixels, en lecture seule, sans vérifier y.
+			 * @param y La ligne (0 en haut), à garder sous height.
+			 * @return Le premier octet de la ligne.
 			 */
 			const uint8 *RowPtr(uint32 y) const {
 				return pixels.Data() + y * stride;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
+			 * @brief Écrit un pixel tel quel : hors de l'image, rien ; le rognage, la profondeur et le mélange ne sont
+			 *        pas appliqués.
+			 * @param x La colonne.
+			 * @param y La ligne.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha écrit (255 par défaut).
 			 */
 			void SetPixel(uint32 x, uint32 y, uint8 r, uint8 g, uint8 b, uint8 a = 255) {
 				if (x >= width || y >= height)
@@ -171,10 +184,10 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Lit un pixel, quel que soit l'ordre des octets en mémoire.
+			 * @param x La colonne.
+			 * @param y La ligne.
+			 * @return La couleur du pixel ; noir opaque si le pixel est hors de l'image.
 			 */
 			math::NkColor GetPixel(uint32 x, uint32 y) {
 				if (x >= width || y >= height)
@@ -186,15 +199,18 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param z À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Dessine un point : rien hors de l'image ou du rognage, ni si le test de profondeur échoue ; sinon
+			 *        le pixel est écrit, mélangé si blend est vrai et a inférieur à 255.
+			 * @param x La colonne (peut être négative : le point est alors ignoré).
+			 * @param y La ligne (peut être négative : le point est alors ignoré).
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut : opaque).
+			 * @param z La profondeur, testée puis écrite (0 par défaut). Le point passe si z ne dépasse pas la valeur
+			 *          en place.
+			 * @param blend Vrai (par défaut) pour mélanger la couleur sur le fond selon a ; faux pour l'écrire telle
+			 *              quelle.
 			 */
 			void DrawPoint(int32 x, int32 y, uint8 r, uint8 g, uint8 b, uint8 a = 255, float32 z = 0.0f,
 						   bool blend = true) {
@@ -209,18 +225,19 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x0 À ÉCRIRE
-			 * @param y0 À ÉCRIRE
-			 * @param x1 À ÉCRIRE
-			 * @param y1 À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param z0 À ÉCRIRE
-			 * @param z1 À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Dessine un segment d'un pixel de large (algorithme de Bresenham), extrémités comprises ; chaque
+			 *        pixel passe par DrawPoint, avec une profondeur interpolée de z0 à z1.
+			 * @param x0 Colonne du début.
+			 * @param y0 Ligne du début.
+			 * @param x1 Colonne de la fin.
+			 * @param y1 Ligne de la fin.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param z0 La profondeur au début (0 par défaut).
+			 * @param z1 La profondeur à la fin (0 par défaut).
+			 * @param blend Vrai (par défaut) pour mélanger selon a.
 			 */
 			void DrawLine(int32 x0, int32 y0, int32 x1, int32 y1, uint8 r, uint8 g, uint8 b, uint8 a = 255,
 						  float32 z0 = 0.0f, float32 z1 = 0.0f, bool blend = true) {
@@ -251,17 +268,18 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @param w À ÉCRIRE
-			 * @param h À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param z À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Dessine le contour d'un rectangle, d'un pixel de large, par quatre DrawLine ; rien si w ou h n'est
+			 *        pas positif.
+			 * @param x La colonne du coin haut gauche.
+			 * @param y La ligne du coin haut gauche.
+			 * @param w La largeur en pixels.
+			 * @param h La hauteur en pixels.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param z La profondeur des quatre côtés (0 par défaut).
+			 * @param blend Vrai (par défaut) pour mélanger selon a.
 			 */
 			void DrawRect(int32 x, int32 y, int32 w, int32 h, uint8 r, uint8 g, uint8 b, uint8 a = 255,
 						  float32 z = 0.0f, bool blend = true) {
@@ -277,17 +295,18 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @param w À ÉCRIRE
-			 * @param h À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param z À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Remplit un rectangle, rogné par le rectangle de rognage, ligne par ligne. La profondeur n'est ni
+			 *        testée ni écrite. Sans mélange, l'alpha écrit est 255.
+			 * @param x La colonne du coin haut gauche.
+			 * @param y La ligne du coin haut gauche.
+			 * @param w La largeur en pixels.
+			 * @param h La hauteur en pixels.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param z Ignoré : FillRect ne fait aucun test de profondeur.
+			 * @param blend Vrai (par défaut) pour mélanger selon a ; faux pour un remplissage opaque.
 			 */
 			void FillRect(int32 x, int32 y, int32 w, int32 h, uint8 r, uint8 g, uint8 b, uint8 a = 255,
 						  float32 z = 0.0f, bool blend = true) {
@@ -312,15 +331,16 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param v0 À ÉCRIRE
-			 * @param v1 À ÉCRIRE
-			 * @param v2 À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Dessine les trois côtés d'un triangle (coordonnées arrondies au pixel) par DrawLine, avec la
+			 *        profondeur de chaque sommet.
+			 * @param v0 Premier sommet.
+			 * @param v1 Deuxième sommet.
+			 * @param v2 Troisième sommet.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param blend Vrai (par défaut) pour mélanger selon a.
 			 */
 			void DrawTriangle(const Vertex &v0, const Vertex &v1, const Vertex &v2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, bool blend = true) {
@@ -333,21 +353,21 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x0 À ÉCRIRE
-			 * @param y0 À ÉCRIRE
-			 * @param x1 À ÉCRIRE
-			 * @param y1 À ÉCRIRE
-			 * @param x2 À ÉCRIRE
-			 * @param y2 À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param z0 À ÉCRIRE
-			 * @param z1 À ÉCRIRE
-			 * @param z2 À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Dessine les trois côtés d'un triangle donné en pixels entiers (voir l'autre DrawTriangle).
+			 * @param x0 Colonne du premier sommet.
+			 * @param y0 Ligne du premier sommet.
+			 * @param x1 Colonne du deuxième sommet.
+			 * @param y1 Ligne du deuxième sommet.
+			 * @param x2 Colonne du troisième sommet.
+			 * @param y2 Ligne du troisième sommet.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param z0 La profondeur du premier sommet (0 par défaut).
+			 * @param z1 La profondeur du deuxième sommet (0 par défaut).
+			 * @param z2 La profondeur du troisième sommet (0 par défaut).
+			 * @param blend Vrai (par défaut) pour mélanger selon a.
 			 */
 			void DrawTriangle(int32 x0, int32 y0, int32 x1, int32 y1, int32 x2, int32 y2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, float32 z0 = 0.0f, float32 z1 = 0.0f, float32 z2 = 0.0f,
@@ -358,15 +378,16 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param v0 À ÉCRIRE
-			 * @param v1 À ÉCRIRE
-			 * @param v2 À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Remplit un triangle d'une couleur unie (FillTriangleInterpolated avec la même couleur aux trois
+			 *        sommets).
+			 * @param v0 Premier sommet.
+			 * @param v1 Deuxième sommet.
+			 * @param v2 Troisième sommet.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param blend Vrai (par défaut) pour mélanger selon a.
 			 */
 			void FillTriangle(const Vertex &v0, const Vertex &v1, const Vertex &v2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, bool blend = true) {
@@ -375,21 +396,21 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x0 À ÉCRIRE
-			 * @param y0 À ÉCRIRE
-			 * @param x1 À ÉCRIRE
-			 * @param y1 À ÉCRIRE
-			 * @param x2 À ÉCRIRE
-			 * @param y2 À ÉCRIRE
-			 * @param r À ÉCRIRE
-			 * @param g À ÉCRIRE
-			 * @param b À ÉCRIRE
-			 * @param a À ÉCRIRE
-			 * @param z0 À ÉCRIRE
-			 * @param z1 À ÉCRIRE
-			 * @param z2 À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Remplit un triangle donné en pixels entiers (voir l'autre FillTriangle).
+			 * @param x0 Colonne du premier sommet.
+			 * @param y0 Ligne du premier sommet.
+			 * @param x1 Colonne du deuxième sommet.
+			 * @param y1 Ligne du deuxième sommet.
+			 * @param x2 Colonne du troisième sommet.
+			 * @param y2 Ligne du troisième sommet.
+			 * @param r Le rouge.
+			 * @param g Le vert.
+			 * @param b Le bleu.
+			 * @param a L'alpha (255 par défaut).
+			 * @param z0 La profondeur du premier sommet (0 par défaut).
+			 * @param z1 La profondeur du deuxième sommet (0 par défaut).
+			 * @param z2 La profondeur du troisième sommet (0 par défaut).
+			 * @param blend Vrai (par défaut) pour mélanger selon a.
 			 */
 			void FillTriangle(int32 x0, int32 y0, int32 x1, int32 y1, int32 x2, int32 y2, uint8 r, uint8 g, uint8 b,
 							  uint8 a = 255, float32 z0 = 0.0f, float32 z1 = 0.0f, float32 z2 = 0.0f,
@@ -400,11 +421,11 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param v0 À ÉCRIRE
-			 * @param v1 À ÉCRIRE
-			 * @param v2 À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Remplit un triangle dont chaque sommet porte sa couleur (voir l'autre FillTriangleInterpolated).
+			 * @param v0 Premier sommet et sa couleur.
+			 * @param v1 Deuxième sommet et sa couleur.
+			 * @param v2 Troisième sommet et sa couleur.
+			 * @param blend Vrai (par défaut) pour mélanger quand l'alpha interpolé est inférieur à 255.
 			 */
 			void FillTriangleInterpolated(const VertexColor &v0, const VertexColor &v1, const VertexColor &v2,
 										  bool blend = true) {
@@ -412,14 +433,17 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param v0 À ÉCRIRE
-			 * @param c0 À ÉCRIRE
-			 * @param v1 À ÉCRIRE
-			 * @param c1 À ÉCRIRE
-			 * @param v2 À ÉCRIRE
-			 * @param c2 À ÉCRIRE
-			 * @param blend À ÉCRIRE
+			 * @brief Remplit un triangle, dans les deux sens de rotation, en dégradé : un pixel est peint si son centre
+			 *        est dans le triangle (bords compris) et dans le rognage ; couleur et profondeur sont interpolées
+			 *        par coordonnées barycentriques, puis la profondeur est testée et écrite. Un triangle d'aire nulle
+			 *        est tracé en contour, de la couleur c0.
+			 * @param v0 Premier sommet.
+			 * @param c0 Couleur du premier sommet.
+			 * @param v1 Deuxième sommet.
+			 * @param c1 Couleur du deuxième sommet.
+			 * @param v2 Troisième sommet.
+			 * @param c2 Couleur du troisième sommet.
+			 * @param blend Vrai (par défaut) pour mélanger quand l'alpha interpolé est inférieur à 255.
 			 */
 			void FillTriangleInterpolated(const Vertex &v0, const Color &c0, const Vertex &v1, const Color &c1,
 										  const Vertex &v2, const Color &c2, bool blend = true) {
@@ -493,11 +517,12 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param x À ÉCRIRE
-			 * @param y À ÉCRIRE
-			 * @param w À ÉCRIRE
-			 * @param h À ÉCRIRE
+			 * @brief Pose le rectangle de rognage (un seul, pas une pile), intersecté avec l'image ; un rectangle vide
+			 *        ou hors de l'image rogne tout.
+			 * @param x La colonne du coin haut gauche.
+			 * @param y La ligne du coin haut gauche.
+			 * @param w La largeur en pixels.
+			 * @param h La hauteur en pixels.
 			 */
 			void SetClipRect(int32 x, int32 y, int32 w, int32 h) {
 				if (w <= 0 || h <= 0 || width == 0 || height == 0) {
@@ -521,7 +546,7 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Rend le rognage à toute l'image.
 			 */
 			void ResetClipRect() {
 				clipMinX = 0;
@@ -531,8 +556,9 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param other À ÉCRIRE
+			 * @brief Échange tout le contenu (pixels, profondeur, tailles, rognage, réglage de profondeur) avec une
+			 *        autre image, sans copie.
+			 * @param other L'autre image.
 			 */
 			void Swap(NkSoftwareFramebuffer &other) {
 				pixels.Swap(other.pixels);
@@ -548,8 +574,8 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si l'image a des pixels.
+			 * @return Vrai si la largeur et la hauteur sont positives et les pixels alloués.
 			 */
 			bool IsValid() const {
 				return width > 0 && height > 0 && !pixels.Empty();
@@ -653,7 +679,9 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Les poignées natives qui présentent l'image à l'écran, selon la plateforme (DIBSection sous Windows,
+	 *        XImage sous Xlib, tampon partagé sous Wayland, etc.), et la taille présentée.
+	 * @ingroup CanvasModule
 	 */
 	struct NkSoftwareContextData {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -696,7 +724,10 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le contexte graphique logiciel : le dessin se fait sur le processeur dans une image arrière
+	 *        (NkSoftwareFramebuffer) ; EndFrame l'échange avec l'image avant, que Present copie dans la fenêtre par le
+	 *        moyen natif de la plateforme.
+	 * @ingroup CanvasModule
 	 */
 	class NkSoftwareContext final : public NkIGraphicsContext {
 		public:
@@ -719,16 +750,18 @@ namespace nkentseu {
 			bool SupportsCompute() const override;
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Donne l'image arrière, celle où l'on dessine pendant l'image courante ; BeginFrame la remplit de
+			 *        noir.
+			 * @return L'image arrière (possédée par le contexte).
 			 */
 			NkSoftwareFramebuffer &GetBackBuffer() {
 				return mBackBuffer;
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Donne l'image avant : la dernière image terminée par EndFrame, celle que Present envoie à la
+			 *        fenêtre.
+			 * @return L'image avant (possédée par le contexte).
 			 */
 			NkSoftwareFramebuffer &GetFrontBuffer() {
 				return mFrontBuffer;

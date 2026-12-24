@@ -1,5 +1,10 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkVulkanRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend Vulkan, construit sur NkBatchRenderer2D.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkVulkanRenderer2D.h — Vulkan 2D renderer backend
 // Uses push constants for the projection matrix (no UBO needed for 2D).
@@ -22,7 +27,13 @@ namespace nkentseu {
 #if NKENTSEU_HAS_VULKAN_HEADERS
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Le moteur 2D Vulkan, construit sur NkBatchRenderer2D : la projection passe en constantes poussées,
+		 *        chaque texture a son jeu de descripteurs (image et échantillonneur combinés, gardés en cache), les
+		 *        tampons de sommets et d'indices sont visibles de l'hôte et réécrits à chaque trame. À Initialize, il
+		 *        installe ses tables NkTextureBackend et NkRenderTextureBackend, et la table « non prise en charge » de
+		 *        NkShaderBackend (pas de nuanceur utilisateur en Vulkan). Sans les en-têtes Vulkan, la classe n'est pas
+		 *        compilée.
+		 * @ingroup CanvasModule
 		 */
 		class NkVulkanRenderer2D final : public NkBatchRenderer2D {
 			public:
@@ -44,8 +55,9 @@ namespace nkentseu {
 
 				// Texture ops (called by NkTexture integration)
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief L'échantillonneur partagé par toutes les textures (filtre linéaire, bords prolongés :
+				 *        CLAMP_TO_EDGE) ; immuable dans la disposition des descripteurs.
+				 * @return Le VkSampler partagé ; VK_NULL_HANDLE avant l'initialisation d'un moteur Vulkan.
 				 */
 				static VkSampler GetDefaultSampler() {
 					return sSampler;
@@ -56,38 +68,43 @@ namespace nkentseu {
 				// Les callbacks sont statiques : ils s'appuient sur une registry
 				// globale (gVkTexRegistry dans le .cpp) capturee a Initialize().
 				/**
-				 * @brief À ÉCRIRE
-				 * @param w À ÉCRIRE
-				 * @param h À ÉCRIRE
-				 * @param rgba À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Crée une texture Vulkan d'un seul niveau à partir de pixels RGBA (entrée Create de
+				 *        NkTextureBackend).
+				 * @param w Largeur, en pixels.
+				 * @param h Hauteur, en pixels.
+				 * @param rgba Les pixels, 4 octets par pixel, w x h.
+				 * @return L'identifiant de la texture dans le registre (indice, jamais 0) ; 0 si le périphérique
+				 *         manque, si une taille est nulle ou si la création échoue.
 				 */
 				static uint32 CreateVulkanTexture(uint32 w, uint32 h, const uint8 *rgba);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
-				 * @param w À ÉCRIRE
-				 * @param h À ÉCRIRE
-				 * @param rgba À ÉCRIRE
+				 * @brief Remplace une région d'une texture existante (entrée Update de NkTextureBackend). Ne fait rien
+				 *        si l'identifiant est inconnu, si les pixels manquent ou si la région déborde de l'image.
+				 * @param id L'identifiant rendu par CreateVulkanTexture.
+				 * @param x Le bord gauche de la région, en pixels.
+				 * @param y Le bord haut de la région, en pixels.
+				 * @param w La largeur de la région, en pixels.
+				 * @param h La hauteur de la région, en pixels.
+				 * @param rgba Les pixels de la région, RGBA, w x h.
 				 */
 				static void UpdateVulkanTexture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @brief Libère l'image, sa mémoire et son jeu de descripteurs (entrée Destroy de NkTextureBackend),
+				 *        sans attendre le GPU : la texture ne doit plus servir dans une trame en cours.
+				 * @param id L'identifiant à libérer ; 0 ou un identifiant inconnu ne fait rien.
 				 */
 				static void DeleteVulkanTexture(uint32 id);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param f À ÉCRIRE
+				 * @brief Ne fait rien : l'échantillonneur est partagé et immuable, le filtre ne se règle pas par
+				 *        texture en Vulkan.
+				 * @param id L'identifiant de la texture (ignoré).
+				 * @param f Le filtre demandé (ignoré).
 				 */
 				static void SetVulkanTextureFilter(uint32 id, NkTextureFilter f);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param w À ÉCRIRE
+				 * @brief Ne fait rien, pour la même raison que SetVulkanTextureFilter.
+				 * @param id L'identifiant de la texture (ignoré).
+				 * @param w Le mode de répétition demandé (ignoré).
 				 */
 				static void SetVulkanTextureWrap(uint32 id, NkTextureWrap w);
 
@@ -190,6 +207,11 @@ namespace nkentseu {
 #else
 
 		// Stub when Vulkan headers are not available
+		/**
+		 * @brief Le remplaçant de NkVulkanRenderer2D quand les en-têtes Vulkan manquent à la construction :
+		 *        Initialize journalise une erreur et rend false, IsValid rend false, le reste ne fait rien.
+		 * @ingroup CanvasModule
+		 */
 		class NkVulkanRenderer2D final : public NkBatchRenderer2D {
 			public:
 				bool Initialize(NkIGraphicsContext *) override {

@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkIRenderer2D.h
+ * @brief L'interface des moteurs de rendu 2D, et celle des objets de l'ancienne voie (NkIDrawable2D).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkIRenderer2D.h — Abstract 2D renderer interface (SFML-like)
 //
@@ -35,14 +40,16 @@ namespace nkentseu {
 		// NkIDrawable2D — anything that can be drawn by the renderer
 		// =========================================================================
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Ce qui sait se dessiner soi-même par un NkIRenderer2D (ancienne voie ; NkDrawable est celle des cibles
+		 *        de rendu).
+		 * @ingroup CanvasModule
 		 */
 		class NkIDrawable2D {
 			public:
 				virtual ~NkIDrawable2D() = default;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param renderer À ÉCRIRE
+				 * @brief Dessine l'objet par ce moteur de rendu.
+				 * @param renderer Le moteur de rendu 2D.
 				 */
 				virtual void Draw(class NkIRenderer2D &renderer) const = 0;
 		};
@@ -50,6 +57,14 @@ namespace nkentseu {
 		// =========================================================================
 		// NkIRenderer2D — main 2D renderer interface
 		// =========================================================================
+		/**
+		 * @brief L'interface des moteurs de rendu 2D, implémentée par NkBatchRenderer2D (puis par les moteurs
+		 *        logiciel, OpenGL, Vulkan, Direct3D 11, Direct3D 12 et Metal) : image (Begin, End, Flush, Clear), vue,
+		 *        zone d'affichage et politique de redimensionnement, découpe, mode de mélange, primitives, sommets,
+		 *        rectangles texturés, statistiques et passage pixel <-> monde. Le code client passe par la façade
+		 *        NkRenderer2D.
+		 * @ingroup CanvasModule
+		 */
 		class NkIRenderer2D {
 			public:
 				virtual ~NkIRenderer2D() = default;
@@ -57,18 +72,19 @@ namespace nkentseu {
 				// ── Lifecycle ─────────────────────────────────────────────────────────
 				// Initialize from an existing graphics context (shares device/queue).
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Prépare le moteur sur un contexte graphique existant, dont il partage le périphérique et les
+				 *        files. Une implémentation installe aussi ses tables de NkTexture, NkShader et NkRenderTexture.
+				 * @param ctx Le contexte graphique (non nul, d'une API que le moteur sait servir).
+				 * @return Vrai si le moteur est prêt à dessiner.
 				 */
 				virtual bool Initialize(NkIGraphicsContext *ctx) = 0;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Libère les ressources du moteur ; il n'est plus valide ensuite.
 				 */
 				virtual void Shutdown() = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si le moteur est prêt à dessiner.
+				 * @return Vrai entre un Initialize réussi et Shutdown.
 				 */
 				virtual bool IsValid() const = 0;
 
@@ -76,12 +92,15 @@ namespace nkentseu {
 				// Call Begin() before any Draw calls, End() to flush and submit.
 				// Internally manages batching — you don't need to flush manually.
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Ouvre une image : les dessins qui suivent sont regroupés jusqu'à End. Dans NkBatchRenderer2D,
+				 *        la pile de rognage est vidée à chaque Begin.
+				 * @return Vrai si l'image est ouverte ; faux si une image l'était déjà (NkBatchRenderer2D écrit alors
+				 *         un avertissement).
 				 */
 				virtual bool Begin() = 0;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Ferme l'image : envoie les lots en attente (Flush) puis termine l'image du dorsal. Rien si
+				 *        aucune image n'est ouverte.
 				 */
 				virtual void End() = 0;
 
@@ -90,22 +109,24 @@ namespace nkentseu {
 				// EN NESTED dans une frame deja ouverte (bind/unbind du render target
 				// dans le meme command buffer) plutot qu'en frame autonome.
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si une image est ouverte (entre Begin et End) ; une cible hors écran (NkRenderTexture)
+				 *        s'en sert pour savoir si elle dessine dans une image déjà ouverte.
+				 * @return Vrai entre Begin et End.
 				 */
 				virtual bool IsInFrame() const = 0;
 
 				// Explicit flush: submit current batch, reset accumulators.
 				// Called automatically by End(). Call manually when switching views.
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Envoie tout de suite les lots en attente et vide les accumulateurs ; End l'appelle, et le
+				 *        moteur aussi quand la vue, le rognage ou les tampons l'exigent.
 				 */
 				virtual void Flush() = 0;
 
 				// ── Clear ─────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param color À ÉCRIRE
+				 * @brief Efface la cible avec une couleur.
+				 * @param color La couleur d'effacement (noir par défaut).
 				 */
 				virtual void Clear(const NkColor2D &color = NkColor2D::Black) = 0;
 
@@ -122,18 +143,19 @@ namespace nkentseu {
 				// se faisait confisquer au premier redimensionnement. C'est un drapeau
 				// explicite maintenant.
 				/**
-				 * @brief À ÉCRIRE
-				 * @param view À ÉCRIRE
+				 * @brief Pose une vue « custom » : à partir de là, un redimensionnement ne la recale plus de lui-même
+				 *        (ResetView rend la main au suivi automatique).
+				 * @param view La vue (centre, taille, rotation) en unités du monde.
 				 */
 				virtual void SetView(const NkView2D &view) = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la vue en vigueur.
+				 * @return La vue courante.
 				 */
 				virtual NkView2D GetView() const = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la vue par défaut, celle qui suit la taille de la cible.
+				 * @return La vue par défaut.
 				 */
 				virtual NkView2D GetDefaultView() const = 0;
 
@@ -146,7 +168,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Vrai si une vue a ete posee par SetView depuis le dernier ResetView.
-				 * @return À ÉCRIRE
+				 * @return Vrai si une vue a été posée par SetView depuis le dernier ResetView ; faux dans cette
+				 *         implémentation par défaut.
 				 */
 				virtual bool IsViewCustom() const {
 					return false;
@@ -154,13 +177,13 @@ namespace nkentseu {
 
 				// ── Viewport ──────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param viewport À ÉCRIRE
+				 * @brief Choisit la zone de la cible où l'image est dessinée, en pixels.
+				 * @param viewport Le rectangle en pixels (origine en haut à gauche).
 				 */
 				virtual void SetViewport(const NkRect2i &viewport) = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la zone de dessin en vigueur.
+				 * @return Le rectangle en pixels.
 				 */
 				virtual NkRect2i GetViewport() const = 0;
 
@@ -174,9 +197,12 @@ namespace nkentseu {
 				// cadree. Le changement s'applique IMMEDIATEMENT a la taille courante,
 				// sans attendre un redimensionnement.
 				/**
-				 * @brief À ÉCRIRE
-				 * @param policy À ÉCRIRE
-				 * @param designSize À ÉCRIRE
+				 * @brief Choisit ce que devient l'image quand la cible change de taille (voir NkResizePolicy). Le
+				 *        changement s'applique tout de suite à la taille courante. Ici, rien : l'implémentation par
+				 *        défaut ignore la politique.
+				 * @param policy La politique de redimensionnement.
+				 * @param designSize La résolution de référence des politiques d'ajustement ; (0, 0) reprend la taille
+				 *                   de la vue courante.
 				 */
 				virtual void SetResizePolicy(NkResizePolicy policy, NkVec2f designSize = NkVec2f{0.f, 0.f}) {
 					(void)policy;
@@ -184,8 +210,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la politique de redimensionnement.
+				 * @return NkResizePolicy::NK_FOLLOW_WINDOW dans cette implémentation par défaut.
 				 */
 				virtual NkResizePolicy GetResizePolicy() const {
 					return NkResizePolicy::NK_FOLLOW_WINDOW;
@@ -193,7 +219,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Resolution de reference des politiques d'ajustement.
-				 * @return À ÉCRIRE
+				 * @return La résolution de référence ; (0, 0) dans cette implémentation par défaut.
 				 */
 				virtual NkVec2f GetDesignSize() const {
 					return NkVec2f{0.f, 0.f};
@@ -205,9 +231,11 @@ namespace nkentseu {
 				// suit la fenetre, une vue custom reste intacte, et le viewport passe
 				// plein-cadre. Defaut vide pour les implementeurs sans vue.
 				/**
-				 * @brief À ÉCRIRE
-				 * @param width À ÉCRIRE
-				 * @param height À ÉCRIRE
+				 * @brief Prévient le moteur que la cible a changé de taille. Selon la politique, la vue suit, s'ajuste
+				 *        ou reste (une vue « custom » reste intacte), et la zone de dessin passe à toute la cible. Ici,
+				 *        rien.
+				 * @param width Nouvelle largeur de la cible, en pixels.
+				 * @param height Nouvelle hauteur de la cible, en pixels.
 				 */
 				virtual void OnResize(uint32 width, uint32 height) noexcept {
 					(void)width;
@@ -226,36 +254,37 @@ namespace nkentseu {
 				//
 				// Defaut : no-op (backend qui ne gere pas encore le clip rend tout).
 				/**
-				 * @brief À ÉCRIRE
-				 * @param rectPixels À ÉCRIRE
+				 * @brief Empile un rectangle de rognage, intersecté avec le rognage courant : ce qui en sort n'est pas
+				 *        dessiné. Ici, rien : un moteur qui ne sait pas rogner dessine tout.
+				 * @param rectPixels Le rectangle en pixels, origine en haut à gauche de la cible.
 				 */
 				virtual void SetClip(const NkRect2i &rectPixels) {
 					(void)rectPixels;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Dépile le dernier rectangle de rognage. Ici, rien.
 				 */
 				virtual void PopClip() {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Vide la pile de rognage : plus aucune restriction. Ici, rien.
 				 */
 				virtual void ResetClip() {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si un rognage est en vigueur.
+				 * @return Faux dans cette implémentation par défaut.
 				 */
 				virtual bool HasClip() const {
 					return false;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le rectangle de rognage en vigueur.
+				 * @return Un rectangle vide dans cette implémentation par défaut.
 				 */
 				virtual NkRect2i GetClip() const {
 					return NkRect2i{};
@@ -263,13 +292,13 @@ namespace nkentseu {
 
 				// ── Blend mode ────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param mode À ÉCRIRE
+				 * @brief Change le mode de mélange des dessins qui suivent.
+				 * @param mode Le mode de mélange.
 				 */
 				virtual void SetBlendMode(NkBlendMode mode) = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le mode de mélange en vigueur.
+				 * @return Le mode de mélange.
 				 */
 				virtual NkBlendMode GetBlendMode() const = 0;
 
@@ -277,8 +306,8 @@ namespace nkentseu {
 
 				// Drawables (sprites, text, shapes)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param drawable À ÉCRIRE
+				 * @brief Dessine un objet par son propre Draw (NkIDrawable2D::Draw).
+				 * @param drawable L'objet à dessiner.
 				 */
 				virtual void Draw(const NkIDrawable2D &drawable) {
 					drawable.Draw(*this);
@@ -286,95 +315,98 @@ namespace nkentseu {
 
 				// Sprites (textured quads with transform)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param sprite À ÉCRIRE
+				 * @brief Dessine un sprite : quad texturé, transformé par sa NkTransformable, teinté et retourné selon
+				 *        ses réglages.
+				 * @param sprite Le sprite.
 				 */
 				virtual void Draw(const NkSprite &sprite) = 0;
 
 				// Text
 				/**
-				 * @brief À ÉCRIRE
-				 * @param text À ÉCRIRE
+				 * @brief Dessine un texte : un quad par glyphe, tiré de la page d'atlas de sa police.
+				 * @param text Le texte.
 				 */
 				virtual void Draw(const NkText &text) = 0;
 
 				// Geometry primitives
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pos À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param size À ÉCRIRE
+				 * @brief Dessine un point comme un carré plein centré sur pos.
+				 * @param pos Le centre du point.
+				 * @param color La couleur (blanc par défaut).
+				 * @param size Le côté du carré (1 par défaut).
 				 */
 				virtual void DrawPoint(NkVec2f pos, const NkColor2D &color = NkColor2D::White, float32 size = 1.f) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param a À ÉCRIRE
-				 * @param b À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param thickness À ÉCRIRE
+				 * @brief Dessine un segment épais (un quad) ; rien si les deux extrémités sont confondues.
+				 * @param a Le début du segment.
+				 * @param b La fin du segment.
+				 * @param color La couleur (blanc par défaut).
+				 * @param thickness L'épaisseur (1 par défaut).
 				 */
 				virtual void DrawLine(NkVec2f a, NkVec2f b, const NkColor2D &color = NkColor2D::White,
 									  float32 thickness = 1.f) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param rect À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param outline À ÉCRIRE
-				 * @param outlineColor À ÉCRIRE
+				 * @brief Dessine un rectangle plein, et son contour à l'extérieur si outline est positif.
+				 * @param rect Le rectangle (gauche, haut, largeur, hauteur).
+				 * @param color La couleur de remplissage (blanc par défaut).
+				 * @param outline L'épaisseur du contour, posée à l'extérieur du rectangle (0 par défaut : pas de
+				 *                contour).
+				 * @param outlineColor La couleur du contour (noir par défaut).
 				 */
 				virtual void DrawRect(NkRect2f rect, const NkColor2D &color = NkColor2D::White, float32 outline = 0.f,
 									  const NkColor2D &outlineColor = NkColor2D::Black) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param rect À ÉCRIRE
-				 * @param color À ÉCRIRE
+				 * @brief Dessine un rectangle plein.
+				 * @param rect Le rectangle (gauche, haut, largeur, hauteur).
+				 * @param color La couleur (blanc par défaut).
 				 */
 				virtual void DrawFilledRect(NkRect2f rect, const NkColor2D &color = NkColor2D::White) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param center À ÉCRIRE
-				 * @param radius À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param segments À ÉCRIRE
-				 * @param outline À ÉCRIRE
-				 * @param outlineColor À ÉCRIRE
+				 * @brief Dessine un disque, et une couronne autour si outline est positif.
+				 * @param center Le centre.
+				 * @param radius Le rayon.
+				 * @param color La couleur de remplissage (blanc par défaut).
+				 * @param segments Le nombre de côtés du polygone (32 par défaut, 3 au moins).
+				 * @param outline L'épaisseur de la couronne, posée à l'extérieur du rayon (0 par défaut : pas de
+				 *                contour).
+				 * @param outlineColor La couleur de la couronne (noir par défaut).
 				 */
 				virtual void DrawCircle(NkVec2f center, float32 radius, const NkColor2D &color = NkColor2D::White,
 										uint32 segments = 32, float32 outline = 0.f,
 										const NkColor2D &outlineColor = NkColor2D::Black) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param center À ÉCRIRE
-				 * @param radius À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param segments À ÉCRIRE
+				 * @brief Dessine un disque plein, en éventail de triangles.
+				 * @param center Le centre.
+				 * @param radius Le rayon.
+				 * @param color La couleur (blanc par défaut).
+				 * @param segments Le nombre de côtés du polygone (32 par défaut, 3 au moins).
 				 */
 				virtual void DrawFilledCircle(NkVec2f center, float32 radius, const NkColor2D &color = NkColor2D::White,
 											  uint32 segments = 32) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param a À ÉCRIRE
-				 * @param b À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param outline À ÉCRIRE
-				 * @param outlineColor À ÉCRIRE
+				 * @brief Dessine un triangle plein, et ses trois côtés comme segments épais si outline est positif.
+				 * @param a Premier sommet.
+				 * @param b Deuxième sommet.
+				 * @param c Troisième sommet.
+				 * @param color La couleur de remplissage (blanc par défaut).
+				 * @param outline L'épaisseur des côtés (0 par défaut : pas de contour).
+				 * @param outlineColor La couleur des côtés (noir par défaut).
 				 */
 				virtual void DrawTriangle(NkVec2f a, NkVec2f b, NkVec2f c, const NkColor2D &color = NkColor2D::White,
 										  float32 outline = 0.f, const NkColor2D &outlineColor = NkColor2D::Black) = 0;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param a À ÉCRIRE
-				 * @param b À ÉCRIRE
-				 * @param c À ÉCRIRE
-				 * @param color À ÉCRIRE
+				 * @brief Dessine un triangle plein.
+				 * @param a Premier sommet.
+				 * @param b Deuxième sommet.
+				 * @param c Troisième sommet.
+				 * @param color La couleur (blanc par défaut).
 				 */
 				virtual void DrawFilledTriangle(NkVec2f a, NkVec2f b, NkVec2f c,
 												const NkColor2D &color = NkColor2D::White) = 0;
@@ -383,10 +415,11 @@ namespace nkentseu {
 				// defaut composee a partir des primitives existantes (aucun backend
 				// a modifier). Geometrie alignee sur l'outline de DrawRect.
 				/**
-				 * @brief À ÉCRIRE
-				 * @param rect À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param thickness À ÉCRIRE
+				 * @brief Dessine le seul contour d'un rectangle, à l'extérieur, par quatre rectangles pleins (même
+				 *        géométrie que le contour de DrawRect) ; rien si thickness n'est pas positive.
+				 * @param rect Le rectangle entouré.
+				 * @param color La couleur du contour.
+				 * @param thickness L'épaisseur, posée à l'extérieur (1 par défaut).
 				 */
 				virtual void DrawRectOutline(NkRect2f rect, const NkColor2D &color, float32 thickness = 1.f) {
 					if (thickness <= 0.f)
@@ -400,12 +433,13 @@ namespace nkentseu {
 
 				// Anneau (contour de cercle) via segments de ligne.
 				/**
-				 * @brief À ÉCRIRE
-				 * @param center À ÉCRIRE
-				 * @param radius À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param thickness À ÉCRIRE
-				 * @param segments À ÉCRIRE
+				 * @brief Dessine le seul contour d'un cercle, par segments épais (DrawLine) ; rien si thickness n'est
+				 *        pas positive ou s'il y a moins de 3 segments.
+				 * @param center Le centre.
+				 * @param radius Le rayon (le milieu du trait).
+				 * @param color La couleur.
+				 * @param thickness L'épaisseur du trait (1 par défaut).
+				 * @param segments Le nombre de segments (32 par défaut).
 				 */
 				virtual void DrawCircleOutline(NkVec2f center, float32 radius, const NkColor2D &color,
 											   float32 thickness = 1.f, uint32 segments = 32) {
@@ -422,12 +456,14 @@ namespace nkentseu {
 
 				// Custom vertex batch (advanced usage)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param vertices À ÉCRIRE
-				 * @param vertexCount À ÉCRIRE
-				 * @param indices À ÉCRIRE
-				 * @param indexCount À ÉCRIRE
-				 * @param texture À ÉCRIRE
+				 * @brief Ajoute des triangles quelconques au lot, avec une texture facultative ; les indices sont
+				 *        relatifs au tableau donné. Rien si un tableau est nul ou vide.
+				 * @param vertices Les sommets (position, coordonnées de texture, couleur).
+				 * @param vertexCount Le nombre de sommets.
+				 * @param indices Les indices des triangles, trois par triangle, dans vertices.
+				 * @param indexCount Le nombre d'indices.
+				 * @param texture La texture des triangles, ou nullptr pour la texture blanche du moteur (couleur
+				 *                seule).
 				 */
 				virtual void DrawVertices(const NkVertex2D *vertices, uint32 vertexCount, const uint32 *indices,
 										  uint32 indexCount, const NkTexture *texture = nullptr) = 0;
@@ -437,11 +473,13 @@ namespace nkentseu {
 				// entiere). Impl par defaut composee sur DrawVertices (aucun
 				// backend a modifier). Pratique pour sprites/logos/icones UI.
 				/**
-				 * @brief À ÉCRIRE
-				 * @param rect À ÉCRIRE
-				 * @param texture À ÉCRIRE
-				 * @param color À ÉCRIRE
-				 * @param uv À ÉCRIRE
+				 * @brief Dessine une texture sur un rectangle, teintée par color, par DrawVertices (deux triangles) ;
+				 *        rien si texture est nulle.
+				 * @param rect Le rectangle de destination.
+				 * @param texture La texture (nul : rien n'est dessiné).
+				 * @param color La teinte (blanc par défaut : la texture telle quelle).
+				 * @param uv La partie de la texture, en coordonnées normalisées (0, 0, 1, 1 par défaut : la texture
+				 *           entière).
 				 */
 				virtual void DrawTexturedRect(NkRect2f rect, const NkTexture *texture,
 											  const NkColor2D &color = NkColor2D::White,
@@ -481,32 +519,36 @@ namespace nkentseu {
 
 				// ── Stats ─────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne les compteurs de dessin du moteur (appels, lots, sommets...).
+				 * @return Les compteurs depuis le dernier ResetStats.
 				 */
 				virtual NkRenderStats2D GetStats() const = 0;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Remet les compteurs de dessin à zéro.
 				 */
 				virtual void ResetStats() = 0;
 
 				// ── Coordinate conversion ─────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pixel À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Convertit un pixel de la cible en coordonnées du monde par la vue courante. Dans
+				 *        NkBatchRenderer2D le calcul ignore la rotation de la vue et le coin de la zone de dessin, et
+				 *        son axe vertical est l'inverse de celui de la projection (Y vers le bas) : le haut de la cible
+				 *        donne le bas de la vue.
+				 * @param pixel Le pixel, origine en haut à gauche.
+				 * @return Le point du monde.
 				 */
 				virtual NkVec2f MapPixelToCoords(NkVec2i pixel) const = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param point À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Convertit un point du monde en pixel de la cible par la vue courante ; mêmes limites que
+				 *        MapPixelToCoords (rotation et coin de la zone de dessin ignorés, axe vertical inversé).
+				 * @param point Le point du monde.
+				 * @return Le pixel.
 				 */
 				virtual NkVec2i MapCoordsToPixel(NkVec2f point) const = 0;
 		};
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un moteur de rendu 2D possédé par un pointeur unique (détruit avec lui).
 		 */
 		using NkRenderer2DPtr = memory::NkUniquePtr<NkIRenderer2D>;
 

@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkSprite.h
+ * @brief Les objets dessinables de haut niveau : le sprite (NkSprite) et le texte (NkText).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkSprite.h + NkText.h — High-level 2D drawables (similar to SFML)
 //
@@ -37,6 +42,12 @@ namespace nkentseu {
 		// NkSprite — textured, transformable 2D quad
 		// Similar to sf::Sprite
 		// =========================================================================
+		/**
+		 * @brief Un quad texturé et transformable (comme sf::Sprite) : une texture non possédée, la partie de cette
+		 *        texture en pixels, une teinte et deux retournements. Il se dessine par NkRenderTarget::Draw
+		 *        (NkDrawable) ou par l'ancienne voie NkIRenderer2D::Draw(const NkSprite&).
+		 * @ingroup CanvasModule
+		 */
 		class NkSprite : public NkTransformable, public NkDrawable {
 			public:
 				NkSprite() = default;
@@ -45,28 +56,31 @@ namespace nkentseu {
 
 				// ── Texture ───────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param texture À ÉCRIRE
-				 * @param resetRect À ÉCRIRE
+				 * @brief Pose la texture du sprite. Le sprite garde un POINTEUR vers elle, sans la copier : elle doit
+				 *        vivre aussi longtemps que lui. Le rectangle de texture est remis à la texture entière si
+				 *        resetRect est vrai ou s'il était vide (largeur et hauteur nulles).
+				 * @param texture La texture à afficher (gardée par adresse).
+				 * @param resetRect Vrai pour remettre le rectangle à la texture entière même s'il était déjà posé.
 				 */
 				void SetTexture(const NkTexture &texture, bool resetRect = false);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param rect À ÉCRIRE
+				 * @brief Choisit la partie de la texture à afficher, en pixels ; la taille du sprite en local est celle
+				 *        de ce rectangle.
+				 * @param rect Le rectangle en pixels de la texture (gauche, haut, largeur, hauteur).
 				 */
 				void SetTextureRect(const NkRect2i &rect);
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la texture du sprite.
+				 * @return La texture posée, ou nullptr si aucune ne l'a été.
 				 */
 				const NkTexture *GetTexture() const {
 					return mTexture;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le rectangle de texture affiché.
+				 * @return Le rectangle en pixels (vide tant qu'aucune texture ni aucun rectangle n'a été posé).
 				 */
 				NkRect2i GetTextureRect() const {
 					return mTextureRect;
@@ -80,16 +94,17 @@ namespace nkentseu {
 
 				// ── Color tint ────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param color À ÉCRIRE
+				 * @brief Change la teinte du sprite : la couleur est écrite dans chacun de ses sommets et multiplie la
+				 *        texture.
+				 * @param color La nouvelle teinte (blanc par défaut, qui laisse la texture telle quelle).
 				 */
 				void SetColor(const NkColor2D &color) {
 					mColor = color;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la teinte du sprite.
+				 * @return La teinte (blanc par défaut).
 				 */
 				NkColor2D GetColor() const {
 					return mColor;
@@ -97,41 +112,44 @@ namespace nkentseu {
 
 				// ── Flip ──────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param flip À ÉCRIRE
+				 * @brief Retourne ou non l'image horizontalement : les coordonnées de texture u sont échangées au
+				 *        dessin, la géométrie ne bouge pas.
+				 * @param flip Vrai pour retourner l'image de gauche à droite.
 				 */
 				void SetFlipX(bool flip) {
 					mFlipX = flip;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param flip À ÉCRIRE
+				 * @brief Retourne ou non l'image verticalement : les coordonnées de texture v sont échangées au dessin,
+				 *        la géométrie ne bouge pas.
+				 * @param flip Vrai pour retourner l'image de haut en bas.
 				 */
 				void SetFlipY(bool flip) {
 					mFlipY = flip;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si l'image est retournée horizontalement.
+				 * @return Vrai si SetFlipX(true) est en vigueur.
 				 */
 				bool GetFlipX() const;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si l'image est retournée verticalement.
+				 * @return Vrai si SetFlipY(true) est en vigueur.
 				 */
 				bool GetFlipY() const;
 
 				// ── Bounds ────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le rectangle du sprite dans son propre repère, avant toute transformation.
+				 * @return Le rectangle (0, 0, largeur, hauteur) du rectangle de texture.
 				 */
 				NkRect2f GetLocalBounds() const;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la boîte englobante du sprite transformé, dans le repère du parent : les quatre coins du
+				 *        rectangle local passent par GetTransform (origine, échelle, rotation, position comprises).
+				 * @return La boîte alignée sur les axes qui contient les quatre coins transformés.
 				 */
 				NkRect2f GetGlobalBounds() const;
 
@@ -140,14 +158,19 @@ namespace nkentseu {
 				// que les cinq backends implementent, et ce que le code anterieur
 				// appelle par NkIRenderer2D::Draw(sprite).
 				/**
-				 * @brief À ÉCRIRE
-				 * @param renderer À ÉCRIRE
+				 * @brief Dessine le sprite par l'ancienne voie : appelle NkIRenderer2D::Draw(const NkSprite&) de ce
+				 *        moteur, qui applique lui-même la transformation du sprite.
+				 * @param renderer Le moteur de rendu 2D qui dessine le sprite.
 				 */
 				void Draw(NkIRenderer2D &renderer) const;
 
 				// ── NkDrawable ────────────────────────────────────────────────────────
-				/// Compose sa transformation avec celle recue, pose sa texture, puis
-				/// soumet quatre sommets a la cible.
+				/**
+				 * @brief Compose sa transformation avec celle reçue, pose sa texture, puis soumet deux triangles
+				 *        (six sommets, NK_TRIANGLES) à la cible ; rien sans texture.
+				 * @param target La cible qui reçoit les sommets.
+				 * @param states L'état de rendu reçu, composé avec celui du sprite.
+				 */
 				void Draw(NkRenderTarget &target, const NkRenderStates &states) const override;
 
 			private:
@@ -162,6 +185,12 @@ namespace nkentseu {
 		// NkText — UTF-8 text drawable with FreeType-rasterized glyphs
 		// Similar to sf::Text
 		// =========================================================================
+		/**
+		 * @brief Un texte UTF-8 transformable (comme sf::Text) : chaque glyphe est un quad pris dans la page
+		 *        d'atlas de sa police (NkFont, non possédée) à la taille de caractère demandée. Le contour
+		 *        (SetOutlineColor, SetOutlineThickness) est gardé mais pas dessiné ; FindCharacterPos rend toujours 0.
+		 * @ingroup CanvasModule
+		 */
 		class NkText : public NkTransformable, public NkDrawable {
 			public:
 				NkText() = default;
@@ -169,55 +198,62 @@ namespace nkentseu {
 
 				// ── Content ───────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param utf8String À ÉCRIRE
+				 * @brief Remplace le texte affiché. La chaîne est copiée ; la géométrie sera refaite au prochain
+				 *        besoin.
+				 * @param utf8String Le texte en UTF-8, terminé par un zéro ; nullptr donne un texte vide.
 				 */
 				void SetString(const char *utf8String);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param font À ÉCRIRE
+				 * @brief Change la police du texte. Le texte garde un POINTEUR vers elle, sans la copier : elle doit
+				 *        vivre aussi longtemps que lui.
+				 * @param font La police à employer (gardée par adresse).
 				 */
 				void SetFont(const NkFont &font);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param size À ÉCRIRE
+				 * @brief Change la taille des caractères ; la page d'atlas de cette taille est demandée à la police.
+				 * @param size La taille des caractères, en pixels.
 				 */
 				void SetCharacterSize(uint32 size);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param style À ÉCRIRE
+				 * @brief Change le style du texte. Seul NkTextStyle::NK_BOLD est appliqué aujourd'hui (glyphes gras
+				 *        demandés à la police) ; NK_ITALIC, NK_UNDERLINED et NK_STRIKE_THROUGH sont gardés mais ne
+				 *        changent pas le dessin.
+				 * @param style Les drapeaux de style, combinables par |.
 				 */
 				void SetStyle(NkTextStyle style);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param factor À ÉCRIRE
+				 * @brief Change l'espacement des lettres : l'avance de chaque glyphe est multipliée par ce facteur (le
+				 *        crénage, lui, ne l'est pas).
+				 * @param factor Le facteur d'avance (1 = normal).
 				 */
 				void SetLetterSpacing(float32 factor); // multiplier on advance (1.0 = normal)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param factor À ÉCRIRE
+				 * @brief Change l'interligne : la hauteur de ligne de la police est multipliée par ce facteur à chaque
+				 *        retour à la ligne.
+				 * @param factor Le facteur d'interligne (1 = normal).
 				 */
 				void SetLineSpacing(float32 factor);   // multiplier on line height
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le texte affiché.
+				 * @return Le texte en UTF-8 terminé par un zéro ; nullptr tant qu'aucune chaîne n'a été posée
+				 *         (constructeur par défaut).
 				 */
 				const char *GetString() const {
 					return mString.Data();
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la taille des caractères.
+				 * @return La taille en pixels (24 par défaut).
 				 */
 				uint32 GetCharacterSize() const {
 					return mCharacterSize;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le style du texte.
+				 * @return Les drapeaux de style (NkTextStyle::NK_REGULAR par défaut).
 				 */
 				NkTextStyle GetStyle() const {
 					return mStyle;
@@ -232,48 +268,53 @@ namespace nkentseu {
 
 				// ── Color ─────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
+				 * @brief Change la couleur du texte. Attention : la couleur est écrite dans les sommets quand la
+				 *        géométrie est refaite, et cette fonction ne la marque pas à refaire ; un texte déjà dessiné
+				 *        garde son ancienne couleur jusqu'au prochain changement de texte, de police, de taille, de
+				 *        style ou d'espacement.
+				 * @param c La nouvelle couleur du texte.
 				 */
 				void SetFillColor(const NkColor2D &c) {
 					mFillColor = c;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
+				 * @brief Change la couleur du contour. Elle est gardée, mais aucun dessin ne l'emploie aujourd'hui (pas
+				 *        de contour de texte).
+				 * @param c La couleur de contour.
 				 */
 				void SetOutlineColor(const NkColor2D &c) {
 					mOutlineColor = c;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param t À ÉCRIRE
+				 * @brief Change l'épaisseur du contour. Elle est gardée, mais aucun dessin ne l'emploie aujourd'hui
+				 *        (pas de contour de texte).
+				 * @param t L'épaisseur, en pixels.
 				 */
 				void SetOutlineThickness(float32 t) {
 					mOutlineThickness = t;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la couleur du texte.
+				 * @return La couleur du texte (blanc par défaut).
 				 */
 				NkColor2D GetFillColor() const {
 					return mFillColor;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la couleur du contour gardée.
+				 * @return La couleur du contour (noir par défaut).
 				 */
 				NkColor2D GetOutlineColor() const {
 					return mOutlineColor;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne l'épaisseur du contour gardée.
+				 * @return L'épaisseur en pixels (0 par défaut).
 				 */
 				float32 GetOutlineThickness() const {
 					return mOutlineThickness;
@@ -281,48 +322,61 @@ namespace nkentseu {
 
 				// ── Bounds ────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne le rectangle du texte dans son propre repère, après mise à jour de la géométrie : la
+				 *        boîte des quads des glyphes visibles (les caractères sans image, comme l'espace, ne l'étendent
+				 *        pas).
+				 * @return Le rectangle local ; (0, 0, 0, 0) si aucun glyphe n'est visible. Sans police valide, la
+				 *         géométrie n'est pas refaite et la dernière boîte est rendue.
 				 */
 				NkRect2f GetLocalBounds() const;
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la boîte englobante du texte transformé, dans le repère du parent : les quatre coins de
+				 *        GetLocalBounds passent par GetTransform.
+				 * @return La boîte alignée sur les axes qui contient les quatre coins transformés.
 				 */
 				NkRect2f GetGlobalBounds() const;
 
 				// Find the index of the character at a given position
 				/**
-				 * @brief À ÉCRIRE
-				 * @param point À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Devrait donner l'indice du caractère sous un point ; pas encore écrite.
+				 * @param point Le point, en coordonnées locales (ignoré aujourd'hui).
+				 * @return Toujours 0 aujourd'hui.
 				 */
 				uint32 FindCharacterPos(NkVec2f point) const;
 
 				// ── Voie directe, conservee ───────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param renderer À ÉCRIRE
+				 * @brief Dessine le texte par l'ancienne voie : met la géométrie à jour, transforme chaque sommet par
+				 *        GetTransform, puis soumet le tout à NkIRenderer2D::DrawVertices avec la page d'atlas de la
+				 *        police.
+				 * @param renderer Le moteur de rendu 2D qui dessine le texte.
 				 */
 				void Draw(NkIRenderer2D &renderer) const;
 
 				// ── NkDrawable ────────────────────────────────────────────────────────
-				/// Compose sa transformation avec celle recue, puis soumet un quad par
-				/// glyphe. (TODO d'origine : la page d'atlas correspondant a la taille
-				/// de caractere doit encore etre enveloppee dans une NkTexture.)
+				/**
+				 * @brief Compose sa transformation avec celle reçue, prend la page d'atlas de la police à sa taille
+				 *        de caractère (NkFont::GetAtlasTexture), puis soumet deux triangles par glyphe à la cible ;
+				 *        rien sans police ni glyphe.
+				 * @param target La cible qui reçoit les sommets.
+				 * @param states L'état de rendu reçu, composé avec celui du texte.
+				 */
 				void Draw(NkRenderTarget &target, const NkRenderStates &states) const override;
 
 				// Internal: build vertex array for the current string
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Les quatre sommets du quad d'un glyphe, en coordonnées locales : haut gauche, haut droit, bas
+				 *        droit, bas gauche.
 				 */
 				struct GlyphVertex {
 						NkVertex2D v[4];
 				};
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne les quads des glyphes, après mise à jour de la géométrie si le texte, la police, la
+				 *        taille, le style ou l'espacement ont changé.
+				 * @return Un quad par glyphe visible, en coordonnées locales ; vide tant qu'aucune police valide n'a
+				 *         servi.
 				 */
 				const NkVector<GlyphVertex> &GetVertices() const;
 

@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkShaderBackend.h
+ * @brief La table de rappels par laquelle NkShader agit sur le backend actif.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkShaderBackend.h — Dispatch table GPU pour NkShader (cross-API)
 //
@@ -35,6 +40,7 @@ namespace nkentseu {
 		/**
 		 * @brief Bundle de sources passees a Create. Chaque pointeur peut etre null
 		 * si la source pour ce langage n'est pas fournie.
+		 * @ingroup CanvasModule
 		 */
 		struct NkShaderSources {
 				const char *glslVert = nullptr;
@@ -50,7 +56,10 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief La table de rappels par laquelle NkShader compile, détruit, active ses programmes et règle leurs
+		 *        variables sur le backend actif. Seul OpenGL en enregistre une vraie ; les autres backends installent
+		 *        le stub (NkShaderInstallUnsupportedBackend).
+		 * @ingroup CanvasModule
 		 */
 		struct NkShaderBackend {
 				uint32 (*Create)(const NkShaderSources &sources) = nullptr;
@@ -62,14 +71,16 @@ namespace nkentseu {
 				void (*SetVec3)(uint32 id, const char *name, float x, float y, float z) = nullptr;
 				void (*SetVec4)(uint32 id, const char *name, float x, float y, float z, float w) = nullptr;
 				void (*SetMat4)(uint32 id, const char *name, const float *mat16) = nullptr;
-				/// `texGPUId` est l'identifiant retourne par NkTextureBackend::Create.
+				/**
+				 * `texGPUId` est l'identifiant retourne par NkTextureBackend::Create.
+				 */
 				void (*SetTexture)(uint32 id, const char *name, uint32 texGPUId, uint32 slot) = nullptr;
 		};
 
 		/**
 		 * @brief Enregistre la table de dispatch active (appele par chaque backend
 		 * renderer en fin d'Initialize). Remplace les callbacks precedents.
-		 * @param backend À ÉCRIRE
+		 * @param backend La table du backend ; elle remplace la précédente.
 		 */
 		void NkShaderSetBackend(const NkShaderBackend &backend);
 
@@ -78,8 +89,9 @@ namespace nkentseu {
 		 * pas encore d'implementation shader user-custom (Software/Vulkan/
 		 * DX11/DX12/Metal au 2026-05-30). Tous les callbacks sont no-op (Create
 		 * retourne 0 → NkShader::Compile retourne false → l'app sait via
-		 * IsValid()). Le `backendName` est utilise pour un log unique.
-		 * @param backendName À ÉCRIRE
+		 * IsValid()). Le `backendName` est reserve a un log futur (ignore aujourd'hui).
+		 * @param backendName Nom du backend, réservé à un journal futur : il est ignoré aujourd'hui, aucun journal
+		 *                    n'est écrit.
 		 */
 		void NkShaderInstallUnsupportedBackend(const char *backendName);
 

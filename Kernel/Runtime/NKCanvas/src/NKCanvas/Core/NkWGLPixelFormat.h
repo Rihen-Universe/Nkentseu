@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkWGLPixelFormat.h
+ * @brief Le format de pixel demandé à WGL (Windows) pour créer un contexte OpenGL.
+ * @ingroup CanvasModule
+ */
 // NkWGLPixelFormat.h — PIXELFORMATDESCRIPTOR bootstrap configurable (Windows)
 #include "NKCore/NkTypes.h"
 
@@ -7,7 +12,10 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Les drapeaux du PIXELFORMATDESCRIPTOR de Windows (mêmes valeurs que PFD_*), combinables avec l'opérateur |
+	 *        ; NK_PFD_DEFAULT vaut fenêtre, OpenGL et double tampon. Les noms en casse mixte (DrawToWindow, Default...)
+	 *        sont des alias gardés pour l'ancien code.
+	 * @ingroup CanvasModule
 	 */
 	enum class NkPFDFlags : uint32 {
 		NK_PFD_DRAW_TO_WINDOW = 0x00000004,
@@ -33,17 +41,19 @@ namespace nkentseu {
 	};
 
 	/**
-	 * @brief À ÉCRIRE
-	 * @param a À ÉCRIRE
-	 * @param b À ÉCRIRE
-	 * @return À ÉCRIRE
+	 * @brief Combine deux ensembles de drapeaux (OU bit à bit).
+	 * @param a Le premier ensemble de drapeaux.
+	 * @param b Le second ensemble de drapeaux.
+	 * @return L'union des deux ensembles.
 	 */
 	inline NkPFDFlags operator|(NkPFDFlags a, NkPFDFlags b) {
 		return static_cast<NkPFDFlags>(uint32(a) | uint32(b));
 	}
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le type de pixel du format (PFD_TYPE_RGBA ou PFD_TYPE_COLORINDEX) ; RGBA et ColorIndex sont des alias
+	 *        gardés pour l'ancien code.
+	 * @ingroup CanvasModule
 	 */
 	enum class NkPFDPixelType : uint8 {
 		NK_PFD_PIXEL_RGBA = 0,
@@ -55,7 +65,11 @@ namespace nkentseu {
 	};
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le format de pixel de l'amorce WGL sous Windows : celui posé sur une fenêtre jetable pour créer le
+	 *        contexte provisoire qui charge les extensions WGL, avant le vrai format. Par défaut 32 bits de couleur
+	 *        dont 8 d'alpha, 24 de profondeur, 8 de stencil, double tampon. Hors Windows, la structure est vide et ses
+	 *        fabriques ne font rien.
+	 * @ingroup CanvasModule
 	 */
 	struct NkWGLFallbackPixelFormat {
 			uint8 colorBits = 32;
@@ -69,8 +83,8 @@ namespace nkentseu {
 			NkPFDFlags flags = NkPFDFlags::Default;
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Un format réduit : 24 bits de couleur sans alpha, 16 de profondeur, sans stencil.
+			 * @return Le format réduit.
 			 */
 			static NkWGLFallbackPixelFormat Minimal() {
 				NkWGLFallbackPixelFormat f;
@@ -82,16 +96,16 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Le format par défaut de la structure.
+			 * @return Le format par défaut.
 			 */
 			static NkWGLFallbackPixelFormat Standard() {
 				return {};
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Un format à 32 bits de profondeur (le reste par défaut).
+			 * @return Le format à profondeur 32 bits.
 			 */
 			static NkWGLFallbackPixelFormat HighPrecision() {
 				NkWGLFallbackPixelFormat f;
@@ -101,8 +115,8 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Le format par défaut, mais à simple tampon (fenêtre et OpenGL, sans double tampon).
+			 * @return Le format à simple tampon.
 			 */
 			static NkWGLFallbackPixelFormat SingleBuffer() {
 				NkWGLFallbackPixelFormat f;
@@ -112,6 +126,11 @@ namespace nkentseu {
 	};
 
 #else
+	/**
+	 * @brief Le remplaçant de NkWGLFallbackPixelFormat hors Windows : une structure vide dont les quatre fabriques
+	 *        (Minimal, Standard, HighPrecision, SingleBuffer) rendent {}.
+	 * @ingroup CanvasModule
+	 */
 	struct NkWGLFallbackPixelFormat {
 			static NkWGLFallbackPixelFormat Minimal() {
 				return {};

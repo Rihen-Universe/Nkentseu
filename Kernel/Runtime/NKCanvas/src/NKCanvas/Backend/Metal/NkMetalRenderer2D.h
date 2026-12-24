@@ -1,5 +1,10 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkMetalRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend Metal, construit sur NkBatchRenderer2D.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkMetalRenderer2D.h — rendu 2D de NKCanvas sur Metal (macOS / iOS)
 //
@@ -28,6 +33,13 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Le moteur de rendu 2D Metal : il hérite du regroupement de NkBatchRenderer2D et soumet les lots par
+		 *        des pipelines MSL et une texture blanche 1x1 pour la géométrie sans texture. Initialize installe la
+		 *        table de NkTexture ; NkShader et NkRenderTexture reçoivent une table « non prise en charge » dont la
+		 *        création échoue (sans message) au lieu de ne rien dessiner.
+		 * @ingroup CanvasModule
+		 */
 		class NkMetalRenderer2D final : public NkBatchRenderer2D {
 			public:
 				NkMetalRenderer2D() = default;

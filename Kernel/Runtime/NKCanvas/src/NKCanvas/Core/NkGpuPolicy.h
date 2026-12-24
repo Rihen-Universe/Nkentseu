@@ -1,41 +1,57 @@
 #pragma once
+/**
+ * @file NkGpuPolicy.h
+ * @brief Le choix de la carte graphique, partagé par les backends.
+ * @ingroup CanvasModule
+ */
 // NkGpuPolicy.h - Cross-platform GPU selection policy utilities
 #include "NkContextDesc.h"
 
 namespace nkentseu {
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le choix de la carte graphique, partagé par les backends : indications posées avant la création du
+	 *        contexte, correspondance entre fabricant et identifiant PCI, noms lisibles pour le journal. Sous Windows,
+	 *        le fichier .cpp exporte aussi NvOptimusEnablement et AmdPowerXpressRequestHighPerformance, qui demandent
+	 *        la carte dédiée sur les portables à deux cartes.
+	 * @ingroup CanvasModule
 	 */
 	class NkGpuPolicy final {
 		public:
 			// Apply process-level hints before creating the graphics context.
 			// For OpenGL this is best-effort and platform/driver dependent.
 			/**
-			 * @brief À ÉCRIRE
-			 * @param desc À ÉCRIRE
+			 * @brief Journalise l'API, la préférence et le fabricant demandés ; puis, pour OpenGL, OpenGL ES et WebGL
+			 *        seulement, et si desc.gpu.enableOpenGLPlatformHints est vrai, pose les indications du système.
+			 *        Sous Linux, ce sont des variables d'environnement (DRI_PRIME, et sous X11
+			 *        __NV_PRIME_RENDER_OFFLOAD et __GLX_VENDOR_LIBRARY_NAME), posées seulement si elles sont absentes ;
+			 *        ailleurs, la fonction ne fait que journaliser. Un adapterIndex donné à OpenGL n'est pas respecté
+			 *        (avertissement).
+			 * @param desc La description du contexte qui va être créé (api et réglages gpu).
 			 */
 			static void ApplyPreContext(const NkContextDesc &desc);
 
 			// Helper for backend-specific adapter filtering (DXGI/Vulkan PCI IDs).
 			/**
-			 * @brief À ÉCRIRE
-			 * @param pciVendorId À ÉCRIRE
-			 * @param vendor À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Dit si un identifiant de fabricant PCI (DXGI, Vulkan) correspond au fabricant voulu.
+			 * @param pciVendorId L'identifiant PCI du fabricant (par exemple 0x10DE pour Nvidia ; AMD accepte 0x1002 et
+			 *                    0x1022).
+			 * @param vendor Le fabricant voulu ; NK_ANY accepte tout.
+			 * @return Vrai si l'identifiant correspond, toujours vrai pour NK_ANY ; faux pour une valeur inconnue.
 			 */
 			static bool MatchesVendorPciId(uint32 pciVendorId, NkGpuVendor vendor);
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param preference À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Le nom lisible d'une préférence de carte, pour le journal.
+			 * @param preference La préférence à nommer.
+			 * @return « Default », « LowPower », « HighPerformance », ou « Unknown » ; une chaîne statique.
 			 */
 			static const char *PreferenceName(NkGpuPreference preference);
 			/**
-			 * @brief À ÉCRIRE
-			 * @param vendor À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Le nom lisible d'un fabricant, pour le journal.
+			 * @param vendor Le fabricant à nommer.
+			 * @return « Any », « Nvidia », « AMD », « Intel », « Apple », « Qualcomm », « ARM », « Microsoft », ou «
+			 *         Unknown » ; une chaîne statique.
 			 */
 			static const char *VendorName(NkGpuVendor vendor);
 	};

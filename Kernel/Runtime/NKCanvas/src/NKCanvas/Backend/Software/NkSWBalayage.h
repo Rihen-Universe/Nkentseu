@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file NkSWBalayage.h
+ * @brief Le balayage d'un triangle du rendu logiciel (quelles lignes, quels pixels), tenu à part pour qu'une arête
+ *        partagée ne soit peinte qu'une fois.
+ * @ingroup CanvasModule
+ */
 // -----------------------------------------------------------------------------
 // @File    NkSWBalayage.h
 // @Brief   Le balayage d'un triangle du dorsal LOGICIEL : quelles lignes, quels pixels, quelles valeurs au
@@ -27,6 +33,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Un sommet tel que le balayage le lit : position en pixels, couleur 0..255, uv.
+		 * @ingroup CanvasModule
 		 */
 		struct NkSWSommet {
 				float32 x, y;
@@ -36,6 +43,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Les valeurs portees par une ligne au premier pixel couvert, et leur pas par pixel.
+		 * @ingroup CanvasModule
 		 */
 		struct NkSWSpan {
 				int32 y = 0;
@@ -46,10 +54,11 @@ namespace nkentseu {
 
 		/**
 		 * @brief Les lignes dont le centre tombe dans [yHaut, yBas) : de `premiere` a `derniere` comprises.
-		 * @param yHaut À ÉCRIRE
-		 * @param yBas À ÉCRIRE
-		 * @param premiere À ÉCRIRE
-		 * @param derniere À ÉCRIRE
+		 * @param yHaut Le haut de la zone, en pixels (bord inclus).
+		 * @param yBas Le bas de la zone, en pixels (bord exclu).
+		 * @param premiere Reçoit l'indice de la première ligne couverte, ceil(yHaut - 0,5).
+		 * @param derniere Reçoit l'indice de la dernière ligne couverte, ceil(yBas - 0,5) - 1 ; inférieur à premiere si
+		 *                 aucune ligne n'est couverte.
 		 */
 		inline void NkSWLignesCouvertes(float32 yHaut, float32 yBas, int32 &premiere, int32 &derniere) noexcept {
 			premiere = static_cast<int32>(ceilf(yHaut - 0.5f));
@@ -58,10 +67,11 @@ namespace nkentseu {
 
 		/**
 		 * @brief Les pixels d'une ligne dont le centre tombe dans [xGauche, xDroite) : de `premier` a `dernier` compris.
-		 * @param xGauche À ÉCRIRE
-		 * @param xDroite À ÉCRIRE
-		 * @param premier À ÉCRIRE
-		 * @param dernier À ÉCRIRE
+		 * @param xGauche Le bord gauche, en pixels (inclus).
+		 * @param xDroite Le bord droit, en pixels (exclu).
+		 * @param premier Reçoit l'indice du premier pixel couvert, ceil(xGauche - 0,5).
+		 * @param dernier Reçoit l'indice du dernier pixel couvert, ceil(xDroite - 0,5) - 1 ; inférieur à premier si
+		 *                aucun pixel n'est couvert.
 		 */
 		inline void NkSWPixelsCouverts(float32 xGauche, float32 xDroite, int32 &premier, int32 &dernier) noexcept {
 			premier = static_cast<int32>(ceilf(xGauche - 0.5f));
@@ -72,9 +82,10 @@ namespace nkentseu {
 		 * @brief Un canal est UNI sur un span quand il varie de moins d'un demi-niveau sur TOUTE sa longueur (le chemin
 		 * rapide peint alors une seule valeur). Avant le 19/11, le test portait sur le pas PAR PIXEL : un degrade
 		 * lent (un halo qui s'eteint sur 150 pixels) passait pour uni et devenait un aplat par ligne.
-		 * @param pasParPixel À ÉCRIRE
-		 * @param nbPixels À ÉCRIRE
-		 * @return À ÉCRIRE
+		 * @param pasParPixel La variation du canal d'un pixel au suivant.
+		 * @param nbPixels Le nombre de pixels du span.
+		 * @return Vrai si |pasParPixel| x (nbPixels - 1) est sous 0,5 niveau : le canal peut être peint d'une seule
+		 *         valeur.
 		 */
 		inline bool NkSWCanalUni(float32 pasParPixel, int32 nbPixels) noexcept {
 			const float32 n = nbPixels > 1 ? static_cast<float32>(nbPixels - 1) : 0.f;
@@ -84,10 +95,11 @@ namespace nkentseu {
 		/**
 		 * @brief La valeur d'une arete (a -> b) a la hauteur y. Le parametre est borne a l'arete : une ligne n'est
 		 * balayee que si son centre est dans le triangle, mais l'arrondi peut deborder d'un epsilon.
-		 * @param a À ÉCRIRE
-		 * @param b À ÉCRIRE
-		 * @param y À ÉCRIRE
-		 * @param o À ÉCRIRE
+		 * @param a Le sommet de départ de l'arête.
+		 * @param b Le sommet d'arrivée de l'arête.
+		 * @param y La hauteur où lire l'arête, en pixels.
+		 * @param o Reçoit le point de l'arête à cette hauteur, avec ses couleurs et ses uv interpolées ; si l'arête est
+		 *          horizontale (écart en y sous 1e-6), reçoit a.
 		 */
 		inline void NkSWSurArete(const NkSWSommet &a, const NkSWSommet &b, float32 y, NkSWSommet &o) noexcept {
 			const float32 dy = b.y - a.y;
@@ -113,14 +125,15 @@ namespace nkentseu {
 		/**
 		 * @brief Balaye un triangle dans la zone [cx0, cx1) x [cy0, cy1) et appelle `peindre(const NkSWSpan &)` pour
 		 * chaque ligne non vide.
-		 * @param s0 À ÉCRIRE
-		 * @param s1 À ÉCRIRE
-		 * @param s2 À ÉCRIRE
-		 * @param cx0 À ÉCRIRE
-		 * @param cy0 À ÉCRIRE
-		 * @param cx1 À ÉCRIRE
-		 * @param cy1 À ÉCRIRE
-		 * @param peindre À ÉCRIRE
+		 * @param s0 Le premier sommet du triangle, en pixels (l'ordre n'importe pas : la fonction les trie par y).
+		 * @param s1 Le deuxième sommet du triangle.
+		 * @param s2 Le troisième sommet du triangle.
+		 * @param cx0 Le bord gauche de la zone de découpe, en pixels (inclus).
+		 * @param cy0 Le bord haut de la zone de découpe, en pixels (inclus).
+		 * @param cx1 Le bord droit de la zone de découpe, en pixels (exclu).
+		 * @param cy1 Le bord bas de la zone de découpe, en pixels (exclu).
+		 * @param peindre L'appelable reçu pour chaque ligne non vide, avec un const NkSWSpan & : les pixels x0 à x1 de
+		 *                la ligne y, la valeur au centre de x0 et le pas par pixel.
 		 */
 		template <typename FnSpan>
 		inline void NkSWBalayerTriangle(const NkSWSommet &s0, const NkSWSommet &s1, const NkSWSommet &s2, int32 cx0,

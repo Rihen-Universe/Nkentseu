@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkDX12ComputeContext.h
+ * @brief Le calcul (compute shaders) sur Direct3D 12.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkDX12ComputeContext.h — Compute DX12 via compute command queue
 // =============================================================================
@@ -14,7 +19,8 @@
 namespace nkentseu {
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Le calcul (compute shaders) sur Direct3D 12, branché sur l'appareil d'un contexte graphique Direct3D 12.
+	 * @ingroup CanvasModule
 	 */
 	class NkDX12ComputeContext final : public NkIComputeContext {
 		public:
@@ -22,14 +28,17 @@ namespace nkentseu {
 			~NkDX12ComputeContext() override;
 
 			/**
-			 * @brief À ÉCRIRE
-			 * @param desc À ÉCRIRE
-			 * @return À ÉCRIRE
+			 * @brief Le contexte autonome, NON écrit : rend toujours faux (journal « Standalone: use
+			 *        InitFromGraphicsContext »).
+			 * @param desc Ignoré.
+			 * @return Toujours faux ; passer par InitFromGraphicsContext.
 			 */
 			bool Init(const NkContextDesc &desc);
 			/**
-			 * @brief À ÉCRIRE
-			 * @param gfx À ÉCRIRE
+			 * @brief Emprunte l'appareil du contexte graphique et sa file de calcul (ou, à défaut, sa file directe),
+			 *        puis crée un allocateur, une liste de commandes de calcul et une fence. Ne fait rien si gfx est
+			 *        nul ou invalide.
+			 * @param gfx Un contexte graphique Direct3D 12 valide.
 			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 

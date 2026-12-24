@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkSoftwareRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend logiciel, qui dessine sur le processeur.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkSoftwareRenderer2D.h — CPU software renderer backend (SIMD optimisé)
 // =============================================================================
@@ -9,7 +14,9 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Le moteur de rendu 2D du backend logiciel : il dessine les lots de NkBatchRenderer2D sur le processeur
+		 *        (remplissages SSE2 ou NEON), dans le tampon de NkSoftwareContext.
+		 * @ingroup CanvasModule
 		 */
 		class NkSoftwareRenderer2D final : public NkBatchRenderer2D {
 			public:
@@ -65,21 +72,27 @@ namespace nkentseu {
 				NkSoftwareContext *mSWCtx = nullptr;
 				bool mIsValid = false;
 
-				/// Projection courante, colonne-majeure, telle que NkView2D la produit.
-				/// mHasProj reste faux tant qu'aucune vue n'a ete posee : on se comporte
-				/// alors comme avant, sommets = pixels, ce qui garantit qu'aucun rendu
-				/// existant ne change tant que personne n'appelle SetView.
+				/**
+				 * Projection courante, colonne-majeure, telle que NkView2D la produit.
+				 * mHasProj reste faux tant qu'aucune vue n'a ete posee : on se comporte
+				 * alors comme avant, sommets = pixels, ce qui garantit qu'aucun rendu
+				 * existant ne change tant que personne n'appelle SetView.
+				 */
 				float32 mProj[16] = {1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
 									 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f};
 				bool mHasProj = false;
 
-				/// Sommets transformes de la trame courante. Membre plutot que local :
-				/// une allocation par trame sur le chemin le plus chaud du moteur
-				/// couterait plus cher que le calcul lui-meme.
+				/**
+				 * Sommets transformes de la trame courante. Membre plutot que local :
+				 * une allocation par trame sur le chemin le plus chaud du moteur
+				 * couterait plus cher que le calcul lui-meme.
+				 */
 				NkVector<NkVertex2D> mProjetes;
 
-				/// Vrai quand la projection et le viewport se ramenent a l'identite
-				/// pixel : le chemin rapide des sprites est alors exact.
+				/**
+				 * Vrai quand la projection et le viewport se ramenent a l'identite
+				 * pixel : le chemin rapide des sprites est alors exact.
+				 */
 				bool EnEspaceEcran(const NkSoftwareFramebuffer &fb) const noexcept;
 
 				void BlitTexture(NkSoftwareFramebuffer &fb, const NkTexture *tex, const NkRect2i &srcRect, int32 dstX,

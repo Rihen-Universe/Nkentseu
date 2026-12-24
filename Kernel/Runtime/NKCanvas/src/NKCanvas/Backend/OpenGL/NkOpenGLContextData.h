@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkOpenGLContextData.h
+ * @brief Les objets natifs d'un contexte OpenGL, par plateforme.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkOpenGLContextData.h — Données internes contexte OpenGL (par plateforme)
 // =============================================================================
@@ -14,15 +19,15 @@
 #include <windows.h>
 // Pointeurs de fonctions WGL ARB (utilisés quand NK_NO_GLAD2 est défini)
 /**
- * @brief À ÉCRIRE
+ * @brief Type de wglCreateContextAttribsARB (Windows), chargé à la main quand NK_NO_GLAD2 est défini.
  */
 using PFNWGLCREATECONTEXTATTRIBSARBPROC = HGLRC(WINAPI *)(HDC, HGLRC, const int *);
 /**
- * @brief À ÉCRIRE
+ * @brief Type de wglChoosePixelFormatARB (Windows), chargé à la main quand NK_NO_GLAD2 est défini.
  */
 using PFNWGLCHOOSEPIXELFORMATARBPROC = BOOL(WINAPI *)(HDC, const int *, const FLOAT *, UINT, int *, UINT *);
 /**
- * @brief À ÉCRIRE
+ * @brief Type de wglSwapIntervalEXT (Windows), chargé à la main quand NK_NO_GLAD2 est défini.
  */
 using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 
@@ -92,11 +97,15 @@ using UIView = struct objc_object;
 namespace nkentseu {
 
 	/**
-	 * @brief À ÉCRIRE
+	 * @brief Les objets natifs d'un contexte OpenGL, selon la plateforme : WGL (Windows), GLX (Xlib, XCB), EGL
+	 *        (Wayland, Android, HarmonyOS), NSOpenGL en void* (macOS), EAGL (iOS), WebGL (Emscripten) ; puis la taille,
+	 *        les chaînes du pilote et le chargeur de points d'entrée. Sur iOS, les champs changent de type selon
+	 *        __OBJC__ : la même structure a deux définitions, le défaut que macOS a corrigé le 24/09/2026.
+	 * @ingroup CanvasModule
 	 */
 	struct NkOpenGLContextData {
 			/**
-			 * @brief À ÉCRIRE
+			 * @brief Une fonction qui rend l'adresse d'un point d'entrée OpenGL d'après son nom.
 			 */
 			using ProcAddressFn = void *(*)(const char *);
 

@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkTextureBackend.h
+ * @brief La table de rappels par laquelle NkTexture agit sur le backend actif.
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkTextureBackend.h — Dispatch table GPU pour NkTexture
 //
@@ -37,16 +42,19 @@ namespace nkentseu {
 
 		// Forward decl des enums (definis dans NkTexture.h).
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Déclaration anticipée du filtre d'échantillonnage, défini dans NkTexture.h.
 		 */
 		enum class NkTextureFilter : uint8;
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Déclaration anticipée du mode de répétition, défini dans NkTexture.h.
 		 */
 		enum class NkTextureWrap : uint8;
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief La table de rappels par laquelle NkTexture crée, met à jour, détruit et règle ses textures sur le
+		 *        backend actif, sans en dépendre. Pixels RGBA8 non prémultipliés ; l'identifiant rendu par Create vaut
+		 *        0 en cas d'échec. CreateMips est facultatif (nullptr : niveau 0 seul).
+		 * @ingroup CanvasModule
 		 */
 		struct NkTextureBackend {
 				uint32 (*Create)(uint32 w, uint32 h, const uint8 *rgba) = nullptr;
@@ -54,13 +62,17 @@ namespace nkentseu {
 				void (*Destroy)(uint32 id) = nullptr;
 				void (*SetFilter)(uint32 id, NkTextureFilter f) = nullptr;
 				void (*SetWrap)(uint32 id, NkTextureWrap w) = nullptr;
-				/// (mips-1) OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
-				/// `niveaux[n]` = niveau n (taille max(1, d >> n)), RGBA8 droit jointif, calcules par NkBuildMipChain
-				/// (memes octets pour tous les dorsaux). nullptr = le dorsal ne sait pas : NkTexture cree le niveau 0
-				/// seul et le dit. Le filtre NK_NEAREST ignore les niveaux (le pixel art reste net).
+				/**
+				 * (mips-1) OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
+				 * `niveaux[n]` = niveau n (taille max(1, d >> n)), RGBA8 droit jointif, calcules par NkBuildMipChain
+				 * (memes octets pour tous les dorsaux). nullptr = le dorsal ne sait pas : NkTexture cree le niveau 0
+				 * seul et le dit. Le filtre NK_NEAREST ignore les niveaux (le pixel art reste net).
+				 */
 				uint32 (*CreateMips)(uint32 w, uint32 h, uint32 niveauxCount, const uint8 *const *niveaux) = nullptr;
-				/// (mips-1) vrai = le dorsal echantillonne les pixels CPU de NkTexture (logiciel) : NkTexture garde la
-				/// chaine de niveaux en memoire ; faux = elle est liberee apres le televersement.
+				/**
+				 * (mips-1) vrai = le dorsal echantillonne les pixels CPU de NkTexture (logiciel) : NkTexture garde la
+				 * chaine de niveaux en memoire ; faux = elle est liberee apres le televersement.
+				 */
 				bool CPUSampling = false;
 		};
 
@@ -70,7 +82,7 @@ namespace nkentseu {
 		 * Un Initialize successif ecrase. Apres Shutdown, idealement on
 		 * re-appelle avec une table vide (callbacks null) ; les Destroy
 		 * ulterieurs sont alors no-op (protection dans NkTexture::Destroy).
-		 * @param backend À ÉCRIRE
+		 * @param backend La table du backend ; elle remplace la précédente.
 		 */
 		void NkTextureSetBackend(const NkTextureBackend &backend);
 

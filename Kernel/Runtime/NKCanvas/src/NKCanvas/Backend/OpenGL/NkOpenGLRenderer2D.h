@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkOpenGLRenderer2D.h
+ * @brief Le moteur de rendu 2D du backend OpenGL (OpenGL 3.3 core ou OpenGL ES 3.0).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkOpenGLRenderer2D.h — OpenGL 2D renderer backend
 // Extends NkBatchRenderer2D; implements SubmitBatches + UploadProjection.
@@ -11,7 +16,11 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Le moteur de rendu 2D OpenGL (OpenGL 3.3 core ou GLES 3.0) : il hérite du regroupement de
+		 *        NkBatchRenderer2D et soumet les lots par un programme GLSL, un VAO et une texture blanche 1x1 pour la
+		 *        géométrie sans texture. Initialize installe aussi les tables de NkTexture, NkShader et NkRenderTexture
+		 *        : c'est le seul moteur qui donne à NkShader un vrai dorsal.
+		 * @ingroup CanvasModule
 		 */
 		class NkOpenGLRenderer2D final : public NkBatchRenderer2D {
 			public:
@@ -34,135 +43,154 @@ namespace nkentseu {
 
 				// GPU texture ops (called by NkTexture)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param w À ÉCRIRE
-				 * @param h À ÉCRIRE
-				 * @param rgba À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Crée une texture OpenGL 2D RGBA8, filtrée en linéaire et bornée au bord (CLAMP_TO_EDGE), et la
+				 *        laisse liée. Si des pixels sont donnés, tout le contenu est parcouru et un avertissement est
+				 *        écrit quand aucun pixel n'est visible (couleur et opacité non nulles).
+				 * @param w Largeur en pixels.
+				 * @param h Hauteur en pixels.
+				 * @param rgba Les pixels RGBA8, ligne par ligne (w * h * 4 octets), ou nullptr pour une texture au
+				 *             contenu indéfini.
+				 * @return Le nom de texture OpenGL (0 si OpenGL n'en a pas donné).
 				 */
 				static uint32 CreateGLTexture(uint32 w, uint32 h, const uint8 *rgba);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
-				 * @param w À ÉCRIRE
-				 * @param h À ÉCRIRE
-				 * @param rgba À ÉCRIRE
+				 * @brief Remplace une zone d'une texture existante (glTexSubImage2D) ; la texture reste liée.
+				 * @param id Le nom de texture OpenGL.
+				 * @param x Bord gauche de la zone, en pixels.
+				 * @param y Bord haut de la zone, en pixels.
+				 * @param w Largeur de la zone.
+				 * @param h Hauteur de la zone.
+				 * @param rgba Les pixels RGBA8 de la zone (w * h * 4 octets).
 				 */
 				static void UpdateGLTexture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @brief Détruit une texture OpenGL et l'ôte de la liste des textures à niveaux de détail (le nom peut
+				 *        être réemployé par OpenGL).
+				 * @param id Le nom de texture OpenGL.
 				 */
 				static void DeleteGLTexture(uint32 id);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param filter À ÉCRIRE
+				 * @brief Change le filtrage d'une texture : NkTextureFilter::NK_NEAREST donne le plus proche et ignore
+				 *        les niveaux de détail ; sinon le filtrage est linéaire, et trilinéaire si la texture a des
+				 *        niveaux.
+				 * @param id Le nom de texture OpenGL.
+				 * @param filter Le filtrage voulu.
 				 */
 				static void SetGLTextureFilter(uint32 id, NkTextureFilter filter);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param wrap À ÉCRIRE
+				 * @brief Change la répétition d'une texture sur les deux axes : NkTextureWrap::NK_REPEAT,
+				 *        NkTextureWrap::NK_MIRROR_REPEAT, sinon bornée au bord.
+				 * @param id Le nom de texture OpenGL.
+				 * @param wrap La répétition voulue.
 				 */
 				static void SetGLTextureWrap(uint32 id, NkTextureWrap wrap);
 
 				// GPU shader ops (called by NkShader via dispatch). GLSL vert+frag.
 				struct NkShaderSources_OpaqueFwd; // pour eviter d'inclure NkShaderBackend.h ici
 				/**
-				 * @brief À ÉCRIRE
-				 * @param sources À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Compile les deux étages GLSL (sources.glslVert et sources.glslFrag) et les lie en un programme
+				 *        ; les erreurs de compilation et de liaison sont écrites au journal.
+				 * @param sources Les sources du shader ; seules les deux sources GLSL servent ici.
+				 * @return Le programme OpenGL, ou 0 si une source manque ou si la compilation ou la liaison échoue.
 				 */
 				static uint32 CreateGLShader(const struct NkShaderSources &sources);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @brief Détruit un programme OpenGL (rien si id vaut 0).
+				 * @param id Le programme à détruire.
 				 */
 				static void DestroyGLShader(uint32 id);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @brief Active un programme (glUseProgram). 0 délie : le moteur reprend son propre programme au
+				 *        prochain envoi de lots.
+				 * @param id Le programme, ou 0.
 				 */
 				static void UseGLShader(uint32 id);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param v À ÉCRIRE
+				 * @brief Écrit un float dans une variable uniforme. Le programme est activé et le reste ; rien si id
+				 *        vaut 0 ou si la variable n'existe pas.
+				 * @param id Le programme.
+				 * @param name Le nom de la variable uniforme dans le GLSL.
+				 * @param v La valeur.
 				 */
 				static void SetGLShaderFloat(uint32 id, const char *name, float v);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
+				 * @brief Écrit un vec2 dans une variable uniforme. Le programme est activé et le reste ; rien si id
+				 *        vaut 0 ou si la variable n'existe pas.
+				 * @param id Le programme.
+				 * @param name Le nom de la variable uniforme dans le GLSL.
+				 * @param x Première composante.
+				 * @param y Deuxième composante.
 				 */
 				static void SetGLShaderVec2(uint32 id, const char *name, float x, float y);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
-				 * @param z À ÉCRIRE
+				 * @brief Écrit un vec3 dans une variable uniforme. Le programme est activé et le reste ; rien si id
+				 *        vaut 0 ou si la variable n'existe pas.
+				 * @param id Le programme.
+				 * @param name Le nom de la variable uniforme dans le GLSL.
+				 * @param x Première composante.
+				 * @param y Deuxième composante.
+				 * @param z Troisième composante.
 				 */
 				static void SetGLShaderVec3(uint32 id, const char *name, float x, float y, float z);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
-				 * @param z À ÉCRIRE
-				 * @param w À ÉCRIRE
+				 * @brief Écrit un vec4 dans une variable uniforme. Le programme est activé et le reste ; rien si id
+				 *        vaut 0 ou si la variable n'existe pas.
+				 * @param id Le programme.
+				 * @param name Le nom de la variable uniforme dans le GLSL.
+				 * @param x Première composante.
+				 * @param y Deuxième composante.
+				 * @param z Troisième composante.
+				 * @param w Quatrième composante.
 				 */
 				static void SetGLShaderVec4(uint32 id, const char *name, float x, float y, float z, float w);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param mat16 À ÉCRIRE
+				 * @brief Écrit une mat4 dans une variable uniforme, sans transposition. Le programme est activé et le
+				 *        reste ; rien si id vaut 0, si mat16 est nul ou si la variable n'existe pas.
+				 * @param id Le programme.
+				 * @param name Le nom de la variable uniforme dans le GLSL.
+				 * @param mat16 Les 16 valeurs de la matrice, colonne par colonne.
 				 */
 				static void SetGLShaderMat4(uint32 id, const char *name, const float *mat16);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param texGPUId À ÉCRIRE
-				 * @param slot À ÉCRIRE
+				 * @brief Lie une texture à une unité de texture et écrit le numéro de cette unité dans un sampler2D. Le
+				 *        programme est activé et le reste ; rien si id vaut 0 ou si la variable n'existe pas.
+				 * @param id Le programme.
+				 * @param name Le nom du sampler2D dans le GLSL.
+				 * @param texGPUId Le nom de texture OpenGL à lier.
+				 * @param slot L'unité de texture (0 pour GL_TEXTURE0).
 				 */
 				static void SetGLShaderTexture(uint32 id, const char *name, uint32 texGPUId, uint32 slot);
 
 				// GPU render-texture ops (FBO + color attachment 2D RGBA8).
 				/**
-				 * @brief À ÉCRIRE
-				 * @param w À ÉCRIRE
-				 * @param h À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Crée une cible de rendu : un framebuffer et sa texture couleur RGBA8 (linéaire, bornée au
+				 *        bord). Il y a 32 places en tout, partagées par tout le processus.
+				 * @param w Largeur en pixels.
+				 * @param h Hauteur en pixels.
+				 * @return La poignée (place + 1, de 1 à 32), ou 0 si les fonctions de framebuffer manquent, si les 32
+				 *         places sont prises ou si le framebuffer est incomplet.
 				 */
 				static uint32 CreateGLRenderTexture(uint32 w, uint32 h);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param handle À ÉCRIRE
+				 * @brief Détruit le framebuffer et la texture couleur d'une poignée, et libère sa place (rien pour une
+				 *        poignée invalide ou libre).
+				 * @param handle La poignée rendue par CreateGLRenderTexture.
 				 */
 				static void DestroyGLRenderTexture(uint32 handle);
 				/**
-				 * @brief À ÉCRIRE
-				 * @param handle À ÉCRIRE
+				 * @brief Dirige le dessin vers la cible de rendu. Le framebuffer lié jusque-là est retenu pour
+				 *        UnbindGLRenderTexture, sur un seul niveau : deux liaisons de suite perdent le premier.
+				 * @param handle La poignée rendue par CreateGLRenderTexture.
 				 */
 				static void BindGLRenderTexture(uint32 handle);
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Remet le framebuffer retenu par BindGLRenderTexture (0, l'écran, si rien n'était retenu).
 				 */
 				static void UnbindGLRenderTexture();
 				/**
-				 * @brief À ÉCRIRE
-				 * @param handle À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Donne la texture couleur d'une cible de rendu, pour la dessiner comme une texture.
+				 * @param handle La poignée rendue par CreateGLRenderTexture.
+				 * @return Le nom de texture OpenGL, ou 0 pour une poignée invalide ou libre.
 				 */
 				static uint32 GetGLRenderTextureColorId(uint32 handle);
 

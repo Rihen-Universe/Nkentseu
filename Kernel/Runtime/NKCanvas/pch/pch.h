@@ -1,4 +1,10 @@
 #pragma once
+/**
+ * @file pch.h
+ * @brief En-tête précompilé hérité de NKRenderer (bibliothèque standard) ; seul pch/pch.cpp l'inclut, NKCanvas.jenga ne
+ *        le déclare pas comme en-tête précompilé.
+ * @ingroup CanvasModule
+ */
 // NKRenderer - Precompiled header
 #include <cstdint>
 #include <cstddef>

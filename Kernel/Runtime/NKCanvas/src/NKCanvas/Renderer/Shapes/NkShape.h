@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkShape.h
+ * @brief La base des formes 2D : remplissage, contour, texture (comme sf::Shape).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkShape.h — Base abstraite pour les formes geometriques 2D (style SFML)
 //
@@ -20,9 +25,11 @@
 //
 // LIMITES (premiere passe)
 //   - Triangulation en fan : valide UNIQUEMENT pour polygones convexes. Les
-//     formes concaves doivent passer par NkConvexShape pre-triangule (a venir).
-//   - Outline : utilise NK_LINES (paires consecutives). Pas de joints/caps
-//     stylises (round/bevel) — c'est suffisant pour le pattern SFML simple.
+//     formes concaves doivent etre pre-triangulees par l'appelant ou decoupees
+//     en plusieurs NkConvexShape.
+//   - Outline : un ruban de triangles (NK_TRIANGLES) d'epaisseur reelle, joint
+//     en onglet a chaque coin (depuis le 2026-09-05, NkShape.cpp). Pas de
+//     joints arrondis ni biseautes.
 //   - Pas encore d'antialiasing dedie ; depend du MSAA du contexte.
 // =============================================================================
 
@@ -38,7 +45,12 @@ namespace nkentseu {
 		class NkTexture;
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief La base des formes 2D (comme sf::Shape) : une sous-classe donne ses sommets en coordonnées locales
+		 *        (GetPointCount, GetPoint), et NkShape s'occupe de la transformation (NkTransformable), du remplissage
+		 *        en éventail de triangles (juste pour une forme convexe), du contour (un ruban de triangles centré sur
+		 *        le bord, en onglet aux coins), de la texture et de ses coordonnées. Rien n'est dessiné sous 2 sommets
+		 *        ; le remplissage demande au moins 3 sommets.
+		 * @ingroup CanvasModule
 		 */
 		class NkShape : public NkTransformable, public NkDrawable {
 			public:
@@ -47,48 +59,49 @@ namespace nkentseu {
 
 				// ── Couleurs / contour ─────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
+				 * @brief Change la couleur de remplissage.
+				 * @param c La nouvelle couleur de remplissage.
 				 */
 				void SetFillColor(const NkColor2D &c) noexcept {
 					mFillColor = c;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La couleur de remplissage.
+				 * @return La couleur de remplissage (blanc par défaut).
 				 */
 				NkColor2D GetFillColor() const noexcept {
 					return mFillColor;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param c À ÉCRIRE
+				 * @brief Change la couleur du contour.
+				 * @param c La nouvelle couleur du contour.
 				 */
 				void SetOutlineColor(const NkColor2D &c) noexcept {
 					mOutlineColor = c;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La couleur du contour.
+				 * @return La couleur du contour (noir par défaut).
 				 */
 				NkColor2D GetOutlineColor() const noexcept {
 					return mOutlineColor;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param t À ÉCRIRE
+				 * @brief Change l'épaisseur du contour.
+				 * @param t L'épaisseur, en unités locales, à moitié dedans et à moitié dehors ; 0 ou moins : pas de
+				 *          contour.
 				 */
 				void SetOutlineThickness(float32 t) noexcept {
 					mOutlineThickness = t;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief L'épaisseur du contour.
+				 * @return L'épaisseur du contour (0 par défaut : pas de contour).
 				 */
 				float32 GetOutlineThickness() const noexcept {
 					return mOutlineThickness;
@@ -96,24 +109,27 @@ namespace nkentseu {
 
 				// ── Texture ────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param tex À ÉCRIRE
+				 * @brief Pose la texture du remplissage ; le contour n'est jamais texturé. La forme n'en devient pas
+				 *        propriétaire.
+				 * @param tex La texture, qui doit vivre tant que la forme la dessine ; nullptr laisse la texture des
+				 *            états reçus par Draw.
 				 */
 				void SetTexture(const NkTexture *tex) noexcept {
 					mTexture = tex;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La texture du remplissage.
+				 * @return La texture, ou nullptr.
 				 */
 				const NkTexture *GetTexture() const noexcept {
 					return mTexture;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
+				 * @brief Pose la partie de la texture à plaquer sur la forme ; à partir de là, les coordonnées de
+				 *        texture vont de ce rectangle et non plus de toute la texture.
+				 * @param r Le rectangle, en coordonnées de texture normalisées (0 à 1), pas en pixels.
 				 */
 				void SetTextureRect(const NkRect2f &r) noexcept {
 					mTextureRect = r;
@@ -121,8 +137,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La partie de la texture plaquée.
+				 * @return Le rectangle posé par SetTextureRect ; un rectangle nul si aucun ne l'a été.
 				 */
 				NkRect2f GetTextureRect() const noexcept {
 					return mTextureRect;
@@ -130,14 +146,14 @@ namespace nkentseu {
 
 				// ── Points (a override par les sous-classes) ───────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le nombre de sommets du contour de la forme, donné par la sous-classe.
+				 * @return Le nombre de sommets : au moins 3 pour une aire, 2 pour un segment.
 				 */
 				virtual uint32 GetPointCount() const = 0;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param index À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le sommet d'indice index, donné par la sous-classe.
+				 * @param index L'indice du sommet, de 0 à GetPointCount() - 1.
+				 * @return La position du sommet en coordonnées locales, avant la transformation.
 				 */
 				virtual NkVec2f GetPoint(uint32 index) const = 0;
 
@@ -151,9 +167,11 @@ namespace nkentseu {
 				 *     normalise sur la bounding box locale [0..1]^2.
 				 * Les sous-classes peuvent override pour des mappings custom
 				 * (ex. polaires, cylindriques, etc.).
-				 * @param index À ÉCRIRE
-				 * @param localBounds À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param index L'indice du sommet.
+				 * @param localBounds Le rectangle englobant local de la forme (GetLocalBounds), qui sert de repère.
+				 * @return Les coordonnées de texture du sommet : sa place dans le rectangle englobant, ramenée à 0..1,
+				 *         puis portée dans le rectangle de texture s'il a été posé. 0 sur un axe où le rectangle
+				 *         englobant est plat.
 				 */
 				virtual NkVec2f GetPointUV(uint32 index, const NkRect2f &localBounds) const noexcept {
 					const NkVec2f p = GetPoint(index);
@@ -173,8 +191,8 @@ namespace nkentseu {
 
 				// ── Bounding box locale (avant transform) ──────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le plus petit rectangle qui contient les sommets, en coordonnées locales.
+				 * @return Le rectangle (x, y, largeur, hauteur) ; (0, 0, 0, 0) sans sommet.
 				 */
 				NkRect2f GetLocalBounds() const noexcept {
 					const uint32 n = GetPointCount();
@@ -199,7 +217,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Bounding box dans l'espace monde apres application du transform.
-				 * @return À ÉCRIRE
+				 * @return Le rectangle englobant aligné sur les axes du monde, après la transformation de la forme.
 				 */
 				NkRect2f GetGlobalBounds() const noexcept {
 					return GetTransform().TransformRect(GetLocalBounds());

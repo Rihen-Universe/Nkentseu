@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkTransformable.h
+ * @brief La base des objets 2D qu'on place, tourne et met à l'échelle (comme sf::Transformable).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkTransformable.h — Base class fournissant position/rotation/scale/origin
 //
@@ -40,7 +45,11 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief La base des objets 2D qu'on place, tourne et met à l'échelle (comme sf::Transformable) : position,
+		 *        rotation, échelle et pivot (origin), d'où elle tire une NkTransform gardée en cache, T =
+		 *        translation(position) x rotation x échelle x translation(-origin), et son inverse, recalculées
+		 *        seulement après un changement.
+		 * @ingroup CanvasModule
 		 */
 		class NkTransformable {
 			public:
@@ -50,11 +59,11 @@ namespace nkentseu {
 				NkTransformable(const NkTransformable &) = default;
 				NkTransformable(NkTransformable &&) noexcept = default;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Copie la position, la rotation, l'échelle, le pivot et les caches.
 				 */
 				NkTransformable &operator=(const NkTransformable &) = default;
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Déplace la position, la rotation, l'échelle, le pivot et les caches.
 				 */
 				NkTransformable &operator=(NkTransformable &&) noexcept = default;
 
@@ -62,7 +71,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Place le drawable a la position monde (x, y).
-				 * @param position À ÉCRIRE
+				 * @param position La position du pivot dans le monde.
 				 */
 				void SetPosition(const NkVec2f &position) noexcept {
 					mPosition = position;
@@ -71,9 +80,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
+				 * @brief Place l'objet à la position (x, y) du monde.
+				 * @param x La coordonnée x, dans le monde.
+				 * @param y La coordonnée y, dans le monde.
 				 */
 				void SetPosition(float32 x, float32 y) noexcept {
 					SetPosition({x, y});
@@ -94,7 +103,7 @@ namespace nkentseu {
 				 * et NkText. Quatre auteurs sur quatre annotaient l'unite en
 				 * commentaire de fin de ligne, ce qui etait le symptome. Unifie le
 				 * 2026-09-05.
-				 * @param angle À ÉCRIRE
+				 * @param angle L'angle de rotation ; NkAngle(90.f) vaut 90 degrés, NkAngle::FromRad(k) des radians.
 				 */
 				void SetRotation(const math::NkAngle &angle) noexcept {
 					mRotation = angle.Rad();
@@ -104,7 +113,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Fixe les facteurs d'echelle autour de `origin`.
-				 * @param scale À ÉCRIRE
+				 * @param scale Les facteurs d'échelle en x et en y ; (1, 1) par défaut.
 				 */
 				void SetScale(const NkVec2f &scale) noexcept {
 					mScale = scale;
@@ -113,9 +122,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param sx À ÉCRIRE
-				 * @param sy À ÉCRIRE
+				 * @brief Fixe les facteurs d'échelle autour du pivot.
+				 * @param sx Le facteur d'échelle en x.
+				 * @param sy Le facteur d'échelle en y.
 				 */
 				void SetScale(float32 sx, float32 sy) noexcept {
 					SetScale({sx, sy});
@@ -125,7 +134,7 @@ namespace nkentseu {
 				 * @brief Fixe le pivot local (rotation et scale se font autour).
 				 * Exemple : pour un sprite 64x64 que tu veux faire tourner
 				 * autour de son centre, SetOrigin({32, 32}).
-				 * @param origin À ÉCRIRE
+				 * @param origin Le pivot, en coordonnées locales de l'objet ; (0, 0) par défaut.
 				 */
 				void SetOrigin(const NkVec2f &origin) noexcept {
 					mOrigin = origin;
@@ -134,9 +143,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param x À ÉCRIRE
-				 * @param y À ÉCRIRE
+				 * @brief Fixe le pivot local (rotation et échelle se font autour).
+				 * @param x La coordonnée x du pivot, en coordonnées locales.
+				 * @param y La coordonnée y du pivot, en coordonnées locales.
 				 */
 				void SetOrigin(float32 x, float32 y) noexcept {
 					SetOrigin({x, y});
@@ -145,8 +154,8 @@ namespace nkentseu {
 				// ── Getters ─────────────────────────────────────────────────────
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La position du pivot dans le monde.
+				 * @return La position, (0, 0) par défaut.
 				 */
 				NkVec2f GetPosition() const noexcept {
 					return mPosition;
@@ -156,23 +165,23 @@ namespace nkentseu {
 				 * @brief L'angle courant. Il est RAMENE dans (-180, 180] par NkAngle : un
 				 * objet qui a fait dix tours rend l'angle equivalent, pas le cumul.
 				 * Un jeu qui a besoin du nombre de tours le compte lui-meme.
-				 * @return À ÉCRIRE
+				 * @return L'angle de rotation, ramené par NkAngle.
 				 */
 				math::NkAngle GetRotation() const noexcept {
 					return math::NkAngle::FromRad(mRotation);
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Les facteurs d'échelle.
+				 * @return Les facteurs d'échelle, (1, 1) par défaut.
 				 */
 				NkVec2f GetScale() const noexcept {
 					return mScale;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le pivot local.
+				 * @return Le pivot, en coordonnées locales.
 				 */
 				NkVec2f GetOrigin() const noexcept {
 					return mOrigin;
@@ -182,7 +191,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Translation : position += offset.
-				 * @param offset À ÉCRIRE
+				 * @param offset Le décalage ajouté à la position, dans le monde.
 				 */
 				void Move(const NkVec2f &offset) noexcept {
 					mPosition.x += offset.x;
@@ -192,9 +201,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param dx À ÉCRIRE
-				 * @param dy À ÉCRIRE
+				 * @brief Déplace l'objet : position += (dx, dy).
+				 * @param dx Le décalage en x.
+				 * @param dy Le décalage en y.
 				 */
 				void Move(float32 dx, float32 dy) noexcept {
 					Move({dx, dy});
@@ -205,7 +214,7 @@ namespace nkentseu {
 				 * Le cumul se fait en interne SANS ramener l'angle dans un
 				 * intervalle : mille petits pas restent exacts. C'est seulement
 				 * GetRotation() qui ramene le resultat.
-				 * @param delta À ÉCRIRE
+				 * @param delta L'angle ajouté à la rotation actuelle.
 				 */
 				void Rotate(const math::NkAngle &delta) noexcept {
 					mRotation += delta.Rad();
@@ -215,7 +224,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Scale cumulatif (multiplicatif) : scale *= factors.
-				 * @param factors À ÉCRIRE
+				 * @param factors Les facteurs qui multiplient l'échelle actuelle, axe par axe.
 				 */
 				void Scale(const NkVec2f &factors) noexcept {
 					mScale.x *= factors.x;
@@ -225,9 +234,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param sx À ÉCRIRE
-				 * @param sy À ÉCRIRE
+				 * @brief Multiplie l'échelle : scale *= (sx, sy).
+				 * @param sx Le facteur appliqué en x.
+				 * @param sy Le facteur appliqué en y.
 				 */
 				void Scale(float32 sx, float32 sy) noexcept {
 					Scale({sx, sy});
@@ -260,7 +269,8 @@ namespace nkentseu {
 				 * paddles NkRectangleShape invisibles (vertices alignés en ligne),
 				 * même symptôme sur ball/dashes/circles. Les scores marchent car
 				 * DrawFilledRect ne passe PAS par NkTransformable.
-				 * @return À ÉCRIRE
+				 * @return La transformation de l'objet, par référence au cache de l'objet : elle vit autant que lui, et
+				 *         sa valeur suit ses changements au prochain appel.
 				 */
 				const NkTransform &GetTransform() const noexcept {
 					if (mDirty) {
@@ -281,7 +291,7 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne l'inverse de la transformation (utile pour mapper
 				 * des coords ecran vers local). Cache distinct.
-				 * @return À ÉCRIRE
+				 * @return L'inverse de la transformation, pour ramener un point du monde en coordonnées locales.
 				 */
 				const NkTransform &GetInverseTransform() const noexcept {
 					if (mInverseDirty) {

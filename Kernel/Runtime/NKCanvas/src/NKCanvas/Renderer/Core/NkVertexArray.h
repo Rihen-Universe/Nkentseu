@@ -1,4 +1,9 @@
 #pragma once
+/**
+ * @file NkVertexArray.h
+ * @brief Un tableau de sommets et son type de primitive (comme sf::VertexArray).
+ * @ingroup CanvasModule
+ */
 // =============================================================================
 // NkVertexArray.h — Conteneur de NkVertex + NkPrimitiveType (style SFML)
 //
@@ -12,17 +17,17 @@
 //   va[0] = NkVertex{ 0.f, 0.f,  0.f, 0.f,  255, 0, 0, 255};
 //   va[1] = NkVertex{50.f, 0.f,  1.f, 0.f,  0, 255, 0, 255};
 //   ... // 4 vertices restants
-//   target.Draw(va, states);    // (drawable une fois A.3 livre)
+//   target.Draw(va, states);    // NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &)
 //
 // ARCHITECTURE
 //   Composition (NOT private inheritance) sur NkVector<NkVertex> : on garde
 //   le control sur l'API exposee (Append, GetVertexCount, …) sans heriter
 //   d'une API conteneur generique parasite.
 //
-//   Pas encore NkDrawable : le rename de NkIDrawable2D et la nouvelle
-//   signature Draw(NkRenderTarget&, NkRenderStates) sont en etape A.3.
-//   A ce moment-la, NkVertexArray heritera de NkDrawable et fournira un
-//   Draw() qui delegue au backend via target.
+//   Pas NkDrawable : NkDrawable et sa signature Draw(NkRenderTarget&, NkRenderStates)
+//   existent (etape A.3 faite), mais NkVertexArray n'en herite pas ; c'est
+//   la surcharge NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &)
+//   qui le dessine.
 // =============================================================================
 
 #include "NkRenderer2DTypes.h" // NkVertex, NkPrimitiveType, NkRect2f
@@ -31,13 +36,24 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Un tableau de sommets et son type de primitive (comme sf::VertexArray), dessiné par
+		 *        NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &) ; il n'hérite pas de NkDrawable.
+		 * @ingroup CanvasModule
+		 */
 		class NkVertexArray {
 			public:
 				// ── Construction ────────────────────────────────────────────────
-				/// Tableau vide, primitive = TRIANGLES par defaut.
+				/**
+				 * @brief Tableau vide, primitive = TRIANGLES par defaut.
+				 */
 				NkVertexArray() noexcept = default;
 
-				/// Tableau avec primitive specifiee et capacite/taille initiale.
+				/**
+				 * @brief Tableau avec primitive specifiee et taille initiale (sommets a zero).
+				 * @param type Le type de primitive des sommets.
+				 * @param count Le nombre de sommets de départ (0 par défaut : tableau vide).
+				 */
 				explicit NkVertexArray(NkPrimitiveType type, uint32 count = 0) noexcept : mPrimitive(type) {
 					if (count > 0)
 						mVertices.Resize(count);
@@ -45,16 +61,16 @@ namespace nkentseu {
 
 				// ── Type de primitive ───────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param type À ÉCRIRE
+				 * @brief Change la façon dont les sommets sont assemblés au dessin.
+				 * @param type Le nouveau type de primitive.
 				 */
 				void SetPrimitiveType(NkPrimitiveType type) noexcept {
 					mPrimitive = type;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le type de primitive du tableau.
+				 * @return Le type de primitive (NK_TRIANGLES par défaut).
 				 */
 				NkPrimitiveType GetPrimitiveType() const noexcept {
 					return mPrimitive;
@@ -62,16 +78,16 @@ namespace nkentseu {
 
 				// ── Taille / capacite ───────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Le nombre de sommets du tableau.
+				 * @return Le nombre de sommets.
 				 */
 				uint32 GetVertexCount() const noexcept {
 					return static_cast<uint32>(mVertices.Size());
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si le tableau est vide.
+				 * @return Vrai s'il n'y a aucun sommet.
 				 */
 				bool IsEmpty() const noexcept {
 					return mVertices.Size() == 0;
@@ -86,8 +102,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Redimensionne le tableau a `count` vertices. Les nouveaux
-				 * elements sont laisses non initialises (NkVertex est un POD).
-				 * @param count À ÉCRIRE
+				 * sommets sont a zero : NkVector::Resize les construit par NkVertex().
+				 * @param count Le nouveau nombre de sommets.
 				 */
 				void Resize(uint32 count) {
 					mVertices.Resize(count);
@@ -96,7 +112,7 @@ namespace nkentseu {
 				/**
 				 * @brief Reserve de la capacite sans changer la taille (pour eviter les
 				 * re-allocations sur un Append() en boucle).
-				 * @param capacity À ÉCRIRE
+				 * @param capacity Le nombre de sommets à pouvoir ranger sans nouvelle allocation.
 				 */
 				void Reserve(uint32 capacity) {
 					mVertices.Reserve(capacity);
@@ -104,7 +120,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Ajoute un vertex en fin (O(amorti) constant).
-				 * @param v À ÉCRIRE
+				 * @param v Le sommet copié à la fin du tableau.
 				 */
 				void Append(const NkVertex &v) {
 					mVertices.PushBack(v);
@@ -112,18 +128,18 @@ namespace nkentseu {
 
 				// ── Acces ───────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param index À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Accède à un sommet pour le modifier. L'indice n'est pas vérifié par cette classe.
+				 * @param index L'indice du sommet, de 0 à GetVertexCount() - 1.
+				 * @return Le sommet, modifiable.
 				 */
 				NkVertex &operator[](uint32 index) noexcept {
 					return mVertices[index];
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param index À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Accède à un sommet en lecture. L'indice n'est pas vérifié par cette classe.
+				 * @param index L'indice du sommet, de 0 à GetVertexCount() - 1.
+				 * @return Le sommet, en lecture seule.
 				 */
 				const NkVertex &operator[](uint32 index) const noexcept {
 					return mVertices[index];
@@ -131,15 +147,16 @@ namespace nkentseu {
 
 				/**
 				 * @brief Pointeur sur le buffer contigu (pour upload backend).
-				 * @return À ÉCRIRE
+				 * @return L'adresse du premier sommet ; les sommets sont contigus. Elle change après un ajout qui
+				 *         réalloue.
 				 */
 				NkVertex *Data() noexcept {
 					return mVertices.Data();
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief L'adresse des sommets en lecture seule.
+				 * @return L'adresse du premier sommet ; les sommets sont contigus.
 				 */
 				const NkVertex *Data() const noexcept {
 					return mVertices.Data();
@@ -150,7 +167,8 @@ namespace nkentseu {
 				/**
 				 * @brief Calcule l'AABB englobante des positions de tous les vertices.
 				 * Retourne un rectangle vide (0,0,0,0) si le tableau est vide.
-				 * @return À ÉCRIRE
+				 * @return Le plus petit rectangle qui contient toutes les positions (x, y, largeur, hauteur) ; (0, 0,
+				 *         0, 0) si le tableau est vide.
 				 */
 				NkRect2f GetBounds() const noexcept {
 					const uint32 n = GetVertexCount();

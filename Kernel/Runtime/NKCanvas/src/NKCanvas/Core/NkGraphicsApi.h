@@ -1,4 +1,18 @@
 #pragma once
+/**
+ * @file NkGraphicsApi.h
+ * @brief Le nom lisible d'une API graphique (NkGraphicsApiName) et sa disponibilité sur la plateforme de construction
+ *        (NkGraphicsApiIsAvailable).
+ * @ingroup CanvasModule
+ */
+/**
+ * @defgroup CanvasModule Module NKCanvas
+ * @brief Rendu 2D à la manière de SFML sur OpenGL (et OpenGL ES, WebGL), Vulkan, Direct3D 11, Direct3D 12, Metal et
+ *        un rendu logiciel : contextes graphiques et de calcul, moteurs de rendu 2D, formes, sprites, textes,
+ *        textures, cibles de rendu (fenêtre, texture hors écran).
+ * @ingroup FrameworkModules
+ * @note Le guide d'utilisation est USAGE.md, à la racine du module.
+ */
 // NkGraphicsApi.h
 #include "NKEvent/NkGraphicsEvent.h"
 
@@ -9,9 +23,10 @@
 namespace nkentseu {
 
 	/**
-	 * @brief À ÉCRIRE
-	 * @param api À ÉCRIRE
-	 * @return À ÉCRIRE
+	 * @brief Le nom lisible d'une API graphique.
+	 * @param api L'API.
+	 * @return Une chaîne statique : "OpenGL", "OpenGL ES", "WebGL", "Vulkan", "DirectX 11", "DirectX 12", "Metal",
+	 *         "Software", ou "None" pour toute autre valeur.
 	 */
 	inline const char *NkGraphicsApiName(NkGraphicsApi api) {
 		switch (api) {
@@ -37,9 +52,11 @@ namespace nkentseu {
 	}
 
 	/**
-	 * @brief À ÉCRIRE
-	 * @param api À ÉCRIRE
-	 * @return À ÉCRIRE
+	 * @brief Dit si une API a un backend sur la plateforme de compilation : Windows (OpenGL, DirectX 11 et 12), macOS
+	 *        (OpenGL, Metal), iOS (OpenGL ES, Metal), Android (OpenGL ES), Emscripten (WebGL), autres (OpenGL) ; le
+	 *        logiciel partout ; Vulkan partout sauf Emscripten si NKENTSEU_ENABLE_VULKAN_BACKEND vaut 1.
+	 * @param api L'API.
+	 * @return Vrai si un backend existe pour cette API sur cette plateforme ; faux sinon.
 	 */
 	inline bool NkGraphicsApiIsAvailable(NkGraphicsApi api) {
 		switch (api) {
