@@ -140,7 +140,9 @@ def main():
         # à tort côté référence, ne retrouve pas son nom côté travail et reste « différent ».
         renames = {}
         for row in load_table(options.renames):
-            if row.kind not in ("parameter", "token"):
+            # (24/12) Une valeur d'énumération n'entre jamais dans un nom de symbole : la traduire
+            # renommait à tort une homonyme (NkWorld::Destroy pour NkDeferredOp::Destroy, NKECS).
+            if row.kind not in ("parameter", "token", "enumerator"):
                 renames[row.old_short] = row.new_name.split("::")[-1]
         translate = nk_coff.make_translator(renames)
 
