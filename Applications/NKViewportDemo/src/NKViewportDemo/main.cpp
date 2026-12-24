@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKViewportDemo — demo AUTONOME du viewport 3D (rendu LOGICIEL via NKGui).
 //   Fenetre minimale plein ecran : grille au sol + cube ombre + gizmo d'axes,
