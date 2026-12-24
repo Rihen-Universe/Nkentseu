@@ -17,17 +17,21 @@ namespace nkentseu {
 	namespace nkui {
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief La nature d'un nœud d'arrimage : racine, feuille (porte des fenêtres en onglets), ou partage
+		 *        horizontal ou vertical en deux enfants.
 		 */
 		enum class NkUIDockNodeType : uint8 { NK_ROOT = 0, NK_LEAF, NK_SPLIT_H, NK_SPLIT_V };
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Où déposer une fenêtre glissée sur un nœud : nulle part, sur un bord (gauche, droite, haut, bas), au
+		 *        centre ou en onglet.
 		 */
 		enum class NkUIDockDrop : uint8 { NK_NONE = 0, NK_LEFT, NK_RIGHT, NK_TOP, NK_BOTTOM, NK_CENTER, NK_TAB };
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un nœud de l'arbre d'arrimage : nature, rectangle, part du partage, parent et enfants (indices, -1
+		 *        pour aucun), fenêtres en onglets (MAX_WINDOWS, 16, au plus), onglet actif, défilement, et fenêtre
+		 *        parente pour un arrimage enfant.
 		 */
 		struct NKUI_API NkUIDockNode {
 				static constexpr int32 MAX_WINDOWS = 16;
@@ -51,13 +55,15 @@ namespace nkentseu {
 		// Retour : largeur effectivement consommée (ignoré pour l'instant,
 		//          on utilise la largeur déclarée à l'enregistrement).
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Fonction de décoration de la barre d'onglets : (contexte, liste de dessin, police, indice du nœud,
+		 *        rectangle réservé, userData) ; elle dessine et rend la largeur prise (non utilisée pour l'instant).
 		 */
 		using NkTabDecoFn = float32 (*)(NkUIContext &, NkUIDrawList &, NkUIFont &, int32 nodeIdx, NkRect decoRect,
 										void *userData);
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Une décoration de la barre d'onglets : sa fonction, son userData, sa largeur réservée en pixels,
+		 *        active ou non, et son identifiant.
 		 */
 		struct NkTabDecoration {
 				NkTabDecoFn fn = nullptr;
@@ -68,7 +74,9 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief L'arrimage des fenêtres : un arbre de nœuds (MAX_NODES, 128, au plus) qui partage l'écran en zones et
+		 *        range les fenêtres en onglets, avec le glisser-déposer des fenêtres et des décorations de barre
+		 *        d'onglets.
 		 */
 		struct NKUI_API NkUIDockManager {
 				static constexpr int32 MAX_NODES = 128;
@@ -86,85 +94,82 @@ namespace nkentseu {
 				int32 dragSourceNode = -1; // node source du drag (pour éviter les highlights sur le node source)
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param viewport À ÉCRIRE
+				 * @brief Vide l'arbre et crée la racine.
+				 * @param viewport Le rectangle de la racine, en pixels.
 				 */
 				void Init(NkRect viewport) noexcept;
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Vide l'arbre (aucune mémoire n'est allouée : rien n'est libéré). */
 				void Destroy() noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param r À ÉCRIRE
-				 * @param wm À ÉCRIRE
+				 * @brief Change le rectangle de la racine et recalcule tout l'arbre.
+				 * @param r Le nouveau rectangle, en pixels.
+				 * @param wm Les fenêtres à recaler aussitôt sur leurs nœuds, ou nullptr.
 				 */
 				void SetViewport(NkRect r, NkUIWindowManager *wm) noexcept;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Prend un nœud libre, remis à zéro (feuille sans parent ni enfants, partage à 0,5).
+				 * @return L'indice du nœud, ou -1 si les MAX_NODES nœuds sont pris.
 				 */
 				int32 AllocNode() noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param idx À ÉCRIRE
+				 * @brief Recalcule les rectangles des enfants d'un nœud de partage, et ainsi de suite vers le bas.
+				 * @param idx Indice du nœud ; hors bornes, l'appel est ignoré.
 				 */
 				void RecalcRects(int32 idx) noexcept;
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Recalcule les rectangles de tout l'arbre depuis la racine. */
 				void RecalcRectsAll() noexcept;
 
 				/**
 				 * @brief Ancre une fenetre dans un noeud avec la direction donnee.
 				 * Respecte NK_NO_TABS : si tabs interdits et drop == CENTER/TAB, degrade en NK_BOTTOM.
 				 * Respecte NK_NO_DOCK  : refuse le docking si la fenetre a ce flag.
-				 * @param wm À ÉCRIRE
-				 * @param windowId À ÉCRIRE
-				 * @param nodeIdx À ÉCRIRE
-				 * @param drop À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param wm Les fenêtres (la fenêtre doit y exister).
+				 * @param windowId Identifiant de la fenêtre.
+				 * @param nodeIdx Indice du nœud cible.
+				 * @param drop Où la déposer ; un bord partage le nœud en deux.
+				 * @return Vrai si la fenêtre est arrimée ; faux si la fenêtre ou le nœud n'existe pas, si la fenêtre
+				 *         porte NK_NO_DOCK ou si les nœuds manquent.
 				 */
 				bool DockWindow(NkUIWindowManager &wm, NkUIID windowId, int32 nodeIdx, NkUIDockDrop drop) noexcept;
 				/**
 				 * @brief Detache une fenetre du dock
-				 * @param wm À ÉCRIRE
-				 * @param windowId À ÉCRIRE
+				 * @param wm Les fenêtres.
+				 * @param windowId Identifiant de la fenêtre ; sans effet si elle n'est pas arrimée.
 				 */
 				void UndockWindow(NkUIWindowManager &wm, NkUIID windowId) noexcept;
 
 				/**
 				 * @brief Retourne true si le noeud accepte les tabs
 				 * (aucune fenetre du node n'a NK_NO_TABS, et la fenetre draggee non plus).
-				 * @param wm À ÉCRIRE
-				 * @param nodeIdx À ÉCRIRE
-				 * @param draggedWindowId À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param wm Les fenêtres (pour lire leurs drapeaux).
+				 * @param nodeIdx Indice du nœud.
+				 * @param draggedWindowId Fenêtre en cours de glisser, ou NKUI_ID_NONE.
+				 * @return Vrai si aucune de ces fenêtres ne porte NK_NO_TABS ; faux aussi pour un indice hors bornes.
 				 */
 				bool NodeAllowsTabs(const NkUIWindowManager &wm, int32 nodeIdx,
 									NkUIID draggedWindowId = NKUI_ID_NONE) const noexcept;
 
 				/**
 				 * @brief Dessine une ligne de surbrillance sur le bord cible pendant le drag.
-				 * @param dl À ÉCRIRE
-				 * @param nodeIdx À ÉCRIRE
-				 * @param drop À ÉCRIRE
-				 * @param color À ÉCRIRE
+				 * @param dl La liste de dessin.
+				 * @param nodeIdx Indice du nœud cible.
+				 * @param drop Le bord à surligner.
+				 * @param color Couleur du trait.
 				 */
 				void DrawDirectionalHighlight(NkUIDrawList &dl, int32 nodeIdx, NkUIDockDrop drop,
 											  NkColor color = {100, 180, 255, 220}) const noexcept;
 
 				/**
 				 * @brief Trouve le Leaf sous un point
-				 * @param pos À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param pos Le point, en pixels.
+				 * @return L'indice de la feuille qui le contient, sinon la racine si elle le contient, sinon -1.
 				 */
 				int32 FindNodeAt(NkVec2 pos) const noexcept;
 
 				/**
 				 * @brief Noeud racine
-				 * @return À ÉCRIRE
+				 * @return Le nœud racine, ou nullptr avant Init.
 				 */
 				NkUIDockNode *Root() noexcept {
 					return rootIdx >= 0 ? &nodes[rootIdx] : nullptr;
@@ -173,80 +178,84 @@ namespace nkentseu {
 				/**
 				 * @brief Dessine les dropzones et retourne la zone survolee.
 				 * Filtre NK_CENTER si les tabs sont interdits pour ce node/fenetre.
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param nodeIdx À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image (souris).
+				 * @param dl La liste de dessin.
+				 * @param nodeIdx Indice du nœud survolé.
+				 * @return La zone de dépôt sous la souris, ou NK_NONE.
 				 */
 				NkUIDockDrop DrawDropZones(NkUIContext &ctx, NkUIDrawList &dl, int32 nodeIdx) noexcept;
 
 				/**
 				 * @brief Traitement des inputs dock (appele chaque frame avant Begin)
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Les fenêtres.
+				 * @param dl La liste de dessin.
+				 * @param font La police.
 				 */
 				void BeginFrame(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font) noexcept;
 
 				/**
 				 * @brief Dessine tout l'arbre de dock (tabs + contenu)
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param ls À ÉCRIRE
-				 * @param rootOverride À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
+				 * @param font La police des onglets.
+				 * @param wm Les fenêtres.
+				 * @param ls La pile des mises en page.
+				 * @param rootOverride Indice du nœud à dessiner à la place de la racine, ou -1 pour la racine.
 				 */
 				void Render(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIWindowManager &wm,
 							NkUILayoutStack &ls, int32 rootOverride = -1) noexcept;
 
 				/**
 				 * @brief Ouvre un noeud ancre pour dessiner son contenu
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image (son curseur est placé dans la zone cliente).
+				 * @param wm Les fenêtres.
+				 * @param dl La liste de dessin (une découpe y est poussée).
+				 * @param name Nom de la fenêtre arrimée.
+				 * @return Vrai si la fenêtre est ouverte, arrimée et sur l'onglet actif : remplir son contenu puis
+				 *         appeler EndDocked ; faux sinon (ne pas appeler EndDocked).
 				 */
 				bool BeginDocked(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, const char *name) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
+				 * @brief Termine le contenu ouvert par un BeginDocked qui a rendu vrai (retire la découpe).
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
 				 */
 				void EndDocked(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				/**
 				 * @brief Child docking : cree un sous-arbre de dock dans la zone cliente d'une fenetre.
 				 * La fenetre parente doit avoir le flag NK_ALLOW_DOCK_CHILD.
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param ls À ÉCRIRE
-				 * @param parentWindowId À ÉCRIRE
-				 * @param childViewport À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Les fenêtres.
+				 * @param dl La liste de dessin.
+				 * @param font La police.
+				 * @param ls La pile des mises en page.
+				 * @param parentWindowId Identifiant de la fenêtre parente.
+				 * @param childViewport Le rectangle du sous-arbre, en pixels.
+				 * @return Vrai si le sous-arbre est ouvert : le remplir puis appeler EndChildDock ; faux si la fenêtre
+				 *         parente n'existe pas ou n'a pas NK_ALLOW_DOCK_CHILD.
 				 */
 				bool BeginChildDock(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font,
 									NkUILayoutStack &ls, NkUIID parentWindowId, NkRect childViewport) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
+				 * @brief Termine le sous-arbre ouvert par un BeginChildDock qui a rendu vrai.
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
 				 */
 				void EndChildDock(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				/**
 				 * @brief Persistance du layout
-				 * @param path À ÉCRIRE
+				 * @param path Chemin du fichier JSON de l'arbre (nœuds, rectangles, partages, fenêtres), écrasé s'il
+				 *             existe ; un échec d'ouverture est muet.
 				 */
 				void SaveLayout(const char *path) const noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param path À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Relit un arbre écrit par SaveLayout (64 Kio au plus).
+				 * @param path Chemin du fichier.
+				 * @return Vrai si l'en-tête est lu et l'arbre rechargé ; faux si le fichier manque ou ne commence pas
+				 *         par numNodes et rootIdx.
 				 */
 				bool LoadLayout(const char *path) noexcept;
 
@@ -255,7 +264,8 @@ namespace nkentseu {
 				// Le callback dessine dans dl et retourne la largeur consommée.
 				// Si le callback retourne < 0, la décoration est ignorée (désactivée).
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Double de NkTabDecoFn dans la structure, même signature ; NKUI ne s'en sert pas
+				 *        (AddTabDecoration prend un NkTabDecoFn).
 				 */
 				using TabDecoFn = float32 (*)(NkUIContext &, NkUIDrawList &, NkUIFont &,
 											  int32 nodeIdx,   // index du nœud dock
@@ -263,7 +273,8 @@ namespace nkentseu {
 											  void *userData);
 
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Double de NkTabDecoration dans la structure ; NKUI ne s'en sert pas (tabDecos est un tableau
+				 *        de NkTabDecoration).
 				 */
 				struct TabDecoration {
 						TabDecoFn fn = nullptr;
@@ -281,34 +292,34 @@ namespace nkentseu {
 
 				// ── API Docking ─────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param fn À ÉCRIRE
-				 * @param userData À ÉCRIRE
-				 * @param width À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Ajoute une décoration à la barre d'onglets (de droite à gauche).
+				 * @param fn La fonction qui dessine la décoration ; nullptr fait échouer.
+				 * @param userData Donnée passée telle quelle à fn.
+				 * @param width Largeur réservée en pixels.
+				 * @param id Identifiant choisi, ou 0 pour en tirer un de l'adresse de fn.
+				 * @return Vrai si elle est ajoutée ; faux sans fonction ou si les MAX_TAB_DECOS (8) places sont prises.
 				 */
 				bool AddTabDecoration(NkTabDecoFn fn, void *userData, float32 width, NkUIID id = 0) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @brief Retire une décoration ; les suivantes remontent.
+				 * @param id Son identifiant ; inconnu, l'appel est ignoré.
 				 */
 				void RemoveTabDecoration(NkUIID id) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param enabled À ÉCRIRE
+				 * @brief Active ou désactive une décoration sans la retirer.
+				 * @param id Son identifiant.
+				 * @param enabled Vrai pour l'activer.
 				 */
 				void EnableTabDecoration(NkUIID id, bool enabled) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param show À ÉCRIRE
+				 * @brief Montre ou cache le bouton de débordement des onglets.
+				 * @param show Vrai pour le montrer (défaut).
 				 */
 				void SetDockOverflowButton(bool show) noexcept;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
+				 * @brief Recale le rectangle de chaque fenêtre arrimée sur celui de son nœud.
+				 * @param wm Les fenêtres à recaler.
 				 */
 				void SyncDockedWindowRects(NkUIWindowManager &wm) noexcept;
 

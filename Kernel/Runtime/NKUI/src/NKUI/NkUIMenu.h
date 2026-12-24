@@ -48,7 +48,8 @@ namespace nkentseu {
 		//  État d'un menu déroulant
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief L'état d'un menu déroulant : identifiant, rectangle du bouton qui l'ouvre, rectangle du panneau,
+		 *        ouvert ou non, animation d'ouverture, profondeur (0 = barre de menus) et nombre d'éléments.
 		 */
 		struct NkUIMenuState {
 				NkUIID id = 0;
@@ -64,54 +65,61 @@ namespace nkentseu {
 		//  NkUIMenu — API statique (immédiat-mode)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Menus en mode immédiat : barre de menus, menus déroulants et sous-menus, éléments, menus contextuels,
+		 *        fenêtres surgissantes et modale. Fonctions statiques ; l'état des menus ouverts est gardé par NKUI,
+		 *        une seule barre de menus à la fois.
 		 */
 		struct NKUI_API NkUIMenu {
 				// ── MenuBar ───────────────────────────────────────────────────────────────
 				/**
 				 * @brief Ouvre la barre de menus. rect = zone de la barre (ex: {0,0,W,25}).
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param rect À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin de la barre.
+				 * @param font La police (réservée ; les libellés utilisent celle de BeginMenu).
+				 * @param rect Le rectangle de la barre, en pixels.
+				 * @return Toujours vrai. Échap, ou un clic hors de la barre et des panneaux, ferme tous les menus.
 				 */
 				static bool BeginMenuBar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect rect) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ferme la barre de menus ouverte par BeginMenuBar.
+				 * @param ctx Le contexte de l'image (non utilisé).
 				 */
 				static void EndMenuBar(NkUIContext &ctx) noexcept;
 
 				// ── Menu déroulant ────────────────────────────────────────────────────────
 				/**
 				 * @brief Menu dans la menubar ou sous-menu d'un item.
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param label À ÉCRIRE
-				 * @param enabled À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
+				 * @param font La police du libellé.
+				 * @param label Le libellé, qui sert aussi d'identifiant.
+				 * @param enabled Faux pour un menu grisé, qui ne s'ouvre pas.
+				 * @return Vrai si le menu est ouvert : remplir ses éléments puis appeler EndMenu ; faux sinon (ne pas
+				 *         appeler EndMenu).
 				 */
 				static bool BeginMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 									  bool enabled = true) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ferme le menu ouvert par un BeginMenu qui a rendu vrai.
+				 * @param ctx Le contexte de l'image.
 				 */
 				static void EndMenu(NkUIContext &ctx) noexcept;
 
 				// ── Items ─────────────────────────────────────────────────────────────────
 				/**
 				 * @brief Item cliquable avec label et raccourci optionnel. Retourne true si activé.
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param label À ÉCRIRE
-				 * @param shortcut À ÉCRIRE
-				 * @param selected À ÉCRIRE
-				 * @param enabled À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin (non utilisée : le panneau du menu est dessiné dans la couche des
+				 *           surgissants).
+				 * @param font La police du libellé.
+				 * @param label Le libellé de l'élément.
+				 * @param shortcut Le raccourci affiché à droite (« Ctrl+S »), ou nullptr. Il n'est pas écouté :
+				 *                 l'application gère la touche.
+				 * @param selected Case à cocher de l'élément, ou nullptr ; une coche est dessinée si *selected est
+				 *                 vrai, et la valeur s'inverse au clic.
+				 * @param enabled Faux pour un élément grisé, non cliquable.
+				 * @return Vrai dans l'image où l'élément est cliqué (tous les menus se ferment alors) ; faux sinon, ou
+				 *         hors d'un menu ouvert.
 				 */
 				static bool MenuItem(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *label,
 									 const char *shortcut = nullptr, bool *selected = nullptr,
@@ -119,100 +127,104 @@ namespace nkentseu {
 
 				/**
 				 * @brief Séparateur horizontal dans un menu.
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
 				 */
 				static void Separator(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				// ── Menu contextuel (clic droit) ──────────────────────────────────────────
 				/**
 				 * @brief Ouvre un menu contextuel à la position de la souris.
-				 * @param ctx À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @param ctx Le contexte de l'image (la position de la souris est retenue).
+				 * @param id Identifiant du menu, le même que pour BeginContextMenu.
 				 */
 				static void OpenContextMenu(NkUIContext &ctx, const char *id) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Ouvre le menu contextuel id au clic droit, puis le remplit s'il est ouvert ; un clic gauche
+				 *        hors du panneau le ferme.
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin.
+				 * @param font La police des libellés.
+				 * @param id Identifiant du menu contextuel.
+				 * @return Vrai si ce menu est ouvert : remplir ses éléments puis appeler EndContextMenu.
 				 */
 				static bool BeginContextMenu(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font,
 											 const char *id = "##ctx") noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ferme le menu contextuel ouvert par un BeginContextMenu qui a rendu vrai.
+				 * @param ctx Le contexte de l'image.
 				 */
 				static void EndContextMenu(NkUIContext &ctx) noexcept;
 
 				// ── Popup ─────────────────────────────────────────────────────────────────
 				/**
 				 * @brief Ouvre un popup par son ID (appel programmatique).
-				 * @param ctx À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @param ctx Le contexte de l'image (la position de la souris est retenue au premier appel).
+				 * @param id Identifiant de la fenêtre surgissante, le même que pour BeginPopup.
 				 */
 				static void OpenPopup(NkUIContext &ctx, const char *id) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ferme la fenêtre surgissante la plus récente.
+				 * @param ctx Le contexte de l'image (non utilisé).
 				 */
 				static void ClosePopup(NkUIContext &ctx) noexcept;
 				/**
 				 * @brief Begin/End popup — retourne true si le popup est ouvert.
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @param size À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin (non utilisée : la fenêtre est dessinée dans la couche des surgissants).
+				 * @param font La police.
+				 * @param id Identifiant de la fenêtre surgissante.
+				 * @param size Taille en pixels ; une composante nulle prend 200 de large ou 150 de haut.
+				 * @return Vrai si la fenêtre est ouverte : la remplir puis appeler EndPopup ; faux si elle est fermée,
+				 *         ou fermée dans l'image par Échap ou un clic au-dehors.
 				 */
 				static bool BeginPopup(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *id,
 									   NkVec2 size = {200, 0}) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
+				 * @brief Termine la fenêtre surgissante ouverte par un BeginPopup qui a rendu vrai.
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin (non utilisée).
 				 */
 				static void EndPopup(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				// ── Modal ─────────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param title À ÉCRIRE
+				 * @brief Ouvre la modale (une seule à la fois dans NKUI).
+				 * @param ctx Le contexte de l'image (non utilisé).
+				 * @param title Titre de la modale, copié (63 caractères au plus).
 				 */
 				static void OpenModal(NkUIContext &ctx, const char *title) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param title À ÉCRIRE
-				 * @param open À ÉCRIRE
-				 * @param size À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dessine la modale centrée sur un voile qui bloque l'interface dessous ; Échap ou le bouton de
+				 *        fermeture de sa barre de titre la ferme.
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin (non utilisée : la modale va dans la couche du dessus).
+				 * @param font La police du titre.
+				 * @param title Titre affiché.
+				 * @param open Drapeau d'ouverture tenu par l'appelant, ou nullptr ; vrai l'ouvre, et il passe à faux à
+				 *             la fermeture.
+				 * @param size Taille de la modale en pixels.
+				 * @return Vrai si la modale est ouverte : la remplir puis appeler EndModal ; faux sinon.
 				 */
 				static bool BeginModal(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, const char *title,
 									   bool *open = nullptr, NkVec2 size = {400, 200}) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param dl À ÉCRIRE
+				 * @brief Termine la modale ouverte par un BeginModal qui a rendu vrai.
+				 * @param ctx Le contexte de l'image.
+				 * @param dl La liste de dessin (non utilisée).
 				 */
 				static void EndModal(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				// ── État interne ──────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ferme tous les menus déroulants ouverts.
+				 * @param ctx Le contexte de l'image.
 				 */
 				static void CloseAllMenus(NkUIContext &ctx) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si un menu déroulant est ouvert.
+				 * @param ctx Le contexte de l'image (non utilisé).
+				 * @return Vrai si au moins un menu déroulant est ouvert.
 				 */
 				static bool IsAnyMenuOpen(NkUIContext &ctx) noexcept;
 
