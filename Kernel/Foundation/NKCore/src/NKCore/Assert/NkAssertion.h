@@ -82,9 +82,9 @@ namespace nkentseu {
 	 *
 	 *     // Décision dynamique selon le contexte
 	 *     #if defined(NKENTSEU_DEBUG)
-	 *         return nkentseu::NkAssertAction::NK_BREAK;  // Debugger en debug
+	 *         return nkentseu::NkAssertAction::NK_AssertAction_Break;  // Debugger en debug
 	 *     #else
-	 *         return nkentseu::NkAssertAction::NK_ABORT;  // Crash contrôlé en release
+	 *         return nkentseu::NkAssertAction::NK_AssertAction_Abort;  // Crash contrôlé en release
 	 *     #endif
 	 * }
 	 * @endcode
@@ -162,7 +162,7 @@ namespace nkentseu {
 	 * @note
 	 *   - Le handler peut implémenter une logique complexe pour choisir l'action
 	 *   - Certaines actions peuvent être ignorées selon la configuration build
-	 *   - NK_IGNORE et NK_IGNORE_ALL permettent de supprimer du bruit en debug
+	 *   - NK_AssertAction_Ignore et NK_AssertAction_Ignore_All permettent de supprimer du bruit en debug
 	 *
 	 * @example
 	 * @code
@@ -176,17 +176,17 @@ namespace nkentseu {
 	 *     // Assertions critiques : toujours abort pour sécurité
 	 *     if (isCritical) {
 	 *         Logger::Critical("Critical assertion failed: %s", info.expression);
-	 *         return NkAssertAction::NK_ABORT;
+	 *         return NkAssertAction::NK_AssertAction_Abort;
 	 *     }
 	 *
 	 *     // En mode debug : break pour inspection au débogueur
 	 *     #if defined(NKENTSEU_DEBUG)
-	 *         return NkAssertAction::NK_BREAK;
+	 *         return NkAssertAction::NK_AssertAction_Break;
 	 *     #else
 	 *         // En release : logger et continuer si possible
 	 *         Logger::Error("Assertion failed: %s at %s:%d",
 	 *             info.expression, info.file, info.line);
-	 *         return NkAssertAction::NK_CONTINUE;
+	 *         return NkAssertAction::NK_AssertAction_Continue;
 	 *     #endif
 	 * }
 	 * @endcode
@@ -208,35 +208,35 @@ namespace nkentseu {
 		 * @note Utile pour les assertions non-critiques en mode release
 		 * @warning Peut mener à un comportement indéfini si l'invariant violé est essentiel
 		 */
-		NK_CONTINUE = 0,
+		NK_AssertAction_Continue = 0,
 
 		/**
 		 * @brief Interrompre l'exécution et attacher le débogueur
 		 * @note Équivalent à un breakpoint programme : permet inspection immédiate
 		 * @warning Ne fonctionne que si un débogueur est attaché ; sinon comportement plateforme-dépendant
 		 */
-		NK_BREAK = 1,
+		NK_AssertAction_Break = 1,
 
 		/**
 		 * @brief Terminer le programme immédiatement avec code d'erreur
 		 * @note Utile pour les échecs critiques où continuer serait dangereux
 		 * @warning Perte de données possibles : à utiliser avec précaution
 		 */
-		NK_ABORT = 2,
+		NK_AssertAction_Abort = 2,
 
 		/**
 		 * @brief Ignorer cette assertion spécifique pour le reste de l'exécution
 		 * @note Permet de supprimer du bruit pour des assertions connues et acceptées
 		 * @warning L'assertion ne sera plus évaluée : risque de masquer de nouveaux problèmes
 		 */
-		NK_IGNORE = 3,
+		NK_AssertAction_Ignore = 3,
 
 		/**
 		 * @brief Ignorer toutes les assertions pour le reste de l'exécution
 		 * @note Mode "quiet" pour sessions de débogage focalisées sur d'autres problèmes
 		 * @warning Désactive tout le système d'assertions : à utiliser temporairement uniquement
 		 */
-		NK_IGNORE_ALL = 4
+		NK_AssertAction_Ignore_All = 4
 	};
 
 	/** @} */ // End of AssertionActions

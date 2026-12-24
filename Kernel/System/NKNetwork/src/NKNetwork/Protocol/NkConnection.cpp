@@ -133,7 +133,7 @@ namespace {
 		static nkentseu::NkAtomic<nkentseu::uint64> sCounter{1};
 		static const nkentseu::uint64 sSeed = static_cast<nkentseu::uint64>(nkentseu::NkChrono::Now().ToNanoseconds());
 
-		const nkentseu::uint64 counter = sCounter.FetchAdd(1, nkentseu::NkMemoryOrder::NK_RELAXED);
+		const nkentseu::uint64 counter = sCounter.FetchAdd(1, nkentseu::NkMemoryOrder::NK_MemoryOrder_Relaxed);
 
 		nkentseu::uint64 z = sSeed ^ (counter * 0x9E3779B97F4A7C15ull);
 		z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;

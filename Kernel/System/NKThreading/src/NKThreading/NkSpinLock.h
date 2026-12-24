@@ -303,12 +303,12 @@ namespace nkentseu {
 		//      - Backoff adaptatif : yield OS après 32 spins pour contention élevée
 		//
 		// Mémoire ordering :
-		//   - Exchange avec NK_ACQUIRE : garantit que les lectures/écritures
+		//   - Exchange avec NK_MemoryOrder_Acquire : garantit que les lectures/écritures
 		//     suivantes ne sont pas réordonnées avant l'acquisition du lock
 		// ---------------------------------------------------------------------
 		inline void NkSpinLock::Lock() noexcept {
 			// Fast-path : tentative immédiate d'acquisition
-			if (!mLocked.Exchange(true, NkMemoryOrder::NK_ACQUIRE)) {
+			if (!mLocked.Exchange(true, NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 				return; // Succès : lock acquis sans contention
 			}
 
@@ -320,7 +320,7 @@ namespace nkentseu {
 		// Méthode : TryLock (tentative non-bloquante)
 		// ---------------------------------------------------------------------
 		// Comportement :
-		//   - Exchange atomique avec NK_ACQUIRE pour mémoire ordering
+		//   - Exchange atomique avec NK_MemoryOrder_Acquire pour mémoire ordering
 		//   - Retourne true si le lock était libre (Exchange retourne false)
 		//   - Retourne false si le lock était déjà détenu (Exchange retourne true)
 		//
@@ -330,14 +330,14 @@ namespace nkentseu {
 		//   - UI threads ou code temps-réel qui ne peuvent jamais bloquer
 		// ---------------------------------------------------------------------
 		inline nk_bool NkSpinLock::TryLock() noexcept {
-			return !mLocked.Exchange(true, NkMemoryOrder::NK_ACQUIRE);
+			return !mLocked.Exchange(true, NkMemoryOrder::NK_MemoryOrder_Acquire);
 		}
 
 		// ---------------------------------------------------------------------
 		// Méthode : Unlock (libération du verrou)
 		// ---------------------------------------------------------------------
 		// Comportement :
-		//   - Store atomique avec NK_RELEASE pour mémoire ordering
+		//   - Store atomique avec NK_MemoryOrder_Release pour mémoire ordering
 		//   - Garantit que toutes les écritures précédentes dans la section
 		//     critique sont visibles aux autres threads avant la libération
 		//
@@ -346,7 +346,7 @@ namespace nkentseu {
 		//   - Appel sans Lock() préalable = comportement indéfini
 		// ---------------------------------------------------------------------
 		inline void NkSpinLock::Unlock() noexcept {
-			mLocked.Store(false, NkMemoryOrder::NK_RELEASE);
+			mLocked.Store(false, NkMemoryOrder::NK_MemoryOrder_Release);
 		}
 
 		// ---------------------------------------------------------------------
@@ -364,7 +364,7 @@ namespace nkentseu {
 		//   - Mais pas d'atomicité avec d'autres opérations : valeur "instantanée"
 		// ---------------------------------------------------------------------
 		inline nk_bool NkSpinLock::IsLocked() const noexcept {
-			return mLocked.Load(NkMemoryOrder::NK_RELAXED);
+			return mLocked.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
 		}
 
 		// ---------------------------------------------------------------------

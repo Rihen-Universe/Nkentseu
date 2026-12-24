@@ -120,9 +120,9 @@
 		if (!(condition)) {                                                                                            \
 			nkentseu::NkAssertionInfo info = {#condition, message, file, static_cast<nkentseu::nk_int32>(line), func}; \
 			nkentseu::NkAssertAction action = nkentseu::NkAssertHandler::HandleAssertion(info);                        \
-			if (action == nkentseu::NkAssertAction::NK_BREAK) {                                                        \
+			if (action == nkentseu::NkAssertAction::NK_AssertAction_Break) {                                                        \
 				NKENTSEU_DEBUG_BREAK();                                                                                \
-			} else if (action == nkentseu::NkAssertAction::NK_ABORT) {                                                 \
+			} else if (action == nkentseu::NkAssertAction::NK_AssertAction_Abort) {                                                 \
 				::abort();                                                                                             \
 			}                                                                                                          \
 		}                                                                                                              \

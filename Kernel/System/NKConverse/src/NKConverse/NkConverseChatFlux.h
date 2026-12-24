@@ -46,7 +46,7 @@ namespace nkentseu::converse {
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 
 			NkEtatChatIA Etat() const {
-				return static_cast<NkEtatChatIA>(etat.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE));
+				return static_cast<NkEtatChatIA>(etat.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire));
 			}
 			void Lacher() {
 				if (parts.FetchSub(1u) == 1u)
@@ -66,9 +66,9 @@ namespace nkentseu::converse {
 		NkIaDiscuter(t->reglages, t->cle, t->requete, rep, sur, &t->annule);
 		t->cle = NkString(); // la cle ne survit pas a la requete
 		t->reponse = rep;
-		const NkEtatChatIA fin = t->annule.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE) ? NkEtatChatIA::NK_ANNULE
+		const NkEtatChatIA fin = t->annule.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire) ? NkEtatChatIA::NK_ANNULE
 																					  : NkEtatChatIA::NK_FINI;
-		t->etat.Store(static_cast<nkentseu::uint8>(fin), nkentseu::NkMemoryOrder::NK_RELEASE);
+		t->etat.Store(static_cast<nkentseu::uint8>(fin), nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 		t->Lacher();
 	}
 
@@ -129,7 +129,7 @@ namespace nkentseu::converse {
 			void Annuler() {
 				if (!mTache)
 					return;
-				mTache->annule.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
+				mTache->annule.Store(true, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 				mTache->Lacher();
 				mTache = nullptr;
 				mSecondes = mHorloge.Elapsed().ToSeconds();
@@ -188,7 +188,7 @@ namespace nkentseu::converse {
 					else
 						t->diag = NkIaListerModeles(t->reglages, t->cle, t->modeles, t->message);
 					t->cle = NkString();
-					t->fini.Store(true, nkentseu::NkMemoryOrder::NK_RELEASE);
+					t->fini.Store(true, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 					t->Lacher();
 				});
 				fil.Detach();
@@ -196,7 +196,7 @@ namespace nkentseu::converse {
 			/// Vrai une fois, quand la sonde a fini ; les sorties sont alors posees.
 			bool Recolter(NkDiagIA &diag, NkString &message, nkentseu::NkVector<NkConverseModeleInfo> &modeles,
 						  bool &etaitTest) {
-				if (!mTache || !mTache->fini.Load(nkentseu::NkMemoryOrder::NK_ACQUIRE))
+				if (!mTache || !mTache->fini.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire))
 					return false;
 				diag = mTache->diag;
 				message = mTache->message;

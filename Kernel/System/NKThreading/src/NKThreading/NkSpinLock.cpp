@@ -23,7 +23,7 @@ namespace nkentseu {
 		void NkSpinLock::LockSlow() noexcept {
 			nk_uint32 spins = 0;
 			for (;;) {
-				while (mLocked.Load(NkMemoryOrder::NK_RELAXED)) {
+				while (mLocked.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed)) {
 					if (++spins < 32u) {
 						PauseInstruction();
 					} else {
@@ -31,7 +31,7 @@ namespace nkentseu {
 						spins = 0;
 					}
 				}
-				if (!mLocked.Exchange(true, NkMemoryOrder::NK_ACQUIRE)) {
+				if (!mLocked.Exchange(true, NkMemoryOrder::NK_MemoryOrder_Acquire)) {
 					return;
 				}
 			}

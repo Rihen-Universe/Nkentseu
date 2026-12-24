@@ -37,16 +37,16 @@ do { \
 		\
 		/\* Exécution de l'action choisie *\/ \
 		switch (action) { \
-			case nkentseu::NkAssertAction::NK_CONTINUE: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Continue: \
 				break; \
-			case nkentseu::NkAssertAction::NK_BREAK: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Break: \
 				NKENTSEU_DEBUGBREAK(); \
 				break; \
-			case nkentseu::NkAssertAction::NK_ABORT: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Abort: \
 				std::abort(); \
 				break; \
-			case nkentseu::NkAssertAction::NK_IGNORE: \
-			case nkentseu::NkAssertAction::NK_IGNORE_ALL: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Ignore: \
+			case nkentseu::NkAssertAction::NK_AssertAction_Ignore_All: \
 				/\* Ignoré : continuer silencieusement *\/ \
 				break; \
 		} \
@@ -92,10 +92,10 @@ namespace nkentseu {
 		// Décision selon le mode de build
 		#if defined(NKENTSEU_DEBUG)
 			// En debug : break pour inspection interactive
-			return NkAssertAction::NK_BREAK;
+			return NkAssertAction::NK_AssertAction_Break;
 		#else
 			// En release : abort pour éviter corruption de données
-			return NkAssertAction::NK_ABORT;
+			return NkAssertAction::NK_AssertAction_Abort;
 		#endif
 	}
 
@@ -128,7 +128,7 @@ namespace nkentseu {
 		static NkAssertAction HandleWithIgnore(const NkAssertionInfo& info) {
 			// Ignorer si explicitement demandé
 			if (ShouldIgnore(info.expression)) {
-				return NkAssertAction::NK_IGNORE;
+				return NkAssertAction::NK_AssertAction_Ignore;
 			}
 
 			// Logging standard
@@ -136,9 +136,9 @@ namespace nkentseu {
 
 			// Décision par défaut
 			#if defined(NKENTSEU_DEBUG)
-				return NkAssertAction::NK_BREAK;
+				return NkAssertAction::NK_AssertAction_Break;
 			#else
-				return NkAssertAction::NK_ABORT;
+				return NkAssertAction::NK_AssertAction_Abort;
 			#endif
 		}
 
@@ -268,7 +268,7 @@ public:
 			captured.wasTriggered = true;
 			GetCaptureList().push_back(captured);
 			// Retourner CONTINUE pour ne pas interrompre le test
-			return nkentseu::NkAssertAction::NK_CONTINUE;
+			return nkentseu::NkAssertAction::NK_AssertAction_Continue;
 		}
 		// Comportement normal si capture désactivée
 		return DefaultHandler(info);
@@ -302,7 +302,7 @@ private:
 
 	static nkentseu::NkAssertAction DefaultHandler(const nkentseu::NkAssertionInfo& info) {
 		// Fallback vers handler normal...
-		return nkentseu::NkAssertAction::NK_CONTINUE;
+		return nkentseu::NkAssertAction::NK_AssertAction_Continue;
 	}
 };
 
