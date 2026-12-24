@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMediaTest — self-test du probe NKMedia + probe d'un fichier réel (optionnel).
 //   NKMediaTest.exe            → self-test (détection conteneurs, vint EBML)
