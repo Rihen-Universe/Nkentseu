@@ -33,7 +33,7 @@
 //     de la verite unique, assume ; un moteur qui en a besoin a chaque trame
 //     trie une fois par profondeur, cf. Unkeny)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

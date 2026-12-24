@@ -39,7 +39,7 @@
 //
 //   Zero-STL : NkArchive / NkString / NKMemory uniquement.
 //
-//   Auteur : Rihen — 2026-06-25 — Proprietary, free to use and modify.
+//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — 2026-06-25 — Proprietary, free to use and modify.
 // =============================================================================
 
 #pragma once
