@@ -23,17 +23,21 @@
 namespace nkentseu {
 	namespace net {
 
-		/// @brief Les dossiers d'autorités d'Android, dans l'ordre où NkTlsClient (mbed-TLS) les essaie, après les fichiers de
-		///        Linux (« /etc/ssl/certs/ca-certificates.crt »...) : l'APEX de Conscrypt, puis /system.
-		/// @param nombre Reçoit le nombre de dossiers.
-		/// @return Le tableau des chemins (statique, jamais nul).
+		/**
+		 * @brief Les dossiers d'autorités d'Android, dans l'ordre où NkTlsClient (mbed-TLS) les essaie, après les fichiers de
+		 *        Linux (« /etc/ssl/certs/ca-certificates.crt »...) : l'APEX de Conscrypt, puis /system.
+		 * @param count Reçoit le nombre de dossiers.
+		 * @return Le tableau des chemins (statique, jamais nul).
+		 */
 		NKENTSEU_NETWORK_API const char *const *NkTlsAndroidAuthorityFolders(usize &count) noexcept;
 
-		/// @brief Le nombre d'autorités que mbed-TLS lit dans `dossier` (le format d'Android, ou un PEM par fichier), par la même
-		///        fonction que NkTlsClient. Aucun réseau.
-		/// @param dossier Le dossier lu (nul : 0).
-		/// @return Le nombre de certificats lus ; 0 si aucun (dossier absent, vide, illisible) ; -1 si le moteur mbed-TLS n'est
-		///         pas compilé ici (Windows : Schannel ; ou NKNetwork construit sans NK_ENABLE_TLS).
+		/**
+		 * @brief Le nombre d'autorités que mbed-TLS lit dans `dossier` (le format d'Android, ou un PEM par fichier), par la même
+		 *        fonction que NkTlsClient. Aucun réseau.
+		 * @param folder Le dossier lu (nul : 0).
+		 * @return Le nombre de certificats lus ; 0 si aucun (dossier absent, vide, illisible) ; -1 si le moteur mbed-TLS n'est
+		 *         pas compilé ici (Windows : Schannel ; ou NKNetwork construit sans NK_ENABLE_TLS).
+		 */
 		NKENTSEU_NETWORK_API int32 NkTlsAuthoritiesInFolder(const char *folder) noexcept;
 
 	} // namespace net
