@@ -38,6 +38,8 @@ PROPOSALS = [
     ("NkPropertyKind", ["Vec2", "MAT4", "Int32", "BBone"],
      {"Vec2": "NK_PropertyKind_Vec2", "MAT4": "NK_PropertyKind_Mat4", "Int32": "NK_PropertyKind_Int32",
       "BBone": "NK_PropertyKind_BBone"}),
+    ("NkEncodingType", ["NK_UTF16LE", "NK_UTF32BE"],
+     {"NK_UTF16LE": "NK_EncodingType_UTF16_LE", "NK_UTF32BE": "NK_EncodingType_UTF32_BE"}),
     ("NkFontKind", ["VectorCff", "DejaVuSansMono"],
      {"VectorCff": "NK_FontKind_Vector_CFF", "DejaVuSansMono": "NK_FontKind_DejaVu_Sans_Mono"}),
     ("NkKey", ["NK_KEY_A", "NK_KEY_LEFT_SHIFT", "NK_KEY_F12"],
