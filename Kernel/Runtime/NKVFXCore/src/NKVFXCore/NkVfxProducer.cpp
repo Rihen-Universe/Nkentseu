@@ -17,12 +17,12 @@
 //     tirages, le plafond DÉCALE les particules) : P4 doit rougir.
 // =============================================================================
 
-#include "NKVFXCore/NkVfxProducteur.h"
+#include "NKVFXCore/NkVfxProducer.h"
 
 #include "NKMath/NKMath.h"
 #include "NKPlatform/NkEnv.h"
-#include "NKVFXCore/NkVfxCourbe.h"
-#include "NKVFXCore/NkVfxPlanche.h"
+#include "NKVFXCore/NkVfxCurve.h"
+#include "NKVFXCore/NkVfxFlipbook.h"
 
 namespace nkentseu {
 	namespace vfx {
@@ -41,7 +41,7 @@ namespace nkentseu {
 				return *m == '\0' && *name == '\0';
 			}
 
-			/// Le mélange de bits d'un tirage (le même que NkVfxApercu.cpp).
+			/// Le mélange de bits d'un tirage (le même que NkVfxPreview.cpp).
 			uint32 MixBits(uint32 x) noexcept {
 				x ^= x >> 16;
 				x *= 0x7FEB352Du;

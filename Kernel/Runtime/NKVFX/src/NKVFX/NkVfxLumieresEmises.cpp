@@ -8,7 +8,7 @@
 #include "NKVFX/NkVfxLumieresEmises.h"
 
 #include "NKPlatform/NkEnv.h"
-#include "NKVFXCore/NkVfxNoyau2D.h"
+#include "NKVFXCore/NkVfxKernel2D.h"
 
 namespace nkentseu {
 	namespace vfx {

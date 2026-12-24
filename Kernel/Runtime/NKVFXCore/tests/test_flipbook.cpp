@@ -1,8 +1,8 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_planche.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// test_flipbook.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
 // =============================================================================
 // LE BANC DES IMAGES ANIMÉES. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et une
-// contre-épreuve du CODE vit dans NkVfxPlanche.cpp (NK_WS_MUTATION) :
+// contre-épreuve du CODE vit dans NkVfxFlipbook.cpp (NK_WS_MUTATION) :
 //   I1 SUR LA VIE (4 x 2, cadence 0) : à l'âge 0 l'image 0, à âge/vie = (k + 0,5) / 8 l'image k, à la mort la 7 ;
 //      sur 1 000 âges croissants la suite ne recule jamais et montre les 8 images ; CONTRE-ÉPREUVE :
 //      vfx-images-decalee le rougit ;
@@ -23,7 +23,7 @@
 
 #include "NKCore/Text/NkOutput.h"
 #include "NKVFXCore/NkVfxFormat.h"
-#include "NKVFXCore/NkVfxPlanche.h"
+#include "NKVFXCore/NkVfxFlipbook.h"
 
 using namespace nkentseu;
 

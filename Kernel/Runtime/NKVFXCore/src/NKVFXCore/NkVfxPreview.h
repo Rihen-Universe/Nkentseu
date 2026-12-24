@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxApercu.h
+// NkVfxPreview.h
 // =============================================================================
 // Description :
 //   L'APERÇU D'UN EFFET .nkvfx (11/12/2026, vfx-6). Rodolf (11/12) : « il aura sa propre carte dans les moteur? », « je
@@ -19,7 +19,7 @@
 //   - Repère : y vers le HAUT (celui des scènes 2D d'Unkeny) ; `gravite` > 0 tire vers le BAS (-y), négative elle fait
 //     monter (la fumée) ; `frein` en 1/s (la vitesse décroît en exp(-frein·t)).
 //
-// Banc : tests/test_apercu.cpp (NKVFXCore_Tests, critères A1 à A5).
+// Banc : tests/test_preview.cpp (NKVFXCore_Tests, critères A1 à A5).
 // =============================================================================
 
 #pragma once

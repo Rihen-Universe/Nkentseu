@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_noyau.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
+// test_kernel.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
 // =============================================================================
 // LE BANC DU NOYAU SANS HÔTE. Critères ÉCRITS AVANT LA MESURE ; chacun porte, DANS CE BINAIRE, son négatif : la même
 // mesure sur une entrée fautive ou un réglage fautif doit le faire tomber (un critère qui ne peut pas échouer ne
@@ -19,7 +19,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKVFXCore/NkVfxNoyau2D.h"
+#include "NKVFXCore/NkVfxKernel2D.h"
 
 using namespace nkentseu;
 

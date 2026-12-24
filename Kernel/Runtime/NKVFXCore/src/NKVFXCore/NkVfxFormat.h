@@ -17,14 +17,14 @@
 //       particule, en radians), sizeCurve (multiplie la taille début-fin), degrade (la couleur RGBA, remplace
 //       début-milieu-fin) :  « sizeCurve mode=lisse cles=0:1,0.4:1.8,1:0 », « degrade mode=lineaire
 //       cles=0:FFF0A0FF,1:6E140000 » (instant:valeur, séparés par des virgules, instants croissants dans [0, 1]) ;
-//     - les IMAGES ANIMÉES (NkVfxPlanche.h) : « images colonnes=4 lignes=4 nombre=0 cadence=0 hasard=non boucle=oui » ;
+//     - les IMAGES ANIMÉES (NkVfxFlipbook.h) : « images colonnes=4 lignes=4 nombre=0 cadence=0 hasard=non boucle=oui » ;
 //     - les SOUS-ÉMETTEURS (joués par NkVfxProducer.h) : « subOnDeath cible=eclats nombre=8 chance=1 heritage=0.3 »,
 //       « subOnBirth ... » ; la cible est le NOM d'un autre émetteur du même système ; une cible inconnue, soi-même
 //       ou un CYCLE (a -> b -> a) sont refusés à la lecture et à l'écriture (une chaîne se termine toujours). Au
 //       contact : avec les collisions (pas encore dans le format) ;
 //     - ce que les presets d'Unkeny règlent (NkEmetteur2D <-> NkVfxEmitter sans perte) : les clés « offsetX »,
 //       « offsetY » (apparition) et « gravityX » (mouvement, > 0 vers +x ; `gravite` reste > 0 vers le BAS, -y,
-//       convention de NkVfxApercu.h), et deux modules : « vent prise=1 souffle=0 » (absent : le vent est ignoré),
+//       convention de NkVfxPreview.h), et deux modules : « vent prise=1 souffle=0 » (absent : le vent est ignoré),
 //       « eclairage couleur= intensite= portee= scintillement= ombres= » (la lumière liée à l'émetteur). Un texte v1
 //       relu se réécrit avec ces clés à 0 (aucune ligne de module en plus).
 //
@@ -58,8 +58,8 @@
 #define __NKENTSEU_NKVFXCORE_NKVFXFORMAT_H__
 
 #include "NKCore/NkTypes.h"
-#include "NKVFXCore/NkVfxCourbe.h"
-#include "NKVFXCore/NkVfxPlanche.h"
+#include "NKVFXCore/NkVfxCurve.h"
+#include "NKVFXCore/NkVfxFlipbook.h"
 
 namespace nkentseu {
 	namespace vfx {
@@ -184,7 +184,7 @@ namespace nkentseu {
 				NkVfxCurve rotationCurve; ///< l'angle de la particule, en radians (sens trigonométrique)
 				NkVfxCurve sizeCurve;	///< multiplie la taille interpolée de startSize à endSize
 				NkVfxGradient gradient;		///< la couleur RGBA ; présent, il remplace startColor, Milieu, Fin
-				NkVfxModuleFlipbook flipbook;	///< la planche d'images animées (NkVfxPlanche.h)
+				NkVfxModuleFlipbook flipbook;	///< la planche d'images animées (NkVfxFlipbook.h)
 				NkVfxModuleSubEmitter subOnBirth; ///< à la naissance de chacune de ses particules
 				NkVfxModuleSubEmitter subOnDeath;	   ///< à la mort de chacune (à sa dernière position)
 				// Ce que les presets d'Unkeny règlent en plus : NkEmetteur2D <-> NkVfxEmitter sans perte.

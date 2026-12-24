@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxNoyau2D.h
+// NkVfxKernel2D.h
 // =============================================================================
 // Description :
 //   LE NOYAU SANS HÔTE des effets visuels (10/12/2026, lot 1 ; module NKVFXCore depuis le lot 2). Trois calculs
@@ -21,7 +21,7 @@
 //     l'arrivée des points).
 //   - Aucune allocation : le travail tient dans des tableaux de taille fixe ; la sortie est fournie par l'appelant.
 //
-// Banc : tests/test_noyau.cpp (NKVFXCore_Tests, critères N1 à N7).
+// Banc : tests/test_kernel.cpp (NKVFXCore_Tests, critères N1 à N7).
 // =============================================================================
 
 #pragma once

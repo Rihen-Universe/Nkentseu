@@ -1,5 +1,5 @@
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# graphe_sans_cycle.py (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
+# no_cycle_graph.py (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
 # =============================================================================
 # LE BANC DU GRAPHE. Il lit le VRAI registre (config/modules.jenga, _REGISTRY), pas une copie, et vérifie :
 #   G1 aucun cycle dans tout le registre ;
@@ -9,7 +9,7 @@
 #   G4 NKVFX tire NKVFXCore et NKRenderer ;
 #   G5 NÉGATIF dans le même script : le même détecteur, sur une copie du registre où NKVFXCore tirerait NKVFX, TROUVE le
 #      cycle (un détecteur qui ne peut rien trouver ne prouve rien).
-# Lancer depuis la racine Nkentseu\ : python Kernel/Runtime/NKVFXCore/tests/graphe_sans_cycle.py ; code 0 = tout vert.
+# Lancer depuis la racine Nkentseu\ : python Kernel/Runtime/NKVFXCore/tests/no_cycle_graph.py ; code 0 = tout vert.
 # =============================================================================
 import copy
 import os

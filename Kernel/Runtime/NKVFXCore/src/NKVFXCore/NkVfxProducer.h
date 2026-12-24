@@ -6,7 +6,7 @@
 //   la description (.nkvfx), de la mémoire, et avance par PAS FIXE (1/60 s) ; il rend des particules. Ni ECS, ni
 //   scène, ni GPU. Il porte ce que la description dit au-delà du lot 1 :
 //   - les COURBES sur la vie (taille, vitesse, rotation, dégradé : NkVfxCurve.h) ;
-//   - les IMAGES ANIMÉES (la case de planche de chaque particule : NkVfxPlanche.h) ;
+//   - les IMAGES ANIMÉES (la case de planche de chaque particule : NkVfxFlipbook.h) ;
 //   - les SOUS-ÉMETTEURS : à la naissance ou à la mort d'une particule d'un émetteur, `nombre` particules de
 //     l'émetteur cible naissent LÀ (à la position du parent ; à sa mort, sa dernière position), avec `heritage` fois
 //     sa vitesse en plus de la leur, si le tirage de `chance` le veut. Les chaînes (une étincelle qui meurt en éclats
@@ -22,9 +22,9 @@
 //   - PLAFONNÉ ET COMPTÉ : plafond de l'émetteur (maxParticles), plafond du système (min(plafond, capacité de la
 //     mémoire)), file des sous-naissances d'un pas (NK_VFX_EVENTS_MAX) : chaque refus a son compteur.
 //   - SANS ALLOCATION : la mémoire des particules est fournie par l'appelant.
-//   - Repère : celui de NkVfxApercu.h (y vers le haut ; `gravite` > 0 tire vers le BAS, -y ; `frein` en 1/s).
+//   - Repère : celui de NkVfxPreview.h (y vers le haut ; `gravite` > 0 tire vers le BAS, -y ; `frein` en 1/s).
 //
-// Banc : tests/test_producteur.cpp (NKVFXCore_Tests, critères P1 à P6).
+// Banc : tests/test_producer.cpp (NKVFXCore_Tests, critères P1 à P6).
 // =============================================================================
 
 #pragma once

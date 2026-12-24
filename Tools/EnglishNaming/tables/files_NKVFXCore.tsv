@@ -1,0 +1,19 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKVFXCore : noms de fichiers français -> anglais (etude-createurs-2, 24/12/2026), par nk_rename_files.py --table.
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxApercu.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxPreview.h			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxApercu.cpp	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxPreview.cpp			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCourbe.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCurve.h			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCourbe.cpp	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCurve.cpp			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxNoyau2D.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxKernel2D.h			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxNoyau2D.cpp	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxKernel2D.cpp			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxPlanche.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFlipbook.h			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxPlanche.cpp	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFlipbook.cpp			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxProducteur.h	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxProducer.h			
+NKVFXCore	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxProducteur.cpp	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxProducer.cpp			
+NKVFXCore	Kernel/Runtime/NKVFXCore/tests/test_apercu.cpp	Kernel/Runtime/NKVFXCore/tests/test_preview.cpp			banc
+NKVFXCore	Kernel/Runtime/NKVFXCore/tests/test_courbe.cpp	Kernel/Runtime/NKVFXCore/tests/test_curve.cpp			banc
+NKVFXCore	Kernel/Runtime/NKVFXCore/tests/test_noyau.cpp	Kernel/Runtime/NKVFXCore/tests/test_kernel.cpp			banc
+NKVFXCore	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	Kernel/Runtime/NKVFXCore/tests/test_flipbook.cpp			banc
+NKVFXCore	Kernel/Runtime/NKVFXCore/tests/test_producteur.cpp	Kernel/Runtime/NKVFXCore/tests/test_producer.cpp			banc
+NKVFXCore	Kernel/Runtime/NKVFXCore/tests/graphe_sans_cycle.py	Kernel/Runtime/NKVFXCore/tests/no_cycle_graph.py			banc du graphe de dépendances

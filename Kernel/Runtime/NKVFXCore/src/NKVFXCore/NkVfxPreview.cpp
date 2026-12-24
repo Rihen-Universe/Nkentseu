@@ -1,13 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxApercu.cpp
+// NkVfxPreview.cpp
 // =============================================================================
-// L'aperçu d'un effet .nkvfx (voir NkVfxApercu.h) : l'instantané en forme close, le résumé, l'effet neuf.
+// L'aperçu d'un effet .nkvfx (voir NkVfxPreview.h) : l'instantané en forme close, le résumé, l'effet neuf.
 // Deux contre-épreuves du CODE vivent ici (NK_WS_MUTATION, la variable de tous les bancs) :
 //   - `vfx-apercu-immobile` : chaque particule reste à son point d'apparition (A2 doit rougir) ;
 //   - `vfx-apercu-premier-emetteur` : seul le premier émetteur est montré (A3 doit rougir).
 // =============================================================================
 
-#include "NKVFXCore/NkVfxApercu.h"
+#include "NKVFXCore/NkVfxPreview.h"
 
 #include "NKMath/NKMath.h"
 #include "NKPlatform/NkEnv.h"

@@ -1,8 +1,8 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_apercu.cpp (NKVFXCore, vfx-6, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
+// test_preview.cpp (NKVFXCore, vfx-6, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
 // =============================================================================
-// LE BANC DE L'APERÇU d'un effet (NkVfxApercu.h). Critères ÉCRITS AVANT LA MESURE ; deux contre-épreuves du CODE
-// vivent dans NkVfxApercu.cpp (NK_WS_MUTATION) :
+// LE BANC DE L'APERÇU d'un effet (NkVfxPreview.h). Critères ÉCRITS AVANT LA MESURE ; deux contre-épreuves du CODE
+// vivent dans NkVfxPreview.cpp (NK_WS_MUTATION) :
 //   A1 DÉTERMINISTE : l'effet neuf donne deux fois les mêmes octets ; NÉGATIF : une autre graine du système change
 //      au moins une position ;
 //   A2 LE MOUVEMENT EXACT : un émetteur ponctuel, sans dispersion, vitesse 1 vers le haut, vie 1 : la particule k est à
@@ -22,7 +22,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKVFXCore/NkVfxApercu.h"
+#include "NKVFXCore/NkVfxPreview.h"
 #include "NKVFXCore/NkVfxFormat.h"
 
 using namespace nkentseu;

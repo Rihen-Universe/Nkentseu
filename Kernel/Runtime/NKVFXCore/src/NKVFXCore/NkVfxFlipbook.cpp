@@ -1,13 +1,13 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxPlanche.cpp
+// NkVfxFlipbook.cpp
 // =============================================================================
-// Les images animées d'une particule (voir NkVfxPlanche.h).
+// Les images animées d'une particule (voir NkVfxFlipbook.h).
 //
 // Contre-épreuve du CODE (NK_WS_MUTATION) : `vfx-images-decalee` (sur la vie, l'image est décalée d'une case : la
 // première n'est jamais montrée) : I1 doit rougir.
 // =============================================================================
 
-#include "NKVFXCore/NkVfxPlanche.h"
+#include "NKVFXCore/NkVfxFlipbook.h"
 
 #include "NKPlatform/NkEnv.h"
 

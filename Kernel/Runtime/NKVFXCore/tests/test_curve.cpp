@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_courbe.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// test_curve.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
 // =============================================================================
 // LE BANC DES COURBES SUR LA VIE. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
 // contre-épreuves du CODE vivent dans NkVfxCurve.cpp (NK_WS_MUTATION) :
@@ -23,8 +23,8 @@
 #include <Unitest/TestMacro.h>
 
 #include "NKCore/Text/NkOutput.h"
-#include "NKVFXCore/NkVfxApercu.h"
-#include "NKVFXCore/NkVfxCourbe.h"
+#include "NKVFXCore/NkVfxPreview.h"
+#include "NKVFXCore/NkVfxCurve.h"
 #include "NKVFXCore/NkVfxFormat.h"
 
 using namespace nkentseu;

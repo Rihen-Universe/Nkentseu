@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxPlanche.h
+// NkVfxFlipbook.h
 // =============================================================================
 // Description :
 //   LES IMAGES ANIMÉES d'une particule (11/12/2026, vfx-7, lot 2 de Tests/agents_14-10/PLAN_vfx.md, section 3) : une
@@ -18,7 +18,7 @@
 //   - Les cases de la planche se touchent AU BIT : le bord droit d'une case est le bord gauche de la suivante (même
 //     calcul), le bord de la planche est exactement 0 et 1 (aucune couture).
 //
-// Banc : tests/test_planche.cpp (NKVFXCore_Tests, critères I1 à I6).
+// Banc : tests/test_flipbook.cpp (NKVFXCore_Tests, critères I1 à I6).
 // =============================================================================
 
 #pragma once

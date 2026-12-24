@@ -9,7 +9,7 @@
 //   - `vfx-courbe-lisse-lineaire` : l'interpolation lisse est faite linéaire : C2 doit rougir.
 // =============================================================================
 
-#include "NKVFXCore/NkVfxCourbe.h"
+#include "NKVFXCore/NkVfxCurve.h"
 
 #include "NKPlatform/NkEnv.h"
 

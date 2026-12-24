@@ -1,11 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxNoyau2D.cpp
+// NkVfxKernel2D.cpp
 // =============================================================================
 // Le noyau sans hôte des effets visuels : regroupement des émissions, champ de distorsion, ruban.
-// Voir NkVfxNoyau2D.h (le pourquoi).
+// Voir NkVfxKernel2D.h (le pourquoi).
 // =============================================================================
 
-#include "NKVFXCore/NkVfxNoyau2D.h"
+#include "NKVFXCore/NkVfxKernel2D.h"
 
 namespace nkentseu {
 	namespace vfx {

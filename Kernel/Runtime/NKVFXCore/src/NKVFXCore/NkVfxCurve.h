@@ -17,7 +17,7 @@
 //   - Une courbe VALIDE a 1 à NK_VFX_KEYS_MAX clés, d'instants dans [0, 1], strictement croissants. Le format refuse
 //     une courbe invalide (lecture et écriture, voir NkVfxFormat.h) ; l'évaluation d'une courbe sans clé rend 0.
 //
-// Banc : tests/test_courbe.cpp (NKVFXCore_Tests, critères C1 à C6).
+// Banc : tests/test_curve.cpp (NKVFXCore_Tests, critères C1 à C6).
 // =============================================================================
 
 #pragma once
