@@ -125,7 +125,10 @@ Executable() { # <dossier> <Debug|Release> <nom de l'exécutable>
 # écrit « clang version », gcc « GCC: (...) »). Lu dans l'objet, pas deviné d'après la commande.
 CompilateurDuMain() { # <dossier du projet> <Debug|Release>
 	local O
-	O="$(find "$1/Build/Obj" -type f -name 'main*.o' -path "*$2*" 2> /dev/null | head -1)"
+	# Jenga nomme l'objet d'après le chemin de la source dans le projet (src/main.cpp -> src_main.o, Builder.py
+	# v2.12.1 l. 1105-1140). ANCIEN : -name 'main*.o', qui ne le trouvait pas (run 51655931555 : « objet main
+	# introuvable »).
+	O="$(find "$1/Build/Obj" -type f \( -name 'src_main.o' -o -name 'main*.o' \) -path "*$2*" 2> /dev/null | head -1)"
 	[ -n "$O" ] || { echo "objet main introuvable"; return; }
 	if readelf -p .comment "$O" 2> /dev/null | grep -q "clang version"; then
 		echo "clang ($(readelf -p .comment "$O" | grep -o 'clang version [0-9.]*' | head -1))"
@@ -223,17 +226,18 @@ EssaiDessin() {
 # Le même projet 3D compilé par g++ (l'apprenant qui n'a installé que gcc : `--toolchain host-gcc`). Les archives du
 # kit viennent de clang, avec la libstdc++ du système : gcc doit les lier. Le compilateur du main.cpp est LU dans
 # son objet (gcc attendu) ; le projet compilé par clang (EssaiDessin) a dit « clang » : l'instrument distingue.
-EssaiGcc() { # <nom> <dossier>
-	local NOM="$1" P="$2" X PNG VERDICT QUI code
+EssaiGcc() { # <nom> <dossier> <dossier du même projet compilé par clang (EssaiDessin)>
+	local NOM="$1" P="$2" PCLANG="$3" X PNG VERDICT QUI QUICLANG code
 	if ! command -v g++ > /dev/null 2>&1; then Noter ROUGE "$NOM" "g++ absent de la machine"; return; fi
 	if ! Construire "$P" "$NOM" Release --toolchain host-gcc; then
 		Noter ROUGE "$NOM : construction" "jenga build --toolchain host-gcc échoue ($(grep -a -i -E "error|erreur" "$J/${NOM}_build_Release.log" | head -1 | cut -c1-200))"
 		return
 	fi
 	QUI="$(CompilateurDuMain "$P" Release)"
-	case "$QUI" in
-		gcc*) Noter VERT "$NOM : construction" "Release ; main.cpp compilé par $QUI ; avertissements : $(Avertissements "$J/${NOM}_build_Release.log")" ;;
-		*) Noter ROUGE "$NOM : construction" "construit, mais main.cpp compilé par $QUI (gcc attendu) : l'essai ne prouve rien"; return ;;
+	QUICLANG="$(CompilateurDuMain "$PCLANG" Release)"
+	case "$QUI/$QUICLANG" in
+		gcc*/clang*) Noter VERT "$NOM : construction" "Release ; main.cpp compilé par $QUI (le projet sans option : $QUICLANG) ; avertissements : $(Avertissements "$J/${NOM}_build_Release.log")" ;;
+		*) Noter ROUGE "$NOM : construction" "main.cpp compilé par « $QUI » (gcc attendu), le projet sans option par « $QUICLANG » (clang attendu) : l'essai ne prouve rien"; return ;;
 	esac
 	X="$(Executable "$P" Release MonProjet)"
 	PNG="$CAPTURES/${NOM}-$MACHINE-Release.png"
@@ -413,7 +417,7 @@ if [ $ROUGES -eq 0 ]; then
 	EssaiPlace "3D-depuis-zero" "$DOC/3D/MonProjet" MonProjet "--images 30 --capture @PNG@"
 
 	NouveauProjet "$DOC/3D gcc/MonProjet" R3D "$ZERO/3D/main.cpp" R3D
-	EssaiGcc "3D-depuis-zero-gcc" "$DOC/3D gcc/MonProjet"
+	EssaiGcc "3D-depuis-zero-gcc" "$DOC/3D gcc/MonProjet" "$DOC/3D/MonProjet"
 
 	NouveauProjet "$DOC/VR kit R3D/MonProjet" R3D "$ZERO/VR/main.cpp" R3D
 	EssaiVR "VR-depuis-zero-kit-R3D" "$DOC/VR kit R3D/MonProjet" R3D
