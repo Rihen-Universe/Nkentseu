@@ -1,0 +1,704 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
+// NKPlanApp/main.cpp — NKPLAN, L'APPLICATION À FENÊTRE (coquille, composants et thème de NKEditorKit).
+//
+//   - à gauche, « Réglages » : ouvrir et enregistrer un .nkplan (la boîte de fichiers du kit), la vue 2D (un niveau
+//     ou le plan de masse), le niveau montré et sa hauteur, l'acrotère des toits plats, le côté de la rue, les
+//     chiffres (emprise au nu extérieur, CES, volumes, règles des pièces). Chaque réglage passe par UNE porte
+//     (NkPlanAppRegler..., NkPlanAppEtat.h) qui change le document et reconstruit la maquette : le plan et le volume
+//     suivent à l'image suivante ;
+//   - au centre, « Plan et volume » : le plan 2D (molette : zoom, glisser : déplacer) et le volume 3D (glisser :
+//     tourner, molette : rapprocher), voir NkPlanAppVues.h.
+//
+// Lancement (depuis la racine Nkentseu) : NKPlan.exe [fichier.nkplan] [--backend=<auto|opengl|dx11|software...>].
+// Sans fichier : l'exemple livré, un plan INVENTÉ (Applications/NKPlan/exemples/maison_exemple.nkplan).
+//
+// LA SONDE DES BANCS (NK_PLAN_SONDE=<dossier>, avec NK_FENETRE_CACHEE=1 et NK_SONDE=1 : aucune fenêtre visible, la
+// vraie souris n'entre pas) : elle enregistre le plan ouvert et compare les octets (aller-retour), photographie le
+// niveau et le plan de masse, change trois réglages par les MÊMES portes que le panneau (acrotère 1,50 m, hauteur du
+// premier niveau + 0,50 m, rue à l'est), rephotographie, compare les empreintes du dessin avant et après, enregistre
+// le plan changé, le relit et le compare. Tout va dans <dossier>/journal.txt ; la fenêtre se ferme seule.
+// (24/12, nkplan-2) PUIS LA SOURIS ET LE CLAVIER, par les gestes de NK_EVENEMENTS (rejoués DANS le processus, après
+// chaque image ; « @sejour.est-1 » vise un bord de pièce par son nom, NkPlanAppPointNomme) : le banc glisse un mur du
+// rez-de-chaussée d'un mètre, vérifie les pièces, les ouvertures et les empreintes, puis enregistre par Ctrl+S et relit
+// le fichier. Le banc ouvre une COPIE de l'exemple : Ctrl+S n'écrit jamais dans exemples/.
+// =============================================================================
+#include "NKPlanApp/NkPlanAppEtat.h"
+#include "NKPlanApp/NkPlanAppVues.h"
+#include "NKPlan/NkPlanDocument.h"
+#include "NKPlan/NkPlanMaquette.h"
+#include "NKPlan/NkPlanSurfaces.h"
+#include "NKPlan/NkPlanFormes.h"
+#include "NKWindow/NKWindow.h"
+#include "NKWindow/NKMain.h"
+#include "NKEditorKit/NkEditorKit.h"
+#include "NKEditorKit/NkEditorCanvasRenderer.h"
+#include "NKEditorKit/NkBoiteFichiers.h"
+#include "NKEditorKit/NkThemeToGui.h"
+#include "NKEditorKit/NkEditorScriptEvenements.h" // (24/12, nkplan-2) les gestes de la sonde, rejoués dans le processus
+#include "NKMemory/NkUniquePtr.h"
+#include "NKPlatform/NkEnv.h"
+#include "NKCore/Text/NkSortie.h"
+#include "NKFileSystem/NkFile.h"
+
+using namespace nkentseu;
+using namespace nkentseu::editorkit;
+
+NKENTSEU_DEFINE_APP_DATA(([]() {
+	NkAppData d{};
+	d.appName = "NKPlan";
+	d.appVersion = "0.1.0";
+	return d;
+})());
+
+namespace {
+
+	struct NkPlanApp {
+			NkEditorShell *shell = nullptr;
+			planapp::NkPlanAppEtat e;
+			planapp::NkPlanAppTeintes teintes;
+			planapp::NkPlanAppEmpreinte empPlan, empVolume;
+			NkBoiteFichiersEtat boite;
+			int boiteBut = 0; ///< 1 : ouvrir ; 2 : enregistrer sous
+			// la sonde
+			NkString sonde;
+			nk_int32 image = 0;
+			nk_uint64 avantNiveau = 0, avantMasse = 0, avantVolume = 0, apresNiveau = 0, apresMasse = 0, apresVolume = 0;
+			double avantBoites = 0.0, avantAcroteres = 0.0;
+			// (24/12, nkplan-2) les gestes de NK_EVENEMENTS (souris et clavier rejoués DANS le processus, jamais la vraie
+			// souris), et les empreintes avant et après le mur glissé
+			NkEditorScriptEvenements script;
+			nk_uint64 avantSourisPlan = 0, avantSourisVolume = 0;
+			nkgui::NkRect zonePlan{0.f, 0.f, 0.f, 0.f}, zoneVolume{0.f, 0.f, 0.f, 0.f}; ///< les deux vues, à la dernière image
+			// (24/12, nkplan-2, lot 2) les lignes du panneau que la sonde vise par leur nom (« @outil.porte »,
+			// « @niveau.1.0 ») : leur rectangle à l'écran, posé à chaque image, et s'il tient dans la découpe du panneau
+			struct Cible {
+					NkString nom;
+					nkgui::NkRect r{0.f, 0.f, 0.f, 0.f};
+					bool visible = false;
+			};
+			NkVector<Cible> cibles;
+			nk_uint64 avantPiecePlan = 0, avantPieceVolume = 0;
+	};
+
+	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
+
+	/// Le nom du fichier sans son dossier.
+	NkString NomCourt(const NkString &chemin) {
+		nk_size debut = 0;
+		for (nk_size i = 0; i < chemin.Length(); ++i)
+			if (chemin[i] == '/' || chemin[i] == '\\')
+				debut = i + 1;
+		return chemin.SubStr(debut);
+	}
+
+	/// Des mètres (un champ du panneau) en unités du plan (0,1 mm), arrondis.
+	nk_int64 Unites(float32 metres) {
+		return plan::NkPlanArrondi(static_cast<double>(metres) * 10000.0);
+	}
+
+	void Recadrer(planapp::NkPlanAppEtat &e) {
+		e.zoom2D = 1.f;
+		e.panX = e.panY = 0.f;
+		e.distance = 0.f;
+	}
+
+	void OuvrirBoite(NkPlanApp &a, int but) {
+		a.boiteBut = but;
+		const NkString depart = a.e.chemin.Empty() ? NkString("Applications/NKPlan/exemples") : a.e.chemin;
+		if (but == 1) {
+			a.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Ouvrir_Fichier, depart.CStr(), "Ouvrir un plan");
+		} else {
+			const NkString nom = a.e.chemin.Empty() ? NkString("plan.nkplan") : NomCourt(a.e.chemin);
+			a.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Enregistrer, depart.CStr(), "Enregistrer le plan", nom.CStr());
+		}
+		a.boite.AjouterFiltre("Plans NKPlan (.nkplan)", "nkplan");
+		a.boite.AjouterFiltre("Tous les fichiers", "*");
+		if (a.shell)
+			a.shell->Reveiller(1.f);
+	}
+
+	void Enregistrer(NkPlanApp &a) {
+		if (a.e.chemin.Empty())
+			OuvrirBoite(a, 2);
+		else
+			(void)planapp::NkPlanAppEnregistrer(a.e, a.e.chemin.CStr());
+	}
+
+	/// (24/12, nkplan-2, lot 2) Le rectangle de la dernière ligne du panneau, sous un nom que la sonde peut viser.
+	void PoserCible(NkPlanApp &a, nkgui::NkGuiContext &ui, const NkString &nom) {
+		const nkgui::NkRect r = ui.lastItemRect;
+		const nkgui::NkRect d = ui.DL().CurrentClip();
+		const bool visible = r.w > 0.f && r.h > 0.f && r.x >= d.x && r.y >= d.y && r.x + r.w <= d.x + d.w + 0.5f && r.y + r.h <= d.y + d.h + 0.5f;
+		for (nk_size k = 0; k < a.cibles.Size(); ++k)
+			if (a.cibles[k].nom == nom) {
+				a.cibles[k].r = r;
+				a.cibles[k].visible = visible;
+				return;
+			}
+		NkPlanApp::Cible c;
+		c.nom = nom;
+		c.r = r;
+		c.visible = visible;
+		a.cibles.PushBack(c);
+	}
+
+	void PoserTeintes(NkPlanApp &a) {
+		const NkTheme &t = a.shell->KitTheme();
+		a.teintes.fond = NkThemeUnpack(t.Get(NkRole::WindowBg));
+		a.teintes.panneau = NkThemeUnpack(t.Get(NkRole::PanelBg));
+		a.teintes.texte = NkThemeUnpack(t.Get(NkRole::Text));
+		a.teintes.texteDoux = NkThemeUnpack(t.Get(NkRole::TextMuted));
+		a.teintes.accent = NkThemeUnpack(t.Get(NkRole::AccentUi));
+	}
+
+	// ── LE PANNEAU DES RÉGLAGES ───────────────────────────────────────────────────────────────────────────────
+	class NkPlanPanneauReglages : public NkEditorPanel {
+		public:
+			explicit NkPlanPanneauReglages(NkPlanApp &a) : NkEditorPanel("nkplan.reglages", "Réglages", NkEditorDockSide::NK_LEFT), mA(a) {
+			}
+			void OnUI(NkEditorFrameContext &ec) override {
+				nkgui::NkGuiContext &ui = ec.Ui();
+				planapp::NkPlanAppEtat &e = mA.e;
+				plan::NkPlanDocument &d = e.doc;
+				// le fichier
+				ec.Text(e.chemin.Empty() ? "Aucun fichier" : NomCourt(e.chemin).CStr());
+				if (e.modifie)
+					ec.Text("modifié, non enregistré");
+				if (ec.Button("Ouvrir..."))
+					OuvrirBoite(mA, 1);
+				ui.SameLine();
+				if (ec.Button("Enregistrer"))
+					Enregistrer(mA);
+				ui.SameLine();
+				if (ec.Button("Enregistrer sous..."))
+					OuvrirBoite(mA, 2);
+				// (24/12, nkplan-2) le dernier changement (mur glissé, réglage) se défait
+				if (!e.annulations.Empty() && ec.Button(NkString::Format("Annuler (%d)", static_cast<int>(e.annulations.Size())).CStr()))
+					(void)planapp::NkPlanAppAnnuler(e);
+				if (!e.message.Empty())
+					nkgui::TextWrapped(ui, e.message.CStr());
+				if (!e.ouvert)
+					return;
+				ec.Separator();
+				// la vue 2D
+				ec.Text("Vue 2D");
+				if (nkgui::Selectable(ui, "Le niveau choisi", !e.masse))
+					e.masse = false;
+				if (d.aTerrain && nkgui::Selectable(ui, "Le plan de masse", e.masse))
+					e.masse = true;
+				if (ec.Button("Recadrer les vues"))
+					Recadrer(e);
+				// (24/12, nkplan-2) ce que fait la souris sur le plan
+				// (nkplan-2, lot 2) l'aide suit l'outil ; avant, une seule phrase :
+				//   "Sur le plan : glisser un mur le déplace (pas de 5 cm), les pièces voisines et les ouvertures suivent ; "
+				//   "glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner."
+				ec.Separator();
+				ec.Text("Outil de la souris sur le plan");
+				static const char *const kOutils[] = {"Sélection##outil_selection", "Porte##outil_porte", "Fenêtre##outil_fenetre", "Gomme##outil_gomme"};
+				static const char *const kCibles[] = {"outil.selection", "outil.porte", "outil.fenetre", "outil.gomme"};
+				for (nk_uint8 k = 0; k < 4; ++k) {
+					const planapp::NkPlanAppOutil o = static_cast<planapp::NkPlanAppOutil>(k);
+					if (nkgui::Selectable(ui, kOutils[k], e.outil == o))
+						e.outil = o;
+					PoserCible(mA, ui, NkString(kCibles[k]));
+				}
+				static const char *const kAides[] = {
+					("Glisser un mur le déplace, les pièces voisines et les ouvertures suivent ; glisser l'intérieur d'une pièce la "
+					 "déplace tout entière, ses fenêtres et ses portes vers le dehors avec elle (pas de 5 cm, plus gros de loin)."),
+					"Cliquer un mur y pose une porte de 0,90 m (entre les deux pièces, ou vers le dehors).",
+					"Cliquer un mur extérieur y pose une fenêtre de 1,20 m (allège 0,90 m, hauteur 1,30 m).",
+					"Cliquer une porte ou une fenêtre la retire."};
+				nkgui::TextWrapped(ui, kAides[static_cast<nk_size>(e.outil)]);
+				nkgui::TextWrapped(ui, "Glisser ailleurs déplace la vue ; molette : zoom. Sur le volume : glisser pour tourner. Ctrl+Z annule.");
+				ec.Separator();
+				// les niveaux, et la hauteur du niveau montré
+				ec.Text("Niveaux");
+				for (nk_size b = 0; b < d.batiments.Size(); ++b)
+					for (nk_size n = 0; n < d.batiments[b].niveaux.Size(); ++n) {
+						const NkString lib = NkString::Format("%s · %s##niv%d_%d", d.batiments[b].nom.CStr(), d.batiments[b].niveaux[n].nom.CStr(),
+															  static_cast<int>(b), static_cast<int>(n));
+						const bool choisi = !e.masse && static_cast<nk_int32>(b) == e.batiment && static_cast<nk_int32>(n) == e.niveau;
+						if (nkgui::Selectable(ui, lib.CStr(), choisi)) {
+							e.batiment = static_cast<nk_int32>(b);
+							e.niveau = static_cast<nk_int32>(n);
+							e.masse = false;
+						}
+						PoserCible(mA, ui, NkString::Format("niveau.%d.%d", static_cast<int>(b), static_cast<int>(n))); // (nkplan-2)
+					}
+				if (const plan::NkPlanNiveau *niv = planapp::NkPlanAppNiveau(e)) {
+					float32 h = static_cast<float32>(niv->h) / 10000.f;
+					if (nkgui::InputFloat(ui, "Hauteur du niveau (m)", h, 0.05f, 2.f, 8.f))
+						(void)planapp::NkPlanAppReglerHauteurNiveau(e, static_cast<nk_size>(e.batiment), static_cast<nk_size>(e.niveau),
+																	Unites(h));
+				}
+				ec.Separator();
+				// l'acrotère des toits plats
+				ec.Text("Acrotère des toits plats");
+				bool regle = d.aAcrotere;
+				if (ec.Checkbox("Hauteur écrite dans le plan", regle))
+					(void)planapp::NkPlanAppReglerAcrotere(e, regle, regle ? plan::NK_PLAN_ACROTERE_HAUTEUR : 0);
+				if (d.aAcrotere) {
+					float32 h = static_cast<float32>(d.acrotere) / 10000.f;
+					if (nkgui::InputFloat(ui, "Hauteur de l'acrotère (m)", h, 0.05f, 0.f, 3.f))
+						(void)planapp::NkPlanAppReglerAcrotere(e, true, Unites(h));
+				} else {
+					ec.Text("0,50 m par défaut (0 : aucun acrotère)");
+				}
+				// le côté de la rue
+				if (d.aTerrain) {
+					ec.Separator();
+					ec.Text("Côté de la rue");
+					const NkString c = d.terrain.coteRue.Empty() ? NkString("sud") : d.terrain.coteRue;
+					static const char *kCotes[4] = {"sud", "nord", "est", "ouest"};
+					for (const char *k : kCotes)
+						if (nkgui::Selectable(ui, NkString::Format("Rue au %s##rue_%s", k, k).CStr(), c == k))
+							(void)planapp::NkPlanAppReglerCoteRue(e, k);
+				}
+				// les chiffres
+				ec.Separator();
+				ec.Text("Chiffres");
+				ec.Text((NkString("Emprise au sol : ") + plan::NkPlanQuartsFr(e.empriseTotale) + " m²").CStr());
+				if (d.aTerrain)
+					ec.Text((NkString("CES : ") + planapp::NkPlanAppMetres(e.ces)).CStr());
+				ec.Text(NkString::Format("Volume des boîtes : %.2f m³", e.volumeBoites).CStr());
+				ec.Text(NkString::Format("Volume des acrotères : %.2f m³", e.volumeAcrotere).CStr());
+				ec.Text(NkString::Format("%d boîtes, %d solides", static_cast<int>(e.maquette.boites.Size()), static_cast<int>(e.solides)).CStr());
+				nkgui::TextWrapped(ui, e.regles.CStr());
+			}
+
+		private:
+			NkPlanApp &mA;
+	};
+
+	// ── LE PANNEAU DES VUES ───────────────────────────────────────────────────────────────────────────────────
+	class NkPlanPanneauVues : public NkEditorPanel {
+		public:
+			explicit NkPlanPanneauVues(NkPlanApp &a) : NkEditorPanel("nkplan.vues", "Plan et volume", NkEditorDockSide::NK_CENTER), mA(a) {
+			}
+			void OnUI(NkEditorFrameContext &ec) override {
+				nkgui::NkGuiContext &ui = ec.Ui();
+				PoserTeintes(mA);
+				// (24/12, nkplan-2) LA HAUTEUR QUI SE VOIT. La région d'un panneau ancré qui défile mesure 1 000 000 px de
+				// haut : AvailHeight seul donnait un cadre d'un million de pixels, le plan et le volume centrés à y = 500 000,
+				// hors de l'écran (capture pendant_souris.bmp du premier banc : les deux vues vides). On la coupe par le
+				// rectangle de découpe, comme NKCode (Panels.h) et NKCharacterStudio (NkCsfPanneaux.cpp). Avant :
+				//   const float32 h = ui.AvailHeight();
+				// Contre-épreuve NK_PLAN_APP_MUTATION=hauteur_brute : la hauteur d'avant, le banc doit rougir (VUES dedans=0).
+				float32 h = ui.AvailHeight();
+				const nkgui::NkRect decoupe = ui.DL().CurrentClip();
+				const float32 visible = (decoupe.y + decoupe.h) - ui.layout.cursor.y - 4.f;
+				static const bool hauteurBrute = []() {
+					const char *v = env::GetEnvVar("NK_PLAN_APP_MUTATION");
+					return v != nullptr && NkString(v) == "hauteur_brute";
+				}();
+				if (visible > 1.f && visible < h && !hauteurBrute)
+					h = visible;
+				const nkgui::NkRect r = ui.NextItemRect(0.f, h > 60.f ? h : 60.f);
+				const float32 w2 = r.w * 0.56f;
+				const nkgui::NkRect gauche{r.x, r.y, w2 - 3.f, r.h};
+				const nkgui::NkRect droite{r.x + w2 + 3.f, r.y, r.w - w2 - 3.f, r.h};
+				mA.zonePlan = gauche;
+				mA.zoneVolume = droite;
+				planapp::NkPlanAppDessinerPlan(ui, gauche, mA.e, mA.teintes, mA.empPlan);
+				planapp::NkPlanAppDessinerVolume(ui, droite, mA.e, mA.teintes, mA.empVolume);
+			}
+
+		private:
+			NkPlanApp &mA;
+	};
+
+	// ── LE MENU, LA SURCOUCHE (la boîte de fichiers), LES COMMANDES ─────────────────────────────────────────────
+	void NkPlanMenus(NkEditorFrameContext &ec, void *user) {
+		NkPlanApp &a = *static_cast<NkPlanApp *>(user);
+		nkgui::NkGuiContext &ui = ec.Ui();
+		if (nkgui::BeginMenu(ui, "Fichier")) {
+			if (nkgui::MenuItem(ui, "Ouvrir...", "Ctrl+O"))
+				OuvrirBoite(a, 1);
+			if (nkgui::MenuItem(ui, "Enregistrer", "Ctrl+S", a.e.ouvert))
+				Enregistrer(a);
+			if (nkgui::MenuItem(ui, "Enregistrer sous...", nullptr, a.e.ouvert))
+				OuvrirBoite(a, 2);
+			if (nkgui::MenuItem(ui, "Quitter"))
+				a.shell->RequestClose();
+			nkgui::EndMenu(ui);
+		}
+		if (nkgui::BeginMenu(ui, "Édition")) { // (24/12, nkplan-2)
+			if (nkgui::MenuItem(ui, "Annuler", "Ctrl+Z", !a.e.annulations.Empty()))
+				(void)planapp::NkPlanAppAnnuler(a.e);
+			nkgui::EndMenu(ui);
+		}
+		if (nkgui::BeginMenu(ui, "Affichage")) {
+			if (nkgui::MenuItem(ui, "Le niveau choisi", nullptr, true, !a.e.masse))
+				a.e.masse = false;
+			if (nkgui::MenuItem(ui, "Le plan de masse", nullptr, a.e.doc.aTerrain, a.e.masse))
+				a.e.masse = true;
+			if (nkgui::MenuItem(ui, "Recadrer les vues"))
+				Recadrer(a.e);
+			nkgui::EndMenu(ui);
+		}
+	}
+
+	void NkPlanSurcouche(NkEditorFrameContext &ec, void *user) {
+		NkPlanApp &a = *static_cast<NkPlanApp *>(user);
+		if (!a.boite.ouverte || ec.ui == nullptr)
+			return;
+		(void)NkBoiteFichiersDessiner(ec.Ui(), a.boite, NkBoiteFichiersStyleDepuisTheme(a.shell->KitTheme()));
+		if (a.boite.annulee)
+			a.boite.annulee = false;
+		if (!a.boite.confirmee)
+			return;
+		a.boite.confirmee = false;
+		if (a.boite.resultats.Empty())
+			return;
+		const NkString chemin = a.boite.resultats[0];
+		if (a.boiteBut == 1 && planapp::NkPlanAppOuvrir(a.e, chemin.CStr()))
+			Recadrer(a.e);
+		else if (a.boiteBut == 2)
+			(void)planapp::NkPlanAppEnregistrer(a.e, chemin.CStr());
+		a.boiteBut = 0;
+	}
+
+	// ── LA SONDE ──────────────────────────────────────────────────────────────────────────────────────────────
+	void Journal(NkPlanApp &a, const NkString &ligne) {
+		const NkString chemin = a.sonde + "/journal.txt";
+		(void)NkFile::AppendAllText(chemin.CStr(), (ligne + "\n").CStr());
+	}
+
+	NkString Photo(NkPlanApp &a, const char *nom) {
+		const NkString chemin = a.sonde + "/" + nom;
+		const bool ok = a.shell->Renderer() && a.shell->Renderer()->CaptureNext(chemin.CStr());
+		return NkString::Format("CAPTURE %s %s", nom, ok ? "demandee" : "refusee");
+	}
+
+	NkString Chiffres(const NkPlanApp &a) {
+		return NkString::Format("boites=%.6f acroteres=%.6f emprise=%lld ces=%lld primitives_plan=%d primitives_volume=%d", a.e.volumeBoites,
+								a.e.volumeAcrotere, static_cast<long long>(a.e.empriseTotale), static_cast<long long>(a.e.ces), a.empPlan.primitives,
+								a.empVolume.primitives);
+	}
+
+	/// (24/12, nkplan-2) Les rectangles d'une pièce d'un niveau, en unités : « x0,y0,x1,y1 » (« absente » sinon).
+	NkString RectsPiece(const plan::NkPlanNiveau *n, const char *id) {
+		if (!n)
+			return NkString("absente");
+		for (nk_size i = 0; i < n->pieces.Size(); ++i) {
+			if (!(n->pieces[i].id == id))
+				continue;
+			NkString s;
+			for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
+				const plan::NkPlanRect &r = n->pieces[i].rects[k];
+				s += NkString::Format("%s%lld,%lld,%lld,%lld", k ? "+" : "", static_cast<long long>(r.x0), static_cast<long long>(r.y0),
+									  static_cast<long long>(r.x1), static_cast<long long>(r.y1));
+			}
+			return s;
+		}
+		return NkString("absente");
+	}
+
+	/// (24/12, nkplan-2) Les portes et fenêtres du niveau montré posées sur le mur vertical x = pos (unités).
+	int OuverturesSurX(const planapp::NkPlanAppEtat &e, nk_int64 pos) {
+		const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+		int c = 0;
+		if (n) {
+			for (nk_size i = 0; i < n->portes.Size(); ++i)
+				c += (n->portes[i].sens == plan::NkPlanSens::NK_V && n->portes[i].pos == pos) ? 1 : 0;
+			for (nk_size i = 0; i < n->fenetres.Size(); ++i)
+				c += (n->fenetres[i].sens == plan::NkPlanSens::NK_V && n->fenetres[i].pos == pos) ? 1 : 0;
+		}
+		return c;
+	}
+
+	/// (24/12, nkplan-2, lot 2) Les portes entre deux pièces (dans un sens ou l'autre ; « dehors » compris) :
+	/// « v,pos,centre,largeur » jointes par « + », « aucune » sinon.
+	NkString PortesEntre(const plan::NkPlanNiveau *n, const char *a, const char *b) {
+		NkString s;
+		for (nk_size i = 0; n && i < n->portes.Size(); ++i) {
+			const plan::NkPlanPorte &p = n->portes[i];
+			if (!((p.a == a && p.b == b) || (p.a == b && p.b == a)))
+				continue;
+			s += NkString::Format("%s%s,%lld,%lld,%lld", s.Empty() ? "" : "+", p.sens == plan::NkPlanSens::NK_V ? "v" : "h", static_cast<long long>(p.pos),
+								  static_cast<long long>(p.centre), static_cast<long long>(p.largeur));
+		}
+		return s.Empty() ? NkString("aucune") : s;
+	}
+
+	/// (24/12, nkplan-2, lot 2) Les fenêtres d'une pièce, même écriture.
+	NkString FenetresDe(const plan::NkPlanNiveau *n, const char *piece) {
+		NkString s;
+		for (nk_size i = 0; n && i < n->fenetres.Size(); ++i) {
+			const plan::NkPlanFenetre &f = n->fenetres[i];
+			if (!(f.piece == piece))
+				continue;
+			s += NkString::Format("%s%s,%lld,%lld,%lld", s.Empty() ? "" : "+", f.sens == plan::NkPlanSens::NK_V ? "v" : "h", static_cast<long long>(f.pos),
+								  static_cast<long long>(f.centre), static_cast<long long>(f.largeur));
+		}
+		return s.Empty() ? NkString("aucune") : s;
+	}
+
+	/// (24/12, nkplan-2, lot 2) Combien de portes et de fenêtres compte le niveau montré.
+	NkString Ouvertures(const planapp::NkPlanAppEtat &e) {
+		const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+		return NkString::Format("portes=%d fenetres=%d", n ? static_cast<int>(n->portes.Size()) : -1, n ? static_cast<int>(n->fenetres.Size()) : -1);
+	}
+
+	/// (24/12, nkplan-2) Le résolveur des noms de NK_EVENEMENTS (« @sejour.est-1 », voir NkPlanAppPointNomme).
+	bool Resoudre(const char *nom, float32 &x, float32 &y) {
+		// (nkplan-2, lot 2) d'abord les lignes du panneau (« @outil.porte », « @niveau.1.0 ») : leur milieu
+		for (nk_size k = 0; gApp && k < gApp->cibles.Size(); ++k) {
+			const NkPlanApp::Cible &c = gApp->cibles[k];
+			if (!(c.nom == nom))
+				continue;
+			x = static_cast<float32>(plan::NkPlanArrondi(static_cast<double>(c.r.x + c.r.w * 0.5f))) + 0.25f;
+			y = static_cast<float32>(plan::NkPlanArrondi(static_cast<double>(c.r.y + c.r.h * 0.5f))) + 0.25f;
+			if (!gApp->sonde.Empty())
+				Journal(*gApp, NkString::Format("CIBLE @%s -> %.2f %.2f visible=%d", nom, static_cast<double>(x), static_cast<double>(y), c.visible ? 1 : 0));
+			return true;
+		}
+		if (!gApp || !planapp::NkPlanAppPointNomme(gApp->e, nom, x, y))
+			return false;
+		const nkgui::NkRect &z = gApp->zonePlan; // le point visé doit tomber DANS la vue du plan, à l'écran
+		const bool dansVue = x >= z.x && y >= z.y && x <= z.x + z.w && y <= z.y + z.h && z.h < 100000.f;
+		if (!gApp->sonde.Empty())
+			Journal(*gApp, NkString::Format("POINT @%s -> %.2f %.2f dans_vue=%d", nom, static_cast<double>(x), static_cast<double>(y), dansVue ? 1 : 0));
+		return true;
+	}
+
+	/// (24/12, nkplan-2) Une vue tient-elle dans la fenêtre (largeur x hauteur) ? Le premier banc a vu les deux vues
+	/// d'un million de pixels de haut, centrées hors de l'écran.
+	bool DansFenetre(const nkgui::NkRect &z, int32 largeur, int32 hauteur) {
+		return z.w > 100.f && z.h > 100.f && z.x >= 0.f && z.y >= 0.f && z.x + z.w <= static_cast<float32>(largeur) + 0.5f &&
+			   z.y + z.h <= static_cast<float32>(hauteur) + 0.5f;
+	}
+
+	void NkPlanApresImage(nkgui::NkGuiContext &ui, int32 largeur, int32 hauteur, void *user) {
+		(void)ui;
+		NkPlanApp &a = *static_cast<NkPlanApp *>(user);
+		// (24/12, nkplan-2) les gestes de cette image (NK_EVENEMENTS), rejoués APRÈS l'image comme le système livre les
+		// siens entre deux images : l'image suivante les lit. Sans la variable, rien n'est joué.
+		a.script.Tick();
+		if (a.sonde.Empty())
+			return;
+		a.shell->Reveiller(1.f);
+		const nk_int32 i = ++a.image;
+		planapp::NkPlanAppEtat &e = a.e;
+		if (i == 4) {
+			// 1. l'aller-retour : le plan ouvert, réécrit tel quel, doit redonner les mêmes octets
+			const NkString sortie = a.sonde + "/aller_retour.nkplan";
+			const bool ecrit = plan::NkPlanEcrireFichier(sortie.CStr(), e.doc);
+			const NkVector<nk_uint8> x = NkFile::ReadAllBytes(e.chemin.CStr()), y = NkFile::ReadAllBytes(sortie.CStr());
+			bool memes = ecrit && x.Size() == y.Size() && x.Size() > 0;
+			for (nk_size k = 0; memes && k < x.Size(); ++k)
+				memes = x[k] == y[k];
+			Journal(a, NkString::Format("ALLER_RETOUR %s octets=%d/%d", memes ? "identique" : "different", static_cast<int>(x.Size()),
+										static_cast<int>(y.Size())));
+			Journal(a, NkString("OUVERT ") + NomCourt(e.chemin) + " titre=" + e.doc.titre);
+			// (nkplan-2, lot 2) les règles des pièces À L'OUVERTURE (le pied disait « à revoir » sur l'exemple livré)
+			Journal(a, NkString::Format("REGLES_OUVERTURE ok=%d", e.reglesOk ? 1 : 0));
+			e.masse = false;
+		} else if (i == 7) {
+			a.avantNiveau = a.empPlan.h;
+			a.avantVolume = a.empVolume.h;
+			a.avantBoites = e.volumeBoites;
+			a.avantAcroteres = e.volumeAcrotere;
+			Journal(a, NkString::Format("VUES plan=%.0f,%.0f,%.0f,%.0f volume=%.0f,%.0f,%.0f,%.0f fenetre=%dx%d dedans=%d", static_cast<double>(a.zonePlan.x),
+										static_cast<double>(a.zonePlan.y), static_cast<double>(a.zonePlan.w), static_cast<double>(a.zonePlan.h),
+										static_cast<double>(a.zoneVolume.x), static_cast<double>(a.zoneVolume.y), static_cast<double>(a.zoneVolume.w),
+										static_cast<double>(a.zoneVolume.h), static_cast<int>(largeur), static_cast<int>(hauteur),
+										(DansFenetre(a.zonePlan, largeur, hauteur) && DansFenetre(a.zoneVolume, largeur, hauteur)) ? 1 : 0));
+			Journal(a, Photo(a, "avant_niveau.bmp"));
+			Journal(a, NkString::Format("AVANT_NIVEAU plan=%016llx volume=%016llx ", static_cast<unsigned long long>(a.avantNiveau),
+										static_cast<unsigned long long>(a.avantVolume)) +
+						   Chiffres(a));
+			e.masse = e.doc.aTerrain;
+		} else if (i == 10) {
+			a.avantMasse = a.empPlan.h;
+			Journal(a, Photo(a, "avant_masse.bmp"));
+			Journal(a, NkString::Format("AVANT_MASSE plan=%016llx", static_cast<unsigned long long>(a.avantMasse)));
+			// 2. les trois réglages, par les portes du panneau
+			const plan::NkPlanNiveau *n0 = (e.doc.batiments.Size() > 0 && e.doc.batiments[0].niveaux.Size() > 0) ? &e.doc.batiments[0].niveaux[0] : nullptr;
+			const bool r1 = planapp::NkPlanAppReglerAcrotere(e, true, 15000);
+			const bool r2 = n0 != nullptr && planapp::NkPlanAppReglerHauteurNiveau(e, 0, 0, n0->h + 5000);
+			const bool r3 = planapp::NkPlanAppReglerCoteRue(e, "est");
+			Journal(a, NkString::Format("REGLAGES acrotere=%d hauteur_niveau=%d cote_rue=%d mutation=%s", r1 ? 1 : 0, r2 ? 1 : 0, r3 ? 1 : 0,
+										planapp::NkPlanAppReglageDebranche() ? "reglage_debranche" : "aucune"));
+		} else if (i == 13) {
+			a.apresMasse = a.empPlan.h;
+			Journal(a, Photo(a, "apres_masse.bmp"));
+			Journal(a, NkString::Format("APRES_MASSE plan=%016llx", static_cast<unsigned long long>(a.apresMasse)));
+			e.masse = false;
+			e.batiment = 0;
+			e.niveau = 0;
+		} else if (i == 16) {
+			a.apresNiveau = a.empPlan.h;
+			a.apresVolume = a.empVolume.h;
+			Journal(a, Photo(a, "apres_niveau.bmp"));
+			Journal(a, NkString::Format("APRES_NIVEAU plan=%016llx volume=%016llx ", static_cast<unsigned long long>(a.apresNiveau),
+										static_cast<unsigned long long>(a.apresVolume)) +
+						   Chiffres(a));
+			// 3. le plan changé, enregistré puis relu : le même document
+			const NkString sortie = a.sonde + "/modifie.nkplan";
+			const bool ecrit = plan::NkPlanEcrireFichier(sortie.CStr(), e.doc);
+			plan::NkPlanDocument relu;
+			plan::NkPlanErreur err;
+			NkString ou;
+			const bool lu = ecrit && plan::NkPlanLireFichier(sortie.CStr(), relu, err);
+			const bool egaux = lu && plan::NkPlanEgaux(e.doc, relu, ou);
+			Journal(a, NkString::Format("RELU %s", egaux ? "identique" : "different") + (ou.Empty() ? NkString() : NkString(" ") + ou));
+			Journal(a, NkString::Format("VERDICT plan_niveau=%s plan_masse=%s volume=%s volume_boites=%s volume_acroteres=%s",
+										a.apresNiveau != a.avantNiveau ? "change" : "identique", a.apresMasse != a.avantMasse ? "change" : "identique",
+										a.apresVolume != a.avantVolume ? "change" : "identique", e.volumeBoites != a.avantBoites ? "change" : "identique",
+										e.volumeAcrotere != a.avantAcroteres ? "change" : "identique"));
+		} else if (i == 19) {
+			// 4. (24/12, nkplan-2) LA SOURIS : le banc glisse le mur x = 14 m du rez-de-chaussée (séjour | chambre et
+			// escalier) d'un mètre vers l'ouest par les gestes de NK_EVENEMENTS (appui image 22, glisser 24 et 26,
+			// relâchement 28), puis Ctrl+S (image 34) l'enregistre dans le fichier ouvert (une COPIE de l'exemple)
+			a.avantSourisPlan = a.empPlan.h;
+			a.avantSourisVolume = a.empVolume.h;
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("SOURIS_AVANT sejour=%s ch=%s esc=%s ouvertures_x14=%d ouvertures_x13=%d cadrage=%d", RectsPiece(n, "sejour").CStr(),
+										RectsPiece(n, "ch").CStr(), RectsPiece(n, "esc").CStr(), OuverturesSurX(e, 140000), OuverturesSurX(e, 130000),
+										e.cadrage.valide ? 1 : 0));
+		} else if (i == 27) {
+			// le glisser à -1 m (joué à l'image 26) est vu ; la photo prend l'image suivante, bouton toujours tenu
+			Journal(a, Photo(a, "pendant_souris.bmp"));
+			Journal(a, NkString::Format("PENDANT_SOURIS tenu=%d delta=%lld", e.glisseMur ? 1 : 0, static_cast<long long>(e.deltaMur)));
+		} else if (i == 31) {
+			Journal(a, Photo(a, "apres_souris.bmp"));
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("SOURIS_APRES sejour=%s ch=%s esc=%s ouvertures_x14=%d ouvertures_x13=%d modifie=%d plan=%s volume=%s",
+										RectsPiece(n, "sejour").CStr(), RectsPiece(n, "ch").CStr(), RectsPiece(n, "esc").CStr(), OuverturesSurX(e, 140000),
+										OuverturesSurX(e, 130000), e.modifie ? 1 : 0, a.empPlan.h != a.avantSourisPlan ? "change" : "identique",
+										a.empVolume.h != a.avantSourisVolume ? "change" : "identique") +
+						   " message=" + e.message);
+		} else if (i == 38) {
+			// 5. ce que Ctrl+S a écrit : le fichier ouvert, relu, doit être le document à l'écran
+			plan::NkPlanDocument relu;
+			plan::NkPlanErreur err;
+			NkString ou;
+			const bool lu = plan::NkPlanLireFichier(e.chemin.CStr(), relu, err);
+			const bool egaux = lu && plan::NkPlanEgaux(e.doc, relu, ou);
+			// le séjour relu : le même niveau (bâtiment et rang) que celui montré
+			const nk_size b = static_cast<nk_size>(e.batiment), nv = static_cast<nk_size>(e.niveau);
+			const plan::NkPlanNiveau *n = (lu && b < relu.batiments.Size() && nv < relu.batiments[b].niveaux.Size()) ? &relu.batiments[b].niveaux[nv] : nullptr;
+			Journal(a, NkString::Format("ENREGISTRE_CLAVIER %s modifie=%d relu_sejour=%s fichier=%s", egaux ? "identique" : "different", e.modifie ? 1 : 0,
+										RectsPiece(n, "sejour").CStr(), NomCourt(e.chemin).CStr()));
+		} else if (i == 44) {
+			// 6. Ctrl+Z (image 40) : le mur revient à x = 14 m, le document redevient « modifié »
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("ANNULE sejour=%s ch=%s ouvertures_x14=%d modifie=%d reste=%d", RectsPiece(n, "sejour").CStr(), RectsPiece(n, "ch").CStr(),
+										OuverturesSurX(e, 140000), e.modifie ? 1 : 0, static_cast<int>(e.annulations.Size())));
+		} else if (i == 51) {
+			// 7. (24/12, nkplan-2, lot 2) LA PIÈCE ENTIÈRE : le niveau « Jardin » est choisi au panneau par la souris de la
+			// sonde (appui 46, relâchement 48 sur « @niveau.1.0 »), puis le local est glissé de -0,50 m en x et +1 m en y
+			// (appui 52 au centre, glisser 54 et 56, relâchement 58) ; sa porte vers le dehors le suit
+			a.avantPiecePlan = a.empPlan.h;
+			a.avantPieceVolume = a.empVolume.h;
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("PIECE_AVANT niveau=%d.%d loc=%s porte_loc=%s gar=%s cadrage=%d", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										RectsPiece(n, "loc").CStr(), PortesEntre(n, "loc", "dehors").CStr(), RectsPiece(n, "gar").CStr(), e.cadrage.valide ? 1 : 0));
+		} else if (i == 57) {
+			Journal(a, Photo(a, "pendant_piece.bmp"));
+			Journal(a, NkString::Format("PENDANT_PIECE tenu=%d dx=%lld dy=%lld", e.glissePiece ? 1 : 0, static_cast<long long>(e.deltaPX),
+										static_cast<long long>(e.deltaPY)));
+		} else if (i == 61) {
+			Journal(a, Photo(a, "apres_piece.bmp"));
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("PIECE_APRES loc=%s porte_loc=%s gar=%s modifie=%d plan=%s volume=%s", RectsPiece(n, "loc").CStr(),
+										PortesEntre(n, "loc", "dehors").CStr(), RectsPiece(n, "gar").CStr(), e.modifie ? 1 : 0,
+										a.empPlan.h != a.avantPiecePlan ? "change" : "identique", a.empVolume.h != a.avantPieceVolume ? "change" : "identique") +
+							   " message=" + e.message);
+		} else if (i == 69) {
+			// 8. LES OUVERTURES : retour au rez-de-chaussée (62-64), l'outil Fenêtre (66-68) ; une fenêtre au clic sur le
+			// mur est de l'escalier (70), l'outil Porte (74-76), une porte au clic sur le mur nord de la chambre (78),
+			// l'outil Gomme (82-84), la souris amenée sur la fenêtre de l'escalier (85), qui est retirée d'un clic (88-90)
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("OUTILS_AVANT niveau=%d.%d outil=%d fenetres_esc=%s portes_ch_esc=%s ", static_cast<int>(e.batiment), static_cast<int>(e.niveau),
+										static_cast<int>(e.outil), FenetresDe(n, "esc").CStr(), PortesEntre(n, "ch", "esc").CStr()) +
+						   Ouvertures(e));
+		} else if (i == 73) {
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("FENETRE_POSEE fenetres_esc=%s ", FenetresDe(n, "esc").CStr()) + Ouvertures(e) + " message=" + e.message);
+		} else if (i == 81) {
+			Journal(a, Photo(a, "apres_outils.bmp"));
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("PORTE_POSEE outil=%d portes_ch_esc=%s ", static_cast<int>(e.outil), PortesEntre(n, "ch", "esc").CStr()) + Ouvertures(e) +
+						   " message=" + e.message);
+		} else if (i == 86) {
+			// la souris amenée sur la fenêtre de l'escalier (85), sans appui : la gomme la surligne
+			Journal(a, Photo(a, "gomme_survol.bmp"));
+			Journal(a, NkString::Format("GOMME_SURVOL trouve=%d porte=%d", e.ouvertureSurvol.trouve ? 1 : 0, e.ouvertureSurvol.porte ? 1 : 0));
+		} else if (i == 92) {
+			Journal(a, Photo(a, "apres_gomme.bmp"));
+			const plan::NkPlanNiveau *n = planapp::NkPlanAppNiveau(e);
+			Journal(a, NkString::Format("GOMME outil=%d fenetres_esc=%s portes_ch_esc=%s ", static_cast<int>(e.outil), FenetresDe(n, "esc").CStr(),
+										PortesEntre(n, "ch", "esc").CStr()) +
+						   Ouvertures(e) + NkString::Format(" annulations=%d message=", static_cast<int>(e.annulations.Size())) + e.message);
+		} else if (i == 95) {
+			Journal(a, NkString("FIN"));
+			a.shell->RequestClose();
+		}
+	}
+
+} // namespace
+
+int nkmain(const NkEntryState &state) {
+	// l'application tient le document et la maquette : sur le TAS, jamais sur la pile
+	auto shell = memory::NkMakeUnique<NkEditorShell>();
+	auto app = memory::NkMakeUnique<NkPlanApp>();
+	if (!shell || !app)
+		return -1;
+	NkPlanApp &a = *app;
+	a.shell = shell.Get();
+	gApp = &a;
+	NkScriptEvenementsResolveur() = &Resoudre; // « @<pièce>.<côté>[±m] » dans NK_EVENEMENTS
+
+	NkString fichier("Applications/NKPlan/exemples/maison_exemple.nkplan");
+	NkString dorsal;
+	for (nk_size ai = 1; ai < state.args.Size(); ++ai) {
+		if (state.args[ai].StartsWith("--backend="))
+			dorsal = NkString(state.args[ai].SubStr(10));
+		else if (!state.args[ai].StartsWith("--"))
+			fichier = state.args[ai];
+	}
+	const char *sonde = env::GetEnvVar("NK_PLAN_SONDE");
+	if (sonde && *sonde) {
+		a.sonde = NkString(sonde);
+		(void)NkFile::WriteAllText((a.sonde + "/journal.txt").CStr(), "NKPlan sonde\n");
+	}
+
+	NkEditorShellConfig cfg;
+	cfg.title = "NKPlan";
+	cfg.width = 1440;
+	cfg.height = 900;
+	static NkEditorCanvasRenderer canvasRenderer; // le shell ne possède pas le dorsal : il doit lui survivre
+	cfg.renderer = &canvasRenderer;
+	if (!dorsal.Empty() && !NkEditorGfxApiFromName(dorsal.CStr(), cfg.graphicsApi))
+		NkFprintf(NkFlux::Erreur, "[NKPlan] dorsal « %s » inconnu (%s) : dorsal auto\n", dorsal.CStr(), NkEditorGfxApiChoices());
+	if (!shell->Init(cfg))
+		return -1;
+	shell->ApplyTheme(NkTheme::Dark());
+	shell->SetActivityBars(false, false);
+	PoserTeintes(a);
+
+	if (!planapp::NkPlanAppOuvrir(a.e, fichier.CStr())) {
+		NkFprintf(NkFlux::Erreur, "[NKPlan] %s\n", a.e.message.CStr());
+		if (!a.sonde.Empty())
+			Journal(a, NkString("OUVERTURE refusee ") + a.e.message);
+	}
+
+	static NkPlanPanneauReglages reglages(a);
+	static NkPlanPanneauVues vues(a);
+	shell->AddPanel(&reglages);
+	shell->AddPanel(&vues);
+	shell->SetMenuBar(&NkPlanMenus, &a);
+	shell->SetOverlay(&NkPlanSurcouche, &a);
+	shell->RetirerCommandesDuKit();
+	shell->RegisterCommand("Ouvrir un plan", +[](void *u) { OuvrirBoite(*static_cast<NkPlanApp *>(u), 1); }, &a, "Ctrl+O");
+	shell->RegisterCommand("Enregistrer le plan", +[](void *u) { Enregistrer(*static_cast<NkPlanApp *>(u)); }, &a, "Ctrl+S");
+	shell->RegisterCommand("Enregistrer le plan sous", +[](void *u) { OuvrirBoite(*static_cast<NkPlanApp *>(u), 2); }, &a);
+	shell->RegisterCommand("Recadrer les vues", +[](void *u) { Recadrer(static_cast<NkPlanApp *>(u)->e); }, &a);
+	shell->RegisterCommand("Annuler le dernier changement", +[](void *u) { (void)planapp::NkPlanAppAnnuler(static_cast<NkPlanApp *>(u)->e); }, &a,
+						   "Ctrl+Z"); // (24/12, nkplan-2)
+	shell->SetApresImage(&NkPlanApresImage, &a);
+	return shell->Run();
+}

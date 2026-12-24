@@ -438,6 +438,25 @@ namespace {
 			Verdict(rouge, nom.CStr(), rouge ? NkString("rouge comme attendu : « ") + V[k].attendu + " »"
 											 : NkString("la violation n'est pas vue (écarts : ") + vu + ")");
 		}
+		// (24/12, nkplan-2) LE TROU SE MESURE PAR BLOC : un abri posé à 5 m de la maison, au même niveau, n'est pas un
+		// trou entre les pièces (avant : la boîte unique du niveau comptait l'espace entre les deux). L'encoche de
+		// « regle_voit_trou » ci-dessus, elle, reste dans le bloc de la maison et reste vue. Contre-épreuve :
+		// NK_PLAN_MUTATION=trou_boite_unique (la boîte unique) doit rougir ce contrôle.
+		{
+			NkPlanDocument d = base;
+			NkPlanNiveau *n = const_cast<NkPlanNiveau *>(Niveau(d, "rdc"));
+			if (n) {
+				NkPlanPiece abri;
+				abri.id = "abri";
+				abri.type = "magasin";
+				abri.nom = "Abri";
+				abri.rects.PushBack(NkPlanRect{200000, 50000, 230000, 80000});
+				n->pieces.PushBack(abri);
+			}
+			const bool sansTrou = n != nullptr && Ecarts(d, nullptr, vu);
+			Verdict(sansTrou, "regle_trou_par_bloc",
+					sansTrou ? NkString("un abri séparé au même niveau : aucun écart") : NkString("faux trou entre deux bâtisses (écarts : ") + vu + ")");
+		}
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------

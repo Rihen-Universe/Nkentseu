@@ -641,6 +641,9 @@ with workspace("Nkentseu", location="."):
     # includeprive() le temps de l'integration : sans le dossier, rien n'est inclus et rien ne casse.
     with includeprive("Kernel/Runtime/NKPlan/NKPlan.jenga"):
         pass
+    # (24/12/2026, nkplan-1) NKPlan.exe, l'application a fenetre (NKEditorKit) : ouvrir, voir en 2D et en 3D, regler.
+    with includeprive("Applications/NKPlan/NKPlan.jenga"):
+        pass
 
     # NKBlueprint (26/11/2026, PRIVE ; decision de Rodolf : « oui » ; agent scripts-9) : le format et la machine des
     # Blueprints, dans le sous-module prive Kernel/Blueprint (depot Rihen-Universe/NKBlueprint), comme Kernel/AI.
