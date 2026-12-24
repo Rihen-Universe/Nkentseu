@@ -1,11 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxProducer.cpp
+// NkVfxProducer.cpp : le producteur sans hôte, qui fait naître, bouger et mourir les particules par pas fixe
+// (voir NkVfxProducer.h).
 // =============================================================================
-// Le producteur sans hôte (voir NkVfxProducer.h).
-//
 // Un pas, dans cet ordre (l'ordre fait partie du résultat) :
 //   1. chaque particule vieillit ; celle dont l'âge atteint la vie MEURT à sa dernière position (son sous-émetteur
-//      de mort est annoncé) ; les autres bougent (gravité, frein exact exp(-frein·h), courbe de vitesse) et prennent
+//      de mort est annoncé) ; les autres bougent (gravité, frein exact exp(-drag·h), courbe de vitesse) et prennent
 //      leur allure à leur âge (taille, couleur, angle, image). La mémoire est compactée SANS changer l'ordre ;
 //   2. chaque émetteur, dans l'ordre, lâche sa rafale (au premier pas) puis son débit (tant qu'il boucle ou que son
 //      âge est sous sa durée) ; chaque naissance annonce son sous-émetteur de naissance ;
@@ -29,6 +28,7 @@ namespace nkentseu {
 
 		namespace {
 
+			/// Vrai si la contre-épreuve `name` est demandée par NK_WS_MUTATION (comparaison exacte du texte).
 			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				if (m == nullptr || name == nullptr) {
@@ -51,7 +51,7 @@ namespace nkentseu {
 				return x;
 			}
 
-			/// Le tirage n° `canal` de la particule d'indice `indice` sous la clé `cle`.
+			/// Le tirage n° `channel` de la particule d'indice `index` sous la clé `key`.
 			uint32 DrawHash(uint32 key, uint32 index, uint32 channel) noexcept {
 				return MixBits(MixBits(key ^ (index * 0x85EBCA6Bu + 0x27D4EB2Fu)) + channel * 0x9E3779B9u);
 			}
@@ -61,10 +61,12 @@ namespace nkentseu {
 				return static_cast<float32>(h >> 8) * (1.f / 16777216.f);
 			}
 
+			/// Le point à la fraction `t` du chemin de `a` à `b`.
 			float32 Lerp(float32 a, float32 b, float32 t) noexcept {
 				return a + (b - a) * t;
 			}
 
+			/// Deux couleurs RGBA mélangées canal par canal, arrondies et bornées à [0, 255].
 			uint32 LerpColor(uint32 a, uint32 b, float32 t) noexcept {
 				uint32 r = 0u;
 				for (uint32 k = 0u; k < 4u; ++k) {
@@ -78,6 +80,7 @@ namespace nkentseu {
 				return r;
 			}
 
+			/// Vrai si deux noms d'émetteur sont égaux (au plus NK_VFX_NAME_MAX octets comparés).
 			bool SameName(const char *a, const char *b) noexcept {
 				for (uint32 i = 0u; i < NK_VFX_NAME_MAX; ++i) {
 					if (a[i] != b[i]) {
@@ -90,7 +93,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// L'indice de l'émetteur nommé `nom` dans `s`, ou -1.
+			/// L'indice de l'émetteur nommé `name` dans `s`, ou -1.
 			int32 EmitterIndex(const NkVfxSystem &s, const char *name) noexcept {
 				if (name[0] == '\0') {
 					return -1;
@@ -104,11 +107,13 @@ namespace nkentseu {
 				return -1;
 			}
 
+			/// Les contre-épreuves de ce fichier.
 			struct Mutations {
 					bool silentSub;
 					bool shiftedIndex;
 			};
 
+			/// Les contre-épreuves, lues au premier appel puis gardées (un pas les consulte pour chaque particule).
 			const Mutations &ReadMutations() noexcept {
 				static const Mutations m = {MutationRequested("vfx-sous-muet"),
 											MutationRequested("vfx-producteur-indice-decale")};
@@ -117,6 +122,7 @@ namespace nkentseu {
 
 		} // namespace
 
+		// Repartir de zéro : aucune particule, bilan vide, et pour chaque émetteur sa clé de tirage et ses cibles.
 		void NkVfxProducer::Start(const NkVfxSystem &s, NkVfxParticle *pool, uint32 capacity) noexcept {
 			mSystem = &s;
 			mPool = pool;
@@ -148,6 +154,7 @@ namespace nkentseu {
 			}
 		}
 
+		// L'allure d'une particule à son âge relatif : taille, couleur, angle et image de la planche.
 		void NkVfxProducer::UpdateAppearance(NkVfxParticle &p) const noexcept {
 			const NkVfxEmitter &em = mSystem->emitters[p.emitter];
 			float32 u = p.life > 0.f ? p.age / p.life : 1.f;
@@ -164,6 +171,7 @@ namespace nkentseu {
 			p.frame = em.flipbook.present ? NkVfxFrameAtTime(em.flipbook, p.age, p.life, p.draw) : 0u;
 		}
 
+		// Annonce une sous-naissance : si l'émetteur a une cible et que la chance le veut, l'événement entre dans la file.
 		void NkVfxProducer::QueueEvent(uint32 e, const NkVfxParticle &p, bool onDeath) noexcept {
 			const int32 target = onDeath ? mDeathTarget[e] : mBirthTarget[e];
 			if (target < 0) {
@@ -176,6 +184,8 @@ namespace nkentseu {
 			if (!(UnitFloat(DrawHash(key, p.index, 7u)) < sub.chance)) {
 				return; // la chance a dit non
 			}
+
+			// La file pleine perd l'événement, et le compte ; sinon il garde la position et la vitesse héritée.
 			if (mEventCount >= NK_VFX_EVENTS_MAX) {
 				++mStats.lostEvents;
 				return;
@@ -193,9 +203,12 @@ namespace nkentseu {
 			ev.parent = static_cast<uint8>(e);
 		}
 
+		// Une naissance : refusée et comptée si un plafond mord, sinon tirée de (clé, indice) et rangée dans la mémoire.
 		bool NkVfxProducer::Spawn(uint32 e, uint32 key, uint32 index, float32 x0, float32 y0, float32 hvx,
 									 float32 hvy, uint8 generation) noexcept {
 			const NkVfxEmitter &em = mSystem->emitters[e];
+
+			// Les deux plafonds : celui de l'émetteur, puis celui du système.
 			if (mStates[e].alive >= em.maxParticles) {
 				++mStats.rejectedByEmitter;
 				return false;
@@ -204,6 +217,8 @@ namespace nkentseu {
 				++mStats.rejectedByCap;
 				return false;
 			}
+
+			// La vie, puis la position dans la zone (chaque tirage a son canal).
 			NkVfxParticle p;
 			p.emitter = static_cast<uint8>(e);
 			p.generation = generation;
@@ -230,6 +245,8 @@ namespace nkentseu {
 				default:
 					break;
 			}
+
+			// La vitesse tirée autour de la direction, plus celle héritée du parent.
 			const float32 angle = em.direction + (UnitFloat(DrawHash(key, index, 3u)) * 2.f - 1.f) * em.spread;
 			const float32 speed = Lerp(em.minSpeed, em.maxSpeed, UnitFloat(DrawHash(key, index, 4u)));
 			p.x = x0 + dx;
@@ -238,6 +255,8 @@ namespace nkentseu {
 			p.vy = speed * math::NkSin(angle) + hvy;
 			p.draw = DrawHash(key, index, 5u);
 			UpdateAppearance(p);
+
+			// La particule entre dans la mémoire, comptée, et annonce son sous-émetteur de naissance.
 			mPool[mCount++] = p;
 			++mStates[e].alive;
 			++mStats.births;
@@ -248,6 +267,7 @@ namespace nkentseu {
 			return true;
 		}
 
+		// Un pas fixe, dans l'ordre décrit en tête du fichier.
 		void NkVfxProducer::Step() noexcept {
 			if (mSystem == nullptr || mPool == nullptr) {
 				return;
@@ -256,6 +276,7 @@ namespace nkentseu {
 			const float32 h = NK_VFX_STEP;
 			++mStats.steps;
 			mEventCount = 0u;
+
 			// 1. vieillir, mourir, bouger.
 			uint32 w = 0u;
 			for (uint32 i = 0u; i < mCount; ++i) {
@@ -272,6 +293,8 @@ namespace nkentseu {
 					}
 					continue;
 				}
+
+				// Une vivante : la gravité, le frein exact, puis le déplacement multiplié par la courbe de vitesse.
 				p.vy -= em.gravity * h;
 				p.vx += em.gravityX * h; // (point 4 du lot 2) la composante horizontale, > 0 vers +x
 				if (em.drag > 0.f) {
@@ -286,6 +309,7 @@ namespace nkentseu {
 				mPool[w++] = p;
 			}
 			mCount = w;
+
 			// 2. émettre.
 			const uint32 n = s.emitterCount < NK_VFX_EMITTERS_MAX ? s.emitterCount : NK_VFX_EMITTERS_MAX;
 			for (uint32 e = 0u; e < n; ++e) {
@@ -310,6 +334,7 @@ namespace nkentseu {
 				}
 				state.age += h;
 			}
+
 			// 3. les sous-naissances, dans l'ordre d'arrivée.
 			for (uint32 q = 0u; q < mEventCount; ++q) {
 				const Event ev = mEvents[q];
@@ -323,6 +348,7 @@ namespace nkentseu {
 			}
 		}
 
+		// Avancer de `dt` : des pas entiers, au plus NK_VFX_STEPS_PER_CALL_MAX ; le reste attend, le retard est jeté.
 		uint32 NkVfxProducer::Advance(float32 dt) noexcept {
 			if (!(dt > 0.f)) {
 				return 0u;

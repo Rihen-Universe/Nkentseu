@@ -1,9 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxFormat.cpp
+// NkVfxFormat.cpp : l'écriture et la lecture du texte .nkvfx, par une seule table des champs (voir NkVfxFormat.h).
 // =============================================================================
-// Le texte .nkvfx v1 : une seule table des champs (section, clé, genre, décalage) sert à l'ÉCRITURE et à la LECTURE,
-// pour que les deux ne divergent jamais (un champ ajouté à la table est écrit ET lu). Voir NkVfxFormat.h.
-// (11/12/2026, vfx-7) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`depuis`) ; la
+// Une seule table des champs (section, clé, genre, décalage) sert à l'ÉCRITURE et à la LECTURE, pour que les deux ne
+// divergent jamais (un champ ajouté à la table est écrit ET lu).
+// (11/12/2026, vfx-7) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`sinceVersion`) ; la
 // lecture d'un texte « nkvfx 1 » refuse ce qui vient après la 1 ; l'écriture rend « nkvfx 2 ».
 //
 // Pourquoi 9 chiffres suffisent toujours (à l'écriture, on vérifie quand même, par la lecture elle-même) : un
@@ -24,7 +24,7 @@ namespace nkentseu {
 
 		namespace {
 
-			/// Vrai si la contre-épreuve `nom` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Deux vivent
+			/// Vrai si la contre-épreuve `name` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Deux vivent
 			/// ici : `vfx-format-six-chiffres` (6 chiffres au plus et pas de repli sur les bits : F1 et F3 doivent
 			/// rougir) et `vfx-format-laxiste` (une clé inconnue est ignorée au lieu d'être refusée : F5 doit rougir).
 			/// (vfx-7) Une troisième : `vfx-format-version-ignoree` (une section ou une clé de la v2 passe dans un texte
@@ -64,6 +64,7 @@ namespace nkentseu {
 			/// Ce que la section décrit : le système, ou l'émetteur en cours.
 			enum class FieldOwner : uint8 { NK_FieldOwner_System, NK_FieldOwner_Emitter };
 
+			/// Un champ du texte : sa clé, son genre et où il vit dans le système ou l'émetteur.
 			struct Field {
 					const char *key;
 					FieldKind kind;
@@ -74,6 +75,7 @@ namespace nkentseu {
 			/// Pas de module « présent » pour une section qui n'est pas facultative.
 			constexpr uint32 NO_FLAG = 0xFFFFFFFFu;
 
+			/// Une section du texte : son mot, son porteur, son drapeau « présent » et ses champs.
 			struct Section {
 					const char *keyword;
 					FieldOwner owner;
@@ -86,14 +88,16 @@ namespace nkentseu {
 					const char *(*check)(const uint8 *base);
 			};
 
-#define NK_VFX_FIELD_S(key, genre, membre)                                                                             \
-	{key, FieldKind::genre, static_cast<uint32>(__builtin_offsetof(NkVfxSystem, membre)), 1}
-#define NK_VFX_FIELD_E(key, genre, membre)                                                                             \
-	{key, FieldKind::genre, static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, membre)), 1}
+/// Un champ du système, puis un champ de l'émetteur, tous deux de la version 1.
+#define NK_VFX_FIELD_S(key, kind, member)                                                                              \
+	{key, FieldKind::kind, static_cast<uint32>(__builtin_offsetof(NkVfxSystem, member)), 1}
+#define NK_VFX_FIELD_E(key, kind, member)                                                                              \
+	{key, FieldKind::kind, static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, member)), 1}
 /// (vfx-7) Un champ de la version 2 ajouté à une section de la version 1 (une section v2 entière porte sa version).
-#define NK_VFX_FIELD_E2(key, genre, membre)                                                                            \
-	{key, FieldKind::genre, static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, membre)), 2}
+#define NK_VFX_FIELD_E2(key, kind, member)                                                                             \
+	{key, FieldKind::kind, static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, member)), 2}
 
+			// Les champs de chaque section, dans l'ordre d'écriture ; les clés sont les mots français du texte.
 			const Field kSystem[] = {
 				NK_VFX_FIELD_S("graine", NK_FieldKind_Integer, seed), NK_VFX_FIELD_S("plafond", NK_FieldKind_Integer, cap),
 				NK_VFX_FIELD_S("espace", NK_FieldKind_Space, space), NK_VFX_FIELD_S("dimension", NK_FieldKind_Dimension, dimension)};
@@ -159,10 +163,12 @@ namespace nkentseu {
 				NK_VFX_FIELD_E("scintillement", NK_FieldKind_Real, lighting.flicker),
 				NK_VFX_FIELD_E("ombres", NK_FieldKind_Boolean, lighting.shadows)};
 
-			// (vfx-7) Les vérifications des modules entiers (Section::verifier).
+			// (vfx-7) Les vérifications des modules entiers (Section::check) : nul si valide, sinon la raison.
 			const NkVfxEmitter &EmitterOf(const uint8 *base) noexcept {
 				return *reinterpret_cast<const NkVfxEmitter *>(base);
 			}
+
+			// Les trois courbes et le dégradé : des clés aux instants croissants dans [0, 1].
 			const char *CheckSpeedCurve(const uint8 *base) noexcept {
 				return NkVfxCurveValid(EmitterOf(base).speedCurve) ? nullptr : "courbe sans cle ou desordonnee";
 			}
@@ -175,10 +181,14 @@ namespace nkentseu {
 			const char *CheckGradient(const uint8 *base) noexcept {
 				return NkVfxGradientValid(EmitterOf(base).gradient) ? nullptr : "degrade sans cle ou desordonne";
 			}
+
+			// La planche : des côtés dans leurs bornes et une cadence finie.
 			const char *CheckFlipbook(const uint8 *base) noexcept {
 				return NkVfxFlipbookValid(EmitterOf(base).flipbook) ? nullptr
 																  : "planche hors bornes (1 a 64 cases par cote)";
 			}
+
+			// Un sous-émetteur : une cible nommée, un nombre dans [1, 64], une chance dans [0, 1], un héritage fini.
 			const char *CheckSubEmitter(const NkVfxModuleSubEmitter &s) noexcept {
 				if (s.target[0] == '\0') {
 					return "sous-emetteur sans cible";
@@ -194,6 +204,8 @@ namespace nkentseu {
 				}
 				return nullptr;
 			}
+
+			// Les deux sous-émetteurs d'un émetteur passent par la même règle.
 			const char *CheckSubOnBirth(const uint8 *base) noexcept {
 				return CheckSubEmitter(EmitterOf(base).subOnBirth);
 			}
@@ -201,6 +213,7 @@ namespace nkentseu {
 				return CheckSubEmitter(EmitterOf(base).subOnDeath);
 			}
 
+			/// Vrai si deux noms d'émetteur sont égaux (au plus NK_VFX_NAME_MAX octets comparés).
 			bool SameName(const char *a, const char *b) noexcept {
 				for (uint32 i = 0u; i < NK_VFX_NAME_MAX; ++i) {
 					if (a[i] != b[i]) {
@@ -218,6 +231,8 @@ namespace nkentseu {
 			const char *CheckLinks(const NkVfxSystem &s) noexcept {
 				const uint32 n = s.emitterCount < NK_VFX_EMITTERS_MAX ? s.emitterCount : NK_VFX_EMITTERS_MAX;
 				int32 to[NK_VFX_EMITTERS_MAX][2] = {};
+
+				// Chaque lien se résout en indice d'émetteur : une cible inconnue ou soi-même est refusée.
 				for (uint32 e = 0u; e < n; ++e) {
 					const NkVfxModuleSubEmitter *links[2] = {&s.emitters[e].subOnBirth, &s.emitters[e].subOnDeath};
 					for (uint32 k = 0u; k < 2u; ++k) {
@@ -239,10 +254,11 @@ namespace nkentseu {
 						}
 					}
 				}
+
 				// Un cycle : en partant de chaque émetteur, une chaîne de plus de n liens repasse forcément par un
 				// émetteur déjà vu. On suit toutes les chaînes jusqu'à n + 1 liens (n <= 8, deux liens chacun).
 				for (uint32 e = 0u; e < n; ++e) {
-					uint32 front = 1u << e; // les émetteurs atteints en exactement `pas` liens
+					uint32 front = 1u << e; // les émetteurs atteints en exactement `step` liens
 					for (uint32 step = 0u; step <= n && front != 0u; ++step) {
 						uint32 next = 0u;
 						for (uint32 a = 0u; a < n; ++a) {
@@ -264,6 +280,7 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+/// Le nombre d'éléments d'un tableau, et le décalage du drapeau « présent » d'un module de l'émetteur.
 #define NK_VFX_COUNT(t) static_cast<uint32>(sizeof(t) / sizeof(t[0]))
 #define NK_VFX_FLAG(module) static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, module.present))
 
@@ -338,6 +355,7 @@ namespace nkentseu {
 			// Petits outils de texte
 			// -----------------------------------------------------------------
 
+			/// Vrai si les `na` octets de `a` forment exactement le texte `b` (terminé par un zéro).
 			bool Equal(const char *a, uint32 na, const char *b) noexcept {
 				uint32 i = 0u;
 				for (; i < na; ++i) {
@@ -348,10 +366,12 @@ namespace nkentseu {
 				return b[i] == '\0';
 			}
 
+			/// Vrai pour un chiffre décimal.
 			bool IsDigit(char c) noexcept {
 				return c >= '0' && c <= '9';
 			}
 
+			/// La valeur d'un chiffre hexadécimal (majuscule ou minuscule), ou -1.
 			int32 HexValue(char c) noexcept {
 				if (c >= '0' && c <= '9') {
 					return c - '0';
@@ -375,6 +395,7 @@ namespace nkentseu {
 				return c.u;
 			}
 
+			/// Le flottant dont les bits sont `u`.
 			float32 BitsToFloat(uint32 u) noexcept {
 				union {
 						float32 f;
@@ -401,6 +422,7 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// Un entier non signé de 1 à 10 chiffres décimaux, qui tient sur 32 bits.
 			bool ReadInteger(const char *t, uint32 n, uint32 &out) noexcept {
 				if (n == 0u || n > 10u) {
 					return false;
@@ -429,6 +451,8 @@ namespace nkentseu {
 					out = BitsToFloat(u);
 					return true;
 				}
+
+				// Le décimal : le signe, puis la mantisse entière `m` et l'exposant décimal `e10`.
 				static const float64 kPowers[23] = {1e0,  1e1,	1e2,  1e3,	1e4,  1e5,	1e6,  1e7,	1e8,  1e9,	1e10, 1e11,
 														1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22};
 				uint32 i = 0u;
@@ -462,6 +486,8 @@ namespace nkentseu {
 				if (!anyDigit) {
 					return false;
 				}
+
+				// L'exposant facultatif, puis plus rien : un caractère de trop refuse le nombre.
 				if (i < n && (t[i] == 'e' || t[i] == 'E')) {
 					++i;
 					bool eNeg = false;
@@ -485,6 +511,8 @@ namespace nkentseu {
 				if (i != n) {
 					return false;
 				}
+
+				// m x 10^e10 en double : une seule opération exacte puis arrondie tant que |e10| <= 22.
 				float64 v = static_cast<float64>(m);
 				if (m != 0u) {
 					int32 e = e10;
@@ -511,12 +539,14 @@ namespace nkentseu {
 			// L'écriture
 			// -----------------------------------------------------------------
 
+			/// Le texte en cours d'écriture : un tampon, sa capacité, la longueur écrite et le débordement.
 			struct Writer {
 					char *t = nullptr;
 					uint32 cap = 0u;
 					uint32 n = 0u;
 					bool overflowed = false;
 
+					/// Un caractère ; un tampon plein marque le débordement au lieu d'écrire.
 					void AppendChar(char c) noexcept {
 						if (n + 1u >= cap) { // la place du zéro final est toujours gardée
 							overflowed = true;
@@ -524,11 +554,15 @@ namespace nkentseu {
 						}
 						t[n++] = c;
 					}
+
+					/// Un texte terminé par un zéro.
 					void AppendText(const char *s) noexcept {
 						while (*s != '\0') {
 							AppendChar(*s++);
 						}
 					}
+
+					/// Un entier en décimal (les chiffres sont tirés à l'envers, puis écrits dans l'ordre).
 					void AppendInteger(uint32 v) noexcept {
 						char c[10];
 						uint32 k = 0u;
@@ -540,12 +574,15 @@ namespace nkentseu {
 							AppendChar(c[--k]);
 						}
 					}
+
+					/// Huit chiffres hexadécimaux majuscules (une couleur RRGGBBAA, ou les bits d'un flottant).
 					void AppendHex8(uint32 v) noexcept {
 						static const char kHexDigits[] = "0123456789ABCDEF";
 						for (int32 d = 28; d >= 0; d -= 4) {
 							AppendChar(kHexDigits[(v >> static_cast<uint32>(d)) & 0xFu]);
 						}
 					}
+
 					/// Le décimal le plus court (6 à 9 chiffres) que ReadReal rend au bit ; à défaut, les bits.
 					void AppendReal(float32 x, bool sixDigits) noexcept {
 						char d[40];
@@ -566,6 +603,7 @@ namespace nkentseu {
 					}
 			};
 
+			/// Un nom d'émetteur : 1 à NK_VFX_NAME_MAX - 1 octets, sans espace, contrôle, « = » ni « # ».
 			bool IsValidName(const char *name) noexcept {
 				uint32 i = 0u;
 				for (; i < NK_VFX_NAME_MAX && name[i] != '\0'; ++i) {
@@ -577,6 +615,7 @@ namespace nkentseu {
 				return i > 0u && i < NK_VFX_NAME_MAX;
 			}
 
+			/// Écrit la valeur d'un champ selon son genre ; faux si elle ne peut pas s'écrire (nom invalide, courbe vide).
 			bool WriteValue(Writer &w, const Field &c, const uint8 *base, bool sixDigits) noexcept {
 				const uint8 *p = base + c.offset;
 				switch (c.kind) {
@@ -649,6 +688,7 @@ namespace nkentseu {
 				return false;
 			}
 
+			/// Écrit une ligne : le mot de la section, puis chaque « clé=valeur » de la table, dans l'ordre.
 			bool WriteSection(Writer &w, const Section &s, const uint8 *base, bool sixDigits) noexcept {
 				w.AppendText(s.keyword);
 				for (uint32 i = 0; i < s.count; ++i) {
@@ -667,6 +707,7 @@ namespace nkentseu {
 			// La lecture
 			// -----------------------------------------------------------------
 
+			/// Lit la valeur d'un champ selon son genre et la range à son décalage ; faux si elle est mal formée.
 			bool ReadValue(const Field &c, uint8 *base, const char *v, uint32 nv) noexcept {
 				uint8 *p = base + c.offset;
 				switch (c.kind) {
@@ -719,24 +760,26 @@ namespace nkentseu {
 						NkVfxGradient *gradient = color ? reinterpret_cast<NkVfxGradient *>(p) : nullptr;
 						uint32 count = 0u;
 						uint32 i = 0u;
+
+						// Chaque élément « t:v » jusqu'à la virgule suivante : l'instant, puis la valeur ou la couleur.
 						while (i < nv) {
 							uint32 end = i;
 							while (end < nv && v[end] != ',') {
 								++end;
 							}
-							uint32 two = i;
-							while (two < end && v[two] != ':') {
-								++two;
+							uint32 colon = i;
+							while (colon < end && v[colon] != ':') {
+								++colon;
 							}
-							if (two == i || two >= end || count >= NK_VFX_KEYS_MAX) {
+							if (colon == i || colon >= end || count >= NK_VFX_KEYS_MAX) {
 								return false; // « t:v » attendu, ou trop de clés
 							}
 							float32 t = 0.f;
-							if (!ReadReal(v + i, two - i, t)) {
+							if (!ReadReal(v + i, colon - i, t)) {
 								return false;
 							}
-							const char *val = v + two + 1u;
-							const uint32 nval = end - two - 1u;
+							const char *val = v + colon + 1u;
+							const uint32 nval = end - colon - 1u;
 							if (color) {
 								gradient->keys[count].t = t;
 								if (!ReadHex8(val, nval, gradient->keys[count].color)) {
@@ -754,6 +797,8 @@ namespace nkentseu {
 							}
 							i = end + 1u;
 						}
+
+						// Les clés au-delà de `count` sont remises à zéro, puis le module entier est vérifié.
 						if (color) {
 							gradient->count = count;
 							for (uint32 k = count; k < NK_VFX_KEYS_MAX; ++k) {
@@ -780,6 +825,7 @@ namespace nkentseu {
 					bool tooLong = false;
 			};
 
+			/// Découpe une ligne en mots jusqu'au premier « # » ; plus de WORDS_MAX mots marquent la ligne trop longue.
 			void SplitWords(const char *t, uint32 n, Line &l) noexcept {
 				l.count = 0u;
 				l.tooLong = false;
@@ -807,6 +853,7 @@ namespace nkentseu {
 
 		} // namespace
 
+		// L'écriture : refusée d'emblée si le système est incohérent, puis tout le texte ou rien.
 		uint32 NkVfxWriteText(const NkVfxSystem &s, char *buffer, uint32 capacity) noexcept {
 			if (buffer == nullptr || capacity == 0u) {
 				return 0u;
@@ -818,6 +865,8 @@ namespace nkentseu {
 			if (CheckLinks(s) != nullptr) {
 				return 0u; // (vfx-7) une cible inconnue, soi-même ou un cycle ne s'écrivent pas
 			}
+
+			// L'en-tête et la ligne du système, puis chaque émetteur : ses sections présentes et « fin ».
 			const bool six = MutationRequested("vfx-format-six-chiffres");
 			Writer w;
 			w.t = buffer;
@@ -840,6 +889,8 @@ namespace nkentseu {
 				}
 				w.AppendText("fin\n");
 			}
+
+			// Un texte incomplet n'est jamais rendu : le tampon reçoit une chaîne vide.
 			if (!ok || w.overflowed) {
 				buffer[0] = '\0';
 				return 0u;
@@ -848,6 +899,7 @@ namespace nkentseu {
 			return w.n;
 		}
 
+		// La lecture : ligne par ligne, la première faute arrête tout et rend le système par défaut.
 		bool NkVfxReadText(const char *text, uint32 size, NkVfxSystem &output, NkVfxFormatError *error) noexcept {
 			const bool lax = MutationRequested("vfx-format-laxiste");
 			const bool versionIgnored = MutationRequested("vfx-format-version-ignoree"); // (vfx-7) contre-épreuve de F7
@@ -862,6 +914,8 @@ namespace nkentseu {
 				size = 0u;
 			}
 			Line l;
+
+			// Chaque ligne : ses mots, puis l'en-tête, « fin », ou une section et ses paires clé=valeur.
 			while (reason == nullptr && i < size) {
 				uint32 end = i;
 				while (end < size && text[end] != '\n') {
@@ -895,6 +949,8 @@ namespace nkentseu {
 					current = nullptr;
 					continue;
 				}
+
+				// La section : son mot, sa version, puis son porteur (le système, un émetteur neuf ou l'émetteur en cours).
 				const Section *sec = nullptr;
 				for (uint32 k = 0; k < kSectionCount; ++k) {
 					if (Equal(l.words[0], l.sizes[0], kSections[k].keyword)) {
@@ -934,6 +990,8 @@ namespace nkentseu {
 				if (sec->flag != NO_FLAG) {
 					*reinterpret_cast<bool *>(base + sec->flag) = true;
 				}
+
+				// Chaque paire clé=valeur : la clé doit exister dans la section et dans la version de l'en-tête.
 				for (uint32 m = 1u; reason == nullptr && m < l.count; ++m) {
 					const char *word = l.words[m];
 					const uint32 n = l.sizes[m];
@@ -945,25 +1003,25 @@ namespace nkentseu {
 						reason = "paire cle=valeur attendue";
 						break;
 					}
-					const Field *ch = nullptr;
+					const Field *field = nullptr;
 					for (uint32 c = 0; c < sec->count; ++c) {
 						if (Equal(word, equal, sec->fields[c].key)) {
-							ch = &sec->fields[c];
+							field = &sec->fields[c];
 							break;
 						}
 					}
-					if (ch == nullptr) {
+					if (field == nullptr) {
 						if (lax) {
 							continue; // CONTRE-ÉPREUVE seulement : la faute de frappe passerait en silence
 						}
 						reason = "cle inconnue";
 						break;
 					}
-					if (ch->sinceVersion > version && !versionIgnored) {
+					if (field->sinceVersion > version && !versionIgnored) {
 						reason = "cle d'une version posterieure a celle de l'en-tete";
 						break;
 					}
-					if (!ReadValue(*ch, base, word + equal + 1u, n - equal - 1u)) {
+					if (!ReadValue(*field, base, word + equal + 1u, n - equal - 1u)) {
 						reason = "valeur mal formee";
 						break;
 					}
@@ -977,6 +1035,8 @@ namespace nkentseu {
 					reason = sec->check(base);
 				}
 			}
+
+			// Les fautes qui ne se voient qu'à la fin : pas d'en-tête, un émetteur non clos, des liens incohérents.
 			if (reason == nullptr && !header) {
 				reason = "texte vide (en-tete « nkvfx 2 » attendu)";
 			}
@@ -987,6 +1047,8 @@ namespace nkentseu {
 			if (reason == nullptr) {
 				reason = CheckLinks(output); // (vfx-7) les cibles se jugent sur le système entier
 			}
+
+			// Un échec ne laisse rien de partiel : le système par défaut, et la ligne et la raison si on les veut.
 			if (reason != nullptr) {
 				output = NkVfxSystem();
 				if (error != nullptr) {

@@ -1,5 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_kernel.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
+// test_kernel.cpp : le banc des trois calculs purs, lumière émise, distorsion et ruban (critères N1 à N7).
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
 // =============================================================================
 // LE BANC DU NOYAU SANS HÔTE. Critères ÉCRITS AVANT LA MESURE ; chacun porte, DANS CE BINAIRE, son négatif : la même
 // mesure sur une entrée fautive ou un réglage fautif doit le faire tomber (un critère qui ne peut pas échouer ne
@@ -7,7 +8,7 @@
 //   N1 l'énergie des groupes = celle des émissions (trois cellules ; écart relatif < 1e-5) ;
 //   N2 le barycentre pondéré : (0,1 ; énergie 1) et (0,5 ; énergie 3) dans une cellule donnent x = 0,4 (< 1e-6) ;
 //   N3 le plafond COMPTÉ et l'énergie CONSERVÉE : 5 cellules, 2 groupes -> 2 rendus, 3 fusionnés, énergie égale
-//      (< 1e-5) ; NÉGATIF : `conserver` faux PERD de l'énergie (plus de 1 %) ;
+//      (< 1e-5) ; NÉGATIF : `conserve` faux PERD de l'énergie (plus de 1 %) ;
 //   N4 même entrée, mêmes valeurs champ par champ ; entrée renversée : mêmes cellules, mêmes barycentres (< 1e-5) ;
 //   N5 une émission d'énergie nulle ou NaN n'entre pas (points = 3 sur 5) ;
 //   N6 la distorsion : nulle hors du rectangle, EXACTEMENT nulle sur son bord, |d| <= 1,1 x force partout, non nulle au
@@ -24,10 +25,12 @@
 using namespace nkentseu;
 
 namespace {
+	/// La valeur absolue.
 	float32 AbsF(float32 x) {
 		return x < 0.f ? -x : x;
 	}
 
+	/// L'énergie totale (r + g + b) de `n` groupes.
 	float32 Energy(const vfx::NkVfxLightGroup *g, uint32 n) {
 		float32 s = 0.f;
 		for (uint32 i = 0; i < n; ++i) {
@@ -36,6 +39,7 @@ namespace {
 		return s;
 	}
 
+	/// Une émission en (x, y), d'énergie répartie à partir de `e`.
 	vfx::NkVfxEmission Em(float32 x, float32 y, float32 e) {
 		vfx::NkVfxEmission m;
 		m.x = x;
@@ -46,6 +50,7 @@ namespace {
 		return m;
 	}
 
+	/// L'énergie totale (r + g + b) de `n` émissions.
 	float32 Sum(const vfx::NkVfxEmission *m, uint32 n) {
 		float32 s = 0.f;
 		for (uint32 i = 0; i < n; ++i) {
@@ -54,6 +59,7 @@ namespace {
 		return s;
 	}
 
+	/// Vrai si `x` n'est ni NaN ni infini.
 	bool IsFinite(float32 x) {
 		return x == x && x < 1e30f && x > -1e30f;
 	}

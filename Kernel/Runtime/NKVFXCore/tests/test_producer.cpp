@@ -1,10 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_producer.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// test_producer.cpp : le banc du producteur et des sous-émetteurs (critères P1 à P6).
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
 // =============================================================================
 // LE BANC DU PRODUCTEUR ET DES SOUS-ÉMETTEURS. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce
 // binaire, et deux contre-épreuves du CODE vivent dans NkVfxProducer.cpp (NK_WS_MUTATION) :
-//   P1 DÉTERMINISME AU BIT : trois émetteurs (courbes, planche au hasard, sous-émetteur de mort), 180 pas : Pas() x 180,
-//      Avancer(2 pas) x 90 et Avancer par tranches de 1, 3 et 2 pas rendent les mêmes particules, champ par champ ;
+//   P1 DÉTERMINISME AU BIT : trois émetteurs (courbes, planche au hasard, sous-émetteur de mort), 180 pas : Step() x 180,
+//      Advance(2 pas) x 90 et Advance par tranches de 1, 3 et 2 pas rendent les mêmes particules, champ par champ ;
 //      NÉGATIF : une autre graine change au moins une particule ;
 //   P2 À LA MORT : dix parents de même vie meurent au même pas ; 40 éclats naissent (4 chacun), chacun EXACTEMENT à la
 //      dernière position d'un parent, chaque position 4 fois ; NÉGATIF : chance 0, ou pas de sous-émetteur : aucun
@@ -18,7 +19,7 @@
 //   P5 COURBES ET PLANCHE PORTÉES : la taille, la couleur, l'angle et l'image de chaque particule sont ceux des
 //      courbes, du dégradé et de la planche à son âge, au bit ; une courbe de vitesse nulle FIGE les particules
 //      (NÉGATIF : sans elle, elles bougent) ;
-//   P6 LE FORMAT DES SOUS-ÉMETTEURS : cible inconnue, soi-même, cycle a -> b -> a, « subOnDeath » dans un texte v1 :
+//   P6 LE FORMAT DES SOUS-ÉMETTEURS : cible inconnue, soi-même, cycle a -> b -> a, « sousMort » dans un texte v1 :
 //      refusés ; une chaîne a -> b -> c se lit et fait l'aller-retour au bit ; un cycle ne s'écrit pas.
 // =============================================================================
 
@@ -40,6 +41,7 @@ namespace {
 	vfx::NkVfxParticle gC[CAPACITY];
 	char gText[16384];
 
+	/// Les bits d'un flottant (pour comparer au bit).
 	uint32 Bits(float32 x) {
 		union {
 				float32 f;
@@ -49,6 +51,7 @@ namespace {
 		return c.u;
 	}
 
+	/// La longueur d'un texte terminé par un zéro.
 	uint32 Length(const char *s) {
 		uint32 n = 0u;
 		while (s[n] != '\0') {
@@ -57,6 +60,7 @@ namespace {
 		return n;
 	}
 
+	/// Copie un nom d'émetteur et remplit le reste de zéros.
 	void SetName(char *dst, const char *name) {
 		uint32 i = 0u;
 		for (; name[i] != '\0' && i + 1u < vfx::NK_VFX_NAME_MAX; ++i) {
@@ -76,6 +80,7 @@ namespace {
 			   a.generation == b.generation;
 	}
 
+	/// Vrai si deux producteurs ont les mêmes particules, champ par champ.
 	bool SameParticles(const vfx::NkVfxProducer &a, const vfx::NkVfxProducer &b) {
 		if (a.Count() != b.Count()) {
 			return false;
@@ -88,6 +93,7 @@ namespace {
 		return true;
 	}
 
+	/// Une courbe présente de deux clés : `v0` à la naissance, `v1` à la mort.
 	void MakeCurve(vfx::NkVfxCurve &c, vfx::NkVfxInterpolation mode, float32 v0, float32 v1) {
 		c.present = true;
 		c.mode = mode;
@@ -146,7 +152,7 @@ namespace {
 		return s;
 	}
 
-	/// Un parent et un enfant (sous-émetteur de naissance ou de mort selon `mort`).
+	/// Un parent et un enfant (sous-émetteur de naissance ou de mort selon `death`).
 	vfx::NkVfxSystem MakeFamily(bool death, float32 chance, bool withSub) {
 		vfx::NkVfxSystem s;
 		s.emitterCount = 2u;
@@ -182,6 +188,7 @@ namespace {
 		return s;
 	}
 
+	/// Le nombre de particules vivantes de l'émetteur `emitter`.
 	uint32 Count(const vfx::NkVfxProducer &p, uint8 emitter) {
 		uint32 n = 0u;
 		for (uint32 i = 0; i < p.Count(); ++i) {

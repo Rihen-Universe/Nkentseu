@@ -1,5 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_format.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-5, 11/12/2026)
+// test_format.cpp : le banc du texte .nkvfx, écriture et lecture (critères F1 à F7).
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-5, 11/12/2026)
 // =============================================================================
 // LE BANC DU FORMAT .nkvfx v1. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
 // contre-épreuves du CODE vivent dans NkVfxFormat.cpp (variable NK_WS_MUTATION, la même pour tous les bancs) :
@@ -31,6 +32,7 @@ using namespace nkentseu;
 namespace {
 	constexpr uint32 BUFFER = 16384u;
 
+	/// Les bits d'un flottant (pour comparer au bit).
 	uint32 Bits(float32 x) {
 		union {
 				float32 f;
@@ -40,6 +42,7 @@ namespace {
 		return c.u;
 	}
 
+	/// Le flottant dont les bits sont `u`.
 	float32 BitsToFloat(uint32 u) {
 		union {
 				float32 f;
@@ -49,6 +52,7 @@ namespace {
 		return c.f;
 	}
 
+	/// Donne son nom à un émetteur (tronqué à NK_VFX_NAME_MAX - 1 octets).
 	void SetName(vfx::NkVfxEmitter &e, const char *name) {
 		uint32 i = 0u;
 		for (; name[i] != '\0' && i + 1u < vfx::NK_VFX_NAME_MAX; ++i) {
@@ -59,6 +63,7 @@ namespace {
 		}
 	}
 
+	/// La longueur d'un texte terminé par un zéro.
 	uint32 Length(const char *s) {
 		uint32 n = 0u;
 		while (s[n] != '\0') {
@@ -67,6 +72,7 @@ namespace {
 		return n;
 	}
 
+	/// Vrai si `pattern` apparaît dans `text`.
 	bool Contains(const char *text, const char *pattern) {
 		const uint32 n = Length(pattern);
 		for (const char *p = text; *p != '\0'; ++p) {
@@ -202,12 +208,13 @@ namespace {
 		e.lighting.shadows = (k % 2u) == 0u;
 	}
 
+	/// Le système d'essai de F1 : des émetteurs aux valeurs retorses.
 	vfx::NkVfxSystem Example() {
 		vfx::NkVfxSystem s;
 		s.seed = 20261211u;
 		s.cap = 4096u;
 		s.space = vfx::NkVfxSpace::NK_VfxSpace_Local;
-		s.dimension = vfx::NkVfxDimension::NK_25D;
+		s.dimension = vfx::NkVfxDimension::NK_VfxDimension_25D;
 		s.emitterCount = 3u;
 		const char *names[3] = {"flammes", "braises", "fumée-légère"};
 		for (uint32 k = 0; k < 3u; ++k) {
@@ -297,6 +304,7 @@ namespace {
 		return nullptr;
 	}
 
+	/// Le premier champ qui diffère entre deux systèmes, ou nul s'ils sont égaux.
 	const char *Difference(const vfx::NkVfxSystem &a, const vfx::NkVfxSystem &b) {
 		NK_DIFF_V(seed) NK_DIFF_V(cap) NK_DIFF_V(space) NK_DIFF_V(dimension) NK_DIFF_V(emitterCount)
 		for (uint32 k = 0; k < a.emitterCount && k < vfx::NK_VFX_EMITTERS_MAX; ++k) {
@@ -311,6 +319,7 @@ namespace {
 #undef NK_DIFF_R
 #undef NK_DIFF_V
 
+	/// Vrai si deux textes ont la même longueur et les mêmes octets.
 	bool SameBytes(const char *a, uint32 na, const char *b, uint32 count) {
 		if (na != count) {
 			return false;
@@ -323,6 +332,7 @@ namespace {
 		return true;
 	}
 
+	/// Vrai si `s` est le système par défaut (ce que rend une lecture refusée).
 	bool IsDefault(const vfx::NkVfxSystem &s) {
 		const vfx::NkVfxSystem d;
 		return Difference(s, d) == nullptr && s.emitterCount == 0u;
@@ -593,7 +603,7 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionOneAndTwo) {
 	}
 	ASSERT_TRUE_MSG(read, "le texte v1 se lit");
 	const vfx::NkVfxEmitter &e = s.emitters[0];
-	ASSERT_TRUE_MSG(s.emitterCount == 1u && s.seed == 7u && s.dimension == vfx::NkVfxDimension::NK_25D, "systeme v1");
+	ASSERT_TRUE_MSG(s.emitterCount == 1u && s.seed == 7u && s.dimension == vfx::NkVfxDimension::NK_VfxDimension_25D, "systeme v1");
 	ASSERT_TRUE_MSG(Bits(e.duration) == Bits(0.33333334f) && Bits(e.gravity) == Bits(-1.6f) && e.burst == 4u &&
 						!e.loop && e.midColor == 0xFF7A1EC8u && e.light.present && !e.trail.present,
 					"champs v1 au bit");

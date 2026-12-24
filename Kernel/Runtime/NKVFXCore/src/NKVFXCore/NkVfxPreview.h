@@ -1,26 +1,19 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxPreview.h
-// =============================================================================
-// Description :
-//   L'APERÇU D'UN EFFET .nkvfx (11/12/2026, vfx-6). Rodolf (11/12) : « il aura sa propre carte dans les moteur? », « je
-//   parlais de sa carte dans le content browser ». La carte d'un effet dans le navigateur de contenu montre l'effet
-//   LUI-MÊME, pas une icône générique : ce fichier calcule ce qu'elle peint, sans hôte ni dessin.
-//   - L'INSTANTANÉ : les particules d'un système à un instant de leur régime établi, en FORME CLOSE (aucune simulation
-//     pas à pas, aucun état) : chaque particule a un âge réparti sur sa vie, une position tirée de la zone, une vitesse
-//     tirée de la direction et de la dispersion, puis le mouvement exact sous gravité et frein ; la taille et la couleur
-//     suivent la vie (début, milieu, fin). Assez pour reconnaître un feu d'une fumée ou d'une pluie sur 64 px.
-//   - LE RÉSUMÉ : ce que l'effet contient, en clair (« 2 émetteurs · traînée, lumière »), pour la bulle de la carte et
-//     l'annonce du double-clic.
-//   - L'EFFET NEUF : ce que « Nouvel effet » écrit (un émetteur d'étincelles qui montent), valide et lisible.
-//
-// Caractéristiques :
-//   - DÉTERMINISTE : même système, mêmes octets en sortie (le tirage vient des graines du système et de l'émetteur).
-//   - SANS ALLOCATION : la sortie est fournie par l'appelant ; rien n'est gardé d'un appel à l'autre.
-//   - Repère : y vers le HAUT (celui des scènes 2D d'Unkeny) ; `gravite` > 0 tire vers le BAS (-y), négative elle fait
-//     monter (la fumée) ; `frein` en 1/s (la vitesse décroît en exp(-frein·t)).
-//
-// Banc : tests/test_preview.cpp (NKVFXCore_Tests, critères A1 à A5).
-// =============================================================================
+// NkVfxPreview.h : ce que peint la carte d'un effet .nkvfx dans le navigateur de contenu (instantané, résumé, effet neuf).
+
+/**
+ * @file NkVfxPreview.h
+ * @brief L'aperçu d'un effet sans hôte ni dessin : un instantané de ses particules, son résumé en clair, l'effet neuf.
+ * @defgroup VfxPreview Aperçu d'un effet
+ * @ingroup NKVFXCore
+ *
+ * L'instantané est calculé en forme close (aucune simulation pas à pas, aucun état gardé) : assez pour reconnaître
+ * un feu d'une fumée ou d'une pluie sur 64 px. Déterministe (même système, mêmes octets), sans allocation (la sortie
+ * vient de l'appelant). Repère : y vers le haut ; `gravity` > 0 tire vers le bas, `drag` en 1/s.
+ *
+ * @note Le détail (le régime établi, la répartition entre émetteurs, le mouvement sous gravité et frein) :
+ *       Docs/reference/fr/NKVFXCore/NkVfxPreviewPoint.md. Banc : tests/test_preview.cpp (critères A1 à A5).
+ */
 
 #pragma once
 
@@ -33,13 +26,23 @@
 namespace nkentseu {
 	namespace vfx {
 
-		/// Le nombre de points d'un instantané quand l'appelant n'en veut pas moins (une vignette de carte).
+		// ---------------------------------------------------------------------
+		// L'instantané
+		// ---------------------------------------------------------------------
+
+		/**
+		 * @brief Le nombre de points d'un instantané quand l'appelant n'en veut pas moins (une vignette de carte).
+		 * @ingroup VfxPreview
+		 */
 		constexpr uint32 NK_VFX_PREVIEW_POINTS = 192u;
 
-		/// Une particule de l'instantané, dans le repère de l'effet (y vers le haut).
+		/**
+		 * @brief Une particule de l'instantané, dans le repère de l'effet (y vers le haut).
+		 * @ingroup VfxPreview
+		 */
 		struct NkVfxPreviewPoint {
-				float32 x = 0.f;
-				float32 y = 0.f;
+				float32 x = 0.f;		///< la position horizontale
+				float32 y = 0.f;		///< la position verticale (vers le haut)
 				float32 radius = 0.f;   ///< la moitié de la taille de la particule à son âge
 				uint32 color = 0u;   ///< RGBA (0xRRGGBBAA) à son âge
 				uint8 emitter = 0u;   ///< l'indice de son émetteur
@@ -47,38 +50,78 @@ namespace nkentseu {
 				bool additive = false;  ///< mélange additif (une lueur), sinon alpha
 		};
 
-		/// La boîte qui contient tous les points, rayons compris (vide : x0 > x1).
+		/**
+		 * @brief La boîte qui contient tous les points, rayons compris.
+		 * @note Vide quand x0 > x1 (c'est la valeur par défaut).
+		 * @ingroup VfxPreview
+		 */
 		struct NkVfxPreviewBox {
-				float32 x0 = 1.f;
-				float32 y0 = 1.f;
-				float32 x1 = 0.f;
-				float32 y1 = 0.f;
+				float32 x0 = 1.f; ///< le bord gauche
+				float32 y0 = 1.f; ///< le bord bas
+				float32 x1 = 0.f; ///< le bord droit
+				float32 y1 = 0.f; ///< le bord haut
 		};
 
-		/// L'instantané de `s` : au plus `max` points dans `sortie`, répartis entre les émetteurs selon leur régime
-		/// (débit x vie moyenne, borné par leur plafond), dans l'ordre des émetteurs. `boite` (facultative) reçoit leur
-		/// boîte. Rend le nombre de points écrits (0 : aucun émetteur, ou `max` nul).
+		/**
+		 * @brief Calcule l'instantané d'un effet à un instant de son régime établi.
+		 * @param s Le système à montrer.
+		 * @param output Reçoit les points, dans l'ordre des émetteurs.
+		 * @param max Le plus de points à écrire dans `output`.
+		 * @param box Facultative : reçoit la boîte des points (vide si aucun point).
+		 * @return Le nombre de points écrits ; 0 si `output` est nul, si `max` est nul ou si aucun émetteur n'émet.
+		 * @note Les points se répartissent entre émetteurs selon leur régime (débit x vie moyenne, borné par leur
+		 *       plafond) ; un émetteur qui émet a toujours au moins un point.
+		 * @ingroup VfxPreview
+		 */
 		uint32 NkVfxSnapshot(const NkVfxSystem &s, NkVfxPreviewPoint *output, uint32 max,
 							   NkVfxPreviewBox *box = nullptr) noexcept;
 
-		/// Ce qu'un effet contient.
+		// ---------------------------------------------------------------------
+		// Le résumé
+		// ---------------------------------------------------------------------
+
+		/**
+		 * @brief Ce qu'un effet contient : ses émetteurs et ses modules présents.
+		 * @ingroup VfxPreview
+		 */
 		struct NkVfxSummary {
-				uint32 emitters = 0u;
+				uint32 emitters = 0u;	 ///< le nombre d'émetteurs (borné par NK_VFX_EMITTERS_MAX)
 				uint32 trails = 0u;	 ///< émetteurs dont la traînée est présente
 				uint32 lights = 0u;	 ///< émetteurs dont la lumière émise est présente
 				uint32 distortions = 0u; ///< émetteurs dont la distorsion est présente
-				uint32 cap = 0u;
-				NkVfxDimension dimension = NkVfxDimension::NK_2D;
+				uint32 cap = 0u;		 ///< le plafond de particules du système
+				NkVfxDimension dimension = NkVfxDimension::NK_VfxDimension_2D; ///< la dimension du système
 		};
+
+		/**
+		 * @brief Compte les émetteurs d'un effet et ses modules présents.
+		 * @param s Le système à résumer.
+		 * @return Le résumé de `s`.
+		 * @ingroup VfxPreview
+		 */
 		NkVfxSummary NkVfxSummarize(const NkVfxSystem &s) noexcept;
 
-		/// Le résumé en clair dans `tampon` (UTF-8, zéro final compris dans `capacite`) : « 1 émetteur », « 3 émetteurs
-		/// · traînée, lumière, distorsion », « aucun émetteur ». Les modules sont ceux d'AU MOINS un émetteur, dans cet
-		/// ordre. Rend la longueur écrite (0 : le texte ne tient pas, le tampon reçoit une chaîne vide).
+		/**
+		 * @brief Écrit le résumé en clair : « 1 émetteur », « 3 émetteurs · traînée, lumière, distorsion », « aucun émetteur ».
+		 * @param s Le système à décrire.
+		 * @param buffer Reçoit le texte UTF-8 terminé par un zéro.
+		 * @param capacity La taille de `buffer`, zéro final compris.
+		 * @return La longueur écrite ; 0 si `buffer` est nul ou si le texte ne tient pas (le tampon reçoit alors une
+		 *         chaîne vide).
+		 * @note Un module est cité s'il est présent dans AU MOINS un émetteur, dans l'ordre traînée, lumière, distorsion.
+		 * @ingroup VfxPreview
+		 */
 		uint32 NkVfxDescribe(const NkVfxSystem &s, char *buffer, uint32 capacity) noexcept;
 
-		/// L'effet NEUF : un émetteur « etincelles » (des étincelles orangées qui montent et s'éteignent), le reste aux
-		/// valeurs par défaut du format.
+		// ---------------------------------------------------------------------
+		// L'effet neuf
+		// ---------------------------------------------------------------------
+
+		/**
+		 * @brief Remplit l'effet que « Nouvel effet » écrit : un émetteur « etincelles » d'étincelles orangées qui montent.
+		 * @param output Reçoit l'effet ; le reste garde les valeurs par défaut du format.
+		 * @ingroup VfxPreview
+		 */
 		void NkVfxNewEffect(NkVfxSystem &output) noexcept;
 
 	} // namespace vfx

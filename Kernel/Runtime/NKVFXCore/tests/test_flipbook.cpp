@@ -1,5 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_flipbook.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// test_flipbook.cpp : le banc des images animées d'une particule (critères I1 à I6).
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
 // =============================================================================
 // LE BANC DES IMAGES ANIMÉES. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et une
 // contre-épreuve du CODE vit dans NkVfxFlipbook.cpp (NK_WS_MUTATION) :
@@ -28,6 +29,7 @@
 using namespace nkentseu;
 
 namespace {
+	/// Les bits d'un flottant (pour comparer au bit).
 	uint32 Bits(float32 x) {
 		union {
 				float32 f;
@@ -37,6 +39,7 @@ namespace {
 		return c.u;
 	}
 
+	/// Le flottant dont les bits sont `u`.
 	float32 BitsToFloat(uint32 u) {
 		union {
 				float32 f;
@@ -46,6 +49,7 @@ namespace {
 		return c.f;
 	}
 
+	/// Un mélange de bits, pour fabriquer des tirages variés.
 	uint32 Hash(uint32 x) {
 		x ^= x >> 16;
 		x *= 0x7FEB352Du;
@@ -55,6 +59,7 @@ namespace {
 		return x;
 	}
 
+	/// La longueur d'un texte terminé par un zéro.
 	uint32 Length(const char *s) {
 		uint32 n = 0u;
 		while (s[n] != '\0') {
@@ -63,11 +68,12 @@ namespace {
 		return n;
 	}
 
-	vfx::NkVfxModuleFlipbook MakeFlipbook(uint32 c, uint32 l) {
+	/// Une planche présente de `columns` x `rows` cases, réglages par défaut.
+	vfx::NkVfxModuleFlipbook MakeFlipbook(uint32 columns, uint32 rows) {
 		vfx::NkVfxModuleFlipbook m;
 		m.present = true;
-		m.columns = c;
-		m.rows = l;
+		m.columns = columns;
+		m.rows = rows;
 		return m;
 	}
 

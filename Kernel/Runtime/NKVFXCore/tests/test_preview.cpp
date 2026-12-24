@@ -1,5 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_preview.cpp (NKVFXCore, vfx-6, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
+// test_preview.cpp : le banc de l'aperçu d'un effet, instantané et résumé (critères A1 à A5).
+// (NKVFXCore, vfx-6, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
 // =============================================================================
 // LE BANC DE L'APERÇU d'un effet (NkVfxPreview.h). Critères ÉCRITS AVANT LA MESURE ; deux contre-épreuves du CODE
 // vivent dans NkVfxPreview.cpp (NK_WS_MUTATION) :
@@ -35,6 +36,7 @@ namespace {
 	constexpr uint32 TEXT = 4096u;
 	char gText[TEXT];
 
+	/// La valeur absolue.
 	float32 Abs(float32 v) {
 		return v < 0.f ? -v : v;
 	}
@@ -49,6 +51,7 @@ namespace {
 		return sum;
 	}
 
+	/// Vrai si deux textes terminés par un zéro sont égaux.
 	bool Equal(const char *a, const char *b) {
 		while (*a != '\0' && *a == *b) {
 			++a;
@@ -57,6 +60,7 @@ namespace {
 		return *a == *b;
 	}
 
+	/// Le canal `k` d'une couleur RGBA (0 : rouge, octet haut).
 	uint32 Channel(uint32 c, uint32 k) {
 		return (c >> (24u - 8u * k)) & 0xFFu;
 	}
@@ -73,7 +77,7 @@ namespace {
 		return true;
 	}
 
-	/// Un émetteur ponctuel, vers le haut, sans dispersion, vitesse 1, vie 1, débit `debit`.
+	/// Un émetteur ponctuel, vers le haut, sans dispersion, vitesse 1, vie 1, débit `rate`.
 	vfx::NkVfxEmitter StraightEmitter(float32 rate) {
 		vfx::NkVfxEmitter e;
 		e.name[0] = 'e';
@@ -99,6 +103,7 @@ namespace {
 		return worst;
 	}
 
+	/// Le nombre de points de l'instantané venus de l'émetteur `emitter`.
 	uint32 CountOfEmitter(const vfx::NkVfxPreviewPoint *p, uint32 n, uint8 emitter) {
 		uint32 c = 0u;
 		for (uint32 k = 0u; k < n; ++k) {

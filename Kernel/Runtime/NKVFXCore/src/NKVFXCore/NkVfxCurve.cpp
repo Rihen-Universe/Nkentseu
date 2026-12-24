@@ -1,8 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxCurve.cpp
+// NkVfxCurve.cpp : les courbes et les dégradés sur la vie d'une particule (voir NkVfxCurve.h).
 // =============================================================================
-// Les courbes et les dégradés sur la vie d'une particule (voir NkVfxCurve.h).
-//
 // Deux contre-épreuves du CODE (variable NK_WS_MUTATION, la même pour tous les bancs) :
 //   - `vfx-courbe-segment-precedent` : l'instant d'une clé est rangé dans le segment PRÉCÉDENT (fraction 1 au lieu
 //     de 0) ; une clé n'est plus atteinte au bit, un palier rend la clé d'avant : C1 doit rougir ;
@@ -18,11 +16,14 @@ namespace nkentseu {
 
 		namespace {
 
+			/// Vrai si la contre-épreuve `name` est demandée par NK_WS_MUTATION (comparaison exacte du texte).
 			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				if (m == nullptr || name == nullptr) {
 					return false;
 				}
+
+				// Avance tant que les deux textes coïncident : égaux s'ils finissent ensemble.
 				while (*m != '\0' && *m == *name) {
 					++m;
 					++name;
@@ -36,17 +37,20 @@ namespace nkentseu {
 					bool smoothAsLinear;
 			};
 
+			/// Les contre-épreuves de ce fichier, lues au premier appel puis gardées.
 			const Mutations &ReadMutations() noexcept {
 				static const Mutations m = {MutationRequested("vfx-courbe-segment-precedent"),
 											MutationRequested("vfx-courbe-lisse-lineaire")};
 				return m;
 			}
 
-			/// Où tombe `t` parmi les `nb` clés (nb >= 1) : -1 sur ou avant la première (NaN compris), +1 sur ou après
-			/// la dernière, 0 dans le segment [k, k + 1[ à la fraction `s` de [0, 1[.
-			template <typename Cle>
-			int32 Locate(const Cle *keys, uint32 count, float32 t, uint32 &k, float32 &s) noexcept {
+			/// Où tombe `t` parmi les `count` clés (count >= 1) : -1 sur ou avant la première (NaN compris), +1 sur ou
+			/// après la dernière, 0 dans le segment [k, k + 1[ à la fraction `s` de [0, 1[.
+			template <typename KeyType>
+			int32 Locate(const KeyType *keys, uint32 count, float32 t, uint32 &k, float32 &s) noexcept {
 				const bool previous = ReadMutations().previousSegment;
+
+				// Les deux bords : avant la première clé, puis après la dernière.
 				if (!(t > keys[0].t)) {
 					return -1;
 				}
@@ -54,6 +58,8 @@ namespace nkentseu {
 				if (previous ? t > last : !(t < last)) {
 					return 1;
 				}
+
+				// Le segment : la dernière clé dont l'instant est atteint ouvre le segment de `t`.
 				k = 0u;
 				for (uint32 i = 1u; i + 1u < count; ++i) {
 					if (previous ? keys[i].t < t : keys[i].t <= t) {
@@ -77,8 +83,9 @@ namespace nkentseu {
 				return s;
 			}
 
-			template <typename Cle>
-			bool KeyTimesValid(const Cle *keys, uint32 count, NkVfxInterpolation mode) noexcept {
+			/// Vrai si 1 à NK_VFX_KEYS_MAX clés ont des instants dans [0, 1] strictement croissants, et le mode est connu.
+			template <typename KeyType>
+			bool KeyTimesValid(const KeyType *keys, uint32 count, NkVfxInterpolation mode) noexcept {
 				if (count == 0u || count > NK_VFX_KEYS_MAX || static_cast<uint8>(mode) > 2u) {
 					return false;
 				}
@@ -95,6 +102,7 @@ namespace nkentseu {
 
 		} // namespace
 
+		// Les deux validations partagent la même règle des instants.
 		bool NkVfxCurveValid(const NkVfxCurve &c) noexcept {
 			return KeyTimesValid(c.keys, c.count, c.mode);
 		}
@@ -103,6 +111,7 @@ namespace nkentseu {
 			return KeyTimesValid(d.keys, d.count, d.mode);
 		}
 
+		// Une courbe réelle : la clé du bord, ou l'interpolation entre les deux clés du segment.
 		float32 NkVfxEvaluate(const NkVfxCurve &c, float32 t) noexcept {
 			if (c.count == 0u) {
 				return 0.f;
@@ -117,11 +126,13 @@ namespace nkentseu {
 			if (where > 0) {
 				return c.keys[count - 1u].v;
 			}
+
 			const float32 a = c.keys[k].v;
 			const float32 b = c.keys[k + 1u].v;
 			return a + (b - a) * EaseFraction(c.mode, s);
 		}
 
+		// Un dégradé : le même chemin que la courbe, puis chaque canal RGBA interpolé et arrondi.
 		uint32 NkVfxEvaluate(const NkVfxGradient &d, float32 t) noexcept {
 			if (d.count == 0u) {
 				return 0u;
@@ -136,6 +147,8 @@ namespace nkentseu {
 			if (where > 0) {
 				return d.keys[count - 1u].color;
 			}
+
+			// Les quatre canaux, de R (octet de poids fort) à A, bornés à [0, 255].
 			const uint32 a = d.keys[k].color;
 			const uint32 b = d.keys[k + 1u].color;
 			const float32 f = EaseFraction(d.mode, s);

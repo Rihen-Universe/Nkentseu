@@ -1,5 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_curve.cpp (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// test_curve.cpp : le banc des courbes et des dégradés sur la vie (critères C1 à C6).
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
 // =============================================================================
 // LE BANC DES COURBES SUR LA VIE. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
 // contre-épreuves du CODE vivent dans NkVfxCurve.cpp (NK_WS_MUTATION) :
@@ -30,6 +31,7 @@
 using namespace nkentseu;
 
 namespace {
+	/// Les bits d'un flottant (pour comparer au bit).
 	uint32 Bits(float32 x) {
 		union {
 				float32 f;
@@ -39,6 +41,7 @@ namespace {
 		return c.u;
 	}
 
+	/// Le flottant dont les bits sont `u`.
 	float32 BitsToFloat(uint32 u) {
 		union {
 				float32 f;
@@ -48,6 +51,7 @@ namespace {
 		return c.f;
 	}
 
+	/// Remplit une courbe présente : son mode et ses `count` clés (t[i], v[i]).
 	void SetKeys(vfx::NkVfxCurve &c, vfx::NkVfxInterpolation mode, const float32 *t, const float32 *v, uint32 count) {
 		c.present = true;
 		c.mode = mode;
@@ -62,6 +66,7 @@ namespace {
 	vfx::NkVfxPreviewPoint gA[POINTS];
 	vfx::NkVfxPreviewPoint gB[POINTS];
 
+	/// L'effet neuf, comme base d'un essai.
 	vfx::NkVfxSystem MakeFire() {
 		vfx::NkVfxSystem s;
 		vfx::NkVfxNewEffect(s);

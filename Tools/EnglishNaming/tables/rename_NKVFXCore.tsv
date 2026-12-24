@@ -4,6 +4,8 @@ module	kind	old_name	new_name	scope	note
 # Portée vide : nom public distinctif (NkVfx..., NK_...) ; un membre public au nom courant est écrit deux fois,
 # portée NKVFXCore et portée NKVFX (ses seuls appelants dans ce dépôt). Pour rejouer sur un dépôt privé qui inclut
 # NKVFXCore (Unkeny...), ajouter une copie de ces lignes avec la portée de ce dépôt. Les autres : le dossier du module.
+# Fait à la main (nk_rename.py ne voit pas les paramètres de modèle) : NkVfxCurve.cpp, `template <typename Cle>`
+# de Locate et KeyTimesValid -> KeyType.
 NKVFXCore	function	nkentseu::vfx::(anonymous)::Ajouter	Append	Kernel/Runtime/NKVFXCore	
 NKVFXCore	function	nkentseu::vfx::(anonymous)::AjouterEntier	AppendInteger	Kernel/Runtime/NKVFXCore	
 NKVFXCore	function	nkentseu::vfx::(anonymous)::Etendre	GrowBox	Kernel/Runtime/NKVFXCore	
@@ -91,6 +93,9 @@ NKVFXCore	parameter	nkentseu::vfx::(anonymous)::Situer()::nb	count	Kernel/Runtim
 NKVFXCore	enumerator	nkentseu::vfx::NkVfxInterpolation::NK_LINEAIRE	NK_VfxInterpolation_Linear		
 NKVFXCore	enumerator	nkentseu::vfx::NkVfxInterpolation::NK_LISSE	NK_VfxInterpolation_Smooth		
 NKVFXCore	enumerator	nkentseu::vfx::NkVfxInterpolation::NK_PALIER	NK_VfxInterpolation_Step		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxDimension::NK_2D	NK_VfxDimension_2D		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxDimension::NK_25D	NK_VfxDimension_25D		
+NKVFXCore	enumerator	nkentseu::vfx::NkVfxDimension::NK_3D	NK_VfxDimension_3D		
 NKVFXCore	field	nkentseu::vfx::NkVfxCleCouleur::couleur	color	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
 NKVFXCore	field	nkentseu::vfx::NkVfxCleCouleur::couleur	color	Kernel/Runtime/NKVFX	membre public : appelants dans NKVFX
 NKVFXCore	field	nkentseu::vfx::NkVfxCourbe::cles	keys	Kernel/Runtime/NKVFXCore	membre public : appelants dans NKVFX
@@ -179,7 +184,7 @@ NKVFXCore	local	nkentseu::vfx::(anonymous)::LireReel()::unChiffre	anyDigit	Kerne
 NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::couleur	color	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::courbe	curve	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::degrade	gradient	Kernel/Runtime/NKVFXCore	
-NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::deux	two	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::deux	colon	Kernel/Runtime/NKVFXCore	« two » corrigé à l'aération : la position du deux-points
 NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::fin	end	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::mots	words	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::(anonymous)::LireValeur()::nb	count	Kernel/Runtime/NKVFXCore	
@@ -188,7 +193,8 @@ NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::liens	links	Kernel/
 NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::pas	step	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::suivant	next	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::(anonymous)::VerifierLiens()::vers	to	Kernel/Runtime/NKVFXCore	
-NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::courant	current	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::ch	field	Kernel/Runtime/NKVFXCore	ajoutée à l'aération (abréviation de « champ »)
+NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::courant	current	Kernel/Runtime/NKVFXCore
 NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::egal	equal	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::entete	header	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::NkVfxLireTexte()::fin	end	Kernel/Runtime/NKVFXCore	
@@ -427,7 +433,8 @@ NKVFXCore	function	nkentseu::vfx::NkVfxDecalageDistorsion	NkVfxDistortionOffset
 NKVFXCore	function	nkentseu::vfx::NkVfxPhaseDeGraine	NkVfxSeedPhase		
 NKVFXCore	function	nkentseu::vfx::NkVfxRegrouperEmissions	NkVfxGroupEmissions		
 NKVFXCore	local	nkentseu::vfx::(anonymous)::PlusProche()::meilleur	best	Kernel/Runtime/NKVFXCore	
-NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::apres	after	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::apres	after	Kernel/Runtime/NKVFXCore
+NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::om	miterLimit	Kernel/Runtime/NKVFXCore	ajoutée à l'aération (« onglet max »)
 NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::avant	before	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::dApres	dAfter	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::NkVfxConstruireRuban()::dAvant	dBefore	Kernel/Runtime/NKVFXCore	
@@ -484,7 +491,9 @@ NKVFXCore	function	nkentseu::vfx::NkVfxImagesValide	NkVfxFlipbookValid
 NKVFXCore	function	nkentseu::vfx::NkVfxRectDeImage	NkVfxFrameRectOf		
 NKVFXCore	local	nkentseu::vfx::NkVfxImageAuTemps()::depart	start	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	nkentseu::vfx::NkVfxImageAuTemps()::pas	step	Kernel/Runtime/NKVFXCore	
-NKVFXCore	local	nkentseu::vfx::NkVfxRectDeImage()::col	column	Kernel/Runtime/NKVFXCore	
+NKVFXCore	local	nkentseu::vfx::NkVfxRectDeImage()::col	column	Kernel/Runtime/NKVFXCore
+NKVFXCore	local	nkentseu::vfx::NkVfxRectDeImage()::lig	row	Kernel/Runtime/NKVFXCore	ajoutée à l'aération (abréviation de « ligne »)
+NKVFXCore	local	nkentseu::vfx::NkVfxRectDeImage()::lf	rf	Kernel/Runtime/NKVFXCore	ajoutée à l'aération (« lignes » en flottant)
 NKVFXCore	parameter	nkentseu::vfx::NkVfxImageAuTemps()::tirage	draw	Kernel/Runtime/NKVFXCore	
 NKVFXCore	parameter	nkentseu::vfx::NkVfxImageAuTemps()::vie	life	Kernel/Runtime/NKVFXCore	
 NKVFXCore	parameter	nkentseu::vfx::NkVfxRectDeImage()::image	frame	Kernel/Runtime/NKVFXCore	
@@ -729,7 +738,9 @@ NKVFXCore	field	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas::ligne	l
 NKVFXCore	field	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas::lu	read	Kernel/Runtime/NKVFXCore	
 NKVFXCore	field	NKVFXCorePlancheI6_ValiditeEtFormatTestCase::Run()::Cas::texte	text	Kernel/Runtime/NKVFXCore	
 NKVFXCore	function	(anonymous)::Hacher	Hash	Kernel/Runtime/NKVFXCore	
-NKVFXCore	function	(anonymous)::Planche	MakeFlipbook	Kernel/Runtime/NKVFXCore	
+NKVFXCore	function	(anonymous)::Planche	MakeFlipbook	Kernel/Runtime/NKVFXCore
+NKVFXCore	parameter	(anonymous)::Planche()::c	columns	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	ajoutée à l'aération
+NKVFXCore	parameter	(anonymous)::Planche()::l	rows	Kernel/Runtime/NKVFXCore/tests/test_planche.cpp	ajoutée à l'aération (« lignes »)
 NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::avant	before	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::justes	exact	Kernel/Runtime/NKVFXCore	
 NKVFXCore	local	NKVFXCorePlancheI1_SurLaVieTestCase::Run()::reculs	backtracks	Kernel/Runtime/NKVFXCore	

@@ -1,9 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxKernel2D.cpp
-// =============================================================================
-// Le noyau sans hôte des effets visuels : regroupement des émissions, champ de distorsion, ruban.
-// Voir NkVfxKernel2D.h (le pourquoi).
-// =============================================================================
+// NkVfxKernel2D.cpp : les trois calculs purs des effets, sans hôte (voir NkVfxKernel2D.h pour le pourquoi) :
+// le regroupement des émissions en lumières, le champ de distorsion de chaleur, le ruban.
 
 #include "NKVFXCore/NkVfxKernel2D.h"
 
@@ -11,8 +8,11 @@ namespace nkentseu {
 	namespace vfx {
 
 		namespace {
+
+			/// Un tour complet, en radians.
 			constexpr float32 kTwoPi = 6.28318531f;
 
+			/// `x` borné à [a, b].
 			float32 Clamp(float32 x, float32 a, float32 b) noexcept {
 				return x < a ? a : (x > b ? b : x);
 			}
@@ -36,6 +36,7 @@ namespace nkentseu {
 					int32 cy = 0;
 			};
 
+			/// Verse les sommes de `from` dans `into` (la cellule de `into` ne change pas).
 			void MergeInto(Accumulator &into, const Accumulator &from) noexcept {
 				into.sx += from.sx;
 				into.sy += from.sy;
@@ -46,7 +47,7 @@ namespace nkentseu {
 				into.count += from.count;
 			}
 
-			/// Le groupe (parmi `liste[0..n)`, indices dans `cumuls`) dont le barycentre est le plus proche de (x, y) ; à
+			/// Le groupe (parmi `list[0..n)`, indices dans `accumulators`) dont le barycentre est le plus proche de (x, y) ; à
 			/// égalité, le premier de la liste (l'ordre de la liste est déterministe).
 			uint32 Nearest(const Accumulator *accumulators, const uint32 *list, uint32 n, float32 x, float32 y) noexcept {
 				uint32 best = list[0];
@@ -74,13 +75,18 @@ namespace nkentseu {
 				return a.weight != b.weight ? a.weight > b.weight : LessByCell(a, b);
 			}
 
+			/// `v` de longueur 1, ou le vecteur nul si `v` est (presque) nul : jamais de division par zéro.
 			math::NkVec2f SafeNormalize(const math::NkVec2f &v) noexcept {
 				const float32 l = math::NkSqrt(v.x * v.x + v.y * v.y);
 				return l > 1e-12f ? math::NkVec2f(v.x / l, v.y / l) : math::NkVec2f(0.f, 0.f);
 			}
+
 		} // namespace
 
 		// =====================================================================
+		// La lumière émise : des braises regroupées par cellules, une lumière par groupe.
+		// =====================================================================
+
 		uint32 NkVfxGroupEmissions(const NkVfxEmission *pts, uint32 n, float32 cell, NkVfxLightGroup *output,
 									   uint32 max, NkVfxGroupingStats *stats, bool conserve) noexcept {
 			NkVfxGroupingStats b;
@@ -88,6 +94,8 @@ namespace nkentseu {
 			uint32 all[NK_VFX_WORKING_GROUPS];
 			uint32 nc = 0u;
 			const float32 c = cell > 1e-6f ? cell : 1e-6f;
+
+			// Chaque braise qui émet rejoint le groupe de sa cellule, créé à sa première braise.
 			for (uint32 i = 0; i < n && pts != nullptr; ++i) {
 				const NkVfxEmission &e = pts[i];
 				const float32 w = e.r + e.g + e.b;
@@ -140,6 +148,8 @@ namespace nkentseu {
 				}
 				order[j] = v;
 			}
+
+			// Les groupes au-delà du plafond rejoignent le gardé le plus proche, si l'énergie doit être conservée.
 			const uint32 kept = max < nc ? max : nc;
 			for (uint32 k = kept; k < nc && kept > 0u; ++k) {
 				++b.merged;
@@ -164,6 +174,8 @@ namespace nkentseu {
 				}
 				order[j] = v;
 			}
+
+			// Chaque groupe gardé devient une lumière, au barycentre de son énergie.
 			for (uint32 k = 0; k < kept && output != nullptr; ++k) {
 				const Accumulator &g = accumulators[order[k]];
 				NkVfxLightGroup &s = output[k];
@@ -185,6 +197,9 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
+		// La distorsion de chaleur : un champ de déplacement borné, nul sur le bord de sa zone.
+		// =====================================================================
+
 		float32 NkVfxSeedPhase(uint32 seed) noexcept {
 			// Un hachage entier (pas de sinus) : la même graine donne la même phase sur toute machine.
 			uint32 h = seed * 0x9E3779B1u;
@@ -194,10 +209,12 @@ namespace nkentseu {
 			return static_cast<float32>(h & 0xFFFFFFu) / 16777216.f * kTwoPi;
 		}
 
+		// Le rectangle est fermé : ses bords en font partie.
 		bool NkVfxInZone(const NkVfxDistortionZone &z, float32 x, float32 y) noexcept {
 			return x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1;
 		}
 
+		// Le déplacement : une ondulation qui monte, multipliée par un fondu nul sur le bord.
 		math::NkVec2f NkVfxDistortionOffset(const NkVfxDistortionZone &z, float32 x, float32 y) noexcept {
 			const float32 l = z.x1 - z.x0;
 			const float32 h = z.y1 - z.y0;
@@ -227,12 +244,17 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
+		// Le ruban : les deux bords d'une polyligne, onglets bornés.
+		// =====================================================================
+
 		uint32 NkVfxBuildRibbon(const math::NkVec2f *pts, const float32 *halfWidths, uint32 n, float32 maxMiter,
 									math::NkVec2f *left, math::NkVec2f *right, uint32 *source) noexcept {
 			if (pts == nullptr || halfWidths == nullptr || left == nullptr || right == nullptr) {
 				return 0u;
 			}
 			n = n < NK_VFX_RIBBON_POINTS_MAX ? n : NK_VFX_RIBBON_POINTS_MAX;
+
+			// Les points confondus avec le dernier gardé sont sautés : aucune direction nulle, aucun NaN.
 			uint32 kept[NK_VFX_RIBBON_POINTS_MAX];
 			uint32 m = 0u;
 			for (uint32 i = 0; i < n; ++i) {
@@ -250,7 +272,8 @@ namespace nkentseu {
 			if (m < 2u) {
 				return 0u;
 			}
-			const float32 om = maxMiter >= 1.f ? maxMiter : 1.f;
+			// Pour chaque point gardé : la tangente moyenne des deux segments, sa normale, puis l'onglet borné.
+			const float32 miterLimit = maxMiter >= 1.f ? maxMiter : 1.f;
 			for (uint32 k = 0; k < m; ++k) {
 				const math::NkVec2f p = pts[kept[k]];
 				const bool before = k > 0u;
@@ -274,7 +297,7 @@ namespace nkentseu {
 				if (before && after) {
 					// L'onglet : la largeur se mesure perpendiculairement au SEGMENT, pas à la bissectrice.
 					const float32 c = nrm.x * -dAfter.y + nrm.y * dAfter.x;
-					s = c > 1.f / om ? 1.f / c : om;
+					s = c > 1.f / miterLimit ? 1.f / c : miterLimit;
 				}
 				const float32 d = halfWidths[kept[k]];
 				const float32 w = (d > 0.f ? d : 0.f) * s;

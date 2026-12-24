@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxPreview.cpp
+// NkVfxPreview.cpp : l'aperçu d'un effet .nkvfx (voir NkVfxPreview.h) : l'instantané en forme close, le résumé,
+// l'effet neuf.
 // =============================================================================
-// L'aperçu d'un effet .nkvfx (voir NkVfxPreview.h) : l'instantané en forme close, le résumé, l'effet neuf.
 // Deux contre-épreuves du CODE vivent ici (NK_WS_MUTATION, la variable de tous les bancs) :
 //   - `vfx-apercu-immobile` : chaque particule reste à son point d'apparition (A2 doit rougir) ;
 //   - `vfx-apercu-premier-emetteur` : seul le premier émetteur est montré (A3 doit rougir).
@@ -17,7 +17,7 @@ namespace nkentseu {
 
 		namespace {
 
-			/// Vrai si la contre-épreuve `nom` est demandée (comme NkVfxFormat.cpp).
+			/// Vrai si la contre-épreuve `name` est demandée (comme NkVfxFormat.cpp).
 			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				if (m == nullptr || name == nullptr) {
@@ -45,6 +45,7 @@ namespace nkentseu {
 				return static_cast<float32>(h >> 8) * (1.f / 16777216.f);
 			}
 
+			/// Le point à la fraction `t` du chemin de `a` à `b`.
 			float32 Lerp(float32 a, float32 b, float32 t) noexcept {
 				return a + (b - a) * t;
 			}
@@ -73,6 +74,7 @@ namespace nkentseu {
 				return r > 0.f ? r : 0.f;
 			}
 
+			/// Agrandit la boîte `b` pour contenir le disque du point `p` (une boîte vide devient ce disque).
 			void GrowBox(NkVfxPreviewBox &b, const NkVfxPreviewPoint &p) noexcept {
 				const float32 x0 = p.x - p.radius, x1 = p.x + p.radius, y0 = p.y - p.radius, y1 = p.y + p.radius;
 				if (b.x0 > b.x1) {
@@ -88,7 +90,7 @@ namespace nkentseu {
 				b.y1 = y1 > b.y1 ? y1 : b.y1;
 			}
 
-			/// Écrit `s` à partir de `tampon[n]` ; faux s'il ne tient pas (zéro final compris).
+			/// Écrit `s` à partir de `buffer[n]` ; faux s'il ne tient pas (zéro final compris).
 			bool Append(char *buffer, uint32 capacity, uint32 &n, const char *s) noexcept {
 				for (; *s != '\0'; ++s) {
 					if (n + 1u >= capacity) {
@@ -100,6 +102,7 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// Écrit `v` en décimal à partir de `buffer[n]` (les chiffres sont tirés à l'envers, puis remis dans l'ordre).
 			bool AppendInteger(char *buffer, uint32 capacity, uint32 &n, uint32 v) noexcept {
 				char digits[12] = {};
 				uint32 k = 0u;
@@ -116,6 +119,7 @@ namespace nkentseu {
 
 		} // namespace
 
+		// L'instantané : la part de chaque émetteur, puis chaque particule placée en forme close à son âge.
 		uint32 NkVfxSnapshot(const NkVfxSystem &s, NkVfxPreviewPoint *output, uint32 max, NkVfxPreviewBox *box) noexcept {
 			if (box != nullptr) {
 				*box = NkVfxPreviewBox();
@@ -163,6 +167,7 @@ namespace nkentseu {
 					// L'âge, réparti sur la vie (régime établi : une particule à chaque fraction de vie).
 					const float32 fraction = burstOnly ? 0.35f : (static_cast<float32>(k) + 0.5f) / static_cast<float32>(share);
 					const float32 t = life > 0.f ? life * fraction : 0.f;
+
 					// L'apparition dans la zone.
 					float32 x0 = 0.f, y0 = 0.f;
 					switch (em.zone) {
@@ -184,6 +189,7 @@ namespace nkentseu {
 						default:
 							break;
 					}
+
 					// La vitesse : la direction, écartée de la dispersion au plus.
 					const float32 angle = em.direction + (u3 * 2.f - 1.f) * em.spread;
 					const float32 speed = Lerp(em.minSpeed, em.maxSpeed, u4);
@@ -192,7 +198,8 @@ namespace nkentseu {
 					// (vfx-7, v2) Le point d'émission.
 					x0 += em.offsetX;
 					y0 += em.offsetY;
-					// Le mouvement EXACT : dv/dt = -frein·v - gravite·ŷ + gravityX·x̂ (gravityX : v2, nulle en v1).
+
+					// Le mouvement EXACT : dv/dt = -drag·v - gravity·ŷ + gravityX·x̂ (gravityX : v2, nulle en v1).
 					float32 x = x0, y = y0;
 					if (!still) {
 						if (em.drag > 1e-4f) {
@@ -204,6 +211,8 @@ namespace nkentseu {
 							y = y0 + vy * t - 0.5f * em.gravity * t * t;
 						}
 					}
+
+					// Le point écrit : sa position, puis sa taille et sa couleur à son âge relatif `v`.
 					const float32 v = life > 0.f ? fraction : 0.f;
 					NkVfxPreviewPoint &p = output[n++];
 					p.x = x;
@@ -230,6 +239,7 @@ namespace nkentseu {
 			return n;
 		}
 
+		// Le résumé compte, émetteur par émetteur, les modules présents.
 		NkVfxSummary NkVfxSummarize(const NkVfxSystem &s) noexcept {
 			NkVfxSummary r;
 			r.emitters = s.emitterCount < NK_VFX_EMITTERS_MAX ? s.emitterCount : NK_VFX_EMITTERS_MAX;
@@ -243,6 +253,7 @@ namespace nkentseu {
 			return r;
 		}
 
+		// Le résumé en clair : le nombre d'émetteurs, puis les modules présents ; tout ou rien dans le tampon.
 		uint32 NkVfxDescribe(const NkVfxSystem &s, char *buffer, uint32 capacity) noexcept {
 			if (buffer == nullptr || capacity == 0u) {
 				return 0u;
@@ -274,6 +285,7 @@ namespace nkentseu {
 			return n;
 		}
 
+		// L'effet neuf : un système par défaut et un seul émetteur d'étincelles chaudes, additives.
 		void NkVfxNewEffect(NkVfxSystem &output) noexcept {
 			output = NkVfxSystem();
 			output.emitterCount = 1u;
