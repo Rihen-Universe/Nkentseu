@@ -22,6 +22,14 @@
 //
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+/**
+ * @file NkVp8BoolDecoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Décodeur booléen VP8 (RFC 6386 § 7.3), sur lequel repose toute la lecture d'un
+ *        flux VP8 : en-têtes, modes, vecteurs de mouvement et coefficients.
+ * @ingroup NKImage
+ * @note Entièrement dans l'en-tête, sans bibliothèque standard.
+ */
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -33,6 +41,13 @@ namespace nkentseu {
 		// -indice), un indice positif = nœud interne (indice dans le même tableau).
 		// Convention RFC : les tables sont des tableaux de int8, deux entrées par nœud
 		// (branche 0 / branche 1).
+		/**
+		 * @brief Décodeur booléen VP8 (RFC 6386 § 7.3) : décodeur arithmétique binaire à probabilité explicite, qui lit
+		 * tout le flux VP8 (en-têtes, modes, vecteurs, coefficients).
+		 *
+		 * Ne possède pas son tampon (il doit vivre plus longtemps que le décodeur). Un décodeur par fil ; plusieurs
+		 * décodeurs sur des tampons différents sont indépendants.
+		 */
 		struct NkVp8BoolDecoder {
 				const uint8 *buf = nullptr;
 				usize size = 0;
@@ -55,6 +70,11 @@ namespace nkentseu {
 				// "consommé puis débordé silencieusement".
 				int32 overreadBytes = 0;
 
+				/**
+				 * @brief Lit l'octet suivant du tampon.
+				 * @return L'octet lu ; 0 au-delà de la fin (comportement standard), en comptant le dépassement dans
+				 *         overreadBytes.
+				 */
 				uint8 NextByte() {
 					if (pos < size)
 						return buf[pos++];
@@ -62,6 +82,11 @@ namespace nkentseu {
 					return 0; // 0 au-delà de la fin (comportement standard)
 				}
 
+				/**
+				 * @brief Place le décodeur au début d'une partition et précharge ses deux premiers octets.
+				 * @param d Début de la partition, non copiée.
+				 * @param n Taille de la partition en octets.
+				 */
 				void Init(const uint8 *d, usize n) {
 					buf = d;
 					size = n;
@@ -73,7 +98,11 @@ namespace nkentseu {
 					bitCount = 0;
 				}
 
-				// §7.3 bool_get : décode UN bit sachant P(bit=0) = probability/256.
+				/**
+				 * @brief Décode UN bit sachant P(bit = 0) = probability / 256 (§ 7.3 bool_get).
+				 * @param probability Probabilité du zéro, de 0 à 255, en 256es.
+				 * @return Le bit décodé, 0 ou 1.
+				 */
 				int32 GetBool(int32 probability) {
 					const uint32 split = 1u + (((range - 1u) * (uint32)probability) >> 8);
 					const uint32 SPLIT = split << 8;
@@ -97,12 +126,19 @@ namespace nkentseu {
 					return bit;
 				}
 
-				// Bit non biaisé (probabilité 1/2) : flags simples de l'en-tête.
+				/**
+				 * @brief Décode un bit non biaisé (probabilité 1/2) : les indicateurs simples de l'en-tête.
+				 * @return Le bit décodé, 0 ou 1.
+				 */
 				int32 GetFlag() {
 					return GetBool(128);
 				}
 
-				// L(n) : n bits non biaisés, MSB en premier (§9.1 littéraux d'en-tête).
+				/**
+				 * @brief Décode L(n) : n bits non biaisés, poids fort en premier (§ 9.1, littéraux d'en-tête).
+				 * @param n Nombre de bits, de 0 à 32.
+				 * @return La valeur non signée lue.
+				 */
 				uint32 GetLiteral(int32 n) {
 					uint32 v = 0;
 					for (int32 i = 0; i < n; ++i)
@@ -110,16 +146,26 @@ namespace nkentseu {
 					return v;
 				}
 
-				// Littéral signé : magnitude sur n bits PUIS un bit de signe (1 = négatif) —
-				// convention utilisée pour delta_q, les ajustements de segmentation, etc.
+				/**
+				 * @brief Décode un littéral signé : magnitude sur n bits PUIS un bit de signe (1 = négatif).
+				 *
+				 * Convention utilisée pour delta_q, les ajustements de segmentation, etc.
+				 * @param n Nombre de bits de la magnitude.
+				 * @return La valeur signée.
+				 */
 				int32 GetSignedLiteral(int32 n) {
 					const int32 mag = (int32)GetLiteral(n);
 					return GetFlag() ? -mag : mag;
 				}
 
-				// Valeur optionnelle : un flag de présence PUIS la valeur si présente (sinon
-				// `defaultValue`). Motif très fréquent dans l'en-tête (probabilités mises à
-				// jour "si et seulement si" un flag précède).
+				/**
+				 * @brief Décode une valeur optionnelle : un bit de présence PUIS, s'il vaut 1, la valeur sur n bits.
+				 *
+				 * Motif très fréquent dans l'en-tête (probabilités mises à jour « si et seulement si » un bit précède).
+				 * @param n Nombre de bits de la valeur.
+				 * @param outValue Reçoit la valeur si elle est présente ; inchangée sinon.
+				 * @return true si la valeur était présente.
+				 */
 				bool GetFlagged(int32 n, int32 &outValue) {
 					if (GetFlag()) {
 						outValue = (int32)GetLiteral(n);
@@ -128,9 +174,14 @@ namespace nkentseu {
 					return false;
 				}
 
-				// §8.2 : décode un symbole via un arbre binaire de probabilités. `tree` = paires
-				// (branche0,branche1), valeur >0 = index du nœud suivant, <=0 = feuille (-valeur).
-				// `probs` = une probabilité par nœud INTERNE (même indexation /2 que `tree`).
+				/**
+				 * @brief Décode un symbole en descendant un arbre binaire de probabilités (§ 8.2).
+				 * @param tree Paires (branche 0, branche 1) : une valeur > 0 est l'indice du nœud suivant, une valeur <= 0
+				 *        est une feuille dont le symbole vaut -valeur.
+				 * @param probs Une probabilité par nœud INTERNE, à l'indice (indice du nœud) / 2.
+				 * @param start Indice du nœud de départ (0 = la racine).
+				 * @return Le symbole de la feuille atteinte.
+				 */
 				int32 GetTree(const int8 *tree, const uint8 *probs, int32 start = 0) {
 					int32 i = start;
 					while ((i = tree[i + GetBool(probs[i >> 1])]) > 0) {
@@ -138,10 +189,15 @@ namespace nkentseu {
 					return -i;
 				}
 
-				// Motif "presence puis valeur signee" utilisé partout dans l'en-tête compressé
-				// (deltas de quantification §9.6, données de segmentation §9.3, deltas de
-				// filtre de boucle §9.4) : 1 bit de présence, si vrai magnitude sur n bits PUIS
-				// signe. Renvoie 0 si absent.
+				/**
+				 * @brief Décode le motif « présence puis valeur signée » : 1 bit de présence, puis magnitude sur n bits
+				 * et signe.
+				 *
+				 * Utilisé partout dans l'en-tête compressé (deltas de quantification § 9.6, segmentation § 9.3, deltas
+				 * du filtre de boucle § 9.4).
+				 * @param n Nombre de bits de la magnitude.
+				 * @return La valeur signée, ou 0 si elle est absente.
+				 */
 				int32 GetOptionalSignedLiteral(int32 n) {
 					if (!GetFlag())
 						return 0;
@@ -149,6 +205,11 @@ namespace nkentseu {
 					return GetFlag() ? -mag : mag;
 				}
 
+				/**
+				 * @brief Dit, de façon approchée, si la partition est épuisée.
+				 * @return true quand tous les octets ont été chargés et qu'aucun bit n'attend dans l'accumulateur ; pour
+				 *         savoir si la lecture a DÉPASSÉ la fin, lire overreadBytes.
+				 */
 				bool Eof() const {
 					return pos >= size && bitCount == 0; // heuristique : plus d'octets neufs à charger
 				}

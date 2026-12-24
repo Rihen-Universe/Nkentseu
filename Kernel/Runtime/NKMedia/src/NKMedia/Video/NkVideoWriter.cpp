@@ -161,7 +161,7 @@ namespace nkentseu {
 			const int32 w = mCfg.width, h = mCfg.height;
 			const int32 ibpp = InputBpp(fmt);
 
-			NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_RGB24);
+			NkImage img = NkImage::Alloc(w, h, NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!img.IsValid())
 				return false;
 			uint8 *dstBase = img.Pixels();

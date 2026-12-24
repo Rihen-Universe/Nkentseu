@@ -43,9 +43,9 @@ namespace nkentseu {
 				// Racine du cache. Relative au repertoire courant, comme tout le
 				// reste des chemins du moteur.
 				// Une seule definition, partagee avec le four : voir
-				// `NkTexCacheNommage` dans NKImage/Core/NkTextureOven.h.
+				// `NkTexCacheNaming` dans NKImage/Core/NkTextureOven.h.
 				static const char *Racine() noexcept {
-					return NkTexCacheNommage::Racine();
+					return NkTexCacheNaming::RootDir();
 				}
 
 				// Le cache est-il actif ? (`NK_TEX_CACHE=0` le coupe.)
@@ -55,7 +55,7 @@ namespace nkentseu {
 				// cuisson. Rend 0 si le fichier est illisible — l'appelant doit
 				// alors se passer du cache, pas inventer une empreinte.
 				[[nodiscard]] static nk_uint64 Empreinte(const char *cheminSource,
-														 const NkTexOvenReglages &reglages) noexcept;
+														 const NkTexOvenSettings &reglages) noexcept;
 
 				// `Build/Cache/Assets/<16 hex>.nktex`
 				[[nodiscard]] static NkString Chemin(nk_uint64 empreinte) noexcept;
@@ -77,7 +77,7 @@ namespace nkentseu {
 				// Rien n'est perdu : un actif cuit est un DERIVE. Le prochain
 				// chargement le refabrique.
 				[[nodiscard]] static nk_uint32 Vider() noexcept;	// rend le nombre d'actifs supprimes
-				static bool Invalider(const char *cheminSource, const NkTexOvenReglages &reglages) noexcept;
+				static bool Invalider(const char *cheminSource, const NkTexOvenSettings &reglages) noexcept;
 
 				// ── Compteurs, pour que la mesure soit possible ───────────────
 				// Un cache sature et un cache qui rate ont le meme taux de service

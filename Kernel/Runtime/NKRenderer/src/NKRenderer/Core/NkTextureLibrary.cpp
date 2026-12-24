@@ -163,8 +163,8 @@ namespace nkentseu {
 		// =====================================================================
 		// NKImage backend
 		// =====================================================================
-		// Conversion HDR : NK_RGB96F (3 floats / pixel, stride aligne 4) ->
-		// NK_RGBA128F equivalent (4 floats / pixel pack, alpha=1). Necessaire
+		// Conversion HDR : NK_ImagePixelFormat_RGB96_F (3 floats / pixel, stride aligne 4) ->
+		// NK_ImagePixelFormat_RGBA128_F equivalent (4 floats / pixel pack, alpha=1). Necessaire
 		// car NkImage::Convert() ne sait pas convertir les formats HDR (il
 		// travaille en uint8). On effectue donc la conversion manuellement.
 		static void HdrRgb96fToRgba128fPacked(const float32 *src, uint32 srcStrideF32, float32 *dst, uint32 w,
@@ -204,7 +204,7 @@ namespace nkentseu {
 				// RGB96F (3 floats packed avec align stride) ou RGBA128F.
 				// Sortie : RGBA128F densement packe (4 floats / pixel).
 				out.hdrPixels = (float32 *)memory::NkAlloc((nk_size)(npx * 4 * sizeof(float32)));
-				if (img.Format() == NkImagePixelFormat::NK_RGB96F) {
+				if (img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
 					// src stride en bytes, on le convertit en floats (stride/4).
 					const uint32 srcStrideF = (uint32)(img.Stride() / sizeof(float32));
 					HdrRgb96fToRgba128fPacked(reinterpret_cast<const float32 *>(img.Pixels()), srcStrideF,
@@ -215,11 +215,11 @@ namespace nkentseu {
 				}
 			} else {
 				// LDR : on veut RGBA8 dense. Si le fichier n'est pas RGBA on
-				// fait la conversion via NkImage::Convert(NK_RGBA32) puis on
+				// fait la conversion via NkImage::Convert(NK_ImagePixelFormat_RGBA32) puis on
 				// extrait les pixels denses (en respectant le stride).
 				NkImage rgba; // reste invalide si aucune conversion n'est necessaire
-				if (img.Format() != NkImagePixelFormat::NK_RGBA32) {
-					rgba = img.Convert(NkImagePixelFormat::NK_RGBA32);
+				if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+					rgba = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 				}
 				// Une reference, pas un pointeur : les deux candidats sont des
 				// valeurs, et plus rien ne distingue « tas » de « pile ».
@@ -406,7 +406,7 @@ namespace nkentseu {
 			// de cuisson. Source modifiee ou option changee -> autre nom -> autre
 			// fichier -> recuisson. Il n'existe donc pas d'etat « actif perime » :
 			// un actif perime n'est pas invalide, il est introuvable.
-			NkTexOvenReglages reglagesCuisson = ReglagesDepuisOptions(opts);
+			NkTexOvenSettings reglagesCuisson = ReglagesDepuisOptions(opts);
 			// NK_TEX_FORMAT=raw : forcer le BRUT partout. Le defaut est AUTO (le
 			// four regarde l'image et decide) ; cet interrupteur existe pour
 			// comparer, et pour le jour ou une compression abimerait quelque chose
@@ -617,13 +617,13 @@ namespace nkentseu {
 		// Cuisson d'un manque de cache
 		// =====================================================================
 		void NkTextureLibrary::CuireDansLeCache(const NkString &source, const NkString &cheminCuit,
-												const NkImageData &img, const NkTexOvenReglages &reglages) {
+												const NkImageData &img, const NkTexOvenSettings &reglages) {
 			// `LoadWithNKImage` rend TOUJOURS du RGBA dense : RGBA8 en LDR, RGBA128F
 			// en HDR. Le four n'a donc pas a redecouvrir le format.
 			const nk_uint8 *pixels =
 				img.isHDR ? reinterpret_cast<const nk_uint8 *>(img.hdrPixels) : static_cast<const nk_uint8 *>(img.pixels);
 			const NkImagePixelFormat fmt =
-				img.isHDR ? NkImagePixelFormat::NK_RGBA128F : NkImagePixelFormat::NK_RGBA32;
+				img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			if (!pixels || img.width == 0 || img.height == 0) {
 				NkTextureCache::CompterRefus();
 				return;
@@ -632,15 +632,15 @@ namespace nkentseu {
 			// En HDR le chemin de televersement d'aujourd'hui ne pose qu'un seul
 			// niveau (`UploadHDRTexture`, mipLevels = 1) : l'actif doit dire la MEME
 			// chose, sinon le cache changerait le rendu au lieu de l'accelerer.
-			NkTexOvenReglages r = reglages;
+			NkTexOvenSettings r = reglages;
 			if (img.isHDR) {
 				r.sRGB = false;
-				r.genererMips = false;
+				r.generateMips = false;
 			}
 
 			NkVector<nk_uint8> payload;
 			NkString err;
-			if (!NkTextureOven::CuireDepuisPixels(pixels, img.width, img.height, fmt, 0u, r, payload, &err)) {
+			if (!NkTextureOven::BakeFromPixels(pixels, img.width, img.height, fmt, 0u, r, payload, &err)) {
 				static bool s_ditRefus = false;
 				if (!s_ditRefus) {
 					s_ditRefus = true;
@@ -651,13 +651,13 @@ namespace nkentseu {
 				NkTextureCache::CompterRefus();
 				return;
 			}
-			NkTextureCache::NoterDecision(NkTextureOven::DerniereDecision());
+			NkTextureCache::NoterDecision(NkTextureOven::LastDecision());
 			if (NkTextureCache::Ecrire(cheminCuit, payload.Data(), payload.Size(), source)) {
 				NkTextureCache::CompterManque();
 				// UNE LIGNE PAR CUISSON : c'est ce qui manquait. Sans elle, la
 				// premiere course est lente et personne ne sait pourquoi.
 				logger.Info("[NkTextureCache] cuit : {0} -> {1} ({2}, {3} Mo)\n", source.CStr(),
-							NkTextureOven::DerniereDecision().CStr(), cheminCuit.CStr(),
+							NkTextureOven::LastDecision().CStr(), cheminCuit.CStr(),
 							double(payload.Size()) / 1048576.0);
 			} else {
 				NkTextureCache::CompterRefus();

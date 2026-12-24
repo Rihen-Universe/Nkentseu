@@ -307,7 +307,7 @@ static bool g_fontOk = false;
 static const char *g_pngDir = nullptr;
 
 static bool EcrirePng(const NkGuiDrawListRaster &r, const char *chemin) {
-	NkImage img = NkImage::Alloc(r.Largeur(), r.Hauteur(), NkImagePixelFormat::NK_RGBA32);
+	NkImage img = NkImage::Alloc(r.Largeur(), r.Hauteur(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 	if (!img.Pixels())
 		return false;
 	const uint8 *src = r.Pixels();

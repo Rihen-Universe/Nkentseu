@@ -452,7 +452,7 @@ int main(int argc, char **argv) {
 				continue;
 			char chemin[1024];
 			snprintf(chemin, sizeof(chemin), "%s/i_%06d.qoi", argv[4], (int)n);
-			const NkImage im = NkImage::Wrap(&fr.rgba[0], fr.width, fr.height, NkImagePixelFormat::NK_RGBA32);
+			const NkImage im = NkImage::Wrap(&fr.rgba[0], fr.width, fr.height, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (im.SaveQOI(chemin))
 				++ecrites;
 			else

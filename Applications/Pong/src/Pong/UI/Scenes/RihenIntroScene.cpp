@@ -130,7 +130,7 @@ namespace nkentseu {
 			// `rihen_00155.png`, sans espaces, demarrant a 0. L'index i
 			// est utilise directement dans le path.
 			std::snprintf(path, sizeof(path), "Resources/Pong/Textures/animrihen/rihen_%05d.png", i);
-			NkImage img = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_RGBA32);
+			NkImage img = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (img.IsValid() && (!img.Load(path, 4) || !img.IsValid())) {
 				img.Unload();
 			}

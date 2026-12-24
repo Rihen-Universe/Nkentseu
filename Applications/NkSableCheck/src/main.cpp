@@ -284,7 +284,7 @@ static void EcrireCarteDepot(const NkTerrainSable &c, const char *chemin) {
 	// bilineaire lisserait la levre de l'orniere, c'est-a-dire exactement ce
 	// qu'on veut montrer.
 	const uint32 zoom = 4u;
-	NkImage img = NkImage::Create(c.N * zoom, c.M * zoom, NkImagePixelFormat::NK_RGBA32, 0u);
+	NkImage img = NkImage::Create(c.N * zoom, c.M * zoom, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 	if (!img.IsValid()) {
 		Dire("  carte {0} : NkImage::Create a echoue", NkString(chemin));
 		return;
