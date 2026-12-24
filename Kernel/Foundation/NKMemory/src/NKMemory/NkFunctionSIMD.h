@@ -74,6 +74,7 @@ namespace nkentseu {
 		 */
 
 		/**
+		 * @fn NkAlignSIMD
 		 * @brief Aligne un pointeur sur 64 bytes (requirement AVX-512)
 		 * @param ptr Pointeur à aligner
 		 * @return Pointeur aligné vers le haut sur 64 bytes
@@ -87,6 +88,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkIsAlignedSIMD
 		 * @brief Teste si un pointeur est aligné sur 64 bytes
 		 * @param ptr Pointeur à tester
 		 * @return true si aligné sur 64 bytes
@@ -107,6 +109,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemoryCopySIMD
 		 * @brief Copie mémoire ultra-performante (choix automatique du backend SIMD)
 		 * @param dst Destination (doit être alignée 64 bytes pour performance max)
 		 * @param src Source (doit être alignée 64 bytes pour performance max)
@@ -119,6 +122,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemoryMoveSIMD
 		 * @brief Déplacement mémoire avec gestion de chevauchement (SIMD)
 		 * @param dst Destination
 		 * @param src Source
@@ -131,6 +135,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemorySetSIMD
 		 * @brief Remplissage mémoire ultra-rapide (SIMD broadcast)
 		 * @param dst Buffer à remplir
 		 * @param value Octet à répéter (truncé à 8 bits)
@@ -141,6 +146,7 @@ namespace nkentseu {
 		void NkMemorySetSIMD(void *dst, int value, nk_size bytes) noexcept;
 
 		/**
+		 * @fn NkMemoryCopyTypeSIMD
 		 * @brief Copie avec conversion de type vectorisée
 		 * @tparam DstType Type de destination
 		 * @tparam SrcType Type de source
@@ -156,6 +162,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemoryTransposeSIMD
 		 * @brief Transposition de matrice optimisée (SOA↔AOS conversion)
 		 * @param dst Buffer de destination (rows × cols × elementSize bytes)
 		 * @param src Buffer source (cols × rows × elementSize bytes)
@@ -179,6 +186,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemoryCompareConstantTime
 		 * @brief Comparaison constante en temps (timing attack resistant)
 		 * @param a Premier buffer
 		 * @param b Deuxième buffer
@@ -192,6 +200,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemorySearchPatternSIMD
 		 * @brief Recherche de pattern ultra-rapide (Boyer-Moore + SIMD)
 		 * @param haystack Buffer à parcourir
 		 * @param haystackSize Taille du buffer
@@ -207,6 +216,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemoryCRC32SIMD
 		 * @brief Calcul CRC32 ultra-rapide (table lookup + SIMD si disponible)
 		 * @param data Données à hasher
 		 * @param bytes Nombre d'octets
@@ -219,6 +229,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemoryHashSIMD
 		 * @brief Hash non-cryptographique ultra-rapide (xxHash-like, SIMD-optimized)
 		 * @param data Données à hasher
 		 * @param bytes Nombre d'octets

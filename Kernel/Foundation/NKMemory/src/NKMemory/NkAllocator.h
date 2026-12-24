@@ -66,6 +66,7 @@ namespace nkentseu {
 		// Opérateurs bitwise pour combiner les flags
 
 		/**
+		 * @fn operator|
 		 * @brief Union de deux ensembles de drapeaux (READ | WRITE).
 		 * @param a Le premier ensemble de drapeaux.
 		 * @param b Le second ensemble de drapeaux.
@@ -76,6 +77,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn operator&
 		 * @brief Intersection de deux ensembles de drapeaux (pour tester un drapeau : (f & READ) != NONE).
 		 * @param a Le premier ensemble de drapeaux.
 		 * @param b Le second ensemble de drapeaux.
@@ -86,6 +88,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn operator|=
 		 * @brief Ajoute les drapeaux de `b` à `a` ; rend `a`.
 		 * @param a L'ensemble modifié.
 		 * @param b Les drapeaux à ajouter.
@@ -131,6 +134,7 @@ namespace nkentseu {
 				NkAllocatorBase &operator=(NkAllocatorBase &&) = delete;
 
 				/**
+				 * @fn GetName
 				 * @brief Retourne le nom de l'allocateur pour logging/debug
 				 * @return Pointeur vers string constante (ne pas libérer)
 				 */
@@ -183,6 +187,7 @@ namespace nkentseu {
 				// @name Interface d'Allocation Pure Virtuelle
 				// =================================================================
 				/**
+				 * @fn Allocate
 				 * @brief Alloue un bloc mémoire de taille donnée avec alignement
 				 * @param size Nombre d'octets à allouer
 				 * @param alignment Alignement requis (puissance de 2, défaut: pointeur)
@@ -195,6 +200,7 @@ namespace nkentseu {
 													   AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) = 0;
 
 				/**
+				 * @fn Deallocate
 				 * @brief Libère un bloc mémoire précédemment alloué
 				 * @param ptr Pointeur à libérer (peut être nullptr, opération no-op)
 				 *
@@ -207,6 +213,7 @@ namespace nkentseu {
 				// @name Méthodes Virtuelles avec Implémentation Par Défaut
 				// =================================================================
 				/**
+				 * @fn Deallocate
 				 * @brief Libère un bloc avec taille connue (pour sized delete)
 				 * @param ptr Pointeur à libérer
 				 * @param size Taille du bloc (informationnelle, peut être ignorée)
@@ -217,6 +224,7 @@ namespace nkentseu {
 				virtual void Deallocate(Pointer ptr, SizeType size);
 
 				/**
+				 * @fn Reallocate
 				 * @brief Redimensionne un bloc mémoire existant
 				 * @param ptr Bloc à redimensionner (peut être nullptr pour allocation)
 				 * @param oldSize Taille actuelle du bloc (pour copie optimisée)
@@ -231,6 +239,7 @@ namespace nkentseu {
 														 AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
 				/**
+				 * @fn Calloc
 				 * @brief Alloue et zero-initialise un bloc mémoire
 				 * @param size Nombre d'octets à allouer et initialiser à zéro
 				 * @param alignment Alignement requis
@@ -241,12 +250,14 @@ namespace nkentseu {
 				[[nodiscard]] virtual Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
 				/**
+				 * @fn Reset
 				 * @brief Réinitialise l'état de l'allocateur (libère tout sans deallocate individuel)
 				 * @note No-op par défaut, override pour les allocateurs à reset bulk (Arena, Linear)
 				 */
 				virtual void Reset() noexcept;
 
 				/**
+				 * @fn Name
 				 * @brief Alias vers GetName() pour cohérence d'API
 				 * @return Le nom de l'allocateur, comme GetName() (chaîne statique, non possédée).
 				 */
@@ -256,6 +267,7 @@ namespace nkentseu {
 				// @name Helpers Type-Safe (Templates Inline)
 				// =================================================================
 				/**
+				 * @fn New
 				 * @brief Constructeur placement-new avec allocation automatique
 				 * @tparam T Type de l'objet à construire
 				 * @tparam Args Types des arguments du constructeur
@@ -268,6 +280,7 @@ namespace nkentseu {
 				template <typename T, typename... Args> [[nodiscard]] T *New(Args &&...args);
 
 				/**
+				 * @fn Delete
 				 * @brief Destructeur + deallocation pour objet créé via New<T>
 				 * @tparam T Type de l'objet à détruire
 				 * @param ptr Pointeur vers l'objet (nullptr accepté, no-op)
@@ -278,6 +291,7 @@ namespace nkentseu {
 				template <typename T> void Delete(T *ptr) noexcept;
 
 				/**
+				 * @fn NewArray
 				 * @brief Allocation + construction d'un tableau d'objets
 				 * @tparam T Type des éléments du tableau
 				 * @tparam Args Types des arguments pour chaque constructeur d'élément
@@ -292,6 +306,7 @@ namespace nkentseu {
 				template <typename T, typename... Args> [[nodiscard]] T *NewArray(SizeType count, Args &&...args);
 
 				/**
+				 * @fn DeleteArray
 				 * @brief Destruction + deallocation d'un tableau créé via NewArray<T>
 				 * @tparam T Type des éléments du tableau
 				 * @param ptr Pointeur vers le tableau (nullptr accepté, no-op)
@@ -302,6 +317,7 @@ namespace nkentseu {
 				template <typename T> void DeleteArray(T *ptr) noexcept;
 
 				/**
+				 * @fn As
 				 * @brief Cast type-safe d'un Pointer vers un type spécifique
 				 * @tparam T Type cible du cast
 				 * @param ptr Pointeur brut à caster
@@ -313,7 +329,10 @@ namespace nkentseu {
 				template <typename T> [[nodiscard]] T *As(Pointer ptr) const noexcept;
 		};
 
-		/** @brief Alias de compatibilité pour code legacy */
+		/**
+		 * @typedef NkIAllocator
+		 * @brief Alias de compatibilité pour code legacy
+		 */
 		using NkIAllocator = NkAllocator;
 
 		// -------------------------------------------------------------------------
@@ -382,6 +401,7 @@ namespace nkentseu {
 				Pointer Calloc(SizeType size, AlignType alignment = NK_MEMORY_DEFAULT_ALIGNMENT) override;
 
 				/**
+				 * @fn AllocateVirtual
 				 * @brief Alloue de la mémoire virtuelle avec flags explicites
 				 * @param size Taille demandée (sera arrondie à la page système)
 				 * @param tag Nom optionnel pour debugging (non utilisé actuellement)
@@ -390,6 +410,7 @@ namespace nkentseu {
 				[[nodiscard]] Pointer AllocateVirtual(SizeType size, const nk_char *tag = "VirtualAllocation") noexcept;
 
 				/**
+				 * @fn FreeVirtual
 				 * @brief Libère une région allouée via AllocateVirtual
 				 * @param ptr La région rendue par AllocateVirtual ; nullptr est ignoré.
 				 */
@@ -450,6 +471,7 @@ namespace nkentseu {
 				void Reset() noexcept override;
 
 				/**
+				 * @fn Capacity
 				 * @brief Capacité totale du buffer en octets
 				 * @return La capacité du tampon, en octets.
 				 */
@@ -458,6 +480,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Used
 				 * @brief Octets actuellement utilisés
 				 * @return Le nombre d'octets déjà utilisés.
 				 */
@@ -466,6 +489,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Available
 				 * @brief Octets restants disponibles
 				 * @return Le nombre d'octets encore libres (Capacity() - Used()).
 				 */
@@ -505,12 +529,14 @@ namespace nkentseu {
 				void Reset() noexcept override;
 
 				/**
+				 * @fn CreateMarker
 				 * @brief Capture l'état courant pour libération future
 				 * @return Un marqueur : la position courante dans le tampon, à rendre à FreeToMarker().
 				 */
 				[[nodiscard]] Marker CreateMarker() const noexcept;
 
 				/**
+				 * @fn FreeToMarker
 				 * @brief Libère toutes les allocations après le marker
 				 * @param marker Un marqueur rendu par CreateMarker() ; un marqueur plus loin que la position courante est ignoré.
 				 */
@@ -546,6 +572,7 @@ namespace nkentseu {
 				void Reset() noexcept override;
 
 				/**
+				 * @fn Capacity
 				 * @brief Capacité totale de la pile, en octets.
 				 * @return La capacité de la pile, en octets.
 				 */
@@ -554,6 +581,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Used
 				 * @brief Octets occupés depuis le bas de la pile (position du sommet).
 				 * @return Le nombre d'octets occupés (la position du sommet).
 				 */
@@ -604,6 +632,7 @@ namespace nkentseu {
 				void Reset() noexcept override;
 
 				/**
+				 * @fn BlockSize
 				 * @brief Taille d'un bloc du pool, en octets (tous les blocs ont la même).
 				 * @return La taille d'un bloc, en octets.
 				 */
@@ -612,6 +641,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn BlockCount
 				 * @brief Nombre de blocs du pool (libres et occupés).
 				 * @return Le nombre total de blocs, libres et occupés.
 				 */
@@ -656,6 +686,7 @@ namespace nkentseu {
 				void Reset() noexcept override;
 
 				/**
+				 * @fn Capacity
 				 * @brief Capacité totale du tampon géré, en octets (en-têtes de blocs compris).
 				 * @return La capacité du tampon, en octets, en-têtes de blocs compris.
 				 */
@@ -737,6 +768,7 @@ namespace nkentseu {
 		 */
 
 		/**
+		 * @fn NkGetDefaultAllocator
 		 * @brief Retourne l'allocateur par défaut pour le module mémoire
 		 * @return Référence vers l'allocateur par défaut (NkMallocAllocator par défaut)
 		 * @note Thread-safe après initialisation (Meyer's singleton)
@@ -744,24 +776,28 @@ namespace nkentseu {
 		NKENTSEU_MEMORY_API NkAllocator &NkGetDefaultAllocator() noexcept;
 
 		/**
+		 * @fn NkGetMallocAllocator
 		 * @brief Retourne l'instance globale de NkMallocAllocator
 		 * @return Une référence vers l'allocateur global fondé sur malloc.
 		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetMallocAllocator() noexcept;
 
 		/**
+		 * @fn NkGetNewAllocator
 		 * @brief Retourne l'instance globale de NkNewAllocator
 		 * @return Une référence vers l'allocateur global fondé sur new.
 		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetNewAllocator() noexcept;
 
 		/**
+		 * @fn NkGetVirtualAllocator
 		 * @brief Retourne l'instance globale de NkVirtualAllocator
 		 * @return Une référence vers l'allocateur global de mémoire virtuelle.
 		 */
 		NKENTSEU_MEMORY_API NkAllocator &NkGetVirtualAllocator() noexcept;
 
 		/**
+		 * @fn NkSetDefaultAllocator
 		 * @brief Définit l'allocateur par défaut pour les appels globaux
 		 * @param allocator Pointeur vers le nouvel allocateur par défaut
 		 * @note Si nullptr, réinitialise vers NkMallocAllocator
@@ -770,6 +806,7 @@ namespace nkentseu {
 		NKENTSEU_MEMORY_API void NkSetDefaultAllocator(NkAllocator *allocator) noexcept;
 
 		/**
+		 * @fn NkAlloc
 		 * @brief Alloue un bloc mémoire via l'allocateur spécifié ou par défaut
 		 * @param size Taille en octets
 		 * @param allocator Allocateur à utiliser (nullptr = défaut)
@@ -781,6 +818,7 @@ namespace nkentseu {
 										  nk_size alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
 		/**
+		 * @fn NkAllocZero
 		 * @brief Alloue et zero-initialise count * size octets
 		 * @param count Nombre d'éléments
 		 * @param size Taille de chaque élément
@@ -793,6 +831,7 @@ namespace nkentseu {
 											  nk_size alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
 		/**
+		 * @fn NkRealloc
 		 * @brief Redimensionne un bloc mémoire existant
 		 * @param ptr Bloc à redimensionner
 		 * @param oldSize Taille actuelle
@@ -807,6 +846,7 @@ namespace nkentseu {
 											nk_size alignment = NK_MEMORY_DEFAULT_ALIGNMENT);
 
 		/**
+		 * @fn NkFree
 		 * @brief Libère un bloc via l'allocateur spécifié ou par défaut
 		 * @param ptr Le bloc à libérer ; nullptr est ignoré.
 		 * @param allocator L'allocateur qui l'a donné ; nullptr pour l'allocateur par défaut (NkGetDefaultAllocator()).
@@ -814,6 +854,7 @@ namespace nkentseu {
 		NKENTSEU_MEMORY_API void NkFree(void *ptr, NkAllocator *allocator = nullptr);
 
 		/**
+		 * @fn NkFree
 		 * @brief Libère un bloc avec taille connue (pour sized deallocation)
 		 * @param ptr Le bloc à libérer ; nullptr est ignoré.
 		 * @param size Sa taille en octets, transmise à Deallocate(ptr, size).

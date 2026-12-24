@@ -257,6 +257,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ComputeAverage
 				 * @brief Calcule la taille moyenne à partir du total et du count
 				 * @note Met à jour le champ averageSize en place
 				 * @return Référence vers this pour chaining
@@ -269,6 +270,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn EstimateFragmentation
 				 * @brief Estime la fragmentation (simplifié : ratio free/used)
 				 * @note Implémentation réelle nécessite tracking des blocs libres
 				 * @param freeBytes Estimation des bytes libres mais non réutilisables
@@ -309,6 +311,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn SetBudget
 				 * @brief Définit le budget maximal pour une catégorie mémoire
 				 * @param tag Catégorie à configurer
 				 * @param bytes Limite en bytes (0 = illimité)
@@ -324,6 +327,7 @@ namespace nkentseu {
 				static void SetBudget(NkMemoryTag tag, nk_uint64 bytes) noexcept;
 
 				/**
+				 * @fn GetBudget
 				 * @brief Obtient le budget configuré pour une catégorie
 				 * @param tag Catégorie à interroger
 				 * @return Limite en bytes (0 = illimité)
@@ -335,6 +339,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn OnAllocate
 				 * @brief Notifie une allocation au système de tagging
 				 * @param tag Catégorie de l'allocation
 				 * @param bytes Taille allouée en bytes
@@ -346,6 +351,7 @@ namespace nkentseu {
 				static void OnAllocate(NkMemoryTag tag, nk_uint64 bytes) noexcept;
 
 				/**
+				 * @fn OnDeallocate
 				 * @brief Notifie une deallocation au système de tagging
 				 * @param tag Catégorie de la deallocation
 				 * @param bytes Taille libérée en bytes
@@ -354,6 +360,7 @@ namespace nkentseu {
 				static void OnDeallocate(NkMemoryTag tag, nk_uint64 bytes) noexcept;
 
 				/**
+				 * @fn GetBudgetRemaining
 				 * @brief Calcule le budget restant pour une catégorie
 				 * @param tag Catégorie à interroger
 				 * @return Bytes restants avant dépassement (négatif si over budget)
@@ -362,6 +369,7 @@ namespace nkentseu {
 				[[nodiscard]] static nk_int64 GetBudgetRemaining(NkMemoryTag tag) noexcept;
 
 				/**
+				 * @fn IsOverBudget
 				 * @brief Teste si une catégorie a dépassé son budget
 				 * @param tag Catégorie à vérifier
 				 * @return true si l'utilisation actuelle > budget configuré
@@ -374,6 +382,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetStats
 				 * @brief Obtient les statistiques complètes pour une catégorie
 				 * @param tag Catégorie à interroger
 				 * @return Structure NkMemoryTagStats avec toutes les métriques
@@ -382,6 +391,7 @@ namespace nkentseu {
 				[[nodiscard]] static NkMemoryTagStats GetStats(NkMemoryTag tag) noexcept;
 
 				/**
+				 * @fn DumpStats
 				 * @brief Dump formaté de toutes les statistiques mémoire
 				 * @note Output vers NK_FOUNDATION_LOG_INFO par défaut
 				 * @note Format : tableau aligné avec totaux et pourcentages
@@ -401,6 +411,7 @@ namespace nkentseu {
 				static void DumpStats() noexcept;
 
 				/**
+				 * @fn ResetStats
 				 * @brief Reset toutes les statistiques (pour benchmarks isolés)
 				 * @note Ne modifie pas les budgets configurés, uniquement les compteurs
 				 * @note Thread-safe mais à utiliser avec précaution en production
@@ -412,6 +423,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn SetBudgetAlertsEnabled
 				 * @brief Active/désactive les alertes de dépassement de budget
 				 * @param enabled true pour logger des warnings sur dépassement
 				 * @note Par défaut : enabled = true en debug, false en release
@@ -419,6 +431,7 @@ namespace nkentseu {
 				static void SetBudgetAlertsEnabled(nk_bool enabled) noexcept;
 
 				/**
+				 * @fn SetBudgetWarningThreshold
 				 * @brief Définit le seuil d'alerte préventive (% du budget)
 				 * @param threshold Pourcentage [0.0 - 1.0] pour alerte "bientôt plein"
 				 * @example 0.9f = alerte à 90% du budget utilisé
@@ -444,6 +457,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn TaggedAlloc
 		 * @brief Alloue de la mémoire avec tagging automatique
 		 * @param bytes Taille à allouer en bytes
 		 * @param tag Catégorie mémoire pour le tracking
@@ -470,6 +484,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn TaggedFree
 		 * @brief Libère de la mémoire taggée avec notification automatique
 		 * @param ptr Pointeur à libérer (retourné par TaggedAlloc)
 		 * @param tag Catégorie mémoire correspondante
@@ -483,6 +498,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn TaggedCalloc
 		 * @brief Alloue et zero-initialise avec tagging
 		 * @param count Nombre d'éléments
 		 * @param elementSize Taille de chaque élément

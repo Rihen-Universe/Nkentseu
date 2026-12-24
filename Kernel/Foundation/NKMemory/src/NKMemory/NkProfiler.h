@@ -208,6 +208,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn SetAllocCallback
 				 * @brief Installe un callback pour les notifications d'allocation
 				 * @param cb Fonction à appeler après chaque allocation réussie
 				 * @note Thread-safe : mise à jour atomique du pointeur de callback
@@ -226,6 +227,7 @@ namespace nkentseu {
 				static void SetAllocCallback(AllocCallback cb) noexcept;
 
 				/**
+				 * @fn SetFreeCallback
 				 * @brief Installe un callback pour les notifications de libération
 				 * @param cb Fonction à appeler après chaque libération
 				 * @note Thread-safe et comportement identique à SetAllocCallback
@@ -233,6 +235,7 @@ namespace nkentseu {
 				static void SetFreeCallback(FreeCallback cb) noexcept;
 
 				/**
+				 * @fn SetReallocCallback
 				 * @brief Installe un callback pour les notifications de réallocation
 				 * @param cb Fonction à appeler après chaque réallocation réussie
 				 * @note Thread-safe et comportement identique à SetAllocCallback
@@ -244,6 +247,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn NotifyAlloc
 				 * @brief Notifie le profiler d'une allocation réussie
 				 * @param ptr Pointeur alloué (doit être non-null)
 				 * @param size Taille allouée en bytes
@@ -265,6 +269,7 @@ namespace nkentseu {
 				static void NotifyAlloc(void *ptr, nk_size size, const nk_char *tag) noexcept;
 
 				/**
+				 * @fn NotifyFree
 				 * @brief Notifie le profiler d'une libération
 				 * @param ptr Pointeur libéré (nullptr accepté, no-op)
 				 * @param size Taille libérée en bytes (0 si inconnue)
@@ -274,6 +279,7 @@ namespace nkentseu {
 				static void NotifyFree(void *ptr, nk_size size) noexcept;
 
 				/**
+				 * @fn NotifyRealloc
 				 * @brief Notifie le profiler d'une réallocation réussie
 				 * @param oldPtr Ancien pointeur (nullptr pour allocation initiale)
 				 * @param newPtr Nouveau pointeur (nullptr si échec, mais alors ne pas appeler)
@@ -289,6 +295,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetGlobalStats
 				 * @brief Obtient un snapshot thread-safe des statistiques globales
 				 * @return Structure GlobalStats avec les métriques courantes
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
@@ -302,6 +309,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn DumpProfilerStats
 				 * @brief Dump formaté des statistiques du profiler
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
 				 * @note Output vers NK_FOUNDATION_LOG_INFO (configurable)

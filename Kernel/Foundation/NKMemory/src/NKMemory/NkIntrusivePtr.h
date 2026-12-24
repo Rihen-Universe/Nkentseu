@@ -87,6 +87,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn operator=
 		 * @brief Copy assignment : no-op, retourne *this
 		 * @note Le référence counting ne se "copie" pas : chaque objet gère son propre cycle
 		 * @return *this, sans rien changer : le compteur de références n'est jamais copié.
@@ -110,6 +111,7 @@ namespace nkentseu {
 		// =================================================================
 
 		/**
+		 * @fn AddRef
 		 * @brief Incrémente le compteur de références (thread-safe)
 		 * @note Atomique : peut être appelé depuis n'importe quel thread
 		 * @note Mutable : peut être appelé sur un objet const
@@ -119,6 +121,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn ReleaseRef
 		 * @brief Décrémente le compteur et détruit l'objet si dernier propriétaire
 		 * @note Si ref_count passe de 1 à 0 : appelle `delete this`
 		 * @note Thread-safe : opération atomique avec mémoire ordering approprié
@@ -144,6 +147,7 @@ namespace nkentseu {
 		// =================================================================
 
 		/**
+		 * @fn RefCount
 		 * @brief Retourne le nombre actuel de références vers cet objet
 		 * @note Lecture atomique : valeur snapshot, peut changer juste après l'appel
 		 * @note Utile pour le debugging, pas pour la logique métier (race conditions)
@@ -272,6 +276,7 @@ template <typename T> class NkIntrusivePtr {
 		// =================================================================
 
 		/**
+		 * @fn operator=
 		 * @brief Assignation par copie : gère proprement ancien et nouveau
 		 * @note Utilise l'idiome copy-and-swap pour la sécurité exception
 		 * @note Thread-safe : les incréments/décréments sont atomiques
@@ -287,6 +292,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn operator=
 		 * @brief Assignation par mouvement : transfert efficace
 		 * @param other Le pointeur intrusif source ; il est vidé.
 		 * @return *this. L'ancien objet perd une référence (détruit s'il n'en a plus).
@@ -299,6 +305,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn operator=
 		 * @brief Assignation depuis un pointeur brut
 		 * @param ptr Le pointeur brut à gérer, ou nullptr ; l'objet gagne une référence.
 		 * @return *this. L'ancien objet perd une référence (détruit s'il n'en a plus).
@@ -309,6 +316,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn operator=
 		 * @brief Assignation depuis nullptr : équivaut à Reset()
 		 * @return *this, désormais vide.
 		 */
@@ -322,6 +330,7 @@ template <typename T> class NkIntrusivePtr {
 		// =================================================================
 
 		/**
+		 * @fn Reset
 		 * @brief Réinitialise avec un nouveau pointeur
 		 * @param ptr Nouveau pointeur à gérer (défaut: nullptr)
 		 * @param addRef Si true, appelle AddRef() sur le nouveau ptr
@@ -332,6 +341,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn Release
 		 * @brief Libère l'ownership sans détruire l'objet
 		 * @return Pointeur brut précédemment géré (ou nullptr)
 		 * @note Après appel, ce NkIntrusivePtr est vide
@@ -346,6 +356,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn Swap
 		 * @brief Échange le contenu avec un autre NkIntrusivePtr
 		 * @param other Instance avec laquelle échanger
 		 * @note noexcept : opération sûre même en contexte d'exception
@@ -362,6 +373,7 @@ template <typename T> class NkIntrusivePtr {
 		// =================================================================
 
 		/**
+		 * @fn Get
 		 * @brief Retourne le pointeur brut géré (peut être nullptr)
 		 * @return Le pointeur brut géré, ou nullptr ; aucune référence n'est ajoutée.
 		 */
@@ -370,6 +382,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn operator*
 		 * @brief Déférencement : accès à l'objet pointé
 		 * @return Une référence vers l'objet pointé (non vérifié : le pointeur ne doit pas être nul).
 		 */
@@ -378,6 +391,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn operator->
 		 * @brief Accès membre : équivalent à Get()->member
 		 * @return Le pointeur brut géré (non vérifié : il ne doit pas être nul pour accéder à un membre).
 		 */
@@ -391,6 +405,7 @@ template <typename T> class NkIntrusivePtr {
 		}
 
 		/**
+		 * @fn UseCount
 		 * @brief Retourne le nombre de références vers l'objet géré
 		 * @note Thread-safe : lecture atomique du compteur dans l'objet
 		 * @note Retourne 0 si ce pointeur est vide
@@ -414,6 +429,7 @@ template <typename T> class NkIntrusivePtr {
  */
 
 /**
+ * @fn NkMakeIntrusive
  * @brief Crée un NkIntrusivePtr<T> avec construction in-place
  * @tparam T Type de l'objet à créer (doit hériter de NkIntrusiveRefCounted)
  * @tparam Args Types des arguments du constructeur de T
@@ -463,6 +479,7 @@ template <typename T, typename... Args> [[nodiscard]] NkIntrusivePtr<T> NkMakeIn
 // SECTION 5 : HELPERS UTILITAIRES
 // -------------------------------------------------------------------------
 /**
+ * @fn operator==
  * @brief Compare deux NkIntrusivePtr pour égalité de pointeur
  * @tparam T Type de l'objet géré
  * @param a Premier pointeur
@@ -476,6 +493,7 @@ template <typename T>
 }
 
 /**
+ * @fn operator!=
  * @brief Compare pour inégalité
  * @param a Le premier pointeur.
  * @param b Le second pointeur.
@@ -487,6 +505,7 @@ template <typename T>
 }
 
 /**
+ * @fn operator==
  * @brief Compare un NkIntrusivePtr avec un pointeur brut
  * @tparam T Type de l'objet géré
  * @param ptr Le pointeur intrusif.
@@ -498,6 +517,7 @@ template <typename T> [[nodiscard]] nk_bool operator==(const NkIntrusivePtr<T> &
 }
 
 /**
+ * @fn operator==
  * @brief Compare un pointeur brut avec un NkIntrusivePtr (ordre inverse du précédent)
  * @param raw Le pointeur brut à comparer.
  * @param ptr Le pointeur intrusif.
@@ -508,6 +528,7 @@ template <typename T> [[nodiscard]] nk_bool operator==(T *raw, const NkIntrusive
 }
 
 /**
+ * @fn operator!=
  * @brief Vrai si le NkIntrusivePtr ne pointe pas vers l'objet brut donné
  * @param ptr Le pointeur intrusif.
  * @param raw Le pointeur brut à comparer.
@@ -518,6 +539,7 @@ template <typename T> [[nodiscard]] nk_bool operator!=(const NkIntrusivePtr<T> &
 }
 
 /**
+ * @fn operator!=
  * @brief Vrai si le pointeur brut n'est pas l'objet du NkIntrusivePtr (ordre inverse)
  * @param raw Le pointeur brut à comparer.
  * @param ptr Le pointeur intrusif.
@@ -528,6 +550,7 @@ template <typename T> [[nodiscard]] nk_bool operator!=(T *raw, const NkIntrusive
 }
 
 /**
+ * @fn operator==
  * @brief Compare avec nullptr
  * @tparam T Type de l'objet géré
  * @param ptr Le pointeur intrusif.
@@ -538,6 +561,7 @@ template <typename T> [[nodiscard]] nk_bool operator==(const NkIntrusivePtr<T> &
 }
 
 /**
+ * @fn operator==
  * @brief Vrai si le NkIntrusivePtr est vide (nullptr à gauche)
  * @param ptr Le pointeur intrusif.
  * @return Vrai si ptr est vide.
@@ -547,6 +571,7 @@ template <typename T> [[nodiscard]] nk_bool operator==(decltype(nullptr), const 
 }
 
 /**
+ * @fn operator!=
  * @brief Vrai si le NkIntrusivePtr gère un objet
  * @param ptr Le pointeur intrusif.
  * @return Vrai si ptr gère un objet.
@@ -556,6 +581,7 @@ template <typename T> [[nodiscard]] nk_bool operator!=(const NkIntrusivePtr<T> &
 }
 
 /**
+ * @fn operator!=
  * @brief Vrai si le NkIntrusivePtr gère un objet (nullptr à gauche)
  * @param ptr Le pointeur intrusif.
  * @return Vrai si ptr gère un objet.

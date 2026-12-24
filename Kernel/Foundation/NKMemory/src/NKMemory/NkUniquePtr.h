@@ -52,6 +52,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NkDefaultDelete<T>
 				 * @brief Conversion NkDefaultDelete<U> -> NkDefaultDelete<T> (Derivee -> Base)
 				 * @note Sans elle, NkUniquePtr<Derivee> ne peut pas devenir NkUniquePtr<Base> :
 				 *       le deleter de la source ne se convertit pas (erreur de compilation du 02/11).
@@ -65,6 +66,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator()
 				 * @brief Opérateur d'appel : détruit et libère le pointeur
 				 * @param ptr Pointeur à libérer (nullptr accepté, no-op)
 				 *
@@ -172,6 +174,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Opérateur d'assignation par mouvement
 				 * @param other Le pointeur source ; il est vidé (son objet et son deleter passent à celui-ci).
 				 * @return *this. L'objet détenu avant est détruit, sauf en auto-affectation.
@@ -185,6 +188,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn NkUniquePtr<T, Deleter>
 				 * @brief Conversion par mouvement NkUniquePtr<U> -> NkUniquePtr<T>
 				 * @note Seulement si T est une base de U (NkIsBaseOf) : Derivee -> Base.
 				 *       Le deleter de la source est converti (NkDefaultDelete<U> -> NkDefaultDelete<T>).
@@ -198,6 +202,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator=
 				 * @brief Affectation par mouvement depuis NkUniquePtr<U> (Derivee -> Base)
 				 * @param other Le pointeur du type dérivé ; il est vidé, son objet et son deleter passent à celui-ci.
 				 * @return *this. L'objet détenu avant est détruit.
@@ -232,6 +237,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Get
 				 * @brief Retourne le pointeur brut géré (peut être nullptr)
 				 * @return Le pointeur brut géré, ou nullptr ; la possession reste à ce NkUniquePtr.
 				 */
@@ -240,6 +246,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetDeleter
 				 * @brief Retourne une référence au deleter (pour inspection/modification)
 				 * @return Une référence modifiable vers le deleter.
 				 */
@@ -248,6 +255,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetDeleter
 				 * @brief Retourne une référence constante au deleter (lecture seule)
 				 * @return Une référence constante vers le deleter.
 				 */
@@ -256,6 +264,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsValid
 				 * @brief Teste si le pointeur est valide (non-null)
 				 * @return Vrai si le pointeur géré n'est pas nul.
 				 */
@@ -269,6 +278,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator*
 				 * @brief Déférencement : accès à l'objet pointé
 				 * @return Une référence vers l'objet pointé (non vérifié : le pointeur ne doit pas être nul).
 				 */
@@ -277,6 +287,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator->
 				 * @brief Accès membre : équivalent à Get()->member
 				 * @return Le pointeur brut géré (non vérifié : il ne doit pas être nul pour accéder à un membre).
 				 */
@@ -289,6 +300,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Release
 				 * @brief Libère l'ownership sans détruire l'objet
 				 * @return Pointeur brut précédemment géré (ou nullptr)
 				 * @note Après appel, ce NkUniquePtr est vide (Get() == nullptr)
@@ -301,6 +313,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Reset
 				 * @brief Remplace l'objet géré, détruisant l'ancien si présent
 				 * @param ptr Nouveau pointeur à gérer (défaut: nullptr pour simple reset)
 				 * @note Si un objet était déjà géré, le deleter est invoqué avant remplacement
@@ -314,6 +327,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Swap
 				 * @brief Échange le contenu avec un autre NkUniquePtr
 				 * @param other Autre instance avec laquelle échanger
 				 * @note noexcept : opération sûre même en cas d'exception ailleurs
@@ -465,6 +479,7 @@ namespace nkentseu {
 		 */
 
 		/**
+		 * @fn NkMakeUnique
 		 * @brief Crée un NkUniquePtr<T> avec construction in-place
 		 * @tparam T Type de l'objet à créer
 		 * @tparam Args Types des arguments du constructeur de T
@@ -492,6 +507,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkMakeUniqueWithAllocator
 		 * @brief Crée un NkUniquePtr<T> avec allocateur personnalisé
 		 * @tparam T Type de l'objet à créer
 		 * @tparam Args Types des arguments du constructeur
@@ -510,6 +526,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkMakeUniqueArray
 		 * @brief Crée un NkUniquePtr<T[]> pour un tableau d'objets
 		 * @tparam T Type des éléments du tableau
 		 * @param count Nombre d'éléments à allouer
@@ -535,6 +552,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkMakeUniqueArrayWithAllocator
 		 * @brief Crée un NkUniquePtr<T[]> avec allocateur personnalisé
 		 * @tparam T Type des éléments du tableau
 		 * @param allocator Allocateur à utiliser

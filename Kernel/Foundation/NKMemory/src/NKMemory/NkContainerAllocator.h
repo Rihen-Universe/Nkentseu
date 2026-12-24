@@ -76,7 +76,7 @@ namespace nkentseu {
 		// SECTION 3 : STRUCTURE DE STATISTIQUES
 		// -------------------------------------------------------------------------
 		/**
-		 * @struct NkContainerAllocator::NkStats
+		 * @struct NkContainerAllocatorStats
 		 * @brief Snapshot des statistiques de l'allocateur conteneur
 		 * @ingroup MemoryContainerAllocator
 		 *
@@ -163,7 +163,10 @@ namespace nkentseu {
 				// @name Structure de Statistiques
 				// =================================================================
 
-				/** @brief Alias pour la structure de stats (compatibilité avec code existant) */
+				/**
+				 * @typedef NkStats
+				 * @brief Alias pour la structure de stats (compatibilité avec code existant)
+				 */
 				using NkStats = NkContainerAllocatorStats;
 
 				// =================================================================
@@ -270,6 +273,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetStats
 				 * @brief Obtient un snapshot thread-safe des statistiques globales
 				 * @return Structure NkStats avec les métriques par size class et globales
 				 * @note Thread-safe : acquiert les locks nécessaires pour lecture cohérente

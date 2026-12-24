@@ -45,6 +45,7 @@ namespace nkentseu {
 		// =================================================================
 
 		/**
+		 * @fn NkIsPowerOfTwo
 		 * @brief Retourne true si value est une puissance de 2.
 		 * @param value Le nombre à tester.
 		 * @return Vrai si value est une puissance de 2 (0 n'en est pas une).
@@ -52,6 +53,7 @@ namespace nkentseu {
 		[[nodiscard]] NKENTSEU_MEMORY_API_INLINE nk_bool NkIsPowerOfTwo(nk_size value) noexcept;
 
 		/**
+		 * @fn NkIsAlignedPtr
 		 * @brief Retourne true si ptr est aligné sur alignment (puissance de 2).
 		 * @param ptr L'adresse à tester.
 		 * @param alignment L'alignement voulu, en octets ; une puissance de 2.
@@ -65,6 +67,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemSet
 		 * @brief Remplit size octets de destination avec value.
 		 * @param destination Le bloc à remplir.
 		 * @param value La valeur de chaque octet (seul l'octet de poids faible compte).
@@ -75,6 +78,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemCopy
 		 * @brief Copie size octets de source vers destination (non chevauchants).
 		 * @param destination Le bloc d'arrivée ; il ne doit pas chevaucher source.
 		 * @param source Le bloc de départ.
@@ -85,6 +89,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemMove
 		 * @brief Copie size octets (chevauchement autorisé).
 		 * @param destination Le bloc d'arrivée ; il peut chevaucher source.
 		 * @param source Le bloc de départ.
@@ -95,6 +100,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMemCompare
 		 * @brief Compare size octets entre a et b.
 		 * @param a Le premier bloc.
 		 * @param b Le second bloc.
@@ -104,6 +110,7 @@ namespace nkentseu {
 		nk_int32 NkMemCompare(const void *a, const void *b, nk_size size) noexcept;
 
 		/**
+		 * @fn NkMemZero
 		 * @brief Met size octets de destination à 0.
 		 * @param destination Le bloc à mettre à zéro.
 		 * @param size Le nombre d'octets.

@@ -211,6 +211,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetNumFreeBlocks
 				 * @brief Retourne le nombre de blocs actuellement libres
 				 * @return Nombre de blocs disponibles pour allocation
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
@@ -218,6 +219,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_size GetNumFreeBlocks() const noexcept;
 
 				/**
+				 * @fn GetNumBlocks
 				 * @brief Retourne le nombre total de blocs dans le pool (constante de template)
 				 * @return NumBlocks, le nombre de blocs fixé par le modèle.
 				 */
@@ -226,6 +228,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetBlockSize
 				 * @brief Retourne la taille de chaque bloc (constante de template)
 				 * @return BlockSize, la taille d'un bloc en octets fixée par le modèle.
 				 */
@@ -234,6 +237,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Owns
 				 * @brief Teste si un pointeur appartient à ce pool
 				 * @param ptr Pointeur à tester
 				 * @return true si ptr est dans [mBlocks, mBlocks + BlockSize*NumBlocks)
@@ -243,6 +247,7 @@ namespace nkentseu {
 				[[nodiscard]] bool Owns(Pointer ptr) const noexcept;
 
 				/**
+				 * @fn GetUsage
 				 * @brief Calcule le taux d'utilisation du pool [0.0 - 1.0]
 				 * @return 0.0 = tous libres, 1.0 = tous alloués
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente de mNumFree
@@ -376,6 +381,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn GetLiveBytes
 				 * @brief Retourne le nombre total d'octets actuellement alloués
 				 * @return Somme des tailles demandées (sans overhead d'header/alignement)
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
@@ -383,6 +389,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_size GetLiveBytes() const noexcept;
 
 				/**
+				 * @fn GetLiveAllocations
 				 * @brief Retourne le nombre d'allocations actuellement actives
 				 * @return Nombre de blocs alloués et non-libérés
 				 * @note Thread-safe : acquiert un lock pour lecture cohérente
@@ -390,6 +397,7 @@ namespace nkentseu {
 				[[nodiscard]] nk_size GetLiveAllocations() const noexcept;
 
 				/**
+				 * @fn Owns
 				 * @brief Teste si un pointeur appartient à ce pool
 				 * @param ptr Pointeur à tester
 				 * @return true si ptr a été alloué via ce pool et n'a pas été libéré

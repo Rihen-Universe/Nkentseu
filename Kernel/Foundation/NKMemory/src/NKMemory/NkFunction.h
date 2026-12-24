@@ -52,15 +52,30 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// SECTION 3 : ALIASES DE TYPES POUR LISIBILITÉ
 		// -------------------------------------------------------------------------
-		/** @brief Alias pour nk_size - usage local dans ce module */
+		/**
+		 * @typedef usize
+		 * @brief Alias pour nk_size - usage local dans ce module
+		 */
 		using usize = nk_size;
-		/** @brief Alias pour nk_uint8 */
+		/**
+		 * @typedef uint8
+		 * @brief Alias pour nk_uint8
+		 */
 		using uint8 = nk_uint8;
-		/** @brief Alias pour nk_int32 */
+		/**
+		 * @typedef int32
+		 * @brief Alias pour nk_int32
+		 */
 		using int32 = nk_int32;
-		/** @brief Alias pour nk_uint32 */
+		/**
+		 * @typedef uint32
+		 * @brief Alias pour nk_uint32
+		 */
 		using uint32 = nk_uint32;
-		/** @brief Alias pour decltype(nullptr) */
+		/**
+		 * @typedef nknullptr
+		 * @brief Alias pour decltype(nullptr)
+		 */
 		using nknullptr = decltype(nullptr);
 
 		// -------------------------------------------------------------------------
@@ -73,6 +88,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkCopy
 		 * @brief Copie un bloc mémoire (source et destination non chevauchantes)
 		 * @param dst Pointeur de destination
 		 * @param src Pointeur de source
@@ -85,6 +101,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkCopy
 		 * @brief Copie un slice avec bounds checking
 		 * @param dst Buffer de destination
 		 * @param dstSize Taille totale du buffer destination
@@ -103,6 +120,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMove
 		 * @brief Déplace un bloc mémoire (chevauchement autorisé)
 		 * @param dst Pointeur de destination
 		 * @param src Pointeur de source
@@ -115,6 +133,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMove
 		 * @brief Déplace un slice avec bounds checking
 		 * @note Même signature que NkCopy avec offsets, délègue à NkMemMove
 		 * @param dst Le tampon d'arrivée.
@@ -131,6 +150,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkSet
 		 * @brief Remplit un bloc mémoire avec une valeur octet
 		 * @param dst Pointeur vers la destination
 		 * @param value Valeur à écrire (truncée à 8 bits)
@@ -143,6 +163,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkSet
 		 * @brief Remplit un slice avec bounds checking
 		 * @note Même principe que NkCopy avec offsets
 		 * @param dst Le tampon à remplir.
@@ -156,6 +177,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkCompare
 		 * @brief Compare deux blocs mémoire octet par octet
 		 * @param a Premier bloc
 		 * @param b Deuxième bloc
@@ -168,6 +190,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkCompare
 		 * @brief Compare deux blocs avec tailles potentiellement différentes
 		 * @note Compare min(size, aSize, bSize) octets
 		 * @param a Le premier bloc.
@@ -181,6 +204,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkCompare
 		 * @brief Compare deux slices avec offsets et bounds checking
 		 * @note Compare min(available_in_a, available_in_b, size) octets
 		 * @param a Le premier tampon.
@@ -205,6 +229,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkFind
 		 * @brief Trouve la première occurrence d'un octet dans un buffer
 		 * @param ptr Buffer à parcourir
 		 * @param value Octet à rechercher
@@ -216,6 +241,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkFindLast
 		 * @brief Trouve la dernière occurrence d'un octet dans un buffer
 		 * @note Parcours de fin vers début
 		 * @param buffer Le bloc à parcourir.
@@ -227,6 +253,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkFindDifference
 		 * @brief Trouve le premier index où deux buffers diffèrent
 		 * @param ptr1 Premier buffer
 		 * @param ptr2 Deuxième buffer
@@ -238,6 +265,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkIsZero
 		 * @brief Teste si un buffer est entièrement à zéro
 		 * @param ptr Buffer à tester
 		 * @param count Nombre d'octets à vérifier
@@ -249,6 +277,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkOverlaps
 		 * @brief Teste si deux régions mémoire se chevauchent
 		 * @param ptr1 Début de la première région
 		 * @param ptr2 Début de la deuxième région
@@ -260,6 +289,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkEqualsPattern
 		 * @brief Teste si un buffer commence par un pattern donné
 		 * @param buffer Buffer à tester
 		 * @param size Taille du buffer
@@ -272,6 +302,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkValidateMemory
 		 * @brief Valide l'accessibilité d'un buffer (défensif)
 		 * @param buffer Buffer à valider
 		 * @param size Taille supposée
@@ -283,6 +314,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkSearchPattern
 		 * @brief Recherche un pattern dans un buffer (première occurrence)
 		 * @param buffer Buffer à parcourir (haystack)
 		 * @param size Taille du buffer
@@ -296,6 +328,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkFindLastPattern
 		 * @brief Recherche un pattern dans un buffer (dernière occurrence)
 		 * @note Parcours de fin vers début
 		 * @param buffer Le bloc à parcourir.
@@ -316,6 +349,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkReverse
 		 * @brief Inverse l'ordre des octets dans un buffer
 		 * @param buffer Buffer à inverser
 		 * @param size Taille du buffer
@@ -326,6 +360,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkRotate
 		 * @brief Rotation circulaire d'un buffer
 		 * @param buffer Buffer à faire pivoter
 		 * @param size Taille du buffer
@@ -337,6 +372,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkFill
 		 * @brief Alias vers NkSet pour clarté sémantique
 		 * @ingroup MemoryTransform
 		 * @param dst Le bloc à remplir.
@@ -347,6 +383,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkTransform
 		 * @brief Applique une fonction de transformation octet par octet
 		 * @param dst Buffer de destination
 		 * @param src Buffer source
@@ -359,6 +396,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkConditionalSet
 		 * @brief Copie conditionnelle basée sur un masque
 		 * @param dst Buffer de destination (modifié in-place)
 		 * @param conditionMask Masque d'octets (non-zero = copier)
@@ -379,6 +417,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkDuplicate
 		 * @brief Duplique un buffer avec allocation automatique
 		 * @param src Buffer source à dupliquer
 		 * @param size Taille à copier
@@ -391,6 +430,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkChecksum
 		 * @brief Calcule un checksum simple (FNV-1a like)
 		 * @param data Données à hasher
 		 * @param size Nombre d'octets
@@ -402,6 +442,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkSwapEndian
 		 * @brief Inverse l'ordre des octets dans chaque élément (endian swap)
 		 * @param buffer Buffer contenant les éléments
 		 * @param elementSize Taille de chaque élément (2, 4, ou 8 typiquement)
@@ -413,6 +454,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkSecureZero
 		 * @brief Zero-initialisation sécurisée (anti-optimization)
 		 * @param ptr Buffer à zéro
 		 * @param size Taille en octets
@@ -424,6 +466,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkZero
 		 * @brief Alias vers NkMemZero pour cohérence d'API
 		 * @ingroup MemoryAllocUtils
 		 * @param ptr Le bloc à mettre à zéro ; nullptr est ignoré.
@@ -433,6 +476,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkAllocAligned
 		 * @brief Alloue de la mémoire alignée
 		 * @param alignment Alignement requis (puissance de 2)
 		 * @param size Taille à allouer
@@ -444,6 +488,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkFreeAligned
 		 * @brief Libère une mémoire allouée via NkAllocAligned
 		 * @param ptr Pointeur à libérer
 		 * @param size Taille (informationnelle, peut être ignorée)
@@ -454,6 +499,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkPosixAligned
 		 * @brief Wrapper compatible POSIX pour allocation alignée
 		 * @param ptr Output parameter pour recevoir le pointeur alloué
 		 * @param alignment Alignement requis
@@ -466,6 +512,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkAlignPointer
 		 * @brief Ajuste un pointeur et un espace disponible pour alignement
 		 * @param align Alignement requis (puissance de 2)
 		 * @param size Taille nécessaire après alignement
@@ -479,6 +526,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkAlignPointer
 		 * @brief Calcule le pointeur aligné sans modifier l'original
 		 * @param ptr Pointeur de référence
 		 * @param align Alignement requis
@@ -490,6 +538,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkMap
 		 * @brief Alloue de la mémoire virtuelle (mmap/VirtualAlloc)
 		 * @param size Taille à allouer
 		 * @return Pointeur vers région mappée, ou nullptr
@@ -500,6 +549,7 @@ namespace nkentseu {
 
 		NKENTSEU_MEMORY_API
 		/**
+		 * @fn NkUnmap
 		 * @brief Libère une région allouée via NkMap
 		 * @param ptr Pointeur à unmapper
 		 * @param size Taille (informationnelle)
@@ -517,6 +567,7 @@ namespace nkentseu {
 		 */
 
 		/**
+		 * @fn NkSwap
 		 * @brief Échange deux valeurs de type T (move-semantics)
 		 * @tparam T Type des valeurs (doit être movable)
 		 * @param a Première valeur
@@ -527,6 +578,7 @@ namespace nkentseu {
 		template <typename T> void NkSwap(T &a, T &b) noexcept;
 
 		/**
+		 * @fn NkSwapPtr
 		 * @brief Échange deux pointeurs vers T
 		 * @tparam T Type pointé
 		 * @param a Pointeur vers première valeur
@@ -537,6 +589,7 @@ namespace nkentseu {
 		template <typename T> void NkSwapPtr(T *a, T *b) noexcept;
 
 		/**
+		 * @fn NkSwapTrivial
 		 * @brief Échange deux valeurs trivialement copiables (byte-wise)
 		 * @tparam T Type trivialement copiable (static_assert)
 		 * @param a Première valeur
@@ -547,6 +600,7 @@ namespace nkentseu {
 		template <typename T> void NkSwapTrivial(T &a, T &b) noexcept;
 
 		/**
+		 * @fn NkSwap
 		 * @brief Spécialisation de NkSwap pour pointeurs de pointeurs
 		 * @note Échange les pointeurs eux-mêmes, pas les valeurs pointées
 		 * @param a Le premier pointeur ; il reçoit la valeur de b.
@@ -555,6 +609,7 @@ namespace nkentseu {
 		template <typename T> void NkSwap(T *&a, T *&b) noexcept;
 
 		/**
+		 * @fn NkConstruct
 		 * @brief Construct placement-new avec perfect forwarding
 		 * @tparam T Type à construire
 		 * @tparam Args Types des arguments du constructeur
@@ -567,6 +622,7 @@ namespace nkentseu {
 		template <typename T, typename... Args> T *NkConstruct(T *ptr, Args &&...args);
 
 		/**
+		 * @fn NkDestroy
 		 * @brief Détruit explicitement un objet (appelle le destructeur)
 		 * @tparam T Type de l'objet à détruire
 		 * @param ptr Pointeur vers l'objet (nullptr accepté, no-op)

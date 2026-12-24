@@ -132,6 +132,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn New
 				 * @brief Alloue et construit un objet de type T avec arguments
 				 * @tparam Args Types des arguments du constructeur de T
 				 * @param args Arguments forwardés au constructeur de T via perfect forwarding
@@ -172,6 +173,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Delete
 				 * @brief Détruit et libère un objet précédemment créé via New()
 				 * @param ptr Pointeur vers l'objet à détruire (nullptr accepté, no-op)
 				 * @note Appelle explicitement le destructeur ~T() avant deallocation du buffer
@@ -196,6 +198,7 @@ namespace nkentseu {
 				// =================================================================
 
 				/**
+				 * @fn Reset
 				 * @brief Réinitialise le pool : tous les blocs redeviennent libres
 				 * @note Thread-safe : délègue à mPool.Reset()
 				 * @note O(NumBlocks) : reconstruit la free-list complète
@@ -215,6 +218,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetNumFreeBlocks
 				 * @brief Retourne le nombre de blocs actuellement libres (délègue au pool)
 				 * @return Le nombre de blocs libres du pool sous-jacent.
 				 */
@@ -223,6 +227,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetNumBlocks
 				 * @brief Retourne le nombre total de blocs (constante de template)
 				 * @return NumBlocks, le nombre de blocs fixé par le modèle.
 				 */
@@ -231,6 +236,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetBlockSize
 				 * @brief Retourne la taille de chaque bloc (constante de template)
 				 * @return BlockSize, la taille d'un bloc en octets fixée par le modèle.
 				 */
@@ -239,6 +245,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Owns
 				 * @brief Teste si un pointeur appartient à ce pool typé
 				 * @param ptr Pointeur à tester (peut être nullptr)
 				 * @return true si ptr a été alloué via ce pool et n'a pas été libéré
@@ -250,6 +257,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetUsage
 				 * @brief Calcule le taux d'utilisation du pool [0.0 - 1.0]
 				 * @return 0.0 = tous libres, 1.0 = tous alloués
 				 * @note Thread-safe : délègue à mPool.GetUsage()
@@ -268,6 +276,7 @@ namespace nkentseu {
 		// SECTION 3 : HELPERS UTILITAIRES (Optionnels)
 		// -------------------------------------------------------------------------
 		/**
+		 * @fn MakeTypedPool
 		 * @brief Helper pour création de pool typé avec nom
 		 * @tparam T Type de l'objet à gérer
 		 * @tparam BlockSize Taille maximale du bloc
