@@ -1,21 +1,51 @@
-#pragma once
-// =============================================================================
-// NkColConcave.h — Narrowphase des formes CONCAVES par DÉCOMPOSITION (ZÉRO STL).
-// Une forme concave (trimesh / heightfield / chain) n'est pas GJK-able d'un bloc :
-// on la décompose en morceaux CONVEXES (triangles, segments) que l'on teste un à
-// un contre la forme convexe adverse via le narrowphase générique (GJK/EPA),
-// avec un cull AABB par morceau. v1 : on renvoie le contact le PLUS PROFOND
-// (manifold multi-points par clipping = vague suivante).
 //
-// Convention : forme concave = A, forme convexe = B -> normale A->B (mesh->convexe).
-// Le dispatch du world rétablit l'ordre réel des corps.
+// NkColConcave.h
 // =============================================================================
+// Description :
+//   Le test fin des formes CONCAVES par découpage. Une soupe de triangles, un
+//   champ de hauteur ou une ligne brisée ne passe pas par GJK d'un bloc : on la
+//   découpe en morceaux convexes (triangles, segments), testés un à un contre la
+//   forme convexe adverse par GJK et EPA, après un tri par boîtes englobantes.
+//
+// Caractéristiques :
+//   - Le contact rendu est le PLUS PROFOND des morceaux (un seul point).
+//   - Convention : la forme concave est A, la convexe est B ; la normale va de la
+//     concave vers la convexe. NkWorld rétablit l'ordre réel des corps.
+//   - Le rayon exact contre un champ de hauteur (NkRayHeightfield3D).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+/**
+ * @file NkColConcave.h
+ * @brief Formes concaves (soupe de triangles, champ de hauteur, ligne brisée) contre un convexe, et rayon contre un champ de hauteur.
+ * @ingroup CollisionModule
+ */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKCOLLISION_NKCOLCONCAVE_H__
+#define __NKENTSEU_NKCOLLISION_NKCOLCONCAVE_H__
 #include "NKCollision/NkColGJK.h"
 
 namespace nkentseu {
 	namespace collision {
 
 		// ── Convexe vs Triangle mesh (statique) ──────────────────────────────
+
+		/**
+		 * @brief Test fin d'une soupe de triangles et d'une forme convexe 3D.
+		 * @param mesh La soupe de triangles (A), avec sommets et indices.
+		 * @param convex La forme convexe (B).
+		 * @param out Reçoit le contact du triangle le plus profond, normale du triangle vers le convexe.
+		 * @return true si au moins un triangle touche le convexe ; false aussi sans sommets ni indices.
+		 * @note Chaque triangle dont la boîte touche celle du convexe passe par NkGJKEPA3D : le coût
+		 *       croît avec le nombre de triangles (aucun arbre).
+		 */
 		inline bool NkConvexVsTrimesh3D(const NkShape &mesh, const NkShape &convex, NkManifold3D &out) noexcept {
 			if (!mesh.verts || !mesh.indices || mesh.indexCount < 3)
 				return false;
@@ -43,6 +73,17 @@ namespace nkentseu {
 		}
 
 		// ── Convexe vs Heightfield (grille rows*cols, 2 triangles par cellule) ─
+
+		/**
+		 * @brief Test fin d'un champ de hauteur et d'une forme convexe 3D.
+		 * @param hf Le champ de hauteur (A), au moins 2 x 2 hauteurs et des pas positifs.
+		 * @param convex La forme convexe (B).
+		 * @param out Reçoit le contact du triangle le plus profond, normale du triangle vers le convexe.
+		 * @return true si au moins un triangle des cellules sous la boîte du convexe le touche.
+		 * @note Deux triangles par cellule, {P00, P10, P11} et {P00, P11, P01}. Un triangle dont le plan
+		 *       laisse le point le plus bas du convexe au-dessus de lui est écarté sans GJK (axe
+		 *       séparateur exact). Les hauteurs sont relues à chaque appel.
+		 */
 		inline bool NkConvexVsHeightfield3D(const NkShape &hf, const NkShape &convex, NkManifold3D &out) noexcept {
 			if (!hf.heights || hf.rows < 2 || hf.cols < 2)
 				return false;
@@ -87,8 +128,8 @@ namespace nkentseu {
 							NkVec3f nt = e1.Cross(e2);
 							if (nt.y < 0.f)
 								nt = nt * -1.f;
-							const NkVec3f bas = NkSupport3D(convex, nt * -1.f);
-							if (nt.Dot(bas - tris[t][0]) > 0.f)
+							const NkVec3f lowest = NkSupport3D(convex, nt * -1.f);
+							if (nt.Dot(lowest - tris[t][0]) > 0.f)
 								continue;
 						}
 						NkShape tri = NkShape::Triangle3D(tris[t]);
@@ -105,30 +146,19 @@ namespace nkentseu {
 		}
 
 		// ── Rayon vs Heightfield, EXACT (25/11/2026, monde ouvert étape 2) ─────
-		// Jusqu'ici le rayon du monde lisait un champ de hauteur comme SA BOÎTE
-		// ENGLOBANTE (NkCollisionWorld.cpp, « concave non géré -> AABB ») : toute roue
-		// touchait le sommet le plus haut de la carte, et la voiture flottait.
-		//
-		// LA SURFACE EST CELLE DU CONTACT CI-DESSUS, au triangle près : deux triangles
-		// par cellule, {P00,P10,P11} là où fx >= fz et {P00,P11,P01} là où fz >= fx,
-		// séparés par la diagonale P00-P11 (fx, fz = position dans la cellule, de 0 à 1).
-		//
-		// LE PARCOURS : les cellules traversées, en 2D dans le plan XZ, dans l'ordre du
-		// rayon (Amanatides et Woo, 1987). Le premier zéro trouvé est donc le plus
-		// proche : on s'arrête là. Dans une cellule, « hauteur du rayon − hauteur de la
-		// surface » est affine par morceaux le long du rayon (deux morceaux au plus,
-		// coupés par la diagonale) : sa racine se calcule, sans itération. Deux cellules
-		// voisines partagent leur borne en t et la surface est continue : un rayon posé
-		// sur une arête ou un sommet ne passe pas entre deux triangles.
-		//
-		// Les bornes en t de chaque cellule sont RECALCULÉES depuis l'indice (pas
-		// additionnées) : aucune dérive sur 4 000 cellules. Les coordonnées sont prises
-		// relativement au coin du champ, pour garder la précision loin de l'origine.
-		//
-		// CONTRAT GARDÉ : le tableau est RELU à chaque appel, comme le contact
-		// (NkTerrainSable déforme les hauteurs en place) ; aucun cache. Double face,
-		// comme NkRayTriangle3D : un rayon parti sous la surface la touche en remontant ;
-		// la normale regarde le rayon. `hit.u` / `hit.v` ne sont pas remplis.
+
+		/**
+		 * @brief Rayon EXACT contre un champ de hauteur, sur la même surface que le contact.
+		 * @param ray Le rayon (direction unitaire).
+		 * @param hf Le champ de hauteur (NK_ShapeType_Heightfield_3D), au moins 2 x 2 hauteurs.
+		 * @param hit Reçoit la distance, le point et la normale tournée vers le rayon ; `u` et `v` ne sont
+		 *        pas remplis. Inchangé si le rayon rate.
+		 * @return true si le rayon touche la surface entre 0 et ray.maxT.
+		 * @note Deux triangles par cellule, coupés par la diagonale P00-P11 ; les cellules sont parcourues
+		 *       dans l'ordre du rayon (Amanatides et Woo) et le premier contact est le plus proche. Les
+		 *       hauteurs sont relues à chaque appel (aucun cache) ; double face. Le détail et l'histoire :
+		 *       Docs/reference/fr/NKCollision/NkShape.md, section Heightfield3D.
+		 */
 		inline bool NkRayHeightfield3D(const NkRay3D &ray, const NkShape &hf, NkRayHit3D &hit) noexcept {
 			if (!hf.heights || hf.rows < 2 || hf.cols < 2)
 				return false;
@@ -139,13 +169,13 @@ namespace nkentseu {
 			const float32 W = (float32)nc * dx, D = (float32)nr * dz;
 			const float32 ox = ray.origin.x - hf.p0.x, oy = ray.origin.y - hf.p0.y, oz = ray.origin.z - hf.p0.z;
 			const float32 vx = ray.dir.x, vy = ray.dir.y, vz = ray.dir.z;
-			constexpr float32 kPetit = 1e-12f, kInf = 1e30f;
+			constexpr float32 kTiny = 1e-12f, kInf = 1e30f;
 
 			// 1) découpe du rayon par le rectangle du champ, en XZ
 			float32 t0 = 0.f, t1 = ray.maxT;
 			const float32 o2[2] = {ox, oz}, v2[2] = {vx, vz}, hi2[2] = {W, D};
 			for (int32 a = 0; a < 2; ++a) {
-				if (math::NkAbs(v2[a]) < kPetit) {
+				if (math::NkAbs(v2[a]) < kTiny) {
 					if (o2[a] < 0.f || o2[a] > hi2[a])
 						return false;
 					continue;
@@ -165,11 +195,11 @@ namespace nkentseu {
 			}
 
 			// 2) cellule de départ, pas en x et en z
-			auto bornei = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
-			int32 c = bornei((int32)math::NkFloor((ox + vx * t0) / dx), 0, nc - 1);
-			int32 r = bornei((int32)math::NkFloor((oz + vz * t0) / dz), 0, nr - 1);
-			const int32 sx = vx > kPetit ? 1 : (vx < -kPetit ? -1 : 0);
-			const int32 sz = vz > kPetit ? 1 : (vz < -kPetit ? -1 : 0);
+			auto clampIndex = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
+			int32 c = clampIndex((int32)math::NkFloor((ox + vx * t0) / dx), 0, nc - 1);
+			int32 r = clampIndex((int32)math::NkFloor((oz + vz * t0) / dz), 0, nr - 1);
+			const int32 sx = vx > kTiny ? 1 : (vx < -kTiny ? -1 : 0);
+			const int32 sz = vz > kTiny ? 1 : (vz < -kTiny ? -1 : 0);
 			const float32 ivx = sx != 0 ? 1.f / vx : 0.f, ivz = sz != 0 ? 1.f / vz : 0.f;
 			const float32 idx = 1.f / dx, idz = 1.f / dz;
 
@@ -197,14 +227,14 @@ namespace nkentseu {
 					// les deux morceaux : coupure à la diagonale fx = fz
 					const float32 ga = (cx0 + vx * ta) * idx - (cz0 + vz * ta) * idz;
 					const float32 gb = (cx0 + vx * tb) * idx - (cz0 + vz * tb) * idz;
-					float32 bornes[3] = {ta, tb, tb};
-					int32 nb = 1;
+					float32 pieceBounds[3] = {ta, tb, tb};
+					int32 pieceCount = 1;
 					if ((ga > 0.f && gb < 0.f) || (ga < 0.f && gb > 0.f)) {
-						bornes[1] = ta + (tb - ta) * (ga / (ga - gb));
-						nb = 2;
+						pieceBounds[1] = ta + (tb - ta) * (ga / (ga - gb));
+						pieceCount = 2;
 					}
-					for (int32 k = 0; k < nb; ++k) {
-						const float32 s0 = bornes[k], s1 = bornes[k + 1];
+					for (int32 k = 0; k < pieceCount; ++k) {
+						const float32 s0 = pieceBounds[k], s1 = pieceBounds[k + 1];
 						const float32 sm = 0.5f * (s0 + s1);
 						// le signe de fx − fz au milieu du morceau choisit le triangle (sur la
 						// diagonale elle-même, les deux triangles donnent la même hauteur)
@@ -248,6 +278,14 @@ namespace nkentseu {
 		}
 
 		// ── Convexe vs Chain 2D (polyligne, segments consécutifs) ─────────────
+
+		/**
+		 * @brief Test fin d'une ligne brisée 2D et d'une forme convexe 2D.
+		 * @param chain La ligne brisée (A), au moins deux sommets.
+		 * @param convex La forme convexe 2D (B).
+		 * @param out Reçoit le contact du segment le plus profond, normale du segment vers le convexe.
+		 * @return true si au moins un segment touche le convexe.
+		 */
 		inline bool NkConvexVsChain2D(const NkShape &chain, const NkShape &convex, NkManifold2D &out) noexcept {
 			if (!chain.verts || chain.vertCount < 2)
 				return false;
@@ -274,3 +312,5 @@ namespace nkentseu {
 
 	} // namespace collision
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCOLLISION_NKCOLCONCAVE_H__
