@@ -52,6 +52,8 @@ namespace nkentseu {
 		// Cette structure est légère (POD-like), copiable et optimisée
 		// pour les calculs mathématiques en temps réel.
 		// =================================================================
+		/// Angles d'Euler d'une orientation : tangage (`pitch`, X), lacet (`yaw`, Y) et roulis (`roll`, Z), chacun
+		/// en `NkAngle`.
 		struct NkEulerAngle {
 				// -----------------------------------------------------------------
 				// Membres de données : composantes angulaires
@@ -74,18 +76,18 @@ namespace nkentseu {
 				// Constructeur de copie : généré par défaut (optimisé par le compilateur)
 				NkEulerAngle(const NkEulerAngle &) noexcept = default;
 
-				// Opérateur d'affectation : généré par défaut (optimisé par le compilateur)
+				/// Opérateur d'affectation : généré par défaut (optimisé par le compilateur)
 				NkEulerAngle &operator=(const NkEulerAngle &) noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Section : Opérateurs de comparaison
 				// -----------------------------------------------------------------
-				// Égalité : compare chaque composante angulaire individuellement
+				/// Égalité : compare chaque composante angulaire individuellement
 				bool operator==(const NkEulerAngle &other) const noexcept {
 					return (pitch == other.pitch) && (yaw == other.yaw) && (roll == other.roll);
 				}
 
-				// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
+				/// Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				bool operator!=(const NkEulerAngle &other) const noexcept {
 					return !(*this == other);
 				}
@@ -93,12 +95,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs arithmétiques binaires
 				// -----------------------------------------------------------------
-				// Addition : retourne un nouveau NkEulerAngle avec les sommes composantes
+				/// Addition : retourne un nouveau NkEulerAngle avec les sommes composantes
 				NkEulerAngle operator+(const NkEulerAngle &other) const noexcept {
 					return {pitch + other.pitch, yaw + other.yaw, roll + other.roll};
 				}
 
-				// Soustraction : retourne un nouveau NkEulerAngle avec les différences
+				/// Soustraction : retourne un nouveau NkEulerAngle avec les différences
 				NkEulerAngle operator-(const NkEulerAngle &other) const noexcept {
 					return {pitch - other.pitch, yaw - other.yaw, roll - other.roll};
 				}
@@ -106,7 +108,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs arithmétiques d'affectation
 				// -----------------------------------------------------------------
-				// Addition avec assignment : modifie l'instance courante en place
+				/// Addition avec assignment : modifie l'instance courante en place
 				NkEulerAngle &operator+=(const NkEulerAngle &other) noexcept {
 					pitch += other.pitch;
 					yaw += other.yaw;
@@ -114,7 +116,7 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Soustraction avec assignment : modifie l'instance courante en place
+				/// Soustraction avec assignment : modifie l'instance courante en place
 				NkEulerAngle &operator-=(const NkEulerAngle &other) noexcept {
 					pitch -= other.pitch;
 					yaw -= other.yaw;
@@ -125,12 +127,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Multiplication par scalaire
 				// -----------------------------------------------------------------
-				// Multiplication membre : scale chaque angle par un facteur float32
+				/// Multiplication membre : scale chaque angle par un facteur float32
 				NkEulerAngle operator*(float32 scalar) const noexcept {
 					return {pitch * scalar, yaw * scalar, roll * scalar};
 				}
 
-				// Multiplication avec assignment : scale l'instance en place
+				/// Multiplication avec assignment : scale l'instance en place
 				NkEulerAngle &operator*=(float32 scalar) noexcept {
 					pitch *= scalar;
 					yaw *= scalar;
@@ -138,7 +140,7 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Multiplication commutative : permet scalar * euler (friend function)
+				/// Multiplication commutative : permet scalar * euler (friend function)
 				friend NkEulerAngle operator*(float32 scalar, const NkEulerAngle &euler) noexcept {
 					return euler * scalar;
 				}
@@ -146,7 +148,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Opérateurs d'incrémentation/décrémentation
 				// -----------------------------------------------------------------
-				// Pré-incrémentation : incrémente chaque angle de 1 degré (avant retour)
+				/// Pré-incrémentation : incrémente chaque angle de 1 degré (avant retour)
 				NkEulerAngle &operator++() noexcept {
 					++pitch;
 					++yaw;
@@ -154,7 +156,7 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Pré-décrémentation : décrémente chaque angle de 1 degré (avant retour)
+				/// Pré-décrémentation : décrémente chaque angle de 1 degré (avant retour)
 				NkEulerAngle &operator--() noexcept {
 					--pitch;
 					--yaw;
@@ -162,14 +164,14 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Post-incrémentation : retourne la valeur avant incrémentation
+				/// Post-incrémentation : retourne la valeur avant incrémentation
 				NkEulerAngle operator++(int) noexcept {
 					NkEulerAngle temporary(*this);
 					++(*this);
 					return temporary;
 				}
 
-				// Post-décrémentation : retourne la valeur avant décrémentation
+				/// Post-décrémentation : retourne la valeur avant décrémentation
 				NkEulerAngle operator--(int) noexcept {
 					NkEulerAngle temporary(*this);
 					--(*this);
@@ -179,12 +181,12 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Section : Méthodes d'E/S et de sérialisation
 				// -----------------------------------------------------------------
-				// ToString : convertit l'orientation en chaîne lisible (format degrés)
+				/// ToString : convertit l'orientation en chaîne lisible (format degrés)
 				NkString ToString() const {
 					return NkFormat("euler({0}, {1}, {2})", pitch.Deg(), yaw.Deg(), roll.Deg());
 				}
 
-				// Surcharge globale de ToString : permet l'appel fonctionnel libre
+				/// Surcharge globale de ToString : permet l'appel fonctionnel libre
 				friend NkString ToString(const NkEulerAngle &euler) {
 					return euler.ToString();
 				}
@@ -199,6 +201,7 @@ namespace nkentseu {
 	// Permet l'intégration de NkEulerAngle dans le système de formatage
 	// générique du projet via NkFormatProps pour la personnalisation.
 	// =====================================================================
+	/// Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	inline NkString NkToString(const math::NkEulerAngle &euler, const NkFormatProps &formatProperties = {}) {
 		// 'r' → radians, 'd' ou défaut → degrés (cohérent avec NkAngle)
 		if (formatProperties.type == 'r') {

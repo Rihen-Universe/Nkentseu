@@ -75,7 +75,7 @@
 namespace nkentseu {
 	namespace math {
 
-		// Une source de perturbation. Deux natures, distinguées par `persistent`.
+		/// Une source de perturbation. Deux natures, distinguées par `persistent`.
 		struct NkWaterSource {
 				NkVec2f center = {0.f, 0.f}; // (x, z) en mètres
 				// Volume DÉPLACÉ, en m^3. > 0 creuse (c'est le cas d'un corps) ;
@@ -91,20 +91,20 @@ namespace nkentseu {
 				bool persistent = false;
 		};
 
-		// Ce qu'un point de la surface reçoit d'une perturbation : la hauteur AJOUTÉE
-		// et les deux pentes qu'elle introduit. Les pentes sont analytiques, dérivées
-		// terme à terme de la même cloche — jamais des différences finies, pour la
-		// raison déjà écrite dans `NkWaterSurface.h` : une seconde version divergerait.
+		/// Ce qu'un point de la surface reçoit d'une perturbation : la hauteur AJOUTÉE
+		/// et les deux pentes qu'elle introduit. Les pentes sont analytiques, dérivées
+		/// terme à terme de la même cloche — jamais des différences finies, pour la
+		/// raison déjà écrite dans `NkWaterSurface.h` : une seconde version divergerait.
 		struct NkWaterDisturbanceSample {
 				float32 height = 0.f; // m, à AJOUTER à la hauteur de Gerstner
 				float32 dydx = 0.f;	  // d(height)/dx
 				float32 dydz = 0.f;	  // d(height)/dz
 		};
 
-		// L'amplitude au CENTRE d'une source, à l'instant `time`. Exposée plutôt
-		// qu'enfouie dans la boucle : un témoin doit pouvoir refaire le calcul sans
-		// recopier la formule — une sonde qui recopie finit par mesurer autre chose.
-		//   a = -3 V / (pi R(age)^2) * exp(-damping * age)
+		/// L'amplitude au CENTRE d'une source, à l'instant `time`. Exposée plutôt
+		/// qu'enfouie dans la boucle : un témoin doit pouvoir refaire le calcul sans
+		/// recopier la formule — une sonde qui recopie finit par mesurer autre chose.
+		///   a = -3 V / (pi R(age)^2) * exp(-damping * age)
 		NK_FORCE_INLINE float32 NkWaterSourceAmplitude(const NkWaterSource &s, float32 time) noexcept {
 			float32 R = s.radius;
 			float32 decay = 1.f;
@@ -122,8 +122,8 @@ namespace nkentseu {
 			return -3.f * s.volume * decay / (3.1415926535f * R * R);
 		}
 
-		// Le rayon EFFECTIF d'une source à l'instant `time` (il grandit pour une ride
-		// qui s'étale). Au-delà, la source ne contribue RIEN.
+		/// Le rayon EFFECTIF d'une source à l'instant `time` (il grandit pour une ride
+		/// qui s'étale). Au-delà, la source ne contribue RIEN.
 		NK_FORCE_INLINE float32 NkWaterSourceRadius(const NkWaterSource &s, float32 time) noexcept {
 			if (s.persistent || s.spread == 0.f)
 				return s.radius;
@@ -131,9 +131,9 @@ namespace nkentseu {
 			return age > 0.f ? s.radius + s.spread * age : s.radius;
 		}
 
-		// LA CONTRIBUTION D'UNE SEULE SOURCE. Rendue séparément pour que les témoins
-		// éprouvent la cloche AVANT d'éprouver la somme : un banc qui ne sait pas
-		// mesurer une source ne saura pas expliquer un total faux.
+		/// LA CONTRIBUTION D'UNE SEULE SOURCE. Rendue séparément pour que les témoins
+		/// éprouvent la cloche AVANT d'éprouver la somme : un banc qui ne sait pas
+		/// mesurer une source ne saura pas expliquer un total faux.
 		NK_FORCE_INLINE NkWaterDisturbanceSample NkWaterSourceSample(const NkWaterSource &s, float32 x,
 																	 float32 z, float32 time) noexcept {
 			NkWaterDisturbanceSample o;
@@ -164,16 +164,19 @@ namespace nkentseu {
 		// `NkWaterMeshParams` — un état qui se duplique à chaque image est un état
 		// qu'on perd. Un seul propriétaire, tout le monde le lit.
 		// =====================================================================
+		/// Champ de rides : un seul propriétaire, lu par tout le monde ; chaque ride est une source qui se propage
+		/// puis s'éteint. Aucune allocation en régime.
 		class NkWaterDisturbance {
 			public:
 				NkWaterDisturbance() = default;
 
-				// Aucune allocation en régime : on réserve une fois.
+				/// Aucune allocation en régime : on réserve une fois.
 				void Reserve(uint32 n) {
 					mSources.Reserve(n);
 					mCapacity = n;
 				}
 
+				/// Vide le champ et remet à zéro les compteurs de rides refusées, délestées et élaguées.
 				void Clear() noexcept {
 					mSources.Clear();
 					mDropped = 0u;
@@ -181,30 +184,34 @@ namespace nkentseu {
 					mPruned = 0u;
 				}
 
+				/// Nombre de sources de rides actuellement actives.
 				uint32 Count() const noexcept {
 					return (uint32)mSources.Size();
 				}
-				// Rides REFUSÉES faute de place. La file DIT ce qu'elle perd : un
-				// `Shed` qui rendrait vrai sans rien déposer serait un mensonge.
+				/// Rides REFUSÉES faute de place. La file DIT ce qu'elle perd : un
+				/// `Shed` qui rendrait vrai sans rien déposer serait un mensonge.
 				uint32 Dropped() const noexcept {
 					return mDropped;
 				}
+				/// Total des rides lâchées (déposées avec succès) depuis le dernier vidage.
 				uint32 ShedTotal() const noexcept {
 					return mShed;
 				}
+				/// Total des rides éteintes retirées par `Prune` depuis le dernier vidage.
 				uint32 PrunedTotal() const noexcept {
 					return mPruned;
 				}
+				/// Pointeur vers les sources de rides (lecture) ; valide jusqu'à la prochaine modification.
 				const NkWaterSource *Data() const noexcept {
 					return mSources.Data();
 				}
 
-				// ── LA CARÈNE ────────────────────────────────────────────────────
-				// Le corps `owner` est LÀ : il creuse `volume` m^3 sur un rayon `radius`.
-				// Rappelée à chaque pas avec la position courante ; elle ne vieillit pas.
-				// `owner` doit être NON NUL : zéro est la valeur « aucun propriétaire »,
-				// et l'accepter ferait fusionner toutes les carènes sans propriétaire en
-				// une seule, en silence.
+				/// ── LA CARÈNE ────────────────────────────────────────────────────
+				/// Le corps `owner` est LÀ : il creuse `volume` m^3 sur un rayon `radius`.
+				/// Rappelée à chaque pas avec la position courante ; elle ne vieillit pas.
+				/// `owner` doit être NON NUL : zéro est la valeur « aucun propriétaire »,
+				/// et l'accepter ferait fusionner toutes les carènes sans propriétaire en
+				/// une seule, en silence.
 				bool SetHull(uint32 owner, const NkVec2f &center, float32 radius, float32 volume) {
 					if (owner == 0u)
 						return false;
@@ -231,7 +238,7 @@ namespace nkentseu {
 					return true;
 				}
 
-				// Le corps est parti (détruit, sorti de l'eau). Rend vrai s'il y était.
+				/// Le corps est parti (détruit, sorti de l'eau). Rend vrai s'il y était.
 				bool RemoveHull(uint32 owner) noexcept {
 					for (nk_size i = 0; i < mSources.Size(); ++i) {
 						if (mSources[i].persistent && mSources[i].owner == owner) {
@@ -242,12 +249,12 @@ namespace nkentseu {
 					return false;
 				}
 
-				// ── LA RIDE ──────────────────────────────────────────────────────
-				// Le trou que le corps vient de quitter. Rend FAUX quand la file est
-				// pleine, et `Dropped()` monte.
-				// `owner` : le corps qui l'a lachee. Il sert a l'EXCLURE de sa propre
-				// perturbation (cf. `Sample`) ; 0 = personne, la ride agit sur tout le
-				// monde.
+				/// ── LA RIDE ──────────────────────────────────────────────────────
+				/// Le trou que le corps vient de quitter. Rend FAUX quand la file est
+				/// pleine, et `Dropped()` monte.
+				/// `owner` : le corps qui l'a lachee. Il sert a l'EXCLURE de sa propre
+				/// perturbation (cf. `Sample`) ; 0 = personne, la ride agit sur tout le
+				/// monde.
 				bool Shed(const NkVec2f &center, float32 radius, float32 volume, float32 time,
 						  float32 damping, float32 spread = 0.f, uint32 owner = 0u) {
 					if (mCapacity != 0u && (uint32)mSources.Size() >= mCapacity) {
@@ -268,10 +275,10 @@ namespace nkentseu {
 					return true;
 				}
 
-				// Retire les rides éteintes. `floorRatio` est le facteur exp(-d*age)
-				// sous lequel une ride ne compte plus. Une ride à amortissement NUL
-				// n'est JAMAIS retirée : c'est voulu, c'est le négatif de (p3), et ça
-				// se voit dans le compteur au lieu d'être corrigé en douce.
+				/// Retire les rides éteintes. `floorRatio` est le facteur exp(-d*age)
+				/// sous lequel une ride ne compte plus. Une ride à amortissement NUL
+				/// n'est JAMAIS retirée : c'est voulu, c'est le négatif de (p3), et ça
+				/// se voit dans le compteur au lieu d'être corrigé en douce.
 				uint32 Prune(float32 time, float32 floorRatio = 1e-3f) noexcept {
 					uint32 n = 0u;
 					nk_size i = 0;
@@ -291,22 +298,22 @@ namespace nkentseu {
 					return n;
 				}
 
-				// LA SOMME. Zéro source -> un échantillon EXACTEMENT nul (les trois
-				// champs à +0.0f), ce dont l'évaluateur se sert pour ne rien toucher.
-				//
-				// ── 🔴 `excludeOwner`, ET POURQUOI IL EXISTE ────────────────────────
-				// UN CORPS NE S'ENFONCE PAS DANS SON PROPRE CREUX. Sans cette porte, la
-				// flottabilité interroge la surface à l'aplomb du corps, y trouve le
-				// bassin que le corps lui-même y a creusé, en déduit moins d'eau, donc
-				// moins de poussée — et le corps descend, ce qui creuse davantage. Une
-				// boucle de réaction positive, et rien ne l'aurait dite : le corps
-				// aurait simplement « coulé un peu », ce qu'on aurait mis sur le compte
-				// de la masse. Le rendu, lui, n'exclut RIEN (`excludeOwner = 0`) : le
-				// creux doit se VOIR, c'est tout l'objet du lot.
-				// ⚠️ Conséquence assumée : un corps ne sent pas non plus SA PROPRE
-				// trace. Pour ce modèle c'est le comportement voulu ; le jour où deux
-				// corps devront s'influencer, ils le feront — leurs propriétaires
-				// diffèrent.
+				/// LA SOMME. Zéro source -> un échantillon EXACTEMENT nul (les trois
+				/// champs à +0.0f), ce dont l'évaluateur se sert pour ne rien toucher.
+				///
+				/// ── 🔴 `excludeOwner`, ET POURQUOI IL EXISTE ────────────────────────
+				/// UN CORPS NE S'ENFONCE PAS DANS SON PROPRE CREUX. Sans cette porte, la
+				/// flottabilité interroge la surface à l'aplomb du corps, y trouve le
+				/// bassin que le corps lui-même y a creusé, en déduit moins d'eau, donc
+				/// moins de poussée — et le corps descend, ce qui creuse davantage. Une
+				/// boucle de réaction positive, et rien ne l'aurait dite : le corps
+				/// aurait simplement « coulé un peu », ce qu'on aurait mis sur le compte
+				/// de la masse. Le rendu, lui, n'exclut RIEN (`excludeOwner = 0`) : le
+				/// creux doit se VOIR, c'est tout l'objet du lot.
+				/// ⚠️ Conséquence assumée : un corps ne sent pas non plus SA PROPRE
+				/// trace. Pour ce modèle c'est le comportement voulu ; le jour où deux
+				/// corps devront s'influencer, ils le feront — leurs propriétaires
+				/// diffèrent.
 				NkWaterDisturbanceSample Sample(float32 x, float32 z, float32 time,
 												uint32 excludeOwner = 0u) const noexcept {
 					NkWaterDisturbanceSample o;
@@ -324,7 +331,7 @@ namespace nkentseu {
 					return o;
 				}
 
-				// La hauteur seule, pour un appelant qui n'a que faire des pentes.
+				/// La hauteur seule, pour un appelant qui n'a que faire des pentes.
 				float32 Height(float32 x, float32 z, float32 time,
 							   uint32 excludeOwner = 0u) const noexcept {
 					return Sample(x, z, time, excludeOwner).height;
@@ -356,24 +363,24 @@ namespace nkentseu {
 		// d'aspect quand on change de fréquence de simulation. On lâche tous les
 		// `stepDistance` MÈTRES PARCOURUS, ce qui ne dépend que de la trajectoire.
 		// =====================================================================
-		// 🔴 LA NORMALISATION PAR LE RECOUVREMENT, ET C'EST UNE MESURE QUI L'A IMPOSÉE.
-		// Première version : chaque ride emportait le volume déplacé V ENTIER. Le banc
-		// a mesuré, derrière un corps de 0,5 m à 3 m/s, un creux de **-0,134 m** là où
-		// la carène elle-même ne creuse que **-0,0905 m** au centre — le sillage était
-		// plus profond que le bateau. La cause n'est pas le noyau : c'est que deux
-		// rides consécutives sont lâchées tous les `stepDistance` = 0,5 m alors que
-		// leur rayon vaut R = 1,49 m, donc **six rides se recouvrent** en tout point et
-		// leurs volumes s'additionnent. Le nombre de recouvrantes vaut 2R/stepDistance,
-		// et diviser par lui rend au sillage un volume déplacé de l'ordre de V au lieu
-		// de N fois V :
-		//
-		//        volume de la ride = V * gain * stepDistance / (2 R)
-		//
-		// Ce n'est donc PAS un facteur ajusté à l'oeil après coup : c'est le facteur
-		// qui annule le double comptage, et il disparaît si l'on lâche les rides à
-		// `stepDistance = 2R` (aucun recouvrement). Le témoin (p2d) mesure la borne
-		// qui aurait dû crier dès le premier jour : le sillage ne creuse pas plus que
-		// la carène.
+		/// 🔴 LA NORMALISATION PAR LE RECOUVREMENT, ET C'EST UNE MESURE QUI L'A IMPOSÉE.
+		/// Première version : chaque ride emportait le volume déplacé V ENTIER. Le banc
+		/// a mesuré, derrière un corps de 0,5 m à 3 m/s, un creux de **-0,134 m** là où
+		/// la carène elle-même ne creuse que **-0,0905 m** au centre — le sillage était
+		/// plus profond que le bateau. La cause n'est pas le noyau : c'est que deux
+		/// rides consécutives sont lâchées tous les `stepDistance` = 0,5 m alors que
+		/// leur rayon vaut R = 1,49 m, donc **six rides se recouvrent** en tout point et
+		/// leurs volumes s'additionnent. Le nombre de recouvrantes vaut 2R/stepDistance,
+		/// et diviser par lui rend au sillage un volume déplacé de l'ordre de V au lieu
+		/// de N fois V :
+		///
+		///        volume de la ride = V * gain * stepDistance / (2 R)
+		///
+		/// Ce n'est donc PAS un facteur ajusté à l'oeil après coup : c'est le facteur
+		/// qui annule le double comptage, et il disparaît si l'on lâche les rides à
+		/// `stepDistance = 2R` (aucun recouvrement). Le témoin (p2d) mesure la borne
+		/// qui aurait dû crier dès le premier jour : le sillage ne creuse pas plus que
+		/// la carène.
 		struct NkWaterWakeParams {
 				// Fraction du trou vacancé qu'une ride emporte, APRÈS normalisation par
 				// le recouvrement. 1 = tout. C'est un RÉGLAGE d'apparence, pas une loi,
@@ -384,17 +391,18 @@ namespace nkentseu {
 				float32 stepDistance = 0.5f; // m parcourus entre deux lâchers
 		};
 
-		// Suit UN corps. `owner` doit être non nul.
+		/// Suit UN corps. `owner` doit être non nul.
 		class NkWaterWake {
 			public:
+				/// Réinitialise le suivi : le corps est à `position` (x, z), la distance parcourue repart de zéro.
 				void Reset(const NkVec2f &position) noexcept {
 					mLast = position;
 					mStarted = true;
 					mTravel = 0.f;
 				}
 
-				// À appeler une fois par pas, avec la position (x,z) du corps, son rayon
-				// de flottaison et son volume immergé. Rend le nombre de rides lâchées.
+				/// À appeler une fois par pas, avec la position (x,z) du corps, son rayon
+				/// de flottaison et son volume immergé. Rend le nombre de rides lâchées.
 				uint32 Update(NkWaterDisturbance &field, uint32 owner, const NkVec2f &position,
 							  float32 radius, float32 volume, float32 time,
 							  const NkWaterWakeParams &p) {
@@ -415,9 +423,9 @@ namespace nkentseu {
 					// six fois le volume déplacé et le sillage devient plus profond que
 					// la carène — mesuré, pas redouté. Bornée à 1 : on ne CRÉE jamais
 					// plus de volume qu'un lâcher sans recouvrement.
-					const float32 chevauchement =
+					const float32 overlap =
 						radius > 1e-6f ? NkMin(1.f, p.stepDistance / (2.f * radius)) : 1.f;
-					const float32 vRide = volume * p.gain * chevauchement;
+					const float32 vRide = volume * p.gain * overlap;
 					// Une boucle, et non un seul lâcher : un corps très rapide doit
 					// laisser autant de rides qu'il a parcouru de pas, sinon sa trace
 					// s'éclaircit quand il accélère — l'inverse de ce qu'on voit.

@@ -46,32 +46,32 @@ namespace nkentseu {
 
 	} // namespace detail
 
-	/// Enveloppe convexe de `n` points ; `sortie` recoit les sommets en ordre anti-horaire.
-	inline void NkConvexHull2D(const NkVec2f *points, usize n, NkVector<NkVec2f> &sortie) {
-		sortie.Clear();
+	/// Enveloppe convexe de `n` points ; `output` recoit les sommets en ordre anti-horaire.
+	inline void NkConvexHull2D(const NkVec2f *points, usize n, NkVector<NkVec2f> &output) {
+		output.Clear();
 		if (n == 0 || points == nullptr) {
 			return;
 		}
 
-		NkVector<NkVec2f> tri;
-		tri.Reserve(n);
+		NkVector<NkVec2f> sorted;
+		sorted.Reserve(n);
 		for (usize i = 0; i < n; ++i) {
-			tri.PushBack(points[i]);
+			sorted.PushBack(points[i]);
 		}
-		::nkentseu::NkSort(tri.Data(), tri.Data() + tri.Size(), [](const NkVec2f &a, const NkVec2f &b) {
+		::nkentseu::NkSort(sorted.Data(), sorted.Data() + sorted.Size(), [](const NkVec2f &a, const NkVec2f &b) {
 			return a.x < b.x || (a.x == b.x && a.y < b.y);
 		});
 
 		// Retire les doublons exacts (sinon cross = 0 les traiterait mal).
 		usize m = 0;
-		for (usize i = 0; i < tri.Size(); ++i) {
-			if (m == 0 || tri[i].x != tri[m - 1].x || tri[i].y != tri[m - 1].y) {
-				tri[m++] = tri[i];
+		for (usize i = 0; i < sorted.Size(); ++i) {
+			if (m == 0 || sorted[i].x != sorted[m - 1].x || sorted[i].y != sorted[m - 1].y) {
+				sorted[m++] = sorted[i];
 			}
 		}
 		if (m <= 2) {
 			for (usize i = 0; i < m; ++i) {
-				sortie.PushBack(tri[i]);
+				output.PushBack(sorted[i]);
 			}
 			return;
 		}
@@ -81,29 +81,29 @@ namespace nkentseu {
 		usize k = 0;
 		// Enveloppe inferieure (gauche -> droite)
 		for (usize i = 0; i < m; ++i) {
-			while (k >= 2 && detail::NkHullCross(h[k - 2], h[k - 1], tri[i]) <= 0.0f) {
+			while (k >= 2 && detail::NkHullCross(h[k - 2], h[k - 1], sorted[i]) <= 0.0f) {
 				--k;
 			}
-			h[k++] = tri[i];
+			h[k++] = sorted[i];
 		}
 		// Enveloppe superieure (droite -> gauche) ; `plancher` evite de depiler la chaine basse
-		const usize plancher = k + 1;
+		const usize floorIndex = k + 1;
 		for (usize i = m - 1; i > 0; --i) {
-			const NkVec2f &p = tri[i - 1];
-			while (k >= plancher && detail::NkHullCross(h[k - 2], h[k - 1], p) <= 0.0f) {
+			const NkVec2f &p = sorted[i - 1];
+			while (k >= floorIndex && detail::NkHullCross(h[k - 2], h[k - 1], p) <= 0.0f) {
 				--k;
 			}
 			h[k++] = p;
 		}
 		// Le dernier point repete le premier : on ne le garde pas.
 		for (usize i = 0; i + 1 < k; ++i) {
-			sortie.PushBack(h[i]);
+			output.PushBack(h[i]);
 		}
 	}
 
 	/// Variante sur un NkVector.
-	inline void NkConvexHull2D(const NkVector<NkVec2f> &points, NkVector<NkVec2f> &sortie) {
-		NkConvexHull2D(points.Data(), points.Size(), sortie);
+	inline void NkConvexHull2D(const NkVector<NkVec2f> &points, NkVector<NkVec2f> &output) {
+		NkConvexHull2D(points.Data(), points.Size(), output);
 	}
 
 	} // namespace math

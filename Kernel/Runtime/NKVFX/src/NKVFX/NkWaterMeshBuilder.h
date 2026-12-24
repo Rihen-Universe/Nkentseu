@@ -180,7 +180,7 @@ namespace nkentseu {
 		//
 		// `jacobianOut`, s'il est fourni, reçoit le JACOBIEN HORIZONTAL de chaque
 		// sommet (même capacité que `out`). Il est exposé pour la raison qui a fait
-		// exposer `ndcEgare` dans la grille : un instrument doit pouvoir refaire le
+		// exposer `strayNdc` dans la grille : un instrument doit pouvoir refaire le
 		// classement de son côté. La hauteur se relit sur le sommet, le jacobien NON
 		// — sans lui, une sonde qui veut juger l'écume devrait RECONSTRUIRE la houle,
 		// c'est-à-dire mesurer une deuxième implémentation au lieu de celle-ci.

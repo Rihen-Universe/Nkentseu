@@ -155,7 +155,7 @@
 // la vue rasante.
 //
 // ── LE RETRAIT EST ÉCRIT, ET IL PAIE LE QUATRIÈME CRITÈRE ──────────────────
-// `retraitEgares` retire de l'étendue les points dont la position rabattue n'est
+// `pullbackStray` retire de l'étendue les points dont la position rabattue n'est
 // pas de l'eau que la caméra voit. Mesuré sur les trois poses :
 //        gâchis      0,17 / 0,90 / 0,24   →   0,17 / 0,20 / 0,24
 //        pas écran   ×1,00 / ×2,50 / ×1,39 →  ×1,00 / ×1,08 / ×1,39
@@ -187,7 +187,7 @@
 // déterminisme et la reproductibilité du banc, et le saut ne disparaîtrait pas —
 // il se déplacerait sur le second seuil.
 //
-// ET LE REPLI A CESSÉ DE SERVIR : `retraitAbandonne` ne se lève plus sur aucune
+// ET LE REPLI A CESSÉ DE SERVIR : `pullbackDropped` ne se lève plus sur aucune
 // des trois poses. Les deux « stabilité 0,00 » d'avant n'étaient pas de la
 // stabilité mais une ABSENCE DE MESURE — zéro sommet comparable, la boîte
 // réduite ayant dégénéré. Le mélange ne l'effondre plus : 0 comparaison → 272.
@@ -196,7 +196,7 @@
 // Quand un point retenu est DERRIÈRE la caméra (w <= 0), son image projective
 // n'existe pas : l'étendue devient non bornée. On ne l'invente pas et on ne la
 // tronque pas en silence — on retombe sur l'étendue PLEINE de l'écran
-// ([-1,1] élargi de `edgeBias`), et `repliPleinEcran` le DIT à l'appelant.
+// ([-1,1] élargi de `edgeBias`), et `fullScreenFallback` le DIT à l'appelant.
 // C'est plus large que nécessaire, donc plus cher, et jamais faux : on se trompe
 // du côté qui laisse voir.
 //
@@ -214,6 +214,8 @@
 namespace nkentseu {
 	namespace math {
 
+		/// Paramètres de construction d'une grille d'eau projetée : résolution en écran, plan de repos, portée et
+		/// réglages du retrait.
 		struct NkProjectedGridParams {
 				// Résolution de la grille EN ÉCRAN. C'est un budget de sommets, pas une
 				// étendue en mètres : il n'y a pas d'étendue en mètres ici.
@@ -258,16 +260,18 @@ namespace nkentseu {
 				// regarde. Mesuré en vue rasante : 6 points sur 12, et les retirer fait
 				// passer le gâchis de 0,90 à 0,12 ET le pas d'écran de ×2,50 à ×1,02.
 				// Commutable pour que l'état d'avant reste REPRODUCTIBLE.
-				bool retraitEgares = true;
+				bool pullbackStray = true;
 				// Sur quelle épaisseur de NDC le retrait MONTE EN PUISSANCE. Un point
 				// exactement au seuil de visibilité n'est pas retiré du tout ; un point
-				// à `retraitMarge` au-delà l'est entièrement. C'est ce qui rend le
+				// à `pullbackMargin` au-delà l'est entièrement. C'est ce qui rend le
 				// retrait CONTINU au franchissement — et donc le glissement à nouveau
 				// proportionnel à l'angle. À zéro, on retrouve le test binaire et son
 				// saut ; le paramètre a donc un effet mesurable des deux côtés.
-				float32 retraitMarge = 0.25f;
+				float32 pullbackMargin = 0.25f;
 		};
 
+		/// Résultat de la construction d'une grille projetée : visibilité, étendue en NDC, portée appliquée et
+		/// indicateurs de repli ou de dégénérescence.
 		struct NkProjectedGrid {
 				// Faux = la tranche d'eau ne coupe pas le tronc de vue : il n'y a rien à
 				// mailler, et ça se DIT (au lieu de rendre une grille vide plausible).
@@ -276,26 +280,26 @@ namespace nkentseu {
 				// est désactivée : hors du domaine du chemin d'origine. `visible` reste
 				// faux. Avec `rangeCamera`, ce drapeau ne se lève JAMAIS — c'est
 				// exactement ce que la caméra de portée achète.
-				bool horsDomaine = false;
+				bool outOfDomain = false;
 				// Vrai = la caméra de portée a réellement été posée pour cette image.
-				bool porteePosee = false;
+				bool rangeApplied = false;
 				// Vrai = elle a dû être REMONTÉE au-dessus de la tranche, c'est-à-dire
 				// que l'œil de rendu, lui, n'était pas dans l'ancien domaine.
-				bool porteeRemontee = false;
+				bool rangeRaised = false;
 				// Vrai = l'étendue a été rognée pour rester SOUS l'horizon de la caméra
 				// de portée. Au-delà, un sommet n'a pas d'intersection avec le plan : il
 				// ne serait pas « imprécis », il n'existerait pas.
 				bool rogneHorizon = false;
 				// L'altitude d'où la caméra de portée a lancé ses rayons (m).
-				float32 porteeY = 0.f;
+				float32 rangeY = 0.f;
 				// Vrai = l'étendue projective n'était pas bornée (un point retenu était
 				// derrière la caméra) et on a pris l'écran entier. Voir l'en-tête.
-				bool repliPleinEcran = false;
+				bool fullScreenFallback = false;
 				// L'étendue retenue, en NDC.
 				float32 ndcMinX = -1.f, ndcMaxX = 1.f;
 				float32 ndcMinY = -1.f, ndcMaxY = 1.f;
 				// Combien de points ont servi à la construire (0 = invisible).
-				uint32 pointsRetenus = 0u;
+				uint32 keptPoints = 0u;
 				// L'inverse de la view-projection DONT LES SOMMETS SORTENT, gardée pour
 				// les déprojeter.
 				NkMat4f invViewProj;
@@ -328,26 +332,26 @@ namespace nkentseu {
 				// Vrai = ce point est ÉGARÉ : rabattu, il désigne un sol que la caméra
 				// de rendu ne voit pas. Exposé pour qu'un instrument puisse refaire le
 				// classement de son côté et le comparer à celui-ci.
-				bool ndcEgare[40];
+				bool strayNdc[40];
 				// De combien ce point a été RABATTU vers la zone de confiance : 0 = pas
 				// du tout (il est visible, ou juste au seuil), 1 = entièrement. C'est la
 				// grandeur CONTINUE qui a remplacé le booléen, et l'exposer permet de
 				// vérifier qu'elle varie sans saut quand la caméra tourne.
-				float32 retraitT[40];
+				float32 pullbackT[40];
 				uint32 ndcCount = 0u;
 				// Vrai = le retrait a effectivement rétréci l'étendue.
-				bool retraitApplique = false;
+				bool pullbackApplied = false;
 				// Vrai = le retrait ne laissait pas de quoi former une étendue, et on a
 				// gardé la COMPLÈTE. Ce n'est pas un échec silencieux : c'est un
 				// comportement, et il se lit.
-				bool retraitAbandonne = false;
+				bool pullbackDropped = false;
 				// Vrai = même l'étendue complète est plate : rien à mailler, et ça se dit.
-				bool etendueDegeneree = false;
+				bool degenerateExtent = false;
 		};
 
-		// Déprojette un point NDC vers le monde. Rend faux quand la division
-		// projective n'a pas de sens (w ~ 0) — un point à l'infini n'est pas un
-		// point, et le taire produirait des NaN qui voyagent.
+		/// Déprojette un point NDC vers le monde. Rend faux quand la division
+		/// projective n'a pas de sens (w ~ 0) — un point à l'infini n'est pas un
+		/// point, et le taire produirait des NaN qui voyagent.
 		NK_FORCE_INLINE bool NkUnprojectNDC(const NkMat4f &invVP, float32 nx, float32 ny, float32 nz,
 											NkVec3f &out) noexcept {
 			const NkVec4f q = invVP * NkVec4f(nx, ny, nz, 1.f);
@@ -358,9 +362,9 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Intersection segment [a, b] avec le plan horizontal y = py. Rend faux si le
-		// segment ne le traverse pas (les deux extrémités du même côté, ou parallèle).
-		NK_FORCE_INLINE bool NkSegmentPlanY(const NkVec3f &a, const NkVec3f &b, float32 py,
+		/// Intersection segment [a, b] avec le plan horizontal y = py. Rend faux si le
+		/// segment ne le traverse pas (les deux extrémités du même côté, ou parallèle).
+		NK_FORCE_INLINE bool NkSegmentPlaneY(const NkVec3f &a, const NkVec3f &b, float32 py,
 											NkVec3f &out) noexcept {
 			const float32 da = a.y - py, db = b.y - py;
 			if ((da > 0.f && db > 0.f) || (da < 0.f && db < 0.f))
@@ -375,21 +379,21 @@ namespace nkentseu {
 			return true;
 		}
 
-		// Le rayon du pixel (nx, ny) rencontre-t-il le plan y = py DEVANT la caméra
-		// dont on donne l'inverse de la view-projection, ET à moins de `distMax` de
-		// l'œil (distance horizontale) ?
-		//
-		// LES DEUX CONDITIONS BORNENT L'ÉTENDUE, et aucune n'est un réglage.
-		// 1. RATER LE PLAN : au-dessus de l'horizon, le rayon ne rencontre rien —
-		//    un sommet posé là n'est pas imprécis, il n'existe pas.
-		// 2. TROP LOIN : près de l'horizon, la déprojection est quasi singulière et
-		//    quelques centièmes de NDC valent des milliers de kilomètres au sol.
-		//    Mesuré : sans cette borne, l'empreinte atteignait 1,1·10¹³ m² — onze
-		//    millions de km² pour un océan qu'on regarde à 2 km — et 92 % des
-		//    sommets tombaient hors champ. La borne n'est pas choisie à l'œil : on
-		//    ne maille pas plus loin que le point d'eau le plus lointain que le
-		//    tronc de vue du RENDU atteint réellement.
-		NK_FORCE_INLINE bool NkSommetDansPortee(const NkMat4f &invVP, float32 nx, float32 ny,
+		/// Le rayon du pixel (nx, ny) rencontre-t-il le plan y = py DEVANT la caméra
+		/// dont on donne l'inverse de la view-projection, ET à moins de `distMax` de
+		/// l'œil (distance horizontale) ?
+		///
+		/// LES DEUX CONDITIONS BORNENT L'ÉTENDUE, et aucune n'est un réglage.
+		/// 1. RATER LE PLAN : au-dessus de l'horizon, le rayon ne rencontre rien —
+		///    un sommet posé là n'est pas imprécis, il n'existe pas.
+		/// 2. TROP LOIN : près de l'horizon, la déprojection est quasi singulière et
+		///    quelques centièmes de NDC valent des milliers de kilomètres au sol.
+		///    Mesuré : sans cette borne, l'empreinte atteignait 1,1·10¹³ m² — onze
+		///    millions de km² pour un océan qu'on regarde à 2 km — et 92 % des
+		///    sommets tombaient hors champ. La borne n'est pas choisie à l'œil : on
+		///    ne maille pas plus loin que le point d'eau le plus lointain que le
+		///    tronc de vue du RENDU atteint réellement.
+		NK_FORCE_INLINE bool NkVertexInRange(const NkMat4f &invVP, float32 nx, float32 ny,
 												float32 py, const NkVec3f &eye,
 												float32 distMax) noexcept {
 			NkVec3f a, b;
@@ -408,19 +412,19 @@ namespace nkentseu {
 			return (dx * dx + dz * dz) <= distMax * distMax;
 		}
 
-		// DE COMBIEN cette position au sol est-elle dans l'écran du rendu ? Positif =
-		// dedans, négatif = dehors, ZÉRO exactement au bord. C'est la version
-		// CONTINUE de la question que posait `NkEauVueAuSol`, et c'est elle qui rend
-		// le retrait continu : un booléen ne peut que sauter au franchissement, une
-		// marge signée permet de rabattre d'une quantité qui tend vers zéro au seuil.
-		// On garde la meilleure des trois hauteurs : c'est celle qui décide si la
-		// houle peut rendre ce point visible.
-		NK_FORCE_INLINE float32 NkMargeEauVue(const NkMat4f &viewProj, float32 baseY,
+		/// DE COMBIEN cette position au sol est-elle dans l'écran du rendu ? Positif =
+		/// dedans, négatif = dehors, ZÉRO exactement au bord. C'est la version
+		/// CONTINUE de la question que posait `NkIsWaterVisibleOnGround`, et c'est elle qui rend
+		/// le retrait continu : un booléen ne peut que sauter au franchissement, une
+		/// marge signée permet de rabattre d'une quantité qui tend vers zéro au seuil.
+		/// On garde la meilleure des trois hauteurs : c'est celle qui décide si la
+		/// houle peut rendre ce point visible.
+		NK_FORCE_INLINE float32 NkWaterViewMargin(const NkMat4f &viewProj, float32 baseY,
 											  float32 dispMax, float32 x, float32 z) noexcept {
-			const float32 hauteurs[3] = {baseY, baseY + dispMax, baseY - dispMax};
+			const float32 heights[3] = {baseY, baseY + dispMax, baseY - dispMax};
 			float32 best = -1e30f;
 			for (uint32 h = 0; h < 3u; ++h) {
-				const NkVec4f q = viewProj * NkVec4f(x, hauteurs[h], z, 1.f);
+				const NkVec4f q = viewProj * NkVec4f(x, heights[h], z, 1.f);
 				if (q.w <= 1e-6f)
 					continue; // derrière la caméra : aussi loin dehors que possible
 				const float32 iw = 1.f / q.w;
@@ -432,14 +436,14 @@ namespace nkentseu {
 			return best;
 		}
 
-		// La caméra de RENDU voit-elle de l'eau à cette position au sol ? On essaie les
-		// trois hauteurs que la houle permet : si aucune ne tombe dans l'écran, aucune
-		// vague ne rendra ce point visible.
-		NK_FORCE_INLINE bool NkEauVueAuSol(const NkMat4f &viewProj, float32 baseY, float32 dispMax,
+		/// La caméra de RENDU voit-elle de l'eau à cette position au sol ? On essaie les
+		/// trois hauteurs que la houle permet : si aucune ne tombe dans l'écran, aucune
+		/// vague ne rendra ce point visible.
+		NK_FORCE_INLINE bool NkIsWaterVisibleOnGround(const NkMat4f &viewProj, float32 baseY, float32 dispMax,
 										   float32 x, float32 z) noexcept {
-			const float32 hauteurs[3] = {baseY, baseY + dispMax, baseY - dispMax};
+			const float32 heights[3] = {baseY, baseY + dispMax, baseY - dispMax};
 			for (uint32 h = 0; h < 3u; ++h) {
-				const NkVec4f q = viewProj * NkVec4f(x, hauteurs[h], z, 1.f);
+				const NkVec4f q = viewProj * NkVec4f(x, heights[h], z, 1.f);
 				if (q.w <= 1e-6f)
 					continue;
 				const float32 iw = 1.f / q.w;
@@ -450,17 +454,17 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Construit la grille pour une caméra de rendu donnée.
-		// `eye` est demande EXPLICITEMENT plutot que deduit de la matrice : la
-		// deduire couterait une inversion de plus et, surtout, l'appelant l'a deja.
-		// Un parametre qu'on peut donner ne se devine pas.
-		//
-		// ⚠️ LA PROJECTION ET LA VUE SONT DEMANDÉES SÉPARÉMENT, et non leur produit.
-		// Ce n'est pas de la cosmétique : la caméra de portée doit réutiliser la
-		// PROJECTION du rendu (même ouverture, même rapport d'image, mêmes plans)
-		// avec une AUTRE orientation. Un produit déjà fait ne se défait pas, et le
-		// re-factoriser à coups d'inversions serait payer pour reconstituer ce que
-		// l'appelant tient déjà dans la main.
+		/// Construit la grille pour une caméra de rendu donnée.
+		/// `eye` est demande EXPLICITEMENT plutot que deduit de la matrice : la
+		/// deduire couterait une inversion de plus et, surtout, l'appelant l'a deja.
+		/// Un parametre qu'on peut donner ne se devine pas.
+		///
+		/// ⚠️ LA PROJECTION ET LA VUE SONT DEMANDÉES SÉPARÉMENT, et non leur produit.
+		/// Ce n'est pas de la cosmétique : la caméra de portée doit réutiliser la
+		/// PROJECTION du rendu (même ouverture, même rapport d'image, mêmes plans)
+		/// avec une AUTRE orientation. Un produit déjà fait ne se défait pas, et le
+		/// re-factoriser à coups d'inversions serait payer pour reconstituer ce que
+		/// l'appelant tient déjà dans la main.
 		inline NkProjectedGrid NkProjectedGridBuild(const NkMat4f &proj, const NkMat4f &view,
 													const NkVec3f &eye,
 													const NkProjectedGridParams &p) noexcept {
@@ -480,47 +484,47 @@ namespace nkentseu {
 			// visible est pire qu'une absence -- elle fait chercher le defaut
 			// ailleurs. La camera de portee supprime la cause, donc la garde.
 			if (!p.rangeCamera && eye.y <= p.baseY + p.displacementMax) {
-				g.horsDomaine = true;
+				g.outOfDomain = true;
 				return g;
 			}
 
 			// 1. les 8 coins du tronc, en monde.
-			NkVec3f coins[8];
-			bool coinOk[8];
-			uint32 nCoins = 0u;
+			NkVec3f corners[8];
+			bool cornerOk[8];
+			uint32 cornerCount = 0u;
 			for (uint32 k = 0; k < 8u; ++k) {
 				const float32 nx = (k & 1u) ? 1.f : -1.f;
 				const float32 ny = (k & 2u) ? 1.f : -1.f;
 				const float32 nz = (k & 4u) ? 1.f : -1.f;
-				coinOk[k] = NkUnprojectNDC(invRender, nx, ny, nz, coins[k]);
-				if (coinOk[k])
-					++nCoins;
+				cornerOk[k] = NkUnprojectNDC(invRender, nx, ny, nz, corners[k]);
+				if (cornerOk[k])
+					++cornerCount;
 			}
-			if (nCoins < 8u)
+			if (cornerCount < 8u)
 				return g; // une projection dégénérée ne rend pas une grille approximative
 
 			// 2. les 12 arêtes, coupées par les deux plans de la tranche.
-			static const int kAretes[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3},
+			static const int kEdges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3},
 											   {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-			const float32 yHaut = p.baseY + p.displacementMax;
-			const float32 yBas = p.baseY - p.displacementMax;
+			const float32 yTop = p.baseY + p.displacementMax;
+			const float32 yBottom = p.baseY - p.displacementMax;
 
 			NkVec3f pts[40];
 			uint32 n = 0u;
 			for (uint32 e = 0; e < 12u && n + 2u < 40u; ++e) {
-				const NkVec3f &a = coins[kAretes[e][0]];
-				const NkVec3f &b = coins[kAretes[e][1]];
+				const NkVec3f &a = corners[kEdges[e][0]];
+				const NkVec3f &b = corners[kEdges[e][1]];
 				NkVec3f h;
-				if (NkSegmentPlanY(a, b, yHaut, h))
+				if (NkSegmentPlaneY(a, b, yTop, h))
 					pts[n++] = h;
-				if (NkSegmentPlanY(a, b, yBas, h))
+				if (NkSegmentPlaneY(a, b, yBottom, h))
 					pts[n++] = h;
 			}
 			// les coins DANS la tranche comptent aussi : sous l'eau, ou juste au-dessus,
 			// aucune arête ne traverse et pourtant tout l'écran est de l'eau.
 			for (uint32 k = 0; k < 8u && n < 40u; ++k) {
-				if (coins[k].y <= yHaut && coins[k].y >= yBas)
-					pts[n++] = coins[k];
+				if (corners[k].y <= yTop && corners[k].y >= yBottom)
+					pts[n++] = corners[k];
 			}
 			if (n == 0u)
 				return g; // rien : la tranche d'eau ne coupe pas le tronc
@@ -565,7 +569,7 @@ namespace nkentseu {
 				const float32 yMin = p.baseY + p.displacementMax + elev;
 				if (projPos.y < yMin) {
 					projPos.y = yMin;
-					g.porteeRemontee = true;
+					g.rangeRaised = true;
 				}
 
 				// 3b. la direction de visée du RENDU, lue sur son rayon central.
@@ -605,8 +609,8 @@ namespace nkentseu {
 
 				rangeVP = proj * NkMat4f::LookAt(projPos, aim, up);
 				invRange = rangeVP.Inverse();
-				g.porteePosee = true;
-				g.porteeY = projPos.y;
+				g.rangeApplied = true;
+				g.rangeY = projPos.y;
 			}
 			g.rangeViewProj = rangeVP;
 			g.invViewProj = invRange; // LES SOMMETS SORTENT DE LA CAMÉRA DE PORTÉE
@@ -616,12 +620,12 @@ namespace nkentseu {
 			// RETRAITÉE, où chaque point est rabattu vers la zone de confiance d'une
 			// quantité CONTINUE.
 			float32 mnx = 1e30f, mxx = -1e30f, mny = 1e30f, mxy = -1e30f;
-			float32 poidsTotal = 0.f, cx = 0.f, cy = 0.f;
-			bool borne = true;
+			float32 totalWeight = 0.f, cx = 0.f, cy = 0.f;
+			bool bound = true;
 			for (uint32 i = 0; i < n; ++i) {
 				const NkVec4f q = rangeVP * NkVec4f(pts[i].x, p.baseY, pts[i].z, 1.f);
 				if (q.w <= 1e-6f) {
-					borne = false; // derrière la caméra : pas d'image projective
+					bound = false; // derrière la caméra : pas d'image projective
 					break;
 				}
 				const float32 iw = 1.f / q.w;
@@ -649,18 +653,18 @@ namespace nkentseu {
 				// qu'un point changeait de camp d'une image à l'autre et que la boîte
 				// sautait avec lui. Ici la marge signée donne un poids continu.
 				const float32 marge =
-					NkMargeEauVue(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
-				const float32 echelle = NkMax(p.retraitMarge, 1e-4f);
-				float32 t = p.retraitEgares ? (-marge / echelle) : 0.f;
+					NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
+				const float32 scale = NkMax(p.pullbackMargin, 1e-4f);
+				float32 t = p.pullbackStray ? (-marge / scale) : 0.f;
 				t = NkClamp(t, 0.f, 1.f);
-				g.retraitT[i] = t;
-				g.ndcEgare[i] = (t > 0.5f);
-				const float32 poids = 1.f - t;
-				poidsTotal += poids;
-				cx += poids * nx;
-				cy += poids * ny;
+				g.pullbackT[i] = t;
+				g.strayNdc[i] = (t > 0.5f);
+				const float32 weight = 1.f - t;
+				totalWeight += weight;
+				cx += weight * nx;
+				cy += weight * ny;
 			}
-			g.ndcCount = borne ? n : 0u; // le repli plein écran ne dérive d'aucun nuage
+			g.ndcCount = bound ? n : 0u; // le repli plein écran ne dérive d'aucun nuage
 
 			// LE RETRAIT, EN DEUXIÈME PASSE — ET IL NE RETIRE RIEN.
 			//
@@ -678,12 +682,12 @@ namespace nkentseu {
 			// Rien n'étant jamais réellement retiré, la COUVERTURE est structurellement
 			// préservée : un point rabattu reste dans l'étendue, il cesse seulement de
 			// l'étirer vers ce que personne ne regarde.
-			if (borne && p.retraitEgares && poidsTotal > 1e-4f) {
-				cx /= poidsTotal;
-				cy /= poidsTotal;
+			if (bound && p.pullbackStray && totalWeight > 1e-4f) {
+				cx /= totalWeight;
+				cy /= totalWeight;
 				float32 rnx = 1e30f, rxx = -1e30f, rny = 1e30f, rxy = -1e30f;
 				for (uint32 i = 0; i < n; ++i) {
-					const float32 t = g.retraitT[i];
+					const float32 t = g.pullbackT[i];
 					const float32 px = g.ndcX[i] + (cx - g.ndcX[i]) * t;
 					const float32 py = g.ndcY[i] + (cy - g.ndcY[i]) * t;
 					if (px < rnx)
@@ -700,20 +704,20 @@ namespace nkentseu {
 					mxx = rxx;
 					mny = rny;
 					mxy = rxy;
-					g.retraitApplique = true;
+					g.pullbackApplied = true;
 				} else {
 					// Tous les points se sont effondrés sur le barycentre : il n'y a plus
 					// d'étendue. On garde la COMPLÈTE et on le DIT plutôt que de refuser,
 					// parce que refuser effacerait l'océan d'une vue qui marche.
-					g.retraitAbandonne = true;
+					g.pullbackDropped = true;
 				}
-			} else if (borne && p.retraitEgares) {
-				g.retraitAbandonne = true;
+			} else if (bound && p.pullbackStray) {
+				g.pullbackDropped = true;
 			}
 
 			const float32 b = p.edgeBias;
-			if (!borne) {
-				g.repliPleinEcran = true;
+			if (!bound) {
+				g.fullScreenFallback = true;
 				mnx = -1.f - b;
 				mxx = 1.f + b;
 				mny = -1.f - b;
@@ -722,7 +726,7 @@ namespace nkentseu {
 				// LA MARGE, RELATIVE À L'ÉTENDUE. L'écran de la caméra de portée n'est
 				// l'écran de personne : « 0,05 de NDC » n'y désigne plus une fraction
 				// connue de l'image. On élargit donc de 5 % de l'étendue retenue.
-				const float32 mxyBrut = mxy;
+				const float32 mxyRaw = mxy;
 				const float32 ex = (mxx - mnx) * b, ey = (mxy - mny) * b;
 				mnx -= ex;
 				mxx += ex;
@@ -746,16 +750,16 @@ namespace nkentseu {
 				// haut de la boîte englobante peut déjà viser bien au-delà du point le
 				// plus lointain qui l'a produite. On descend donc depuis le bas, qui est
 				// sûr des deux côtés.
-				if (!NkSommetDansPortee(invRange, mnx, mxy, p.baseY, eye, distMax) ||
-					!NkSommetDansPortee(invRange, mxx, mxy, p.baseY, eye, distMax)) {
+				if (!NkVertexInRange(invRange, mnx, mxy, p.baseY, eye, distMax) ||
+					!NkVertexInRange(invRange, mxx, mxy, p.baseY, eye, distMax)) {
 					float32 lo = mny, hi = mxy;
-					if (NkSommetDansPortee(invRange, mnx, mxyBrut, p.baseY, eye, distMax) &&
-						NkSommetDansPortee(invRange, mxx, mxyBrut, p.baseY, eye, distMax))
-						lo = mxyBrut;
+					if (NkVertexInRange(invRange, mnx, mxyRaw, p.baseY, eye, distMax) &&
+						NkVertexInRange(invRange, mxx, mxyRaw, p.baseY, eye, distMax))
+						lo = mxyRaw;
 					for (uint32 it = 0; it < 40u; ++it) {
 						const float32 mid = (lo + hi) * 0.5f;
-						if (NkSommetDansPortee(invRange, mnx, mid, p.baseY, eye, distMax) &&
-							NkSommetDansPortee(invRange, mxx, mid, p.baseY, eye, distMax))
+						if (NkVertexInRange(invRange, mnx, mid, p.baseY, eye, distMax) &&
+							NkVertexInRange(invRange, mxx, mid, p.baseY, eye, distMax))
 							lo = mid;
 						else
 							hi = mid;
@@ -772,12 +776,12 @@ namespace nkentseu {
 				mxy = NkMin(mxy + b, 1.f + b);
 			}
 			if (mxx <= mnx || mxy <= mny) {
-				g.etendueDegeneree = true;
+				g.degenerateExtent = true;
 				return g; // étendue plate : rien à mailler, et ça se DIT
 			}
 
 			g.visible = true;
-			g.pointsRetenus = n;
+			g.keptPoints = n;
 			g.ndcMinX = mnx;
 			g.ndcMaxX = mxx;
 			g.ndcMinY = mny;
@@ -785,12 +789,12 @@ namespace nkentseu {
 			return g;
 		}
 
-		// Position d'un sommet (i, j) de la grille SUR LE PLAN DE REPOS. La houle
-		// ajoute sa hauteur ensuite : c'est le consommateur qui compose, parce que
-		// la grille ne connaît pas les vagues et n'a aucune raison de les connaître.
-		// Rend faux quand le rayon de ce sommet ne rencontre pas le plan (il regarde
-		// au-dessus de l'horizon) — un cas RÉEL au bord supérieur de l'écran, et qui
-		// se dit au lieu de rendre un point à mille kilomètres.
+		/// Position d'un sommet (i, j) de la grille SUR LE PLAN DE REPOS. La houle
+		/// ajoute sa hauteur ensuite : c'est le consommateur qui compose, parce que
+		/// la grille ne connaît pas les vagues et n'a aucune raison de les connaître.
+		/// Rend faux quand le rayon de ce sommet ne rencontre pas le plan (il regarde
+		/// au-dessus de l'horizon) — un cas RÉEL au bord supérieur de l'écran, et qui
+		/// se dit au lieu de rendre un point à mille kilomètres.
 		NK_FORCE_INLINE bool NkProjectedGridVertex(const NkProjectedGrid &g, const NkProjectedGridParams &p,
 												   uint32 i, uint32 j, NkVec3f &out) noexcept {
 			if (!g.visible || p.cols == 0u || p.rows == 0u)
@@ -835,14 +839,14 @@ namespace nkentseu {
 		// (v00, v11, v01) tournent dans le même sens en espace paramètre. Ce n'est
 		// pas à croire sur parole — le témoin (u1) le mesure sur chaque triangle.
 
-		// Combien d'indices le pavage écrira pour cols × rows CELLULES.
+		/// Combien d'indices le pavage écrira pour cols × rows CELLULES.
 		NK_FORCE_INLINE uint32 NkProjectedGridIndexCount(uint32 cols, uint32 rows) noexcept {
 			return cols * rows * 6u;
 		}
 
-		// Écrit le pavage dans `out`. Rend le nombre d'indices écrits, et ZÉRO si la
-		// capacité ne suffit pas — il n'écrit jamais un maillage tronqué, qui serait
-		// un maillage à fissures que personne ne verrait venir.
+		/// Écrit le pavage dans `out`. Rend le nombre d'indices écrits, et ZÉRO si la
+		/// capacité ne suffit pas — il n'écrit jamais un maillage tronqué, qui serait
+		/// un maillage à fissures que personne ne verrait venir.
 		NK_FORCE_INLINE uint32 NkProjectedGridIndices(uint32 cols, uint32 rows, uint32 *out,
 													  uint32 capacity) noexcept {
 			const uint32 need = NkProjectedGridIndexCount(cols, rows);

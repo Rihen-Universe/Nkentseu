@@ -434,6 +434,7 @@ namespace nkentseu {
 				// SECTION PUBLIQUE : OPÉRATEURS D'AFFECTATION COMPOSÉE
 				// ====================================================================
 
+				/// Ajoute `o` en place, composante par composante ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator+=(const NkColorF &o) noexcept {
 					r += o.r;
 					g += o.g;
@@ -442,6 +443,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Retranche `o` en place, composante par composante ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator-=(const NkColorF &o) noexcept {
 					r -= o.r;
 					g -= o.g;
@@ -450,6 +452,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Multiplie en place par `o`, composante par composante ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator*=(const NkColorF &o) noexcept {
 					r *= o.r;
 					g *= o.g;
@@ -458,6 +461,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Multiplie chaque canal par `s`, en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator*=(float32 s) noexcept {
 					r *= s;
 					g *= s;
@@ -466,6 +470,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Divise en place par `o`, composante par composante ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator/=(const NkColorF &o) noexcept {
 					r /= o.r;
 					g /= o.g;
@@ -474,6 +479,7 @@ namespace nkentseu {
 					return *this;
 				}
 
+				/// Divise chaque canal par `s`, en place ; rend l'objet modifié.
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator/=(float32 s) noexcept {
 					r /= s;
 					g /= s;
@@ -1427,7 +1433,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Ombre la couleur : multiplie le RGB par `facteur`, puis borne à [0, 255]
+				 * @brief Ombre la couleur : multiplie le RGB par `factor`, puis borne à [0, 255]
 				 * @param facteur Multiplicateur (< 1 assombrit, 1 inchange, > 1 eclaircit, 0 = noir)
 				 * @note Contrairement a Darken (facteur dans [0, 1] seulement), Shade accepte
 				 *       un facteur > 1 : un « ombrage » de jeu 2.5D multiplie la teinte par un
@@ -1436,12 +1442,12 @@ namespace nkentseu {
 				 * @note L'alpha reste inchange
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
-				NkColor Shade(float32 facteur) const noexcept {
-					auto canal = [facteur](uint8 c) -> uint8 {
-						const float32 v = static_cast<float32>(c) * facteur;
+				NkColor Shade(float32 factor) const noexcept {
+					auto channel = [factor](uint8 c) -> uint8 {
+						const float32 v = static_cast<float32>(c) * factor;
 						return static_cast<uint8>(v < 0.0f ? 0.0f : (v > 255.0f ? 255.0f : v + 0.5f));
 					};
-					return {canal(r), canal(g), canal(b), a};
+					return {channel(r), channel(g), channel(b), a};
 				}
 
 				/**

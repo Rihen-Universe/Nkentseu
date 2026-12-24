@@ -24,48 +24,48 @@ namespace nkentseu {
 	namespace math {
 
 		namespace {
-			constexpr float64 kDeuxSurRacinePi = 1.1283791670955126; // 2/√π
-			constexpr float64 kRacinePi = 1.7724538509055160;		  // √π
-			constexpr int32 kParUnite = 32;							  // le pas de la grille : 1/32
-			constexpr int32 kPremier = 16;							  // 0,5
-			constexpr int32 kDernier = 288;							  // 9
-			constexpr int32 kTermes = 14;
+			constexpr float64 kTwoOverSqrtPi = 1.1283791670955126; // 2/√π
+			constexpr float64 kSqrtPi = 1.7724538509055160;		  // √π
+			constexpr int32 kPerUnit = 32;							  // le pas de la grille : 1/32
+			constexpr int32 kFirst = 16;							  // 0,5
+			constexpr int32 kLast = 288;							  // 9
+			constexpr int32 kTerms = 14;
 
 			float64 Abs(float64 v) noexcept {
 				return v < 0.0 ? -v : v;
 			}
 
 			/// erf(z) par la serie entiere (0 <= z < 2), arret a 1e-17 pres en relatif.
-			float64 ErfSerie(float64 z) noexcept {
+			float64 ErfSeries(float64 z) noexcept {
 				if (z == 0.0) {
 					return 0.0;
 				}
-				float64 somme = 0.0;
+				float64 sum = 0.0;
 				float64 p = z; // (-1)^n z^(2n+1) / n!
 				const float64 z2 = z * z;
 				for (int32 n = 0; n < 200; ++n) {
 					const float64 t = p / (float64)(2 * n + 1);
-					somme += t;
-					if (Abs(t) < 1e-17 * Abs(somme)) {
+					sum += t;
+					if (Abs(t) < 1e-17 * Abs(sum)) {
 						break;
 					}
 					p *= -z2 / (float64)(n + 1);
 				}
-				return kDeuxSurRacinePi * somme;
+				return kTwoOverSqrtPi * sum;
 			}
 
 			/// erfc(z) par la fraction continue (Lentz), pour z >= 1 (lente pres de 1 : la table seulement).
-			float64 ErfcFraction(float64 z, int32 etages) noexcept {
-				const float64 petit = 1e-300;
+			float64 ErfcFraction(float64 z, int32 depth) noexcept {
+				const float64 tiny = 1e-300;
 				float64 f = z;
 				float64 c = f;
 				float64 d = 0.0;
-				for (int32 k = 1; k < etages; ++k) {
+				for (int32 k = 1; k < depth; ++k) {
 					const float64 a = 0.5 * (float64)k;
 					d = z + a * d;
-					d = Abs(d) < petit ? petit : d;
+					d = Abs(d) < tiny ? tiny : d;
 					c = z + a / c;
-					c = Abs(c) < petit ? petit : c;
+					c = Abs(c) < tiny ? tiny : c;
 					d = 1.0 / d;
 					const float64 delta = c * d;
 					f *= delta;
@@ -73,48 +73,48 @@ namespace nkentseu {
 						break;
 					}
 				}
-				return NkExp(-z * z) / (kRacinePi * f);
+				return NkExp(-z * z) / (kSqrtPi * f);
 			}
 
 			struct Table {
-					float64 erfc[kDernier + 1];
-					float64 gauss[kDernier + 1]; ///< e^(-a²)
+					float64 erfc[kLast + 1];
+					float64 gauss[kLast + 1]; ///< e^(-a²)
 					Table() noexcept {
-						for (int32 k = 0; k <= kDernier; ++k) {
-							const float64 a = (float64)k / (float64)kParUnite;
-							erfc[k] = k < kPremier ? 0.0 : (a < 1.0 ? 1.0 - ErfSerie(a) : ErfcFraction(a, 100000));
+						for (int32 k = 0; k <= kLast; ++k) {
+							const float64 a = (float64)k / (float64)kPerUnit;
+							erfc[k] = k < kFirst ? 0.0 : (a < 1.0 ? 1.0 - ErfSeries(a) : ErfcFraction(a, 100000));
 							gauss[k] = NkExp(-a * a);
 						}
 					}
 			};
 
-			const Table &LaTable() noexcept {
+			const Table &GetTable() noexcept {
 				static const Table t;
 				return t;
 			}
 
 			/// erfc(x) pour 0,5 <= x < 9 - 1/64, par Taylor autour du point de grille.
-			float64 ErfcGrille(float64 x) noexcept {
-				const Table &t = LaTable();
-				const int32 k = (int32)(x * (float64)kParUnite + 0.5);
-				const float64 a = (float64)k / (float64)kParUnite;
+			float64 ErfcGrid(float64 x) noexcept {
+				const Table &t = GetTable();
+				const int32 k = (int32)(x * (float64)kPerUnit + 0.5);
+				const float64 a = (float64)k / (float64)kPerUnit;
 				const float64 h = x - a;
-				const float64 deuxA = 2.0 * a;
+				const float64 twoA = 2.0 * a;
 				float64 hPrec = 0.0; // H_{n-2}
-				float64 hCour = 1.0; // H_{n-1}
-				float64 puissance = 1.0; // h^n / n!
-				float64 somme = 0.0;
-				float64 signe = -1.0;
-				for (int32 n = 1; n <= kTermes; ++n) {
-					puissance *= h / (float64)n;
-					somme += signe * hCour * puissance;
+				float64 hCurrent = 1.0; // H_{n-1}
+				float64 power = 1.0; // h^n / n!
+				float64 sum = 0.0;
+				float64 sign = -1.0;
+				for (int32 n = 1; n <= kTerms; ++n) {
+					power *= h / (float64)n;
+					sum += sign * hCurrent * power;
 					// H_n = 2a H_{n-1} - 2 (n-1) H_{n-2}
-					const float64 hSuiv = deuxA * hCour - 2.0 * (float64)(n - 1) * hPrec;
-					hPrec = hCour;
-					hCour = hSuiv;
-					signe = -signe;
+					const float64 hNext = twoA * hCurrent - 2.0 * (float64)(n - 1) * hPrec;
+					hPrec = hCurrent;
+					hCurrent = hNext;
+					sign = -sign;
 				}
-				return t.erfc[k] + kDeuxSurRacinePi * t.gauss[k] * somme;
+				return t.erfc[k] + kTwoOverSqrtPi * t.gauss[k] * sum;
 			}
 		} // namespace
 
@@ -126,10 +126,10 @@ namespace nkentseu {
 				return 2.0 - NkErfc(-x);
 			}
 			if (x < 0.5) {
-				return 1.0 - ErfSerie(x);
+				return 1.0 - ErfSeries(x);
 			}
 			if (x < 9.0 - 1.0 / 64.0) {
-				return ErfcGrille(x);
+				return ErfcGrid(x);
 			}
 			if (x > 27.3) {
 				return 0.0; // sous le plus petit double
@@ -144,7 +144,7 @@ namespace nkentseu {
 			if (x < 0.0) {
 				return -NkErf(-x);
 			}
-			return x < 0.5 ? ErfSerie(x) : 1.0 - NkErfc(x);
+			return x < 0.5 ? ErfSeries(x) : 1.0 - NkErfc(x);
 		}
 
 		float32 NkErf(float32 x) noexcept {

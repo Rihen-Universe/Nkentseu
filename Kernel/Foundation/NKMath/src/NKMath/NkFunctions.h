@@ -1791,7 +1791,7 @@ namespace nkentseu {
 		constexpr float64 NkRAD2DEG = 180.0 / constants::kPi;
 
 		/** @deprecated Constante magique legacy (à documenter/remplacer) */
-		constexpr float64 NkPuissanceApprox = 8192.0;
+		constexpr float64 NkPowerApprox = 8192.0;
 
 		/** @deprecated Utiliser constants::kCompareAbsEpsilonD */
 		constexpr float64 NkEpsilon = constants::kCompareAbsEpsilonD;

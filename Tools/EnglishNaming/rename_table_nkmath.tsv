@@ -1,0 +1,146 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Table de correspondance de NKMath (24/12/2026, doc-math-1) ; s'applique avec nk_rename.py --table rename_table_nkmath.tsv --module NKMath.
+# Colonnes : module, genre, ancien nom, nouveau nom, portée, note (séparées par des tabulations).
+NKMath	function	(anonymous)::Ecarts	Deviations	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	
+NKMath	parameter	(anonymous)::Ecarts()::pireAbsolu	worstAbsolute	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	
+NKMath	parameter	(anonymous)::Ecarts()::pireRelatif	worstRelative	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	
+NKMath	function	(anonymous)::Ecrire	Write	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	
+NKMath	function	(anonymous)::Secondes	Seconds	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	
+NKMath	macro	NK_LIBM_MOT9	NK_LIBM_WORD9		
+NKMath	local	nkentseu::NkEarcut()::inventaire	allNodes	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	function	nkentseu::NkEarcutVers	NkEarcutInto		
+NKMath	local	nkentseu::NkEarcutVers()::deux	twiceArea	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	local	nkentseu::NkEarcutVers()::inverser	reverseOrder	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	local	nkentseu::NkEarcutVers()::maxTours	maxIterations	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	local	nkentseu::NkEarcutVers()::nbTri	triangleCount	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	parameter	nkentseu::NkEarcutVers()::noeuds	nodes	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	parameter	nkentseu::NkEarcutVers()::sortie	output	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	local	nkentseu::NkEarcutVers()::tours	iterations	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	parameter	nkentseu::detail::NkEarcutCreateListWithOffset()::inventaire	allNodes	Kernel/Foundation/NKMath/src/NKMath/NkEarcut.h	
+NKMath	function	nkentseu::math::(anonymous)::ErfSerie	ErfSeries		
+NKMath	local	nkentseu::math::(anonymous)::ErfSerie()::somme	sum	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	parameter	nkentseu::math::(anonymous)::ErfcFraction()::etages	depth	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	local	nkentseu::math::(anonymous)::ErfcFraction()::petit	tiny	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	function	nkentseu::math::(anonymous)::ErfcGrille	ErfcGrid		
+NKMath	local	nkentseu::math::(anonymous)::ErfcGrille()::deuxA	twoA	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	local	nkentseu::math::(anonymous)::ErfcGrille()::hCour	hCurrent	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	local	nkentseu::math::(anonymous)::ErfcGrille()::hSuiv	hNext	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	local	nkentseu::math::(anonymous)::ErfcGrille()::puissance	power	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	local	nkentseu::math::(anonymous)::ErfcGrille()::signe	sign	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	local	nkentseu::math::(anonymous)::ErfcGrille()::somme	sum	Kernel/Foundation/NKMath/src/NKMath/NkSpecialFunctions.cpp	
+NKMath	function	nkentseu::math::(anonymous)::LaTable	GetTable		
+NKMath	variable	nkentseu::math::(anonymous)::kDernier	kLast		
+NKMath	variable	nkentseu::math::(anonymous)::kDeuxSurRacinePi	kTwoOverSqrtPi		
+NKMath	variable	nkentseu::math::(anonymous)::kParUnite	kPerUnit		
+NKMath	variable	nkentseu::math::(anonymous)::kPremier	kFirst		
+NKMath	variable	nkentseu::math::(anonymous)::kRacinePi	kSqrtPi		
+NKMath	variable	nkentseu::math::(anonymous)::kTermes	kTerms		
+NKMath	variable	nkentseu::math::NK_GRAVITE_NORMALE	NK_NORMAL_GRAVITY		
+NKMath	field	nkentseu::math::NkBuoyancyResult::submersion	submergedDepth		
+NKMath	function	nkentseu::math::NkCentrerDans	NkCenterWithin		
+NKMath	local	nkentseu::math::NkCentrerDans()::boite	box	Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h	
+NKMath	local	nkentseu::math::NkColor::Shade()::canal	channel	Kernel/Foundation/NKMath/src/NKMath/NkColor.h	
+NKMath	parameter	nkentseu::math::NkColor::Shade()::facteur	factor	Kernel/Foundation/NKMath/src/NKMath/NkColor.h	
+NKMath	local	nkentseu::math::NkConvexHull2D()::plancher	floorIndex	Kernel/Foundation/NKMath/src/NKMath/NkConvexHull2D.h	
+NKMath	parameter	nkentseu::math::NkConvexHull2D()::sortie	output	Kernel/Foundation/NKMath/src/NKMath/NkConvexHull2D.h	
+NKMath	local	nkentseu::math::NkConvexHull2D()::tri	sorted	Kernel/Foundation/NKMath/src/NKMath/NkConvexHull2D.h	
+NKMath	function	nkentseu::math::NkEauVueAuSol	NkIsWaterVisibleOnGround		
+NKMath	local	nkentseu::math::NkEauVueAuSol()::hauteurs	heights	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	function	nkentseu::math::NkEnglobe	NkBoundingRect		
+NKMath	local	nkentseu::math::NkEnglobe()::bas	bottom	Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h	
+NKMath	local	nkentseu::math::NkEnglobe()::droite	right	Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h	
+NKMath	local	nkentseu::math::NkEnglobe()::gauche	left	Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h	
+NKMath	local	nkentseu::math::NkEnglobe()::haut	top	Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h	
+NKMath	parameter	nkentseu::math::NkLcg32::NextUInt32()::borne	bound	Kernel/Foundation/NKMath/src/NKMath/NkRandom.h	
+NKMath	parameter	nkentseu::math::NkLcg32::NkLcg32()::graine	seed	Kernel/Foundation/NKMath/src/NKMath/NkRandom.h	
+NKMath	parameter	nkentseu::math::NkLcg32::Seed()::graine	seed	Kernel/Foundation/NKMath/src/NKMath/NkRandom.h	
+NKMath	field	nkentseu::math::NkLcg32::mEtat	mState		
+NKMath	function	nkentseu::math::NkMargeEauVue	NkWaterViewMargin		
+NKMath	local	nkentseu::math::NkMargeEauVue()::hauteurs	heights	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	function	nkentseu::math::NkMatSinguliere	NkMatIsSingular		
+NKMath	local	nkentseu::math::NkMatSinguliere()::carre	squared	Kernel/Foundation/NKMath/src/NKMath/NkMat.h	
+NKMath	parameter	nkentseu::math::NkMatSinguliere()::donnees	data	Kernel/Foundation/NKMath/src/NKMath/NkMat.h	
+NKMath	local	nkentseu::math::NkMatSinguliere()::produit	product	Kernel/Foundation/NKMath/src/NKMath/NkMat.h	
+NKMath	field	nkentseu::math::NkProjectedGrid::etendueDegeneree	degenerateExtent		
+NKMath	field	nkentseu::math::NkProjectedGrid::horsDomaine	outOfDomain		
+NKMath	field	nkentseu::math::NkProjectedGrid::ndcEgare	strayNdc		
+NKMath	field	nkentseu::math::NkProjectedGrid::pointsRetenus	keptPoints		
+NKMath	field	nkentseu::math::NkProjectedGrid::porteePosee	rangeApplied		
+NKMath	field	nkentseu::math::NkProjectedGrid::porteeRemontee	rangeRaised		
+NKMath	field	nkentseu::math::NkProjectedGrid::porteeY	rangeY		
+NKMath	field	nkentseu::math::NkProjectedGrid::repliPleinEcran	fullScreenFallback		
+NKMath	field	nkentseu::math::NkProjectedGrid::retraitAbandonne	pullbackDropped		
+NKMath	field	nkentseu::math::NkProjectedGrid::retraitApplique	pullbackApplied		
+NKMath	field	nkentseu::math::NkProjectedGrid::retraitT	pullbackT		
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::borne	bound	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::coinOk	cornerOk	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::coins	corners	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::echelle	scale	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::kAretes	kEdges	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::mxyBrut	mxyRaw	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::nCoins	cornerCount	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::poids	weight	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::poidsTotal	totalWeight	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::yBas	yBottom	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	local	nkentseu::math::NkProjectedGridBuild()::yHaut	yTop	Kernel/Foundation/NKMath/src/NKMath/NkProjectedGrid.h	
+NKMath	field	nkentseu::math::NkProjectedGridParams::retraitEgares	pullbackStray		
+NKMath	field	nkentseu::math::NkProjectedGridParams::retraitMarge	pullbackMargin		
+NKMath	variable	nkentseu::math::NkPuissanceApprox	NkPowerApprox		
+NKMath	local	nkentseu::math::NkQuatT::NkQuatT<T>()::axe	axis	Kernel/Foundation/NKMath/src/NKMath/NkQuat.h	
+NKMath	local	nkentseu::math::NkQuatT::NkQuatT<T>()::croix	crossProduct	Kernel/Foundation/NKMath/src/NKMath/NkQuat.h	
+NKMath	local	nkentseu::math::NkQuatT::NkQuatT<T>()::demiAngle	halfAngle	Kernel/Foundation/NKMath/src/NKMath/NkQuat.h	
+NKMath	function	nkentseu::math::NkSegmentPlanY	NkSegmentPlaneY		
+NKMath	function	nkentseu::math::NkSommetDansPortee	NkVertexInRange		
+NKMath	enumerator	nkentseu::math::NkSplashLawKind::Energie	NK_SplashLawKind_Energy		
+NKMath	enumerator	nkentseu::math::NkSplashLawKind::Lineaire	NK_SplashLawKind_Linear		
+NKMath	enumerator	nkentseu::math::NkSplashLawKind::Puissance	NK_SplashLawKind_Power		
+NKMath	field	nkentseu::math::NkSplashParams::exponentLibre	freeExponent		
+NKMath	function	nkentseu::math::NkVecRacine	NkVecSqrt		
+NKMath	parameter	nkentseu::math::NkVecRacine()::carre	squared	Kernel/Foundation/NKMath/src/NKMath/NkVec.h	
+NKMath	function	nkentseu::math::NkVecTropCourt	NkVecIsTooShort		
+NKMath	parameter	nkentseu::math::NkVecTropCourt()::carre	squared	Kernel/Foundation/NKMath/src/NKMath/NkVec.h	
+NKMath	local	nkentseu::math::NkWaterWake::Update()::chevauchement	overlap	Kernel/Foundation/NKMath/src/NKMath/NkWaterDisturbance.h	
+NKMath	function	nkentseu::math::libm::(anonymous)::Haut	HighWord		
+NKMath	struct	nkentseu::math::libm::(anonymous)::LogfEntree	LogfInput		
+NKMath	union	nkentseu::math::libm::(anonymous)::Mot	Word		
+NKMath	function	nkentseu::math::libm::(anonymous)::Mot64	Word64		
+NKMath	parameter	nkentseu::math::libm::(anonymous)::Mot64()::debut	start	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	union	nkentseu::math::libm::(anonymous)::MotF	WordF		
+NKMath	function	nkentseu::math::libm::(anonymous)::NoyauCos	CosKernel		
+NKMath	function	nkentseu::math::libm::(anonymous)::NoyauCosf	CosfKernel		
+NKMath	function	nkentseu::math::libm::(anonymous)::NoyauSin	SinKernel		
+NKMath	function	nkentseu::math::libm::(anonymous)::NoyauSinf	SinfKernel		
+NKMath	function	nkentseu::math::libm::(anonymous)::NoyauTan	TanKernel		
+NKMath	parameter	nkentseu::math::libm::(anonymous)::NoyauTan()::impair	odd	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	local	nkentseu::math::libm::(anonymous)::NoyauTan()::negatif	negative	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	function	nkentseu::math::libm::(anonymous)::ProduitExact	ExactProduct		
+NKMath	function	nkentseu::math::libm::(anonymous)::Puissance2	Pow2		
+NKMath	function	nkentseu::math::libm::(anonymous)::Reduire	Reduce		
+NKMath	local	nkentseu::math::libm::(anonymous)::Reduire()::kVersEntier	kToInteger	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	function	nkentseu::math::libm::(anonymous)::ReduireF	ReduceF		
+NKMath	local	nkentseu::math::libm::(anonymous)::ReduireF()::kVersEntier	kToInteger	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	function	nkentseu::math::libm::(anonymous)::ReduireGrand	ReduceLarge		
+NKMath	local	nkentseu::math::libm::(anonymous)::ReduireGrand()::bas	low	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	local	nkentseu::math::libm::(anonymous)::ReduireGrand()::negatif	negative	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	function	nkentseu::math::libm::(anonymous)::SansMotBas	WithoutLowWord		
+NKMath	variable	nkentseu::math::libm::(anonymous)::kDeuxSurPi	kTwoOverPi		
+NKMath	parameter	nkentseu::math::libm::Copysign()::signe	sign	Kernel/Foundation/NKMath/src/NKMath/NkLibm.h	
+NKMath	local	nkentseu::math::libm::Exp()::kVersEntier	kToInteger	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	local	nkentseu::math::libm::Exp()::signe	sign	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	local	nkentseu::math::libm::Log()::ajuste	adjusted	Kernel/Foundation/NKMath/src/NKMath/NkLibm.cpp	
+NKMath	union	nkentseu::math::libm::detail::Mot	Word		
+NKMath	token	NKMathSpeciales	NKMathSpecial	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	ErfcValeursConnues	ErfcKnownValues	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	ErfcContreLaBibliothequeStandard	ErfcAgainstStandardLibrary	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	ErfcVitesse	ErfcSpeed	Kernel/Foundation/NKMath/tests/test_fonctions_speciales.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	S1_BorneEtAlpha	S1_BoundAndAlpha	Kernel/Foundation/NKMath/tests/test_hull_lcg_shade.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	L1_Rejouable	L1_Replayable	Kernel/Foundation/NKMath/tests/test_hull_lcg_shade.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	L2_ValeurExacte	L2_ExactValue	Kernel/Foundation/NKMath/tests/test_hull_lcg_shade.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	H1_CarreAvecPointsSurLesCotes	H1_SquareWithPointsOnSides	Kernel/Foundation/NKMath/tests/test_hull_lcg_shade.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	H2_CasLimites	H2_EdgeCases	Kernel/Foundation/NKMath/tests/test_hull_lcg_shade.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	NKMathRobustesse	NKMathRobustness	Kernel/Foundation/NKMath/tests/test_robustesse.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	A1_LongueurEnDouble	A1_LengthInDouble	Kernel/Foundation/NKMath/tests/test_robustesse.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	A3_VersLOppose	A3_TowardsTheOpposite	Kernel/Foundation/NKMath/tests/test_robustesse.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	A4_InverseDUnePetiteEchelle	A4_InverseOfSmallScale	Kernel/Foundation/NKMath/tests/test_robustesse.cpp	nom de groupe ou de cas de TEST_CASE
+NKMath	token	A5_ValeurAbsolueDeMoinsZero	A5_AbsoluteValueOfMinusZero	Kernel/Foundation/NKMath/tests/test_robustesse.cpp	nom de groupe ou de cas de TEST_CASE
