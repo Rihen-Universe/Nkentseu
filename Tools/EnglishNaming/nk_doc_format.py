@@ -215,6 +215,8 @@ def collect(options):
     for header in nk_clang.source_files(module_dir):
         if normalize_path(header) in visited or header.lower().endswith((".cpp", ".cc", ".cxx")):
             continue
+        if out_of_build(header):
+            continue
         arguments = database.arguments_near(header)
         if arguments is None:
             failures.append((header, ["aucun réglage de compilation proche"]))
@@ -231,6 +233,21 @@ def collect(options):
     return found, failures
 
 
+# Dossiers rangés exprès hors construction (voir le LISEZMOI du module) : aucun réglage de
+# compilation ne les analyse, et ils ne font pas partie de l'interface publique.
+_OUT_OF_BUILD_DIRS = ("/hors_service/",)
+
+
+def out_of_build(path):
+    """
+    @brief Dit si un fichier vit dans un dossier rangé hors construction.
+    @param path Chemin du fichier.
+    @return true si le chemin passe par un dossier de _OUT_OF_BUILD_DIRS.
+    """
+    normalized = path.replace("\\", "/")
+    return any(part in normalized for part in _OUT_OF_BUILD_DIRS)
+
+
 def headers_without_file_block(module_dir):
     """
     @brief Les en-têtes du module sans bloc de fichier (`@file` ou `@brief` dans les 40 premières lignes).
@@ -240,7 +257,7 @@ def headers_without_file_block(module_dir):
     result = []
     for path in nk_clang.source_files(module_dir):
         normalized = path.replace("\\", "/")
-        if "/pch/" in normalized or "/tests/" in normalized:
+        if "/pch/" in normalized or "/tests/" in normalized or out_of_build(path):
             continue
         if path.lower().endswith((".h", ".hpp", ".inl")):
             head = "\n".join(file_lines(path)[:40])
