@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKGuiDemo — validation Phase 2 du Cœur NKGui.
 // Prouve le pipeline complet : input (NKEvent) -> NkGuiContext -> NkGuiDrawList
