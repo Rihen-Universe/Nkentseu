@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkSWRayTrace.h — Ray-tracing CPU (Phase 4 BPR, fondation)

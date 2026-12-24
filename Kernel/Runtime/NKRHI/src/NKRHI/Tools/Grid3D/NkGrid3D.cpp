@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "NkGrid3D.h"
 #include "NkGrid3DShaders.h"
 #include "NKLogger/NkLog.h"

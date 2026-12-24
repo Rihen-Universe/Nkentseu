@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkDirectX12CommandBuffer.h — ID3D12GraphicsCommandList wrapper
