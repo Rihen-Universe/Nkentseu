@@ -52,6 +52,8 @@ ACRONYMS = (
     # Écritures figées qui ne sont pas des sigles : l'os B-Bone de Blender (NKAnima), la police
     # DejaVu ; CFF, le format des contours de police (NKFont).
     "BBone", "DejaVu", "CFF",
+    # Ordre des octets : petit et grand boutiste (UTF16_LE, UTF32_BE ; NKContainers).
+    "LE", "BE",
 )
 
 # Mots que suit un nombre collé, comme un nom de type : Vec2, Mat4, Int32 (pas Vec_2).
