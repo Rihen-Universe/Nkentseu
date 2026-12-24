@@ -26,7 +26,7 @@
  *   mvp.SetEnabled(true); // activer/désactiver à chaud
  *
  *   // Boucle principale (avant BeginFrame UI)
- *   mvp.BeginFrame(ctx, wm, input, dt);
+ *   mvp.BeginFrame(ctx, wm, dt, ctx.viewW, ctx.viewH);
  *
  *   // Rendu (après ctx.EndFrame())
  *   mvp.Submit(ctx, wm); // rend dans chaque fenêtre OS secondaire
@@ -56,7 +56,8 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Un viewport secondaire : une fenêtre du système, son moteur de rendu, la fenêtre NKUI qu'elle montre,
+		 *        son tampon de commandes, sa taille, vivante ou non, et ses entrées locales.
 		 */
 		struct NkUIViewportState {
 				// Fenêtre OS native
@@ -87,7 +88,8 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Sort les fenêtres NKUI qui quittent le viewport principal dans de vraies fenêtres du système (16 au
+		 *        plus). Non compilé : ce fichier est hors de src/ et inclut NkUINKRHIBackend.h, qui n'existe plus.
 		 */
 		class NkUIMultiViewportManager {
 			public:
@@ -95,34 +97,33 @@ namespace nkentseu {
 
 				// ── Initialisation ────────────────────────────────────────────────
 				/**
-				 * @brief @param device            Device GPU partagé (swapchain par fenêtre créé dedans)
-				 * @param mainRenderPass    RenderPass du swapchain principal (template pour les secondaires)
-				 * @param api               API graphique courante
-				 * @param mainWindow        Pointeur vers la fenêtre principale (pour hériter du contexte)
-				 * @param mainViewW/H       Dimensions du viewport principal
-				 * @param mainViewH À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Prépare le gestionnaire ; aucun viewport secondaire n'est créé ici.
+				 * @param device            Device GPU partagé (une chaîne d'échange par fenêtre y est créée).
+				 * @param mainRenderPass    Passe de rendu de la chaîne d'échange principale (modèle des secondaires).
+				 * @param api               API graphique courante.
+				 * @param mainWindow        Fenêtre principale (pour hériter de son contexte).
+				 * @param mainViewW         Largeur du viewport principal, en pixels.
+				 * @param mainViewH         Hauteur du viewport principal, en pixels.
+				 * @return Vrai si device et mainWindow sont non nuls.
 				 */
 				bool Init(NkIDevice *device, NkRenderPassHandle mainRenderPass, NkGraphicsApi api, NkWindow *mainWindow,
 						  int32 mainViewW, int32 mainViewH) noexcept;
 
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Détruit tous les viewports secondaires. */
 				void Destroy() noexcept;
 
 				// ── Activation ────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param enabled À ÉCRIRE
+				 * @brief Active ou coupe les viewports secondaires, à chaud.
+				 * @param enabled Vrai pour les activer.
 				 */
 				void SetEnabled(bool enabled) noexcept {
 					mEnabled = enabled;
 				}
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si les viewports secondaires sont actifs.
+				 * @return Vrai s'ils sont actifs.
 				 */
 				bool IsEnabled() const noexcept {
 					return mEnabled;
@@ -136,11 +137,11 @@ namespace nkentseu {
 				 *   - Détruit les viewports secondaires dont la fenêtre NkUI est fermée
 				 *   - Pump les événements OS des fenêtres secondaires → localInput
 				 *   - Met à jour mainViewW/H si la fenêtre principale a été redimensionnée
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dt À ÉCRIRE
-				 * @param mainViewW À ÉCRIRE
-				 * @param mainViewH À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Le gestionnaire des fenêtres NKUI.
+				 * @param dt Durée de l'image en secondes.
+				 * @param mainViewW Largeur du viewport principal, en pixels.
+				 * @param mainViewH Hauteur du viewport principal, en pixels.
 				 */
 				void BeginFrame(NkUIContext &ctx, NkUIWindowManager &wm, float32 dt, int32 mainViewW,
 								int32 mainViewH) noexcept;
@@ -150,8 +151,8 @@ namespace nkentseu {
 				 *   - Pour chaque viewport secondaire vivant, rend le contenu
 				 *     de la NkUIWindowState associée dans sa fenêtre OS
 				 *   - Appelle BeginFrame GPU → draw → Present
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Le gestionnaire des fenêtres NKUI.
 				 */
 				void Submit(NkUIContext &ctx, NkUIWindowManager &wm) noexcept;
 
@@ -160,8 +161,8 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne true si windowId est géré par un viewport secondaire.
 				 * Dans ce cas, ne pas l'inclure dans le rendu principal.
-				 * @param windowId À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param windowId Identifiant de la fenêtre NKUI.
+				 * @return Vrai si un viewport secondaire la montre.
 				 */
 				bool IsSecondaryViewport(NkUIID windowId) const noexcept;
 
@@ -169,14 +170,14 @@ namespace nkentseu {
 				 * @brief Retourne l'input local du viewport secondaire associé à windowId.
 				 * Utilisé pour injecter les events souris relatifs à la fenêtre OS.
 				 * Retourne nullptr si windowId n'est pas un viewport secondaire.
-				 * @param windowId À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @param windowId Identifiant de la fenêtre NKUI.
+				 * @return Les entrées de sa fenêtre du système, ou nullptr.
 				 */
 				const NkUIInputState *GetLocalInput(NkUIID windowId) const noexcept;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Nombre de viewports secondaires.
+				 * @return Le nombre de viewports secondaires vivants.
 				 */
 				int32 GetViewportCount() const noexcept {
 					return mCount;

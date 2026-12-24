@@ -28,7 +28,10 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Les options d'une fenêtre, en drapeaux combinables par operator| : sans barre de titre, sans
+		 *        redimensionnement, fixe, sans barre ni molette de défilement, non repliable, sans bouton de fermeture,
+		 *        sans fond, toujours devant, modale, taille automatique, enfant, sans onglet, sous-arrimage permis,
+		 *        jamais arrimée.
 		 */
 		enum class NkUIWindowFlags : uint32 {
 			NK_NONE = 0,
@@ -52,10 +55,10 @@ namespace nkentseu {
 
 		// Opérateur OU binaire pour NkUIWindowFlags
 		/**
-		 * @brief À ÉCRIRE
-		 * @param a À ÉCRIRE
-		 * @param b À ÉCRIRE
-		 * @return À ÉCRIRE
+		 * @brief Réunit deux ensembles d'options.
+		 * @param a Premier ensemble.
+		 * @param b Second ensemble.
+		 * @return Les options de a et de b.
 		 */
 		NKUI_INLINE NkUIWindowFlags operator|(NkUIWindowFlags a, NkUIWindowFlags b) noexcept {
 			return static_cast<NkUIWindowFlags>(static_cast<uint32>(a) | static_cast<uint32>(b));
@@ -63,10 +66,10 @@ namespace nkentseu {
 
 		// Vérifie si un drapeau est présent dans un ensemble
 		/**
-		 * @brief À ÉCRIRE
-		 * @param flags À ÉCRIRE
-		 * @param f À ÉCRIRE
-		 * @return À ÉCRIRE
+		 * @brief Dit si un ensemble d'options en contient une.
+		 * @param flags L'ensemble à tester.
+		 * @param f L'option (ou les options) cherchée.
+		 * @return Vrai si au moins un bit de f est présent dans flags.
 		 */
 		NKUI_INLINE bool HasFlag(NkUIWindowFlags flags, NkUIWindowFlags f) noexcept {
 			return (static_cast<uint32>(flags) & static_cast<uint32>(f)) != 0;
@@ -77,7 +80,9 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief L'état d'une fenêtre d'une image à l'autre : nom (63 caractères), identifiant, position, taille et
+		 *        bornes en pixels, taille du contenu, défilement, ordre d'empilement, options, ouverte, repliée,
+		 *        arrimée et son nœud, racine d'un sous-arrimage, onglet actif.
 		 */
 		struct NKUI_API NkUIWindowState {
 				char name[64] = {};			   // Nom de la fenêtre
@@ -121,66 +126,65 @@ namespace nkentseu {
 				uint8 resizeEdge = 0;					   // Bord redimensionné (0=aucun, 1=...)
 
 				/**
-				 * @brief À ÉCRIRE
+				 * @brief Vide la liste des fenêtres et remet à zéro saisie, survol, déplacement et redimensionnement.
 				 */
 				void Init() noexcept;	 // Initialise le gestionnaire
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Sans effet : le gestionnaire n'alloue rien. */
 				void Destroy() noexcept; // Libère les ressources
 
 				// Trouve ou crée une fenêtre
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param pos À ÉCRIRE
-				 * @param size À ÉCRIRE
-				 * @param flags À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Rend la fenêtre de ce nom, ou la crée.
+				 * @param name Nom de la fenêtre ; son empreinte est son identifiant, il est copié (63 caractères au
+				 *             plus).
+				 * @param pos Position à la création, en pixels (ignorée si la fenêtre existe).
+				 * @param size Taille à la création, en pixels (ignorée si la fenêtre existe).
+				 * @param flags Options à la création.
+				 * @return L'état de la fenêtre (adresse stable), ou nullptr si les MAX_WINDOWS (64) fenêtres sont
+				 *         prises.
 				 */
 				NkUIWindowState *FindOrCreate(const char *name, NkVec2 pos, NkVec2 size,
 											  NkUIWindowFlags flags = NkUIWindowFlags::NK_NONE) noexcept;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Cherche une fenêtre par son identifiant.
+				 * @param id L'identifiant (empreinte du nom).
+				 * @return L'état de la fenêtre, ou nullptr.
 				 */
 				NkUIWindowState *Find(NkUIID id) noexcept;		  // Trouve par ID
 				/**
-				 * @brief À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Cherche une fenêtre par son nom.
+				 * @param name Le nom.
+				 * @return L'état de la fenêtre, ou nullptr.
 				 */
 				NkUIWindowState *Find(const char *name) noexcept; // Trouve par nom
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param id À ÉCRIRE
+				 * @brief Met une fenêtre devant toutes les autres (sans effet sur une fenêtre arrimée).
+				 * @param id Identifiant de la fenêtre.
 				 */
 				void BringToFront(NkUIID id) noexcept; // Amène la fenêtre au premier plan
-				/**
-				 * @brief À ÉCRIRE
-				 */
+				/** @brief Trie zOrder par ordre d'empilement croissant (la dernière est devant). */
 				void SortZOrder() noexcept;			   // Trie l'ordre Z (plus grand = devant)
 
 				// Teste quelle fenêtre est sous le curseur
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pos À ÉCRIRE
-				 * @param titleBarHeight À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief La fenêtre ouverte et non arrimée la plus en avant sous un point.
+				 * @param pos Le point, en pixels.
+				 * @param titleBarHeight Hauteur de la barre de titre : seule zone sensible d'une fenêtre repliée.
+				 * @return L'état de la fenêtre touchée, ou nullptr.
 				 */
 				NkUIWindowState *HitTest(NkVec2 pos, float32 titleBarHeight) noexcept;
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ouvre l'image des fenêtres : trie l'empilement et applique le déplacement ou le
+				 *        redimensionnement en cours d'après la souris.
+				 * @param ctx Le contexte de l'image (souris, taille de la vue).
 				 */
 				void BeginFrame(NkUIContext &ctx) noexcept; // Début de frame (réinitialise hovered, etc.)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
+				 * @brief Ferme l'image des fenêtres : renumérote l'ordre d'empilement de 0 à n - 1.
+				 * @param ctx Le contexte de l'image.
 				 */
 				void EndFrame(NkUIContext &ctx) noexcept;	// Fin de frame
 		};
@@ -190,22 +194,27 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
-		 * @brief À ÉCRIRE
+		 * @brief Les fenêtres en mode immédiat : Begin ouvre une fenêtre (barre de titre, déplacement,
+		 *        redimensionnement, défilement), le contenu se remplit par les widgets, End la ferme. Fonctions
+		 *        statiques ; huit fenêtres imbriquées au plus.
 		 */
 		struct NKUI_API NkUIWindow {
 				// ── API principale ────────────────────────────────────────────────────────
 				// Démarre une fenêtre (retourne true si le contenu doit être dessiné)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
-				 * @param ls À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param pOpen À ÉCRIRE
-				 * @param flags À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Ouvre une fenêtre et prépare sa zone de contenu.
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param dl La liste de dessin.
+				 * @param font La police du titre.
+				 * @param ls La pile des mises en page (une région qui défile y est empilée).
+				 * @param name Nom de la fenêtre, qui sert d'identifiant.
+				 * @param pOpen Drapeau d'ouverture tenu par l'appelant, ou nullptr ; le bouton de fermeture le passe à
+				 *              faux.
+				 * @param flags Options, prises à la création de la fenêtre.
+				 * @return Vrai si le contenu est à remplir : le remplir puis appeler End. Faux si la fenêtre est
+				 *         fermée, repliée, ou au-delà de huit fenêtres imbriquées : ne PAS appeler End (il fermerait la
+				 *         fenêtre parente).
 				 */
 				static bool Begin(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font,
 								  NkUILayoutStack &ls, const char *name, bool *pOpen = nullptr,
@@ -213,92 +222,94 @@ namespace nkentseu {
 
 				// Termine la fenêtre courante
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param ls À ÉCRIRE
+				 * @brief Ferme la fenêtre ouverte par un Begin qui a rendu vrai : mesure son contenu, dessine sa barre
+				 *        de défilement, dépile la mise en page.
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param dl La liste de dessin.
+				 * @param ls La pile des mises en page.
 				 */
 				static void End(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl,
 								NkUILayoutStack &ls) noexcept;
 
 				// ── Helpers ───────────────────────────────────────────────────────────────
 				/**
-				 * @brief À ÉCRIRE
-				 * @param pos À ÉCRIRE
+				 * @brief Impose la position de la prochaine fenêtre ouverte par Begin (une seule fois).
+				 * @param pos La position, en pixels.
 				 */
 				static void SetNextWindowPos(NkVec2 pos) noexcept;	 // Position pour la prochaine fenêtre
 				/**
-				 * @brief À ÉCRIRE
-				 * @param size À ÉCRIRE
+				 * @brief Impose la taille de la prochaine fenêtre ouverte par Begin (une seule fois).
+				 * @param size La taille, en pixels.
 				 */
 				static void SetNextWindowSize(NkVec2 size) noexcept; // Taille pour la prochaine fenêtre
 
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Position d'une fenêtre.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre.
+				 * @return Sa position en pixels, ou (0, 0) si elle n'existe pas.
 				 */
 				static NkVec2 GetWindowPos(NkUIWindowManager &wm, const char *name) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Taille d'une fenêtre.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre.
+				 * @return Sa taille en pixels, ou (0, 0) si elle n'existe pas.
 				 */
 				static NkVec2 GetWindowSize(NkUIWindowManager &wm, const char *name) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si une fenêtre a le focus.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre.
+				 * @return Vrai si c'est la fenêtre active.
 				 */
 				static bool IsWindowFocused(NkUIWindowManager &wm, const char *name) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @return À ÉCRIRE
+				 * @brief Dit si la souris est sur une fenêtre.
+				 * @param ctx Le contexte de l'image (souris).
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre.
+				 * @return Vrai si la souris est dans son rectangle (même cachée par une autre fenêtre).
 				 */
 				static bool IsWindowHovered(NkUIContext &ctx, NkUIWindowManager &wm, const char *name) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param pos À ÉCRIRE
+				 * @brief Déplace une fenêtre.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre ; inconnue, l'appel est ignoré.
+				 * @param pos La nouvelle position, en pixels.
 				 */
 				static void SetWindowPos(NkUIWindowManager &wm, const char *name, NkVec2 pos) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param size À ÉCRIRE
+				 * @brief Redimensionne une fenêtre.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre ; inconnue, l'appel est ignoré.
+				 * @param size La nouvelle taille, en pixels.
 				 */
 				static void SetWindowSize(NkUIWindowManager &wm, const char *name, NkVec2 size) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
-				 * @param collapsed À ÉCRIRE
+				 * @brief Replie ou déplie une fenêtre.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre ; inconnue, l'appel est ignoré.
+				 * @param collapsed Vrai pour la replier.
 				 */
 				static void SetWindowCollapsed(NkUIWindowManager &wm, const char *name, bool collapsed) noexcept;
 				/**
-				 * @brief À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param name À ÉCRIRE
+				 * @brief Ferme une fenêtre (isOpen passe à faux).
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param name Nom de la fenêtre ; inconnue, l'appel est ignoré.
 				 */
 				static void CloseWindow(NkUIWindowManager &wm, const char *name) noexcept;
 
 				// ── Rendu ─────────────────────────────────────────────────────────────────
 				// Affiche toutes les fenêtres (utilisé si on ne gère pas Begin/End)
 				/**
-				 * @brief À ÉCRIRE
-				 * @param ctx À ÉCRIRE
-				 * @param wm À ÉCRIRE
-				 * @param dl À ÉCRIRE
-				 * @param font À ÉCRIRE
+				 * @brief Dessine le voile d'une fenêtre modale ouverte ; les fenêtres elles-mêmes sont dessinées par
+				 *        Begin et End.
+				 * @param ctx Le contexte de l'image.
+				 * @param wm Le gestionnaire des fenêtres.
+				 * @param dl La liste de dessin du voile.
+				 * @param font La police.
 				 */
 				static void RenderAll(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl,
 									  NkUIFont &font) noexcept;
