@@ -19,7 +19,8 @@
  *        ordonnancés, événements, hiérarchie et sérialisation.
  * @ingroup FrameworkModules
  * @note Cet en-tête inclut tout le module ; chaque sous-dossier peut aussi s'inclure seul. Référence longue :
- *       Docs/reference/fr/NKECS/.
+ *       Docs/reference/fr/NKECS/. Exemples compilés : Docs/exemples/Runtime/NKECS/ (monde, systemes,
+ *       evenements) ; exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NKECS.md
  */
 
 /**
@@ -147,7 +148,7 @@ namespace nkentseu {
 	 */
 	using NkSystemDesc = ecs::NkSystemDesc;	  // Descripteur pour la configuration d'un système
 	/**
-	 * @brief Raccourci de ecs::NkSystemGroup : la phase de l'image où un système tourne (PreUpdate, Update...).
+	 * @brief Raccourci de ecs::NkSystemGroup : la phase de l'image où un système tourne (NK_SystemGroup_Pre_Update, NK_SystemGroup_Update...).
 	 */
 	using NkSystemGroup = ecs::NkSystemGroup; // Phase de l'image où tourne un système
 	/**
@@ -187,75 +188,3 @@ namespace nkentseu {
 //
 // #include "Scripting/Python/NkScriptPython.h"   // Intégration Python
 // #include "Scripting/CSharp/NkScriptCSharp.h"   // Intégration C# (Mono)
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKECS.H
-// =============================================================================
-//
-// Ce fichier est le point d'entrée unique de la bibliothèque. Il suffit de
-// l'inclure pour avoir accès à l'intégralité de l'ECS.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Création d'un monde et d'une entité simple
-// -----------------------------------------------------------------------------
-/*
-	#include "NKECS/NKECS.h"
-
-	int main() {
-		// Création d'un monde ECS.
-		nkentseu::NkWorld world;
-
-		// Création d'une entité avec un composant Transform.
-		nkentseu::NkEntityId entity = world.CreateEntity();
-		world.AddComponent<nkentseu::NkTransform>(entity, {.position = {0,0,0}});
-
-		// Ajout d'un tag.
-		world.AddComponent<nkentseu::NkTag>(entity, {"Player"});
-
-		// Exécution des systèmes.
-		nkentseu::NkScheduler scheduler;
-		scheduler.AddSystem([](nkentseu::NkWorld& w) {
-			// Itération sur toutes les entités ayant Transform et Tag.
-			w.ForEach<nkentseu::NkTransform, nkentseu::NkTag>(
-				[](nkentseu::NkEntityId id, nkentseu::NkTransform& t, nkentseu::NkTag& tag) {
-					// Logique de mise à jour...
-				});
-		});
-		scheduler.Run(world);
-
-		return 0;
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Utilisation des alias et de la fonction NkIdOf
-// -----------------------------------------------------------------------------
-/*
-	#include "NKECS/NKECS.h"
-
-	struct Health { float value; };
-	struct Mana   { float value; };
-
-	// Enregistrement manuel des composants (si on n'utilise pas NK_COMPONENT).
-	namespace nkentseu::ecs {
-		template<> NkComponentId NkIdOf<Health>() { return NkTypeRegistry::Global().IdOf<Health>(); }
-		template<> NkComponentId NkIdOf<Mana>()   { return NkTypeRegistry::Global().IdOf<Mana>(); }
-	}
-
-	void ExampleAliases() {
-		using namespace nkentseu; // grâce aux alias dans nkentseu::
-
-		NkWorld world;
-		NkEntityId e = world.CreateEntity();
-
-		// Ajout de composants avec les types aliasés.
-		world.AddComponent<Health>(e, {100.0f});
-		world.AddComponent<Mana>(e,   {50.0f});
-
-		// Récupération d'un ID de composant.
-		NkComponentId healthId = NkIdOf<Health>();
-		NkComponentId manaId   = NkIdOf<Mana>();
-	}
-*/
-
-// =============================================================================

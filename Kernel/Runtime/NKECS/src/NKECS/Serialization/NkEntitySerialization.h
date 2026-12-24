@@ -336,7 +336,7 @@ namespace nkentseu {
 			// reçoit l'entité NEUVE du monde qui charge ; une référence vers une entité hors du fichier devient
 			// nulle, avec un avertissement : jamais un index brut d'un autre monde.
 			// Les champs sont trouvés par la réflexion : une propriété du type NkEntityId (NkTypeOf<NkEntityId>(),
-			// le type réel ; NkReflectBridge le donne aussi aux champs NK_REFLECT EntityId), un tableau
+			// le type réel ; NkReflectBridge le donne aussi aux champs NK_REFLECT NK_FieldType_Entity_ID), un tableau
 			// NkEntityId[K] (K <= 64 : NkChildren), et les sous-structures réfléchies (descente bornée à 8).
 			// NE PAS donner de classe de réflexion à NkEntityId : NkReflectSerializer écrirait alors (index, gen)
 			// BRUTS, et tout lecteur sans table (le prefab, ComponentMeta::deserialize seul) les relirait tels quels.

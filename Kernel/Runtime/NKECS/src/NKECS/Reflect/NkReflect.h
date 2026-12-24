@@ -44,37 +44,37 @@ namespace nkentseu {
 			 */
 			enum class NkFieldType : uint8 {
 				// ── Primitifs ────────────────────────────────────────────────────────
-				Unknown = 0,
-				Bool = 1,
-				Int8 = 2,
-				Int16 = 3,
-				Int32 = 4,
-				Int64 = 5,
-				UInt8 = 6,
-				UInt16 = 7,
-				UInt32 = 8,
-				UInt64 = 9,
-				Float32 = 10,
-				Float64 = 11,
-				String = 12,
+				NK_FieldType_Unknown = 0,
+				NK_FieldType_Bool = 1,
+				NK_FieldType_Int_8 = 2,
+				NK_FieldType_Int_16 = 3,
+				NK_FieldType_Int_32 = 4,
+				NK_FieldType_Int_64 = 5,
+				NK_FieldType_U_Int_8 = 6,
+				NK_FieldType_U_Int_16 = 7,
+				NK_FieldType_U_Int_32 = 8,
+				NK_FieldType_U_Int_64 = 9,
+				NK_FieldType_Float_32 = 10,
+				NK_FieldType_Float_64 = 11,
+				NK_FieldType_String = 12,
 
 				// ── Mathématiques ─────────────────────────────────────────────────────
-				Vec2 = 20,
-				Vec3 = 21,
-				Vec4 = 22,
-				Quat = 23,
-				Mat4 = 24,
+				NK_FieldType_Vec_2 = 20,
+				NK_FieldType_Vec_3 = 21,
+				NK_FieldType_Vec_4 = 22,
+				NK_FieldType_Quat = 23,
+				NK_FieldType_Mat_4 = 24,
 
 				// ── ECS ───────────────────────────────────────────────────────────────
-				EntityId = 30,
-				ComponentId = 31,
-				ArchetypeId = 32,
+				NK_FieldType_Entity_ID = 30,
+				NK_FieldType_Component_ID = 31,
+				NK_FieldType_Archetype_ID = 32,
 
 				// ── Complexes ─────────────────────────────────────────────────────────
-				Array = 40,	 // Tableau d'éléments homogènes
-				Object = 41, // Struct imbriquée avec ses propres FieldInfos
-				Enum = 42,	 // Énumération nommée
-				Flags = 43,	 // Bitfield d'flags
+				NK_FieldType_Array = 40,	 // Tableau d'éléments homogènes
+				NK_FieldType_Object = 41, // Struct imbriquée avec ses propres FieldInfos
+				NK_FieldType_Enum = 42,	 // Énumération nommée
+				NK_FieldType_Flags = 43,	 // Bitfield d'flags
 			};
 
 			// ============================================================================
@@ -83,59 +83,59 @@ namespace nkentseu {
 			/**
 			 * @brief Les drapeaux d'un champ (visibilité, sérialisation, édition, script, réseau, affichage),
 			 *        un bit chacun, à combiner par `|` dans NkFieldInfo::metaFlags.
-			 * @note Les bits 56 à 63 (NkMeta_User0 à 7) sont laissés à l'utilisateur.
+			 * @note Les bits 56 à 63 (NK_MetaFlag_User_0 à 7) sont laissés à l'utilisateur.
 			 * @ingroup ECSReflection
 			 */
 			enum NkMetaFlag : uint64 {
 				// ── Visibilité ───────────────────────────────────────────────────────
-				NkMeta_Visible = 1ULL << 0,
-				NkMeta_HideInEditor = 1ULL << 1,
-				NkMeta_ReadOnly = 1ULL << 2,
-				NkMeta_Advanced = 1ULL << 3,
+				NK_MetaFlag_Visible = 1ULL << 0,
+				NK_MetaFlag_Hide_In_Editor = 1ULL << 1,
+				NK_MetaFlag_Read_Only = 1ULL << 2,
+				NK_MetaFlag_Advanced = 1ULL << 3,
 
 				// ── Sérialisation ────────────────────────────────────────────────────
-				NkMeta_Serialize = 1ULL << 4,
-				NkMeta_NoSerialize = 1ULL << 5,
-				NkMeta_SerializeDefault = 1ULL << 6,
+				NK_MetaFlag_Serialize = 1ULL << 4,
+				NK_MetaFlag_No_Serialize = 1ULL << 5,
+				NK_MetaFlag_Serialize_Default = 1ULL << 6,
 
 				// ── Édition ──────────────────────────────────────────────────────────
-				NkMeta_EditAnywhere = 1ULL << 8,
-				NkMeta_EditDefaultsOnly = 1ULL << 9,
-				NkMeta_EditFixedSize = 1ULL << 10,
-				NkMeta_NoEdit = 1ULL << 11,
+				NK_MetaFlag_Edit_Anywhere = 1ULL << 8,
+				NK_MetaFlag_Edit_Defaults_Only = 1ULL << 9,
+				NK_MetaFlag_Edit_Fixed_Size = 1ULL << 10,
+				NK_MetaFlag_No_Edit = 1ULL << 11,
 
 				// ── Blueprint / Scripting ────────────────────────────────────────────
-				NkMeta_BlueprintReadWrite = 1ULL << 16,
-				NkMeta_BlueprintReadOnly = 1ULL << 17,
-				NkMeta_BlueprintCallable = 1ULL << 18,
-				NkMeta_BlueprintPure = 1ULL << 19,
+				NK_MetaFlag_Blueprint_Read_Write = 1ULL << 16,
+				NK_MetaFlag_Blueprint_Read_Only = 1ULL << 17,
+				NK_MetaFlag_Blueprint_Callable = 1ULL << 18,
+				NK_MetaFlag_Blueprint_Pure = 1ULL << 19,
 
 				// ── Réseau ───────────────────────────────────────────────────────────
-				NkMeta_Replicated = 1ULL << 24,
-				NkMeta_RepNotify = 1ULL << 25,
-				NkMeta_RepSkipOwner = 1ULL << 26,
+				NK_MetaFlag_Replicated = 1ULL << 24,
+				NK_MetaFlag_Rep_Notify = 1ULL << 25,
+				NK_MetaFlag_Rep_Skip_Owner = 1ULL << 26,
 
 				// ── UI / Affichage ───────────────────────────────────────────────────
-				NkMeta_Range = 1ULL << 32,
-				NkMeta_Password = 1ULL << 33,
-				NkMeta_Multiline = 1ULL << 34,
-				NkMeta_ColorPicker = 1ULL << 35,
+				NK_MetaFlag_Range = 1ULL << 32,
+				NK_MetaFlag_Password = 1ULL << 33,
+				NK_MetaFlag_Multiline = 1ULL << 34,
+				NK_MetaFlag_Color_Picker = 1ULL << 35,
 
 				// ── Utilitaires ──────────────────────────────────────────────────────
-				NkMeta_Instanced = 1ULL << 40,
-				NkMeta_Transient = 1ULL << 41,
-				NkMeta_Duplicate = 1ULL << 42,
-				NkMeta_NeverDuplicate = 1ULL << 43,
+				NK_MetaFlag_Instanced = 1ULL << 40,
+				NK_MetaFlag_Transient = 1ULL << 41,
+				NK_MetaFlag_Duplicate = 1ULL << 42,
+				NK_MetaFlag_Never_Duplicate = 1ULL << 43,
 
 				// ── Réservé utilisateur ──────────────────────────────────────────────
-				NkMeta_User0 = 1ULL << 56,
-				NkMeta_User1 = 1ULL << 57,
-				NkMeta_User2 = 1ULL << 58,
-				NkMeta_User3 = 1ULL << 59,
-				NkMeta_User4 = 1ULL << 60,
-				NkMeta_User5 = 1ULL << 61,
-				NkMeta_User6 = 1ULL << 62,
-				NkMeta_User7 = 1ULL << 63,
+				NK_MetaFlag_User_0 = 1ULL << 56,
+				NK_MetaFlag_User_1 = 1ULL << 57,
+				NK_MetaFlag_User_2 = 1ULL << 58,
+				NK_MetaFlag_User_3 = 1ULL << 59,
+				NK_MetaFlag_User_4 = 1ULL << 60,
+				NK_MetaFlag_User_5 = 1ULL << 61,
+				NK_MetaFlag_User_6 = 1ULL << 62,
+				NK_MetaFlag_User_7 = 1ULL << 63,
 			};
 
 			// ============================================================================
@@ -149,11 +149,11 @@ namespace nkentseu {
 			 */
 			struct NkFieldInfo {
 					const char *name = "<field>";
-					NkFieldType type = NkFieldType::Unknown;
+					NkFieldType type = NkFieldType::NK_FieldType_Unknown;
 					uint32 offset = 0; // offsetof dans la struct parente
 					uint32 size = 0;   // sizeof du champ
 					uint32 count = 1;  // nombre d'éléments (array)
-					uint64 metaFlags = NkMeta_Visible | NkMeta_EditAnywhere | NkMeta_Serialize;
+					uint64 metaFlags = NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize;
 
 					// ── Métadonnées éditeur ──────────────────────────────────────────────
 					const char *category = nullptr;	   // Catégorie dans l'UI
@@ -186,23 +186,23 @@ namespace nkentseu {
 					 * @return true si count > 1 ou si sa nature est NkFieldType::Array.
 					 */
 					[[nodiscard]] bool IsArray() const noexcept {
-						return count > 1 || type == NkFieldType::Array;
+						return count > 1 || type == NkFieldType::NK_FieldType_Array;
 					}
 
 					/**
 					 * @brief Vrai si l'éditeur peut le modifier.
-					 * @return true sauf avec NkMeta_ReadOnly ou NkMeta_NoEdit.
+					 * @return true sauf avec NK_MetaFlag_Read_Only ou NK_MetaFlag_No_Edit.
 					 */
 					[[nodiscard]] bool IsEditable() const noexcept {
-						return !HasFlag(NkMeta_ReadOnly) && !HasFlag(NkMeta_NoEdit);
+						return !HasFlag(NK_MetaFlag_Read_Only) && !HasFlag(NK_MetaFlag_No_Edit);
 					}
 
 					/**
 					 * @brief Vrai si le champ est écrit à la sérialisation.
-					 * @return true avec NkMeta_Serialize et sans NkMeta_NoSerialize.
+					 * @return true avec NK_MetaFlag_Serialize et sans NK_MetaFlag_No_Serialize.
 					 */
 					[[nodiscard]] bool IsSerializable() const noexcept {
-						return HasFlag(NkMeta_Serialize) && !HasFlag(NkMeta_NoSerialize);
+						return HasFlag(NK_MetaFlag_Serialize) && !HasFlag(NK_MetaFlag_No_Serialize);
 					}
 			};
 
@@ -212,6 +212,7 @@ namespace nkentseu {
 			/**
 			 * @brief La réflexion complète d'un type de composant : nom, taille, champs, fonctions de cycle de
 			 *        vie et de sérialisation.
+			 * @note Exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NkReflect.md
 			 * @ingroup ECSReflection
 			 */
 			struct NkTypeInfo {
@@ -372,11 +373,11 @@ namespace nkentseu {
 // Déclare un champ avec métadonnées par défaut
 #define NK_FIELD(FieldName)                                                                                            \
 	{#FieldName,                                                                                                       \
-	 ::nkentseu::ecs::reflect::NkFieldType::Unknown,                                                                   \
+	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                                   \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
-	 NkMeta_Visible | NkMeta_EditAnywhere | NkMeta_Serialize,                                                          \
+	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize,                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
@@ -395,7 +396,7 @@ namespace nkentseu {
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
-	 NkMeta_Visible | NkMeta_EditAnywhere | NkMeta_Serialize,                                                          \
+	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize,                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
@@ -410,7 +411,7 @@ namespace nkentseu {
 // Déclare un champ avec métadonnées personnalisées
 #define NK_FIELD_META(FieldName, MetaFlags, Category, Tooltip, Min, Max)                                               \
 	{#FieldName,                                                                                                       \
-	 ::nkentseu::ecs::reflect::NkFieldType::Unknown,                                                                   \
+	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                                   \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
@@ -429,11 +430,11 @@ namespace nkentseu {
 // Déclare un tableau
 #define NK_ARRAY(FieldName, Count)                                                                                     \
 	{#FieldName,                                                                                                       \
-	 ::nkentseu::ecs::reflect::NkFieldType::Unknown,                                                                   \
+	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                                   \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName[0])),                                                                    \
 	 Count,                                                                                                            \
-	 NkMeta_Visible | NkMeta_EditFixedSize | NkMeta_Serialize,                                                         \
+	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Fixed_Size | NK_MetaFlag_Serialize,                                                         \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
@@ -464,7 +465,7 @@ namespace nkentseu {
 	_sNkReflectReg_##Type;                                                                                             \
 	}
 
-// Macro pour les propriétés style Unreal/Unity
+// Macro pour les propriétés avec métadonnées d'éditeur (drapeaux, catégorie, bulle, bornes)
 #define NK_PROPERTY(FieldName, ...)                                                                                    \
 	NK_FIELD_META(FieldName, NK_META_PACK_FLAGS(__VA_ARGS__), NK_META_EXTRACT_CATEGORY(__VA_ARGS__),                   \
 				  NK_META_EXTRACT_TOOLTIP(__VA_ARGS__), NK_META_EXTRACT_MIN(__VA_ARGS__),                              \
@@ -477,12 +478,18 @@ namespace nkentseu {
 #define NK_META_EXTRACT_MAX(...) NK_META_FIND_ARG(Max, __VA_ARGS__, 1.f)
 
 // Pack des flags depuis les arguments
+// (24/12/2026, valeurs d'énumération) Chaque drapeau est nommé en entier : le collage `NkMeta_##Flag` ne peut pas
+// écrire NK_MetaFlag_Edit_Anywhere à partir de EditAnywhere. Valeurs inchangées (banc : 0x101010100 pour les
+// quatre, avant et après le renommage).
 #define NK_META_PACK_FLAGS(...)                                                                                        \
-	(NK_META_FLAG_IF(EditAnywhere, __VA_ARGS__) | NK_META_FLAG_IF(BlueprintReadWrite, __VA_ARGS__) |                   \
-	 NK_META_FLAG_IF(Replicated, __VA_ARGS__) | NK_META_FLAG_IF(Range, __VA_ARGS__) | 0)
+	(NK_META_FLAG_IF(EditAnywhere, ::nkentseu::ecs::reflect::NK_MetaFlag_Edit_Anywhere, __VA_ARGS__) |                  \
+	 NK_META_FLAG_IF(BlueprintReadWrite, ::nkentseu::ecs::reflect::NK_MetaFlag_Blueprint_Read_Write, __VA_ARGS__) |     \
+	 NK_META_FLAG_IF(Replicated, ::nkentseu::ecs::reflect::NK_MetaFlag_Replicated, __VA_ARGS__) |                       \
+	 NK_META_FLAG_IF(Range, ::nkentseu::ecs::reflect::NK_MetaFlag_Range, __VA_ARGS__) | 0)
 
-// Helper pour conditionnellement ajouter un flag
-#define NK_META_FLAG_IF(Flag, ...) (NK_META_HAS_ARG(Flag, __VA_ARGS__) ? static_cast<uint64>(NkMeta_##Flag) : 0ULL)
+// Helper pour conditionnellement ajouter un flag : Value est l'énumérateur NkMetaFlag posé si Flag est présent.
+// Ancienne forme, gardée pour mémoire : (NK_META_HAS_ARG(Flag, __VA_ARGS__) ? static_cast<uint64>(NkMeta_##Flag) : 0ULL)
+#define NK_META_FLAG_IF(Flag, Value, ...) (NK_META_HAS_ARG(Flag, __VA_ARGS__) ? static_cast<uint64>(Value) : 0ULL)
 
 // Vérifie si un argument nommé est présent (simplifié)
 #define NK_META_HAS_ARG(Arg, ...) NK_META_CHECK_HELPER(NK_META_CAT(NK_META_ARG_, Arg), __VA_ARGS__, 0, 0)
@@ -505,96 +512,3 @@ namespace nkentseu {
 		} // namespace reflect
 	} // namespace ecs
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKREFLECT.H
-// =============================================================================
-
-/*
-// -----------------------------------------------------------------------------
-// Exemple 1 : Déclaration simple d'un composant réflexif
-// -----------------------------------------------------------------------------
-struct PlayerStats {
-	float32 health = 100.f;
-	float32 mana = 50.f;
-	int32   level = 1;
-};
-
-NK_COMPONENT(PlayerStats)
-
-NK_REFLECT_BEGIN(PlayerStats)
-	NK_FIELD_META(health,
-				  NkMeta_Range | NkMeta_EditAnywhere | NkMeta_Serialize,
-				  "Stats", "Points de vie du joueur", 0.f, 1000.f)
-	NK_FIELD_META(mana,
-				  NkMeta_Range | NkMeta_EditAnywhere | NkMeta_Serialize,
-				  "Stats", "Points de mana du joueur", 0.f, 500.f)
-	NK_FIELD_META(level,
-				  NkMeta_EditDefaultsOnly | NkMeta_ReadOnly,
-				  "Stats", "Niveau du personnage (lecture seule)", 1, 100)
-NK_REFLECT_END()
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Utilisation du registre pour introspection
-// -----------------------------------------------------------------------------
-void Exemple_Introspection() {
-	using namespace nkentseu::ecs::reflect;
-
-	const NkTypeInfo* info = NkReflectRegistry::Global().Get(NkIdOf<PlayerStats>());
-	if (info) {
-		printf("Type: %s, Size: %u bytes, Fields: %u\n",
-			   info->name, info->size, info->fieldCount);
-
-		for (uint32 i = 0; i < info->fieldCount; ++i) {
-			const NkFieldInfo& field = info->fields[i];
-			printf("  - %s: offset=%u, size=%u, flags=0x%llx\n",
-				   field.name, field.offset, field.size, field.metaFlags);
-
-			if (field.HasFlag(NkMeta_Range)) {
-				printf("    Range: [%.1f, %.1f]\n", field.minValue, field.maxValue);
-			}
-		}
-	}
-}
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Accès aux métadonnées pour générer une UI d'éditeur
-// -----------------------------------------------------------------------------
-void Exemple_EditeurUI() {
-	using namespace nkentseu::ecs::reflect;
-
-	const NkTypeInfo* info = NkReflectRegistry::Global().GetByName("PlayerStats");
-	if (!info) return;
-
-	for (uint32 i = 0; i < info->fieldCount; ++i) {
-		const NkFieldInfo& field = info->fields[i];
-
-		// Ignorer les champs cachés
-		if (field.HasFlag(NkMeta_HideInEditor)) {
-			continue;
-		}
-
-		// Afficher la catégorie
-		if (NkSameNames(field.category, "Stats")) {
-			printf("=== %s ===\n", field.category);
-		}
-
-		// Afficher le champ avec tooltip
-		printf("%s", field.displayName ? field.displayName : field.name);
-		if (field.tooltip) {
-			printf(" [? %s]", field.tooltip);
-		}
-		printf("\n");
-
-		// Afficher un slider si c'est un range
-		if (field.HasFlag(NkMeta_Range)) {
-			printf("  Slider: %.1f -> %.1f\n", field.minValue, field.maxValue);
-		}
-
-		// Afficher comme readonly si nécessaire
-		if (field.HasFlag(NkMeta_ReadOnly)) {
-			printf("  [Lecture seule]\n");
-		}
-	}
-}
-*/

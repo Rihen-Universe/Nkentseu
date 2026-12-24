@@ -135,7 +135,7 @@ namespace nkentseu {
 							//    a 0 et notifie ; personne n'attend encore, WaitAll
 							//    s'endort ensuite pour toujours. Mesure : NogeDemo
 							//    --selftest gelait 2 fois sur 12 (pile : le fil principal
-							//    dans WaitAll, groupe PostUpdate, tous les ouvriers au
+							//    dans WaitAll, groupe NK_SystemGroup_Post_Update, tous les ouvriers au
 							//    repos). Prendre le verrou ici attend que WaitAll dorme
 							//    vraiment (wait le relache atomiquement) : plus de trou.
 							threading::NkScopedLockMutex lock(mDoneMutex);
@@ -259,8 +259,9 @@ namespace nkentseu {
 				// ── Exécution par frame ───────────────────────────────────────────────────
 
 				/**
-				 * @brief Une image : événements en attente, groupes PreUpdate, Update, PostUpdate et Render,
+				 * @brief Une image : événements en attente, groupes Pre_Update, Update, Post_Update et Render,
 				 *        changements différés, puis événements émis pendant l'image.
+				 * @note Les groupes sont les valeurs NK_SystemGroup_* de NkSystemGroup, joués dans cet ordre.
 				 * @param world Monde mis à jour.
 				 * @param dt    Durée de l'image, en secondes, passée aux systèmes.
 				 */
@@ -272,10 +273,10 @@ namespace nkentseu {
 					world.DrainEvents();
 
 					// 2. Exécute chaque groupe dans l'ordre
-					RunGroup(world, dt, NkSystemGroup::PreUpdate);
-					RunGroup(world, dt, NkSystemGroup::Update);
-					RunGroup(world, dt, NkSystemGroup::PostUpdate);
-					RunGroup(world, dt, NkSystemGroup::Render);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Pre_Update);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Update);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Post_Update);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Render);
 
 					// 3. Flush des changements structurels différés
 					world.FlushDeferred();
@@ -284,17 +285,17 @@ namespace nkentseu {
 					world.DrainEvents();
 				}
 
-				// ── FixedUpdate (appelé séparément par la boucle de jeu) ─────────────────
+				// ── NK_SystemGroup_Fixed_Update (appelé séparément par la boucle de jeu) ─────────────────
 
 				/**
-				 * @brief Un pas fixe : le groupe FixedUpdate, puis les changements différés.
+				 * @brief Un pas fixe : le groupe NK_SystemGroup_Fixed_Update, puis les changements différés.
 				 * @param world   Monde mis à jour.
 				 * @param fixedDt Durée du pas fixe, en secondes ; la boucle de jeu l'appelle à part.
 				 */
 				void RunFixed(NkWorld &world, float32 fixedDt) noexcept {
 					if (!mInitialized)
 						Init(world);
-					RunGroup(world, fixedDt, NkSystemGroup::FixedUpdate);
+					RunGroup(world, fixedDt, NkSystemGroup::NK_SystemGroup_Fixed_Update);
 					world.FlushDeferred();
 				}
 

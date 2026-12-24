@@ -51,10 +51,10 @@ struct Transform {
 };
 NK_COMPONENT(Transform)
 NK_REFLECT_BEGIN(Transform)
-NK_FIELD_EX(px, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(py, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(pz, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(scale, ::nkentseu::ecs::reflect::NkFieldType::Float32)
+NK_FIELD_EX(px, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(py, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(pz, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(scale, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
 NK_REFLECT_END(Transform)
 
 struct Health {
@@ -64,9 +64,9 @@ struct Health {
 };
 NK_COMPONENT(Health)
 NK_REFLECT_BEGIN(Health)
-NK_FIELD_EX(current, ::nkentseu::ecs::reflect::NkFieldType::Int32)
-NK_FIELD_EX(max, ::nkentseu::ecs::reflect::NkFieldType::Int32)
-NK_FIELD_EX(invincible, ::nkentseu::ecs::reflect::NkFieldType::Bool)
+NK_FIELD_EX(current, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Int_32)
+NK_FIELD_EX(max, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Int_32)
+NK_FIELD_EX(invincible, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Bool)
 NK_REFLECT_END(Health)
 
 static void RegisterAll() {
@@ -240,8 +240,8 @@ struct Link {
 };
 NK_COMPONENT(Link)
 NK_REFLECT_BEGIN(Link)
-NK_FIELD_EX(target, ::nkentseu::ecs::reflect::NkFieldType::EntityId)
-NK_FIELD_EX(weight, ::nkentseu::ecs::reflect::NkFieldType::Float32)
+NK_FIELD_EX(target, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Entity_ID)
+NK_FIELD_EX(weight, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
 NK_REFLECT_END(Link)
 
 static void TestEntityRefTable() {

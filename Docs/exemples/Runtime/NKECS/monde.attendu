@@ -1,0 +1,15 @@
+entités vivantes : 3
+déplacements faits : 3
+balle en (3, 6)
+statue en (5, 5)
+le mur a une vitesse : non
+après Add, le mur a une vitesse : oui
+après Remove, la statue est gelée : non
+opérations en attente : 1
+entités vivantes après FlushDeferred : 2
+le mur est vivant : non
+dégâts reçus avant DrainEvents : 4
+dégâts reçus après DrainEvents : 10
+après Unsubscribe : 10
+entités après CreateBatch : 6
+entités gelées : 4

@@ -90,57 +90,57 @@ namespace nkentseu {
 			NKECS_INLINE ::nkentseu::reflection::NkTypeCategory FieldTypeToCategory(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
 				switch (t) {
-					case NkFieldType::Bool:
+					case NkFieldType::NK_FieldType_Bool:
 						return C::NK_BOOL;
-					case NkFieldType::Int8:
+					case NkFieldType::NK_FieldType_Int_8:
 						return C::NK_INT8;
-					case NkFieldType::Int16:
+					case NkFieldType::NK_FieldType_Int_16:
 						return C::NK_INT16;
-					case NkFieldType::Int32:
+					case NkFieldType::NK_FieldType_Int_32:
 						return C::NK_INT32;
-					case NkFieldType::Int64:
+					case NkFieldType::NK_FieldType_Int_64:
 						return C::NK_INT64;
-					case NkFieldType::UInt8:
+					case NkFieldType::NK_FieldType_U_Int_8:
 						return C::NK_UINT8;
-					case NkFieldType::UInt16:
+					case NkFieldType::NK_FieldType_U_Int_16:
 						return C::NK_UINT16;
-					case NkFieldType::UInt32:
+					case NkFieldType::NK_FieldType_U_Int_32:
 						return C::NK_UINT32;
-					case NkFieldType::UInt64:
+					case NkFieldType::NK_FieldType_U_Int_64:
 						return C::NK_UINT64;
-					case NkFieldType::Float32:
+					case NkFieldType::NK_FieldType_Float_32:
 						return C::NK_FLOAT32;
-					case NkFieldType::Float64:
+					case NkFieldType::NK_FieldType_Float_64:
 						return C::NK_FLOAT64;
-					case NkFieldType::String:
+					case NkFieldType::NK_FieldType_String:
 						return C::NK_STRING;
 
 					// Identifiants ECS : entiers non signes 64/32 bits.
-					case NkFieldType::EntityId:
+					case NkFieldType::NK_FieldType_Entity_ID:
 						return C::NK_UINT64;
-					case NkFieldType::ComponentId:
+					case NkFieldType::NK_FieldType_Component_ID:
 						return C::NK_UINT32;
-					case NkFieldType::ArchetypeId:
+					case NkFieldType::NK_FieldType_Archetype_ID:
 						return C::NK_UINT32;
 
 					// Enum : traite comme entier (le serializer ecrit la valeur).
-					case NkFieldType::Enum:
-					case NkFieldType::Flags:
+					case NkFieldType::NK_FieldType_Enum:
+					case NkFieldType::NK_FieldType_Flags:
 						return C::NK_ENUM;
 
 					// Structures composites (vecteurs/mat/objets imbriques).
-					case NkFieldType::Vec2:
-					case NkFieldType::Vec3:
-					case NkFieldType::Vec4:
-					case NkFieldType::Quat:
-					case NkFieldType::Mat4:
-					case NkFieldType::Object:
+					case NkFieldType::NK_FieldType_Vec_2:
+					case NkFieldType::NK_FieldType_Vec_3:
+					case NkFieldType::NK_FieldType_Vec_4:
+					case NkFieldType::NK_FieldType_Quat:
+					case NkFieldType::NK_FieldType_Mat_4:
+					case NkFieldType::NK_FieldType_Object:
 						return C::NK_STRUCT;
 
-					case NkFieldType::Array:
+					case NkFieldType::NK_FieldType_Array:
 						return C::NK_ARRAY;
 
-					case NkFieldType::Unknown:
+					case NkFieldType::NK_FieldType_Unknown:
 					default:
 						return C::NK_UNKNOWN;
 				}
@@ -315,13 +315,13 @@ namespace nkentseu {
 																	 cat);
 
 					// 4.b — NkProperty (acces direct par offset).
-					// (27/11/2026, ecs-std-6) Un champ EntityId prend le type REEL NkTypeOf<NkEntityId>() : sous le
+					// (27/11/2026, ecs-std-6) Un champ NK_FieldType_Entity_ID prend le type REEL NkTypeOf<NkEntityId>() : sous le
 					// type proxy (NK_UINT64), NkReflectSerializer ecrivait le Pack() BRUT et le relisait tel quel
 					// dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est plus ecrit par le
 					// pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit en identifiant
 					// LOCAL au fichier et le recoud au chargement.
 					const NkType &propType =
-						f.type == NkFieldType::EntityId ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
+						f.type == NkFieldType::NK_FieldType_Entity_ID ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
 					NkProperty *prop =
 						new (store.PropAt(i)) NkProperty(f.name, propType, static_cast<nk_usize>(f.offset), 0u);
 
@@ -330,7 +330,7 @@ namespace nkentseu {
 					prop->AddMetaFlags(static_cast<nk_uint64>(f.metaFlags));
 
 					// 4.d — Range / tooltip / categorie / displayName.
-					if (f.HasFlag(NkMeta_Range)) {
+					if (f.HasFlag(NK_MetaFlag_Range)) {
 						prop->SetRange(f.minValue, f.maxValue);
 					}
 					if (f.tooltip) {

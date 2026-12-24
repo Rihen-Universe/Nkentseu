@@ -1179,9 +1179,9 @@ void Example_RegisterScenes(NkSceneManager &mgr) {
  *    • LateTick : post-traitement (caméra, UI, effets) après toute la logique
  *
  * 🔹 Groupes d'exécution dans le scheduler :
- *    • NkSystemGroup::FixedUpdate → exécuté avant la physique
+ *    • NkSystemGroup::NK_SystemGroup_Fixed_Update → exécuté avant la physique
  *    • NkSystemGroup::Update → exécuté après la physique, avant le rendu
- *    • NkSystemGroup::PostUpdate → exécuté en dernier, juste avant le rendu
+ *    • NkSystemGroup::NK_SystemGroup_Post_Update → exécuté en dernier, juste avant le rendu
  *
  * @note Les priorités (100 pour Tick/FixedTick, 200 pour LateTick) garantissent
  *       l'ordre d'exécution au sein de chaque groupe.
@@ -1247,11 +1247,11 @@ void Example_SetupScheduler(NkScheduler &scheduler, NkSceneManager &mgr) {
 			if (mManager && mManager->HasScene()) {
 				// Forward vers les trois callbacks de la scène courante
 				// Note : on pourrait séparer en trois systèmes distincts
-				// pour respecter les groupes FixedUpdate/Update/PostUpdate
+				// pour respecter les groupes NK_SystemGroup_Fixed_Update/NK_SystemGroup_Update/NK_SystemGroup_Post_Update
 				auto* scene = mManager->GetCurrent();
 				scene->FixedTick(mFixedDt);  // mFixedDt à mettre à jour ailleurs
 				scene->Tick(dt);
-				// LateTick dans un autre système PostUpdate si nécessaire
+				// LateTick dans un autre système NK_SystemGroup_Post_Update si nécessaire
 			}
 		}
 

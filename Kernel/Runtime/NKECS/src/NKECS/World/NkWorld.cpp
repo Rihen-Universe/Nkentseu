@@ -74,7 +74,7 @@ namespace nkentseu {
 
 		void NkWorld::DestroyDeferred(NkEntityId id) noexcept {
 			mDeferredOps.PushBack(
-				{DeferredOp::Kind::Destroy, id, kInvalidComponentId,
+				{DeferredOp::Kind::NK_DeferredOp_Destroy, id, kInvalidComponentId,
 				 NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) { w.Destroy(eid); })});
 		}
 
@@ -82,7 +82,7 @@ namespace nkentseu {
 			if (!command) {
 				return;
 			}
-			mDeferredOps.PushBack({DeferredOp::Kind::Call, NkEntityId::Invalid(), kInvalidComponentId,
+			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Call, NkEntityId::Invalid(), kInvalidComponentId,
 								   NkFunction<void(NkWorld &, NkEntityId)>(
 									   [c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable { c(w); })});
 		}

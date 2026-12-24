@@ -69,14 +69,8 @@ namespace nkentseu {
 		/**
 		 * @class NkEntityBuilder
 		 * @brief Builder fluide pour créer une entité avec ses composants.
-		 *
-		 * Exemple d'utilisation :
-		 * @code
-		 * auto id = world.Create()
-		 *     .With<NkTransform>({1, 2, 3})
-		 *     .With<NkHealth>(100)
-		 *     .Build();
-		 * @endcode
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « creer »).
+		 * @ingroup ECSWorld
 		 */
 		class NkEntityBuilder {
 			public:
@@ -122,19 +116,11 @@ namespace nkentseu {
 		/**
 		 * @class NkBatchBuilder
 		 * @brief Builder pour créer plusieurs entités avec les mêmes composants.
-		 *
-		 * Usage :
-		 * @code
-		 * NkEntityId ids[1000];
-		 * world.CreateBatch(1000, ids)
-		 *     .With<NkPosition>()
-		 *     .With<NkVelocity>({1.0f, 0.0f, 0.0f})
-		 *     .Build();
-		 * @endcode
-		 *
+		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « lot »).
 		 * @note Ce builder crée des entités ECS génériques — pour créer
 		 *       des GameObjects (couche Nkentseu), utiliser
 		 *       NkGameObjectFactory::CreateBatch() défini dans Nkentseu.
+		 * @ingroup ECSWorld
 		 */
 		class NkBatchBuilder {
 			public:
@@ -190,6 +176,9 @@ namespace nkentseu {
 		 *
 		 * 🔹 Thread-safety : Non thread-safe par défaut. Utiliser un mutex externe
 		 *    si accès concurrent requis.
+		 * @note Ne vit jamais sur la pile (tables de taille fixe) : le créer par new. Exemple compilé :
+		 *       Docs/exemples/Runtime/NKECS/monde.cpp.
+		 * @ingroup ECSWorld
 		 */
 		class NkWorld {
 			public:
@@ -465,13 +454,9 @@ namespace nkentseu {
 				/**
 				 * @brief Crée une requête filtrant les entités par composants requis.
 				 * @tparam Ts... Liste des types de composants requis.
-				 * @return NkQueryResult pour itération sur les entités correspondantes.
-				 *
-				 * @code
-				 * for (auto [pos, vel] : world.Query<NkTransform, NkVelocity>()) {
-				 *     pos.x += vel.x;
-				 * }
-				 * @endcode
+				 * @return NkQueryResult, à parcourir par ForEach ou ForEachBatch (il n'a pas de begin/end : une
+				 *         boucle `for (auto [a, b] : world.Query<A, B>())` ne compile pas).
+				 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « requete »).
 				 */
 				template <typename... Ts> [[nodiscard]] NkQueryResult<Ts...> Query() noexcept;
 
@@ -582,7 +567,7 @@ namespace nkentseu {
 						/**
 						 * @brief La sorte d'opération différée : ajout, retrait, destruction ou commande (Defer).
 						 */
-						enum class Kind : uint8 { Add, Remove, Destroy, Call }; // Call : (27/11/2026, ecs-std-5) Defer
+						enum class Kind : uint8 { NK_DeferredOp_Add, NK_DeferredOp_Remove, NK_DeferredOp_Destroy, NK_DeferredOp_Call }; // Call : (27/11/2026, ecs-std-5) Defer
 						Kind kind;
 						NkEntityId entity;
 						NkComponentId componentId = kInvalidComponentId;
@@ -666,14 +651,14 @@ namespace nkentseu {
 		}
 
 		template <typename T> void NkWorld::AddDeferred(NkEntityId id, const T &value) noexcept {
-			mDeferredOps.PushBack({DeferredOp::Kind::Add, id, NkIdOf<T>(),
+			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Add, id, NkIdOf<T>(),
 								   NkFunction<void(NkWorld &, NkEntityId)>(
 									   [value](NkWorld &w, NkEntityId eid) { w.Add<T>(eid, value); })});
 		}
 
 		template <typename T> void NkWorld::RemoveDeferred(NkEntityId id) noexcept {
 			mDeferredOps.PushBack(
-				{DeferredOp::Kind::Remove, id, NkIdOf<T>(),
+				{DeferredOp::Kind::NK_DeferredOp_Remove, id, NkIdOf<T>(),
 				 NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) { w.Remove<T>(eid); })});
 		}
 

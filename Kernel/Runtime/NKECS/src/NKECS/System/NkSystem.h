@@ -4,6 +4,8 @@
  * @brief La classe de base des systèmes (NkSystem), leur description (NkSystemDesc) et leurs phases
  *        (NkSystemGroup).
  * @ingroup ECSSystems
+ * @note Exemple compilé : Docs/exemples/Runtime/NKECS/systemes.cpp. Exemples non compilés :
+ *       Docs/exemples/Runtime/NKECS/a_compiler/NkSystem.md
  */
 // =============================================================================
 // System/NkSystem.h
@@ -17,7 +19,7 @@
 //   - Construire un graphe de dépendances (DAG) pour l'exécution.
 //   - Paralléliser les systèmes indépendants (job system).
 //
-// Chaque système appartient à un groupe d'exécution (PreUpdate, Update, etc.)
+// Chaque système appartient à un groupe d'exécution (NK_SystemGroup_Pre_Update, NK_SystemGroup_Update, etc.)
 // et peut déclarer des dépendances explicites envers d'autres systèmes.
 // =============================================================================
 
@@ -78,17 +80,18 @@ namespace nkentseu {
 		// =====================================================================
 		/**
 		 * @brief La phase de l'image où tourne un système.
-		 * @note NkScheduler::Run enchaîne PreUpdate, Update, PostUpdate puis Render ; FixedUpdate ne tourne
-		 *       que dans NkScheduler::RunFixed, que la boucle de jeu appelle à pas fixe.
+		 * @note NkScheduler::Run enchaîne NK_SystemGroup_Pre_Update, NK_SystemGroup_Update,
+		 *       NK_SystemGroup_Post_Update puis NK_SystemGroup_Render ; NK_SystemGroup_Fixed_Update ne tourne que
+		 *       dans NkScheduler::RunFixed, que la boucle de jeu appelle à pas fixe.
 		 * @ingroup ECSSystems
 		 */
 		enum class NkSystemGroup : uint8 {
-			PreUpdate = 0,	 // Avant la logique principale (ex: traitement des entrées)
-			Update = 1,		 // Logique de jeu principale (déplacement, IA, etc.)
-			PostUpdate = 2,	 // Après Update (ex: caméra, préparation du rendu)
-			FixedUpdate = 3, // Physique à taux fixe (indépendant du delta time)
-			Render = 4,		 // Préparation des commandes de rendu
-			COUNT			 // Nombre total de groupes (utilitaire)
+			NK_SystemGroup_Pre_Update = 0,	 // Avant la logique principale (ex: traitement des entrées)
+			NK_SystemGroup_Update = 1,		 // Logique de jeu principale (déplacement, IA, etc.)
+			NK_SystemGroup_Post_Update = 2,	 // Après Update (ex: caméra, préparation du rendu)
+			NK_SystemGroup_Fixed_Update = 3, // Physique à taux fixe (indépendant du delta time)
+			NK_SystemGroup_Render = 4,		 // Préparation des commandes de rendu
+			NK_SystemGroup_Count			 // Nombre total de groupes (utilitaire)
 		};
 
 		// =====================================================================
@@ -108,7 +111,7 @@ namespace nkentseu {
 				NkComponentMask excludeMask; // Composants exclus des requêtes internes (optimisation)
 
 				// --- Ordonnancement ---
-				NkSystemGroup group = NkSystemGroup::Update; // Groupe d'appartenance
+				NkSystemGroup group = NkSystemGroup::NK_SystemGroup_Update; // Groupe d'appartenance
 				bool runInParallel = true;					 // Peut s'exécuter en parallèle si pas de conflit
 				float32 priority = 0.0f;					 // Priorité au sein du groupe (plus petit = plus tôt)
 				const char *name = "<unnamed>";				 // Nom du système (débogage)
@@ -260,8 +263,8 @@ namespace nkentseu {
 				virtual void Execute(NkWorld &world, float32 dt) = 0;
 
 				/**
-				 * @brief Appelé une fois à l'initialisation de l'ordonnanceur (ou à l'ajout, s'il est déjà
-				 *        initialisé), que le système soit actif ou non. Ne fait rien par défaut.
+				 * @brief Appelé une fois à l'initialisation de l'ordonnanceur (ou à l'ajout, s'il est
+				 *        déjà initialisé), que le système soit actif ou non. Ne fait rien par défaut.
 				 */
 				virtual void OnCreate(NkWorld & /*world*/) noexcept {
 				}
@@ -362,150 +365,3 @@ namespace nkentseu {
 
 	} // namespace ecs
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKSYSTEM.H
-// =============================================================================
-//
-// Les systèmes encapsulent la logique de votre jeu. Voici comment les définir
-// et les utiliser avec le scheduler (présenté dans NkScheduler.h).
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Définition d'un système simple
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/System/NkSystem.h"
-	#include "NkECS/World/NkWorld.h"
-
-	// Composants utilisés.
-	struct Transform { float x, y, z; };
-	struct Velocity  { float vx, vy, vz; };
-	NK_COMPONENT(Transform);
-	NK_COMPONENT(Velocity);
-
-	// Système de déplacement.
-	class MovementSystem : public nkentseu::ecs::NkSystem {
-	public:
-		nkentseu::ecs::NkSystemDesc Describe() const override {
-			return nkentseu::ecs::NkSystemDesc{}
-				.Writes<Transform>()          // Écriture de Transform (t.x += ...) (et lecture implicite)
-				.Reads<Velocity>()            // Lecture seule de Velocity
-				.InGroup(nkentseu::ecs::NkSystemGroup::Update)
-				.Named("MovementSystem");
-			// (25/11/2026) Avant : Reads<Transform>() et Writes<Velocity>(), l'inverse de ce que fait
-			// Execute. Un système qui lit Transform aurait tourné EN PARALLÈLE de celui-ci (aucun
-			// conflit déclaré). Banc : Engine/Noge/tests/test_cycle_de_vie.cpp, c15.
-		}
-
-		void Execute(nkentseu::ecs::NkWorld& world, float32 dt) override {
-			// Itération sur toutes les entités avec Transform et Velocity.
-			world.Query<Transform, Velocity>().ForEach(
-				[dt](nkentseu::ecs::NkEntityId, Transform& t, const Velocity& v) {
-					t.x += v.vx * dt;
-					t.y += v.vy * dt;
-					t.z += v.vz * dt;
-				});
-		}
-	};
-	NK_SYSTEM(MovementSystem); // Optionnel
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Système avec dépendance explicite (After)
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/System/NkSystem.h"
-
-	// Système de gestion des entrées (doit s'exécuter avant le mouvement).
-	class InputSystem : public nkentseu::ecs::NkSystem {
-	public:
-		nkentseu::ecs::NkSystemDesc Describe() const override {
-			return nkentseu::ecs::NkSystemDesc{}
-				.Writes<Velocity>()            // Modifie la vélocité selon l'input
-				.InGroup(nkentseu::ecs::NkSystemGroup::PreUpdate)
-				.Named("InputSystem");
-		}
-
-		void Execute(nkentseu::ecs::NkWorld& world, float32 dt) override {
-			// Lit les entrées clavier/souris et met à jour Velocity...
-		}
-	};
-
-	// MovementSystem déclare qu'il doit s'exécuter après InputSystem.
-	class MovementSystem : public nkentseu::ecs::NkSystem {
-	public:
-		nkentseu::ecs::NkSystemDesc Describe() const override {
-			return nkentseu::ecs::NkSystemDesc{}
-				.Writes<Transform>()           // (25/11/2026) comme l'exemple 1 : il écrit Transform
-				.Reads<Velocity>()             // et lit Velocity (c'était inversé)
-				.After<InputSystem>()          // Garantit l'ordre InputSystem → MovementSystem
-				.InGroup(nkentseu::ecs::NkSystemGroup::Update)
-				.Named("MovementSystem");
-		}
-
-		void Execute(nkentseu::ecs::NkWorld& world, float32 dt) override {
-			// ...
-		}
-	};
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Utilisation de NkLambdaSystem pour prototyper
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/System/NkSystem.h"
-	#include "NkECS/World/NkWorld.h"
-
-	void ExampleLambdaSystem() {
-		nkentseu::ecs::NkWorld world;
-
-		// Création d'un système à la volée avec une lambda.
-		auto desc = nkentseu::ecs::NkSystemDesc{}
-			.Writes<Transform>()
-			.InGroup(nkentseu::ecs::NkSystemGroup::Update)
-			.Named("LambdaGravity");
-
-		// (ecs-std) sans std::make_unique : l'ordonnanceur crée et possède le système (AddLambda).
-		scheduler.AddLambda(
-			desc,
-			[](nkentseu::ecs::NkWorld& w, float32 dt) {
-				w.Query<Transform>().ForEach([dt](nkentseu::ecs::NkEntityId, Transform& t) {
-					t.y -= 9.81f * dt; // gravité simple
-				});
-			});
-
-		// Ajout au scheduler (cf. NkScheduler.h)...
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 4 : Système avec exclusion (Without implicite)
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/System/NkSystem.h"
-
-	struct Dead {}; // tag
-	NK_COMPONENT(Dead);
-
-	class HealthSystem : public nkentseu::ecs::NkSystem {
-	public:
-		nkentseu::ecs::NkSystemDesc Describe() const override {
-			return nkentseu::ecs::NkSystemDesc{}
-				.Writes<Health>()
-				.Excludes<Dead>()              // Les entités mortes sont ignorées
-				.Named("HealthSystem");
-		}
-
-		void Execute(nkentseu::ecs::NkWorld& world, float32 dt) override {
-			world.Query<Health>()
-				.Without<Dead>()               // Double sécurité
-				.ForEach([](nkentseu::ecs::NkEntityId id, Health& h) {
-					if (h.value <= 0) {
-						// Marquer comme mort...
-					}
-				});
-		}
-	};
-*/
-
-// =============================================================================

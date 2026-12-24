@@ -79,7 +79,7 @@ namespace nkentseu {
 				for (uint32 i = 0; i < count; ++i) {
 					NkSystemDesc desc;
 					desc.Named(("Sys_" + std::to_string(i)).c_str());
-					desc.InGroup(NkSystemGroup::Update);
+					desc.InGroup(NkSystemGroup::NK_SystemGroup_Update);
 
 					// Assignation cyclique des reads/writes pour créer des conflits DAG
 					if (i % 4 == 0)

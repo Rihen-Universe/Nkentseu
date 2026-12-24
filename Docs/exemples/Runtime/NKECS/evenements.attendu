@@ -1,0 +1,6 @@
+dégâts après Emit : 25
+en attente : oui, dégâts : 25
+après Drain, en attente : non, dégâts : 35
+après Clear puis Drain, dégâts : 35
+après EmitRaw : typé 42, sans gabarit 7
+après Unsubscribe, dégâts : 42
