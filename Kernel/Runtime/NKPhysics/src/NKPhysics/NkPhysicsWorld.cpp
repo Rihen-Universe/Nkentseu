@@ -24,17 +24,17 @@ namespace nkentseu {
 			float32 mass = 1.f;
 			NkVec3f I{1.f, 1.f, 1.f}; // défauts
 			switch (s.type) {
-				case NkShapeType::NK_SPHERE:
-				case NkShapeType::NK_CIRCLE2D: {
+				case NkShapeType::NK_ShapeType_Sphere:
+				case NkShapeType::NK_ShapeType_Circle_2D: {
 					const float32 r = s.radius;
-					const float32 vol = (s.type == NkShapeType::NK_SPHERE) ? (4.f / 3.f) * 3.14159265f * r * r * r
+					const float32 vol = (s.type == NkShapeType::NK_ShapeType_Sphere) ? (4.f / 3.f) * 3.14159265f * r * r * r
 																		   : 3.14159265f * r * r;
 					mass = density * vol;
-					const float32 i = (s.type == NkShapeType::NK_SPHERE) ? 0.4f * mass * r * r : 0.5f * mass * r * r;
+					const float32 i = (s.type == NkShapeType::NK_ShapeType_Sphere) ? 0.4f * mass * r * r : 0.5f * mass * r * r;
 					I = {i, i, i};
 					break;
 				}
-				case NkShapeType::NK_BOX3D: {
+				case NkShapeType::NK_ShapeType_Box_3D: {
 					const NkVec3f h = s.p1;
 					const float32 a = 2.f * h.x, b = 2.f * h.y, c = 2.f * h.z;
 					mass = density * (a * b * c);
@@ -42,7 +42,7 @@ namespace nkentseu {
 					I = {k * (b * b + c * c), k * (a * a + c * c), k * (a * a + b * b)};
 					break;
 				}
-				case NkShapeType::NK_BOX2D: {
+				case NkShapeType::NK_ShapeType_Box_2D: {
 					const NkVec3f h = s.p1;
 					const float32 a = 2.f * h.x, b = 2.f * h.y;
 					mass = density * (a * b);
@@ -85,18 +85,18 @@ namespace nkentseu {
 			const NkQuatf cq = q.Conjugate();
 			collision::NkShape s = world;
 			switch (world.type) {
-				case T::NK_BOX3D:
+				case T::NK_ShapeType_Box_3D:
 					s.p0 = cq * (world.p0 - pos);
 					s.orientation = cq * world.orientation;
 					break;
-				case T::NK_CAPSULE3D:
-				case T::NK_SEGMENT2D:
-				case T::NK_CAPSULE2D:
+				case T::NK_ShapeType_Capsule_3D:
+				case T::NK_ShapeType_Segment_2D:
+				case T::NK_ShapeType_Capsule_2D:
 					s.p0 = cq * (world.p0 - pos);
 					s.p1 = cq * (world.p1 - pos);
 					break;
-				case T::NK_CYLINDER3D:
-				case T::NK_CONE3D:
+				case T::NK_ShapeType_Cylinder_3D:
+				case T::NK_ShapeType_Cone_3D:
 					s.p0 = cq * (world.p0 - pos);
 					s.p1 = cq * world.p1;
 					break;
@@ -215,8 +215,8 @@ namespace nkentseu {
 			// (2026-10-01) La CHAINE 2D aussi : elle ne possedait pas plus ses sommets
 			// que le polygone, et un decor concave cree depuis un tampon de
 			// l'appelant (Unkeny, AjouterCorps) aurait pointe dans une pile morte.
-			const bool chaine = shape.type == NkShapeType::NK_CHAIN2D && shape.verts != nullptr && shape.vertCount >= 2u;
-			const bool polygone = ((shape.type == NkShapeType::NK_POLYGON2D || shape.type == NkShapeType::NK_TRIANGLE2D) &&
+			const bool chaine = shape.type == NkShapeType::NK_ShapeType_Chain_2D && shape.verts != nullptr && shape.vertCount >= 2u;
+			const bool polygone = ((shape.type == NkShapeType::NK_ShapeType_Polygon_2D || shape.type == NkShapeType::NK_ShapeType_Triangle_2D) &&
 								   shape.verts != nullptr && shape.vertCount >= 3u) ||
 								  chaine;
 			if (polygone) {
@@ -245,7 +245,7 @@ namespace nkentseu {
 			// restait DROITE pour les corps rigides, quand les particules (qui
 			// passent par NkTransformShape) la voyaient inclinee. Angle nul : rien
 			// ne change, au bit pres.
-			if (def.type == NkBodyType::STATIC && shape.type == NkShapeType::NK_BOX2D &&
+			if (def.type == NkBodyType::STATIC && shape.type == NkShapeType::NK_ShapeType_Box_2D &&
 				(def.orientation.z != 0.f || def.orientation.x != 0.f || def.orientation.y != 0.f))
 				formeMonde.rotation = shape.rotation + 2.f * nkentseu::math::NkAtan2(def.orientation.z, def.orientation.w);
 			b.collisionId = mCollision.AddBody(formeMonde, def.layer, def.mask, def.user);

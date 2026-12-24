@@ -105,6 +105,7 @@ namespace nkentseu {
 		 * @brief Versions optimisées des fonctions de base
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Copie mémoire ultra-performante (choix automatique du backend SIMD)
 		 * @param dst Destination (doit être alignée 64 bytes pour performance max)
@@ -114,9 +115,9 @@ namespace nkentseu {
 		 * @note Pour petites copies (< 64 bytes) : fallback scalar pour éviter overhead
 		 * @ingroup MemorySIMDOps
 		 */
-		NKENTSEU_MEMORY_API
 		void NkMemoryCopySIMD(void *dst, const void *src, nk_size bytes) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Déplacement mémoire avec gestion de chevauchement (SIMD)
 		 * @param dst Destination
@@ -126,9 +127,9 @@ namespace nkentseu {
 		 * @note Plus lent que NkMemoryCopySIMD si pas de chevauchement (overhead de détection)
 		 * @ingroup MemorySIMDOps
 		 */
-		NKENTSEU_MEMORY_API
 		void NkMemoryMoveSIMD(void *dst, const void *src, nk_size bytes) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Remplissage mémoire ultra-rapide (SIMD broadcast)
 		 * @param dst Buffer à remplir
@@ -137,7 +138,6 @@ namespace nkentseu {
 		 * @note 20x+ plus rapide que memset pour buffers > 1KB
 		 * @ingroup MemorySIMDOps
 		 */
-		NKENTSEU_MEMORY_API
 		void NkMemorySetSIMD(void *dst, int value, nk_size bytes) noexcept;
 
 		/**
@@ -154,6 +154,7 @@ namespace nkentseu {
 		template <typename DstType, typename SrcType>
 		NKENTSEU_MEMORY_API void NkMemoryCopyTypeSIMD(DstType *dst, const SrcType *src, nk_size count) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Transposition de matrice optimisée (SOA↔AOS conversion)
 		 * @param dst Buffer de destination (rows × cols × elementSize bytes)
@@ -165,7 +166,6 @@ namespace nkentseu {
 		 * @note In-place non supporté : dst et src doivent être disjoints
 		 * @ingroup MemorySIMDOps
 		 */
-		NKENTSEU_MEMORY_API
 		void NkMemoryTransposeSIMD(void *dst, const void *src, nk_size rows, nk_size cols,
 								   nk_size elementSize) noexcept;
 
@@ -177,6 +177,7 @@ namespace nkentseu {
 		 * @brief Fonctions spécialisées pour sécurité, hachage, recherche
 		 */
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Comparaison constante en temps (timing attack resistant)
 		 * @param a Premier buffer
@@ -187,9 +188,9 @@ namespace nkentseu {
 		 * @note Essentiel pour comparaison de mots de passe, tokens, signatures crypto
 		 * @ingroup MemorySIMDAdvanced
 		 */
-		NKENTSEU_MEMORY_API
 		int NkMemoryCompareConstantTime(const void *a, const void *b, nk_size bytes) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Recherche de pattern ultra-rapide (Boyer-Moore + SIMD)
 		 * @param haystack Buffer à parcourir
@@ -201,10 +202,10 @@ namespace nkentseu {
 		 * @note Pré-traite le pattern pour table de sauts (overhead initial)
 		 * @ingroup MemorySIMDAdvanced
 		 */
-		NKENTSEU_MEMORY_API
 		void *NkMemorySearchPatternSIMD(const void *haystack, nk_size haystackSize, const void *needle,
 										nk_size needleSize) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Calcul CRC32 ultra-rapide (table lookup + SIMD si disponible)
 		 * @param data Données à hasher
@@ -214,9 +215,9 @@ namespace nkentseu {
 		 * @note Table de 256 entrées initialisée lazy (thread-safe)
 		 * @ingroup MemorySIMDAdvanced
 		 */
-		NKENTSEU_MEMORY_API
 		nk_uint32 NkMemoryCRC32SIMD(const void *data, nk_size bytes) noexcept;
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Hash non-cryptographique ultra-rapide (xxHash-like, SIMD-optimized)
 		 * @param data Données à hasher
@@ -226,7 +227,6 @@ namespace nkentseu {
 		 * @note Non cryptographique : pour tables de hachage, checksum, pas pour sécurité
 		 * @ingroup MemorySIMDAdvanced
 		 */
-		NKENTSEU_MEMORY_API
 		nk_uint64 NkMemoryHashSIMD(const void *data, nk_size bytes) noexcept;
 
 	} // namespace memory

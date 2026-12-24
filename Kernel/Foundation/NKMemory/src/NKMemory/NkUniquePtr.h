@@ -58,6 +58,7 @@ namespace nkentseu {
 				 *       Le deleter garde l'allocateur ; la destruction passe par ~T() de la base,
 				 *       donc la base doit avoir un destructeur virtuel (comme std::default_delete).
 				 *       Banc : NKMemory/tests/test_uniqueptr_conversion.cpp.
+				 * @param other Le deleter du type dérivé ; son allocateur est repris.
 				 */
 				template <typename U, typename = traits::NkEnableIf_t<traits::NkIsBaseOf_v<T, U> && !traits::NkIsSame_v<T, U>>>
 				NkDefaultDelete(const NkDefaultDelete<U> &other) noexcept : allocator(other.allocator) {
@@ -170,7 +171,11 @@ namespace nkentseu {
 					: mPtr(other.Release()), mDeleter(static_cast<Deleter &&>(other.mDeleter)) {
 				}
 
-				/** @brief Opérateur d'assignation par mouvement */
+				/**
+				 * @brief Opérateur d'assignation par mouvement
+				 * @param other Le pointeur source ; il est vidé (son objet et son deleter passent à celui-ci).
+				 * @return *this. L'objet détenu avant est détruit, sauf en auto-affectation.
+				 */
 				NkUniquePtr &operator=(NkUniquePtr &&other) noexcept {
 					if (this != &other) {
 						Reset(other.Release());
@@ -184,6 +189,7 @@ namespace nkentseu {
 				 * @note Seulement si T est une base de U (NkIsBaseOf) : Derivee -> Base.
 				 *       Le deleter de la source est converti (NkDefaultDelete<U> -> NkDefaultDelete<T>).
 				 *       Banc : NKMemory/tests/test_uniqueptr_conversion.cpp.
+				 * @param other Le pointeur du type dérivé ; il est vidé, son objet et son deleter passent à celui-ci.
 				 */
 				template <typename U, typename E,
 						  typename = traits::NkEnableIf_t<traits::NkIsBaseOf_v<T, U> && !traits::NkIsSame_v<T, U>>>
@@ -191,7 +197,11 @@ namespace nkentseu {
 					: mPtr(other.Release()), mDeleter(static_cast<E &&>(other.GetDeleter())) {
 				}
 
-				/** @brief Affectation par mouvement depuis NkUniquePtr<U> (Derivee -> Base) */
+				/**
+				 * @brief Affectation par mouvement depuis NkUniquePtr<U> (Derivee -> Base)
+				 * @param other Le pointeur du type dérivé ; il est vidé, son objet et son deleter passent à celui-ci.
+				 * @return *this. L'objet détenu avant est détruit.
+				 */
 				template <typename U, typename E,
 						  typename = traits::NkEnableIf_t<traits::NkIsBaseOf_v<T, U> && !traits::NkIsSame_v<T, U>>>
 				NkUniquePtr &operator=(NkUniquePtr<U, E> &&other) noexcept {
@@ -221,22 +231,34 @@ namespace nkentseu {
 				// @name Accès et interrogation
 				// =================================================================
 
-				/** @brief Retourne le pointeur brut géré (peut être nullptr) */
+				/**
+				 * @brief Retourne le pointeur brut géré (peut être nullptr)
+				 * @return Le pointeur brut géré, ou nullptr ; la possession reste à ce NkUniquePtr.
+				 */
 				[[nodiscard]] pointer Get() const noexcept {
 					return mPtr;
 				}
 
-				/** @brief Retourne une référence au deleter (pour inspection/modification) */
+				/**
+				 * @brief Retourne une référence au deleter (pour inspection/modification)
+				 * @return Une référence modifiable vers le deleter.
+				 */
 				[[nodiscard]] Deleter &GetDeleter() noexcept {
 					return mDeleter;
 				}
 
-				/** @brief Retourne une référence constante au deleter (lecture seule) */
+				/**
+				 * @brief Retourne une référence constante au deleter (lecture seule)
+				 * @return Une référence constante vers le deleter.
+				 */
 				[[nodiscard]] const Deleter &GetDeleter() const noexcept {
 					return mDeleter;
 				}
 
-				/** @brief Teste si le pointeur est valide (non-null) */
+				/**
+				 * @brief Teste si le pointeur est valide (non-null)
+				 * @return Vrai si le pointeur géré n'est pas nul.
+				 */
 				[[nodiscard]] nk_bool IsValid() const noexcept {
 					return mPtr != nullptr;
 				}
@@ -246,12 +268,18 @@ namespace nkentseu {
 					return mPtr != nullptr;
 				}
 
-				/** @brief Déférencement : accès à l'objet pointé */
+				/**
+				 * @brief Déférencement : accès à l'objet pointé
+				 * @return Une référence vers l'objet pointé (non vérifié : le pointeur ne doit pas être nul).
+				 */
 				[[nodiscard]] element_type &operator*() const noexcept {
 					return *mPtr;
 				}
 
-				/** @brief Accès membre : équivalent à Get()->member */
+				/**
+				 * @brief Accès membre : équivalent à Get()->member
+				 * @return Le pointeur brut géré (non vérifié : il ne doit pas être nul pour accéder à un membre).
+				 */
 				[[nodiscard]] pointer operator->() const noexcept {
 					return mPtr;
 				}

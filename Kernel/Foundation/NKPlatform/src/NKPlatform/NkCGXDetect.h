@@ -17,7 +17,7 @@
 //  - Utilise NKPlatform/NkArchDetect.h pour détection architecture CPU
 //  - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
