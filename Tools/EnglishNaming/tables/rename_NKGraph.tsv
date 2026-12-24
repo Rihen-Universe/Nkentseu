@@ -160,7 +160,7 @@ NKGraph	local	nkentseu::graph::detail::PutU64Hex()::chiffres	digits	Kernel/Runti
 NKGraph	function	nkentseu::textures::(anonymous)::ANoeud	ANode	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::ANoeud()::mot	word	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Accorder	Match	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Ajout	Add	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Ajout	Append	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Ajuster	Adjust	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Ajuster()::borner	clamp	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::AppelDuJson	CallOfJson	Kernel/Runtime/NKGraph	
@@ -215,7 +215,7 @@ NKGraph	local	nkentseu::textures::(anonymous)::Cles()::dedans	inside	Kernel/Runt
 NKGraph	local	nkentseu::textures::(anonymous)::Cles()::egal	equal	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Commande	Command	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Commande()::mot	word	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Commence	Begin	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Commence	StartsWith	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Comparer	Compare	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Comparer()::doux	soft	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Comparer()::genre	category	Kernel/Runtime/NKGraph	
@@ -278,8 +278,8 @@ NKGraph	parameter	nkentseu::textures::(anonymous)::DansListe()::liste	list	Kerne
 NKGraph	parameter	nkentseu::textures::(anonymous)::DansListe()::mot	word	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Debrancher	Disconnect	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::Debrancher()::entree	input	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Debut	Start	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Debute	Begin	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Debut	Head	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Debute	StartsWith	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::Debute()::mot	word	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Decrire	Describe	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Decrire()::matiere	material	Kernel/Runtime/NKGraph	
@@ -308,7 +308,7 @@ NKGraph	function	nkentseu::textures::(anonymous)::Ecart	Diff	Kernel/Runtime/NKGr
 NKGraph	function	nkentseu::textures::(anonymous)::Eclaboussures	Splatter	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Eclaboussures()::dechire	torn	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Eclaboussures()::grosse	big	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Eclairer	Light	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Eclairer	Shade	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Eclairer()::Puis5	Then5	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::Eclairer()::fond	background	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Eclairer()::lampe	lamp	Kernel/Runtime/NKGraph	
@@ -503,7 +503,7 @@ NKGraph	parameter	nkentseu::textures::(anonymous)::LireOui()::nom	name	Kernel/Ru
 NKGraph	function	nkentseu::textures::(anonymous)::LireTexte	ReadText	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::LireTexte()::nom	name	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Longueur	Length	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Lum	Light	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Lum	Luminance	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Maille	Mesh	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Maille()::pente	slope	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Maille()::poil	hair	Kernel/Runtime/NKGraph	
@@ -613,7 +613,7 @@ NKGraph	parameter	nkentseu::textures::(anonymous)::PoserOui()::oui	yes	Kernel/Ru
 NKGraph	function	nkentseu::textures::(anonymous)::PoserTexte	PlaceText	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::PoserTexte()::defaut	fallback	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::PoserTexte()::nom	name	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Pousser	Push	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Pousser	PushCall	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::Pousser()::nom	name	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::PremierMot	FirstWord	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::PremierMot()::suite	rest	Kernel/Runtime/NKGraph	
@@ -765,7 +765,7 @@ NKGraph	parameter	nkentseu::textures::(anonymous)::Tire()::plus	more	Kernel/Runt
 NKGraph	function	nkentseu::textures::(anonymous)::Tourbillon	Swirl	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Tourbillon()::desordre	disorder	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::(anonymous)::Tourbillon()::rayon	radius	Kernel/Runtime/NKGraph	
-NKGraph	function	nkentseu::textures::(anonymous)::Toute	All	Kernel/Runtime/NKGraph	
+NKGraph	function	nkentseu::textures::(anonymous)::Toute	AnyShape	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::(anonymous)::Toute()::forme	shape	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Tremble	Jitter	Kernel/Runtime/NKGraph	
 NKGraph	function	nkentseu::textures::(anonymous)::Trier	Sort	Kernel/Runtime/NKGraph	
@@ -1284,7 +1284,7 @@ NKGraph	method	nkentseu::textures::NkTexDocument::OuvrirChantier	OpenJob
 NKGraph	method	nkentseu::textures::NkTexDocument::OuvrirLot	OpenBatch		
 NKGraph	method	nkentseu::textures::NkTexDocument::OuvrirPrise	OpenSocket		
 NKGraph	parameter	nkentseu::textures::NkTexDocument::OuvrirPrise()::reglage	setting	Kernel/Runtime/NKGraph	
-NKGraph	local	nkentseu::textures::NkTexDocument::Palette()::Lum	Light	Kernel/Runtime/NKGraph	
+NKGraph	local	nkentseu::textures::NkTexDocument::Palette()::Lum	Luminance	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexDocument::Palette()::cible	target	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexDocument::Palette()::pas	step	Kernel/Runtime/NKGraph	
 NKGraph	method	nkentseu::textures::NkTexDocument::PoserPrises	SetSockets		
@@ -1295,7 +1295,7 @@ NKGraph	field	nkentseu::textures::NkTexDocument::PoserPrises()::Fil::sortie	outp
 NKGraph	local	nkentseu::textures::NkTexDocument::PoserPrises()::fils	child	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::NkTexDocument::PoserPrises()::prises	sockets	Kernel/Runtime/NKGraph	
 NKGraph	method	nkentseu::textures::NkTexDocument::PoserReglage	SetSetting		
-NKGraph	local	nkentseu::textures::NkTexDocument::PoserReglage()::Lum	Light	Kernel/Runtime/NKGraph	
+NKGraph	local	nkentseu::textures::NkTexDocument::PoserReglage()::Lum	Luminance	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexDocument::PoserReglage()::Refus	Refusal	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexDocument::PoserReglage()::de	of	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexDocument::PoserReglage()::en	in	Kernel/Runtime/NKGraph	
@@ -1644,7 +1644,7 @@ NKGraph	local	nkentseu::textures::NkTexIASession::Paroles()::inconnus	unknown	Ke
 NKGraph	parameter	nkentseu::textures::NkTexIASession::Paroles()::reponse	answer	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexIASession::Paroles()::suite	rest	Kernel/Runtime/NKGraph	
 NKGraph	method	nkentseu::textures::NkTexIASession::Poser	Apply		
-NKGraph	local	nkentseu::textures::NkTexIASession::Poser()::Jouer	Apply	Kernel/Runtime/NKGraph	
+NKGraph	local	nkentseu::textures::NkTexIASession::Poser()::Jouer	ApplyLine	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexIASession::Poser()::avant	before	Kernel/Runtime/NKGraph	
 NKGraph	local	nkentseu::textures::NkTexIASession::Poser()::refus	refusal	Kernel/Runtime/NKGraph	
 NKGraph	parameter	nkentseu::textures::NkTexIASession::Poser()::rendu	render	Kernel/Runtime/NKGraph	
