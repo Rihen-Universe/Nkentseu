@@ -13,9 +13,14 @@
 namespace nkentseu {
 	namespace plan {
 
-		static constexpr nk_int64 NK_PLAN_SLAB = 2000;		///< épaisseur des dalles : 0,20 m (en unités de 0,1 mm)
-		static constexpr nk_int64 NK_PLAN_DOOR_HEIGHT = 21000; ///< hauteur des portes : 2,10 m (le format ne la dit pas)
-		static constexpr nk_int64 NK_PLAN_LOW_WALL_HEIGHT = 10000; ///< hauteur d'un muret : 1,00 m
+		/** @brief Épaisseur des dalles : 0,20 m, en unités de 0,1 mm. */
+		static constexpr nk_int64 NK_PLAN_SLAB = 2000;
+
+		/** @brief Hauteur des portes : 2,10 m, en unités (le format ne la dit pas). */
+		static constexpr nk_int64 NK_PLAN_DOOR_HEIGHT = 21000;
+
+		/** @brief Hauteur d'un muret : 1,00 m, en unités. */
+		static constexpr nk_int64 NK_PLAN_LOW_WALL_HEIGHT = 10000;
 
 		/**
 		 * @brief La nature d'une boîte ou d'un solide de la maquette : elle choisit sa matière et sa couleur dans les
@@ -34,15 +39,34 @@ namespace nkentseu {
 			NK_PlanBoxKind_Column			///< une colonne, ou le noyau d'un escalier tournant
 		};
 
-		static constexpr nk_int64 NK_PLAN_FRAME = 500;		///< la largeur d'un montant de cadre : 0,05 m
-		static constexpr nk_int64 NK_PLAN_FRAME_DEPTH = 700; ///< sa profondeur : 0,07 m
-		static constexpr nk_int64 NK_PLAN_GLASS = 200;		///< l'épaisseur d'un vitrage : 0,02 m
-		static constexpr nk_int64 NK_PLAN_DOOR_LEAF = 400;		///< l'épaisseur d'un vantail plein : 0,04 m
+		/** @brief Largeur d'un montant de cadre de fenêtre ou de porte : 0,05 m, en unités. */
+		static constexpr nk_int64 NK_PLAN_FRAME = 500;
+
+		/** @brief Profondeur d'un montant de cadre : 0,07 m, en unités. */
+		static constexpr nk_int64 NK_PLAN_FRAME_DEPTH = 700;
+
+		/** @brief Épaisseur d'un vitrage : 0,02 m, en unités. */
+		static constexpr nk_int64 NK_PLAN_GLASS = 200;
+
+		/** @brief Épaisseur d'un vantail plein : 0,04 m, en unités. */
+		static constexpr nk_int64 NK_PLAN_DOOR_LEAF = 400;
+
 		// (FORMES-2) les garde-corps des pièces ouvertes en hauteur, les acrotères des toits plats
-		static constexpr nk_int64 NK_PLAN_RAILING_HEIGHT = 10000;	 ///< un garde-corps : 1,00 m au-dessus du sol fini
-		static constexpr nk_int64 NK_PLAN_RAILING_THICKNESS = 500;	 ///< son épaisseur : 0,05 m
-		static constexpr nk_int64 NK_PLAN_RAILING_DROP = 10000;	 ///< posé quand le sol est à 1 m au moins au-dessus du terrain
-		static constexpr nk_int64 NK_PLAN_PARAPET_HEIGHT = 5000;		 ///< un acrotère : 0,50 m au-dessus du haut des murs
+
+		/** @brief Hauteur d'un garde-corps : 1,00 m au-dessus du sol fini, en unités. */
+		static constexpr nk_int64 NK_PLAN_RAILING_HEIGHT = 10000;
+
+		/** @brief Épaisseur d'un garde-corps : 0,05 m, en unités. */
+		static constexpr nk_int64 NK_PLAN_RAILING_THICKNESS = 500;
+
+		/**
+		 * @brief Chute à partir de laquelle un garde-corps est posé : le sol est à 1 m au moins au-dessus du terrain,
+		 * en unités.
+		 */
+		static constexpr nk_int64 NK_PLAN_RAILING_DROP = 10000;
+
+		/** @brief Hauteur d'un acrotère : 0,50 m au-dessus du haut des murs, en unités. */
+		static constexpr nk_int64 NK_PLAN_PARAPET_HEIGHT = 5000;
 
 		/**
 		 * @brief Une boîte de la maquette, alignée sur les axes : un maillage fermé de 12 triangles tournés vers

@@ -13,8 +13,11 @@
 namespace nkentseu {
 	namespace plan {
 
-		static constexpr nk_int32 NK_PLAN_SEGMENTS_PER_TURN = 48; ///< segments d'un tour complet
-		static constexpr double NK_PLAN_PI = 3.14159265358979323846; ///< pi, en double
+		/** @brief Nombre de segments d'un tour complet quand une courbe est découpée en droites. */
+		static constexpr nk_int32 NK_PLAN_SEGMENTS_PER_TURN = 48;
+
+		/** @brief Le nombre pi, en double. */
+		static constexpr double NK_PLAN_PI = 3.14159265358979323846;
 
 		/**
 		 * @brief Le sinus (celui de NKMath).

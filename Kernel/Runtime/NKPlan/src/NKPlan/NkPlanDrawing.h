@@ -40,8 +40,8 @@ namespace nkentseu {
 									   nk_int64 xA, nk_int64 yB);
 
 		/**
-		 * @brief Le plan de masse : le terrain, la rue au sud, l'emprise au sol de chaque bâtiment, ses reculs aux
-		 * quatre limites et le coefficient d'emprise au sol.
+		 * @brief Le plan de masse : le terrain, la rue le long du côté écrit (sud par défaut), l'emprise au sol de
+		 * chaque bâtiment, ses reculs aux quatre limites et le coefficient d'emprise au sol.
 		 * @param doc    Le plan ; il doit avoir un terrain (doc.hasTerrain).
 		 * @param number Le numéro de la page dans le dossier (cartouche).
 		 * @param total  Le nombre de pages du dossier (cartouche).

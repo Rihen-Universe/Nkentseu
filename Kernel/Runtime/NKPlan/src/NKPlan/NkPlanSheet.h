@@ -16,11 +16,30 @@ namespace nkentseu {
 		namespace sheet {
 
 			// La feuille, en centièmes de millimètre.
-			inline constexpr nk_int64 kW = 42000, kH = 29700;			  // A3 paysage
-			inline constexpr nk_int64 kZx0 = 3800, kZx1 = 28000;		  // la zone du plan (les cotes à gauche et en bas)
-			inline constexpr nk_int64 kZy0 = 3400, kZy1 = 25000;
-			inline constexpr nk_int64 kColumn = 30000;				  // la colonne de droite : légende, surfaces
-			inline constexpr nk_int64 kScales[] = {50, 75, 100, 125, 150, 200, 250, 500, 1000}; // les échelles permises (1:n)
+
+			/** @brief Largeur de la feuille A3 paysage : 420 mm, en centièmes de millimètre. */
+			inline constexpr nk_int64 kW = 42000;
+
+			/** @brief Hauteur de la feuille A3 paysage : 297 mm, en centièmes de millimètre. */
+			inline constexpr nk_int64 kH = 29700;
+
+			/** @brief Bord gauche de la zone du plan (les cotes sont à gauche et en bas), en centièmes de millimètre. */
+			inline constexpr nk_int64 kZx0 = 3800;
+
+			/** @brief Bord droit de la zone du plan, en centièmes de millimètre. */
+			inline constexpr nk_int64 kZx1 = 28000;
+
+			/** @brief Bord haut de la zone du plan, en centièmes de millimètre. */
+			inline constexpr nk_int64 kZy0 = 3400;
+
+			/** @brief Bord bas de la zone du plan, en centièmes de millimètre. */
+			inline constexpr nk_int64 kZy1 = 25000;
+
+			/** @brief Bord gauche de la colonne de droite (légende, surfaces), en centièmes de millimètre. */
+			inline constexpr nk_int64 kColumn = 30000;
+
+			/** @brief Les échelles permises, du plus grand au plus petit dessin : 1:n pour chaque n. */
+			inline constexpr nk_int64 kScales[] = {50, 75, 100, 125, 150, 200, 250, 500, 1000};
 
 			/**
 			 * @brief La division entière arrondie au plus proche, la moitié loin de zéro.
@@ -163,6 +182,8 @@ namespace nkentseu {
 				const char *background;	///< la couleur du sol (« #RRGGBB »)
 				const char *pattern;	///< le motif du sol (« lames », « carreaux », « hachures »), nul : aucun
 			};
+
+			/** @brief La table des usages connus, un par type de pièce (la légende suit l'ordre des pièces, pas celui-ci). */
 			inline constexpr Usage kUses[] = {
 				{"chambre", "Chambre", "#E8D3A9", "lames"},
 				{"sejour", "Séjour", "#F2E4C9", "carreaux"},
@@ -191,6 +212,7 @@ namespace nkentseu {
 				{"escalier_ext", "Escalier extérieur", "#C7B79D", "lames"},
 				{"vide", "Vide", "#FFFFFF", "hachures"},
 			};
+			/** @brief L'usage d'un type de pièce inconnu : gris, sans nom, sans motif. */
 			inline constexpr Usage kOther = {"", "", "#ECECEC", nullptr};
 
 			/**
@@ -485,7 +507,7 @@ namespace nkentseu {
 				}
 			}
 
-			// Les motifs de sol (lames, carreaux, hachures), en SVG, à mettre une fois dans les <defs> de la feuille.
+			/** @brief Les motifs de sol (lames, carreaux, hachures), en SVG, à mettre une fois dans les <defs> de la feuille. */
 			inline constexpr const char *kPatterns =
 				"<pattern id=\"lames\" width=\"6\" height=\"1.4\" patternUnits=\"userSpaceOnUse\"><path d=\"M0 1.4H6M3 0V0.7M0 0.7V1.4\" "
 				"stroke=\"#000\" stroke-opacity=\"0.13\" stroke-width=\"0.12\" fill=\"none\"/></pattern>\n"
