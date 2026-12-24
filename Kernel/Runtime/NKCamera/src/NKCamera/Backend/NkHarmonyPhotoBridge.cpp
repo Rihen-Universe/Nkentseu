@@ -1,10 +1,8 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkHarmonyPhotoBridge.cpp — HarmonyOS : le pont NAPI de la photo (voir l'en-tête).
-//
+// NkHarmonyPhotoBridge.cpp : HarmonyOS, le pont NAPI de la photo (voir l'en-tête).
+
 // NkHarmonyOS.h (NKWindow) appelle NkHarmonyOnNapiInitPhoto au chargement de la bibliothèque, par un symbole FAIBLE :
 // une application qui n'utilise pas NKCamera ne lie rien de ceci.
-// =============================================================================
 
 #include "NKCamera/Backend/NkHarmonyPhotoBridge.h"
 
@@ -141,16 +139,19 @@ namespace nkentseu {
 
 	} // namespace
 
+	// Le pont est posé quand ArkTS a donné ses fonctions.
 	bool NkHarmonyPhotoReady() {
 		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
 		return gOuvrir != nullptr && !gDossierPrive.Empty();
 	}
 
+	// Le dossier privé donné par ArkTS.
 	NkString NkHarmonyPhotoFilesDir() {
 		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
 		return gDossierPrive;
 	}
 
+	// Envoie la demande au fil de l'interface ; ArkTS la rend.
 	bool NkHarmonyPhotoPick(const NkString &folder, const NkString &slot, uint32 maxSide, uint32 maxCount) {
 		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
 		if (!gOuvrir)
@@ -166,14 +167,17 @@ namespace nkentseu {
 		return true;
 	}
 
+	// La permission, tenue à jour par ArkTS.
 	NkCameraPermission NkHarmonyCameraPermission() {
 		return NkCameraPermission(uint32(gPermission.Load()));
 	}
 
+	// La rotation de l'écran, tenue à jour par ArkTS.
 	int32 NkHarmonyDisplayRotation() {
 		return gRotation.Load();
 	}
 
+	// Pose la question par ArkTS ; la permission est en attente jusqu'à la réponse.
 	bool NkHarmonyAskCamera() {
 		threading::NkScopedLock<threading::NkMutex> lk(gVerrou);
 		if (!gDemander)
@@ -182,6 +186,7 @@ namespace nkentseu {
 		return napi_call_threadsafe_function(gDemander, nullptr, napi_tsfn_nonblocking) == napi_ok;
 	}
 
+	// L'arrière-plan, tenu à jour par ArkTS.
 	bool NkHarmonyInBackground() {
 		return gDerriere.Load();
 	}

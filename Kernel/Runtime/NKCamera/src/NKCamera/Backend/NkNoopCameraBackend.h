@@ -1,8 +1,23 @@
+// NkNoopCameraBackend.h : le dorsal vide, pour les serveurs, les bancs et les plateformes sans caméra.
+
+/**
+ * @file NkNoopCameraBackend.h
+ * @brief NkNoopCameraBackend : aucune caméra listée, un flux « ouvert » qui ne livre aucune image ; photo et enregistrement échouent.
+ * @defgroup CameraBackends Dorsaux de plateforme
+ * @ingroup NKCamera
+ *
+ * Un dorsal par plateforme, dans src/NKCamera/Backend/ ; NkCameraSystem choisit le sien à la compilation
+ * (NkCameraBackend).
+ */
+
 #pragma once
-// NkNoopCameraBackend.h — Stub headless (serveurs, tests, plateformes non supportées)
 #include "NKCamera/NKICameraBackend.h"
 
 namespace nkentseu {
+	/**
+	 * @brief Le dorsal vide : Init réussit, la liste des caméras est vide, StartStreaming réussit sans jamais livrer d'image, photo et enregistrement échouent.
+	 * @ingroup CameraBackends
+	 */
 	class NkNoopCameraBackend : public NKICameraBackend {
 		public:
 			bool Init() override {

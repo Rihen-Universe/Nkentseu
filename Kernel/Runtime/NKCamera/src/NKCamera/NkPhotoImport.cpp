@@ -1,7 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkPhotoImport.cpp — examiner, décoder, redresser, réduire et réécrire une image venue du dehors
-// =============================================================================
+// NkPhotoImport.cpp : examiner, décoder, redresser, réduire et réécrire une image venue du dehors.
 
 #include "NKCamera/NkPhotoImport.h"
 
@@ -82,7 +80,7 @@ namespace nkentseu {
 			}
 		}
 
-		/// Étiquette « Orientation » (0x0112) d'un bloc Exif. `d` et `n` : le contenu du segment APP1. 1 si absente.
+		// Étiquette « Orientation » (0x0112) d'un bloc Exif. `d` et `n` : le contenu du segment APP1. 1 si absente.
 		int32 OrientationExif(const uint8 *d, usize n) noexcept {
 			if (n < 14 || !Egal(d, "Exif\0\0", 6))
 				return 1;
@@ -157,7 +155,7 @@ namespace nkentseu {
 			}
 		}
 
-		/// Bloc EXIF (TIFF, sans « Exif\0\0 ») du premier APP1 qui en porte un, son étiquette d'orientation remise à 1.
+		// Bloc EXIF (TIFF, sans « Exif\0\0 ») du premier APP1 qui en porte un, son étiquette d'orientation remise à 1.
 		void PrendreExif(const uint8 *d, usize n, NkVector<nk_uint8> &exif) noexcept {
 			usize pos = 2;
 			while (pos + 4 <= n && d[pos] == 0xFF) {
@@ -202,8 +200,8 @@ namespace nkentseu {
 			p[3] = uint8(v);
 		}
 
-		/// Recopie une image encodée en y glissant le bloc EXIF : APP1 derrière le début d'un JPEG, « eXIf » derrière
-		/// l'en-tête d'un PNG. Un bloc trop gros pour un APP1 (64 Ko) n'est pas écrit : l'image passe avant.
+		// Recopie une image encodée en y glissant le bloc EXIF : APP1 derrière le début d'un JPEG, « eXIf » derrière
+		// l'en-tête d'un PNG. Un bloc trop gros pour un APP1 (64 Ko) n'est pas écrit : l'image passe avant.
 		void GlisserExif(const uint8 *octets, usize taille, const NkVector<nk_uint8> &exif, bool jpeg,
 						 NkVector<nk_uint8> &tampon) noexcept {
 			const usize tete = jpeg ? 2 : 33; // FFD8 ; signature (8) et IHDR (25)
@@ -277,6 +275,7 @@ namespace nkentseu {
 
 	} // namespace
 
+	// Le jeton d'une erreur, lu dans la table partagée avec Java et ArkTS.
 	const char *NkPhotoErrorToken(NkPhotoError error) noexcept {
 		for (const NkJetonErreur &j : kJetons) {
 			if (j.error == error)
@@ -285,6 +284,7 @@ namespace nkentseu {
 		return "aucune";
 	}
 
+	// L'erreur d'un jeton ; un jeton inconnu est un refus.
 	NkPhotoError NkPhotoErrorFromToken(const NkString &token) noexcept {
 		for (const NkJetonErreur &j : kJetons) {
 			if (token == j.token)
@@ -294,6 +294,7 @@ namespace nkentseu {
 		return NkPhotoError::NK_PHOTO_ERROR_CORRUPT;
 	}
 
+	// Reconnaît le format par sa signature et lit l'en-tête, sans décoder.
 	NkPhotoProbeResult NkPhotoProbe(const uint8 *data, usize size) noexcept {
 		NkPhotoProbeResult r;
 		if (!data || size < 12)
@@ -445,6 +446,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Juge le poids avant la lecture, puis importe depuis la mémoire.
 	bool NkPhotoImportFile(const NkString &path, const NkPhotoImportOptions &options, NkPhotoImportResult &out) noexcept {
 		out = NkPhotoImportResult{};
 		out.error = NkPhotoError::NK_PHOTO_ERROR_UNREADABLE;
@@ -464,6 +466,7 @@ namespace nkentseu {
 		return NkPhotoImportMemory(octets.Data(), octets.Size(), options, out);
 	}
 
+	// Encode, recompresse ou réduit jusqu'à tenir, puis écrit par un fichier provisoire renommé.
 	NkPhotoError NkPhotoSave(const NkImage &image, const NkString &path, const NkPhotoSaveOptions &options) noexcept {
 		if (!image.IsValid() || path.Empty())
 			return NkPhotoError::NK_PHOTO_ERROR_WRITE_FAILED;
@@ -507,6 +510,7 @@ namespace nkentseu {
 		return NkPhotoError::NK_PHOTO_ERROR_TOO_LARGE;
 	}
 
+	// Tourne dans le sens horaire, puis retourne en miroir si demandé.
 	NkImage NkPhotoOrient(const NkImage &source, int32 clockwise, bool mirror) noexcept {
 		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_RGBA32)
 			return NkImage();
@@ -549,6 +553,7 @@ namespace nkentseu {
 		return sortie;
 	}
 
+	// Borne le rectangle, recadre, ramène à la taille voulue, puis découpe le disque si demandé.
 	NkImage NkPhotoCrop(const NkImage &source, const NkPhotoCropRect &rect, uint32 outW, uint32 outH, bool round) noexcept {
 		if (!source.IsValid() || source.Format() != NkImagePixelFormat::NK_RGBA32 || outW == 0 || outH == 0)
 			return NkImage();
@@ -592,6 +597,7 @@ namespace nkentseu {
 		return coupe;
 	}
 
+	// Le plus grand rectangle centré du rapport voulu.
 	NkPhotoCropRect NkPhotoCoverRect(uint32 sourceW, uint32 sourceH, float32 aspect) noexcept {
 		NkPhotoCropRect r;
 		r.width = float32(sourceW);

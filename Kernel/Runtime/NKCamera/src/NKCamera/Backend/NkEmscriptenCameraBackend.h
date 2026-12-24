@@ -1,19 +1,25 @@
+// NkEmscriptenCameraBackend.h : le dorsal Web de la capture caméra (getUserMedia).
+
+/**
+ * @file NkEmscriptenCameraBackend.h
+ * @brief NkEmscriptenCameraBackend : le flux du navigateur dessiné sur un canevas, copié dans la mémoire WASM et livré
+ *        en RGBA8.
+ * @ingroup CameraBackends
+ *
+ * Pipeline :
+ *   navigator.mediaDevices.getUserMedia({ video: { ... } })
+ *     -> <video> caché srcObject = stream
+ *     -> drawImage(video) sur <canvas> à fps cible
+ *     -> ctx.getImageData(...).data (Uint8ClampedArray RGBA)
+ *     -> Module.HEAPU8.set(...) vers buffer WASM
+ *     -> appel C export _nkcam_em_on_frame(w, h, ts)
+ *
+ * Limitations : pas de thread (single main loop), pas d'IMU, pas
+ * d'enregistrement vidéo natif (utiliser IMAGE_SEQUENCE_ONLY si besoin).
+ * HTTPS requis pour getUserMedia (sauf localhost).
+ */
+
 #pragma once
-// =============================================================================
-// NkEmscriptenCameraBackend.h — Capture caméra Web via getUserMedia
-//
-// Pipeline :
-//   navigator.mediaDevices.getUserMedia({ video: { ... } })
-//     -> <video> caché srcObject = stream
-//     -> drawImage(video) sur <canvas> à fps cible
-//     -> ctx.getImageData(...).data (Uint8ClampedArray RGBA)
-//     -> Module.HEAPU8.set(...) vers buffer WASM
-//     -> appel C export _nkcam_em_on_frame(w, h, ts)
-//
-// Limitations : pas de thread (single main loop), pas d'IMU, pas
-// d'enregistrement vidéo natif (utiliser IMAGE_SEQUENCE_ONLY si besoin).
-// HTTPS requis pour getUserMedia (sauf localhost).
-// =============================================================================
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
@@ -28,6 +34,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le dorsal Web : getUserMedia, un canevas caché, et une copie RGBA8 par image.
+	 * @ingroup CameraBackends
+	 */
 	class NkEmscriptenCameraBackend : public NKICameraBackend {
 		public:
 			NkEmscriptenCameraBackend() {
@@ -202,6 +212,12 @@ namespace nkentseu {
 			}
 
 			// -- Pump interne appelé par JS (export C) ---------------------------------
+			/**
+			 * @brief Livre l'image que JavaScript vient de copier dans le tampon : la copie dans la dernière image, puis appelle la fonction des images.
+			 * @param w la largeur, en pixels
+			 * @param h la hauteur, en pixels
+			 * @param tsUs l'horodatage, en microsecondes
+			 */
 			void EmOnFrame(uint32 w, uint32 h, uint64 tsUs) {
 				NkCameraFrame f;
 				f.width = w;

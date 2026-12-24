@@ -1,8 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// test_photo.cpp — banc « choisir une image » et « appareil photo », sans fenêtre, sans vraie caméra, sans image
-// personnelle : tout est fabriqué ici (images) ou simulé (NkSyntheticCameraBackend, fournisseur de choix du banc).
-// =============================================================================
+// test_photo.cpp : le banc de « choisir une image » et de « l'appareil photo », sans fenêtre, sans vraie caméra, sans
+// image personnelle : tout est fabriqué ici (images) ou simulé (NkSyntheticCameraBackend, fournisseur de choix du banc).
 
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>
@@ -48,7 +46,7 @@ namespace {
 		return 5;
 	}
 
-	/// Les quatre coins, lus à un huitième du bord : haut gauche, haut droite, bas gauche, bas droite.
+	// Les quatre coins, lus à un huitième du bord : haut gauche, haut droite, bas gauche, bas droite.
 	int32 Coins(const NkImage &im) {
 		if (!im.IsValid())
 			return -1;
@@ -87,8 +85,8 @@ namespace {
 		return v;
 	}
 
-	/// JPEG dont l'étiquette EXIF vaut `orientation`, et dont les pixels sont rangés COMME LE DIT la norme :
-	/// « la ligne 0 est le côté visuel A, la colonne 0 est le côté visuel B ».
+	// JPEG dont l'étiquette EXIF vaut `orientation`, et dont les pixels sont rangés COMME LE DIT la norme :
+	// « la ligne 0 est le côté visuel A, la colonne 0 est le côté visuel B ».
 	NkVector<uint8> EnJPEGOriente(const NkImage &droite, int32 orientation) {
 		const int32 w = droite.Width();
 		const int32 h = droite.Height();
@@ -158,7 +156,7 @@ namespace {
 		return true;
 	}
 
-	/// Les `lignes` premières lignes de deux images RGBA8 de même largeur, au pixel.
+	// Les `lignes` premières lignes de deux images RGBA8 de même largeur, au pixel.
 	bool MemesLignes(const NkImage &a, const NkImage &b, int32 lignes) {
 		if (!a.IsValid() || !b.IsValid() || a.Width() != b.Width() || a.Height() < lignes || b.Height() < lignes)
 			return false;
@@ -171,7 +169,7 @@ namespace {
 		return true;
 	}
 
-	/// Le fichier coupé aux num/den de sa longueur : une photo dont la copie s'est arrêtée.
+	// Le fichier coupé aux num/den de sa longueur : une photo dont la copie s'est arrêtée.
 	NkVector<uint8> Couper(const NkVector<uint8> &v, int32 num, int32 den) {
 		NkVector<uint8> c;
 		c.Resize(v.Size() * usize(num) / usize(den));
@@ -179,8 +177,8 @@ namespace {
 		return c;
 	}
 
-	/// Le fichier entier, dont un morceau des données (au-delà de la moitié) a été écrasé : une carte mémoire usée.
-	/// Aucun octet 0xFF n'est posé : la structure reste bonne, seul le contenu ment.
+	// Le fichier entier, dont un morceau des données (au-delà de la moitié) a été écrasé : une carte mémoire usée.
+	// Aucun octet 0xFF n'est posé : la structure reste bonne, seul le contenu ment.
 	NkVector<uint8> Corrompre(const NkVector<uint8> &v) {
 		NkVector<uint8> c = v;
 		uint32 h = 12345u;
@@ -191,7 +189,7 @@ namespace {
 		return c;
 	}
 
-	/// Le « système » du banc : il répond ce qu'on lui dit, sans ouvrir de fenêtre.
+	// Le « système » du banc : il répond ce qu'on lui dit, sans ouvrir de fenêtre.
 	class FournisseurDuBanc : public NkIPhotoPickProvider {
 		public:
 			int32 reponse = 0; // 0 rien encore, 1 image, 2 annule, 3 impossible, 4 original recopié (téléphone)
@@ -597,8 +595,8 @@ TEST_CASE(NKPhotoOptions, LaDemandeVaJusquAuSelecteur) {
 	}
 }
 
-/// Android lit une photo aux données écrasées sans rien en dire : le jeu doit l'apprendre quand même, et l'image du
-/// système reste quand elle est bonne.
+// Android lit une photo aux données écrasées sans rien en dire : le jeu doit l'apprendre quand même, et l'image du
+// système reste quand elle est bonne.
 TEST_CASE(NKPhotoOptions, LeSystemeNeDitPasTout) {
 	const NkString d = Dossier("systeme");
 	const NkString source = Dossier("dehors4") + "/photo";

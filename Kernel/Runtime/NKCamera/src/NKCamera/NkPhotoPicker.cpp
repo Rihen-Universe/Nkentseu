@@ -1,7 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkPhotoPicker.cpp — « Choisir une image », par le sélecteur du système
-// =============================================================================
+// NkPhotoPicker.cpp : « Choisir une image » par le sélecteur du système ; la réponse passe par un fichier.
 
 #include "NKCamera/NkPhotoPicker.h"
 
@@ -180,7 +178,7 @@ namespace nkentseu {
 					return Appeler(&request, &folder);
 				}
 
-				/// Sans demande : dit seulement si l'activité de l'application sait ouvrir le sélecteur.
+				// Sans demande : dit seulement si l'activité de l'application sait ouvrir le sélecteur.
 				static bool Appeler(const NkPhotoPickRequest *request, const NkString *folder) {
 					if (!nk_android_global_app || !nk_android_global_app->activity)
 						return false;
@@ -272,11 +270,13 @@ namespace nkentseu {
 
 	} // namespace
 
+	// Le fournisseur donné n'est pas possédé ; sans lui, Open crée celui du système.
 	NkPhotoPicker::NkPhotoPicker(NkIPhotoPickProvider *provider) : mProvider(provider) {
 	}
 
 	NkPhotoPicker::~NkPhotoPicker() = default;
 
+	// Oui seulement là où un sélecteur existe.
 	bool NkPhotoPicker::IsAvailable() {
 		// On répond non là où le sélecteur manque, pour qu'un jeu ne montre pas un bouton mort. Android : oui si
 		// l'activité de l'application est NkNativeActivity (ou une fille), elle seule porte nkChoisirImage.
@@ -291,10 +291,12 @@ namespace nkentseu {
 #endif
 	}
 
+	// Le dossier privé des images.
 	void NkPhotoPicker::SetFolder(const NkString &folder) {
 		mFolder = folder;
 	}
 
+	// Le dossier posé, sinon celui du système sur téléphone, sinon rien.
 	NkString NkPhotoPicker::GetFolder() const {
 		if (!mFolder.Empty())
 			return mFolder;
@@ -309,10 +311,12 @@ namespace nkentseu {
 		return NkString();
 	}
 
+	// Le fichier de la réponse.
 	NkString NkPhotoPicker::ResultPath(const NkString &folder, const NkString &slot) {
 		return folder + "/" + slot + ".choix";
 	}
 
+	// Une réponse « choisie », une ligne par image.
 	bool NkPhotoPicker::WriteChosen(const NkString &folder, const NkString &slot, const NkVector<NkString> &files) {
 		NkString corps = "etat=choisie\n";
 		for (const NkString &f : files)
@@ -320,14 +324,17 @@ namespace nkentseu {
 		return PoserResultat(folder, slot, corps);
 	}
 
+	// Une réponse « annulée ».
 	bool NkPhotoPicker::WriteCancelled(const NkString &folder, const NkString &slot) {
 		return PoserResultat(folder, slot, "etat=annulee\n");
 	}
 
+	// Une réponse « refusée », avec son jeton.
 	bool NkPhotoPicker::WriteRefused(const NkString &folder, const NkString &slot, NkPhotoError error) {
 		return PoserResultat(folder, slot, NkString("etat=refusee\nraison=") + NkPhotoErrorToken(error) + "\n");
 	}
 
+	// Importe l'image, puis écrit la réponse qui en découle.
 	bool NkPhotoPicker::ImportInto(const NkString &folder, const NkPhotoPickRequest &request, const NkString &source) {
 		NkPhotoPickResult une;
 		const NkPhotoError erreur = Importer(folder, request, source, une);
@@ -343,10 +350,12 @@ namespace nkentseu {
 		return PoserResultat(folder, request.slot, corps);
 	}
 
+	// Le fichier de la demande.
 	NkString NkPhotoPicker::RequestPath(const NkString &folder, const NkString &slot) {
 		return folder + "/" + slot + ".demande";
 	}
 
+	// Efface l'ancienne réponse, écrit la demande, puis ouvre le sélecteur.
 	bool NkPhotoPicker::Open(const NkPhotoPickRequest &request) {
 		if (mState == NkPhotoPickState::NK_PHOTO_PICK_WAITING) {
 			mError = NkPhotoError::NK_PHOTO_ERROR_BUSY;
@@ -386,6 +395,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Cherche une réponse laissée pendant que l'application était morte.
 	bool NkPhotoPicker::Recover(const NkString &slot) {
 		const NkString dossier = GetFolder();
 		if (mState != NkPhotoPickState::NK_PHOTO_PICK_IDLE || dossier.Empty() || !NomValide(slot))
@@ -395,6 +405,7 @@ namespace nkentseu {
 		return !mWatchLate;
 	}
 
+	// Guette la réponse, plus souvent pendant un choix qu'après un Recover.
 	void NkPhotoPicker::Update() {
 		const bool attend = mState == NkPhotoPickState::NK_PHOTO_PICK_WAITING;
 		if (!attend && !(mWatchLate && mState == NkPhotoPickState::NK_PHOTO_PICK_IDLE))
@@ -407,6 +418,7 @@ namespace nkentseu {
 			mWatchLate = false;
 	}
 
+	// Lit la réponse, importe les fichiers bruts, puis pose l'état.
 	bool NkPhotoPicker::ReadResult() {
 		const NkString dossier = GetFolder();
 		const NkString chemin = ResultPath(dossier, mSlot);
@@ -525,6 +537,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Rend le résultat une fois et efface les images remplacées du même nom.
 	bool NkPhotoPicker::TakeResult(NkPhotoPickResult &out) {
 		if (mState != NkPhotoPickState::NK_PHOTO_PICK_CHOSEN)
 			return false;
@@ -550,6 +563,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Revient au repos, sauf pendant un choix.
 	void NkPhotoPicker::Reset() {
 		if (mState == NkPhotoPickState::NK_PHOTO_PICK_WAITING)
 			return;

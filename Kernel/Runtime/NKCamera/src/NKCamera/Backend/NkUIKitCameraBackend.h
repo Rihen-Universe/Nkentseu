@@ -1,5 +1,13 @@
+// NkUIKitCameraBackend.h : le dorsal iOS de la capture caméra (AVFoundation, et CMMotionManager pour l'orientation).
+
+/**
+ * @file NkUIKitCameraBackend.h
+ * @brief NkUIKitCameraBackend : AVFoundation pour le flux et la photo, CMMotionManager pour l'orientation. Le corps
+ *        est dans NkUIKitCameraBackend.mm.
+ * @ingroup CameraBackends
+ */
+
 #pragma once
-// NkUIKitCameraBackend.h — iOS AVFoundation + CMMotionManager IMU
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
@@ -12,6 +20,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le dorsal iOS : AVFoundation pour le flux et la photo, CMMotionManager pour l'orientation.
+	 * @ingroup CameraBackends
+	 */
 	class NkUIKitCameraBackend : public NKICameraBackend {
 		public:
 			NkUIKitCameraBackend();
@@ -81,7 +93,19 @@ namespace nkentseu {
 			}
 
 			// Appelé depuis le delegate ObjC
+			/**
+			 * @brief Reçoit une image d'AVFoundation, appelé par le délégué Objective-C, et la livre.
+			 * @param pixelBuffer le CVPixelBufferRef de l'image, passé sans son type
+			 * @param ts l'horodatage, en microsecondes
+			 */
 			void _OnVideoFrame(void *pixelBuffer, uint64 ts);
+			/**
+			 * @brief Reçoit le résultat d'une photo, appelé par le délégué Objective-C.
+			 * @param data les octets de la photo, ou nullptr
+			 * @param len leur nombre
+			 * @param ok vrai si la photo est prise
+			 * @param err le message d'erreur, ou nullptr
+			 */
 			void _OnPhotoCapture(void *data, size_t len, bool ok, const char *err);
 
 		private:

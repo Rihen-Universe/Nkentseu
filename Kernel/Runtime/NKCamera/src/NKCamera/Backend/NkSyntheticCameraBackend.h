@@ -1,51 +1,70 @@
-#pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkSyntheticCameraBackend.h — une caméra SANS caméra
-//
-// Pour les bancs (jamais la vraie caméra d'une machine), l'aperçu de l'éditeur et les émulateurs sans caméra.
-// Elle filme une scène connue : quatre quartiers de couleur (haut gauche rouge, haut droite vert, bas gauche bleu,
-// bas droite jaune) et un disque noir au centre. Une image retournée, couchée ou étirée se voit tout de suite.
-//
-// Le capteur est simulé par la GÉOMÉTRIE (des axes qu'on tourne avec l'appareil), pas par la formule qui redresse
-// l'image dans NkPhotoCamera : sinon la même erreur des deux côtés se compenserait et le banc serait vert pour rien.
-// =============================================================================
+// NkSyntheticCameraBackend.h : une caméra SANS caméra, pour les bancs, l'aperçu de l'éditeur et les émulateurs.
+
+/**
+ * @file NkSyntheticCameraBackend.h
+ * @brief NkSyntheticCameraBackend : un dorsal qui filme une scène connue, avec un capteur simulé par la géométrie et
+ *        une permission, des refus et des pannes réglables.
+ * @ingroup CameraBackends
+ *
+ * Pour les bancs (jamais la vraie caméra d'une machine), l'aperçu de l'éditeur et les émulateurs sans caméra.
+ * Elle filme une scène connue : quatre quartiers de couleur (haut gauche rouge, haut droite vert, bas gauche bleu,
+ * bas droite jaune) et un disque noir au centre. Une image retournée, couchée ou étirée se voit tout de suite.
+ *
+ * Le capteur est simulé par la GÉOMÉTRIE (des axes qu'on tourne avec l'appareil), pas par la formule qui redresse
+ * l'image dans NkPhotoCamera : sinon la même erreur des deux côtés se compenserait et le banc serait vert pour rien.
+ */
+
+#pragma once
 
 #include "NKCamera/NKICameraBackend.h"
 
 namespace nkentseu {
 
+	/**
+	 * @brief Une caméra simulée : scène connue, capteur simulé par la géométrie, permission et pannes réglables, compteurs lus par les bancs.
+	 * @ingroup CameraBackends
+	 */
 	class NkSyntheticCameraBackend : public NKICameraBackend {
 		public:
-			/// Ce que l'appareil simulé a, et ce qu'il refuse. Modifiable à tout moment.
+			/**
+			 * @brief Ce que l'appareil simulé a, et ce qu'il refuse. Modifiable à tout moment.
+			 * @ingroup CameraBackends
+			 */
 			struct Settings {
-					bool hasBack = true;
-					bool hasFront = true;
+					bool hasBack = true; ///< l'appareil a une caméra au dos
+					bool hasFront = true; ///< l'appareil a une caméra côté écran
 					int32 backSensor = 90;	 ///< capteur arrière d'un téléphone courant
 					int32 frontSensor = 270; ///< capteur avant d'un téléphone courant
-					int32 displayRotation = 0;
-					NkPixelFormat format = NkPixelFormat::NK_PIXEL_YUV420;
-					NkCameraPermission permission = NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED;
-					/// Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission.
+					int32 displayRotation = 0; ///< rotation de l'écran rendue par GetDisplayRotation
+					NkPixelFormat format = NkPixelFormat::NK_PIXEL_YUV420; ///< format des images livrées
+					NkCameraPermission permission = NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED; ///< état de la permission
+					/** Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission. */
 					NkCameraPermission answer = NkCameraPermission::NK_CAMERA_PERMISSION_GRANTED;
-					uint32 answerDelay = 2;
-					NkCameraErrorCode openError = NkCameraErrorCode::NK_CAMERA_ERROR_NONE;
+					uint32 answerDelay = 2; ///< lectures de la permission avant la réponse
+					NkCameraErrorCode openError = NkCameraErrorCode::NK_CAMERA_ERROR_NONE; ///< l'échec à simuler à l'ouverture
 					bool silent = false; ///< s'ouvre, mais ne livre jamais d'image
 					bool background = false; ///< l'application est passée derrière une autre
 			};
 
-			Settings settings;
+			Settings settings; ///< le réglage en cours
 
 			// ── Compteurs lus par les bancs ─────────────────────────────────────
-			uint32 openCount = 0;
-			uint32 closeCount = 0;
-			uint32 askCount = 0;
+			uint32 openCount = 0; ///< ouvertures du flux
+			uint32 closeCount = 0; ///< fermetures du flux
+			uint32 askCount = 0; ///< questions de permission posées
 
+			/**
+			 * @brief Dit si le flux est ouvert.
+			 * @return vrai dans l'état NK_CAM_STATE_STREAMING
+			 */
 			bool IsOpen() const {
 				return mState == NkCameraState::NK_CAM_STATE_STREAMING;
 			}
 
-			/// Une autre application prend la caméra pendant qu'on filme.
+			/**
+			 * @brief Une autre application prend la caméra pendant qu'on filme.
+			 */
 			void Interrupt() {
 				if (!IsOpen())
 					return;
@@ -194,7 +213,14 @@ namespace nkentseu {
 				return settings.background;
 			}
 
-			/// Couleur de la scène. X vers la droite, Y vers le HAUT, pour qui regarde dans le même sens que la caméra.
+			/**
+			 * @brief Couleur de la scène. X vers la droite, Y vers le HAUT, pour qui regarde dans le même sens que la caméra.
+			 * @param x l'abscisse dans la scène, le centre en 0 (le disque noir a pour rayon 0,3)
+			 * @param y l'ordonnée dans la scène, vers le haut
+			 * @param r reçoit le rouge
+			 * @param g reçoit le vert
+			 * @param b reçoit le bleu
+			 */
 			static void SceneColor(float32 x, float32 y, uint8 &r, uint8 &g, uint8 &b) {
 				if (x * x + y * y < 0.09f) {
 					r = g = b = 10;
@@ -227,7 +253,7 @@ namespace nkentseu {
 				liste.PushBack(traits::NkMove(d));
 			}
 
-			/// Tourne un axe de `quarts` quarts de tour dans le sens inverse des aiguilles.
+			// Tourne un axe de `quarts` quarts de tour dans le sens inverse des aiguilles.
 			static void Tourner(int32 quarts, float32 &x, float32 &y) {
 				for (int32 i = ((quarts % 4) + 4) % 4; i > 0; --i) {
 					const float32 ancien = x;

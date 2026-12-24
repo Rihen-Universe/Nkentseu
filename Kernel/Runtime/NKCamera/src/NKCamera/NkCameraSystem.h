@@ -1,23 +1,20 @@
+// NkCameraSystem.h : la façade de la capture caméra (une caméra à la fois) et NkMultiCamera (plusieurs à la fois).
+
+/**
+ * @file NkCameraSystem.h
+ * @brief NkCameraSystem, la façade unique de la capture caméra : énumérer, ouvrir une caméra, lire ses images,
+ *        photographier, enregistrer, régler, convertir en RGBA8 ; NkMultiCamera pour plusieurs caméras à la fois.
+ * @defgroup CameraSystem Système de caméra
+ * @ingroup NKCamera
+ *
+ * Chaque dorsal ouvre UNE caméra à la fois, choisie par NkCameraConfig::deviceIndex ; NkMultiCamera donne un dorsal
+ * indépendant à chaque caméra. Le dorsal est choisi à la compilation (NkCameraBackend).
+ *
+ * @note Le détail (cycle, images, file, enregistrement, caméra virtuelle) et un exemple :
+ *       Docs/reference/fr/NKCamera/NkCameraSystem.md.
+ */
+
 #pragma once
-// =============================================================================
-// NkCameraSystem.h â€” FaÃ§ade singleton de capture camÃ©ra + mapping virtuel
-//
-// MULTI-CAMÃ‰RAS : Chaque backend ouvre UNE camÃ©ra Ã  la fois (identifiÃ©e par
-// config.deviceIndex). Pour capturer depuis plusieurs camÃ©ras simultanÃ©ment,
-// utiliser NkMultiCamera (voir bas de fichier).
-//
-// ACCÃˆS Ã€ UNE CAMÃ‰RA PARMI PLUSIEURS :
-//   auto devices = cam.EnumerateDevices();
-//   // devices[0] = webcam principale
-//   // devices[1] = deuxiÃ¨me webcam
-//   NkCameraConfig cfg; cfg.deviceIndex = 1; // ouvrir la 2Ã¨me
-//   cam.StartStreaming(cfg);
-//
-// CAMÃ‰RA VIRTUELLE MAPPÃ‰E :
-//   cam.SetVirtualCameraMapping(true);
-//   cam.SetVirtualCamera(myCamera2D);
-//   // Chaque frame : si IMU disponible, mise Ã  jour automatique de myCamera2D
-// =============================================================================
 
 #include "NKICameraBackend.h"
 #include "NKPlatform/NkPlatformDetect.h"
@@ -48,6 +45,10 @@
 
 namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
+	/**
+	 * @brief Le dorsal de la plateforme compilée : NkWin32CameraBackend sous Windows, sinon celui de macOS, iOS, Android, HarmonyOS, Linux ou Emscripten, sinon NkNoopCameraBackend.
+	 * @ingroup CameraSystem
+	 */
 	using NkCameraBackend = NkWin32CameraBackend;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 	using NkCameraBackend = NkCocoaCameraBackend;
@@ -65,18 +66,26 @@ namespace nkentseu {
 	using NkCameraBackend = NkNoopCameraBackend;
 #endif
 
-	// Forward dÃ©clarations
+	// Forward déclarations
 	class NkCamera2D;
 
 	// ===========================================================================
-	// NkCameraSystem â€” Une camÃ©ra physique Ã  la fois (multi via NkMultiCamera)
+	// NkCameraSystem — Une caméra physique à la fois (multi via NkMultiCamera)
 	// ===========================================================================
 
+	/**
+	 * @brief La façade unique de la capture caméra : un dorsal de plateforme, une caméra ouverte à la fois, la dernière image, une file d'images, la photo, l'enregistrement et la caméra virtuelle.
+	 * @ingroup CameraSystem
+	 */
 	class NkCameraSystem {
 		public:
 			// -----------------------------------------------------------------------
 			// Singleton
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief L'instance unique, créée au premier appel.
+			 * @return l'instance
+			 */
 			static NkCameraSystem &Instance() {
 				static NkCameraSystem s;
 				return s;
@@ -86,150 +95,342 @@ namespace nkentseu {
 			NkCameraSystem &operator=(const NkCameraSystem &) = delete;
 
 			// -----------------------------------------------------------------------
-			// Cycle de vie (appelÃ© par NkSystem::Initialise / NkSystem::Close)
+			// Cycle de vie : Init et Shutdown sont appelés par l'application
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief Prépare le dorsal et branche la réception des images ; sans effet si le système est déjà prêt.
+			 * @return vrai si le système est prêt
+			 */
 			bool Init();
+			/**
+			 * @brief Arrête l'enregistrement et le flux, libère le dorsal et oublie la caméra virtuelle ; sans effet si le système n'est pas prêt.
+			 */
 			void Shutdown();
 
+			/**
+			 * @brief Dit si Init() a réussi.
+			 * @return vrai si le système est prêt
+			 */
 			bool IsReady() const {
 				return mReady;
 			}
 
 			// -----------------------------------------------------------------------
-			// Ã‰numÃ©ration de TOUS les pÃ©riphÃ©riques disponibles
+			// Énumération de TOUS les périphériques disponibles
 			//
-			// Retourne la liste complÃ¨te. Pour en choisir un, passer l'index dans
-			// NkCameraConfig::deviceIndex. L'index correspond Ã  devices[i].index.
+			// Retourne la liste complète. Pour en choisir un, passer l'index dans
+			// NkCameraConfig::deviceIndex. L'index correspond à devices[i].index.
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief Liste toutes les caméras disponibles.
+			 * @return les caméras ; une liste vide si le système n'est pas prêt
+			 */
 			NkVector<NkCameraDevice> EnumerateDevices();
+			/**
+			 * @brief Pose la fonction appelée quand une caméra est branchée ou débranchée (ignoré si le système n'est pas prêt).
+			 * @param cb la fonction, qui reçoit la nouvelle liste
+			 */
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb);
 
 			// -----------------------------------------------------------------------
-			// Streaming â€” ouvrir LE pÃ©riphÃ©rique de config.deviceIndex
+			// Streaming — ouvrir LE périphérique de config.deviceIndex
 			//
-			// Pour changer de camÃ©ra : StopStreaming() puis StartStreaming(newCfg)
+			// Pour changer de caméra : StopStreaming() puis StartStreaming(newCfg)
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief Ouvre la caméra `config.deviceIndex` et démarre le flux ; le réglage est complété par NkCameraConfig::Resolve, et sa demande de miroir est reportée sur chaque image.
+			 * @param config le réglage d'ouverture
+			 * @return vrai si le flux a démarré ; faux si le système n'est pas prêt ou si le dorsal refuse (cause : GetLastError())
+			 */
 			bool StartStreaming(const NkCameraConfig &config = {});
+			/**
+			 * @brief Arrête le flux et ferme la caméra.
+			 */
 			void StopStreaming();
+			/**
+			 * @brief L'état de la caméra.
+			 * @return l'état du dorsal, ou NK_CAM_STATE_CLOSED si le système n'est pas prêt
+			 */
 			NkCameraState GetState() const;
+			/**
+			 * @brief Dit si des images arrivent.
+			 * @return vrai dans les états NK_CAM_STATE_STREAMING et NK_CAM_STATE_RECORDING
+			 */
 			bool IsStreaming() const;
 
+			/**
+			 * @brief Pose la fonction appelée pour chaque image reçue, sur le fil qui la livre, avec la demande de miroir du flux.
+			 * @param cb la fonction ; vide pour n'en plus appeler
+			 */
 			void SetFrameCallback(NkFrameCallback cb);
 
-			// Thread-safe â€” copie la derniÃ¨re frame disponible
+			// Thread-safe — copie la dernière frame disponible
+			/**
+			 * @brief Copie la dernière image reçue, avec la demande de miroir du flux.
+			 * @param outFrame reçoit la copie
+			 * @return vrai si une image a déjà été reçue
+			 */
 			bool GetLastFrame(NkCameraFrame &outFrame);
 
-			// Queue thread-safe â€” recommandÃ© dans la boucle principale
+			// Queue thread-safe — recommandé dans la boucle principale
+			/**
+			 * @brief Active la file des images reçues ; quand elle est pleine, la plus ancienne sort.
+			 * @param maxQueueSize la taille de la file
+			 */
 			void EnableFrameQueue(uint32 maxQueueSize = 4);
+			/**
+			 * @brief Rend l'image la plus RÉCENTE de la file, puis vide la file.
+			 * @param outFrame reçoit l'image
+			 * @return vrai si la file n'était pas vide
+			 * @note Les images de la file ne portent pas la demande de miroir du flux, à la différence de GetLastFrame.
+			 */
 			bool DrainFrameQueue(NkCameraFrame &outFrame);
 
 			// -----------------------------------------------------------------------
 			// Capture photo
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief Prend une photo par le dorsal.
+			 * @param outResult reçoit le résultat
+			 * @return vrai si la photo est prise ; faux, avec « Camera not initialised », si le système n'est pas prêt
+			 */
 			bool CapturePhoto(NkPhotoCaptureResult &outResult);
-			// API conservÃ©e pour compatibilitÃ©, mais l'Ã©criture fichier est dÃ©sactivÃ©e.
+			// La photo s'écrit par SaveFrameToFile (NKImage) ; son format suit l'extension du chemin.
+			/**
+			 * @brief Prend une photo, ou à défaut reprend la dernière image reçue, et l'écrit dans un fichier.
+			 * @param path le fichier ; vide : GenerateAutoPath("photo", "png")
+			 * @return le chemin écrit, ou une chaîne vide en cas d'échec
+			 */
 			NkString CapturePhotoToFile(const NkString &path = "");
 
 			// -----------------------------------------------------------------------
-			// Enregistrement vidÃ©o
+			// Enregistrement vidéo
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief Démarre un enregistrement : suite d'images écrite par le système (IMAGE_SEQUENCE_ONLY), vidéo native du dorsal (VIDEO_ONLY), ou vidéo native puis repli en suite d'images (AUTO).
+			 * @param config le réglage ; un chemin vide devient GenerateAutoPath("video", container)
+			 * @return vrai si l'enregistrement a démarré
+			 */
 			bool StartVideoRecord(const NkVideoRecordConfig &config = {});
+			/**
+			 * @brief Arrête la suite d'images et l'enregistrement du dorsal.
+			 */
 			void StopVideoRecord();
+			/**
+			 * @brief Dit si un enregistrement est en cours (suite d'images ou vidéo native).
+			 * @return vrai pendant l'enregistrement
+			 */
 			bool IsRecording() const;
+			/**
+			 * @brief La durée de l'enregistrement en cours.
+			 * @return en secondes ; 0 si le système n'est pas prêt
+			 */
 			float GetRecordingDurationSeconds() const;
 
 			// -----------------------------------------------------------------------
-			// ContrÃ´les camÃ©ra physique
+			// Contrôles caméra physique
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief Active ou coupe la mise au point automatique, par le dorsal.
+			 * @param e vrai pour l'activer
+			 * @return vrai si le système est prêt et si le dorsal l'a appliquée
+			 */
 			bool SetAutoFocus(bool e);
+			/**
+			 * @brief Active ou coupe l'exposition automatique, par le dorsal.
+			 * @param e vrai pour l'activer
+			 * @return vrai si le système est prêt et si le dorsal l'a appliquée
+			 */
 			bool SetAutoExposure(bool e);
+			/**
+			 * @brief Active ou coupe la balance des blancs automatique, par le dorsal.
+			 * @param e vrai pour l'activer
+			 * @return vrai si le système est prêt et si le dorsal l'a appliquée
+			 */
 			bool SetAutoWhiteBalance(bool e);
+			/**
+			 * @brief Règle le zoom, par le dorsal.
+			 * @param level le niveau ; 1.0 = aucun zoom
+			 * @return vrai si le système est prêt et si le dorsal l'a appliqué
+			 */
 			bool SetZoom(float level); ///< 1.0 = aucun zoom
+			/**
+			 * @brief Active ou coupe le flash des photos, par le dorsal.
+			 * @param e vrai pour l'activer
+			 * @return vrai si le système est prêt et si le dorsal l'a appliqué
+			 */
 			bool SetFlash(bool e);
+			/**
+			 * @brief Allume ou éteint la torche, par le dorsal.
+			 * @param e vrai pour l'allumer
+			 * @return vrai si le système est prêt et si le dorsal l'a appliqué
+			 */
 			bool SetTorch(bool e);
+			/**
+			 * @brief Fait la mise au point sur un point de l'image, par le dorsal.
+			 * @param normX l'abscisse normalisée du point, transmise au dorsal
+			 * @param normY l'ordonnée normalisée du point, transmise au dorsal
+			 * @return vrai si le système est prêt et si le dorsal l'a appliquée
+			 */
 			bool SetFocusPoint(float normX, float normY);
 
 			// -----------------------------------------------------------------------
 			// Informations session courante
 			// -----------------------------------------------------------------------
+			/**
+			 * @brief La largeur des images du flux ouvert.
+			 * @return en pixels ; 0 si le système n'est pas prêt
+			 */
 			uint32 GetWidth() const;
+			/**
+			 * @brief La hauteur des images du flux ouvert.
+			 * @return en pixels ; 0 si le système n'est pas prêt
+			 */
 			uint32 GetHeight() const;
+			/**
+			 * @brief La cadence du flux ouvert.
+			 * @return en images par seconde ; 0 si le système n'est pas prêt
+			 */
 			uint32 GetFPS() const;
+			/**
+			 * @brief Le format des pixels livrés par le flux ouvert.
+			 * @return le format du dorsal ; NK_PIXEL_UNKNOWN si le système n'est pas prêt
+			 */
 			NkPixelFormat GetFormat() const;
+			/**
+			 * @brief La cause du dernier échec, en clair.
+			 * @return le message du dorsal ; « Camera system not initialised » si le système n'est pas prêt
+			 */
 			NkString GetLastError() const;
 
+			/**
+			 * @brief Le rang de la caméra demandée au dernier StartStreaming.
+			 * @return NkCameraConfig::deviceIndex du dernier StartStreaming
+			 */
 			uint32 GetCurrentDeviceIndex() const {
 				return mCurrentDeviceIndex;
 			}
 
+			/**
+			 * @brief Le dorsal, pour ce que la façade ne relaie pas.
+			 * @return le dorsal, jamais nul
+			 */
 			NKICameraBackend *GetBackend() {
 				return &mBackend;
 			}
 
+			/**
+			 * @brief Le dorsal, en lecture.
+			 * @return le dorsal, jamais nul
+			 */
 			const NKICameraBackend *GetBackend() const {
 				return &mBackend;
 			}
 
 			// -----------------------------------------------------------------------
-			// MAPPING CAMÃ‰RA VIRTUELLE â† CAMÃ‰RA RÃ‰ELLE (IMU)
+			// MAPPING CAMÉRA VIRTUELLE ← CAMÉRA RÉELLE (IMU)
 			//
-			// Quand activÃ©, les donnÃ©es d'orientation IMU de la camÃ©ra physique
-			// (gyroscope / accÃ©lÃ©romÃ¨tre) sont utilisÃ©es pour dÃ©placer une NkCamera2D.
+			// Quand activé, les données d'orientation IMU de la caméra physique
+			// (gyroscope / accéléromètre) sont utilisées pour déplacer une NkCamera2D.
 			//
 			// Usage :
-			//   cam.SetVirtualCameraTarget(&myCamera2D);   // lier la camÃ©ra 2D
+			//   cam.SetVirtualCameraTarget(&myCamera2D);   // lier la caméra 2D
 			//   cam.SetVirtualCameraMapping(true);          // activer le mapping
 			//   // Dans la boucle :
 			//   cam.UpdateVirtualCamera(dt);                // appliquer les mouvements
 			// -----------------------------------------------------------------------
 
-			/// Lie une NkCamera2D cible dont la position/rotation sera pilotÃ©e par l'IMU
+			/**
+			 * @brief Lie une NkCamera2D cible dont la position/rotation sera pilotée par l'IMU
+			 * @param cam2D la caméra 2D pilotée ; nullptr pour n'en piloter aucune (une nouvelle référence sera prise)
+			 */
 			void SetVirtualCameraTarget(NkCamera2D *cam2D);
 
-			/// Active / dÃ©sactive le mapping physique â†’ virtuel
+			/**
+			 * @brief Active / désactive le mapping physique → virtuel
+			 * @param enable vrai pour activer ; une nouvelle orientation de référence est prise au prochain UpdateVirtualCamera
+			 */
 			void SetVirtualCameraMapping(bool enable);
 
+			/**
+			 * @brief Dit si la caméra virtuelle est pilotée.
+			 * @return vrai si le pilotage est activé
+			 */
 			bool IsVirtualCameraMappingEnabled() const {
 				return mVirtualMappingEnabled;
 			}
 
-			/// ParamÃ¨tres de sensibilitÃ© du mapping
+			/**
+			 * @brief Paramètres de sensibilité du mapping
+			 * @ingroup CameraSystem
+			 */
 			struct VirtualCameraMapConfig {
-					float yawSensitivity = 1.0f;   ///< SensibilitÃ© rotation gauche/droite
-					float pitchSensitivity = 1.0f; ///< SensibilitÃ© rotation haut/bas
+					float yawSensitivity = 1.0f;   ///< Sensibilité rotation gauche/droite
+					float pitchSensitivity = 1.0f; ///< Sensibilité rotation haut/bas
 					float translationScale = 0.f;  ///< Translation (0 = rotation seulement)
-					bool invertX = false;
-					bool invertY = false;
-					bool smoothing = true;
-					float smoothFactor = 0.15f; ///< Lerp de lissage (0.05 trÃ¨s lisse, 1.0 instantanÃ©)
+					bool invertX = false; ///< inverse le lacet
+					bool invertY = false; ///< inverse le tangage
+					bool smoothing = true; ///< lisse par interpolation, au pas smoothFactor
+					float smoothFactor = 0.15f; ///< Lerp de lissage (0.05 très lisse, 1.0 instantané)
 			};
 
+			/**
+			 * @brief Pose les sensibilités du pilotage.
+			 * @param cfg les sensibilités
+			 */
 			void SetVirtualCameraMapConfig(const VirtualCameraMapConfig &cfg) {
 				mMapConfig = cfg;
 			}
 
+			/**
+			 * @brief Les sensibilités du pilotage.
+			 * @return les sensibilités en cours
+			 */
 			const VirtualCameraMapConfig &GetVirtualCameraMapConfig() const {
 				return mMapConfig;
 			}
 
-			/// Ã€ appeler chaque frame (boucle principale)
-			/// Met Ã  jour la camÃ©ra virtuelle selon l'orientation IMU courante
+			/**
+			 * @brief À appeler chaque frame (boucle principale)
+			 * Met à jour la caméra virtuelle selon l'orientation IMU courante
+			 * @param dt la durée de l'image, en secondes (non lue : le lissage se fait par appel)
+			 */
 			void UpdateVirtualCamera(float dt);
 
-			/// Retourne l'orientation IMU courante (si supportÃ©e par le backend)
+			/**
+			 * @brief Retourne l'orientation IMU courante (si supportée par le backend)
+			 * @param out reçoit l'orientation
+			 * @return vrai si le système est prêt et si le dorsal fournit une orientation
+			 */
 			bool GetCurrentOrientation(NkCameraOrientation &out) const;
 
 			// -----------------------------------------------------------------------
 			// Utilitaires statiques
 			// -----------------------------------------------------------------------
 
-			/// Convertit n'importe quel format de frame en RGBA8
+			/**
+			 * @brief Convertit sur place une image en RGBA8 (depuis BGRA8, RGB8, YUYV, MJPEG, NV12 ou YUV420), puis applique une fois le miroir demandé.
+			 * @param frame l'image, convertie sur place (octets, format, pas de ligne ; et taille pour le MJPEG)
+			 * @return vrai si l'image est en RGBA8 ; faux pour un autre format ou un MJPEG illisible
+			 * @note Pour BGRA8, RGB8, YUYV et NV12, les lignes sont supposées serrées : `stride` n'est pas lu.
+			 */
 			static bool ConvertToRGBA8(NkCameraFrame &frame);
 
-			/// API conservÃ©e pour compatibilitÃ© (retourne false : I/O dÃ©sactivÃ©)
+			/**
+			 * @brief Écrit une image dans un fichier par NKImage, après conversion en RGBA8 sur une copie.
+			 * @param frame l'image ; elle n'est pas modifiée
+			 * @param path le fichier ; son extension choisit le format (png, jpg, bmp, tga, qoi, gif, ppm, webp)
+			 * @param quality la qualité, pour les formats avec perte
+			 * @return vrai si le fichier est écrit ; faux pour une image vide, un chemin vide, ou un échec de conversion ou d'écriture
+			 */
 			static bool SaveFrameToFile(const NkCameraFrame &frame, const NkString &path, int quality = 90);
 
-			/// GÃ©nÃ¨re un chemin automatique pour sauvegarder une photo
+			/**
+			 * @brief Génère un chemin automatique pour sauvegarder une photo
+			 * @param prefix le début du nom
+			 * @param ext l'extension, sans point
+			 * @return « <prefix>_<horodatage compact>.<ext> », ou « <prefix>_00000000_000000.<ext> » si l'heure est illisible
+			 */
 			static NkString GenerateAutoPath(const NkString &prefix, const NkString &ext);
 
 		private:
@@ -241,8 +442,8 @@ namespace nkentseu {
 			NkCameraBackend mBackend;
 			bool mReady = false;
 			uint32 mCurrentDeviceIndex = 0;
-			/// Miroir horizontal demandé par la configuration du flux en cours.
-			/// Relayé sur chaque trame, appliqué par `ConvertToRGBA8`.
+			// Miroir horizontal demandé par la configuration du flux en cours.
+			// Relayé sur chaque trame, appliqué par `ConvertToRGBA8`.
 			bool mFlipHorizontal = false;
 
 			// Frame thread-safe
@@ -257,12 +458,12 @@ namespace nkentseu {
 			NkQueue<NkCameraFrame> mFrameQueue;
 			mutable threading::NkMutex mQueueMutex;
 
-			// Mapping camÃ©ra virtuelle
+			// Mapping caméra virtuelle
 			NkCamera2D *mVirtualCamera = nullptr;
 			bool mVirtualMappingEnabled = false;
 			VirtualCameraMapConfig mMapConfig;
 
-			// Mode IMAGE_SEQUENCE_ONLY â€” fallback cross-platform sans encodeur
+			// Mode IMAGE_SEQUENCE_ONLY — fallback cross-platform sans encodeur
 			// video natif. Quand actif, OnFrame sauve chaque frame en PNG/JPG.
 			bool mImageSequenceActive = false;
 			NkString mImageSequenceDir; ///< dossier ou prefix
@@ -271,11 +472,11 @@ namespace nkentseu {
 			int32 mImageSequenceQuality = 90;
 			uint64 mImageSequenceStartUs = 0;
 
-			// Orientation de rÃ©fÃ©rence (lors de l'activation du mapping)
+			// Orientation de référence (lors de l'activation du mapping)
 			NkCameraOrientation mRefOrientation{};
 			bool mRefCaptured = false;
 
-			// Orientation lissÃ©e courante
+			// Orientation lissée courante
 			float mSmoothedYaw = 0.f;
 			float mSmoothedPitch = 0.f;
 	};
@@ -283,44 +484,101 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 	// Raccourci global
 	// ---------------------------------------------------------------------------
+	/**
+	 * @brief Raccourci de NkCameraSystem::Instance().
+	 * @return l'instance unique
+	 * @ingroup CameraSystem
+	 */
 	inline NkCameraSystem &NkCamera() {
 		return NkCameraSystem::Instance();
 	}
 
 	// ===========================================================================
-	// NkMultiCamera â€” GÃ©rer PLUSIEURS camÃ©ras physiques simultanÃ©ment
+	// NkMultiCamera — Gérer PLUSIEURS caméras physiques simultanément
 	//
-	// Chaque NkMultiCamera::Stream encapsule un backend indÃ©pendant.
+	// Chaque NkMultiCamera::Stream encapsule un backend indépendant.
 	// Utilisation :
 	//   NkMultiCamera multi;
-	//   auto& s0 = multi.Open(0, cfg0);  // camÃ©ra index 0
-	//   auto& s1 = multi.Open(1, cfg1);  // camÃ©ra index 1
+	//   auto& s0 = multi.Open(0, cfg0);  // caméra index 0
+	//   auto& s1 = multi.Open(1, cfg1);  // caméra index 1
 	//   NkCameraFrame f0, f1;
 	//   s0.GetLastFrame(f0);
 	//   s1.GetLastFrame(f1);
 	// ===========================================================================
 
+	/**
+	 * @brief Plusieurs caméras ouvertes à la fois : un Stream par caméra, chacun avec son propre dorsal.
+	 * @ingroup CameraSystem
+	 */
 	class NkMultiCamera {
 		public:
-			// Un stream = une camÃ©ra physique ouverte
+			// Un stream = une caméra physique ouverte
+			/**
+			 * @brief Une caméra ouverte par NkMultiCamera, avec son dorsal, sa dernière image et sa file.
+			 * @ingroup CameraSystem
+			 */
 			class Stream {
 				public:
+					/**
+					 * @brief Prépare un dorsal pour la caméra de ce rang.
+					 * @param deviceIndex le rang de la caméra (NkCameraDevice::index)
+					 */
 					explicit Stream(uint32 deviceIndex);
 					~Stream();
 
+					/**
+					 * @brief Ouvre la caméra du flux et démarre ses images ; le rang du flux remplace celui du réglage.
+					 * @param cfg le réglage d'ouverture
+					 * @return vrai si le flux a démarré ; faux si le dorsal n'a pas pu être préparé ou refuse
+					 * @note NkCameraConfig::flipHorizontal n'est pas reporté sur les images d'un flux de NkMultiCamera.
+					 */
 					bool Start(const NkCameraConfig &cfg);
+					/**
+					 * @brief Arrête l'enregistrement et le flux.
+					 */
 					void Stop();
+					/**
+					 * @brief Copie la dernière image reçue.
+					 * @param out reçoit la copie
+					 * @return vrai si une image a déjà été reçue
+					 */
 					bool GetLastFrame(NkCameraFrame &out);
+					/**
+					 * @brief Rend l'image la plus récente de la file, puis vide la file.
+					 * @param out reçoit l'image
+					 * @return vrai si la file n'était pas vide
+					 */
 					bool DrainFrame(NkCameraFrame &out);
+					/**
+					 * @brief Active la file des images reçues.
+					 * @param sz la taille de la file ; pleine, la plus ancienne sort
+					 */
 					void EnableQueue(uint32 sz = 4);
+					/**
+					 * @brief L'état de la caméra du flux.
+					 * @return l'état du dorsal, ou NK_CAM_STATE_CLOSED si le dorsal n'a pas pu être préparé
+					 */
 					NkCameraState GetState() const;
 
+					/**
+					 * @brief Le rang de la caméra du flux.
+					 * @return le rang donné à la construction
+					 */
 					uint32 DeviceIndex() const {
 						return mDeviceIndex;
 					}
 
+					/**
+					 * @brief La cause du dernier échec, en clair.
+					 * @return le message du dorsal ; « camera backend init failed » si le dorsal n'a pas pu être préparé
+					 */
 					NkString GetLastError() const;
 
+					/**
+					 * @brief Prend une photo, ou à défaut reprend la dernière image reçue, et l'écrit dans un fichier.
+					 * @param path le fichier ; vide : GenerateAutoPath("photo_cam<rang>", "png")
+					 * @return vrai si le fichier est écrit
+					 */
 					bool CapturePhotoToFile(const NkString &path = "");
 
 				private:
@@ -338,18 +596,36 @@ namespace nkentseu {
 					mutable threading::NkMutex mQueueMutex;
 			};
 
-			/// Ouvre la camÃ©ra d'index deviceIndex et dÃ©marre le streaming
+			/**
+			 * @brief Ouvre la caméra d'index deviceIndex et démarre le streaming
+			 * @param deviceIndex le rang de la caméra
+			 * @param config le réglage d'ouverture, ignoré si la caméra est déjà ouverte
+			 * @return le flux de cette caméra, rendu même si son démarrage a échoué (lire Stream::GetState)
+			 */
 			Stream &Open(uint32 deviceIndex, const NkCameraConfig &config = {});
 
-			/// Ferme une camÃ©ra par index
+			/**
+			 * @brief Ferme une caméra par index
+			 * @param deviceIndex le rang de la caméra à fermer
+			 */
 			void Close(uint32 deviceIndex);
 
-			/// Ferme toutes les camÃ©ras
+			/**
+			 * @brief Ferme toutes les caméras
+			 */
 			void CloseAll();
 
-			/// AccÃ¨s Ã  un stream par index de device
+			/**
+			 * @brief Accès à un stream par index de device
+			 * @param deviceIndex le rang de la caméra
+			 * @return le flux, ou nullptr si cette caméra n'est pas ouverte
+			 */
 			Stream *Get(uint32 deviceIndex);
 
+			/**
+			 * @brief Le nombre de caméras ouvertes.
+			 * @return le nombre de flux
+			 */
 			uint32 Count() const {
 				return static_cast<uint32>(mStreams.Size());
 			}

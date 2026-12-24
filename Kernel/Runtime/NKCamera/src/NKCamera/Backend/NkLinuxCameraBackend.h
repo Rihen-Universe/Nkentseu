@@ -1,9 +1,16 @@
+// NkLinuxCameraBackend.h : le dorsal Linux de la capture caméra (V4L2).
+
+/**
+ * @file NkLinuxCameraBackend.h
+ * @brief NkLinuxCameraBackend : Video4Linux2 pour l'énumération et le flux, l'accéléromètre du noyau pour
+ *        l'orientation, ffmpeg pour la vidéo.
+ * @ingroup CameraBackends
+ *
+ * GetOrientation : par /sys/bus/iio/devices/iio:device* (accéléromètre intégré).
+ * Vidéo : par un tube vers ffmpeg (MP4/H.264), ou écriture brute si ffmpeg est absent.
+ */
 #pragma once
-// =============================================================================
-// NkLinuxCameraBackend.h — V4L2 (Video4Linux2) — COMPLET ET FONCTIONNEL
-// GetOrientation: via /sys/bus/iio/devices/iio:device* (accéléromètre intégré)
-// Vidéo: ffmpeg pipe (MP4/H.264) ou écriture RAW si ffmpeg absent
-// =============================================================================
+
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKFileSystem/NkDirectory.h"
@@ -36,11 +43,19 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Un tampon V4L2 projeté en mémoire : son adresse et sa longueur.
+	 * @ingroup CameraBackends
+	 */
 	struct V4L2Buf {
 			void *start = nullptr;
 			size_t length = 0;
 	};
 
+	/**
+	 * @brief Le dorsal Linux : V4L2 pour le flux, l'accéléromètre du noyau pour l'orientation, ffmpeg pour la vidéo.
+	 * @ingroup CameraBackends
+	 */
 	class NkLinuxCameraBackend : public NKICameraBackend {
 		public:
 			NkLinuxCameraBackend() = default;

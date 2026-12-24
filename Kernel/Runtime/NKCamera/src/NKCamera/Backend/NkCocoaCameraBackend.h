@@ -1,10 +1,13 @@
+// NkCocoaCameraBackend.h : le dorsal macOS de la capture caméra (AVFoundation).
+
+/**
+ * @file NkCocoaCameraBackend.h
+ * @brief NkCocoaCameraBackend : AVCaptureSession et AVCaptureVideoDataOutput pour le flux, AVAssetWriter pour
+ *        l'enregistrement vidéo H.264 en temps réel. Le corps est dans NkCocoaCameraBackend.mm.
+ * @ingroup CameraBackends
+ */
+
 #pragma once
-// =============================================================================
-// NkCocoaCameraBackend.h — Capture caméra macOS via AVFoundation
-//
-// AVCaptureSession + AVCaptureVideoDataOutput pour le streaming.
-// AVAssetWriter pour l'enregistrement vidéo H.264 en temps réel.
-// =============================================================================
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCore/NkTraits.h"
@@ -32,6 +35,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le dorsal macOS : AVFoundation pour le flux et l'enregistrement.
+	 * @ingroup CameraBackends
+	 */
 	class NkCocoaCameraBackend : public NKICameraBackend {
 		public:
 			NkCocoaCameraBackend();
@@ -94,6 +101,10 @@ namespace nkentseu {
 			}
 
 			// Appelé depuis le delegate ObjC
+			/**
+			 * @brief Reçoit une image d'AVFoundation, appelé par le délégué Objective-C, et la livre.
+			 * @param cmSampleBuffer le CMSampleBufferRef de l'image, passé sans son type
+			 */
 			void OnSampleBuffer(void *cmSampleBuffer);
 
 		private:

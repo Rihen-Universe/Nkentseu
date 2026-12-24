@@ -1,7 +1,4 @@
-// =============================================================================
-// NkUIKitCameraBackend.mm — AVFoundation iOS + CMMotionManager (IMU)
-// COMPLET ET FONCTIONNEL
-// =============================================================================
+// NkUIKitCameraBackend.mm : le corps du dorsal iOS de la capture caméra (AVFoundation, CMMotionManager pour l'orientation).
 #import <AVFoundation/AVFoundation.h>
 #import <UIKit/UIKit.h>
 #import <CoreVideo/CoreVideo.h>

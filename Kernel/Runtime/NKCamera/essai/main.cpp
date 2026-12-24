@@ -1,6 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkPhotoEssai — l'application d'essai de « choisir une image » et de « l'appareil photo » sur un vrai système.
+// main.cpp : NkPhotoEssai, l'application d'essai de « choisir une image » et de « l'appareil photo » sur un vrai système.
 //
 // Rien à l'écran : elle obéit à un fichier. Le banc (adb, hdc) pose <dossier privé>/nk_photo/essai.cmd, une commande par
 // ligne ; elle l'exécute, l'efface, et écrit ce qui arrive dans <dossier privé>/nk_photo/essai.txt et dans le journal du
@@ -12,7 +11,6 @@
 // Au démarrage, elle reprend un choix laissé par un lancement précédent (application tuée pendant le choix).
 //
 // Construite seulement si NK_PHOTO_ESSAI=1 (voir NKCamera.jenga) : elle n'entre dans aucune construction ordinaire.
-// =============================================================================
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
@@ -80,8 +78,8 @@ namespace {
 				Dire(NkFormat("{0} {1} {2}x{3} {4} coins {5}", quoi, nom, image.Width(), image.Height(), NkPhotoErrorToken(e), Coins(image)));
 			}
 
-			/// Les quatre coins, en lettres : haut gauche, haut droit, bas gauche, bas droit. Les images du banc disent RVBJ
-			/// (rouge, vert, bleu, jaune) quand elles sont droites : jugé sans sortir le fichier du téléphone.
+			// Les quatre coins, en lettres : haut gauche, haut droit, bas gauche, bas droit. Les images du banc disent RVBJ
+			// (rouge, vert, bleu, jaune) quand elles sont droites : jugé sans sortir le fichier du téléphone.
 			static NkString Coins(const NkImage &image) {
 				NkString s;
 				const int32 w = image.Width();
@@ -96,7 +94,7 @@ namespace {
 				return s;
 			}
 
-			/// Le doigt, quand le banc ne peut pas écrire dans le dossier privé : l'écran est coupé en dix bandes.
+			// Le doigt, quand le banc ne peut pas écrire dans le dossier privé : l'écran est coupé en dix bandes.
 			void Toucher(float32 y, uint32 hauteur) {
 				const char *const bandes[10][4] = {{"etat"},	 {"cameras"},	  {"choisir", "photo", "1024", "1"}, {"ouvrir", "avant"},
 												   {"vue", "v"}, {"photo", "p"}, {"changer"},						{"fermer"},

@@ -1,6 +1,4 @@
-// =============================================================================
-// NkCocoaCameraBackend.mm — Implementation AVFoundation macOS
-// =============================================================================
+// NkCocoaCameraBackend.mm : le corps du dorsal macOS de la capture caméra (AVFoundation).
 
 #import <AVFoundation/AVFoundation.h>
 #import <CoreVideo/CoreVideo.h>

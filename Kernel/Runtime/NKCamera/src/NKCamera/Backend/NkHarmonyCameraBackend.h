@@ -1,21 +1,27 @@
-#pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkHarmonyCameraBackend.h — la caméra de HarmonyOS par ohcamera, les images par le récepteur natif.
-//
-// Chaîne : OH_CameraManager -> entrée (la caméra) + sortie de vue (la surface du récepteur OH_ImageReceiverNative) dans
-// une OH_CaptureSession. Chaque image arrive sur un thread du système ; elle est copiée en NV12 serré et rendue aussitôt.
-//
-// Rien n'est deviné :
-//   - l'ordre des couleurs (NV12 ou NV21) et le pas des lignes se lisent sur le tampon (OH_NativeBuffer_GetConfig) ;
-//   - l'inclinaison du capteur vient de OH_CameraDevice_GetCameraOrientation.
-// Version 12 de l'API seulement : le rappel « avec donnée » du récepteur (OnImageArrive) est plus récent, et un symbole
-// absent empêcherait TOUTE l'application de se charger. Le rappel d'origine ne dit pas à qui il parle : l'instance
-// ouverte est donc gardée dans sActif (une seule caméra ouverte à la fois, comme sur tout téléphone).
-//
-// Bibliothèques : ohcamera, ohimage, image_receiver, native_buffer, ace_napi.z.
-// Permission (ohos.permission.CAMERA) et rotation de l'écran : par ArkTS (NkHarmonyPhotoBridge). Pas de vidéo.
-// =============================================================================
+// NkHarmonyCameraBackend.h : le dorsal HarmonyOS de la capture caméra (ohcamera et récepteur d'images natif).
+
+/**
+ * @file NkHarmonyCameraBackend.h
+ * @brief NkHarmonyCameraBackend : la caméra de HarmonyOS par ohcamera, les images par le récepteur natif, copiées en
+ *        NV12 serré.
+ * @ingroup CameraBackends
+ *
+ * Chaîne : OH_CameraManager -> entrée (la caméra) + sortie de vue (la surface du récepteur OH_ImageReceiverNative) dans
+ * une OH_CaptureSession. Chaque image arrive sur un thread du système ; elle est copiée en NV12 serré et rendue aussitôt.
+ *
+ * Rien n'est deviné :
+ *   - l'ordre des couleurs (NV12 ou NV21) et le pas des lignes se lisent sur le tampon (OH_NativeBuffer_GetConfig) ;
+ *   - l'inclinaison du capteur vient de OH_CameraDevice_GetCameraOrientation.
+ * Version 12 de l'API seulement : le rappel « avec donnée » du récepteur (OnImageArrive) est plus récent, et un symbole
+ * absent empêcherait TOUTE l'application de se charger. Le rappel d'origine ne dit pas à qui il parle : l'instance
+ * ouverte est donc gardée dans sActif (une seule caméra ouverte à la fois, comme sur tout téléphone).
+ *
+ * Bibliothèques : ohcamera, ohimage, image_receiver, native_buffer, ace_napi.z.
+ * Permission (ohos.permission.CAMERA) et rotation de l'écran : par ArkTS (NkHarmonyPhotoBridge). Pas de vidéo.
+ */
+
+#pragma once
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKCamera/Backend/NkHarmonyPhotoBridge.h"
@@ -44,6 +50,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Le dorsal HarmonyOS : ohcamera pour la session, le récepteur d'images natif pour les images, une seule caméra ouverte à la fois.
+	 * @ingroup CameraBackends
+	 */
 	class NkHarmonyCameraBackend : public NKICameraBackend {
 		public:
 			NkHarmonyCameraBackend() = default;
@@ -275,7 +285,7 @@ namespace nkentseu {
 																		: NkCameraErrorCode::NK_CAMERA_ERROR_INTERNAL));
 			}
 
-			/// Parcourt les profils de vue en YUV 4:2:0 ; `f` rend vrai pour s'arrêter.
+			// Parcourt les profils de vue en YUV 4:2:0 ; `f` rend vrai pour s'arrêter.
 			template <typename F> void Profils(const Camera_Device &camera, F f) {
 				Camera_OutputCapability *c = nullptr;
 				const Camera_ErrorCode e =
@@ -389,7 +399,7 @@ namespace nkentseu {
 					(*cb)(image);
 			}
 
-			/// Copie l'image la plus récente en NV12 serré.
+			// Copie l'image la plus récente en NV12 serré.
 			bool Lire(OH_ImageReceiverNative *recepteur, NkCameraFrame &image) {
 				OH_ImageNative *source = nullptr;
 				if (OH_ImageReceiverNative_ReadLatestImage(recepteur, &source) != IMAGE_SUCCESS || !source)

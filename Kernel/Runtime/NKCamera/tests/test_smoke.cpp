@@ -1,3 +1,5 @@
+// test_smoke.cpp : le banc de fumée de NKCamera (NkCamera2D, NkCameraConfig::Resolve, NkCameraFrame::DefaultStride).
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -6,6 +8,7 @@
 
 using namespace nkentseu;
 
+// La caméra 2D rend ce qu'on lui a posé.
 TEST_CASE(NKCameraSmoke, Camera2DBasics) {
 	NkCamera2D cam;
 	cam.SetPosition(10.0f, 20.0f);
@@ -16,6 +19,7 @@ TEST_CASE(NKCameraSmoke, Camera2DBasics) {
 	ASSERT_NEAR(33.0f, cam.GetRotation(), 0.0001f);
 }
 
+// Une taille nommée donne sa largeur et sa hauteur ; une ligne RGBA8 de 640 pixels pèse 2560 octets.
 TEST_CASE(NKCameraSmoke, ConfigResolveAndFrameStride) {
 	NkCameraConfig cfg;
 	cfg.preset = NkCameraResolution::NK_CAM_RES_VGA;

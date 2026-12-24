@@ -1,7 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkPhotoCamera.cpp — l'appareil photo d'un jeu
-// =============================================================================
+// NkPhotoCamera.cpp : l'appareil photo d'un jeu (permission, ouverture, redressement, pause et reprise).
 
 #include "NKCamera/NkPhotoCamera.h"
 
@@ -11,6 +9,7 @@
 
 namespace nkentseu {
 
+	// Le jeton court de chaque erreur.
 	const char *NkPhotoCameraErrorToken(NkPhotoCameraError error) noexcept {
 		switch (error) {
 			case NkPhotoCameraError::NK_PHOTO_CAMERA_ERROR_NONE:
@@ -35,6 +34,7 @@ namespace nkentseu {
 		return "interne";
 	}
 
+	// L'angle qui redresse l'image, selon le côté de la caméra.
 	int32 NkPhotoUprightAngle(int32 sensor, int32 display, NkCameraFacing facing) noexcept {
 		// La rotation de l'appareil se voit À L'ENVERS depuis la caméra avant, qui regarde dans l'autre sens que le
 		// joueur : d'où le signe. Une webcam (EXTERNAL, ANY) ne tourne pas avec l'écran.
@@ -46,33 +46,40 @@ namespace nkentseu {
 		return ((angle % 360) + 360) % 360;
 	}
 
+	// Le dorsal fourni n'est pas possédé ; sans lui, Open crée celui de la plateforme.
 	NkPhotoCamera::NkPhotoCamera(NKICameraBackend *backend) : mBackend(backend) {
 	}
 
+	// Ferme, puis libère le dorsal préparé.
 	NkPhotoCamera::~NkPhotoCamera() {
 		Close();
 		if (mBackend && mBackendReady)
 			mBackend->Shutdown();
 	}
 
+	// Arrête le flux et retient la cause de l'échec.
 	void NkPhotoCamera::Fail(NkPhotoCameraError error) {
 		Stop();
 		mError = error;
 		mState = NkPhotoCameraState::NK_PHOTO_CAMERA_FAILED;
 	}
 
+	// Le message du dorsal.
 	NkString NkPhotoCamera::GetErrorDetail() const {
 		return mBackend ? mBackend->GetLastError() : NkString();
 	}
 
+	// Le côté de la caméra choisie, sinon celui du réglage.
 	NkCameraFacing NkPhotoCamera::GetFacing() const {
 		return mDevice < mDevices.Size() ? mDevices[mDevice].facing : mConfig.facing;
 	}
 
+	// Il faut au moins deux caméras pour changer.
 	bool NkPhotoCamera::CanSwitch() const {
 		return mDevices.Size() > 1;
 	}
 
+	// La première caméra du côté voulu, sinon la première de la liste.
 	bool NkPhotoCamera::PickDevice(NkCameraFacing facing) {
 		if (mDevices.Empty())
 			return false;
@@ -87,6 +94,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Prépare le dorsal, puis ouvre, ou pose la question de permission.
 	bool NkPhotoCamera::Open(const NkPhotoCameraConfig &config) {
 		Close();
 		mConfig = config;
@@ -121,6 +129,7 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Liste les caméras, choisit la bonne et démarre son flux ; chaque refus devient un code.
 	bool NkPhotoCamera::Start() {
 		const NkCameraFacing voulu = mDevice < mDevices.Size() ? mDevices[mDevice].facing : mConfig.facing;
 		const usize rang = mDevice;
@@ -167,12 +176,14 @@ namespace nkentseu {
 		return true;
 	}
 
+	// Arrête le flux du dorsal.
 	void NkPhotoCamera::Stop() {
 		if (mBackend && mBackendReady)
 			mBackend->StopStreaming();
 		mHasFrame = false;
 	}
 
+	// Ferme et revient à l'état de départ.
 	void NkPhotoCamera::Close() {
 		if (mState != NkPhotoCameraState::NK_PHOTO_CAMERA_CLOSED)
 			Stop();
@@ -184,6 +195,7 @@ namespace nkentseu {
 		mPreview = NkImage();
 	}
 
+	// Ferme la caméra en arrière-plan, sauf pendant la question de permission.
 	void NkPhotoCamera::OnPause() {
 		mAutoSuspended = false;
 		// La question de permission met elle-même l'application en pause : elle ne doit pas s'annuler toute seule.
@@ -193,6 +205,7 @@ namespace nkentseu {
 		}
 	}
 
+	// Rouvre au retour, si la permission tient toujours.
 	void NkPhotoCamera::OnResume() {
 		if (mState != NkPhotoCameraState::NK_PHOTO_CAMERA_SUSPENDED)
 			return;
@@ -204,6 +217,7 @@ namespace nkentseu {
 		Start();
 	}
 
+	// Passe à la caméra de l'autre côté, sinon à la suivante.
 	bool NkPhotoCamera::Switch() {
 		if (!CanSwitch() || (mState != NkPhotoCameraState::NK_PHOTO_CAMERA_OPENING && mState != NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE))
 			return false;
@@ -222,6 +236,7 @@ namespace nkentseu {
 		return Start();
 	}
 
+	// Convertit en RGBA8, puis tourne et retourne l'image une fois droite.
 	bool NkPhotoCamera::Upright(const NkCameraFrame &frame, bool mirror, NkImage &out) {
 		NkCameraFrame copie = frame;
 		// Le miroir de NkCameraSystem s'applique AVANT la rotation : sur un capteur couché il retournerait l'image de
@@ -240,6 +255,7 @@ namespace nkentseu {
 		return out.IsValid();
 	}
 
+	// Avance l'état : arrière-plan, réponse de permission, panne, première image, vue neuve.
 	void NkPhotoCamera::Update() {
 		// Le filet : un jeu qui oublie OnPause ne garde pas la caméra ouverte derrière une autre application. Seule une
 		// pause posée ICI se lève ici ; celle que le jeu a demandée attend son OnResume.
@@ -297,6 +313,7 @@ namespace nkentseu {
 		mState = NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE;
 	}
 
+	// La photo est la dernière image, droite et sans miroir.
 	bool NkPhotoCamera::TakePhoto(NkImage &out) {
 		if (mState != NkPhotoCameraState::NK_PHOTO_CAMERA_LIVE || !mHasFrame)
 			return false;

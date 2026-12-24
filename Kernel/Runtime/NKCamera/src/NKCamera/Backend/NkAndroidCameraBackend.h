@@ -1,18 +1,23 @@
+// NkAndroidCameraBackend.h : le dorsal Android de la capture caméra (Camera2 du NDK).
+
+/**
+ * @file NkAndroidCameraBackend.h
+ * @brief NkAndroidCameraBackend : énumération et ouverture par ACameraManager, images par AImageReader, vidéo par
+ *        MediaCodec et MediaMuxer (JNI).
+ * @ingroup CameraBackends
+ *
+ * Utilise :
+ *   - ACameraManager       : énumération et ouverture des caméras
+ *   - ACameraCaptureSession: session de capture
+ *   - AImageReader         : réception des frames (format RGBA_8888 ou YUV_420_888)
+ *   - MediaCodec (JNI)     : encodage H.264 pour l'enregistrement vidéo
+ *   - MediaMuxer  (JNI)    : multiplexage dans un fichier MP4
+ *
+ * Bibliothèques liées par NKCamera.jenga : android, log, camera2ndk, mediandk. Permission :
+ * android.permission.CAMERA dans AndroidManifest.xml.
+ */
+
 #pragma once
-// =============================================================================
-// NkAndroidCameraBackend.h — Capture caméra Android via Camera2 NDK API
-//
-// Utilise :
-//   - ACameraManager       : énumération et ouverture des caméras
-//   - ACameraCaptureSession: session de capture
-//   - AImageReader         : réception des frames (format RGBA_8888 ou YUV_420_888)
-//   - MediaCodec (JNI)     : encodage H.264 pour l'enregistrement vidéo
-//   - MediaMuxer  (JNI)    : multiplexage dans un fichier MP4
-//
-// Requis dans CMakeLists.txt :
-//   target_link_libraries(... camera2ndk mediandk android log)
-//   android.permission.CAMERA dans AndroidManifest.xml
-// =============================================================================
 
 #include "NKCamera/NKICameraBackend.h"
 #include "NKContainers/String/NkStringUtils.h"
@@ -44,9 +49,18 @@ namespace nkentseu {
 
 	extern android_app *nk_android_global_app;
 
+	/**
+	 * @brief Le dorsal Android : Camera2 du NDK pour le flux, MediaCodec et MediaMuxer par JNI pour la vidéo.
+	 * @ingroup CameraBackends
+	 */
 	class NkAndroidCameraBackend : public NKICameraBackend {
 		public:
 			// JNI env du thread principal — à initialiser avant Init()
+			/**
+			 * @brief Pose l'environnement JNI du fil principal et l'activité, à appeler avant Init().
+			 * @param env l'environnement JNI du fil principal
+			 * @param activity l'activité Java
+			 */
 			static void SetJNIEnv(JNIEnv *env, jobject activity) {
 				sEnv = env;
 				sActivity = activity;
@@ -544,8 +558,8 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			// Permission, code d'erreur, rotation d'écran (15/12/2026, unkeny-photo-2)
 			// -----------------------------------------------------------------------
-			/// L'état exact vient de NkNativeActivity (NkPermissionCamera.java). Une application qui garde
-			/// l'activité d'Android ne reçoit pas la réponse : on la lit alors au retour de la fenêtre devant.
+			// L'état exact vient de NkNativeActivity (NkPermissionCamera.java). Une application qui garde
+			// l'activité d'Android ne reçoit pas la réponse : on la lit alors au retour de la fenêtre devant.
 			NkCameraPermission GetPermission() override {
 				jint etat = 0;
 				if (AppelActivite("nkCameraEtat", "()I", false, etat))
@@ -576,7 +590,7 @@ namespace nkentseu {
 				return NkCameraErrorCode(uint32(mErrorCode.Load()));
 			}
 
-			/// Display.getRotation : la rotation du dessin, qui redresse l'image du capteur avec son inclinaison.
+			// Display.getRotation : la rotation du dessin, qui redresse l'image du capteur avec son inclinaison.
 			int32 GetDisplayRotation() override {
 				JNIEnv *env = nullptr;
 				bool attache = false;
@@ -606,7 +620,7 @@ namespace nkentseu {
 				return int32(quarts & 3) * 90;
 			}
 
-			/// La colle native (android_native_app_glue) tient l'état de l'activité, écrit par le thread du jeu.
+			// La colle native (android_native_app_glue) tient l'état de l'activité, écrit par le thread du jeu.
 			bool IsAppInBackground() override {
 				if (!nk_android_global_app)
 					return false;
@@ -647,7 +661,7 @@ namespace nkentseu {
 				return rendu;
 			}
 
-			/// Appelle une méthode sans argument de l'activité (int ou boolean). false si l'activité ne l'a pas.
+			// Appelle une méthode sans argument de l'activité (int ou boolean). false si l'activité ne l'a pas.
 			static bool AppelActivite(const char *nom, const char *signature, bool booleen, jint &rendu) {
 				JNIEnv *env = nullptr;
 				bool attache = false;
@@ -809,10 +823,10 @@ namespace nkentseu {
 					self->mFrameCb(frame);
 			}
 
-			/// Copie l'image la plus récente. (15/12/2026) Tenue par mReadMutex : AImageReader_delete attend la fin de ce
-			/// thread en tenant son propre verrou, que AImage_delete demande aussi. Fermer la caméra pendant la lecture
-			/// d'une image figeait donc le jeu pour toujours (vu sur l'émulateur en quittant l'application, deux piles qui
-			/// s'attendent). StopStreaming lève mStopping, attend ce verrou, puis détruit : plus aucune image n'est lue.
+			// Copie l'image la plus récente. (15/12/2026) Tenue par mReadMutex : AImageReader_delete attend la fin de ce
+			// thread en tenant son propre verrou, que AImage_delete demande aussi. Fermer la caméra pendant la lecture
+			// d'une image figeait donc le jeu pour toujours (vu sur l'émulateur en quittant l'application, deux piles qui
+			// s'attendent). StopStreaming lève mStopping, attend ce verrou, puis détruit : plus aucune image n'est lue.
 			bool LireImage(AImageReader *reader, NkCameraFrame &frame) {
 				threading::NkScopedLock<threading::NkMutex> lecture(mReadMutex);
 				if (mStopping.Load())
