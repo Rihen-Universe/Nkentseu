@@ -11,7 +11,7 @@
 //     sequentiels.
 //
 // Sortie : NkGLTFMeshData (un seul sous-mesh, materiau -1).
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"

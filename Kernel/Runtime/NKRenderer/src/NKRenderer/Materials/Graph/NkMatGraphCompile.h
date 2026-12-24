@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMatGraphCompile.h
 // @Brief   Le compilateur : un graphe de materiau -> du NkSL.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI IL EMET DU NkSL ET PAS DU GLSL

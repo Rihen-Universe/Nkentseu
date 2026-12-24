@@ -3,7 +3,7 @@
 // @File    NkMeshAnalysis.h
 // @Brief   Lecture STRUCTURELLE d'un maillage : ce qu'il faut savoir pour le
 //          retopologiser, le reparer, ou en faire une donnee d'apprentissage.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI CE MODULE

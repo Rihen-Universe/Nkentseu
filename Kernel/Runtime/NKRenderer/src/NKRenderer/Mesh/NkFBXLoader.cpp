@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkFBXLoader.cpp — NKRenderer (Mesh/) — FBX binaire (sous-ensemble geometrie).
 // Voir NkFBXLoader.h. Zero-STL. Inflate des arrays via NkDeflate (NKImage).

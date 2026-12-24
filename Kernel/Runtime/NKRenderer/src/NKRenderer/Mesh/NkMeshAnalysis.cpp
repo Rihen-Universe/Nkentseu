@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkMeshAnalysis.cpp
 // @Brief   Lecture structurelle d'un maillage. Voir l'en-tete pour le pourquoi.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 

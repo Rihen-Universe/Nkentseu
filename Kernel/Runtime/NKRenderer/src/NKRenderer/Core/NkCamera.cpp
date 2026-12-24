@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCamera.cpp  — NKRenderer v5.0
 // Implementations de NkCamera3D et NkCamera2D (derivees de NkCamera).

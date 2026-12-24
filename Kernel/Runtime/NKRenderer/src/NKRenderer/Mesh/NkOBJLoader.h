@@ -18,7 +18,7 @@
 // Sortie : NkGLTFMeshData (format CPU commun). Champs skinning/nodes vides.
 // V flippe (1-v) : OBJ a une origine UV bas-gauche, nos textures haut-gauche.
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"
