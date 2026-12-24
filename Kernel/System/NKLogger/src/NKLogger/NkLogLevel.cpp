@@ -8,7 +8,7 @@
 //  - Tables de conversion statiques pour performance et simplicité
 //  - Respect strict des spécifications de l'header public
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
