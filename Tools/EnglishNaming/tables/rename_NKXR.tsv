@@ -1,0 +1,7 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKXR : préfixe Nk de l'interface et noms français -> anglais (petite-carte-1, 24/12/2026), appliquée par nk_rename.py --table.
+NKXR	class	nkentseu::xr::NKIXrBackend	NkIXrBackend		préfixe Nk (CONVENTIONS_CODE.md 5), comme NkIDevice
+NKXR	local	nkentseu::xr::NkXrOpenXRBackend::Initialize()::nom	modeName	Kernel/Runtime/NKXR/src/NKXR/Backend/NkXrOpenXRBackend.cpp
+NKXR	local	nkentseu::xr::NkXrOpenXRBackend::Initialize()::nbModes	modeCount	Kernel/Runtime/NKXR/src/NKXR/Backend/NkXrOpenXRBackend.cpp	nb = nombre
+NKXR	local	nkentseu::xr::NkXrOpenXRBackend::Initialize()::opaqueAnnonce	opaqueOffered	Kernel/Runtime/NKXR/src/NKXR/Backend/NkXrOpenXRBackend.cpp

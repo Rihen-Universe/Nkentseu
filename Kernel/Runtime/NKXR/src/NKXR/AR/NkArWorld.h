@@ -1,3 +1,8 @@
+/**
+ * @file NkArWorld.h
+ * @brief Le monde AR : une carte de marqueurs, la pose de la caméra dans ce monde, et des objets posés.
+ * @ingroup NKXR
+ */
 //
 // NkArWorld.h
 // =============================================================================
@@ -47,6 +52,10 @@ namespace nkentseu {
 	namespace xr {
 
 		// ── Un marqueur situé dans le monde ──────────────────────────────────
+		/**
+		 * @brief Un marqueur situé dans le monde : son code, sa pose dans le monde, s'il en est l'origine, et combien de fois il a été confirmé.
+		 * @ingroup NKXR
+		 */
 		struct NkArMapEntry {
 			int32 id = -1;
 			NkXrPose poseInWorld{};   ///< Où est ce marqueur, dans le monde.
@@ -55,11 +64,19 @@ namespace nkentseu {
 		};
 
 		// ── Un objet posé dans le monde ──────────────────────────────────────
+		/**
+		 * @brief Un objet posé dans le monde : son handle (non nul) et sa pose dans le monde.
+		 * @ingroup NKXR
+		 */
 		struct NkArAnchor {
 			uint32 handle = 0;
 			NkXrPose poseInWorld{};
 		};
 
+		/**
+		 * @brief Les réglages du monde AR : extension de la carte, taille et durée minimales avant de croire un marqueur, suivi de la rotation par l'image ou les capteurs, pose perdue après maxBlindFrames.
+		 * @ingroup NKXR
+		 */
 		struct NkArWorldConfig {
 			// Étendre la carte : un marqueur inconnu vu EN MÊME TEMPS qu'un
 			// connu entre dans la carte. Sans cela, seul le premier marqueur
@@ -115,44 +132,101 @@ namespace nkentseu {
 		};
 
 		// ── Le monde ─────────────────────────────────────────────────────────
+		/**
+		 * @brief Le monde AR : une carte de marqueurs dont le premier fixe l'origine, la pose de la caméra dans ce monde, et des objets posés qui y restent.
+		 *   Sans marqueur en vue, la rotation est entretenue par l'image (ou les capteurs) ; la translation ne l'est pas.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkArWorld.md
+		 * @ingroup NKXR
+		 */
 		class NkArWorld {
 			public:
+				/**
+				 * @brief Pose les réglages ; ne touche pas à la carte (voir Reset).
+				 * @param config Les réglages (copiés).
+				 */
 				void Initialize(const NkArWorldConfig &config) { mConfig = config; }
+				/**
+				 * @brief Oublie le monde : carte, objets, pose de la caméra (identité), suivi par l'image et compteurs.
+				 */
 				void Reset();
 
 				// À appeler après chaque NkArSession::ProcessFrame : met à jour
 				// la pose de la caméra dans le monde et étend la carte.
 				// Rend true si la caméra est localisée à CETTE image.
+				/**
+				 * @brief Met à jour la pose de la caméra dans le monde et étend la carte ; à appeler après chaque NkArSession::ProcessFrame.
+				 * @param session La session AR qui vient de traiter l'image.
+				 * @return true si la caméra est localisée PAR UN MARQUEUR à cette image (false aussi quand la pose n'est qu'entretenue par l'image).
+				 */
 				bool Update(const NkArSession &session);
 
 				// Pose de la caméra dans le monde. « localisée à cette image »
 				// se lit avec IsLocalizedNow() : une pose ancienne reste
 				// utilisable, mais l'application doit savoir qu'elle vieillit.
+				/**
+				 * @brief La pose de la caméra dans le monde ; une pose ancienne reste utilisable, IsLocalizedNow dit si elle est fraîche.
+				 * @return La dernière pose connue (identité avant la première localisation).
+				 */
 				const NkXrPose &GetCameraPose() const { return mCameraInWorld; }
+				/**
+				 * @brief Dit si la caméra a été localisée par un marqueur à cette image.
+				 * @return La valeur rendue par le dernier Update.
+				 */
 				bool IsLocalizedNow() const { return mLocalizedThisFrame; }
+				/**
+				 * @brief Dit si le monde a une origine, c'est-à-dire si la caméra a déjà été localisée une fois.
+				 * @return true après la première localisation.
+				 */
 				bool HasEverLocalized() const { return mHasOrigin; }
+				/**
+				 * @brief Le nombre d'images depuis la dernière localisation par marqueur.
+				 * @return 0 à l'image où la caméra est localisée.
+				 */
 				uint32 GetFramesSinceLocalized() const { return mFramesSinceLocalized; }
 
 				// La caméra est suivie PAR L'IMAGE à cette image : aucun
 				// marqueur en vue, mais sa rotation vient d'être mesurée. La
 				// place affichée reste crédible en rotation, elle dérive en
 				// translation — état à montrer, pas à taire.
+				/**
+				 * @brief Dit si la rotation de la caméra a été mesurée PAR L'IMAGE à cette image (aucun marqueur en vue) : crédible en rotation, dérive en translation.
+				 * @return true si le suivi par l'image a servi à cette image.
+				 */
 				bool IsTrackingByImage() const { return mFlowThisFrame; }
-				/// La rotation vient-elle des CAPTEURS à cette image ? Le dire
-				/// permet à l'application d'afficher sur quoi elle s'appuie —
-				/// et ce n'est pas cosmétique : un suivi par capteur est fiable
-				/// dans le noir, un suivi par image ne l'est pas.
+				/**
+				 * @brief La rotation vient-elle des CAPTEURS à cette image ? Le dire
+				 * permet à l'application d'afficher sur quoi elle s'appuie —
+				 * et ce n'est pas cosmétique : un suivi par capteur est fiable
+				 * dans le noir, un suivi par image ne l'est pas.
+				 * @return true si les capteurs ont donné la rotation à cette image.
+				 */
 				bool IsTrackingBySensors() const { return mImuThisFrame; }
+				/**
+				 * @brief La centrale inertielle du monde, pour l'interroger ou l'arrêter.
+				 * @return Une référence sur la centrale.
+				 */
 				NkArImu &Imu() { return mImu; }
+				/**
+				 * @brief Le dernier résultat du suivi par l'image.
+				 * @return Le résultat du dernier Track.
+				 */
 				const NkArFlowResult &GetLastFlow() const { return mLastFlow; }
 				// Rotation CUMULÉE depuis la dernière localisation par marqueur,
 				// en degrés (lacet, tangage, roulis). Le chiffre à comparer au
 				// geste réel : c'est lui, et non l'estimation d'une seule image,
 				// qui révèle une sous-estimation du suivi.
+				/**
+				 * @brief La rotation CUMULÉE depuis la dernière localisation par marqueur : le chiffre à comparer au geste réel.
+				 * @return Lacet, tangage, roulis, en degrés.
+				 */
 				NkVec3f GetBlindRotationDeg() const;
 				// La pose est-elle encore utilisable ? Faux quand plus rien ne
 				// l'entretient depuis trop longtemps : l'application doit alors
 				// CACHER ses objets plutôt que d'afficher une place inventée.
+				/**
+				 * @brief Dit si la pose de la caméra est encore utilisable ; sinon l'application doit CACHER ses objets.
+				 * @return false avant la première localisation, ou après maxBlindFrames images sans aucun repère (jamais si maxBlindFrames = 0).
+				 */
 				bool IsPoseUsable() const;
 
 				// Confiance dans la pose : 1 quand la caméra vient d'être située,
@@ -160,18 +234,47 @@ namespace nkentseu {
 				// À utiliser comme opacité : un objet dont on ne sait plus où il
 				// est doit s'effacer PROGRESSIVEMENT. Disparaître d'un coup fait
 				// croire à une panne ; rester net fait croire à un mensonge.
+				/**
+				 * @brief La confiance dans la pose, à utiliser comme opacité : 1 quand la caméra vient d'être située, puis décroissante jusqu'à 0 après maxBlindFrames images sans repère.
+				 * @return Entre 0 et 1 ; 0 avant la première localisation, 1 si maxBlindFrames = 0.
+				 */
 				float32 GetPoseConfidence() const;
 
 				// ── Objets posés dans le monde ───────────────────────────────
 				// Poser DEVANT la caméra, à une distance donnée : le geste le
 				// plus courant (« place ça ici »).
+				/**
+				 * @brief Pose un objet DEVANT la caméra, à une distance donnée (le geste « place ça ici »).
+				 * @param metersAhead La distance devant la caméra, en mètres.
+				 * @return Le handle de l'objet, ou 0 si le monde n'a pas encore d'origine.
+				 */
 				uint32 PlaceInFrontOfCamera(float32 metersAhead);
+				/**
+				 * @brief Pose un objet à une pose donnée du monde.
+				 * @param poseInWorld La pose de l'objet dans le monde.
+				 * @return Le handle de l'objet, non nul.
+				 */
 				uint32 Place(const NkXrPose &poseInWorld);
+				/**
+				 * @brief Retire un objet posé.
+				 * @param handle Le handle rendu par Place ou PlaceInFrontOfCamera.
+				 * @return true si l'objet existait et a été retiré.
+				 */
 				bool Remove(uint32 handle);
+				/**
+				 * @brief Retire tous les objets posés ; la carte reste.
+				 */
 				void RemoveAll();
 
 				// Pose d'un objet DANS LE REPÈRE CAMÉRA, pour le dessiner.
-				// Rend false si la caméra n'a jamais été localisée.
+				// Rend false si la pose de la caméra n'est pas utilisable
+				// (jamais localisée, ou perdue : voir IsPoseUsable).
+				/**
+				 * @brief La pose d'un objet posé, dans le repère de la caméra, pour le dessiner.
+				 * @param handle Le handle de l'objet.
+				 * @param outPose Reçoit la pose dans le repère caméra.
+				 * @return false si l'objet n'existe pas ou si la pose de la caméra n'est pas utilisable (voir IsPoseUsable).
+				 */
 				bool GetAnchorInCamera(uint32 handle, NkXrPose &outPose) const;
 
 				// Transporter N'IMPORTE QUELLE pose du monde vers le repère de
@@ -181,12 +284,31 @@ namespace nkentseu {
 				// depuis la carte ne disparaît donc pas quand on cache le
 				// marqueur — il reste à sa place tant que la caméra sait où elle
 				// est.
+				/**
+				 * @brief Transporte une pose du monde dans le repère de la caméra (pour dessiner un marqueur de la CARTE, qui reste quand on le cache).
+				 * @param poseInWorld La pose dans le monde.
+				 * @param outPose Reçoit la pose dans le repère caméra.
+				 * @return false si la pose de la caméra n'est pas utilisable (voir IsPoseUsable).
+				 */
 				bool ToCamera(const NkXrPose &poseInWorld, NkXrPose &outPose) const;
 
 				// Un marqueur de la carte, par son identifiant.
+				/**
+				 * @brief Un marqueur de la carte, par son code.
+				 * @param id Le code du marqueur.
+				 * @return L'entrée de la carte, ou nullptr si le marqueur n'y est pas ; valide jusqu'au prochain Update ou Reset.
+				 */
 				const NkArMapEntry *Find(int32 id) const { return FindMapEntry(id); }
 
+				/**
+				 * @brief Les objets posés dans le monde.
+				 * @return La liste des objets.
+				 */
 				const NkVector<NkArAnchor> &GetAnchors() const { return mAnchors; }
+				/**
+				 * @brief Les marqueurs de la carte.
+				 * @return La liste des marqueurs situés dans le monde.
+				 */
 				const NkVector<NkArMapEntry> &GetMap() const { return mMap; }
 
 			private:

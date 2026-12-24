@@ -1,3 +1,8 @@
+/**
+ * @file NkArFlow.h
+ * @brief Le suivi de la rotation de la caméra par l'image, quand aucun marqueur n'est visible.
+ * @ingroup NKXR
+ */
 //
 // NkArFlow.h
 // =============================================================================
@@ -47,6 +52,11 @@ namespace nkentseu {
 	namespace xr {
 
 		// ── Le mouvement estimé entre deux images ────────────────────────────
+		/**
+		 * @brief La rotation de la caméra estimée entre l'image de référence et l'image courante, avec ses mesures de qualité.
+		 *   Angles en radians ; valid = false : trop peu de points fiables, ne rien conclure.
+		 * @ingroup NKXR
+		 */
 		struct NkArFlowResult {
 			bool valid = false;      ///< false = trop peu de points fiables : ne rien conclure.
 			float32 yawRad = 0.f;    ///< Rotation autour de +Y (haut) : tourner à gauche > 0.
@@ -62,6 +72,11 @@ namespace nkentseu {
 			float32 medianShiftPixels = 0.f;
 		};
 
+		/**
+		 * @brief Les réglages du suivi par l'image : grille de sélection, vignettes, rayon de recherche, seuils de relief et d'ambiguïté, image de référence.
+		 *   Distances en pixels ; les valeurs par défaut sont celles mesurées par tests/bench_ar_flow.cpp.
+		 * @ingroup NKXR
+		 */
 		struct NkArFlowConfig {
 			uint32 cellsX = 10;         ///< Grille de sélection : un point fort par case,
 			uint32 cellsY = 8;          ///< pour couvrir l'image au lieu de s'agglutiner.
@@ -157,14 +172,41 @@ namespace nkentseu {
 		// plusieurs images d'un coup et le glissement sortirait du rayon de
 		// recherche — un suivi qui ne s'entretient pas est un suivi qui ment
 		// au moment précis où l'on a besoin de lui.
+		/**
+		 * @brief L'estimateur de rotation par l'image, pour une caméra sans capteurs : il compare l'image courante à une image de référence conservée.
+		 *   Appeler Track à CHAQUE image, même quand un marqueur est visible, sinon le glissement sort du rayon de recherche.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkArImageFlow.md
+		 * @ingroup NKXR
+		 */
 		class NkArImageFlow {
 			public:
+				/**
+				 * @brief Pose les réglages ; n'efface pas l'image de référence (voir Reset).
+				 * @param config Les réglages (copiés).
+				 */
 				void Initialize(const NkArFlowConfig &config) { mConfig = config; }
+				/**
+				 * @brief Oublie l'image de référence : le prochain Track repart de zéro.
+				 */
 				void Reset();
 
+				/**
+				 * @brief Compare une image en niveaux de gris à la référence et en déduit la rotation de la caméra.
+				 *   La première image, ou une image de taille différente, devient la référence (résultat non valide).
+				 *   Tant que le glissement reste sous keyframeShiftPixels (et la référence plus jeune que keyframeMaxAgeFrames), la référence est gardée et le résultat est non valide ; sinon la rotation est rendue et l'image devient la nouvelle référence.
+				 * @param gray L'image, un octet par pixel, width × height, lignes contiguës.
+				 * @param width La largeur, en pixels (32 au moins).
+				 * @param height La hauteur, en pixels (32 au moins).
+				 * @param intrinsics Les paramètres de la caméra (focale, centre optique), pour passer des pixels aux angles.
+				 * @return La rotation depuis la référence et ses mesures ; valid = false si rien ne peut être conclu.
+				 */
 				NkArFlowResult Track(const uint8 *gray, uint32 width, uint32 height,
 									 const NkArCameraIntrinsics &intrinsics);
 
+				/**
+				 * @brief Les réglages courants.
+				 * @return Les réglages posés par Initialize.
+				 */
 				const NkArFlowConfig &GetConfig() const { return mConfig; }
 
 			private:

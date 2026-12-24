@@ -1,3 +1,8 @@
+/**
+ * @file NkXrLayer.h
+ * @brief Les couches de composition qu'une application soumet à EndFrame : projection stéréo et quads.
+ * @ingroup NKXR
+ */
 //
 // NkXrLayer.h
 // =============================================================================
@@ -32,6 +37,10 @@ namespace nkentseu {
 	namespace xr {
 
 		// ── Une vue de la couche de projection (un œil) ──────────────────────
+		/**
+		 * @brief Une vue de la couche de projection (un œil) : pose et champ utilisés au rendu, swapchain et image rendue.
+		 * @ingroup NKXR
+		 */
 		struct NkXrProjectionLayerView {
 			NkXrPose pose{};             ///< Pose de l'œil utilisée au rendu.
 			NkXrFov fov{};               ///< FOV utilisé au rendu.
@@ -40,6 +49,10 @@ namespace nkentseu {
 		};
 
 		// ── Couche de projection : la scène stéréo ───────────────────────────
+		/**
+		 * @brief La couche de projection : la scène stéréo, une vue par œil, dans un espace de référence.
+		 * @ingroup NKXR
+		 */
 		struct NkXrLayerProjection {
 			// Espace dans lequel les poses des vues sont exprimées.
 			NkXrSpaceType space = NkXrSpaceType::NK_XR_SPACE_STAGE;
@@ -47,6 +60,10 @@ namespace nkentseu {
 		};
 
 		// ── Couche quad : un rectangle dans le monde ─────────────────────────
+		/**
+		 * @brief Une couche quad : un rectangle posé dans le monde (taille en mètres), pour une interface.
+		 * @ingroup NKXR
+		 */
 		struct NkXrLayerQuad {
 			NkXrSpaceType space = NkXrSpaceType::NK_XR_SPACE_LOCAL;
 			NkXrPose pose{};             ///< Centre du quad dans l'espace.
@@ -56,6 +73,11 @@ namespace nkentseu {
 		};
 
 		// ── Ce qu'EndFrame reçoit ────────────────────────────────────────────
+		/**
+		 * @brief Ce que reçoit EndFrame : l'instant d'affichage de la frame, la couche de projection et les quads.
+		 *   Pointeurs non possédants, lus pendant l'appel seulement.
+		 * @ingroup NKXR
+		 */
 		struct NkXrFrameEndInfo {
 			// Reprendre le predictedDisplayTime du WaitFrame de CETTE frame :
 			// c'est lui qui date les poses soumises.

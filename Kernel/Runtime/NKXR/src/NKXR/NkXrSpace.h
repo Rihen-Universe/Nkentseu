@@ -1,3 +1,8 @@
+/**
+ * @file NkXrSpace.h
+ * @brief Les espaces de référence XR (VIEW, LOCAL, STAGE) : le contrat sur l'origine des poses.
+ * @ingroup NKXR
+ */
 //
 // NkXrSpace.h
 // =============================================================================
@@ -34,12 +39,22 @@
 namespace nkentseu {
 	namespace xr {
 
+		/**
+		 * @brief Un espace de référence XR : le contrat sur l'origine dans lequel les poses sont exprimées (VIEW, LOCAL ou STAGE).
+		 * @note Le détail : Docs/reference/fr/NKXR/NkXrSpace.md
+		 * @ingroup NKXR
+		 */
 		class NkXrSpace {
 			public:
+				/** @brief Construit l'espace d'un type donné (VIEW, LOCAL ou STAGE). */
 				explicit NkXrSpace(NkXrSpaceType type) noexcept
 					: mType(type) {
 				}
 
+				/**
+				 * @brief Le type de cet espace.
+				 * @return VIEW, LOCAL ou STAGE.
+				 */
 				NkXrSpaceType GetType() const noexcept {
 					return mType;
 				}

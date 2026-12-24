@@ -1,3 +1,8 @@
+/**
+ * @file NkArSession.h
+ * @brief La session AR : une image de caméra entre, des poses de marqueurs suivis et lissés en sortent.
+ * @ingroup NKXR
+ */
 //
 // NkArSession.h
 // =============================================================================
@@ -34,6 +39,10 @@ namespace nkentseu {
 	namespace xr {
 
 		// ── Format des octets fournis par l'application ──────────────────────
+		/**
+		 * @brief Le format des octets de caméra fournis par l'application : gris 8 bits, RGBA 8 bits ou BGRA 8 bits.
+		 * @ingroup NKXR
+		 */
 		enum class NkArImageFormat : uint8 {
 			NK_AR_GRAY8 = 0,  ///< Déjà en niveaux de gris : rien à convertir.
 			NK_AR_RGBA8 = 1,
@@ -41,6 +50,11 @@ namespace nkentseu {
 		};
 
 		// ── Que fait-on d'un marqueur qu'on ne voit plus ? ───────────────────
+		/**
+		 * @brief Ce que devient la scène d'un marqueur qu'on ne voit plus : SUIVI (elle disparaît après lostToleranceFrames) ou ANCRÉ (elle reste jusqu'à Forget).
+		 *   Le mode ANCRÉ ne vaut que si la caméra ne bouge pas (pas de SLAM).
+		 * @ingroup NKXR
+		 */
 		enum class NkArAnchorMode : uint8 {
 			// SUIVI : l'objet colle au marqueur et disparaît quand il s'en va
 			// (après lostToleranceFrames). Pour manipuler un objet en le
@@ -60,6 +74,11 @@ namespace nkentseu {
 		};
 
 		// ── Réglages de la session AR ────────────────────────────────────────
+		/**
+		 * @brief Les réglages de la session AR : mode d'ancrage, détecteur, intrinsèques (ou champ supposé), taille du marqueur, tolérance de perte, lissage.
+		 *   Tailles en mètres, angles en radians (sauf fallbackFovXDegrees, en degrés).
+		 * @ingroup NKXR
+		 */
 		struct NkArSessionConfig {
 			NkArAnchorMode anchorMode = NkArAnchorMode::NK_AR_ANCHOR_TRACKED;
 			NkArDetectorConfig detector;
@@ -87,6 +106,10 @@ namespace nkentseu {
 		};
 
 		// ── Un marqueur SUIVI (pas seulement détecté) ────────────────────────
+		/**
+		 * @brief Un marqueur SUIVI d'une image à l'autre : code, pose lissée dans le repère caméra, derniers coins vus, visibilité et ancienneté.
+		 * @ingroup NKXR
+		 */
 		struct NkArTrackedMarker {
 			int32 id = -1;
 			NkXrPose pose{};            ///< Lissée, dans le repère caméra.
@@ -97,44 +120,113 @@ namespace nkentseu {
 		};
 
 		// ── La session ───────────────────────────────────────────────────────
+		/**
+		 * @brief La session AR : une image de caméra entre, des poses de marqueurs en sortent ; elle convertit en gris, suit les marqueurs d'une image à l'autre et lisse leur pose.
+		 *   L'application fournit les octets : pas de dépendance à une caméra.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkArSession.md
+		 * @ingroup NKXR
+		 */
 		class NkArSession {
 			public:
+				/**
+				 * @brief Prépare la session pour une taille d'image : tampons de gris et de masque, intrinsèques (déduites du champ supposé si config.intrinsics.fx <= 0), suivis effacés.
+				 * @param config Les réglages (copiés).
+				 * @param imageWidth La largeur des images, en pixels (16 au moins).
+				 * @param imageHeight La hauteur des images, en pixels (16 au moins).
+				 * @return false si l'image est trop petite.
+				 */
 				bool Initialize(const NkArSessionConfig &config, uint32 imageWidth, uint32 imageHeight);
+				/**
+				 * @brief Libère les tampons et oublie tous les marqueurs suivis.
+				 */
 				void Shutdown();
 
 				// Une image → des poses. Rend le nombre de marqueurs VISIBLES.
+				/**
+				 * @brief Traite une image : conversion en gris, détection, suivi et lissage des marqueurs.
+				 * @param pixels Les octets de l'image.
+				 * @param width La largeur ; doit être celle donnée à Initialize.
+				 * @param height La hauteur ; doit être celle donnée à Initialize.
+				 * @param stride Les octets par ligne ; 0 = lignes contiguës (width, ou width × 4 en RGBA/BGRA).
+				 * @param format Le format des octets.
+				 * @return Le nombre de marqueurs VISIBLES dans cette image (0 si l'image est absente ou de taille différente).
+				 */
 				uint32 ProcessFrame(const uint8 *pixels, uint32 width, uint32 height, uint32 stride,
 									NkArImageFormat format);
 
 				// Tous les marqueurs suivis, y compris ceux momentanément
 				// perdus (framesSinceSeen > 0) : à l'application de décider si
 				// elle les affiche encore — elle a le chiffre pour trancher.
+				/**
+				 * @brief Tous les marqueurs suivis, y compris ceux momentanément perdus (framesSinceSeen > 0) : l'application décide de les afficher.
+				 * @return La liste des marqueurs suivis, valide jusqu'au prochain ProcessFrame.
+				 */
 				const NkVector<NkArTrackedMarker> &GetTracked() const { return mTracked; }
+				/**
+				 * @brief Cherche un marqueur suivi par son code.
+				 * @param id Le code du marqueur.
+				 * @return Le marqueur, ou nullptr s'il n'est pas suivi ; valide jusqu'au prochain ProcessFrame.
+				 */
 				const NkArTrackedMarker *Find(int32 id) const;
 
-				/// Les détections BRUTES de la dernière image — sans suivi ni
-				/// lissage. La calibration en a besoin telles quelles : lisser
-				/// des coins avant de mesurer la géométrie de l'objectif
-				/// reviendrait à calibrer le filtre en même temps que l'optique.
+				/**
+				 * @brief Les détections BRUTES de la dernière image — sans suivi ni
+				 * lissage. La calibration en a besoin telles quelles : lisser
+				 * des coins avant de mesurer la géométrie de l'objectif
+				 * reviendrait à calibrer le filtre en même temps que l'optique.
+				 * @return Les détections de la dernière image.
+				 */
 				const NkVector<NkArDetection> &GetDetections() const { return mDetections; }
 
 				// Oublier une ancre (ou toutes) : le pendant indispensable du
 				// mode ANCRÉ — sans lui, une scène posée par erreur ne
 				// pourrait plus jamais être retirée.
+				/**
+				 * @brief Oublie un marqueur suivi (ou une scène ancrée), le pendant indispensable du mode ANCRÉ.
+				 * @param id Le code du marqueur.
+				 * @return true si le marqueur était suivi et a été oublié.
+				 */
 				bool Forget(int32 id);
+				/**
+				 * @brief Oublie tous les marqueurs suivis.
+				 */
 				void ForgetAll();
 
 				// L'image en niveaux de gris de la dernière frame : utile pour
 				// afficher ce que la détection a réellement vu (diagnostic).
+				/**
+				 * @brief L'image en niveaux de gris de la dernière frame, pour voir ce que la détection a vu.
+				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
+				 */
 				const uint8 *GetGray() const { return mGray.Size() ? &mGray[0] : nullptr; }
 				// Masque après seuillage (255 = encre) : à enregistrer en image
 				// quand un marqueur n'est pas vu — c'est le seul moyen de
 				// savoir si le problème est le seuillage ou la géométrie.
+				/**
+				 * @brief Le masque de la dernière frame après seuillage (255 = encre), pour savoir si un échec vient du seuillage ou de la géométrie.
+				 * @return GetGrayWidth() × GetGrayHeight() octets, ou nullptr avant Initialize.
+				 */
 				const uint8 *GetMask() const { return mMask.Size() ? &mMask[0] : nullptr; }
+				/**
+				 * @brief La largeur des images traitées.
+				 * @return La largeur en pixels donnée à Initialize.
+				 */
 				uint32 GetGrayWidth() const { return mWidth; }
+				/**
+				 * @brief La hauteur des images traitées.
+				 * @return La hauteur en pixels donnée à Initialize.
+				 */
 				uint32 GetGrayHeight() const { return mHeight; }
 
+				/**
+				 * @brief Les réglages, modifiables en cours de route (lissage, tolérance, mode d'ancrage).
+				 * @return Une référence sur les réglages de la session.
+				 */
 				NkArSessionConfig &Config() { return mConfig; }
+				/**
+				 * @brief Les intrinsèques utilisées pour les poses (données, ou déduites du champ supposé).
+				 * @return Les intrinsèques de la session.
+				 */
 				const NkArCameraIntrinsics &GetIntrinsics() const { return mIntrinsics; }
 
 			private:

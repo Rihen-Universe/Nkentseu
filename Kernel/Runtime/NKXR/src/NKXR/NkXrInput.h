@@ -1,3 +1,8 @@
+/**
+ * @file NkXrInput.h
+ * @brief Les entrées XR par actions (intentions liées au matériel par le backend), et les mains suivies.
+ * @ingroup NKXR
+ */
 //
 // NkXrInput.h
 // =============================================================================
@@ -33,6 +38,10 @@ namespace nkentseu {
 	namespace xr {
 
 		// ── Type de la valeur portée par une action ──────────────────────────
+		/**
+		 * @brief Le type de la valeur portée par une action : booléen, flottant, vecteur 2D, pose, ou vibration (sortie).
+		 * @ingroup NKXR
+		 */
 		enum class NkXrActionType : uint8 {
 			NK_XR_ACTION_BOOL = 0,
 			NK_XR_ACTION_FLOAT = 1,
@@ -47,6 +56,11 @@ namespace nkentseu {
 		// MENU restent à gauche — le schéma VR classique : la droite agit, la
 		// gauche déplace. Les deux mains sont servies à égalité : un pupitre
 		// de train, un volant ou un levier se manipulent à DEUX mains.
+		/**
+		 * @brief L'usage sémantique d'une action, ce qu'elle VEUT DIRE ; le backend le lie au matériel.
+		 *   Sans suffixe : main droite (MOVE et MENU : main gauche) ; _LEFT : main gauche.
+		 * @ingroup NKXR
+		 */
 		enum class NkXrActionUsage : uint8 {
 			NK_XR_USAGE_SELECT = 0,    ///< Le « clic » principal (gâchette droite).
 			NK_XR_USAGE_GRAB = 1,      ///< Attraper (grip droit).
@@ -65,9 +79,17 @@ namespace nkentseu {
 		};
 
 		// Handle opaque ; 0 = invalide (comme partout dans le moteur).
+		/**
+		 * @brief Le handle opaque d'une action : indice + 1 dans son jeu ; 0 (NK_XR_ACTION_INVALID) = invalide.
+		 */
 		using NkXrActionHandle = uint32;
+		/** @brief Le handle d'action invalide (0). */
 		inline constexpr NkXrActionHandle NK_XR_ACTION_INVALID = 0u;
 
+		/**
+		 * @brief La déclaration d'une action : nom (journal seulement), type de valeur et usage sémantique.
+		 * @ingroup NKXR
+		 */
 		struct NkXrActionDesc {
 			const char *name = "";     ///< Diagnostic/journal uniquement.
 			NkXrActionType type = NkXrActionType::NK_XR_ACTION_BOOL;
@@ -75,6 +97,10 @@ namespace nkentseu {
 		};
 
 		// ── États rendus par la session après SyncActions ────────────────────
+		/**
+		 * @brief L'état d'une action booléenne après SyncActions : valeur, basculée depuis la sync précédente, liée, instant du dernier changement.
+		 * @ingroup NKXR
+		 */
 		struct NkXrActionStateBool {
 			bool current = false;
 			bool changed = false;      ///< A basculé depuis la sync précédente.
@@ -82,12 +108,20 @@ namespace nkentseu {
 			NkXrTime lastChangeTime = 0;
 		};
 
+		/**
+		 * @brief L'état d'une action flottante après SyncActions : valeur, changée depuis la sync précédente, liée.
+		 * @ingroup NKXR
+		 */
 		struct NkXrActionStateFloat {
 			float32 current = 0.f;
 			bool changed = false;
 			bool active = false;
 		};
 
+		/**
+		 * @brief L'état d'une action 2D (stick) après SyncActions : valeur, changée depuis la sync précédente, liée.
+		 * @ingroup NKXR
+		 */
 		struct NkXrActionStateVec2 {
 			NkVec2f current{ 0.f, 0.f };
 			bool changed = false;
@@ -99,13 +133,22 @@ namespace nkentseu {
 		// (XR_EXT_hand_tracking) : 0=paume, 1=poignet, puis 5 doigts de la
 		// base à l'ongle. Reprise telle quelle : le jour venu, un maillage de
 		// main squelettique se skinne directement dessus.
+		/** @brief Le nombre d'articulations d'une main suivie (26, disposition de XR_EXT_hand_tracking). */
 		inline constexpr uint32 NK_XR_HAND_JOINT_COUNT = 26u;
 
+		/**
+		 * @brief La main suivie : gauche (0) ou droite (1).
+		 * @ingroup NKXR
+		 */
 		enum class NkXrHandSide : uint8 {
 			NK_XR_HAND_LEFT = 0,
 			NK_XR_HAND_RIGHT = 1,
 		};
 
+		/**
+		 * @brief Une articulation de main suivie : position, orientation, rayon (mètres) et validité.
+		 * @ingroup NKXR
+		 */
 		struct NkXrHandJoint {
 			NkVec3f position{ 0.f, 0.f, 0.f };
 			NkQuatf orientation{};
@@ -113,6 +156,10 @@ namespace nkentseu {
 			bool valid = false;
 		};
 
+		/**
+		 * @brief Une main suivie : vue ou non par le tracking, et ses 26 articulations (disposition de XR_EXT_hand_tracking).
+		 * @ingroup NKXR
+		 */
 		struct NkXrHand {
 			bool active = false;    ///< La main est vue par le tracking.
 			NkXrHandJoint joints[NK_XR_HAND_JOINT_COUNT]{};
@@ -122,8 +169,18 @@ namespace nkentseu {
 		// Un seul jeu attachable à l'étage 0 : les jeux multiples d'OpenXR
 		// (par contexte de gameplay) viendront quand un besoin réel les
 		// justifiera — les empiler aujourd'hui serait de l'architecture morte.
+		/**
+		 * @brief Le jeu d'actions que l'application déclare puis attache à la session ; on n'y retire jamais rien.
+		 * @note Le détail : Docs/reference/fr/NKXR/NkXrActionSet.md
+		 * @ingroup NKXR
+		 */
 		class NkXrActionSet {
 			public:
+				/**
+				 * @brief Ajoute une action au jeu.
+				 * @param desc La déclaration de l'action (copiée).
+				 * @return Le handle de l'action : son indice + 1, stable.
+				 */
 				NkXrActionHandle CreateAction(const NkXrActionDesc &desc) {
 					mActions.PushBack(desc);
 					// Le handle est l'index + 1 : stable car un jeu d'actions
@@ -131,18 +188,36 @@ namespace nkentseu {
 					return NkXrActionHandle(mActions.Size());
 				}
 
+				/**
+				 * @brief Le nombre d'actions déclarées.
+				 * @return Le nombre d'actions.
+				 */
 				uint32 Count() const noexcept {
 					return uint32(mActions.Size());
 				}
 
+				/**
+				 * @brief Les déclarations, dans l'ordre des handles.
+				 * @return Un pointeur sur la première déclaration (valide jusqu'au prochain CreateAction), ou nullptr si le jeu est vide.
+				 */
 				const NkXrActionDesc *Data() const noexcept {
 					return mActions.Size() ? &mActions[0] : nullptr;
 				}
 
+				/**
+				 * @brief La déclaration d'une action ; le handle doit être valide (voir IsValidHandle), il n'est pas vérifié.
+				 * @param handle Le handle rendu par CreateAction.
+				 * @return La déclaration de l'action.
+				 */
 				const NkXrActionDesc &Get(NkXrActionHandle handle) const {
 					return mActions[handle - 1u];
 				}
 
+				/**
+				 * @brief Dit si un handle désigne une action de ce jeu.
+				 * @param handle Le handle à vérifier.
+				 * @return true si le handle est non nul et au plus égal au nombre d'actions.
+				 */
 				bool IsValidHandle(NkXrActionHandle handle) const noexcept {
 					return handle != NK_XR_ACTION_INVALID && handle <= mActions.Size();
 				}

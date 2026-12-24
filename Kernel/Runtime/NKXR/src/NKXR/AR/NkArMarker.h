@@ -1,3 +1,8 @@
+/**
+ * @file NkArMarker.h
+ * @brief La détection de marqueurs plans et l'estimation de leur pose, écrites de zéro.
+ * @ingroup NKXR
+ */
 //
 // NkArMarker.h
 // =============================================================================
@@ -43,6 +48,10 @@ namespace nkentseu {
 		// ── Paramètres intrinsèques de la caméra ─────────────────────────────
 		// Sans eux, une pose n'a pas d'échelle : c'est la focale qui dit si un
 		// marqueur est petit et proche ou grand et loin.
+		/**
+		 * @brief Les paramètres intrinsèques d'une caméra : focales et centre optique, en pixels. Sans eux, une pose n'a pas d'échelle.
+		 * @ingroup NKXR
+		 */
 		struct NkArCameraIntrinsics {
 			float32 fx = 0.f;  ///< Focale en pixels (axe X).
 			float32 fy = 0.f;  ///< Focale en pixels (axe Y).
@@ -53,6 +62,13 @@ namespace nkentseu {
 			// champ horizontal supposé. Approximatif et ASSUMÉ — une vraie
 			// calibration viendra (damier), mais mieux vaut une pose à 10 %
 			// près que pas d'AR du tout.
+			/**
+			 * @brief Estime les intrinsèques d'une caméra non calibrée à partir d'un champ horizontal supposé (pixels carrés, centre au milieu).
+			 * @param width La largeur de l'image, en pixels.
+			 * @param height La hauteur de l'image, en pixels.
+			 * @param fovXDegrees Le champ horizontal supposé, en degrés.
+			 * @return Les intrinsèques estimées (approximatives : une calibration fait mieux, voir NkArCalibration).
+			 */
 			static NkArCameraIntrinsics FromFovX(uint32 width, uint32 height, float32 fovXDegrees) {
 				NkArCameraIntrinsics k;
 				const float32 half = fovXDegrees * 0.5f * math::NK_PI_F / 180.f;
@@ -65,6 +81,10 @@ namespace nkentseu {
 		};
 
 		// ── Un marqueur détecté ──────────────────────────────────────────────
+		/**
+		 * @brief Un marqueur détecté : son code, ses quatre coins en pixels (sens horaire, coin 0 = repère du code) et son côté moyen.
+		 * @ingroup NKXR
+		 */
 		struct NkArDetection {
 			int32 id = -1;             ///< Code lu, -1 si le quad n'en portait pas.
 			NkVec2f corners[4]{};      ///< Coins en pixels, sens horaire, coin 0 = repère du code.
@@ -72,6 +92,10 @@ namespace nkentseu {
 		};
 
 		// ── Réglages de détection ────────────────────────────────────────────
+		/**
+		 * @brief Les réglages du détecteur de marqueurs : taille de la grille du code, taille minimale, échantillonnage, seuillage (Otsu, fixe ou adaptatif), compteurs de diagnostic.
+		 * @ingroup NKXR
+		 */
 		struct NkArDetectorConfig {
 			uint32 gridBits = 4;          ///< Grille du code (4x4 utiles + bordure).
 			uint32 minEdgePixels = 24;    ///< Sous cette taille, le code est illisible.
@@ -107,6 +131,16 @@ namespace nkentseu {
 		// APRÈS seuillage : 255 = sombre (ce que la chaîne considère comme de
 		// l'encre). C'est LA façon de savoir pourquoi un marqueur n'est pas vu
 		// — on regarde ce que le détecteur regarde, au lieu de supposer.
+		/**
+		 * @brief Détecte les marqueurs d'une image en niveaux de gris (seuillage, contours, quadrilatères, lecture du code).
+		 * @param gray L'image, un octet par pixel, width × height, lignes contiguës.
+		 * @param width La largeur, en pixels (8 au moins).
+		 * @param height La hauteur, en pixels (8 au moins).
+		 * @param config Les réglages du détecteur.
+		 * @param outDetections Vidé, puis reçoit les marqueurs dont le code a été lu.
+		 * @param outMask Optionnel (width × height octets) : reçoit le masque binaire après seuillage, 255 = sombre ; sert à voir ce que voit le détecteur.
+		 * @return Le nombre de marqueurs trouvés (0 si l'image est absente ou trop petite).
+		 */
 		uint32 NkArDetectMarkers(const uint8 *gray, uint32 width, uint32 height,
 								 const NkArDetectorConfig &config, NkVector<NkArDetection> &outDetections,
 								 uint8 *outMask = nullptr);
@@ -114,6 +148,15 @@ namespace nkentseu {
 		// Pose du marqueur DANS le repère caméra (avant = -Z, comme partout
 		// dans NKXR) : le marqueur est un carré de côté sizeMeters, centré sur
 		// son origine, dans le plan z = 0.
+		/**
+		 * @brief La pose d'un marqueur dans le repère de la caméra (avant = -Z), par l'homographie de ses coins.
+		 *   Le marqueur est un carré de côté sizeMeters, centré sur son origine, dans le plan z = 0.
+		 * @param detection Le marqueur détecté.
+		 * @param sizeMeters Le côté réel du carré noir, en mètres, positif.
+		 * @param intrinsics Les paramètres de la caméra (focales positives).
+		 * @param outPose Reçoit la pose du marqueur.
+		 * @return false si la taille ou les focales sont invalides, ou si l'homographie est dégénérée.
+		 */
 		bool NkArPoseFromDetection(const NkArDetection &detection, float32 sizeMeters,
 								   const NkArCameraIntrinsics &intrinsics, NkXrPose &outPose);
 
@@ -122,6 +165,14 @@ namespace nkentseu {
 		// affiché sur fond sombre n'a plus de contour fermé), puis la bordure
 		// noire d'une cellule, puis gridBits × gridBits cellules utiles.
 		// Le carré NOIR mesure donc (gridBits+2)/(gridBits+4) de l'image.
+		/**
+		 * @brief Dessine l'image carrée d'un marqueur (pour l'imprimer, et pour les tests) : marge blanche d'une cellule, bordure noire d'une cellule, puis gridBits × gridBits cellules du code.
+		 * @param id Le code à dessiner ; ses bits remplissent les cellules utiles.
+		 * @param gridBits Le nombre de cellules utiles par côté.
+		 * @param outGray Reçoit l'image, size × size octets.
+		 * @param size Le côté de l'image, en pixels.
+		 * @return false si outGray est nul ou si gridBits ou size vaut 0.
+		 */
 		bool NkArRenderMarker(int32 id, uint32 gridBits, uint8 *outGray, uint32 size);
 
 	} // namespace xr
