@@ -1,0 +1,74 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// particlesreactif.vert.nksl — NKRenderer — LE MASQUE « REACTIF » DES PARTICULES POUR LE TAA (24/12/2026,
+// nogee-materiaux-2, lot 6 ; « oui » du coordinateur : la voie la plus petite, sans deplacer la passe VFX).
+//
+// POURQUOI : la passe VFX ecrit le HDR AVANT le TAA. Une goutte de pluie d'un pixel qui bouge de huit pixels par image
+// etait moyennee avec l'historique (ou il n'y avait pas de goutte) : il en restait une fraction, la pluie etait
+// invisible dans Nogee (mesure : 83 pixels changes avec le TAA, 3008 sans ; ETAT nogee-materiaux-2, lot 5).
+//
+// CE QUE FAIT CE NUANCEUR : les MEMES instances que particles.vert.nksl (meme coin, meme taille, meme plancher d'un
+// pixel, meme rotation ; le calcul en est recopie ligne a ligne, a garder d'accord), et une sortie de plus : la
+// REACTIVITE de la particule, 1 quand elle est plus mince qu'un pixel a l'ecran, 0 a deux pixels et plus (le feu et la
+// fumee, grands, gardent le lissage du TAA). Le fragment (particlesreactif.frag.nksl) en ecrit MOINS la valeur dans
+// l'alpha de la cible du mouvement ; pp_taa.frag.nksl la lit (r = clamp(-a, 0, 1)) et releve le poids de l'image
+// courante.
+
+@location(0) in vec2  aCorner;   // PAR SOMMET : (0,0) (1,0) (1,1) (0,0) (1,1) (0,1) -- quad statique partage
+@location(1) in vec3  aPos;      // PAR INSTANCE : centre monde de la particule
+@location(2) in vec4  aColor;    // PAR INSTANCE : RGBA8_UNORM -> vec4 normalise
+@location(3) in float aSize;     // PAR INSTANCE : cote du billboard, en metres
+@location(4) in float aRotation; // PAR INSTANCE : rotation dans le plan de l'ecran, radians
+
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    mat4  invViewProj;
+    vec4  camPos;
+    vec4  camDir;
+    vec2  viewport;
+    float time;
+    float deltaTime;
+    float iblStrength;
+} uCam;
+
+@location(0) out vec2 vUV;
+@location(1) out vec4 vColor;
+@location(2) out float vReactif;
+
+@stage(vertex)
+@entry
+void main() {
+    vUV    = aCorner;
+    vColor = aColor;
+    vReactif = 0.0;
+
+    // Le repere camera par PRODUIT (voir particles.vert.nksl : pas d'indice sur une matrice, DirectX lirait la transposee).
+    vec4 vueX = uCam.view * vec4(1.0, 0.0, 0.0, 0.0);
+    vec4 vueY = uCam.view * vec4(0.0, 1.0, 0.0, 0.0);
+    vec4 vueZ = uCam.view * vec4(0.0, 0.0, 1.0, 0.0);
+    vec3 right = vec3(vueX.x, vueY.x, vueZ.x);
+    vec3 up    = vec3(vueX.y, vueY.y, vueZ.y);
+
+    vec2 c = aCorner * 2.0 - 1.0;
+    float cs = cos(aRotation);
+    float sn = sin(aRotation);
+    vec2 r = vec2(c.x * cs - c.y * sn, c.x * sn + c.y * cs);
+
+    // Le plancher d'un pixel et le coeur de la texture : les memes que particles.vert.nksl.
+    float h = aSize * 0.5;
+    vec4 centreClip = uCam.viewProj * vec4(aPos, 1.0);
+    vec4 projY = uCam.proj * vec4(0.0, 1.0, 0.0, 0.0);
+    float echelleY = abs(projY.y) * uCam.viewport.y;
+    if (echelleY > 0.001 && centreClip.w > 0.0001) {
+        float vrai = h;
+        h = max(h, centreClip.w / echelleY);
+        vUV = vec2(0.5, 0.5) + (aCorner - vec2(0.5, 0.5)) * (vrai / h);
+        // le cote VRAI en pixels (un pixel mesure 2 w / echelleY metres) ; reactive de 1 (un pixel ou moins) a 0 (deux)
+        float cotePixels = aSize * echelleY / (2.0 * centreClip.w);
+        vReactif = clamp(2.0 - cotePixels, 0.0, 1.0);
+    }
+    vec3 world = aPos + right * (r.x * h) + up * (r.y * h);
+    gl_Position = uCam.viewProj * vec4(world, 1.0);
+}

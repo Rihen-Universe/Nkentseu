@@ -617,6 +617,13 @@ namespace nkentseu {
 		}
 
 		// ── Render ────────────────────────────────────────────────────────────────
+		bool NkVFXSystem::ADesInstancesADessiner() const {
+			for (auto *e : mEmitters)
+				if (e->store && e->store->DrawCount() > 0)
+					return true;
+			return false;
+		}
+
 		void NkVFXSystem::Render(NkICommandBuffer *cmd, const NkCamera3DData &cam) {
 			for (auto *e : mEmitters)
 				if (e->store && e->store->DrawCount() > 0)
@@ -657,6 +664,70 @@ namespace nkentseu {
 			cmd->BindVertexBuffer(1, e->store->InstanceBuffer(), 0); // un enregistrement de 24 o par instance, du stockage
 			cmd->Draw(6, e->store->DrawCount(), 0, 0);             // six sommets x N instances : le quad s'expanse sur le GPU
 			mProfile.drawMs += (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
+		}
+
+		// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA (voir l'en-tête et
+		// ParticlesReactif/NkSL/particlesreactif.vert.nksl). Le pipeline des particules, avec : le nuanceur ParticlesReactif,
+		// la passe de rendu de la cible du mouvement, l'ALPHA SEUL écrit (masque 0x8), par MIN (le nuanceur écrit moins la
+		// réactivité : la plus forte gagne ; la cible est effacée à 0). Ni test ni écriture de profondeur : exactement là où
+		// la passe VFX tire (elle ne lie pas la profondeur non plus). Les mêmes instances, les mêmes textures.
+		bool NkVFXSystem::RenderReactif(NkICommandBuffer *cmd, NkRenderPassHandle rp) {
+			if (!mReactifEssaye) {
+				mReactifEssaye = true;
+				::nkentseu::NkShaderHandle sh;
+				if (mShaderLib) {
+					auto prog = mShaderLib->LoadOrCompileVF("ParticlesReactif", "", "");
+					if (prog.IsValid())
+						sh = mShaderLib->GetRHIHandle(prog);
+				}
+				if (sh.IsValid() && mDevice) {
+					NkGraphicsPipelineDesc pd;
+					pd.rasterizer = NkRasterizerDesc::Default();
+					pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_NONE;
+					pd.depthStencil = NkDepthStencilDesc::Default();
+					pd.depthStencil.depthTestEnable = false;
+					pd.depthStencil.depthWriteEnable = false;
+					NkBlendAttachment a;
+					a.blendEnable = true;
+					a.srcColor = NkBlendFactor::NK_ZERO;
+					a.dstColor = NkBlendFactor::NK_ONE;
+					a.colorOp = NkBlendOp::NK_ADD;
+					a.srcAlpha = NkBlendFactor::NK_ONE;
+					a.dstAlpha = NkBlendFactor::NK_ONE;
+					a.alphaOp = NkBlendOp::NK_MIN;
+					a.colorWriteMask = 0x8u; // A seulement : le vecteur (.rg) et le masque du feuillage (.b) restent
+					pd.blend = NkBlendDesc::Opaque();
+					pd.blend.attachments[0] = a;
+					pd.debugName = "ParticlesBillboard.Reactif";
+					pd.shader = sh;
+					pd.renderPass = rp;
+					if (mTexLayout.IsValid())
+						pd.descriptorSetLayouts.PushBack(mTexLayout);
+					pd.vertexLayout.AddBinding(0, sizeof(NkVec2f), false)
+						.AddBinding(1, sizeof(NkParticleInstance), true)
+						.AddAttribute(0, 0, NkGPUFormat::NK_RG32_FLOAT, 0, "TEXCOORD", 0)
+						.AddAttribute(1, 1, NkGPUFormat::NK_RGB32_FLOAT, 0, "POSITION", 0)
+						.AddAttribute(2, 1, NkGPUFormat::NK_RGBA8_UNORM, 16, "COLOR", 0)
+						.AddAttribute(3, 1, NkGPUFormat::NK_R32_FLOAT, 12, "TEXCOORD", 1)
+						.AddAttribute(4, 1, NkGPUFormat::NK_R32_FLOAT, 20, "TEXCOORD", 2);
+					mPipeReactif = mDevice->CreateGraphicsPipeline(pd);
+				}
+				logger.Info("[NkVFX] masque reactif pour le TAA : nuanceur {0}, pipeline {1}\n", sh.IsValid() ? 1 : 0,
+							mPipeReactif.IsValid() ? 1 : 0);
+			}
+			if (!mPipeReactif.IsValid() || !mQuadVB.IsValid())
+				return false;
+			cmd->BindGraphicsPipeline(mPipeReactif);
+			cmd->BindVertexBuffer(0, mQuadVB, 0);
+			for (auto *e : mEmitters) {
+				if (!e->store || e->store->DrawCount() == 0)
+					continue;
+				if (e->texSet.IsValid())
+					cmd->BindDescriptorSet(e->texSet, 0);
+				cmd->BindVertexBuffer(1, e->store->InstanceBuffer(), 0);
+				cmd->Draw(6, e->store->DrawCount(), 0, 0);
+			}
+			return true;
 		}
 
 		void NkVFXSystem::RenderTrail(NkICommandBuffer *cmd, Trail *t, const NkCamera3DData &cam) {
