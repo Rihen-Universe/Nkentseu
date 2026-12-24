@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkEchecsEcran.h — theme, geometrie et dessin. SANS etat de jeu.
 //
