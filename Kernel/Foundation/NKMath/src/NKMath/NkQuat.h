@@ -695,10 +695,10 @@ namespace nkentseu {
 			// Banc : tests/test_robustesse.cpp (A3), rouge avant ce changement.
 			const T cosinus = normalizedFrom.Dot(normalizedTo);
 			if (cosinus < T(-1) + T(1.0e-3)) {
-				NkVec3T<T> croix = normalizedFrom.Cross(normalizedTo);
-				const T sinus = croix.Len(); // sin de l'angle : mesuré avant de redresser l'axe
-				NkVec3T<T> axe = croix - normalizedFrom * croix.Dot(normalizedFrom);
-				if (axe.LenSq() < T(1.0e-12)) {
+				NkVec3T<T> crossProduct = normalizedFrom.Cross(normalizedTo);
+				const T sinus = crossProduct.Len(); // sin de l'angle : mesuré avant de redresser l'axe
+				NkVec3T<T> axis = crossProduct - normalizedFrom * crossProduct.Dot(normalizedFrom);
+				if (axis.LenSq() < T(1.0e-12)) {
 					// opposés à l'arrondi près : aucun axe ne se mesure, tous conviennent —
 					// un axe perpendiculaire à from, pris sur sa plus petite composante
 					NkVec3T<T> orthogonalAxis = {T(1), T(0), T(0)};
@@ -709,12 +709,12 @@ namespace nkentseu {
 						NkFabs(static_cast<float32>(normalizedFrom.z)) < NkFabs(static_cast<float32>(normalizedFrom.x))) {
 						orthogonalAxis = {T(0), T(0), T(1)};
 					}
-					axe = normalizedFrom.Cross(orthogonalAxis);
+					axis = normalizedFrom.Cross(orthogonalAxis);
 				}
-				axe.Normalize();
-				const T demiAngle = static_cast<T>(NkAtan2(static_cast<float64>(sinus), static_cast<float64>(cosinus)) * 0.5);
-				vector = axe * static_cast<T>(NkSin(static_cast<float64>(demiAngle)));
-				scalar = static_cast<T>(NkCos(static_cast<float64>(demiAngle)));
+				axis.Normalize();
+				const T halfAngle = static_cast<T>(NkAtan2(static_cast<float64>(sinus), static_cast<float64>(cosinus)) * 0.5);
+				vector = axis * static_cast<T>(NkSin(static_cast<float64>(halfAngle)));
+				scalar = static_cast<T>(NkCos(static_cast<float64>(halfAngle)));
 			} else {
 				// Cas général : rotation minimale via demi-vecteur
 				NkVec3T<T> halfVector = (normalizedFrom + normalizedTo).Normalized();

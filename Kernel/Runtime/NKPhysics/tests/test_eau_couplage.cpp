@@ -407,7 +407,7 @@ namespace {
 		}
 		const float32 yEq = -cEq; // sur eau calme (ys = 0), le centre est a -cEq
 		const float32 aFlot = NkSphereWaterlineRadius(rayon, cEq);
-		const float32 raideur = 1000.f * NK_GRAVITE_NORMALE * 3.1415926535f * aFlot * aFlot;
+		const float32 raideur = 1000.f * NK_NORMAL_GRAVITY * 3.1415926535f * aFlot * aFlot;
 		const float32 omega0 = NkSqrt(raideur / masse);
 		const float32 zeta = 0.25f; // choisi, et donc NOMME : il fixe l'amortissement
 		const float32 lambda = 2.f * zeta * NkSqrt(raideur * masse);
@@ -500,7 +500,7 @@ namespace {
 		{
 			const float32 amplitude = 0.4f, longueur = 40.f;
 			const NkWaterParams houle = HouleSinus(amplitude, longueur);
-			const float32 celerite = NkPhaseSpeed(longueur, 0.f, NK_GRAVITE_NORMALE);
+			const float32 celerite = NkPhaseSpeed(longueur, 0.f, NK_NORMAL_GRAVITY);
 			const float32 omega = 6.2831853f * celerite / longueur;
 			const float32 periode = 6.2831853f / omega;
 			const float32 rr = omega / omega0;

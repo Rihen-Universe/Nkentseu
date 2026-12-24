@@ -837,9 +837,9 @@ int NkSondeOceanGrille() {
 	NkProjectedGrid g = BUILD(nominale, p);
 
 	std::fprintf(stderr, "     (x0) %u points retenus, etendue NDC x[%.3f, %.3f] y[%.3f, %.3f]%s\n",
-				 g.pointsRetenus, (double)g.ndcMinX, (double)g.ndcMaxX, (double)g.ndcMinY,
-				 (double)g.ndcMaxY, g.repliPleinEcran ? "  (repli plein ecran)" : "");
-	XCHECK(g.visible && g.pointsRetenus > 0u, "(x0) pose nominale : la grille se construit et le dit");
+				 g.keptPoints, (double)g.ndcMinX, (double)g.ndcMaxX, (double)g.ndcMinY,
+				 (double)g.ndcMaxY, g.fullScreenFallback ? "  (repli plein ecran)" : "");
+	XCHECK(g.visible && g.keptPoints > 0u, "(x0) pose nominale : la grille se construit et le dit");
 
 	// (x1) COUVERTURE DU PLAN DE REPOS.
 	{
@@ -948,8 +948,8 @@ int NkSondeOceanGrille() {
 			std::fprintf(stderr,
 						 "     (x2c) SANS portee, oeil a 3 m : tranche 1 m -> visible=%d | tranche 5 m ->"
 						 " visible=%d horsDomaine=%d\n",
-						 gPetit.visible ? 1 : 0, gGrand.visible ? 1 : 0, gGrand.horsDomaine ? 1 : 0);
-			XCHECK(gPetit.visible && !gGrand.visible && gGrand.horsDomaine,
+						 gPetit.visible ? 1 : 0, gGrand.visible ? 1 : 0, gGrand.outOfDomain ? 1 : 0);
+			XCHECK(gPetit.visible && !gGrand.visible && gGrand.outOfDomain,
 				   "(x2c) SANS camera de portee, displacementMax deplace la frontiere du domaine");
 		}
 	}
@@ -1047,7 +1047,7 @@ int NkSondeOceanGrille() {
 			}
 			std::fprintf(stderr, "     (x4) %-24s : %u sommets rendus, etendue x[%.2f, %.2f]%s\n",
 						 poses[k].nom, rendus, (double)gg.ndcMinX, (double)gg.ndcMaxX,
-						 gg.repliPleinEcran ? " (repli)" : "");
+						 gg.fullScreenFallback ? " (repli)" : "");
 		}
 		std::fprintf(stderr, "     (x4) %u poses construites, %u NaN, %u positions > 10 000 km\n", construites,
 					 nan, absurdes);
@@ -1060,7 +1060,7 @@ int NkSondeOceanGrille() {
 		const Pose enHaut = {{0.f, 500.f, 0.f}, {0.f, 1000.f, -1.f}, "loin au-dessus, vers le ciel"};
 		const NkProjectedGrid gg = BUILD(enHaut, p);
 		std::fprintf(stderr, "     (x5) camera loin au-dessus regardant le ciel : visible=%d, points=%u\n",
-					 gg.visible ? 1 : 0, gg.pointsRetenus);
+					 gg.visible ? 1 : 0, gg.keptPoints);
 		XCHECK(!gg.visible, "(x5) quand l'eau n'est pas dans le champ, la grille le DIT (pas de grille vide)");
 	}
 
@@ -1106,7 +1106,7 @@ int NkSondeOceanGrille() {
 	// qu'on ne fait jamais refuser n'a qu'une intention pour garantie. Les trois
 	// poses ci-dessous sont EXACTEMENT celles ou la mesure du 07/09 a montre que
 	// la grille ne couvrait rien -- elles doivent maintenant etre refusees, et
-	// le refus doit se LIRE (`horsDomaine`), pas se deviner d'un `visible` faux
+	// le refus doit se LIRE (`outOfDomain`), pas se deviner d'un `visible` faux
 	// qui voudrait dire autre chose ailleurs.
 	{
 		const Pose hors[3] = {
@@ -1123,10 +1123,10 @@ int NkSondeOceanGrille() {
 			const NkProjectedGrid gg = BUILD(hors[k], pSans);
 			if (!gg.visible)
 				++refusees;
-			if (gg.horsDomaine)
+			if (gg.outOfDomain)
 				++dites;
 			std::fprintf(stderr, "     (x7) SANS portee | %-30s : visible=%d horsDomaine=%d\n",
-						 hors[k].nom, gg.visible ? 1 : 0, gg.horsDomaine ? 1 : 0);
+						 hors[k].nom, gg.visible ? 1 : 0, gg.outOfDomain ? 1 : 0);
 		}
 		XCHECK(refusees == 3u && dites == 3u,
 			   "(x7) SANS portee, les trois poses hors domaine sont REFUSEES, et le refus se lit");
@@ -1135,7 +1135,7 @@ int NkSondeOceanGrille() {
 		// sinon la garde interdirait tout et personne ne s'en apercevrait.
 		const Pose dedans = {{0.f, 6.f, 0.f}, {0.f, 5.f, -40.f}, "dedans"};
 		const NkProjectedGrid gd = BUILD(dedans, pSans);
-		XCHECK(gd.visible && !gd.horsDomaine,
+		XCHECK(gd.visible && !gd.outOfDomain,
 			   "(x7b) CONTRE-EPREUVE : une pose DANS le domaine passe -- la garde n'interdit pas tout");
 
 		// (x7c) ET AVEC LA CAMERA DE PORTEE, LES MEMES TROIS POSES SONT SERVIES.
@@ -1172,7 +1172,7 @@ int NkSondeOceanGrille() {
 			std::fprintf(stderr,
 						 "     (x7c) AVEC portee | %-30s : visible=%d remontee=%d | %u pixels sur"
 						 " %u hauteurs visibles, %u a 1,00\n",
-						 hors[k].nom, gg.visible ? 1 : 0, gg.porteeRemontee ? 1 : 0, vusTotal,
+						 hors[k].nom, gg.visible ? 1 : 0, gg.rangeRaised ? 1 : 0, vusTotal,
 						 mesurees, bonnes);
 			if (gg.visible && mesurees > 0u && bonnes == mesurees)
 				++servies;
@@ -1202,7 +1202,7 @@ int NkSondeOceanGrille() {
 		std::fprintf(stderr,
 					 "     (x8) oeil a 1 m, crete a 2 m : %u pixels voient la crete, %u decouverts"
 					 " -> COUVERTURE %.2f (visible=%d horsDomaine=%d)\n",
-					 vus, trous, (double)couv, gr.visible ? 1 : 0, gr.horsDomaine ? 1 : 0);
+					 vus, trous, (double)couv, gr.visible ? 1 : 0, gr.outOfDomain ? 1 : 0);
 		XCHECK(vus > 0u && couv > 0.999f,
 			   "(x8) COUVERTURE 1,00 a la crete, camera au ras de l'eau");
 	}
@@ -1522,7 +1522,7 @@ int NkSondeOceanGrille() {
 		// lui ferait mesurer autre chose SANS RIEN CASSER DE VISIBLE -- exactement
 		// l'instrument qui se retourne en restant vert, paye une fois cette nuit.
 		NkProjectedGridParams pAvant = p;
-		pAvant.retraitEgares = false;
+		pAvant.pullbackStray = false;
 		for (uint32 k = 0; k < 3u; ++k) {
 			const NkProjectedGrid gk = BUILD(troisPoses[k], pAvant);
 			uint32 env[40];
@@ -1599,7 +1599,7 @@ int NkSondeOceanGrille() {
 			std::fprintf(stderr,
 						 "     (x15) %-20s : %u points, enveloppe %u sommets, aire %.4f%s%s -> %s\n",
 						 degen[k].nom, gk.ndcCount, m, (double)aire,
-						 gk.repliPleinEcran ? " [repli plein ecran]" : "",
+						 gk.fullScreenFallback ? " [repli plein ecran]" : "",
 						 gk.rogneHorizon ? " [rogne horizon]" : "",
 						 pavable ? "PAVABLE" : "PAS DE POLYGONE");
 		}
@@ -1636,7 +1636,7 @@ int NkSondeOceanGrille() {
 		// EPINGLE SUR L'ETAT D'AVANT LE RETRAIT : cette nappe decrit la pathologie,
 		// pas la grille corrigee.
 		NkProjectedGridParams pAvant = p;
-		pAvant.retraitEgares = false;
+		pAvant.pullbackStray = false;
 		for (uint32 k = 0; k < 7u; ++k) {
 			const Pose po = {{0.f, hauteurs[k], 0.f},
 							 {0.f, hauteurs[k] + 0.2f, -60.f},
@@ -1717,7 +1717,7 @@ int NkSondeOceanGrille() {
 		// cause (0,90 -> 0,12). Mesure sur la grille deja retraitee, il comparerait
 		// une etendue corrigee a elle-meme et ne demontrerait plus rien.
 		NkProjectedGridParams pAvant = p;
-		pAvant.retraitEgares = false;
+		pAvant.pullbackStray = false;
 		for (uint32 k = 0; k < 2u; ++k) {
 			const NkProjectedGrid gk = BUILD(bancs[k], pAvant);
 			const NkMat4f renderVP = VP(bancs[k]);
@@ -1891,8 +1891,8 @@ int NkSondeOceanGrille() {
 			const NkMat4f vpR = VP(troisPoses[k]);
 			const NkMat4f invR = vpR.Inverse();
 			NkProjectedGridParams pAvant = p, pApres = p;
-			pAvant.retraitEgares = false;
-			pApres.retraitEgares = true;
+			pAvant.pullbackStray = false;
+			pApres.pullbackStray = true;
 
 			const NkProjectedGrid gA = BUILD(troisPoses[k], pAvant);
 			const NkProjectedGrid gB = BUILD(troisPoses[k], pApres);
@@ -1920,7 +1920,7 @@ int NkSondeOceanGrille() {
 						 " | gachis %.2f -> %.2f | pas ecran x%.2f -> x%.2f | stabilite %.2f sur"
 						 " %u sommets compares\n",
 						 troisPoses[k].nom,
-						 gB.retraitApplique ? "APPLIQUE " : (gB.retraitAbandonne ? "abandonne" : "inactif  "),
+						 gB.pullbackApplied ? "APPLIQUE " : (gB.pullbackDropped ? "abandonne" : "inactif  "),
 						 (double)cA, (double)cB, hB, (double)gaA, (double)gaB, (double)paA,
 						 (double)paB, (double)rapport, comparables);
 
@@ -1983,7 +1983,7 @@ int NkSondeOceanGrille() {
 						!EauVisibleAuSol(renderVP, p, sol.x, sol.z))
 						++b;
 					// Le NOUVEAU : rabattu a plus de la moitie.
-					if (gk.ndcEgare[i])
+					if (gk.strayNdc[i])
 						++c;
 				}
 				binaires[a] = b;

@@ -415,9 +415,9 @@ namespace nkentseu {
 					// six fois le volume déplacé et le sillage devient plus profond que
 					// la carène — mesuré, pas redouté. Bornée à 1 : on ne CRÉE jamais
 					// plus de volume qu'un lâcher sans recouvrement.
-					const float32 chevauchement =
+					const float32 overlap =
 						radius > 1e-6f ? NkMin(1.f, p.stepDistance / (2.f * radius)) : 1.f;
-					const float32 vRide = volume * p.gain * chevauchement;
+					const float32 vRide = volume * p.gain * overlap;
 					// Une boucle, et non un seul lâcher : un corps très rapide doit
 					// laisser autant de rides qu'il a parcouru de pas, sinon sa trace
 					// s'éclaircit quand il accélère — l'inverse de ce qu'on voit.

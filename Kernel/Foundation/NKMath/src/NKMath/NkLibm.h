@@ -43,17 +43,17 @@ namespace nkentseu {
 			// ── 1. Exactes, EN LIGNE ici : comme les fonctions intégrées du
 			// compilateur (fabs, sqrt), elles ne coûtent pas d'appel. ───────
 			namespace detail {
-				union Mot {
+				union Word {
 						float64 f;
 						uint64 u;
 				};
 				inline uint64 Bits(float64 x) noexcept {
-					Mot m;
+					Word m;
 					m.f = x;
 					return m.u;
 				}
 				inline float64 DeBits(uint64 u) noexcept {
-					Mot m;
+					Word m;
 					m.u = u;
 					return m.f;
 				}
@@ -63,9 +63,9 @@ namespace nkentseu {
 				return detail::DeBits(detail::Bits(x) & 0x7FFFFFFFFFFFFFFFull);
 			}
 
-			inline float64 Copysign(float64 x, float64 signe) noexcept {
+			inline float64 Copysign(float64 x, float64 sign) noexcept {
 				return detail::DeBits((detail::Bits(x) & 0x7FFFFFFFFFFFFFFFull) |
-									  (detail::Bits(signe) & 0x8000000000000000ull));
+									  (detail::Bits(sign) & 0x8000000000000000ull));
 			}
 
 			inline float64 Trunc(float64 x) noexcept {

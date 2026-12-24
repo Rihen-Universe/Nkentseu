@@ -167,7 +167,7 @@ namespace nkentseu {
 		// ⚠️ PAS `NK_G` : ce nom est DEJA pris dans NKMath par la constante
 		// gravitationnelle universelle. Deux `NK_G` de types differents, et le
 		// compilateur l a dit tout de suite -- il aurait pu ne pas le dire.
-		constexpr float32 NK_GRAVITE_NORMALE = 9.80665f; // m/s^2 (valeur normale, CGPM 1901)
+		constexpr float32 NK_NORMAL_GRAVITY = 9.80665f; // m/s^2 (valeur normale, CGPM 1901)
 
 		// Un train de vagues.
 		struct NkGerstnerWave {
@@ -184,7 +184,7 @@ namespace nkentseu {
 				// Profondeur d'eau de RÉFÉRENCE pour la dispersion (m). <= 0 = eau
 				// profonde (tanh -> 1). C'est cette valeur que le rivage fait varier.
 				float32 depth = 0.f;
-				float32 gravity = NK_GRAVITE_NORMALE;
+				float32 gravity = NK_NORMAL_GRAVITY;
 		};
 
 		// Nombre d'onde k = 2 pi / lambda.
@@ -194,7 +194,7 @@ namespace nkentseu {
 
 		// VITESSE DE PHASE d'Airy : c = sqrt( (g / k) tanh(k h) ).
 		// h <= 0 -> eau profonde : c = sqrt(g / k) = sqrt(g lambda / 2 pi).
-		NK_FORCE_INLINE float32 NkPhaseSpeed(float32 wavelength, float32 depth, float32 g = NK_GRAVITE_NORMALE) noexcept {
+		NK_FORCE_INLINE float32 NkPhaseSpeed(float32 wavelength, float32 depth, float32 g = NK_NORMAL_GRAVITY) noexcept {
 			const float32 k = NkWaveNumber(wavelength);
 			if (k <= 0.f)
 				return 0.f;

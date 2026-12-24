@@ -350,23 +350,23 @@ namespace nkentseu {
 		// =================================================================
 		class NkLcg32 {
 			public:
-				explicit NkLcg32(uint32 graine = 1u) noexcept : mEtat(graine) {
+				explicit NkLcg32(uint32 seed = 1u) noexcept : mState(seed) {
 				}
 
 				/// Reprend la suite depuis une graine (rejoue la meme sequence).
-				void Seed(uint32 graine) noexcept {
-					mEtat = graine;
+				void Seed(uint32 seed) noexcept {
+					mState = seed;
 				}
 
 				/// Etat courant (pour sauvegarder et reprendre une sequence).
 				uint32 State() const noexcept {
-					return mEtat;
+					return mState;
 				}
 
 				/// Valeur suivante sur 32 bits.
 				uint32 NextUInt32() noexcept {
-					mEtat = mEtat * 1664525u + 1013904223u;
-					return mEtat;
+					mState = mState * 1664525u + 1013904223u;
+					return mState;
 				}
 
 				/// Flottant uniforme dans [0, 1[ (24 bits hauts, exactement representables).
@@ -380,12 +380,12 @@ namespace nkentseu {
 				}
 
 				/// Entier dans [0, borne[ (borne > 0), sur les bits hauts.
-				uint32 NextUInt32(uint32 borne) noexcept {
-					return borne == 0u ? 0u : (NextUInt32() >> 8) % borne;
+				uint32 NextUInt32(uint32 bound) noexcept {
+					return bound == 0u ? 0u : (NextUInt32() >> 8) % bound;
 				}
 
 			private:
-				uint32 mEtat;
+				uint32 mState;
 		};
 
 		// =================================================================

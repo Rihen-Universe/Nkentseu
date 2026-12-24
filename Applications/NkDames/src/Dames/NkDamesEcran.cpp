@@ -269,7 +269,7 @@ namespace nkentseu {
 				// ENTRE eux : la mise en page etait plaquee en haut a gauche et le
 				// surplus s'accumulait du seul cote oppose.
 				//
-				// 📌 `NkCentrerDans` vit dans NKMath, pas ici : les trois jeux
+				// 📌 `NkCenterWithin` vit dans NKMath, pas ici : les trois jeux
 				// avaient le meme defaut, et trois copies du meme correctif
 				// divergent au premier ajustement.
 				{
@@ -280,7 +280,7 @@ namespace nkentseu {
 					tous[3] = &siege[1];
 					tous[4] = &rejouer;
 					const NkRect dispo{gaucheSur, hautSur, W - gaucheSur - droiteSur, H - hautSur - basSur};
-					math::NkCentrerDans(tous, static_cast<uint32>(sizeof(tous) / sizeof(tous[0])), dispo);
+					math::NkCenterWithin(tous, static_cast<uint32>(sizeof(tous) / sizeof(tous[0])), dispo);
 				}
 
 				cellule = plateau.w / static_cast<float32>(NkDamesPartie::NK_TAILLE);

@@ -24,7 +24,7 @@
 using namespace nkentseu;
 using namespace nkentseu::math;
 
-TEST_CASE(NKMathShade, S1_BorneEtAlpha) {
+TEST_CASE(NKMathShade, S1_BoundAndAlpha) {
 	const NkColor c(100, 200, 50, 77);
 	const NkColor m = c.Shade(0.5f);
 	ASSERT_EQUAL(50, static_cast<int>(m.r));
@@ -38,7 +38,7 @@ TEST_CASE(NKMathShade, S1_BorneEtAlpha) {
 	ASSERT_EQUAL(0, static_cast<int>(z.r + z.g + z.b));
 }
 
-TEST_CASE(NKMathLcg32, L1_Rejouable) {
+TEST_CASE(NKMathLcg32, L1_Replayable) {
 	NkLcg32 a(42u), b(42u), c(43u);
 	bool divergent = false;
 	for (int i = 0; i < 100; ++i) {
@@ -59,12 +59,12 @@ TEST_CASE(NKMathLcg32, L1_Rejouable) {
 	}
 }
 
-TEST_CASE(NKMathLcg32, L2_ValeurExacte) {
+TEST_CASE(NKMathLcg32, L2_ExactValue) {
 	NkLcg32 g(1u);
 	ASSERT_EQUAL(1015568748u, g.NextUInt32());
 }
 
-TEST_CASE(NKMathConvexHull2D, H1_CarreAvecPointsSurLesCotes) {
+TEST_CASE(NKMathConvexHull2D, H1_SquareWithPointsOnSides) {
 	NkVector<NkVec2f> pts;
 	pts.PushBack(NkVec2f(0, 0));
 	pts.PushBack(NkVec2f(4, 0));
@@ -87,7 +87,7 @@ TEST_CASE(NKMathConvexHull2D, H1_CarreAvecPointsSurLesCotes) {
 	ASSERT_NEAR(32.0f, aire2, 0.001f);
 }
 
-TEST_CASE(NKMathConvexHull2D, H2_CasLimites) {
+TEST_CASE(NKMathConvexHull2D, H2_EdgeCases) {
 	NkVector<NkVec2f> pts, h;
 	for (int i = 0; i < 5; ++i) {
 		pts.PushBack(NkVec2f(static_cast<float32>(i), static_cast<float32>(i)));

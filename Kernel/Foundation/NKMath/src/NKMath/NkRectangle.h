@@ -324,37 +324,37 @@ namespace nkentseu {
 		// respire et une qui a l'air inachevee.
 		// =================================================================
 
-		// NkEnglobe : le plus petit rectangle contenant les `count` premiers
+		// NkBoundingRect : le plus petit rectangle contenant les `count` premiers
 		// rectangles pointes par `rects`. Rend un rectangle nul si `count`
 		// vaut 0 -- un appelant qui n'a rien a englober n'a rien a centrer.
 		template <typename T>
-		inline NkRectT<T> NkEnglobe(NkRectT<T> *const *rects, uint32 count) {
+		inline NkRectT<T> NkBoundingRect(NkRectT<T> *const *rects, uint32 count) {
 			if (rects == nullptr || count == 0) {
 				return NkRectT<T>(T(0), T(0), T(0), T(0));
 			}
-			T gauche = rects[0]->x;
-			T haut = rects[0]->y;
-			T droite = rects[0]->x + rects[0]->width;
-			T bas = rects[0]->y + rects[0]->height;
+			T left = rects[0]->x;
+			T top = rects[0]->y;
+			T right = rects[0]->x + rects[0]->width;
+			T bottom = rects[0]->y + rects[0]->height;
 			for (uint32 i = 1; i < count; ++i) {
 				const NkRectT<T> &r = *rects[i];
-				if (r.x < gauche) {
-					gauche = r.x;
+				if (r.x < left) {
+					left = r.x;
 				}
-				if (r.y < haut) {
-					haut = r.y;
+				if (r.y < top) {
+					top = r.y;
 				}
-				if (r.x + r.width > droite) {
-					droite = r.x + r.width;
+				if (r.x + r.width > right) {
+					right = r.x + r.width;
 				}
-				if (r.y + r.height > bas) {
-					bas = r.y + r.height;
+				if (r.y + r.height > bottom) {
+					bottom = r.y + r.height;
 				}
 			}
-			return NkRectT<T>(gauche, haut, droite - gauche, bas - haut);
+			return NkRectT<T>(left, top, right - left, bottom - top);
 		}
 
-		// NkCentrerDans : translate TOUS les rectangles pour que leur boite
+		// NkCenterWithin : translate TOUS les rectangles pour que leur boite
 		// englobante soit centree dans `region`. Les tailles et les positions
 		// RELATIVES sont conservees exactement -- c'est une translation, pas
 		// une mise a l'echelle.
@@ -362,13 +362,13 @@ namespace nkentseu {
 		// 📌 Le decalage se calcule une fois sur la boite, puis s'applique a
 		// tous : centrer chaque rectangle separement les empilerait.
 		template <typename T>
-		inline void NkCentrerDans(NkRectT<T> *const *rects, uint32 count, const NkRectT<T> &region) {
+		inline void NkCenterWithin(NkRectT<T> *const *rects, uint32 count, const NkRectT<T> &region) {
 			if (rects == nullptr || count == 0) {
 				return;
 			}
-			const NkRectT<T> boite = NkEnglobe(rects, count);
-			const T dx = region.x + (region.width - boite.width) / T(2) - boite.x;
-			const T dy = region.y + (region.height - boite.height) / T(2) - boite.y;
+			const NkRectT<T> box = NkBoundingRect(rects, count);
+			const T dx = region.x + (region.width - box.width) / T(2) - box.x;
+			const T dy = region.y + (region.height - box.height) / T(2) - box.y;
 			for (uint32 i = 0; i < count; ++i) {
 				rects[i]->x += dx;
 				rects[i]->y += dy;

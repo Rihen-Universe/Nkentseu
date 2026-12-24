@@ -78,17 +78,17 @@ namespace nkentseu {
 		// peut pas le depasser). Une matrice de l'ordre de l'unite est jugee comme avant.
 		// Banc : tests/test_robustesse.cpp (A4), rouge avant ce changement.
 		// -------------------------------------------------------------------------
-		template <typename T> NK_FORCE_INLINE bool NkMatSinguliere(const T *donnees, int n, float64 determinant) noexcept {
-			float64 produit = 1.0;
+		template <typename T> NK_FORCE_INLINE bool NkMatIsSingular(const T *data, int n, float64 determinant) noexcept {
+			float64 product = 1.0;
 			for (int c = 0; c < n; ++c) {
-				float64 carre = 0.0;
+				float64 squared = 0.0;
 				for (int l = 0; l < n; ++l) {
-					carre += static_cast<float64>(donnees[c * n + l]) * static_cast<float64>(donnees[c * n + l]); // colonne c, rangee par colonnes
+					squared += static_cast<float64>(data[c * n + l]) * static_cast<float64>(data[c * n + l]); // colonne c, rangee par colonnes
 				}
-				produit *= NkSqrt(carre);
+				product *= NkSqrt(squared);
 			}
 			// `!(a > b)` : un determinant NaN est singulier, lui aussi
-			return !(NkFabs(determinant) > static_cast<float64>(NkMatrixEpsilon) * produit);
+			return !(NkFabs(determinant) > static_cast<float64>(NkMatrixEpsilon) * product);
 		}
 
 		template <typename T> struct NkMat2T {
@@ -276,7 +276,7 @@ namespace nkentseu {
 				// Inverse : matrice inverse via formule analytique 2×2
 				NkMat2T Inverse() const noexcept {
 					T determinant = Determinant();
-					if (NkMatSinguliere(data, 2, static_cast<float64>(determinant))) {
+					if (NkMatIsSingular(data, 2, static_cast<float64>(determinant))) {
 						return Identity(); // Matrice singulière → identité de secours
 					}
 					T inverseDet = T(1) / determinant;
@@ -511,7 +511,7 @@ namespace nkentseu {
 
 				NkMat3T Inverse() const noexcept {
 					T determinant = Determinant();
-					if (NkMatSinguliere(data, 3, static_cast<float64>(determinant))) {
+					if (NkMatIsSingular(data, 3, static_cast<float64>(determinant))) {
 						return Identity();
 					}
 					T inverseDet = T(1) / determinant;
@@ -892,7 +892,7 @@ namespace nkentseu {
 						}
 					}
 					T determinant = Determinant();
-					if (NkMatSinguliere(data, 4, static_cast<float64>(determinant))) {
+					if (NkMatIsSingular(data, 4, static_cast<float64>(determinant))) {
 						return Identity(); // Matrice singulière → identité de secours
 					}
 					T inverseDet = T(1) / determinant;
@@ -1454,7 +1454,8 @@ namespace nkentseu {
 		using NkMatrix2 = NkMatrix2f;
 		using NkMatrix3 = NkMatrix3f;
 		using NkMatrix4 = NkMatrix4f;
-		using NkMatrice4 = NkMatrix4f; // Orthographe alternative
+		// Ancien alias français, doublon de NkMatrix4 (aucun appelant) : gardé en commentaire.
+		// using NkMatrice4 = NkMatrix4f;
 		using NkMat2 = NkMatrix2f;
 		using NkMat3 = NkMatrix3f;
 		using NkMat4 = NkMatrix4f;

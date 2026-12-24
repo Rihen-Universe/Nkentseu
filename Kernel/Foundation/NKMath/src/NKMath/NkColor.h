@@ -1436,12 +1436,12 @@ namespace nkentseu {
 				 * @note L'alpha reste inchange
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
-				NkColor Shade(float32 facteur) const noexcept {
-					auto canal = [facteur](uint8 c) -> uint8 {
-						const float32 v = static_cast<float32>(c) * facteur;
+				NkColor Shade(float32 factor) const noexcept {
+					auto channel = [factor](uint8 c) -> uint8 {
+						const float32 v = static_cast<float32>(c) * factor;
 						return static_cast<uint8>(v < 0.0f ? 0.0f : (v > 255.0f ? 255.0f : v + 0.5f));
 					};
-					return {canal(r), canal(g), canal(b), a};
+					return {channel(r), channel(g), channel(b), a};
 				}
 
 				/**

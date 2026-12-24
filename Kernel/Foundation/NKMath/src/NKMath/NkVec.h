@@ -62,7 +62,7 @@ namespace nkentseu {
 		// (08/10/2026) LA LONGUEUR DANS LE TYPE DU VECTEUR, ET LE SEUIL DE NORMALISATION.
 		//
 		// CORRIGE (A1) : un vecteur `double` passait sa longueur par `NkSqrt(float32)` -- sept
-		// chiffres. `NkVecRacine` calcule dans le type du vecteur. (Tremblay, « Mathematics
+		// chiffres. `NkVecSqrt` calcule dans le type du vecteur. (Tremblay, « Mathematics
 		// for Game Developers », ch. 19 ; ETUDE_LIVRES/SYNTHESE.md ; banc tests/test_robustesse.cpp.)
 		//
 		// CONNU, PROUVE, ET PAS ENCORE CORRIGE (A2) : le seuil ci-dessous est ABSOLU, 1e-12 sur
@@ -79,14 +79,14 @@ namespace nkentseu {
 		// seuil-ci devient le plus petit carre dont l'inverse de la racine est fini (1e-30 en
 		// float32, 1e-280 en float64), et le cas A2 rentre dans tests/test_robustesse.cpp.
 		// -------------------------------------------------------------------------
-		NK_FORCE_INLINE float64 NkVecRacine(float64 carre) noexcept {
-			return NkSqrt(carre);
+		NK_FORCE_INLINE float64 NkVecSqrt(float64 squared) noexcept {
+			return NkSqrt(squared);
 		}
-		template <typename T> NK_FORCE_INLINE T NkVecRacine(T carre) noexcept {
-			return static_cast<T>(NkSqrt(static_cast<float32>(carre)));
+		template <typename T> NK_FORCE_INLINE T NkVecSqrt(T squared) noexcept {
+			return static_cast<T>(NkSqrt(static_cast<float32>(squared)));
 		}
-		template <typename T> NK_FORCE_INLINE bool NkVecTropCourt(T carre) noexcept {
-			return carre < T(NkVectorEpsilon); // le seuil d'avant, tel quel (cf. A2 ci-dessus)
+		template <typename T> NK_FORCE_INLINE bool NkVecIsTooShort(T squared) noexcept {
+			return squared < T(NkVectorEpsilon); // le seuil d'avant, tel quel (cf. A2 ci-dessus)
 		}
 
 		template <typename T> struct NkVec2T;
@@ -341,10 +341,10 @@ namespace nkentseu {
 				// Longueur euclidienne : racine carrée de LenSq avec garde epsilon
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
-					if (NkVecTropCourt(lengthSquared)) {
+					if (NkVecIsTooShort(lengthSquared)) {
 						return T(0);
 					}
-					return NkVecRacine(lengthSquared);
+					return NkVecSqrt(lengthSquared);
 				}
 
 				// Distance euclidienne vers un autre vecteur
@@ -358,10 +358,10 @@ namespace nkentseu {
 				// Normalisation en place : modifie le vecteur courant
 				void Normalize() noexcept {
 					T lengthSquared = LenSq();
-					if (NkVecTropCourt(lengthSquared)) {
+					if (NkVecIsTooShort(lengthSquared)) {
 						return;
 					}
-					T inverseLength = T(1) / NkVecRacine(lengthSquared);
+					T inverseLength = T(1) / NkVecSqrt(lengthSquared);
 					x *= inverseLength;
 					y *= inverseLength;
 				}
@@ -757,10 +757,10 @@ namespace nkentseu {
 
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
-					if (NkVecTropCourt(lengthSquared)) {
+					if (NkVecIsTooShort(lengthSquared)) {
 						return T(0);
 					}
-					return NkVecRacine(lengthSquared);
+					return NkVecSqrt(lengthSquared);
 				}
 
 				NK_FORCE_INLINE T Distance(const NkVec3T &other) const noexcept {
@@ -777,10 +777,10 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				void Normalize() noexcept {
 					T lengthSquared = LenSq();
-					if (NkVecTropCourt(lengthSquared)) {
+					if (NkVecIsTooShort(lengthSquared)) {
 						return;
 					}
-					T inverseLength = T(1) / NkVecRacine(lengthSquared);
+					T inverseLength = T(1) / NkVecSqrt(lengthSquared);
 					x *= inverseLength;
 					y *= inverseLength;
 					z *= inverseLength;
@@ -1191,18 +1191,18 @@ namespace nkentseu {
 
 				NK_FORCE_INLINE T Len() const noexcept {
 					T lengthSquared = LenSq();
-					if (NkVecTropCourt(lengthSquared)) {
+					if (NkVecIsTooShort(lengthSquared)) {
 						return T(0);
 					}
-					return NkVecRacine(lengthSquared);
+					return NkVecSqrt(lengthSquared);
 				}
 
 				void Normalize() noexcept {
 					T lengthSquared = LenSq();
-					if (NkVecTropCourt(lengthSquared)) {
+					if (NkVecIsTooShort(lengthSquared)) {
 						return;
 					}
-					T inverseLength = T(1) / NkVecRacine(lengthSquared);
+					T inverseLength = T(1) / NkVecSqrt(lengthSquared);
 					x *= inverseLength;
 					y *= inverseLength;
 					z *= inverseLength;

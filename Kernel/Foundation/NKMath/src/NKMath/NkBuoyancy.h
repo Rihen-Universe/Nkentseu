@@ -84,7 +84,7 @@ namespace nkentseu {
 		struct NkBuoyancyParams {
 				// kg/m^3. 1000 = eau douce à 4 degC. L'eau de mer est ~1025.
 				float32 waterDensity = 1000.f;
-				float32 gravity = NK_GRAVITE_NORMALE;
+				float32 gravity = NK_NORMAL_GRAVITY;
 				// N.s/m : l'amortissement de rayonnement, pondéré par la fraction
 				// immergée. 0 = un flotteur qui oscille sans fin (et c'est un contrôle
 				// négatif légitime, pas un bug).
@@ -93,7 +93,7 @@ namespace nkentseu {
 
 		struct NkBuoyancyResult {
 				float32 surfaceY = 0.f;		 // m, hauteur de l'eau à (x, z) du corps
-				float32 submersion = 0.f;	 // m, d = ys - (cy - r), borné à [0, 2r]
+				float32 submergedDepth = 0.f;	 // m, d = ys - (cy - r), borné à [0, 2r]
 				float32 immersedVolume = 0.f; // m^3
 				float32 totalVolume = 0.f;	 // m^3
 				NkVec3f centerOfBuoyancy = {0.f, 0.f, 0.f}; // monde
@@ -176,7 +176,7 @@ namespace nkentseu {
 			o.normal = w.normal;
 
 			const float32 c = o.surfaceY - center.y; // cote de l'eau relative au centre
-			o.submersion = NkClamp(c + radius, 0.f, 2.f * radius);
+			o.submergedDepth = NkClamp(c + radius, 0.f, 2.f * radius);
 			o.immersedVolume = NkSphereVolumeBelow(radius, c);
 			if (o.immersedVolume <= 0.f) {
 				o.centerOfBuoyancy = center; // hors de l'eau : pas de carène, on rend le centre

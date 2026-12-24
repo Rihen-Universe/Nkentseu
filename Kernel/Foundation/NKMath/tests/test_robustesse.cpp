@@ -22,7 +22,7 @@
 using namespace nkentseu;
 using namespace nkentseu::math;
 
-TEST_CASE(NKMathRobustesse, A1_LongueurEnDouble) {
+TEST_CASE(NKMathRobustness, A1_LengthInDouble) {
 	// 1 + 1e-10 ne tient pas en float32 : la longueur doit etre calculee en double
 	const NkVec3d v(1.0, 1.0e-5, 0.0);
 	ASSERT_NEAR(1.00000000005, v.Len(), 1.0e-13);
@@ -30,7 +30,7 @@ TEST_CASE(NKMathRobustesse, A1_LongueurEnDouble) {
 	ASSERT_NEAR(1.0, n.x * n.x + n.y * n.y + n.z * n.z, 1.0e-14);
 }
 
-TEST_CASE(NKMathRobustesse, A3_VersLOppose) {
+TEST_CASE(NKMathRobustness, A3_TowardsTheOpposite) {
 	// de (0,0,1) vers (sin e, 0, -cos e) : un quaternion UNITAIRE, qui amene bien l'un sur l'autre
 	const NkVec3f de(0.0f, 0.0f, 1.0f);
 	const float32 ecarts[8] = {0.0f, 1.0e-9f, 1.0e-7f, 1.0e-6f, 1.0e-5f, 1.0e-4f, 1.0e-3f, 1.0e-2f};
@@ -46,7 +46,7 @@ TEST_CASE(NKMathRobustesse, A3_VersLOppose) {
 	}
 }
 
-TEST_CASE(NKMathRobustesse, A4_InverseDUnePetiteEchelle) {
+TEST_CASE(NKMathRobustness, A4_InverseOfSmallScale) {
 	const float32 echelles[4] = {5.0e-5f, 1.0e-3f, 1.0f, 2.0e4f};
 	for (int i = 0; i < 4; ++i) {
 		const float32 s = echelles[i];
@@ -62,7 +62,7 @@ TEST_CASE(NKMathRobustesse, A4_InverseDUnePetiteEchelle) {
 	ASSERT_NEAR(1.0f, secours.mat[1][1], 1.0e-6f);
 }
 
-TEST_CASE(NKMathRobustesse, A5_ValeurAbsolueDeMoinsZero) {
+TEST_CASE(NKMathRobustness, A5_AbsoluteValueOfMinusZero) {
 	volatile float32 moinsZero = -0.0f; // volatile : le compilateur ne plie pas la division
 	const float32 inverse = 1.0f / NkFabs(moinsZero);
 	ASSERT_TRUE(inverse > 0.0f); // +infini, pas -infini

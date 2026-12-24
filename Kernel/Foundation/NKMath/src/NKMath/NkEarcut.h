@@ -64,7 +64,7 @@ namespace nkentseu {
 				}
 				// ⚠️ AJOUT ADDITIF DU 2026-09-01 : sans constructeur par défaut, ce
 				//    nœud ne peut pas vivre dans un TAMPON FOURNI PAR L'APPELANT —
-				//    et c'est tout le motif de `NkEarcutVers`, la porte sans
+				//    et c'est tout le motif de `NkEarcutInto`, la porte sans
 				//    allocation. Le constructeur à trois arguments reste, la porte
 				//    qui alloue s'en sert toujours.
 				NkEarcutNode() : x(T(0)), y(T(0)), i(0), prev(nullptr), next(nullptr) {
@@ -196,7 +196,7 @@ namespace nkentseu {
 		template <typename T>
 		inline NkEarcutNode<T> *NkEarcutCreateListWithOffset(const NkVector<math::NkVec2T<T>> &points, bool reverse,
 															 std::size_t offset,
-															 NkVector<NkEarcutNode<T> *> *inventaire = nullptr) {
+															 NkVector<NkEarcutNode<T> *> *allNodes = nullptr) {
 			NkEarcutNode<T> *last = nullptr;
 			const std::size_t n = points.Size();
 			if (reverse) {
@@ -205,14 +205,14 @@ namespace nkentseu {
 				// pour inverser le sens de traversée (CW → CCW dans la liste).
 				for (std::size_t k = n; k-- > 0;) {
 					last = NkEarcutInsertNode(offset + k, points[k].x, points[k].y, last);
-					if (inventaire)
-						inventaire->PushBack(last);
+					if (allNodes)
+						allNodes->PushBack(last);
 				}
 			} else {
 				for (std::size_t k = 0; k < n; ++k) {
 					last = NkEarcutInsertNode(offset + k, points[k].x, points[k].y, last);
-					if (inventaire)
-						inventaire->PushBack(last);
+					if (allNodes)
+						allNodes->PushBack(last);
 				}
 			}
 			return last;
@@ -293,7 +293,7 @@ namespace nkentseu {
 	} // namespace detail
 
 	// =========================================================================
-	// API PUBLIQUE SANS ALLOCATION : NkEarcutVers
+	// API PUBLIQUE SANS ALLOCATION : NkEarcutInto
 	// =========================================================================
 
 	/**
@@ -346,10 +346,10 @@ namespace nkentseu {
 	 *       L'appelant peut donc dimensionner sans marge et sans crainte.
 	 */
 	template <typename T = float>
-	inline nkentseu::uint32 NkEarcutVers(const math::NkVec2T<T> *points, nkentseu::uint32 nb,
-										 detail::NkEarcutNode<T> *noeuds, nkentseu::uint32 capN,
-										 nkentseu::uint32 *sortie, nkentseu::uint32 capS) {
-		if (!points || !noeuds || !sortie || nb < 3u)
+	inline nkentseu::uint32 NkEarcutInto(const math::NkVec2T<T> *points, nkentseu::uint32 nb,
+										 detail::NkEarcutNode<T> *nodes, nkentseu::uint32 capN,
+										 nkentseu::uint32 *output, nkentseu::uint32 capS) {
+		if (!points || !nodes || !output || nb < 3u)
 			return 0u;
 		if (capN < nb || capS < (nb - 2u) * 3u)
 			return 0u; // refus franc — voir @return
@@ -358,47 +358,47 @@ namespace nkentseu {
 		// L'aire signée (formule du lacet) dit le sens de parcours. Le découpage
 		// d'oreilles ci-dessous teste la convexité par `NkEarcutArea(...) < 0`,
 		// donc il attend le sens que produit une aire signée POSITIVE ici.
-		T deux = T(0);
+		T twiceArea = T(0);
 		for (nkentseu::uint32 i = 0; i < nb; ++i) {
 			const nkentseu::uint32 j = (i + 1u) % nb;
-			deux += points[i].x * points[j].y - points[j].x * points[i].y;
+			twiceArea += points[i].x * points[j].y - points[j].x * points[i].y;
 		}
-		const bool inverser = (deux < T(0));
+		const bool reverseOrder = (twiceArea < T(0));
 
 		// ── L'ANNEAU, DANS LE TAMPON DE L'APPELANT ─────────────────────────
 		// ⚠️ Les indices écrits restent ceux du tableau `points` D'ORIGINE, même
 		//    quand on le parcourt à l'envers : l'appelant indexe ses propres
 		//    points, il n'a pas à savoir qu'on a retourné quoi que ce soit.
 		for (nkentseu::uint32 k = 0; k < nb; ++k) {
-			const nkentseu::uint32 src = inverser ? (nb - 1u - k) : k;
-			noeuds[k].x = points[src].x;
-			noeuds[k].y = points[src].y;
-			noeuds[k].i = (std::size_t)src;
-			noeuds[k].prev = &noeuds[(k + nb - 1u) % nb];
-			noeuds[k].next = &noeuds[(k + 1u) % nb];
+			const nkentseu::uint32 src = reverseOrder ? (nb - 1u - k) : k;
+			nodes[k].x = points[src].x;
+			nodes[k].y = points[src].y;
+			nodes[k].i = (std::size_t)src;
+			nodes[k].prev = &nodes[(k + nb - 1u) % nb];
+			nodes[k].next = &nodes[(k + 1u) % nb];
 		}
 
 		// ── LE DÉCOUPAGE — LE MÊME QUE L'AUTRE PORTE, MAIS SANS `Delete` ────
 		// On DÉCHAÎNE l'oreille au lieu de la libérer : le tampon appartient à
 		// l'appelant, il se videra tout seul quand sa portée se ferme.
-		detail::NkEarcutNode<T> *ear = &noeuds[0];
+		detail::NkEarcutNode<T> *ear = &nodes[0];
 		detail::NkEarcutNode<T> *stop = ear;
-		nkentseu::uint32 nbTri = 0u;
-		nkentseu::uint32 tours = 0u;
+		nkentseu::uint32 triangleCount = 0u;
+		nkentseu::uint32 iterations = 0u;
 		// ⚠️ LA BORNE D'ITÉRATIONS EST UN GARDE-FOU, PAS UNE LIMITE DE TRAVAIL :
 		//    un contour qui se croise (deux arêtes qui se traversent) n'a pas de
 		//    triangulation, et la boucle tournerait sans fin. `nb * nb` la
 		//    laisse finir tout contour sain et arrête net les autres.
-		const nkentseu::uint32 maxTours = nb * nb + 16u;
+		const nkentseu::uint32 maxIterations = nb * nb + 16u;
 
-		while (ear->prev != ear->next && tours++ < maxTours) {
+		while (ear->prev != ear->next && iterations++ < maxIterations) {
 			if (detail::NkEarcutIsEar(ear)) {
-				if (nbTri * 3u + 3u > capS)
+				if (triangleCount * 3u + 3u > capS)
 					break; // ceinture : jamais écrire hors du tampon
-				sortie[nbTri * 3u + 0u] = (nkentseu::uint32)ear->prev->i;
-				sortie[nbTri * 3u + 1u] = (nkentseu::uint32)ear->i;
-				sortie[nbTri * 3u + 2u] = (nkentseu::uint32)ear->next->i;
-				++nbTri;
+				output[triangleCount * 3u + 0u] = (nkentseu::uint32)ear->prev->i;
+				output[triangleCount * 3u + 1u] = (nkentseu::uint32)ear->i;
+				output[triangleCount * 3u + 2u] = (nkentseu::uint32)ear->next->i;
+				++triangleCount;
 				detail::NkEarcutNode<T> *nxt = ear->next;
 				detail::NkEarcutRemoveNode(ear); // déchaîné, PAS libéré
 				ear = nxt;
@@ -412,13 +412,13 @@ namespace nkentseu {
 
 		// Le triangle final restant.
 		if (ear->prev != ear && ear->next != ear && ear->prev->next == ear
-			&& nbTri * 3u + 3u <= capS) {
-			sortie[nbTri * 3u + 0u] = (nkentseu::uint32)ear->prev->i;
-			sortie[nbTri * 3u + 1u] = (nkentseu::uint32)ear->i;
-			sortie[nbTri * 3u + 2u] = (nkentseu::uint32)ear->next->i;
-			++nbTri;
+			&& triangleCount * 3u + 3u <= capS) {
+			output[triangleCount * 3u + 0u] = (nkentseu::uint32)ear->prev->i;
+			output[triangleCount * 3u + 1u] = (nkentseu::uint32)ear->i;
+			output[triangleCount * 3u + 2u] = (nkentseu::uint32)ear->next->i;
+			++triangleCount;
 		}
-		return nbTri;
+		return triangleCount;
 	}
 
 	// =========================================================================
@@ -449,9 +449,9 @@ namespace nkentseu {
 			return triangles;
 
 		// Outer avec indices globaux 0..outer.Size()-1
-		NkVector<detail::NkEarcutNode<T> *> inventaire;
+		NkVector<detail::NkEarcutNode<T> *> allNodes;
 		detail::NkEarcutNode<T> *outerList =
-			detail::NkEarcutCreateListWithOffset(polygon[0], false, 0, &inventaire);
+			detail::NkEarcutCreateListWithOffset(polygon[0], false, 0, &allNodes);
 
 		std::size_t globalOffset = polygon[0].Size();
 
@@ -465,7 +465,7 @@ namespace nkentseu {
 
 			// Trou CW → inversion = CCW dans la liste, puis bridge le connecte
 			detail::NkEarcutNode<T> *holeList =
-				detail::NkEarcutCreateListWithOffset(polygon[h], true, globalOffset, &inventaire);
+				detail::NkEarcutCreateListWithOffset(polygon[h], true, globalOffset, &allNodes);
 			detail::NkEarcutConnectHole(outerList, holeList);
 			globalOffset += polygon[h].Size();
 		}
@@ -478,8 +478,8 @@ namespace nkentseu {
 		//    noeuds decoupes et repassait sur une tete deja liberee : une DOUBLE
 		//    LIBERATION, silencieuse sur un appel unique, mortelle sur des
 		//    milliers. L inventaire, lui, contient CHAQUE noeud alloue, une fois.
-		for (std::size_t k = 0; k < inventaire.Size(); ++k)
-			nkentseu::memory::NkGetDefaultAllocator().Delete(inventaire[(nkentseu::uint32)k]);
+		for (std::size_t k = 0; k < allNodes.Size(); ++k)
+			nkentseu::memory::NkGetDefaultAllocator().Delete(allNodes[(nkentseu::uint32)k]);
 
 		return triangles;
 	}

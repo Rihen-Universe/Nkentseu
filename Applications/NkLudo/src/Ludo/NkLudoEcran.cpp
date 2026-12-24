@@ -310,7 +310,7 @@ namespace nkentseu {
 				// place, puis on la centre dans la zone sure. Le surplus se
 				// partage alors en deux marges egales -- ce qu'un oeil lit comme
 				// une respiration voulue, pas comme un trou.
-				// 📌 Le centrage lui-meme vit dans NKMath (`NkCentrerDans`) et non
+				// 📌 Le centrage lui-meme vit dans NKMath (`NkCenterWithin`) et non
 				// ici : les trois jeux avaient le meme defaut, et trois copies du
 				// meme correctif divergent au premier ajustement. La couche du
 				// dessous ne le portait pas -- on l'y a fait grossir.
@@ -325,7 +325,7 @@ namespace nkentseu {
 					// La zone SURE entiere, marges comprises : c'est elle qui est
 					// offerte a la mise en page.
 					const NkRect dispo{gaucheSur, hautSur, W - gaucheSur - droiteSur, H - hautSur - basSur};
-					math::NkCentrerDans(tous, static_cast<uint32>(sizeof(tous) / sizeof(tous[0])), dispo);
+					math::NkCenterWithin(tous, static_cast<uint32>(sizeof(tous) / sizeof(tous[0])), dispo);
 				}
 
 				cellule = plateau.w / static_cast<float32>(NK_LUDO_GRILLE);

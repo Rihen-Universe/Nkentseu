@@ -34,29 +34,29 @@ namespace nkentseu {
 
 			namespace {
 
-				union Mot {
+				union Word {
 						float64 f;
 						uint64 u;
 				};
 
 				inline uint64 Bits(float64 x) noexcept {
-					Mot m;
+					Word m;
 					m.f = x;
 					return m.u;
 				}
 
 				inline float64 DeBits(uint64 u) noexcept {
-					Mot m;
+					Word m;
 					m.u = u;
 					return m.f;
 				}
 
-				inline uint32 Haut(float64 x) noexcept {
+				inline uint32 HighWord(float64 x) noexcept {
 					return (uint32)(Bits(x) >> 32);
 				}
 
 				// 2^k, pour k dans [-1022, 1023].
-				inline float64 Puissance2(int32 k) noexcept {
+				inline float64 Pow2(int32 k) noexcept {
 					return DeBits((uint64)(k + 1023) << 52);
 				}
 
@@ -92,23 +92,23 @@ namespace nkentseu {
 
 #if defined(NK_LIBM_CONTRE_EPREUVE) && NK_LIBM_CONTRE_EPREUVE == 2
 // Contre-épreuve : UN bit de 2/pi faux (le 10e mot), les très grands angles doivent le montrer.
-#define NK_LIBM_MOT9 (0x3991D639835339F4ULL ^ (1ull << 40))
+#define NK_LIBM_WORD9 (0x3991D639835339F4ULL ^ (1ull << 40))
 #else
-#define NK_LIBM_MOT9 0x3991D639835339F4ULL
+#define NK_LIBM_WORD9 0x3991D639835339F4ULL
 #endif
 				// 1 472 bits de 2/pi après la virgule, CALCULÉS en entiers exacts
 				// (formule de Machin, pi = 16 atan(1/5) - 4 atan(1/239)), pas recopiés.
-				const uint64 kDeuxSurPi[23] = {
+				const uint64 kTwoOverPi[23] = {
 					0xA2F9836E4E441529ULL, 0xFC2757D1F534DDC0ULL, 0xDB6295993C439041ULL, 0xFE5163ABDEBBC561ULL,
 					0xB7246E3A424DD2E0ULL, 0x06492EEA09D1921CULL, 0xFE1DEB1CB129A73EULL, 0xE88235F52EBB4484ULL,
-					0xE99C7026B45F7E41ULL, NK_LIBM_MOT9, 0x9C845F8BBDF9283BULL, 0x1FF897FFDE05980FULL,
+					0xE99C7026B45F7E41ULL, NK_LIBM_WORD9, 0x9C845F8BBDF9283BULL, 0x1FF897FFDE05980FULL,
 					0xEF2F118B5A0A6D1FULL, 0x6D367ECF27CB09B7ULL, 0x4F463F669E5FEA2DULL, 0x7527BAC7EBE5F17BULL,
 					0x3D0739F78A5292EAULL, 0x6BFB5FB11F8D5D08ULL, 0x56033046FC7B6BABULL, 0xF0CFBC209AF4361DULL,
 					0xA9E391615EE61B08ULL, 0x6599855F14A06840ULL, 0x8DFFD8804D732731ULL,
 				};
 
 				// ── Les noyaux de fdlibm, sur [-pi/4, pi/4] ; y : la partie basse ──
-				float64 NoyauSin(float64 x, float64 y, int32 iy) noexcept {
+				float64 SinKernel(float64 x, float64 y, int32 iy) noexcept {
 					const float64 z = x * x;
 					const float64 w = z * z;
 					const float64 r = kS2 + z * (kS3 + z * kS4) + z * w * (kS5 + z * kS6);
@@ -118,7 +118,7 @@ namespace nkentseu {
 					return x - ((z * (0.5 * y - v * r) - y) - v * kS1);
 				}
 
-				float64 NoyauCos(float64 x, float64 y) noexcept {
+				float64 CosKernel(float64 x, float64 y) noexcept {
 					const float64 z = x * x;
 					float64 w = z * z;
 					const float64 r = z * (kC1 + z * (kC2 + z * kC3)) + w * w * (kC4 + z * (kC5 + z * kC6));
@@ -140,16 +140,16 @@ namespace nkentseu {
 				const float64 kPio4 = 7.85398163397448278999e-01;
 				const float64 kPio4lo = 3.06161699786838301793e-17;
 
-				float64 SansMotBas(float64 x) noexcept {
+				float64 WithoutLowWord(float64 x) noexcept {
 					return DeBits(Bits(x) & 0xFFFFFFFF00000000ull);
 				}
 
-				float64 NoyauTan(float64 x, float64 y, int32 impair) noexcept {
-					const uint32 hx = Haut(x);
+				float64 TanKernel(float64 x, float64 y, int32 odd) noexcept {
+					const uint32 hx = HighWord(x);
 					const bool grand = (hx & 0x7FFFFFFFu) >= 0x3FE59428u; // |x| >= 0,6744
-					const bool negatif = (hx >> 31) != 0;
+					const bool negative = (hx >> 31) != 0;
 					if (grand) {
-						if (negatif) {
+						if (negative) {
 							x = -x;
 							y = -y;
 						}
@@ -164,22 +164,22 @@ namespace nkentseu {
 					r = y + z * (s * (r + v) + y) + s * kT[0];
 					w = x + r;
 					if (grand) {
-						s = 1.0 - 2.0 * (float64)impair;
+						s = 1.0 - 2.0 * (float64)odd;
 						v = s - 2.0 * (x + (r - w * w / (w + s)));
-						return negatif ? -v : v;
+						return negative ? -v : v;
 					}
-					if (!impair)
+					if (!odd)
 						return w;
 					// -1/(x + r) aurait jusqu'à 2 ULP d'erreur : calcul soigné.
-					const float64 w0 = SansMotBas(w);
+					const float64 w0 = WithoutLowWord(w);
 					v = r - (w0 - x); // w0 + v = r + x
 					const float64 a = -1.0 / w;
-					const float64 a0 = SansMotBas(a);
+					const float64 a0 = WithoutLowWord(a);
 					return a0 + a * (1.0 + a0 * w0 + a0 * v);
 				}
 
 				// ── Produit exact de deux flottants (Dekker), sans fma ──────
-				void ProduitExact(float64 a, float64 b, float64 &p, float64 &e) noexcept {
+				void ExactProduct(float64 a, float64 b, float64 &p, float64 &e) noexcept {
 					const float64 c = 134217729.0; // 2^27 + 1
 					p = a * b;
 					float64 t = c * a;
@@ -221,26 +221,26 @@ namespace nkentseu {
 
 				// Les 64 bits de 2/pi qui commencent au bit `debut` (1 = le premier
 				// après la virgule). Les bits d'indice <= 0 valent zéro.
-				uint64 Mot64(int32 debut) noexcept {
-					const int32 p = debut - 1;
+				uint64 Word64(int32 start) noexcept {
+					const int32 p = start - 1;
 					if (p <= -64)
 						return 0;
 					if (p < 0)
-						return kDeuxSurPi[0] >> (-p);
+						return kTwoOverPi[0] >> (-p);
 					const int32 i = p >> 6, d = p & 63;
 					if (i >= 23)
 						return 0;
-					uint64 m = kDeuxSurPi[i] << d;
+					uint64 m = kTwoOverPi[i] << d;
 					if (d != 0 && i + 1 < 23)
-						m |= kDeuxSurPi[i + 1] >> (64 - d);
+						m |= kTwoOverPi[i + 1] >> (64 - d);
 					return m;
 				}
 
 				// Payne et Hanek : |x| >= 2^20 * pi/2, fini. Rend n (le quadrant)
 				// et y = x - n*pi/2 en double-double, dans [-pi/4, pi/4].
-				int32 ReduireGrand(float64 x, float64 *y) noexcept {
+				int32 ReduceLarge(float64 x, float64 *y) noexcept {
 					const uint64 u = Bits(x);
-					const bool negatif = (u >> 63) != 0;
+					const bool negative = (u >> 63) != 0;
 					const int32 expo = (int32)((u >> 52) & 0x7FF);
 					const uint64 m = (u & 0x000FFFFFFFFFFFFFull) | 0x0010000000000000ull; // x = m * 2^e
 					const int32 e = expo - 1075;
@@ -248,7 +248,7 @@ namespace nkentseu {
 					// Fenêtre de 192 bits de 2/pi : le bit de tête pèse 2^1 une
 					// fois multiplié par 2^e (les poids >= 4 sont des tours entiers).
 					const int32 s0 = e - 1;
-					const uint64 w0 = Mot64(s0), w1 = Mot64(s0 + 64), w2 = Mot64(s0 + 128);
+					const uint64 w0 = Word64(s0), w1 = Word64(s0 + 64), w2 = Word64(s0 + 128);
 
 					// P = m * W, 245 bits ; la valeur cherchée est P / 2^190 modulo 4.
 					uint64 h0, l0, h1, l1, h2, l2;
@@ -289,24 +289,24 @@ namespace nkentseu {
 							fl <<= lz;
 						}
 						// |f| = (fh * 2^64 + fl) * 2^(-128 - lz)
-						a = (float64)(fh >> 11) * Puissance2(-53 - lz);
-						b = ((float64)(fh & 0x7FFu) * 18446744073709551616.0 + (float64)fl) * Puissance2(-128 - lz);
+						a = (float64)(fh >> 11) * Pow2(-53 - lz);
+						b = ((float64)(fh & 0x7FFu) * 18446744073709551616.0 + (float64)fl) * Pow2(-128 - lz);
 					}
 
 					// (a + b) * pi/2, en double-double.
 					const float64 kPio2h = 1.5707963267948966192e+00;
 					const float64 kPio2l = 6.1232339957367660359e-17;
 					float64 p, err;
-					ProduitExact(a, kPio2h, p, err);
-					float64 bas = err + (a * kPio2l + b * kPio2h);
-					const float64 s = p + bas;
-					bas = bas - (s - p);
-					float64 y0 = s, y1 = bas;
+					ExactProduct(a, kPio2h, p, err);
+					float64 low = err + (a * kPio2l + b * kPio2h);
+					const float64 s = p + low;
+					low = low - (s - p);
+					float64 y0 = s, y1 = low;
 					if (fractionNegative) {
 						y0 = -y0;
 						y1 = -y1;
 					}
-					if (negatif) {
+					if (negative) {
 						y0 = -y0;
 						y1 = -y1;
 						n = (4 - n) & 3;
@@ -318,10 +318,10 @@ namespace nkentseu {
 
 				// x - n*pi/2 en double-double (y[0] + y[1]), |y| <= pi/4 environ.
 				// Rend n. |x| > pi/4, fini.
-				int32 Reduire(float64 x, float64 *y) noexcept {
-					const uint32 ix = Haut(x) & 0x7FFFFFFFu;
+				int32 Reduce(float64 x, float64 *y) noexcept {
+					const uint32 ix = HighWord(x) & 0x7FFFFFFFu;
 					if (ix >= 0x413921FBu) // |x| >= 2^20 * pi/2
-						return ReduireGrand(x, y);
+						return ReduceLarge(x, y);
 
 					// La réduction moyenne de fdlibm : trois tours de 33 bits de pi/2.
 					// n = l'entier le plus proche de x * 2/pi (|n| < 2^20).
@@ -329,21 +329,21 @@ namespace nkentseu {
 					// se trompait une fois sur deux sur des angles au hasard). 1,5 * 2^52 :
 					// l'addition arrondit à l'entier, la soustraction rend la valeur
 					// (aucun -ffast-math, voir l'en-tête).
-					const float64 kVersEntier = 6755399441055744.0;
-					const float64 fn = (x * kInvPio2 + kVersEntier) - kVersEntier;
+					const float64 kToInteger = 6755399441055744.0;
+					const float64 fn = (x * kInvPio2 + kToInteger) - kToInteger;
 					const int32 n = (int32)fn;
 					float64 r = x - fn * kPio2_1; // exact : kPio2_1 a 33 bits, |fn| < 2^20
 					float64 w = fn * kPio2_1t;
 					y[0] = r - w;
 					const int32 ex = (int32)(ix >> 20);
-					int32 ey = (int32)((Haut(y[0]) >> 20) & 0x7FF);
+					int32 ey = (int32)((HighWord(y[0]) >> 20) & 0x7FF);
 					if (ex - ey > 16) { // annulation : second tour, 118 bits
 						float64 t = r;
 						w = fn * kPio2_2;
 						r = t - w;
 						w = fn * kPio2_2t - ((t - r) - w);
 						y[0] = r - w;
-						ey = (int32)((Haut(y[0]) >> 20) & 0x7FF);
+						ey = (int32)((HighWord(y[0]) >> 20) & 0x7FF);
 						if (ex - ey > 49) { // troisième tour, 151 bits : tous les cas
 							t = r;
 							w = fn * kPio2_3;
@@ -396,11 +396,11 @@ namespace nkentseu {
 
 			// ── 2. Trigonométrie ───────────────────────────────────────────
 			float64 Sin(float64 x) noexcept {
-				const uint32 ix = Haut(x) & 0x7FFFFFFFu;
+				const uint32 ix = HighWord(x) & 0x7FFFFFFFu;
 				if (ix <= 0x3FE921FBu) { // |x| <= pi/4
 					if (ix < 0x3E500000u) // |x| < 2^-26 : sin(x) = x
 						return x;
-					return NoyauSin(x, 0.0, 0);
+					return SinKernel(x, 0.0, 0);
 				}
 				if (ix >= 0x7FF00000u) // infini ou NaN
 					return x - x;
@@ -408,42 +408,42 @@ namespace nkentseu {
 				// au hasard, un « switch » sur le quadrant se trompe trois fois sur
 				// quatre (mesuré : plus lent que de calculer les deux).
 				float64 y[2];
-				const int32 n = Reduire(x, y);
-				const float64 s = NoyauSin(y[0], y[1], 1);
-				const float64 c = NoyauCos(y[0], y[1]);
+				const int32 n = Reduce(x, y);
+				const float64 s = SinKernel(y[0], y[1], 1);
+				const float64 c = CosKernel(y[0], y[1]);
 				const float64 r = (n & 1) ? c : s;
 				return (n & 2) ? -r : r;
 			}
 
 			float64 Cos(float64 x) noexcept {
-				const uint32 ix = Haut(x) & 0x7FFFFFFFu;
+				const uint32 ix = HighWord(x) & 0x7FFFFFFFu;
 				if (ix <= 0x3FE921FBu) {
 					if (ix < 0x3E46A09Eu) // |x| < 2^-27 * sqrt(2) : cos(x) = 1
 						return 1.0;
-					return NoyauCos(x, 0.0);
+					return CosKernel(x, 0.0);
 				}
 				if (ix >= 0x7FF00000u)
 					return x - x;
 				float64 y[2];
-				const int32 n = Reduire(x, y);
-				const float64 s = NoyauSin(y[0], y[1], 1);
-				const float64 c = NoyauCos(y[0], y[1]);
+				const int32 n = Reduce(x, y);
+				const float64 s = SinKernel(y[0], y[1], 1);
+				const float64 c = CosKernel(y[0], y[1]);
 				const float64 r = (n & 1) ? s : c;
 				return ((n + 1) & 2) ? -r : r; // quadrants 1 et 2 : négatif
 			}
 
 			float64 Tan(float64 x) noexcept {
-				const uint32 ix = Haut(x) & 0x7FFFFFFFu;
+				const uint32 ix = HighWord(x) & 0x7FFFFFFFu;
 				if (ix <= 0x3FE921FBu) {
 					if (ix < 0x3E400000u) // |x| < 2^-27 : tan(x) = x
 						return x;
-					return NoyauTan(x, 0.0, 0);
+					return TanKernel(x, 0.0, 0);
 				}
 				if (ix >= 0x7FF00000u)
 					return x - x;
 				float64 y[2];
-				const int32 n = Reduire(x, y);
-				return NoyauTan(y[0], y[1], n & 1);
+				const int32 n = Reduce(x, y);
+				return TanKernel(y[0], y[1], n & 1);
 			}
 
 			// ── Les versions float32 : des noyaux de degré moindre, calculés en
@@ -460,22 +460,22 @@ namespace nkentseu {
 				const float64 kPio2f_1 = 1.57079631090164184570e+00;  // 25 premiers bits de pi/2
 				const float64 kPio2f_1t = 1.58932547735281966916e-08; // pi/2 - kPio2f_1
 
-				union MotF {
+				union WordF {
 						float32 f;
 						uint32 u;
 				};
 				inline uint32 BitsF(float32 x) noexcept {
-					MotF m;
+					WordF m;
 					m.f = x;
 					return m.u;
 				}
 				inline float32 DeBitsF(uint32 u) noexcept {
-					MotF m;
+					WordF m;
 					m.u = u;
 					return m.f;
 				}
 
-				inline float64 NoyauSinf(float64 x) noexcept {
+				inline float64 SinfKernel(float64 x) noexcept {
 					const float64 z = x * x;
 					const float64 w = z * z;
 					const float64 r = kSf3 + z * kSf4;
@@ -483,7 +483,7 @@ namespace nkentseu {
 					return (x + s * (kSf1 + z * kSf2)) + s * w * r;
 				}
 
-				inline float64 NoyauCosf(float64 x) noexcept {
+				inline float64 CosfKernel(float64 x) noexcept {
 					const float64 z = x * x;
 					const float64 w = z * z;
 					const float64 r = kCf2 + z * kCf3;
@@ -491,15 +491,15 @@ namespace nkentseu {
 				}
 
 				// y = x - n*pi/2 (en double, assez pour un résultat float) ; rend n.
-				inline int32 ReduireF(float64 x, uint32 ix, float64 &y) noexcept {
+				inline int32 ReduceF(float64 x, uint32 ix, float64 &y) noexcept {
 					if (ix < 0x4DC90FDBu) { // |x| < 2^28 * pi/2
-						const float64 kVersEntier = 6755399441055744.0;
-						const float64 fn = (x * kInvPio2 + kVersEntier) - kVersEntier;
+						const float64 kToInteger = 6755399441055744.0;
+						const float64 fn = (x * kInvPio2 + kToInteger) - kToInteger;
 						y = x - fn * kPio2f_1 - fn * kPio2f_1t;
 						return (int32)fn;
 					}
 					float64 yy[2];
-					const int32 n = Reduire(x, yy);
+					const int32 n = Reduce(x, yy);
 					y = yy[0];
 					return n;
 				}
@@ -510,13 +510,13 @@ namespace nkentseu {
 				if (ix <= 0x3F490FDAu) { // |x| <= pi/4
 					if (ix < 0x39800000u) // |x| < 2^-12 : sin(x) = x
 						return xf;
-					return (float32)NoyauSinf((float64)xf);
+					return (float32)SinfKernel((float64)xf);
 				}
 				if (ix >= 0x7F800000u)
 					return xf - xf;
 				float64 y;
-				const int32 n = ReduireF((float64)xf, ix, y);
-				const float64 s = NoyauSinf(y), c = NoyauCosf(y);
+				const int32 n = ReduceF((float64)xf, ix, y);
+				const float64 s = SinfKernel(y), c = CosfKernel(y);
 				const float64 r = (n & 1) ? c : s;
 				return (float32)((n & 2) ? -r : r);
 			}
@@ -526,13 +526,13 @@ namespace nkentseu {
 				if (ix <= 0x3F490FDAu) {
 					if (ix < 0x39800000u) // |x| < 2^-12 : cos(x) = 1
 						return 1.0f;
-					return (float32)NoyauCosf((float64)xf);
+					return (float32)CosfKernel((float64)xf);
 				}
 				if (ix >= 0x7F800000u)
 					return xf - xf;
 				float64 y;
-				const int32 n = ReduireF((float64)xf, ix, y);
-				const float64 s = NoyauSinf(y), c = NoyauCosf(y);
+				const int32 n = ReduceF((float64)xf, ix, y);
+				const float64 s = SinfKernel(y), c = CosfKernel(y);
 				const float64 r = (n & 1) ? s : c;
 				return (float32)(((n + 1) & 2) ? -r : r);
 			}
@@ -564,12 +564,12 @@ namespace nkentseu {
 							n = -1022;
 					}
 				}
-				return x * Puissance2(n);
+				return x * Pow2(n);
 			}
 
 			float64 Exp(float64 x) noexcept {
-				uint32 hx = Haut(x);
-				const int32 signe = (int32)(hx >> 31);
+				uint32 hx = HighWord(x);
+				const int32 sign = (int32)(hx >> 31);
 				hx &= 0x7FFFFFFFu;
 
 				if (hx >= 0x4086232Bu) { // |x| >= 708,39...
@@ -586,10 +586,10 @@ namespace nkentseu {
 				if (hx > 0x3FD62E42u) { // |x| > ln2 / 2
 					if (hx >= 0x3FF0A2B2u) {
 						// Entier le plus proche sans branchement sur le signe (voir Reduire).
-						const float64 kVersEntier = 6755399441055744.0;
-						k = (int32)((kInvLn2 * x + kVersEntier) - kVersEntier);
+						const float64 kToInteger = 6755399441055744.0;
+						k = (int32)((kInvLn2 * x + kToInteger) - kToInteger);
 					} else {
-						k = 1 - signe - signe;
+						k = 1 - sign - sign;
 					}
 					hi = x - k * kLn2Hi; // exact
 					lo = k * kLn2Lo;
@@ -606,7 +606,7 @@ namespace nkentseu {
 				const float64 c = x - xx * (kP1 + xx * (kP2 + xx * (kP3 + xx * (kP4 + xx * kP5))));
 				const float64 y = 1.0 + (x * c / (2.0 - c) - lo + hi);
 				if (k >= -1021 && k <= 1023) // le cas courant : 2^k est un flottant normal
-					return y * Puissance2(k);
+					return y * Pow2(k);
 				return Scalbn(y, k);
 			}
 
@@ -667,10 +667,10 @@ namespace nkentseu {
 
 				// [1, 2) en 16 intervalles : invc = 1/c (c au milieu), logc = -ln(invc)
 				// calculé sur l'invc ARRONDI, si bien que ln(m) = logc + ln(m * invc).
-				struct LogfEntree {
+				struct LogfInput {
 						float64 invc, logc;
 				};
-				const LogfEntree kLogf[16] = {
+				const LogfInput kLogf[16] = {
 					{0.9696969696969697, 0.03077165866675366}, {0.9142857142857143, 0.08961215868968717},
 					{0.8648648648648649, 0.14518200984449783}, {0.8205128205128205, 0.19782574332991992},
 					{0.7804878048780488, 0.2478361639045812},  {0.7441860465116279, 0.2954642128938359},
@@ -690,9 +690,9 @@ namespace nkentseu {
 				if (x < -104.0) // sous le plus petit sous-normal float
 					return 0.0f;
 				// x = (k / 32) ln2 + r ln2 / 32, |r| <= 1/2 ; 2^(k/32) = 2^(k>>5) * 2^((k&31)/32)
-				const float64 kVersEntier = 6755399441055744.0;
+				const float64 kToInteger = 6755399441055744.0;
 				const float64 z = x * (32.0 / kLn2);
-				const float64 kd = (z + kVersEntier) - kVersEntier;
+				const float64 kd = (z + kToInteger) - kToInteger;
 				const int64 ki = (int64)kd;
 				const float64 r = z - kd;
 				const float64 s = DeBits(kExp2_32[ki & 31] + ((uint64)(ki >> 5) << 52));
@@ -705,7 +705,7 @@ namespace nkentseu {
 
 			float32 Log(float32 xf) noexcept {
 				uint32 u = BitsF(xf);
-				int32 ajuste = 0;
+				int32 adjusted = 0;
 				if (u - 0x00800000u >= 0x7F800000u - 0x00800000u) { // hors des normaux positifs
 					if ((u << 1) == 0)									 // log(+-0) = -infini
 						return -1.0f / (xf * xf);
@@ -715,7 +715,7 @@ namespace nkentseu {
 						return (xf - xf) / (xf - xf);
 					xf *= 8388608.0f; // sous-normal : on remonte de 2^23
 					u = BitsF(xf);
-					ajuste = -23;
+					adjusted = -23;
 				}
 				// Près de 1, le résultat est petit : l'erreur ABSOLUE de la table (1e-10)
 				// devient une grosse erreur RELATIVE (le banc l'a vu : 2 ULP en 1,00096).
@@ -728,8 +728,8 @@ namespace nkentseu {
 					return (float32)(2.0 * s *
 									 (1.0 + s2 * ((1.0 / 3.0) + s2 * (0.2 + s2 * ((1.0 / 7.0) + s2 * (1.0 / 9.0))))));
 				}
-				const int32 k = (int32)(u >> 23) - 127 + ajuste;
-				const LogfEntree &e = kLogf[(u >> 19) & 15];
+				const int32 k = (int32)(u >> 23) - 127 + adjusted;
+				const LogfInput &e = kLogf[(u >> 19) & 15];
 				const float64 m = (float64)DeBitsF((u & 0x007FFFFFu) | 0x3F800000u); // [1, 2)
 				const float64 r = m * e.invc - 1.0;									  // |r| < 1/31
 				const float64 r2 = r * r;

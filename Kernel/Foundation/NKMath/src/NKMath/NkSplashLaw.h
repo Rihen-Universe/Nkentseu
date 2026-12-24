@@ -26,13 +26,13 @@
 //                                               fois plus de gouttes »
 //        NkSplashLawKind::Energie   -> q = 2   n proportionnel à l'énergie
 //                                               cinétique de l'impact (v²)
-//        NkSplashLawKind::Puissance -> q = exponentLibre  (échappatoire d'auteur)
+//        NkSplashLawKind::Puissance -> q = freeExponent  (échappatoire d'auteur)
 //
 // **LE DÉFAUT EST NOMMÉ : `NkSplashLawKind::Lineaire`.** Il est nommé ici, dans
 // l'initialiseur du champ, et dans le rapport — pas déduit d'un `1.f` posé au
 // milieu d'une liste de flottants.
 //
-// ⚠️ `exponentLibre` N'EST LU QUE SOUS `Puissance`. C'est délibéré et c'est la
+// ⚠️ `freeExponent` N'EST LU QUE SOUS `Puissance`. C'est délibéré et c'est la
 // seule forme honnête d'un choix à trois branches — mais le corpus interdit
 // qu'un paramètre présent soit silencieusement ignoré. Donc : (1) le nom le dit
 // (`…Libre`), (2) `NkSplashExponent()` est la SEULE porte qui décide, et
@@ -68,9 +68,9 @@ namespace nkentseu {
 		// « la loi » sans nom, donc invisible dans un journal, dans une sérialisation
 		// et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
 		enum class NkSplashLawKind : uint32 {
-			Lineaire = 0u,	// q = 1 — DÉFAUT
-			Energie = 1u,	// q = 2
-			Puissance = 2u, // q = exponentLibre
+			NK_SplashLawKind_Linear = 0u,	// q = 1 — DÉFAUT
+			NK_SplashLawKind_Energy = 1u,	// q = 2
+			NK_SplashLawKind_Power = 2u, // q = freeExponent
 		};
 
 		struct NkSplashParams {
@@ -81,9 +81,9 @@ namespace nkentseu {
 				float32 dropsPerRef = 4.f;	 // gouttes à (vn - seuil) = speedRef
 				// LE DÉFAUT, NOMMÉ. Changer cette ligne change la loi de tout le dépôt :
 				// c'est le seul endroit où le défaut existe.
-				NkSplashLawKind law = NkSplashLawKind::Lineaire;
+				NkSplashLawKind law = NkSplashLawKind::NK_SplashLawKind_Linear;
 				// Lu UNIQUEMENT quand law == Puissance (cf. en-tête, témoin (b11)).
-				float32 exponentLibre = 1.f;
+				float32 freeExponent = 1.f;
 				uint32 maxDropsPerEvent = 32u; // plafond DIT : un impact ne peut pas noyer la file
 				float32 coneHalfAngle = 0.6f;  // rad (~34°) autour de la réflexion
 				float32 speedScale = 0.35f;	 // vitesse de la goutte = speedScale * |v| du contact
@@ -120,17 +120,17 @@ namespace nkentseu {
 		}
 
 		// LA SEULE PORTE qui traduit un choix de loi en exposant. Toute lecture de
-		// `exponentLibre` ailleurs serait une seconde source de vérité : il n'y en a
+		// `freeExponent` ailleurs serait une seconde source de vérité : il n'y en a
 		// pas, et le témoin (b11) le vérifie par l'effet, pas par relecture.
 		NK_FORCE_INLINE float32 NkSplashExponent(const NkSplashParams &p) noexcept {
 			switch (p.law) {
-				case NkSplashLawKind::Lineaire:
+				case NkSplashLawKind::NK_SplashLawKind_Linear:
 					return 1.f;
-				case NkSplashLawKind::Energie:
+				case NkSplashLawKind::NK_SplashLawKind_Energy:
 					return 2.f;
-				case NkSplashLawKind::Puissance:
+				case NkSplashLawKind::NK_SplashLawKind_Power:
 				default:
-					return p.exponentLibre;
+					return p.freeExponent;
 			}
 		}
 
@@ -138,11 +138,11 @@ namespace nkentseu {
 		// se lit nulle part et on la déduit d'un flottant — ce qu'on vient de retirer.
 		NK_FORCE_INLINE const char *NkSplashLawName(NkSplashLawKind k) noexcept {
 			switch (k) {
-				case NkSplashLawKind::Lineaire:
+				case NkSplashLawKind::NK_SplashLawKind_Linear:
 					return "lineaire";
-				case NkSplashLawKind::Energie:
+				case NkSplashLawKind::NK_SplashLawKind_Energy:
 					return "energie";
-				case NkSplashLawKind::Puissance:
+				case NkSplashLawKind::NK_SplashLawKind_Power:
 					return "puissance";
 				default:
 					return "?";
