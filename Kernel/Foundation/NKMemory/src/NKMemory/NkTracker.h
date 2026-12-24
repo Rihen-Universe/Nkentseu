@@ -493,13 +493,13 @@ namespace nkentseu {
 #define NK_UNTRACK_ALLOC(ptr) ((void)0)
 #endif
 
+		NKENTSEU_MEMORY_API
 		/**
 		 * @brief Accès à l'instance globale du tracker (singleton)
 		 * @return Référence vers l'instance unique de NkMemoryTracker
 		 * @note Thread-safe à l'initialisation (Meyer's singleton, C++11+)
 		 * @ingroup MemoryTrackerHelpers
 		 */
-		NKENTSEU_MEMORY_API
 		NkMemoryTracker &GetGlobalMemoryTracker() noexcept;
 
 	} // namespace memory
