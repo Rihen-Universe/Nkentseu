@@ -45,7 +45,7 @@ La liste de dessin ne connaît aucun dorsal : NKCanvas en 2D ou NKRHI en 3D la c
 `NkGuiApi.h` reprend les macros de NKPlatform, sans les dupliquer, sur le modèle de `NkCoreApi.h`. Tu choisis le mode
 par une seule macro : `NKENTSEU_NKGUI_BUILD_SHARED_LIB`, `NKENTSEU_NKGUI_STATIC_LIB`,
 `NKENTSEU_NKGUI_USE_SHARED_LIB` ou `NKENTSEU_NKGUI_HEADER_ONLY`. Sans rien, la liaison est statique et les symboles
-ne sont pas décorés. `NkGuiExport.h` n'est qu'un alias de `NkGuiApi.h`.
+ne sont pas décorés. `NkGuiExport.h` inclut `NkGuiApi.h` et porte en plus le remède de X11 (ci-dessous).
 
 ## Le piège de X11 sous Linux
 

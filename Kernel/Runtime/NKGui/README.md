@@ -11,6 +11,42 @@ paradigme **immédiat**.
 - Conception : [`ARCHITECTURE.md`](ARCHITECTURE.md) · Chantier en cours et
   inventaire mesuré : [`ROADMAP.md`](ROADMAP.md).
 
+## En bref
+
+- **Mode immédiat** : à chaque image, tu appelles `Button`, `Checkbox`, `Begin`… ; le widget se dessine et te répond
+  dans le même appel. Tout l'état vit dans un `NkGuiContext`, un par instance d'interface.
+- **Une liste de dessin sans dorsal** (`NkGuiDrawList`) : NKCanvas (2D), NKRHI (3D) ou le rendu logiciel
+  (`NkGuiDrawListRaster.h`, sans GPU) la consomment.
+- **Le format `.nkgui`** (`NKGui/Doc/`) : un fichier décrit l'interface, le monteur la monte sans recompiler.
+- Tu inclus `NKGui/NKGui.h` ; les en-têtes de `NKGui/Doc/` s'incluent à part.
+- Le manuel : `Docs/site/fr/nkentseu/manuel/runtime/nkgui.md` et ses pages `nkgui-*.md` (une par sujet).
+
+## Dépendances
+
+- Le module (`NKGui.jenga`) : NKPlatform, NKCore, NKMemory, NKMath, NKThreading, NKLogger, NKContainers, NKEvent,
+  NKFont, NKImage.
+- Les en-têtes seuls de `NKGui/Doc/` (monteur, coquille, interaction…) demandent en plus NKSerialization (et
+  NKFileSystem pour la coquille) : c'est l'application qui les inclut qui les déclare, pas NKGui.
+
+## Un exemple
+
+`Docs/exemples/Runtime/NKGui/bouton_pose.cpp` (sortie attendue : `bouton_pose.attendu`) : un contexte sans fenêtre,
+un bouton posé sur un rectangle exact, la géométrie produite, et le widget suivant qui reprend le flux.
+
+```cpp
+NkGuiContext ctx;
+ctx.viewW = 800;
+ctx.viewH = 600;
+ctx.BeginLayout(NkRect{0.f, 0.f, 400.f, 400.f});
+ctx.SetNextItemRect(NkRect{50.f, 60.f, 120.f, 30.f});
+const bool clique = Button(ctx, "Valider");   // dessiné, et faux sans souris
+// ctx.lastItemRect vaut exactement {50, 60, 120, 30} ; ctx.DL() porte les triangles du bouton.
+```
+
+```text
+NK_DOC_EXEMPLES=1 jenga build --target NkDocEx_NKGui_bouton_pose --config Debug
+```
+
 ## État au 2026-08-18 : **en service**, pas un squelette
 
 > ⚠️ **Ce README a menti pendant deux mois.** Il annonçait « Phase 1 — squelette,
@@ -27,7 +63,7 @@ Mesuré sur cette branche : **9 051 lignes**, **116 fonctions** déclarées dans
 > d'applications** qui citent NKGui dans leur `.jenga` (`Applications/*`). Les chiffres ci-dessus sont ceux du 18/08.
 
 | Domaine | État |
-|---|---|
+| --- | --- |
 | Liste de dessin (`NkGuiDrawList`) | rect plein/contour **arrondis**, cercle plein/contour, ligne, polyligne, polygone convexe, dégradés, image, texte |
 | Widgets | boutons, cases, saisie (mono/multi-ligne), listes, arbres, tables, onglets, menus, popups, sélecteur de couleur, sliders, séparateurs… |
 | Fenêtres | ancrage (docking), onglets, redimensionnement, **routeur d'entrée par couches** (`NkInputLayerScope`) |
