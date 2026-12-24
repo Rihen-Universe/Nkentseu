@@ -123,27 +123,28 @@ namespace nkentseu {
 				void RecalcRectsAll() noexcept;
 
 				/**
-				 * @brief Ancre une fenetre dans un noeud avec la direction donnee.
-				 * Respecte NK_NO_TABS : si tabs interdits et drop == CENTER/TAB, degrade en NK_BOTTOM.
-				 * Respecte NK_NO_DOCK  : refuse le docking si la fenetre a ce flag.
+				 * @brief Arrime une fenêtre à un nœud, en onglet au centre ou sur un bord qui partage le nœud.
+				 *
+				 * Si les onglets sont interdits (NK_NO_TABS), un dépôt au centre ou en onglet devient un dépôt en
+				 * bas ; une fenêtre qui porte NK_NO_DOCK est refusée.
 				 * @param wm Les fenêtres (la fenêtre doit y exister).
 				 * @param windowId Identifiant de la fenêtre.
 				 * @param nodeIdx Indice du nœud cible.
 				 * @param drop Où la déposer ; un bord partage le nœud en deux.
 				 * @return Vrai si la fenêtre est arrimée ; faux si la fenêtre ou le nœud n'existe pas, si la fenêtre
-				 *         porte NK_NO_DOCK ou si les nœuds manquent.
+				 *         porte NK_NO_DOCK, si le nœud a déjà MAX_WINDOWS onglets ou s'il ne reste aucun nœud libre.
 				 */
 				bool DockWindow(NkUIWindowManager &wm, NkUIID windowId, int32 nodeIdx, NkUIDockDrop drop) noexcept;
 				/**
-				 * @brief Detache une fenetre du dock
+				 * @brief Détache une fenêtre de l'arrimage ; elle redevient flottante.
 				 * @param wm Les fenêtres.
 				 * @param windowId Identifiant de la fenêtre ; sans effet si elle n'est pas arrimée.
 				 */
 				void UndockWindow(NkUIWindowManager &wm, NkUIID windowId) noexcept;
 
 				/**
-				 * @brief Retourne true si le noeud accepte les tabs
-				 * (aucune fenetre du node n'a NK_NO_TABS, et la fenetre draggee non plus).
+				 * @brief Dit si un nœud accepte les onglets : ni ses fenêtres ni la fenêtre glissée ne portent
+				 *        NK_NO_TABS.
 				 * @param wm Les fenêtres (pour lire leurs drapeaux).
 				 * @param nodeIdx Indice du nœud.
 				 * @param draggedWindowId Fenêtre en cours de glisser, ou NKUI_ID_NONE.
@@ -153,7 +154,7 @@ namespace nkentseu {
 									NkUIID draggedWindowId = NKUI_ID_NONE) const noexcept;
 
 				/**
-				 * @brief Dessine une ligne de surbrillance sur le bord cible pendant le drag.
+				 * @brief Surligne le bord visé d'un nœud pendant qu'une fenêtre est glissée.
 				 * @param dl La liste de dessin.
 				 * @param nodeIdx Indice du nœud cible.
 				 * @param drop Le bord à surligner.
@@ -163,14 +164,14 @@ namespace nkentseu {
 											  NkColor color = {100, 180, 255, 220}) const noexcept;
 
 				/**
-				 * @brief Trouve le Leaf sous un point
+				 * @brief Trouve la feuille de l'arbre qui contient un point.
 				 * @param pos Le point, en pixels.
 				 * @return L'indice de la feuille qui le contient, sinon la racine si elle le contient, sinon -1.
 				 */
 				int32 FindNodeAt(NkVec2 pos) const noexcept;
 
 				/**
-				 * @brief Noeud racine
+				 * @brief Rend le nœud racine de l'arbre d'arrimage.
 				 * @return Le nœud racine, ou nullptr avant Init.
 				 */
 				NkUIDockNode *Root() noexcept {
@@ -178,8 +179,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Dessine les dropzones et retourne la zone survolee.
-				 * Filtre NK_CENTER si les tabs sont interdits pour ce node/fenetre.
+				 * @brief Dessine les zones de dépôt d'un nœud et rend celle que survole la souris.
+				 *
+				 * La zone du centre est refusée quand le nœud ou la fenêtre glissée interdit les onglets.
 				 * @param ctx Le contexte de l'image (souris).
 				 * @param dl La liste de dessin.
 				 * @param nodeIdx Indice du nœud survolé.
@@ -188,7 +190,8 @@ namespace nkentseu {
 				NkUIDockDrop DrawDropZones(NkUIContext &ctx, NkUIDrawList &dl, int32 nodeIdx) noexcept;
 
 				/**
-				 * @brief Traitement des inputs dock (appele chaque frame avant Begin)
+				 * @brief Suit le glisser d'une fenêtre vers l'arrimage et applique les dépôts hors des barres
+				 *        d'onglets ; à appeler à chaque image, avant les fenêtres.
 				 * @param ctx Le contexte de l'image.
 				 * @param wm Les fenêtres.
 				 * @param dl La liste de dessin.
@@ -197,7 +200,8 @@ namespace nkentseu {
 				void BeginFrame(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font) noexcept;
 
 				/**
-				 * @brief Dessine tout l'arbre de dock (tabs + contenu)
+				 * @brief Dessine tout l'arbre d'arrimage (séparateurs déplaçables, barres d'onglets) et traite les
+				 *        dépôts sur les barres d'onglets.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
 				 * @param font La police des onglets.
@@ -209,7 +213,7 @@ namespace nkentseu {
 							NkUILayoutStack &ls, int32 rootOverride = -1) noexcept;
 
 				/**
-				 * @brief Ouvre un noeud ancre pour dessiner son contenu
+				 * @brief Ouvre la zone cliente d'une fenêtre arrimée pour y dessiner son contenu.
 				 * @param ctx Le contexte de l'image (son curseur est placé dans la zone cliente).
 				 * @param wm Les fenêtres.
 				 * @param dl La liste de dessin (une découpe y est poussée).
@@ -226,8 +230,8 @@ namespace nkentseu {
 				void EndDocked(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				/**
-				 * @brief Child docking : cree un sous-arbre de dock dans la zone cliente d'une fenetre.
-				 * La fenetre parente doit avoir le flag NK_ALLOW_DOCK_CHILD.
+				 * @brief Ouvre un sous-arbre d'arrimage dans la zone cliente d'une fenêtre qui porte
+				 *        NK_ALLOW_DOCK_CHILD.
 				 * @param ctx Le contexte de l'image.
 				 * @param wm Les fenêtres.
 				 * @param dl La liste de dessin.
@@ -248,7 +252,7 @@ namespace nkentseu {
 				void EndChildDock(NkUIContext &ctx, NkUIDrawList &dl) noexcept;
 
 				/**
-				 * @brief Persistance du layout
+				 * @brief Écrit l'arbre d'arrimage dans un fichier JSON, relu par LoadLayout.
 				 * @param path Chemin du fichier JSON de l'arbre (nœuds, rectangles, partages, fenêtres), écrasé s'il
 				 *             existe ; un échec d'ouverture est muet.
 				 */

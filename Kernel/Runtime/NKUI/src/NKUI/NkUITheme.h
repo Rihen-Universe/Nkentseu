@@ -226,8 +226,8 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
-		 * @brief Un thème complet : nom, mode sombre, couleurs, mesures, polices et animations. Il se passe à
-		 *       NkUIContext::SetTheme.
+		 * @brief Un thème complet : nom, mode sombre, couleurs, mesures, polices et animations. Il se passe
+		 *       à NkUIContext::SetTheme.
 		 */
 		struct NKUI_API NkUITheme {
 				char name[64] = "NkDefault";

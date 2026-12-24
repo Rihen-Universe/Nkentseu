@@ -72,7 +72,7 @@ namespace nkentseu {
 		struct NKUI_API NkUIMenu {
 				// ── MenuBar ───────────────────────────────────────────────────────────────
 				/**
-				 * @brief Ouvre la barre de menus. rect = zone de la barre (ex: {0,0,W,25}).
+				 * @brief Ouvre la barre de menus dans le rectangle donné (par exemple {0, 0, largeur, 25}).
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin de la barre.
 				 * @param font La police (réservée ; les libellés utilisent celle de BeginMenu).
@@ -88,7 +88,7 @@ namespace nkentseu {
 
 				// ── Menu déroulant ────────────────────────────────────────────────────────
 				/**
-				 * @brief Menu dans la menubar ou sous-menu d'un item.
+				 * @brief Ouvre un menu déroulant de la barre, ou un sous-menu quand il est appelé dans un menu ouvert.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
 				 * @param font La police du libellé.
@@ -107,7 +107,7 @@ namespace nkentseu {
 
 				// ── Items ─────────────────────────────────────────────────────────────────
 				/**
-				 * @brief Item cliquable avec label et raccourci optionnel. Retourne true si activé.
+				 * @brief Élément cliquable d'un menu, avec son libellé et, au choix, un raccourci affiché et une coche.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin (non utilisée : le panneau du menu est dessiné dans la couche des
 				 *           surgissants).
@@ -158,7 +158,7 @@ namespace nkentseu {
 
 				// ── Popup ─────────────────────────────────────────────────────────────────
 				/**
-				 * @brief Ouvre un popup par son ID (appel programmatique).
+				 * @brief Ouvre par le code une fenêtre surgissante, désignée par son identifiant.
 				 * @param ctx Le contexte de l'image (la position de la souris est retenue au premier appel).
 				 * @param id Identifiant de la fenêtre surgissante, le même que pour BeginPopup.
 				 */
@@ -169,7 +169,8 @@ namespace nkentseu {
 				 */
 				static void ClosePopup(NkUIContext &ctx) noexcept;
 				/**
-				 * @brief Begin/End popup — retourne true si le popup est ouvert.
+				 * @brief Ouvre le contenu d'une fenêtre surgissante non modale, ouverte par OpenPopup ; se referme par
+				 *        EndPopup.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin (non utilisée : la fenêtre est dessinée dans la couche des surgissants).
 				 * @param font La police.
@@ -201,8 +202,8 @@ namespace nkentseu {
 				 * @param dl La liste de dessin (non utilisée : la modale va dans la couche du dessus).
 				 * @param font La police du titre.
 				 * @param title Titre affiché.
-				 * @param open Drapeau d'ouverture tenu par l'appelant, ou nullptr ; vrai l'ouvre, et il passe à faux à
-				 *             la fermeture.
+				 * @param open Drapeau d'ouverture tenu par l'appelant, ou nullptr ; vrai l'ouvre, et il passe à faux
+				 *             à la fermeture.
 				 * @param size Taille de la modale en pixels.
 				 * @return Vrai si la modale est ouverte : la remplir puis appeler EndModal ; faux sinon.
 				 */

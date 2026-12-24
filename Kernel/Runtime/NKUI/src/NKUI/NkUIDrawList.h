@@ -352,8 +352,8 @@ namespace nkentseu {
 				void AddImage(uint32 texId, NkRect dst, NkVec2 uvMin = {0, 0}, NkVec2 uvMax = {1, 1},
 							  NkColor tint = NkColor::White) noexcept;
 				/**
-				 * @brief Image texturée ; les coins ne sont PAS arrondis : radius est ignoré et l'appel revient à
-				 *        AddImage.
+				 * @brief Image texturée ; les coins ne sont PAS arrondis : radius est ignoré et l'appel revient
+				 *        à AddImage.
 				 * @param texId Identifiant de texture, propre au dorsal de rendu.
 				 * @param dst Rectangle de destination en pixels.
 				 * @param radius Ignoré pour l'instant.

@@ -42,7 +42,7 @@ namespace nkentseu {
 		// ============================================================
 
 		/**
-		 * @brief Sépare "Label##ID" → label visuel + ID unique
+		 * @brief Les deux parts d'un libellé « Texte##id » : le texte affiché et l'identifiant.
 		 */
 		struct NkUILabelParts {
 				char label[256] = {};
@@ -51,8 +51,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Sépare un libellé « Texte##id » en texte visible et identifiant ; sans « ## », le texte sert aux deux.
-		 * @param raw Libellé brut (nullptr rend deux chaînes vides) ; le texte est coupé à 255 octets, l'identifiant à
-		 *            127.
+		 * @param raw Libellé brut (nullptr rend deux chaînes vides) ; le texte est coupé à 255 octets, l'identifiant
+		 *            à 127.
 		 * @return Les deux parties, copiées dans la structure.
 		 */
 		NKUI_API NkUILabelParts NkParseLabel(const char *raw) noexcept;
@@ -700,8 +700,8 @@ namespace nkentseu {
 
 				// ── Tree ──────────────────────────────────────────────────────────────────
 				/**
-				 * @brief Nœud d'arbre repliable ; un clic l'ouvre ou le ferme, et l'état est gardé d'une image à
-				 *        l'autre.
+				 * @brief Nœud d'arbre repliable ; un clic l'ouvre ou le ferme, et l'état est gardé d'une image
+				 *        à l'autre.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 * @param dl Liste de dessin.

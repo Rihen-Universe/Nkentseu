@@ -214,8 +214,8 @@ namespace nkentseu {
 				 * @param font La police du titre.
 				 * @param ls La pile des mises en page (une région qui défile y est empilée).
 				 * @param name Nom de la fenêtre, qui sert d'identifiant.
-				 * @param pOpen Drapeau d'ouverture tenu par l'appelant, ou nullptr ; le bouton de fermeture le passe à
-				 *              faux.
+				 * @param pOpen Drapeau d'ouverture tenu par l'appelant, ou nullptr ; le bouton de fermeture le passe
+				 *              à faux.
 				 * @param flags Options, prises à la création de la fenêtre.
 				 * @return Vrai si le contenu est à remplir : le remplir puis appeler End. Faux si la fenêtre est
 				 *         fermée, repliée, ou au-delà de huit fenêtres imbriquées : ne PAS appeler End (il fermerait la

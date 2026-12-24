@@ -161,8 +161,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief L'état du viewport d'une image à l'autre : objets (MAX_OBJECTS, 64, au plus), sélection, caméra,
-		 *        navigation, gizmo, annulation à un niveau, images par seconde, animation de cadrage. Il appartient à
-		 *        l'appelant.
+		 *        navigation, gizmo, annulation à un niveau, images par seconde, animation de cadrage. Il appartient
+		 *        à l'appelant.
 		 */
 		struct NkVP3DState {
 				/** @brief Nombre maximal d'objets de la scène. */
@@ -276,7 +276,8 @@ namespace nkentseu {
 									   NkColor color = {180, 180, 180, 255}) noexcept;
 
 				/**
-				 * @brief Focus la caméra sur l'objet sélectionné (ou tous les objets).
+				 * @brief Cadre la caméra sur le centre des objets sélectionnés ; sans sélection, elle revient sur
+				 *        l'origine, à 10 unités.
 				 * @param state L'état dont la caméra est déplacée.
 				 * @param cfg Les réglages (focusPaddingFactor règle la distance).
 				 */

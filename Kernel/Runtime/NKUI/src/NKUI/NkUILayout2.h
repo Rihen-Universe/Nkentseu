@@ -29,25 +29,15 @@ namespace nkentseu {
 		struct NKUI_API NkUILayoutSerializer {
 				/**
 				 * @brief Écrit dans un fichier, en JSON, la disposition des fenêtres et de l'arrimage.
-				 * Format :
-				 * {
-				 *   "windows": [
-				 *     {"name":"Propriétés","x":100,"y":100,"w":400,"h":300,
-				 *      "open":true,"collapsed":false,"scrollY":0.0}
-				 *   ],
-				 *   "dock": {
-				 *     "nodes": [
-				 *       {"id":0,"type":"splitH","ratio":0.5,"children":[1,2]},
-				 *       {"id":1,"type":"leaf","windows":["Propriétés","Console"],"active":0},
-				 *       {"id":2,"type":"leaf","windows":["Viewport"],"active":0}
-				 *     ],
-				 *     "root":0
-				 *   }
-				 * }
 				 * @param wm Les fenêtres à enregistrer (nom, position, taille, ouverte, repliée, défilement).
 				 * @param dm L'arbre d'arrimage à enregistrer.
 				 * @param path Chemin du fichier, écrasé s'il existe.
 				 * @return Vrai si le fichier est écrit ; faux si la mise en JSON ou l'ouverture échoue.
+				 * @note Les clés écrites (relevées dans SaveToMemory le 24/12/2026) : "windows", une entrée par
+				 *       fenêtre (name, x, y, w, h, open, collapsed, maximized toujours faux, scrollY) ; "dock", avec
+				 *       root puis "nodes", une entrée par nœud (idx, type en entier NkUIDockNodeType, ratio, c0, c1,
+				 *       parent, active, wins = noms des fenêtres). L'ancien exemple de ce commentaire, qui ne
+				 *       correspondait pas au code, est gardé dans Docs/exemples/Runtime/NKUI/a_compiler/NkUILayout2.md.
 				 */
 				static bool Save(const NkUIWindowManager &wm, const NkUIDockManager &dm, const char *path) noexcept;
 

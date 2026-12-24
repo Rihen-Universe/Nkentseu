@@ -605,7 +605,8 @@ namespace nkentseu {
 		 */
 		struct NKUI_API NkUIContentBrowser {
 				/**
-				 * @brief Point d'entrée principal — dessine le Content Browser complet.
+				 * @brief Dessine l'explorateur de contenu complet (barre d'outils, arbre des dossiers si showTree,
+				 *        grille des éléments) et traite ses clics.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
 				 * @param font La police.
@@ -622,7 +623,7 @@ namespace nkentseu {
 													 const NkUIFSProvider &provider) noexcept;
 
 				/**
-				 * @brief Charge les assets d'un dossier depuis le filesystem.
+				 * @brief Charge les ressources d'un dossier par le fournisseur du système de fichiers.
 				 * @param state L'état qui reçoit les ressources (sélection et défilement remis à zéro).
 				 * @param path Le dossier à lire, copié (511 caractères au plus) ; vide ou nullptr, l'appel est ignoré.
 				 * @param provider L'accès au système de fichiers ; sans list, l'appel est ignoré.
@@ -633,7 +634,7 @@ namespace nkentseu {
 									   const NkUIFSProvider &provider) noexcept;
 
 				/**
-				 * @brief Déduit le type d'asset depuis l'extension.
+				 * @brief Déduit la nature d'une ressource de l'extension de son fichier.
 				 * @param filename Le nom du fichier.
 				 * @return La nature d'après l'extension, sans tenir compte de la casse (png, jpg... texture ; obj,
 				 *         gltf... maillage ; wav, ogg... son, etc.), ou NK_ASSET_UNKNOWN.
@@ -641,7 +642,7 @@ namespace nkentseu {
 				static NkUIAssetType GuessAssetType(const char *filename) noexcept;
 
 				/**
-				 * @brief Retourne le label lisible du type.
+				 * @brief Rend le nom lisible d'une nature de ressource.
 				 * @param t La nature.
 				 * @return Un libellé anglais constant (« Texture », « Mesh », « Folder »...), à ne pas libérer.
 				 */

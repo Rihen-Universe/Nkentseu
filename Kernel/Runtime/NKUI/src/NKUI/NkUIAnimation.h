@@ -411,7 +411,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Effet pulse (attirer l'attention) — retourne un scale [0.95, 1.05]
+				 * @brief Pulsation qui attire l'œil : rend un facteur d'échelle qui oscille autour de 1, en boucle.
 				 * @param id Identifiant de l'effet.
 				 * @param amplitude Écart maximal autour de 1 (0,05 donne de 0,95 à 1,05).
 				 * @param period Durée d'une pulsation en secondes ; l'effet boucle.
@@ -425,7 +425,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief FadeIn : retourne opacité 0→1
+				 * @brief Apparition en fondu : rend une opacité qui monte de 0 à 1.
 				 * @param id Identifiant de l'effet.
 				 * @param duration Durée en secondes ; l'effet se relance dès qu'il est fini (appelé à chaque image, il
 				 *                 recommence).
@@ -438,7 +438,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief FadeOut : retourne opacité 1→0
+				 * @brief Disparition en fondu : rend une opacité qui descend de 1 à 0.
 				 * @param id Identifiant de l'effet.
 				 * @param duration Durée en secondes ; l'effet se relance dès qu'il est fini.
 				 * @return L'opacité, de 1 à 0 (courbe NK_IN_QUAD) ; 1 si l'effet n'existe pas encore.
@@ -450,7 +450,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief SlideIn depuis le haut — retourne offset Y (de -h → 0)
+				 * @brief Glissement depuis le haut : rend un décalage vertical qui va de -h à 0.
 				 * @param id Identifiant de l'effet.
 				 * @param h Hauteur de départ au-dessus de la place finale, en pixels.
 				 * @param duration Durée en secondes ; l'effet se relance dès qu'il est fini.
@@ -463,7 +463,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Bounce à l'atterrissage — retourne offset Y (de -h → 0)
+				 * @brief Chute avec rebonds à l'arrivée : rend un décalage vertical qui va de -h à 0.
 				 * @param id Identifiant de l'effet.
 				 * @param h Hauteur de chute en pixels.
 				 * @param duration Durée en secondes ; l'effet se relance dès qu'il est fini.

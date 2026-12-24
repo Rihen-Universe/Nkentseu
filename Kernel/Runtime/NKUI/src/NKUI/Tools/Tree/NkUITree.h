@@ -33,55 +33,55 @@ namespace nkentseu {
 		// =========================================================================
 
 		/**
-		 * @brief Nombre d'enfants directs du noeud. Retourne 0 si feuille.
+		 * @brief Rend le nombre d'enfants directs d'un nœud : (nœud, userData) ; 0 pour une feuille.
 		 */
 		using NkUITreeGetChildCountFn = int32 (*)(NkUITreeNodeID node, void *userData);
 
 		/**
-		 * @brief i-eme enfant du noeud.
+		 * @brief Rend un enfant d'un nœud : (nœud, rang de l'enfant à partir de 0, userData).
 		 */
 		using NkUITreeGetChildFn = NkUITreeNodeID (*)(NkUITreeNodeID node, int32 childIndex, void *userData);
 
 		/**
-		 * @brief Libellé à afficher (écrit dans outLabel, max maxLen bytes).
+		 * @brief Écrit le libellé d'un nœud dans outLabel, en maxLen octets au plus.
 		 */
 		using NkUITreeGetLabelFn = void (*)(NkUITreeNodeID node, char *outLabel, int32 maxLen, void *userData);
 
 		/**
-		 * @brief Icône Unicode/ASCII (ex: "D" pour dossier, "F" pour fichier).
-		 * Peut écrire "" pour pas d'icône.
+		 * @brief Écrit l'icône d'un nœud dans outIcon, un court texte (« D » pour un dossier, « F » pour un
+		 *        fichier) ; un texte vide pour aucune icône.
 		 */
 		using NkUITreeGetIconFn = void (*)(NkUITreeNodeID node, char *outIcon, int32 maxLen, void *userData);
 
 		/**
-		 * @brief Retourne true si le noeud peut être draggé.
+		 * @brief Dit si un nœud peut être glissé.
 		 */
 		using NkUITreeCanDragFn = bool (*)(NkUITreeNodeID node, void *userData);
 
 		/**
-		 * @brief Retourne true si 'dragged' peut être déposé comme enfant de 'target'.
+		 * @brief Dit si le nœud glissé (dragged) peut devenir un enfant de la cible (target).
 		 */
 		using NkUITreeCanDropFn = bool (*)(NkUITreeNodeID dragged, NkUITreeNodeID target, void *userData);
 
 		/**
-		 * @brief Appelé quand l'utilisateur valide un renommage.
+		 * @brief Appelée quand l'utilisateur valide un renommage : (nœud, nouveau nom, userData).
 		 */
 		using NkUITreeOnRenameFn = void (*)(NkUITreeNodeID node, const char *newName, void *userData);
 
 		/**
-		 * @brief Appelé quand un noeud est déposé sur un autre (DnD reparent).
+		 * @brief Appelée quand un nœud est déposé sur un autre, qui devient son parent.
 		 */
 		using NkUITreeOnMoveFn = void (*)(NkUITreeNodeID dragged, NkUITreeNodeID newParent, void *userData);
 
 		/**
-		 * @brief Appelé quand la sélection change. ids = tableau des noeuds sélectionnés.
+		 * @brief Appelée quand la sélection change : (tableau des nœuds sélectionnés, leur nombre, userData).
 		 */
 		using NkUITreeOnSelectFn = void (*)(const NkUITreeNodeID *ids, int32 count, void *userData);
 
 		/**
 		 * @brief Les fonctions par lesquelles l'arbre interroge les données de l'application : enfants et libellé
-		 *        (obligatoires), icône, glisser-déposer, renommage, sélection (facultatifs), et le userData passé à
-		 *        chacune.
+		 *        (obligatoires), icône, glisser-déposer, renommage, sélection (facultatifs), et le userData passé
+		 *        à chacune.
 		 */
 		struct NKUI_API NkUITreeCallbacks {
 				NkUITreeGetChildCountFn getChildCount = nullptr;
@@ -244,7 +244,7 @@ namespace nkentseu {
 										   NkUITreeState &state) noexcept;
 
 				/**
-				 * @brief Dessine un arbre avec plusieurs racines (roots[count]).
+				 * @brief Dessine un arbre qui a plusieurs racines, l'une sous l'autre.
 				 * @param ctx Le contexte de l'image (entrées).
 				 * @param dl La liste de dessin.
 				 * @param font La police des libellés.
@@ -263,7 +263,7 @@ namespace nkentseu {
 													NkUITreeState &state) noexcept;
 
 				/**
-				 * @brief Expand tous les noeuds du chemin jusqu'à 'target'.
+				 * @brief Ouvre tous les nœuds du chemin qui mène à target, pour le rendre visible.
 				 * @param root Le nœud d'où chercher.
 				 * @param target Le nœud à rendre visible.
 				 * @param cb Les fonctions d'accès (getChildCount et getChild sont parcourus en profondeur).

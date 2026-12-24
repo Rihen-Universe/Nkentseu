@@ -47,25 +47,26 @@ namespace nkentseu {
 				virtual ~NkUIRenderer() noexcept = default;
 
 				/**
-				 * @brief Prépare le frame (redimensionnement si nécessaire, effacement)
+				 * @brief Prépare l'image à la taille de la cible (le moteur y redimensionne et efface s'il le faut).
 				 * @param w Largeur de la cible en pixels.
 				 * @param h Hauteur de la cible en pixels.
 				 */
 				virtual void BeginFrame(int32 w, int32 h) noexcept = 0;
 
 				/**
-				 * @brief Soumet toutes les DrawLists du contexte
+				 * @brief Peint toutes les listes de dessin du contexte.
 				 * @param ctx Le contexte dont les couches (layers) sont dessinées, du fond vers le dessus.
 				 */
 				virtual void Submit(const NkUIContext &ctx) noexcept = 0;
 
 				/**
-				 * @brief Finalise le frame (présentation, vidage des tampons)
+				 * @brief Termine l'image ; chaque moteur y fait ce qu'il lui faut (rien pour le rendu sur le
+				 *        processeur).
 				 */
 				virtual void EndFrame() noexcept = 0;
 
 				/**
-				 * @brief Optionnel : télécharge une texture, retourne un ID opaque
+				 * @brief Crée une texture à partir de pixels ; facultatif pour un moteur.
 				 * @param pixels Pixels source, ligne après ligne.
 				 * @param w Largeur en pixels.
 				 * @param h Hauteur en pixels.
@@ -79,7 +80,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Libère une texture
+				 * @brief Libère une texture créée par UploadTexture.
 				 * @param id Identifiant rendu par UploadTexture ; l'implantation par défaut ne fait rien.
 				 */
 				virtual void FreeTexture(uint32 id) noexcept {
@@ -87,7 +88,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Retourne l'ID de la texture de l'atlas de polices
+				 * @brief Rend l'identifiant de la texture de l'atlas des polices.
 				 * @return L'identifiant de la texture de l'atlas ; 0 dans l'implantation par défaut.
 				 */
 				virtual uint32 GetFontAtlas() const noexcept {
@@ -112,7 +113,7 @@ namespace nkentseu {
 				~NkUICPURenderer() noexcept override;
 
 				/**
-				 * @brief Initialise le renderer avec la taille du viewport
+				 * @brief Alloue le tampon de pixels à la taille voulue.
 				 * @param w Largeur du tampon en pixels.
 				 * @param h Hauteur du tampon en pixels.
 				 * @return Vrai si le tampon de w x h x 4 octets est alloué (mis à zéro) ; faux si l'allocation échoue.
@@ -120,7 +121,7 @@ namespace nkentseu {
 				bool Init(int32 w, int32 h) noexcept;
 
 				/**
-				 * @brief Libère les ressources
+				 * @brief Libère le tampon de pixels ; Init peut ensuite resservir.
 				 */
 				void Destroy() noexcept;
 
@@ -132,7 +133,7 @@ namespace nkentseu {
 				void EndFrame() noexcept override;
 
 				/**
-				 * @brief Accède au tampon de pixels après EndFrame()
+				 * @brief Rend le tampon de pixels, à lire après EndFrame.
 				 * @return Le tampon RGBA de GetWidth() x GetHeight() pixels, possédé par le moteur ; nullptr avant
 				 *        Init() ou après Destroy().
 				 */

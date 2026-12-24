@@ -263,7 +263,7 @@ namespace nkentseu {
 		 */
 		struct NKUI_API NkUIGizmo {
 				/**
-				 * @brief Grille 2D (plan XY)
+				 * @brief Dessine une grille 2D (le plan XY) dans un rectangle de l'écran.
 				 * @param cfg Les réglages de la grille.
 				 * @param dl La liste de dessin.
 				 * @param viewport Le rectangle où dessiner, en pixels.
@@ -273,7 +273,8 @@ namespace nkentseu {
 									   NkVec2 originPx) noexcept;
 
 				/**
-				 * @brief Grille 3D projetée — infinie si cfg.infinite == true
+				 * @brief Dessine une grille finie projetée sur le sol de la vue 3D ; avec cfg.infinite, les lignes
+				 *        s'effacent vers le bord, ce qui donne l'illusion d'une grille sans fin.
 				 * @param cfg Les réglages de la grille.
 				 * @param dl La liste de dessin.
 				 * @param desc La vue 3D (origine et directions projetées).
