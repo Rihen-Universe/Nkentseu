@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
 verif_budget_samplers.py — un etage fragment tient-il dans le budget d'unites
 de texture de sa cible ?

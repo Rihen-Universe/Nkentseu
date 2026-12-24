@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #
 # rassembler-journaux.sh — UN ZIP A RENVOYER, AVEC TOUT CE QUI SERT (2026-09-30)
 # =============================================================================
