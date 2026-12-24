@@ -49,7 +49,14 @@ ACRONYMS = (
     "GUI", "GLFW", "SDL", "TBN", "RHI", "LB", "RB", "LT", "RT", "LX", "LY", "RX", "RY", "DPad", "OEM", "SPH", "PCF", "PCSS", "CSM", "VSM", "ESM", "LUT", "HZB", "GI", "DDGI",
     # Formats d'image et compressions EXR (NKImage).
     "PPM", "PGM", "PBM", "QOI", "ICO", "EXR", "CDATA", "PI", "RLE", "ZIPS", "PIZ", "PXR", "DWAA", "DWAB",
+    # Écritures figées qui ne sont pas des sigles : l'os B-Bone de Blender (NKAnima), la police
+    # DejaVu ; CFF, le format des contours de police (NKFont).
+    "BBone", "DejaVu", "CFF",
 )
+
+# Mots que suit un nombre collé, comme un nom de type : Vec2, Mat4, Int32 (pas Vec_2).
+_DIGIT_WORDS = {"Vec", "Mat", "Quat", "Int", "Uint", "Float", "Double", "Half", "Byte", "Char", "Bool", "Short",
+                "Long"}
 _BY_UPPER = {name.upper(): name for name in ACRONYMS}
 _MIXED = sorted((name for name in ACRONYMS if name != name.upper()), key=len, reverse=True)
 
@@ -143,8 +150,9 @@ def words(name):
             if token.isdigit():
                 following = tokens[index + 1] if index + 1 < len(tokens) else ""
                 previous = merged[-1] if merged else ""
-                if previous and (len(previous) == 1 or _is_acronym(previous)) and not previous[-1].isdigit():
-                    merged[-1] = previous + token  # F1, UTF8, DX11, RGBA8
+                if previous and (len(previous) == 1 or _is_acronym(previous) or previous.capitalize() in _DIGIT_WORDS) \
+                        and not previous[-1].isdigit():
+                    merged[-1] = previous + token  # F1, UTF8, DX11, RGBA8, Vec2
                 elif following == "D":
                     merged.append(token + "D")      # 2D, 3D
                     index += 1
