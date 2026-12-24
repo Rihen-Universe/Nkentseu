@@ -1728,6 +1728,7 @@ void main() {
 			//   yFlipUV  (VS) : orientation de la cible lue/ecrite. VK -1, GL/DX +1.
 			//   ndcYSign (FS) : signe reliant vUV.y au NDC Y pour reconstruire la
 			//                   position depuis la profondeur. DX +1, GL/VK -1.
+			//                   (rendu-tr-socle-33, 22/12/2026 : PERIME pour DX, -1 partout ; voir pc.p1[1] plus bas)
 			const NkGraphicsApi api = mDevice ? mDevice->GetApi() : NkGraphicsApi::NK_GFX_API_OPENGL;
 			const bool isVK = (api == NkGraphicsApi::NK_GFX_API_VULKAN ||
 							   api == NkGraphicsApi::NK_GFX_API_METAL); // Metal = conventions VK
@@ -1763,7 +1764,24 @@ void main() {
 			// NkCentreTexel) ; le VS ne lit que le signe. 1 : le calcul d'avant (un exe d'avant pousse +-1).
 			if (NkSsaoCentreTexel(env::GetEnvVar("NK_SSAO_CENTRE_TEXEL"), mCfg.ssaoCentreTexel))
 				pc.p1[0] *= 2.f;
-			pc.p1[1] = isDX ? +1.f : -1.f;
+			// pc.p1[1] = isDX ? +1.f : -1.f; // (avant rendu-tr-socle-33)
+			// (22/12/2026, rendu-tr-socle-33) ndcYSign = -1 SOUS DX AUSSI. Le +1 de DX date du temps ou le generateur HLSL
+			// niait Y en sortie du nuanceur de sommets (voir le TAA, plus bas : « calibres au temps ou le generateur HLSL
+			// niait Y »). Il ne le nie plus : la profondeur DX est stockee origine en HAUT, comme sous Vulkan, et +1
+			// reconstruisait le MIROIR du monde (reflechi par le plan horizontal de la camera). La SSAO classique ne le voit
+			// pas (elle ne depend que de la geometrie relative : invariante par isometrie), l'ombre de contact si : ses rayons
+			// montent selon l'axe Y DU MONDE. Mesure (sans carte) : sous DX11 WARP, la normale du sol reconstruite pointait
+			// vers le bas (sonde 1 : 0,15 de pas valides sur le sol, 0,13 au calcul numpy du miroir, 0,99 avec -1) ; le
+			// contact tombait sur le bas de la boule au lieu du sol (outils/simuler_33.py : avec +1, recouvrement 0,40 du
+			// defaut DX et 0,04 de Vulkan ; avec -1, 0,52 de Vulkan). Vulkan et OpenGL : -1, inchanges.
+			// NK_SSAO_NDCY : le signe impose (mesure, contre-epreuve ; NK_SSAO_NDCY=1 rend l'ancien DX). Absente : -1.
+			pc.p1[1] = -1.f;
+			(void)isDX;
+			{
+				float32 signeImpose = 0.f;
+				if (NkLireReelSigne(env::GetEnvVar("NK_SSAO_NDCY"), signeImpose) && signeImpose != 0.f)
+					pc.p1[1] = signeImpose;
+			}
 			pc.p1[2] = mCfg.ssaoBias > 0.f ? mCfg.ssaoBias : 0.025f;
 			pc.p1[3] = frame.ortho ? 1.f : 0.f;
 			// (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT (NkPostConfig::contact) : la meme passe, a ses propres rayon,
@@ -1850,6 +1868,21 @@ void main() {
 				const char *flou = env::GetEnvVar("NK_OMBRE_CONTACT_FLOU");
 				if (!(flou && flou[0] == '0' && flou[1] == '\0'))
 					pc._pad = 1.f;
+				// (23/12/2026, rendu-tr-socle-36) SOUS DX, LA PROFONDEUR EST LUE AU POINT MIROIR DE L'OCCLUSION. Les deux passes
+				// plein ecran (SSAO, ce flou) gardent yFlipUV = +1 sous DX et le HLSL ne retourne rien : la SSAO ecrit l'occlusion
+				// en miroir de la profondeur, ce flou la relit en miroir (elle redevient droite pour le compositing), mais lit
+				// la profondeur, rendue par la geometrie a l'endroit, aux MEMES coordonnees : ses poids venaient du point miroir
+				// (au contact de la boule, un mur lisse : des poids gaussiens, le flou d'avant ; les profils de WARP s33c et de
+				// Vulkan NK_OMBRE_CONTACT_FLOU=0 sont egaux ligne a ligne, outils/juger_36b.py : le creux a 455 au lieu de 452).
+				// 2 = le flou qui respecte la profondeur ET la lit en miroir (pp_ssaoblur.frag.nksl, NkProfFlou). Vulkan et
+				// Metal (les deux retournees) et OpenGL (la profondeur retournee par flip_vert_y, comme l'occlusion) : 1, inchanges.
+				// NK_OMBRE_CONTACT_FLOU_MIROIR=0 : 1 sous DX aussi (l'avant, la contre-epreuve).
+				const bool isDXf = mDevice && (mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_DX11 ||
+											   mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_DX12);
+				const char *miroir = env::GetEnvVar("NK_OMBRE_CONTACT_FLOU_MIROIR");
+				const bool miroirOff = miroir && miroir[0] == '0' && miroir[1] == '\0';
+				if (pc._pad > 0.5f && isDXf && !miroirOff)
+					pc._pad = 2.f;
 			}
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_ALL_GRAPHICS, 0, sizeof(pc), &pc);
 
@@ -2638,6 +2671,7 @@ void main() {
 			//   ndcYSign (FS) : signe qui relie vUV.y au NDC Y de la frame courante,
 			//                   pour reconstruire la position ecran depuis la
 			//                   profondeur. DX +1, GL et VK -1.
+			//                   (rendu-tr-socle-34, 23/12/2026 : PERIME pour DX, -1 ; voir pc.ndcYSign plus bas)
 			//
 			// ⚠️ yFlipUV suit ExecuteFXAA (`isVK ? -1 : +1`) et NON le deferred
 			// lighting, bien que le deferred resolve un probleme voisin : ce qui
@@ -2686,7 +2720,19 @@ void main() {
 			if (const char *v = getenv("NK_TAA_GEO_FLIP"))
 				if (v[0] == '0')
 					retourneGeo = false;
-			pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f;
+			// pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f; // (avant rendu-tr-socle-34)
+			// (23/12/2026, rendu-tr-socle-34) ndcYSign = -1 SOUS DX AUSSI : la meme cause que la SSAO (rendu-tr-socle-33,
+			// DrawSSAOPass). Le +1 de DX date du generateur HLSL qui niait Y ; la profondeur DX est rangee origine en HAUT,
+			// comme sous Vulkan, et +1 reconstruisait le monde en MIROIR. Immobile, la reprojection est l'identite et le
+			// miroir ne change rien (M R M = R) ; en mouvement VERTICAL, le decalage s'appliquait a l'envers.
+			// Mesure, banc du TAA (renderdemo --demo=BancTAA, NK_BANC_TAA_VERTICAL=1), DX11 WARP, 480x270, contre la
+			// reference sans anticrenelage reduite x2 :
+			//   TAA v1 sans clamp (la reprojection seule) : +1 -> 20,54 dB en mouvement ; -1 -> 23,77
+			//   TAA v2 (le reglage livre)                  : +1 -> 26,19 dB, papillotement 2,691 ; -1 -> 26,82, 2,456
+			//   mouvement HORIZONTAL (le temoin)           : +1 et -1 identiques (M R M = R)
+			// NK_TAA_NDCY=1 rend l'ancien DX (la contre-epreuve). OpenGL (retourneGeo) : +1 et Vulkan : -1, inchanges.
+			pc.ndcYSign = retourneGeo ? 1.f : -1.f;
+			(void)isDX;
 			// Overrides de diagnostic : ces deux signes ne se VOIENT pas separement a
 			// l'oeil (le clamp de voisinage borne l'erreur), il faut pouvoir les
 			// mesurer en A/B. Servent surtout a valider un nouveau backend sans
@@ -2898,7 +2944,14 @@ void main() {
 			if (const char *v = env::GetEnvVar("NK_TAA_GEO_FLIP")) // avant : getenv
 				if (v[0] == '0')
 					retourneGeo = false;
-			pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f;
+			// pc.ndcYSign = (isDX || retourneGeo) ? 1.f : -1.f; // (avant rendu-tr-socle-34)
+			// (23/12/2026, rendu-tr-socle-34) -1 sous DX aussi, comme RunTAAInPass (la raison y est ecrite). Ici le signe
+			// porte AUSSI la gigue Y (signeGigueY, plus bas) : sous DX, +1 decalait l'echantillon de la gigue a l'envers.
+			// Mesure, banc du TAA, NK_AGRANDIR=0,6667 (320x180 calcules, 480x270 affiches), DX11 WARP, vertical :
+			//   immobile : +1 -> 25,53 dB ; -1 -> 30,21 | mouvement : 24,45 -> 25,26 | papillotement : 3,116 -> 2,630
+			// NK_TAA_NDCY=1 rend l'ancien DX (la contre-epreuve).
+			pc.ndcYSign = retourneGeo ? 1.f : -1.f;
+			(void)isDX;
 			// avant : if (const char *v = getenv("NK_TAA_YFLIP")) if (v[0]) pc.yFlipUV = (float32)atof(v);
 			NkLireReelSigne(env::GetEnvVar("NK_TAA_YFLIP"), pc.yFlipUV);
 			// avant : if (const char *v = getenv("NK_TAA_NDCY")) if (v[0]) pc.ndcYSign = (float32)atof(v);

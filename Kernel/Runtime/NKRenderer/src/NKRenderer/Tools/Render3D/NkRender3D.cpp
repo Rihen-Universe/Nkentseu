@@ -19,6 +19,7 @@
 #include "NkTriProfondeur.h" // (sim-cabine, 12/11) le tri stable des dessins
 #include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (18/11/2026) NkMotionCommeGeometrieGL (NK_MOTION_GL_FLIP)
 #include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11/2026, trr10) la gigue des sous-images du mode film
+#include "NKRenderer/Tools/PostProcess/NkLireReel.h" // (23/12/2026, rendu-tr-socle-35) NK_DEFLIGHT_NDCY, sans atof
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkSortie.h" // (hall-temps-reel-10) les compteurs de la passe miroir, sur la sortie
@@ -2696,7 +2697,30 @@ namespace nkentseu {
 			// le VS flippe vUV sur DX pour echantillonner le G-buffer -> le signe
 			// NDC s'inverse pour retrouver la position ECRAN. -1 fixe donnait un
 			// worldPos MIROITE sur DX -> rayons parasites du spot cookie.
-			pc.invResW = dIsDX ? 1.f : -1.f; // = ndcYSign
+			// pc.invResW = dIsDX ? 1.f : -1.f; // = ndcYSign (avant rendu-tr-socle-35)
+			// (23/12/2026, rendu-tr-socle-35) ndcYSign = -1 SOUS DX AUSSI, comme la SSAO (s33b) et le TAA (s34b) de
+			// NkPostProcessStack.cpp. Le +1 de DX (23/07, commit 62ff26aac) etait JUSTE a sa date : le generateur HLSL
+			// niait alors Y dans les nuanceurs de sommets 3D a attributs (le G-buffer DX etait stocke origine en BAS),
+			// et jamais dans ce nuanceur plein ecran. La negation est retiree depuis le 07/09 (NkSLCodeGenHLSL.cpp,
+			// « LA NEGATION EST RETIREE ») : le G-buffer DX est stocke origine en HAUT, comme sous Vulkan, et +1
+			// reconstruit le MIROIR du monde (reflechi par le plan horizontal de la camera). L'image reste a l'endroit
+			// (l'echantillonnage du G-buffer ne depend pas de la negation) : seules les POSITIONS sont fausses, donc
+			// les lampes ponctuelles et les projecteurs, les ombres, le speculaire. Calcul hors moteur :
+			// outils/simuler_35.py (avant le 07/09 : +1 exact, la mesure du 23/07 ; apres : +1 erreur moyenne 2,14 m,
+			// -1 exact). Les conventions ecrites plus haut (« VS HLSL negate Y ») et le commentaire du nuanceur
+			// (deferredlight.frag.nksl, « +1 sur DX ») sont PERIMES de la meme facon. Vulkan, Metal et OpenGL : -1,
+			// inchanges. NK_DEFLIGHT_NDCY : le signe impose (mesure, contre-epreuve ; NK_DEFLIGHT_NDCY=1 rend
+			// l'ancien DX). Absente ou illisible : -1.
+			(void)dIsDX;
+			static float32 sSigneImpose = 0.f;
+			static bool sSigneLu = false;
+			if (!sSigneLu) {
+				sSigneLu = true;
+				float32 s = 0.f;
+				if (NkLireReelSigne(env::GetEnvVar("NK_DEFLIGHT_NDCY"), s) && s != 0.f)
+					sSigneImpose = s;
+			}
+			pc.invResW = (sSigneImpose != 0.f) ? sSigneImpose : -1.f; // = ndcYSign
 			pc.invResH = 0.f;
 			pc.yFlipUV = (dIsDX || dIsVK) ? -1.f : 1.f;
 			static int sDbg = -1;
