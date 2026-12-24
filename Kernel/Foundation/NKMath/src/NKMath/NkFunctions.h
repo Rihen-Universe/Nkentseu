@@ -1616,21 +1616,21 @@ namespace nkentseu {
 		 * les utilitaires mathématiques du framework.
 		 */
 		enum class NkPrimitiveType {
-			NK_CHAR,			   ///< char (signedness platform-dependent)
-			NK_SIGNED_CHAR,		   ///< signed char
-			NK_UNSIGNED_CHAR,	   ///< unsigned char
-			NK_SHORT,			   ///< short
-			NK_UNSIGNED_SHORT,	   ///< unsigned short
-			NK_INT,				   ///< int
-			NK_UNSIGNED_INT,	   ///< unsigned int
-			NK_LONG,			   ///< long
-			NK_UNSIGNED_LONG,	   ///< unsigned long
-			NK_LONG_LONG,		   ///< long long
-			NK_UNSIGNED_LONG_LONG, ///< unsigned long long
-			NK_FLOAT,			   ///< float (float32)
-			NK_DOUBLE,			   ///< double (float64)
-			NK_LONG_DOUBLE,		   ///< long double (platform-dependent)
-			NK_BOOL				   ///< bool
+			NK_PrimitiveType_Char,			   ///< char (signedness platform-dependent)
+			NK_PrimitiveType_Signed_Char,		   ///< signed char
+			NK_PrimitiveType_Unsigned_Char,	   ///< unsigned char
+			NK_PrimitiveType_Short,			   ///< short
+			NK_PrimitiveType_Unsigned_Short,	   ///< unsigned short
+			NK_PrimitiveType_Int,				   ///< int
+			NK_PrimitiveType_Unsigned_Int,	   ///< unsigned int
+			NK_PrimitiveType_Long,			   ///< long
+			NK_PrimitiveType_Unsigned_Long,	   ///< unsigned long
+			NK_PrimitiveType_Long_Long,		   ///< long long
+			NK_PrimitiveType_Unsigned_Long_Long, ///< unsigned long long
+			NK_PrimitiveType_Float,			   ///< float (float32)
+			NK_PrimitiveType_Double,			   ///< double (float64)
+			NK_PrimitiveType_Long_Double,		   ///< long double (platform-dependent)
+			NK_PrimitiveType_Bool				   ///< bool
 		};
 
 		/** @} */ // End of MathTypeTags
