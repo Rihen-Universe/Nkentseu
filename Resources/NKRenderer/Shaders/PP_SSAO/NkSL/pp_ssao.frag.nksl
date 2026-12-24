@@ -29,6 +29,10 @@
 //     backends (clipZ01 est composé dans la projection, GL compris via
 //     glClipControl) ;
 //   - ndc.y = ndcYSign * (2v - 1), ndcYSign = +1 DX, -1 GL/VK.
+//     (24/12/2026, rendu-tr-socle-37) PERIME : ndcYSign = -1 sur TOUS les dorsaux, DX compris, depuis
+//     rendu-tr-socle-33 (22/12/2026, NkPostProcessStack.cpp DrawSSAOPass). Le +1 de DX datait du generateur
+//     HLSL qui niait Y ; il ne le nie plus (07/09) et +1 reconstruisait le monde en MIROIR (l'ombre de
+//     contact tombait sur le bas de la boule). NK_SSAO_NDCY=1 rend l'ancien +1 (contre-epreuve).
 @location(0) in  vec2 vUV;
 @location(0) out vec4 oColor;
 
