@@ -28,6 +28,9 @@ NKCore, NKPlatform, NKLogger, NKMemory, NKContainers, NKThreading, NKFileSystem 
 
 ## Exemple
 
+Compilé avec les drapeaux du module, lié aux bibliothèques de `Build/Lib/Debug-Windows` et exécuté dans une `main`
+(code 0 ; sortie « relu : 10 20 30 » puis « fichier écrit », et `sortie.bin` créé).
+
 ```cpp
 #include "NKStream/NkBinaryStream.h"
 #include "NKStream/NkFileStream.h"
