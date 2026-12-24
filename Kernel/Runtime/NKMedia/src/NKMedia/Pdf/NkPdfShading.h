@@ -1,17 +1,13 @@
-//
-// NkPdfShading.h — fonctions PDF et degrades (§8.7.4).
-//
-// Un degrade PDF = une GEOMETRIE (axiale ou radiale) + une FONCTION qui donne
-// la couleur le long de l'axe. Les deux se traitent separement, et la fonction
-// sert aussi ailleurs (transparence, transfert).
-//
-// PERIMETRE, par frequence reelle : degrades axiaux (type 2) et radiaux
-// (type 3) — 8 % du corpus mesure. Les types 1, 4, 5, 6, 7 (maillages) sont
-// rares et seraient une deuxieme mecanique entiere.
-//
-// FONCTIONS : types 2 (exponentielle), 3 (raccordement) et 0 (echantillonnee).
-// Le type 4 est un petit langage PostScript : il est SIGNALE, pas devine.
-//
+/**
+ * @file NkPdfShading.h
+ * @brief Fonctions PDF et dégradés (§ 8.7.4) : une géométrie, axiale ou radiale, et une fonction qui donne la couleur.
+ * @ingroup MediaModule
+ * @note Les deux se traitent à part, et la fonction sert aussi ailleurs (transparence, transfert). Périmètre, par
+ *       fréquence réelle : dégradés axiaux (type 2) et radiaux (type 3), 8 % du corpus mesuré ; les types 1, 4, 5, 6
+ *       et 7 (maillages) sont rares et seraient une deuxième mécanique entière. Fonctions : types 2 (exponentielle),
+ *       3 (raccordement) et 0 (échantillonnée) ; le type 4, un petit langage PostScript, est signalé, pas deviné.
+ */
+
 #pragma once
 
 #include "NKMedia/Pdf/NkPdf.h"
@@ -20,17 +16,40 @@ namespace nkentseu {
 	namespace media {
 		namespace pdf {
 
-			// Fonction PDF : [0,1] (ou [t0,t1]) -> jusqu'a 4 composantes.
+			/**
+			 * @brief Une fonction PDF à une entrée, de son domaine (par défaut [0, 1]) vers au plus 8 composantes.
+			 * @ingroup MediaModule
+			 */
 			class NkPdfFunction {
 				public:
+					/**
+					 * @brief Charge la fonction d'un dictionnaire ou d'un flux /FunctionType.
+					 * @param doc Le document qui possède fn.
+					 * @param fn Le dictionnaire (types 2 et 3) ou le flux (type 0) de la fonction.
+					 * @return Faux si fn n'a pas de clés, n'a pas de /FunctionType, est de type 4 (PostScript) ou inconnu,
+					 *         ou si ses données sont incomplètes ; vrai sinon.
+					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &fn);
+					/**
+					 * @brief Dit si la fonction est chargée et utilisable.
+					 * @return Vrai si un type a été reconnu.
+					 */
 					bool Valid() const { return mType >= 0; }
 
-					// Evalue en `t` ; ecrit `nOut` composantes dans `out` (max 8).
-					// Renvoie le nombre de composantes ecrites.
+					/**
+					 * @brief Évalue la fonction en t, ramené dans son domaine (au-delà, la valeur est celle du bord).
+					 * @param t L'entrée.
+					 * @param out Reçoit les composantes.
+					 * @param maxOut La place dans out.
+					 * @return Le nombre de composantes écrites, au plus maxOut ; 0 si la fonction n'est pas valide, si out
+					 *         est nul ou si maxOut est nul ou négatif.
+					 */
 					int32 Eval(double t, double *out, int32 maxOut) const;
 
-					// Nombre de composantes en sortie, si connu (0 sinon).
+					/**
+					 * @brief Le nombre de composantes en sortie.
+					 * @return Le nombre, s'il est connu ; 0 sinon.
+					 */
 					int32 OutCount() const { return mOutN; }
 
 				private:
@@ -54,16 +73,43 @@ namespace nkentseu {
 					NkVector<double> mRange;
 			};
 
-			// Degrade : geometrie + fonction(s).
+			/**
+			 * @brief Un dégradé PDF axial (type 2) ou radial (type 3) : sa géométrie et sa ou ses fonctions de couleur.
+			 * @ingroup MediaModule
+			 */
 			class NkPdfShading {
 				public:
+					/**
+					 * @brief Charge un dégradé (/ShadingType, /Coords, /Domain, /Extend, /ColorSpace, /Function).
+					 * @param doc Le document qui possède sh.
+					 * @param sh Le dictionnaire ou le flux du dégradé.
+					 * @return Faux si sh n'a pas de clés, si son type n'est ni 2 ni 3, s'il manque des coordonnées
+					 *         (4 en axial, 6 en radial), ou si aucune fonction ne se charge ; vrai sinon.
+					 * @note L'espace de couleur est lu comme gris (DeviceGray), CMJN (DeviceCMYK) ou, pour tout le reste,
+					 *       RVB.
+					 */
 					bool Load(const NkPdfDoc &doc, const NkPdfVal &sh);
+					/**
+					 * @brief Dit si le dégradé est d'un type pris en charge.
+					 * @return Vrai pour les types 2 et 3.
+					 */
 					bool Valid() const { return mType == 2 || mType == 3; }
+					/**
+					 * @brief Le type du dégradé lu par Load.
+					 * @return Le /ShadingType ; 0 avant Load.
+					 */
 					int32 Type() const { return mType; }
 
-					// Couleur RVB au point (x, y) exprime dans l'espace du degrade.
-					// Renvoie false si le point est hors du degrade ET non etendu —
-					// l'appelant ne doit alors rien peindre a cet endroit.
+					/**
+					 * @brief La couleur RVB au point (x, y), exprimé dans l'espace du dégradé.
+					 * @param x Abscisse du point.
+					 * @param y Ordonnée du point.
+					 * @param r Reçoit le rouge, de 0 à 1 ; non nul.
+					 * @param g Reçoit le vert, de 0 à 1 ; non nul.
+					 * @param b Reçoit le bleu, de 0 à 1 ; non nul.
+					 * @return Faux si le point est hors du dégradé et que ce côté n'est pas étendu, ou si la géométrie est
+					 *         dégénérée : l'appelant ne peint alors rien à cet endroit. Vrai sinon.
+					 */
 					bool ColorAt(double x, double y, double *r, double *g, double *b) const;
 
 				private:

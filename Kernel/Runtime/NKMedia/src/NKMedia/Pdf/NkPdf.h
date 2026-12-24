@@ -1,23 +1,16 @@
-//
-// NkPdf.h — Lecture de documents PDF (structure + acces aux pages).
-//
-// PERIMETRE (decide par MESURE sur un corpus de 95 PDF reels, 30/07/2026 —
-// voir ROADMAP « Lecteur PDF ») : on implemente ce que le corpus contient
-// vraiment, pas la specification entiere.
-//   FlateDecode 98,9 % · flux d'index + flux d'objets 35 % · TrueType 59 % ·
-//   Type0/CID 50 % · JPEG 24 % · CFF 3 %.
-// Hors v1, mesure a l'appui : Type 1 brut (2,1 %), chiffrement (2,1 %),
-// LZW/CCITT/JBIG2/JPX (0 %).
-//
-// LECTURE SEULE. Aucune ecriture, aucune modification de document.
-//
-// Modele d'objets en ARENE plutot qu'arborescence de pointeurs : un objet PDF
-// est recursif (un tableau contient des dictionnaires qui contiennent des
-// tableaux...), et un `NkVector<NkPdfVal>` membre de `NkPdfVal` exigerait un
-// type incomplet. Les enfants vivent donc dans des tableaux plats du document
-// et les objets ne portent que des INDEX. Effet de bord utile : aucune
-// allocation par noeud, et la duree de vie est celle du document.
-//
+/**
+ * @file NkPdf.h
+ * @brief Lecture de documents PDF : structure, objets et accès aux pages, en lecture seule.
+ * @ingroup MediaModule
+ * @note Périmètre décidé par mesure sur un corpus de 95 PDF réels (30/07/2026, ROADMAP « Lecteur PDF ») : ce que le
+ *       corpus contient, pas toute la spécification. FlateDecode 98,9 %, flux d'index et d'objets 35 %, TrueType
+ *       59 %, Type0/CID 50 %, JPEG 24 %, CFF 3 %. Hors v1 à l'époque : Type 1 brut (2,1 %), chiffrement (2,1 %),
+ *       LZW, CCITT, JBIG2, JPX (0 %). Aucune écriture ni modification. Les objets vivent en arène : un objet PDF est
+ *       récursif, et un NkVector<NkPdfVal> dans NkPdfVal exigerait un type incomplet ; les enfants vivent dans des
+ *       tableaux plats du document et les objets ne portent que des indices (aucune allocation par nœud, durée de vie
+ *       du document).
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"
@@ -28,7 +21,10 @@ namespace nkentseu {
 	namespace media {
 		namespace pdf {
 
-			// ── Nature d'un objet PDF (§7.3 de la specification) ──
+			/**
+			 * @brief La nature d'un objet PDF (§ 7.3 de la spécification).
+			 * @ingroup MediaModule
+			 */
 			enum NkPdfKind : uint8 {
 				NK_PDF_NULL = 0,
 				NK_PDF_BOOL,
@@ -42,8 +38,11 @@ namespace nkentseu {
 				NK_PDF_REF	   // « 12 0 R » : reference indirecte, a resoudre
 			};
 
-			// Valeur PDF. Compacte et copiable : tout le contenu variable vit dans
-			// les tableaux du document, referencé par index.
+			/**
+			 * @brief Une valeur PDF, compacte et copiable : le contenu variable vit dans les tableaux du document,
+			 *        désigné par indices (a, b), et n'a de sens qu'avec le NkPdfDoc qui l'a rendue.
+			 * @ingroup MediaModule
+			 */
 			struct NkPdfVal {
 					uint8 kind = NK_PDF_NULL;
 					double num = 0.0; // INT / REAL / BOOL
@@ -59,8 +58,20 @@ namespace nkentseu {
 					// jamais decompresser un flux dont on n'a pas besoin.
 					usize rawOff = 0, rawLen = 0;
 
+					/**
+					 * @brief Dit si la valeur est l'objet nul (aussi le résultat d'une recherche qui échoue).
+					 * @return Vrai pour NK_PDF_NULL.
+					 */
 					bool IsNull() const { return kind == NK_PDF_NULL; }
+					/**
+					 * @brief Dit si la valeur est un nombre.
+					 * @return Vrai pour NK_PDF_INT et NK_PDF_REAL ; faux pour un booléen.
+					 */
 					bool IsNum() const { return kind == NK_PDF_INT || kind == NK_PDF_REAL; }
+					/**
+					 * @brief Dit si la valeur a des clés : un dictionnaire ou un flux.
+					 * @return Vrai pour NK_PDF_DICT et NK_PDF_STREAM.
+					 */
 					bool IsDictLike() const { return kind == NK_PDF_DICT || kind == NK_PDF_STREAM; }
 			};
 
@@ -69,8 +80,11 @@ namespace nkentseu {
 			// descentes recursives sont bornees par cette valeur.
 			static constexpr int32 kMaxDepth = 64;
 
-			// Etat de chargement — distingue les echecs pour pouvoir le DIRE a
-			// l'utilisateur plutot que d'afficher une page blanche.
+			/**
+			 * @brief L'état de chargement d'un document : les échecs sont distingués pour être dits à l'utilisateur
+			 *        plutôt que d'afficher une page blanche.
+			 * @ingroup MediaModule
+			 */
 			enum NkPdfStatus : uint8 {
 				NK_PDF_OK = 0,
 				NK_PDF_ERR_OPEN,	  // fichier illisible
@@ -80,52 +94,122 @@ namespace nkentseu {
 				NK_PDF_ERR_STRUCTURE  // catalogue ou arbre des pages inexploitable
 			};
 
-			// Document charge. Possede le tampon du fichier et l'arene d'objets.
+			/**
+			 * @brief Un document PDF chargé : il possède le tampon du fichier et l'arène d'objets.
+			 * @ingroup MediaModule
+			 * @note Les objets se chargent à la demande, à la première lecture. Un document ne se copie pas.
+			 */
 			class NkPdfDoc {
 				public:
+					/**
+					 * @brief Crée un document vide, dans l'état NK_PDF_ERR_OPEN.
+					 */
 					NkPdfDoc() = default;
+					/**
+					 * @brief Libère le document (Close).
+					 */
 					~NkPdfDoc() { Close(); }
 
+					/**
+					 * @brief Copie interdite : le document possède son tampon et son arène.
+					 */
 					NkPdfDoc(const NkPdfDoc &) = delete;
+					/**
+					 * @brief Affectation interdite : le document possède son tampon et son arène.
+					 * @return Rien : la fonction est supprimée.
+					 */
 					NkPdfDoc &operator=(const NkPdfDoc &) = delete;
 
-					// Charge un document. Renvoie NK_PDF_OK ou la raison de l'echec.
+					/**
+					 * @brief Charge un document ; ferme d'abord le précédent.
+					 * @param path Chemin du fichier PDF.
+					 * @return NK_PDF_OK, ou la raison de l'échec : NK_PDF_ERR_OPEN (chemin nul ou vide, fichier de
+					 *         moins de 8 octets), NK_PDF_ERR_SIGNATURE (« %PDF- » absent des 1 024 premiers octets),
+					 *         NK_PDF_ERR_XREF (index illisible et aucun « N G obj » trouvé par balayage),
+					 *         NK_PDF_ERR_ENCRYPTED (/Encrypt dans le trailer), NK_PDF_ERR_STRUCTURE (pas d'arbre des
+					 *         pages exploitable). La valeur est aussi gardée pour StatusCode.
+					 * @note Un index absent ou incohérent est remplacé par un balayage complet du fichier, comme le
+					 *       font les lecteurs courants sur les fichiers abîmés.
+					 */
 					NkPdfStatus Open(const char *path);
+					/**
+					 * @brief Libère tout et remet l'état à NK_PDF_ERR_OPEN.
+					 */
 					void Close();
 
 					// Nom : surtout PAS `Status()`. X11 definit `#define Status int`, ce
 					// qui transformait cette ligne en `NkPdfStatus int() const`. Retirer
 					// la macro n'est pas une option : les en-tetes X11 s'en servent comme
 					// type (details dans NkX11Clean.h). C'est a notre nom de ceder.
+					/**
+					 * @brief L'état du dernier chargement.
+					 * @return NK_PDF_OK après un Open réussi ; NK_PDF_ERR_OPEN avant tout Open et après Close.
+					 * @note Le nom n'est surtout pas Status : X11 définit « #define Status int » (voir NkX11Clean.h).
+					 */
 					NkPdfStatus StatusCode() const { return mStatus; }
-					// Message pret a afficher, en francais, pour l'etat courant.
+					/**
+					 * @brief Le message, en français, de l'état courant, prêt à afficher.
+					 * @return Une chaîne constante ; vide pour NK_PDF_OK.
+					 */
 					const char *StatusText() const;
 
+					/**
+					 * @brief Le nombre de pages du document.
+					 * @return Le nombre de pages ; 0 si rien n'est chargé.
+					 */
 					int32 PageCount() const { return static_cast<int32>(mPages.Size()); }
 
-					// Dictionnaire de la page `i` (0-based). Objet nul si hors bornes.
+					/**
+					 * @brief Le dictionnaire d'une page.
+					 * @param i Indice de la page, à partir de 0.
+					 * @return Le dictionnaire ; l'objet nul si i est hors bornes.
+					 */
 					NkPdfVal Page(int32 i) const;
 
-					// Boite d'affichage de la page, en points PDF (1/72 pouce), attribut
-					// HERITE de l'arbre des pages si absent de la page elle-meme.
-					// Renvoie false si introuvable (l'appelant doit alors se rabattre sur
-					// un format par defaut plutot que de rendre une page de taille nulle).
+					/**
+					 * @brief La boîte d'affichage (/MediaBox) d'une page, en points PDF (1/72 pouce), héritée de l'arbre
+					 *        des pages si la page ne la porte pas ; les coins sont remis dans l'ordre.
+					 * @param i Indice de la page, à partir de 0.
+					 * @param x0 Reçoit l'abscisse minimale ; peut être nul.
+					 * @param y0 Reçoit l'ordonnée minimale ; peut être nul.
+					 * @param x1 Reçoit l'abscisse maximale ; peut être nul.
+					 * @param y1 Reçoit l'ordonnée maximale ; peut être nul.
+					 * @return Faux si la boîte est introuvable, a moins de 4 nombres, ou une largeur ou une hauteur
+					 *         nulle : l'appelant se rabat alors sur un format par défaut. Vrai sinon.
+					 */
 					bool PageMediaBox(int32 i, double *x0, double *y0, double *x1, double *y1) const;
 
-					// Rotation d'affichage (0/90/180/270), heritee elle aussi.
+					/**
+					 * @brief La rotation d'affichage d'une page (/Rotate), héritée elle aussi.
+					 * @param i Indice de la page, à partir de 0.
+					 * @return 0, 90, 180 ou 270 (une valeur négative ou hors multiple de 90 est ramenée) ; 0 si absente.
+					 */
 					int32 PageRotate(int32 i) const;
 
 					// ── Navigation dans les objets ──
 
-					// Suit une reference indirecte jusqu'a l'objet reel. Les objets
-					// directs sont renvoyes tels quels. Borne la profondeur : un PDF
-					// malforme peut contenir un cycle de references.
+					/**
+					 * @brief Suit une référence indirecte jusqu'à l'objet réel ; un objet direct est rendu tel quel.
+					 * @param v La valeur à résoudre.
+					 * @return L'objet ; l'objet nul si la référence ne se charge pas ou après 32 sauts (cycle de
+					 *         références d'un PDF malformé).
+					 */
 					NkPdfVal Resolve(const NkPdfVal &v) const;
 
-					// Valeur d'une cle de dictionnaire, DEJA resolue. Objet nul si absente.
+					/**
+					 * @brief La valeur d'une clé de dictionnaire (ou de flux), déjà résolue.
+					 * @param dict Le dictionnaire ou le flux.
+					 * @param key Le nom de la clé, sans barre oblique (« Type »).
+					 * @return La valeur ; l'objet nul si la clé est absente ou si dict n'a pas de clés.
+					 */
 					NkPdfVal DictGet(const NkPdfVal &dict, const char *key) const;
 
-					// Element `i` d'un tableau, DEJA resolu.
+					/**
+					 * @brief L'élément i d'un tableau, déjà résolu.
+					 * @param arr Le tableau.
+					 * @param i L'indice, à partir de 0.
+					 * @return L'élément ; l'objet nul si arr n'est pas un tableau ou si i est hors bornes.
+					 */
 					NkPdfVal ArrayAt(const NkPdfVal &arr, int32 i) const;
 
 					// ── Parcours d'un dictionnaire dont on ne connait pas les cles ──
@@ -135,29 +219,73 @@ namespace nkentseu {
 					// /g_d0...) : sans iteration, il est impossible de les examiner
 					// toutes — donc impossible de MESURER ce que les polices d'un
 					// corpus declarent avant de decider quoi implementer.
+					/**
+					 * @brief Le nombre d'entrées d'un dictionnaire ou d'un flux, pour le parcourir sans connaître ses
+					 *        clés.
+					 * @param dict Le dictionnaire ou le flux.
+					 * @return Le nombre d'entrées ; 0 si dict n'a pas de clés.
+					 */
 					int32 DictSize(const NkPdfVal &dict) const {
 						return dict.IsDictLike() ? dict.b : 0;
 					}
-					// Valeur de la `i`-eme entree, DEJA resolue. Objet nul hors bornes.
+					/**
+					 * @brief La valeur de la i-ème entrée d'un dictionnaire, déjà résolue.
+					 * @param dict Le dictionnaire ou le flux.
+					 * @param i L'indice d'entrée, de 0 à DictSize - 1.
+					 * @return La valeur ; l'objet nul si dict n'a pas de clés ou si i est hors bornes.
+					 */
 					NkPdfVal DictValueAt(const NkPdfVal &dict, int32 i) const;
+					/**
+					 * @brief Le nombre d'éléments d'un tableau.
+					 * @param arr Le tableau.
+					 * @return Le nombre d'éléments ; 0 si arr n'est pas un tableau.
+					 */
 					int32 ArraySize(const NkPdfVal &arr) const { return arr.kind == NK_PDF_ARRAY ? arr.b : 0; }
 
-					// Contenu texte d'un NAME ou d'un STRING (pointeur dans le pool,
-					// valide tant que le document vit). Jamais nullptr.
+					/**
+					 * @brief Le texte d'un nom ou d'une chaîne, déjà décodé.
+					 * @param v Un NK_PDF_NAME ou un NK_PDF_STRING.
+					 * @param len Si non nul, reçoit la longueur en octets (0 pour un autre type) ; le texte peut contenir
+					 *        des octets nuls, seule cette longueur fait foi.
+					 * @return Un pointeur dans le stock du document, valable tant qu'il vit ; jamais nul ("" pour un autre
+					 *         type).
+					 */
 					const char *Text(const NkPdfVal &v, int32 *len = nullptr) const;
+					/**
+					 * @brief Dit si une valeur est le nom PDF donné.
+					 * @param v La valeur.
+					 * @param name Le nom attendu, sans barre oblique, terminé par un zéro.
+					 * @return Vrai si v est un NK_PDF_NAME de même texte, à l'octet près ; faux sinon.
+					 */
 					bool NameIs(const NkPdfVal &v, const char *name) const;
 
+					/**
+					 * @brief La valeur numérique d'un objet.
+					 * @param v La valeur.
+					 * @param def La valeur rendue si v n'est pas un nombre.
+					 * @return Le nombre de v, entier ou réel ; def sinon.
+					 */
 					double Num(const NkPdfVal &v, double def = 0.0) const {
 						return v.IsNum() ? v.num : def;
 					}
 
-					// Decode les octets d'un flux en appliquant sa chaine /Filter et ses
-					// /DecodeParms. Renvoie false si un filtre n'est pas supporte —
-					// l'appelant doit alors le signaler, jamais faire semblant.
-					// `out` est vide au depart et rempli en cas de succes.
+					/**
+					 * @brief Décode les octets d'un flux en appliquant sa chaîne /Filter (ou /F) et ses /DecodeParms (ou
+					 *        /DP), dans l'ordre.
+					 * @param stream Le flux.
+					 * @param out Vidé, puis reçoit les octets décodés en cas de succès.
+					 * @return Faux si stream n'est pas un flux, déborde du fichier, ou si un filtre n'est pas pris en
+					 *         charge ou échoue ; l'appelant le signale alors, sans faire semblant. Vrai sinon.
+					 * @note Pris en charge : FlateDecode, ASCII85Decode, ASCIIHexDecode, RunLengthDecode, LZWDecode,
+					 *       Crypt (identité), avec les prédicteurs. Les filtres d'image (DCT, JPX, CCITTFax, JBIG2) rendent
+					 *       les octets tels quels, pour le décodeur d'image.
+					 */
 					bool DecodeStream(const NkPdfVal &stream, NkVector<uint8> &out) const;
 
-					// Nom du 1er filtre non supporte rencontre (diagnostic), ou "".
+					/**
+					 * @brief Le nom du premier filtre non pris en charge rencontré, pour le diagnostic.
+					 * @return Le nom ; vide si aucun.
+					 */
 					const NkString &UnsupportedFilter() const { return mUnsupported; }
 
 					// ── Racines du document ──
@@ -171,11 +299,20 @@ namespace nkentseu {
 					// modele d'objets rend deja public.
 					//
 					// Objet nul si le document n'est pas charge.
+					/**
+					 * @brief Le dictionnaire trailer, qui porte /Info (métadonnées) et /Encrypt.
+					 * @return Le trailer ; l'objet nul si le document n'est pas chargé ou n'en a pas.
+					 */
 					NkPdfVal Trailer() const {
 						return (mTrailer >= 0 && (usize)mTrailer < mVals.Size())
 								   ? mVals[(usize)mTrailer]
 								   : NkPdfVal();
 					}
+					/**
+					 * @brief Le catalogue du document, qui porte /Outlines, /Names, /Dests, /AcroForm, /StructTreeRoot,
+					 *        /Metadata et /Lang.
+					 * @return Le catalogue ; l'objet nul si le document n'est pas chargé.
+					 */
 					NkPdfVal Catalog() const {
 						return (mRoot >= 0 && (usize)mRoot < mVals.Size()) ? mVals[(usize)mRoot]
 																		   : NkPdfVal();

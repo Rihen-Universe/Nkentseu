@@ -1,18 +1,16 @@
-//
-// NkPdfRender.h — rendu d'une page PDF vers un bitmap.
-//
-// Interprete le flux de contenu (§8 et §9 de la specification) : etat
-// graphique, traces, couleurs, decoupage, texte, images. Chaque operateur se
-// traduit en appels au rastériseur, qui ignore tout du PDF.
-//
-// PERIMETRE v1, decide par mesure sur 95 PDF reels :
-//   RENDU        traces et remplissages (regles non-nulle et pair-impair),
-//                contours, transformations, decoupage, gris/RVB/CMJN, texte
-//                (TrueType et CFF embarques), images JPEG et brutes, alpha.
-//   NON RENDU    degrades et motifs (aplat moyen a la place), groupes de
-//                transparence, modes de fusion, Type 3, annotations.
-//                Chacun est SIGNALE plutot que silencieusement ignore.
-//
+/**
+ * @file NkPdfRender.h
+ * @brief Rendu d'une page PDF vers un bitmap, et relevé de son texte sélectionnable.
+ * @ingroup MediaModule
+ * @note Interprète le flux de contenu (§ 8 et § 9) : état graphique, tracés, couleurs, découpage, texte, images ;
+ *       chaque opérateur devient des appels au rastériseur (NkPdfRaster.h), qui ignore tout du PDF. Périmètre v1,
+ *       décidé par mesure sur 95 PDF : tracés et remplissages (non nul, pair-impair), contours, transformations,
+ *       découpage, gris, RVB et CMJN, texte (TrueType et CFF embarqués), images JPEG et brutes, alpha. Non rendus en
+ *       v1 : dégradés et motifs, groupes de transparence, modes de fusion, Type 3, annotations. Depuis, les dégradés
+ *       axiaux et radiaux (NkPdfShading.h), les motifs pavés et le Type 1 sont rendus. Ce qui reste hors rendu est
+ *       signalé par Unsupported (maillages, Type 3, images en ligne, masques non décodés...), jamais tu.
+ */
+
 #pragma once
 
 #include "NKMedia/Pdf/NkPdf.h"
@@ -24,15 +22,30 @@ namespace nkentseu {
 	namespace media {
 		namespace pdf {
 
-			// Matrice affine PDF : [a b 0 ; c d 0 ; e f 1].
+			/**
+			 * @brief Une matrice affine PDF [a b 0 ; c d 0 ; e f 1] ; l'identité par défaut.
+			 * @ingroup MediaModule
+			 */
 			struct NkPdfMat {
 					double a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
 
+					/**
+					 * @brief Transforme un point : (a x + c y + e, b x + d y + f).
+					 * @param x Abscisse du point.
+					 * @param y Ordonnée du point.
+					 * @param ox Reçoit l'abscisse transformée ; non nul.
+					 * @param oy Reçoit l'ordonnée transformée ; non nul.
+					 */
 					void Apply(double x, double y, double *ox, double *oy) const {
 						*ox = a * x + c * y + e;
 						*oy = b * x + d * y + f;
 					}
-					// this = m * this  (m s'applique AVANT, convention PDF pour `cm`).
+					/**
+					 * @brief Le produit m × n : m s'applique avant n (convention PDF de l'opérateur cm).
+					 * @param m La matrice appliquée en premier.
+					 * @param n La matrice appliquée ensuite.
+					 * @return Le produit.
+					 */
 					static NkPdfMat Mul(const NkPdfMat &m, const NkPdfMat &n) {
 						NkPdfMat r;
 						r.a = m.a * n.a + m.b * n.c;
@@ -43,15 +56,29 @@ namespace nkentseu {
 						r.f = m.e * n.b + m.f * n.d + n.f;
 						return r;
 					}
-					// Facteur d'echelle moyen : sert a convertir une epaisseur de trait.
+					/**
+					 * @brief Le facteur d'échelle moyen, pour convertir une épaisseur de trait.
+					 * @return La moyenne géométrique des échelles des deux axes, juste même pour une matrice anisotrope.
+					 */
 					double Scale() const;
 			};
 
+			/**
+			 * @brief Interprète le flux de contenu d'une page et la peint dans un NkPdfCanvas.
+			 * @ingroup MediaModule
+			 * @note Chaque rendu remet à zéro le texte relevé, les fonctions signalées et les compteurs.
+			 */
 			class NkPdfRenderer {
 				public:
-					// Rend la page `pageIdx` a `dpi` points par pouce (72 = taille
-					// nominale). Renvoie false si la page est introuvable ou les
-					// dimensions aberrantes.
+					/**
+					 * @brief Rend une page dans un canevas recréé à sa taille.
+					 * @param doc Le document ; non constant, ses objets se chargent à la demande.
+					 * @param pageIdx Indice de la page, à partir de 0.
+					 * @param dpi Points par pouce (72 = taille nominale).
+					 * @param out Le canevas, recréé aux dimensions de la page (rotation comprise).
+					 * @return Faux si la page est introuvable, si ses dimensions à dpi font moins d'un pixel, ou si le
+					 *         canevas ne se crée pas ; vrai sinon. Sans /MediaBox, le format Lettre est pris et signalé.
+					 */
 					bool RenderPage(NkPdfDoc &doc, int32 pageIdx, double dpi, NkPdfCanvas &out);
 
 					// Rend une FENETRE de la page dans un canevas DEJA dimensionne.
@@ -66,15 +93,39 @@ namespace nkentseu {
 					// toujours dans un canevas de la taille du PANNEAU, la texture ne
 					// change jamais de dimensions : plus de reallocation, memoire bornee,
 					// et le zoom peut monter aussi haut qu'on veut.
+					/**
+					 * @brief Rend une fenêtre de la page dans un canevas déjà dimensionné (celui du panneau), effacé en
+					 *        blanc d'abord.
+					 * @param doc Le document.
+					 * @param pageIdx Indice de la page, à partir de 0.
+					 * @param dpi Points par pouce de la page entière.
+					 * @param offX Abscisse du coin haut-gauche de la fenêtre, en pixels de la page rendue à dpi.
+					 * @param offY Ordonnée du coin haut-gauche de la fenêtre, en pixels de la page rendue à dpi.
+					 * @param out Le canevas, qui garde ses dimensions.
+					 * @return Faux si le canevas n'est pas valide, ou pour les mêmes raisons que RenderPage ; vrai sinon.
+					 * @note La texture du dorsal a une taille figée à sa création : rendre toujours à la taille du panneau
+					 *       évite une réallocation (et une fuite) à chaque cran de zoom.
+					 */
 					bool RenderPageWindow(NkPdfDoc &doc, int32 pageIdx, double dpi, double offX, double offY,
 										  NkPdfCanvas &out);
 
-					// Dimensions de la page entiere a `dpi`, sans rien rendre : sert a
-					// borner le defilement et a dimensionner les barres.
+					/**
+					 * @brief Les dimensions de la page entière à dpi, rotation comprise, sans rien rendre (pour borner le
+					 *        défilement).
+					 * @param doc Le document.
+					 * @param pageIdx Indice de la page, à partir de 0.
+					 * @param dpi Points par pouce.
+					 * @param w Reçoit la largeur en pixels ; peut être nul.
+					 * @param h Reçoit la hauteur en pixels ; peut être nul.
+					 * @return Faux si une dimension fait moins d'un pixel ; vrai sinon. Sans /MediaBox, le format Lettre.
+					 */
 					static bool PagePixelSize(NkPdfDoc &doc, int32 pageIdx, double dpi, int32 *w, int32 *h);
 
-					// Fonctionnalites rencontrees mais NON rendues, pour le dire a
-					// l'utilisateur au lieu de le laisser croire a un rendu fidele.
+					/**
+					 * @brief Les fonctions rencontrées et non rendues au dernier rendu, chacune mentionnée une fois, pour
+					 *        le dire à l'utilisateur au lieu de laisser croire à un rendu fidèle.
+					 * @return La liste, en texte ; vide si tout a été rendu.
+					 */
 					const NkString &Unsupported() const { return mUnsupported; }
 
 					// ── Texte SELECTIONNABLE ──
@@ -86,6 +137,11 @@ namespace nkentseu {
 					// places un a un. Sans /ToUnicode on ne peut PAS deviner ce qu'un
 					// glyphe represente — on laisse alors le caractere vide plutot que
 					// d'inventer, et la selection le saute.
+					/**
+					 * @brief Un caractère dessiné : sa boîte en pixels du canevas, son texte UTF-8 (vide si la police ne
+					 *        le dit pas) et le MCID du contenu marqué qui le porte (-1 hors de tout bloc).
+					 * @note Le MCID est le seul lien entre l'ordre visuel et l'arbre de structure (NkPdfStruct.h).
+					 */
 					struct TextItem {
 							float32 x = 0.f, y = 0.f, w = 0.f, h = 0.f;
 							NkString text; // UTF-8 ; vide si la police n'a pas de /ToUnicode
@@ -110,12 +166,21 @@ namespace nkentseu {
 							// `NKIlyana --sonder` le remesure.
 							int32 mcid = -1;
 					};
+					/**
+					 * @brief Les caractères dessinés au dernier rendu, dans l'ordre de peinture.
+					 * @return La liste, valable jusqu'au rendu suivant.
+					 */
 					const NkVector<TextItem> &TextItems() const { return mText; }
 
 				// Compteurs de DIAGNOSTIC : une page blanche sans avertissement ne
 					// se diagnostique pas autrement. Ils disent OU la chaine se rompt —
 					// contenu vide, operateurs non executes, glyphes sans contour, ou
 					// peinture hors cadre.
+					/**
+					 * @brief Les compteurs de diagnostic du dernier rendu : ils disent où la chaîne se rompt (contenu vide,
+					 *        opérateurs non exécutés, glyphes sans contour, peinture hors cadre), et la sonde /ToUnicode.
+					 * @note tuDeclaree > 0 avec tuLue == 0 désigne un défaut de notre lecture, pas une limite du document.
+					 */
 					struct Stats {
 							int32 contentBytes = 0;
 							int32 ops = 0;
@@ -149,8 +214,16 @@ namespace nkentseu {
 							bool sondeTwoByte = false;
 							NkString sondeFontName;
 					};
+					/**
+					 * @brief Les compteurs de diagnostic du dernier rendu.
+					 * @return Une référence valable jusqu'au rendu suivant.
+					 */
 					const Stats &GetStats() const { return mStats; }
 					// Derniere police vue par Tf : sert au diagnostic des pages blanches.
+					/**
+					 * @brief La dernière police choisie par un opérateur Tf au dernier rendu, pour le diagnostic.
+					 * @return La police, possédée par le cache du moteur de rendu ; nulle si aucune.
+					 */
 					NkPdfFont *LastFont() const { return mLastFont; }
 
 				private:

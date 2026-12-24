@@ -1,25 +1,17 @@
-//
-// NkPdfType1.h — les polices TYPE 1 embarquees (/FontFile) : leur programme lu,
-// leurs glyphes DESSINES.
-//
-// Pourquoi : les PDF produits par LaTeX (pdflatex, dvips) embarquent leurs polices
-// en Type 1 brut. NKFont lit le TrueType et le CFF, pas le Type 1 : NkPdfFont
-// lisait leur texte (via /ToUnicode ou les noms de glyphes) mais n'en dessinait
-// AUCUN contour -- les pages de texte d'un memoire LaTeX sortaient blanches.
-//
-// Ce que fait ce module (Adobe Type 1 Font Format, 1990) :
-//   - la partie en CLAIR : /FontMatrix, l'encodage interne (« dup N /nom put » ou
-//     StandardEncoding) ;
-//   - la partie chiffree (eexec, r = 55665, en binaire ou en hexadecimal) ;
-//   - le dictionnaire prive : /lenIV, /Subrs, /CharStrings ;
-//   - l'interpreteur de charstrings (r = 4330) : tous les traces, closepath,
-//     callsubr / return, hsbw / sbw, seac (les accents), div, callothersubr / pop
-//     (flex : othersubrs 0, 1, 2 ; remplacement d'indices : 3), setcurrentpoint,
-//     endchar. Les indices (hstem, vstem...) sont lus et ignores : on dessine a
-//     la resolution de la page, sans hinting.
-// Sortie : des contours (deplacement, ligne, courbe CUBIQUE, fermeture) en
-// unites du programme ; NkPdfFont les met a l'echelle par la /FontMatrix.
-//
+/**
+ * @file NkPdfType1.h
+ * @brief Les polices Type 1 embarquées (/FontFile) : programme lu, glyphes dessinés.
+ * @ingroup MediaModule
+ * @note Les PDF de LaTeX (pdflatex, dvips) embarquent leurs polices en Type 1 brut ; NKFont lit le TrueType et le CFF,
+ *       pas le Type 1, et les pages de texte d'un mémoire LaTeX sortaient blanches. Lu ici (Adobe Type 1 Font Format,
+ *       1990) : la partie en clair (/FontMatrix, encodage interne « dup N /nom put » ou StandardEncoding) ; la partie
+ *       chiffrée (eexec, r = 55665, binaire ou hexadécimal) ; le dictionnaire privé (/lenIV, /Subrs, /CharStrings) ;
+ *       les charstrings (r = 4330) : tracés, closepath, callsubr et return, hsbw et sbw, seac (accents), div,
+ *       callothersubr et pop (flex : othersubrs 0, 1, 2 ; remplacement d'indices : 3), setcurrentpoint, endchar. Les
+ *       indices (hstem, vstem...) sont lus et ignorés : pas de hinting. Sortie : des contours (déplacement, ligne,
+ *       courbe cubique, fermeture) en unités du programme, que NkPdfFont met à l'échelle par la /FontMatrix.
+ */
+
 #pragma once
 
 #include "NKContainers/Sequential/NkVector.h"
@@ -30,36 +22,84 @@ namespace nkentseu {
 	namespace media {
 		namespace pdf {
 
-			/// Un element de contour, en unites du programme Type 1.
+			/**
+			 * @brief Un élément de contour, en unités du programme Type 1 : type 0 déplacement, 1 ligne, 2 courbe
+			 *        cubique (deux points de contrôle puis l'arrivée), 3 fermeture.
+			 * @ingroup MediaModule
+			 */
 			struct NkPdfT1Op {
 					uint8 type = 0; ///< 0 deplacement, 1 ligne, 2 courbe cubique, 3 fermeture
 					double x0 = 0, y0 = 0, x1 = 0, y1 = 0, x2 = 0, y2 = 0; ///< courbe : 2 controles puis l'arrivee
 			};
 
+			/**
+			 * @brief Une police Type 1 chargée depuis son programme : encodage, glyphes nommés et contours.
+			 * @ingroup MediaModule
+			 */
 			class NkPdfType1 {
 				public:
-					/// Lit le programme (le flux /FontFile decode). `longueur1` : /Length1 du
-					/// flux (la fin de la partie en clair), 0 si inconnue.
+					/**
+					 * @brief Lit le programme (le flux /FontFile décodé) ; oublie d'abord la police précédente.
+					 * @param prog Les octets du programme.
+					 * @param n Leur nombre.
+					 * @param longueur1 Le /Length1 du flux (fin de la partie en clair) ; 0 si inconnu.
+					 * @return Faux si prog est nul, fait moins de 16 octets, n'a pas de « eexec », si la partie chiffrée
+					 *         ou le dictionnaire privé est illisible, ou si aucun glyphe n'est trouvé ; vrai sinon.
+					 */
 					bool Load(const uint8 *prog, usize n, usize longueur1);
+					/**
+					 * @brief Dit si la police est chargée.
+					 * @return Vrai après un Load réussi.
+					 */
 					bool Valid() const { return mValide; }
 
-					/// La /FontMatrix [a b c d e f] (defaut 0,001 0 0 0,001 0 0).
+					/**
+					 * @brief La /FontMatrix [a b c d e f] du programme.
+					 * @return Six nombres ; 0,001 0 0 0,001 0 0 si le programme n'en déclare pas.
+					 */
 					const double *Matrix() const { return mMatrice; }
 
-					/// Le nom du glyphe de `code` dans l'encodage INTERNE du programme
-					/// (nullptr : aucun). StandardEncoding si le programme le declare.
+					/**
+					 * @brief Le nom du glyphe d'un code dans l'encodage interne du programme, ou dans StandardEncoding si
+					 *        le programme le déclare.
+					 * @param code Le code, de 0 à 255.
+					 * @return Le nom ; nul si code vaut 256 ou plus, ou si aucun glyphe n'y est encodé.
+					 */
 					const char *BuiltinName(uint32 code) const;
 
-					/// L'index du glyphe `nom` (-1 : absent).
+					/**
+					 * @brief L'indice d'un glyphe d'après son nom.
+					 * @param nom Le nom, sans barre oblique ; pas forcément terminé par un zéro.
+					 * @param len La longueur du nom.
+					 * @return L'indice ; -1 si nom est nul, len nul ou négatif, ou le glyphe absent.
+					 */
 					int32 GlyphIndex(const char *nom, int32 len) const;
+					/**
+					 * @brief Le nombre de glyphes du programme (/CharStrings).
+					 * @return Le nombre ; 0 si rien n'est chargé.
+					 */
 					int32 GlyphCount() const { return static_cast<int32>(mGlyphes.Size()); }
+					/**
+					 * @brief Le nom d'un glyphe.
+					 * @param i L'indice, de 0 à GlyphCount() - 1 ; il n'est pas vérifié.
+					 * @return Le nom.
+					 */
 					const NkString &GlyphName(int32 i) const { return mGlyphes[static_cast<usize>(i)].nom; }
 
-					/// Le contour du glyphe `index` (unites du programme), ajoute a `ops`.
-					/// `largeur` recoit son avance (hsbw / sbw). false : charstring illisible.
+					/**
+					 * @brief Dessine le contour d'un glyphe, en unités du programme.
+					 * @param index L'indice du glyphe.
+					 * @param ops Reçoit les éléments du contour, ajoutés à la suite.
+					 * @param largeur Si non nul, reçoit l'avance du glyphe (hsbw ou sbw).
+					 * @return Faux si le charstring est illisible ; vrai sinon.
+					 */
 					bool Outline(int32 index, NkVector<NkPdfT1Op> &ops, double *largeur = nullptr) const;
 
-					/// Le nom du glyphe d'un code de StandardEncoding (nullptr : indefini).
+					/**
+					 * @brief Le nom du glyphe d'un code de StandardEncoding.
+					 * @param code Le code.
+					 * @return Le nom ; nul si le code est indéfini.
+					 */
 					static const char *StandardName(uint32 code);
 
 				private:
