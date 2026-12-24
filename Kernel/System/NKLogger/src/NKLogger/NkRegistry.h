@@ -5,6 +5,14 @@
 // DATE: 2026
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkRegistry.h
+ * @brief Le registre global des journaux : création, recherche par nom, journal par défaut, niveau et motif communs.
+ * @ingroup LoggerComponents
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRegistry.md
+ */
+
 #pragma once
 
 #include "NKLogger/NkLoggerApi.h"
@@ -240,16 +248,3 @@ namespace nkentseu {
 	NKENTSEU_LOGGER_API void Drop(const NkString &name);
 
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION - NkRegistry
-// =============================================================================
-//
-//   NkRegistry::Initialize();
-//   memory::NkSharedPtr<NkLogger> core = NkRegistry::CreateLogger("core");
-//   if (core) {
-//       core->Info("Registry OK");
-//   }
-//   NkRegistry::Shutdown();
-//
-// =============================================================================
