@@ -37,7 +37,7 @@ namespace nkentseu {
 				 * @brief Force (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons ; le consommateur divise par sa masse.
 				 * @param position Position dans le monde, en mètres
 				 * @param time Temps courant de la simulation, en secondes
-				 * @return Résultat de type NkVec3f : force
+				 * @return La force subie par la particule, en newtons (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons
 				 */
 				virtual NkVec3f Force(const NkVec3f &position, float32 time) const = 0;
 		};

@@ -1,3 +1,9 @@
+/**
+ * @file NkWetnessMap.h
+ * @brief Carte de mouillage d'une surface et effet du mouillage sur l'ombrage.
+ * @ingroup NKMath
+ */
+
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
@@ -93,7 +99,7 @@ namespace nkentseu {
 		/**
 		 * @brief Quelques matières nommées. Constantes de DIRECTION ARTISTIQUE (en-tête) ;
 		 * ce qui est garanti est l'ORDRE des temps de séchage, pas leur valeur.
-		 * @return Quelques matières nommées (type NkWetMaterial)
+		 * @return La valeur rendue : quelques matières nommées
 		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetSand() noexcept {
 			NkWetMaterial m;
@@ -103,7 +109,7 @@ namespace nkentseu {
 		}
 		/**
 		 * @brief Matériau mouillable « cuir » : séchage lent (300 s), porosité 0,6.
-		 * @return Matériau mouillable « cuir » (type NkWetMaterial)
+		 * @return La valeur rendue : matériau mouillable « cuir »
 		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetLeather() noexcept {
 			NkWetMaterial m;
@@ -113,7 +119,7 @@ namespace nkentseu {
 		}
 		/**
 		 * @brief Matériau mouillable « tissu » : séchage de 120 s, porosité 0,85, gain de masse à saturation de 0,6.
-		 * @return Matériau mouillable « tissu » (type NkWetMaterial)
+		 * @return La valeur rendue : matériau mouillable « tissu »
 		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetCloth() noexcept {
 			NkWetMaterial m;
@@ -124,7 +130,7 @@ namespace nkentseu {
 		}
 		/**
 		 * @brief Matériau mouillable « pierre » : séchage de 60 s, porosité 0,35.
-		 * @return Matériau mouillable « pierre » (type NkWetMaterial)
+		 * @return La valeur rendue : matériau mouillable « pierre »
 		 */
 		NK_FORCE_INLINE NkWetMaterial NkWetStone() noexcept {
 			NkWetMaterial m;
@@ -150,8 +156,8 @@ namespace nkentseu {
 		 * @param roughnessDry Rugosité de la surface sèche
 		 * @param f0Dry Réflectance à incidence normale de la surface sèche
 		 * @param wet Mouillage, de 0 (sec) à 1 (trempé)
-		 * @param mat Matrice concernée
-		 * @return Résultat de type NkWetShading : calcule l'ombrage
+		 * @param mat Matériau de mouillage (rugosité, réflectance, étalement)
+		 * @return La valeur rendue, par l'opération : calcule l'ombrage
 		 */
 		NK_FORCE_INLINE NkWetShading NkApplyWetness(const NkVec3f &albedoDry, float32 roughnessDry, float32 f0Dry,
 													float32 wet, const NkWetMaterial &mat) noexcept {
@@ -205,14 +211,14 @@ namespace nkentseu {
 
 				/**
 				 * @brief Largeur de la carte, en texels.
-				 * @return Largeur de la carte, en texels (type uint32)
+				 * @return L'entier obtenu : largeur de la carte, en texels
 				 */
 				uint32 Width() const noexcept {
 					return mW;
 				}
 				/**
 				 * @brief Hauteur de la carte, en texels.
-				 * @return Hauteur de la carte, en texels (type uint32)
+				 * @return L'entier obtenu : hauteur de la carte, en texels
 				 */
 				uint32 Height() const noexcept {
 					return mH;
@@ -220,7 +226,7 @@ namespace nkentseu {
 				/**
 				 * @brief Mémoire de la carte CPU (float32). La texture GPU équivalente en R8
 				 * vaut le quart : Bytes() / 4.
-				 * @return Mémoire de la carte CPU (type uint32)
+				 * @return L'entier obtenu : mémoire de la carte CPU (float32)
 				 */
 				uint32 Bytes() const noexcept {
 					return (uint32)(mData.Size() * sizeof(float32));
@@ -298,7 +304,7 @@ namespace nkentseu {
 				 * nappe ne doit pas boucler de l'autre côté).
 				 * @param u Coordonnée de texture U
 				 * @param v Coordonnée de texture V
-				 * @return Échantillonnage bilinéaire, bords pincés (type float32)
+				 * @return La valeur calculée : échantillonnage bilinéaire, bords pincés
 				 */
 				float32 Sample(float32 u, float32 v) const noexcept {
 					if (mData.Size() == 0)
@@ -318,14 +324,14 @@ namespace nkentseu {
 				 * @brief Valeur de mouillage du texel (`x`, `y`), sans contrôle de borne.
 				 * @param x Indice de colonne du texel
 				 * @param y Indice de rangée du texel
-				 * @return Valeur de mouillage du texel (type float32)
+				 * @return La valeur calculée : valeur de mouillage du texel (`x`, `y`), sans contrôle de borne
 				 */
 				float32 At(uint32 x, uint32 y) const noexcept {
 					return mData[(size_t)y * (size_t)mW + (size_t)x];
 				}
 				/**
 				 * @brief Moyenne du mouillage sur toute la carte (0 si la carte est vide).
-				 * @return Moyenne du mouillage sur toute la carte (type float32)
+				 * @return La valeur calculée : moyenne du mouillage sur toute la carte (0 si la carte est vide)
 				 */
 				float32 Mean() const noexcept {
 					if (mData.Size() == 0)
@@ -337,7 +343,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Valeur de mouillage maximale de la carte.
-				 * @return Valeur de mouillage maximale de la carte (type float32)
+				 * @return La valeur calculée : valeur de mouillage maximale de la carte
 				 */
 				float32 Max() const noexcept {
 					float32 m = 0.f;
@@ -349,7 +355,7 @@ namespace nkentseu {
 				/**
 				 * @brief Somme du canal : c'est ce qui pilote la MASSE (une nappe deux fois
 				 * plus mouillée est deux fois plus lourde en eau).
-				 * @return Somme du canal (type float32)
+				 * @return La valeur calculée : somme du canal
 				 */
 				float32 Sum() const noexcept {
 					float32 s = 0.f;
@@ -359,14 +365,14 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Pointeur vers les texels (lecture), rangés ligne par ligne ; propriété de la carte.
-				 * @return Pointeur vers les texels (type float32 *)
+				 * @return La valeur calculée : pointeur vers les texels (lecture), rangés ligne par ligne
 				 */
 				const float32 *Data() const noexcept {
 					return mData.Data();
 				}
 				/**
 				 * @brief Pointeur vers les texels (écriture), rangés ligne par ligne ; propriété de la carte.
-				 * @return Pointeur vers les texels (type float32 *)
+				 * @return La valeur calculée : pointeur vers les texels (écriture), rangés ligne par ligne
 				 */
 				float32 *Data() noexcept {
 					return mData.Data();
@@ -404,7 +410,7 @@ namespace nkentseu {
 				 * @param p Point de l'espace à projeter sur le carreau
 				 * @param u Reçoit (sortie) : coordonnée de texture U
 				 * @param v Reçoit (sortie) : coordonnée de texture V
-				 * @return Faux si le point tombe hors du carreau, vrai sinon
+				 * @return Faux si le point tombe hors du carreau (le contact n'écrit rien), vrai sinon
 				 */
 				bool Project(const NkVec3f &p, float32 &u, float32 &v) const noexcept {
 					const NkVec3f d = p - origin;

@@ -24,6 +24,12 @@
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NKMath.h
+ * @brief En-tête d'ensemble du module NKMath : inclut tous les types mathématiques.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_MATH_H

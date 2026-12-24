@@ -14,6 +14,12 @@
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 
+/**
+ * @file NkLegacySystem.h
+ * @brief Couche de compatibilité pour les anciens en-têtes mathématiques.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_MATH_NKLEGACYSYSTEM_H

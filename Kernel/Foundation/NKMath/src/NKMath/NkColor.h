@@ -1,3 +1,9 @@
+/**
+ * @file NkColor.h
+ * @brief Couleurs 8 bits (NkColor) et flottantes (NkColorF), structure HSV et conversions d'espaces colorimétriques.
+ * @ingroup NKMath
+ */
+
 // -----------------------------------------------------------------------------
 // FICHIER: NKMath\NkColor.h
 // DESCRIPTION: Classes NkColor (RGBA 8-bit) et NkColorF (RGBA float [0,1])
@@ -113,18 +119,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Structure légère pour la représentation HSV (Teinte/Saturation/Valeur)
-		 *
-		 * Utilisée principalement pour les conversions et manipulations colorimétriques.
-		 * Stocke les composantes dans des plages standardisées :
-		 * - Teinte (hue) : [0, 360) degrés (0=rouge, 120=vert, 240=bleu)
-		 * - Saturation : [0, 100]% (0=gris, 100=couleur pure)
-		 * - Valeur : [0, 100]% (0=noir, 100=luminosité maximale)
-		 *
-		 * @note
-		 *   - Pas de wrapping automatique : les valeurs sont clampées à la construction
-		 *   - Opérateurs + et - définis pour les calculs vectoriels simples
-		 *   - Conversion vers NkColor/NkColorF via FromHSV()
-		 *   - Conversion depuis NkColor/NkColorF via ToHSV()
+		 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « noir »)
 		 */
 		struct NkHSV {
 				float32 hue;		///< Teinte en degrés [0, 360)
@@ -192,43 +187,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Structure légère pour la représentation de couleurs en flottants [0,1]
-		 *
-		 * Version flottante de NkColor, idéale pour :
-		 * - Calculs mathématiques précis (interpolations, mélanges, shaders)
-		 * - Opérations avec tolérance flottante
-		 * - Conversion vers/depuis des formats graphiques (OpenGL, DirectX, Vulkan)
-		 * - Interpolation fluide sans perte de précision due à la quantification 8-bit
-		 *
-		 * PRINCIPE DE FONCTIONNEMENT :
-		 * - Stockage interne : float32 r, g, b, a ∈ [0, 1]
-		 * - Conversion depuis/vers NkColor : multiplication/division par 255
-		 * - Opérations arithmétiques définies (+, -, *, /) avec clamping optionnel
-		 * - Interpolation linéaire native via Lerp()
-		 * - Conversion HSV via NkColor (conversion intermédiaire si besoin)
-		 *
-		 * GARANTIES DE PERFORMANCE :
-		 * - Constructeurs/accesseurs : O(1), tous inline pour élimination d'appel
-		 * - Mémoire : sizeof(NkColorF) == 16 bytes (4 × float32)
-		 * - Conversions NkColor ↔ NkColorF : 4 multiplications/divisions, négligeable
-		 * - Pas d'allocation dynamique : structure POD (Plain Old Data)
-		 *
-		 * CAS D'USAGE TYPQUES :
-		 * - Shaders GPU : upload direct de couleurs en float [0,1]
-		 * - Interpolation de couleurs : Lerp fluide sans artefacts de quantification
-		 * - Calculs colorimétriques : mélanges, contrastes, ajustements précis
-		 * - Conversion depuis formats flottants : textures HDR, calculs physiques
-		 * - Debug/visualisation : affichage de valeurs précises sans arrondi 8-bit
-		 *
-		 * @note
-		 *   - Alpha par défaut = 1.0f (opaque) dans le constructeur par défaut
-		 *   - Les opérations arithmétiques ne clampent pas automatiquement : responsabilité du caller
-		 *   - Conversion vers NkColor applique NkClamp pour garantir [0,255]
-		 *   - Compatible avec NkVector4f via conversion explicite
-		 *
-		 * @warning
-		 *   - Les valeurs hors [0,1] ne sont pas clampées automatiquement (sauf conversion vers NkColor)
-		 *   - La précision float32 peut causer des erreurs d'arrondi minimes dans les calculs répétés
-		 *   - NkColorF n'a pas de couleurs nommées : utiliser NkColor::Red, puis convertir si besoin
+		 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « NkColorF »)
 		 */
 		struct NkColorF {
 				float32 r; ///< Composante rouge [0, 1]
@@ -437,7 +396,7 @@ namespace nkentseu {
 				/**
 				 * @brief Ajoute `o` en place, composante par composante ; rend l'objet modifié.
 				 * @param o Autre couleur, opérande de l'opération
-				 * @return Référence vers l'objet courant, modifié (type NkColorF &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator+=(const NkColorF &o) noexcept {
 					r += o.r;
@@ -450,7 +409,7 @@ namespace nkentseu {
 				/**
 				 * @brief Retranche `o` en place, composante par composante ; rend l'objet modifié.
 				 * @param o Autre couleur, opérande de l'opération
-				 * @return Référence vers l'objet courant, modifié (type NkColorF &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator-=(const NkColorF &o) noexcept {
 					r -= o.r;
@@ -463,7 +422,7 @@ namespace nkentseu {
 				/**
 				 * @brief Multiplie en place par `o`, composante par composante ; rend l'objet modifié.
 				 * @param o Autre couleur, opérande de l'opération
-				 * @return Référence vers l'objet courant, modifié (type NkColorF &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator*=(const NkColorF &o) noexcept {
 					r *= o.r;
@@ -476,7 +435,7 @@ namespace nkentseu {
 				/**
 				 * @brief Multiplie chaque canal par `s`, en place ; rend l'objet modifié.
 				 * @param s Scalaire par lequel on multiplie (ou divise) chaque composante
-				 * @return Référence vers l'objet courant, modifié (type NkColorF &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator*=(float32 s) noexcept {
 					r *= s;
@@ -489,7 +448,7 @@ namespace nkentseu {
 				/**
 				 * @brief Divise en place par `o`, composante par composante ; rend l'objet modifié.
 				 * @param o Autre couleur, opérande de l'opération
-				 * @return Référence vers l'objet courant, modifié (type NkColorF &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator/=(const NkColorF &o) noexcept {
 					r /= o.r;
@@ -502,7 +461,7 @@ namespace nkentseu {
 				/**
 				 * @brief Divise chaque canal par `s`, en place ; rend l'objet modifié.
 				 * @param s Scalaire par lequel on multiplie (ou divise) chaque composante
-				 * @return Référence vers l'objet courant, modifié (type NkColorF &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE NkColorF &operator/=(float32 s) noexcept {
 					r /= s;
@@ -713,15 +672,12 @@ namespace nkentseu {
 
 				/**
 				 * @brief Construit une couleur depuis des composantes sRGB (display-referred)
-				 * @note Identité : NkColorF stocke déjà ses composantes en sRGB par
-				 *       convention (voir note de convention ci-dessus). Fournie pour
-				 *       l'auto-documentation des sites d'appel et la parité d'API avec
-				 *       l'ancienne classe Noge fusionnée.
 				 * @param r Composante rouge (sRGB), dans [0, 1]
 				 * @param g Composante verte (sRGB), dans [0, 1]
 				 * @param b Composante bleue (sRGB), dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis des composantes sRGB
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis des composantes sRGB (display-referred)
+				 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « FromSRGB »)
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				static NkColorF FromSRGB(float32 r, float32 g, float32 b, float32 a = 1.0f) noexcept {
@@ -744,7 +700,7 @@ namespace nkentseu {
 				 * @param g Composante verte (linéaire), dans [0, 1]
 				 * @param b Composante bleue (linéaire), dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur sRGB depuis des composantes linéaires
+				 * @return La couleur obtenue, par l'opération : construit une couleur sRGB depuis des composantes linéaires
 				 */
 				static NkColorF FromLinearRGB(float32 r, float32 g, float32 b, float32 a = 1.0f) noexcept;
 
@@ -753,7 +709,7 @@ namespace nkentseu {
 				 * @note Identique à l'ancien `nkentseu::NkColor::SRGBToLinear` (privé dans
 				 *       la classe Noge fusionnée) ; exposé ici en public par commodité
 				 * @param x Composante X
-				 * @return Alias public de parité d'API Noge pour SRGBToLinearChannel (type float32)
+				 * @return La valeur calculée : alias public de parité d'API Noge pour SRGBToLinearChannel
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				static float32 SRGBToLinear(float32 x) noexcept {
@@ -763,7 +719,7 @@ namespace nkentseu {
 				/**
 				 * @brief Alias public de parité d'API Noge pour LinearToSRGBChannel
 				 * @param x Composante X
-				 * @return Alias public de parité d'API Noge pour LinearToSRGBChannel (type float32)
+				 * @return La valeur calculée : alias public de parité d'API Noge pour LinearToSRGBChannel
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				static float32 LinearToSRGB(float32 x) noexcept {
@@ -788,7 +744,7 @@ namespace nkentseu {
 				 * @param s Saturation, dans [0, 1]
 				 * @param l Luminosité, dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis HSL
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis HSL (Teinte/Saturation/Luminosité)
 				 */
 				static NkColorF FromHSL(float32 h, float32 s, float32 l, float32 a = 1.0f) noexcept;
 
@@ -810,7 +766,7 @@ namespace nkentseu {
 				 * @param s Saturation, dans [0, 1]
 				 * @param v Valeur (luminosité maximale), dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis HSV avec s,v ∈ [0,1]
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis HSV avec s,v ∈ [0,1] (convention Noge)
 				 */
 				static NkColorF FromHSV(float32 h, float32 s, float32 v, float32 a = 1.0f) noexcept;
 
@@ -831,14 +787,14 @@ namespace nkentseu {
 				 * @param y Composante Y de CIE XYZ (D65)
 				 * @param z Composante Z de CIE XYZ (D65)
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis CIE XYZ
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis CIE XYZ (D65)
 				 */
 				static NkColorF FromXYZ(float32 x, float32 y, float32 z, float32 a = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en CIE XYZ (D65) : {X, Y, Z, a}
-				 * @return Résultat de type NkVector4f : convertit la couleur courante en CIE XYZ
+				 * @return Le vecteur obtenu, par l'opération : convertit la couleur courante en CIE XYZ (D65)
 				 */
 				NkVector4f ToXYZ() const noexcept;
 
@@ -849,14 +805,14 @@ namespace nkentseu {
 				 * @param a Composante a* (axe vert-rouge)
 				 * @param b Composante b* (axe bleu-jaune)
 				 * @param alpha Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF
+				 * @return Couleur NkColorF construite à partir de L*a*b* (D65)
 				 */
 				static NkColorF FromLAB(float32 L, float32 a, float32 b, float32 alpha = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en CIE L*a*b* : {L[0,100], a, b, alpha}
-				 * @return Résultat de type NkVector4f
+				 * @return Vecteur {L (dans [0, 100]), a, b, alpha} de la couleur courante
 				 */
 				NkVector4f ToLAB() const noexcept;
 
@@ -867,14 +823,14 @@ namespace nkentseu {
 				 * @param C Chroma (distance à l'axe de clarté)
 				 * @param H Teinte, en degrés
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF
+				 * @return Couleur NkColorF construite à partir de L*C*h°
 				 */
 				static NkColorF FromLCH(float32 L, float32 C, float32 H, float32 a = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en L*C*h° : {L[0,100], C, H[0,360), alpha}
-				 * @return Résultat de type NkVector4f
+				 * @return Vecteur {L (dans [0, 100]), C, H (dans [0, 360)), alpha} de la couleur courante
 				 */
 				NkVector4f ToLCH() const noexcept;
 
@@ -887,14 +843,14 @@ namespace nkentseu {
 				 * @param a Composante a de OKLab (axe vert-rouge)
 				 * @param b Composante b de OKLab (axe bleu-jaune)
 				 * @param alpha Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis OKLab
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis OKLab
 				 */
 				static NkColorF FromOKLab(float32 L, float32 a, float32 b, float32 alpha = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en OKLab : {L, a, b, alpha}
-				 * @return Résultat de type NkVector4f : convertit la couleur courante en OKLab
+				 * @return Le vecteur obtenu, par l'opération : convertit la couleur courante en OKLab
 				 */
 				NkVector4f ToOKLab() const noexcept;
 
@@ -905,14 +861,14 @@ namespace nkentseu {
 				 * @param C Chroma (distance à l'axe de clarté)
 				 * @param H Teinte, en degrés
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis OKLCh
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis OKLCh (OKLab en coordonnées cylindriques)
 				 */
 				static NkColorF FromOKLch(float32 L, float32 C, float32 H, float32 a = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en OKLCh : {L, C, H[0,360), alpha}
-				 * @return Résultat de type NkVector4f : convertit la couleur courante en OKLCh
+				 * @return Le vecteur obtenu, par l'opération : convertit la couleur courante en OKLCh
 				 */
 				NkVector4f ToOKLch() const noexcept;
 
@@ -928,14 +884,14 @@ namespace nkentseu {
 				 * @param y Jaune, dans [0, 1]
 				 * @param k Noir, dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return Résultat de type NkColorF : construit une couleur depuis CMYK
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis CMYK
 				 */
 				static NkColorF FromCMYK(float32 c, float32 m, float32 y, float32 k, float32 a = 1.0f) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en CMYK : {c, m, y, k} ∈ [0,1] (alpha non encodé)
-				 * @return Résultat de type NkVector4f : convertit la couleur courante en CMYK
+				 * @return Le vecteur obtenu, par l'opération : convertit la couleur courante en CMYK
 				 */
 				NkVector4f ToCMYK() const noexcept;
 
@@ -946,7 +902,7 @@ namespace nkentseu {
 				 * @brief Construit une couleur depuis une chaîne hexadécimale
 				 * @param hex Format "#RRGGBB", "#RRGGBBAA", "RRGGBB" ou "RRGGBBAA" (# optionnel)
 				 * @note Chaîne invalide/trop courte -> composantes manquantes à 0, alpha à 1
-				 * @return Résultat de type NkColorF : construit une couleur depuis une chaîne hexadécimale
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis une chaîne hexadécimale
 				 */
 				static NkColorF FromHex(const char *hex) noexcept;
 
@@ -954,7 +910,7 @@ namespace nkentseu {
 				/**
 				 * @brief Convertit la couleur courante en chaîne hexadécimale
 				 * @param withAlpha Si vrai, ajoute les 2 chiffres d'alpha ("#RRGGBBAA")
-				 * @return Résultat de type NkString : convertit la couleur courante en chaîne hexadécimale
+				 * @return La chaîne obtenue, par l'opération : convertit la couleur courante en chaîne hexadécimale
 				 */
 				NkString ToHexString(bool withAlpha = false) const noexcept;
 
@@ -967,14 +923,14 @@ namespace nkentseu {
 				 * @param g Composante verte, dans [0, 255]
 				 * @param b Composante bleue, dans [0, 255]
 				 * @param a Opacité alpha, dans [0, 255] (défaut : 255)
-				 * @return Résultat de type NkColorF : construit une couleur depuis des composantes 8-bit [0,255]
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis des composantes 8-bit [0,255]
 				 */
 				static NkColorF FromU8(uint8 r, uint8 g, uint8 b, uint8 a = 255) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Convertit la couleur courante en composantes [0,255] : {r, g, b, a}
-				 * @return Résultat de type NkVector4f : convertit la couleur courante en composantes [0,255]
+				 * @return Le vecteur obtenu, par l'opération : convertit la couleur courante en composantes [0,255]
 				 */
 				NkVector4f ToU8() const noexcept;
 
@@ -984,7 +940,7 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne une copie avec la teinte remplacée (degrés [0,360))
 				 * @param h Nouvelle teinte, en degrés
-				 * @return Résultat de type NkColorF : retourne une copie avec la teinte remplacée
+				 * @return La couleur obtenue, par l'opération : copie avec la teinte remplacée (degrés [0,360))
 				 */
 				NkColorF WithHue(float32 h) const noexcept;
 
@@ -992,7 +948,7 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne une copie avec la saturation HSL remplacée [0,1]
 				 * @param s Nouvelle saturation HSL, dans [0, 1]
-				 * @return Résultat de type NkColorF : retourne une copie avec la saturation HSL remplacée [0,1]
+				 * @return La couleur obtenue, par l'opération : copie avec la saturation HSL remplacée [0,1]
 				 */
 				NkColorF WithSaturation(float32 s) const noexcept;
 
@@ -1000,7 +956,7 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne une copie avec la luminosité HSL remplacée [0,1]
 				 * @param l Nouvelle luminosité HSL, dans [0, 1]
-				 * @return Résultat de type NkColorF : retourne une copie avec la luminosité HSL remplacée [0,1]
+				 * @return La couleur obtenue, par l'opération : copie avec la luminosité HSL remplacée [0,1]
 				 */
 				NkColorF WithLightness(float32 l) const noexcept;
 
@@ -1008,14 +964,14 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne une copie avec la valeur HSV remplacée [0,1] (distinct de WithLightness/HSL)
 				 * @param v Nouvelle valeur HSV, dans [0, 1]
-				 * @return Résultat de type NkColorF : retourne une copie avec la valeur HSV remplacée [0,1]
+				 * @return La couleur obtenue, par l'opération : copie avec la valeur HSV remplacée [0,1] (distinct de WithLightness/HSL)
 				 */
 				NkColorF WithValue(float32 v) const noexcept;
 
 				/**
 				 * @brief Éclaircit via HSL (alias sémantique de Lighten, parité d'API Noge)
 				 * @param amount Quantité ajoutée à la luminosité HSL [0,1]
-				 * @return Résultat de type NkColorF : éclaircit via HSL
+				 * @return La couleur obtenue, par l'opération : éclaircit via HSL (alias sémantique de Lighten, parité d'API Noge)
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				NkColorF Brighten(float32 amount) const noexcept {
@@ -1026,7 +982,7 @@ namespace nkentseu {
 				/**
 				 * @brief Augmente la saturation HSL de `amount` [0,1]
 				 * @param amount Quantité
-				 * @return Résultat de type NkColorF : augmente la saturation HSL de `amount` [0,1]
+				 * @return La couleur obtenue, par l'opération : augmente la saturation HSL de `amount` [0,1]
 				 */
 				NkColorF Saturate(float32 amount) const noexcept;
 
@@ -1034,20 +990,20 @@ namespace nkentseu {
 				/**
 				 * @brief Diminue la saturation HSL de `amount` [0,1]
 				 * @param amount Quantité
-				 * @return Résultat de type NkColorF : diminue la saturation HSL de `amount` [0,1]
+				 * @return La couleur obtenue, par l'opération : diminue la saturation HSL de `amount` [0,1]
 				 */
 				NkColorF Desaturate(float32 amount) const noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Retourne la couleur complémentaire (teinte + 180°)
-				 * @return Résultat de type NkColorF : retourne la couleur complémentaire
+				 * @return La couleur obtenue : couleur complémentaire (teinte + 180°)
 				 */
 				NkColorF Complement() const noexcept;
 
 				/**
 				 * @brief Retourne la couleur inversée (1-r, 1-g, 1-b), alpha inchangé
-				 * @return Résultat de type NkColorF : retourne la couleur inversée
+				 * @return La couleur obtenue : couleur inversée (1-r, 1-g, 1-b), alpha inchangé
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				NkColorF Invert() const noexcept {
@@ -1060,7 +1016,7 @@ namespace nkentseu {
 				/**
 				 * @brief Luminance relative WCAG (0=noir, 1=blanc de référence)
 				 * @note Calculée depuis les composantes linéarisées (poids 0.2126/0.7152/0.0722)
-				 * @return Luminance relative WCAG (type float32)
+				 * @return La valeur calculée : luminance relative WCAG (0=noir, 1=blanc de référence)
 				 */
 				float32 Luminance() const noexcept;
 
@@ -1068,7 +1024,7 @@ namespace nkentseu {
 				/**
 				 * @brief Distance perceptuelle CIE76 (norme euclidienne en espace LAB)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Distance perceptuelle CIE76 (type float32)
+				 * @return La valeur calculée : distance perceptuelle CIE76 (norme euclidienne en espace LAB)
 				 */
 				float32 DeltaE(const NkColorF &other) const noexcept;
 
@@ -1076,7 +1032,7 @@ namespace nkentseu {
 				/**
 				 * @brief Distance perceptuelle CIEDE2000 (plus précise que DeltaE/CIE76)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Distance perceptuelle CIEDE2000 (type float32)
+				 * @return La valeur calculée : distance perceptuelle CIEDE2000 (plus précise que DeltaE/CIE76)
 				 */
 				float32 DeltaE2000(const NkColorF &other) const noexcept;
 
@@ -1084,7 +1040,7 @@ namespace nkentseu {
 				/**
 				 * @brief Ratio de contraste WCAG 2.x entre deux couleurs (1:1 à 21:1)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Ratio de contraste WCAG 2.x entre deux couleurs (type float32)
+				 * @return La valeur calculée : ratio de contraste WCAG 2.x entre deux couleurs (1:1 à 21:1)
 				 */
 				float32 ContrastRatio(const NkColorF &other) const noexcept;
 
@@ -1092,7 +1048,7 @@ namespace nkentseu {
 				 * @brief Vrai si le contraste texte(this)/fond(bg) satisfait `minRatio` (défaut AA=4.5)
 				 * @param bg Couleur du fond
 				 * @param minRatio Rapport de contraste minimal exigé (défaut : 4.5f)
-				 * @return Vrai si le contraste texte(this)/fond(bg) satisfait `minRatio`, faux sinon
+				 * @return Vrai si le contraste texte(this)/fond(bg) satisfait `minRatio` (défaut AA=4.5), faux sinon
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				bool IsAccessible(const NkColorF &bg, float32 minRatio = 4.5f) const noexcept {
@@ -1102,9 +1058,9 @@ namespace nkentseu {
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Retourne celle de `dark`/`light` offrant le meilleur contraste avec *this*
-				 * @param dark Couleur
-				 * @param light Couleur
-				 * @return Résultat de type NkColorF
+				 * @param dark Couleur candidate foncée
+				 * @param light Couleur candidate claire
+				 * @return `dark` ou `light`, selon celle qui offre le meilleur contraste avec cette couleur
 				 */
 				NkColorF BestContrast(const NkColorF &dark, const NkColorF &light) const noexcept;
 
@@ -1113,20 +1069,20 @@ namespace nkentseu {
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Interpolation linéaire dans l'espace LAB (perceptuellement plus uniforme que RGB)
-				 * @param from Couleur
+				 * @param from Couleur de départ (t = 0)
 				 * @param to Valeur d'arrivée de l'interpolation
 				 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
-				 * @return Interpolation linéaire dans l'espace LAB (type NkColorF)
+				 * @return La couleur obtenue : interpolation linéaire dans l'espace LAB (perceptuellement plus uniforme que RGB)
 				 */
 				static NkColorF LerpLAB(const NkColorF &from, const NkColorF &to, float32 t) noexcept;
 
 				NKENTSEU_MATH_API
 				/**
 				 * @brief Interpolation linéaire dans l'espace OKLab
-				 * @param from Couleur
+				 * @param from Couleur de départ (t = 0)
 				 * @param to Valeur d'arrivée de l'interpolation
 				 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
-				 * @return Interpolation linéaire dans l'espace OKLab (type NkColorF)
+				 * @return La couleur obtenue : interpolation linéaire dans l'espace OKLab
 				 */
 				static NkColorF LerpOKLab(const NkColorF &from, const NkColorF &to, float32 t) noexcept;
 
@@ -1137,7 +1093,7 @@ namespace nkentseu {
 				 * @param a Premier couleur
 				 * @param b Deuxième couleur
 				 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
-				 * @return Interpolation linéaire RGB, forme statique (type NkColorF)
+				 * @return La couleur obtenue : interpolation linéaire RGB, forme statique (parité d'API Noge)
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				static NkColorF Lerp(const NkColorF &a, const NkColorF &b, float32 t) noexcept {
@@ -1149,7 +1105,7 @@ namespace nkentseu {
 				 * @param a Premier couleur
 				 * @param b Deuxième couleur
 				 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
-				 * @return Alias de Lerp (type NkColorF)
+				 * @return La couleur obtenue : alias de Lerp (terminologie outils de design), parité d'API Noge
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				static NkColorF Mix(const NkColorF &a, const NkColorF &b, float32 t) noexcept {
@@ -1161,7 +1117,7 @@ namespace nkentseu {
 				/**
 				 * @brief Mode de fusion Multiply (assombrit ; commutatif)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Mode de fusion Multiply (type NkColorF)
+				 * @return La couleur obtenue : mode de fusion Multiply (assombrit
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				NkColorF Multiply(const NkColorF &other) const noexcept {
@@ -1171,7 +1127,7 @@ namespace nkentseu {
 				/**
 				 * @brief Mode de fusion Screen (éclaircit ; commutatif)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Mode de fusion Screen (type NkColorF)
+				 * @return La couleur obtenue : mode de fusion Screen (éclaircit
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				NkColorF Screen(const NkColorF &other) const noexcept {
@@ -1183,7 +1139,7 @@ namespace nkentseu {
 				/**
 				 * @brief Mode de fusion Overlay (*this* = fond, `other` = superposition)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Mode de fusion Overlay (type NkColorF)
+				 * @return La couleur obtenue (type NkColorF)
 				 */
 				NkColorF Overlay(const NkColorF &other) const noexcept;
 
@@ -1191,7 +1147,7 @@ namespace nkentseu {
 				/**
 				 * @brief Mode de fusion Hard Light (*this* = fond, `other` = superposition)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Mode de fusion Hard Light (type NkColorF)
+				 * @return La couleur obtenue (type NkColorF)
 				 */
 				NkColorF HardLight(const NkColorF &other) const noexcept;
 
@@ -1199,7 +1155,7 @@ namespace nkentseu {
 				/**
 				 * @brief Mode de fusion Soft Light, formule W3C (*this* = fond, `other` = superposition)
 				 * @param other Autre couleur, opérande de l'opération
-				 * @return Mode de fusion Soft Light, formule W3C (type NkColorF)
+				 * @return La couleur obtenue (type NkColorF)
 				 */
 				NkColorF SoftLight(const NkColorF &other) const noexcept;
 
@@ -1222,45 +1178,7 @@ namespace nkentseu {
 
 		/**
 		 * @brief Classe compacte pour la manipulation de couleurs RGBA sur 32 bits
-		 *
-		 * Stocke une couleur dans un format mémoire efficace (4 octets) avec
-		 * support complet des opérations colorimétriques courantes.
-		 *
-		 * PRINCIPE DE FONCTIONNEMENT :
-		 * - Stockage interne : uint8 r, g, b, a ∈ [0, 255]
-		 * - Construction multiple : depuis entiers, flottants [0,1], vecteurs, uint32, NkColorF
-		 * - Conversion HSV : FromHSV/ToHSV pour manipulations teinte/saturation/valeur
-		 * - Interpolation : Lerp linéaire avec gestion correcte des composantes entières
-		 * - Ajustements : Darken/Lighten/ToGrayscale pour transformations rapides
-		 * - Sérialisation : formats RGBA (ToUint32A) et ABGR (ToU32) pour différents usages
-		 * - Conversion NkColorF : conversion bidirectionnelle pour flexibilité
-		 *
-		 * GARANTIES DE PERFORMANCE :
-		 * - Constructeurs/accesseurs : O(1), tous inline pour élimination d'appel
-		 * - Mémoire : sizeof(NkColor) == 4 bytes, optimal pour stockage et transfert
-		 * - Conversion flottante : multiplication par constante pré-calculée (1/255)
-		 * - Couleurs nommées : constantes statiques inline (ODR-safe C++17)
-		 *
-		 * CAS D'USAGE TYPQUES :
-		 * - Interface utilisateur : couleurs de widgets, thèmes, feedback visuel
-		 * - Graphisme 2D/3D : matériaux, textures, lumières, post-processing
-		 * - Jeux vidéo : palettes de couleurs, effets visuels, UI dynamique
-		 * - Visualisation de données : cartographie de couleurs, heatmaps
-		 * - Design graphique : manipulation HSV pour outils de création
-		 * - Stockage/réseau : format compact 4 bytes pour persistance ou transmission
-		 *
-		 * @note
-		 *   - Alpha par défaut = 255 (opaque) dans le constructeur par défaut
-		 *   - Conversions flottantes utilisent NkClamp pour sécurité [0,1]
-		 *   - Opérations bit-à-bit (AND/OR/XOR) disponibles via ToUint32A()
-		 *   - Couleurs nommées accessibles via NkColor::Red, NkColor::Blue, etc.
-		 *   - Conversion depuis/vers NkColorF pour flexibilité calcul/storage
-		 *
-		 * @warning
-		 *   - Les opérations arithmétiques (+, -, *, /) ne sont pas définies directement
-		 *     (préférer Lerp ou opérations bit-à-bit si besoin)
-		 *   - La conversion HSV peut avoir des erreurs d'arrondi dues à la quantification 8-bit
-		 *   - FromName() utilise une recherche linéaire : O(n) mais n=60 est acceptable
+		 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « NkColor »)
 		 */
 		class NkColor {
 				// ====================================================================
@@ -1649,12 +1567,9 @@ namespace nkentseu {
 				/**
 				 * @brief Ombre la couleur : multiplie le RGB par `factor`, puis borne à [0, 255]
 				 * @param factor Multiplicateur (< 1 assombrit, 1 inchange, > 1 eclaircit, 0 = noir)
-				 * @note Contrairement a Darken (facteur dans [0, 1] seulement), Shade accepte
-				 *       un facteur > 1 : un « ombrage » de jeu 2.5D multiplie la teinte par un
-				 *       coefficient d'eclairage (face dessus 1.0, face gauche 0.8, ...).
-				 *       Le resultat est borne : un canal ne deborde jamais (pas de repliement).
-				 * @note L'alpha reste inchange
-				 * @return Couleur ombrée (type NkColor)
+				 * @param factor Multiplicateur appliqué aux canaux (défaut : voir le résumé)
+				 * @return La couleur obtenue : ombre la couleur
+				 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « Shade »)
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				NkColor Shade(float32 factor) const noexcept {
@@ -1947,7 +1862,6 @@ namespace nkentseu {
 				// ====================================================================
 			public:
 				/**
-				 * @defgroup NamedColors Couleurs nommées prédéfinies
 				 * @brief Bibliothèque étendue de couleurs constantes accessibles globalement
 				 * @ingroup ColorConstants
 				 *
@@ -1956,19 +1870,7 @@ namespace nkentseu {
 				 * ODR-safe depuis C++17 grâce au mot-clé inline implicite pour
 				 * les variables static dans les classes.
 				 *
-				 * @usage
-				 * @code
-				 * // Utilisation directe des couleurs nommées
-				 * NkColor textColor = NkColor::White;
-				 * NkColor backgroundColor = NkColor::SkyBlue;
-				 * NkColor errorColor = NkColor::Red;
-				 *
-				 * // Lookup dynamique par nom
-				 * NkColor dynamicColor = NkColor::FromName("Green");
-				 *
-				 * // Conversion vers NkColorF pour calculs
-				 * NkColorF textColorF = NkColor::White.ToColorF();
-				 * @endcode
+				 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « White »)
 				 */
 				///@{
 
@@ -2128,18 +2030,18 @@ namespace nkentseu {
 	NKENTSEU_MATH_API
 	/**
 	 * @brief Surcharge ADL de NkToString pour NkColorF avec support de formatage.
-	 * @param c Couleur
+	 * @param c Couleur à convertir en texte
 	 * @param props Options de formatage du texte produit (type de format, largeur)
-	 * @return Surcharge ADL de NkToString pour NkColorF avec support de formatage (type NkString)
+	 * @return La chaîne obtenue : surcharge ADL de NkToString pour NkColorF avec support de formatage
 	 */
 	NkString NkToString(const math::NkColorF &c, const NkFormatProps &props = {});
 
 	NKENTSEU_MATH_API
 	/**
 	 * @brief Surcharge ADL de NkToString pour NkColor avec support de formatage.
-	 * @param c Couleur
+	 * @param c Couleur à convertir en texte
 	 * @param props Options de formatage du texte produit (type de format, largeur)
-	 * @return Surcharge ADL de NkToString pour NkColor avec support de formatage (type NkString)
+	 * @return La chaîne obtenue : surcharge ADL de NkToString pour NkColor avec support de formatage
 	 */
 	NkString NkToString(const math::NkColor &c, const NkFormatProps &props = {});
 

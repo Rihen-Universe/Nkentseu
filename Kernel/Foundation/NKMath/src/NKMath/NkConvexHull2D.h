@@ -1,4 +1,10 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkConvexHull2D.h
+ * @brief Enveloppe convexe d'un nuage de points 2D (chaîne monotone d'Andrew), en en-tête seul.
+ * @ingroup NKMath
+ */
+
 #pragma once
 // =============================================================================
 // NkConvexHull2D.h — enveloppe convexe d'un nuage de points 2D (en-tete seul).

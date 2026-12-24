@@ -87,7 +87,7 @@ namespace nkentseu {
 				/**
 				 * @brief Faux = la file était pleine (l'événement est PERDU, et compté).
 				 * @param e Événement de contact
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si l'événement est rangé dans la file ; faux si elle était pleine (l'événement est perdu et compté)
 				 */
 				bool Push(const NkContactEvent &e) {
 					++mTotal;
@@ -102,28 +102,28 @@ namespace nkentseu {
 
 				/**
 				 * @brief Nombre d'événements actuellement dans la file.
-				 * @return Nombre d'événements actuellement dans la file (type uint32)
+				 * @return L'entier obtenu : nombre d'événements actuellement dans la file
 				 */
 				uint32 Count() const noexcept {
 					return mCount;
 				}
 				/**
 				 * @brief Nombre d'événements refusés faute de place depuis le dernier vidage.
-				 * @return Nombre d'événements refusés faute de place depuis le dernier vidage (type uint32)
+				 * @return L'entier obtenu : nombre d'événements refusés faute de place depuis le dernier vidage
 				 */
 				uint32 Dropped() const noexcept {
 					return mDropped;
 				}
 				/**
 				 * @brief Nombre total d'événements proposés depuis le dernier vidage (déposés et refusés).
-				 * @return Nombre total d'événements proposés depuis le dernier vidage (type uint32)
+				 * @return L'entier obtenu : nombre total d'événements proposés depuis le dernier vidage (déposés et refusés)
 				 */
 				uint32 Total() const noexcept {
 					return mTotal;
 				}
 				/**
 				 * @brief Capacité réservée de la file.
-				 * @return Capacité réservée de la file (type uint32)
+				 * @return L'entier obtenu : capacité réservée de la file
 				 */
 				uint32 Capacity() const noexcept {
 					return mCapacity;
@@ -137,15 +137,15 @@ namespace nkentseu {
 				}
 				/**
 				 * @brief Pointeur vers le premier événement (lecture) ; valide jusqu'au prochain dépôt ou vidage.
-				 * @return Pointeur vers le premier événement (type NkContactEvent *)
+				 * @return La valeur rendue : pointeur vers le premier événement (lecture)
 				 */
 				const NkContactEvent *Data() const noexcept {
 					return mBuf.Data();
 				}
 				/**
 				 * @brief Événement de rang `i` (sans contrôle de borne).
-				 * @param i Indice i
-				 * @return Événement de rang `i` (type NkContactEvent &)
+				 * @param i Rang de l'événement (à partir de 0)
+				 * @return La valeur rendue : événement de rang `i` (sans contrôle de borne)
 				 */
 				const NkContactEvent &operator[](uint32 i) const noexcept {
 					return mBuf[(size_t)i];

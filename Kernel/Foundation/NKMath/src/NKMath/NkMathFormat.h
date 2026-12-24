@@ -26,6 +26,12 @@
 // DATE: 2026
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkMathFormat.h
+ * @brief Spécialisations de NkFormatter pour tous les types de NKMath.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_MATH_NKMATHFORMAT_H

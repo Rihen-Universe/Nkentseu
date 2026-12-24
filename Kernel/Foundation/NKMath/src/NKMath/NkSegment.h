@@ -19,6 +19,12 @@
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkSegment.h
+ * @brief Segment de droite 2D défini par ses deux extrémités.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_SEGMENT_H__
@@ -122,7 +128,7 @@ namespace nkentseu {
 				/**
 				 * @brief Affectation avec protection contre l'auto-affectation
 				 * @param other Autre segment, opérande de l'opération
-				 * @return Affectation avec protection contre l'auto-affectation (type NkSegment &)
+				 * @return Référence vers l'objet courant, modifié
 				 */
 				NkSegment &operator=(const NkSegment &other) noexcept {
 					if (this != &other) {
@@ -139,26 +145,26 @@ namespace nkentseu {
 				 * @brief Projection du segment sur un axe directionnel 'onto'
 				 * Retourne l'intervalle [min, max] des projections scalaires
 				 * @param axisDirection Direction de l'axe
-				 * @return Résultat de type NkRangeFloat
+				 * @return Intervalle [min, max] des projections scalaires des extrémités sur l'axe
 				 */
 				NkRangeFloat Project(const NkVector2f &axisDirection);
 
 				/**
 				 * @brief Longueur euclidienne du segment : distance entre A et B
-				 * @return Longueur euclidienne du segment (type float32)
+				 * @return La valeur calculée : longueur euclidienne du segment
 				 */
 				float32 Length() const;
 
 				/**
 				 * @brief Alias sémantique pour Length()
-				 * @return Alias sémantique pour Length() (type float32)
+				 * @return La valeur calculée : alias sémantique pour Length()
 				 */
 				float32 Len();
 
 				/**
 				 * @brief Test d'équivalence géométrique : même longueur ou mêmes points
 				 * @param other Autre segment, opérande de l'opération
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test d'équivalence géométrique
 				 */
 				bool Equivalent(const NkSegment &other);
 
@@ -167,7 +173,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Conversion en chaîne formatée pour débogage et logging
-				 * @return Conversion en chaîne formatée pour débogage et logging (type NkString)
+				 * @return La chaîne obtenue : conversion en chaîne formatée pour débogage et logging
 				 */
 				NkString ToString() const;
 
@@ -176,17 +182,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Égalité stricte : les deux points doivent être identiques
-				 * @param left Segment
-				 * @param right Segment
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @param left Opérande de gauche
+				 * @param right Opérande de droite
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : égalité stricte
 				 */
 				friend bool operator==(const NkSegment &left, const NkSegment &right) noexcept;
 
 				/**
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
-				 * @param left Segment
-				 * @param right Segment
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @param left Opérande de gauche
+				 * @param right Opérande de droite
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
 				 */
 				friend bool operator!=(const NkSegment &left, const NkSegment &right) noexcept;
 
@@ -202,9 +208,9 @@ namespace nkentseu {
 	// =====================================================================
 	/**
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
-	 * @param segment Segment
+	 * @param segment Segment à convertir en texte
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return Résultat de type NkString : formate l'objet en texte lisible, avec les propriétés de format `props`
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
 	 */
 	inline NkString NkToString(const math::NkSegment &segment, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(segment.ToString()), false);

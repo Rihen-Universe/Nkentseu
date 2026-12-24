@@ -1,3 +1,9 @@
+/**
+ * @file NkProjectedGrid.h
+ * @brief Grille de maillage de l'océan projetée à l'écran sur le plan d'eau.
+ * @ingroup NKMath
+ */
+
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
@@ -362,7 +368,7 @@ namespace nkentseu {
 		 * @param ny Coordonnée Y en NDC
 		 * @param nz Coordonnée Z en NDC
 		 * @param out Reçoit le résultat
-		 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+		 * @return Faux quand la division projective n'a pas de sens (w proche de 0), vrai sinon ; `out` reçoit le point
 		 */
 		NK_FORCE_INLINE bool NkUnprojectNDC(const NkMat4f &invVP, float32 nx, float32 ny, float32 nz,
 											NkVec3f &out) noexcept {
@@ -381,7 +387,7 @@ namespace nkentseu {
 		 * @param b Second point du segment
 		 * @param py Hauteur Y du plan horizontal, en mètres
 		 * @param out Reçoit le résultat
-		 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+		 * @return Vrai si le segment [a, b] traverse le plan y = py en un point unique (écrit dans `out`), faux sinon
 		 */
 		NK_FORCE_INLINE bool NkSegmentPlaneY(const NkVec3f &a, const NkVec3f &b, float32 py,
 											NkVec3f &out) noexcept {
@@ -402,24 +408,14 @@ namespace nkentseu {
 		 * @brief Le rayon du pixel (nx, ny) rencontre-t-il le plan y = py DEVANT la caméra
 		 * dont on donne l'inverse de la view-projection, ET à moins de `distMax` de
 		 * l'œil (distance horizontale) ?
-		 *
-		 * LES DEUX CONDITIONS BORNENT L'ÉTENDUE, et aucune n'est un réglage.
-		 * 1. RATER LE PLAN : au-dessus de l'horizon, le rayon ne rencontre rien —
-		 *    un sommet posé là n'est pas imprécis, il n'existe pas.
-		 * 2. TROP LOIN : près de l'horizon, la déprojection est quasi singulière et
-		 *    quelques centièmes de NDC valent des milliers de kilomètres au sol.
-		 *    Mesuré : sans cette borne, l'empreinte atteignait 1,1·10¹³ m² — onze
-		 *    millions de km² pour un océan qu'on regarde à 2 km — et 92 % des
-		 *    sommets tombaient hors champ. La borne n'est pas choisie à l'œil : on
-		 *    ne maille pas plus loin que le point d'eau le plus lointain que le
-		 *    tronc de vue du RENDU atteint réellement.
 		 * @param invVP Inverse de la matrice vue-projection
 		 * @param nx Coordonnée X en NDC
 		 * @param ny Coordonnée Y en NDC
 		 * @param py Hauteur Y du plan horizontal, en mètres
 		 * @param eye Position de l'oeil (caméra)
 		 * @param distMax Distance maximale, en mètres
-		 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+		 * @return Vrai si le rayon du pixel rencontre le plan y = py à portée de l'oeil (distance horizontale d'au plus `distMax`), faux sinon
+		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkVertexInRange »)
 		 */
 		NK_FORCE_INLINE bool NkVertexInRange(const NkMat4f &invVP, float32 nx, float32 ny,
 												float32 py, const NkVec3f &eye,
@@ -444,16 +440,13 @@ namespace nkentseu {
 		 * @brief DE COMBIEN cette position au sol est-elle dans l'écran du rendu ? Positif =
 		 * dedans, négatif = dehors, ZÉRO exactement au bord. C'est la version
 		 * CONTINUE de la question que posait `NkIsWaterVisibleOnGround`, et c'est elle qui rend
-		 * le retrait continu : un booléen ne peut que sauter au franchissement, une
-		 * marge signée permet de rabattre d'une quantité qui tend vers zéro au seuil.
-		 * On garde la meilleure des trois hauteurs : c'est celle qui décide si la
-		 * houle peut rendre ce point visible.
 		 * @param viewProj Matrice vue-projection de la caméra de rendu
 		 * @param baseY Hauteur Y du plan d'eau au repos, en mètres
 		 * @param dispMax Déplacement vertical maximal de la houle, en mètres
 		 * @param x Coordonnée X de la position au sol, en mètres
 		 * @param z Coordonnée Z de la position au sol, en mètres
-		 * @return Résultat de type float32
+		 * @return Marge de la position au sol dans l'écran du rendu : positive dedans, négative dehors, zéro au bord
+		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkWaterViewMargin »)
 		 */
 		NK_FORCE_INLINE float32 NkWaterViewMargin(const NkMat4f &viewProj, float32 baseY,
 											  float32 dispMax, float32 x, float32 z) noexcept {
@@ -481,7 +474,7 @@ namespace nkentseu {
 		 * @param dispMax Déplacement vertical maximal de la houle, en mètres
 		 * @param x Coordonnée X de la position au sol, en mètres
 		 * @param z Coordonnée Z de la position au sol, en mètres
-		 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+		 * @return Vrai si la condition décrite par le résumé est satisfaite, faux sinon
 		 */
 		NK_FORCE_INLINE bool NkIsWaterVisibleOnGround(const NkMat4f &viewProj, float32 baseY, float32 dispMax,
 										   float32 x, float32 z) noexcept {
@@ -502,19 +495,12 @@ namespace nkentseu {
 		 * @brief Construit la grille pour une caméra de rendu donnée.
 		 * `eye` est demande EXPLICITEMENT plutot que deduit de la matrice : la
 		 * deduire couterait une inversion de plus et, surtout, l'appelant l'a deja.
-		 * Un parametre qu'on peut donner ne se devine pas.
-		 *
-		 * ⚠️ LA PROJECTION ET LA VUE SONT DEMANDÉES SÉPARÉMENT, et non leur produit.
-		 * Ce n'est pas de la cosmétique : la caméra de portée doit réutiliser la
-		 * PROJECTION du rendu (même ouverture, même rapport d'image, mêmes plans)
-		 * avec une AUTRE orientation. Un produit déjà fait ne se défait pas, et le
-		 * re-factoriser à coups d'inversions serait payer pour reconstituer ce que
-		 * l'appelant tient déjà dans la main.
 		 * @param proj Matrice de projection
 		 * @param view Matrice de vue
 		 * @param eye Position de l'oeil (caméra)
 		 * @param p Paramètres de la grille projetée
-		 * @return Résultat de type NkProjectedGrid : construit la grille pour une caméra de rendu donnée
+		 * @return La grille projetée construite pour cette caméra de rendu
+		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkProjectedGridBuild »)
 		 */
 		inline NkProjectedGrid NkProjectedGridBuild(const NkMat4f &proj, const NkMat4f &view,
 													const NkVec3f &eye,
@@ -844,15 +830,13 @@ namespace nkentseu {
 		 * @brief Position d'un sommet (i, j) de la grille SUR LE PLAN DE REPOS. La houle
 		 * ajoute sa hauteur ensuite : c'est le consommateur qui compose, parce que
 		 * la grille ne connaît pas les vagues et n'a aucune raison de les connaître.
-		 * Rend faux quand le rayon de ce sommet ne rencontre pas le plan (il regarde
-		 * au-dessus de l'horizon) — un cas RÉEL au bord supérieur de l'écran, et qui
-		 * se dit au lieu de rendre un point à mille kilomètres.
 		 * @param g Grille construite par NkProjectedGridBuild
 		 * @param p Paramètres de la grille projetée
 		 * @param i Indice de colonne du sommet
 		 * @param j Indice de rangée du sommet
 		 * @param out Reçoit le résultat
-		 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+		 * @return Faux si la grille n'est pas visible ou si le rayon de ce sommet ne rencontre pas le plan (il regarde au-dessus de l'horizon), vrai sinon ; `out` reçoit le point
+		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkProjectedGridVertex »)
 		 */
 		NK_FORCE_INLINE bool NkProjectedGridVertex(const NkProjectedGrid &g, const NkProjectedGridParams &p,
 												   uint32 i, uint32 j, NkVec3f &out) noexcept {
@@ -902,7 +886,7 @@ namespace nkentseu {
 		 * @brief Combien d'indices le pavage écrira pour cols × rows CELLULES.
 		 * @param cols Nombre de colonnes de la grille
 		 * @param rows Nombre de rangées de la grille
-		 * @return Combien d'indices le pavage écrira pour cols × rows CELLULES (type uint32)
+		 * @return L'entier obtenu : combien d'indices le pavage écrira pour cols × rows CELLULES
 		 */
 		NK_FORCE_INLINE uint32 NkProjectedGridIndexCount(uint32 cols, uint32 rows) noexcept {
 			return cols * rows * 6u;
@@ -916,7 +900,7 @@ namespace nkentseu {
 		 * @param rows Nombre de rangées de la grille
 		 * @param out Reçoit le résultat
 		 * @param capacity Capacité
-		 * @return Résultat de type uint32 : écrit le pavage dans `out`
+		 * @return Nombre d'indices écrits dans `out`, ou zéro si `capacity` ne suffit pas
 		 */
 		NK_FORCE_INLINE uint32 NkProjectedGridIndices(uint32 cols, uint32 rows, uint32 *out,
 													  uint32 capacity) noexcept {

@@ -20,6 +20,12 @@
 // Copyright: (c) 2024 Rihen. Tous droits réservés.
 // =============================================================================
 
+/**
+ * @file NkRange.h
+ * @brief Intervalle [min, max] générique : tests d'appartenance, bornage et opérations.
+ * @ingroup NKMath
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_RANGE_H__
@@ -94,7 +100,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Obtention de la borne inférieure (lecture seule)
-				 * @return La borne inférieure (type T)
+				 * @return La valeur calculée : la borne inférieure (lecture seule)
 				 */
 				NK_FORCE_INLINE T GetMin() const noexcept {
 					return mMin;
@@ -102,7 +108,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Obtention de la borne supérieure (lecture seule)
-				 * @return La borne supérieure (type T)
+				 * @return La valeur calculée : la borne supérieure (lecture seule)
 				 */
 				NK_FORCE_INLINE T GetMax() const noexcept {
 					return mMax;
@@ -141,7 +147,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Longueur de l'intervalle : différence entre max et min
-				 * @return Longueur de l'intervalle (type T)
+				 * @return La valeur calculée : longueur de l'intervalle
 				 */
 				NK_FORCE_INLINE T Length() const noexcept {
 					return mMax - mMin;
@@ -149,7 +155,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Alias sémantique pour Length()
-				 * @return Alias sémantique pour Length() (type T)
+				 * @return La valeur calculée : alias sémantique pour Length()
 				 */
 				NK_FORCE_INLINE T Len() const noexcept {
 					return mMax - mMin;
@@ -157,7 +163,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Centre de l'intervalle : point médian entre min et max
-				 * @return Centre de l'intervalle (type T)
+				 * @return La valeur calculée : centre de l'intervalle
 				 */
 				NK_FORCE_INLINE T Center() const noexcept {
 					return (mMin + mMax) / T(2);
@@ -165,7 +171,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Test d'intervalle vide : vrai si min == max (longueur nulle)
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test d'intervalle vide
 				 */
 				NK_FORCE_INLINE bool IsEmpty() const noexcept {
 					return mMin == mMax;
@@ -173,8 +179,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Test d'appartenance d'une valeur à l'intervalle [min, max]
-				 * @param value Valeur réelle
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @param value Valeur testée ou bornée
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test d'appartenance d'une valeur à l'intervalle [min, max]
 				 */
 				NK_FORCE_INLINE bool Contains(T value) const noexcept {
 					return (value >= mMin) && (value <= mMax);
@@ -183,7 +189,7 @@ namespace nkentseu {
 				/**
 				 * @brief Test d'inclusion : cet intervalle contient-il entièrement 'other' ?
 				 * @param other Autre intervalle, opérande de l'opération
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test d'inclusion
 				 */
 				NK_FORCE_INLINE bool Contains(const NkRangeT &other) const noexcept {
 					return (mMin <= other.mMin) && (mMax >= other.mMax);
@@ -192,7 +198,7 @@ namespace nkentseu {
 				/**
 				 * @brief Test de chevauchement : les intervalles ont-ils une intersection ?
 				 * @param other Autre intervalle, opérande de l'opération
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test de chevauchement
 				 */
 				NK_FORCE_INLINE bool Overlaps(const NkRangeT &other) const noexcept {
 					return (mMin <= other.mMax) && (mMax >= other.mMin);
@@ -200,8 +206,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Clamp : projette une valeur dans l'intervalle [min, max]
-				 * @param value Valeur réelle
-				 * @return Clamp (type T)
+				 * @param value Valeur testée ou bornée
+				 * @return La valeur calculée, par l'opération : projette une valeur dans l'intervalle [min, max]
 				 */
 				NK_FORCE_INLINE T Clamp(T value) const noexcept {
 					if (value < mMin) {
@@ -242,7 +248,7 @@ namespace nkentseu {
 				 * Si pas d'intersection, retourne un intervalle invalide (min > max potentiel)
 				 * @param first Premier opérande
 				 * @param second Second opérande
-				 * @return Intersection (type NkRangeT)
+				 * @return L'intervalle obtenu : intervalle commun à a et b Si pas d'intersection, retourne un intervalle invalide
 				 */
 				static NkRangeT Intersect(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return {NkMax(first.mMin, second.mMin), NkMin(first.mMax, second.mMax)};
@@ -252,7 +258,7 @@ namespace nkentseu {
 				 * @brief Union : retourne le plus petit intervalle contenant a et b
 				 * @param first Premier opérande
 				 * @param second Second opérande
-				 * @return Union (type NkRangeT)
+				 * @return L'intervalle obtenu : plus petit intervalle contenant a et b
 				 */
 				static NkRangeT Union(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return {NkMin(first.mMin, second.mMin), NkMax(first.mMax, second.mMax)};
@@ -262,7 +268,7 @@ namespace nkentseu {
 				 * @brief Alias sémantique pour Union() : "Hull" comme enveloppe convexe 1D
 				 * @param first Premier opérande
 				 * @param second Second opérande
-				 * @return Alias sémantique pour Union() (type NkRangeT)
+				 * @return L'intervalle obtenu : alias sémantique pour Union()
 				 */
 				static NkRangeT Hull(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return Union(first, second);
@@ -294,7 +300,7 @@ namespace nkentseu {
 				/**
 				 * @brief Égalité : comparaison stricte des deux bornes
 				 * @param other Autre intervalle, opérande de l'opération
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des deux bornes
 				 */
 				bool operator==(const NkRangeT &other) const noexcept {
 					return (mMin == other.mMin) && (mMax == other.mMax);
@@ -303,7 +309,7 @@ namespace nkentseu {
 				/**
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param other Autre intervalle, opérande de l'opération
-				 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
 				 */
 				bool operator!=(const NkRangeT &other) const noexcept {
 					return !(*this == other);
@@ -314,7 +320,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief ToString : conversion en chaîne formatée "[min, max]"
-				 * @return ToString (type NkString)
+				 * @return La chaîne obtenue : conversion en chaîne formatée "[min, max]"
 				 */
 				NkString ToString() const {
 					return NkFormat("[{0}, {1}]", mMin, mMax);
@@ -322,8 +328,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Surcharge globale de ToString pour appel fonctionnel libre
-				 * @param range Intervalle
-				 * @return Surcharge globale de ToString pour appel fonctionnel libre (type NkString)
+				 * @param range Intervalle à convertir en texte
+				 * @return La chaîne obtenue : surcharge globale de ToString pour appel fonctionnel libre
 				 */
 				friend NkString ToString(const NkRangeT &range) {
 					return range.ToString();
@@ -372,9 +378,9 @@ namespace nkentseu {
 	// =====================================================================
 	/**
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
-	 * @param range Intervalle
+	 * @param range Intervalle à convertir en texte
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return Résultat de type NkString : formate l'objet en texte lisible, avec les propriétés de format `props`
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkRangeT<T> &range, const NkFormatProps &formatProperties = {}) {

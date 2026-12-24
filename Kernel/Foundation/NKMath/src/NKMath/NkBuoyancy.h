@@ -1,3 +1,9 @@
+/**
+ * @file NkBuoyancy.h
+ * @brief Flottabilité : poussée d'Archimède, centre de carène et amortissement d'un corps dans l'eau.
+ * @ingroup NKMath
+ */
+
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
@@ -116,7 +122,7 @@ namespace nkentseu {
 		 * borné ICI plutôt que chez chaque appelant.
 		 * @param r Rayon de la sphère, en mètres
 		 * @param c Cote du plan d'eau relative au centre de la sphère, en mètres
-		 * @return Volume d'une sphère de rayon `r` sous un plan à la cote `c` RELATIVE au centre (type float32)
+		 * @return La valeur calculée : volume d'une sphère de rayon `r` sous un plan à la cote `c` RELATIVE au centre
 		 */
 		NK_FORCE_INLINE float32 NkSphereVolumeBelow(float32 r, float32 c) noexcept {
 			if (r <= 0.f)
@@ -135,7 +141,7 @@ namespace nkentseu {
 		 * qu'un seul chiffre confondrait.
 		 * @param r Rayon de la sphère, en mètres
 		 * @param c Cote du plan d'eau relative au centre de la sphère, en mètres
-		 * @return Le moment vertical de la partie immergée, RELATIF au centre de la sphère (type float32)
+		 * @return La valeur calculée : le moment vertical de la partie immergée, RELATIF au centre de la sphère
 		 */
 		NK_FORCE_INLINE float32 NkSphereMomentBelow(float32 r, float32 c) noexcept {
 			if (r <= 0.f)
@@ -153,7 +159,7 @@ namespace nkentseu {
 		 * `d` est mesuré depuis le BAS de la sphère (0 = elle affleure, 2r = noyée).
 		 * @param r Rayon de la sphère, en mètres
 		 * @param d Enfoncement mesuré depuis le bas de la sphère, en mètres (0 = elle affleure, 2r = noyée)
-		 * @return LE VOLUME IMMERGÉ EXPRIMÉ EN ENFONCEMENT, la forme dont le banc a besoin (type float32)
+		 * @return La valeur calculée : LE VOLUME IMMERGÉ EXPRIMÉ EN ENFONCEMENT, la forme dont le banc a besoin
 		 */
 		NK_FORCE_INLINE float32 NkSphereImmersedVolume(float32 r, float32 d) noexcept {
 			return NkSphereVolumeBelow(r, d - r);
@@ -173,7 +179,7 @@ namespace nkentseu {
 		 * @param disturbance Champ de rides à lire (défaut : nullptr)
 		 * @param baseY Hauteur Y du plan d'eau au repos, en mètres (défaut : 0.f)
 		 * @param excludeOwner Propriétaire dont les rides sont ignorées (défaut : 0u)
-		 * @return Poussée sur une sphère, calculée sur la surface (type NkBuoyancyResult)
+		 * @return La poussée et le moment calculés sur la sphère (NkBuoyancyResult) (vagues et rides) réellement peinte
 		 */
 		inline NkBuoyancyResult NkBuoyancySphere(const NkBuoyancyParams &bp, const NkWaterParams &waves,
 												 const NkVec3f &center, float32 radius,
@@ -232,21 +238,13 @@ namespace nkentseu {
 		 * @brief Enfoncement d'équilibre d'une sphère flottante, trouvé par bissection (poussée = poids).
 		 * À l'équilibre, poussée = poids : rho g V = m g, donc V = m / rho. On
 		 * cherche la cote `c` telle que `NkSphereVolumeBelow(r, c) == m / rho`.
-		 *
-		 * ⚠️ CE QUE CETTE FONCTION EST : un OUTIL, pas un attendu de témoin. Un banc
-		 * qui s'en servirait pour fabriquer son attendu comparerait la bibliothèque à
-		 * elle-même. L'énoncé indépendant est « V_immerge = masse / densite_eau »,
-		 * qui vient d'Archimède ; le banc pose CET énoncé et résout lui-même.
-		 * V est strictement croissant en c sur [-r, r] (sa dérivée pi(r^2-c^2) est
-		 * positive), donc la bissection converge sans ambiguïté.
-		 * Rend faux si le corps est plus dense que l'eau : il n'y a PAS d'équilibre,
-		 * et rendre `c = r` en silence serait affirmer qu'il flotte au ras.
 		 * @param radius Rayon, en mètres
 		 * @param mass Masse du corps, en kg
 		 * @param waterDensity Densité de l'eau, en kg/m^3
 		 * @param outC Reçoit le résultat
 		 * @param iterations Nombre maximal d'itérations (défaut : 60u)
-		 * @return Vrai si le test décrit par le résumé est satisfait, faux sinon
+		 * @return Faux si le corps est plus dense que l'eau (pas d'équilibre), vrai sinon ; `outC` reçoit alors la cote d'équilibre
+		 * @note Détail : Docs/reference/fr/NKMath/NkBuoyancy.md (section « NkBuoyancyEquilibriumSphere »)
 		 */
 		inline bool NkBuoyancyEquilibriumSphere(float32 radius, float32 mass, float32 waterDensity,
 												float32 &outC, uint32 iterations = 60u) noexcept {
@@ -277,7 +275,7 @@ namespace nkentseu {
 		 * la carène que le corps creuse dans `NkWaterDisturbance`.
 		 * @param radius Rayon, en mètres
 		 * @param c Cote du plan d'eau relative au centre de la sphère, en mètres
-		 * @return Rayon du cercle que la sphère découpe dans le plan d'eau (type float32)
+		 * @return La valeur calculée : rayon du cercle que la sphère découpe dans le plan d'eau
 		 */
 		NK_FORCE_INLINE float32 NkSphereWaterlineRadius(float32 radius, float32 c) noexcept {
 			if (radius <= 0.f)
