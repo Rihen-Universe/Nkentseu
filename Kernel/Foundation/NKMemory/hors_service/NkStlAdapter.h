@@ -205,7 +205,7 @@ namespace nkentseu {
 				/**
 				 * @brief Libère de la mémoire précédemment allouée
 				 * @param p Pointeur vers la mémoire à libérer (peut être nullptr, no-op)
-				 * @param n Nombre d'éléments (informationnel, peut être ignoré par l'allocateur)
+				 * @note Le second paramètre (le nombre d'éléments, sans nom) est ignoré.
 				 * @note Délègue à AllocatorType::Deallocate()
 				 * @note noexcept : la désallocation ne doit jamais lever d'exception
 				 */

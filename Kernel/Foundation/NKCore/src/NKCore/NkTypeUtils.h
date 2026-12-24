@@ -156,106 +156,186 @@ namespace nkentseu {
 		// 300_u8 vaut 44, comme (nk_uint8)300. Ils servent à écrire le type d'une constante,
 		// pas à la vérifier.
 
-		/// @brief Littéral `42_u8` : entier non signé 8 bits.
+		/**
+		 * @brief Littéral `42_u8` : entier non signé 8 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_uint8 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_uint8 operator""_u8(unsigned long long val) noexcept {
 			return static_cast<nk_uint8>(val);
 		}
 
-		/// @brief Littéral `42_u16` : entier non signé 16 bits.
+		/**
+		 * @brief Littéral `42_u16` : entier non signé 16 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_uint16 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_uint16 operator""_u16(unsigned long long val) noexcept {
 			return static_cast<nk_uint16>(val);
 		}
 
-		/// @brief Littéral `42_u32` : entier non signé 32 bits.
+		/**
+		 * @brief Littéral `42_u32` : entier non signé 32 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_uint32 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_uint32 operator""_u32(unsigned long long val) noexcept {
 			return static_cast<nk_uint32>(val);
 		}
 
-		/// @brief Littéral `42_u64` : entier non signé 64 bits.
+		/**
+		 * @brief Littéral `42_u64` : entier non signé 64 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_uint64.
+		 */
 		constexpr nk_uint64 operator""_u64(unsigned long long val) noexcept {
 			return static_cast<nk_uint64>(val);
 		}
 
-		/// @brief Littéral `42_i8` : entier signé 8 bits. Attention : `-5_i8` est `-(5_i8)`, promu en int par le moins.
+		/**
+		 * @brief Littéral `42_i8` : entier signé 8 bits. Attention : `-5_i8` est `-(5_i8)`, promu en int par le moins.
+		 * @param val Le nombre écrit devant le suffixe (toujours positif : le signe moins n'en fait pas partie).
+		 * @return val converti en nk_int8 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_int8 operator""_i8(unsigned long long val) noexcept {
 			return static_cast<nk_int8>(val);
 		}
 
-		/// @brief Littéral `42_i16` : entier signé 16 bits.
+		/**
+		 * @brief Littéral `42_i16` : entier signé 16 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_int16 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_int16 operator""_i16(unsigned long long val) noexcept {
 			return static_cast<nk_int16>(val);
 		}
 
-		/// @brief Littéral `42_i32` : entier signé 32 bits.
+		/**
+		 * @brief Littéral `42_i32` : entier signé 32 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_int32 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_int32 operator""_i32(unsigned long long val) noexcept {
 			return static_cast<nk_int32>(val);
 		}
 
-		/// @brief Littéral `42_i64` : entier signé 64 bits.
+		/**
+		 * @brief Littéral `42_i64` : entier signé 64 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_int64 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_int64 operator""_i64(unsigned long long val) noexcept {
 			return static_cast<nk_int64>(val);
 		}
 
-		/// @brief Littéral `1.5_f32` : flottant 32 bits (le nombre doit s'écrire avec un point ou un exposant).
+		/**
+		 * @brief Littéral `1.5_f32` : flottant 32 bits (le nombre doit s'écrire avec un point ou un exposant).
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_float32 (arrondi à la précision simple).
+		 */
 		constexpr nk_float32 operator""_f32(long double val) noexcept {
 			return static_cast<nk_float32>(val);
 		}
 
-		/// @brief Littéral `1.5_f64` : flottant 64 bits.
+		/**
+		 * @brief Littéral `1.5_f64` : flottant 64 bits.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_float64.
+		 */
 		constexpr nk_float64 operator""_f64(long double val) noexcept {
 			return static_cast<nk_float64>(val);
 		}
 
-		/// @brief Littéral `1.5_f80` : flottant étendu (long double ; sa taille dépend du compilateur).
+		/**
+		 * @brief Littéral `1.5_f80` : flottant étendu (long double ; sa taille dépend du compilateur).
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_float80.
+		 */
 		constexpr nk_float80 operator""_f80(long double val) noexcept {
 			return static_cast<nk_float80>(val);
 		}
 
-		/// @brief Littéral `1_b32` : booléen 32 bits ; toute valeur non nulle donne 1.
+		/**
+		 * @brief Littéral `1_b32` : booléen 32 bits ; toute valeur non nulle donne 1.
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return 1 si val n'est pas nul, 0 sinon, en nk_bool32.
+		 */
 		constexpr nk_bool32 operator""_b32(unsigned long long val) noexcept {
 			return static_cast<nk_bool32>(val != 0);
 		}
 
-		/// @brief Littéral `'a'_cb` : caractère nk_char.
+		/**
+		 * @brief Littéral `'a'_cb` : caractère nk_char.
+		 * @param c Le caractère écrit devant le suffixe.
+		 * @return c converti en nk_char.
+		 */
 		constexpr nk_char operator""_cb(char c) noexcept {
 			return static_cast<nk_char>(c);
 		}
 
-		/// @brief Littéral `'a'_c8` : unité de code UTF-8.
+		/**
+		 * @brief Littéral `'a'_c8` : unité de code UTF-8.
+		 * @param c Le caractère écrit devant le suffixe.
+		 * @return c converti en nk_char8.
+		 */
 		constexpr nk_char8 operator""_c8(char c) noexcept {
 			return static_cast<nk_char8>(c);
 		}
 
-		/// @brief Littéral `0x00E9_c16` : unité de code UTF-16, écrite par sa valeur numérique.
+		/**
+		 * @brief Littéral `0x00E9_c16` : unité de code UTF-16, écrite par sa valeur numérique.
+		 * @param val La valeur numérique de l'unité de code.
+		 * @return val converti en nk_char16 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_char16 operator""_c16(unsigned long long val) noexcept {
 			return static_cast<nk_char16>(val);
 		}
 
-		/// @brief Littéral `0x1F600_c32` : point de code UTF-32, écrit par sa valeur numérique.
+		/**
+		 * @brief Littéral `0x1F600_c32` : point de code UTF-32, écrit par sa valeur numérique.
+		 * @param val La valeur numérique du point de code.
+		 * @return val converti en nk_char32 par static_cast, sans contrôle de dépassement.
+		 */
 		constexpr nk_char32 operator""_c32(unsigned long long val) noexcept {
 			return static_cast<nk_char32>(val);
 		}
 
 #if defined(_WIN32) || defined(_WIN64)
-		/// @brief Littéral `L'a'_cw` : caractère large (Windows seulement, où wchar_t fait 16 bits).
+		/**
+		 * @brief Littéral `L'a'_cw` : caractère large (Windows seulement, où wchar_t fait 16 bits).
+		 * @param val Le caractère large écrit devant le suffixe.
+		 * @return val, inchangé, en nk_wchar.
+		 */
 		constexpr nk_wchar operator""_cw(nk_wchar val) noexcept {
 			return static_cast<nk_wchar>(val);
 		}
 #endif
 
 #if NKENTSEU_INT128_AVAILABLE
-		/// @brief Littéral `42_u128` : entier non signé 128 bits (valeur limitée à 64 bits par l'écriture).
+		/**
+		 * @brief Littéral `42_u128` : entier non signé 128 bits (valeur limitée à 64 bits par l'écriture).
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_uint128.
+		 */
 		constexpr nk_uint128 operator""_u128(unsigned long long val) noexcept {
 			return static_cast<nk_uint128>(val);
 		}
 
-		/// @brief Littéral `42_i128` : entier signé 128 bits (valeur limitée à 64 bits par l'écriture).
+		/**
+		 * @brief Littéral `42_i128` : entier signé 128 bits (valeur limitée à 64 bits par l'écriture).
+		 * @param val Le nombre écrit devant le suffixe.
+		 * @return val converti en nk_int128.
+		 */
 		constexpr nk_int128 operator""_i128(unsigned long long val) noexcept {
 			return static_cast<nk_int128>(val);
 		}
 #endif
 
-		/// @brief Littéral `0x0F_b` : octet typé Byte (voir Byte::from).
+		/**
+		 * @brief Littéral `0x0F_b` : octet typé Byte (voir Byte::from).
+		 * @param v Le nombre écrit devant le suffixe.
+		 * @return Byte::from(v) : les bits au-delà de 8 sont perdus.
+		 */
 		constexpr Byte operator""_b(unsigned long long v) noexcept {
 			return Byte::from(v);
 		}
@@ -297,17 +377,29 @@ namespace nkentseu {
 
 namespace nkentseu {
 
-	/** @brief Convertit un pointeur en handle opaque. */
+	/**
+	 * @brief Convertit un pointeur en handle opaque.
+	 * @param ptr Le pointeur à cacher ; il n'est ni copié ni possédé.
+	 * @return La même adresse, vue comme core::NkHandle (reinterpret_cast).
+	 */
 	template <typename T> inline core::NkHandle NkToHandle(T *ptr) noexcept {
 		return reinterpret_cast<core::NkHandle>(ptr);
 	}
 
-	/** @brief Convertit un handle opaque en pointeur typé. */
+	/**
+	 * @brief Convertit un handle opaque en pointeur typé.
+	 * @param handle Un handle obtenu par NkToHandle.
+	 * @return Le pointeur de type T* ; aucun contrôle : T doit être le type d'origine.
+	 */
 	template <typename T> inline T *NkFromHandle(core::NkHandle handle) noexcept {
 		return reinterpret_cast<T *>(handle);
 	}
 
-	/** @brief Cast sécurisé (static_cast typé). */
+	/**
+	 * @brief Cast sécurisé (static_cast typé).
+	 * @param value La valeur à convertir.
+	 * @return value converti en To par static_cast (aucun contrôle de plage).
+	 */
 	template <typename To, typename From> inline To NkSafeCast(From value) noexcept {
 		return static_cast<To>(value);
 	}

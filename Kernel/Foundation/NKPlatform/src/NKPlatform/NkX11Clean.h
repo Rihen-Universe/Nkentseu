@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 //
 // NkX11Clean.h — retire les macros X11 qui collisionnent avec du C++ ordinaire.
 //

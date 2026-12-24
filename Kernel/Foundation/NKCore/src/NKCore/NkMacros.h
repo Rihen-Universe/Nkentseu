@@ -4,6 +4,13 @@
 // Toutes les macros suivent la convention NKENTSEU_UPPER_SNAKE_CASE.
 // -----------------------------------------------------------------------------
 
+/**
+ * @file NkMacros.h
+ * @brief Les macros utilitaires générales (taille d'un tableau, minimum, maximum, alignement, bits...).
+ * @ingroup CoreModule
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/macros_utiles.cpp
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_CORE_NKCORE_SRC_NKCORE_NKMACROS_H_INCLUDED
