@@ -1,14 +1,16 @@
 // =============================================================================
-// NKMedia/Codecs/Opus/Celt/NkCeltVq.h
-// -----------------------------------------------------------------------------
-// Décodeur Opus/CELT — DÉCODAGE DE LA FORME DE BANDE (alg_unquant, vq.c) : décode
-// le vecteur de pulses (PVQ/CWRS) → NORMALISE (norme unité × gain) → ROTATION de
-// « spreading » (exp_rotation, réduit les artefacts tonals). La rotation est
-// orthonormale (conserve la norme). Produit la forme spectrale normalisée `X` d'une
-// bande. Zero-STL, nkentseu::media.
-//
 // AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkCeltVq.h
+ * @brief Le décodage de la forme d'une bande de CELT (alg_unquant, vq.c) : pulsations, normalisation, puis
+ *        rotation d'étalement.
+ * @ingroup MediaModule
+ * @note Le vecteur de pulsations (PVQ) est normalisé à la norme gain, puis tourné (exp_rotation) pour réduire les
+ *       artefacts tonals. La rotation conserve la norme.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -17,16 +19,46 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief La forme spectrale normalisée d'une bande et sa rotation d'étalement.
+		 * @ingroup MediaModule
+		 */
 		struct NkCeltVq {
 			public:
 				// Décode la forme d'une bande : pulses (N dims, K pulses) → X normalisé (norme = gain),
 				// avec spreading `spread` (0=aucun..3) et `B` blocs. Renvoie le masque de collapse.
+				/**
+				 * @brief Décode la forme d'une bande : K pulsations sur N dimensions, normalisées à la norme gain,
+				 *        puis étalées.
+				 * @param dec Le décodeur à plage.
+				 * @param X Reçoit les N composantes.
+				 * @param N La dimension.
+				 * @param K Le nombre de pulsations.
+				 * @param spread Le mode d'étalement (0 : aucun, jusqu'à 3).
+				 * @param B Le nombre de blocs.
+				 * @param gain La norme visée.
+				 * @return Le masque d'effondrement : le bit b vaut 1 si le bloc b a une pulsation ; 0 si N <= 0.
+				 */
 				static uint32 AlgUnquant(NkOpusRangeDecoder &dec, float32 *X, int32 N, int32 K, int32 spread,
 										 int32 B, float32 gain);
 
 				// Rotation de spreading (exp_rotation), exposée pour test. dir=-1 (décodage).
+				/**
+				 * @brief La rotation d'étalement (exp_rotation), exposée pour les tests.
+				 * @param X Le vecteur, tourné sur place.
+				 * @param len Sa longueur.
+				 * @param dir Le sens : -1 au décodage.
+				 * @param stride L'entrelacement (nombre de blocs).
+				 * @param K Le nombre de pulsations.
+				 * @param spread Le mode d'étalement.
+				 * @note Rien n'est fait si spread vaut 0 ou si 2K >= len.
+				 */
 				static void ExpRotation(float32 *X, int32 len, int32 dir, int32 stride, int32 K, int32 spread);
 
+				/**
+				 * @brief Code des pulsations puis vérifie que AlgUnquant rend un vecteur de norme gain.
+				 * @return true si toutes les normes concordent.
+				 */
 				static bool SelfTest();
 		};
 
