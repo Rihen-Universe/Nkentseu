@@ -315,17 +315,17 @@ namespace nkentseu {
 	// (15/12/2026, rendu-tr-socle-10) L'INDICE SUR UNE MATRICE, COMMUN AUX DEUX GENERATEURS HLSL (DX11 et DX12 : une
 	// regle, un chemin ; arbitrage du coordinateur). En GLSL, M[i] est la COLONNE i ; en HLSL (column_major, M * v ->
 	// mul(M, v)), la LIGNE i. Une matrice indicee s'emet donc transpose(M)[i]. Definis dans NkSLCodeGenHLSL.cpp.
-	//  - NkSL_IndiceDedans : quand idx->array est lui-meme un indice sur un nom (models[k], l'element d'un tableau de
-	//    matrices), le noeud de ce nom (son texte emis est `tabDedans`), sinon nullptr ;
-	//  - NkSL_IndiceHLSL : le texte de l'indice ; `tab` et `indice` sont les textes emis de idx->array et idx->index ;
+	//  - NkSL_InnerIndex : quand idx->array est lui-meme un indice sur un nom (models[k], l'element d'un tableau de
+	//    matrices), le noeud de ce nom (son texte emis est `innerArray`), sinon nullptr ;
+	//  - NkSL_IndexHLSL : le texte de l'indice ; `tab` et `indice` sont les textes emis de idx->array et idx->index ;
 	//    `seules` et `tableaux` les noms des matrices seules et des tableaux de matrices connus du generateur ;
 	//    NK_MUTATION_INDICE_LIGNE=1 rend l'ancienne traduction (la contre-epreuve des bancs) ;
-	//  - NkSL_ScanLocalesMatricesIndice : les locales de type matrice d'un corps de fonction, seules ou tableaux.
+	//  - NkSL_ScanMatrixLocals : les locales de type matrice d'un corps de fonction, seules ou tableaux.
 	// =============================================================================
-	NkSLNode *NkSL_IndiceDedans(NkSLIndexNode *idx);
-	NkString NkSL_IndiceHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &tabDedans, const NkString &indice,
-							 const NkVector<NkString> &seules, const NkVector<NkString> &tableaux);
-	void NkSL_ScanLocalesMatricesIndice(NkSLNode *node, NkVector<NkString> &seules, NkVector<NkString> &tableaux);
+	NkSLNode *NkSL_InnerIndex(NkSLIndexNode *idx);
+	NkString NkSL_IndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
+							 const NkVector<NkString> &singles, const NkVector<NkString> &arrays);
+	void NkSL_ScanMatrixLocals(NkSLNode *node, NkVector<NkString> &singles, NkVector<NkString> &arrays);
 
 	// =============================================================================
 	// HLSL — DirectX 11 (SM5, fxc, register classiques)
@@ -376,16 +376,16 @@ namespace nkentseu {
 			// (15/12/2026, rendu-tr-socle-9) L'INDICE SUR UNE MATRICE (NK_EXPR_INDEX) : les noms des matrices SEULES
 			// (membres de cbuffer prefixes, membres de struct, locales en minuscules, uniformes globales) et des TABLEAUX
 			// de matrices (models[128] : models[i] est une matrice, models[i][j] une colonne). Voir NkSLCodeGenHLSL.cpp.
-			NkVector<NkString> mMatriceIndiceNoms, mMatriceTableauNoms;
+			NkVector<NkString> mIndexedMatrixNames, mMatrixArrayNames;
 			// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU MATERIAU : une texture 2D de la classe « wrap » au binding
 			// < 12 lit l'echantillonneur de SON descripteur (<nom>_smp, registre s<binding>), comme Vulkan ; le reste lit le
 			// bassin s12..s15. Voir NkSLCodeGenHLSL.cpp. mTexParams : les parametres sampler2D de la fonction en cours ;
-			// mFonctions : les fonctions du programme (leurs parametres disent ou l'appel passe aussi l'echantillonneur).
-			bool EchantillonneurPropre(NkSLVarDeclNode *v) const;
-			NkString NomEchantillonneur(const NkString &texObj) const;
-			bool ParametreTexture(const NkString &fonction, uint32 nbArgs, uint32 i) const;
+			// mFunctions : les fonctions du programme (leurs parametres disent ou l'appel passe aussi l'echantillonneur).
+			bool HasOwnSampler(NkSLVarDeclNode *v) const;
+			NkString SamplerName(const NkString &texObj) const;
+			bool IsTextureParameter(const NkString &function, uint32 nbArgs, uint32 i) const;
 			NkVector<NkString> mTexParams;
-			NkVector<NkSLFunctionDeclNode *> mFonctions;
+			NkVector<NkSLFunctionDeclNode *> mFunctions;
 			bool mWritesDepth = false;
 			// Vrai pendant le corps de l'entry point quand main retourne une struct
 			// (PS_Output/VS_Output) : un `return;` nu doit devenir `return output;`.
@@ -450,9 +450,9 @@ namespace nkentseu {
 			NkVector<NkSLVarDeclNode *> mInputVars, mOutputVars, mUniforms;
 			NkVector<NkSLBlockDeclNode *> mCBuffers, mSBuffers;
 			NkVector<NkString> mMatrixNames;
-			// (15/12/2026, rendu-tr-socle-10) L'INDICE SUR UNE MATRICE, comme DX11 (NkSL_IndiceHLSL) : les matrices
+			// (15/12/2026, rendu-tr-socle-10) L'INDICE SUR UNE MATRICE, comme DX11 (NkSL_IndexHLSL) : les matrices
 			// SEULES (membres de cbuffer prefixes, de push constants, de struct, locales, globales) et les TABLEAUX.
-			NkVector<NkString> mMatriceIndiceNoms, mMatriceTableauNoms;
+			NkVector<NkString> mIndexedMatrixNames, mMatrixArrayNames;
 			bool mWritesDepth = false;
 			// Vrai pendant le corps de l'entry point (main retourne une struct) → `return;` nu
 			// devient `return output;`.

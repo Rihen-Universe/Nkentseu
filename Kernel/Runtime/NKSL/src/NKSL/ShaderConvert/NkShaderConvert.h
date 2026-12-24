@@ -297,8 +297,8 @@ namespace nkentseu {
 			// ⚠️ Ce n'est pas une porte dérobée pour choisir sa version : le moteur
 			// appelle `ComputeKey`, qui passe la constante. Ceci ne sert qu'à
 			// prouver que le mécanisme mord.
-			static uint64 ComputeKeyPourVersion(const NkString &source, NkSLStage stage,
-												const NkString &targetFormat, uint32 versionGenerateur) noexcept;
+			static uint64 ComputeKeyForVersion(const NkString &source, NkSLStage stage,
+												const NkString &targetFormat, uint32 generatorVersion) noexcept;
 
 			// Charge depuis le cache. result.success == false si absent.
 			NkShaderConvertResult Load(uint64 key) const noexcept;

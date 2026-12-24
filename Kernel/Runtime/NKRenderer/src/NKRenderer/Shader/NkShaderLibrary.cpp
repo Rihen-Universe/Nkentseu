@@ -230,7 +230,7 @@ namespace nkentseu {
 						return m != nullptr && m[0] == '1';
 					}();
 					// (15/12/2026, rendu-tr-socle-11) PALIER « d » : l'echantillonneur du descripteur pour les textures
-					// « wrap » au binding < 12 (NkSLCodeGenHLSL.cpp, EchantillonneurPropre). Une cle par contre-epreuve :
+					// « wrap » au binding < 12 (NkSLCodeGenHLSL.cpp, HasOwnSampler). Une cle par contre-epreuve :
 					// NK_MUTATION_BASSIN=1 rend la traduction « c ». Ancien : return sMutIndice ? "hlsl11" : "hlsl11c";
 					static const bool sMutBassin = [] {
 						const char *m = getenv("NK_MUTATION_BASSIN"); // meme regle que le generateur : « 1 »
@@ -242,7 +242,7 @@ namespace nkentseu {
 				}
 				case NkGraphicsApi::NK_GFX_API_DX12: {
 					// (15/12/2026, rendu-tr-socle-10) MEME PALIER POUR LE HLSL DX12 : son generateur lit aussi la colonne
-					// (NkSL_IndiceHLSL, partage avec DX11). Sous NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle.
+					// (NkSL_IndexHLSL, partage avec DX11). Sous NK_MUTATION_INDICE_LIGNE=1, l'ancienne cle.
 					// Ancien : return "hlsl12";
 					static const bool sMutIndice12 = [] {
 						const char *m = getenv("NK_MUTATION_INDICE_LIGNE"); // meme regle que le generateur : « 1 »

@@ -99,7 +99,7 @@ namespace nkentseu {
 	//    DX11 -> struct PS_Output { float _Depth : SV_Depth; };
 	//    DX12 -> struct NkOutput { };            <- vide, et `output._Depth` ecrit
 	// dxc et fxc refusent tous deux, pour la meme raison.
-	static bool NkSL_EstFragDepth(const NkString &n) {
+	static bool NkSL_IsFragDepth(const NkString &n) {
 		NkString c(n);
 		c.ToLower();
 		// ⚠️ MESURE, ET JE LA DIS PARCE QU'ELLE M'A DETROMPE : l'insensibilite
@@ -120,7 +120,7 @@ namespace nkentseu {
 		if (node->kind == NkSLNodeKind::NK_EXPR_ASSIGN) {
 			auto *a = static_cast<NkSLAssignNode *>(node);
 			if (a->lhs && a->lhs->kind == NkSLNodeKind::NK_EXPR_IDENT)
-				if (NkSL_EstFragDepth(static_cast<NkSLIdentNode *>(a->lhs)->name))
+				if (NkSL_IsFragDepth(static_cast<NkSLIdentNode *>(a->lhs)->name))
 					return true;
 		}
 		for (auto *c : node->children)
@@ -546,9 +546,9 @@ namespace nkentseu {
 		mCBuffers.Clear();
 		mSBuffers.Clear();
 		mMatrixNames.Clear();
-		// (15/12/2026, rendu-tr-socle-10) l'indice sur une matrice, comme DX11 (NkSL_IndiceHLSL)
-		mMatriceIndiceNoms.Clear();
-		mMatriceTableauNoms.Clear();
+		// (15/12/2026, rendu-tr-socle-10) l'indice sur une matrice, comme DX11 (NkSL_IndexHLSL)
+		mIndexedMatrixNames.Clear();
+		mMatrixArrayNames.Clear();
 		mWritesDepth = false;
 		mReg = 0;
 
@@ -567,7 +567,7 @@ namespace nkentseu {
 				// (15/12/2026, rendu-tr-socle-10) une globale de type matrice, seule ou tableau (indice), comme DX11
 				if (node->kind == NkSLNodeKind::NK_DECL_VAR && v->type && NkSLTypeIsMatrix(v->type->baseType) &&
 					!v->name.Empty())
-					(v->type->arraySize != 0 ? mMatriceTableauNoms : mMatriceIndiceNoms).PushBack(v->name);
+					(v->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(v->name);
 			} else if (node->kind == NkSLNodeKind::NK_DECL_UNIFORM_BLOCK ||
 					   node->kind == NkSLNodeKind::NK_DECL_PUSH_CONSTANT) {
 				mCBuffers.PushBack(static_cast<NkSLBlockDeclNode *>(node));
@@ -575,7 +575,7 @@ namespace nkentseu {
 				mSBuffers.PushBack(static_cast<NkSLBlockDeclNode *>(node));
 			} else if (node->kind == NkSLNodeKind::NK_DECL_FUNCTION) {
 				// (15/12/2026, rendu-tr-socle-10) les locales de type matrice, seules ou tableaux (indice), comme DX11
-				NkSL_ScanLocalesMatricesIndice(node, mMatriceIndiceNoms, mMatriceTableauNoms);
+				NkSL_ScanMatrixLocals(node, mIndexedMatrixNames, mMatrixArrayNames);
 				// ⚠️ LA DECLARATION DE `_Depth` DOIT SUIVRE LA MEME REGLE QUE SA
 				// REFERENCE. `BuiltinToHLSL` rend `output._Depth` des qu'un shader
 				// nomme `gl_FragDepth` ; si la struct de sortie, elle, ne le declare
@@ -761,7 +761,7 @@ namespace nkentseu {
 				if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 					mMatrixNames.PushBack(m->name.ToLower());
 					// (15/12/2026, rendu-tr-socle-10) seule ou tableau, pour l'indice sur une matrice
-					(m->type->arraySize != 0 ? mMatriceTableauNoms : mMatriceIndiceNoms).PushBack(m->name.ToLower());
+					(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(m->name.ToLower());
 				}
 			}
 			IndentPop();
@@ -789,7 +789,7 @@ namespace nkentseu {
 			if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 				mMatrixNames.PushBack(mn);
 				// (15/12/2026, rendu-tr-socle-10) seule ou tableau, pour l'indice sur une matrice
-				(m->type->arraySize != 0 ? mMatriceTableauNoms : mMatriceIndiceNoms).PushBack(mn);
+				(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(mn);
 			}
 		}
 		IndentPop();
@@ -838,7 +838,7 @@ namespace nkentseu {
 			EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12_ArrSuffix(m->type) + ";");
 			if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 				// (15/12/2026, rendu-tr-socle-10) seule ou tableau, pour l'indice sur une matrice
-				(m->type->arraySize != 0 ? mMatriceTableauNoms : mMatriceIndiceNoms).PushBack(m->name.ToLower());
+				(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(m->name.ToLower());
 				mMatrixNames.PushBack(m->name.ToLower()); // membres de struct matriciels → mul()
 			}
 		}
@@ -1432,14 +1432,14 @@ namespace nkentseu {
 			case NkSLNodeKind::NK_EXPR_INDEX: {
 				// (15/12/2026, rendu-tr-socle-10) MEME DEFAUT QUE DX11 : M[i] est la colonne i en GLSL, la LIGNE i en HLSL
 				// (column_major ne change que le rangement). CORRIGE (arbitrage du coordinateur) par la fonction PARTAGEE avec
-				// DX11, NkSL_IndiceHLSL (NkSLCodeGenHLSL.cpp) : une matrice indicee s'emet transpose(M)[i]. Meme mutant
+				// DX11, NkSL_IndexHLSL (NkSLCodeGenHLSL.cpp) : une matrice indicee s'emet transpose(M)[i]. Meme mutant
 				// NK_MUTATION_INDICE_LIGNE=1 (l'ancienne traduction), meme cas NkSLCheck sur la sortie DX12.
 				// Ancien code, garde : return GenExpr(idx->array) + "[" + GenExpr(idx->index) + "]";
 				auto *idx = static_cast<NkSLIndexNode *>(node);
-				NkSLNode *dedans = NkSL_IndiceDedans(idx);
+				NkSLNode *inner = NkSL_InnerIndex(idx);
 				const NkString tab = GenExpr(idx->array);
-				const NkString tabDedans = dedans ? GenExpr(dedans) : NkString();
-				return NkSL_IndiceHLSL(idx, tab, tabDedans, GenExpr(idx->index), mMatriceIndiceNoms, mMatriceTableauNoms);
+				const NkString innerArray = inner ? GenExpr(inner) : NkString();
+				return NkSL_IndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames, mMatrixArrayNames);
 			}
 			case NkSLNodeKind::NK_EXPR_CAST: {
 				auto *c = static_cast<NkSLCastNode *>(node);

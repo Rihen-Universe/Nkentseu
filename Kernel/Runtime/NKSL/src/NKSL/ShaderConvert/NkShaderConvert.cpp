@@ -640,8 +640,8 @@ namespace nkentseu {
 
 			// Samplers au-dela des 16 cases de Metal : constexpr dans le shader. Le
 			// PBR en declare une trentaine (IBL, cookies, atlas d'ombre...).
-			const spirv_cross::ShaderResources ressources = compiler.get_shader_resources();
-			auto horsTable = [&](const spirv_cross::Resource &r) {
+			const spirv_cross::ShaderResources shaderResources = compiler.get_shader_resources();
+			auto outOfTable = [&](const spirv_cross::Resource &r) {
 				const spirv_cross::SPIRType &type = compiler.get_type(r.type_id);
 				if (!type.array.empty())
 					return; // un tableau de samplers ne peut pas etre constexpr
@@ -662,10 +662,10 @@ namespace nkentseu {
 				}
 				compiler.remap_constexpr_sampler(r.id, s);
 			};
-			for (const auto &r : ressources.sampled_images)
-				horsTable(r);
-			for (const auto &r : ressources.separate_samplers)
-				horsTable(r);
+			for (const auto &r : shaderResources.sampled_images)
+				outOfTable(r);
+			for (const auto &r : shaderResources.separate_samplers)
+				outOfTable(r);
 
 			std::string msl = compiler.compile();
 			// Les (ensemble, binding) que ce nuanceur LIT : Metal n'a qu'une table
@@ -673,33 +673,33 @@ namespace nkentseu {
 			// materiau ecrasait la cubemap binding 9 de l'ensemble global, CI du
 			// 2026-10-01). NkMetalCommandBuffer ne lie que ceux-la.
 			{
-				std::string entete;
-				auto lister = [&](const spirv_cross::SmallVector<spirv_cross::Resource> &v) {
+				std::string mslPrefix;
+				auto listResources = [&](const spirv_cross::SmallVector<spirv_cross::Resource> &v) {
 					for (const auto &r : v) {
-						char ligne[64];
-						snprintf(ligne, sizeof(ligne), "// nk_rsrc %u %u\n",
+						char line[64];
+						snprintf(line, sizeof(line), "// nk_rsrc %u %u\n",
 								 compiler.get_decoration(r.id, spv::DecorationDescriptorSet),
 								 compiler.get_decoration(r.id, spv::DecorationBinding));
-						entete += ligne;
+						mslPrefix += line;
 					}
 				};
-				lister(ressources.uniform_buffers);
-				lister(ressources.storage_buffers);
-				lister(ressources.sampled_images);
-				lister(ressources.separate_images);
-				lister(ressources.separate_samplers);
-				lister(ressources.storage_images);
-				msl = entete + msl;
+				listResources(shaderResources.uniform_buffers);
+				listResources(shaderResources.storage_buffers);
+				listResources(shaderResources.sampled_images);
+				listResources(shaderResources.separate_images);
+				listResources(shaderResources.separate_samplers);
+				listResources(shaderResources.storage_images);
+				msl = mslPrefix + msl;
 			}
 			// Compute : Metal demande la taille de groupe a CHAQUE dispatch, le MSL
 			// ne l'impose pas. On l'ecrit en tete ; NkMetalDevice::CreateShader la lit.
 			if (compiler.get_execution_model() == spv::ExecutionModelGLCompute) {
-				char entete[96];
-				snprintf(entete, sizeof(entete), "// nk_threadgroup %u %u %u\n",
+				char mslPrefix[96];
+				snprintf(mslPrefix, sizeof(mslPrefix), "// nk_threadgroup %u %u %u\n",
 						 compiler.get_execution_mode_argument(spv::ExecutionModeLocalSize, 0),
 						 compiler.get_execution_mode_argument(spv::ExecutionModeLocalSize, 1),
 						 compiler.get_execution_mode_argument(spv::ExecutionModeLocalSize, 2));
-				msl = std::string(entete) + msl;
+				msl = std::string(mslPrefix) + msl;
 			}
 			out.source = NkString(msl.c_str());
 			out.success = true;
@@ -886,19 +886,19 @@ namespace nkentseu {
 	// par faire — aurait laisse la sonde prouver une propriete que le moteur
 	// n'aurait plus eue au premier changement de hachage : le juge et le juge
 	// venus du meme endroit, mais divergents.
-	uint64 NkShaderCache::ComputeKeyPourVersion(const NkString &source, NkSLStage stage,
+	uint64 NkShaderCache::ComputeKeyForVersion(const NkString &source, NkSLStage stage,
 												const NkString &targetFormat,
-												uint32 versionGenerateur) noexcept {
+												uint32 generatorVersion) noexcept {
 		uint64 h = 14695981039346656037ULL;
 		h = Fnv1a64(source.CStr(), strlen(source.CStr()), h);
 		h = Fnv1a64(&stage, sizeof(stage), h);
 		h = Fnv1a64(targetFormat.CStr(), strlen(targetFormat.CStr()), h);
-		h = Fnv1a64(&versionGenerateur, sizeof(versionGenerateur), h);
+		h = Fnv1a64(&generatorVersion, sizeof(generatorVersion), h);
 		return h;
 	}
 
 	uint64 NkShaderCache::ComputeKey(const NkString &source, NkSLStage stage, const NkString &targetFormat) noexcept {
-		return ComputeKeyPourVersion(source, stage, targetFormat, kNkSLGeneratorVersion);
+		return ComputeKeyForVersion(source, stage, targetFormat, kNkSLGeneratorVersion);
 	}
 
 	// ⚠ Zéro `std::string` ici — même raison qu'à `EnsureDirExists` ci-dessus, et

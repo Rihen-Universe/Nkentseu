@@ -266,7 +266,7 @@ namespace nkentseu {
 			const ::nkentseu::NkSLStage etage = ::nkentseu::NkSLStage::NK_FRAGMENT;
 
 			const uint64 cleV = ::nkentseu::NkShaderCache::ComputeKey(src, etage, cible);
-			const uint64 cleAutre = ::nkentseu::NkShaderCache::ComputeKeyPourVersion(
+			const uint64 cleAutre = ::nkentseu::NkShaderCache::ComputeKeyForVersion(
 				src, etage, cible, ::nkentseu::kNkSLGeneratorVersion + 1u);
 
 			::nkentseu::NkShaderConvertResult ecrit;

@@ -84,29 +84,29 @@ namespace nkentseu {
 		// (10/11/2026, plan RTX etape 0) la version SPIR-V du NUANCEUR et le client Vulkan qui la porte ;
 		// 1.0 par defaut, comme avant
 		glslang::EShTargetClientVersion client = glslang::EShTargetVulkan_1_0;
-		glslang::EShTargetLanguageVersion cible = glslang::EShTargetSpv_1_0;
+		glslang::EShTargetLanguageVersion targetVersion = glslang::EShTargetSpv_1_0;
 		switch (spirvVersion) {
 			case 103u:
 				client = glslang::EShTargetVulkan_1_1;
-				cible = glslang::EShTargetSpv_1_3;
+				targetVersion = glslang::EShTargetSpv_1_3;
 				break;
 			case 104u:
 				client = glslang::EShTargetVulkan_1_1;
-				cible = glslang::EShTargetSpv_1_4;
+				targetVersion = glslang::EShTargetSpv_1_4;
 				break;
 			case 105u:
 				client = glslang::EShTargetVulkan_1_2;
-				cible = glslang::EShTargetSpv_1_5;
+				targetVersion = glslang::EShTargetSpv_1_5;
 				break;
 			case 106u:
 				client = glslang::EShTargetVulkan_1_3;
-				cible = glslang::EShTargetSpv_1_6;
+				targetVersion = glslang::EShTargetSpv_1_6;
 				break;
 			default:
 				break;
 		}
 		shader.setEnvClient(glslang::EShClientVulkan, client);
-		shader.setEnvTarget(glslang::EShTargetSpv, cible);
+		shader.setEnvTarget(glslang::EShTargetSpv, targetVersion);
 		shader.setEntryPoint(entry ? entry : "main");
 
 		const char *srcs[] = {glslSrc};

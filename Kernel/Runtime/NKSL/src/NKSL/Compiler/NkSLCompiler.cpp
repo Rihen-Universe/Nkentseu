@@ -50,7 +50,7 @@ namespace nkentseu {
 	namespace {
 		// (13/11/2026, plan RTX etape 2) LE LANCER DE RAYONS EN LIGNE n'existe qu'en GLSL Vulkan et en SPIR-V : toute
 		// autre cible le REFUSE avec un message qui dit pourquoi (aucune traduction approximative, aucun repli muet)
-		bool RefuserRayQuery(NkSLTarget target, NkSLStage stage, NkSLCompileResult &res) {
+		bool RejectRayQuery(NkSLTarget target, NkSLStage stage, NkSLCompileResult &res) {
 			if (target == NkSLTarget::NK_GLSL_VULKAN || target == NkSLTarget::NK_SPIRV)
 				return false;
 			// NK_NKSL_RQ_MUTATION=refus : la contre-epreuve du banc -- aucune cible n'est refusee
@@ -332,9 +332,9 @@ namespace nkentseu {
 		// SPIR-V 1.4 au moins (GL_EXT_ray_query l'exige ; le dispositif Vulkan qui le demande est en 1.2)
 		NkSLCompileOptions optsRq = opts;
 		if (ast->usesRayQuery) {
-			NkSLCompileResult refus;
-			if (RefuserRayQuery(target, stage, refus))
-				return refus;
+			NkSLCompileResult rejection;
+			if (RejectRayQuery(target, stage, rejection))
+				return rejection;
 			if (optsRq.spirvVersion < 104u)
 				optsRq.spirvVersion = 104u;
 		}
@@ -400,7 +400,7 @@ namespace nkentseu {
 					// pour qui lit la structure, et EN TETE DU MESSAGE, pour qui
 					// n'imprime que `message` -- ce que font TOUS les appelants
 					// d'aujourd'hui, mesure le 2026-08-23.
-					NkSLCompileResult echec = res;
+					NkSLCompileResult glslFailed = res;
 					NKSL_ERR("GLSL-Vulkan->SPIR-V failed: texte GLSL renvoye pour DIAGNOSTIC, success reste FAUX\n");
 					res = glslRes;
 					res.target = NkSLTarget::NK_GLSL_VULKAN;
@@ -415,13 +415,13 @@ namespace nkentseu {
 						m.Append(res.errors[i].message);
 						res.errors[i].message = m;
 					}
-					for (auto &e : echec.errors) {
-						NkSLCompileError etiquetee = e;
-						etiquetee.file = NkString("glslang (SPIR-V)");
+					for (auto &e : glslFailed.errors) {
+						NkSLCompileError labeled = e;
+						labeled.file = NkString("glslang (SPIR-V)");
 						NkString m("[glslang/SPIR-V] ");
 						m.Append(e.message);
-						etiquetee.message = m;
-						res.errors.PushBack(etiquetee);
+						labeled.message = m;
+						res.errors.PushBack(labeled);
 					}
 					if (res.errors.Empty())
 						res.AddError(
@@ -975,9 +975,9 @@ namespace nkentseu {
 		}
 		// (13/11/2026, plan RTX etape 2) le lancer de rayons en ligne : le meme refus que Compile()
 		if (ast->usesRayQuery) {
-			NkSLCompileResult refus;
-			if (RefuserRayQuery(target, stage, refus))
-				return refus;
+			NkSLCompileResult rejection;
+			if (RejectRayQuery(target, stage, rejection))
+				return rejection;
 		}
 
 		// Génération
