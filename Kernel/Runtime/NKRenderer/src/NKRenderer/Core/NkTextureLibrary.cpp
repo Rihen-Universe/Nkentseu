@@ -163,8 +163,8 @@ namespace nkentseu {
 		// =====================================================================
 		// NKImage backend
 		// =====================================================================
-		// Conversion HDR : NK_ImagePixelFormat_RGB96F (3 floats / pixel, stride aligne 4) ->
-		// NK_ImagePixelFormat_RGBA128F equivalent (4 floats / pixel pack, alpha=1). Necessaire
+		// Conversion HDR : NK_ImagePixelFormat_RGB96_F (3 floats / pixel, stride aligne 4) ->
+		// NK_ImagePixelFormat_RGBA128_F equivalent (4 floats / pixel pack, alpha=1). Necessaire
 		// car NkImage::Convert() ne sait pas convertir les formats HDR (il
 		// travaille en uint8). On effectue donc la conversion manuellement.
 		static void HdrRgb96fToRgba128fPacked(const float32 *src, uint32 srcStrideF32, float32 *dst, uint32 w,
@@ -204,7 +204,7 @@ namespace nkentseu {
 				// RGB96F (3 floats packed avec align stride) ou RGBA128F.
 				// Sortie : RGBA128F densement packe (4 floats / pixel).
 				out.hdrPixels = (float32 *)memory::NkAlloc((nk_size)(npx * 4 * sizeof(float32)));
-				if (img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F) {
+				if (img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
 					// src stride en bytes, on le convertit en floats (stride/4).
 					const uint32 srcStrideF = (uint32)(img.Stride() / sizeof(float32));
 					HdrRgb96fToRgba128fPacked(reinterpret_cast<const float32 *>(img.Pixels()), srcStrideF,
@@ -623,7 +623,7 @@ namespace nkentseu {
 			const nk_uint8 *pixels =
 				img.isHDR ? reinterpret_cast<const nk_uint8 *>(img.hdrPixels) : static_cast<const nk_uint8 *>(img.pixels);
 			const NkImagePixelFormat fmt =
-				img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
+				img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			if (!pixels || img.width == 0 || img.height == 0) {
 				NkTextureCache::CompterRefus();
 				return;

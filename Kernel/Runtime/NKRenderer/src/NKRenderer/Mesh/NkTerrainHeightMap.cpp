@@ -43,9 +43,9 @@ namespace nkentseu {
 				return NkTerrainStatut::NK_CANAL_ABSENT;
 
 			const NkImagePixelFormat fmt = img.Format();
-			const bool flottant = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F);
+			const bool flottant = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
 			const bool entier =
-				(fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray8 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
+				(fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
 				 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (!flottant && !entier)
 				return NkTerrainStatut::NK_FORMAT_INCONNU;

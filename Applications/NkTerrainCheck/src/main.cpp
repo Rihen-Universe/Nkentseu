@@ -308,7 +308,7 @@ static uint8 LoiNoire(uint32 i, uint32 j, uint32 N, uint32 M) {
 // Fabrique, ecrit, relit, confronte. Rend `false` si la relecture ne redonne pas
 // EXACTEMENT ce qui a ete ecrit : dans ce cas, aucun critere en aval n'a de sens.
 static bool PoserImage(const char *chemin, uint32 N, uint32 M, LoiNiveau loi, NkImage &out) {
-	NkImage img = NkImage::Create(N, M, NkImagePixelFormat::NK_ImagePixelFormat_Gray8, 0u);
+	NkImage img = NkImage::Create(N, M, NkImagePixelFormat::NK_ImagePixelFormat_Gray_8, 0u);
 	if (!img.IsValid()) {
 		Cas(chemin, false, NkString("NkImage::Create a echoue"));
 		return false;

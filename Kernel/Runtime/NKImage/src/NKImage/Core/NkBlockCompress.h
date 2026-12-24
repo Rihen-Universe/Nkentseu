@@ -62,7 +62,7 @@ namespace nkentseu {
 			 * @param h Hauteur en pixels.
 			 * @param out Reçoit les blocs, redimensionné à BC1Size(w, h) octets.
 			 */
-			static void EncoderBC1(const nk_uint8 *rgba, nk_uint32 w, nk_uint32 h, NkVector<nk_uint8> &out) noexcept {
+			static void EncodeBC1(const nk_uint8 *rgba, nk_uint32 w, nk_uint32 h, NkVector<nk_uint8> &out) noexcept {
 				const nk_uint32 bx = (w + 3u) / 4u;
 				const nk_uint32 by = (h + 3u) / 4u;
 				out.Clear();
@@ -97,7 +97,7 @@ namespace nkentseu {
 			 * @param h Hauteur en pixels.
 			 * @param out Reçoit w × h pixels de 4 octets, lignes serrées, alpha à 255.
 			 */
-			static void DecoderBC1(const nk_uint8 *blocks, nk_uint32 w, nk_uint32 h,
+			static void DecodeBC1(const nk_uint8 *blocks, nk_uint32 w, nk_uint32 h,
 								   NkVector<nk_uint8> &out) noexcept {
 				const nk_uint32 bx = (w + 3u) / 4u;
 				const nk_uint32 by = (h + 3u) / 4u;

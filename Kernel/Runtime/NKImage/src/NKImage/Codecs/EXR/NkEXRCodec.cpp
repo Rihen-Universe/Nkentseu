@@ -1267,7 +1267,7 @@ namespace nkentseu {
 		pos += usize(numBlocks) * 8;
 
 		// 8. Allocation de l'image de sortie
-		const NkImagePixelFormat outFmt = hasA ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F : NkImagePixelFormat::NK_ImagePixelFormat_RGB96F;
+		const NkImagePixelFormat outFmt = hasA ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F;
 		const int32 outChannels = ChannelsOf(outFmt);
 		NkImage img = NkImage::Alloc(width, height, outFmt);
 		if (!img.IsValid()) {
@@ -1424,10 +1424,10 @@ namespace nkentseu {
 
 		auto getPix = [&](int32 x, int32 y, float &r, float &g, float &b, float &a) {
 			const uint8 *row = img.RowPtr(y);
-			if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F) {
+			if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
 				const float *p = reinterpret_cast<const float *>(row) + (usize)x * 3;
 				r = p[0]; g = p[1]; b = p[2]; a = 1.0f;
-			} else if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F) {
+			} else if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F) {
 				const float *p = reinterpret_cast<const float *>(row) + (usize)x * 4;
 				r = p[0]; g = p[1]; b = p[2]; a = p[3];
 			} else {

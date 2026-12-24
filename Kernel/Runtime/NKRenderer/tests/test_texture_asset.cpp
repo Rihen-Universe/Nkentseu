@@ -657,7 +657,7 @@ int main() {
 		NkTextureOven::PackRows(src, serre);
 
 		NkVector<nk_uint8> blocs;
-		NkBlockCompress::EncoderBC1(serre.Data(), uint32(W), uint32(H), blocs);
+		NkBlockCompress::EncodeBC1(serre.Data(), uint32(W), uint32(H), blocs);
 
 		const nk_uint64 attendu = NkBlockCompress::BC1Size(uint32(W), uint32(H));
 		std::snprintf(d, sizeof(d), "%llu o pour %dx%d (attendu %llu), contre %d o en RGBA8 : x%.1f",
@@ -676,7 +676,7 @@ int main() {
 		// que l'encodeur est le meilleur du monde (il ne l'est pas, et c'est dit
 		// dans son en-tete).
 		NkVector<nk_uint8> decode;
-		NkBlockCompress::DecoderBC1(blocs.Data(), uint32(W), uint32(H), decode);
+		NkBlockCompress::DecodeBC1(blocs.Data(), uint32(W), uint32(H), decode);
 		const float64 psnr = NkBlockCompress::PSNR(serre.Data(), decode.Data(), uint32(W), uint32(H));
 		const nk_uint32 pire = NkBlockCompress::MaxDifference(serre.Data(), decode.Data(), uint32(W), uint32(H));
 		std::snprintf(d, sizeof(d), "PSNR %.2f dB (seuil 25), ecart max %u niveaux sur 255", psnr, pire);

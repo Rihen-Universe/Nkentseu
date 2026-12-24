@@ -637,10 +637,10 @@ namespace nkentseu {
 			NK_PrimType_Offset,	 ///< feOffset
 			NK_PrimType_Flood,		 ///< feFlood
 			NK_PrimType_Composite, ///< feComposite
-			NK_PrimType_ColorMatrix,	 ///< feColorMatrix
+			NK_PrimType_Color_Matrix,	 ///< feColorMatrix
 			NK_PrimType_Blend,		 ///< feBlend
 			NK_PrimType_Merge,	 ///< feMerge (+ feMergeNode)
-			NK_PrimType_DropShadow		 ///< feDropShadow (raccourci)
+			NK_PrimType_Drop_Shadow		 ///< feDropShadow (raccourci)
 		};
 
 		/// L'operateur de feComposite (Porter-Duff) ou de feBlend.
@@ -3267,13 +3267,13 @@ namespace nkentseu {
 					else if (std::strcmp(tagBuf, "feComposite") == 0)
 						p.type = PrimType::NK_PrimType_Composite;
 					else if (std::strcmp(tagBuf, "feColorMatrix") == 0)
-						p.type = PrimType::NK_PrimType_ColorMatrix;
+						p.type = PrimType::NK_PrimType_Color_Matrix;
 					else if (std::strcmp(tagBuf, "feBlend") == 0)
 						p.type = PrimType::NK_PrimType_Blend;
 					else if (std::strcmp(tagBuf, "feMerge") == 0)
 						p.type = PrimType::NK_PrimType_Merge;
 					else if (std::strcmp(tagBuf, "feDropShadow") == 0)
-						p.type = PrimType::NK_PrimType_DropShadow;
+						p.type = PrimType::NK_PrimType_Drop_Shadow;
 					else {
 						if (skips.Record(tagBuf))
 							logger.Warn("[SVG] primitive de filtre non geree, sautee : <{0}> -- le graphe "
@@ -3305,7 +3305,7 @@ namespace nkentseu {
 						p.gapX = ParseFloat(pp, &pp);
 						pp = SkipWSComma(pp);
 						p.gapY = (*pp) ? ParseFloat(pp, &pp) : p.gapX;
-					} else if (p.type == PrimType::NK_PrimType_DropShadow) {
+					} else if (p.type == PrimType::NK_PrimType_Drop_Shadow) {
 						p.gapX = p.gapY = 2.f;
 					}
 					p.dx = ParseFloat(FindAttr(attrs, numAttrs, "dx"));
@@ -3342,7 +3342,7 @@ namespace nkentseu {
 					p.k3 = ParseFloat(FindAttr(attrs, numAttrs, "k3"));
 					p.k4 = ParseFloat(FindAttr(attrs, numAttrs, "k4"));
 					// feColorMatrix : type matrix / saturate / hueRotate / luminanceToAlpha
-					if (p.type == PrimType::NK_PrimType_ColorMatrix) {
+					if (p.type == PrimType::NK_PrimType_Color_Matrix) {
 						const char *ty = FindAttr(attrs, numAttrs, "type");
 						const char *va = FindAttr(attrs, numAttrs, "values");
 						for (int32 i = 0; i < 20; ++i)
@@ -5009,7 +5009,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case PrimType::NK_PrimType_ColorMatrix: {
+					case PrimType::NK_PrimType_Color_Matrix: {
 						output = std::move(input);
 						uint8 *d = output.Pixels();
 						const usize n = (usize)W * (usize)H;
@@ -5066,7 +5066,7 @@ namespace nkentseu {
 						}
 						break;
 					}
-					case PrimType::NK_PrimType_DropShadow: {
+					case PrimType::NK_PrimType_Drop_Shadow: {
 						// LE RACCOURCI, exprime avec les memes briques : l'alpha de
 						// l'entree, floute, decale, teinte, puis l'entree PAR-DESSUS.
 						NkImage shadow = AlphaOnly(input);

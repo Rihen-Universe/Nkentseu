@@ -312,10 +312,10 @@ namespace nkentseu {
 
 			const NkImagePixelFormat fmt = hdr.Format();
 			const uint8 *row = hdr.RowPtr(py);
-			if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F) {
+			if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
 				const float *p = (const float *)row + (size_t)px * 3;
 				return {p[0], p[1], p[2]};
-			} else if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F) {
+			} else if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F) {
 				const float *p = (const float *)row + (size_t)px * 4;
 				return {p[0], p[1], p[2]};
 			}
@@ -2199,7 +2199,7 @@ namespace nkentseu {
 				return false;
 			}
 			logger.Infof("[NkEnvironmentSystem] LoadFromHDR : '%s' (%dx%d, %s)\n", path.CStr(), hdr.Width(),
-						 hdr.Height(), hdr.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F ? "RGB96F" : "RGBA128F");
+						 hdr.Height(), hdr.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F ? "RGB96F" : "RGBA128F");
 
 			const uint32 irrSize = mCfg.irradianceSize > 0 ? mCfg.irradianceSize : 32;
 			const uint32 prefSize = mCfg.prefilterSize > 0 ? mCfg.prefilterSize : 128;
@@ -2353,7 +2353,7 @@ namespace nkentseu {
 				for (uint32 yy = 0; yy < hh; ++yy) {
 					const uint8 *row = hdr.RowPtr((int32)yy);
 					float *dst = rgba.data() + (size_t)yy * hw * 4;
-					if (hfmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F) {
+					if (hfmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
 						const float *s = (const float *)row;
 						for (uint32 xx = 0; xx < hw; ++xx) {
 							dst[xx * 4 + 0] = s[xx * 3 + 0];
@@ -2361,7 +2361,7 @@ namespace nkentseu {
 							dst[xx * 4 + 2] = s[xx * 3 + 2];
 							dst[xx * 4 + 3] = 1.f;
 						}
-					} else { // NK_ImagePixelFormat_RGBA128F (garanti par le check format plus haut)
+					} else { // NK_ImagePixelFormat_RGBA128_F (garanti par le check format plus haut)
 						std::memcpy(dst, row, (size_t)hw * 4 * sizeof(float));
 					}
 				}

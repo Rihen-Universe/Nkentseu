@@ -62,7 +62,7 @@ namespace nkentseu {
 			 * @param size  Taille en octets.
 			 * @return L'image décodée PAR VALEUR, ou une image INVALIDE
 			 *         (IsValid()==false) en cas d'échec. Rien à libérer à la main.
-			 *         Formats de sortie : NK_ImagePixelFormat_Gray8 (grayscale) ou NK_ImagePixelFormat_RGB24 (couleur).
+			 *         Formats de sortie : NK_ImagePixelFormat_Gray_8 (grayscale) ou NK_ImagePixelFormat_RGB24 (couleur).
 			 *         Supporte baseline (SOF0) ET progressif (SOF2), 4:4:4 / 4:2:2 /
 			 *         4:2:0 / 4:1:1 / 4:4:0, restart markers (DRI/RSTn).
 			 *         Redresse selon l'EXIF. Un progressif sans marque de fin est refusé ; un baseline abîmé est rendu

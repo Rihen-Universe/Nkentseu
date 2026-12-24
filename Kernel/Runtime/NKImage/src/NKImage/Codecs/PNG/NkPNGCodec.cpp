@@ -314,7 +314,7 @@ namespace nkentseu {
 		else
 			outN = 4;
 
-		const NkImagePixelFormat fmt = outN == 1   ? NkImagePixelFormat::NK_ImagePixelFormat_Gray8
+		const NkImagePixelFormat fmt = outN == 1   ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8
 									   : outN == 2 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16
 									   : outN == 3 ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
 												   : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;

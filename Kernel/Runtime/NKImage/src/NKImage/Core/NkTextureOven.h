@@ -114,15 +114,15 @@ namespace nkentseu {
 			 */
 			[[nodiscard]] static nk_uint32 CodeFormat(NkImagePixelFormat f, bool srgb) noexcept {
 				switch (f) {
-					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
 						return NKTEXFMT_R8_UNORM;
 					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 						return NKTEXFMT_RG8_UNORM;
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 						return srgb ? nk_uint32(NKTEXFMT_RGBA8_SRGB) : nk_uint32(NKTEXFMT_RGBA8_UNORM);
-					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F:
 						return NKTEXFMT_RGBA32_FLOAT;
-					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F:
 						return NKTEXFMT_RGB32_FLOAT;
 					default:
 						// NK_ImagePixelFormat_RGB24 tombe ici EXPRES : il faut le convertir en
@@ -141,8 +141,8 @@ namespace nkentseu {
 				switch (f) {
 					case NkImagePixelFormat::NK_ImagePixelFormat_RGB24:
 						return NkImagePixelFormat::NK_ImagePixelFormat_RGBA32; // pas de RGB8 cote GPU
-					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
-						return NkImagePixelFormat::NK_ImagePixelFormat_RGB96F; // NK_RGB32_FLOAT existe
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F:
+						return NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F; // NK_RGB32_FLOAT existe
 					default:
 						return f;
 				}
@@ -226,7 +226,7 @@ namespace nkentseu {
 						"elles, il n'est pas livre";
 				} else if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 &&
 						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 &&
-						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray8 &&
+						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 &&
 						   img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16) {
 					r = "format non 8 bits par canal (HDR) : BC1 ne s'y applique pas";
 				} else {
@@ -363,7 +363,7 @@ namespace nkentseu {
 					// RGBA32 (le RGB24 a ete converti en 1.).
 					for (nk_size i = 0; i < widths.Size(); ++i) {
 						NkVector<nk_uint8> blocks;
-						NkBlockCompress::EncoderBC1(bytes[i].Data(), widths[i], heights[i], blocks);
+						NkBlockCompress::EncodeBC1(bytes[i].Data(), widths[i], heights[i], blocks);
 						bytes[i] = std::move(blocks);
 					}
 					codeFinal = requested;

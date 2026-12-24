@@ -365,8 +365,8 @@ int main(int argc, char **argv) {
 				alphaUtile = true;
 
 		NkVector<nk_uint8> blocs, decode;
-		NkBlockCompress::EncoderBC1(serre.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), blocs);
-		NkBlockCompress::DecoderBC1(blocs.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), decode);
+		NkBlockCompress::EncodeBC1(serre.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), blocs);
+		NkBlockCompress::DecodeBC1(blocs.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), decode);
 		const float64 psnr =
 			NkBlockCompress::PSNR(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
 		const nk_uint32 pire =

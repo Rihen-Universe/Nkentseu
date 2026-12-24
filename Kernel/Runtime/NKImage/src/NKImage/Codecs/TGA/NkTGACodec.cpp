@@ -88,7 +88,7 @@ namespace nkentseu {
 		if (channels == 0)
 			return NkImage();
 
-		const NkImagePixelFormat fmt = (channels == 1)	 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray8
+		const NkImagePixelFormat fmt = (channels == 1)	 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8
 									   : (channels == 3) ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
 														 : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 

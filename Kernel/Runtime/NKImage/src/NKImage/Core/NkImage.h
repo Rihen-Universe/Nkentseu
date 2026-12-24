@@ -32,23 +32,23 @@ namespace nkentseu {
 	 * @brief Format d'un pixel en mémoire CPU : nombre de canaux, type et taille de chaque canal.
 	 *
 	 * LDR (Low Dynamic Range, entiers 8 bits par canal) :
-	 *   NK_ImagePixelFormat_Gray8     — 1 octet/pixel  : luminance
+	 *   NK_ImagePixelFormat_Gray_8     — 1 octet/pixel  : luminance
 	 *   NK_ImagePixelFormat_Gray_A16  — 2 octets/pixel : luminance + alpha
 	 *   NK_ImagePixelFormat_RGB24     — 3 octets/pixel : rouge, vert, bleu
 	 *   NK_ImagePixelFormat_RGBA32    — 4 octets/pixel : rouge, vert, bleu, alpha
 	 *
 	 * HDR (High Dynamic Range, flottants 32 bits par canal) :
-	 *   NK_ImagePixelFormat_RGB96F    — 12 octets/pixel : RGB flottant
-	 *   NK_ImagePixelFormat_RGBA128F  — 16 octets/pixel : RGBA flottant
+	 *   NK_ImagePixelFormat_RGB96_F    — 12 octets/pixel : RGB flottant
+	 *   NK_ImagePixelFormat_RGBA128_F  — 16 octets/pixel : RGBA flottant
 	 */
 	enum class NkImagePixelFormat : uint8 {
 		NK_ImagePixelFormat_Unknown = 0,
-		NK_ImagePixelFormat_Gray8 = 1,
+		NK_ImagePixelFormat_Gray_8 = 1,
 		NK_ImagePixelFormat_Gray_A16 = 2,
 		NK_ImagePixelFormat_RGB24 = 3,
 		NK_ImagePixelFormat_RGBA32 = 4,
-		NK_ImagePixelFormat_RGBA128F = 5,
-		NK_ImagePixelFormat_RGB96F = 6,
+		NK_ImagePixelFormat_RGBA128_F = 5,
+		NK_ImagePixelFormat_RGB96_F = 6,
 	};
 
 	/**
@@ -59,7 +59,7 @@ namespace nkentseu {
 	 */
 	NKIMG_INLINE constexpr int32 ChannelsOf(NkImagePixelFormat f) noexcept {
 		switch (f) {
-			case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
 				return 1;
 			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 				return 2;
@@ -67,9 +67,9 @@ namespace nkentseu {
 				return 3;
 			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 				return 4;
-			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F:
 				return 4;
-			case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F:
 				return 3;
 			default:
 				return 0;
@@ -85,7 +85,7 @@ namespace nkentseu {
 	 */
 	NKIMG_INLINE constexpr int32 BytesPerPixelOf(NkImagePixelFormat f) noexcept {
 		switch (f) {
-			case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
+			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
 				return 1;
 			case NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16:
 				return 2;
@@ -93,9 +93,9 @@ namespace nkentseu {
 				return 3;
 			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA32:
 				return 4;
-			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F:
 				return 16;
-			case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F:
+			case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F:
 				return 12;
 			default:
 				return 0;
@@ -140,7 +140,7 @@ namespace nkentseu {
 	 *   NK_ResizeFilter_Nearest   — plus proche voisin (rapide, effet pixelisé)
 	 *   NK_ResizeFilter_Bilinear  — bilinéaire (bon compromis qualité/vitesse, défaut)
 	 *   NK_ResizeFilter_Bicubic   — bicubique (meilleure qualité, plus lent)
-	 *   NK_ResizeFilter_Lanczos3  — Lanczos-3 (qualité maximale, lent)
+	 *   NK_ResizeFilter_Lanczos_3  — Lanczos-3 (qualité maximale, lent)
 	 *   NK_ResizeFilter_Area      — moyenne par cellule, pondérée par l'alpha (réduction sans crénelage,
 	 *                  sans halo de la couleur du fond sur les bords transparents)
 	 */
@@ -148,7 +148,7 @@ namespace nkentseu {
 		NK_ResizeFilter_Nearest,
 		NK_ResizeFilter_Bilinear,
 		NK_ResizeFilter_Bicubic,
-		NK_ResizeFilter_Lanczos3,
+		NK_ResizeFilter_Lanczos_3,
 		NK_ResizeFilter_Area,
 	};
 
@@ -615,7 +615,7 @@ namespace nkentseu {
 			 * @brief Copie une sous-région de `src` dans une sous-région de *this en choisissant le filtre de mise à l'échelle.
 			 *
 			 * Filtres honorés : NK_ResizeFilter_Nearest ; NK_ResizeFilter_Area (images 8 bits, moyenne pondérée par
-			 * l'alpha) ; NK_ResizeFilter_Lanczos3 (images 8 bits) ; tout autre cas, Bicubic compris, en bilinéaire.
+			 * l'alpha) ; NK_ResizeFilter_Lanczos_3 (images 8 bits) ; tout autre cas, Bicubic compris, en bilinéaire.
 			 *
 			 * @param src       Image source, de même format de pixel que *this.
 			 * @param srcRegion Région à lire dans src ; largeur ou hauteur nulle = toute l'image src.
@@ -778,7 +778,7 @@ namespace nkentseu {
 			 * @return true pour un format flottant 32 bits par canal.
 			 */
 			NKIMG_INLINE bool IsHDR() const noexcept {
-				return mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F;
+				return mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F;
 			}
 
 			/**

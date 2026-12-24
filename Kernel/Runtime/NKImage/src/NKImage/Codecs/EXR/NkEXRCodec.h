@@ -35,9 +35,9 @@
  *             (Ce paragraphe disait « non implémentée dans v0 » : périmé.)
  *
  * @Pixel_output
- *  - 3 canaux (R/G/B ou Y/RY/BY)  -> NK_ImagePixelFormat_RGB96F   (3 * float32)
- *  - 4 canaux (R/G/B/A)           -> NK_ImagePixelFormat_RGBA128F (4 * float32)
- *  - 1 canal  (Y ou Z seul)       -> NK_ImagePixelFormat_RGB96F  (R=G=B=valeur)
+ *  - 3 canaux (R/G/B ou Y/RY/BY)  -> NK_ImagePixelFormat_RGB96_F   (3 * float32)
+ *  - 4 canaux (R/G/B/A)           -> NK_ImagePixelFormat_RGBA128_F (4 * float32)
+ *  - 1 canal  (Y ou Z seul)       -> NK_ImagePixelFormat_RGB96_F  (R=G=B=valeur)
  *
  *  Le caller peut ensuite passer le NkImage a NkHDRCodec::ConvertToTexture()
  *  pour obtenir un RGBA8 tone-mappe (Reinhard + gamma).

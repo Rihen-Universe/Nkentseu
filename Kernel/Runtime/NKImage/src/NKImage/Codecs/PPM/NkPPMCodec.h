@@ -13,8 +13,8 @@ namespace nkentseu {
 		public:
 			/**
 			 * @brief Décode un fichier Netpbm (PBM, PGM ou PPM, variantes P1 à P6) en mémoire.
-			 * P1/P4 : bitmap noir/blanc → NK_ImagePixelFormat_Gray8
-			 * P2/P5 : grayscale → NK_ImagePixelFormat_Gray8
+			 * P1/P4 : bitmap noir/blanc → NK_ImagePixelFormat_Gray_8
+			 * P2/P5 : grayscale → NK_ImagePixelFormat_Gray_8
 			 * P3/P6 : RGB couleur → NK_ImagePixelFormat_RGB24
 			 * @param data Contenu complet du fichier, lu pendant l'appel seulement.
 			 * @param size Taille de `data` en octets.

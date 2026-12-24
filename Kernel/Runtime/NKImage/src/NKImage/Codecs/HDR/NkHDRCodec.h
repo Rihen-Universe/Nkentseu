@@ -59,7 +59,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Convertit une image HDR (RGB96F) en texture RGBA8 avec tone mapping.
-			 * @param hdrImage   Image HDR valide au format NK_ImagePixelFormat_RGB96F.
+			 * @param hdrImage   Image HDR valide au format NK_ImagePixelFormat_RGB96_F.
 			 * @param exposure   Facteur d’exposition supplémentaire (optionnel, défaut = 1.0).
 			 * @param gamma      Correction gamma (défaut = 2.2). Si <= 0, pas de gamma.
 			 * @return           Nouvelle image NkImage au format NK_ImagePixelFormat_RGBA32, rendue PAR VALEUR

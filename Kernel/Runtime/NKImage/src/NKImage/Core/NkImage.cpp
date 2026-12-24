@@ -1693,7 +1693,7 @@ namespace nkentseu {
 
 		// Conversion de canaux si demandee et differente du decodage natif
 		if (desired > 0 && desired != img.Channels()) {
-			NkImagePixelFormat tgt = desired == 1	? NkImagePixelFormat::NK_ImagePixelFormat_Gray8
+			NkImagePixelFormat tgt = desired == 1	? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8
 									 : desired == 2 ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16
 									 : desired == 3 ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
 													: NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
@@ -1840,7 +1840,7 @@ namespace nkentseu {
 			for (int32 x = 0; x < img.mWidth; ++x) {
 				uint8 *p = row + x * bpp;
 				switch (fmt) {
-					case NkImagePixelFormat::NK_ImagePixelFormat_Gray8:
+					case NkImagePixelFormat::NK_ImagePixelFormat_Gray_8:
 						// Luminance perceptuelle (pas de canal alpha)
 						p[0] = nkY(cr, cg, cb);
 						break;
@@ -1863,7 +1863,7 @@ namespace nkentseu {
 						p[3] = ca;
 						break;
 
-					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96F: {
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F: {
 						// Encode la couleur en flottant normalisé [0.0, 1.0]
 						// L'alpha est ignoré (format sans canal alpha)
 						float *fp = reinterpret_cast<float *>(p);
@@ -1872,7 +1872,7 @@ namespace nkentseu {
 						fp[2] = cb / 255.0f;
 						break;
 					}
-					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F: {
+					case NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F: {
 						float *fp = reinterpret_cast<float *>(p);
 						fp[0] = cr / 255.0f;
 						fp[1] = cg / 255.0f;
@@ -1897,7 +1897,7 @@ namespace nkentseu {
 		NkImagePixelFormat fmt;
 		switch (desiredChannels) {
 			case 1:
-				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray8;
+				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray_8;
 				break;
 			case 2:
 				fmt = NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16;
@@ -2918,10 +2918,10 @@ namespace nkentseu {
 			return true;
 		}
 
-		if (filter == NkResizeFilter::NK_ResizeFilter_Lanczos3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
+		if (filter == NkResizeFilter::NK_ResizeFilter_Lanczos_3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
 			// ── Lanczos-3, separable (27/11/2026, ludo-25 pour NKORA) ─────────────
 			//
-			// Avant : NK_ResizeFilter_Lanczos3 tombait sur le bilineaire (4 voisins, « pas encore
+			// Avant : NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire (4 voisins, « pas encore
 			// implemente ») : en reduction au-dela de 2 il saute des pixels (crenelage),
 			// et NKORA, qui met les boutons de sa direction artistique a la taille de
 			// l'ecran, en sortait des bords qui s'ecartaient de la source.
@@ -3094,9 +3094,9 @@ namespace nkentseu {
 			}
 
 		} else {
-			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos3) ─────
+			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos_3) ─────
 			//
-			// Note : NK_ResizeFilter_Bicubic et NK_ResizeFilter_Lanczos3 ne sont pas encore implémentés ici.
+			// Note : NK_ResizeFilter_Bicubic et NK_ResizeFilter_Lanczos_3 ne sont pas encore implémentés ici.
 			// Ils tombent en fallback bilinéaire, ce qui est correct et safe.
 			// L'implémentation bicubique/lanczos peut être ajoutée sans changer
 			// l'interface : il suffit d'un switch sur `filter` ici.
@@ -3203,7 +3203,7 @@ namespace nkentseu {
 	 * Implémentation :
 	 *   NK_ResizeFilter_Nearest  : accès direct au pixel le plus proche (O(nw*nh)).
 	 *   NK_ResizeFilter_Bilinear : interpolation sur 4 voisins avec pondération bilinéaire.
-	 *   NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos3 : fallback bilinéaire (non encore implémentés).
+	 *   NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos_3 : fallback bilinéaire (non encore implémentés).
 	 *   NK_ResizeFilter_Area : moyenne par cellule pondérée par l'alpha (formats 8 bits).
 	 *
 	 * Les coordonnées sources fractionnaires sont centrées sur les pixels
@@ -3250,7 +3250,7 @@ namespace nkentseu {
 		dst.mSrcFmt = mSrcFmt;
 
 		const int32 ch = ChannelsOf(mFormat);
-		const bool floatImage = (mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96F);
+		const bool floatImage = (mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
 
 		for (int32 y = 0; y < nh; ++y) {
 			// Les deux lignes sources du bloc. Sur une hauteur impaire la
