@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
 	printf("Décodé NKMedia : %d trames, %d échantillons (48 kHz mono)\n", nFramesTot, (int)myPcm.Size());
 
 	// 3) Référence ffmpeg (WAV float 48 kHz).
-	audio::AudioSample ref = audio::AudioLoader::Load(argv[2]);
+	audio::NkAudioSample ref = audio::NkAudioLoader::Load(argv[2]);
 	if (!ref.IsValid()) {
 		printf("[ERREUR] chargement référence : %s\n", argv[2]);
 		return 1;
@@ -114,7 +114,7 @@ int main(int argc, char **argv) {
 	const double rmsRef = n > 0 ? ::sqrt(er / n) : 0.0;
 	const double rmsMy = n > 0 ? ::sqrt(em / n) : 0.0;
 	const double corr = (er > 0 && em > 0) ? dot / (::sqrt(er) * ::sqrt(em)) : 0.0;
-	audio::AudioLoader::Free(ref);
+	audio::NkAudioLoader::Free(ref);
 
 	printf("\n=== COMPARAISON (n=%d) ===\n", n);
 	printf("  RMS reference : %.5f\n", rmsRef);

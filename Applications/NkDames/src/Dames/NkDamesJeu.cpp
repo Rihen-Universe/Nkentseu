@@ -401,7 +401,7 @@ namespace nkentseu {
 				if (e.GetKey() == NkKey::NK_MEDIA_VOLUME_UP ||
 					e.GetKey() == NkKey::NK_MEDIA_VOLUME_DOWN ||
 					e.GetKey() == NkKey::NK_MEDIA_MUTE) {
-					auto &moteur = audio::AudioEngine::Instance();
+					auto &moteur = audio::NkAudioEngine::Instance();
 					const float32 courant = moteur.GetMasterVolume();
 					float32 vise = courant;
 					if (e.GetKey() == NkKey::NK_MEDIA_MUTE) {

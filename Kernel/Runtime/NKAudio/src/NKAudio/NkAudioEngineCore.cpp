@@ -18,7 +18,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKLogger/NkLog.h"
-#include "NKThreading/NKThreading.h" // threading::Yield (AttendreFinDuBloc)
+#include "NKThreading/NKThreading.h" // threading::Yield (WaitForBlockEnd)
 
 #include <cmath>
 #include <cstring>
@@ -28,8 +28,8 @@ namespace {
 
 	// (24/11/2026) Profondeur des blocs audio sur CE fil : > 0 pendant AudioCallback. Un retrait d'effet demande
 	// depuis le bloc lui-meme (rappel procedural, Process d'un effet) ne doit pas attendre la fin du bloc : ce
-	// serait s'attendre soi-meme. Voir Impl::AttendreFinDuBloc.
-	thread_local nkentseu::int32 tProfondeurBlocAudio = 0;
+	// serait s'attendre soi-meme. Voir Impl::WaitForBlockEnd.
+	thread_local nkentseu::int32 tAudioBlockDepth = 0;
 
 	inline nkentseu::float32 Clampf(nkentseu::float32 v, nkentseu::float32 lo, nkentseu::float32 hi) {
 		return v < lo ? lo : (v > hi ? hi : v);
@@ -95,7 +95,7 @@ namespace nkentseu {
 		 * @brief Calcule les paramètres spatiaux (pan 3D, Doppler, atténuation)
 		 * @internal
 		 */
-		static SpatialResult CalculateSpatial(const AudioSource3D &source, const AudioListener3D &listener) {
+		static SpatialResult CalculateSpatial(const NkAudioSource3D &source, const NkAudioListener3D &listener) {
 			SpatialResult result;
 			result.leftGain = 1.0f;
 			result.rightGain = 1.0f;
@@ -104,7 +104,7 @@ namespace nkentseu {
 
 			if (!source.positional) {
 				// Audio 2D : panning simple
-				float32 pan = Clampf(0.0f, -1.0f, 1.0f); // VoiceParams.pan géré ailleurs
+				float32 pan = Clampf(0.0f, -1.0f, 1.0f); // NkVoiceParams.pan géré ailleurs
 				result.leftGain = Clampf(1.0f - pan, 0.0f, 1.0f);
 				result.rightGain = Clampf(1.0f + pan, 0.0f, 1.0f);
 				return result;
@@ -118,10 +118,10 @@ namespace nkentseu {
 
 			// Atténuation selon le modèle
 			switch (source.attenuationModel) {
-				case AttenuationModel::NONE:
+				case NkAttenuationModel::NK_AttenuationModel_None:
 					result.distanceAttenuation = 1.0f;
 					break;
-				case AttenuationModel::INVERSE:
+				case NkAttenuationModel::NK_AttenuationModel_Inverse:
 					if (distance < source.minDistance) {
 						result.distanceAttenuation = 1.0f;
 					} else if (distance > source.maxDistance) {
@@ -132,12 +132,12 @@ namespace nkentseu {
 							(source.minDistance + source.rolloffFactor * (distance - source.minDistance));
 					}
 					break;
-				case AttenuationModel::LINEAR:
+				case NkAttenuationModel::NK_AttenuationModel_Linear:
 					result.distanceAttenuation = Clampf(1.0f - source.rolloffFactor * (distance - source.minDistance) /
 																   (source.maxDistance - source.minDistance),
 														0.0f, 1.0f);
 					break;
-				case AttenuationModel::EXPONENTIAL:
+				case NkAttenuationModel::NK_AttenuationModel_Exponential:
 					if (distance < source.minDistance) {
 						result.distanceAttenuation = 1.0f;
 					} else {
@@ -177,7 +177,7 @@ namespace nkentseu {
 			panAngle = Clampf(panAngle, -1.0f, 1.0f);
 			// (2026-10-09) 0.125 * 2pi = pi/4 : l'angle va de 0 (gauche) a pi/2 (droite), pi/4 devant.
 			// Avec 0.25, il allait jusqu'a pi : une source devant sortait toute a droite et une
-			// source a droite sortait a gauche (cos(pi) = -1). Mesure : TestPanoramique3D.
+			// source a droite sortait a gauche (cos(pi) = -1). Mesure : TestPanning3D.
 			float32 panRadians = (panAngle + 1.0f) * 0.125f * TWO_PI; // [0, π/2]
 			result.leftGain = NkCosf(panRadians);
 			result.rightGain = NkSinf(panRadians);
@@ -204,11 +204,11 @@ namespace nkentseu {
 		struct Voice {
 				// ── Identité ────────────────────────────────────────────────────
 				uint32 id = AUDIO_INVALID_ID;
-				VoiceState state = VoiceState::FREE;
+				NkVoiceState state = NkVoiceState::NK_VoiceState_Free;
 				int32 priority = 128;
 
 				// ── Source audio ─────────────────────────────────────────────
-				const AudioSample *sample = nullptr; ///< Non-owning
+				const NkAudioSample *sample = nullptr; ///< Non-owning
 				usize readPos = 0;					 ///< Frame position courante
 				bool isProcedural = false;
 
@@ -226,11 +226,11 @@ namespace nkentseu {
 				float32 subFramePos = 0.0f;	  // position sous-frame pour pitch
 
 				// ── Effets DSP ────────────────────────────────────────────────
-				IAudioEffect *effects[AUDIO_MAX_EFFECTS_PER_VOICE] = {};
+				NkIAudioEffect *effects[AUDIO_MAX_EFFECTS_PER_VOICE] = {};
 				int32 effectCount = 0;
 
 				// ── Audio 3D ──────────────────────────────────────────────────
-				AudioSource3D source3d;
+				NkAudioSource3D source3d;
 
 				// ── Routing bus ──────────────────────────────────────────────
 				NkAudioBus *bus = nullptr; ///< Bus de routage (nullptr = direct master)
@@ -246,11 +246,11 @@ namespace nkentseu {
 				int32 hrtfDelayPos = 0;
 
 				// ── Callback procédural ───────────────────────────────────────
-				AudioEngine::ProceduralCallback proceduralCallback;
+				NkAudioEngine::ProceduralCallback proceduralCallback;
 
 				void Reset() {
 					id = AUDIO_INVALID_ID;
-					state = VoiceState::FREE;
+					state = NkVoiceState::NK_VoiceState_Free;
 					sample = nullptr;
 					readPos = 0;
 					subFramePos = 0.0f;
@@ -281,13 +281,13 @@ namespace nkentseu {
 		// IMPLÉMENTATION CACHÉE (PIMPL)
 		// ====================================================================
 
-		struct AudioEngine::Impl {
+		struct NkAudioEngine::Impl {
 				// ── Configuration ──────────────────────────────────────────────
-				AudioEngineConfig config;
+				NkAudioEngineConfig config;
 				bool initialized = false;
 
 				// ── Backend ────────────────────────────────────────────────────
-				IAudioBackend *backend = nullptr;
+				NkIAudioBackend *backend = nullptr;
 
 				// ── Pool de voix ───────────────────────────────────────────────
 				Voice voices[AUDIO_MAX_VOICES];
@@ -295,12 +295,12 @@ namespace nkentseu {
 				int32 activeCount = 0;
 
 				// ── Listener ──────────────────────────────────────────────────
-				AudioListener3D listener;
+				NkAudioListener3D listener;
 
 				// ── Effets master ─────────────────────────────────────────────
-				IAudioEffect *masterEffects[AUDIO_MAX_MASTER_EFFECTS] = {};
+				NkIAudioEffect *masterEffects[AUDIO_MAX_MASTER_EFFECTS] = {};
 				int32 masterEffectCount = 0;
-				LimiterEffect *autoMasterLimiter = nullptr; ///< Cree par engine si config.enableMasterLimiter
+				NkLimiterEffect *autoMasterLimiter = nullptr; ///< Cree par engine si config.enableMasterLimiter
 
 				// ── HRTF dataset ──────────────────────────────────────────────
 				NkHrtfDataset hrtfDataset; ///< Charge via LoadHrtfDataset()
@@ -353,8 +353,8 @@ namespace nkentseu {
 				// ── Volume master ─────────────────────────────────────────────
 				float32 masterVolume = 1.0f;
 
-				// (06/12/2026, mobile-suite-1) la sortie suspendue (SuspendreSortie : le flux du backend en pause)
-				bool sortieSuspendue = false;
+				// (06/12/2026, mobile-suite-1) la sortie suspendue (SuspendOutput : le flux du backend en pause)
+				bool outputSuspended = false;
 
 				// ── Atomics pour communication inter-thread ───────────────────
 				NkAtomic<bool> shutdownRequested;
@@ -365,26 +365,26 @@ namespace nkentseu {
 				// la main. Or le fil audio a pu lire le pointeur juste avant le retrait et etre encore dans son
 				// Process : utilisation apres liberation (banc son_course.cpp, mode « detruire » : le seul
 				// volatile de la boucle plante). Le remede est une liberation DIFFEREE : AudioCallback incremente
-				// generationBloc au debut (impaire : un bloc est en cours) et a la fin (paire) ; apres un retrait,
-				// AttendreFinDuBloc attend que le bloc qui a pu lire l'ancienne liste soit fini. Un seul fil mixe a
+				// blockGeneration au debut (impaire : un bloc est en cours) et a la fin (paire) ; apres un retrait,
+				// WaitForBlockEnd attend que le bloc qui a pu lire l'ancienne liste soit fini. Un seul fil mixe a
 				// la fois (le dorsal, ou RenderToBuffer, pas les deux ensemble).
-				NkAtomic<int64> generationBloc{0};
+				NkAtomic<int64> blockGeneration{0};
 
-				void AttendreFinDuBloc() noexcept {
-					if (tProfondeurBlocAudio > 0) {
+				void WaitForBlockEnd() noexcept {
+					if (tAudioBlockDepth > 0) {
 						return; // appele depuis le bloc : le pointeur retire ne sera plus lu apres ce bloc
 					}
 					// FetchAdd(0) plutot que Load : une operation lecture-ecriture prend place dans l'ordre total
-					// des modifications de generationBloc, APRES l'ecriture qui a retire le pointeur. Si elle rend
+					// des modifications de blockGeneration, APRES l'ecriture qui a retire le pointeur. Si elle rend
 					// une valeur paire, aucun bloc n'est en cours et le prochain lira la liste a jour ; impaire,
 					// le bloc en cours a pu lire l'ancienne : on attend que la generation change.
-					const int64 g = generationBloc.FetchAdd(0);
+					const int64 g = blockGeneration.FetchAdd(0);
 					if ((g & 1) == 0) {
 						return;
 					}
-					int32 tours = 0;
-					while (generationBloc.Load() == g) {
-						if (++tours > 64) {
+					int32 spins = 0;
+					while (blockGeneration.Load() == g) {
+						if (++spins > 64) {
 							threading::Yield(); // le bloc dure de quelques microsecondes a une periode
 						}
 					}
@@ -395,7 +395,7 @@ namespace nkentseu {
 				Voice *AcquireVoice(int32 priority) {
 					// Cherche une voix FREE
 					for (int32 i = 0; i < config.maxVoices; ++i) {
-						if (voices[i].state == VoiceState::FREE) {
+						if (voices[i].state == NkVoiceState::NK_VoiceState_Free) {
 							voices[i].Reset();
 							voices[i].id = nextId++;
 							if (nextId == AUDIO_INVALID_ID)
@@ -409,7 +409,7 @@ namespace nkentseu {
 					// Pool plein : voler la voix de plus basse priorité et d'état non-critique
 					Voice *victim = nullptr;
 					for (int32 i = 0; i < config.maxVoices; ++i) {
-						if (voices[i].priority <= priority && voices[i].state != VoiceState::STOPPING) {
+						if (voices[i].priority <= priority && voices[i].state != NkVoiceState::NK_VoiceState_Stopping) {
 							if (!victim || voices[i].priority < victim->priority) {
 								victim = &voices[i];
 							}
@@ -428,11 +428,11 @@ namespace nkentseu {
 					return nullptr; // Pool vraiment plein, priorité insuffisante
 				}
 
-				Voice *FindVoice(AudioHandle handle) {
+				Voice *FindVoice(NkAudioHandle handle) {
 					if (!handle.IsValid())
 						return nullptr;
 					for (int32 i = 0; i < config.maxVoices; ++i) {
-						if (voices[i].id == handle.id && voices[i].state != VoiceState::FREE) {
+						if (voices[i].id == handle.id && voices[i].state != NkVoiceState::NK_VoiceState_Free) {
 							return &voices[i];
 						}
 					}
@@ -451,17 +451,17 @@ namespace nkentseu {
 				// sortie par SOUS-BLOCS <= capacite. L'etat des voix (readPos, filtres) avance
 				// naturellement d'un sous-bloc au suivant -> audio continu, correct sur TOUS les OS.
 				void AudioCallback(float32 *outputBuffer, int32 frameCount, int32 channels) {
-					// (24/11/2026) La generation des blocs encadre TOUT le mixage (voir AttendreFinDuBloc).
-					if (tProfondeurBlocAudio++ == 0) {
-						generationBloc.FetchAdd(1); // impaire : un bloc est en cours
+					// (24/11/2026) La generation des blocs encadre TOUT le mixage (voir WaitForBlockEnd).
+					if (tAudioBlockDepth++ == 0) {
+						blockGeneration.FetchAdd(1); // impaire : un bloc est en cours
 					}
-					AudioCallbackSousBlocs(outputBuffer, frameCount, channels);
-					if (--tProfondeurBlocAudio == 0) {
-						generationBloc.FetchAdd(1); // paire : le bloc est fini, plus aucun effet retire n'est lu
+					AudioCallbackSubBlocks(outputBuffer, frameCount, channels);
+					if (--tAudioBlockDepth == 0) {
+						blockGeneration.FetchAdd(1); // paire : le bloc est fini, plus aucun effet retire n'est lu
 					}
 				}
 
-				void AudioCallbackSousBlocs(float32 *outputBuffer, int32 frameCount, int32 channels) {
+				void AudioCallbackSubBlocks(float32 *outputBuffer, int32 frameCount, int32 channels) {
 					const int32 maxBlock = (mixBuffer && channels > 0) ? (mixBufferSize / channels) : 0;
 					if (maxBlock <= 0) {
 						memset(outputBuffer, 0, (usize)frameCount * (usize)channels * sizeof(float32));
@@ -493,8 +493,8 @@ namespace nkentseu {
 
 						// PAUSED inclus : une voix en pause ne doit NI avancer NI etre mixee
 						// (sinon le son continue alors que le curseur est fige).
-						if (voice.state == VoiceState::FREE || voice.state == VoiceState::FINISHED ||
-							voice.state == VoiceState::PAUSED)
+						if (voice.state == NkVoiceState::NK_VoiceState_Free || voice.state == NkVoiceState::NK_VoiceState_Finished ||
+							voice.state == NkVoiceState::NK_VoiceState_Paused)
 							continue;
 
 						// Calcul spatial
@@ -542,7 +542,7 @@ namespace nkentseu {
 							voice.proceduralCallback(mixBuffer, frameCount, channels);
 
 						} else if (voice.sample && voice.sample->IsValid()) {
-							const AudioSample &s = *voice.sample;
+							const NkAudioSample &s = *voice.sample;
 							int32 sCh = s.channels;
 
 							// Ratio de rééchantillonnage à la volée : un son à s.sampleRate joué sur un
@@ -556,11 +556,11 @@ namespace nkentseu {
 									: 1.0f;
 							const float32 step = finalPitch * rateRatio; // avance source par frame de sortie
 
-							// Determine la qualite de resampling (LINEAR / SINC_4 / SINC_8)
-							ResamplingQuality rq = config.resamplingQuality;
+							// Determine la qualite de resampling (LINEAR / NK_ResamplingQuality_Sinc_4 / NK_ResamplingQuality_Sinc_8)
+							NkResamplingQuality rq = config.resamplingQuality;
 							// Determine l'ordre Lanczos (a) et le nombre de taps
-							int32 sincOrder = (rq == ResamplingQuality::SINC_8)	  ? 8
-											  : (rq == ResamplingQuality::SINC_4) ? 4
+							int32 sincOrder = (rq == NkResamplingQuality::NK_ResamplingQuality_Sinc_8)	  ? 8
+											  : (rq == NkResamplingQuality::NK_ResamplingQuality_Sinc_4) ? 4
 																				  : 0;
 
 							for (int32 f = 0; f < frameCount; ++f) {
@@ -577,7 +577,7 @@ namespace nkentseu {
 										voice.readPos = srcFrame;
 										voice.subFramePos = 0.0f;
 									} else {
-										voice.state = VoiceState::FINISHED;
+										voice.state = NkVoiceState::NK_VoiceState_Finished;
 										break;
 									}
 								}
@@ -597,7 +597,7 @@ namespace nkentseu {
 										mixBuffer[f * channels + c] = a + (b - a) * frac;
 									}
 								} else {
-									// ── Mode SINC_4 / SINC_8 (Lanczos windowed sinc) ──
+									// ── Mode NK_ResamplingQuality_Sinc_4 / NK_ResamplingQuality_Sinc_8 (Lanczos windowed sinc) ──
 									// Convolution avec kernel Lanczos centre sur frac.
 									// tap n in [-sincOrder+1 .. sincOrder] contribue avec
 									// kernel(n - frac, sincOrder).
@@ -631,17 +631,17 @@ namespace nkentseu {
 						// Appliquer les effets de la voix
 						// (24/11/2026) Meme defaut et meme remede que les effets master plus bas : chaque case lue
 						// UNE fois (AddEffect, RemoveEffect, ClearEffects l'ecrivent depuis le fil principal), et le
-						// retrait attend la fin du bloc (AttendreFinDuBloc). L'ancienne boucle, gardee pour memoire :
+						// retrait attend la fin du bloc (WaitForBlockEnd). L'ancienne boucle, gardee pour memoire :
 						//   for (int32 e = 0; e < voice.effectCount; ++e) {
 						//       if (voice.effects[e] && voice.effects[e]->IsEnabled()) {
 						//           voice.effects[e]->Process(mixBuffer, frameCount, channels);
 						//       }
 						//   }
-						IAudioEffect *const volatile *casesVoix = voice.effects;
+						NkIAudioEffect *const volatile *voiceSlots = voice.effects;
 						for (int32 e = 0; e < voice.effectCount; ++e) {
-							IAudioEffect *const effet = casesVoix[e];
-							if (effet && effet->IsEnabled()) {
-								effet->Process(mixBuffer, frameCount, channels);
+							NkIAudioEffect *const effect = voiceSlots[e];
+							if (effect && effect->IsEnabled()) {
+								effect->Process(mixBuffer, frameCount, channels);
 							}
 						}
 
@@ -679,7 +679,7 @@ namespace nkentseu {
 								voice.fadeProgress++;
 								if (voice.fadeProgress >= voice.fadeOutFrames) {
 									// Fade out termine : voice -> FINISHED (sera cleanup ensuite)
-									voice.state = VoiceState::FINISHED;
+									voice.state = NkVoiceState::NK_VoiceState_Finished;
 								}
 							} else if (voice.fadeInFrames > 0.0f) {
 								// Fade in : 0 -> 1 sur fadeInFrames
@@ -752,18 +752,18 @@ namespace nkentseu {
 					// volatile : le compilateur ne peut pas la refaire plus loin depuis la memoire.
 					// Cela ne suffit pas a la DUREE DE VIE : le pointeur lu ici peut etre retire puis detruit par
 					// l'appelant pendant ce bloc. RemoveMasterEffect et ClearMasterEffects attendent donc la fin du
-					// bloc (AttendreFinDuBloc) avant de rendre la main.
+					// bloc (WaitForBlockEnd) avant de rendre la main.
 					// L'ancienne boucle, gardee pour memoire :
 					//   for (int32 e = 0; e < masterEffectCount; ++e) {
 					//       if (masterEffects[e] && masterEffects[e]->IsEnabled()) {
 					//           masterEffects[e]->Process(outputBuffer, frameCount, channels);
 					//       }
 					//   }
-					IAudioEffect *const volatile *casesMaitres = masterEffects;
+					NkIAudioEffect *const volatile *masterSlots = masterEffects;
 					for (int32 e = 0; e < masterEffectCount; ++e) {
-						IAudioEffect *const effet = casesMaitres[e];
-						if (effet && effet->IsEnabled()) {
-							effet->Process(outputBuffer, frameCount, channels);
+						NkIAudioEffect *const effect = masterSlots[e];
+						if (effect && effect->IsEnabled()) {
+							effect->Process(outputBuffer, frameCount, channels);
 						}
 					}
 
@@ -776,13 +776,13 @@ namespace nkentseu {
 
 					// Nettoyer les voix FINISHED
 					for (int32 v = 0; v < config.maxVoices; ++v) {
-						if (voices[v].state == VoiceState::FINISHED) {
+						if (voices[v].state == NkVoiceState::NK_VoiceState_Finished) {
 							// Decrement compteur du bus pour sidechain tracking
 							if (voices[v].bus) {
 								voices[v].bus->DecrementActiveVoices();
 								voices[v].bus = nullptr;
 							}
-							voices[v].state = VoiceState::FREE;
+							voices[v].state = NkVoiceState::NK_VoiceState_Free;
 							voices[v].id = AUDIO_INVALID_ID;
 							activeCount--;
 							if (activeCount < 0)
@@ -793,15 +793,15 @@ namespace nkentseu {
 		};
 
 		// ====================================================================
-		// AudioEngine — Singleton + Lifecycle
+		// NkAudioEngine — Singleton + Lifecycle
 		// ====================================================================
 
-		AudioEngine &AudioEngine::Instance() {
-			static AudioEngine sInstance;
+		NkAudioEngine &NkAudioEngine::Instance() {
+			static NkAudioEngine sInstance;
 			return sInstance;
 		}
 
-		AudioEngine::AudioEngine() {
+		NkAudioEngine::NkAudioEngine() {
 			// Default-init (pas value-init) : evite l'instanciation des
 			// explicit constructors par defaut sur les NkFunction nested
 			// dans le tableau de Voice. Tous les autres membres ont des
@@ -809,13 +809,13 @@ namespace nkentseu {
 			mImpl = memory::NkGetDefaultAllocator().New<Impl>();
 		}
 
-		AudioEngine::~AudioEngine() {
+		NkAudioEngine::~NkAudioEngine() {
 			if (mImpl->initialized)
 				Shutdown();
 			memory::NkGetDefaultAllocator().Delete(mImpl);
 		}
 
-		bool AudioEngine::Initialize(const AudioEngineConfig &config) {
+		bool NkAudioEngine::Initialize(const NkAudioEngineConfig &config) {
 			if (mImpl->initialized)
 				return true;
 
@@ -838,7 +838,7 @@ namespace nkentseu {
 														  config.allocator, sizeof(float32));
 
 			// Créer le backend
-			mImpl->backend = AudioBackendFactory::CreateByType(config.backend);
+			mImpl->backend = NkAudioBackendFactory::CreateByType(config.backend);
 			if (!mImpl->backend)
 				return false;
 
@@ -913,9 +913,9 @@ namespace nkentseu {
 			// Limiter brick-wall auto sur le bus Master (anti-clip).
 			// Ajoute aux masterEffects (applique sur le mix final).
 			if (config.enableMasterLimiter && mImpl->masterEffectCount < AUDIO_MAX_MASTER_EFFECTS) {
-				LimiterEffect::Params lp;
+				NkLimiterEffect::Params lp;
 				lp.thresholdDb = config.masterLimiterThresholdDb;
-				mImpl->autoMasterLimiter = memory::NkGetDefaultAllocator().New<LimiterEffect>(lp, config.sampleRate);
+				mImpl->autoMasterLimiter = memory::NkGetDefaultAllocator().New<NkLimiterEffect>(lp, config.sampleRate);
 				mImpl->masterEffects[mImpl->masterEffectCount++] = mImpl->autoMasterLimiter;
 			}
 
@@ -923,11 +923,11 @@ namespace nkentseu {
 			return true;
 		}
 
-		void AudioEngine::Shutdown() {
+		void NkAudioEngine::Shutdown() {
 			if (!mImpl->initialized)
 				return;
 
-			mImpl->sortieSuspendue = false; // (06/12/2026, mobile-suite-1) un moteur redemarre part avec sa sortie
+			mImpl->outputSuspended = false; // (06/12/2026, mobile-suite-1) un moteur redemarre part avec sa sortie
 			if (mImpl->backend) {
 				mImpl->backend->Stop();
 				mImpl->backend->Shutdown();
@@ -974,17 +974,17 @@ namespace nkentseu {
 
 		// ────── Audio Buses hierarchiques ────────────────────────────────────
 
-		NkAudioBus *AudioEngine::GetMasterBus() {
+		NkAudioBus *NkAudioEngine::GetMasterBus() {
 			return mImpl ? mImpl->masterBus : nullptr;
 		}
 
-		NkAudioBus *AudioEngine::GetBus(const char *name) {
+		NkAudioBus *NkAudioEngine::GetBus(const char *name) {
 			if (!mImpl)
 				return nullptr;
 			return mImpl->FindBusByName(name);
 		}
 
-		NkAudioBus *AudioEngine::GetOrCreateBus(const char *name, NkAudioBus *parent) {
+		NkAudioBus *NkAudioEngine::GetOrCreateBus(const char *name, NkAudioBus *parent) {
 			if (!mImpl || !name)
 				return nullptr;
 			NkAudioBus *existing = mImpl->FindBusByName(name);
@@ -997,8 +997,8 @@ namespace nkentseu {
 
 		// ────── Crossfade musique ────────────────────────────────────────────
 
-		AudioHandle AudioEngine::PlayMusicCrossfade(const AudioSample &newMusic, float32 fadeTime,
-													const VoiceParams &params) {
+		NkAudioHandle NkAudioEngine::PlayMusicCrossfade(const NkAudioSample &newMusic, float32 fadeTime,
+													const NkVoiceParams &params) {
 			if (!mImpl || !mImpl->initialized || !newMusic.IsValid()) {
 				return AUDIO_HANDLE_INVALID;
 			}
@@ -1007,7 +1007,7 @@ namespace nkentseu {
 			if (musicBus) {
 				for (int32 i = 0; i < mImpl->config.maxVoices; ++i) {
 					Voice &v = mImpl->voices[i];
-					if (v.state == VoiceState::PLAYING && v.bus == musicBus && !v.isFadingOut) {
+					if (v.state == NkVoiceState::NK_VoiceState_Playing && v.bus == musicBus && !v.isFadingOut) {
 						v.isFadingOut = true;
 						v.fadeOutFrames = fadeTime * (float32)mImpl->config.sampleRate;
 						v.fadeProgress = 0.0f;
@@ -1015,19 +1015,19 @@ namespace nkentseu {
 				}
 			}
 			// 2. Joue la nouvelle musique sur le bus "Music" avec fade-in
-			VoiceParams p = params;
+			NkVoiceParams p = params;
 			p.bus = "Music";
 			p.fadeInTime = fadeTime;
 			return Play(newMusic, p);
 		}
 
-		bool AudioEngine::IsInitialized() const {
+		bool NkAudioEngine::IsInitialized() const {
 			return mImpl->initialized;
 		}
 
 		// ────── Lecture ──────────────────────────────────────────────────────
 
-		AudioHandle AudioEngine::Play(const AudioSample &sample, const VoiceParams &params) {
+		NkAudioHandle NkAudioEngine::Play(const NkAudioSample &sample, const NkVoiceParams &params) {
 			if (!mImpl->initialized || !sample.IsValid())
 				return AUDIO_HANDLE_INVALID;
 
@@ -1036,7 +1036,7 @@ namespace nkentseu {
 				return AUDIO_HANDLE_INVALID;
 
 			v->sample = &sample;
-			v->state = VoiceState::PLAYING;
+			v->state = NkVoiceState::NK_VoiceState_Playing;
 			v->volume = params.volume;
 			v->pitch = params.pitch;
 			v->pan = params.pan;
@@ -1053,10 +1053,10 @@ namespace nkentseu {
 			if (v->bus)
 				v->bus->IncrementActiveVoices(); // pour sidechain tracking
 
-			return AudioHandle{v->id};
+			return NkAudioHandle{v->id};
 		}
 
-		AudioHandle AudioEngine::PlayProcedural(ProceduralCallback callback, const VoiceParams &params) {
+		NkAudioHandle NkAudioEngine::PlayProcedural(ProceduralCallback callback, const NkVoiceParams &params) {
 			if (!mImpl->initialized || !callback)
 				return AUDIO_HANDLE_INVALID;
 
@@ -1064,7 +1064,7 @@ namespace nkentseu {
 			if (!v)
 				return AUDIO_HANDLE_INVALID;
 
-			v->state = VoiceState::PLAYING;
+			v->state = NkVoiceState::NK_VoiceState_Playing;
 			v->isProcedural = true;
 			v->proceduralCallback = callback;
 			v->bus = mImpl->FindBusByName(params.bus);
@@ -1075,12 +1075,12 @@ namespace nkentseu {
 			v->pan = params.pan;
 			v->source3d = params.source3d;
 
-			return AudioHandle{v->id};
+			return NkAudioHandle{v->id};
 		}
 
 		// ────── Contrôle voix ─────────────────────────────────────────────────
 
-		void AudioEngine::Stop(AudioHandle handle, float32 fadeOutTime) {
+		void NkAudioEngine::Stop(NkAudioHandle handle, float32 fadeOutTime) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (!v)
 				return;
@@ -1092,84 +1092,84 @@ namespace nkentseu {
 				v->fadeProgress = 0.0f;
 			} else {
 				// Stop immediat
-				v->state = VoiceState::FINISHED;
+				v->state = NkVoiceState::NK_VoiceState_Finished;
 			}
 		}
 
-		void AudioEngine::Pause(AudioHandle handle) {
+		void NkAudioEngine::Pause(NkAudioHandle handle) {
 			Voice *v = mImpl->FindVoice(handle);
-			if (v && v->state == VoiceState::PLAYING)
-				v->state = VoiceState::PAUSED;
+			if (v && v->state == NkVoiceState::NK_VoiceState_Playing)
+				v->state = NkVoiceState::NK_VoiceState_Paused;
 		}
 
-		void AudioEngine::Resume(AudioHandle handle) {
+		void NkAudioEngine::Resume(NkAudioHandle handle) {
 			Voice *v = mImpl->FindVoice(handle);
-			if (v && v->state == VoiceState::PAUSED)
-				v->state = VoiceState::PLAYING;
+			if (v && v->state == NkVoiceState::NK_VoiceState_Paused)
+				v->state = NkVoiceState::NK_VoiceState_Playing;
 		}
 
-		bool AudioEngine::IsPlaying(AudioHandle handle) const {
+		bool NkAudioEngine::IsPlaying(NkAudioHandle handle) const {
 			const Voice *v = mImpl->FindVoice(handle);
-			return v && v->state == VoiceState::PLAYING;
+			return v && v->state == NkVoiceState::NK_VoiceState_Playing;
 		}
 
-		bool AudioEngine::IsPaused(AudioHandle handle) const {
+		bool NkAudioEngine::IsPaused(NkAudioHandle handle) const {
 			const Voice *v = mImpl->FindVoice(handle);
-			return v && v->state == VoiceState::PAUSED;
+			return v && v->state == NkVoiceState::NK_VoiceState_Paused;
 		}
 
-		bool AudioEngine::IsLooping(AudioHandle handle) const {
+		bool NkAudioEngine::IsLooping(NkAudioHandle handle) const {
 			const Voice *v = mImpl->FindVoice(handle);
 			return v && v->looping;
 		}
 
-		void AudioEngine::SetVolume(AudioHandle handle, float32 volume) {
+		void NkAudioEngine::SetVolume(NkAudioHandle handle, float32 volume) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (v)
 				v->volume = volume;
 		}
 
-		void AudioEngine::SetPitch(AudioHandle handle, float32 pitch) {
+		void NkAudioEngine::SetPitch(NkAudioHandle handle, float32 pitch) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (v)
 				v->pitch = pitch;
 		}
 
-		void AudioEngine::SetPan(AudioHandle handle, float32 pan) {
+		void NkAudioEngine::SetPan(NkAudioHandle handle, float32 pan) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (v)
 				v->pan = Clampf(pan, -1.0f, 1.0f);
 		}
 
-		void AudioEngine::SetLooping(AudioHandle handle, bool looping) {
+		void NkAudioEngine::SetLooping(NkAudioHandle handle, bool looping) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (v)
 				v->looping = looping;
 		}
 
-		float32 AudioEngine::GetVolume(AudioHandle h) const {
+		float32 NkAudioEngine::GetVolume(NkAudioHandle h) const {
 			const Voice *v = mImpl->FindVoice(h);
 			return v ? v->volume : 0.0f;
 		}
 
-		float32 AudioEngine::GetPitch(AudioHandle h) const {
+		float32 NkAudioEngine::GetPitch(NkAudioHandle h) const {
 			const Voice *v = mImpl->FindVoice(h);
 			return v ? v->pitch : 0.0f;
 		}
 
-		float32 AudioEngine::GetPan(AudioHandle h) const {
+		float32 NkAudioEngine::GetPan(NkAudioHandle h) const {
 			const Voice *v = mImpl->FindVoice(h);
 			return v ? v->pan : 0.0f;
 		}
 
-		float32 AudioEngine::GetPlaybackPosition(AudioHandle handle) const {
+		float32 NkAudioEngine::GetPlaybackPosition(NkAudioHandle handle) const {
 			const Voice *v = mImpl->FindVoice(handle);
 			if (!v || !v->sample)
 				return 0.0f;
 			return (float32)v->readPos / (float32)v->sample->sampleRate;
 		}
 
-		void AudioEngine::SetPlaybackPosition(AudioHandle handle, float32 seconds) {
+		void NkAudioEngine::SetPlaybackPosition(NkAudioHandle handle, float32 seconds) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (v && v->sample) {
 				v->readPos = (usize)(seconds * (float32)v->sample->sampleRate);
@@ -1179,7 +1179,7 @@ namespace nkentseu {
 
 		// ────── Audio 3D ───────────────────────────────────────────────────────
 
-		void AudioEngine::SetSourcePosition(AudioHandle h, float32 x, float32 y, float32 z) {
+		void NkAudioEngine::SetSourcePosition(NkAudioHandle h, float32 x, float32 y, float32 z) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v) {
 				v->source3d.position[0] = x;
@@ -1188,7 +1188,7 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioEngine::SetSourceVelocity(AudioHandle h, float32 x, float32 y, float32 z) {
+		void NkAudioEngine::SetSourceVelocity(NkAudioHandle h, float32 x, float32 y, float32 z) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v) {
 				v->source3d.velocity[0] = x;
@@ -1197,7 +1197,7 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioEngine::SetSourceDirection(AudioHandle h, float32 x, float32 y, float32 z) {
+		void NkAudioEngine::SetSourceDirection(NkAudioHandle h, float32 x, float32 y, float32 z) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v) {
 				v->source3d.direction[0] = x;
@@ -1206,25 +1206,25 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioEngine::SetSourcePositional(AudioHandle h, bool p) {
+		void NkAudioEngine::SetSourcePositional(NkAudioHandle h, bool p) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v)
 				v->source3d.positional = p;
 		}
 
-		void AudioEngine::SetSourceMinDistance(AudioHandle h, float32 d) {
+		void NkAudioEngine::SetSourceMinDistance(NkAudioHandle h, float32 d) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v)
 				v->source3d.minDistance = d;
 		}
 
-		void AudioEngine::SetSourceMaxDistance(AudioHandle h, float32 d) {
+		void NkAudioEngine::SetSourceMaxDistance(NkAudioHandle h, float32 d) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v)
 				v->source3d.maxDistance = d;
 		}
 
-		void AudioEngine::SetSourceOcclusion(AudioHandle h, float32 occlusion) {
+		void NkAudioEngine::SetSourceOcclusion(NkAudioHandle h, float32 occlusion) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v) {
 				if (occlusion < 0.0f)
@@ -1235,53 +1235,53 @@ namespace nkentseu {
 			}
 		}
 
-		void AudioEngine::SetSourceAirAbsorption(AudioHandle h, bool enabled) {
+		void NkAudioEngine::SetSourceAirAbsorption(NkAudioHandle h, bool enabled) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v)
 				v->source3d.airAbsorption = enabled;
 		}
 
-		void AudioEngine::SetSourceHRTF(AudioHandle h, bool enabled) {
+		void NkAudioEngine::SetSourceHRTF(NkAudioHandle h, bool enabled) {
 			Voice *v = mImpl->FindVoice(h);
 			if (v)
 				v->source3d.useHrtf = enabled;
 		}
 
-		bool AudioEngine::LoadHrtfDataset(const char *path) {
+		bool NkAudioEngine::LoadHrtfDataset(const char *path) {
 			if (!mImpl)
 				return false;
 			return mImpl->hrtfDataset.LoadFromFile(path, mImpl->config.allocator);
 		}
 
-		bool AudioEngine::GenerateSyntheticHrtf(int32 irLength, int32 nAzimuths, int32 nElevations) {
+		bool NkAudioEngine::GenerateSyntheticHrtf(int32 irLength, int32 nAzimuths, int32 nElevations) {
 			if (!mImpl)
 				return false;
 			return mImpl->hrtfDataset.CreateSynthetic(mImpl->config.sampleRate, irLength, nAzimuths, nElevations,
 													  mImpl->config.allocator);
 		}
 
-		void AudioEngine::UnloadHrtfDataset() {
+		void NkAudioEngine::UnloadHrtfDataset() {
 			if (mImpl)
 				mImpl->hrtfDataset.Unload();
 		}
 
-		bool AudioEngine::IsHrtfLoaded() const {
+		bool NkAudioEngine::IsHrtfLoaded() const {
 			return mImpl && mImpl->hrtfDataset.IsLoaded();
 		}
 
-		void AudioEngine::SetListenerPosition(float32 x, float32 y, float32 z) {
+		void NkAudioEngine::SetListenerPosition(float32 x, float32 y, float32 z) {
 			mImpl->listener.position[0] = x;
 			mImpl->listener.position[1] = y;
 			mImpl->listener.position[2] = z;
 		}
 
-		void AudioEngine::SetListenerVelocity(float32 x, float32 y, float32 z) {
+		void NkAudioEngine::SetListenerVelocity(float32 x, float32 y, float32 z) {
 			mImpl->listener.velocity[0] = x;
 			mImpl->listener.velocity[1] = y;
 			mImpl->listener.velocity[2] = z;
 		}
 
-		void AudioEngine::SetListenerOrientation(float32 fx, float32 fy, float32 fz, float32 ux, float32 uy,
+		void NkAudioEngine::SetListenerOrientation(float32 fx, float32 fy, float32 fz, float32 ux, float32 uy,
 												 float32 uz) {
 			mImpl->listener.forward[0] = fx;
 			mImpl->listener.forward[1] = fy;
@@ -1293,7 +1293,7 @@ namespace nkentseu {
 
 		// ────── Effets ─────────────────────────────────────────────────────────
 
-		bool AudioEngine::AddEffect(AudioHandle handle, IAudioEffect *effect) {
+		bool NkAudioEngine::AddEffect(NkAudioHandle handle, NkIAudioEffect *effect) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (!v || v->effectCount >= AUDIO_MAX_EFFECTS_PER_VOICE)
 				return false;
@@ -1301,7 +1301,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		void AudioEngine::RemoveEffect(AudioHandle handle, IAudioEffect *effect) {
+		void NkAudioEngine::RemoveEffect(NkAudioHandle handle, NkIAudioEffect *effect) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (!v)
 				return;
@@ -1311,98 +1311,98 @@ namespace nkentseu {
 						v->effects[j] = v->effects[j + 1];
 					v->effects[--v->effectCount] = nullptr;
 					// (24/11/2026) l'appelant peut detruire l'effet des le retour : finir le bloc d'abord
-					mImpl->AttendreFinDuBloc();
+					mImpl->WaitForBlockEnd();
 					break;
 				}
 			}
 		}
 
-		void AudioEngine::ClearEffects(AudioHandle handle) {
+		void NkAudioEngine::ClearEffects(NkAudioHandle handle) {
 			Voice *v = mImpl->FindVoice(handle);
 			if (!v)
 				return;
 			for (int32 i = 0; i < v->effectCount; ++i)
 				v->effects[i] = nullptr;
 			v->effectCount = 0;
-			mImpl->AttendreFinDuBloc(); // (24/11/2026) voir RemoveEffect
+			mImpl->WaitForBlockEnd(); // (24/11/2026) voir RemoveEffect
 		}
 
-		bool AudioEngine::AddMasterEffect(IAudioEffect *effect) {
+		bool NkAudioEngine::AddMasterEffect(NkIAudioEffect *effect) {
 			if (mImpl->masterEffectCount >= AUDIO_MAX_MASTER_EFFECTS)
 				return false;
 			mImpl->masterEffects[mImpl->masterEffectCount++] = effect;
 			return true;
 		}
 
-		void AudioEngine::RemoveMasterEffect(IAudioEffect *effect) {
+		void NkAudioEngine::RemoveMasterEffect(NkIAudioEffect *effect) {
 			for (int32 i = 0; i < mImpl->masterEffectCount; ++i) {
 				if (mImpl->masterEffects[i] == effect) {
 					for (int32 j = i; j < mImpl->masterEffectCount - 1; ++j)
 						mImpl->masterEffects[j] = mImpl->masterEffects[j + 1];
 					mImpl->masterEffects[--mImpl->masterEffectCount] = nullptr;
 					// (24/11/2026) l'appelant peut detruire l'effet des le retour : finir le bloc d'abord
-					mImpl->AttendreFinDuBloc();
+					mImpl->WaitForBlockEnd();
 					break;
 				}
 			}
 		}
 
-		void AudioEngine::ClearMasterEffects() {
+		void NkAudioEngine::ClearMasterEffects() {
 			for (int32 i = 0; i < mImpl->masterEffectCount; ++i)
 				mImpl->masterEffects[i] = nullptr;
 			mImpl->masterEffectCount = 0;
-			mImpl->AttendreFinDuBloc(); // (24/11/2026) voir RemoveMasterEffect
+			mImpl->WaitForBlockEnd(); // (24/11/2026) voir RemoveMasterEffect
 		}
 
 		// ────── Global ─────────────────────────────────────────────────────────
 
-		void AudioEngine::SetMasterVolume(float32 v) {
+		void NkAudioEngine::SetMasterVolume(float32 v) {
 			mImpl->masterVolume = Clampf(v, 0.0f, 4.0f);
 		}
 
-		float32 AudioEngine::GetMasterVolume() const {
+		float32 NkAudioEngine::GetMasterVolume() const {
 			return mImpl->masterVolume;
 		}
 
-		void AudioEngine::StopAll() {
+		void NkAudioEngine::StopAll() {
 			for (int32 i = 0; i < mImpl->config.maxVoices; ++i) {
-				if (mImpl->voices[i].state != VoiceState::FREE)
-					mImpl->voices[i].state = VoiceState::FINISHED;
+				if (mImpl->voices[i].state != NkVoiceState::NK_VoiceState_Free)
+					mImpl->voices[i].state = NkVoiceState::NK_VoiceState_Finished;
 			}
 		}
 
-		void AudioEngine::PauseAll() {
+		void NkAudioEngine::PauseAll() {
 			for (int32 i = 0; i < mImpl->config.maxVoices; ++i)
-				if (mImpl->voices[i].state == VoiceState::PLAYING)
-					mImpl->voices[i].state = VoiceState::PAUSED;
+				if (mImpl->voices[i].state == NkVoiceState::NK_VoiceState_Playing)
+					mImpl->voices[i].state = NkVoiceState::NK_VoiceState_Paused;
 		}
 
-		void AudioEngine::ResumeAll() {
+		void NkAudioEngine::ResumeAll() {
 			for (int32 i = 0; i < mImpl->config.maxVoices; ++i)
-				if (mImpl->voices[i].state == VoiceState::PAUSED)
-					mImpl->voices[i].state = VoiceState::PLAYING;
+				if (mImpl->voices[i].state == NkVoiceState::NK_VoiceState_Paused)
+					mImpl->voices[i].state = NkVoiceState::NK_VoiceState_Playing;
 		}
 
-		// (06/12/2026, mobile-suite-1) La sortie suspendue : le Pause/Resume des backends (NkAudio.h, SuspendreSortie).
-		void AudioEngine::SuspendreSortie() {
-			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || mImpl->sortieSuspendue)
+		// (06/12/2026, mobile-suite-1) La sortie suspendue : le Pause/Resume des backends (NkAudio.h, SuspendOutput).
+		void NkAudioEngine::SuspendOutput() {
+			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || mImpl->outputSuspended)
 				return;
 			mImpl->backend->Pause();
-			mImpl->sortieSuspendue = true;
+			mImpl->outputSuspended = true;
 		}
 
-		void AudioEngine::ReprendreSortie() {
-			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || !mImpl->sortieSuspendue)
+		void NkAudioEngine::ResumeOutput() {
+			if (!mImpl || !mImpl->initialized || mImpl->backend == nullptr || !mImpl->outputSuspended)
 				return;
 			mImpl->backend->Resume();
-			mImpl->sortieSuspendue = false;
+			mImpl->outputSuspended = false;
 		}
 
-		bool AudioEngine::SortieSuspendue() const {
-			return mImpl != nullptr && mImpl->sortieSuspendue;
+		bool NkAudioEngine::IsOutputSuspended() const {
+			return mImpl != nullptr && mImpl->outputSuspended;
 		}
 
-		void AudioEngine::RenderToBuffer(float32 *outputBuffer, int32 frameCount, int32 channels) {
+		void NkAudioEngine::RenderToBuffer(float32 *outputBuffer, int32 frameCount, int32 channels) {
 			if (!mImpl || !outputBuffer || frameCount <= 0 || channels <= 0)
 				return;
 			mImpl->AudioCallback(outputBuffer, frameCount, channels);
@@ -1410,35 +1410,35 @@ namespace nkentseu {
 
 		// ────── Informations ──────────────────────────────────────────────────
 
-		AudioBackendType AudioEngine::GetBackendType() const {
+		NkAudioBackendType NkAudioEngine::GetBackendType() const {
 			return mImpl->config.backend;
 		}
 
-		const char *AudioEngine::GetBackendName() const {
+		const char *NkAudioEngine::GetBackendName() const {
 			return mImpl->backend ? mImpl->backend->GetName() : "None";
 		}
 
-		int32 AudioEngine::GetSampleRate() const {
+		int32 NkAudioEngine::GetSampleRate() const {
 			return mImpl->config.sampleRate;
 		}
 
-		int32 AudioEngine::GetChannels() const {
+		int32 NkAudioEngine::GetChannels() const {
 			return mImpl->config.channels;
 		}
 
-		int32 AudioEngine::GetBufferSize() const {
+		int32 NkAudioEngine::GetBufferSize() const {
 			return mImpl->config.bufferSize;
 		}
 
-		float32 AudioEngine::GetLatencyMs() const {
+		float32 NkAudioEngine::GetLatencyMs() const {
 			return mImpl->backend ? mImpl->backend->GetLatencyMs() : 0.0f;
 		}
 
-		int32 AudioEngine::GetActiveVoices() const {
+		int32 NkAudioEngine::GetActiveVoices() const {
 			return mImpl->activeCount;
 		}
 
-		int32 AudioEngine::GetMaxVoices() const {
+		int32 NkAudioEngine::GetMaxVoices() const {
 			return mImpl->config.maxVoices;
 		}
 
@@ -1449,13 +1449,13 @@ namespace nkentseu {
 		// Registry simple (tableau fixe de paires nom/créateur)
 		struct BackendEntry {
 				char name[64];
-				AudioBackendFactory::CreatorFunc creator;
+				NkAudioBackendFactory::CreatorFunc creator;
 		};
 
 		static BackendEntry gBackendRegistry[32];
 		static int32 gBackendCount = 0;
 
-		void AudioBackendFactory::Register(const char *name, CreatorFunc creator) {
+		void NkAudioBackendFactory::Register(const char *name, CreatorFunc creator) {
 			if (gBackendCount >= 32)
 				return;
 			int32 len = 0;
@@ -1468,7 +1468,7 @@ namespace nkentseu {
 			gBackendCount++;
 		}
 
-		IAudioBackend *AudioBackendFactory::Create(const char *name) {
+		NkIAudioBackend *NkAudioBackendFactory::Create(const char *name) {
 			for (int32 i = 0; i < gBackendCount; ++i) {
 				const char *a = gBackendRegistry[i].name;
 				const char *b = name;
@@ -1488,42 +1488,42 @@ namespace nkentseu {
 			return nullptr;
 		}
 
-		IAudioBackend *AudioBackendFactory::CreateDefault() {
-			return CreateByType(AudioBackendType::AUTO);
+		NkIAudioBackend *NkAudioBackendFactory::CreateDefault() {
+			return CreateByType(NkAudioBackendType::NK_AudioBackendType_Auto);
 		}
 
-		IAudioBackend *AudioBackendFactory::CreateByType(AudioBackendType type) {
+		NkIAudioBackend *NkAudioBackendFactory::CreateByType(NkAudioBackendType type) {
 			// Déléguer à la factory enregistrée selon la plateforme
 			const char *name = nullptr;
 			switch (type) {
-				case AudioBackendType::WASAPI:
+				case NkAudioBackendType::NK_AudioBackendType_Wasapi:
 					name = "WASAPI";
 					break;
-				case AudioBackendType::DIRECTSOUND:
+				case NkAudioBackendType::NK_AudioBackendType_Direct_Sound:
 					name = "DirectSound";
 					break;
-				case AudioBackendType::CORE_AUDIO:
+				case NkAudioBackendType::NK_AudioBackendType_Core_Audio:
 					name = "CoreAudio";
 					break;
-				case AudioBackendType::ALSA:
+				case NkAudioBackendType::NK_AudioBackendType_Alsa:
 					name = "ALSA";
 					break;
-				case AudioBackendType::PULSE_AUDIO:
+				case NkAudioBackendType::NK_AudioBackendType_Pulse_Audio:
 					name = "PulseAudio";
 					break;
-				case AudioBackendType::AAUDIO:
+				case NkAudioBackendType::NK_AudioBackendType_Aaudio:
 					name = "AAudio";
 					break;
-				case AudioBackendType::OPEN_SL_ES:
+				case NkAudioBackendType::NK_AudioBackendType_Open_Sl_ES:
 					name = "OpenSLES";
 					break;
-				case AudioBackendType::WEB_AUDIO:
+				case NkAudioBackendType::NK_AudioBackendType_Web_Audio:
 					name = "WebAudio";
 					break;
-				case AudioBackendType::NULL_OUTPUT:
+				case NkAudioBackendType::NK_AudioBackendType_Null_Output:
 					name = "Null";
 					break;
-				case AudioBackendType::AUTO:
+				case NkAudioBackendType::NK_AudioBackendType_Auto:
 				default:
 					// Sélection automatique par plateforme
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -1532,7 +1532,7 @@ namespace nkentseu {
 					name = "CoreAudio";
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 					// Android : on essaie AAudio (latence ~5ms, API 26+).
-					// Si Initialize echoue (Android 24-25), AudioEngine
+					// Si Initialize echoue (Android 24-25), NkAudioEngine
 					// retentera en fallback. CreateByType ne sait pas
 					// tester Initialize ici, mais l'engine s'en charge.
 					name = "AAudio";
@@ -1552,11 +1552,11 @@ namespace nkentseu {
 					break;
 			}
 
-			IAudioBackend *b = name ? Create(name) : nullptr;
+			NkIAudioBackend *b = name ? Create(name) : nullptr;
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 			// Sur Android, si AAudio n'est pas dispo (API <26), fallback
 			// automatique sur OpenSL ES (dispo depuis API 9).
-			if (!b && type == AudioBackendType::AUTO) {
+			if (!b && type == NkAudioBackendType::NK_AudioBackendType_Auto) {
 				b = Create("OpenSLES");
 			}
 #endif

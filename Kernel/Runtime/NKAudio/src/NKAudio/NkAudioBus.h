@@ -15,7 +15,7 @@
  *   - Mute/solo par bus
  *
  * @Hierarchie
- *  AudioEngine
+ *  NkAudioEngine
  *    └── BusMaster              (root, volume final, master effects)
  *          ├── BusMusic         (musique de fond)
  *          ├── BusSFX           (effets sonores - default pour voices)
@@ -48,6 +48,7 @@ namespace nkentseu {
 		 * a un bus, les buses peuvent etre groupes via parent/children.
 		 * Le volume effectif d'une voix = volume_voix * volume_bus *
 		 * volume_bus_parent * ... * volume_master.
+		 * @ingroup AudioCore
 		 */
 		class NKENTSEU_AUDIO_API NkAudioBus {
 			public:
@@ -63,46 +64,96 @@ namespace nkentseu {
 
 				// ── Identite & hierarchie ────────────────────────────────────
 
+				/**
+				 * @brief Nom du bus, tel que donné au constructeur (tronqué à MAX_NAME_LEN - 1 caractères).
+				 * @return Le nom, chaîne C possédée par le bus ; « Unnamed » si le constructeur a reçu nullptr.
+				 */
 				const char *GetName() const noexcept {
 					return mName;
 				}
 
+				/**
+				 * @brief Bus parent dans la hiérarchie.
+				 * @return Le parent, ou nullptr pour la racine (Master).
+				 */
 				NkAudioBus *GetParent() const noexcept {
 					return mParent;
 				}
 
+				/**
+				 * @brief Nombre de sous-bus attachés à ce bus.
+				 * @return Le nombre d'enfants, au plus MAX_CHILDREN.
+				 */
 				int32 GetChildCount() const noexcept {
 					return mChildCount;
 				}
 
+				/**
+				 * @brief Donne un sous-bus par son rang.
+				 * @param idx Rang de l'enfant, de 0 à GetChildCount() - 1.
+				 * @return L'enfant, ou nullptr si idx est hors bornes.
+				 */
 				NkAudioBus *GetChild(int32 idx) const noexcept;
 
-				/// Cherche un bus descendant (recherche recursive par nom).
+				/**
+				 * @brief Cherche un bus descendant (recherche recursive par nom).
+				 * @param name Nom cherché, comparé exactement ; le bus lui-même n'est pas examiné.
+				 * @return Le premier descendant de ce nom (en profondeur d'abord), ou nullptr.
+				 */
 				NkAudioBus *FindDescendant(const char *name) noexcept;
 
 				// ── Volume & etat ────────────────────────────────────────────
 
+				/**
+				 * @brief Règle le volume propre du bus.
+				 * @param volume Gain linéaire (1.0 : inchangé) ; une valeur négative est ramenée à 0.
+				 */
 				void SetVolume(float32 volume) noexcept;
 
+				/**
+				 * @brief Volume propre du bus, sans les parents.
+				 * @return Le gain linéaire donné à SetVolume() (1.0 par défaut).
+				 */
 				float32 GetVolume() const noexcept {
 					return mVolume;
 				}
 
-				/// Volume effectif = volume_local * volume_parent (recursif).
+				/**
+				 * @brief Volume effectif = volume_local * volume_parent (recursif).
+				 * @return Le gain linéaire appliqué aux voix de ce bus : 0 si ce bus ou un parent est muet, multiplié
+				 *         par (1 - quantité de ducking) quand le bus source du sidechain a une voix active.
+				 */
 				float32 GetEffectiveVolume() const noexcept;
 
+				/**
+				 * @brief Rend le bus muet (et, par le volume effectif, tous ses descendants), ou lui rend le son.
+				 * @param mute true : muet.
+				 */
 				void SetMute(bool mute) noexcept {
 					mMuted = mute;
 				}
 
+				/**
+				 * @brief Dit si ce bus lui-même est muet (sans regarder les parents).
+				 * @return true si SetMute(true) est en vigueur.
+				 */
 				bool IsMuted() const noexcept {
 					return mMuted;
 				}
 
+				/**
+				 * @brief Marque le bus « solo ».
+				 * @param solo true : solo.
+				 * @note Le drapeau est seulement mémorisé : ni le moteur ni le volume effectif ne le lisent encore.
+				 */
 				void SetSolo(bool solo) noexcept {
 					mSoloed = solo;
 				}
 
+				/**
+				 * @brief Dit si le bus est marqué « solo ».
+				 * @return La valeur donnée à SetSolo().
+				 */
 				bool IsSoloed() const noexcept {
 					return mSoloed;
 				}
@@ -112,11 +163,24 @@ namespace nkentseu {
 				/**
 				 * @brief Ajoute un effet a la chaine du bus.
 				 * @return true si succes, false si chaine pleine (MAX_EFFECTS).
+				 * @param effect Effet ajouté en fin de chaîne ; il reste à l'appelant, le bus ne le détruit pas. nullptr
+				 *               est refusé.
 				 */
-				bool AddEffect(IAudioEffect *effect) noexcept;
-				void RemoveEffect(IAudioEffect *effect) noexcept;
+				bool AddEffect(NkIAudioEffect *effect) noexcept;
+				/**
+				 * @brief Retire un effet de la chaîne (les suivants remontent d'un rang) ; sans effet s'il n'y est pas.
+				 * @param effect Effet à retirer ; il n'est pas détruit.
+				 */
+				void RemoveEffect(NkIAudioEffect *effect) noexcept;
+				/**
+				 * @brief Vide la chaîne d'effets, sans détruire les effets.
+				 */
 				void ClearEffects() noexcept;
 
+				/**
+				 * @brief Nombre d'effets dans la chaîne du bus.
+				 * @return Le nombre d'effets, au plus MAX_EFFECTS.
+				 */
 				int32 GetEffectCount() const noexcept {
 					return mEffectCount;
 				}
@@ -130,33 +194,64 @@ namespace nkentseu {
 				 * @param sourceBus  Bus source declencheur (e.g. "Voice")
 				 * @param amount     Force du ducking [0..1] (1 = silence quand actif)
 				 * @param threshold  Niveau RMS du source au-dessus duquel ducker
+				 * @note Le seuil est seulement mémorisé : aujourd'hui le ducking se déclenche dès que le bus source a une
+				 *       voix active (HasActiveVoice()), quel que soit son niveau.
 				 */
 				void SetSidechainFromBus(NkAudioBus *sourceBus, float32 amount = 0.7f,
 										 float32 threshold = 0.05f) noexcept;
+				/**
+				 * @brief Coupe le ducking : le volume effectif ne dépend plus d'un bus source.
+				 */
 				void ClearSidechain() noexcept;
 
+				/**
+				 * @brief Bus source du ducking.
+				 * @return Le bus source, ou nullptr sans ducking.
+				 */
 				NkAudioBus *GetSidechainSource() const noexcept {
 					return mSidechainSrc;
 				}
 
-				// ── Internal (utilise par AudioEngine) ───────────────────────
+				// ── Internal (utilise par NkAudioEngine) ───────────────────────
 
 				/**
-				 * @brief Process le bus : recoit les samples mixes de ses voix +
-				 *        sous-buses, applique les effets, ecrit dans outBuf.
-				 *        Appele depuis le thread audio.
+				 * @brief Applique au tampon la chaîne d'effets du bus, puis son volume effectif (prévu pour le fil
+				 *        audio, qui ne l'appelle pas encore).
+				 * @param outBuf   Tampon entrelacé, traité sur place : les effets de la chaîne, puis le volume effectif ;
+				 *                 mis à zéro si le bus est muet.
+				 * @param frames   Nombre de trames du tampon.
+				 * @param channels Nombre de canaux entrelacés.
+				 * @note Le moteur n'appelle pas encore cette fonction : il applique seulement GetEffectiveVolume() à
+				 *       chaque voix. Les effets d'un bus ne s'entendent donc pas encore.
 				 */
 				void ProcessChain(float32 *outBuf, int32 frames, int32 channels) noexcept;
 
-				/// Ajout enfant (appele par GetOrCreateBus).
+				/**
+				 * @brief Ajout enfant (appele par GetOrCreateBus).
+				 * @param child Sous-bus à attacher ; le parent ne le possède pas.
+				 * @return false si child est nul ou si MAX_CHILDREN enfants sont déjà attachés ; true sinon.
+				 */
 				bool AttachChild(NkAudioBus *child) noexcept;
 
-				/// Compteur de voix actives sur ce bus (gere par AudioEngine).
-				/// Utilise par le sidechain pour detecter quand le bus joue.
+				/**
+				 * @brief Compteur de voix actives sur ce bus (gere par NkAudioEngine).
+				 * Utilise par le sidechain pour detecter quand le bus joue.
+				 */
 				void IncrementActiveVoices() noexcept;
+				/**
+				 * @brief Retire une voix active du compteur, sans descendre sous zéro (sûr depuis le fil audio).
+				 */
 				void DecrementActiveVoices() noexcept;
+				/**
+				 * @brief Nombre de voix qui jouent sur ce bus.
+				 * @return Le compteur tenu par le moteur (lecture atomique).
+				 */
 				int32 GetActiveVoiceCount() const noexcept;
 
+				/**
+				 * @brief Dit si au moins une voix joue sur ce bus (ce que lit le ducking des autres bus).
+				 * @return true si GetActiveVoiceCount() est positif.
+				 */
 				bool HasActiveVoice() const noexcept {
 					return GetActiveVoiceCount() > 0;
 				}
@@ -171,7 +266,7 @@ namespace nkentseu {
 				bool mMuted = false;
 				bool mSoloed = false;
 
-				IAudioEffect *mEffects[MAX_EFFECTS] = {};
+				NkIAudioEffect *mEffects[MAX_EFFECTS] = {};
 				int32 mEffectCount = 0;
 
 				NkAudioBus *mSidechainSrc = nullptr;

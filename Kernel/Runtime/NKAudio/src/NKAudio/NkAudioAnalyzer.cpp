@@ -61,7 +61,7 @@ namespace nkentseu {
 		// RMS ET PEAK
 		// ──────────────────────────────────────────────────────────────────────
 
-		float32 AudioAnalyzer::CalculateRms(const AudioSample &sample) {
+		float32 NkAudioAnalyzer::CalculateRms(const NkAudioSample &sample) {
 			if (!sample.IsValid())
 				return 0.0f;
 
@@ -74,7 +74,7 @@ namespace nkentseu {
 			return (count > 0) ? (float32)::sqrt(sum / (double)count) : 0.0f;
 		}
 
-		float32 AudioAnalyzer::CalculatePeak(const AudioSample &sample) {
+		float32 NkAudioAnalyzer::CalculatePeak(const NkAudioSample &sample) {
 			if (!sample.IsValid())
 				return 0.0f;
 
@@ -92,7 +92,7 @@ namespace nkentseu {
 		// FFT COOLEY-TUKEY ITÉRATIVE (Radix-2 DIT)
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioAnalyzer::Fft(float32 *real, float32 *imag, int32 size) {
+		void NkAudioAnalyzer::Fft(float32 *real, float32 *imag, int32 size) {
 			// Bit-reversal permutation
 			int32 bits = (int32)NkLog2f((float32)size);
 			for (int32 i = 0; i < size; ++i) {
@@ -144,7 +144,7 @@ namespace nkentseu {
 		// FENÊTRES DE PONDÉRATION
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioAnalyzer::ApplyWindow(float32 *buffer, int32 size, int32 windowType) {
+		void NkAudioAnalyzer::ApplyWindow(float32 *buffer, int32 size, int32 windowType) {
 			float32 invN = 1.0f / (float32)(size - 1);
 
 			switch (windowType) {
@@ -182,9 +182,9 @@ namespace nkentseu {
 		// COMPUTE FFT (OFFLINE — ALLOUE)
 		// ──────────────────────────────────────────────────────────────────────
 
-		FftResult AudioAnalyzer::ComputeFft(const AudioSample &sample, int32 fftSize, int32 windowType,
+		NkFftResult NkAudioAnalyzer::ComputeFft(const NkAudioSample &sample, int32 fftSize, int32 windowType,
 											memory::NkAllocator *allocator) {
-			FftResult result;
+			NkFftResult result;
 			if (!sample.IsValid() || fftSize <= 0)
 				return result;
 
@@ -243,7 +243,7 @@ namespace nkentseu {
 		// COMPUTE FFT REALTIME (ZÉRO ALLOCATION)
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioAnalyzer::ComputeFftRealtime(const float32 *inputReal, float32 *outputMag, int32 fftSize) {
+		void NkAudioAnalyzer::ComputeFftRealtime(const float32 *inputReal, float32 *outputMag, int32 fftSize) {
 			if (!inputReal || !outputMag || fftSize <= 0)
 				return;
 
@@ -289,7 +289,7 @@ namespace nkentseu {
 		// BAND ENERGIES
 		// ──────────────────────────────────────────────────────────────────────
 
-		void AudioAnalyzer::ComputeBandEnergies(const float32 *magnitudes, int32 fftSize, int32 sampleRate,
+		void NkAudioAnalyzer::ComputeBandEnergies(const float32 *magnitudes, int32 fftSize, int32 sampleRate,
 												float32 *bands, int32 bandCount) {
 			if (!magnitudes || !bands || bandCount <= 0 || fftSize <= 0)
 				return;
@@ -325,9 +325,9 @@ namespace nkentseu {
 		// SPECTROGRAM (STFT)
 		// ──────────────────────────────────────────────────────────────────────
 
-		NkVector<FftResult> AudioAnalyzer::ComputeSpectrogram(const AudioSample &sample, int32 windowSize,
+		NkVector<NkFftResult> NkAudioAnalyzer::ComputeSpectrogram(const NkAudioSample &sample, int32 windowSize,
 															  int32 hopSize, memory::NkAllocator *allocator) {
-			NkVector<FftResult> result;
+			NkVector<NkFftResult> result;
 			if (!sample.IsValid() || windowSize <= 0 || hopSize <= 0)
 				return result;
 
@@ -336,15 +336,15 @@ namespace nkentseu {
 			usize pos = 0;
 
 			while (pos + (usize)windowSize <= frames) {
-				AudioSample window{};
+				NkAudioSample window{};
 				window.data = sample.data + pos * (usize)ch;
 				window.frameCount = (usize)windowSize;
 				window.sampleRate = sample.sampleRate;
 				window.channels = ch;
 				window.mAllocator = nullptr; // non-owning view
 
-				FftResult fft = ComputeFft(window, windowSize, 1, allocator);
-				result.PushBack(static_cast<FftResult &&>(fft));
+				NkFftResult fft = ComputeFft(window, windowSize, 1, allocator);
+				result.PushBack(static_cast<NkFftResult &&>(fft));
 
 				pos += (usize)hopSize;
 			}
@@ -356,7 +356,7 @@ namespace nkentseu {
 		// DÉTECTION PITCH (ALGORITHME YIN)
 		// ──────────────────────────────────────────────────────────────────────
 
-		float32 AudioAnalyzer::YinPitchDetect(const float32 *data, int32 count, int32 sampleRate, float32 minFreq,
+		float32 NkAudioAnalyzer::YinPitchDetect(const float32 *data, int32 count, int32 sampleRate, float32 minFreq,
 											  float32 maxFreq) {
 			// Plage de lags
 			int32 tauMax = (int32)((float32)sampleRate / minFreq);
@@ -407,7 +407,7 @@ namespace nkentseu {
 			return 0.0f; // Indétectable
 		}
 
-		float32 AudioAnalyzer::DetectPitch(const AudioSample &sample, float32 minFreq, float32 maxFreq) {
+		float32 NkAudioAnalyzer::DetectPitch(const NkAudioSample &sample, float32 minFreq, float32 maxFreq) {
 			if (!sample.IsValid())
 				return 0.0f;
 
@@ -448,7 +448,7 @@ namespace nkentseu {
 		// DÉTECTION TEMPO (AUTOCORRÉLATION + ONSET DETECTION)
 		// ──────────────────────────────────────────────────────────────────────
 
-		float32 AudioAnalyzer::DetectTempo(const AudioSample &sample, float32 minBpm, float32 maxBpm) {
+		float32 NkAudioAnalyzer::DetectTempo(const NkAudioSample &sample, float32 minBpm, float32 maxBpm) {
 			if (!sample.IsValid())
 				return 0.0f;
 

@@ -30,7 +30,7 @@ static void TestOne(const char *path, const char *outWav) {
 	f.Close();
 	std::printf("  Fichier : %lld octets\n", (long long)size);
 
-	AudioSample s = NkMP3Codec::Decode(buf, usize(size), nullptr);
+	NkAudioSample s = NkMP3Codec::Decode(buf, usize(size), nullptr);
 	memory::NkFree(buf, nullptr);
 
 	if (!s.IsValid()) {
@@ -58,12 +58,12 @@ static void TestOne(const char *path, const char *outWav) {
 	std::printf("  Stats 5000 samples : min=%.4f max=%.4f avg=%.6f nonZero=%d/%llu\n", mn, mx, float(sum / double(n)),
 				nNonZero, (unsigned long long)n);
 
-	if (AudioLoader::SaveWAV(outWav, s)) {
+	if (NkAudioLoader::SaveWAV(outWav, s)) {
 		std::printf("  Sauve %s\n", outWav);
 	} else {
 		std::printf("  Echec save WAV\n");
 	}
-	AudioLoader::Free(s);
+	NkAudioLoader::Free(s);
 }
 
 int main() {

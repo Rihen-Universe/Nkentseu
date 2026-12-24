@@ -5,7 +5,7 @@
 > **Mise à jour du 2026-09-29** — la phrase de mai « Opus, capture micro et streaming incrémental restent absents » contredisait le reste de ce document ; voici l'état qu'il décrit lui-même :
 > - **Opus : livré** (2026-07-12 / 07-22) — `.opus` Ogg-Opus et Opus-dans-WebM, mono et stéréo, par le décodeur de NKMedia (tableau ci-dessous et § Opus). Multicanal > 2 refusé proprement.
 > - **Capture micro : V1 livrée** (2026-07-09 / 07-10) — `NkAudioCapture`, backends réels WASAPI, ALSA, AAudio, getUserMedia, OHAudio ; **CoreAudio non livré** (pas de chaîne Apple), permissions micro mobiles/Web encore à câbler, validation sur appareil à faire (§ Capture vocale).
-> - **Streaming : partiel** — WAV et AIFF par blocs, conteneurs vidéo, `AudioStreamPlayer` (anneau + fil de travail) livrés ; FLAC/MP3/OGG sont encore décodés en entier en mémoire (lignes « Streaming réel FLAC/MP3/OGG » et « MP3 streaming incrémental + seek »).
+> - **Streaming : partiel** — WAV et AIFF par blocs, conteneurs vidéo, `NkAudioStreamPlayer` (anneau + fil de travail) livrés ; FLAC/MP3/OGG sont encore décodés en entier en mémoire (lignes « Streaming réel FLAC/MP3/OGG » et « MP3 streaming incrémental + seek »).
 
 ---
 
@@ -13,12 +13,12 @@
 
 | Phase / Composant | Statut | Effort | Priorité |
 |-------------------|--------|--------|----------|
-| AudioEngine singleton (PIMPL, thread-safe) | Livré | — | — |
+| NkAudioEngine singleton (PIMPL, thread-safe) | Livré | — | — |
 | Pool de voix lock-free (AUDIO_MAX_VOICES=256) | Livré | — | — |
-| AudioHandle / VoiceParams / VoiceState | Livré | — | — |
+| NkAudioHandle / NkVoiceParams / NkVoiceState | Livré | — | — |
 | Crossfade musique (`PlayMusicCrossfade`) | Livré | — | — |
 | RenderToBuffer (rendu offline) | Livré | — | — |
-| AudioLoader (WAV, MP3, OGG, FLAC, SaveWAV) | Livré | — | — |
+| NkAudioLoader (WAV, MP3, OGG, FLAC, SaveWAV) | Livré | — | — |
 | Codec WAV (PCM int/float, mono/stéréo) | Livré | — | — |
 | Codec OGG Vorbis (port stb_vorbis) | Livré | — | — |
 | Codec FLAC (decode from-scratch) | Livré | — | — |
@@ -28,18 +28,18 @@
 | Codec AAC-LC (encodage) — demande de Rodolf du 2026-10-10, à faire plus tard | TODO | L | P2 |
 | Codec Opus (.opus Ogg-Opus via NKMedia, validé vs ffmpeg) | Livré | — | — |
 | Codec Opus : stéréo (SILK MS→LR + CELT mid/side + hybride) — 2026-07-22 | Livré | — | — |
-| Codec AIFF (`AiffStream`, streaming, PCM 8/16/24/32-bit) | Livré | — | — |
+| Codec AIFF (`NkAiffStream`, streaming, PCM 8/16/24/32-bit) | Livré | — | — |
 | Resampling LINEAR | Livré | — | — |
 | Resampling SINC_4 / SINC_8 (Kaiser) | Livré | — | — |
 | Channel conversion mono/stéréo/multi | Livré | — | — |
-| AudioGenerator (tones, noise, chirp, drums) | Livré | — | — |
+| NkAudioGenerator (tones, noise, chirp, drums) | Livré | — | — |
 | ADSR + LFO | Livré | — | — |
-| AudioMixer offline (mix, crossfade, normalize, fade, concat, reverse, insert) | Livré | — | — |
-| AudioAnalyzer (RMS, peak, FFT, spectrogramme, BPM, pitch YIN) | Livré | — | — |
+| NkAudioMixer offline (mix, crossfade, normalize, fade, concat, reverse, insert) | Livré | — | — |
+| NkAudioAnalyzer (RMS, peak, FFT, spectrogramme, BPM, pitch YIN) | Livré | — | — |
 | Effects : Delay | Livré | — | — |
 | Effects : Reverb FDN (Schroeder) | Livré | — | — |
 | Effects : Compressor + Limiter brick-wall | Livré | — | — |
-| Effects : BiquadFilter (LP, HP, BP, Notch, PeakEQ, Shelf, AllPass) | Livré | — | — |
+| Effects : NkBiquadFilter (LP, HP, BP, Notch, PeakEQ, Shelf, AllPass) | Livré | — | — |
 | Effects : EQ 3 bandes | Livré | — | — |
 | Effects : Distortion (Soft, Hard, Fuzz, Overdrive) | Livré | — | — |
 | Effects : Chorus | Livré | — | — |
@@ -52,10 +52,10 @@
 | HRTF dataset .nkhrtf (chargement) | Livré | — | — |
 | HRTF synthétique (modèle sphérique ITD/ILD) | Livré | — | — |
 | HRTF interpolation bilinéaire entre voisins | TODO | M | P3 |
-| Streaming WavStream (lecture chunked) | Livré | — | — |
-| Streaming MemoryStream (wrap AudioSample) | Livré | — | — |
+| Streaming NkWavStream (lecture chunked) | Livré | — | — |
+| Streaming NkMemoryStream (wrap NkAudioSample) | Livré | — | — |
 | Streaming réel FLAC/MP3/OGG (pas full-decode) | Partiel | L | P2 |
-| AudioStreamPlayer (ring buffer SPSC + worker thread + loop + crossfade) | Livré | — | — |
+| NkAudioStreamPlayer (ring buffer SPSC + worker thread + loop + crossfade) | Livré | — | — |
 | Backend Null (test sans hw) | Livré | — | — |
 | Backend WASAPI (Windows Vista+) | Livré | — | — |
 | Backend DirectSound (XP/Vista legacy) | Livré | — | — |
@@ -66,7 +66,7 @@
 | Backend OpenSL ES (Android 4.0+ fallback) | Livré | — | — |
 | Backend WebAudio (Emscripten via ScriptProcessor) | Livré | — | — |
 | Backend WebAudio AudioWorklet (latence basse) | TODO | M | P3 |
-| AudioBackendFactory + auto-register | Livré | — | — |
+| NkAudioBackendFactory + auto-register | Livré | — | — |
 | Capture micro / input device (V1 livrée 2026-07-09 : WASAPI/ALSA/AAudio/Web/OHAudio ; CoreAudio et permissions mobiles manquent) | Partiel | M | P1 |
 | Voice chat / VoIP (Opus + jitter buffer) | TODO | L | P3 |
 | Convolution reverb (impulse responses) | TODO | L | P3 |
@@ -80,19 +80,19 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 
 ### Phase 1 — Fondations et types
 - API publique unique [NKAudio.h](src/NKAudio/NKAudio.h) (≈1450 lignes)
-- Types : AudioSample, AudioHandle, AudioSource3D, AudioListener3D, VoiceParams, AdsrEnvelope, AudioEngineConfig
-- Enums : AudioFormat, SampleFormat, AudioBackendType, WaveformType, AudioEffectType, VoiceState, AttenuationModel, ResamplingQuality
+- Types : NkAudioSample, NkAudioHandle, NkAudioSource3D, NkAudioListener3D, NkVoiceParams, NkAdsrEnvelope, NkAudioEngineConfig
+- Enums : NkAudioFormat, NkSampleFormat, NkAudioBackendType, NkWaveformType, NkAudioEffectType, NkVoiceState, NkAttenuationModel, NkResamplingQuality
 - Zero STL en API publique (NkVector, NkFunction, NkAllocator)
 
 ### Phase 2 — Loader / Generator / Mixer / Analyzer offline
-- `AudioLoader` : WAV natif, MP3, OGG, FLAC, SaveWAV — [NkAudioLoader.cpp](src/NKAudio/NkAudioLoader.cpp)
+- `NkAudioLoader` : WAV natif, MP3, OGG, FLAC, SaveWAV — [NkAudioLoader.cpp](src/NKAudio/NkAudioLoader.cpp)
 - Resampling Sinc (Kaiser-windowed) + linéaire, conversion canaux 1/2/4/6/8
-- `AudioGenerator` : oscillateurs (sin, square, triangle, sawtooth, pulse), noises (white, pink Voss-McCartney), chirp, accords, ADSR, LFO, kick/snare/hihat
-- `AudioMixer` : mix, crossfade, concatenate, normalize, fade in/out, gain, reverse, insert
-- `AudioAnalyzer` : RMS, peak, FFT Cooley-Tukey, spectrogramme STFT, détection BPM autocorrélation, détection pitch YIN, band energies
+- `NkAudioGenerator` : oscillateurs (sin, square, triangle, sawtooth, pulse), noises (white, pink Voss-McCartney), chirp, accords, ADSR, LFO, kick/snare/hihat
+- `NkAudioMixer` : mix, crossfade, concatenate, normalize, fade in/out, gain, reverse, insert
+- `NkAudioAnalyzer` : RMS, peak, FFT Cooley-Tukey, spectrogramme STFT, détection BPM autocorrélation, détection pitch YIN, band energies
 
 ### Phase 3 — Moteur temps réel
-- `AudioEngine` singleton avec PIMPL — [NkAudioEngineCore.cpp](src/NKAudio/NkAudioEngineCore.cpp)
+- `NkAudioEngine` singleton avec PIMPL — [NkAudioEngineCore.cpp](src/NKAudio/NkAudioEngineCore.cpp)
 - Pool de 256 voix lock-free
 - `Play`, `PlayProcedural` (callback synthèse temps réel)
 - Contrôle voix : Stop/Pause/Resume avec fade-out, Set/GetVolume/Pitch/Pan/Looping/PlaybackPosition
@@ -121,7 +121,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 - Reverb FDN Schroeder (8 combs + 4 allpass, pre-delay, damping, diffusion)
 - Compressor (RMS detection, soft/hard knee)
 - Limiter brick-wall (attack 0.1ms, threshold paramétrable)
-- BiquadFilter polyvalent (low/high/band-pass, notch, peak EQ, low/high shelf, all-pass)
+- NkBiquadFilter polyvalent (low/high/band-pass, notch, peak EQ, low/high shelf, all-pass)
 - EQ 3 bandes (low shelf + mid peak + high shelf)
 - Distortion (Soft/Hard/Fuzz/Overdrive avec tanh + clamp)
 - Chorus (délai modulé LFO)
@@ -130,8 +130,8 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 - **Opus (.opus / Ogg-Opus, 2026-07-12)** : `NkOpusCodec` (Codecs/Opus/) — fine
   couche au-dessus du décodeur Opus from-scratch de **NKMedia**
   (`media::NkOpusFile` : demux Ogg + OpusHead pre-skip/gain + SILK/CELT →
-  PCM int16 48 kHz), converti en AudioSample float32. Auto-détection dans
-  `AudioLoader::DetectFormat` (page Ogg « OpusHead » → OPUS, sinon OGG Vorbis).
+  PCM int16 48 kHz), converti en NkAudioSample float32. Auto-détection dans
+  `NkAudioLoader::DetectFormat` (page Ogg « OpusHead » → OPUS, sinon OGG Vorbis).
   **Validé vs ffmpeg** : SILK corr 0.999985, CELT corr 0.965 (résidu d'échelle
   CELT connu côté NKMedia). V1 : mono ; stéréo et mode hybride refusés
   proprement. Test manuel : `NkMicRecord --decode in.opus out.wav`.
@@ -143,16 +143,16 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 - MP3 Layer 3 : décodeur complet (port minimp3 CC0 en style Nkentseu) — header parser MPEG-1/2, skip ID3v1+v2, bit reservoir cross-frame, tables Huffman complètes (kHuffTabs ~1842 entrées + count1 tab32/33), power-law dequantization, scalefactors decode, joint stereo (mid/side + intensity), IMDCT 12/36 + window switching, polyphase synthesis QMF (DCT-II 32-pts + filterbank 512-tap), sortie float32 normalisée [-1, +1] — [NkMP3Codec.cpp](src/NKAudio/Codecs/MP3/NkMP3Codec.cpp) (1254 lignes, sans SIMD, sans dépendance externe)
 
 ### Phase 8 — Streaming
-- `IAudioStream` (pull-based : ReadFrames, Seek, IsEOF) — [NkAudioStream.h](src/NKAudio/Streaming/NkAudioStream.h)
-- `WavStream` : streaming chunked depuis fichier (faible RAM)
-- **`AiffStream` (2026-07-21)** : streaming chunked depuis fichier, miroir de `WavStream` en
+- `NkIAudioStream` (pull-based : ReadFrames, Seek, IsEOF) — [NkAudioStream.h](src/NKAudio/Streaming/NkAudioStream.h)
+- `NkWavStream` : streaming chunked depuis fichier (faible RAM)
+- **`NkAiffStream` (2026-07-21)** : streaming chunked depuis fichier, miroir de `NkWavStream` en
   big-endian (entête `FORM…AIFF` IFF, chunk `COMM` avec `sampleRate` en flottant étendu IEEE
   80-bit décodé sans `<math.h>`, chunk `SSND`). PCM 8/16/24/32-bit — ⚠️ le 8-bit AIFF est **signé**
   (le 8-bit WAV est non signé). AIFC (compressé) refusé proprement. Câblé dans `OpenAudioStream`
   (`.aiff`/`.aif`). Validé vs ffmpeg (conversion commune 16-bit) : **maxdiff=1** sur tous les
   échantillons (8/16/24-bit, mono/stéréo), cohérent avec la précision du reste du pipeline float32.
-- `MemoryStream` : wrap d'un AudioSample (FLAC/MP3/OGG en RAM)
-- `ContainerAudioStream` : piste audio d'un CONTENEUR VIDÉO décodée par paquets à la
+- `NkMemoryStream` : wrap d'un NkAudioSample (FLAC/MP3/OGG en RAM)
+- `NkContainerAudioStream` : piste audio d'un CONTENEUR VIDÉO décodée par paquets à la
   demande (RAM bornée) — AAC-LC (MP4/MOV/3GP…), PCM twos/sowt/lpcm, et
   **Opus-dans-WebM (2026-07-22)** : paquets Opus BRUTS des SimpleBlocks →
   `NkOpusDecoder` (NKMedia, 48 kHz natif), pre-skip lu dans l'OpusHead du
@@ -163,7 +163,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
   frames), lecture bout-en-bout NkVideoPlayer image+son ; mono non régressé
   (corr 1.000000). Limites : Opus multicanal >2 refusé proprement ; `DiscardPadding`
   fin de flux non géré (~13 ms de queue).
-- `AudioStreamPlayer` : ring buffer SPSC + thread worker + loop + crossfade EOF
+- `NkAudioStreamPlayer` : ring buffer SPSC + thread worker + loop + crossfade EOF
 
 ### Phase 9 — Backends natifs
 - Null (thread tick simulé pour tests) — toutes plateformes
@@ -232,7 +232,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
   détection d'activité vocale (VAD) réutilisant `NkAudioAnalyzer` (RMS/pitch YIN déjà présents).
 
 ### Streaming réel FLAC/MP3/OGG
-- Actuellement : décodage complet en RAM puis MemoryStream
+- Actuellement : décodage complet en RAM puis NkMemoryStream
 - À faire : décodeurs incrémentaux (frame-by-frame) pour faible empreinte sur longs fichiers
 
 ---
@@ -250,7 +250,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 - Convolution reverb (FFT par blocs avec impulse response WAV)
 
 ### Codecs audio supplémentaires
-- Opus (codec moderne streaming, VoIP) — déjà dans `AudioFormat::OPUS` mais non implémenté
+- Opus (codec moderne streaming, VoIP) — déjà dans `NkAudioFormat::NK_AudioFormat_Opus` mais non implémenté
 - AIFF (Apple Audio Interchange Format)
 - Format Nkentseu compact pour SFX (header + PCM compressé ADPCM ?)
 
@@ -263,7 +263,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 
 ### Extensions MP3
 - **Layer 1 et Layer 2** : actuellement skippés silencieusement (`HdrGetLayer == 1` ne traite que Layer 3). Rare en pratique (Layer 3 = 99% des MP3) — P3.
-- **Streaming MP3 incrémental** : `Decode` charge le buffer complet en RAM. Refactor en `IAudioStream` chunk-by-chunk pour gros fichiers (>100 MB) — P2.
+- **Streaming MP3 incrémental** : `Decode` charge le buffer complet en RAM. Refactor en `NkIAudioStream` chunk-by-chunk pour gros fichiers (>100 MB) — P2.
 - **Seek API** : `SeekToFrame(idx)` / `SeekToTime(ms)`. Implique un scan préalable (table d'index frames) ou une table VBR (XING/VBRI header) — P2.
 - **Chemin SIMD** : branches SSE/NEON de minimp3 retirées au portage. Réintroduire via NKMath SIMD si profile montre que polyphase synthesis est un hotspot — P3.
 - **Path float32 direct** : Mp3dScalePcm clippe en int16 avant normalisation. Path float32 pur éviterait la perte de précision — P3.
@@ -290,16 +290,16 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 ---
 
 ## Bugs / quirks connus
-- MP3 : ne décode que Layer 3. Un fichier Layer 1/2 produit `AudioSample` vide silencieusement.
+- MP3 : ne décode que Layer 3. Un fichier Layer 1/2 produit `NkAudioSample` vide silencieusement.
 - MP3 : trois bugs critiques de portage ont été fixés dans le code (commentaires `BUG CRITIQUE precedemment` dans [NkMP3Codec.cpp](src/NKAudio/Codecs/MP3/NkMP3Codec.cpp) — `kMaxScfi`, `HdrGetMySampleRate`, `L3LdexpQ2`). Tout MP3 décodé avant ces fixes était bruité.
 - HRTF synthétique : moins précis qu'un dataset mesuré (MIT KEMAR), suffit pour MVP
 - WebAudio : latence élevée (~80ms) faute d'AudioWorklet
 - OpenSL ES Android : format int16 uniquement, conversion float32 -> int16 dans le callback
 - ✅ **CORRIGÉ (2026-07-21)** : `NkAudioDemo::RunDirectPullTest`/`RunStreamingTest` faisaient
-  `delete stream;` (CRT brut) sur un `IAudioStream*` alloué par `OpenAudioStream` via
+  `delete stream;` (CRT brut) sur un `NkIAudioStream*` alloué par `OpenAudioStream` via
   `memory::NkGetDefaultAllocator().New<T>()` — mélange allocateur custom/CRT, **heap corruption
   différée** (crash `c0000374` seulement à la toute fin du process, invisible sans `gdb` — trouvé
-  en testant `AiffStream`, mais préexistant et affectait TOUS les chemins passant par ce harnais).
+  en testant `NkAiffStream`, mais préexistant et affectait TOUS les chemins passant par ce harnais).
   Fix : `memory::NkGetDefaultAllocator().Delete(stream)`, conforme à la règle dure NKMemory.
 
 ---

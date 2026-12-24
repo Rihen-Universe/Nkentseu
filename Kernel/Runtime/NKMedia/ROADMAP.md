@@ -35,7 +35,7 @@
 | 3. Décodeur audio **Opus/CELT** | ✅ | CELT mono FONCTIONNEL — reproduit ffmpeg (**onde 0.98, RMS 0.99** vs ffmpeg après 2 fixes trouvés à l'oracle : init `oldBandE=0` au lieu de -28 ; **SCALEOUT** ÷32768 manquant en sortie float qui écrêtait le PCM). Reste résidu précision DFT directe sur tonales pures |
 | 3bis. Décodeur audio **Opus/SILK** | ✅ | SILK mono FONCTIONNEL — **BIT-EXACT vs libopus/ffmpeg (onde 1.0000, spectro 0.9999, RMS 0.995)**. 9 sous-briques (gains, NLSF→LPC, LTP, excitation shell-code, synthèse DSP, en-tête, index, decode_frame, top-level), ~11 self-tests. Validé via oracle libopus compilé+patché (dump valeurs intermédiaires) : gains/LPC/signalType identiques trame par trame. **Resampler 8/12/16→48 kHz livré (up2 HQ + FIR frac) : sortie 48 kHz onde 0.99998 vs ffmpeg.** |
 | 3ter. **Dispatcher Opus** (`NkOpusDecoder`) | 🔶 | Route le TOC → **CELT-only ✅ + SILK-only ✅ (bit-exact, identique au direct)** → PCM 48 kHz. Harnais `NKMediaTest --opus`. Reste : **mode hybride** (config 12-15 : SILK bande basse + CELT bande haute, nécessite une bande de départ dans NkCeltDecoder) ; **calibrer l'échelle de sortie CELT** (~3× trop fort, invisible en corrélation) |
-| 3quater. **Fichiers .opus (Ogg-Opus, RFC 7845)** + câblage NKAudio | ✅ | **Conteneur Ogg livré (2026-07-12)** : probe (pistes opus/vorbis depuis les pages BOS) + démux (pages → paquets, lacing, `granule`) ; `NkOpusFile` (OpusHead pre-skip/gain + décode + trim granule ; **hybride/stéréo refusés proprement** → retirer le garde quand 3ter sera fini). Harnais `--oggopus`, self-test forge Ogg (34/34). **Validé vs ffmpeg** : SILK-WB corr 0.999985 (lag +2 = délai resampler), CELT corr 0.965 lag 0. **NKAudio branché** : `AudioFormat::OPUS` décodé via `NkOpusCodec` (détection OggS+OpusHead), test `NkMicRecord --decode in.opus out.wav`. NB : NKAudio dépend de NKMedia → 10 jengas d'apps mis à jour |
+| 3quater. **Fichiers .opus (Ogg-Opus, RFC 7845)** + câblage NKAudio | ✅ | **Conteneur Ogg livré (2026-07-12)** : probe (pistes opus/vorbis depuis les pages BOS) + démux (pages → paquets, lacing, `granule`) ; `NkOpusFile` (OpusHead pre-skip/gain + décode + trim granule ; **hybride/stéréo refusés proprement** → retirer le garde quand 3ter sera fini). Harnais `--oggopus`, self-test forge Ogg (34/34). **Validé vs ffmpeg** : SILK-WB corr 0.999985 (lag +2 = délai resampler), CELT corr 0.965 lag 0. **NKAudio branché** : `NkAudioFormat::NK_AudioFormat_Opus` décodé via `NkOpusCodec` (détection OggS+OpusHead), test `NkMicRecord --decode in.opus out.wav`. NB : NKAudio dépend de NKMedia → 10 jengas d'apps mis à jour |
 | 4. Décodeur audio AAC-LC | ✅ | *(table périmée, tenue à jour dans « Livré » ci-dessous)* MP4 → PCM, stéréo complet, bit-exact vs ffmpeg |
 | 5. Muxers (écriture) | ✅ | **AVI (RIFF) ✅ + MOV/MP4 (ISOBMFF) ✅ + WAV (RIFF) ✅ + WebM (EBML/Matroska) ✅** — `NkWebmWriter` (VP8/VP9 vidéo + Opus audio, SimpleBlock/Cluster, varints EBML) : round-trip moteur (NkVideoReader relit 25/25 paquets) + **ffprobe/ffmpeg re-décodent le fichier produit sans erreur** |
 | 6. Vidéo (décode) | ✅ | **H.264 Main+High + VP8 + VP9 + HEVC/H.265 (clé+inter) bit-exacts, TOUS branchés `NkVideoReader`** (MP4/MOV/3GP/MKV, WebM/IVF, .265/hvc1) ; **H.265/HEVC DÉCODEUR COMPLET (briques 1-16) : I + P + B (bi-prédiction) en PIXELS + déblocage in-loop inter + SAO, BIT-EXACT vs ffmpeg** (8-bit + Main10 intra), MV merge/AMVP spatiaux+temporel, MC uni/bi pondérée — **branché `NkVideoReader` : .265 Annex-B + MP4 `hvc1`/`hev1` + MKV `V_MPEGH/ISO/HEVC`, DPB réel + réordonnancement POC (25/25 trames, ordre B-pyramide correct, maxPixDiff=3 = arrondi RGBA)** ; restes mineurs HEVC refusés proprement (tuiles, 4:2:2/4:4:4, 10-bit inter, `ref_pic_lists_modification`, `scaling_list_data`) ; AV1/MPEG-2/Theora restent à faire — voir « Bugs / limitations connues » |
@@ -426,7 +426,7 @@
     0/20/45. ⚠️ L'audio Opus-dans-WebM n'est PAS branché dans `OpenAudioStream` (seul l'Ogg-Opus
     l'est) → un `.webm` VP8+Opus se lit pour l'instant SANS le son (piste suivante naturelle).
   - ⭐ **Brique 10 — AUDIO Opus-dans-WebM : un `.webm` VP8+Opus se lit AVEC LE SON dans
-    `NkVideoPlayer`.** `ContainerAudioStream` gagne un troisième codec (`OPUS`) : les SimpleBlocks
+    `NkVideoPlayer`.** `NkContainerAudioStream` gagne un troisième codec (`OPUS`) : les SimpleBlocks
     WebM portent des paquets Opus **BRUTS** (pas d'encapsulation Ogg) → `NkOpusDecoder::
     DecodePacket` (le dispatcheur SILK/CELT/hybride existant) les décode paquet par paquet,
     sortie native 48 kHz. Le **pre-skip** (délai encodeur) est lu depuis l'`OpusHead` du
@@ -464,13 +464,13 @@
     **`.webm` VP8+Opus stéréo bout-en-bout : corr 1.000000 lag 0 sur LES DEUX canaux**
     (`--direct-pull` 384648/384648, lecture NkVideoPlayer image+son) ; mono NON régressé
     (corr 1.000000). Branché partout : `NkOpusFile` (.opus stéréo + refus hybride PÉRIMÉ retiré,
-    pre-skip/trim ×canaux), `ContainerAudioStream` (2 ch), harnais `--opus` (canaux de la piste).
+    pre-skip/trim ×canaux), `NkContainerAudioStream` (2 ch), harnais `--opus` (canaux de la piste).
   - ⭐ **Brique 12 — `DiscardPadding` WebM (2026-07-22) : la piste audio Opus d'un WebM est
     désormais ÉCHANTILLON-POUR-ÉCHANTILLON identique à ffmpeg, du premier au dernier.**
     Élément EBML `0x75A2` (entier SIGNÉ big-endian, nanosecondes) extrait du BlockGroup par
     pré-scan dans `NkMediaDemux::WalkClusters` → champ `discardPaddingNs` de `NkMediaPacket` →
     converti en frames 48 kHz (arrondi au plus proche) et tronqué en FIN du paquet décodé dans
-    `ContainerAudioStream` (+ `mApproxFrameCount` exact). Validé : mono 96000/96000, stéréo
+    `NkContainerAudioStream` (+ `mApproxFrameCount` exact). Validé : mono 96000/96000, stéréo
     384000/384000 (tailles IDENTIQUES à ffmpeg, corr 1.000000 L+R) — avant : +648 frames (~13 ms).
   - **Reste (finitions, refus propre en attendant)** : segmentation par macrobloc (aucun flux de
     test ne l'active) ; partitions de tokens multiples (>1) ; versions de bitstream 1-3
@@ -482,7 +482,7 @@
   8/16/24/32-bit OU IEEE float 32/64-bit (`WAVE_FORMAT_PCM`=1/`WAVE_FORMAT_IEEE_FLOAT`=3),
   `WriteSamples` streamable (plusieurs appels, chunk `data` grandit). Ne dépend PAS de NKAudio
   (accepte des octets PCM déjà entrelacés, comme `NkAviWriter::WriteFrame` accepte des octets
-  déjà encodés) — distinct de `AudioLoader::SaveWAV` (NKAudio, hardcodé 16-bit, fonction statique
+  déjà encodés) — distinct de `NkAudioLoader::SaveWAV` (NKAudio, hardcodé 16-bit, fonction statique
   non réutilisable en streaming, pas dans NKMedia). **Validé** : `NkWavWriter::SelfTest()`
   (round-trip bit-exact PCM 16-bit mono, en-tête + échantillons vérifiés octet par octet) +
   fichier réel confirmé par `ffprobe` (`codec_name=pcm_s16le`, dimensions/débit corrects) et
@@ -1370,14 +1370,14 @@ réordonnancement POC ✅ — voir « Livré ».)*
 
 - ✅ **Sync A/V dans NkVideoPlayer** (2026-07-20, commits 88c3dcb2 puis a801de04) : l'audio DU
   conteneur cadence la vidéo. **Étape 2 (a801de04) : audio STREAMÉ, jamais tout en RAM** —
-  `ContainerAudioStream` (NKAudio/Streaming) décode l'AAC paquet par paquet à la demande, via
-  `AudioStreamPlayer` (ring buffer SPSC + thread décodeur, déjà présent dans NKAudio mais jamais
-  réellement exercé en prod) + `AudioEngine::PlayProcedural`. **Bug latent trouvé et corrigé** dans
-  `AudioStreamPlayer::ReadFrames` : coupait jusqu'à ~2s d'audio déjà décodé en fin de lecture
+  `NkContainerAudioStream` (NKAudio/Streaming) décode l'AAC paquet par paquet à la demande, via
+  `NkAudioStreamPlayer` (ring buffer SPSC + thread décodeur, déjà présent dans NKAudio mais jamais
+  réellement exercé en prod) + `NkAudioEngine::PlayProcedural`. **Bug latent trouvé et corrigé** dans
+  `NkAudioStreamPlayer::ReadFrames` : coupait jusqu'à ~2s d'audio déjà décodé en fin de lecture
   (confondait "producteur a fini de décoder" avec "plus rien à jouer") — `IsFinished()` ajouté pour
   distinguer les deux. Validé : pipeline complet corr=1.000000 vs ffmpeg, RAM bornée (paquets =
-  quelques centaines de Ko même pour un long film, plus ring de ~2s), WavStream non régressé.
-- ✅ **Codecs audio MP4 additionnels** (2026-07-20, commit 805e0c93) : `ContainerAudioStream` gère
+  quelques centaines de Ko même pour un long film, plus ring de ~2s), NkWavStream non régressé.
+- ✅ **Codecs audio MP4 additionnels** (2026-07-20, commit 805e0c93) : `NkContainerAudioStream` gère
   désormais **PCM** non compressé (twos/sowt/lpcm, 8/16/24-bit, streamé comme l'AAC — paquets de
   taille variable) en plus de l'AAC ; **MP3 embarqué** (rare) via repli RAM (`NkMP3Codec` n'a pas
   d'API incrémentale) + concaténation des paquets démuxés. ⭐ Bug de détection trouvé et corrigé au
@@ -1487,8 +1487,8 @@ réordonnancement POC ✅ — voir « Livré ».)*
   5. **OGG comme conteneur générique vidéo (.ogv)** : le démuxage Ogg (pages/lacing/granule) est
      **déjà livré** pour Ogg-Opus — étendre au **Theora** (vidéo) si rencontré en pratique (rare).
   6. ✅ **AIFF LIVRÉ (2026-07-21)** — audio uniquement (pas de piste vidéo dans ce format), NKAudio
-     pas NKMedia. Nouveau `AiffStream` (`Kernel/Runtime/NKAudio/src/NKAudio/Streaming/
-     NkAudioStream.{h,cpp}`), miroir de `WavStream` déjà livré : entête `FORM`…`AIFF` (IFF), chunk
+     pas NKMedia. Nouveau `NkAiffStream` (`Kernel/Runtime/NKAudio/src/NKAudio/Streaming/
+     NkAudioStream.{h,cpp}`), miroir de `NkWavStream` déjà livré : entête `FORM`…`AIFF` (IFF), chunk
      `COMM` (au lieu de `fmt `, avec un `sampleRate` en flottant étendu IEEE 80-bit — décodeur ad
      hoc écrit, sans `<math.h>`) et chunk `SSND` (au lieu de `data`). ⚠️ **Piège AIFF-spécifique** :
      tout est **BIG-ENDIAN** (contrairement à WAV, LE) et le **PCM 8-bit est SIGNÉ** (contrairement
@@ -1496,7 +1496,7 @@ réordonnancement POC ✅ — voir « Livré ».)*
      compressée) détectée et refusée proprement (magie `AIFC` ≠ `AIFF`). Câblé dans
      `OpenAudioStream` (extensions `aiff`/`aif`). **Bug latent trouvé et corrigé au passage** (pas
      lié à AIFF) : `NkAudioDemo::RunDirectPullTest`/`RunStreamingTest` appelaient `delete stream;`
-     (CRT brut) sur un `IAudioStream*` alloué par `OpenAudioStream` via
+     (CRT brut) sur un `NkIAudioStream*` alloué par `OpenAudioStream` via
      `memory::NkGetDefaultAllocator().New<T>()` — mélange allocateur custom/CRT, **heap corruption
      silencieuse jusqu'à la fin du process** (`Critical error detected c0000374` en sortie,
      symptôme classique de corruption différée) ; ne s'était jamais manifesté visiblement avant

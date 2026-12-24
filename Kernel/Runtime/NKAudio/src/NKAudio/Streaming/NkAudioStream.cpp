@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkAudioStream.cpp
- * @Brief   Implementations IAudioStream : WavStream, MemoryStream + factory.
+ * @Brief   Implementations NkIAudioStream : NkWavStream, NkMemoryStream + factory.
  * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @License Proprietary - All Rights Reserved (see LICENSE)
  */
@@ -34,16 +34,16 @@ namespace nkentseu {
 		}
 
 		// ════════════════════════════════════════════════════════════════════
-		//  WavStream
+		//  NkWavStream
 		// ════════════════════════════════════════════════════════════════════
 
-		WavStream::~WavStream() {
+		NkWavStream::~NkWavStream() {
 			if (mFile.IsOpen())
 				mFile.Close();
 		}
 
 		// ── Open : utilise NkFile (gere automatiquement Android AAssetManager) ──
-		bool WavStream::Open(const char *path) noexcept {
+		bool NkWavStream::Open(const char *path) noexcept {
 			if (!path)
 				return false;
 			if (!mFile.Open(path, NkFileMode::NK_READ_BINARY)) {
@@ -102,7 +102,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		int32 WavStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
+		int32 NkWavStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
 			if (!mFile.IsOpen() || mEOF || maxFrames <= 0)
 				return 0;
 			const int32 bytesPerSamp = mBitsPerSamp / 8;
@@ -183,7 +183,7 @@ namespace nkentseu {
 			return totalRead;
 		}
 
-		bool WavStream::Seek(nk_int64 frameIdx) noexcept {
+		bool NkWavStream::Seek(nk_int64 frameIdx) noexcept {
 			if (!mFile.IsOpen())
 				return false;
 			if (frameIdx < 0)
@@ -234,15 +234,15 @@ namespace nkentseu {
 		}
 
 		// ════════════════════════════════════════════════════════════════════
-		//  AiffStream
+		//  NkAiffStream
 		// ════════════════════════════════════════════════════════════════════
 
-		AiffStream::~AiffStream() {
+		NkAiffStream::~NkAiffStream() {
 			if (mFile.IsOpen())
 				mFile.Close();
 		}
 
-		bool AiffStream::Open(const char *path) noexcept {
+		bool NkAiffStream::Open(const char *path) noexcept {
 			if (!path)
 				return false;
 			if (!mFile.Open(path, NkFileMode::NK_READ_BINARY)) {
@@ -307,7 +307,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		int32 AiffStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
+		int32 NkAiffStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
 			if (!mFile.IsOpen() || mEOF || maxFrames <= 0)
 				return 0;
 			const int32 bytesPerSamp = mBitsPerSamp / 8;
@@ -384,7 +384,7 @@ namespace nkentseu {
 			return totalRead;
 		}
 
-		bool AiffStream::Seek(nk_int64 frameIdx) noexcept {
+		bool NkAiffStream::Seek(nk_int64 frameIdx) noexcept {
 			if (!mFile.IsOpen())
 				return false;
 			if (frameIdx < 0)
@@ -399,20 +399,20 @@ namespace nkentseu {
 		}
 
 		// ════════════════════════════════════════════════════════════════════
-		//  MemoryStream (wrapper sur un AudioSample deja decode)
+		//  NkMemoryStream (wrapper sur un NkAudioSample deja decode)
 		// ════════════════════════════════════════════════════════════════════
 
-		MemoryStream::MemoryStream(AudioSample sample) noexcept : mSample(sample), mCurFrame(0) {
+		NkMemoryStream::NkMemoryStream(NkAudioSample sample) noexcept : mSample(sample), mCurFrame(0) {
 		}
 
-		MemoryStream::~MemoryStream() {
+		NkMemoryStream::~NkMemoryStream() {
 			// Libere le sample (l'allocateur stocke dans mSample.mAllocator)
 			if (mSample.data) {
-				AudioLoader::Free(mSample);
+				NkAudioLoader::Free(mSample);
 			}
 		}
 
-		int32 MemoryStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
+		int32 NkMemoryStream::ReadFrames(float32 *outBuf, int32 maxFrames) noexcept {
 			if (!mSample.data || maxFrames <= 0)
 				return 0;
 			const nk_int64 remaining = nk_int64(mSample.frameCount) - mCurFrame;
@@ -426,7 +426,7 @@ namespace nkentseu {
 			return nFrames;
 		}
 
-		bool MemoryStream::Seek(nk_int64 frameIdx) noexcept {
+		bool NkMemoryStream::Seek(nk_int64 frameIdx) noexcept {
 			if (!mSample.data)
 				return false;
 			if (frameIdx < 0)
@@ -458,13 +458,13 @@ namespace nkentseu {
 		// MP3 EMBARQUE dans un conteneur (MP4/MOV/WebM...) : rare (AAC est le codec standard
 		// des MP4 réels), mais NkMP3Codec ne fournit PAS d'API de décodage incrémental (bit
 		// reservoir géré en interne sur TOUT le buffer, cf. NkMP3Codec.h §Status) — impossible
-		// de streamer paquet par paquet comme pour l'AAC/PCM (ContainerAudioStream). On
+		// de streamer paquet par paquet comme pour l'AAC/PCM (NkContainerAudioStream). On
 		// concatène les paquets audio DÉMUXÉS (les octets MP3 bruts, dans l'ordre — les frames
 		// MP3 successives forment un flux valide une fois mises bout à bout, même si leurs
 		// offsets dans le FICHIER ne sont pas contigus à cause de l'entrelacement vidéo), puis
 		// on décode EN UNE FOIS (RAM complète pour CETTE piste seulement — acceptable, cas rare).
 		// Renvoie nullptr si la piste n'est pas MP3 ou si le décodage échoue.
-		static IAudioStream *TryLoadMp3FromContainer(const char *path) noexcept {
+		static NkIAudioStream *TryLoadMp3FromContainer(const char *path) noexcept {
 			NkVector<nk_uint8> bytes;
 			media::NkMediaInfo info;
 			NkVector<media::NkMediaPacket> packets;
@@ -488,7 +488,7 @@ namespace nkentseu {
 				::memcpy(mp3Buf + w, bytes.Data() + p.offset, p.size);
 				w += p.size;
 			}
-			AudioSample sample = NkMP3Codec::Decode(mp3Buf, w, nullptr);
+			NkAudioSample sample = NkMP3Codec::Decode(mp3Buf, w, nullptr);
 			memory::NkFree(mp3Buf, nullptr);
 			if (!sample.IsValid()) {
 				logger.Info("[OpenAudioStream] MP3 embarque : decodage echec : {0}", path);
@@ -496,10 +496,10 @@ namespace nkentseu {
 			}
 			logger.Info("[OpenAudioStream] MP3 embarque decode (RAM complete, {0} paquets concatenes) : {1}",
 						(long long)packets.Size(), path);
-			return memory::NkGetDefaultAllocator().New<MemoryStream>(sample);
+			return memory::NkGetDefaultAllocator().New<NkMemoryStream>(sample);
 		}
 
-		IAudioStream *OpenAudioStream(const char *path) noexcept {
+		NkIAudioStream *OpenAudioStream(const char *path) noexcept {
 			if (!path)
 				return nullptr;
 
@@ -516,17 +516,17 @@ namespace nkentseu {
 
 			// Conteneurs VIDEO (piste audio streamee par paquets, jamais tout en RAM) :
 			// couvre le cas d'usage principal (jouer le son D'UN MP4/MOV/WebM). AAC et PCM
-			// (twos/sowt/lpcm) sont streames par ContainerAudioStream ; MP3 embarque (rare) se
+			// (twos/sowt/lpcm) sont streames par NkContainerAudioStream ; MP3 embarque (rare) se
 			// replie sur un decodage RAM complet (voir TryLoadMp3FromContainer, NkMP3Codec n'a
 			// pas d'API incrementale) ; tout autre codec -> nullptr (le caller retombe ailleurs).
 			if (ExtEquals(ext, "mp4") || ExtEquals(ext, "m4a") || ExtEquals(ext, "m4v") ||
 				ExtEquals(ext, "mov") || ExtEquals(ext, "webm") || ExtEquals(ext, "mkv") ||
 				ExtEquals(ext, "3gp") || ExtEquals(ext, "3g2")) {
-				auto *s = memory::NkGetDefaultAllocator().New<ContainerAudioStream>();
+				auto *s = memory::NkGetDefaultAllocator().New<NkContainerAudioStream>();
 				if (s->Open(path))
 					return s;
 				memory::NkGetDefaultAllocator().Delete(s);
-				if (IAudioStream *mp3 = TryLoadMp3FromContainer(path))
+				if (NkIAudioStream *mp3 = TryLoadMp3FromContainer(path))
 					return mp3;
 				return nullptr;
 			}
@@ -534,7 +534,7 @@ namespace nkentseu {
 			// WAV : streaming reel
 			if ((ext[0] == 'w' || ext[0] == 'W') && (ext[1] == 'a' || ext[1] == 'A') &&
 				(ext[2] == 'v' || ext[2] == 'V') && ext[3] == 0) {
-				auto *s = memory::NkGetDefaultAllocator().New<WavStream>();
+				auto *s = memory::NkGetDefaultAllocator().New<NkWavStream>();
 				if (!s->Open(path)) {
 					memory::NkGetDefaultAllocator().Delete(s);
 					return nullptr;
@@ -543,10 +543,10 @@ namespace nkentseu {
 			}
 
 			// AIFF/AIF (Apple) : streaming reel, miroir de WAV en big-endian (AIFC compresse
-			// non gere -> AiffStream::Open echoue proprement, la boucle FLAC/MP3/OGG ci-dessous
+			// non gere -> NkAiffStream::Open echoue proprement, la boucle FLAC/MP3/OGG ci-dessous
 			// ne le comprendrait pas non plus).
 			if (ExtEquals(ext, "aiff") || ExtEquals(ext, "aif")) {
-				auto *s = memory::NkGetDefaultAllocator().New<AiffStream>();
+				auto *s = memory::NkGetDefaultAllocator().New<NkAiffStream>();
 				if (!s->Open(path)) {
 					memory::NkGetDefaultAllocator().Delete(s);
 					return nullptr;
@@ -554,7 +554,7 @@ namespace nkentseu {
 				return s;
 			}
 
-			// FLAC / MP3 / OGG : decode complet puis MemoryStream
+			// FLAC / MP3 / OGG : decode complet puis NkMemoryStream
 			// Utilise NkFile qui gere automatiquement AAssetManager Android :
 			// un .flac dans androidassets() de l'APK est ouvert via AAsset.
 			NkFile f;
@@ -571,7 +571,7 @@ namespace nkentseu {
 			f.Read(buf, size);
 			f.Close();
 
-			AudioSample sample{};
+			NkAudioSample sample{};
 			if ((ext[0] == 'f' || ext[0] == 'F') && (ext[1] == 'l' || ext[1] == 'L') &&
 				(ext[2] == 'a' || ext[2] == 'A') && (ext[3] == 'c' || ext[3] == 'C')) {
 				sample = NkFLACCodec::Decode(buf, size, nullptr);
@@ -592,7 +592,7 @@ namespace nkentseu {
 				logger.Error("[OpenAudioStream] Decode echec pour : {0}", path);
 				return nullptr;
 			}
-			return memory::NkGetDefaultAllocator().New<MemoryStream>(sample);
+			return memory::NkGetDefaultAllocator().New<NkMemoryStream>(sample);
 		}
 
 	} // namespace audio

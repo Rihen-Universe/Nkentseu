@@ -73,7 +73,7 @@ namespace nkentseu {
 		// DELAY EFFECT
 		// ====================================================================
 
-		DelayEffect::DelayEffect(float32 delayTime, float32 feedback, float32 wet, int32 sampleRate,
+		NkDelayEffect::NkDelayEffect(float32 delayTime, float32 feedback, float32 wet, int32 sampleRate,
 								 memory::NkAllocator *allocator)
 			: mDelayTime(delayTime), mFeedback(Clampf(feedback, 0.0f, 0.99f)), mSampleRate(sampleRate),
 			  mAllocator(allocator) {
@@ -81,11 +81,11 @@ namespace nkentseu {
 			ReallocBuffer();
 		}
 
-		DelayEffect::~DelayEffect() {
+		NkDelayEffect::~NkDelayEffect() {
 			FreeFloat(mBuffer, mAllocator);
 		}
 
-		void DelayEffect::ReallocBuffer() {
+		void NkDelayEffect::ReallocBuffer() {
 			FreeFloat(mBuffer, mAllocator);
 			mBufferSize = (usize)(mDelayTime * (float32)mSampleRate) + 2;
 			mBufferSize *= 2; // stéréo
@@ -95,27 +95,27 @@ namespace nkentseu {
 				memset(mBuffer, 0, mBufferSize * sizeof(float32));
 		}
 
-		void DelayEffect::Reset() {
+		void NkDelayEffect::Reset() {
 			if (mBuffer)
 				memset(mBuffer, 0, mBufferSize * sizeof(float32));
 			mWritePos = 0;
 		}
 
-		void DelayEffect::OnSampleRateChanged(int32 sampleRate) {
+		void NkDelayEffect::OnSampleRateChanged(int32 sampleRate) {
 			mSampleRate = sampleRate;
 			ReallocBuffer();
 		}
 
-		void DelayEffect::SetDelayTime(float32 delaySeconds) {
+		void NkDelayEffect::SetDelayTime(float32 delaySeconds) {
 			mDelayTime = delaySeconds;
 			ReallocBuffer();
 		}
 
-		void DelayEffect::SetFeedback(float32 feedback) {
+		void NkDelayEffect::SetFeedback(float32 feedback) {
 			mFeedback = Clampf(feedback, 0.0f, 0.99f);
 		}
 
-		void DelayEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkDelayEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled || !mBuffer || mBufferSize == 0)
 				return;
 
@@ -149,7 +149,7 @@ namespace nkentseu {
 		static const int32 ALLPASS_SIZES_MS[4] = {5, 7, 11, 13};
 		static const float32 COMB_STEREO_OFFSET = 0.023f; // 2.3% pour décalage stéréo
 
-		ReverbEffect::ReverbEffect(const Params &params, int32 sampleRate, memory::NkAllocator *allocator)
+		NkReverbEffect::NkReverbEffect(const Params &params, int32 sampleRate, memory::NkAllocator *allocator)
 			: mDamping(params.damping), mRoomSize(params.roomSize), mPreDelay(params.preDelay), mSampleRate(sampleRate),
 			  mAllocator(allocator) {
 			mWetMix = params.wet;
@@ -160,11 +160,11 @@ namespace nkentseu {
 			InitBuffers(sampleRate);
 		}
 
-		ReverbEffect::~ReverbEffect() {
+		NkReverbEffect::~NkReverbEffect() {
 			FreeBuffers();
 		}
 
-		void ReverbEffect::FreeBuffers() {
+		void NkReverbEffect::FreeBuffers() {
 			for (int32 i = 0; i < NUM_COMBS; ++i) {
 				FreeFloat(mCombL[i].buffer, mAllocator);
 				FreeFloat(mCombR[i].buffer, mAllocator);
@@ -177,7 +177,7 @@ namespace nkentseu {
 			mPreDelayBuf = nullptr;
 		}
 
-		void ReverbEffect::InitBuffers(int32 sampleRate) {
+		void NkReverbEffect::InitBuffers(int32 sampleRate) {
 			FreeBuffers();
 
 			float32 srScale = (float32)sampleRate / 48000.0f;
@@ -228,7 +228,7 @@ namespace nkentseu {
 				memset(mPreDelayBuf, 0, mPreDelaySize * 2 * sizeof(float32));
 		}
 
-		float32 ReverbEffect::ProcessComb(CombFilter &comb, float32 input) {
+		float32 NkReverbEffect::ProcessComb(CombFilter &comb, float32 input) {
 			if (!comb.buffer || comb.size == 0)
 				return input;
 
@@ -239,7 +239,7 @@ namespace nkentseu {
 			return output;
 		}
 
-		float32 ReverbEffect::ProcessAllpass(AllpassFilter &ap, float32 input) {
+		float32 NkReverbEffect::ProcessAllpass(AllpassFilter &ap, float32 input) {
 			if (!ap.buffer || ap.size == 0)
 				return input;
 
@@ -250,7 +250,7 @@ namespace nkentseu {
 			return output;
 		}
 
-		void ReverbEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkReverbEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled)
 				return;
 
@@ -294,7 +294,7 @@ namespace nkentseu {
 			}
 		}
 
-		void ReverbEffect::Reset() {
+		void NkReverbEffect::Reset() {
 			for (int32 i = 0; i < NUM_COMBS; ++i) {
 				if (mCombL[i].buffer)
 					memset(mCombL[i].buffer, 0, mCombL[i].size * sizeof(float32));
@@ -312,12 +312,12 @@ namespace nkentseu {
 			}
 		}
 
-		void ReverbEffect::OnSampleRateChanged(int32 sampleRate) {
+		void NkReverbEffect::OnSampleRateChanged(int32 sampleRate) {
 			mSampleRate = sampleRate;
 			InitBuffers(sampleRate);
 		}
 
-		void ReverbEffect::SetParams(const Params &params) {
+		void NkReverbEffect::SetParams(const Params &params) {
 			mRoomSize = params.roomSize;
 			mDamping = params.damping;
 			mWetMix = params.wet;
@@ -329,44 +329,44 @@ namespace nkentseu {
 		// COMPRESSOR
 		// ====================================================================
 
-		CompressorEffect::CompressorEffect(const Params &params, int32 sampleRate)
+		NkCompressorEffect::NkCompressorEffect(const Params &params, int32 sampleRate)
 			: mParams(params), mSampleRate(sampleRate), mEnvelope(0.0f), mGainDb(0.0f), mGainReductionDb(0.0f) {
 			ComputeCoeffs();
 		}
 
-		void CompressorEffect::ComputeCoeffs() {
+		void NkCompressorEffect::ComputeCoeffs() {
 			// Coefficients temporels (filtre passe-bas sur enveloppe)
 			mAttackCoeff = Expf(-1.0f / (mParams.attackMs * 0.001f * (float32)mSampleRate));
 			mReleaseCoeff = Expf(-1.0f / (mParams.releaseMs * 0.001f * (float32)mSampleRate));
 		}
 
-		void CompressorEffect::SetParams(const Params &params) {
+		void NkCompressorEffect::SetParams(const Params &params) {
 			mParams = params;
 			ComputeCoeffs();
 		}
 
-		void CompressorEffect::OnSampleRateChanged(int32 sampleRate) {
+		void NkCompressorEffect::OnSampleRateChanged(int32 sampleRate) {
 			mSampleRate = sampleRate;
 			ComputeCoeffs();
 		}
 
-		void CompressorEffect::Reset() {
+		void NkCompressorEffect::Reset() {
 			mEnvelope = 0.0f;
 			mGainDb = 0.0f;
 			mGainReductionDb = 0.0f;
 		}
 
-		float32 CompressorEffect::LinearToDb(float32 linear) {
+		float32 NkCompressorEffect::LinearToDb(float32 linear) {
 			if (linear < 0.0000001f)
 				return -140.0f;
 			return 20.0f * Log10f(linear);
 		}
 
-		float32 CompressorEffect::DbToLinear(float32 db) {
+		float32 NkCompressorEffect::DbToLinear(float32 db) {
 			return Powf(10.0f, db / 20.0f);
 		}
 
-		void CompressorEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkCompressorEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled)
 				return;
 
@@ -423,13 +423,13 @@ namespace nkentseu {
 		// LIMITER (Brick-wall)
 		// ====================================================================
 
-		LimiterEffect::LimiterEffect(const Params &params, int32 sampleRate)
+		NkLimiterEffect::NkLimiterEffect(const Params &params, int32 sampleRate)
 			: mParams(params), mSampleRate(sampleRate), mEnvelope(0.0f), mGainReductionDb(0.0f), mAttackCoeff(0.0f),
 			  mReleaseCoeff(0.0f), mThresholdLin(1.0f) {
 			ComputeCoeffs();
 		}
 
-		void LimiterEffect::ComputeCoeffs() {
+		void NkLimiterEffect::ComputeCoeffs() {
 			// Coefficients d'enveloppe one-pole (exponentielle)
 			float32 srF = (float32)mSampleRate;
 			float32 attackS = mParams.attackMs * 0.001f;
@@ -440,22 +440,22 @@ namespace nkentseu {
 			mThresholdLin = ::powf(10.0f, mParams.thresholdDb / 20.0f);
 		}
 
-		void LimiterEffect::Reset() {
+		void NkLimiterEffect::Reset() {
 			mEnvelope = 0.0f;
 			mGainReductionDb = 0.0f;
 		}
 
-		void LimiterEffect::OnSampleRateChanged(int32 sampleRate) {
+		void NkLimiterEffect::OnSampleRateChanged(int32 sampleRate) {
 			mSampleRate = sampleRate;
 			ComputeCoeffs();
 		}
 
-		void LimiterEffect::SetParams(const Params &params) noexcept {
+		void NkLimiterEffect::SetParams(const Params &params) noexcept {
 			mParams = params;
 			ComputeCoeffs();
 		}
 
-		void LimiterEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkLimiterEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			// Algorithme : peak envelope + gain reduction lineaire.
 			// Pour chaque frame :
 			//   1. Trouve le peak max sur tous les canaux (abs).
@@ -503,29 +503,29 @@ namespace nkentseu {
 		// BIQUAD FILTER
 		// ====================================================================
 
-		BiquadFilter::BiquadFilter(FilterType type, float32 cutoffHz, float32 qFactor, float32 gainDb, int32 sampleRate)
+		NkBiquadFilter::NkBiquadFilter(FilterType type, float32 cutoffHz, float32 qFactor, float32 gainDb, int32 sampleRate)
 			: mType(type), mCutoffHz(cutoffHz), mQ(qFactor), mGainDb(gainDb), mSampleRate(sampleRate) {
 			mZ1[0] = mZ1[1] = 0.0f;
 			mZ2[0] = mZ2[1] = 0.0f;
 			ComputeCoefficients();
 		}
 
-		AudioEffectType BiquadFilter::GetType() const {
+		NkAudioEffectType NkBiquadFilter::GetType() const {
 			switch (mType) {
-				case FilterType::LOW_PASS:
-					return AudioEffectType::LOW_PASS;
-				case FilterType::HIGH_PASS:
-					return AudioEffectType::HIGH_PASS;
-				case FilterType::BAND_PASS:
-					return AudioEffectType::BAND_PASS;
-				case FilterType::NOTCH:
-					return AudioEffectType::NOTCH;
+				case FilterType::NK_FilterType_Low_Pass:
+					return NkAudioEffectType::NK_AudioEffectType_Low_Pass;
+				case FilterType::NK_FilterType_High_Pass:
+					return NkAudioEffectType::NK_AudioEffectType_High_Pass;
+				case FilterType::NK_FilterType_Band_Pass:
+					return NkAudioEffectType::NK_AudioEffectType_Band_Pass;
+				case FilterType::NK_FilterType_Notch:
+					return NkAudioEffectType::NK_AudioEffectType_Notch;
 				default:
-					return AudioEffectType::EQ_PARAMETRIC;
+					return NkAudioEffectType::NK_AudioEffectType_Eq_Parametric;
 			}
 		}
 
-		void BiquadFilter::ComputeCoefficients() {
+		void NkBiquadFilter::ComputeCoefficients() {
 			float32 omega = TWO_PI * mCutoffHz / (float32)mSampleRate;
 			float32 alpha = Sinf(omega) / (2.0f * mQ);
 			float32 cosw = Cosf(omega);
@@ -536,7 +536,7 @@ namespace nkentseu {
 			mA1 = mA2 = 0.0f;
 
 			switch (mType) {
-				case FilterType::LOW_PASS:
+				case FilterType::NK_FilterType_Low_Pass:
 					mB0 = (1.0f - cosw) * 0.5f;
 					mB1 = 1.0f - cosw;
 					mB2 = (1.0f - cosw) * 0.5f;
@@ -545,7 +545,7 @@ namespace nkentseu {
 					mA2 = 1.0f - alpha;
 					break;
 
-				case FilterType::HIGH_PASS:
+				case FilterType::NK_FilterType_High_Pass:
 					mB0 = (1.0f + cosw) * 0.5f;
 					mB1 = -(1.0f + cosw);
 					mB2 = (1.0f + cosw) * 0.5f;
@@ -554,7 +554,7 @@ namespace nkentseu {
 					mA2 = 1.0f - alpha;
 					break;
 
-				case FilterType::BAND_PASS:
+				case FilterType::NK_FilterType_Band_Pass:
 					mB0 = alpha;
 					mB1 = 0.0f;
 					mB2 = -alpha;
@@ -563,7 +563,7 @@ namespace nkentseu {
 					mA2 = 1.0f - alpha;
 					break;
 
-				case FilterType::NOTCH:
+				case FilterType::NK_FilterType_Notch:
 					mB0 = 1.0f;
 					mB1 = -2.0f * cosw;
 					mB2 = 1.0f;
@@ -572,7 +572,7 @@ namespace nkentseu {
 					mA2 = 1.0f - alpha;
 					break;
 
-				case FilterType::PEAK_EQ:
+				case FilterType::NK_FilterType_Peak_Eq:
 					mB0 = 1.0f + alpha * A;
 					mB1 = -2.0f * cosw;
 					mB2 = 1.0f - alpha * A;
@@ -581,7 +581,7 @@ namespace nkentseu {
 					mA2 = 1.0f - alpha / A;
 					break;
 
-				case FilterType::LOW_SHELF: {
+				case FilterType::NK_FilterType_Low_Shelf: {
 					float32 sqA = Sqrtf(A);
 					float32 al = Sinf(omega) * 0.5f * Sqrtf((A + 1.0f / A) * (1.0f / 0.9f - 1.0f) + 2.0f);
 					mB0 = A * ((A + 1) - (A - 1) * cosw + 2 * sqA * al);
@@ -593,7 +593,7 @@ namespace nkentseu {
 					break;
 				}
 
-				case FilterType::HIGH_SHELF: {
+				case FilterType::NK_FilterType_High_Shelf: {
 					float32 sqA = Sqrtf(A);
 					float32 al = Sinf(omega) * 0.5f * Sqrtf((A + 1.0f / A) * (1.0f / 0.9f - 1.0f) + 2.0f);
 					mB0 = A * ((A + 1) + (A - 1) * cosw + 2 * sqA * al);
@@ -605,7 +605,7 @@ namespace nkentseu {
 					break;
 				}
 
-				case FilterType::ALL_PASS:
+				case FilterType::NK_FilterType_All_Pass:
 					mB0 = 1.0f - alpha;
 					mB1 = -2.0f * cosw;
 					mB2 = 1.0f + alpha;
@@ -624,7 +624,7 @@ namespace nkentseu {
 			mA2 *= inv_a0;
 		}
 
-		void BiquadFilter::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkBiquadFilter::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled)
 				return;
 
@@ -640,31 +640,31 @@ namespace nkentseu {
 			}
 		}
 
-		void BiquadFilter::Reset() {
+		void NkBiquadFilter::Reset() {
 			mZ1[0] = mZ1[1] = mZ2[0] = mZ2[1] = 0.0f;
 		}
 
-		void BiquadFilter::OnSampleRateChanged(int32 sampleRate) {
+		void NkBiquadFilter::OnSampleRateChanged(int32 sampleRate) {
 			mSampleRate = sampleRate;
 			ComputeCoefficients();
 		}
 
-		void BiquadFilter::SetCutoff(float32 hz) {
+		void NkBiquadFilter::SetCutoff(float32 hz) {
 			mCutoffHz = hz;
 			ComputeCoefficients();
 		}
 
-		void BiquadFilter::SetQ(float32 q) {
+		void NkBiquadFilter::SetQ(float32 q) {
 			mQ = q;
 			ComputeCoefficients();
 		}
 
-		void BiquadFilter::SetGain(float32 db) {
+		void NkBiquadFilter::SetGain(float32 db) {
 			mGainDb = db;
 			ComputeCoefficients();
 		}
 
-		void BiquadFilter::SetType(FilterType t) {
+		void NkBiquadFilter::SetType(FilterType t) {
 			mType = t;
 			ComputeCoefficients();
 		}
@@ -673,13 +673,13 @@ namespace nkentseu {
 		// EQ 3 BANDES
 		// ====================================================================
 
-		Eq3BandEffect::Eq3BandEffect(const Params &params, int32 sampleRate)
-			: mLowShelf(BiquadFilter::FilterType::LOW_SHELF, params.lowFreq, 0.707f, params.lowGainDb, sampleRate),
-			  mMidPeak(BiquadFilter::FilterType::PEAK_EQ, params.midFreq, params.midQ, params.midGainDb, sampleRate),
-			  mHighShelf(BiquadFilter::FilterType::HIGH_SHELF, params.highFreq, 0.707f, params.highGainDb, sampleRate) {
+		NkEq3BandEffect::NkEq3BandEffect(const Params &params, int32 sampleRate)
+			: mLowShelf(NkBiquadFilter::FilterType::NK_FilterType_Low_Shelf, params.lowFreq, 0.707f, params.lowGainDb, sampleRate),
+			  mMidPeak(NkBiquadFilter::FilterType::NK_FilterType_Peak_Eq, params.midFreq, params.midQ, params.midGainDb, sampleRate),
+			  mHighShelf(NkBiquadFilter::FilterType::NK_FilterType_High_Shelf, params.highFreq, 0.707f, params.highGainDb, sampleRate) {
 		}
 
-		void Eq3BandEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkEq3BandEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled)
 				return;
 			mLowShelf.Process(buffer, frameCount, channels);
@@ -687,19 +687,19 @@ namespace nkentseu {
 			mHighShelf.Process(buffer, frameCount, channels);
 		}
 
-		void Eq3BandEffect::Reset() {
+		void NkEq3BandEffect::Reset() {
 			mLowShelf.Reset();
 			mMidPeak.Reset();
 			mHighShelf.Reset();
 		}
 
-		void Eq3BandEffect::OnSampleRateChanged(int32 sr) {
+		void NkEq3BandEffect::OnSampleRateChanged(int32 sr) {
 			mLowShelf.OnSampleRateChanged(sr);
 			mMidPeak.OnSampleRateChanged(sr);
 			mHighShelf.OnSampleRateChanged(sr);
 		}
 
-		void Eq3BandEffect::SetParams(const Params &p) {
+		void NkEq3BandEffect::SetParams(const Params &p) {
 			mLowShelf.SetCutoff(p.lowFreq);
 			mLowShelf.SetGain(p.lowGainDb);
 			mMidPeak.SetCutoff(p.midFreq);
@@ -713,23 +713,23 @@ namespace nkentseu {
 		// DISTORTION
 		// ====================================================================
 
-		DistortionEffect::DistortionEffect(DistortionType type, float32 drive, float32 output)
+		NkDistortionEffect::NkDistortionEffect(DistortionType type, float32 drive, float32 output)
 			: mType(type), mDrive(drive), mOutput(output) {
 		}
 
-		float32 DistortionEffect::Clip(float32 x) const {
+		float32 NkDistortionEffect::Clip(float32 x) const {
 			float32 driven = x * mDrive;
 			switch (mType) {
-				case DistortionType::SOFT:
+				case DistortionType::NK_DistortionType_Soft:
 					return Tanh(driven) * mOutput;
-				case DistortionType::HARD:
+				case DistortionType::NK_DistortionType_Hard:
 					return Clampf(driven, -1.0f, 1.0f) * mOutput;
-				case DistortionType::FUZZ: {
+				case DistortionType::NK_DistortionType_Fuzz: {
 					// Asymétrique (simulation tube) + clipping dur
 					float32 v = Tanh(driven * 1.5f);
 					return Clampf(v * 0.6f, -0.7f, 1.0f) * mOutput;
 				}
-				case DistortionType::OVERDRIVE:
+				case DistortionType::NK_DistortionType_Overdrive:
 					// Polynomiale douce pour couleur chaleureuse
 					if (driven > 1.0f)
 						return 0.667f * mOutput;
@@ -740,15 +740,15 @@ namespace nkentseu {
 			return x;
 		}
 
-		void DistortionEffect::SetDrive(float32 d) {
+		void NkDistortionEffect::SetDrive(float32 d) {
 			mDrive = d;
 		}
 
-		void DistortionEffect::SetOutput(float32 o) {
+		void NkDistortionEffect::SetOutput(float32 o) {
 			mOutput = o;
 		}
 
-		void DistortionEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkDistortionEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled)
 				return;
 			for (int32 i = 0; i < frameCount * channels; ++i) {
@@ -760,7 +760,7 @@ namespace nkentseu {
 		// CHORUS
 		// ====================================================================
 
-		ChorusEffect::ChorusEffect(float32 rate, float32 depth, float32 feedback, float32 wet, int32 sampleRate,
+		NkChorusEffect::NkChorusEffect(float32 rate, float32 depth, float32 feedback, float32 wet, int32 sampleRate,
 								   memory::NkAllocator *allocator)
 			: mRate(rate), mDepth(depth), mFeedback(feedback), mLfoPhase(0.0f), mSampleRate(sampleRate),
 			  mAllocator(allocator) {
@@ -772,18 +772,18 @@ namespace nkentseu {
 				memset(mDelayBuffer, 0, mDelaySize * 2 * sizeof(float32));
 		}
 
-		ChorusEffect::~ChorusEffect() {
+		NkChorusEffect::~NkChorusEffect() {
 			FreeFloat(mDelayBuffer, mAllocator);
 		}
 
-		void ChorusEffect::Reset() {
+		void NkChorusEffect::Reset() {
 			if (mDelayBuffer)
 				memset(mDelayBuffer, 0, mDelaySize * 2 * sizeof(float32));
 			mWritePos = 0;
 			mLfoPhase = 0.0f;
 		}
 
-		void ChorusEffect::OnSampleRateChanged(int32 sampleRate) {
+		void NkChorusEffect::OnSampleRateChanged(int32 sampleRate) {
 			mSampleRate = sampleRate;
 			FreeFloat(mDelayBuffer, mAllocator);
 			mDelaySize = (usize)(0.1f * (float32)sampleRate) + 2;
@@ -793,7 +793,7 @@ namespace nkentseu {
 				memset(mDelayBuffer, 0, mDelaySize * 2 * sizeof(float32));
 		}
 
-		float32 ChorusEffect::ReadInterpolated(float32 delaySamples) const {
+		float32 NkChorusEffect::ReadInterpolated(float32 delaySamples) const {
 			if (!mDelayBuffer)
 				return 0.0f;
 			usize readI = (usize)(mWritePos + mDelaySize - (usize)delaySamples) % mDelaySize;
@@ -802,7 +802,7 @@ namespace nkentseu {
 			return mDelayBuffer[readI * 2] * (1.0f - frac) + mDelayBuffer[nextI * 2] * frac;
 		}
 
-		void ChorusEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
+		void NkChorusEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
 			if (!mEnabled || !mDelayBuffer)
 				return;
 

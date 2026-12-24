@@ -8,7 +8,7 @@
 //
 // Architecture :
 //   - 1 instance vivante pendant toute la duree de l'app (detenue par PongApp).
-//   - PongApp::Init appelle InitAudio() : charge les WAV + start AudioEngine.
+//   - PongApp::Init appelle InitAudio() : charge les WAV + start NkAudioEngine.
 //   - Les scenes appellent PlayPaddle(), PlayScore(), etc. (no-op si pas init).
 //   - PongApp::Shutdown appelle Shutdown() : free samples + stop engine.
 //
@@ -38,7 +38,7 @@ namespace nkentseu {
 				~AudioManager() = default;
 
 				// ── Lifecycle ────────────────────────────────────────────────────
-				/// Init AudioEngine + charge les samples. Retourne false si echec
+				/// Init NkAudioEngine + charge les samples. Retourne false si echec
 				/// (mais l'app continue : tous les Play deviennent no-op).
 				bool Initialize();
 				/// Liberation : stop engine + free samples. Idempotent.
@@ -87,7 +87,7 @@ namespace nkentseu {
 			private:
 				bool mInitialized = false;
 				float32 mMasterVolume = 0.8f;
-				audio::AudioSample mSamples[(int)SoundId::COUNT] = {};
+				audio::NkAudioSample mSamples[(int)SoundId::COUNT] = {};
 
 				/// Charge un WAV en sample. Retourne false si fichier introuvable.
 				bool LoadSample(SoundId id, const char *path) noexcept;

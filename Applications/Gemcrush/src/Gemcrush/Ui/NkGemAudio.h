@@ -119,15 +119,15 @@ namespace nkentseu {
 					float32 mMusicVolume = 0.45f;
 					float32 mSfxVolume = 0.85f;
 
-					audio::AudioSample mSfxSamples[static_cast<usize>(NkGemSfx::Count)];
-					audio::AudioSample mMusicSample;
-					audio::AudioHandle mMusicHandle;
+					audio::NkAudioSample mSfxSamples[static_cast<usize>(NkGemSfx::Count)];
+					audio::NkAudioSample mMusicSample;
+					audio::NkAudioHandle mMusicHandle;
 					bool mMusicPlaying = false;
-					bool mMusicFromFile = false; ///< true : mMusicSample vient d'AudioLoader, pas de la synthèse
+					bool mMusicFromFile = false; ///< true : mMusicSample vient d'NkAudioLoader, pas de la synthèse
 
 					void BuildSample(NkGemSfx sfx);
 					void BuildMusic();
-					void FreeSample(audio::AudioSample &sample, bool fromLoader);
+					void FreeSample(audio::NkAudioSample &sample, bool fromLoader);
 			};
 
 		} // namespace ui
