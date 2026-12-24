@@ -6,7 +6,7 @@ NKScripting (01/12/2026, scripts-communs ; Rodolf, « oui » à « un hôte de s
 les MACHINES des langages de script, communes aux moteurs, sans rien d'un moteur.
 
 Contenu (src/NKScripting/) :
-  NkMachineScript.h/cpp  => l'interface commune (natives, charger, créer, appeler par nom, erreur), NkValeur
+  NkScriptMachine.h/cpp  => l'interface commune (natives, charger, créer, appeler par nom, erreur), NkValeur
   Lua/NkMachineLua.*     => Lua 5.5 : le bas niveau déplacé de l'hôte de Noge (ouvrir, appel protégé) et la machine
   Python/NkMachinePocketPy.* => PocketPy 2.2.0 (02/12/2026) : les places de machine du processus et la machine
   CSharp/NkMachineMono.*     => C# par Mono CHARGÉ À L'EXÉCUTION (02/12/2026 ; Windows ; rien de lié)

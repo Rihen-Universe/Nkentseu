@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkLuaMachine : voir NkLuaMachine.h. Lua reste tiers (Externals/Libs/NKLua).
-#include "NKScripting/Lua/NkMachineLua.h"
+#include "NKScripting/Lua/NkLuaMachine.h"
 
 #include "NKPlatform/NkEnv.h" // (02/12/2026, scripts-communs-8) les contre-épreuves sc8_lua_*
 

@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkAsConteneurs : voir NkAsConteneurs.h (06/12/2026, ukblob-langages-5).
+// NkAsConteneurs : voir NkAsContainers.h (06/12/2026, ukblob-langages-5).
 //
 // LE TABLEAU. array<T> est un type GABARIT par référence. Ses éléments vivent dans un NkVector<uint8> :
 //   - un primitif (bool, int8..int64, float, double, une énumération) : sa valeur, à sa taille ;
@@ -9,7 +9,7 @@
 // Le tampon ne porte donc que des octets et des pointeurs : il se déplace sans constructeur. Un tableau qui peut
 // tenir un objet ramassé (asOBJ_GC) est déclaré au ramasse-miettes, lui énumère ses objets et les rend tous quand
 // il casse un cycle (même règle que le module d'extension : le rappel du gabarit décide).
-#include "NKScripting/AngelScript/NkAsConteneurs.h"
+#include "NKScripting/AngelScript/NkAsContainers.h"
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkMonoMachine : voir NkMonoMachine.h. Mono reste tiers et HORS du dépôt : ouvert à l'exécution, jamais lié.
-#include "NKScripting/CSharp/NkMachineMono.h"
+#include "NKScripting/CSharp/NkMonoMachine.h"
 
 #include "NKContainers/Sequential/NkVector.h" // (02/12/2026, scripts-communs-6) les cases des instances
 #include "NKContainers/String/NkString.h"

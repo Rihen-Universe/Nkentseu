@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkAngelScriptMachine : voir NkAngelScriptMachine.h. AngelScript reste tiers (Externals/Libs/NKAngelScript).
-#include "NKScripting/AngelScript/NkMachineAngelScript.h"
-#include "NKScripting/AngelScript/NkAsConteneurs.h" // (06/12/2026, ukblob-langages-5) array<T>, s[i], substr, find
+#include "NKScripting/AngelScript/NkAngelScriptMachine.h"
+#include "NKScripting/AngelScript/NkAsContainers.h" // (06/12/2026, ukblob-langages-5) array<T>, s[i], substr, find
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

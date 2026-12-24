@@ -1,11 +1,11 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkScriptMachine : voir NkScriptMachine.h.
-#include "NKScripting/NkMachineScript.h"
+#include "NKScripting/NkScriptMachine.h"
 
-#include "NKScripting/Lua/NkMachineLua.h"
-#include "NKScripting/Python/NkMachinePocketPy.h" // (02/12/2026, scripts-communs-6)
-#include "NKScripting/CSharp/NkMachineMono.h"	  // (02/12/2026, scripts-communs-6)
-#include "NKScripting/AngelScript/NkMachineAngelScript.h" // (02/12/2026, scripts-communs-7)
+#include "NKScripting/Lua/NkLuaMachine.h"
+#include "NKScripting/Python/NkPocketPyMachine.h" // (02/12/2026, scripts-communs-6)
+#include "NKScripting/CSharp/NkMonoMachine.h"	  // (02/12/2026, scripts-communs-6)
+#include "NKScripting/AngelScript/NkAngelScriptMachine.h" // (02/12/2026, scripts-communs-7)
 #include "NKContainers/String/NkStringView.h" // (07/12/2026, ukblob-langages-8) AcceptNatives : la contre-epreuve
 #include "NKCore/Text/NkSnprintf.h"			  // (07/12/2026, ukblob-langages-8) le refus nomme
 #include "NKPlatform/NkEnv.h"				  // (07/12/2026, ukblob-langages-8) NK_WS_MUTATION

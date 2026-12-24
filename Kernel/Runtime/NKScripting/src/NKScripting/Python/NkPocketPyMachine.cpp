@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkPocketPyMachine : voir NkPocketPyMachine.h. PocketPy reste tiers (Externals/Libs/NKPocketPy).
-#include "NKScripting/Python/NkMachinePocketPy.h"
+#include "NKScripting/Python/NkPocketPyMachine.h"
 
 #include "NKPlatform/NkEnv.h" // (02/12/2026, scripts-communs-6) la contre-épreuve sc6_py_pile
 
