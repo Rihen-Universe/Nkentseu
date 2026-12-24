@@ -27,7 +27,7 @@
 
 using namespace nkentseu;
 
-TEST_CASE(NKContainersUnorderedHasher, CleChaineSeRetrouveApresEcriture) {
+TEST_CASE(NKContainersUnorderedHasher, StringKeyFoundAfterWrite) {
 	NkUnorderedMap<NkString, int> map;
 	map[NkString("Sauter")] = 7;
 
@@ -37,18 +37,18 @@ TEST_CASE(NKContainersUnorderedHasher, CleChaineSeRetrouveApresEcriture) {
 	ASSERT_FALSE(map.Contains(NkString("Tirer")));
 }
 
-TEST_CASE(NKContainersUnorderedHasher, CleChaineLongueHorsSSO) {
+TEST_CASE(NKContainersUnorderedHasher, LongStringKeyBeyondSSO) {
 	// Assez longue pour partir sur le tas : les octets de l'objet contiennent
 	// alors un pointeur, et deux copies pointent ailleurs.
-	const char *texte = "une action au nom deliberement long pour sortir du petit tampon";
+	const char *text = "une action au nom deliberement long pour sortir du petit tampon";
 	NkUnorderedMap<NkString, int> map;
-	map[NkString(texte)] = 42;
+	map[NkString(text)] = 42;
 
-	ASSERT_TRUE(map.Contains(NkString(texte)));
-	ASSERT_EQUAL(42, map[NkString(texte)]);
+	ASSERT_TRUE(map.Contains(NkString(text)));
+	ASSERT_EQUAL(42, map[NkString(text)]);
 }
 
-TEST_CASE(NKContainersUnorderedHasher, PlusieursClesChaines) {
+TEST_CASE(NKContainersUnorderedHasher, SeveralStringKeys) {
 	NkUnorderedMap<NkString, int> map;
 	map[NkString("Sauter")] = 1;
 	map[NkString("Tirer")] = 2;
@@ -65,7 +65,7 @@ TEST_CASE(NKContainersUnorderedHasher, PlusieursClesChaines) {
 	ASSERT_EQUAL(20, map[NkString("Tirer")]);
 }
 
-TEST_CASE(NKContainersUnorderedHasher, EnsembleDeChaines) {
+TEST_CASE(NKContainersUnorderedHasher, SetOfStrings) {
 	NkUnorderedSet<NkString> set;
 	set.Insert(NkString("Horizontal"));
 	set.Insert(NkString("Vertical"));
@@ -77,7 +77,7 @@ TEST_CASE(NKContainersUnorderedHasher, EnsembleDeChaines) {
 	ASSERT_FALSE(set.Contains(NkString("Profondeur")));
 }
 
-TEST_CASE(NKContainersUnorderedHasher, ClesTrivialesInchangees) {
+TEST_CASE(NKContainersUnorderedHasher, TrivialKeysUnchanged) {
 	// La seconde surcharge, celle qui hache les octets, reste la bonne pour les
 	// types triviaux : ce test garde le comportement d'origine.
 	NkUnorderedMap<int, int> map;

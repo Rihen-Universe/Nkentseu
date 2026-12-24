@@ -179,3 +179,146 @@ NKMemory	token	C3_SeulementVersUneBase	C3_OnlyToABase	Kernel/Foundation/NKMemory
 NKMemory	local	NKMemoryUniquePtrConversionC1_ConstructionTestCase::Run()::brut	raw	Kernel/Foundation/NKMemory/tests/test_uniqueptr_conversion.cpp	
 NKMemory	class	nkentseu::memory::NkPointeurConvertible	NkIsPointerConvertible		vrai si U* se convertit implicitement en T*
 NKMemory	method	nkentseu::memory::NkPointeurConvertible::Essai	Probe	Kernel/Foundation/NKMemory/src/NKMemory/NkSharedPtr.h	deux surcharges de détection (SFINAE)
+NKContainers	function	nkentseu::detail::NkSwapValeurs	NkSwapValues	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	function	nkentseu::detail::NkTriInsertion	NkInsertionSort	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	function	nkentseu::detail::NkTriFusionRec	NkMergeSortRec	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	function	nkentseu::detail::NkFusionStable	NkStableMerge	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriInsertion()::debut	begin	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriInsertion()::fin	end	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriInsertion()::avant	precedes	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	vrai si a précède b
+NKContainers	local	nkentseu::detail::NkTriInsertion()::valeur	value	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkPivotMedian()::debut	begin	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkPivotMedian()::fin	end	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkPivotMedian()::avant	precedes	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::detail::NkPivotMedian()::milieu	middle	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::detail::NkPivotMedian()::dernier	last	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::NkSort()::debut	begin	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::NkSort()::fin	end	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::NkSort()::avant	precedes	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::NkSort()::kSeuilInsertion	kInsertionThreshold	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkFusionStable()::debut	begin	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkFusionStable()::milieu	middle	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkFusionStable()::fin	end	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkFusionStable()::tampon	buffer	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkFusionStable()::avant	precedes	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::detail::NkFusionStable()::gFin	leftEnd	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	g : tête de la moitié gauche
+NKContainers	local	nkentseu::detail::NkFusionStable()::sortie	out	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriFusionRec()::debut	begin	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriFusionRec()::fin	end	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriFusionRec()::tampon	buffer	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::detail::NkTriFusionRec()::avant	precedes	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::detail::NkTriFusionRec()::milieu	middle	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::NkStableSort()::debut	begin	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::NkStableSort()::fin	end	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	parameter	nkentseu::NkStableSort()::avant	precedes	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::NkStableSort()::tampon	buffer	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkSort.h	
+NKContainers	local	nkentseu::detail::NkRunBrace()::prochainAuto	nextAuto	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	index du prochain « {} »
+NKContainers	local	nkentseu::detail::NkRunBrace()::vuAuto	sawAuto	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	
+NKContainers	local	nkentseu::detail::NkRunBrace()::vuExplicite	sawExplicit	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	
+NKContainers	local	nkentseu::detail::NkRunBrace()::explicite	isExplicit	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	explicit est un mot réservé
+NKContainers	local	nkentseu::detail::NkRunBrace()::chiffres	digits	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	
+NKContainers	local	nkentseu::detail::NkRunBrace()::reste	rest	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	
+NKContainers	local	nkentseu::NkString::Append()::decalage	offset	Kernel/Foundation/NKContainers/src/NKContainers/String/NkString.cpp	
+NKContainers	local	nkentseu::NkString::Append()::dedans	inside	Kernel/Foundation/NKContainers/src/NKContainers/String/NkString.cpp	
+NKContainers	local	nkentseu::NkString::Insert()::copie	copy	Kernel/Foundation/NKContainers/src/NKContainers/String/NkString.cpp	
+NKContainers	local	nkentseu::NkString::Replace()::copie	copy	Kernel/Foundation/NKContainers/src/NKContainers/String/NkString.cpp	
+NKContainers	local	nkentseu::NkString::operator=()::copie	copy	Kernel/Foundation/NKContainers/src/NKContainers/String/NkString.cpp	
+NKContainers	local	nkentseu::encoding::base64::(anonymous)::DecodeTable()::prete	ready	Kernel/Foundation/NKContainers/src/NKContainers/String/Encoding/NkBase64.cpp	
+NKContainers	local	nkentseu::encoding::base64::NkDecode()::ecrits	written	Kernel/Foundation/NKContainers/src/NKContainers/String/Encoding/NkBase64.cpp	
+NKContainers	local	nkentseu::encoding::base64::NkEncode()::reste	remaining	Kernel/Foundation/NKContainers/src/NKContainers/String/Encoding/NkBase64.cpp	
+NKContainers	token	NkAllocateurEmpoisonneur	NkPoisoningAllocator	Kernel/Foundation/NKContainers/tests/test_vector.cpp	classe du banc, nommée aussi dans une chaîne (nom de l'allocateur)
+NKContainers	struct	(anonymous)::NkAllocateurEmpoisonneur::Bloc	Block	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	field	(anonymous)::NkAllocateurEmpoisonneur::Bloc::taille	size	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	field	(anonymous)::NkAllocateurEmpoisonneur::Bloc::suivant	next	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	(anonymous)::NkAllocateurEmpoisonneur::~NkAllocateurEmpoisonneur()::suivant	next	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	field	(anonymous)::NkAllocateurEmpoisonneur::mRendus	mReturned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	blocs rendus (Deallocate), gardés empoisonnés
+NKContainers	field	(anonymous)::NkAllocateurEmpoisonneur::mNbRendus	mReturnedCount	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	method	(anonymous)::NkAllocateurEmpoisonneur::NbRendus	ReturnedCount	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	struct	(anonymous)::Jeton	Token	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	field	(anonymous)::Jeton::valeur	value	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	function	(anonymous)::RemplirJusquAuBord	FillToCapacity	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	parameter	(anonymous)::RemplirJusquAuBord()::fabrique	make	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	token	PushBackDeSonElementQuiRealloue	PushBackOwnElementReallocating	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	PushBackDeSonElementTypeNonTrivial	PushBackOwnElementNonTrivialType	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	PushBackParDeplacementDeSonElement	PushBackMovingOwnElement	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	EmplaceBackDepuisSonElement	EmplaceBackFromOwnElement	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	InsertDeSonElement	InsertOwnElement	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	ResizeAvecSonElement	ResizeWithOwnElement	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	AssignAvecSonElement	AssignWithOwnElement	Kernel/Foundation/NKContainers/tests/test_vector.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	local	NKContainersVectorAliasPushBackDeSonElementQuiRealloueTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackDeSonElementQuiRealloueTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackDeSonElementQuiRealloueTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackDeSonElementTypeNonTrivialTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackDeSonElementTypeNonTrivialTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackDeSonElementTypeNonTrivialTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackParDeplacementDeSonElementTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackParDeplacementDeSonElementTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasPushBackParDeplacementDeSonElementTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasEmplaceBackDepuisSonElementTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasEmplaceBackDepuisSonElementTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasEmplaceBackDepuisSonElementTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasInsertDeSonElementTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasInsertDeSonElementTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasInsertDeSonElementTestCase::Run()::avant1	before1	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasInsertDeSonElementTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasResizeAvecSonElementTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasResizeAvecSonElementTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasResizeAvecSonElementTestCase::Run()::taille	size	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasResizeAvecSonElementTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasAssignAvecSonElementTestCase::Run()::tas	heap	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasAssignAvecSonElementTestCase::Run()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	local	NKContainersVectorAliasAssignAvecSonElementTestCase::Run()::rendus	returned	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	field	(anonymous)::Base::valeur	value	Kernel/Foundation/NKContainers/tests/test_vector_uniqueptr.cpp	
+NKContainers	struct	(anonymous)::Derivee	Derived	Kernel/Foundation/NKContainers/tests/test_vector_uniqueptr.cpp	
+NKContainers	variable	(anonymous)::gDetruits	gDestroyed	Kernel/Foundation/NKContainers/tests/test_vector_uniqueptr.cpp	
+NKContainers	token	DeriveeDansVecteurDeBase	DerivedInBaseVector	Kernel/Foundation/NKContainers/tests/test_vector_uniqueptr.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	field	(anonymous)::Item::cle	key	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	field	(anonymous)::Item::ordre	order	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	function	(anonymous)::CleAvant	KeyPrecedes	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	function	(anonymous)::Remplir	Fill	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	parameter	(anonymous)::Remplir()::nbCles	keyCount	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	function	(anonymous)::EstStable	IsStable	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	local	NKContainersStableSortC3_PetitesTaillesTestCase::Run()::tailles	sizes	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	token	C1_StableSurEgalites	C1_StableOnEqualKeys	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	C2_DejaTrieEtDecroissant	C2_AlreadySortedAndDescending	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	C3_PetitesTailles	C3_SmallSizes	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	function	(anonymous)::Egal	Equal	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	
+NKContainers	parameter	(anonymous)::Egal()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	
+NKContainers	parameter	(anonymous)::Egal()::obtenu	actual	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	
+NKContainers	token	NKContainersFormatAccolades	NKContainersFormatBraces	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom de la suite de TEST_CASE (argument de macro)
+NKContainers	token	A1_CinqChampsVides	A1_FiveEmptyFields	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	A2_ChampsVidesAvecSpecification	A2_EmptyFieldsWithSpec	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	A3_IndexExplicites	A3_ExplicitIndices	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	A4_AccoladesDoublees	A4_DoubledBraces	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	A5_MelangeInterditEtSignale	A5_MixForbiddenAndReported	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	A6_ArgumentManquant	A6_MissingArgument	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	A7_ChampInvalide	A7_InvalidField	Kernel/Foundation/NKContainers/tests/test_format_accolades.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	function	(anonymous)::Pareil	Same	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	
+NKContainers	parameter	(anonymous)::Pareil()::attendu	expected	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	
+NKContainers	parameter	(anonymous)::Pareil()::obtenu	actual	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	
+NKContainers	local	NKContainersStringAliasS11_SourceEtrangereInchangeeTestCase::Run()::autre	other	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	
+NKContainers	local	NKContainersStringAliasS11_SourceEtrangereInchangeeTestCase::Run()::autreStd	otherStd	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	
+NKContainers	token	S1_S2_AppendDeSoi	S1_S2_AppendSelf	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	S3_S4_AppendDUnPointeurInterne	S3_S4_AppendInnerPointer	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	S5_PetiteChaineQuiPasseSurLeTas	S5_SmallStringMovingToHeap	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	S6_S7_S8_InsertDeSoi	S6_S7_S8_InsertSelf	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	S9_AffectationDUneVueInterne	S9_AssignInnerView	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	S10_ReplaceParUneVueInterne	S10_ReplaceWithInnerView	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	S11_SourceEtrangereInchangee	S11_ForeignSourceUnchanged	Kernel/Foundation/NKContainers/tests/test_string_alias.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	local	NKContainersUnorderedHasherCleChaineLongueHorsSSOTestCase::Run()::texte	text	Kernel/Foundation/NKContainers/tests/test_unordered_hasher.cpp	
+NKContainers	token	CleChaineSeRetrouveApresEcriture	StringKeyFoundAfterWrite	Kernel/Foundation/NKContainers/tests/test_unordered_hasher.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	CleChaineLongueHorsSSO	LongStringKeyBeyondSSO	Kernel/Foundation/NKContainers/tests/test_unordered_hasher.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	PlusieursClesChaines	SeveralStringKeys	Kernel/Foundation/NKContainers/tests/test_unordered_hasher.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	EnsembleDeChaines	SetOfStrings	Kernel/Foundation/NKContainers/tests/test_unordered_hasher.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	ClesTrivialesInchangees	TrivialKeysUnchanged	Kernel/Foundation/NKContainers/tests/test_unordered_hasher.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	field	(anonymous)::NkMoveOnly::valeur	value	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	
+NKContainers	field	(anonymous)::NkMoveOnly::vivant	alive	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	
+NKContainers	struct	(anonymous)::NkTraceur	NkTracer	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	
+NKContainers	field	(anonymous)::NkTraceur::valeur	value	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	
+NKContainers	local	NKCpp11GardesLaBrancheOuverteEstPriseTestCase::Run()::gardesOuvertes	openGuards	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	
+NKContainers	local	NKCpp11GardesLaBrancheOuverteEstPriseTestCase::Run()::sourceDeVerite	sourceOfTruth	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	
+NKContainers	token	NKCpp11Gardes	NKCpp11Guards	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom de la suite de TEST_CASE (argument de macro)
+NKContainers	token	LaBrancheOuverteEstPrise	OpenBranchIsTaken	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	LitterauxVisiblesSansQualification	LiteralsVisibleWithoutQualification	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	PairMoveCtorEtAssign	PairMoveCtorAndAssign	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)
+NKContainers	token	QueueEtStackMovePushEmplace	QueueAndStackMovePushEmplace	Kernel/Foundation/NKContainers/tests/test_cpp11_gardes.cpp	nom du cas de TEST_CASE (argument de macro)

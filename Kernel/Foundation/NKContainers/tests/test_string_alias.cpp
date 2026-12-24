@@ -45,47 +45,47 @@ namespace {
 	// 56 caracteres : hors du tampon interne des petites chaines, donc sur le tas.
 	const char *const kBase = "0123456789abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ";
 
-	bool Pareil(const NkString &obtenu, const std::string &attendu) {
-		return attendu.size() == static_cast<std::size_t>(obtenu.Length()) && attendu == obtenu.CStr();
+	bool Same(const NkString &actual, const std::string &expected) {
+		return expected.size() == static_cast<std::size_t>(actual.Length()) && expected == actual.CStr();
 	}
 
 } // namespace
 
-TEST_CASE(NKContainersStringAlias, S1_S2_AppendDeSoi) {
+TEST_CASE(NKContainersStringAlias, S1_S2_AppendSelf) {
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s.Append(s);
 		r += std::string(r);
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s += s;
 		r += std::string(r);
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 }
 
-TEST_CASE(NKContainersStringAlias, S3_S4_AppendDUnPointeurInterne) {
+TEST_CASE(NKContainersStringAlias, S3_S4_AppendInnerPointer) {
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s += s.CStr() + 3;
 		r += std::string(r.c_str() + 3);
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s.Append(s.CStr() + 10, 30);
 		r += std::string(r.c_str() + 10, 30);
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 }
 
-TEST_CASE(NKContainersStringAlias, S5_PetiteChaineQuiPasseSurLeTas) {
+TEST_CASE(NKContainersStringAlias, S5_SmallStringMovingToHeap) {
 	NkString s("abc");
 	std::string r("abc");
 	for (int i = 0; i < 6; ++i) {
@@ -93,58 +93,58 @@ TEST_CASE(NKContainersStringAlias, S5_PetiteChaineQuiPasseSurLeTas) {
 		r += std::string(r);
 	}
 	ASSERT_EQUAL(192, static_cast<int>(s.Length()));
-	ASSERT_TRUE(Pareil(s, r));
+	ASSERT_TRUE(Same(s, r));
 }
 
-TEST_CASE(NKContainersStringAlias, S6_S7_S8_InsertDeSoi) {
+TEST_CASE(NKContainersStringAlias, S6_S7_S8_InsertSelf) {
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s.Insert(2, NkStringView(s.CStr() + 20, 30));
 		r.insert(2, std::string(r.c_str() + 20, 30));
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s.Insert(5, s);
 		r.insert(5, std::string(r));
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s.Insert(7, s.CStr() + 4);
 		r.insert(7, std::string(r.c_str() + 4));
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 }
 
-TEST_CASE(NKContainersStringAlias, S9_AffectationDUneVueInterne) {
+TEST_CASE(NKContainersStringAlias, S9_AssignInnerView) {
 	{
 		NkString s(kBase);
 		std::string r(kBase);
 		s = NkStringView(s.CStr() + 5, 20);
 		r = std::string(r.c_str() + 5, 20);
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 	{
 		// La vue ENTIERE : `Clear()` ecrivait le zero terminal sur son premier octet.
 		NkString s(kBase);
 		std::string r(kBase);
 		s = s.View();
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 }
 
-TEST_CASE(NKContainersStringAlias, S10_ReplaceParUneVueInterne) {
+TEST_CASE(NKContainersStringAlias, S10_ReplaceWithInnerView) {
 	{
 		// longueur egale, zones qui se recouvrent
 		NkString s(kBase);
 		std::string r(kBase);
 		s.Replace(4, 10, NkStringView(s.CStr() + 8, 10));
 		r.replace(4, 10, std::string(r.c_str() + 8, 10));
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 	{
 		// longueur differente : la zone designee est APRES ce qu'on retire
@@ -152,29 +152,29 @@ TEST_CASE(NKContainersStringAlias, S10_ReplaceParUneVueInterne) {
 		std::string r(kBase);
 		s.Replace(2, 6, NkStringView(s.CStr() + 30, 12));
 		r.replace(2, 6, std::string(r.c_str() + 30, 12));
-		ASSERT_TRUE(Pareil(s, r));
+		ASSERT_TRUE(Same(s, r));
 	}
 }
 
-TEST_CASE(NKContainersStringAlias, S11_SourceEtrangereInchangee) {
-	const NkString autre("ETRANGER-0123456789-ETRANGER-0123456789-ETRANGER");
-	const std::string autreStd(autre.CStr());
+TEST_CASE(NKContainersStringAlias, S11_ForeignSourceUnchanged) {
+	const NkString other("ETRANGER-0123456789-ETRANGER-0123456789-ETRANGER");
+	const std::string otherStd(other.CStr());
 	NkString s(kBase);
 	std::string r(kBase);
 
-	s.Append(autre);
-	r += autreStd;
-	ASSERT_TRUE(Pareil(s, r));
+	s.Append(other);
+	r += otherStd;
+	ASSERT_TRUE(Same(s, r));
 
-	s.Insert(9, autre.View());
-	r.insert(9, autreStd);
-	ASSERT_TRUE(Pareil(s, r));
+	s.Insert(9, other.View());
+	r.insert(9, otherStd);
+	ASSERT_TRUE(Same(s, r));
 
-	s.Replace(3, 5, autre.View());
-	r.replace(3, 5, autreStd);
-	ASSERT_TRUE(Pareil(s, r));
+	s.Replace(3, 5, other.View());
+	r.replace(3, 5, otherStd);
+	ASSERT_TRUE(Same(s, r));
 
-	s = autre.View();
-	r = autreStd;
-	ASSERT_TRUE(Pareil(s, r));
+	s = other.View();
+	r = otherStd;
+	ASSERT_TRUE(Same(s, r));
 }

@@ -34,17 +34,17 @@ using namespace nkentseu;
 namespace {
 
 	// Egalite octet pour octet, en longueur, sans la bibliotheque C.
-	bool Egal(const NkString &obtenu, const char *attendu) {
+	bool Equal(const NkString &actual, const char *expected) {
 		usize n = 0;
-		while (attendu[n] != '\0') {
+		while (expected[n] != '\0') {
 			++n;
 		}
-		if (static_cast<usize>(obtenu.Length()) != n) {
+		if (static_cast<usize>(actual.Length()) != n) {
 			return false;
 		}
-		const char *o = obtenu.CStr();
+		const char *o = actual.CStr();
 		for (usize i = 0; i < n; ++i) {
-			if (o[i] != attendu[i]) {
+			if (o[i] != expected[i]) {
 				return false;
 			}
 		}
@@ -53,55 +53,55 @@ namespace {
 
 } // namespace
 
-TEST_CASE(NKContainersFormatAccolades, A1_CinqChampsVides) {
+TEST_CASE(NKContainersFormatBraces, A1_FiveEmptyFields) {
 	const NkString s = NkFormat("{}.{}.{}.{}:{}", 172u, 16u, 0u, 1u, 8080u);
-	ASSERT_TRUE_MSG(Egal(s, "172.16.0.1:8080"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "172.16.0.1:8080"), s.CStr());
 
 	const NkString t = NkFormat("{} {} {}", "un", 2, 'c');
-	ASSERT_TRUE_MSG(Egal(t, "un 2 c"), t.CStr());
+	ASSERT_TRUE_MSG(Equal(t, "un 2 c"), t.CStr());
 }
 
-TEST_CASE(NKContainersFormatAccolades, A2_ChampsVidesAvecSpecification) {
+TEST_CASE(NKContainersFormatBraces, A2_EmptyFieldsWithSpec) {
 	const NkString s = NkFormat("{} = {:.2f} [{:>5}]", "pi", 3.14159, 42);
-	ASSERT_TRUE_MSG(Egal(s, "pi = 3.14 [   42]"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "pi = 3.14 [   42]"), s.CStr());
 }
 
-TEST_CASE(NKContainersFormatAccolades, A3_IndexExplicites) {
+TEST_CASE(NKContainersFormatBraces, A3_ExplicitIndices) {
 	const NkString s = NkFormat("{1}-{0}", 1, 2);
-	ASSERT_TRUE_MSG(Egal(s, "2-1"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "2-1"), s.CStr());
 
 	const NkString t = NkFormat("{0}{0}{1}", 7, 8);
-	ASSERT_TRUE_MSG(Egal(t, "778"), t.CStr());
+	ASSERT_TRUE_MSG(Equal(t, "778"), t.CStr());
 
 	const NkString u = NkFormat("{0:>4}|{1:.1f}", 9, 2.25);
-	ASSERT_TRUE_MSG(Egal(u, "   9|2.2"), u.CStr());
+	ASSERT_TRUE_MSG(Equal(u, "   9|2.2"), u.CStr());
 }
 
-TEST_CASE(NKContainersFormatAccolades, A4_AccoladesDoublees) {
+TEST_CASE(NKContainersFormatBraces, A4_DoubledBraces) {
 	const NkString s = NkFormat("{{}} {{{}}} {}", 5, 6);
-	ASSERT_TRUE_MSG(Egal(s, "{} {5} 6"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "{} {5} 6"), s.CStr());
 
 	const NkString t = NkFormat("{{0}} {0}", 3);
-	ASSERT_TRUE_MSG(Egal(t, "{0} 3"), t.CStr());
+	ASSERT_TRUE_MSG(Equal(t, "{0} 3"), t.CStr());
 }
 
-TEST_CASE(NKContainersFormatAccolades, A5_MelangeInterditEtSignale) {
+TEST_CASE(NKContainersFormatBraces, A5_MixForbiddenAndReported) {
 	const NkString s = NkFormat("{0} {}", 1, 2);
-	ASSERT_TRUE_MSG(Egal(s, "1 {!format: {} et {N} melanges}"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "1 {!format: {} et {N} melanges}"), s.CStr());
 
 	const NkString t = NkFormat("{} {1} fin", 1, 2);
-	ASSERT_TRUE_MSG(Egal(t, "1 {!format: {} et {N} melanges} fin"), t.CStr());
+	ASSERT_TRUE_MSG(Equal(t, "1 {!format: {} et {N} melanges} fin"), t.CStr());
 }
 
-TEST_CASE(NKContainersFormatAccolades, A6_ArgumentManquant) {
+TEST_CASE(NKContainersFormatBraces, A6_MissingArgument) {
 	const NkString s = NkFormat("{} {} {}", 1, 2);
-	ASSERT_TRUE_MSG(Egal(s, "1 2 {!format: argument 2 absent}"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "1 2 {!format: argument 2 absent}"), s.CStr());
 
 	const NkString t = NkFormat("{3}", 1);
-	ASSERT_TRUE_MSG(Egal(t, "{!format: argument 3 absent}"), t.CStr());
+	ASSERT_TRUE_MSG(Equal(t, "{!format: argument 3 absent}"), t.CStr());
 }
 
-TEST_CASE(NKContainersFormatAccolades, A7_ChampInvalide) {
+TEST_CASE(NKContainersFormatBraces, A7_InvalidField) {
 	const NkString s = NkFormat("[{x}] {}", 1);
-	ASSERT_TRUE_MSG(Egal(s, "[{!format: champ 'x' invalide}] 1"), s.CStr());
+	ASSERT_TRUE_MSG(Equal(s, "[{!format: champ 'x' invalide}] 1"), s.CStr());
 }

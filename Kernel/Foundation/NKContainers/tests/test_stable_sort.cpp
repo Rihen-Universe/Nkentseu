@@ -23,30 +23,30 @@ using namespace nkentseu;
 namespace {
 
 	struct Item {
-			int cle;
-			int ordre;
+			int key;
+			int order;
 	};
 
-	bool CleAvant(const Item &a, const Item &b) {
-		return a.cle < b.cle;
+	bool KeyPrecedes(const Item &a, const Item &b) {
+		return a.key < b.key;
 	}
 
 	// Remplit n items avec des cles pseudo aleatoires (congruentiel local)
-	void Remplir(Item *t, int n, int nbCles) {
+	void Fill(Item *t, int n, int keyCount) {
 		unsigned int s = 12345u;
 		for (int i = 0; i < n; ++i) {
 			s = s * 1664525u + 1013904223u;
-			t[i].cle = static_cast<int>((s >> 16) % static_cast<unsigned int>(nbCles));
-			t[i].ordre = i;
+			t[i].key = static_cast<int>((s >> 16) % static_cast<unsigned int>(keyCount));
+			t[i].order = i;
 		}
 	}
 
-	bool EstStable(const Item *t, int n) {
+	bool IsStable(const Item *t, int n) {
 		for (int i = 1; i < n; ++i) {
-			if (t[i - 1].cle > t[i].cle) {
+			if (t[i - 1].key > t[i].key) {
 				return false;
 			}
-			if (t[i - 1].cle == t[i].cle && t[i - 1].ordre > t[i].ordre) {
+			if (t[i - 1].key == t[i].key && t[i - 1].order > t[i].order) {
 				return false;
 			}
 		}
@@ -55,37 +55,37 @@ namespace {
 
 } // namespace
 
-TEST_CASE(NKContainersStableSort, C1_StableSurEgalites) {
+TEST_CASE(NKContainersStableSort, C1_StableOnEqualKeys) {
 	static Item t[2000];
-	Remplir(t, 2000, 7);
-	NkStableSort(t, t + 2000, CleAvant);
-	ASSERT_TRUE(EstStable(t, 2000));
+	Fill(t, 2000, 7);
+	NkStableSort(t, t + 2000, KeyPrecedes);
+	ASSERT_TRUE(IsStable(t, 2000));
 }
 
-TEST_CASE(NKContainersStableSort, C2_DejaTrieEtDecroissant) {
+TEST_CASE(NKContainersStableSort, C2_AlreadySortedAndDescending) {
 	static Item t[300];
 	for (int i = 0; i < 300; ++i) {
-		t[i].cle = i;
-		t[i].ordre = i;
+		t[i].key = i;
+		t[i].order = i;
 	}
-	NkStableSort(t, t + 300, CleAvant);
-	ASSERT_TRUE(EstStable(t, 300));
-	ASSERT_EQUAL(299, t[299].cle);
+	NkStableSort(t, t + 300, KeyPrecedes);
+	ASSERT_TRUE(IsStable(t, 300));
+	ASSERT_EQUAL(299, t[299].key);
 	for (int i = 0; i < 300; ++i) {
-		t[i].cle = 299 - i;
-		t[i].ordre = i;
+		t[i].key = 299 - i;
+		t[i].order = i;
 	}
-	NkStableSort(t, t + 300, CleAvant);
-	ASSERT_TRUE(EstStable(t, 300));
-	ASSERT_EQUAL(299, t[0].ordre);
+	NkStableSort(t, t + 300, KeyPrecedes);
+	ASSERT_TRUE(IsStable(t, 300));
+	ASSERT_EQUAL(299, t[0].order);
 }
 
-TEST_CASE(NKContainersStableSort, C3_PetitesTailles) {
+TEST_CASE(NKContainersStableSort, C3_SmallSizes) {
 	static Item t[17];
-	const int tailles[4] = {0, 1, 2, 17};
+	const int sizes[4] = {0, 1, 2, 17};
 	for (int k = 0; k < 4; ++k) {
-		Remplir(t, tailles[k], 3);
-		NkStableSort(t, t + tailles[k], CleAvant);
-		ASSERT_TRUE(EstStable(t, tailles[k]));
+		Fill(t, sizes[k], 3);
+		NkStableSort(t, t + sizes[k], KeyPrecedes);
+		ASSERT_TRUE(IsStable(t, sizes[k]));
 	}
 }

@@ -121,29 +121,29 @@ TEST_CASE(NKContainersBenchmark, VectorVsStdVector) {
 // =============================================================================
 namespace {
 
-	class NkAllocateurEmpoisonneur final : public memory::NkAllocator {
+	class NkPoisoningAllocator final : public memory::NkAllocator {
 		public:
 			using memory::NkAllocator::Deallocate; // ne masque pas Deallocate(ptr, size)
 
-			NkAllocateurEmpoisonneur() noexcept : memory::NkAllocator("NkAllocateurEmpoisonneur") {
+			NkPoisoningAllocator() noexcept : memory::NkAllocator("NkAllocateurEmpoisonneur") {
 			}
 
-			~NkAllocateurEmpoisonneur() override {
-				for (Bloc *b = mRendus; b != nullptr;) {
-					Bloc *suivant = b->suivant;
+			~NkPoisoningAllocator() override {
+				for (Block *b = mReturned; b != nullptr;) {
+					Block *next = b->next;
 					memory::NkFree(b);
-					b = suivant;
+					b = next;
 				}
 			}
 
 			Pointer Allocate(SizeType size, AlignType alignment = memory::NK_MEMORY_DEFAULT_ALIGNMENT) override {
 				(void)alignment; // NkAlloc + un en-tete aligne sur 16 : assez pour tout type fondamental
-				Bloc *b = static_cast<Bloc *>(memory::NkAlloc(sizeof(Bloc) + size));
+				Block *b = static_cast<Block *>(memory::NkAlloc(sizeof(Block) + size));
 				if (b == nullptr) {
 					return nullptr;
 				}
-				b->taille = size;
-				b->suivant = nullptr;
+				b->size = size;
+				b->next = nullptr;
 				return b + 1;
 			}
 
@@ -152,123 +152,123 @@ namespace {
 				if (ptr == nullptr) {
 					return;
 				}
-				Bloc *b = static_cast<Bloc *>(ptr) - 1;
-				memory::NkMemSet(ptr, 0xDD, b->taille);
-				b->suivant = mRendus;
-				mRendus = b;
-				++mNbRendus;
+				Block *b = static_cast<Block *>(ptr) - 1;
+				memory::NkMemSet(ptr, 0xDD, b->size);
+				b->next = mReturned;
+				mReturned = b;
+				++mReturnedCount;
 			}
 
-			int NbRendus() const noexcept {
-				return mNbRendus;
+			int ReturnedCount() const noexcept {
+				return mReturnedCount;
 			}
 
 		private:
-			struct alignas(16) Bloc {
-					SizeType taille;
-					Bloc *suivant;
+			struct alignas(16) Block {
+					SizeType size;
+					Block *next;
 			};
-			Bloc *mRendus = nullptr;
-			int mNbRendus = 0;
+			Block *mReturned = nullptr;
+			int mReturnedCount = 0;
 	};
 
 	/// Type NON trivial : NkVector le deplace element par element (pas de memcpy).
-	struct Jeton {
-			int valeur;
-			explicit Jeton(int v) noexcept : valeur(v) {
+	struct Token {
+			int value;
+			explicit Token(int v) noexcept : value(v) {
 			}
-			Jeton(const Jeton &o) noexcept : valeur(o.valeur) {
+			Token(const Token &o) noexcept : value(o.value) {
 			}
-			Jeton(Jeton &&o) noexcept : valeur(o.valeur) {
-				o.valeur = -1;
+			Token(Token &&o) noexcept : value(o.value) {
+				o.value = -1;
 			}
-			~Jeton() {
+			~Token() {
 			}
 	};
 
 	/// Remplit `v` jusqu'a ce que la prochaine insertion doive reallouer.
-	template <typename V, typename F> void RemplirJusquAuBord(V &v, F &&fabrique) {
+	template <typename V, typename F> void FillToCapacity(V &v, F &&make) {
 		int i = 0;
 		do {
-			v.PushBack(fabrique(i++));
+			v.PushBack(make(i++));
 		} while (v.Size() < v.Capacity() || v.Size() < 4);
 		while (v.Size() < v.Capacity()) {
-			v.PushBack(fabrique(i++));
+			v.PushBack(make(i++));
 		}
 	}
 
 } // namespace
 
-TEST_CASE(NKContainersVectorAlias, PushBackDeSonElementQuiRealloue) {
-	NkAllocateurEmpoisonneur tas;
-	NkVector<float> v(&tas);
-	RemplirJusquAuBord(v, [](int i) { return 1.5f + static_cast<float>(i); });
-	const float attendu = v[0];
-	const int rendus = tas.NbRendus();
+TEST_CASE(NKContainersVectorAlias, PushBackOwnElementReallocating) {
+	NkPoisoningAllocator heap;
+	NkVector<float> v(&heap);
+	FillToCapacity(v, [](int i) { return 1.5f + static_cast<float>(i); });
+	const float expected = v[0];
+	const int returned = heap.ReturnedCount();
 
 	v.PushBack(v[0]);
 
-	ASSERT_TRUE(tas.NbRendus() > rendus); // la reallocation a eu lieu
-	ASSERT_TRUE(v.Back() == attendu);
-	ASSERT_TRUE(v[0] == attendu);
+	ASSERT_TRUE(heap.ReturnedCount() > returned); // la reallocation a eu lieu
+	ASSERT_TRUE(v.Back() == expected);
+	ASSERT_TRUE(v[0] == expected);
 }
 
-TEST_CASE(NKContainersVectorAlias, PushBackDeSonElementTypeNonTrivial) {
-	NkAllocateurEmpoisonneur tas;
-	NkVector<Jeton> v(&tas);
-	RemplirJusquAuBord(v, [](int i) { return Jeton(100 + i); });
-	const int attendu = v.Back().valeur;
-	const int rendus = tas.NbRendus();
+TEST_CASE(NKContainersVectorAlias, PushBackOwnElementNonTrivialType) {
+	NkPoisoningAllocator heap;
+	NkVector<Token> v(&heap);
+	FillToCapacity(v, [](int i) { return Token(100 + i); });
+	const int expected = v.Back().value;
+	const int returned = heap.ReturnedCount();
 
 	v.PushBack(v.Back());
 
-	ASSERT_TRUE(tas.NbRendus() > rendus);
-	ASSERT_EQUAL(attendu, v.Back().valeur);
-	ASSERT_EQUAL(attendu, v[v.Size() - 2].valeur);
+	ASSERT_TRUE(heap.ReturnedCount() > returned);
+	ASSERT_EQUAL(expected, v.Back().value);
+	ASSERT_EQUAL(expected, v[v.Size() - 2].value);
 }
 
-TEST_CASE(NKContainersVectorAlias, PushBackParDeplacementDeSonElement) {
-	NkAllocateurEmpoisonneur tas;
-	NkVector<Jeton> v(&tas);
-	RemplirJusquAuBord(v, [](int i) { return Jeton(200 + i); });
-	const int attendu = v[1].valeur;
-	const int rendus = tas.NbRendus();
+TEST_CASE(NKContainersVectorAlias, PushBackMovingOwnElement) {
+	NkPoisoningAllocator heap;
+	NkVector<Token> v(&heap);
+	FillToCapacity(v, [](int i) { return Token(200 + i); });
+	const int expected = v[1].value;
+	const int returned = heap.ReturnedCount();
 
 	v.PushBack(traits::NkMove(v[1]));
 
-	ASSERT_TRUE(tas.NbRendus() > rendus);
-	ASSERT_EQUAL(attendu, v.Back().valeur);
+	ASSERT_TRUE(heap.ReturnedCount() > returned);
+	ASSERT_EQUAL(expected, v.Back().value);
 }
 
-TEST_CASE(NKContainersVectorAlias, EmplaceBackDepuisSonElement) {
-	NkAllocateurEmpoisonneur tas;
-	NkVector<Jeton> v(&tas);
-	RemplirJusquAuBord(v, [](int i) { return Jeton(300 + i); });
-	const int attendu = v[0].valeur;
-	const int rendus = tas.NbRendus();
+TEST_CASE(NKContainersVectorAlias, EmplaceBackFromOwnElement) {
+	NkPoisoningAllocator heap;
+	NkVector<Token> v(&heap);
+	FillToCapacity(v, [](int i) { return Token(300 + i); });
+	const int expected = v[0].value;
+	const int returned = heap.ReturnedCount();
 
 	v.EmplaceBack(v[0]);
 
-	ASSERT_TRUE(tas.NbRendus() > rendus);
-	ASSERT_EQUAL(attendu, v.Back().valeur);
+	ASSERT_TRUE(heap.ReturnedCount() > returned);
+	ASSERT_EQUAL(expected, v.Back().value);
 }
 
-TEST_CASE(NKContainersVectorAlias, InsertDeSonElement) {
+TEST_CASE(NKContainersVectorAlias, InsertOwnElement) {
 	// (a) avec croissance : l'ancien buffer est rendu pendant l'insertion
 	{
-		NkAllocateurEmpoisonneur tas;
-		NkVector<int> v(&tas);
-		RemplirJusquAuBord(v, [](int i) { return 10 * (i + 1); });
-		const int attendu = v.Back();
-		const int avant1 = v[1];
-		const int rendus = tas.NbRendus();
+		NkPoisoningAllocator heap;
+		NkVector<int> v(&heap);
+		FillToCapacity(v, [](int i) { return 10 * (i + 1); });
+		const int expected = v.Back();
+		const int before1 = v[1];
+		const int returned = heap.ReturnedCount();
 
 		v.Insert(v.Begin() + 1, v.Back());
 
-		ASSERT_TRUE(tas.NbRendus() > rendus);
-		ASSERT_EQUAL(attendu, v[1]);
-		ASSERT_EQUAL(avant1, v[2]);
-		ASSERT_EQUAL(attendu, v.Back());
+		ASSERT_TRUE(heap.ReturnedCount() > returned);
+		ASSERT_EQUAL(expected, v[1]);
+		ASSERT_EQUAL(before1, v[2]);
+		ASSERT_EQUAL(expected, v.Back());
 	}
 	// (b) SANS croissance : le decalage deplace l'element designe avant qu'on le
 	//     lise. Faux sur toute machine, meme avec un tas qui n'abime rien.
@@ -289,36 +289,36 @@ TEST_CASE(NKContainersVectorAlias, InsertDeSonElement) {
 	}
 }
 
-TEST_CASE(NKContainersVectorAlias, ResizeAvecSonElement) {
-	NkAllocateurEmpoisonneur tas;
-	NkVector<float> v(&tas);
-	RemplirJusquAuBord(v, [](int i) { return 0.25f * static_cast<float>(i + 1); });
-	const float attendu = v[0];
-	const NkVector<float>::SizeType taille = v.Size();
-	const int rendus = tas.NbRendus();
+TEST_CASE(NKContainersVectorAlias, ResizeWithOwnElement) {
+	NkPoisoningAllocator heap;
+	NkVector<float> v(&heap);
+	FillToCapacity(v, [](int i) { return 0.25f * static_cast<float>(i + 1); });
+	const float expected = v[0];
+	const NkVector<float>::SizeType size = v.Size();
+	const int returned = heap.ReturnedCount();
 
-	v.Resize(taille + 5, v[0]);
+	v.Resize(size + 5, v[0]);
 
-	ASSERT_TRUE(tas.NbRendus() > rendus);
-	ASSERT_EQUAL(static_cast<int>(taille + 5), static_cast<int>(v.Size()));
-	for (NkVector<float>::SizeType i = taille; i < v.Size(); ++i) {
-		ASSERT_TRUE(v[i] == attendu);
+	ASSERT_TRUE(heap.ReturnedCount() > returned);
+	ASSERT_EQUAL(static_cast<int>(size + 5), static_cast<int>(v.Size()));
+	for (NkVector<float>::SizeType i = size; i < v.Size(); ++i) {
+		ASSERT_TRUE(v[i] == expected);
 	}
 }
 
-TEST_CASE(NKContainersVectorAlias, AssignAvecSonElement) {
-	NkAllocateurEmpoisonneur tas;
-	NkVector<int> v(&tas);
-	RemplirJusquAuBord(v, [](int i) { return 7 * (i + 1); });
-	const int attendu = v[1];
+TEST_CASE(NKContainersVectorAlias, AssignWithOwnElement) {
+	NkPoisoningAllocator heap;
+	NkVector<int> v(&heap);
+	FillToCapacity(v, [](int i) { return 7 * (i + 1); });
+	const int expected = v[1];
 	const NkVector<int>::SizeType n = v.Capacity() + 3;
-	const int rendus = tas.NbRendus();
+	const int returned = heap.ReturnedCount();
 
 	v.Assign(v[1], n);
 
-	ASSERT_TRUE(tas.NbRendus() > rendus);
+	ASSERT_TRUE(heap.ReturnedCount() > returned);
 	ASSERT_EQUAL(static_cast<int>(n), static_cast<int>(v.Size()));
 	for (NkVector<int>::SizeType i = 0; i < v.Size(); ++i) {
-		ASSERT_EQUAL(attendu, v[i]);
+		ASSERT_EQUAL(expected, v[i]);
 	}
 }

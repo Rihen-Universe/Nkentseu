@@ -21,13 +21,13 @@ namespace nkentseu {
 				// -1 = caractere hors alphabet. Table construite une fois.
 				const int8 *DecodeTable() {
 					static int8 t[256];
-					static bool prete = false;
-					if (!prete) {
+					static bool ready = false;
+					if (!ready) {
 						for (int32 i = 0; i < 256; ++i)
 							t[i] = -1;
 						for (int32 i = 0; i < 64; ++i)
 							t[static_cast<uint8>(kAlphabet[i])] = static_cast<int8>(i);
-						prete = true;
+						ready = true;
 					}
 					return t;
 				}
@@ -48,14 +48,14 @@ namespace nkentseu {
 					out += kAlphabet[v & 0x3F];
 				}
 				// Reste de 1 ou 2 octets : on complete avec '=' (RFC 4648 §4).
-				const usize reste = length - i;
-				if (reste == 1) {
+				const usize remaining = length - i;
+				if (remaining == 1) {
 					const uint32 v = static_cast<uint32>(data[i]) << 16;
 					out += kAlphabet[(v >> 18) & 0x3F];
 					out += kAlphabet[(v >> 12) & 0x3F];
 					out += '=';
 					out += '=';
-				} else if (reste == 2) {
+				} else if (remaining == 2) {
 					const uint32 v = (static_cast<uint32>(data[i]) << 16) | (static_cast<uint32>(data[i + 1]) << 8);
 					out += kAlphabet[(v >> 18) & 0x3F];
 					out += kAlphabet[(v >> 12) & 0x3F];
@@ -71,7 +71,7 @@ namespace nkentseu {
 				const int8 *t = DecodeTable();
 				const char *s = base64.Data();
 				const usize n = base64.Size();
-				usize ecrits = 0;
+				usize written = 0;
 				uint32 acc = 0;
 				int32 bits = 0;
 				for (usize i = 0; i < n; ++i) {
@@ -86,11 +86,11 @@ namespace nkentseu {
 					if (bits >= 8) {
 						bits -= 8;
 						if (out)
-							out[ecrits] = static_cast<uint8>((acc >> bits) & 0xFF);
-						++ecrits;
+							out[written] = static_cast<uint8>((acc >> bits) & 0xFF);
+						++written;
 					}
 				}
-				*outLength = ecrits;
+				*outLength = written;
 				return true;
 			}
 

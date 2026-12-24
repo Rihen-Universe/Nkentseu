@@ -370,9 +370,9 @@ namespace nkentseu {
 		if (str) {
 			const char *deb = GetData();
 			if (str >= deb && str <= deb + mLength) {
-				const NkString copie(str); // recopie AVANT de toucher au tampon
+				const NkString copy(str); // recopie AVANT de toucher au tampon
 				Clear();
-				Append(copie);
+				Append(copy);
 				return *this;
 			}
 		}
@@ -397,9 +397,9 @@ namespace nkentseu {
 		//    prise SUR cette chaine (`s = s.View().SubStr(2)`, `s = NkStringView(s)`)
 		//    designe le tampon que `Clear()` entame et qu'`Append` peut reallouer.
 		if (PointsInside(view.Data())) {
-			const NkString copie(view.Data(), view.Length()); // recopie AVANT de toucher au tampon
+			const NkString copy(view.Data(), view.Length()); // recopie AVANT de toucher au tampon
 			Clear();
-			Append(copie);
+			Append(copy);
 			return *this;
 		}
 		Clear();
@@ -721,11 +721,11 @@ namespace nkentseu {
 		// ⚠️ ON RETIENT UN DECALAGE, PAS UNE COPIE : le contenu a ete recopie dans le
 		//    nouveau tampon, au meme decalage. Aucune allocation de plus, et le cas
 		//    ordinaire (un `str` etranger) ne paie qu'une comparaison.
-		const bool dedans = PointsInside(str);
-		const SizeType decalage = dedans ? static_cast<SizeType>(str - GetData()) : 0;
+		const bool inside = PointsInside(str);
+		const SizeType offset = inside ? static_cast<SizeType>(str - GetData()) : 0;
 		GrowIfNeeded(length);
-		if (dedans) {
-			str = GetData() + decalage;
+		if (inside) {
+			str = GetData() + offset;
 		}
 		memory::NkMemCopy(GetData() + mLength, str, length);
 		mLength += length;
@@ -897,8 +897,8 @@ namespace nkentseu {
 		//    ne survit ni a la croissance (tampon libere) ni au decalage (ce qu'elle
 		//    designe a bouge avant d'etre lu). Recopiee d'abord. Voir `Append`.
 		if (PointsInside(view.Data())) {
-			const NkString copie(view.Data(), view.Length());
-			return Insert(pos, copie.View());
+			const NkString copy(view.Data(), view.Length());
+			return Insert(pos, copy.View());
 		}
 		GrowIfNeeded(view.Length());
 		char *data = GetData();
@@ -1039,8 +1039,8 @@ namespace nkentseu {
 		// 🔴 (08/10) Une vue sur CETTE chaine : les deux branches la trahissent (copie
 		//    de zones qui se recouvrent ; `Erase` qui deplace ce qu'elle designe).
 		if (PointsInside(view.Data())) {
-			const NkString copie(view.Data(), view.Length());
-			return Replace(pos, count, copie.View());
+			const NkString copy(view.Data(), view.Length());
+			return Replace(pos, count, copy.View());
 		}
 		if (count == view.Length()) {
 			memory::NkMemCopy(GetData() + pos, view.Data(), view.Length());

@@ -606,9 +606,9 @@ namespace nkentseu {
 
 			const char *s = fmt.Data();
 			const char *end = s + fmt.Size();
-			int prochainAuto = 0;		 // index du prochain « {} »
-			bool vuAuto = false;		 // un « {} » a deja ete lu
-			bool vuExplicite = false; // un « {N} » a deja ete lu
+			int nextAuto = 0;		 // index du prochain « {} »
+			bool sawAuto = false;		 // un « {} » a deja ete lu
+			bool sawExplicit = false; // un « {N} » a deja ete lu
 
 			while (s < end) {
 				if (*s == '{') {
@@ -641,7 +641,7 @@ namespace nkentseu {
 					int idx = 0;
 					const char *ip = inner.Data();
 					const char *ie = ip + inner.Size();
-					const bool explicite = (ip < ie && *ip >= '0' && *ip <= '9');
+					const bool isExplicit = (ip < ie && *ip >= '0' && *ip <= '9');
 					while (ip < ie && *ip >= '0' && *ip <= '9') {
 						if (idx <= 100000)
 							idx = idx * 10 + (*ip - '0'); // borne : pas de debordement d'int
@@ -660,32 +660,32 @@ namespace nkentseu {
 					if (ip < ie && *ip == ':')
 						spec = NkStringView(ip + 1, static_cast<size_t>(ie - (ip + 1)));
 
-					if ((explicite && vuAuto) || (!explicite && vuExplicite)) {
+					if ((isExplicit && sawAuto) || (!isExplicit && sawExplicit)) {
 						out.Append("{!format: {} et {N} melanges}");
 						s = close + 1;
 						continue;
 					}
-					if (explicite) {
-						vuExplicite = true;
+					if (isExplicit) {
+						sawExplicit = true;
 					} else {
-						vuAuto = true;
-						idx = prochainAuto++;
+						sawAuto = true;
+						idx = nextAuto++;
 					}
 
 					if (idx < 0 || idx >= static_cast<int>(args.Size())) {
 						// Le numero de l'argument manquant (aussi pour « {} », dont le
 						// texte du champ est vide). Chiffres ecrits a la main : les
 						// specialisations NkFormatter sont declarees plus bas.
-						char chiffres[12];
+						char digits[12];
 						int n = 0;
-						int reste = idx;
+						int rest = idx;
 						do {
-							chiffres[n++] = static_cast<char>('0' + reste % 10);
-							reste /= 10;
-						} while (reste > 0 && n < 11);
+							digits[n++] = static_cast<char>('0' + rest % 10);
+							rest /= 10;
+						} while (rest > 0 && n < 11);
 						out.Append("{!format: argument ");
 						while (n > 0)
-							out.Append(chiffres[--n]);
+							out.Append(digits[--n]);
 						out.Append(" absent}");
 						s = close + 1;
 						continue;

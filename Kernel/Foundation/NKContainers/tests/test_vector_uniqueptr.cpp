@@ -20,30 +20,30 @@ using namespace nkentseu::memory;
 
 namespace {
 
-	int gDetruits = 0;
+	int gDestroyed = 0;
 
 	struct Base {
 			virtual ~Base() = default;
-			int valeur = 9;
+			int value = 9;
 	};
-	struct Derivee : Base {
-			~Derivee() override {
-				++gDetruits;
+	struct Derived : Base {
+			~Derived() override {
+				++gDestroyed;
 			}
 	};
 
 } // namespace
 
-TEST_CASE(NKContainersVectorUniquePtr, DeriveeDansVecteurDeBase) {
-	gDetruits = 0;
+TEST_CASE(NKContainersVectorUniquePtr, DerivedInBaseVector) {
+	gDestroyed = 0;
 	{
 		NkVector<NkUniquePtr<Base>> v;
 		for (int i = 0; i < 20; ++i) { // 20 : force plusieurs reallocations
-			v.PushBack(NkUniquePtr<Base>(NkMakeUnique<Derivee>()));
+			v.PushBack(NkUniquePtr<Base>(NkMakeUnique<Derived>()));
 		}
 		ASSERT_EQUAL(20, static_cast<int>(v.Size()));
-		ASSERT_EQUAL(9, v[7]->valeur);
-		ASSERT_EQUAL(0, gDetruits);
+		ASSERT_EQUAL(9, v[7]->value);
+		ASSERT_EQUAL(0, gDestroyed);
 	}
-	ASSERT_EQUAL(20, gDetruits);
+	ASSERT_EQUAL(20, gDestroyed);
 }

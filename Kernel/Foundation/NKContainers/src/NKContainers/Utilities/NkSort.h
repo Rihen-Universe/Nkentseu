@@ -40,7 +40,7 @@ namespace nkentseu {
 
 	namespace detail {
 
-		template <typename T> inline void NkSwapValeurs(T &a, T &b) noexcept {
+		template <typename T> inline void NkSwapValues(T &a, T &b) noexcept {
 			T tmp = traits::NkMove(a);
 			a = traits::NkMove(b);
 			b = traits::NkMove(tmp);
@@ -49,76 +49,76 @@ namespace nkentseu {
 		/// Tri par insertion — le meilleur choix en dessous de quelques dizaines
 		/// d'éléments, et la brique sur laquelle le quicksort se replie.
 		template <typename T, typename Compare>
-		inline void NkTriInsertion(T *debut, T *fin, Compare avant) {
-			for (T *i = debut + 1; i < fin; ++i) {
-				T valeur = traits::NkMove(*i);
+		inline void NkInsertionSort(T *begin, T *end, Compare precedes) {
+			for (T *i = begin + 1; i < end; ++i) {
+				T value = traits::NkMove(*i);
 				T *j = i;
-				while (j > debut && avant(valeur, *(j - 1))) {
+				while (j > begin && precedes(value, *(j - 1))) {
 					*j = traits::NkMove(*(j - 1));
 					--j;
 				}
-				*j = traits::NkMove(valeur);
+				*j = traits::NkMove(value);
 			}
 		}
 
 		/// Médiane de trois, placée en position `debut` : protège du pire cas
 		/// sur une séquence déjà ordonnée.
 		template <typename T, typename Compare>
-		inline T &NkPivotMedian(T *debut, T *fin, Compare avant) {
-			T *milieu = debut + (fin - debut) / 2;
-			T *dernier = fin - 1;
-			if (avant(*milieu, *debut))
-				NkSwapValeurs(*milieu, *debut);
-			if (avant(*dernier, *debut))
-				NkSwapValeurs(*dernier, *debut);
-			if (avant(*dernier, *milieu))
-				NkSwapValeurs(*dernier, *milieu);
-			NkSwapValeurs(*debut, *milieu);
-			return *debut;
+		inline T &NkPivotMedian(T *begin, T *end, Compare precedes) {
+			T *middle = begin + (end - begin) / 2;
+			T *last = end - 1;
+			if (precedes(*middle, *begin))
+				NkSwapValues(*middle, *begin);
+			if (precedes(*last, *begin))
+				NkSwapValues(*last, *begin);
+			if (precedes(*last, *middle))
+				NkSwapValues(*last, *middle);
+			NkSwapValues(*begin, *middle);
+			return *begin;
 		}
 
 	} // namespace detail
 
 	/// Trie [debut, fin) en place selon `avant(a, b)` — vrai si `a` précède `b`.
-	template <typename T, typename Compare> inline void NkSort(T *debut, T *fin, Compare avant) {
-		constexpr isize kSeuilInsertion = 16;
+	template <typename T, typename Compare> inline void NkSort(T *begin, T *end, Compare precedes) {
+		constexpr isize kInsertionThreshold = 16;
 
-		while (fin - debut > kSeuilInsertion) {
-			T &pivot = detail::NkPivotMedian(debut, fin, avant);
+		while (end - begin > kInsertionThreshold) {
+			T &pivot = detail::NkPivotMedian(begin, end, precedes);
 
-			T *i = debut;
-			T *j = fin;
+			T *i = begin;
+			T *j = end;
 			for (;;) {
 				do {
 					++i;
-				} while (i < fin && avant(*i, pivot));
+				} while (i < end && precedes(*i, pivot));
 				do {
 					--j;
-				} while (avant(pivot, *j));
+				} while (precedes(pivot, *j));
 				if (i >= j)
 					break;
-				detail::NkSwapValeurs(*i, *j);
+				detail::NkSwapValues(*i, *j);
 			}
-			detail::NkSwapValeurs(*debut, *j);
+			detail::NkSwapValues(*begin, *j);
 
 			// Récursion sur la PLUS PETITE moitié, itération sur l'autre : la
 			// pile reste en O(log n) même si les découpages sont déséquilibrés.
-			if (j - debut < fin - (j + 1)) {
-				NkSort(debut, j, avant);
-				debut = j + 1;
+			if (j - begin < end - (j + 1)) {
+				NkSort(begin, j, precedes);
+				begin = j + 1;
 			} else {
-				NkSort(j + 1, fin, avant);
-				fin = j;
+				NkSort(j + 1, end, precedes);
+				end = j;
 			}
 		}
 
-		if (fin - debut > 1)
-			detail::NkTriInsertion(debut, fin, avant);
+		if (end - begin > 1)
+			detail::NkInsertionSort(begin, end, precedes);
 	}
 
 	/// Surcharge par défaut : ordre croissant via `operator<`.
-	template <typename T> inline void NkSort(T *debut, T *fin) {
-		NkSort(debut, fin, [](const T &a, const T &b) { return a < b; });
+	template <typename T> inline void NkSort(T *begin, T *end) {
+		NkSort(begin, end, [](const T &a, const T &b) { return a < b; });
 	}
 
 	// -------------------------------------------------------------------------
@@ -148,70 +148,70 @@ namespace nkentseu {
 
 		/// Fusionne [debut, milieu) et [milieu, fin), déjà triées, avec le tampon.
 		template <typename T, typename Compare>
-		inline void NkFusionStable(T *debut, T *milieu, T *fin, T *tampon, Compare avant) {
-			const isize n = milieu - debut;
+		inline void NkStableMerge(T *begin, T *middle, T *end, T *buffer, Compare precedes) {
+			const isize n = middle - begin;
 			for (isize k = 0; k < n; ++k) {
-				new (tampon + k) T(traits::NkMove(debut[k]));
+				new (buffer + k) T(traits::NkMove(begin[k]));
 			}
-			T *g = tampon;			// tête de la moitié gauche (dans le tampon)
-			T *gFin = tampon + n;
-			T *d = milieu;			// tête de la moitié droite (en place)
-			T *sortie = debut;
-			while (g < gFin && d < fin) {
-				if (avant(*d, *g)) {	// droite STRICTEMENT avant gauche seulement
-					*sortie++ = traits::NkMove(*d++);
+			T *g = buffer;			// tête de la moitié gauche (dans le tampon)
+			T *leftEnd = buffer + n;
+			T *d = middle;			// tête de la moitié droite (en place)
+			T *out = begin;
+			while (g < leftEnd && d < end) {
+				if (precedes(*d, *g)) {	// droite STRICTEMENT avant gauche seulement
+					*out++ = traits::NkMove(*d++);
 				} else {
-					*sortie++ = traits::NkMove(*g++);
+					*out++ = traits::NkMove(*g++);
 				}
 			}
-			while (g < gFin) {
-				*sortie++ = traits::NkMove(*g++);
+			while (g < leftEnd) {
+				*out++ = traits::NkMove(*g++);
 			}
 			for (isize k = 0; k < n; ++k) {
-				tampon[k].~T();
+				buffer[k].~T();
 			}
 		}
 
 		template <typename T, typename Compare>
-		inline void NkTriFusionRec(T *debut, T *fin, T *tampon, Compare avant) {
-			if (fin - debut <= 16) {
-				if (fin - debut > 1) {
-					NkTriInsertion(debut, fin, avant);
+		inline void NkMergeSortRec(T *begin, T *end, T *buffer, Compare precedes) {
+			if (end - begin <= 16) {
+				if (end - begin > 1) {
+					NkInsertionSort(begin, end, precedes);
 				}
 				return;
 			}
-			T *milieu = debut + (fin - debut) / 2;
-			NkTriFusionRec(debut, milieu, tampon, avant);
-			NkTriFusionRec(milieu, fin, tampon, avant);
+			T *middle = begin + (end - begin) / 2;
+			NkMergeSortRec(begin, middle, buffer, precedes);
+			NkMergeSortRec(middle, end, buffer, precedes);
 			// Déjà en ordre : rien à fusionner (cas fréquent sur données presque triées).
-			if (!avant(*milieu, *(milieu - 1))) {
+			if (!precedes(*middle, *(middle - 1))) {
 				return;
 			}
-			NkFusionStable(debut, milieu, fin, tampon, avant);
+			NkStableMerge(begin, middle, end, buffer, precedes);
 		}
 
 	} // namespace detail
 
 	/// Trie [debut, fin) en place, de façon STABLE, selon `avant(a, b)`.
-	template <typename T, typename Compare> inline void NkStableSort(T *debut, T *fin, Compare avant) {
-		const isize n = fin - debut;
+	template <typename T, typename Compare> inline void NkStableSort(T *begin, T *end, Compare precedes) {
+		const isize n = end - begin;
 		if (n < 2) {
 			return;
 		}
 		if (n <= 16) {
-			detail::NkTriInsertion(debut, fin, avant);
+			detail::NkInsertionSort(begin, end, precedes);
 			return;
 		}
 		memory::NkAllocator &alloc = memory::NkGetDefaultAllocator();
-		T *tampon = static_cast<T *>(alloc.Allocate(static_cast<memory::NkAllocator::SizeType>((n / 2 + 1) * static_cast<isize>(sizeof(T))),
+		T *buffer = static_cast<T *>(alloc.Allocate(static_cast<memory::NkAllocator::SizeType>((n / 2 + 1) * static_cast<isize>(sizeof(T))),
 													 static_cast<memory::NkAllocator::AlignType>(alignof(T))));
-		detail::NkTriFusionRec(debut, fin, tampon, avant);
-		alloc.Deallocate(tampon);
+		detail::NkMergeSortRec(begin, end, buffer, precedes);
+		alloc.Deallocate(buffer);
 	}
 
 	/// Surcharge par défaut : ordre croissant via `operator<`.
-	template <typename T> inline void NkStableSort(T *debut, T *fin) {
-		NkStableSort(debut, fin, [](const T &a, const T &b) { return a < b; });
+	template <typename T> inline void NkStableSort(T *begin, T *end) {
+		NkStableSort(begin, end, [](const T &a, const T &b) { return a < b; });
 	}
 
 } // namespace nkentseu

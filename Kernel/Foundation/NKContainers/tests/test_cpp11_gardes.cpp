@@ -45,34 +45,34 @@ namespace {
 	// déplacer devient une ERREUR DE COMPILATION — le témoin discrimine à la
 	// compilation, pas seulement à l'exécution.
 	struct NkMoveOnly {
-			int32 valeur = 0;
-			bool vivant = false;
+			int32 value = 0;
+			bool alive = false;
 
 			NkMoveOnly() = default;
-			explicit NkMoveOnly(int32 v) : valeur(v), vivant(true) {
+			explicit NkMoveOnly(int32 v) : value(v), alive(true) {
 			}
 			NkMoveOnly(const NkMoveOnly &) = delete;
 			NkMoveOnly &operator=(const NkMoveOnly &) = delete;
-			NkMoveOnly(NkMoveOnly &&other) noexcept : valeur(other.valeur), vivant(other.vivant) {
-				other.vivant = false; // la source est vidée : c'est OBSERVABLE
+			NkMoveOnly(NkMoveOnly &&other) noexcept : value(other.value), alive(other.alive) {
+				other.alive = false; // la source est vidée : c'est OBSERVABLE
 			}
 			NkMoveOnly &operator=(NkMoveOnly &&other) noexcept {
-				valeur = other.valeur;
-				vivant = other.vivant;
-				other.vivant = false;
+				value = other.value;
+				alive = other.alive;
+				other.alive = false;
 				return *this;
 			}
 	};
 
 	// Variante copiable pour les conteneurs dont le move est membre à membre
 	// (NkUnorderedSet déplace ses seaux, pas les éléments un à un).
-	struct NkTraceur {
-			int32 valeur = 0;
-			NkTraceur() = default;
-			explicit NkTraceur(int32 v) : valeur(v) {
+	struct NkTracer {
+			int32 value = 0;
+			NkTracer() = default;
+			explicit NkTracer(int32 v) : value(v) {
 			}
-			bool operator==(const NkTraceur &o) const {
-				return valeur == o.valeur;
+			bool operator==(const NkTracer &o) const {
+				return value == o.value;
 			}
 	};
 
@@ -81,69 +81,69 @@ namespace {
 // La branche attendue est PRISE — mesuré, pas supposé (l'instrument n°3 de la
 // ROADMAP : une macro mal orthographiée compile, elle compile juste l'autre
 // branche). Si NK_CPP11 disparaît un jour, ce témoin le dit le jour même.
-TEST_CASE(NKCpp11Gardes, LaBrancheOuverteEstPrise) {
+TEST_CASE(NKCpp11Guards, OpenBranchIsTaken) {
 #if defined(NK_CPP11)
-	const bool gardesOuvertes = true;
+	const bool openGuards = true;
 #else
-	const bool gardesOuvertes = false;
+	const bool openGuards = false;
 #endif
-	ASSERT_TRUE(gardesOuvertes);
+	ASSERT_TRUE(openGuards);
 #if defined(NKENTSEU_HAS_CPP11)
-	const bool sourceDeVerite = true;
+	const bool sourceOfTruth = true;
 #else
-	const bool sourceDeVerite = false;
+	const bool sourceOfTruth = false;
 #endif
 	// NK_CPP11 est DÉRIVÉE de NKENTSEU_HAS_CPP11 : les deux vont ensemble.
-	ASSERT_EQUAL(sourceDeVerite, gardesOuvertes);
+	ASSERT_EQUAL(sourceOfTruth, openGuards);
 }
 
 // NkPair : ctor move + operator= move (2 des 15 blocs move).
-TEST_CASE(NKCpp11Gardes, PairMoveCtorEtAssign) {
+TEST_CASE(NKCpp11Guards, PairMoveCtorAndAssign) {
 	NkPair<NkMoveOnly, int32> a(NkMoveOnly(7), 42);
-	ASSERT_TRUE(a.First.vivant);
+	ASSERT_TRUE(a.First.alive);
 
 	NkPair<NkMoveOnly, int32> b(traits::NkMove(a)); // ctor move gardé
-	ASSERT_TRUE(b.First.vivant);
-	ASSERT_FALSE(a.First.vivant); // la source est vidée : le move a EU LIEU
-	ASSERT_EQUAL(7, b.First.valeur);
+	ASSERT_TRUE(b.First.alive);
+	ASSERT_FALSE(a.First.alive); // la source est vidée : le move a EU LIEU
+	ASSERT_EQUAL(7, b.First.value);
 
 	NkPair<NkMoveOnly, int32> c;
 	c = traits::NkMove(b); // operator= move gardé
-	ASSERT_TRUE(c.First.vivant);
-	ASSERT_FALSE(b.First.vivant);
+	ASSERT_TRUE(c.First.alive);
+	ASSERT_FALSE(b.First.alive);
 	ASSERT_EQUAL(42, c.Second);
 }
 
 // NkMakePair : forwarding parfait + decay (1 des 13 blocs forwarding).
-TEST_CASE(NKCpp11Gardes, MakePairForwarding) {
+TEST_CASE(NKCpp11Guards, MakePairForwarding) {
 	auto p = NkMakePair(NkMoveOnly(3), 9); // rvalue forwardée, jamais copiée
-	ASSERT_TRUE(p.First.vivant);
-	ASSERT_EQUAL(3, p.First.valeur);
+	ASSERT_TRUE(p.First.alive);
+	ASSERT_EQUAL(3, p.First.value);
 	ASSERT_EQUAL(9, p.Second);
 }
 
 // NkTuple : ctor move.
-TEST_CASE(NKCpp11Gardes, TupleMoveCtor) {
+TEST_CASE(NKCpp11Guards, TupleMoveCtor) {
 	NkTuple<NkMoveOnly, int32> t(NkMoveOnly(11), 5);
 	NkTuple<NkMoveOnly, int32> u(traits::NkMove(t));
-	ASSERT_TRUE(NkGet<0>(u).vivant);
-	ASSERT_FALSE(NkGet<0>(t).vivant);
-	ASSERT_EQUAL(11, NkGet<0>(u).valeur);
+	ASSERT_TRUE(NkGet<0>(u).alive);
+	ASSERT_FALSE(NkGet<0>(t).alive);
+	ASSERT_EQUAL(11, NkGet<0>(u).value);
 }
 
 // NkQueue / NkStack : Push(T&&) + Emplace variadique (adapters).
-TEST_CASE(NKCpp11Gardes, QueueEtStackMovePushEmplace) {
+TEST_CASE(NKCpp11Guards, QueueAndStackMovePushEmplace) {
 	NkQueue<NkMoveOnly> q;
 	q.Push(NkMoveOnly(1)); // Push(T&&) gardé — la surcharge copie ne compilerait pas
 	q.Emplace(2);		   // Emplace(Args&&...) gardé
 	ASSERT_EQUAL(2, static_cast<int>(q.Size()));
-	ASSERT_EQUAL(1, q.Front().valeur);
+	ASSERT_EQUAL(1, q.Front().value);
 
 	NkStack<NkMoveOnly> s;
 	s.Push(NkMoveOnly(3));
 	s.Emplace(4);
 	ASSERT_EQUAL(2, static_cast<int>(s.Size()));
-	ASSERT_EQUAL(4, s.Top().valeur);
+	ASSERT_EQUAL(4, s.Top().value);
 }
 
 // NkPriorityQueue : Push(T&&) + Emplace.
@@ -152,10 +152,10 @@ TEST_CASE(NKCpp11Gardes, QueueEtStackMovePushEmplace) {
 // NkVector : la cascade d'erreurs dans NkVector.h qui a suivi ressemblait à
 // des corps gardés faux, et n'était que l'instanciation d'un allocateur
 // impossible. Vérifier l'appelant avant d'accuser le corps.
-TEST_CASE(NKCpp11Gardes, PriorityQueueMovePush) {
+TEST_CASE(NKCpp11Guards, PriorityQueueMovePush) {
 	struct Cmp {
 			bool operator()(const NkMoveOnly &a, const NkMoveOnly &b) const {
-				return a.valeur < b.valeur;
+				return a.value < b.value;
 			}
 	};
 	NkPriorityQueue<NkMoveOnly, memory::NkAllocator, Cmp> pq;
@@ -163,21 +163,21 @@ TEST_CASE(NKCpp11Gardes, PriorityQueueMovePush) {
 	pq.Emplace(8);
 	pq.Emplace(5);
 	ASSERT_EQUAL(3, static_cast<int>(pq.Size()));
-	ASSERT_EQUAL(8, pq.Top().valeur); // max-heap avec ce comparateur
+	ASSERT_EQUAL(8, pq.Top().value); // max-heap avec ce comparateur
 }
 
 // NkUnorderedSet : ctor move du CONTENEUR (déplace les seaux).
-TEST_CASE(NKCpp11Gardes, UnorderedSetMoveCtor) {
-	NkUnorderedSet<NkTraceur> a;
-	a.Insert(NkTraceur(1));
-	a.Insert(NkTraceur(2));
-	NkUnorderedSet<NkTraceur> b(traits::NkMove(a));
+TEST_CASE(NKCpp11Guards, UnorderedSetMoveCtor) {
+	NkUnorderedSet<NkTracer> a;
+	a.Insert(NkTracer(1));
+	a.Insert(NkTracer(2));
+	NkUnorderedSet<NkTracer> b(traits::NkMove(a));
 	ASSERT_EQUAL(2, static_cast<int>(b.Size()));
-	ASSERT_TRUE(b.Contains(NkTraceur(1)));
+	ASSERT_TRUE(b.Contains(NkTracer(1)));
 }
 
 // NkRingBuffer : ctor move du conteneur (l'API dit Push, pas PushBack).
-TEST_CASE(NKCpp11Gardes, RingBufferMoveCtor) {
+TEST_CASE(NKCpp11Guards, RingBufferMoveCtor) {
 	NkRingBuffer<int32> a(8);
 	a.Push(10);
 	a.Push(20);
@@ -187,12 +187,12 @@ TEST_CASE(NKCpp11Gardes, RingBufferMoveCtor) {
 }
 
 // NkPool : Construct avec forwarding parfait (placement new gardé).
-TEST_CASE(NKCpp11Gardes, PoolConstructForwarding) {
+TEST_CASE(NKCpp11Guards, PoolConstructForwarding) {
 	NkPool<NkMoveOnly> pool(4);
 	NkMoveOnly *obj = pool.Construct(21);
 	ASSERT_NOT_NULL(obj);
-	ASSERT_EQUAL(21, obj->valeur);
-	ASSERT_TRUE(obj->vivant);
+	ASSERT_EQUAL(21, obj->value);
+	ASSERT_TRUE(obj->alive);
 	pool.Destroy(obj);
 }
 
@@ -200,7 +200,7 @@ TEST_CASE(NKCpp11Gardes, PoolConstructForwarding) {
 // ouvertes, et leur visibilité SANS qualifier `literals` prouve que les trois
 // namespaces sont inline de bout en bout (NkTypeUtils corrigé + NkStringView
 // + NkStringHash). C'est le témoin direct de la correction du conflit.
-TEST_CASE(NKCpp11Gardes, LitterauxVisiblesSansQualification) {
+TEST_CASE(NKCpp11Guards, LiteralsVisibleWithoutQualification) {
 	// _sv : nkentseu::literals (inline) — via `using namespace nkentseu`.
 	NkStringView sv = "nkentseu"_sv;
 	ASSERT_EQUAL(8, static_cast<int>(sv.Size()));
