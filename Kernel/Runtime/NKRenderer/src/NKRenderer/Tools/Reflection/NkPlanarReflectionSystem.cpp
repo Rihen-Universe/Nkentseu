@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkPlanarReflectionSystem.cpp  — NKRenderer Tools/Reflection
 // =============================================================================

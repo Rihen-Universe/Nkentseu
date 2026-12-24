@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // World/NkWorld.h — Interface publique du système ECS NkWorld (v3 Clean)
@@ -42,7 +43,7 @@
  * ⚠️ Les fichiers internes (NkArchetype, NkComponentPool, etc.) peuvent encore
  *    utiliser la STL temporairement — ils ne font pas partie de l'API publique.
  *
- * @author nkentseu
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
  * @version 3.0
  * @date 2026
  */

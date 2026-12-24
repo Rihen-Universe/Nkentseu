@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkLudoBanc.h — le banc des regles et de la geometrie
 // =============================================================================

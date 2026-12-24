@@ -18,7 +18,7 @@
 //              son rectangle dans NkGemHudButtons, et l'application le teste.
 //              Aucun bouton décoratif n'est dessiné.
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-27
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkRenderTextureBackend.h — Dispatch GPU pour NkRenderTexture (cross-API)

@@ -1,17 +1,17 @@
 // =============================================================================
-// NKMedia/Audio/Containers/NkWavWriter.h
-// -----------------------------------------------------------------------------
-// Muxer conteneur WAV (RIFF/WAVE) — écrit un fichier .wav from-scratch (sans
-// ffmpeg). Accepte des échantillons PCM DÉJÀ entrelacés (entiers 8/16/24/32-bit
-// ou flottants 32/64-bit) tels quels — aucune conversion, pas de dépendance à
-// NKAudio (même philosophie que NkAviWriter : le muxer ne connaît que les
-// octets qu'on lui donne + les métadonnées de format). En-tête canonique
-// 44 octets (RIFF/fmt /data), tailles rapiécées à la fermeture.
-//
-// Réf : spec RIFF/WAVE (Microsoft/IBM). Zero-STL, nkentseu::media.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkWavWriter.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Écriture d'un fichier WAV (RIFF/WAVE) à partir d'échantillons PCM déjà entrelacés.
+ * @ingroup MediaModule
+ * @note Le muxer écrit les octets reçus tels quels, sans conversion et sans dépendre de NKAudio (même principe que
+ *       NkAviWriter). L'en-tête canonique fait 44 octets (RIFF, fmt, data) ; ses tailles sont réécrites à la
+ *       fermeture. Référence : spécification RIFF/WAVE (Microsoft, IBM).
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -20,31 +20,62 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief Écrit un fichier .wav : en-tête RIFF/WAVE, puis les échantillons reçus, puis les tailles à la fermeture.
+		 * @ingroup MediaModule
+		 * @note Un seul fil à la fois : l'objet n'est pas protégé contre des appels concurrents.
+		 */
 		struct NkWavWriter {
 			public:
-				// Ouvre `path` et écrit l'en-tête RIFF/WAVE (fmt + début de data). `bitsPerSample`
-				// = 8/16/24/32 en PCM entier, ou 32/64 si `isFloat` (WAVE_FORMAT_IEEE_FLOAT).
+				/**
+				 * @brief Ouvre (ou crée) le fichier et écrit l'en-tête RIFF/WAVE (fmt, puis le début de data).
+				 * @param path Chemin du fichier à écrire ; un fichier existant est vidé puis réécrit.
+				 * @param sampleRate Fréquence d'échantillonnage, en hertz (strictement positive).
+				 * @param channels Nombre de canaux entrelacés (strictement positif).
+				 * @param bitsPerSample Bits par échantillon : 8, 16, 24 ou 32 en PCM entier ; 32 ou 64 si isFloat.
+				 * @param isFloat Vrai pour des flottants IEEE (WAVE_FORMAT_IEEE_FLOAT), faux pour du PCM entier.
+				 * @return Faux si un paramètre est invalide (valeur nulle ou négative, bits non multiples de 8) ou si le
+				 *         fichier ne s'ouvre pas ; vrai sinon.
+				 */
 				bool Open(const char *path, int32 sampleRate, int32 channels, int32 bitsPerSample,
 						  bool isFloat = false);
 
-				// Écrit des échantillons entrelacés BRUTS (`data`/`size` en octets, déjà dans le
-				// format annoncé à Open — aucune conversion). Peut être appelé plusieurs fois
-				// (streaming) : le chunk `data` grandit à chaque appel.
+				/**
+				 * @brief Ajoute des échantillons entrelacés bruts à la fin du bloc data, sans conversion.
+				 * @param data Les octets à écrire, déjà au format annoncé à Open ; l'appelant garde la mémoire.
+				 * @param size Nombre d'octets à écrire.
+				 * @return Faux si le fichier n'est pas ouvert, si data est nul ou si size vaut 0 ; vrai sinon.
+				 * @note Peut s'appeler plusieurs fois (écriture en flux) : le bloc data grandit à chaque appel.
+				 */
 				bool WriteSamples(const void *data, usize size);
 
-				// Rapièce les tailles RIFF/data. Ferme le fichier.
+				/**
+				 * @brief Réécrit les tailles RIFF et data dans l'en-tête, puis ferme le fichier.
+				 * @return Faux si le fichier n'était pas ouvert ; vrai sinon.
+				 */
 				bool Close();
 
+				/**
+				 * @brief Dit si un fichier est ouvert en écriture.
+				 * @return Vrai entre un Open réussi et Close.
+				 */
 				bool IsOpen() const {
 					return mFile.IsOpen();
 				}
+
+				/**
+				 * @brief Donne le nombre d'octets d'échantillons écrits jusqu'ici (taille du bloc data).
+				 * @return La somme des tailles passées à WriteSamples depuis Open, en octets.
+				 */
 				usize BytesWritten() const {
 					return mDataSize;
 				}
 
-				// Écrit un petit WAV PCM 16-bit dans un fichier temporaire, le relit en RIFF
-				// brut (sans passer par un lecteur WAV externe) et vérifie l'en-tête et les
-				// échantillons — round-trip bit-exact, indépendant de NKAudio.
+				/**
+				 * @brief Banc du module : écrit un petit WAV PCM 16 bits dans un fichier temporaire, le relit en RIFF brut
+				 *        et vérifie l'en-tête et les échantillons, à l'octet près.
+				 * @return Vrai si tout est conforme.
+				 */
 				static bool SelfTest();
 
 			private:

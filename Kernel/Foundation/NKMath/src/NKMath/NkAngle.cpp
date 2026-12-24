@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKMath\NkAngle.cpp
 // DESCRIPTION: Implémentation des fonctions non-inline de NkAngleT
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-04-26
 // VERSION: 2.0.0
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)

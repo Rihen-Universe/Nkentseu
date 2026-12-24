@@ -23,6 +23,7 @@
 
 /**
  * @file NkAssertHandler.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le gestionnaire global des assertions échouées, avec un rappel que l'application peut remplacer.
  * @ingroup CoreModule
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertHandler.md

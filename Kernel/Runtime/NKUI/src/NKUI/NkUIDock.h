@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
 /*
@@ -8,6 +9,7 @@
  */
 /**
  * @File    NkUIDock.h
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Systeme de docking NkUI v2 — zones, drag & drop, tabs conditionnels,
  *          split, detach, child docking, surbrillance directionnelle.
  */

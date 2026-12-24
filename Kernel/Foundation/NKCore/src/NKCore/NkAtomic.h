@@ -26,6 +26,7 @@
 
 /**
  * @file NkAtomic.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les opérations atomiques (NkAtomic, ordres mémoire, verrou tournant) sur toutes les plateformes.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques.cpp

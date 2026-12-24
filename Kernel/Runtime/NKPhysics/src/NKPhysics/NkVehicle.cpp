@@ -306,6 +306,10 @@ namespace nkentseu {
 				if (touche && mRoad)
 					touche = LireChaussee(*mRoad, w, anchor, up, mTuning.wheelRadius, mTyreWidth, rayLen, hit, gripF,
 										  rollF);
+				// (23/12/2026) le sol posé par l'hôte sous CETTE roue (SetWheelSurface) ; 1 et 1 par
+				// défaut : x * 1 = x exactement, le chemin d'avant au bit.
+				gripF *= w.hostGrip;
+				rollF *= w.hostRolling;
 
 				const float32 prevComp = w.compression;
 				if (!touche) {
@@ -314,6 +318,7 @@ namespace nkentseu {
 					w.compression = 0.f;
 					w.suspForce = 0.f;
 					w.slipLat = w.slipLong = 0.f;
+					w.sliding = false;
 					w.worldPos = anchor - up * mTuning.restLength;
 					continue;
 				}
@@ -393,8 +398,17 @@ namespace nkentseu {
 				// Les trois restent à l'INTÉRIEUR du cercle de friction ci-dessous :
 				// sur la glace, aucun d'eux ne peut freiner plus que mu ne le permet.
 				float32 Jret = 0.f;
-				if (mBrake > 0.f)
-					Jret += mBrake * mTuning.brakeForce * h;
+				if (mBrake > 0.f) {
+					// × la répartition du freinage (23/12/2026, NkWheel::hostBrake, posé par
+					// l'hôte). Taux 1 (défaut) : branche non prise, le freinage d'avant au bit.
+					// Première version : NkVehicleTuning::brakeUnsteeredRatio sur les roues
+					// non directrices (retiré du Tuning : sa taille est gardée, voir NkVehicle.h).
+					const float32 tauxFrein = w.hostBrake;
+					if (tauxFrein > 0.f && tauxFrein < 1.f)
+						Jret += mBrake * mTuning.brakeForce * tauxFrein * h;
+					else
+						Jret += mBrake * mTuning.brakeForce * h;
+				}
 				if (mTuning.rollingResistance > 0.f)
 					Jret += mTuning.rollingResistance * rollF * Fs * h; // ∝ la CHARGE : nulle roue en l'air ; × matière
 				if (gazLache && mTuning.engineBrake > 0.f && (w.flags & NkWheel::kPowered))
@@ -468,10 +482,47 @@ namespace nkentseu {
 						dfz = dfzMax;
 					muW *= 1.f - kCharge * dfz;
 				}
+				// × l'adhérence de glissement (23/12/2026, NkWheel::hostSlideGrip, posé par
+				// l'hôte) : la roue qui glissait au sous-pas d'avant tient moins. Taux 1
+				// (défaut) : branche non prise, le contact d'avant au bit. Première version :
+				// NkVehicleTuning::slideGripSteered / slideGripUnsteered (retirés du Tuning).
+				const float32 tauxGlisse = w.hostSlideGrip;
+				if (w.sliding && tauxGlisse > 0.f && tauxGlisse < 1.f)
+					muW *= tauxGlisse;
 				w.grip = muW;
 				const float32 Jmax = muW * Fs * h;
+				// LE PNEU À COURBE (23/12/2026 ; voir NkWheel::hostSlipPeakRad) : la
+				// capacité latérale suit l'angle de dérive, f(a / pic) · mu·Fs ; l'impulsion reste au
+				// plus celle qui annule le glissement (elle ne le dépasse jamais). Le cercle passe
+				// ensuite, inchangé : le gaz sur une roue motrice lui retire du latéral. Pic 0
+				// (défaut) : branche non prise, le contact d'avant au bit.
+				bool limiteeParCourbe = false, auDelaDuPic = false;
+				const float32 picDerive = w.hostSlipPeakRad;
+				if (picDerive > 0.f) {
+					const float32 aDerive = math::NkAtan2(math::NkFabs(vLat), math::NkFabs(vLong)); // [0, pi/2]
+					const float32 x = aDerive / picDerive;
+					float32 palier = w.hostSlipPlateau;
+					if (!(palier > 0.f) || palier > 1.f)
+						palier = 1.f;
+					float32 f = palier;
+					if (x <= 1.f)
+						f = x * (2.f - x);
+					else if (x < 2.f)
+						f = 1.f - (1.f - palier) * (x - 1.f);
+					auDelaDuPic = x > 1.f;
+					const float32 forceAuPic = w.hostSlipPeakForce;
+					if (forceAuPic > 0.f && forceAuPic < 1.f)
+						f *= forceAuPic; // en latéral seul : Jmax (le cercle) reste entier
+					const float32 Jcourbe = f * Jmax;
+					if (math::NkFabs(Jlat) > Jcourbe) {
+						Jlat = Jlat > 0.f ? Jcourbe : -Jcourbe;
+						limiteeParCourbe = true;
+					}
+				}
 				const float32 Jn = std::sqrt(Jlat * Jlat + Jlong * Jlong);
 				const bool glisse = Jn > Jmax && Jn > 1e-12f;
+				// Avant (première version, 23/12) : w.sliding = glisse; (identique pneu à courbe éteint : les deux drapeaux restent faux)
+				w.sliding = glisse || (limiteeParCourbe && auDelaDuPic);
 				if (glisse) {
 					const float32 s = Jmax / Jn;
 					Jlat *= s;
@@ -505,7 +556,9 @@ namespace nkentseu {
 
 				// la roue est TENUE (25/11) : la retenue l'arrête, MOTEUR COMPRIS (une roue que
 				// son moteur emporte n'est pas tenue), et la gomme ne glisse pas.
-				const bool tenue = retenueBornee && !glisse &&
+				// (23/12) une roue que le pneu à courbe laisse dériver n'est pas tenue non plus : les passes
+				// de retenue lui rendraient l'adhérence pleine (faux quand le pneu à courbe est éteint).
+				const bool tenue = retenueBornee && !glisse && !limiteeParCourbe &&
 								   math::NkFabs(vLongFin * mLong + JlongMoteur) <= JretBudget;
 				if (tenue && mTuning.staticFriction && mTuning.staticFrictionForces && nTenues < kTenuesMax) {
 					RoueTenue &t = tenues[nTenues++];

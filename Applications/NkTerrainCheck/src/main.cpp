@@ -1,7 +1,7 @@
 // =============================================================================
 // NkTerrainCheck — UNE IMAGE DE HAUTEURS DEVIENT-ELLE UN TERRAIN DONT CHAQUE
 //                  SOMMET EST A LA HAUTEUR QUE L'IMAGE DIT ?
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Sederis - Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis - Rihen
 // =============================================================================
 // Quatre criteres, quatre negatifs, quatre mutations.
 //

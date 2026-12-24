@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkEXRCodec.cpp
  * @Brief   Codec OpenEXR (.exr) decoder from scratch.

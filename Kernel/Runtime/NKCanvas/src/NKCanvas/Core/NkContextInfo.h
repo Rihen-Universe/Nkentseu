@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // NkContextInfo.h — Infos runtime sur un contexte
 #include "NkGraphicsApi.h"

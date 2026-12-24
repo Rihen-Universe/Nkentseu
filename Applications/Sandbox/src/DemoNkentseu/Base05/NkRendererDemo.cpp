@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRendererDemo.cpp
 // Exemple d'utilisation complet du NKRenderer.

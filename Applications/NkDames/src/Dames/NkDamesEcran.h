@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkDamesEcran.h — geometrie et dessin, SANS etat de jeu
 //

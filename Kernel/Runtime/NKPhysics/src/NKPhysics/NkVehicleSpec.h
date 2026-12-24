@@ -88,6 +88,13 @@ namespace nkentseu {
 				float32 shiftTime = 0.4f; // s sans traction pendant un passage
 				float32 rotInertiaA = 0.04f, rotInertiaB = 0.0025f; // 1 + a + b·(rapport total)²
 				float32 speedLimitMs = 0.f; // limiteur de vitesse (0 = aucun)
+				// ── l'échelle (23/12/2026) ─────────────────────────────────────
+				// Plancher de la DEMI-HAUTEUR de la boîte du châssis (m). 0,1 m était
+				// écrit en dur dans NkBuildVehicle : juste pour une voiture, mais un
+				// jouet de 12 cm (cg 2 cm, garde 6 mm) y recevait une caisse de 20 cm
+				// de haut enfoncée de 8 cm dans le sol. Le défaut garde 0,1 : rien ne
+				// bouge pour les fiches existantes (NkBancConduite identique au bit).
+				float32 chassisMinHalfHeight = 0.1f;
 		};
 
 		// Couple moteur (N.m) au régime donné, interpolé sur la courbe ; 0 au-delà

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: Core/NkLogger/src/NkLogger/NkRegistry.h
 // DESCRIPTION: Registre global des loggers (similaire à spdlog).
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // -----------------------------------------------------------------------------
 

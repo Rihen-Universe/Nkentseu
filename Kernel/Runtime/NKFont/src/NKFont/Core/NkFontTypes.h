@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Core/NkFontTypes.h
 // DESCRIPTION: Types de base et macros du système NKFont.
-// Auteur: TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026
 // VERSION: 2.0.0
 // -----------------------------------------------------------------------------

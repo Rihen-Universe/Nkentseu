@@ -16,7 +16,7 @@
 // et on delegue en une ligne : c'est ce qui laisse l'application repondre AVANT
 // toute fenetre (voir OnCommandLine, ou vit --selftest).
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 #include "Dames/NkDamesJeu.h"

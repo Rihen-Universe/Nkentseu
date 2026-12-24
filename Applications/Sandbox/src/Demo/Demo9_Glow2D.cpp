@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Demo9_Glow2D.cpp  — Phase E Materials 2D (v0 pragmatique)
 //

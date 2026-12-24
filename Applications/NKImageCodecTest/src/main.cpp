@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKImageCodecTest — round-trip des codecs image NKImage, VÉRIFIÉ via ffmpeg.
 //   Génère un motif synthétique (dégradé, damier fin, barres saturées, « texte »),

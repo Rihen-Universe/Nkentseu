@@ -9,7 +9,7 @@
 //  - Implémentations déterministes sans allocation dynamique imprévue
 //  - Gestion multiplateforme du temps haute résolution
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

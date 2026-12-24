@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSLTests.cpp
 // Suite de tests unitaires et d'intégration pour NkSL.

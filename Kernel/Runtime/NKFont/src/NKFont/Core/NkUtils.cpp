@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "NkUtils.h"
 #include "NKMemory/NkAllocator.h"
 #include <algorithm>

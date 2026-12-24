@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGuiIntrospect.cpp — le releve : ce que NKGui vient de dessiner.
 // Critere d'acceptation : Kernel/Runtime/NKGui/INTROSPECTION.md

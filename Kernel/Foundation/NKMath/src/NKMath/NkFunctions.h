@@ -18,7 +18,7 @@
 //  - Utilise NKPlatform/NkPlatformInline.h pour NKENTSEU_FORCE_INLINE
 //  - Compatible avec code C++11+ sans exceptions/RTTI requis
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

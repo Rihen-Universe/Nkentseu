@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkComputeNkSL — preuve de bout en bout : un kernel COMPUTE écrit en NkSL,
 // compilé vers le backend du device (HLSL/SPIRV/MSL) via nksl::CreateShaderFromSource,

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File   TestMP3.cpp
  * @Brief  Test MP3 decoder reel : sauve le WAV decode pour validation auditive.

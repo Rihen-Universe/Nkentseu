@@ -15,7 +15,7 @@
 //  - Objets imbriqués : { "nested": { "key": "value" } }
 //  - Tableaux : [ "item1", "item2", { "obj": "val" } ]
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

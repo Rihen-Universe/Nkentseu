@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkXboxWindow.cpp
 // Xbox implementation of NkWindow without PIMPL.

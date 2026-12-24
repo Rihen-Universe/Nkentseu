@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkGIFCodec.cpp
  * @Brief   Codec GIF production-ready — GIF87a/GIF89a complet.

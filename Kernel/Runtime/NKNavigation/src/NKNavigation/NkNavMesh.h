@@ -8,6 +8,7 @@
 
 /**
  * @file NkNavMesh.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NavMesh tiré d'un sol en triangles, et recherche de chemin A* d'un point à un autre.
  * @note Exemple compilé : Docs/exemples/Runtime/NKNavigation/navmesh.cpp
  * @ingroup NKNavigation

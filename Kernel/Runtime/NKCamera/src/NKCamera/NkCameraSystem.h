@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkCameraSystem.h â€” FaÃ§ade singleton de capture camÃ©ra + mapping virtuel

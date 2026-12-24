@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NkFontDemo.cpp
 // DESCRIPTION: Démo NKFont V2.1 — texte 3D extrudé à partir des contours vectoriels

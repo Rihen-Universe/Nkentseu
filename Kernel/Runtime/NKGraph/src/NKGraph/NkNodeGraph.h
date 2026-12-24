@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkNodeGraph.h
 // @Brief   Coeur du substrat de graphe de noeuds — modele de donnees PUR.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // DECISION D'ARCHITECTURE (cf. la roadmap NKGraph)

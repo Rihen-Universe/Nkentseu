@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Banc de mesure n°2 — R8 point 4 :
 //  (a) le registre de types accepte-t-il un type enregistre A L'EXECUTION ?
 //  (b) le « groupe » (definition + instances) existe-t-il deja dans le modele ?

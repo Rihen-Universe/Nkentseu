@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkThreadPool.h"
 #include "NKCore/NkAtomic.h"

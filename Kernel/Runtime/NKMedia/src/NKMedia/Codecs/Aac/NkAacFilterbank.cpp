@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Aac/NkAacFilterbank.cpp — IMDCT + fenêtrage + overlap-add (ISO 14496-3).
 // IMDCT directe (somme cosinus tabulée) ; normalisation standard 2/N. Les 4 séquences

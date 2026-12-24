@@ -6,7 +6,7 @@
 //   méthode de Zhang. Tout est écrit ici : le solveur linéaire, la recherche du
 //   vecteur propre, et la mesure d'erreur qui dit si l'on peut y croire.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

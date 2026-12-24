@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkUIMultiViewport.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief   Implémentation du système multi-viewport NkUI + NkWindow.
  */
 

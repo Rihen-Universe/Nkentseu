@@ -8,6 +8,7 @@
 
 /**
  * @file NkGridPath.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Plus court chemin sur une grille de cases libres ou bloquées (BFS, puis lissage par ligne de vue).
  * @note Exemple compilé : Docs/exemples/Runtime/NKNavigation/grille.cpp
  * @ingroup NKNavigation

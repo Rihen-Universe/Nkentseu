@@ -10,7 +10,7 @@
 //  - Aucune macro d'export sur les méthodes (héritée de la classe)
 //  - Compatible header-only via NKENTSEU_LOGGER_API_INLINE si nécessaire
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

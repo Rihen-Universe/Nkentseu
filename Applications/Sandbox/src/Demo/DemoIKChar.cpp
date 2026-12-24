@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // DemoIKChar.cpp — NkAnima M0 (d / d-bis) : IK FABRIK sur un VRAI personnage glTF
 // -----------------------------------------------------------------------------

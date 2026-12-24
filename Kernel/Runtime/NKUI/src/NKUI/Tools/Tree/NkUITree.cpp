@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /*
  * NKUI_MAINTENANCE_GUIDE
  * Responsibility: Generic tree widget implementation.

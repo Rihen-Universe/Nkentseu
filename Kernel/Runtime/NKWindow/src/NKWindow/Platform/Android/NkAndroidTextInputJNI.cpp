@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkAndroidTextInputJNI.cpp
 // Implémentation native des méthodes de com.nkentseu.window.NkNativeActivity.

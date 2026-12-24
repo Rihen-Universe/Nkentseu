@@ -31,7 +31,7 @@
 // s'ajoute à la précédente. Il COMBLE le trou entre deux marqueurs ; il ne le
 // remplace pas.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

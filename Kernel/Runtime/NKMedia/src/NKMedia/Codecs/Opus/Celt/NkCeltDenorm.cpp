@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/Celt/NkCeltDenorm.cpp — dénormalisation des bandes (bands.c).
 // =============================================================================

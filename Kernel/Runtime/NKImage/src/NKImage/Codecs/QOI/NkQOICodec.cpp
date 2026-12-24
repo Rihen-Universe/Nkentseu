@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkQOICodec.cpp
  * @Brief   Codec QOI (Quite OK Image Format) — spec v1.0 exacte.

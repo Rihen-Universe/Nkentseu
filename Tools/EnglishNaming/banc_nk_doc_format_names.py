@@ -9,6 +9,8 @@ Un petit module est écrit dans un dossier temporaire, avec sa base de compilati
 - `check --names` : 5 déclarations en faute (4 balises absentes, 1 `@fn` qui nomme autre chose) ;
 - `names` : 4 balises posées, la fausse signalée et laissée ; un bloc d'une ligne réécrit ;
 - `check --names` ensuite : 6/7, seule la balise fausse reste ; `names` relancé ne pose rien.
+- (24/12) un en-tête de code tiers (`Mod/third_party/`, puis `Mod/ThirdParty/`), inclus et non documenté,
+  n'est jamais compté ni touché : sans ce saut, NKWindow (WebView2) gardait 1522 fautes.
 
 Usage : python banc_nk_doc_format_names.py [--tool chemin/nk_doc_format.py]
 Code de sortie 0 si tout est conforme, 1 sinon.
@@ -74,12 +76,25 @@ namespace nkentseu {
 """
 
 SOURCE = """#include "Api.h"
+#include "../third_party/Tiers.h"
 namespace nkentseu {
     NkThing::NkThing() {}
     void NkThing::Clear() {}
     void NkThing::Fill(int count) { (void)count; }
     int Compute() { return 1; }
 }
+"""
+
+# Code tiers : non documenté, il ne doit jamais entrer dans les comptes ni être réécrit.
+THIRD_PARTY = """#pragma once
+struct TiersChose { int a; };
+class TiersClasse { public: void Faire(); };
+enum TiersGenre { TIERS_A };
+int TiersCalcul();
+"""
+THIRD_PARTY_UPPER = """#pragma once
+struct AutreChose { int b; };
+int AutreCalcul();
 """
 
 # Morceaux attendus après la passe names (texte exact, indentation comprise).
@@ -124,6 +139,13 @@ def main():
         source = os.path.join(root, "Mod", "src", "Api.cpp").replace("\\", "/")
         with open(source, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(SOURCE)
+        tiers = {}
+        for folder, name, text in (("third_party", "Tiers.h", THIRD_PARTY), ("ThirdParty", "Autre.h", THIRD_PARTY_UPPER)):
+            os.makedirs(os.path.join(root, "Mod", folder))
+            path = os.path.join(root, "Mod", folder, name)
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text)
+            tiers[path] = text
         db_path = os.path.join(work, "compile_commands.json")
         with open(db_path, "w", encoding="utf-8") as handle:
             json.dump([{"directory": root.replace("\\", "/"), "file": source,
@@ -132,6 +154,8 @@ def main():
 
         code, out = run(options.tool, "check", root, db_path)
         expect(code == 0 and "7/7" in out, f"check sans --names : attendu 7/7 et code 0, lu {code} : {out.strip()[-300:]}")
+        expect("en-têtes sans bloc de fichier : 0" in out,
+               f"check : un en-tête tiers (ThirdParty, non inclus) est jugé sans bloc de fichier : {out.strip()[-300:]}")
 
         code, out = run(options.tool, "check", root, db_path, "--names")
         expect(code == 1 and "2/7" in out, f"check --names avant : attendu 2/7 et code 1, lu {code} : {out.strip()[-300:]}")
@@ -152,6 +176,10 @@ def main():
         code, out = run(options.tool, "check", root, db_path, "--names")
         expect(code == 1 and "6/7" in out and "@fn faux 1" in out,
                f"check --names après : attendu 6/7 (la balise fausse), lu {code} : {out.strip()[-300:]}")
+
+        for path, text in tiers.items():
+            with open(path, encoding="utf-8") as handle:
+                expect(handle.read() == text, "le code tiers a été réécrit : " + os.path.basename(path))
 
         code, out = run(options.tool, "names", root, db_path)
         expect("0 balise(s) posées" in out, f"names relancé : attendu 0 balise (idempotent), lu : {out.strip()[-300:]}")

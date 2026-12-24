@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkIntegrator.cpp — Intégration semi-implicite (Euler symplectique). [M0]
 // =============================================================================

@@ -19,6 +19,7 @@
 
 /**
  * @file NKMemory.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Point d'entrée unique du module NKMemory : allocateurs, suivi des fuites, ramasse-miettes, profilage.
  */
 

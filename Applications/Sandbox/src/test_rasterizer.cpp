@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 //  Test du rastérizer bitmap en isolation
 //  Construit un contour TEST et rastérise

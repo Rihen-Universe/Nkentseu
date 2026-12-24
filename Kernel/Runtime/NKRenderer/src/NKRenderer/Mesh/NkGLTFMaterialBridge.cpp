@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkGLTFMaterialBridge.cpp  — NKRenderer v5.0
 //

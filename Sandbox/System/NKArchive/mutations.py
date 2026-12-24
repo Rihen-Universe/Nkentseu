@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """Harnais de MUTATION de la couche `.nkgui` <-> NkArchive.
 
 Un controle vert ne prouve rien tant qu'on n'a pas montre ce qu'il tue. Ce

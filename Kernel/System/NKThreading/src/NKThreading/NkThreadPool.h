@@ -22,7 +22,7 @@
 //   Task              : alias pour NkFunction<void()> - tâche exécutable
 //   NkThreadPool      : pool de workers avec API d'enqueue/query/control
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

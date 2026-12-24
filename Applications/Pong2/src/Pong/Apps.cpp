@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // Apps.cpp — Point d'entree Pong Ultra Arena
 // Etape 1 (PoC) : init NkContext OpenGL + boucle minimale + lifecycle Android.

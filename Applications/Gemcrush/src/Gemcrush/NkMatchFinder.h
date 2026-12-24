@@ -8,7 +8,7 @@
 //                - run de 5+         -> Bombe Couleur
 //                - run H + run V qui se croisent (forme en L/T) -> Enveloppée
 //              Pure logique, aucune dépendance de rendu.
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-08-26
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------

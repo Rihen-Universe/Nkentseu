@@ -9,7 +9,9 @@ code sous `#if defined(NK_PLATFORM_ABSENTE)` ne se voit que comme texte. Sont at
 - intacts : l'homonyme d'une autre énumération (NkStreamType::NK_ERROR, vu ou non, et dans
   un commentaire), un `#if defined(NK_DEBUG_LEVEL)`, la macro NK_LITERAL et ses appels,
   une valeur qualifiée par un type inconnu (NkShaderStage::NK_PATTERN_END), un nom de police
-  dans la prose d'un commentaire (ProggyClean.ttf), remplacé seulement sous sa forme qualifiée.
+  dans la prose d'un commentaire (ProggyClean.ttf), remplacé seulement sous sa forme qualifiée ;
+  dans un commentaire, une valeur qualifiée par un autre type (NkGraphicsApi::NK_VULKAN_X, casse voisine).
+- renommée : une valeur qualifiée par un ALIAS du type (NkJeton::NK_PATTERN_END), code non compilé et commentaire.
 - sans --module, nk_rename refuse de tourner (code 2).
 
 Usage : python banc_nk_rename.py [--tool chemin/nk_rename.py]
@@ -82,6 +84,29 @@ FILES = {
         "    inline const char* NomVariable() { return \"NK_GPU_ENV\"; }\n"
         "}\n"
     ),
+    # (24/12) Un commentaire qui qualifie le nom par un AUTRE type (casse voisine : NkGraphicsApi de NKPlatform
+    # contre NkGraphicsAPI de NKCore) parle de l'autre énumération : il ne bouge pas.
+    "f/NkGfx.h": (
+        "#pragma once\n"
+        "namespace nkentseu {\n"
+        "    enum class NkGraphicsAPI { NK_VULKAN_X, NK_METAL_X };\n"
+        "    // Autre énumération : NkGraphicsApi::NK_VULKAN_X ne bouge pas.\n"
+        "    // NK_VULKAN_X seul, nkentseu::NkGraphicsAPI::NK_METAL_X et NkGraphicsAPI :: NK_METAL_X bougent.\n"
+        "}\n"
+    ),
+    # (24/12) Un alias du type (`using NkJeton = NkPatternToken;`, comme NkShaderStage pour NkSLStage) : ses
+    # valeurs qualifiées sont les mêmes, renommées même là où le compilateur ne voit rien.
+    "g/NkAlias.h": (
+        "#pragma once\n"
+        "#include \"a/NkLog.h\"\n"
+        "namespace nkentseu {\n"
+        "    using NkJeton = NkPatternToken;\n"
+        "#if defined(NK_ALIAS_ABSENT)\n"
+        "    inline NkJeton Fin() { return NkJeton::NK_PATTERN_END; }\n"
+        "#endif\n"
+        "    // Voir NkJeton::NK_PATTERN_END.\n"
+        "}\n"
+    ),
     "a/use.cpp": (
         "#include \"a/NkLog.h\"\n"
         "#include \"b/NkStream.h\"\n"
@@ -126,6 +151,15 @@ EXPECTED = {
     "e/NkEnv.h": {
         3: "    enum class NkGpuKind { NK_GpuKind_GPU_Env, NK_CPU_ENV };",
     },
+    "f/NkGfx.h": {
+        3: "    enum class NkGraphicsAPI { NK_GraphicsAPI_Vulkan_X, NK_GraphicsAPI_Metal_X };",
+        5: "    // NK_GraphicsAPI_Vulkan_X seul, nkentseu::NkGraphicsAPI::NK_GraphicsAPI_Metal_X et "
+           "NkGraphicsAPI :: NK_GraphicsAPI_Metal_X bougent.",
+    },
+    "g/NkAlias.h": {
+        6: "    inline NkJeton Fin() { return NkJeton::NK_PatternToken_End; }",
+        8: "    // Voir NkJeton::NK_PatternToken_End.",
+    },
     "d/tags.cpp": {
         2: "void Tags() { nkentseu::NkThing chose; chose.Fill(); }",
     },
@@ -149,6 +183,8 @@ TABLE = (
     "NKLog\tclass\tnkentseu::NkChose\tNkThing\t\t\n"
     "NKLog\tenumerator\tnkentseu::NkGpuKind::NK_GPU_ENV\tNK_GpuKind_GPU_Env\t\t\n"
     "NKLog\tmethod\tnkentseu::NkChose::Remplir\tFill\t\t\n"
+    "NKLog\tenumerator\tnkentseu::NkGraphicsAPI::NK_VULKAN_X\tNK_GraphicsAPI_Vulkan_X\t\t\n"
+    "NKLog\tenumerator\tnkentseu::NkGraphicsAPI::NK_METAL_X\tNK_GraphicsAPI_Metal_X\t\t\n"
 )
 
 

@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NKOpusRef — harnais de validation du decodeur Opus/CELT (NKMedia vs ffmpeg)."""
 from Jenga import *
 from jengaconfig import *

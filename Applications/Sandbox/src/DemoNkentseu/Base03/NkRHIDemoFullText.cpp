@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRHIDemoFull.cpp
 // DÃ©mo RHI complÃ¨te utilisant la couche NkIDevice (NKRenderer)

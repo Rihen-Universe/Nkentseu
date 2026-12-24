@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Déclaration dans la classe
 NkGrid3D mGrid3D;
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // CameraViewerDemo.cpp -- Visualiseur plein ecran d'une camera physique.
 //

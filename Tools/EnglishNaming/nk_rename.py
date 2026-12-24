@@ -215,6 +215,11 @@ def strip_non_code(content):
     return _NON_CODE_PATTERN.sub(b" ", content)
 
 
+# (24/12) Alias de type trouvés dans l'arbre : `using NkShaderStage = NkSLStage;` (NKRHI) fait de
+# NkShaderStage::NK_VERTEX la même valeur que NkSLStage::NK_VERTEX. Rempli par find_candidates.
+_TYPE_ALIASES = {}
+
+
 def find_candidates(root, rows, distinctive=None, comment_candidates=None):
     """
     @brief Associe à chaque fichier les lignes de la table dont il contient l'ancien nom
@@ -237,6 +242,15 @@ def find_candidates(root, rows, distinctive=None, comment_candidates=None):
         distinctive_pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
 
     candidates = {}
+    owners = sorted({part.replace("()", "") for row in rows for part in row.old_name.split("::")[:-1]
+                     if part and not part.startswith("(")}, key=len, reverse=True)
+    alias_pattern = None
+    if owners:
+        alternatives = b"|".join(re.escape(owner.encode()) for owner in owners)
+        alias_pattern = re.compile(
+            rb"\busing\s+(\w+)\s*=\s*(?:typename\s+)?(?:[\w:]*::)?(" + alternatives + rb")\s*;"
+            rb"|\btypedef\s+(?:enum\s+|struct\s+|class\s+)?(?:[\w:]*::)?(" + alternatives + rb")\s+(\w+)\s*;")
+    seen_for_aliases = set()
     for scope, scope_rows in rows_by_scope.items():
         names = sorted({row.old_short for row in scope_rows}, key=len, reverse=True)
         pattern = re.compile(rb"\b(" + b"|".join(re.escape(n.encode()) for n in names) + rb")\b")
@@ -253,6 +267,13 @@ def find_candidates(root, rows, distinctive=None, comment_candidates=None):
             except OSError:
                 continue
 
+            if alias_pattern is not None and path not in seen_for_aliases \
+                    and (b"using" in content or b"typedef" in content):
+                seen_for_aliases.add(path)
+                for match in alias_pattern.finditer(strip_non_code(content)):
+                    alias, target = (match.group(1), match.group(2)) if match.group(1) else (match.group(4), match.group(3))
+                    if alias != target:
+                        _TYPE_ALIASES.setdefault(target.decode(), set()).add(alias.decode())
             # Tri rapide sur le texte brut, puis sur le code seul.
             if not pattern.search(content):
                 continue
@@ -494,6 +515,10 @@ def _process_file(job):
     return result
 
 
+# Qualificatif écrit juste avant un nom dans un commentaire (`NkGraphicsApi::` ou `NkGraphicsApi :: `).
+_COMMENT_QUALIFIER = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*::\s*$")
+
+
 def _scan_tokens(path, rows, distinctive, qualified=None):
     """
     @brief Lit les jetons d'un fichier (lexer seul, sans analyse) : les identifiants
@@ -521,6 +546,13 @@ def _scan_tokens(path, rows, distinctive, qualified=None):
 
     identifiers = []
     comment_edits = {}
+    # (24/12) Dans un commentaire, `Autre::NOM` parle d'un autre type (NkGraphicsApi::NK_VULKAN de NKPlatform
+    # pour une ligne NkGraphicsAPI de NKCore) : le nom seul n'y est pas remplacé, comme dans le code.
+    owners = {}
+    for row in rows:
+        owners.setdefault(row.old_short, set()).update(part.replace("()", "") for part in row.old_name.split("::")[:-1])
+    for known in owners.values():
+        known |= {alias for owner in list(known) for alias in _TYPE_ALIASES.get(owner, ())}
     for token in unit.get_tokens(extent=extent):
         spelling = token.spelling
         start = token.extent.start.offset
@@ -530,6 +562,9 @@ def _scan_tokens(path, rows, distinctive, qualified=None):
                 if old_short not in spelling:
                     continue
                 for match in re.finditer(r"\b" + re.escape(old_short) + r"\b", spelling):
+                    qualifier = _COMMENT_QUALIFIER.search(spelling[:match.start()])
+                    if qualifier and qualifier.group(1) not in owners.get(old_short, ()):
+                        continue
                     byte_start = start + len(spelling[:match.start()].encode("utf-8"))
                     comment_edits[byte_start] = (old_short, new_short)
             for (owner, old_short), new_short in (qualified or {}).items():
@@ -669,6 +704,7 @@ def _text_refusal(path, offset, spelling, file_rows):
         for row in file_rows:
             if row.old_short == spelling and row.kind != "token":
                 owners.update(part.replace("()", "") for part in row.old_name.split("::")[:-1])
+        owners |= {alias for owner in list(owners) for alias in _TYPE_ALIASES.get(owner, ())}
         if qualifier not in owners:
             return "qualifié par " + qualifier
     return None
@@ -776,6 +812,8 @@ def command_apply(options):
             parts = row.old_name.split("::")
             if row.kind == "enumerator" and len(parts) >= 2 and row.covers(file_key):
                 result[(parts[-2], row.old_short)] = row.new_name
+                for alias in _TYPE_ALIASES.get(parts[-2], ()):
+                    result[(alias, row.old_short)] = row.new_name
         return result
 
     db_path = options.db or os.path.join(root, "Build", "compile_commands.json")

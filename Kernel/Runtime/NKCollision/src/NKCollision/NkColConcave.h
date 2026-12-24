@@ -22,6 +22,7 @@
 
 /**
  * @file NkColConcave.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Formes concaves (soupe de triangles, champ de hauteur, ligne brisée) contre un convexe, et rayon contre un champ de hauteur.
  * @ingroup CollisionModule
  */

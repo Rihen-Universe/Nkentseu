@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkImGuiRHIBackend.h — Backend de rendu Dear ImGui -> NKRHI (bas niveau)

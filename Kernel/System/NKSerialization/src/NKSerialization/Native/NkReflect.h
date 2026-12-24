@@ -16,7 +16,7 @@
 //  - Types imbriqués : tout type avec NK_REFLECT_BEGIN/END
 //  - Polymorphique : tout type dérivant de NkISerializable
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

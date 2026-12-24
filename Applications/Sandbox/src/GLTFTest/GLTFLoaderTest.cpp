@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // GLTFLoaderTest.cpp — test standalone du loader glTF 2.0 (NkGLTFLoader).
 //

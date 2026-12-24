@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkRendererResult.cpp  — NKRenderer v5.0
 // Stockage thread-local du dernier code d'erreur + message.

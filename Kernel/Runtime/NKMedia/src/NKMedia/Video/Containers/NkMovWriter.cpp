@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Video/Containers/NkMovWriter.cpp — muxer QuickTime/MP4 (ISOBMFF) MJPEG.
 // Boxes big-endian. ftyp + mdat (frames JPEG) + moov (mvhd/trak/.../stbl).

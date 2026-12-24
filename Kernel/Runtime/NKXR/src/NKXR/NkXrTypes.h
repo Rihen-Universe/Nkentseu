@@ -22,7 +22,7 @@
 //     de xrCreateProjectionFov) — absente de NKMath, écrite ici pour ne pas
 //     toucher un module partagé par tout le moteur.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
 // FICHIER: NKFont/Embedded/NkFontEmbedded.h
 // DESCRIPTION: Polices intégrées dans le binaire (pas de fichier externe requis).

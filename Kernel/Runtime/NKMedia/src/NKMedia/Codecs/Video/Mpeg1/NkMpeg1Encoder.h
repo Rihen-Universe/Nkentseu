@@ -1,18 +1,18 @@
 // =============================================================================
-// NKMedia/Codecs/Video/Mpeg1/NkMpeg1Encoder.h
-// -----------------------------------------------------------------------------
-// Encodeur MPEG-1 Video (ISO/IEC 11172-2) FROM-SCRATCH (sans ffmpeg) — VRAI codec
-// vidéo compressé DCT. Étape 1 : images INTRA (I-pictures) → flux élémentaire MPEG-1
-// (.m1v) valide, lisible par ffmpeg/VLC/lecteurs standard. Pipeline : RGB → YCbCr
-// 4:2:0 → DCT 8×8 → quantification intra → balayage zig-zag → VLC (run/level) →
-// bitstream. Étape 2 (à venir) : P-pictures (estimation/compensation de mouvement)
-// pour la vraie compression inter-frame.
-//
-// Algorithmes réécrits à la sauce Nkentseu (tables du format uniquement réutilisées).
-// Zero-STL, nkentseu::media.
-//
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
+
+/**
+ * @file NkMpeg1Encoder.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Encodeur MPEG-1 Video (ISO/IEC 11172-2) écrit de zéro, sans ffmpeg : flux élémentaire .m1v.
+ * @ingroup MediaModule
+ * @note Un vrai codec compressé par DCT, lisible par ffmpeg, VLC et les lecteurs courants. Chaîne : RGB, YCbCr 4:2:0,
+ *       DCT 8x8, quantification, zig-zag, VLC (course, niveau), flux de bits. Images I, puis images P (compensation
+ *       de mouvement) entre deux I selon le gop ; l'ancien en-tête annonçait les P « à venir ». Seules les tables du
+ *       format sont reprises ; les algorithmes sont réécrits.
+ */
+
 #pragma once
 
 #include "NKCore/NkTypes.h"
@@ -23,22 +23,56 @@
 namespace nkentseu {
 	namespace media {
 
+		/**
+		 * @brief L'encodeur MPEG-1 Video : Open, WriteFrame pour chaque image, puis Close.
+		 * @ingroup MediaModule
+		 */
 		struct NkMpeg1Encoder {
 			public:
-				// Ouvre `path` (.m1v/.mpg élémentaire). `qscale` 1..31 (petit = meilleure qualité).
-				// `gop` = intervalle entre images I (les autres sont des P = inter-frame). gop=1 → tout-I.
+				/**
+				 * @brief Ouvre le fichier de sortie et alloue les plans de travail.
+				 * @param path Chemin du flux élémentaire (.m1v, .mpg) ; un fichier existant est remplacé.
+				 * @param width Largeur des images, en pixels (complétée en interne au multiple de 16).
+				 * @param height Hauteur des images, en pixels (complétée au multiple de 16).
+				 * @param fpsNum Numérateur des images par seconde.
+				 * @param fpsDen Dénominateur des images par seconde.
+				 * @param qscale Échelle de quantification, ramenée entre 1 et 31 (petit : meilleure qualité).
+				 * @param gop Intervalle entre images I, les autres étant des P ; 1 (ou moins) : que des I.
+				 * @return Faux si une dimension ou fpsNum ou fpsDen n'est pas strictement positif, si la mémoire manque,
+				 *         ou si le fichier ne s'ouvre pas ; vrai sinon.
+				 * @note Vérifié au 24/12/2026 : si le fichier ne s'ouvre pas après les allocations, les plans ne sont
+				 *       pas libérés, et un second Open sans Close n'est pas refusé (fuite). Constat non corrigé, relevé
+				 *       dans refonte_defauts_trouves.md.
+				 */
 				bool Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen, int32 qscale = 8,
 						  int32 gop = 12);
 
-				// Encode une trame (pixels haut-en-bas) comme I-picture et l'écrit.
+				/**
+				 * @brief Encode une image (I en début de gop, P sinon) et l'écrit ; l'en-tête de séquence précède la
+				 *        première.
+				 * @param pixels width x height pixels, lignes de haut en bas, dans la disposition fmt.
+				 * @param fmt NK_VideoInputFormat_RGBA32 (4 octets par pixel), ou une disposition à 3 octets par pixel.
+				 * @return Faux si l'encodeur n'est pas ouvert ou si pixels est nul ; vrai sinon.
+				 */
 				bool WriteFrame(const uint8 *pixels, NkVideoInputFormat fmt);
 
-				// Écrit le sequence_end_code et ferme.
+				/**
+				 * @brief Écrit le code de fin de séquence, ferme le fichier et libère les plans.
+				 * @return Faux si l'encodeur n'était pas ouvert ; vrai sinon.
+				 */
 				bool Close();
 
+				/**
+				 * @brief Dit si l'encodeur est ouvert.
+				 * @return Vrai entre un Open réussi et Close.
+				 */
 				bool IsOpen() const {
 					return mOpen;
 				}
+				/**
+				 * @brief Le nombre d'images écrites depuis Open.
+				 * @return Le compteur.
+				 */
 				int32 FrameCount() const {
 					return mFrame;
 				}

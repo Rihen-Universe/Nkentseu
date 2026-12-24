@@ -24,7 +24,7 @@
 // dessous ; le coût d'une ligne s'y noie. On mesure donc là où la dépense se
 // produit, pas là où elle se dilue.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER: NKECS/Reflect/NkReflect.h
 // DESCRIPTION: Système de réflexion complet avec métadonnées extensibles.

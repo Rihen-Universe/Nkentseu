@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkHrtfDataset.h
  * @Brief   HRTF dataset : conteneur des HRIR (Head-Related Impulse Responses)

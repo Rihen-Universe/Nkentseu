@@ -1,0 +1,81 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""
+NKPlan.exe — la fenêtre de NKPlan (24/12/2026, agent nkplan-1 ; Rodolf avait ouvert NKPlan et n'avait trouvé que
+NKPlanBanc.exe). Une application NKEditorKit (coquille, composants, thème du kit) sur le cœur Kernel/Runtime/NKPlan :
+  - ouvrir et enregistrer un .nkplan (la boîte de fichiers du kit) ;
+  - le plan en 2D : pièces, murs et ouvertures coupés à 1,20 m, cotes, surfaces, emprise et CES ; le plan de masse ;
+  - le volume en 3D (la maquette de NKPlan), qu'on tourne à la souris, acrotères compris ;
+  - les réglages édités en direct : hauteur des niveaux, hauteur de l'acrotère, côté de la rue.
+Projet « NKPlanApp » (le nom « NKPlan » est celui de la bibliothèque), exécutable NKPlan.exe, rangé à côté de
+NKPlanBanc.exe : Build/Bin/<config>-<système>/NKPlan/NKPlan.exe. Se lance depuis la racine du dépôt Nkentseu ; sans fichier
+donné, il ouvre l'exemple FICTIF exemples/maison_exemple.nkplan.
+Sonde hors écran : NK_FENETRE_CACHEE=1 NK_SONDE=1 NK_PLAN_SONDE=<dossier> (banc/banc_nkplan_app.sh) ; contre-épreuve
+NK_PLAN_APP_MUTATION=reglage_debranche.
+Partie PRIVÉE (NKEditorKit) : incluse par includeprive() ; sans le kit, retirerprojetssansdependances() la retire.
+"""
+
+from Jenga import *
+from jengaconfig import *
+
+_NKPLANAPP_DEPS = ["NKPlan", "NKEditorKit", "NKCanvas", "NKGui", "NKReflection", "NKFileSystem", "NKWindow", "NKEvent",
+                   "NKGlad", "NKFont", "NKImage", "NKLogger", "NKMath", "NKTime", "NKStream", "NKContainers",
+                   "NKMemory", "NKCore", "NKPlatform", "NKThreading"]
+
+
+with project("NKPlanApp"):
+    windowedapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    targetname("NKPlan")
+
+    files(["src/NKPlanApp/**.cpp", "src/NKPlanApp/**.h"])
+
+    nkentseudependson(
+        _NKPLANAPP_DEPS,
+        extra_includes=["src", "%{NKGlad.location}/include"] + ([VULKAN_INCLUDE] if VULKAN_INCLUDE else []),
+        extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],
+    )
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/NKPlan")
+
+    apppublisher("Rihen Universe")
+    appversion("0.1.0")
+    licensefile("%{wks.location}/LICENSE")
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        windowedapp()
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        if VULKAN_LIB:
+            libdirs([VULKAN_LIB])
+        _WIN_LINKS = [
+            "user32", "gdi32", "opengl32", "dwmapi", "shell32",
+            "mf", "mfplat", "mfreadwrite", "mfuuid",
+            "uuid", "ole32", "dinput8", "dxguid",
+            "d3d11", "d3d12", "dxgi", "d3dcompiler",
+        ]
+        if WANT_VULKAN:
+            _WIN_LINKS.append("vulkan-1")
+        links(_WIN_LINKS)
+
+    with filter("system:Linux && options:linux-backend=xlib || system:Linux && !options:linux-backend && !options:headless"):
+        windowedapp()
+        usetoolchain("clang-native")
+        defines(["NKENTSEU_FORCE_WINDOWING_XLIB_ONLY"])
+        links(["pthread", "X11", "Xext", "GL"])
+
+    with filter("system:macOS"):
+        windowedapp()
+        usetoolchain("clang-native")
+        frameworks(["Cocoa", "QuartzCore", "OpenGL"])

@@ -23,6 +23,7 @@
 
 /**
  * @file NkBuiltin.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ce que le compilateur sait de l'endroit compilé (fichier, ligne, fonction, date), et des macros de
  *        débogage bâties dessus (concaténation, messages, vérifications, journal).
  * @ingroup CoreModule

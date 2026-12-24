@@ -8,7 +8,7 @@
 //   NkMicRecord.exe [secondes] [sortie.wav]
 //   ex : NkMicRecord.exe 5 ma_voix.wav
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKAudio/NkAudioCapture.h"
 #include "NKAudio/NkDenoiser.h"

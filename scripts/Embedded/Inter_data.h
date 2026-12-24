@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
 // Source  : Inter_18pt-Regular.ttf
 // Taille  : 342,680 octets (original), 165,756 (zlib)

@@ -3,7 +3,7 @@
 // @File    NkMatGraphTypes.h
 // @Brief   COUCHE 3 pour les materiaux : types de sockets et bibliotheque de
 //          prototypes de noeuds, poses SUR le coeur agnostique NKGraph.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // OU CE FICHIER SE SITUE, ET POURQUOI CA COMPTE

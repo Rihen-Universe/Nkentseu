@@ -30,7 +30,7 @@
 // demande une centrale inertielle (étage 3, Android) puis du SLAM (recherche).
 // Autrement dit : ce module rend le monde PERSISTANT, pas le suivi CONTINU.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

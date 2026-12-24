@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NKMedia/Codecs/Opus/NkOpusRange.cpp — range coder Opus (RFC 6716 §4.1).
 // Port fidèle de libopus (entdec.c / entenc.c). Aller-retour prouvé en self-test.

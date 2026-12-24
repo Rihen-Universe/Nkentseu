@@ -25,6 +25,7 @@
 
 /**
  * @file NkInvoke.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkInvoke : appeler n'importe quel appelable (fonction, membre, foncteur) de la même façon, comme
  *        std::invoke, sans la bibliothèque standard.
  * @ingroup CoreModule

@@ -5,6 +5,7 @@
 
 /**
  * @file NkSortie.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ancien nom gardé : inclut NKCore/Text/NkOutput.h.
  * @ingroup CoreModule
  */

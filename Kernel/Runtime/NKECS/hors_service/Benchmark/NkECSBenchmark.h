@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER: NKECS/Benchmark/NkECSBenchmark.h
 // DESCRIPTION: Benchmark de validation production (100k entités, 50 systèmes).

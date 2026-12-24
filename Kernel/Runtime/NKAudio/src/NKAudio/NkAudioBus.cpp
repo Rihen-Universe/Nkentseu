@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkAudioBus.cpp
  * @Brief   Implementation NkAudioBus (Audio Bus hierarchique).

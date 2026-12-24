@@ -6,7 +6,7 @@
 //   Echecs/NkEchecsJeu.{h,cpp}      l'application    — le seul a modifier l'etat
 //   Echecs/NkEchecsBanc.{h,cpp}     le banc          — adosse aux valeurs perft
 //
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 #include "Echecs/NkEchecsJeu.h"

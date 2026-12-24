@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkHarmonyEventSystem.h — HarmonyOS platform data for NkEventSystem (data only)

@@ -10,7 +10,7 @@
 //   - Normales recalculees si absentes.
 //
 // Sortie : NkGLTFMeshData (un sous-mesh, materiau -1). big_endian non supporte.
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 #include "NKRenderer/Mesh/NkGLTFLoader.h"
 #include "NKContainers/String/NkString.h"

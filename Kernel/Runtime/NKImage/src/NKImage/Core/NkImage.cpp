@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File    NkImage.cpp
  * @Brief   NkImage — Implémentation complète du conteneur d'image CPU.

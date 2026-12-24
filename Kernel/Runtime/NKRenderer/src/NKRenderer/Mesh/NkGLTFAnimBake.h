@@ -20,7 +20,7 @@
 // manquantes s'ajoutent en FONCTIONS LIBRES sur le type existant, jamais via une
 // couche concurrente. Un precedent maison vaut mieux qu'un patron generique.
 //
-// AUTEUR : Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
 // =============================================================================
 #pragma once
 

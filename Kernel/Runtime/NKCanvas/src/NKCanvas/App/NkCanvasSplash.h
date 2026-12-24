@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkCanvasSplash.h — l'ecran d'ouverture, IDENTIQUE d'un jeu a l'autre
 //

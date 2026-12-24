@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // NkSL_Example.cpp
 // Démontre l'utilisation du système NkSL dans une application RHI réelle.

@@ -35,7 +35,7 @@ qui existait deja :
    d'une reussite. On empaquete donc dans un sous-dossier par plateforme, puis on
    renomme.
 
-AUTEUR: Rihen — Proprietary, All Rights Reserved (see LICENSE)
+AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — Proprietary, All Rights Reserved (see LICENSE)
 """
 import argparse
 import io

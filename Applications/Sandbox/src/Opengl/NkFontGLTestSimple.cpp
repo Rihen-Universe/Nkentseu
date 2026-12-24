@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file    NkFontGLTestSimple.cpp
+ * @author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief   Version simplifiée du test de rendu de texte OpenGL
  *
  * Versions simplifiée qui bypassse NkTextShaper et teste directement:

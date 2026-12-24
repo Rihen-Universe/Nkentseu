@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Banc de mesure : que fait Deserialize d'une directive INCONNUE ?
 // Trois cas possibles : ignoree / refusee / silencieusement corrompue.
 #include "NKGraph/NkGraphDocument.h"

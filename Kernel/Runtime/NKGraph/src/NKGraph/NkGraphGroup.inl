@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkGraphGroup.inl
 // @Brief   Implantation de REGROUPER / DEGROUPER.
-// @Author  Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 

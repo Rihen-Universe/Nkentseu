@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @File   TestStreaming.cpp
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @Brief  Test streaming : ouvre un fichier FLAC, joue 3 secondes via le player.
  */
 #include "NKAudio/NkAudio.h"

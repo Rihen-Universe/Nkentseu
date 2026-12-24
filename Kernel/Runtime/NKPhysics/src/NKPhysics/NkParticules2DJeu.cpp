@@ -26,7 +26,7 @@
 //     voir ResoudreRigides : convertir l'erreur de position en impulse lambda / h
 //     faisait EXPLOSER le couplage) plus un biais de position etale sur le pas.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
 // =============================================================================
 

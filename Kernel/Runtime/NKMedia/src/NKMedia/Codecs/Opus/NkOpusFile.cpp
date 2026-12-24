@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Implémentation de la lecture .opus (Ogg-Opus, RFC 7845). Voir NkOpusFile.h.
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE (racine)
 // =============================================================================
 
 #include "NkOpusFile.h"
@@ -38,7 +38,7 @@ namespace nkentseu {
 		} // namespace
 
 		bool NkOpusFile::Probe(const uint8 *data, usize size) {
-			if (NkMediaProbe::DetectContainer(data, size) != NkMediaContainer::NK_OGG)
+			if (NkMediaProbe::DetectContainer(data, size) != NkMediaContainer::NK_MediaContainer_OGG)
 				return false;
 			// Premier flux BOS = OpusHead ? (payload de la première page)
 			if (size < 28)
@@ -56,7 +56,7 @@ namespace nkentseu {
 			outSampleRate = 0;
 
 			NkMediaInfo info;
-			if (!NkMediaProbe::Probe(data, size, info) || info.container != NkMediaContainer::NK_OGG) {
+			if (!NkMediaProbe::Probe(data, size, info) || info.container != NkMediaContainer::NK_MediaContainer_OGG) {
 				SetError(outError, "pas un fichier Ogg");
 				return false;
 			}

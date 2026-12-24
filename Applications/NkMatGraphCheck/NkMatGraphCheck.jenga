@@ -1,3 +1,4 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """NkMatGraphCheck — banc console du graphe de materiaux (couche 3 sur NKGraph).
 
 APPLICATION et non `tests/` : mesure le 2026-08-21, `jenga test --project X` rend

@@ -8,7 +8,7 @@
 //
 //   NKOpusRef.exe <clip_opus> <ref48k.wav>
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKMedia/NkMediaProbe.h"
 #include "NKMedia/NkMediaDemux.h"

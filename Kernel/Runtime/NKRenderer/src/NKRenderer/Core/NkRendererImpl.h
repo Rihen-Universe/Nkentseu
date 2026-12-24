@@ -210,6 +210,11 @@ namespace nkentseu {
 				// Depart de la frame courante (ns) : sert au cpuTimeMs des stats.
 				float64 mCpuFrameStartNs = 0.0;
 				uint32 mFrameCounter = 0; // throttle counter for hot-reload polling
+				// (24/12/2026, nogee-materiaux-2, lot 6) vrai quand le graphe courant porte le masque « réactif » des
+				// particules (cible du mouvement RGBA16F et passe VfxReactif). Collant : une fois des particules vues sous le
+				// TAA v2, le masque reste jusqu'à la fin (pas de reconstruction à chaque apparition). Voir BuildDefaultRenderGraph.
+				bool mMasqueReactifPose = false;
+				uint32 mEtatReactifDit = 0xFFFFFFFFu; // les six conditions du masque, dites a chaque changement (BeginFrame)
 				NkFrameContext mFrameCtx;
 				bool mInitialized = false;
 				NkRendererStats mStats;

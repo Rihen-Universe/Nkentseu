@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
 // NkVirtualShadowMaps.h — NKRenderer Tools/Shadow (style UE5 simplifie)

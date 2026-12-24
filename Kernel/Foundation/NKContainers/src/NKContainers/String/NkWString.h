@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 
 #ifndef NKENTSEU_CONTAINERS_STRING_NKWSTRING_H_INCLUDED

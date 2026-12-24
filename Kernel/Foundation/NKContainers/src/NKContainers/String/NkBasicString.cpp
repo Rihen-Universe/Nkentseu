@@ -2,7 +2,7 @@
 // FICHIER: NKContainers/String/NkBasicString.cpp
 // DESCRIPTION: Implémentation des conversions d'encodage pour NkBasicString
 //              Supporte UTF-8 ↔ UTF-16 ↔ UTF-32 ↔ wide (plateforme-dépendant)
-// AUTEUR: Rihen
+// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-02-08
 // VERSION: 1.0.0
 // -----------------------------------------------------------------------------

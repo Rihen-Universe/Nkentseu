@@ -21,7 +21,7 @@
 // réseau/LLM ici (le pont directeur — brique 2/5 — est une étape séparée qui
 // PRODUIRA ce genre d'archive). Testable headless (`NkRoleContext::SelfTest`).
 //
-// AUTEUR : Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
 

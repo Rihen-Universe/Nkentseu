@@ -21,6 +21,7 @@
 
 /**
  * @file NkTypes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types fondamentaux portables (entiers de taille fixe, flottants, caractères, Byte) et leurs alias.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp

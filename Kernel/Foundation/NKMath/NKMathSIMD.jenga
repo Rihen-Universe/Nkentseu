@@ -14,7 +14,7 @@ Performance-critical math functions with vectorization:
 Targets: 2-3x improvement over scalar versions
 Platforms: Windows, Linux, macOS, Android (ARMv8)
 
-Author: Rihen
+Author: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 Date: 2026-03-05
 """
 

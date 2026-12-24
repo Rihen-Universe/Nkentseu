@@ -1,4 +1,5 @@
-﻿// =============================================================================
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// =============================================================================
 // NkMetalComputeContext.mm â€” Compute Metal via MTLComputeCommandEncoder
 // Compiler avec -x objective-c++
 // Lier : -framework Metal

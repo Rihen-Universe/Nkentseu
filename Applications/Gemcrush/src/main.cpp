@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
 // FICHIER: src/main.cpp
 // DESCRIPTION: GemCrush — jeu style Candy Crush construit sur Nkentseu.
