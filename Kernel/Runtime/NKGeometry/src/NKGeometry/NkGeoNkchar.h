@@ -32,12 +32,12 @@
 namespace nkentseu {
 	namespace geometry {
 
-		struct NkGeoValeur {
+		struct NkGeoValue {
 				char id[48] = {0};
 				float32 v = 0.f;
 		};
 
-		struct NkGeoPersonnage {
+		struct NkGeoCharacter {
 				uint32 version = 1u;
 				char source = 'B';
 				char definitions[260] = {0};
@@ -48,8 +48,8 @@ namespace nkentseu {
 				/// deformee (0 = la cage seule) : non destructif, les reglages deforment toujours la cage. Ecrit seulement
 				/// s'il n'est pas nul (les .nkchar d'avant se relisent et se reecrivent au bit).
 				uint32 subdivision = 0u;
-				NkVector<NkGeoValeur> valeurs;
-				NkVector<NkString> inconnues; ///< lignes non comprises, gardees dans l'ordre
+				NkVector<NkGeoValue> values;
+				NkVector<NkString> unknownLines; ///< lignes non comprises, gardees dans l'ordre
 		};
 
 		/// La version que ce code ecrit (et la plus haute qu'il comprend entierement).
@@ -57,13 +57,13 @@ namespace nkentseu {
 
 		/// Lit un .nkchar (texte en memoire). Faux, avec le motif, s'il est corrompu (en-tete absent, valeur illisible,
 		/// identifiant en double).
-		bool NkGeoLireNkchar(const char *texte, usize n, NkGeoPersonnage &p, char *pourquoi, uint32 cap);
+		bool NkGeoReadNkchar(const char *text, usize n, NkGeoCharacter &p, char *reason, uint32 cap);
 
-		/// Ecrit le .nkchar (le texte que NkGeoLireNkchar relit au bit).
-		void NkGeoEcrireNkchar(const NkGeoPersonnage &p, NkString &out);
+		/// Ecrit le .nkchar (le texte que NkGeoReadNkchar relit au bit).
+		void NkGeoWriteNkchar(const NkGeoCharacter &p, NkString &out);
 
 		/// La valeur de `id`, ou `defaut` si le personnage ne la donne pas.
-		float32 NkGeoValeurDe(const NkGeoPersonnage &p, const char *id, float32 defaut);
+		float32 NkGeoValueOf(const NkGeoCharacter &p, const char *id, float32 fallback);
 
 	} // namespace geometry
 } // namespace nkentseu
