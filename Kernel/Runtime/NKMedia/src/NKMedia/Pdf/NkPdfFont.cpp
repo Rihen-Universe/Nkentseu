@@ -270,13 +270,13 @@ namespace nkentseu {
 				// polices Type 1 faisaient echouer leur chargement. Le rendu, lui, ne
 				// change pas : `AppendGlyph` se garde deja sur `mHasFace`, donc rien
 				// n'est dessine de ce qui ne peut pas l'etre.
-				// (06/10) `cmapUnicodeRequise = false` : un PDF adresse ses glyphes par
+				// (06/10) `cmapUnicodeRequired = false` : un PDF adresse ses glyphes par
 				// CID, par nom ou par code. Avec `true` (le defaut, fait pour l'atlas
 				// d'interface), NKFont refusait le CFF NU (/FontFile3) et tout TrueType
 				// sans cmap Unicode -- c'est-a-dire toutes les polices des chapitres
 				// XeLaTeX de Rodolf : pages sans un seul caractere.
 				if (prog.kind != NK_PDF_STREAM || !doc.DecodeStream(prog, mProgram) || mProgram.Empty() ||
-					!nkfont::NkInitFontFace(&mFace, mProgram.Data(), mProgram.Size(), 0, /*cmapUnicodeRequise=*/false)) {
+					!nkfont::NkInitFontFace(&mFace, mProgram.Data(), mProgram.Size(), 0, /*cmapUnicodeRequired=*/false)) {
 					mHasFace = false;
 					mUnitsPerEmInv = 1.0 / 1000.0; // convention PDF pour les largeurs
 					// (05/10) Le Type 1 brut : son programme lu, ses glyphes dessines.
@@ -389,7 +389,7 @@ namespace nkentseu {
 				// tres frequentes dans les PDF generes.
 				NkGlyphId g = nkfont::NkFindGlyphIndex(&mFace, static_cast<NkFontCodepoint>(code));
 				if (g == 0)
-					g = nkfont::NkFindGlyphIndexSymbolique(&mFace, code);
+					g = nkfont::NkFindGlyphIndexSymbol(&mFace, code);
 				if (g != 0)
 					return g;
 				return static_cast<NkGlyphId>(code);

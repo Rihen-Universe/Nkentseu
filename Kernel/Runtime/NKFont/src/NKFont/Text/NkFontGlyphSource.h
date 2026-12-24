@@ -61,7 +61,7 @@ namespace nkentseu {
 			/// qui a ete demandee. C'est cette valeur qui dit a l'appelant s'il doit
 			/// simuler un gras.
 			int32 ActiveWeight() const noexcept override {
-				return (mActive >= 0 && mActive < mNbFaces) ? mFaces[mActive].poids : 400;
+				return (mActive >= 0 && mActive < mNbFaces) ? mFaces[mActive].weight : 400;
 			}
 
 			/// DECLARE UNE COUPE depuis un fichier (.ttf / .otf). Mesure du
@@ -72,16 +72,16 @@ namespace nkentseu {
 			/// elle veut, plutot qu'a une bibliotheque d'aller les chercher a un
 			/// chemin devine.
 			/// @return false si le fichier est illisible ou n'est pas une fonte.
-			bool AjouterFonteFichier(const char *famille, int32 poids, const char *chemin) noexcept;
+			bool AddFontFile(const char *family, int32 weight, const char *path) noexcept;
 
 		private:
 			static constexpr int32 kMaxFaces = 8;
 
 			struct Face {
-					char famille[64] = {0};
-					int32 poids = 400;		 ///< la graisse de CETTE coupe
+					char family[64] = {0};
+					int32 weight = 400;		 ///< la graisse de CETTE coupe
 					nkft_uint8 *ttf = nullptr;
-					bool ttfPropre = false;	 ///< buffer lu d'un fichier (a liberer autrement)
+					bool ownsTtf = false;	 ///< buffer lu d'un fichier (a liberer autrement)
 					nkfont::NkFontFaceInfo info;
 					bool ok = false;
 			};
@@ -93,7 +93,7 @@ namespace nkentseu {
 
 			/// Ouvre (ou retrouve) la fonte du nom donne, dans la graisse la plus
 			/// proche de @p poids. -1 si rien n'est ouvrable.
-			int32 Ouvrir(const char *famille, int32 poids) noexcept;
+			int32 Open(const char *family, int32 weight) noexcept;
 	};
 
 } // namespace nkentseu

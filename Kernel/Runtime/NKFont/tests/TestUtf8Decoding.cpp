@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// @File    TestDecodageUtf8.cpp
+// @File    TestUtf8Decoding.cpp
 // @Brief   LE DECODAGE UTF-8 S'ARRETE AU TERMINATEUR ET A LA BORNE.
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
@@ -29,10 +29,10 @@ using namespace nkentseu;
 
 namespace {
 
-	using Decodeur = NkFontCodepoint (*)(const char **, const char *);
+	using Decoder = NkFontCodepoint (*)(const char **, const char *);
 
 	/// L'ANCIEN decodage, copie exacte de NkFontAtlas.cpp avant le 07/11/2026 : le negatif du banc.
-	NkFontCodepoint AncienDecodage(const char **str, const char *end) {
+	NkFontCodepoint LegacyDecode(const char **str, const char *end) {
 		const nkft_uint8 *s = (const nkft_uint8 *)*str;
 		const nkft_uint8 *e = (const nkft_uint8 *)end;
 		if (!s || (e && s >= e) || !*s)
@@ -73,37 +73,37 @@ namespace {
 	}
 
 	/// Ce qu'une lecture complete a rendu : les points de code (16 au plus) et l'endroit ou le curseur s'est arrete.
-	struct Lecture {
+	struct Reading {
 			int n = 0;
 			NkFontCodepoint cp[16] = {};
-			const char *arret = nullptr;
+			const char *stop = nullptr;
 	};
 
 	/// Decode `t` jusqu'au premier 0 rendu (sans borne si `fin` est nul). Un decodage qui ne bouge plus arrete la lecture.
-	Lecture Lire(Decodeur d, const char *t, const char *fin) {
-		Lecture l;
+	Reading Read(Decoder d, const char *t, const char *end) {
+		Reading l;
 		const char *p = t;
 		while (l.n < 16) {
-			const char *avant = p;
-			const NkFontCodepoint c = d(&p, fin);
-			if (c == 0 || p == avant)
+			const char *before = p;
+			const NkFontCodepoint c = d(&p, end);
+			if (c == 0 || p == before)
 				break;
 			l.cp[l.n++] = c;
 		}
-		l.arret = p;
+		l.stop = p;
 		return l;
 	}
 
-	bool Egal(const Lecture &l, const NkFontCodepoint *attendu, int n) {
+	bool Equal(const Reading &l, const NkFontCodepoint *expected, int n) {
 		if (l.n != n)
 			return false;
 		for (int i = 0; i < n; ++i)
-			if (l.cp[i] != attendu[i])
+			if (l.cp[i] != expected[i])
 				return false;
 		return true;
 	}
 
-	int Longueur(const char *t) {
+	int Length(const char *t) {
 		int n = 0;
 		while (t[n])
 			++n;
@@ -112,24 +112,24 @@ namespace {
 
 	constexpr NkFontCodepoint R = NKFONT_CODEPOINT_REPLACEMENT;
 
-	struct Resultats {
-			bool accents = false, tronqueZero = false, tronqueBorne = false, vide = false;
-			bool orphelin = false, tropLong = false, demiCodet = false, suiteIsolee = false;
+	struct Results {
+			bool accents = false, truncatedZero = false, truncatedBound = false, empty = false;
+			bool orphan = false, tooLong = false, halfCodeUnit = false, isolatedContinuation = false;
 	};
 
-	Resultats Mesurer(Decodeur d) {
-		Resultats r;
+	Results Measure(Decoder d) {
+		Results r;
 		{ // « Réglages à l'échelle, 5 € et 😀 » : 2, 3 et 4 octets, sans borne puis avec la borne exacte
 			const char *t = "R\xC3\xA9glages \xC3\xA0 l'\xC3\xA9"
 							"chelle, 5 \xE2\x82\xAC et \xF0\x9F\x98\x80";
-			const int L = Longueur(t);
-			const NkFontCodepoint debut[] = {'R', 0xE9, 'g', 'l', 'a', 'g', 'e', 's', ' ', 0xE0, ' ', 'l', '\'', 0xE9, 'c', 'h'};
-			const Lecture a = Lire(d, t, nullptr); // les 16 premiers
+			const int L = Length(t);
+			const NkFontCodepoint begin[] = {'R', 0xE9, 'g', 'l', 'a', 'g', 'e', 's', ' ', 0xE0, ' ', 'l', '\'', 0xE9, 'c', 'h'};
+			const Reading a = Read(d, t, nullptr); // les 16 premiers
 			// la fin, lue a partir de « chelle » : e, l, l, e, virgule, espace, 5, espace, €, espace, e, t, espace, 😀
-			const NkFontCodepoint finAttendue[] = {'e', 'l', 'l', 'e', ',', ' ', '5', ' ', 0x20AC, ' ', 'e', 't', ' ', 0x1F600};
-			const Lecture b = Lire(d, a.arret, nullptr);
-			const Lecture c = Lire(d, a.arret, t + L);
-			r.accents = Egal(a, debut, 16) && Egal(b, finAttendue, 14) && b.arret == t + L && Egal(c, finAttendue, 14) && c.arret == t + L;
+			const NkFontCodepoint expectedEnd[] = {'e', 'l', 'l', 'e', ',', ' ', '5', ' ', 0x20AC, ' ', 'e', 't', ' ', 0x1F600};
+			const Reading b = Read(d, a.stop, nullptr);
+			const Reading c = Read(d, a.stop, t + L);
+			r.accents = Equal(a, begin, 16) && Equal(b, expectedEnd, 14) && b.stop == t + L && Equal(c, expectedEnd, 14) && c.stop == t + L;
 		}
 		{ // coupee par le TERMINATEUR, avec des octets de suite laisses APRES le zero (la memoire que l'ancien lisait)
 			const char m2a[] = {'R', '\xC3', '\0', '\xA9', '\xA9', '\xA9', 'X', '\0'};
@@ -137,47 +137,47 @@ namespace {
 			const char m3[] = {'a', '\xE2', '\x82', '\0', '\xAC', '\xAC', '\0'};
 			const char m4[] = {'a', '\xF0', '\x9F', '\x98', '\0', '\x80', '\x80', '\0'};
 			const NkFontCodepoint att[] = {'R', R}, att34[] = {'a', R};
-			const Lecture la = Lire(d, m2a, nullptr), lb = Lire(d, m2b, nullptr);
-			const Lecture l3 = Lire(d, m3, nullptr), l4 = Lire(d, m4, nullptr);
-			r.tronqueZero = Egal(la, att, 2) && la.arret == m2a + 2 && Egal(lb, att, 2) && lb.arret == m2b + 2 && Egal(l3, att34, 2) &&
-							l3.arret == m3 + 3 && Egal(l4, att34, 2) && l4.arret == m4 + 4;
+			const Reading la = Read(d, m2a, nullptr), lb = Read(d, m2b, nullptr);
+			const Reading l3 = Read(d, m3, nullptr), l4 = Read(d, m4, nullptr);
+			r.truncatedZero = Equal(la, att, 2) && la.stop == m2a + 2 && Equal(lb, att, 2) && lb.stop == m2b + 2 && Equal(l3, att34, 2) &&
+							l3.stop == m3 + 3 && Equal(l4, att34, 2) && l4.stop == m4 + 4;
 		}
 		{ // coupee par la BORNE : le dernier octet du tableau est le debut de « é » (ou les deux premiers de « € »)
 			const char b2[2] = {'A', '\xC3'};
 			const char b3[2] = {'\xE2', '\x82'};
 			const NkFontCodepoint att2[] = {'A', R}, att3[] = {R};
-			const Lecture l2 = Lire(d, b2, b2 + 2), l3 = Lire(d, b3, b3 + 2);
-			r.tronqueBorne = Egal(l2, att2, 2) && l2.arret == b2 + 2 && Egal(l3, att3, 1) && l3.arret <= b3 + 2;
+			const Reading l2 = Read(d, b2, b2 + 2), l3 = Read(d, b3, b3 + 2);
+			r.truncatedBound = Equal(l2, att2, 2) && l2.stop == b2 + 2 && Equal(l3, att3, 1) && l3.stop <= b3 + 2;
 		}
 		{ // la chaine vide, la plage vide, le pointeur nul : 0, sans bouger
-			const char *vide = "";
-			const char *p = vide;
-			const bool a = d(&p, nullptr) == 0 && p == vide;
+			const char *empty = "";
+			const char *p = empty;
+			const bool a = d(&p, nullptr) == 0 && p == empty;
 			const char *t = "A";
 			const char *q = t;
 			const bool b = d(&q, t) == 0 && q == t;
-			const char *nul = nullptr;
-			const bool c = d(&nul, nullptr) == 0 && nul == nullptr;
-			r.vide = a && b && c;
+			const char *null = nullptr;
+			const bool c = d(&null, nullptr) == 0 && null == nullptr;
+			r.empty = a && b && c;
 		}
 		{ // un debut orphelin ne mange pas le caractere qui suit
 			const NkFontCodepoint att[] = {R, 'A', 'b'};
-			r.orphelin = Egal(Lire(d, "\xC3"
+			r.orphan = Equal(Read(d, "\xC3"
 									 "Ab",
 								   nullptr),
 							  att, 3);
 		}
 		{ // les formes trop longues (« / » ecrit sur 2 et 3 octets) ne deviennent pas « / »
-			const Lecture a = Lire(d, "\xC0\xAF", nullptr), b = Lire(d, "\xE0\x80\xAF", nullptr);
-			r.tropLong = a.n >= 1 && a.cp[0] == R && (a.n < 2 || a.cp[1] == R) && b.n >= 1 && b.cp[0] == R;
+			const Reading a = Read(d, "\xC0\xAF", nullptr), b = Read(d, "\xE0\x80\xAF", nullptr);
+			r.tooLong = a.n >= 1 && a.cp[0] == R && (a.n < 2 || a.cp[1] == R) && b.n >= 1 && b.cp[0] == R;
 		}
 		{ // un demi-codet (D800) n'est pas un caractere
-			const Lecture a = Lire(d, "\xED\xA0\x80", nullptr);
-			r.demiCodet = a.n == 1 && a.cp[0] == R;
+			const Reading a = Read(d, "\xED\xA0\x80", nullptr);
+			r.halfCodeUnit = a.n == 1 && a.cp[0] == R;
 		}
 		{ // un octet de suite isole : U+FFFD, puis la lecture reprend
 			const NkFontCodepoint att[] = {R, 'A'};
-			r.suiteIsolee = Egal(Lire(d, "\x80"
+			r.isolatedContinuation = Equal(Read(d, "\x80"
 										 "A",
 									   nullptr),
 								 att, 2);
@@ -187,15 +187,15 @@ namespace {
 
 } // namespace
 
-void NkTestsDecodageUtf8(void (*temoin)(bool, const char *)) {
-	const Resultats r = Mesurer(&NkFontDecodeUTF8);
-	temoin(r.accents, "UTF-8 : une chaine accentuee (2, 3 et 4 octets) se decode caractere par caractere, avec et sans borne");
-	temoin(r.tronqueZero, "UTF-8 : une suite coupee par le zero rend U+FFFD et s'arrete SUR le zero (rien n'est lu apres)");
-	temoin(r.tronqueBorne, "UTF-8 : une suite coupee par la borne rend U+FFFD et s'arrete sur la borne");
-	temoin(r.vide, "UTF-8 : la chaine vide, la plage vide et le pointeur nul rendent 0 sans bouger");
-	temoin(r.orphelin, "UTF-8 : un debut orphelin rend U+FFFD et ne mange pas le caractere suivant");
-	temoin(r.tropLong && r.demiCodet && r.suiteIsolee, "UTF-8 : formes trop longues, demi-codet et octet de suite isole rendent U+FFFD");
-	const Resultats a = Mesurer(&AncienDecodage);
-	temoin(a.accents && !a.tronqueZero && !a.orphelin,
+void NkTestsUtf8Decoding(void (*check)(bool, const char *)) {
+	const Results r = Measure(&NkFontDecodeUTF8);
+	check(r.accents, "UTF-8 : une chaine accentuee (2, 3 et 4 octets) se decode caractere par caractere, avec et sans borne");
+	check(r.truncatedZero, "UTF-8 : une suite coupee par le zero rend U+FFFD et s'arrete SUR le zero (rien n'est lu apres)");
+	check(r.truncatedBound, "UTF-8 : une suite coupee par la borne rend U+FFFD et s'arrete sur la borne");
+	check(r.empty, "UTF-8 : la chaine vide, la plage vide et le pointeur nul rendent 0 sans bouger");
+	check(r.orphan, "UTF-8 : un debut orphelin rend U+FFFD et ne mange pas le caractere suivant");
+	check(r.tooLong && r.halfCodeUnit && r.isolatedContinuation, "UTF-8 : formes trop longues, demi-codet et octet de suite isole rendent U+FFFD");
+	const Results a = Measure(&LegacyDecode);
+	check(a.accents && !a.truncatedZero && !a.orphan,
 		   "NEGATIF : l'ancien decodage lit apres le zero et avale l'octet qui suit un debut orphelin (le banc le voit)");
 }

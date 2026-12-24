@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
 // =============================================================================
-// NkFontVerrou.h — UN SEUL FIL A LA FOIS DANS LE RASTERISEUR (09/12/2026, gels-9).
+// NkFontLock.h — UN SEUL FIL A LA FOIS DANS LE RASTERISEUR (09/12/2026, gels-9).
 //
 // Le rasteriseur et NkFontAtlas::Build gardent leurs tampons de travail dans des
 // statiques (aretes, pool, scanlines, tables de faces). Deux fils qui rasterisent
@@ -16,7 +16,7 @@
 namespace nkentseu {
 	namespace nkfont {
 
-		inline threading::NkRecursiveMutex &NkFontVerrou() {
+		inline threading::NkRecursiveMutex &NkFontLock() {
 			static threading::NkRecursiveMutex m;
 			return m;
 		}

@@ -11,7 +11,7 @@
 
 #include "NKFont/NkFont.h"
 #include "NKFont/Core/NkFontParser.h"
-#include "NKFont/Core/NkFontVerrou.h"
+#include "NKFont/Core/NkFontLock.h"
 #include "NKFont/Core/NkUtils.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
@@ -83,7 +83,7 @@ namespace nkentseu {
 			}
 		}
 
-		// (27/11/2026, scripts-22) La courbe de couverture (NkFontConfig::gammaCouverture), en table.
+		// (27/11/2026, scripts-22) La courbe de couverture (NkFontConfig::coverageGamma), en table.
 		static void CalcGammaLookup(nkft_uint8 out[256], nkft_float32 g) {
 			for (nkft_int32 i = 0; i < 256; ++i) {
 				const nkft_float32 a = static_cast<nkft_float32>(i) / 255.f;
@@ -92,9 +92,9 @@ namespace nkentseu {
 			}
 		}
 
-		// (27/11/2026, scripts-23) La courbe (gammaCouverture) PUIS le contraste (NkFontConfig::contrasteCouverture, k) en
+		// (27/11/2026, scripts-23) La courbe (coverageGamma) PUIS le contraste (NkFontConfig::coverageContrast, k) en
 		// UNE table (un seul arrondi) : c -> (1 - k) c + k c^2 (3 - 2 c), le melange avec la courbe en S (smoothstep).
-		static void CalcCourbeContrasteLookup(nkft_uint8 out[256], nkft_float32 g, nkft_float32 k) {
+		static void CalcContrastCurveLookup(nkft_uint8 out[256], nkft_float32 g, nkft_float32 k) {
 			const nkft_float32 kk = k < 0.f ? 0.f : (k > 1.f ? 1.f : k);
 			for (nkft_int32 i = 0; i < 256; ++i) {
 				const nkft_float32 a = static_cast<nkft_float32>(i) / 255.f;
@@ -205,7 +205,7 @@ namespace nkentseu {
 		// configuration -- `AddFontFromFile(chemin, taille)`, ce que l'en-tete propose -- etait dessinee puis
 		// multipliee par zero. Atlas entierement transparent, avances nulles, et pas une erreur.
 		// Vu une premiere fois le 11/08 (NkRef) et contourne alors dans NKCanvas, qui passe toujours une
-		// configuration ; la cause est retiree ici. Banc : tests/TestAtlasSansConfig.cpp.
+		// configuration ; la cause est retiree ici. Banc : tests/TestAtlasWithoutConfig.cpp.
 	}
 
 	NkFontAtlas::~NkFontAtlas() {
@@ -263,31 +263,31 @@ namespace nkentseu {
 		if (!path || !path[0])
 			return nullptr;
 		// Binaire : NK_READ seul ouvre en « r », qui sous Windows traduit les CRLF et s'arrete au 0x1A d'un TTF.
-		NkFile fichier;
-		if (!fichier.Open(path, NkFileMode::NK_READ_BINARY) || !fichier.IsOpen()) {
+		NkFile file;
+		if (!file.Open(path, NkFileMode::NK_READ_BINARY) || !file.IsOpen()) {
 			logger.Info("[NkFontAtlas] Fichier introuvable:{0}\n", path);
 			return nullptr;
 		}
-		const nk_int64 sz = fichier.GetSize();
+		const nk_int64 sz = file.GetSize();
 		if (sz <= 0) {
-			fichier.Close();
+			file.Close();
 			return nullptr;
 		}
 		nkft_uint8 *d = (nkft_uint8 *)nkentseu::memory::NkAlloc((nk_size)sz);
 		if (!d) {
-			fichier.Close();
+			file.Close();
 			return nullptr;
 		}
 		// Un AAsset peut rendre moins que demande en un appel : on lit jusqu'au bout, ou jusqu'a un appel vide.
-		nk_int64 lus = 0;
-		while (lus < sz) {
-			const usize n = fichier.Read(d + lus, (usize)(sz - lus));
+		nk_int64 read = 0;
+		while (read < sz) {
+			const usize n = file.Read(d + read, (usize)(sz - read));
 			if (n == 0)
 				break;
-			lus += (nk_int64)n;
+			read += (nk_int64)n;
 		}
-		fichier.Close();
-		if (lus != sz) {
+		file.Close();
+		if (read != sz) {
 			nkentseu::memory::NkFree(d);
 			return nullptr;
 		}
@@ -405,13 +405,13 @@ namespace nkentseu {
 			logger.Info("[NkFontAtlas] Build():aucune fonte\n");
 			return false;
 		}
-		threading::NkScopedLock<threading::NkRecursiveMutex> verrou(nkfont::NkFontVerrou()); // tampons statiques : un fil a la fois (gels-9)
+		threading::NkScopedLock<threading::NkRecursiveMutex> lock(nkfont::NkFontLock()); // tampons statiques : un fil a la fois (gels-9)
 		ClearTexData();
 
 		static nkfont::NkFontFaceInfo faceInfos[NK_FONT_ATLAS_MAX_FONTS];
 		static nkft_float32 scales[NK_FONT_ATLAS_MAX_FONTS];
-		static nkfont::NkCalageVertical calages[NK_FONT_ATLAS_MAX_FONTS]; // (scripts-23)
-		static const nkfont::NkCalageVertical *calageDe[NK_FONT_ATLAS_MAX_FONTS];
+		static nkfont::NkVerticalSnapping snappings[NK_FONT_ATLAS_MAX_FONTS]; // (scripts-23)
+		static const nkfont::NkVerticalSnapping *snappingOf[NK_FONT_ATLAS_MAX_FONTS];
 
 		// Libère les anciens buffers WOFF si nécessaire
 		for (nkft_uint32 i = 0; i < NK_FONT_ATLAS_MAX_FONTS; ++i) {
@@ -439,18 +439,18 @@ namespace nkentseu {
 				return false;
 			}
 			scales[i] = nkfont::NkScaleForPixelHeight(&faceInfos[i], cfg.sizePixels);
-			// (27/11/2026, scripts-23) Le calage vertical de cette configuration (NkFontConfig::calageVertical) :
+			// (27/11/2026, scripts-23) Le calage vertical de cette configuration (NkFontConfig::verticalSnapping) :
 			// nul sans l'option, avec un contour ou en SDF (le contour se dilate sur la forme d'origine).
-			calageDe[i] = nullptr;
-			const bool hampes = cfg.calageHampes && cfg.oversampleH == 1 && !cfg.sousPixelH; // (les hampes : au pixel)
-			if ((cfg.calageVertical || hampes) && cfg.contourPx <= 0.f && !sdfMode &&
-				nkfont::NkPreparerCalageVertical(&faceInfos[i], scales[i] * (nkft_float32)(cfg.oversampleV < 1 ? 1 : cfg.oversampleV),
-												 &calages[i])) {
-				if (!cfg.calageVertical) {
-					calages[i].n = 0; // les hampes seules : y d'origine
+			snappingOf[i] = nullptr;
+			const bool stems = cfg.stemSnapping && cfg.oversampleH == 1 && !cfg.subpixelH; // (les hampes : au pixel)
+			if ((cfg.verticalSnapping || stems) && cfg.contourPx <= 0.f && !sdfMode &&
+				nkfont::NkPrepareVerticalSnapping(&faceInfos[i], scales[i] * (nkft_float32)(cfg.oversampleV < 1 ? 1 : cfg.oversampleV),
+												 &snappings[i])) {
+				if (!cfg.verticalSnapping) {
+					snappings[i].n = 0; // les hampes seules : y d'origine
 				}
-				calages[i].hampes = hampes;
-				calageDe[i] = &calages[i];
+				snappings[i].stems = stems;
+				snappingOf[i] = &snappings[i];
 			}
 			if (!cfg.mergeMode) {
 				NkFont *font = fonts[i];
@@ -477,25 +477,25 @@ namespace nkentseu {
 		static constexpr nkft_uint32 MAX_RECTS = NK_FONT_ATLAS_MAX_FONTS * 8192 - 1;
 
 		// (19/11/2026) Les marges d'un glyphe, en texels : le contour par distance (contourPx, plus un pixel de rampe)
-		// des deux cotes, et le filtre sous le pixel (sousPixelH : oversampleH - 1 texels a droite). Zero pour une
+		// des deux cotes, et le filtre sous le pixel (subpixelH : oversampleH - 1 texels a droite). Zero pour une
 		// configuration sans l'un ni l'autre : son atlas est celui d'avant, a l'identique.
-		const auto margeX = [](const NkFontConfig &c) -> nkft_int32 {
+		const auto marginX = [](const NkFontConfig &c) -> nkft_int32 {
 			return c.contourPx > 0.f ? static_cast<nkft_int32>(math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleH)))
 									 : 0;
 		};
-		const auto margeY = [](const NkFontConfig &c) -> nkft_int32 {
+		const auto marginY = [](const NkFontConfig &c) -> nkft_int32 {
 			return c.contourPx > 0.f ? static_cast<nkft_int32>(math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleV)))
 									 : 0;
 		};
-		const auto filtreX = [](const NkFontConfig &c) -> nkft_int32 {
-			return (c.sousPixelH && c.oversampleH > 1) ? c.oversampleH - 1 : 0;
+		const auto filterX = [](const NkFontConfig &c) -> nkft_int32 {
+			return (c.subpixelH && c.oversampleH > 1) ? c.oversampleH - 1 : 0;
 		};
 
 		for (nkft_uint32 ci = 0; ci < fontCount; ++ci) {
 			const NkFontConfig &cfg = configs[ci];
 			const nkfont::NkFontFaceInfo &fi = faceInfos[ci];
 			nkft_float32 sc = scales[ci];
-			const nkft_int32 mx = margeX(cfg), my = margeY(cfg), fx = filtreX(cfg);
+			const nkft_int32 mx = marginX(cfg), my = marginY(cfg), fx = filterX(cfg);
 			const nkft_uint32 *ranges = cfg.glyphRanges ? cfg.glyphRanges : GetGlyphRangesDefault();
 
 			for (nkft_uint32 ri = 0; ranges[ri] && ranges[ri + 1]; ri += 2) {
@@ -504,8 +504,8 @@ namespace nkentseu {
 					if (gid == 0 && cp != cfg.glyphFallback && cp != 0x0020u)
 						continue;
 					nkft_int32 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-					nkfont::NkGetGlyphBitmapBoxCale(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0, &y0,
-													&x1, &y1, calageDe[ci]); // (scripts-23) nul : NkGetGlyphBitmapBox
+					nkfont::NkGetGlyphBitmapBoxSnapped(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0, &y0,
+													&x1, &y1, snappingOf[ci]); // (scripts-23) nul : NkGetGlyphBitmapBox
 					nkft_int32 gw = x1 - x0, gh = y1 - y0;
 					bool isSpace = (gw <= 0 || gh <= 0);
 					NkPackRect &r = packRects[totalRects];
@@ -522,8 +522,8 @@ namespace nkentseu {
 				NkGlyphId gid = nkfont::NkFindGlyphIndex(&fi, cfg.glyphFallback);
 				if (gid) {
 					nkft_int32 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-					nkfont::NkGetGlyphBitmapBoxCale(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0, &y0,
-													&x1, &y1, calageDe[ci]); // (scripts-23)
+					nkfont::NkGetGlyphBitmapBoxSnapped(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0, &y0,
+													&x1, &y1, snappingOf[ci]); // (scripts-23)
 					nkft_int32 gw = x1 - x0, gh = y1 - y0;
 					bool isSpace = (gw <= 0 || gh <= 0);
 					NkPackRect &r = packRects[totalRects];
@@ -592,15 +592,15 @@ namespace nkentseu {
 			return false;
 		}
 
-		if (texHauteurAjustee) { // (gels-9) la hauteur des rangees utilisees, au multiple de 4 : les glyphes ne bougent pas
-			nkft_int32 utile = 0;
+		if (texAdjustedHeight) { // (gels-9) la hauteur des rangees utilisees, au multiple de 4 : les glyphes ne bougent pas
+			nkft_int32 useful = 0;
 			for (nkft_uint32 i = 0; i < totalRects; ++i)
-				if (packRects[i].packed && packRects[i].y + packRects[i].h > utile)
-					utile = packRects[i].y + packRects[i].h;
-			utile += texGlyphPadding;
-			utile = (utile + 3) & ~3;
-			if (utile > 0 && utile < atlasH)
-				atlasH = utile;
+				if (packRects[i].packed && packRects[i].y + packRects[i].h > useful)
+					useful = packRects[i].y + packRects[i].h;
+			useful += texGlyphPadding;
+			useful = (useful + 3) & ~3;
+			if (useful > 0 && useful < atlasH)
+				atlasH = useful;
 		}
 
 		texWidth = atlasW;
@@ -629,51 +629,51 @@ namespace nkentseu {
 			bool isSpace = packIsSpace[ri];
 
 			nkft_int32 bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
-			nkfont::NkGetGlyphBitmapBoxCale(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &bx0, &by0, &bx1,
-											&by1, calageDe[ci]); // (scripts-23) nul : NkGetGlyphBitmapBox
+			nkfont::NkGetGlyphBitmapBoxSnapped(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &bx0, &by0, &bx1,
+											&by1, snappingOf[ci]); // (scripts-23) nul : NkGetGlyphBitmapBox
 			nkft_int32 bw = bx1 - bx0, bh = by1 - by0;
-			const nkft_int32 mx = margeX(cfg), my = margeY(cfg), fx = filtreX(cfg);
-			const bool cadreElargi = (mx > 0 || my > 0 || fx > 0);
+			const nkft_int32 mx = marginX(cfg), my = marginY(cfg), fx = filterX(cfg);
+			const bool widenedFrame = (mx > 0 || my > 0 || fx > 0);
 
-			if (!isSpace && bw > 0 && bh > 0 && cadreElargi) {
+			if (!isSpace && bw > 0 && bh > 0 && widenedFrame) {
 				// (19/11/2026) Le cadre complet : marges du contour des deux cotes, filtre sous le pixel a droite. Le
 				// glyphe se rasterise a (mx, my) dans ce cadre, puis se filtre, puis se dilate.
-				nkft_int32 cadreW = bw + 2 * mx + fx, cadreH = bh + 2 * my;
-				if (cadreW > atlasW - r.x)
-					cadreW = atlasW - r.x;
-				if (cadreH > atlasH - r.y)
-					cadreH = atlasH - r.y;
-				nkft_int32 drawW = bw < cadreW - mx ? bw : cadreW - mx;
-				nkft_int32 drawH = bh < cadreH - my ? bh : cadreH - my;
+				nkft_int32 frameW = bw + 2 * mx + fx, frameH = bh + 2 * my;
+				if (frameW > atlasW - r.x)
+					frameW = atlasW - r.x;
+				if (frameH > atlasH - r.y)
+					frameH = atlasH - r.y;
+				nkft_int32 drawW = bw < frameW - mx ? bw : frameW - mx;
+				nkft_int32 drawH = bh < frameH - my ? bh : frameH - my;
 				if (drawW > 0 && drawH > 0) {
-					nkft_uint8 *cadre = texPixels + r.y * atlasW + r.x;
-					nkfont::NkMakeGlyphBitmapCale(&face, cadre + my * atlasW + mx, drawW, drawH, atlasW, sc * cfg.oversampleH,
-												  sc * cfg.oversampleV, 0, 0, gid, calageDe[ci]); // (scripts-23)
+					nkft_uint8 *frame = texPixels + r.y * atlasW + r.x;
+					nkfont::NkMakeGlyphBitmapSnapped(&face, frame + my * atlasW + mx, drawW, drawH, atlasW, sc * cfg.oversampleH,
+												  sc * cfg.oversampleV, 0, 0, gid, snappingOf[ci]); // (scripts-23)
 					if (cfg.rasterizerMultiply != 1.f) {
 						nkft_uint8 mt[256];
 						CalcMultiplyLookup(mt, cfg.rasterizerMultiply);
 						ApplyMultiplyRect(mt, texPixels, r.x + mx, r.y + my, drawW, drawH, atlasW);
 					}
-					if (cfg.contrasteCouverture > 0.f) { // (scripts-23) la courbe et le contraste, en une table
+					if (cfg.coverageContrast > 0.f) { // (scripts-23) la courbe et le contraste, en une table
 						nkft_uint8 gt[256];
-						CalcCourbeContrasteLookup(gt, cfg.gammaCouverture, cfg.contrasteCouverture);
+						CalcContrastCurveLookup(gt, cfg.coverageGamma, cfg.coverageContrast);
 						ApplyMultiplyRect(gt, texPixels, r.x + mx, r.y + my, drawW, drawH, atlasW);
-					} else if (cfg.gammaCouverture > 0.f && cfg.gammaCouverture != 1.f) { // (scripts-22)
+					} else if (cfg.coverageGamma > 0.f && cfg.coverageGamma != 1.f) { // (scripts-22)
 						nkft_uint8 gt[256];
-						CalcGammaLookup(gt, cfg.gammaCouverture);
+						CalcGammaLookup(gt, cfg.coverageGamma);
 						ApplyMultiplyRect(gt, texPixels, r.x + mx, r.y + my, drawW, drawH, atlasW);
 					}
 					if (fx > 0) {
-						nkfont::NkFiltrerSousPixel(cadre, cadreW, cadreH, atlasW, cfg.oversampleH);
+						nkfont::NkFilterSubpixel(frame, frameW, frameH, atlasW, cfg.oversampleH);
 					}
 					if (cfg.contourPx > 0.f) {
 						// Un sommet (x, y) est au texel (x sc osH - bx0 + mx, -y sc osV - by0 + my) du glyphe brut ; apres le
 						// filtre, le texel i represente le pixel centre (osH - 1) / 2 texels plus a gauche : le trace se
 						// decale d'autant vers la droite pour que la distance se mesure la ou le texel s'affiche.
-						const nkft_float32 decalage = fx > 0 ? 0.5f * static_cast<nkft_float32>(cfg.oversampleH - 1) : 0.f;
-						nkfont::NkDilaterGlyphe(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV,
-												static_cast<nkft_float32>(mx - bx0) + decalage, static_cast<nkft_float32>(my - by0),
-												cadre, cadreW, cadreH, atlasW, 1.f / static_cast<nkft_float32>(cfg.oversampleH),
+						const nkft_float32 offset = fx > 0 ? 0.5f * static_cast<nkft_float32>(cfg.oversampleH - 1) : 0.f;
+						nkfont::NkDilateGlyph(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV,
+												static_cast<nkft_float32>(mx - bx0) + offset, static_cast<nkft_float32>(my - by0),
+												frame, frameW, frameH, atlasW, 1.f / static_cast<nkft_float32>(cfg.oversampleH),
 												1.f / static_cast<nkft_float32>(cfg.oversampleV), cfg.contourPx);
 					}
 					++glyphsRast;
@@ -689,8 +689,8 @@ namespace nkentseu {
 					continue;
 
 				nkft_uint8 *dst = texPixels + r.y * atlasW + r.x;
-				nkfont::NkMakeGlyphBitmapCale(&face, dst, drawW, drawH, atlasW, sc * cfg.oversampleH, sc * cfg.oversampleV,
-											  0, 0, gid, calageDe[ci]); // (scripts-23) nul : NkMakeGlyphBitmap
+				nkfont::NkMakeGlyphBitmapSnapped(&face, dst, drawW, drawH, atlasW, sc * cfg.oversampleH, sc * cfg.oversampleV,
+											  0, 0, gid, snappingOf[ci]); // (scripts-23) nul : NkMakeGlyphBitmap
 
 				if (sdfMode && sdfTemp) {
 					nkft_uint8 *sdfDst = sdfTemp + r.y * atlasW + r.x;
@@ -708,13 +708,13 @@ namespace nkentseu {
 					CalcMultiplyLookup(mt, cfg.rasterizerMultiply);
 					ApplyMultiplyRect(mt, texPixels, r.x, r.y, drawW, drawH, atlasW);
 				}
-				if (cfg.contrasteCouverture > 0.f) { // (scripts-23) la courbe et le contraste, en une table
+				if (cfg.coverageContrast > 0.f) { // (scripts-23) la courbe et le contraste, en une table
 					nkft_uint8 gt[256];
-					CalcCourbeContrasteLookup(gt, cfg.gammaCouverture, cfg.contrasteCouverture);
+					CalcContrastCurveLookup(gt, cfg.coverageGamma, cfg.coverageContrast);
 					ApplyMultiplyRect(gt, texPixels, r.x, r.y, drawW, drawH, atlasW);
-				} else if (cfg.gammaCouverture > 0.f && cfg.gammaCouverture != 1.f) { // (scripts-22) la courbe de couverture
+				} else if (cfg.coverageGamma > 0.f && cfg.coverageGamma != 1.f) { // (scripts-22) la courbe de couverture
 					nkft_uint8 gt[256];
-					CalcGammaLookup(gt, cfg.gammaCouverture);
+					CalcGammaLookup(gt, cfg.coverageGamma);
 					ApplyMultiplyRect(gt, texPixels, r.x, r.y, drawW, drawH, atlasW);
 				}
 				++glyphsRast;
@@ -733,7 +733,7 @@ namespace nkentseu {
 			// calees). Sans elle, la plume fractionnaire se cale au pixel glyphe par glyphe, les fûts se calent dans
 			// le glyphe : les deux arrondis s'ajoutent et l'espace entre deux lettres varie de deux pixels (capture
 			// 01 de scripts-23 : « Zo ne », « Ot her » a 70 %).
-			else if (calageDe[ci] && calageDe[ci]->hampes)
+			else if (snappingOf[ci] && snappingOf[ci]->stems)
 				advX = (nkft_float32)(nkft_int32)(advX + 0.5f);
 			advX += cfg.glyphExtraSpacing;
 
@@ -758,17 +758,17 @@ namespace nkentseu {
 			g.v1 = (nkft_float32)(r.y + (isSpace ? 0 : bh)) / (nkft_float32)atlasH;
 			g.visible = (!isSpace && bw > 0 && bh > 0);
 
-			if (!isSpace && cadreElargi) {
+			if (!isSpace && widenedFrame) {
 				// (19/11/2026) Le quad couvre le cadre complet. Avec le filtre sous le pixel, il se decale de
-				// -(osH - 1) / (2 osH) pixel (NkFiltrerSousPixel) et garde ses texels entiers : un texel = 1/osH pixel.
-				const nkft_int32 cadreW = bw + 2 * mx + fx, cadreH = bh + 2 * my;
-				const nkft_float32 decalage = fx > 0 ? -0.5f * (osH - 1.f) / osH : 0.f;
-				g.x0 = (nkft_float32)(bx0 - mx) / osH + decalage + cfg.glyphOffset.x;
-				g.x1 = g.x0 + (nkft_float32)cadreW / osH;
+				// -(osH - 1) / (2 osH) pixel (NkFilterSubpixel) et garde ses texels entiers : un texel = 1/osH pixel.
+				const nkft_int32 frameW = bw + 2 * mx + fx, frameH = bh + 2 * my;
+				const nkft_float32 offset = fx > 0 ? -0.5f * (osH - 1.f) / osH : 0.f;
+				g.x0 = (nkft_float32)(bx0 - mx) / osH + offset + cfg.glyphOffset.x;
+				g.x1 = g.x0 + (nkft_float32)frameW / osH;
 				g.y0 = (nkft_float32)(by0 - my) / osV + cfg.glyphOffset.y;
-				g.y1 = g.y0 + (nkft_float32)cadreH / osV;
-				g.u1 = (nkft_float32)(r.x + cadreW) / (nkft_float32)atlasW;
-				g.v1 = (nkft_float32)(r.y + cadreH) / (nkft_float32)atlasH;
+				g.y1 = g.y0 + (nkft_float32)frameH / osV;
+				g.u1 = (nkft_float32)(r.x + frameW) / (nkft_float32)atlasW;
+				g.v1 = (nkft_float32)(r.y + frameH) / (nkft_float32)atlasH;
 			}
 
 			if (!isSpace && cfg.oversampleH > 1 && fx == 0) {
@@ -793,15 +793,15 @@ namespace nkentseu {
 		// reduit alors a des silhouettes sur fond sombre, sans qu'aucune erreur
 		// ne soit signalee nulle part.
 		{
-			nkft_uint32 nonNuls = 0;
+			nkft_uint32 nonZero = 0;
 			const nkft_int32 total = atlasW * atlasH;
 			for (nkft_int32 i = 0; i < total; i += 97) { // pas premier : balayage reparti
 				if (texPixels[i] != 0) {
-					++nonNuls;
+					++nonZero;
 				}
 			}
 			logger.Info("[NkFontAtlas] Build():{0} glyphes rasterises, atlas {1}x{2}, {3} points non nuls\n",
-						glyphsRast, atlasW, atlasH, nonNuls);
+						glyphsRast, atlasW, atlasH, nonZero);
 		}
 
 		if (sdfTemp)
@@ -1032,7 +1032,7 @@ namespace nkentseu {
 	// Desormais : chaque octet de suite est lu SEULEMENT si le precedent en etait un (jamais apres un zero, jamais a
 	// partir de `end`) ; une suite tronquee ou invalide rend U+FFFD et le curseur s'arrete sur l'octet fautif (le zero,
 	// la borne, ou le caractere qui reprend) ; les formes trop longues, les demi-codets (D800-DFFF) et ce qui depasse
-	// U+10FFFF rendent U+FFFD. Banc : tests/TestDecodageUtf8.cpp (NKFont_Tests), son negatif dans le meme binaire.
+	// U+10FFFF rendent U+FFFD. Banc : tests/TestUtf8Decoding.cpp (NKFont_Tests), son negatif dans le meme binaire.
 	NkFontCodepoint NkFontDecodeUTF8(const char **str, const char *end) {
 		if (!str)
 			return 0;

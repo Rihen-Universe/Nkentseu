@@ -109,7 +109,7 @@ namespace nkentseu {
 				// Rempli par NkCffInit, pour la table « CFF » d'un OpenType (OTTO) comme
 				// pour un CFF NU (PDF /FontFile3 : Type1C, CIDFontType0C), qui n'a ni
 				// en-tete sfnt, ni cmap, ni hmtx. Offsets ABSOLUS dans `data` ; 0 = absent.
-				bool cffNu = false;			   ///< CFF sans enveloppe OpenType
+				bool bareCff = false;			   ///< CFF sans enveloppe OpenType
 				nkft_uint32 cffLen = 0;		   ///< longueur de la table CFF
 				nkft_uint32 cffCharStrings = 0; ///< INDEX CharStrings
 				nkft_int32 cffNumGlyphs = 0;
@@ -177,17 +177,17 @@ namespace nkentseu {
 		 * Appelez FreeFontFace() pour libérer la mémoire WOFF.
 		 */
 		///
-		/// `cmapUnicodeRequise` (06/10) : vrai par defaut -- une police SANS table
+		/// `cmapUnicodeRequired` (06/10) : vrai par defaut -- une police SANS table
 		/// Unicode est refusee, comme avant (l'atlas d'interface se rabat alors sur
 		/// une autre). Faux : le lecteur PDF, qui adresse les glyphes lui-meme
 		/// (CID, nom, code) ; sont alors aussi acceptes un TrueType sans cmap
 		/// Unicode (sous-ensembles embarques) et un CFF NU (/FontFile3).
 		bool NkInitFontFace(NkFontFaceInfo *info, const nkft_uint8 *data, nkft_size size, nkft_int32 faceIndex = 0,
-							bool cmapUnicodeRequise = true);
+							bool cmapUnicodeRequired = true);
 
 		/// (06/10) Glyphe d'une police SYMBOLIQUE (PDF, ISO 32000 9.6.6.4) : cmap
 		/// (3,0) avec le code puis 0xF000/0xF100/0xF200 + code, sinon (1,0). 0 si rien.
-		NkGlyphId NkFindGlyphIndexSymbolique(const NkFontFaceInfo *info, nkft_uint32 code);
+		NkGlyphId NkFindGlyphIndexSymbol(const NkFontFaceInfo *info, nkft_uint32 code);
 
 		/**
 		 * @brief Libère les ressources allouées par InitFontFace (buffer WOFF).
@@ -228,41 +228,41 @@ namespace nkentseu {
 							   nkft_float32 shy, NkGlyphId glyph);
 
 		// ============================================================
-		// (27/11/2026, scripts-23) Le CALAGE VERTICAL (NkFontConfig::calageVertical)
+		// (27/11/2026, scripts-23) Le CALAGE VERTICAL (NkFontConfig::verticalSnapping)
 		// ============================================================
 
 		/// Des noeuds, du plus bas au plus haut : un y de la face (en unites) et le y CALE (en unites, mais tombant sur
 		/// une rangee entiere de texels a l'echelle de la preparation). Entre deux noeuds : lineaire ; au-dela des
 		/// bouts : la pente 1 (le contour d'origine, decale).
-		struct NkCalageVertical {
-				static constexpr nkft_int32 NK_CALAGE_MAX = 12;
+		struct NkVerticalSnapping {
+				static constexpr nkft_int32 NK_SNAPPING_MAX = 12;
 				nkft_int32 n = 0;
-				nkft_float32 src[NK_CALAGE_MAX] = {};
-				nkft_float32 dst[NK_CALAGE_MAX] = {};
-				/// (scripts-23) Les HAMPES (NkFontConfig::calageHampes) : chaque glyphe cale aussi ses fûts verticaux
+				nkft_float32 src[NK_SNAPPING_MAX] = {};
+				nkft_float32 dst[NK_SNAPPING_MAX] = {};
+				/// (scripts-23) Les HAMPES (NkFontConfig::stemSnapping) : chaque glyphe cale aussi ses fûts verticaux
 				/// sur des colonnes entieres (largeur entiere, au moins un texel), calcules sur sa forme. Ne se pose
 				/// qu'a un texel par pixel (oversampleH = 1).
-				bool hampes = false;
+				bool stems = false;
 				/// La hauteur d'x de la face, en unites (0 : inconnue) : la longueur minimale d'un fût s'en deduit.
-				nkft_float32 hauteurX = 0.f;
+				nkft_float32 xHeight = 0.f;
 		};
 
 		/// Les noeuds de `info` a l'echelle verticale `sy` (texels par unite, oversampleV compris) : la ligne de base,
 		/// la hauteur d'x (le haut de « x »), les capitales (« H »), les montantes (« d »), les descendantes (« p »),
 		/// et les depassements des rondes (« o », « O ») arrondis a part. false : aucune lettre de reference.
-		bool NkPreparerCalageVertical(const NkFontFaceInfo *info, nkft_float32 sy, NkCalageVertical *out);
+		bool NkPrepareVerticalSnapping(const NkFontFaceInfo *info, nkft_float32 sy, NkVerticalSnapping *out);
 
 		/// Le y cale (en unites) de `y` (en unites).
-		nkft_float32 NkCalerY(const NkCalageVertical &c, nkft_float32 y);
+		nkft_float32 NkSnapY(const NkVerticalSnapping &c, nkft_float32 y);
 
 		/// NkGetGlyphBitmapBox et NkMakeGlyphBitmap, le contour cale par `c` (nul : exactement les fonctions d'avant).
-		void NkGetGlyphBitmapBoxCale(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy,
+		void NkGetGlyphBitmapBoxSnapped(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy,
 									 nkft_float32 shx, nkft_float32 shy, nkft_int32 *ix0, nkft_int32 *iy0,
-									 nkft_int32 *ix1, nkft_int32 *iy1, const NkCalageVertical *c);
+									 nkft_int32 *ix1, nkft_int32 *iy1, const NkVerticalSnapping *c);
 
-		void NkMakeGlyphBitmapCale(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
+		void NkMakeGlyphBitmapSnapped(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
 								   nkft_int32 outStride, nkft_float32 sx, nkft_float32 sy, nkft_float32 shx,
-								   nkft_float32 shy, NkGlyphId glyph, const NkCalageVertical *c);
+								   nkft_float32 shy, NkGlyphId glyph, const NkVerticalSnapping *c);
 
 		// ============================================================
 		// SDF — Signed Distance Field
@@ -308,16 +308,16 @@ namespace nkentseu {
 		 * de police (x, y) est au texel (x * sx + ox, -y * sy + oy) ; un texel mesure pasX x pasY pixels ecran.
 		 * @return false si rien n'a ete ecrit (entree invalide, memoire).
 		 */
-		bool NkDilaterGlyphe(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy, nkft_float32 ox,
-							 nkft_float32 oy, nkft_uint8 *buf, nkft_int32 w, nkft_int32 h, nkft_int32 stride, nkft_float32 pasX,
-							 nkft_float32 pasY, nkft_float32 rayon);
+		bool NkDilateGlyph(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy, nkft_float32 ox,
+							 nkft_float32 oy, nkft_uint8 *buf, nkft_int32 w, nkft_int32 h, nkft_int32 stride, nkft_float32 stepX,
+							 nkft_float32 stepY, nkft_float32 radius);
 
 		/**
 		 * @brief Filtre horizontal d'un pixel ecran pour un glyphe rasterise a `facteur` fois la resolution
-		 * (NkFontConfig::sousPixelH) : texel i = moyenne des texels [i - facteur + 1, i]. Le texel i couvre alors le pixel
+		 * (NkFontConfig::subpixelH) : texel i = moyenne des texels [i - facteur + 1, i]. Le texel i couvre alors le pixel
 		 * centre a (i + 0,5) - (facteur - 1) / 2 texels : la face decale ses quads de -(facteur - 1) / (2 facteur) pixel.
 		 */
-		void NkFiltrerSousPixel(nkft_uint8 *buf, nkft_int32 w, nkft_int32 h, nkft_int32 stride, nkft_int32 facteur);
+		void NkFilterSubpixel(nkft_uint8 *buf, nkft_int32 w, nkft_int32 h, nkft_int32 stride, nkft_int32 factor);
 
 	} // namespace nkfont
 } // namespace nkentseu

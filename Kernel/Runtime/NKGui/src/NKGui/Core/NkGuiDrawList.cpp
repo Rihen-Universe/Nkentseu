@@ -712,12 +712,12 @@ namespace nkentseu {
 			return (float32)(int32)(v < 0.f ? v - 0.5f : v + 0.5f);
 		}
 
-		// (19/11/2026) LA POSITION HORIZONTALE D'UN GLYPHE. Une face « sous le pixel » (NkFontConfig::sousPixelH) a des
+		// (19/11/2026) LA POSITION HORIZONTALE D'UN GLYPHE. Une face « sous le pixel » (NkFontConfig::subpixelH) a des
 		// texels de 1/oversampleH pixel deja filtres sur un pixel : posee a sa position EXACTE, elle reste nette, et
 		// l'ecart entre deux lettres suit l'avance vraie (a 12 px, le calage au pixel faisait varier cet ecart de 0 a
 		// 2 px). Les autres faces gardent le calage au pixel ci-dessus, a l'identique.
 		static inline float32 NkGuiGlyphX(const NkFont *face, float32 x) noexcept {
-			return face->config.sousPixelH ? x : NkGuiPixelSnap(x);
+			return face->config.subpixelH ? x : NkGuiPixelSnap(x);
 		}
 
 		void NkGuiDrawList::AddText(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,

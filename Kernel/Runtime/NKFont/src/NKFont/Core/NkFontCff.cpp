@@ -73,7 +73,7 @@ namespace nkentseu {
 			nkft_uint32 StdEncSid(nkft_uint32 code) {
 				if (code >= 32 && code <= 126)
 					return code - 31;
-				static const nkft_uint16 haut[][2] = {
+				static const nkft_uint16 top[][2] = {
 					{161, 96},	{162, 97},	{163, 98},	{164, 99},	{165, 100}, {166, 101}, {167, 102}, {168, 103},
 					{169, 104}, {170, 105}, {171, 106}, {172, 107}, {173, 108}, {174, 109}, {175, 110}, {177, 111},
 					{178, 112}, {179, 113}, {180, 114}, {182, 115}, {183, 116}, {184, 117}, {185, 118}, {186, 119},
@@ -81,7 +81,7 @@ namespace nkentseu {
 					{197, 128}, {198, 129}, {199, 130}, {200, 131}, {202, 132}, {203, 133}, {205, 134}, {206, 135},
 					{207, 136}, {208, 137}, {225, 138}, {227, 139}, {232, 140}, {233, 141}, {234, 142}, {235, 143},
 					{241, 144}, {245, 145}, {248, 146}, {249, 147}, {250, 148}, {251, 149}};
-				for (const auto &e : haut)
+				for (const auto &e : top)
 					if (e[0] == code)
 						return e[1];
 				return 0;
@@ -90,18 +90,18 @@ namespace nkentseu {
 			// ── INDEX (TN 5176, §5) : offsets a base 1 ──────────────────────────
 			struct Index {
 					const nkft_uint8 *d = nullptr;
-					nkft_size taille = 0;
-					nkft_uint32 count = 0, offSize = 0, offArr = 0, base = 0, fin = 0;
+					nkft_size size = 0;
+					nkft_uint32 count = 0, offSize = 0, offArr = 0, base = 0, end = 0;
 
-					bool Lire(const NkFontDataSpan &s, nkft_uint32 at) {
+					bool Read(const NkFontDataSpan &s, nkft_uint32 at) {
 						d = s.data;
-						taille = s.size;
+						size = s.size;
 						count = 0;
 						if (!at || !s.IsValid(at, 2))
 							return false;
 						count = NkReadU16(s.At(at));
 						if (count == 0) {
-							fin = at + 2;
+							end = at + 2;
 							return true;
 						}
 						if (!s.IsValid(at + 2, 1))
@@ -114,9 +114,9 @@ namespace nkentseu {
 						if (!s.IsValid(offArr, nOff))
 							return false;
 						base = static_cast<nkft_uint32>(offArr + nOff - 1);
-						const nkft_uint32 dernier = Off(count);
-						fin = base + dernier;
-						return dernier >= 1 && fin <= taille;
+						const nkft_uint32 last = Off(count);
+						end = base + last;
+						return last >= 1 && end <= size;
 					}
 
 					nkft_uint32 Off(nkft_uint32 i) const {
@@ -127,36 +127,36 @@ namespace nkentseu {
 						return v;
 					}
 
-					bool Item(nkft_uint32 i, nkft_uint32 &debut, nkft_uint32 &len) const {
+					bool Item(nkft_uint32 i, nkft_uint32 &begin, nkft_uint32 &len) const {
 						if (i >= count)
 							return false;
 						const nkft_uint32 a = Off(i), b = Off(i + 1);
 						if (a < 1 || b < a)
 							return false;
-						debut = base + a;
+						begin = base + a;
 						len = b - a;
-						return static_cast<nkft_size>(debut) + len <= taille;
+						return static_cast<nkft_size>(begin) + len <= size;
 					}
 			};
 
-			nkft_int32 Biais(nkft_uint32 n) {
+			nkft_int32 Bias(nkft_uint32 n) {
 				return n < 1240 ? 107 : (n < 33900 ? 1131 : 32768);
 			}
 
 			// ── DICT (TN 5176, §4) : operandes puis operateur ; 12 x -> 1200 + x ──
-			template <typename F> void ParcourirDict(const nkft_uint8 *p, const nkft_uint8 *e, F &&f) {
-				double pile[48];
+			template <typename F> void WalkDict(const nkft_uint8 *p, const nkft_uint8 *e, F &&f) {
+				double stack[48];
 				nkft_int32 n = 0;
-				auto pousser = [&](double v) {
+				auto push = [&](double v) {
 					if (n < 48)
-						pile[n++] = v;
+						stack[n++] = v;
 				};
 				while (p < e) {
 					const nkft_uint8 b = *p;
 					if (b == 28) {
 						if (e - p < 3)
 							return;
-						pousser(static_cast<nkft_int16>((p[1] << 8) | p[2]));
+						push(static_cast<nkft_int16>((p[1] << 8) | p[2]));
 						p += 3;
 					} else if (b == 29) {
 						if (e - p < 5)
@@ -164,48 +164,48 @@ namespace nkentseu {
 						const nkft_uint32 v = (static_cast<nkft_uint32>(p[1]) << 24) |
 											  (static_cast<nkft_uint32>(p[2]) << 16) |
 											  (static_cast<nkft_uint32>(p[3]) << 8) | p[4];
-						pousser(static_cast<nkft_int32>(v));
+						push(static_cast<nkft_int32>(v));
 						p += 5;
 					} else if (b == 30) { // reel : quartets, 0xF termine
-						char tampon[48];
+						char buffer[48];
 						nkft_int32 k = 0;
 						++p;
-						bool finReel = false;
-						while (p < e && !finReel) {
-							const nkft_uint8 octet = *p++;
-							for (nkft_int32 moitie = 0; moitie < 2 && !finReel; ++moitie) {
-								const nkft_uint8 q = moitie == 0 ? (octet >> 4) : (octet & 0xF);
+						bool realEnd = false;
+						while (p < e && !realEnd) {
+							const nkft_uint8 byte = *p++;
+							for (nkft_int32 half = 0; half < 2 && !realEnd; ++half) {
+								const nkft_uint8 q = half == 0 ? (byte >> 4) : (byte & 0xF);
 								if (k > 40)
 									continue;
 								if (q <= 9)
-									tampon[k++] = static_cast<char>('0' + q);
+									buffer[k++] = static_cast<char>('0' + q);
 								else if (q == 0xA)
-									tampon[k++] = '.';
+									buffer[k++] = '.';
 								else if (q == 0xB)
-									tampon[k++] = 'E';
+									buffer[k++] = 'E';
 								else if (q == 0xC) {
-									tampon[k++] = 'E';
-									tampon[k++] = '-';
+									buffer[k++] = 'E';
+									buffer[k++] = '-';
 								} else if (q == 0xE)
-									tampon[k++] = '-';
+									buffer[k++] = '-';
 								else if (q == 0xF)
-									finReel = true;
+									realEnd = true;
 							}
 						}
-						tampon[k] = 0;
-						pousser(atof(tampon));
+						buffer[k] = 0;
+						push(atof(buffer));
 					} else if (b >= 32 && b <= 246) {
-						pousser(static_cast<double>(b) - 139.0);
+						push(static_cast<double>(b) - 139.0);
 						++p;
 					} else if (b >= 247 && b <= 250) {
 						if (e - p < 2)
 							return;
-						pousser((b - 247) * 256.0 + p[1] + 108.0);
+						push((b - 247) * 256.0 + p[1] + 108.0);
 						p += 2;
 					} else if (b >= 251 && b <= 254) {
 						if (e - p < 2)
 							return;
-						pousser(-(b - 251) * 256.0 - p[1] - 108.0);
+						push(-(b - 251) * 256.0 - p[1] - 108.0);
 						p += 2;
 					} else if (b <= 21) {
 						nkft_int32 op = b;
@@ -215,7 +215,7 @@ namespace nkentseu {
 								return;
 							op = 1200 + *p++;
 						}
-						f(op, pile, n);
+						f(op, stack, n);
 						n = 0;
 					} else
 						++p; // reserve
@@ -223,16 +223,16 @@ namespace nkentseu {
 			}
 
 			// ── DICT prive : subroutines locales et largeurs ────────────────────
-			struct Prive {
+			struct PrivateDict {
 					nkft_uint32 lsubrs = 0;
-					double defW = 0.0, nomW = 0.0;
+					double defW = 0.0, nominalW = 0.0;
 			};
 
-			void LirePrive(const NkFontFaceInfo *info, nkft_uint32 off, nkft_uint32 len, Prive &pr) {
+			void ReadPrivate(const NkFontFaceInfo *info, nkft_uint32 off, nkft_uint32 len, PrivateDict &pr) {
 				if (!off || !len || !info->data.IsValid(off, len))
 					return;
 				nkft_uint32 subrs = 0;
-				ParcourirDict(info->data.At(off), info->data.At(off) + len, [&](nkft_int32 op, const double *v, nkft_int32 n) {
+				WalkDict(info->data.At(off), info->data.At(off) + len, [&](nkft_int32 op, const double *v, nkft_int32 n) {
 					if (n < 1)
 						return;
 					if (op == 19)
@@ -240,13 +240,13 @@ namespace nkentseu {
 					else if (op == 20)
 						pr.defW = v[n - 1];
 					else if (op == 21)
-						pr.nomW = v[n - 1];
+						pr.nominalW = v[n - 1];
 				});
 				pr.lsubrs = subrs ? off + subrs : 0;
 			}
 
 			// FDSelect (formats 0 et 3) : le Font DICT d'un glyphe d'une police CID.
-			nkft_uint32 FdDuGlyphe(const NkFontFaceInfo *info, NkGlyphId g) {
+			nkft_uint32 GlyphFd(const NkFontFaceInfo *info, NkGlyphId g) {
 				const NkFontDataSpan &s = info->data;
 				const nkft_uint32 at = info->cffFDSelect;
 				if (!at || !s.IsValid(at, 1))
@@ -260,36 +260,36 @@ namespace nkentseu {
 					for (nkft_uint32 i = 0; i < nR; ++i, p += 3) {
 						if (!s.IsValid(p, 5))
 							return 0;
-						const nkft_uint32 premier = NkReadU16(s.At(p)), suivant = NkReadU16(s.At(p + 3));
-						if (g >= premier && g < suivant)
+						const nkft_uint32 first = NkReadU16(s.At(p)), next = NkReadU16(s.At(p + 3));
+						if (g >= first && g < next)
 							return s.data[p + 2];
 					}
 				}
 				return 0;
 			}
 
-			void PriveDuGlyphe(const NkFontFaceInfo *info, NkGlyphId g, Prive &pr) {
+			void GlyphPrivate(const NkFontFaceInfo *info, NkGlyphId g, PrivateDict &pr) {
 				if (!info->cffCid) {
-					LirePrive(info, info->cffPrivate, info->cffPrivateLen, pr);
+					ReadPrivate(info, info->cffPrivate, info->cffPrivateLen, pr);
 					return;
 				}
 				Index fdA;
 				nkft_uint32 d = 0, l = 0;
-				if (!fdA.Lire(info->data, info->cffFDArray) || !fdA.Item(FdDuGlyphe(info, g), d, l))
+				if (!fdA.Read(info->data, info->cffFDArray) || !fdA.Item(GlyphFd(info, g), d, l))
 					return;
 				nkft_uint32 pl = 0, po = 0;
-				ParcourirDict(info->data.At(d), info->data.At(d) + l, [&](nkft_int32 op, const double *v, nkft_int32 n) {
+				WalkDict(info->data.At(d), info->data.At(d) + l, [&](nkft_int32 op, const double *v, nkft_int32 n) {
 					if (op == 18 && n >= 2) {
 						pl = static_cast<nkft_uint32>(v[0]);
 						po = static_cast<nkft_uint32>(v[1]);
 					}
 				});
 				if (pl)
-					LirePrive(info, info->cffBase + po, pl, pr);
+					ReadPrivate(info, info->cffBase + po, pl, pr);
 			}
 
 			// Charset : f(gid, sid_ou_cid) pour chaque glyphe ; arret si f rend vrai.
-			template <typename F> void ParcourirCharset(const NkFontFaceInfo *info, F &&f) {
+			template <typename F> void WalkCharset(const NkFontFaceInfo *info, F &&f) {
 				const nkft_int32 ng = info->cffNumGlyphs;
 				if (ng <= 0 || f(0u, 0u))
 					return;
@@ -318,11 +318,11 @@ namespace nkentseu {
 					while (g < static_cast<nkft_uint32>(ng)) {
 						if (!s.IsValid(at, tl))
 							return;
-						const nkft_uint32 premier = NkReadU16(s.At(at));
-						const nkft_uint32 reste = fmt == 1 ? s.data[at + 2] : NkReadU16(s.At(at + 2));
+						const nkft_uint32 first = NkReadU16(s.At(at));
+						const nkft_uint32 rest = fmt == 1 ? s.data[at + 2] : NkReadU16(s.At(at + 2));
 						at += tl;
-						for (nkft_uint32 k = 0; k <= reste && g < static_cast<nkft_uint32>(ng); ++k, ++g)
-							if (f(g, premier + k))
+						for (nkft_uint32 k = 0; k <= rest && g < static_cast<nkft_uint32>(ng); ++k, ++g)
+							if (f(g, first + k))
 								return;
 					}
 				}
@@ -332,7 +332,7 @@ namespace nkentseu {
 				NkGlyphId r = 0;
 				if (!sid)
 					return 0;
-				ParcourirCharset(info, [&](nkft_uint32 g, nkft_uint32 v) {
+				WalkCharset(info, [&](nkft_uint32 g, nkft_uint32 v) {
 					if (v != sid)
 						return false;
 					r = static_cast<NkGlyphId>(g);
@@ -342,7 +342,7 @@ namespace nkentseu {
 			}
 
 			// Nom d'un SID : chaine standard, sinon INDEX des chaines.
-			bool NomDuSid(const NkFontFaceInfo *info, nkft_uint32 sid, const char *&p, nkft_int32 &len) {
+			bool SidName(const NkFontFaceInfo *info, nkft_uint32 sid, const char *&p, nkft_int32 &len) {
 				if (sid < kNbStd) {
 					p = kStd[sid];
 					len = static_cast<nkft_int32>(strlen(p));
@@ -350,7 +350,7 @@ namespace nkentseu {
 				}
 				Index st;
 				nkft_uint32 d = 0, l = 0;
-				if (!st.Lire(info->data, info->cffStrings) || !st.Item(sid - kNbStd, d, l))
+				if (!st.Read(info->data, info->cffStrings) || !st.Item(sid - kNbStd, d, l))
 					return false;
 				p = reinterpret_cast<const char *>(info->data.At(d));
 				len = static_cast<nkft_int32>(l);
@@ -363,16 +363,16 @@ namespace nkentseu {
 					NkFontVertexBuffer *buf = nullptr;
 					Index gsubrs, lsubrs;
 					nkft_int32 gbias = 0, lbias = 0;
-					double pile[48] = {};
+					double stack[48] = {};
 					nkft_int32 n = 0;
 					double x = 0.0, y = 0.0;   // point courant (unites de police)
 					double ox = 0.0, oy = 0.0; // decalage (accent d'un seac)
 					double sx = 0.0, sy = 0.0; // debut du contour ouvert
-					bool ouvert = false;
+					bool isOpen = false;
 					nkft_int32 nStems = 0;
-					bool largeurVue = false;
-					bool fini = false;
-					double transitoire[32] = {};
+					bool widthSeen = false;
+					bool done = false;
+					double transient[32] = {};
 					bool seac = false;
 					double seacAdx = 0.0, seacAdy = 0.0;
 					nkft_uint32 seacBase = 0, seacAccent = 0;
@@ -382,12 +382,12 @@ namespace nkentseu {
 						return static_cast<nkft_int16>(r < -32768.0 ? -32768.0 : (r > 32767.0 ? 32767.0 : r));
 					}
 
-					void Pousser(double v) {
+					void Push(double v) {
 						if (n < 48)
-							pile[n++] = v;
+							stack[n++] = v;
 					}
 
-					void Emettre(nkft_uint8 type, double px, double py, double c1x = 0.0, double c1y = 0.0,
+					void Emit(nkft_uint8 type, double px, double py, double c1x = 0.0, double c1y = 0.0,
 								 double c2x = 0.0, double c2y = 0.0) {
 						NkFontVertex v{};
 						v.type = type;
@@ -401,80 +401,80 @@ namespace nkentseu {
 					}
 
 					// Le contour se ferme ; le point courant, lui, reste (rmoveto est relatif a lui).
-					void Fermer() {
-						if (ouvert && (x != sx || y != sy))
-							Emettre(NK_FONT_VERTEX_LINE, sx, sy);
-						ouvert = false;
+					void Close() {
+						if (isOpen && (x != sx || y != sy))
+							Emit(NK_FONT_VERTEX_LINE, sx, sy);
+						isOpen = false;
 					}
 
 					void MoveTo(double dx, double dy) {
-						Fermer();
+						Close();
 						x += dx;
 						y += dy;
-						Emettre(NK_FONT_VERTEX_MOVE, x, y);
+						Emit(NK_FONT_VERTEX_MOVE, x, y);
 						sx = x;
 						sy = y;
-						ouvert = true;
+						isOpen = true;
 					}
 
-					void Ouvrir() {
-						if (!ouvert)
+					void Open() {
+						if (!isOpen)
 							MoveTo(0.0, 0.0);
 					}
 
 					void LineTo(double dx, double dy) {
-						Ouvrir();
+						Open();
 						x += dx;
 						y += dy;
-						Emettre(NK_FONT_VERTEX_LINE, x, y);
+						Emit(NK_FONT_VERTEX_LINE, x, y);
 					}
 
 					void CurveTo(double dx1, double dy1, double dx2, double dy2, double dx3, double dy3) {
-						Ouvrir();
+						Open();
 						const double c1x = x + dx1, c1y = y + dy1;
 						const double c2x = c1x + dx2, c2y = c1y + dy2;
 						x = c2x + dx3;
 						y = c2y + dy3;
-						Emettre(NK_FONT_VERTEX_CUBIC, x, y, c1x, c1y, c2x, c2y);
+						Emit(NK_FONT_VERTEX_CUBIC, x, y, c1x, c1y, c2x, c2y);
 					}
 
 					// La largeur est l'operande EN TROP du premier operateur qui vide la pile.
-					void Largeur(bool enTrop) {
-						if (largeurVue)
+					void Width(bool excess) {
+						if (widthSeen)
 							return;
-						largeurVue = true;
-						if (enTrop && n > 0) {
+						widthSeen = true;
+						if (excess && n > 0) {
 							for (nkft_int32 i = 1; i < n; ++i)
-								pile[i - 1] = pile[i];
+								stack[i - 1] = stack[i];
 							--n;
 						}
 					}
 
-					bool Executer(const nkft_uint8 *p, nkft_uint32 len, nkft_int32 profondeur) {
+					bool Run(const nkft_uint8 *p, nkft_uint32 len, nkft_int32 depth) {
 						const nkft_uint8 *e = p + len;
-						while (p < e && !fini) {
+						while (p < e && !done) {
 							const nkft_uint8 b = *p++;
 							if (b == 28) {
 								if (e - p < 2)
 									return false;
-								Pousser(static_cast<nkft_int16>((p[0] << 8) | p[1]));
+								Push(static_cast<nkft_int16>((p[0] << 8) | p[1]));
 								p += 2;
 								continue;
 							}
 							if (b >= 32 && b <= 246) {
-								Pousser(static_cast<double>(b) - 139.0);
+								Push(static_cast<double>(b) - 139.0);
 								continue;
 							}
 							if (b >= 247 && b <= 250) {
 								if (p >= e)
 									return false;
-								Pousser((b - 247) * 256.0 + *p++ + 108.0);
+								Push((b - 247) * 256.0 + *p++ + 108.0);
 								continue;
 							}
 							if (b >= 251 && b <= 254) {
 								if (p >= e)
 									return false;
-								Pousser(-(b - 251) * 256.0 - *p++ - 108.0);
+								Push(-(b - 251) * 256.0 - *p++ - 108.0);
 								continue;
 							}
 							if (b == 255) { // 16.16 fixe
@@ -483,7 +483,7 @@ namespace nkentseu {
 								const nkft_uint32 v = (static_cast<nkft_uint32>(p[0]) << 24) |
 													  (static_cast<nkft_uint32>(p[1]) << 16) |
 													  (static_cast<nkft_uint32>(p[2]) << 8) | p[3];
-								Pousser(static_cast<nkft_int32>(v) / 65536.0);
+								Push(static_cast<nkft_int32>(v) / 65536.0);
 								p += 4;
 								continue;
 							}
@@ -492,43 +492,43 @@ namespace nkentseu {
 								case 3:	 // vstem
 								case 18: // hstemhm
 								case 23: // vstemhm
-									Largeur((n & 1) != 0);
+									Width((n & 1) != 0);
 									nStems += n / 2;
 									n = 0;
 									break;
 								case 19: // hintmask
 								case 20: // cntrmask
 								{
-									Largeur((n & 1) != 0);
+									Width((n & 1) != 0);
 									nStems += n / 2; // vstem implicite
 									n = 0;
-									const nkft_int32 octets = (nStems + 7) / 8;
-									if (e - p < octets)
+									const nkft_int32 bytes = (nStems + 7) / 8;
+									if (e - p < bytes)
 										return false;
-									p += octets;
+									p += bytes;
 									break;
 								}
 								case 21: // rmoveto
-									Largeur(n > 2);
+									Width(n > 2);
 									if (n >= 2)
-										MoveTo(pile[n - 2], pile[n - 1]);
+										MoveTo(stack[n - 2], stack[n - 1]);
 									n = 0;
 									break;
 								case 22: // hmoveto
-									Largeur(n > 1);
+									Width(n > 1);
 									if (n >= 1)
-										MoveTo(pile[n - 1], 0.0);
+										MoveTo(stack[n - 1], 0.0);
 									n = 0;
 									break;
 								case 4: // vmoveto
-									Largeur(n > 1);
+									Width(n > 1);
 									if (n >= 1)
-										MoveTo(0.0, pile[n - 1]);
+										MoveTo(0.0, stack[n - 1]);
 									n = 0;
 									break;
 								case 5: // rlineto
 									for (nkft_int32 i = 0; i + 1 < n; i += 2)
-										LineTo(pile[i], pile[i + 1]);
+										LineTo(stack[i], stack[i + 1]);
 									n = 0;
 									break;
 								case 6: // hlineto
@@ -537,25 +537,25 @@ namespace nkentseu {
 									bool h = b == 6;
 									for (nkft_int32 i = 0; i < n; ++i, h = !h) {
 										if (h)
-											LineTo(pile[i], 0.0);
+											LineTo(stack[i], 0.0);
 										else
-											LineTo(0.0, pile[i]);
+											LineTo(0.0, stack[i]);
 									}
 									n = 0;
 									break;
 								}
 								case 8: // rrcurveto
 									for (nkft_int32 i = 0; i + 5 < n; i += 6)
-										CurveTo(pile[i], pile[i + 1], pile[i + 2], pile[i + 3], pile[i + 4], pile[i + 5]);
+										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4], stack[i + 5]);
 									n = 0;
 									break;
 								case 24: // rcurveline
 								{
 									nkft_int32 i = 0;
 									for (; i + 5 < n - 2; i += 6)
-										CurveTo(pile[i], pile[i + 1], pile[i + 2], pile[i + 3], pile[i + 4], pile[i + 5]);
+										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4], stack[i + 5]);
 									if (i + 1 < n)
-										LineTo(pile[i], pile[i + 1]);
+										LineTo(stack[i], stack[i + 1]);
 									n = 0;
 									break;
 								}
@@ -563,9 +563,9 @@ namespace nkentseu {
 								{
 									nkft_int32 i = 0;
 									for (; i + 1 < n - 6; i += 2)
-										LineTo(pile[i], pile[i + 1]);
+										LineTo(stack[i], stack[i + 1]);
 									if (i + 5 < n)
-										CurveTo(pile[i], pile[i + 1], pile[i + 2], pile[i + 3], pile[i + 4], pile[i + 5]);
+										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4], stack[i + 5]);
 									n = 0;
 									break;
 								}
@@ -574,9 +574,9 @@ namespace nkentseu {
 									nkft_int32 i = 0;
 									double dx1 = 0.0;
 									if (n & 1)
-										dx1 = pile[i++];
+										dx1 = stack[i++];
 									for (; i + 3 < n; i += 4, dx1 = 0.0)
-										CurveTo(dx1, pile[i], pile[i + 1], pile[i + 2], 0.0, pile[i + 3]);
+										CurveTo(dx1, stack[i], stack[i + 1], stack[i + 2], 0.0, stack[i + 3]);
 									n = 0;
 									break;
 								}
@@ -585,9 +585,9 @@ namespace nkentseu {
 									nkft_int32 i = 0;
 									double dy1 = 0.0;
 									if (n & 1)
-										dy1 = pile[i++];
+										dy1 = stack[i++];
 									for (; i + 3 < n; i += 4, dy1 = 0.0)
-										CurveTo(pile[i], dy1, pile[i + 1], pile[i + 2], pile[i + 3], 0.0);
+										CurveTo(stack[i], dy1, stack[i + 1], stack[i + 2], stack[i + 3], 0.0);
 									n = 0;
 									break;
 								}
@@ -597,13 +597,13 @@ namespace nkentseu {
 									bool h = b == 31;
 									nkft_int32 i = 0;
 									while (i + 3 < n) {
-										const bool dernier = (n - i) == 5;
-										const double f = dernier ? pile[i + 4] : 0.0;
+										const bool last = (n - i) == 5;
+										const double f = last ? stack[i + 4] : 0.0;
 										if (h)
-											CurveTo(pile[i], 0.0, pile[i + 1], pile[i + 2], f, pile[i + 3]);
+											CurveTo(stack[i], 0.0, stack[i + 1], stack[i + 2], f, stack[i + 3]);
 										else
-											CurveTo(0.0, pile[i], pile[i + 1], pile[i + 2], pile[i + 3], f);
-										i += dernier ? 5 : 4;
+											CurveTo(0.0, stack[i], stack[i + 1], stack[i + 2], stack[i + 3], f);
+										i += last ? 5 : 4;
 										h = !h;
 									}
 									n = 0;
@@ -612,30 +612,30 @@ namespace nkentseu {
 								case 10: // callsubr
 								case 29: // callgsubr
 								{
-									if (n < 1 || profondeur >= 10)
+									if (n < 1 || depth >= 10)
 										return false;
-									const nkft_int32 idx = static_cast<nkft_int32>(pile[--n]) + (b == 10 ? lbias : gbias);
+									const nkft_int32 idx = static_cast<nkft_int32>(stack[--n]) + (b == 10 ? lbias : gbias);
 									const Index &ix = b == 10 ? lsubrs : gsubrs;
 									nkft_uint32 d = 0, l = 0;
 									if (idx < 0 || !ix.Item(static_cast<nkft_uint32>(idx), d, l))
 										return false;
-									if (!Executer(info->data.At(d), l, profondeur + 1))
+									if (!Run(info->data.At(d), l, depth + 1))
 										return false;
 									break;
 								}
 								case 11: // return
 									return true;
 								case 14: // endchar (et « seac » a 4 operandes)
-									Largeur(n == 1 || n == 5);
+									Width(n == 1 || n == 5);
 									if (n >= 4) {
 										seac = true;
-										seacAdx = pile[0];
-										seacAdy = pile[1];
-										seacBase = static_cast<nkft_uint32>(pile[2]);
-										seacAccent = static_cast<nkft_uint32>(pile[3]);
+										seacAdx = stack[0];
+										seacAdy = stack[1];
+										seacBase = static_cast<nkft_uint32>(stack[2]);
+										seacAccent = static_cast<nkft_uint32>(stack[3]);
 									}
-									Fermer();
-									fini = true;
+									Close();
+									done = true;
 									n = 0;
 									return true;
 								case 12: {
@@ -654,11 +654,11 @@ namespace nkentseu {
 					}
 
 					void Escape(nkft_uint8 c) {
-						auto deux = [&](double &a, double &bb) -> bool {
+						auto two = [&](double &a, double &bb) -> bool {
 							if (n < 2)
 								return false;
-							a = pile[n - 2];
-							bb = pile[n - 1];
+							a = stack[n - 2];
+							bb = stack[n - 1];
 							n -= 2;
 							return true;
 						};
@@ -666,22 +666,22 @@ namespace nkentseu {
 						switch (c) {
 							case 35: // flex
 								if (n >= 13) {
-									CurveTo(pile[0], pile[1], pile[2], pile[3], pile[4], pile[5]);
-									CurveTo(pile[6], pile[7], pile[8], pile[9], pile[10], pile[11]);
+									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], stack[5]);
+									CurveTo(stack[6], stack[7], stack[8], stack[9], stack[10], stack[11]);
 								}
 								n = 0;
 								break;
 							case 34: // hflex
 								if (n >= 7) {
-									CurveTo(pile[0], 0.0, pile[1], pile[2], pile[3], 0.0);
-									CurveTo(pile[4], 0.0, pile[5], -pile[2], pile[6], 0.0);
+									CurveTo(stack[0], 0.0, stack[1], stack[2], stack[3], 0.0);
+									CurveTo(stack[4], 0.0, stack[5], -stack[2], stack[6], 0.0);
 								}
 								n = 0;
 								break;
 							case 36: // hflex1
 								if (n >= 9) {
-									CurveTo(pile[0], pile[1], pile[2], pile[3], pile[4], 0.0);
-									CurveTo(pile[5], 0.0, pile[6], pile[7], pile[8], -(pile[1] + pile[3] + pile[7]));
+									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], 0.0);
+									CurveTo(stack[5], 0.0, stack[6], stack[7], stack[8], -(stack[1] + stack[3] + stack[7]));
 								}
 								n = 0;
 								break;
@@ -689,115 +689,115 @@ namespace nkentseu {
 								if (n >= 11) {
 									double dx = 0.0, dy = 0.0;
 									for (nkft_int32 k = 0; k < 10; k += 2) {
-										dx += pile[k];
-										dy += pile[k + 1];
+										dx += stack[k];
+										dy += stack[k + 1];
 									}
 									const bool horiz = fabs(dx) > fabs(dy);
-									CurveTo(pile[0], pile[1], pile[2], pile[3], pile[4], pile[5]);
-									CurveTo(pile[6], pile[7], pile[8], pile[9], horiz ? pile[10] : -dx, horiz ? -dy : pile[10]);
+									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], stack[5]);
+									CurveTo(stack[6], stack[7], stack[8], stack[9], horiz ? stack[10] : -dx, horiz ? -dy : stack[10]);
 								}
 								n = 0;
 								break;
 							case 3: // and
-								if (deux(a, bb))
-									Pousser((a != 0.0 && bb != 0.0) ? 1.0 : 0.0);
+								if (two(a, bb))
+									Push((a != 0.0 && bb != 0.0) ? 1.0 : 0.0);
 								break;
 							case 4: // or
-								if (deux(a, bb))
-									Pousser((a != 0.0 || bb != 0.0) ? 1.0 : 0.0);
+								if (two(a, bb))
+									Push((a != 0.0 || bb != 0.0) ? 1.0 : 0.0);
 								break;
 							case 5: // not
 								if (n >= 1)
-									pile[n - 1] = pile[n - 1] == 0.0 ? 1.0 : 0.0;
+									stack[n - 1] = stack[n - 1] == 0.0 ? 1.0 : 0.0;
 								break;
 							case 9: // abs
 								if (n >= 1)
-									pile[n - 1] = fabs(pile[n - 1]);
+									stack[n - 1] = fabs(stack[n - 1]);
 								break;
 							case 10: // add
-								if (deux(a, bb))
-									Pousser(a + bb);
+								if (two(a, bb))
+									Push(a + bb);
 								break;
 							case 11: // sub
-								if (deux(a, bb))
-									Pousser(a - bb);
+								if (two(a, bb))
+									Push(a - bb);
 								break;
 							case 12: // div
-								if (deux(a, bb))
-									Pousser(bb != 0.0 ? a / bb : 0.0);
+								if (two(a, bb))
+									Push(bb != 0.0 ? a / bb : 0.0);
 								break;
 							case 14: // neg
 								if (n >= 1)
-									pile[n - 1] = -pile[n - 1];
+									stack[n - 1] = -stack[n - 1];
 								break;
 							case 15: // eq
-								if (deux(a, bb))
-									Pousser(a == bb ? 1.0 : 0.0);
+								if (two(a, bb))
+									Push(a == bb ? 1.0 : 0.0);
 								break;
 							case 18: // drop
 								if (n >= 1)
 									--n;
 								break;
 							case 20: // put : val i
-								if (deux(a, bb) && bb >= 0.0 && bb < 32.0)
-									transitoire[static_cast<nkft_int32>(bb)] = a;
+								if (two(a, bb) && bb >= 0.0 && bb < 32.0)
+									transient[static_cast<nkft_int32>(bb)] = a;
 								break;
 							case 21: // get : i
 								if (n >= 1) {
-									const nkft_int32 i = static_cast<nkft_int32>(pile[n - 1]);
-									pile[n - 1] = (i >= 0 && i < 32) ? transitoire[i] : 0.0;
+									const nkft_int32 i = static_cast<nkft_int32>(stack[n - 1]);
+									stack[n - 1] = (i >= 0 && i < 32) ? transient[i] : 0.0;
 								}
 								break;
 							case 22: // ifelse : s1 s2 v1 v2
 								if (n >= 4) {
-									const double r = pile[n - 2] <= pile[n - 1] ? pile[n - 4] : pile[n - 3];
+									const double r = stack[n - 2] <= stack[n - 1] ? stack[n - 4] : stack[n - 3];
 									n -= 4;
-									Pousser(r);
+									Push(r);
 								}
 								break;
 							case 23: // random : deterministe (un rendu doit etre reproductible)
-								Pousser(0.5);
+								Push(0.5);
 								break;
 							case 24: // mul
-								if (deux(a, bb))
-									Pousser(a * bb);
+								if (two(a, bb))
+									Push(a * bb);
 								break;
 							case 26: // sqrt
 								if (n >= 1)
-									pile[n - 1] = pile[n - 1] > 0.0 ? sqrt(pile[n - 1]) : 0.0;
+									stack[n - 1] = stack[n - 1] > 0.0 ? sqrt(stack[n - 1]) : 0.0;
 								break;
 							case 27: // dup
 								if (n >= 1)
-									Pousser(pile[n - 1]);
+									Push(stack[n - 1]);
 								break;
 							case 28: // exch
 								if (n >= 2) {
-									const double t = pile[n - 1];
-									pile[n - 1] = pile[n - 2];
-									pile[n - 2] = t;
+									const double t = stack[n - 1];
+									stack[n - 1] = stack[n - 2];
+									stack[n - 2] = t;
 								}
 								break;
 							case 29: // index
 								if (n >= 1) {
-									nkft_int32 i = static_cast<nkft_int32>(pile[n - 1]);
+									nkft_int32 i = static_cast<nkft_int32>(stack[n - 1]);
 									if (i < 0)
 										i = 0;
-									pile[n - 1] = (i < n - 1) ? pile[n - 2 - i] : 0.0;
+									stack[n - 1] = (i < n - 1) ? stack[n - 2 - i] : 0.0;
 								}
 								break;
 							case 30: // roll : N J
-								if (deux(a, bb)) {
+								if (two(a, bb)) {
 									const nkft_int32 cnt = static_cast<nkft_int32>(a);
 									if (cnt > 0 && cnt <= n) {
 										nkft_int32 j = static_cast<nkft_int32>(bb) % cnt;
 										if (j < 0)
 											j += cnt;
 										double tmp[48];
-										const nkft_int32 debut = n - cnt;
+										const nkft_int32 begin = n - cnt;
 										for (nkft_int32 k = 0; k < cnt; ++k)
-											tmp[(k + j) % cnt] = pile[debut + k];
+											tmp[(k + j) % cnt] = stack[begin + k];
 										for (nkft_int32 k = 0; k < cnt; ++k)
-											pile[debut + k] = tmp[k];
+											stack[begin + k] = tmp[k];
 									}
 								}
 								break;
@@ -808,34 +808,34 @@ namespace nkentseu {
 					}
 			};
 
-			bool Dessiner(const NkFontFaceInfo *info, NkGlyphId g, NkFontVertexBuffer *buf, double ox, double oy,
-						  bool seacPermis) {
+			bool Draw(const NkFontFaceInfo *info, NkGlyphId g, NkFontVertexBuffer *buf, double ox, double oy,
+						  bool seacAllowed) {
 				Index cs;
 				nkft_uint32 d = 0, l = 0;
-				if (!cs.Lire(info->data, info->cffCharStrings) || !cs.Item(g, d, l))
+				if (!cs.Read(info->data, info->cffCharStrings) || !cs.Item(g, d, l))
 					return false;
-				Prive pr;
-				PriveDuGlyphe(info, g, pr);
+				PrivateDict pr;
+				GlyphPrivate(info, g, pr);
 				Interp it;
 				it.info = info;
 				it.buf = buf;
 				it.ox = ox;
 				it.oy = oy;
-				if (info->cffGSubrs && it.gsubrs.Lire(info->data, info->cffGSubrs))
-					it.gbias = Biais(it.gsubrs.count);
-				if (pr.lsubrs && it.lsubrs.Lire(info->data, pr.lsubrs))
-					it.lbias = Biais(it.lsubrs.count);
-				it.Executer(info->data.At(d), l, 0); // un charstring tronque garde ce qu'il a trace
-				it.Fermer();
+				if (info->cffGSubrs && it.gsubrs.Read(info->data, info->cffGSubrs))
+					it.gbias = Bias(it.gsubrs.count);
+				if (pr.lsubrs && it.lsubrs.Read(info->data, pr.lsubrs))
+					it.lbias = Bias(it.lsubrs.count);
+				it.Run(info->data.At(d), l, 0); // un charstring tronque garde ce qu'il a trace
+				it.Close();
 				// « seac » : glyphe de base a l'origine, accent decale de (adx, ady) ; les
 				// deux designes par leur code dans StandardEncoding (TN 5177, annexe C).
-				if (it.seac && seacPermis && !info->cffCid) {
+				if (it.seac && seacAllowed && !info->cffCid) {
 					const NkGlyphId gb = GlyphFromSid(info, StdEncSid(it.seacBase));
 					const NkGlyphId ga = GlyphFromSid(info, StdEncSid(it.seacAccent));
 					if (gb)
-						Dessiner(info, gb, buf, ox, oy, false);
+						Draw(info, gb, buf, ox, oy, false);
 					if (ga)
-						Dessiner(info, ga, buf, ox + it.seacAdx, oy + it.seacAdy, false);
+						Draw(info, ga, buf, ox + it.seacAdx, oy + it.seacAdy, false);
 				}
 				return true;
 			}
@@ -850,9 +850,9 @@ namespace nkentseu {
 			if (!s.IsValid(b, 4) || s.data[b] != 1) // CFF version 1 (CFF2 non gere)
 				return false;
 			const nkft_uint32 hdrSize = s.data[b + 2];
-			Index noms, top, chaines, gsubrs;
-			if (!noms.Lire(s, b + hdrSize) || !top.Lire(s, noms.fin) || top.count < 1 || !chaines.Lire(s, top.fin) ||
-				!gsubrs.Lire(s, chaines.fin))
+			Index names, top, strings, gsubrs;
+			if (!names.Read(s, b + hdrSize) || !top.Read(s, names.end) || top.count < 1 || !strings.Read(s, top.end) ||
+				!gsubrs.Read(s, strings.end))
 				return false;
 			nkft_uint32 td = 0, tl = 0;
 			if (!top.Item(0, td, tl))
@@ -861,7 +861,7 @@ namespace nkentseu {
 			nkft_int32 csType = 2;
 			bool cid = false;
 			double mat[6] = {0.001, 0.0, 0.0, 0.001, 0.0, 0.0};
-			ParcourirDict(s.At(td), s.At(td) + tl, [&](nkft_int32 op, const double *v, nkft_int32 n) {
+			WalkDict(s.At(td), s.At(td) + tl, [&](nkft_int32 op, const double *v, nkft_int32 n) {
 				switch (op) {
 					case 17:
 						if (n >= 1)
@@ -907,13 +907,13 @@ namespace nkentseu {
 			if (!cs || csType != 2)
 				return false;
 			Index charStrings;
-			if (!charStrings.Lire(s, b + cs) || charStrings.count == 0)
+			if (!charStrings.Read(s, b + cs) || charStrings.count == 0)
 				return false;
 			info->isCFF = true;
 			info->cffBase = b;
 			info->cffLen = cffLen;
-			info->cffStrings = top.fin;
-			info->cffGSubrs = chaines.fin;
+			info->cffStrings = top.end;
+			info->cffGSubrs = strings.end;
 			info->cffCharStrings = b + cs;
 			info->cffNumGlyphs = static_cast<nkft_int32>(charStrings.count);
 			info->cffPrivate = privLen ? b + privOff : 0;
@@ -934,7 +934,7 @@ namespace nkentseu {
 			if (!info || !buf || !info->isCFF || !info->cffCharStrings)
 				return false;
 			buf->Clear();
-			Dessiner(info, glyph, buf, 0.0, 0.0, true);
+			Draw(info, glyph, buf, 0.0, 0.0, true);
 			return buf->count > 0;
 		}
 
@@ -954,7 +954,7 @@ namespace nkentseu {
 			if (cid == 0)
 				return 0;
 			NkGlyphId r = 0;
-			ParcourirCharset(info, [&](nkft_uint32 g, nkft_uint32 v) {
+			WalkCharset(info, [&](nkft_uint32 g, nkft_uint32 v) {
 				if (v != cid)
 					return false;
 				r = static_cast<NkGlyphId>(g);
@@ -967,10 +967,10 @@ namespace nkentseu {
 			if (!info || !info->isCFF || info->cffCid || !name || len <= 0)
 				return 0;
 			NkGlyphId r = 0;
-			ParcourirCharset(info, [&](nkft_uint32 g, nkft_uint32 sid) {
+			WalkCharset(info, [&](nkft_uint32 g, nkft_uint32 sid) {
 				const char *p = nullptr;
 				nkft_int32 l = 0;
-				if (g == 0 || !NomDuSid(info, sid, p, l) || l != len || memcmp(p, name, static_cast<size_t>(len)) != 0)
+				if (g == 0 || !SidName(info, sid, p, l) || l != len || memcmp(p, name, static_cast<size_t>(len)) != 0)
 					return false;
 				r = static_cast<NkGlyphId>(g);
 				return true;
@@ -981,20 +981,20 @@ namespace nkentseu {
 		nkft_int32 NkCffGlyphName(const NkFontFaceInfo *info, NkGlyphId glyph, char *out, nkft_int32 cap) {
 			if (!info || !info->isCFF || info->cffCid || !out || cap <= 1)
 				return 0;
-			nkft_int32 longueur = 0;
-			ParcourirCharset(info, [&](nkft_uint32 g, nkft_uint32 sid) {
+			nkft_int32 length = 0;
+			WalkCharset(info, [&](nkft_uint32 g, nkft_uint32 sid) {
 				if (g != glyph)
 					return false;
 				const char *p = nullptr;
 				nkft_int32 l = 0;
-				if (NomDuSid(info, sid, p, l)) {
-					longueur = l < cap - 1 ? l : cap - 1;
-					memcpy(out, p, static_cast<size_t>(longueur));
+				if (SidName(info, sid, p, l)) {
+					length = l < cap - 1 ? l : cap - 1;
+					memcpy(out, p, static_cast<size_t>(length));
 				}
 				return true;
 			});
-			out[longueur] = 0;
-			return longueur;
+			out[length] = 0;
+			return length;
 		}
 
 		NkGlyphId NkCffGlyphFromCode(const NkFontFaceInfo *info, nkft_uint32 code) {
@@ -1026,10 +1026,10 @@ namespace nkentseu {
 					return 0;
 				nkft_uint32 g = 1;
 				for (nkft_uint32 r = 0; r < nRanges; ++r, at += 2) {
-					const nkft_uint32 premier = s.data[at], reste = s.data[at + 1];
-					if (code >= premier && code <= premier + reste)
-						return static_cast<NkGlyphId>(g + (code - premier));
-					g += reste + 1;
+					const nkft_uint32 first = s.data[at], rest = s.data[at + 1];
+					if (code >= first && code <= first + rest)
+						return static_cast<NkGlyphId>(g + (code - first));
+					g += rest + 1;
 				}
 			} else
 				return 0;

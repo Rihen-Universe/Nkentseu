@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// @File    TestLectureFichier.cpp
+// @File    TestFileReading.cpp
 // @Brief   AddFontFromFile LIT LE FICHIER ENTIER, EN BINAIRE, PAR NkFile.
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -31,100 +31,100 @@ using namespace nkentseu;
 namespace {
 
 	/// L'empreinte d'un atlas construit : taille, somme et compte des octets non nuls, avance de A.
-	struct Empreinte {
-			bool construit = false;
-			nkft_int32 largeur = 0, hauteur = 0;
-			unsigned long long somme = 0;
-			unsigned nonNuls = 0;
-			float avanceA = 0.f;
+	struct Fingerprint {
+			bool built = false;
+			nkft_int32 width = 0, height = 0;
+			unsigned long long sum = 0;
+			unsigned nonZero = 0;
+			float advanceA = 0.f;
 	};
 
-	Empreinte Mesurer(NkFontAtlas &atlas, NkFont *police) {
-		Empreinte e;
-		if (!police || !atlas.Build())
+	Fingerprint Measure(NkFontAtlas &atlas, NkFont *font) {
+		Fingerprint e;
+		if (!font || !atlas.Build())
 			return e;
 		nkft_uint8 *px = nullptr;
-		atlas.GetTexDataAsAlpha8(&px, &e.largeur, &e.hauteur);
-		if (!px || e.largeur <= 0 || e.hauteur <= 0)
+		atlas.GetTexDataAsAlpha8(&px, &e.width, &e.height);
+		if (!px || e.width <= 0 || e.height <= 0)
 			return e;
-		e.construit = true;
-		const long total = static_cast<long>(e.largeur) * static_cast<long>(e.hauteur);
+		e.built = true;
+		const long total = static_cast<long>(e.width) * static_cast<long>(e.height);
 		for (long i = 0; i < total; ++i) {
-			e.somme += px[i];
+			e.sum += px[i];
 			if (px[i] != 0)
-				++e.nonNuls;
+				++e.nonZero;
 		}
-		if (const NkFontGlyph *g = police->FindGlyphNoFallback('A'))
-			e.avanceA = g->advanceX;
+		if (const NkFontGlyph *g = font->FindGlyphNoFallback('A'))
+			e.advanceA = g->advanceX;
 		return e;
 	}
 
-	bool Egales(const Empreinte &a, const Empreinte &b) {
-		return a.construit && b.construit && a.largeur == b.largeur && a.hauteur == b.hauteur && a.somme == b.somme &&
-			   a.nonNuls == b.nonNuls && a.avanceA == b.avanceA;
+	bool Equal(const Fingerprint &a, const Fingerprint &b) {
+		return a.built && b.built && a.width == b.width && a.height == b.height && a.sum == b.sum &&
+			   a.nonZero == b.nonZero && a.advanceA == b.advanceA;
 	}
 
 } // namespace
 
 /// (27/11/2026) Les temoins de la lecture d'une police depuis un fichier (AddFontFromFile par NkFile).
-void NkTestsLectureFichier(void (*temoin)(bool, const char *), const nkft_uint8 *octets, nkft_uint32 taille) {
+void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *bytes, nkft_uint32 size) {
 	// Le banc se lance depuis la racine de Nkentseu (comme toutes les applications) : Build/Tests/ existe.
-	const char *chemin = "Build/Tests/NKFont_Tests_lecture_fichier.ttf";
-	const char *absent = "Build/Tests/NKFont_Tests_ce_fichier_n_existe_pas.ttf";
+	const char *path = "Build/Tests/NKFont_Tests_lecture_fichier.ttf";
+	const char *missing = "Build/Tests/NKFont_Tests_ce_fichier_n_existe_pas.ttf";
 
 	// La condition qui rend le banc capable de rougir : des CRLF et un 0x1A dans la police.
 	unsigned crlf = 0, sub = 0;
-	for (nkft_uint32 i = 0; i < taille; ++i) {
-		if (octets[i] == 0x1Au)
+	for (nkft_uint32 i = 0; i < size; ++i) {
+		if (bytes[i] == 0x1Au)
 			++sub;
-		if (i + 1 < taille && octets[i] == 0x0Du && octets[i + 1] == 0x0Au)
+		if (i + 1 < size && bytes[i] == 0x0Du && bytes[i + 1] == 0x0Au)
 			++crlf;
 	}
-	char nom[256];
-	NkSnprintf(nom, sizeof(nom),
+	char name[256];
+	NkSnprintf(name, sizeof(name),
 			   "la police du banc contient %u paires 0x0D 0x0A et %u octets 0x1A (un mode texte la tronquerait)", crlf,
 			   sub);
-	temoin(crlf > 0 && sub > 0, nom);
+	check(crlf > 0 && sub > 0, name);
 
-	bool ecrit = false;
+	bool written = false;
 	{
 		NkFile f;
-		if (f.Open(chemin, NkFileMode::NK_WRITE_BINARY) && f.IsOpen()) {
-			ecrit = f.Write(octets, static_cast<usize>(taille)) == static_cast<usize>(taille);
+		if (f.Open(path, NkFileMode::NK_WRITE_BINARY) && f.IsOpen()) {
+			written = f.Write(bytes, static_cast<usize>(size)) == static_cast<usize>(size);
 			f.Close();
 		}
 	}
-	NkSnprintf(nom, sizeof(nom), "le banc ecrit la police (%u octets) dans %s", static_cast<unsigned>(taille), chemin);
-	temoin(ecrit && NkFile::GetFileSize(chemin) == static_cast<nk_int64>(taille), nom);
+	NkSnprintf(name, sizeof(name), "le banc ecrit la police (%u octets) dans %s", static_cast<unsigned>(size), path);
+	check(written && NkFile::GetFileSize(path) == static_cast<nk_int64>(size), name);
 
-	Empreinte memoire, fichier;
-	bool lue = false;
+	Fingerprint memory, file;
+	bool read = false;
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();
-		memoire = Mesurer(*atlas, atlas->AddFontFromMemory(octets, taille, 18.f, nullptr));
+		memory = Measure(*atlas, atlas->AddFontFromMemory(bytes, size, 18.f, nullptr));
 		delete atlas;
 	}
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();
-		NkFont *police = atlas->AddFontFromFile(chemin, 18.f, nullptr);
-		lue = police != nullptr;
-		fichier = Mesurer(*atlas, police);
+		NkFont *font = atlas->AddFontFromFile(path, 18.f, nullptr);
+		read = font != nullptr;
+		file = Measure(*atlas, font);
 		delete atlas;
 	}
-	temoin(lue, "AddFontFromFile lit la police ecrite sur le disque (une police, pas nullptr)");
-	NkSnprintf(nom, sizeof(nom),
+	check(read, "AddFontFromFile lit la police ecrite sur le disque (une police, pas nullptr)");
+	NkSnprintf(name, sizeof(name),
 			   "police lue du fichier = la meme donnee en memoire, a l'octet pres (atlas %dx%d, somme %llu, %u non nuls)",
-			   static_cast<int>(fichier.largeur), static_cast<int>(fichier.hauteur), fichier.somme, fichier.nonNuls);
-	temoin(Egales(fichier, memoire) && memoire.nonNuls > 0, nom);
+			   static_cast<int>(file.width), static_cast<int>(file.height), file.sum, file.nonZero);
+	check(Equal(file, memory) && memory.nonZero > 0, name);
 
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();
-		NkFont *police = atlas->AddFontFromFile(absent, 18.f, nullptr);
-		temoin(police == nullptr && !NkFile::Exists(absent), "NEGATIF : un fichier absent rend nullptr, sans police");
+		NkFont *font = atlas->AddFontFromFile(missing, 18.f, nullptr);
+		check(font == nullptr && !NkFile::Exists(missing), "NEGATIF : un fichier absent rend nullptr, sans police");
 		delete atlas;
 	}
 
 	// Le fichier du banc est le sien : il le retire (Build/ n'est pas suivi par git).
-	NkFile::Delete(chemin);
-	temoin(!NkFile::Exists(chemin), "le banc retire son fichier");
+	NkFile::Delete(path);
+	check(!NkFile::Exists(path), "le banc retire son fichier");
 }

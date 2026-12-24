@@ -434,7 +434,7 @@ namespace nkentseu {
 		// ============================================================
 
 		bool NkInitFontFace(NkFontFaceInfo *info, const nkft_uint8 *data, nkft_size size, nkft_int32 faceIndex,
-							bool cmapUnicodeRequise) {
+							bool cmapUnicodeRequired) {
 			if (!info || !data || size < 12)
 				return false;
 			*info = NkFontFaceInfo{}; // (06/10) les valeurs par defaut (cffMatrix) et non des zeros
@@ -443,12 +443,12 @@ namespace nkentseu {
 			// En-tete CFF : version majeure 1, mineure 0, hdrSize >= 4, offSize 1..4.
 			// Ni sfnt, ni cmap, ni hmtx : le lecteur PDF adresse ses glyphes par CID,
 			// par nom ou par code ; c'est pourquoi il faut l'avoir demande.
-			if (!cmapUnicodeRequise && data[0] == 1 && data[1] == 0 && data[2] >= 4 && data[3] >= 1 && data[3] <= 4) {
+			if (!cmapUnicodeRequired && data[0] == 1 && data[1] == 0 && data[2] >= 4 && data[3] >= 1 && data[3] <= 4) {
 				info->data.data = data;
 				info->data.size = size;
 				if (!NkCffInit(info, 0, static_cast<nkft_uint32>(size)))
 					return false;
-				info->cffNu = true;
+				info->bareCff = true;
 				const nkft_float32 m0 = info->cffMatrix[0];
 				info->unitsPerEm = m0 > 0.f ? static_cast<nkft_int32>(1.f / m0 + 0.5f) : 1000;
 				info->ascent = info->unitsPerEm * 8 / 10;
@@ -527,7 +527,7 @@ namespace nkentseu {
 
 			// (06/10) La cmap n'est exigee que si l'appelant adresse par Unicode : un
 			// sous-ensemble TrueType embarque dans un PDF n'en a souvent aucune.
-			if (!info->head || !info->hhea || !info->hmtx || (cmapUnicodeRequise && !info->cmap))
+			if (!info->head || !info->hhea || !info->hmtx || (cmapUnicodeRequired && !info->cmap))
 				return false;
 
 			if (!info->data.IsValid(info->head, 54))
@@ -558,10 +558,10 @@ namespace nkentseu {
 			// ── cmap ─────────────────────────────────────────────────────────────
 			{
 				nkft_uint32 cmapBase = info->cmap;
-				const bool cmapLisible = cmapBase && info->data.IsValid(cmapBase + 4, 0);
-				if (!cmapLisible && cmapUnicodeRequise)
+				const bool cmapReadable = cmapBase && info->data.IsValid(cmapBase + 4, 0);
+				if (!cmapReadable && cmapUnicodeRequired)
 					return false;
-				nkft_uint32 numSub = cmapLisible ? NkReadU16(info->data.At(cmapBase + 2)) : 0u;
+				nkft_uint32 numSub = cmapReadable ? NkReadU16(info->data.At(cmapBase + 2)) : 0u;
 				nkft_uint32 fmt4Off = 0, fmt12Off = 0;
 
 				for (nkft_uint32 i = 0; i < numSub && i < 32; ++i) {
@@ -577,11 +577,11 @@ namespace nkentseu {
 					bool isUni = (pid == 0) || (pid == 3 && eid == 1) || (pid == 3 && eid == 10);
 					if (!isUni) {
 						// (06/10) gardees pour les polices symboliques des PDF
-						const bool lisible = fmt == 0 || fmt == 4 || fmt == 6;
-						if (pid == 3 && eid == 0 && lisible && !info->cmapSymOffset) {
+						const bool readable = fmt == 0 || fmt == 4 || fmt == 6;
+						if (pid == 3 && eid == 0 && readable && !info->cmapSymOffset) {
 							info->cmapSymOffset = so;
 							info->cmapSymFormat = static_cast<nkft_int32>(fmt);
-						} else if (pid == 1 && eid == 0 && lisible && !info->cmapMacOffset) {
+						} else if (pid == 1 && eid == 0 && readable && !info->cmapMacOffset) {
 							info->cmapMacOffset = so;
 							info->cmapMacFormat = static_cast<nkft_int32>(fmt);
 						}
@@ -598,7 +598,7 @@ namespace nkentseu {
 				} else if (fmt4Off) {
 					info->cmapTableOffset = fmt4Off;
 					info->cmapFormat = 4;
-				} else if (cmapUnicodeRequise)
+				} else if (cmapUnicodeRequired)
 					return false;
 			}
 			return true;
@@ -685,7 +685,7 @@ namespace nkentseu {
 
 		// (06/10) Une sous-table cmap quelconque : formats 0 (octets), 6 (tableau
 		// tronque) ici ; 4 et 12 par NkFindGlyphIndex, sur une copie qui la designe.
-		static NkGlyphId ChercherSousTable(const NkFontFaceInfo *info, nkft_uint32 off, nkft_int32 fmt, nkft_uint32 cp) {
+		static NkGlyphId FindSubtable(const NkFontFaceInfo *info, nkft_uint32 off, nkft_int32 fmt, nkft_uint32 cp) {
 			if (!off)
 				return 0;
 			const NkFontDataSpan &s = info->data;
@@ -697,32 +697,32 @@ namespace nkentseu {
 			if (fmt == 6) {
 				if (!s.IsValid(off + 6, 4))
 					return 0;
-				const nkft_uint32 premier = NkReadU16(s.At(off + 6)), nb = NkReadU16(s.At(off + 8));
-				if (cp < premier || cp >= premier + nb || !s.IsValid(off + 10 + (cp - premier) * 2, 2))
+				const nkft_uint32 first = NkReadU16(s.At(off + 6)), nb = NkReadU16(s.At(off + 8));
+				if (cp < first || cp >= first + nb || !s.IsValid(off + 10 + (cp - first) * 2, 2))
 					return 0;
-				return NkReadU16(s.At(off + 10 + (cp - premier) * 2));
+				return NkReadU16(s.At(off + 10 + (cp - first) * 2));
 			}
 			if (fmt == 4 || fmt == 12) {
-				NkFontFaceInfo copie = *info;
-				copie.cmapTableOffset = off;
-				copie.cmapFormat = fmt;
-				return NkFindGlyphIndex(&copie, static_cast<NkFontCodepoint>(cp));
+				NkFontFaceInfo copy = *info;
+				copy.cmapTableOffset = off;
+				copy.cmapFormat = fmt;
+				return NkFindGlyphIndex(&copy, static_cast<NkFontCodepoint>(cp));
 			}
 			return 0;
 		}
 
-		NkGlyphId NkFindGlyphIndexSymbolique(const NkFontFaceInfo *info, nkft_uint32 code) {
+		NkGlyphId NkFindGlyphIndexSymbol(const NkFontFaceInfo *info, nkft_uint32 code) {
 			if (!info)
 				return 0;
 			if (info->cmapSymOffset) {
-				const nkft_uint32 essais[4] = {code, 0xF000u + code, 0xF100u + code, 0xF200u + code};
-				for (nkft_uint32 c : essais) {
-					const NkGlyphId g = ChercherSousTable(info, info->cmapSymOffset, info->cmapSymFormat, c);
+				const nkft_uint32 attempts[4] = {code, 0xF000u + code, 0xF100u + code, 0xF200u + code};
+				for (nkft_uint32 c : attempts) {
+					const NkGlyphId g = FindSubtable(info, info->cmapSymOffset, info->cmapSymFormat, c);
 					if (g)
 						return g;
 				}
 			}
-			return ChercherSousTable(info, info->cmapMacOffset, info->cmapMacFormat, code);
+			return FindSubtable(info, info->cmapMacOffset, info->cmapMacFormat, code);
 		}
 
 		// ============================================================

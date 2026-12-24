@@ -1925,7 +1925,7 @@ static void TestGraisse() {
 	bool declaree = false, simulationAnnoncee = true;
 	int32 encreVraie = 0;
 	if (avecBold) {
-		declaree = avecBold->AjouterFonteFichier("Inter", 700, "Resources/Fonts/newfonts/Inter_18pt-Bold.ttf");
+		declaree = avecBold->AddFontFile("Inter", 700, "Resources/Fonts/newfonts/Inter_18pt-Bold.ttf");
 		if (declaree) {
 			NkIGlyphSource *garde = NkSVGCodec::GetDefaultGlyphSource();
 			NkSVGCodec::SetDefaultGlyphSource(avecBold);

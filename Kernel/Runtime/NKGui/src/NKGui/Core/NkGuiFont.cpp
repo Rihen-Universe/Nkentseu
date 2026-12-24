@@ -221,13 +221,13 @@ namespace nkentseu {
 			const auto commeLaFace = [modele](NkFontConfig &c) {
 				if (modele) {
 					c.oversampleH = modele->oversampleH;
-					c.sousPixelH = modele->sousPixelH;
+					c.subpixelH = modele->subpixelH;
 					c.contourPx = modele->contourPx;
-					c.gammaCouverture = modele->gammaCouverture; // (scripts-22)
-					c.nette = modele->nette;
-					c.calageVertical = modele->calageVertical; // (scripts-23)
-					c.calageHampes = modele->calageHampes;
-					c.contrasteCouverture = modele->contrasteCouverture;
+					c.coverageGamma = modele->coverageGamma; // (scripts-22)
+					c.sharp = modele->sharp;
+					c.verticalSnapping = modele->verticalSnapping; // (scripts-23)
+					c.stemSnapping = modele->stemSnapping;
+					c.coverageContrast = modele->coverageContrast;
 				}
 			};
 			// (21/10) LES CADRES ET LES BLOCS (U+2500-U+259F) : « ╔═╗ », « █ ». Rodolf : « l'affichage dans
@@ -281,16 +281,16 @@ namespace nkentseu {
 			cfg.glyphRanges = f.plages ? f.plages : NkGlyphRanges();
 			if (f.sousPixel >= 2) {
 				cfg.oversampleH = f.sousPixel;
-				cfg.sousPixelH = true;
+				cfg.subpixelH = true;
 			} else if (f.nette) {
 				cfg.oversampleH = 1; // (27/11/2026, scripts-22) un texel par pixel
-				cfg.nette = true;	 // (le detecteur de NkFontEmbedded ne le remplace pas)
+				cfg.sharp = true;	 // (le detecteur de NkFontEmbedded ne le remplace pas)
 			}
 			cfg.contourPx = f.contourPx > 0.f ? f.contourPx : 0.f;
-			cfg.gammaCouverture = f.gammaCouverture > 0.f ? f.gammaCouverture : 1.f;
-			cfg.calageVertical = f.calageVertical; // (27/11/2026, scripts-23)
-			cfg.calageHampes = f.calageHampes;
-			cfg.contrasteCouverture = f.contrasteCouverture > 0.f ? f.contrasteCouverture : 0.f;
+			cfg.coverageGamma = f.gammaCouverture > 0.f ? f.gammaCouverture : 1.f;
+			cfg.verticalSnapping = f.calageVertical; // (27/11/2026, scripts-23)
+			cfg.stemSnapping = f.calageHampes;
+			cfg.coverageContrast = f.contrasteCouverture > 0.f ? f.contrasteCouverture : 0.f;
 		}
 
 		bool NkGuiFont::LoadEmbedded(NkEmbeddedFontId id, float32 sizePx, bool extFallback) noexcept {

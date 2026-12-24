@@ -67,9 +67,9 @@ namespace nkentseu {
 				/// (son constructeur). Faux, 1 (defaut) : l'atlas d'avant, a l'identique.
 				bool mPolicesNettes = false;
 				float32 mGammaPolices = 1.f;
-				/// (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::calageVertical et calageHampes :
+				/// (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::verticalSnapping et stemSnapping :
 				/// hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de couverture
-				/// (NkGuiFont::contrasteCouverture). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
+				/// (NkGuiFont::coverageContrast). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
 				bool mCalagePolices = false;
 				float32 mContrastePolices = 0.f;
 
@@ -474,7 +474,7 @@ namespace nkentseu {
 					// (16/12/2026, nkora-ios-2) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran demandent un
 					// atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire graphique sur un telephone.
 					// Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build). Contre-epreuve : atlas-carre.
-					mFontBody.atlas.texHauteurAjustee = mFontTitle.atlas.texHauteurAjustee = mFontSmall.atlas.texHauteurAjustee =
+					mFontBody.atlas.texAdjustedHeight = mFontTitle.atlas.texAdjustedHeight = mFontSmall.atlas.texAdjustedHeight =
 						!MutationPolice("atlas-carre");
 
 					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
