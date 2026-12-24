@@ -32,7 +32,7 @@
 //   - NkIGamepadMappingPersistence    : Interface abstraite pour persistance
 //   - NkTextGamepadMappingPersistence : Implémentation texte par défaut
 //
-// Auteur : Équipe NkEntseu
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Version : 1.0.0
 // Date : 2026
 // =============================================================================
