@@ -13,7 +13,7 @@
 //   car le compilateur doit accéder au code source pour l'instanciation.
 //   Toutes les autres méthodes sont implémentées ici pour isolation.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

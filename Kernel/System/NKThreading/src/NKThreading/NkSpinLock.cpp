@@ -1,7 +1,7 @@
 // ============================================================
 // FILE: NkSpinLock.cpp
 // DESCRIPTION: Implementation (mostly inline in header)
-// AUTHOR: Rihen
+// AUTHOR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE: 2026-03-05
 // VERSION: 2.0.0
 // ============================================================

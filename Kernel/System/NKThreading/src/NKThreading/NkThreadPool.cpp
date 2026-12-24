@@ -17,7 +17,7 @@
 //   NkThreadPoolImpl avec une structure de queues hiérarchiques et un
 //   algorithme de vol de tâches entre workers idle.
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -24,7 +24,7 @@
 //   NkPromise<T>     : handle d'écriture pour produire le résultat de type T
 //   NkFuture<void>   : spécialisation pour opérations sans valeur de retour
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

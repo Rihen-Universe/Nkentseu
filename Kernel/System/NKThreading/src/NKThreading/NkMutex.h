@@ -23,7 +23,7 @@
 //   NkRecursiveMutex : mutex réentrant (cas d'usage spécifiques uniquement)
 //   NkScopedLock     : guard RAII move-only pour gestion automatique des locks
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

@@ -25,7 +25,7 @@
 //   🔹 Patterns async          : NkFuture, NkPromise, NkScopedLock
 //   🔹 Utilitaires             : Guards RAII, helpers de synchronisation
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

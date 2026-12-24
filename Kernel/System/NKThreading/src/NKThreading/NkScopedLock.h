@@ -21,7 +21,7 @@
 //   NkScopedLock<TMutex> : guard générique pour tout mutex compatible
 //   NkLockGuard          : alias court pour NkScopedLock<NkMutex> (cas courant)
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 

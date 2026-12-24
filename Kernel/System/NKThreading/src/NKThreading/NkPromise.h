@@ -20,7 +20,7 @@
 //   nkentseu::NkPromise<T> → nkentseu::threading::NkPromise<T>
 //   nkentseu::NkFuture<T>  → nkentseu::threading::NkFuture<T>
 //
-// Auteur   : Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
 // =============================================================================
 
