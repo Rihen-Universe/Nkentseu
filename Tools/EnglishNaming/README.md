@@ -21,6 +21,7 @@ même table. Les usages écrits entre-temps sont renommés comme les anciens.
 | `nk_rename.py` | Applique la table (`apply`), ou liste les anciens noms encore présents (`check`). |
 | `nk_survey.py` | Inventaire d'un module : ses déclarations, les mots de ses noms (marque `FR`), et la couverture de la documentation de son interface publique. Sert à remplir la table. |
 | `nk_syntax_check.py` | `clang -fsyntax-only` sur les unités d'un dossier : erreurs et avertissements comptés (règle : zéro). |
+| `nk_same_objects.py` | Banc d'équivalence : chaque unité compilée en objet (sans débogage) avant et après un changement de documentation ou de mise en forme ; les objets doivent être identiques octet pour octet. |
 | `french_words.txt` | Les mots français déjà repérés dans des noms ; se complète module par module. |
 | `nk_clang.py`, `nk_compile_db.py` | Accès au compilateur (libclang) et à la base de compilation de Jenga. |
 
