@@ -41,9 +41,11 @@
 #include "NKCore/Text/NkNumberToText.h"
 #include "NKCore/Text/NkSnprintf.h"
 
-#include <cstdint>
-#include <type_traits>
-#include <utility>
+// Ancien code, gardé pour mémoire (25/12/2026 : plus de bibliothèque standard ; NkTypes.h et NkTraits.h de NKCore
+// donnent les entiers de taille fixe et les traits, voir NkFalseType, NkVoidT, NkDeclval, NkMove...) :
+// #include <cstdint>
+// #include <type_traits>
+// #include <utility>
 
 // ============================================================
 // DÉCLARATIONS PRINCIPALES (namespace nkentseu)
@@ -332,7 +334,8 @@ namespace nkentseu {
 						NkString bin;
 						for (auto v = uval; v; v >>= 1)
 							bin = NkString(1, static_cast<char>('0' + (v & 1))) + bin;
-						result = std::move(bin);
+						// Ancien : result = std::move(bin);  (bibliothèque standard retirée le 25/12/2026)
+						result = traits::NkMove(bin);
 					}
 					if (p.alt)
 						result = (type == 'b' ? NkString("0b") : NkString("0B")) + result;
@@ -588,12 +591,18 @@ namespace nkentseu {
 
 		// ── Détection de NkFormatter<T>::format() ───────────────────────────
 
-		template <typename T, typename = void> struct NkHasFormatter : std::false_type {};
+		// Ancien code (bibliothèque standard retirée le 25/12/2026 ; mêmes traits, ceux de NKCore/NkTraits.h) :
+		//   template <typename T, typename = void> struct NkHasFormatter : std::false_type {};
+		//   template <typename T>
+		//   struct NkHasFormatter<T, std::void_t<decltype(NkFormatter<T>::Convert(std::declval<const T &>(),
+		//                                                                         std::declval<const NkFormatProps &>()))>>
+		//       : std::true_type {};
+		template <typename T, typename = void> struct NkHasFormatter : traits::NkFalseType {};
 
 		template <typename T>
-		struct NkHasFormatter<T, std::void_t<decltype(NkFormatter<T>::Convert(std::declval<const T &>(),
-																			  std::declval<const NkFormatProps &>()))>>
-			: std::true_type {};
+		struct NkHasFormatter<T, traits::NkVoidT<decltype(NkFormatter<T>::Convert(
+									 traits::NkDeclval<const T &>(), traits::NkDeclval<const NkFormatProps &>()))>>
+			: traits::NkTrueType {};
 
 		// ── NkFmtDispatch principal ──────────────────────────────────────────────
 
@@ -627,8 +636,9 @@ namespace nkentseu {
 
 		// Gestion des tableaux : stocke l'adresse du premier élément
 		template <typename T> NkAnyArg NkMakeArg(const T &val) {
-			if constexpr (std::is_array_v<T>) {
-				using Elem = std::remove_extent_t<T>;
+			// Ancien : std::is_array_v<T> et std::remove_extent_t<T> (bibliothèque standard retirée le 25/12/2026).
+			if constexpr (traits::NkIsArray_v<T>) {
+				using Elem = traits::NkRemoveExtent_t<T>;
 				NkAnyArg a;
 				a.ptr = static_cast<const void *>(&val[0]);
 				a.fn = [](const void *p, const NkFormatProps &props) -> NkString {
@@ -944,15 +954,20 @@ namespace nkentseu {
 
 	// ── nullptr_t ───────────────────────────────────────────────────────
 
-	template <> struct NkFormatter<std::nullptr_t> {
-			static NkString Convert(const std::nullptr_t &, const NkFormatProps &p) {
+	// Ancien : NkFormatter<std::nullptr_t> et Convert(const std::nullptr_t &, ...) ; decltype(nullptr) est le même
+	// type, sans la bibliothèque standard (25/12/2026).
+	template <> struct NkFormatter<decltype(nullptr)> {
+			static NkString Convert(const decltype(nullptr) &, const NkFormatProps &p) {
 				return p.ApplyWidth(NkStringView("nullptr"), false);
 			}
 	};
 
 	// ── Pointeurs génériques (hors char déjà traité) ───────────────────
 
-	template <typename T> struct NkFormatter<T *, std::enable_if_t<!std::is_same_v<std::remove_cv_t<T>, char>>> {
+	// Ancien : NkFormatter<T *, std::enable_if_t<!std::is_same_v<std::remove_cv_t<T>, char>>> (bibliothèque standard
+	// retirée le 25/12/2026 ; mêmes traits, ceux de NKCore/NkTraits.h).
+	template <typename T>
+	struct NkFormatter<T *, traits::NkEnableIf_t<!traits::NkIsSame_v<traits::NkRemoveCV_t<T>, char>>> {
 			static NkString Convert(T *const &v, const NkFormatProps &p) {
 				// « 0x » + hexadecimal minimal, identique sur toutes les plateformes
 				// (auparavant « %p » de la libc : 16 chiffres sans prefixe sous MinGW)
