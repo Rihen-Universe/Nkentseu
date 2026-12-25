@@ -31,7 +31,7 @@
 //           une barre qui renverrait bêtement son entrée passerait aussi. On
 //           vérifie donc dans le RELEVÉ quel onglet porte `SELECTION`.
 //   (p4) LES PASTILLES ENTRENT DANS LE RELEVÉ. C'est le bénéfice direct, et
-//        il se mesure : `NkGuiNature::Onglet` doit rendre `count` notes.
+//        il se mesure : `NkGuiNature::NK_GuiNature_Tab` doit rendre `count` notes.
 // -----------------------------------------------------------------------------
 
 static void CasPastillesOnglets() {
@@ -92,16 +92,16 @@ static void CasPastillesOnglets() {
 		ctx.viewH = 400;
 		if (g_fontOk)
 			ctx.font = &g_font;
-		NkGuiIntrospectActiver(ctx, true);
+		NkGuiIntrospectEnable(ctx, true);
 		Vu vu;
 		NkGuiTabBarOptions opt;
 		opt.vertical = true;
-		opt.cote = 28.f;
-		opt.refermable = true;
-		opt.selectionImposee = -1;
-		opt.infobulles = kBulles;
-		opt.icone = crochet;
-		opt.iconeUser = &vu;
+		opt.side = 28.f;
+		opt.closable = true;
+		opt.forcedSelection = -1;
+		opt.tooltips = kBulles;
+		opt.icon = crochet;
+		opt.iconUser = &vu;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
 		printf("        appels du crochet = %u ; cote min = %.1f, max = %.1f\n", vu.appels,
 			   (double)vu.minCote, (double)vu.maxCote);
@@ -115,7 +115,7 @@ static void CasPastillesOnglets() {
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(ctx, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::Onglet)
+				if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab)
 					++nOnglets;
 		}
 		printf("        notes de nature `Onglet` = %d\n", nOnglets);
@@ -133,17 +133,17 @@ static void CasPastillesOnglets() {
 		Vu vu;
 		NkGuiTabBarOptions opt;
 		opt.vertical = true;
-		opt.cote = 28.f;
-		opt.refermable = true;
-		opt.infobulles = kBulles;
-		opt.icone = crochet;
-		opt.iconeUser = &vu;
+		opt.side = 28.f;
+		opt.closable = true;
+		opt.tooltips = kBulles;
+		opt.icon = crochet;
+		opt.iconUser = &vu;
 		// La 2e pastille : centre a y = 28 + 14.
 		const NkVec2 surDeux{14.f, 42.f};
 		// ⚠️ TROIS IMAGES ET UN RELACHEMENT : `ButtonBehavior` valide au
 		//    RELACHEMENT, et le survol se resout sur l'image precedente. Un
 		//    banc d'une seule image conclurait « le clic ne marche pas ».
-		opt.selectionImposee = -2; // la barre tient la sienne
+		opt.forcedSelection = -2; // la barre tient la sienne
 		(void)image(ctx, opt, surDeux, false);
 		(void)image(ctx, opt, surDeux, true);
 		const int32 apresClic = image(ctx, opt, surDeux, false);
@@ -185,14 +185,14 @@ static void CasPastillesOnglets() {
 		ctx.viewH = 400;
 		if (g_fontOk)
 			ctx.font = &g_font;
-		NkGuiIntrospectActiver(ctx, true);
+		NkGuiIntrospectEnable(ctx, true);
 		Vu vu;
 		NkGuiTabBarOptions opt;
 		opt.vertical = true;
-		opt.cote = 28.f;
-		opt.refermable = true;
-		opt.icone = crochet;
-		opt.iconeUser = &vu;
+		opt.side = 28.f;
+		opt.closable = true;
+		opt.icon = crochet;
+		opt.iconUser = &vu;
 
 		/// Quel onglet porte SELECTION dans le releve — la question ne se pose
 		/// pas a la valeur RENDUE, qui pourrait n'etre qu'un echo de l'entree.
@@ -200,19 +200,19 @@ static void CasPastillesOnglets() {
 			int32 n = 0, k = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(c, n);
 			for (int32 i = 0; i < n; ++i)
-				if (notes[i].nature == NkGuiNature::Onglet) {
-					if (notes[i].etats & NK_GUI_ETAT_SELECTION)
+				if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab) {
+					if (notes[i].states & NK_GUI_STATE_SELECTED)
 						return k;
 					++k;
 				}
 			return -1;
 		};
 
-		opt.selectionImposee = 2;
+		opt.forcedSelection = 2;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
 		const int32 vuDeux = selonReleve(ctx);
 		vu.actifVu = -1;
-		opt.selectionImposee = 0;
+		opt.forcedSelection = 0;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
 		const int32 vuZero = selonReleve(ctx);
 		printf("        impose 2 -> le releve marque %d ; impose 0 -> %d\n", vuDeux, vuZero);

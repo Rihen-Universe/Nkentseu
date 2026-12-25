@@ -14,9 +14,9 @@ namespace nkentseu {
 
 		// (06/12/2026, unkeny-problemes-8) les lignes d'une bulle (NkGuiWidgets.cpp, pres de SetTooltip) : EndFrame
 		// replie le texte comme SetTooltip l'a mesure.
-		float32 NkGuiBulleLargeurMax(float32 largeurFenetre) noexcept;
-		void NkGuiBulleDecouper(const NkGuiFont *font, const char *text, const char *fin, float32 largeurMax, const char **debuts,
-								const char **fins, int32 maxLignes, int32 &n, float32 &largeur) noexcept;
+		float32 NkGuiBubbleMaxWidth(float32 widthWindow) noexcept;
+		void NkGuiBubbleSplit(const NkGuiFont *font, const char *text, const char *end, float32 widthMax, const char **starts,
+								const char **ends, int32 maxLines, int32 &n, float32 &width) noexcept;
 
 		const char *NkGuiVersion::String() noexcept {
 			return "0.1.0";
@@ -32,60 +32,68 @@ namespace nkentseu {
 			/// et le meme melange. Chaque index appartient a une commande (Tri l'ajoute a la commande courante) : la
 			/// derniere commande finit donc toujours au dernier index, et ce qui s'ajoute ensuite (l'infobulle) s'y
 			/// enchaine comme avant. Etendues incoherentes : rien ne bouge.
-			void NkGuiPopupsEnDernier(NkGuiDrawList &L, const uint32 *debut, const uint32 *fin, int32 n) noexcept {
+			void NkGuiPopupsLast(NkGuiDrawList &L, const uint32 *start, const uint32 *end, int32 n) noexcept {
 				const uint32 N = static_cast<uint32>(L.idx.Size());
-				uint32 prec = 0;
+				uint32 prev = 0;
+
 				for (int32 i = 0; i < n; ++i) {
-					if (debut[i] < prec || fin[i] < debut[i] || fin[i] > N)
+					if (start[i] < prev || end[i] < start[i] || end[i] > N)
 						return;
-					prec = fin[i];
+					prev = end[i];
 				}
+
 				// Les morceaux dans le NOUVEL ordre : ce qui n'est pas un popup, puis les popups.
-				uint32 de[2 * NkGuiContext::PopupPlanMax + 1], a[2 * NkGuiContext::PopupPlanMax + 1];
+				uint32 of[2 * NkGuiContext::PopupPlanMax + 1], a[2 * NkGuiContext::PopupPlanMax + 1];
 				int32 m = 0;
 				uint32 c = 0;
+
 				for (int32 i = 0; i < n; ++i) {
-					de[m] = c;
-					a[m] = debut[i];
+					of[m] = c;
+					a[m] = start[i];
 					++m;
-					c = fin[i];
+					c = end[i];
 				}
-				de[m] = c;
+
+				of[m] = c;
 				a[m] = N;
 				++m;
-				bool deplace = false; // un morceau hors popup apres un popup : sinon l'ordre est deja le bon
+				bool moved = false; // un morceau hors popup apres un popup : sinon l'ordre est deja le bon
 				for (int32 k = 1; k < m; ++k)
-					deplace = deplace || a[k] > de[k];
-				if (!deplace)
+					moved = moved || a[k] > of[k];
+				if (!moved)
 					return;
 				for (int32 i = 0; i < n; ++i) {
-					de[m] = debut[i];
-					a[m] = fin[i];
+					of[m] = start[i];
+					a[m] = end[i];
 					++m;
 				}
+
 				NkVector<uint32> idx;
 				idx.Reserve(N);
 				NkVector<NkGuiDrawCmd> cmds;
 				cmds.Reserve(L.cmds.Size() + static_cast<usize>(2 * m));
 				uint32 base = 0;
+
 				for (int32 k = 0; k < m; ++k) {
-					if (a[k] <= de[k])
+					if (a[k] <= of[k])
 						continue;
-					for (uint32 q = de[k]; q < a[k]; ++q)
+					for (uint32 q = of[k]; q < a[k]; ++q)
 						idx.PushBack(L.idx[q]);
 					for (usize j = 0; j < L.cmds.Size(); ++j) {
 						const NkGuiDrawCmd &o = L.cmds[j];
-						const uint32 lo = o.idxOffset > de[k] ? o.idxOffset : de[k];
+						const uint32 lo = o.idxOffset > of[k] ? o.idxOffset : of[k];
 						const uint32 hi = (o.idxOffset + o.idxCount) < a[k] ? (o.idxOffset + o.idxCount) : a[k];
 						if (lo >= hi)
 							continue;
 						NkGuiDrawCmd p = o;
-						p.idxOffset = base + (lo - de[k]);
+						p.idxOffset = base + (lo - of[k]);
 						p.idxCount = hi - lo;
 						cmds.PushBack(p);
 					}
-					base += a[k] - de[k];
+
+					base += a[k] - of[k];
 				}
+
 				L.idx = traits::NkMove(idx);
 				L.cmds = traits::NkMove(cmds);
 			}
@@ -105,15 +113,16 @@ namespace nkentseu {
 			/// de `static`) : le temoin arme et desarme la mutation dans le MEME processus,
 			/// entre deux scenes -- le positif et le negatif sortent de la meme execution.
 			/// Elle n'est lue que sur un clic, ou quand un texte est en frappe.
-			bool FocusMutation(const char *regle) noexcept {
+			bool FocusMutation(const char *rule) noexcept {
 				const char *v = getenv("NK_FOCUS_MUTATION");
-				if (!v || !regle)
+				if (!v || !rule)
 					return false;
-				while (*v && *v == *regle) {
+				while (*v && *v == *rule) {
 					++v;
-					++regle;
+					++rule;
 				}
-				return *v == 0 && *regle == 0;
+
+				return *v == 0 && *rule == 0;
 			}
 		} // namespace
 
@@ -128,7 +137,7 @@ namespace nkentseu {
 			//       — la façon dont tout le monde écrit « non » — allumerait
 			//       l'instrument, parce que la variable est *définie*.
 			if (const char *v = nkentseu::env::GetEnvVar("NK_GUI_INTROSPECT"))
-				introspect.actif = (*v != 0 && !(v[0] == '0' && v[1] == 0));
+				introspect.active = (*v != 0 && !(v[0] == '0' && v[1] == 0));
 			return true;
 		}
 
@@ -141,10 +150,10 @@ namespace nkentseu {
 		void NkGuiContext::BeginFrame(float32 dt) noexcept {
 			// (10/10) LE FOCUS DE PANNEAU : une modale dessinee a l'image d'avant (le kit
 			// compte `modalDepth`, l'hote declare `appModal`) -- lu AVANT leur remise a zero.
-			const bool modalePrec = modalDepth > 0 || appModal;
+			const bool modalPrev = modalDepth > 0 || appModal;
 			// (03/12) LA SONDE DES BULLES (NkGuiSondeBulles.h) : boutons relaches AVANT NewFrame
 			// (jamais de clic), pas de temps fixe. Sans NK_SONDE_BULLES, un test de booleen.
-			NkGuiSondeBullesDebutImage(*this, dt);
+			NkGuiBubbleProbeFrameStart(*this, dt);
 			input.dt = dt;
 			// Un rectangle pose et jamais consomme (widget conditionnel non
 			// atteint) ne doit pas s'appliquer a la frame suivante.
@@ -169,6 +178,7 @@ namespace nkentseu {
 				dragPayloadSize = 0;
 				dragGhost[0] = '\0';
 			}
+
 			if (dragActive && !input.mouseDown[0])
 				dragEndPending = true;
 			if (!input.mouseDown[0] && !dragActive)
@@ -176,9 +186,9 @@ namespace nkentseu {
 			time += dt;			   // blink du caret
 			hotIdPrev = hotId;	   // le survol résolu de la frame précédente
 			hotId = NKGUI_ID_NONE; // re-calculé par les widgets (greedy)
-			interact = NkGuiInteract::None;
+			interact = NkGuiInteract::NK_GuiInteract_None;
 			lastItemHovered = false;
-			wantCursor = NkGuiCursor::Arrow;
+			wantCursor = NkGuiCursor::NK_GuiCursor_Arrow;
 			idDepth = 0;
 			disabledDepth = 0;
 			inputClickConsumed = false;
@@ -191,35 +201,38 @@ namespace nkentseu {
 				occlRects[i] = occlRectsNew[i];
 				occlLayers[i] = occlLayersNew[i];
 			}
+
 			occlCountNew = 0;
 			curInputLayer = 0;
 			// ── LE FOCUS DE PANNEAU (10/10) : le clic de CETTE image, et s'il tombe sur
 			//    une surcouche. Lu ICI, avec l'etat de l'image d'avant (popups ouverts,
 			//    surfaces declarees) -- la meme source que `hotIdPrev` et l'occultation :
 			//    le menu qui se referme sur ce clic compte encore comme menu.
-			panneauProfondeur = 0;
-			panneauReclame = NKGUI_ID_NONE;
-			frappeCount = frappeCountNew;
-			for (int32 i = 0; i < frappeCountNew; ++i)
-				frappePanneaux[i] = frappePanneauxNew[i];
-			frappeCountNew = 0;
-			panneauClic = input.mouseClicked[0] || input.mouseClicked[1] || input.mouseClicked[2];
-			panneauClicNeutre = false;
-			if (panneauClic) {
+			panelDepth = 0;
+			panelClaimed = NKGUI_ID_NONE;
+			typedCount = typedCountNew;
+			for (int32 i = 0; i < typedCountNew; ++i)
+				typedPanels[i] = typedPanelsNew[i];
+			typedCountNew = 0;
+			panelClick = input.mouseClicked[0] || input.mouseClicked[1] || input.mouseClicked[2];
+			panelNeutralClick = false;
+
+			if (panelClick) {
 				const NkVec2 p = input.mousePos;
-				bool neutre = modalePrec || input.saisieReserveePrec;
-				for (int32 i = 0; i < popupDepth && !neutre; ++i)
-					neutre = NkGuiRectContains(popupRects[i], p);
-				if (!neutre && popupDepth > 0)
-					neutre = NkGuiRectContains(popupAnchor, p); // l'ancre d'un menu ouvert (la barre)
-				if (!neutre) // la barre de menus : le clic qui OUVRE un menu appartient au menu
-					neutre = NkGuiRectContains(menuBarRect, p);
-				if (!neutre && titleBarH > 0.f) // la barre de titre de l'hote (deplacer, boutons)
-					neutre = p.y >= 0.f && p.y < titleBarH;
-				for (int32 i = 0; i < occlCount && !neutre; ++i)
-					neutre = occlLayers[i] > 0 && NkGuiRectContains(occlRects[i], p);
-				panneauClicNeutre = neutre && !FocusMutation("surcouche");
+				bool neutral = modalPrev || input.inputReservedPrev;
+				for (int32 i = 0; i < popupDepth && !neutral; ++i)
+					neutral = NkGuiRectContains(popupRects[i], p);
+				if (!neutral && popupDepth > 0)
+					neutral = NkGuiRectContains(popupAnchor, p); // l'ancre d'un menu ouvert (la barre)
+				if (!neutral) // la barre de menus : le clic qui OUVRE un menu appartient au menu
+					neutral = NkGuiRectContains(menuBarRect, p);
+				if (!neutral && titleBarH > 0.f) // la barre de titre de l'hote (deplacer, boutons)
+					neutral = p.y >= 0.f && p.y < titleBarH;
+				for (int32 i = 0; i < occlCount && !neutral; ++i)
+					neutral = occlLayers[i] > 0 && NkGuiRectContains(occlRects[i], p);
+				panelNeutralClick = neutral && !FocusMutation("surcouche");
 			}
+
 			winCount = 0;		// pool de fenêtres ré-attribué cette frame
 			curWindow = -1;
 			curWindowId = NKGUI_ID_NONE;
@@ -231,33 +244,35 @@ namespace nkentseu {
 				windowMeta[i].frameDL = -1;
 				windowMeta[i].dockDL = -2;
 			} // #3 (dockDL=-2 : sentinelle « feuille non rendue »)
+
 			dl.Reset();
 			dlOverlay.Reset();
-			dlDessusPanneaux.Reset();						  // (09/11) les decorations de panneaux
-			dlDessusPanneaux.thickScale = dlOverlay.thickScale; // l'echelle des traits que l'hote a posee
+			dlOverPanels.Reset();						  // (09/11) les decorations de panneaux
+			dlOverPanels.thickScale = dlOverlay.thickScale; // l'echelle des traits que l'hote a posee
 			popupPlanN = 0;
-			popupPlanOuvert = false;
+			popupPlanOpen = false;
 			modalDepth = 0; // la pile de modales se recompte a chaque frame
 			// Le relevé d'introspection est un enregistrement DE CETTE TRAME :
 			// il se vide avec les listes de dessin, jamais après coup. `Clear`
 			// garde la capacité — pas de réallocation par trame.
-			if (introspect.actif) {
+			if (introspect.active) {
 				introspect.notes.Clear();
-				introspect.perdues = 0;
+				introspect.lost = 0;
 			}
+
 			// (03/12) la souris VIRTUELLE de la sonde des bulles (l'hote a pose la sienne avant).
-			NkGuiSondeBullesSouris(*this);
+			NkGuiBubbleProbeMouse(*this);
 		}
 
 		void NkGuiContext::EndFrame() noexcept {
 			// (03/12) LA SONDE DES BULLES lit la bulle posee et la retire (jamais peinte sous sonde) ;
 			// une fois le releve ecrit, elle dessine ses boites. Sans elle, un test de booleen.
-			NkGuiSondeBullesAvantFin(*this);
-			// (09/11) LES POPUPS AU PREMIER PLAN, juste avant l'infobulle (voir `popupPlanDebut`). SAUF si une modale a ete
+			NkGuiBubbleProbeBeforeEnd(*this);
+			// (09/11) LES POPUPS AU PREMIER PLAN, juste avant l'infobulle (voir `popupPlanStart`). SAUF si une modale a ete
 			// peinte cette image (`modalDepth`) : la modale est la surface du dessus (un popup ouvert dedans est deja peint
 			// apres son fond), et l'ordre de ces images-la reste celui d'avant, a l'identique.
-			if (popupsAuPremierPlan && popupPlanN > 0 && modalDepth == 0)
-				NkGuiPopupsEnDernier(dlOverlay, popupPlanDebut, popupPlanFin, popupPlanN);
+			if (popupsInForeground && popupPlanN > 0 && modalDepth == 0)
+				NkGuiPopupsLast(dlOverlay, popupPlanStart, popupPlanEnd, popupPlanN);
 			// (Q8) L'INFOBULLE, EN DERNIER : rien ne se peint plus apres elle.
 			if (tooltipPose && font && font->Valid()) {
 				tooltipPose = false;
@@ -266,57 +281,62 @@ namespace nkentseu {
 				// et un theme clair y peignait son texte sombre (illisible). Le fond est la carte du
 				// theme, le texte son texte ; le raccourci (apres la tabulation) a droite, en pale.
 				// Contre-epreuve : NK_BULLE_MUTATION=fixe rend le fond d'avant.
-				static const bool kFondFixe = []() {
+				static const bool kBackgroundFixe = []() {
 					const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
 					return v && v[0] == 'f';
 				}();
-				NkColor fond = kFondFixe ? NkColor{24, 26, 32, 245} : theme.card;
-				fond.a = 250;
-				dlOverlay.AddRectFilled(tooltipRect, fond, theme.rounding);
+				NkColor background = kBackgroundFixe ? NkColor{24, 26, 32, 245} : theme.card;
+				background.a = 250;
+				dlOverlay.AddRectFilled(tooltipRect, background, theme.rounding);
 				dlOverlay.AddRect(tooltipRect, theme.border, 1.f, theme.rounding);
 				int32 tab = 0;
-				while (tooltipTexte[tab] && tooltipTexte[tab] != '\t')
+				while (tooltipText[tab] && tooltipText[tab] != '\t')
 					++tab;
 				// (06/12/2026, unkeny-problemes-8) PLUSIEURS LIGNES : le texte se replie dans la largeur que SetTooltip a
-				// donnee a la bulle (le meme decoupage, NkGuiBulleDecouper). Avant, une seule ligne :
-				//   dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase}, tooltipTexte,
-				//                     theme.text, -1.f, 0.f, tooltipTexte + tab);
+				// donnee a la bulle (le meme decoupage, NkGuiBubbleSplit). Avant, une seule ligne :
+				//   dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase}, tooltipText,
+				//                     theme.text, -1.f, 0.f, tooltipText + tab);
 				{
-					static const bool kUneLigne = []() {
+					static const bool kOneLine = []() {
 						const char *v = nkentseu::env::GetEnvVar("NK_BULLE_MUTATION");
 						return v != nullptr && v[0] == 'u';
 					}();
-					const char *debuts[24], *fins[24];
+					const char *starts[24], *ends[24];
 					int32 n = 0;
 					float32 lw = 0.f;
 					// LA MEME largeur que SetTooltip (NkGuiWidgets.cpp) : la fenetre, le raccourci a droite.
-					float32 largeurTexte = NkGuiBulleLargeurMax(static_cast<float32>(viewW)) - 2.f * tooltipPadX;
-					if (tooltipTexte[tab] == '\t') {
-						const float32 rw = tooltipTexte[tab + 1] ? font->MeasureWidth(tooltipTexte + tab + 1) : 0.f;
-						if (largeurTexte > 2.f * (rw + 18.f))
-							largeurTexte -= rw + 18.f;
+					float32 widthText = NkGuiBubbleMaxWidth(static_cast<float32>(viewW)) - 2.f * tooltipPadX;
+					if (tooltipText[tab] == '\t') {
+						const float32 rw = tooltipText[tab + 1] ? font->MeasureWidth(tooltipText + tab + 1) : 0.f;
+						if (widthText > 2.f * (rw + 18.f))
+							widthText -= rw + 18.f;
 					}
-					if (kUneLigne) {
+
+					if (kOneLine) {
 						n = 1;
-						debuts[0] = tooltipTexte;
-						fins[0] = tooltipTexte + tab;
+						starts[0] = tooltipText;
+						ends[0] = tooltipText + tab;
 					} else {
-						NkGuiBulleDecouper(font, tooltipTexte, tooltipTexte + tab, largeurTexte, debuts, fins, 24, n, lw);
+						NkGuiBubbleSplit(font, tooltipText, tooltipText + tab, widthText, starts, ends, 24, n, lw);
 					}
+
 					const float32 lh = font->LineHeight();
 					for (int32 i = 0; i < n && i < 24; ++i)
 						dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase + lh * static_cast<float32>(i)},
-										  debuts[i], theme.text, -1.f, 0.f, fins[i]);
+										  starts[i], theme.text, -1.f, 0.f, ends[i]);
 				}
-				if (tooltipTexte[tab] == '\t' && tooltipTexte[tab + 1]) {
-					const char *rac = tooltipTexte + tab + 1;
-					const float32 rw = font->MeasureWidth(rac);
+
+				if (tooltipText[tab] == '\t' && tooltipText[tab + 1]) {
+					const char *root = tooltipText + tab + 1;
+					const float32 rw = font->MeasureWidth(root);
 					dlOverlay.AddText(font->Face(), font->TexId(),
-									  {tooltipRect.x + tooltipRect.w - tooltipPadX - rw, tooltipBase}, rac,
+									  {tooltipRect.x + tooltipRect.w - tooltipPadX - rw, tooltipBase}, root,
 									  theme.textMuted);
 				}
+
 				dlOverlay.PopClipRect();
 			}
+
 			// ── Fenêtres : fusionner leurs draw-lists dans `dl` TRIÉES par z-order
 			//    (recouvrement correct) + déterminer la fenêtre survolée (frame suivante).
 			if (winCount > 0) {
@@ -326,23 +346,28 @@ namespace nkentseu {
 				for (int32 i = 1; i < winCount; ++i) { // tri insertion par z croissant
 					const int32 k = order[i];
 					int32 j = i - 1;
+
 					while (j >= 0 && winZ[order[j]] > winZ[k]) {
 						order[j + 1] = order[j];
 						--j;
 					}
+
 					order[j + 1] = k;
 				}
+
 				for (int32 i = 0; i < winCount; ++i)
 					dl.Append(winDL[order[i]]);
-				// (09/11) les decorations des panneaux : sur les fenetres, sous l'overlay (voir `dlDessusPanneaux`)
-				dl.Append(dlDessusPanneaux);
+				// (09/11) les decorations des panneaux : sur les fenetres, sous l'overlay (voir `dlOverPanels`)
+				dl.Append(dlOverPanels);
 
 				const float32 th = ItemHeight();
 				hoveredWindowId = NKGUI_ID_NONE;
 				int32 bestZ = -2147483647;
+
 				for (int32 i = 0; i < winCount; ++i) {
 					const NkGuiWindowMeta &m = windowMeta[winMeta[i]];
 					const NkRect hit = m.collapsed ? NkRect{m.rect.x, m.rect.y, m.rect.w, th} : m.rect;
+
 					if (NkGuiRectContains(hit, input.mousePos) && m.zOrder > bestZ) {
 						bestZ = m.zOrder;
 						hoveredWindowId = m.id;
@@ -350,21 +375,21 @@ namespace nkentseu {
 				}
 			} else {
 				hoveredWindowId = NKGUI_ID_NONE;
-				dl.Append(dlDessusPanneaux); // (09/11) sans fenetre : apres la couche principale, sous l'overlay
+				dl.Append(dlOverPanels); // (09/11) sans fenetre : apres la couche principale, sous l'overlay
 			}
 
 			// ── LE FOCUS DE PANNEAU (10/10), RESOLU EN FIN D'IMAGE : le panneau atteint
 			//    par le clic le prend ; un clic qui n'en atteint aucun, hors surcouche,
 			//    le retire.
-			if (panneauReclame != NKGUI_ID_NONE) {
-				if (!(panneauFocus != NKGUI_ID_NONE && FocusMutation("collant")))
-					panneauFocus = panneauReclame;
-			} else if (panneauClic && !panneauClicNeutre && !FocusMutation("garde"))
-				panneauFocus = NKGUI_ID_NONE;
+			if (panelClaimed != NKGUI_ID_NONE) {
+				if (!(panelFocus != NKGUI_ID_NONE && FocusMutation("collant")))
+					panelFocus = panelClaimed;
+			} else if (panelClick && !panelNeutralClick && !FocusMutation("garde"))
+				panelFocus = NKGUI_ID_NONE;
 			// Fermeture de la chaîne de popups : Échap ferme le niveau le plus
 			// profond ; un clic hors de TOUS les popups (et hors de l'ancre) ferme tout.
 			if (popupDepth > 0) {
-				if (input.KeyPressed(NkGuiKey::Escape)) {
+				if (input.KeyPressed(NkGuiKey::NK_GuiKey_Escape)) {
 					--popupDepth;
 				} else if (input.mouseClicked[0]) {
 					bool inside = NkGuiRectContains(popupAnchor, input.mousePos);
@@ -375,6 +400,7 @@ namespace nkentseu {
 						popupDepth = 0;
 				}
 			}
+
 			// ANTI-GEL : aucun glissement légitime ne conserve activeId bouton RELÂCHÉ.
 			// Si le widget détenant activeId a disparu (hôte redevenu flottant, onglet
 			// caché, fenêtre fermée…) il ne libère jamais activeId et l'occlusion bloque
@@ -392,6 +418,7 @@ namespace nkentseu {
 				activeId = NKGUI_ID_NONE;
 				movingWindowId = NKGUI_ID_NONE;
 			}
+
 			// Fin du drag d'ancrage non abouti (relâché hors DockSpace) : on libère.
 			if (input.mouseReleased[0])
 				movingWindowId = NKGUI_ID_NONE;
@@ -402,7 +429,7 @@ namespace nkentseu {
 			input.wheelH = 0.f;
 			input.ClearPerFrameText(); // texte/touches consommés
 			// (03/12) la sonde des bulles compare l'image FINALE (fenetres fusionnees) a sa reference.
-			NkGuiSondeBullesApresFin(*this);
+			NkGuiBubbleProbeAfterEnd(*this);
 		}
 
 		void NkGuiContext::PushId(const char *s) noexcept {
@@ -477,6 +504,7 @@ namespace nkentseu {
 					layout.maxY = rect.y + rect.h;
 				return rect;
 			}
+
 			// ── HBox : flux horizontal (le curseur avance en X, pas de retour ligne) ──
 			if (layout.flow == 1) {
 				if (w <= 0.f)
@@ -492,6 +520,7 @@ namespace nkentseu {
 					layout.maxY = rect.y + h;
 				return rect;
 			}
+
 			// ── Grid : colonnes régulières, retour ligne automatique tous les gridCols ──
 			if (layout.flow == 2) {
 				const float32 cw = layout.gridColW > 0.f ? layout.gridColW : ContentWidth();
@@ -512,10 +541,12 @@ namespace nkentseu {
 				} else {
 					layout.cursor.x += layout.gridColW + layout.itemSpacingX;
 				}
+
 				if (rect.y + h > layout.maxY)
 					layout.maxY = rect.y + h;
 				return rect;
 			}
+
 			// ── Row : rangée flex horizontale (largeur = cellule pré-calculée, hauteur étirée) ──
 			if (layout.flow == 5) {
 				const float32 cw =
@@ -531,6 +562,7 @@ namespace nkentseu {
 				++layout.flexIdx;
 				return rect;
 			}
+
 			// ── Column : colonne flex verticale (hauteur = cellule pré-calculée, largeur étirée) ──
 			if (layout.flow == 6) {
 				const float32 ch = (layout.flexIdx < layout.flexCount) ? layout.flexSlots[layout.flexIdx]
@@ -546,6 +578,7 @@ namespace nkentseu {
 				++layout.flexIdx;
 				return rect;
 			}
+
 			// ── Flow : comme HBox mais passe à la ligne quand ça déborde la région ──
 			if (layout.flow == 4) {
 				if (w <= 0.f)
@@ -556,6 +589,7 @@ namespace nkentseu {
 					layout.cursor.y += layout.curLineH + layout.itemSpacingY;
 					layout.curLineH = 0.f;
 				}
+
 				const NkRect rect = {layout.cursor.x, layout.cursor.y, w, h};
 				layout.prevItem = rect;
 				layout.cursor.x += w + layout.itemSpacingX;
@@ -567,6 +601,7 @@ namespace nkentseu {
 					layout.maxY = rect.y + h;
 				return rect;
 			}
+
 			// ── Stack : tous les enfants superposés, ancrés dans la boîte stackW×stackH ──
 			if (layout.flow == 3) {
 				if (w <= 0.f)
@@ -585,6 +620,7 @@ namespace nkentseu {
 					layout.maxY = b;
 				return rect; // curseur inchangé → superposition
 			}
+
 			// ── Vertical (défaut) : un item par ligne, le curseur descend ──
 			if (w <= 0.f)
 				w = ContentWidth();
@@ -632,9 +668,11 @@ namespace nkentseu {
 						openNodes[i] = openNodes[openNodes.Size() - 1];
 						openNodes.PopBack();
 					}
+
 					return;
 				}
 			}
+
 			if (open)
 				openNodes.PushBack(id);
 		}
@@ -676,18 +714,18 @@ namespace nkentseu {
 			curSelList = GetId(id);
 			selMask = mask;
 			selCount = count;
-			selMulti = NkGuiHasSelectFlag(flags, NkGuiSelectFlags::MultiSelect);
+			selMulti = NkGuiHasSelectFlag(flags, NkGuiSelectFlags::NK_GuiSelectFlags_Multi_Select);
 			selIdx = 0;
-			const int32 si = FindKey(selKeys, curSelList);
-			selFocus = (si >= 0) ? selFocusStore[si] : -1;
-			selAnchor = (si >= 0) ? selAnchorStore[si] : -1;
+			const int32 selSlot = FindKey(selKeys, curSelList);
+			selFocus = (selSlot >= 0) ? selFocusStore[selSlot] : -1;
+			selAnchor = (selSlot >= 0) ? selAnchorStore[selSlot] : -1;
 
 			// Navigation clavier (seulement si cette liste a le focus).
 			if (activeSelList == curSelList && count > 0 && mask) {
 				int32 nf = selFocus;
-				if (input.KeyPressedRepeat(NkGuiKey::Down))
+				if (input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Down))
 					nf = (nf < 0) ? 0 : (nf + 1 < count ? nf + 1 : count - 1);
-				if (input.KeyPressedRepeat(NkGuiKey::Up))
+				if (input.KeyPressedRepeat(NkGuiKey::NK_GuiKey_Up))
 					nf = (nf < 0) ? 0 : (nf - 1 >= 0 ? nf - 1 : 0);
 				if (nf != selFocus) {
 					selFocus = nf;
@@ -706,7 +744,8 @@ namespace nkentseu {
 						selAnchor = selFocus;
 					}
 				}
-				if (input.KeyPressed(NkGuiKey::Enter) && selFocus >= 0) {
+
+				if (input.KeyPressed(NkGuiKey::NK_GuiKey_Enter) && selFocus >= 0) {
 					if (selMulti)
 						mask[selFocus] = !mask[selFocus];
 					else {
@@ -714,6 +753,7 @@ namespace nkentseu {
 							mask[i] = false;
 						mask[selFocus] = true;
 					}
+
 					selAnchor = selFocus;
 				}
 			}
@@ -724,6 +764,7 @@ namespace nkentseu {
 				return;
 			activeSelList = curSelList;
 			selFocus = idx;
+
 			if (!selMulti) {
 				for (int32 i = 0; i < selCount; ++i)
 					selMask[i] = false;
@@ -748,15 +789,16 @@ namespace nkentseu {
 		}
 
 		void NkGuiContext::EndSelectList() noexcept {
-			const int32 si = FindKey(selKeys, curSelList);
-			if (si >= 0) {
-				selFocusStore[si] = selFocus;
-				selAnchorStore[si] = selAnchor;
+			const int32 selSlot = FindKey(selKeys, curSelList);
+			if (selSlot >= 0) {
+				selFocusStore[selSlot] = selFocus;
+				selAnchorStore[selSlot] = selAnchor;
 			} else {
 				selKeys.PushBack(curSelList);
 				selFocusStore.PushBack(selFocus);
 				selAnchorStore.PushBack(selAnchor);
 			}
+
 			curSelList = NKGUI_ID_NONE;
 			selMask = nullptr;
 			selCount = 0;
@@ -815,12 +857,13 @@ namespace nkentseu {
 		// ═══════════════════════════════════════════════════════════════════
 		//  LE FOCUS DE PANNEAU (2026-10-10) — voir NkGuiContext.h
 		// ═══════════════════════════════════════════════════════════════════
-		void NkGuiContext::PanneauDebut(NkGuiId id, const NkRect &r) noexcept {
-			if (panneauProfondeur < PanneauPileMax) {
-				panneauPile[panneauProfondeur] = id;
-				panneauChampDebut[panneauProfondeur] = inputId;
+		void NkGuiContext::PanelStart(NkGuiId id, const NkRect &r) noexcept {
+			if (panelDepth < PanelStackMax) {
+				panelStack[panelDepth] = id;
+				panelFieldStart[panelDepth] = inputId;
 			}
-			++panneauProfondeur; // au-dela de la pile : compte, pour que PanneauFin reste apparie
+
+			++panelDepth; // au-dela de la pile : compte, pour que PanelEnd reste apparie
 			if (id == NKGUI_ID_NONE)
 				return;
 			// LE CLIC QUI L'ATTEINT : l'entree que voit le panneau (une coquille qui le
@@ -840,57 +883,57 @@ namespace nkentseu {
 						return;
 			if (curPopupLevel < 0 && hoveredWindowId != NKGUI_ID_NONE && hoveredWindowId != curWindowId)
 				return; // une autre fenetre est au-dessus
-			panneauReclame = id;
+			panelClaimed = id;
 		}
 
-		void NkGuiContext::PanneauFin() noexcept {
-			if (panneauProfondeur <= 0)
+		void NkGuiContext::PanelEnd() noexcept {
+			if (panelDepth <= 0)
 				return;
-			--panneauProfondeur;
-			if (panneauProfondeur >= PanneauPileMax)
+			--panelDepth;
+			if (panelDepth >= PanelStackMax)
 				return;
 			// LE CHAMP QUI A PRIS LE FOCUS ICI : `inputId` a change pendant ce panneau. Le
 			// plus INTERIEUR gagne : il se referme le premier, et l'exterieur trouve la
 			// paternite deja ecrite.
-			if (inputId != NKGUI_ID_NONE && inputId != panneauChampDebut[panneauProfondeur] && champPanneauId != inputId) {
-				champPanneauId = inputId;
-				champPanneau = panneauPile[panneauProfondeur];
+			if (inputId != NKGUI_ID_NONE && inputId != panelFieldStart[panelDepth] && fieldPanelId != inputId) {
+				fieldPanelId = inputId;
+				fieldPanel = panelStack[panelDepth];
 			}
 		}
 
-		void NkGuiContext::NoterFrappe() noexcept {
-			const NkGuiId p = PanneauCourant();
-			for (int32 i = 0; i < frappeCountNew; ++i)
-				if (frappePanneauxNew[i] == p)
+		void NkGuiContext::NoteTyped() noexcept {
+			const NkGuiId p = CurrentPanel();
+			for (int32 i = 0; i < typedCountNew; ++i)
+				if (typedPanelsNew[i] == p)
 					return;
-			if (frappeCountNew < FrappeMax)
-				frappePanneauxNew[frappeCountNew++] = p;
+			if (typedCountNew < TypedMax)
+				typedPanelsNew[typedCountNew++] = p;
 			else // trop de champs a la fois : on ne sait plus a qui -- « ailleurs » pour tous
-				frappePanneauxNew[FrappeMax - 1] = NKGUI_ID_NONE;
+				typedPanelsNew[TypedMax - 1] = NKGUI_ID_NONE;
 		}
 
-		bool NkGuiContext::TexteEnFrappeHors(NkGuiId id) const noexcept {
-			bool chezLui = false, ailleurs = false;
-			for (int32 i = 0; i < frappeCount; ++i)
-				(frappePanneaux[i] == id ? chezLui : ailleurs) = true;
-			for (int32 i = 0; i < frappeCountNew; ++i)
-				(frappePanneauxNew[i] == id ? chezLui : ailleurs) = true;
+		bool NkGuiContext::TypedTextOutside(NkGuiId id) const noexcept {
+			bool atIt = false, elsewhere = false;
+			for (int32 i = 0; i < typedCount; ++i)
+				(typedPanels[i] == id ? atIt : elsewhere) = true;
+			for (int32 i = 0; i < typedCountNew; ++i)
+				(typedPanelsNew[i] == id ? atIt : elsewhere) = true;
 			if (inputId != NKGUI_ID_NONE) // un champ de NKGui : son panneau, s'il est connu
-				((champPanneauId == inputId && champPanneau == id) ? chezLui : ailleurs) = true;
-			if (ailleurs)
+				((fieldPanelId == inputId && fieldPanel == id) ? atIt : elsewhere) = true;
+			if (elsewhere)
 				return true;
 			// contre-epreuve : la paternite ignoree, un texte en frappe chez lui compte comme ailleurs
-			return chezLui && FocusMutation("proprietaire");
+			return atIt && FocusMutation("proprietaire");
 		}
 
-		bool NkGuiContext::PanneauAuClavier(NkGuiId id) const noexcept {
-			if (id == NKGUI_ID_NONE || panneauFocus != id)
+		bool NkGuiContext::KeyboardPanel(NkGuiId id) const noexcept {
+			if (id == NKGUI_ID_NONE || panelFocus != id)
 				return false;
 			if (popupDepth > 0) // un menu ouvert a le clavier (Echap, fleches, Entree)
 				return false;
-			if (input.saisieReservee || input.saisieReserveePrec) // une modale l'a reserve
+			if (input.inputReserved || input.inputReservedPrev) // une modale l'a reserve
 				return false;
-			if (TexteEnFrappeHors(id) && !FocusMutation("frappe"))
+			if (TypedTextOutside(id) && !FocusMutation("frappe"))
 				return false;
 			return true;
 		}
@@ -899,7 +942,7 @@ namespace nkentseu {
 										  float32 repeatDelayOverride, float32 repeatRateOverride, bool *outHovered,
 										  bool *outHeld) noexcept {
 			const bool hovered = ItemHoverable(r, id); // respecte le z-ordre
-			const bool repeat = NkGuiHasFlag(flags, NkGuiButtonFlags::Repeat);
+			const bool repeat = NkGuiHasFlag(flags, NkGuiButtonFlags::NK_GuiButtonFlags_Repeat);
 
 			bool pressed = false;
 			if (hovered && input.mouseClicked[0]) {
@@ -910,7 +953,7 @@ namespace nkentseu {
 
 			const bool held = (activeId == id);
 			if (held) {
-				interact = NkGuiInteract::EditWidget;
+				interact = NkGuiInteract::NK_GuiInteract_Edit_Widget;
 				// Rafale : déclenchements typematic tant que maintenu DANS le rect.
 				if (repeat && input.mouseDown[0] && NkGuiRectContains(r, input.mousePos)) {
 					const float32 rd = repeatDelayOverride >= 0.f ? repeatDelayOverride : repeatDelay;
@@ -919,6 +962,7 @@ namespace nkentseu {
 					if (NkGuiCalcTypematic(t1 - input.dt, t1, rd, rr) > 0)
 						pressed = true;
 				}
+
 				if (input.mouseReleased[0]) {
 					// Sans Repeat : clic validé au relâchement DANS le rect.
 					if (!repeat && NkGuiRectContains(r, input.mousePos))
@@ -926,7 +970,7 @@ namespace nkentseu {
 					activeId = NKGUI_ID_NONE;
 				}
 			} else if (hovered) {
-				interact = NkGuiInteract::HoverWidget;
+				interact = NkGuiInteract::NK_GuiInteract_Hover_Widget;
 			}
 
 			if (outHovered)
@@ -946,8 +990,8 @@ namespace nkentseu {
 		// NKUIEditor. Ajouter un jeton = une ligne ici + un champ dans la struct ;
 		// le banc temoin verifie que les deux restent en phase.
 		namespace {
-#define NKGUI_TOK_C(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::Color, static_cast<uint16>(offsetof(NkGuiTheme, field))}
-#define NKGUI_TOK_S(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::Scalar, static_cast<uint16>(offsetof(NkGuiTheme, field))}
+#define NKGUI_TOK_C(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Color, static_cast<uint16>(offsetof(NkGuiTheme, field))}
+#define NKGUI_TOK_S(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Scalar, static_cast<uint16>(offsetof(NkGuiTheme, field))}
 
 			const NkGuiTokenDesc kTokens[] = {
 				// surfaces
@@ -1007,6 +1051,7 @@ namespace nkentseu {
 					++a;
 					++b;
 				}
+
 				return *a == *b;
 			}
 
@@ -1026,14 +1071,14 @@ namespace nkentseu {
 		}
 
 		NkColor *NkGuiThemeColor(NkGuiTheme &theme, const char *name) noexcept {
-			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::Color);
+			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::NK_GuiTokenType_Color);
 			if (!d)
 				return nullptr;
 			return reinterpret_cast<NkColor *>(reinterpret_cast<uint8 *>(&theme) + d->offset);
 		}
 
 		float32 *NkGuiThemeScalar(NkGuiTheme &theme, const char *name) noexcept {
-			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::Scalar);
+			const NkGuiTokenDesc *d = NkGuiFindTok(name, NkGuiTokenType::NK_GuiTokenType_Scalar);
 			if (!d)
 				return nullptr;
 			return reinterpret_cast<float32 *>(reinterpret_cast<uint8 *>(&theme) + d->offset);

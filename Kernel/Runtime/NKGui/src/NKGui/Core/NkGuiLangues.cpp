@@ -17,27 +17,27 @@ namespace nkentseu {
 		namespace {
 
 			struct Table {
-					const NkGuiTraduction *t = nullptr;
+					const NkGuiTranslation *t = nullptr;
 					int32 n = 0;
 			};
 
 			struct Surcharge {
-					NkString cle;
+					NkString key;
 					int32 lang = 0;
-					NkString texte;
+					NkString text;
 			};
 
-			struct Etat {
+			struct State {
 					static const int32 kTablesMax = 8;
 					Table tables[kTablesMax];
 					int32 nbTables = 0;
 					NkVector<Surcharge> surcharges;
-					int32 langue = 0;
-					NkGuiLanguesRapport rap;
+					int32 language = 0;
+					NkGuiLanguagesReport rap;
 			};
 
-			Etat &E() noexcept {
-				static Etat e;
+			State &E() noexcept {
+				static State e;
 				return e;
 			}
 
@@ -58,95 +58,97 @@ namespace nkentseu {
 					++a;
 					++b;
 				}
+
 				return *a == '\0' && *b == '\0';
 			}
 
 		} // namespace
 
-		const char *NkGuiCodeLangue(int32 lang) noexcept {
-			static const char *c[kNkGuiLangues] = {"fr", "en", "es", "pt", "de", "it", "ru", "gom"};
-			return (lang >= 0 && lang < kNkGuiLangues) ? c[lang] : "en";
+		const char *NkGuiLanguageCode(int32 lang) noexcept {
+			static const char *c[kNkGuiLanguages] = {"fr", "en", "es", "pt", "de", "it", "ru", "gom"};
+			return (lang >= 0 && lang < kNkGuiLanguages) ? c[lang] : "en";
 		}
 
-		const char *const *NkGuiNomsLangues() noexcept {
+		const char *const *NkGuiLanguageNames() noexcept {
 			// Chaque langue dans SA propre langue : c'est ainsi qu'un utilisateur
 			// retrouve la sienne dans une liste qu'il ne sait pas lire.
-			static const char *n[kNkGuiLangues] = {"Français", "English",  "Español", "Português",
+			static const char *n[kNkGuiLanguages] = {"Français", "English",  "Español", "Português",
 												   "Deutsch",  "Italiano", "Русский", "Ghɔmáláʼ"};
 			return n;
 		}
 
-		int32 NkGuiLangue() noexcept {
-			return E().langue;
+		int32 NkGuiLanguage() noexcept {
+			return E().language;
 		}
 
-		void NkGuiPoserLangue(int32 lang) noexcept {
-			E().langue = (lang >= 0 && lang < kNkGuiLangues) ? lang : 0;
+		void NkGuiSetLanguage(int32 lang) noexcept {
+			E().language = (lang >= 0 && lang < kNkGuiLanguages) ? lang : 0;
 		}
 
-		bool NkGuiPoserTableLangues(const NkGuiTraduction *table, int32 nb) noexcept {
-			Etat &e = E();
-			if (!table || nb <= 0 || e.nbTables >= Etat::kTablesMax)
+		bool NkGuiSetLanguageTable(const NkGuiTranslation *table, int32 nb) noexcept {
+			State &e = E();
+			if (!table || nb <= 0 || e.nbTables >= State::kTablesMax)
 				return false;
 			e.tables[e.nbTables].t = table;
 			e.tables[e.nbTables].n = nb;
 			++e.nbTables;
 			e.rap.tables = e.nbTables;
-			e.rap.entrees += nb;
+			e.rap.entries += nb;
 			return true;
 		}
 
-		void NkGuiOublierTablesLangues() noexcept {
-			Etat &e = E();
-			for (int32 i = 0; i < Etat::kTablesMax; ++i)
+		void NkGuiForgetLanguageTables() noexcept {
+			State &e = E();
+			for (int32 i = 0; i < State::kTablesMax; ++i)
 				e.tables[i] = Table();
 			e.nbTables = 0;
 			e.rap.tables = 0;
-			e.rap.entrees = 0;
+			e.rap.entries = 0;
 		}
 
-		bool NkGuiSurcharger(const char *cle, int32 lang, const char *texte) noexcept {
-			if (!cle || !*cle || !texte || lang < 0 || lang >= kNkGuiLangues)
+		bool NkGuiOverride(const char *key, int32 lang, const char *text) noexcept {
+			if (!key || !*key || !text || lang < 0 || lang >= kNkGuiLanguages)
 				return false;
-			Etat &e = E();
+			State &e = E();
 			for (uint32 i = 0; i < (uint32)e.surcharges.Size(); ++i) {
-				if (e.surcharges[i].lang == lang && Eq(e.surcharges[i].cle.CStr(), cle)) {
+				if (e.surcharges[i].lang == lang && Eq(e.surcharges[i].key.CStr(), key)) {
 					// REMPLACE : deux fichiers peuvent porter la meme cle, et le
 					// dernier lu doit gagner -- c'est ce qui permet a un reglage
 					// personnel (`~/.nkcode/lang/`) de battre celui du depot.
-					e.surcharges[i].texte = NkString(texte);
+					e.surcharges[i].text = NkString(text);
 					return true;
 				}
 			}
+
 			Surcharge s;
-			s.cle = NkString(cle);
+			s.key = NkString(key);
 			s.lang = lang;
-			s.texte = NkString(texte);
+			s.text = NkString(text);
 			e.surcharges.PushBack(s);
 			e.rap.surcharges = (int32)e.surcharges.Size();
 			return true;
 		}
 
-		void NkGuiOublierSurcharges() noexcept {
-			Etat &e = E();
+		void NkGuiForgetOverrides() noexcept {
+			State &e = E();
 			e.surcharges.Clear();
 			e.rap.surcharges = 0;
 		}
 
-		const char *NkGuiTexteLangue(const char *cle) noexcept {
-			Etat &e = E();
-			++e.rap.demandes;
-			if (!cle || !*cle)
+		const char *NkGuiLanguageText(const char *key) noexcept {
+			State &e = E();
+			++e.rap.requests;
+			if (!key || !*key)
 				return "";
-			const int32 L = e.langue;
+			const int32 L = e.language;
 
 			// 1. LA SURCHARGE, d'abord : c'est ce qui permet de corriger un libelle
 			//    sans recompiler, et donc a quelqu'un qui n'est pas developpeur de
 			//    corriger sa propre langue.
 			for (uint32 i = 0; i < (uint32)e.surcharges.Size(); ++i) {
-				if (e.surcharges[i].lang == L && Eq(e.surcharges[i].cle.CStr(), cle)) {
-					++e.rap.serviesParSurcharge;
-					return e.surcharges[i].texte.CStr();
+				if (e.surcharges[i].lang == L && Eq(e.surcharges[i].key.CStr(), key)) {
+					++e.rap.servedByOverride;
+					return e.surcharges[i].text.CStr();
 				}
 			}
 
@@ -154,20 +156,21 @@ namespace nkentseu {
 			for (int32 t = 0; t < e.nbTables; ++t) {
 				const Table &tb = e.tables[t];
 				for (int32 i = 0; i < tb.n; ++i) {
-					if (!Eq(tb.t[i].cle, cle))
+					if (!Eq(tb.t[i].key, key))
 						continue;
 					const char *s = tb.t[i].s[L];
 					if (s && *s) {
-						++e.rap.serviesParTable;
+						++e.rap.servedByTable;
 						return s;
 					}
+
 					// 3. L'ANGLAIS, quand la colonne demandee est vide. Une colonne
 					//    vide veut dire « pas encore traduit », pas « rien a
 					//    afficher » : rendre l'anglais laisse l'interface UTILISABLE
 					//    pendant qu'on traduit.
 					const char *en = tb.t[i].s[1];
 					if (en && *en) {
-						++e.rap.repliAnglais;
+						++e.rap.englishFallback;
 						return en;
 					}
 					break;
@@ -176,76 +179,78 @@ namespace nkentseu {
 
 			// 4. LA CLE. Voir l'en-tete : laid, visible, corrigeable -- tout ce
 			//    qu'une chaine vide n'est pas.
-			++e.rap.repliCle;
-			e.rap.derniereSansTraduction = NkString(cle);
-			return cle;
+			++e.rap.keyFallback;
+			e.rap.lastWithoutTranslation = NkString(key);
+			return key;
 		}
 
-		uint32 NkGuiChargerSurcharges(const char *texte, uint32 taille, int32 lang) noexcept {
-			if (!texte || taille == 0u || lang < 0 || lang >= kNkGuiLangues)
+		uint32 NkGuiLoadOverrides(const char *text, uint32 size, int32 lang) noexcept {
+			if (!text || size == 0u || lang < 0 || lang >= kNkGuiLanguages)
 				return 0u;
-			uint32 retenues = 0u;
+			uint32 kept = 0u;
 			uint32 i = 0u;
-			while (i < taille) {
+
+			while (i < size) {
 				// La ligne : de `i` au prochain saut. On accepte LF et CRLF sans le
 				// dire -- un fichier de traduction voyage entre machines, et le faire
 				// echouer sur un retour chariot serait une cruaute gratuite.
-				uint32 fin = i;
-				while (fin < taille && texte[fin] != '\n')
-					++fin;
-				uint32 d = i, f = fin;
-				while (f > d && (texte[f - 1] == '\r' || texte[f - 1] == ' ' || texte[f - 1] == '\t'))
+				uint32 end = i;
+				while (end < size && text[end] != '\n')
+					++end;
+				uint32 d = i, f = end;
+				while (f > d && (text[f - 1] == '\r' || text[f - 1] == ' ' || text[f - 1] == '\t'))
 					--f;
-				while (d < f && (texte[d] == ' ' || texte[d] == '\t'))
+				while (d < f && (text[d] == ' ' || text[d] == '\t'))
 					++d;
-				i = fin + 1u;
+				i = end + 1u;
 				if (d >= f)
 					continue; // ligne vide
-				if (texte[d] == '#' || (texte[d] == '/' && d + 1 < f && texte[d + 1] == '/'))
+				if (text[d] == '#' || (text[d] == '/' && d + 1 < f && text[d + 1] == '/'))
 					continue; // commentaire
 				// LE PREMIER `=` SEULEMENT. Une valeur a parfaitement le droit d'en
 				// contenir (`raccourci=Ctrl+= pour agrandir`) : couper au dernier, ou
 				// refuser la ligne, perdrait des libelles legitimes en silence.
 				uint32 eq = d;
-				while (eq < f && texte[eq] != '=')
+				while (eq < f && text[eq] != '=')
 					++eq;
 				if (eq >= f)
 					continue; // pas de `=` : ce n'est pas une paire
 				uint32 kf = eq;
-				while (kf > d && (texte[kf - 1] == ' ' || texte[kf - 1] == '\t'))
+				while (kf > d && (text[kf - 1] == ' ' || text[kf - 1] == '\t'))
 					--kf;
 				uint32 vd = eq + 1u;
-				while (vd < f && (texte[vd] == ' ' || texte[vd] == '\t'))
+				while (vd < f && (text[vd] == ' ' || text[vd] == '\t'))
 					++vd;
 				if (kf <= d)
 					continue; // cle vide
-				NkString cle(texte + d, (NkString::SizeType)(kf - d));
-				NkString val(texte + vd, (NkString::SizeType)(f - vd));
-				if (NkGuiSurcharger(cle.CStr(), lang, val.CStr()))
-					++retenues;
+				NkString key(text + d, (NkString::SizeType)(kf - d));
+				NkString val(text + vd, (NkString::SizeType)(f - vd));
+				if (NkGuiOverride(key.CStr(), lang, val.CStr()))
+					++kept;
 			}
-			return retenues;
+
+			return kept;
 		}
 
-		NkString NkGuiFormeStable(const NkString &texte) noexcept {
-			const char *s = texte.CStr();
+		NkString NkGuiStableShape(const NkString &text) noexcept {
+			const char *s = text.CStr();
 			if (s && s[0] == '@' && s[1] == 't' && s[2] == ':' && s[3] != '\0')
 				return NkString(s + 3);
-			return texte;
+			return text;
 		}
 
-		const NkGuiLanguesRapport &NkGuiLanguesReleve() noexcept {
+		const NkGuiLanguagesReport &NkGuiLanguagesSnapshot() noexcept {
 			return E().rap;
 		}
 
-		void NkGuiLanguesRemiseAZero() noexcept {
-			Etat &e = E();
-			e.rap.demandes = 0;
-			e.rap.serviesParSurcharge = 0;
-			e.rap.serviesParTable = 0;
-			e.rap.repliAnglais = 0;
-			e.rap.repliCle = 0;
-			e.rap.derniereSansTraduction = NkString();
+		void NkGuiLanguagesResetToZero() noexcept {
+			State &e = E();
+			e.rap.requests = 0;
+			e.rap.servedByOverride = 0;
+			e.rap.servedByTable = 0;
+			e.rap.englishFallback = 0;
+			e.rap.keyFallback = 0;
+			e.rap.lastWithoutTranslation = NkString();
 		}
 
 	} // namespace nkgui

@@ -1,10 +1,17 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    NkGuiInput.h
-// @Brief   État d'entrée NKGui par frame (alimenté par le backend NKEvent).
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiInput.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'état des entrées d'une image (souris, clavier, texte, molette), rempli par le dorsal d'événements.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"
@@ -15,6 +22,15 @@ namespace nkentseu {
 		// Nombre de déclenchements « typematic » (rafale) franchis cette frame,
 		// entre les durées d'appui t0 (frame précédente) et t1 (actuelle), pour un
 		// délai initial `delay` puis une cadence `rate`. (Façon ImGui.)
+		/**
+		 * @fn NkGuiCalcTypematic
+		 * @brief Compte les déclenchements en rafale (répétition au maintien) franchis pendant cette image.
+		 * @param t0 Durée d'appui à l'image précédente, en secondes.
+		 * @param t1 Durée d'appui à l'image actuelle, en secondes ; 0 à l'image de l'appui.
+		 * @param delay Délai avant la première répétition, en secondes.
+		 * @param rate Intervalle entre deux répétitions, en secondes.
+		 * @return Le nombre de répétitions franchies entre t0 et t1 ; 0 à l'image de l'appui (traitée par le clic).
+		 */
 		NKENTSEU_NKGUI_API_INLINE int32 NkGuiCalcTypematic(float32 t0, float32 t1, float32 delay,
 														   float32 rate) noexcept {
 			if (t1 == 0.f)
@@ -28,15 +44,21 @@ namespace nkentseu {
 			return c1 - c0;
 		}
 
+		/**
+		 * @struct NkGuiInput
+		 * @brief L'état d'entrée d'une image (souris, molette, touches, texte, composition), posé par l'application
+		 * puis lu par les widgets.
+		 * @note L'application écrit l'état brut avant NkGuiContext::BeginFrame, qui appelle NkGuiInput::NewFrame.
+		 */
 		struct NKENTSEU_NKGUI_CLASS_EXPORT NkGuiInput {
-				static constexpr int32 KeyCount = static_cast<int32>(NkGuiKey::Count);
+				static constexpr int32 KeyCount = static_cast<int32>(NkGuiKey::NK_GuiKey_Count);
 
 				NkVec2 mousePos{0.f, 0.f};
 				/// Le deplacement depuis l'image precedente. DERIVE par `NewFrame`,
 				/// jamais pose par l'application — cf. le bloc qui le calcule.
 				NkVec2 mouseDelta{0.f, 0.f};
-				NkVec2 mousePosPrec{0.f, 0.f}; ///< la position de l'image d'avant
-				bool posPrecValide = false;	   ///< faux tant qu'il n'y a pas eu d'image
+				NkVec2 mousePosPrev{0.f, 0.f}; ///< la position de l'image d'avant
+				bool prevPosValid = false;	   ///< faux tant qu'il n'y a pas eu d'image
 				bool mouseDown[3] = {}; ///< 0=gauche 1=droit 2=milieu (brut, posé par l'app)
 				bool mousePrev[3] = {};
 				bool mouseClicked[3] = {};
@@ -64,64 +86,81 @@ namespace nkentseu {
 				// ⚠️ ECRIRE `mouseDown[i]` DIRECTEMENT RESTE PERMIS (les applications qui ont leur
 				//    propre boucle, les bancs, la coquille qui consomme un geste en cours d'image) :
 				//    la file ne change rien pour qui ne s'en sert pas.
-				struct NkGuiBoutonEv {
-						uint8 bouton = 0;
-						bool bas = false;
-						bool attendu = false; ///< elle a deja attendu une image (comptee une fois)
+				/**
+				 * @struct NkGuiButtonEv
+				 * @brief Une transition de bouton de souris en attente dans la file, avec la position où elle a eu
+				 * lieu.
+				 */
+				struct NkGuiButtonEv {
+						uint8 button = 0;
+						bool bottom = false;
+						bool expected = false; ///< elle a deja attendu une image (comptee une fois)
 						NkVec2 pos{0.f, 0.f};
 				};
-				static constexpr int32 kFileBoutons = 24;
-				NkGuiBoutonEv fileBoutons[kFileBoutons] = {};
-				int32 fileBoutonsN = 0;
-				bool posForcee = false;		 ///< `mousePos` porte, cette image, la position d'une transition
-				NkVec2 posForceeA{0.f, 0.f}; ///< ... celle-ci
-				NkVec2 posBrute{0.f, 0.f};	 ///< ... et voici la position reelle, a rendre a l'image suivante
-				uint32 clicsComprimes = 0;	 ///< transitions qui ont du attendre l'image suivante (journal de session)
+				static constexpr int32 kFileButtons = 24;
+				NkGuiButtonEv fileButtons[kFileButtons] = {};
+				int32 fileButtonsN = 0;
+				bool posForced = false;		 ///< `mousePos` porte, cette image, la position d'une transition
+				NkVec2 posForcedA{0.f, 0.f}; ///< ... celle-ci
+				NkVec2 posRaw{0.f, 0.f};	 ///< ... et voici la position reelle, a rendre a l'image suivante
+				uint32 compressedClicks = 0;	 ///< transitions qui ont du attendre l'image suivante (journal de session)
 
-				/// Un bouton de souris vient de changer (0 gauche, 1 droit, 2 milieu), a la position
-				/// courante. A appeler par l'hote pendant le pompage, A LA PLACE de `mouseDown[i] = ...`.
-				void AddMouseButtonEvent(int32 bouton, bool bas) noexcept {
-					if (bouton < 0 || bouton >= 3)
+				/**
+				 * @fn AddMouseButtonEvent
+				 * @brief Un bouton de souris vient de changer (0 gauche, 1 droit, 2 milieu), a la position
+				 * courante. A appeler par l'hote pendant le pompage, A LA PLACE de `mouseDown[i] = ...`.
+				 * @param button Le bouton : 0 gauche, 1 droit, 2 milieu ; toute autre valeur est ignorée.
+				 * @param bottom Vrai à l'appui, faux au relâchement.
+				 */
+				void AddMouseButtonEvent(int32 button, bool bottom) noexcept {
+					if (button < 0 || button >= 3)
 						return;
-					if (fileBoutonsN >= kFileBoutons) { // file pleine (jamais vu) : l'etat final reste juste
-						mouseDown[bouton] = bas;
-						int32 garde = 0;
-						for (int32 k = 0; k < fileBoutonsN; ++k)
-							if (fileBoutons[k].bouton != static_cast<uint8>(bouton))
-								fileBoutons[garde++] = fileBoutons[k];
-						fileBoutonsN = garde;
+					if (fileButtonsN >= kFileButtons) { // file pleine (jamais vu) : l'etat final reste juste
+						mouseDown[button] = bottom;
+						int32 guard = 0;
+						for (int32 k = 0; k < fileButtonsN; ++k)
+							if (fileButtons[k].button != static_cast<uint8>(button))
+								fileButtons[guard++] = fileButtons[k];
+						fileButtonsN = guard;
 						return;
 					}
-					NkGuiBoutonEv &e = fileBoutons[fileBoutonsN++];
-					e.bouton = static_cast<uint8>(bouton);
-					e.bas = bas;
-					e.attendu = false;
+					NkGuiButtonEv &e = fileButtons[fileButtonsN++];
+					e.button = static_cast<uint8>(button);
+					e.bottom = bottom;
+					e.expected = false;
 					e.pos = mousePos;
 				}
-				/// Vide la file (la porte d'inertie des sondes : une entree qui ne doit pas agir).
+				/**
+				 * @fn ClearMouseButtonEvents
+				 * @brief Vide la file (la porte d'inertie des sondes : une entree qui ne doit pas agir).
+				 */
 				void ClearMouseButtonEvents() noexcept {
-					fileBoutonsN = 0;
+					fileButtonsN = 0;
 				}
-				/// (12/12) LE RELACHEMENT QUI NE VIENDRA PAS. La fenetre perd le clavier, ou le systeme
-				/// prend la souris (deplacement, redimensionnement natifs) : c'est lui qui recoit le
-				/// relachement, pas nous. Sans ceci `mouseDown` restait vrai jusqu'au clic suivant, et
-				/// l'application croyait tenir un geste sans fin.
-				/// ⚠️ LA POSITION SORT DE LA FENETRE : un bouton valide au relachement ne doit pas
-				///    prendre cet abandon pour un clic. Le prochain mouvement la ramene.
-				/// Rend le nombre de boutons qui etaient tenus.
-				int32 RelacherBoutons() noexcept {
-					int32 tenus = 0;
-					fileBoutonsN = 0;
+				/**
+				 * @fn ReleaseButtons
+				 * @brief (12/12) LE RELACHEMENT QUI NE VIENDRA PAS. La fenetre perd le clavier, ou le systeme
+				 * prend la souris (deplacement, redimensionnement natifs) : c'est lui qui recoit le
+				 * relachement, pas nous. Sans ceci `mouseDown` restait vrai jusqu'au clic suivant, et
+				 * l'application croyait tenir un geste sans fin.
+				 * ⚠️ LA POSITION SORT DE LA FENETRE : un bouton valide au relachement ne doit pas
+				 *    prendre cet abandon pour un clic. Le prochain mouvement la ramene.
+				 * Rend le nombre de boutons qui etaient tenus.
+				 * @return Le nombre de boutons qui étaient tenus.
+				 */
+				int32 ReleaseButtons() noexcept {
+					int32 held = 0;
+					fileButtonsN = 0;
 					for (int32 i = 0; i < 3; ++i)
 						if (mouseDown[i]) {
 							mouseDown[i] = false;
-							++tenus;
+							++held;
 						}
-					if (tenus > 0) {
+					if (held > 0) {
 						mousePos = {-100000.f, -100000.f};
-						posForcee = false;
+						posForced = false;
 					}
-					return tenus;
+					return held;
 				}
 				float32 clickTime[3] = {-1.f, -1.f, -1.f}; ///< temps depuis le dernier clic (détection interne)
 				NkVec2 clickPos[3] = {}; ///< POSITION du dernier clic — cf. kDblMaxDist
@@ -137,16 +176,23 @@ namespace nkentseu {
 				float32 wheelPending = 0.f; ///< molette differee (AddWheelDeferred), fusionnee au NewFrame
 				// ── LA MOLETTE RESERVEE (2026-09-05) ──────────────────────────────
 				// Un menu contextuel ou un popup OUVERT possede la molette : quand il
-				// s'est declare (`ReserverMolette`, re-arme a chaque image tant qu'il est
+				// s'est declare (`ReserveWheel`, re-arme a chaque image tant qu'il est
 				// ouvert), NewFrame met la molette DE COTE (`wheelReserve`) et tout ce qui
 				// lit `wheel` voit zero -- la toile derriere ne defile plus « a travers »
 				// le menu, meme quand le pointeur est hors du menu (Lunacy fait pareil).
 				// Le menu / popup lit `wheelReserve`. Une image de retard a l'ouverture.
-				bool moletteReservee = false;
+				bool wheelIsReserved = false;
 				float32 wheelReserve = 0.f;
 				float32 wheelHReserve = 0.f;
-				void ReserverMolette() noexcept {
-					moletteReservee = true;
+				/**
+				 * @fn ReserveWheel
+				 * @brief Déclare, pour cette image, que le menu ou le popup ouvert possède la molette : les autres
+				 * lecteurs de `wheel` voient zéro.
+				 * @note À re-armer à chaque image tant que le menu est ouvert ; une image de retard à l'ouverture. Le
+				 *       menu lit `wheelReserve`.
+				 */
+				void ReserveWheel() noexcept {
+					wheelIsReserved = true;
 				}
 
 				// ── LA SAISIE RESERVEE PAR UNE MODALE (2026-09-05) ────────────────
@@ -157,16 +203,23 @@ namespace nkentseu {
 				//    deselectionnait, zoomait, supprimait -- sous un dialogue ouvert.
 				// C'est le patron de la molette, une famille plus haut : celui qui est ouvert se
 				// DECLARE a chaque image ; `NewFrame` reporte la declaration de l'image
-				// precedente dans `saisieReserveePrec`, que l'HOTE lit AVANT de dessiner ses
+				// precedente dans `inputReservedPrev`, que l'HOTE lit AVANT de dessiner ses
 				// panneaux -- il neutralise alors souris, molette, caracteres et TOUCHES pour eux,
 				// et rend l'entree reelle a l'overlay ou vit la modale.
 				// ⚠️ UNE IMAGE DE RETARD A L'OUVERTURE, comme la molette : l'image ou la modale
 				//    s'ouvre a deja ete vue par les panneaux. C'est le clic qui OUVRE, et il
 				//    appartient de toute facon a ce qui l'a declenche.
-				bool saisieReservee = false;	 ///< declaree CETTE image (a re-armer tant qu'on est ouvert)
-				bool saisieReserveePrec = false; ///< ce que l'image precedente a declare -- ce que l'hote lit
-				void ReserverSaisie() noexcept {
-					saisieReservee = true;
+				bool inputReserved = false;	 ///< declaree CETTE image (a re-armer tant qu'on est ouvert)
+				bool inputReservedPrev = false; ///< ce que l'image precedente a declare -- ce que l'hote lit
+				/**
+				 * @fn ReserveInput
+				 * @brief Déclare, pour cette image, qu'une modale ouverte possède la saisie : l'hôte neutralise
+				 * souris, molette, caractères et touches pour ses panneaux.
+				 * @note À re-armer à chaque image tant que la modale est ouverte ; l'hôte lit `inputReservedPrev`
+				 *       (une image de retard).
+				 */
+				void ReserveInput() noexcept {
+					inputReserved = true;
 				}
 				float32 dt = 0.f;
 
@@ -191,11 +244,22 @@ namespace nkentseu {
 				bool wantPaste = false;
 				bool wantSelectAll = false;
 
+				/**
+				 * @fn PushChar
+				 * @brief Ajoute un caractère tapé à la file de l'image.
+				 * @param cp Le point de code Unicode ; ignoré au-delà de 32 caractères par image.
+				 */
 				void PushChar(uint32 cp) noexcept {
 					if (charCount < 32)
 						chars[charCount++] = cp;
 				}
 
+				/**
+				 * @fn SetKey
+				 * @brief Pose l'état d'une touche.
+				 * @param k La touche.
+				 * @param down Vrai si elle est enfoncée.
+				 */
 				void SetKey(NkGuiKey k, bool down) noexcept {
 					keyDown[static_cast<int32>(k)] = down;
 				}
@@ -204,6 +268,11 @@ namespace nkentseu {
 				// appeler par l'app pendant le pompage d'events. NewFrame le fusionne
 				// avec la détection interne (certaines plateformes n'envoient pas un
 				// 2e mouseDown — d'où l'injection explicite).
+				/**
+				 * @fn SetDoubleClick
+				 * @brief Signale un double-clic venu de la plateforme, en plus de la détection interne.
+				 * @param button Le bouton : 0 gauche, 1 droit, 2 milieu ; toute autre valeur est ignorée.
+				 */
 				void SetDoubleClick(int32 button) noexcept {
 					if (button >= 0 && button < 3)
 						dblClickPending[button] = true;
@@ -215,6 +284,11 @@ namespace nkentseu {
 				// d'être lue. Même patron que SetDoubleClick : différée, fusionnée
 				// au NewFrame suivant. (Mesuré 2026-08-17 : sonde --dragdrop-test,
 				// défilement jamais appliqué depuis l'overlay.)
+				/**
+				 * @fn AddWheelDeferred
+				 * @brief Ajoute un défilement de molette appliqué à la prochaine image (NkGuiInput::NewFrame).
+				 * @param delta Le défilement vertical, dans l'unité de `wheel`, ajouté tel quel.
+				 */
 				void AddWheelDeferred(float32 delta) noexcept {
 					wheelPending += delta;
 				}
@@ -229,6 +303,13 @@ namespace nkentseu {
 				char composition[CompositionCapacity] = {};
 				int32 compositionCursor = 0; ///< en CODE POINTS depuis le debut de la composition
 
+				/**
+				 * @fn SetComposition
+				 * @brief Pose le texte de composition de l'IME en cours ; le champ focalisé le dessine souligné.
+				 * @param utf8 Le texte UTF-8, tronqué à CompositionCapacity - 1 octets ; nul vaut une composition
+				 *        vide.
+				 * @param cursor Position du curseur dans la composition, en points de code.
+				 */
 				void SetComposition(const char *utf8, int32 cursor) noexcept {
 					int32 n = 0;
 					if (utf8 != nullptr) {
@@ -241,16 +322,34 @@ namespace nkentseu {
 					compositionCursor = cursor < 0 ? 0 : cursor;
 				}
 
+				/**
+				 * @fn ClearComposition
+				 * @brief Efface la composition de l'IME (à sa fin).
+				 */
 				void ClearComposition() noexcept {
 					composition[0] = '\0';
 					compositionCursor = 0;
 				}
 
+				/**
+				 * @fn HasComposition
+				 * @brief Indique si une composition de l'IME est en cours.
+				 * @return Vrai si la composition n'est pas vide.
+				 */
 				bool HasComposition() const noexcept {
 					return composition[0] != '\0';
 				}
 
 				// Vrai à l'appui PUIS en répétition au maintien (flèches, backspace…).
+				/**
+				 * @fn KeyPressedRepeat
+				 * @brief Vrai à l'appui d'une touche, puis en répétition tant qu'elle est maintenue (flèches, retour
+				 * arrière).
+				 * @param k La touche.
+				 * @param delay Délai avant la première répétition, en secondes.
+				 * @param rate Intervalle entre deux répétitions, en secondes.
+				 * @return Vrai à l'image de l'appui et à chaque répétition franchie.
+				 */
 				bool KeyPressedRepeat(NkGuiKey k, float32 delay = 0.30f, float32 rate = 0.04f) const noexcept {
 					const int32 i = static_cast<int32>(k);
 					if (keyInit[i])
@@ -261,16 +360,28 @@ namespace nkentseu {
 				}
 
 				// Vrai uniquement à l'appui (one-shot).
+				/**
+				 * @fn KeyPressed
+				 * @brief Vrai seulement à l'image de l'appui d'une touche.
+				 * @param k La touche.
+				 * @return Vrai si la touche vient d'être enfoncée.
+				 */
 				bool KeyPressed(NkGuiKey k) const noexcept {
 					return keyInit[static_cast<int32>(k)];
 				}
 
 				// Transitions souris + durées d'appui (souris + touches). Appelé par
 				// NkGuiContext::BeginFrame APRÈS que l'app ait posé l'état brut.
+				/**
+				 * @fn NewFrame
+				 * @brief Calcule les transitions de la souris et les durées d'appui ; applique la molette différée et
+				 * les réservations.
+				 * @note Appelé par NkGuiContext::BeginFrame, APRÈS que l'application a posé l'état brut.
+				 */
 				void NewFrame() noexcept {
 					wheel += wheelPending; // injection differee (cf. AddWheelDeferred)
 					wheelPending = 0.f;
-					if (moletteReservee) { // la molette appartient au menu / popup ouvert
+					if (wheelIsReserved) { // la molette appartient au menu / popup ouvert
 						wheelReserve = wheel;
 						wheelHReserve = wheelH;
 						wheel = 0.f;
@@ -279,46 +390,46 @@ namespace nkentseu {
 						wheelReserve = 0.f;
 						wheelHReserve = 0.f;
 					}
-					moletteReservee = false; // a re-armer par celui qui reste ouvert
-					saisieReserveePrec = saisieReservee; // la modale de l'image d'avant possede celle-ci
-					saisieReservee = false;				 // a re-armer par celle qui reste ouverte
+					wheelIsReserved = false; // a re-armer par celui qui reste ouvert
+					inputReservedPrev = inputReserved; // la modale de l'image d'avant possede celle-ci
+					inputReserved = false;				 // a re-armer par celle qui reste ouverte
 					// ── (12/10) LA FILE DES BOUTONS : une transition par bouton et par image ──
 					// (avant le deplacement et les fronts : ils se derivent de ce qui est applique ici)
-					if (posForcee) { // la position reelle revient (sauf si l'application en a ecrit une autre)
-						if (mousePos.x == posForceeA.x && mousePos.y == posForceeA.y)
-							mousePos = posBrute;
-						posForcee = false;
+					if (posForced) { // la position reelle revient (sauf si l'application en a ecrit une autre)
+						if (mousePos.x == posForcedA.x && mousePos.y == posForcedA.y)
+							mousePos = posRaw;
+						posForced = false;
 					}
-					if (fileBoutonsN > 0) {
-						bool pris[3] = {false, false, false};
+					if (fileButtonsN > 0) {
+						bool taken[3] = {false, false, false};
 						bool force = false;
 						NkVec2 pf{0.f, 0.f};
-						int32 garde = 0;
-						for (int32 k = 0; k < fileBoutonsN; ++k) {
-							NkGuiBoutonEv e = fileBoutons[k];
-							if (pris[e.bouton]) { // ce bouton a deja change a cette image : la suite attend
-								if (!e.attendu) {
-									e.attendu = true;
-									++clicsComprimes;
+						int32 guard = 0;
+						for (int32 k = 0; k < fileButtonsN; ++k) {
+							NkGuiButtonEv e = fileButtons[k];
+							if (taken[e.button]) { // ce bouton a deja change a cette image : la suite attend
+								if (!e.expected) {
+									e.expected = true;
+									++compressedClicks;
 								}
-								fileBoutons[garde++] = e;
+								fileButtons[guard++] = e;
 								continue;
 							}
-							if (mouseDown[e.bouton] == e.bas)
+							if (mouseDown[e.button] == e.bottom)
 								continue; // sans effet (deja dans cet etat) : elle tombe
-							mouseDown[e.bouton] = e.bas;
-							pris[e.bouton] = true;
+							mouseDown[e.button] = e.bottom;
+							taken[e.button] = true;
 							if (!force) {
 								force = true;
 								pf = e.pos;
 							}
 						}
-						fileBoutonsN = garde;
+						fileButtonsN = guard;
 						if (force && (pf.x != mousePos.x || pf.y != mousePos.y)) {
-							posBrute = mousePos;
+							posRaw = mousePos;
 							mousePos = pf;
-							posForcee = true;
-							posForceeA = pf;
+							posForced = true;
+							posForcedA = pf;
 						}
 					}
 					// ── LE DEPLACEMENT DU POINTEUR (26/09) ────────────────────────
@@ -338,18 +449,18 @@ namespace nkentseu {
 					//     d'applications.
 					//
 					//  ⚠️ ET LA PREMIERE IMAGE VAUT ZERO, PAS LA POSITION. Sans
-					//     `posPrecValide`, la premiere image rendrait un deplacement egal
+					//     `prevPosValid`, la premiere image rendrait un deplacement egal
 					//     a la position ABSOLUE du curseur -- ce qui ferait sauter a
 					//     l'origine tout ce qui suit ce deplacement.
-					if (posPrecValide) {
-						mouseDelta.x = mousePos.x - mousePosPrec.x;
-						mouseDelta.y = mousePos.y - mousePosPrec.y;
+					if (prevPosValid) {
+						mouseDelta.x = mousePos.x - mousePosPrev.x;
+						mouseDelta.y = mousePos.y - mousePosPrev.y;
 					} else {
 						mouseDelta.x = 0.f;
 						mouseDelta.y = 0.f;
-						posPrecValide = true;
+						prevPosValid = true;
 					}
-					mousePosPrec = mousePos;
+					mousePosPrev = mousePos;
 					for (int32 i = 0; i < 3; ++i) {
 						mouseClicked[i] = mouseDown[i] && !mousePrev[i];
 						mouseReleased[i] = !mouseDown[i] && mousePrev[i];
@@ -380,10 +491,10 @@ namespace nkentseu {
 						if (mouseClicked[i]) {
 							const float32 ddx = mousePos.x - clickPos[i].x;
 							const float32 ddy = mousePos.y - clickPos[i].y;
-							const bool memeEndroit =
+							const bool samePlace =
 								(ddx * ddx + ddy * ddy) <= (kDblMaxDist * kDblMaxDist);
 							mouseDoubleClicked[i] =
-								(clickTime[i] >= 0.f && clickTime[i] < 0.40f && memeEndroit);
+								(clickTime[i] >= 0.f && clickTime[i] < 0.40f && samePlace);
 							clickTime[i] = 0.f;
 							clickPos[i] = mousePos;
 						} else {
@@ -408,6 +519,11 @@ namespace nkentseu {
 				}
 
 				// Texte consommé chaque frame (les touches restent en état down/up).
+				/**
+				 * @fn ClearPerFrameText
+				 * @brief Vide le texte de l'image (caractères tapés et demandes copier, couper, coller, tout
+				 * sélectionner) ; les touches gardent leur état.
+				 */
 				void ClearPerFrameText() noexcept {
 					charCount = 0;
 					wantCopy = wantCut = wantPaste = wantSelectAll = false;

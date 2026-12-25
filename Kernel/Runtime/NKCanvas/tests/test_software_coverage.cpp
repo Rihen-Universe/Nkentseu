@@ -13,11 +13,11 @@
 //   (c2) fissure : tout pixel dont le centre est a moins de r - 1 du centre est couvert (0 pixel de fond) ;
 //   (c3) disque translucide (alpha 128) sur du noir : a l'interieur (d < r - 1), tous les pixels a +-1 niveau ;
 //   (c4) bord : |alpha mesure - couverture vraie clamp(r - d + 0.5)| <= 0,25 partout (aucune marche) ; la meme
-//        mesure SANS lissage (traitsLisses = false, dans ce binaire) depasse 0,4 : le critere sait rougir ;
+//        mesure SANS lissage (smoothLines = false, dans ce binaire) depasse 0,4 : le critere sait rougir ;
 //   (c5) anneau translucide (AddCircle, epaisseur 6) : dans son coeur, tous les pixels a +-1 niveau ;
 //   (c6) un span est « uni » seulement si le canal varie de moins d'un demi-niveau sur TOUTE sa longueur : un halo
 //        qui perd 60 niveaux d'alpha sur 150 px n'est pas uni ;
-//   (c7) AddConvexPolyLisse accepte plus de 64 points : 200 points -> 400 sommets, et le bord suit le cercle.
+//   (c7) AddConvexPolySmooth accepte plus de 64 points : 200 points -> 400 sommets, et le bord suit le cercle.
 // Contre-epreuves (mutations, a remettre) : NkSWCoveredPixels `dernier = floor(xD + 0.5)` -> (c1)(c3)(c5) rouges ;
 // NkSWUniformChannel sur le pas par pixel -> (c6) rouge ; plafond de 64 points remis -> (c7) rouge.
 // =============================================================================
@@ -107,7 +107,7 @@ namespace {
 		math::NkVec2f p[256];
 		Circle(p, n, cx, cy, r);
 		NkGuiDrawList dl;
-		dl.AddConvexPolyLisse(p, n, NkColor(255, 255, 255, 128));
+		dl.AddConvexPolySmooth(p, n, NkColor(255, 255, 255, 128));
 		gCanvas.Clear();
 		Render(dl, 0, static_cast<uint32>(n - 2), gCanvas); // l'eventail interieur : les n - 2 premiers triangles
 		doubles = 0;
@@ -129,8 +129,8 @@ namespace {
 		const int32 n = 160;
 		Circle(p, n, cx, cy, r);
 		NkGuiDrawList dl;
-		dl.traitsLisses = smooth;
-		dl.AddConvexPolyLisse(p, n, NkColor(255, 255, 255, 255));
+		dl.smoothLines = smooth;
+		dl.AddConvexPolySmooth(p, n, NkColor(255, 255, 255, 255));
 		gCanvas.Clear();
 		Render(dl, 0, static_cast<uint32>(dl.idx.Size() / 3u), gCanvas);
 		float32 worst = 0.f;
@@ -185,7 +185,7 @@ TEST_CASE(NKCanvasSoftwareCoverage, C3_UniformTranslucentDisk) {
 	math::NkVec2f p[256];
 	Circle(p, 96, cx, cy, r);
 	NkGuiDrawList dl;
-	dl.AddConvexPolyLisse(p, 96, NkColor(255, 255, 255, 128));
+	dl.AddConvexPolySmooth(p, 96, NkColor(255, 255, 255, 128));
 	gCanvas.Clear();
 	Render(dl, 0, static_cast<uint32>(dl.idx.Size() / 3u), gCanvas);
 	float32 mini = 1000.f, maxi = -1.f;
@@ -239,7 +239,7 @@ TEST_CASE(NKCanvasSoftwareCoverage, C7_SmoothPolygonOver64Points) {
 	const float32 cx = 300.f, cy = 300.f, r = 250.f;
 	Circle(p, 200, cx, cy, r);
 	NkGuiDrawList dl;
-	dl.AddConvexPolyLisse(p, 200, NkColor(255, 255, 255, 255));
+	dl.AddConvexPolySmooth(p, 200, NkColor(255, 255, 255, 255));
 	ASSERT_EQUAL(400, static_cast<int>(dl.vtx.Size()));
 	if (dl.vtx.Size() < 400)
 		return; // tronque : deja rouge, on ne lit pas hors de la liste

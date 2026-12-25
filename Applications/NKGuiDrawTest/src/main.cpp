@@ -216,6 +216,51 @@ int main() {
 		Check(dl.cmds.Size() > 0u && clipped, "commandes marquees du clip courant");
 	}
 
+	// ── 6 bis. (25/12/2026) Les piles restent appariées au-delà de leur taille ──
+	// Le défaut (le même que celui de NKUI, corrigé sur corr-nkui) : PushClipRect au-delà du 32e niveau n'empilait
+	// rien, mais chaque PopClipRect dépilait ; le Pop qui répond à un Push ignoré retirait un VRAI niveau. 34 Push de
+	// rectangles distincts (x = indice) : les deux premiers Pop (ceux des Push ignorés) doivent laisser la découpe du
+	// 32e niveau (x = 31), le troisième rendre celle du 31e (x = 30). Avant la correction, le premier Pop rend x = 30.
+	// Pile de mélange : au-delà de 16 niveaux, PushBlend compte sans appliquer, mais CurrentBlend lisait
+	// blendStack[blendDepth - 1], hors du tableau ; le mode en vigueur doit rester celui du 16e niveau.
+	printf("\n-- Piles de decoupe et de melange au-dela de leur taille\n");
+	{
+		NkGuiDrawList dl;
+		for (int32 i = 0; i < 34; ++i) {
+			const float32 f = static_cast<float32>(i);
+			dl.PushClipRect(NkRect{f, f, 1000.f - 2.f * f, 1000.f - 2.f * f}, false);
+		}
+		printf("     apres 34 Push : x = %.0f\n", static_cast<double>(dl.CurrentClip().x));
+		Check(Abs(dl.CurrentClip().x - 31.f) < 0.001f, "34 Push : la decoupe est celle du 32e niveau (x = 31)");
+		dl.PopClipRect();
+		printf("     apres 1 Pop : x = %.0f\n", static_cast<double>(dl.CurrentClip().x));
+		Check(Abs(dl.CurrentClip().x - 31.f) < 0.001f, "1er Pop (Push ignore) : la decoupe reste celle du 32e niveau");
+		dl.PopClipRect();
+		Check(Abs(dl.CurrentClip().x - 31.f) < 0.001f, "2e Pop (Push ignore) : la decoupe reste celle du 32e niveau");
+		dl.PopClipRect();
+		Check(Abs(dl.CurrentClip().x - 30.f) < 0.001f, "3e Pop : la decoupe redevient celle du 31e niveau (x = 30)");
+		for (int32 i = 0; i < 40; ++i)
+			dl.PopClipRect();
+		Check(Abs(dl.CurrentClip().x) < 0.001f && dl.CurrentClip().w > 0.9e9f, "Pop de trop sur pile vide : decoupe infinie");
+		dl.PushClipRect(NkRect{7.f, 7.f, 10.f, 10.f}, false);
+		Check(Abs(dl.CurrentClip().x - 7.f) < 0.001f, "controle positif : un Push apres les Pop de trop s'applique");
+
+		NkGuiDrawList bl;
+		for (int32 i = 0; i < 15; ++i)
+			bl.PushBlend(NkGuiBlend::NK_GuiBlend_Multiply);
+		bl.PushBlend(NkGuiBlend::NK_GuiBlend_Screen); // 16e niveau
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Screen, "controle positif : 16e PushBlend applique");
+		bl.PushBlend(NkGuiBlend::NK_GuiBlend_Darken); // 17e et 18e : comptes, non appliques
+		bl.PushBlend(NkGuiBlend::NK_GuiBlend_Lighten);
+		printf("     apres 18 PushBlend : mode = %d\n", static_cast<int32>(bl.CurrentBlend()));
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Screen, "18 PushBlend : le mode reste celui du 16e niveau");
+		bl.PopBlend();
+		bl.PopBlend();
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Screen, "2 Pop (Push non appliques) : toujours le 16e");
+		bl.PopBlend();
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Multiply, "3e Pop : le mode du 15e niveau");
+	}
+
 	// ── 7. Jetons de theme : ils s'ENUMERENT (socle de NKUIEditor) ──────────
 	printf("\n-- Jetons de theme : table de description\n");
 	{
@@ -242,7 +287,7 @@ int main() {
 		// Chaque jeton decrit doit etre atteignable par son nom.
 		bool reach = true;
 		for (int32 i = 0; i < n; ++i) {
-			const bool ok = (t[i].type == NkGuiTokenType::Color) ? (NkGuiThemeColor(th, t[i].name) != nullptr)
+			const bool ok = (t[i].type == NkGuiTokenType::NK_GuiTokenType_Color) ? (NkGuiThemeColor(th, t[i].name) != nullptr)
 																 : (NkGuiThemeScalar(th, t[i].name) != nullptr);
 			if (!ok)
 				reach = false;
@@ -284,7 +329,7 @@ int main() {
 		NkGuiDrawList dl;
 		const NkRect dst{10.f, 10.f, 32.f, 32.f};
 		const NkGuiIconDraw res = AddIcon(dl, set, a, dst, col);
-		Check(res == NkGuiIconDraw::Glyph, "poignee valide -> le glyphe demande");
+		Check(res == NkGuiIconDraw::NK_GuiIconDraw_Glyph, "poignee valide -> le glyphe demande");
 		Check(dl.vtx.Size() == 4u && dl.idx.Size() == 6u, "un quad : 4 sommets, 6 indices");
 		Check(dl.cmds.Size() == 1u && dl.cmds[0].texId == 7u, "commande TEXTUREE sur la texture du jeu");
 		bool uvOk = true;
@@ -330,13 +375,13 @@ int main() {
 		const NkRect dst{0.f, 0.f, 32.f, 32.f};
 
 		NkGuiDrawList d1;
-		Check(AddIcon(d1, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::None,
+		Check(AddIcon(d1, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
 			  "poignee invalide sans secours -> None");
 		Check(d1.idx.Size() == 0u, "... et rien n'est dessine");
 
 		set.SetFallback(a);
 		NkGuiDrawList d2;
-		Check(AddIcon(d2, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::Fallback,
+		Check(AddIcon(d2, set, NkGuiIconHandle{}, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_Fallback,
 			  "poignee invalide AVEC secours -> Fallback (et il le DIT)");
 		Check(d2.idx.Size() > 0u, "... et le glyphe de secours est bien dessine");
 
@@ -351,7 +396,7 @@ int main() {
 		noFb.Reset(7u, 128, 64);
 		noFb.AddBitmap("a", 0, 0, 16, 16);
 		NkGuiDrawList d3;
-		Check(AddIcon(d3, noFb, foreign, dst, col) == NkGuiIconDraw::None,
+		Check(AddIcon(d3, noFb, foreign, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
 			  "poignee etrangere sans secours -> None, PAS un mauvais glyphe");
 
 		// COROLLAIRE D'INTEROPERABILITE (mesure le 2026-08-18, pour NkUIDesign).
@@ -365,7 +410,7 @@ int main() {
 		Check(tronquee.v != a.v, "controle positif : 16 bits amputent bien la poignee");
 		Check(set.Glyph(tronquee) == nullptr, "poignee amputee -> rejetee par le jeu qui l'a emise");
 		NkGuiDrawList d4;
-		Check(AddIcon(d4, noFb, tronquee, dst, col) == NkGuiIconDraw::None,
+		Check(AddIcon(d4, noFb, tronquee, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None,
 			  "poignee amputee -> None, jamais un glyphe voisin");
 		Check(d4.idx.Size() == 0u, "... et rien n'est dessine");
 
@@ -406,7 +451,7 @@ int main() {
 
 		NkGuiDrawList dl;
 		const NkRect dst{100.f, 200.f, 40.f, 40.f};
-		Check(AddIcon(dl, set, tri, dst, col) == NkGuiIconDraw::Glyph, "le glyphe vectoriel se dessine");
+		Check(AddIcon(dl, set, tri, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_Glyph, "le glyphe vectoriel se dessine");
 		Check(dl.vtx.Size() == 3u && dl.idx.Size() == 3u, "3 points -> 1 triangle (aucune rasterisation)");
 		Check(AllInside(dl, dst, 0.001f), "la geometrie tient dans le rect demande");
 		Check(dl.cmds.Size() == 1u && dl.cmds[0].texId == 0u,
@@ -437,14 +482,14 @@ int main() {
 		const NkVec2 sq[4] = {{0.2f, 0.2f}, {0.8f, 0.2f}, {0.8f, 0.8f}, {0.2f, 0.8f}};
 		Check(set.AddContour(box, sq, 4, false, 0.1f, true), "un contour en TRAIT s'ajoute");
 		NkGuiDrawList dbox;
-		Check(AddIcon(dbox, set, box, {0.f, 0.f, 40.f, 40.f}, col) == NkGuiIconDraw::Glyph,
+		Check(AddIcon(dbox, set, box, {0.f, 0.f, 40.f, 40.f}, col) == NkGuiIconDraw::NK_GuiIconDraw_Glyph,
 			  "le contour en trait se dessine");
 		Check(dbox.vtx.Size() == 16u, "trait ferme de 4 points -> 4 segments -> 16 sommets");
 
 		// Zeros, chacun double d'un controle positif.
 		const NkGuiIconHandle vide = set.AddPath("vide");
 		NkGuiDrawList dv;
-		Check(AddIcon(dv, set, vide, dst, col) == NkGuiIconDraw::None, "glyphe vectoriel SANS contour -> None");
+		Check(AddIcon(dv, set, vide, dst, col) == NkGuiIconDraw::NK_GuiIconDraw_None, "glyphe vectoriel SANS contour -> None");
 		Check(!set.AddContour(tri, pts, 3, true), "contour sur un glyphe qui n'est plus ouvert -> refuse");
 		Check(set.AddContour(vide, pts, 3, true), "controle positif : sur le glyphe ouvert -> accepte");
 		Check(!set.AddContour(vide, pts, 2, true), "remplissage a 2 points -> refuse");

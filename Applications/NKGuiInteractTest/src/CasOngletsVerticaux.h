@@ -52,7 +52,7 @@ static void CasOngletsVerticaux() {
 		int32 n = 0;
 		const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
 		for (int32 i = 0; i < n && v.n < 8u; ++i)
-			if (notes[i].nature == NkGuiNature::Onglet)
+			if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab)
 				v.r[v.n++] = notes[i].rect;
 		return v;
 	};
@@ -62,19 +62,19 @@ static void CasOngletsVerticaux() {
 		Scene s;
 		Check(s.Charger(kHoriz, (uint32)(sizeof(kHoriz) - 1u), 400, 300),
 			  "(v1) le document SANS la cle se charge");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		h = lire(s);
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 	{
 		Scene s;
 		Check(s.Charger(kVert, (uint32)(sizeof(kVert) - 1u), 400, 300),
 			  "(v2) le document AVEC `orientation = verticale` se charge");
-		NkGuiIntrospectActiver(s.ctx, true);
+		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
 		v = lire(s);
-		s.exe.Debrancher(s.ctx);
+		s.exe.Disconnect(s.ctx);
 	}
 
 	printf("        horizontal : %u onglet(s)", h.n);

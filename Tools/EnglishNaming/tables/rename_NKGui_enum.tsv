@@ -1,0 +1,1317 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKGui : valeurs d'énumération NK_<Type>_<Mots> (nk_enum_values, refonte, 24/12/2026), mots français traduits
+# (Inconnu -> Unknown, Fenetre -> Window...) ; portée : module plus fichiers appelants. Se rejoue après rename_NKGui_2.tsv.
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Color	NK_GuiTokenType_Color	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTokenType::Scalar	NK_GuiTokenType_Scalar	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Alpha	NK_GuiBlend_Alpha	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Alpha	NK_GuiBlend_Alpha	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Alpha	NK_GuiBlend_Alpha	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Alpha	NK_GuiBlend_Alpha	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Alpha	NK_GuiBlend_Alpha	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Multiply	NK_GuiBlend_Multiply	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Multiply	NK_GuiBlend_Multiply	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Multiply	NK_GuiBlend_Multiply	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Multiply	NK_GuiBlend_Multiply	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Screen	NK_GuiBlend_Screen	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Screen	NK_GuiBlend_Screen	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Screen	NK_GuiBlend_Screen	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Darken	NK_GuiBlend_Darken	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Darken	NK_GuiBlend_Darken	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Lighten	NK_GuiBlend_Lighten	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::Lighten	NK_GuiBlend_Lighten	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::PlusLighter	NK_GuiBlend_Plus_Lighter	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiBlend::PlusLighter	NK_GuiBlend_Plus_Lighter	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDrawCmdType::Triangles	NK_GuiDrawCmdType_Triangles	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDrawCmdType::Triangles	NK_GuiDrawCmdType_Triangles	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDrawCmdType::TexturedTriangles	NK_GuiDrawCmdType_Textured_Triangles	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDrawCmdType::TexturedTriangles	NK_GuiDrawCmdType_Textured_Triangles	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDrawCmdType::TexturedTriangles	NK_GuiDrawCmdType_Textured_Triangles	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDrawCmdType::TexturedTriangles	NK_GuiDrawCmdType_Textured_Triangles	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::None	NK_GuiIconDraw_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::None	NK_GuiIconDraw_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::None	NK_GuiIconDraw_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::None	NK_GuiIconDraw_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::None	NK_GuiIconDraw_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::None	NK_GuiIconDraw_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::Glyph	NK_GuiIconDraw_Glyph	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::Glyph	NK_GuiIconDraw_Glyph	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::Fallback	NK_GuiIconDraw_Fallback	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconDraw::Fallback	NK_GuiIconDraw_Fallback	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconKind::Bitmap	NK_GuiIconKind_Bitmap	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiIconKind::Path	NK_GuiIconKind_Path	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Inconnu	NK_GuiNature_Unknown	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Applications/NKGuiInteractTest/src/CasBarreMenus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Fenetre	NK_GuiNature_Window	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Panneau	NK_GuiNature_Panel	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Panneau	NK_GuiNature_Panel	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Panneau	NK_GuiNature_Panel	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Panneau	NK_GuiNature_Panel	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Panneau	NK_GuiNature_Panel	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Panneau	NK_GuiNature_Panel	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::BarreMenus	NK_GuiNature_Menu_Bar	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Menu	NK_GuiNature_Menu	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::EntreeMenu	NK_GuiNature_Menu_Entry	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::EntreeMenu	NK_GuiNature_Menu_Entry	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Separateur	NK_GuiNature_Separator	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Bouton	NK_GuiNature_Button	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Bouton	NK_GuiNature_Button	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Bouton	NK_GuiNature_Button	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Bouton	NK_GuiNature_Button	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Bouton	NK_GuiNature_Button	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/Gemcrush/src/Gemcrush/NkGemBoard.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/NkDames/src/Dames/NkDamesJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Case	NK_GuiNature_Checkbox	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NkDames/src/Dames/NkDamesEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NkDames/src/Dames/NkDamesTheme.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Texte	NK_GuiNature_Text	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Element	NK_GuiNature_Element	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Element	NK_GuiNature_Element	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Onglet	NK_GuiNature_Tab	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Onglet	NK_GuiNature_Tab	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Onglet	NK_GuiNature_Tab	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Onglet	NK_GuiNature_Tab	Applications/NKGuiInteractTest/src/CasPastillesOnglets.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Champ	NK_GuiNature_Field	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Champ	NK_GuiNature_Field	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Champ	NK_GuiNature_Field	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Reglage	NK_GuiNature_Setting	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Region	NK_GuiNature_Region	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Section	NK_GuiNature_Section	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Section	NK_GuiNature_Section	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Section	NK_GuiNature_Section	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NKGuiInteractTest/src/CasBarreMenus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Mesure	NK_GuiNature_Measure	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Count	NK_GuiNature_Count	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Count	NK_GuiNature_Count	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Count	NK_GuiNature_Count	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Count	NK_GuiNature_Count	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNature::Count	NK_GuiNature_Count	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Applications/Gemcrush/src/Gemcrush/Ui/NkGemArt.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Aucune	NK_GuiNavDirection_None	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Haut	NK_GuiNavDirection_Up	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Haut	NK_GuiNavDirection_Up	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Haut	NK_GuiNavDirection_Up	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Haut	NK_GuiNavDirection_Up	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Bas	NK_GuiNavDirection_Down	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Bas	NK_GuiNavDirection_Down	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Gauche	NK_GuiNavDirection_Left	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Gauche	NK_GuiNavDirection_Left	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiNavDirection::Droite	NK_GuiNavDirection_Right	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::(anonymous)::NkPhase::Eteinte	NK_Phase_Off	kernel/runtime/nkgui/src/nkgui/core/nkguisondebulles.cpp	
+NKGui	enumerator	nkentseu::nkgui::(anonymous)::NkPhase::Attente	NK_Phase_Wait	kernel/runtime/nkgui/src/nkgui/core/nkguisondebulles.cpp	
+NKGui	enumerator	nkentseu::nkgui::(anonymous)::NkPhase::Reference	NK_Phase_Reference	kernel/runtime/nkgui/src/nkgui/core/nkguisondebulles.cpp	
+NKGui	enumerator	nkentseu::nkgui::(anonymous)::NkPhase::Point	NK_Phase_Point	kernel/runtime/nkgui/src/nkgui/core/nkguisondebulles.cpp	
+NKGui	enumerator	nkentseu::nkgui::(anonymous)::NkPhase::Fin	NK_Phase_End	kernel/runtime/nkgui/src/nkgui/core/nkguisondebulles.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::None	NK_GuiButtonFlags_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::None	NK_GuiButtonFlags_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::None	NK_GuiButtonFlags_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::None	NK_GuiButtonFlags_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::None	NK_GuiButtonFlags_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::None	NK_GuiButtonFlags_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiButtonFlags::Repeat	NK_GuiButtonFlags_Repeat	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::Off	NK_GuiCheck_Off	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::Off	NK_GuiCheck_Off	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkDames/src/Dames/NkDamesEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkDames/src/Dames/NkDamesJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiInteractTest/src/CasBandeFixe.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiInteractTest/src/CasPastillesOnglets.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::On	NK_GuiCheck_On	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::Mixed	NK_GuiCheck_Mixed	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCheck::Mixed	NK_GuiCheck_Mixed	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::None	NK_GuiColorFlags_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::None	NK_GuiColorFlags_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::None	NK_GuiColorFlags_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::None	NK_GuiColorFlags_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::None	NK_GuiColorFlags_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::None	NK_GuiColorFlags_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::NoAlpha	NK_GuiColorFlags_No_Alpha	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::Wheel	NK_GuiColorFlags_Wheel	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::Wheel	NK_GuiColorFlags_Wheel	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::NoInputs	NK_GuiColorFlags_No_Inputs	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::Disc	NK_GuiColorFlags_Disc	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::Hexagon	NK_GuiColorFlags_Hexagon	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiColorFlags::Honeycomb	NK_GuiColorFlags_Honeycomb	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Arrow	NK_GuiCursor_Arrow	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Arrow	NK_GuiCursor_Arrow	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Arrow	NK_GuiCursor_Arrow	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKCharacterStudio/fenetre/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Text	NK_GuiCursor_Text	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Hand	NK_GuiCursor_Hand	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Hand	NK_GuiCursor_Hand	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::Hand	NK_GuiCursor_Hand	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeEW	NK_GuiCursor_Resize_Ew	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeEW	NK_GuiCursor_Resize_Ew	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNS	NK_GuiCursor_Resize_Ns	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNS	NK_GuiCursor_Resize_Ns	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNS	NK_GuiCursor_Resize_Ns	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNWSE	NK_GuiCursor_Resize_Nwse	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNWSE	NK_GuiCursor_Resize_Nwse	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNESW	NK_GuiCursor_Resize_Nesw	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiCursor::ResizeNESW	NK_GuiCursor_Resize_Nesw	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiDragDir::Horizontal	NK_GuiDragDir_Horizontal	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiDragDir::Vertical	NK_GuiDragDir_Vertical	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiDragDir::Vertical	NK_GuiDragDir_Vertical	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiDragDir::Both	NK_GuiDragDir_Both	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::None	NK_GuiEdge_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::None	NK_GuiEdge_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::None	NK_GuiEdge_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::None	NK_GuiEdge_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::None	NK_GuiEdge_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::None	NK_GuiEdge_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Left	NK_GuiEdge_Left	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Left	NK_GuiEdge_Left	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Left	NK_GuiEdge_Left	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Left	NK_GuiEdge_Left	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Right	NK_GuiEdge_Right	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Right	NK_GuiEdge_Right	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Right	NK_GuiEdge_Right	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Right	NK_GuiEdge_Right	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Top	NK_GuiEdge_Top	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Top	NK_GuiEdge_Top	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Top	NK_GuiEdge_Top	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Bottom	NK_GuiEdge_Bottom	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Bottom	NK_GuiEdge_Bottom	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEdge::Bottom	NK_GuiEdge_Bottom	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::None	NK_GuiInputFlags_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::None	NK_GuiInputFlags_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::None	NK_GuiInputFlags_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::None	NK_GuiInputFlags_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::None	NK_GuiInputFlags_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::None	NK_GuiInputFlags_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::Password	NK_GuiInputFlags_Password	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::Password	NK_GuiInputFlags_Password	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::CharsDecimal	NK_GuiInputFlags_Chars_Decimal	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::CharsDecimal	NK_GuiInputFlags_Chars_Decimal	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::CharsHex	NK_GuiInputFlags_Chars_Hex	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::Uppercase	NK_GuiInputFlags_Uppercase	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::Uppercase	NK_GuiInputFlags_Uppercase	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::NoBlank	NK_GuiInputFlags_No_Blank	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::NoBlank	NK_GuiInputFlags_No_Blank	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::ReadOnly	NK_GuiInputFlags_Read_Only	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInputFlags::ReadOnly	NK_GuiInputFlags_Read_Only	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::None	NK_GuiInteract_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::None	NK_GuiInteract_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::None	NK_GuiInteract_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::None	NK_GuiInteract_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::None	NK_GuiInteract_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::None	NK_GuiInteract_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::HoverWidget	NK_GuiInteract_Hover_Widget	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::EditWidget	NK_GuiInteract_Edit_Widget	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::MoveWindow	NK_GuiInteract_Move_Window	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::MoveWindow	NK_GuiInteract_Move_Window	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::ResizeWindow	NK_GuiInteract_Resize_Window	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::DragSplitter	NK_GuiInteract_Drag_Splitter	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::DragTab	NK_GuiInteract_Drag_Tab	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::DockTarget	NK_GuiInteract_Dock_Target	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInteract::DockTarget	NK_GuiInteract_Dock_Target	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Left	NK_GuiKey_Left	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Left	NK_GuiKey_Left	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Left	NK_GuiKey_Left	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Left	NK_GuiKey_Left	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Right	NK_GuiKey_Right	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Right	NK_GuiKey_Right	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Right	NK_GuiKey_Right	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Right	NK_GuiKey_Right	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Up	NK_GuiKey_Up	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Up	NK_GuiKey_Up	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Up	NK_GuiKey_Up	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Down	NK_GuiKey_Down	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Down	NK_GuiKey_Down	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Down	NK_GuiKey_Down	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Home	NK_GuiKey_Home	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Home	NK_GuiKey_Home	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Home	NK_GuiKey_Home	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkUICanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::End	NK_GuiKey_End	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Backspace	NK_GuiKey_Backspace	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Backspace	NK_GuiKey_Backspace	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Delete	NK_GuiKey_Delete	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Delete	NK_GuiKey_Delete	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Delete	NK_GuiKey_Delete	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Delete	NK_GuiKey_Delete	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Delete	NK_GuiKey_Delete	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Enter	NK_GuiKey_Enter	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Enter	NK_GuiKey_Enter	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Enter	NK_GuiKey_Enter	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Escape	NK_GuiKey_Escape	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Escape	NK_GuiKey_Escape	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Tab	NK_GuiKey_Tab	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Tab	NK_GuiKey_Tab	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Tab	NK_GuiKey_Tab	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F2	NK_GuiKey_F2	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F2	NK_GuiKey_F2	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F5	NK_GuiKey_F5	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkDames/src/Dames/NkDamesEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkDames/src/Dames/NkDamesEcran.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkDames/src/Dames/NkDamesJeu.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkDames/src/Dames/NkDamesJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiDrawTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiInteractTest/src/CasBandeFixe.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiInteractTest/src/CasPastillesOnglets.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Integrations/NKGui/NkEditorRHIRenderer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Integrations/NKGui/NkGuiRHIBackend.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::C	NK_GuiKey_C	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	.github/scripts/kits-mac/depuis-zero/Canvas/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/Gemcrush/src/Gemcrush/Ui/NkGemArt.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkDames/src/Dames/NkDamesJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKGuiInteractTest/src/CasBarreMenus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkLudo/src/Ludo/NkLudoJeu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Integrations/NKGui/NkGuiRHIBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkUICanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::D	NK_GuiKey_D	scripts/kits/NKCanvasReseau/Exemples/MonProjetCanvas/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Applications/NkDames/src/Dames/NkDamesEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::H	NK_GuiKey_H	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/Gemcrush/src/Gemcrush/NkGemBoard.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/Gemcrush/src/Gemcrush/Ui/NkGemArt.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkDames/src/Dames/NkDamesEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkDames/src/Dames/NkDamesJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkDames/src/Dames/NkDamesJeu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiInteractTest/src/CasBandeFixe.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiInteractTest/src/CasBarreMenus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkLudo/src/Ludo/NkLudoEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkLudo/src/Ludo/NkLudoJeu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Integrations/NKGui/NkGuiRHIBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::L	NK_GuiKey_L	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	.github/scripts/kits-mac/depuis-zero/Canvas/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/Gemcrush/src/Gemcrush/NkGemBoard.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKGuiInteractTest/src/CasBarreMenus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NkLudo/src/Ludo/NkLudoJeu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::N	NK_GuiKey_N	scripts/kits/NKCanvasReseau/Exemples/MonProjetCanvas/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num0	NK_GuiKey_Num_0	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num1	NK_GuiKey_Num_1	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num2	NK_GuiKey_Num_2	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::G	NK_GuiKey_G	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::G	NK_GuiKey_G	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::G	NK_GuiKey_G	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::G	NK_GuiKey_G	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::G	NK_GuiKey_G	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::G	NK_GuiKey_G	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::K	NK_GuiKey_K	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::K	NK_GuiKey_K	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::K	NK_GuiKey_K	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Slash	NK_GuiKey_Slash	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::LBracket	NK_GuiKey_L_Bracket	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::RBracket	NK_GuiKey_R_Bracket	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Z	NK_GuiKey_Z	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Integrations/NKGui/NkGuiRHIBackend.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Y	NK_GuiKey_Y	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Minus	NK_GuiKey_Minus	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Equal	NK_GuiKey_Equal	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Equal	NK_GuiKey_Equal	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Equal	NK_GuiKey_Equal	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Equal	NK_GuiKey_Equal	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F	NK_GuiKey_F	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F	NK_GuiKey_F	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F	NK_GuiKey_F	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Space	NK_GuiKey_Space	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F8	NK_GuiKey_F8	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F12	NK_GuiKey_F12	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F12	NK_GuiKey_F12	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::F12	NK_GuiKey_F12	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::J	NK_GuiKey_J	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NkDames/src/Dames/NkDamesEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::W	NK_GuiKey_W	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::T	NK_GuiKey_T	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::X	NK_GuiKey_X	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::P	NK_GuiKey_P	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::P	NK_GuiKey_P	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::P	NK_GuiKey_P	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Integrations/NKGui/NkGuiRHIBackend.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::V	NK_GuiKey_V	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::I	NK_GuiKey_I	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::I	NK_GuiKey_I	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/Gemcrush/src/Gemcrush/NkGemBoard.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::O	NK_GuiKey_O	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Backslash	NK_GuiKey_Backslash	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Period	NK_GuiKey_Period	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num3	NK_GuiKey_Num_3	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num4	NK_GuiKey_Num_4	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num5	NK_GuiKey_Num_5	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Num6	NK_GuiKey_Num_6	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Comma	NK_GuiKey_Comma	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKCharacterStudio/fenetre/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkDames/src/Dames/NkDamesEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkDames/src/Dames/NkDamesEcran.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkDames/src/Dames/NkDamesJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkDames/src/Dames/NkDamesTheme.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasBandeFixe.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/CasPastillesOnglets.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkLudo/src/Ludo/NkLudoEcran.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkLudo/src/Ludo/NkLudoJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Integrations/NKGui/NkEditorRHIRenderer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Integrations/NKGui/NkGuiRHIBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkUICanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::A	NK_GuiKey_A	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/NKCharacterStudio/fenetre/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::B	NK_GuiKey_B	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::E	NK_GuiKey_E	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::E	NK_GuiKey_E	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::E	NK_GuiKey_E	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::E	NK_GuiKey_E	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::E	NK_GuiKey_E	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::E	NK_GuiKey_E	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::M	NK_GuiKey_M	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::M	NK_GuiKey_M	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::M	NK_GuiKey_M	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::M	NK_GuiKey_M	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Q	NK_GuiKey_Q	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::R	NK_GuiKey_R	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::R	NK_GuiKey_R	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::R	NK_GuiKey_R	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::R	NK_GuiKey_R	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::R	NK_GuiKey_R	Integrations/NKGui/NkGuiRHIBackend.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::R	NK_GuiKey_R	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NKCharacterStudio/fenetre/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NkDames/src/Dames/NkDamesEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::S	NK_GuiKey_S	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::U	NK_GuiKey_U	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp0	NK_GuiKey_Kp_0	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp1	NK_GuiKey_Kp_1	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp2	NK_GuiKey_Kp_2	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp3	NK_GuiKey_Kp_3	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp4	NK_GuiKey_Kp_4	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp5	NK_GuiKey_Kp_5	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp6	NK_GuiKey_Kp_6	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp7	NK_GuiKey_Kp_7	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp8	NK_GuiKey_Kp_8	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Kp9	NK_GuiKey_Kp_9	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::KpPoint	NK_GuiKey_Kp_Point	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::PageUp	NK_GuiKey_Page_Up	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::PageDown	NK_GuiKey_Page_Down	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Count	NK_GuiKey_Count	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Count	NK_GuiKey_Count	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Count	NK_GuiKey_Count	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Count	NK_GuiKey_Count	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKey::Count	NK_GuiKey_Count	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::None	NK_GuiKeyMod_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::None	NK_GuiKeyMod_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::None	NK_GuiKeyMod_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::None	NK_GuiKeyMod_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::None	NK_GuiKeyMod_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::None	NK_GuiKeyMod_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Shift	NK_GuiKeyMod_Shift	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Ctrl	NK_GuiKeyMod_Ctrl	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Alt	NK_GuiKeyMod_Alt	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Alt	NK_GuiKeyMod_Alt	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Alt	NK_GuiKeyMod_Alt	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Alt	NK_GuiKeyMod_Alt	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiKeyMod::Alt	NK_GuiKeyMod_Alt	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::None	NK_GuiSelectFlags_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::None	NK_GuiSelectFlags_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::None	NK_GuiSelectFlags_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::None	NK_GuiSelectFlags_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::None	NK_GuiSelectFlags_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::None	NK_GuiSelectFlags_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::MultiSelect	NK_GuiSelectFlags_Multi_Select	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSelectFlags::MultiSelect	NK_GuiSelectFlags_Multi_Select	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	.github/scripts/kits-mac/depuis-zero/Canvas/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NKGuiDrawTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Docs/exemples/Runtime/NKGui/bouton_pose.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Button	NK_GuiStyleKind_Button	scripts/kits/NKCanvasReseau/Exemples/MonProjetCanvas/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::FrameBg	NK_GuiStyleKind_Frame_Bg	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::CheckMark	NK_GuiStyleKind_Check_Mark	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Header	NK_GuiStyleKind_Header	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Header	NK_GuiStyleKind_Header	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Header	NK_GuiStyleKind_Header	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Selectable	NK_GuiStyleKind_Selectable	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Selectable	NK_GuiStyleKind_Selectable	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Selectable	NK_GuiStyleKind_Selectable	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Selectable	NK_GuiStyleKind_Selectable	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::DockTarget	NK_GuiStyleKind_Dock_Target	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::DockTarget	NK_GuiStyleKind_Dock_Target	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Count	NK_GuiStyleKind_Count	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Count	NK_GuiStyleKind_Count	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Count	NK_GuiStyleKind_Count	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Count	NK_GuiStyleKind_Count	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiStyleKind::Count	NK_GuiStyleKind_Count	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::None	NK_GuiTableFlags_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::None	NK_GuiTableFlags_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::None	NK_GuiTableFlags_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::None	NK_GuiTableFlags_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::None	NK_GuiTableFlags_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::None	NK_GuiTableFlags_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Borders	NK_GuiTableFlags_Borders	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Borders	NK_GuiTableFlags_Borders	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::RowBg	NK_GuiTableFlags_Row_Bg	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::RowBg	NK_GuiTableFlags_Row_Bg	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Resizable	NK_GuiTableFlags_Resizable	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Resizable	NK_GuiTableFlags_Resizable	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Resizable	NK_GuiTableFlags_Resizable	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Resizable	NK_GuiTableFlags_Resizable	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Header	NK_GuiTableFlags_Header	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Header	NK_GuiTableFlags_Header	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Header	NK_GuiTableFlags_Header	Integrations/NKGui/NkEditorRHIRenderer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::ResizableOuter	NK_GuiTableFlags_Resizable_Outer	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::ResizableOuter	NK_GuiTableFlags_Resizable_Outer	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Sortable	NK_GuiTableFlags_Sortable	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTableFlags::Sortable	NK_GuiTableFlags_Sortable	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::None	NK_GuiWindowFlags_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::None	NK_GuiWindowFlags_None	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::None	NK_GuiWindowFlags_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::None	NK_GuiWindowFlags_None	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::None	NK_GuiWindowFlags_None	Kernel/Foundation/NKPlatform/src/NKPlatform/NkX11Clean.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::None	NK_GuiWindowFlags_None	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoResize	NK_GuiWindowFlags_No_Resize	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoMove	NK_GuiWindowFlags_No_Move	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoMove	NK_GuiWindowFlags_No_Move	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoCollapse	NK_GuiWindowFlags_No_Collapse	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoCollapse	NK_GuiWindowFlags_No_Collapse	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoTitleBar	NK_GuiWindowFlags_No_Title_Bar	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoClose	NK_GuiWindowFlags_No_Close	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiWindowFlags::NoScrollbar	NK_GuiWindowFlags_No_Scrollbar	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Applications/NKGuiInteractTest/src/CasBarreMenus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Fenetre	NK_GuiFamily_Window	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Conteneur	NK_GuiFamily_Container	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Conteneur	NK_GuiFamily_Container	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Widget	NK_GuiFamily_Widget	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Menu	NK_GuiFamily_Menu	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Special	NK_GuiFamily_Special	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Special	NK_GuiFamily_Special	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Greffon	NK_GuiFamily_Plugin	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Count	NK_GuiFamily_Count	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Count	NK_GuiFamily_Count	Applications/NKGuiDrawTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Count	NK_GuiFamily_Count	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Count	NK_GuiFamily_Count	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiFamily::Count	NK_GuiFamily_Count	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Toutes	NK_GuiTarget_All	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Toutes	NK_GuiTarget_All	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Toutes	NK_GuiTarget_All	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Toutes	NK_GuiTarget_All	Integrations/NKGui/NkEditorRHIRenderer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Toutes	NK_GuiTarget_All	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Toutes	NK_GuiTarget_All	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Bureau	NK_GuiTarget_Desktop	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Bureau	NK_GuiTarget_Desktop	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Mobile	NK_GuiTarget_Mobile	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Mobile	NK_GuiTarget_Mobile	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Mobile	NK_GuiTarget_Mobile	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Applications/NkDames/src/Dames/NkDamesJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Applications/NkLudo/src/Ludo/NkLudoJeu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Web	NK_GuiTarget_Web	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Console	NK_GuiTarget_Console	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiTarget::Embarque	NK_GuiTarget_Embedded	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Centre	NK_GuiSide_Center	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Centre	NK_GuiSide_Center	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Centre	NK_GuiSide_Center	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Centre	NK_GuiSide_Center	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Centre	NK_GuiSide_Center	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Gauche	NK_GuiSide_Left	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Gauche	NK_GuiSide_Left	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Droite	NK_GuiSide_Right	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Haut	NK_GuiSide_Top	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Haut	NK_GuiSide_Top	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Haut	NK_GuiSide_Top	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Haut	NK_GuiSide_Top	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Bas	NK_GuiSide_Bottom	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiSide::Bas	NK_GuiSide_Bottom	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvtDetail::Device::Inconnu	NK_Device_Unknown	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvtDetail::Device::Souris	NK_Device_Mouse	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvtDetail::Device::Souris	NK_Device_Mouse	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvtDetail::Device::Souris	NK_Device_Mouse	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvtDetail::Device::Tactile	NK_Device_Touch	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvtDetail::Device::Stylet	NK_Device_Pen	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Aucun	NK_GuiEvent_None	Sandbox/System/NKArchive/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Click	NK_GuiEvent_Click	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Click	NK_GuiEvent_Click	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Click	NK_GuiEvent_Click	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Click	NK_GuiEvent_Click	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Changed	NK_GuiEvent_Changed	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hover	NK_GuiEvent_Hover	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hover	NK_GuiEvent_Hover	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hover	NK_GuiEvent_Hover	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hover	NK_GuiEvent_Hover	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hover	NK_GuiEvent_Hover	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hover	NK_GuiEvent_Hover	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::DoubleClick	NK_GuiEvent_Double_Click	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::ContextMenu	NK_GuiEvent_Context_Menu	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::ContextMenu	NK_GuiEvent_Context_Menu	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Focus	NK_GuiEvent_Focus	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Focus	NK_GuiEvent_Focus	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Blur	NK_GuiEvent_Blur	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::KeyDown	NK_GuiEvent_Key_Down	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Wheel	NK_GuiEvent_Wheel	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Wheel	NK_GuiEvent_Wheel	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Integrations/NKGui/NkEditorRHIRenderer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Integrations/NKGui/NkGuiRHIBackend.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Integrations/NKGui/NkGuiRHIBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkUICanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Submit	NK_GuiEvent_Submit	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::DragStart	NK_GuiEvent_Drag_Start	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Drop	NK_GuiEvent_Drop	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Drop	NK_GuiEvent_Drop	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::PointerDown	NK_GuiEvent_Pointer_Down	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::PointerUp	NK_GuiEvent_Pointer_Up	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::PointerMove	NK_GuiEvent_Pointer_Move	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::PointerEnter	NK_GuiEvent_Pointer_Enter	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::PointerLeave	NK_GuiEvent_Pointer_Leave	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::PointerCancel	NK_GuiEvent_Pointer_Cancel	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::KeyUp	NK_GuiEvent_Key_Up	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Char	NK_GuiEvent_Char	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::DragOver	NK_GuiEvent_Drag_Over	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::DragEnd	NK_GuiEvent_Drag_End	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/Gemcrush/src/Gemcrush/NkGemBoard.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Integrations/NKGui/NkEditorRHIRenderer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Integrations/NKGui/NkGuiRHIBackend.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Resize	NK_GuiEvent_Resize	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Moved	NK_GuiEvent_Moved	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::CloseRequest	NK_GuiEvent_Close_Request	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::DpiChanged	NK_GuiEvent_DPI_Changed	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::ResizeBegin	NK_GuiEvent_Resize_Begin	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::ResizeEnd	NK_GuiEvent_Resize_End	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::MoveBegin	NK_GuiEvent_Move_Begin	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::MoveEnd	NK_GuiEvent_Move_End	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Minimized	NK_GuiEvent_Minimized	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Maximized	NK_GuiEvent_Maximized	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Restored	NK_GuiEvent_Restored	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Fullscreen	NK_GuiEvent_Fullscreen	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Windowed	NK_GuiEvent_Windowed	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Shown	NK_GuiEvent_Shown	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Hidden	NK_GuiEvent_Hidden	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::WindowCreated	NK_GuiEvent_Window_Created	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::WindowDestroyed	NK_GuiEvent_Window_Destroyed	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::WindowFocusGained	NK_GuiEvent_Window_Focus_Gained	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::WindowFocusLost	NK_GuiEvent_Window_Focus_Lost	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::ThemeChanged	NK_GuiEvent_Theme_Changed	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::GamepadButtonDown	NK_GuiEvent_Gamepad_Button_Down	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::GamepadButtonUp	NK_GuiEvent_Gamepad_Button_Up	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::GamepadAxis	NK_GuiEvent_Gamepad_Axis	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::GamepadConnected	NK_GuiEvent_Gamepad_Connected	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::GamepadDisconnected	NK_GuiEvent_Gamepad_Disconnected	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::HidInput	NK_GuiEvent_HID_Input	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Copy	NK_GuiEvent_Copy	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Copy	NK_GuiEvent_Copy	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Cut	NK_GuiEvent_Cut	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Paste	NK_GuiEvent_Paste	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Custom	NK_GuiEvent_Custom	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvent::Inconnu	NK_GuiEvent_Unknown	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Normal	NK_GuiAppState_Normal	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Normal	NK_GuiAppState_Normal	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Normal	NK_GuiAppState_Normal	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Normal	NK_GuiAppState_Normal	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Normal	NK_GuiAppState_Normal	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Hover	NK_GuiAppState_Hover	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Hover	NK_GuiAppState_Hover	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Hover	NK_GuiAppState_Hover	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Hover	NK_GuiAppState_Hover	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Hover	NK_GuiAppState_Hover	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Hover	NK_GuiAppState_Hover	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Pressed	NK_GuiAppState_Pressed	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Pressed	NK_GuiAppState_Pressed	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Focus	NK_GuiAppState_Focus	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Focus	NK_GuiAppState_Focus	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::FocusVisible	NK_GuiAppState_Focus_Visible	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::FocusVisible	NK_GuiAppState_Focus_Visible	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Disabled	NK_GuiAppState_Disabled	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Disabled	NK_GuiAppState_Disabled	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Disabled	NK_GuiAppState_Disabled	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Compte	NK_GuiAppState_Count	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Compte	NK_GuiAppState_Count	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiAppState::Compte	NK_GuiAppState_Count	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Fin	NK_Tk_End	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Fin	NK_Tk_End	Applications/Gemcrush/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Fin	NK_Tk_End	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Ident	NK_Tk_Ident	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Ident	NK_Tk_Ident	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Ident	NK_Tk_Ident	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Ident	NK_Tk_Ident	Sandbox/System/NKArchive/src/NkGuiLayer.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Applications/Gemcrush/src/Gemcrush/NkGemBoard.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Applications/Gemcrush/src/Gemcrush/Ui/NkGemArt.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Applications/NkLudo/src/Ludo/NkLudoEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Nombre	NK_Tk_Number	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Chaine	NK_Tk_String	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Chaine	NK_Tk_String	Applications/NKPlan/src/NKPlanApp/NkPlanAppVues.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiEvaluator::Tk::Sym	NK_Tk_Sym	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Montrer	NK_GuiInstruction_Show	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Cacher	NK_GuiInstruction_Hide	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Basculer	NK_GuiInstruction_Toggle	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Activer	NK_GuiInstruction_Enable	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Desactiver	NK_GuiInstruction_Disable	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Focaliser	NK_GuiInstruction_Focus	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::PoserPropriete	NK_GuiInstruction_Set_Property	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Applications/NKCharacterStudio/fenetre/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Applications/NKPlan/src/NKPlanApp/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Ouvrir	NK_GuiInstruction_Open	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Fermer	NK_GuiInstruction_Close	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Fermer	NK_GuiInstruction_Close	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Fermer	NK_GuiInstruction_Close	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkDames/src/Dames/NkDamesEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkDames/src/Dames/NkDamesJeu.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Retour	NK_GuiInstruction_Return	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Message	NK_GuiInstruction_Message	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Notifier	NK_GuiInstruction_Notify	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Emettre	NK_GuiInstruction_Emit	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Differer	NK_GuiInstruction_Defer	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Service	NK_GuiInstruction_Service	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Theme	NK_GuiInstruction_Theme	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Theme	NK_GuiInstruction_Theme	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiInstruction::Theme	NK_GuiInstruction_Theme	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Applications/Gemcrush/src/Gemcrush/NkGemBoard.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Applications/Gemcrush/src/Gemcrush/Ui/NkGemArt.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Applications/NkLudo/src/Ludo/NkLudoEcran.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Nombre	NK_GuiValue_Number	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Booleen	NK_GuiValue_Boolean	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Booleen	NK_GuiValue_Boolean	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Jeton	NK_GuiValue_Token	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiValue::Type::Jeton	NK_GuiValue_Token	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Sombre	NK_GuiThemeVariant_Dark	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Sombre	NK_GuiThemeVariant_Dark	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Sombre	NK_GuiThemeVariant_Dark	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Sombre	NK_GuiThemeVariant_Dark	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Clair	NK_GuiThemeVariant_Light	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Clair	NK_GuiThemeVariant_Light	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Clair	NK_GuiThemeVariant_Light	Applications/NKGuiInteractTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Clair	NK_GuiThemeVariant_Light	Applications/NKGuiMonteTest/src/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiThemeVariant::Clair	NK_GuiThemeVariant_Light	Applications/NkRef/src/NkRef/main.cpp	
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Inconnu	NK_GuiRole_Unknown	Kernel/Runtime/NKGui	
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Window	NK_GuiRole_Window	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Window	NK_GuiRole_Window	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Window	NK_GuiRole_Window	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Window	NK_GuiRole_Window	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Window	NK_GuiRole_Window	Kernel/Runtime/NKWindow/src/NKWindow/Platform/XLib/NkXLibPressePapiers.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Window	NK_GuiRole_Window	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Panel	NK_GuiRole_Panel	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Panel	NK_GuiRole_Panel	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Panel	NK_GuiRole_Panel	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Panel	NK_GuiRole_Panel	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Panel	NK_GuiRole_Panel	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Panel	NK_GuiRole_Panel	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VBox	NK_GuiRole_V_Box	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::HBox	NK_GuiRole_H_Box	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::HBox	NK_GuiRole_H_Box	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::HBox	NK_GuiRole_H_Box	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::HBox	NK_GuiRole_H_Box	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Group	NK_GuiRole_Group	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Group	NK_GuiRole_Group	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Group	NK_GuiRole_Group	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKCharacterStudio/fenetre/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Sandbox/System/NKArchive/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Text	NK_GuiRole_Text	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	.github/scripts/kits-mac/depuis-zero/Canvas/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NKGuiDrawTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Docs/exemples/Runtime/NKGui/bouton_pose.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32EventSystem.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Button	NK_GuiRole_Button	scripts/kits/NKCanvasReseau/Exemples/MonProjetCanvas/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::RepeatButton	NK_GuiRole_Repeat_Button	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::RepeatButton	NK_GuiRole_Repeat_Button	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Checkbox	NK_GuiRole_Checkbox	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Checkbox	NK_GuiRole_Checkbox	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Checkbox	NK_GuiRole_Checkbox	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Checkbox	NK_GuiRole_Checkbox	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Checkbox	NK_GuiRole_Checkbox	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Checkbox	NK_GuiRole_Checkbox	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Slider	NK_GuiRole_Slider	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Slider	NK_GuiRole_Slider	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Slider	NK_GuiRole_Slider	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Slider	NK_GuiRole_Slider	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Slider	NK_GuiRole_Slider	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TextField	NK_GuiRole_Text_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TextField	NK_GuiRole_Text_Field	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TextField	NK_GuiRole_Text_Field	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Dropdown	NK_GuiRole_Dropdown	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Progress	NK_GuiRole_Progress	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Separator	NK_GuiRole_Separator	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Separator	NK_GuiRole_Separator	Applications/NKCharacterStudio/fenetre/NKCsFenetre/NkCsfPanneaux.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Separator	NK_GuiRole_Separator	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Separator	NK_GuiRole_Separator	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Separator	NK_GuiRole_Separator	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Spacer	NK_GuiRole_Spacer	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Spacer	NK_GuiRole_Spacer	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Spacer	NK_GuiRole_Spacer	Sandbox/System/NKArchive/src/NkGuiDocCorpus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Image	NK_GuiRole_Image	Sandbox/System/NKArchive/src/NkGuiLayer.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Chart	NK_GuiRole_Chart	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Chart	NK_GuiRole_Chart	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TabBar	NK_GuiRole_Tab_Bar	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TabBar	NK_GuiRole_Tab_Bar	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TabBar	NK_GuiRole_Tab_Bar	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Expander	NK_GuiRole_Expander	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Expander	NK_GuiRole_Expander	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Expander	NK_GuiRole_Expander	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Splitter	NK_GuiRole_Splitter	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Splitter	NK_GuiRole_Splitter	Applications/NKGuiDrawTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Splitter	NK_GuiRole_Splitter	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ListBox	NK_GuiRole_List_Box	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ListBox	NK_GuiRole_List_Box	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ListBox	NK_GuiRole_List_Box	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Item	NK_GuiRole_Item	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Item	NK_GuiRole_Item	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TreeItem	NK_GuiRole_Tree_Item	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TreeItem	NK_GuiRole_Tree_Item	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::DockSpace	NK_GuiRole_Dock_Space	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::DockSpace	NK_GuiRole_Dock_Space	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::DockSpace	NK_GuiRole_Dock_Space	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::DockSpace	NK_GuiRole_Dock_Space	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Host	NK_GuiRole_Host	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Host	NK_GuiRole_Host	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Host	NK_GuiRole_Host	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Host	NK_GuiRole_Host	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Host	NK_GuiRole_Host	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Canvas	NK_GuiRole_Canvas	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Canvas	NK_GuiRole_Canvas	scripts/kits/NKCanvasReseau/Exemples/MonProjetCanvas/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Scroll	NK_GuiRole_Scroll	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Scroll	NK_GuiRole_Scroll	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Scroll	NK_GuiRole_Scroll	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuBar	NK_GuiRole_Menu_Bar	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuBar	NK_GuiRole_Menu_Bar	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuBar	NK_GuiRole_Menu_Bar	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuBar	NK_GuiRole_Menu_Bar	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/Gemcrush/src/Gemcrush/Ui/NkGemScreens.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/Gemcrush/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Menu	NK_GuiRole_Menu	Applications/NkRef/src/NkRef/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKCharacterStudio/fenetre/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKGuiInteractTest/src/CasBarreMenus.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Applications/NKPlan/src/NKPlanApp/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::MenuItem	NK_GuiRole_Menu_Item	Kernel/System/NKSerialization/src/NKSerialization/NkGui/NkGuiArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Flow	NK_GuiRole_Flow	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Flow	NK_GuiRole_Flow	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Flow	NK_GuiRole_Flow	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Grid	NK_GuiRole_Grid	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Grid	NK_GuiRole_Grid	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Grid	NK_GuiRole_Grid	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::NumberField	NK_GuiRole_Number_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::NumberField	NK_GuiRole_Number_Field	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Drag	NK_GuiRole_Drag	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Drag	NK_GuiRole_Drag	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Drag	NK_GuiRole_Drag	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ColorField	NK_GuiRole_Color_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ColorField	NK_GuiRole_Color_Field	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Switch	NK_GuiRole_Switch	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Switch	NK_GuiRole_Switch	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::RadioGroup	NK_GuiRole_Radio_Group	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::RadioGroup	NK_GuiRole_Radio_Group	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ImageButton	NK_GuiRole_Image_Button	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ImageButton	NK_GuiRole_Image_Button	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ImageButton	NK_GuiRole_Image_Button	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Stack	NK_GuiRole_Stack	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Stack	NK_GuiRole_Stack	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Stack	NK_GuiRole_Stack	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Stack	NK_GuiRole_Stack	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Table	NK_GuiRole_Table	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Table	NK_GuiRole_Table	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Table	NK_GuiRole_Table	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Table	NK_GuiRole_Table	Kernel/System/NKSerialization/src/NKSerialization/NkArchive.h	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ToggleButton	NK_GuiRole_Toggle_Button	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ToggleButton	NK_GuiRole_Toggle_Button	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Badge	NK_GuiRole_Badge	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Badge	NK_GuiRole_Badge	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Tile	NK_GuiRole_Tile	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Tile	NK_GuiRole_Tile	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::KeyDiamond	NK_GuiRole_Key_Diamond	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::KeyDiamond	NK_GuiRole_Key_Diamond	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::SplitButton	NK_GuiRole_Split_Button	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::SplitButton	NK_GuiRole_Split_Button	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TimecodeField	NK_GuiRole_Timecode_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TimecodeField	NK_GuiRole_Timecode_Field	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VectorField	NK_GuiRole_Vector_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::VectorField	NK_GuiRole_Vector_Field	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TokenField	NK_GuiRole_Token_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::TokenField	NK_GuiRole_Token_Field	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ContextMenu	NK_GuiRole_Context_Menu	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::ContextMenu	NK_GuiRole_Context_Menu	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::CurveField	NK_GuiRole_Curve_Field	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::CurveField	NK_GuiRole_Curve_Field	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Center	NK_GuiRole_Center	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Center	NK_GuiRole_Center	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Center	NK_GuiRole_Center	Applications/NKGuiMonteTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Padding	NK_GuiRole_Padding	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Padding	NK_GuiRole_Padding	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Aspect	NK_GuiRole_Aspect	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Aspect	NK_GuiRole_Aspect	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Overlay	NK_GuiRole_Overlay	Kernel/Runtime/NKGui	nom écrit dans une chaîne du module : la lecture garde l'ancien nom
+NKGui	enumerator	nkentseu::nkgui::NkGuiRole::Overlay	NK_GuiRole_Overlay	Applications/NKGuiInteractTest/src/main.cpp	nom écrit dans une chaîne du module : la lecture garde l'ancien nom

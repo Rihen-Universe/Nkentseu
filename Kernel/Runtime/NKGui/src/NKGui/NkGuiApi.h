@@ -1,17 +1,12 @@
-// =============================================================================
-// NKGui/NkGuiApi.h
-// Visibilité des symboles et API publique du module NKGui.
-//
-// Design (calqué sur NKCore/NkCoreApi.h) :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication).
-//  - Macros spécifiques NKGui seulement pour la configuration de build NKGui.
-//  - Modes indépendants : NKENTSEU_NKGUI_BUILD_SHARED_LIB / _STATIC_LIB /
-//    _USE_SHARED_LIB / _HEADER_ONLY. Défaut = statique (aucune décoration).
-//
 // License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-
 #pragma once
+
+/**
+ * @file NkGuiApi.h
+ * @brief La visibilité des symboles de NKGui (export, import, liaison statique).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ */
 
 #ifndef NKENTSEU_NKGUI_NKGUIAPI_H
 #define NKENTSEU_NKGUI_NKGUIAPI_H

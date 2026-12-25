@@ -197,7 +197,7 @@ NKEditorKit et **toutes** les applications en héritent sans une ligne.
 
 ### 3.2 Un enregistrement, pas une requête
 
-Chaque widget instrumenté appelle `NkGuiNoter(...)` au moment où il se soumet.
+Chaque widget instrumenté appelle `NkGuiRecord(...)` au moment où il se soumet.
 Le contexte accumule les notes de la trame ; `BeginFrame` les vide. La lecture
 se fait **après `EndFrame`**.
 
@@ -209,7 +209,7 @@ note après la première trame — NKGui est zéro-STL et le reste.
 
 ### 3.4 Silence
 
-Deux voies d'activation, et aucune par défaut : `NkGuiIntrospectActiver(ctx,
+Deux voies d'activation, et aucune par défaut : `NkGuiIntrospectEnable(ctx,
 true)` depuis le code, ou la variable d'environnement `NK_GUI_INTROSPECT=1`
 lue une fois à `Init` — même modèle que `NK_MENU_TRACE=1` sur l'autre chantier.
 
@@ -375,7 +375,7 @@ ici telle qu'ecrite : biffer ce qu'on a promis fait mal l'histoire.)*
   a la main ; rien ne le rougira si quelqu'un casse le menu.
 - ❌ **Le releve n'est pas branche sur l'application FENETREE.** `NK_GUI_INTROSPECT=1`
   remplit bien le releve pendant la vraie boucle, mais **personne n'appelle
-  `NkGuiIntrospectEcrire`** dans ce chemin : il faudrait une ligne dans l'overlay
+  `NkGuiIntrospectWrite`** dans ce chemin : il faudrait une ligne dans l'overlay
   de la coquille, a cote de `DumpUiRects`. Non fait a dessein — la borne du
   chantier etait la preuve du sous-menu.
 - ❌ **`--releve-menus` ne releve QUE la barre de menus.** Il n'instancie ni la
@@ -425,8 +425,8 @@ entrees dans le socle, additivement :
 
 | besoin de l'application | ce qui a ete ajoute |
 |---|---|
-| publier une **zone calculee** (region d'un panneau hote, aire de dessin) qui n'est le rectangle d'aucun widget | `NkGuiNature::Region` |
-| publier **quatre nombres qui ne sont pas une geometrie** (`canvas.vue` portait zoom / panX / panY / selection dans un `NkRect`) | `NkGuiNature::Mesure` + `NkGuiNoterMesure` |
+| publier une **zone calculee** (region d'un panneau hote, aire de dessin) qui n'est le rectangle d'aucun widget | `NkGuiNature::NK_GuiNature_Region` |
+| publier **quatre nombres qui ne sont pas une geometrie** (`canvas.vue` portait zoom / panX / panY / selection dans un `NkRect`) | `NkGuiNature::NK_GuiNature_Measure` + `NkGuiRecordMeasure` |
 | donner au widget une **cle stable** qui ne bouge pas quand le libelle change | champ `cle` + `NkGuiIntrospectCler` |
 
 🔴 **`Mesure` n'est pas un confort, c'est une garde.** Sans elle, le releve
@@ -517,7 +517,7 @@ migration**. Aucune perte.
 > famille du zero d'un champ mort, qu'on ne distingue pas du zero d'un champ
 > vivant.
 
-**Le critere C4 reste tenu** — par `NK_GUI_ETAT_OUVERT`, qui, lui, est pose par
+**Le critere C4 reste tenu** — par `NK_GUI_STATE_OPEN`, qui, lui, est pose par
 `BeginMenu` et prouve par la recette. Les remettre demandera un producteur
 reel : `ctx.inputId` pour le focus d'un champ texte, et une notion d'apercu que
 NKGui n'a pas.

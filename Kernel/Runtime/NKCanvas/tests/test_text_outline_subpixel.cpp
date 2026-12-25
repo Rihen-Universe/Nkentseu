@@ -82,9 +82,9 @@ namespace {
 	bool Load(NkGuiFont &f, float32 px, int32 subPixel, float32 contour) {
 		if (f.Valid())
 			return true;
-		f.sousPixel = subPixel;
+		f.subPixel = subPixel;
 		f.contourPx = contour;
-		f.plages = RANGES;
+		f.ranges = RANGES;
 		return f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px, false);
 	}
 

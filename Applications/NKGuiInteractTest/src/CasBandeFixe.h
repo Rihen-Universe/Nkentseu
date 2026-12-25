@@ -64,10 +64,10 @@ static void CasBandeFixe() {
 		if (BeginChild(ctx, "panneau", kZone, true)) {
 			if (avecBande) {
 				NkRect b;
-				if (NkGuiBandeFixeDebut(ctx, hauteurBande, b)) {
+				if (NkGuiFixedBandStart(ctx, hauteurBande, b)) {
 					poseeOut = true;
 					bandeOut = b;
-					NkGuiBandeFixeFin(ctx);
+					NkGuiFixedBandEnd(ctx);
 				}
 			}
 			for (int32 i = 0; i < 12; ++i) {

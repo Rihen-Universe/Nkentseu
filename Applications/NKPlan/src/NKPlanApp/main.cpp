@@ -131,7 +131,7 @@ namespace {
 		const nkgui::NkRect d = ui.DL().CurrentClip();
 		const bool visible = r.w > 0.f && r.h > 0.f && r.x >= d.x && r.y >= d.y && r.x + r.w <= d.x + d.w + 0.5f && r.y + r.h <= d.y + d.h + 0.5f;
 		for (nk_size k = 0; k < a.cibles.Size(); ++k)
-			if (a.cibles[k].nom == nom) {
+			if (a.cibles[k].name == nom) {
 				a.cibles[k].r = r;
 				a.cibles[k].visible = visible;
 				return;

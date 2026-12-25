@@ -1,52 +1,17 @@
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiCatalogue.h
-// @Brief   LE CATALOGUE DES COMPOSANTS `.nkgui` : famille, catégorie, héritage,
-//          et l'extrait à coller. **Extensible par greffon.**
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE
-// =============================================================================
-//  Rodolf, 28/09 : « ce que tu fais avec les icônes doit être fait avec les
-//  composants, et classé par catégorie — widget, conteneur, fenêtre — et
-//  sous-catégorie : bouton, vbox, hbox, onglet, etc. »
-//
-//  Puis, le même jour : « n'oublie pas, les utilisateurs pourraient grâce aux
-//  greffons ajouter leurs propres catégories et sous-catégories, et ajouter
-//  leurs propres composants qui héritent ou non de composants existants. »
-//
-//  🔴 CETTE SECONDE PHRASE CHANGE LA NATURE DE L'OBJET. Une TABLE figée aurait
-//     répondu à la première et fermé la porte à la seconde : un greffon ne peut
-//     pas s'ajouter à un tableau `static const`. C'est un REGISTRE — la table
-//     des 54 rôles du format en est le contenu de départ, pas la totalité.
-//
-// =============================================================================
-//  ⚠️ CE CATALOGUE EST UNE SECONDE LISTE, ET C'EST UN DANGER NOMMÉ
-// =============================================================================
-//  La VÉRITÉ des rôles est `NkGuiRoleDepuisNom` : c'est elle que le monteur
-//  consulte. Les entrées INTÉGRÉES d'ici en sont une seconde liste — et *deux
-//  listes qui peuvent se contredire finissent par le faire*.
-//
-//  D'où `NkGuiCatalogueVerifier`, dans les DEUX sens :
-//    · tout nom INTÉGRÉ doit se RÉSOUDRE (sinon il annonce un rôle mort) ;
-//    · tout rôle du format doit être AU catalogue (sinon il est invisible).
-//  Un seul sens ne vaudrait rien : le premier laisserait un rôle neuf hors du
-//  catalogue pour toujours, sans que personne ne le sache.
-//
-//  ⚠️ ET LES ENTRÉES DE GREFFON NE SONT PAS SOUMISES AU PREMIER SENS : un
-//     composant apporté n'est pas un rôle du monteur, c'est un `component` du
-//     document. Leur demander de se résoudre les refuserait toutes.
-//
-// =============================================================================
-//  ⚠️ LE REGISTRE COPIE LES CHAÎNES, IL NE LES POINTE PAS
-// =============================================================================
-//  Un greffon se DÉCHARGE. S'il enregistrait des `const char*` de son propre
-//  module, le catalogue pointerait dans de la mémoire libérée au premier
-//  déchargement — un défaut qui ne se voit qu'après coup, et qui plante
-//  ailleurs. Les entrées sont donc copiées dans des `NkString`.
 // -----------------------------------------------------------------------------
+
+/**
+ * @file NkGuiCatalogue.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Le catalogue des composants `.nkgui` : famille, catégorie, héritage, propriétés reconnues.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
+ * @ingroup NKGui
+ */
 
 #include "NKContainers/String/NkString.h"
 #include "NKGui/Doc/NkGuiMonteur.h"
@@ -54,147 +19,199 @@
 namespace nkentseu {
 	namespace nkgui {
 
-		/// La FAMILLE d'un composant — le premier niveau demandé par Rodolf.
-		///
-		/// ⚠️ `Greffon` EXISTE POUR CE QUI ARRIVE DU DEHORS SANS SE RANGER. Un
-		///    greffon peut choisir une famille existante (son bouton va chez les
-		///    Widgets, c'est sa place) ou la sienne. Forcer les cinq familles du
-		///    format aurait interdit une catégorie neuve — exactement ce que
-		///    Rodolf demande de permettre.
-		enum class NkGuiFamille : uint8 {
-			Fenetre = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
-			Conteneur,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
-			Widget,		 ///< ce qui se voit et s'actionne : Button, Slider…
-			Menu,		 ///< la famille des menus, qui a ses propres règles
-			Special,	 ///< ni l'un ni l'autre : Host, Canvas…
-			Greffon,	 ///< une famille apportée : son nom vit dans `familleNom`
-			Count
+		/**
+		 * @enum NkGuiFamily
+		 * @brief La FAMILLE d'un composant — le premier niveau demandé par Rodolf.
+		 *
+		 * ⚠️ `Greffon` EXISTE POUR CE QUI ARRIVE DU DEHORS SANS SE RANGER. Un
+		 *    greffon peut choisir une famille existante (son bouton va chez les
+		 *    Widgets, c'est sa place) ou la sienne. Forcer les cinq familles du
+		 *    format aurait interdit une catégorie neuve — exactement ce que
+		 *    Rodolf demande de permettre.
+		 */
+		enum class NkGuiFamily : uint8 {
+			NK_GuiFamily_Window = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
+			NK_GuiFamily_Container,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
+			NK_GuiFamily_Widget,		 ///< ce qui se voit et s'actionne : Button, Slider…
+			NK_GuiFamily_Menu,		 ///< la famille des menus, qui a ses propres règles
+			NK_GuiFamily_Special,	 ///< ni l'un ni l'autre : Host, Canvas…
+			NK_GuiFamily_Plugin,	 ///< une famille apportée : son nom vit dans `familyName`
+			NK_GuiFamily_Count
 		};
 
-		inline const char *NkGuiNomDeFamille(NkGuiFamille f) noexcept {
+		/**
+		 * @fn NkGuiFamilyName
+		 * @brief Le nom affiché d'une famille de composants (« Fenêtres »...).
+		 * @param f La famille.
+		 * @return Son nom, une chaîne statique.
+		 */
+		inline const char *NkGuiFamilyName(NkGuiFamily f) noexcept {
 			switch (f) {
-				case NkGuiFamille::Fenetre:
+				case NkGuiFamily::NK_GuiFamily_Window:
 					return "Fenêtres";
-				case NkGuiFamille::Conteneur:
+				case NkGuiFamily::NK_GuiFamily_Container:
 					return "Conteneurs";
-				case NkGuiFamille::Widget:
+				case NkGuiFamily::NK_GuiFamily_Widget:
 					return "Widgets";
-				case NkGuiFamille::Menu:
+				case NkGuiFamily::NK_GuiFamily_Menu:
 					return "Menus";
-				case NkGuiFamille::Greffon:
+				case NkGuiFamily::NK_GuiFamily_Plugin:
 					return "Greffons";
 				default:
 					return "Spéciaux";
 			}
 		}
 
-		/// Une entrée du catalogue.
-		///
-		/// ⚠️ `extrait` EST DU `.nkgui` VALIDE, PAS UNE ILLUSTRATION. Il part tel
-		///    quel dans le presse-papiers : un extrait approximatif ferait écrire
-		///    un document que le lecteur refuse, et l'utilisateur accuserait le
-		///    format.
+		/**
+		 * @struct NkGuiRoleInfo
+		 * @brief Une entrée du catalogue.
+		 *
+		 * ⚠️ `extrait` EST DU `.nkgui` VALIDE, PAS UNE ILLUSTRATION. Il part tel
+		 *    quel dans le presse-papiers : un extrait approximatif ferait écrire
+		 *    un document que le lecteur refuse, et l'utilisateur accuserait le
+		 *    format.
+		 */
 		struct NkGuiRoleInfo {
-				NkString nom;		 ///< le mot écrit dans le document
-				NkString categorie;	 ///< la sous-catégorie (Boutons, Saisie…)
+				NkString name;		 ///< le mot écrit dans le document
+				NkString category;	 ///< la sous-catégorie (Boutons, Saisie…)
 				NkString resume;	 ///< une phrase, pas un paragraphe
-				NkString extrait;	 ///< à coller dans un `.nkgui`
-				NkString herite;	 ///< le composant dont il hérite (vide = aucun)
-				NkString provenance; ///< « système » ou le nom du greffon
-				NkString familleNom; ///< rempli quand `famille == Greffon`
-				NkGuiFamille famille = NkGuiFamille::Widget;
-				bool integre = true; ///< true = rôle du format ; false = apporté
+				NkString extract;	 ///< à coller dans un `.nkgui`
+				NkString inherited;	 ///< le composant dont il hérite (vide = aucun)
+				NkString origin; ///< « système » ou le nom du greffon
+				NkString familyName; ///< rempli quand `famille == Greffon`
+				NkGuiFamily family = NkGuiFamily::NK_GuiFamily_Widget;
+				bool builtin = true; ///< true = rôle du format ; false = apporté
 
-				/// Le nom de famille À AFFICHER, quelle que soit la provenance.
-				const char *Famille() const noexcept {
-					if (famille == NkGuiFamille::Greffon && familleNom.Size() > 0u)
-						return familleNom.CStr();
-					return NkGuiNomDeFamille(famille);
+				/**
+				 * @fn Family
+				 * @brief Le nom de famille À AFFICHER, quelle que soit la provenance.
+				 * @return Le nom propre au greffon s'il en a un, sinon le nom de la famille.
+				 */
+				const char *Family() const noexcept {
+					if (family == NkGuiFamily::NK_GuiFamily_Plugin && familyName.Size() > 0u)
+						return familyName.CStr();
+					return NkGuiFamilyName(family);
 				}
 		};
 
 		// =====================================================================
 		//  LE REGISTRE
 		// =====================================================================
-		class NkGuiCatalogueRegistre {
+		/**
+		 * @class NkGuiCatalogRegistry
+		 * @brief Le catalogue des composants (rôles du format et apports des greffons) : nom, famille, extrait,
+		 * héritage, provenance.
+		 */
+		class NkGuiCatalogRegistry {
 			public:
-				uint32 Taille() const noexcept {
-					return (uint32)mEntrees.Size();
+				/**
+				 * @fn Size
+				 * @brief Nombre d'entrées du catalogue.
+				 * @return Le nombre d'entrées.
+				 */
+				uint32 Size() const noexcept {
+					return (uint32)mEntries.Size();
 				}
 
+				/**
+				 * @fn At
+				 * @brief Une entrée par indice.
+				 * @param i L'indice, de 0 à Taille() - 1.
+				 * @return L'entrée, ou nul hors des bornes.
+				 */
 				const NkGuiRoleInfo *At(uint32 i) const noexcept {
-					return i < (uint32)mEntrees.Size() ? &mEntrees[i] : nullptr;
+					return i < (uint32)mEntries.Size() ? &mEntries[i] : nullptr;
 				}
 
-				const NkGuiRoleInfo *Trouver(const char *nom) const noexcept {
-					if (!nom || !*nom)
+				/**
+				 * @fn Find
+				 * @brief Une entrée par nom.
+				 * @param name Le nom du composant ; nul ou vide : nul.
+				 * @return L'entrée, ou nul si le nom est inconnu.
+				 */
+				const NkGuiRoleInfo *Find(const char *name) const noexcept {
+					if (!name || !*name)
 						return nullptr;
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i)
-						if (mEntrees[i].nom.Compare(NkString(nom)) == 0)
-							return &mEntrees[i];
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i)
+						if (mEntries[i].name.Compare(NkString(name)) == 0)
+							return &mEntries[i];
 					return nullptr;
 				}
 
-				/// Ajoute une entrée. Rend faux — et n'ajoute RIEN — si :
-				///   · le nom est vide ou déjà pris (un doublon rendrait le clic
-				///     ambigu et l'extrait imprévisible) ;
-				///   · `herite` désigne un composant que le catalogue ne connaît
-				///     pas (un héritage d'un parent absent est une promesse vide).
-				///
-				/// ⚠️ IL REFUSE PLUTÔT QUE D'ÉCRASER. Un greffon qui redéfinirait
-				///    `Button` changerait l'extrait de TOUT le monde sans que
-				///    personne ne l'ait demandé. Qu'il choisisse un autre nom.
-				bool Ajouter(const NkGuiRoleInfo &e) noexcept {
-					if (e.nom.Size() == 0u)
+				/**
+				 * @fn Add
+				 * @brief Ajoute une entrée. Rend faux — et n'ajoute RIEN — si :
+				 *   · le nom est vide ou déjà pris (un doublon rendrait le clic
+				 *     ambigu et l'extrait imprévisible) ;
+				 *   · `herite` désigne un composant que le catalogue ne connaît
+				 *     pas (un héritage d'un parent absent est une promesse vide).
+				 *
+				 * ⚠️ IL REFUSE PLUTÔT QUE D'ÉCRASER. Un greffon qui redéfinirait
+				 *    `Button` changerait l'extrait de TOUT le monde sans que
+				 *    personne ne l'ait demandé. Qu'il choisisse un autre nom.
+				 * @param e L'entrée, copiée.
+				 * @return Faux si rien n'est ajouté (nom vide ou déjà pris, `herite` inconnu).
+				 */
+				bool Add(const NkGuiRoleInfo &e) noexcept {
+					if (e.name.Size() == 0u)
 						return false;
-					if (Trouver(e.nom.CStr()))
+					if (Find(e.name.CStr()))
 						return false;
-					if (e.herite.Size() > 0u && !Trouver(e.herite.CStr()))
+					if (e.inherited.Size() > 0u && !Find(e.inherited.CStr()))
 						return false;
-					mEntrees.PushBack(e);
+					mEntries.PushBack(e);
 					return true;
 				}
 
-				/// Retire tout ce qu'un greffon a apporté — à appeler quand il se
-				/// décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
-				///    on cliquerait un composant que plus rien ne sait monter.
-				uint32 RetirerProvenance(const char *provenance) noexcept {
-					if (!provenance || !*provenance)
+				/**
+				 * @fn RemoveOrigin
+				 * @brief Retire tout ce qu'un greffon a apporté — à appeler quand il se
+				 * décharge. ⚠️ SANS ÇA, UN GREFFON DÉCHARGÉ RESTE AU CATALOGUE :
+				 *    on cliquerait un composant que plus rien ne sait monter.
+				 * @param origin Le nom du greffon ; nul ou vide : rien n'est retiré.
+				 * @return Le nombre d'entrées retirées.
+				 */
+				uint32 RemoveOrigin(const char *origin) noexcept {
+					if (!origin || !*origin)
 						return 0u;
-					NkVector<NkGuiRoleInfo> garde;
-					uint32 retires = 0u;
-					for (uint32 i = 0; i < (uint32)mEntrees.Size(); ++i) {
-						if (mEntrees[i].provenance.Compare(NkString(provenance)) == 0) {
-							++retires;
+					NkVector<NkGuiRoleInfo> guard;
+					uint32 removed = 0u;
+					for (uint32 i = 0; i < (uint32)mEntries.Size(); ++i) {
+						if (mEntries[i].origin.Compare(NkString(origin)) == 0) {
+							++removed;
 							continue;
 						}
-						garde.PushBack(mEntrees[i]);
+						guard.PushBack(mEntries[i]);
 					}
-					mEntrees = garde;
-					return retires;
+					mEntries = guard;
+					return removed;
 				}
 
-				void Vider() noexcept {
-					mEntrees.Clear();
+				/**
+				 * @fn Clear
+				 * @brief Retire toutes les entrées.
+				 */
+				void Clear() noexcept {
+					mEntries.Clear();
 				}
 
 			private:
-				NkVector<NkGuiRoleInfo> mEntrees;
+				NkVector<NkGuiRoleInfo> mEntries;
 		};
 
 		namespace detail {
 
-			inline NkGuiRoleInfo NkGCatEntree(const char *nom, NkGuiFamille fam,
-											  const char *categorie, const char *resume,
-											  const char *extrait) noexcept {
+			inline NkGuiRoleInfo NkGCatEntry(const char *name, NkGuiFamily fam,
+											  const char *category, const char *resume,
+											  const char *extract) noexcept {
 				NkGuiRoleInfo e;
-				e.nom = NkString(nom);
-				e.famille = fam;
-				e.categorie = NkString(categorie);
+				e.name = NkString(name);
+				e.family = fam;
+				e.category = NkString(category);
 				e.resume = NkString(resume);
-				e.extrait = NkString(extrait);
-				e.provenance = NkString("système");
-				e.integre = true;
+				e.extract = NkString(extract);
+				e.origin = NkString("système");
+				e.builtin = true;
 				return e;
 			}
 
@@ -202,215 +219,240 @@ namespace nkentseu {
 			/// ⚠️ L'ORDRE EST LE GROUPEMENT : le panneau pose un titre quand la
 			///    famille ou la catégorie change. Trier ailleurs donnerait un
 			///    second ordre à tenir d'accord avec celui-ci.
-			inline void NkGCatRemplirIntegres(NkGuiCatalogueRegistre &r) noexcept {
-				using F = NkGuiFamille;
+			inline void NkGCatFillBuiltins(NkGuiCatalogRegistry &r) noexcept {
+				using F = NkGuiFamily;
 				auto A = [&](const char *n, F f, const char *c, const char *s, const char *x) {
-					(void)r.Ajouter(NkGCatEntree(n, f, c, s, x));
+					(void)r.Add(NkGCatEntry(n, f, c, s, x));
 				};
 				// ── FENÊTRES ────────────────────────────────────────────────
-				A("Window", F::Fenetre, "Surfaces", "Une fenêtre : le seul rôle qui honore pos/size.",
+				A("Window", F::NK_GuiFamily_Window, "Surfaces", "Une fenêtre : le seul rôle qui honore pos/size.",
 				  "Window \"fenetre\" { pos = \"0 0\", size = \"400 300\" }");
-				A("Panel", F::Fenetre, "Surfaces", "Un panneau titré, ancrable dans le dock.",
+				A("Panel", F::NK_GuiFamily_Window, "Surfaces", "Un panneau titré, ancrable dans le dock.",
 				  "Panel \"panneau\" { title = \"Mon panneau\" }");
-				A("DockSpace", F::Fenetre, "Surfaces", "La zone où les panneaux s'ancrent.",
+				A("DockSpace", F::NK_GuiFamily_Window, "Surfaces", "La zone où les panneaux s'ancrent.",
 				  "DockSpace \"dock\" {}");
-				A("Overlay", F::Fenetre, "Surfaces", "Une couche par-dessus, sans place réservée.",
+				A("Overlay", F::NK_GuiFamily_Window, "Surfaces", "Une couche par-dessus, sans place réservée.",
 				  "Overlay \"surimpression\" {}");
 				// ── CONTENEURS ──────────────────────────────────────────────
-				A("VBox", F::Conteneur, "Boîtes", "Empile ses enfants du haut vers le bas.",
+				A("VBox", F::NK_GuiFamily_Container, "Boîtes", "Empile ses enfants du haut vers le bas.",
 				  "VBox \"colonne\" { gap = 6 }");
-				A("HBox", F::Conteneur, "Boîtes", "Aligne ses enfants de gauche à droite.",
+				A("HBox", F::NK_GuiFamily_Container, "Boîtes", "Aligne ses enfants de gauche à droite.",
 				  "HBox \"ligne\" { gap = 6 }");
-				A("Flow", F::Conteneur, "Boîtes", "Comme HBox, mais revient à la ligne.",
+				A("Flow", F::NK_GuiFamily_Container, "Boîtes", "Comme HBox, mais revient à la ligne.",
 				  "Flow \"flux\" { gap = 6 }");
-				A("Grid", F::Conteneur, "Boîtes", "Une grille à N colonnes.",
+				A("Grid", F::NK_GuiFamily_Container, "Boîtes", "Une grille à N colonnes.",
 				  "Grid \"grille\" { columns = 3, gap = 6 }");
-				A("Stack", F::Conteneur, "Boîtes", "Superpose ses enfants au même endroit.",
+				A("Stack", F::NK_GuiFamily_Container, "Boîtes", "Superpose ses enfants au même endroit.",
 				  "Stack \"pile\" {}");
-				A("Group", F::Conteneur, "Groupes", "Un cadre titré autour d'un groupe.",
+				A("Group", F::NK_GuiFamily_Container, "Groupes", "Un cadre titré autour d'un groupe.",
 				  "Group \"groupe\" { label = \"Réglages\" }");
-				A("Expander", F::Conteneur, "Groupes", "Une section qui se replie.",
+				A("Expander", F::NK_GuiFamily_Container, "Groupes", "Une section qui se replie.",
 				  "Expander \"section\" { label = \"Avancé\" }");
-				A("Splitter", F::Conteneur, "Groupes", "Deux zones et une poignée entre elles.",
+				A("Splitter", F::NK_GuiFamily_Container, "Groupes", "Deux zones et une poignée entre elles.",
 				  "Splitter \"separateur\" {}");
-				A("Scroll", F::Conteneur, "Groupes", "Une zone qui défile quand ça déborde.",
+				A("Scroll", F::NK_GuiFamily_Container, "Groupes", "Une zone qui défile quand ça déborde.",
 				  "Scroll \"defilement\" {}");
-				A("Center", F::Conteneur, "Cadrage", "Centre son enfant dans la place reçue.",
+				A("Center", F::NK_GuiFamily_Container, "Cadrage", "Centre son enfant dans la place reçue.",
 				  "Center \"centre\" {}");
-				A("Padding", F::Conteneur, "Cadrage", "Une marge intérieure autour de l'enfant.",
+				A("Padding", F::NK_GuiFamily_Container, "Cadrage", "Une marge intérieure autour de l'enfant.",
 				  "Padding \"marge\" { pad = 8 }");
-				A("Aspect", F::Conteneur, "Cadrage", "Tient un rapport largeur/hauteur.",
+				A("Aspect", F::NK_GuiFamily_Container, "Cadrage", "Tient un rapport largeur/hauteur.",
 				  "Aspect \"rapport\" { ratio = 1.777 }");
-				A("TabBar", F::Conteneur, "Onglets", "Une barre d'onglets. `orientation` la met en colonne.",
+				A("TabBar", F::NK_GuiFamily_Container, "Onglets", "Une barre d'onglets. `orientation` la met en colonne.",
 				  "TabBar \"onglets\" { tabs = [\"Un\", \"Deux\"], orientation = \"verticale\" }");
-				A("Table", F::Conteneur, "Listes", "Un tableau à colonnes.",
+				A("Table", F::NK_GuiFamily_Container, "Listes", "Un tableau à colonnes.",
 				  "Table \"tableau\" { columns = 3 }");
-				A("ListBox", F::Conteneur, "Listes", "Une liste d'éléments sélectionnables.",
+				A("ListBox", F::NK_GuiFamily_Container, "Listes", "Une liste d'éléments sélectionnables.",
 				  "ListBox \"liste\" {}");
-				A("Item", F::Conteneur, "Listes", "Une ligne de liste.",
+				A("Item", F::NK_GuiFamily_Container, "Listes", "Une ligne de liste.",
 				  "Item \"ligne\" { label = \"Élément\" }");
-				A("TreeItem", F::Conteneur, "Listes", "Un nœud d'arbre, qui peut en contenir.",
+				A("TreeItem", F::NK_GuiFamily_Container, "Listes", "Un nœud d'arbre, qui peut en contenir.",
 				  "TreeItem \"noeud\" { label = \"Dossier\" }");
 				// ── WIDGETS ─────────────────────────────────────────────────
-				A("Text", F::Widget, "Texte", "Du texte. Accepte `@t:clé` pour la traduction.",
+				A("Text", F::NK_GuiFamily_Widget, "Texte", "Du texte. Accepte `@t:clé` pour la traduction.",
 				  "Text \"titre\" { text = \"Bonjour\" }");
-				A("Badge", F::Widget, "Texte", "Une pastille de texte courte.",
+				A("Badge", F::NK_GuiFamily_Widget, "Texte", "Une pastille de texte courte.",
 				  "Badge \"etat\" { label = \"neuf\" }");
-				A("Button", F::Widget, "Boutons", "Un bouton. Son identifiant NOMME l'action.",
+				A("Button", F::NK_GuiFamily_Widget, "Boutons", "Un bouton. Son identifiant NOMME l'action.",
 				  "Button \"mon.action\" { label = \"Valider\" }");
-				A("RepeatButton", F::Widget, "Boutons", "Un bouton qui se répète si on le tient.",
+				A("RepeatButton", F::NK_GuiFamily_Widget, "Boutons", "Un bouton qui se répète si on le tient.",
 				  "RepeatButton \"incr\" { label = \"+\" }");
-				A("ImageButton", F::Widget, "Boutons", "Un bouton dont le visage est une image.",
+				A("ImageButton", F::NK_GuiFamily_Widget, "Boutons", "Un bouton dont le visage est une image.",
 				  "ImageButton \"img\" { image = \"icone.png\" }");
-				A("ToggleButton", F::Widget, "Boutons", "Un bouton qui reste enfoncé.",
+				A("ToggleButton", F::NK_GuiFamily_Widget, "Boutons", "Un bouton qui reste enfoncé.",
 				  "ToggleButton \"gras\" { label = \"G\" }");
-				A("SplitButton", F::Widget, "Boutons", "Une action, plus un chevron de variantes.",
+				A("SplitButton", F::NK_GuiFamily_Widget, "Boutons", "Une action, plus un chevron de variantes.",
 				  "SplitButton \"exporter\" { label = \"Exporter\" }");
-				A("Checkbox", F::Widget, "Choix", "Une case à cocher.",
+				A("Checkbox", F::NK_GuiFamily_Widget, "Choix", "Une case à cocher.",
 				  "Checkbox \"visible\" { label = \"Visible\", checked = true }");
-				A("Switch", F::Widget, "Choix", "Un interrupteur : la même chose, en plus lisible.",
+				A("Switch", F::NK_GuiFamily_Widget, "Choix", "Un interrupteur : la même chose, en plus lisible.",
 				  "Switch \"actif\" { label = \"Actif\" }");
-				A("RadioGroup", F::Widget, "Choix", "Un choix exclusif parmi N.",
+				A("RadioGroup", F::NK_GuiFamily_Widget, "Choix", "Un choix exclusif parmi N.",
 				  "RadioGroup \"mode\" { options = [\"Un\", \"Deux\"] }");
-				A("Dropdown", F::Widget, "Choix", "Une liste déroulante.",
+				A("Dropdown", F::NK_GuiFamily_Widget, "Choix", "Une liste déroulante.",
 				  "Dropdown \"choix\" { options = [\"A\", \"B\"] }");
-				A("TextField", F::Widget, "Saisie", "Un champ de texte.",
+				A("TextField", F::NK_GuiFamily_Widget, "Saisie", "Un champ de texte.",
 				  "TextField \"nom\" { placeholder = \"Nom…\" }");
-				A("NumberField", F::Widget, "Saisie", "Un champ numérique.",
+				A("NumberField", F::NK_GuiFamily_Widget, "Saisie", "Un champ numérique.",
 				  "NumberField \"largeur\" { value = 100 }");
-				A("TokenField", F::Widget, "Saisie", "Des étiquettes qu'on ajoute et retire.",
+				A("TokenField", F::NK_GuiFamily_Widget, "Saisie", "Des étiquettes qu'on ajoute et retire.",
 				  "TokenField \"mots\" {}");
-				A("TimecodeField", F::Widget, "Saisie", "Un temps, en heures:minutes:images.",
+				A("TimecodeField", F::NK_GuiFamily_Widget, "Saisie", "Un temps, en heures:minutes:images.",
 				  "TimecodeField \"temps\" {}");
-				A("VectorField", F::Widget, "Saisie", "Deux à quatre nombres d'un coup.",
+				A("VectorField", F::NK_GuiFamily_Widget, "Saisie", "Deux à quatre nombres d'un coup.",
 				  "VectorField \"position\" { size = 2 }");
-				A("ColorField", F::Widget, "Saisie", "Une couleur et son sélecteur.",
+				A("ColorField", F::NK_GuiFamily_Widget, "Saisie", "Une couleur et son sélecteur.",
 				  "ColorField \"fond\" { value = \"#2196F3\" }");
-				A("Slider", F::Widget, "Réglages", "Une valeur entre deux bornes.",
+				A("Slider", F::NK_GuiFamily_Widget, "Réglages", "Une valeur entre deux bornes.",
 				  "Slider \"opacite\" { min = 0, max = 1, value = 1 }");
-				A("Drag", F::Widget, "Réglages", "Une valeur qu'on tire à la souris.",
+				A("Drag", F::NK_GuiFamily_Widget, "Réglages", "Une valeur qu'on tire à la souris.",
 				  "Drag \"vitesse\" { value = 1 }");
-				A("CurveField", F::Widget, "Réglages", "Une courbe éditable.",
+				A("CurveField", F::NK_GuiFamily_Widget, "Réglages", "Une courbe éditable.",
 				  "CurveField \"courbe\" {}");
-				A("KeyDiamond", F::Widget, "Réglages", "Le losange d'une clé d'animation.",
+				A("KeyDiamond", F::NK_GuiFamily_Widget, "Réglages", "Le losange d'une clé d'animation.",
 				  "KeyDiamond \"cle\" {}");
-				A("Progress", F::Widget, "Retour", "Une barre de progression.",
+				A("Progress", F::NK_GuiFamily_Widget, "Retour", "Une barre de progression.",
 				  "Progress \"avancement\" { value = 0.5 }");
-				A("Image", F::Widget, "Retour", "Une image, chargée par l'hôte.",
+				A("Image", F::NK_GuiFamily_Widget, "Retour", "Une image, chargée par l'hôte.",
 				  "Image \"visuel\" { image = \"photo.png\" }");
-				A("Chart", F::Widget, "Retour", "Un graphique simple.", "Chart \"courbes\" {}");
-				A("Tile", F::Widget, "Retour", "Une tuile cliquable : image et légende.",
+				A("Chart", F::NK_GuiFamily_Widget, "Retour", "Un graphique simple.", "Chart \"courbes\" {}");
+				A("Tile", F::NK_GuiFamily_Widget, "Retour", "Une tuile cliquable : image et légende.",
 				  "Tile \"tuile\" { label = \"Modèle\" }");
-				A("Separator", F::Widget, "Mise en page", "Un trait. Il suit l'AXE de son conteneur.",
+				A("Separator", F::NK_GuiFamily_Widget, "Mise en page", "Un trait. Il suit l'AXE de son conteneur.",
 				  "Separator \"sep\" {}");
-				A("Spacer", F::Widget, "Mise en page", "Un vide. Sans `size`, il prend le reste.",
+				A("Spacer", F::NK_GuiFamily_Widget, "Mise en page", "Un vide. Sans `size`, il prend le reste.",
 				  "Spacer \"vide\" { size = 12 }");
 				// ── MENUS ───────────────────────────────────────────────────
-				A("MenuBar", F::Menu, "Menus", "La bande des menus. Porte `maxMenus`.",
+				A("MenuBar", F::NK_GuiFamily_Menu, "Menus", "La bande des menus. Porte `maxMenus`.",
 				  "MenuBar \"barre\" { maxMenus = 9 }");
-				A("Menu", F::Menu, "Menus", "Un menu déroulant, imbricable.",
+				A("Menu", F::NK_GuiFamily_Menu, "Menus", "Un menu déroulant, imbricable.",
 				  "Menu \"fichier\" { label = \"Fichier\" }");
-				A("MenuItem", F::Menu, "Menus", "Une entrée. Son identifiant NOMME l'action.",
+				A("MenuItem", F::NK_GuiFamily_Menu, "Menus", "Une entrée. Son identifiant NOMME l'action.",
 				  "MenuItem \"mon.action\" { label = \"Ouvrir\", shortcut = \"Ctrl+O\" }");
-				A("ContextMenu", F::Menu, "Menus", "Le menu du clic droit ; l'hôte l'ouvre.",
+				A("ContextMenu", F::NK_GuiFamily_Menu, "Menus", "Le menu du clic droit ; l'hôte l'ouvre.",
 				  "ContextMenu \"menu.scene\" {}");
 				// ── SPÉCIAUX ────────────────────────────────────────────────
-				A("Host", F::Special, "Hôte", "Un trou que l'application peint elle-même.",
+				A("Host", F::NK_GuiFamily_Special, "Hôte", "Un trou que l'application peint elle-même.",
 				  "Host \"ma.zone\" { hint: \"ce que l'hôte y met\" }");
-				A("Canvas", F::Special, "Hôte", "Une surface que le C++ dessine et écoute.",
+				A("Canvas", F::NK_GuiFamily_Special, "Hôte", "Une surface que le C++ dessine et écoute.",
 				  "Canvas \"toile\" {}");
 			}
 
 		} // namespace detail
 
-		/// LE registre du programme. Rempli des rôles du format au premier appel ;
-		/// les greffons s'y ajoutent ensuite.
-		///
-		/// ⚠️ UN SEUL REGISTRE, ET C'EST LE POINT : un greffon qui s'enregistrerait
-		///    dans une copie n'apparaîtrait nulle part.
-		inline NkGuiCatalogueRegistre &NkGuiCatalogueGlobal() noexcept {
-			static NkGuiCatalogueRegistre s_reg;
-			static bool s_rempli = false;
-			if (!s_rempli) {
-				s_rempli = true;
-				detail::NkGCatRemplirIntegres(s_reg);
+		/**
+		 * @fn NkGuiGlobalCatalog
+		 * @brief LE registre du programme. Rempli des rôles du format au premier appel ;
+		 * les greffons s'y ajoutent ensuite.
+		 *
+		 * ⚠️ UN SEUL REGISTRE, ET C'EST LE POINT : un greffon qui s'enregistrerait
+		 *    dans une copie n'apparaîtrait nulle part.
+		 * @return Le registre statique du programme.
+		 */
+		inline NkGuiCatalogRegistry &NkGuiGlobalCatalog() noexcept {
+			static NkGuiCatalogRegistry s_reg;
+			static bool s_filled = false;
+			if (!s_filled) {
+				s_filled = true;
+				detail::NkGCatFillBuiltins(s_reg);
 			}
 			return s_reg;
 		}
 
-		/// Enregistre un composant apporté par un greffon.
-		/// `herite` peut être nul ; s'il est donné, le parent DOIT exister.
-		inline bool NkGuiCatalogueAjouterGreffon(const char *nom, const char *famille,
-												 const char *categorie, const char *resume,
-												 const char *extrait, const char *herite,
-												 const char *provenance) noexcept {
+		/**
+		 * @fn NkGuiCatalogAddPlugin
+		 * @brief Enregistre un composant apporté par un greffon.
+		 * `herite` peut être nul ; s'il est donné, le parent DOIT exister.
+		 * @param name Le nom du composant.
+		 * @param family La famille à afficher ; vide : « Greffons ».
+		 * @param category La catégorie ; nulle : « Divers ».
+		 * @param resume Le résumé d'une ligne.
+		 * @param extract L'extrait .nkgui inséré au clic.
+		 * @param inherited Le composant parent ; doit être au catalogue.
+		 * @param origin Le nom du greffon, pour NkGuiCatalogRegistry::RemoveOrigin.
+		 * @return Le résultat de NkGuiCatalogRegistry::Ajouter.
+		 */
+		inline bool NkGuiCatalogAddPlugin(const char *name, const char *family,
+												 const char *category, const char *resume,
+												 const char *extract, const char *inherited,
+												 const char *origin) noexcept {
 			NkGuiRoleInfo e;
-			e.nom = NkString(nom ? nom : "");
-			e.categorie = NkString(categorie ? categorie : "Divers");
+			e.name = NkString(name ? name : "");
+			e.category = NkString(category ? category : "Divers");
 			e.resume = NkString(resume ? resume : "");
-			e.extrait = NkString(extrait ? extrait : "");
-			e.herite = NkString(herite ? herite : "");
-			e.provenance = NkString(provenance && *provenance ? provenance : "greffon");
-			e.integre = false;
+			e.extract = NkString(extract ? extract : "");
+			e.inherited = NkString(inherited ? inherited : "");
+			e.origin = NkString(origin && *origin ? origin : "greffon");
+			e.builtin = false;
 			// La famille : un nom connu s'y range, tout autre nom CRÉE la sienne.
 			// ⚠️ C'est la demande exacte de Rodolf — « ajouter leurs propres
 			//    catégories et sous-catégories ». Forcer les cinq familles du
 			//    format aurait interdit la sienne.
-			const char *f = famille ? famille : "";
-			if (NkGMotEgal(NkStringView(f), "Fenêtres") || NkGMotEgal(NkStringView(f), "Fenetres"))
-				e.famille = NkGuiFamille::Fenetre;
-			else if (NkGMotEgal(NkStringView(f), "Conteneurs"))
-				e.famille = NkGuiFamille::Conteneur;
-			else if (NkGMotEgal(NkStringView(f), "Widgets"))
-				e.famille = NkGuiFamille::Widget;
-			else if (NkGMotEgal(NkStringView(f), "Menus"))
-				e.famille = NkGuiFamille::Menu;
-			else if (NkGMotEgal(NkStringView(f), "Spéciaux") || NkGMotEgal(NkStringView(f), "Speciaux"))
-				e.famille = NkGuiFamille::Special;
+			const char *f = family ? family : "";
+			if (NkGWordEqual(NkStringView(f), "Fenêtres") || NkGWordEqual(NkStringView(f), "Fenetres"))
+				e.family = NkGuiFamily::NK_GuiFamily_Window;
+			else if (NkGWordEqual(NkStringView(f), "Conteneurs"))
+				e.family = NkGuiFamily::NK_GuiFamily_Container;
+			else if (NkGWordEqual(NkStringView(f), "Widgets"))
+				e.family = NkGuiFamily::NK_GuiFamily_Widget;
+			else if (NkGWordEqual(NkStringView(f), "Menus"))
+				e.family = NkGuiFamily::NK_GuiFamily_Menu;
+			else if (NkGWordEqual(NkStringView(f), "Spéciaux") || NkGWordEqual(NkStringView(f), "Speciaux"))
+				e.family = NkGuiFamily::NK_GuiFamily_Special;
 			else {
-				e.famille = NkGuiFamille::Greffon;
-				e.familleNom = NkString(f[0] ? f : "Greffons");
+				e.family = NkGuiFamily::NK_GuiFamily_Plugin;
+				e.familyName = NkString(f[0] ? f : "Greffons");
 			}
-			return NkGuiCatalogueGlobal().Ajouter(e);
+			return NkGuiGlobalCatalog().Add(e);
 		}
 
-		/// Ce qu'une vérification du catalogue a trouvé.
-		struct NkGuiCatalogueRapport {
-				uint32 entrees = 0;
-				uint32 integrees = 0;
-				uint32 apportees = 0;
-				uint32 nomsInconnus = 0;	///< INTÉGRÉ, mais le monteur ne le résout pas
-				uint32 rolesSansEntree = 0; ///< rôle du format absent du catalogue
-				uint32 heritagesOrphelins = 0; ///< `herite` vers un parent absent
-				NkString premierNomInconnu;
-				NkString premierRoleSansEntree;
+		/**
+		 * @struct NkGuiCatalogReport
+		 * @brief Ce qu'une vérification du catalogue a trouvé.
+		 */
+		struct NkGuiCatalogReport {
+				uint32 entries = 0;
+				uint32 builtin = 0;
+				uint32 brought = 0;
+				uint32 unknownNames = 0;	///< INTÉGRÉ, mais le monteur ne le résout pas
+				uint32 rolesWithoutEntry = 0; ///< rôle du format absent du catalogue
+				uint32 orphanInheritances = 0; ///< `herite` vers un parent absent
+				NkString firstUnknownName;
+				NkString firstRoleWithoutEntry;
 		};
 
-		/// 🔴 DANS LES DEUX SENS, ET LE SECOND EST CELUI QU'ON OUBLIE.
-		inline bool NkGuiCatalogueVerifier(NkGuiCatalogueRapport &rap) noexcept {
-			NkGuiCatalogueRegistre &reg = NkGuiCatalogueGlobal();
-			rap.entrees = reg.Taille();
-			for (uint32 i = 0; i < rap.entrees; ++i) {
+		/**
+		 * @fn NkGuiCatalogCheck
+		 * @brief 🔴 DANS LES DEUX SENS, ET LE SECOND EST CELUI QU'ON OUBLIE.
+		 * @param rap Le rapport, complété des comptes et des premiers noms en défaut.
+		 * @return Vrai sans nom inconnu du monteur, sans rôle du format absent du catalogue ni héritage orphelin.
+		 * @note Vérifie dans les deux sens : chaque entrée intégrée doit être montable, et chaque rôle du format doit
+		 *       avoir son entrée.
+		 */
+		inline bool NkGuiCatalogCheck(NkGuiCatalogReport &rap) noexcept {
+			NkGuiCatalogRegistry &reg = NkGuiGlobalCatalog();
+			rap.entries = reg.Size();
+			for (uint32 i = 0; i < rap.entries; ++i) {
 				const NkGuiRoleInfo *e = reg.At(i);
 				if (!e)
 					continue;
-				if (e->integre) {
-					++rap.integrees;
+				if (e->builtin) {
+					++rap.builtin;
 					// ⚠️ SEULES LES ENTRÉES INTÉGRÉES DOIVENT SE RÉSOUDRE : un
 					//    composant de greffon est un `component` du document, pas
 					//    un rôle du monteur. L'exiger les refuserait toutes.
-					if (NkGuiRoleDepuisNom(NkStringView(e->nom.CStr())) == NkGuiRole::Inconnu) {
-						++rap.nomsInconnus;
-						if (rap.premierNomInconnu.Size() == 0u)
-							rap.premierNomInconnu = e->nom;
+					if (NkGuiRoleFromName(NkStringView(e->name.CStr())) == NkGuiRole::NK_GuiRole_Unknown) {
+						++rap.unknownNames;
+						if (rap.firstUnknownName.Size() == 0u)
+							rap.firstUnknownName = e->name;
 					}
 				} else {
-					++rap.apportees;
+					++rap.brought;
 				}
-				if (e->herite.Size() > 0u && !reg.Trouver(e->herite.CStr()))
-					++rap.heritagesOrphelins;
+				if (e->inherited.Size() > 0u && !reg.Find(e->inherited.CStr()))
+					++rap.orphanInheritances;
 			}
-			static const char *const kNoms[] = {
+			static const char *const kNames[] = {
 				"Window", "Panel", "VBox", "HBox", "Group", "Text", "Button", "RepeatButton",
 				"Checkbox", "Slider", "TextField", "Dropdown", "Progress", "Separator", "Spacer",
 				"Image", "Chart", "TabBar", "Expander", "Splitter", "ListBox", "Item", "TreeItem",
@@ -419,15 +461,15 @@ namespace nkentseu {
 				"Stack", "Table", "ToggleButton", "Badge", "Tile", "KeyDiamond", "SplitButton",
 				"TimecodeField", "VectorField", "TokenField", "ContextMenu", "CurveField",
 				"Center", "Padding", "Aspect", "Overlay"};
-			for (uint32 r = 0; r < (uint32)(sizeof(kNoms) / sizeof(kNoms[0])); ++r) {
-				if (reg.Trouver(kNoms[r]))
+			for (uint32 r = 0; r < (uint32)(sizeof(kNames) / sizeof(kNames[0])); ++r) {
+				if (reg.Find(kNames[r]))
 					continue;
-				++rap.rolesSansEntree;
-				if (rap.premierRoleSansEntree.Size() == 0u)
-					rap.premierRoleSansEntree = NkString(kNoms[r]);
+				++rap.rolesWithoutEntry;
+				if (rap.firstRoleWithoutEntry.Size() == 0u)
+					rap.firstRoleWithoutEntry = NkString(kNames[r]);
 			}
-			return rap.nomsInconnus == 0u && rap.rolesSansEntree == 0u
-				   && rap.heritagesOrphelins == 0u;
+			return rap.unknownNames == 0u && rap.rolesWithoutEntry == 0u
+				   && rap.orphanInheritances == 0u;
 		}
 
 	} // namespace nkgui
