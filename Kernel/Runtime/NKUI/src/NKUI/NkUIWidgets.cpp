@@ -974,6 +974,7 @@ namespace nkentseu {
 			node->splitRatio = ratio ? *ratio : 0.5f;
 			node->splitRatioPtr = ratio;
 			node->splitSecondPane = false;
+			node->splitRect = rect; // gardé pour BeginSplitPane2 (bounds devient le premier panneau)
 			// Dessin du splitter et mise à jour du ratio
 			NkUILayout::DrawSplitter(ctx, *ctx.dl, rect, vertical, node->splitRatio, node->id);
 			if (ratio)
@@ -992,12 +993,23 @@ namespace nkentseu {
 			if (!node || node->type != NkUILayoutType::NK_UILayoutType_Split)
 				return false;
 			node->splitSecondPane = true;
-			const NkRect &full = node->bounds;
+			// (25/12/2026) L'ancien calcul partait de bounds, qui ne contient plus que le PREMIER panneau : la largeur
+			// du second était fausse (w1 x (1 - r) - 2), et le partage horizontal ne déplaçait rien (banc
+			// tests/TestPartageDeux.cpp). Ancien code :
+			//     const NkRect &full = node->bounds;
+			//     const float32 r = node->splitRatio;
+			//     if (node->splitVertical) {
+			//         node->bounds = {full.x + full.w + 4, full.y, full.w * (1 - r) - 2, full.h};
+			//     } else {
+			//         // simplification
+			//     }
+			// Le second panneau part du rectangle total gardé par BeginSplit, de l'autre côté de la poignée (4 px).
+			const NkRect &full = node->splitRect;
 			const float32 r = node->splitRatio;
 			if (node->splitVertical) {
-				node->bounds = {full.x + full.w + 4, full.y, full.w * (1 - r) - 2, full.h};
+				node->bounds = {full.x + full.w * r + 2, full.y, full.w * (1 - r) - 2, full.h};
 			} else {
-				// simplification
+				node->bounds = {full.x, full.y + full.h * r + 2, full.w, full.h * (1 - r) - 2};
 			}
 			node->cursor = {node->bounds.x, node->bounds.y};
 			return true;

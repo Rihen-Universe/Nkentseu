@@ -244,8 +244,8 @@ namespace nkentseu {
 									   bool vertical = true, float32 *ratio = nullptr) noexcept;
 				/**
 				 * @fn BeginSplitPane2
-				 * @brief Passe au second panneau du partage ouvert par BeginSplit. Défauts connus : sa largeur est
-				 *        calculée sur le premier panneau, et en partage horizontal il recouvre le premier.
+				 * @brief Passe au second panneau du partage ouvert par BeginSplit : de l'autre côté de la poignée, il
+				 *        prend le reste du rectangle total (à droite en partage vertical, en dessous sinon).
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 * @return Faux si le sommet de la pile n'est pas un partage.
