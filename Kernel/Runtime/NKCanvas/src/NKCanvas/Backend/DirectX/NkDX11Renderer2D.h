@@ -29,6 +29,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkDX11Renderer2D
 		 * @brief Le moteur de rendu 2D du backend Direct3D 11 : il envoie les lots de NkBatchRenderer2D par des tampons
 		 *        dynamiques.
 		 * @ingroup CanvasModule
@@ -121,7 +122,7 @@ namespace nkentseu {
 				ComPtr<ID3D11Texture2D> mWhiteTex;
 				ComPtr<ID3D11ShaderResourceView> mWhiteSRV;
 
-				NkBlendMode mLastBlend = NkBlendMode::NK_NONE;
+				NkBlendMode mLastBlend = NkBlendMode::NK_BlendMode_None;
 		};
 
 	} // namespace renderer

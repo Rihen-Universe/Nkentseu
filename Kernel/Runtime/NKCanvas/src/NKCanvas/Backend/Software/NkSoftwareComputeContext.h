@@ -21,6 +21,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkSoftwareComputeContext
 	 * @brief Le calcul exécuté sur le processeur, de repli quand aucune carte n'est disponible.
 	 * @ingroup CanvasModule
 	 */
@@ -30,12 +31,14 @@ namespace nkentseu {
 			~NkSoftwareComputeContext() override;
 
 			/**
+			 * @fn Init
 			 * @brief Le contexte autonome : toujours valide (repli CPU), sans fenêtre ni contexte graphique.
 			 * @param desc Ignoré.
 			 * @return Toujours vrai.
 			 */
 			bool Init(const NkContextDesc &desc);
 			/**
+			 * @fn InitFromGraphicsContext
 			 * @brief Se branche sur un contexte graphique logiciel ; devient invalide (journal d'erreur) si gfx est
 			 *        nul, invalide ou d'une autre API.
 			 * @param gfx Un contexte graphique NK_GFX_API_SOFTWARE valide.

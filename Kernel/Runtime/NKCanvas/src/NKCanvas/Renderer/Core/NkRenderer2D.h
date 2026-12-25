@@ -63,6 +63,7 @@ namespace nkentseu {
 		class NkVertexArray;
 
 		/**
+		 * @class NkRenderer2D
 		 * @brief La façade de dessin 2D que manipule le code client (préférée à NkIRenderer2D) : chaque appel est
 		 *        transmis en ligne au moteur lié, sans coût virtuel ajouté ; Draw(NkDrawable) repasse par la cible
 		 *        englobante. Elle ne possède ni son moteur ni sa cible : sa durée de vie suit celle du NkRenderTarget
@@ -92,6 +93,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Bind
 				 * @brief Relie la façade à un moteur et à une cible (non possédés), après coup : utile pour les
 				 * NkRenderTarget dont le backend est cree en plusieurs etapes dans le constructeur.
 				 * @param backend Le moteur de rendu à servir (non possédé ; nullptr rend la façade invalide).
@@ -104,6 +106,7 @@ namespace nkentseu {
 
 				// ── Etat / validite ─────────────────────────────────────────────
 				/**
+				 * @fn IsValid
 				 * @brief Dit si la façade peut dessiner.
 				 * @return Vrai si un moteur est lié et qu'il est prêt (NkIRenderer2D::IsValid).
 				 */
@@ -113,6 +116,7 @@ namespace nkentseu {
 
 				// ── Frame management (forwardes au backend) ────────────────────
 				/**
+				 * @fn Begin
 				 * @brief Ouvre une image sur le moteur lié (NkIRenderer2D::Begin).
 				 * @return La réponse du moteur ; faux si aucun moteur n'est lié.
 				 */
@@ -121,6 +125,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn End
 				 * @brief Ferme l'image du moteur lié (NkIRenderer2D::End) ; rien si aucun moteur n'est lié.
 				 */
 				void End() {
@@ -129,6 +134,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Flush
 				 * @brief Envoie tout de suite les lots en attente du moteur lié (NkIRenderer2D::Flush).
 				 */
 				void Flush() {
@@ -137,6 +143,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Efface la cible par le moteur lié (NkIRenderer2D::Clear).
 				 * @param c La couleur d'effacement (noir par défaut).
 				 */
@@ -147,6 +154,7 @@ namespace nkentseu {
 
 				// ── View / Viewport ────────────────────────────────────────────
 				/**
+				 * @fn SetView
 				 * @brief Pose une vue « custom » sur le moteur lié (NkIRenderer2D::SetView).
 				 * @param v La vue (centre, taille, rotation) en unités du monde.
 				 */
@@ -156,6 +164,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetView
 				 * @brief Donne la vue en vigueur du moteur lié.
 				 * @return La vue courante ; une NkView2D par défaut si aucun moteur n'est lié.
 				 */
@@ -164,6 +173,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetDefaultView
 				 * @brief Donne la vue par défaut du moteur lié, celle qui suit la taille de la cible.
 				 * @return La vue par défaut ; une NkView2D par défaut si aucun moteur n'est lié.
 				 */
@@ -172,6 +182,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ResetView
 				 * @brief Revient a la vue par defaut et reprend le suivi automatique.
 				 */
 				void ResetView() {
@@ -180,6 +191,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsViewCustom
 				 * @brief Dit si une vue a été posée par SetView depuis le dernier ResetView.
 				 * @return La réponse du moteur ; faux si aucun moteur n'est lié.
 				 */
@@ -188,6 +200,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetViewport
 				 * @brief Choisit la zone de la cible où l'image est dessinée (NkIRenderer2D::SetViewport).
 				 * @param v Le rectangle en pixels (origine en haut à gauche).
 				 */
@@ -197,6 +210,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetViewport
 				 * @brief Donne la zone de dessin en vigueur du moteur lié.
 				 * @return Le rectangle en pixels ; un rectangle vide si aucun moteur n'est lié.
 				 */
@@ -206,6 +220,7 @@ namespace nkentseu {
 
 				// ── Politique de redimensionnement ─────────────────────────────
 				/**
+				 * @fn SetResizePolicy
 				 * @brief Choisit ce que devient l'image quand la cible change de taille
 				 *        (NkIRenderer2D::SetResizePolicy).
 				 * @param p La politique de redimensionnement.
@@ -218,14 +233,16 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetResizePolicy
 				 * @brief Donne la politique de redimensionnement du moteur lié.
-				 * @return La politique ; NkResizePolicy::NK_FOLLOW_WINDOW si aucun moteur n'est lié.
+				 * @return La politique ; NkResizePolicy::NK_ResizePolicy_Follow_Window si aucun moteur n'est lié.
 				 */
 				NkResizePolicy GetResizePolicy() const {
-					return mBackend ? mBackend->GetResizePolicy() : NkResizePolicy::NK_FOLLOW_WINDOW;
+					return mBackend ? mBackend->GetResizePolicy() : NkResizePolicy::NK_ResizePolicy_Follow_Window;
 				}
 
 				/**
+				 * @fn GetDesignSize
 				 * @brief Donne la résolution de référence du moteur lié.
 				 * @return La résolution de référence ; (0, 0) si aucun moteur n'est lié.
 				 */
@@ -235,6 +252,7 @@ namespace nkentseu {
 
 				// ── Clip / Scissor (pixels, origine haut-gauche) ───────────────
 				/**
+				 * @fn SetClip
 				 * @brief Empile un rectangle de rognage sur le moteur lié (NkIRenderer2D::SetClip).
 				 * @param r Le rectangle en pixels, origine en haut à gauche de la cible.
 				 */
@@ -244,6 +262,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PopClip
 				 * @brief Dépile le dernier rectangle de rognage du moteur lié.
 				 */
 				void PopClip() {
@@ -252,6 +271,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ResetClip
 				 * @brief Vide la pile de rognage du moteur lié.
 				 */
 				void ResetClip() {
@@ -260,6 +280,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn HasClip
 				 * @brief Dit si un rognage est en vigueur.
 				 * @return La réponse du moteur ; faux si aucun moteur n'est lié.
 				 */
@@ -268,6 +289,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetClip
 				 * @brief Donne le rectangle de rognage en vigueur.
 				 * @return Le rectangle en pixels ; un rectangle vide si aucun moteur n'est lié.
 				 */
@@ -277,6 +299,7 @@ namespace nkentseu {
 
 				// ── Blend mode ─────────────────────────────────────────────────
 				/**
+				 * @fn SetBlendMode
 				 * @brief Change le mode de mélange des dessins qui suivent (NkIRenderer2D::SetBlendMode).
 				 * @param m Le mode de mélange.
 				 */
@@ -286,16 +309,18 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetBlendMode
 				 * @brief Donne le mode de mélange en vigueur.
-				 * @return Le mode du moteur ; NkBlendMode::NK_ALPHA si aucun moteur n'est lié.
+				 * @return Le mode du moteur ; NkBlendMode::NK_BlendMode_Alpha si aucun moteur n'est lié.
 				 */
 				NkBlendMode GetBlendMode() const {
-					return mBackend ? mBackend->GetBlendMode() : NkBlendMode::NK_ALPHA;
+					return mBackend ? mBackend->GetBlendMode() : NkBlendMode::NK_BlendMode_Alpha;
 				}
 
 				// ── Draw — nouveau pattern NkDrawable ──────────────────────────
 
 				/**
+				 * @fn Draw
 				 * @brief Dessine un NkDrawable avec un etat compose, en utilisant le
 				 * NkRenderTarget englobant comme target effectif ; rien si aucune cible n'est liée.
 				 * @param drawable L'objet à dessiner.
@@ -310,6 +335,7 @@ namespace nkentseu {
 				// ── Draw — compat ancien NkIDrawable2D ─────────────────────────
 
 				/**
+				 * @fn Draw
 				 * @brief Dessine un objet de l'ancienne voie par son propre Draw (NkIRenderer2D::Draw).
 				 * @param drawable L'objet à dessiner.
 				 */
@@ -321,6 +347,7 @@ namespace nkentseu {
 				// ── Draw — convenience primitives (forwardes au backend) ───────
 
 				/**
+				 * @fn DrawPoint
 				 * @brief Dessine un point, un carré plein centré sur pos (NkIRenderer2D::DrawPoint).
 				 * @param pos Le centre du point.
 				 * @param color La couleur (blanc par défaut).
@@ -332,6 +359,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawLine
 				 * @brief Dessine un segment épais (NkIRenderer2D::DrawLine).
 				 * @param a Le début du segment.
 				 * @param b La fin du segment.
@@ -345,6 +373,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawRect
 				 * @brief Dessine un rectangle plein, et son contour à l'extérieur si outline est positif
 				 *        (NkIRenderer2D::DrawRect).
 				 * @param rect Le rectangle (gauche, haut, largeur, hauteur).
@@ -360,6 +389,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawFilledRect
 				 * @brief Dessine un rectangle plein (NkIRenderer2D::DrawFilledRect).
 				 * @param rect Le rectangle (gauche, haut, largeur, hauteur).
 				 * @param color La couleur (blanc par défaut).
@@ -370,6 +400,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawCircle
 				 * @brief Dessine un disque, et une couronne autour si outline est positif (NkIRenderer2D::DrawCircle).
 				 * @param center Le centre.
 				 * @param radius Le rayon.
@@ -387,6 +418,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawFilledCircle
 				 * @brief Dessine un disque plein (NkIRenderer2D::DrawFilledCircle).
 				 * @param center Le centre.
 				 * @param radius Le rayon.
@@ -400,6 +432,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawTriangle
 				 * @brief Dessine un triangle plein, et ses trois côtés si outline est positif
 				 *        (NkIRenderer2D::DrawTriangle).
 				 * @param a Premier sommet.
@@ -416,6 +449,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawFilledTriangle
 				 * @brief Dessine un triangle plein (NkIRenderer2D::DrawFilledTriangle).
 				 * @param a Premier sommet.
 				 * @param b Deuxième sommet.
@@ -428,6 +462,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawRectOutline
 				 * @brief Dessine le seul contour d'un rectangle, à l'extérieur (NkIRenderer2D::DrawRectOutline).
 				 * @param rect Le rectangle entouré.
 				 * @param color La couleur du contour.
@@ -439,6 +474,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawCircleOutline
 				 * @brief Dessine le seul contour d'un cercle (NkIRenderer2D::DrawCircleOutline).
 				 * @param center Le centre.
 				 * @param radius Le rayon (le milieu du trait).
@@ -453,6 +489,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawVertices
 				 * @brief Ajoute des triangles quelconques au lot du moteur lié (NkIRenderer2D::DrawVertices) ; avancé.
 				 * @param vertices Les sommets (position, coordonnées de texture, couleur).
 				 * @param vertexCount Le nombre de sommets.
@@ -467,6 +504,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawTexturedRect
 				 * @brief Dessine une texture sur un rectangle (modulee par color, UV
 				 * normalisee = texture entiere par defaut). Pratique sprites/UI.
 				 * @param rect Le rectangle de destination.
@@ -483,6 +521,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DrawTexturedRect
 				 * @brief Surcharge : sous-region exprimee en PIXELS (texels) de la
 				 * texture. On normalise nous-meme en [0..1] via la taille de la
 				 * texture (NkTexture::GetTexCoords) : pratique pour piocher dans
@@ -502,6 +541,7 @@ namespace nkentseu {
 
 				// ── Sprite / Text (forwardes — anciens drawables) ──────────────
 				/**
+				 * @fn Draw
 				 * @brief Dessine un sprite par le moteur lié (NkIRenderer2D::Draw).
 				 * @param sprite Le sprite.
 				 */
@@ -511,6 +551,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Draw
 				 * @brief Dessine un texte par le moteur lié (NkIRenderer2D::Draw).
 				 * @param text Le texte.
 				 */
@@ -521,6 +562,7 @@ namespace nkentseu {
 
 				// ── Stats ──────────────────────────────────────────────────────
 				/**
+				 * @fn GetStats
 				 * @brief Donne les compteurs de dessin du moteur lié (appels, lots, sommets...).
 				 * @return Les compteurs depuis le dernier ResetStats ; des compteurs à zéro si aucun moteur n'est lié.
 				 */
@@ -529,6 +571,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ResetStats
 				 * @brief Remet à zéro les compteurs de dessin du moteur lié.
 				 */
 				void ResetStats() {
@@ -538,6 +581,7 @@ namespace nkentseu {
 
 				// ── Coord mapping ──────────────────────────────────────────────
 				/**
+				 * @fn MapPixelToCoords
 				 * @brief Convertit un pixel de la cible en coordonnées du monde (NkIRenderer2D::MapPixelToCoords, dont
 				 *        il garde les limites).
 				 * @param pixel Le pixel, origine en haut à gauche.
@@ -548,6 +592,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn MapCoordsToPixel
 				 * @brief Convertit un point du monde en pixel de la cible (NkIRenderer2D::MapCoordsToPixel, dont il
 				 *        garde les limites).
 				 * @param point Le point du monde.
@@ -559,6 +604,7 @@ namespace nkentseu {
 
 				// ── Acces interne (advanced) ───────────────────────────────────
 				/**
+				 * @fn GetBackend
 				 * @brief Donne le moteur lié, pour un usage avancé.
 				 * @return Le moteur (non possédé), ou nullptr.
 				 */
@@ -567,6 +613,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetBackend
 				 * @brief Donne le moteur lié, en lecture seule.
 				 * @return Le moteur (non possédé), ou nullptr.
 				 */
@@ -575,6 +622,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetTarget
 				 * @brief Donne la cible englobante liée.
 				 * @return La cible (non possédée), ou nullptr.
 				 */
@@ -583,6 +631,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetTarget
 				 * @brief Donne la cible englobante liée, en lecture seule.
 				 * @return La cible (non possédée), ou nullptr.
 				 */

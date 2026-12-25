@@ -126,7 +126,7 @@ namespace nkentseu {
 				mTexture = nullptr;
 				return false;
 			}
-			mTexture->SetFilter(renderer::NkTextureFilter::NK_LINEAR);
+			mTexture->SetFilter(renderer::NkTextureFilter::NK_TextureFilter_Linear);
 
 			logger.Info("[FontAtlas] atlas built: {0}x{1} (NkTexture)", w, h);
 			return true;

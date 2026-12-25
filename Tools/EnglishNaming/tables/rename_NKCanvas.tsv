@@ -1,0 +1,911 @@
+module	kind	old_name	new_name	scope	note
+NKCanvas	function	(anonymous)::BordBas	BottomEdge	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::BordBas()::partiel	partial	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::BordDroit	RightEdge	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::BordDroit()::partiel	partial	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::BordGauche	LeftEdge	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::BordGauche()::partiel	partial	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::BordHaut	TopEdge	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::BordHaut()::partiel	partial	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::BordTemoin	EdgeProbe	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::Carre	Square	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	parameter	(anonymous)::Carre()::coupe	cut	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	parameter	(anonymous)::Carre()::melange	blend	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	parameter	(anonymous)::Carre()::rang	rank	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::Cercle	Circle	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	function	(anonymous)::Charger	Load	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::Charger()::sousPixel	subPixel	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::CreerTemoin	CreateProbe	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::DEHORS	OUTSIDE	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::DIRECTIONS_ANCIEN	OLD_DIRECTIONS	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::Demande	Request	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	parameter	(anonymous)::Demande()::imageDorsal	imageBackend	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::DessinerO	DrawO	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::DessinerO()::noir	black	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::DessinerO()::seizeCopies	sixteenCopies	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::DetruireTemoin	DestroyProbe	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::EcartAdmis	AcceptedGap	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::EcartDeBord	EdgeGap	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	parameter	(anonymous)::EcartDeBord()::lisse	smooth	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	local	(anonymous)::EcartDeBord()::pire	worst	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	local	(anonymous)::EcartDeBord()::vrai	trueValue	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	function	(anonymous)::Ecarts	Gaps	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::Egal	Equal	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	struct	(anonymous)::Encre	Ink	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	method	(anonymous)::Encre::Vider	Clear	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::EventailInterieur	FanInner	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	parameter	(anonymous)::EventailInterieur()::fissures	cracks	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	variable	(anonymous)::FENETRE_Y0	WINDOW_Y0	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::FENETRE_Y1	WINDOW_Y1	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::FiltreTemoin	FilterProbe	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::GLYPHES_MAX	GLYPHS_MAX	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::Haut	Top	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKCanvas	variable	(anonymous)::LETTRE_O	LETTER_O	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::LigneLaPlusLarge	WidestLine	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::LigneLaPlusLarge()::largeur	width	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::LigneLaPlusLarge()::meilleure	best	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::MARCHE_ADMISE	ACCEPTED_STEP	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::MarcheDuContour	ContourStep	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::MarcheMax	MaxStep	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::MarcheMax()::bord	edge	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MarcheMax()::pire	worst	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::MesurerPositions	MeasurePositions	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MesurerPositions()::de	of	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MesurerPositions()::debut	start	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::MesurerPositions()::ecartMax	gapMax	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MesurerPositions()::ecarts	gaps	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::MesurerPositions()::encreMax	inkMax	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MesurerPositions()::encreRef	inkRef	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MesurerPositions()::finPhrase	endPhrase	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	local	(anonymous)::MesurerPositions()::moyenne	average	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::MettreAJourTemoin	UpdateProbe	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::PANNEAU	PANEL	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::PLAGES	RANGES	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::PLEIN	FULL	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::Pareils	Same	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::PoserSeul	SetAlone	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::PoserSeul()::centre	center	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::PoserSeul()::debut	start	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	parameter	(anonymous)::PoserSeul()::fin	end	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	function	(anonymous)::PoserTextures	SetTextures	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::Preparer	Prepare	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	variable	(anonymous)::RAYON	RADIUS	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	class	(anonymous)::RendererEssai	TrialRenderer	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	function	(anonymous)::Rendre	Render	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	function	(anonymous)::Rendre	Render	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	class	(anonymous)::RenduTemoin	RenderProbe	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	parameter	(anonymous)::RenduTemoin::SubmitBatches()::groupes	groups	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	parameter	(anonymous)::RenduTemoin::SubmitBatches()::sommets	vertices	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	field	(anonymous)::RenduTemoin::envois	submits	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::SALLE	ROOM	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::Salle	Room	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	function	(anonymous)::Sommet	Vertex	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	function	(anonymous)::Sommet	Vertex	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::TAILLE_BOUTON	BUTTON_SIZE	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::TAILLE_PETITE	SMALL_SIZE	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::TOUT	ALL	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	struct	(anonymous)::Toile	Canvas	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	method	(anonymous)::Toile::Vider	Clear	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	field	(anonymous)::Triangle::coupe	cut	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	field	(anonymous)::Triangle::melange	blend	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::gDefaut12	gDefault12	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::gDefaut66	gDefault66	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::gEncre	gInk	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::gMisesAJour	gUpdates	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::gPremierPixel	gFirstPixel	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	variable	(anonymous)::gSous12	gSub12	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::gSous12x4	gSub12x4	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::gSous66	gSub66	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	variable	(anonymous)::gToile	gCanvas	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	parameter	niveaux	levels	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTextureBackend.h	
+NKCanvas	parameter	niveauxCount	levelsCount	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTextureBackend.h	
+NKCanvas	function	nkentseu::(anonymous)::NomRaisonPerte	LossReasonName	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	function	nkentseu::(anonymous)::PresentationDeLaPerteSimulee	SimulatedLossPresentation	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	local	nkentseu::(anonymous)::PresentationDeLaPerteSimulee()::tampon	buffer	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	method	nkentseu::NkDX11Context::ChangerEchantillons	ChangeSamples	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	method	nkentseu::NkDX11Context::ChangerEchantillons	ChangeSamples		
+NKCanvas	parameter	nkentseu::NkDX11Context::ChangerEchantillons()::echantillons	samples	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	parameter	nkentseu::NkDX11Context::ChangerEchantillons()::echantillons	samples	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDXContext.h	
+NKCanvas	local	nkentseu::NkDX11Context::ChangerEchantillons()::voulu	desired	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	local	nkentseu::NkDX11Context::CreateDeviceAndSwapchain()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	local	nkentseu::NkDX11Context::HandleDeviceLost()::raison	reason	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	method	nkentseu::NkDX12Context::CopierPourCapture	CopyForCapture	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	method	nkentseu::NkDX12Context::CopierPourCapture	CopyForCapture		
+NKCanvas	local	nkentseu::NkDX12Context::KeepLastFrame()::attendu	expected	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	parameter	nkentseu::NkDX12Context::KeepLastFrame()::garder	keep	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	parameter	nkentseu::NkDX12Context::KeepLastFrame()::garder	keep	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDXContext.h	
+NKCanvas	local	nkentseu::NkDX12Context::KeepLastFrame()::ignorer	ignore	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	method	nkentseu::NkDX12Context::LireDerniereImage	ReadLastImage	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	method	nkentseu::NkDX12Context::LireDerniereImage	ReadLastImage		
+NKCanvas	local	nkentseu::NkDX12Context::LireDerniereImage()::lu	read	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	local	nkentseu::NkDX12Context::LireDerniereImage()::rien	nothing	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Context.cpp	
+NKCanvas	field	nkentseu::NkDX12Context::mEmpreinte	mFootprint		
+NKCanvas	field	nkentseu::NkDX12Context::mGarderImage	mKeepImage		
+NKCanvas	field	nkentseu::NkDX12Context::mImageGardee	mKeptImage		
+NKCanvas	field	nkentseu::NkDX12Context::mRelecture	mReadback		
+NKCanvas	field	nkentseu::NkDX12Context::mRelectureFormat	mReadbackFormat		
+NKCanvas	field	nkentseu::NkDX12Context::mRelectureTaille	mReadbackSize		
+NKCanvas	method	nkentseu::NkIGraphicsContext::ChangerEchantillons	ChangeSamples		
+NKCanvas	method	nkentseu::NkOpenGLContext::ChangerEchantillons	ChangeSamples	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	method	nkentseu::NkOpenGLContext::ChangerEchantillons	ChangeSamples		
+NKCanvas	local	nkentseu::NkOpenGLContext::ChangerEchantillons()::attendu	expected	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	parameter	nkentseu::NkOpenGLContext::ChangerEchantillons()::echantillons	samples	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	parameter	nkentseu::NkOpenGLContext::ChangerEchantillons()::echantillons	samples	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.h	
+NKCanvas	local	nkentseu::NkOpenGLContext::ChangerEchantillons()::ignorer	ignore	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::ChangerEchantillons()::obtenus	obtained	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	method	nkentseu::NkOpenGLContext::EchantillonsObtenus	ObtainedSamples		
+NKCanvas	method	nkentseu::NkOpenGLContext::GarderImageAvantPresentation	KeepImageBeforePresent	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	method	nkentseu::NkOpenGLContext::GarderImageAvantPresentation	KeepImageBeforePresent		
+NKCanvas	local	nkentseu::NkOpenGLContext::GarderImageAvantPresentation()::brut	raw	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::GarderImageAvantPresentation()::rangee	row	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	typedef	nkentseu::NkOpenGLContext::InitWGL()::NkLireAttributFormatWgl	NkReadAttributeFormatWgl	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::amorceDc	bootstrapDc	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::amorceWnd	bootstrapWnd	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::cle	key	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::libererAmorce	releaseBootstrap	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::lireAttributFormat	readAttributeFormat	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::pfSansMsaa	pfNoMsaa	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	local	nkentseu::NkOpenGLContext::InitWGL()::valeur	value	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLContext.cpp	
+NKCanvas	field	nkentseu::NkOpenGLContext::mDerniereHauteur	mLastHeight		
+NKCanvas	field	nkentseu::NkOpenGLContext::mDerniereImage	mLastImage		
+NKCanvas	field	nkentseu::NkOpenGLContext::mDerniereLargeur	mLastWidth		
+NKCanvas	field	nkentseu::NkOpenGLContext::mEchantillonsObtenus	mObtainedSamples		
+NKCanvas	field	nkentseu::NkOpenGLContext::mGarderImage	mKeepImage		
+NKCanvas	function	nkentseu::NkVulkanChargeurUtilisable	NkVulkanLoaderUsable	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	local	nkentseu::NkVulkanChargeurUtilisable()::ancienMode	oldMode	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	local	nkentseu::NkVulkanChargeurUtilisable()::chargeur	loader	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	local	nkentseu::NkVulkanChargeurUtilisable()::complet	full	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	local	nkentseu::NkVulkanChargeurUtilisable()::erreur	error	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	method	nkentseu::NkVulkanContext::CopierPourCapture	CopyForCapture	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	method	nkentseu::NkVulkanContext::CopierPourCapture	CopyForCapture		
+NKCanvas	local	nkentseu::NkVulkanContext::CopierPourCapture()::besoin	need	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	local	nkentseu::NkVulkanContext::CopierPourCapture()::lisible	readable	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	local	nkentseu::NkVulkanContext::CopierPourCapture()::taille	size	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	parameter	nkentseu::NkVulkanContext::KeepLastFrame()::garder	keep	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	parameter	nkentseu::NkVulkanContext::KeepLastFrame()::garder	keep	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.h	
+NKCanvas	method	nkentseu::NkVulkanContext::LibererRelecture	ReleaseReadback	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	method	nkentseu::NkVulkanContext::LibererRelecture	ReleaseReadback		
+NKCanvas	method	nkentseu::NkVulkanContext::LireDerniereImage	ReadLastImage	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanContext.cpp	
+NKCanvas	method	nkentseu::NkVulkanContext::LireDerniereImage	ReadLastImage		
+NKCanvas	field	nkentseu::NkVulkanContext::mChaineEtendue	mChainExtent		
+NKCanvas	field	nkentseu::NkVulkanContext::mChaineLisible	mReadableChain		
+NKCanvas	field	nkentseu::NkVulkanContext::mGarderImage	mKeepImage		
+NKCanvas	field	nkentseu::NkVulkanContext::mImageGardee	mKeptImage		
+NKCanvas	field	nkentseu::NkVulkanContext::mRelecture	mReadback		
+NKCanvas	field	nkentseu::NkVulkanContext::mRelectureEtendue	mReadbackExtent		
+NKCanvas	field	nkentseu::NkVulkanContext::mRelectureMemoire	mReadbackMemory		
+NKCanvas	field	nkentseu::NkVulkanContext::mRelectureTaille	mReadbackSize		
+NKCanvas	function	nkentseu::renderer::(anonymous)::Adoucir	Soften	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::Adoucir()::passe	pass	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::Adoucir()::premultiplie	premultiplied	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::CopierNom	CopyName	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::Egaux	Equal	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::JouerTouchers	PlayTouches	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::JouerTouchers()::fenetre	window	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::JouerTouchers()::lever	lift	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::JouerTouchers()::poser	set	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::JouerTouchers()::taille	size	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::JouerTouchers()::temps	time	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::LireToucherJoue	ReadPlayedTouch	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::LireToucherJoue()::reste	remains	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::LireToucherJoue()::valeur	value	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::LireToucherJoue()::virgule	comma	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	field	nkentseu::renderer::(anonymous)::NkMipImage::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::NkSW_EchantillonMip	NkSW_SampleMip	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::NkSW_EchantillonNiveau	NkSW_SampleLevel	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::NkSW_UtiliseNiveaux	NkSW_UsesLevels	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	struct	nkentseu::renderer::(anonymous)::NkToucherJoue	NkPlayedTouch	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	field	nkentseu::renderer::(anonymous)::NkToucherJoue::leve	lifted	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	field	nkentseu::renderer::(anonymous)::NkToucherJoue::seconde	second	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::NomParDefaut	DefaultName	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	local	nkentseu::renderer::(anonymous)::NomParDefaut()::chiffres	digits	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::PoidsLanczos	LanczosWeight	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::Recouvrement	Overlap	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::ReduireLanczos	ReduceLanczos	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::ReduireLanczos()::elargir	widen	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::ReduireLanczos()::premultiplie	premultiplied	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::ReduireNiveau	ReduceLevel	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::(anonymous)::ReduireNiveau()::premultiplie	premultiplied	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::(anonymous)::RegistreImages	ImageRegistry	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	variable	nkentseu::renderer::(anonymous)::gNbTouchersJoues	gPlayedTouchCount	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	variable	nkentseu::renderer::(anonymous)::gTouchersJoues	gPlayedTouches	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	variable	nkentseu::renderer::(anonymous)::kMaxTouchersJoues	kMaxPlayedTouches	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	function	nkentseu::renderer::ChoisirLaCarte	ChooseCard	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::ChoisirLaCarte()::carte	card	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::ChoisirLaCarte()::sansVsync	noVsync	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	function	nkentseu::renderer::DX11_CreerTextureMips	DX11_CreateTextureMips	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::DX11_CreerTextureMips()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::DX11_CreerTextureN	DX11_CreateTextureN	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::DX11_CreerTextureN()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::DX12_CreerTextureMips	DX12_CreateTextureMips	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Renderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::DX12_CreerTextureMips()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Renderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::DX12_CreerTextureN	DX12_CreateTextureN	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Renderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::DX12_CreerTextureN()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Renderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::GL_ALesNiveaux	GL_HasLevels	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::GL_CreerTextureMips	GL_CreateTextureMips	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::GL_CreerTextureMips()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::GL_IdsAvecNiveaux	GL_IdsWithLevels	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	method	nkentseu::renderer::NkBatchRenderer2D::CentreDeReference	ReferenceCenter	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	method	nkentseu::renderer::NkBatchRenderer2D::CentreDeReference	ReferenceCenter		
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::DrawVertices()::debut	start	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::End()::avecB	withB	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::End()::avecC	withC	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::End()::avecT	withT	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::End()::avecV	withV	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::End()::kNom	kName	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::End()::soumis	submitted	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::EnsureGroup()::rectDiffere	rectDeferred	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::OnResize()::echelle	scale	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::OnResize()::echelleY	scaleY	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::OnResize()::politique	policy	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::OnResize()::rapportFenetre	windowRatio	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::OnResize()::rapportReference	referenceRatio	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBatchRenderer2D::OnResize()::referenceValide	referenceValid	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkBuildMipChain()::premier	first	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkBuildMipChain()::premultiplie	premultiplied	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkBuildMipChain()::premultiplie	premultiplied	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.h	
+NKCanvas	local	nkentseu::renderer::NkBuildMipChain()::rang	rank	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::CadencerTrame	PaceFrame	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::CadencerTrame	PaceFrame		
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::CadencerTrame()::ecouleMs	elapsedMs	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ChangerLissage	ChangeSmoothing	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ChangerLissage	ChangeSmoothing		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::ChangerLissage()::lissage	smoothing	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::ChangerLissage()::lissage	smoothing	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::ChangerLissage()::toutDeSuite	immediately	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ChangerTexteCoupe	ChangeTextSmoothingOff		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::ChangerTexteCoupe()::coupe	cut	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::CreateWindowAndTarget()::cachee	hidden	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::CreateWindowAndTarget()::essais	attempts	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::CreateWindowAndTarget()::repli	fallback	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::DorsalDemande	RequestedBackend		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::DorsalRetenu	ChosenBackend		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::EchantillonsObtenus	ObtainedSamples		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::EpinglerEcran	PinScreen	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::EpinglerEcran	PinScreen		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::EpinglerEcran()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::EpinglerEcran()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::Execute()::chronoTrame	chronoFrame	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::Execute()::codeSortie	exitCode	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::Execute()::morceau	piece	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::Execute()::reste	remains	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::Execute()::virgule	comma	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::GarderEcranAllume	KeepScreenOn	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::GarderEcranAllume	KeepScreenOn		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::GarderEcranAllume()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::GarderEcranAllume()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::Lissage	Smoothing	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::LissageParDefaut	DefaultSmoothing	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::LissageParDefaut	DefaultSmoothing		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::MesurerRaisonDeLaPause	MeasurePauseReason	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::MesurerRaisonDeLaPause	MeasurePauseReason		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::OnPeripheriqueIrrecuperable	OnDeviceUnrecoverable		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::OnPeripheriquePerdu	OnDeviceLost		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::OnPeripheriqueRecree	OnDeviceRecreated		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::OnTexteCoupeChange	OnTextSmoothingOffChange		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::PertesDuPeripherique	DeviceLosses		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::PoserLissage	SetSmoothing	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::PoserLissage	SetSmoothing		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasApp::PoserLissage()::lissage	smoothing	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.h	
+NKCanvas	enum	nkentseu::renderer::NkCanvasApp::Raison	Reason	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkCanvasApp::Raison::ECRAN_ETEINT	SCREEN_OFF		
+NKCanvas	enumerator	nkentseu::renderer::NkCanvasApp::Raison::INCONNUE	UNKNOWN		
+NKCanvas	enumerator	nkentseu::renderer::NkCanvasApp::Raison::PREMIER_PLAN_PERDU	FOREGROUND_LOST		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::RaisonDeLaPause	PauseReason		
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::RefreshLayout()::densite	density	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::RefreshLayout()::memeZone	sameZone	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ReprendreApresPerte	ResumeAfterLoss	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ReprendreApresPerte	ResumeAfterLoss		
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::ReprendreApresPerte()::PERTES_MAX	LOSSES_MAX	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ResoudreBackend	ResolveBackend	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::ResoudreBackend	ResolveBackend		
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::ResoudreBackend()::brut	raw	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::ResoudreBackend()::defaut	defaultValue	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::ResoudreBackend()::depuisTexte	fromText	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	local	nkentseu::renderer::NkCanvasApp::ResoudreBackend()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::TexteCoupe	TextSmoothingOff		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::TexteCoupePourLeDorsal	TextSmoothingOffForBackend	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::TexteCoupePourLeDorsal	TextSmoothingOffForBackend		
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::UneImageHorsBoucle	OneFrameOutsideLoop	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasApp::UneImageHorsBoucle	OneFrameOutsideLoop		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mBackendDuDefaut	mDefaultBackend		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mBackendResolu	mResolvedBackend		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mDensiteImposee	mForcedDensity		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mDorsalDemande	mRequestedBackend		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mEchantillons	mSamples		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mLissage	mSmoothing		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mLissageLigne	mSmoothingLine		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mPertesDuPeripherique	mDeviceLosses		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mRaisonPause	mPauseReason		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mTexteCoupe	mTextSmoothingOff		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mTexteCoupeLigne	mTextSmoothingOffLine		
+NKCanvas	field	nkentseu::renderer::NkCanvasApp::mZoneSureImposee	mForcedSafeZone		
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::imagesParSeconde	framesPerSecond		
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::lissage	smoothing	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::repliDeDorsal	backendFallback		
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::texteCoupe	textSmoothingOff		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::AppliquerEchelle	ApplyScale		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::ChargerLogoCompletRihen	LoadFullRihenLogo		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::ChargerLogoRihen	LoadRihenLogo		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::ConvertirEtTeleverserPolice	ConvertAndUploadFont		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::EchelleRendu	RenderScale		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::EchelleVoulue	DesiredScale		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::HauteurLogique	LogicalHeight		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::LargeurLogique	LogicalWidth		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::LogoCompletRihenTexId	FullRihenLogoTexId		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::MutationPolice	FontMutation		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasGuiApp::MutationPolice()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::OnGuiPeripheriquePerdu	OnGuiDeviceLost		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::OnGuiPeripheriqueRecree	OnGuiDeviceRecreated		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasGuiApp::OnGuiPeripheriqueRecree()::echecs	failures	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasGuiApp::OnGuiPeripheriqueRecree()::refaites	redone	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasGuiApp::OnLayout()::ecart	gap	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasGuiApp::OnLayout()::kAvant	kBefore	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::OnPeripheriquePerdu	OnDeviceLost		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::OnPeripheriqueRecree	OnDeviceRecreated		
+NKCanvas	local	nkentseu::renderer::NkCanvasGuiApp::OnPeripheriqueRecree()::echecs	failures	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasGuiApp::OnPeripheriqueRecree()::refaites	redone	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::OnTexteCoupeChange	OnTextSmoothingOffChange		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::PoserTexteCoupeAuDorsal	PushTextSmoothingOffToBackend		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::RelaisTeleversement	UploadRelay		
+NKCanvas	local	nkentseu::renderer::NkCanvasGuiApp::SuggestedBodyPx()::bas	bottom	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasGuiApp::SuggestedBodyPx()::haut	top	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasGuiApp.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::TableEchelle	ScaleTable		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::TaillePoliceCorps	BodyFontSize		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::TeleverserImage	UploadImage		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::TeleverserPolice	UploadFont		
+NKCanvas	method	nkentseu::renderer::NkCanvasGuiApp::TexturesDeLInterface	InterfaceTextures		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mCalagePolices	mFontHinting		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mContrastePolices	mFontContrast		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mEchelleRendu	mRenderScale		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mGammaPolices	mFontGamma		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mLogoCompletPret	mFullLogoReady		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mLogoPret	mLogoReady		
+NKCanvas	field	nkentseu::renderer::NkCanvasGuiApp::mPolicesNettes	mSharpFonts		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasMutation()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.cpp	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Avancer	Advance	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Kernel/Runtime/NKCanvas	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Dessiner()::corps	body	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Dessiner()::ecran	screen	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Dessiner()::logoCompletTexId	fullLogoTexId	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Dessiner()::petite	isSmall	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Dessiner()::titre	title	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::DessinerMoteur	DrawEngine		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::corps	body	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::ecran	screen	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::hTitre	hTitle	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::lTrait	lStroke	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::petite	isSmall	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::rayonMax	radiusMax	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::teintes	tints	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::titre	title	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerMoteur()::venue	arrival	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::DessinerRihen	DrawRihen		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::ecran	screen	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::hTitre	hTitle	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::logoCompletTexId	fullLogoTexId	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::petite	isSmall	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::pouls	pulse	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::pousse	push	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::titre	title	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::DessinerRihen()::yTitre	yTitle	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Echelle	Scale	Kernel/Runtime/NKCanvas	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Echelle()::ecran	screen	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::Echelle()::petitCote	shortSide	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::Invite()::avance	advance	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Invite()::ecran	screen	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	local	nkentseu::renderer::NkCanvasSplash::Invite()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::Invite()::petite	isSmall	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Opacite	Opacity	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Petrole	Teal	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::PetroleFonce	DarkTeal		
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::PoserJeu	SetGame		
+NKCanvas	parameter	nkentseu::renderer::NkCanvasSplash::PoserJeu()::nomDuJeu	gameName	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasSplash.h	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Reprendre	Resume	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Sauter	Skip	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Termine	Finished	Kernel/Runtime/NKCanvas	
+NKCanvas	variable	nkentseu::renderer::NkCanvasSplash::kDureeVolet	kPaneDuration		
+NKCanvas	variable	nkentseu::renderer::NkCanvasSplash::kEntree	kInput		
+NKCanvas	variable	nkentseu::renderer::NkCanvasSplash::kMaintien	kHold		
+NKCanvas	variable	nkentseu::renderer::NkCanvasSplash::kNbVolets	kPaneCount		
+NKCanvas	variable	nkentseu::renderer::NkCanvasSplash::kSortie	kOutput		
+NKCanvas	field	nkentseu::renderer::NkCanvasSplash::mNom	mName	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkCanvasSplash::mTemps	mTime		
+NKCanvas	field	nkentseu::renderer::NkCanvasSplash::mTermine	mFinished		
+NKCanvas	field	nkentseu::renderer::NkCanvasSplash::mVolet	mPane		
+NKCanvas	local	nkentseu::renderer::NkDX11Renderer2D::CreateDX11Texture()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkDX11Renderer2D::SubmitBatches()::neufChaqueFois	newEachTime	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkDX11Renderer2D::SubmitBatches()::premierIndice	firstIndex	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkDX11Renderer2D::SubmitBatches()::premierSommet	firstVertex	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Renderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkDX12Renderer2D::CreateDX12Texture()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX12Renderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::NkEchelleAppliquerListe	NkScaleApplyList		
+NKCanvas	local	nkentseu::renderer::NkEchelleAppliquerListe()::fait	done	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkEchelleAppliquerListe()::recales	realigned	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	function	nkentseu::renderer::NkEchelleArrondi	NkScaleRounded		
+NKCanvas	function	nkentseu::renderer::NkEchelleBits	NkScaleBits		
+NKCanvas	function	nkentseu::renderer::NkEchelleCalerGlyphe	NkScaleAlignGlyph		
+NKCanvas	function	nkentseu::renderer::NkEchelleConvertirFace	NkScaleConvertFace		
+NKCanvas	function	nkentseu::renderer::NkEchelleConvertirPolice	NkScaleConvertFont		
+NKCanvas	function	nkentseu::renderer::NkEchelleTable	NkFindScaleTable		
+NKCanvas	function	nkentseu::renderer::NkEstOpenGL	NkIsOpenGL	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindowCapture.cpp	
+NKCanvas	struct	nkentseu::renderer::NkGlypheEchelle	NkGlyphScale		
+NKCanvas	field	nkentseu::renderer::NkGlypheEchelle::cleU	keyU	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGlypheEchelle::cleV	keyV	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::coupe	cut	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::ConvertirPolice	ConvertFont		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::Echelle	Scale	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::EnvoiAvant	SubmitBefore		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::LibererAtlas	ReleaseAtlas		
+NKCanvas	struct	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit	NkSubmitRecord		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::appels	calls	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::balayage	scan	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::cmdsSansTexture	cmdsWithoutTexture		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::commandes	commands	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::derniereRealloc	lastRealloc		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::drawCallsDepart	drawCallsStart		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::indicesTraites	handledIndices		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::neufsDepart	newAtStart		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::prevValide	prevValid		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::rebasage	rebasing	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::recopie	copy	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::ressources	resources	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::transTNul	transTZero		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::transTNulRognageIdentique	transTZeroCropIdentical		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::vidagesDepart	flushesAtStart		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::zerosPerdus	lostZeros		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::OublierGPU	ForgetGPU		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::PoserAtlas	SetAtlas		
+NKCanvas	parameter	nkentseu::renderer::NkGuiCanvasBackend::PoserAtlas()::bande	band	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::PoserAtlas()::lignes	lines	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::PoserEchelle	SetScale		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::PoserTexteCoupe	SetTextSmoothingOff		
+NKCanvas	parameter	nkentseu::renderer::NkGuiCanvasBackend::PoserTexteCoupe()::coupe	cut	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::PreparerAtlas	PrepareAtlas		
+NKCanvas	parameter	nkentseu::renderer::NkGuiCanvasBackend::PreparerAtlas()::coupe	cut	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::RecalerGlyphes	RealignGlyphs		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::RecreerGPU	RecreateGPU		
+NKCanvas	parameter	nkentseu::renderer::NkGuiCanvasBackend::RecreerGPU()::echecs	failures	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::RecreerGPU()::refaites	redone	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::RecreerUne	RecreateOne		
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::RecreerUne()::neuve	fresh	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::Releve	Record	Kernel/Runtime/NKCanvas	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::capAvant	capBefore	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::decoupeFigee	frozenClip	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::depart	start	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::echelle	scale	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::hBoucle	hLoop	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::hPoste	hPost	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::somme	sum	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::sommets	vertices	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::tailleAvant	sizeBefore	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::Submit()::uneParCommande	onePerCommand	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::TableEchelle	ScaleTable		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::TexteCoupe	TextSmoothingOff		
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::TexturesTenues	HeldTextures		
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::UploadFontGray8()::filtre	filter	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::UploadImageRGBA()::enDeuxFois	inTwoPasses	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::UploadImageRGBA()::rang	rank	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	local	nkentseu::renderer::NkGuiCanvasBackend::UploadImageRGBA()::veutNiveaux	wantsLevels	Kernel/Runtime/NKCanvas/src/NKCanvas/UI/NkGuiCanvasBackend.h	
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::mEchelle	mScale		
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::mTexteCoupe	mTextSmoothingOff		
+NKCanvas	local	nkentseu::renderer::NkMipChain::Level()::decalage	offset	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkMipChain::Level()::niveau	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkMipChain::Level()::niveau	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.h	
+NKCanvas	parameter	nkentseu::renderer::NkMipLevelSize()::niveau	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkMipLevelSize()::niveau	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.h	
+NKCanvas	function	nkentseu::renderer::NkMipmapsImageDemandee	NkMipmapsRequestedImage	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::NkMipmapsImageDemandee	NkMipmapsRequestedImage		
+NKCanvas	function	nkentseu::renderer::NkMipmapsMutationBanc	NkMipmapsBenchMutation	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::NkMipmapsMutationBanc	NkMipmapsBenchMutation		
+NKCanvas	function	nkentseu::renderer::NkMipmapsPoserImage	NkMipmapsSetImage	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	function	nkentseu::renderer::NkMipmapsPoserImage	NkMipmapsSetImage		
+NKCanvas	parameter	nkentseu::renderer::NkMipmapsPoserImage()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkMipmapsPoserImage()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.h	
+NKCanvas	local	nkentseu::renderer::NkOpenGLRenderer2D::BeginBackend()::basGL	bottomGL	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkOpenGLRenderer2D::BeginBackend()::hauteurCadre	frameHeight	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkOpenGLRenderer2D::CreateGLTexture()::aucunPixelVisible	noVisiblePixel	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/OpenGL/NkOpenGLRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkOpenGLRenderer2D::mUniProj	mUniformProj		
+NKCanvas	field	nkentseu::renderer::NkOpenGLRenderer2D::mUniTex	mUniformTex		
+NKCanvas	local	nkentseu::renderer::NkReadbackVulkan()::rangee	row	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindowCapture.cpp	
+NKCanvas	struct	nkentseu::renderer::NkReleveGroupes	NkGroupsRecord	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::autresInstances	otherInstances	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::departPose	startPose	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::dernierBlend	lastBlend	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::dernierClip	lastClip	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::dernierRect	lastRect	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::dernierTex	lastTex	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::dernierValide	lastValid	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::drawCallsDepart	drawCallsStart	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::ouverts	open	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkReleveGroupes::retires	removed	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkRenderStats2D::tamponsNeufs	newBuffers		
+NKCanvas	field	nkentseu::renderer::NkRenderStats2D::vidages	flushes	Kernel/Runtime/NKCanvas	
+NKCanvas	method	nkentseu::renderer::NkRenderTexture::RestaurerCamera	RestoreCamera	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkRenderTexture::RestaurerCamera	RestoreCamera		
+NKCanvas	method	nkentseu::renderer::NkRenderTexture::SetVueSansMarquer	SetViewWithoutMarking	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkRenderTexture::SetVueSansMarquer	SetViewWithoutMarking		
+NKCanvas	field	nkentseu::renderer::NkRenderTexture::mCameraSauvee	mSavedCamera		
+NKCanvas	field	nkentseu::renderer::NkRenderTexture::mViewportPrecedent	mPreviousViewport		
+NKCanvas	field	nkentseu::renderer::NkRenderTexture::mVuePrecedente	mPreviousView		
+NKCanvas	field	nkentseu::renderer::NkRenderTexture::mVuePrecedenteCustom	mPreviousViewCustom		
+NKCanvas	local	nkentseu::renderer::NkRenderWindow::Display()::sAffichees	sShown	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKCanvas	local	nkentseu::renderer::NkRenderWindow::Display()::sChemin	sPath	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKCanvas	local	nkentseu::renderer::NkRenderWindow::Display()::sCible	sTarget	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKCanvas	local	nkentseu::renderer::NkRenderWindow::Display()::titre	title	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkRenderWindow::PrepareCapture()::garder	keep	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindow.h	
+NKCanvas	parameter	nkentseu::renderer::NkRenderWindow::PrepareCapture()::garder	keep	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Targets/NkRenderWindowCapture.cpp	
+NKCanvas	function	nkentseu::renderer::NkRihenLogoHauteur	NkRihenLogoHeight		
+NKCanvas	function	nkentseu::renderer::NkRihenLogoLargeur	NkRihenLogoWidth		
+NKCanvas	function	nkentseu::renderer::NkRihenMarqueSVG	NkRihenBrandSVG		
+NKCanvas	function	nkentseu::renderer::NkRihenMarqueTaille	NkRihenBrandSize		
+NKCanvas	function	nkentseu::renderer::NkRihenMarqueTexId	NkRihenBrandTexId		
+NKCanvas	function	nkentseu::renderer::NkSWBalayerTriangle	NkSWScanTriangle		
+NKCanvas	parameter	nkentseu::renderer::NkSWBalayerTriangle()::peindre	paint	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	function	nkentseu::renderer::NkSWCanalUni	NkSWUniformChannel		
+NKCanvas	parameter	nkentseu::renderer::NkSWCanalUni()::pasParPixel	stepPerPixel	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	function	nkentseu::renderer::NkSWLignesCouvertes	NkSWCoveredLines		
+NKCanvas	parameter	nkentseu::renderer::NkSWLignesCouvertes()::derniere	last	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	parameter	nkentseu::renderer::NkSWLignesCouvertes()::premiere	first	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	parameter	nkentseu::renderer::NkSWLignesCouvertes()::yBas	yBottom	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	parameter	nkentseu::renderer::NkSWLignesCouvertes()::yHaut	yTop	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	function	nkentseu::renderer::NkSWPixelsCouverts	NkSWCoveredPixels		
+NKCanvas	parameter	nkentseu::renderer::NkSWPixelsCouverts()::dernier	last	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	parameter	nkentseu::renderer::NkSWPixelsCouverts()::premier	first	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	parameter	nkentseu::renderer::NkSWPixelsCouverts()::xDroite	xRight	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	parameter	nkentseu::renderer::NkSWPixelsCouverts()::xGauche	xLeft	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSWBalayage.h	
+NKCanvas	struct	nkentseu::renderer::NkSWSommet	NkSWVertex		
+NKCanvas	function	nkentseu::renderer::NkSWSurArete	NkSWOnEdge		
+NKCanvas	local	nkentseu::renderer::NkShape::Draw()::decalage	offset	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Shapes/NkShape.cpp	
+NKCanvas	local	nkentseu::renderer::NkShape::Draw()::demi	half	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Shapes/NkShape.cpp	
+NKCanvas	local	nkentseu::renderer::NkShape::Draw()::normaleArete	edgeNormal	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Shapes/NkShape.cpp	
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::ecartX	gapX		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::ecartY	gapY		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::margeBas	marginBottom		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::margeDroite	marginRight		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::margeGauche	marginLeft		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::margeHaut	marginTop		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::utileH	usefulH		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::utileL	usefulL		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::utileX	usefulX		
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::utileY	usefulY		
+NKCanvas	local	nkentseu::renderer::NkSoftwareRenderer2D::BlitTexture()::echelle	scale	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkSoftwareRenderer2D::BlitTexture()::echelleV	vScale	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	method	nkentseu::renderer::NkSoftwareRenderer2D::EnEspaceEcran	InScreenSpace	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	method	nkentseu::renderer::NkSoftwareRenderer2D::EnEspaceEcran	InScreenSpace		
+NKCanvas	local	nkentseu::renderer::NkSoftwareRenderer2D::RasterizeTriangle()::aireEcran	screenArea	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkSoftwareRenderer2D::RasterizeTriangle()::aireUv	areaUv	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkSoftwareRenderer2D::RasterizeTriangle()::au	to	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	local	nkentseu::renderer::NkSoftwareRenderer2D::SubmitBatches()::sommets	vertices	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Software/NkSoftwareRenderer2D.cpp	
+NKCanvas	field	nkentseu::renderer::NkSoftwareRenderer2D::mProjetes	mProjected		
+NKCanvas	local	nkentseu::renderer::NkSpriteSheet::BuildAuto()::bandes	bands	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	local	nkentseu::renderer::NkSpriteSheet::BuildAuto()::colonnes	columns	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildAuto()::ecartMin	gapMin	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildAuto()::ecartMin	gapMin	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildAuto()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildAuto()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	local	nkentseu::renderer::NkSpriteSheet::BuildAuto()::hauteurs	heights	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildAuto()::tailleMin	sizeMin	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildAuto()::tailleMin	sizeMin	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	local	nkentseu::renderer::NkSpriteSheet::BuildAuto()::zoneBande	bandZone	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildGrid()::hauteurImage	imageHeight	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildGrid()::hauteurImage	imageHeight	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildGrid()::largeurImage	imageWidth	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::BuildGrid()::largeurImage	imageWidth	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Extract()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Extract()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Extract()::indice	index	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Extract()::indice	index	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Find()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Find()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Get()::indice	index	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Get()::indice	index	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	method	nkentseu::renderer::NkSpriteSheet::NommerParDefaut	NameByDefault	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	method	nkentseu::renderer::NkSpriteSheet::NommerParDefaut	NameByDefault		
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Rename()::indice	index	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Rename()::indice	index	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Rename()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Rename()::nom	name	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::SetNames()::noms	names	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::SetNames()::noms	names	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Tighten()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkSpriteSheet::Tighten()::fond	background	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.h	
+NKCanvas	local	nkentseu::renderer::NkSpriteSheet::Tighten()::lig	line	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkSpriteSheet.cpp	
+NKCanvas	struct	nkentseu::renderer::NkTableEchelle	NkScaleTable		
+NKCanvas	method	nkentseu::renderer::NkTableEchelle::Trouver	Find	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkTableEchelle::masque	mask	Kernel/Runtime/NKCanvas	
+NKCanvas	field	nkentseu::renderer::NkTableEchelle::tailleLogique	logicalSize		
+NKCanvas	function	nkentseu::renderer::NkTexte	NkDrawText		
+NKCanvas	function	nkentseu::renderer::NkTexteADroite	NkTextRightAligned		
+NKCanvas	parameter	nkentseu::renderer::NkTexteADroite()::droite	right	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	
+NKCanvas	function	nkentseu::renderer::NkTexteCentre	NkTextCentered		
+NKCanvas	function	nkentseu::renderer::NkTexteCentreTaille	NkTextCenteredSize		
+NKCanvas	local	nkentseu::renderer::NkTexteCentreTaille()::echelle	scale	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	
+NKCanvas	parameter	nkentseu::renderer::NkTexteCentreTaille()::taille	size	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	
+NKCanvas	function	nkentseu::renderer::NkTexteDansBoite	NkTextInBox		
+NKCanvas	function	nkentseu::renderer::NkTexteHauteurLigne	NkTextLineHeight		
+NKCanvas	parameter	nkentseu::renderer::NkTexteHauteurLigne()::secours	backup	Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h	
+NKCanvas	function	nkentseu::renderer::NkTexteLargeur	NkTextWidth		
+NKCanvas	method	nkentseu::renderer::NkTexture::CreerSurDorsal	CreateOnBackend	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkTexture::CreerSurDorsal	CreateOnBackend		
+NKCanvas	local	nkentseu::renderer::NkTexture::CreerSurDorsal()::niveaux	levels	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	local	nkentseu::renderer::NkTexture::GenerateMipmap()::ancienId	oldId	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	local	nkentseu::renderer::NkTexture::GenerateMipmap()::nouveauId	newId	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	parameter	nkentseu::renderer::NkTexture::GetMipPixels()::niveau	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.h	
+NKCanvas	local	nkentseu::renderer::NkTexture::LoadFromRGBA()::octets	bytes	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkTexture::Reserver	Reserve	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkTexture::Reserver	Reserve	Kernel/Runtime/NKCanvas	
+NKCanvas	parameter	nkentseu::renderer::NkTexture::SetMipmaps()::actif	active	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.h	
+NKCanvas	local	nkentseu::renderer::NkTexture::Update()::ancienId	oldId	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	local	nkentseu::renderer::NkTexture::Update()::anciensNiveaux	oldLevels	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	local	nkentseu::renderer::NkTexture::Update()::nouveauId	newId	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkTexture::VivantesGPU	LiveOnGPU	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	method	nkentseu::renderer::NkTexture::VivantesGPU	LiveOnGPU		
+NKCanvas	local	nkentseu::renderer::NkVulkanRenderer2D::CreateVulkanTexture()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::ReleveGroupes	GroupsRecord	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Batch/NkBatchRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::VkCreerTextureMips	VkCreateTextureMips	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanRenderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::VkCreerTextureMips()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanRenderer2D.cpp	
+NKCanvas	function	nkentseu::renderer::VkCreerTextureN	VkCreateTextureN	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanRenderer2D.cpp	
+NKCanvas	parameter	nkentseu::renderer::VkCreerTextureN()::niv	level	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/Vulkan/NkVulkanRenderer2D.cpp	
+NKCanvas	variable	nkentseu::renderer::gMutationBanc	gMutationBench	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkMipmaps.cpp	
+NKCanvas	variable	nkentseu::renderer::gVivantesGPU	gAliveGPU	Kernel/Runtime/NKCanvas/src/NKCanvas/Renderer/Resources/NkTexture.cpp	
+NKCanvas	token	NKCanvasTexte	NKCanvasText	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	token	S1_S2_PositionSousLePixel	S1_S2_SubPixelPosition	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	token	K1_K2_K3_ContourParDistance	K1_K2_K3_DistanceOutline	Kernel/Runtime/NKCanvas/tests/test_texte_contour_souspixel.cpp	
+NKCanvas	token	NKCanvasTraitEffile	NKCanvasTaperedStroke	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKCanvas	token	T1_LargeurVarieDeAaB	T1_WidthVariesFromAToB	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKCanvas	token	T2_LongueurNulle	T2_ZeroLength	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKCanvas	token	T3_LargeursEgales	T3_EqualWidths	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKCanvas	token	T4_TexteSansPolice	T4_TextWithoutFont	Kernel/Runtime/NKCanvas/tests/test_trait_effile.cpp	
+NKCanvas	token	NKCanvasEnvoiGui	NKCanvasGuiSubmit	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	token	E1_UnEnvoiParChangementPasParCommande	E1_OneSubmitPerChangeNotPerCommand	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	token	E2_LeTemoinVoitUneDecoupeFausse	E2_ProbeSeesAWrongClip	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	token	E3_RienNeResteEnAttenteNiPose	E3_NothingLeftPendingOrSet	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	token	E4_UneImageNeuvePartUneFois	E4_NewImageSentOnce	Kernel/Runtime/NKCanvas/tests/test_envoi_gui.cpp	
+NKCanvas	token	NKCanvasCouvertureLogicielle	NKCanvasSoftwareCoverage	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C0_BornesDeCouverture	C0_CoverageBounds	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C1_C2_EventailSansRecouvrementNiFissure	C1_C2_FanWithoutOverlapOrCrack	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C3_DisqueTranslucideUniforme	C3_UniformTranslucentDisk	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C4_BordSansMarche	C4_EdgeWithoutStep	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C5_AnneauTranslucideSansFissure	C5_TranslucentRingWithoutCrack	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C6_DegradeLentNEstPasUni	C6_SlowGradientIsNotFlat	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	C7_PolygoneLissePlusDe64Points	C7_SmoothPolygonOver64Points	Kernel/Runtime/NKCanvas/tests/test_couverture_logicielle.cpp	
+NKCanvas	token	V1_ProjectionNeutre	V1_NeutralProjection	Kernel/Runtime/NKCanvas/tests/test_view25d.cpp	
+NKCanvas	token	V2_AllerRetour	V2_RoundTrip	Kernel/Runtime/NKCanvas/tests/test_view25d.cpp	
+NKCanvas	token	V4_Plancher	V4_Floor	Kernel/Runtime/NKCanvas/tests/test_view25d.cpp	
+NKCanvas	token	V5_Ombre	V5_Shadow	Kernel/Runtime/NKCanvas/tests/test_view25d.cpp	
+NKCanvas	token	V6_Profondeur	V6_Depth	Kernel/Runtime/NKCanvas/tests/test_view25d.cpp	
+NKCanvas	token	S1_GrilleExacte	S1_ExactGrid	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	token	S2_ZoneUtile	S2_UsefulArea	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	token	S3_Noms	S3_Names	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	token	S4_DetectionSynthetique	S4_SyntheticDetection	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	token	S5_PlanchesReelles	S5_RealSheets	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	token	VueParDefautSuitLaFenetre	DefaultViewFollowsWindow	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	SetViewDeLaVueParDefautCompteCommeCustom	SetViewOfDefaultViewCountsAsCustom	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	CameraEgaleParHasardALaVueParDefautNestPasConfisquee	CameraEqualToDefaultViewByChanceIsNotSeized	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	ResetViewRendLaMainAuSuiviAutomatique	ResetViewHandsBackToAutomaticTracking	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	SuivreLaFenetre	FollowWindow	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	Etirer	Stretch	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	AjusterAvecBandes	FitWithBands	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	AjusterEnRognant	FitByCropping	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	EchelleEntiere	IntegerScale	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	EchelleEntiereDeuxFois	IntegerScaleTwice	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	EchelleEntiereSousLaReferenceRetombeSurLAjustement	IntegerScaleBelowReferenceFallsBackToFit	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	ManuelNeToucheARien	ManualTouchesNothing	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	LaVueParDefautDitToujoursLaVeriteSurLEcran	DefaultViewAlwaysTellsTruthAboutScreen	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	SansReferenceUnAjustementRetombeSurLeSuivi	WithoutReferenceFitFallsBackToTracking	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	LaPolitiqueSAppliqueSansAttendreUnRedimensionnement	PolicyAppliesWithoutWaitingForResize	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	token	LeNomDeChaquePolitiqueEstLisible	EachPolicyNameIsReadable	Kernel/Runtime/NKCanvas/tests/test_resize_policy.cpp	
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkDames/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkDames/src/Dames/NkDamesEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkDames/src/Dames/NkDamesJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkDemoCurseur/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkDemoDeltaSouris/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkEchecs/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Pong/src/Pong/Game/PongApp.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Pong/src/Pong/UI/Scenes/MainMenuScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/RihenDefi/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkCanvasDemo.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Sandbox/src/DemoNkentseu/NkUICanvas/NkUICanvasDemo.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Sandbox/src/DemoNkentseu/NkUICanvas/NkUICanvasOptimizedDemo.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Applications/Sandbox/src/Opengl/firsttriangle.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Kernel/Runtime/NKRHI/src/NKRHI/Core/NkDeviceFactory.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkCanvasAppConfig::fenetre	window	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Avancer	Advance	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Avancer	Advance	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Avancer	Advance	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/NkDames/src/Dames/NkDamesEcran.h	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/NkLudo/src/Ludo/NkLudoEcran.h	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Dessiner	Draw	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Echelle	Scale	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Opacite	Opacity	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Petrole	Teal	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Sauter	Skip	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Sauter	Skip	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Sauter	Skip	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Termine	Finished	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Termine	Finished	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Termine	Finished	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkCanvasSplash::Termine	Finished	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::coupe	cut	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::coupe	cut	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::coupe	cut	Applications/Pong/src/Pong/UI/Scenes/NetworkLobbyScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::coupe	cut	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	.github/scripts/kits-mac/depuis-zero/Canvas/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkDames/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkDames/src/Dames/NkDamesEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkDemoCurseur/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkDemoDeltaSouris/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkLudo/src/Ludo/NkLudoEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/PongConfig.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/Game/ParticleSystem.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/UI/Scenes/NetworkLobbyScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/UI/Scenes/RulesScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/UI/Scenes/SelectModeScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong/src/Pong/UI/Scenes/SupporterScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Pong2/src/Pong/PongConfig.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/RihenDefi/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Kernel/Runtime/NKFont/src/NKFont/NkFont.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::AtlasPrepare::ligne	line	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	appelant hors module
+NKCanvas	method	nkentseu::renderer::NkGuiCanvasBackend::Echelle	Scale	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkDames/src/Dames/NkDamesEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkDames/src/Dames/NkDamesEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkLudo/src/Ludo/NkLudoEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Pong/src/Pong/Game/ObstacleSystem.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Pong/src/Pong/Game/PowerUpSystem.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Pong/src/Pong/UI/Scenes/RihenIntroScene.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Sandbox/src/DemoNkentseu/Base01/main7.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Integrations/ImGui/NkImGuiCanvasBackend.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::actif	active	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::appels	calls	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::appels	calls	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/NkDames/src/Dames/NkDamesJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Pong/src/Pong/Game/PongApp.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Pong/src/Pong/UI/Scenes/RihenIntroScene.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/RihenDefi/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/Base01/main3.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/NkUICanvas/NkUICanvasDemo.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/DemoNkentseu/NkUICanvas/NkUICanvasOptimizedDemo.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::boucle	loop	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::commandes	commands	Applications/RihenDefi/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::commandes	commands	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/NkDames/src/Dames/NkDamesJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/NkEchecs/src/Echecs/NkEchecsEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/NkEchecs/src/Echecs/NkEchecsJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/NetworkLobbyScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/NogeIntroScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/NogeIntroScene.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/RihenIntroScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/RihenIntroScene.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/RulesScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Pong/src/Pong/UI/Scenes/SelectMatchConfigScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Kernel/Runtime/NKFont/src/NKFont/NkFont.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiSondeBulles.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Kernel/Runtime/NKRHI/src/NKRHI/Core/NkDeviceFactory.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::fin	end	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Kernel/Runtime/NKRHI/src/NKRHI/Core/NkDeviceFactory.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::pilote	driver	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::recopie	copy	Applications/NkLudo/src/Ludo/NkLudoJeu.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::ressources	resources	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::ressources	resources	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::ressources	resources	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::ressources	resources	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkGuiCanvasBackend::NkReleveSubmit::ressources	resources	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkDames/src/Dames/NkDamesEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkDames/src/Dames/NkDamesJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkEchecs/src/Echecs/NkEchecsJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkLudo/src/Ludo/NkLudoEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkLudo/src/Ludo/NkLudoJeu.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/Pong/src/Pong/UI/Scenes/NetworkLobbyScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetCell::nom	name	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/NkDames/src/Dames/NkDamesEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/NkDemoDeltaSouris/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/Pong/src/Pong/UI/Scenes/MainMenuScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/Pong/src/Pong/UI/Scenes/SelectMatchConfigScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Applications/Pong/src/Pong/UI/Scenes/SupporterScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::colonnes	columns	Kernel/Runtime/NKFont/src/NKFont/NkFont.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Gemcrush/src/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/NkLudo/src/Ludo/NkLudoEcran.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/NkLudo/src/Ludo/NkLudoEcran.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/NkRef/src/NkRef/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/NKViewportDemo/src/NKViewportDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong/src/Pong/PongConfig.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong/src/Pong/Game/ObstacleSystem.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong/src/Pong/UI/Scenes/GameplayScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong/src/Pong/UI/Scenes/SelectMatchConfigScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong/src/Pong/UI/Scenes/SplashScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong/src/Pong/UI/Scenes/SupporterScene.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Pong2/src/Pong/PongConfig.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Sandbox/src/Demo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkCanvasDemo.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkSheetGrid::lignes	lines	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Android/NkAndroidEventSystem.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkTableEchelle::masque	mask	Applications/NKGuiDemo/src/NKGuiDemo/main.cpp	appelant hors module
+NKCanvas	field	nkentseu::renderer::NkTableEchelle::masque	mask	Kernel/Runtime/NKAnima/src/NKAnima/Clip/NkAnimation.h	appelant hors module

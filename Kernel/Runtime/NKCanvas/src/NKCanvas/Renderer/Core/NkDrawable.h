@@ -30,7 +30,7 @@
 //       NkRenderStates local = states;
 //       local.transform *= GetTransform();   // applique notre transform
 //       local.texture    = mTexture;          // attache notre texture
-//       target.Draw(mVertices, 4, NkPrimitiveType::NK_TRIANGLE_STRIP, local);
+//       target.Draw(mVertices, 4, NkPrimitiveType::NK_PrimitiveType_Triangle_Strip, local);
 //   }
 //
 // COEXISTENCE AVEC NkIDrawable2D (heritage)
@@ -48,6 +48,7 @@ namespace nkentseu {
 		struct NkRenderStates; // NkRenderStates.h  — etat compose (etape A.2, fait)
 
 		/**
+		 * @class NkDrawable
 		 * @brief Ce qui sait se dessiner sur une cible, comme sf::Drawable : formes, sprites, textes, tableaux de
 		 *        sommets. NkRenderTarget::Draw(drawable, states) appelle sa méthode Draw.
 		 * @ingroup CanvasModule
@@ -57,6 +58,7 @@ namespace nkentseu {
 				virtual ~NkDrawable() noexcept = default;
 
 				/**
+				 * @fn Draw
 				 * @brief Methode de rendu : le drawable se dessine sur `target`, en
 				 * composant son propre etat avec `states`.
 				 * `const` : un drawable ne mute pas pendant son rendu ;

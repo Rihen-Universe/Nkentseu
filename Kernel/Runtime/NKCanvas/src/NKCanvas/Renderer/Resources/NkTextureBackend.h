@@ -53,6 +53,7 @@ namespace nkentseu {
 		enum class NkTextureWrap : uint8;
 
 		/**
+		 * @struct NkTextureBackend
 		 * @brief La table de rappels par laquelle NkTexture crée, met à jour, détruit et règle ses textures sur le
 		 *        backend actif, sans en dépendre. Pixels RGBA8 non prémultipliés ; l'identifiant rendu par Create vaut
 		 *        0 en cas d'échec. CreateMips est facultatif (nullptr : niveau 0 seul).
@@ -68,9 +69,9 @@ namespace nkentseu {
 				 * (mips-1) OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
 				 * `niveaux[n]` = niveau n (taille max(1, d >> n)), RGBA8 droit jointif, calcules par NkBuildMipChain
 				 * (memes octets pour tous les dorsaux). nullptr = le dorsal ne sait pas : NkTexture cree le niveau 0
-				 * seul et le dit. Le filtre NK_NEAREST ignore les niveaux (le pixel art reste net).
+				 * seul et le dit. Le filtre NK_TextureFilter_Nearest ignore les niveaux (le pixel art reste net).
 				 */
-				uint32 (*CreateMips)(uint32 w, uint32 h, uint32 niveauxCount, const uint8 *const *niveaux) = nullptr;
+				uint32 (*CreateMips)(uint32 w, uint32 h, uint32 levelsCount, const uint8 *const *levels) = nullptr;
 				/**
 				 * (mips-1) vrai = le dorsal echantillonne les pixels CPU de NkTexture (logiciel) : NkTexture garde la
 				 * chaine de niveaux en memoire ; faux = elle est liberee apres le televersement.
@@ -79,6 +80,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkTextureSetBackend
 		 * @brief Enregistre la table de dispatch active. Appele par chaque backend
 		 * a la fin de son Initialize() ; remplace les callbacks precedents.
 		 * Un Initialize successif ecrase. Apres Shutdown, idealement on

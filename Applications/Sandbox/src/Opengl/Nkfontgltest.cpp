@@ -731,12 +731,12 @@ int nkmain(const NkEntryState &state) {
 	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
 	desc.opengl.majorVersion = 4;
 	desc.opengl.minorVersion = 6;
-	desc.opengl.profile = NkGLProfile::Core;
-	desc.opengl.contextFlags = NkGLContextFlags::ForwardCompat | NkGLContextFlags::Debug;
+	desc.opengl.profile = NkGLProfile::NK_GLProfile_Core;
+	desc.opengl.contextFlags = NkGLContextFlags::NK_GLContextFlags_Forward_Compat | NkGLContextFlags::NK_GLContextFlags_Debug;
 	desc.opengl.runtime.installDebugCallback = true;
 	desc.opengl.msaaSamples = 4;
 	desc.opengl.srgbFramebuffer = true;
-	desc.opengl.swapInterval = NkGLSwapInterval::AdaptiveVSync;
+	desc.opengl.swapInterval = NkGLSwapInterval::NK_GLSwapInterval_Adaptive_VSync;
 	desc.opengl.runtime.autoLoadEntryPoints = false;
 	desc.opengl.runtime.validateVersion = true;
 

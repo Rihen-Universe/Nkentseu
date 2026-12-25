@@ -1,8 +1,8 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// test_texte_contour_souspixel.cpp — banc du TEXTE au pixel, sans fenetre : la position sous le pixel des glyphes
+// test_text_outline_subpixel.cpp — banc du TEXTE au pixel, sans fenetre : la position sous le pixel des glyphes
 // (NkFontConfig::subpixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
-// LOGICIEL (NkSWBalayage.h) avec son echantillonnage de texture (le texel le plus proche, comme
+// LOGICIEL (NkSWScan.h) avec son echantillonnage de texture (le texel le plus proche, comme
 // NkSoftwareRenderer2D), a partir d'une NkGuiDrawList et d'une NkGuiFont (Inter embarquee).
 //
 // ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : (1) au zoom, le contour fonce des libelles (« Jouer »)
@@ -37,7 +37,7 @@
 
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "NKGui/Core/NkGuiFont.h"
-#include "NKCanvas/Backend/Software/NkSWBalayage.h"
+#include "NKCanvas/Backend/Software/NkSWScan.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKMath/NkFunctions.h"
 
@@ -49,18 +49,18 @@ namespace {
 
 	static constexpr int32 W = 512; ///< toile d'essai
 	static constexpr int32 H = 160;
-	static constexpr float32 RAYON = 7.5f;
-	static constexpr float32 TAILLE_PETITE = 12.f;
-	static constexpr float32 TAILLE_BOUTON = 66.f;
-	static constexpr int32 DIRECTIONS_ANCIEN = 16;
-	static constexpr float32 PLEIN = 0.99f;
-	static const uint32 PLAGES[] = {0x0020, 0x00FF, 0x2000, 0x206F, 0};
+	static constexpr float32 RADIUS = 7.5f;
+	static constexpr float32 SMALL_SIZE = 12.f;
+	static constexpr float32 BUTTON_SIZE = 66.f;
+	static constexpr int32 OLD_DIRECTIONS = 16;
+	static constexpr float32 FULL = 0.99f;
+	static const uint32 RANGES[] = {0x0020, 0x00FF, 0x2000, 0x206F, 0};
 	static const char *const PHRASE = "Moyen et Difficile arrivent bient\xC3\xB4t.";
 
 	/// L'encre deposee par pixel (0..1), composee « par-dessus » comme le chemin general du dorsal.
-	struct Encre {
+	struct Ink {
 			float32 a[W * H];
-			void Vider() {
+			void Clear() {
 				for (int32 i = 0; i < W * H; ++i)
 					a[i] = 0.f;
 			}
@@ -68,27 +68,27 @@ namespace {
 				return (x >= 0 && x < W && y >= 0 && y < H) ? a[y * W + x] : 0.f;
 			}
 	};
-	static Encre gEncre;
+	static Ink gInk;
 
-	static NkGuiFont gDefaut12, gSous12, gSous12x4, gDefaut66, gSous66, gContour66;
+	static NkGuiFont gDefault12, gSub12, gSub12x4, gDefault66, gSub66, gContour66;
 
-	static constexpr float32 MARCHE_ADMISE = 0.1f;	 ///< (k1) au-dessus de la marche du glyphe plein
+	static constexpr float32 ACCEPTED_STEP = 0.1f;	 ///< (k1) au-dessus de la marche du glyphe plein
 
 	/// (s1) l'erreur de quantification d'une face a N positions (1 / 2N pixel), plus 0,03 px de rasterisation.
-	float32 EcartAdmis(int32 positions) {
+	float32 AcceptedGap(int32 positions) {
 		return 0.5f / static_cast<float32>(positions) + 0.03f;
 	}
 
-	bool Charger(NkGuiFont &f, float32 px, int32 sousPixel, float32 contour) {
+	bool Load(NkGuiFont &f, float32 px, int32 subPixel, float32 contour) {
 		if (f.Valid())
 			return true;
-		f.sousPixel = sousPixel;
+		f.sousPixel = subPixel;
 		f.contourPx = contour;
-		f.plages = PLAGES;
+		f.plages = RANGES;
 		return f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px, false);
 	}
 
-	NkSWSommet Sommet(const NkGuiVertex &p) {
+	NkSWVertex Vertex(const NkGuiVertex &p) {
 		const uint32 c = p.col;
 		return {p.pos.x,
 				p.pos.y,
@@ -101,13 +101,13 @@ namespace {
 	}
 
 	/// Rend la liste avec l'atlas de `f` : texel le plus proche (u * largeur tronque), alpha = texel x alpha du sommet.
-	void Rendre(const NkGuiDrawList &dl, const NkGuiFont &f, Encre &e) {
+	void Render(const NkGuiDrawList &dl, const NkGuiFont &f, Ink &e) {
 		const uint32 nt = static_cast<uint32>(dl.idx.Size() / 3u);
 		for (uint32 k = 0; k < nt; ++k) {
-			const NkSWSommet a = Sommet(dl.vtx[dl.idx[k * 3 + 0]]);
-			const NkSWSommet b = Sommet(dl.vtx[dl.idx[k * 3 + 1]]);
-			const NkSWSommet c = Sommet(dl.vtx[dl.idx[k * 3 + 2]]);
-			NkSWBalayerTriangle(a, b, c, 0, 0, W, H, [&](const NkSWSpan &s) {
+			const NkSWVertex a = Vertex(dl.vtx[dl.idx[k * 3 + 0]]);
+			const NkSWVertex b = Vertex(dl.vtx[dl.idx[k * 3 + 1]]);
+			const NkSWVertex c = Vertex(dl.vtx[dl.idx[k * 3 + 2]]);
+			NkSWScanTriangle(a, b, c, 0, 0, W, H, [&](const NkSWSpan &s) {
 				float32 u = s.u, v = s.v, al = s.a;
 				for (int32 x = s.x0; x <= s.x1; ++x) {
 					int32 tx = static_cast<int32>(u * static_cast<float32>(f.atlasW));
@@ -125,121 +125,121 @@ namespace {
 		}
 	}
 
-	static constexpr int32 FENETRE_Y0 = 30, FENETRE_Y1 = 80; ///< lignes ou vit un glyphe de 12 px pose a la base 60
+	static constexpr int32 WINDOW_Y0 = 30, WINDOW_Y1 = 80; ///< lignes ou vit un glyphe de 12 px pose a la base 60
 	static constexpr int32 PHASES_REFERENCE = 60;
-	static constexpr int32 GLYPHES_MAX = 64;
+	static constexpr int32 GLYPHS_MAX = 64;
 
 	/// Un glyphe [debut, fin) pose seul en (x, ligne de base 60) : son centre d'encre horizontal et son encre. La toile
 	/// ne se vide et ne se lit que dans une fenetre autour de x (un glyphe de 12 px y tient).
-	void PoserSeul(const NkGuiFont &f, float32 x, const char *debut, const char *fin, float32 &centre, float32 &total) {
+	void SetAlone(const NkGuiFont &f, float32 x, const char *start, const char *end, float32 &center, float32 &total) {
 		const int32 x0 = static_cast<int32>(x) - 8, x1 = static_cast<int32>(x) + 24;
-		for (int32 y = FENETRE_Y0; y < FENETRE_Y1; ++y)
+		for (int32 y = WINDOW_Y0; y < WINDOW_Y1; ++y)
 			for (int32 i = x0; i < x1; ++i)
-				gEncre.a[y * W + i] = 0.f;
+				gInk.a[y * W + i] = 0.f;
 		NkGuiDrawList dl;
-		dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(x, 60.f), debut, fin, NkColor{255, 255, 255, 255});
-		Rendre(dl, f, gEncre);
+		dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(x, 60.f), start, end, NkColor{255, 255, 255, 255});
+		Render(dl, f, gInk);
 		float32 sx = 0.f;
 		total = 0.f;
-		for (int32 y = FENETRE_Y0; y < FENETRE_Y1; ++y)
+		for (int32 y = WINDOW_Y0; y < WINDOW_Y1; ++y)
 			for (int32 i = x0; i < x1; ++i) {
-				const float32 a = gEncre.a[y * W + i];
+				const float32 a = gInk.a[y * W + i];
 				sx += (static_cast<float32>(i) + 0.5f) * a;
 				total += a;
 			}
-		centre = total > 0.f ? sx / total : 0.f;
+		center = total > 0.f ? sx / total : 0.f;
 	}
 
 	/// (s1)(s2) la phrase lettre par lettre, chaque glyphe a sa position EXACTE x (avances cumulees). Sa reference :
 	/// le centre d'encre moins la position, moyenne sur douze phases regulieres (l'erreur de quantification s'y
 	/// annule) ; l'ecart e = centre - x - reference. Rend la plus grande distance d'un e a la moyenne des e (px : un
 	/// decalage commun ne change pas l'ecart entre deux lettres) et le plus grand ecart d'encre a la reference (part).
-	void MesurerPositions(const NkGuiFont &f, float32 &ecartMax, float32 &encreMax) {
-		gEncre.Vider();
+	void MeasurePositions(const NkGuiFont &f, float32 &gapMax, float32 &inkMax) {
+		gInk.Clear();
 		const NkFont *face = f.Face();
-		float32 ecarts[GLYPHES_MAX];
+		float32 gaps[GLYPHS_MAX];
 		int32 n = 0;
-		encreMax = 0.f;
+		inkMax = 0.f;
 		float32 x = 20.37f;
 		const char *p = PHRASE;
-		const char *finPhrase = PHRASE;
-		while (*finPhrase)
-			++finPhrase;
-		while (p < finPhrase && n < GLYPHES_MAX) {
-			const char *debut = p;
-			const NkFontCodepoint cp = NkFont::DecodeUTF8(&p, finPhrase);
+		const char *endPhrase = PHRASE;
+		while (*endPhrase)
+			++endPhrase;
+		while (p < endPhrase && n < GLYPHS_MAX) {
+			const char *start = p;
+			const NkFontCodepoint cp = NkFont::DecodeUTF8(&p, endPhrase);
 			const NkFontGlyph *g = face->FindGlyph(cp);
 			if (!g)
 				break;
 			if (g->visible) {
 				const float32 base = math::NkFloor(x);
-				float32 reference = 0.f, encreRef = 0.f;
+				float32 reference = 0.f, inkRef = 0.f;
 				for (int32 k = 0; k < PHASES_REFERENCE; ++k) {
 					const float32 xp = base + static_cast<float32>(k) / static_cast<float32>(PHASES_REFERENCE);
 					float32 c = 0.f, e = 0.f;
-					PoserSeul(f, xp, debut, p, c, e);
+					SetAlone(f, xp, start, p, c, e);
 					reference += c - xp;
-					encreRef += e;
+					inkRef += e;
 				}
 				reference /= static_cast<float32>(PHASES_REFERENCE);
-				encreRef /= static_cast<float32>(PHASES_REFERENCE);
+				inkRef /= static_cast<float32>(PHASES_REFERENCE);
 				float32 c = 0.f, e = 0.f;
-				PoserSeul(f, x, debut, p, c, e);
-				ecarts[n++] = c - x - reference;
-				const float32 de = encreRef > 0.f ? math::NkFabs(e - encreRef) / encreRef : 1.f;
-				encreMax = de > encreMax ? de : encreMax;
+				SetAlone(f, x, start, p, c, e);
+				gaps[n++] = c - x - reference;
+				const float32 of = inkRef > 0.f ? math::NkFabs(e - inkRef) / inkRef : 1.f;
+				inkMax = of > inkMax ? of : inkMax;
 			}
 			x += g->advanceX;
 		}
-		float32 moyenne = 0.f;
+		float32 average = 0.f;
 		for (int32 k = 0; k < n; ++k)
-			moyenne += ecarts[k];
-		moyenne = n > 0 ? moyenne / static_cast<float32>(n) : 0.f;
-		ecartMax = n > 0 ? 0.f : 1.0e9f;
+			average += gaps[k];
+		average = n > 0 ? average / static_cast<float32>(n) : 0.f;
+		gapMax = n > 0 ? 0.f : 1.0e9f;
 		for (int32 k = 0; k < n; ++k) {
-			const float32 d = math::NkFabs(ecarts[k] - moyenne);
-			ecartMax = d > ecartMax ? d : ecartMax;
+			const float32 d = math::NkFabs(gaps[k] - average);
+			gapMax = d > gapMax ? d : gapMax;
 		}
 	}
 
 	/// Bord gauche d'une ligne au sous-pixel : premier pixel plein moins l'encre partielle avant lui (-1 : aucun bord).
-	float32 BordGauche(const Encre &e, int32 y) {
-		float32 partiel = 0.f;
+	float32 LeftEdge(const Ink &e, int32 y) {
+		float32 partial = 0.f;
 		for (int32 x = 0; x < W; ++x) {
 			const float32 a = e.At(x, y);
-			if (a >= PLEIN)
-				return static_cast<float32>(x) - partiel;
-			partiel += a;
+			if (a >= FULL)
+				return static_cast<float32>(x) - partial;
+			partial += a;
 		}
 		return -1.f;
 	}
-	float32 BordDroit(const Encre &e, int32 y) {
-		float32 partiel = 0.f;
+	float32 RightEdge(const Ink &e, int32 y) {
+		float32 partial = 0.f;
 		for (int32 x = W - 1; x >= 0; --x) {
 			const float32 a = e.At(x, y);
-			if (a >= PLEIN)
-				return static_cast<float32>(x + 1) + partiel;
-			partiel += a;
+			if (a >= FULL)
+				return static_cast<float32>(x + 1) + partial;
+			partial += a;
 		}
 		return -1.f;
 	}
-	float32 BordHaut(const Encre &e, int32 x) {
-		float32 partiel = 0.f;
+	float32 TopEdge(const Ink &e, int32 x) {
+		float32 partial = 0.f;
 		for (int32 y = 0; y < H; ++y) {
 			const float32 a = e.At(x, y);
-			if (a >= PLEIN)
-				return static_cast<float32>(y) - partiel;
-			partiel += a;
+			if (a >= FULL)
+				return static_cast<float32>(y) - partial;
+			partial += a;
 		}
 		return -1.f;
 	}
-	float32 BordBas(const Encre &e, int32 x) {
-		float32 partiel = 0.f;
+	float32 BottomEdge(const Ink &e, int32 x) {
+		float32 partial = 0.f;
 		for (int32 y = H - 1; y >= 0; --y) {
 			const float32 a = e.At(x, y);
-			if (a >= PLEIN)
-				return static_cast<float32>(y + 1) + partiel;
-			partiel += a;
+			if (a >= FULL)
+				return static_cast<float32>(y + 1) + partial;
+			partial += a;
 		}
 		return -1.f;
 	}
@@ -249,113 +249,113 @@ namespace {
 	/// avance par sauts d'un pixel ENTIER entre deux lignes, et un filtre « |ecart entre voisins| < 1 » l'ecartait
 	/// tout entier (la rampe dure mesurait 0,000).
 	template <typename Bord>
-	float32 MarcheMax(const Encre &e, int32 n, Bord bord) {
-		float32 pire = 0.f;
+	float32 MaxStep(const Ink &e, int32 n, Bord edge) {
+		float32 worst = 0.f;
 		for (int32 k = 2; k + 2 < n; ++k) {
-			const float32 a = bord(e, k - 1), b = bord(e, k), c = bord(e, k + 1);
-			const float32 a2 = bord(e, k - 2), c2 = bord(e, k + 2);
+			const float32 a = edge(e, k - 1), b = edge(e, k), c = edge(e, k + 1);
+			const float32 a2 = edge(e, k - 2), c2 = edge(e, k + 2);
 			if (a < 0.f || b < 0.f || c < 0.f || a2 < 0.f || c2 < 0.f)
 				continue;
 			if (math::NkFabs(c2 - a2) >= 4.f)
 				continue;
 			const float32 d = math::NkFabs(c - 2.f * b + a);
-			pire = d > pire ? d : pire;
+			worst = d > worst ? d : worst;
 		}
-		return pire;
+		return worst;
 	}
 
-	float32 MarcheDuContour(const Encre &e) {
-		const float32 m1 = MarcheMax(e, H, BordGauche), m2 = MarcheMax(e, H, BordDroit);
-		const float32 m3 = MarcheMax(e, W, BordHaut), m4 = MarcheMax(e, W, BordBas);
+	float32 ContourStep(const Ink &e) {
+		const float32 m1 = MaxStep(e, H, LeftEdge), m2 = MaxStep(e, H, RightEdge);
+		const float32 m3 = MaxStep(e, W, TopEdge), m4 = MaxStep(e, W, BottomEdge);
 		float32 m = m1 > m2 ? m1 : m2;
 		m = m3 > m ? m3 : m;
 		return m4 > m ? m4 : m;
 	}
 
-	static const char *const LETTRE_O = "O";
+	static const char *const LETTER_O = "O";
 	static constexpr float32 X_O = 200.f, BASE_O = 120.f;
 
 	/// Le « O » dessine par la face `f`, en un seul passage ou en seize copies decalees (l'ancien contour).
-	void DessinerO(const NkGuiFont &f, bool seizeCopies) {
-		gEncre.Vider();
+	void DrawO(const NkGuiFont &f, bool sixteenCopies) {
+		gInk.Clear();
 		NkGuiDrawList dl;
-		const NkColor noir{0, 0, 0, 255};
-		if (seizeCopies) {
-			for (int32 i = 0; i < DIRECTIONS_ANCIEN; ++i) {
-				const float32 a = 6.28318530718f * static_cast<float32>(i) / static_cast<float32>(DIRECTIONS_ANCIEN);
-				dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(X_O + math::NkCos(a) * RAYON, BASE_O + math::NkSin(a) * RAYON),
-								LETTRE_O, LETTRE_O + 1, noir);
+		const NkColor black{0, 0, 0, 255};
+		if (sixteenCopies) {
+			for (int32 i = 0; i < OLD_DIRECTIONS; ++i) {
+				const float32 a = 6.28318530718f * static_cast<float32>(i) / static_cast<float32>(OLD_DIRECTIONS);
+				dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(X_O + math::NkCos(a) * RADIUS, BASE_O + math::NkSin(a) * RADIUS),
+								LETTER_O, LETTER_O + 1, black);
 			}
 		} else {
-			dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(X_O, BASE_O), LETTRE_O, LETTRE_O + 1, noir);
+			dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(X_O, BASE_O), LETTER_O, LETTER_O + 1, black);
 		}
-		Rendre(dl, f, gEncre);
+		Render(dl, f, gInk);
 	}
 
 	/// La ligne ou le « O » plein est le plus large.
-	int32 LigneLaPlusLarge(const Encre &e) {
-		int32 meilleure = -1;
-		float32 largeur = -1.f;
+	int32 WidestLine(const Ink &e) {
+		int32 best = -1;
+		float32 width = -1.f;
 		for (int32 y = 0; y < H; ++y) {
-			const float32 g = BordGauche(e, y), d = BordDroit(e, y);
-			if (g >= 0.f && d - g > largeur) {
-				largeur = d - g;
-				meilleure = y;
+			const float32 g = LeftEdge(e, y), d = RightEdge(e, y);
+			if (g >= 0.f && d - g > width) {
+				width = d - g;
+				best = y;
 			}
 		}
-		return meilleure;
+		return best;
 	}
 
 } // namespace
 
-TEST_CASE(NKCanvasTexte, S1_S2_PositionSousLePixel) {
-	ASSERT_TRUE(Charger(gSous12, TAILLE_PETITE, 3, 0.f));
-	ASSERT_TRUE(Charger(gSous12x4, TAILLE_PETITE, 4, 0.f));
-	ASSERT_TRUE(Charger(gDefaut12, TAILLE_PETITE, 0, 0.f));
+TEST_CASE(NKCanvasText, S1_S2_SubPixelPosition) {
+	ASSERT_TRUE(Load(gSub12, SMALL_SIZE, 3, 0.f));
+	ASSERT_TRUE(Load(gSub12x4, SMALL_SIZE, 4, 0.f));
+	ASSERT_TRUE(Load(gDefault12, SMALL_SIZE, 0, 0.f));
 	float32 ecart3 = 0.f, encre3 = 0.f, ecart4 = 0.f, encre4 = 0.f, ecartDefaut = 0.f, encreDefaut = 0.f;
-	MesurerPositions(gSous12, ecart3, encre3);
-	MesurerPositions(gSous12x4, ecart4, encre4);
-	MesurerPositions(gDefaut12, ecartDefaut, encreDefaut);
+	MeasurePositions(gSub12, ecart3, encre3);
+	MeasurePositions(gSub12x4, ecart4, encre4);
+	MeasurePositions(gDefault12, ecartDefaut, encreDefaut);
 	NkPrintfOutput("[texte] (s1) ecart de position : 3 positions %.3f px, 4 positions %.3f px, face par defaut %.3f px ; "
 				   "(s2) encre %.3f / %.3f\n",
 				   static_cast<double>(ecart3), static_cast<double>(ecart4), static_cast<double>(ecartDefaut),
 				   static_cast<double>(encre3), static_cast<double>(encre4));
-	ASSERT_TRUE(ecart3 <= EcartAdmis(3));
-	ASSERT_TRUE(ecart4 <= EcartAdmis(4));
+	ASSERT_TRUE(ecart3 <= AcceptedGap(3));
+	ASSERT_TRUE(ecart4 <= AcceptedGap(4));
 	ASSERT_TRUE(ecartDefaut > 0.35f); // le critere sait rougir
 	ASSERT_TRUE(encre3 <= 0.04f);
 	ASSERT_TRUE(encre4 <= 0.04f);
 }
 
-TEST_CASE(NKCanvasTexte, K1_K2_K3_ContourParDistance) {
-	ASSERT_TRUE(Charger(gSous66, TAILLE_BOUTON, 3, 0.f));
-	ASSERT_TRUE(Charger(gContour66, TAILLE_BOUTON, 3, RAYON));
-	ASSERT_TRUE(Charger(gDefaut66, TAILLE_BOUTON, 0, 0.f));
+TEST_CASE(NKCanvasText, K1_K2_K3_DistanceOutline) {
+	ASSERT_TRUE(Load(gSub66, BUTTON_SIZE, 3, 0.f));
+	ASSERT_TRUE(Load(gContour66, BUTTON_SIZE, 3, RADIUS));
+	ASSERT_TRUE(Load(gDefault66, BUTTON_SIZE, 0, 0.f));
 
-	DessinerO(gSous66, false);
-	const int32 y = LigneLaPlusLarge(gEncre);
+	DrawO(gSub66, false);
+	const int32 y = WidestLine(gInk);
 	ASSERT_TRUE(y > 0);
-	const float32 gauchePlein = BordGauche(gEncre, y), droitPlein = BordDroit(gEncre, y);
-	const float32 marchePlein = MarcheDuContour(gEncre);
+	const float32 gauchePlein = LeftEdge(gInk, y), droitPlein = RightEdge(gInk, y);
+	const float32 marchePlein = ContourStep(gInk);
 
-	DessinerO(gContour66, false);
-	const float32 marche = MarcheDuContour(gEncre);
-	const float32 gauche = BordGauche(gEncre, y), droit = BordDroit(gEncre, y);
+	DrawO(gContour66, false);
+	const float32 marche = ContourStep(gInk);
+	const float32 gauche = LeftEdge(gInk, y), droit = RightEdge(gInk, y);
 
-	DessinerO(gDefaut66, false);
-	const float32 marchePleinDefaut = MarcheDuContour(gEncre);
-	DessinerO(gDefaut66, true);
-	const float32 marcheAncien = MarcheDuContour(gEncre);
+	DrawO(gDefault66, false);
+	const float32 marchePleinDefaut = ContourStep(gInk);
+	DrawO(gDefault66, true);
+	const float32 marcheAncien = ContourStep(gInk);
 
 	NkPrintfOutput("[texte] (k1) marche du bord : O plein %.3f px ; contour par distance %.3f px ; O plein de la face "
 				   "par defaut %.3f px, son ancien contour %.3f px ; (k2) epaisseur gauche %.3f droite %.3f px (attendu %.1f)\n",
 				   static_cast<double>(marchePlein), static_cast<double>(marche), static_cast<double>(marchePleinDefaut),
 				   static_cast<double>(marcheAncien), static_cast<double>(gauchePlein - gauche),
-				   static_cast<double>(droit - droitPlein), static_cast<double>(RAYON));
-	ASSERT_TRUE(marche <= marchePlein + MARCHE_ADMISE);
-	ASSERT_TRUE(marcheAncien > marchePlein + MARCHE_ADMISE); // le meme critere, sur l ancien contour : il rougit
-	ASSERT_TRUE(math::NkFabs(gauchePlein - gauche - RAYON) <= 0.3f);
-	ASSERT_TRUE(math::NkFabs(droit - droitPlein - RAYON) <= 0.3f);
+				   static_cast<double>(droit - droitPlein), static_cast<double>(RADIUS));
+	ASSERT_TRUE(marche <= marchePlein + ACCEPTED_STEP);
+	ASSERT_TRUE(marcheAncien > marchePlein + ACCEPTED_STEP); // le meme critere, sur l ancien contour : il rougit
+	ASSERT_TRUE(math::NkFabs(gauchePlein - gauche - RADIUS) <= 0.3f);
+	ASSERT_TRUE(math::NkFabs(droit - droitPlein - RADIUS) <= 0.3f);
 
 	// (k3) un quad par glyphe visible
 	NkGuiDrawList dl;

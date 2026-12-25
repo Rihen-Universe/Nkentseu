@@ -109,7 +109,7 @@ namespace nkentseu {
 		static bool NkReadbackDX12(NkIGraphicsContext *ctx, NkImage &out) noexcept {
 			NkVector<uint8> px;
 			uint32 w = 0, h = 0;
-			if (!static_cast<NkDX12Context *>(ctx)->LireDerniereImage(px, w, h) || w == 0 || h == 0) {
+			if (!static_cast<NkDX12Context *>(ctx)->ReadLastImage(px, w, h) || w == 0 || h == 0) {
 				return false;
 			}
 			if (!out.Create(w, h, math::NkColor(0, 0, 0, 255), 4)) {
@@ -185,7 +185,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		static bool NkEstOpenGL(NkGraphicsApi api) noexcept {
+		static bool NkIsOpenGL(NkGraphicsApi api) noexcept {
 			return api == NkGraphicsApi::NK_GFX_API_OPENGL || api == NkGraphicsApi::NK_GFX_API_OPENGLES ||
 				   api == NkGraphicsApi::NK_GFX_API_WEBGL;
 		}
@@ -197,35 +197,35 @@ namespace nkentseu {
 		static bool NkReadbackVulkan(NkIGraphicsContext *ctx, NkImage &out) noexcept {
 			NkVector<uint8> px;
 			uint32 w = 0, h = 0;
-			if (!static_cast<NkVulkanContext *>(ctx)->LireDerniereImage(px, w, h) || w == 0 || h == 0)
+			if (!static_cast<NkVulkanContext *>(ctx)->ReadLastImage(px, w, h) || w == 0 || h == 0)
 				return false;
 			if (!out.Create(w, h, math::NkColor(0, 0, 0, 255), 4))
 				return false;
-			const usize rangee = static_cast<usize>(w) * 4u;
+			const usize row = static_cast<usize>(w) * 4u;
 			for (uint32 y = 0; y < h; ++y)
-				memcpy(out.RowPtr(static_cast<int32>(y)), px.Data() + static_cast<usize>(y) * rangee, rangee);
+				memcpy(out.RowPtr(static_cast<int32>(y)), px.Data() + static_cast<usize>(y) * row, row);
 			return true;
 		}
 #endif
 
-		void NkRenderWindow::PrepareCapture(bool garder) {
+		void NkRenderWindow::PrepareCapture(bool keep) {
 			if (!mContext)
 				return;
 #if !defined(NKENTSEU_PLATFORM_IOS)
-			if (NkEstOpenGL(mContext->GetApi()))
-				static_cast<NkOpenGLContext *>(mContext)->KeepLastFrame(garder);
+			if (NkIsOpenGL(mContext->GetApi()))
+				static_cast<NkOpenGLContext *>(mContext)->KeepLastFrame(keep);
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_METAL)
-				static_cast<NkMetalContext *>(mContext)->KeepLastFrame(garder);
+				static_cast<NkMetalContext *>(mContext)->KeepLastFrame(keep);
 #endif
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_DX12)
-				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(garder); // (03/12/2026, antialiasing-4)
+				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(keep); // (03/12/2026, antialiasing-4)
 #endif
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
 			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN)
-				static_cast<NkVulkanContext *>(mContext)->KeepLastFrame(garder); // (21/12/2026, nkagency-22)
+				static_cast<NkVulkanContext *>(mContext)->KeepLastFrame(keep); // (21/12/2026, nkagency-22)
 #endif
 		}
 

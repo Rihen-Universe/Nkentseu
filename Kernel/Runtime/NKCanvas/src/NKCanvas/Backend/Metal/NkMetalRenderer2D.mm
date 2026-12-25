@@ -58,8 +58,8 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 		struct NkMetal2DTexture {
 				void *tex = nullptr;	 // id<MTLTexture>
 				void *sampler = nullptr; // id<MTLSamplerState>
-				NkTextureFilter filter = NkTextureFilter::NK_LINEAR;
-				NkTextureWrap wrap = NkTextureWrap::NK_CLAMP;
+				NkTextureFilter filter = NkTextureFilter::NK_TextureFilter_Linear;
+				NkTextureWrap wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 				uint32 width = 0, height = 0;
 				bool vivante = false;
 				uint32 niveaux = 1; // (mips-1) niveaux reduits de la texture (1 = le niveau 0 seul)
@@ -82,16 +82,16 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				return nil;
 			MTLSamplerDescriptor *sd = [[MTLSamplerDescriptor alloc] init];
 			const MTLSamplerMinMagFilter mm =
-				(f == NkTextureFilter::NK_NEAREST) ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
+				(f == NkTextureFilter::NK_TextureFilter_Nearest) ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
 			sd.minFilter = mm;
 			sd.magFilter = mm;
 			// (mips-1) trilineaire quand la texture a des niveaux ; « au plus proche » les ignore (pixel art net)
-			sd.mipFilter = (avecNiveaux && f != NkTextureFilter::NK_NEAREST) ? MTLSamplerMipFilterLinear
+			sd.mipFilter = (avecNiveaux && f != NkTextureFilter::NK_TextureFilter_Nearest) ? MTLSamplerMipFilterLinear
 																			  : MTLSamplerMipFilterNotMipmapped;
 			MTLSamplerAddressMode a = MTLSamplerAddressModeClampToEdge;
-			if (w == NkTextureWrap::NK_REPEAT)
+			if (w == NkTextureWrap::NK_TextureWrap_Repeat)
 				a = MTLSamplerAddressModeRepeat;
-			else if (w == NkTextureWrap::NK_MIRROR_REPEAT)
+			else if (w == NkTextureWrap::NK_TextureWrap_Mirror_Repeat)
 				a = MTLSamplerAddressModeMirrorRepeat;
 			sd.sAddressMode = a;
 			sd.tAddressMode = a;
@@ -243,7 +243,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				const uint32 blanc = 0xFFFFFFFFu;
 				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&blanc);
 				mTextureBlanche = blanche ? (void *)CFBridgingRetain(blanche) : nullptr;
-				id<MTLSamplerState> s = Mtl2DSampler(NkTextureFilter::NK_LINEAR, NkTextureWrap::NK_CLAMP);
+				id<MTLSamplerState> s = Mtl2DSampler(NkTextureFilter::NK_TextureFilter_Linear, NkTextureWrap::NK_TextureWrap_Clamp);
 				mSamplerBlanc = s ? (void *)CFBridgingRetain(s) : nullptr;
 			}
 
@@ -326,27 +326,27 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			// Un pipeline par mode de fusion, dans l'ordre de NkBlendMode. Memes
 			// facteurs que DX11 (NkDX11Renderer2D::CreateStates).
 			struct Fusion {
-					bool actif;
+					bool active;
 					MTLBlendFactor src, dst;
 					MTLBlendOperation op;
 					MTLBlendFactor srcA, dstA;
 			};
 			const Fusion fusions[kModesDeFusion] = {
-				/* NK_ALPHA */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOneMinusSourceAlpha, MTLBlendOperationAdd,
+				/* NK_BlendMode_Alpha */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOneMinusSourceAlpha, MTLBlendOperationAdd,
 								MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_ADD */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOne, MTLBlendOperationAdd, MTLBlendFactorOne,
+				/* NK_BlendMode_Add */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOne, MTLBlendOperationAdd, MTLBlendFactorOne,
 							  MTLBlendFactorOne},
-				/* NK_MULTIPLY */ {true, MTLBlendFactorDestinationColor, MTLBlendFactorZero, MTLBlendOperationAdd,
+				/* NK_BlendMode_Multiply */ {true, MTLBlendFactorDestinationColor, MTLBlendFactorZero, MTLBlendOperationAdd,
 								   MTLBlendFactorOne, MTLBlendFactorZero},
-				/* NK_NONE */ {false, MTLBlendFactorOne, MTLBlendFactorZero, MTLBlendOperationAdd, MTLBlendFactorOne,
+				/* NK_BlendMode_None */ {false, MTLBlendFactorOne, MTLBlendFactorZero, MTLBlendOperationAdd, MTLBlendFactorOne,
 							   MTLBlendFactorZero},
-				/* NK_SCREEN */ {true, MTLBlendFactorOne, MTLBlendFactorOneMinusSourceColor, MTLBlendOperationAdd,
+				/* NK_BlendMode_Screen */ {true, MTLBlendFactorOne, MTLBlendFactorOneMinusSourceColor, MTLBlendOperationAdd,
 								 MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_DARKEN */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMin, MTLBlendFactorOne,
+				/* NK_BlendMode_Darken */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMin, MTLBlendFactorOne,
 								 MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_LIGHTEN */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMax, MTLBlendFactorOne,
+				/* NK_BlendMode_Lighten */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMax, MTLBlendFactorOne,
 								  MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_PLUS_LIGHTER */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationAdd,
+				/* NK_BlendMode_Plus_Lighter */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationAdd,
 									   MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
 			};
 
@@ -361,7 +361,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				pd.colorAttachments[0].pixelFormat = layer.pixelFormat;
 				pd.depthAttachmentPixelFormat = d->depthTexture ? MTLPixelFormatDepth32Float : MTLPixelFormatInvalid;
 				const Fusion &f = fusions[i];
-				pd.colorAttachments[0].blendingEnabled = f.actif ? YES : NO;
+				pd.colorAttachments[0].blendingEnabled = f.active ? YES : NO;
 				pd.colorAttachments[0].sourceRGBBlendFactor = f.src;
 				pd.colorAttachments[0].destinationRGBBlendFactor = f.dst;
 				pd.colorAttachments[0].rgbBlendOperation = f.op;

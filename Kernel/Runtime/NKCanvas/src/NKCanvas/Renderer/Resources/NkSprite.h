@@ -45,6 +45,7 @@ namespace nkentseu {
 		// Similar to sf::Sprite
 		// =========================================================================
 		/**
+		 * @class NkSprite
 		 * @brief Un quad texturé et transformable (comme sf::Sprite) : une texture non possédée, la partie de cette
 		 *        texture en pixels, une teinte et deux retournements. Il se dessine par NkRenderTarget::Draw
 		 *        (NkDrawable) ou par l'ancienne voie NkIRenderer2D::Draw(const NkSprite&).
@@ -58,6 +59,7 @@ namespace nkentseu {
 
 				// ── Texture ───────────────────────────────────────────────────────────
 				/**
+				 * @fn SetTexture
 				 * @brief Pose la texture du sprite. Le sprite garde un POINTEUR vers elle, sans la copier : elle doit
 				 *        vivre aussi longtemps que lui. Le rectangle de texture est remis à la texture entière si
 				 *        resetRect est vrai ou s'il était vide (largeur et hauteur nulles).
@@ -66,6 +68,7 @@ namespace nkentseu {
 				 */
 				void SetTexture(const NkTexture &texture, bool resetRect = false);
 				/**
+				 * @fn SetTextureRect
 				 * @brief Choisit la partie de la texture à afficher, en pixels ; la taille du sprite en local est celle
 				 *        de ce rectangle.
 				 * @param rect Le rectangle en pixels de la texture (gauche, haut, largeur, hauteur).
@@ -73,6 +76,7 @@ namespace nkentseu {
 				void SetTextureRect(const NkRect2i &rect);
 
 				/**
+				 * @fn GetTexture
 				 * @brief Donne la texture du sprite.
 				 * @return La texture posée, ou nullptr si aucune ne l'a été.
 				 */
@@ -81,6 +85,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetTextureRect
 				 * @brief Donne le rectangle de texture affiché.
 				 * @return Le rectangle en pixels (vide tant qu'aucune texture ni aucun rectangle n'a été posé).
 				 */
@@ -96,6 +101,7 @@ namespace nkentseu {
 
 				// ── Color tint ────────────────────────────────────────────────────────
 				/**
+				 * @fn SetColor
 				 * @brief Change la teinte du sprite : la couleur est écrite dans chacun de ses sommets et multiplie la
 				 *        texture.
 				 * @param color La nouvelle teinte (blanc par défaut, qui laisse la texture telle quelle).
@@ -105,6 +111,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetColor
 				 * @brief Donne la teinte du sprite.
 				 * @return La teinte (blanc par défaut).
 				 */
@@ -114,6 +121,7 @@ namespace nkentseu {
 
 				// ── Flip ──────────────────────────────────────────────────────────────
 				/**
+				 * @fn SetFlipX
 				 * @brief Retourne ou non l'image horizontalement : les coordonnées de texture u sont échangées au
 				 *        dessin, la géométrie ne bouge pas.
 				 * @param flip Vrai pour retourner l'image de gauche à droite.
@@ -123,6 +131,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetFlipY
 				 * @brief Retourne ou non l'image verticalement : les coordonnées de texture v sont échangées au dessin,
 				 *        la géométrie ne bouge pas.
 				 * @param flip Vrai pour retourner l'image de haut en bas.
@@ -132,11 +141,13 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFlipX
 				 * @brief Dit si l'image est retournée horizontalement.
 				 * @return Vrai si SetFlipX(true) est en vigueur.
 				 */
 				bool GetFlipX() const;
 				/**
+				 * @fn GetFlipY
 				 * @brief Dit si l'image est retournée verticalement.
 				 * @return Vrai si SetFlipY(true) est en vigueur.
 				 */
@@ -144,11 +155,13 @@ namespace nkentseu {
 
 				// ── Bounds ────────────────────────────────────────────────────────────
 				/**
+				 * @fn GetLocalBounds
 				 * @brief Donne le rectangle du sprite dans son propre repère, avant toute transformation.
 				 * @return Le rectangle (0, 0, largeur, hauteur) du rectangle de texture.
 				 */
 				NkRect2f GetLocalBounds() const;
 				/**
+				 * @fn GetGlobalBounds
 				 * @brief Donne la boîte englobante du sprite transformé, dans le repère du parent : les quatre coins du
 				 *        rectangle local passent par GetTransform (origine, échelle, rotation, position comprises).
 				 * @return La boîte alignée sur les axes qui contient les quatre coins transformés.
@@ -160,6 +173,7 @@ namespace nkentseu {
 				// que les cinq backends implementent, et ce que le code anterieur
 				// appelle par NkIRenderer2D::Draw(sprite).
 				/**
+				 * @fn Draw
 				 * @brief Dessine le sprite par l'ancienne voie : appelle NkIRenderer2D::Draw(const NkSprite&) de ce
 				 *        moteur, qui applique lui-même la transformation du sprite.
 				 * @param renderer Le moteur de rendu 2D qui dessine le sprite.
@@ -169,7 +183,7 @@ namespace nkentseu {
 				// ── NkDrawable ────────────────────────────────────────────────────────
 				/**
 				 * @brief Compose sa transformation avec celle reçue, pose sa texture, puis soumet deux triangles
-				 *        (six sommets, NK_TRIANGLES) à la cible ; rien sans texture.
+				 *        (six sommets, NK_PrimitiveType_Triangles) à la cible ; rien sans texture.
 				 * @param target La cible qui reçoit les sommets.
 				 * @param states L'état de rendu reçu, composé avec celui du sprite.
 				 */
@@ -188,6 +202,7 @@ namespace nkentseu {
 		// Similar to sf::Text
 		// =========================================================================
 		/**
+		 * @class NkText
 		 * @brief Un texte UTF-8 transformable (comme sf::Text) : chaque glyphe est un quad pris dans la page
 		 *        d'atlas de sa police (NkFont, non possédée) à la taille de caractère demandée. Le contour
 		 *        (SetOutlineColor, SetOutlineThickness) est gardé mais pas dessiné ; FindCharacterPos rend toujours 0.
@@ -200,36 +215,42 @@ namespace nkentseu {
 
 				// ── Content ───────────────────────────────────────────────────────────
 				/**
+				 * @fn SetString
 				 * @brief Remplace le texte affiché. La chaîne est copiée ; la géométrie sera refaite au prochain
 				 *        besoin.
 				 * @param utf8String Le texte en UTF-8, terminé par un zéro ; nullptr donne un texte vide.
 				 */
 				void SetString(const char *utf8String);
 				/**
+				 * @fn SetFont
 				 * @brief Change la police du texte. Le texte garde un POINTEUR vers elle, sans la copier : elle doit
 				 *        vivre aussi longtemps que lui.
 				 * @param font La police à employer (gardée par adresse).
 				 */
 				void SetFont(const NkFont &font);
 				/**
+				 * @fn SetCharacterSize
 				 * @brief Change la taille des caractères ; la page d'atlas de cette taille est demandée à la police.
 				 * @param size La taille des caractères, en pixels.
 				 */
 				void SetCharacterSize(uint32 size);
 				/**
-				 * @brief Change le style du texte. Seul NkTextStyle::NK_BOLD est appliqué aujourd'hui (glyphes gras
-				 *        demandés à la police) ; NK_ITALIC, NK_UNDERLINED et NK_STRIKE_THROUGH sont gardés mais ne
-				 *        changent pas le dessin.
+				 * @fn SetStyle
+				 * @brief Change le style du texte. Seul NkTextStyle::NK_TextStyle_Bold est appliqué aujourd'hui
+				 *        (glyphes gras demandés à la police) ; NK_TextStyle_Italic, NK_TextStyle_Underlined et
+				 *        NK_TextStyle_Strike_Through sont gardés mais ne changent pas le dessin.
 				 * @param style Les drapeaux de style, combinables par |.
 				 */
 				void SetStyle(NkTextStyle style);
 				/**
+				 * @fn SetLetterSpacing
 				 * @brief Change l'espacement des lettres : l'avance de chaque glyphe est multipliée par ce facteur (le
 				 *        crénage, lui, ne l'est pas).
 				 * @param factor Le facteur d'avance (1 = normal).
 				 */
 				void SetLetterSpacing(float32 factor); // multiplier on advance (1.0 = normal)
 				/**
+				 * @fn SetLineSpacing
 				 * @brief Change l'interligne : la hauteur de ligne de la police est multipliée par ce facteur à chaque
 				 *        retour à la ligne.
 				 * @param factor Le facteur d'interligne (1 = normal).
@@ -237,6 +258,7 @@ namespace nkentseu {
 				void SetLineSpacing(float32 factor);   // multiplier on line height
 
 				/**
+				 * @fn GetString
 				 * @brief Donne le texte affiché.
 				 * @return Le texte en UTF-8 terminé par un zéro ; nullptr tant qu'aucune chaîne n'a été posée
 				 *         (constructeur par défaut).
@@ -246,6 +268,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetCharacterSize
 				 * @brief Donne la taille des caractères.
 				 * @return La taille en pixels (24 par défaut).
 				 */
@@ -254,8 +277,9 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetStyle
 				 * @brief Donne le style du texte.
-				 * @return Les drapeaux de style (NkTextStyle::NK_REGULAR par défaut).
+				 * @return Les drapeaux de style (NkTextStyle::NK_TextStyle_Regular par défaut).
 				 */
 				NkTextStyle GetStyle() const {
 					return mStyle;
@@ -270,6 +294,7 @@ namespace nkentseu {
 
 				// ── Color ─────────────────────────────────────────────────────────────
 				/**
+				 * @fn SetFillColor
 				 * @brief Change la couleur du texte. Attention : la couleur est écrite dans les sommets quand la
 				 *        géométrie est refaite, et cette fonction ne la marque pas à refaire ; un texte déjà dessiné
 				 *        garde son ancienne couleur jusqu'au prochain changement de texte, de police, de taille, de
@@ -281,6 +306,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetOutlineColor
 				 * @brief Change la couleur du contour. Elle est gardée, mais aucun dessin ne l'emploie aujourd'hui (pas
 				 *        de contour de texte).
 				 * @param c La couleur de contour.
@@ -290,6 +316,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetOutlineThickness
 				 * @brief Change l'épaisseur du contour. Elle est gardée, mais aucun dessin ne l'emploie aujourd'hui
 				 *        (pas de contour de texte).
 				 * @param t L'épaisseur, en pixels.
@@ -299,6 +326,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFillColor
 				 * @brief Donne la couleur du texte.
 				 * @return La couleur du texte (blanc par défaut).
 				 */
@@ -307,6 +335,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetOutlineColor
 				 * @brief Donne la couleur du contour gardée.
 				 * @return La couleur du contour (noir par défaut).
 				 */
@@ -315,6 +344,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetOutlineThickness
 				 * @brief Donne l'épaisseur du contour gardée.
 				 * @return L'épaisseur en pixels (0 par défaut).
 				 */
@@ -324,6 +354,7 @@ namespace nkentseu {
 
 				// ── Bounds ────────────────────────────────────────────────────────────
 				/**
+				 * @fn GetLocalBounds
 				 * @brief Donne le rectangle du texte dans son propre repère, après mise à jour de la géométrie : la
 				 *        boîte des quads des glyphes visibles (les caractères sans image, comme l'espace, ne l'étendent
 				 *        pas).
@@ -332,6 +363,7 @@ namespace nkentseu {
 				 */
 				NkRect2f GetLocalBounds() const;
 				/**
+				 * @fn GetGlobalBounds
 				 * @brief Donne la boîte englobante du texte transformé, dans le repère du parent : les quatre coins de
 				 *        GetLocalBounds passent par GetTransform.
 				 * @return La boîte alignée sur les axes qui contient les quatre coins transformés.
@@ -340,6 +372,7 @@ namespace nkentseu {
 
 				// Find the index of the character at a given position
 				/**
+				 * @fn FindCharacterPos
 				 * @brief Devrait donner l'indice du caractère sous un point ; pas encore écrite.
 				 * @param point Le point, en coordonnées locales (ignoré aujourd'hui).
 				 * @return Toujours 0 aujourd'hui.
@@ -348,6 +381,7 @@ namespace nkentseu {
 
 				// ── Voie directe, conservee ───────────────────────────────────────────
 				/**
+				 * @fn Draw
 				 * @brief Dessine le texte par l'ancienne voie : met la géométrie à jour, transforme chaque sommet par
 				 *        GetTransform, puis soumet le tout à NkIRenderer2D::DrawVertices avec la page d'atlas de la
 				 *        police.
@@ -367,6 +401,7 @@ namespace nkentseu {
 
 				// Internal: build vertex array for the current string
 				/**
+				 * @struct GlyphVertex
 				 * @brief Les quatre sommets du quad d'un glyphe, en coordonnées locales : haut gauche, haut droit, bas
 				 *        droit, bas gauche.
 				 */
@@ -375,6 +410,7 @@ namespace nkentseu {
 				};
 
 				/**
+				 * @fn GetVertices
 				 * @brief Donne les quads des glyphes, après mise à jour de la géométrie si le texte, la police, la
 				 *        taille, le style ou l'espacement ont changé.
 				 * @return Un quad par glyphe visible, en coordonnées locales ; vide tant qu'aucune police valide n'a
@@ -388,7 +424,7 @@ namespace nkentseu {
 				const NkFont *mFont = nullptr;
 				NkVector<char> mString;
 				uint32 mCharacterSize = 24;
-				NkTextStyle mStyle = NkTextStyle::NK_REGULAR;
+				NkTextStyle mStyle = NkTextStyle::NK_TextStyle_Regular;
 				float32 mLetterSpacing = 1.f;
 				float32 mLineSpacing = 1.f;
 				NkColor2D mFillColor = NkColor2D::White;

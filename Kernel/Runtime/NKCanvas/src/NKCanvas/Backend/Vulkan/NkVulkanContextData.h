@@ -44,6 +44,7 @@ namespace nkentseu {
 	static constexpr uint32 kNkVkMaxImages = 8;
 
 	/**
+	 * @struct NkVulkanContextData
 	 * @brief Les objets Vulkan d'un contexte NkVulkanContext : instance, surface, appareil et files, chaîne d'échange,
 	 *        profondeur, passe de rendu, tampons de commandes, synchronisation des images en vol, état de la fenêtre.
 	 *        Sans les en-têtes Vulkan (NKENTSEU_HAS_VULKAN_HEADERS absent), la structure est vide.

@@ -19,12 +19,14 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkOpenGLComputeContext
 	 * @brief Le calcul (compute shaders) sur OpenGL, dans le contexte GL courant d'un contexte graphique.
 	 * @ingroup CanvasModule
 	 */
 	class NkOpenGLComputeContext final : public NkIComputeContext {
 		public:
 			/**
+			 * @typedef ProcAddressLoader
 			 * @brief Une fonction qui rend l'adresse d'un point d'entrée OpenGL d'après son nom.
 			 */
 			using ProcAddressLoader = void *(*)(const char *);
@@ -34,6 +36,7 @@ namespace nkentseu {
 
 			// Standalone (crée un contexte GL headless sans fenêtre — optionnel)
 			/**
+			 * @fn Init
 			 * @brief Le contexte autonome (sans fenêtre), NON écrit : rend toujours faux et laisse le contexte
 			 *        invalide.
 			 * @param desc Ignoré.
@@ -43,6 +46,7 @@ namespace nkentseu {
 
 			// Depuis contexte graphique existant (partage le contexte GL courant)
 			/**
+			 * @fn InitFromGraphicsContext
 			 * @brief Se branche sur le contexte GL courant d'un contexte graphique, sans le posséder. Avec NK_NO_GLAD2,
 			 *        charge d'abord les points d'entrée par le chargeur du contexte, et reste invalide si cela échoue.
 			 *        Ne fait rien si gfx est nul ou invalide.
@@ -50,6 +54,7 @@ namespace nkentseu {
 			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 			/**
+			 * @fn SetProcAddressLoader
 			 * @brief Charge les points d'entrée OpenGL du calcul par ce chargeur. Sans NK_NO_GLAD2 (glad charge déjà
 			 *        tout), ne fait rien et rend vrai.
 			 * @param loader Le chargeur ; nul, l'appel échoue (avec NK_NO_GLAD2).

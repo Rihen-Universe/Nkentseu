@@ -19,6 +19,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkOpenGLContext
 	 * @brief Le contexte OpenGL de NKCanvas : il crée le contexte du système (WGL sous Windows, GLX sous Xlib et XCB,
 	 *        EGL sous Wayland, Android et HarmonyOS, NSOpenGL sous macOS, WebGL sous Emscripten ; sous iOS, InitEAGL
 	 *        n'est pas écrit : il journalise une erreur et échoue), charge les fonctions, présente l'image et peut
@@ -38,7 +39,7 @@ namespace nkentseu {
 			void EndFrame() override;
 			void Present() override;
 			bool OnResize(uint32 w, uint32 h) override;
-			int32 ChangerEchantillons(uint32 echantillons) override; // (03/12/2026, antialiasing-1)
+			int32 ChangeSamples(uint32 samples) override; // (03/12/2026, antialiasing-1)
 			void SetVSync(bool enabled) override;
 			bool GetVSync() const override;
 			NkGraphicsApi GetApi() const override;
@@ -66,6 +67,7 @@ namespace nkentseu {
 			// Crée un contexte fils partageant les textures/buffers (asset loader thread)
 			// Caller prend ownership — nullptr si partage non supporté
 			/**
+			 * @fn CreateSharedContext
 			 * @brief Crée un second contexte qui partage les textures et les tampons de celui-ci (pour un fil de
 			 *        chargement) : il est initialisé sur la fenêtre donnée avec la même description.
 			 * @param window La fenêtre sur laquelle le contexte partagé est créé.
@@ -75,6 +77,7 @@ namespace nkentseu {
 			NkOpenGLContext *CreateSharedContext(const NkWindow &window);
 
 			/**
+			 * @fn KeepLastFrame
 			 * @brief (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL : avant, NkRenderWindow::Capture rendait false sur
 			 * OpenGL, OpenGL ES et WebGL (la note « la capture du kit ne marche que sur DX11 »), et le lissage de ces
 			 * dorsaux ne se mesurait pas. `KeepLastFrame(true)` lit l'image JUSTE AVANT sa presentation
@@ -85,6 +88,7 @@ namespace nkentseu {
 			 */
 			void KeepLastFrame(bool keep);
 			/**
+			 * @fn ReadLastFrame
 			 * @brief L'image gardee, en RGBA8, rangee de HAUT en bas. Faux tant qu'aucune image n'a ete lue.
 			 * @param rgba Reçoit une copie des pixels, 4 octets par pixel, rangée du haut vers le bas.
 			 * @param width Reçoit la largeur de l'image gardée, en pixels.
@@ -93,20 +97,21 @@ namespace nkentseu {
 			 */
 			bool ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const;
 			/**
+			 * @fn ObtainedSamples
 			 * @brief Les echantillons du tampon par defaut, tels que le pilote les a donnes (GL_SAMPLES) : 0 ou 1 sans MSAA.
 			 * @return Le nombre d'échantillons rapporté par le pilote ; 0 tant qu'il n'a pas été lu.
 			 */
-			int32 EchantillonsObtenus() const noexcept {
-				return mEchantillonsObtenus;
+			int32 ObtainedSamples() const noexcept {
+				return mObtainedSamples;
 			}
 
 		private:
-			void GarderImageAvantPresentation();
-			bool mGarderImage = false;
-			NkVector<uint8> mDerniereImage;
-			uint32 mDerniereLargeur = 0;
-			uint32 mDerniereHauteur = 0;
-			int32 mEchantillonsObtenus = 0;
+			void KeepImageBeforePresent();
+			bool mKeepImage = false;
+			NkVector<uint8> mLastImage;
+			uint32 mLastWidth = 0;
+			uint32 mLastHeight = 0;
+			int32 mObtainedSamples = 0;
 			bool LoadOpenGLEntryPoints(const NkOpenGLDesc &gl);
 			void FillInfo();
 

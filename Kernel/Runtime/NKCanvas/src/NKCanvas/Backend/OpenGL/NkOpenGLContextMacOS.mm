@@ -54,7 +54,7 @@ namespace nkentseu {
 		// jamais un trou.
 		auto construire = [&](bool accel, bool msaa, bool profil41, NkVector<NSOpenGLPixelFormatAttribute> &attribs) {
 			attribs.Clear();
-			if (gl.profile == NkGLProfile::Core) {
+			if (gl.profile == NkGLProfile::NK_GLProfile_Core) {
 				attribs.PushBack(NSOpenGLPFAOpenGLProfile);
 				attribs.PushBack(profil41 ? NSOpenGLProfileVersion4_1Core : NSOpenGLProfileVersion3_2Core);
 			}
@@ -86,7 +86,7 @@ namespace nkentseu {
 		};
 
 		const bool veut41 = gl.majorVersion >= 4;
-		struct Essai { bool accel, msaa, profil41; const char *nom; };
+		struct Essai { bool accel, msaa, profil41; const char *name; };
 		const Essai essais[] = {
 			{true, true, veut41, "demande complete"},
 			{true, false, veut41, "sans MSAA"},
@@ -100,7 +100,7 @@ namespace nkentseu {
 			pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs.Data()];
 			if (pf) {
 				if (&e != &essais[0])
-					NK_GL_LOG("pixel format obtenu en repli : %s\n", e.nom);
+					NK_GL_LOG("pixel format obtenu en repli : %s\n", e.name);
 				break;
 			}
 		}
@@ -131,7 +131,7 @@ namespace nkentseu {
 		[ctx makeCurrentContext];
 
 		// VSync via CGLSetParameter
-		GLint swapInterval = (gl.swapInterval == NkGLSwapInterval::Immediate) ? 0 : 1;
+		GLint swapInterval = (gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Immediate) ? 0 : 1;
 		[ctx setValues:&swapInterval forParameter:NSOpenGLContextParameterSwapInterval];
 
 		// Stocker dans mData

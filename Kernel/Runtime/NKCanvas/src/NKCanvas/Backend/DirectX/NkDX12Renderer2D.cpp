@@ -74,8 +74,8 @@ namespace nkentseu {
 				ID3D12Resource *resource = nullptr;	  // tex2D dans DEFAULT heap
 				ID3D12Resource *uploadHeap = nullptr; // upload heap conserve pour Update
 				uint32 srvIndex = 0;				  // slot dans gDX12Registry.srvHeap
-				NkTextureFilter filter = NkTextureFilter::NK_LINEAR;
-				NkTextureWrap wrap = NkTextureWrap::NK_CLAMP;
+				NkTextureFilter filter = NkTextureFilter::NK_TextureFilter_Linear;
+				NkTextureWrap wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 				uint32 width = 0;
 				uint32 height = 0;
 				uint32 uploadRowPitch = 0; // pitch aligne 256 (D3D12_TEXTURE_DATA_PITCH_ALIGNMENT)
@@ -192,10 +192,10 @@ namespace nkentseu {
 		// NkTextureBackend::Create
 		// -----------------------------------------------------------------------------
 		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
-		static uint32 DX12_CreerTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+		static uint32 DX12_CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (!gDX12Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
-			const uint8 *rgba = niv[0];
+			const uint8 *rgba = level[0];
 			if (gDX12Registry.nextSrvSlot && *gDX12Registry.nextSrvSlot >= gDX12Registry.srvHeapMaxSlots) {
 				NK_DX12_2D_ERR("SRV heap full (max=%u)", gDX12Registry.srvHeapMaxSlots);
 				return 0;
@@ -264,7 +264,7 @@ namespace nkentseu {
 						const uint32 srcRowBytes = lw * 4;
 						const uint32 dstRowPitch = footprints[l].Footprint.RowPitch;
 						for (uint32 row = 0; row < lh; ++row) {
-							memcpy(dst + row * dstRowPitch, niv[l] + (size_t)row * srcRowBytes, srcRowBytes);
+							memcpy(dst + row * dstRowPitch, level[l] + (size_t)row * srcRowBytes, srcRowBytes);
 						}
 					}
 					upload->Unmap(0, nullptr);
@@ -330,8 +330,8 @@ namespace nkentseu {
 			entry->resource = tex;
 			entry->uploadHeap = upload;
 			entry->srvIndex = srvSlot;
-			entry->filter = NkTextureFilter::NK_LINEAR;
-			entry->wrap = NkTextureWrap::NK_CLAMP;
+			entry->filter = NkTextureFilter::NK_TextureFilter_Linear;
+			entry->wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 			entry->width = w;
 			entry->height = h;
 			entry->uploadRowPitch = footprint.Footprint.RowPitch;
@@ -341,13 +341,13 @@ namespace nkentseu {
 		}
 
 		uint32 NkDX12Renderer2D::CreateDX12Texture(uint32 w, uint32 h, const uint8 *rgba) {
-			const uint8 *niv[1] = {rgba};
-			return DX12_CreerTextureN(w, h, 1u, niv);
+			const uint8 *level[1] = {rgba};
+			return DX12_CreateTextureN(w, h, 1u, level);
 		}
 
 		// (mips-1) NkTextureBackend::CreateMips. Le sampler statique est lineaire, maxLOD illimite.
-		static uint32 DX12_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
-			return DX12_CreerTextureN(w, h, n, niv);
+		static uint32 DX12_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+			return DX12_CreateTextureN(w, h, n, level);
 		}
 
 		// -----------------------------------------------------------------------------
@@ -585,7 +585,7 @@ namespace nkentseu {
 
 				NkTextureBackend backend{};
 				backend.Create = &NkDX12Renderer2D::CreateDX12Texture;
-				backend.CreateMips = &DX12_CreerTextureMips; // (mips-1)
+				backend.CreateMips = &DX12_CreateTextureMips; // (mips-1)
 				backend.Update = &NkDX12Renderer2D::UpdateDX12Texture;
 				backend.Destroy = &NkDX12Renderer2D::DeleteDX12Texture;
 				backend.SetFilter = &NkDX12Renderer2D::SetDX12TextureFilter;
@@ -1199,25 +1199,25 @@ namespace nkentseu {
 
 				ID3D12PipelineState *pso = nullptr;
 				switch (group.blendMode) {
-					case NkBlendMode::NK_ADD:
+					case NkBlendMode::NK_BlendMode_Add:
 						pso = mPSOAdd.Get();
 						break;
-					case NkBlendMode::NK_MULTIPLY:
+					case NkBlendMode::NK_BlendMode_Multiply:
 						pso = mPSOMul.Get();
 						break;
-					case NkBlendMode::NK_NONE:
+					case NkBlendMode::NK_BlendMode_None:
 						pso = mPSONone.Get();
 						break;
-					case NkBlendMode::NK_SCREEN:
+					case NkBlendMode::NK_BlendMode_Screen:
 						pso = mPSOScreen.Get();
 						break;
-					case NkBlendMode::NK_DARKEN:
+					case NkBlendMode::NK_BlendMode_Darken:
 						pso = mPSODarken.Get();
 						break;
-					case NkBlendMode::NK_LIGHTEN:
+					case NkBlendMode::NK_BlendMode_Lighten:
 						pso = mPSOLighten.Get();
 						break;
-					case NkBlendMode::NK_PLUS_LIGHTER:
+					case NkBlendMode::NK_BlendMode_Plus_Lighter:
 						pso = mPSOPlus.Get();
 						break;
 					default:

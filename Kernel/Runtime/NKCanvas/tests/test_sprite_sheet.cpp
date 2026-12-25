@@ -37,44 +37,44 @@ using namespace nkentseu::renderer;
 
 namespace {
 
-	bool Egal(const math::NkRect2i &r, int32 x, int32 y, int32 w, int32 h) {
+	bool Equal(const math::NkRect2i &r, int32 x, int32 y, int32 w, int32 h) {
 		return r.left == x && r.top == y && r.width == w && r.height == h;
 	}
 
 } // namespace
 
-TEST_CASE(NKCanvasSpriteSheet, S1_GrilleExacte) {
+TEST_CASE(NKCanvasSpriteSheet, S1_ExactGrid) {
 	NkSheetGrid g;
-	g.colonnes = 4;
-	g.lignes = 2;
-	g.margeGauche = g.margeHaut = g.margeDroite = g.margeBas = 10;
+	g.columns = 4;
+	g.lines = 2;
+	g.marginLeft = g.marginTop = g.marginRight = g.marginBottom = 10;
 	NkSpriteSheet s;
 	ASSERT_EQUAL(8, s.BuildGrid(400, 200, g));
 	// largeur de case (400 - 20) / 4 = 95 ; hauteur (200 - 20) / 2 = 90
-	ASSERT_TRUE(Egal(s.Get(5)->rect, 10 + 95, 10 + 90, 95, 90));
-	ASSERT_TRUE(Egal(s.Get(0)->rect, 10, 10, 95, 90));
-	ASSERT_TRUE(Egal(s.Get(2)->rect, 10 + 2 * 95, 10, 95, 90)); // colonne 2, ligne 0
-	ASSERT_TRUE(Egal(s.Get(4)->rect, 10, 10 + 90, 95, 90));	  // colonne 0, ligne 1
+	ASSERT_TRUE(Equal(s.Get(5)->rect, 10 + 95, 10 + 90, 95, 90));
+	ASSERT_TRUE(Equal(s.Get(0)->rect, 10, 10, 95, 90));
+	ASSERT_TRUE(Equal(s.Get(2)->rect, 10 + 2 * 95, 10, 95, 90)); // colonne 2, ligne 0
+	ASSERT_TRUE(Equal(s.Get(4)->rect, 10, 10 + 90, 95, 90));	  // colonne 0, ligne 1
 }
 
-TEST_CASE(NKCanvasSpriteSheet, S2_ZoneUtile) {
+TEST_CASE(NKCanvasSpriteSheet, S2_UsefulArea) {
 	NkSheetGrid g;
-	g.colonnes = 2;
-	g.lignes = 2;
-	g.utileX = 0.5f;
-	g.utileY = 0.f;
-	g.utileL = 0.5f;
-	g.utileH = 0.5f;
+	g.columns = 2;
+	g.lines = 2;
+	g.usefulX = 0.5f;
+	g.usefulY = 0.f;
+	g.usefulL = 0.5f;
+	g.usefulH = 0.5f;
 	NkSpriteSheet s;
 	s.BuildGrid(200, 100, g); // cases de 100 x 50
-	ASSERT_TRUE(Egal(s.Get(0)->rect, 50, 0, 50, 25));
-	ASSERT_TRUE(Egal(s.Get(3)->rect, 150, 50, 50, 25));
+	ASSERT_TRUE(Equal(s.Get(0)->rect, 50, 0, 50, 25));
+	ASSERT_TRUE(Equal(s.Get(3)->rect, 150, 50, 50, 25));
 }
 
-TEST_CASE(NKCanvasSpriteSheet, S3_Noms) {
+TEST_CASE(NKCanvasSpriteSheet, S3_Names) {
 	NkSheetGrid g;
-	g.colonnes = 3;
-	g.lignes = 1;
+	g.columns = 3;
+	g.lines = 1;
 	NkSpriteSheet s;
 	s.BuildGrid(90, 30, g);
 	const char *noms[2] = {"Burger", "Pizza"};
@@ -89,7 +89,7 @@ TEST_CASE(NKCanvasSpriteSheet, S3_Noms) {
 	ASSERT_TRUE(s.Find("case_2") == nullptr);
 }
 
-TEST_CASE(NKCanvasSpriteSheet, S4_DetectionSynthetique) {
+TEST_CASE(NKCanvasSpriteSheet, S4_SyntheticDetection) {
 	NkImage im = NkImage::Create(100, 60, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 	for (int32 y = 0; y < 60; ++y) {
 		for (int32 x = 0; x < 100; ++x) {
@@ -111,12 +111,12 @@ TEST_CASE(NKCanvasSpriteSheet, S4_DetectionSynthetique) {
 	carre(30, 40, 50, 55);
 	NkSpriteSheet s;
 	ASSERT_EQUAL(3, s.BuildAuto(im, math::NkColor(255, 255, 255, 255), 20, 3, 4));
-	ASSERT_TRUE(Egal(s.Get(0)->rect, 5, 5, 20, 20));
-	ASSERT_TRUE(Egal(s.Get(1)->rect, 60, 8, 30, 12));
-	ASSERT_TRUE(Egal(s.Get(2)->rect, 30, 40, 20, 15));
+	ASSERT_TRUE(Equal(s.Get(0)->rect, 5, 5, 20, 20));
+	ASSERT_TRUE(Equal(s.Get(1)->rect, 60, 8, 30, 12));
+	ASSERT_TRUE(Equal(s.Get(2)->rect, 30, 40, 20, 15));
 }
 
-TEST_CASE(NKCanvasSpriteSheet, S5_PlanchesReelles) {
+TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 	const char *p1 = env::GetEnvVar("NK_PLANCHE_1");
 	const char *p2 = env::GetEnvVar("NK_PLANCHE_2");
 	const char *sortie = env::GetEnvVar("NK_PLANCHE_SORTIE");
@@ -125,26 +125,26 @@ TEST_CASE(NKCanvasSpriteSheet, S5_PlanchesReelles) {
 		NkImage im;
 		ASSERT_TRUE(im.Load(p1, 4));
 		NkSheetGrid g;
-		g.colonnes = 4;
-		g.lignes = 4;
-		g.margeGauche = 35;
-		g.margeHaut = 172;
-		g.margeDroite = 35;
-		g.margeBas = 48;
-		g.utileX = 0.31f;
-		g.utileY = 0.04f;
-		g.utileL = 0.69f;
-		g.utileH = 0.76f;
+		g.columns = 4;
+		g.lines = 4;
+		g.marginLeft = 35;
+		g.marginTop = 172;
+		g.marginRight = 35;
+		g.marginBottom = 48;
+		g.usefulX = 0.31f;
+		g.usefulY = 0.04f;
+		g.usefulL = 0.69f;
+		g.usefulH = 0.76f;
 		NkSpriteSheet s;
 		ASSERT_EQUAL(16, s.BuildGrid(im.Width(), im.Height(), g));
 		const char *noms[16] = {"Burger", "Ice Cream", "Salad", "Donut", "Pizza", "Croissant", "Fried Eggs", "Fries",
 								"French bread", "Pancake", "Noodles", "Hot Dog", "Cheese", "Bread", "Sandwich", "Milk"};
 		s.SetNames(noms, 16);
 		NkSheetGrid brute = g; // les cases entieres, pour verifier l'exclusion
-		brute.utileX = 0.f;
-		brute.utileY = 0.f;
-		brute.utileL = 1.f;
-		brute.utileH = 1.f;
+		brute.usefulX = 0.f;
+		brute.usefulY = 0.f;
+		brute.usefulL = 1.f;
+		brute.usefulH = 1.f;
 		NkSpriteSheet cases;
 		cases.BuildGrid(im.Width(), im.Height(), brute);
 		s.Tighten(im, blanc, 60);
@@ -205,8 +205,8 @@ TEST_CASE(NKCanvasSpriteSheet, S6_Extract) {
 		}
 	}
 	NkSheetGrid g;
-	g.colonnes = 1;
-	g.lignes = 1;
+	g.columns = 1;
+	g.lines = 1;
 	NkSpriteSheet s;
 	ASSERT_EQUAL(1, s.BuildGrid(40, 40, g));
 	NkImage out;

@@ -34,6 +34,7 @@ namespace nkentseu {
 	// Helpers internes — retournent nullptr si l'API ne correspond pas
 	// -------------------------------------------------------------------------
 	/**
+	 * @fn NkGetNativeAs
 	 * @brief Convertit les données natives d'un contexte (GetNativeContextData) vers le type T, si et seulement si le
 	 *        contexte est de l'API attendue.
 	 * @param ctx Le contexte graphique (nul accepté).
@@ -48,6 +49,7 @@ namespace nkentseu {
 
 	// =========================================================================
 	/**
+	 * @struct NkNativeContext
 	 * @brief Accès typé aux données natives de chaque contexte graphique (OpenGL, Vulkan, DirectX 11 et 12, Metal,
 	 *        logiciel), à la place des conversions de void* à la main. Chaque fonction vérifie l'API du contexte et
 	 *        rend nullptr (ou un objet nul de l'API) sinon.
@@ -56,6 +58,7 @@ namespace nkentseu {
 	struct NkNativeContext {
 			// ── OpenGL ────────────────────────────────────────────────────────────
 			/**
+			 * @fn OpenGL
 			 * @brief Donne les données natives d'un contexte OpenGL, OpenGL ES ou WebGL.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Les données NkOpenGLContextData, ou nullptr si ctx est nul ou d'une autre API.
@@ -73,6 +76,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetOpenGLProcAddressLoader
 			 * @brief Donne la fonction de chargement des fonctions OpenGL du contexte (getProcAddress) ; sous
 			 *        Emscripten et pour WebGL, à défaut, celle d'emscripten_webgl_get_proc_address.
 			 * @param ctx Le contexte graphique (nul accepté).
@@ -95,6 +99,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetOpenGLProcAddress
 			 * @brief Cherche l'adresse d'une fonction OpenGL par son nom, par la fonction de chargement du contexte.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @param name Le nom de la fonction (par exemple glGenBuffers).
@@ -108,6 +113,7 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			/**
+			 * @fn GetWGLContext
 			 * @brief Donne le contexte WGL (HGLRC) d'un contexte OpenGL sous Windows.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le HGLRC, ou nullptr si ctx est nul ou n'est pas OpenGL (OpenGL ES exclu).
@@ -118,6 +124,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetWGLDC
 			 * @brief Donne le contexte de périphérique (HDC) de la fenêtre d'un contexte OpenGL sous Windows.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le HDC, ou nullptr si ctx est nul ou n'est pas OpenGL.
@@ -155,6 +162,7 @@ namespace nkentseu {
 // ── Vulkan ────────────────────────────────────────────────────────────
 #if NKENTSEU_HAS_VULKAN_HEADERS
 			/**
+			 * @fn Vulkan
 			 * @brief Donne les données natives d'un contexte Vulkan.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Les données NkVulkanContextData, ou nullptr si ctx est nul ou d'une autre API.
@@ -164,6 +172,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkDevice
 			 * @brief Donne le périphérique logique Vulkan.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le VkDevice, ou VK_NULL_HANDLE si ctx est nul ou n'est pas Vulkan.
@@ -174,6 +183,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkCurrentCommandBuffer
 			 * @brief Donne le tampon de commandes de l'image en cours (commandBuffers[currentFrame]), sans vérifier
 			 *        qu'il existe.
 			 * @param ctx Le contexte graphique (nul accepté).
@@ -185,6 +195,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkRenderPass
 			 * @brief Donne la passe de rendu du contexte.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le VkRenderPass, ou VK_NULL_HANDLE si ctx est nul ou n'est pas Vulkan.
@@ -195,6 +206,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkCurrentFramebuffer
 			 * @brief Donne le framebuffer de l'image de la chaîne d'échange en cours (framebuffers[currentImageIndex]),
 			 *        sans vérifier qu'il existe.
 			 * @param ctx Le contexte graphique (nul accepté).
@@ -206,6 +218,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkGraphicsQueue
 			 * @brief Donne la file graphique.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La VkQueue, ou VK_NULL_HANDLE si ctx est nul ou n'est pas Vulkan.
@@ -216,6 +229,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkComputeQueue
 			 * @brief Donne la file de calcul.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La VkQueue (VK_NULL_HANDLE si le contexte n'en a pas, si ctx est nul ou n'est pas Vulkan).
@@ -226,6 +240,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkInstance
 			 * @brief Donne l'instance Vulkan.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La VkInstance, ou VK_NULL_HANDLE si ctx est nul ou n'est pas Vulkan.
@@ -236,6 +251,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkPhysicalDevice
 			 * @brief Donne le périphérique physique choisi.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le VkPhysicalDevice, ou VK_NULL_HANDLE si ctx est nul ou n'est pas Vulkan.
@@ -246,6 +262,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetVkComputePool
 			 * @brief Donne la réserve de tampons de commandes de calcul.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le VkCommandPool (VK_NULL_HANDLE si le contexte n'en a pas, si ctx est nul ou n'est pas Vulkan).
@@ -259,6 +276,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			// ── DirectX 11 ────────────────────────────────────────────────────────
 			/**
+			 * @fn DX11
 			 * @brief Donne les données natives d'un contexte DirectX 11.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Les données NkDX11ContextData, ou nullptr si ctx est nul ou d'une autre API.
@@ -268,6 +286,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX11Device
 			 * @brief Donne le périphérique DirectX 11, sans en prendre de référence.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le ID3D11Device1, ou nullptr si ctx est nul ou n'est pas DirectX 11.
@@ -278,6 +297,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX11Context
 			 * @brief Donne le contexte immédiat DirectX 11, sans en prendre de référence.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le ID3D11DeviceContext1, ou nullptr si ctx est nul ou n'est pas DirectX 11.
@@ -288,6 +308,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX11Swapchain
 			 * @brief Donne la chaîne d'échange DirectX 11, sans en prendre de référence.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le IDXGISwapChain1, ou nullptr si ctx est nul ou n'est pas DirectX 11.
@@ -298,6 +319,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX11RTV
 			 * @brief Donne la vue de la cible de rendu de l'image d'arrière-plan.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le ID3D11RenderTargetView, ou nullptr si ctx est nul ou n'est pas DirectX 11.
@@ -308,6 +330,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX11DSV
 			 * @brief Donne la vue de profondeur et de gabarit.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le ID3D11DepthStencilView, ou nullptr si ctx est nul, n'est pas DirectX 11 ou n'a pas de
@@ -320,6 +343,7 @@ namespace nkentseu {
 
 			// ── DirectX 12 ────────────────────────────────────────────────────────
 			/**
+			 * @fn DX12
 			 * @brief Donne les données natives d'un contexte DirectX 12.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Les données NkDX12ContextData, ou nullptr si ctx est nul ou d'une autre API.
@@ -329,6 +353,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12Device
 			 * @brief Donne le périphérique DirectX 12, sans en prendre de référence.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le ID3D12Device5, ou nullptr si ctx est nul ou n'est pas DirectX 12.
@@ -339,6 +364,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12CommandQueue
 			 * @brief Donne la file de commandes graphique (directe).
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La ID3D12CommandQueue, ou nullptr si ctx est nul ou n'est pas DirectX 12.
@@ -349,6 +375,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12ComputeQueue
 			 * @brief Donne la file de commandes de calcul.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La ID3D12CommandQueue (nullptr si le contexte n'en a pas, si ctx est nul ou n'est pas DirectX
@@ -360,6 +387,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12CommandList
 			 * @brief Donne la liste de commandes graphique.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La ID3D12GraphicsCommandList4, ou nullptr si ctx est nul ou n'est pas DirectX 12.
@@ -370,6 +398,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12ComputeCmdList
 			 * @brief Donne la liste de commandes de calcul.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La ID3D12GraphicsCommandList4 (nullptr si le contexte n'en a pas, si ctx est nul ou n'est pas
@@ -381,6 +410,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12CurrentBackBuffer
 			 * @brief Donne la ressource de l'image d'arrière-plan en cours (backBuffers[currentBackBuffer]).
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return La ID3D12Resource, ou nullptr si ctx est nul ou n'est pas DirectX 12.
@@ -391,6 +421,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12CurrentRTV
 			 * @brief Donne le descripteur de la vue de cible de rendu de l'image en cours
 			 *        (rtvHandles[currentBackBuffer]).
 			 * @param ctx Le contexte graphique (nul accepté).
@@ -404,6 +435,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetDX12DSV
 			 * @brief Donne le descripteur de la vue de profondeur et de gabarit.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Le D3D12_CPU_DESCRIPTOR_HANDLE, ou un descripteur nul (ptr = 0) si ctx est nul ou n'est pas
@@ -447,6 +479,7 @@ namespace nkentseu {
 
 			// ── Software ──────────────────────────────────────────────────────────
 			/**
+			 * @fn Software
 			 * @brief Donne les données natives d'un contexte logiciel.
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return Les données NkSoftwareContextData, ou nullptr si ctx est nul ou d'une autre API.
@@ -456,6 +489,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetSoftwareBackBuffer
 			 * @brief Donne l'image d'arrière-plan du contexte logiciel, celle où l'on dessine (conversion dynamic_cast
 			 *        vers NkSoftwareContext).
 			 * @param ctx Le contexte graphique (nul accepté).
@@ -470,6 +504,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetSoftwareFrontBuffer
 			 * @brief Donne l'image affichée du contexte logiciel (conversion dynamic_cast vers NkSoftwareContext).
 			 * @param ctx Le contexte graphique (nul accepté).
 			 * @return L'image affichée, ou nullptr si ctx est nul, n'est pas logiciel ou n'est pas un

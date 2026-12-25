@@ -14,43 +14,48 @@
 namespace nkentseu {
 
 	/**
-	 * @brief Le profil du contexte OpenGL demandé : cœur, compatibilité ou OpenGL ES. Core, Compatibility et ES sont
-	 *        des alias gardés pour l'ancien code.
+	 * @enum NkGLProfile
+	 * @brief Le profil du contexte OpenGL demandé : cœur, compatibilité ou OpenGL ES. Les anciens alias Core,
+	 *        Compatibility et ES portent désormais le nom de la valeur principale.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGLProfile : uint32 {
-		NK_GL_PROFILE_CORE = 0,
-		NK_GL_PROFILE_COMPATIBILITY = 1,
-		NK_GL_PROFILE_ES = 2,
+		NK_GLProfile_Core = 0,
+		NK_GLProfile_Compatibility = 1,
+		NK_GLProfile_ES = 2,
 
-		// Backward-compatible aliases
-		Core = NK_GL_PROFILE_CORE,
-		Compatibility = NK_GL_PROFILE_COMPATIBILITY,
-		ES = NK_GL_PROFILE_ES
+		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
+		// ils valaient la valeur principale, dont ils prennent désormais le nom.
+		// Core = NK_GL_PROFILE_CORE,
+		// Compatibility = NK_GL_PROFILE_COMPATIBILITY,
+		// ES = NK_GL_PROFILE_ES
 	};
 
 	/**
+	 * @enum NkGLContextFlags
 	 * @brief Les drapeaux de création du contexte (débogage, compatibilité ascendante, accès robuste, sans erreur),
-	 *        combinables avec l'opérateur | et testés par HasFlag. Les noms en casse mixte sont des alias gardés pour
-	 *        l'ancien code.
+	 *        combinables avec l'opérateur | et testés par HasFlag. Les anciens alias en casse mixte portent désormais
+	 *        le nom de la valeur principale.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGLContextFlags : uint32 {
-		NK_GL_CONTEXT_FLAG_NONE = 0,
-		NK_GL_CONTEXT_FLAG_DEBUG = 1 << 0,
-		NK_GL_CONTEXT_FLAG_FORWARD_COMPAT = 1 << 1,
-		NK_GL_CONTEXT_FLAG_ROBUST_ACCESS = 1 << 2,
-		NK_GL_CONTEXT_FLAG_NO_ERROR = 1 << 3,
+		NK_GLContextFlags_None = 0,
+		NK_GLContextFlags_Debug = 1 << 0,
+		NK_GLContextFlags_Forward_Compat = 1 << 1,
+		NK_GLContextFlags_Robust_Access = 1 << 2,
+		NK_GLContextFlags_No_Error = 1 << 3,
 
-		// Backward-compatible aliases
-		NoneFlag = NK_GL_CONTEXT_FLAG_NONE,
-		Debug = NK_GL_CONTEXT_FLAG_DEBUG,
-		ForwardCompat = NK_GL_CONTEXT_FLAG_FORWARD_COMPAT,
-		RobustAccess = NK_GL_CONTEXT_FLAG_ROBUST_ACCESS,
-		NoError = NK_GL_CONTEXT_FLAG_NO_ERROR
+		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
+		// ils valaient la valeur principale, dont ils prennent désormais le nom.
+		// NoneFlag = NK_GL_CONTEXT_FLAG_NONE,
+		// Debug = NK_GL_CONTEXT_FLAG_DEBUG,
+		// ForwardCompat = NK_GL_CONTEXT_FLAG_FORWARD_COMPAT,
+		// RobustAccess = NK_GL_CONTEXT_FLAG_ROBUST_ACCESS,
+		// NoError = NK_GL_CONTEXT_FLAG_NO_ERROR
 	};
 
 	/**
+	 * @fn operator|
 	 * @brief Combine deux ensembles de drapeaux de contexte (OU bit à bit).
 	 * @param a Le premier ensemble.
 	 * @param b Le second ensemble.
@@ -61,6 +66,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn HasFlag
 	 * @brief Dit si un ensemble de drapeaux contient au moins un des drapeaux d'un autre.
 	 * @param s L'ensemble à tester.
 	 * @param f Le ou les drapeaux cherchés.
@@ -71,22 +77,26 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @enum NkGLSwapInterval
 	 * @brief L'intervalle de présentation : immédiat (0), synchronisé sur l'écran (1) ou synchronisation adaptative
-	 *        (-1, si le pilote la propose). Immediate, VSync et AdaptiveVSync sont des alias gardés pour l'ancien code.
+	 *        (-1, si le pilote la propose). Les anciens alias Immediate, VSync et AdaptiveVSync portent désormais le
+	 *        nom de la valeur principale.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGLSwapInterval : int32 {
-		NK_GL_SWAP_IMMEDIATE = 0,
-		NK_GL_SWAP_VSYNC = 1,
-		NK_GL_SWAP_ADAPTIVE_VSYNC = -1,
+		NK_GLSwapInterval_Immediate = 0,
+		NK_GLSwapInterval_VSync = 1,
+		NK_GLSwapInterval_Adaptive_VSync = -1,
 
-		// Backward-compatible aliases
-		Immediate = NK_GL_SWAP_IMMEDIATE,
-		VSync = NK_GL_SWAP_VSYNC,
-		AdaptiveVSync = NK_GL_SWAP_ADAPTIVE_VSYNC
+		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
+		// ils valaient la valeur principale, dont ils prennent désormais le nom.
+		// Immediate = NK_GL_SWAP_IMMEDIATE,
+		// VSync = NK_GL_SWAP_VSYNC,
+		// AdaptiveVSync = NK_GL_SWAP_ADAPTIVE_VSYNC
 	};
 
 	/**
+	 * @struct NkGLXHints
 	 * @brief Les réglages propres à GLX (Linux sous X11) : stéréo, tampon d'image en flottants, pixmap, pbuffer, bits
 	 *        par canal. transparentWindow n'est lu nulle part.
 	 * @ingroup CanvasModule
@@ -101,6 +111,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkEGLHints
 	 * @brief Les réglages propres à EGL (Wayland, Android, HarmonyOS) : bits par canal et surface pbuffer.
 	 *        bindToTextureRGBA et openGLConformant ne sont lus nulle part.
 	 * @ingroup CanvasModule
@@ -113,6 +124,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkOpenGLRuntimeOptions
 	 * @brief Les options d'exécution du contexte : charger soi-même les fonctions OpenGL (ignoré avec NK_NO_GLAD2),
 	 *        vérifier la version obtenue, installer le rappel de débogage et son niveau de gravité.
 	 * @ingroup CanvasModule
@@ -127,6 +139,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkOpenGLDesc
 	 * @brief La description complète d'un contexte OpenGL : version et profil, drapeaux, bits du tampon d'image,
 	 *        multiéchantillonnage, sRGB, double tampon, intervalle de présentation, options d'exécution, et les
 	 *        réglages propres à WGL, GLX et EGL. Par défaut : OpenGL 4.6 cœur, compatibilité ascendante, RGBA 8 bits,
@@ -136,8 +149,8 @@ namespace nkentseu {
 	struct NkOpenGLDesc {
 			int32 majorVersion = 4;
 			int32 minorVersion = 6;
-			NkGLProfile profile = NkGLProfile::Core;
-			NkGLContextFlags contextFlags = NkGLContextFlags::ForwardCompat;
+			NkGLProfile profile = NkGLProfile::NK_GLProfile_Core;
+			NkGLContextFlags contextFlags = NkGLContextFlags::NK_GLContextFlags_Forward_Compat;
 
 			int32 colorBits = 32;
 			int32 redBits = 8;
@@ -151,7 +164,7 @@ namespace nkentseu {
 			bool doubleBuffer = true;
 			bool accumBuffer = false;
 
-			NkGLSwapInterval swapInterval = NkGLSwapInterval::VSync;
+			NkGLSwapInterval swapInterval = NkGLSwapInterval::NK_GLSwapInterval_VSync;
 
 			NkOpenGLRuntimeOptions runtime;
 
@@ -160,6 +173,7 @@ namespace nkentseu {
 			NkEGLHints eglHints;
 
 			/**
+			 * @fn Desktop46
 			 * @brief Une description pour OpenGL 4.6 cœur, compatibilité ascendante ; le reste par défaut.
 			 * @param dbg Vrai pour ajouter le drapeau de débogage et installer le rappel de débogage ; faux pour ne pas
 			 *            installer le rappel.
@@ -169,14 +183,15 @@ namespace nkentseu {
 				NkOpenGLDesc d;
 				d.majorVersion = 4;
 				d.minorVersion = 6;
-				d.profile = NkGLProfile::Core;
+				d.profile = NkGLProfile::NK_GLProfile_Core;
 				d.contextFlags =
-					NkGLContextFlags::ForwardCompat | (dbg ? NkGLContextFlags::Debug : NkGLContextFlags::NoneFlag);
+					NkGLContextFlags::NK_GLContextFlags_Forward_Compat | (dbg ? NkGLContextFlags::NK_GLContextFlags_Debug : NkGLContextFlags::NK_GLContextFlags_None);
 				d.runtime.installDebugCallback = dbg;
 				return d;
 			}
 
 			/**
+			 * @fn Desktop33
 			 * @brief Une description pour OpenGL 3.3 cœur, compatibilité ascendante ; le reste par défaut.
 			 * @param dbg Vrai pour ajouter le drapeau de débogage. Le rappel de débogage reste demandé dans les deux
 			 *            cas (installDebugCallback garde sa valeur par défaut, vrai).
@@ -186,13 +201,14 @@ namespace nkentseu {
 				NkOpenGLDesc d;
 				d.majorVersion = 3;
 				d.minorVersion = 3;
-				d.profile = NkGLProfile::Core;
+				d.profile = NkGLProfile::NK_GLProfile_Core;
 				d.contextFlags =
-					NkGLContextFlags::ForwardCompat | (dbg ? NkGLContextFlags::Debug : NkGLContextFlags::NoneFlag);
+					NkGLContextFlags::NK_GLContextFlags_Forward_Compat | (dbg ? NkGLContextFlags::NK_GLContextFlags_Debug : NkGLContextFlags::NK_GLContextFlags_None);
 				return d;
 			}
 
 			/**
+			 * @fn ES32
 			 * @brief Une description pour OpenGL ES 3.2, sans drapeau et sans rappel de débogage ; le reste par défaut.
 			 * @return La description OpenGL ES 3.2.
 			 */
@@ -200,8 +216,8 @@ namespace nkentseu {
 				NkOpenGLDesc d;
 				d.majorVersion = 3;
 				d.minorVersion = 2;
-				d.profile = NkGLProfile::ES;
-				d.contextFlags = NkGLContextFlags::NoneFlag;
+				d.profile = NkGLProfile::NK_GLProfile_ES;
+				d.contextFlags = NkGLContextFlags::NK_GLContextFlags_None;
 				d.runtime.installDebugCallback = false;
 				return d;
 			}

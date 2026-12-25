@@ -66,7 +66,7 @@ namespace nkentseu {
                     mFontTex = nullptr;
                     return false;
                 }
-                mFontTex->SetFilter(NkTextureFilter::NK_LINEAR);
+                mFontTex->SetFilter(NkTextureFilter::NK_TextureFilter_Linear);
             }
 
             if (!mFontTex->Update(reinterpret_cast<const uint8*>(pixels),

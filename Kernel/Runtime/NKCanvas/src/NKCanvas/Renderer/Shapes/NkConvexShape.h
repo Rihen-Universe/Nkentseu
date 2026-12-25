@@ -37,6 +37,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkConvexShape
 		 * @brief Un polygone convexe dont l'appelant donne chaque sommet. La convexité n'est pas vérifiée : le
 		 *        remplissage est triangulé en éventail depuis le premier sommet (NkShape::Draw), un polygone concave se
 		 *        dessine faux.
@@ -51,6 +52,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetPointCount
 				 * @brief Change le nombre de sommets (NkVector::Resize : les nouveaux sont construits par défaut).
 				 * @param n Nombre de sommets.
 				 */
@@ -59,6 +61,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetPoint
 				 * @brief Place un sommet ; un index hors bornes est ignoré.
 				 * @param index Index du sommet, à partir de 0.
 				 * @param p Position locale du sommet.

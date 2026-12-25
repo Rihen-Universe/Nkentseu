@@ -50,9 +50,10 @@
 //    projection oblique parallèle (la lumière est supposée infiniment lointaine).
 //
 // ADAPTATION À L'ÉCRAN. NkResizePolicy (même en-tête que NkView2D) nomme cinq réponses à « que devient l'image quand la
-// fenêtre change de forme » ; aucune ne convient telle quelle ici : les bandes noires de NK_FIT_LETTERBOX seraient
-// laides. `Adapt` fait NK_FIT_LETTERBOX (rapport conservé, tout le monde de référence visible) mais REMPLIT les bandes en
-// montrant plus de monde (herbe) au lieu de noir : l'échelle est min(W / refW, H / refH) et la zone visible s'étend sur
+// fenêtre change de forme » ; aucune ne convient telle quelle ici : les bandes noires de
+// NK_ResizePolicy_Fit_Letterbox seraient laides. `Adapt` fait NK_ResizePolicy_Fit_Letterbox (rapport conservé, tout le
+// monde de référence visible) mais REMPLIT les bandes en montrant plus de monde (herbe) au lieu de noir : l'échelle est
+// min(W / refW, H / refH) et la zone visible s'étend sur
 // l'autre axe. Le jeu n'a ainsi qu'une seule échelle, celle de la vue.
 #pragma once
 #include "NKMath/NKMath.h"
@@ -62,6 +63,7 @@ namespace nkentseu {
 namespace renderer {
 
 /**
+ * @struct NkView25D
  * @brief La vue 2.5D : une NkView2D (centre et taille de la zone visible, sans rotation) à laquelle s'ajoutent
  *        l'inclinaison de la caméra (tilt = tan phi), la direction de la lumière pour les ombres portées et la taille
  *        de la fenêtre. Elle projette un point du monde (x, y, hauteur z) en pixels de fenêtre par une projection
@@ -70,6 +72,7 @@ namespace renderer {
  */
 struct NkView25D : NkView2D {
     /**
+     * @typedef NkVec2f
      * @brief Le vecteur 2D de flottants de NKMath, nommé ici pour la structure.
      */
     using NkVec2f = nkentseu::math::NkVec2f;
@@ -95,6 +98,7 @@ struct NkView25D : NkView2D {
     // (x, y * tilt - z) avec une origine nulle).
     //   w, h : taille de la fenêtre en pixels.
     /**
+     * @fn Neutral
      * @brief Pose une vue neutre : une unité du plan vaut un pixel, le coin haut gauche visible est l'origine, sans
      *        rotation.
      * @param w La largeur de la fenêtre, en pixels.
@@ -118,6 +122,7 @@ struct NkView25D : NkView2D {
     // Rend le plus petit des deux rapports (le monde de référence tient entièrement dans la fenêtre), mais jamais moins
     // de 0.2 pour éviter une échelle nulle ou négative sur une fenêtre minuscule.
     /**
+     * @fn ScaleFor
      * @brief L'échelle d'adaptation, en pixels de fenêtre par unité du plan : la plus petite des deux échelles qui font
      *        tenir le monde de référence dans la fenêtre, au moins 0,2.
      * @param winW La largeur de la fenêtre, en pixels.
@@ -142,6 +147,7 @@ struct NkView25D : NkView2D {
     // Le centre est conservé relativement au coin haut-gauche de la zone visible : on le remet donc à size / 2 ; l'appelant
     // décale ensuite `center` selon sa mise en page (le point du plan qui doit tomber au centre de la fenêtre).
     /**
+     * @fn Adapt
      * @brief Adapte la vue à la fenêtre : rapport conservé, tout le monde de référence visible, et plus de monde montré
      *        sur l'axe en trop au lieu de bandes noires. Le centre est remis au milieu de la zone visible ; l'appelant
      *        le déplace ensuite.
@@ -166,6 +172,7 @@ struct NkView25D : NkView2D {
 
     // Pixels de fenêtre par unité de plan (vaut 1 pour une vue neutre).
     /**
+     * @fn Scale
      * @brief Le nombre de pixels de fenêtre par unité du plan.
      * @return window.x / size.x ; 1 pour une vue neutre.
      */
@@ -178,6 +185,7 @@ struct NkView25D : NkView2D {
     //   x, y, z : point du monde (z = hauteur au-dessus du sol).
     // Rend (x, y * tilt - z) : le sol est écrasé par l'inclinaison, la hauteur remonte le point.
     /**
+     * @fn Plane
      * @brief Le point du plan de projection d'un point du monde, avant la mise en fenêtre.
      * @param x La coordonnée x du monde (vers la droite).
      * @param y La coordonnée y du monde (vers l'avant, le bas de l'écran).
@@ -193,6 +201,7 @@ struct NkView25D : NkView2D {
     // multiplie par l'échelle k.
     //   x, y, z : point du monde.   Rend la position en pixels dans la fenêtre.
     /**
+     * @fn Project
      * @brief Projette un point du monde en pixels de fenêtre.
      * @param x La coordonnée x du monde.
      * @param y La coordonnée y du monde.
@@ -210,6 +219,7 @@ struct NkView25D : NkView2D {
     // un clic ou un toucher en case du plateau. Le y est divisé par tilt pour défaire l'écrasement vertical.
     //   px, py : position en pixels dans la fenêtre.   Rend le point du sol (x, y).
     /**
+     * @fn Unproject
      * @brief Ramène un pixel de fenêtre au point du sol (z = 0) qu'il montre, pour changer un clic ou un toucher en
      *        case du plateau.
      * @param px L'abscisse en pixels de fenêtre.
@@ -227,6 +237,7 @@ struct NkView25D : NkView2D {
     // projette avec z = 0 (l'ombre est posée sur le sol).
     //   x, y, z : point du monde qui porte l'ombre.   Rend la position de l'ombre en pixels de fenêtre.
     /**
+     * @fn ShadowPos
      * @brief La position à l'écran de l'ombre d'un point en hauteur : le point est décalé sur le sol selon lightDir x
      *        z, puis projeté à z = 0.
      * @param x La coordonnée x du point qui porte l'ombre.
@@ -242,6 +253,7 @@ struct NkView25D : NkView2D {
     // Profondeur pour le tri du peintre : plus la valeur est grande, plus le point est proche de la caméra (dessiné
     // après). Le premier paramètre (x) est ignoré : la profondeur ne dépend que de y et de z. Voir l'en-tête, point 3.
     /**
+     * @fn Depth
      * @brief La profondeur du tri du peintre : plus elle est grande, plus le point est proche de la caméra et se
      *        dessine tard. Le premier paramètre (x) est ignoré.
      * @param y La coordonnée y du monde.

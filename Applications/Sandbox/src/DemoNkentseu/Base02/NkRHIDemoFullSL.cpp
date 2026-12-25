@@ -444,7 +444,7 @@ static NkContextDesc MakeCtxDesc(NkGraphicsApi api) {
 #else
 		d.opengl = NkOpenGLDesc::Desktop46(false);
 		d.opengl.runtime.autoLoadEntryPoints = true;
-		d.opengl.swapInterval = NkGLSwapInterval::VSync;
+		d.opengl.swapInterval = NkGLSwapInterval::NK_GLSwapInterval_VSync;
 #endif
 	}
 	return d;

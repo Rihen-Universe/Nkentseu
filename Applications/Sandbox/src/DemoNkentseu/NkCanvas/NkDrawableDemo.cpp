@@ -68,11 +68,11 @@ static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 // =============================================================================
 class NkStar : public NkTransformable, public NkDrawable {
 	public:
-		NkStar() : mVerts(NkPrimitiveType::NK_TRIANGLES) {
+		NkStar() : mVerts(NkPrimitiveType::NK_PrimitiveType_Triangles) {
 		}
 
 		void Build(float32 outerR, float32 innerR, int32 spikes, const NkColor2D &tip, const NkColor2D &valley) {
-			mVerts.SetPrimitiveType(NkPrimitiveType::NK_TRIANGLES);
+			mVerts.SetPrimitiveType(NkPrimitiveType::NK_PrimitiveType_Triangles);
 			mVerts.Clear();
 			const int32 ring = spikes * 2;
 			const float32 step = 6.2831853f / static_cast<float32>(ring);

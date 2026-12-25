@@ -21,6 +21,7 @@ namespace nkentseu {
 	// DX11
 	// =========================================================================
 	/**
+	 * @class NkDX11Context
 	 * @brief Le contexte DirectX 11 de NKCanvas (Windows seulement) : périphérique, contexte immédiat et chaîne
 	 *        d'échange de la fenêtre, cibles de rendu, redimensionnement, synchronisation verticale, changement du
 	 *        nombre d'échantillons et reprise après perte du périphérique.
@@ -38,7 +39,7 @@ namespace nkentseu {
 			void EndFrame() override;
 			void Present() override;
 			bool OnResize(uint32 w, uint32 h) override;
-			int32 ChangerEchantillons(uint32 echantillons) override; // (03/12/2026, antialiasing-1)
+			int32 ChangeSamples(uint32 samples) override; // (03/12/2026, antialiasing-1)
 			void SetVSync(bool enabled) override;
 			bool GetVSync() const override;
 			NkGraphicsApi GetApi() const override;
@@ -48,6 +49,7 @@ namespace nkentseu {
 			bool SupportsCompute() const override;
 
 			/**
+			 * @fn GetDevice
 			 * @brief Le périphérique DirectX 11.1.
 			 * @return L'ID3D11Device1, ou nullptr avant l'initialisation ; la référence reste au contexte.
 			 */
@@ -56,6 +58,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetContext
 			 * @brief Le contexte immédiat DirectX 11.1.
 			 * @return L'ID3D11DeviceContext1, ou nullptr avant l'initialisation ; la référence reste au contexte.
 			 */
@@ -79,6 +82,7 @@ namespace nkentseu {
 	// DX12
 	// =========================================================================
 	/**
+	 * @class NkDX12Context
 	 * @brief Le contexte DirectX 12 de NKCanvas (Windows seulement) : périphérique, files de commandes, chaîne
 	 *        d'échange, tas de descripteurs, cibles de rendu et tampon de profondeur, un allocateur de commandes par
 	 *        trame, une liste de commandes et une barrière (fence) pour attendre le GPU ; rappels de recréation de la
@@ -106,6 +110,7 @@ namespace nkentseu {
 			bool SupportsCompute() const override;
 
 			/**
+			 * @fn GetDevice
 			 * @brief Le périphérique DirectX 12.
 			 * @return L'ID3D12Device5, ou nullptr avant l'initialisation ; la référence reste au contexte.
 			 */
@@ -114,6 +119,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCommandQueue
 			 * @brief La file de commandes graphiques (type DIRECT).
 			 * @return L'ID3D12CommandQueue, ou nullptr avant l'initialisation.
 			 */
@@ -122,6 +128,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCommandList
 			 * @brief La liste de commandes de la trame.
 			 * @return L'ID3D12GraphicsCommandList4, ou nullptr avant l'initialisation.
 			 */
@@ -130,23 +137,26 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn FlushGPU
 			 * @brief Attend que le GPU ait fini tout le travail envoyé (un signal sur la barrière, puis l'attente). À
 			 *        appeler avant Shutdown ou un redimensionnement fait à la main.
 			 */
 			void FlushGPU(); // WaitIdle — appeler avant Shutdown ou resize manuel
 
 			/**
+			 * @fn KeepLastFrame
 			 * @brief (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
 			 * chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
 			 * back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
-			 * NkOpenGLContext::KeepLastFrame. `LireDerniereImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
+			 * NkOpenGLContext::KeepLastFrame. `ReadLastImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
 			 * Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
-			 * @param garder Vrai pour copier chaque image avant sa présentation, faux pour arrêter (et oublier l'image
+			 * @param keep Vrai pour copier chaque image avant sa présentation, faux pour arrêter (et oublier l'image
 			 *               gardée). Ignoré si NK_LISSAGE_MUTATION vaut « dx12-capture-ignoree » ; une chaîne
 			 *               multiéchantillonnée n'est pas copiée.
 			 */
-			void KeepLastFrame(bool garder);
+			void KeepLastFrame(bool keep);
 			/**
+			 * @fn ReadLastImage
 			 * @brief Rend la dernière image gardée, convertie en RGBA (w x h x 4) ; attend d'abord le GPU (FlushGPU).
 			 * @param rgba Reçoit les pixels, 4 octets par pixel.
 			 * @param w Reçoit la largeur de l'image, en pixels.
@@ -154,12 +164,13 @@ namespace nkentseu {
 			 * @return Vrai si une image a été lue ; faux si le contexte n'est pas valide, si aucune image n'est gardée,
 			 *         si la chaîne n'est pas en 8 bits RGBA ou BGRA, ou si le tampon de relecture ne se projette pas.
 			 */
-			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
+			bool ReadLastImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
 
 			// Callback ID3D12InfoQueue1 : forwarde les messages debug GPU vers
 			// NkLogger (sans ca, les messages partent vers OutputDebugString et
 			// sont invisibles hors debugger). Signature stdcall imposee par DX12.
 			/**
+			 * @fn DebugMessageCallback
 			 * @brief Le rappel donné à ID3D12InfoQueue1 : il renvoie chaque message de débogage du GPU vers NkLogger
 			 *        (erreur pour CORRUPTION et ERROR, avertissement pour WARNING, information sinon), au lieu
 			 *        d'OutputDebugString. Convention d'appel __stdcall imposée par DirectX 12.
@@ -194,15 +205,15 @@ namespace nkentseu {
 			/**
 			 * (antialiasing-4) la copie du back buffer `frame` vers le tampon de relecture (dans la liste de EndFrame).
 			 */
-			void CopierPourCapture(uint32 frame);
+			void CopyForCapture(uint32 frame);
 
 			// (antialiasing-4) La capture : le tampon de relecture (tas READBACK) et l'empreinte de la derniere copie.
-			bool mGarderImage = false;
-			bool mImageGardee = false;
-			ComPtr<ID3D12Resource> mRelecture;
-			uint64 mRelectureTaille = 0;
-			D3D12_PLACED_SUBRESOURCE_FOOTPRINT mEmpreinte = {};
-			DXGI_FORMAT mRelectureFormat = DXGI_FORMAT_UNKNOWN;
+			bool mKeepImage = false;
+			bool mKeptImage = false;
+			ComPtr<ID3D12Resource> mReadback;
+			uint64 mReadbackSize = 0;
+			D3D12_PLACED_SUBRESOURCE_FOOTPRINT mFootprint = {};
+			DXGI_FORMAT mReadbackFormat = DXGI_FORMAT_UNKNOWN;
 
 			// Stockage des callbacks clean/recreate
 			struct NkDX12CbEntry {

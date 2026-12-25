@@ -32,11 +32,11 @@ namespace nkentseu {
 
 		static DXGI_GPU_PREFERENCE ToDxgiPreference(NkGpuPreference preference) {
 			switch (preference) {
-				case NkGpuPreference::NK_LOW_POWER:
+				case NkGpuPreference::NK_GpuPreference_Low_Power:
 					return DXGI_GPU_PREFERENCE_MINIMUM_POWER;
-				case NkGpuPreference::NK_HIGH_PERFORMANCE:
+				case NkGpuPreference::NK_GpuPreference_High_Performance:
 					return DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE;
-				case NkGpuPreference::NK_DEFAULT:
+				case NkGpuPreference::NK_GpuPreference_Default:
 				default:
 					return DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE;
 			}
@@ -101,11 +101,11 @@ namespace nkentseu {
 				byEnum.Reset();
 			}
 
-			if (vendorPref != NkGpuVendor::NK_ANY) {
+			if (vendorPref != NkGpuVendor::NK_GpuVendor_Any) {
 				NK_DX11_LOG("No adapter matched vendor=%s; retrying without vendor filter\n",
 							NkGpuPolicy::VendorName(vendorPref));
 				NkContextDesc fallbackDesc = contextDesc;
-				fallbackDesc.gpu.vendorPreference = NkGpuVendor::NK_ANY;
+				fallbackDesc.gpu.vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
 				return PickDx11Adapter(factory, fallbackDesc, dx11Desc, outAdapter, outDesc, outIndex);
 			}
 			return false;
@@ -241,12 +241,12 @@ namespace nkentseu {
 		if (selectedAdapter) {
 			// (27/11/2026) Le NOM de la carte retenue, en clair : une mesure de budget doit dire sur quelle carte
 			// elle tourne (l'integree ou la dediee) ; vendor 0x8086 = Intel, 0x10DE = NVIDIA, 0x1002 = AMD.
-			char nom[128] = {};
-			for (uint32 c = 0; c + 1 < sizeof(nom) && selectedDesc.Description[c] != 0; ++c) {
+			char name[128] = {};
+			for (uint32 c = 0; c + 1 < sizeof(name) && selectedDesc.Description[c] != 0; ++c) {
 				const WCHAR w = selectedDesc.Description[c];
-				nom[c] = (w >= 0x20 && w < 0x7F) ? static_cast<char>(w) : '?';
+				name[c] = (w >= 0x20 && w < 0x7F) ? static_cast<char>(w) : '?';
 			}
-			NK_DX11_LOG("Using adapter #%u \"%s\" vendor=0x%04X device=0x%04X\n", selectedIndex, nom,
+			NK_DX11_LOG("Using adapter #%u \"%s\" vendor=0x%04X device=0x%04X\n", selectedIndex, name,
 						(unsigned)selectedDesc.VendorId, (unsigned)selectedDesc.DeviceId);
 		}
 
@@ -280,13 +280,13 @@ namespace nkentseu {
 
 	// (03/12/2026, antialiasing-1) Le lissage change en cours de route : la cible multi-echantillonnee est refaite au
 	// nouveau nombre (CreateRenderTargets le borne a ce que la carte offre), le tampon de la chaine reste le meme.
-	int32 NkDX11Context::ChangerEchantillons(uint32 echantillons) {
+	int32 NkDX11Context::ChangeSamples(uint32 samples) {
 		if (!mIsValid)
 			return -1;
-		const uint32 voulu = echantillons < 1u ? 1u : echantillons;
-		if (voulu == mDesc.dx11.msaaSamples && mData.msaaCount >= 1u)
+		const uint32 desired = samples < 1u ? 1u : samples;
+		if (desired == mDesc.dx11.msaaSamples && mData.msaaCount >= 1u)
 			return static_cast<int32>(mData.msaaCount);
-		mDesc.dx11.msaaSamples = voulu;
+		mDesc.dx11.msaaSamples = desired;
 		mData.context->ClearState();
 		DestroyRenderTargets();
 		if (!CreateRenderTargets())
@@ -365,7 +365,7 @@ namespace nkentseu {
 
 	namespace {
 		/// (28/11/2026, nkora-plantage-07) Le nom d'une raison de GetDeviceRemovedReason (les codes DXGI courants).
-		const char *NomRaisonPerte(HRESULT hr) {
+		const char *LossReasonName(HRESULT hr) {
 			switch (static_cast<unsigned>(hr)) {
 				case 0x00000000u:
 					return "S_OK (peripherique non retire : perte simulee ou deja reprise)";
@@ -387,14 +387,14 @@ namespace nkentseu {
 		/// SIMULEE (HandleDeviceLost, comme un vrai DXGI_ERROR_DEVICE_REMOVED) : le chemin de reprise se met au banc sans
 		/// toucher au pilote (on libere notre propre peripherique, comme a la fermeture). Une seule fois par processus.
 		int32 gPresentations = 0;
-		int32 PresentationDeLaPerteSimulee() {
+		int32 SimulatedLossPresentation() {
 			static int32 n = -1;
 			if (n < 0) {
-				char tampon[32] = {};
-				const DWORD l = GetEnvironmentVariableA("NK_SIMULER_PERTE_PERIPHERIQUE", tampon, sizeof(tampon));
+				char buffer[32] = {};
+				const DWORD l = GetEnvironmentVariableA("NK_SIMULER_PERTE_PERIPHERIQUE", buffer, sizeof(buffer));
 				n = 0;
-				for (DWORD i = 0; l > 0 && l < sizeof(tampon) && i < l && tampon[i] >= '0' && tampon[i] <= '9'; ++i) {
-					n = n * 10 + (tampon[i] - '0');
+				for (DWORD i = 0; l > 0 && l < sizeof(buffer) && i < l && buffer[i] >= '0' && buffer[i] <= '9'; ++i) {
+					n = n * 10 + (buffer[i] - '0');
 				}
 			}
 			return n;
@@ -406,10 +406,10 @@ namespace nkentseu {
 		// ni qui ni pourquoi (journal de Rodolf du 28/11, 17:30:40). Ce contexte ne reprend rien lui-meme : il se marque
 		// invalide ; c'est NkCanvasApp qui voit IsValid() faux et recree la cible UNE fois (puis les textures).
 		// Avant : NK_DX11_ERR("Device lost -- attempting recovery\n") (rien n'etait tente).
-		const HRESULT raison = mData.device ? mData.device->GetDeviceRemovedReason() : S_OK;
+		const HRESULT reason = mData.device ? mData.device->GetDeviceRemovedReason() : S_OK;
 		NK_DX11_ERR("Peripherique perdu : GetDeviceRemovedReason = 0x%08X, %s ; contexte marque invalide (reprise par "
 					"l'application)\n",
-					static_cast<unsigned>(raison), NomRaisonPerte(raison));
+					static_cast<unsigned>(reason), LossReasonName(reason));
 		DestroyRenderTargets();
 		mData.swapchain.Reset();
 		mData.context.Reset();
@@ -466,7 +466,7 @@ namespace nkentseu {
 		UINT flags = (!mVSync && allowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0;
 		HRESULT hr = mData.swapchain->Present(mVSync ? 1 : 0, flags);
 		++gPresentations;
-		if (PresentationDeLaPerteSimulee() > 0 && gPresentations == PresentationDeLaPerteSimulee()) {
+		if (SimulatedLossPresentation() > 0 && gPresentations == SimulatedLossPresentation()) {
 			NK_DX11_ERR("NK_SIMULER_PERTE_PERIPHERIQUE=%d : perte SIMULEE a cette presentation\n",
 						static_cast<int>(gPresentations));
 			HandleDeviceLost();

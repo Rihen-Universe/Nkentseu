@@ -14,45 +14,49 @@
 namespace nkentseu {
 
 	/**
+	 * @enum NkGpuPreference
 	 * @brief La préférence de carte graphique : défaut du système, économie d'énergie, ou performance.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGpuPreference : uint8 {
-		NK_DEFAULT = 0,
-		NK_LOW_POWER = 1,
-		NK_HIGH_PERFORMANCE = 2,
+		NK_GpuPreference_Default = 0,
+		NK_GpuPreference_Low_Power = 1,
+		NK_GpuPreference_High_Performance = 2,
 	};
 
 	/**
-	 * @brief Le fabricant de carte préféré ; NK_ANY accepte tout. Il est comparé aux identifiants PCI par
+	 * @enum NkGpuVendor
+	 * @brief Le fabricant de carte préféré ; NK_GpuVendor_Any accepte tout. Il est comparé aux identifiants PCI par
 	 *        NkGpuPolicy::MatchesVendorPciId.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGpuVendor : uint8 {
-		NK_ANY = 0,
-		NK_NVIDIA = 1,
-		NK_AMD = 2,
-		NK_INTEL = 3,
-		NK_ARM = 4,
-		NK_QUALCOMM = 5,
-		NK_APPLE = 6,
-		NK_MICROSOFT = 7,
+		NK_GpuVendor_Any = 0,
+		NK_GpuVendor_Nvidia = 1,
+		NK_GpuVendor_Amd = 2,
+		NK_GpuVendor_Intel = 3,
+		NK_GpuVendor_ARM = 4,
+		NK_GpuVendor_Qualcomm = 5,
+		NK_GpuVendor_Apple = 6,
+		NK_GpuVendor_Microsoft = 7,
 	};
 
 	/**
+	 * @struct NkGpuSelectionDesc
 	 * @brief Le choix de la carte : préférence, indice d'adaptateur (-1 : automatique), fabricant préféré, adaptateur
 	 *        logiciel permis, et indications posées pour OpenGL (NkGpuPolicy::ApplyPreContext).
 	 * @ingroup CanvasModule
 	 */
 	struct NkGpuSelectionDesc {
-			NkGpuPreference preference = NkGpuPreference::NK_DEFAULT;
+			NkGpuPreference preference = NkGpuPreference::NK_GpuPreference_Default;
 			int32 adapterIndex = -1; // -1  =  auto
-			NkGpuVendor vendorPreference = NkGpuVendor::NK_ANY;
+			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
 			bool allowSoftwareAdapter = true;
 			bool enableOpenGLPlatformHints = true;
 	};
 
 	/**
+	 * @struct NkVulkanDesc
 	 * @brief Les réglages du contexte Vulkan : noms et versions de l'application, version de l'API (0 : 1.3), couches
 	 *        de validation et messager de débogage, synchronisation verticale, nombre d'images de la chaîne, adaptateur
 	 *        préféré, file de calcul, extensions d'instance et de périphérique en plus. msaaSamples n'est pas lu par le
@@ -78,6 +82,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkDirectX11Desc
 	 * @brief Les réglages du contexte DirectX 11 : périphérique de débogage, synchronisation verticale, déchirement
 	 *        permis, échantillons MSAA (4 par défaut), nombre de tampons de la chaîne, adaptateur préféré. msaaQuality
 	 *        et minFeatureLevel ne sont lus nulle part.
@@ -95,6 +100,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkDirectX12Desc
 	 * @brief Les réglages du contexte DirectX 12 : périphérique de débogage, validation sur le GPU, synchronisation
 	 *        verticale, déchirement permis, nombre de tampons de la chaîne, tailles des tas de descripteurs (RTV, DSV,
 	 *        SRV, échantillonneurs), adaptateur préféré, file de calcul.
@@ -115,6 +121,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkMetalDesc
 	 * @brief Les réglages du contexte Metal : validation, synchronisation verticale, nombre d'échantillons, et surface
 	 *        sRGB (fausse par défaut : les couleurs 2D de NKCanvas sont écrites pour une surface non sRGB).
 	 * @ingroup CanvasModule
@@ -131,6 +138,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkSoftwareDesc
 	 * @brief Les réglages du contexte logiciel. Aucun de ses champs n'est lu aujourd'hui (fils, SSE, format de pixel).
 	 * @ingroup CanvasModule
 	 */
@@ -142,6 +150,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkComputeActivationDesc
 	 * @brief L'activation du calcul (compute) : l'interrupteur général enable (faux par défaut), puis un interrupteur
 	 *        par API (vrais par défaut).
 	 * @ingroup CanvasModule
@@ -157,6 +166,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @struct NkContextDesc
 	 * @brief La description unifiée d'un contexte graphique : l'API choisie, les réglages de chaque API, l'activation
 	 *        du calcul et le choix de la carte. Seuls les réglages de l'API choisie servent. Les fabriques MakeOpenGL,
 	 *        MakeVulkan... en donnent une prête à l'emploi.
@@ -174,6 +184,7 @@ namespace nkentseu {
 			NkGpuSelectionDesc gpu;
 
 			/**
+			 * @fn IsComputeEnabledForApi
 			 * @brief Dit si le calcul est activé pour une API.
 			 * @param backendApi L'API à tester.
 			 * @return Vrai si compute.enable est vrai et si l'interrupteur de cette API l'est aussi (OpenGL et OpenGL
@@ -202,6 +213,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeOpenGL
 			 * @brief Une description OpenGL de bureau, cœur et compatibilité ascendante (NkOpenGLDesc::Desktop46), à la
 			 *        version donnée.
 			 * @param maj La version majeure.
@@ -219,6 +231,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeOpenGLES
 			 * @brief Une description OpenGL ES (NkOpenGLDesc::ES32), à la version donnée.
 			 * @param maj La version majeure.
 			 * @param min La version mineure.
@@ -234,6 +247,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeVulkan
 			 * @brief Une description Vulkan, le reste par défaut.
 			 * @param val Vrai pour les couches de validation et le messager de débogage.
 			 * @return La description Vulkan.
@@ -247,6 +261,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeDirectX11
 			 * @brief Une description DirectX 11, le reste par défaut.
 			 * @param dbg Vrai pour le périphérique de débogage.
 			 * @return La description DirectX 11.
@@ -259,6 +274,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeDirectX12
 			 * @brief Une description DirectX 12, le reste par défaut.
 			 * @param dbg Vrai pour le périphérique de débogage.
 			 * @return La description DirectX 12.
@@ -271,6 +287,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeMetal
 			 * @brief Une description Metal, par défaut.
 			 * @return La description Metal.
 			 */
@@ -281,6 +298,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn MakeSoftware
 			 * @brief Une description du contexte logiciel.
 			 * @param threaded Le réglage des fils ; il n'est lu nulle part aujourd'hui.
 			 * @return La description logicielle.

@@ -54,11 +54,11 @@ namespace nkentseu {
 
 	const char *NkGpuPolicy::PreferenceName(NkGpuPreference preference) {
 		switch (preference) {
-			case NkGpuPreference::NK_DEFAULT:
+			case NkGpuPreference::NK_GpuPreference_Default:
 				return "Default";
-			case NkGpuPreference::NK_LOW_POWER:
+			case NkGpuPreference::NK_GpuPreference_Low_Power:
 				return "LowPower";
-			case NkGpuPreference::NK_HIGH_PERFORMANCE:
+			case NkGpuPreference::NK_GpuPreference_High_Performance:
 				return "HighPerformance";
 			default:
 				return "Unknown";
@@ -67,21 +67,21 @@ namespace nkentseu {
 
 	const char *NkGpuPolicy::VendorName(NkGpuVendor vendor) {
 		switch (vendor) {
-			case NkGpuVendor::NK_ANY:
+			case NkGpuVendor::NK_GpuVendor_Any:
 				return "Any";
-			case NkGpuVendor::NK_NVIDIA:
+			case NkGpuVendor::NK_GpuVendor_Nvidia:
 				return "Nvidia";
-			case NkGpuVendor::NK_AMD:
+			case NkGpuVendor::NK_GpuVendor_Amd:
 				return "AMD";
-			case NkGpuVendor::NK_INTEL:
+			case NkGpuVendor::NK_GpuVendor_Intel:
 				return "Intel";
-			case NkGpuVendor::NK_APPLE:
+			case NkGpuVendor::NK_GpuVendor_Apple:
 				return "Apple";
-			case NkGpuVendor::NK_QUALCOMM:
+			case NkGpuVendor::NK_GpuVendor_Qualcomm:
 				return "Qualcomm";
-			case NkGpuVendor::NK_ARM:
+			case NkGpuVendor::NK_GpuVendor_ARM:
 				return "ARM";
-			case NkGpuVendor::NK_MICROSOFT:
+			case NkGpuVendor::NK_GpuVendor_Microsoft:
 				return "Microsoft";
 			default:
 				return "Unknown";
@@ -90,21 +90,21 @@ namespace nkentseu {
 
 	bool NkGpuPolicy::MatchesVendorPciId(uint32 pciVendorId, NkGpuVendor vendor) {
 		switch (vendor) {
-			case NkGpuVendor::NK_ANY:
+			case NkGpuVendor::NK_GpuVendor_Any:
 				return true;
-			case NkGpuVendor::NK_NVIDIA:
+			case NkGpuVendor::NK_GpuVendor_Nvidia:
 				return pciVendorId == 0x10DEu;
-			case NkGpuVendor::NK_AMD:
+			case NkGpuVendor::NK_GpuVendor_Amd:
 				return pciVendorId == 0x1002u || pciVendorId == 0x1022u;
-			case NkGpuVendor::NK_INTEL:
+			case NkGpuVendor::NK_GpuVendor_Intel:
 				return pciVendorId == 0x8086u;
-			case NkGpuVendor::NK_APPLE:
+			case NkGpuVendor::NK_GpuVendor_Apple:
 				return pciVendorId == 0x106Bu;
-			case NkGpuVendor::NK_QUALCOMM:
+			case NkGpuVendor::NK_GpuVendor_Qualcomm:
 				return pciVendorId == 0x5143u;
-			case NkGpuVendor::NK_ARM:
+			case NkGpuVendor::NK_GpuVendor_ARM:
 				return pciVendorId == 0x13B5u;
-			case NkGpuVendor::NK_MICROSOFT:
+			case NkGpuVendor::NK_GpuVendor_Microsoft:
 				return pciVendorId == 0x1414u;
 			default:
 				return false;
@@ -126,7 +126,7 @@ namespace nkentseu {
 		}
 
 #if defined(NKENTSEU_PLATFORM_LINUX)
-		if (desc.gpu.preference == NkGpuPreference::NK_HIGH_PERFORMANCE) {
+		if (desc.gpu.preference == NkGpuPreference::NK_GpuPreference_High_Performance) {
 			// Mesa/Intel/AMD: PRIME render offload.
 			SetEnvIfUnset("DRI_PRIME", "1");
 #if defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
@@ -135,7 +135,7 @@ namespace nkentseu {
 			SetEnvIfUnset("__GLX_VENDOR_LIBRARY_NAME", "nvidia");
 #endif
 			logger.Infof("[NkGpuPolicy] OpenGL high-performance hints set (DRI_PRIME / PRIME offload).");
-		} else if (desc.gpu.preference == NkGpuPreference::NK_LOW_POWER) {
+		} else if (desc.gpu.preference == NkGpuPreference::NK_GpuPreference_Low_Power) {
 			SetEnvIfUnset("DRI_PRIME", "0");
 #if defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
 			UnsetEnvVar("__NV_PRIME_RENDER_OFFLOAD");
@@ -144,10 +144,10 @@ namespace nkentseu {
 			logger.Infof("[NkGpuPolicy] OpenGL low-power hints set (DRI_PRIME=0).");
 		}
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
-		if (desc.gpu.preference == NkGpuPreference::NK_HIGH_PERFORMANCE) {
+		if (desc.gpu.preference == NkGpuPreference::NK_GpuPreference_High_Performance) {
 			logger.Infof("[NkGpuPolicy] Windows OpenGL high-performance mode: prefer OS Graphics settings / NVIDIA / "
 						 "AMD app profile.");
-		} else if (desc.gpu.preference == NkGpuPreference::NK_LOW_POWER) {
+		} else if (desc.gpu.preference == NkGpuPreference::NK_GpuPreference_Low_Power) {
 			logger.Infof("[NkGpuPolicy] Windows OpenGL low-power mode: prefer OS Graphics settings app profile.");
 		}
 #elif defined(NKENTSEU_PLATFORM_MACOS)

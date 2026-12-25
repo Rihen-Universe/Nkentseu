@@ -91,6 +91,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @struct NkCanvasAppConfig
 		 * @brief Reglages lus UNE FOIS, avant la creation de la fenetre.
 		 *
 		 * A remplir dans le constructeur de la classe derivee : c'est le seul
@@ -134,7 +135,7 @@ namespace nkentseu {
 				// ⚠️ `fenetre.width/height` sont une taille CLIENT, comme tout
 				//    ce qui touche a la taille dans NKWindow. Voir le bloc
 				//    LE CONTRAT en tete de `NkWindowConfig.h`.
-				NkWindowConfig fenetre;
+				NkWindowConfig window;
 
 				/**
 				 * NK_GFX_API_NONE = "choisis pour moi" : la coquille resout
@@ -160,7 +161,7 @@ namespace nkentseu {
 				 * (les formes pleines et les images tournees en escalier sous OpenGL, donc sur les telephones).
 				 * --lissage=N et NK_LISSAGE=N (outil de mesure) l'emportent, dans cet ordre.
 				 */
-				int32 lissage = -1;
+				int32 smoothing = -1;
 				/**
 				 * (03/12/2026, antialiasing-2 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
 				 * entierement, texte compris s'il le veut ») LE TEXTE COUPE. Faux (defaut) : le texte garde le lissage
@@ -168,7 +169,7 @@ namespace nkentseu {
 				 * 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
 				 * pixel art. --texte-coupe[=0|1] et NK_TEXTE_COUPE=0|1 l'emportent, dans cet ordre.
 				 */
-				bool texteCoupe = false;
+				bool textSmoothingOff = false;
 				/**
 				 * (04/12/2026, unkeny-precompile-4) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
 				 * demande (--backend, NK_GFX_BACKEND, `backend`) est CELUI-LA, sans substitution, et la coquille se
@@ -177,7 +178,7 @@ namespace nkentseu {
 				 * le logiciel, et le DIT dans le journal (« REPLI DE DORSAL »). Le joueur d'Unkeny le pose : un jeu
 				 * exporte demarre sur un autre dorsal plutot que de se fermer chez un joueur sans Vulkan.
 				 */
-				bool repliDeDorsal = false;
+				bool backendFallback = false;
 
 				NkColor2D clearColor = NkColor2D{18, 18, 24, 255};
 
@@ -203,10 +204,11 @@ namespace nkentseu {
 				 * l'APPEL. Mesure du jour : Pong etait la SEULE application du
 				 * depot a plafonner sa cadence, et la seule a tourner sur le Web.
 				 */
-				int32 imagesParSeconde = 60;
+				int32 framesPerSecond = 60;
 		};
 
 		/**
+		 * @struct NkLayoutInfo
 		 * @brief Ce que la coquille a deja lu pour l'application a chaque changement
 		 * de taille — rotation comprise.
 		 * @ingroup CanvasModule
@@ -218,6 +220,7 @@ namespace nkentseu {
 				float32 density = 1.f;	   ///< facteur d'echelle de l'ecran (DPI)
 
 				/**
+				 * @fn IsPortrait
 				 * @brief Dit si l'écran est en portrait.
 				 * @return Vrai si la hauteur est au moins égale à la largeur (un écran carré compte comme portrait).
 				 */
@@ -230,6 +233,7 @@ namespace nkentseu {
 		// NkCanvasApp
 		// =====================================================================
 		/**
+		 * @class NkCanvasApp
 		 * @brief La coquille d'application 2D sur NKCanvas : on en hérite, on remplit ses méthodes virtuelles (OnInit,
 		 *        OnUpdate, OnRender, OnEvent, OnPointer, OnLayout, OnPause, OnResume...), et elle crée la fenêtre et la
 		 *        cible de rendu, tient la boucle et sa cadence, lit la ligne de commande (taille, dorsal, capture,
@@ -246,6 +250,7 @@ namespace nkentseu {
 				NkCanvasApp &operator=(const NkCanvasApp &) = delete;
 
 				/**
+				 * @fn Run
 				 * @brief Point d'entree de la maniere moderne.
 				 *
 				 * ⚠️ ON NE DEFINIT PAS DE NOUVEAU main. `nkmain` EST deja le
@@ -273,6 +278,7 @@ namespace nkentseu {
 
 				// --- Services offerts a l'application -------------------------
 				/**
+				 * @fn Config
 				 * @brief La configuration de l'application, modifiable (à remplir avant la création de la fenêtre, dans
 				 *        OnCommandLine par exemple).
 				 * @return La configuration, modifiable.
@@ -281,6 +287,7 @@ namespace nkentseu {
 					return mConfig;
 				}
 				/**
+				 * @fn Config
 				 * @brief La configuration de l'application, en lecture.
 				 * @return La configuration, en lecture seule.
 				 */
@@ -289,6 +296,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Window
 				 * @brief La fenêtre de l'application.
 				 * @return La NkWindow tenue par la coquille.
 				 */
@@ -296,6 +304,7 @@ namespace nkentseu {
 					return mWindow;
 				}
 				/**
+				 * @fn Target
 				 * @brief La cible de rendu de la fenêtre.
 				 * @return La NkRenderWindow ; elle n'existe qu'entre la création de la fenêtre et la fin de Execute (à
 				 *         ne pas appeler dans OnCommandLine).
@@ -304,6 +313,7 @@ namespace nkentseu {
 					return *mTarget;
 				}
 				/**
+				 * @fn Layout
 				 * @brief La mise en page lue à la dernière mesure : taille, zone sûre, densité.
 				 * @return La NkLayoutInfo courante, calculée avant OnInit.
 				 */
@@ -312,84 +322,102 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Smoothing
 				 * @brief (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
 				 * (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
 				 * @return Le nombre d'échantillons voulu, 0 si le lissage est coupé.
 				 */
-				int32 Lissage() const noexcept {
-					return mLissage;
+				int32 Smoothing() const noexcept {
+					return mSmoothing;
 				}
 				/**
-				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans NKCanvas :
+				 * @fn ObtainedSamples
+				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans
+				 *        NKCanvas :
 				 * Vulkan, DX12, logiciel ; ou pilote qui l'a refuse). C'est ce chiffre que les bancs comparent.
 				 * @return Le nombre d'échantillons obtenu, 1 sans MSAA.
 				 */
-				int32 EchantillonsObtenus() const noexcept {
-					return mEchantillons;
+				int32 ObtainedSamples() const noexcept {
+					return mSamples;
 				}
 				/**
-				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de suite ;
+				 * @fn ChangeSmoothing
+				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de
+				 *        suite ;
 				 * le MSAA aussi sur DX11 et OpenGL de bureau. Rend faux quand une partie attend le prochain demarrage
 				 * (le dorsal ne sait pas changer ses echantillons sans recreer la fenetre) : le journal le dit.
-				 * @param lissage Le lissage voulu : un nombre d'échantillons (1 vaut 0, au plus 8), 0 pour couper, une
-				 *                valeur négative pour le défaut de la plateforme.
+				 * @param smoothing Le lissage voulu : un nombre d'échantillons (1 vaut 0, au plus 8), 0 pour couper,
+				 *                une valeur négative pour le défaut de la plateforme.
 				 * @return Vrai si le changement vaut tout de suite ; faux s'il n'agira qu'au prochain démarrage.
 				 */
-				bool ChangerLissage(int32 lissage);
+				bool ChangeSmoothing(int32 smoothing);
 				/**
-				 * @brief Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS : un
+				 * @fn DefaultSmoothing
+				 * @brief Le defaut de la plateforme : 4 sur un ordinateur ; 2 sur un telephone (Android, iOS, HarmonyOS
+				 *        : un
 				 * ecran dense, ou 2 echantillons suffisent a l'oeil, pour la moitie de la memoire de la surface).
 				 * @return 4 sur un ordinateur, 2 sur Android, iOS et HarmonyOS.
 				 */
-				static int32 LissageParDefaut() noexcept;
+				static int32 DefaultSmoothing() noexcept;
 				/**
-				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().texteCoupe resolu par la ligne de
+				 * @fn TextSmoothingOff
+				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().textSmoothingOff resolu par
+				 *        la ligne de
 				 * commande et l'environnement).
 				 * @return Vrai si le texte coupé est en vigueur.
 				 */
-				bool TexteCoupe() const noexcept {
-					return mTexteCoupe;
+				bool TextSmoothingOff() const noexcept {
+					return mTextSmoothingOff;
 				}
 				/**
-				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses trois
-				 * polices tout de suite (OnTexteCoupeChange) ; une police que l'application televerse elle-meme suit a
+				 * @fn ChangeTextSmoothingOff
+				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses
+				 *        trois
+				 * polices tout de suite (OnTextSmoothingOffChange) ; une police que l'application televerse elle-meme
+				 *        suit a
 				 * son prochain televersement.
-				 * @param coupe Vrai pour activer le texte coupé, faux pour le couper ; ne fait rien si la valeur ne
+				 * @param cut Vrai pour activer le texte coupé, faux pour le couper ; ne fait rien si la valeur ne
 				 *              change pas.
 				 */
-				void ChangerTexteCoupe(bool coupe) {
-					if (coupe == mTexteCoupe) {
+				void ChangeTextSmoothingOff(bool cut) {
+					if (cut == mTextSmoothingOff) {
 						return;
 					}
-					mTexteCoupe = coupe;
-					OnTexteCoupeChange();
+					mTextSmoothingOff = cut;
+					OnTextSmoothingOffChange();
 				}
 				/**
-				 * @brief Ce que le dorsal d'interface doit appliquer : TexteCoupe(), sauf sous la contre-epreuve des bancs
+				 * @fn TextSmoothingOffForBackend
+				 * @brief Ce que le dorsal d'interface doit appliquer : TextSmoothingOff(), sauf sous la contre-epreuve
+				 *        des bancs
 				 * NK_LISSAGE_MUTATION=texte-ignore (le reglage lu, mais jamais transmis : le banc doit rougir).
-				 * @return TexteCoupe(), sauf si NK_LISSAGE_MUTATION vaut « texte-ignore » : faux alors.
+				 * @return TextSmoothingOff(), sauf si NK_LISSAGE_MUTATION vaut « texte-ignore » : faux alors.
 				 */
-				bool TexteCoupePourLeDorsal() const noexcept;
+				bool TextSmoothingOffForBackend() const noexcept;
 
 				/**
-				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit). Ils
-				 * different seulement apres un REPLI DE DORSAL (Config().repliDeDorsal) : l'application peut alors le
+				 * @fn RequestedBackend
+				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit).
+				 *        Ils
+				 * different seulement apres un REPLI DE DORSAL (Config().backendFallback) : l'application peut alors le
 				 * dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
 				 * @return L'API demandée par la configuration ou la ligne de commande.
 				 */
-				NkGraphicsApi DorsalDemande() const noexcept {
-					return mDorsalDemande;
+				NkGraphicsApi RequestedBackend() const noexcept {
+					return mRequestedBackend;
 				}
 				/**
-				 * @brief L'API retenue au démarrage (valable dès OnInit) ; elle diffère de DorsalDemande seulement
+				 * @fn ChosenBackend
+				 * @brief L'API retenue au démarrage (valable dès OnInit) ; elle diffère de RequestedBackend seulement
 				 *        après un repli de dorsal.
 				 * @return L'API du contexte graphique créé.
 				 */
-				NkGraphicsApi DorsalRetenu() const noexcept {
-					return mBackendResolu;
+				NkGraphicsApi ChosenBackend() const noexcept {
+					return mResolvedBackend;
 				}
 
 				/**
+				 * @fn Time
 				 * @brief Secondes ecoulees depuis OnInit, plafond applique.
 				 * @return Le temps écoulé depuis OnInit, en secondes (la somme des pas de temps plafonnés).
 				 */
@@ -398,6 +426,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Quit
 				 * @brief Demande l'arret. La trame courante se termine proprement.
 				 */
 				void Quit() noexcept {
@@ -405,6 +434,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsSuspended
 				 * @brief true entre OnPause et OnResume : la surface native n'existe
 				 * pas. Rien ne doit etre dessine dans cet etat.
 				 * @return Vrai entre OnPause et OnResume.
@@ -518,29 +548,30 @@ namespace nkentseu {
 				// Le contexte se marque invalide (DirectX 11 : Present rend
 				// DXGI_ERROR_DEVICE_REMOVED, et la raison est au journal) ; la
 				// boucle le voit apres Display et reprend UNE fois :
-				//   OnPeripheriquePerdu      : lacher les identifiants de
+				//   OnDeviceLost      : lacher les identifiants de
 				//                              dorsal, sauver ce qui doit l'etre ;
 				//   (la cible est detruite et recreee)
-				//   OnPeripheriqueRecree     : refaire les textures ;
-				//   OnPeripheriqueIrrecuperable : la recreation a echoue (ou
+				//   OnDeviceRecreated     : refaire les textures ;
+				//   OnDeviceUnrecoverable : la recreation a echoue (ou
 				//                              trop de pertes) : le dire ; la
 				//                              boucle s'arrete ensuite.
 				// NK_SIMULER_PERTE_PERIPHERIQUE=N (DirectX 11) simule la perte a
 				// la N-ieme presentation, pour les bancs.
-				virtual void OnPeripheriquePerdu() {
+				virtual void OnDeviceLost() {
 				}
-				virtual void OnPeripheriqueRecree() {
+				virtual void OnDeviceRecreated() {
 				}
-				virtual void OnPeripheriqueIrrecuperable() {
+				virtual void OnDeviceUnrecoverable() {
 				}
 				/**
-				 * (03/12/2026, antialiasing-2) TexteCoupe() vient de changer (ChangerTexteCoupe) : NkCanvasGuiApp
+				 * (03/12/2026, antialiasing-2) TextSmoothingOff() vient de changer (ChangeTextSmoothingOff) :
+				 *        NkCanvasGuiApp
 				 * retéléverse ses polices.
 				 */
-				virtual void OnTexteCoupeChange() {
+				virtual void OnTextSmoothingOffChange() {
 				}
-				int32 PertesDuPeripherique() const {
-					return mPertesDuPeripherique;
+				int32 DeviceLosses() const {
+					return mDeviceLosses;
 				}
 
 				// =====================================================
@@ -560,7 +591,7 @@ namespace nkentseu {
 				 * quittant la partie : sinon on vide la batterie d'un
 				 * utilisateur qui a repose son telephone.
 				 */
-				bool GarderEcranAllume(bool actif);
+				bool KeepScreenOn(bool active);
 
 				/**
 				 * Epingle l'ecran : accueil et applications recentes cessent
@@ -574,15 +605,15 @@ namespace nkentseu {
 				 * arme : on documente la limite au lieu de la contourner.
 				 * Usage prevu : mode enfant, demonstration, examen.
 				 */
-				bool EpinglerEcran(bool actif);
+				bool PinScreen(bool active);
 
 				/**
 				 * Pourquoi l'application a perdu le premier plan.
 				 */
-				enum class Raison {
-					ECRAN_ETEINT,		 ///< bouton power, ou veille automatique
-					PREMIER_PLAN_PERDU,	 ///< accueil, recentes, ou une autre application
-					INCONNUE			 ///< la question n'a pas pu etre posee
+				enum class Reason {
+					NK_Reason_Screen_Off,		 ///< bouton power, ou veille automatique
+					NK_Reason_Foreground_Lost,	 ///< accueil, recentes, ou une autre application
+					NK_Reason_Unknown			 ///< la question n'a pas pu etre posee
 				};
 
 				/**
@@ -590,63 +621,66 @@ namespace nkentseu {
 				 * ne le dit, donc on ne l'invente pas. Rendre « probablement
 				 * accueil » serait une supposition que l'appelant croirait.
 				 */
-				Raison RaisonDeLaPause() const {
-					return mRaisonPause;
+				Reason PauseReason() const {
+					return mPauseReason;
 				}
 
 				/**
-				 * (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de la
+				 * (17/12/2026, fenetres-natives, W5) UNE IMAGE HORS DE LA BOUCLE : la mise en page relue (la taille de
+				 *        la
 				 * fenetre a pu changer), puis effacer, OnRender, presenter -- sans depiler les evenements ni appeler
 				 * OnUpdate. Pour le rappel de la boucle MODALE de Windows (deplacer, redimensionner :
-				 * NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans image,
+				 * NkEventSystem::SetSizeMoveFrameCallback), pendant laquelle la boucle de Run() est bloquee : sans
+				 *        image,
 				 * la fenetre reste figee ou etiree tant que le bord est tenu. Rend vrai si une image a ete presentee.
-				 * Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor, NkEditeurApp.cpp).
+				 * Personne ne l'appelle par defaut : une application s'y abonne elle-meme (UnkenyEditor,
+				 *        NkEditeurApp.cpp).
 				 */
-				bool UneImageHorsBoucle();
+				bool OneFrameOutsideLoop();
 
 			private:
 				int Execute(const NkEntryState &state);
 				bool CreateWindowAndTarget();
-				NkGraphicsApi ResoudreBackend(const NkVector<NkString> &args) const;
+				NkGraphicsApi ResolveBackend(const NkVector<NkString> &args) const;
 #if defined(NKENTSEU_PLATFORM_MACOS)
 				static NkVector<NkGraphicsApi> OrdreMacOS();
 #endif
 				/**
 				 * (03/12/2026, antialiasing-1) le lissage dans la description du contexte (creation et reprise)
 				 */
-				static void PoserLissage(NkContextDesc &desc, int32 lissage) noexcept;
+				static void SetSmoothing(NkContextDesc &desc, int32 smoothing) noexcept;
 				void PumpEvents();
 				/**
 				 * Interroge la cible AU MOMENT de la pause : dix secondes plus
 				 * tard, l'ecran a pu s'eteindre pour une autre raison.
 				 */
-				void MesurerRaisonDeLaPause();
+				void MeasurePauseReason();
 				bool HandleLifecycle(const NkEvent &event);
 				void DispatchTyped(const NkEvent &event);
 				void RefreshLayout(bool force);
 				/**
 				 * (nkora-plantage-07) recree la cible UNE fois apres une perte du peripherique (voir le .cpp)
 				 */
-				void ReprendreApresPerte();
+				void ResumeAfterLoss();
 				/**
 				 * Plafonne la cadence ET rend la main. Voir le .cpp : les deux
 				 * branches cedent, et c'est ce qui evite le gel de l'onglet Web.
 				 */
-				void CadencerTrame(NkChrono &chrono);
+				void PaceFrame(NkChrono &chrono);
 
 				NkCanvasAppConfig mConfig;
 				NkWindow mWindow;
 				NkRenderWindow *mTarget = nullptr;
-				NkGraphicsApi mBackendResolu = NkGraphicsApi::NK_GFX_API_NONE;
+				NkGraphicsApi mResolvedBackend = NkGraphicsApi::NK_GFX_API_NONE;
 				/**
-				 * (04/12/2026, unkeny-precompile-4) le dorsal resolu AVANT les essais (DorsalDemande)
+				 * (04/12/2026, unkeny-precompile-4) le dorsal resolu AVANT les essais (RequestedBackend)
 				 */
-				NkGraphicsApi mDorsalDemande = NkGraphicsApi::NK_GFX_API_NONE;
+				NkGraphicsApi mRequestedBackend = NkGraphicsApi::NK_GFX_API_NONE;
 				// Vrai quand le dorsal vient du DEFAUT de la plateforme (ni
 				// --backend, ni NK_GFX_BACKEND, ni Config().backend) : sur macOS,
 				// CreateWindowAndTarget essaie alors l'ordre complet
 				// Vulkan -> Metal -> OpenGL -> logiciel (decision du 2026-10-01).
-				mutable bool mBackendDuDefaut = false;
+				mutable bool mDefaultBackend = false;
 
 				// --capture=<fichier> [--capture-frame=N] : ecrit une image et sort.
 				// ⚠️ CE N'EST PAS UN GADGET. Sans lui, la seule facon de savoir ce
@@ -663,15 +697,15 @@ namespace nkentseu {
 				// --taille=1170x2532 --densite=3 --zone-sure=141,102, l'application recoit la mise en page d'un
 				// telephone 3x a encoche (NkLayoutInfo) et dessine a sa densite reelle : une capture montre ce que le
 				// telephone montrera, au lieu d'un rendu 1x. 0 / non pose = ce que la fenetre declare.
-				float32 mDensiteImposee = 0.f;
+				float32 mForcedDensity = 0.f;
 				// (03/12/2026, antialiasing-1) le lissage resolu, et ce que la fenetre a vraiment obtenu
-				int32 mLissageLigne = -2; // --lissage=N lu (-2 : absent)
-				int32 mLissage = 4;
-				int32 mEchantillons = 1;
+				int32 mSmoothingLine = -2; // --lissage=N lu (-2 : absent)
+				int32 mSmoothing = 4;
+				int32 mSamples = 1;
 				// (03/12/2026, antialiasing-2) le texte coupe : --texte-coupe lu (-1 : absent), et sa valeur resolue
-				int32 mTexteCoupeLigne = -1;
-				bool mTexteCoupe = false;
-				bool mZoneSureImposee = false;
+				int32 mTextSmoothingOffLine = -1;
+				bool mTextSmoothingOff = false;
+				bool mForcedSafeZone = false;
 				NkSafeAreaInsets mZoneSure;
 
 				float32 mTime = 0.f;
@@ -679,10 +713,10 @@ namespace nkentseu {
 				bool mSurfaceAlive = true; ///< false = arriere-plan : pas de surface native
 				bool mHasFocus = true;
 				bool mPaused = false; ///< etat courant vu par OnPause/OnResume
-				Raison mRaisonPause = Raison::INCONNUE; ///< renseigne a chaque OnPause
+				Reason mPauseReason = Reason::NK_Reason_Unknown; ///< renseigne a chaque OnPause
 				uint32 mLastWidth = 0;
 				uint32 mLastHeight = 0;
-				int32 mPertesDuPeripherique = 0; ///< (nkora-plantage-07) les pertes du peripherique reprises
+				int32 mDeviceLosses = 0; ///< (nkora-plantage-07) les pertes du peripherique reprises
 		};
 
 	} // namespace renderer

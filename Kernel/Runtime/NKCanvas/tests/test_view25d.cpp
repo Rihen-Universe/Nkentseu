@@ -21,7 +21,7 @@
 using namespace nkentseu;
 using namespace nkentseu::renderer;
 
-TEST_CASE(NKCanvasView25D, V1_ProjectionNeutre) {
+TEST_CASE(NKCanvasView25D, V1_NeutralProjection) {
 	NkView25D v;
 	v.Neutral(540.f, 1000.f);
 	const NkView25D::NkVec2f p = v.Project(100.f, 200.f, 30.f);
@@ -29,7 +29,7 @@ TEST_CASE(NKCanvasView25D, V1_ProjectionNeutre) {
 	ASSERT_NEAR(100.f, p.y, 1e-3f);
 }
 
-TEST_CASE(NKCanvasView25D, V2_AllerRetour) {
+TEST_CASE(NKCanvasView25D, V2_RoundTrip) {
 	NkView25D v;
 	v.Adapt(1080.f, 1920.f, 540.f, 960.f);
 	const float xs[3] = {0.f, 123.4f, 500.f}, ys[3] = {0.f, 77.7f, 900.f};
@@ -53,11 +53,11 @@ TEST_CASE(NKCanvasView25D, V3_Adapt) {
 	ASSERT_NEAR(960.f, v.size.y, 1e-3f);
 }
 
-TEST_CASE(NKCanvasView25D, V4_Plancher) {
+TEST_CASE(NKCanvasView25D, V4_Floor) {
 	ASSERT_NEAR(0.2f, NkView25D::ScaleFor(10.f, 10.f, 540.f, 960.f), 1e-6f);
 }
 
-TEST_CASE(NKCanvasView25D, V5_Ombre) {
+TEST_CASE(NKCanvasView25D, V5_Shadow) {
 	NkView25D v;
 	v.Neutral(540.f, 1000.f);
 	const NkView25D::NkVec2f o = v.ShadowPos(100.f, 200.f, 40.f);
@@ -65,7 +65,7 @@ TEST_CASE(NKCanvasView25D, V5_Ombre) {
 	ASSERT_NEAR(137.8f, o.y, 1e-3f);
 }
 
-TEST_CASE(NKCanvasView25D, V6_Profondeur) {
+TEST_CASE(NKCanvasView25D, V6_Depth) {
 	NkView25D v;
 	ASSERT_NEAR(23.f, v.Depth(0.f, 10.f, 20.f), 1e-4f);
 	ASSERT_TRUE(v.Depth(0.f, 10.f, 30.f) > v.Depth(0.f, 10.f, 20.f));

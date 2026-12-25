@@ -26,6 +26,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkCircleShape
 		 * @brief Un cercle dessiné comme un polygone régulier de mSegments sommets (32 par défaut). Son centre est en
 		 *        (rayon, rayon) : la boîte locale commence en (0, 0), comme NkRectangleShape ; SetOrigin({r, r}) le
 		 *        centre.
@@ -40,6 +41,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetRadius
 				 * @brief Change le rayon ; la géométrie est relue au prochain Draw.
 				 * @param r Rayon, en unités locales.
 				 */
@@ -48,6 +50,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetRadius
 				 * @brief Le rayon actuel.
 				 * @return Le rayon.
 				 */
@@ -56,6 +59,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetPointCount
 				 * @brief Nombre de segments (vertices du polygone). 30+ pour visuellement
 				 * lisse a taille moyenne ; 64 pour grand cercle.
 				 * @param n Nombre de sommets ; 0 ramène tous les points en (0, 0).

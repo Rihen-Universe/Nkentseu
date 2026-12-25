@@ -14,35 +14,38 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 	/**
+	 * @enum NkPFDFlags
 	 * @brief Les drapeaux du PIXELFORMATDESCRIPTOR de Windows (mêmes valeurs que PFD_*), combinables avec l'opérateur |
-	 *        ; NK_PFD_DEFAULT vaut fenêtre, OpenGL et double tampon. Les noms en casse mixte (DrawToWindow, Default...)
-	 *        sont des alias gardés pour l'ancien code.
+	 *        ; NK_PFDFlags_Default vaut fenêtre, OpenGL et double tampon. Les anciens alias en casse mixte
+	 *        (DrawToWindow, Default...) portent désormais le nom de la valeur principale.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkPFDFlags : uint32 {
-		NK_PFD_DRAW_TO_WINDOW = 0x00000004,
-		NK_PFD_DRAW_TO_BITMAP = 0x00000008,
-		NK_PFD_SUPPORT_OPENGL = 0x00000020,
-		NK_PFD_DOUBLE_BUFFER = 0x00000001,
-		NK_PFD_STEREO = 0x00000002,
-		NK_PFD_SWAP_EXCHANGE = 0x00000200,
-		NK_PFD_SWAP_COPY = 0x00000400,
-		NK_PFD_DEFAULT = 0x00000004 | 0x00000020 | 0x00000001,
-		NK_PFD_DEFAULT_SINGLE = 0x00000004 | 0x00000020,
+		NK_PFDFlags_Draw_To_Window = 0x00000004,
+		NK_PFDFlags_Draw_To_Bitmap = 0x00000008,
+		NK_PFDFlags_Support_OpenGL = 0x00000020,
+		NK_PFDFlags_Double_Buffer = 0x00000001,
+		NK_PFDFlags_Stereo = 0x00000002,
+		NK_PFDFlags_Swap_Exchange = 0x00000200,
+		NK_PFDFlags_Swap_Copy = 0x00000400,
+		NK_PFDFlags_Default = 0x00000004 | 0x00000020 | 0x00000001,
+		NK_PFDFlags_Default_Single = 0x00000004 | 0x00000020,
 
-		// Backward-compatible aliases
-		DrawToWindow = NK_PFD_DRAW_TO_WINDOW,
-		DrawToBitmap = NK_PFD_DRAW_TO_BITMAP,
-		SupportOpenGL = NK_PFD_SUPPORT_OPENGL,
-		DoubleBuffer = NK_PFD_DOUBLE_BUFFER,
-		Stereo = NK_PFD_STEREO,
-		SwapExchange = NK_PFD_SWAP_EXCHANGE,
-		SwapCopy = NK_PFD_SWAP_COPY,
-		Default = NK_PFD_DEFAULT,
-		DefaultSingle = NK_PFD_DEFAULT_SINGLE,
+		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
+		// ils valaient la valeur principale, dont ils prennent désormais le nom.
+		// DrawToWindow = NK_PFD_DRAW_TO_WINDOW,
+		// DrawToBitmap = NK_PFD_DRAW_TO_BITMAP,
+		// SupportOpenGL = NK_PFD_SUPPORT_OPENGL,
+		// DoubleBuffer = NK_PFD_DOUBLE_BUFFER,
+		// Stereo = NK_PFD_STEREO,
+		// SwapExchange = NK_PFD_SWAP_EXCHANGE,
+		// SwapCopy = NK_PFD_SWAP_COPY,
+		// Default = NK_PFD_DEFAULT,
+		// DefaultSingle = NK_PFD_DEFAULT_SINGLE,
 	};
 
 	/**
+	 * @fn operator|
 	 * @brief Combine deux ensembles de drapeaux (OU bit à bit).
 	 * @param a Le premier ensemble de drapeaux.
 	 * @param b Le second ensemble de drapeaux.
@@ -53,20 +56,23 @@ namespace nkentseu {
 	}
 
 	/**
-	 * @brief Le type de pixel du format (PFD_TYPE_RGBA ou PFD_TYPE_COLORINDEX) ; RGBA et ColorIndex sont des alias
-	 *        gardés pour l'ancien code.
+	 * @enum NkPFDPixelType
+	 * @brief Le type de pixel du format (PFD_TYPE_RGBA ou PFD_TYPE_COLORINDEX) ; les anciens alias RGBA et
+	 *        ColorIndex portent désormais le nom de la valeur principale.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkPFDPixelType : uint8 {
-		NK_PFD_PIXEL_RGBA = 0,
-		NK_PFD_PIXEL_COLOR_INDEX = 1,
+		NK_PFDPixelType_RGBA = 0,
+		NK_PFDPixelType_Color_Index = 1,
 
-		// Backward-compatible aliases
-		RGBA = NK_PFD_PIXEL_RGBA,
-		ColorIndex = NK_PFD_PIXEL_COLOR_INDEX
+		// Alias de compatibilité mis en commentaire au renommage des valeurs (NK_<Type>_<Mots>, 24/12/2026) :
+		// ils valaient la valeur principale, dont ils prennent désormais le nom.
+		// RGBA = NK_PFD_PIXEL_RGBA,
+		// ColorIndex = NK_PFD_PIXEL_COLOR_INDEX
 	};
 
 	/**
+	 * @struct NkWGLFallbackPixelFormat
 	 * @brief Le format de pixel de l'amorce WGL sous Windows : celui posé sur une fenêtre jetable pour créer le
 	 *        contexte provisoire qui charge les extensions WGL, avant le vrai format. Par défaut 32 bits de couleur
 	 *        dont 8 d'alpha, 24 de profondeur, 8 de stencil, double tampon. Hors Windows, la structure est vide et ses
@@ -81,10 +87,11 @@ namespace nkentseu {
 			uint8 accumBits = 0;
 			uint8 auxBuffers = 0;
 			uint16 version = 1;
-			NkPFDPixelType pixelType = NkPFDPixelType::RGBA;
-			NkPFDFlags flags = NkPFDFlags::Default;
+			NkPFDPixelType pixelType = NkPFDPixelType::NK_PFDPixelType_RGBA;
+			NkPFDFlags flags = NkPFDFlags::NK_PFDFlags_Default;
 
 			/**
+			 * @fn Minimal
 			 * @brief Un format réduit : 24 bits de couleur sans alpha, 16 de profondeur, sans stencil.
 			 * @return Le format réduit.
 			 */
@@ -98,6 +105,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Standard
 			 * @brief Le format par défaut de la structure.
 			 * @return Le format par défaut.
 			 */
@@ -106,6 +114,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn HighPrecision
 			 * @brief Un format à 32 bits de profondeur (le reste par défaut).
 			 * @return Le format à profondeur 32 bits.
 			 */
@@ -117,12 +126,13 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SingleBuffer
 			 * @brief Le format par défaut, mais à simple tampon (fenêtre et OpenGL, sans double tampon).
 			 * @return Le format à simple tampon.
 			 */
 			static NkWGLFallbackPixelFormat SingleBuffer() {
 				NkWGLFallbackPixelFormat f;
-				f.flags = NkPFDFlags::DefaultSingle;
+				f.flags = NkPFDFlags::NK_PFDFlags_Default_Single;
 				return f;
 			}
 	};

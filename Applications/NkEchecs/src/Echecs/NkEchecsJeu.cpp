@@ -65,7 +65,7 @@ namespace nkentseu {
 			}
 
 			bool NkEchecsJeu::OnGuiInit() {
-				mSplash.PoserJeu("Echecs");
+				mSplash.SetGame("Echecs");
 				Rejouer();
 				return true;
 			}
@@ -124,9 +124,9 @@ namespace nkentseu {
 				// le meme appui sauterait le splash ET activerait le bouton qui
 				// se trouve dessous — l'utilisateur lancerait une partie qu'il
 				// n'a pas choisie, en croyant seulement passer l'ecran.
-				if (!mSplash.Termine()) {
+				if (!mSplash.Finished()) {
 					if (p.phase == NkPointerPhase::NK_POINTER_UP) {
-						mSplash.Sauter();
+						mSplash.Skip();
 					}
 					return true;
 				}
@@ -240,7 +240,7 @@ namespace nkentseu {
 				// marque : une IA jouerait ses premiers coups pendant les quatre
 				// secondes d'ouverture, et le joueur trouverait la partie deja
 				// entamee en arrivant.
-				if (mSplash.Avancer(deltaTime)) {
+				if (mSplash.Advance(deltaTime)) {
 					return;
 				}
 				if (mEcran == NkEcran::NK_MENU) {
@@ -302,11 +302,11 @@ namespace nkentseu {
 				// le jeu dessous : son fond est opaque, donc ce serait du travail
 				// perdu a chaque trame -- et sur un telephone, ce travail se paie
 				// en batterie des le premier ecran.
-				if (!mSplash.Termine()) {
-					mSplash.Dessiner(dl, f.titre, f.corps, f.petite,
+				if (!mSplash.Finished()) {
+					mSplash.Draw(dl, f.titre, f.corps, f.petite,
 									 nkgui::NkRect{0.f, 0.f, static_cast<float32>(info.width),
 												   static_cast<float32>(info.height)},
-									 LogoRihenTexId(), LogoCompletRihenTexId());
+									 LogoRihenTexId(), FullRihenLogoTexId());
 					return;
 				}
 				const NkEchecsVue vue = Vue();
@@ -404,8 +404,8 @@ namespace nkentseu {
 				if (!NkIsReturnKey(e.GetKey())) {
 					return false;
 				}
-				if (!mSplash.Termine()) {
-					mSplash.Sauter();
+				if (!mSplash.Finished()) {
+					mSplash.Skip();
 					return true;
 				}
 				if (mEcran == NkEcran::NK_PARTIE) {

@@ -31,6 +31,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @struct NkRenderTextureBackend
 		 * @brief La table de rappels par laquelle NkRenderTexture crée, détruit, lie et lit ses cibles hors écran sur
 		 *        le backend actif. Un identifiant 0 rendu par Create veut dire « échec ».
 		 * @ingroup CanvasModule
@@ -44,6 +45,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkRenderTextureSetBackend
 		 * @brief Enregistre la table de dispatch active pour les render textures.
 		 * Appele par chaque backend renderer en fin d'Initialize.
 		 * @param backend La table du backend ; elle remplace la précédente.
@@ -51,6 +53,7 @@ namespace nkentseu {
 		void NkRenderTextureSetBackend(const NkRenderTextureBackend &backend);
 
 		/**
+		 * @fn NkRenderTextureInstallUnsupportedBackend
 		 * @brief Helper stub pour les renderers sans support FBO encore implemente
 		 * (Software/Vulkan/DX11/DX12 au 2026-05-30). Create retourne 0 ;
 		 * NkRenderTexture::Create renverra false.

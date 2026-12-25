@@ -28,19 +28,21 @@ namespace nkentseu {
 
 		// ── A single draw group (one GPU draw call) ──────────────────────────────
 		/**
+		 * @struct NkBatchGroup
 		 * @brief Un groupe de dessin (un appel GPU) : la texture et le mode de mélange partagés, et la plage d'indices
 		 *        qu'il couvre.
 		 * @ingroup CanvasModule
 		 */
 		struct NkBatchGroup {
 				const NkTexture *texture = nullptr;
-				NkBlendMode blendMode = NkBlendMode::NK_ALPHA;
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Alpha;
 				uint32 indexStart = 0;
 				uint32 indexCount = 0;
 		};
 
 		// =========================================================================
 		/**
+		 * @class NkBatchRenderer2D
 		 * @brief La base commune des moteurs 2D (OpenGL, Vulkan, DirectX 11 et 12, Metal, logiciel) : elle accumule
 		 *        sommets et indices sur le processeur, les groupe par texture et mode de mélange, et passe les lots au
 		 *        backend (SubmitBatches) à la fin de la trame (End) et à chaque changement d'état (mélange, découpe,
@@ -90,12 +92,14 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn ReferenceCenter
 				 * @brief Centre du rectangle de reference des politiques d'ajustement.
 				 * @return Le centre du rectangle de conception (mDesignSize / 2), en unités de la vue.
 				 */
-				NkVec2f CentreDeReference() const noexcept;
+				NkVec2f ReferenceCenter() const noexcept;
 
 				/**
+				 * @fn SetViewInternal
 				 * @brief Pose la vue SANS la marquer custom. Reserve a la machinerie interne
 				 * (NkRenderTexture installe la vue de sa cible offscreen le temps d'un
 				 * rendu, puis restaure) : marquer custom ici, ce serait confisquer le
@@ -219,13 +223,13 @@ namespace nkentseu {
 				 * Remplace l'ancienne comparaison en egalite flottante exacte.
 				 */
 				bool mViewIsCustom = false;
-				NkResizePolicy mResizePolicy = NkResizePolicy::NK_FOLLOW_WINDOW;
+				NkResizePolicy mResizePolicy = NkResizePolicy::NK_ResizePolicy_Follow_Window;
 				/**
 				 * Resolution de reference des politiques d'ajustement. A zero tant
 				 * qu'aucune politique d'ajustement n'a ete demandee.
 				 */
 				NkVec2f mDesignSize{0.f, 0.f};
-				NkBlendMode mBlendMode = NkBlendMode::NK_ALPHA;
+				NkBlendMode mBlendMode = NkBlendMode::NK_BlendMode_Alpha;
 				NkRenderStats2D mStats;
 				bool mInFrame = false;
 

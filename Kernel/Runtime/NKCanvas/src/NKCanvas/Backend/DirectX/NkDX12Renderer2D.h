@@ -33,6 +33,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkDX12Renderer2D
 		 * @brief Le moteur de rendu 2D du backend Direct3D 12 : la projection passe en constantes de racine (16
 		 *        flottants), les sommets et indices dans un anneau continu.
 		 * @ingroup CanvasModule

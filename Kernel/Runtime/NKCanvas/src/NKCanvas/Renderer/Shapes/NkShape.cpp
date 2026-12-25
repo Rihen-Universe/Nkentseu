@@ -4,7 +4,8 @@
 //
 // Pattern : on compose states.transform avec notre GetTransform() (transformable
 // herite), on triangule la liste de points en fan (convex only), puis on
-// submit en NK_TRIANGLES via target.Draw(raw vertices). Outline en ruban de NK_TRIANGLES (plus bas).
+// submit en NK_PrimitiveType_Triangles via target.Draw(raw vertices). Outline en ruban de
+// NK_PrimitiveType_Triangles (plus bas).
 // =============================================================================
 
 #include "NKCanvas/Renderer/Shapes/NkShape.h"
@@ -59,9 +60,9 @@ namespace nkentseu {
 			if (mTexture)
 				s.texture = mTexture;
 
-			// ── Fill (n >= 3 : aire pleine, NK_TRIANGLES list directe) ────────
+			// ── Fill (n >= 3 : aire pleine, NK_PrimitiveType_Triangles list directe) ────────
 			// On triangule en fan COTE NkShape (1 triangle = (p0, p_i, p_{i+1}))
-			// et on emet directement en NK_TRIANGLES. Pourquoi pas NK_TRIANGLE_FAN
+			// et on emet directement en NK_PrimitiveType_Triangles. Pourquoi pas NK_PrimitiveType_Triangle_Fan
 			// (n vertices, plus economique) ? Car NkRenderWindow::Draw raw fait
 			// une expansion TRIANGLE_FAN -> TRIANGLES dans un buffer scratch
 			// local au switch ; si le backend batch lazyement ce buffer (et ne
@@ -93,19 +94,19 @@ namespace nkentseu {
 					v[w++] = MakeVertex(p1, mFillColor, uv1.x, uv1.y);
 					v[w++] = MakeVertex(p2, mFillColor, uv2.x, uv2.y);
 				}
-				target.Draw(v, vertCount, NkPrimitiveType::NK_TRIANGLES, s);
+				target.Draw(v, vertCount, NkPrimitiveType::NK_PrimitiveType_Triangles, s);
 			}
 
 			// ── Contour : un ruban de triangles, donc une epaisseur reelle ─────
 			//
-			// Le contour partait en NK_LINE_STRIP, et l'epaisseur etait PERDUE :
+			// Le contour partait en NK_PrimitiveType_Line_Strip, et l'epaisseur etait PERDUE :
 			// NkRenderWindow::Draw traduit chaque segment par DrawLine(..., 1.f),
 			// avec 1 en dur. SetOutlineThickness(4.f) et SetOutlineThickness(0.1f)
 			// rendaient donc exactement le meme trait d'un pixel, et seul le test
 			// « > 0 » comptait. Constate le 2026-09-05.
 			//
 			// Le ruban corrige au passage un second defaut sans rapport apparent :
-			// NkRenderTexture::Draw ne sait traiter que NK_TRIANGLES, donc le
+			// NkRenderTexture::Draw ne sait traiter que NK_PrimitiveType_Triangles, donc le
 			// contour de toute forme disparaissait silencieusement des qu'on
 			// rendait dans une texture. En triangles, il survit.
 			//
@@ -126,13 +127,13 @@ namespace nkentseu {
 			// convexe ; l'onglet fait la meme hypothese, et elle est donc sans
 			// cout supplementaire.
 			if (mOutlineThickness > 0.f && n >= 2) {
-				const float32 demi = mOutlineThickness * 0.5f;
+				const float32 half = mOutlineThickness * 0.5f;
 				const uint32 vertCount = n * 6; // n aretes, 2 triangles chacune
 				VtxBuf vbuf;
 				NkVertex *v = vbuf.Acquire(vertCount);
 
 				// Normale unitaire de l'arete i vers i+1.
-				auto normaleArete = [&](uint32 i) -> NkVec2f {
+				auto edgeNormal = [&](uint32 i) -> NkVec2f {
 					const NkVec2f a = GetPoint(i);
 					const NkVec2f b = GetPoint((i + 1) % n);
 					float32 dx = b.x - a.x, dy = b.y - a.y;
@@ -143,27 +144,27 @@ namespace nkentseu {
 				};
 
 				// Decalage du sommet i, le long de sa bissectrice.
-				auto decalage = [&](uint32 i) -> NkVec2f {
-					const NkVec2f np = normaleArete((i + n - 1) % n); // arete entrante
-					const NkVec2f nn = normaleArete(i);				  // arete sortante
+				auto offset = [&](uint32 i) -> NkVec2f {
+					const NkVec2f np = edgeNormal((i + n - 1) % n); // arete entrante
+					const NkVec2f nn = edgeNormal(i);				  // arete sortante
 					float32 mx = np.x + nn.x, my = np.y + nn.y;
 					float32 len = math::NkSqrt(mx * mx + my * my);
 					if (len < 1e-6f) { // aretes opposees : demi-tour, pas d'onglet
-						return NkVec2f{nn.x * demi, nn.y * demi};
+						return NkVec2f{nn.x * half, nn.y * half};
 					}
 					mx /= len;
 					my /= len;
 					float32 cos = mx * nn.x + my * nn.y;
 					if (cos < 0.25f)
 						cos = 0.25f; // onglet tronque sur les angles tres aigus
-					return NkVec2f{mx * demi / cos, my * demi / cos};
+					return NkVec2f{mx * half / cos, my * half / cos};
 				};
 
 				uint32 k = 0;
 				for (uint32 i = 0; i < n; ++i) {
 					const uint32 j = (i + 1) % n;
 					const NkVec2f a = GetPoint(i), b = GetPoint(j);
-					const NkVec2f da = decalage(i), db = decalage(j);
+					const NkVec2f da = offset(i), db = offset(j);
 
 					const NkVec2f a0{a.x + da.x, a.y + da.y}, a1{a.x - da.x, a.y - da.y};
 					const NkVec2f b0{b.x + db.x, b.y + db.y}, b1{b.x - db.x, b.y - db.y};
@@ -179,7 +180,7 @@ namespace nkentseu {
 				if (k > 0) {
 					NkRenderStates outlineStates = s;
 					outlineStates.texture = nullptr; // l'outline ne texture pas
-					target.Draw(v, k, NkPrimitiveType::NK_TRIANGLES, outlineStates);
+					target.Draw(v, k, NkPrimitiveType::NK_PrimitiveType_Triangles, outlineStates);
 				}
 			}
 		}

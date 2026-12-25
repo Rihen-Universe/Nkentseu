@@ -12,7 +12,7 @@
 //    `engendrer_logo.py`.
 //
 // POURQUOI IL EXISTE
-//   `NkRihenMarque.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
+//   `NkRihenBrand.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
 //   rasterise a 256 px — et l'ecran d'ouverture ecrivait le mot « RIHEN » avec
 //   une police. A cote de Pong, qui affiche le logo reel, le resultat paraissait
 //   degrade : un symbole de 256 px agrandi sur un ecran dense, et un mot dessine
@@ -38,6 +38,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @fn NkRihenLogoSVG
 		 * @brief Le logo complet de Rihen, en SVG, tel quel. 1920x562.
 		 *
 		 * ⚠️ Chaine BRUTE : le SVG contient des guillemets a chaque attribut.
@@ -60,6 +61,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkRihenLogoWidth
 		 * @brief La largeur de rasterisation, en pixels.
 		 *
 		 * 1024 px de large : le logo fait 1920x562, soit un rapport de 3,41. A
@@ -67,19 +69,21 @@ namespace nkentseu {
 		 * il n'est jamais agrandi au-dela de sa definition dans l'ouverture.
 		 * @return 1024 (pixels).
 		 */
-		inline int32 NkRihenLogoLargeur() noexcept {
+		inline int32 NkRihenLogoWidth() noexcept {
 			return 1024;
 		}
 
 		/**
+		 * @fn NkRihenLogoHeight
 		 * @brief La hauteur de rasterisation, deduite du rapport d'origine.
 		 * @return 300 (pixels).
 		 */
-		inline int32 NkRihenLogoHauteur() noexcept {
+		inline int32 NkRihenLogoHeight() noexcept {
 			return 300;
 		}
 
 		/**
+		 * @fn NkRihenLogoTexId
 		 * @brief L'identifiant de texture, distinct de tous les autres.
 		 *
 		 * ⚠️ Les polices de `NkCanvasGuiApp` occupent `0x4E4B4654` et les deux

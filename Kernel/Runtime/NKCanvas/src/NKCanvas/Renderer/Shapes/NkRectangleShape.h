@@ -27,6 +27,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkRectangleShape
 		 * @brief Un rectangle dont le coin haut gauche est à l'origine locale (0, 0) ; ses quatre sommets suivent le
 		 *        sens (0, 0), (L, 0), (L, H), (0, H).
 		 * @ingroup CanvasModule
@@ -39,6 +40,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetSize
 				 * @brief Change la taille ; la géométrie est relue au prochain Draw.
 				 * @param size Largeur et hauteur.
 				 */
@@ -47,6 +49,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetSize
 				 * @brief La taille actuelle.
 				 * @return Largeur et hauteur.
 				 */

@@ -330,7 +330,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		static uint32 GL_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv); // (mips-1) plus bas
+		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level); // (mips-1) plus bas
 
 		bool NkOpenGLRenderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid) {
@@ -396,7 +396,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkOpenGLRenderer2D::CreateGLTexture;
-				backend.CreateMips = &GL_CreerTextureMips; // (mips-1)
+				backend.CreateMips = &GL_CreateTextureMips; // (mips-1)
 				backend.Update = &NkOpenGLRenderer2D::UpdateGLTexture;
 				backend.Destroy = &NkOpenGLRenderer2D::DeleteGLTexture;
 				backend.SetFilter = &NkOpenGLRenderer2D::SetGLTextureFilter;
@@ -503,8 +503,8 @@ namespace nkentseu {
 				nkentseu::memory::NkFree(buf);
 				return false;
 			}
-			mUniProj = glGetUniformLocation((GLuint)mProgram, "u_Projection");
-			mUniTex = glGetUniformLocation((GLuint)mProgram, "u_Texture");
+			mUniformProj = glGetUniformLocation((GLuint)mProgram, "u_Projection");
+			mUniformTex = glGetUniformLocation((GLuint)mProgram, "u_Texture");
 			return true;
 		}
 
@@ -554,14 +554,14 @@ namespace nkentseu {
 			//
 			// Avec (GL_ONE, GL_ONE_MINUS_SRC_ALPHA) sur l'alpha, la couverture
 			// s'accumule au lieu de se ronger, et la fenetre reste opaque.
-			// ApplyBlendMode(NK_ALPHA) utilisait deja cette variante : les deux
+			// ApplyBlendMode(NK_BlendMode_Alpha) utilisait deja cette variante : les deux
 			// chemins font desormais la meme chose.
 			glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 			glDisable(GL_DEPTH_TEST);
 			glDisable(GL_CULL_FACE);
 			glUseProgram((GLuint)mProgram);
-			if (mUniTex >= 0)
-				glUniform1i(mUniTex, 0);
+			if (mUniformTex >= 0)
+				glUniform1i(mUniformTex, 0);
 			glActiveTexture(GL_TEXTURE0);
 			// glViewport compte son origine en BAS a gauche, alors que tout le reste
 			// du moteur compte en haut a gauche : il faut retourner le Y.
@@ -571,9 +571,9 @@ namespace nkentseu {
 			// l'identite) ou une bande centree (symetrique). Il apparait des qu'un
 			// viewport est decentre, ce que les politiques d'ajustement rendent
 			// possible. mDefaultView.size.y suit toujours la hauteur du framebuffer.
-			const int32 hauteurCadre = static_cast<int32>(mDefaultView.size.y);
-			const int32 basGL = hauteurCadre - (mViewport.top + mViewport.height);
-			glViewport(mViewport.left, basGL, mViewport.width, mViewport.height);
+			const int32 frameHeight = static_cast<int32>(mDefaultView.size.y);
+			const int32 bottomGL = frameHeight - (mViewport.top + mViewport.height);
+			glViewport(mViewport.left, bottomGL, mViewport.width, mViewport.height);
 			// Chaque frame demarre sans scissor (sinon un Clear serait clippe par le
 			// scissor laisse par la frame precedente, l'etat GL etant persistant).
 			glDisable(GL_SCISSOR_TEST);
@@ -586,12 +586,12 @@ namespace nkentseu {
 			mLastBoundTexId = 0xFFFFFFFFu;
 			// L'etat MEMORISE doit decrire l'etat REEL qu'on vient de poser
 			// ci-dessus : glEnable(GL_BLEND) + SRC_ALPHA/ONE_MINUS_SRC_ALPHA,
-			// c'est-a-dire le mode ALPHA. Declarer NK_NONE ici mentait au cache :
-			// une demande ulterieure de NK_NONE sortait aussitot (« deja dans ce
+			// c'est-a-dire le mode ALPHA. Declarer NK_BlendMode_None ici mentait au cache :
+			// une demande ulterieure de NK_BlendMode_None sortait aussitot (« deja dans ce
 			// mode ») sans jamais appeler glDisable, et inversement le premier
-			// ApplyBlendMode(NK_ALPHA) refaisait un travail deja fait. Un cache
+			// ApplyBlendMode(NK_BlendMode_Alpha) refaisait un travail deja fait. Un cache
 			// d'etat qui ment finit toujours par se voir a l'ecran.
-			mLastBlend = NkBlendMode::NK_ALPHA;
+			mLastBlend = NkBlendMode::NK_BlendMode_Alpha;
 		}
 
 		// =============================================================================
@@ -632,37 +632,37 @@ namespace nkentseu {
 			// l'equation revient a ADD pour tout mode qui n'est pas MIN / MAX (un Darken
 			// laisse GL_MIN derriere lui sinon)
 			if (nkGlBlendEquation)
-				nkGlBlendEquation(mode == NkBlendMode::NK_DARKEN ? GL_MIN : (mode == NkBlendMode::NK_LIGHTEN ? GL_MAX : GL_FUNC_ADD));
+				nkGlBlendEquation(mode == NkBlendMode::NK_BlendMode_Darken ? GL_MIN : (mode == NkBlendMode::NK_BlendMode_Lighten ? GL_MAX : GL_FUNC_ADD));
 			switch (mode) {
-				case NkBlendMode::NK_ALPHA:
+				case NkBlendMode::NK_BlendMode_Alpha:
 					glEnable(GL_BLEND);
 					glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 					break;
-				case NkBlendMode::NK_SCREEN:
+				case NkBlendMode::NK_BlendMode_Screen:
 					glEnable(GL_BLEND);
 					glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_COLOR, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 					break;
-				case NkBlendMode::NK_DARKEN:
-				case NkBlendMode::NK_LIGHTEN:
+				case NkBlendMode::NK_BlendMode_Darken:
+				case NkBlendMode::NK_BlendMode_Lighten:
 					glEnable(GL_BLEND);
 					if (nkGlBlendEquation)
 						glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // MIN / MAX ignorent les facteurs
 					else
 						glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // repli alpha, dit
 					break;
-				case NkBlendMode::NK_PLUS_LIGHTER:
+				case NkBlendMode::NK_BlendMode_Plus_Lighter:
 					glEnable(GL_BLEND);
 					glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 					break;
-				case NkBlendMode::NK_ADD:
+				case NkBlendMode::NK_BlendMode_Add:
 					glEnable(GL_BLEND);
 					glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 					break;
-				case NkBlendMode::NK_MULTIPLY:
+				case NkBlendMode::NK_BlendMode_Multiply:
 					glEnable(GL_BLEND);
 					glBlendFunc(GL_DST_COLOR, GL_ZERO);
 					break;
-				case NkBlendMode::NK_NONE:
+				case NkBlendMode::NK_BlendMode_None:
 				default:
 					glDisable(GL_BLEND);
 					break;
@@ -767,20 +767,20 @@ namespace nkentseu {
 
 		// =============================================================================
 		void NkOpenGLRenderer2D::UploadProjection(const float32 proj[16]) {
-			if (mUniProj >= 0 && mProgram) {
+			if (mUniformProj >= 0 && mProgram) {
 				glUseProgram((GLuint)mProgram);
-				glUniformMatrix4fv(mUniProj, 1, GL_FALSE, proj);
+				glUniformMatrix4fv(mUniformProj, 1, GL_FALSE, proj);
 			}
 		}
 
 		// =============================================================================
 		// (mips-1) Les textures OpenGL qui portent des niveaux reduits (GLES n'a pas glGetTexLevelParameteriv : on les note).
-		static NkVector<uint32> &GL_IdsAvecNiveaux() {
+		static NkVector<uint32> &GL_IdsWithLevels() {
 			static NkVector<uint32> ids;
 			return ids;
 		}
-		static bool GL_ALesNiveaux(uint32 id) {
-			NkVector<uint32> &v = GL_IdsAvecNiveaux();
+		static bool GL_HasLevels(uint32 id) {
+			NkVector<uint32> &v = GL_IdsWithLevels();
 			for (usize i = 0; i < v.Size(); ++i)
 				if (v[i] == id)
 					return true;
@@ -788,8 +788,8 @@ namespace nkentseu {
 		}
 
 		// (mips-1) NkTextureBackend::CreateMips : tous les niveaux, calcules par NkBuildMipChain (aucun glGenerateMipmap).
-		static uint32 GL_CreerTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
-			if (w == 0 || h == 0 || n < 2u || !niv)
+		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+			if (w == 0 || h == 0 || n < 2u || !level)
 				return 0;
 			GLuint id = 0;
 			glGenTextures(1, &id);
@@ -801,7 +801,7 @@ namespace nkentseu {
 					lw = 1;
 				if (lh == 0)
 					lh = 1;
-				glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA, (GLsizei)lw, (GLsizei)lh, 0, GL_RGBA, GL_UNSIGNED_BYTE, niv[l]);
+				glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA, (GLsizei)lw, (GLsizei)lh, 0, GL_RGBA, GL_UNSIGNED_BYTE, level[l]);
 			}
 #ifdef GL_TEXTURE_MAX_LEVEL
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
@@ -811,7 +811,7 @@ namespace nkentseu {
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-			GL_IdsAvecNiveaux().PushBack((uint32)id);
+			GL_IdsWithLevels().PushBack((uint32)id);
 			return (uint32)id;
 		}
 
@@ -844,14 +844,14 @@ namespace nkentseu {
 			// est paye une fois par texture, au chargement.
 			if (rgba && w > 0u && h > 0u) {
 				const usize total = static_cast<usize>(w) * static_cast<usize>(h) * 4u;
-				bool aucunPixelVisible = true;
-				for (usize i = 0; (i + 3u) < total && aucunPixelVisible; i += 4u) {
+				bool noVisiblePixel = true;
+				for (usize i = 0; (i + 3u) < total && noVisiblePixel; i += 4u) {
 					// Visible = un canal de couleur non nul ET une opacite non nulle.
 					if (rgba[i + 3u] != 0u && (rgba[i] != 0u || rgba[i + 1u] != 0u || rgba[i + 2u] != 0u)) {
-						aucunPixelVisible = false;
+						noVisiblePixel = false;
 					}
 				}
-				if (aucunPixelVisible) {
+				if (noVisiblePixel) {
 					logger.Warnf("[NkGL2D] texture %ux%u : AUCUN pixel visible dans toute l'image\n", w, h);
 				}
 			}
@@ -877,7 +877,7 @@ namespace nkentseu {
 			GLuint gid = (GLuint)id;
 			glDeleteTextures(1, &gid);
 			{
-				NkVector<uint32> &v = GL_IdsAvecNiveaux(); // (mips-1) l'identifiant sera reutilise par OpenGL
+				NkVector<uint32> &v = GL_IdsWithLevels(); // (mips-1) l'identifiant sera reutilise par OpenGL
 				for (usize i = 0; i < v.Size(); ++i) {
 					if (v[i] == id) {
 						v[i] = v[v.Size() - 1u];
@@ -889,9 +889,9 @@ namespace nkentseu {
 		}
 
 		void NkOpenGLRenderer2D::SetGLTextureFilter(uint32 id, NkTextureFilter filter) {
-			GLint gl = (filter == NkTextureFilter::NK_NEAREST) ? GL_NEAREST : GL_LINEAR;
+			GLint gl = (filter == NkTextureFilter::NK_TextureFilter_Nearest) ? GL_NEAREST : GL_LINEAR;
 			// (mips-1) avec des niveaux, « lineaire » = trilineaire ; « au plus proche » ignore les niveaux (pixel art net)
-			const GLint glMin = (filter != NkTextureFilter::NK_NEAREST && GL_ALesNiveaux(id)) ? GL_LINEAR_MIPMAP_LINEAR : gl;
+			const GLint glMin = (filter != NkTextureFilter::NK_TextureFilter_Nearest && GL_HasLevels(id)) ? GL_LINEAR_MIPMAP_LINEAR : gl;
 			glBindTexture(GL_TEXTURE_2D, (GLuint)id);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, glMin);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl);
@@ -899,9 +899,9 @@ namespace nkentseu {
 
 		void NkOpenGLRenderer2D::SetGLTextureWrap(uint32 id, NkTextureWrap wrap) {
 			GLint gl = GL_CLAMP_TO_EDGE;
-			if (wrap == NkTextureWrap::NK_REPEAT)
+			if (wrap == NkTextureWrap::NK_TextureWrap_Repeat)
 				gl = GL_REPEAT;
-			else if (wrap == NkTextureWrap::NK_MIRROR_REPEAT)
+			else if (wrap == NkTextureWrap::NK_TextureWrap_Mirror_Repeat)
 				gl = GL_MIRRORED_REPEAT;
 			glBindTexture(GL_TEXTURE_2D, (GLuint)id);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, gl);

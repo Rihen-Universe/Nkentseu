@@ -56,7 +56,7 @@ namespace nkentseu {
 				alloc.Delete(tex);
 				return nullptr;
 			}
-			tex->SetFilter(NkTextureFilter::NK_LINEAR);
+			tex->SetFilter(NkTextureFilter::NK_TextureFilter_Linear);
 			mTextures[texId] = tex;
 			return tex;
 		}

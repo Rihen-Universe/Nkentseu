@@ -52,6 +52,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkTransform
 		 * @brief Une transformation affine 2D (comme sf::Transform), rangée dans une math::NkMat4f par colonnes pour
 		 *        passer telle quelle au GPU ou à une routine 3D. Seules les composantes 2D (data[0], data[1], data[4],
 		 *        data[5], data[12], data[13]) sont lues et écrites par ses opérations. Composition : A * B applique B
@@ -90,6 +91,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Identity
 				 * @brief Singleton identite (equivalent sf::Transform::Identity).
 				 * @return La transformation identité, partagée (statique).
 				 */
@@ -100,6 +102,7 @@ namespace nkentseu {
 
 				// ── Accesseurs ──────────────────────────────────────────────────
 				/**
+				 * @fn GetMatrix
 				 * @brief Pointeur vers les 16 floats column-major (pour upload GPU).
 				 * @return L'adresse des 16 flottants, rangés par colonnes.
 				 */
@@ -108,6 +111,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetMatrix4
 				 * @brief Acces direct a la math::NkMat4f sous-jacente (interop NKRenderer/NKCamera).
 				 * @return La matrice 4x4, en lecture.
 				 */
@@ -116,6 +120,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetMatrix4
 				 * @brief Accès direct à la matrice 4x4, modifiable.
 				 * @return La matrice 4x4 ; la modifier modifie la transformation.
 				 */
@@ -126,6 +131,7 @@ namespace nkentseu {
 				// ── Operations 2D affines (mutent *this, retournent *this) ──────
 
 				/**
+				 * @fn Combine
 				 * @brief Combine cette transformation avec `other` (this = this * other).
 				 * L'ordre d'application apres combine : `other` PUIS `this`.
 				 * 12 mul / 8 add (specialise 2D, vs 64 mul / 48 add pour Mat4 generale).
@@ -152,6 +158,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Translate
 				 * @brief Translation par `offset`.
 				 * @param offset Le décalage, appliqué avant la transformation actuelle (this = this * translation).
 				 * @return Cette transformation, pour enchaîner.
@@ -163,6 +170,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Rotate
 				 * @brief Rotation d'`angleRadians` autour de l'origine (0, 0).
 				 * @param angleRadians L'angle, en radians, autour de l'origine ; la rotation est appliquée avant la
 				 *                     transformation actuelle.
@@ -183,6 +191,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Rotate
 				 * @brief Rotation d'`angleRadians` autour du point `center`.
 				 * @param angleRadians L'angle, en radians.
 				 * @param center Le centre de la rotation, dans le repère où s'applique la rotation.
@@ -193,6 +202,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Scale
 				 * @brief Scale par `factors` autour de l'origine (0, 0).
 				 * @param factors Les facteurs d'échelle en x et en y, autour de l'origine, appliqués avant la
 				 *                transformation actuelle.
@@ -207,6 +217,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Scale
 				 * @brief Scale par `factors` autour du point `center`.
 				 * @param factors Les facteurs d'échelle en x et en y.
 				 * @param center Le centre de la mise à l'échelle.
@@ -219,6 +230,7 @@ namespace nkentseu {
 				// ── Application de la transformation ────────────────────────────
 
 				/**
+				 * @fn TransformPoint
 				 * @brief Transforme un point 2D : retourne T * (point, 1).
 				 * @param point Le point à transformer.
 				 * @return Le point transformé (partie 2D de T * (x, y, 0, 1)).
@@ -229,6 +241,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn TransformRect
 				 * @brief Transforme une AABB. Calcule la AABB englobante de la AABB
 				 * d'entree transformee (peut etre plus grande si rotation/skew).
 				 * @param rect Le rectangle à transformer.
@@ -257,6 +270,7 @@ namespace nkentseu {
 				// ── Inverse ─────────────────────────────────────────────────────
 
 				/**
+				 * @fn GetInverse
 				 * @brief Retourne la matrice inverse (transformation reciproque).
 				 * Specialisee 2D affine. Retourne l'identite si determinant nul.
 				 * @return La transformation inverse ; l'identité si le déterminant de la partie 2D vaut exactement 0.
@@ -276,6 +290,7 @@ namespace nkentseu {
 				// ── Operateurs ──────────────────────────────────────────────────
 
 				/**
+				 * @fn operator*
 				 * @brief Multiplication (composition) : retourne *this * other.
 				 * @param other La transformation de droite.
 				 * @return La composition *this * other (other appliquée d'abord).
@@ -287,6 +302,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator*=
 				 * @brief Composition en place : *this = *this * other.
 				 * @param other La transformation de droite.
 				 * @return Cette transformation, composée.
@@ -296,6 +312,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator*
 				 * @brief Transforme un point (raccourci).
 				 * @param point Le point à transformer.
 				 * @return Le point transformé, comme TransformPoint.
@@ -305,6 +322,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator==
 				 * @brief Egalite stricte composante par composante.
 				 * @param other La transformation à comparer.
 				 * @return Vrai si les 16 flottants sont exactement égaux.
@@ -317,6 +335,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator!=
 				 * @brief Dit si deux transformations diffèrent.
 				 * @param other La transformation à comparer.
 				 * @return Vrai si au moins un des 16 flottants diffère.

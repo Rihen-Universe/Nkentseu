@@ -96,7 +96,7 @@ namespace nkentseu {
 			const float32 w = (float32)mTextureRect.width;
 			const float32 h = (float32)mTextureRect.height;
 
-			// Deux triangles : la cible ne garantit NK_TRIANGLES sur toutes ses
+			// Deux triangles : la cible ne garantit NK_PrimitiveType_Triangles sur toutes ses
 			// implementations que pour cette primitive (NkRenderTexture ne sait
 			// traiter qu'elle).
 			NkVertex q[6];
@@ -119,7 +119,7 @@ namespace nkentseu {
 			q[4] = mk(w, h, u1, v1);
 			q[5] = mk(0.f, h, u0, v1);
 
-			target.Draw(q, 6, NkPrimitiveType::NK_TRIANGLES, s);
+			target.Draw(q, 6, NkPrimitiveType::NK_PrimitiveType_Triangles, s);
 		}
 
 		// =============================================================================
@@ -206,7 +206,7 @@ namespace nkentseu {
 			mVertices.Clear();
 			mBounds = {};
 
-			const bool bold = HasStyle(mStyle, NkTextStyle::NK_BOLD);
+			const bool bold = HasStyle(mStyle, NkTextStyle::NK_TextStyle_Bold);
 			const float32 lineH = mFont->GetLineHeight(mCharacterSize) * mLineSpacing;
 
 			float32 curX = 0.f;
@@ -383,7 +383,7 @@ namespace nkentseu {
 				tri.PushBack(v[2]);
 				tri.PushBack(v[3]);
 			}
-			target.Draw(tri.Data(), tri.Size(), NkPrimitiveType::NK_TRIANGLES, s);
+			target.Draw(tri.Data(), tri.Size(), NkPrimitiveType::NK_PrimitiveType_Triangles, s);
 		}
 
 		uint32 NkText::FindCharacterPos(NkVec2f /*point*/) const {

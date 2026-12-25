@@ -29,7 +29,7 @@
 //   - Triangulation en fan : valide UNIQUEMENT pour polygones convexes. Les
 //     formes concaves doivent etre pre-triangulees par l'appelant ou decoupees
 //     en plusieurs NkConvexShape.
-//   - Outline : un ruban de triangles (NK_TRIANGLES) d'epaisseur reelle, joint
+//   - Outline : un ruban de triangles (NK_PrimitiveType_Triangles) d'epaisseur reelle, joint
 //     en onglet a chaque coin (depuis le 2026-09-05, NkShape.cpp). Pas de
 //     joints arrondis ni biseautes.
 //   - Pas encore d'antialiasing dedie ; depend du MSAA du contexte.
@@ -47,6 +47,7 @@ namespace nkentseu {
 		class NkTexture;
 
 		/**
+		 * @class NkShape
 		 * @brief La base des formes 2D (comme sf::Shape) : une sous-classe donne ses sommets en coordonnées locales
 		 *        (GetPointCount, GetPoint), et NkShape s'occupe de la transformation (NkTransformable), du remplissage
 		 *        en éventail de triangles (juste pour une forme convexe), du contour (un ruban de triangles centré sur
@@ -61,6 +62,7 @@ namespace nkentseu {
 
 				// ── Couleurs / contour ─────────────────────────────────────────
 				/**
+				 * @fn SetFillColor
 				 * @brief Change la couleur de remplissage.
 				 * @param c La nouvelle couleur de remplissage.
 				 */
@@ -69,6 +71,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetFillColor
 				 * @brief La couleur de remplissage.
 				 * @return La couleur de remplissage (blanc par défaut).
 				 */
@@ -77,6 +80,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetOutlineColor
 				 * @brief Change la couleur du contour.
 				 * @param c La nouvelle couleur du contour.
 				 */
@@ -85,6 +89,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetOutlineColor
 				 * @brief La couleur du contour.
 				 * @return La couleur du contour (noir par défaut).
 				 */
@@ -93,6 +98,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetOutlineThickness
 				 * @brief Change l'épaisseur du contour.
 				 * @param t L'épaisseur, en unités locales, à moitié dedans et à moitié dehors ; 0 ou moins : pas de
 				 *          contour.
@@ -102,6 +108,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetOutlineThickness
 				 * @brief L'épaisseur du contour.
 				 * @return L'épaisseur du contour (0 par défaut : pas de contour).
 				 */
@@ -111,6 +118,7 @@ namespace nkentseu {
 
 				// ── Texture ────────────────────────────────────────────────────
 				/**
+				 * @fn SetTexture
 				 * @brief Pose la texture du remplissage ; le contour n'est jamais texturé. La forme n'en devient pas
 				 *        propriétaire.
 				 * @param tex La texture, qui doit vivre tant que la forme la dessine ; nullptr laisse la texture des
@@ -121,6 +129,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetTexture
 				 * @brief La texture du remplissage.
 				 * @return La texture, ou nullptr.
 				 */
@@ -129,6 +138,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn SetTextureRect
 				 * @brief Pose la partie de la texture à plaquer sur la forme ; à partir de là, les coordonnées de
 				 *        texture vont de ce rectangle et non plus de toute la texture.
 				 * @param r Le rectangle, en coordonnées de texture normalisées (0 à 1), pas en pixels.
@@ -139,6 +149,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetTextureRect
 				 * @brief La partie de la texture plaquée.
 				 * @return Le rectangle posé par SetTextureRect ; un rectangle nul si aucun ne l'a été.
 				 */
@@ -148,11 +159,13 @@ namespace nkentseu {
 
 				// ── Points (a override par les sous-classes) ───────────────────
 				/**
+				 * @fn GetPointCount
 				 * @brief Le nombre de sommets du contour de la forme, donné par la sous-classe.
 				 * @return Le nombre de sommets : au moins 3 pour une aire, 2 pour un segment.
 				 */
 				virtual uint32 GetPointCount() const = 0;
 				/**
+				 * @fn GetPoint
 				 * @brief Le sommet d'indice index, donné par la sous-classe.
 				 * @param index L'indice du sommet, de 0 à GetPointCount() - 1.
 				 * @return La position du sommet en coordonnées locales, avant la transformation.
@@ -160,6 +173,7 @@ namespace nkentseu {
 				virtual NkVec2f GetPoint(uint32 index) const = 0;
 
 				/**
+				 * @fn GetPointUV
 				 * @brief Retourne l'UV (texture coord) du point i, dans l'espace
 				 * normalise [0..1]^2. Comportement par defaut :
 				 *   - Si mTextureRect a ete defini par l'utilisateur, l'UV
@@ -193,6 +207,7 @@ namespace nkentseu {
 
 				// ── Bounding box locale (avant transform) ──────────────────────
 				/**
+				 * @fn GetLocalBounds
 				 * @brief Le plus petit rectangle qui contient les sommets, en coordonnées locales.
 				 * @return Le rectangle (x, y, largeur, hauteur) ; (0, 0, 0, 0) sans sommet.
 				 */
@@ -218,6 +233,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetGlobalBounds
 				 * @brief Bounding box dans l'espace monde apres application du transform.
 				 * @return Le rectangle englobant aligné sur les axes du monde, après la transformation de la forme.
 				 */

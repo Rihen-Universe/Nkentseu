@@ -15,7 +15,7 @@
 // LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN).
 //
 // USAGE
-//   NkVertexArray va(NkPrimitiveType::NK_TRIANGLES, 6);
+//   NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 6);
 //   va[0] = NkVertex{ 0.f, 0.f,  0.f, 0.f,  255, 0, 0, 255};
 //   va[1] = NkVertex{50.f, 0.f,  1.f, 0.f,  0, 255, 0, 255};
 //   ... // 4 vertices restants
@@ -39,6 +39,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkVertexArray
 		 * @brief Un tableau de sommets et son type de primitive (comme sf::VertexArray), dessiné par
 		 *        NkRenderTarget::Draw(const NkVertexArray &, const NkRenderStates &) ; il n'hérite pas de NkDrawable.
 		 * @ingroup CanvasModule
@@ -63,6 +64,7 @@ namespace nkentseu {
 
 				// ── Type de primitive ───────────────────────────────────────────
 				/**
+				 * @fn SetPrimitiveType
 				 * @brief Change la façon dont les sommets sont assemblés au dessin.
 				 * @param type Le nouveau type de primitive.
 				 */
@@ -71,8 +73,9 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetPrimitiveType
 				 * @brief Le type de primitive du tableau.
-				 * @return Le type de primitive (NK_TRIANGLES par défaut).
+				 * @return Le type de primitive (NK_PrimitiveType_Triangles par défaut).
 				 */
 				NkPrimitiveType GetPrimitiveType() const noexcept {
 					return mPrimitive;
@@ -80,6 +83,7 @@ namespace nkentseu {
 
 				// ── Taille / capacite ───────────────────────────────────────────
 				/**
+				 * @fn GetVertexCount
 				 * @brief Le nombre de sommets du tableau.
 				 * @return Le nombre de sommets.
 				 */
@@ -88,6 +92,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn IsEmpty
 				 * @brief Dit si le tableau est vide.
 				 * @return Vrai s'il n'y a aucun sommet.
 				 */
@@ -96,6 +101,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Clear
 				 * @brief Vide tous les vertices (conserve la capacite et le primitive type).
 				 */
 				void Clear() noexcept {
@@ -103,6 +109,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Resize
 				 * @brief Redimensionne le tableau a `count` vertices. Les nouveaux
 				 * sommets sont a zero : NkVector::Resize les construit par NkVertex().
 				 * @param count Le nouveau nombre de sommets.
@@ -112,6 +119,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Reserve
 				 * @brief Reserve de la capacite sans changer la taille (pour eviter les
 				 * re-allocations sur un Append() en boucle).
 				 * @param capacity Le nombre de sommets à pouvoir ranger sans nouvelle allocation.
@@ -121,6 +129,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Append
 				 * @brief Ajoute un vertex en fin (O(amorti) constant).
 				 * @param v Le sommet copié à la fin du tableau.
 				 */
@@ -130,6 +139,7 @@ namespace nkentseu {
 
 				// ── Acces ───────────────────────────────────────────────────────
 				/**
+				 * @fn operator[]
 				 * @brief Accède à un sommet pour le modifier. L'indice n'est pas vérifié par cette classe.
 				 * @param index L'indice du sommet, de 0 à GetVertexCount() - 1.
 				 * @return Le sommet, modifiable.
@@ -139,6 +149,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn operator[]
 				 * @brief Accède à un sommet en lecture. L'indice n'est pas vérifié par cette classe.
 				 * @param index L'indice du sommet, de 0 à GetVertexCount() - 1.
 				 * @return Le sommet, en lecture seule.
@@ -148,6 +159,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Data
 				 * @brief Pointeur sur le buffer contigu (pour upload backend).
 				 * @return L'adresse du premier sommet ; les sommets sont contigus. Elle change après un ajout qui
 				 *         réalloue.
@@ -157,6 +169,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Data
 				 * @brief L'adresse des sommets en lecture seule.
 				 * @return L'adresse du premier sommet ; les sommets sont contigus.
 				 */
@@ -167,6 +180,7 @@ namespace nkentseu {
 				// ── Bounding box ────────────────────────────────────────────────
 
 				/**
+				 * @fn GetBounds
 				 * @brief Calcule l'AABB englobante des positions de tous les vertices.
 				 * Retourne un rectangle vide (0,0,0,0) si le tableau est vide.
 				 * @return Le plus petit rectangle qui contient toutes les positions (x, y, largeur, hauteur) ; (0, 0,
@@ -195,7 +209,7 @@ namespace nkentseu {
 
 			private:
 				NkVector<NkVertex> mVertices;
-				NkPrimitiveType mPrimitive{NkPrimitiveType::NK_TRIANGLES};
+				NkPrimitiveType mPrimitive{NkPrimitiveType::NK_PrimitiveType_Triangles};
 		};
 
 	} // namespace renderer

@@ -28,6 +28,7 @@ namespace nkentseu {
 #if NKENTSEU_HAS_VULKAN_HEADERS
 
 		/**
+		 * @class NkVulkanRenderer2D
 		 * @brief Le moteur 2D Vulkan, construit sur NkBatchRenderer2D : la projection passe en constantes poussées,
 		 *        chaque texture a son jeu de descripteurs (image et échantillonneur combinés, gardés en cache), les
 		 *        tampons de sommets et d'indices sont visibles de l'hôte et réécrits à chaque trame. À Initialize, il
@@ -56,6 +57,7 @@ namespace nkentseu {
 
 				// Texture ops (called by NkTexture integration)
 				/**
+				 * @fn GetDefaultSampler
 				 * @brief L'échantillonneur partagé par toutes les textures (filtre linéaire, bords prolongés :
 				 *        CLAMP_TO_EDGE) ; immuable dans la disposition des descripteurs.
 				 * @return Le VkSampler partagé ; VK_NULL_HANDLE avant l'initialisation d'un moteur Vulkan.
@@ -69,6 +71,7 @@ namespace nkentseu {
 				// Les callbacks sont statiques : ils s'appuient sur une registry
 				// globale (gVkTexRegistry dans le .cpp) capturee a Initialize().
 				/**
+				 * @fn CreateVulkanTexture
 				 * @brief Crée une texture Vulkan d'un seul niveau à partir de pixels RGBA (entrée Create de
 				 *        NkTextureBackend).
 				 * @param w Largeur, en pixels.
@@ -79,6 +82,7 @@ namespace nkentseu {
 				 */
 				static uint32 CreateVulkanTexture(uint32 w, uint32 h, const uint8 *rgba);
 				/**
+				 * @fn UpdateVulkanTexture
 				 * @brief Remplace une région d'une texture existante (entrée Update de NkTextureBackend). Ne fait rien
 				 *        si l'identifiant est inconnu, si les pixels manquent ou si la région déborde de l'image.
 				 * @param id L'identifiant rendu par CreateVulkanTexture.
@@ -90,12 +94,14 @@ namespace nkentseu {
 				 */
 				static void UpdateVulkanTexture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba);
 				/**
+				 * @fn DeleteVulkanTexture
 				 * @brief Libère l'image, sa mémoire et son jeu de descripteurs (entrée Destroy de NkTextureBackend),
 				 *        sans attendre le GPU : la texture ne doit plus servir dans une trame en cours.
 				 * @param id L'identifiant à libérer ; 0 ou un identifiant inconnu ne fait rien.
 				 */
 				static void DeleteVulkanTexture(uint32 id);
 				/**
+				 * @fn SetVulkanTextureFilter
 				 * @brief Ne fait rien : l'échantillonneur est partagé et immuable, le filtre ne se règle pas par
 				 *        texture en Vulkan.
 				 * @param id L'identifiant de la texture (ignoré).
@@ -103,6 +109,7 @@ namespace nkentseu {
 				 */
 				static void SetVulkanTextureFilter(uint32 id, NkTextureFilter f);
 				/**
+				 * @fn SetVulkanTextureWrap
 				 * @brief Ne fait rien, pour la même raison que SetVulkanTextureFilter.
 				 * @param id L'identifiant de la texture (ignoré).
 				 * @param w Le mode de répétition demandé (ignoré).

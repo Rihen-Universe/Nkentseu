@@ -16,6 +16,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @class NkSoftwareRenderer2D
 		 * @brief Le moteur de rendu 2D du backend logiciel : il dessine les lots de NkBatchRenderer2D sur le processeur
 		 *        (remplissages SSE2 ou NEON), dans le tampon de NkSoftwareContext.
 		 * @ingroup CanvasModule
@@ -89,13 +90,13 @@ namespace nkentseu {
 				 * une allocation par trame sur le chemin le plus chaud du moteur
 				 * couterait plus cher que le calcul lui-meme.
 				 */
-				NkVector<NkVertex2D> mProjetes;
+				NkVector<NkVertex2D> mProjected;
 
 				/**
 				 * Vrai quand la projection et le viewport se ramenent a l'identite
 				 * pixel : le chemin rapide des sprites est alors exact.
 				 */
-				bool EnEspaceEcran(const NkSoftwareFramebuffer &fb) const noexcept;
+				bool InScreenSpace(const NkSoftwareFramebuffer &fb) const noexcept;
 
 				void BlitTexture(NkSoftwareFramebuffer &fb, const NkTexture *tex, const NkRect2i &srcRect, int32 dstX,
 								 int32 dstY, int32 dstW, int32 dstH, const NkColor2D &tint);
@@ -103,7 +104,7 @@ namespace nkentseu {
 				// Scan-line rasterizer SIMD + BGRA-direct
 				void RasterizeTriangle(NkSoftwareFramebuffer &fb, const NkVertex2D &v0, const NkVertex2D &v1,
 									   const NkVertex2D &v2, const NkTexture *tex,
-									   NkBlendMode blendMode = NkBlendMode::NK_ALPHA);
+									   NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Alpha);
 		};
 
 	} // namespace renderer

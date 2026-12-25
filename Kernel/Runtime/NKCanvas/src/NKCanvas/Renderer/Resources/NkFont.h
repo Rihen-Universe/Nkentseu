@@ -39,6 +39,7 @@ namespace nkentseu {
 
 		// ── Per-glyph metrics ────────────────────────────────────────────────────
 		/**
+		 * @struct NkGlyph
 		 * @brief Les mesures d'un glyphe à une taille : son rectangle dans l'atlas (pixels), son rectangle local par
 		 *        rapport au curseur (décalage et taille), son avance horizontale, et valid (faux si le glyphe n'a pas
 		 *        été trouvé).
@@ -53,19 +54,21 @@ namespace nkentseu {
 
 		// ── Font rendering style flags ───────────────────────────────────────────
 		/**
+		 * @enum NkTextStyle
 		 * @brief Les styles de texte, combinables avec l'opérateur | et testés par HasStyle : normal, gras, italique,
 		 *        souligné, barré.
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextStyle : uint32 {
-			NK_REGULAR = 0,
-			NK_BOLD = 1 << 0,
-			NK_ITALIC = 1 << 1,
-			NK_UNDERLINED = 1 << 2,
-			NK_STRIKE_THROUGH = 1 << 3,
+			NK_TextStyle_Regular = 0,
+			NK_TextStyle_Bold = 1 << 0,
+			NK_TextStyle_Italic = 1 << 1,
+			NK_TextStyle_Underlined = 1 << 2,
+			NK_TextStyle_Strike_Through = 1 << 3,
 		};
 
 		/**
+		 * @fn operator|
 		 * @brief Combine deux ensembles de styles (OU bit à bit).
 		 * @param a Le premier ensemble.
 		 * @param b Le second ensemble.
@@ -76,6 +79,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn HasStyle
 		 * @brief Dit si un ensemble de styles contient au moins un des styles d'un autre.
 		 * @param s L'ensemble à tester.
 		 * @param f Le ou les styles cherchés.
@@ -97,6 +101,7 @@ namespace nkentseu {
 		// API conservée pour NkText (SFML-like). GetGlyph(cp, charSize, bold).
 		// =========================================================================
 		/**
+		 * @class NkFont
 		 * @brief La police rastérisée de NKCanvas (comme sf::Font) : elle garde les données de la police (fichier,
 		 *        mémoire ou police embarquée de NKFont) et crée à la demande une page par taille de caractère, un atlas
 		 *        rastérisé par le module NKFont et sa texture GPU. Le gras demandé est ignoré et le crénage vaut 0.
@@ -115,6 +120,7 @@ namespace nkentseu {
 
 				NkFont(NkFont &&other) noexcept;
 				/**
+				 * @fn operator=
 				 * @brief Prend les données et les pages d'une autre police, qui reste vide.
 				 * @param other La police dont on prend le contenu.
 				 * @return Cette police.
@@ -123,6 +129,7 @@ namespace nkentseu {
 
 				// ── Load (le renderer sert à créer les textures atlas GPU) ──────────
 				/**
+				 * @fn LoadFromFile
 				 * @brief Charge une police depuis un fichier (TTF, OTF) : le fichier est lu en mémoire, puis comme
 				 *        LoadFromMemory.
 				 * @param renderer Le moteur 2D qui créera les textures des atlas ; il doit vivre aussi longtemps que la
@@ -133,6 +140,7 @@ namespace nkentseu {
 				 */
 				bool LoadFromFile(NkIRenderer2D &renderer, const char *path);
 				/**
+				 * @fn LoadFromMemory
 				 * @brief Charge une police depuis la mémoire : les octets sont copiés, les pages viennent plus tard, à
 				 *        la première taille demandée.
 				 * @param renderer Le moteur 2D qui créera les textures des atlas ; il doit vivre aussi longtemps que la
@@ -148,6 +156,7 @@ namespace nkentseu {
 				// optimale (profil détecté, oversampling, hinting) : le rendu le
 				// plus net, à préférer pour l'UI (demande Rihen, NkRef 2026-08-11).
 				/**
+				 * @fn LoadEmbedded
 				 * @brief Charge une police embarquée du module NKFont, sans fichier, avec les réglages optimaux de
 				 *        NkFontEmbedded::AddToAtlas ; à préférer pour l'interface.
 				 * @param renderer Le moteur 2D qui créera les textures des atlas.
@@ -160,6 +169,7 @@ namespace nkentseu {
 				// bold ignoré (le module ne fait pas de faux-gras ; charger une
 				// fonte bold dédiée si nécessaire).
 				/**
+				 * @fn GetGlyph
 				 * @brief Les mesures d'un glyphe à une taille ; la page de cette taille est créée au premier appel.
 				 * @param codepoint Le point de code Unicode.
 				 * @param characterSize La taille de caractère, en pixels.
@@ -171,6 +181,7 @@ namespace nkentseu {
 
 				// Le module NKFont n'expose pas le kerning par paire -> 0.
 				/**
+				 * @fn GetKerning
 				 * @brief Le crénage entre deux caractères ; le module NKFont ne le donne pas.
 				 * @param first Le premier point de code.
 				 * @param second Le second point de code.
@@ -180,6 +191,7 @@ namespace nkentseu {
 				float32 GetKerning(uint32 first, uint32 second, uint32 characterSize) const;
 
 				/**
+				 * @fn GetLineHeight
 				 * @brief La hauteur de ligne à une taille.
 				 * @param characterSize La taille de caractère, en pixels.
 				 * @return L'avance de ligne de la police à cette taille ; à défaut, characterSize x 1,2.
@@ -187,6 +199,7 @@ namespace nkentseu {
 				float32 GetLineHeight(uint32 characterSize) const;
 
 				/**
+				 * @fn GetAtlasTexture
 				 * @brief La texture de l'atlas d'une taille ; la page est créée au premier appel.
 				 * @param characterSize La taille de caractère, en pixels.
 				 * @return La texture, gardée par la police ; nullptr si la page n'a pu être créée.
@@ -194,6 +207,7 @@ namespace nkentseu {
 				const NkTexture *GetAtlasTexture(uint32 characterSize) const;
 
 				/**
+				 * @fn IsValid
 				 * @brief Dit si une police est chargée.
 				 * @return Vrai si des données de police sont gardées ou si une police embarquée est choisie.
 				 */
@@ -202,6 +216,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Destroy
 				 * @brief Libère les pages (atlas et textures) et les données de la police, et oublie le moteur. Appelé
 				 *        aussi par le destructeur et avant chaque chargement. Défaut : le mode « police embarquée »
 				 *        n'est pas remis à faux, IsValid reste donc vrai après Destroy d'une police embarquée.

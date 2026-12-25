@@ -32,12 +32,14 @@ namespace nkentseu {
 	namespace renderer {
 
 		/**
+		 * @typedef NkGraphicsApi
 		 * @brief L'énumération des API graphiques, reprise ici depuis graphics::NkGraphicsApi pour les signatures de la
 		 *        fabrique.
 		 */
 		using NkGraphicsApi = graphics::NkGraphicsApi;
 
 		/**
+		 * @class NkRenderer2DFactory
 		 * @brief La fabrique des moteurs 2D : elle choisit le moteur qui correspond à l'API d'un contexte graphique
 		 *        existant (logiciel, OpenGL, OpenGL ES et WebGL, Vulkan, DirectX 11 et 12 sous Windows, Metal sous
 		 *        macOS et iOS), l'alloue par l'allocateur de NKMemory et l'initialise sur ce contexte, sans créer de
@@ -52,6 +54,7 @@ namespace nkentseu {
 				// ou le confier a un NkUniquePtr.
 				// Returns nullptr if the API is not supported or initialization fails.
 				/**
+				 * @fn Create
 				 * @brief Crée et initialise le moteur 2D de l'API du contexte. Le pointeur se libère par Destroy,
 				 *        jamais par delete (il vient de l'allocateur de NKMemory).
 				 * @param ctx Le contexte graphique déjà valide dont le moteur partage le périphérique et la file de
@@ -66,6 +69,7 @@ namespace nkentseu {
 				// l'allocateur NKMemory (symetrique de Create). No-op si nullptr.
 				// IMPORTANT : ne JAMAIS faire `delete` sur le pointeur (alloue par NKMemory).
 				/**
+				 * @fn Destroy
 				 * @brief Arrête (Shutdown) puis libère un moteur créé par Create, avec le même allocateur. Ne fait rien
 				 *        si le pointeur est nul.
 				 * @param renderer Le moteur à détruire ; il n'est plus utilisable ensuite.
@@ -74,6 +78,7 @@ namespace nkentseu {
 
 				// Convenience: create and wrap in a unique pointer.
 				/**
+				 * @fn CreateUnique
 				 * @brief Comme Create, mais le moteur est rendu dans un NkRenderer2DPtr qui le libère avec le bon
 				 *        allocateur.
 				 * @param ctx Le contexte graphique déjà valide.
@@ -83,6 +88,7 @@ namespace nkentseu {
 
 				// Check if the given API has a 2D renderer implementation.
 				/**
+				 * @fn IsApiSupported
 				 * @brief Dit si l'API a un moteur 2D sur la plateforme compilée.
 				 * @param api L'API à tester.
 				 * @return Vrai pour le logiciel, OpenGL, OpenGL ES, WebGL et Vulkan partout, DirectX 11 et 12 sous

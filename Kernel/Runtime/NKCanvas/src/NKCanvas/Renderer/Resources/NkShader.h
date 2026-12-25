@@ -105,16 +105,18 @@ namespace nkentseu {
 		class NkTransform;
 
 		/**
+		 * @enum NkShaderStage
 		 * @brief Etage de shader (vertex / fragment). Pas de geometry/compute pour
 		 * l'instant (NKCanvas vise le 2D, NKRHI fournit le pipeline complet).
 		 * @ingroup CanvasModule
 		 */
 		enum class NkShaderStage : uint8 {
-			NK_VERTEX = 0,
-			NK_FRAGMENT = 1,
+			NK_ShaderStage_Vertex = 0,
+			NK_ShaderStage_Fragment = 1,
 		};
 
 		/**
+		 * @class NkShader
 		 * @brief Un nuanceur écrit par l'application, à poser dans NkRenderStates::shader pour un dessin. La classe
 		 *        garde les ADRESSES des sources (GLSL, HLSL, MSL, SPIR-V : elles ne sont pas copiées et doivent vivre
 		 *        jusqu'à Compile), compile par la table NkShaderBackend installée par le dernier moteur 2D initialisé,
@@ -137,6 +139,7 @@ namespace nkentseu {
 				// Movable.
 				NkShader(NkShader &&o) noexcept;
 				/**
+				 * @fn operator=
 				 * @brief Prend le programme et les sources d'un autre nuanceur, après avoir libéré celui-ci ; l'autre
 				 *        perd son programme.
 				 * @param o Le nuanceur dont on prend le contenu.
@@ -146,24 +149,28 @@ namespace nkentseu {
 
 				// ── Sources par langage (set au moins une avant Compile) ────────
 				/**
+				 * @fn SetSourceGLSL
 				 * @brief GLSL pour OpenGL/GLES. Donner les deux sources (vert + frag).
 				 * @param vertexSrc La source du nuanceur de sommets, non copiée.
 				 * @param fragmentSrc La source du nuanceur de fragments, non copiée.
 				 */
 				void SetSourceGLSL(const char *vertexSrc, const char *fragmentSrc);
 				/**
+				 * @fn SetSourceHLSL
 				 * @brief HLSL pour DX11/DX12 (sm5 / sm5_1).
 				 * @param vertexSrc La source du nuanceur de sommets, non copiée.
 				 * @param fragmentSrc La source du nuanceur de pixels, non copiée.
 				 */
 				void SetSourceHLSL(const char *vertexSrc, const char *fragmentSrc);
 				/**
+				 * @fn SetSourceMSL
 				 * @brief MSL pour Metal (macOS/iOS).
 				 * @param vertexSrc La source du nuanceur de sommets, non copiée.
 				 * @param fragmentSrc La source du nuanceur de fragments, non copiée.
 				 */
 				void SetSourceMSL(const char *vertexSrc, const char *fragmentSrc);
 				/**
+				 * @fn SetSourceSPIRV
 				 * @brief SPIR-V binaire pre-compile pour Vulkan (uint32_t words).
 				 * @param vertexCode Le code SPIR-V du nuanceur de sommets, non copié.
 				 * @param vertexWords Le nombre de mots de 32 bits du code de sommets.
@@ -174,6 +181,7 @@ namespace nkentseu {
 									usize fragmentWords);
 
 				/**
+				 * @fn Compile
 				 * @brief Compile + link via le dispatch backend du renderer fourni.
 				 * Le renderer doit avoir appele NkShaderSetBackend() a son Init.
 				 * @param renderer Le moteur 2D ; il n'est pas lu (le backend est global au processus).
@@ -184,24 +192,28 @@ namespace nkentseu {
 				bool Compile(NkIRenderer2D &renderer);
 
 				/**
+				 * @fn Destroy
 				 * @brief Libere le programme GPU (idempotent).
 				 */
 				void Destroy();
 
 				// ── Uniformes (set apres Compile, avant Draw) ──────────────────
 				/**
+				 * @fn SetFloat
 				 * @brief Pose un uniforme flottant ; ne fait rien si le nuanceur n'est pas compilé.
 				 * @param name Le nom de l'uniforme.
 				 * @param v La valeur.
 				 */
 				void SetFloat(const char *name, float32 v);
 				/**
+				 * @fn SetVec2
 				 * @brief Pose un uniforme vec2 ; ne fait rien si le nuanceur n'est pas compilé.
 				 * @param name Le nom de l'uniforme.
 				 * @param v La valeur.
 				 */
 				void SetVec2(const char *name, NkVec2f v);
 				/**
+				 * @fn SetVec3
 				 * @brief Pose un uniforme vec3 ; ne fait rien si le nuanceur n'est pas compilé.
 				 * @param name Le nom de l'uniforme.
 				 * @param x La composante x.
@@ -210,6 +222,7 @@ namespace nkentseu {
 				 */
 				void SetVec3(const char *name, float32 x, float32 y, float32 z);
 				/**
+				 * @fn SetVec4
 				 * @brief Pose un uniforme vec4 ; ne fait rien si le nuanceur n'est pas compilé.
 				 * @param name Le nom de l'uniforme.
 				 * @param x La composante x.
@@ -219,18 +232,21 @@ namespace nkentseu {
 				 */
 				void SetVec4(const char *name, float32 x, float32 y, float32 z, float32 w);
 				/**
+				 * @fn SetColor
 				 * @brief Pose une couleur comme uniforme vec4, chaque canal ramené de 0..255 à 0..1.
 				 * @param name Le nom de l'uniforme.
 				 * @param c La couleur.
 				 */
 				void SetColor(const char *name, const NkColor2D &c); // RGBA normalise [0..1]
 				/**
+				 * @fn SetMat4
 				 * @brief Pose la matrice 4x4 d'une transformation 2D comme uniforme mat4.
 				 * @param name Le nom de l'uniforme.
 				 * @param t La transformation.
 				 */
 				void SetMat4(const char *name, const NkTransform &t);
 				/**
+				 * @fn SetMat4
 				 * @brief Pose un uniforme mat4 depuis 16 flottants rangés par colonnes ; ne fait rien si le nuanceur
 				 *        n'est pas compilé.
 				 * @param name Le nom de l'uniforme.
@@ -238,6 +254,7 @@ namespace nkentseu {
 				 */
 				void SetMat4(const char *name, const float32 *mat16); // raw 16 floats column-major
 				/**
+				 * @fn SetTexture
 				 * @brief Lie une texture à un uniforme d'échantillonneur ; ne fait rien si le nuanceur n'est pas
 				 *        compilé.
 				 * @param name Le nom de l'uniforme d'échantillonneur.
@@ -248,6 +265,7 @@ namespace nkentseu {
 
 				// ── Etat ────────────────────────────────────────────────────────
 				/**
+				 * @fn IsValid
 				 * @brief Dit si le nuanceur est compilé.
 				 * @return Vrai si un programme existe (identifiant non nul).
 				 */
@@ -256,6 +274,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn GetGPUId
 				 * @brief L'identifiant du programme donné par le backend.
 				 * @return L'identifiant, ou 0.
 				 */

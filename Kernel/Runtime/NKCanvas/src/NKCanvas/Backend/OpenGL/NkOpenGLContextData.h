@@ -21,14 +21,17 @@
 #include <windows.h>
 // Pointeurs de fonctions WGL ARB (utilisés quand NK_NO_GLAD2 est défini)
 /**
+ * @typedef PFNWGLCREATECONTEXTATTRIBSARBPROC
  * @brief Type de wglCreateContextAttribsARB (Windows), chargé à la main quand NK_NO_GLAD2 est défini.
  */
 using PFNWGLCREATECONTEXTATTRIBSARBPROC = HGLRC(WINAPI *)(HDC, HGLRC, const int *);
 /**
+ * @typedef PFNWGLCHOOSEPIXELFORMATARBPROC
  * @brief Type de wglChoosePixelFormatARB (Windows), chargé à la main quand NK_NO_GLAD2 est défini.
  */
 using PFNWGLCHOOSEPIXELFORMATARBPROC = BOOL(WINAPI *)(HDC, const int *, const FLOAT *, UINT, int *, UINT *);
 /**
+ * @typedef PFNWGLSWAPINTERVALEXTPROC
  * @brief Type de wglSwapIntervalEXT (Windows), chargé à la main quand NK_NO_GLAD2 est défini.
  */
 using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
@@ -99,6 +102,7 @@ using UIView = struct objc_object;
 namespace nkentseu {
 
 	/**
+	 * @struct NkOpenGLContextData
 	 * @brief Les objets natifs d'un contexte OpenGL, selon la plateforme : WGL (Windows), GLX (Xlib, XCB), EGL
 	 *        (Wayland, Android, HarmonyOS), NSOpenGL en void* (macOS), EAGL (iOS), WebGL (Emscripten) ; puis la taille,
 	 *        les chaînes du pilote et le chargeur de points d'entrée. Sur iOS, les champs changent de type selon
@@ -107,6 +111,7 @@ namespace nkentseu {
 	 */
 	struct NkOpenGLContextData {
 			/**
+			 * @typedef ProcAddressFn
 			 * @brief Une fonction qui rend l'adresse d'un point d'entrée OpenGL d'après son nom.
 			 */
 			using ProcAddressFn = void *(*)(const char *);

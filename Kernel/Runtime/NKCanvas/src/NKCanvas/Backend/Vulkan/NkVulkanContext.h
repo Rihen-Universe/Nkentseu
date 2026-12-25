@@ -17,6 +17,7 @@
 namespace nkentseu {
 
 	/**
+	 * @class NkVulkanContext
 	 * @brief Le contexte Vulkan de NKCanvas : instance, surface, périphérique, chaîne d'échange, passe de rendu,
 	 *        tampons de commandes par trame, recréation de la chaîne au redimensionnement (avec rappels), et capture de
 	 *        la dernière image. Sans les en-têtes Vulkan (NKENTSEU_HAS_VULKAN_HEADERS à 0), les accesseurs Vulkan
@@ -51,14 +52,16 @@ namespace nkentseu {
 			void RemoveRecreateCallback(NkSwapchainCallbackHandle h) override;
 
 			/**
+			 * @fn KeepLastFrame
 			 * @brief (21/12/2026, nkagency-22) LA CAPTURE EN VULKAN, comme en DirectX 12 (NkDX12Context) : l'image d'une chaine
 			 * n'appartient plus a l'application une fois presentee. `KeepLastFrame(true)` : EndFrame copie l'image
-			 * AVANT sa presentation ; `LireDerniereImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
-			 * @param garder Vrai pour copier chaque image avant sa présentation ; faux pour arrêter, ce qui oublie
+			 * AVANT sa presentation ; `ReadLastImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
+			 * @param keep Vrai pour copier chaque image avant sa présentation ; faux pour arrêter, ce qui oublie
 			 *               aussi l'image déjà gardée.
 			 */
-			void KeepLastFrame(bool garder);
+			void KeepLastFrame(bool keep);
 			/**
+			 * @fn ReadLastImage
 			 * @brief Rend la dernière image gardée, convertie en RGBA (rangée du haut d'abord). Attend la fin du
 			 *        travail du GPU (vkDeviceWaitIdle) avant de lire.
 			 * @param rgba Reçoit les pixels, 4 octets par pixel.
@@ -68,11 +71,12 @@ namespace nkentseu {
 			 *         si la chaîne n'est pas en 8 bits RGBA ou BGRA (10 bits et flottants : pas encore), ou si la
 			 *         mémoire ne se projette pas. Toujours faux sans les en-têtes Vulkan.
 			 */
-			bool LireDerniereImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
+			bool ReadLastImage(NkVector<uint8> &rgba, uint32 &w, uint32 &h);
 
 #if NKENTSEU_HAS_VULKAN_HEADERS
 			// Direct typed access to avoid void* casts.
 			/**
+			 * @fn GetDevice
 			 * @brief Le périphérique logique Vulkan.
 			 * @return Le VkDevice ; VK_NULL_HANDLE avant l'initialisation.
 			 */
@@ -81,6 +85,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetRenderPass
 			 * @brief La passe de rendu de la chaîne d'échange.
 			 * @return Le VkRenderPass.
 			 */
@@ -89,6 +94,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCurrentCommandBuffer
 			 * @brief Le tampon de commandes de la trame en cours.
 			 * @return Le VkCommandBuffer de la trame courante (indice currentFrame).
 			 */
@@ -97,6 +103,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetCurrentFramebuffer
 			 * @brief Le tampon d'image de l'image de la chaîne acquise pour cette trame.
 			 * @return Le VkFramebuffer de l'image courante (indice currentImageIndex).
 			 */
@@ -105,6 +112,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn WaitIdle
 			 * @brief Attend que le périphérique ait fini tout son travail (vkDeviceWaitIdle) ; ne fait rien sans
 			 *        périphérique.
 			 */
@@ -157,17 +165,17 @@ namespace nkentseu {
 
 			NkVulkanContextData mData;
 
-			void CopierPourCapture(VkCommandBuffer cmd);
-			void LibererRelecture();
-			VkBuffer mRelecture = VK_NULL_HANDLE; ///< le tampon lisible ou EndFrame copie l'image
-			VkDeviceMemory mRelectureMemoire = VK_NULL_HANDLE;
-			VkDeviceSize mRelectureTaille = 0;
-			VkExtent2D mRelectureEtendue = {0, 0};
-			VkExtent2D mChaineEtendue = {0, 0}; ///< la taille REELLE des images (swapExtent suit la fenetre avant elles)
-			bool mChaineLisible = false; ///< la surface permet de lire ses images (TRANSFER_SRC)
+			void CopyForCapture(VkCommandBuffer cmd);
+			void ReleaseReadback();
+			VkBuffer mReadback = VK_NULL_HANDLE; ///< le tampon lisible ou EndFrame copie l'image
+			VkDeviceMemory mReadbackMemory = VK_NULL_HANDLE;
+			VkDeviceSize mReadbackSize = 0;
+			VkExtent2D mReadbackExtent = {0, 0};
+			VkExtent2D mChainExtent = {0, 0}; ///< la taille REELLE des images (swapExtent suit la fenetre avant elles)
+			bool mReadableChain = false; ///< la surface permet de lire ses images (TRANSFER_SRC)
 #endif
-			bool mGarderImage = false;
-			bool mImageGardee = false;
+			bool mKeepImage = false;
+			bool mKeptImage = false;
 			NkContextDesc mDesc;
 			float mClearColor[4] = {0.1f, 0.1f, 0.1f, 1.0f}; // utilise par BeginFrame (render pass)
 			bool mIsValid = false;
