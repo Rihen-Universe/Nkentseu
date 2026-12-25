@@ -3392,6 +3392,12 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_COLONNE_F"))
 				if (e[0])
 					fracTorsion[3] = NkCsLireReel(e);
+			// (24/12, nkcharacter-modele-16, criteres_courbe_m16.json) NK_CS_RIG_COLONNE_COURBE=1 (eteint par defaut) : une pose
+			// de spine03 d'axe 0, 1 ou 2 se partage avec les lombaires par les liens du groupe 3, chacun autour de SA tete (une
+			// courbe au lieu d'un pli a une jointure). Raison : diagnostic_flexion_m16.json (laterale 1,50-1,67 au flanc).
+			bool colonneCourbe = false;
+			if (const char *e = env::GetEnvVar("NK_CS_RIG_COLONNE_COURBE"))
+				colonneCourbe = e[0] == '1';
 			// (24/12, addendum_avb1) NK_CS_RIG_TORSION_AVANTBRAS_COUDE=0 : lowerarm01 n'est pas lie (le calcul d'exe54)
 			bool lienCoude = true;
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_AVANTBRAS_COUDE"))
@@ -3420,8 +3426,9 @@ namespace nkentseu {
 				NkPrintfSortie("RIGREGLAGE rythme_cote=%s masse_cible=%s masse_porte=%s pli_relache=%s pli_relache_cou=%s\n", rc ? rc : "-",
 							   mc ? mc : "-", mp ? mp : "-", pr ? pr : "-", pc ? pc : "-");
 			}
-			NkPrintfSortie("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f avantbras_f=%.3f avantbras_coude=%d colonne_f=%.3f\n",
-						   liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1], fracTorsion[2], lienCoude ? 1 : 0, fracTorsion[3]);
+			NkPrintfSortie("RIGTORSIONLIENS actifs=%d jambe_f=%.3f cou_f=%.3f avantbras_f=%.3f avantbras_coude=%d colonne_f=%.3f colonne_courbe=%d\n",
+						   liensTorsion ? 1 : 0, fracTorsion[0], fracTorsion[1], fracTorsion[2], lienCoude ? 1 : 0, fracTorsion[3],
+						   colonneCourbe ? 1 : 0);
 			// (24/12, lot -17 (2)) L'IK : NK_CS_RIG_IK=1 (eteint par defaut) sur le jeu ik ; NK_CS_RIG_IK_POLE_INVERSE=1 : le pole
 			// renverse (la contre-epreuve : le coude, le genou plient a l'envers). L'etat d'une pose IK vit entre ses passes
 			// (la passe 0 est la FK de reference ; les suivantes rejouent la meme pose avec la direction de l'IK).
@@ -3713,7 +3720,12 @@ namespace nkentseu {
 					lienActif[b] = 0u;
 				// seulement une TORSION (axe 3 le long de l'os, axe 4 le long du parent) : une flexion de la cheville ne passe
 				// pas a la jambe
-				if (liensTorsion && ps.bras == 0 && (ps.axe == 3 || ps.axe == 4)) {
+				// (24/12, criteres_courbe_m16.json) la courbe de la colonne : une flexion, une laterale ou la verticale (axes 0 a 2)
+				// passe aux seuls liens du groupe 3 (les lombaires), chacun par sa propre tete
+				const bool courbe = colonneCourbe && ps.bras == 0 && ps.axe >= 0 && ps.axe <= 2;
+				// ancien, garde (raison : la courbe s'ajoute ; COURBE absent rend ce test) :
+				// if (liensTorsion && ps.bras == 0 && (ps.axe == 3 || ps.axe == 4)) {
+				if ((liensTorsion && ps.bras == 0 && (ps.axe == 3 || ps.axe == 4)) || courbe) {
 					const float64 theta = (ps.deg + deltaDeg) * kRad;
 					float64 fDernier = 0.0;
 					// des ancetres de la source vers la racine ; chaque os de torsion lie a CETTE source
@@ -3722,7 +3734,8 @@ namespace nkentseu {
 					uint32 nLie = 0u;
 					for (int32 a = S.os[(uint32)cible].parentIndex; a >= 0; a = S.os[(uint32)a].parentIndex)
 						for (uint32 l = 0; l < nLiens; ++l)
-							if (lienOs[l] == a && lienSource[l] == cible && (lienCoude || !kLiensTorsion[l].coude)) {
+							if (lienOs[l] == a && lienSource[l] == cible && (lienCoude || !kLiensTorsion[l].coude) &&
+								(!courbe || kLiensTorsion[l].groupe == 3)) {
 								fOs[nLie] = kLiensTorsion[l].part * fracTorsion[kLiensTorsion[l].groupe];
 								osLie[nLie] = a;
 								++nLie;
@@ -3737,7 +3750,9 @@ namespace nkentseu {
 					for (uint32 k = 0; k < nLie; ++k) {
 						const float64 fAnc = k + 1u < nLie ? fOs[k + 1u] : 0.0;
 						V3 pivotLien = tete;
-						if (pivotPropre && S.os[(uint32)osLie[k]].teteIndex >= 0) {
+						// ancien, garde (raison : la courbe tourne toujours par la tete propre) :
+						// if (pivotPropre && S.os[(uint32)osLie[k]].teteIndex >= 0) {
+						if ((pivotPropre || courbe) && S.os[(uint32)osLie[k]].teteIndex >= 0) {
 							const math::NkVec3f &tl = J[(uint32)S.os[(uint32)osLie[k]].teteIndex];
 							pivotLien = Fv(0.1 * tl.x, 0.1 * tl.y, 0.1 * tl.z);
 						}
@@ -3749,7 +3764,7 @@ namespace nkentseu {
 					if (nLie > 0u) {
 						// ancien, garde (raison : liens eteints rend ce calcul) : local = Rotation(axe, theta, tete) (plus haut)
 						local = Rotation(axe, (1.0 - fDernier) * theta, tete);
-						NkPrintfSortie("RIGLIENS %s liens=%u f_dernier=%.3f\n", ps.nom, nLie, fDernier);
+						NkPrintfSortie("RIGLIENS %s liens=%u f_dernier=%.3f courbe=%d\n", ps.nom, nLie, fDernier, courbe ? 1 : 0);
 					}
 				}
 				// du parent vers l'enfant (passes jusqu'a ce que tout soit fait)
