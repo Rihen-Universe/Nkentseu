@@ -29,7 +29,8 @@
  * @brief NkInvoke : appeler n'importe quel appelable (fonction, membre, foncteur) de la même façon, comme
  *        std::invoke, sans la bibliothèque standard.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkInvoke.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/invoquer.cpp (les fragments de a_compiler/NkInvoke.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkInvoke.md (trace des fragments)
  */
 
 #pragma once

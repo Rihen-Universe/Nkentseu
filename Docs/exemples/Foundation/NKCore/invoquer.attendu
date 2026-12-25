@@ -1,0 +1,17 @@
+Additionner(10, 20) = 30
+par pointeur de fonction : 12
+lambda avec capture : 142
+foncteur : 45
+Bonjour, je suis Alice
+âge par méthode : 31
+âge par membre : 31
+après modification directe : 32
+InvoquerSurement(lambda, 5, "hello") = 25
+lambda (entier, texte) appelable avec ces arguments : oui
+Multiplicateur (entier) appelable avec ces arguments : oui
+Chargé : JournalAppli
+audio (fabrique qui rend rien) : rien
+inconnu : rien
+après deux déclenchements : 5
+membre appelé : code 404, message introuvable
+fonction par rappel : 42
