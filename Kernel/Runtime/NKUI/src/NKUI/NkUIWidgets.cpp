@@ -1476,14 +1476,33 @@ namespace nkentseu {
 			//     nkentseu::NkSnprintf(buf, sizeof(buf), "%s##0", label);
 			// Le libellé reste affiché ; l'identifiant devient « <label>0 », comme « <label>1 » pour le second.
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%s##%s0", label, label);
-			SetNextWidth(ctx, ls, width > 0 ? width * 0.5f : 0);
-			changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f", width > 0 ? width * 0.5f : 0,
-								   valueOpts);
-			SameLine(ctx, ls, 0, 4.f);
+			// (25/12/2026) Le second curseur était posé par SameLine, qui dans un nœud ne fait que décaler le curseur
+			// de 4 pixels depuis le début de la ligne (Free et Column n'avancent qu'en y) : il recouvrait le premier,
+			// et en Column SetNextWidth n'agit pas, si bien que le premier prenait toute la largeur (banc
+			// tests/TestSliderFloat2Rangee.cpp). Ancien code :
+			//     SetNextWidth(ctx, ls, width > 0 ? width * 0.5f : 0);
+			//     changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f",
+			//                            width > 0 ? width * 0.5f : 0, valueOpts);
+			//     SameLine(ctx, ls, 0, 4.f);
+			//     nkentseu::NkSnprintf(buf, sizeof(buf), "##%s1", label);
+			//     SetNextWidth(ctx, ls, width > 0 ? width * 0.5f : 0);
+			//     changed |= SliderFloat(ctx, ls, dl, font, buf, values[1], vmin, vmax, "%.2f",
+			//                            width > 0 ? width * 0.5f : 0, valueOpts);
+			// Les deux curseurs vont maintenant dans une rangée (BeginRow, comme LabelValue), qui avance en x quel que
+			// soit le nœud parent. Chacun reçoit la moitié de la largeur donnée, ou, avec 0, la moitié de la place qui
+			// reste à droite du curseur, moins l'espacement entre les deux.
+			const int32 profondeur = ls.depth;
+			BeginRow(ctx, ls);
+			NkUILayoutNode *rangee = (ls.depth > profondeur) ? ls.Top() : nullptr;
+			const float32 total = width > 0 ? width : (rangee ? rangee->bounds.w : 0.f);
+			float32 moitie = (total - ctx.theme.metrics.itemSpacing) * 0.5f;
+			if (moitie < 0.f)
+				moitie = 0.f; // pas de place connue : SliderFloat prend sa largeur par défaut
+			changed |= SliderFloat(ctx, ls, dl, font, buf, values[0], vmin, vmax, "%.2f", moitie, valueOpts);
 			nkentseu::NkSnprintf(buf, sizeof(buf), "##%s1", label);
-			SetNextWidth(ctx, ls, width > 0 ? width * 0.5f : 0);
-			changed |= SliderFloat(ctx, ls, dl, font, buf, values[1], vmin, vmax, "%.2f", width > 0 ? width * 0.5f : 0,
-								   valueOpts);
+			changed |= SliderFloat(ctx, ls, dl, font, buf, values[1], vmin, vmax, "%.2f", moitie, valueOpts);
+			if (rangee)
+				EndRow(ctx, ls); // seulement si BeginRow a bien empilé (pile pleine : on ne dépile pas le parent)
 			return changed;
 		}
 

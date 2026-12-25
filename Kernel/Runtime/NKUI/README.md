@@ -44,12 +44,14 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUI::SliderFloat2` donnait au premier curseur l'identifiant « 0 », partagé par tous les SliderFloat2 d'une
   fenêtre ; il devient `<label>0` (`tests/TestSliderFloat2Ids.cpp`) ;
 - `NkUICPURenderer::SavePNG` écrivait un fichier PPM ; elle écrit un vrai PNG au chemin donné, l'ancien écrivain
-  est gardé sous `SavePPM` (`tests/TestSavePng.cpp`).
+  est gardé sous `SavePPM` (`tests/TestSavePng.cpp`) ;
+- `NkUI::SliderFloat2` posait son second curseur avec `SameLine`, qui dans un nœud ne fait que décaler de
+  4 pixels depuis le début de la ligne : il recouvrait le premier (l'ancienne note parlait à tort d'une largeur
+  nulle) ; les deux curseurs vont dans une rangée et se partagent la largeur (`tests/TestSliderFloat2Rangee.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
   leur confient n'apparaissent pas ;
-- `NkUI::SliderFloat2` : avec une largeur 0 dans un nœud de mise en page, ses curseurs ont une largeur nulle ;
 - `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons ; `NkUI::Combo` ne défile pas au-delà de 8 éléments.
 
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.

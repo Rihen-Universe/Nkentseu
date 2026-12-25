@@ -533,8 +533,8 @@ namespace nkentseu {
 				 * @param values Tableau d'au moins deux réels, lus et modifiés.
 				 * @param vmin Borne basse.
 				 * @param vmax Borne haute.
-				 * @param width Largeur totale, partagée en deux. Avec 0, dans un nœud de mise en page, chaque curseur
-				 *              reçoit une largeur fixe nulle (défaut connu) : donner une largeur.
+				 * @param width Largeur totale, partagée en deux moitiés côte à côte (dans une rangée). Avec 0, les deux
+				 *              moitiés se partagent la place qui reste à droite du curseur.
 				 * @param valueOpts Affichage de la valeur des deux curseurs.
 				 * @return Vrai si l'un des deux a changé.
 				 */
