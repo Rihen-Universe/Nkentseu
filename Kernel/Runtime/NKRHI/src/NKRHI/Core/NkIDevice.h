@@ -230,7 +230,8 @@ namespace nkentseu {
 			NkFenceHandle frameFence; // signalé quand le GPU a fini ce frame
 	};
 
-	// NkISwapchain — définie dans NkISwapchain.h (interface multi-fenêtre optionnelle).
+	// NkISwapchain — esquissée dans NkISwapchain.h (interface multi-fenêtre optionnelle), rangé le 25/12/2026 dans
+	// NKRHI/hors_service/ : il ne compilait pas et personne ne l'incluait (voir son LISEZMOI.md).
 	// Pour le cas standard mono-fenêtre, le device gère son swapchain en interne
 	// via BeginFrame / SubmitAndPresent / EndFrame / OnResize.
 

@@ -307,7 +307,8 @@ touche que le backend Vulkan.
 - Use case : optimisation perf VSM + AO
 
 ### `NkISwapchain` multi-fenêtre
-- Interface esquissée ([NkISwapchain.h](src/NKRHI/Core/NkISwapchain.h))
+- Interface esquissée ([NkISwapchain.h](hors_service/NkISwapchain.h), rangée hors service le 25/12/2026 :
+  elle redéfinissait `NkSwapchainDesc` de `NkDescs.h` ; voir [son LISEZMOI](hors_service/LISEZMOI.md))
   + `NkIDevice::CreateSwapchain/DestroySwapchain` retournent `nullptr` par
   défaut
 - Actuellement chaque device gère 1 swapchain interne
