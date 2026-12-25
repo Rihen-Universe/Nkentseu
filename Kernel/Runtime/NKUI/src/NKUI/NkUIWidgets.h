@@ -744,15 +744,16 @@ namespace nkentseu {
 										const char *label, NkColor &col, float32 size = 20.f) noexcept;
 				/**
 				 * @fn ColorPicker
-				 * @brief Bouchon : dessine une roue de teintes en lisant r, g et b comme teinte, saturation et valeur ;
-				 *        aucune interaction.
+				 * @brief Sélecteur de couleur, carré de colorPickerW de côté plus 30 pixels : une roue (teinte par
+				 *        l'angle, saturation par la distance au centre) et, dessous, une barre de valeur. Un clic dans
+				 *        l'une ou l'autre puis un glisser règlent la couleur.
 				 * @param ctx Contexte de l'interface.
 				 * @param ls Pile de mise en page.
 				 * @param dl Liste de dessin.
-				 * @param font Police (inutilisée).
-				 * @param label Libellé (inutilisé).
-				 * @param col Couleur lue, jamais modifiée.
-				 * @return Toujours faux.
+				 * @param font Police (inutilisée : rien n'est écrit).
+				 * @param label Libellé, qui ne sert qu'à l'identifiant (« Texte » ou « Texte##id »).
+				 * @param col Couleur lue et modifiée ; son alpha est gardé.
+				 * @return Vrai à l'image où la couleur a changé.
 				 */
 				static bool ColorPicker(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 										const char *label, NkColor &col) noexcept;

@@ -52,10 +52,13 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
   défile à la molette, avec une barre, et seul ce qui est dans le cadre se survole (`tests/TestComboDefile.cpp`) ;
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinaient rien (les étiquettes de `NkUIGizmo` et de
   `NkUIViewport3D` manquaient) ; ils dessinent avec une police du gestionnaire `fonts`, que `NkUIContext::Init`
-  pose sur ses calques (`tests/TestAddText.cpp`).
+  pose sur ses calques (`tests/TestAddText.cpp`) ;
+- `NkUI::ColorPicker` ne réagissait à rien et lisait r, g et b comme teinte, saturation et valeur ; c'est un vrai
+  sélecteur (roue : teinte par l'angle, saturation par la distance ; barre de valeur dessous)
+  (`tests/TestColorPicker.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
-- `NkUI::ColorPicker` et `NkUIFontNKFont` sont des bouchons.
+- `NkUIFontNKFont` est un bouchon (ses trois fonctions rendent faux) : charger par `NkUIFontManager`.
 
 Ce document explique l architecture de `NKUI`, les responsabilites de chaque fichier, le cycle frame par frame, les points sensibles (focus, input, clipping, scroll, rendu), et une methode de debug pour corriger les bugs sans casser ce qui fonctionne.
 

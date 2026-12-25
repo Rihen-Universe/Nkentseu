@@ -2459,16 +2459,185 @@ namespace nkentseu {
 		}
 
 		// ---------------------------------------------------------------------
-		// ColorPicker (simplifié)
+		// ColorPicker
 		// ---------------------------------------------------------------------
+
+		// ── ColorPicker : teinte, saturation et valeur (TSV), toutes trois de 0 à 1 ──────────────────────────────
+		static uint8 NkPickerOctet(float32 x) noexcept {
+			const float32 c = x < 0.f ? 0.f : (x > 1.f ? 1.f : x);
+			return static_cast<uint8>(c * 255.f + 0.5f);
+		}
+
+		static NkColor NkPickerTsvVersCouleur(float32 h, float32 s, float32 v, uint8 alpha) noexcept {
+			h -= ::floorf(h); // teinte ramenée dans [0, 1)
+			const float32 h6 = h * 6.f;
+			const int32 secteur = static_cast<int32>(h6) % 6;
+			const float32 f = h6 - ::floorf(h6);
+			const float32 p = v * (1.f - s);
+			const float32 q = v * (1.f - s * f);
+			const float32 t = v * (1.f - s * (1.f - f));
+			float32 r = v, g = t, b = p;
+			switch (secteur) {
+				case 0:
+					r = v;
+					g = t;
+					b = p;
+					break;
+				case 1:
+					r = q;
+					g = v;
+					b = p;
+					break;
+				case 2:
+					r = p;
+					g = v;
+					b = t;
+					break;
+				case 3:
+					r = p;
+					g = q;
+					b = v;
+					break;
+				case 4:
+					r = t;
+					g = p;
+					b = v;
+					break;
+				default:
+					r = v;
+					g = p;
+					b = q;
+					break;
+			}
+			return NkColor(NkPickerOctet(r), NkPickerOctet(g), NkPickerOctet(b), alpha);
+		}
+
+		static void NkPickerCouleurVersTsv(const NkColor &c, float32 &h, float32 &s, float32 &v) noexcept {
+			const float32 r = c.r / 255.f, g = c.g / 255.f, b = c.b / 255.f;
+			const float32 mx = ::fmaxf(r, ::fmaxf(g, b));
+			const float32 d = mx - ::fminf(r, ::fminf(g, b));
+			v = mx;
+			s = (mx > 0.f) ? d / mx : 0.f;
+			h = 0.f;
+			if (d <= 0.f)
+				return;
+			if (r >= g && r >= b)
+				h = (g - b) / d;
+			else if (g >= b)
+				h = 2.f + (b - r) / d;
+			else
+				h = 4.f + (r - g) / d;
+			h /= 6.f;
+			if (h < 0.f)
+				h += 1.f;
+		}
+
+		// Teinte et saturation gardées d'une image à l'autre : le gris perd la teinte, le noir aussi la saturation.
+		struct NkPickerTsv {
+				float32 h = 0.f;
+				float32 s = 0.f;
+		};
 
 		bool NkUI::ColorPicker(NkUIContext &ctx, NkUILayoutStack &ls, NkUIDrawList &dl, NkUIFont &font,
 							   const char *label, NkColor &col) noexcept {
+			(void)font;
 			const float32 sz = ctx.theme.metrics.colorPickerW;
 			const NkRect r = NkUILayout::NextItemRect(ctx, ls, sz, sz + 30);
-			dl.AddColorWheel(r, col.r / 255.f, col.g / 255.f, col.b / 255.f);
+			// (25/12/2026) ColorPicker était un bouchon : il dessinait une roue en lisant r, g et b comme teinte,
+			// saturation et valeur, ne réagissait à rien et rendait toujours faux (banc tests/TestColorPicker.cpp).
+			// Ancien code (après NextItemRect) :
+			//     dl.AddColorWheel(r, col.r / 255.f, col.g / 255.f, col.b / 255.f);
+			//     NkUILayout::AdvanceItem(ctx, ls, r);
+			//     return false; // interaction complète en session suivante
+			// Maintenant : une roue (teinte par l'angle, saturation par la distance au centre) et, dessous, une barre
+			// de valeur ; un clic dans l'une ou l'autre puis un glisser règlent la couleur, dont l'alpha est gardé.
+			const NkUILabelParts lp = NkParseLabel(label);
+			const NkUIID id = ResolveLabelID(ctx, ls, lp);
+			const NkUIID idBarre = NkHashInt(1, id);
+			const bool canInteract = WindowAllowsInputForWidget(ctx, ctx.currentWindowId, id);
+
+			const float32 cote = r.w < sz ? r.w : sz;
+			const NkVec2 c = {r.x + cote * 0.5f, r.y + cote * 0.5f};
+			const float32 rayon = cote * 0.5f;
+			const NkRect barre = {r.x, r.y + cote + 8.f, cote, 16.f};
+
+			static NkWidgetStateStore<NkPickerTsv, 256> sTsvStore;
+			NkPickerTsv &memo = AccessWidgetState(sTsvStore, id, NkPickerTsv{});
+			float32 h = 0.f, s = 0.f, v = 0.f;
+			NkPickerCouleurVersTsv(col, h, s, v);
+			if (s <= 0.f || v <= 0.f)
+				h = memo.h;
+			if (v <= 0.f)
+				s = memo.s;
+
+			bool changed = false;
+			const NkVec2 m = ctx.input.mousePos;
+			const float32 dx = m.x - c.x, dy = m.y - c.y;
+			const float32 dist = ::sqrtf(dx * dx + dy * dy);
+			if (canInteract && ctx.activeId == NKUI_ID_NONE && ctx.IsMouseClicked(0)) {
+				if (dist <= rayon) {
+					ctx.ConsumeMouseClick(0);
+					ctx.SetActive(id);
+				} else if (ctx.IsHovered(barre)) {
+					ctx.ConsumeMouseClick(0);
+					ctx.SetActive(idBarre);
+				}
+			}
+			if (ctx.IsActive(id)) {
+				if (ctx.input.mouseDown[0]) {
+					if (dist > 0.5f) { // au centre même, l'angle ne dit rien : la teinte reste
+						float32 a = ::atan2f(dy, dx) / (2.f * NKUI_PI);
+						if (a < 0.f)
+							a += 1.f;
+						h = a;
+					}
+					s = ::fminf(1.f, dist / rayon);
+					changed = true;
+				} else {
+					ctx.ClearActive();
+				}
+			} else if (ctx.IsActive(idBarre)) {
+				if (ctx.input.mouseDown[0]) {
+					v = ::fmaxf(0.f, ::fminf(1.f, (m.x - barre.x) / barre.w));
+					changed = true;
+				} else {
+					ctx.ClearActive();
+				}
+			}
+			memo.h = h;
+			memo.s = s;
+			if (changed) {
+				const NkColor neuve = NkPickerTsvVersCouleur(h, s, v, col.a);
+				changed = (neuve.r != col.r || neuve.g != col.g || neuve.b != col.b);
+				col = neuve;
+			}
+
+			// Roue : 8 anneaux (saturation croissante vers le bord) de 36 secteurs de teinte, à la valeur v ; chaque
+			// disque, du plus grand au plus petit, recouvre le centre du précédent.
+			const int32 anneaux = 8;
+			const int32 secteurs = 36;
+			for (int32 k = anneaux; k >= 1; --k) {
+				const float32 sk = static_cast<float32>(k) / anneaux;
+				for (int32 i = 0; i < secteurs; ++i) {
+					const float32 a0 = static_cast<float32>(i) / secteurs * 2.f * NKUI_PI;
+					const float32 a1 = static_cast<float32>(i + 1) / secteurs * 2.f * NKUI_PI;
+					const float32 hi = (static_cast<float32>(i) + 0.5f) / secteurs;
+					dl.AddArcFilled(c, rayon * sk, a0, a1, NkPickerTsvVersCouleur(hi, sk, v, 255));
+				}
+			}
+			const float32 ang = h * 2.f * NKUI_PI;
+			const NkVec2 repere = {c.x + ::cosf(ang) * s * rayon, c.y + ::sinf(ang) * s * rayon};
+			dl.AddCircle(repere, 5.f, v > 0.5f ? NkColor::Black : NkColor::White, 2.f);
+
+			// Barre de valeur : du noir à la couleur pleine (v = 1), avec un repère à v.
+			const NkColor pleine = NkPickerTsvVersCouleur(h, s, 1.f, 255);
+			dl.AddRectFilledMultiColor(barre, NkColor::Black, pleine, pleine, NkColor::Black);
+			dl.AddRect(barre, ctx.theme.colors.border, 1.f);
+			const float32 xv = barre.x + v * barre.w;
+			dl.AddRectFilled({xv - 1.5f, barre.y - 2.f, 3.f, barre.h + 4.f}, ctx.theme.colors.textPrimary);
+
 			NkUILayout::AdvanceItem(ctx, ls, r);
-			return false; // interaction complète en session suivante
+			return changed;
 		}
 
 		// ---------------------------------------------------------------------
