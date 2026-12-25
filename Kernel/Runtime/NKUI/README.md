@@ -34,7 +34,9 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUIDrawList::AddEllipse` débordait son tableau local à partir de 256 segments ; borné à 255
   (`tests/TestEllipseSegments.cpp`) ;
 - `NkUIDrawList::PopClipRect` dépilait un vrai niveau pour un `PushClipRect` au-delà du 32e (qui n'empile rien) ;
-  ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestPileDecoupe.cpp`).
+  ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestPileDecoupe.cpp`) ;
+- `NkUIDrawList::AddImageRounded` ignorait son rayon ; elle arrondit maintenant les coins
+  (`tests/TestImageArrondie.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`

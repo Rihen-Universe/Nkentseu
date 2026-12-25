@@ -567,9 +567,68 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint) noexcept {
-			// Clip avec un masque arrondi — implémentation simplifiée
-			(void)radius;
-			AddImage(texId, dst, {0, 0}, {1, 1}, tint);
+			// (25/12/2026) L'ancienne version ignorait radius (banc tests/TestImageArrondie.cpp) :
+			//     // Clip avec un masque arrondi — implémentation simplifiée
+			//     (void)radius;
+			//     AddImage(texId, dst, {0, 0}, {1, 1}, tint);
+			// Elle trace maintenant le rectangle arrondi (PathRect) en éventail texturé depuis le centre, chaque
+			// sommet prenant la coordonnée de texture de sa position dans l'image.
+			const float32 demi = (dst.w < dst.h ? dst.w : dst.h) * 0.5f;
+			const float32 r = radius < demi ? radius : demi;
+			if (r <= 0.5f) {
+				AddImage(texId, dst, {0, 0}, {1, 1}, tint);
+				return;
+			}
+			if (tint.a <= 1)
+				return; // alpha threshold, comme AddImage
+			const NkRect clip = GetClipRect();
+			const NkRect clipped = NkRectIntersect(dst, clip);
+			if (clipped.w <= 0 || clipped.h <= 0)
+				return;
+			if (IsOccluded(clipped))
+				return;
+
+			// Même commande texturée qu'AddImage (fusion avec la précédente si même texture et même découpe).
+			bool merged = false;
+			if (cmdCount > 0) {
+				const NkUIDrawCmd &prev = cmds[cmdCount - 1];
+				merged = prev.type == NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris && prev.texId == texId &&
+						 prev.clipRect.x == clip.x && prev.clipRect.y == clip.y && prev.clipRect.w == clip.w &&
+						 prev.clipRect.h == clip.h;
+			}
+			if (!merged) {
+				if (cmdCount >= cmdCap)
+					return;
+				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Textured_Tris;
+				cmds[cmdCount].texId = texId;
+				cmds[cmdCount].idxOffset = idxCount;
+				cmds[cmdCount].idxCount = 0;
+				cmds[cmdCount].clipRect = clip;
+				++cmdCount;
+			}
+
+			PathClear();
+			PathRect(dst, r);
+			const int32 n = pathCount;
+			if (n < 3) {
+				pathCount = 0;
+				return;
+			}
+			ReserveVtx(static_cast<uint32>(n) + 1);
+			ReserveIdx(static_cast<uint32>(n) * 3);
+			const float32 invW = 1.f / dst.w;
+			const float32 invH = 1.f / dst.h;
+			const uint32 centre = VtxWrite({dst.x + dst.w * 0.5f, dst.y + dst.h * 0.5f}, {0.5f, 0.5f}, tint);
+			for (int32 i = 0; i < n; ++i) {
+				const NkVec2 p = pathPts[i];
+				VtxWrite(p, {(p.x - dst.x) * invW, (p.y - dst.y) * invH}, tint);
+			}
+			for (int32 i = 0; i < n; ++i) {
+				const uint32 a = centre + 1 + static_cast<uint32>(i);
+				const uint32 b = centre + 1 + static_cast<uint32>((i + 1) % n);
+				IdxWrite(centre, a, b);
+			}
+			pathCount = 0;
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────

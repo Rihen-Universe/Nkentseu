@@ -393,12 +393,13 @@ namespace nkentseu {
 							  NkColor tint = NkColor::White) noexcept;
 				/**
 				 * @fn AddImageRounded
-				 * @brief Image texturée ; les coins ne sont PAS arrondis : radius est ignoré et l'appel revient
-				 *        à AddImage.
+				 * @brief Image texturée aux coins arrondis : un éventail de triangles qui suit le rectangle arrondi,
+				 *        chaque sommet prenant la coordonnée de texture de sa position (toute l'image, de 0 à 1).
 				 * @param texId Identifiant de texture, propre au dorsal de rendu.
-				 * @param dst Rectangle de destination en pixels.
-				 * @param radius Ignoré pour l'instant.
-				 * @param tint Teinte multipliée.
+				 * @param dst Rectangle de destination en pixels ; vide ou hors découpe, rien n'est dessiné.
+				 * @param radius Rayon des coins en pixels, borné à la moitié du petit côté ; 0,5 ou moins revient à
+				 *               AddImage.
+				 * @param tint Teinte multipliée ; un alpha de 1 ou moins ne dessine rien.
 				 */
 				void AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint = NkColor::White) noexcept;
 
