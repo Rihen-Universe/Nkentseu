@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanShapes.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La géométrie des formes (salles rondes et polygonales, murs en arc, colonnes, coupoles, toits en pente,
  * escaliers tournants) et la volée des escaliers droits : une forme a un seul contour, partout.
  * @note Les unités, l'arrondi des contours courbes et le découpage des arcs : Docs/reference/fr/NKPlan/NkPlanShapes.md
@@ -20,6 +21,7 @@ namespace nkentseu {
 		static constexpr double NK_PLAN_PI = 3.14159265358979323846;
 
 		/**
+		 * @fn NkPlanSin
 		 * @brief Le sinus (celui de NKMath).
 		 * @param a L'angle, en radians.
 		 * @return Son sinus.
@@ -27,6 +29,7 @@ namespace nkentseu {
 		double NkPlanSin(double a);
 
 		/**
+		 * @fn NkPlanCos
 		 * @brief Le cosinus (celui de NKMath).
 		 * @param a L'angle, en radians.
 		 * @return Son cosinus.
@@ -34,6 +37,7 @@ namespace nkentseu {
 		double NkPlanCos(double a);
 
 		/**
+		 * @fn NkPlanSqrt
 		 * @brief La racine carrée (celle de NKMath), nulle pour un argument négatif ou nul.
 		 * @param v La valeur.
 		 * @return Sa racine carrée ; 0 si v <= 0.
@@ -41,6 +45,7 @@ namespace nkentseu {
 		double NkPlanSqrt(double v);
 
 		/**
+		 * @fn NkPlanAsin
 		 * @brief L'arc sinus (celui de NKMath), l'argument borné à [-1, 1].
 		 * @param v La valeur ; ramenée à -1 ou à 1 si elle sort de l'intervalle.
 		 * @return L'angle, en radians, dans [-pi/2, pi/2].
@@ -48,6 +53,7 @@ namespace nkentseu {
 		double NkPlanAsin(double v);
 
 		/**
+		 * @fn NkPlanRadians
 		 * @brief Un angle du plan en radians.
 		 * @param a L'angle, en dix-millièmes de degré (l'unité des angles du format).
 		 * @return L'angle, en radians.
@@ -57,6 +63,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkPlanRound
 		 * @brief L'arrondi d'un réel à l'entier le plus proche, la moitié loin de zéro (les demi-unités de la maquette).
 		 * @param v Le réel.
 		 * @return L'entier le plus proche.
@@ -66,6 +73,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn NkPlanSegments
 		 * @brief Le nombre de segments d'un arc : au prorata de NK_PLAN_SEGMENTS_PER_TURN pour un tour, deux au moins.
 		 * @param sweep L'angle balayé par l'arc, en radians (son signe ne compte pas).
 		 * @return Le nombre de segments, au moins 2.
@@ -73,6 +81,7 @@ namespace nkentseu {
 		nk_int32 NkPlanSegments(double sweep);
 
 		/**
+		 * @fn NkPlanShapeThickness
 		 * @brief L'épaisseur du mur d'une forme : celle qui est écrite (« ep »), sinon celle des murs extérieurs.
 		 * @param doc Le plan.
 		 * @param f   La forme.
@@ -81,6 +90,7 @@ namespace nkentseu {
 		nk_int64 NkPlanShapeThickness(const NkPlanDocument &doc, const NkPlanShape &f);
 
 		/**
+		 * @fn NkPlanShapeRadius
 		 * @brief Le rayon de l'axe du mur d'une salle ronde.
 		 * @param f La forme.
 		 * @return Le rayon, en unités (0,1 mm). Sous la mutation « forme_cercle_diametre », la moitié (contre-épreuve).
@@ -88,6 +98,7 @@ namespace nkentseu {
 		nk_int64 NkPlanShapeRadius(const NkPlanShape &f);
 
 		/**
+		 * @fn NkPlanShapeOutline
 		 * @brief Le contour d'une salle, en demi-unités, dans le sens trigonométrique, rentré d'une distance donnée.
 		 * Un cercle donne NK_PLAN_SEGMENTS_PER_TURN sommets ; un polygone, ses sommets décalés (côtés parallèles,
 		 * angles vifs).
@@ -99,6 +110,7 @@ namespace nkentseu {
 		void NkPlanShapeOutline(const NkPlanShape &f, nk_int64 insetHalf, NkVector<NkPlanPoint> &output);
 
 		/**
+		 * @fn NkPlanShapeFloor
 		 * @brief Le sol d'une salle : son contour au nu intérieur du mur.
 		 * @param doc    Le plan (l'épaisseur des murs extérieurs, si la forme n'écrit pas la sienne).
 		 * @param f      La forme.
@@ -108,6 +120,7 @@ namespace nkentseu {
 		void NkPlanShapeFloor(const NkPlanDocument &doc, const NkPlanShape &f, NkVector<NkPlanPoint> &output);
 
 		/**
+		 * @fn NkPlanAreaHalfUnits
 		 * @brief L'aire d'un polygone simple.
 		 * @param p Ses sommets, en demi-unités.
 		 * @return L'aire, en m² : positive si les sommets tournent dans le sens trigonométrique, négative sinon.
@@ -115,6 +128,7 @@ namespace nkentseu {
 		double NkPlanAreaHalfUnits(const NkVector<NkPlanPoint> &p);
 
 		/**
+		 * @fn NkPlanUnionAreaHalfUnits
 		 * @brief L'aire de l'union de polygones simples : les chevauchements sont comptés une fois (deux pièces voisines
 		 * élargies de leur demi-mur se recouvrent sur le mur qui les sépare).
 		 * @param polys Les polygones, sommets en demi-unités.
@@ -123,6 +137,7 @@ namespace nkentseu {
 		double NkPlanUnionAreaHalfUnits(const NkVector<NkVector<NkPlanPoint>> &polys);
 
 		/**
+		 * @fn NkPlanStraightStairSteps
 		 * @brief Le nombre de marches d'un escalier droit qui monte d'un niveau : 18 cm de hauteur de marche au plus,
 		 * 8 marches au moins.
 		 * @param n Le niveau (sa hauteur d'étage).
@@ -131,6 +146,7 @@ namespace nkentseu {
 		nk_int64 NkPlanStraightStairSteps(const NkPlanLevel &n);
 
 		/**
+		 * @fn NkPlanStraightFlight
 		 * @brief La volée d'un escalier droit (une pièce « escalier » ou « escalier_ext »), la même pour le dessin et la
 		 * maquette.
 		 * @param doc        Le plan (épaisseurs des murs, ouvertures).
@@ -148,6 +164,7 @@ namespace nkentseu {
 							   const NkPlanRoom &q, NkPlanRect &R, bool &longY, bool &towardPlus);
 
 		/**
+		 * @fn NkPlanOpeningBounds
 		 * @brief Les bornes angulaires d'une ouverture courbe sur sa forme, de part et d'autre de son milieu.
 		 * @param f  La forme qui porte l'ouverture.
 		 * @param o  L'ouverture (son angle et sa largeur).
@@ -157,6 +174,7 @@ namespace nkentseu {
 		void NkPlanOpeningBounds(const NkPlanShape &f, const NkPlanCurvedOpening &o, double &t0, double &t1);
 
 		/**
+		 * @struct NkPlanPolySide
 		 * @brief Un côté d'une salle polygonale, rempli par NkPlanPolySideAt : son axe, sa direction, sa normale, les
 		 * coins de son mur et la zone où une ouverture peut se poser. Longueurs en demi-unités.
 		 */
@@ -173,6 +191,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPlanPolySideAt
 		 * @brief Un côté d'une salle polygonale, dans l'ordre écrit des sommets.
 		 * @param f    La forme (une salle polygonale).
 		 * @param side Le rang du côté, à partir de 1 : le côté 1 va du 1er sommet au 2e.
@@ -184,6 +203,7 @@ namespace nkentseu {
 		bool NkPlanPolySideAt(const NkPlanShape &f, nk_int32 side, nk_int64 e, NkPlanPolySide &c);
 
 		/**
+		 * @fn NkPlanSidePoint
 		 * @brief Un point le long d'un côté, décalé vers le dehors.
 		 * @param c Le côté.
 		 * @param s La distance à A le long du côté, en demi-unités.

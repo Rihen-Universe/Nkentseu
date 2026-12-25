@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanDrawing.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le dessin 2D d'un plan : une feuille A3 SVG par niveau (pièces colorées par usage, murs, ouvertures, cotes,
  * surfaces nettes, cartouche), le plan de masse, et le dossier HTML qui les assemble pour l'impression.
  * @note Ce que montre chaque feuille, et les attributs relus par le banc : Docs/reference/fr/NKPlan/NkPlanDrawing.md
@@ -13,6 +14,7 @@ namespace nkentseu {
 	namespace plan {
 
 		/**
+		 * @fn NkPlanSvgLevel
 		 * @brief La feuille SVG d'un niveau, à l'échelle de NkPlanLevelScale, sans les traits des coupes.
 		 * @param doc      Le plan.
 		 * @param building L'indice du bâtiment dans doc.buildings.
@@ -24,6 +26,7 @@ namespace nkentseu {
 		NkString NkPlanSvgLevel(const NkPlanDocument &doc, nk_size building, nk_size level, nk_int32 number, nk_int32 total);
 
 		/**
+		 * @fn NkPlanSvgLevelWithSections
 		 * @brief La même feuille que NkPlanSvgLevel, qui porte aussi, sur demande, les traits des coupes A (x = xA) et
 		 * B (y = yB).
 		 * @param doc      Le plan.
@@ -40,6 +43,7 @@ namespace nkentseu {
 									   nk_int64 xA, nk_int64 yB);
 
 		/**
+		 * @fn NkPlanSvgSitePlan
 		 * @brief Le plan de masse : le terrain, la rue le long du côté écrit (sud par défaut), l'emprise au sol de
 		 * chaque bâtiment, ses reculs aux quatre limites et le coefficient d'emprise au sol.
 		 * @param doc    Le plan ; il doit avoir un terrain (doc.hasTerrain).
@@ -83,6 +87,7 @@ namespace nkentseu {
 		NkString NkPlanHtmlDrawingSet(const NkPlanDocument &doc);
 
 		/**
+		 * @fn NkPlanLevelScale
 		 * @brief L'échelle d'un niveau : la plus grande (de 1:50 à 1:1000) à laquelle il tient dans la zone de dessin.
 		 * @param n Le niveau.
 		 * @return Le dénominateur de l'échelle : 100 pour 1:100 ; 100 pour un niveau sans pièce ; 1000 pour un niveau
@@ -91,6 +96,7 @@ namespace nkentseu {
 		nk_int64 NkPlanLevelScale(const NkPlanLevel &n);
 
 		/**
+		 * @struct NkPlanFurnitureItem
 		 * @brief Un meuble ou un appareil de la table des usages.
 		 */
 		struct NkPlanFurnitureItem {
@@ -99,6 +105,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPlanFurnitureOf
 		 * @brief La table des usages : les meubles d'une pièce, d'après son type et, pour une pièce d'eau, son nom
 		 * (buanderie : lave-linge et évier, jamais de douche ; WC ; bain ; douche).
 		 * @param q      La pièce.

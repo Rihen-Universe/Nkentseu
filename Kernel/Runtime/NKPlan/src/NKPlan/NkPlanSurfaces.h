@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanSurfaces.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les murs déduits des pièces et les surfaces nettes, tout en entiers : coordonnées doublées (la
  * demi-épaisseur tombe juste), aires en quarts (1 quart = 0,25 unité², soit 0,25e-8 m²).
  * @note La loi de déduction des murs, pas à pas : Docs/reference/fr/NKPlan/NkPlanSurfaces.md
@@ -13,6 +14,7 @@ namespace nkentseu {
 	namespace plan {
 
 		/**
+		 * @fn NkPlanIsOpenType
 		 * @brief Dit si un type de pièce est ouvert (aucun mur vers dehors).
 		 * @param doc  Le plan : sa liste « ouverts » si elle est écrite, sinon celle par défaut (porche, loggia,
 		 *             terrasse, vide, escalier_ext, cuisine_ext).
@@ -22,6 +24,7 @@ namespace nkentseu {
 		bool NkPlanIsOpenType(const NkPlanDocument &doc, const NkString &type);
 
 		/**
+		 * @enum NkPlanWallKind
 		 * @brief Le genre d'un mur déduit : il choisit son épaisseur.
 		 */
 		enum class NkPlanWallKind : nk_uint8 {
@@ -31,6 +34,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanDerivedWall
 		 * @brief Un mur déduit des pièces d'un niveau : sa ligne, son étendue, son genre et les pièces qu'il sépare.
 		 */
 		struct NkPlanDerivedWall {
@@ -43,6 +47,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPlanWalls
 		 * @brief Les murs d'un niveau, déduits de ses pièces : un mur extérieur vers dehors, une cloison entre deux
 		 * pièces fermées, rien entre deux pièces ouvertes, les segments voisins fusionnés.
 		 * @param doc    Le plan (épaisseurs, types ouverts, paires « sans_mur » et « muret », pleins).
@@ -52,6 +57,7 @@ namespace nkentseu {
 		void NkPlanWalls(const NkPlanDocument &doc, const NkPlanLevel &n, NkVector<NkPlanDerivedWall> &output);
 
 		/**
+		 * @fn NkPlanAreaMinus
 		 * @brief L'aire de l'union de rectangles moins l'union d'obstacles.
 		 * @param rects2 Les rectangles, en coordonnées doublées.
 		 * @param obst2  Les obstacles (les murs), en coordonnées doublées.
@@ -60,6 +66,7 @@ namespace nkentseu {
 		nk_int64 NkPlanAreaMinus(const NkVector<NkPlanRect> &rects2, const NkVector<NkPlanRect> &obst2);
 
 		/**
+		 * @fn NkPlanSurfaces
 		 * @brief Les surfaces nettes des pièces d'un niveau : l'union des rectangles de chaque pièce moins l'union de
 		 * tous les murs du niveau.
 		 * @param doc      Le plan.
@@ -69,6 +76,7 @@ namespace nkentseu {
 		void NkPlanSurfaces(const NkPlanDocument &doc, const NkPlanLevel &n, NkVector<nk_int64> &quarters);
 
 		/**
+		 * @fn NkPlanQuartersText
 		 * @brief Une surface en m², au millionième de m² près, avec un point et six décimales (« 45.552000 ») : pour les
 		 * relevés et les bancs.
 		 * @param quarters La surface, en quarts (négative permise).
@@ -77,6 +85,7 @@ namespace nkentseu {
 		NkString NkPlanQuartersText(nk_int64 quarters);
 
 		/**
+		 * @fn NkPlanQuartersFr
 		 * @brief Une surface en m² à deux décimales, à la française (« 45,55 ») : pour les phrases.
 		 * @param quarters La surface, en quarts (négative permise).
 		 * @return Le texte, arrondi au plus proche.

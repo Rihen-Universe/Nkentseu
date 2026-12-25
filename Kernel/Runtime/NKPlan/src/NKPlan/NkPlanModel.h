@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanModel.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La maquette 3D d'un plan : murs déduits extrudés, ouvertures percées, dalles, toits, escaliers et formes,
  * faits de boîtes disjointes et de solides convexes fermés ; export OBJ et MTL, vues axonométriques.
  * @note Les unités (la demi-unité, 0,05 mm), le repère de l'OBJ et les choix de construction :
@@ -23,6 +24,7 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_LOW_WALL_HEIGHT = 10000;
 
 		/**
+		 * @enum NkPlanBoxKind
 		 * @brief La nature d'une boîte ou d'un solide de la maquette : elle choisit sa matière et sa couleur dans les
 		 * vues.
 		 */
@@ -69,6 +71,7 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_PARAPET_HEIGHT = 5000;
 
 		/**
+		 * @struct NkPlanBox
 		 * @brief Une boîte de la maquette, alignée sur les axes : un maillage fermé de 12 triangles tournés vers
 		 * l'extérieur. Deux boîtes ne se chevauchent jamais.
 		 */
@@ -80,6 +83,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanVertex3
 		 * @brief Un sommet de solide, en demi-unités (0,05 mm).
 		 */
 		struct NkPlanVertex3 {
@@ -87,6 +91,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanSolid
 		 * @brief Un solide convexe fermé : un segment de mur courbe, une marche tournante, une cellule de coupole, un
 		 * pan de toit. Deux solides d'une même forme ne se chevauchent pas : le volume d'une forme est la somme des
 		 * leurs.
@@ -106,6 +111,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanModel
 		 * @brief La maquette 3D d'un document, remplie par NkPlanBuildModel : ses objets OBJ, ses boîtes, ses solides et
 		 * le compte des ouvertures percées.
 		 */
@@ -121,6 +127,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPlanBuildModel
 		 * @brief Construit la maquette de tout le document : chaque niveau de chaque bâtiment, posé à sa hauteur.
 		 * @param doc Le plan lu.
 		 * @param m   Remplacée entièrement par la maquette (son contenu d'avant est perdu).
@@ -129,6 +136,7 @@ namespace nkentseu {
 		void NkPlanBuildModel(const NkPlanDocument &doc, NkPlanModel &m);
 
 		/**
+		 * @fn NkPlanModelObj
 		 * @brief Le texte OBJ de la maquette, en mètres, Y vers le haut (X = x, Y = z, Z = -y : l'orientation des faces
 		 * est gardée).
 		 * @param doc    Le plan (son titre va dans l'en-tête du fichier).
@@ -139,6 +147,7 @@ namespace nkentseu {
 		NkString NkPlanModelObj(const NkPlanDocument &doc, const NkPlanModel &m, const char *mtllib = nullptr);
 
 		/**
+		 * @fn NkPlanModelMtl
 		 * @brief Le .mtl des matières que la maquette emploie (Kd, Pr), à écrire à côté du .obj sous le même nom.
 		 * @param m La maquette.
 		 * @return Le texte complet du fichier .mtl.
@@ -146,6 +155,7 @@ namespace nkentseu {
 		NkString NkPlanModelMtl(const NkPlanModel &m);
 
 		/**
+		 * @fn NkPlanModelViews
 		 * @brief Une page HTML à regarder : une vue axonométrique ombrée et filaire par niveau, sans les plafonds.
 		 * @param doc Le plan (son titre est celui de la page).
 		 * @param m   La maquette, construite par NkPlanBuildModel sur ce plan.

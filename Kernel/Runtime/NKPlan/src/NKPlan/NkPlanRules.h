@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanRules.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les règles d'un plan vérifiées comme un banc : un plan qui viole une règle est rouge, avec la raison et
  * l'endroit (recouvrements, trous, surfaces minimales, largeur des circulations).
  * @note Le trou se mesure dans la boîte de CHAQUE BLOC de pièces qui se touchent : deux bâtisses séparées d'un même
@@ -15,6 +16,7 @@ namespace nkentseu {
 	namespace plan {
 
 		/**
+		 * @struct NkPlanDeviation
 		 * @brief Un écart à une règle : le nom de la règle et la phrase qui dit où, quoi et combien.
 		 */
 		struct NkPlanDeviation {
@@ -27,6 +29,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @fn NkPlanCheckRooms
 		 * @brief Le contrôle « pieces » sur tous les niveaux de tous les bâtiments : aucun recouvrement, aucun trou,
 		 * chambres et pièces d'eau à leur surface minimale, circulations à leur largeur minimale.
 		 * @param doc        Le plan lu. Une règle dont la valeur n'y est pas écrite (« regle chambre_min 10 ») n'est

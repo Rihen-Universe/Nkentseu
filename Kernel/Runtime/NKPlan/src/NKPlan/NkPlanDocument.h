@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanDocument.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le format texte des plans (.nkplan) : le document en mémoire, son lecteur strict et son écrivain, qui se
  * relisent à l'identique. Un plan se décrit en données ; le dessin, les surfaces, les règles et la maquette en sortent.
  * @note Le format ligne à ligne, avec un exemple complet : Docs/reference/fr/NKPlan/NkPlanDocument.md
@@ -28,6 +29,7 @@ namespace nkentseu {
 		static constexpr nk_int32 NK_PLAN_VERSION = 3;
 
 		/**
+		 * @enum NkPlanOrientation
 		 * @brief L'orientation d'un mur ou d'une ouverture.
 		 */
 		enum class NkPlanOrientation : nk_uint8 {
@@ -36,6 +38,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanPoint
 		 * @brief Un point du plan, en unités (0,1 mm) ; dans la géométrie des formes, en demi-unités.
 		 */
 		struct NkPlanPoint {
@@ -43,6 +46,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanRect
 		 * @brief Un rectangle aligné sur les axes, x0 < x1 et y0 < y1.
 		 */
 		struct NkPlanRect {
@@ -50,6 +54,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanValue
 		 * @brief Une valeur nommée du programme (« besoin ») ou des règles (« regle ») : un ou plusieurs nombres.
 		 */
 		struct NkPlanValue {
@@ -58,6 +63,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanRoom
 		 * @brief Une pièce : un ou plusieurs rectangles (une pièce en L), un type (chambre, eau, circ, sejour, terrasse...).
 		 */
 		struct NkPlanRoom {
@@ -76,6 +82,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanPair
 		 * @brief Deux pièces citées ensemble (« sans_mur », « muret »).
 		 */
 		struct NkPlanPair {
@@ -84,6 +91,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanSolidWall
 		 * @brief Un mur plein forcé entre une pièce ouverte et l'extérieur (« plein »).
 		 */
 		struct NkPlanSolidWall {
@@ -94,6 +102,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanDoor
 		 * @brief Une porte, sur le mur entre « a » et « b » (b peut être « dehors »).
 		 */
 		struct NkPlanDoor {
@@ -110,6 +119,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanWindow
 		 * @brief Une fenêtre d'une pièce.
 		 */
 		struct NkPlanWindow {
@@ -122,6 +132,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanDimension
 		 * @brief Une ligne de cote écrite dans le plan (« cote x0 y0 x1 y1 decalage d »).
 		 */
 		struct NkPlanDimension {
@@ -131,6 +142,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkPlanShapeKind
 		 * @brief Le genre d'une forme (version 3 du format).
 		 */
 		enum class NkPlanShapeKind : nk_uint8 {
@@ -146,6 +158,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanShape
 		 * @brief Une forme d'un niveau (version 3 du format). Les champs qui ne servent pas à son genre restent à zéro.
 		 * Longueurs en unités, angles en dix-millièmes de degré.
 		 */
@@ -177,6 +190,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanCurvedOpening
 		 * @brief Une porte ou une fenêtre dans un mur courbe (le mur d'une salle ronde ou un mur en arc), ou dans un côté
 		 * d'une salle polygonale (version 3 du format).
 		 */
@@ -203,6 +217,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanLevel
 		 * @brief Un niveau d'un bâtiment : sa hauteur, ses pièces, ses ouvertures, ses cotes et ses formes. Les murs ne
 		 * s'y écrivent pas : ils se déduisent des pièces (NkPlanWalls).
 		 */
@@ -220,6 +235,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanBuilding
 		 * @brief Un bâtiment : ses niveaux, et, si elle est écrite, son emprise.
 		 */
 		struct NkPlanBuilding {
@@ -230,6 +246,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanTerrain
 		 * @brief Le terrain d'un plan (« terrain ») : ses dimensions, la rue et le nord.
 		 */
 		struct NkPlanTerrain {
@@ -248,6 +265,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanDocument
 		 * @brief Le document entier : ce que NkPlanRead remplit et ce que NkPlanWrite écrit.
 		 */
 		struct NkPlanDocument {
@@ -273,6 +291,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @struct NkPlanError
 		 * @brief Ce que rend un lecteur qui refuse : la ligne fautive et la phrase.
 		 */
 		struct NkPlanError {
@@ -281,6 +300,7 @@ namespace nkentseu {
 		};
 
 		/**
+		 * @enum NkPlanMutation
 		 * @brief Les contre-épreuves des bancs : chacune casse volontairement une loi, pour prouver qu'un banc la voit.
 		 * @note Choisie par la variable d'environnement NK_PLAN_MUTATION (NkPlanActiveMutation) ; aucune en usage
 		 *       normal.
@@ -349,6 +369,7 @@ namespace nkentseu {
 													 ///< deux bâtisses séparées d'un même niveau faisaient un faux « trou »)
 		};
 		/**
+		 * @fn NkPlanActiveMutation
 		 * @brief La contre-épreuve active, lue dans la variable d'environnement NK_PLAN_MUTATION (sa valeur est le nom
 		 * français de la mutation, « lecteur_laxiste » par exemple).
 		 * @return La mutation ; NK_PlanMutation_None si la variable est absente ou inconnue.
@@ -360,6 +381,7 @@ namespace nkentseu {
 		// Les nombres : des dix-millièmes, écrits et relus sans flottant.
 
 		/**
+		 * @fn NkPlanNumberText
 		 * @brief Écrit une longueur en mètres : « 12.3456 », « 0.12 », « -1 » (zéros de fin retirés).
 		 * @param v La valeur, en dix-millièmes (unités du plan).
 		 * @return Le texte, avec un point décimal ; relu par NkPlanParseNumber, il redonne v.
@@ -367,6 +389,7 @@ namespace nkentseu {
 		NkString NkPlanNumberText(nk_int64 v);
 
 		/**
+		 * @fn NkPlanParseNumber
 		 * @brief Lit un nombre écrit avec un point décimal (« -12.5 »), en dix-millièmes.
 		 * @param text   Le texte, terminé par un zéro ; tout le texte doit être le nombre.
 		 * @param output Reçoit la valeur, en dix-millièmes (« 12.5 » donne 125 000).
@@ -377,6 +400,7 @@ namespace nkentseu {
 		// La lecture et l'écriture : un fichier abîmé est refusé, jamais deviné.
 
 		/**
+		 * @fn NkPlanRead
 		 * @brief Lit un document depuis son texte.
 		 * @param text   Le texte UTF-8 (une marque d'ordre des octets en tête est permise) ; il n'a pas à finir par un
 		 *               zéro.
@@ -390,6 +414,7 @@ namespace nkentseu {
 		bool NkPlanRead(const char *text, nk_size length, NkPlanDocument &doc, NkPlanError &error);
 
 		/**
+		 * @fn NkPlanWrite
 		 * @brief Écrit le document sous sa forme canonique, celle que relit NkPlanRead.
 		 * @param doc Le document.
 		 * @return Le texte complet, à la version du document, montée seulement si son contenu l'exige (« monte » : 2 ;
@@ -398,6 +423,7 @@ namespace nkentseu {
 		NkString NkPlanWrite(const NkPlanDocument &doc);
 
 		/**
+		 * @fn NkPlanReadFile
 		 * @brief Lit un fichier .nkplan (NKFileSystem), puis son texte par NkPlanRead.
 		 * @param path  Le chemin du fichier.
 		 * @param doc   Remplacé par le document lu.
@@ -407,6 +433,7 @@ namespace nkentseu {
 		bool NkPlanReadFile(const char *path, NkPlanDocument &doc, NkPlanError &error);
 
 		/**
+		 * @fn NkPlanWriteFile
 		 * @brief Écrit un fichier .nkplan : le texte de NkPlanWrite, octet pour octet (NKFileSystem).
 		 * @param path Le chemin du fichier, remplacé s'il existe.
 		 * @param doc  Le document.
@@ -415,6 +442,7 @@ namespace nkentseu {
 		bool NkPlanWriteFile(const char *path, const NkPlanDocument &doc);
 
 		/**
+		 * @fn NkPlanEqual
 		 * @brief Compare deux documents sur tout ce qui s'écrit (les numéros de ligne ne comptent pas).
 		 * @param a     Le premier document.
 		 * @param b     Le second.
@@ -427,6 +455,7 @@ namespace nkentseu {
 		// Les accès.
 
 		/**
+		 * @fn NkPlanRule
 		 * @brief La valeur d'une règle (« regle <nom> <nombre> »).
 		 * @param doc    Le plan.
 		 * @param key    Le nom de la règle (« chambre_min »...).
@@ -436,6 +465,7 @@ namespace nkentseu {
 		bool NkPlanRule(const NkPlanDocument &doc, const char *key, nk_int64 &output);
 
 		/**
+		 * @fn NkPlanRoomIndex
 		 * @brief Cherche une pièce par son identifiant dans un niveau.
 		 * @param n  Le niveau.
 		 * @param id L'identifiant de la pièce.
@@ -444,6 +474,7 @@ namespace nkentseu {
 		nk_int32 NkPlanRoomIndex(const NkPlanLevel &n, const NkString &id);
 
 		/**
+		 * @fn NkPlanShapeIndex
 		 * @brief Cherche une forme par son identifiant dans un niveau (version 3 du format).
 		 * @param n  Le niveau.
 		 * @param id L'identifiant de la forme.

@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanElevations.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les façades et les coupes d'un bâtiment : deux feuilles A3 tirées de la maquette 3D, donc du plan (une
  * façade ne suppose jamais une hauteur d'étage).
  * @note Ce que montre chaque feuille, et les attributs relus par le banc : Docs/reference/fr/NKPlan/NkPlanElevations.md
@@ -14,6 +15,7 @@ namespace nkentseu {
 	namespace plan {
 
 		/**
+		 * @fn NkPlanSvgFacades
 		 * @brief La feuille SVG des quatre façades d'un bâtiment, vues de face à une échelle commune : ce qui est
 		 * devant cache ce qui est derrière.
 		 * @param doc      Le plan.
@@ -27,6 +29,7 @@ namespace nkentseu {
 								  nk_int32 total);
 
 		/**
+		 * @fn NkPlanSvgSections
 		 * @brief La feuille SVG des deux coupes d'un bâtiment : A (plan x constant, vue vers -x) et B (plan y constant,
 		 * vue vers +y). Ce que le plan coupe est noirci, ce qui est au-delà est vu en élévation.
 		 * @param doc      Le plan.
@@ -40,6 +43,7 @@ namespace nkentseu {
 								 nk_int32 total);
 
 		/**
+		 * @fn NkPlanSectionPlanes
 		 * @brief Les plans des coupes que NkPlanSvgSections choisit : par l'escalier s'il y en a un, sinon par le
 		 * milieu, jamais sur une face de mur.
 		 * @param doc      Le plan.

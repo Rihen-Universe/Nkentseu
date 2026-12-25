@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkPlanSheet.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête INTERNE du module : la feuille A3 à la charte Rihen (repère, textes, cotes, usages, cadre et
  * cartouche), partagée par le dessin des niveaux et par les façades et les coupes. Les autres modules ne l'incluent
  * pas : leur porte est NkPlanDrawing.h.
@@ -42,6 +43,7 @@ namespace nkentseu {
 			inline constexpr nk_int64 kScales[] = {50, 75, 100, 125, 150, 200, 250, 500, 1000};
 
 			/**
+			 * @fn DivRound
 			 * @brief La division entière arrondie au plus proche, la moitié loin de zéro.
 			 * @param a Le dividende.
 			 * @param b Le diviseur, strictement positif.
@@ -52,6 +54,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn IntText
 			 * @brief Un entier écrit en texte (« 12 », « -3 »).
 			 * @param v L'entier.
 			 * @return Son texte.
@@ -61,6 +64,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn C
 			 * @brief Une coordonnée de la feuille en millimètres, pour un attribut SVG : « 123.45 », « 7.5 », « 12 ».
 			 * @param c La coordonnée, en centièmes de millimètre.
 			 * @return Son texte, zéros de fin retirés.
@@ -83,6 +87,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Meters
 			 * @brief Une longueur réelle en mètres à deux décimales, à la française (« 4,85 »).
 			 * @param u La longueur, en unités du plan (0,1 mm).
 			 * @return Son texte, arrondi au centimètre.
@@ -98,6 +103,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn M2Attribute
 			 * @brief Une surface en m² à quatre décimales, avec un point (l'attribut data-surface, comme le prototype).
 			 * @param quarters La surface, en quarts (positive).
 			 * @return Son texte, arrondi au dix-millième de m².
@@ -116,6 +122,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Xml
 			 * @brief Échappe un texte pour le XML (SVG, HTML) : &, <, > et le guillemet.
 			 * @param t Le texte.
 			 * @return Le texte échappé.
@@ -140,6 +147,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Lines
 			 * @brief Les lignes d'un nom écrit sur plusieurs lignes (« Salle\nd'eau »).
 			 * @param t Le nom.
 			 * @param L Vidé, puis rempli d'une chaîne par ligne (au moins une).
@@ -159,6 +167,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn SingleLine
 			 * @brief Un nom sur une seule ligne : chaque retour à la ligne devient une espace.
 			 * @param t Le nom.
 			 * @return Le nom sur une ligne.
@@ -174,6 +183,7 @@ namespace nkentseu {
 			// Les usages : le nom affiché, la couleur du sol et son motif, par type de pièce.
 
 			/**
+			 * @struct Usage
 			 * @brief L'usage d'un type de pièce sur la feuille (chaînes statiques, jamais libérées).
 			 */
 			struct Usage {
@@ -216,6 +226,7 @@ namespace nkentseu {
 			inline constexpr Usage kOther = {"", "", "#ECECEC", nullptr};
 
 			/**
+			 * @fn UsageOf
 			 * @brief L'usage d'un type de pièce.
 			 * @param type Le type, tel qu'il s'écrit dans le plan.
 			 * @return Son usage dans kUses ; kOther (gris, sans nom) pour un type inconnu.
@@ -230,6 +241,7 @@ namespace nkentseu {
 			// La feuille et son repère.
 
 			/**
+			 * @struct Sheet
 			 * @brief Une feuille SVG en cours d'écriture, et son repère : un point réel (unités du plan, y vers le nord)
 			 * devient un point de la feuille (centièmes de millimètre, y vers le bas) à l'échelle 1:scale.
 			 */
@@ -238,6 +250,7 @@ namespace nkentseu {
 				nk_int64 scale = 100, ox = 0, oy = 0; ///< le dénominateur de l'échelle ; l'origine réelle sur la feuille
 
 				/**
+				 * @fn X
 				 * @brief Un x réel sur la feuille.
 				 * @param u Le x, en unités du plan.
 				 * @return Le x de la feuille, en centièmes de millimètre.
@@ -247,6 +260,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Y
 				 * @brief Un y réel sur la feuille (le y de la feuille descend).
 				 * @param u Le y, en unités du plan.
 				 * @return Le y de la feuille, en centièmes de millimètre.
@@ -256,6 +270,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn L
 				 * @brief Une longueur réelle sur la feuille.
 				 * @param u La longueur, en unités du plan.
 				 * @return La longueur sur la feuille, en centièmes de millimètre.
@@ -265,6 +280,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn RectF
 				 * @brief Écrit un rectangle donné en coordonnées de la feuille.
 				 * @param x          Son coin haut gauche, en centièmes de millimètre.
 				 * @param y          Idem.
@@ -279,6 +295,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn Rect
 				 * @brief Écrit un rectangle réel.
 				 * @param r          Le rectangle, en unités du plan.
 				 * @param background Sa couleur de remplissage.
@@ -289,6 +306,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn PolyF
 				 * @brief Écrit un polygone donné en coordonnées de la feuille.
 				 * @param xy         Les coordonnées à la suite : x0, y0, x1, y1... (centièmes de millimètre).
 				 * @param background Sa couleur de remplissage.
@@ -304,6 +322,7 @@ namespace nkentseu {
 					o += NkString("\" fill=\"") + background + "\"" + extra + "/>\n";
 				}
 				/**
+				 * @fn PolyHalfUnits
 				 * @brief Écrit un polygone réel donné en demi-unités (les contours des formes).
 				 * @param p          Ses sommets, en demi-unités du plan.
 				 * @param background Sa couleur de remplissage.
@@ -319,6 +338,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn LineF
 				 * @brief Écrit un trait donné en coordonnées de la feuille.
 				 * @param x1    Son premier bout, en centièmes de millimètre.
 				 * @param y1    Idem.
@@ -335,6 +355,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn TextF
 				 * @brief Écrit un texte en coordonnées de la feuille (échappé pour le XML).
 				 * @param x        Son point d'ancrage, en centièmes de millimètre.
 				 * @param y        Idem (la ligne de base).
@@ -358,6 +379,7 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @fn DimensionF
 				 * @brief Écrit une cote horizontale ou verticale en coordonnées de la feuille : le trait, deux traits
 				 * obliques aux bouts et le texte au milieu.
 				 * @param a          Le premier bout, le long de la cote, en centièmes de millimètre.
@@ -383,6 +405,7 @@ namespace nkentseu {
 			};
 
 			/**
+			 * @fn Sort
 			 * @brief Trie des entiers par ordre croissant et retire les doublons.
 			 * @param v Les entiers, triés et dédoublonnés en place.
 			 */
@@ -404,6 +427,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn ShapeExtent
 			 * @brief Le rectangle qui contient une forme : son cercle entier pour un arc, le toit avec son débord,
 			 * l'escalier tournant à son rayon extérieur.
 			 * @param f La forme (une salle polygonale a au moins un sommet).
@@ -436,6 +460,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Box
 			 * @brief Le rectangle englobant d'un niveau : ses pièces et ses formes.
 			 * @param n  Le niveau.
 			 * @param bb Reçoit le rectangle, en unités du plan.
@@ -473,6 +498,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn In
 			 * @brief La pièce qui contient un point.
 			 * @param n Le niveau.
 			 * @param x Le x du point, en unités du plan.
@@ -490,6 +516,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Point
 			 * @brief Un point réel le long d'un mur, donné par sa ligne et sa position le long du mur.
 			 * @param s   L'orientation du mur.
 			 * @param pos La ligne du mur (x d'un mur vertical, y d'un mur horizontal), en unités du plan.
@@ -517,6 +544,7 @@ namespace nkentseu {
 				"stroke=\"#000\" stroke-opacity=\"0.28\" stroke-width=\"0.15\" fill=\"none\"/></pattern>\n";
 
 			/**
+			 * @fn FrameAndTitleBlock
 			 * @brief Écrit ce qui est commun à toutes les feuilles du dossier (niveaux, façades, coupes) : le cadre, le
 			 * titre et son sous-titre, le nord (si le plan a un terrain), l'échelle graphique de 5 m et le cartouche
 			 * « RIHEN · NKPlan » avec le numéro de la page.
