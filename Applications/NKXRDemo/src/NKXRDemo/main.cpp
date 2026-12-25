@@ -763,7 +763,9 @@ int nkmain(const NkEntryState &state) {
 				NkSceneContext sctx;
 				sctx.camera = CameraFromXrView(views[e], worldOffset);
 				sctx.time = animTime;
-				sctx.ambientIntensity = 0.15f;
+				// Ancienne ligne (25/12) : champ déprécié, jamais lu par le moteur (voir NkSceneContext.h) ; l'écrire
+				// n'avait aucun effet et coûtait un avertissement. La passer par SetIBLStrength changerait l'image.
+				// sctx.ambientIntensity = 0.15f;
 				NkLightDesc sun;
 				sun.type = NkLightType::NK_DIRECTIONAL;
 				sun.direction = { -0.4f, -1.f, -0.3f };

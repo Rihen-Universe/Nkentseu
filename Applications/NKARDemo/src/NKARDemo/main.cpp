@@ -1123,7 +1123,9 @@ int nkmain(const NkEntryState &state) {
 		NkSceneContext sctx;
 		sctx.camera = NkCamera3D(camData);
 		sctx.time = total;
-		sctx.ambientIntensity = 0.45f;
+		// Ancienne ligne (25/12) : champ déprécié, jamais lu par le moteur (voir NkSceneContext.h) ; l'écrire
+		// n'avait aucun effet et coûtait un avertissement. La passer par SetIBLStrength changerait l'image.
+		// sctx.ambientIntensity = 0.45f;
 		NkLightDesc key;
 		key.type = NkLightType::NK_DIRECTIONAL;
 		key.direction = { -0.3f, -0.7f, -0.6f };
