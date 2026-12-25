@@ -1,0 +1,214 @@
+module	kind	old_name	new_name	scope	note
+# NKECS : noms francais -> anglais (nkcharacter-modele-16, 24/12/2026), appliquee par nk_rename.py --table.
+NKECS	enum	nkentseu::ecs::NkParallelCommandBuffer::Genre	CommandKind		
+NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Ajouter	NK_CommandKind_Add		
+NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Appeler	NK_CommandKind_Call		
+NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Creer	NK_CommandKind_Create		
+NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Detruire	NK_CommandKind_Destroy		
+NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Retirer	NK_CommandKind_Remove		
+NKECS	field	Lien::cible	target	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	field	Lien::poids	weight	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	field	NkBancPoids::valeur	value	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	field	nkentseu::ecs::NkGameplayEventBus::RawCall::utilisateur	userData		
+NKECS	field	nkentseu::ecs::NkGameplayEventBus::RawEntry::utilisateur	userData		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Cache::epoque	epoch		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Cache::fil	threadBuffer		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Cache::tampon	commandBuffer		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Commande::cle	key		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Commande::entite	entity		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Commande::genre	kind		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Commande::rang	index		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Fil::commandes	commands		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Fil::crees	created		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Fil::rang	index		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Ref::cle	key		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Ref::fil	threadBuffer		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::Ref::rang	index		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::mDerniersFils	mLastThreadBuffers		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::mEpoque	mEpoch		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::mFils	mThreadBuffers		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::mNbFils	mThreadBufferCount		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::mReelles	mRealEntities		
+NKECS	field	nkentseu::ecs::NkParallelCommandBuffer::mSautees	mSkipped		
+NKECS	field	nkentseu::ecs::NkScheduler::SystemEntry::cree	created		
+NKECS	field	nkentseu::ecs::NkScheduler::mMonde	mWorld		
+NKECS	field	nkentseu::ecs::serialization::NkEntityRefReader::mNeuves	mNewIds		
+NKECS	field	nkentseu::ecs::serialization::NkEntityRefStats::horsFichier	outsideFile		
+NKECS	field	nkentseu::ecs::serialization::NkEntityRefStats::liees	linked		
+NKECS	field	nkentseu::ecs::serialization::NkEntityRefStats::nulles	nulls		
+NKECS	field	nkentseu::ecs::serialization::NkEntityRefWriter::mNombre	mCount		
+NKECS	function	Cas_f1	Case_f1	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	function	Cas_f2	Case_f2	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	function	Cas_h1	Case_h1	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Cas_h2	Case_h2	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Cas_h3	Case_h3	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Cas_h4	Case_h4	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Cas_h5	Case_h5	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Cas_h6	Case_h6	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Contient	Contains	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	Rang	IndexOf	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	function	nkentseu::ecs::(anonymous)::AdresseDans	AddressIn	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	function	nkentseu::ecs::(anonymous)::EcrireComposant	WriteComponent	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	function	nkentseu::ecs::NkWorld::MarqueurVide	EmptyMarker		
+NKECS	function	nkentseu::ecs::detail::NkSystemTypeKeyBrut	NkSystemTypeKeyRaw		
+NKECS	function	nkentseu::ecs::reflect::NkMemesNoms	NkSameNames		
+NKECS	function	nkentseu::ecs::serialization::detail::ContientRefs	ContainsRefs		
+NKECS	function	nkentseu::ecs::serialization::detail::EcrireRefs	WriteRefs		
+NKECS	function	nkentseu::ecs::serialization::detail::EntierDe	IntegerOf		
+NKECS	function	nkentseu::ecs::serialization::detail::LireRefs	ReadRefs		
+NKECS	function	nkentseu::ecs::serialization::detail::RefLocale	LocalRef		
+NKECS	function	nkentseu::ecs::serialization::detail::RefNeuve	NewRef		
+NKECS	function	nkentseu::ecs::serialization::detail::SousClasse	NestedType		
+NKECS	function	nkentseu::ecs::serialization::detail::TableauEntites	EntityArrayLength		
+NKECS	function	nkentseu::ecs::serialization::detail::TypeEntite	EntityIdType		
+NKECS	local	Cas_f1()::vivantes	alive	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	local	Cas_f2()::invalides	invalid	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	local	Cas_f2()::plusGrand	largest	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	local	Cas_f2()::premierTour	firstRound	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	local	Cas_h3()::autre	other	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	local	Cas_h3()::enfants	children	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	local	Cas_h4()::enfants	children	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	local	Cas_h5()::voisin	neighbor	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	local	Cas_h6()::enfants	children	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	local	Scenario()::alea	rng	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	local	Scenario()::vivants	alive	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	local	TestEntityRefTable()::ancienne	old	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::brut	raw	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::ecrit	written	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::la	linkA	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::lien	link	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::liste	list	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::neuve	newId	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::neuves	newIds	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::peuple	populated	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::relu	reread	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::trois	three	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestEntityRefTable()::une	one	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	local	TestRegistration()::fNb	fChildCount	Kernel/Runtime/NKECS/tests/test_reflect_bridge.cpp	
+NKECS	local	nkentseu::ecs::NkCollectDescendants()::enfants	children	Kernel/Runtime/NKECS/src/NKECS/Hierarchy/NkHierarchy.h	
+NKECS	local	nkentseu::ecs::NkCollectDescendants()::niveau	level	Kernel/Runtime/NKECS/src/NKECS/Hierarchy/NkHierarchy.h	
+NKECS	local	nkentseu::ecs::NkCollectDescendants()::suivant	next	Kernel/Runtime/NKECS/src/NKECS/Hierarchy/NkHierarchy.h	
+NKECS	local	nkentseu::ecs::NkDestroyRecursive()::tous	all	Kernel/Runtime/NKECS/src/NKECS/Hierarchy/NkHierarchy.h	
+NKECS	local	nkentseu::ecs::NkGameplayEventBus::Emit()::bruts	rawCalls	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	local	nkentseu::ecs::NkGameplayEventBus::Emit()::nbBruts	rawCount	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	local	nkentseu::ecs::NkGameplayEventBus::EmitRaw()::bruts	rawCalls	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	local	nkentseu::ecs::NkGameplayEventBus::EmitRaw()::canal	channel	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	local	nkentseu::ecs::NkGameplayEventBus::EmitRaw()::nbBruts	rawCount	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	local	nkentseu::ecs::NkGameplayEventBus::UnsubscribeRaw()::cherche	wantedId	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	local	nkentseu::ecs::NkJobPool::NkJobPool()::coeurs	cores	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Add()::soi	self	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::CreateEntity()::fil	threadBuffer	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::CreateEntity()::verrou	guard	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::MonFil()::fil	threadBuffer	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::MonFil()::verrou	guard	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Playback()::fil	threadBuffer	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Playback()::jouees	played	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Playback()::ordre	order	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Playback()::reelle	real	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Pousser()::fil	threadBuffer	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Pousser()::verrou	guard	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::ProchaineEpoque()::sEpoques	sEpochs	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkParallelCommandBuffer::Resoudre()::fil	threadBuffer	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	local	nkentseu::ecs::NkScheduler::AddLambda()::brut	raw	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	local	nkentseu::ecs::NkScheduler::AddSystem()::brut	raw	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	local	nkentseu::ecs::NkScheduler::RegisterSystem()::ajoute	added	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	local	nkentseu::ecs::NkSetParent()::lien	link	Kernel/Runtime/NKECS/src/NKECS/Hierarchy/NkHierarchy.h	
+NKECS	local	nkentseu::ecs::NkTypeRegistry::RegisterDynamic()::existant	existing	Kernel/Runtime/NKECS/src/NKECS/Core/NkTypeRegistry.h	
+NKECS	local	nkentseu::ecs::NkWorld::FlushDeferred()::enCours	inProgress	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::FlushDeferred()::kMaxLots	kMaxBatches	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::FlushDeferred()::lot	batch	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::ForEachRaw()::(lambda)::operator()()::lignes	rows	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::ForEachRaw()::aucun	noneMask	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::ForEachRaw()::requis	required	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::ForEachRaw()::visites	visited	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	local	nkentseu::ecs::NkWorld::MarqueurVide()::sMarqueur	sMarker	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.h	
+NKECS	local	nkentseu::ecs::detail::NkSystemTypeKeyBrut()::sCle	sKey	Kernel/Runtime/NKECS/src/NKECS/System/NkSystem.h	
+NKECS	local	nkentseu::ecs::reflect::NkRegisterComponentReflection()::typeChamp	propType	Kernel/Runtime/NKECS/src/NKECS/Reflect/NkReflectBridge.h	
+NKECS	local	nkentseu::ecs::serialization::DeserializeEntities()::neuves	newIds	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::DeserializeEntities()::sansId	withoutId	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::ForEachEntityRef()::champ	field	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::ForEachEntityRef()::vues	seen	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::NkEntityRefWriter::Ajouter()::deja	already	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::SerializeEntities()::ordre	order	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::EcrireRefs()::champ	field	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::EcrireRefs()::ecrits	written	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::EcrireRefs()::locaux	locals	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::EcrireRefs()::sa	subArchive	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::EcrireRefs()::sous	nested	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::champ	field	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::lisible	readable	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::locaux	locals	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::lus	readItems	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::sa	subArchive	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::sous	nested	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	local	nkentseu::ecs::serialization::detail::LireRefs()::un	single	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::CreerDans	CreateIn		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::DerniersFils	LastThreadBuffers		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::EstProvisoire	IsProvisional		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::MonFil	CurrentThreadBuffer		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::Pousser	Push		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::ProchaineEpoque	NextEpoch		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::Resoudre	Resolve		
+NKECS	method	nkentseu::ecs::NkParallelCommandBuffer::Sautees	Skipped		
+NKECS	method	nkentseu::ecs::NkScheduler::Contient	Contains		
+NKECS	method	nkentseu::ecs::NkScheduler::TrierParPriorite	SortByPriority		
+NKECS	method	nkentseu::ecs::serialization::NkEntityRefReader::Neuve	Lookup		
+NKECS	method	nkentseu::ecs::serialization::NkEntityRefReader::Poser	Assign		
+NKECS	method	nkentseu::ecs::serialization::NkEntityRefReader::Reserver	Reserve		
+NKECS	method	nkentseu::ecs::serialization::NkEntityRefWriter::Ajouter	Add		
+NKECS	method	nkentseu::ecs::serialization::NkEntityRefWriter::Nombre	Count		
+NKECS	parameter	Cas_f1()::ancienne	old	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	parameter	Cas_f2()::ancienne	old	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	parameter	Scenario()::ancienne	old	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	parameter	Verdict()::nom	name	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	parameter	entite	entity	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.h	
+NKECS	parameter	evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	nkentseu::ecs::(anonymous)::EcrireComposant()::valeur	value	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::CallRaw()::appels	calls	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::CallRaw()::appels	calls	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::CallRaw()::evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::CallRaw()::evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::DispatchRawNoLock()::evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::DispatchRawNoLock()::evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::EmitRaw()::evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::EmitRaw()::evenement	event	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::SubscribeRaw()::utilisateur	userData	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	parameter	nkentseu::ecs::NkGameplayEventBus::SubscribeRaw()::utilisateur	userData	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Add()::(lambda)::operator()()::cible	target	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Add()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Add()::valeur	value	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Call()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Call()::commande	command	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::CreateEntity()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::CreerDans()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::CreerDans()::fil	threadBuffer	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Destroy()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Pousser()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Pousser()::genre	kind	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Remove()::(lambda)::operator()()::cible	target	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkParallelCommandBuffer::Remove()::cle	key	Kernel/Runtime/NKECS/src/NKECS/World/NkCommandBuffer.h	
+NKECS	parameter	nkentseu::ecs::NkScheduler::NkSupprimerSysteme::operator()()::systeme	system	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	parameter	nkentseu::ecs::NkWorld::AddRaw()::valeur	value	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	parameter	nkentseu::ecs::NkWorld::AddRaw()::valeur	value	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.h	
+NKECS	parameter	nkentseu::ecs::NkWorld::Defer()::commande	command	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	parameter	nkentseu::ecs::NkWorld::Defer()::commande	command	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.h	
+NKECS	parameter	nkentseu::ecs::NkWorld::ForEachRaw()::utilisateur	userData	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.cpp	
+NKECS	parameter	nkentseu::ecs::NkWorld::ForEachRaw()::utilisateur	userData	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.h	
+NKECS	parameter	nkentseu::ecs::serialization::ForEachEntityRef()::prof	depth	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	parameter	nkentseu::ecs::serialization::NkEntityRefReader::Poser()::neuve	newId	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	parameter	nkentseu::ecs::serialization::detail::ContientRefs()::prof	depth	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	parameter	nkentseu::ecs::serialization::detail::EcrireRefs()::prof	depth	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	parameter	nkentseu::ecs::serialization::detail::LireRefs()::prof	depth	Kernel/Runtime/NKECS/src/NKECS/Serialization/NkEntitySerialization.h	
+NKECS	parameter	utilisateur	userData	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.h	
+NKECS	parameter	utilisateur	userData	Kernel/Runtime/NKECS/src/NKECS/World/NkWorld.h	
+NKECS	struct	Lien	Link	Kernel/Runtime/NKECS/tests/test_entity_serialization.cpp	
+NKECS	struct	NkBancPoids	NkBenchWeight	Kernel/Runtime/NKECS/tests/test_hierarchy.cpp	
+NKECS	struct	nkentseu::ecs::NkParallelCommandBuffer::Commande	Command		
+NKECS	struct	nkentseu::ecs::NkParallelCommandBuffer::Fil	ThreadBuffer		
+NKECS	struct	nkentseu::ecs::NkScheduler::NkSupprimerSysteme	NkSystemDeleter		
+NKECS	variable	kEmpreinteAvant	kFingerprintBefore	Kernel/Runtime/NKECS/tests/test_free_list.cpp	
+NKECS	variable	nkentseu::ecs::NkParallelCommandBuffer::kGenProvisoire	kProvisionalGen		
+NKECS	variable	nkentseu::ecs::NkParallelCommandBuffer::kMaxCreesParFil	kMaxCreatedPerThread		
+NKECS	variable	nkentseu::ecs::NkParallelCommandBuffer::kMaxFils	kMaxThreadBuffers		
+NKECS	variable	nkentseu::ecs::kMarqueRaw	kRawMarker	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
+NKECS	variable	nkentseu::ecs::serialization::detail::kProfondeurRefs	kRefsMaxDepth		

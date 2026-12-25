@@ -23,27 +23,44 @@ namespace nkentseu {
 		// =============================================================================
 		// 2. Alias de types numériques (cohérence avec les conventions du moteur)
 		// =============================================================================
-		using uint8 = nkentseu::uint8;	 // Entier non signé 8 bits
-		using uint16 = nkentseu::uint16; // Entier non signé 16 bits
-		using uint32 = nkentseu::uint32; // Entier non signé 32 bits
-		using uint64 = nkentseu::uint64; // Entier non signé 64 bits
+		/** @brief Entier non signé sur 8 bits (nkentseu::uint8, repris dans ecs). */
+		using uint8 = nkentseu::uint8;
+		/** @brief Entier non signé sur 16 bits (nkentseu::uint16, repris dans ecs). */
+		using uint16 = nkentseu::uint16;
+		/** @brief Entier non signé sur 32 bits (nkentseu::uint32, repris dans ecs). */
+		using uint32 = nkentseu::uint32;
+		/** @brief Entier non signé sur 64 bits (nkentseu::uint64, repris dans ecs). */
+		using uint64 = nkentseu::uint64;
 
-		using int8 = nkentseu::int8;   // Entier signé 8 bits
-		using int16 = nkentseu::int16; // Entier signé 16 bits
-		using int32 = nkentseu::int32; // Entier signé 32 bits
-		using int64 = nkentseu::int64; // Entier signé 64 bits
+		/** @brief Entier signé sur 8 bits (nkentseu::int8, repris dans ecs). */
+		using int8 = nkentseu::int8;
+		/** @brief Entier signé sur 16 bits (nkentseu::int16, repris dans ecs). */
+		using int16 = nkentseu::int16;
+		/** @brief Entier signé sur 32 bits (nkentseu::int32, repris dans ecs). */
+		using int32 = nkentseu::int32;
+		/** @brief Entier signé sur 64 bits (nkentseu::int64, repris dans ecs). */
+		using int64 = nkentseu::int64;
 
-		using usize = nkentseu::usize; // Taille non signée (équivalent std::size_t)
+		/** @brief Taille ou nombre d'éléments, non signé (nkentseu::usize, repris dans ecs). */
+		using usize = nkentseu::usize;
 
-		using float32 = nkentseu::float32; // Flottant simple précision (32 bits)
-		using float64 = nkentseu::float64; // Flottant double précision (64 bits)
+		/** @brief Flottant simple précision, 32 bits (nkentseu::float32, repris dans ecs). */
+		using float32 = nkentseu::float32;
+		/** @brief Flottant double précision, 64 bits (nkentseu::float64, repris dans ecs). */
+		using float64 = nkentseu::float64;
 
 		// =============================================================================
 		// 3. NkEntityId — Identifiant fort d'entité avec protection contre la réutilisation
 		// =============================================================================
-		// Combine un index (position dans un tableau interne) et une génération.
-		// Lorsqu'une entité est détruite, sa génération est incrémentée ; un ancien
-		// identifiant devient automatiquement invalide (dangling entity prevention).
+		/**
+		 * @brief L'identifiant d'une entité : un index dans la table du monde et une génération.
+		 *
+		 * Quand une entité est détruite, la génération de son index augmente : un ancien
+		 * identifiant ne désigne plus rien (NkWorld::IsAlive rend faux), même si l'index sert
+		 * à une nouvelle entité. La génération 0 est réservée à « invalide ».
+		 * @note Exemples non compilés de cet en-tête : Docs/exemples/Runtime/NKECS/a_compiler/NkECSDefines.md
+		 * @ingroup ECSCore
+		 */
 		struct NkEntityId {
 				// --- Constantes de valeurs invalides ---
 				static constexpr uint32 kInvalidIndex = 0xFFFFFFFFu; // Index réservé pour "aucune entité"
@@ -54,18 +71,29 @@ namespace nkentseu {
 				uint32 gen = kInvalidGen;	  // Numéro de génération (incrémenté à chaque destruction)
 
 				// --- Vérification de validité ---
-				// Retourne vrai si l'identifiant correspond à une entité vivante.
+				/**
+				 * @brief Vrai si l'identifiant est bien formé (index et génération non réservés).
+				 * @return true si index != kInvalidIndex et gen != kInvalidGen.
+				 * @note Ne dit pas si l'entité vit encore : seul NkWorld::IsAlive le sait.
+				 */
 				[[nodiscard]] constexpr bool IsValid() const noexcept {
 					return index != kInvalidIndex && gen != kInvalidGen;
 				}
 
 				// --- Sérialisation / désérialisation sur 64 bits ---
-				// Empaquette les 32 bits de gen et les 32 bits d'index dans un uint64.
+				/**
+				 * @brief Range l'identifiant dans un seul entier de 64 bits.
+				 * @return La génération dans les 32 bits hauts, l'index dans les 32 bits bas.
+				 */
 				[[nodiscard]] constexpr uint64 Pack() const noexcept {
 					return (static_cast<uint64>(gen) << 32u) | static_cast<uint64>(index);
 				}
 
-				// Reconstruit un NkEntityId à partir d'une valeur 64 bits.
+				/**
+				 * @brief Reconstruit un identifiant rangé par Pack().
+				 * @param v Valeur de 64 bits : génération en haut, index en bas.
+				 * @return L'identifiant correspondant (Unpack(id.Pack()) == id).
+				 */
 				[[nodiscard]] static constexpr NkEntityId Unpack(uint64 v) noexcept {
 					return {
 						static_cast<uint32>(v & 0xFFFFFFFFu), // Partie basse : index
@@ -74,20 +102,38 @@ namespace nkentseu {
 				}
 
 				// --- Constructeur d'identifiant invalide ---
+				/**
+				 * @brief L'identifiant « aucune entité ».
+				 * @return {kInvalidIndex, kInvalidGen} ; IsValid() y rend false.
+				 */
 				[[nodiscard]] static constexpr NkEntityId Invalid() noexcept {
 					return {kInvalidIndex, kInvalidGen};
 				}
 
 				// --- Opérateurs de comparaison ---
+				/**
+				 * @brief Égalité : même index et même génération.
+				 * @param o Identifiant comparé.
+				 * @return true si les deux champs sont égaux.
+				 */
 				constexpr bool operator==(NkEntityId o) const noexcept {
 					return index == o.index && gen == o.gen;
 				}
 
+				/**
+				 * @brief Différence : l'inverse de operator==.
+				 * @param o Identifiant comparé.
+				 * @return true si l'index ou la génération diffère.
+				 */
 				constexpr bool operator!=(NkEntityId o) const noexcept {
 					return !(*this == o);
 				}
 
-				// Permet d'utiliser NkEntityId comme clé dans un conteneur ordonné.
+				/**
+				 * @brief Ordre total, pour servir de clé dans un conteneur trié.
+				 * @param o Identifiant comparé.
+				 * @return true si Pack() < o.Pack() (génération d'abord, puis index).
+				 */
 				constexpr bool operator<(NkEntityId o) const noexcept {
 					return Pack() < o.Pack();
 				}
@@ -96,14 +142,19 @@ namespace nkentseu {
 		// =============================================================================
 		// 4. Identifiants pour les composants et les archétypes
 		// =============================================================================
-		// NkComponentId : identifiant unique d'un type de composant.
-		// Assigné statiquement via NkComponentTraits<T>::Id().
+		/**
+		 * @brief Le numéro d'un type de composant, donné par NkTypeRegistry à son enregistrement.
+		 * @note Valeur réservée : kInvalidComponentId (0xFFFFFFFF).
+		 */
 		using NkComponentId = uint32;
 
 		// Valeur réservée pour "composant inexistant".
 		static constexpr NkComponentId kInvalidComponentId = 0xFFFFFFFFu;
 
-		// NkArchetypeId : identifiant d'un archétype (combinaison unique de ComponentIds).
+		/**
+		 * @brief Le numéro d'un archétype (une combinaison unique de types de composants).
+		 * @note Valeur réservée : kInvalidArchetypeId (0xFFFFFFFF).
+		 */
 		using NkArchetypeId = uint32;
 
 		// Valeur réservée pour "archétype invalide".
@@ -209,8 +260,13 @@ namespace nkentseu {
 		// =============================================================================
 		// 9. NkSpan — Vue légère sur un tableau contigu (compatibilité C++20)
 		// =============================================================================
-		// Implémentation minimaliste de std::span, utilisée en interne pour passer des
-		// tableaux sans copie. Évite la dépendance à C++20.
+		/**
+		 * @brief Une vue sur un tableau contigu : un pointeur et un nombre d'éléments, sans copie.
+		 * @tparam T Type des éléments (const T pour une vue en lecture).
+		 * @note La vue ne possède rien : le tableau doit vivre plus longtemps qu'elle. Aucun
+		 *       contrôle de bornes.
+		 * @ingroup ECSCore
+		 */
 		template <typename T> struct NkSpan {
 				// Pointeur vers le premier élément.
 				T *data = nullptr;
@@ -225,25 +281,42 @@ namespace nkentseu {
 				constexpr NkSpan(T *d, usize s) noexcept : data(d), size(s) {
 				}
 
-				// Constructeur à partir d'un tableau C-style (déduction de la taille).
+				/**
+				 * @brief Vue sur un tableau C entier ; sa taille N est déduite.
+				 * @param arr Tableau regardé (non copié).
+				 */
 				template <usize N> constexpr NkSpan(T (&arr)[N]) noexcept : data(arr), size(N) {
 				}
 
-				// Itérateurs (compatibles avec les boucles for-range).
+				/**
+				 * @brief Début de la vue, pour une boucle `for (x : vue)`.
+				 * @return Pointeur sur le premier élément (data).
+				 */
 				constexpr T *begin() const noexcept {
 					return data;
 				}
 
+				/**
+				 * @brief Fin de la vue, juste après le dernier élément.
+				 * @return data + size.
+				 */
 				constexpr T *end() const noexcept {
 					return data + size;
 				}
 
-				// Accès à l'élément i (sans vérification de bornes).
+				/**
+				 * @brief Accès à l'élément i, sans contrôle de bornes.
+				 * @param i Position, de 0 à size - 1.
+				 * @return Référence sur data[i].
+				 */
 				constexpr T &operator[](usize i) const noexcept {
 					return data[i];
 				}
 
-				// Teste si la vue est vide.
+				/**
+				 * @brief Vrai si la vue ne contient aucun élément.
+				 * @return true si size == 0.
+				 */
 				constexpr bool empty() const noexcept {
 					return size == 0;
 				}
@@ -251,97 +324,3 @@ namespace nkentseu {
 
 	} // namespace ecs
 } // namespace nkentseu
-
-// =============================================================================
-// EXEMPLES D'UTILISATION DE NKECSDEFINES.H
-// =============================================================================
-//
-// Ce fichier définit les briques de base de l'ECS. Il n'est généralement pas
-// inclus directement (il l'est via NKECS.h), mais il est utile de comprendre
-// comment manipuler ses types.
-//
-// -----------------------------------------------------------------------------
-// Exemple 1 : Manipulation de NkEntityId
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECSDefines.h"
-
-	void ExampleEntityId() {
-		using namespace nkentseu::ecs;
-
-		// Création d'un identifiant valide (index 42, génération 1).
-		NkEntityId id1{42, 1};
-
-		// Test de validité.
-		if (id1.IsValid()) {
-			// Empaquetage dans un uint64 (pratique pour le réseau/sérialisation).
-			uint64 packed = id1.Pack();
-
-			// Reconstruction depuis la valeur empaquetée.
-			NkEntityId id2 = NkEntityId::Unpack(packed);
-
-			// Comparaison.
-			assert(id1 == id2);
-		}
-
-		// Identifiant invalide.
-		NkEntityId invalid = NkEntityId::Invalid();
-		assert(!invalid.IsValid());
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 2 : Utilisation de NkSpan
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECSDefines.h"
-
-	void ExampleSpan() {
-		using namespace nkentseu::ecs;
-
-		int arr[] = {1, 2, 3, 4, 5};
-
-		// Construction d'un span sur un tableau C.
-		NkSpan<int> span(arr);
-
-		// Parcours avec une boucle for-range.
-		for (int& value : span) {
-			value *= 2;
-		}
-
-		// Accès par index.
-		span[0] = 10;
-
-		// Test de vacuité.
-		assert(!span.empty());
-		assert(span.size == 5);
-	}
-*/
-
-// -----------------------------------------------------------------------------
-// Exemple 3 : Assertions et macros
-// -----------------------------------------------------------------------------
-/*
-	#include "NkECS/NkECSDefines.h"
-
-	void ExampleAssertions() {
-		using namespace nkentseu::ecs;
-
-		int* ptr = nullptr;
-
-		// L'assertion échouera et loguera l'erreur via NkLogger.
-		NKECS_ASSERT(ptr != nullptr);
-
-		// Utilisation de NKECS_UNREACHABLE() après un switch exhaustif.
-		enum Color { Red, Green, Blue };
-		Color c = Red;
-		switch (c) {
-			case Red:   break;
-			case Green: break;
-			case Blue:  break;
-			default:    NKECS_UNREACHABLE(); // Ne devrait jamais arriver
-		}
-	}
-*/
-
-// =============================================================================

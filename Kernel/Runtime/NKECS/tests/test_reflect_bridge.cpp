@@ -70,12 +70,12 @@ NK_COMPONENT(Transform)
 
 // Description des champs reflechis (NKECS/Reflect). Types explicites.
 NK_REFLECT_BEGIN(Transform)
-NK_FIELD_EX(px, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(py, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(pz, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(scale, ::nkentseu::ecs::reflect::NkFieldType::Float32)
-NK_FIELD_EX(nbChildren, ::nkentseu::ecs::reflect::NkFieldType::UInt32)
-NK_FIELD_EX(alive, ::nkentseu::ecs::reflect::NkFieldType::Bool)
+NK_FIELD_EX(px, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(py, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(pz, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(scale, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Float_32)
+NK_FIELD_EX(nbChildren, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_U_Int_32)
+NK_FIELD_EX(alive, ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Bool)
 NK_REFLECT_END(Transform)
 
 // =============================================================================
@@ -84,14 +84,14 @@ NK_REFLECT_END(Transform)
 static void TestMapping() {
 	printf("[TEST] FieldType -> TypeCategory mapping\n");
 	using C = ::nkentseu::reflection::NkTypeCategory;
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Float32) == C::NK_TypeCategory_Float_32);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::UInt32) == C::NK_TypeCategory_Uint_32);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Bool) == C::NK_TypeCategory_Bool);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::String) == C::NK_TypeCategory_String);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Enum) == C::NK_TypeCategory_Enum);
-	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::Vec3) == C::NK_TypeCategory_Struct);
-	EXPECT_TRUE(FieldTypeIsScalar(NkFieldType::Float32));
-	EXPECT_TRUE(!FieldTypeIsScalar(NkFieldType::Vec3));
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Float_32) == C::NK_TypeCategory_Float_32);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_U_Int_32) == C::NK_TypeCategory_Uint_32);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Bool) == C::NK_TypeCategory_Bool);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_String) == C::NK_TypeCategory_String);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Enum) == C::NK_TypeCategory_Enum);
+	EXPECT_TRUE(FieldTypeToCategory(NkFieldType::NK_FieldType_Vec_3) == C::NK_TypeCategory_Struct);
+	EXPECT_TRUE(FieldTypeIsScalar(NkFieldType::NK_FieldType_Float_32));
+	EXPECT_TRUE(!FieldTypeIsScalar(NkFieldType::NK_FieldType_Vec_3));
 }
 
 // =============================================================================
@@ -131,10 +131,10 @@ static void TestRegistration() {
 	const NkTypeInfo *info = NkReflectRegistry::Global().Get(NkIdOf<Transform>());
 	EXPECT_TRUE(info != nullptr);
 	const NkFieldInfo *fPx = info != nullptr ? info->FindField("px") : nullptr;
-	const NkFieldInfo *fNb = info != nullptr ? info->FindField("nbChildren") : nullptr;
+	const NkFieldInfo *fChildCount = info != nullptr ? info->FindField("nbChildren") : nullptr;
 	const NkFieldInfo *fAlive = info != nullptr ? info->FindField("alive") : nullptr;
 	EXPECT_TRUE(fPx != nullptr && fPx->size == 4u);
-	EXPECT_TRUE(fNb != nullptr && fNb->size == 4u);
+	EXPECT_TRUE(fChildCount != nullptr && fChildCount->size == 4u);
 	EXPECT_TRUE(fAlive != nullptr && fAlive->size == 1u);
 	EXPECT_TRUE(info != nullptr && info->FindField("inconnu") == nullptr);
 }

@@ -1,0 +1,6 @@
+systèmes enregistrés : 3
+le premier s'appelle : Movement
+OnCreate appelé : 1 fois
+balle en x = 6, pas comptés : 3
+passages de Trail : 3, pas fixes : 2
+après SetEnabled(false) : x = 6, pas comptés : 4

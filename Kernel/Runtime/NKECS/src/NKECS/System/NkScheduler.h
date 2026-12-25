@@ -1,5 +1,12 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #pragma once
+/**
+ * @file NkScheduler.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief L'ordonnanceur des systèmes : ordre par groupes et dépendances, exécution en parallèle quand les accès
+ *        aux composants le permettent.
+ * @ingroup ECSSystems
+ */
 // =============================================================================
 // System/NkScheduler.h
 // Ordonnancement des systèmes ECS avec parallélisme basé sur un DAG.
@@ -43,6 +50,12 @@ namespace nkentseu {
 		// NkJobPool — thread pool minimaliste
 		// -----------------------------------------------------------------------------
 
+		/**
+		 * @brief Un petit groupe de fils de travail : Submit pose un travail, WaitAll attend qu'ils soient tous finis.
+		 * @note Les fils sont créés à la construction et rejoints à la destruction (les travaux en file sont
+		 *       d'abord terminés). Non copiable.
+		 * @ingroup ECSSystems
+		 */
 		class NkJobPool {
 			public:
 				// (ecs-std) Le nombre par défaut : les cœurs logiques moins un, au moins un. L'ancien
@@ -51,8 +64,8 @@ namespace nkentseu {
 				explicit NkJobPool(uint32 threadCount = 0) noexcept {
 					uint32 n = threadCount;
 					if (n == 0u) {
-						const int32 coeurs = static_cast<int32>(platform::NkGetLogicalCoreCount());
-						n = coeurs > 1 ? static_cast<uint32>(coeurs) - 1u : 1u;
+						const int32 cores = static_cast<int32>(platform::NkGetLogicalCoreCount());
+						n = cores > 1 ? static_cast<uint32>(cores) - 1u : 1u;
 					}
 
 					mThreads.Reserve(n);
@@ -74,7 +87,10 @@ namespace nkentseu {
 				NkJobPool(const NkJobPool &) = delete;
 				NkJobPool &operator=(const NkJobPool &) = delete;
 
-				// Soumet un job. Retourne immédiatement.
+				/**
+				 * @brief Met un travail en file et rend la main tout de suite ; un fil libre le prendra.
+				 * @param job Fonction à exécuter sur un fil de travail (déplacée dans la file).
+				 */
 				void Submit(NkFunction<void()> job) noexcept {
 					{
 						threading::NkScopedLockMutex lock(mMutex);
@@ -84,12 +100,18 @@ namespace nkentseu {
 					mCv.NotifyOne();
 				}
 
-				// Attend que tous les jobs soumis soient terminés
+				/**
+				 * @brief Bloque le fil appelant jusqu'à ce que tous les travaux soumis soient terminés.
+				 */
 				void WaitAll() noexcept {
 					threading::NkScopedLockMutex lock(mDoneMutex);
 					mDoneCv.WaitUntil(lock, [this] { return mPending.Load() == 0; });
 				}
 
+				/**
+				 * @brief Le nombre de fils de travail.
+				 * @return Celui demandé à la construction ; par défaut, les cœurs logiques moins un (au moins 1).
+				 */
 				[[nodiscard]] uint32 ThreadCount() const noexcept {
 					return static_cast<uint32>(mThreads.Size());
 				}
@@ -114,7 +136,7 @@ namespace nkentseu {
 							//    a 0 et notifie ; personne n'attend encore, WaitAll
 							//    s'endort ensuite pour toujours. Mesure : NogeDemo
 							//    --selftest gelait 2 fois sur 12 (pile : le fil principal
-							//    dans WaitAll, groupe PostUpdate, tous les ouvriers au
+							//    dans WaitAll, groupe NK_SystemGroup_Post_Update, tous les ouvriers au
 							//    repos). Prendre le verrou ici attend que WaitAll dorme
 							//    vraiment (wait le relache atomiquement) : plus de trou.
 							threading::NkScopedLockMutex lock(mDoneMutex);
@@ -137,6 +159,15 @@ namespace nkentseu {
 		// NkScheduler — gère l'enregistrement et l'exécution des systèmes
 		// -----------------------------------------------------------------------------
 
+		/**
+		 * @brief L'ordonnanceur : il possède les systèmes et les fait tourner groupe par groupe à chaque image.
+		 *
+		 * Dans un groupe, les systèmes actifs sont triés par dépendances, puis lancés par vagues : les
+		 * systèmes d'une même vague n'ont pas de dépendance entre eux et peuvent tourner en parallèle.
+		 * @note Run et RunFixed se font sur le fil principal ; les changements structurels différés sont
+		 *       appliqués après les groupes (NkWorld::FlushDeferred).
+		 * @ingroup ECSSystems
+		 */
 		class NkScheduler {
 			public:
 				explicit NkScheduler(uint32 jobThreads = 0) noexcept : mJobPool(jobThreads) {
@@ -147,21 +178,36 @@ namespace nkentseu {
 				// Enregistre un système typé (instanciation automatique)
 				// (ecs-std) new T(...) dans un NkUniquePtr à suppresseur `delete` (comme std::make_unique) ;
 				// l'empreinte du type est prise ICI, où T est connu (c'était typeid(*sys), le même type).
+				/**
+				 * @brief Crée un système de type T et l'enregistre ; l'ordonnanceur le possède.
+				 * @tparam T Type du système, dérivé de NkSystem.
+				 * @param args Arguments passés au constructeur de T.
+				 * @return Référence sur le système créé, valable tant que l'ordonnanceur vit.
+				 */
 				template <typename T, typename... Args> T &AddSystem(Args &&...args) noexcept {
 					static_assert(traits::NkIsBaseOf_v<NkSystem, T>, "T must derive from NkSystem");
-					T *brut = new T(traits::NkForward<Args>(args)...);
-					RegisterSystem(SystemPtr(brut), NkSystemTypeKey<T>());
-					return *brut;
+					T *raw = new T(traits::NkForward<Args>(args)...);
+					RegisterSystem(SystemPtr(raw), NkSystemTypeKey<T>());
+					return *raw;
 				}
 
-				// Enregistre un système lambda (prototypage rapide)
+				/**
+				 * @brief Enregistre un système fait d'une simple fonction (pour essayer vite).
+				 * @param desc Description du système (nom, groupe, priorité, accès).
+				 * @param fn   Fonction appelée à chaque exécution du système.
+				 * @return Référence sur le NkLambdaSystem créé, possédé par l'ordonnanceur.
+				 */
 				NkLambdaSystem &AddLambda(NkSystemDesc desc, NkLambdaSystem::ExecFn fn) noexcept {
-					NkLambdaSystem *brut = new NkLambdaSystem(traits::NkMove(desc), traits::NkMove(fn));
-					RegisterSystem(SystemPtr(brut), NkSystemTypeKey<NkLambdaSystem>());
-					return *brut;
+					NkLambdaSystem *raw = new NkLambdaSystem(traits::NkMove(desc), traits::NkMove(fn));
+					RegisterSystem(SystemPtr(raw), NkSystemTypeKey<NkLambdaSystem>());
+					return *raw;
 				}
 
-				// Active/désactive un système par type
+				/**
+				 * @brief Active ou coupe le premier système enregistré de type T.
+				 * @tparam T Type du système.
+				 * @param enabled true pour qu'il tourne, false pour qu'il soit sauté.
+				 */
 				template <typename T> void SetEnabled(bool enabled) noexcept {
 					const NkSystemTypeId tid = NkSystemTypeKey<T>();
 					for (auto &entry : mSystems)
@@ -177,11 +223,16 @@ namespace nkentseu {
 				// (25/11/2026, scripts-2) OnCreate une fois par système, actif ou non (comme Unity) ; le
 				// monde est retenu pour l'OnCreate des systèmes ajoutés APRÈS Init (RegisterSystem) et
 				// pour Shutdown. Avant : un système ajouté après Init n'avait jamais d'OnCreate.
+				/**
+				 * @brief Appelle OnCreate une fois sur chaque système, puis construit le graphe des dépendances.
+				 * @param world Monde retenu pour les OnCreate des systèmes ajoutés plus tard et pour Shutdown.
+				 * @note Run et RunFixed l'appellent d'eux-mêmes au premier passage.
+				 */
 				void Init(NkWorld &world) noexcept {
-					mMonde = &world;
+					mWorld = &world;
 					for (auto &entry : mSystems) {
-						if (!entry.cree) {
-							entry.cree = true;
+						if (!entry.created) {
+							entry.created = true;
 							entry.system->OnCreate(world);
 						}
 					}
@@ -191,19 +242,30 @@ namespace nkentseu {
 
 				// (25/11/2026, scripts-2) OnDestroy de chaque système créé, dans l'ordre INVERSE de leur
 				// ajout, une seule fois ; appelé par NkEngineLayer::OnDetach. Avant : jamais appelé.
+				/**
+				 * @brief Appelle OnDestroy sur chaque système créé, dans l'ordre inverse de leur ajout, une seule fois.
+				 * @param world Monde passé à OnDestroy.
+				 */
 				void Shutdown(NkWorld &world) noexcept {
 					for (uint32 i = static_cast<uint32>(mSystems.Size()); i > 0u; --i) {
 						SystemEntry &entry = mSystems[i - 1u];
-						if (entry.cree) {
-							entry.cree = false;
+						if (entry.created) {
+							entry.created = false;
 							entry.system->OnDestroy(world);
 						}
 					}
-					mMonde = nullptr;
+					mWorld = nullptr;
 				}
 
 				// ── Exécution par frame ───────────────────────────────────────────────────
 
+				/**
+				 * @brief Une image : événements en attente, groupes Pre_Update, Update, Post_Update et Render,
+				 *        changements différés, puis événements émis pendant l'image.
+				 * @note Les groupes sont les valeurs NK_SystemGroup_* de NkSystemGroup, joués dans cet ordre.
+				 * @param world Monde mis à jour.
+				 * @param dt    Durée de l'image, en secondes, passée aux systèmes.
+				 */
 				void Run(NkWorld &world, float32 dt) noexcept {
 					if (!mInitialized)
 						Init(world);
@@ -212,10 +274,10 @@ namespace nkentseu {
 					world.DrainEvents();
 
 					// 2. Exécute chaque groupe dans l'ordre
-					RunGroup(world, dt, NkSystemGroup::PreUpdate);
-					RunGroup(world, dt, NkSystemGroup::Update);
-					RunGroup(world, dt, NkSystemGroup::PostUpdate);
-					RunGroup(world, dt, NkSystemGroup::Render);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Pre_Update);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Update);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Post_Update);
+					RunGroup(world, dt, NkSystemGroup::NK_SystemGroup_Render);
 
 					// 3. Flush des changements structurels différés
 					world.FlushDeferred();
@@ -224,22 +286,35 @@ namespace nkentseu {
 					world.DrainEvents();
 				}
 
-				// ── FixedUpdate (appelé séparément par la boucle de jeu) ─────────────────
+				// ── NK_SystemGroup_Fixed_Update (appelé séparément par la boucle de jeu) ─────────────────
 
+				/**
+				 * @brief Un pas fixe : le groupe NK_SystemGroup_Fixed_Update, puis les changements différés.
+				 * @param world   Monde mis à jour.
+				 * @param fixedDt Durée du pas fixe, en secondes ; la boucle de jeu l'appelle à part.
+				 */
 				void RunFixed(NkWorld &world, float32 fixedDt) noexcept {
 					if (!mInitialized)
 						Init(world);
-					RunGroup(world, fixedDt, NkSystemGroup::FixedUpdate);
+					RunGroup(world, fixedDt, NkSystemGroup::NK_SystemGroup_Fixed_Update);
 					world.FlushDeferred();
 				}
 
 				// ── Statistiques ─────────────────────────────────────────────────────────
 
+				/**
+				 * @brief Le nombre de systèmes enregistrés, actifs ou non.
+				 * @return Ce nombre.
+				 */
 				[[nodiscard]] uint32 SystemCount() const noexcept {
 					return static_cast<uint32>(mSystems.Size());
 				}
 
-				// Retourne le nom du système (pour debugger)
+				/**
+				 * @brief Le nom d'un système, pour le débogage.
+				 * @param index Rang d'enregistrement, de 0 à SystemCount() - 1.
+				 * @return Le nom de sa description, ou "<invalid>" si `index` est hors limites.
+				 */
 				[[nodiscard]] const char *GetSystemName(uint32 index) const noexcept {
 					if (index >= mSystems.Size())
 						return "<invalid>";
@@ -252,12 +327,16 @@ namespace nkentseu {
 				// (ecs-std) Le suppresseur de std::unique_ptr : `delete` (le destructeur virtuel de NkSystem,
 				// l'adresse corrigée même si NkSystem n'est pas la première base). NkDefaultDelete de NKMemory
 				// passerait par un allocateur, que `new T` n'a pas employé.
-				struct NkSupprimerSysteme {
-						void operator()(NkSystem *systeme) const noexcept {
-							delete systeme;
+				struct NkSystemDeleter {
+						/**
+						 * @brief Détruit un système créé par `new` (destructeur virtuel de NkSystem).
+						 * @param system Système à détruire ; nul accepté.
+						 */
+						void operator()(NkSystem *system) const noexcept {
+							delete system;
 						}
 				};
-				using SystemPtr = memory::NkUniquePtr<NkSystem, NkSupprimerSysteme>;
+				using SystemPtr = memory::NkUniquePtr<NkSystem, NkSystemDeleter>;
 
 				struct SystemEntry {
 						SystemPtr system;
@@ -267,7 +346,7 @@ namespace nkentseu {
 						NkSystemTypeId typeId = 0u;
 						NkVector<uint32> dependsOn; // indices dans mSystems
 						uint32 index = 0;
-						bool cree = false; // (25/11/2026, scripts-2) OnCreate reçu, OnDestroy pas encore
+						bool created = false; // (25/11/2026, scripts-2) OnCreate reçu, OnDestroy pas encore
 				};
 
 				// ── Enregistrement interne ────────────────────────────────────────────────
@@ -283,10 +362,10 @@ namespace nkentseu {
 					mSystems.PushBack(traits::NkMove(entry));
 					if (mInitialized) {
 						// (25/11/2026, scripts-2) ajouté après Init : son OnCreate maintenant.
-						if (mMonde != nullptr) {
-							SystemEntry &ajoute = mSystems.Back();
-							ajoute.cree = true;
-							ajoute.system->OnCreate(*mMonde);
+						if (mWorld != nullptr) {
+							SystemEntry &added = mSystems.Back();
+							added.created = true;
+							added.system->OnCreate(*mWorld);
 						}
 						RebuildDAG();
 					}
@@ -355,7 +434,7 @@ namespace nkentseu {
 								continue;
 							bool ready = true;
 							for (uint32 dep : mSystems[idx].dependsOn) {
-								if (Contient(sorted, dep) && !done[dep]) {
+								if (Contains(sorted, dep) && !done[dep]) {
 									ready = false;
 									break;
 								}
@@ -402,7 +481,7 @@ namespace nkentseu {
 
 				// Tri topologique (retourne les indices dans l'ordre d'exécution)
 				// (ecs-std) std::find(v.begin(), v.end(), x) != v.end()
-				[[nodiscard]] static bool Contient(const NkVector<uint32> &v, uint32 x) noexcept {
+				[[nodiscard]] static bool Contains(const NkVector<uint32> &v, uint32 x) noexcept {
 					for (uint32 y : v) {
 						if (y == x) {
 							return true;
@@ -414,7 +493,7 @@ namespace nkentseu {
 				// (ecs-std) À la place de std::sort : un tri par insertion STABLE, par priorité croissante. À
 				// priorité égale, l'ordre d'arrivée (l'ordre d'ajout des systèmes) ; std::sort ne le promettait
 				// pas, mais le donnait sur ces petites listes (mesure AVANT de os2 : H puis I, à égalité).
-				void TrierParPriorite(NkVector<uint32> &v) const noexcept {
+				void SortByPriority(NkVector<uint32> &v) const noexcept {
 					for (nk_size i = 1u; i < v.Size(); ++i) {
 						const uint32 x = v[i];
 						nk_size j = i;
@@ -432,7 +511,7 @@ namespace nkentseu {
 					inDegree.Resize(mSystems.Size(), 0u);
 					for (uint32 idx : subset)
 						for (uint32 dep : mSystems[idx].dependsOn)
-							if (Contient(subset, dep))
+							if (Contains(subset, dep))
 								++inDegree[idx];
 
 					NkVector<uint32> queue, result;
@@ -441,7 +520,7 @@ namespace nkentseu {
 							queue.PushBack(idx);
 
 					// Trie par priorité dans la queue
-					TrierParPriorite(queue);
+					SortByPriority(queue);
 
 					while (!queue.Empty()) {
 						const uint32 cur = queue[0];
@@ -454,7 +533,7 @@ namespace nkentseu {
 									queue.PushBack(idx);
 							}
 						}
-						TrierParPriorite(queue);
+						SortByPriority(queue);
 					}
 
 					return result;
@@ -465,7 +544,7 @@ namespace nkentseu {
 				NkVector<SystemEntry> mSystems;
 				NkJobPool mJobPool;
 				bool mInitialized = false;
-				NkWorld *mMonde = nullptr; // (25/11/2026, scripts-2) retenu par Init, oublié par Shutdown
+				NkWorld *mWorld = nullptr; // (25/11/2026, scripts-2) retenu par Init, oublié par Shutdown
 		};
 
 	} // namespace ecs
