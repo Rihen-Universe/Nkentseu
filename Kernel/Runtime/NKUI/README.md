@@ -32,7 +32,9 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 - `NkUIContext::AnimateToward` était déclarée mais jamais définie ; elle fait maintenant comme `Animate`, sans
   rendre la valeur (`tests/TestAnimateToward.cpp`) ;
 - `NkUIDrawList::AddEllipse` débordait son tableau local à partir de 256 segments ; borné à 255
-  (`tests/TestEllipseSegments.cpp`).
+  (`tests/TestEllipseSegments.cpp`) ;
+- `NkUIDrawList::PopClipRect` dépilait un vrai niveau pour un `PushClipRect` au-delà du 32e (qui n'empile rien) ;
+  ces Push sont maintenant comptés et leurs Pop ne dépilent rien (`tests/TestPileDecoupe.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`

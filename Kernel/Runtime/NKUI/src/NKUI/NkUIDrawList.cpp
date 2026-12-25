@@ -54,6 +54,7 @@ namespace nkentseu {
 			idxCount = 0;
 			cmdCount = 0;
 			clipDepth = 0;
+			clipOverflow = 0;
 			pathCount = 0;
 			opaqueCount = 0;
 			fillColor = NkColor::White;
@@ -146,8 +147,14 @@ namespace nkentseu {
 		void NkUIDrawList::PushClipRect(NkRect r, bool intersect) noexcept {
 			if (clipDepth > 0 && intersect)
 				r = NkRectIntersect(clipStack[clipDepth - 1], r);
+			// (25/12/2026) Un Push au-delà du 32e niveau n'empilait rien, mais son Pop dépilait un VRAI niveau : on le
+			// compte désormais, et PopClipRect le défait sans dépiler (banc tests/TestPileDecoupe.cpp). Ancien code :
+			//     if (clipDepth < 32)
+			//         clipStack[clipDepth++] = r;
 			if (clipDepth < 32)
 				clipStack[clipDepth++] = r;
+			else
+				++clipOverflow;
 			// Nouvelle commande pour ce clip
 			if (cmdCount < cmdCap) {
 				cmds[cmdCount].type = NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect;
@@ -159,7 +166,12 @@ namespace nkentseu {
 		}
 
 		void NkUIDrawList::PopClipRect() noexcept {
-			if (clipDepth > 0)
+			// (25/12/2026) Ancien code, qui dépilait aussi pour un Push non empilé :
+			//     if (clipDepth > 0)
+			//         --clipDepth;
+			if (clipOverflow > 0)
+				--clipOverflow; // répond à un Push au-delà du 32e : rien n'avait été empilé
+			else if (clipDepth > 0)
 				--clipDepth;
 			// Nouvelle commande avec le clip précédent
 			if (cmdCount < cmdCap) {

@@ -103,6 +103,7 @@ namespace nkentseu {
 				// Pile de clip rects (max 32)
 				NkRect clipStack[32] = {};
 				int32 clipDepth = 0;
+				int32 clipOverflow = 0; // Push au-delà du 32e niveau, non empilés : leurs Pop ne dépilent rien
 
 				// Rects opaques déjà dessinés (pour l'occlusion — reset par Reset())
 				NkRect opaqueRects[64] = {};
@@ -141,15 +142,17 @@ namespace nkentseu {
 				// ── Clip rect ─────────────────────────────────────────────────────────────
 				/**
 				 * @fn PushClipRect
-				 * @brief Empile un rectangle de découpe (32 niveaux au plus) et ouvre une commande NK_UIDrawCmdType_Clip_Rect.
+				 * @brief Empile un rectangle de découpe (32 niveaux au plus ; au-delà, le Push est compté mais rien
+				 *        n'est empilé) et ouvre une commande NK_UIDrawCmdType_Clip_Rect.
 				 * @param r Rectangle en pixels.
 				 * @param intersect Vrai pour le couper par le rectangle courant ; faux pour le prendre tel quel.
 				 */
 				void PushClipRect(NkRect r, bool intersect = true) noexcept;
 				/**
 				 * @fn PopClipRect
-				 * @brief Dépile le rectangle courant et ouvre une commande NK_UIDrawCmdType_Clip_Rect avec celui d'en dessous. Un
-				 *        Push au-delà du 32e n'empile rien, mais chaque Pop dépile : rester sous 32 niveaux.
+				 * @brief Dépile le rectangle courant et ouvre une commande NK_UIDrawCmdType_Clip_Rect avec celui d'en
+				 *        dessous. Le Pop qui répond à un Push non empilé (au-delà du 32e) ne dépile rien ; sur une pile
+				 *        vide, rien non plus.
 				 */
 				void PopClipRect() noexcept;
 
