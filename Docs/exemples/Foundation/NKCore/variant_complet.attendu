@@ -1,0 +1,27 @@
+Booléen : vrai
+Entier : 42
+Texte : Bonjour
+Entier : 100
+après Reset, a une valeur : non
+Résultat : 20
+Expression : ((2 + 3) * 4)
+Valeur de succès : 42
+Valeur d'un échec : absente
+Erreur : Connexion expirée
+Erreur d'un succès : Aucune erreur
+Traiter(succès) = 84
+Erreur d'API : Connexion expirée
+Traiter(échec) = -1
+après Emplace : constructions 1, déplacements 0
+Objet : direct, tampon de 2000 éléments
+Contient maintenant un entier : 999
+par temporaire : constructions 1, déplacements 1
+[ÉTAT] Repos
+Demarrer : accepté
+[ÉTAT] En marche
+Demarrer encore : refusé
+Pause : accepté
+Reprendre : accepté
+Arreter : accepté
+[ÉTAT] Erreur : Disque plein
+Reprise après : Disque plein

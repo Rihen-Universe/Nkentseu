@@ -10,6 +10,14 @@ Ce fichier fournit une union discriminée type-safe pour stockage polymorphique.
 
 ## Exemple 1 : Variant simple pour valeurs hétérogènes
 
+**Compilés le 25/12/2026 : `../variant_complet.cpp`** (sortie vérifiée par `../variant_complet.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`std::cout`, `std::optional`, `std::string`, `std::vector`, `std::move`, `std::decay_t`, `nk_string` et le suffixe `_nkstr` des fragments n'existent pas dans Nkentseu : NkString, NkOptional, NkVector, NkPrintln les remplacent. `NK_ASSERT` n'existe pas non plus (c'est `NKENTSEU_ASSERT`).
+Défaut du code : `GetChecked<T>()` appelle `NK_ASSERT`, macro qui n'existe pas : toute instanciation échoue à la compilation. Banc : `banc_defaut_variant_getchecked.cpp` (erreur de compilation). L'exemple utilise `Get<T>()` après `HoldsAlternative`.
+`NkVisit` et `Visit` rendent void : un visiteur ne peut pas renvoyer un résultat à l'appelant (le fragment 2 le supposait) ; l'exemple dépose le résultat dans le visiteur. Un variant ne peut pas contenir un type incomplet (déclaration anticipée) : les nœuds récursifs sont des pointeurs.
+`Emplace<T>(args...)` construit sur place : pour un type non copiable, construire un temporaire puis le passer coûte un déplacement de plus (mesuré : 0 contre 1).
+
 ```cpp fragment
 #include "NKCore/NkVariant.h"
 #include <iostream>

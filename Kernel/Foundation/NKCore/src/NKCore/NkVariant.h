@@ -30,7 +30,8 @@
  * @brief NkVariant : une valeur qui est, à un instant donné, l'un de plusieurs types (union discriminée).
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/variant.cpp
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkVariant.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/variant_complet.cpp (les fragments de a_compiler/NkVariant.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkVariant.md (trace des fragments)
  */
 
 #pragma once
