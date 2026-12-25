@@ -45,7 +45,7 @@ const char *ContournementVersion() {
 
 // [extrait:stabilite]
 // Exemple 4 : marqueurs de stabilité. NKENTSEU_API_STABLE ne produit rien ; NKENTSEU_API_INTERNAL réduit la visibilité.
-// NKENTSEU_API_EXPERIMENTAL ajoute un avertissement d'obsolescence à chaque APPEL, donc ici on ne fait que le décrire.
+// NKENTSEU_API_EXPERIMENTAL ne compile pas (NKENTSEU_DEPRECATED_MESSAGE n'est définie nulle part), on ne fait que le décrire.
 NKENTSEU_API_STABLE int ApiStable(int valeur) {
 	return valeur * 2;
 }
