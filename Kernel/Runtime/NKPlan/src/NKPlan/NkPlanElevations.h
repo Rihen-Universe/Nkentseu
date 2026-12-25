@@ -1,41 +1,58 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NKPlan/NkPlanElevations.h — LES FAÇADES ET LES COUPES d'un bâtiment (23/12/2026, lot 5 ; ordre de Rodolf :
-// NKPLAN_PLANS_PARAMETRIQUES.md § 7 bis, point 5). Deux feuilles A3 par bâtiment, à la charte des plans, qui
-// suivent les niveaux dans le dossier (NkPlanHtmlDossier) :
-//   - LES QUATRE FAÇADES, vues de face (projection orthogonale), à une échelle commune : la maquette 3D
-//     (NkPlanMaquette.h) projetée boîte par boîte, de la plus lointaine à la plus proche, si bien que ce qui est
-//     devant cache ce qui est derrière ; les fenêtres et les portes avec leur verre, leur cadre et leur vantail ;
-//     le sol fini (0,00), la terre, les niveaux enterrés en tirets, et à gauche la cote de chaque niveau et du
-//     sommet ;
-//   - LES DEUX COUPES : A (le plan x = constante, vue vers -x) et B (le plan y = constante, vue vers +y), par
-//     l'escalier s'il y en a un, sinon par le milieu, jamais sur une face de mur. Ce que le plan coupe est noirci
-//     (murs, dalles), ce qui est au-delà est vu en élévation, les pièces coupées sont teintées par usage et
-//     nommées, l'escalier est dessiné marche par marche quand il monte dans le plan de la coupe.
-// Les hauteurs viennent de la maquette, donc du plan : une façade ne suppose jamais une hauteur d'étage.
-// Chaque valeur dessinée porte sa valeur exacte en attribut (data-hauteur, data-sommet, data-ouverture avec
-// data-u0/u1/z0/z1 et data-cachee, data-piece) : le banc relit la feuille et la compare au plan et à l'OBJ.
-// Les côtés s'appellent par l'axe d'où l'on regarde (-y, +y, +x, -x) ; le nom (sud, nord, est, ouest) suit le
-// nord du terrain, arrondi au quart de tour.
-// =============================================================================
+/**
+ * @file NkPlanElevations.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les façades et les coupes d'un bâtiment : deux feuilles A3 tirées de la maquette 3D, donc du plan (une
+ * façade ne suppose jamais une hauteur d'étage).
+ * @note Ce que montre chaque feuille, et les attributs relus par le banc : Docs/reference/fr/NKPlan/NkPlanElevations.md
+ */
 #pragma once
 
 #include "NKPlan/NkPlanDocument.h"
-#include "NKPlan/NkPlanMaquette.h"
+#include "NKPlan/NkPlanModel.h"
 
 namespace nkentseu {
 	namespace plan {
 
-		/// La feuille des quatre façades du bâtiment « batiment » (page « numero » sur « total »).
-		NkString NkPlanSvgFacades(const NkPlanDocument &doc, const NkPlanMaquette &m, nk_size batiment, nk_int32 numero,
+		/**
+		 * @fn NkPlanSvgFacades
+		 * @brief La feuille SVG des quatre façades d'un bâtiment, vues de face à une échelle commune : ce qui est
+		 * devant cache ce qui est derrière.
+		 * @param doc      Le plan.
+		 * @param m        Sa maquette, construite par NkPlanBuildModel sur le même plan.
+		 * @param building L'indice du bâtiment dans doc.buildings.
+		 * @param number   Le numéro de la page dans le dossier (cartouche).
+		 * @param total    Le nombre de pages du dossier (cartouche).
+		 * @return Le document SVG complet (A3 paysage, cadre et cartouche compris).
+		 */
+		NkString NkPlanSvgFacades(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int32 number,
 								  nk_int32 total);
 
-		/// La feuille des deux coupes du bâtiment « batiment ».
-		NkString NkPlanSvgCoupes(const NkPlanDocument &doc, const NkPlanMaquette &m, nk_size batiment, nk_int32 numero,
+		/**
+		 * @fn NkPlanSvgSections
+		 * @brief La feuille SVG des deux coupes d'un bâtiment : A (plan x constant, vue vers -x) et B (plan y constant,
+		 * vue vers +y). Ce que le plan coupe est noirci, ce qui est au-delà est vu en élévation.
+		 * @param doc      Le plan.
+		 * @param m        Sa maquette, construite par NkPlanBuildModel sur le même plan.
+		 * @param building L'indice du bâtiment dans doc.buildings.
+		 * @param number   Le numéro de la page dans le dossier (cartouche).
+		 * @param total    Le nombre de pages du dossier (cartouche).
+		 * @return Le document SVG complet (A3 paysage, cadre et cartouche compris).
+		 */
+		NkString NkPlanSvgSections(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int32 number,
 								 nk_int32 total);
 
-		/// Les plans des coupes que NkPlanSvgCoupes choisit (unités de 0,1 mm) : x de la coupe A, y de la coupe B.
-		void NkPlanPlansDeCoupe(const NkPlanDocument &doc, const NkPlanMaquette &m, nk_size batiment, nk_int64 &xA,
+		/**
+		 * @fn NkPlanSectionPlanes
+		 * @brief Les plans des coupes que NkPlanSvgSections choisit : par l'escalier s'il y en a un, sinon par le
+		 * milieu, jamais sur une face de mur.
+		 * @param doc      Le plan.
+		 * @param m        Sa maquette, construite par NkPlanBuildModel sur le même plan.
+		 * @param building L'indice du bâtiment dans doc.buildings.
+		 * @param xA       Reçoit le x du plan de la coupe A, en unités du plan (NK_PLAN_UNITS_PER_METER par mètre).
+		 * @param yB       Reçoit le y du plan de la coupe B, dans la même unité.
+		 */
+		void NkPlanSectionPlanes(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int64 &xA,
 								nk_int64 &yB);
 
 	} // namespace plan

@@ -4,7 +4,7 @@
 // =============================================================================
 #include "NKPlanApp/NkPlanAppEtat.h"
 #include "NKPlan/NkPlanSurfaces.h"
-#include "NKPlan/NkPlanRegles.h"
+#include "NKPlan/NkPlanRules.h"
 #include "NKPlatform/NkEnv.h"
 
 namespace nkentseu {
@@ -12,7 +12,7 @@ namespace nkentseu {
 
 		namespace {
 			/// Une boîte de la maquette, en m³ (ses côtés sont en demi-unités de 0,05 mm).
-			double VolumeBoite(const plan::NkPlanBoite &b) {
+			double VolumeBoite(const plan::NkPlanBox &b) {
 				const double k = 1.0 / 20000.0;
 				return static_cast<double>(b.x1 - b.x0) * k * static_cast<double>(b.y1 - b.y0) * k * static_cast<double>(b.z1 - b.z0) * k;
 			}
@@ -98,8 +98,8 @@ namespace nkentseu {
 		namespace {
 			/// Le bord d'un rectangle sur la ligne (sens, pos) : son étendue [r0, r1] le long de la ligne ; faux s'il n'y est pas.
 			/// « cote » : 0 pour le petit bord (x0 ou y0), 1 pour le grand (x1 ou y1).
-			bool BordSurLigne(const plan::NkPlanRect &r, plan::NkPlanSens sens, nk_int64 pos, int cote, nk_int64 &r0, nk_int64 &r1) {
-				if (sens == plan::NkPlanSens::NK_V) {
+			bool BordSurLigne(const plan::NkPlanRect &r, plan::NkPlanOrientation sens, nk_int64 pos, int cote, nk_int64 &r0, nk_int64 &r1) {
+				if (sens == plan::NkPlanOrientation::NK_PlanOrientation_V) {
 					r0 = r.y0;
 					r1 = r.y1;
 					return (cote == 0 ? r.x0 : r.x1) == pos;
@@ -118,7 +118,7 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkPlanAppEtendreMur(const plan::NkPlanNiveau &n, plan::NkPlanSens sens, nk_int64 pos, nk_int64 de, nk_int64 a, NkPlanAppMur &m) {
+		bool NkPlanAppEtendreMur(const plan::NkPlanLevel &n, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 de, nk_int64 a, NkPlanAppMur &m) {
 			m = NkPlanAppMur();
 			m.sens = sens;
 			m.pos = pos;
@@ -127,11 +127,11 @@ namespace nkentseu {
 			bool grandi = true;
 			while (grandi) {
 				grandi = false;
-				for (nk_size i = 0; i < n.pieces.Size(); ++i)
-					for (nk_size k = 0; k < n.pieces[i].rects.Size(); ++k)
+				for (nk_size i = 0; i < n.rooms.Size(); ++i)
+					for (nk_size k = 0; k < n.rooms[i].rects.Size(); ++k)
 						for (int cote = 0; cote < 2; ++cote) {
 							nk_int64 r0 = 0, r1 = 0;
-							if (!BordSurLigne(n.pieces[i].rects[k], sens, pos, cote, r0, r1) || !Touche(r0, r1, m.de, m.a))
+							if (!BordSurLigne(n.rooms[i].rects[k], sens, pos, cote, r0, r1) || !Touche(r0, r1, m.de, m.a))
 								continue;
 							m.trouve = true;
 							if (r0 < m.de || r1 > m.a) {
@@ -147,16 +147,16 @@ namespace nkentseu {
 		bool NkPlanAppDeplacerMur(NkPlanAppEtat &e, const NkPlanAppMur &m, nk_int64 delta) {
 			if (NkPlanAppSourisDebranchee() || !m.trouve || delta == 0 || !NkPlanAppNiveau(e))
 				return false;
-			const bool v = m.sens == plan::NkPlanSens::NK_V;
-			plan::NkPlanNiveau n = *NkPlanAppNiveau(e); // une copie : le document ne change que si tout est accepté
+			const bool v = m.sens == plan::NkPlanOrientation::NK_PlanOrientation_V;
+			plan::NkPlanLevel n = *NkPlanAppNiveau(e); // une copie : le document ne change que si tout est accepté
 			nk_int32 bords = 0, ouvertures = 0;
 			struct Bouge {
 					nk_size piece = 0, rect = 0;
 			};
 			NkVector<Bouge> bouges; // les rectangles dont un bord a bougé
-			for (nk_size i = 0; i < n.pieces.Size(); ++i)
-				for (nk_size k = 0; k < n.pieces[i].rects.Size(); ++k) {
-					plan::NkPlanRect &r = n.pieces[i].rects[k];
+			for (nk_size i = 0; i < n.rooms.Size(); ++i)
+				for (nk_size k = 0; k < n.rooms[i].rects.Size(); ++k) {
+					plan::NkPlanRect &r = n.rooms[i].rects[k];
 					bool bouge = false;
 					for (int cote = 0; cote < 2; ++cote) {
 						nk_int64 r0 = 0, r1 = 0;
@@ -170,7 +170,7 @@ namespace nkentseu {
 					if (!bouge)
 						continue;
 					if (r.x1 - r.x0 < NK_PLAN_APP_COTE_MIN || r.y1 - r.y0 < NK_PLAN_APP_COTE_MIN) {
-						e.message = NkString("Refusé : « ") + n.pieces[i].nom + " » ferait moins de 0,50 m de côté.";
+						e.message = NkString("Refusé : « ") + n.rooms[i].name + " » ferait moins de 0,50 m de côté.";
 						return false;
 					}
 					Bouge bg;
@@ -183,43 +183,43 @@ namespace nkentseu {
 			// aucun rectangle déplacé ne doit mordre sur une autre pièce du niveau
 			for (nk_size b = 0; b < bouges.Size(); ++b) {
 				const nk_size i = bouges[b].piece, k = bouges[b].rect;
-				for (nk_size j = 0; j < n.pieces.Size(); ++j) {
+				for (nk_size j = 0; j < n.rooms.Size(); ++j) {
 					if (j == i)
 						continue;
-					for (nk_size l = 0; l < n.pieces[j].rects.Size(); ++l)
-						if (Chevauchent(n.pieces[i].rects[k], n.pieces[j].rects[l])) {
-							e.message = NkString("Refusé : « ") + n.pieces[i].nom + " » chevaucherait « " + n.pieces[j].nom + " ».";
+					for (nk_size l = 0; l < n.rooms[j].rects.Size(); ++l)
+						if (Chevauchent(n.rooms[i].rects[k], n.rooms[j].rects[l])) {
+							e.message = NkString("Refusé : « ") + n.rooms[i].name + " » chevaucherait « " + n.rooms[j].name + " ».";
 							return false;
 						}
 				}
 			}
 			// les portes, fenêtres, pleins et cotes posés sur ce mur le suivent
-			for (nk_size i = 0; i < n.portes.Size(); ++i) {
-				plan::NkPlanPorte &p = n.portes[i];
-				if (p.sens == m.sens && p.pos == m.pos && p.centre >= m.de && p.centre <= m.a) {
+			for (nk_size i = 0; i < n.doors.Size(); ++i) {
+				plan::NkPlanDoor &p = n.doors[i];
+				if (p.orientation == m.sens && p.pos == m.pos && p.center >= m.de && p.center <= m.a) {
 					p.pos += delta;
 					++ouvertures;
 				}
 			}
-			for (nk_size i = 0; i < n.fenetres.Size(); ++i) {
-				plan::NkPlanFenetre &f = n.fenetres[i];
-				if (f.sens == m.sens && f.pos == m.pos && f.centre >= m.de && f.centre <= m.a) {
+			for (nk_size i = 0; i < n.windows.Size(); ++i) {
+				plan::NkPlanWindow &f = n.windows[i];
+				if (f.orientation == m.sens && f.pos == m.pos && f.center >= m.de && f.center <= m.a) {
 					f.pos += delta;
 					++ouvertures;
 				}
 			}
-			for (nk_size i = 0; i < n.pleins.Size(); ++i) {
-				plan::NkPlanPlein &p = n.pleins[i];
-				if (p.sens != m.sens || p.pos != m.pos)
+			for (nk_size i = 0; i < n.solidWalls.Size(); ++i) {
+				plan::NkPlanSolidWall &p = n.solidWalls[i];
+				if (p.orientation != m.sens || p.pos != m.pos)
 					continue;
 				for (nk_size b = 0; b < bouges.Size(); ++b)
-					if (n.pieces[bouges[b].piece].id == p.piece) {
+					if (n.rooms[bouges[b].piece].id == p.room) {
 						p.pos += delta;
 						break;
 					}
 			}
-			for (nk_size i = 0; i < n.cotes.Size(); ++i) {
-				plan::NkPlanPoint *bouts[2] = {&n.cotes[i].a, &n.cotes[i].b};
+			for (nk_size i = 0; i < n.dimensions.Size(); ++i) {
+				plan::NkPlanPoint *bouts[2] = {&n.dimensions[i].a, &n.dimensions[i].b};
 				for (plan::NkPlanPoint *q : bouts) {
 					nk_int64 &c = v ? q->x : q->y;
 					const nk_int64 le = v ? q->y : q->x;
@@ -228,7 +228,7 @@ namespace nkentseu {
 				}
 			}
 			Memoriser(e);
-			e.doc.batiments[static_cast<nk_size>(e.batiment)].niveaux[static_cast<nk_size>(e.niveau)] = n;
+			e.doc.buildings[static_cast<nk_size>(e.batiment)].levels[static_cast<nk_size>(e.niveau)] = n;
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			const nk_int64 cm = ((delta < 0 ? -delta : delta) + 50) / 100; // au centimètre, virgule française
@@ -247,97 +247,97 @@ namespace nkentseu {
 			}
 			/// La pièce du niveau dont un bord, sur la ligne (sens, pos), couvre [de, a]. « avant » : la pièce est du côté
 			/// des petites coordonnées (son grand bord x1 ou y1 est sur la ligne) ; sinon de l'autre côté. -1 : aucune.
-			nk_int32 PieceDuCote(const plan::NkPlanNiveau &n, plan::NkPlanSens sens, nk_int64 pos, nk_int64 de, nk_int64 a, bool avant) {
-				for (nk_size i = 0; i < n.pieces.Size(); ++i)
-					for (nk_size k = 0; k < n.pieces[i].rects.Size(); ++k) {
+			nk_int32 PieceDuCote(const plan::NkPlanLevel &n, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 de, nk_int64 a, bool avant) {
+				for (nk_size i = 0; i < n.rooms.Size(); ++i)
+					for (nk_size k = 0; k < n.rooms[i].rects.Size(); ++k) {
 						nk_int64 r0 = 0, r1 = 0;
-						if (BordSurLigne(n.pieces[i].rects[k], sens, pos, avant ? 1 : 0, r0, r1) && r0 <= de && a <= r1)
+						if (BordSurLigne(n.rooms[i].rects[k], sens, pos, avant ? 1 : 0, r0, r1) && r0 <= de && a <= r1)
 							return static_cast<nk_int32>(i);
 					}
 				return -1;
 			}
 			/// Une ouverture déjà posée sur la ligne (sens, pos) mord-elle sur ]de, a[ ?
-			bool OuvertureMord(const plan::NkPlanNiveau &n, plan::NkPlanSens sens, nk_int64 pos, nk_int64 de, nk_int64 a) {
-				for (nk_size i = 0; i < n.portes.Size(); ++i) {
-					const plan::NkPlanPorte &p = n.portes[i];
-					if (p.sens == sens && p.pos == pos && p.centre - p.largeur / 2 < a && p.centre + p.largeur / 2 > de)
+			bool OuvertureMord(const plan::NkPlanLevel &n, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 de, nk_int64 a) {
+				for (nk_size i = 0; i < n.doors.Size(); ++i) {
+					const plan::NkPlanDoor &p = n.doors[i];
+					if (p.orientation == sens && p.pos == pos && p.center - p.width / 2 < a && p.center + p.width / 2 > de)
 						return true;
 				}
-				for (nk_size i = 0; i < n.fenetres.Size(); ++i) {
-					const plan::NkPlanFenetre &f = n.fenetres[i];
-					if (f.sens == sens && f.pos == pos && f.centre - f.largeur / 2 < a && f.centre + f.largeur / 2 > de)
+				for (nk_size i = 0; i < n.windows.Size(); ++i) {
+					const plan::NkPlanWindow &f = n.windows[i];
+					if (f.orientation == sens && f.pos == pos && f.center - f.width / 2 < a && f.center + f.width / 2 > de)
 						return true;
 				}
 				return false;
 			}
 			/// Le nom d'une pièce pour les messages (« Escalier »), son identifiant à défaut, « le dehors » pour dehors.
-			NkString NomPiece(const plan::NkPlanNiveau &n, const NkString &id) {
+			NkString NomPiece(const plan::NkPlanLevel &n, const NkString &id) {
 				if (id == "dehors")
 					return NkString("le dehors");
-				for (nk_size i = 0; i < n.pieces.Size(); ++i)
-					if (n.pieces[i].id == id)
-						return NkString("« ") + (n.pieces[i].nom.Empty() ? id : n.pieces[i].nom) + " »";
+				for (nk_size i = 0; i < n.rooms.Size(); ++i)
+					if (n.rooms[i].id == id)
+						return NkString("« ") + (n.rooms[i].name.Empty() ? id : n.rooms[i].name) + " »";
 				return NkString("« ") + id + " »";
 			}
 			/// Le niveau montré, modifiable (nul sans niveau).
-			plan::NkPlanNiveau *NiveauMontre(NkPlanAppEtat &e) {
+			plan::NkPlanLevel *NiveauMontre(NkPlanAppEtat &e) {
 				if (!NkPlanAppNiveau(e))
 					return nullptr;
-				return &e.doc.batiments[static_cast<nk_size>(e.batiment)].niveaux[static_cast<nk_size>(e.niveau)];
+				return &e.doc.buildings[static_cast<nk_size>(e.batiment)].levels[static_cast<nk_size>(e.niveau)];
 			}
 		} // namespace
 
 		bool NkPlanAppDeplacerPiece(NkPlanAppEtat &e, nk_size indice, nk_int64 dx, nk_int64 dy) {
 			if (MutationApp("piece_debranchee") || (dx == 0 && dy == 0) || !NkPlanAppNiveau(e))
 				return false;
-			plan::NkPlanNiveau n = *NkPlanAppNiveau(e); // une copie : le document ne change que si tout est accepté
-			if (indice >= n.pieces.Size())
+			plan::NkPlanLevel n = *NkPlanAppNiveau(e); // une copie : le document ne change que si tout est accepté
+			if (indice >= n.rooms.Size())
 				return false;
-			plan::NkPlanPiece &q = n.pieces[indice];
+			plan::NkPlanRoom &q = n.rooms[indice];
 			for (nk_size k = 0; k < q.rects.Size(); ++k) {
 				q.rects[k].x0 += dx;
 				q.rects[k].x1 += dx;
 				q.rects[k].y0 += dy;
 				q.rects[k].y1 += dy;
 			}
-			if (q.aEtiquette) {
-				q.etiquette.x += dx;
-				q.etiquette.y += dy;
+			if (q.hasLabel) {
+				q.label.x += dx;
+				q.label.y += dy;
 			}
 			// aucune autre pièce du niveau ne doit être recouverte
-			for (nk_size j = 0; j < n.pieces.Size(); ++j) {
+			for (nk_size j = 0; j < n.rooms.Size(); ++j) {
 				if (j == indice)
 					continue;
 				for (nk_size k = 0; k < q.rects.Size(); ++k)
-					for (nk_size l = 0; l < n.pieces[j].rects.Size(); ++l)
-						if (Chevauchent(q.rects[k], n.pieces[j].rects[l])) {
-							e.message = NkString("Refusé : « ") + q.nom + " » chevaucherait « " + n.pieces[j].nom + " ».";
+					for (nk_size l = 0; l < n.rooms[j].rects.Size(); ++l)
+						if (Chevauchent(q.rects[k], n.rooms[j].rects[l])) {
+							e.message = NkString("Refusé : « ") + q.name + " » chevaucherait « " + n.rooms[j].name + " ».";
 							return false;
 						}
 			}
 			// ses fenêtres, ses pleins et ses portes vers le dehors la suivent (le long du mur et à travers lui)
 			nk_int32 suivent = 0;
-			for (nk_size i = 0; i < n.fenetres.Size(); ++i) {
-				plan::NkPlanFenetre &f = n.fenetres[i];
-				if (!(f.piece == q.id))
+			for (nk_size i = 0; i < n.windows.Size(); ++i) {
+				plan::NkPlanWindow &f = n.windows[i];
+				if (!(f.room == q.id))
 					continue;
-				f.pos += f.sens == plan::NkPlanSens::NK_V ? dx : dy;
-				f.centre += f.sens == plan::NkPlanSens::NK_V ? dy : dx;
+				f.pos += f.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? dx : dy;
+				f.center += f.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? dy : dx;
 				++suivent;
 			}
-			for (nk_size i = 0; i < n.portes.Size(); ++i) {
-				plan::NkPlanPorte &p = n.portes[i];
+			for (nk_size i = 0; i < n.doors.Size(); ++i) {
+				plan::NkPlanDoor &p = n.doors[i];
 				const bool dehors = (p.a == q.id && p.b == "dehors") || (p.b == q.id && p.a == "dehors");
 				if (!dehors)
 					continue;
-				p.pos += p.sens == plan::NkPlanSens::NK_V ? dx : dy;
-				p.centre += p.sens == plan::NkPlanSens::NK_V ? dy : dx;
+				p.pos += p.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? dx : dy;
+				p.center += p.orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? dy : dx;
 				++suivent;
 			}
-			for (nk_size i = 0; i < n.pleins.Size(); ++i)
-				if (n.pleins[i].piece == q.id)
-					n.pleins[i].pos += n.pleins[i].sens == plan::NkPlanSens::NK_V ? dx : dy;
-			const NkString nom = q.nom;
+			for (nk_size i = 0; i < n.solidWalls.Size(); ++i)
+				if (n.solidWalls[i].room == q.id)
+					n.solidWalls[i].pos += n.solidWalls[i].orientation == plan::NkPlanOrientation::NK_PlanOrientation_V ? dx : dy;
+			const NkString nom = q.name;
 			Memoriser(e);
 			*NiveauMontre(e) = n;
 			e.modifie = true;
@@ -349,10 +349,10 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkPlanAppAjouterPorte(NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le) {
+		bool NkPlanAppAjouterPorte(NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le) {
 			if (MutationApp("outil_debranche") || !NkPlanAppNiveau(e))
 				return false;
-			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			const plan::NkPlanLevel &n = *NkPlanAppNiveau(e);
 			const nk_int64 w = NK_PLAN_APP_PORTE_LARGEUR, de = le - w / 2, a = le + w / 2;
 			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
 			if (ia < 0 && ib < 0) {
@@ -363,28 +363,28 @@ namespace nkentseu {
 				e.message = NkString("Refusé : la porte mordrait sur une autre porte ou fenêtre de ce mur.");
 				return false;
 			}
-			plan::NkPlanPorte p;
+			plan::NkPlanDoor p;
 			p.type = "battant";
-			p.a = n.pieces[static_cast<nk_size>(ia >= 0 ? ia : ib)].id;
-			p.b = (ia >= 0 && ib >= 0) ? n.pieces[static_cast<nk_size>(ib)].id : NkString("dehors");
-			p.sens = sens;
+			p.a = n.rooms[static_cast<nk_size>(ia >= 0 ? ia : ib)].id;
+			p.b = (ia >= 0 && ib >= 0) ? n.rooms[static_cast<nk_size>(ib)].id : NkString("dehors");
+			p.orientation = sens;
 			p.pos = pos;
-			p.centre = le;
-			p.largeur = w;
-			p.vers = p.b == "dehors" ? p.a : p.b; // vers l'intérieur, ou vers la seconde pièce
-			p.charniere = "min";
+			p.center = le;
+			p.width = w;
+			p.toward = p.b == "dehors" ? p.a : p.b; // vers l'intérieur, ou vers la seconde pièce
+			p.hinge = "min";
 			Memoriser(e);
-			NiveauMontre(e)->portes.PushBack(p);
+			NiveauMontre(e)->doors.PushBack(p);
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			e.message = NkString("Porte posée entre ") + NomPiece(n, p.a) + " et " + NomPiece(n, p.b) + ".";
 			return true;
 		}
 
-		bool NkPlanAppAjouterFenetre(NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le) {
+		bool NkPlanAppAjouterFenetre(NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le) {
 			if (MutationApp("outil_debranche") || !NkPlanAppNiveau(e))
 				return false;
-			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
+			const plan::NkPlanLevel &n = *NkPlanAppNiveau(e);
 			const nk_int64 w = NK_PLAN_APP_FENETRE_LARGEUR, de = le - w / 2, a = le + w / 2;
 			const nk_int32 ia = PieceDuCote(n, sens, pos, de, a, true), ib = PieceDuCote(n, sens, pos, de, a, false);
 			if ((ia >= 0) == (ib >= 0)) {
@@ -396,35 +396,35 @@ namespace nkentseu {
 				e.message = NkString("Refusé : la fenêtre mordrait sur une autre porte ou fenêtre de ce mur.");
 				return false;
 			}
-			plan::NkPlanFenetre f;
-			f.piece = n.pieces[static_cast<nk_size>(ia >= 0 ? ia : ib)].id;
-			f.sens = sens;
+			plan::NkPlanWindow f;
+			f.room = n.rooms[static_cast<nk_size>(ia >= 0 ? ia : ib)].id;
+			f.orientation = sens;
 			f.pos = pos;
-			f.centre = le;
-			f.largeur = w;
-			f.allege = NK_PLAN_APP_FENETRE_ALLEGE;
-			f.hauteur = NK_PLAN_APP_FENETRE_HAUTEUR;
-			f.vers = "dehors";
+			f.center = le;
+			f.width = w;
+			f.sill = NK_PLAN_APP_FENETRE_ALLEGE;
+			f.height = NK_PLAN_APP_FENETRE_HAUTEUR;
+			f.toward = "dehors";
 			Memoriser(e);
-			NiveauMontre(e)->fenetres.PushBack(f);
+			NiveauMontre(e)->windows.PushBack(f);
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
-			e.message = NkString("Fenêtre posée sur ") + NomPiece(n, f.piece) + ".";
+			e.message = NkString("Fenêtre posée sur ") + NomPiece(n, f.room) + ".";
 			return true;
 		}
 
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o) {
 			if (MutationApp("outil_debranche") || !o.trouve || !NkPlanAppNiveau(e))
 				return false;
-			const plan::NkPlanNiveau &n = *NkPlanAppNiveau(e);
-			if ((o.porte && o.indice >= n.portes.Size()) || (!o.porte && o.indice >= n.fenetres.Size()))
+			const plan::NkPlanLevel &n = *NkPlanAppNiveau(e);
+			if ((o.porte && o.indice >= n.doors.Size()) || (!o.porte && o.indice >= n.windows.Size()))
 				return false;
 			Memoriser(e);
-			plan::NkPlanNiveau &m = *NiveauMontre(e);
+			plan::NkPlanLevel &m = *NiveauMontre(e);
 			if (o.porte)
-				m.portes.Erase(m.portes.Begin() + o.indice);
+				m.doors.Erase(m.doors.Begin() + o.indice);
 			else
-				m.fenetres.Erase(m.fenetres.Begin() + o.indice);
+				m.windows.Erase(m.windows.Begin() + o.indice);
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			e.message = o.porte ? NkString("Porte retirée.") : NkString("Fenêtre retirée.");
@@ -432,40 +432,40 @@ namespace nkentseu {
 		}
 
 		void NkPlanAppReconstruire(NkPlanAppEtat &e) {
-			e.maquette = plan::NkPlanMaquette();
-			plan::NkPlanMaquetteConstruire(e.doc, e.maquette);
-			plan::NkPlanEmprises(e.doc, e.emprises, e.empriseTotale, e.ces);
-			NkVector<plan::NkPlanEcart> ecarts;
+			e.maquette = plan::NkPlanModel();
+			plan::NkPlanBuildModel(e.doc, e.maquette);
+			plan::NkPlanFootprints(e.doc, e.emprises, e.empriseTotale, e.ces);
+			NkVector<plan::NkPlanDeviation> ecarts;
 			e.regles = NkString();
-			plan::NkPlanVerifierPieces(e.doc, ecarts, e.regles);
+			plan::NkPlanCheckRooms(e.doc, ecarts, e.regles);
 			e.reglesOk = ecarts.Empty();
 			e.volumeBoites = 0.0;
 			e.volumeAcrotere = 0.0;
-			for (nk_size i = 0; i < e.maquette.boites.Size(); ++i) {
-				const plan::NkPlanBoite &b = e.maquette.boites[i];
+			for (nk_size i = 0; i < e.maquette.boxes.Size(); ++i) {
+				const plan::NkPlanBox &b = e.maquette.boxes[i];
 				const double v = VolumeBoite(b);
 				e.volumeBoites += v;
-				const nk_size o = static_cast<nk_size>(b.objet);
-				if (o < e.maquette.objets.Size() && Contient(e.maquette.objets[o], "acrotere"))
+				const nk_size o = static_cast<nk_size>(b.object);
+				if (o < e.maquette.objects.Size() && Contient(e.maquette.objects[o], "acrotere"))
 					e.volumeAcrotere += v;
 			}
-			e.solides = static_cast<nk_int32>(e.maquette.solides.Size());
+			e.solides = static_cast<nk_int32>(e.maquette.solids.Size());
 			// le niveau montré reste dans le document
-			if (e.batiment < 0 || static_cast<nk_size>(e.batiment) >= e.doc.batiments.Size())
+			if (e.batiment < 0 || static_cast<nk_size>(e.batiment) >= e.doc.buildings.Size())
 				e.batiment = 0, e.niveau = 0;
-			if (static_cast<nk_size>(e.batiment) < e.doc.batiments.Size() &&
-				(e.niveau < 0 || static_cast<nk_size>(e.niveau) >= e.doc.batiments[static_cast<nk_size>(e.batiment)].niveaux.Size()))
+			if (static_cast<nk_size>(e.batiment) < e.doc.buildings.Size() &&
+				(e.niveau < 0 || static_cast<nk_size>(e.niveau) >= e.doc.buildings[static_cast<nk_size>(e.batiment)].levels.Size()))
 				e.niveau = 0;
-			if (!e.doc.aTerrain)
+			if (!e.doc.hasTerrain)
 				e.masse = false;
 			++e.revision;
 		}
 
 		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *chemin) {
 			plan::NkPlanDocument d;
-			plan::NkPlanErreur err;
-			if (!chemin || !*chemin || !plan::NkPlanLireFichier(chemin, d, err)) {
-				e.message = NkString("Refusé : ") + (chemin ? chemin : "") + (err.ligne > 0 ? NkString::Format(" (ligne %d) ", err.ligne) : NkString(" ")) + err.message;
+			plan::NkPlanError err;
+			if (!chemin || !*chemin || !plan::NkPlanReadFile(chemin, d, err)) {
+				e.message = NkString("Refusé : ") + (chemin ? chemin : "") + (err.line > 0 ? NkString::Format(" (ligne %d) ", err.line) : NkString(" ")) + err.message;
 				return false;
 			}
 			e.doc = d;
@@ -493,7 +493,7 @@ namespace nkentseu {
 		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *chemin) {
 			if (!e.ouvert || !chemin || !*chemin || NkPlanAppEnregistrerDebranche())
 				return false;
-			if (!plan::NkPlanEcrireFichier(chemin, e.doc)) {
+			if (!plan::NkPlanWriteFile(chemin, e.doc)) {
 				e.message = NkString("Écriture impossible : ") + chemin;
 				return false;
 			}
@@ -504,19 +504,19 @@ namespace nkentseu {
 		}
 
 		bool NkPlanAppReglerHauteurNiveau(NkPlanAppEtat &e, nk_size bat, nk_size niv, nk_int64 h) {
-			if (NkPlanAppReglageDebranche() || bat >= e.doc.batiments.Size() || niv >= e.doc.batiments[bat].niveaux.Size())
+			if (NkPlanAppReglageDebranche() || bat >= e.doc.buildings.Size() || niv >= e.doc.buildings[bat].levels.Size())
 				return false;
 			if (h < 20000 || h > 80000)
 				return false;
-			plan::NkPlanBatiment &b = e.doc.batiments[bat];
-			const nk_int64 ancien = b.niveaux[niv].h, z = b.niveaux[niv].z, delta = h - ancien;
+			plan::NkPlanBuilding &b = e.doc.buildings[bat];
+			const nk_int64 ancien = b.levels[niv].h, z = b.levels[niv].z, delta = h - ancien;
 			if (delta == 0)
 				return true;
 			Memoriser(e);
-			b.niveaux[niv].h = h;
-			for (nk_size i = 0; i < b.niveaux.Size(); ++i)
-				if (i != niv && b.niveaux[i].z > z)
-					b.niveaux[i].z += delta;
+			b.levels[niv].h = h;
+			for (nk_size i = 0; i < b.levels.Size(); ++i)
+				if (i != niv && b.levels[i].z > z)
+					b.levels[i].z += delta;
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			return true;
@@ -525,11 +525,11 @@ namespace nkentseu {
 		bool NkPlanAppReglerAcrotere(NkPlanAppEtat &e, bool regle, nk_int64 h) {
 			if (NkPlanAppReglageDebranche() || h < 0 || h > 30000)
 				return false;
-			if (e.doc.aAcrotere == regle && (!regle || e.doc.acrotere == h))
+			if (e.doc.hasParapet == regle && (!regle || e.doc.parapetHeight == h))
 				return true;
 			Memoriser(e);
-			e.doc.aAcrotere = regle;
-			e.doc.acrotere = regle ? h : 0;
+			e.doc.hasParapet = regle;
+			e.doc.parapetHeight = regle ? h : 0;
 			if (regle)
 				Version3(e.doc);
 			e.modifie = true;
@@ -538,36 +538,36 @@ namespace nkentseu {
 		}
 
 		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *cote) {
-			if (NkPlanAppReglageDebranche() || !e.doc.aTerrain || !cote)
+			if (NkPlanAppReglageDebranche() || !e.doc.hasTerrain || !cote)
 				return false;
 			const NkString c(cote);
 			if (!(c == "sud" || c == "nord" || c == "est" || c == "ouest"))
 				return false;
 			plan::NkPlanTerrain &t = e.doc.terrain;
-			const NkString avant = t.coteRue.Empty() ? NkString("sud") : t.coteRue;
+			const NkString avant = t.streetSide.Empty() ? NkString("sud") : t.streetSide;
 			if (avant == c)
 				return true;
 			Memoriser(e);
 			// « sud » par défaut s'écrit sans rien ; un autre côté passe le document en version 3. Un segment de rue qui
 			// ne tiendrait plus sur la nouvelle limite est retiré (la rue longe alors toute la limite).
-			t.coteRue = c == "sud" ? NkString() : c;
-			const nk_int64 longueur = (c == "sud" || c == "nord") ? t.largeur : t.profondeur;
-			if (t.aSegmentRue && t.rueA > longueur)
-				t.aSegmentRue = false, t.rueDe = 0, t.rueA = 0;
-			if (!t.coteRue.Empty() || t.aSegmentRue)
+			t.streetSide = c == "sud" ? NkString() : c;
+			const nk_int64 longueur = (c == "sud" || c == "nord") ? t.width : t.depth;
+			if (t.hasStreetSegment && t.streetTo > longueur)
+				t.hasStreetSegment = false, t.streetFrom = 0, t.streetTo = 0;
+			if (!t.streetSide.Empty() || t.hasStreetSegment)
 				Version3(e.doc);
 			e.modifie = true;
 			NkPlanAppReconstruire(e);
 			return true;
 		}
 
-		const plan::NkPlanNiveau *NkPlanAppNiveau(const NkPlanAppEtat &e) {
-			if (e.batiment < 0 || static_cast<nk_size>(e.batiment) >= e.doc.batiments.Size())
+		const plan::NkPlanLevel *NkPlanAppNiveau(const NkPlanAppEtat &e) {
+			if (e.batiment < 0 || static_cast<nk_size>(e.batiment) >= e.doc.buildings.Size())
 				return nullptr;
-			const plan::NkPlanBatiment &b = e.doc.batiments[static_cast<nk_size>(e.batiment)];
-			if (e.niveau < 0 || static_cast<nk_size>(e.niveau) >= b.niveaux.Size())
+			const plan::NkPlanBuilding &b = e.doc.buildings[static_cast<nk_size>(e.batiment)];
+			if (e.niveau < 0 || static_cast<nk_size>(e.niveau) >= b.levels.Size())
 				return nullptr;
-			return &b.niveaux[static_cast<nk_size>(e.niveau)];
+			return &b.levels[static_cast<nk_size>(e.niveau)];
 		}
 
 		nk_int32 NkPlanAppRangNiveau(const NkPlanAppEtat &e) {
@@ -575,7 +575,7 @@ namespace nkentseu {
 				return -1;
 			nk_int32 rang = 0;
 			for (nk_int32 ib = 0; ib < e.batiment; ++ib)
-				rang += static_cast<nk_int32>(e.doc.batiments[static_cast<nk_size>(ib)].niveaux.Size());
+				rang += static_cast<nk_int32>(e.doc.buildings[static_cast<nk_size>(ib)].levels.Size());
 			return rang + e.niveau;
 		}
 

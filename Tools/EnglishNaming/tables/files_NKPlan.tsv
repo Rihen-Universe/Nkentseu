@@ -1,0 +1,12 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKPlan : noms de fichiers francais -> anglais (24/12/2026), appliquee par nk_rename_files.py --table.
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.h	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDrawing.h			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDessin.cpp	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanDrawing.cpp			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.h	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanShapes.h			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFormes.cpp	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanShapes.cpp			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.h	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRules.h			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRegles.cpp	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanRules.cpp			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.h	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.h			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanMaquette.cpp	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanModel.cpp			
+NKPlan	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanFeuille.h	Kernel/Runtime/NKPlan/src/NKPlan/NkPlanSheet.h			en-tete interne (dessin, elevations)

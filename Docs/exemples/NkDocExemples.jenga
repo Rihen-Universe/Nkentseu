@@ -63,6 +63,9 @@ _SANS_REGISTRE = {
 # transmise par NKAnima. Un autre cas s'ajoute ici, une ligne.
 _DEPS_EN_PLUS = {
     "NKAnima": ["NKMath"],
+    # (25/12/2026) NkDocEx_NKPlan_maison : NKPlan appelle NkSin, NkCos, NkSqrt, NkAsin de NKMath ; sans cette ligne,
+    # l'édition de liens de l'exemple échoue (références indéfinies), la dépendance n'étant pas transmise.
+    "NKPlan": ["NKMath"],
 }
 
 

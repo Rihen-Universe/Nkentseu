@@ -1,0 +1,7 @@
+2 pièces au niveau « Rez-de-chaussée »
+Chambre : 10.752000 m² nets
+Bureau : 7.952000 m² nets
+0 écart(s) ; pieces : 2 pièces sans recouvrement ni trou ; chambres, pièces d'eau et circulations à leurs minimums (valeurs absentes, non vérifiées : douche_min wc_min couloir)
+aller-retour exact : oui
+refusé à la ligne 3
+ligne 3 : mot inconnu « maison » (attendus : titre, etat, date, terrain, murs, ouverts, besoin, regle, batiment, niveau, piece, sans_mur, muret, plein, porte, fenetre, cote, forme, ouverture)
