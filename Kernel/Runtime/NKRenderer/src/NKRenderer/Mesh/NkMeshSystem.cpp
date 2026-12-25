@@ -2,6 +2,7 @@
 // NkMeshSystem.cpp  — NKRenderer v4.0
 // =============================================================================
 #include "NkMeshSystem.h"
+#include "NkCubeAtlas.h" // (25/12/2026) le cube, une seule source (NkBuildCubeData)
 #include "NkGLTFLoader.h"
 #include "NkOBJLoader.h"
 #include "NkSTLLoader.h"
@@ -371,37 +372,14 @@ namespace nkentseu {
 
 			// ── CUBE ──────────────────────────────────────────────────────────────
 			{
-				NkVertex3D verts[24];
-				uint32 idx[36];
-				// 6 faces × 4 verts, normals, uvs
-				const NkVec3f n[6] = {{0, 0, 1}, {0, 0, -1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
-				const NkVec3f t[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 0, -1}, {0, 0, 1}, {1, 0, 0}, {1, 0, 0}};
-				const NkVec3f p[8] = {{-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f},   {0.5f, 0.5f, 0.5f},
-									  {-0.5f, 0.5f, 0.5f},	{-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
-									  {0.5f, 0.5f, -0.5f},	{-0.5f, 0.5f, -0.5f}};
-				const int fi[6][4] = {{1, 0, 3, 2}, {4, 5, 6, 7}, {0, 4, 7, 3},
-									  {5, 1, 2, 6}, {3, 7, 6, 2}, {0, 1, 5, 4}};
-				NkVec2f uvs[4] = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
-				uint32 white = PackColor(255, 255, 255);
-				for (int f = 0; f < 6; f++) {
-					for (int v = 0; v < 4; v++) {
-						auto &vt = verts[f * 4 + v];
-						vt.pos = p[fi[f][v]];
-						vt.normal = n[f];
-						vt.tangent = t[f];
-						vt.uv = uvs[v];
-						vt.uv2 = {0, 0};
-						vt.color = white;
-					}
-					uint32 b = f * 4;
-					idx[f * 6 + 0] = b;
-					idx[f * 6 + 1] = b + 1;
-					idx[f * 6 + 2] = b + 2;
-					idx[f * 6 + 3] = b;
-					idx[f * 6 + 4] = b + 2;
-					idx[f * 6 + 5] = b + 3;
-				}
-				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts, 24, idx, 36);
+				// (25/12/2026, nogee-materiaux-2) Les 24 sommets et 36 indices viennent de NkBuildCubeData
+				// (NkCubeAtlas.cpp), ou le bloc d'avant est DEPLACE tel quel : une seule source pour le rendu et
+				// pour la peinture de Nogee. Seul changement : uv2 recoit l'atlas 3 x 2 (avant : {0, 0}) ; uv
+				// est le meme au bit pres (banc (m13) de Nogee, contre-epreuve NK_CUBE_MUTATION=uv-modifie).
+				NkVector<NkVertex3D> verts;
+				NkVector<uint32> idx;
+				NkBuildCubeData(verts, idx);
+				NkMeshDesc d = NkMeshDesc::Simple(NkVertexLayout::Default3D(), verts.Data(), 24, idx.Data(), 36);
 				d.debugName = "Cube";
 				d.bounds = NkAABB::Unit();
 
