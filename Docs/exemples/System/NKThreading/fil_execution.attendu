@@ -1,0 +1,12 @@
+travail fait par le fil : 45
+somme des données : 55
+tâche de fond terminée : 1
+fil configuré puis arrêté proprement : 1
+identifiants de fils distincts et non nuls : oui
+groupe de 4 fils : 50 tâches exécutées
+lancement : réussi, effet du fil : 7
+capture par valeur : 42, fil joint par sa portée : 1, joignable après Join : non
+[Async] journal envoyé par un fil détaché
+création et Join : joignable avant oui, après non, exécuté oui
+déplacement : t1 vidé oui, t2 détient le fil oui, compteur 1
+Detach : joignable après non, exécuté oui

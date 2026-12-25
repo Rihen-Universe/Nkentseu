@@ -6,6 +6,28 @@ Déplacés le 24/12/2026 depuis la fin de `Kernel/System/NKThreading/src/NKThrea
 compilé : chaque bloc est un fragment, à vérifier avant usage. Les compiler et les ranger avec les exemples
 compilés du module reste à faire.
 
+**Compilés le 25/12/2026 : `../fil_execution.cpp`** (sortie vérifiée par `../fil_execution.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- TOUT le fichier : la fonction d'un `NkThread` est un `NkFunction<void(void *userData)>` : une lambda SANS paramètre
+  (`[]() { ... }`, partout dans la page) ne compile pas (mesuré : « no matching function for call to object of type
+  lambda »), alors que le commentaire de l'en-tête dit « type callable compatible avec void() ». Les lambdas de
+  l'exemple prennent `(void *)` ; l'en-tête reste à corriger (signalé, non corrigé) ;
+- `std::vector`, `std::function`, `std::move`, `std::forward`, `std::atomic`, `std::this_thread`, `std::chrono`,
+  `gtest`, `NK_LOG_INFO`, `NkFormat(...).CStr()` : la bibliothèque standard n'entre pas dans le code Nkentseu et
+  `NKCore/NkLogger.h` n'existe pas ; `NkVector<NkThread>`, `NkAtomic`, `traits::NkMove`, `traits::NkForward`,
+  `NkSemaphore` (pour attendre un fil détaché) à la place ; `NkThread::Yield()` (« hypothétique ») n'existe pas ;
+- exemples 5 et 6 : l'affinité sur le cœur 2 et la priorité `+2` « temps réel » sont posées après le démarrage du fil
+  et risquent de priver le système : l'exemple épingle sur le cœur 0 et reste sur la priorité 0 ;
+- exemple 7 et 11 : le journal passe par `NkPrintln` ; `GetCurrentThreadId()` n'est pas « hypothétique » (il existe) ;
+- exemple 9 : le constructeur de `NkThread` ne rend aucune erreur : un échec se lit par `Joinable()` ; `outThread =
+  NkThread(std::move(task))` devient `sortie = NkThread(lambda)` (affectation par déplacement, qui détache l'ancien
+  fil s'il est joignable) ; exemple 10 : le destructeur détache (confirmé dans NkThread.cpp), `self->Join()` d'un fil
+  sur lui-même n'est pas écrit (« hypothétique : passage de self », la fonction ne reçoit pas le fil) ; exemple 12
+  est du CMake (écarté) ;
+- `DoWork`, `ProcessItems`, `RunBackgroundService`, `LoadData`, `ComputeSum`, `LogResult`, `GetLocalData`,
+  `ExternalData`, `TryDequeueTask`, `FlushLogBuffer` : noms non définis, remplacés par de petits corps réels.
+
 ```cpp fragment
 // ---------------------------------------------------------------------
 // Exemple 1 : Création basique de thread avec lambda

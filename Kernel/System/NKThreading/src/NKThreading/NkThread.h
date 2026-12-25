@@ -32,7 +32,8 @@
  * @brief Le fil d'exécution multiplateforme : création, attente, nom, priorité, affinité.
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/fils.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThread.md
+ * @note Exemple compilé : Docs/exemples/System/NKThreading/fil_execution.cpp (les fragments de a_compiler/NkThread.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThread.md (trace des fragments)
  */
 
 #pragma once
