@@ -1587,9 +1587,14 @@ namespace nkentseu {
 		 * @tparam T Type à vérifier
 		 * @ingroup ConstructibilityTraits
 		 *
-		 * Alias vers NkIsCopyConstructible (les types copiables sont déplaçables).
+		 * Vrai si T se construit depuis une référence rvalue de T : un type qui ne se déplace que (NkUniquePtr) l'est,
+		 * alors qu'il n'est pas copiable. Sans intrinsèque, on se replie sur la copie (approximation).
 		 */
+#if NK_HAS_INTRINSIC(__is_constructible)
+		template <typename T> struct NkIsMoveConstructible : NkBoolConstant<__is_constructible(T, T &&)> {};
+#else
 		template <typename T> struct NkIsMoveConstructible : NkIsCopyConstructible<T> {};
+#endif
 
 		/**
 		 * @brief Valeur constexpr pour NkIsMoveConstructible

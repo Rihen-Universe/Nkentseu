@@ -2,6 +2,7 @@
 // Défauts du code de NKCore corrigés, chacun avec son essai (rouge avant la correction, vert après).
 // NkDebugBreak.h est inclus EN PREMIER : c'est son ordre d'inclusion qui était fautif.
 #include "NKCore/Assert/NkDebugBreak.h"
+#include "NKCore/NkTraits.h"
 #include "NKCore/NkVariant.h"
 #include "NKCore/NkVersion.h"
 
@@ -41,4 +42,15 @@ TEST_CASE(NKCoreDefauts, DebugBreakIfActifEnDebogage) {
 TEST_CASE(NKCoreDefauts, VariantGetCheckedCompile) {
 	NkVariant<nk_int32, bool> v(static_cast<nk_int32>(42));
 	ASSERT_EQUAL(42, v.GetChecked<nk_int32>());
+}
+
+// NkIsMoveConstructible était un alias de NkIsCopyConstructible : faux pour un type qui ne se déplace que (NkUniquePtr).
+TEST_CASE(NKCoreDefauts, TraitDeplacementDistinctDeLaCopie) {
+	struct SeulementDeplacable {
+		SeulementDeplacable() = default;
+		SeulementDeplacable(SeulementDeplacable &&) = default;
+		SeulementDeplacable(const SeulementDeplacable &) = delete;
+	};
+	ASSERT_TRUE(traits::NkIsMoveConstructible_v<SeulementDeplacable>);
+	ASSERT_FALSE(traits::NkIsCopyConstructible_v<SeulementDeplacable>);
 }
