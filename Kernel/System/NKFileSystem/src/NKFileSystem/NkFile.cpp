@@ -562,8 +562,10 @@ namespace nkentseu {
 		// Terminaison de la chaîne C pour construction NkString
 		buffer[read] = '\0';
 
-		// Construction depuis le buffer lu (peut être < size en cas d'erreur partielle)
-		return NkString(buffer.Data());
+		// CORRIGÉ 25/12/2026 : la construction par NkString(buffer.Data()) s'arrêtait au premier octet nul du fichier.
+		// On passe maintenant la longueur lue : tout le contenu est rendu, zéros compris.
+		// Ancien code, gardé : return NkString(buffer.Data());
+		return NkString(buffer.Data(), read);
 	}
 
 	NkVector<NkString> NkFile::ReadLines() {
