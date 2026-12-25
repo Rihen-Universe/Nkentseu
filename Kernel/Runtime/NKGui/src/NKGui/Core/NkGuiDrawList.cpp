@@ -16,6 +16,7 @@ namespace nkentseu {
 			idx.Clear();
 			cmds.Clear();
 			clipDepth = 0;
+			clipOverflow = 0;
 			blendDepth = 0; // 2026-09-04
 		}
 
@@ -50,12 +51,24 @@ namespace nkentseu {
 				c = {x1, y1, x2 > x1 ? x2 - x1 : 0.f, y2 > y1 ? y2 - y1 : 0.f};
 			}
 
+			// (25/12/2026) Un Push au-delà du 32e niveau n'empilait rien, mais son Pop dépilait un VRAI niveau : on le
+			// compte désormais, et PopClipRect le défait sans dépiler (banc Applications/NKGuiDrawTest, « 6 bis »).
+			// Ancien code :
+			//     if (clipDepth < 32)
+			//         clipStack[clipDepth++] = c;
 			if (clipDepth < 32)
 				clipStack[clipDepth++] = c;
+			else
+				++clipOverflow;
 		}
 
 		void NkGuiDrawList::PopClipRect() noexcept {
-			if (clipDepth > 0)
+			// (25/12/2026) Ancien code, qui dépilait aussi pour un Push non empilé :
+			//     if (clipDepth > 0)
+			//         --clipDepth;
+			if (clipOverflow > 0)
+				--clipOverflow; // répond à un Push au-delà du 32e : rien n'avait été empilé
+			else if (clipDepth > 0)
 				--clipDepth;
 		}
 

@@ -216,6 +216,51 @@ int main() {
 		Check(dl.cmds.Size() > 0u && clipped, "commandes marquees du clip courant");
 	}
 
+	// ── 6 bis. (25/12/2026) Les piles restent appariées au-delà de leur taille ──
+	// Le défaut (le même que celui de NKUI, corrigé sur corr-nkui) : PushClipRect au-delà du 32e niveau n'empilait
+	// rien, mais chaque PopClipRect dépilait ; le Pop qui répond à un Push ignoré retirait un VRAI niveau. 34 Push de
+	// rectangles distincts (x = indice) : les deux premiers Pop (ceux des Push ignorés) doivent laisser la découpe du
+	// 32e niveau (x = 31), le troisième rendre celle du 31e (x = 30). Avant la correction, le premier Pop rend x = 30.
+	// Pile de mélange : au-delà de 16 niveaux, PushBlend compte sans appliquer, mais CurrentBlend lisait
+	// blendStack[blendDepth - 1], hors du tableau ; le mode en vigueur doit rester celui du 16e niveau.
+	printf("\n-- Piles de decoupe et de melange au-dela de leur taille\n");
+	{
+		NkGuiDrawList dl;
+		for (int32 i = 0; i < 34; ++i) {
+			const float32 f = static_cast<float32>(i);
+			dl.PushClipRect(NkRect{f, f, 1000.f - 2.f * f, 1000.f - 2.f * f}, false);
+		}
+		printf("     apres 34 Push : x = %.0f\n", static_cast<double>(dl.CurrentClip().x));
+		Check(Abs(dl.CurrentClip().x - 31.f) < 0.001f, "34 Push : la decoupe est celle du 32e niveau (x = 31)");
+		dl.PopClipRect();
+		printf("     apres 1 Pop : x = %.0f\n", static_cast<double>(dl.CurrentClip().x));
+		Check(Abs(dl.CurrentClip().x - 31.f) < 0.001f, "1er Pop (Push ignore) : la decoupe reste celle du 32e niveau");
+		dl.PopClipRect();
+		Check(Abs(dl.CurrentClip().x - 31.f) < 0.001f, "2e Pop (Push ignore) : la decoupe reste celle du 32e niveau");
+		dl.PopClipRect();
+		Check(Abs(dl.CurrentClip().x - 30.f) < 0.001f, "3e Pop : la decoupe redevient celle du 31e niveau (x = 30)");
+		for (int32 i = 0; i < 40; ++i)
+			dl.PopClipRect();
+		Check(Abs(dl.CurrentClip().x) < 0.001f && dl.CurrentClip().w > 0.9e9f, "Pop de trop sur pile vide : decoupe infinie");
+		dl.PushClipRect(NkRect{7.f, 7.f, 10.f, 10.f}, false);
+		Check(Abs(dl.CurrentClip().x - 7.f) < 0.001f, "controle positif : un Push apres les Pop de trop s'applique");
+
+		NkGuiDrawList bl;
+		for (int32 i = 0; i < 15; ++i)
+			bl.PushBlend(NkGuiBlend::NK_GuiBlend_Multiply);
+		bl.PushBlend(NkGuiBlend::NK_GuiBlend_Screen); // 16e niveau
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Screen, "controle positif : 16e PushBlend applique");
+		bl.PushBlend(NkGuiBlend::NK_GuiBlend_Darken); // 17e et 18e : comptes, non appliques
+		bl.PushBlend(NkGuiBlend::NK_GuiBlend_Lighten);
+		printf("     apres 18 PushBlend : mode = %d\n", static_cast<int32>(bl.CurrentBlend()));
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Screen, "18 PushBlend : le mode reste celui du 16e niveau");
+		bl.PopBlend();
+		bl.PopBlend();
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Screen, "2 Pop (Push non appliques) : toujours le 16e");
+		bl.PopBlend();
+		Check(bl.CurrentBlend() == NkGuiBlend::NK_GuiBlend_Multiply, "3e Pop : le mode du 15e niveau");
+	}
+
 	// ── 7. Jetons de theme : ils s'ENUMERENT (socle de NKUIEditor) ──────────
 	printf("\n-- Jetons de theme : table de description\n");
 	{

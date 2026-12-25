@@ -101,6 +101,7 @@ namespace nkentseu {
 				NkVector<NkGuiDrawCmd> cmds;
 				NkRect clipStack[32] = {};
 				int32 clipDepth = 0;
+				int32 clipOverflow = 0; ///< Push au-delà du 32e niveau, non empilés : leurs Pop ne dépilent rien
 				// 2026-09-04 : la pile des modes de melange (meme patron que la decoupe)
 				NkGuiBlend blendStack[16] = {};
 				int32 blendDepth = 0;
@@ -133,12 +134,13 @@ namespace nkentseu {
 				 * @brief Empile un rectangle de découpe ; les primitives suivantes sont coupées à ce rectangle.
 				 * @param r Le rectangle, en pixels.
 				 * @param intersect Vrai : coupé au rectangle en vigueur ; faux : le remplace tel quel.
-				 * @note Au-delà de 32 niveaux, la découpe n'est plus empilée.
+				 * @note Au-delà de 32 niveaux, le Push est compté mais la découpe n'est pas empilée.
 				 */
 				void PushClipRect(const NkRect &r, bool intersect = true) noexcept;
 				/**
 				 * @fn PopClipRect
-				 * @brief Dépile le dernier rectangle de découpe.
+				 * @brief Dépile le dernier rectangle de découpe. Le Pop qui répond à un Push non empilé (au-delà du
+				 *        32e) ne dépile rien ; sur une pile vide, rien non plus.
 				 */
 				void PopClipRect() noexcept;
 				// ── 2026-09-04 : le mode de melange en vigueur (additif) ──────────
