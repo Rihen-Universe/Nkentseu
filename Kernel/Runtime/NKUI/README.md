@@ -55,7 +55,9 @@ ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
   pose sur ses calques (`tests/TestAddText.cpp`) ;
 - `NkUI::ColorPicker` ne réagissait à rien et lisait r, g et b comme teinte, saturation et valeur ; c'est un vrai
   sélecteur (roue : teinte par l'angle, saturation par la distance ; barre de valeur dessous)
-  (`tests/TestColorPicker.cpp`).
+  (`tests/TestColorPicker.cpp`) ;
+- `NkUIFont::RenderTextWrapped` posait la ligne de base de la première ligne sur le haut du rectangle : le texte
+  de `NkUI::TextWrapped` et d'`AddTextWrapped` sortait au-dessus, d'un ascendant (`tests/TestTexteRenvoye.cpp`).
 
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
 - `NkUIFontNKFont` est un bouchon (ses trois fonctions rendent faux) : charger par `NkUIFontManager`.
