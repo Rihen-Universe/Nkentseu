@@ -248,6 +248,21 @@ namespace nkentseu {
 			return target;
 		}
 
+		// (25/12/2026) AnimateToward était déclarée dans NkUIContext.h mais définie nulle part : tout appel échouait à
+		// l'édition des liens (défaut relevé pendant la doc ; banc tests/TestAnimateToward.cpp). Elle fait comme
+		// Animate, sans rendre la valeur et sans changer la vitesse d'une animation qui existe déjà.
+		void NkUIContext::AnimateToward(NkUIID id, float32 target) noexcept {
+			for (int32 i = 0; i < numAnims; ++i) {
+				if (anims[i].id == id) {
+					anims[i].target = target;
+					return;
+				}
+			}
+			// Inconnue : créée comme par Animate (valeur = cible, vitesse par défaut), sauf si les animations du thème
+			// sont coupées.
+			(void)Animate(id, target);
+		}
+
 		void NkUIContext::StepAnimations() noexcept {
 			if (!theme.anim.enabled)
 				return;

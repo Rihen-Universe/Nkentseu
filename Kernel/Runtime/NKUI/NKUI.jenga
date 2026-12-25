@@ -118,4 +118,7 @@ with project("NKUI"):
     with filter("(system:Linux || system:macOS || (system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne)) && !system:Android && !system:iOS && !system:Web"):
         with test():
             testfiles(["tests/**.cpp"])
+            # (25/12/2026) La suite existe enfin (tests/NkUIBancs.cpp, un banc par défaut corrigé) et fournit son
+            # main() : elle compte ses fautes et rend un code de sortie qui dit la vérité.
+            testownmain()
             links(["NKUI", "NKMemory", "NKCore", "NKMath"])

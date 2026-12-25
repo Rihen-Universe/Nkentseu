@@ -28,8 +28,11 @@ et les exemples non compilés des anciens commentaires d'en-tête, gardés tels 
 **Exemple compilé.** `Docs/exemples/Runtime/NKUI/liste_de_dessin.cpp` remplit une liste de dessin sans fenêtre et lit
 ses commandes ; sa sortie attendue est `liste_de_dessin.attendu`.
 
+**Défauts corrigés** le 25/12/2026, chacun avec son banc dans `tests/` (cible `NKUI_Tests`, un banc par défaut) :
+- `NkUIContext::AnimateToward` était déclarée mais jamais définie ; elle fait maintenant comme `Animate`, sans
+  rendre la valeur (`tests/TestAnimateToward.cpp`).
+
 **Défauts connus**, décrits dans les en-têtes et pas encore corrigés :
-- `NkUIContext::AnimateToward` est déclarée mais jamais définie (un appel échoue à l'édition des liens) ;
 - `NkUIDrawList::AddText` et `AddTextWrapped` ne dessinent rien : les étiquettes que `NkUIGizmo` et `NkUIViewport3D`
   leur confient n'apparaissent pas ;
 - `NkUIDrawList::AddEllipse` déborde son tableau local à partir de 256 segments ;
