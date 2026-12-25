@@ -154,6 +154,17 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Libère le tampon d'écriture que personne n'a pris (TakeBuffer le met à nul quand il le donne).
+	 * 25/12/2026 : avant, le destructeur ne faisait rien et ce tampon fuyait.
+	 */
+	NkImageStream::~NkImageStream() noexcept {
+		nkFree(mWrBuf);
+		mWrBuf = nullptr;
+		mWrSize = 0;
+		mWrCap = 0;
+	}
+
+	/**
 	 * Agrandit le buffer d'écriture pour pouvoir accueillir `needed` octets
 	 * supplémentaires.
 	 *

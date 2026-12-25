@@ -1306,6 +1306,7 @@ namespace nkentseu {
 	 * MÉMOIRE :
 	 *   Le buffer d'écriture est alloué via NkAlloc.
 	 *   Après TakeBuffer(), l'appelant est responsable de le libérer avec NkFree.
+	 *   Sans TakeBuffer(), le destructeur le libère (25/12/2026) ; le flux ne se copie pas.
 	 *
 	 * FILS : aucune synchronisation ; un flux s'utilise depuis un seul fil à la fois.
 	 */
@@ -1326,10 +1327,17 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Détruit le flux SANS libérer le tampon d'écriture (le récupérer par TakeBuffer()).
+			 * @brief Détruit le flux et libère le tampon d'écriture qui n'a pas été pris par TakeBuffer().
+			 * @note Avant le 25/12/2026, ce tampon fuyait (le destructeur ne faisait rien).
 			 */
-			~NkImageStream() noexcept {
-			}
+			~NkImageStream() noexcept;
+			// ~NkImageStream() noexcept {	// avant le 25/12 : ne libérait rien, le tampon fuyait sans TakeBuffer()
+			// }
+
+			/// @brief Interdit : le flux possède son tampon d'écriture ; une copie le libérerait deux fois.
+			NkImageStream(const NkImageStream &) = delete;
+			/// @brief Interdit : le flux possède son tampon d'écriture ; une copie le libérerait deux fois.
+			NkImageStream &operator=(const NkImageStream &) = delete;
 
 			// ── Lecture ───────────────────────────────────────────────────────────────
 
@@ -1518,8 +1526,8 @@ namespace nkentseu {
 			 * @param outData  Reçoit le pointeur vers les données écrites.
 			 * @param outSize  Reçoit la taille en octets.
 			 * @return true si le buffer était non-null.
-			 * @note Le destructeur du flux ne libère PAS le tampon d'écriture : sans TakeBuffer() suivi de NkFree,
-			 *       ce tampon fuit.
+			 * @note Sans TakeBuffer(), le destructeur du flux libère le tampon (depuis le 25/12/2026 ; avant, il
+			 *       fuyait).
 			 */
 			bool TakeBuffer(uint8 *&outData, usize &outSize) noexcept {
 				outData = mWrBuf;
