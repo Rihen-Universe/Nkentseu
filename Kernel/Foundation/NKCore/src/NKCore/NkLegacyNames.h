@@ -1,0 +1,5734 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkLegacyNames.h
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis
+ * @brief Les anciens noms publics de Nkentseu (avant les noms en anglais), marqués obsolètes, pour une version.
+ * @ingroup NKCore
+ *
+ * Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile
+ * et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de
+ * migration. Aucun code de Nkentseu ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)
+ * qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)
+ * relèvent de l'outil de migration.
+ *
+ * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
+ * 2855 noms ; écartés : 107 ambigus, 706 encore employés.
+ */
+#pragma once
+
+#define NK_25D NK_VfxDimension_25D
+#define NK_2D NK_VfxDimension_2D
+#define NK_3D NK_VfxDimension_3D
+#define NK_ABORT NK_AssertAction_Abort
+#define NK_ABOVE_THUMB NK_UISliderValuePlacement_Above_Thumb
+#define NK_ABSENTE NK_CallResult_Missing
+#define NK_ABSTRACT NK_MethodFlags_Abstract
+#define NK_ACCEL_STRUCT NK_SLBaseType_Accel_Struct
+#define NK_ACQREL NK_MemoryOrder_Acqrel
+#define NK_ACQUIRE NK_MemoryOrder_Acquire
+#define NK_ACTIVE NK_UIWidgetState_Active
+#define NK_AIDiagnosis_Ok NK_AIDiagnosis_OK
+#define NK_AI_ALBEDO NK_AIChannel_Albedo
+#define NK_AI_COLOR NK_AIChannel_Color
+#define NK_AI_CUSTOM NK_AIChannel_Custom
+#define NK_AI_DEPTH NK_AIChannel_Depth
+#define NK_AI_FP16 NK_AIDataFormat_FP16
+#define NK_AI_FP32 NK_AIDataFormat_FP32
+#define NK_AI_INSTANCE_ID NK_AIChannel_Instance_ID
+#define NK_AI_MOTION NK_AIChannel_Motion
+#define NK_AI_NONE NK_AIChannel_None
+#define NK_AI_NORMAL NK_AIChannel_Normal
+#define NK_AI_UINT8 NK_AIDataFormat_Uint8
+#define NK_AJOUTER NK_Push_Add
+#define NK_ALL NK_SLStage_All
+#define NK_ALLOW_DOCK_CHILD NK_UIWindowFlags_Allow_Dock_Child
+#define NK_ALPHA_TEST NK_RenderQueue_Alpha_Test
+#define NK_ALWAYS_ON_TOP NK_UIWindowFlags_Always_On_Top
+#define NK_AMR_MR102 NK_AmrMode_MR102
+#define NK_AMR_MR122 NK_AmrMode_MR122
+#define NK_AMR_MR475 NK_AmrMode_MR475
+#define NK_AMR_MR515 NK_AmrMode_MR515
+#define NK_AMR_MR59 NK_AmrMode_MR59
+#define NK_AMR_MR67 NK_AmrMode_MR67
+#define NK_AMR_MR74 NK_AmrMode_MR74
+#define NK_AMR_MR795 NK_AmrMode_MR795
+#define NK_AMR_NO_DATA NK_AmrMode_No_Data
+#define NK_AMR_SID NK_AmrMode_SID
+#define NK_ANIME NK_MaterialType_Anime
+#define NK_ANNOTATION_BINDING NK_SLNodeKind_Annotation_Binding
+#define NK_ANNOTATION_BUILTIN NK_SLNodeKind_Annotation_Builtin
+#define NK_ANNOTATION_ENTRY NK_SLNodeKind_Annotation_Entry
+#define NK_ANNOTATION_LOCATION NK_SLNodeKind_Annotation_Location
+#define NK_ANNOTATION_STAGE NK_SLNodeKind_Annotation_Stage
+#define NK_ANTHROPIC NK_ProviderKind_Anthropic
+#define NK_AO NK_ViewMode_AO
+#define NK_ARCHIVIZ NK_MaterialType_Archiviz
+#define NK_ARM32 NK_ArchitectureType_ARM32
+#define NK_ARM64 NK_ArchitectureType_ARM64
+#define NK_ARM9 NK_ArchitectureType_ARM9
+#define NK_ARRETE NK_TexAgentIssue_Stop
+#define NK_ARROW NK_UIMouseCursor_Arrow
+#define NK_AR_ANCHOR_PERSISTENT NK_ArAnchorMode_Persistent
+#define NK_AR_ANCHOR_TRACKED NK_ArAnchorMode_Tracked
+#define NK_AR_BGRA8 NK_ArImageFormat_BGRA8
+#define NK_AR_GRAY8 NK_ArImageFormat_Gray_8
+#define NK_AR_RGBA8 NK_ArImageFormat_RGBA8
+#define NK_ASCII NK_EncodingType_ASCII
+#define NK_ASPHALT NK_RoadMaterial_Asphalt
+#define NK_ASPHALT_CRACK NK_RoadMaterial_Asphalt_Crack
+#define NK_ASSET_ANIMATION NK_UIAssetType_Animation
+#define NK_ASSET_AUDIO NK_UIAssetType_Audio
+#define NK_ASSET_FOLDER NK_UIAssetType_Folder
+#define NK_ASSET_FONT NK_UIAssetType_Font
+#define NK_ASSET_MATERIAL NK_UIAssetType_Material
+#define NK_ASSET_MESH NK_UIAssetType_Mesh
+#define NK_ASSET_PREFAB NK_UIAssetType_Prefab
+#define NK_ASSET_SCENE NK_UIAssetType_Scene
+#define NK_ASSET_SCRIPT NK_UIAssetType_Script
+#define NK_ASSET_TEXTURE NK_UIAssetType_Texture
+#define NK_ASSET_UNKNOWN NK_UIAssetType_Unknown
+#define NK_AT NK_SLTokenKind_At
+#define NK_ATOMES NK_ATOMS
+#define NK_ATOMS NK_MaterialP2D_Atoms
+#define NK_ATTENTE NK_OAuthDeviceState_Pending
+#define NK_AT_BINDING NK_SLTokenKind_At_Binding
+#define NK_AT_BUILTIN NK_SLTokenKind_At_Builtin
+#define NK_AT_ENTRY NK_SLTokenKind_At_Entry
+#define NK_AT_LOCATION NK_SLTokenKind_At_Location
+#define NK_AT_PUSH_CONSTANT NK_SLTokenKind_At_Push_Constant
+#define NK_AT_STAGE NK_SLTokenKind_At_Stage
+#define NK_AUDIO NK_MediaTrackType_Audio
+#define NK_AUTO_SIZE NK_UIWindowFlags_Auto_Size
+#define NK_A_INTRINSEQUE NK_HAS_INTRINSIC
+#define NK_AutoWeightMethod_Chaleur NK_AutoWeightMethod_Heat
+#define NK_AutoWeightMethod_Proximite NK_AutoWeightMethod_Proximity
+#define NK_AutoWeightMethod_Voxels_Geodesiques NK_AutoWeightMethod_Geodesic_Voxels
+#define NK_BACKGROUND NK_RenderQueue_Background
+#define NK_BAD_ALLOC NK_VectorError_Bad_Alloc
+#define NK_BALL_SOCKET NK_IKConstraintType_Ball_Socket
+#define NK_BELOW_THUMB NK_UISliderValuePlacement_Below_Thumb
+#define NK_BENDING NK_LinkKind2D_Bending
+#define NK_BICUBIC NK_ResizeFilter_Bicubic
+#define NK_BILINEAR NK_ResizeFilter_Bilinear
+#define NK_BIND_BONES_SSBO NK_ObjectBinding_Bones_SSBO
+#define NK_BIND_BRDF_LUT NK_FrameBinding_BRDF_LUT
+#define NK_BIND_CAMERA_UBO NK_FrameBinding_Camera_UBO
+#define NK_BIND_CLUSTERS_SSBO NK_FrameBinding_Clusters_SSBO
+#define NK_BIND_IBL_IRRADIANCE NK_FrameBinding_IBL_Irradiance
+#define NK_BIND_IBL_SPECULAR NK_FrameBinding_IBL_Specular
+#define NK_BIND_INSTANCE_SSBO NK_ObjectBinding_Instance_SSBO
+#define NK_BIND_LIGHTS_SSBO NK_FrameBinding_Lights_SSBO
+#define NK_BIND_LIGHTS_UBO NK_FrameBinding_Lights_UBO
+#define NK_BIND_OBJECT_UBO NK_ObjectBinding_Object_UBO
+#define NK_BIND_PBR_PARAMS NK_MaterialBinding_PBR_Params
+#define NK_BIND_PP_INPUT NK_PostProcessBinding_PP_Input
+#define NK_BIND_SHADOW_ATLAS NK_FrameBinding_Shadow_Atlas
+#define NK_BIND_TEX_ALBEDO NK_MaterialBinding_Tex_Albedo
+#define NK_BIND_TEX_AO NK_MaterialBinding_Tex_AO
+#define NK_BIND_TEX_EMISSIVE NK_MaterialBinding_Tex_Emissive
+#define NK_BIND_TEX_NORMAL NK_MaterialBinding_Tex_Normal
+#define NK_BIND_TEX_ORM NK_MaterialBinding_Tex_Orm
+#define NK_BIRD NK_Skeleton2DTemplate_Bird
+#define NK_BITANGENT NK_VertexAttr_Bitangent
+#define NK_BITUME NK_ASPHALT
+#define NK_BITUME_FISSURE NK_ASPHALT_CRACK
+#define NK_BLOCK NK_AsyncOverflowPolicy_Block
+#define NK_BMP NK_ImageFormat_BMP
+#define NK_BODY_CCD NK_BodyFlags_CCD
+#define NK_BODY_FIXED_ROT NK_BodyFlags_Fixed_Rot
+#define NK_BODY_NONE NK_BodyFlags_None
+#define NK_BODY_NO_GRAVITY NK_BodyFlags_No_Gravity
+#define NK_BODY_SLEEPING NK_BodyFlags_Sleeping
+#define NK_BODY_TRIGGER NK_BodyFlags_Trigger
+#define NK_BOITE NK_VfxZone_Box
+#define NK_BOLD NK_TextStyle_Bold
+#define NK_BOMBE NK_Shape_Bomb
+#define NK_BOOLEEN NK_ValueKind_Boolean
+#define NK_BORDER_WIDTH NK_StyleVar_Border_Width
+#define NK_BOTTOM NK_UIDockDrop_Bottom
+#define NK_BOUE NK_MUD
+#define NK_BOUNCE NK_InterpMode_Bounce
+#define NK_BOX2D NK_ShapeType_Box_2D
+#define NK_BOX3D NK_ShapeType_Box_3D
+#define NK_BRIDGE NK_PresetP2D_Bridge
+#define NK_BRUSH_ERR_BAD_NUMBER NK_BrushParse_Err_Bad_Number
+#define NK_BRUSH_ERR_MAGIC NK_BrushParse_Err_Magic
+#define NK_BRUSH_ERR_NO_NAME NK_BrushParse_Err_No_Name
+#define NK_BRUSH_ERR_OUT_OF_RANGE NK_BrushParse_Err_Out_Of_Range
+#define NK_BRUSH_ERR_UNKNOWN_FALLOFF NK_BrushParse_Err_Unknown_Falloff
+#define NK_BRUSH_ERR_UNKNOWN_OP NK_BrushParse_Err_Unknown_Op
+#define NK_BRUSH_ERR_VERSION NK_BrushParse_Err_Version
+#define NK_BRUSH_OK NK_BrushParse_OK
+#define NK_BSD NK_PlatformType_Bsd
+#define NK_BUFFER NK_SLStorageQual_Buffer
+#define NK_BUILTIN_FUNC NK_SLSymbolKind_Builtin_Func
+#define NK_BUILTIN_VAR NK_SLSymbolKind_Builtin_Var
+#define NK_BUTTON NK_UIWidgetType_Button
+#define NK_BUTTON_BG NK_StyleVar_Button_Bg
+#define NK_BUTTON_LARGE NK_UIWidgetType_Button_Large
+#define NK_BUTTON_SMALL NK_UIWidgetType_Button_Small
+#define NK_BUTTON_TEXT NK_StyleVar_Button_Text
+#define NK_BYTECODE NK_SLTarget_Bytecode
+#define NK_BenchMouse_MaximizeHover NK_BenchMouse_Maximize_Hover
+#define NK_BenchMouse_MaximizeLeave NK_BenchMouse_Maximize_Leave
+#define NK_BenchMouse_MaximizePress NK_BenchMouse_Maximize_Press
+#define NK_BenchMouse_MaximizeRelease NK_BenchMouse_Maximize_Release
+#define NK_BoneDisplay_Baton NK_BoneDisplay_Stick
+#define NK_BoneDisplay_Enveloppe NK_BoneDisplay_Envelope
+#define NK_BoneDisplay_Octaedre NK_BoneDisplay_Octahedral
+#define NK_BoneSide_Centre NK_BoneSide_Center
+#define NK_BoneSide_Droite NK_BoneSide_Right
+#define NK_BoneSide_Gauche NK_BoneSide_Left
+#define NK_BrushMode_Ajouter NK_BrushMode_Add
+#define NK_BrushMode_Lisser NK_BrushMode_Smooth
+#define NK_BrushMode_Remplacer NK_BrushMode_Replace
+#define NK_BrushMode_Soustraire NK_BrushMode_Subtract
+#define NK_CALAGE_MAX NK_SNAPPING_MAX
+#define NK_CAMERA_ERROR_BUSY NK_CameraErrorCode_Busy
+#define NK_CAMERA_ERROR_DISABLED NK_CameraErrorCode_Disabled
+#define NK_CAMERA_ERROR_INTERNAL NK_CameraErrorCode_Internal
+#define NK_CAMERA_ERROR_INTERRUPTED NK_CameraErrorCode_Interrupted
+#define NK_CAMERA_ERROR_NONE NK_CameraErrorCode_None
+#define NK_CAMERA_ERROR_NO_DEVICE NK_CameraErrorCode_No_Device
+#define NK_CAMERA_ERROR_PERMISSION NK_CameraErrorCode_Permission
+#define NK_CAMERA_FACING_ANY NK_CameraFacing_Any
+#define NK_CAMERA_FACING_BACK NK_CameraFacing_Back
+#define NK_CAMERA_FACING_EXTERNAL NK_CameraFacing_External
+#define NK_CAMERA_FACING_FRONT NK_CameraFacing_Front
+#define NK_CAMERA_PERMISSION_DENIED NK_CameraPermission_Denied
+#define NK_CAMERA_PERMISSION_DENIED_FOREVER NK_CameraPermission_Denied_Forever
+#define NK_CAMERA_PERMISSION_GRANTED NK_CameraPermission_Granted
+#define NK_CAMERA_PERMISSION_NOT_ASKED NK_CameraPermission_Not_Asked
+#define NK_CAMERA_PERMISSION_PENDING NK_CameraPermission_Pending
+#define NK_CAM_RES_4K NK_CameraResolution_4_K
+#define NK_CAM_RES_CUSTOM NK_CameraResolution_Custom
+#define NK_CAM_RES_FHD NK_CameraResolution_FHD
+#define NK_CAM_RES_HD NK_CameraResolution_HD
+#define NK_CAM_RES_QVGA NK_CameraResolution_QVGA
+#define NK_CAM_RES_VGA NK_CameraResolution_VGA
+#define NK_CAM_STATE_CLOSED NK_CameraState_Closed
+#define NK_CAM_STATE_ERROR NK_CameraState_Error
+#define NK_CAM_STATE_OPENING NK_CameraState_Opening
+#define NK_CAM_STATE_PAUSED NK_CameraState_Paused
+#define NK_CAM_STATE_RECORDING NK_CameraState_Recording
+#define NK_CAM_STATE_STREAMING NK_CameraState_Streaming
+#define NK_CANAL_ABSENT NK_TerrainStatut_Canal_Absent
+#define NK_CANVAS NK_UIWidgetType_Canvas
+#define NK_CAPSULE2D NK_ShapeType_Capsule_2D
+#define NK_CAPSULE3D NK_ShapeType_Capsule_3D
+#define NK_CARRE NK_Shape_Square
+#define NK_CAR_PAINT NK_MaterialType_Car_Paint
+#define NK_CB_ASSETS_SELECTED NK_UIContentBrowserEvent_Assets_Selected
+#define NK_CB_ASSET_DELETED NK_UIContentBrowserEvent_Asset_Deleted
+#define NK_CB_ASSET_DOUBLE_CLICKED NK_UIContentBrowserEvent_Asset_Double_Clicked
+#define NK_CB_ASSET_DRAGGED NK_UIContentBrowserEvent_Asset_Dragged
+#define NK_CB_ASSET_RENAMED NK_UIContentBrowserEvent_Asset_Renamed
+#define NK_CB_ASSET_SELECTED NK_UIContentBrowserEvent_Asset_Selected
+#define NK_CB_FOLDER_CHANGED NK_UIContentBrowserEvent_Folder_Changed
+#define NK_CB_NONE NK_UIContentBrowserEvent_None
+#define NK_CCD NK_IKMethod_CCD
+#define NK_CDATA NK_XMLNodeType_CDATA
+#define NK_CELT_ONLY NK_OpusMode_Celt_Only
+#define NK_CHAIN2D NK_ShapeType_Chain_2D
+#define NK_CHAMP_INVALIDE NK_SableStatut_Champ_Invalide
+#define NK_CHAR NK_PrimitiveType_Char
+#define NK_CHECKBOX NK_UIWidgetType_Checkbox
+#define NK_CHECKED NK_UIWidgetState_Checked
+#define NK_CHILD_WINDOW NK_UIWindowFlags_Child_Window
+#define NK_CHOIX NK_TexCategory_Choice
+#define NK_CINEMATIC NK_RenderQuality_Cinematic
+#define NK_CIRCLE2D NK_ShapeType_Circle_2D
+#define NK_CISAILLEMENT NK_SHEAR
+#define NK_CLASS NK_TypeCategory_Class
+#define NK_CLAUDE_CLI NK_ProviderKind_Claude_Cli
+#define NK_CLE_ABSENTE NK_AIDiagnosis_No_Key
+#define NK_CLE_REFUSEE NK_AIDiagnosis_Key_Refused
+#define NK_CLIENT_RPC NK_RPCType_Client_Rpc
+#define NK_CLIP_RECT NK_UIDrawCmdType_Clip_Rect
+#define NK_CLOSE_BUTTON NK_UIWidgetType_Close_Button
+#define NK_CLOTH NK_MaterialType_Cloth
+#define NK_COCOA NK_DisplayType_Cocoa
+#define NK_COLOR_BUTTON NK_UIWidgetType_Color_Button
+#define NK_COLOR_END NK_PatternToken_Color_End
+#define NK_COLOR_PICKER NK_UIWidgetType_Color_Picker
+#define NK_COLOR_RANGE_FULL NK_ColorRange_Full
+#define NK_COLOR_RANGE_UNKNOWN NK_ColorRange_Unknown
+#define NK_COLOR_RANGE_VIDEO NK_ColorRange_Video
+#define NK_COLOR_START NK_PatternToken_Color_Start
+#define NK_COLUMN NK_UILayoutType_Column
+#define NK_COLUMNS NK_ImageAxis_Columns
+#define NK_COMBO NK_UIWidgetType_Combo
+#define NK_COMBO_MULTI NK_UIWidgetType_Combo_Multi
+#define NK_COMMENT NK_XMLNodeType_Comment
+#define NK_COMPARER NK_Category_Compare
+#define NK_COMPOUND NK_ShapeType_Compound
+#define NK_CONE3D NK_ShapeType_Cone_3D
+#define NK_CONNECTION_DISCONNECTED NK_ConnectionState_Disconnected
+#define NK_CONNECTION_DISCONNECTING NK_ConnectionState_Disconnecting
+#define NK_CONNECTION_SYN_RECEIVED NK_ConnectionState_Syn_Received
+#define NK_CONNECTION_SYN_SENT NK_ConnectionState_Syn_Sent
+#define NK_CONNECTION_TIMED_OUT NK_ConnectionState_Timed_Out
+#define NK_CONSUME NK_MemoryOrder_Consume
+#define NK_CONTEXT_HINT_ALPHA_BITS NK_ContextHint_Alpha_Bits
+#define NK_CONTEXT_HINT_API NK_ContextHint_API
+#define NK_CONTEXT_HINT_BLUE_BITS NK_ContextHint_Blue_Bits
+#define NK_CONTEXT_HINT_DEBUG NK_ContextHint_Debug
+#define NK_CONTEXT_HINT_DEPTH_BITS NK_ContextHint_Depth_Bits
+#define NK_CONTEXT_HINT_DOUBLEBUFFER NK_ContextHint_Doublebuffer
+#define NK_CONTEXT_HINT_GREEN_BITS NK_ContextHint_Green_Bits
+#define NK_CONTEXT_HINT_MSAA_SAMPLES NK_ContextHint_MSAA_Samples
+#define NK_CONTEXT_HINT_PROFILE NK_ContextHint_Profile
+#define NK_CONTEXT_HINT_RED_BITS NK_ContextHint_Red_Bits
+#define NK_CONTEXT_HINT_STENCIL_BITS NK_ContextHint_Stencil_Bits
+#define NK_CONTEXT_HINT_STEREO NK_ContextHint_Stereo
+#define NK_CONTEXT_HINT_VERSION_MAJOR NK_ContextHint_Version_Major
+#define NK_CONTEXT_HINT_VERSION_MINOR NK_ContextHint_Version_Minor
+#define NK_CONTEXT_HINT_VSYNC NK_ContextHint_VSync
+#define NK_CONTEXT_MODE_GRAPHICS_CONTEXT NK_ContextMode_Graphics_Context
+#define NK_CONTEXT_MODE_SURFACE_ONLY NK_ContextMode_Surface_Only
+#define NK_CONTEXT_PROFILE_ANY NK_ContextProfile_Any
+#define NK_CONTEXT_PROFILE_COMPATIBILITY NK_ContextProfile_Compatibility
+#define NK_CONTEXT_PROFILE_CORE NK_ContextProfile_Core
+#define NK_CONTEXT_PROFILE_ES NK_ContextProfile_Es
+#define NK_CONTINUE NK_AssertAction_Continue
+#define NK_CONVEX3D NK_ShapeType_Convex_3D
+#define NK_CORDE NK_ROPE
+#define NK_CORNER_RADIUS NK_StyleVar_Corner_Radius
+#define NK_CORPS_MOU NK_SOFT_BODY
+#define NK_COULEURS NK_COLORS
+#define NK_COURBE_ACES NK_OperateurTons_Aces
+#define NK_COURBE_AUCUNE NK_OperateurTons_Aucune
+#define NK_COURBE_NEUTRE NK_OperateurTons_Neutre
+#define NK_COURBE_REINHARD NK_OperateurTons_Reinhard
+#define NK_CPLUSPLUS NK_SLTarget_Cplusplus
+#define NK_CREATURE NK_Skeleton2DTemplate_Creature
+#define NK_CREER NK_TexAIMode_Create
+#define NK_CRISTAL NK_CRYSTAL
+#define NK_CRITICAL NK_LogLevel_Critical
+#define NK_CRYSTAL NK_PresetP2D_Crystal
+#define NK_CULLED_BACKFACE NK_CullResult_Culled_Backface
+#define NK_CULLED_DISTANCE NK_CullResult_Culled_Distance
+#define NK_CULLED_FRUSTUM NK_CullResult_Culled_Frustum
+#define NK_CULLED_OCCLUSION NK_CullResult_Culled_Occlusion
+#define NK_CYLINDER3D NK_ShapeType_Cylinder_3D
+#define NK_DAMIER NK_CHECKER
+#define NK_DARKEN NK_BlendMode_Darken
+#define NK_DAY NK_PatternToken_Day
+#define NK_DEBUG_AO NK_MaterialType_Debug_AO
+#define NK_DEBUG_DEPTH NK_MaterialType_Debug_Depth
+#define NK_DEBUG_NORMALS NK_MaterialType_Debug_Normals
+#define NK_DEBUG_UV NK_MaterialType_Debug_UV
+#define NK_DECL_FUNCTION NK_SLNodeKind_Decl_Function
+#define NK_DECL_INPUT NK_SLNodeKind_Decl_Input
+#define NK_DECL_OUTPUT NK_SLNodeKind_Decl_Output
+#define NK_DECL_PARAM NK_SLNodeKind_Decl_Param
+#define NK_DECL_PUSH_CONSTANT NK_SLNodeKind_Decl_Push_Constant
+#define NK_DECL_STORAGE_BLOCK NK_SLNodeKind_Decl_Storage_Block
+#define NK_DECL_STRUCT NK_SLNodeKind_Decl_Struct
+#define NK_DECL_UNIFORM_BLOCK NK_SLNodeKind_Decl_Uniform_Block
+#define NK_DECL_VAR NK_SLNodeKind_Decl_Var
+#define NK_DEFERRED NK_PipelineMode_Deferred
+#define NK_DELAI NK_AIDiagnosis_Timeout
+#define NK_DENOISE_AUTO NK_DenoiserBackend_Auto
+#define NK_DENOISE_NRD NK_DenoiserBackend_NRD
+#define NK_DENOISE_OIDN NK_DenoiserBackend_OIDN
+#define NK_DENOISE_SPATIAL NK_DenoiserBackend_Spatial
+#define NK_DENOISE_TAA NK_DenoiserBackend_TAA
+#define NK_DEPTH NK_ViewMode_Depth
+#define NK_DIFF_COURBE NK_DIFF_CURVE
+#define NK_DIFF_SOUS NK_DIFF_SUB
+#define NK_DIMENSIONS_INCOMPATIBLES NK_SableStatut_Dimensions_Incompatibles
+#define NK_DIRECTIONAL NK_LightType_Directional
+#define NK_DIRECTX NK_GraphicsAPI_Directx
+#define NK_DISABLED NK_UIWidgetState_Disabled
+#define NK_DMAT2 NK_SLBaseType_Dmat_2
+#define NK_DMAT3 NK_SLBaseType_Dmat_3
+#define NK_DMAT4 NK_SLBaseType_Dmat_4
+#define NK_DOCUMENT NK_XMLNodeType_Document
+#define NK_DOUCE NK_VfxShape_Soft
+#define NK_DRAGONFLYBSD NK_PlatformType_Dragonflybsd
+#define NK_DRAWABLE_2D NK_DrawableCategory_2D
+#define NK_DRAWABLE_DEBUG NK_DrawableCategory_Debug
+#define NK_DRAWABLE_OPAQUE NK_DrawableCategory_Opaque
+#define NK_DRAWABLE_TRANSPARENT NK_DrawableCategory_Transparent
+#define NK_DRAWABLE_VFX NK_DrawableCategory_VFX
+#define NK_DROP_NEWEST NK_AsyncOverflowPolicy_Drop_Newest
+#define NK_DROP_OLDEST NK_AsyncOverflowPolicy_Drop_Oldest
+#define NK_DVEC2 NK_SLBaseType_Dvec_2
+#define NK_DVEC3 NK_SLBaseType_Dvec_3
+#define NK_DVEC4 NK_SLBaseType_Dvec_4
+#define NK_EASE_IN_OUT NK_InterpMode_Ease_In_Out
+#define NK_EAU NK_WATER
+#define NK_EGL_CONFIG NK_SurfaceHintKey_EGL_Config
+#define NK_EGL_DISPLAY NK_SurfaceHintKey_EGL_Display
+#define NK_ELASTIC NK_InterpMode_Elastic
+#define NK_ELEMENT NK_XMLNodeType_Element
+#define NK_EMISSIVE NK_MaterialType_Emissive
+#define NK_EMOTION_ANGER NK_Emotion_Anger
+#define NK_EMOTION_COUNT NK_Emotion_Count
+#define NK_EMOTION_DISGUST NK_Emotion_Disgust
+#define NK_EMOTION_FEAR NK_Emotion_Fear
+#define NK_EMOTION_JOY NK_Emotion_Joy
+#define NK_EMOTION_NEUTRAL NK_Emotion_Neutral
+#define NK_EMOTION_SADNESS NK_Emotion_Sadness
+#define NK_EMOTION_SURPRISE NK_Emotion_Surprise
+#define NK_EMPILER NK_PUSH
+#define NK_EMSCRIPTEN NK_PlatformType_Emscripten
+#define NK_ENCORE NK_TexAIState_Still
+#define NK_ENC_MACROMAN NK_BaseEnc_Mac_Roman
+#define NK_ENC_NONE NK_BaseEnc_None
+#define NK_ENC_STANDARD NK_BaseEnc_Standard
+#define NK_ENC_WINANSI NK_BaseEnc_Win_Ansi
+#define NK_END_OF_FILE NK_SLTokenKind_End_Of_File
+#define NK_ENTITE NK_ValueKind_Entity
+#define NK_ENTREE NK_INPUT
+#define NK_ENTRY NK_ShaderAnnotationKind_Entry
+#define NK_ENV_HDR_FILE NK_EnvSource_HDR_File
+#define NK_ENV_NONE NK_EnvSource_None
+#define NK_ENV_PROCEDURAL NK_EnvSource_Procedural
+#define NK_ERR_ALREADY_EXISTS NK_RResult_Err_Already_Exists
+#define NK_ERR_BAD_FORMAT NK_RResult_Err_Bad_Format
+#define NK_ERR_COMPILE_FAILED NK_RResult_Err_Compile_Failed
+#define NK_ERR_DEVICE_LOST NK_RResult_Err_Device_Lost
+#define NK_ERR_DEVICE_REMOVED NK_RResult_Err_Device_Removed
+#define NK_ERR_INVALID_ARGUMENT NK_RResult_Err_Invalid_Argument
+#define NK_ERR_INVALID_DEVICE NK_RResult_Err_Invalid_Device
+#define NK_ERR_INVALID_HANDLE NK_RResult_Err_Invalid_Handle
+#define NK_ERR_IO NK_RResult_Err_IO
+#define NK_ERR_LINK_FAILED NK_RResult_Err_Link_Failed
+#define NK_ERR_NOT_FOUND NK_RResult_Err_Not_Found
+#define NK_ERR_NOT_SUPPORTED NK_RResult_Err_Not_Supported
+#define NK_ERR_OUT_OF_MEMORY NK_RResult_Err_Out_Of_Memory
+#define NK_ERR_UNKNOWN NK_RResult_Err_Unknown
+#define NK_ERR_VALIDATION_FAILED NK_RResult_Err_Validation_Failed
+#define NK_EVICTING NK_StreamState_Evicting
+#define NK_EV_MUT_CLOSED NK_ClipEventMutation_Closed
+#define NK_EV_MUT_NONE NK_ClipEventMutation_None
+#define NK_EV_MUT_NO_LOOP NK_ClipEventMutation_No_Loop
+#define NK_EXACT NK_GarmentCollision_Exact
+#define NK_EXPIRE NK_OAuthDeviceState_Expired
+#define NK_EXPR_ASSIGN NK_SLNodeKind_Expr_Assign
+#define NK_EXPR_BINARY NK_SLNodeKind_Expr_Binary
+#define NK_EXPR_CALL NK_SLNodeKind_Expr_Call
+#define NK_EXPR_CAST NK_SLNodeKind_Expr_Cast
+#define NK_EXPR_IDENT NK_SLNodeKind_Expr_Ident
+#define NK_EXPR_INDEX NK_SLNodeKind_Expr_Index
+#define NK_EXPR_LITERAL NK_SLNodeKind_Expr_Literal
+#define NK_EXPR_MEMBER NK_SLNodeKind_Expr_Member
+#define NK_EXPR_TERNARY NK_SLNodeKind_Expr_Ternary
+#define NK_EXPR_UNARY NK_SLNodeKind_Expr_Unary
+#define NK_EXR NK_ImageFormat_EXR
+#define NK_EmbeddedFontId_Deja_Vu_Sans_Mono NK_EmbeddedFontId_DejaVu_Sans_Mono
+#define NK_EncodingType_UTF16_Be NK_EncodingType_UTF16_BE
+#define NK_EncodingType_UTF16_Le NK_EncodingType_UTF16_LE
+#define NK_EncodingType_UTF32_Be NK_EncodingType_UTF32_BE
+#define NK_EncodingType_UTF32_Le NK_EncodingType_UTF32_LE
+#define NK_Etat_Fermeture NK_State_Closing
+#define NK_Etat_Mort NK_State_Dead
+#define NK_Etat_Ouvert NK_State_Open
+#define NK_Etat_Ouverture NK_State_Opening
+#define NK_FABRIK NK_IKMethod_Fabrik
+#define NK_FAITE NK_CallResult_Done
+#define NK_FALLBACK_USED NK_RResult_Fallback_Used
+#define NK_FALLOFF_CONSTANT NK_SculptFalloffKind_Constant
+#define NK_FALLOFF_COUNT NK_SculptFalloffKind_Count
+#define NK_FALLOFF_LINEAR NK_SculptFalloffKind_Linear
+#define NK_FALLOFF_SHARP NK_SculptFalloffKind_Sharp
+#define NK_FALLOFF_SMOOTH NK_SculptFalloffKind_Smooth
+#define NK_FALLOFF_SPHERE NK_SculptFalloffKind_Sphere
+#define NK_FATAL NK_LogLevel_Fatal
+#define NK_FB NK_OpusBandwidth_Fb
+#define NK_FBIK NK_IKMethod_FBIK
+#define NK_FBM_MULTI NK_UIFBMode_Multi
+#define NK_FBM_OPEN NK_UIFBMode_Open
+#define NK_FBM_SAVE NK_UIFBMode_Save
+#define NK_FBM_SELECT_DIR NK_UIFBMode_Select_Dir
+#define NK_FBS_DATE NK_UIFBSortCol_Date
+#define NK_FBS_NAME NK_UIFBSortCol_Name
+#define NK_FBS_SIZE NK_UIFBSortCol_Size
+#define NK_FBS_TYPE NK_UIFBSortCol_Type
+#define NK_FBVM_ICONS_LARGE NK_UIFBViewMode_Icons_Large
+#define NK_FBVM_ICONS_SMALL NK_UIFBViewMode_Icons_Small
+#define NK_FBVM_LIST NK_UIFBViewMode_List
+#define NK_FBVM_TILES NK_UIFBViewMode_Tiles
+#define NK_FB_CANCELLED NK_UIFileBrowserEvent_Cancelled
+#define NK_FB_CREATE_DIR NK_UIFileBrowserEvent_Create_Dir
+#define NK_FB_CREATE_FILE NK_UIFileBrowserEvent_Create_File
+#define NK_FB_DELETE_PERMANENT NK_UIFileBrowserEvent_Delete_Permanent
+#define NK_FB_DELETE_REQUESTED NK_UIFileBrowserEvent_Delete_Requested
+#define NK_FB_DIR_CHANGED NK_UIFileBrowserEvent_Dir_Changed
+#define NK_FB_DIR_SELECTED NK_UIFileBrowserEvent_Dir_Selected
+#define NK_FB_DND_DROP NK_UIFileBrowserEvent_Dnd_Drop
+#define NK_FB_FILES_SELECTED NK_UIFileBrowserEvent_Files_Selected
+#define NK_FB_FILE_SELECTED NK_UIFileBrowserEvent_File_Selected
+#define NK_FB_NONE NK_UIFileBrowserEvent_None
+#define NK_FB_RENAME_COMMITTED NK_UIFileBrowserEvent_Rename_Committed
+#define NK_FB_SAVE_CONFIRMED NK_UIFileBrowserEvent_Save_Confirmed
+#define NK_FEUILLES NK_LEAVES
+#define NK_FIT_CROP NK_ResizePolicy_Fit_Crop
+#define NK_FIT_LETTERBOX NK_ResizePolicy_Fit_Letterbox
+#define NK_FIXED NK_UIConstraint_Fixed
+#define NK_FLAC NK_MediaContainer_FLAC
+#define NK_FLAQUE NK_PUDDLE
+#define NK_FLEXION NK_BENDING
+#define NK_FLOAT32 NK_TypeCategory_Float_32
+#define NK_FLOAT64 NK_TypeCategory_Float_64
+#define NK_FOCUSED NK_UIWidgetState_Focused
+#define NK_FOLIAGE NK_MaterialType_Foliage
+#define NK_FOLLOW_WINDOW NK_ResizePolicy_Follow_Window
+#define NK_FORMAT_INCONNU NK_TerrainStatut_Format_Inconnu
+#define NK_FORME NK_TexFamily_Shape
+#define NK_FORMES NK_SHAPES
+#define NK_FORWARD NK_PipelineMode_Forward
+#define NK_FORWARD_PLUS NK_PipelineMode_Forward_Plus
+#define NK_FREEBSD NK_PlatformType_Freebsd
+#define NK_FT_DIRECTORY NK_UIFileType_Directory
+#define NK_FT_FILE NK_UIFileType_File
+#define NK_FT_SYMLINK NK_UIFileType_Symlink
+#define NK_FT_UNKNOWN NK_UIFileType_Unknown
+#define NK_FUSEAU NK_Shape_Spindle
+#define NK_FieldType_Mat_4 NK_FieldType_Mat4
+#define NK_FieldType_Vec_2 NK_FieldType_Vec2
+#define NK_FieldType_Vec_3 NK_FieldType_Vec3
+#define NK_FieldType_Vec_4 NK_FieldType_Vec4
+#define NK_FontKind_Vector_Cff NK_FontKind_Vector_CFF
+#define NK_GARMENT_CAPE NK_GarmentKind_Cape
+#define NK_GARMENT_CHEMISE NK_GARMENT_SHIRT
+#define NK_GARMENT_COUNT NK_GarmentKind_Count
+#define NK_GARMENT_DRESS NK_GarmentKind_Dress
+#define NK_GARMENT_FOULARD NK_GARMENT_SCARF
+#define NK_GARMENT_JUPE NK_GARMENT_SKIRT
+#define NK_GARMENT_PANTALON NK_GARMENT_TROUSERS
+#define NK_GARMENT_ROBE NK_GARMENT_DRESS
+#define NK_GARMENT_SCARF NK_GarmentKind_Scarf
+#define NK_GARMENT_SHIRT NK_GarmentKind_Shirt
+#define NK_GARMENT_SKIRT NK_GarmentKind_Skirt
+#define NK_GARMENT_TROUSERS NK_GarmentKind_Trousers
+#define NK_GARMENT_TSHIRT NK_GarmentKind_Tshirt
+#define NK_GELEE NK_JELLY
+#define NK_GIF NK_ImageFormat_GIF
+#define NK_GIZMO_AXIS_ALL NK_UIGizmoAxisMask_All
+#define NK_GIZMO_AXIS_NONE NK_UIGizmoAxisMask_None
+#define NK_GIZMO_AXIS_X NK_UIGizmoAxisMask_X
+#define NK_GIZMO_AXIS_Y NK_UIGizmoAxisMask_Y
+#define NK_GIZMO_AXIS_Z NK_UIGizmoAxisMask_Z
+#define NK_GLASS NK_MaterialType_Glass
+#define NK_GLOBAL_ROOT NK_PathTargetMode_Global_Root
+#define NK_GLOW_2D NK_MaterialType_Glow_2D
+#define NK_GLSL NK_SLTarget_GLSL
+#define NK_GLSL_VULKAN NK_SLTarget_GLSL_Vulkan
+#define NK_GLX_FB_CONFIG_PTR NK_SurfaceHintKey_GLX_Fb_Config_Ptr
+#define NK_GLX_VISUAL_ID NK_SurfaceHintKey_GLX_Visual_ID
+#define NK_GRAINE NK_SEED
+#define NK_GRAVEL NK_RoadMaterial_Gravel
+#define NK_GRAVIER NK_GRAVEL
+#define NK_GRAVITE_NORMALE NK_NORMAL_GRAVITY
+#define NK_GRAY8 NK_ImagePixelFormat_Gray8
+#define NK_GRAY_A16 NK_ImagePixelFormat_Gray_A16
+#define NK_GRID NK_UILayoutType_Grid
+#define NK_GROW NK_UIConstraint_Grow
+#define NK_GUI_ETAT_AUCUN NK_GUI_STATE_NONE
+#define NK_GUI_ETAT_COCHE NK_GUI_STATE_CHECKED
+#define NK_GUI_ETAT_COUNT NK_GUI_STATE_COUNT
+#define NK_GUI_ETAT_ENFONCE NK_GUI_STATE_PRESSED
+#define NK_GUI_ETAT_GRISE NK_GUI_STATE_DISABLED
+#define NK_GUI_ETAT_HORS_VUE NK_GUI_STATE_OUT_OF_VIEW
+#define NK_GUI_ETAT_MIXTE NK_GUI_STATE_MIXED
+#define NK_GUI_ETAT_OUVERT NK_GUI_STATE_OPEN
+#define NK_GUI_ETAT_REPLIE NK_GUI_STATE_COLLAPSED
+#define NK_GUI_ETAT_SELECTION NK_GUI_STATE_SELECTED
+#define NK_GUI_ETAT_SURVOLE NK_GUI_STATE_HOVERED
+#define NK_GUI_ETAT_VIDE NK_GUI_STATE_EMPTY
+#define NK_GraphIssue_Ok NK_GraphIssue_OK
+#define NK_GroupError_Ok NK_GroupError_OK
+#define NK_HAIR NK_MaterialType_Hair
+#define NK_HALF NK_SLBaseType_Half
+#define NK_HAMPES_MAX NK_STEMS_MAX
+#define NK_HAND NK_UIMouseCursor_Hand
+#define NK_HARMONYOS NK_PlatformType_Harmonyos
+#define NK_HARMONY_OS NK_DisplayType_Harmony_OS
+#define NK_HASH NK_SLTokenKind_Hash
+#define NK_HAUT NK_Push_Top
+#define NK_HAUTEUR NK_HEIGHT
+#define NK_HB_CHEST NK_HumanBone_Chest
+#define NK_HB_COUNT NK_HumanBone_Count
+#define NK_HB_HEAD NK_HumanBone_Head
+#define NK_HB_HEAD_TOP NK_HumanBone_Head_Top
+#define NK_HB_HIPS NK_HumanBone_Hips
+#define NK_HB_L_FOOT NK_HumanBone_L_Foot
+#define NK_HB_L_FOREARM NK_HumanBone_L_Forearm
+#define NK_HB_L_HAND NK_HumanBone_L_Hand
+#define NK_HB_L_LOWER_LEG NK_HumanBone_L_Lower_Leg
+#define NK_HB_L_SHOULDER NK_HumanBone_L_Shoulder
+#define NK_HB_L_UPPER_ARM NK_HumanBone_L_Upper_ARM
+#define NK_HB_L_UPPER_LEG NK_HumanBone_L_Upper_Leg
+#define NK_HB_NECK NK_HumanBone_Neck
+#define NK_HB_R_FOOT NK_HumanBone_R_Foot
+#define NK_HB_R_FOREARM NK_HumanBone_R_Forearm
+#define NK_HB_R_HAND NK_HumanBone_R_Hand
+#define NK_HB_R_LOWER_LEG NK_HumanBone_R_Lower_Leg
+#define NK_HB_R_SHOULDER NK_HumanBone_R_Shoulder
+#define NK_HB_R_UPPER_ARM NK_HumanBone_R_Upper_ARM
+#define NK_HB_R_UPPER_LEG NK_HumanBone_R_Upper_Leg
+#define NK_HB_SPINE NK_HumanBone_Spine
+#define NK_HDR NK_ImageFormat_HDR
+#define NK_HEIGHTFIELD3D NK_ShapeType_Heightfield_3D
+#define NK_HIGH NK_RenderQuality_High
+#define NK_HIGHP NK_SLPrecision_Highp
+#define NK_HINGE NK_IKConstraintType_Hinge
+#define NK_HLSL NK_SLTarget_HLSL
+#define NK_HLSL_DX11 NK_SLTarget_HLSL_DX11
+#define NK_HLSL_DX12 NK_SLTarget_HLSL_DX12
+#define NK_HOUR NK_PatternToken_Hour
+#define NK_HOVERED NK_UIWidgetState_Hovered
+#define NK_HTTP_DELETE NK_HTTPMethod_Delete
+#define NK_HTTP_GET NK_HTTPMethod_Get
+#define NK_HTTP_HEAD NK_HTTPMethod_Head
+#define NK_HTTP_PATCH NK_HTTPMethod_Patch
+#define NK_HTTP_POST NK_HTTPMethod_Post
+#define NK_HTTP_PUT NK_HTTPMethod_Put
+#define NK_HUMANOID NK_Skeleton2DTemplate_Humanoid
+#define NK_HUMANOID_PROFILE NK_Skeleton2DTemplate_Humanoid_Profile
+#define NK_HYBRID NK_OpusMode_Hybrid
+#define NK_IA_SERVICE_PORT NK_AI_SERVICE_PORT
+#define NK_ICO NK_ImageFormat_ICO
+#define NK_IDENT NK_SLTokenKind_Ident
+#define NK_IDENTITE_WIN32 NK_IDENTITY_WIN32
+#define NK_IGNORE NK_AssertAction_Ignore
+#define NK_IGNORE_ALL NK_AssertAction_Ignore_All
+#define NK_IIMAGE1D NK_SLBaseType_Iimage_1D
+#define NK_IIMAGE2D NK_SLBaseType_Iimage_2D
+#define NK_IIMAGE2D_ARRAY NK_SLBaseType_Iimage_2D_Array
+#define NK_IIMAGE3D NK_SLBaseType_Iimage_3D
+#define NK_IIMAGE_CUBE NK_SLBaseType_Iimage_Cube
+#define NK_IK_EFFECTOR NK_PathTargetMode_IK_Effector
+#define NK_ILLISIBLE NK_AIDiagnosis_Unreadable
+#define NK_IMAGE1D NK_SLBaseType_Image_1D
+#define NK_IMAGE2D NK_SLBaseType_Image_2D
+#define NK_IMAGE2D_ARRAY NK_SLBaseType_Image_2D_Array
+#define NK_IMAGE3D NK_SLBaseType_Image_3D
+#define NK_IMAGE_CUBE NK_SLBaseType_Image_Cube
+#define NK_IMAGE_INVALIDE NK_TerrainStatut_Image_Invalide
+#define NK_IMAGE_TROP_PETITE NK_TerrainStatut_Image_Trop_Petite
+#define NK_IN NK_SLStorageQual_In
+#define NK_INFLATE NK_SculptBrushMode_Inflate
+#define NK_INFO NK_LogLevel_Info
+#define NK_INOUT NK_SLStorageQual_Inout
+#define NK_INPUT_FLOAT NK_UIWidgetType_Input_Float
+#define NK_INPUT_INT NK_UIWidgetType_Input_Int
+#define NK_INPUT_MULTILINE NK_UIWidgetType_Input_Multiline
+#define NK_INPUT_TEXT NK_UIWidgetType_Input_Text
+#define NK_INT16 NK_TypeCategory_Int_16
+#define NK_INT32 NK_TypeCategory_Int_32
+#define NK_INT64 NK_TypeCategory_Int_64
+#define NK_INT8 NK_TypeCategory_Int_8
+#define NK_INTEGER_SCALE NK_ResizePolicy_Integer_Scale
+#define NK_INVALID_ARGUMENT NK_VectorError_Invalid_Argument
+#define NK_IN_BACK NK_Ease_In_Back
+#define NK_IN_BOUNCE NK_Ease_In_Bounce
+#define NK_IN_CUBIC NK_Ease_In_Cubic
+#define NK_IN_ELASTIC NK_Ease_In_Elastic
+#define NK_IN_EXPO NK_Ease_In_Expo
+#define NK_IN_LABEL NK_UISliderValuePlacement_In_Label
+#define NK_IN_MUT_LINEAR NK_InertializeMutation_Linear
+#define NK_IN_MUT_NONE NK_InertializeMutation_None
+#define NK_IN_MUT_NO_OFFSET NK_InertializeMutation_No_Offset
+#define NK_IN_MUT_NO_SHORTEN NK_InertializeMutation_No_Shorten
+#define NK_IN_OUT_BACK NK_Ease_In_Out_Back
+#define NK_IN_OUT_BOUNCE NK_Ease_In_Out_Bounce
+#define NK_IN_OUT_CUBIC NK_Ease_In_Out_Cubic
+#define NK_IN_OUT_ELASTIC NK_Ease_In_Out_Elastic
+#define NK_IN_OUT_EXPO NK_Ease_In_Out_Expo
+#define NK_IN_OUT_QUAD NK_Ease_In_Out_Quad
+#define NK_IN_OUT_QUART NK_Ease_In_Out_Quart
+#define NK_IN_OUT_SINE NK_Ease_In_Out_Sine
+#define NK_IN_QUAD NK_Ease_In_Quad
+#define NK_IN_QUART NK_Ease_In_Quart
+#define NK_IN_SINE NK_Ease_In_Sine
+#define NK_IOS NK_PlatformType_iOS
+#define NK_IP_V4 NK_Family_V4
+#define NK_IP_V6 NK_Family_V6
+#define NK_ISAMPLER1D NK_SLBaseType_Isampler_1D
+#define NK_ISAMPLER2D NK_SLBaseType_Isampler_2D
+#define NK_ISAMPLER2D_ARRAY NK_SLBaseType_Isampler_2D_Array
+#define NK_ISAMPLER3D NK_SLBaseType_Isampler_3D
+#define NK_ISAMPLER_CUBE NK_SLBaseType_Isampler_Cube
+#define NK_ISAMPLER_CUBE_ARRAY NK_SLBaseType_Isampler_Cube_Array
+#define NK_ITALIC NK_TextStyle_Italic
+#define NK_ITEM_SPACING NK_StyleVar_Item_Spacing
+#define NK_IVEC2 NK_SLBaseType_Ivec_2
+#define NK_IVEC3 NK_SLBaseType_Ivec_3
+#define NK_IVEC4 NK_SLBaseType_Ivec_4
+#define NK_ImagePixelFormat_Gray8 NK_ImagePixelFormat_Gray_8
+#define NK_ImagePixelFormat_RGB96F NK_ImagePixelFormat_RGB96_F
+#define NK_ImagePixelFormat_RGBA128F NK_ImagePixelFormat_RGBA128_F
+#define NK_JOINTS NK_VertexAttr_Joints
+#define NK_JPEG NK_ImageFormat_JPEG
+#define NK_JsonKind_Array NK_JsonDoc_Array
+#define NK_JsonKind_Boolean NK_JsonDoc_Boolean
+#define NK_JsonKind_Null NK_JsonDoc_Null
+#define NK_JsonKind_Number NK_JsonDoc_Number
+#define NK_JsonKind_Object NK_JsonDoc_Object
+#define NK_JsonKind_String NK_JsonDoc_String
+#define NK_KW_ACCEL_STRUCT NK_SLTokenKind_Kw_Accel_Struct
+#define NK_KW_BOOL NK_SLTokenKind_Kw_Bool
+#define NK_KW_BREAK NK_SLTokenKind_Kw_Break
+#define NK_KW_BUFFER NK_SLTokenKind_Kw_Buffer
+#define NK_KW_BUILTIN_FRAGCOORD NK_SLTokenKind_Kw_Builtin_Fragcoord
+#define NK_KW_BUILTIN_FRAGDEPTH NK_SLTokenKind_Kw_Builtin_Fragdepth
+#define NK_KW_BUILTIN_FRONTFACING NK_SLTokenKind_Kw_Builtin_Frontfacing
+#define NK_KW_BUILTIN_GLOBALINVID NK_SLTokenKind_Kw_Builtin_Globalinvid
+#define NK_KW_BUILTIN_INSTANCEID NK_SLTokenKind_Kw_Builtin_Instanceid
+#define NK_KW_BUILTIN_LOCALINVID NK_SLTokenKind_Kw_Builtin_Localinvid
+#define NK_KW_BUILTIN_POSITION NK_SLTokenKind_Kw_Builtin_Position
+#define NK_KW_BUILTIN_VERTEXID NK_SLTokenKind_Kw_Builtin_Vertexid
+#define NK_KW_BUILTIN_WORKINVID NK_SLTokenKind_Kw_Builtin_Workinvid
+#define NK_KW_BVEC2 NK_SLTokenKind_Kw_Bvec_2
+#define NK_KW_BVEC3 NK_SLTokenKind_Kw_Bvec_3
+#define NK_KW_BVEC4 NK_SLTokenKind_Kw_Bvec_4
+#define NK_KW_CASE NK_SLTokenKind_Kw_Case
+#define NK_KW_CONST NK_SLTokenKind_Kw_Const
+#define NK_KW_CONTINUE NK_SLTokenKind_Kw_Continue
+#define NK_KW_DEFAULT NK_SLTokenKind_Kw_Default
+#define NK_KW_DISCARD NK_SLTokenKind_Kw_Discard
+#define NK_KW_DMAT2 NK_SLTokenKind_Kw_Dmat_2
+#define NK_KW_DMAT3 NK_SLTokenKind_Kw_Dmat_3
+#define NK_KW_DMAT4 NK_SLTokenKind_Kw_Dmat_4
+#define NK_KW_DO NK_SLTokenKind_Kw_Do
+#define NK_KW_DOUBLE NK_SLTokenKind_Kw_Double
+#define NK_KW_DVEC2 NK_SLTokenKind_Kw_Dvec_2
+#define NK_KW_DVEC3 NK_SLTokenKind_Kw_Dvec_3
+#define NK_KW_DVEC4 NK_SLTokenKind_Kw_Dvec_4
+#define NK_KW_ELSE NK_SLTokenKind_Kw_Else
+#define NK_KW_FLAT NK_SLTokenKind_Kw_Flat
+#define NK_KW_FLOAT NK_SLTokenKind_Kw_Float
+#define NK_KW_FOR NK_SLTokenKind_Kw_For
+#define NK_KW_HALF NK_SLTokenKind_Kw_Half
+#define NK_KW_HIGHP NK_SLTokenKind_Kw_Highp
+#define NK_KW_IF NK_SLTokenKind_Kw_If
+#define NK_KW_IIMAGE1D NK_SLTokenKind_Kw_Iimage_1D
+#define NK_KW_IIMAGE2D NK_SLTokenKind_Kw_Iimage_2D
+#define NK_KW_IIMAGE2D_ARRAY NK_SLTokenKind_Kw_Iimage_2D_Array
+#define NK_KW_IIMAGE3D NK_SLTokenKind_Kw_Iimage_3D
+#define NK_KW_IIMAGECUBE NK_SLTokenKind_Kw_Iimagecube
+#define NK_KW_IMAGE1D NK_SLTokenKind_Kw_Image_1D
+#define NK_KW_IMAGE2D NK_SLTokenKind_Kw_Image_2D
+#define NK_KW_IMAGE2D_ARRAY NK_SLTokenKind_Kw_Image_2D_Array
+#define NK_KW_IMAGE3D NK_SLTokenKind_Kw_Image_3D
+#define NK_KW_IMAGECUBE NK_SLTokenKind_Kw_Imagecube
+#define NK_KW_IN NK_SLTokenKind_Kw_In
+#define NK_KW_INOUT NK_SLTokenKind_Kw_Inout
+#define NK_KW_INT NK_SLTokenKind_Kw_Int
+#define NK_KW_INVARIANT NK_SLTokenKind_Kw_Invariant
+#define NK_KW_ISAMPLER1D NK_SLTokenKind_Kw_Isampler_1D
+#define NK_KW_ISAMPLER2D NK_SLTokenKind_Kw_Isampler_2D
+#define NK_KW_ISAMPLER2D_ARRAY NK_SLTokenKind_Kw_Isampler_2D_Array
+#define NK_KW_ISAMPLER3D NK_SLTokenKind_Kw_Isampler_3D
+#define NK_KW_ISAMPLERCUBE NK_SLTokenKind_Kw_Isamplercube
+#define NK_KW_ISAMPLERCUBE_ARRAY NK_SLTokenKind_Kw_Isamplercube_Array
+#define NK_KW_IVEC2 NK_SLTokenKind_Kw_Ivec_2
+#define NK_KW_IVEC3 NK_SLTokenKind_Kw_Ivec_3
+#define NK_KW_IVEC4 NK_SLTokenKind_Kw_Ivec_4
+#define NK_KW_LAYOUT NK_SLTokenKind_Kw_Layout
+#define NK_KW_LOCAL_SIZE_X NK_SLTokenKind_Kw_Local_Size_X
+#define NK_KW_LOCAL_SIZE_Y NK_SLTokenKind_Kw_Local_Size_Y
+#define NK_KW_LOCAL_SIZE_Z NK_SLTokenKind_Kw_Local_Size_Z
+#define NK_KW_LOWP NK_SLTokenKind_Kw_Lowp
+#define NK_KW_MAT2 NK_SLTokenKind_Kw_Mat2
+#define NK_KW_MAT2X2 NK_SLTokenKind_Kw_Mat2_X2
+#define NK_KW_MAT2X3 NK_SLTokenKind_Kw_Mat2_X3
+#define NK_KW_MAT2X4 NK_SLTokenKind_Kw_Mat2_X4
+#define NK_KW_MAT3 NK_SLTokenKind_Kw_Mat3
+#define NK_KW_MAT3X2 NK_SLTokenKind_Kw_Mat3_X2
+#define NK_KW_MAT3X3 NK_SLTokenKind_Kw_Mat3_X3
+#define NK_KW_MAT3X4 NK_SLTokenKind_Kw_Mat3_X4
+#define NK_KW_MAT4 NK_SLTokenKind_Kw_Mat4
+#define NK_KW_MAT4X2 NK_SLTokenKind_Kw_Mat4_X2
+#define NK_KW_MAT4X3 NK_SLTokenKind_Kw_Mat4_X3
+#define NK_KW_MAT4X4 NK_SLTokenKind_Kw_Mat4_X4
+#define NK_KW_MEDIUMP NK_SLTokenKind_Kw_Mediump
+#define NK_KW_NOPERSPECTIVE NK_SLTokenKind_Kw_Noperspective
+#define NK_KW_OUT NK_SLTokenKind_Kw_Out
+#define NK_KW_PUSH_CONSTANT NK_SLTokenKind_Kw_Push_Constant
+#define NK_KW_RAY_QUERY NK_SLTokenKind_Kw_Ray_Query
+#define NK_KW_RETURN NK_SLTokenKind_Kw_Return
+#define NK_KW_SAMPLER1D NK_SLTokenKind_Kw_Sampler_1D
+#define NK_KW_SAMPLER1D_ARRAY NK_SLTokenKind_Kw_Sampler_1D_Array
+#define NK_KW_SAMPLER2D NK_SLTokenKind_Kw_Sampler_2D
+#define NK_KW_SAMPLER2DMS NK_SLTokenKind_Kw_Sampler_2_Dms
+#define NK_KW_SAMPLER2D_ARRAY NK_SLTokenKind_Kw_Sampler_2D_Array
+#define NK_KW_SAMPLER2D_ARRAY_SHADOW NK_SLTokenKind_Kw_Sampler_2D_Array_Shadow
+#define NK_KW_SAMPLER2D_SHADOW NK_SLTokenKind_Kw_Sampler_2D_Shadow
+#define NK_KW_SAMPLER3D NK_SLTokenKind_Kw_Sampler_3D
+#define NK_KW_SAMPLERCUBE NK_SLTokenKind_Kw_Samplercube
+#define NK_KW_SAMPLERCUBE_ARRAY NK_SLTokenKind_Kw_Samplercube_Array
+#define NK_KW_SAMPLERCUBE_ARRAY_SHADOW NK_SLTokenKind_Kw_Samplercube_Array_Shadow
+#define NK_KW_SAMPLERCUBE_SHADOW NK_SLTokenKind_Kw_Samplercube_Shadow
+#define NK_KW_SHARED NK_SLTokenKind_Kw_Shared
+#define NK_KW_SMOOTH NK_SLTokenKind_Kw_Smooth
+#define NK_KW_STRUCT NK_SLTokenKind_Kw_Struct
+#define NK_KW_SWITCH NK_SLTokenKind_Kw_Switch
+#define NK_KW_UIMAGE1D NK_SLTokenKind_Kw_Uimage_1D
+#define NK_KW_UIMAGE2D NK_SLTokenKind_Kw_Uimage_2D
+#define NK_KW_UIMAGE2D_ARRAY NK_SLTokenKind_Kw_Uimage_2D_Array
+#define NK_KW_UIMAGE3D NK_SLTokenKind_Kw_Uimage_3D
+#define NK_KW_UIMAGECUBE NK_SLTokenKind_Kw_Uimagecube
+#define NK_KW_UINT NK_SLTokenKind_Kw_Uint
+#define NK_KW_UNIFORM NK_SLTokenKind_Kw_Uniform
+#define NK_KW_USAMPLER1D NK_SLTokenKind_Kw_Usampler_1D
+#define NK_KW_USAMPLER2D NK_SLTokenKind_Kw_Usampler_2D
+#define NK_KW_USAMPLER2D_ARRAY NK_SLTokenKind_Kw_Usampler_2D_Array
+#define NK_KW_USAMPLER3D NK_SLTokenKind_Kw_Usampler_3D
+#define NK_KW_USAMPLERCUBE NK_SLTokenKind_Kw_Usamplercube
+#define NK_KW_USAMPLERCUBE_ARRAY NK_SLTokenKind_Kw_Usamplercube_Array
+#define NK_KW_UVEC2 NK_SLTokenKind_Kw_Uvec_2
+#define NK_KW_UVEC3 NK_SLTokenKind_Kw_Uvec_3
+#define NK_KW_UVEC4 NK_SLTokenKind_Kw_Uvec_4
+#define NK_KW_VEC2 NK_SLTokenKind_Kw_Vec2
+#define NK_KW_VEC3 NK_SLTokenKind_Kw_Vec3
+#define NK_KW_VEC4 NK_SLTokenKind_Kw_Vec4
+#define NK_KW_VOID NK_SLTokenKind_Kw_Void
+#define NK_KW_WHILE NK_SLTokenKind_Kw_While
+#define NK_KW_WORKGROUP NK_SLTokenKind_Kw_Workgroup
+#define NK_LABEL NK_UIWidgetType_Label
+#define NK_LABEL_LARGE NK_UIWidgetType_Label_Large
+#define NK_LABEL_SMALL NK_UIWidgetType_Label_Small
+#define NK_LANCZOS3 NK_ResizeFilter_Lanczos3
+#define NK_LATERITE NK_RoadMaterial_Laterite
+#define NK_LATIN1 NK_EncodingType_Latin_1
+#define NK_LAYERED NK_MaterialType_Layered
+#define NK_LAYERED_V1 NK_MaterialType_Layered_V1
+#define NK_LAYER_MASK_CONSTANT NK_LayerMaskSource_Constant
+#define NK_LAYER_MASK_LAYER_ALPHA NK_LayerMaskSource_Layer_Alpha
+#define NK_LAYER_MASK_TEX_A NK_LayerMaskSource_Tex_A
+#define NK_LAYER_MASK_TEX_B NK_LayerMaskSource_Tex_B
+#define NK_LAYER_MASK_TEX_G NK_LayerMaskSource_Tex_G
+#define NK_LAYER_MASK_TEX_R NK_LayerMaskSource_Tex_R
+#define NK_LAYER_MASK_UV_X NK_LayerMaskSource_UV_X
+#define NK_LAYER_MASK_UV_Y NK_LayerMaskSource_UV_Y
+#define NK_LAYER_MASK_VCOLOR_A NK_LayerMaskSource_Vcolor_A
+#define NK_LAYER_MASK_VCOLOR_B NK_LayerMaskSource_Vcolor_B
+#define NK_LAYER_MASK_VCOLOR_G NK_LayerMaskSource_Vcolor_G
+#define NK_LAYER_MASK_VCOLOR_R NK_LayerMaskSource_Vcolor_R
+#define NK_LBRACE NK_SLTokenKind_Left_Brace
+#define NK_LEAF NK_UIDockNodeType_Leaf
+#define NK_LEFT_OF_SLIDER NK_UISliderValuePlacement_Left_Of_Slider
+#define NK_LENGTH_ERROR NK_VectorError_Length_Error
+#define NK_LEVEL NK_PatternToken_Level
+#define NK_LEVEL_SHORT NK_PatternToken_Level_Short
+#define NK_LIAISON NK_LINK
+#define NK_LIBM_MOT9 NK_LIBM_WORD9
+#define NK_LIGHTEN NK_BlendMode_Lighten
+#define NK_LIGHTING NK_PassType_Lighting
+#define NK_LIGNE NK_VfxZone_Line
+#define NK_LINEAIRE NK_VfxInterpolation_Linear
+#define NK_LINES NK_PrimitiveType_Lines
+#define NK_LINK NK_LinkKind2D_Link
+#define NK_LINUX NK_PlatformType_Linux
+#define NK_LISSE NK_VfxInterpolation_Smooth
+#define NK_LIST_BOX NK_UIWidgetType_List_Box
+#define NK_LIT_BOOL NK_SLTokenKind_Lit_Bool
+#define NK_LIT_DOUBLE NK_SLTokenKind_Lit_Double
+#define NK_LIT_FLOAT NK_SLTokenKind_Lit_Float
+#define NK_LIT_INT NK_SLTokenKind_Lit_Int
+#define NK_LIT_STRING NK_SLTokenKind_Lit_String
+#define NK_LIT_UINT NK_SLTokenKind_Lit_Uint
+#define NK_LOADING NK_StreamState_Loading
+#define NK_LOBBY_CHAT_MESSAGE NK_LobbyMessageType_Chat_Message
+#define NK_LOBBY_CONFIG_UPDATE NK_LobbyMessageType_Config_Update
+#define NK_LOBBY_END_NOTIFICATION NK_LobbyMessageType_End_Notification
+#define NK_LOBBY_JOIN_REQUEST NK_LobbyMessageType_Join_Request
+#define NK_LOBBY_JOIN_RESPONSE NK_LobbyMessageType_Join_Response
+#define NK_LOBBY_KICK_NOTIFICATION NK_LobbyMessageType_Kick_Notification
+#define NK_LOBBY_PLAYER_INFO NK_LobbyMessageType_Player_Info
+#define NK_LOBBY_READY_UPDATE NK_LobbyMessageType_Ready_Update
+#define NK_LOBBY_START_REQUEST NK_LobbyMessageType_Start_Request
+#define NK_LOGGER_NAME NK_PatternToken_Logger_Name
+#define NK_LONG NK_PrimitiveType_Long
+#define NK_LONG_DOUBLE NK_PrimitiveType_Long_Double
+#define NK_LONG_LONG NK_PrimitiveType_Long_Long
+#define NK_LOW NK_RenderQuality_Low
+#define NK_LOWER NK_SculptBrushMode_Lower
+#define NK_LOWP NK_SLPrecision_Lowp
+#define NK_LPAREN NK_SLTokenKind_Left_Paren
+#define NK_LinkError_Ok NK_LinkError_OK
+#define NK_MACOS NK_PlatformType_macOS
+#define NK_MANUAL NK_ResizePolicy_Manual
+#define NK_MASK NK_SculptBrushMode_Mask
+#define NK_MAT2 NK_SLBaseType_Mat2
+#define NK_MAT2X3 NK_SLBaseType_Mat2_X3
+#define NK_MAT2X4 NK_SLBaseType_Mat2_X4
+#define NK_MAT3 NK_SLBaseType_Mat3
+#define NK_MAT3X2 NK_SLBaseType_Mat3_X2
+#define NK_MAT3X4 NK_SLBaseType_Mat3_X4
+#define NK_MAT4 NK_SLBaseType_Mat4
+#define NK_MAT4X2 NK_SLBaseType_Mat4_X2
+#define NK_MAT4X3 NK_SLBaseType_Mat4_X3
+#define NK_MATERIAL NK_ShaderAnnotationKind_Material
+#define NK_MATIERE NK_TexLayerCategory_Material
+#define NK_MATIERE_METAL NK_Matiere_Metal
+#define NK_MATIERE_PEAU NK_Matiere_Peau
+#define NK_MATIERE_PLASTIQUE NK_Matiere_Plastique
+#define NK_MATIERE_TISSU NK_Matiere_Tissu
+#define NK_MAX_BUTTON NK_UIWidgetType_Max_Button
+#define NK_MAX_HINTS NK_SurfaceHintKey_Max_Hints
+#define NK_MB NK_OpusBandwidth_Mb
+#define NK_MCLASSBOUND NK_MethodFlags_Class_Bound
+#define NK_MCONST NK_MethodFlags_Const
+#define NK_MDEPRECATED NK_MethodFlags_Deprecated
+#define NK_MEDIA_ASPIRATEUR_H NK_MEDIA_CRAWLER_H
+#define NK_MEDIUM NK_RenderQuality_Medium
+#define NK_MEDIUMP NK_SLPrecision_Mediump
+#define NK_MEMORY_ALLOCATOR NK_MemoryTag_Allocator
+#define NK_MEMORY_AUDIO NK_MemoryTag_Audio
+#define NK_MEMORY_AUDIO_RESERVED_42 NK_MemoryTag_Audio_Reserved_42
+#define NK_MEMORY_AUDIO_RESERVED_43 NK_MemoryTag_Audio_Reserved_43
+#define NK_MEMORY_AUDIO_RESERVED_44 NK_MemoryTag_Audio_Reserved_44
+#define NK_MEMORY_AUDIO_RESERVED_45 NK_MemoryTag_Audio_Reserved_45
+#define NK_MEMORY_AUDIO_RESERVED_46 NK_MemoryTag_Audio_Reserved_46
+#define NK_MEMORY_AUDIO_RESERVED_47 NK_MemoryTag_Audio_Reserved_47
+#define NK_MEMORY_AUDIO_RESERVED_48 NK_MemoryTag_Audio_Reserved_48
+#define NK_MEMORY_AUDIO_RESERVED_49 NK_MemoryTag_Audio_Reserved_49
+#define NK_MEMORY_COLLISION NK_MemoryTag_Collision
+#define NK_MEMORY_CONTAINER NK_MemoryTag_Container
+#define NK_MEMORY_CORE_RESERVED_3 NK_MemoryTag_Core_Reserved_3
+#define NK_MEMORY_CORE_RESERVED_4 NK_MemoryTag_Core_Reserved_4
+#define NK_MEMORY_CORE_RESERVED_5 NK_MemoryTag_Core_Reserved_5
+#define NK_MEMORY_CORE_RESERVED_6 NK_MemoryTag_Core_Reserved_6
+#define NK_MEMORY_CORE_RESERVED_7 NK_MemoryTag_Core_Reserved_7
+#define NK_MEMORY_CORE_RESERVED_8 NK_MemoryTag_Core_Reserved_8
+#define NK_MEMORY_CORE_RESERVED_9 NK_MemoryTag_Core_Reserved_9
+#define NK_MEMORY_DEBUG NK_MemoryTag_Debug
+#define NK_MEMORY_ENGINE NK_MemoryTag_Engine
+#define NK_MEMORY_ENTITY NK_MemoryTag_Entity
+#define NK_MEMORY_FLAG_ANONYMOUS NK_MemoryFlag_Anonymous
+#define NK_MEMORY_FLAG_COMMIT NK_MemoryFlag_Commit
+#define NK_MEMORY_FLAG_EXECUTE NK_MemoryFlag_Execute
+#define NK_MEMORY_FLAG_NONE NK_MemoryFlag_None
+#define NK_MEMORY_FLAG_READ NK_MemoryFlag_Read
+#define NK_MEMORY_FLAG_RESERVE NK_MemoryFlag_Reserve
+#define NK_MEMORY_FLAG_WRITE NK_MemoryFlag_Write
+#define NK_MEMORY_GAME NK_MemoryTag_Game
+#define NK_MEMORY_GAME_RESERVED_13 NK_MemoryTag_Game_Reserved_13
+#define NK_MEMORY_GAME_RESERVED_14 NK_MemoryTag_Game_Reserved_14
+#define NK_MEMORY_GAME_RESERVED_15 NK_MemoryTag_Game_Reserved_15
+#define NK_MEMORY_GAME_RESERVED_16 NK_MemoryTag_Game_Reserved_16
+#define NK_MEMORY_GAME_RESERVED_17 NK_MemoryTag_Game_Reserved_17
+#define NK_MEMORY_GAME_RESERVED_18 NK_MemoryTag_Game_Reserved_18
+#define NK_MEMORY_GAME_RESERVED_19 NK_MemoryTag_Game_Reserved_19
+#define NK_MEMORY_IO_RESERVED_52 NK_MemoryTag_IO_Reserved_52
+#define NK_MEMORY_IO_RESERVED_53 NK_MemoryTag_IO_Reserved_53
+#define NK_MEMORY_IO_RESERVED_54 NK_MemoryTag_IO_Reserved_54
+#define NK_MEMORY_IO_RESERVED_55 NK_MemoryTag_IO_Reserved_55
+#define NK_MEMORY_IO_RESERVED_56 NK_MemoryTag_IO_Reserved_56
+#define NK_MEMORY_IO_RESERVED_57 NK_MemoryTag_IO_Reserved_57
+#define NK_MEMORY_IO_RESERVED_58 NK_MemoryTag_IO_Reserved_58
+#define NK_MEMORY_IO_RESERVED_59 NK_MemoryTag_IO_Reserved_59
+#define NK_MEMORY_MESH NK_MemoryTag_Mesh
+#define NK_MEMORY_NETWORK NK_MemoryTag_Network
+#define NK_MEMORY_PHYSICS NK_MemoryTag_Physics
+#define NK_MEMORY_PHYSICS_RESERVED_33 NK_MemoryTag_Physics_Reserved_33
+#define NK_MEMORY_PHYSICS_RESERVED_34 NK_MemoryTag_Physics_Reserved_34
+#define NK_MEMORY_PHYSICS_RESERVED_35 NK_MemoryTag_Physics_Reserved_35
+#define NK_MEMORY_PHYSICS_RESERVED_36 NK_MemoryTag_Physics_Reserved_36
+#define NK_MEMORY_PHYSICS_RESERVED_37 NK_MemoryTag_Physics_Reserved_37
+#define NK_MEMORY_PHYSICS_RESERVED_38 NK_MemoryTag_Physics_Reserved_38
+#define NK_MEMORY_PHYSICS_RESERVED_39 NK_MemoryTag_Physics_Reserved_39
+#define NK_MEMORY_RENDER NK_MemoryTag_Render
+#define NK_MEMORY_RENDER_RESERVED_24 NK_MemoryTag_Render_Reserved_24
+#define NK_MEMORY_RENDER_RESERVED_25 NK_MemoryTag_Render_Reserved_25
+#define NK_MEMORY_RENDER_RESERVED_26 NK_MemoryTag_Render_Reserved_26
+#define NK_MEMORY_RENDER_RESERVED_27 NK_MemoryTag_Render_Reserved_27
+#define NK_MEMORY_RENDER_RESERVED_28 NK_MemoryTag_Render_Reserved_28
+#define NK_MEMORY_RENDER_RESERVED_29 NK_MemoryTag_Render_Reserved_29
+#define NK_MEMORY_RIGID NK_MemoryTag_Rigid
+#define NK_MEMORY_SCRIPT NK_MemoryTag_Script
+#define NK_MEMORY_SHADER NK_MemoryTag_Shader
+#define NK_MEMORY_SOUND NK_MemoryTag_Sound
+#define NK_MEMORY_STREAMING NK_MemoryTag_Streaming
+#define NK_MEMORY_TEXTURE NK_MemoryTag_Texture
+#define NK_MENU_BAR NK_UIWidgetType_Menu_Bar
+#define NK_MENU_ITEM NK_UIWidgetType_Menu_Item
+#define NK_MESSAGE NK_PatternToken_Message
+#define NK_METAL NK_GraphicsAPI_Metal
+#define NK_MFINAL NK_MethodFlags_Final
+#define NK_MICROS NK_PatternToken_Micros
+#define NK_MIEL NK_HONEY
+#define NK_MILLIS NK_PatternToken_Millis
+#define NK_MINUTE NK_PatternToken_Minute
+#define NK_MIN_BUTTON NK_UIWidgetType_Min_Button
+#define NK_MIPS NK_ArchitectureType_Mips
+#define NK_MIRROR_REPEAT NK_TextureWrap_Mirror_Repeat
+#define NK_MOBILE NK_RenderQuality_Mobile
+#define NK_MODELE NK_TexAgentState_Model
+#define NK_MODELE_ABSENT NK_AIDiagnosis_No_Model
+#define NK_MODIFIER NK_TexAIMode_Modify
+#define NK_MONDE NK_VfxSpace_World
+#define NK_MONO_CHAMP NK_MONO_FIELD
+#define NK_MONO_FONCTIONS NK_MONO_FUNCTIONS
+#define NK_MONO_FONCTIONS_ANDROID NK_MONO_FUNCTIONS_ANDROID
+#define NK_MONO_LIRE NK_MONO_READ
+#define NK_MONTH NK_PatternToken_Month
+#define NK_MOTIF NK_TexLayerCategory_Pattern
+#define NK_MP3 NK_MediaContainer_MP3
+#define NK_MP4 NK_MediaContainer_MP4
+#define NK_MSL NK_SLTarget_MSL
+#define NK_MSL_SPIRV_CROSS NK_SLTarget_MSL_SPIRV_Cross
+#define NK_MUD NK_RoadMaterial_Mud
+#define NK_MULTI_CAST_RPC NK_RPCType_Multi_Cast_Rpc
+#define NK_MannequinKind_Humanoide_A NK_MannequinKind_Humanoid_A
+#define NK_MannequinKind_Humanoide_T NK_MannequinKind_Humanoid_T
+#define NK_MannequinKind_Quadrupede NK_MannequinKind_Quadruped
+#define NK_NATIFS NK_ToolMode_Native
+#define NK_NB NK_OpusBandwidth_Nb
+#define NK_NETBSD NK_PlatformType_Netbsd
+#define NK_NET_ALREADY_CONNECTED NK_NetResult_Already_Connected
+#define NK_NET_AUTHORITY_CLIENT NK_NetAuthority_Client
+#define NK_NET_AUTHORITY_SERVER NK_NetAuthority_Server
+#define NK_NET_AUTHORITY_SHARED NK_NetAuthority_Shared
+#define NK_NET_AUTH_FAILED NK_NetResult_Auth_Failed
+#define NK_NET_BANNED NK_NetResult_Banned
+#define NK_NET_BUFFER_FULL NK_NetResult_Buffer_Full
+#define NK_NET_CHANNEL_RELIABLE_ORDERED NK_NetChannel_Reliable_Ordered
+#define NK_NET_CHANNEL_RELIABLE_UNORDERED NK_NetChannel_Reliable_Unordered
+#define NK_NET_CHANNEL_SEQUENCED NK_NetChannel_Sequenced
+#define NK_NET_CHANNEL_SYSTEM NK_NetChannel_System
+#define NK_NET_CHANNEL_UNRELIABLE NK_NetChannel_Unreliable
+#define NK_NET_CONNECTION_REFUSED NK_NetResult_Connection_Refused
+#define NK_NET_INVALID_ARG NK_NetResult_Invalid_Arg
+#define NK_NET_NOT_CONNECTED NK_NetResult_Not_Connected
+#define NK_NET_NOT_INITIALIZED NK_NetResult_Not_Initialized
+#define NK_NET_OK NK_NetResult_OK
+#define NK_NET_PACKET_TOO_LARGE NK_NetResult_Packet_Too_Large
+#define NK_NET_PLATFORM_UNSUPPORTED NK_NetResult_Platform_Unsupported
+#define NK_NET_SOCKET_ERROR NK_NetResult_Socket_Error
+#define NK_NET_TIMEOUT NK_NetResult_Timeout
+#define NK_NET_UNKNOWN NK_NetResult_Unknown
+#define NK_NINTENDO_DS NK_PlatformType_Nintendo_Ds
+#define NK_NINTENDO_SWITCH NK_PlatformType_Nintendo_Switch
+#define NK_NOPERSPECTIVE NK_SLInterpolation_Noperspective
+#define NK_NOT_READY NK_RResult_Not_Ready
+#define NK_NO_BACKGROUND NK_UIWindowFlags_No_Background
+#define NK_NO_BRING_TO_FRONT_ON_FOCUS NK_UIWindowFlags_No_Bring_To_Front_On_Focus
+#define NK_NO_CLOSE NK_UIWindowFlags_No_Close
+#define NK_NO_COLLAPSE NK_UIWindowFlags_No_Collapse
+#define NK_NO_DOCK NK_UIWindowFlags_No_Dock
+#define NK_NO_MOVE NK_UIWindowFlags_No_Move
+#define NK_NO_RESIZE NK_UIWindowFlags_No_Resize
+#define NK_NO_SCROLLBAR NK_UIWindowFlags_No_Scrollbar
+#define NK_NO_SCROLL_WITH_MOUSE NK_UIWindowFlags_No_Scroll_With_Mouse
+#define NK_NO_TABS NK_UIWindowFlags_No_Tabs
+#define NK_NO_TITLE_BAR NK_UIWindowFlags_No_Title_Bar
+#define NK_NRD_REBLUR NK_NRDMode_Reblur
+#define NK_NRD_RELAX NK_NRDMode_Relax
+#define NK_NRD_SIGMA NK_NRDMode_Sigma
+#define NK_NUAGE NK_CLOUD
+#define NK_NUMBER NK_PropertyKind_Number
+#define NK_OBJC_NON_RETENU NK_OBJC_NOT_RETAINED
+#define NK_OFF NK_LogLevel_Off
+#define NK_OGG NK_MediaContainer_OGG
+#define NK_OPENAI NK_ProviderKind_OpenAI
+#define NK_OPENBSD NK_PlatformType_Openbsd
+#define NK_OPENGL NK_GraphicsAPI_OpenGL
+#define NK_OP_AND NK_SLTokenKind_Op_And
+#define NK_OP_AND_ASSIGN NK_SLTokenKind_Op_And_Assign
+#define NK_OP_ASSIGN NK_SLTokenKind_Op_Assign
+#define NK_OP_COLON NK_SLTokenKind_Op_Colon
+#define NK_OP_COMMA NK_SLTokenKind_Op_Comma
+#define NK_OP_DEC NK_SLTokenKind_Op_Dec
+#define NK_OP_DOT NK_SLTokenKind_Op_Dot
+#define NK_OP_EQ NK_SLTokenKind_Op_Eq
+#define NK_OP_GE NK_SLTokenKind_Op_Ge
+#define NK_OP_GT NK_SLTokenKind_Op_Gt
+#define NK_OP_INC NK_SLTokenKind_Op_Inc
+#define NK_OP_LAND NK_SLTokenKind_Op_Land
+#define NK_OP_LE NK_SLTokenKind_Op_LE
+#define NK_OP_LNOT NK_SLTokenKind_Op_Lnot
+#define NK_OP_LOR NK_SLTokenKind_Op_Lor
+#define NK_OP_LSHIFT NK_SLTokenKind_Op_Left_Shift
+#define NK_OP_LSHIFT_ASSIGN NK_SLTokenKind_Op_Left_Shift_Assign
+#define NK_OP_LT NK_SLTokenKind_Op_LT
+#define NK_OP_MINUS NK_SLTokenKind_Op_Minus
+#define NK_OP_MINUS_ASSIGN NK_SLTokenKind_Op_Minus_Assign
+#define NK_OP_NEQ NK_SLTokenKind_Op_Neq
+#define NK_OP_NOT NK_SLTokenKind_Op_Not
+#define NK_OP_OR NK_SLTokenKind_Op_Or
+#define NK_OP_OR_ASSIGN NK_SLTokenKind_Op_Or_Assign
+#define NK_OP_PERCENT NK_SLTokenKind_Op_Percent
+#define NK_OP_PLUS NK_SLTokenKind_Op_Plus
+#define NK_OP_PLUS_ASSIGN NK_SLTokenKind_Op_Plus_Assign
+#define NK_OP_QUESTION NK_SLTokenKind_Op_Question
+#define NK_OP_RSHIFT NK_SLTokenKind_Op_Right_Shift
+#define NK_OP_RSHIFT_ASSIGN NK_SLTokenKind_Op_Right_Shift_Assign
+#define NK_OP_SEMICOLON NK_SLTokenKind_Op_Semicolon
+#define NK_OP_SLASH NK_SLTokenKind_Op_Slash
+#define NK_OP_SLASH_ASSIGN NK_SLTokenKind_Op_Slash_Assign
+#define NK_OP_STAR NK_SLTokenKind_Op_Star
+#define NK_OP_STAR_ASSIGN NK_SLTokenKind_Op_Star_Assign
+#define NK_OP_TILDE NK_SLTokenKind_Op_Tilde
+#define NK_OP_XOR NK_SLTokenKind_Op_Xor
+#define NK_OP_XOR_ASSIGN NK_SLTokenKind_Op_Xor_Assign
+#define NK_OUT NK_SLStorageQual_Out
+#define NK_OUTILS NK_TexAgentState_Tools
+#define NK_OUTILS_REFUSES NK_AIDiagnosis_Tools_Refused
+#define NK_OUT_BACK NK_Ease_Out_Back
+#define NK_OUT_BOUNCE NK_Ease_Out_Bounce
+#define NK_OUT_CUBIC NK_Ease_Out_Cubic
+#define NK_OUT_ELASTIC NK_Ease_Out_Elastic
+#define NK_OUT_EXPO NK_Ease_Out_Expo
+#define NK_OUT_OF_RANGE NK_VectorError_Out_Of_Range
+#define NK_OUT_QUAD NK_Ease_Out_Quad
+#define NK_OUT_QUART NK_Ease_Out_Quart
+#define NK_OUT_SINE NK_Ease_Out_Sine
+#define NK_OVERFLOW NK_VectorError_Overflow
+#define NK_OVERLAY NK_RenderQueue_Overlay
+#define NK_OVERRIDE NK_LayerMode_Override
+#define NK_P2D_AUCUN NK_P2D_NONE
+#define NK_P2D_CONTACT_CINEMATIQUE NK_P2D_CONTACT_KINEMATIC
+#define NK_P2D_CONTACT_DYNAMIC NK_ContactKindP2D_Dynamic
+#define NK_P2D_CONTACT_DYNAMIQUE NK_P2D_CONTACT_DYNAMIC
+#define NK_P2D_CONTACT_KINEMATIC NK_ContactKindP2D_Kinematic
+#define NK_P2D_CONTACT_LIMITES NK_P2D_CONTACT_LIMITS
+#define NK_P2D_CONTACT_LIMITS NK_ContactKindP2D_Limits
+#define NK_P2D_CONTACT_MOU NK_P2D_CONTACT_SOFT
+#define NK_P2D_CONTACT_SOFT NK_ContactKindP2D_Soft
+#define NK_P2D_CONTACT_STATIQUE NK_ContactKindP2D_Static
+#define NK_P2D_MAX_VOISINS NK_P2D_MAX_NEIGHBORS
+#define NK_PADDING_X NK_StyleVar_Padding_X
+#define NK_PADDING_Y NK_StyleVar_Padding_Y
+#define NK_PALIER NK_VfxInterpolation_Step
+#define NK_PARAM NK_ShaderAnnotationKind_Param
+#define NK_PARAMETER NK_SLSymbolKind_Parameter
+#define NK_PARAMETRE_HORS_DOMAINE NK_SableStatut_Parametre_Hors_Domaine
+#define NK_PARTIAL NK_RResult_Partial
+#define NK_PAVE NK_Shape_Paving
+#define NK_PBM NK_ImageFormat_PBM
+#define NK_PBR_METALLIC NK_MaterialType_PBR_Metallic
+#define NK_PBR_O_ALBEDO NK_PBROverrideBit_Albedo
+#define NK_PBR_O_ANISOTROPY NK_PBROverrideBit_Anisotropy
+#define NK_PBR_O_AO NK_PBROverrideBit_AO
+#define NK_PBR_O_CLEARCOAT NK_PBROverrideBit_Clearcoat
+#define NK_PBR_O_EMISSIVE NK_PBROverrideBit_Emissive
+#define NK_PBR_O_METALLIC NK_PBROverrideBit_Metallic
+#define NK_PBR_O_NORMAL_STR NK_PBROverrideBit_Normal_Str
+#define NK_PBR_O_REFL_FLOOR NK_PBROverrideBit_Refl_Floor
+#define NK_PBR_O_ROUGHNESS NK_PBROverrideBit_Roughness
+#define NK_PBR_O_SHEEN NK_PBROverrideBit_Sheen
+#define NK_PBR_O_SUBSURFACE NK_PBROverrideBit_Subsurface
+#define NK_PBR_SPECULAR NK_MaterialType_PBR_Specular
+#define NK_PCONST NK_PropertyFlags_Const
+#define NK_PDEPRECATED NK_PropertyFlags_Deprecated
+#define NK_PDF_ARRAY NK_PdfKind_Array
+#define NK_PDF_BOOL NK_PdfKind_Bool
+#define NK_PDF_DICT NK_PdfKind_Dict
+#define NK_PDF_ERR_ENCRYPTED NK_PdfStatus_Err_Encrypted
+#define NK_PDF_ERR_OPEN NK_PdfStatus_Err_Open
+#define NK_PDF_ERR_SIGNATURE NK_PdfStatus_Err_Signature
+#define NK_PDF_ERR_STRUCTURE NK_PdfStatus_Err_Structure
+#define NK_PDF_ERR_XREF NK_PdfStatus_Err_Xref
+#define NK_PDF_INT NK_PdfKind_Int
+#define NK_PDF_NAME NK_PdfKind_Name
+#define NK_PDF_NULL NK_PdfKind_Null
+#define NK_PDF_OK NK_PdfStatus_OK
+#define NK_PDF_REAL NK_PdfKind_Real
+#define NK_PDF_REF NK_PdfKind_Ref
+#define NK_PDF_STREAM NK_PdfKind_Stream
+#define NK_PDF_STRING NK_PdfKind_String
+#define NK_PEINTURE NK_TexLayerCategory_Paint
+#define NK_PENDING NK_StreamState_Pending
+#define NK_PGM NK_ImageFormat_PGM
+#define NK_PHOTO_CAMERA_ASKING NK_PhotoCameraState_Asking
+#define NK_PHOTO_CAMERA_CLOSED NK_PhotoCameraState_Closed
+#define NK_PHOTO_CAMERA_ERROR_BUSY NK_PhotoCameraError_Busy
+#define NK_PHOTO_CAMERA_ERROR_DENIED NK_PhotoCameraError_Denied
+#define NK_PHOTO_CAMERA_ERROR_DENIED_FOREVER NK_PhotoCameraError_Denied_Forever
+#define NK_PHOTO_CAMERA_ERROR_DISABLED NK_PhotoCameraError_Disabled
+#define NK_PHOTO_CAMERA_ERROR_INTERNAL NK_PhotoCameraError_Internal
+#define NK_PHOTO_CAMERA_ERROR_INTERRUPTED NK_PhotoCameraError_Interrupted
+#define NK_PHOTO_CAMERA_ERROR_NONE NK_PhotoCameraError_None
+#define NK_PHOTO_CAMERA_ERROR_NO_CAMERA NK_PhotoCameraError_No_Camera
+#define NK_PHOTO_CAMERA_ERROR_NO_IMAGE NK_PhotoCameraError_No_Image
+#define NK_PHOTO_CAMERA_FAILED NK_PhotoCameraState_Failed
+#define NK_PHOTO_CAMERA_LIVE NK_PhotoCameraState_Live
+#define NK_PHOTO_CAMERA_OPENING NK_PhotoCameraState_Opening
+#define NK_PHOTO_CAMERA_SUSPENDED NK_PhotoCameraState_Suspended
+#define NK_PHOTO_DAMAGED_KEEP NK_PhotoDamaged_Keep
+#define NK_PHOTO_DAMAGED_REFUSE NK_PhotoDamaged_Refuse
+#define NK_PHOTO_ERROR_BUSY NK_PhotoError_Busy
+#define NK_PHOTO_ERROR_CORRUPT NK_PhotoError_Corrupt
+#define NK_PHOTO_ERROR_NONE NK_PhotoError_None
+#define NK_PHOTO_ERROR_NOT_AN_IMAGE NK_PhotoError_Not_An_Image
+#define NK_PHOTO_ERROR_NO_PICKER NK_PhotoError_No_Picker
+#define NK_PHOTO_ERROR_TOO_LARGE NK_PhotoError_Too_Large
+#define NK_PHOTO_ERROR_TRUNCATED NK_PhotoError_Truncated
+#define NK_PHOTO_ERROR_UNREADABLE NK_PhotoError_Unreadable
+#define NK_PHOTO_ERROR_UNSUPPORTED NK_PhotoError_Unsupported
+#define NK_PHOTO_ERROR_WRITE_FAILED NK_PhotoError_Write_Failed
+#define NK_PHOTO_FORMAT_BMP NK_PhotoFormat_BMP
+#define NK_PHOTO_FORMAT_GIF NK_PhotoFormat_GIF
+#define NK_PHOTO_FORMAT_HEIF NK_PhotoFormat_HEIF
+#define NK_PHOTO_FORMAT_JPEG NK_PhotoFormat_JPEG
+#define NK_PHOTO_FORMAT_PNG NK_PhotoFormat_PNG
+#define NK_PHOTO_FORMAT_TIFF NK_PhotoFormat_TIFF
+#define NK_PHOTO_FORMAT_UNKNOWN NK_PhotoFormat_Unknown
+#define NK_PHOTO_FORMAT_WEBP NK_PhotoFormat_WebP
+#define NK_PHOTO_PICK_CANCELLED NK_PhotoPickState_Cancelled
+#define NK_PHOTO_PICK_CHOSEN NK_PhotoPickState_Chosen
+#define NK_PHOTO_PICK_IDLE NK_PhotoPickState_Idle
+#define NK_PHOTO_PICK_REFUSED NK_PhotoPickState_Refused
+#define NK_PHOTO_PICK_WAITING NK_PhotoPickState_Waiting
+#define NK_PIERRES NK_STONES
+#define NK_PINCH NK_SculptBrushMode_Pinch
+#define NK_PINGPONG NK_PathLoopMode_Pingpong
+#define NK_PING_PONG NK_PlayMode_Ping_Pong
+#define NK_PIXEL_ART NK_MaterialType_Pixel_Art
+#define NK_PIXEL_B8G8R8A8_SRGB NK_PixelFormat_B8G8R8A8_SRGB
+#define NK_PIXEL_B8G8R8A8_UNORM NK_PixelFormat_B8G8R8A8_Unorm
+#define NK_PIXEL_BGRA8 NK_PixelFormat_BGRA8
+#define NK_PIXEL_D24_UNORM_S8_UINT NK_PixelFormat_D24_Unorm_S8_Uint
+#define NK_PIXEL_D32_FLOAT NK_PixelFormat_D32_Float
+#define NK_PIXEL_FORMAT_MAX NK_PixelFormat_Max
+#define NK_PIXEL_MJPEG NK_PixelFormat_Mjpeg
+#define NK_PIXEL_NV12 NK_PixelFormat_NV12
+#define NK_PIXEL_R16G16B16A16_FLOAT NK_PixelFormat_R16G16B16A16_Float
+#define NK_PIXEL_R8G8B8A8_SRGB NK_PixelFormat_R8G8B8A8_SRGB
+#define NK_PIXEL_R8G8B8A8_UNORM NK_PixelFormat_R8G8B8A8_Unorm
+#define NK_PIXEL_RGB8 NK_PixelFormat_RGB8
+#define NK_PIXEL_RGBA8 NK_PixelFormat_RGBA8
+#define NK_PIXEL_UNKNOWN NK_PixelFormat_Unknown
+#define NK_PIXEL_YUV420 NK_PixelFormat_YUV420
+#define NK_PIXEL_YUYV NK_PixelFormat_Yuyv
+#define NK_PLACE_AUCUNE NK_PLACE_NONE
+#define NK_PLACE_ECRAN_DISPARU NK_PLACE_SCREEN_GONE
+#define NK_PLACE_INTACTE NK_PlaceVerdict_Intact
+#define NK_PLACE_NONE NK_PlaceVerdict_None
+#define NK_PLACE_RAMENEE NK_PLACE_RESTORED
+#define NK_PLACE_RESTORED NK_PlaceVerdict_Restored
+#define NK_PLACE_SCREEN_GONE NK_PlaceVerdict_Screen_Gone
+#define NK_PLANAR NK_IKConstraintType_Planar
+#define NK_PLANE3D NK_ShapeType_Plane_3D
+#define NK_PLEINE NK_VfxShape_Solid
+#define NK_PLUS_LIGHTER NK_BlendMode_Plus_Lighter
+#define NK_PNG NK_ImageFormat_PNG
+#define NK_POINT2D NK_ShapeType_Point_2D
+#define NK_POINTER NK_TypeCategory_Pointer
+#define NK_POLYGON2D NK_ShapeType_Polygon_2D
+#define NK_PONT NK_BRIDGE
+#define NK_PORTABLE NK_AIStoreSource_Portable
+#define NK_POSE_ADDITIVE NK_PoseLayerMode_Additive
+#define NK_POSE_OVERRIDE NK_PoseLayerMode_Override
+#define NK_POSITION NK_VertexAttr_Position
+#define NK_POST_PROCESS NK_PassType_Post_Process
+#define NK_PPC32 NK_ArchitectureType_Ppc_32
+#define NK_PPC64 NK_ArchitectureType_Ppc_64
+#define NK_PPM NK_ImageFormat_PPM
+#define NK_PREMULT NK_BlendMode_Premult
+#define NK_PRET NK_OAuthDeviceState_Ready
+#define NK_PROCESSUS NK_ProviderKind_Process
+#define NK_PRODUCT NK_ShapeComboMode_Product
+#define NK_PROGRAM NK_SLNodeKind_Program
+#define NK_PROGRESS_BAR NK_UIWidgetType_Progress_Bar
+#define NK_PROGRESS_CIRCLE NK_UIWidgetType_Progress_Circle
+#define NK_PSEUDONORMAL NK_SDFSign_Pseudonormal
+#define NK_PSP NK_PlatformType_Psp
+#define NK_PUDDLE NK_RoadMaterial_Puddle
+#define NK_PlanError_Ok NK_PlanError_OK
+#define NK_PrimType_ColorMatrix NK_PrimType_Color_Matrix
+#define NK_PrimType_DropShadow NK_PrimType_Drop_Shadow
+#define NK_QOI NK_ImageFormat_QOI
+#define NK_QUADRUPED NK_Skeleton2DTemplate_Quadruped
+#define NK_QUAT NK_PropertyKind_Quat
+#define NK_RADIO NK_UIWidgetType_Radio
+#define NK_RAISE NK_SculptBrushMode_Raise
+#define NK_RALENTIR NK_OAuthDeviceState_Slow_Down
+#define NK_RAMPE NK_TexCategory_Ramp
+#define NK_RANGE NK_ShaderAnnotationKind_Range
+#define NK_RANGEE NK_Push_Row
+#define NK_RAY_QUERY NK_SLBaseType_Ray_Query
+#define NK_RBRACE NK_SLTokenKind_Right_Brace
+#define NK_READ_ONLY NK_PropertyFlags_Read_Only
+#define NK_REFERENCE NK_TypeCategory_Reference
+#define NK_REFLECT_ADVANCED NK_ReflectMeta_Advanced
+#define NK_REFLECT_BP_CALLABLE NK_ReflectMeta_Bp_Callable
+#define NK_REFLECT_BP_PURE NK_ReflectMeta_Bp_Pure
+#define NK_REFLECT_BP_READONLY NK_ReflectMeta_Bp_Read_Only
+#define NK_REFLECT_BP_READWRITE NK_ReflectMeta_Bp_Read_Write
+#define NK_REFLECT_COLOR_PICKER NK_ReflectMeta_Color_Picker
+#define NK_REFLECT_DUPLICATE NK_ReflectMeta_Duplicate
+#define NK_REFLECT_EDIT_ANYWHERE NK_ReflectMeta_Edit_Anywhere
+#define NK_REFLECT_EDIT_DEFAULTS NK_ReflectMeta_Edit_Defaults
+#define NK_REFLECT_EDIT_FIXEDSIZE NK_ReflectMeta_Edit_Fixed_Size
+#define NK_REFLECT_HIDE_EDITOR NK_ReflectMeta_Hide_Editor
+#define NK_REFLECT_INSTANCED NK_ReflectMeta_Instanced
+#define NK_REFLECT_META_NONE NK_ReflectMeta_None
+#define NK_REFLECT_MULTILINE NK_ReflectMeta_Multiline
+#define NK_REFLECT_NEVER_DUP NK_ReflectMeta_Never_Dup
+#define NK_REFLECT_NO_EDIT NK_ReflectMeta_No_Edit
+#define NK_REFLECT_PASSWORD NK_ReflectMeta_Password
+#define NK_REFLECT_RANGE NK_ReflectMeta_Range
+#define NK_REFLECT_READONLY NK_ReflectMeta_Read_Only
+#define NK_REFLECT_REPLICATED NK_ReflectMeta_Replicated
+#define NK_REFLECT_REP_NOTIFY NK_ReflectMeta_Rep_Notify
+#define NK_REFLECT_REP_SKIPOWNER NK_ReflectMeta_Rep_Skip_Owner
+#define NK_REFLECT_SERIALIZE NK_ReflectMeta_Serialize
+#define NK_REFLECT_SERIALIZE_DEF NK_ReflectMeta_Serialize_Def
+#define NK_REFLECT_TRANSIENT NK_ReflectMeta_Transient
+#define NK_REFLECT_USER0 NK_ReflectMeta_User_0
+#define NK_REFLECT_USER1 NK_ReflectMeta_User_1
+#define NK_REFLECT_USER2 NK_ReflectMeta_User_2
+#define NK_REFLECT_USER3 NK_ReflectMeta_User_3
+#define NK_REFLECT_USER4 NK_ReflectMeta_User_4
+#define NK_REFLECT_USER5 NK_ReflectMeta_User_5
+#define NK_REFLECT_USER6 NK_ReflectMeta_User_6
+#define NK_REFLECT_USER7 NK_ReflectMeta_User_7
+#define NK_REFLECT_VISIBLE NK_ReflectMeta_Visible
+#define NK_REFL_FLOOR NK_MaterialType_Refl_Floor
+#define NK_REFUSE NK_OAuthDeviceState_Refused
+#define NK_REGARDER NK_Category_Look
+#define NK_REGLAGE NK_TexLayerCategory_Setting
+#define NK_REGULAR NK_TextStyle_Regular
+#define NK_RELAXED NK_MemoryOrder_Relaxed
+#define NK_RELEASE NK_MemoryOrder_Release
+#define NK_RELIABLE NK_RPCReliability_Reliable
+#define NK_RELIABLE_ORD NK_RPCReliability_Reliable_Ord
+#define NK_REPL_DESPAWN NK_MsgType_Despawn
+#define NK_REPL_INPUT NK_MsgType_Input
+#define NK_REPL_SNAPSHOT NK_MsgType_Snapshot
+#define NK_REPOS NK_TexAgentState_Rest
+#define NK_RESIDENT NK_StreamState_Resident
+#define NK_RESIZE_NESW NK_UIMouseCursor_Resize_Nesw
+#define NK_RESIZE_NS NK_UIMouseCursor_Resize_Ns
+#define NK_RESIZE_NWSE NK_UIMouseCursor_Resize_Nwse
+#define NK_RESIZE_WE NK_UIMouseCursor_Resize_We
+#define NK_RGB24 NK_ImagePixelFormat_RGB24
+#define NK_RGB96F NK_ImagePixelFormat_RGB96F
+#define NK_RGBA128F NK_ImagePixelFormat_RGBA128F
+#define NK_RGBA32 NK_ImagePixelFormat_RGBA32
+#define NK_RIGHT_OF_SLIDER NK_UISliderValuePlacement_Right_Of_Slider
+#define NK_RIGID NK_EventKindP2D_Rigid
+#define NK_RIGIDE NK_RIGID
+#define NK_RISCV32 NK_ArchitectureType_Riscv_32
+#define NK_RISCV64 NK_ArchitectureType_Riscv_64
+#define NK_RM_MUT_NONE NK_RootMotionMutation_None
+#define NK_RM_MUT_NO_WRAP NK_RootMotionMutation_No_Wrap
+#define NK_RM_MUT_STRIP_OFF NK_RootMotionMutation_Strip_Off
+#define NK_RM_MUT_WORLD_FRAME NK_RootMotionMutation_World_Frame
+#define NK_RM_MUT_YAW_WRAPPED NK_RootMotionMutation_Yaw_Wrapped
+#define NK_ROTATE NK_UIGizmoMode_Rotate
+#define NK_ROW NK_UILayoutType_Row
+#define NK_ROWS NK_ImageAxis_Rows
+#define NK_RPAREN NK_SLTokenKind_Right_Paren
+#define NK_RTC_MUT_AIM_NO_LIMIT NK_RtConstraintMutation_Aim_No_Limit
+#define NK_RTC_MUT_AIM_NO_UP NK_RtConstraintMutation_Aim_No_Up
+#define NK_RTC_MUT_BEND_FREE NK_RtConstraintMutation_Bend_Free
+#define NK_RTC_MUT_CHAIN_NO_ANCHOR NK_RtConstraintMutation_Chain_No_Anchor
+#define NK_RTC_MUT_CHAIN_NO_CHECK NK_RtConstraintMutation_Chain_No_Check
+#define NK_RTC_MUT_CHAIN_POLE_OFF NK_RtConstraintMutation_Chain_Pole_Off
+#define NK_RTC_MUT_COPY_WORLD_NAIVE NK_RtConstraintMutation_Copy_World_Naive
+#define NK_RTC_MUT_LIMIT_OFF NK_RtConstraintMutation_Limit_Off
+#define NK_RTC_MUT_NONE NK_RtConstraintMutation_None
+#define NK_RTC_MUT_POLE_FLAT NK_RtConstraintMutation_Pole_Flat
+#define NK_RTC_MUT_SOFT_REACH_OFF NK_RtConstraintMutation_Soft_Reach_Off
+#define NK_RTC_MUT_SPLINE_CHORD NK_RtConstraintMutation_Spline_Chord
+#define NK_RTC_MUT_WEIGHT_FULL NK_RtConstraintMutation_Weight_Full
+#define NK_RT_MUT_BALANCE_OFF NK_RtMutation_Balance_Off
+#define NK_RT_MUT_BEND_NO_HALF NK_RtMutation_Bend_No_Half
+#define NK_RT_MUT_COST NK_RtMutation_Cost
+#define NK_RT_MUT_EASE_LINEAR NK_RtMutation_Ease_Linear
+#define NK_RT_MUT_FOOTIK_NO_PELVIS NK_RtMutation_Footik_No_Pelvis
+#define NK_RT_MUT_FOOTIK_OFF NK_RtMutation_Footik_Off
+#define NK_RT_MUT_GAIT_NO_STRIDE NK_RtMutation_Gait_No_Stride
+#define NK_RT_MUT_GETUP_SNAP NK_RtMutation_Getup_Snap
+#define NK_RT_MUT_LAYERS_NO_WEIGHT NK_RtMutation_Layers_No_Weight
+#define NK_RT_MUT_MIRROR_OFF NK_RtMutation_Mirror_Off
+#define NK_RT_MUT_NONE NK_RtMutation_None
+#define NK_RT_MUT_RAGDOLL_FROM_BIND NK_RtMutation_Ragdoll_From_Bind
+#define NK_RT_MUT_RAGDOLL_NO_VELOCITY NK_RtMutation_Ragdoll_No_Velocity
+#define NK_RT_MUT_SPRING_EXPLICIT NK_RtMutation_Spring_Explicit
+#define NK_RT_MUT_TURN_NO_SPREAD NK_RtMutation_Turn_No_Spread
+#define NK_RT_MUT_TWIST_NO_CARRY NK_RtMutation_Twist_No_Carry
+#define NK_RT_MUT_TWIST_NO_SPREAD NK_RtMutation_Twist_No_Spread
+#define NK_RT_MUT_TWIST_PARENT_FRAME NK_RtMutation_Twist_Parent_Frame
+#define NK_RT_MUT_TWOBONE_NO_ROLL NK_RtMutation_Twobone_No_Roll
+#define NK_RT_TWIST_FOLLOW_CHILD NK_RtTwistMode_Follow_Child
+#define NK_RT_TWIST_HOLD_PARENT NK_RtTwistMode_Hold_Parent
+#define NK_RUBAN NK_VfxShape_Ribbon
+#define NK_ResizeFilter_Lanczos3 NK_ResizeFilter_Lanczos_3
+#define NK_RigControlKind_Colonne NK_RigControlKind_Spine
+#define NK_RigControlKind_IK_Deux_Os NK_RigControlKind_IK_Two_Bone
+#define NK_RigControlKind_Racine NK_RigControlKind_Root
+#define NK_RigControlKind_Regard NK_RigControlKind_Look_At
+#define NK_RigPart_Controles NK_RigPart_Controls
+#define NK_RigPart_Formes NK_RigPart_Shapes
+#define NK_RigPart_Poids NK_RigPart_Weights
+#define NK_RigPart_Reperes NK_RigPart_Landmarks
+#define NK_RigPart_Tout NK_RigPart_All
+#define NK_RigTemplate_Chaine NK_RigTemplate_Chain
+#define NK_RigTemplate_Humanoide NK_RigTemplate_Humanoid
+#define NK_RigTemplate_Quadrupede NK_RigTemplate_Quadruped
+#define NK_SABLE NK_SAND
+#define NK_SAMPLER1D NK_SLBaseType_Sampler_1D
+#define NK_SAMPLER1D_ARRAY NK_SLBaseType_Sampler_1D_Array
+#define NK_SAMPLER2D NK_SLBaseType_Sampler_2D
+#define NK_SAMPLER2DMS NK_SLBaseType_Sampler_2_Dms
+#define NK_SAMPLER2D_ARRAY NK_SLBaseType_Sampler_2D_Array
+#define NK_SAMPLER2D_ARRAY_SHADOW NK_SLBaseType_Sampler_2D_Array_Shadow
+#define NK_SAMPLER2D_SHADOW NK_SLBaseType_Sampler_2D_Shadow
+#define NK_SAMPLER3D NK_SLBaseType_Sampler_3D
+#define NK_SAMPLER_CUBE NK_SLBaseType_Sampler_Cube
+#define NK_SAMPLER_CUBE_ARRAY NK_SLBaseType_Sampler_Cube_Array
+#define NK_SAMPLER_CUBE_ARRAY_SHADOW NK_SLBaseType_Sampler_Cube_Array_Shadow
+#define NK_SAMPLER_CUBE_SHADOW NK_SLBaseType_Sampler_Cube_Shadow
+#define NK_SCALE NK_UIGizmoMode_Scale
+#define NK_SCREEN NK_BlendMode_Screen
+#define NK_SCROLL NK_UILayoutType_Scroll
+#define NK_SCROLLBAR NK_UIWidgetType_Scrollbar
+#define NK_SCULPT_OP_COUNT NK_SculptOp_Count
+#define NK_SCULPT_OP_MASK NK_SculptOp_Mask
+#define NK_SCULPT_OP_NORMAL NK_SculptOp_Normal
+#define NK_SCULPT_OP_SMOOTH NK_SculptOp_Smooth
+#define NK_SC_MUT_COMBO_OFF NK_ShapeComboMutation_Combo_Off
+#define NK_SC_MUT_NONE NK_ShapeComboMutation_None
+#define NK_SC_MUT_NO_INBETWEEN NK_ShapeComboMutation_No_Inbetween
+#define NK_SC_MUT_RAMP_LINEAR NK_ShapeComboMutation_Ramp_Linear
+#define NK_SC_MUT_TWO_MASTERS NK_ShapeComboMutation_Two_Masters
+#define NK_SECOND NK_PatternToken_Second
+#define NK_SEGMENT2D NK_ShapeType_Segment_2D
+#define NK_SELECTED NK_UIWidgetState_Selected
+#define NK_SEQCST NK_MemoryOrder_Seqcst
+#define NK_SERVER_RPC NK_RPCType_Server_Rpc
+#define NK_SERVEUR_ABSENT NK_AIDiagnosis_No_Server
+#define NK_SESSION_ENDED NK_SessionState_Ended
+#define NK_SESSION_IDLE NK_SessionState_Idle
+#define NK_SESSION_IN_PROGRESS NK_SessionState_In_Progress
+#define NK_SESSION_LOADING NK_SessionState_Loading
+#define NK_SESSION_LOBBY NK_SessionState_Lobby
+#define NK_SET_FONT NK_UIDrawCmdType_Set_Font
+#define NK_SET_FRAME NK_DescSetIndex_Frame
+#define NK_SET_MATERIAL NK_DescSetIndex_Material
+#define NK_SET_OBJECT NK_DescSetIndex_Object
+#define NK_SET_POSTPROCESS NK_DescSetIndex_Postprocess
+#define NK_SEULE NK_SINGLE
+#define NK_SHADOW NK_PassType_Shadow
+#define NK_SHARED NK_SLStorageQual_Shared
+#define NK_SHARP NK_SculptFalloff_Sharp
+#define NK_SHEAR NK_LinkKind2D_Shear
+#define NK_SHORT NK_PrimitiveType_Short
+#define NK_SIGNED_CHAR NK_PrimitiveType_Signed_Char
+#define NK_SILK_ONLY NK_OpusMode_Silk_Only
+#define NK_SINGLE_BONE NK_PathTargetMode_Single_Bone
+#define NK_SKETCH NK_MaterialType_Sketch
+#define NK_SKIN NK_MaterialType_Skin
+#define NK_SKY_ALIEN NK_SkyModel_Alien
+#define NK_SKY_ATMOSPHERE NK_SkyModel_Atmosphere
+#define NK_SKY_GRADIENT NK_SkyModel_Gradient
+#define NK_SKY_HOSEK NK_SkyModel_Hosek
+#define NK_SKY_PHYSICAL NK_SkyModel_Physical
+#define NK_SKY_PRAGUE NK_SkyModel_Prague
+#define NK_SLBaseType_Dmat_2 NK_SLBaseType_Dmat2
+#define NK_SLBaseType_Dmat_3 NK_SLBaseType_Dmat3
+#define NK_SLBaseType_Dmat_4 NK_SLBaseType_Dmat4
+#define NK_SLBaseType_Dvec_2 NK_SLBaseType_Dvec2
+#define NK_SLBaseType_Dvec_3 NK_SLBaseType_Dvec3
+#define NK_SLBaseType_Dvec_4 NK_SLBaseType_Dvec4
+#define NK_SLBaseType_Ivec_2 NK_SLBaseType_Ivec2
+#define NK_SLBaseType_Ivec_3 NK_SLBaseType_Ivec3
+#define NK_SLBaseType_Ivec_4 NK_SLBaseType_Ivec4
+#define NK_SLBaseType_Mat2_X3 NK_SLBaseType_Mat2x3
+#define NK_SLBaseType_Mat2_X4 NK_SLBaseType_Mat2x4
+#define NK_SLBaseType_Mat3_X2 NK_SLBaseType_Mat3x2
+#define NK_SLBaseType_Mat3_X4 NK_SLBaseType_Mat3x4
+#define NK_SLBaseType_Mat4_X2 NK_SLBaseType_Mat4x2
+#define NK_SLBaseType_Mat4_X3 NK_SLBaseType_Mat4x3
+#define NK_SLBaseType_Subpass_Input_Ms NK_SLBaseType_Subpass_Input_MS
+#define NK_SLBaseType_Uvec_2 NK_SLBaseType_Uvec2
+#define NK_SLBaseType_Uvec_3 NK_SLBaseType_Uvec3
+#define NK_SLBaseType_Uvec_4 NK_SLBaseType_Uvec4
+#define NK_SLIDER_FLOAT NK_UIWidgetType_Slider_Float
+#define NK_SLIDER_FLOAT2 NK_UIWidgetType_Slider_Float2
+#define NK_SLIDER_INT NK_UIWidgetType_Slider_Int
+#define NK_SLIME NK_PresetP2D_Slime
+#define NK_SLOp_Op_Cmp_LE NK_SLOp_Op_Cmp_Le
+#define NK_SLOp_Op_Cmp_LT NK_SLOp_Op_Cmp_Lt
+#define NK_SLOp_Op_LE NK_SLOp_Op_Le
+#define NK_SLOp_Op_LT NK_SLOp_Op_Lt
+#define NK_SLOp_Op_Mov NK_SLOp_Op_MOV
+#define NK_SLTokenKind_Kw_Bvec_2 NK_SLTokenKind_Kw_Bvec2
+#define NK_SLTokenKind_Kw_Bvec_3 NK_SLTokenKind_Kw_Bvec3
+#define NK_SLTokenKind_Kw_Bvec_4 NK_SLTokenKind_Kw_Bvec4
+#define NK_SLTokenKind_Kw_Dmat_2 NK_SLTokenKind_Kw_Dmat2
+#define NK_SLTokenKind_Kw_Dmat_3 NK_SLTokenKind_Kw_Dmat3
+#define NK_SLTokenKind_Kw_Dmat_4 NK_SLTokenKind_Kw_Dmat4
+#define NK_SLTokenKind_Kw_Dvec_2 NK_SLTokenKind_Kw_Dvec2
+#define NK_SLTokenKind_Kw_Dvec_3 NK_SLTokenKind_Kw_Dvec3
+#define NK_SLTokenKind_Kw_Dvec_4 NK_SLTokenKind_Kw_Dvec4
+#define NK_SLTokenKind_Kw_Ivec_2 NK_SLTokenKind_Kw_Ivec2
+#define NK_SLTokenKind_Kw_Ivec_3 NK_SLTokenKind_Kw_Ivec3
+#define NK_SLTokenKind_Kw_Ivec_4 NK_SLTokenKind_Kw_Ivec4
+#define NK_SLTokenKind_Kw_Mat2_X2 NK_SLTokenKind_Kw_Mat2x2
+#define NK_SLTokenKind_Kw_Mat2_X3 NK_SLTokenKind_Kw_Mat2x3
+#define NK_SLTokenKind_Kw_Mat2_X4 NK_SLTokenKind_Kw_Mat2x4
+#define NK_SLTokenKind_Kw_Mat3_X2 NK_SLTokenKind_Kw_Mat3x2
+#define NK_SLTokenKind_Kw_Mat3_X3 NK_SLTokenKind_Kw_Mat3x3
+#define NK_SLTokenKind_Kw_Mat3_X4 NK_SLTokenKind_Kw_Mat3x4
+#define NK_SLTokenKind_Kw_Mat4_X2 NK_SLTokenKind_Kw_Mat4x2
+#define NK_SLTokenKind_Kw_Mat4_X3 NK_SLTokenKind_Kw_Mat4x3
+#define NK_SLTokenKind_Kw_Mat4_X4 NK_SLTokenKind_Kw_Mat4x4
+#define NK_SLTokenKind_Kw_Uvec_2 NK_SLTokenKind_Kw_Uvec2
+#define NK_SLTokenKind_Kw_Uvec_3 NK_SLTokenKind_Kw_Uvec3
+#define NK_SLTokenKind_Kw_Uvec_4 NK_SLTokenKind_Kw_Uvec4
+#define NK_SLTokenKind_Op_LE NK_SLTokenKind_Op_Le
+#define NK_SLTokenKind_Op_LT NK_SLTokenKind_Op_Lt
+#define NK_SM_MUT_EXIT_FROM_FADE_END NK_AnimStateMachineMutation_Exit_From_Fade_End
+#define NK_SM_MUT_NONE NK_AnimStateMachineMutation_None
+#define NK_SOFT_BODY NK_EventKindP2D_Soft_Body
+#define NK_SOLMOU_FLUIDES NK_SOFT_GROUND_FLUIDS
+#define NK_SOLMOU_VX_CORPS NK_SOFT_GROUND_VX_BODY
+#define NK_SOLMOU_VX_LOCALE NK_SOFT_GROUND_VX_LOCAL
+#define NK_SOLMOU_X_NUL NK_SOFT_GROUND_X_ZERO
+#define NK_SOMMETS_2D_MAX NK_VERTICES_2D_MAX
+#define NK_SOURCE_EXHAUSTED NK_ConversionResult_Source_Exhausted
+#define NK_SOURCE_FILE NK_PatternToken_Source_File
+#define NK_SOURCE_ILLEGAL NK_ConversionResult_Source_Illegal
+#define NK_SOURCE_LINE NK_PatternToken_Source_Line
+#define NK_SPACER NK_UIWidgetType_Spacer
+#define NK_SPIRV NK_SLTarget_SPIRV
+#define NK_SPLINE NK_IKMethod_Spline
+#define NK_SPLIT NK_UILayoutType_Split
+#define NK_SPLIT_H NK_UIDockNodeType_Split_H
+#define NK_SPLIT_V NK_UIDockNodeType_Split_V
+#define NK_SPOT NK_LightType_Spot
+#define NK_SPRITE_2D NK_MaterialType_Sprite_2D
+#define NK_SS_2D_ESSENTIALS NK_SubsystemFlags_2D_Essentials
+#define NK_SS_3D_BASE NK_SubsystemFlags_3D_Base
+#define NK_SS_ALL NK_SubsystemFlags_All
+#define NK_SS_ANIMATION NK_SubsystemFlags_Animation
+#define NK_SS_DEBUG NK_SubsystemFlags_Debug
+#define NK_SS_GPU_CULLING NK_SubsystemFlags_GPU_Culling
+#define NK_SS_NONE NK_SubsystemFlags_None
+#define NK_SS_OFFSCREEN NK_SubsystemFlags_Offscreen
+#define NK_SS_OVERLAY NK_SubsystemFlags_Overlay
+#define NK_SS_POST_PROCESS NK_SubsystemFlags_Post_Process
+#define NK_SS_RAYTRACING NK_SubsystemFlags_Raytracing
+#define NK_SS_RENDER2D NK_SubsystemFlags_Render_2D
+#define NK_SS_RENDER3D NK_SubsystemFlags_Render_3D
+#define NK_SS_SHADOW NK_SubsystemFlags_Shadow
+#define NK_SS_SIMULATION NK_SubsystemFlags_Simulation
+#define NK_SS_TEXT NK_SubsystemFlags_Text
+#define NK_SS_UI NK_SubsystemFlags_UI
+#define NK_SS_VFX NK_SubsystemFlags_VFX
+#define NK_STAGE NK_ShaderAnnotationKind_Stage
+#define NK_STD_ERR NK_ConsoleStream_Err
+#define NK_STD_OUT NK_ConsoleStream_Out
+#define NK_STMT_BLOCK NK_SLNodeKind_Stmt_Block
+#define NK_STMT_BREAK NK_SLNodeKind_Stmt_Break
+#define NK_STMT_CASE NK_SLNodeKind_Stmt_Case
+#define NK_STMT_CONTINUE NK_SLNodeKind_Stmt_Continue
+#define NK_STMT_DISCARD NK_SLNodeKind_Stmt_Discard
+#define NK_STMT_DO_WHILE NK_SLNodeKind_Stmt_Do_While
+#define NK_STMT_EXPR NK_SLNodeKind_Stmt_Expr
+#define NK_STMT_FOR NK_SLNodeKind_Stmt_For
+#define NK_STMT_IF NK_SLNodeKind_Stmt_If
+#define NK_STMT_RETURN NK_SLNodeKind_Stmt_Return
+#define NK_STMT_SWITCH NK_SLNodeKind_Stmt_Switch
+#define NK_STMT_WHILE NK_SLNodeKind_Stmt_While
+#define NK_STORAGE_IMAGE NK_SLResourceKind_Storage_Image
+#define NK_STRETCH NK_ResizePolicy_Stretch
+#define NK_STRIKE_THROUGH NK_TextStyle_Strike_Through
+#define NK_STRUCTURE NK_LinkKind2D_Structure
+#define NK_STRUCT_TYPE NK_SLSymbolKind_Struct_Type
+#define NK_STYLE_CARTOON NK_RenderStyle_Cartoon
+#define NK_STYLE_REALISTE NK_RenderStyle_Realiste
+#define NK_STYLE_RENDU_DESSINE NK_StyleRendu_Dessine
+#define NK_STYLE_RENDU_PERSONNALISE NK_StyleRendu_Personnalise
+#define NK_STYLE_RENDU_REALISTE NK_StyleRendu_Realiste
+#define NK_STYLE_RIHEN NK_RenderStyle_Rihen
+#define NK_SUBPASS_INPUT NK_SLBaseType_Subpass_Input
+#define NK_SUBPASS_INPUT_MS NK_SLBaseType_Subpass_Input_Ms
+#define NK_SVG NK_ImageFormat_SVG
+#define NK_SWB NK_OpusBandwidth_Swb
+#define NK_SYS_ACK NK_SystemPacketType_Ack
+#define NK_SYS_DATA NK_SystemPacketType_Data
+#define NK_SYS_END NK_SystemPacketType_End
+#define NK_SYS_FIN NK_SYS_END
+#define NK_SYS_PING NK_SystemPacketType_Ping
+#define NK_SYS_PONG NK_SystemPacketType_Pong
+#define NK_SYS_SYN NK_SystemPacketType_Syn
+#define NK_SYS_SYN_ACK NK_SystemPacketType_Syn_Ack
+#define NK_SessionReopen_OnDoubleClick NK_SessionReopen_Double_Click
+#define NK_SessionReopen_OnRestart NK_SessionReopen_Restart
+#define NK_ShaderAnnotationKind_Type_Ivec_2 NK_ShaderAnnotationKind_Type_Ivec2
+#define NK_ShaderAnnotationKind_Type_Ivec_3 NK_ShaderAnnotationKind_Type_Ivec3
+#define NK_ShaderAnnotationKind_Type_Ivec_4 NK_ShaderAnnotationKind_Type_Ivec4
+#define NK_ShapeBrush_Degonfler NK_ShapeBrush_Deflate
+#define NK_ShapeBrush_Effacer NK_ShapeBrush_Erase
+#define NK_ShapeBrush_Gonfler NK_ShapeBrush_Inflate
+#define NK_ShapeBrush_Lisser NK_ShapeBrush_Smooth
+#define NK_ShapeBrush_Saisir NK_ShapeBrush_Grab
+#define NK_ShapeDriverKind_Aucun NK_ShapeDriverKind_None
+#define NK_ShapeDriverKind_Rotation_Os NK_ShapeDriverKind_Bone_Rotation
+#define NK_SymKind_Ubo_Instance NK_SymKind_UBO_Instance
+#define NK_TABLE NK_UIWidgetType_Table
+#define NK_TABLE_CELL NK_UIWidgetType_Table_Cell
+#define NK_TABLE_ROW NK_UIWidgetType_Table_Row
+#define NK_TAB_BAR NK_UIWidgetType_Tab_Bar
+#define NK_TACHES NK_SPOTS
+#define NK_TANGENT NK_VertexAttr_Tangent
+#define NK_TARGET_EXHAUSTED NK_ConversionResult_Target_Exhausted
+#define NK_TCP NK_Socket_TCP
+#define NK_TERRAIN NK_MaterialType_Terrain
+#define NK_TERRAIN_HERBE NK_TerrainCouche_Herbe
+#define NK_TERRAIN_NEIGE NK_TerrainCouche_Neige
+#define NK_TERRAIN_ROCHE NK_TerrainCouche_Roche
+#define NK_TERRAIN_TERRE NK_TerrainCouche_Terre
+#define NK_TESS_CONTROL NK_SLStage_Tess_Control
+#define NK_TEXCOORD0 NK_VertexAttr_Texcoord_0
+#define NK_TEXCOORD1 NK_VertexAttr_Texcoord_1
+#define NK_TEXT NK_XMLNodeType_Text
+#define NK_TEXTURED_TRIS NK_UIDrawCmdType_Textured_Tris
+#define NK_TEXTURE_2D NK_ShaderAnnotationKind_Texture_2D
+#define NK_TEXTURE_3D NK_ShaderAnnotationKind_Texture_3D
+#define NK_TEXTURE_ARRAY NK_ShaderAnnotationKind_Texture_Array
+#define NK_TEXTURE_CUBE NK_ShaderAnnotationKind_Texture_Cube
+#define NK_TEXT_COLOR NK_StyleVar_Text_Color
+#define NK_TEX_CANAUX NK_TEX_CHANNELS
+#define NK_TEX_ENTREES_MAX NK_TEX_INPUTS_MAX
+#define NK_TEX_NOEUD_ENTETE NK_TEX_NODE_HEADER
+#define NK_TEX_NOEUD_IMAGES NK_TEX_NODE_IMAGES
+#define NK_TEX_NOEUD_LARGE NK_TEX_NODE_LARGE
+#define NK_TEX_NOEUD_RANGEE NK_TEX_NODE_ROW
+#define NK_TEX_NOEUD_REGLAGE NK_TEX_NODE_SETTING
+#define NK_TEX_NOEUD_SUITE NK_TEX_NODE_REST
+#define NK_TEX_REGLAGES_MAX NK_TEX_SETTINGS_MAX
+#define NK_TEX_SORTIES_MAX NK_TEX_OUTPUTS_MAX
+#define NK_TGA NK_ImageFormat_TGA
+#define NK_THREAD_ID NK_PatternToken_Thread_ID
+#define NK_THREAD_NAME NK_PatternToken_Thread_Name
+#define NK_TILED_DEFERRED NK_PipelineMode_Tiled_Deferred
+#define NK_TISSU NK_FABRIC
+#define NK_TITLE_BAR NK_UIWidgetType_Title_Bar
+#define NK_TOGGLE NK_UIWidgetType_Toggle
+#define NK_TOOLTIP NK_UIWidgetType_Tooltip
+#define NK_TOON NK_MaterialType_Toon
+#define NK_TOON_INK NK_MaterialType_Toon_Ink
+#define NK_TOON_O_ALBEDO NK_ToonOverrideBit_Albedo
+#define NK_TOON_O_BANDS NK_ToonOverrideBit_Bands
+#define NK_TOON_O_DESSIN NK_ToonOverrideBit_Dessin
+#define NK_TOON_O_MATCAP NK_ToonOverrideBit_Matcap
+#define NK_TOON_O_OUTLINE NK_ToonOverrideBit_Outline
+#define NK_TOON_O_RIM NK_ToonOverrideBit_Rim
+#define NK_TOON_O_SHADOW_COLOR NK_ToonOverrideBit_Shadow_Color
+#define NK_TOON_O_SHADOW_SMOOTH NK_ToonOverrideBit_Shadow_Smooth
+#define NK_TOON_O_SHADOW_TH NK_ToonOverrideBit_Shadow_Th
+#define NK_TOON_O_SPEC NK_ToonOverrideBit_Spec
+#define NK_TOP NK_UIDockDrop_Top
+#define NK_TP_DESSOUS NK_TP_BELOW
+#define NK_TP_EXPOSES NK_TP_EXPOSED
+#define NK_TP_GROUPE NK_TP_GROUP
+#define NK_TP_INCONNUS NK_TP_UNKNOWN
+#define NK_TP_PRISES NK_TP_SOCKETS
+#define NK_TRACE NK_LogLevel_Trace
+#define NK_TRAIT NK_VfxShape_Streak
+#define NK_TRANSIENT NK_PropertyFlags_Transient
+#define NK_TRANSLATE NK_UIGizmoMode_Translate
+#define NK_TRANSLATION_UNIT NK_SLNodeKind_Translation_Unit
+#define NK_TRANSPORT_ABSENT NK_AIDiagnosis_No_Transport
+#define NK_TREE_EXPAND_CHANGED NK_UITreeEvent_Expand_Changed
+#define NK_TREE_LEAF NK_UIWidgetType_Tree_Leaf
+#define NK_TREE_NODE NK_UIWidgetType_Tree_Node
+#define NK_TREE_NODE_ACTIVATED NK_UITreeEvent_Node_Activated
+#define NK_TREE_NODE_MOVED NK_UITreeEvent_Node_Moved
+#define NK_TREE_NODE_RENAMED NK_UITreeEvent_Node_Renamed
+#define NK_TREE_NODE_SELECTED NK_UITreeEvent_Node_Selected
+#define NK_TREE_NONE NK_UITreeEvent_None
+#define NK_TRIANGLE2D NK_ShapeType_Triangle_2D
+#define NK_TRIANGLE3D NK_ShapeType_Triangle_3D
+#define NK_TRIMESH3D NK_ShapeType_Trimesh_3D
+#define NK_TT_COULEUR NK_TT_COLOR
+#define NK_TT_GRIS NK_TT_GRAY
+#define NK_TT_REEL NK_TT_REAL
+#define NK_TT_TEXTE NK_TT_TEXT
+#define NK_TVOS NK_PlatformType_tvOS
+#define NK_TWIST NK_IKConstraintType_Twist
+#define NK_TWO_BONE NK_IKMethod_Two_Bone
+#define NK_TYPE_ARRAY NK_SLNodeKind_Type_Array
+#define NK_TYPE_BASIC NK_SLNodeKind_Type_Basic
+#define NK_TYPE_BOOL NK_ShaderAnnotationKind_Type_Bool
+#define NK_TYPE_FLOAT NK_ShaderAnnotationKind_Type_Float
+#define NK_TYPE_INT NK_ShaderAnnotationKind_Type_Int
+#define NK_TYPE_IVEC2 NK_ShaderAnnotationKind_Type_Ivec_2
+#define NK_TYPE_IVEC3 NK_ShaderAnnotationKind_Type_Ivec_3
+#define NK_TYPE_IVEC4 NK_ShaderAnnotationKind_Type_Ivec_4
+#define NK_TYPE_MAT3 NK_ShaderAnnotationKind_Type_Mat3
+#define NK_TYPE_MAT4 NK_ShaderAnnotationKind_Type_Mat4
+#define NK_TYPE_STRUCT_REF NK_SLNodeKind_Type_Struct_Ref
+#define NK_TYPE_VEC2 NK_ShaderAnnotationKind_Type_Vec2
+#define NK_TYPE_VEC3 NK_ShaderAnnotationKind_Type_Vec3
+#define NK_TYPE_VEC4 NK_ShaderAnnotationKind_Type_Vec4
+#define NK_U16x4 NK_VertexFmt_U16_X4
+#define NK_U8x4_NORM NK_VertexFmt_U8_X4_Norm
+#define NK_UDP NK_Socket_UDP
+#define NK_UIMAGE1D NK_SLBaseType_Uimage_1D
+#define NK_UIMAGE2D NK_SLBaseType_Uimage_2D
+#define NK_UIMAGE2D_ARRAY NK_SLBaseType_Uimage_2D_Array
+#define NK_UIMAGE3D NK_SLBaseType_Uimage_3D
+#define NK_UIMAGE_CUBE NK_SLBaseType_Uimage_Cube
+#define NK_UINT NK_SLBaseType_Uint
+#define NK_UINT64 NK_TypeCategory_Uint_64
+#define NK_UINT8 NK_TypeCategory_Uint_8
+#define NK_UI_OVERLAY NK_PassType_UI_Overlay
+#define NK_ULTRA NK_RenderQuality_Ultra
+#define NK_UNDERFLOW NK_VectorError_Underflow
+#define NK_UNDERLINED NK_TextStyle_Underlined
+#define NK_UNION NK_TypeCategory_Union
+#define NK_UNLOADED NK_StreamState_Unloaded
+#define NK_UNRELIABLE NK_RPCReliability_Unreliable
+#define NK_UNSIGNED_CHAR NK_PrimitiveType_Unsigned_Char
+#define NK_UNSIGNED_INT NK_PrimitiveType_Unsigned_Int
+#define NK_UNSIGNED_LONG NK_PrimitiveType_Unsigned_Long
+#define NK_UNSIGNED_LONG_LONG NK_PrimitiveType_Unsigned_Long_Long
+#define NK_UNSIGNED_SHORT NK_PrimitiveType_Unsigned_Short
+#define NK_UPBGE_EEVEE NK_MaterialType_Upbge_Eevee
+#define NK_USAMPLER1D NK_SLBaseType_Usampler_1D
+#define NK_USAMPLER2D NK_SLBaseType_Usampler_2D
+#define NK_USAMPLER2D_ARRAY NK_SLBaseType_Usampler_2D_Array
+#define NK_USAMPLER3D NK_SLBaseType_Usampler_3D
+#define NK_USAMPLER_CUBE NK_SLBaseType_Usampler_Cube
+#define NK_USAMPLER_CUBE_ARRAY NK_SLBaseType_Usampler_Cube_Array
+#define NK_USER NK_TangentMode_User
+#define NK_UTF16BE NK_EncodingType_UTF16_Be
+#define NK_UTF16LE NK_EncodingType_UTF16_Le
+#define NK_UTF32BE NK_EncodingType_UTF32_Be
+#define NK_UTF32LE NK_EncodingType_UTF32_Le
+#define NK_UVEC2 NK_SLBaseType_Uvec_2
+#define NK_UVEC3 NK_SLBaseType_Uvec_3
+#define NK_UVEC4 NK_SLBaseType_Uvec_4
+#define NK_VARIABLE NK_SLSymbolKind_Variable
+#define NK_VARIANTES NK_Category_Variants
+#define NK_VECTOR NK_TypeCategory_Vector
+#define NK_VERS_CIBLE NK_BlitCible_Cible
+#define NK_VERS_ECRAN NK_BlitCible_Ecran
+#define NK_VFX_APERCU_POINTS NK_VFX_PREVIEW_POINTS
+#define NK_VFX_BRAISES_3D_MAX NK_VFX_EMBERS_3D_MAX
+#define NK_VFX_CHAMP_E NK_VFX_FIELD_E
+#define NK_VFX_CHAMP_E2 NK_VFX_FIELD_E2
+#define NK_VFX_CHAMP_S NK_VFX_FIELD_S
+#define NK_VFX_CLES_MAX NK_VFX_KEYS_MAX
+#define NK_VFX_DRAPEAU NK_VFX_FLAG
+#define NK_VFX_EMETTEURS_MAX NK_VFX_EMITTERS_MAX
+#define NK_VFX_EVENEMENTS_MAX NK_VFX_EVENTS_MAX
+#define NK_VFX_GROUPES_TRAVAIL NK_VFX_WORKING_GROUPS
+#define NK_VFX_LUMIERES_3D_MAX NK_VFX_LIGHTS_3D_MAX
+#define NK_VFX_NB NK_VFX_COUNT
+#define NK_VFX_NOM_MAX NK_VFX_NAME_MAX
+#define NK_VFX_PAS NK_VFX_STEP
+#define NK_VFX_PAS_PAR_APPEL_MAX NK_VFX_STEPS_PER_CALL_MAX
+#define NK_VFX_PLANCHE_COTE_MAX NK_VFX_FLIPBOOK_SIDE_MAX
+#define NK_VFX_RUBAN_POINTS_MAX NK_VFX_RIBBON_POINTS_MAX
+#define NK_VFX_SOUS_NOMBRE_MAX NK_VFX_SUB_COUNT_MAX
+#define NK_VIDEO NK_MediaTrackType_Video
+#define NK_VISIBLE NK_CullResult_Visible
+#define NK_VOLUME NK_MaterialType_Volume
+#define NK_VORBIS_BAD_PACKET_TYPE NK_VorbisError_Bad_Packet_Type
+#define NK_VORBIS_CANT_FIND_LAST_PAGE NK_VorbisError_Cant_Find_Last_Page
+#define NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID NK_VorbisError_Continued_Packet_Flag_Invalid
+#define NK_VORBIS_FEATURE_NOT_SUPPORTED NK_VorbisError_Feature_Not_Supported
+#define NK_VORBIS_FILE_OPEN_FAILURE NK_VorbisError_File_Open_Failure
+#define NK_VORBIS_INCORRECT_STREAM_SERIAL_NUMBER NK_VorbisError_Incorrect_Stream_Serial_Number
+#define NK_VORBIS_INVALID_API_MIXING NK_VorbisError_Invalid_API_Mixing
+#define NK_VORBIS_INVALID_FIRST_PAGE NK_VorbisError_Invalid_First_Page
+#define NK_VORBIS_INVALID_SETUP NK_VorbisError_Invalid_Setup
+#define NK_VORBIS_INVALID_STREAM NK_VorbisError_Invalid_Stream
+#define NK_VORBIS_INVALID_STREAM_STRUCTURE_VERSION NK_VorbisError_Invalid_Stream_Structure_Version
+#define NK_VORBIS_MISSING_NKCAPTUREPATTERN NK_VorbisError_Missing_Capture_Pattern
+#define NK_VORBIS_NEED_MORE_DATA NK_VorbisError_Need_More_Data
+#define NK_VORBIS_OGG_SKELETON_NOT_SUPPORTED NK_VorbisError_OGG_Skeleton_Not_Supported
+#define NK_VORBIS_OUTOFMEM NK_VorbisError_Out_Of_Memory
+#define NK_VORBIS_SEEK_FAILED NK_VorbisError_Seek_Failed
+#define NK_VORBIS_SEEK_INVALID NK_VorbisError_Seek_Invalid
+#define NK_VORBIS_SEEK_WITHOUT_LENGTH NK_VorbisError_Seek_Without_Length
+#define NK_VORBIS_TOO_MANY_CHANNELS NK_VorbisError_Too_Many_Channels
+#define NK_VORBIS_UNEXPECTED_EOF NK_VorbisError_Unexpected_EOF
+#define NK_VORBIS__NO_ERROR NK_VorbisError_No_Error
+#define NK_VOXEL_FORME_BOITE NK_VoxelForme_Boite
+#define NK_VOXEL_FORME_ELLIPSOIDE NK_VoxelForme_Ellipsoide
+#define NK_VP3D_CAMERA NK_VP3DObjectShape_Camera
+#define NK_VP3D_CAMERA_MOVED NK_VP3DEvent_Camera_Moved
+#define NK_VP3D_CONE NK_VP3DObjectShape_Cone
+#define NK_VP3D_CUBE NK_VP3DObjectShape_Cube
+#define NK_VP3D_CYLINDER NK_VP3DObjectShape_Cylinder
+#define NK_VP3D_EMPTY NK_VP3DObjectShape_Empty
+#define NK_VP3D_LIGHT_DIR NK_VP3DObjectShape_Light_Dir
+#define NK_VP3D_LIGHT_POINT NK_VP3DObjectShape_Light_Point
+#define NK_VP3D_NONE NK_VP3DEvent_None
+#define NK_VP3D_OBJECT_DELETED NK_VP3DEvent_Object_Deleted
+#define NK_VP3D_OBJECT_DESELECTED NK_VP3DEvent_Object_Deselected
+#define NK_VP3D_OBJECT_SELECTED NK_VP3DEvent_Object_Selected
+#define NK_VP3D_OBJECT_TRANSFORMED NK_VP3DEvent_Object_Transformed
+#define NK_VP3D_ORTHO_BACK NK_VP3DCameraMode_Ortho_Back
+#define NK_VP3D_ORTHO_BOTTOM NK_VP3DCameraMode_Ortho_Bottom
+#define NK_VP3D_ORTHO_FRONT NK_VP3DCameraMode_Ortho_Front
+#define NK_VP3D_ORTHO_LEFT NK_VP3DCameraMode_Ortho_Left
+#define NK_VP3D_ORTHO_RIGHT NK_VP3DCameraMode_Ortho_Right
+#define NK_VP3D_ORTHO_TOP NK_VP3DCameraMode_Ortho_Top
+#define NK_VP3D_PERSPECTIVE NK_VP3DCameraMode_Perspective
+#define NK_VP3D_PLANE NK_VP3DObjectShape_Plane
+#define NK_VP3D_SOLID NK_VP3DShadingMode_Solid
+#define NK_VP3D_SPHERE NK_VP3DObjectShape_Sphere
+#define NK_VP3D_TORUS NK_VP3DObjectShape_Torus
+#define NK_VP3D_UNLIT NK_VP3DShadingMode_Unlit
+#define NK_VP3D_WIREFRAME NK_VP3DShadingMode_Wireframe
+#define NK_VULKAN NK_GraphicsAPI_Vulkan
+#define NK_WASM NK_ArchitectureType_WASM
+#define NK_WATCHOS NK_PlatformType_watchOS
+#define NK_WATERCOLOR NK_MaterialType_Watercolor
+#define NK_WAV NK_MediaContainer_WAV
+#define NK_WAYLAND NK_DisplayType_Wayland
+#define NK_WB NK_OpusBandwidth_Wb
+#define NK_WEBM NK_MediaContainer_WebM
+#define NK_WEBP NK_ImageFormat_WebP
+#define NK_WEIGHTS NK_VertexAttr_Weights
+#define NK_WGL_SHARE_PIXEL_FORMAT_HWND NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd
+#define NK_WIN32 NK_DisplayType_Win_32
+#define NK_WIN32_BORD_BAS NK_WIN32_BORDER_BOTTOM
+#define NK_WIN32_BORD_DROITE NK_WIN32_BORDER_RIGHT
+#define NK_WIN32_BORD_GAUCHE NK_WIN32_BORDER_LEFT
+#define NK_WIN32_BORD_HAUT NK_WIN32_BORDER_TOP
+#define NK_WINDING NK_SDFSign_Winding
+#define NK_WINDOWS NK_PlatformType_Windows
+#define NK_WIREFRAME_MAT NK_MaterialType_Wireframe_Mat
+#define NK_WORKGROUP NK_SLStorageQual_Workgroup
+#define NK_WRITE_ONLY NK_PropertyFlags_Write_Only
+#define NK_WSL NK_PlatformType_Wsl
+#define NK_WebViewState_Creating NK_State_Creating
+#define NK_WebViewState_Failed NK_State_Failed
+#define NK_WebViewState_Ready NK_State_Ready
+#define NK_X64 NK_ArchitectureType_X64
+#define NK_X86 NK_ArchitectureType_X86
+#define NK_XCB NK_DisplayType_XCB
+#define NK_XLIB NK_DisplayType_Xlib
+#define NK_XR_ACTION_BOOL NK_XrActionType_Bool
+#define NK_XR_ACTION_FLOAT NK_XrActionType_Float
+#define NK_XR_ACTION_HAPTIC NK_XrActionType_Haptic
+#define NK_XR_ACTION_POSE NK_XrActionType_Pose
+#define NK_XR_ACTION_VEC2 NK_XrActionType_Vec2
+#define NK_XR_BACKEND_OPENXR NK_XrBackendType_OpenXR
+#define NK_XR_BACKEND_SIMULATOR NK_XrBackendType_Simulator
+#define NK_XR_EVENT_NONE NK_XrEventType_None
+#define NK_XR_EVENT_STATE_CHANGED NK_XrEventType_State_Changed
+#define NK_XR_EYE_LEFT NK_XrEye_Left
+#define NK_XR_EYE_RIGHT NK_XrEye_Right
+#define NK_XR_HAND_LEFT NK_XrHandSide_Left
+#define NK_XR_HAND_RIGHT NK_XrHandSide_Right
+#define NK_XR_SPACE_LOCAL NK_XrSpaceType_Local
+#define NK_XR_SPACE_STAGE NK_XrSpaceType_Stage
+#define NK_XR_SPACE_VIEW NK_XrSpaceType_View
+#define NK_XR_STATE_EXITING NK_XrSessionState_Exiting
+#define NK_XR_STATE_FOCUSED NK_XrSessionState_Focused
+#define NK_XR_STATE_IDLE NK_XrSessionState_Idle
+#define NK_XR_STATE_READY NK_XrSessionState_Ready
+#define NK_XR_STATE_STOPPING NK_XrSessionState_Stopping
+#define NK_XR_STATE_SYNCHRONIZED NK_XrSessionState_Synchronized
+#define NK_XR_STATE_VISIBLE NK_XrSessionState_Visible
+#define NK_XR_USAGE_AIM_POSE NK_XrActionUsage_Aim_Pose
+#define NK_XR_USAGE_AIM_POSE_LEFT NK_XrActionUsage_Aim_Pose_Left
+#define NK_XR_USAGE_GRAB NK_XrActionUsage_Grab
+#define NK_XR_USAGE_GRAB_LEFT NK_XrActionUsage_Grab_Left
+#define NK_XR_USAGE_GRIP_POSE NK_XrActionUsage_Grip_Pose
+#define NK_XR_USAGE_GRIP_POSE_LEFT NK_XrActionUsage_Grip_Pose_Left
+#define NK_XR_USAGE_HAPTIC NK_XrActionUsage_Haptic
+#define NK_XR_USAGE_HAPTIC_LEFT NK_XrActionUsage_Haptic_Left
+#define NK_XR_USAGE_MENU NK_XrActionUsage_Menu
+#define NK_XR_USAGE_MOVE NK_XrActionUsage_Move
+#define NK_XR_USAGE_MOVE_RIGHT NK_XrActionUsage_Move_Right
+#define NK_XR_USAGE_SELECT NK_XrActionUsage_Select
+#define NK_XR_USAGE_SELECT_LEFT NK_XrActionUsage_Select_Left
+#define NK_YEAR NK_PatternToken_Year
+#define NK_ZONE NK_EventKindP2D_Zone
+#define NK_nk_char NK_TypeCategory_Char
+#define NkActionNommee NkNamedAction
+#define NkAdresseParDefaut NkDefaultAddress
+#define NkAntConnexion NkAntConnection
+#define NkAntConnexionSonder NkAntProbeConnection
+#define NkAntJeton NkAntToken
+#define NkAppel NkCallResult
+#define NkAppelOutil NkToolCall
+#define NkAppliquerPresetP2D NkApplyPresetP2D
+#define NkAsEnregistrerConteneurs NkAsRegisterContainers
+#define NkAsEnregistrerSocle NkAsRegisterCore
+#define NkAsProfondeur NkAsDepth
+#define NkAttacheP2D NkAttachmentP2D
+#define NkBancPoids NkBenchWeight
+#define NkBandeDocument NkDocumentBand
+#define NkBodyAABBPas NkBodyAABBForStep
+#define NkBoite NkBox
+#define NkBoiteCalee NkSnappedBox
+#define NkBoxBox3DGardeSAT NkBoxBox3DSATGuard
+#define NkBoxBox3DSepares NkBoxBox3DSeparated
+#define NkCalageHampes NkStemSnapping
+#define NkCalageVertical NkVerticalSnapping
+#define NkCalerX NkSnapX
+#define NkCalerY NkSnapY
+#define NkCentrerDans NkCenterWithin
+#define NkCheminAbsolu NkAbsolutePath
+#define NkCheminJournalCourant NkCurrentLogPath
+#define NkCjkALaDemande NkCjkOnDemand
+#define NkClasseDeSection NkSectionClassName
+#define NkClaudeAvertissement NkClaudeWarning
+#define NkClaudeCompteConnecte NkClaudeConnectedAccount
+#define NkClaudeCompteDir NkClaudeAccountDir
+#define NkClaudeComptes NkClaudeAccounts
+#define NkClaudeComptesRacine NkClaudeAccountsRoot
+#define NkClaudeEtat NkClaudeState
+#define NkClaudeExeNatif NkClaudeNativeExe
+#define NkClavierMutation NkKeyboardMutation
+#define NkContactCorpsP2D NkBodyContactP2D
+#define NkConverseBackendConserve NkConverseBackendCanned
+#define NkConverseBackendFichier NkConverseBackendFile
+#define NkConverseBackendOutilCli NkConverseBackendCliTool
+#define NkConverseBackendProcessus NkConverseBackendProcess
+#define NkConverseBase64Fichier NkConverseBase64File
+#define NkConverseClaudeModeles NkConverseClaudeModels
+#define NkConverseDecrireModele NkConverseDescribeModel
+#define NkConverseLanceurApp NkConverseAppLauncher
+#define NkConverseModeleInfo NkConverseModelInfo
+#define NkConverseOllamaCharge NkConverseOllamaLoaded
+#define NkConverseOllamaModeles NkConverseOllamaModels
+#define NkConversePoserLanceur NkConverseSetLauncher
+#define NkConverseTour NkConverseTurn
+#define NkCopier NkCopy
+#define NkCorpsP2D NkBodyP2D
+#define NkCreerBallonP2D NkCreateBalloonP2D
+#define NkCreerBlobP2D NkCreateBlobP2D
+#define NkCreerCordeP2D NkCreateRopeP2D
+#define NkCreerCristalP2D NkCreateCrystalP2D
+#define NkCreerFluideP2D NkCreateFluidP2D
+#define NkCreerGeleeP2D NkCreateJellyP2D
+#define NkCreerMachine NkCreateMachine
+#define NkCreerMachineAngelScript NkCreateAngelScriptMachine
+#define NkCreerMachineLua NkCreateLuaMachine
+#define NkCreerMachineMono NkCreateMonoMachine
+#define NkCreerMachinePocketPy NkCreatePocketPyMachine
+#define NkCreerPontP2D NkCreateBridgeP2D
+#define NkCreerTissuP2D NkCreateFabricP2D
+#define NkDecouperMots NkSplitWords
+#define NkDegrouper NkUngroup
+#define NkDemandePhoto NkArkPickRequest
+#define NkDensiteReseauP2D NkLatticeDensityP2D
+#define NkDerniereSourceInterface NkLastInterfaceSourceInstant
+#define NkDesechapper NkUnescape
+#define NkDetruireMachine NkDestroyMachine
+#define NkDiagIA NkAIDiagnosis
+#define NkDiagIANom NkAIDiagnosisName
+#define NkDialogueRefuse NkDialogRefused
+#define NkDilaterGlyphe NkDilateGlyph
+#define NkDonneesFichiers NkFileData
+#define NkDorsalLent NkSlowBackend
+#define NkDossierDesJournaux NkLogsDirectory
+#define NkDossierSpecialUtf8 NkSpecialFolderUtf8
+#define NkEarcutVers NkEarcutInto
+#define NkEauVueAuSol NkIsWaterVisibleOnGround
+#define NkEchapper NkEscape
+#define NkEchelleAppliquerListe NkScaleApplyList
+#define NkEchelleArrondi NkScaleRounded
+#define NkEchelleBits NkScaleBits
+#define NkEchelleCalerGlyphe NkScaleAlignGlyph
+#define NkEchelleConvertirFace NkScaleConvertFace
+#define NkEchelleConvertirPolice NkScaleConvertFont
+#define NkEchelleSurface NkSurfaceScale
+#define NkEchelleTable NkFindScaleTable
+#define NkEcrireActifTexture NkWriteTextureAsset
+#define NkEcrivain NkWriter
+#define NkEgal NkEqual
+#define NkElementSonde NkProbeElement
+#define NkEmpreinteMono NkMonoFingerprint
+#define NkEnglobe NkBoundingRect
+#define NkEnteteIA NkAIHeader
+#define NkEnvEstFaux NkEnvIsFalse
+#define NkEnvEstVrai NkEnvIsTrue
+#define NkEnvoiAsync NkAsyncSend
+#define NkEnvoiChatIA NkAIChatSend
+#define NkEssai NkTrial
+#define NkEssaiEntiers NkIntegerProbe
+#define NkEstFluideP2D NkIsFluidP2D
+#define NkEstGrilleP2D NkIsGridP2D
+#define NkEstIdeogramme NkIsIdeogram
+#define NkEstOpenGL NkIsOpenGL
+#define NkEstSoudableP2D NkIsWeldableP2D
+#define NkEstSur NkIsOn
+#define NkEstToucheRetour NkIsReturnKey
+#define NkEtat NkSignalState
+#define NkEtatChatIA NkAIChatState
+#define NkEtatSignalInterface NkInterfaceSignalState
+#define NkEtatSonde NkProbeState
+#define NkEtatTache NkTaskState
+#define NkEtatTacheNom NkTaskStateName
+#define NkEvenementP2D NkEventP2D
+#define NkFauxServeurIA NkFakeAIServer
+#define NkFeEgal NkFeEqual
+#define NkFeNonAtomique NkFeNonAtomic
+#define NkFenetreDeBanc NkBenchWindow
+#define NkFflushTout NkFflushAll
+#define NkFiltrerSousPixel NkFilterSubpixel
+#define NkFindGlyphIndexSymbolique NkFindGlyphIndexSymbol
+#define NkFlux NkStdStream
+#define NkFluxCorps NkBodyStream
+#define NkFluxHttpIA NkAIHttpStream
+#define NkFonctionNative NkNativeFunction
+#define NkFontVerrou NkFontLock
+#define NkFsPointOuPoints NkFsIsDotOrDotDot
+#define NkFsVersUtf8 NkFsToUtf8
+#define NkFusionStable NkStableMerge
+#define NkFut NkStem
+#define NkGBooleen NkGBoolean
+#define NkGCComportementsDe NkGCBehaviorsOf
+#define NkGCCorps NkGCBody
+#define NkGCCorpsMut NkGCBodyMut
+#define NkGCDansLaPile NkGCInStack
+#define NkGCDevelopperCorps NkGCExpandBody
+#define NkGCMotEgal NkGCWordEqual
+#define NkGCPoserId NkGCSetId
+#define NkGCPrefixerIds NkGCPrefixIds
+#define NkGCReecrireCorps NkGCRewriteBody
+#define NkGCReecrireReferences NkGCRewriteReferences
+#define NkGCRemplirSlots NkGCFillSlots
+#define NkGCRenommage NkGCRename
+#define NkGCSurcharger NkGCOverride
+#define NkGCTrouver NkGCFind
+#define NkGCatEntree NkGCatInput
+#define NkGCatInput NkGCatEntry
+#define NkGCatRemplirIntegres NkGCatFillBuiltins
+#define NkGCibleMutable NkGMutableTarget
+#define NkGCouper NkGCut
+#define NkGDCorps NkGDBody
+#define NkGDEspace NkGDSpace
+#define NkGDLireDock NkGDReadDock
+#define NkGDLirePlatform NkGDReadPlatform
+#define NkGDMotEgal NkGDWordEqual
+#define NkGDNombre NkGDCount
+#define NkGEMotEgal NkGEWordEqual
+#define NkGEstApparence NkGIsAppearance
+#define NkGGBroche NkGGPin
+#define NkGGChaine NkGGString
+#define NkGGCouper NkGGCut
+#define NkGGEntree NkGGInput
+#define NkGGEspace NkGGSpace
+#define NkGGEstPur NkGGIsPure
+#define NkGGFil NkGGWire
+#define NkGGGraphe NkGGGraph
+#define NkGGLecteur NkGGReader
+#define NkGGMotEgal NkGGWordEqual
+#define NkGGNoeud NkGGNode
+#define NkGICorpsMut NkGIBodyMut
+#define NkGIDansLaPile NkGIInStack
+#define NkGIDossierDe NkGIFolderOf
+#define NkGIJoindre NkGIJoin
+#define NkGIMotEgal NkGIWordEqual
+#define NkGIResoudre NkGIResolve
+#define NkGIconesRegistre NkGIconRegistry
+#define NkGJCorps NkGJBody
+#define NkGJMotEgal NkGJWordEqual
+#define NkGJTexteNu NkGJBareText
+#define NkGJetonsRegistre NkGTokenRegistry
+#define NkGLibelle NkGLabel
+#define NkGListeChaines NkGStringList
+#define NkGListeCompte NkGListCount
+#define NkGListeNombres NkGNumberList
+#define NkGMigrate_0_2_vers_0_3 NkGMigrate_0_2_To_0_3
+#define NkGMonteCorps NkGMountBody
+#define NkGMotEgal NkGWordEqual
+#define NkGNombre NkGCount
+#define NkGNombresDansLexeme NkGNumbersInLexeme
+#define NkGTexte NkGText
+#define NkGTexteStable NkGStableText
+#define NkGardeAppel NkCallGuard
+#define NkGenreEvenementP2D NkEventKindP2D
+#define NkGenreFournisseur NkProviderKind
+#define NkGenreFournisseurAide NkProviderKindHelp
+#define NkGenreFournisseurCle NkProviderKindKey
+#define NkGenreFournisseurDeCle NkProviderKindFromKey
+#define NkGenreFournisseurNom NkProviderKindName
+#define NkGenreLien2D NkLinkKind2D
+#define NkGenreValeur NkValueKind
+#define NkGeoCommande NkGeoCommand
+#define NkGeoEcrireNkchar NkGeoWriteNkchar
+#define NkGeoEvaluer NkGeoEvaluate
+#define NkGeoIndiceParametre NkGeoParameterIndex
+#define NkGeoLireDefinitions NkGeoReadDefinitions
+#define NkGeoLireNkchar NkGeoReadNkchar
+#define NkGeoParametre NkGeoParameter
+#define NkGeoPersonnage NkGeoCharacter
+#define NkGeoPilote NkGeoDriver
+#define NkGeoValeur NkGeoValue
+#define NkGeoValeurDe NkGeoValueOf
+#define NkGetGlyphBitmapBoxCale NkGetGlyphBitmapBoxSnapped
+#define NkGlypheEchelle NkGlyphScale
+#define NkGrouper NkGroup
+#define NkGuiAgirFn NkGuiActFn
+#define NkGuiAmarrage NkGuiDocking
+#define NkGuiApparenceRepos NkGuiRestAppearance
+#define NkGuiAppelCallback NkGuiCallCallback
+#define NkGuiBandeFixeDebut NkGuiFixedBandStart
+#define NkGuiBandeFixeFin NkGuiFixedBandEnd
+#define NkGuiBasVisible NkGuiBottomVisible
+#define NkGuiBoutonEv NkGuiButtonEv
+#define NkGuiBulleDecouper NkGuiBubbleSplit
+#define NkGuiBulleLargeurMax NkGuiBubbleMaxWidth
+#define NkGuiCatalogueAjouterGreffon NkGuiCatalogAddPlugin
+#define NkGuiCatalogueGlobal NkGuiGlobalCatalog
+#define NkGuiCatalogueRapport NkGuiCatalogReport
+#define NkGuiCatalogueRegistre NkGuiCatalogRegistry
+#define NkGuiCatalogueVerifier NkGuiCatalogCheck
+#define NkGuiCercleSegs NkGuiCircleSegs
+#define NkGuiChargerSurcharges NkGuiLoadOverrides
+#define NkGuiChargeurImage NkGuiImageLoader
+#define NkGuiChargeurImagePose NkGuiImageLoaderSet
+#define NkGuiCible NkGuiTarget
+#define NkGuiCibleCompilee NkGuiCompiledTarget
+#define NkGuiCibleCourante NkGuiCurrentTarget
+#define NkGuiCibleDepuisNom NkGuiTargetFromName
+#define NkGuiCodeLangue NkGuiLanguageCode
+#define NkGuiCommandeDite NkGuiNamedCommand
+#define NkGuiCommandesRapport NkGuiCommandsReport
+#define NkGuiCompilerGraphe NkGuiCompileGraph
+#define NkGuiCote NkGuiSide
+#define NkGuiCouleur NkGuiColor
+#define NkGuiCouleurDepuisLexeme NkGuiColorFromLexeme
+#define NkGuiDemande NkGuiRequest
+#define NkGuiDevelopperComposants NkGuiExpandComponents
+#define NkGuiDisposition NkGuiLayoutRule
+#define NkGuiDrapeau NkGuiFlag
+#define NkGuiEcouteurFn NkGuiListenerFn
+#define NkGuiEcouteurs NkGuiListeners
+#define NkGuiEcouteursPoses NkGuiListenersSet
+#define NkGuiEnumererCommandes NkGuiEnumerateCommands
+#define NkGuiEstAbsolu NkGuiIsAbsolute
+#define NkGuiEtatApp NkGuiAppState
+#define NkGuiEtatDepuisLexeme NkGuiStateFromLexeme
+#define NkGuiEtatEstRepos NkGuiStateIsRest
+#define NkGuiEtatsTexte NkGuiStatesText
+#define NkGuiEvaluateur NkGuiEvaluator
+#define NkGuiEvenement NkGuiEvent
+#define NkGuiEvenementADesSources NkGuiEventHasSources
+#define NkGuiEvenementDepuisNom NkGuiEventFromName
+#define NkGuiFamille NkGuiFamily
+#define NkGuiFormaterCleCourbe NkGuiFormatCurveKey
+#define NkGuiFormeStable NkGuiStableShape
+#define NkGuiHachurer NkGuiHatch
+#define NkGuiIconesPosees NkGuiIconsSet
+#define NkGuiImagesOublier NkGuiImagesForget
+#define NkGuiImagesRapport NkGuiImagesReport
+#define NkGuiImagesReleve NkGuiImagesSnapshot
+#define NkGuiImagesRemiseAZero NkGuiImagesResetToZero
+#define NkGuiIntrospectActif NkGuiIntrospectActive
+#define NkGuiIntrospectActiver NkGuiIntrospectEnable
+#define NkGuiIntrospectEcrire NkGuiIntrospectWrite
+#define NkGuiIntrospectTrouver NkGuiIntrospectFind
+#define NkGuiIntrospectTrouverCle NkGuiIntrospectFindKey
+#define NkGuiJeton NkGuiToken
+#define NkGuiJetonsPoses NkGuiTokensSet
+#define NkGuiJournalEvenements NkGuiEventLog
+#define NkGuiLangue NkGuiLanguage
+#define NkGuiLanguesRapport NkGuiLanguagesReport
+#define NkGuiLanguesReleve NkGuiLanguagesSnapshot
+#define NkGuiLanguesRemiseAZero NkGuiLanguagesResetToZero
+#define NkGuiLireApparenceRepos NkGuiReadRestAppearance
+#define NkGuiLireDispositions NkGuiReadLayouts
+#define NkGuiLirePlacement NkGuiReadPlacement
+#define NkGuiLireTailleRelative NkGuiReadRelativeSize
+#define NkGuiLireTheme NkGuiReadTheme
+#define NkGuiMemoireValeurs NkGuiValueMemory
+#define NkGuiMenuBarPolitique NkGuiMenuBarPolicy
+#define NkGuiModele NkGuiTemplate
+#define NkGuiMonteEtat NkGuiMountState
+#define NkGuiMonteHooks NkGuiMountHooks
+#define NkGuiMonteItem NkGuiMountItem
+#define NkGuiMonteRapport NkGuiMountReport
+#define NkGuiMonterPatron NkGuiMountPattern
+#define NkGuiMonteur NkGuiBuilder
+#define NkGuiNatureNom NkGuiNatureName
+#define NkGuiNavAvancer NkGuiNavAdvance
+#define NkGuiNavDessiner NkGuiNavDraw
+#define NkGuiNavSourisBougee NkGuiNavMouseMoved
+#define NkGuiNomCible NkGuiTargetName
+#define NkGuiNomCote NkGuiSideName
+#define NkGuiNomDeFamille NkGuiFamilyName
+#define NkGuiNomEtat NkGuiStateName
+#define NkGuiNomEvenement NkGuiEventName
+#define NkGuiNomsLangues NkGuiLanguageNames
+#define NkGuiNoter NkGuiRecord
+#define NkGuiNoterMesure NkGuiRecordMeasure
+#define NkGuiOublierSurcharges NkGuiForgetOverrides
+#define NkGuiOublierTablesLangues NkGuiForgetLanguageTables
+#define NkGuiParcourirCommandes NkGuiWalkCommands
+#define NkGuiPeinture NkGuiPaint
+#define NkGuiPeintureEffective NkGuiEffectivePaint
+#define NkGuiPolicesAppliquerDemandes NkGuiFontsApplyRequests
+#define NkGuiPolicesSignalerTexte NkGuiFontsReportText
+#define NkGuiPopupsEnDernier NkGuiPopupsLast
+#define NkGuiPoserChargeurImage NkGuiSetImageLoader
+#define NkGuiPoserCible NkGuiSetTarget
+#define NkGuiPoserEcouteurs NkGuiSetListeners
+#define NkGuiPoserIcones NkGuiSetIcons
+#define NkGuiPoserJetons NkGuiSetTokens
+#define NkGuiPoserLangue NkGuiSetLanguage
+#define NkGuiPoserTableLangues NkGuiSetLanguageTable
+#define NkGuiRaccourciNormalise NkGuiNormalizedShortcut
+#define NkGuiRaccourciPeutPartir NkGuiShortcutCanFire
+#define NkGuiRappels NkGuiCallbacks
+#define NkGuiRapportComposants NkGuiComponentsReport
+#define NkGuiRapportDispositions NkGuiLayoutsReport
+#define NkGuiRapportEval NkGuiEvalReport
+#define NkGuiRapportEvenements NkGuiEventsReport
+#define NkGuiRapportGraphe NkGuiGraphReport
+#define NkGuiRapportInclusions NkGuiIncludesReport
+#define NkGuiRapportTheme NkGuiThemeReport
+#define NkGuiResolveurFn NkGuiResolverFn
+#define NkGuiResoudreEtat NkGuiResolveState
+#define NkGuiResoudreImage NkGuiResolveImage
+#define NkGuiResoudreInclusions NkGuiResolveIncludes
+#define NkGuiRoleDepuisNom NkGuiRoleFromName
+#define NkGuiSondeBullesApresFin NkGuiBubbleProbeAfterEnd
+#define NkGuiSondeBullesAvantFin NkGuiBubbleProbeBeforeEnd
+#define NkGuiSondeBullesDebutImage NkGuiBubbleProbeFrameStart
+#define NkGuiSondeBullesEtat NkGuiBubbleProbeState
+#define NkGuiSondeBullesSouris NkGuiBubbleProbeMouse
+#define NkGuiSurcharger NkGuiOverride
+#define NkGuiTableJetons NkGuiTokenTable
+#define NkGuiTailleFluxIgnoree NkGuiFlowSizeIgnored
+#define NkGuiTailleRel NkGuiRelSize
+#define NkGuiTeleverserPolice NkGuiUploadFont
+#define NkGuiTextUndoDe NkGuiTextUndoOf
+#define NkGuiTexteLangue NkGuiLanguageText
+#define NkGuiTraduction NkGuiTranslation
+#define NkGuiValeur NkGuiValue
+#define NkGuiValeurPatron NkGuiPatternValue
+#define NkGuiVarianteTheme NkGuiThemeVariant
+#define NkGuiVue NkGuiView
+#define NkHarmonyExporterPont NkHarmonyExportBridge
+#define NkHarmonyNapiClavier NkHarmonyNapiKeyboard
+#define NkHarmonyNapiMaximise NkHarmonyNapiMaximized
+#define NkHarmonyNapiMinimise NkHarmonyNapiMinimized
+#define NkHarmonyNapiNombre NkHarmonyNapiCount
+#define NkHarmonyNapiRestaure NkHarmonyNapiRestore
+#define NkHttpIA NkAIHttp
+#define NkIaAppliquerMagasin NkAIApplyStore
+#define NkIaBilanMigration NkAIMigrationReport
+#define NkIaCandidatLocal NkAILocalCandidate
+#define NkIaCandidatsLocaux NkAILocalCandidates
+#define NkIaCheminCle NkAIKeyPath
+#define NkIaChercherModeles NkAISearchModels
+#define NkIaCoffre NkAIVault
+#define NkIaCoffreActif NkAIActiveVault
+#define NkIaCoffreApp NkAIAppVault
+#define NkIaCoffreEcrireVerifie NkAIVaultWriteVerified
+#define NkIaCommandeNKIa NkAINKIaCommand
+#define NkIaConsigneOutilsTexte NkAITextToolsInstruction
+#define NkIaDeclarerModele NkAIDeclareModel
+#define NkIaDefautLocal NkAILocalDefault
+#define NkIaDefautReglage NkAIDefaultSetting
+#define NkIaDemandeService NkAIServiceRequest
+#define NkIaDetecterLocaux NkAIDetectLocal
+#define NkIaDetecterParmi NkAIDetectAmong
+#define NkIaDiagnostiquer NkAIDiagnose
+#define NkIaDiscuter NkAIChat
+#define NkIaDossier NkAIFolder
+#define NkIaDossierMagasin NkAIStoreFolder
+#define NkIaDossierUtilisateur NkAIUserFolder
+#define NkIaEcrireCle NkAIWriteKey
+#define NkIaEcrireDefaut NkAIWriteDefault
+#define NkIaEcrireManifeste NkAIWriteManifest
+#define NkIaEcrireReglages NkAIWriteSettings
+#define NkIaFichierModele NkAIModelFile
+#define NkIaFichierService NkAIServiceFile
+#define NkIaFournisseursParDefaut NkAIDefaultProviders
+#define NkIaGabaritDuMagasin NkAIStoreTemplate
+#define NkIaIdSur NkAISafeId
+#define NkIaIsolerMagasin NkAIIsolateStore
+#define NkIaLancerService NkAILaunchService
+#define NkIaLireCle NkAIReadKey
+#define NkIaLireFichierService NkAIReadServiceFile
+#define NkIaLireManifeste NkAIReadManifest
+#define NkIaLireReglages NkAIReadSettings
+#define NkIaLireValeur NkAIReadValue
+#define NkIaListerModeles NkAIListModels
+#define NkIaMagasinDossiers NkAIStoreFolders
+#define NkIaMagasinOllama NkAIOllamaStore
+#define NkIaMagasinUtilisateur NkAIUserStore
+#define NkIaMasquerCle NkAIMaskKey
+#define NkIaMessageService NkAIServiceMessage
+#define NkIaMigrerClesAuCoffre NkAIMigrateKeysToVault
+#define NkIaModele NkAIModel
+#define NkIaModeleLocalParDefaut NkAIDefaultLocalModel
+#define NkIaModeleParDefaut NkAIDefaultModel
+#define NkIaModeleParDefautDuMagasin NkAIStoreDefaultModel
+#define NkIaMoteur NkAIEngine
+#define NkIaMoteurCommande NkAICommandEngine
+#define NkIaMoteurEssai NkAITestEngine
+#define NkIaMoteurOllama NkAIOllamaEngine
+#define NkIaNomCoffre NkAIVaultName
+#define NkIaNomEtiquette NkAILabelName
+#define NkIaOutilsDuTexte NkAIToolsFromText
+#define NkIaOutilsNatifs NkAINativeTools
+#define NkIaPidCourant NkAICurrentPid
+#define NkIaPoserCoffre NkAISetVault
+#define NkIaProcessusVivant NkAIProcessAlive
+#define NkIaReglageMagasin NkAIStoreSetting
+#define NkIaResoudreModeles NkAIResolveModels
+#define NkIaService NkAIService
+#define NkIaServiceAdresse NkAIServiceAddress
+#define NkIaSourceMagasin NkAIStoreSource
+#define NkIaSourceMagasinNom NkAIStoreSourceName
+#define NkIaSurMorceau NkAIOnChunk
+#define NkIaTesterConnexion NkAITestConnection
+#define NkIaTexteSansOutils NkAITextWithoutTools
+#define NkIaTranscription NkAITranscription
+#define NkIaTrouverModele NkAIFindModel
+#define NkIaVariablePosee NkAIIsVariableSet
+#define NkImmFonctions NkImmFunctions
+#define NkInscrireDifferee NkRegisterDeferred
+#define NkInstantsSources NkSourceInstants
+#define NkInterpNoeuds NkInterpolateNodes
+#define NkJetonErreur NkErrorTokenEntry
+#define NkJsonChaine NkJsonString
+#define NkJsonEchapper NkJsonEscape
+#define NkLanceurEntree NkLauncherEntry
+#define NkLangageDuNom NkLanguageFromName
+#define NkLien NkLink
+#define NkLien2D NkLink2D
+#define NkLimites2D NkLimits2D
+#define NkLireAttributFormatWgl NkReadAttributeFormatWgl
+#define NkLireFuts NkReadStems
+#define NkLireNombre NkReadNumber
+#define NkLuaAppelProtege NkLuaProtectedCall
+#define NkLuaOuvrir NkLuaOpen
+#define NkMachineAngelScript NkAngelScriptMachine
+#define NkMachineLua NkLuaMachine
+#define NkMachineMono NkMonoMachine
+#define NkMachinePocketPy NkPocketPyMachine
+#define NkMachineScript NkScriptMachine
+#define NkMakeGlyphBitmapCale NkMakeGlyphBitmapSnapped
+#define NkManetteDeBanc NkBenchGamepad
+#define NkManettes NkGamepads
+#define NkMarchesQuantification NkWalksQuantization
+#define NkMargeEauVue NkWaterViewMargin
+#define NkMassePolygone2D NkPolygonMass2D
+#define NkMatSinguliere NkMatIsSingular
+#define NkMateriauP2D NkMaterialP2D
+#define NkMateriauP2DNom NkMaterialP2DName
+#define NkMcpEssayer NkMcpTry
+#define NkMcpOutil NkMcpTool
+#define NkMcpRessource NkMcpResource
+#define NkMemeTexteSansCasse NkTextEqualsIgnoreCase
+#define NkMemesNoms NkSameNames
+#define NkMessageIA NkAIMessage
+#define NkMesurePan NkPanMeasure
+#define NkMeta_Advanced NK_MetaFlag_Advanced
+#define NkMeta_BlueprintCallable NK_MetaFlag_Blueprint_Callable
+#define NkMeta_BlueprintPure NK_MetaFlag_Blueprint_Pure
+#define NkMeta_BlueprintReadOnly NK_MetaFlag_Blueprint_Read_Only
+#define NkMeta_BlueprintReadWrite NK_MetaFlag_Blueprint_Read_Write
+#define NkMeta_ColorPicker NK_MetaFlag_Color_Picker
+#define NkMeta_Duplicate NK_MetaFlag_Duplicate
+#define NkMeta_EditAnywhere NK_MetaFlag_Edit_Anywhere
+#define NkMeta_EditDefaultsOnly NK_MetaFlag_Edit_Defaults_Only
+#define NkMeta_EditFixedSize NK_MetaFlag_Edit_Fixed_Size
+#define NkMeta_HideInEditor NK_MetaFlag_Hide_In_Editor
+#define NkMeta_Instanced NK_MetaFlag_Instanced
+#define NkMeta_Multiline NK_MetaFlag_Multiline
+#define NkMeta_NeverDuplicate NK_MetaFlag_Never_Duplicate
+#define NkMeta_NoEdit NK_MetaFlag_No_Edit
+#define NkMeta_NoSerialize NK_MetaFlag_No_Serialize
+#define NkMeta_Password NK_MetaFlag_Password
+#define NkMeta_Range NK_MetaFlag_Range
+#define NkMeta_ReadOnly NK_MetaFlag_Read_Only
+#define NkMeta_RepNotify NK_MetaFlag_Rep_Notify
+#define NkMeta_RepSkipOwner NK_MetaFlag_Rep_Skip_Owner
+#define NkMeta_Replicated NK_MetaFlag_Replicated
+#define NkMeta_Serialize NK_MetaFlag_Serialize
+#define NkMeta_SerializeDefault NK_MetaFlag_Serialize_Default
+#define NkMeta_Transient NK_MetaFlag_Transient
+#define NkMeta_User0 NK_MetaFlag_User_0
+#define NkMeta_User1 NK_MetaFlag_User_1
+#define NkMeta_User2 NK_MetaFlag_User_2
+#define NkMeta_User3 NK_MetaFlag_User_3
+#define NkMeta_User4 NK_MetaFlag_User_4
+#define NkMeta_User5 NK_MetaFlag_User_5
+#define NkMeta_User6 NK_MetaFlag_User_6
+#define NkMeta_User7 NK_MetaFlag_User_7
+#define NkMeta_Visible NK_MetaFlag_Visible
+#define NkMipmapsImageDemandee NkMipmapsRequestedImage
+#define NkMipmapsMutationBanc NkMipmapsBenchMutation
+#define NkMipmapsPoserImage NkMipmapsSetImage
+#define NkMiroirRGBA8 NkMirrorRGBA8
+#define NkModeOutils NkToolMode
+#define NkModeOutilsCle NkToolModeKey
+#define NkMonoCopierSiEmpreinteDiffere NkMonoCopyIfFingerprintDiffers
+#define NkMonoEmpreinteAndroid NkMonoAndroidFingerprint
+#define NkMonoFichierAndroid NkMonoAndroidFile
+#define NkMonoFichierLivre NkMonoDeliveredFile
+#define NkMonoLivrer NkMonoDeliver
+#define NkMonoLivrerAndroid NkMonoDeliverAndroid
+#define NkMonoNombreFichiersAndroid NkMonoAndroidFileCount
+#define NkMonoNombreFichiersLivres NkMonoDeliveredFileCount
+#define NkMonoPoserDossier NkMonoSetFolder
+#define NkMonoPoserDossierAndroid NkMonoSetAndroidFolder
+#define NkMonoPoserSortiePrecompilee NkMonoSetPrecompiledOutput
+#define NkMonoTrouverDossier NkMonoFindFolder
+#define NkMonoTrouverDossierAndroid NkMonoFindAndroidFolder
+#define NkNatureContactP2D NkContactKindP2D
+#define NkNiveauDepuisTexte NkLevelFromText
+#define NkNoterSourceInterface NkRecordInterfaceSource
+#define NkOAuthAppareilDemander NkOAuthDeviceRequest
+#define NkOAuthAppareilSonder NkOAuthDeviceProbe
+#define NkOAuthAppareilSonderKit NkOAuthDeviceProbeKit
+#define NkOAuthEchangerCodePkce NkOAuthExchangeCodePkce
+#define NkOAuthEchangerCodeStandard NkOAuthExchangeCodeStandard
+#define NkOAuthEtatAppareil NkOAuthDeviceState
+#define NkOAuthRetourApp NkOAuthAppCallback
+#define NkOAuthRetourArreter NkOAuthStopCallback
+#define NkOAuthRetourDemarrer NkOAuthStartCallback
+#define NkOAuthRetourLocal NkOAuthLocalCallback
+#define NkOAuthRetourSonder NkOAuthProbeCallback
+#define NkOutilCli NkCliTool
+#define NkOutilCliAccorde NkCliToolGranted
+#define NkOutilCliAccorder NkCliToolGrant
+#define NkOutilCliLancements NkCliToolLaunches
+#define NkOutilCliRemplacer NkCliToolReplace
+#define NkOutilCliRetirer NkCliToolRemove
+#define NkOutilCliTrouver NkCliToolFind
+#define NkOutilCliVerifier NkCliToolVerify
+#define NkOutilIA NkAITool
+#define NkOutilsCli NkCliTools
+#define NkOuvrirPinceauP2D NkOpenBrushP2D
+#define NkPanneauScope NkPanelScope
+#define NkParamsFluide2D NkFluidParams2D
+#define NkParentDeClasse NkClassParent
+#define NkParticule2D NkParticle2D
+#define NkParticules2D NkParticles2D
+#define NkPartieP2D NkPartP2D
+#define NkPdfAnalyserColonnesPage NkPdfAnalyzePageColumns
+#define NkPdfAnalyserDate NkPdfParseDate
+#define NkPdfBloc NkPdfBlock
+#define NkPdfChaineVersUtf8 NkPdfStringToUtf8
+#define NkPdfDetecterColonnes NkPdfDetectColumns
+#define NkPdfDocColonnes NkPdfDocColumns
+#define NkPdfLireInfo NkPdfReadInfo
+#define NkPdfPageColonnes NkPdfPageColumns
+#define NkPdfPartHorsStructure NkPdfPartOutsideStructure
+#define NkPeriodeMinimale MinimumTimerPeriod
+#define NkPlaceAutorisee NkPlaceAllowed
+#define NkPlaceCharger NkPlaceLoad
+#define NkPlaceChemin NkPlacePath
+#define NkPlaceDernierVerdict NkPlaceLastVerdict
+#define NkPlaceEcran NkPlaceScreen
+#define NkPlaceEcrire NkPlaceWrite
+#define NkPlaceEnregistrer NkPlaceSave
+#define NkPlaceFenetre NkPlaceWindow
+#define NkPlaceFenetrePrincipale NkPlaceMainWindow
+#define NkPlaceLire NkPlaceRead
+#define NkPlaceNomVerdict NkPlaceVerdictName
+#define NkPlaceNoterVerdict NkPlaceRecordVerdict
+#define NkPlaceRamener NkPlaceRestore
+#define NkPlaceRendreGenerique NkPlaceReturnGeneric
+#define NkPlaceRetenirGenerique NkPlaceRetainGeneric
+#define NkPlantage NkCrash
+#define NkPlantageEssaiAbort NkCrashTrialAbort
+#define NkPlantageEssaiFastfail NkCrashTrialFastfail
+#define NkPlantageEssaiFil NkCrashTrialThread
+#define NkPlantageEssaiNul NkCrashTrialNull
+#define NkPlantageEssaiPile NkCrashTrialStack
+#define NkPlantageEssaiTas NkCrashTrialHeap
+#define NkPlantagePartage NkCrashShared
+#define NkPlantageVigie NkCrashSentinel
+#define NkPointeurConvertible NkIsPointerConvertible
+#define NkPoseInstance NkPlaceInstance
+#define NkPoserRappelSignalInterface NkSetInterfaceWakeCallback
+#define NkPoserRegleSurface NkSetSurfaceRule
+#define NkPpAtomes NkPpAtoms
+#define NkPpAttendre NkPpWait
+#define NkPpAucun NkPpNone
+#define NkPpLire NkPpRead
+#define NkPpPrendre NkPpTake
+#define NkPpRepondre NkPpReply
+#define NkPrefixeRefus NkRefusalPrefix
+#define NkPreparerBarres NkPrepareBars
+#define NkPreparerCalageVertical NkPrepareVerticalSnapping
+#define NkPreparerHampes NkPrepareStems
+#define NkPrintfSortie NkPrintfOutput
+#define NkPuissanceApprox NkPowerApprox
+#define NkPyHauteurPile NkPyStackHeight
+#define NkPyPrendrePlace NkPyTakeSlot
+#define NkPyProprietaire NkPyOwner
+#define NkPyRendrePlace NkPyReleaseSlot
+#define NkQui NkSpeaker
+#define NkQuiNom NkSpeakerName
+#define NkQuiParse NkSpeakerParse
+#define NkRangerNoeuds NkSortNodes
+#define NkRappelSignalInterface NkInterfaceWakeCallback
+#define NkRayAABBSlab RayAABBSlab
+#define NkRayonChampAncien NkUseLegacyHeightfieldRay
+#define NkReglagesDeFace NkFaceSettings
+#define NkReglagesFournisseur NkProviderSettings
+#define NkReglagesP2D NkSettingsP2D
+#define NkRegleSurface NkSurfaceRule
+#define NkReleve NkSurvey
+#define NkReleveGroupes NkGroupsRecord
+#define NkReleveSubmit NkSubmitRecord
+#define NkReponseIA NkAIResponse
+#define NkRequeteHttpIA NkAIHttpRequest
+#define NkRequeteIA NkAIRequest
+#define NkResultatHttpIA NkAIHttpResult
+#define NkRihenLogoHauteur NkRihenLogoHeight
+#define NkRihenLogoLargeur NkRihenLogoWidth
+#define NkRihenMarqueSVG NkRihenBrandSVG
+#define NkRihenMarqueTaille NkRihenBrandSize
+#define NkRihenMarqueTexId NkRihenBrandTexId
+#define NkRoleIA NkAIRole
+#define NkRythmeEpauleClavicule NkShoulderClavicleRhythm
+#define NkSL_EstFragDepth NkSL_IsFragDepth
+#define NkSL_IndiceDedans NkSL_InnerIndex
+#define NkSL_IndiceHLSL NkSL_IndexHLSL
+#define NkSL_MutationBassin NkSL_MutationPool
+#define NkSL_MutationIndiceLigne NkSL_MutationIndexLine
+#define NkSL_NommeUneDe NkSL_NamesOneOf
+#define NkSL_ScanLocalesMatricesIndice NkSL_ScanMatrixLocals
+#define NkSWBalayerTriangle NkSWScanTriangle
+#define NkSWCanalUni NkSWUniformChannel
+#define NkSWLignesCouvertes NkSWCoveredLines
+#define NkSWPixelsCouverts NkSWCoveredPixels
+#define NkSWSommet NkSWVertex
+#define NkSWSurArete NkSWOnEdge
+#define NkSW_EchantillonMip NkSW_SampleMip
+#define NkSW_EchantillonNiveau NkSW_SampleLevel
+#define NkSW_UtiliseNiveaux NkSW_UsesLevels
+#define NkSautePrefixes NkSkipPrefixes
+#define NkSegmentPlanY NkSegmentPlaneY
+#define NkSepareAltGr NkSplitAltGr
+#define NkSessionEtat NkSessionState
+#define NkSessionRouvrir NkSessionReopen
+#define NkSetCjkALaDemande NkSetCjkOnDemand
+#define NkSha256Fichier NkSha256File
+#define NkSha256Flux NkSha256Stream
+#define NkSha256Texte NkSha256Text
+#define NkSignalMuette NkIsSignalMuted
+#define NkSignalerInterface NkNotifyInterface
+#define NkSignauxInterface NkInterfaceSignalCount
+#define NkSolMouP2D NkSoftGroundP2D
+#define NkSommetDansPortee NkVertexInRange
+#define NkSommets2D NkVertices2D
+#define NkSondeIA NkAIProbe
+#define NkSortieAppelsSysteme NkOutputSystemCallCount
+#define NkSortieBrancherJournal NkOutputSetLogCallback
+#define NkSortieFixerTampon NkOutputSetBufferSize
+#define NkSortieJournal NkOutputLogCallback
+#define NkSourceCollab NK_SourceInterface_Collab
+#define NkSourceGit NK_SourceInterface_Git
+#define NkSourceGlisser NkSourceDrag
+#define NkSourceIA NK_SourceInterface_AI
+#define NkSourceJenga NK_SourceInterface_Jenga
+#define NkSourceNombre NK_SourceInterface_Count
+#define NkSourceProcessus NK_SourceInterface_Process
+#define NkSourcePty NK_SourceInterface_Pty
+#define NkSourisBanc NkBenchMouse
+#define NkStderrEstUneConsole NkStderrIsConsole
+#define NkSupprimerSysteme NkSystemDeleter
+#define NkSurfaceReduite NkReducedSurface
+#define NkSurfaceReduiteEtat NkReducedSurfaceState
+#define NkSwapValeurs NkSwapValues
+#define NkSystemTypeKeyBrut NkSystemTypeKeyRaw
+#define NkTableEchelle NkScaleTable
+#define NkTacheChatIA NkAIChatTask
+#define NkTacheIA NkAITask
+#define NkTacheSondeIA NkAIProbeTask
+#define NkTcaContient NkTcaContains
+#define NkTcaDossier NkTcaFolder
+#define NkTcaRacine NkTcaRoot
+#define NkTcaTemoin NkTcaWitness
+#define NkTceMemesOctets NkTceSameBytes
+#define NkTceRacine NkTceRoot
+#define NkTestsDecodageUtf8 NkTestsUtf8Decoding
+#define NkTestsGlyphesComposes NkTestsCompositeGlyphs
+#define NkTestsLectureFichier NkTestsFileReading
+#define NkTexAffiche NkTexDisplay
+#define NkTexAgentConsigne NkTexAgentInstruction
+#define NkTexAgentEtat NkTexAgentState
+#define NkTexAgentFil NkTexAgentThread
+#define NkTexAppel NkTexCall
+#define NkTexAppelsDuTexte NkTexCallsOfText
+#define NkTexArret NkTexRampStop
+#define NkTexAtelier NkTexWorkshop
+#define NkTexBorner NkTexClamp
+#define NkTexBoule NkTexSphere
+#define NkTexCacheNommage NkTexCacheNaming
+#define NkTexCalcul NkTexEvaluator
+#define NkTexCalculNoeud NkTexNodeComputeFn
+#define NkTexCalque NkTexLayer
+#define NkTexCalqueCanal NkTexLayerChannel
+#define NkTexCalqueGenre NkTexLayerCategory
+#define NkTexCalqueGenreNom NkTexLayerCategoryName
+#define NkTexCanal NkTexChannel
+#define NkTexCanalDe NkTexChannelOf
+#define NkTexCartes NkTexMaps
+#define NkTexCatalogueTexte NkTexCatalogText
+#define NkTexCommentCestFait NkTexHowItIsMade
+#define NkTexCouche NkTexOverlay
+#define NkTexCoucheMesures NkTexOverlayMeasures
+#define NkTexCoucheMotif NkTexOverlayPattern
+#define NkTexCoucheMotifs NkTexOverlayPatterns
+#define NkTexCoucheTexte NkTexOverlayText
+#define NkTexCuisson NkTexBakeSettings
+#define NkTexDepuisSRGB NkTexFromSRGB
+#define NkTexDireChangement NkTexTellChange
+#define NkTexDireMesures NkTexTellMeasures
+#define NkTexDominante NkTexDominant
+#define NkTexEcart NkTexDiff
+#define NkTexEcrireCouleur NkTexWriteColor
+#define NkTexEcrireNombre NkTexWriteNumber
+#define NkTexEcrirePNG NkTexWritePNG
+#define NkTexEcrirePrises NkTexWriteSockets
+#define NkTexEffet NkTexEffect
+#define NkTexEstNombre NkTexIsNumber
+#define NkTexEtape NkTexStep
+#define NkTexFabrique NkTexRenderWorker
+#define NkTexFamille NkTexFamily
+#define NkTexFamilleDe NkTexFamilyOf
+#define NkTexFamilleNom NkTexFamilyName
+#define NkTexFiche NkTexKindSheet
+#define NkTexFormatEstCompresse NkTexFormatIsCompressed
+#define NkTexFormatEstSrgb NkTexFormatIsSrgb
+#define NkTexFormatNom NkTexFormatName
+#define NkTexFormatOctetsParPixel NkTexFormatBytesPerPixel
+#define NkTexGenre NkTexCategory
+#define NkTexHauteurBloc NkTexBlockHeight
+#define NkTexHauteurNoeud NkTexNodeHeight
+#define NkTexHote NkTexHost
+#define NkTexIACompose NkTexAICompose
+#define NkTexIAConseils NkTexAISuggestions
+#define NkTexIAConsigne NkTexAIInstruction
+#define NkTexIADecrire NkTexAIDescribe
+#define NkTexIAEtat NkTexAIState
+#define NkTexIAImpossible NkTexAIImpossible
+#define NkTexIAInconnus NkTexAIUnknownWords
+#define NkTexIALire NkTexAIParseAnswer
+#define NkTexIALirePhrase NkTexAIReadSentence
+#define NkTexIAMessage NkTexAIMessage
+#define NkTexIAMode NkTexAIMode
+#define NkTexIAMotConnu NkTexAIKnownWord
+#define NkTexIAMotVide NkTexAIEmptyWord
+#define NkTexIARaconter NkTexAINarrate
+#define NkTexIARole NkTexAIRole
+#define NkTexIASession NkTexAISession
+#define NkTexImageNoeud NkTexImageNode
+#define NkTexJouerEcart NkTexApplyDiff
+#define NkTexLireCouleur NkTexReadColor
+#define NkTexLireExposes NkTexReadExposed
+#define NkTexLireNombre NkTexReadNumber
+#define NkTexLirePile NkTexReadStack
+#define NkTexLirePrises NkTexReadSockets
+#define NkTexLireRampe NkTexReadRamp
+#define NkTexMasqueTexte NkTexMaskText
+#define NkTexMesurer NkTexMeasure
+#define NkTexMesures NkTexMeasures
+#define NkTexModele NkTexPreset
+#define NkTexModeleAt NkTexPresetAt
+#define NkTexModeleCount NkTexPresetCount
+#define NkTexModeleProche NkTexNearestPreset
+#define NkTexMutationAtelier NkTexMutationWorkshop
+#define NkTexMutationChantier NkTexMutationJob
+#define NkTexMutationEcart NkTexMutationDiff
+#define NkTexMutationIA NkTexMutationAI
+#define NkTexMutationIASansRetour NkTexMutationAINoFeedback
+#define NkTexMutationNonPeriodique NkTexMutationNonPeriodic
+#define NkTexMutationPile NkTexMutationStack
+#define NkTexMutationPrises NkTexMutationSockets
+#define NkTexMutationRefusAvale NkTexMutationSwallowedRefusal
+#define NkTexMutationSansPlafond NkTexMutationNoCap
+#define NkTexNature NkTexKind
+#define NkTexNatureAt NkTexKindAt
+#define NkTexNatureCount NkTexKindCount
+#define NkTexNatureExemple NkTexKindExample
+#define NkTexNiveauSource NkTexSourceLevel
+#define NkTexNiveauVue NkTexLevelView
+#define NkTexNoeudsBase NkTexBaseNodes
+#define NkTexNoeudsBruits NkTexNoiseNodes
+#define NkTexNoeudsCouleur NkTexColorNodes
+#define NkTexNoeudsDeformer NkTexDeformNodes
+#define NkTexNoeudsFormes NkTexShapeNodes
+#define NkTexNoeudsMelange NkTexBlendNodes
+#define NkTexNoeudsRelief NkTexReliefNodes
+#define NkTexNomCouleur NkTexColorName
+#define NkTexNormalise NkTexNormalize
+#define NkTexOutil NkTexTool
+#define NkTexOutilAt NkTexToolAt
+#define NkTexOutilCount NkTexToolCount
+#define NkTexOutillage NkTexTooling
+#define NkTexOutilsHote NkTexToolsHost
+#define NkTexOvenReglages NkTexOvenSettings
+#define NkTexPas NkTexStepSize
+#define NkTexPetitModele NkTexSmallModel
+#define NkTexPileFiltres NkTexStackFilters
+#define NkTexPileMain NkTexStackEditor
+#define NkTexPileTexte NkTexStackText
+#define NkTexPlageImage NkTexImageRange
+#define NkTexPlanche NkTexSheet
+#define NkTexPlat NkTexFlat
+#define NkTexPoserImageNoeud NkTexPlaceImageNode
+#define NkTexPrincipaux NkTexMainOnes
+#define NkTexPrise NkTexSocket
+#define NkTexPriseImage NkTexSocketImage
+#define NkTexPrisesSourdes NkTexDeafSockets
+#define NkTexProposition NkTexProposal
+#define NkTexRaccord NkTexSeam
+#define NkTexRefaireTexte NkTexRemakeText
+#define NkTexReglage NkTexSetting
+#define NkTexReglagesVus NkTexSeenSettings
+#define NkTexRendu NkTexRenderResult
+#define NkTexReparerJson NkTexRepairJson
+#define NkTexRepete NkTexRepeat
+#define NkTexTeinter NkTexTint
+#define NkTexTrouveCalque NkTexFindLayer
+#define NkTexTrouveModele NkTexFindPreset
+#define NkTexTrouveNature NkTexFindKind
+#define NkTexTrouveOutil NkTexFindTool
+#define NkTexUnite NkTexUnit
+#define NkTexVerbe NkTexVerb
+#define NkTexVersSRGB NkTexToSRGB
+#define NkTexVignette NkTexThumbnail
+#define NkTexVoir NkTexView
+#define NkTexVue NkTexView
+#define NkTexte NkDrawText
+#define NkTexteADroite NkTextRightAligned
+#define NkTexteCentre NkTextCentered
+#define NkTexteCentreTaille NkTextCenteredSize
+#define NkTexteDansBoite NkTextInBox
+#define NkTexteHauteurLigne NkTextLineHeight
+#define NkTexteLargeur NkTextWidth
+#define NkTlsAutoritesDansDossier NkTlsAuthoritiesInFolder
+#define NkTlsDossiersAutoritesAndroid NkTlsAndroidAuthorityFolders
+#define NkToucheDisposition NkLayoutKey
+#define NkToucheDispositionHorsWindows NkLayoutKeyNonWindows
+#define NkToucheDuCaractere NkKeyFromCharacter
+#define NkToucherJoue NkPlayedTouch
+#define NkTraceur NkTracer
+#define NkTravailChatIA NkAIChatWork
+#define NkTravailIA NkAIWork
+#define NkTriFusionRec NkMergeSortRec
+#define NkTriInsertion NkInsertionSort
+#define NkTrouveSansCasse NkFindCaseInsensitive
+#define NkValeur NkValue
+#define NkVecRacine NkVecSqrt
+#define NkVecTropCourt NkVecIsTooShort
+#define NkVerserP2D NkPourP2D
+#define NkVfxAvancerEffet NkVfxAdvanceEffect
+#define NkVfxBilanGroupes NkVfxGroupingStats
+#define NkVfxBilanLumieres3D NkVfxLightStats3D
+#define NkVfxBilanProducteur NkVfxProducerStats
+#define NkVfxBoiteApercu NkVfxPreviewBox
+#define NkVfxCle NkVfxKey
+#define NkVfxCleCouleur NkVfxColorKey
+#define NkVfxConstruireRuban NkVfxBuildRibbon
+#define NkVfxCourbe NkVfxCurve
+#define NkVfxCourbeValide NkVfxCurveValid
+#define NkVfxCreerStockageEffet NkVfxCreateEffectStore
+#define NkVfxDansZone NkVfxInZone
+#define NkVfxDecalageDistorsion NkVfxDistortionOffset
+#define NkVfxDecrire NkVfxDescribe
+#define NkVfxDegrade NkVfxGradient
+#define NkVfxDegradeValide NkVfxGradientValid
+#define NkVfxEcrireTexte NkVfxWriteText
+#define NkVfxEffetInfo NkVfxEffectInfo
+#define NkVfxEffetNeuf NkVfxNewEffect
+#define NkVfxEmetteur NkVfxEmitter
+#define NkVfxErreurFormat NkVfxFormatError
+#define NkVfxEspace NkVfxSpace
+#define NkVfxEvaluer NkVfxEvaluate
+#define NkVfxForme NkVfxShape
+#define NkVfxGroupeLumiere NkVfxLightGroup
+#define NkVfxImageAuTemps NkVfxFrameAtTime
+#define NkVfxImagesTotal NkVfxFrameCount
+#define NkVfxImagesValide NkVfxFlipbookValid
+#define NkVfxInstancesEffet NkVfxEffectInstances
+#define NkVfxInstantane NkVfxSnapshot
+#define NkVfxLirePosition NkVfxReadPosition
+#define NkVfxLireTexte NkVfxReadText
+#define NkVfxLumiere3D NkVfxLight3D
+#define NkVfxLumieresDesBraises NkVfxLightsFromEmbers
+#define NkVfxModuleDistorsion NkVfxModuleDistortion
+#define NkVfxModuleEclairage NkVfxModuleLighting
+#define NkVfxModuleImages NkVfxModuleFlipbook
+#define NkVfxModuleLumiere NkVfxModuleLight
+#define NkVfxModuleSous NkVfxModuleSubEmitter
+#define NkVfxModuleTrainee NkVfxModuleTrail
+#define NkVfxModuleVent NkVfxModuleWind
+#define NkVfxParticule NkVfxParticle
+#define NkVfxPhaseDeGraine NkVfxSeedPhase
+#define NkVfxPlan NkVfxPlane
+#define NkVfxPointApercu NkVfxPreviewPoint
+#define NkVfxProducteur NkVfxProducer
+#define NkVfxRectDeImage NkVfxFrameRectOf
+#define NkVfxRectImage NkVfxFrameRect
+#define NkVfxRegrouperEmissions NkVfxGroupEmissions
+#define NkVfxResume NkVfxSummary
+#define NkVfxResumer NkVfxSummarize
+#define NkVfxStockageEffet NkVfxEffectStore
+#define NkVfxSysteme NkVfxSystem
+#define NkVfxZoneDistorsion NkVfxDistortionZone
+#define NkVulkanChargeurUtilisable NkVulkanLoaderUsable
+#define NkWebPLire NkWebPRead
+#define NkWin32AppliquerMenuSysteme NkWin32ApplySystemMenu
+#define NkWin32AvantPleinEcran NkWin32BeforeFullscreen
+#define NkWin32BordsMasques NkWin32HiddenBorders
+#define NkWin32ComposerStyle NkWin32ComposeStyle
+#define NkWin32CouleurDeFond NkWin32BackgroundColor
+#define NkWin32DirePlace NkWin32ReportPlace
+#define NkWin32ImeAppliquerZone NkWin32ImeApplyZone
+#define NkWin32ImeEstInline NkWin32ImeIsInline
+#define NkWin32ImeLireComposition NkWin32ImeReadComposition
+#define NkWin32ImeOublier NkWin32ImeForget
+#define NkWin32LibererFondFenetre NkWin32ReleaseWindowBackground
+#define NkWin32ListeEcrans NkWin32ScreenList
+#define NkWin32ListerEcrans NkWin32ListScreens
+#define NkWin32OublierAvantPleinEcran NkWin32ForgetBeforeFullscreen
+#define NkWin32PlaceEcranProc NkWin32PlaceScreenProc
+#define NkWin32RectAgrandi NkWin32MaximizedRect
+#define NkWin32RemplirEcran NkWin32FillScreen
+#define NkWin32RendrePlace NkWin32ReturnPlace
+#define NkWin32RetenirPlace NkWin32RetainPlace
+#define NkWin32TailleFenetreDepuisClient NkWin32WindowSizeFromClient
+#define NkWin32_BoutonGaucheTenu NkWin32_LeftButtonHeld
+#define NkWinRTFonctions NkWinRTFunctions
+#define NkWinRTRemplir NkWinRTFill
+#define NkWindowAppliquerIdentite NkWindowApplyIdentity
+#define NkWindowAuditReinitialiser NkWindowAuditReset
+#define NkWindowAuditerConfig NkWindowAuditConfig
+#define NkWindowAuditerDorsalCourant NkWindowAuditCurrentBackend
+#define NkWindowDeclarerIdentite NkWindowDeclareIdentity
+#define NkWindowIdentiteCalculee NkWindowComputedIdentity
+#define NkWindowIdentitePosee NkWindowSetIdentity
+#define NkWindowIdentitePourExecutable NkWindowIdentityForExecutable
+#define NkWindowNomExecutable NkWindowExecutableName
+#define NkWindowPropNom NkWindowPropName
+#define NkWindowRefuserUneFois NkWindowRefuseOnce
+#define NkWindowSegmentIdentite NkWindowIdentitySegment
+#define NkX11EmballerIcones NkX11WrapIcons
+#define NkX11RefuserIcone NkX11RefuseIcon
+#define NkXsContexte NkXsContext
+#define NkXsEmettreUtf8 NkXsEmitUtf8
+#define NkXsOuvrir NkXsOpen
+#define NkXsTexte NkXsText
+#define NkYCale NkSnappedY
+#define NkZoneNommee NkNamedZone
+#define Nk_CreaturePoids_Construction NK_CreaturePoids_Construction
+#define Nk_CreaturePoids_Rigide NK_CreaturePoids_Rigide
+#define Nk_CreatureSkinning_Lineaire NK_CreatureSkinning_Lineaire
+#define Nk_CreatureSkinning_QuaternionsDuaux NK_CreatureSkinning_Quaternions_Duaux
+#define Nk_ModParamType_Bool NK_ModParamType_Bool
+#define Nk_ModParamType_Float NK_ModParamType_Float
+#define Nk_ModParamType_Int NK_ModParamType_Int
+#define Nk_ModParamType_Vec3 NK_ModParamType_Vec3
+#define Nk_R32Auteur_Auto NK_R32Auteur_Auto
+#define Nk_R32Auteur_Humain NK_R32Auteur_Humain
+#define Nk_R32Auteur_Ia NK_R32Auteur_Ia
+#define Nk_R32Cause_Aucune NK_R32Cause_Aucune
+#define Nk_R32Cause_CibleVide NK_R32Cause_Cible_Vide
+#define Nk_R32Cause_DesignationInconnue NK_R32Cause_Designation_Inconnue
+#define Nk_R32Cause_DesignationPasEnG0 NK_R32Cause_Designation_Pas_En_G0
+#define Nk_R32Cause_GroupeInconnu NK_R32Cause_Groupe_Inconnu
+#define Nk_R32Cause_OperationEchouee NK_R32Cause_Operation_Echouee
+#define Nk_R32Cause_OsDisparu NK_R32Cause_OS_Disparu
+#define Nk_R32Cause_ReferenceChangeeHorsVersion NK_R32Cause_Reference_Changee_Hors_Version
+#define Nk_R32Cause_RejeuInterrompu NK_R32Cause_Rejeu_Interrompu
+#define Nk_R32Cause_RenommageAConfirmer NK_R32Cause_Renommage_A_Confirmer
+#define Nk_R32Cause_RenommageRefuse NK_R32Cause_Renommage_Refuse
+#define Nk_R32Genre_Adresse NK_R32Genre_Adresse
+#define Nk_R32Genre_Critere NK_R32Genre_Critere
+#define Nk_R32Genre_Groupe NK_R32Genre_Groupe
+#define Nk_R32Genre_Partie NK_R32Genre_Partie
+#define Nk_R32Lieu_BoutDebut NK_R32Lieu_Bout_Debut
+#define Nk_R32Lieu_BoutFin NK_R32Lieu_Bout_Fin
+#define Nk_R32Lieu_Tube NK_R32Lieu_Tube
+#define Nk_R32LigneeType_Coupe NK_R32LigneeType_Coupe
+#define Nk_R32LigneeType_Fusion NK_R32LigneeType_Fusion
+#define Nk_R32LigneeType_Renomme NK_R32LigneeType_Renomme
+#define Nk_R32LigneeType_Reoriente NK_R32LigneeType_Reoriente
+#define Nk_R32LigneeType_Supprime NK_R32LigneeType_Supprime
+#define Nk_R32Role_Base NK_R32Role_Base
+#define Nk_R32Role_Bout NK_R32Role_Bout
+#define Nk_R32Role_Flanc NK_R32Role_Flanc
+#define Nk_R32Statut_AConfirmer NK_R32Statut_A_Confirmer
+#define Nk_R32Statut_Appliquee NK_R32Statut_Appliquee
+#define Nk_R32Statut_Orpheline NK_R32Statut_Orpheline
+#define Nk_R32Statut_Reportee NK_R32Statut_Reportee
+#define Nk_R32Verbe_Deplacer NK_R32Verbe_Deplacer
+#define Nk_R32Verbe_Echelle NK_R32Verbe_Echelle
+#define Nk_R32Verbe_Extruder NK_R32Verbe_Extruder
+#define Nk_R32Verbe_Inserer NK_R32Verbe_Inserer
+#define Nk_R32Verbe_Supprimer NK_R32Verbe_Supprimer
+#define Nk_SceneSection_Entete NK_SceneSection_Entete
+#define Nk_SceneSection_Forme NK_SceneSection_Forme
+#define Nk_SceneSection_Squelette NK_SceneSection_Squelette
+#define Nk_SceneSection_Volumes NK_SceneSection_Volumes
+#define NkanimV3DuVingtNeuf NkanimV3OfTheTwentyNinth
+#define nkentseu_temoin_noms_additifs nkentseu_additive_names_witness
+
+#if defined(__clang__)
+#pragma clang deprecated(NK_25D, "ancien nom : NK_VfxDimension_25D")
+#pragma clang deprecated(NK_2D, "ancien nom : NK_VfxDimension_2D")
+#pragma clang deprecated(NK_3D, "ancien nom : NK_VfxDimension_3D")
+#pragma clang deprecated(NK_ABORT, "ancien nom : NK_AssertAction_Abort")
+#pragma clang deprecated(NK_ABOVE_THUMB, "ancien nom : NK_UISliderValuePlacement_Above_Thumb")
+#pragma clang deprecated(NK_ABSENTE, "ancien nom : NK_CallResult_Missing")
+#pragma clang deprecated(NK_ABSTRACT, "ancien nom : NK_MethodFlags_Abstract")
+#pragma clang deprecated(NK_ACCEL_STRUCT, "ancien nom : NK_SLBaseType_Accel_Struct")
+#pragma clang deprecated(NK_ACQREL, "ancien nom : NK_MemoryOrder_Acqrel")
+#pragma clang deprecated(NK_ACQUIRE, "ancien nom : NK_MemoryOrder_Acquire")
+#pragma clang deprecated(NK_ACTIVE, "ancien nom : NK_UIWidgetState_Active")
+#pragma clang deprecated(NK_AIDiagnosis_Ok, "ancien nom : NK_AIDiagnosis_OK")
+#pragma clang deprecated(NK_AI_ALBEDO, "ancien nom : NK_AIChannel_Albedo")
+#pragma clang deprecated(NK_AI_COLOR, "ancien nom : NK_AIChannel_Color")
+#pragma clang deprecated(NK_AI_CUSTOM, "ancien nom : NK_AIChannel_Custom")
+#pragma clang deprecated(NK_AI_DEPTH, "ancien nom : NK_AIChannel_Depth")
+#pragma clang deprecated(NK_AI_FP16, "ancien nom : NK_AIDataFormat_FP16")
+#pragma clang deprecated(NK_AI_FP32, "ancien nom : NK_AIDataFormat_FP32")
+#pragma clang deprecated(NK_AI_INSTANCE_ID, "ancien nom : NK_AIChannel_Instance_ID")
+#pragma clang deprecated(NK_AI_MOTION, "ancien nom : NK_AIChannel_Motion")
+#pragma clang deprecated(NK_AI_NONE, "ancien nom : NK_AIChannel_None")
+#pragma clang deprecated(NK_AI_NORMAL, "ancien nom : NK_AIChannel_Normal")
+#pragma clang deprecated(NK_AI_UINT8, "ancien nom : NK_AIDataFormat_Uint8")
+#pragma clang deprecated(NK_AJOUTER, "ancien nom : NK_Push_Add")
+#pragma clang deprecated(NK_ALL, "ancien nom : NK_SLStage_All")
+#pragma clang deprecated(NK_ALLOW_DOCK_CHILD, "ancien nom : NK_UIWindowFlags_Allow_Dock_Child")
+#pragma clang deprecated(NK_ALPHA_TEST, "ancien nom : NK_RenderQueue_Alpha_Test")
+#pragma clang deprecated(NK_ALWAYS_ON_TOP, "ancien nom : NK_UIWindowFlags_Always_On_Top")
+#pragma clang deprecated(NK_AMR_MR102, "ancien nom : NK_AmrMode_MR102")
+#pragma clang deprecated(NK_AMR_MR122, "ancien nom : NK_AmrMode_MR122")
+#pragma clang deprecated(NK_AMR_MR475, "ancien nom : NK_AmrMode_MR475")
+#pragma clang deprecated(NK_AMR_MR515, "ancien nom : NK_AmrMode_MR515")
+#pragma clang deprecated(NK_AMR_MR59, "ancien nom : NK_AmrMode_MR59")
+#pragma clang deprecated(NK_AMR_MR67, "ancien nom : NK_AmrMode_MR67")
+#pragma clang deprecated(NK_AMR_MR74, "ancien nom : NK_AmrMode_MR74")
+#pragma clang deprecated(NK_AMR_MR795, "ancien nom : NK_AmrMode_MR795")
+#pragma clang deprecated(NK_AMR_NO_DATA, "ancien nom : NK_AmrMode_No_Data")
+#pragma clang deprecated(NK_AMR_SID, "ancien nom : NK_AmrMode_SID")
+#pragma clang deprecated(NK_ANIME, "ancien nom : NK_MaterialType_Anime")
+#pragma clang deprecated(NK_ANNOTATION_BINDING, "ancien nom : NK_SLNodeKind_Annotation_Binding")
+#pragma clang deprecated(NK_ANNOTATION_BUILTIN, "ancien nom : NK_SLNodeKind_Annotation_Builtin")
+#pragma clang deprecated(NK_ANNOTATION_ENTRY, "ancien nom : NK_SLNodeKind_Annotation_Entry")
+#pragma clang deprecated(NK_ANNOTATION_LOCATION, "ancien nom : NK_SLNodeKind_Annotation_Location")
+#pragma clang deprecated(NK_ANNOTATION_STAGE, "ancien nom : NK_SLNodeKind_Annotation_Stage")
+#pragma clang deprecated(NK_ANTHROPIC, "ancien nom : NK_ProviderKind_Anthropic")
+#pragma clang deprecated(NK_AO, "ancien nom : NK_ViewMode_AO")
+#pragma clang deprecated(NK_ARCHIVIZ, "ancien nom : NK_MaterialType_Archiviz")
+#pragma clang deprecated(NK_ARM32, "ancien nom : NK_ArchitectureType_ARM32")
+#pragma clang deprecated(NK_ARM64, "ancien nom : NK_ArchitectureType_ARM64")
+#pragma clang deprecated(NK_ARM9, "ancien nom : NK_ArchitectureType_ARM9")
+#pragma clang deprecated(NK_ARRETE, "ancien nom : NK_TexAgentIssue_Stop")
+#pragma clang deprecated(NK_ARROW, "ancien nom : NK_UIMouseCursor_Arrow")
+#pragma clang deprecated(NK_AR_ANCHOR_PERSISTENT, "ancien nom : NK_ArAnchorMode_Persistent")
+#pragma clang deprecated(NK_AR_ANCHOR_TRACKED, "ancien nom : NK_ArAnchorMode_Tracked")
+#pragma clang deprecated(NK_AR_BGRA8, "ancien nom : NK_ArImageFormat_BGRA8")
+#pragma clang deprecated(NK_AR_GRAY8, "ancien nom : NK_ArImageFormat_Gray_8")
+#pragma clang deprecated(NK_AR_RGBA8, "ancien nom : NK_ArImageFormat_RGBA8")
+#pragma clang deprecated(NK_ASCII, "ancien nom : NK_EncodingType_ASCII")
+#pragma clang deprecated(NK_ASPHALT, "ancien nom : NK_RoadMaterial_Asphalt")
+#pragma clang deprecated(NK_ASPHALT_CRACK, "ancien nom : NK_RoadMaterial_Asphalt_Crack")
+#pragma clang deprecated(NK_ASSET_ANIMATION, "ancien nom : NK_UIAssetType_Animation")
+#pragma clang deprecated(NK_ASSET_AUDIO, "ancien nom : NK_UIAssetType_Audio")
+#pragma clang deprecated(NK_ASSET_FOLDER, "ancien nom : NK_UIAssetType_Folder")
+#pragma clang deprecated(NK_ASSET_FONT, "ancien nom : NK_UIAssetType_Font")
+#pragma clang deprecated(NK_ASSET_MATERIAL, "ancien nom : NK_UIAssetType_Material")
+#pragma clang deprecated(NK_ASSET_MESH, "ancien nom : NK_UIAssetType_Mesh")
+#pragma clang deprecated(NK_ASSET_PREFAB, "ancien nom : NK_UIAssetType_Prefab")
+#pragma clang deprecated(NK_ASSET_SCENE, "ancien nom : NK_UIAssetType_Scene")
+#pragma clang deprecated(NK_ASSET_SCRIPT, "ancien nom : NK_UIAssetType_Script")
+#pragma clang deprecated(NK_ASSET_TEXTURE, "ancien nom : NK_UIAssetType_Texture")
+#pragma clang deprecated(NK_ASSET_UNKNOWN, "ancien nom : NK_UIAssetType_Unknown")
+#pragma clang deprecated(NK_AT, "ancien nom : NK_SLTokenKind_At")
+#pragma clang deprecated(NK_ATOMES, "ancien nom : NK_ATOMS")
+#pragma clang deprecated(NK_ATOMS, "ancien nom : NK_MaterialP2D_Atoms")
+#pragma clang deprecated(NK_ATTENTE, "ancien nom : NK_OAuthDeviceState_Pending")
+#pragma clang deprecated(NK_AT_BINDING, "ancien nom : NK_SLTokenKind_At_Binding")
+#pragma clang deprecated(NK_AT_BUILTIN, "ancien nom : NK_SLTokenKind_At_Builtin")
+#pragma clang deprecated(NK_AT_ENTRY, "ancien nom : NK_SLTokenKind_At_Entry")
+#pragma clang deprecated(NK_AT_LOCATION, "ancien nom : NK_SLTokenKind_At_Location")
+#pragma clang deprecated(NK_AT_PUSH_CONSTANT, "ancien nom : NK_SLTokenKind_At_Push_Constant")
+#pragma clang deprecated(NK_AT_STAGE, "ancien nom : NK_SLTokenKind_At_Stage")
+#pragma clang deprecated(NK_AUDIO, "ancien nom : NK_MediaTrackType_Audio")
+#pragma clang deprecated(NK_AUTO_SIZE, "ancien nom : NK_UIWindowFlags_Auto_Size")
+#pragma clang deprecated(NK_A_INTRINSEQUE, "ancien nom : NK_HAS_INTRINSIC")
+#pragma clang deprecated(NK_AutoWeightMethod_Chaleur, "ancien nom : NK_AutoWeightMethod_Heat")
+#pragma clang deprecated(NK_AutoWeightMethod_Proximite, "ancien nom : NK_AutoWeightMethod_Proximity")
+#pragma clang deprecated(NK_AutoWeightMethod_Voxels_Geodesiques, "ancien nom : NK_AutoWeightMethod_Geodesic_Voxels")
+#pragma clang deprecated(NK_BACKGROUND, "ancien nom : NK_RenderQueue_Background")
+#pragma clang deprecated(NK_BAD_ALLOC, "ancien nom : NK_VectorError_Bad_Alloc")
+#pragma clang deprecated(NK_BALL_SOCKET, "ancien nom : NK_IKConstraintType_Ball_Socket")
+#pragma clang deprecated(NK_BELOW_THUMB, "ancien nom : NK_UISliderValuePlacement_Below_Thumb")
+#pragma clang deprecated(NK_BENDING, "ancien nom : NK_LinkKind2D_Bending")
+#pragma clang deprecated(NK_BICUBIC, "ancien nom : NK_ResizeFilter_Bicubic")
+#pragma clang deprecated(NK_BILINEAR, "ancien nom : NK_ResizeFilter_Bilinear")
+#pragma clang deprecated(NK_BIND_BONES_SSBO, "ancien nom : NK_ObjectBinding_Bones_SSBO")
+#pragma clang deprecated(NK_BIND_BRDF_LUT, "ancien nom : NK_FrameBinding_BRDF_LUT")
+#pragma clang deprecated(NK_BIND_CAMERA_UBO, "ancien nom : NK_FrameBinding_Camera_UBO")
+#pragma clang deprecated(NK_BIND_CLUSTERS_SSBO, "ancien nom : NK_FrameBinding_Clusters_SSBO")
+#pragma clang deprecated(NK_BIND_IBL_IRRADIANCE, "ancien nom : NK_FrameBinding_IBL_Irradiance")
+#pragma clang deprecated(NK_BIND_IBL_SPECULAR, "ancien nom : NK_FrameBinding_IBL_Specular")
+#pragma clang deprecated(NK_BIND_INSTANCE_SSBO, "ancien nom : NK_ObjectBinding_Instance_SSBO")
+#pragma clang deprecated(NK_BIND_LIGHTS_SSBO, "ancien nom : NK_FrameBinding_Lights_SSBO")
+#pragma clang deprecated(NK_BIND_LIGHTS_UBO, "ancien nom : NK_FrameBinding_Lights_UBO")
+#pragma clang deprecated(NK_BIND_OBJECT_UBO, "ancien nom : NK_ObjectBinding_Object_UBO")
+#pragma clang deprecated(NK_BIND_PBR_PARAMS, "ancien nom : NK_MaterialBinding_PBR_Params")
+#pragma clang deprecated(NK_BIND_PP_INPUT, "ancien nom : NK_PostProcessBinding_PP_Input")
+#pragma clang deprecated(NK_BIND_SHADOW_ATLAS, "ancien nom : NK_FrameBinding_Shadow_Atlas")
+#pragma clang deprecated(NK_BIND_TEX_ALBEDO, "ancien nom : NK_MaterialBinding_Tex_Albedo")
+#pragma clang deprecated(NK_BIND_TEX_AO, "ancien nom : NK_MaterialBinding_Tex_AO")
+#pragma clang deprecated(NK_BIND_TEX_EMISSIVE, "ancien nom : NK_MaterialBinding_Tex_Emissive")
+#pragma clang deprecated(NK_BIND_TEX_NORMAL, "ancien nom : NK_MaterialBinding_Tex_Normal")
+#pragma clang deprecated(NK_BIND_TEX_ORM, "ancien nom : NK_MaterialBinding_Tex_Orm")
+#pragma clang deprecated(NK_BIRD, "ancien nom : NK_Skeleton2DTemplate_Bird")
+#pragma clang deprecated(NK_BITANGENT, "ancien nom : NK_VertexAttr_Bitangent")
+#pragma clang deprecated(NK_BITUME, "ancien nom : NK_ASPHALT")
+#pragma clang deprecated(NK_BITUME_FISSURE, "ancien nom : NK_ASPHALT_CRACK")
+#pragma clang deprecated(NK_BLOCK, "ancien nom : NK_AsyncOverflowPolicy_Block")
+#pragma clang deprecated(NK_BMP, "ancien nom : NK_ImageFormat_BMP")
+#pragma clang deprecated(NK_BODY_CCD, "ancien nom : NK_BodyFlags_CCD")
+#pragma clang deprecated(NK_BODY_FIXED_ROT, "ancien nom : NK_BodyFlags_Fixed_Rot")
+#pragma clang deprecated(NK_BODY_NONE, "ancien nom : NK_BodyFlags_None")
+#pragma clang deprecated(NK_BODY_NO_GRAVITY, "ancien nom : NK_BodyFlags_No_Gravity")
+#pragma clang deprecated(NK_BODY_SLEEPING, "ancien nom : NK_BodyFlags_Sleeping")
+#pragma clang deprecated(NK_BODY_TRIGGER, "ancien nom : NK_BodyFlags_Trigger")
+#pragma clang deprecated(NK_BOITE, "ancien nom : NK_VfxZone_Box")
+#pragma clang deprecated(NK_BOLD, "ancien nom : NK_TextStyle_Bold")
+#pragma clang deprecated(NK_BOMBE, "ancien nom : NK_Shape_Bomb")
+#pragma clang deprecated(NK_BOOLEEN, "ancien nom : NK_ValueKind_Boolean")
+#pragma clang deprecated(NK_BORDER_WIDTH, "ancien nom : NK_StyleVar_Border_Width")
+#pragma clang deprecated(NK_BOTTOM, "ancien nom : NK_UIDockDrop_Bottom")
+#pragma clang deprecated(NK_BOUE, "ancien nom : NK_MUD")
+#pragma clang deprecated(NK_BOUNCE, "ancien nom : NK_InterpMode_Bounce")
+#pragma clang deprecated(NK_BOX2D, "ancien nom : NK_ShapeType_Box_2D")
+#pragma clang deprecated(NK_BOX3D, "ancien nom : NK_ShapeType_Box_3D")
+#pragma clang deprecated(NK_BRIDGE, "ancien nom : NK_PresetP2D_Bridge")
+#pragma clang deprecated(NK_BRUSH_ERR_BAD_NUMBER, "ancien nom : NK_BrushParse_Err_Bad_Number")
+#pragma clang deprecated(NK_BRUSH_ERR_MAGIC, "ancien nom : NK_BrushParse_Err_Magic")
+#pragma clang deprecated(NK_BRUSH_ERR_NO_NAME, "ancien nom : NK_BrushParse_Err_No_Name")
+#pragma clang deprecated(NK_BRUSH_ERR_OUT_OF_RANGE, "ancien nom : NK_BrushParse_Err_Out_Of_Range")
+#pragma clang deprecated(NK_BRUSH_ERR_UNKNOWN_FALLOFF, "ancien nom : NK_BrushParse_Err_Unknown_Falloff")
+#pragma clang deprecated(NK_BRUSH_ERR_UNKNOWN_OP, "ancien nom : NK_BrushParse_Err_Unknown_Op")
+#pragma clang deprecated(NK_BRUSH_ERR_VERSION, "ancien nom : NK_BrushParse_Err_Version")
+#pragma clang deprecated(NK_BRUSH_OK, "ancien nom : NK_BrushParse_OK")
+#pragma clang deprecated(NK_BSD, "ancien nom : NK_PlatformType_Bsd")
+#pragma clang deprecated(NK_BUFFER, "ancien nom : NK_SLStorageQual_Buffer")
+#pragma clang deprecated(NK_BUILTIN_FUNC, "ancien nom : NK_SLSymbolKind_Builtin_Func")
+#pragma clang deprecated(NK_BUILTIN_VAR, "ancien nom : NK_SLSymbolKind_Builtin_Var")
+#pragma clang deprecated(NK_BUTTON, "ancien nom : NK_UIWidgetType_Button")
+#pragma clang deprecated(NK_BUTTON_BG, "ancien nom : NK_StyleVar_Button_Bg")
+#pragma clang deprecated(NK_BUTTON_LARGE, "ancien nom : NK_UIWidgetType_Button_Large")
+#pragma clang deprecated(NK_BUTTON_SMALL, "ancien nom : NK_UIWidgetType_Button_Small")
+#pragma clang deprecated(NK_BUTTON_TEXT, "ancien nom : NK_StyleVar_Button_Text")
+#pragma clang deprecated(NK_BYTECODE, "ancien nom : NK_SLTarget_Bytecode")
+#pragma clang deprecated(NK_BenchMouse_MaximizeHover, "ancien nom : NK_BenchMouse_Maximize_Hover")
+#pragma clang deprecated(NK_BenchMouse_MaximizeLeave, "ancien nom : NK_BenchMouse_Maximize_Leave")
+#pragma clang deprecated(NK_BenchMouse_MaximizePress, "ancien nom : NK_BenchMouse_Maximize_Press")
+#pragma clang deprecated(NK_BenchMouse_MaximizeRelease, "ancien nom : NK_BenchMouse_Maximize_Release")
+#pragma clang deprecated(NK_BoneDisplay_Baton, "ancien nom : NK_BoneDisplay_Stick")
+#pragma clang deprecated(NK_BoneDisplay_Enveloppe, "ancien nom : NK_BoneDisplay_Envelope")
+#pragma clang deprecated(NK_BoneDisplay_Octaedre, "ancien nom : NK_BoneDisplay_Octahedral")
+#pragma clang deprecated(NK_BoneSide_Centre, "ancien nom : NK_BoneSide_Center")
+#pragma clang deprecated(NK_BoneSide_Droite, "ancien nom : NK_BoneSide_Right")
+#pragma clang deprecated(NK_BoneSide_Gauche, "ancien nom : NK_BoneSide_Left")
+#pragma clang deprecated(NK_BrushMode_Ajouter, "ancien nom : NK_BrushMode_Add")
+#pragma clang deprecated(NK_BrushMode_Lisser, "ancien nom : NK_BrushMode_Smooth")
+#pragma clang deprecated(NK_BrushMode_Remplacer, "ancien nom : NK_BrushMode_Replace")
+#pragma clang deprecated(NK_BrushMode_Soustraire, "ancien nom : NK_BrushMode_Subtract")
+#pragma clang deprecated(NK_CALAGE_MAX, "ancien nom : NK_SNAPPING_MAX")
+#pragma clang deprecated(NK_CAMERA_ERROR_BUSY, "ancien nom : NK_CameraErrorCode_Busy")
+#pragma clang deprecated(NK_CAMERA_ERROR_DISABLED, "ancien nom : NK_CameraErrorCode_Disabled")
+#pragma clang deprecated(NK_CAMERA_ERROR_INTERNAL, "ancien nom : NK_CameraErrorCode_Internal")
+#pragma clang deprecated(NK_CAMERA_ERROR_INTERRUPTED, "ancien nom : NK_CameraErrorCode_Interrupted")
+#pragma clang deprecated(NK_CAMERA_ERROR_NONE, "ancien nom : NK_CameraErrorCode_None")
+#pragma clang deprecated(NK_CAMERA_ERROR_NO_DEVICE, "ancien nom : NK_CameraErrorCode_No_Device")
+#pragma clang deprecated(NK_CAMERA_ERROR_PERMISSION, "ancien nom : NK_CameraErrorCode_Permission")
+#pragma clang deprecated(NK_CAMERA_FACING_ANY, "ancien nom : NK_CameraFacing_Any")
+#pragma clang deprecated(NK_CAMERA_FACING_BACK, "ancien nom : NK_CameraFacing_Back")
+#pragma clang deprecated(NK_CAMERA_FACING_EXTERNAL, "ancien nom : NK_CameraFacing_External")
+#pragma clang deprecated(NK_CAMERA_FACING_FRONT, "ancien nom : NK_CameraFacing_Front")
+#pragma clang deprecated(NK_CAMERA_PERMISSION_DENIED, "ancien nom : NK_CameraPermission_Denied")
+#pragma clang deprecated(NK_CAMERA_PERMISSION_DENIED_FOREVER, "ancien nom : NK_CameraPermission_Denied_Forever")
+#pragma clang deprecated(NK_CAMERA_PERMISSION_GRANTED, "ancien nom : NK_CameraPermission_Granted")
+#pragma clang deprecated(NK_CAMERA_PERMISSION_NOT_ASKED, "ancien nom : NK_CameraPermission_Not_Asked")
+#pragma clang deprecated(NK_CAMERA_PERMISSION_PENDING, "ancien nom : NK_CameraPermission_Pending")
+#pragma clang deprecated(NK_CAM_RES_4K, "ancien nom : NK_CameraResolution_4_K")
+#pragma clang deprecated(NK_CAM_RES_CUSTOM, "ancien nom : NK_CameraResolution_Custom")
+#pragma clang deprecated(NK_CAM_RES_FHD, "ancien nom : NK_CameraResolution_FHD")
+#pragma clang deprecated(NK_CAM_RES_HD, "ancien nom : NK_CameraResolution_HD")
+#pragma clang deprecated(NK_CAM_RES_QVGA, "ancien nom : NK_CameraResolution_QVGA")
+#pragma clang deprecated(NK_CAM_RES_VGA, "ancien nom : NK_CameraResolution_VGA")
+#pragma clang deprecated(NK_CAM_STATE_CLOSED, "ancien nom : NK_CameraState_Closed")
+#pragma clang deprecated(NK_CAM_STATE_ERROR, "ancien nom : NK_CameraState_Error")
+#pragma clang deprecated(NK_CAM_STATE_OPENING, "ancien nom : NK_CameraState_Opening")
+#pragma clang deprecated(NK_CAM_STATE_PAUSED, "ancien nom : NK_CameraState_Paused")
+#pragma clang deprecated(NK_CAM_STATE_RECORDING, "ancien nom : NK_CameraState_Recording")
+#pragma clang deprecated(NK_CAM_STATE_STREAMING, "ancien nom : NK_CameraState_Streaming")
+#pragma clang deprecated(NK_CANAL_ABSENT, "ancien nom : NK_TerrainStatut_Canal_Absent")
+#pragma clang deprecated(NK_CANVAS, "ancien nom : NK_UIWidgetType_Canvas")
+#pragma clang deprecated(NK_CAPSULE2D, "ancien nom : NK_ShapeType_Capsule_2D")
+#pragma clang deprecated(NK_CAPSULE3D, "ancien nom : NK_ShapeType_Capsule_3D")
+#pragma clang deprecated(NK_CARRE, "ancien nom : NK_Shape_Square")
+#pragma clang deprecated(NK_CAR_PAINT, "ancien nom : NK_MaterialType_Car_Paint")
+#pragma clang deprecated(NK_CB_ASSETS_SELECTED, "ancien nom : NK_UIContentBrowserEvent_Assets_Selected")
+#pragma clang deprecated(NK_CB_ASSET_DELETED, "ancien nom : NK_UIContentBrowserEvent_Asset_Deleted")
+#pragma clang deprecated(NK_CB_ASSET_DOUBLE_CLICKED, "ancien nom : NK_UIContentBrowserEvent_Asset_Double_Clicked")
+#pragma clang deprecated(NK_CB_ASSET_DRAGGED, "ancien nom : NK_UIContentBrowserEvent_Asset_Dragged")
+#pragma clang deprecated(NK_CB_ASSET_RENAMED, "ancien nom : NK_UIContentBrowserEvent_Asset_Renamed")
+#pragma clang deprecated(NK_CB_ASSET_SELECTED, "ancien nom : NK_UIContentBrowserEvent_Asset_Selected")
+#pragma clang deprecated(NK_CB_FOLDER_CHANGED, "ancien nom : NK_UIContentBrowserEvent_Folder_Changed")
+#pragma clang deprecated(NK_CB_NONE, "ancien nom : NK_UIContentBrowserEvent_None")
+#pragma clang deprecated(NK_CCD, "ancien nom : NK_IKMethod_CCD")
+#pragma clang deprecated(NK_CDATA, "ancien nom : NK_XMLNodeType_CDATA")
+#pragma clang deprecated(NK_CELT_ONLY, "ancien nom : NK_OpusMode_Celt_Only")
+#pragma clang deprecated(NK_CHAIN2D, "ancien nom : NK_ShapeType_Chain_2D")
+#pragma clang deprecated(NK_CHAMP_INVALIDE, "ancien nom : NK_SableStatut_Champ_Invalide")
+#pragma clang deprecated(NK_CHAR, "ancien nom : NK_PrimitiveType_Char")
+#pragma clang deprecated(NK_CHECKBOX, "ancien nom : NK_UIWidgetType_Checkbox")
+#pragma clang deprecated(NK_CHECKED, "ancien nom : NK_UIWidgetState_Checked")
+#pragma clang deprecated(NK_CHILD_WINDOW, "ancien nom : NK_UIWindowFlags_Child_Window")
+#pragma clang deprecated(NK_CHOIX, "ancien nom : NK_TexCategory_Choice")
+#pragma clang deprecated(NK_CINEMATIC, "ancien nom : NK_RenderQuality_Cinematic")
+#pragma clang deprecated(NK_CIRCLE2D, "ancien nom : NK_ShapeType_Circle_2D")
+#pragma clang deprecated(NK_CISAILLEMENT, "ancien nom : NK_SHEAR")
+#pragma clang deprecated(NK_CLASS, "ancien nom : NK_TypeCategory_Class")
+#pragma clang deprecated(NK_CLAUDE_CLI, "ancien nom : NK_ProviderKind_Claude_Cli")
+#pragma clang deprecated(NK_CLE_ABSENTE, "ancien nom : NK_AIDiagnosis_No_Key")
+#pragma clang deprecated(NK_CLE_REFUSEE, "ancien nom : NK_AIDiagnosis_Key_Refused")
+#pragma clang deprecated(NK_CLIENT_RPC, "ancien nom : NK_RPCType_Client_Rpc")
+#pragma clang deprecated(NK_CLIP_RECT, "ancien nom : NK_UIDrawCmdType_Clip_Rect")
+#pragma clang deprecated(NK_CLOSE_BUTTON, "ancien nom : NK_UIWidgetType_Close_Button")
+#pragma clang deprecated(NK_CLOTH, "ancien nom : NK_MaterialType_Cloth")
+#pragma clang deprecated(NK_COCOA, "ancien nom : NK_DisplayType_Cocoa")
+#pragma clang deprecated(NK_COLOR_BUTTON, "ancien nom : NK_UIWidgetType_Color_Button")
+#pragma clang deprecated(NK_COLOR_END, "ancien nom : NK_PatternToken_Color_End")
+#pragma clang deprecated(NK_COLOR_PICKER, "ancien nom : NK_UIWidgetType_Color_Picker")
+#pragma clang deprecated(NK_COLOR_RANGE_FULL, "ancien nom : NK_ColorRange_Full")
+#pragma clang deprecated(NK_COLOR_RANGE_UNKNOWN, "ancien nom : NK_ColorRange_Unknown")
+#pragma clang deprecated(NK_COLOR_RANGE_VIDEO, "ancien nom : NK_ColorRange_Video")
+#pragma clang deprecated(NK_COLOR_START, "ancien nom : NK_PatternToken_Color_Start")
+#pragma clang deprecated(NK_COLUMN, "ancien nom : NK_UILayoutType_Column")
+#pragma clang deprecated(NK_COLUMNS, "ancien nom : NK_ImageAxis_Columns")
+#pragma clang deprecated(NK_COMBO, "ancien nom : NK_UIWidgetType_Combo")
+#pragma clang deprecated(NK_COMBO_MULTI, "ancien nom : NK_UIWidgetType_Combo_Multi")
+#pragma clang deprecated(NK_COMMENT, "ancien nom : NK_XMLNodeType_Comment")
+#pragma clang deprecated(NK_COMPARER, "ancien nom : NK_Category_Compare")
+#pragma clang deprecated(NK_COMPOUND, "ancien nom : NK_ShapeType_Compound")
+#pragma clang deprecated(NK_CONE3D, "ancien nom : NK_ShapeType_Cone_3D")
+#pragma clang deprecated(NK_CONNECTION_DISCONNECTED, "ancien nom : NK_ConnectionState_Disconnected")
+#pragma clang deprecated(NK_CONNECTION_DISCONNECTING, "ancien nom : NK_ConnectionState_Disconnecting")
+#pragma clang deprecated(NK_CONNECTION_SYN_RECEIVED, "ancien nom : NK_ConnectionState_Syn_Received")
+#pragma clang deprecated(NK_CONNECTION_SYN_SENT, "ancien nom : NK_ConnectionState_Syn_Sent")
+#pragma clang deprecated(NK_CONNECTION_TIMED_OUT, "ancien nom : NK_ConnectionState_Timed_Out")
+#pragma clang deprecated(NK_CONSUME, "ancien nom : NK_MemoryOrder_Consume")
+#pragma clang deprecated(NK_CONTEXT_HINT_ALPHA_BITS, "ancien nom : NK_ContextHint_Alpha_Bits")
+#pragma clang deprecated(NK_CONTEXT_HINT_API, "ancien nom : NK_ContextHint_API")
+#pragma clang deprecated(NK_CONTEXT_HINT_BLUE_BITS, "ancien nom : NK_ContextHint_Blue_Bits")
+#pragma clang deprecated(NK_CONTEXT_HINT_DEBUG, "ancien nom : NK_ContextHint_Debug")
+#pragma clang deprecated(NK_CONTEXT_HINT_DEPTH_BITS, "ancien nom : NK_ContextHint_Depth_Bits")
+#pragma clang deprecated(NK_CONTEXT_HINT_DOUBLEBUFFER, "ancien nom : NK_ContextHint_Doublebuffer")
+#pragma clang deprecated(NK_CONTEXT_HINT_GREEN_BITS, "ancien nom : NK_ContextHint_Green_Bits")
+#pragma clang deprecated(NK_CONTEXT_HINT_MSAA_SAMPLES, "ancien nom : NK_ContextHint_MSAA_Samples")
+#pragma clang deprecated(NK_CONTEXT_HINT_PROFILE, "ancien nom : NK_ContextHint_Profile")
+#pragma clang deprecated(NK_CONTEXT_HINT_RED_BITS, "ancien nom : NK_ContextHint_Red_Bits")
+#pragma clang deprecated(NK_CONTEXT_HINT_STENCIL_BITS, "ancien nom : NK_ContextHint_Stencil_Bits")
+#pragma clang deprecated(NK_CONTEXT_HINT_STEREO, "ancien nom : NK_ContextHint_Stereo")
+#pragma clang deprecated(NK_CONTEXT_HINT_VERSION_MAJOR, "ancien nom : NK_ContextHint_Version_Major")
+#pragma clang deprecated(NK_CONTEXT_HINT_VERSION_MINOR, "ancien nom : NK_ContextHint_Version_Minor")
+#pragma clang deprecated(NK_CONTEXT_HINT_VSYNC, "ancien nom : NK_ContextHint_VSync")
+#pragma clang deprecated(NK_CONTEXT_MODE_GRAPHICS_CONTEXT, "ancien nom : NK_ContextMode_Graphics_Context")
+#pragma clang deprecated(NK_CONTEXT_MODE_SURFACE_ONLY, "ancien nom : NK_ContextMode_Surface_Only")
+#pragma clang deprecated(NK_CONTEXT_PROFILE_ANY, "ancien nom : NK_ContextProfile_Any")
+#pragma clang deprecated(NK_CONTEXT_PROFILE_COMPATIBILITY, "ancien nom : NK_ContextProfile_Compatibility")
+#pragma clang deprecated(NK_CONTEXT_PROFILE_CORE, "ancien nom : NK_ContextProfile_Core")
+#pragma clang deprecated(NK_CONTEXT_PROFILE_ES, "ancien nom : NK_ContextProfile_Es")
+#pragma clang deprecated(NK_CONTINUE, "ancien nom : NK_AssertAction_Continue")
+#pragma clang deprecated(NK_CONVEX3D, "ancien nom : NK_ShapeType_Convex_3D")
+#pragma clang deprecated(NK_CORDE, "ancien nom : NK_ROPE")
+#pragma clang deprecated(NK_CORNER_RADIUS, "ancien nom : NK_StyleVar_Corner_Radius")
+#pragma clang deprecated(NK_CORPS_MOU, "ancien nom : NK_SOFT_BODY")
+#pragma clang deprecated(NK_COULEURS, "ancien nom : NK_COLORS")
+#pragma clang deprecated(NK_COURBE_ACES, "ancien nom : NK_OperateurTons_Aces")
+#pragma clang deprecated(NK_COURBE_AUCUNE, "ancien nom : NK_OperateurTons_Aucune")
+#pragma clang deprecated(NK_COURBE_NEUTRE, "ancien nom : NK_OperateurTons_Neutre")
+#pragma clang deprecated(NK_COURBE_REINHARD, "ancien nom : NK_OperateurTons_Reinhard")
+#pragma clang deprecated(NK_CPLUSPLUS, "ancien nom : NK_SLTarget_Cplusplus")
+#pragma clang deprecated(NK_CREATURE, "ancien nom : NK_Skeleton2DTemplate_Creature")
+#pragma clang deprecated(NK_CREER, "ancien nom : NK_TexAIMode_Create")
+#pragma clang deprecated(NK_CRISTAL, "ancien nom : NK_CRYSTAL")
+#pragma clang deprecated(NK_CRITICAL, "ancien nom : NK_LogLevel_Critical")
+#pragma clang deprecated(NK_CRYSTAL, "ancien nom : NK_PresetP2D_Crystal")
+#pragma clang deprecated(NK_CULLED_BACKFACE, "ancien nom : NK_CullResult_Culled_Backface")
+#pragma clang deprecated(NK_CULLED_DISTANCE, "ancien nom : NK_CullResult_Culled_Distance")
+#pragma clang deprecated(NK_CULLED_FRUSTUM, "ancien nom : NK_CullResult_Culled_Frustum")
+#pragma clang deprecated(NK_CULLED_OCCLUSION, "ancien nom : NK_CullResult_Culled_Occlusion")
+#pragma clang deprecated(NK_CYLINDER3D, "ancien nom : NK_ShapeType_Cylinder_3D")
+#pragma clang deprecated(NK_DAMIER, "ancien nom : NK_CHECKER")
+#pragma clang deprecated(NK_DARKEN, "ancien nom : NK_BlendMode_Darken")
+#pragma clang deprecated(NK_DAY, "ancien nom : NK_PatternToken_Day")
+#pragma clang deprecated(NK_DEBUG_AO, "ancien nom : NK_MaterialType_Debug_AO")
+#pragma clang deprecated(NK_DEBUG_DEPTH, "ancien nom : NK_MaterialType_Debug_Depth")
+#pragma clang deprecated(NK_DEBUG_NORMALS, "ancien nom : NK_MaterialType_Debug_Normals")
+#pragma clang deprecated(NK_DEBUG_UV, "ancien nom : NK_MaterialType_Debug_UV")
+#pragma clang deprecated(NK_DECL_FUNCTION, "ancien nom : NK_SLNodeKind_Decl_Function")
+#pragma clang deprecated(NK_DECL_INPUT, "ancien nom : NK_SLNodeKind_Decl_Input")
+#pragma clang deprecated(NK_DECL_OUTPUT, "ancien nom : NK_SLNodeKind_Decl_Output")
+#pragma clang deprecated(NK_DECL_PARAM, "ancien nom : NK_SLNodeKind_Decl_Param")
+#pragma clang deprecated(NK_DECL_PUSH_CONSTANT, "ancien nom : NK_SLNodeKind_Decl_Push_Constant")
+#pragma clang deprecated(NK_DECL_STORAGE_BLOCK, "ancien nom : NK_SLNodeKind_Decl_Storage_Block")
+#pragma clang deprecated(NK_DECL_STRUCT, "ancien nom : NK_SLNodeKind_Decl_Struct")
+#pragma clang deprecated(NK_DECL_UNIFORM_BLOCK, "ancien nom : NK_SLNodeKind_Decl_Uniform_Block")
+#pragma clang deprecated(NK_DECL_VAR, "ancien nom : NK_SLNodeKind_Decl_Var")
+#pragma clang deprecated(NK_DEFERRED, "ancien nom : NK_PipelineMode_Deferred")
+#pragma clang deprecated(NK_DELAI, "ancien nom : NK_AIDiagnosis_Timeout")
+#pragma clang deprecated(NK_DENOISE_AUTO, "ancien nom : NK_DenoiserBackend_Auto")
+#pragma clang deprecated(NK_DENOISE_NRD, "ancien nom : NK_DenoiserBackend_NRD")
+#pragma clang deprecated(NK_DENOISE_OIDN, "ancien nom : NK_DenoiserBackend_OIDN")
+#pragma clang deprecated(NK_DENOISE_SPATIAL, "ancien nom : NK_DenoiserBackend_Spatial")
+#pragma clang deprecated(NK_DENOISE_TAA, "ancien nom : NK_DenoiserBackend_TAA")
+#pragma clang deprecated(NK_DEPTH, "ancien nom : NK_ViewMode_Depth")
+#pragma clang deprecated(NK_DIFF_COURBE, "ancien nom : NK_DIFF_CURVE")
+#pragma clang deprecated(NK_DIFF_SOUS, "ancien nom : NK_DIFF_SUB")
+#pragma clang deprecated(NK_DIMENSIONS_INCOMPATIBLES, "ancien nom : NK_SableStatut_Dimensions_Incompatibles")
+#pragma clang deprecated(NK_DIRECTIONAL, "ancien nom : NK_LightType_Directional")
+#pragma clang deprecated(NK_DIRECTX, "ancien nom : NK_GraphicsAPI_Directx")
+#pragma clang deprecated(NK_DISABLED, "ancien nom : NK_UIWidgetState_Disabled")
+#pragma clang deprecated(NK_DMAT2, "ancien nom : NK_SLBaseType_Dmat_2")
+#pragma clang deprecated(NK_DMAT3, "ancien nom : NK_SLBaseType_Dmat_3")
+#pragma clang deprecated(NK_DMAT4, "ancien nom : NK_SLBaseType_Dmat_4")
+#pragma clang deprecated(NK_DOCUMENT, "ancien nom : NK_XMLNodeType_Document")
+#pragma clang deprecated(NK_DOUCE, "ancien nom : NK_VfxShape_Soft")
+#pragma clang deprecated(NK_DRAGONFLYBSD, "ancien nom : NK_PlatformType_Dragonflybsd")
+#pragma clang deprecated(NK_DRAWABLE_2D, "ancien nom : NK_DrawableCategory_2D")
+#pragma clang deprecated(NK_DRAWABLE_DEBUG, "ancien nom : NK_DrawableCategory_Debug")
+#pragma clang deprecated(NK_DRAWABLE_OPAQUE, "ancien nom : NK_DrawableCategory_Opaque")
+#pragma clang deprecated(NK_DRAWABLE_TRANSPARENT, "ancien nom : NK_DrawableCategory_Transparent")
+#pragma clang deprecated(NK_DRAWABLE_VFX, "ancien nom : NK_DrawableCategory_VFX")
+#pragma clang deprecated(NK_DROP_NEWEST, "ancien nom : NK_AsyncOverflowPolicy_Drop_Newest")
+#pragma clang deprecated(NK_DROP_OLDEST, "ancien nom : NK_AsyncOverflowPolicy_Drop_Oldest")
+#pragma clang deprecated(NK_DVEC2, "ancien nom : NK_SLBaseType_Dvec_2")
+#pragma clang deprecated(NK_DVEC3, "ancien nom : NK_SLBaseType_Dvec_3")
+#pragma clang deprecated(NK_DVEC4, "ancien nom : NK_SLBaseType_Dvec_4")
+#pragma clang deprecated(NK_EASE_IN_OUT, "ancien nom : NK_InterpMode_Ease_In_Out")
+#pragma clang deprecated(NK_EAU, "ancien nom : NK_WATER")
+#pragma clang deprecated(NK_EGL_CONFIG, "ancien nom : NK_SurfaceHintKey_EGL_Config")
+#pragma clang deprecated(NK_EGL_DISPLAY, "ancien nom : NK_SurfaceHintKey_EGL_Display")
+#pragma clang deprecated(NK_ELASTIC, "ancien nom : NK_InterpMode_Elastic")
+#pragma clang deprecated(NK_ELEMENT, "ancien nom : NK_XMLNodeType_Element")
+#pragma clang deprecated(NK_EMISSIVE, "ancien nom : NK_MaterialType_Emissive")
+#pragma clang deprecated(NK_EMOTION_ANGER, "ancien nom : NK_Emotion_Anger")
+#pragma clang deprecated(NK_EMOTION_COUNT, "ancien nom : NK_Emotion_Count")
+#pragma clang deprecated(NK_EMOTION_DISGUST, "ancien nom : NK_Emotion_Disgust")
+#pragma clang deprecated(NK_EMOTION_FEAR, "ancien nom : NK_Emotion_Fear")
+#pragma clang deprecated(NK_EMOTION_JOY, "ancien nom : NK_Emotion_Joy")
+#pragma clang deprecated(NK_EMOTION_NEUTRAL, "ancien nom : NK_Emotion_Neutral")
+#pragma clang deprecated(NK_EMOTION_SADNESS, "ancien nom : NK_Emotion_Sadness")
+#pragma clang deprecated(NK_EMOTION_SURPRISE, "ancien nom : NK_Emotion_Surprise")
+#pragma clang deprecated(NK_EMPILER, "ancien nom : NK_PUSH")
+#pragma clang deprecated(NK_EMSCRIPTEN, "ancien nom : NK_PlatformType_Emscripten")
+#pragma clang deprecated(NK_ENCORE, "ancien nom : NK_TexAIState_Still")
+#pragma clang deprecated(NK_ENC_MACROMAN, "ancien nom : NK_BaseEnc_Mac_Roman")
+#pragma clang deprecated(NK_ENC_NONE, "ancien nom : NK_BaseEnc_None")
+#pragma clang deprecated(NK_ENC_STANDARD, "ancien nom : NK_BaseEnc_Standard")
+#pragma clang deprecated(NK_ENC_WINANSI, "ancien nom : NK_BaseEnc_Win_Ansi")
+#pragma clang deprecated(NK_END_OF_FILE, "ancien nom : NK_SLTokenKind_End_Of_File")
+#pragma clang deprecated(NK_ENTITE, "ancien nom : NK_ValueKind_Entity")
+#pragma clang deprecated(NK_ENTREE, "ancien nom : NK_INPUT")
+#pragma clang deprecated(NK_ENTRY, "ancien nom : NK_ShaderAnnotationKind_Entry")
+#pragma clang deprecated(NK_ENV_HDR_FILE, "ancien nom : NK_EnvSource_HDR_File")
+#pragma clang deprecated(NK_ENV_NONE, "ancien nom : NK_EnvSource_None")
+#pragma clang deprecated(NK_ENV_PROCEDURAL, "ancien nom : NK_EnvSource_Procedural")
+#pragma clang deprecated(NK_ERR_ALREADY_EXISTS, "ancien nom : NK_RResult_Err_Already_Exists")
+#pragma clang deprecated(NK_ERR_BAD_FORMAT, "ancien nom : NK_RResult_Err_Bad_Format")
+#pragma clang deprecated(NK_ERR_COMPILE_FAILED, "ancien nom : NK_RResult_Err_Compile_Failed")
+#pragma clang deprecated(NK_ERR_DEVICE_LOST, "ancien nom : NK_RResult_Err_Device_Lost")
+#pragma clang deprecated(NK_ERR_DEVICE_REMOVED, "ancien nom : NK_RResult_Err_Device_Removed")
+#pragma clang deprecated(NK_ERR_INVALID_ARGUMENT, "ancien nom : NK_RResult_Err_Invalid_Argument")
+#pragma clang deprecated(NK_ERR_INVALID_DEVICE, "ancien nom : NK_RResult_Err_Invalid_Device")
+#pragma clang deprecated(NK_ERR_INVALID_HANDLE, "ancien nom : NK_RResult_Err_Invalid_Handle")
+#pragma clang deprecated(NK_ERR_IO, "ancien nom : NK_RResult_Err_IO")
+#pragma clang deprecated(NK_ERR_LINK_FAILED, "ancien nom : NK_RResult_Err_Link_Failed")
+#pragma clang deprecated(NK_ERR_NOT_FOUND, "ancien nom : NK_RResult_Err_Not_Found")
+#pragma clang deprecated(NK_ERR_NOT_SUPPORTED, "ancien nom : NK_RResult_Err_Not_Supported")
+#pragma clang deprecated(NK_ERR_OUT_OF_MEMORY, "ancien nom : NK_RResult_Err_Out_Of_Memory")
+#pragma clang deprecated(NK_ERR_UNKNOWN, "ancien nom : NK_RResult_Err_Unknown")
+#pragma clang deprecated(NK_ERR_VALIDATION_FAILED, "ancien nom : NK_RResult_Err_Validation_Failed")
+#pragma clang deprecated(NK_EVICTING, "ancien nom : NK_StreamState_Evicting")
+#pragma clang deprecated(NK_EV_MUT_CLOSED, "ancien nom : NK_ClipEventMutation_Closed")
+#pragma clang deprecated(NK_EV_MUT_NONE, "ancien nom : NK_ClipEventMutation_None")
+#pragma clang deprecated(NK_EV_MUT_NO_LOOP, "ancien nom : NK_ClipEventMutation_No_Loop")
+#pragma clang deprecated(NK_EXACT, "ancien nom : NK_GarmentCollision_Exact")
+#pragma clang deprecated(NK_EXPIRE, "ancien nom : NK_OAuthDeviceState_Expired")
+#pragma clang deprecated(NK_EXPR_ASSIGN, "ancien nom : NK_SLNodeKind_Expr_Assign")
+#pragma clang deprecated(NK_EXPR_BINARY, "ancien nom : NK_SLNodeKind_Expr_Binary")
+#pragma clang deprecated(NK_EXPR_CALL, "ancien nom : NK_SLNodeKind_Expr_Call")
+#pragma clang deprecated(NK_EXPR_CAST, "ancien nom : NK_SLNodeKind_Expr_Cast")
+#pragma clang deprecated(NK_EXPR_IDENT, "ancien nom : NK_SLNodeKind_Expr_Ident")
+#pragma clang deprecated(NK_EXPR_INDEX, "ancien nom : NK_SLNodeKind_Expr_Index")
+#pragma clang deprecated(NK_EXPR_LITERAL, "ancien nom : NK_SLNodeKind_Expr_Literal")
+#pragma clang deprecated(NK_EXPR_MEMBER, "ancien nom : NK_SLNodeKind_Expr_Member")
+#pragma clang deprecated(NK_EXPR_TERNARY, "ancien nom : NK_SLNodeKind_Expr_Ternary")
+#pragma clang deprecated(NK_EXPR_UNARY, "ancien nom : NK_SLNodeKind_Expr_Unary")
+#pragma clang deprecated(NK_EXR, "ancien nom : NK_ImageFormat_EXR")
+#pragma clang deprecated(NK_EmbeddedFontId_Deja_Vu_Sans_Mono, "ancien nom : NK_EmbeddedFontId_DejaVu_Sans_Mono")
+#pragma clang deprecated(NK_EncodingType_UTF16_Be, "ancien nom : NK_EncodingType_UTF16_BE")
+#pragma clang deprecated(NK_EncodingType_UTF16_Le, "ancien nom : NK_EncodingType_UTF16_LE")
+#pragma clang deprecated(NK_EncodingType_UTF32_Be, "ancien nom : NK_EncodingType_UTF32_BE")
+#pragma clang deprecated(NK_EncodingType_UTF32_Le, "ancien nom : NK_EncodingType_UTF32_LE")
+#pragma clang deprecated(NK_Etat_Fermeture, "ancien nom : NK_State_Closing")
+#pragma clang deprecated(NK_Etat_Mort, "ancien nom : NK_State_Dead")
+#pragma clang deprecated(NK_Etat_Ouvert, "ancien nom : NK_State_Open")
+#pragma clang deprecated(NK_Etat_Ouverture, "ancien nom : NK_State_Opening")
+#pragma clang deprecated(NK_FABRIK, "ancien nom : NK_IKMethod_Fabrik")
+#pragma clang deprecated(NK_FAITE, "ancien nom : NK_CallResult_Done")
+#pragma clang deprecated(NK_FALLBACK_USED, "ancien nom : NK_RResult_Fallback_Used")
+#pragma clang deprecated(NK_FALLOFF_CONSTANT, "ancien nom : NK_SculptFalloffKind_Constant")
+#pragma clang deprecated(NK_FALLOFF_COUNT, "ancien nom : NK_SculptFalloffKind_Count")
+#pragma clang deprecated(NK_FALLOFF_LINEAR, "ancien nom : NK_SculptFalloffKind_Linear")
+#pragma clang deprecated(NK_FALLOFF_SHARP, "ancien nom : NK_SculptFalloffKind_Sharp")
+#pragma clang deprecated(NK_FALLOFF_SMOOTH, "ancien nom : NK_SculptFalloffKind_Smooth")
+#pragma clang deprecated(NK_FALLOFF_SPHERE, "ancien nom : NK_SculptFalloffKind_Sphere")
+#pragma clang deprecated(NK_FATAL, "ancien nom : NK_LogLevel_Fatal")
+#pragma clang deprecated(NK_FB, "ancien nom : NK_OpusBandwidth_Fb")
+#pragma clang deprecated(NK_FBIK, "ancien nom : NK_IKMethod_FBIK")
+#pragma clang deprecated(NK_FBM_MULTI, "ancien nom : NK_UIFBMode_Multi")
+#pragma clang deprecated(NK_FBM_OPEN, "ancien nom : NK_UIFBMode_Open")
+#pragma clang deprecated(NK_FBM_SAVE, "ancien nom : NK_UIFBMode_Save")
+#pragma clang deprecated(NK_FBM_SELECT_DIR, "ancien nom : NK_UIFBMode_Select_Dir")
+#pragma clang deprecated(NK_FBS_DATE, "ancien nom : NK_UIFBSortCol_Date")
+#pragma clang deprecated(NK_FBS_NAME, "ancien nom : NK_UIFBSortCol_Name")
+#pragma clang deprecated(NK_FBS_SIZE, "ancien nom : NK_UIFBSortCol_Size")
+#pragma clang deprecated(NK_FBS_TYPE, "ancien nom : NK_UIFBSortCol_Type")
+#pragma clang deprecated(NK_FBVM_ICONS_LARGE, "ancien nom : NK_UIFBViewMode_Icons_Large")
+#pragma clang deprecated(NK_FBVM_ICONS_SMALL, "ancien nom : NK_UIFBViewMode_Icons_Small")
+#pragma clang deprecated(NK_FBVM_LIST, "ancien nom : NK_UIFBViewMode_List")
+#pragma clang deprecated(NK_FBVM_TILES, "ancien nom : NK_UIFBViewMode_Tiles")
+#pragma clang deprecated(NK_FB_CANCELLED, "ancien nom : NK_UIFileBrowserEvent_Cancelled")
+#pragma clang deprecated(NK_FB_CREATE_DIR, "ancien nom : NK_UIFileBrowserEvent_Create_Dir")
+#pragma clang deprecated(NK_FB_CREATE_FILE, "ancien nom : NK_UIFileBrowserEvent_Create_File")
+#pragma clang deprecated(NK_FB_DELETE_PERMANENT, "ancien nom : NK_UIFileBrowserEvent_Delete_Permanent")
+#pragma clang deprecated(NK_FB_DELETE_REQUESTED, "ancien nom : NK_UIFileBrowserEvent_Delete_Requested")
+#pragma clang deprecated(NK_FB_DIR_CHANGED, "ancien nom : NK_UIFileBrowserEvent_Dir_Changed")
+#pragma clang deprecated(NK_FB_DIR_SELECTED, "ancien nom : NK_UIFileBrowserEvent_Dir_Selected")
+#pragma clang deprecated(NK_FB_DND_DROP, "ancien nom : NK_UIFileBrowserEvent_Dnd_Drop")
+#pragma clang deprecated(NK_FB_FILES_SELECTED, "ancien nom : NK_UIFileBrowserEvent_Files_Selected")
+#pragma clang deprecated(NK_FB_FILE_SELECTED, "ancien nom : NK_UIFileBrowserEvent_File_Selected")
+#pragma clang deprecated(NK_FB_NONE, "ancien nom : NK_UIFileBrowserEvent_None")
+#pragma clang deprecated(NK_FB_RENAME_COMMITTED, "ancien nom : NK_UIFileBrowserEvent_Rename_Committed")
+#pragma clang deprecated(NK_FB_SAVE_CONFIRMED, "ancien nom : NK_UIFileBrowserEvent_Save_Confirmed")
+#pragma clang deprecated(NK_FEUILLES, "ancien nom : NK_LEAVES")
+#pragma clang deprecated(NK_FIT_CROP, "ancien nom : NK_ResizePolicy_Fit_Crop")
+#pragma clang deprecated(NK_FIT_LETTERBOX, "ancien nom : NK_ResizePolicy_Fit_Letterbox")
+#pragma clang deprecated(NK_FIXED, "ancien nom : NK_UIConstraint_Fixed")
+#pragma clang deprecated(NK_FLAC, "ancien nom : NK_MediaContainer_FLAC")
+#pragma clang deprecated(NK_FLAQUE, "ancien nom : NK_PUDDLE")
+#pragma clang deprecated(NK_FLEXION, "ancien nom : NK_BENDING")
+#pragma clang deprecated(NK_FLOAT32, "ancien nom : NK_TypeCategory_Float_32")
+#pragma clang deprecated(NK_FLOAT64, "ancien nom : NK_TypeCategory_Float_64")
+#pragma clang deprecated(NK_FOCUSED, "ancien nom : NK_UIWidgetState_Focused")
+#pragma clang deprecated(NK_FOLIAGE, "ancien nom : NK_MaterialType_Foliage")
+#pragma clang deprecated(NK_FOLLOW_WINDOW, "ancien nom : NK_ResizePolicy_Follow_Window")
+#pragma clang deprecated(NK_FORMAT_INCONNU, "ancien nom : NK_TerrainStatut_Format_Inconnu")
+#pragma clang deprecated(NK_FORME, "ancien nom : NK_TexFamily_Shape")
+#pragma clang deprecated(NK_FORMES, "ancien nom : NK_SHAPES")
+#pragma clang deprecated(NK_FORWARD, "ancien nom : NK_PipelineMode_Forward")
+#pragma clang deprecated(NK_FORWARD_PLUS, "ancien nom : NK_PipelineMode_Forward_Plus")
+#pragma clang deprecated(NK_FREEBSD, "ancien nom : NK_PlatformType_Freebsd")
+#pragma clang deprecated(NK_FT_DIRECTORY, "ancien nom : NK_UIFileType_Directory")
+#pragma clang deprecated(NK_FT_FILE, "ancien nom : NK_UIFileType_File")
+#pragma clang deprecated(NK_FT_SYMLINK, "ancien nom : NK_UIFileType_Symlink")
+#pragma clang deprecated(NK_FT_UNKNOWN, "ancien nom : NK_UIFileType_Unknown")
+#pragma clang deprecated(NK_FUSEAU, "ancien nom : NK_Shape_Spindle")
+#pragma clang deprecated(NK_FieldType_Mat_4, "ancien nom : NK_FieldType_Mat4")
+#pragma clang deprecated(NK_FieldType_Vec_2, "ancien nom : NK_FieldType_Vec2")
+#pragma clang deprecated(NK_FieldType_Vec_3, "ancien nom : NK_FieldType_Vec3")
+#pragma clang deprecated(NK_FieldType_Vec_4, "ancien nom : NK_FieldType_Vec4")
+#pragma clang deprecated(NK_FontKind_Vector_Cff, "ancien nom : NK_FontKind_Vector_CFF")
+#pragma clang deprecated(NK_GARMENT_CAPE, "ancien nom : NK_GarmentKind_Cape")
+#pragma clang deprecated(NK_GARMENT_CHEMISE, "ancien nom : NK_GARMENT_SHIRT")
+#pragma clang deprecated(NK_GARMENT_COUNT, "ancien nom : NK_GarmentKind_Count")
+#pragma clang deprecated(NK_GARMENT_DRESS, "ancien nom : NK_GarmentKind_Dress")
+#pragma clang deprecated(NK_GARMENT_FOULARD, "ancien nom : NK_GARMENT_SCARF")
+#pragma clang deprecated(NK_GARMENT_JUPE, "ancien nom : NK_GARMENT_SKIRT")
+#pragma clang deprecated(NK_GARMENT_PANTALON, "ancien nom : NK_GARMENT_TROUSERS")
+#pragma clang deprecated(NK_GARMENT_ROBE, "ancien nom : NK_GARMENT_DRESS")
+#pragma clang deprecated(NK_GARMENT_SCARF, "ancien nom : NK_GarmentKind_Scarf")
+#pragma clang deprecated(NK_GARMENT_SHIRT, "ancien nom : NK_GarmentKind_Shirt")
+#pragma clang deprecated(NK_GARMENT_SKIRT, "ancien nom : NK_GarmentKind_Skirt")
+#pragma clang deprecated(NK_GARMENT_TROUSERS, "ancien nom : NK_GarmentKind_Trousers")
+#pragma clang deprecated(NK_GARMENT_TSHIRT, "ancien nom : NK_GarmentKind_Tshirt")
+#pragma clang deprecated(NK_GELEE, "ancien nom : NK_JELLY")
+#pragma clang deprecated(NK_GIF, "ancien nom : NK_ImageFormat_GIF")
+#pragma clang deprecated(NK_GIZMO_AXIS_ALL, "ancien nom : NK_UIGizmoAxisMask_All")
+#pragma clang deprecated(NK_GIZMO_AXIS_NONE, "ancien nom : NK_UIGizmoAxisMask_None")
+#pragma clang deprecated(NK_GIZMO_AXIS_X, "ancien nom : NK_UIGizmoAxisMask_X")
+#pragma clang deprecated(NK_GIZMO_AXIS_Y, "ancien nom : NK_UIGizmoAxisMask_Y")
+#pragma clang deprecated(NK_GIZMO_AXIS_Z, "ancien nom : NK_UIGizmoAxisMask_Z")
+#pragma clang deprecated(NK_GLASS, "ancien nom : NK_MaterialType_Glass")
+#pragma clang deprecated(NK_GLOBAL_ROOT, "ancien nom : NK_PathTargetMode_Global_Root")
+#pragma clang deprecated(NK_GLOW_2D, "ancien nom : NK_MaterialType_Glow_2D")
+#pragma clang deprecated(NK_GLSL, "ancien nom : NK_SLTarget_GLSL")
+#pragma clang deprecated(NK_GLSL_VULKAN, "ancien nom : NK_SLTarget_GLSL_Vulkan")
+#pragma clang deprecated(NK_GLX_FB_CONFIG_PTR, "ancien nom : NK_SurfaceHintKey_GLX_Fb_Config_Ptr")
+#pragma clang deprecated(NK_GLX_VISUAL_ID, "ancien nom : NK_SurfaceHintKey_GLX_Visual_ID")
+#pragma clang deprecated(NK_GRAINE, "ancien nom : NK_SEED")
+#pragma clang deprecated(NK_GRAVEL, "ancien nom : NK_RoadMaterial_Gravel")
+#pragma clang deprecated(NK_GRAVIER, "ancien nom : NK_GRAVEL")
+#pragma clang deprecated(NK_GRAVITE_NORMALE, "ancien nom : NK_NORMAL_GRAVITY")
+#pragma clang deprecated(NK_GRAY8, "ancien nom : NK_ImagePixelFormat_Gray8")
+#pragma clang deprecated(NK_GRAY_A16, "ancien nom : NK_ImagePixelFormat_Gray_A16")
+#pragma clang deprecated(NK_GRID, "ancien nom : NK_UILayoutType_Grid")
+#pragma clang deprecated(NK_GROW, "ancien nom : NK_UIConstraint_Grow")
+#pragma clang deprecated(NK_GUI_ETAT_AUCUN, "ancien nom : NK_GUI_STATE_NONE")
+#pragma clang deprecated(NK_GUI_ETAT_COCHE, "ancien nom : NK_GUI_STATE_CHECKED")
+#pragma clang deprecated(NK_GUI_ETAT_COUNT, "ancien nom : NK_GUI_STATE_COUNT")
+#pragma clang deprecated(NK_GUI_ETAT_ENFONCE, "ancien nom : NK_GUI_STATE_PRESSED")
+#pragma clang deprecated(NK_GUI_ETAT_GRISE, "ancien nom : NK_GUI_STATE_DISABLED")
+#pragma clang deprecated(NK_GUI_ETAT_HORS_VUE, "ancien nom : NK_GUI_STATE_OUT_OF_VIEW")
+#pragma clang deprecated(NK_GUI_ETAT_MIXTE, "ancien nom : NK_GUI_STATE_MIXED")
+#pragma clang deprecated(NK_GUI_ETAT_OUVERT, "ancien nom : NK_GUI_STATE_OPEN")
+#pragma clang deprecated(NK_GUI_ETAT_REPLIE, "ancien nom : NK_GUI_STATE_COLLAPSED")
+#pragma clang deprecated(NK_GUI_ETAT_SELECTION, "ancien nom : NK_GUI_STATE_SELECTED")
+#pragma clang deprecated(NK_GUI_ETAT_SURVOLE, "ancien nom : NK_GUI_STATE_HOVERED")
+#pragma clang deprecated(NK_GUI_ETAT_VIDE, "ancien nom : NK_GUI_STATE_EMPTY")
+#pragma clang deprecated(NK_GraphIssue_Ok, "ancien nom : NK_GraphIssue_OK")
+#pragma clang deprecated(NK_GroupError_Ok, "ancien nom : NK_GroupError_OK")
+#pragma clang deprecated(NK_HAIR, "ancien nom : NK_MaterialType_Hair")
+#pragma clang deprecated(NK_HALF, "ancien nom : NK_SLBaseType_Half")
+#pragma clang deprecated(NK_HAMPES_MAX, "ancien nom : NK_STEMS_MAX")
+#pragma clang deprecated(NK_HAND, "ancien nom : NK_UIMouseCursor_Hand")
+#pragma clang deprecated(NK_HARMONYOS, "ancien nom : NK_PlatformType_Harmonyos")
+#pragma clang deprecated(NK_HARMONY_OS, "ancien nom : NK_DisplayType_Harmony_OS")
+#pragma clang deprecated(NK_HASH, "ancien nom : NK_SLTokenKind_Hash")
+#pragma clang deprecated(NK_HAUT, "ancien nom : NK_Push_Top")
+#pragma clang deprecated(NK_HAUTEUR, "ancien nom : NK_HEIGHT")
+#pragma clang deprecated(NK_HB_CHEST, "ancien nom : NK_HumanBone_Chest")
+#pragma clang deprecated(NK_HB_COUNT, "ancien nom : NK_HumanBone_Count")
+#pragma clang deprecated(NK_HB_HEAD, "ancien nom : NK_HumanBone_Head")
+#pragma clang deprecated(NK_HB_HEAD_TOP, "ancien nom : NK_HumanBone_Head_Top")
+#pragma clang deprecated(NK_HB_HIPS, "ancien nom : NK_HumanBone_Hips")
+#pragma clang deprecated(NK_HB_L_FOOT, "ancien nom : NK_HumanBone_L_Foot")
+#pragma clang deprecated(NK_HB_L_FOREARM, "ancien nom : NK_HumanBone_L_Forearm")
+#pragma clang deprecated(NK_HB_L_HAND, "ancien nom : NK_HumanBone_L_Hand")
+#pragma clang deprecated(NK_HB_L_LOWER_LEG, "ancien nom : NK_HumanBone_L_Lower_Leg")
+#pragma clang deprecated(NK_HB_L_SHOULDER, "ancien nom : NK_HumanBone_L_Shoulder")
+#pragma clang deprecated(NK_HB_L_UPPER_ARM, "ancien nom : NK_HumanBone_L_Upper_ARM")
+#pragma clang deprecated(NK_HB_L_UPPER_LEG, "ancien nom : NK_HumanBone_L_Upper_Leg")
+#pragma clang deprecated(NK_HB_NECK, "ancien nom : NK_HumanBone_Neck")
+#pragma clang deprecated(NK_HB_R_FOOT, "ancien nom : NK_HumanBone_R_Foot")
+#pragma clang deprecated(NK_HB_R_FOREARM, "ancien nom : NK_HumanBone_R_Forearm")
+#pragma clang deprecated(NK_HB_R_HAND, "ancien nom : NK_HumanBone_R_Hand")
+#pragma clang deprecated(NK_HB_R_LOWER_LEG, "ancien nom : NK_HumanBone_R_Lower_Leg")
+#pragma clang deprecated(NK_HB_R_SHOULDER, "ancien nom : NK_HumanBone_R_Shoulder")
+#pragma clang deprecated(NK_HB_R_UPPER_ARM, "ancien nom : NK_HumanBone_R_Upper_ARM")
+#pragma clang deprecated(NK_HB_R_UPPER_LEG, "ancien nom : NK_HumanBone_R_Upper_Leg")
+#pragma clang deprecated(NK_HB_SPINE, "ancien nom : NK_HumanBone_Spine")
+#pragma clang deprecated(NK_HDR, "ancien nom : NK_ImageFormat_HDR")
+#pragma clang deprecated(NK_HEIGHTFIELD3D, "ancien nom : NK_ShapeType_Heightfield_3D")
+#pragma clang deprecated(NK_HIGH, "ancien nom : NK_RenderQuality_High")
+#pragma clang deprecated(NK_HIGHP, "ancien nom : NK_SLPrecision_Highp")
+#pragma clang deprecated(NK_HINGE, "ancien nom : NK_IKConstraintType_Hinge")
+#pragma clang deprecated(NK_HLSL, "ancien nom : NK_SLTarget_HLSL")
+#pragma clang deprecated(NK_HLSL_DX11, "ancien nom : NK_SLTarget_HLSL_DX11")
+#pragma clang deprecated(NK_HLSL_DX12, "ancien nom : NK_SLTarget_HLSL_DX12")
+#pragma clang deprecated(NK_HOUR, "ancien nom : NK_PatternToken_Hour")
+#pragma clang deprecated(NK_HOVERED, "ancien nom : NK_UIWidgetState_Hovered")
+#pragma clang deprecated(NK_HTTP_DELETE, "ancien nom : NK_HTTPMethod_Delete")
+#pragma clang deprecated(NK_HTTP_GET, "ancien nom : NK_HTTPMethod_Get")
+#pragma clang deprecated(NK_HTTP_HEAD, "ancien nom : NK_HTTPMethod_Head")
+#pragma clang deprecated(NK_HTTP_PATCH, "ancien nom : NK_HTTPMethod_Patch")
+#pragma clang deprecated(NK_HTTP_POST, "ancien nom : NK_HTTPMethod_Post")
+#pragma clang deprecated(NK_HTTP_PUT, "ancien nom : NK_HTTPMethod_Put")
+#pragma clang deprecated(NK_HUMANOID, "ancien nom : NK_Skeleton2DTemplate_Humanoid")
+#pragma clang deprecated(NK_HUMANOID_PROFILE, "ancien nom : NK_Skeleton2DTemplate_Humanoid_Profile")
+#pragma clang deprecated(NK_HYBRID, "ancien nom : NK_OpusMode_Hybrid")
+#pragma clang deprecated(NK_IA_SERVICE_PORT, "ancien nom : NK_AI_SERVICE_PORT")
+#pragma clang deprecated(NK_ICO, "ancien nom : NK_ImageFormat_ICO")
+#pragma clang deprecated(NK_IDENT, "ancien nom : NK_SLTokenKind_Ident")
+#pragma clang deprecated(NK_IDENTITE_WIN32, "ancien nom : NK_IDENTITY_WIN32")
+#pragma clang deprecated(NK_IGNORE, "ancien nom : NK_AssertAction_Ignore")
+#pragma clang deprecated(NK_IGNORE_ALL, "ancien nom : NK_AssertAction_Ignore_All")
+#pragma clang deprecated(NK_IIMAGE1D, "ancien nom : NK_SLBaseType_Iimage_1D")
+#pragma clang deprecated(NK_IIMAGE2D, "ancien nom : NK_SLBaseType_Iimage_2D")
+#pragma clang deprecated(NK_IIMAGE2D_ARRAY, "ancien nom : NK_SLBaseType_Iimage_2D_Array")
+#pragma clang deprecated(NK_IIMAGE3D, "ancien nom : NK_SLBaseType_Iimage_3D")
+#pragma clang deprecated(NK_IIMAGE_CUBE, "ancien nom : NK_SLBaseType_Iimage_Cube")
+#pragma clang deprecated(NK_IK_EFFECTOR, "ancien nom : NK_PathTargetMode_IK_Effector")
+#pragma clang deprecated(NK_ILLISIBLE, "ancien nom : NK_AIDiagnosis_Unreadable")
+#pragma clang deprecated(NK_IMAGE1D, "ancien nom : NK_SLBaseType_Image_1D")
+#pragma clang deprecated(NK_IMAGE2D, "ancien nom : NK_SLBaseType_Image_2D")
+#pragma clang deprecated(NK_IMAGE2D_ARRAY, "ancien nom : NK_SLBaseType_Image_2D_Array")
+#pragma clang deprecated(NK_IMAGE3D, "ancien nom : NK_SLBaseType_Image_3D")
+#pragma clang deprecated(NK_IMAGE_CUBE, "ancien nom : NK_SLBaseType_Image_Cube")
+#pragma clang deprecated(NK_IMAGE_INVALIDE, "ancien nom : NK_TerrainStatut_Image_Invalide")
+#pragma clang deprecated(NK_IMAGE_TROP_PETITE, "ancien nom : NK_TerrainStatut_Image_Trop_Petite")
+#pragma clang deprecated(NK_IN, "ancien nom : NK_SLStorageQual_In")
+#pragma clang deprecated(NK_INFLATE, "ancien nom : NK_SculptBrushMode_Inflate")
+#pragma clang deprecated(NK_INFO, "ancien nom : NK_LogLevel_Info")
+#pragma clang deprecated(NK_INOUT, "ancien nom : NK_SLStorageQual_Inout")
+#pragma clang deprecated(NK_INPUT_FLOAT, "ancien nom : NK_UIWidgetType_Input_Float")
+#pragma clang deprecated(NK_INPUT_INT, "ancien nom : NK_UIWidgetType_Input_Int")
+#pragma clang deprecated(NK_INPUT_MULTILINE, "ancien nom : NK_UIWidgetType_Input_Multiline")
+#pragma clang deprecated(NK_INPUT_TEXT, "ancien nom : NK_UIWidgetType_Input_Text")
+#pragma clang deprecated(NK_INT16, "ancien nom : NK_TypeCategory_Int_16")
+#pragma clang deprecated(NK_INT32, "ancien nom : NK_TypeCategory_Int_32")
+#pragma clang deprecated(NK_INT64, "ancien nom : NK_TypeCategory_Int_64")
+#pragma clang deprecated(NK_INT8, "ancien nom : NK_TypeCategory_Int_8")
+#pragma clang deprecated(NK_INTEGER_SCALE, "ancien nom : NK_ResizePolicy_Integer_Scale")
+#pragma clang deprecated(NK_INVALID_ARGUMENT, "ancien nom : NK_VectorError_Invalid_Argument")
+#pragma clang deprecated(NK_IN_BACK, "ancien nom : NK_Ease_In_Back")
+#pragma clang deprecated(NK_IN_BOUNCE, "ancien nom : NK_Ease_In_Bounce")
+#pragma clang deprecated(NK_IN_CUBIC, "ancien nom : NK_Ease_In_Cubic")
+#pragma clang deprecated(NK_IN_ELASTIC, "ancien nom : NK_Ease_In_Elastic")
+#pragma clang deprecated(NK_IN_EXPO, "ancien nom : NK_Ease_In_Expo")
+#pragma clang deprecated(NK_IN_LABEL, "ancien nom : NK_UISliderValuePlacement_In_Label")
+#pragma clang deprecated(NK_IN_MUT_LINEAR, "ancien nom : NK_InertializeMutation_Linear")
+#pragma clang deprecated(NK_IN_MUT_NONE, "ancien nom : NK_InertializeMutation_None")
+#pragma clang deprecated(NK_IN_MUT_NO_OFFSET, "ancien nom : NK_InertializeMutation_No_Offset")
+#pragma clang deprecated(NK_IN_MUT_NO_SHORTEN, "ancien nom : NK_InertializeMutation_No_Shorten")
+#pragma clang deprecated(NK_IN_OUT_BACK, "ancien nom : NK_Ease_In_Out_Back")
+#pragma clang deprecated(NK_IN_OUT_BOUNCE, "ancien nom : NK_Ease_In_Out_Bounce")
+#pragma clang deprecated(NK_IN_OUT_CUBIC, "ancien nom : NK_Ease_In_Out_Cubic")
+#pragma clang deprecated(NK_IN_OUT_ELASTIC, "ancien nom : NK_Ease_In_Out_Elastic")
+#pragma clang deprecated(NK_IN_OUT_EXPO, "ancien nom : NK_Ease_In_Out_Expo")
+#pragma clang deprecated(NK_IN_OUT_QUAD, "ancien nom : NK_Ease_In_Out_Quad")
+#pragma clang deprecated(NK_IN_OUT_QUART, "ancien nom : NK_Ease_In_Out_Quart")
+#pragma clang deprecated(NK_IN_OUT_SINE, "ancien nom : NK_Ease_In_Out_Sine")
+#pragma clang deprecated(NK_IN_QUAD, "ancien nom : NK_Ease_In_Quad")
+#pragma clang deprecated(NK_IN_QUART, "ancien nom : NK_Ease_In_Quart")
+#pragma clang deprecated(NK_IN_SINE, "ancien nom : NK_Ease_In_Sine")
+#pragma clang deprecated(NK_IOS, "ancien nom : NK_PlatformType_iOS")
+#pragma clang deprecated(NK_IP_V4, "ancien nom : NK_Family_V4")
+#pragma clang deprecated(NK_IP_V6, "ancien nom : NK_Family_V6")
+#pragma clang deprecated(NK_ISAMPLER1D, "ancien nom : NK_SLBaseType_Isampler_1D")
+#pragma clang deprecated(NK_ISAMPLER2D, "ancien nom : NK_SLBaseType_Isampler_2D")
+#pragma clang deprecated(NK_ISAMPLER2D_ARRAY, "ancien nom : NK_SLBaseType_Isampler_2D_Array")
+#pragma clang deprecated(NK_ISAMPLER3D, "ancien nom : NK_SLBaseType_Isampler_3D")
+#pragma clang deprecated(NK_ISAMPLER_CUBE, "ancien nom : NK_SLBaseType_Isampler_Cube")
+#pragma clang deprecated(NK_ISAMPLER_CUBE_ARRAY, "ancien nom : NK_SLBaseType_Isampler_Cube_Array")
+#pragma clang deprecated(NK_ITALIC, "ancien nom : NK_TextStyle_Italic")
+#pragma clang deprecated(NK_ITEM_SPACING, "ancien nom : NK_StyleVar_Item_Spacing")
+#pragma clang deprecated(NK_IVEC2, "ancien nom : NK_SLBaseType_Ivec_2")
+#pragma clang deprecated(NK_IVEC3, "ancien nom : NK_SLBaseType_Ivec_3")
+#pragma clang deprecated(NK_IVEC4, "ancien nom : NK_SLBaseType_Ivec_4")
+#pragma clang deprecated(NK_ImagePixelFormat_Gray8, "ancien nom : NK_ImagePixelFormat_Gray_8")
+#pragma clang deprecated(NK_ImagePixelFormat_RGB96F, "ancien nom : NK_ImagePixelFormat_RGB96_F")
+#pragma clang deprecated(NK_ImagePixelFormat_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128_F")
+#pragma clang deprecated(NK_JOINTS, "ancien nom : NK_VertexAttr_Joints")
+#pragma clang deprecated(NK_JPEG, "ancien nom : NK_ImageFormat_JPEG")
+#pragma clang deprecated(NK_JsonKind_Array, "ancien nom : NK_JsonDoc_Array")
+#pragma clang deprecated(NK_JsonKind_Boolean, "ancien nom : NK_JsonDoc_Boolean")
+#pragma clang deprecated(NK_JsonKind_Null, "ancien nom : NK_JsonDoc_Null")
+#pragma clang deprecated(NK_JsonKind_Number, "ancien nom : NK_JsonDoc_Number")
+#pragma clang deprecated(NK_JsonKind_Object, "ancien nom : NK_JsonDoc_Object")
+#pragma clang deprecated(NK_JsonKind_String, "ancien nom : NK_JsonDoc_String")
+#pragma clang deprecated(NK_KW_ACCEL_STRUCT, "ancien nom : NK_SLTokenKind_Kw_Accel_Struct")
+#pragma clang deprecated(NK_KW_BOOL, "ancien nom : NK_SLTokenKind_Kw_Bool")
+#pragma clang deprecated(NK_KW_BREAK, "ancien nom : NK_SLTokenKind_Kw_Break")
+#pragma clang deprecated(NK_KW_BUFFER, "ancien nom : NK_SLTokenKind_Kw_Buffer")
+#pragma clang deprecated(NK_KW_BUILTIN_FRAGCOORD, "ancien nom : NK_SLTokenKind_Kw_Builtin_Fragcoord")
+#pragma clang deprecated(NK_KW_BUILTIN_FRAGDEPTH, "ancien nom : NK_SLTokenKind_Kw_Builtin_Fragdepth")
+#pragma clang deprecated(NK_KW_BUILTIN_FRONTFACING, "ancien nom : NK_SLTokenKind_Kw_Builtin_Frontfacing")
+#pragma clang deprecated(NK_KW_BUILTIN_GLOBALINVID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Globalinvid")
+#pragma clang deprecated(NK_KW_BUILTIN_INSTANCEID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Instanceid")
+#pragma clang deprecated(NK_KW_BUILTIN_LOCALINVID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Localinvid")
+#pragma clang deprecated(NK_KW_BUILTIN_POSITION, "ancien nom : NK_SLTokenKind_Kw_Builtin_Position")
+#pragma clang deprecated(NK_KW_BUILTIN_VERTEXID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Vertexid")
+#pragma clang deprecated(NK_KW_BUILTIN_WORKINVID, "ancien nom : NK_SLTokenKind_Kw_Builtin_Workinvid")
+#pragma clang deprecated(NK_KW_BVEC2, "ancien nom : NK_SLTokenKind_Kw_Bvec_2")
+#pragma clang deprecated(NK_KW_BVEC3, "ancien nom : NK_SLTokenKind_Kw_Bvec_3")
+#pragma clang deprecated(NK_KW_BVEC4, "ancien nom : NK_SLTokenKind_Kw_Bvec_4")
+#pragma clang deprecated(NK_KW_CASE, "ancien nom : NK_SLTokenKind_Kw_Case")
+#pragma clang deprecated(NK_KW_CONST, "ancien nom : NK_SLTokenKind_Kw_Const")
+#pragma clang deprecated(NK_KW_CONTINUE, "ancien nom : NK_SLTokenKind_Kw_Continue")
+#pragma clang deprecated(NK_KW_DEFAULT, "ancien nom : NK_SLTokenKind_Kw_Default")
+#pragma clang deprecated(NK_KW_DISCARD, "ancien nom : NK_SLTokenKind_Kw_Discard")
+#pragma clang deprecated(NK_KW_DMAT2, "ancien nom : NK_SLTokenKind_Kw_Dmat_2")
+#pragma clang deprecated(NK_KW_DMAT3, "ancien nom : NK_SLTokenKind_Kw_Dmat_3")
+#pragma clang deprecated(NK_KW_DMAT4, "ancien nom : NK_SLTokenKind_Kw_Dmat_4")
+#pragma clang deprecated(NK_KW_DO, "ancien nom : NK_SLTokenKind_Kw_Do")
+#pragma clang deprecated(NK_KW_DOUBLE, "ancien nom : NK_SLTokenKind_Kw_Double")
+#pragma clang deprecated(NK_KW_DVEC2, "ancien nom : NK_SLTokenKind_Kw_Dvec_2")
+#pragma clang deprecated(NK_KW_DVEC3, "ancien nom : NK_SLTokenKind_Kw_Dvec_3")
+#pragma clang deprecated(NK_KW_DVEC4, "ancien nom : NK_SLTokenKind_Kw_Dvec_4")
+#pragma clang deprecated(NK_KW_ELSE, "ancien nom : NK_SLTokenKind_Kw_Else")
+#pragma clang deprecated(NK_KW_FLAT, "ancien nom : NK_SLTokenKind_Kw_Flat")
+#pragma clang deprecated(NK_KW_FLOAT, "ancien nom : NK_SLTokenKind_Kw_Float")
+#pragma clang deprecated(NK_KW_FOR, "ancien nom : NK_SLTokenKind_Kw_For")
+#pragma clang deprecated(NK_KW_HALF, "ancien nom : NK_SLTokenKind_Kw_Half")
+#pragma clang deprecated(NK_KW_HIGHP, "ancien nom : NK_SLTokenKind_Kw_Highp")
+#pragma clang deprecated(NK_KW_IF, "ancien nom : NK_SLTokenKind_Kw_If")
+#pragma clang deprecated(NK_KW_IIMAGE1D, "ancien nom : NK_SLTokenKind_Kw_Iimage_1D")
+#pragma clang deprecated(NK_KW_IIMAGE2D, "ancien nom : NK_SLTokenKind_Kw_Iimage_2D")
+#pragma clang deprecated(NK_KW_IIMAGE2D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Iimage_2D_Array")
+#pragma clang deprecated(NK_KW_IIMAGE3D, "ancien nom : NK_SLTokenKind_Kw_Iimage_3D")
+#pragma clang deprecated(NK_KW_IIMAGECUBE, "ancien nom : NK_SLTokenKind_Kw_Iimagecube")
+#pragma clang deprecated(NK_KW_IMAGE1D, "ancien nom : NK_SLTokenKind_Kw_Image_1D")
+#pragma clang deprecated(NK_KW_IMAGE2D, "ancien nom : NK_SLTokenKind_Kw_Image_2D")
+#pragma clang deprecated(NK_KW_IMAGE2D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Image_2D_Array")
+#pragma clang deprecated(NK_KW_IMAGE3D, "ancien nom : NK_SLTokenKind_Kw_Image_3D")
+#pragma clang deprecated(NK_KW_IMAGECUBE, "ancien nom : NK_SLTokenKind_Kw_Imagecube")
+#pragma clang deprecated(NK_KW_IN, "ancien nom : NK_SLTokenKind_Kw_In")
+#pragma clang deprecated(NK_KW_INOUT, "ancien nom : NK_SLTokenKind_Kw_Inout")
+#pragma clang deprecated(NK_KW_INT, "ancien nom : NK_SLTokenKind_Kw_Int")
+#pragma clang deprecated(NK_KW_INVARIANT, "ancien nom : NK_SLTokenKind_Kw_Invariant")
+#pragma clang deprecated(NK_KW_ISAMPLER1D, "ancien nom : NK_SLTokenKind_Kw_Isampler_1D")
+#pragma clang deprecated(NK_KW_ISAMPLER2D, "ancien nom : NK_SLTokenKind_Kw_Isampler_2D")
+#pragma clang deprecated(NK_KW_ISAMPLER2D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Isampler_2D_Array")
+#pragma clang deprecated(NK_KW_ISAMPLER3D, "ancien nom : NK_SLTokenKind_Kw_Isampler_3D")
+#pragma clang deprecated(NK_KW_ISAMPLERCUBE, "ancien nom : NK_SLTokenKind_Kw_Isamplercube")
+#pragma clang deprecated(NK_KW_ISAMPLERCUBE_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Isamplercube_Array")
+#pragma clang deprecated(NK_KW_IVEC2, "ancien nom : NK_SLTokenKind_Kw_Ivec_2")
+#pragma clang deprecated(NK_KW_IVEC3, "ancien nom : NK_SLTokenKind_Kw_Ivec_3")
+#pragma clang deprecated(NK_KW_IVEC4, "ancien nom : NK_SLTokenKind_Kw_Ivec_4")
+#pragma clang deprecated(NK_KW_LAYOUT, "ancien nom : NK_SLTokenKind_Kw_Layout")
+#pragma clang deprecated(NK_KW_LOCAL_SIZE_X, "ancien nom : NK_SLTokenKind_Kw_Local_Size_X")
+#pragma clang deprecated(NK_KW_LOCAL_SIZE_Y, "ancien nom : NK_SLTokenKind_Kw_Local_Size_Y")
+#pragma clang deprecated(NK_KW_LOCAL_SIZE_Z, "ancien nom : NK_SLTokenKind_Kw_Local_Size_Z")
+#pragma clang deprecated(NK_KW_LOWP, "ancien nom : NK_SLTokenKind_Kw_Lowp")
+#pragma clang deprecated(NK_KW_MAT2, "ancien nom : NK_SLTokenKind_Kw_Mat2")
+#pragma clang deprecated(NK_KW_MAT2X2, "ancien nom : NK_SLTokenKind_Kw_Mat2_X2")
+#pragma clang deprecated(NK_KW_MAT2X3, "ancien nom : NK_SLTokenKind_Kw_Mat2_X3")
+#pragma clang deprecated(NK_KW_MAT2X4, "ancien nom : NK_SLTokenKind_Kw_Mat2_X4")
+#pragma clang deprecated(NK_KW_MAT3, "ancien nom : NK_SLTokenKind_Kw_Mat3")
+#pragma clang deprecated(NK_KW_MAT3X2, "ancien nom : NK_SLTokenKind_Kw_Mat3_X2")
+#pragma clang deprecated(NK_KW_MAT3X3, "ancien nom : NK_SLTokenKind_Kw_Mat3_X3")
+#pragma clang deprecated(NK_KW_MAT3X4, "ancien nom : NK_SLTokenKind_Kw_Mat3_X4")
+#pragma clang deprecated(NK_KW_MAT4, "ancien nom : NK_SLTokenKind_Kw_Mat4")
+#pragma clang deprecated(NK_KW_MAT4X2, "ancien nom : NK_SLTokenKind_Kw_Mat4_X2")
+#pragma clang deprecated(NK_KW_MAT4X3, "ancien nom : NK_SLTokenKind_Kw_Mat4_X3")
+#pragma clang deprecated(NK_KW_MAT4X4, "ancien nom : NK_SLTokenKind_Kw_Mat4_X4")
+#pragma clang deprecated(NK_KW_MEDIUMP, "ancien nom : NK_SLTokenKind_Kw_Mediump")
+#pragma clang deprecated(NK_KW_NOPERSPECTIVE, "ancien nom : NK_SLTokenKind_Kw_Noperspective")
+#pragma clang deprecated(NK_KW_OUT, "ancien nom : NK_SLTokenKind_Kw_Out")
+#pragma clang deprecated(NK_KW_PUSH_CONSTANT, "ancien nom : NK_SLTokenKind_Kw_Push_Constant")
+#pragma clang deprecated(NK_KW_RAY_QUERY, "ancien nom : NK_SLTokenKind_Kw_Ray_Query")
+#pragma clang deprecated(NK_KW_RETURN, "ancien nom : NK_SLTokenKind_Kw_Return")
+#pragma clang deprecated(NK_KW_SAMPLER1D, "ancien nom : NK_SLTokenKind_Kw_Sampler_1D")
+#pragma clang deprecated(NK_KW_SAMPLER1D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Sampler_1D_Array")
+#pragma clang deprecated(NK_KW_SAMPLER2D, "ancien nom : NK_SLTokenKind_Kw_Sampler_2D")
+#pragma clang deprecated(NK_KW_SAMPLER2DMS, "ancien nom : NK_SLTokenKind_Kw_Sampler_2_Dms")
+#pragma clang deprecated(NK_KW_SAMPLER2D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Sampler_2D_Array")
+#pragma clang deprecated(NK_KW_SAMPLER2D_ARRAY_SHADOW, "ancien nom : NK_SLTokenKind_Kw_Sampler_2D_Array_Shadow")
+#pragma clang deprecated(NK_KW_SAMPLER2D_SHADOW, "ancien nom : NK_SLTokenKind_Kw_Sampler_2D_Shadow")
+#pragma clang deprecated(NK_KW_SAMPLER3D, "ancien nom : NK_SLTokenKind_Kw_Sampler_3D")
+#pragma clang deprecated(NK_KW_SAMPLERCUBE, "ancien nom : NK_SLTokenKind_Kw_Samplercube")
+#pragma clang deprecated(NK_KW_SAMPLERCUBE_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Samplercube_Array")
+#pragma clang deprecated(NK_KW_SAMPLERCUBE_ARRAY_SHADOW, "ancien nom : NK_SLTokenKind_Kw_Samplercube_Array_Shadow")
+#pragma clang deprecated(NK_KW_SAMPLERCUBE_SHADOW, "ancien nom : NK_SLTokenKind_Kw_Samplercube_Shadow")
+#pragma clang deprecated(NK_KW_SHARED, "ancien nom : NK_SLTokenKind_Kw_Shared")
+#pragma clang deprecated(NK_KW_SMOOTH, "ancien nom : NK_SLTokenKind_Kw_Smooth")
+#pragma clang deprecated(NK_KW_STRUCT, "ancien nom : NK_SLTokenKind_Kw_Struct")
+#pragma clang deprecated(NK_KW_SWITCH, "ancien nom : NK_SLTokenKind_Kw_Switch")
+#pragma clang deprecated(NK_KW_UIMAGE1D, "ancien nom : NK_SLTokenKind_Kw_Uimage_1D")
+#pragma clang deprecated(NK_KW_UIMAGE2D, "ancien nom : NK_SLTokenKind_Kw_Uimage_2D")
+#pragma clang deprecated(NK_KW_UIMAGE2D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Uimage_2D_Array")
+#pragma clang deprecated(NK_KW_UIMAGE3D, "ancien nom : NK_SLTokenKind_Kw_Uimage_3D")
+#pragma clang deprecated(NK_KW_UIMAGECUBE, "ancien nom : NK_SLTokenKind_Kw_Uimagecube")
+#pragma clang deprecated(NK_KW_UINT, "ancien nom : NK_SLTokenKind_Kw_Uint")
+#pragma clang deprecated(NK_KW_UNIFORM, "ancien nom : NK_SLTokenKind_Kw_Uniform")
+#pragma clang deprecated(NK_KW_USAMPLER1D, "ancien nom : NK_SLTokenKind_Kw_Usampler_1D")
+#pragma clang deprecated(NK_KW_USAMPLER2D, "ancien nom : NK_SLTokenKind_Kw_Usampler_2D")
+#pragma clang deprecated(NK_KW_USAMPLER2D_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Usampler_2D_Array")
+#pragma clang deprecated(NK_KW_USAMPLER3D, "ancien nom : NK_SLTokenKind_Kw_Usampler_3D")
+#pragma clang deprecated(NK_KW_USAMPLERCUBE, "ancien nom : NK_SLTokenKind_Kw_Usamplercube")
+#pragma clang deprecated(NK_KW_USAMPLERCUBE_ARRAY, "ancien nom : NK_SLTokenKind_Kw_Usamplercube_Array")
+#pragma clang deprecated(NK_KW_UVEC2, "ancien nom : NK_SLTokenKind_Kw_Uvec_2")
+#pragma clang deprecated(NK_KW_UVEC3, "ancien nom : NK_SLTokenKind_Kw_Uvec_3")
+#pragma clang deprecated(NK_KW_UVEC4, "ancien nom : NK_SLTokenKind_Kw_Uvec_4")
+#pragma clang deprecated(NK_KW_VEC2, "ancien nom : NK_SLTokenKind_Kw_Vec2")
+#pragma clang deprecated(NK_KW_VEC3, "ancien nom : NK_SLTokenKind_Kw_Vec3")
+#pragma clang deprecated(NK_KW_VEC4, "ancien nom : NK_SLTokenKind_Kw_Vec4")
+#pragma clang deprecated(NK_KW_VOID, "ancien nom : NK_SLTokenKind_Kw_Void")
+#pragma clang deprecated(NK_KW_WHILE, "ancien nom : NK_SLTokenKind_Kw_While")
+#pragma clang deprecated(NK_KW_WORKGROUP, "ancien nom : NK_SLTokenKind_Kw_Workgroup")
+#pragma clang deprecated(NK_LABEL, "ancien nom : NK_UIWidgetType_Label")
+#pragma clang deprecated(NK_LABEL_LARGE, "ancien nom : NK_UIWidgetType_Label_Large")
+#pragma clang deprecated(NK_LABEL_SMALL, "ancien nom : NK_UIWidgetType_Label_Small")
+#pragma clang deprecated(NK_LANCZOS3, "ancien nom : NK_ResizeFilter_Lanczos3")
+#pragma clang deprecated(NK_LATERITE, "ancien nom : NK_RoadMaterial_Laterite")
+#pragma clang deprecated(NK_LATIN1, "ancien nom : NK_EncodingType_Latin_1")
+#pragma clang deprecated(NK_LAYERED, "ancien nom : NK_MaterialType_Layered")
+#pragma clang deprecated(NK_LAYERED_V1, "ancien nom : NK_MaterialType_Layered_V1")
+#pragma clang deprecated(NK_LAYER_MASK_CONSTANT, "ancien nom : NK_LayerMaskSource_Constant")
+#pragma clang deprecated(NK_LAYER_MASK_LAYER_ALPHA, "ancien nom : NK_LayerMaskSource_Layer_Alpha")
+#pragma clang deprecated(NK_LAYER_MASK_TEX_A, "ancien nom : NK_LayerMaskSource_Tex_A")
+#pragma clang deprecated(NK_LAYER_MASK_TEX_B, "ancien nom : NK_LayerMaskSource_Tex_B")
+#pragma clang deprecated(NK_LAYER_MASK_TEX_G, "ancien nom : NK_LayerMaskSource_Tex_G")
+#pragma clang deprecated(NK_LAYER_MASK_TEX_R, "ancien nom : NK_LayerMaskSource_Tex_R")
+#pragma clang deprecated(NK_LAYER_MASK_UV_X, "ancien nom : NK_LayerMaskSource_UV_X")
+#pragma clang deprecated(NK_LAYER_MASK_UV_Y, "ancien nom : NK_LayerMaskSource_UV_Y")
+#pragma clang deprecated(NK_LAYER_MASK_VCOLOR_A, "ancien nom : NK_LayerMaskSource_Vcolor_A")
+#pragma clang deprecated(NK_LAYER_MASK_VCOLOR_B, "ancien nom : NK_LayerMaskSource_Vcolor_B")
+#pragma clang deprecated(NK_LAYER_MASK_VCOLOR_G, "ancien nom : NK_LayerMaskSource_Vcolor_G")
+#pragma clang deprecated(NK_LAYER_MASK_VCOLOR_R, "ancien nom : NK_LayerMaskSource_Vcolor_R")
+#pragma clang deprecated(NK_LBRACE, "ancien nom : NK_SLTokenKind_Left_Brace")
+#pragma clang deprecated(NK_LEAF, "ancien nom : NK_UIDockNodeType_Leaf")
+#pragma clang deprecated(NK_LEFT_OF_SLIDER, "ancien nom : NK_UISliderValuePlacement_Left_Of_Slider")
+#pragma clang deprecated(NK_LENGTH_ERROR, "ancien nom : NK_VectorError_Length_Error")
+#pragma clang deprecated(NK_LEVEL, "ancien nom : NK_PatternToken_Level")
+#pragma clang deprecated(NK_LEVEL_SHORT, "ancien nom : NK_PatternToken_Level_Short")
+#pragma clang deprecated(NK_LIAISON, "ancien nom : NK_LINK")
+#pragma clang deprecated(NK_LIBM_MOT9, "ancien nom : NK_LIBM_WORD9")
+#pragma clang deprecated(NK_LIGHTEN, "ancien nom : NK_BlendMode_Lighten")
+#pragma clang deprecated(NK_LIGHTING, "ancien nom : NK_PassType_Lighting")
+#pragma clang deprecated(NK_LIGNE, "ancien nom : NK_VfxZone_Line")
+#pragma clang deprecated(NK_LINEAIRE, "ancien nom : NK_VfxInterpolation_Linear")
+#pragma clang deprecated(NK_LINES, "ancien nom : NK_PrimitiveType_Lines")
+#pragma clang deprecated(NK_LINK, "ancien nom : NK_LinkKind2D_Link")
+#pragma clang deprecated(NK_LINUX, "ancien nom : NK_PlatformType_Linux")
+#pragma clang deprecated(NK_LISSE, "ancien nom : NK_VfxInterpolation_Smooth")
+#pragma clang deprecated(NK_LIST_BOX, "ancien nom : NK_UIWidgetType_List_Box")
+#pragma clang deprecated(NK_LIT_BOOL, "ancien nom : NK_SLTokenKind_Lit_Bool")
+#pragma clang deprecated(NK_LIT_DOUBLE, "ancien nom : NK_SLTokenKind_Lit_Double")
+#pragma clang deprecated(NK_LIT_FLOAT, "ancien nom : NK_SLTokenKind_Lit_Float")
+#pragma clang deprecated(NK_LIT_INT, "ancien nom : NK_SLTokenKind_Lit_Int")
+#pragma clang deprecated(NK_LIT_STRING, "ancien nom : NK_SLTokenKind_Lit_String")
+#pragma clang deprecated(NK_LIT_UINT, "ancien nom : NK_SLTokenKind_Lit_Uint")
+#pragma clang deprecated(NK_LOADING, "ancien nom : NK_StreamState_Loading")
+#pragma clang deprecated(NK_LOBBY_CHAT_MESSAGE, "ancien nom : NK_LobbyMessageType_Chat_Message")
+#pragma clang deprecated(NK_LOBBY_CONFIG_UPDATE, "ancien nom : NK_LobbyMessageType_Config_Update")
+#pragma clang deprecated(NK_LOBBY_END_NOTIFICATION, "ancien nom : NK_LobbyMessageType_End_Notification")
+#pragma clang deprecated(NK_LOBBY_JOIN_REQUEST, "ancien nom : NK_LobbyMessageType_Join_Request")
+#pragma clang deprecated(NK_LOBBY_JOIN_RESPONSE, "ancien nom : NK_LobbyMessageType_Join_Response")
+#pragma clang deprecated(NK_LOBBY_KICK_NOTIFICATION, "ancien nom : NK_LobbyMessageType_Kick_Notification")
+#pragma clang deprecated(NK_LOBBY_PLAYER_INFO, "ancien nom : NK_LobbyMessageType_Player_Info")
+#pragma clang deprecated(NK_LOBBY_READY_UPDATE, "ancien nom : NK_LobbyMessageType_Ready_Update")
+#pragma clang deprecated(NK_LOBBY_START_REQUEST, "ancien nom : NK_LobbyMessageType_Start_Request")
+#pragma clang deprecated(NK_LOGGER_NAME, "ancien nom : NK_PatternToken_Logger_Name")
+#pragma clang deprecated(NK_LONG, "ancien nom : NK_PrimitiveType_Long")
+#pragma clang deprecated(NK_LONG_DOUBLE, "ancien nom : NK_PrimitiveType_Long_Double")
+#pragma clang deprecated(NK_LONG_LONG, "ancien nom : NK_PrimitiveType_Long_Long")
+#pragma clang deprecated(NK_LOW, "ancien nom : NK_RenderQuality_Low")
+#pragma clang deprecated(NK_LOWER, "ancien nom : NK_SculptBrushMode_Lower")
+#pragma clang deprecated(NK_LOWP, "ancien nom : NK_SLPrecision_Lowp")
+#pragma clang deprecated(NK_LPAREN, "ancien nom : NK_SLTokenKind_Left_Paren")
+#pragma clang deprecated(NK_LinkError_Ok, "ancien nom : NK_LinkError_OK")
+#pragma clang deprecated(NK_MACOS, "ancien nom : NK_PlatformType_macOS")
+#pragma clang deprecated(NK_MANUAL, "ancien nom : NK_ResizePolicy_Manual")
+#pragma clang deprecated(NK_MASK, "ancien nom : NK_SculptBrushMode_Mask")
+#pragma clang deprecated(NK_MAT2, "ancien nom : NK_SLBaseType_Mat2")
+#pragma clang deprecated(NK_MAT2X3, "ancien nom : NK_SLBaseType_Mat2_X3")
+#pragma clang deprecated(NK_MAT2X4, "ancien nom : NK_SLBaseType_Mat2_X4")
+#pragma clang deprecated(NK_MAT3, "ancien nom : NK_SLBaseType_Mat3")
+#pragma clang deprecated(NK_MAT3X2, "ancien nom : NK_SLBaseType_Mat3_X2")
+#pragma clang deprecated(NK_MAT3X4, "ancien nom : NK_SLBaseType_Mat3_X4")
+#pragma clang deprecated(NK_MAT4, "ancien nom : NK_SLBaseType_Mat4")
+#pragma clang deprecated(NK_MAT4X2, "ancien nom : NK_SLBaseType_Mat4_X2")
+#pragma clang deprecated(NK_MAT4X3, "ancien nom : NK_SLBaseType_Mat4_X3")
+#pragma clang deprecated(NK_MATERIAL, "ancien nom : NK_ShaderAnnotationKind_Material")
+#pragma clang deprecated(NK_MATIERE, "ancien nom : NK_TexLayerCategory_Material")
+#pragma clang deprecated(NK_MATIERE_METAL, "ancien nom : NK_Matiere_Metal")
+#pragma clang deprecated(NK_MATIERE_PEAU, "ancien nom : NK_Matiere_Peau")
+#pragma clang deprecated(NK_MATIERE_PLASTIQUE, "ancien nom : NK_Matiere_Plastique")
+#pragma clang deprecated(NK_MATIERE_TISSU, "ancien nom : NK_Matiere_Tissu")
+#pragma clang deprecated(NK_MAX_BUTTON, "ancien nom : NK_UIWidgetType_Max_Button")
+#pragma clang deprecated(NK_MAX_HINTS, "ancien nom : NK_SurfaceHintKey_Max_Hints")
+#pragma clang deprecated(NK_MB, "ancien nom : NK_OpusBandwidth_Mb")
+#pragma clang deprecated(NK_MCLASSBOUND, "ancien nom : NK_MethodFlags_Class_Bound")
+#pragma clang deprecated(NK_MCONST, "ancien nom : NK_MethodFlags_Const")
+#pragma clang deprecated(NK_MDEPRECATED, "ancien nom : NK_MethodFlags_Deprecated")
+#pragma clang deprecated(NK_MEDIA_ASPIRATEUR_H, "ancien nom : NK_MEDIA_CRAWLER_H")
+#pragma clang deprecated(NK_MEDIUM, "ancien nom : NK_RenderQuality_Medium")
+#pragma clang deprecated(NK_MEDIUMP, "ancien nom : NK_SLPrecision_Mediump")
+#pragma clang deprecated(NK_MEMORY_ALLOCATOR, "ancien nom : NK_MemoryTag_Allocator")
+#pragma clang deprecated(NK_MEMORY_AUDIO, "ancien nom : NK_MemoryTag_Audio")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_42, "ancien nom : NK_MemoryTag_Audio_Reserved_42")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_43, "ancien nom : NK_MemoryTag_Audio_Reserved_43")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_44, "ancien nom : NK_MemoryTag_Audio_Reserved_44")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_45, "ancien nom : NK_MemoryTag_Audio_Reserved_45")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_46, "ancien nom : NK_MemoryTag_Audio_Reserved_46")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_47, "ancien nom : NK_MemoryTag_Audio_Reserved_47")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_48, "ancien nom : NK_MemoryTag_Audio_Reserved_48")
+#pragma clang deprecated(NK_MEMORY_AUDIO_RESERVED_49, "ancien nom : NK_MemoryTag_Audio_Reserved_49")
+#pragma clang deprecated(NK_MEMORY_COLLISION, "ancien nom : NK_MemoryTag_Collision")
+#pragma clang deprecated(NK_MEMORY_CONTAINER, "ancien nom : NK_MemoryTag_Container")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_3, "ancien nom : NK_MemoryTag_Core_Reserved_3")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_4, "ancien nom : NK_MemoryTag_Core_Reserved_4")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_5, "ancien nom : NK_MemoryTag_Core_Reserved_5")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_6, "ancien nom : NK_MemoryTag_Core_Reserved_6")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_7, "ancien nom : NK_MemoryTag_Core_Reserved_7")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_8, "ancien nom : NK_MemoryTag_Core_Reserved_8")
+#pragma clang deprecated(NK_MEMORY_CORE_RESERVED_9, "ancien nom : NK_MemoryTag_Core_Reserved_9")
+#pragma clang deprecated(NK_MEMORY_DEBUG, "ancien nom : NK_MemoryTag_Debug")
+#pragma clang deprecated(NK_MEMORY_ENGINE, "ancien nom : NK_MemoryTag_Engine")
+#pragma clang deprecated(NK_MEMORY_ENTITY, "ancien nom : NK_MemoryTag_Entity")
+#pragma clang deprecated(NK_MEMORY_FLAG_ANONYMOUS, "ancien nom : NK_MemoryFlag_Anonymous")
+#pragma clang deprecated(NK_MEMORY_FLAG_COMMIT, "ancien nom : NK_MemoryFlag_Commit")
+#pragma clang deprecated(NK_MEMORY_FLAG_EXECUTE, "ancien nom : NK_MemoryFlag_Execute")
+#pragma clang deprecated(NK_MEMORY_FLAG_NONE, "ancien nom : NK_MemoryFlag_None")
+#pragma clang deprecated(NK_MEMORY_FLAG_READ, "ancien nom : NK_MemoryFlag_Read")
+#pragma clang deprecated(NK_MEMORY_FLAG_RESERVE, "ancien nom : NK_MemoryFlag_Reserve")
+#pragma clang deprecated(NK_MEMORY_FLAG_WRITE, "ancien nom : NK_MemoryFlag_Write")
+#pragma clang deprecated(NK_MEMORY_GAME, "ancien nom : NK_MemoryTag_Game")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_13, "ancien nom : NK_MemoryTag_Game_Reserved_13")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_14, "ancien nom : NK_MemoryTag_Game_Reserved_14")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_15, "ancien nom : NK_MemoryTag_Game_Reserved_15")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_16, "ancien nom : NK_MemoryTag_Game_Reserved_16")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_17, "ancien nom : NK_MemoryTag_Game_Reserved_17")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_18, "ancien nom : NK_MemoryTag_Game_Reserved_18")
+#pragma clang deprecated(NK_MEMORY_GAME_RESERVED_19, "ancien nom : NK_MemoryTag_Game_Reserved_19")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_52, "ancien nom : NK_MemoryTag_IO_Reserved_52")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_53, "ancien nom : NK_MemoryTag_IO_Reserved_53")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_54, "ancien nom : NK_MemoryTag_IO_Reserved_54")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_55, "ancien nom : NK_MemoryTag_IO_Reserved_55")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_56, "ancien nom : NK_MemoryTag_IO_Reserved_56")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_57, "ancien nom : NK_MemoryTag_IO_Reserved_57")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_58, "ancien nom : NK_MemoryTag_IO_Reserved_58")
+#pragma clang deprecated(NK_MEMORY_IO_RESERVED_59, "ancien nom : NK_MemoryTag_IO_Reserved_59")
+#pragma clang deprecated(NK_MEMORY_MESH, "ancien nom : NK_MemoryTag_Mesh")
+#pragma clang deprecated(NK_MEMORY_NETWORK, "ancien nom : NK_MemoryTag_Network")
+#pragma clang deprecated(NK_MEMORY_PHYSICS, "ancien nom : NK_MemoryTag_Physics")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_33, "ancien nom : NK_MemoryTag_Physics_Reserved_33")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_34, "ancien nom : NK_MemoryTag_Physics_Reserved_34")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_35, "ancien nom : NK_MemoryTag_Physics_Reserved_35")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_36, "ancien nom : NK_MemoryTag_Physics_Reserved_36")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_37, "ancien nom : NK_MemoryTag_Physics_Reserved_37")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_38, "ancien nom : NK_MemoryTag_Physics_Reserved_38")
+#pragma clang deprecated(NK_MEMORY_PHYSICS_RESERVED_39, "ancien nom : NK_MemoryTag_Physics_Reserved_39")
+#pragma clang deprecated(NK_MEMORY_RENDER, "ancien nom : NK_MemoryTag_Render")
+#pragma clang deprecated(NK_MEMORY_RENDER_RESERVED_24, "ancien nom : NK_MemoryTag_Render_Reserved_24")
+#pragma clang deprecated(NK_MEMORY_RENDER_RESERVED_25, "ancien nom : NK_MemoryTag_Render_Reserved_25")
+#pragma clang deprecated(NK_MEMORY_RENDER_RESERVED_26, "ancien nom : NK_MemoryTag_Render_Reserved_26")
+#pragma clang deprecated(NK_MEMORY_RENDER_RESERVED_27, "ancien nom : NK_MemoryTag_Render_Reserved_27")
+#pragma clang deprecated(NK_MEMORY_RENDER_RESERVED_28, "ancien nom : NK_MemoryTag_Render_Reserved_28")
+#pragma clang deprecated(NK_MEMORY_RENDER_RESERVED_29, "ancien nom : NK_MemoryTag_Render_Reserved_29")
+#pragma clang deprecated(NK_MEMORY_RIGID, "ancien nom : NK_MemoryTag_Rigid")
+#pragma clang deprecated(NK_MEMORY_SCRIPT, "ancien nom : NK_MemoryTag_Script")
+#pragma clang deprecated(NK_MEMORY_SHADER, "ancien nom : NK_MemoryTag_Shader")
+#pragma clang deprecated(NK_MEMORY_SOUND, "ancien nom : NK_MemoryTag_Sound")
+#pragma clang deprecated(NK_MEMORY_STREAMING, "ancien nom : NK_MemoryTag_Streaming")
+#pragma clang deprecated(NK_MEMORY_TEXTURE, "ancien nom : NK_MemoryTag_Texture")
+#pragma clang deprecated(NK_MENU_BAR, "ancien nom : NK_UIWidgetType_Menu_Bar")
+#pragma clang deprecated(NK_MENU_ITEM, "ancien nom : NK_UIWidgetType_Menu_Item")
+#pragma clang deprecated(NK_MESSAGE, "ancien nom : NK_PatternToken_Message")
+#pragma clang deprecated(NK_METAL, "ancien nom : NK_GraphicsAPI_Metal")
+#pragma clang deprecated(NK_MFINAL, "ancien nom : NK_MethodFlags_Final")
+#pragma clang deprecated(NK_MICROS, "ancien nom : NK_PatternToken_Micros")
+#pragma clang deprecated(NK_MIEL, "ancien nom : NK_HONEY")
+#pragma clang deprecated(NK_MILLIS, "ancien nom : NK_PatternToken_Millis")
+#pragma clang deprecated(NK_MINUTE, "ancien nom : NK_PatternToken_Minute")
+#pragma clang deprecated(NK_MIN_BUTTON, "ancien nom : NK_UIWidgetType_Min_Button")
+#pragma clang deprecated(NK_MIPS, "ancien nom : NK_ArchitectureType_Mips")
+#pragma clang deprecated(NK_MIRROR_REPEAT, "ancien nom : NK_TextureWrap_Mirror_Repeat")
+#pragma clang deprecated(NK_MOBILE, "ancien nom : NK_RenderQuality_Mobile")
+#pragma clang deprecated(NK_MODELE, "ancien nom : NK_TexAgentState_Model")
+#pragma clang deprecated(NK_MODELE_ABSENT, "ancien nom : NK_AIDiagnosis_No_Model")
+#pragma clang deprecated(NK_MODIFIER, "ancien nom : NK_TexAIMode_Modify")
+#pragma clang deprecated(NK_MONDE, "ancien nom : NK_VfxSpace_World")
+#pragma clang deprecated(NK_MONO_CHAMP, "ancien nom : NK_MONO_FIELD")
+#pragma clang deprecated(NK_MONO_FONCTIONS, "ancien nom : NK_MONO_FUNCTIONS")
+#pragma clang deprecated(NK_MONO_FONCTIONS_ANDROID, "ancien nom : NK_MONO_FUNCTIONS_ANDROID")
+#pragma clang deprecated(NK_MONO_LIRE, "ancien nom : NK_MONO_READ")
+#pragma clang deprecated(NK_MONTH, "ancien nom : NK_PatternToken_Month")
+#pragma clang deprecated(NK_MOTIF, "ancien nom : NK_TexLayerCategory_Pattern")
+#pragma clang deprecated(NK_MP3, "ancien nom : NK_MediaContainer_MP3")
+#pragma clang deprecated(NK_MP4, "ancien nom : NK_MediaContainer_MP4")
+#pragma clang deprecated(NK_MSL, "ancien nom : NK_SLTarget_MSL")
+#pragma clang deprecated(NK_MSL_SPIRV_CROSS, "ancien nom : NK_SLTarget_MSL_SPIRV_Cross")
+#pragma clang deprecated(NK_MUD, "ancien nom : NK_RoadMaterial_Mud")
+#pragma clang deprecated(NK_MULTI_CAST_RPC, "ancien nom : NK_RPCType_Multi_Cast_Rpc")
+#pragma clang deprecated(NK_MannequinKind_Humanoide_A, "ancien nom : NK_MannequinKind_Humanoid_A")
+#pragma clang deprecated(NK_MannequinKind_Humanoide_T, "ancien nom : NK_MannequinKind_Humanoid_T")
+#pragma clang deprecated(NK_MannequinKind_Quadrupede, "ancien nom : NK_MannequinKind_Quadruped")
+#pragma clang deprecated(NK_NATIFS, "ancien nom : NK_ToolMode_Native")
+#pragma clang deprecated(NK_NB, "ancien nom : NK_OpusBandwidth_Nb")
+#pragma clang deprecated(NK_NETBSD, "ancien nom : NK_PlatformType_Netbsd")
+#pragma clang deprecated(NK_NET_ALREADY_CONNECTED, "ancien nom : NK_NetResult_Already_Connected")
+#pragma clang deprecated(NK_NET_AUTHORITY_CLIENT, "ancien nom : NK_NetAuthority_Client")
+#pragma clang deprecated(NK_NET_AUTHORITY_SERVER, "ancien nom : NK_NetAuthority_Server")
+#pragma clang deprecated(NK_NET_AUTHORITY_SHARED, "ancien nom : NK_NetAuthority_Shared")
+#pragma clang deprecated(NK_NET_AUTH_FAILED, "ancien nom : NK_NetResult_Auth_Failed")
+#pragma clang deprecated(NK_NET_BANNED, "ancien nom : NK_NetResult_Banned")
+#pragma clang deprecated(NK_NET_BUFFER_FULL, "ancien nom : NK_NetResult_Buffer_Full")
+#pragma clang deprecated(NK_NET_CHANNEL_RELIABLE_ORDERED, "ancien nom : NK_NetChannel_Reliable_Ordered")
+#pragma clang deprecated(NK_NET_CHANNEL_RELIABLE_UNORDERED, "ancien nom : NK_NetChannel_Reliable_Unordered")
+#pragma clang deprecated(NK_NET_CHANNEL_SEQUENCED, "ancien nom : NK_NetChannel_Sequenced")
+#pragma clang deprecated(NK_NET_CHANNEL_SYSTEM, "ancien nom : NK_NetChannel_System")
+#pragma clang deprecated(NK_NET_CHANNEL_UNRELIABLE, "ancien nom : NK_NetChannel_Unreliable")
+#pragma clang deprecated(NK_NET_CONNECTION_REFUSED, "ancien nom : NK_NetResult_Connection_Refused")
+#pragma clang deprecated(NK_NET_INVALID_ARG, "ancien nom : NK_NetResult_Invalid_Arg")
+#pragma clang deprecated(NK_NET_NOT_CONNECTED, "ancien nom : NK_NetResult_Not_Connected")
+#pragma clang deprecated(NK_NET_NOT_INITIALIZED, "ancien nom : NK_NetResult_Not_Initialized")
+#pragma clang deprecated(NK_NET_OK, "ancien nom : NK_NetResult_OK")
+#pragma clang deprecated(NK_NET_PACKET_TOO_LARGE, "ancien nom : NK_NetResult_Packet_Too_Large")
+#pragma clang deprecated(NK_NET_PLATFORM_UNSUPPORTED, "ancien nom : NK_NetResult_Platform_Unsupported")
+#pragma clang deprecated(NK_NET_SOCKET_ERROR, "ancien nom : NK_NetResult_Socket_Error")
+#pragma clang deprecated(NK_NET_TIMEOUT, "ancien nom : NK_NetResult_Timeout")
+#pragma clang deprecated(NK_NET_UNKNOWN, "ancien nom : NK_NetResult_Unknown")
+#pragma clang deprecated(NK_NINTENDO_DS, "ancien nom : NK_PlatformType_Nintendo_Ds")
+#pragma clang deprecated(NK_NINTENDO_SWITCH, "ancien nom : NK_PlatformType_Nintendo_Switch")
+#pragma clang deprecated(NK_NOPERSPECTIVE, "ancien nom : NK_SLInterpolation_Noperspective")
+#pragma clang deprecated(NK_NOT_READY, "ancien nom : NK_RResult_Not_Ready")
+#pragma clang deprecated(NK_NO_BACKGROUND, "ancien nom : NK_UIWindowFlags_No_Background")
+#pragma clang deprecated(NK_NO_BRING_TO_FRONT_ON_FOCUS, "ancien nom : NK_UIWindowFlags_No_Bring_To_Front_On_Focus")
+#pragma clang deprecated(NK_NO_CLOSE, "ancien nom : NK_UIWindowFlags_No_Close")
+#pragma clang deprecated(NK_NO_COLLAPSE, "ancien nom : NK_UIWindowFlags_No_Collapse")
+#pragma clang deprecated(NK_NO_DOCK, "ancien nom : NK_UIWindowFlags_No_Dock")
+#pragma clang deprecated(NK_NO_MOVE, "ancien nom : NK_UIWindowFlags_No_Move")
+#pragma clang deprecated(NK_NO_RESIZE, "ancien nom : NK_UIWindowFlags_No_Resize")
+#pragma clang deprecated(NK_NO_SCROLLBAR, "ancien nom : NK_UIWindowFlags_No_Scrollbar")
+#pragma clang deprecated(NK_NO_SCROLL_WITH_MOUSE, "ancien nom : NK_UIWindowFlags_No_Scroll_With_Mouse")
+#pragma clang deprecated(NK_NO_TABS, "ancien nom : NK_UIWindowFlags_No_Tabs")
+#pragma clang deprecated(NK_NO_TITLE_BAR, "ancien nom : NK_UIWindowFlags_No_Title_Bar")
+#pragma clang deprecated(NK_NRD_REBLUR, "ancien nom : NK_NRDMode_Reblur")
+#pragma clang deprecated(NK_NRD_RELAX, "ancien nom : NK_NRDMode_Relax")
+#pragma clang deprecated(NK_NRD_SIGMA, "ancien nom : NK_NRDMode_Sigma")
+#pragma clang deprecated(NK_NUAGE, "ancien nom : NK_CLOUD")
+#pragma clang deprecated(NK_NUMBER, "ancien nom : NK_PropertyKind_Number")
+#pragma clang deprecated(NK_OBJC_NON_RETENU, "ancien nom : NK_OBJC_NOT_RETAINED")
+#pragma clang deprecated(NK_OFF, "ancien nom : NK_LogLevel_Off")
+#pragma clang deprecated(NK_OGG, "ancien nom : NK_MediaContainer_OGG")
+#pragma clang deprecated(NK_OPENAI, "ancien nom : NK_ProviderKind_OpenAI")
+#pragma clang deprecated(NK_OPENBSD, "ancien nom : NK_PlatformType_Openbsd")
+#pragma clang deprecated(NK_OPENGL, "ancien nom : NK_GraphicsAPI_OpenGL")
+#pragma clang deprecated(NK_OP_AND, "ancien nom : NK_SLTokenKind_Op_And")
+#pragma clang deprecated(NK_OP_AND_ASSIGN, "ancien nom : NK_SLTokenKind_Op_And_Assign")
+#pragma clang deprecated(NK_OP_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Assign")
+#pragma clang deprecated(NK_OP_COLON, "ancien nom : NK_SLTokenKind_Op_Colon")
+#pragma clang deprecated(NK_OP_COMMA, "ancien nom : NK_SLTokenKind_Op_Comma")
+#pragma clang deprecated(NK_OP_DEC, "ancien nom : NK_SLTokenKind_Op_Dec")
+#pragma clang deprecated(NK_OP_DOT, "ancien nom : NK_SLTokenKind_Op_Dot")
+#pragma clang deprecated(NK_OP_EQ, "ancien nom : NK_SLTokenKind_Op_Eq")
+#pragma clang deprecated(NK_OP_GE, "ancien nom : NK_SLTokenKind_Op_Ge")
+#pragma clang deprecated(NK_OP_GT, "ancien nom : NK_SLTokenKind_Op_Gt")
+#pragma clang deprecated(NK_OP_INC, "ancien nom : NK_SLTokenKind_Op_Inc")
+#pragma clang deprecated(NK_OP_LAND, "ancien nom : NK_SLTokenKind_Op_Land")
+#pragma clang deprecated(NK_OP_LE, "ancien nom : NK_SLTokenKind_Op_LE")
+#pragma clang deprecated(NK_OP_LNOT, "ancien nom : NK_SLTokenKind_Op_Lnot")
+#pragma clang deprecated(NK_OP_LOR, "ancien nom : NK_SLTokenKind_Op_Lor")
+#pragma clang deprecated(NK_OP_LSHIFT, "ancien nom : NK_SLTokenKind_Op_Left_Shift")
+#pragma clang deprecated(NK_OP_LSHIFT_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Left_Shift_Assign")
+#pragma clang deprecated(NK_OP_LT, "ancien nom : NK_SLTokenKind_Op_LT")
+#pragma clang deprecated(NK_OP_MINUS, "ancien nom : NK_SLTokenKind_Op_Minus")
+#pragma clang deprecated(NK_OP_MINUS_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Minus_Assign")
+#pragma clang deprecated(NK_OP_NEQ, "ancien nom : NK_SLTokenKind_Op_Neq")
+#pragma clang deprecated(NK_OP_NOT, "ancien nom : NK_SLTokenKind_Op_Not")
+#pragma clang deprecated(NK_OP_OR, "ancien nom : NK_SLTokenKind_Op_Or")
+#pragma clang deprecated(NK_OP_OR_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Or_Assign")
+#pragma clang deprecated(NK_OP_PERCENT, "ancien nom : NK_SLTokenKind_Op_Percent")
+#pragma clang deprecated(NK_OP_PLUS, "ancien nom : NK_SLTokenKind_Op_Plus")
+#pragma clang deprecated(NK_OP_PLUS_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Plus_Assign")
+#pragma clang deprecated(NK_OP_QUESTION, "ancien nom : NK_SLTokenKind_Op_Question")
+#pragma clang deprecated(NK_OP_RSHIFT, "ancien nom : NK_SLTokenKind_Op_Right_Shift")
+#pragma clang deprecated(NK_OP_RSHIFT_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Right_Shift_Assign")
+#pragma clang deprecated(NK_OP_SEMICOLON, "ancien nom : NK_SLTokenKind_Op_Semicolon")
+#pragma clang deprecated(NK_OP_SLASH, "ancien nom : NK_SLTokenKind_Op_Slash")
+#pragma clang deprecated(NK_OP_SLASH_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Slash_Assign")
+#pragma clang deprecated(NK_OP_STAR, "ancien nom : NK_SLTokenKind_Op_Star")
+#pragma clang deprecated(NK_OP_STAR_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Star_Assign")
+#pragma clang deprecated(NK_OP_TILDE, "ancien nom : NK_SLTokenKind_Op_Tilde")
+#pragma clang deprecated(NK_OP_XOR, "ancien nom : NK_SLTokenKind_Op_Xor")
+#pragma clang deprecated(NK_OP_XOR_ASSIGN, "ancien nom : NK_SLTokenKind_Op_Xor_Assign")
+#pragma clang deprecated(NK_OUT, "ancien nom : NK_SLStorageQual_Out")
+#pragma clang deprecated(NK_OUTILS, "ancien nom : NK_TexAgentState_Tools")
+#pragma clang deprecated(NK_OUTILS_REFUSES, "ancien nom : NK_AIDiagnosis_Tools_Refused")
+#pragma clang deprecated(NK_OUT_BACK, "ancien nom : NK_Ease_Out_Back")
+#pragma clang deprecated(NK_OUT_BOUNCE, "ancien nom : NK_Ease_Out_Bounce")
+#pragma clang deprecated(NK_OUT_CUBIC, "ancien nom : NK_Ease_Out_Cubic")
+#pragma clang deprecated(NK_OUT_ELASTIC, "ancien nom : NK_Ease_Out_Elastic")
+#pragma clang deprecated(NK_OUT_EXPO, "ancien nom : NK_Ease_Out_Expo")
+#pragma clang deprecated(NK_OUT_OF_RANGE, "ancien nom : NK_VectorError_Out_Of_Range")
+#pragma clang deprecated(NK_OUT_QUAD, "ancien nom : NK_Ease_Out_Quad")
+#pragma clang deprecated(NK_OUT_QUART, "ancien nom : NK_Ease_Out_Quart")
+#pragma clang deprecated(NK_OUT_SINE, "ancien nom : NK_Ease_Out_Sine")
+#pragma clang deprecated(NK_OVERFLOW, "ancien nom : NK_VectorError_Overflow")
+#pragma clang deprecated(NK_OVERLAY, "ancien nom : NK_RenderQueue_Overlay")
+#pragma clang deprecated(NK_OVERRIDE, "ancien nom : NK_LayerMode_Override")
+#pragma clang deprecated(NK_P2D_AUCUN, "ancien nom : NK_P2D_NONE")
+#pragma clang deprecated(NK_P2D_CONTACT_CINEMATIQUE, "ancien nom : NK_P2D_CONTACT_KINEMATIC")
+#pragma clang deprecated(NK_P2D_CONTACT_DYNAMIC, "ancien nom : NK_ContactKindP2D_Dynamic")
+#pragma clang deprecated(NK_P2D_CONTACT_DYNAMIQUE, "ancien nom : NK_P2D_CONTACT_DYNAMIC")
+#pragma clang deprecated(NK_P2D_CONTACT_KINEMATIC, "ancien nom : NK_ContactKindP2D_Kinematic")
+#pragma clang deprecated(NK_P2D_CONTACT_LIMITES, "ancien nom : NK_P2D_CONTACT_LIMITS")
+#pragma clang deprecated(NK_P2D_CONTACT_LIMITS, "ancien nom : NK_ContactKindP2D_Limits")
+#pragma clang deprecated(NK_P2D_CONTACT_MOU, "ancien nom : NK_P2D_CONTACT_SOFT")
+#pragma clang deprecated(NK_P2D_CONTACT_SOFT, "ancien nom : NK_ContactKindP2D_Soft")
+#pragma clang deprecated(NK_P2D_CONTACT_STATIQUE, "ancien nom : NK_ContactKindP2D_Static")
+#pragma clang deprecated(NK_P2D_MAX_VOISINS, "ancien nom : NK_P2D_MAX_NEIGHBORS")
+#pragma clang deprecated(NK_PADDING_X, "ancien nom : NK_StyleVar_Padding_X")
+#pragma clang deprecated(NK_PADDING_Y, "ancien nom : NK_StyleVar_Padding_Y")
+#pragma clang deprecated(NK_PALIER, "ancien nom : NK_VfxInterpolation_Step")
+#pragma clang deprecated(NK_PARAM, "ancien nom : NK_ShaderAnnotationKind_Param")
+#pragma clang deprecated(NK_PARAMETER, "ancien nom : NK_SLSymbolKind_Parameter")
+#pragma clang deprecated(NK_PARAMETRE_HORS_DOMAINE, "ancien nom : NK_SableStatut_Parametre_Hors_Domaine")
+#pragma clang deprecated(NK_PARTIAL, "ancien nom : NK_RResult_Partial")
+#pragma clang deprecated(NK_PAVE, "ancien nom : NK_Shape_Paving")
+#pragma clang deprecated(NK_PBM, "ancien nom : NK_ImageFormat_PBM")
+#pragma clang deprecated(NK_PBR_METALLIC, "ancien nom : NK_MaterialType_PBR_Metallic")
+#pragma clang deprecated(NK_PBR_O_ALBEDO, "ancien nom : NK_PBROverrideBit_Albedo")
+#pragma clang deprecated(NK_PBR_O_ANISOTROPY, "ancien nom : NK_PBROverrideBit_Anisotropy")
+#pragma clang deprecated(NK_PBR_O_AO, "ancien nom : NK_PBROverrideBit_AO")
+#pragma clang deprecated(NK_PBR_O_CLEARCOAT, "ancien nom : NK_PBROverrideBit_Clearcoat")
+#pragma clang deprecated(NK_PBR_O_EMISSIVE, "ancien nom : NK_PBROverrideBit_Emissive")
+#pragma clang deprecated(NK_PBR_O_METALLIC, "ancien nom : NK_PBROverrideBit_Metallic")
+#pragma clang deprecated(NK_PBR_O_NORMAL_STR, "ancien nom : NK_PBROverrideBit_Normal_Str")
+#pragma clang deprecated(NK_PBR_O_REFL_FLOOR, "ancien nom : NK_PBROverrideBit_Refl_Floor")
+#pragma clang deprecated(NK_PBR_O_ROUGHNESS, "ancien nom : NK_PBROverrideBit_Roughness")
+#pragma clang deprecated(NK_PBR_O_SHEEN, "ancien nom : NK_PBROverrideBit_Sheen")
+#pragma clang deprecated(NK_PBR_O_SUBSURFACE, "ancien nom : NK_PBROverrideBit_Subsurface")
+#pragma clang deprecated(NK_PBR_SPECULAR, "ancien nom : NK_MaterialType_PBR_Specular")
+#pragma clang deprecated(NK_PCONST, "ancien nom : NK_PropertyFlags_Const")
+#pragma clang deprecated(NK_PDEPRECATED, "ancien nom : NK_PropertyFlags_Deprecated")
+#pragma clang deprecated(NK_PDF_ARRAY, "ancien nom : NK_PdfKind_Array")
+#pragma clang deprecated(NK_PDF_BOOL, "ancien nom : NK_PdfKind_Bool")
+#pragma clang deprecated(NK_PDF_DICT, "ancien nom : NK_PdfKind_Dict")
+#pragma clang deprecated(NK_PDF_ERR_ENCRYPTED, "ancien nom : NK_PdfStatus_Err_Encrypted")
+#pragma clang deprecated(NK_PDF_ERR_OPEN, "ancien nom : NK_PdfStatus_Err_Open")
+#pragma clang deprecated(NK_PDF_ERR_SIGNATURE, "ancien nom : NK_PdfStatus_Err_Signature")
+#pragma clang deprecated(NK_PDF_ERR_STRUCTURE, "ancien nom : NK_PdfStatus_Err_Structure")
+#pragma clang deprecated(NK_PDF_ERR_XREF, "ancien nom : NK_PdfStatus_Err_Xref")
+#pragma clang deprecated(NK_PDF_INT, "ancien nom : NK_PdfKind_Int")
+#pragma clang deprecated(NK_PDF_NAME, "ancien nom : NK_PdfKind_Name")
+#pragma clang deprecated(NK_PDF_NULL, "ancien nom : NK_PdfKind_Null")
+#pragma clang deprecated(NK_PDF_OK, "ancien nom : NK_PdfStatus_OK")
+#pragma clang deprecated(NK_PDF_REAL, "ancien nom : NK_PdfKind_Real")
+#pragma clang deprecated(NK_PDF_REF, "ancien nom : NK_PdfKind_Ref")
+#pragma clang deprecated(NK_PDF_STREAM, "ancien nom : NK_PdfKind_Stream")
+#pragma clang deprecated(NK_PDF_STRING, "ancien nom : NK_PdfKind_String")
+#pragma clang deprecated(NK_PEINTURE, "ancien nom : NK_TexLayerCategory_Paint")
+#pragma clang deprecated(NK_PENDING, "ancien nom : NK_StreamState_Pending")
+#pragma clang deprecated(NK_PGM, "ancien nom : NK_ImageFormat_PGM")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ASKING, "ancien nom : NK_PhotoCameraState_Asking")
+#pragma clang deprecated(NK_PHOTO_CAMERA_CLOSED, "ancien nom : NK_PhotoCameraState_Closed")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_BUSY, "ancien nom : NK_PhotoCameraError_Busy")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_DENIED, "ancien nom : NK_PhotoCameraError_Denied")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_DENIED_FOREVER, "ancien nom : NK_PhotoCameraError_Denied_Forever")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_DISABLED, "ancien nom : NK_PhotoCameraError_Disabled")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_INTERNAL, "ancien nom : NK_PhotoCameraError_Internal")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_INTERRUPTED, "ancien nom : NK_PhotoCameraError_Interrupted")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_NONE, "ancien nom : NK_PhotoCameraError_None")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_NO_CAMERA, "ancien nom : NK_PhotoCameraError_No_Camera")
+#pragma clang deprecated(NK_PHOTO_CAMERA_ERROR_NO_IMAGE, "ancien nom : NK_PhotoCameraError_No_Image")
+#pragma clang deprecated(NK_PHOTO_CAMERA_FAILED, "ancien nom : NK_PhotoCameraState_Failed")
+#pragma clang deprecated(NK_PHOTO_CAMERA_LIVE, "ancien nom : NK_PhotoCameraState_Live")
+#pragma clang deprecated(NK_PHOTO_CAMERA_OPENING, "ancien nom : NK_PhotoCameraState_Opening")
+#pragma clang deprecated(NK_PHOTO_CAMERA_SUSPENDED, "ancien nom : NK_PhotoCameraState_Suspended")
+#pragma clang deprecated(NK_PHOTO_DAMAGED_KEEP, "ancien nom : NK_PhotoDamaged_Keep")
+#pragma clang deprecated(NK_PHOTO_DAMAGED_REFUSE, "ancien nom : NK_PhotoDamaged_Refuse")
+#pragma clang deprecated(NK_PHOTO_ERROR_BUSY, "ancien nom : NK_PhotoError_Busy")
+#pragma clang deprecated(NK_PHOTO_ERROR_CORRUPT, "ancien nom : NK_PhotoError_Corrupt")
+#pragma clang deprecated(NK_PHOTO_ERROR_NONE, "ancien nom : NK_PhotoError_None")
+#pragma clang deprecated(NK_PHOTO_ERROR_NOT_AN_IMAGE, "ancien nom : NK_PhotoError_Not_An_Image")
+#pragma clang deprecated(NK_PHOTO_ERROR_NO_PICKER, "ancien nom : NK_PhotoError_No_Picker")
+#pragma clang deprecated(NK_PHOTO_ERROR_TOO_LARGE, "ancien nom : NK_PhotoError_Too_Large")
+#pragma clang deprecated(NK_PHOTO_ERROR_TRUNCATED, "ancien nom : NK_PhotoError_Truncated")
+#pragma clang deprecated(NK_PHOTO_ERROR_UNREADABLE, "ancien nom : NK_PhotoError_Unreadable")
+#pragma clang deprecated(NK_PHOTO_ERROR_UNSUPPORTED, "ancien nom : NK_PhotoError_Unsupported")
+#pragma clang deprecated(NK_PHOTO_ERROR_WRITE_FAILED, "ancien nom : NK_PhotoError_Write_Failed")
+#pragma clang deprecated(NK_PHOTO_FORMAT_BMP, "ancien nom : NK_PhotoFormat_BMP")
+#pragma clang deprecated(NK_PHOTO_FORMAT_GIF, "ancien nom : NK_PhotoFormat_GIF")
+#pragma clang deprecated(NK_PHOTO_FORMAT_HEIF, "ancien nom : NK_PhotoFormat_HEIF")
+#pragma clang deprecated(NK_PHOTO_FORMAT_JPEG, "ancien nom : NK_PhotoFormat_JPEG")
+#pragma clang deprecated(NK_PHOTO_FORMAT_PNG, "ancien nom : NK_PhotoFormat_PNG")
+#pragma clang deprecated(NK_PHOTO_FORMAT_TIFF, "ancien nom : NK_PhotoFormat_TIFF")
+#pragma clang deprecated(NK_PHOTO_FORMAT_UNKNOWN, "ancien nom : NK_PhotoFormat_Unknown")
+#pragma clang deprecated(NK_PHOTO_FORMAT_WEBP, "ancien nom : NK_PhotoFormat_WebP")
+#pragma clang deprecated(NK_PHOTO_PICK_CANCELLED, "ancien nom : NK_PhotoPickState_Cancelled")
+#pragma clang deprecated(NK_PHOTO_PICK_CHOSEN, "ancien nom : NK_PhotoPickState_Chosen")
+#pragma clang deprecated(NK_PHOTO_PICK_IDLE, "ancien nom : NK_PhotoPickState_Idle")
+#pragma clang deprecated(NK_PHOTO_PICK_REFUSED, "ancien nom : NK_PhotoPickState_Refused")
+#pragma clang deprecated(NK_PHOTO_PICK_WAITING, "ancien nom : NK_PhotoPickState_Waiting")
+#pragma clang deprecated(NK_PIERRES, "ancien nom : NK_STONES")
+#pragma clang deprecated(NK_PINCH, "ancien nom : NK_SculptBrushMode_Pinch")
+#pragma clang deprecated(NK_PINGPONG, "ancien nom : NK_PathLoopMode_Pingpong")
+#pragma clang deprecated(NK_PING_PONG, "ancien nom : NK_PlayMode_Ping_Pong")
+#pragma clang deprecated(NK_PIXEL_ART, "ancien nom : NK_MaterialType_Pixel_Art")
+#pragma clang deprecated(NK_PIXEL_B8G8R8A8_SRGB, "ancien nom : NK_PixelFormat_B8G8R8A8_SRGB")
+#pragma clang deprecated(NK_PIXEL_B8G8R8A8_UNORM, "ancien nom : NK_PixelFormat_B8G8R8A8_Unorm")
+#pragma clang deprecated(NK_PIXEL_BGRA8, "ancien nom : NK_PixelFormat_BGRA8")
+#pragma clang deprecated(NK_PIXEL_D24_UNORM_S8_UINT, "ancien nom : NK_PixelFormat_D24_Unorm_S8_Uint")
+#pragma clang deprecated(NK_PIXEL_D32_FLOAT, "ancien nom : NK_PixelFormat_D32_Float")
+#pragma clang deprecated(NK_PIXEL_FORMAT_MAX, "ancien nom : NK_PixelFormat_Max")
+#pragma clang deprecated(NK_PIXEL_MJPEG, "ancien nom : NK_PixelFormat_Mjpeg")
+#pragma clang deprecated(NK_PIXEL_NV12, "ancien nom : NK_PixelFormat_NV12")
+#pragma clang deprecated(NK_PIXEL_R16G16B16A16_FLOAT, "ancien nom : NK_PixelFormat_R16G16B16A16_Float")
+#pragma clang deprecated(NK_PIXEL_R8G8B8A8_SRGB, "ancien nom : NK_PixelFormat_R8G8B8A8_SRGB")
+#pragma clang deprecated(NK_PIXEL_R8G8B8A8_UNORM, "ancien nom : NK_PixelFormat_R8G8B8A8_Unorm")
+#pragma clang deprecated(NK_PIXEL_RGB8, "ancien nom : NK_PixelFormat_RGB8")
+#pragma clang deprecated(NK_PIXEL_RGBA8, "ancien nom : NK_PixelFormat_RGBA8")
+#pragma clang deprecated(NK_PIXEL_UNKNOWN, "ancien nom : NK_PixelFormat_Unknown")
+#pragma clang deprecated(NK_PIXEL_YUV420, "ancien nom : NK_PixelFormat_YUV420")
+#pragma clang deprecated(NK_PIXEL_YUYV, "ancien nom : NK_PixelFormat_Yuyv")
+#pragma clang deprecated(NK_PLACE_AUCUNE, "ancien nom : NK_PLACE_NONE")
+#pragma clang deprecated(NK_PLACE_ECRAN_DISPARU, "ancien nom : NK_PLACE_SCREEN_GONE")
+#pragma clang deprecated(NK_PLACE_INTACTE, "ancien nom : NK_PlaceVerdict_Intact")
+#pragma clang deprecated(NK_PLACE_NONE, "ancien nom : NK_PlaceVerdict_None")
+#pragma clang deprecated(NK_PLACE_RAMENEE, "ancien nom : NK_PLACE_RESTORED")
+#pragma clang deprecated(NK_PLACE_RESTORED, "ancien nom : NK_PlaceVerdict_Restored")
+#pragma clang deprecated(NK_PLACE_SCREEN_GONE, "ancien nom : NK_PlaceVerdict_Screen_Gone")
+#pragma clang deprecated(NK_PLANAR, "ancien nom : NK_IKConstraintType_Planar")
+#pragma clang deprecated(NK_PLANE3D, "ancien nom : NK_ShapeType_Plane_3D")
+#pragma clang deprecated(NK_PLEINE, "ancien nom : NK_VfxShape_Solid")
+#pragma clang deprecated(NK_PLUS_LIGHTER, "ancien nom : NK_BlendMode_Plus_Lighter")
+#pragma clang deprecated(NK_PNG, "ancien nom : NK_ImageFormat_PNG")
+#pragma clang deprecated(NK_POINT2D, "ancien nom : NK_ShapeType_Point_2D")
+#pragma clang deprecated(NK_POINTER, "ancien nom : NK_TypeCategory_Pointer")
+#pragma clang deprecated(NK_POLYGON2D, "ancien nom : NK_ShapeType_Polygon_2D")
+#pragma clang deprecated(NK_PONT, "ancien nom : NK_BRIDGE")
+#pragma clang deprecated(NK_PORTABLE, "ancien nom : NK_AIStoreSource_Portable")
+#pragma clang deprecated(NK_POSE_ADDITIVE, "ancien nom : NK_PoseLayerMode_Additive")
+#pragma clang deprecated(NK_POSE_OVERRIDE, "ancien nom : NK_PoseLayerMode_Override")
+#pragma clang deprecated(NK_POSITION, "ancien nom : NK_VertexAttr_Position")
+#pragma clang deprecated(NK_POST_PROCESS, "ancien nom : NK_PassType_Post_Process")
+#pragma clang deprecated(NK_PPC32, "ancien nom : NK_ArchitectureType_Ppc_32")
+#pragma clang deprecated(NK_PPC64, "ancien nom : NK_ArchitectureType_Ppc_64")
+#pragma clang deprecated(NK_PPM, "ancien nom : NK_ImageFormat_PPM")
+#pragma clang deprecated(NK_PREMULT, "ancien nom : NK_BlendMode_Premult")
+#pragma clang deprecated(NK_PRET, "ancien nom : NK_OAuthDeviceState_Ready")
+#pragma clang deprecated(NK_PROCESSUS, "ancien nom : NK_ProviderKind_Process")
+#pragma clang deprecated(NK_PRODUCT, "ancien nom : NK_ShapeComboMode_Product")
+#pragma clang deprecated(NK_PROGRAM, "ancien nom : NK_SLNodeKind_Program")
+#pragma clang deprecated(NK_PROGRESS_BAR, "ancien nom : NK_UIWidgetType_Progress_Bar")
+#pragma clang deprecated(NK_PROGRESS_CIRCLE, "ancien nom : NK_UIWidgetType_Progress_Circle")
+#pragma clang deprecated(NK_PSEUDONORMAL, "ancien nom : NK_SDFSign_Pseudonormal")
+#pragma clang deprecated(NK_PSP, "ancien nom : NK_PlatformType_Psp")
+#pragma clang deprecated(NK_PUDDLE, "ancien nom : NK_RoadMaterial_Puddle")
+#pragma clang deprecated(NK_PlanError_Ok, "ancien nom : NK_PlanError_OK")
+#pragma clang deprecated(NK_PrimType_ColorMatrix, "ancien nom : NK_PrimType_Color_Matrix")
+#pragma clang deprecated(NK_PrimType_DropShadow, "ancien nom : NK_PrimType_Drop_Shadow")
+#pragma clang deprecated(NK_QOI, "ancien nom : NK_ImageFormat_QOI")
+#pragma clang deprecated(NK_QUADRUPED, "ancien nom : NK_Skeleton2DTemplate_Quadruped")
+#pragma clang deprecated(NK_QUAT, "ancien nom : NK_PropertyKind_Quat")
+#pragma clang deprecated(NK_RADIO, "ancien nom : NK_UIWidgetType_Radio")
+#pragma clang deprecated(NK_RAISE, "ancien nom : NK_SculptBrushMode_Raise")
+#pragma clang deprecated(NK_RALENTIR, "ancien nom : NK_OAuthDeviceState_Slow_Down")
+#pragma clang deprecated(NK_RAMPE, "ancien nom : NK_TexCategory_Ramp")
+#pragma clang deprecated(NK_RANGE, "ancien nom : NK_ShaderAnnotationKind_Range")
+#pragma clang deprecated(NK_RANGEE, "ancien nom : NK_Push_Row")
+#pragma clang deprecated(NK_RAY_QUERY, "ancien nom : NK_SLBaseType_Ray_Query")
+#pragma clang deprecated(NK_RBRACE, "ancien nom : NK_SLTokenKind_Right_Brace")
+#pragma clang deprecated(NK_READ_ONLY, "ancien nom : NK_PropertyFlags_Read_Only")
+#pragma clang deprecated(NK_REFERENCE, "ancien nom : NK_TypeCategory_Reference")
+#pragma clang deprecated(NK_REFLECT_ADVANCED, "ancien nom : NK_ReflectMeta_Advanced")
+#pragma clang deprecated(NK_REFLECT_BP_CALLABLE, "ancien nom : NK_ReflectMeta_Bp_Callable")
+#pragma clang deprecated(NK_REFLECT_BP_PURE, "ancien nom : NK_ReflectMeta_Bp_Pure")
+#pragma clang deprecated(NK_REFLECT_BP_READONLY, "ancien nom : NK_ReflectMeta_Bp_Read_Only")
+#pragma clang deprecated(NK_REFLECT_BP_READWRITE, "ancien nom : NK_ReflectMeta_Bp_Read_Write")
+#pragma clang deprecated(NK_REFLECT_COLOR_PICKER, "ancien nom : NK_ReflectMeta_Color_Picker")
+#pragma clang deprecated(NK_REFLECT_DUPLICATE, "ancien nom : NK_ReflectMeta_Duplicate")
+#pragma clang deprecated(NK_REFLECT_EDIT_ANYWHERE, "ancien nom : NK_ReflectMeta_Edit_Anywhere")
+#pragma clang deprecated(NK_REFLECT_EDIT_DEFAULTS, "ancien nom : NK_ReflectMeta_Edit_Defaults")
+#pragma clang deprecated(NK_REFLECT_EDIT_FIXEDSIZE, "ancien nom : NK_ReflectMeta_Edit_Fixed_Size")
+#pragma clang deprecated(NK_REFLECT_HIDE_EDITOR, "ancien nom : NK_ReflectMeta_Hide_Editor")
+#pragma clang deprecated(NK_REFLECT_INSTANCED, "ancien nom : NK_ReflectMeta_Instanced")
+#pragma clang deprecated(NK_REFLECT_META_NONE, "ancien nom : NK_ReflectMeta_None")
+#pragma clang deprecated(NK_REFLECT_MULTILINE, "ancien nom : NK_ReflectMeta_Multiline")
+#pragma clang deprecated(NK_REFLECT_NEVER_DUP, "ancien nom : NK_ReflectMeta_Never_Dup")
+#pragma clang deprecated(NK_REFLECT_NO_EDIT, "ancien nom : NK_ReflectMeta_No_Edit")
+#pragma clang deprecated(NK_REFLECT_PASSWORD, "ancien nom : NK_ReflectMeta_Password")
+#pragma clang deprecated(NK_REFLECT_RANGE, "ancien nom : NK_ReflectMeta_Range")
+#pragma clang deprecated(NK_REFLECT_READONLY, "ancien nom : NK_ReflectMeta_Read_Only")
+#pragma clang deprecated(NK_REFLECT_REPLICATED, "ancien nom : NK_ReflectMeta_Replicated")
+#pragma clang deprecated(NK_REFLECT_REP_NOTIFY, "ancien nom : NK_ReflectMeta_Rep_Notify")
+#pragma clang deprecated(NK_REFLECT_REP_SKIPOWNER, "ancien nom : NK_ReflectMeta_Rep_Skip_Owner")
+#pragma clang deprecated(NK_REFLECT_SERIALIZE, "ancien nom : NK_ReflectMeta_Serialize")
+#pragma clang deprecated(NK_REFLECT_SERIALIZE_DEF, "ancien nom : NK_ReflectMeta_Serialize_Def")
+#pragma clang deprecated(NK_REFLECT_TRANSIENT, "ancien nom : NK_ReflectMeta_Transient")
+#pragma clang deprecated(NK_REFLECT_USER0, "ancien nom : NK_ReflectMeta_User_0")
+#pragma clang deprecated(NK_REFLECT_USER1, "ancien nom : NK_ReflectMeta_User_1")
+#pragma clang deprecated(NK_REFLECT_USER2, "ancien nom : NK_ReflectMeta_User_2")
+#pragma clang deprecated(NK_REFLECT_USER3, "ancien nom : NK_ReflectMeta_User_3")
+#pragma clang deprecated(NK_REFLECT_USER4, "ancien nom : NK_ReflectMeta_User_4")
+#pragma clang deprecated(NK_REFLECT_USER5, "ancien nom : NK_ReflectMeta_User_5")
+#pragma clang deprecated(NK_REFLECT_USER6, "ancien nom : NK_ReflectMeta_User_6")
+#pragma clang deprecated(NK_REFLECT_USER7, "ancien nom : NK_ReflectMeta_User_7")
+#pragma clang deprecated(NK_REFLECT_VISIBLE, "ancien nom : NK_ReflectMeta_Visible")
+#pragma clang deprecated(NK_REFL_FLOOR, "ancien nom : NK_MaterialType_Refl_Floor")
+#pragma clang deprecated(NK_REFUSE, "ancien nom : NK_OAuthDeviceState_Refused")
+#pragma clang deprecated(NK_REGARDER, "ancien nom : NK_Category_Look")
+#pragma clang deprecated(NK_REGLAGE, "ancien nom : NK_TexLayerCategory_Setting")
+#pragma clang deprecated(NK_REGULAR, "ancien nom : NK_TextStyle_Regular")
+#pragma clang deprecated(NK_RELAXED, "ancien nom : NK_MemoryOrder_Relaxed")
+#pragma clang deprecated(NK_RELEASE, "ancien nom : NK_MemoryOrder_Release")
+#pragma clang deprecated(NK_RELIABLE, "ancien nom : NK_RPCReliability_Reliable")
+#pragma clang deprecated(NK_RELIABLE_ORD, "ancien nom : NK_RPCReliability_Reliable_Ord")
+#pragma clang deprecated(NK_REPL_DESPAWN, "ancien nom : NK_MsgType_Despawn")
+#pragma clang deprecated(NK_REPL_INPUT, "ancien nom : NK_MsgType_Input")
+#pragma clang deprecated(NK_REPL_SNAPSHOT, "ancien nom : NK_MsgType_Snapshot")
+#pragma clang deprecated(NK_REPOS, "ancien nom : NK_TexAgentState_Rest")
+#pragma clang deprecated(NK_RESIDENT, "ancien nom : NK_StreamState_Resident")
+#pragma clang deprecated(NK_RESIZE_NESW, "ancien nom : NK_UIMouseCursor_Resize_Nesw")
+#pragma clang deprecated(NK_RESIZE_NS, "ancien nom : NK_UIMouseCursor_Resize_Ns")
+#pragma clang deprecated(NK_RESIZE_NWSE, "ancien nom : NK_UIMouseCursor_Resize_Nwse")
+#pragma clang deprecated(NK_RESIZE_WE, "ancien nom : NK_UIMouseCursor_Resize_We")
+#pragma clang deprecated(NK_RGB24, "ancien nom : NK_ImagePixelFormat_RGB24")
+#pragma clang deprecated(NK_RGB96F, "ancien nom : NK_ImagePixelFormat_RGB96F")
+#pragma clang deprecated(NK_RGBA128F, "ancien nom : NK_ImagePixelFormat_RGBA128F")
+#pragma clang deprecated(NK_RGBA32, "ancien nom : NK_ImagePixelFormat_RGBA32")
+#pragma clang deprecated(NK_RIGHT_OF_SLIDER, "ancien nom : NK_UISliderValuePlacement_Right_Of_Slider")
+#pragma clang deprecated(NK_RIGID, "ancien nom : NK_EventKindP2D_Rigid")
+#pragma clang deprecated(NK_RIGIDE, "ancien nom : NK_RIGID")
+#pragma clang deprecated(NK_RISCV32, "ancien nom : NK_ArchitectureType_Riscv_32")
+#pragma clang deprecated(NK_RISCV64, "ancien nom : NK_ArchitectureType_Riscv_64")
+#pragma clang deprecated(NK_RM_MUT_NONE, "ancien nom : NK_RootMotionMutation_None")
+#pragma clang deprecated(NK_RM_MUT_NO_WRAP, "ancien nom : NK_RootMotionMutation_No_Wrap")
+#pragma clang deprecated(NK_RM_MUT_STRIP_OFF, "ancien nom : NK_RootMotionMutation_Strip_Off")
+#pragma clang deprecated(NK_RM_MUT_WORLD_FRAME, "ancien nom : NK_RootMotionMutation_World_Frame")
+#pragma clang deprecated(NK_RM_MUT_YAW_WRAPPED, "ancien nom : NK_RootMotionMutation_Yaw_Wrapped")
+#pragma clang deprecated(NK_ROTATE, "ancien nom : NK_UIGizmoMode_Rotate")
+#pragma clang deprecated(NK_ROW, "ancien nom : NK_UILayoutType_Row")
+#pragma clang deprecated(NK_ROWS, "ancien nom : NK_ImageAxis_Rows")
+#pragma clang deprecated(NK_RPAREN, "ancien nom : NK_SLTokenKind_Right_Paren")
+#pragma clang deprecated(NK_RTC_MUT_AIM_NO_LIMIT, "ancien nom : NK_RtConstraintMutation_Aim_No_Limit")
+#pragma clang deprecated(NK_RTC_MUT_AIM_NO_UP, "ancien nom : NK_RtConstraintMutation_Aim_No_Up")
+#pragma clang deprecated(NK_RTC_MUT_BEND_FREE, "ancien nom : NK_RtConstraintMutation_Bend_Free")
+#pragma clang deprecated(NK_RTC_MUT_CHAIN_NO_ANCHOR, "ancien nom : NK_RtConstraintMutation_Chain_No_Anchor")
+#pragma clang deprecated(NK_RTC_MUT_CHAIN_NO_CHECK, "ancien nom : NK_RtConstraintMutation_Chain_No_Check")
+#pragma clang deprecated(NK_RTC_MUT_CHAIN_POLE_OFF, "ancien nom : NK_RtConstraintMutation_Chain_Pole_Off")
+#pragma clang deprecated(NK_RTC_MUT_COPY_WORLD_NAIVE, "ancien nom : NK_RtConstraintMutation_Copy_World_Naive")
+#pragma clang deprecated(NK_RTC_MUT_LIMIT_OFF, "ancien nom : NK_RtConstraintMutation_Limit_Off")
+#pragma clang deprecated(NK_RTC_MUT_NONE, "ancien nom : NK_RtConstraintMutation_None")
+#pragma clang deprecated(NK_RTC_MUT_POLE_FLAT, "ancien nom : NK_RtConstraintMutation_Pole_Flat")
+#pragma clang deprecated(NK_RTC_MUT_SOFT_REACH_OFF, "ancien nom : NK_RtConstraintMutation_Soft_Reach_Off")
+#pragma clang deprecated(NK_RTC_MUT_SPLINE_CHORD, "ancien nom : NK_RtConstraintMutation_Spline_Chord")
+#pragma clang deprecated(NK_RTC_MUT_WEIGHT_FULL, "ancien nom : NK_RtConstraintMutation_Weight_Full")
+#pragma clang deprecated(NK_RT_MUT_BALANCE_OFF, "ancien nom : NK_RtMutation_Balance_Off")
+#pragma clang deprecated(NK_RT_MUT_BEND_NO_HALF, "ancien nom : NK_RtMutation_Bend_No_Half")
+#pragma clang deprecated(NK_RT_MUT_COST, "ancien nom : NK_RtMutation_Cost")
+#pragma clang deprecated(NK_RT_MUT_EASE_LINEAR, "ancien nom : NK_RtMutation_Ease_Linear")
+#pragma clang deprecated(NK_RT_MUT_FOOTIK_NO_PELVIS, "ancien nom : NK_RtMutation_Footik_No_Pelvis")
+#pragma clang deprecated(NK_RT_MUT_FOOTIK_OFF, "ancien nom : NK_RtMutation_Footik_Off")
+#pragma clang deprecated(NK_RT_MUT_GAIT_NO_STRIDE, "ancien nom : NK_RtMutation_Gait_No_Stride")
+#pragma clang deprecated(NK_RT_MUT_GETUP_SNAP, "ancien nom : NK_RtMutation_Getup_Snap")
+#pragma clang deprecated(NK_RT_MUT_LAYERS_NO_WEIGHT, "ancien nom : NK_RtMutation_Layers_No_Weight")
+#pragma clang deprecated(NK_RT_MUT_MIRROR_OFF, "ancien nom : NK_RtMutation_Mirror_Off")
+#pragma clang deprecated(NK_RT_MUT_NONE, "ancien nom : NK_RtMutation_None")
+#pragma clang deprecated(NK_RT_MUT_RAGDOLL_FROM_BIND, "ancien nom : NK_RtMutation_Ragdoll_From_Bind")
+#pragma clang deprecated(NK_RT_MUT_RAGDOLL_NO_VELOCITY, "ancien nom : NK_RtMutation_Ragdoll_No_Velocity")
+#pragma clang deprecated(NK_RT_MUT_SPRING_EXPLICIT, "ancien nom : NK_RtMutation_Spring_Explicit")
+#pragma clang deprecated(NK_RT_MUT_TURN_NO_SPREAD, "ancien nom : NK_RtMutation_Turn_No_Spread")
+#pragma clang deprecated(NK_RT_MUT_TWIST_NO_CARRY, "ancien nom : NK_RtMutation_Twist_No_Carry")
+#pragma clang deprecated(NK_RT_MUT_TWIST_NO_SPREAD, "ancien nom : NK_RtMutation_Twist_No_Spread")
+#pragma clang deprecated(NK_RT_MUT_TWIST_PARENT_FRAME, "ancien nom : NK_RtMutation_Twist_Parent_Frame")
+#pragma clang deprecated(NK_RT_MUT_TWOBONE_NO_ROLL, "ancien nom : NK_RtMutation_Twobone_No_Roll")
+#pragma clang deprecated(NK_RT_TWIST_FOLLOW_CHILD, "ancien nom : NK_RtTwistMode_Follow_Child")
+#pragma clang deprecated(NK_RT_TWIST_HOLD_PARENT, "ancien nom : NK_RtTwistMode_Hold_Parent")
+#pragma clang deprecated(NK_RUBAN, "ancien nom : NK_VfxShape_Ribbon")
+#pragma clang deprecated(NK_ResizeFilter_Lanczos3, "ancien nom : NK_ResizeFilter_Lanczos_3")
+#pragma clang deprecated(NK_RigControlKind_Colonne, "ancien nom : NK_RigControlKind_Spine")
+#pragma clang deprecated(NK_RigControlKind_IK_Deux_Os, "ancien nom : NK_RigControlKind_IK_Two_Bone")
+#pragma clang deprecated(NK_RigControlKind_Racine, "ancien nom : NK_RigControlKind_Root")
+#pragma clang deprecated(NK_RigControlKind_Regard, "ancien nom : NK_RigControlKind_Look_At")
+#pragma clang deprecated(NK_RigPart_Controles, "ancien nom : NK_RigPart_Controls")
+#pragma clang deprecated(NK_RigPart_Formes, "ancien nom : NK_RigPart_Shapes")
+#pragma clang deprecated(NK_RigPart_Poids, "ancien nom : NK_RigPart_Weights")
+#pragma clang deprecated(NK_RigPart_Reperes, "ancien nom : NK_RigPart_Landmarks")
+#pragma clang deprecated(NK_RigPart_Tout, "ancien nom : NK_RigPart_All")
+#pragma clang deprecated(NK_RigTemplate_Chaine, "ancien nom : NK_RigTemplate_Chain")
+#pragma clang deprecated(NK_RigTemplate_Humanoide, "ancien nom : NK_RigTemplate_Humanoid")
+#pragma clang deprecated(NK_RigTemplate_Quadrupede, "ancien nom : NK_RigTemplate_Quadruped")
+#pragma clang deprecated(NK_SABLE, "ancien nom : NK_SAND")
+#pragma clang deprecated(NK_SAMPLER1D, "ancien nom : NK_SLBaseType_Sampler_1D")
+#pragma clang deprecated(NK_SAMPLER1D_ARRAY, "ancien nom : NK_SLBaseType_Sampler_1D_Array")
+#pragma clang deprecated(NK_SAMPLER2D, "ancien nom : NK_SLBaseType_Sampler_2D")
+#pragma clang deprecated(NK_SAMPLER2DMS, "ancien nom : NK_SLBaseType_Sampler_2_Dms")
+#pragma clang deprecated(NK_SAMPLER2D_ARRAY, "ancien nom : NK_SLBaseType_Sampler_2D_Array")
+#pragma clang deprecated(NK_SAMPLER2D_ARRAY_SHADOW, "ancien nom : NK_SLBaseType_Sampler_2D_Array_Shadow")
+#pragma clang deprecated(NK_SAMPLER2D_SHADOW, "ancien nom : NK_SLBaseType_Sampler_2D_Shadow")
+#pragma clang deprecated(NK_SAMPLER3D, "ancien nom : NK_SLBaseType_Sampler_3D")
+#pragma clang deprecated(NK_SAMPLER_CUBE, "ancien nom : NK_SLBaseType_Sampler_Cube")
+#pragma clang deprecated(NK_SAMPLER_CUBE_ARRAY, "ancien nom : NK_SLBaseType_Sampler_Cube_Array")
+#pragma clang deprecated(NK_SAMPLER_CUBE_ARRAY_SHADOW, "ancien nom : NK_SLBaseType_Sampler_Cube_Array_Shadow")
+#pragma clang deprecated(NK_SAMPLER_CUBE_SHADOW, "ancien nom : NK_SLBaseType_Sampler_Cube_Shadow")
+#pragma clang deprecated(NK_SCALE, "ancien nom : NK_UIGizmoMode_Scale")
+#pragma clang deprecated(NK_SCREEN, "ancien nom : NK_BlendMode_Screen")
+#pragma clang deprecated(NK_SCROLL, "ancien nom : NK_UILayoutType_Scroll")
+#pragma clang deprecated(NK_SCROLLBAR, "ancien nom : NK_UIWidgetType_Scrollbar")
+#pragma clang deprecated(NK_SCULPT_OP_COUNT, "ancien nom : NK_SculptOp_Count")
+#pragma clang deprecated(NK_SCULPT_OP_MASK, "ancien nom : NK_SculptOp_Mask")
+#pragma clang deprecated(NK_SCULPT_OP_NORMAL, "ancien nom : NK_SculptOp_Normal")
+#pragma clang deprecated(NK_SCULPT_OP_SMOOTH, "ancien nom : NK_SculptOp_Smooth")
+#pragma clang deprecated(NK_SC_MUT_COMBO_OFF, "ancien nom : NK_ShapeComboMutation_Combo_Off")
+#pragma clang deprecated(NK_SC_MUT_NONE, "ancien nom : NK_ShapeComboMutation_None")
+#pragma clang deprecated(NK_SC_MUT_NO_INBETWEEN, "ancien nom : NK_ShapeComboMutation_No_Inbetween")
+#pragma clang deprecated(NK_SC_MUT_RAMP_LINEAR, "ancien nom : NK_ShapeComboMutation_Ramp_Linear")
+#pragma clang deprecated(NK_SC_MUT_TWO_MASTERS, "ancien nom : NK_ShapeComboMutation_Two_Masters")
+#pragma clang deprecated(NK_SECOND, "ancien nom : NK_PatternToken_Second")
+#pragma clang deprecated(NK_SEGMENT2D, "ancien nom : NK_ShapeType_Segment_2D")
+#pragma clang deprecated(NK_SELECTED, "ancien nom : NK_UIWidgetState_Selected")
+#pragma clang deprecated(NK_SEQCST, "ancien nom : NK_MemoryOrder_Seqcst")
+#pragma clang deprecated(NK_SERVER_RPC, "ancien nom : NK_RPCType_Server_Rpc")
+#pragma clang deprecated(NK_SERVEUR_ABSENT, "ancien nom : NK_AIDiagnosis_No_Server")
+#pragma clang deprecated(NK_SESSION_ENDED, "ancien nom : NK_SessionState_Ended")
+#pragma clang deprecated(NK_SESSION_IDLE, "ancien nom : NK_SessionState_Idle")
+#pragma clang deprecated(NK_SESSION_IN_PROGRESS, "ancien nom : NK_SessionState_In_Progress")
+#pragma clang deprecated(NK_SESSION_LOADING, "ancien nom : NK_SessionState_Loading")
+#pragma clang deprecated(NK_SESSION_LOBBY, "ancien nom : NK_SessionState_Lobby")
+#pragma clang deprecated(NK_SET_FONT, "ancien nom : NK_UIDrawCmdType_Set_Font")
+#pragma clang deprecated(NK_SET_FRAME, "ancien nom : NK_DescSetIndex_Frame")
+#pragma clang deprecated(NK_SET_MATERIAL, "ancien nom : NK_DescSetIndex_Material")
+#pragma clang deprecated(NK_SET_OBJECT, "ancien nom : NK_DescSetIndex_Object")
+#pragma clang deprecated(NK_SET_POSTPROCESS, "ancien nom : NK_DescSetIndex_Postprocess")
+#pragma clang deprecated(NK_SEULE, "ancien nom : NK_SINGLE")
+#pragma clang deprecated(NK_SHADOW, "ancien nom : NK_PassType_Shadow")
+#pragma clang deprecated(NK_SHARED, "ancien nom : NK_SLStorageQual_Shared")
+#pragma clang deprecated(NK_SHARP, "ancien nom : NK_SculptFalloff_Sharp")
+#pragma clang deprecated(NK_SHEAR, "ancien nom : NK_LinkKind2D_Shear")
+#pragma clang deprecated(NK_SHORT, "ancien nom : NK_PrimitiveType_Short")
+#pragma clang deprecated(NK_SIGNED_CHAR, "ancien nom : NK_PrimitiveType_Signed_Char")
+#pragma clang deprecated(NK_SILK_ONLY, "ancien nom : NK_OpusMode_Silk_Only")
+#pragma clang deprecated(NK_SINGLE_BONE, "ancien nom : NK_PathTargetMode_Single_Bone")
+#pragma clang deprecated(NK_SKETCH, "ancien nom : NK_MaterialType_Sketch")
+#pragma clang deprecated(NK_SKIN, "ancien nom : NK_MaterialType_Skin")
+#pragma clang deprecated(NK_SKY_ALIEN, "ancien nom : NK_SkyModel_Alien")
+#pragma clang deprecated(NK_SKY_ATMOSPHERE, "ancien nom : NK_SkyModel_Atmosphere")
+#pragma clang deprecated(NK_SKY_GRADIENT, "ancien nom : NK_SkyModel_Gradient")
+#pragma clang deprecated(NK_SKY_HOSEK, "ancien nom : NK_SkyModel_Hosek")
+#pragma clang deprecated(NK_SKY_PHYSICAL, "ancien nom : NK_SkyModel_Physical")
+#pragma clang deprecated(NK_SKY_PRAGUE, "ancien nom : NK_SkyModel_Prague")
+#pragma clang deprecated(NK_SLBaseType_Dmat_2, "ancien nom : NK_SLBaseType_Dmat2")
+#pragma clang deprecated(NK_SLBaseType_Dmat_3, "ancien nom : NK_SLBaseType_Dmat3")
+#pragma clang deprecated(NK_SLBaseType_Dmat_4, "ancien nom : NK_SLBaseType_Dmat4")
+#pragma clang deprecated(NK_SLBaseType_Dvec_2, "ancien nom : NK_SLBaseType_Dvec2")
+#pragma clang deprecated(NK_SLBaseType_Dvec_3, "ancien nom : NK_SLBaseType_Dvec3")
+#pragma clang deprecated(NK_SLBaseType_Dvec_4, "ancien nom : NK_SLBaseType_Dvec4")
+#pragma clang deprecated(NK_SLBaseType_Ivec_2, "ancien nom : NK_SLBaseType_Ivec2")
+#pragma clang deprecated(NK_SLBaseType_Ivec_3, "ancien nom : NK_SLBaseType_Ivec3")
+#pragma clang deprecated(NK_SLBaseType_Ivec_4, "ancien nom : NK_SLBaseType_Ivec4")
+#pragma clang deprecated(NK_SLBaseType_Mat2_X3, "ancien nom : NK_SLBaseType_Mat2x3")
+#pragma clang deprecated(NK_SLBaseType_Mat2_X4, "ancien nom : NK_SLBaseType_Mat2x4")
+#pragma clang deprecated(NK_SLBaseType_Mat3_X2, "ancien nom : NK_SLBaseType_Mat3x2")
+#pragma clang deprecated(NK_SLBaseType_Mat3_X4, "ancien nom : NK_SLBaseType_Mat3x4")
+#pragma clang deprecated(NK_SLBaseType_Mat4_X2, "ancien nom : NK_SLBaseType_Mat4x2")
+#pragma clang deprecated(NK_SLBaseType_Mat4_X3, "ancien nom : NK_SLBaseType_Mat4x3")
+#pragma clang deprecated(NK_SLBaseType_Subpass_Input_Ms, "ancien nom : NK_SLBaseType_Subpass_Input_MS")
+#pragma clang deprecated(NK_SLBaseType_Uvec_2, "ancien nom : NK_SLBaseType_Uvec2")
+#pragma clang deprecated(NK_SLBaseType_Uvec_3, "ancien nom : NK_SLBaseType_Uvec3")
+#pragma clang deprecated(NK_SLBaseType_Uvec_4, "ancien nom : NK_SLBaseType_Uvec4")
+#pragma clang deprecated(NK_SLIDER_FLOAT, "ancien nom : NK_UIWidgetType_Slider_Float")
+#pragma clang deprecated(NK_SLIDER_FLOAT2, "ancien nom : NK_UIWidgetType_Slider_Float2")
+#pragma clang deprecated(NK_SLIDER_INT, "ancien nom : NK_UIWidgetType_Slider_Int")
+#pragma clang deprecated(NK_SLIME, "ancien nom : NK_PresetP2D_Slime")
+#pragma clang deprecated(NK_SLOp_Op_Cmp_LE, "ancien nom : NK_SLOp_Op_Cmp_Le")
+#pragma clang deprecated(NK_SLOp_Op_Cmp_LT, "ancien nom : NK_SLOp_Op_Cmp_Lt")
+#pragma clang deprecated(NK_SLOp_Op_LE, "ancien nom : NK_SLOp_Op_Le")
+#pragma clang deprecated(NK_SLOp_Op_LT, "ancien nom : NK_SLOp_Op_Lt")
+#pragma clang deprecated(NK_SLOp_Op_Mov, "ancien nom : NK_SLOp_Op_MOV")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Bvec_2, "ancien nom : NK_SLTokenKind_Kw_Bvec2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Bvec_3, "ancien nom : NK_SLTokenKind_Kw_Bvec3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Bvec_4, "ancien nom : NK_SLTokenKind_Kw_Bvec4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Dmat_2, "ancien nom : NK_SLTokenKind_Kw_Dmat2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Dmat_3, "ancien nom : NK_SLTokenKind_Kw_Dmat3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Dmat_4, "ancien nom : NK_SLTokenKind_Kw_Dmat4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Dvec_2, "ancien nom : NK_SLTokenKind_Kw_Dvec2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Dvec_3, "ancien nom : NK_SLTokenKind_Kw_Dvec3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Dvec_4, "ancien nom : NK_SLTokenKind_Kw_Dvec4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Ivec_2, "ancien nom : NK_SLTokenKind_Kw_Ivec2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Ivec_3, "ancien nom : NK_SLTokenKind_Kw_Ivec3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Ivec_4, "ancien nom : NK_SLTokenKind_Kw_Ivec4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat2_X2, "ancien nom : NK_SLTokenKind_Kw_Mat2x2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat2_X3, "ancien nom : NK_SLTokenKind_Kw_Mat2x3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat2_X4, "ancien nom : NK_SLTokenKind_Kw_Mat2x4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat3_X2, "ancien nom : NK_SLTokenKind_Kw_Mat3x2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat3_X3, "ancien nom : NK_SLTokenKind_Kw_Mat3x3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat3_X4, "ancien nom : NK_SLTokenKind_Kw_Mat3x4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat4_X2, "ancien nom : NK_SLTokenKind_Kw_Mat4x2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat4_X3, "ancien nom : NK_SLTokenKind_Kw_Mat4x3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Mat4_X4, "ancien nom : NK_SLTokenKind_Kw_Mat4x4")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Uvec_2, "ancien nom : NK_SLTokenKind_Kw_Uvec2")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Uvec_3, "ancien nom : NK_SLTokenKind_Kw_Uvec3")
+#pragma clang deprecated(NK_SLTokenKind_Kw_Uvec_4, "ancien nom : NK_SLTokenKind_Kw_Uvec4")
+#pragma clang deprecated(NK_SLTokenKind_Op_LE, "ancien nom : NK_SLTokenKind_Op_Le")
+#pragma clang deprecated(NK_SLTokenKind_Op_LT, "ancien nom : NK_SLTokenKind_Op_Lt")
+#pragma clang deprecated(NK_SM_MUT_EXIT_FROM_FADE_END, "ancien nom : NK_AnimStateMachineMutation_Exit_From_Fade_End")
+#pragma clang deprecated(NK_SM_MUT_NONE, "ancien nom : NK_AnimStateMachineMutation_None")
+#pragma clang deprecated(NK_SOFT_BODY, "ancien nom : NK_EventKindP2D_Soft_Body")
+#pragma clang deprecated(NK_SOLMOU_FLUIDES, "ancien nom : NK_SOFT_GROUND_FLUIDS")
+#pragma clang deprecated(NK_SOLMOU_VX_CORPS, "ancien nom : NK_SOFT_GROUND_VX_BODY")
+#pragma clang deprecated(NK_SOLMOU_VX_LOCALE, "ancien nom : NK_SOFT_GROUND_VX_LOCAL")
+#pragma clang deprecated(NK_SOLMOU_X_NUL, "ancien nom : NK_SOFT_GROUND_X_ZERO")
+#pragma clang deprecated(NK_SOMMETS_2D_MAX, "ancien nom : NK_VERTICES_2D_MAX")
+#pragma clang deprecated(NK_SOURCE_EXHAUSTED, "ancien nom : NK_ConversionResult_Source_Exhausted")
+#pragma clang deprecated(NK_SOURCE_FILE, "ancien nom : NK_PatternToken_Source_File")
+#pragma clang deprecated(NK_SOURCE_ILLEGAL, "ancien nom : NK_ConversionResult_Source_Illegal")
+#pragma clang deprecated(NK_SOURCE_LINE, "ancien nom : NK_PatternToken_Source_Line")
+#pragma clang deprecated(NK_SPACER, "ancien nom : NK_UIWidgetType_Spacer")
+#pragma clang deprecated(NK_SPIRV, "ancien nom : NK_SLTarget_SPIRV")
+#pragma clang deprecated(NK_SPLINE, "ancien nom : NK_IKMethod_Spline")
+#pragma clang deprecated(NK_SPLIT, "ancien nom : NK_UILayoutType_Split")
+#pragma clang deprecated(NK_SPLIT_H, "ancien nom : NK_UIDockNodeType_Split_H")
+#pragma clang deprecated(NK_SPLIT_V, "ancien nom : NK_UIDockNodeType_Split_V")
+#pragma clang deprecated(NK_SPOT, "ancien nom : NK_LightType_Spot")
+#pragma clang deprecated(NK_SPRITE_2D, "ancien nom : NK_MaterialType_Sprite_2D")
+#pragma clang deprecated(NK_SS_2D_ESSENTIALS, "ancien nom : NK_SubsystemFlags_2D_Essentials")
+#pragma clang deprecated(NK_SS_3D_BASE, "ancien nom : NK_SubsystemFlags_3D_Base")
+#pragma clang deprecated(NK_SS_ALL, "ancien nom : NK_SubsystemFlags_All")
+#pragma clang deprecated(NK_SS_ANIMATION, "ancien nom : NK_SubsystemFlags_Animation")
+#pragma clang deprecated(NK_SS_DEBUG, "ancien nom : NK_SubsystemFlags_Debug")
+#pragma clang deprecated(NK_SS_GPU_CULLING, "ancien nom : NK_SubsystemFlags_GPU_Culling")
+#pragma clang deprecated(NK_SS_NONE, "ancien nom : NK_SubsystemFlags_None")
+#pragma clang deprecated(NK_SS_OFFSCREEN, "ancien nom : NK_SubsystemFlags_Offscreen")
+#pragma clang deprecated(NK_SS_OVERLAY, "ancien nom : NK_SubsystemFlags_Overlay")
+#pragma clang deprecated(NK_SS_POST_PROCESS, "ancien nom : NK_SubsystemFlags_Post_Process")
+#pragma clang deprecated(NK_SS_RAYTRACING, "ancien nom : NK_SubsystemFlags_Raytracing")
+#pragma clang deprecated(NK_SS_RENDER2D, "ancien nom : NK_SubsystemFlags_Render_2D")
+#pragma clang deprecated(NK_SS_RENDER3D, "ancien nom : NK_SubsystemFlags_Render_3D")
+#pragma clang deprecated(NK_SS_SHADOW, "ancien nom : NK_SubsystemFlags_Shadow")
+#pragma clang deprecated(NK_SS_SIMULATION, "ancien nom : NK_SubsystemFlags_Simulation")
+#pragma clang deprecated(NK_SS_TEXT, "ancien nom : NK_SubsystemFlags_Text")
+#pragma clang deprecated(NK_SS_UI, "ancien nom : NK_SubsystemFlags_UI")
+#pragma clang deprecated(NK_SS_VFX, "ancien nom : NK_SubsystemFlags_VFX")
+#pragma clang deprecated(NK_STAGE, "ancien nom : NK_ShaderAnnotationKind_Stage")
+#pragma clang deprecated(NK_STD_ERR, "ancien nom : NK_ConsoleStream_Err")
+#pragma clang deprecated(NK_STD_OUT, "ancien nom : NK_ConsoleStream_Out")
+#pragma clang deprecated(NK_STMT_BLOCK, "ancien nom : NK_SLNodeKind_Stmt_Block")
+#pragma clang deprecated(NK_STMT_BREAK, "ancien nom : NK_SLNodeKind_Stmt_Break")
+#pragma clang deprecated(NK_STMT_CASE, "ancien nom : NK_SLNodeKind_Stmt_Case")
+#pragma clang deprecated(NK_STMT_CONTINUE, "ancien nom : NK_SLNodeKind_Stmt_Continue")
+#pragma clang deprecated(NK_STMT_DISCARD, "ancien nom : NK_SLNodeKind_Stmt_Discard")
+#pragma clang deprecated(NK_STMT_DO_WHILE, "ancien nom : NK_SLNodeKind_Stmt_Do_While")
+#pragma clang deprecated(NK_STMT_EXPR, "ancien nom : NK_SLNodeKind_Stmt_Expr")
+#pragma clang deprecated(NK_STMT_FOR, "ancien nom : NK_SLNodeKind_Stmt_For")
+#pragma clang deprecated(NK_STMT_IF, "ancien nom : NK_SLNodeKind_Stmt_If")
+#pragma clang deprecated(NK_STMT_RETURN, "ancien nom : NK_SLNodeKind_Stmt_Return")
+#pragma clang deprecated(NK_STMT_SWITCH, "ancien nom : NK_SLNodeKind_Stmt_Switch")
+#pragma clang deprecated(NK_STMT_WHILE, "ancien nom : NK_SLNodeKind_Stmt_While")
+#pragma clang deprecated(NK_STORAGE_IMAGE, "ancien nom : NK_SLResourceKind_Storage_Image")
+#pragma clang deprecated(NK_STRETCH, "ancien nom : NK_ResizePolicy_Stretch")
+#pragma clang deprecated(NK_STRIKE_THROUGH, "ancien nom : NK_TextStyle_Strike_Through")
+#pragma clang deprecated(NK_STRUCTURE, "ancien nom : NK_LinkKind2D_Structure")
+#pragma clang deprecated(NK_STRUCT_TYPE, "ancien nom : NK_SLSymbolKind_Struct_Type")
+#pragma clang deprecated(NK_STYLE_CARTOON, "ancien nom : NK_RenderStyle_Cartoon")
+#pragma clang deprecated(NK_STYLE_REALISTE, "ancien nom : NK_RenderStyle_Realiste")
+#pragma clang deprecated(NK_STYLE_RENDU_DESSINE, "ancien nom : NK_StyleRendu_Dessine")
+#pragma clang deprecated(NK_STYLE_RENDU_PERSONNALISE, "ancien nom : NK_StyleRendu_Personnalise")
+#pragma clang deprecated(NK_STYLE_RENDU_REALISTE, "ancien nom : NK_StyleRendu_Realiste")
+#pragma clang deprecated(NK_STYLE_RIHEN, "ancien nom : NK_RenderStyle_Rihen")
+#pragma clang deprecated(NK_SUBPASS_INPUT, "ancien nom : NK_SLBaseType_Subpass_Input")
+#pragma clang deprecated(NK_SUBPASS_INPUT_MS, "ancien nom : NK_SLBaseType_Subpass_Input_Ms")
+#pragma clang deprecated(NK_SVG, "ancien nom : NK_ImageFormat_SVG")
+#pragma clang deprecated(NK_SWB, "ancien nom : NK_OpusBandwidth_Swb")
+#pragma clang deprecated(NK_SYS_ACK, "ancien nom : NK_SystemPacketType_Ack")
+#pragma clang deprecated(NK_SYS_DATA, "ancien nom : NK_SystemPacketType_Data")
+#pragma clang deprecated(NK_SYS_END, "ancien nom : NK_SystemPacketType_End")
+#pragma clang deprecated(NK_SYS_FIN, "ancien nom : NK_SYS_END")
+#pragma clang deprecated(NK_SYS_PING, "ancien nom : NK_SystemPacketType_Ping")
+#pragma clang deprecated(NK_SYS_PONG, "ancien nom : NK_SystemPacketType_Pong")
+#pragma clang deprecated(NK_SYS_SYN, "ancien nom : NK_SystemPacketType_Syn")
+#pragma clang deprecated(NK_SYS_SYN_ACK, "ancien nom : NK_SystemPacketType_Syn_Ack")
+#pragma clang deprecated(NK_SessionReopen_OnDoubleClick, "ancien nom : NK_SessionReopen_Double_Click")
+#pragma clang deprecated(NK_SessionReopen_OnRestart, "ancien nom : NK_SessionReopen_Restart")
+#pragma clang deprecated(NK_ShaderAnnotationKind_Type_Ivec_2, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec2")
+#pragma clang deprecated(NK_ShaderAnnotationKind_Type_Ivec_3, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec3")
+#pragma clang deprecated(NK_ShaderAnnotationKind_Type_Ivec_4, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec4")
+#pragma clang deprecated(NK_ShapeBrush_Degonfler, "ancien nom : NK_ShapeBrush_Deflate")
+#pragma clang deprecated(NK_ShapeBrush_Effacer, "ancien nom : NK_ShapeBrush_Erase")
+#pragma clang deprecated(NK_ShapeBrush_Gonfler, "ancien nom : NK_ShapeBrush_Inflate")
+#pragma clang deprecated(NK_ShapeBrush_Lisser, "ancien nom : NK_ShapeBrush_Smooth")
+#pragma clang deprecated(NK_ShapeBrush_Saisir, "ancien nom : NK_ShapeBrush_Grab")
+#pragma clang deprecated(NK_ShapeDriverKind_Aucun, "ancien nom : NK_ShapeDriverKind_None")
+#pragma clang deprecated(NK_ShapeDriverKind_Rotation_Os, "ancien nom : NK_ShapeDriverKind_Bone_Rotation")
+#pragma clang deprecated(NK_SymKind_Ubo_Instance, "ancien nom : NK_SymKind_UBO_Instance")
+#pragma clang deprecated(NK_TABLE, "ancien nom : NK_UIWidgetType_Table")
+#pragma clang deprecated(NK_TABLE_CELL, "ancien nom : NK_UIWidgetType_Table_Cell")
+#pragma clang deprecated(NK_TABLE_ROW, "ancien nom : NK_UIWidgetType_Table_Row")
+#pragma clang deprecated(NK_TAB_BAR, "ancien nom : NK_UIWidgetType_Tab_Bar")
+#pragma clang deprecated(NK_TACHES, "ancien nom : NK_SPOTS")
+#pragma clang deprecated(NK_TANGENT, "ancien nom : NK_VertexAttr_Tangent")
+#pragma clang deprecated(NK_TARGET_EXHAUSTED, "ancien nom : NK_ConversionResult_Target_Exhausted")
+#pragma clang deprecated(NK_TCP, "ancien nom : NK_Socket_TCP")
+#pragma clang deprecated(NK_TERRAIN, "ancien nom : NK_MaterialType_Terrain")
+#pragma clang deprecated(NK_TERRAIN_HERBE, "ancien nom : NK_TerrainCouche_Herbe")
+#pragma clang deprecated(NK_TERRAIN_NEIGE, "ancien nom : NK_TerrainCouche_Neige")
+#pragma clang deprecated(NK_TERRAIN_ROCHE, "ancien nom : NK_TerrainCouche_Roche")
+#pragma clang deprecated(NK_TERRAIN_TERRE, "ancien nom : NK_TerrainCouche_Terre")
+#pragma clang deprecated(NK_TESS_CONTROL, "ancien nom : NK_SLStage_Tess_Control")
+#pragma clang deprecated(NK_TEXCOORD0, "ancien nom : NK_VertexAttr_Texcoord_0")
+#pragma clang deprecated(NK_TEXCOORD1, "ancien nom : NK_VertexAttr_Texcoord_1")
+#pragma clang deprecated(NK_TEXT, "ancien nom : NK_XMLNodeType_Text")
+#pragma clang deprecated(NK_TEXTURED_TRIS, "ancien nom : NK_UIDrawCmdType_Textured_Tris")
+#pragma clang deprecated(NK_TEXTURE_2D, "ancien nom : NK_ShaderAnnotationKind_Texture_2D")
+#pragma clang deprecated(NK_TEXTURE_3D, "ancien nom : NK_ShaderAnnotationKind_Texture_3D")
+#pragma clang deprecated(NK_TEXTURE_ARRAY, "ancien nom : NK_ShaderAnnotationKind_Texture_Array")
+#pragma clang deprecated(NK_TEXTURE_CUBE, "ancien nom : NK_ShaderAnnotationKind_Texture_Cube")
+#pragma clang deprecated(NK_TEXT_COLOR, "ancien nom : NK_StyleVar_Text_Color")
+#pragma clang deprecated(NK_TEX_CANAUX, "ancien nom : NK_TEX_CHANNELS")
+#pragma clang deprecated(NK_TEX_ENTREES_MAX, "ancien nom : NK_TEX_INPUTS_MAX")
+#pragma clang deprecated(NK_TEX_NOEUD_ENTETE, "ancien nom : NK_TEX_NODE_HEADER")
+#pragma clang deprecated(NK_TEX_NOEUD_IMAGES, "ancien nom : NK_TEX_NODE_IMAGES")
+#pragma clang deprecated(NK_TEX_NOEUD_LARGE, "ancien nom : NK_TEX_NODE_LARGE")
+#pragma clang deprecated(NK_TEX_NOEUD_RANGEE, "ancien nom : NK_TEX_NODE_ROW")
+#pragma clang deprecated(NK_TEX_NOEUD_REGLAGE, "ancien nom : NK_TEX_NODE_SETTING")
+#pragma clang deprecated(NK_TEX_NOEUD_SUITE, "ancien nom : NK_TEX_NODE_REST")
+#pragma clang deprecated(NK_TEX_REGLAGES_MAX, "ancien nom : NK_TEX_SETTINGS_MAX")
+#pragma clang deprecated(NK_TEX_SORTIES_MAX, "ancien nom : NK_TEX_OUTPUTS_MAX")
+#pragma clang deprecated(NK_TGA, "ancien nom : NK_ImageFormat_TGA")
+#pragma clang deprecated(NK_THREAD_ID, "ancien nom : NK_PatternToken_Thread_ID")
+#pragma clang deprecated(NK_THREAD_NAME, "ancien nom : NK_PatternToken_Thread_Name")
+#pragma clang deprecated(NK_TILED_DEFERRED, "ancien nom : NK_PipelineMode_Tiled_Deferred")
+#pragma clang deprecated(NK_TISSU, "ancien nom : NK_FABRIC")
+#pragma clang deprecated(NK_TITLE_BAR, "ancien nom : NK_UIWidgetType_Title_Bar")
+#pragma clang deprecated(NK_TOGGLE, "ancien nom : NK_UIWidgetType_Toggle")
+#pragma clang deprecated(NK_TOOLTIP, "ancien nom : NK_UIWidgetType_Tooltip")
+#pragma clang deprecated(NK_TOON, "ancien nom : NK_MaterialType_Toon")
+#pragma clang deprecated(NK_TOON_INK, "ancien nom : NK_MaterialType_Toon_Ink")
+#pragma clang deprecated(NK_TOON_O_ALBEDO, "ancien nom : NK_ToonOverrideBit_Albedo")
+#pragma clang deprecated(NK_TOON_O_BANDS, "ancien nom : NK_ToonOverrideBit_Bands")
+#pragma clang deprecated(NK_TOON_O_DESSIN, "ancien nom : NK_ToonOverrideBit_Dessin")
+#pragma clang deprecated(NK_TOON_O_MATCAP, "ancien nom : NK_ToonOverrideBit_Matcap")
+#pragma clang deprecated(NK_TOON_O_OUTLINE, "ancien nom : NK_ToonOverrideBit_Outline")
+#pragma clang deprecated(NK_TOON_O_RIM, "ancien nom : NK_ToonOverrideBit_Rim")
+#pragma clang deprecated(NK_TOON_O_SHADOW_COLOR, "ancien nom : NK_ToonOverrideBit_Shadow_Color")
+#pragma clang deprecated(NK_TOON_O_SHADOW_SMOOTH, "ancien nom : NK_ToonOverrideBit_Shadow_Smooth")
+#pragma clang deprecated(NK_TOON_O_SHADOW_TH, "ancien nom : NK_ToonOverrideBit_Shadow_Th")
+#pragma clang deprecated(NK_TOON_O_SPEC, "ancien nom : NK_ToonOverrideBit_Spec")
+#pragma clang deprecated(NK_TOP, "ancien nom : NK_UIDockDrop_Top")
+#pragma clang deprecated(NK_TP_DESSOUS, "ancien nom : NK_TP_BELOW")
+#pragma clang deprecated(NK_TP_EXPOSES, "ancien nom : NK_TP_EXPOSED")
+#pragma clang deprecated(NK_TP_GROUPE, "ancien nom : NK_TP_GROUP")
+#pragma clang deprecated(NK_TP_INCONNUS, "ancien nom : NK_TP_UNKNOWN")
+#pragma clang deprecated(NK_TP_PRISES, "ancien nom : NK_TP_SOCKETS")
+#pragma clang deprecated(NK_TRACE, "ancien nom : NK_LogLevel_Trace")
+#pragma clang deprecated(NK_TRAIT, "ancien nom : NK_VfxShape_Streak")
+#pragma clang deprecated(NK_TRANSIENT, "ancien nom : NK_PropertyFlags_Transient")
+#pragma clang deprecated(NK_TRANSLATE, "ancien nom : NK_UIGizmoMode_Translate")
+#pragma clang deprecated(NK_TRANSLATION_UNIT, "ancien nom : NK_SLNodeKind_Translation_Unit")
+#pragma clang deprecated(NK_TRANSPORT_ABSENT, "ancien nom : NK_AIDiagnosis_No_Transport")
+#pragma clang deprecated(NK_TREE_EXPAND_CHANGED, "ancien nom : NK_UITreeEvent_Expand_Changed")
+#pragma clang deprecated(NK_TREE_LEAF, "ancien nom : NK_UIWidgetType_Tree_Leaf")
+#pragma clang deprecated(NK_TREE_NODE, "ancien nom : NK_UIWidgetType_Tree_Node")
+#pragma clang deprecated(NK_TREE_NODE_ACTIVATED, "ancien nom : NK_UITreeEvent_Node_Activated")
+#pragma clang deprecated(NK_TREE_NODE_MOVED, "ancien nom : NK_UITreeEvent_Node_Moved")
+#pragma clang deprecated(NK_TREE_NODE_RENAMED, "ancien nom : NK_UITreeEvent_Node_Renamed")
+#pragma clang deprecated(NK_TREE_NODE_SELECTED, "ancien nom : NK_UITreeEvent_Node_Selected")
+#pragma clang deprecated(NK_TREE_NONE, "ancien nom : NK_UITreeEvent_None")
+#pragma clang deprecated(NK_TRIANGLE2D, "ancien nom : NK_ShapeType_Triangle_2D")
+#pragma clang deprecated(NK_TRIANGLE3D, "ancien nom : NK_ShapeType_Triangle_3D")
+#pragma clang deprecated(NK_TRIMESH3D, "ancien nom : NK_ShapeType_Trimesh_3D")
+#pragma clang deprecated(NK_TT_COULEUR, "ancien nom : NK_TT_COLOR")
+#pragma clang deprecated(NK_TT_GRIS, "ancien nom : NK_TT_GRAY")
+#pragma clang deprecated(NK_TT_REEL, "ancien nom : NK_TT_REAL")
+#pragma clang deprecated(NK_TT_TEXTE, "ancien nom : NK_TT_TEXT")
+#pragma clang deprecated(NK_TVOS, "ancien nom : NK_PlatformType_tvOS")
+#pragma clang deprecated(NK_TWIST, "ancien nom : NK_IKConstraintType_Twist")
+#pragma clang deprecated(NK_TWO_BONE, "ancien nom : NK_IKMethod_Two_Bone")
+#pragma clang deprecated(NK_TYPE_ARRAY, "ancien nom : NK_SLNodeKind_Type_Array")
+#pragma clang deprecated(NK_TYPE_BASIC, "ancien nom : NK_SLNodeKind_Type_Basic")
+#pragma clang deprecated(NK_TYPE_BOOL, "ancien nom : NK_ShaderAnnotationKind_Type_Bool")
+#pragma clang deprecated(NK_TYPE_FLOAT, "ancien nom : NK_ShaderAnnotationKind_Type_Float")
+#pragma clang deprecated(NK_TYPE_INT, "ancien nom : NK_ShaderAnnotationKind_Type_Int")
+#pragma clang deprecated(NK_TYPE_IVEC2, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec_2")
+#pragma clang deprecated(NK_TYPE_IVEC3, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec_3")
+#pragma clang deprecated(NK_TYPE_IVEC4, "ancien nom : NK_ShaderAnnotationKind_Type_Ivec_4")
+#pragma clang deprecated(NK_TYPE_MAT3, "ancien nom : NK_ShaderAnnotationKind_Type_Mat3")
+#pragma clang deprecated(NK_TYPE_MAT4, "ancien nom : NK_ShaderAnnotationKind_Type_Mat4")
+#pragma clang deprecated(NK_TYPE_STRUCT_REF, "ancien nom : NK_SLNodeKind_Type_Struct_Ref")
+#pragma clang deprecated(NK_TYPE_VEC2, "ancien nom : NK_ShaderAnnotationKind_Type_Vec2")
+#pragma clang deprecated(NK_TYPE_VEC3, "ancien nom : NK_ShaderAnnotationKind_Type_Vec3")
+#pragma clang deprecated(NK_TYPE_VEC4, "ancien nom : NK_ShaderAnnotationKind_Type_Vec4")
+#pragma clang deprecated(NK_U16x4, "ancien nom : NK_VertexFmt_U16_X4")
+#pragma clang deprecated(NK_U8x4_NORM, "ancien nom : NK_VertexFmt_U8_X4_Norm")
+#pragma clang deprecated(NK_UDP, "ancien nom : NK_Socket_UDP")
+#pragma clang deprecated(NK_UIMAGE1D, "ancien nom : NK_SLBaseType_Uimage_1D")
+#pragma clang deprecated(NK_UIMAGE2D, "ancien nom : NK_SLBaseType_Uimage_2D")
+#pragma clang deprecated(NK_UIMAGE2D_ARRAY, "ancien nom : NK_SLBaseType_Uimage_2D_Array")
+#pragma clang deprecated(NK_UIMAGE3D, "ancien nom : NK_SLBaseType_Uimage_3D")
+#pragma clang deprecated(NK_UIMAGE_CUBE, "ancien nom : NK_SLBaseType_Uimage_Cube")
+#pragma clang deprecated(NK_UINT, "ancien nom : NK_SLBaseType_Uint")
+#pragma clang deprecated(NK_UINT64, "ancien nom : NK_TypeCategory_Uint_64")
+#pragma clang deprecated(NK_UINT8, "ancien nom : NK_TypeCategory_Uint_8")
+#pragma clang deprecated(NK_UI_OVERLAY, "ancien nom : NK_PassType_UI_Overlay")
+#pragma clang deprecated(NK_ULTRA, "ancien nom : NK_RenderQuality_Ultra")
+#pragma clang deprecated(NK_UNDERFLOW, "ancien nom : NK_VectorError_Underflow")
+#pragma clang deprecated(NK_UNDERLINED, "ancien nom : NK_TextStyle_Underlined")
+#pragma clang deprecated(NK_UNION, "ancien nom : NK_TypeCategory_Union")
+#pragma clang deprecated(NK_UNLOADED, "ancien nom : NK_StreamState_Unloaded")
+#pragma clang deprecated(NK_UNRELIABLE, "ancien nom : NK_RPCReliability_Unreliable")
+#pragma clang deprecated(NK_UNSIGNED_CHAR, "ancien nom : NK_PrimitiveType_Unsigned_Char")
+#pragma clang deprecated(NK_UNSIGNED_INT, "ancien nom : NK_PrimitiveType_Unsigned_Int")
+#pragma clang deprecated(NK_UNSIGNED_LONG, "ancien nom : NK_PrimitiveType_Unsigned_Long")
+#pragma clang deprecated(NK_UNSIGNED_LONG_LONG, "ancien nom : NK_PrimitiveType_Unsigned_Long_Long")
+#pragma clang deprecated(NK_UNSIGNED_SHORT, "ancien nom : NK_PrimitiveType_Unsigned_Short")
+#pragma clang deprecated(NK_UPBGE_EEVEE, "ancien nom : NK_MaterialType_Upbge_Eevee")
+#pragma clang deprecated(NK_USAMPLER1D, "ancien nom : NK_SLBaseType_Usampler_1D")
+#pragma clang deprecated(NK_USAMPLER2D, "ancien nom : NK_SLBaseType_Usampler_2D")
+#pragma clang deprecated(NK_USAMPLER2D_ARRAY, "ancien nom : NK_SLBaseType_Usampler_2D_Array")
+#pragma clang deprecated(NK_USAMPLER3D, "ancien nom : NK_SLBaseType_Usampler_3D")
+#pragma clang deprecated(NK_USAMPLER_CUBE, "ancien nom : NK_SLBaseType_Usampler_Cube")
+#pragma clang deprecated(NK_USAMPLER_CUBE_ARRAY, "ancien nom : NK_SLBaseType_Usampler_Cube_Array")
+#pragma clang deprecated(NK_USER, "ancien nom : NK_TangentMode_User")
+#pragma clang deprecated(NK_UTF16BE, "ancien nom : NK_EncodingType_UTF16_Be")
+#pragma clang deprecated(NK_UTF16LE, "ancien nom : NK_EncodingType_UTF16_Le")
+#pragma clang deprecated(NK_UTF32BE, "ancien nom : NK_EncodingType_UTF32_Be")
+#pragma clang deprecated(NK_UTF32LE, "ancien nom : NK_EncodingType_UTF32_Le")
+#pragma clang deprecated(NK_UVEC2, "ancien nom : NK_SLBaseType_Uvec_2")
+#pragma clang deprecated(NK_UVEC3, "ancien nom : NK_SLBaseType_Uvec_3")
+#pragma clang deprecated(NK_UVEC4, "ancien nom : NK_SLBaseType_Uvec_4")
+#pragma clang deprecated(NK_VARIABLE, "ancien nom : NK_SLSymbolKind_Variable")
+#pragma clang deprecated(NK_VARIANTES, "ancien nom : NK_Category_Variants")
+#pragma clang deprecated(NK_VECTOR, "ancien nom : NK_TypeCategory_Vector")
+#pragma clang deprecated(NK_VERS_CIBLE, "ancien nom : NK_BlitCible_Cible")
+#pragma clang deprecated(NK_VERS_ECRAN, "ancien nom : NK_BlitCible_Ecran")
+#pragma clang deprecated(NK_VFX_APERCU_POINTS, "ancien nom : NK_VFX_PREVIEW_POINTS")
+#pragma clang deprecated(NK_VFX_BRAISES_3D_MAX, "ancien nom : NK_VFX_EMBERS_3D_MAX")
+#pragma clang deprecated(NK_VFX_CHAMP_E, "ancien nom : NK_VFX_FIELD_E")
+#pragma clang deprecated(NK_VFX_CHAMP_E2, "ancien nom : NK_VFX_FIELD_E2")
+#pragma clang deprecated(NK_VFX_CHAMP_S, "ancien nom : NK_VFX_FIELD_S")
+#pragma clang deprecated(NK_VFX_CLES_MAX, "ancien nom : NK_VFX_KEYS_MAX")
+#pragma clang deprecated(NK_VFX_DRAPEAU, "ancien nom : NK_VFX_FLAG")
+#pragma clang deprecated(NK_VFX_EMETTEURS_MAX, "ancien nom : NK_VFX_EMITTERS_MAX")
+#pragma clang deprecated(NK_VFX_EVENEMENTS_MAX, "ancien nom : NK_VFX_EVENTS_MAX")
+#pragma clang deprecated(NK_VFX_GROUPES_TRAVAIL, "ancien nom : NK_VFX_WORKING_GROUPS")
+#pragma clang deprecated(NK_VFX_LUMIERES_3D_MAX, "ancien nom : NK_VFX_LIGHTS_3D_MAX")
+#pragma clang deprecated(NK_VFX_NB, "ancien nom : NK_VFX_COUNT")
+#pragma clang deprecated(NK_VFX_NOM_MAX, "ancien nom : NK_VFX_NAME_MAX")
+#pragma clang deprecated(NK_VFX_PAS, "ancien nom : NK_VFX_STEP")
+#pragma clang deprecated(NK_VFX_PAS_PAR_APPEL_MAX, "ancien nom : NK_VFX_STEPS_PER_CALL_MAX")
+#pragma clang deprecated(NK_VFX_PLANCHE_COTE_MAX, "ancien nom : NK_VFX_FLIPBOOK_SIDE_MAX")
+#pragma clang deprecated(NK_VFX_RUBAN_POINTS_MAX, "ancien nom : NK_VFX_RIBBON_POINTS_MAX")
+#pragma clang deprecated(NK_VFX_SOUS_NOMBRE_MAX, "ancien nom : NK_VFX_SUB_COUNT_MAX")
+#pragma clang deprecated(NK_VIDEO, "ancien nom : NK_MediaTrackType_Video")
+#pragma clang deprecated(NK_VISIBLE, "ancien nom : NK_CullResult_Visible")
+#pragma clang deprecated(NK_VOLUME, "ancien nom : NK_MaterialType_Volume")
+#pragma clang deprecated(NK_VORBIS_BAD_PACKET_TYPE, "ancien nom : NK_VorbisError_Bad_Packet_Type")
+#pragma clang deprecated(NK_VORBIS_CANT_FIND_LAST_PAGE, "ancien nom : NK_VorbisError_Cant_Find_Last_Page")
+#pragma clang deprecated(NK_VORBIS_CONTINUED_PACKET_FLAG_INVALID, "ancien nom : NK_VorbisError_Continued_Packet_Flag_Invalid")
+#pragma clang deprecated(NK_VORBIS_FEATURE_NOT_SUPPORTED, "ancien nom : NK_VorbisError_Feature_Not_Supported")
+#pragma clang deprecated(NK_VORBIS_FILE_OPEN_FAILURE, "ancien nom : NK_VorbisError_File_Open_Failure")
+#pragma clang deprecated(NK_VORBIS_INCORRECT_STREAM_SERIAL_NUMBER, "ancien nom : NK_VorbisError_Incorrect_Stream_Serial_Number")
+#pragma clang deprecated(NK_VORBIS_INVALID_API_MIXING, "ancien nom : NK_VorbisError_Invalid_API_Mixing")
+#pragma clang deprecated(NK_VORBIS_INVALID_FIRST_PAGE, "ancien nom : NK_VorbisError_Invalid_First_Page")
+#pragma clang deprecated(NK_VORBIS_INVALID_SETUP, "ancien nom : NK_VorbisError_Invalid_Setup")
+#pragma clang deprecated(NK_VORBIS_INVALID_STREAM, "ancien nom : NK_VorbisError_Invalid_Stream")
+#pragma clang deprecated(NK_VORBIS_INVALID_STREAM_STRUCTURE_VERSION, "ancien nom : NK_VorbisError_Invalid_Stream_Structure_Version")
+#pragma clang deprecated(NK_VORBIS_MISSING_NKCAPTUREPATTERN, "ancien nom : NK_VorbisError_Missing_Capture_Pattern")
+#pragma clang deprecated(NK_VORBIS_NEED_MORE_DATA, "ancien nom : NK_VorbisError_Need_More_Data")
+#pragma clang deprecated(NK_VORBIS_OGG_SKELETON_NOT_SUPPORTED, "ancien nom : NK_VorbisError_OGG_Skeleton_Not_Supported")
+#pragma clang deprecated(NK_VORBIS_OUTOFMEM, "ancien nom : NK_VorbisError_Out_Of_Memory")
+#pragma clang deprecated(NK_VORBIS_SEEK_FAILED, "ancien nom : NK_VorbisError_Seek_Failed")
+#pragma clang deprecated(NK_VORBIS_SEEK_INVALID, "ancien nom : NK_VorbisError_Seek_Invalid")
+#pragma clang deprecated(NK_VORBIS_SEEK_WITHOUT_LENGTH, "ancien nom : NK_VorbisError_Seek_Without_Length")
+#pragma clang deprecated(NK_VORBIS_TOO_MANY_CHANNELS, "ancien nom : NK_VorbisError_Too_Many_Channels")
+#pragma clang deprecated(NK_VORBIS_UNEXPECTED_EOF, "ancien nom : NK_VorbisError_Unexpected_EOF")
+#pragma clang deprecated(NK_VORBIS__NO_ERROR, "ancien nom : NK_VorbisError_No_Error")
+#pragma clang deprecated(NK_VOXEL_FORME_BOITE, "ancien nom : NK_VoxelForme_Boite")
+#pragma clang deprecated(NK_VOXEL_FORME_ELLIPSOIDE, "ancien nom : NK_VoxelForme_Ellipsoide")
+#pragma clang deprecated(NK_VP3D_CAMERA, "ancien nom : NK_VP3DObjectShape_Camera")
+#pragma clang deprecated(NK_VP3D_CAMERA_MOVED, "ancien nom : NK_VP3DEvent_Camera_Moved")
+#pragma clang deprecated(NK_VP3D_CONE, "ancien nom : NK_VP3DObjectShape_Cone")
+#pragma clang deprecated(NK_VP3D_CUBE, "ancien nom : NK_VP3DObjectShape_Cube")
+#pragma clang deprecated(NK_VP3D_CYLINDER, "ancien nom : NK_VP3DObjectShape_Cylinder")
+#pragma clang deprecated(NK_VP3D_EMPTY, "ancien nom : NK_VP3DObjectShape_Empty")
+#pragma clang deprecated(NK_VP3D_LIGHT_DIR, "ancien nom : NK_VP3DObjectShape_Light_Dir")
+#pragma clang deprecated(NK_VP3D_LIGHT_POINT, "ancien nom : NK_VP3DObjectShape_Light_Point")
+#pragma clang deprecated(NK_VP3D_NONE, "ancien nom : NK_VP3DEvent_None")
+#pragma clang deprecated(NK_VP3D_OBJECT_DELETED, "ancien nom : NK_VP3DEvent_Object_Deleted")
+#pragma clang deprecated(NK_VP3D_OBJECT_DESELECTED, "ancien nom : NK_VP3DEvent_Object_Deselected")
+#pragma clang deprecated(NK_VP3D_OBJECT_SELECTED, "ancien nom : NK_VP3DEvent_Object_Selected")
+#pragma clang deprecated(NK_VP3D_OBJECT_TRANSFORMED, "ancien nom : NK_VP3DEvent_Object_Transformed")
+#pragma clang deprecated(NK_VP3D_ORTHO_BACK, "ancien nom : NK_VP3DCameraMode_Ortho_Back")
+#pragma clang deprecated(NK_VP3D_ORTHO_BOTTOM, "ancien nom : NK_VP3DCameraMode_Ortho_Bottom")
+#pragma clang deprecated(NK_VP3D_ORTHO_FRONT, "ancien nom : NK_VP3DCameraMode_Ortho_Front")
+#pragma clang deprecated(NK_VP3D_ORTHO_LEFT, "ancien nom : NK_VP3DCameraMode_Ortho_Left")
+#pragma clang deprecated(NK_VP3D_ORTHO_RIGHT, "ancien nom : NK_VP3DCameraMode_Ortho_Right")
+#pragma clang deprecated(NK_VP3D_ORTHO_TOP, "ancien nom : NK_VP3DCameraMode_Ortho_Top")
+#pragma clang deprecated(NK_VP3D_PERSPECTIVE, "ancien nom : NK_VP3DCameraMode_Perspective")
+#pragma clang deprecated(NK_VP3D_PLANE, "ancien nom : NK_VP3DObjectShape_Plane")
+#pragma clang deprecated(NK_VP3D_SOLID, "ancien nom : NK_VP3DShadingMode_Solid")
+#pragma clang deprecated(NK_VP3D_SPHERE, "ancien nom : NK_VP3DObjectShape_Sphere")
+#pragma clang deprecated(NK_VP3D_TORUS, "ancien nom : NK_VP3DObjectShape_Torus")
+#pragma clang deprecated(NK_VP3D_UNLIT, "ancien nom : NK_VP3DShadingMode_Unlit")
+#pragma clang deprecated(NK_VP3D_WIREFRAME, "ancien nom : NK_VP3DShadingMode_Wireframe")
+#pragma clang deprecated(NK_VULKAN, "ancien nom : NK_GraphicsAPI_Vulkan")
+#pragma clang deprecated(NK_WASM, "ancien nom : NK_ArchitectureType_WASM")
+#pragma clang deprecated(NK_WATCHOS, "ancien nom : NK_PlatformType_watchOS")
+#pragma clang deprecated(NK_WATERCOLOR, "ancien nom : NK_MaterialType_Watercolor")
+#pragma clang deprecated(NK_WAV, "ancien nom : NK_MediaContainer_WAV")
+#pragma clang deprecated(NK_WAYLAND, "ancien nom : NK_DisplayType_Wayland")
+#pragma clang deprecated(NK_WB, "ancien nom : NK_OpusBandwidth_Wb")
+#pragma clang deprecated(NK_WEBM, "ancien nom : NK_MediaContainer_WebM")
+#pragma clang deprecated(NK_WEBP, "ancien nom : NK_ImageFormat_WebP")
+#pragma clang deprecated(NK_WEIGHTS, "ancien nom : NK_VertexAttr_Weights")
+#pragma clang deprecated(NK_WGL_SHARE_PIXEL_FORMAT_HWND, "ancien nom : NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd")
+#pragma clang deprecated(NK_WIN32, "ancien nom : NK_DisplayType_Win_32")
+#pragma clang deprecated(NK_WIN32_BORD_BAS, "ancien nom : NK_WIN32_BORDER_BOTTOM")
+#pragma clang deprecated(NK_WIN32_BORD_DROITE, "ancien nom : NK_WIN32_BORDER_RIGHT")
+#pragma clang deprecated(NK_WIN32_BORD_GAUCHE, "ancien nom : NK_WIN32_BORDER_LEFT")
+#pragma clang deprecated(NK_WIN32_BORD_HAUT, "ancien nom : NK_WIN32_BORDER_TOP")
+#pragma clang deprecated(NK_WINDING, "ancien nom : NK_SDFSign_Winding")
+#pragma clang deprecated(NK_WINDOWS, "ancien nom : NK_PlatformType_Windows")
+#pragma clang deprecated(NK_WIREFRAME_MAT, "ancien nom : NK_MaterialType_Wireframe_Mat")
+#pragma clang deprecated(NK_WORKGROUP, "ancien nom : NK_SLStorageQual_Workgroup")
+#pragma clang deprecated(NK_WRITE_ONLY, "ancien nom : NK_PropertyFlags_Write_Only")
+#pragma clang deprecated(NK_WSL, "ancien nom : NK_PlatformType_Wsl")
+#pragma clang deprecated(NK_WebViewState_Creating, "ancien nom : NK_State_Creating")
+#pragma clang deprecated(NK_WebViewState_Failed, "ancien nom : NK_State_Failed")
+#pragma clang deprecated(NK_WebViewState_Ready, "ancien nom : NK_State_Ready")
+#pragma clang deprecated(NK_X64, "ancien nom : NK_ArchitectureType_X64")
+#pragma clang deprecated(NK_X86, "ancien nom : NK_ArchitectureType_X86")
+#pragma clang deprecated(NK_XCB, "ancien nom : NK_DisplayType_XCB")
+#pragma clang deprecated(NK_XLIB, "ancien nom : NK_DisplayType_Xlib")
+#pragma clang deprecated(NK_XR_ACTION_BOOL, "ancien nom : NK_XrActionType_Bool")
+#pragma clang deprecated(NK_XR_ACTION_FLOAT, "ancien nom : NK_XrActionType_Float")
+#pragma clang deprecated(NK_XR_ACTION_HAPTIC, "ancien nom : NK_XrActionType_Haptic")
+#pragma clang deprecated(NK_XR_ACTION_POSE, "ancien nom : NK_XrActionType_Pose")
+#pragma clang deprecated(NK_XR_ACTION_VEC2, "ancien nom : NK_XrActionType_Vec2")
+#pragma clang deprecated(NK_XR_BACKEND_OPENXR, "ancien nom : NK_XrBackendType_OpenXR")
+#pragma clang deprecated(NK_XR_BACKEND_SIMULATOR, "ancien nom : NK_XrBackendType_Simulator")
+#pragma clang deprecated(NK_XR_EVENT_NONE, "ancien nom : NK_XrEventType_None")
+#pragma clang deprecated(NK_XR_EVENT_STATE_CHANGED, "ancien nom : NK_XrEventType_State_Changed")
+#pragma clang deprecated(NK_XR_EYE_LEFT, "ancien nom : NK_XrEye_Left")
+#pragma clang deprecated(NK_XR_EYE_RIGHT, "ancien nom : NK_XrEye_Right")
+#pragma clang deprecated(NK_XR_HAND_LEFT, "ancien nom : NK_XrHandSide_Left")
+#pragma clang deprecated(NK_XR_HAND_RIGHT, "ancien nom : NK_XrHandSide_Right")
+#pragma clang deprecated(NK_XR_SPACE_LOCAL, "ancien nom : NK_XrSpaceType_Local")
+#pragma clang deprecated(NK_XR_SPACE_STAGE, "ancien nom : NK_XrSpaceType_Stage")
+#pragma clang deprecated(NK_XR_SPACE_VIEW, "ancien nom : NK_XrSpaceType_View")
+#pragma clang deprecated(NK_XR_STATE_EXITING, "ancien nom : NK_XrSessionState_Exiting")
+#pragma clang deprecated(NK_XR_STATE_FOCUSED, "ancien nom : NK_XrSessionState_Focused")
+#pragma clang deprecated(NK_XR_STATE_IDLE, "ancien nom : NK_XrSessionState_Idle")
+#pragma clang deprecated(NK_XR_STATE_READY, "ancien nom : NK_XrSessionState_Ready")
+#pragma clang deprecated(NK_XR_STATE_STOPPING, "ancien nom : NK_XrSessionState_Stopping")
+#pragma clang deprecated(NK_XR_STATE_SYNCHRONIZED, "ancien nom : NK_XrSessionState_Synchronized")
+#pragma clang deprecated(NK_XR_STATE_VISIBLE, "ancien nom : NK_XrSessionState_Visible")
+#pragma clang deprecated(NK_XR_USAGE_AIM_POSE, "ancien nom : NK_XrActionUsage_Aim_Pose")
+#pragma clang deprecated(NK_XR_USAGE_AIM_POSE_LEFT, "ancien nom : NK_XrActionUsage_Aim_Pose_Left")
+#pragma clang deprecated(NK_XR_USAGE_GRAB, "ancien nom : NK_XrActionUsage_Grab")
+#pragma clang deprecated(NK_XR_USAGE_GRAB_LEFT, "ancien nom : NK_XrActionUsage_Grab_Left")
+#pragma clang deprecated(NK_XR_USAGE_GRIP_POSE, "ancien nom : NK_XrActionUsage_Grip_Pose")
+#pragma clang deprecated(NK_XR_USAGE_GRIP_POSE_LEFT, "ancien nom : NK_XrActionUsage_Grip_Pose_Left")
+#pragma clang deprecated(NK_XR_USAGE_HAPTIC, "ancien nom : NK_XrActionUsage_Haptic")
+#pragma clang deprecated(NK_XR_USAGE_HAPTIC_LEFT, "ancien nom : NK_XrActionUsage_Haptic_Left")
+#pragma clang deprecated(NK_XR_USAGE_MENU, "ancien nom : NK_XrActionUsage_Menu")
+#pragma clang deprecated(NK_XR_USAGE_MOVE, "ancien nom : NK_XrActionUsage_Move")
+#pragma clang deprecated(NK_XR_USAGE_MOVE_RIGHT, "ancien nom : NK_XrActionUsage_Move_Right")
+#pragma clang deprecated(NK_XR_USAGE_SELECT, "ancien nom : NK_XrActionUsage_Select")
+#pragma clang deprecated(NK_XR_USAGE_SELECT_LEFT, "ancien nom : NK_XrActionUsage_Select_Left")
+#pragma clang deprecated(NK_YEAR, "ancien nom : NK_PatternToken_Year")
+#pragma clang deprecated(NK_ZONE, "ancien nom : NK_EventKindP2D_Zone")
+#pragma clang deprecated(NK_nk_char, "ancien nom : NK_TypeCategory_Char")
+#pragma clang deprecated(NkActionNommee, "ancien nom : NkNamedAction")
+#pragma clang deprecated(NkAdresseParDefaut, "ancien nom : NkDefaultAddress")
+#pragma clang deprecated(NkAntConnexion, "ancien nom : NkAntConnection")
+#pragma clang deprecated(NkAntConnexionSonder, "ancien nom : NkAntProbeConnection")
+#pragma clang deprecated(NkAntJeton, "ancien nom : NkAntToken")
+#pragma clang deprecated(NkAppel, "ancien nom : NkCallResult")
+#pragma clang deprecated(NkAppelOutil, "ancien nom : NkToolCall")
+#pragma clang deprecated(NkAppliquerPresetP2D, "ancien nom : NkApplyPresetP2D")
+#pragma clang deprecated(NkAsEnregistrerConteneurs, "ancien nom : NkAsRegisterContainers")
+#pragma clang deprecated(NkAsEnregistrerSocle, "ancien nom : NkAsRegisterCore")
+#pragma clang deprecated(NkAsProfondeur, "ancien nom : NkAsDepth")
+#pragma clang deprecated(NkAttacheP2D, "ancien nom : NkAttachmentP2D")
+#pragma clang deprecated(NkBancPoids, "ancien nom : NkBenchWeight")
+#pragma clang deprecated(NkBandeDocument, "ancien nom : NkDocumentBand")
+#pragma clang deprecated(NkBodyAABBPas, "ancien nom : NkBodyAABBForStep")
+#pragma clang deprecated(NkBoite, "ancien nom : NkBox")
+#pragma clang deprecated(NkBoiteCalee, "ancien nom : NkSnappedBox")
+#pragma clang deprecated(NkBoxBox3DGardeSAT, "ancien nom : NkBoxBox3DSATGuard")
+#pragma clang deprecated(NkBoxBox3DSepares, "ancien nom : NkBoxBox3DSeparated")
+#pragma clang deprecated(NkCalageHampes, "ancien nom : NkStemSnapping")
+#pragma clang deprecated(NkCalageVertical, "ancien nom : NkVerticalSnapping")
+#pragma clang deprecated(NkCalerX, "ancien nom : NkSnapX")
+#pragma clang deprecated(NkCalerY, "ancien nom : NkSnapY")
+#pragma clang deprecated(NkCentrerDans, "ancien nom : NkCenterWithin")
+#pragma clang deprecated(NkCheminAbsolu, "ancien nom : NkAbsolutePath")
+#pragma clang deprecated(NkCheminJournalCourant, "ancien nom : NkCurrentLogPath")
+#pragma clang deprecated(NkCjkALaDemande, "ancien nom : NkCjkOnDemand")
+#pragma clang deprecated(NkClasseDeSection, "ancien nom : NkSectionClassName")
+#pragma clang deprecated(NkClaudeAvertissement, "ancien nom : NkClaudeWarning")
+#pragma clang deprecated(NkClaudeCompteConnecte, "ancien nom : NkClaudeConnectedAccount")
+#pragma clang deprecated(NkClaudeCompteDir, "ancien nom : NkClaudeAccountDir")
+#pragma clang deprecated(NkClaudeComptes, "ancien nom : NkClaudeAccounts")
+#pragma clang deprecated(NkClaudeComptesRacine, "ancien nom : NkClaudeAccountsRoot")
+#pragma clang deprecated(NkClaudeEtat, "ancien nom : NkClaudeState")
+#pragma clang deprecated(NkClaudeExeNatif, "ancien nom : NkClaudeNativeExe")
+#pragma clang deprecated(NkClavierMutation, "ancien nom : NkKeyboardMutation")
+#pragma clang deprecated(NkContactCorpsP2D, "ancien nom : NkBodyContactP2D")
+#pragma clang deprecated(NkConverseBackendConserve, "ancien nom : NkConverseBackendCanned")
+#pragma clang deprecated(NkConverseBackendFichier, "ancien nom : NkConverseBackendFile")
+#pragma clang deprecated(NkConverseBackendOutilCli, "ancien nom : NkConverseBackendCliTool")
+#pragma clang deprecated(NkConverseBackendProcessus, "ancien nom : NkConverseBackendProcess")
+#pragma clang deprecated(NkConverseBase64Fichier, "ancien nom : NkConverseBase64File")
+#pragma clang deprecated(NkConverseClaudeModeles, "ancien nom : NkConverseClaudeModels")
+#pragma clang deprecated(NkConverseDecrireModele, "ancien nom : NkConverseDescribeModel")
+#pragma clang deprecated(NkConverseLanceurApp, "ancien nom : NkConverseAppLauncher")
+#pragma clang deprecated(NkConverseModeleInfo, "ancien nom : NkConverseModelInfo")
+#pragma clang deprecated(NkConverseOllamaCharge, "ancien nom : NkConverseOllamaLoaded")
+#pragma clang deprecated(NkConverseOllamaModeles, "ancien nom : NkConverseOllamaModels")
+#pragma clang deprecated(NkConversePoserLanceur, "ancien nom : NkConverseSetLauncher")
+#pragma clang deprecated(NkConverseTour, "ancien nom : NkConverseTurn")
+#pragma clang deprecated(NkCopier, "ancien nom : NkCopy")
+#pragma clang deprecated(NkCorpsP2D, "ancien nom : NkBodyP2D")
+#pragma clang deprecated(NkCreerBallonP2D, "ancien nom : NkCreateBalloonP2D")
+#pragma clang deprecated(NkCreerBlobP2D, "ancien nom : NkCreateBlobP2D")
+#pragma clang deprecated(NkCreerCordeP2D, "ancien nom : NkCreateRopeP2D")
+#pragma clang deprecated(NkCreerCristalP2D, "ancien nom : NkCreateCrystalP2D")
+#pragma clang deprecated(NkCreerFluideP2D, "ancien nom : NkCreateFluidP2D")
+#pragma clang deprecated(NkCreerGeleeP2D, "ancien nom : NkCreateJellyP2D")
+#pragma clang deprecated(NkCreerMachine, "ancien nom : NkCreateMachine")
+#pragma clang deprecated(NkCreerMachineAngelScript, "ancien nom : NkCreateAngelScriptMachine")
+#pragma clang deprecated(NkCreerMachineLua, "ancien nom : NkCreateLuaMachine")
+#pragma clang deprecated(NkCreerMachineMono, "ancien nom : NkCreateMonoMachine")
+#pragma clang deprecated(NkCreerMachinePocketPy, "ancien nom : NkCreatePocketPyMachine")
+#pragma clang deprecated(NkCreerPontP2D, "ancien nom : NkCreateBridgeP2D")
+#pragma clang deprecated(NkCreerTissuP2D, "ancien nom : NkCreateFabricP2D")
+#pragma clang deprecated(NkDecouperMots, "ancien nom : NkSplitWords")
+#pragma clang deprecated(NkDegrouper, "ancien nom : NkUngroup")
+#pragma clang deprecated(NkDemandePhoto, "ancien nom : NkArkPickRequest")
+#pragma clang deprecated(NkDensiteReseauP2D, "ancien nom : NkLatticeDensityP2D")
+#pragma clang deprecated(NkDerniereSourceInterface, "ancien nom : NkLastInterfaceSourceInstant")
+#pragma clang deprecated(NkDesechapper, "ancien nom : NkUnescape")
+#pragma clang deprecated(NkDetruireMachine, "ancien nom : NkDestroyMachine")
+#pragma clang deprecated(NkDiagIA, "ancien nom : NkAIDiagnosis")
+#pragma clang deprecated(NkDiagIANom, "ancien nom : NkAIDiagnosisName")
+#pragma clang deprecated(NkDialogueRefuse, "ancien nom : NkDialogRefused")
+#pragma clang deprecated(NkDilaterGlyphe, "ancien nom : NkDilateGlyph")
+#pragma clang deprecated(NkDonneesFichiers, "ancien nom : NkFileData")
+#pragma clang deprecated(NkDorsalLent, "ancien nom : NkSlowBackend")
+#pragma clang deprecated(NkDossierDesJournaux, "ancien nom : NkLogsDirectory")
+#pragma clang deprecated(NkDossierSpecialUtf8, "ancien nom : NkSpecialFolderUtf8")
+#pragma clang deprecated(NkEarcutVers, "ancien nom : NkEarcutInto")
+#pragma clang deprecated(NkEauVueAuSol, "ancien nom : NkIsWaterVisibleOnGround")
+#pragma clang deprecated(NkEchapper, "ancien nom : NkEscape")
+#pragma clang deprecated(NkEchelleAppliquerListe, "ancien nom : NkScaleApplyList")
+#pragma clang deprecated(NkEchelleArrondi, "ancien nom : NkScaleRounded")
+#pragma clang deprecated(NkEchelleBits, "ancien nom : NkScaleBits")
+#pragma clang deprecated(NkEchelleCalerGlyphe, "ancien nom : NkScaleAlignGlyph")
+#pragma clang deprecated(NkEchelleConvertirFace, "ancien nom : NkScaleConvertFace")
+#pragma clang deprecated(NkEchelleConvertirPolice, "ancien nom : NkScaleConvertFont")
+#pragma clang deprecated(NkEchelleSurface, "ancien nom : NkSurfaceScale")
+#pragma clang deprecated(NkEchelleTable, "ancien nom : NkFindScaleTable")
+#pragma clang deprecated(NkEcrireActifTexture, "ancien nom : NkWriteTextureAsset")
+#pragma clang deprecated(NkEcrivain, "ancien nom : NkWriter")
+#pragma clang deprecated(NkEgal, "ancien nom : NkEqual")
+#pragma clang deprecated(NkElementSonde, "ancien nom : NkProbeElement")
+#pragma clang deprecated(NkEmpreinteMono, "ancien nom : NkMonoFingerprint")
+#pragma clang deprecated(NkEnglobe, "ancien nom : NkBoundingRect")
+#pragma clang deprecated(NkEnteteIA, "ancien nom : NkAIHeader")
+#pragma clang deprecated(NkEnvEstFaux, "ancien nom : NkEnvIsFalse")
+#pragma clang deprecated(NkEnvEstVrai, "ancien nom : NkEnvIsTrue")
+#pragma clang deprecated(NkEnvoiAsync, "ancien nom : NkAsyncSend")
+#pragma clang deprecated(NkEnvoiChatIA, "ancien nom : NkAIChatSend")
+#pragma clang deprecated(NkEssai, "ancien nom : NkTrial")
+#pragma clang deprecated(NkEssaiEntiers, "ancien nom : NkIntegerProbe")
+#pragma clang deprecated(NkEstFluideP2D, "ancien nom : NkIsFluidP2D")
+#pragma clang deprecated(NkEstGrilleP2D, "ancien nom : NkIsGridP2D")
+#pragma clang deprecated(NkEstIdeogramme, "ancien nom : NkIsIdeogram")
+#pragma clang deprecated(NkEstOpenGL, "ancien nom : NkIsOpenGL")
+#pragma clang deprecated(NkEstSoudableP2D, "ancien nom : NkIsWeldableP2D")
+#pragma clang deprecated(NkEstSur, "ancien nom : NkIsOn")
+#pragma clang deprecated(NkEstToucheRetour, "ancien nom : NkIsReturnKey")
+#pragma clang deprecated(NkEtat, "ancien nom : NkSignalState")
+#pragma clang deprecated(NkEtatChatIA, "ancien nom : NkAIChatState")
+#pragma clang deprecated(NkEtatSignalInterface, "ancien nom : NkInterfaceSignalState")
+#pragma clang deprecated(NkEtatSonde, "ancien nom : NkProbeState")
+#pragma clang deprecated(NkEtatTache, "ancien nom : NkTaskState")
+#pragma clang deprecated(NkEtatTacheNom, "ancien nom : NkTaskStateName")
+#pragma clang deprecated(NkEvenementP2D, "ancien nom : NkEventP2D")
+#pragma clang deprecated(NkFauxServeurIA, "ancien nom : NkFakeAIServer")
+#pragma clang deprecated(NkFeEgal, "ancien nom : NkFeEqual")
+#pragma clang deprecated(NkFeNonAtomique, "ancien nom : NkFeNonAtomic")
+#pragma clang deprecated(NkFenetreDeBanc, "ancien nom : NkBenchWindow")
+#pragma clang deprecated(NkFflushTout, "ancien nom : NkFflushAll")
+#pragma clang deprecated(NkFiltrerSousPixel, "ancien nom : NkFilterSubpixel")
+#pragma clang deprecated(NkFindGlyphIndexSymbolique, "ancien nom : NkFindGlyphIndexSymbol")
+#pragma clang deprecated(NkFlux, "ancien nom : NkStdStream")
+#pragma clang deprecated(NkFluxCorps, "ancien nom : NkBodyStream")
+#pragma clang deprecated(NkFluxHttpIA, "ancien nom : NkAIHttpStream")
+#pragma clang deprecated(NkFonctionNative, "ancien nom : NkNativeFunction")
+#pragma clang deprecated(NkFontVerrou, "ancien nom : NkFontLock")
+#pragma clang deprecated(NkFsPointOuPoints, "ancien nom : NkFsIsDotOrDotDot")
+#pragma clang deprecated(NkFsVersUtf8, "ancien nom : NkFsToUtf8")
+#pragma clang deprecated(NkFusionStable, "ancien nom : NkStableMerge")
+#pragma clang deprecated(NkFut, "ancien nom : NkStem")
+#pragma clang deprecated(NkGBooleen, "ancien nom : NkGBoolean")
+#pragma clang deprecated(NkGCComportementsDe, "ancien nom : NkGCBehaviorsOf")
+#pragma clang deprecated(NkGCCorps, "ancien nom : NkGCBody")
+#pragma clang deprecated(NkGCCorpsMut, "ancien nom : NkGCBodyMut")
+#pragma clang deprecated(NkGCDansLaPile, "ancien nom : NkGCInStack")
+#pragma clang deprecated(NkGCDevelopperCorps, "ancien nom : NkGCExpandBody")
+#pragma clang deprecated(NkGCMotEgal, "ancien nom : NkGCWordEqual")
+#pragma clang deprecated(NkGCPoserId, "ancien nom : NkGCSetId")
+#pragma clang deprecated(NkGCPrefixerIds, "ancien nom : NkGCPrefixIds")
+#pragma clang deprecated(NkGCReecrireCorps, "ancien nom : NkGCRewriteBody")
+#pragma clang deprecated(NkGCReecrireReferences, "ancien nom : NkGCRewriteReferences")
+#pragma clang deprecated(NkGCRemplirSlots, "ancien nom : NkGCFillSlots")
+#pragma clang deprecated(NkGCRenommage, "ancien nom : NkGCRename")
+#pragma clang deprecated(NkGCSurcharger, "ancien nom : NkGCOverride")
+#pragma clang deprecated(NkGCTrouver, "ancien nom : NkGCFind")
+#pragma clang deprecated(NkGCatEntree, "ancien nom : NkGCatInput")
+#pragma clang deprecated(NkGCatInput, "ancien nom : NkGCatEntry")
+#pragma clang deprecated(NkGCatRemplirIntegres, "ancien nom : NkGCatFillBuiltins")
+#pragma clang deprecated(NkGCibleMutable, "ancien nom : NkGMutableTarget")
+#pragma clang deprecated(NkGCouper, "ancien nom : NkGCut")
+#pragma clang deprecated(NkGDCorps, "ancien nom : NkGDBody")
+#pragma clang deprecated(NkGDEspace, "ancien nom : NkGDSpace")
+#pragma clang deprecated(NkGDLireDock, "ancien nom : NkGDReadDock")
+#pragma clang deprecated(NkGDLirePlatform, "ancien nom : NkGDReadPlatform")
+#pragma clang deprecated(NkGDMotEgal, "ancien nom : NkGDWordEqual")
+#pragma clang deprecated(NkGDNombre, "ancien nom : NkGDCount")
+#pragma clang deprecated(NkGEMotEgal, "ancien nom : NkGEWordEqual")
+#pragma clang deprecated(NkGEstApparence, "ancien nom : NkGIsAppearance")
+#pragma clang deprecated(NkGGBroche, "ancien nom : NkGGPin")
+#pragma clang deprecated(NkGGChaine, "ancien nom : NkGGString")
+#pragma clang deprecated(NkGGCouper, "ancien nom : NkGGCut")
+#pragma clang deprecated(NkGGEntree, "ancien nom : NkGGInput")
+#pragma clang deprecated(NkGGEspace, "ancien nom : NkGGSpace")
+#pragma clang deprecated(NkGGEstPur, "ancien nom : NkGGIsPure")
+#pragma clang deprecated(NkGGFil, "ancien nom : NkGGWire")
+#pragma clang deprecated(NkGGGraphe, "ancien nom : NkGGGraph")
+#pragma clang deprecated(NkGGLecteur, "ancien nom : NkGGReader")
+#pragma clang deprecated(NkGGMotEgal, "ancien nom : NkGGWordEqual")
+#pragma clang deprecated(NkGGNoeud, "ancien nom : NkGGNode")
+#pragma clang deprecated(NkGICorpsMut, "ancien nom : NkGIBodyMut")
+#pragma clang deprecated(NkGIDansLaPile, "ancien nom : NkGIInStack")
+#pragma clang deprecated(NkGIDossierDe, "ancien nom : NkGIFolderOf")
+#pragma clang deprecated(NkGIJoindre, "ancien nom : NkGIJoin")
+#pragma clang deprecated(NkGIMotEgal, "ancien nom : NkGIWordEqual")
+#pragma clang deprecated(NkGIResoudre, "ancien nom : NkGIResolve")
+#pragma clang deprecated(NkGIconesRegistre, "ancien nom : NkGIconRegistry")
+#pragma clang deprecated(NkGJCorps, "ancien nom : NkGJBody")
+#pragma clang deprecated(NkGJMotEgal, "ancien nom : NkGJWordEqual")
+#pragma clang deprecated(NkGJTexteNu, "ancien nom : NkGJBareText")
+#pragma clang deprecated(NkGJetonsRegistre, "ancien nom : NkGTokenRegistry")
+#pragma clang deprecated(NkGLibelle, "ancien nom : NkGLabel")
+#pragma clang deprecated(NkGListeChaines, "ancien nom : NkGStringList")
+#pragma clang deprecated(NkGListeCompte, "ancien nom : NkGListCount")
+#pragma clang deprecated(NkGListeNombres, "ancien nom : NkGNumberList")
+#pragma clang deprecated(NkGMigrate_0_2_vers_0_3, "ancien nom : NkGMigrate_0_2_To_0_3")
+#pragma clang deprecated(NkGMonteCorps, "ancien nom : NkGMountBody")
+#pragma clang deprecated(NkGMotEgal, "ancien nom : NkGWordEqual")
+#pragma clang deprecated(NkGNombre, "ancien nom : NkGCount")
+#pragma clang deprecated(NkGNombresDansLexeme, "ancien nom : NkGNumbersInLexeme")
+#pragma clang deprecated(NkGTexte, "ancien nom : NkGText")
+#pragma clang deprecated(NkGTexteStable, "ancien nom : NkGStableText")
+#pragma clang deprecated(NkGardeAppel, "ancien nom : NkCallGuard")
+#pragma clang deprecated(NkGenreEvenementP2D, "ancien nom : NkEventKindP2D")
+#pragma clang deprecated(NkGenreFournisseur, "ancien nom : NkProviderKind")
+#pragma clang deprecated(NkGenreFournisseurAide, "ancien nom : NkProviderKindHelp")
+#pragma clang deprecated(NkGenreFournisseurCle, "ancien nom : NkProviderKindKey")
+#pragma clang deprecated(NkGenreFournisseurDeCle, "ancien nom : NkProviderKindFromKey")
+#pragma clang deprecated(NkGenreFournisseurNom, "ancien nom : NkProviderKindName")
+#pragma clang deprecated(NkGenreLien2D, "ancien nom : NkLinkKind2D")
+#pragma clang deprecated(NkGenreValeur, "ancien nom : NkValueKind")
+#pragma clang deprecated(NkGeoCommande, "ancien nom : NkGeoCommand")
+#pragma clang deprecated(NkGeoEcrireNkchar, "ancien nom : NkGeoWriteNkchar")
+#pragma clang deprecated(NkGeoEvaluer, "ancien nom : NkGeoEvaluate")
+#pragma clang deprecated(NkGeoIndiceParametre, "ancien nom : NkGeoParameterIndex")
+#pragma clang deprecated(NkGeoLireDefinitions, "ancien nom : NkGeoReadDefinitions")
+#pragma clang deprecated(NkGeoLireNkchar, "ancien nom : NkGeoReadNkchar")
+#pragma clang deprecated(NkGeoParametre, "ancien nom : NkGeoParameter")
+#pragma clang deprecated(NkGeoPersonnage, "ancien nom : NkGeoCharacter")
+#pragma clang deprecated(NkGeoPilote, "ancien nom : NkGeoDriver")
+#pragma clang deprecated(NkGeoValeur, "ancien nom : NkGeoValue")
+#pragma clang deprecated(NkGeoValeurDe, "ancien nom : NkGeoValueOf")
+#pragma clang deprecated(NkGetGlyphBitmapBoxCale, "ancien nom : NkGetGlyphBitmapBoxSnapped")
+#pragma clang deprecated(NkGlypheEchelle, "ancien nom : NkGlyphScale")
+#pragma clang deprecated(NkGrouper, "ancien nom : NkGroup")
+#pragma clang deprecated(NkGuiAgirFn, "ancien nom : NkGuiActFn")
+#pragma clang deprecated(NkGuiAmarrage, "ancien nom : NkGuiDocking")
+#pragma clang deprecated(NkGuiApparenceRepos, "ancien nom : NkGuiRestAppearance")
+#pragma clang deprecated(NkGuiAppelCallback, "ancien nom : NkGuiCallCallback")
+#pragma clang deprecated(NkGuiBandeFixeDebut, "ancien nom : NkGuiFixedBandStart")
+#pragma clang deprecated(NkGuiBandeFixeFin, "ancien nom : NkGuiFixedBandEnd")
+#pragma clang deprecated(NkGuiBasVisible, "ancien nom : NkGuiBottomVisible")
+#pragma clang deprecated(NkGuiBoutonEv, "ancien nom : NkGuiButtonEv")
+#pragma clang deprecated(NkGuiBulleDecouper, "ancien nom : NkGuiBubbleSplit")
+#pragma clang deprecated(NkGuiBulleLargeurMax, "ancien nom : NkGuiBubbleMaxWidth")
+#pragma clang deprecated(NkGuiCatalogueAjouterGreffon, "ancien nom : NkGuiCatalogAddPlugin")
+#pragma clang deprecated(NkGuiCatalogueGlobal, "ancien nom : NkGuiGlobalCatalog")
+#pragma clang deprecated(NkGuiCatalogueRapport, "ancien nom : NkGuiCatalogReport")
+#pragma clang deprecated(NkGuiCatalogueRegistre, "ancien nom : NkGuiCatalogRegistry")
+#pragma clang deprecated(NkGuiCatalogueVerifier, "ancien nom : NkGuiCatalogCheck")
+#pragma clang deprecated(NkGuiCercleSegs, "ancien nom : NkGuiCircleSegs")
+#pragma clang deprecated(NkGuiChargerSurcharges, "ancien nom : NkGuiLoadOverrides")
+#pragma clang deprecated(NkGuiChargeurImage, "ancien nom : NkGuiImageLoader")
+#pragma clang deprecated(NkGuiChargeurImagePose, "ancien nom : NkGuiImageLoaderSet")
+#pragma clang deprecated(NkGuiCible, "ancien nom : NkGuiTarget")
+#pragma clang deprecated(NkGuiCibleCompilee, "ancien nom : NkGuiCompiledTarget")
+#pragma clang deprecated(NkGuiCibleCourante, "ancien nom : NkGuiCurrentTarget")
+#pragma clang deprecated(NkGuiCibleDepuisNom, "ancien nom : NkGuiTargetFromName")
+#pragma clang deprecated(NkGuiCodeLangue, "ancien nom : NkGuiLanguageCode")
+#pragma clang deprecated(NkGuiCommandeDite, "ancien nom : NkGuiNamedCommand")
+#pragma clang deprecated(NkGuiCommandesRapport, "ancien nom : NkGuiCommandsReport")
+#pragma clang deprecated(NkGuiCompilerGraphe, "ancien nom : NkGuiCompileGraph")
+#pragma clang deprecated(NkGuiCote, "ancien nom : NkGuiSide")
+#pragma clang deprecated(NkGuiCouleur, "ancien nom : NkGuiColor")
+#pragma clang deprecated(NkGuiCouleurDepuisLexeme, "ancien nom : NkGuiColorFromLexeme")
+#pragma clang deprecated(NkGuiDemande, "ancien nom : NkGuiRequest")
+#pragma clang deprecated(NkGuiDevelopperComposants, "ancien nom : NkGuiExpandComponents")
+#pragma clang deprecated(NkGuiDisposition, "ancien nom : NkGuiLayoutRule")
+#pragma clang deprecated(NkGuiDrapeau, "ancien nom : NkGuiFlag")
+#pragma clang deprecated(NkGuiEcouteurFn, "ancien nom : NkGuiListenerFn")
+#pragma clang deprecated(NkGuiEcouteurs, "ancien nom : NkGuiListeners")
+#pragma clang deprecated(NkGuiEcouteursPoses, "ancien nom : NkGuiListenersSet")
+#pragma clang deprecated(NkGuiEnumererCommandes, "ancien nom : NkGuiEnumerateCommands")
+#pragma clang deprecated(NkGuiEstAbsolu, "ancien nom : NkGuiIsAbsolute")
+#pragma clang deprecated(NkGuiEtatApp, "ancien nom : NkGuiAppState")
+#pragma clang deprecated(NkGuiEtatDepuisLexeme, "ancien nom : NkGuiStateFromLexeme")
+#pragma clang deprecated(NkGuiEtatEstRepos, "ancien nom : NkGuiStateIsRest")
+#pragma clang deprecated(NkGuiEtatsTexte, "ancien nom : NkGuiStatesText")
+#pragma clang deprecated(NkGuiEvaluateur, "ancien nom : NkGuiEvaluator")
+#pragma clang deprecated(NkGuiEvenement, "ancien nom : NkGuiEvent")
+#pragma clang deprecated(NkGuiEvenementADesSources, "ancien nom : NkGuiEventHasSources")
+#pragma clang deprecated(NkGuiEvenementDepuisNom, "ancien nom : NkGuiEventFromName")
+#pragma clang deprecated(NkGuiFamille, "ancien nom : NkGuiFamily")
+#pragma clang deprecated(NkGuiFormaterCleCourbe, "ancien nom : NkGuiFormatCurveKey")
+#pragma clang deprecated(NkGuiFormeStable, "ancien nom : NkGuiStableShape")
+#pragma clang deprecated(NkGuiHachurer, "ancien nom : NkGuiHatch")
+#pragma clang deprecated(NkGuiIconesPosees, "ancien nom : NkGuiIconsSet")
+#pragma clang deprecated(NkGuiImagesOublier, "ancien nom : NkGuiImagesForget")
+#pragma clang deprecated(NkGuiImagesRapport, "ancien nom : NkGuiImagesReport")
+#pragma clang deprecated(NkGuiImagesReleve, "ancien nom : NkGuiImagesSnapshot")
+#pragma clang deprecated(NkGuiImagesRemiseAZero, "ancien nom : NkGuiImagesResetToZero")
+#pragma clang deprecated(NkGuiIntrospectActif, "ancien nom : NkGuiIntrospectActive")
+#pragma clang deprecated(NkGuiIntrospectActiver, "ancien nom : NkGuiIntrospectEnable")
+#pragma clang deprecated(NkGuiIntrospectEcrire, "ancien nom : NkGuiIntrospectWrite")
+#pragma clang deprecated(NkGuiIntrospectTrouver, "ancien nom : NkGuiIntrospectFind")
+#pragma clang deprecated(NkGuiIntrospectTrouverCle, "ancien nom : NkGuiIntrospectFindKey")
+#pragma clang deprecated(NkGuiJeton, "ancien nom : NkGuiToken")
+#pragma clang deprecated(NkGuiJetonsPoses, "ancien nom : NkGuiTokensSet")
+#pragma clang deprecated(NkGuiJournalEvenements, "ancien nom : NkGuiEventLog")
+#pragma clang deprecated(NkGuiLangue, "ancien nom : NkGuiLanguage")
+#pragma clang deprecated(NkGuiLanguesRapport, "ancien nom : NkGuiLanguagesReport")
+#pragma clang deprecated(NkGuiLanguesReleve, "ancien nom : NkGuiLanguagesSnapshot")
+#pragma clang deprecated(NkGuiLanguesRemiseAZero, "ancien nom : NkGuiLanguagesResetToZero")
+#pragma clang deprecated(NkGuiLireApparenceRepos, "ancien nom : NkGuiReadRestAppearance")
+#pragma clang deprecated(NkGuiLireDispositions, "ancien nom : NkGuiReadLayouts")
+#pragma clang deprecated(NkGuiLirePlacement, "ancien nom : NkGuiReadPlacement")
+#pragma clang deprecated(NkGuiLireTailleRelative, "ancien nom : NkGuiReadRelativeSize")
+#pragma clang deprecated(NkGuiLireTheme, "ancien nom : NkGuiReadTheme")
+#pragma clang deprecated(NkGuiMemoireValeurs, "ancien nom : NkGuiValueMemory")
+#pragma clang deprecated(NkGuiMenuBarPolitique, "ancien nom : NkGuiMenuBarPolicy")
+#pragma clang deprecated(NkGuiModele, "ancien nom : NkGuiTemplate")
+#pragma clang deprecated(NkGuiMonteEtat, "ancien nom : NkGuiMountState")
+#pragma clang deprecated(NkGuiMonteHooks, "ancien nom : NkGuiMountHooks")
+#pragma clang deprecated(NkGuiMonteItem, "ancien nom : NkGuiMountItem")
+#pragma clang deprecated(NkGuiMonteRapport, "ancien nom : NkGuiMountReport")
+#pragma clang deprecated(NkGuiMonterPatron, "ancien nom : NkGuiMountPattern")
+#pragma clang deprecated(NkGuiMonteur, "ancien nom : NkGuiBuilder")
+#pragma clang deprecated(NkGuiNatureNom, "ancien nom : NkGuiNatureName")
+#pragma clang deprecated(NkGuiNavAvancer, "ancien nom : NkGuiNavAdvance")
+#pragma clang deprecated(NkGuiNavDessiner, "ancien nom : NkGuiNavDraw")
+#pragma clang deprecated(NkGuiNavSourisBougee, "ancien nom : NkGuiNavMouseMoved")
+#pragma clang deprecated(NkGuiNomCible, "ancien nom : NkGuiTargetName")
+#pragma clang deprecated(NkGuiNomCote, "ancien nom : NkGuiSideName")
+#pragma clang deprecated(NkGuiNomDeFamille, "ancien nom : NkGuiFamilyName")
+#pragma clang deprecated(NkGuiNomEtat, "ancien nom : NkGuiStateName")
+#pragma clang deprecated(NkGuiNomEvenement, "ancien nom : NkGuiEventName")
+#pragma clang deprecated(NkGuiNomsLangues, "ancien nom : NkGuiLanguageNames")
+#pragma clang deprecated(NkGuiNoter, "ancien nom : NkGuiRecord")
+#pragma clang deprecated(NkGuiNoterMesure, "ancien nom : NkGuiRecordMeasure")
+#pragma clang deprecated(NkGuiOublierSurcharges, "ancien nom : NkGuiForgetOverrides")
+#pragma clang deprecated(NkGuiOublierTablesLangues, "ancien nom : NkGuiForgetLanguageTables")
+#pragma clang deprecated(NkGuiParcourirCommandes, "ancien nom : NkGuiWalkCommands")
+#pragma clang deprecated(NkGuiPeinture, "ancien nom : NkGuiPaint")
+#pragma clang deprecated(NkGuiPeintureEffective, "ancien nom : NkGuiEffectivePaint")
+#pragma clang deprecated(NkGuiPolicesAppliquerDemandes, "ancien nom : NkGuiFontsApplyRequests")
+#pragma clang deprecated(NkGuiPolicesSignalerTexte, "ancien nom : NkGuiFontsReportText")
+#pragma clang deprecated(NkGuiPopupsEnDernier, "ancien nom : NkGuiPopupsLast")
+#pragma clang deprecated(NkGuiPoserChargeurImage, "ancien nom : NkGuiSetImageLoader")
+#pragma clang deprecated(NkGuiPoserCible, "ancien nom : NkGuiSetTarget")
+#pragma clang deprecated(NkGuiPoserEcouteurs, "ancien nom : NkGuiSetListeners")
+#pragma clang deprecated(NkGuiPoserIcones, "ancien nom : NkGuiSetIcons")
+#pragma clang deprecated(NkGuiPoserJetons, "ancien nom : NkGuiSetTokens")
+#pragma clang deprecated(NkGuiPoserLangue, "ancien nom : NkGuiSetLanguage")
+#pragma clang deprecated(NkGuiPoserTableLangues, "ancien nom : NkGuiSetLanguageTable")
+#pragma clang deprecated(NkGuiRaccourciNormalise, "ancien nom : NkGuiNormalizedShortcut")
+#pragma clang deprecated(NkGuiRaccourciPeutPartir, "ancien nom : NkGuiShortcutCanFire")
+#pragma clang deprecated(NkGuiRappels, "ancien nom : NkGuiCallbacks")
+#pragma clang deprecated(NkGuiRapportComposants, "ancien nom : NkGuiComponentsReport")
+#pragma clang deprecated(NkGuiRapportDispositions, "ancien nom : NkGuiLayoutsReport")
+#pragma clang deprecated(NkGuiRapportEval, "ancien nom : NkGuiEvalReport")
+#pragma clang deprecated(NkGuiRapportEvenements, "ancien nom : NkGuiEventsReport")
+#pragma clang deprecated(NkGuiRapportGraphe, "ancien nom : NkGuiGraphReport")
+#pragma clang deprecated(NkGuiRapportInclusions, "ancien nom : NkGuiIncludesReport")
+#pragma clang deprecated(NkGuiRapportTheme, "ancien nom : NkGuiThemeReport")
+#pragma clang deprecated(NkGuiResolveurFn, "ancien nom : NkGuiResolverFn")
+#pragma clang deprecated(NkGuiResoudreEtat, "ancien nom : NkGuiResolveState")
+#pragma clang deprecated(NkGuiResoudreImage, "ancien nom : NkGuiResolveImage")
+#pragma clang deprecated(NkGuiResoudreInclusions, "ancien nom : NkGuiResolveIncludes")
+#pragma clang deprecated(NkGuiRoleDepuisNom, "ancien nom : NkGuiRoleFromName")
+#pragma clang deprecated(NkGuiSondeBullesApresFin, "ancien nom : NkGuiBubbleProbeAfterEnd")
+#pragma clang deprecated(NkGuiSondeBullesAvantFin, "ancien nom : NkGuiBubbleProbeBeforeEnd")
+#pragma clang deprecated(NkGuiSondeBullesDebutImage, "ancien nom : NkGuiBubbleProbeFrameStart")
+#pragma clang deprecated(NkGuiSondeBullesEtat, "ancien nom : NkGuiBubbleProbeState")
+#pragma clang deprecated(NkGuiSondeBullesSouris, "ancien nom : NkGuiBubbleProbeMouse")
+#pragma clang deprecated(NkGuiSurcharger, "ancien nom : NkGuiOverride")
+#pragma clang deprecated(NkGuiTableJetons, "ancien nom : NkGuiTokenTable")
+#pragma clang deprecated(NkGuiTailleFluxIgnoree, "ancien nom : NkGuiFlowSizeIgnored")
+#pragma clang deprecated(NkGuiTailleRel, "ancien nom : NkGuiRelSize")
+#pragma clang deprecated(NkGuiTeleverserPolice, "ancien nom : NkGuiUploadFont")
+#pragma clang deprecated(NkGuiTextUndoDe, "ancien nom : NkGuiTextUndoOf")
+#pragma clang deprecated(NkGuiTexteLangue, "ancien nom : NkGuiLanguageText")
+#pragma clang deprecated(NkGuiTraduction, "ancien nom : NkGuiTranslation")
+#pragma clang deprecated(NkGuiValeur, "ancien nom : NkGuiValue")
+#pragma clang deprecated(NkGuiValeurPatron, "ancien nom : NkGuiPatternValue")
+#pragma clang deprecated(NkGuiVarianteTheme, "ancien nom : NkGuiThemeVariant")
+#pragma clang deprecated(NkGuiVue, "ancien nom : NkGuiView")
+#pragma clang deprecated(NkHarmonyExporterPont, "ancien nom : NkHarmonyExportBridge")
+#pragma clang deprecated(NkHarmonyNapiClavier, "ancien nom : NkHarmonyNapiKeyboard")
+#pragma clang deprecated(NkHarmonyNapiMaximise, "ancien nom : NkHarmonyNapiMaximized")
+#pragma clang deprecated(NkHarmonyNapiMinimise, "ancien nom : NkHarmonyNapiMinimized")
+#pragma clang deprecated(NkHarmonyNapiNombre, "ancien nom : NkHarmonyNapiCount")
+#pragma clang deprecated(NkHarmonyNapiRestaure, "ancien nom : NkHarmonyNapiRestore")
+#pragma clang deprecated(NkHttpIA, "ancien nom : NkAIHttp")
+#pragma clang deprecated(NkIaAppliquerMagasin, "ancien nom : NkAIApplyStore")
+#pragma clang deprecated(NkIaBilanMigration, "ancien nom : NkAIMigrationReport")
+#pragma clang deprecated(NkIaCandidatLocal, "ancien nom : NkAILocalCandidate")
+#pragma clang deprecated(NkIaCandidatsLocaux, "ancien nom : NkAILocalCandidates")
+#pragma clang deprecated(NkIaCheminCle, "ancien nom : NkAIKeyPath")
+#pragma clang deprecated(NkIaChercherModeles, "ancien nom : NkAISearchModels")
+#pragma clang deprecated(NkIaCoffre, "ancien nom : NkAIVault")
+#pragma clang deprecated(NkIaCoffreActif, "ancien nom : NkAIActiveVault")
+#pragma clang deprecated(NkIaCoffreApp, "ancien nom : NkAIAppVault")
+#pragma clang deprecated(NkIaCoffreEcrireVerifie, "ancien nom : NkAIVaultWriteVerified")
+#pragma clang deprecated(NkIaCommandeNKIa, "ancien nom : NkAINKIaCommand")
+#pragma clang deprecated(NkIaConsigneOutilsTexte, "ancien nom : NkAITextToolsInstruction")
+#pragma clang deprecated(NkIaDeclarerModele, "ancien nom : NkAIDeclareModel")
+#pragma clang deprecated(NkIaDefautLocal, "ancien nom : NkAILocalDefault")
+#pragma clang deprecated(NkIaDefautReglage, "ancien nom : NkAIDefaultSetting")
+#pragma clang deprecated(NkIaDemandeService, "ancien nom : NkAIServiceRequest")
+#pragma clang deprecated(NkIaDetecterLocaux, "ancien nom : NkAIDetectLocal")
+#pragma clang deprecated(NkIaDetecterParmi, "ancien nom : NkAIDetectAmong")
+#pragma clang deprecated(NkIaDiagnostiquer, "ancien nom : NkAIDiagnose")
+#pragma clang deprecated(NkIaDiscuter, "ancien nom : NkAIChat")
+#pragma clang deprecated(NkIaDossier, "ancien nom : NkAIFolder")
+#pragma clang deprecated(NkIaDossierMagasin, "ancien nom : NkAIStoreFolder")
+#pragma clang deprecated(NkIaDossierUtilisateur, "ancien nom : NkAIUserFolder")
+#pragma clang deprecated(NkIaEcrireCle, "ancien nom : NkAIWriteKey")
+#pragma clang deprecated(NkIaEcrireDefaut, "ancien nom : NkAIWriteDefault")
+#pragma clang deprecated(NkIaEcrireManifeste, "ancien nom : NkAIWriteManifest")
+#pragma clang deprecated(NkIaEcrireReglages, "ancien nom : NkAIWriteSettings")
+#pragma clang deprecated(NkIaFichierModele, "ancien nom : NkAIModelFile")
+#pragma clang deprecated(NkIaFichierService, "ancien nom : NkAIServiceFile")
+#pragma clang deprecated(NkIaFournisseursParDefaut, "ancien nom : NkAIDefaultProviders")
+#pragma clang deprecated(NkIaGabaritDuMagasin, "ancien nom : NkAIStoreTemplate")
+#pragma clang deprecated(NkIaIdSur, "ancien nom : NkAISafeId")
+#pragma clang deprecated(NkIaIsolerMagasin, "ancien nom : NkAIIsolateStore")
+#pragma clang deprecated(NkIaLancerService, "ancien nom : NkAILaunchService")
+#pragma clang deprecated(NkIaLireCle, "ancien nom : NkAIReadKey")
+#pragma clang deprecated(NkIaLireFichierService, "ancien nom : NkAIReadServiceFile")
+#pragma clang deprecated(NkIaLireManifeste, "ancien nom : NkAIReadManifest")
+#pragma clang deprecated(NkIaLireReglages, "ancien nom : NkAIReadSettings")
+#pragma clang deprecated(NkIaLireValeur, "ancien nom : NkAIReadValue")
+#pragma clang deprecated(NkIaListerModeles, "ancien nom : NkAIListModels")
+#pragma clang deprecated(NkIaMagasinDossiers, "ancien nom : NkAIStoreFolders")
+#pragma clang deprecated(NkIaMagasinOllama, "ancien nom : NkAIOllamaStore")
+#pragma clang deprecated(NkIaMagasinUtilisateur, "ancien nom : NkAIUserStore")
+#pragma clang deprecated(NkIaMasquerCle, "ancien nom : NkAIMaskKey")
+#pragma clang deprecated(NkIaMessageService, "ancien nom : NkAIServiceMessage")
+#pragma clang deprecated(NkIaMigrerClesAuCoffre, "ancien nom : NkAIMigrateKeysToVault")
+#pragma clang deprecated(NkIaModele, "ancien nom : NkAIModel")
+#pragma clang deprecated(NkIaModeleLocalParDefaut, "ancien nom : NkAIDefaultLocalModel")
+#pragma clang deprecated(NkIaModeleParDefaut, "ancien nom : NkAIDefaultModel")
+#pragma clang deprecated(NkIaModeleParDefautDuMagasin, "ancien nom : NkAIStoreDefaultModel")
+#pragma clang deprecated(NkIaMoteur, "ancien nom : NkAIEngine")
+#pragma clang deprecated(NkIaMoteurCommande, "ancien nom : NkAICommandEngine")
+#pragma clang deprecated(NkIaMoteurEssai, "ancien nom : NkAITestEngine")
+#pragma clang deprecated(NkIaMoteurOllama, "ancien nom : NkAIOllamaEngine")
+#pragma clang deprecated(NkIaNomCoffre, "ancien nom : NkAIVaultName")
+#pragma clang deprecated(NkIaNomEtiquette, "ancien nom : NkAILabelName")
+#pragma clang deprecated(NkIaOutilsDuTexte, "ancien nom : NkAIToolsFromText")
+#pragma clang deprecated(NkIaOutilsNatifs, "ancien nom : NkAINativeTools")
+#pragma clang deprecated(NkIaPidCourant, "ancien nom : NkAICurrentPid")
+#pragma clang deprecated(NkIaPoserCoffre, "ancien nom : NkAISetVault")
+#pragma clang deprecated(NkIaProcessusVivant, "ancien nom : NkAIProcessAlive")
+#pragma clang deprecated(NkIaReglageMagasin, "ancien nom : NkAIStoreSetting")
+#pragma clang deprecated(NkIaResoudreModeles, "ancien nom : NkAIResolveModels")
+#pragma clang deprecated(NkIaService, "ancien nom : NkAIService")
+#pragma clang deprecated(NkIaServiceAdresse, "ancien nom : NkAIServiceAddress")
+#pragma clang deprecated(NkIaSourceMagasin, "ancien nom : NkAIStoreSource")
+#pragma clang deprecated(NkIaSourceMagasinNom, "ancien nom : NkAIStoreSourceName")
+#pragma clang deprecated(NkIaSurMorceau, "ancien nom : NkAIOnChunk")
+#pragma clang deprecated(NkIaTesterConnexion, "ancien nom : NkAITestConnection")
+#pragma clang deprecated(NkIaTexteSansOutils, "ancien nom : NkAITextWithoutTools")
+#pragma clang deprecated(NkIaTranscription, "ancien nom : NkAITranscription")
+#pragma clang deprecated(NkIaTrouverModele, "ancien nom : NkAIFindModel")
+#pragma clang deprecated(NkIaVariablePosee, "ancien nom : NkAIIsVariableSet")
+#pragma clang deprecated(NkImmFonctions, "ancien nom : NkImmFunctions")
+#pragma clang deprecated(NkInscrireDifferee, "ancien nom : NkRegisterDeferred")
+#pragma clang deprecated(NkInstantsSources, "ancien nom : NkSourceInstants")
+#pragma clang deprecated(NkInterpNoeuds, "ancien nom : NkInterpolateNodes")
+#pragma clang deprecated(NkJetonErreur, "ancien nom : NkErrorTokenEntry")
+#pragma clang deprecated(NkJsonChaine, "ancien nom : NkJsonString")
+#pragma clang deprecated(NkJsonEchapper, "ancien nom : NkJsonEscape")
+#pragma clang deprecated(NkLanceurEntree, "ancien nom : NkLauncherEntry")
+#pragma clang deprecated(NkLangageDuNom, "ancien nom : NkLanguageFromName")
+#pragma clang deprecated(NkLien, "ancien nom : NkLink")
+#pragma clang deprecated(NkLien2D, "ancien nom : NkLink2D")
+#pragma clang deprecated(NkLimites2D, "ancien nom : NkLimits2D")
+#pragma clang deprecated(NkLireAttributFormatWgl, "ancien nom : NkReadAttributeFormatWgl")
+#pragma clang deprecated(NkLireFuts, "ancien nom : NkReadStems")
+#pragma clang deprecated(NkLireNombre, "ancien nom : NkReadNumber")
+#pragma clang deprecated(NkLuaAppelProtege, "ancien nom : NkLuaProtectedCall")
+#pragma clang deprecated(NkLuaOuvrir, "ancien nom : NkLuaOpen")
+#pragma clang deprecated(NkMachineAngelScript, "ancien nom : NkAngelScriptMachine")
+#pragma clang deprecated(NkMachineLua, "ancien nom : NkLuaMachine")
+#pragma clang deprecated(NkMachineMono, "ancien nom : NkMonoMachine")
+#pragma clang deprecated(NkMachinePocketPy, "ancien nom : NkPocketPyMachine")
+#pragma clang deprecated(NkMachineScript, "ancien nom : NkScriptMachine")
+#pragma clang deprecated(NkMakeGlyphBitmapCale, "ancien nom : NkMakeGlyphBitmapSnapped")
+#pragma clang deprecated(NkManetteDeBanc, "ancien nom : NkBenchGamepad")
+#pragma clang deprecated(NkManettes, "ancien nom : NkGamepads")
+#pragma clang deprecated(NkMarchesQuantification, "ancien nom : NkWalksQuantization")
+#pragma clang deprecated(NkMargeEauVue, "ancien nom : NkWaterViewMargin")
+#pragma clang deprecated(NkMassePolygone2D, "ancien nom : NkPolygonMass2D")
+#pragma clang deprecated(NkMatSinguliere, "ancien nom : NkMatIsSingular")
+#pragma clang deprecated(NkMateriauP2D, "ancien nom : NkMaterialP2D")
+#pragma clang deprecated(NkMateriauP2DNom, "ancien nom : NkMaterialP2DName")
+#pragma clang deprecated(NkMcpEssayer, "ancien nom : NkMcpTry")
+#pragma clang deprecated(NkMcpOutil, "ancien nom : NkMcpTool")
+#pragma clang deprecated(NkMcpRessource, "ancien nom : NkMcpResource")
+#pragma clang deprecated(NkMemeTexteSansCasse, "ancien nom : NkTextEqualsIgnoreCase")
+#pragma clang deprecated(NkMemesNoms, "ancien nom : NkSameNames")
+#pragma clang deprecated(NkMessageIA, "ancien nom : NkAIMessage")
+#pragma clang deprecated(NkMesurePan, "ancien nom : NkPanMeasure")
+#pragma clang deprecated(NkMeta_Advanced, "ancien nom : NK_MetaFlag_Advanced")
+#pragma clang deprecated(NkMeta_BlueprintCallable, "ancien nom : NK_MetaFlag_Blueprint_Callable")
+#pragma clang deprecated(NkMeta_BlueprintPure, "ancien nom : NK_MetaFlag_Blueprint_Pure")
+#pragma clang deprecated(NkMeta_BlueprintReadOnly, "ancien nom : NK_MetaFlag_Blueprint_Read_Only")
+#pragma clang deprecated(NkMeta_BlueprintReadWrite, "ancien nom : NK_MetaFlag_Blueprint_Read_Write")
+#pragma clang deprecated(NkMeta_ColorPicker, "ancien nom : NK_MetaFlag_Color_Picker")
+#pragma clang deprecated(NkMeta_Duplicate, "ancien nom : NK_MetaFlag_Duplicate")
+#pragma clang deprecated(NkMeta_EditAnywhere, "ancien nom : NK_MetaFlag_Edit_Anywhere")
+#pragma clang deprecated(NkMeta_EditDefaultsOnly, "ancien nom : NK_MetaFlag_Edit_Defaults_Only")
+#pragma clang deprecated(NkMeta_EditFixedSize, "ancien nom : NK_MetaFlag_Edit_Fixed_Size")
+#pragma clang deprecated(NkMeta_HideInEditor, "ancien nom : NK_MetaFlag_Hide_In_Editor")
+#pragma clang deprecated(NkMeta_Instanced, "ancien nom : NK_MetaFlag_Instanced")
+#pragma clang deprecated(NkMeta_Multiline, "ancien nom : NK_MetaFlag_Multiline")
+#pragma clang deprecated(NkMeta_NeverDuplicate, "ancien nom : NK_MetaFlag_Never_Duplicate")
+#pragma clang deprecated(NkMeta_NoEdit, "ancien nom : NK_MetaFlag_No_Edit")
+#pragma clang deprecated(NkMeta_NoSerialize, "ancien nom : NK_MetaFlag_No_Serialize")
+#pragma clang deprecated(NkMeta_Password, "ancien nom : NK_MetaFlag_Password")
+#pragma clang deprecated(NkMeta_Range, "ancien nom : NK_MetaFlag_Range")
+#pragma clang deprecated(NkMeta_ReadOnly, "ancien nom : NK_MetaFlag_Read_Only")
+#pragma clang deprecated(NkMeta_RepNotify, "ancien nom : NK_MetaFlag_Rep_Notify")
+#pragma clang deprecated(NkMeta_RepSkipOwner, "ancien nom : NK_MetaFlag_Rep_Skip_Owner")
+#pragma clang deprecated(NkMeta_Replicated, "ancien nom : NK_MetaFlag_Replicated")
+#pragma clang deprecated(NkMeta_Serialize, "ancien nom : NK_MetaFlag_Serialize")
+#pragma clang deprecated(NkMeta_SerializeDefault, "ancien nom : NK_MetaFlag_Serialize_Default")
+#pragma clang deprecated(NkMeta_Transient, "ancien nom : NK_MetaFlag_Transient")
+#pragma clang deprecated(NkMeta_User0, "ancien nom : NK_MetaFlag_User_0")
+#pragma clang deprecated(NkMeta_User1, "ancien nom : NK_MetaFlag_User_1")
+#pragma clang deprecated(NkMeta_User2, "ancien nom : NK_MetaFlag_User_2")
+#pragma clang deprecated(NkMeta_User3, "ancien nom : NK_MetaFlag_User_3")
+#pragma clang deprecated(NkMeta_User4, "ancien nom : NK_MetaFlag_User_4")
+#pragma clang deprecated(NkMeta_User5, "ancien nom : NK_MetaFlag_User_5")
+#pragma clang deprecated(NkMeta_User6, "ancien nom : NK_MetaFlag_User_6")
+#pragma clang deprecated(NkMeta_User7, "ancien nom : NK_MetaFlag_User_7")
+#pragma clang deprecated(NkMeta_Visible, "ancien nom : NK_MetaFlag_Visible")
+#pragma clang deprecated(NkMipmapsImageDemandee, "ancien nom : NkMipmapsRequestedImage")
+#pragma clang deprecated(NkMipmapsMutationBanc, "ancien nom : NkMipmapsBenchMutation")
+#pragma clang deprecated(NkMipmapsPoserImage, "ancien nom : NkMipmapsSetImage")
+#pragma clang deprecated(NkMiroirRGBA8, "ancien nom : NkMirrorRGBA8")
+#pragma clang deprecated(NkModeOutils, "ancien nom : NkToolMode")
+#pragma clang deprecated(NkModeOutilsCle, "ancien nom : NkToolModeKey")
+#pragma clang deprecated(NkMonoCopierSiEmpreinteDiffere, "ancien nom : NkMonoCopyIfFingerprintDiffers")
+#pragma clang deprecated(NkMonoEmpreinteAndroid, "ancien nom : NkMonoAndroidFingerprint")
+#pragma clang deprecated(NkMonoFichierAndroid, "ancien nom : NkMonoAndroidFile")
+#pragma clang deprecated(NkMonoFichierLivre, "ancien nom : NkMonoDeliveredFile")
+#pragma clang deprecated(NkMonoLivrer, "ancien nom : NkMonoDeliver")
+#pragma clang deprecated(NkMonoLivrerAndroid, "ancien nom : NkMonoDeliverAndroid")
+#pragma clang deprecated(NkMonoNombreFichiersAndroid, "ancien nom : NkMonoAndroidFileCount")
+#pragma clang deprecated(NkMonoNombreFichiersLivres, "ancien nom : NkMonoDeliveredFileCount")
+#pragma clang deprecated(NkMonoPoserDossier, "ancien nom : NkMonoSetFolder")
+#pragma clang deprecated(NkMonoPoserDossierAndroid, "ancien nom : NkMonoSetAndroidFolder")
+#pragma clang deprecated(NkMonoPoserSortiePrecompilee, "ancien nom : NkMonoSetPrecompiledOutput")
+#pragma clang deprecated(NkMonoTrouverDossier, "ancien nom : NkMonoFindFolder")
+#pragma clang deprecated(NkMonoTrouverDossierAndroid, "ancien nom : NkMonoFindAndroidFolder")
+#pragma clang deprecated(NkNatureContactP2D, "ancien nom : NkContactKindP2D")
+#pragma clang deprecated(NkNiveauDepuisTexte, "ancien nom : NkLevelFromText")
+#pragma clang deprecated(NkNoterSourceInterface, "ancien nom : NkRecordInterfaceSource")
+#pragma clang deprecated(NkOAuthAppareilDemander, "ancien nom : NkOAuthDeviceRequest")
+#pragma clang deprecated(NkOAuthAppareilSonder, "ancien nom : NkOAuthDeviceProbe")
+#pragma clang deprecated(NkOAuthAppareilSonderKit, "ancien nom : NkOAuthDeviceProbeKit")
+#pragma clang deprecated(NkOAuthEchangerCodePkce, "ancien nom : NkOAuthExchangeCodePkce")
+#pragma clang deprecated(NkOAuthEchangerCodeStandard, "ancien nom : NkOAuthExchangeCodeStandard")
+#pragma clang deprecated(NkOAuthEtatAppareil, "ancien nom : NkOAuthDeviceState")
+#pragma clang deprecated(NkOAuthRetourApp, "ancien nom : NkOAuthAppCallback")
+#pragma clang deprecated(NkOAuthRetourArreter, "ancien nom : NkOAuthStopCallback")
+#pragma clang deprecated(NkOAuthRetourDemarrer, "ancien nom : NkOAuthStartCallback")
+#pragma clang deprecated(NkOAuthRetourLocal, "ancien nom : NkOAuthLocalCallback")
+#pragma clang deprecated(NkOAuthRetourSonder, "ancien nom : NkOAuthProbeCallback")
+#pragma clang deprecated(NkOutilCli, "ancien nom : NkCliTool")
+#pragma clang deprecated(NkOutilCliAccorde, "ancien nom : NkCliToolGranted")
+#pragma clang deprecated(NkOutilCliAccorder, "ancien nom : NkCliToolGrant")
+#pragma clang deprecated(NkOutilCliLancements, "ancien nom : NkCliToolLaunches")
+#pragma clang deprecated(NkOutilCliRemplacer, "ancien nom : NkCliToolReplace")
+#pragma clang deprecated(NkOutilCliRetirer, "ancien nom : NkCliToolRemove")
+#pragma clang deprecated(NkOutilCliTrouver, "ancien nom : NkCliToolFind")
+#pragma clang deprecated(NkOutilCliVerifier, "ancien nom : NkCliToolVerify")
+#pragma clang deprecated(NkOutilIA, "ancien nom : NkAITool")
+#pragma clang deprecated(NkOutilsCli, "ancien nom : NkCliTools")
+#pragma clang deprecated(NkOuvrirPinceauP2D, "ancien nom : NkOpenBrushP2D")
+#pragma clang deprecated(NkPanneauScope, "ancien nom : NkPanelScope")
+#pragma clang deprecated(NkParamsFluide2D, "ancien nom : NkFluidParams2D")
+#pragma clang deprecated(NkParentDeClasse, "ancien nom : NkClassParent")
+#pragma clang deprecated(NkParticule2D, "ancien nom : NkParticle2D")
+#pragma clang deprecated(NkParticules2D, "ancien nom : NkParticles2D")
+#pragma clang deprecated(NkPartieP2D, "ancien nom : NkPartP2D")
+#pragma clang deprecated(NkPdfAnalyserColonnesPage, "ancien nom : NkPdfAnalyzePageColumns")
+#pragma clang deprecated(NkPdfAnalyserDate, "ancien nom : NkPdfParseDate")
+#pragma clang deprecated(NkPdfBloc, "ancien nom : NkPdfBlock")
+#pragma clang deprecated(NkPdfChaineVersUtf8, "ancien nom : NkPdfStringToUtf8")
+#pragma clang deprecated(NkPdfDetecterColonnes, "ancien nom : NkPdfDetectColumns")
+#pragma clang deprecated(NkPdfDocColonnes, "ancien nom : NkPdfDocColumns")
+#pragma clang deprecated(NkPdfLireInfo, "ancien nom : NkPdfReadInfo")
+#pragma clang deprecated(NkPdfPageColonnes, "ancien nom : NkPdfPageColumns")
+#pragma clang deprecated(NkPdfPartHorsStructure, "ancien nom : NkPdfPartOutsideStructure")
+#pragma clang deprecated(NkPeriodeMinimale, "ancien nom : MinimumTimerPeriod")
+#pragma clang deprecated(NkPlaceAutorisee, "ancien nom : NkPlaceAllowed")
+#pragma clang deprecated(NkPlaceCharger, "ancien nom : NkPlaceLoad")
+#pragma clang deprecated(NkPlaceChemin, "ancien nom : NkPlacePath")
+#pragma clang deprecated(NkPlaceDernierVerdict, "ancien nom : NkPlaceLastVerdict")
+#pragma clang deprecated(NkPlaceEcran, "ancien nom : NkPlaceScreen")
+#pragma clang deprecated(NkPlaceEcrire, "ancien nom : NkPlaceWrite")
+#pragma clang deprecated(NkPlaceEnregistrer, "ancien nom : NkPlaceSave")
+#pragma clang deprecated(NkPlaceFenetre, "ancien nom : NkPlaceWindow")
+#pragma clang deprecated(NkPlaceFenetrePrincipale, "ancien nom : NkPlaceMainWindow")
+#pragma clang deprecated(NkPlaceLire, "ancien nom : NkPlaceRead")
+#pragma clang deprecated(NkPlaceNomVerdict, "ancien nom : NkPlaceVerdictName")
+#pragma clang deprecated(NkPlaceNoterVerdict, "ancien nom : NkPlaceRecordVerdict")
+#pragma clang deprecated(NkPlaceRamener, "ancien nom : NkPlaceRestore")
+#pragma clang deprecated(NkPlaceRendreGenerique, "ancien nom : NkPlaceReturnGeneric")
+#pragma clang deprecated(NkPlaceRetenirGenerique, "ancien nom : NkPlaceRetainGeneric")
+#pragma clang deprecated(NkPlantage, "ancien nom : NkCrash")
+#pragma clang deprecated(NkPlantageEssaiAbort, "ancien nom : NkCrashTrialAbort")
+#pragma clang deprecated(NkPlantageEssaiFastfail, "ancien nom : NkCrashTrialFastfail")
+#pragma clang deprecated(NkPlantageEssaiFil, "ancien nom : NkCrashTrialThread")
+#pragma clang deprecated(NkPlantageEssaiNul, "ancien nom : NkCrashTrialNull")
+#pragma clang deprecated(NkPlantageEssaiPile, "ancien nom : NkCrashTrialStack")
+#pragma clang deprecated(NkPlantageEssaiTas, "ancien nom : NkCrashTrialHeap")
+#pragma clang deprecated(NkPlantagePartage, "ancien nom : NkCrashShared")
+#pragma clang deprecated(NkPlantageVigie, "ancien nom : NkCrashSentinel")
+#pragma clang deprecated(NkPointeurConvertible, "ancien nom : NkIsPointerConvertible")
+#pragma clang deprecated(NkPoseInstance, "ancien nom : NkPlaceInstance")
+#pragma clang deprecated(NkPoserRappelSignalInterface, "ancien nom : NkSetInterfaceWakeCallback")
+#pragma clang deprecated(NkPoserRegleSurface, "ancien nom : NkSetSurfaceRule")
+#pragma clang deprecated(NkPpAtomes, "ancien nom : NkPpAtoms")
+#pragma clang deprecated(NkPpAttendre, "ancien nom : NkPpWait")
+#pragma clang deprecated(NkPpAucun, "ancien nom : NkPpNone")
+#pragma clang deprecated(NkPpLire, "ancien nom : NkPpRead")
+#pragma clang deprecated(NkPpPrendre, "ancien nom : NkPpTake")
+#pragma clang deprecated(NkPpRepondre, "ancien nom : NkPpReply")
+#pragma clang deprecated(NkPrefixeRefus, "ancien nom : NkRefusalPrefix")
+#pragma clang deprecated(NkPreparerBarres, "ancien nom : NkPrepareBars")
+#pragma clang deprecated(NkPreparerCalageVertical, "ancien nom : NkPrepareVerticalSnapping")
+#pragma clang deprecated(NkPreparerHampes, "ancien nom : NkPrepareStems")
+#pragma clang deprecated(NkPrintfSortie, "ancien nom : NkPrintfOutput")
+#pragma clang deprecated(NkPuissanceApprox, "ancien nom : NkPowerApprox")
+#pragma clang deprecated(NkPyHauteurPile, "ancien nom : NkPyStackHeight")
+#pragma clang deprecated(NkPyPrendrePlace, "ancien nom : NkPyTakeSlot")
+#pragma clang deprecated(NkPyProprietaire, "ancien nom : NkPyOwner")
+#pragma clang deprecated(NkPyRendrePlace, "ancien nom : NkPyReleaseSlot")
+#pragma clang deprecated(NkQui, "ancien nom : NkSpeaker")
+#pragma clang deprecated(NkQuiNom, "ancien nom : NkSpeakerName")
+#pragma clang deprecated(NkQuiParse, "ancien nom : NkSpeakerParse")
+#pragma clang deprecated(NkRangerNoeuds, "ancien nom : NkSortNodes")
+#pragma clang deprecated(NkRappelSignalInterface, "ancien nom : NkInterfaceWakeCallback")
+#pragma clang deprecated(NkRayAABBSlab, "ancien nom : RayAABBSlab")
+#pragma clang deprecated(NkRayonChampAncien, "ancien nom : NkUseLegacyHeightfieldRay")
+#pragma clang deprecated(NkReglagesDeFace, "ancien nom : NkFaceSettings")
+#pragma clang deprecated(NkReglagesFournisseur, "ancien nom : NkProviderSettings")
+#pragma clang deprecated(NkReglagesP2D, "ancien nom : NkSettingsP2D")
+#pragma clang deprecated(NkRegleSurface, "ancien nom : NkSurfaceRule")
+#pragma clang deprecated(NkReleve, "ancien nom : NkSurvey")
+#pragma clang deprecated(NkReleveGroupes, "ancien nom : NkGroupsRecord")
+#pragma clang deprecated(NkReleveSubmit, "ancien nom : NkSubmitRecord")
+#pragma clang deprecated(NkReponseIA, "ancien nom : NkAIResponse")
+#pragma clang deprecated(NkRequeteHttpIA, "ancien nom : NkAIHttpRequest")
+#pragma clang deprecated(NkRequeteIA, "ancien nom : NkAIRequest")
+#pragma clang deprecated(NkResultatHttpIA, "ancien nom : NkAIHttpResult")
+#pragma clang deprecated(NkRihenLogoHauteur, "ancien nom : NkRihenLogoHeight")
+#pragma clang deprecated(NkRihenLogoLargeur, "ancien nom : NkRihenLogoWidth")
+#pragma clang deprecated(NkRihenMarqueSVG, "ancien nom : NkRihenBrandSVG")
+#pragma clang deprecated(NkRihenMarqueTaille, "ancien nom : NkRihenBrandSize")
+#pragma clang deprecated(NkRihenMarqueTexId, "ancien nom : NkRihenBrandTexId")
+#pragma clang deprecated(NkRoleIA, "ancien nom : NkAIRole")
+#pragma clang deprecated(NkRythmeEpauleClavicule, "ancien nom : NkShoulderClavicleRhythm")
+#pragma clang deprecated(NkSL_EstFragDepth, "ancien nom : NkSL_IsFragDepth")
+#pragma clang deprecated(NkSL_IndiceDedans, "ancien nom : NkSL_InnerIndex")
+#pragma clang deprecated(NkSL_IndiceHLSL, "ancien nom : NkSL_IndexHLSL")
+#pragma clang deprecated(NkSL_MutationBassin, "ancien nom : NkSL_MutationPool")
+#pragma clang deprecated(NkSL_MutationIndiceLigne, "ancien nom : NkSL_MutationIndexLine")
+#pragma clang deprecated(NkSL_NommeUneDe, "ancien nom : NkSL_NamesOneOf")
+#pragma clang deprecated(NkSL_ScanLocalesMatricesIndice, "ancien nom : NkSL_ScanMatrixLocals")
+#pragma clang deprecated(NkSWBalayerTriangle, "ancien nom : NkSWScanTriangle")
+#pragma clang deprecated(NkSWCanalUni, "ancien nom : NkSWUniformChannel")
+#pragma clang deprecated(NkSWLignesCouvertes, "ancien nom : NkSWCoveredLines")
+#pragma clang deprecated(NkSWPixelsCouverts, "ancien nom : NkSWCoveredPixels")
+#pragma clang deprecated(NkSWSommet, "ancien nom : NkSWVertex")
+#pragma clang deprecated(NkSWSurArete, "ancien nom : NkSWOnEdge")
+#pragma clang deprecated(NkSW_EchantillonMip, "ancien nom : NkSW_SampleMip")
+#pragma clang deprecated(NkSW_EchantillonNiveau, "ancien nom : NkSW_SampleLevel")
+#pragma clang deprecated(NkSW_UtiliseNiveaux, "ancien nom : NkSW_UsesLevels")
+#pragma clang deprecated(NkSautePrefixes, "ancien nom : NkSkipPrefixes")
+#pragma clang deprecated(NkSegmentPlanY, "ancien nom : NkSegmentPlaneY")
+#pragma clang deprecated(NkSepareAltGr, "ancien nom : NkSplitAltGr")
+#pragma clang deprecated(NkSessionEtat, "ancien nom : NkSessionState")
+#pragma clang deprecated(NkSessionRouvrir, "ancien nom : NkSessionReopen")
+#pragma clang deprecated(NkSetCjkALaDemande, "ancien nom : NkSetCjkOnDemand")
+#pragma clang deprecated(NkSha256Fichier, "ancien nom : NkSha256File")
+#pragma clang deprecated(NkSha256Flux, "ancien nom : NkSha256Stream")
+#pragma clang deprecated(NkSha256Texte, "ancien nom : NkSha256Text")
+#pragma clang deprecated(NkSignalMuette, "ancien nom : NkIsSignalMuted")
+#pragma clang deprecated(NkSignalerInterface, "ancien nom : NkNotifyInterface")
+#pragma clang deprecated(NkSignauxInterface, "ancien nom : NkInterfaceSignalCount")
+#pragma clang deprecated(NkSolMouP2D, "ancien nom : NkSoftGroundP2D")
+#pragma clang deprecated(NkSommetDansPortee, "ancien nom : NkVertexInRange")
+#pragma clang deprecated(NkSommets2D, "ancien nom : NkVertices2D")
+#pragma clang deprecated(NkSondeIA, "ancien nom : NkAIProbe")
+#pragma clang deprecated(NkSortieAppelsSysteme, "ancien nom : NkOutputSystemCallCount")
+#pragma clang deprecated(NkSortieBrancherJournal, "ancien nom : NkOutputSetLogCallback")
+#pragma clang deprecated(NkSortieFixerTampon, "ancien nom : NkOutputSetBufferSize")
+#pragma clang deprecated(NkSortieJournal, "ancien nom : NkOutputLogCallback")
+#pragma clang deprecated(NkSourceCollab, "ancien nom : NK_SourceInterface_Collab")
+#pragma clang deprecated(NkSourceGit, "ancien nom : NK_SourceInterface_Git")
+#pragma clang deprecated(NkSourceGlisser, "ancien nom : NkSourceDrag")
+#pragma clang deprecated(NkSourceIA, "ancien nom : NK_SourceInterface_AI")
+#pragma clang deprecated(NkSourceJenga, "ancien nom : NK_SourceInterface_Jenga")
+#pragma clang deprecated(NkSourceNombre, "ancien nom : NK_SourceInterface_Count")
+#pragma clang deprecated(NkSourceProcessus, "ancien nom : NK_SourceInterface_Process")
+#pragma clang deprecated(NkSourcePty, "ancien nom : NK_SourceInterface_Pty")
+#pragma clang deprecated(NkSourisBanc, "ancien nom : NkBenchMouse")
+#pragma clang deprecated(NkStderrEstUneConsole, "ancien nom : NkStderrIsConsole")
+#pragma clang deprecated(NkSupprimerSysteme, "ancien nom : NkSystemDeleter")
+#pragma clang deprecated(NkSurfaceReduite, "ancien nom : NkReducedSurface")
+#pragma clang deprecated(NkSurfaceReduiteEtat, "ancien nom : NkReducedSurfaceState")
+#pragma clang deprecated(NkSwapValeurs, "ancien nom : NkSwapValues")
+#pragma clang deprecated(NkSystemTypeKeyBrut, "ancien nom : NkSystemTypeKeyRaw")
+#pragma clang deprecated(NkTableEchelle, "ancien nom : NkScaleTable")
+#pragma clang deprecated(NkTacheChatIA, "ancien nom : NkAIChatTask")
+#pragma clang deprecated(NkTacheIA, "ancien nom : NkAITask")
+#pragma clang deprecated(NkTacheSondeIA, "ancien nom : NkAIProbeTask")
+#pragma clang deprecated(NkTcaContient, "ancien nom : NkTcaContains")
+#pragma clang deprecated(NkTcaDossier, "ancien nom : NkTcaFolder")
+#pragma clang deprecated(NkTcaRacine, "ancien nom : NkTcaRoot")
+#pragma clang deprecated(NkTcaTemoin, "ancien nom : NkTcaWitness")
+#pragma clang deprecated(NkTceMemesOctets, "ancien nom : NkTceSameBytes")
+#pragma clang deprecated(NkTceRacine, "ancien nom : NkTceRoot")
+#pragma clang deprecated(NkTestsDecodageUtf8, "ancien nom : NkTestsUtf8Decoding")
+#pragma clang deprecated(NkTestsGlyphesComposes, "ancien nom : NkTestsCompositeGlyphs")
+#pragma clang deprecated(NkTestsLectureFichier, "ancien nom : NkTestsFileReading")
+#pragma clang deprecated(NkTexAffiche, "ancien nom : NkTexDisplay")
+#pragma clang deprecated(NkTexAgentConsigne, "ancien nom : NkTexAgentInstruction")
+#pragma clang deprecated(NkTexAgentEtat, "ancien nom : NkTexAgentState")
+#pragma clang deprecated(NkTexAgentFil, "ancien nom : NkTexAgentThread")
+#pragma clang deprecated(NkTexAppel, "ancien nom : NkTexCall")
+#pragma clang deprecated(NkTexAppelsDuTexte, "ancien nom : NkTexCallsOfText")
+#pragma clang deprecated(NkTexArret, "ancien nom : NkTexRampStop")
+#pragma clang deprecated(NkTexAtelier, "ancien nom : NkTexWorkshop")
+#pragma clang deprecated(NkTexBorner, "ancien nom : NkTexClamp")
+#pragma clang deprecated(NkTexBoule, "ancien nom : NkTexSphere")
+#pragma clang deprecated(NkTexCacheNommage, "ancien nom : NkTexCacheNaming")
+#pragma clang deprecated(NkTexCalcul, "ancien nom : NkTexEvaluator")
+#pragma clang deprecated(NkTexCalculNoeud, "ancien nom : NkTexNodeComputeFn")
+#pragma clang deprecated(NkTexCalque, "ancien nom : NkTexLayer")
+#pragma clang deprecated(NkTexCalqueCanal, "ancien nom : NkTexLayerChannel")
+#pragma clang deprecated(NkTexCalqueGenre, "ancien nom : NkTexLayerCategory")
+#pragma clang deprecated(NkTexCalqueGenreNom, "ancien nom : NkTexLayerCategoryName")
+#pragma clang deprecated(NkTexCanal, "ancien nom : NkTexChannel")
+#pragma clang deprecated(NkTexCanalDe, "ancien nom : NkTexChannelOf")
+#pragma clang deprecated(NkTexCartes, "ancien nom : NkTexMaps")
+#pragma clang deprecated(NkTexCatalogueTexte, "ancien nom : NkTexCatalogText")
+#pragma clang deprecated(NkTexCommentCestFait, "ancien nom : NkTexHowItIsMade")
+#pragma clang deprecated(NkTexCouche, "ancien nom : NkTexOverlay")
+#pragma clang deprecated(NkTexCoucheMesures, "ancien nom : NkTexOverlayMeasures")
+#pragma clang deprecated(NkTexCoucheMotif, "ancien nom : NkTexOverlayPattern")
+#pragma clang deprecated(NkTexCoucheMotifs, "ancien nom : NkTexOverlayPatterns")
+#pragma clang deprecated(NkTexCoucheTexte, "ancien nom : NkTexOverlayText")
+#pragma clang deprecated(NkTexCuisson, "ancien nom : NkTexBakeSettings")
+#pragma clang deprecated(NkTexDepuisSRGB, "ancien nom : NkTexFromSRGB")
+#pragma clang deprecated(NkTexDireChangement, "ancien nom : NkTexTellChange")
+#pragma clang deprecated(NkTexDireMesures, "ancien nom : NkTexTellMeasures")
+#pragma clang deprecated(NkTexDominante, "ancien nom : NkTexDominant")
+#pragma clang deprecated(NkTexEcart, "ancien nom : NkTexDiff")
+#pragma clang deprecated(NkTexEcrireCouleur, "ancien nom : NkTexWriteColor")
+#pragma clang deprecated(NkTexEcrireNombre, "ancien nom : NkTexWriteNumber")
+#pragma clang deprecated(NkTexEcrirePNG, "ancien nom : NkTexWritePNG")
+#pragma clang deprecated(NkTexEcrirePrises, "ancien nom : NkTexWriteSockets")
+#pragma clang deprecated(NkTexEffet, "ancien nom : NkTexEffect")
+#pragma clang deprecated(NkTexEstNombre, "ancien nom : NkTexIsNumber")
+#pragma clang deprecated(NkTexEtape, "ancien nom : NkTexStep")
+#pragma clang deprecated(NkTexFabrique, "ancien nom : NkTexRenderWorker")
+#pragma clang deprecated(NkTexFamille, "ancien nom : NkTexFamily")
+#pragma clang deprecated(NkTexFamilleDe, "ancien nom : NkTexFamilyOf")
+#pragma clang deprecated(NkTexFamilleNom, "ancien nom : NkTexFamilyName")
+#pragma clang deprecated(NkTexFiche, "ancien nom : NkTexKindSheet")
+#pragma clang deprecated(NkTexFormatEstCompresse, "ancien nom : NkTexFormatIsCompressed")
+#pragma clang deprecated(NkTexFormatEstSrgb, "ancien nom : NkTexFormatIsSrgb")
+#pragma clang deprecated(NkTexFormatNom, "ancien nom : NkTexFormatName")
+#pragma clang deprecated(NkTexFormatOctetsParPixel, "ancien nom : NkTexFormatBytesPerPixel")
+#pragma clang deprecated(NkTexGenre, "ancien nom : NkTexCategory")
+#pragma clang deprecated(NkTexHauteurBloc, "ancien nom : NkTexBlockHeight")
+#pragma clang deprecated(NkTexHauteurNoeud, "ancien nom : NkTexNodeHeight")
+#pragma clang deprecated(NkTexHote, "ancien nom : NkTexHost")
+#pragma clang deprecated(NkTexIACompose, "ancien nom : NkTexAICompose")
+#pragma clang deprecated(NkTexIAConseils, "ancien nom : NkTexAISuggestions")
+#pragma clang deprecated(NkTexIAConsigne, "ancien nom : NkTexAIInstruction")
+#pragma clang deprecated(NkTexIADecrire, "ancien nom : NkTexAIDescribe")
+#pragma clang deprecated(NkTexIAEtat, "ancien nom : NkTexAIState")
+#pragma clang deprecated(NkTexIAImpossible, "ancien nom : NkTexAIImpossible")
+#pragma clang deprecated(NkTexIAInconnus, "ancien nom : NkTexAIUnknownWords")
+#pragma clang deprecated(NkTexIALire, "ancien nom : NkTexAIParseAnswer")
+#pragma clang deprecated(NkTexIALirePhrase, "ancien nom : NkTexAIReadSentence")
+#pragma clang deprecated(NkTexIAMessage, "ancien nom : NkTexAIMessage")
+#pragma clang deprecated(NkTexIAMode, "ancien nom : NkTexAIMode")
+#pragma clang deprecated(NkTexIAMotConnu, "ancien nom : NkTexAIKnownWord")
+#pragma clang deprecated(NkTexIAMotVide, "ancien nom : NkTexAIEmptyWord")
+#pragma clang deprecated(NkTexIARaconter, "ancien nom : NkTexAINarrate")
+#pragma clang deprecated(NkTexIARole, "ancien nom : NkTexAIRole")
+#pragma clang deprecated(NkTexIASession, "ancien nom : NkTexAISession")
+#pragma clang deprecated(NkTexImageNoeud, "ancien nom : NkTexImageNode")
+#pragma clang deprecated(NkTexJouerEcart, "ancien nom : NkTexApplyDiff")
+#pragma clang deprecated(NkTexLireCouleur, "ancien nom : NkTexReadColor")
+#pragma clang deprecated(NkTexLireExposes, "ancien nom : NkTexReadExposed")
+#pragma clang deprecated(NkTexLireNombre, "ancien nom : NkTexReadNumber")
+#pragma clang deprecated(NkTexLirePile, "ancien nom : NkTexReadStack")
+#pragma clang deprecated(NkTexLirePrises, "ancien nom : NkTexReadSockets")
+#pragma clang deprecated(NkTexLireRampe, "ancien nom : NkTexReadRamp")
+#pragma clang deprecated(NkTexMasqueTexte, "ancien nom : NkTexMaskText")
+#pragma clang deprecated(NkTexMesurer, "ancien nom : NkTexMeasure")
+#pragma clang deprecated(NkTexMesures, "ancien nom : NkTexMeasures")
+#pragma clang deprecated(NkTexModele, "ancien nom : NkTexPreset")
+#pragma clang deprecated(NkTexModeleAt, "ancien nom : NkTexPresetAt")
+#pragma clang deprecated(NkTexModeleCount, "ancien nom : NkTexPresetCount")
+#pragma clang deprecated(NkTexModeleProche, "ancien nom : NkTexNearestPreset")
+#pragma clang deprecated(NkTexMutationAtelier, "ancien nom : NkTexMutationWorkshop")
+#pragma clang deprecated(NkTexMutationChantier, "ancien nom : NkTexMutationJob")
+#pragma clang deprecated(NkTexMutationEcart, "ancien nom : NkTexMutationDiff")
+#pragma clang deprecated(NkTexMutationIA, "ancien nom : NkTexMutationAI")
+#pragma clang deprecated(NkTexMutationIASansRetour, "ancien nom : NkTexMutationAINoFeedback")
+#pragma clang deprecated(NkTexMutationNonPeriodique, "ancien nom : NkTexMutationNonPeriodic")
+#pragma clang deprecated(NkTexMutationPile, "ancien nom : NkTexMutationStack")
+#pragma clang deprecated(NkTexMutationPrises, "ancien nom : NkTexMutationSockets")
+#pragma clang deprecated(NkTexMutationRefusAvale, "ancien nom : NkTexMutationSwallowedRefusal")
+#pragma clang deprecated(NkTexMutationSansPlafond, "ancien nom : NkTexMutationNoCap")
+#pragma clang deprecated(NkTexNature, "ancien nom : NkTexKind")
+#pragma clang deprecated(NkTexNatureAt, "ancien nom : NkTexKindAt")
+#pragma clang deprecated(NkTexNatureCount, "ancien nom : NkTexKindCount")
+#pragma clang deprecated(NkTexNatureExemple, "ancien nom : NkTexKindExample")
+#pragma clang deprecated(NkTexNiveauSource, "ancien nom : NkTexSourceLevel")
+#pragma clang deprecated(NkTexNiveauVue, "ancien nom : NkTexLevelView")
+#pragma clang deprecated(NkTexNoeudsBase, "ancien nom : NkTexBaseNodes")
+#pragma clang deprecated(NkTexNoeudsBruits, "ancien nom : NkTexNoiseNodes")
+#pragma clang deprecated(NkTexNoeudsCouleur, "ancien nom : NkTexColorNodes")
+#pragma clang deprecated(NkTexNoeudsDeformer, "ancien nom : NkTexDeformNodes")
+#pragma clang deprecated(NkTexNoeudsFormes, "ancien nom : NkTexShapeNodes")
+#pragma clang deprecated(NkTexNoeudsMelange, "ancien nom : NkTexBlendNodes")
+#pragma clang deprecated(NkTexNoeudsRelief, "ancien nom : NkTexReliefNodes")
+#pragma clang deprecated(NkTexNomCouleur, "ancien nom : NkTexColorName")
+#pragma clang deprecated(NkTexNormalise, "ancien nom : NkTexNormalize")
+#pragma clang deprecated(NkTexOutil, "ancien nom : NkTexTool")
+#pragma clang deprecated(NkTexOutilAt, "ancien nom : NkTexToolAt")
+#pragma clang deprecated(NkTexOutilCount, "ancien nom : NkTexToolCount")
+#pragma clang deprecated(NkTexOutillage, "ancien nom : NkTexTooling")
+#pragma clang deprecated(NkTexOutilsHote, "ancien nom : NkTexToolsHost")
+#pragma clang deprecated(NkTexOvenReglages, "ancien nom : NkTexOvenSettings")
+#pragma clang deprecated(NkTexPas, "ancien nom : NkTexStepSize")
+#pragma clang deprecated(NkTexPetitModele, "ancien nom : NkTexSmallModel")
+#pragma clang deprecated(NkTexPileFiltres, "ancien nom : NkTexStackFilters")
+#pragma clang deprecated(NkTexPileMain, "ancien nom : NkTexStackEditor")
+#pragma clang deprecated(NkTexPileTexte, "ancien nom : NkTexStackText")
+#pragma clang deprecated(NkTexPlageImage, "ancien nom : NkTexImageRange")
+#pragma clang deprecated(NkTexPlanche, "ancien nom : NkTexSheet")
+#pragma clang deprecated(NkTexPlat, "ancien nom : NkTexFlat")
+#pragma clang deprecated(NkTexPoserImageNoeud, "ancien nom : NkTexPlaceImageNode")
+#pragma clang deprecated(NkTexPrincipaux, "ancien nom : NkTexMainOnes")
+#pragma clang deprecated(NkTexPrise, "ancien nom : NkTexSocket")
+#pragma clang deprecated(NkTexPriseImage, "ancien nom : NkTexSocketImage")
+#pragma clang deprecated(NkTexPrisesSourdes, "ancien nom : NkTexDeafSockets")
+#pragma clang deprecated(NkTexProposition, "ancien nom : NkTexProposal")
+#pragma clang deprecated(NkTexRaccord, "ancien nom : NkTexSeam")
+#pragma clang deprecated(NkTexRefaireTexte, "ancien nom : NkTexRemakeText")
+#pragma clang deprecated(NkTexReglage, "ancien nom : NkTexSetting")
+#pragma clang deprecated(NkTexReglagesVus, "ancien nom : NkTexSeenSettings")
+#pragma clang deprecated(NkTexRendu, "ancien nom : NkTexRenderResult")
+#pragma clang deprecated(NkTexReparerJson, "ancien nom : NkTexRepairJson")
+#pragma clang deprecated(NkTexRepete, "ancien nom : NkTexRepeat")
+#pragma clang deprecated(NkTexTeinter, "ancien nom : NkTexTint")
+#pragma clang deprecated(NkTexTrouveCalque, "ancien nom : NkTexFindLayer")
+#pragma clang deprecated(NkTexTrouveModele, "ancien nom : NkTexFindPreset")
+#pragma clang deprecated(NkTexTrouveNature, "ancien nom : NkTexFindKind")
+#pragma clang deprecated(NkTexTrouveOutil, "ancien nom : NkTexFindTool")
+#pragma clang deprecated(NkTexUnite, "ancien nom : NkTexUnit")
+#pragma clang deprecated(NkTexVerbe, "ancien nom : NkTexVerb")
+#pragma clang deprecated(NkTexVersSRGB, "ancien nom : NkTexToSRGB")
+#pragma clang deprecated(NkTexVignette, "ancien nom : NkTexThumbnail")
+#pragma clang deprecated(NkTexVoir, "ancien nom : NkTexView")
+#pragma clang deprecated(NkTexVue, "ancien nom : NkTexView")
+#pragma clang deprecated(NkTexte, "ancien nom : NkDrawText")
+#pragma clang deprecated(NkTexteADroite, "ancien nom : NkTextRightAligned")
+#pragma clang deprecated(NkTexteCentre, "ancien nom : NkTextCentered")
+#pragma clang deprecated(NkTexteCentreTaille, "ancien nom : NkTextCenteredSize")
+#pragma clang deprecated(NkTexteDansBoite, "ancien nom : NkTextInBox")
+#pragma clang deprecated(NkTexteHauteurLigne, "ancien nom : NkTextLineHeight")
+#pragma clang deprecated(NkTexteLargeur, "ancien nom : NkTextWidth")
+#pragma clang deprecated(NkTlsAutoritesDansDossier, "ancien nom : NkTlsAuthoritiesInFolder")
+#pragma clang deprecated(NkTlsDossiersAutoritesAndroid, "ancien nom : NkTlsAndroidAuthorityFolders")
+#pragma clang deprecated(NkToucheDisposition, "ancien nom : NkLayoutKey")
+#pragma clang deprecated(NkToucheDispositionHorsWindows, "ancien nom : NkLayoutKeyNonWindows")
+#pragma clang deprecated(NkToucheDuCaractere, "ancien nom : NkKeyFromCharacter")
+#pragma clang deprecated(NkToucherJoue, "ancien nom : NkPlayedTouch")
+#pragma clang deprecated(NkTraceur, "ancien nom : NkTracer")
+#pragma clang deprecated(NkTravailChatIA, "ancien nom : NkAIChatWork")
+#pragma clang deprecated(NkTravailIA, "ancien nom : NkAIWork")
+#pragma clang deprecated(NkTriFusionRec, "ancien nom : NkMergeSortRec")
+#pragma clang deprecated(NkTriInsertion, "ancien nom : NkInsertionSort")
+#pragma clang deprecated(NkTrouveSansCasse, "ancien nom : NkFindCaseInsensitive")
+#pragma clang deprecated(NkValeur, "ancien nom : NkValue")
+#pragma clang deprecated(NkVecRacine, "ancien nom : NkVecSqrt")
+#pragma clang deprecated(NkVecTropCourt, "ancien nom : NkVecIsTooShort")
+#pragma clang deprecated(NkVerserP2D, "ancien nom : NkPourP2D")
+#pragma clang deprecated(NkVfxAvancerEffet, "ancien nom : NkVfxAdvanceEffect")
+#pragma clang deprecated(NkVfxBilanGroupes, "ancien nom : NkVfxGroupingStats")
+#pragma clang deprecated(NkVfxBilanLumieres3D, "ancien nom : NkVfxLightStats3D")
+#pragma clang deprecated(NkVfxBilanProducteur, "ancien nom : NkVfxProducerStats")
+#pragma clang deprecated(NkVfxBoiteApercu, "ancien nom : NkVfxPreviewBox")
+#pragma clang deprecated(NkVfxCle, "ancien nom : NkVfxKey")
+#pragma clang deprecated(NkVfxCleCouleur, "ancien nom : NkVfxColorKey")
+#pragma clang deprecated(NkVfxConstruireRuban, "ancien nom : NkVfxBuildRibbon")
+#pragma clang deprecated(NkVfxCourbe, "ancien nom : NkVfxCurve")
+#pragma clang deprecated(NkVfxCourbeValide, "ancien nom : NkVfxCurveValid")
+#pragma clang deprecated(NkVfxCreerStockageEffet, "ancien nom : NkVfxCreateEffectStore")
+#pragma clang deprecated(NkVfxDansZone, "ancien nom : NkVfxInZone")
+#pragma clang deprecated(NkVfxDecalageDistorsion, "ancien nom : NkVfxDistortionOffset")
+#pragma clang deprecated(NkVfxDecrire, "ancien nom : NkVfxDescribe")
+#pragma clang deprecated(NkVfxDegrade, "ancien nom : NkVfxGradient")
+#pragma clang deprecated(NkVfxDegradeValide, "ancien nom : NkVfxGradientValid")
+#pragma clang deprecated(NkVfxEcrireTexte, "ancien nom : NkVfxWriteText")
+#pragma clang deprecated(NkVfxEffetInfo, "ancien nom : NkVfxEffectInfo")
+#pragma clang deprecated(NkVfxEffetNeuf, "ancien nom : NkVfxNewEffect")
+#pragma clang deprecated(NkVfxEmetteur, "ancien nom : NkVfxEmitter")
+#pragma clang deprecated(NkVfxErreurFormat, "ancien nom : NkVfxFormatError")
+#pragma clang deprecated(NkVfxEspace, "ancien nom : NkVfxSpace")
+#pragma clang deprecated(NkVfxEvaluer, "ancien nom : NkVfxEvaluate")
+#pragma clang deprecated(NkVfxForme, "ancien nom : NkVfxShape")
+#pragma clang deprecated(NkVfxGroupeLumiere, "ancien nom : NkVfxLightGroup")
+#pragma clang deprecated(NkVfxImageAuTemps, "ancien nom : NkVfxFrameAtTime")
+#pragma clang deprecated(NkVfxImagesTotal, "ancien nom : NkVfxFrameCount")
+#pragma clang deprecated(NkVfxImagesValide, "ancien nom : NkVfxFlipbookValid")
+#pragma clang deprecated(NkVfxInstancesEffet, "ancien nom : NkVfxEffectInstances")
+#pragma clang deprecated(NkVfxInstantane, "ancien nom : NkVfxSnapshot")
+#pragma clang deprecated(NkVfxLirePosition, "ancien nom : NkVfxReadPosition")
+#pragma clang deprecated(NkVfxLireTexte, "ancien nom : NkVfxReadText")
+#pragma clang deprecated(NkVfxLumiere3D, "ancien nom : NkVfxLight3D")
+#pragma clang deprecated(NkVfxLumieresDesBraises, "ancien nom : NkVfxLightsFromEmbers")
+#pragma clang deprecated(NkVfxModuleDistorsion, "ancien nom : NkVfxModuleDistortion")
+#pragma clang deprecated(NkVfxModuleEclairage, "ancien nom : NkVfxModuleLighting")
+#pragma clang deprecated(NkVfxModuleImages, "ancien nom : NkVfxModuleFlipbook")
+#pragma clang deprecated(NkVfxModuleLumiere, "ancien nom : NkVfxModuleLight")
+#pragma clang deprecated(NkVfxModuleSous, "ancien nom : NkVfxModuleSubEmitter")
+#pragma clang deprecated(NkVfxModuleTrainee, "ancien nom : NkVfxModuleTrail")
+#pragma clang deprecated(NkVfxModuleVent, "ancien nom : NkVfxModuleWind")
+#pragma clang deprecated(NkVfxParticule, "ancien nom : NkVfxParticle")
+#pragma clang deprecated(NkVfxPhaseDeGraine, "ancien nom : NkVfxSeedPhase")
+#pragma clang deprecated(NkVfxPlan, "ancien nom : NkVfxPlane")
+#pragma clang deprecated(NkVfxPointApercu, "ancien nom : NkVfxPreviewPoint")
+#pragma clang deprecated(NkVfxProducteur, "ancien nom : NkVfxProducer")
+#pragma clang deprecated(NkVfxRectDeImage, "ancien nom : NkVfxFrameRectOf")
+#pragma clang deprecated(NkVfxRectImage, "ancien nom : NkVfxFrameRect")
+#pragma clang deprecated(NkVfxRegrouperEmissions, "ancien nom : NkVfxGroupEmissions")
+#pragma clang deprecated(NkVfxResume, "ancien nom : NkVfxSummary")
+#pragma clang deprecated(NkVfxResumer, "ancien nom : NkVfxSummarize")
+#pragma clang deprecated(NkVfxStockageEffet, "ancien nom : NkVfxEffectStore")
+#pragma clang deprecated(NkVfxSysteme, "ancien nom : NkVfxSystem")
+#pragma clang deprecated(NkVfxZoneDistorsion, "ancien nom : NkVfxDistortionZone")
+#pragma clang deprecated(NkVulkanChargeurUtilisable, "ancien nom : NkVulkanLoaderUsable")
+#pragma clang deprecated(NkWebPLire, "ancien nom : NkWebPRead")
+#pragma clang deprecated(NkWin32AppliquerMenuSysteme, "ancien nom : NkWin32ApplySystemMenu")
+#pragma clang deprecated(NkWin32AvantPleinEcran, "ancien nom : NkWin32BeforeFullscreen")
+#pragma clang deprecated(NkWin32BordsMasques, "ancien nom : NkWin32HiddenBorders")
+#pragma clang deprecated(NkWin32ComposerStyle, "ancien nom : NkWin32ComposeStyle")
+#pragma clang deprecated(NkWin32CouleurDeFond, "ancien nom : NkWin32BackgroundColor")
+#pragma clang deprecated(NkWin32DirePlace, "ancien nom : NkWin32ReportPlace")
+#pragma clang deprecated(NkWin32ImeAppliquerZone, "ancien nom : NkWin32ImeApplyZone")
+#pragma clang deprecated(NkWin32ImeEstInline, "ancien nom : NkWin32ImeIsInline")
+#pragma clang deprecated(NkWin32ImeLireComposition, "ancien nom : NkWin32ImeReadComposition")
+#pragma clang deprecated(NkWin32ImeOublier, "ancien nom : NkWin32ImeForget")
+#pragma clang deprecated(NkWin32LibererFondFenetre, "ancien nom : NkWin32ReleaseWindowBackground")
+#pragma clang deprecated(NkWin32ListeEcrans, "ancien nom : NkWin32ScreenList")
+#pragma clang deprecated(NkWin32ListerEcrans, "ancien nom : NkWin32ListScreens")
+#pragma clang deprecated(NkWin32OublierAvantPleinEcran, "ancien nom : NkWin32ForgetBeforeFullscreen")
+#pragma clang deprecated(NkWin32PlaceEcranProc, "ancien nom : NkWin32PlaceScreenProc")
+#pragma clang deprecated(NkWin32RectAgrandi, "ancien nom : NkWin32MaximizedRect")
+#pragma clang deprecated(NkWin32RemplirEcran, "ancien nom : NkWin32FillScreen")
+#pragma clang deprecated(NkWin32RendrePlace, "ancien nom : NkWin32ReturnPlace")
+#pragma clang deprecated(NkWin32RetenirPlace, "ancien nom : NkWin32RetainPlace")
+#pragma clang deprecated(NkWin32TailleFenetreDepuisClient, "ancien nom : NkWin32WindowSizeFromClient")
+#pragma clang deprecated(NkWin32_BoutonGaucheTenu, "ancien nom : NkWin32_LeftButtonHeld")
+#pragma clang deprecated(NkWinRTFonctions, "ancien nom : NkWinRTFunctions")
+#pragma clang deprecated(NkWinRTRemplir, "ancien nom : NkWinRTFill")
+#pragma clang deprecated(NkWindowAppliquerIdentite, "ancien nom : NkWindowApplyIdentity")
+#pragma clang deprecated(NkWindowAuditReinitialiser, "ancien nom : NkWindowAuditReset")
+#pragma clang deprecated(NkWindowAuditerConfig, "ancien nom : NkWindowAuditConfig")
+#pragma clang deprecated(NkWindowAuditerDorsalCourant, "ancien nom : NkWindowAuditCurrentBackend")
+#pragma clang deprecated(NkWindowDeclarerIdentite, "ancien nom : NkWindowDeclareIdentity")
+#pragma clang deprecated(NkWindowIdentiteCalculee, "ancien nom : NkWindowComputedIdentity")
+#pragma clang deprecated(NkWindowIdentitePosee, "ancien nom : NkWindowSetIdentity")
+#pragma clang deprecated(NkWindowIdentitePourExecutable, "ancien nom : NkWindowIdentityForExecutable")
+#pragma clang deprecated(NkWindowNomExecutable, "ancien nom : NkWindowExecutableName")
+#pragma clang deprecated(NkWindowPropNom, "ancien nom : NkWindowPropName")
+#pragma clang deprecated(NkWindowRefuserUneFois, "ancien nom : NkWindowRefuseOnce")
+#pragma clang deprecated(NkWindowSegmentIdentite, "ancien nom : NkWindowIdentitySegment")
+#pragma clang deprecated(NkX11EmballerIcones, "ancien nom : NkX11WrapIcons")
+#pragma clang deprecated(NkX11RefuserIcone, "ancien nom : NkX11RefuseIcon")
+#pragma clang deprecated(NkXsContexte, "ancien nom : NkXsContext")
+#pragma clang deprecated(NkXsEmettreUtf8, "ancien nom : NkXsEmitUtf8")
+#pragma clang deprecated(NkXsOuvrir, "ancien nom : NkXsOpen")
+#pragma clang deprecated(NkXsTexte, "ancien nom : NkXsText")
+#pragma clang deprecated(NkYCale, "ancien nom : NkSnappedY")
+#pragma clang deprecated(NkZoneNommee, "ancien nom : NkNamedZone")
+#pragma clang deprecated(Nk_CreaturePoids_Construction, "ancien nom : NK_CreaturePoids_Construction")
+#pragma clang deprecated(Nk_CreaturePoids_Rigide, "ancien nom : NK_CreaturePoids_Rigide")
+#pragma clang deprecated(Nk_CreatureSkinning_Lineaire, "ancien nom : NK_CreatureSkinning_Lineaire")
+#pragma clang deprecated(Nk_CreatureSkinning_QuaternionsDuaux, "ancien nom : NK_CreatureSkinning_Quaternions_Duaux")
+#pragma clang deprecated(Nk_ModParamType_Bool, "ancien nom : NK_ModParamType_Bool")
+#pragma clang deprecated(Nk_ModParamType_Float, "ancien nom : NK_ModParamType_Float")
+#pragma clang deprecated(Nk_ModParamType_Int, "ancien nom : NK_ModParamType_Int")
+#pragma clang deprecated(Nk_ModParamType_Vec3, "ancien nom : NK_ModParamType_Vec3")
+#pragma clang deprecated(Nk_R32Auteur_Auto, "ancien nom : NK_R32Auteur_Auto")
+#pragma clang deprecated(Nk_R32Auteur_Humain, "ancien nom : NK_R32Auteur_Humain")
+#pragma clang deprecated(Nk_R32Auteur_Ia, "ancien nom : NK_R32Auteur_Ia")
+#pragma clang deprecated(Nk_R32Cause_Aucune, "ancien nom : NK_R32Cause_Aucune")
+#pragma clang deprecated(Nk_R32Cause_CibleVide, "ancien nom : NK_R32Cause_Cible_Vide")
+#pragma clang deprecated(Nk_R32Cause_DesignationInconnue, "ancien nom : NK_R32Cause_Designation_Inconnue")
+#pragma clang deprecated(Nk_R32Cause_DesignationPasEnG0, "ancien nom : NK_R32Cause_Designation_Pas_En_G0")
+#pragma clang deprecated(Nk_R32Cause_GroupeInconnu, "ancien nom : NK_R32Cause_Groupe_Inconnu")
+#pragma clang deprecated(Nk_R32Cause_OperationEchouee, "ancien nom : NK_R32Cause_Operation_Echouee")
+#pragma clang deprecated(Nk_R32Cause_OsDisparu, "ancien nom : NK_R32Cause_OS_Disparu")
+#pragma clang deprecated(Nk_R32Cause_ReferenceChangeeHorsVersion, "ancien nom : NK_R32Cause_Reference_Changee_Hors_Version")
+#pragma clang deprecated(Nk_R32Cause_RejeuInterrompu, "ancien nom : NK_R32Cause_Rejeu_Interrompu")
+#pragma clang deprecated(Nk_R32Cause_RenommageAConfirmer, "ancien nom : NK_R32Cause_Renommage_A_Confirmer")
+#pragma clang deprecated(Nk_R32Cause_RenommageRefuse, "ancien nom : NK_R32Cause_Renommage_Refuse")
+#pragma clang deprecated(Nk_R32Genre_Adresse, "ancien nom : NK_R32Genre_Adresse")
+#pragma clang deprecated(Nk_R32Genre_Critere, "ancien nom : NK_R32Genre_Critere")
+#pragma clang deprecated(Nk_R32Genre_Groupe, "ancien nom : NK_R32Genre_Groupe")
+#pragma clang deprecated(Nk_R32Genre_Partie, "ancien nom : NK_R32Genre_Partie")
+#pragma clang deprecated(Nk_R32Lieu_BoutDebut, "ancien nom : NK_R32Lieu_Bout_Debut")
+#pragma clang deprecated(Nk_R32Lieu_BoutFin, "ancien nom : NK_R32Lieu_Bout_Fin")
+#pragma clang deprecated(Nk_R32Lieu_Tube, "ancien nom : NK_R32Lieu_Tube")
+#pragma clang deprecated(Nk_R32LigneeType_Coupe, "ancien nom : NK_R32LigneeType_Coupe")
+#pragma clang deprecated(Nk_R32LigneeType_Fusion, "ancien nom : NK_R32LigneeType_Fusion")
+#pragma clang deprecated(Nk_R32LigneeType_Renomme, "ancien nom : NK_R32LigneeType_Renomme")
+#pragma clang deprecated(Nk_R32LigneeType_Reoriente, "ancien nom : NK_R32LigneeType_Reoriente")
+#pragma clang deprecated(Nk_R32LigneeType_Supprime, "ancien nom : NK_R32LigneeType_Supprime")
+#pragma clang deprecated(Nk_R32Role_Base, "ancien nom : NK_R32Role_Base")
+#pragma clang deprecated(Nk_R32Role_Bout, "ancien nom : NK_R32Role_Bout")
+#pragma clang deprecated(Nk_R32Role_Flanc, "ancien nom : NK_R32Role_Flanc")
+#pragma clang deprecated(Nk_R32Statut_AConfirmer, "ancien nom : NK_R32Statut_A_Confirmer")
+#pragma clang deprecated(Nk_R32Statut_Appliquee, "ancien nom : NK_R32Statut_Appliquee")
+#pragma clang deprecated(Nk_R32Statut_Orpheline, "ancien nom : NK_R32Statut_Orpheline")
+#pragma clang deprecated(Nk_R32Statut_Reportee, "ancien nom : NK_R32Statut_Reportee")
+#pragma clang deprecated(Nk_R32Verbe_Deplacer, "ancien nom : NK_R32Verbe_Deplacer")
+#pragma clang deprecated(Nk_R32Verbe_Echelle, "ancien nom : NK_R32Verbe_Echelle")
+#pragma clang deprecated(Nk_R32Verbe_Extruder, "ancien nom : NK_R32Verbe_Extruder")
+#pragma clang deprecated(Nk_R32Verbe_Inserer, "ancien nom : NK_R32Verbe_Inserer")
+#pragma clang deprecated(Nk_R32Verbe_Supprimer, "ancien nom : NK_R32Verbe_Supprimer")
+#pragma clang deprecated(Nk_SceneSection_Entete, "ancien nom : NK_SceneSection_Entete")
+#pragma clang deprecated(Nk_SceneSection_Forme, "ancien nom : NK_SceneSection_Forme")
+#pragma clang deprecated(Nk_SceneSection_Squelette, "ancien nom : NK_SceneSection_Squelette")
+#pragma clang deprecated(Nk_SceneSection_Volumes, "ancien nom : NK_SceneSection_Volumes")
+#pragma clang deprecated(NkanimV3DuVingtNeuf, "ancien nom : NkanimV3OfTheTwentyNinth")
+#pragma clang deprecated(nkentseu_temoin_noms_additifs, "ancien nom : nkentseu_additive_names_witness")
+#elif defined(__GNUC__) || defined(_MSC_VER)
+// Ni GCC ni MSVC ne marquent une macro obsolète à chaque emploi : un seul avertissement, à l'inclusion.
+#pragma message("NkLegacyNames.h : anciens noms de Nkentseu, obsolètes ; migrer avec l'outil de migration")
+#endif
