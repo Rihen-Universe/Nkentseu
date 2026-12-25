@@ -31,6 +31,9 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/**
+		 * @brief Une ambiance préréglée : soleil, ciel, lampes, exposition et étalonnage posés ensemble.
+		 */
 		struct NkAmbiance {
 				const char *nom;		  ///< « jour », « couchant », « nuit », « chaude », « froide »
 				const char *libelle;	  ///< le bouton
@@ -51,9 +54,22 @@ namespace nkentseu {
 				int32 sppMinTraceur;
 		};
 
+		/**
+		 * @brief Le nombre d'ambiances préréglées.
+		 * @return Le nombre d'ambiances.
+		 */
 		int32 NkAmbianceNombre();
+		/**
+		 * @brief Une ambiance par son indice.
+		 * @param k L'indice, ramené dans les bornes.
+		 * @return L'ambiance.
+		 */
 		const NkAmbiance &NkAmbianceDe(int32 k);
-		/// l'index de l'ambiance nommee, -1 inconnue
+		/**
+		 * @brief l'index de l'ambiance nommee.
+		 * @param nom Le nom cherché.
+		 * @return L'indice, ou -1 si le nom est inconnu.
+		 */
 		int32 NkAmbianceIndex(const char *nom);
 
 	} // namespace renderer
