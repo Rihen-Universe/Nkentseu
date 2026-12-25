@@ -10,10 +10,10 @@
 //  - Méthode HasFlag() pour test de présence de flag dans enum combiné
 //  - Macros utilitaires : NK_ENUM_TO_STRING_* pour génération de ToString()
 //  - Macro NkEnumeration() pour définition concise d'enum avec helpers
-//  - Compatibilité avec NKENTSEU_API pour export de symboles DLL/shared
+//  - NKENTSEU_API n'étant défini nulle part, la macro NkEnumeration() ne l'emploie pas
 //
 // Intégration :
-//  - Utilise <type_traits>, <string>, <sstream> pour métaprogrammation et conversion
+//  - Aucune bibliothèque standard : le texte rendu est un NkEnumText (tampon fixe), les types viennent de NkTypes.h
 //  - Compatible C++11+ avec support constexpr partiel
 //  - Peut être étendu avec NkTraits.h pour SFINAE/enable_if avancés
 //
@@ -27,7 +27,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkEnumeration : une énumération typée, avec ses comparaisons, ses drapeaux et sa conversion en texte.
  * @ingroup CoreModule
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkEnumeration.md
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/enumeration.cpp (les fragments de a_compiler/NkEnumeration.md)
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkEnumeration.md (trace des fragments)
  */
 
 #pragma once
@@ -40,11 +41,9 @@
 // -------------------------------------------------------------------------
 // Inclusion des en-têtes standards nécessaires.
 
-#include <string>
-#include <sstream>
-#include <stdexcept>
-#include <type_traits>
-#include <cstdint>
+// Aucun en-tête de la bibliothèque standard : les types viennent de NKCore. NkString (NKContainers) dépend de NKCore :
+// il ne peut pas servir ici sans créer un cycle ; le texte d'une énumération est donc un petit tampon fixe, NkEnumText.
+#include "NKCore/NkTypes.h"
 
 // Inclusion optionnelle des traits NKCore si disponibles pour NkEnableIf_t, etc.
 // #include "NKCore/NkTraits.h"
@@ -55,6 +54,98 @@
 // Déclaration de l'espace de noms principal nkentseu.
 
 namespace nkentseu {
+
+
+	// ====================================================================
+	// SECTION 2b : NkEnumText, LE TEXTE D'UNE ÉNUMÉRATION (SANS ALLOCATION)
+	// ====================================================================
+
+	/**
+	 * @brief Texte court de capacité fixe (127 caractères), rendu par ToString().
+	 * @note Aucune allocation, aucune bibliothèque standard. Un texte plus long est tronqué. S'affiche avec CStr()
+	 *       (par exemple NkPrintln("{}", e.ToString().CStr())).
+	 */
+	class NkEnumText {
+		public:
+			static constexpr nk_size CAPACITE = 127;
+
+			NkEnumText() noexcept {
+				mTexte[0] = '\0';
+			}
+			NkEnumText(const char *texte) noexcept {
+				mTexte[0] = '\0';
+				Set(texte);
+			}
+
+			/** @brief Remplace le contenu. */
+			void Set(const char *texte) noexcept {
+				mLongueur = 0;
+				mTexte[0] = '\0';
+				Append(texte);
+			}
+			/** @brief Ajoute à la fin (tronqué à la capacité). */
+			void Append(const char *texte) noexcept {
+				if (texte == nullptr) {
+					return;
+				}
+				while (*texte != '\0' && mLongueur < CAPACITE) {
+					mTexte[mLongueur++] = *texte++;
+				}
+				mTexte[mLongueur] = '\0';
+			}
+			[[nodiscard]] const char *CStr() const noexcept {
+				return mTexte;
+			}
+			[[nodiscard]] nk_size Length() const noexcept {
+				return mLongueur;
+			}
+			[[nodiscard]] bool Empty() const noexcept {
+				return mLongueur == 0;
+			}
+			[[nodiscard]] bool operator==(const char *autre) const noexcept {
+				return Egal(mTexte, autre);
+			}
+			[[nodiscard]] bool operator!=(const char *autre) const noexcept {
+				return !Egal(mTexte, autre);
+			}
+
+			/** @brief Égalité de deux textes C (nullptr = texte vide). */
+			static bool Egal(const char *a, const char *b) noexcept {
+				if (a == nullptr) {
+					a = "";
+				}
+				if (b == nullptr) {
+					b = "";
+				}
+				while (*a != '\0' && *a == *b) {
+					++a;
+					++b;
+				}
+				return *a == *b;
+			}
+			/** @brief Vrai si `texte` contient `motif` (motif vide : vrai). */
+			static bool Contient(const char *texte, const char *motif) noexcept {
+				if (texte == nullptr || motif == nullptr) {
+					return false;
+				}
+				for (; *texte != '\0'; ++texte) {
+					const char *t = texte;
+					const char *m = motif;
+					while (*m != '\0' && *t == *m) {
+						++t;
+						++m;
+					}
+					if (*m == '\0') {
+						return true;
+					}
+				}
+				return *motif == '\0';
+			}
+
+		private:
+			char mTexte[CAPACITE + 1];
+			nk_size mLongueur = 0;
+	};
 
 	// ====================================================================
 	// SECTION 3 : CLASSE TEMPLATE NKENUMERATION (BASE)
@@ -202,17 +293,17 @@ namespace nkentseu {
 			 *
 			 * @example de surcharge manuelle :
 			 * @code
-			 * std::string ToString() const override {
+			 * NkEnumText ToString() const override {
 			 *     switch (static_cast<EnumType>(value)) {
 			 *         case EnumType::ValueA: return "ValueA";
 			 *         case EnumType::ValueB: return "ValueB";
-			 *         default: return "Unknown(" + std::to_string(value) + ")";
+			 *         default: return "Inconnu";
 			 *     }
 			 * }
 			 * @endcode
 			 */
-			virtual std::string ToString() const {
-				return "";
+			virtual NkEnumText ToString() const {
+				return NkEnumText();
 			}
 
 			// --------------------------------------------------------
@@ -297,25 +388,8 @@ namespace nkentseu {
 			*/
 
 			// --------------------------------------------------------
-			// Streaming operator pour débogage
+			// Affichage : pas d'opérateur de flux (std::ostream interdit). On écrit ToString().CStr() avec NkPrintln.
 			// --------------------------------------------------------
-
-			/**
-			 * @brief Opérateur de flux pour affichage facile
-			 * @param os Flux de sortie (std::ostream)
-			 * @param e Instance à afficher
-			 * @return Référence vers le flux pour chaînage
-			 * @note Utilise ToString() pour la représentation string
-			 *
-			 * @example
-			 * @code
-			 * ColorEnum c(Color::Red);
-			 * std::cout << "Color: " << c << std::endl;  // Affiche via ToString()
-			 * @endcode
-			 */
-			friend std::ostream &operator<<(std::ostream &os, const NkEnumeration &e) {
-				return os << e.ToString();
-			}
 
 		protected:
 			// --------------------------------------------------------
@@ -358,7 +432,7 @@ namespace nkentseu {
  * public:
  *     using NkEnumeration::NkEnumeration;  // Hériter des constructeurs
  *
- *     std::string ToString() const override {
+ *     NkEnumText ToString() const override {
  *         NK_ENUM_TO_STRING_BEGIN
  *         NK_ENUM_TO_STRING_SET_CONTENT(Status::Ok)
  *         NK_ENUM_TO_STRING_SET_CONTENT(Status::Error)
@@ -377,8 +451,8 @@ namespace nkentseu {
  * @note Initialise une chaîne locale 'str' vide pour accumulation
  */
 #define NK_ENUM_TO_STRING_BEGIN                                                                                        \
-	virtual std::string ToString() const override {                                                                    \
-		std::string str = "";
+	virtual NkEnumText ToString() const {                                                                              \
+		NkEnumText str;
 
 /**
  * @brief Ajoute le nom d'une valeur si le flag correspondant est actif
@@ -390,7 +464,7 @@ namespace nkentseu {
  */
 #define NK_ENUM_TO_STRING_ADD_CONTENT(value_e)                                                                         \
 	if (value & static_cast<BASE_TYPE>(value_e)) {                                                                     \
-		str += #value_e;                                                                                               \
+		str.Append(#value_e);                                                                                          \
 	}
 
 /**
@@ -402,7 +476,7 @@ namespace nkentseu {
  */
 #define NK_ENUM_TO_STRING_SET_CONTENT(value_e)                                                                         \
 	if (value == static_cast<BASE_TYPE>(value_e)) {                                                                    \
-		str = #value_e;                                                                                                \
+		str.Set(#value_e);                                                                                             \
 	}
 
 /**
@@ -415,7 +489,7 @@ namespace nkentseu {
  */
 #define NK_ENUM_TO_STRING_ADD_CONTENT2(value_e)                                                                        \
 	if (value & static_cast<BASE_TYPE>(Enum::value_e)) {                                                               \
-		str += #value_e;                                                                                               \
+		str.Append(#value_e);                                                                                          \
 	}
 
 /**
@@ -426,7 +500,7 @@ namespace nkentseu {
  */
 #define NK_ENUM_TO_STRING_SET_CONTENT2(value_e)                                                                        \
 	if (value == static_cast<BASE_TYPE>(Enum::value_e)) {                                                              \
-		str = #value_e;                                                                                                \
+		str.Set(#value_e);                                                                                             \
 	}
 
 /**
@@ -437,7 +511,7 @@ namespace nkentseu {
  * @note Retourne la chaîne accumulée, ou le fallback si vide
  */
 #define NK_ENUM_TO_STRING_END(not_value)                                                                               \
-	return str.empty() ? #not_value : str;                                                                             \
+	return str.Empty() ? NkEnumText(#not_value) : str;                                                                 \
 	}
 
 /** @} */ // End of EnumToStringMacros
@@ -458,7 +532,7 @@ namespace nkentseu {
  * via fichiers texte ou arguments en ligne de commande.
  *
  * @warning
- *   - L'implémentation actuelle utilise std::string::find() qui peut
+ *   - L'implémentation actuelle utilise NkEnumText::Contient() (recherche de sous-chaîne) qui peut
  *     matcher des sous-chaînes partielles (ex: "Read" matche "ReadOnly")
  *   - Préférer une comparaison exacte (str == "Value") pour plus de sécurité
  *   - Cette fonctionnalité est expérimentale et peut évoluer
@@ -469,7 +543,7 @@ namespace nkentseu {
  * public:
  *     using NkEnumeration::NkEnumeration;
  *
- *     static PermissionEnum FromString(const std::string& input) {
+ *     static PermissionEnum FromString(const char* input) {
  *         PermissionEnum result;
  *         NK_STRING_TO_ENUM_BEGIN()
  *         NK_STRING_TO_ENUM_SET_CONTENT(Permission::Read)
@@ -489,7 +563,7 @@ namespace nkentseu {
  * @deprecated API expérimentale : signature susceptible de changer
  */
 #define NK_STRING_TO_ENUM_BEGIN(enum_name)                                                                             \
-	static enum_name FromString(const std::string &str) {                                                              \
+	static enum_name FromString(const char *str) {                                                                     \
 		enum_name e;
 
 /**
@@ -497,11 +571,11 @@ namespace nkentseu {
  * @def NK_STRING_TO_ENUM_ADD_CONTENT(value_e)
  * @param value_e Nom de la valeur à matcher
  * @ingroup EnumFromStringMacros
- * @note Utilise std::string::find() : peut matcher partiellement
+ * @note Utilise NkEnumText::Contient() : peut matcher partiellement
  * @deprecated Préférer NK_STRING_TO_ENUM_SET_CONTENT pour matching exact
  */
 #define NK_STRING_TO_ENUM_ADD_CONTENT(value_e)                                                                         \
-	if (str.find(#value_e) != std::string::npos) {                                                                     \
+	if (::nkentseu::NkEnumText::Contient(str, #value_e)) {                                                             \
 		e.value |= static_cast<BASE_TYPE>(value_e);                                                                    \
 	}
 
@@ -513,7 +587,7 @@ namespace nkentseu {
  * @note Utilise l'opérateur == pour comparaison exacte (recommandé)
  */
 #define NK_STRING_TO_ENUM_SET_CONTENT(value_e)                                                                         \
-	if (str == #value_e) {                                                                                             \
+	if (::nkentseu::NkEnumText::Egal(str, #value_e)) {                                                                 \
 		e.value = static_cast<BASE_TYPE>(value_e);                                                                     \
 	}
 
@@ -525,7 +599,7 @@ namespace nkentseu {
  * @deprecated API expérimentale
  */
 #define NK_STRING_TO_ENUM_END(fallback_value)                                                                          \
-	if (str.empty()) {                                                                                                 \
+	if (str == nullptr || str[0] == '\0') {                                                                             \
 		e.value = static_cast<BASE_TYPE>(fallback_value);                                                              \
 	}                                                                                                                  \
 	return e;                                                                                                          \
@@ -550,7 +624,7 @@ namespace nkentseu {
  *   - Génère : enum class Enum<name> + class <name> wrapper
  *   - Inclut : constructeurs, opérateurs de comparaison, conversions
  *   - Optionnel : ToString() via paramètre 'tostring', méthodes custom via 'methods'
- *   - NKENTSEU_API : pour export DLL/shared (défini dans NkExport.h)
+ *   - NKENTSEU_API : n'est PAS défini : la macro NkEnumeration() ne l'utilise plus
  *
  * @warning
  *   - La macro est complexe : débogage difficile en cas d'erreur
@@ -575,7 +649,7 @@ namespace nkentseu {
  *
  * // Usage :
  * Status s(Status::Ok);
- * std::cout << s.ToString() << std::endl;  // Affiche "Ok"
+ * NkPrintln("{}", s.ToString().CStr());  // Affiche "Ok"
  * @endcode
  */
 /** @{ */
@@ -598,8 +672,8 @@ namespace nkentseu {
  *   d'utiliser les macros NK_ENUM_TO_STRING_*2 avec préfixe automatique.
  */
 #define NkEnumeration(enum_name, default_type, tostring, methods, ...)                                                 \
-	enum class NKENTSEU_API Enum##enum_name : default_type{__VA_ARGS__};                                               \
-	class NKENTSEU_API enum_name {                                                                                     \
+	enum class Enum##enum_name : default_type{__VA_ARGS__};                                                        \
+	class enum_name {                                                                                                 \
 		protected:                                                                                                     \
 			default_type value;                                                                                        \
                                                                                                                        \

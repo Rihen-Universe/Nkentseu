@@ -10,6 +10,13 @@ Ce fichier fournit des utilitaires pour la manipulation type-safe d'énumératio
 
 ## Exemple 1 : Wrapper simple avec ToString() manuel
 
+**Compilés le 25/12/2026 : `../enumeration.cpp`** (sortie vérifiée par `../enumeration.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+`NkEnumeration.h` ne contient plus aucun en-tête de la bibliothèque standard : `std::string` est remplacé par `NkEnumText` (tampon fixe de 127 caractères, sans allocation ; NkString ne peut pas servir ici car NKContainers dépend de NKCore), `ToString()` rend un `NkEnumText` (s'affiche avec `.CStr()` et `NkPrintln`), l'opérateur `<<` sur `std::ostream` est retiré, `FromString` reçoit un `const char *`. Aucun autre code du dépôt n'utilisait cet en-tête.
+Corrections du code trouvées en compilant : la macro `NkEnumeration()` ne pouvait jamais compiler (`NKENTSEU_API`, défini nulle part, sur l'enum class et sur la classe ; `override` sans classe de base dans `NK_ENUM_TO_STRING_BEGIN`).
+Fragments des pages remplacés : `std::cout`, `std::string`, `std::unordered_map`, `std::ifstream` (lecture de fichier hors sujet). `NK_ENUM_TO_STRING_ADD_CONTENT(Permission::Read)` écrirait « Permission::Read » : utilise `ADD_CONTENT2(Read)` avec `using Enum = ...;` dans la classe. Les opérateurs bitwise de la base sont en commentaire : le wrapper active `|=`. `Permission::Read | Permission::Write` n'existe pas sur une enum class. La macro `NkEnumeration(LogLevel, ...)` crée `EnumLogLevel` (l'enum class) et `LogLevel` (le wrapper) : écris `EnumLogLevel::Warning` ; le wrapper n'a pas d'opérateur d'ordre (`>=`), compare par `==`. Les noms de plusieurs drapeaux sont mis bout à bout, sans séparateur. L'exemple 5 (journal du cadre) n'est pas repris : NkFoundationLog est dans NKPlatform.
+
 ```cpp fragment
 #include "NKCore/NkEnumeration.h"
 #include <iostream>
