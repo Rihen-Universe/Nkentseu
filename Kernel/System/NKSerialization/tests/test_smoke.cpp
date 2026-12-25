@@ -19,6 +19,7 @@
 #include "NKSerialization/Binary/NkBinaryWriter.h"
 #include "NKSerialization/Native/NkNativeFormat.h"
 #include "NKSerialization/Asset/NkAssetMetadata.h"
+#include "NKFileSystem/NkPath.h" // (25/12) dossier temporaire du système pour les fichiers d'essai
 
 using namespace nkentseu;
 
@@ -144,16 +145,16 @@ static void TestJSONRoundTrip() {
 	EXPECT_TRUE(err.Empty());
 
 	NkString name;
-	dst.GetString("name", name);
+	EXPECT_TRUE(dst.GetString("name", name)); // avant (25/12) : dst.GetString("name", name); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(name.CStr(), "Nkentseu");
 	nk_uint64 b = 0;
-	dst.GetUInt64("build", b);
+	EXPECT_TRUE(dst.GetUInt64("build", b)); // avant (25/12) : dst.GetUInt64("build", b); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(b, 20260413ull);
 	nk_bool ok = false;
-	dst.GetBool("ok", ok);
+	EXPECT_TRUE(dst.GetBool("ok", ok)); // avant (25/12) : dst.GetBool("ok", ok); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(ok);
 	nk_float64 pi = 0;
-	dst.GetFloat64("pi", pi);
+	EXPECT_TRUE(dst.GetFloat64("pi", pi)); // avant (25/12) : dst.GetFloat64("pi", pi); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(pi > 3.1415 && pi < 3.1416);
 }
 
@@ -177,15 +178,15 @@ static void TestJSONNested() {
 		printf("    err: %s\n", err.CStr());
 
 	NkString top;
-	dst.GetString("top", top);
+	EXPECT_TRUE(dst.GetString("top", top)); // avant (25/12) : dst.GetString("top", top); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(top.CStr(), "level");
 	NkArchive dstInner;
 	EXPECT_TRUE(dst.GetObject("inner", dstInner));
 	NkString key;
-	dstInner.GetString("key", key);
+	EXPECT_TRUE(dstInner.GetString("key", key)); // avant (25/12) : dstInner.GetString("key", key); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(key.CStr(), "value");
 	nk_int64 num = 0;
-	dstInner.GetInt64("num", num);
+	EXPECT_TRUE(dstInner.GetInt64("num", num)); // avant (25/12) : dstInner.GetInt64("num", num); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(num, 777LL);
 }
 
@@ -204,10 +205,10 @@ static void TestXMLRoundTrip() {
 	EXPECT_TRUE(NkXMLReader::ReadArchive(xml.View(), dst, &err));
 
 	NkString title;
-	dst.GetString("title", title);
+	EXPECT_TRUE(dst.GetString("title", title)); // avant (25/12) : dst.GetString("title", title); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(title.CStr(), "Test XML");
 	nk_int64 v = 0;
-	dst.GetInt64("value", v);
+	EXPECT_TRUE(dst.GetInt64("value", v)); // avant (25/12) : dst.GetInt64("value", v); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(v, -123LL);
 }
 
@@ -227,13 +228,13 @@ static void TestYAMLRoundTrip() {
 	EXPECT_TRUE(NkYAMLReader::ReadArchive(yaml.View(), dst, &err));
 
 	NkString name;
-	dst.GetString("name", name);
+	EXPECT_TRUE(dst.GetString("name", name)); // avant (25/12) : dst.GetString("name", name); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(name.CStr(), "engine");
 	nk_uint64 v = 0;
-	dst.GetUInt64("version", v);
+	EXPECT_TRUE(dst.GetUInt64("version", v)); // avant (25/12) : dst.GetUInt64("version", v); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(v, 2026ull);
 	nk_bool rel = true;
-	dst.GetBool("release", rel);
+	EXPECT_TRUE(dst.GetBool("release", rel)); // avant (25/12) : dst.GetBool("release", rel); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(!rel);
 }
 
@@ -254,10 +255,10 @@ static void TestBinaryRoundTrip() {
 	EXPECT_TRUE(err.Empty());
 
 	nk_int64 a = 0;
-	dst.GetInt64("a", a);
+	EXPECT_TRUE(dst.GetInt64("a", a)); // avant (25/12) : dst.GetInt64("a", a); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(a, -42LL);
 	NkString b;
-	dst.GetString("b", b);
+	EXPECT_TRUE(dst.GetString("b", b)); // avant (25/12) : dst.GetString("b", b); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(b.CStr(), "hello binary");
 }
 
@@ -282,19 +283,19 @@ static void TestNativeRoundTrip() {
 		printf("    err: %s\n", err.CStr());
 
 	nk_bool flag = false;
-	dst.GetBool("flag", flag);
+	EXPECT_TRUE(dst.GetBool("flag", flag)); // avant (25/12) : dst.GetBool("flag", flag); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(flag);
 	nk_int64 cnt = 0;
-	dst.GetInt64("count", cnt);
+	EXPECT_TRUE(dst.GetInt64("count", cnt)); // avant (25/12) : dst.GetInt64("count", cnt); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(cnt, 1234567890LL);
 	nk_float64 ratio = 0;
-	dst.GetFloat64("ratio", ratio);
+	EXPECT_TRUE(dst.GetFloat64("ratio", ratio)); // avant (25/12) : dst.GetFloat64("ratio", ratio); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(ratio > 0.12 && ratio < 0.13);
 	NkString lbl;
-	dst.GetString("label", lbl);
+	EXPECT_TRUE(dst.GetString("label", lbl)); // avant (25/12) : dst.GetString("label", lbl); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(lbl.CStr(), "native test");
 	nk_uint64 big = 0;
-	dst.GetUInt64("big", big);
+	EXPECT_TRUE(dst.GetUInt64("big", big)); // avant (25/12) : dst.GetUInt64("big", big); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(big, 0xDEADBEEFCAFEBABEull);
 }
 
@@ -318,15 +319,15 @@ static void TestNativeNested() {
 		printf("    err: %s\n", err.CStr());
 
 	NkString rk;
-	out.GetString("root_key", rk);
+	EXPECT_TRUE(out.GetString("root_key", rk)); // avant (25/12) : out.GetString("root_key", rk); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(rk.CStr(), "root_val");
 	NkArchive childOut;
 	EXPECT_TRUE(out.GetObject("child", childOut));
 	NkString cn;
-	childOut.GetString("name", cn);
+	EXPECT_TRUE(childOut.GetString("name", cn)); // avant (25/12) : childOut.GetString("name", cn); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(cn.CStr(), "child_node");
 	nk_uint64 cid = 0;
-	childOut.GetUInt64("id", cid);
+	EXPECT_TRUE(childOut.GetUInt64("id", cid)); // avant (25/12) : childOut.GetUInt64("id", cid); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(cid, 42ull);
 }
 
@@ -401,7 +402,11 @@ static void TestAssetIO() {
 	for (nk_size i = 0; i < 2048u; ++i)
 		payload[i] = static_cast<nk_uint8>(i & 0xFF);
 
-	const char *tmpPath = "/tmp/test_asset.nkasset";
+	// const char *tmpPath = "/tmp/test_asset.nkasset";
+	// (avant le 25/12) Sous Windows, « /tmp » désigne \tmp du lecteur courant, absent de C: : « Cannot create asset
+	// file » et 7 FAIL. Le dossier temporaire du système marche partout.
+	const NkPath tmpAsset = NkPath::GetTempDirectory() / "test_asset.nkasset";
+	const char *tmpPath = tmpAsset.CStr();
 	NkString err;
 	EXPECT_TRUE(NkAssetIO::Write(tmpPath, meta, payload.Data(), payload.Size(), &err));
 	if (!err.Empty())
@@ -453,7 +458,10 @@ static void TestAssetRegistry() {
 
 	EXPECT_EQ(reg.Count(), 2u);
 
-	const char *regPath = "/tmp/test_registry.nkreg";
+	// const char *regPath = "/tmp/test_registry.nkreg";
+	// (avant le 25/12) Même défaut que tmpPath plus haut : « Cannot open registry file » et 5 FAIL sous Windows.
+	const NkPath tmpRegistre = NkPath::GetTempDirectory() / "test_registry.nkreg";
+	const char *regPath = tmpRegistre.CStr();
 	NkString err;
 	EXPECT_TRUE(reg.SaveRegistry(regPath, &err));
 	if (!err.Empty())
@@ -490,15 +498,15 @@ static void TestArchiveMerge() {
 	// Merge avec overwrite=false : shared reste "from_a"
 	a.Merge(b, false);
 	NkString shared;
-	a.GetString("shared", shared);
+	EXPECT_TRUE(a.GetString("shared", shared)); // avant (25/12) : a.GetString("shared", shared); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(shared.CStr(), "from_a");
 	nk_int64 ob = 0;
-	a.GetInt64("only_b", ob);
+	EXPECT_TRUE(a.GetInt64("only_b", ob)); // avant (25/12) : a.GetInt64("only_b", ob); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(ob, 2LL);
 
 	// Merge avec overwrite=true : shared devient "from_b"
 	a.Merge(b, true);
-	a.GetString("shared", shared);
+	EXPECT_TRUE(a.GetString("shared", shared)); // avant (25/12) : a.GetString("shared", shared); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(shared.CStr(), "from_b");
 }
 

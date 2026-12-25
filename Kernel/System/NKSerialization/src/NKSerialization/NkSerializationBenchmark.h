@@ -191,12 +191,21 @@ namespace nkentseu {
 				 * @note Les valeurs par defaut sont conservees si une cle est manquante
 				 */
 				nk_bool Deserialize(const NkArchive &archive) override {
-					archive.GetInt64("intValue", intValue);
-					archive.GetFloat64("floatValue", floatValue);
-					archive.GetBool("boolValue", boolValue);
-					archive.GetString("stringValue", stringValue);
-					archive.GetUInt64("entityId", entityId);
-					archive.GetString("nestedStr", nestedStr);
+					// Anciens appels (25/12) : leur retour [[nodiscard]] était ignoré sans le dire
+					// (-Wunused-result). Une clé absente garde la valeur par défaut (voir la @note) :
+					// le retour est donc écarté exprès, par (void).
+					// archive.GetInt64("intValue", intValue);
+					// archive.GetFloat64("floatValue", floatValue);
+					// archive.GetBool("boolValue", boolValue);
+					// archive.GetString("stringValue", stringValue);
+					// archive.GetUInt64("entityId", entityId);
+					// archive.GetString("nestedStr", nestedStr);
+					(void)archive.GetInt64("intValue", intValue);
+					(void)archive.GetFloat64("floatValue", floatValue);
+					(void)archive.GetBool("boolValue", boolValue);
+					(void)archive.GetString("stringValue", stringValue);
+					(void)archive.GetUInt64("entityId", entityId);
+					(void)archive.GetString("nestedStr", nestedStr);
 					return true;
 				}
 
