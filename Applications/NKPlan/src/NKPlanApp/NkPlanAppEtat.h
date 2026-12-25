@@ -17,8 +17,8 @@
 #pragma once
 
 #include "NKPlan/NkPlanDocument.h"
-#include "NKPlan/NkPlanMaquette.h"
-#include "NKPlan/NkPlanDessin.h"
+#include "NKPlan/NkPlanModel.h"
+#include "NKPlan/NkPlanDrawing.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -37,7 +37,7 @@ namespace nkentseu {
 		/// [de, a] des bords de pièces qui la suivent sans interruption (un mur commun à plusieurs pièces bouge d'un bloc).
 		struct NkPlanAppMur {
 				bool trouve = false;
-				plan::NkPlanSens sens = plan::NkPlanSens::NK_V;
+				plan::NkPlanOrientation sens = plan::NkPlanOrientation::NK_PlanOrientation_V;
 				nk_int64 pos = 0, de = 0, a = 0;
 		};
 
@@ -59,15 +59,15 @@ namespace nkentseu {
 
 		struct NkPlanAppEtat {
 				plan::NkPlanDocument doc;
-				NkString chemin;		 ///< le fichier ouvert (vide : aucun)
+				NkString path;		 ///< le fichier ouvert (vide : aucun)
 				NkString message;		 ///< la dernière chose dite (ouvert, enregistré, refusé)
 				bool ouvert = false;	 ///< un document est chargé
 				bool modifie = false;	 ///< changé depuis l'ouverture ou le dernier enregistrement
 				nk_int32 revision = 0;	 ///< +1 à chaque reconstruction (les vues s'y recalent)
 
 				// ce qu'on tire du document (NkPlanAppReconstruire)
-				plan::NkPlanMaquette maquette;
-				NkVector<plan::NkPlanEmpriseBatiment> emprises;
+				plan::NkPlanModel maquette;
+				NkVector<plan::NkPlanBuildingFootprint> emprises;
 				nk_int64 empriseTotale = 0; ///< quarts (demi-unités²)
 				nk_int64 ces = 0;			///< dix-millièmes
 				NkString regles;			///< le résumé du vérificateur des pièces
@@ -120,9 +120,9 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_APP_COTE_MIN = 5000;
 
 		/// Lit un fichier .nkplan ; faux (et le message) s'il est refusé, le document d'avant restant en place.
-		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *chemin);
+		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *path);
 		/// Écrit le document (la forme canonique de NKPlan) ; faux si l'écriture échoue.
-		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *chemin);
+		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *path);
 		/// Refait la maquette, les emprises, le CES et les règles depuis le document.
 		void NkPlanAppReconstruire(NkPlanAppEtat &e);
 
@@ -135,7 +135,7 @@ namespace nkentseu {
 		/// « acrotere <h> » (0 : aucun acrotère). Passe le document en version 3 s'il ne l'est pas.
 		bool NkPlanAppReglerAcrotere(NkPlanAppEtat &e, bool regle, nk_int64 h);
 		/// Le côté de la rue (« sud », « nord », « est », « ouest ») ; faux sans terrain. Version 3 aussi.
-		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *cote);
+		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *side);
 
 		/// (24/12, nkplan-2) Vrai sous la contre-épreuve « souris_debranchee » : la porte du mur glissé rend faux sans rien
 		/// changer (le banc de la fenêtre doit rougir).
@@ -144,7 +144,7 @@ namespace nkentseu {
 		bool NkPlanAppEnregistrerDebranche();
 		/// (24/12, nkplan-2) Le mur du niveau montré qui suit la ligne (sens, pos) et touche [de, a] : l'étendue grandit
 		/// tant qu'un autre bord de pièce sur la même ligne la touche. Faux si aucun bord de pièce n'est sur cette ligne.
-		bool NkPlanAppEtendreMur(const plan::NkPlanNiveau &n, plan::NkPlanSens sens, nk_int64 pos, nk_int64 de, nk_int64 a, NkPlanAppMur &m);
+		bool NkPlanAppEtendreMur(const plan::NkPlanLevel &n, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 de, nk_int64 a, NkPlanAppMur &m);
 		/// (24/12, nkplan-2) LA PORTE DU MUR GLISSÉ (la souris et la sonde y passent) : déplace de « delta » (unités) les
 		/// bords des pièces du niveau montré qui forment ce mur, les portes, fenêtres, pleins et cotes posés dessus. Refuse
 		/// (faux, et le dit dans e.message) une pièce plus étroite que 0,50 m ou un chevauchement avec une autre pièce.
@@ -157,9 +157,9 @@ namespace nkentseu {
 		/// (24/12, nkplan-2) Pose une porte (0,90 m) sur la ligne de mur (sens, pos), centrée à « le » le long du mur,
 		/// entre les deux pièces de part et d'autre (ou une pièce et le dehors). Refuse hors d'un bord de pièce, si la
 		/// porte dépasse ce bord, ou si elle mord sur une autre ouverture du même mur. Contre-épreuve « outil_debranche ».
-		bool NkPlanAppAjouterPorte(NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le);
+		bool NkPlanAppAjouterPorte(NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le);
 		/// (24/12, nkplan-2) Pose une fenêtre (1,20 m) sur un mur EXTÉRIEUR (une pièce d'un seul côté), mêmes refus.
-		bool NkPlanAppAjouterFenetre(NkPlanAppEtat &e, plan::NkPlanSens sens, nk_int64 pos, nk_int64 le);
+		bool NkPlanAppAjouterFenetre(NkPlanAppEtat &e, plan::NkPlanOrientation sens, nk_int64 pos, nk_int64 le);
 		/// (24/12, nkplan-2) Retire la porte ou la fenêtre visée du niveau montré.
 		bool NkPlanAppRetirerOuverture(NkPlanAppEtat &e, const NkPlanAppOuverture &o);
 
@@ -168,7 +168,7 @@ namespace nkentseu {
 		bool NkPlanAppAnnuler(NkPlanAppEtat &e);
 
 		/// Le niveau montré en 2D (nul si le document n'en a pas).
-		const plan::NkPlanNiveau *NkPlanAppNiveau(const NkPlanAppEtat &e);
+		const plan::NkPlanLevel *NkPlanAppNiveau(const NkPlanAppEtat &e);
 		/// Le rang de ce niveau dans tout le document (celui des boîtes de la maquette), -1 sans niveau.
 		nk_int32 NkPlanAppRangNiveau(const NkPlanAppEtat &e);
 

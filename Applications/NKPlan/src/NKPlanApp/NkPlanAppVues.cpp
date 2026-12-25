@@ -6,7 +6,7 @@
 // =============================================================================
 #include "NKPlanApp/NkPlanAppVues.h"
 #include "NKPlan/NkPlanSurfaces.h"
-#include "NKPlan/NkPlanFormes.h"
+#include "NKPlan/NkPlanShapes.h"
 #include "NKMath/NKMath.h"
 
 namespace nkentseu {
@@ -143,31 +143,31 @@ namespace nkentseu {
 			}
 
 			/// La teinte d'une boîte ou d'un solide de la maquette, selon son genre.
-			NkColor TeinteGenre(plan::NkPlanGenreBoite g) {
+			NkColor TeinteGenre(plan::NkPlanBoxKind g) {
 				switch (g) {
-					case plan::NkPlanGenreBoite::NK_SOL:
+					case plan::NkPlanBoxKind::NK_PlanBoxKind_Floor:
 						return NkColor{188, 184, 176, 255};
-					case plan::NkPlanGenreBoite::NK_PLAFOND:
+					case plan::NkPlanBoxKind::NK_PlanBoxKind_Ceiling:
 						return NkColor{232, 232, 228, 255};
-					case plan::NkPlanGenreBoite::NK_MENUISERIE:
+					case plan::NkPlanBoxKind::NK_PlanBoxKind_Joinery:
 						return NkColor{139, 104, 74, 255};
-					case plan::NkPlanGenreBoite::NK_VITRAGE:
+					case plan::NkPlanBoxKind::NK_PlanBoxKind_Glazing:
 						return NkColor{116, 168, 214, 150};
-					case plan::NkPlanGenreBoite::NK_MARCHE:
+					case plan::NkPlanBoxKind::NK_PlanBoxKind_Step:
 						return NkColor{204, 199, 190, 255};
-					case plan::NkPlanGenreBoite::NK_TOITURE:
+					case plan::NkPlanBoxKind::NK_PlanBoxKind_Roofing:
 						return NkColor{172, 92, 66, 255};
 					default:
 						return NkColor{228, 221, 207, 255}; // murs, murets, linteaux et allèges, colonnes
 				}
 			}
 
-			bool EstMur(plan::NkPlanGenreBoite g) {
-				return g == plan::NkPlanGenreBoite::NK_MUR || g == plan::NkPlanGenreBoite::NK_MURET || g == plan::NkPlanGenreBoite::NK_AUTOUR_OUVERTURE ||
-					   g == plan::NkPlanGenreBoite::NK_COLONNE;
+			bool EstMur(plan::NkPlanBoxKind g) {
+				return g == plan::NkPlanBoxKind::NK_PlanBoxKind_Wall || g == plan::NkPlanBoxKind::NK_PlanBoxKind_Low_Wall || g == plan::NkPlanBoxKind::NK_PlanBoxKind_Around_Opening ||
+					   g == plan::NkPlanBoxKind::NK_PlanBoxKind_Column;
 			}
 
-			void TrierUniques(NkVector<nk_int64> &v) {
+			void SortUnique(NkVector<nk_int64> &v) {
 				for (nk_size i = 1; i < v.Size(); ++i) {
 					const nk_int64 x = v[i];
 					nk_size j = i;
@@ -186,14 +186,14 @@ namespace nkentseu {
 
 			/// La coupe d'un solide convexe par le plan horizontal z = « coupe » (demi-unités) : un polygone convexe (vide
 			/// si le plan ne le traverse pas). Les points où les arêtes franchissent le plan, puis leur enveloppe.
-			void Section(const plan::NkPlanSolide &s, nk_int64 coupe, NkVector<NkVec2> &sortie) {
-				sortie.Clear();
+			void Section(const plan::NkPlanSolid &s, nk_int64 coupe, NkVector<NkVec2> &output) {
+				output.Clear();
 				NkVector<double> px, py;
 				for (nk_size i = 0; i < s.faces.Size();) {
 					const nk_int32 n = s.faces[i];
 					for (nk_int32 k = 0; k < n; ++k) {
-						const plan::NkPlanSommet3 &a = s.sommets[static_cast<nk_size>(s.faces[i + 1 + static_cast<nk_size>(k)])];
-						const plan::NkPlanSommet3 &b = s.sommets[static_cast<nk_size>(s.faces[i + 1 + static_cast<nk_size>((k + 1) % n)])];
+						const plan::NkPlanVertex3 &a = s.vertices[static_cast<nk_size>(s.faces[i + 1 + static_cast<nk_size>(k)])];
+						const plan::NkPlanVertex3 &b = s.vertices[static_cast<nk_size>(s.faces[i + 1 + static_cast<nk_size>((k + 1) % n)])];
 						if ((a.z < coupe) != (b.z < coupe)) {
 							const double t = static_cast<double>(coupe - a.z) / static_cast<double>(b.z - a.z);
 							px.PushBack(static_cast<double>(a.x) + t * static_cast<double>(b.x - a.x));
@@ -234,7 +234,7 @@ namespace nkentseu {
 					h[k++] = i;
 				}
 				for (nk_size i = 0; i + 1 < k; ++i)
-					sortie.PushBack(NkVec2{static_cast<float32>(px[h[i]]), static_cast<float32>(py[h[i]])});
+					output.PushBack(NkVec2{static_cast<float32>(px[h[i]]), static_cast<float32>(py[h[i]])});
 			}
 
 			/// Une chaîne de cotes horizontale (à l'ordonnée écran « y ») ou verticale (à l'abscisse « x »), entre des
@@ -268,9 +268,9 @@ namespace nkentseu {
 
 			// ── LE NIVEAU ────────────────────────────────────────────────────────────────────────────────────────
 			void DessinerNiveau(Pinceau &p, const NkRect &z, NkPlanAppEtat &e, const NkPlanAppTeintes &t) {
-				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, cote{60, 72, 92, 255};
+				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, side{60, 72, 92, 255};
 				p.Rect(z, papier);
-				const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+				const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
 				const nk_int32 rang = NkPlanAppRangNiveau(e);
 				if (!n) {
 					p.Texte(z.x + z.w * 0.5f, z.y + z.h * 0.5f, NkString("Aucun niveau : ouvrez un plan (.nkplan)"), doux, 1);
@@ -291,30 +291,30 @@ namespace nkentseu {
 					Y0 = y < Y0 ? y : Y0;
 					Y1 = y > Y1 ? y : Y1;
 				};
-				for (nk_size i = 0; i < n->pieces.Size(); ++i)
-					for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
-						const plan::NkPlanRect &r = n->pieces[i].rects[k];
+				for (nk_size i = 0; i < n->rooms.Size(); ++i)
+					for (nk_size k = 0; k < n->rooms[i].rects.Size(); ++k) {
+						const plan::NkPlanRect &r = n->rooms[i].rects[k];
 						etendre(2 * r.x0, 2 * r.y0);
 						etendre(2 * r.x1, 2 * r.y1);
 					}
 				NkVector<NkVector<plan::NkPlanPoint>> salles; // leur sol (nu intérieur), pour la teinte
 				NkVector<nk_size> sallesRang;
-				for (nk_size i = 0; i < n->formes.Size(); ++i) {
-					const plan::NkPlanForme &fo = n->formes[i];
-					if (fo.genre != plan::NkPlanGenreForme::NK_SALLE_CERCLE && fo.genre != plan::NkPlanGenreForme::NK_SALLE_POLY)
+				for (nk_size i = 0; i < n->shapes.Size(); ++i) {
+					const plan::NkPlanShape &fo = n->shapes[i];
+					if (fo.kind != plan::NkPlanShapeKind::NK_PlanShapeKind_Round_Hall && fo.kind != plan::NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall)
 						continue;
 					NkVector<plan::NkPlanPoint> c;
-					plan::NkPlanFormeContour(fo, -plan::NkPlanFormeEpaisseur(e.doc, fo), c);
+					plan::NkPlanShapeOutline(fo, -plan::NkPlanShapeThickness(e.doc, fo), c);
 					for (nk_size k = 0; k < c.Size(); ++k)
 						etendre(c[k].x, c[k].y);
 					NkVector<plan::NkPlanPoint> sol;
-					plan::NkPlanFormeSol(e.doc, fo, sol);
+					plan::NkPlanShapeFloor(e.doc, fo, sol);
 					salles.PushBack(sol);
 					sallesRang.PushBack(i);
 				}
-				for (nk_size i = 0; i < e.maquette.boites.Size(); ++i) {
-					const plan::NkPlanBoite &b = e.maquette.boites[i];
-					if (b.niveau == rang && EstMur(b.genre)) {
+				for (nk_size i = 0; i < e.maquette.boxes.Size(); ++i) {
+					const plan::NkPlanBox &b = e.maquette.boxes[i];
+					if (b.level == rang && EstMur(b.kind)) {
 						etendre(b.x0, b.y0);
 						etendre(b.x1, b.y1);
 					}
@@ -354,54 +354,54 @@ namespace nkentseu {
 				};
 				p.dl.PushClipRect(z);
 				// 1. les sols : pièces, puis salles
-				for (nk_size i = 0; i < n->pieces.Size(); ++i) {
-					const plan::NkPlanPiece &q = n->pieces[i];
-					const NkColor c = TeintePiece(q.type, plan::NkPlanTypeOuvert(e.doc, q.type));
+				for (nk_size i = 0; i < n->rooms.Size(); ++i) {
+					const plan::NkPlanRoom &q = n->rooms[i];
+					const NkColor c = TeintePiece(q.type, plan::NkPlanIsOpenType(e.doc, q.type));
 					for (nk_size k = 0; k < q.rects.Size(); ++k)
 						p.Rect(R(2 * q.rects[k].x0, 2 * q.rects[k].y0, 2 * q.rects[k].x1, 2 * q.rects[k].y1), c);
 				}
 				for (nk_size i = 0; i < salles.Size(); ++i) {
-					const plan::NkPlanForme &fo = n->formes[sallesRang[i]];
-					PolyDemi(salles[i], TeintePiece(fo.type, plan::NkPlanTypeOuvert(e.doc, fo.type)));
+					const plan::NkPlanShape &fo = n->shapes[sallesRang[i]];
+					PolyDemi(salles[i], TeintePiece(fo.type, plan::NkPlanIsOpenType(e.doc, fo.type)));
 				}
 				// 2. les marches du niveau sous la coupe (leurs contours), puis ce que coupe le plan à 1,20 m : murs en
 				// noir, menuiseries en bois, vitrages en bleu ; les solides par leur section
 				const nk_int64 coupe = 2 * (n->z + 12000);
 				const NkColor teinteMarche{150, 150, 150, 255};
-				for (nk_size i = 0; i < e.maquette.boites.Size(); ++i) {
-					const plan::NkPlanBoite &b = e.maquette.boites[i];
-					if (b.niveau != rang || b.genre != plan::NkPlanGenreBoite::NK_MARCHE || b.z1 > coupe)
+				for (nk_size i = 0; i < e.maquette.boxes.Size(); ++i) {
+					const plan::NkPlanBox &b = e.maquette.boxes[i];
+					if (b.level != rang || b.kind != plan::NkPlanBoxKind::NK_PlanBoxKind_Step || b.z1 > coupe)
 						continue;
 					const NkRect r = R(b.x0, b.y0, b.x1, b.y1);
 					const NkVec2 c4[4] = {{r.x, r.y}, {r.x + r.w, r.y}, {r.x + r.w, r.y + r.h}, {r.x, r.y + r.h}};
 					p.Contour(c4, 4, teinteMarche, 1.f);
 				}
-				for (nk_size i = 0; i < e.maquette.boites.Size(); ++i) {
-					const plan::NkPlanBoite &b = e.maquette.boites[i];
-					if (b.niveau != rang || b.z0 > coupe || b.z1 <= coupe)
+				for (nk_size i = 0; i < e.maquette.boxes.Size(); ++i) {
+					const plan::NkPlanBox &b = e.maquette.boxes[i];
+					if (b.level != rang || b.z0 > coupe || b.z1 <= coupe)
 						continue;
 					NkColor c;
-					if (EstMur(b.genre))
+					if (EstMur(b.kind))
 						c = NkColor{44, 44, 44, 255};
-					else if (b.genre == plan::NkPlanGenreBoite::NK_MENUISERIE)
+					else if (b.kind == plan::NkPlanBoxKind::NK_PlanBoxKind_Joinery)
 						c = NkColor{139, 104, 74, 255};
-					else if (b.genre == plan::NkPlanGenreBoite::NK_VITRAGE)
+					else if (b.kind == plan::NkPlanBoxKind::NK_PlanBoxKind_Glazing)
 						c = NkColor{74, 134, 197, 255};
 					else
 						continue;
 					p.Rect(R(b.x0, b.y0, b.x1, b.y1), c);
 				}
 				NkVector<NkVec2> sec;
-				for (nk_size i = 0; i < e.maquette.solides.Size(); ++i) {
-					const plan::NkPlanSolide &so = e.maquette.solides[i];
-					if (so.niveau != rang)
+				for (nk_size i = 0; i < e.maquette.solids.Size(); ++i) {
+					const plan::NkPlanSolid &so = e.maquette.solids[i];
+					if (so.level != rang)
 						continue;
 					Section(so, coupe, sec);
 					if (sec.Size() < 3)
 						continue;
-					const NkColor c = EstMur(so.genre) ? NkColor{44, 44, 44, 255}
-													   : (so.genre == plan::NkPlanGenreBoite::NK_VITRAGE ? NkColor{74, 134, 197, 255}
-																										  : (so.genre == plan::NkPlanGenreBoite::NK_MENUISERIE ? NkColor{139, 104, 74, 255}
+					const NkColor c = EstMur(so.kind) ? NkColor{44, 44, 44, 255}
+													   : (so.kind == plan::NkPlanBoxKind::NK_PlanBoxKind_Glazing ? NkColor{74, 134, 197, 255}
+																										  : (so.kind == plan::NkPlanBoxKind::NK_PlanBoxKind_Joinery ? NkColor{139, 104, 74, 255}
 																																							   : NkColor{120, 120, 120, 255}));
 					for (nk_size k = 0; k < sec.Size(); ++k)
 						sec[k] = P(static_cast<double>(sec[k].x), static_cast<double>(sec[k].y));
@@ -411,27 +411,27 @@ namespace nkentseu {
 				NkVector<nk_int64> S;
 				plan::NkPlanSurfaces(e.doc, *n, S);
 				const float32 lh2 = p.Hauteur();
-				for (nk_size i = 0; i < n->pieces.Size(); ++i) {
-					const plan::NkPlanPiece &q = n->pieces[i];
-					if (q.muet || q.nom.Empty() || q.rects.Size() == 0)
+				for (nk_size i = 0; i < n->rooms.Size(); ++i) {
+					const plan::NkPlanRoom &q = n->rooms[i];
+					if (q.nameHidden || q.name.Empty() || q.rects.Size() == 0)
 						continue;
 					nk_size g = 0;
 					for (nk_size k = 1; k < q.rects.Size(); ++k)
 						if ((q.rects[k].x1 - q.rects[k].x0) * (q.rects[k].y1 - q.rects[k].y0) > (q.rects[g].x1 - q.rects[g].x0) * (q.rects[g].y1 - q.rects[g].y0))
 							g = k;
 					const plan::NkPlanRect &r = q.rects[g];
-					const NkVec2 m = q.aEtiquette ? P(static_cast<double>(2 * q.etiquette.x), static_cast<double>(2 * q.etiquette.y))
+					const NkVec2 m = q.hasLabel ? P(static_cast<double>(2 * q.label.x), static_cast<double>(2 * q.label.y))
 												  : P(static_cast<double>(r.x0 + r.x1), static_cast<double>(r.y0 + r.y1));
 					const float32 largeurPiece = static_cast<float32>(static_cast<double>(2 * (r.x1 - r.x0)) * s);
-					if (largeurPiece < p.Largeur(q.nom.CStr()) * 0.6f)
+					if (largeurPiece < p.Largeur(q.name.CStr()) * 0.6f)
 						continue; // illisible à cette échelle : on zoome
-					p.Texte(m.x, m.y - lh2, q.nom, encre, 1);
+					p.Texte(m.x, m.y - lh2, q.name, encre, 1);
 					if (i < S.Size())
-						p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(S[i]) + " m²", NkColor{10, 79, 87, 255}, 1);
+						p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartersFr(S[i]) + " m²", NkColor{10, 79, 87, 255}, 1);
 				}
 				for (nk_size i = 0; i < salles.Size(); ++i) {
-					const plan::NkPlanForme &fo = n->formes[sallesRang[i]];
-					if (fo.muet || fo.nom.Empty())
+					const plan::NkPlanShape &fo = n->shapes[sallesRang[i]];
+					if (fo.nameHidden || fo.name.Empty())
 						continue;
 					double sxm = 0.0, sym = 0.0;
 					for (nk_size k = 0; k < salles[i].Size(); ++k) {
@@ -440,16 +440,16 @@ namespace nkentseu {
 					}
 					const double nb = static_cast<double>(salles[i].Size() > 0 ? salles[i].Size() : 1);
 					const NkVec2 m = P(sxm / nb, sym / nb);
-					const double a = plan::NkPlanAireDemi(salles[i]);
-					const nk_int64 q = plan::NkPlanArrondi((a < 0.0 ? -a : a) * static_cast<double>(plan::NK_PLAN_QUARTS_PAR_M2));
-					p.Texte(m.x, m.y - lh2, fo.nom, encre, 1);
-					p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartsFr(q) + " m²", NkColor{10, 79, 87, 255}, 1);
+					const double a = plan::NkPlanAreaHalfUnits(salles[i]);
+					const nk_int64 q = plan::NkPlanRound((a < 0.0 ? -a : a) * static_cast<double>(plan::NK_PLAN_QUARTERS_PER_M2));
+					p.Texte(m.x, m.y - lh2, fo.name, encre, 1);
+					p.Texte(m.x, m.y + 1.f, plan::NkPlanQuartersFr(q) + " m²", NkColor{10, 79, 87, 255}, 1);
 				}
 				// (24/12, nkplan-2) 3 bis. le mur sous la souris (surligné), et le mur tenu à sa place d'arrivée, avec le
 				// déplacement écrit à côté : rien ne change dans le document avant le relâchement
 				const NkPlanAppMur &mv = e.glisseMur ? e.saisi : e.survol;
 				if (mv.trouve) {
-					const bool vert = mv.sens == plan::NkPlanSens::NK_V;
+					const bool vert = mv.sens == plan::NkPlanOrientation::NK_PlanOrientation_V;
 					const nk_int64 pos = 2 * (mv.pos + (e.glisseMur ? e.deltaMur : 0));
 					const NkVec2 a = vert ? P(static_cast<double>(pos), static_cast<double>(2 * mv.de)) : P(static_cast<double>(2 * mv.de), static_cast<double>(pos));
 					const NkVec2 b = vert ? P(static_cast<double>(pos), static_cast<double>(2 * mv.a)) : P(static_cast<double>(2 * mv.a), static_cast<double>(pos));
@@ -470,8 +470,8 @@ namespace nkentseu {
 				}
 				// (24/12, nkplan-2, lot 2) 3 ter. la pièce tenue : son contour à sa place d'arrivée, et le déplacement écrit
 				// au-dessus de son coin haut gauche (fond de papier) ; rien ne change dans le document avant le relâchement
-				if (e.glissePiece && e.pieceSaisie < n->pieces.Size()) {
-					const plan::NkPlanPiece &q = n->pieces[e.pieceSaisie];
+				if (e.glissePiece && e.pieceSaisie < n->rooms.Size()) {
+					const plan::NkPlanRoom &q = n->rooms[e.pieceSaisie];
 					float32 haut = 1.0e9f, gauche = 1.0e9f;
 					for (nk_size k = 0; k < q.rects.Size(); ++k) {
 						const plan::NkPlanRect &r = q.rects[k];
@@ -499,13 +499,13 @@ namespace nkentseu {
 				// (24/12, nkplan-2, lot 2) la porte ou la fenêtre que la gomme retirerait au clic, surlignée sur sa largeur
 				if (e.ouvertureSurvol.trouve) {
 					const NkPlanAppOuverture &o = e.ouvertureSurvol;
-					const bool okPorte = o.porte && o.indice < n->portes.Size(), okFenetre = !o.porte && o.indice < n->fenetres.Size();
+					const bool okPorte = o.porte && o.indice < n->doors.Size(), okFenetre = !o.porte && o.indice < n->windows.Size();
 					if (okPorte || okFenetre) {
-						const plan::NkPlanSens se = okPorte ? n->portes[o.indice].sens : n->fenetres[o.indice].sens;
-						const nk_int64 po = okPorte ? n->portes[o.indice].pos : n->fenetres[o.indice].pos;
-						const nk_int64 ce = okPorte ? n->portes[o.indice].centre : n->fenetres[o.indice].centre;
-						const nk_int64 la = okPorte ? n->portes[o.indice].largeur : n->fenetres[o.indice].largeur;
-						const bool vert = se == plan::NkPlanSens::NK_V;
+						const plan::NkPlanOrientation se = okPorte ? n->doors[o.indice].orientation : n->windows[o.indice].orientation;
+						const nk_int64 po = okPorte ? n->doors[o.indice].pos : n->windows[o.indice].pos;
+						const nk_int64 ce = okPorte ? n->doors[o.indice].center : n->windows[o.indice].center;
+						const nk_int64 la = okPorte ? n->doors[o.indice].width : n->windows[o.indice].width;
+						const bool vert = se == plan::NkPlanOrientation::NK_PlanOrientation_V;
 						const double d0 = static_cast<double>(2 * ce - la), d1 = static_cast<double>(2 * ce + la), pp = static_cast<double>(2 * po);
 						p.Trait(vert ? P(pp, d0) : P(d0, pp), vert ? P(pp, d1) : P(d1, pp), t.accent, 7.f);
 					}
@@ -513,32 +513,32 @@ namespace nkentseu {
 				p.dl.PopClipRect();
 				// 4. les cotes : la chaîne des pièces et celle de l'ensemble (nu extérieur), en bas puis à gauche
 				NkVector<nk_int64> xs, ys;
-				for (nk_size i = 0; i < n->pieces.Size(); ++i)
-					for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
-						xs.PushBack(2 * n->pieces[i].rects[k].x0);
-						xs.PushBack(2 * n->pieces[i].rects[k].x1);
-						ys.PushBack(2 * n->pieces[i].rects[k].y0);
-						ys.PushBack(2 * n->pieces[i].rects[k].y1);
+				for (nk_size i = 0; i < n->rooms.Size(); ++i)
+					for (nk_size k = 0; k < n->rooms[i].rects.Size(); ++k) {
+						xs.PushBack(2 * n->rooms[i].rects[k].x0);
+						xs.PushBack(2 * n->rooms[i].rects[k].x1);
+						ys.PushBack(2 * n->rooms[i].rects[k].y0);
+						ys.PushBack(2 * n->rooms[i].rects[k].y1);
 					}
-				TrierUniques(xs);
-				TrierUniques(ys);
+				SortUnique(xs);
+				SortUnique(ys);
 				NkVector<nk_int64> ensX, ensY;
 				ensX.PushBack(X0);
 				ensX.PushBack(X1);
 				ensY.PushBack(Y0);
 				ensY.PushBack(Y1);
 				const float32 bas = P(0.0, static_cast<double>(Y0)).y, gauche = P(static_cast<double>(X0), 0.0).x;
-				Chaine(p, xs, true, bas + 24.f, P, cote);
-				Chaine(p, ensX, true, bas + 46.f, P, cote);
-				Chaine(p, ys, false, gauche - 24.f, P, cote);
-				Chaine(p, ensY, false, gauche - 46.f, P, cote);
+				Chaine(p, xs, true, bas + 24.f, P, side);
+				Chaine(p, ensX, true, bas + 46.f, P, side);
+				Chaine(p, ys, false, gauche - 24.f, P, side);
+				Chaine(p, ensY, false, gauche - 46.f, P, side);
 				// 5. la tête et le pied de la feuille
-				const plan::NkPlanBatiment &bt = e.doc.batiments[static_cast<nk_size>(e.batiment)];
-				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.titre.Empty() ? NkString("Plan sans titre") : e.doc.titre, encre);
+				const plan::NkPlanBuilding &bt = e.doc.buildings[static_cast<nk_size>(e.batiment)];
+				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.title.Empty() ? NkString("Plan sans titre") : e.doc.title, encre);
 				p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f,
-						bt.nom + " · " + n->nom + " · sol à " + NkPlanAppMetres(n->z) + " m · hauteur " + NkPlanAppMetres(n->h) + " m · coupe à 1,20 m", doux);
-				NkString piedTexte = NkString("Emprise au sol : ") + plan::NkPlanQuartsFr(e.empriseTotale) + " m²";
-				if (e.doc.aTerrain)
+						bt.name + " · " + n->name + " · sol à " + NkPlanAppMetres(n->z) + " m · hauteur " + NkPlanAppMetres(n->h) + " m · coupe à 1,20 m", doux);
+				NkString piedTexte = NkString("Emprise au sol : ") + plan::NkPlanQuartersFr(e.empriseTotale) + " m²";
+				if (e.doc.hasTerrain)
 					piedTexte += NkString(" · CES : ") + NkPlanAppMetres(e.ces);
 				piedTexte += e.reglesOk ? NkString(" · règles des pièces : vérifiées") : NkString(" · règles des pièces : à revoir");
 				p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f, piedTexte, encre);
@@ -547,15 +547,15 @@ namespace nkentseu {
 
 			// ── LE PLAN DE MASSE ─────────────────────────────────────────────────────────────────────────────────
 			void DessinerMasse(Pinceau &p, const NkRect &z, NkPlanAppEtat &e) {
-				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, cote{60, 72, 92, 255};
+				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, side{60, 72, 92, 255};
 				p.Rect(z, papier);
 				const plan::NkPlanTerrain &tr = e.doc.terrain;
-				const NkString cote4 = tr.coteRue.Empty() ? NkString("sud") : tr.coteRue;
+				const NkString cote4 = tr.streetSide.Empty() ? NkString("sud") : tr.streetSide;
 				const bool rueX = cote4 == "sud" || cote4 == "nord";
-				const nk_int64 rDe = tr.aSegmentRue ? tr.rueDe : 0, rA = tr.aSegmentRue ? tr.rueA : (rueX ? tr.largeur : tr.profondeur);
+				const nk_int64 rDe = tr.hasStreetSegment ? tr.streetFrom : 0, rA = tr.hasStreetSegment ? tr.streetTo : (rueX ? tr.width : tr.depth);
 				// l'étendue (demi-unités) : le terrain et sa rue
-				const nk_int64 X0 = cote4 == "ouest" ? -2 * tr.rue : 0, X1 = cote4 == "est" ? 2 * (tr.largeur + tr.rue) : 2 * tr.largeur;
-				const nk_int64 Y0 = cote4 == "sud" ? -2 * tr.rue : 0, Y1 = cote4 == "nord" ? 2 * (tr.profondeur + tr.rue) : 2 * tr.profondeur;
+				const nk_int64 X0 = cote4 == "ouest" ? -2 * tr.street : 0, X1 = cote4 == "est" ? 2 * (tr.width + tr.street) : 2 * tr.width;
+				const nk_int64 Y0 = cote4 == "sud" ? -2 * tr.street : 0, Y1 = cote4 == "nord" ? 2 * (tr.depth + tr.street) : 2 * tr.depth;
 				const float32 marge = 64.f, tete = 46.f, pied = 30.f;
 				const float32 lw = z.w - 2.f * marge, lh = z.h - 2.f * marge - tete - pied;
 				if (lw < 20.f || lh < 20.f || X1 <= X0 || Y1 <= Y0)
@@ -573,41 +573,41 @@ namespace nkentseu {
 				};
 				p.dl.PushClipRect(z);
 				// la rue, puis le terrain et sa limite
-				if (tr.rue > 0) {
-					const NkRect rr = cote4 == "sud"	? R(2 * rDe, -2 * tr.rue, 2 * rA, 0)
-									  : cote4 == "nord" ? R(2 * rDe, 2 * tr.profondeur, 2 * rA, 2 * (tr.profondeur + tr.rue))
-									  : cote4 == "ouest" ? R(-2 * tr.rue, 2 * rDe, 0, 2 * rA)
-														 : R(2 * tr.largeur, 2 * rDe, 2 * (tr.largeur + tr.rue), 2 * rA);
+				if (tr.street > 0) {
+					const NkRect rr = cote4 == "sud"	? R(2 * rDe, -2 * tr.street, 2 * rA, 0)
+									  : cote4 == "nord" ? R(2 * rDe, 2 * tr.depth, 2 * rA, 2 * (tr.depth + tr.street))
+									  : cote4 == "ouest" ? R(-2 * tr.street, 2 * rDe, 0, 2 * rA)
+														 : R(2 * tr.width, 2 * rDe, 2 * (tr.width + tr.street), 2 * rA);
 					p.Rect(rr, NkColor{214, 214, 210, 255});
-					const NkString txt = NkString("Rue (") + NkPlanAppMetres(tr.rue) + " m)";
+					const NkString txt = NkString("Rue (") + NkPlanAppMetres(tr.street) + " m)";
 					if (rueX)
 						p.Texte(rr.x + rr.w * 0.5f, rr.y + rr.h * 0.5f - p.Hauteur() * 0.5f, txt, doux, 1);
 					else
 						p.TexteMontant(rr.x + rr.w * 0.5f + p.Hauteur() * 0.3f, rr.y + rr.h * 0.5f, txt, doux);
 				}
-				const NkRect terrain = R(0, 0, 2 * tr.largeur, 2 * tr.profondeur);
+				const NkRect terrain = R(0, 0, 2 * tr.width, 2 * tr.depth);
 				p.Rect(terrain, NkColor{231, 239, 221, 255});
 				const NkVec2 t4[4] = {{terrain.x, terrain.y}, {terrain.x + terrain.w, terrain.y}, {terrain.x + terrain.w, terrain.y + terrain.h}, {terrain.x, terrain.y + terrain.h}};
 				p.Contour(t4, 4, NkColor{40, 40, 40, 255}, 1.5f);
 				// chaque bâtiment : son contour au nu extérieur (sombre), ses pièces et salles à l'axe, son nom
 				for (nk_size ie = 0; ie < e.emprises.Size(); ++ie) {
-					const plan::NkPlanEmpriseBatiment &eb = e.emprises[ie];
+					const plan::NkPlanBuildingFootprint &eb = e.emprises[ie];
 					NkVector<NkVec2> v;
-					for (nk_size i = 0; i < eb.nu.Size(); ++i) {
+					for (nk_size i = 0; i < eb.wallFace.Size(); ++i) {
 						v.Clear();
-						for (nk_size k = 0; k < eb.nu[i].Size(); ++k)
-							v.PushBack(P(static_cast<double>(eb.nu[i][k].x), static_cast<double>(eb.nu[i][k].y)));
+						for (nk_size k = 0; k < eb.wallFace[i].Size(); ++k)
+							v.PushBack(P(static_cast<double>(eb.wallFace[i][k].x), static_cast<double>(eb.wallFace[i][k].y)));
 						p.Poly(v.Data(), static_cast<nk_int32>(v.Size()), NkColor{111, 120, 130, 255});
 					}
 					double meilleure = -1.0;
 					NkVec2 centre{0.f, 0.f};
-					for (nk_size i = 0; i < eb.axe.Size(); ++i) {
+					for (nk_size i = 0; i < eb.axis.Size(); ++i) {
 						v.Clear();
-						for (nk_size k = 0; k < eb.axe[i].Size(); ++k)
-							v.PushBack(P(static_cast<double>(eb.axe[i][k].x), static_cast<double>(eb.axe[i][k].y)));
+						for (nk_size k = 0; k < eb.axis[i].Size(); ++k)
+							v.PushBack(P(static_cast<double>(eb.axis[i][k].x), static_cast<double>(eb.axis[i][k].y)));
 						p.Poly(v.Data(), static_cast<nk_int32>(v.Size()), NkColor{163, 172, 182, 255});
 						p.Contour(v.Data(), static_cast<nk_int32>(v.Size()), NkColor{74, 79, 85, 255}, 1.f);
-						const double a = plan::NkPlanAireDemi(eb.axe[i]);
+						const double a = plan::NkPlanAreaHalfUnits(eb.axis[i]);
 						if ((a < 0.0 ? -a : a) > meilleure) {
 							meilleure = a < 0.0 ? -a : a;
 							float32 gx = 0.f, gy = 0.f;
@@ -616,25 +616,25 @@ namespace nkentseu {
 							centre = NkVec2{gx / static_cast<float32>(v.Size()), gy / static_cast<float32>(v.Size())};
 						}
 					}
-					p.Texte(centre.x, centre.y - p.Hauteur() * 0.5f, e.doc.batiments[eb.batiment].nom, encre, 1);
+					p.Texte(centre.x, centre.y - p.Hauteur() * 0.5f, e.doc.buildings[eb.building].name, encre, 1);
 				}
 				p.dl.PopClipRect();
 				// les cotes du terrain
 				NkVector<nk_int64> lx, ly;
 				lx.PushBack(0);
-				lx.PushBack(2 * tr.largeur);
+				lx.PushBack(2 * tr.width);
 				ly.PushBack(0);
-				ly.PushBack(2 * tr.profondeur);
+				ly.PushBack(2 * tr.depth);
 				const float32 bas = P(0.0, static_cast<double>(Y0)).y, gauche = P(static_cast<double>(X0), 0.0).x;
-				Chaine(p, lx, true, bas + 26.f, P, cote);
-				Chaine(p, ly, false, gauche - 26.f, P, cote);
+				Chaine(p, lx, true, bas + 26.f, P, side);
+				Chaine(p, ly, false, gauche - 26.f, P, side);
 				const float32 lh2 = p.Hauteur();
-				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.titre.Empty() ? NkString("Plan sans titre") : e.doc.titre, encre);
+				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.title.Empty() ? NkString("Plan sans titre") : e.doc.title, encre);
 				p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f, NkString("Plan de masse · rue côté ") + cote4, doux);
-				const nk_int64 aireTerrain = 4 * tr.largeur * tr.profondeur;
+				const nk_int64 aireTerrain = 4 * tr.width * tr.depth;
 				p.Texte(z.x + 14.f, z.y + z.h - lh2 - 8.f,
-						NkString("Terrain : ") + NkPlanAppMetres(tr.largeur) + " × " + NkPlanAppMetres(tr.profondeur) + " m = " + plan::NkPlanQuartsFr(aireTerrain) +
-							" m² · emprise au sol (nu extérieur) : " + plan::NkPlanQuartsFr(e.empriseTotale) + " m² · CES : " + NkPlanAppMetres(e.ces),
+						NkString("Terrain : ") + NkPlanAppMetres(tr.width) + " × " + NkPlanAppMetres(tr.depth) + " m = " + plan::NkPlanQuartersFr(aireTerrain) +
+							" m² · emprise au sol (nu extérieur) : " + plan::NkPlanQuartersFr(e.empriseTotale) + " m² · CES : " + NkPlanAppMetres(e.ces),
 						encre);
 			}
 
@@ -703,19 +703,19 @@ namespace nkentseu {
 				c.facettes.PushBack(f);
 			}
 
-			void Reconstruire3D(Cache3D &c, const plan::NkPlanMaquette &m) {
+			void Reconstruire3D(Cache3D &c, const plan::NkPlanModel &m) {
 				c.xyz.Clear();
 				c.facettes.Clear();
 				c.vide = true;
 				const float32 k = 1.f / 20000.f; // demi-unités -> mètres
-				for (nk_size i = 0; i < m.boites.Size(); ++i) {
-					const plan::NkPlanBoite &b = m.boites[i];
+				for (nk_size i = 0; i < m.boxes.Size(); ++i) {
+					const plan::NkPlanBox &b = m.boxes[i];
 					if (b.x1 <= b.x0 || b.y1 <= b.y0 || b.z1 <= b.z0)
 						continue;
 					const float32 x0 = static_cast<float32>(b.x0) * k, y0 = static_cast<float32>(b.y0) * k, z0 = static_cast<float32>(b.z0) * k;
 					const float32 x1 = static_cast<float32>(b.x1) * k, y1 = static_cast<float32>(b.y1) * k, z1 = static_cast<float32>(b.z1) * k;
-					const NkColor tg = TeinteGenre(b.genre);
-					const bool verre = b.genre == plan::NkPlanGenreBoite::NK_VITRAGE;
+					const NkColor tg = TeinteGenre(b.kind);
+					const bool verre = b.kind == plan::NkPlanBoxKind::NK_PlanBoxKind_Glazing;
 					// six faces, chacune dans le sens trigonométrique vue du dehors
 					const float32 f[6][12] = {
 						{x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0}, // dessous
@@ -729,15 +729,15 @@ namespace nkentseu {
 						AjouterFacette(c, f[q], 4, tg, verre);
 				}
 				NkVector<float32> pts;
-				for (nk_size i = 0; i < m.solides.Size(); ++i) {
-					const plan::NkPlanSolide &s = m.solides[i];
-					const NkColor tg = TeinteGenre(s.genre);
-					const bool verre = s.genre == plan::NkPlanGenreBoite::NK_VITRAGE;
+				for (nk_size i = 0; i < m.solids.Size(); ++i) {
+					const plan::NkPlanSolid &s = m.solids[i];
+					const NkColor tg = TeinteGenre(s.kind);
+					const bool verre = s.kind == plan::NkPlanBoxKind::NK_PlanBoxKind_Glazing;
 					for (nk_size j = 0; j < s.faces.Size();) {
 						const nk_int32 n = s.faces[j];
 						pts.Clear();
 						for (nk_int32 q = 0; q < n; ++q) {
-							const plan::NkPlanSommet3 &v = s.sommets[static_cast<nk_size>(s.faces[j + 1 + static_cast<nk_size>(q)])];
+							const plan::NkPlanVertex3 &v = s.vertices[static_cast<nk_size>(s.faces[j + 1 + static_cast<nk_size>(q)])];
 							pts.PushBack(static_cast<float32>(v.x) * k);
 							pts.PushBack(static_cast<float32>(v.y) * k);
 							pts.PushBack(static_cast<float32>(v.z) * k);
@@ -750,16 +750,16 @@ namespace nkentseu {
 			}
 
 			/// Trie « ordre » par clé croissante (tas : des milliers de facettes à chaque image).
-			void TrierParCle(NkVector<nk_int32> &ordre, const NkVector<float32> &cle) {
+			void TrierParCle(NkVector<nk_int32> &ordre, const NkVector<float32> &key) {
 				const nk_size n = ordre.Size();
 				auto descendre = [&](nk_size i, nk_size fin) {
 					for (;;) {
 						nk_size g = 2 * i + 1;
 						if (g >= fin)
 							return;
-						if (g + 1 < fin && cle[static_cast<nk_size>(ordre[g + 1])] > cle[static_cast<nk_size>(ordre[g])])
+						if (g + 1 < fin && key[static_cast<nk_size>(ordre[g + 1])] > key[static_cast<nk_size>(ordre[g])])
 							++g;
-						if (!(cle[static_cast<nk_size>(ordre[g])] > cle[static_cast<nk_size>(ordre[i])]))
+						if (!(key[static_cast<nk_size>(ordre[g])] > key[static_cast<nk_size>(ordre[i])]))
 							return;
 						const nk_int32 t = ordre[i];
 						ordre[i] = ordre[g];
@@ -791,7 +791,7 @@ namespace nkentseu {
 			/// Des pixels de l'écran en unités du plan, arrondies au pas (le cadrage : s pixels par demi-unité).
 			nk_int64 PixelsEnUnites(double px, const NkPlanAppCadrage &c, nk_int64 pas) {
 				const double unites = px / c.s * 0.5;
-				return plan::NkPlanArrondi(unites / static_cast<double>(pas)) * pas;
+				return plan::NkPlanRound(unites / static_cast<double>(pas)) * pas;
 			}
 			/// « -0.5 », « +1 », « 2,25 » : des mètres signés ; faux si le texte n'est pas un nombre.
 			bool LireMetres(const NkString &s, double &v) {
@@ -843,7 +843,7 @@ namespace nkentseu {
 			// une fenêtre de 1,20 m, centrée au pas de 10 cm au moins) ; Gomme (le clic sur une porte ou une fenêtre la
 			// retire). Ailleurs, l'appui déplace la vue, quel que soit l'outil.
 			const bool dedans = ui.InputHits(zone);
-			const bool niveauVu = !(e.masse && e.doc.aTerrain);
+			const bool niveauVu = !(e.masse && e.doc.hasTerrain);
 			const float32 sx = ui.input.mousePos.x, sy = ui.input.mousePos.y;
 			const NkPlanAppOutil outil = e.outil;
 			const bool selection = outil == NkPlanAppOutil::NK_PlanAppOutil_Selection, gomme = outil == NkPlanAppOutil::NK_PlanAppOutil_Gomme;
@@ -872,10 +872,10 @@ namespace nkentseu {
 				} else if (!selection && !gomme && e.survol.trouve && e.cadrage.valide && e.cadrage.s > 0.0) {
 					// le long du mur, la coordonnée visée (unités), arrondie au pas : y pour un mur vertical, x sinon
 					const NkPlanAppCadrage &c = e.cadrage;
-					const double le = e.survol.sens == plan::NkPlanSens::NK_V ? c.my - (static_cast<double>(sy) - c.cy) / c.s
+					const double le = e.survol.sens == plan::NkPlanOrientation::NK_PlanOrientation_V ? c.my - (static_cast<double>(sy) - c.cy) / c.s
 																				 : c.mx + (static_cast<double>(sx) - c.cx) / c.s;
 					const nk_int64 pas = PasSouris(c, NK_PLAN_APP_PAS_OUVERTURE);
-					const nk_int64 l = plan::NkPlanArrondi(le * 0.5 / static_cast<double>(pas)) * pas;
+					const nk_int64 l = plan::NkPlanRound(le * 0.5 / static_cast<double>(pas)) * pas;
 					const NkPlanAppMur m = e.survol;
 					if (outil == NkPlanAppOutil::NK_PlanAppOutil_Porte)
 						(void)NkPlanAppAjouterPorte(e, m.sens, m.pos, l);
@@ -893,8 +893,8 @@ namespace nkentseu {
 				// l'écran en unités : un pixel vaut 1 / s demi-unités ; l'axe y de l'écran descend, celui du plan monte
 				// (nkplan-2, lot 2) au pas de la souris (5 cm, plus gros si le zoom le demande), plus au pas fixe :
 				//   const double pas = static_cast<double>(NK_PLAN_APP_PAS_MUR);
-				//   e.deltaMur = plan::NkPlanArrondi(unites / pas) * NK_PLAN_APP_PAS_MUR;
-				const double px = e.saisi.sens == plan::NkPlanSens::NK_V ? static_cast<double>(sx - e.departX) : -static_cast<double>(sy - e.departY);
+				//   e.deltaMur = plan::NkPlanRound(unites / pas) * NK_PLAN_APP_PAS_MUR;
+				const double px = e.saisi.sens == plan::NkPlanOrientation::NK_PlanOrientation_V ? static_cast<double>(sx - e.departX) : -static_cast<double>(sy - e.departY);
 				e.deltaMur = PixelsEnUnites(px, e.cadrage, PasSouris(e.cadrage, NK_PLAN_APP_PAS_MUR));
 			}
 			if (e.glissePiece && e.cadrage.valide && e.cadrage.s > 0.0) {
@@ -940,7 +940,7 @@ namespace nkentseu {
 
 		bool NkPlanAppMurSousPoint(const NkPlanAppEtat &e, float32 x, float32 y, NkPlanAppMur &m) {
 			m = NkPlanAppMur();
-			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
 			const NkPlanAppCadrage &c = e.cadrage;
 			if (!n || !c.valide || c.s <= 0.0)
 				return false;
@@ -949,32 +949,32 @@ namespace nkentseu {
 			const double tolerance = 6.0 / c.s;
 			double meilleur = tolerance;
 			bool trouve = false;
-			plan::NkPlanSens sens = plan::NkPlanSens::NK_V;
+			plan::NkPlanOrientation sens = plan::NkPlanOrientation::NK_PlanOrientation_V;
 			nk_int64 pos = 0, de = 0, a = 0;
-			for (nk_size i = 0; i < n->pieces.Size(); ++i)
-				for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
-					const plan::NkPlanRect &r = n->pieces[i].rects[k];
+			for (nk_size i = 0; i < n->rooms.Size(); ++i)
+				for (nk_size k = 0; k < n->rooms[i].rects.Size(); ++k) {
+					const plan::NkPlanRect &r = n->rooms[i].rects[k];
 					const double x0 = static_cast<double>(2 * r.x0), x1 = static_cast<double>(2 * r.x1);
 					const double y0 = static_cast<double>(2 * r.y0), y1 = static_cast<double>(2 * r.y1);
 					// les deux bords verticaux (x constant), puis les deux horizontaux
-					for (int cote = 0; cote < 2; ++cote) {
-						const double bx = cote == 0 ? x0 : x1;
+					for (int side = 0; side < 2; ++side) {
+						const double bx = side == 0 ? x0 : x1;
 						const double d = bx > xd ? bx - xd : xd - bx;
 						if (yd >= y0 - tolerance && yd <= y1 + tolerance && d < meilleur) {
 							meilleur = d;
 							trouve = true;
-							sens = plan::NkPlanSens::NK_V;
-							pos = cote == 0 ? r.x0 : r.x1;
+							sens = plan::NkPlanOrientation::NK_PlanOrientation_V;
+							pos = side == 0 ? r.x0 : r.x1;
 							de = r.y0;
 							a = r.y1;
 						}
-						const double by = cote == 0 ? y0 : y1;
+						const double by = side == 0 ? y0 : y1;
 						const double dh = by > yd ? by - yd : yd - by;
 						if (xd >= x0 - tolerance && xd <= x1 + tolerance && dh < meilleur) {
 							meilleur = dh;
 							trouve = true;
-							sens = plan::NkPlanSens::NK_H;
-							pos = cote == 0 ? r.y0 : r.y1;
+							sens = plan::NkPlanOrientation::NK_PlanOrientation_H;
+							pos = side == 0 ? r.y0 : r.y1;
 							de = r.x0;
 							a = r.x1;
 						}
@@ -984,14 +984,14 @@ namespace nkentseu {
 		}
 
 		nk_int32 NkPlanAppPieceSousPoint(const NkPlanAppEtat &e, float32 x, float32 y) {
-			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
 			const NkPlanAppCadrage &c = e.cadrage;
 			if (!n || !c.valide || c.s <= 0.0)
 				return -1;
 			const double xd = c.mx + (static_cast<double>(x) - c.cx) / c.s, yd = c.my - (static_cast<double>(y) - c.cy) / c.s;
-			for (nk_size i = 0; i < n->pieces.Size(); ++i)
-				for (nk_size k = 0; k < n->pieces[i].rects.Size(); ++k) {
-					const plan::NkPlanRect &r = n->pieces[i].rects[k];
+			for (nk_size i = 0; i < n->rooms.Size(); ++i)
+				for (nk_size k = 0; k < n->rooms[i].rects.Size(); ++k) {
+					const plan::NkPlanRect &r = n->rooms[i].rects[k];
 					if (xd > static_cast<double>(2 * r.x0) && xd < static_cast<double>(2 * r.x1) && yd > static_cast<double>(2 * r.y0) &&
 						yd < static_cast<double>(2 * r.y1))
 						return static_cast<nk_int32>(i);
@@ -1001,24 +1001,24 @@ namespace nkentseu {
 
 		bool NkPlanAppOuvertureSousPoint(const NkPlanAppEtat &e, float32 x, float32 y, NkPlanAppOuverture &o) {
 			o = NkPlanAppOuverture();
-			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
 			const NkPlanAppCadrage &c = e.cadrage;
 			if (!n || !c.valide || c.s <= 0.0)
 				return false;
 			const double xd = c.mx + (static_cast<double>(x) - c.cx) / c.s, yd = c.my - (static_cast<double>(y) - c.cy) / c.s;
 			double meilleur = 6.0 / c.s; // 6 px, en demi-unités
 			// la distance du point au segment de l'ouverture (l'axe du mur sur sa largeur), en demi-unités
-			auto distance = [&](plan::NkPlanSens se, nk_int64 po, nk_int64 ce, nk_int64 la) {
-				const bool vert = se == plan::NkPlanSens::NK_V;
+			auto distance = [&](plan::NkPlanOrientation se, nk_int64 po, nk_int64 ce, nk_int64 la) {
+				const bool vert = se == plan::NkPlanOrientation::NK_PlanOrientation_V;
 				const double travers = vert ? xd - static_cast<double>(2 * po) : yd - static_cast<double>(2 * po);
 				const double le = vert ? yd : xd, d0 = static_cast<double>(2 * ce - la), d1 = static_cast<double>(2 * ce + la);
 				const double dehors = le < d0 ? d0 - le : (le > d1 ? le - d1 : 0.0);
 				const double t2 = travers < 0.0 ? -travers : travers;
 				return t2 > dehors ? t2 : dehors; // la plus grande des deux : une boîte autour du segment, assez pour viser
 			};
-			for (nk_size i = 0; i < n->portes.Size(); ++i) {
-				const plan::NkPlanPorte &p = n->portes[i];
-				const double d = distance(p.sens, p.pos, p.centre, p.largeur);
+			for (nk_size i = 0; i < n->doors.Size(); ++i) {
+				const plan::NkPlanDoor &p = n->doors[i];
+				const double d = distance(p.orientation, p.pos, p.center, p.width);
 				if (d < meilleur) {
 					meilleur = d;
 					o.trouve = true;
@@ -1026,9 +1026,9 @@ namespace nkentseu {
 					o.indice = i;
 				}
 			}
-			for (nk_size i = 0; i < n->fenetres.Size(); ++i) {
-				const plan::NkPlanFenetre &f = n->fenetres[i];
-				const double d = distance(f.sens, f.pos, f.centre, f.largeur);
+			for (nk_size i = 0; i < n->windows.Size(); ++i) {
+				const plan::NkPlanWindow &f = n->windows[i];
+				const double d = distance(f.orientation, f.pos, f.center, f.width);
 				if (d < meilleur) {
 					meilleur = d;
 					o.trouve = true;
@@ -1040,7 +1040,7 @@ namespace nkentseu {
 		}
 
 		bool NkPlanAppPointNomme(const NkPlanAppEtat &e, const char *nom, float32 &x, float32 &y) {
-			const plan::NkPlanNiveau *n = NkPlanAppNiveau(e);
+			const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
 			const NkPlanAppCadrage &c = e.cadrage;
 			if (!n || !nom || !c.valide || c.s <= 0.0)
 				return false;
@@ -1077,22 +1077,22 @@ namespace nkentseu {
 					i = j;
 				}
 				const NkString idc = tout.SubStr(0, point);
-				for (nk_size k = 0; k < n->pieces.Size(); ++k) {
-					const plan::NkPlanPiece &q = n->pieces[k];
+				for (nk_size k = 0; k < n->rooms.Size(); ++k) {
+					const plan::NkPlanRoom &q = n->rooms[k];
 					if (!(q.id == idc) || q.rects.Size() == 0)
 						continue;
 					const plan::NkPlanRect &r = q.rects[0];
 					const double xd = static_cast<double>(r.x0 + r.x1), yd = static_cast<double>(r.y0 + r.y1); // demi-unités
 					const double ex = c.cx + (xd - c.mx) * c.s, ey = c.cy - (yd - c.my) * c.s;
-					const double rx = static_cast<double>(plan::NkPlanArrondi(ex)), ry = static_cast<double>(plan::NkPlanArrondi(ey));
-					const double k2 = static_cast<double>(plan::NK_PLAN_PAR_METRE) * 2.0 * c.s; // pixels par mètre
-					x = static_cast<float32>(rx + static_cast<double>(plan::NkPlanArrondi(dxm * k2))) + 0.25f;
-					y = static_cast<float32>(ry - static_cast<double>(plan::NkPlanArrondi(dym * k2))) + 0.25f;
+					const double rx = static_cast<double>(plan::NkPlanRound(ex)), ry = static_cast<double>(plan::NkPlanRound(ey));
+					const double k2 = static_cast<double>(plan::NK_PLAN_UNITS_PER_METER) * 2.0 * c.s; // pixels par mètre
+					x = static_cast<float32>(rx + static_cast<double>(plan::NkPlanRound(dxm * k2))) + 0.25f;
+					y = static_cast<float32>(ry - static_cast<double>(plan::NkPlanRound(dym * k2))) + 0.25f;
 					return true;
 				}
 				return false;
 			}
-			const NkString id = tout.SubStr(0, point), cote = tout.SubStr(point + 1, signe - point - 1);
+			const NkString id = tout.SubStr(0, point), side = tout.SubStr(point + 1, signe - point - 1);
 			double decalage = 0.0; // mètres
 			if (signe < tout.Length()) {
 				// le nombre écrit après le signe (chiffres, et un point ou une virgule décimale)
@@ -1116,27 +1116,27 @@ namespace nkentseu {
 				}
 				decalage = tout[signe] == '-' ? -v : v;
 			}
-			for (nk_size i = 0; i < n->pieces.Size(); ++i) {
-				const plan::NkPlanPiece &q = n->pieces[i];
+			for (nk_size i = 0; i < n->rooms.Size(); ++i) {
+				const plan::NkPlanRoom &q = n->rooms[i];
 				if (!(q.id == id) || q.rects.Size() == 0)
 					continue;
 				const plan::NkPlanRect &r = q.rects[0];
 				double xd = 0.0, yd = 0.0;
 				bool vertical = true;
-				if (cote == "est" || cote == "ouest") {
-					xd = static_cast<double>(2 * (cote == "est" ? r.x1 : r.x0));
+				if (side == "est" || side == "ouest") {
+					xd = static_cast<double>(2 * (side == "est" ? r.x1 : r.x0));
 					yd = static_cast<double>(r.y0 + r.y1);
-				} else if (cote == "nord" || cote == "sud") {
+				} else if (side == "nord" || side == "sud") {
 					vertical = false;
 					xd = static_cast<double>(r.x0 + r.x1);
-					yd = static_cast<double>(2 * (cote == "nord" ? r.y1 : r.y0));
+					yd = static_cast<double>(2 * (side == "nord" ? r.y1 : r.y0));
 				} else {
 					return false;
 				}
 				// le départ, arrondi au pixel ; le décalage, en pixels entiers ajoutés au départ arrondi
 				const double ex = c.cx + (xd - c.mx) * c.s, ey = c.cy - (yd - c.my) * c.s;
-				const double rx = static_cast<double>(plan::NkPlanArrondi(ex)), ry = static_cast<double>(plan::NkPlanArrondi(ey));
-				const double dpx = static_cast<double>(plan::NkPlanArrondi(decalage * static_cast<double>(plan::NK_PLAN_PAR_METRE) * 2.0 * c.s));
+				const double rx = static_cast<double>(plan::NkPlanRound(ex)), ry = static_cast<double>(plan::NkPlanRound(ey));
+				const double dpx = static_cast<double>(plan::NkPlanRound(decalage * static_cast<double>(plan::NK_PLAN_UNITS_PER_METER) * 2.0 * c.s));
 				x = static_cast<float32>(vertical ? rx + dpx : rx) + 0.25f; // un quart de pixel : la troncature du script garde l'entier
 				y = static_cast<float32>(vertical ? ry : ry - dpx) + 0.25f;
 				return true;
@@ -1203,10 +1203,10 @@ namespace nkentseu {
 			{
 				float32 g0x = c.bx0 - dx * 0.4f, g0y = c.by0 - dy * 0.4f, g1x = c.bx1 + dx * 0.4f, g1y = c.by1 + dy * 0.4f;
 				NkColor teinteSol{198, 202, 192, 255};
-				if (e.doc.aTerrain) {
+				if (e.doc.hasTerrain) {
 					g0x = 0.f, g0y = 0.f;
-					g1x = static_cast<float32>(e.doc.terrain.largeur) / 10000.f;
-					g1y = static_cast<float32>(e.doc.terrain.profondeur) / 10000.f;
+					g1x = static_cast<float32>(e.doc.terrain.width) / 10000.f;
+					g1y = static_cast<float32>(e.doc.terrain.depth) / 10000.f;
 					teinteSol = NkColor{190, 208, 172, 255};
 				}
 				derriere = false;
@@ -1255,10 +1255,10 @@ namespace nkentseu {
 			}
 			p.dl.PopClipRect();
 			const float32 lh = p.Hauteur();
-			p.Texte(zone.x + 12.f, zone.y + 8.f, NkString("Volume"), t.texte);
+			p.Texte(zone.x + 12.f, zone.y + 8.f, NkString("Volume"), t.text);
 			p.Texte(zone.x + 12.f, zone.y + zone.h - lh - 8.f,
 					NkString::Format("%d boîtes · %d solides · acrotères %.2f m³ · glisser : tourner · molette : rapprocher",
-									 static_cast<int>(e.maquette.boites.Size()), static_cast<int>(e.solides), e.volumeAcrotere),
+									 static_cast<int>(e.maquette.boxes.Size()), static_cast<int>(e.solides), e.volumeAcrotere),
 					t.texteDoux);
 		}
 

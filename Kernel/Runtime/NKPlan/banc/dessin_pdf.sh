@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-# Le dossier PDF d'un plan : imprime le HTML écrit par NKPlan (NkPlanHtmlDossier, A3 paysage, une page par niveau)
+# Le dossier PDF d'un plan : imprime le HTML écrit par NKPlan (NkPlanHtmlDrawingSet, A3 paysage, une page par niveau)
 # avec Chrome SANS FENÊTRE (--headless=new), dans un profil JETABLE (un dossier neuf, effacé ensuite : un profil
 # partagé peut être verrouillé par un autre Chrome). Puis, si pdftoppm est là, une image PNG par page pour la regarder.
 #   bash Kernel/Runtime/NKPlan/banc/dessin_pdf.sh <dossier.html> <sortie.pdf> [<base des png> [<dpi>]]
