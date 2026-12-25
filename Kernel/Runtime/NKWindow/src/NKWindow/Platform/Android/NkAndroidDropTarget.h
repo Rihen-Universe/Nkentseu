@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkAndroidDropTarget.h
+ * @brief Façade Android de la cible de glisser-déposer.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkAndroidDropTarget.h - Android drag and drop target facade

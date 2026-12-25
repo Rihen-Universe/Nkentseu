@@ -40,6 +40,7 @@ namespace nkentseu {
 	// NkWindow voit ces clés comme de simples entiers.
 	// ---------------------------------------------------------------------------
 	/**
+	 * @enum NkSurfaceHintKey
 	 * @brief Identifiants opaques de hint (GLX, EGL, WGL) : NkWindow les voit comme de simples entiers.
 	 * @ingroup NKWindow
 	 */
@@ -72,6 +73,7 @@ namespace nkentseu {
 	// NkSurfaceHint — une paire (clé, valeur opaque)
 	// ---------------------------------------------------------------------------
 	/**
+	 * @struct NkSurfaceHint
 	 * @brief Une paire (clé, valeur opaque) de hint.
 	 * @ingroup NKWindow
 	 */
@@ -84,6 +86,7 @@ namespace nkentseu {
 	// NkSurfaceHints — tableau compact, zéro allocation dynamique
 	// ---------------------------------------------------------------------------
 	/**
+	 * @struct NkSurfaceHints
 	 * @brief Tableau compact de hints, sans allocation dynamique (8 au plus).
 	 * @ingroup NKWindow
 	 */
@@ -94,6 +97,7 @@ namespace nkentseu {
 			uint32 count = 0;
 
 			/**
+			 * @fn Set
 			 * @brief Ajoute un hint, ou remplace sa valeur s'il existe déjà.
 			 * @param key Clé du hint.
 			 * @param value Valeur opaque associée.
@@ -111,6 +115,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Get
 			 * @brief Lit la valeur d'un hint.
 			 * @param key Clé du hint.
 			 * @param defaultVal Valeur rendue si le hint est absent.
@@ -124,6 +129,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Has
 			 * @brief Dit si un hint est présent.
 			 * @param key Clé du hint.
 			 * @return true si la clé a été posée.
@@ -136,6 +142,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn Clear
 			 * @brief Efface tous les hints.
 			 */
 			void Clear() {

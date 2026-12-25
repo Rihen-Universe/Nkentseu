@@ -7,6 +7,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @struct NkEventSystemData
+	 * @brief Données natives du système d'événements sans plateforme : seulement un drapeau d'initialisation.
+	 */
 	struct NkEventSystemData {
 			bool mInitialized = false;
 	};

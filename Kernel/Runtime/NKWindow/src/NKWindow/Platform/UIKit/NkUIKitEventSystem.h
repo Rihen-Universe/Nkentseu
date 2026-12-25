@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkUIKitEventSystem.h
+ * @brief Données UIKit du système d'événements (NkEventSystem).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkUIKitEventSystem.h - UIKit platform data for NkEventSystem

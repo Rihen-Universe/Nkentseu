@@ -137,6 +137,7 @@ namespace nkentseu {
 	// NkSurfaceDesc
 	// ---------------------------------------------------------------------------
 	/**
+	 * @struct NkSurfaceDesc
 	 * @brief Poignées natives d'une fenêtre : de quoi créer un contexte OpenGL, Vulkan, Metal ou DirectX.
 	 * @note La structure ne possède rien : la fenêtre garde la propriété des poignées.
 	 * @ingroup NKWindow
@@ -241,6 +242,7 @@ namespace nkentseu {
 
 			// --- Validation ---
 			/**
+			 * @fn IsValid
 			 * @brief Dit si les poignées de la plateforme courante sont renseignées.
 			 * @return true si la surface peut servir à créer un contexte graphique.
 			 */

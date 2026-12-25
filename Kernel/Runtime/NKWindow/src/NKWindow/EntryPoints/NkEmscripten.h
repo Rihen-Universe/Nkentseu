@@ -26,6 +26,7 @@ namespace nkentseu {
 }
 
 /**
+ * @fn main
  * @brief Point d'entrée du processus : range les arguments dans NkEntryState, démarre le runtime (NkEntryRuntimeInit), appelle nkmain() puis arrête le runtime.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.

@@ -37,6 +37,7 @@ namespace nkentseu {
 	// La section partagee entre l'application et son compagnon (interne : seul NkCrash*.cpp la lit).
 	// Types de base seulement : `long` est le LONG de Windows, `unsigned long long` son ULONGLONG.
 	/**
+	 * @struct NkCrashShared
 	 * @brief Section partagée entre l'application et son compagnon de surveillance : code, contexte et état de l'arrêt.
 	 * @note Interne : seuls NkCrash*.cpp la lisent. Types de base seulement (long est le LONG de Windows, unsigned long long son ULONGLONG).
 	 * @ingroup NKWindow
@@ -63,6 +64,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkCrashSentinel
 	 * @brief Corps du compagnon (NkCrashSentinel.cpp) : reconnaît la ligne de commande d'un compagnon et joue son rôle.
 	 * @param code Reçoit le code de sortie à rendre quand le processus est le compagnon.
 	 * @return true si la ligne de commande est celle d'un compagnon.
@@ -70,6 +72,7 @@ namespace nkentseu {
 	bool NkCrashSentinel(int *code);
 
 	/**
+	 * @class NkCrash
 	 * @brief Prévient la personne quand l'application plante : un compagnon lancé d'avance lit la fin du processus, écrit un rapport puis ouvre une fenêtre d'alerte.
 	 * @note Réglages par variables d'environnement : NK_SANS_VIGIE=1 (rien du tout), NK_PLANTAGES_DOSSIER (remplace le dossier des rapports et autorise --essai-plantage=...), NK_FENETRE_CACHEE=1 (sans NK_PLANTAGES_DOSSIER, Enable ne fait rien ; avec, aucune fenêtre).
 	 * @note Hors Windows : des replis vides.
@@ -78,6 +81,7 @@ namespace nkentseu {
 	class NkCrash {
 		public:
 			/**
+			 * @fn IsCompanion
 			 * @brief Dit si ce processus est le compagnon (argument --nk-vigie) ; à appeler au tout début du point d'entrée.
 			 * @param code Reçoit le code de sortie à rendre quand le processus est le compagnon (qui a alors tout fait).
 			 * @return true si ce processus est le compagnon.
@@ -85,6 +89,7 @@ namespace nkentseu {
 			static bool IsCompanion(int *code);
 
 			/**
+			 * @fn Enable
 			 * @brief Lance le compagnon et installe la capture des plantages.
 			 * @param name Nom de l'application, écrit dans le rapport.
 			 * @param version Version de l'application, écrite dans le rapport.
@@ -95,23 +100,27 @@ namespace nkentseu {
 			static void Enable(const char *name, const char *version, const wchar_t *sentence = nullptr);
 
 			/**
+			 * @fn SetRelaunch
 			 * @brief Fixe les arguments (après le chemin de l'exécutable) avec lesquels le bouton Rouvrir relance l'application.
 			 * @param args Arguments de relance ; à défaut, les arguments d'origine moins --essai-plantage.
 			 */
 			static void SetRelaunch(const char *args);
 
 			/**
+			 * @fn Record
 			 * @brief Pose un repère dans le rapport (par exemple « scène ouverte »).
 			 * @param labelConstant Littéral court de 63 caractères au plus.
 			 */
 			static void Record(const char *labelConstant);
 
 			/**
+			 * @fn ClosingInProgress
 			 * @brief Signale que l'application commence à s'arrêter : un plantage ensuite donne un rapport, sans fenêtre.
 			 */
 			static void ClosingInProgress();
 
 			/**
+			 * @fn SessionEnd
 			 * @brief Signale que le système met fin à la session : l'arrêt qui suit n'est pas un plantage.
 			 */
 			static void SessionEnd();

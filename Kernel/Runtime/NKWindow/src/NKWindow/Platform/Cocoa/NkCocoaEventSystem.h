@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCocoaEventSystem.h
+ * @brief Données Cocoa du système d'événements (NkEventSystem).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkCocoaEventSystem.h - Cocoa platform data for NkEventSystem

@@ -11,6 +11,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @struct NkWindowData
+	 * @brief Données natives d'une fenêtre Xbox : poignée, titre, taille et états visible, plein écran, propriétaire de la poignée et externe.
+	 */
 	struct NkWindowData {
 			void *mNativeWindow = nullptr;
 			NkString mTitle;

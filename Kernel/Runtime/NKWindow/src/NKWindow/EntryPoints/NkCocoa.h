@@ -28,6 +28,7 @@
 namespace nkentseu {
 	// Implémentée dans EntryPoints/NkCocoaMain.mm (Objective-C++).
 	/**
+	 * @fn NkCocoaRunApp
 	 * @brief Lance l'application Cocoa : crée NSApplication, son délégué et la boucle, puis appelle nkmain().
 	 * @param argc Nombre d'arguments.
 	 * @param argv Arguments du processus.
@@ -39,6 +40,7 @@ namespace nkentseu {
 } // namespace nkentseu
 
 /**
+ * @fn main
  * @brief Point d'entrée du processus macOS : délègue à NkCocoaRunApp avec NK_APP_NAME.
  * @param argc Nombre d'arguments.
  * @param argv Arguments du processus.

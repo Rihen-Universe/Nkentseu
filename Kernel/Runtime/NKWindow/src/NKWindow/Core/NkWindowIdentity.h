@@ -43,6 +43,7 @@
 namespace nkentseu {
 
 	/**
+	 * @fn NkWindowDeclareIdentity
 	 * @brief Déclare l'identifiant de l'application (AUMID sous Windows).
 	 * @param identifier Identifiant voulu ; nullptr ou vide pour revenir au calcul par défaut.
 	 * @note À appeler avant la première fenêtre : l'OS lit l'identifiant du processus quand la fenêtre apparaît.
@@ -50,12 +51,14 @@ namespace nkentseu {
 	void NkWindowDeclareIdentity(const char *identifier) noexcept;
 
 	/**
+	 * @fn NkWindowExecutableName
 	 * @brief Donne le nom de l'exécutable de ce processus, sans dossier ni extension (par exemple UnkenyEditor, NKCode).
 	 * @return Le nom, ou une chaîne vide si l'OS ne le dit pas.
 	 */
 	NkString NkWindowExecutableName() noexcept;
 
 	/**
+	 * @fn NkWindowIdentitySegment
 	 * @brief Convertit un nom quelconque en segment d'AUMID : lettres, chiffres, '.' et '-' sont gardés, le reste devient '-', 64 caractères au plus.
 	 * @param name Nom à convertir.
 	 * @return Le segment obtenu.
@@ -63,6 +66,7 @@ namespace nkentseu {
 	NkString NkWindowIdentitySegment(const char *name) noexcept;
 
 	/**
+	 * @fn NkWindowIdentityForExecutable
 	 * @brief Calcule l'identifiant par défaut d'un exécutable : Rihen.Nkentseu.<segment>.
 	 * @param nameExecutable Nom de l'exécutable.
 	 * @return L'identifiant par défaut.
@@ -71,12 +75,14 @@ namespace nkentseu {
 	NkString NkWindowIdentityForExecutable(const char *nameExecutable) noexcept;
 
 	/**
+	 * @fn NkWindowComputedIdentity
 	 * @brief Calcule l'identifiant que ce processus prendra, par priorité : environnement, puis déclaré, puis exécutable.
 	 * @return L'identifiant calculé.
 	 */
 	NkString NkWindowComputedIdentity() noexcept;
 
 	/**
+	 * @fn NkWindowApplyIdentity
 	 * @brief Pose l'identifiant calculé auprès de l'OS, une seule fois par processus (les appels suivants ne font rien).
 	 * @return true si l'OS l'a accepté.
 	 * @note Sans objet hors Windows : rend true.
@@ -84,6 +90,7 @@ namespace nkentseu {
 	bool NkWindowApplyIdentity() noexcept;
 
 	/**
+	 * @fn NkWindowSetIdentity
 	 * @brief Lit l'identifiant effectivement tenu par l'OS pour ce processus (Windows : GetCurrentProcessExplicitAppUserModelID).
 	 * @return L'identifiant, ou une chaîne vide s'il n'y en a pas.
 	 */

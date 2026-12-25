@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkHarmonyGamepad.h
+ * @brief Gamepads HarmonyOS : une version de remplacement (stub) qui ne détecte aucune manette.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkHarmonyGamepad.h — HarmonyOS gamepad backend (STUB)

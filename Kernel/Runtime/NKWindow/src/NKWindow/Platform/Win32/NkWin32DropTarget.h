@@ -1,4 +1,9 @@
 ﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkWin32DropTarget.h
+ * @brief Cible de glisser-déposer OLE (IDropTarget) pour Win32 : fichiers et texte.
+ * @ingroup NKWindow
+ */
 #pragma once
 
 // =============================================================================
@@ -46,11 +51,35 @@
 
 namespace nkentseu {
 
+	/**
+	 * @class NkWin32DropTarget
+	 * @brief Cible de glisser-déposer OLE d'une fenêtre Win32 : rend les fichiers et le texte déposés par des rappels.
+	 * Le constructeur enregistre la fenêtre (RegisterDragDrop), le destructeur la retire (RevokeDragDrop) ; l'objet
+	 * compte ses références à la façon COM (départ à 1).
+	 * @note OLE doit déjà être initialisé sur le fil de la fenêtre : NkWESystem::Initialise appelle OleInitialize,
+	 *       cette classe ne le fait pas. Le résultat de RegisterDragDrop est ignoré.
+	 */
 	class NkWin32DropTarget : public IDropTarget {
 		public:
+			/**
+			 * @typedef DropFileCallback
+			 * @brief Rappel appelé quand des fichiers sont déposés sur la fenêtre.
+			 */
 			using DropFileCallback = NkFunction<void(const NkDropFileEvent &)>;
+			/**
+			 * @typedef DropTextCallback
+			 * @brief Rappel appelé quand du texte est déposé sur la fenêtre.
+			 */
 			using DropTextCallback = NkFunction<void(const NkDropTextEvent &)>;
+			/**
+			 * @typedef DropEnterCallback
+			 * @brief Rappel appelé quand un glisser entre dans la fenêtre.
+			 */
 			using DropEnterCallback = NkFunction<void(const NkDropEnterEvent &)>;
+			/**
+			 * @typedef DropLeaveCallback
+			 * @brief Rappel appelé quand un glisser quitte la fenêtre.
+			 */
 			using DropLeaveCallback = NkFunction<void(const NkDropLeaveEvent &)>;
 
 			// Point 6 : le constructeur ne touche plus à OLE.
@@ -73,18 +102,38 @@ namespace nkentseu {
 			}
 
 			// --- Callbacks ---
+			/**
+			 * @fn SetDropFileCallback
+			 * @brief Pose le rappel des dépôts de fichiers.
+			 * @param cb Le rappel, déplacé dans la cible.
+			 */
 			void SetDropFileCallback(DropFileCallback cb) {
 				mDropFile = traits::NkMove(cb);
 			}
 
+			/**
+			 * @fn SetDropTextCallback
+			 * @brief Pose le rappel des dépôts de texte.
+			 * @param cb Le rappel, déplacé dans la cible.
+			 */
 			void SetDropTextCallback(DropTextCallback cb) {
 				mDropText = traits::NkMove(cb);
 			}
 
+			/**
+			 * @fn SetDropEnterCallback
+			 * @brief Pose le rappel d'entrée d'un glisser.
+			 * @param cb Le rappel, déplacé dans la cible.
+			 */
 			void SetDropEnterCallback(DropEnterCallback cb) {
 				mDropEnter = traits::NkMove(cb);
 			}
 
+			/**
+			 * @fn SetDropLeaveCallback
+			 * @brief Pose le rappel de sortie d'un glisser.
+			 * @param cb Le rappel, déplacé dans la cible.
+			 */
 			void SetDropLeaveCallback(DropLeaveCallback cb) {
 				mDropLeave = traits::NkMove(cb);
 			}
@@ -121,10 +170,23 @@ namespace nkentseu {
 			// (05/11) L'EFFET D'UN DEPOT DE FICHIERS : Ctrl = copier ; Maj = deplacer ; sinon, une source NKCode (le format prive
 			// « NKCode.FichiersInterne ») DEPLACE (glisser d'une instance a l'autre = deplacer) et toute autre source COPIE
 			// (l'Explorateur Windows : VS Code copie aussi). Toujours borne par ce que la source autorise.
+			/**
+			 * @fn FormatNk
+			 * @brief Le format de presse-papiers privé « NKCode.FichiersInterne », enregistré une seule fois, qui marque une source NKCode.
+			 * @return L'identifiant du format enregistré.
+			 */
 			static UINT FormatNk() {
 				static UINT f = RegisterClipboardFormatW(L"NKCode.FichiersInterne");
 				return f;
 			}
+			/**
+			 * @fn FileEffect
+			 * @brief L'effet d'un dépôt de fichiers : Ctrl copie, Maj déplace, une source NKCode déplace, toute autre copie ; toujours borné par ce que la source autorise.
+			 * @param pData L'objet de données déposé (nul accepté : alors rien ne marque une source NKCode).
+			 * @param keys L'état des touches et boutons (MK_CONTROL, MK_SHIFT).
+			 * @param allowed Les effets que la source autorise (DROPEFFECT_*).
+			 * @return L'effet retenu : DROPEFFECT_COPY, DROPEFFECT_MOVE ou DROPEFFECT_NONE.
+			 */
 			static DWORD FileEffect(IDataObject *pData, DWORD keys, DWORD allowed) {
 				FORMATETC fmt = {static_cast<CLIPFORMAT>(FormatNk()), nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
 				const bool deNk = pData && SUCCEEDED(pData->QueryGetData(&fmt));

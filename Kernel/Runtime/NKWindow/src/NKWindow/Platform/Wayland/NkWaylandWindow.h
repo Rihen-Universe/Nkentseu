@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkWaylandWindow.h
+ * @brief Données Wayland de la fenêtre (NkWindow) : des données seulement.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkWaylandWindow.h - Wayland platform data for NkWindow (data only)

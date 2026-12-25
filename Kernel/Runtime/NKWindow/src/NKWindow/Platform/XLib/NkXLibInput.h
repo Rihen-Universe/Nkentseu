@@ -19,8 +19,13 @@
 namespace nkentseu {
 	namespace xlibinput {
 
-		/// La methode de saisie LOCALE d'Xlib (touches mortes, Compose), une fois par connexion.
-		/// Rend nullptr si le serveur et la locale n'en offrent pas : la frappe passe alors par le repli.
+		/**
+		 * @fn NkXsOpen
+		 * @brief La methode de saisie LOCALE d'Xlib (touches mortes, Compose), une fois par connexion.
+		 * Rend nullptr si le serveur et la locale n'en offrent pas : la frappe passe alors par le repli.
+		 * @param d La connexion au serveur X (nulle acceptée).
+		 * @return La méthode de saisie, ou nul si la connexion est nulle ou si aucune méthode n'est offerte.
+		 */
 		inline XIM NkXsOpen(::Display *d) {
 			if (!d)
 				return nullptr;
@@ -33,7 +38,13 @@ namespace nkentseu {
 			return im;
 		}
 
-		/// Un contexte de saisie pour la fenetre `w` (sans pre-edition dessinee : NKGui l'ignore).
+		/**
+		 * @fn NkXsContext
+		 * @brief Un contexte de saisie pour la fenetre `w` (sans pre-edition dessinee : NKGui l'ignore).
+		 * @param im La méthode de saisie (nulle acceptée).
+		 * @param w La fenêtre du contexte, aussi sa fenêtre de focus (nulle acceptée).
+		 * @return Le contexte de saisie, ou nul si `im` ou `w` est nul ou si la création échoue.
+		 */
 		inline XIC NkXsContext(XIM im, ::Window w) {
 			if (!im || !w)
 				return nullptr;
@@ -41,8 +52,16 @@ namespace nkentseu {
 							 nullptr);
 		}
 
-		/// Decode `n` octets UTF-8 et rend chaque point de code IMPRIMABLE a `emettre` (les commandes
-		/// C0, DEL et C1 sont laissees aux evenements de touche). Une sequence invalide est sautee.
+		/**
+		 * @fn NkXsEmitUtf8
+		 * @brief Decode `n` octets UTF-8 et rend chaque point de code IMPRIMABLE a `emit` (les commandes
+		 * C0, DEL et C1 sont laissees aux evenements de touche). Une sequence invalide est sautee.
+		 * @param s Les octets UTF-8 à décoder.
+		 * @param n Le nombre d'octets de `s`.
+		 * @param emit Appelé pour chaque point de code imprimable, avec `ctx`.
+		 * @param ctx Pointeur transmis tel quel à `emit`.
+		 * @return Le nombre de points de code émis.
+		 */
 		inline int NkXsEmitUtf8(const char *s, int n, void (*emit)(void *, unsigned int), void *ctx) {
 			int nb = 0;
 			for (int i = 0; i < n;) {
@@ -85,8 +104,16 @@ namespace nkentseu {
 			return nb;
 		}
 
-		/// Le texte d'une frappe (KeyPress DEJA passe par XFilterEvent) : rend le nombre de points de
-		/// code emis. Avec un XIC : Xutf8LookupString. Sans : XLookupString (Latin-1, octet = point de code).
+		/**
+		 * @fn NkXsText
+		 * @brief Le texte d'une frappe (KeyPress DEJA passe par XFilterEvent) : rend le nombre de points de
+		 * code emis. Avec un XIC : Xutf8LookupString. Sans : XLookupString (Latin-1, octet = point de code).
+		 * @param ic Le contexte de saisie (nul : repli Latin-1).
+		 * @param k L'événement de frappe.
+		 * @param emit Appelé pour chaque point de code imprimable, avec `ctx`.
+		 * @param ctx Pointeur transmis tel quel à `emit`.
+		 * @return Le nombre de points de code émis.
+		 */
 		inline int NkXsText(XIC ic, XKeyEvent *k, void (*emit)(void *, unsigned int), void *ctx) {
 			char buf[64];
 			KeySym ks = 0;

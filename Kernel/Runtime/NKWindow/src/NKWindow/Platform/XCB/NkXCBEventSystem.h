@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkXCBEventSystem.h
+ * @brief Données XCB du système d'événements (NkEventSystem).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkXCBEventSystem.h — XCB platform data for NkEventSystem

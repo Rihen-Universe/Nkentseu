@@ -11,6 +11,10 @@
 
 namespace nkentseu {
 
+	/**
+	 * @struct NkWindowData
+	 * @brief Données natives d'une fenêtre UWP : poignée de la CoreWindow, titre, taille et états visible, plein écran et externe.
+	 */
 	struct NkWindowData {
 			// CoreWindow or platform equivalent native handle when available.
 			void *mNativeWindow = nullptr;

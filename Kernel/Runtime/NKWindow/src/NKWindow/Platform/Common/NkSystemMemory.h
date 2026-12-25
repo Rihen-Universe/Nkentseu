@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkSystemMemory.h
+ * @brief Aides pour libérer la mémoire allouée par les API système (OS, pilotes) : jamais avec le NkFree de NKMemory.
+ * @ingroup NKWindow
+ */
 #pragma once
 
 // =============================================================================

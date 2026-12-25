@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkXLibEventSystem.h
+ * @brief Données XLib du système d'événements (NkEventSystem).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkXLibEventSystem.h - XLib platform data for NkEventSystem

@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkHarmonyEventSystem.h
+ * @brief Données HarmonyOS du système d'événements (NkEventSystem) : des données seulement.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkHarmonyEventSystem.h — HarmonyOS platform data for NkEventSystem (data only)

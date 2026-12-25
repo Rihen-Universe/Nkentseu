@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkXCBDropTarget.h
+ * @brief Cible de glisser-déposer XDND v5 pour XCB.
+ * @ingroup NKWindow
+ */
 #pragma once
 
 // =============================================================================

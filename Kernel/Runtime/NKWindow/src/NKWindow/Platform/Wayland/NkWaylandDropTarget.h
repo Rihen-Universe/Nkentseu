@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkWaylandDropTarget.h
+ * @brief Cible de glisser-déposer Wayland (wl_data_device).
+ * @ingroup NKWindow
+ */
 #pragma once
 
 // =============================================================================

@@ -48,6 +48,7 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
+	 * @struct NkEntryState
 	 * @brief Conteneur des arguments de démarrage et des poignées natives optionnelles de la plateforme (nullptr ou 0 ailleurs).
 	 * @ingroup NKWindow
 	 */
@@ -169,6 +170,7 @@ namespace nkentseu {
 			//  ⚠️ NE CHANGE PAS ce que rend `GetArgs()` : 21 sites en dependent
 			//     dans sa forme actuelle. Pour du code neuf, prefere `UserArgs()`.
 			/**
+			 * @fn GetArgs
 			 * @brief Donne les arguments tels que reçus, args[0] compris.
 			 * @return Les arguments.
 			 * @note args[0] n'est jamais un argument utilisateur, comme argv[0] en C : une boucle de lecture commence à 1. Sa valeur change selon la plateforme : chemin de l'exécutable (bureau et web), nom de paquet (Android, NkAndroid.h) ou NK_APP_NAME (HarmonyOS, NkHarmonyOS.h).
@@ -180,6 +182,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn UserArgs
 			 * @brief Donne les arguments utilisateur seuls : args sans son premier élément.
 			 * @return Une copie des arguments, vide sur Android et HarmonyOS qui ne transmettent aucun argument.
 			 * @note À préférer à GetArgs() dans du code neuf : la boucle s'écrit depuis 0 sans piège. Pour le nom du paquet ou de l'application, appeler GetAppName() et jamais args[0].
@@ -196,6 +199,7 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @fn GetAppName
 			 * @brief Donne le nom de l'application.
 			 * @return Le nom de l'application.
 			 */
@@ -215,11 +219,13 @@ namespace nkentseu {
 	// -----------------------------------------------------------------------
 
 	/**
+	 * @typedef NkEntryAppDataUpdater
 	 * @brief Fonction qui ajuste les réglages d'AppData avant le démarrage du runtime.
 	 * @param data Réglages à modifier.
 	 */
 	using NkEntryAppDataUpdater = void (*)(NkAppData &);
 	/**
+	 * @fn NkSetEntryAppDataUpdater
 	 * @brief Pose la fonction qui ajuste AppData au démarrage ; la dernière posée remplace la précédente.
 	 * @param updater Fonction d'ajustement, ou nullptr pour aucune.
 	 * @note NkEntryAppDataAutoRegister l'appelle pendant l'initialisation statique de l'unité.
@@ -227,6 +233,7 @@ namespace nkentseu {
 	inline void NkSetEntryAppDataUpdater(NkEntryAppDataUpdater updater);
 
 	/**
+	 * @struct NkEntryAppDataAutoRegister
 	 * @brief Enregistre automatiquement un updater d'AppData pendant
 	 * l'initialisation statique du TU.
 	 *
@@ -241,6 +248,7 @@ namespace nkentseu {
 	};
 
 	/**
+	 * @fn NkEntryAppDataUpdaterSlot
 	 * @brief Donne l'emplacement qui garde la fonction d'ajustement d'AppData.
 	 * @return Une référence à l'emplacement, initialement nullptr.
 	 */
@@ -250,6 +258,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEntryAppDataOverrideSlot
 	 * @brief Donne l'emplacement qui garde l'AppData imposée par NkSetEntryAppData.
 	 * @return Une référence à cet AppData.
 	 */
@@ -259,6 +268,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEntryHasAppDataOverrideSlot
 	 * @brief Donne l'indicateur qui dit qu'une AppData a été imposée.
 	 * @return Une référence à l'indicateur, initialement faux.
 	 */
@@ -268,6 +278,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEntryRuntimeAppDataSlot
 	 * @brief Donne l'emplacement de l'AppData effectivement utilisée par le runtime démarré.
 	 * @return Une référence à cet AppData.
 	 */
@@ -281,6 +292,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkRegisterEntryAppDataUpdater
 	 * @brief Enregistre la fonction d'ajustement d'AppData ; équivalent de NkSetEntryAppDataUpdater.
 	 * @param updater Fonction d'ajustement.
 	 */
@@ -289,6 +301,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkSetEntryAppData
 	 * @brief Impose l'AppData de départ du runtime.
 	 * @param data AppData à utiliser à la place de celle par défaut.
 	 */
@@ -298,6 +311,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkClearEntryAppDataOverride
 	 * @brief Retire l'AppData imposée par NkSetEntryAppData.
 	 */
 	inline void NkClearEntryAppDataOverride() {
@@ -305,6 +319,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkBuildEntryAppData
 	 * @brief Construit l'AppData de départ : celle imposée, sinon celle par défaut, puis ajustée par la fonction d'ajustement.
 	 * @param defaultAppName Nom d'application utilisé quand aucun nom n'a été imposé ; nullptr ou vide pour aucun.
 	 * @return L'AppData à passer à NkInitialise.
@@ -324,6 +339,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkGetEntryRuntimeAppData
 	 * @brief Donne l'AppData effectivement utilisée par le runtime démarré.
 	 * @return L'AppData du runtime ; vide hors d'un runtime démarré.
 	 */
@@ -332,6 +348,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkApplyEntryAppName
 	 * @brief Fixe le nom d'application de l'état : celui du runtime, sinon le nom de repli.
 	 * @param state État de démarrage à compléter.
 	 * @param fallbackAppName Nom de repli quand le runtime n'en a pas ; nullptr ou vide pour aucun.
@@ -349,6 +366,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEntryRuntimeInit
 	 * @brief Démarre le runtime pour un point d'entrée : initialise le système mémoire puis NKWindow.
 	 * @param defaultAppName Nom d'application par défaut.
 	 * @return true si NKWindow a démarré ; en cas d'échec, le système mémoire est arrêté et le résultat est false.
@@ -367,6 +385,7 @@ namespace nkentseu {
 	}
 
 	/**
+	 * @fn NkEntryRuntimeShutdown
 	 * @brief Arrête le runtime : ferme NKWindow (idempotent), puis vide le système mémoire et le GC global.
 	 * @param reportLeaks true pour signaler les fuites mémoire.
 	 */
@@ -463,6 +482,7 @@ namespace nkentseu {
 // ---------------------------------------------------------------------------
 
 /**
+ * @fn nkmain
  * @brief Fonction utilisateur à implémenter : le programme commence ici, appelée par le point d'entrée de la plateforme.
  * @param state État de démarrage (arguments et poignées natives).
  * @return Le code de sortie du programme.

@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkUWPEventSystem.h
+ * @brief Données UWP du système d'événements (NkEventSystem).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkUWPEventSystem.h - UWP platform data for NkEventSystem

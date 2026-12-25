@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkAndroidEventSystem.h
+ * @brief Données Android du système d'événements (NkEventSystem) : des données seulement.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkAndroidEventSystem.h — Android platform data for NkEventSystem (data only)

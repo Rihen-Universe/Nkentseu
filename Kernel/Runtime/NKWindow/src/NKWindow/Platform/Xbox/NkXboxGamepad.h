@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkXboxGamepad.h
+ * @brief Gamepads Xbox (version de repli sûre).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkXboxGamepad.h - Xbox gamepad backend (safe fallback implementation)

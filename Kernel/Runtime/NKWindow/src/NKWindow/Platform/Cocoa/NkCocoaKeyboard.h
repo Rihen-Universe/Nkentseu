@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCocoaKeyboard.h
+ * @brief Clavier macOS : Cmd fait ce que Ctrl fait ailleurs pour les raccourcis.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkCocoaKeyboard.h — sur macOS, Cmd fait ce que Ctrl fait ailleurs

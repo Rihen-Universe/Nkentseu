@@ -91,6 +91,7 @@ namespace nkentseu {
 	namespace harmonydetail {
 
 		/**
+		 * @fn OnSurfaceCreatedCB
 		 * @brief Rappel du XComponent : la surface est créée ; transmis à NkHarmonyOnSurfaceCreated.
 		 * @param comp Composant natif XComponent.
 		 * @param window Fenêtre native (OHNativeWindow).
@@ -101,6 +102,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn OnSurfaceChangedCB
 		 * @brief Rappel du XComponent : la surface a changé ; transmis à NkHarmonyOnSurfaceChanged.
 		 * @param comp Composant natif XComponent.
 		 * @param window Fenêtre native (OHNativeWindow).
@@ -110,6 +112,7 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @fn OnSurfaceDestroyedCB
 		 * @brief Rappel du XComponent : la surface est détruite ; transmis à NkHarmonyOnSurfaceDestroyed.
 		 * @param comp Composant natif XComponent.
 		 * @param window Fenêtre native (OHNativeWindow).
@@ -128,6 +131,7 @@ namespace nkentseu {
 		// (NkAndroidEventSystem), pour que le code applicatif n'ait pas à savoir
 		// sur quelle plateforme il tourne.
 		/**
+		 * @fn OnDispatchTouchEventCB
 		 * @brief Rappel du XComponent : un événement tactile arrive ; produit les mêmes NkTouchBegin, Move, End et Cancel que le portage Android, pour que le code applicatif ignore la plateforme.
 		 * @param comp Composant natif XComponent.
 		 * @param window Fenêtre native (OHNativeWindow).
@@ -233,6 +237,7 @@ namespace nkentseu {
 	} // namespace harmonydetail
 
 	/**
+	 * @fn NkHarmonyRegisterXComponentCallbacks
 	 * @brief Enregistre les quatre rappels (surface créée, changée, détruite, toucher) auprès du XComponent.
 	 * @param xcomp Composant natif ; sans effet s'il est nul.
 	 * @note La structure de rappels est statique : le runtime garde son pointeur.
@@ -317,6 +322,7 @@ namespace {
 // symbole, le pointeur est nul et rien ne change (aucune dependance ajoutee).
 // ─────────────────────────────────────────────────────────────────────────────
 /**
+ * @fn NkHarmonyOnNapiInitExtra
  * @brief Crochet applicatif facultatif (symbole faible) : permet à l'application d'ajouter ses exports NAPI sans modifier ce header.
  * @param env Environnement NAPI.
  * @param exports Objet d'exports du module.
@@ -325,6 +331,7 @@ namespace {
 extern "C" void NkHarmonyOnNapiInitExtra(napi_env env, napi_value exports) __attribute__((weak));
 // (15/12/2026) Le meme crochet, pour NKCamera (NkHarmonyPhotoBridge.cpp) : le precedent appartient a l'application.
 /**
+ * @fn NkHarmonyOnNapiInitPhoto
  * @brief Même crochet faible, réservé à NKCamera (NkHarmonyPhotoBridge.cpp) ; le précédent appartient à l'application.
  * @param env Environnement NAPI.
  * @param exports Objet d'exports du module.
@@ -537,6 +544,7 @@ namespace {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * @fn NkHarmonyNapiInit
  * @brief Initialisation du module NAPI, appelée par le runtime au chargement de la .so : exporte le pont, branche les rappels du XComponent, puis démarre nkmain() dans un thread dédié.
  * @param env Environnement NAPI.
  * @param exports Objet d'exports du module.

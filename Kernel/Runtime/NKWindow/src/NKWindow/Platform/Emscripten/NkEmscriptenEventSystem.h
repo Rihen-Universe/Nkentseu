@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEmscriptenEventSystem.h
+ * @brief Données WASM (Emscripten) du système d'événements (NkEventSystem).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkEmscriptenEventSystem.h â€” WASM/Emscripten platform data for NkEventSystem

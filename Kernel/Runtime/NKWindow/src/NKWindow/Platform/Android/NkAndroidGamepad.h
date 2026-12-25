@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkAndroidGamepad.h
+ * @brief Gamepads Android, lus par les événements AInputEvent.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkAndroidGamepad.h - Android gamepad backend via AInputEvent

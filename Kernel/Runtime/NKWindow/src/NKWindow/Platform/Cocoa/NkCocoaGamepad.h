@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCocoaGamepad.h
+ * @brief Gamepads macOS (Cocoa).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkCocoaGamepad.h - Cocoa gamepad backend

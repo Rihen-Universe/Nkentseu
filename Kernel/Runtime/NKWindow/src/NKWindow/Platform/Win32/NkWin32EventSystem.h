@@ -17,6 +17,15 @@
 namespace nkentseu {
 
 	// WndProc Win32 — à enregistrer dans WNDCLASSEXW.lpfnWndProc
+	/**
+	 * @fn NkWin32WndProc
+	 * @brief Procédure de fenêtre Win32 de NKWindow, à mettre dans `WNDCLASSEXW.lpfnWndProc`.
+	 * @param hwnd La fenêtre qui reçoit le message.
+	 * @param msg Le code du message (WM_*).
+	 * @param wp Le premier paramètre du message.
+	 * @param lp Le second paramètre du message.
+	 * @return Le résultat du traitement du message, dont le sens dépend de `msg`.
+	 */
 	LRESULT CALLBACK NkWin32WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
 
 } // namespace nkentseu

@@ -1,4 +1,9 @@
 ﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEmscriptenWindow.h
+ * @brief Données WASM (Emscripten) de la fenêtre (NkWindow) : des données seulement.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkEmscriptenWindow.h â€” WASM/Emscripten platform data for NkWindow (data only)

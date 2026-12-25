@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkHarmonyWindow.h
+ * @brief Données HarmonyOS de la fenêtre (NkWindow).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkHarmonyWindow.h — HarmonyOS platform data for NkWindow

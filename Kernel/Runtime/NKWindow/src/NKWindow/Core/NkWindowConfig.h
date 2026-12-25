@@ -28,6 +28,7 @@
 namespace nkentseu {
 
 	/**
+	 * @struct NkWebInputOptions
 	 * @brief Options de capture des entrées pour le dorsal web (clavier, souris, toucher, raccourcis du navigateur, menu contextuel).
 	 * @ingroup NKWindow
 	 */
@@ -68,6 +69,7 @@ namespace nkentseu {
 	//   - Web : const char* (canvas selector alternatif)
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkNativeWindowOptions
 	 * @brief Options natives avancées de création de fenêtre, par poignées opaques valables pour tous les dorsaux.
 	 * @note Poignées externes : Windows HWND ; XLib ::Window ; XCB xcb_window_t ; Wayland (parent seulement) xdg_toplevel* ; macOS NSWindow* ; iOS UIWindow* (externe) et UIView* (parent) ; Android ANativeWindow* ; web const char* (sélecteur du canevas, par exemple "#canvas") ; UWP, Xbox et Noop : poignée opaque.
 	 * @note externalDisplayHandle ne sert que si besoin : XLib Display*, XCB xcb_connection_t*, Wayland wl_display*, macOS NSScreen*, iOS UIScreen* (création interne seulement), Android android_app* (facultatif), web sélecteur de canevas alternatif.
@@ -94,6 +96,7 @@ namespace nkentseu {
 	// donne les tailles qu'elle veut ; le systeme choisit celle qui lui convient.
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkWindowIconImage
 	 * @brief Une taille de l'icône de la fenêtre, en pixels bruts RGBA8 (lignes du haut vers le bas, alpha non prémultiplié).
 	 * @note Des pixels et non un fichier : NKWindow ne dépend pas de NKImage. L'application donne les tailles qu'elle veut, le système choisit celle qui lui convient.
 	 * @ingroup NKWindow
@@ -104,6 +107,7 @@ namespace nkentseu {
 			NkVector<uint8> pixels; ///< RGBA8, taille = width * height * 4
 
 			/**
+			 * @fn IsValid
 			 * @brief Dit si l'image est utilisable.
 			 * @return true si la largeur et la hauteur sont non nulles et que pixels contient exactement width * height * 4 octets.
 			 */
@@ -161,6 +165,7 @@ namespace nkentseu {
 	//    la ou il n'y a pas (ou plus) de fenetre native.
 	// -------------------------------------------------------------------------
 	/**
+	 * @struct NkWindowConfig
 	 * @brief Configuration de création d'une fenêtre, à remplir avant NkWindow::Create.
 	 * @note Contrat taille et position : width, height, minWidth, minHeight, maxWidth, maxHeight et NkWindow::GetSize/SetSize parlent de la zone client (c'est aussi la taille de la swapchain) ; x, y et NkWindow::GetPosition/SetPosition parlent du coin haut-gauche de la fenêtre, cadre compris. SetSize(GetSize()) est une identité, et la conversion client vers fenêtre n'existe qu'à un endroit par dorsal.
 	 * @note Un accesseur décrit le monde, pas la mémoire de NKWindow : IsAlwaysOnTop(), GetOpacity() et IsClickThrough() rendent false, 1.0 et false là où la propriété n'a pas été appliquée ou là où il n'y a pas de fenêtre native.
