@@ -119,13 +119,13 @@ namespace nkentseu {
 						info.Label = volumeName;
 
 						// Mapping du nom de FS vers NkFileSystemType
-						if (strcmp(fileSystemName, "NTFS") == 0) {
-							info.Type = NkFileSystemType::NK_NTFS;
-						} else if (strcmp(fileSystemName, "FAT32") == 0) {
-							info.Type = NkFileSystemType::NK_FAT32;
-						} else if (strcmp(fileSystemName, "exFAT") == 0) {
-							info.Type = NkFileSystemType::NK_EXFAT;
-						}
+						// CORRIGE 25/12/2026 : la correspondance est maintenant GetFileSystemTypeFromName (eprouvee sans
+						// disque) ; elle reconnait aussi les valeurs d'enumeration qui n'etaient jamais produites.
+						// Ancien code, garde :
+						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type = NkFileSystemType::NK_NTFS; }
+						//   else if (strcmp(fileSystemName, "FAT32") == 0) { info.Type = NkFileSystemType::NK_FAT32; }
+						//   else if (strcmp(fileSystemName, "exFAT") == 0) { info.Type = NkFileSystemType::NK_EXFAT; }
+						info.Type = GetFileSystemTypeFromName(fileSystemName);
 						// Autres types : restent NK_UNKNOW par défaut
 					}
 
@@ -331,7 +331,25 @@ namespace nkentseu {
 
 		// Application via SetFileAttributes (22/10 : API LARGE ; NkFsLarge.h)
 		const NkFsLarge l(path);
-		return l.ok && SetFileAttributesW(l.w, winAttrs) != 0;
+		// CORRIGÉ 25/12/2026 : winAttrs REMPLAÇAIT tous les attributs du fichier par les quatre gérés ici ; les autres
+		// (non indexé, temporaire, répertoire, point d'analyse...) étaient perdus. On part maintenant des attributs
+		// actuels, on retire les quatre gérés, puis on pose ceux demandés.
+		// Ancien code, gardé : return l.ok && SetFileAttributesW(l.w, winAttrs) != 0;
+		if (!l.ok) {
+			return false;
+		}
+		const DWORD current = GetFileAttributesW(l.w);
+		if (current != INVALID_FILE_ATTRIBUTES) {
+			const DWORD managed = FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE;
+			winAttrs |= (current & ~managed);
+			// SetFileAttributesW refuse un 0 nu : FILE_ATTRIBUTE_NORMAL quand plus rien n'est posé
+			if (winAttrs & ~static_cast<DWORD>(FILE_ATTRIBUTE_DIRECTORY)) {
+				winAttrs &= ~static_cast<DWORD>(FILE_ATTRIBUTE_NORMAL);
+			} else {
+				winAttrs |= FILE_ATTRIBUTE_NORMAL;
+			}
+		}
+		return SetFileAttributesW(l.w, winAttrs) != 0;
 #else
 		// POSIX : modification des permissions via chmod
 		struct stat st;
@@ -626,11 +644,78 @@ namespace nkentseu {
 		return GetAbsolutePath(path.CStr());
 	}
 
+	// CORRIGÉ 25/12/2026 : GetRelativePath ignorait `from` et rendait `to` tel quel (non implémenté).
+	// Le calcul est textuel, sans accès au disque : racines comparées (une lettre de lecteur sans casse sous
+	// Windows), composants communs retirés, un « .. » par composant restant de `from`, puis le reste de `to`.
+	// Racines différentes, ou un seul des deux chemins absolu : `to` est rendu tel quel, comme avant.
+	// Ancien code, gardé :
+	//   (void)from;
+	//   return NkString(to ? to : "");
+	namespace {
+		bool NkFsSameComponent(const NkString &a, const NkString &b) {
+#ifdef _WIN32
+			return _stricmp(a.CStr(), b.CStr()) == 0;
+#else
+			return strcmp(a.CStr(), b.CStr()) == 0;
+#endif
+		}
+
+		// Les composants d'un chemin déjà normalisé en « / », racine exclue ; « . » et les vides sont sautés.
+		void NkFsSplitComponents(const NkString &path, usize rootLength, NkVector<NkString> &out) {
+			const char *p = path.CStr() + rootLength;
+			while (*p) {
+				while (*p == '/') {
+					++p;
+				}
+				const char *begin = p;
+				while (*p && *p != '/') {
+					++p;
+				}
+				if (p > begin && !(p - begin == 1 && begin[0] == '.')) {
+					out.PushBack(NkString(begin, static_cast<usize>(p - begin)));
+				}
+			}
+		}
+	} // namespace
+
 	NkString NkFileSystem::GetRelativePath(const char *from, const char *to) {
-		// Implémentation basique : retourne 'to' tel quel
-		// Pour un calcul robuste, utiliser une bibliothèque de manipulation de chemins
-		(void)from;
-		return NkString(to ? to : "");
+		if (!to) {
+			return NkString();
+		}
+		if (!from || !from[0]) {
+			return NkString(to);
+		}
+		const NkPath pathFrom(from);
+		const NkPath pathTo(to);
+		const NkString rootFrom = pathFrom.GetRoot();
+		const NkString rootTo = pathTo.GetRoot();
+		if (rootFrom.Empty() != rootTo.Empty() || !NkFsSameComponent(rootFrom, rootTo)) {
+			return NkString(to);
+		}
+		NkVector<NkString> partsFrom;
+		NkVector<NkString> partsTo;
+		NkFsSplitComponents(pathFrom.ToString(), rootFrom.Length(), partsFrom);
+		NkFsSplitComponents(pathTo.ToString(), rootTo.Length(), partsTo);
+
+		usize common = 0;
+		while (common < partsFrom.Size() && common < partsTo.Size() &&
+			   NkFsSameComponent(partsFrom[common], partsTo[common])) {
+			++common;
+		}
+		NkString result;
+		for (usize i = common; i < partsFrom.Size(); ++i) {
+			if (!result.Empty()) {
+				result += "/";
+			}
+			result += "..";
+		}
+		for (usize i = common; i < partsTo.Size(); ++i) {
+			if (!result.Empty()) {
+				result += "/";
+			}
+			result += partsTo[i];
+		}
+		return result.Empty() ? NkString(".") : result;
 	}
 
 	NkString NkFileSystem::GetRelativePath(const NkPath &from, const NkPath &to) {
@@ -641,6 +726,29 @@ namespace nkentseu {
 	// =============================================================================
 	//  Implémentation : Informations sur le système de fichiers
 	// =============================================================================
+
+	NkFileSystemType NkFileSystem::GetFileSystemTypeFromName(const char *name) {
+		if (!name) return NkFileSystemType::NK_UNKNOW;
+		// Comparaison sans casse, sans dépendre d'une fonction propre à une plateforme
+		auto same = [](const char *a, const char *b) {
+			while (*a && *b) {
+				char ca = (*a >= 'A' && *a <= 'Z') ? static_cast<char>(*a + 32) : *a;
+				char cb = (*b >= 'A' && *b <= 'Z') ? static_cast<char>(*b + 32) : *b;
+				if (ca != cb) return false;
+				++a; ++b;
+			}
+			return *a == *b;
+		};
+		if (same(name, "NTFS")) return NkFileSystemType::NK_NTFS;
+		if (same(name, "FAT32")) return NkFileSystemType::NK_FAT32;
+		if (same(name, "exFAT")) return NkFileSystemType::NK_EXFAT;
+		if (same(name, "ext4")) return NkFileSystemType::NK_EXT4;
+		if (same(name, "ext3")) return NkFileSystemType::NK_EXT3;
+		if (same(name, "HFS") || same(name, "HFS+")) return NkFileSystemType::NK_HFS;
+		if (same(name, "APFS")) return NkFileSystemType::NK_APFS;
+		if (same(name, "NFS") || same(name, "SMB") || same(name, "CIFS")) return NkFileSystemType::NK_NETWORK;
+		return NkFileSystemType::NK_UNKNOW;
+	}
 
 	NkFileSystemType NkFileSystem::GetFileSystemType(const char *path) {
 		// Délégation à GetDriveInfo() qui détecte déjà le type de FS
