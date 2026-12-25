@@ -27,7 +27,7 @@
 //   - Triangulation en fan : valide UNIQUEMENT pour polygones convexes. Les
 //     formes concaves doivent etre pre-triangulees par l'appelant ou decoupees
 //     en plusieurs NkConvexShape.
-//   - Outline : un ruban de triangles (NK_TRIANGLES) d'epaisseur reelle, joint
+//   - Outline : un ruban de triangles (NK_PrimitiveType_Triangles) d'epaisseur reelle, joint
 //     en onglet a chaque coin (depuis le 2026-09-05, NkShape.cpp). Pas de
 //     joints arrondis ni biseautes.
 //   - Pas encore d'antialiasing dedie ; depend du MSAA du contexte.

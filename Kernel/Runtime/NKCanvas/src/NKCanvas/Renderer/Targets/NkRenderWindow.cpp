@@ -9,9 +9,9 @@
 // pas encore d'uniform `uModel` (a ajouter dans une passe ulterieure).
 //
 // SUPPORT PRIMITIVES (premiere passe)
-//   - NK_TRIANGLES         : pris en charge (identity indices).
-//   - NK_LINES / NK_POINTS : delegues a DrawLine / DrawPoint en boucle.
-//   - NK_TRIANGLE_STRIP / NK_TRIANGLE_FAN / NK_LINE_STRIP : TODO — l'appel
+//   - NK_PrimitiveType_Triangles         : pris en charge (identity indices).
+//   - NK_PrimitiveType_Lines / NK_PrimitiveType_Points : delegues a DrawLine / DrawPoint en boucle.
+//   - NK_PrimitiveType_Triangle_Strip / NK_PrimitiveType_Triangle_Fan / NK_PrimitiveType_Line_Strip : TODO — l'appel
 //     est ignore et un warning est emis (a implementer si refonte Pong en a
 //     besoin, sinon dans A.6 quand on aura NkRenderer2D facade).
 // =============================================================================
@@ -285,7 +285,7 @@ namespace nkentseu {
 		}
 
 		NkResizePolicy NkRenderWindow::GetResizePolicy() const {
-			return mRenderer ? mRenderer->GetResizePolicy() : NkResizePolicy::NK_FOLLOW_WINDOW;
+			return mRenderer ? mRenderer->GetResizePolicy() : NkResizePolicy::NK_ResizePolicy_Follow_Window;
 		}
 
 		NkVec2f NkRenderWindow::GetDesignSize() const {
@@ -326,7 +326,7 @@ namespace nkentseu {
 			}
 
 			switch (primitive) {
-				case NkPrimitiveType::NK_TRIANGLES: {
+				case NkPrimitiveType::NK_PrimitiveType_Triangles: {
 					// Identity indices : 0, 1, 2, …
 					ScratchIndices si;
 					uint32 *idx = si.Acquire(count);
@@ -335,7 +335,7 @@ namespace nkentseu {
 					mRenderer->DrawVertices(tv, count, idx, count, states.texture);
 					break;
 				}
-				case NkPrimitiveType::NK_POINTS: {
+				case NkPrimitiveType::NK_PrimitiveType_Points: {
 					for (uint32 i = 0; i < count; ++i) {
 						const NkVertex &v = tv[i];
 						const NkColor2D c{v.r, v.g, v.b, v.a};
@@ -343,7 +343,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NkPrimitiveType::NK_LINES: {
+				case NkPrimitiveType::NK_PrimitiveType_Lines: {
 					// Paires consecutives : (v[0],v[1]), (v[2],v[3]), …
 					const uint32 pairs = count / 2;
 					for (uint32 i = 0; i < pairs; ++i) {
@@ -354,7 +354,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NkPrimitiveType::NK_LINE_STRIP: {
+				case NkPrimitiveType::NK_PrimitiveType_Line_Strip: {
 					// Polyline continue : (v[0],v[1]), (v[1],v[2]), … (v[n-2],v[n-1]).
 					// count vertices -> count-1 segments.
 					for (uint32 i = 0; i + 1 < count; ++i) {
@@ -365,7 +365,7 @@ namespace nkentseu {
 					}
 					break;
 				}
-				case NkPrimitiveType::NK_TRIANGLE_STRIP: {
+				case NkPrimitiveType::NK_PrimitiveType_Triangle_Strip: {
 					// Triangle strip : (v[0],v[1],v[2]), (v[2],v[1],v[3]),
 					// (v[2],v[3],v[4]), … Winding alterne pour orientation
 					// coherente. count vertices -> count-2 triangles, soit
@@ -394,7 +394,7 @@ namespace nkentseu {
 					mRenderer->DrawVertices(expanded, triCount * 3, idx, triCount * 3, states.texture);
 					break;
 				}
-				case NkPrimitiveType::NK_TRIANGLE_FAN: {
+				case NkPrimitiveType::NK_PrimitiveType_Triangle_Fan: {
 					// Triangle fan : (v[0],v[1],v[2]), (v[0],v[2],v[3]), …
 					// count vertices -> count-2 triangles depuis v[0] central.
 					if (count < 3)

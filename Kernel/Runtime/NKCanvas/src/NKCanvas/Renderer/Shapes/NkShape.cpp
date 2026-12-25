@@ -3,7 +3,8 @@
 //
 // Pattern : on compose states.transform avec notre GetTransform() (transformable
 // herite), on triangule la liste de points en fan (convex only), puis on
-// submit en NK_TRIANGLES via target.Draw(raw vertices). Outline en ruban de NK_TRIANGLES (plus bas).
+// submit en NK_PrimitiveType_Triangles via target.Draw(raw vertices). Outline en ruban de
+// NK_PrimitiveType_Triangles (plus bas).
 // =============================================================================
 
 #include "NKCanvas/Renderer/Shapes/NkShape.h"
@@ -58,9 +59,9 @@ namespace nkentseu {
 			if (mTexture)
 				s.texture = mTexture;
 
-			// ── Fill (n >= 3 : aire pleine, NK_TRIANGLES list directe) ────────
+			// ── Fill (n >= 3 : aire pleine, NK_PrimitiveType_Triangles list directe) ────────
 			// On triangule en fan COTE NkShape (1 triangle = (p0, p_i, p_{i+1}))
-			// et on emet directement en NK_TRIANGLES. Pourquoi pas NK_TRIANGLE_FAN
+			// et on emet directement en NK_PrimitiveType_Triangles. Pourquoi pas NK_PrimitiveType_Triangle_Fan
 			// (n vertices, plus economique) ? Car NkRenderWindow::Draw raw fait
 			// une expansion TRIANGLE_FAN -> TRIANGLES dans un buffer scratch
 			// local au switch ; si le backend batch lazyement ce buffer (et ne
@@ -92,19 +93,19 @@ namespace nkentseu {
 					v[w++] = MakeVertex(p1, mFillColor, uv1.x, uv1.y);
 					v[w++] = MakeVertex(p2, mFillColor, uv2.x, uv2.y);
 				}
-				target.Draw(v, vertCount, NkPrimitiveType::NK_TRIANGLES, s);
+				target.Draw(v, vertCount, NkPrimitiveType::NK_PrimitiveType_Triangles, s);
 			}
 
 			// ── Contour : un ruban de triangles, donc une epaisseur reelle ─────
 			//
-			// Le contour partait en NK_LINE_STRIP, et l'epaisseur etait PERDUE :
+			// Le contour partait en NK_PrimitiveType_Line_Strip, et l'epaisseur etait PERDUE :
 			// NkRenderWindow::Draw traduit chaque segment par DrawLine(..., 1.f),
 			// avec 1 en dur. SetOutlineThickness(4.f) et SetOutlineThickness(0.1f)
 			// rendaient donc exactement le meme trait d'un pixel, et seul le test
 			// « > 0 » comptait. Constate le 2026-09-05.
 			//
 			// Le ruban corrige au passage un second defaut sans rapport apparent :
-			// NkRenderTexture::Draw ne sait traiter que NK_TRIANGLES, donc le
+			// NkRenderTexture::Draw ne sait traiter que NK_PrimitiveType_Triangles, donc le
 			// contour de toute forme disparaissait silencieusement des qu'on
 			// rendait dans une texture. En triangles, il survit.
 			//
@@ -178,7 +179,7 @@ namespace nkentseu {
 				if (k > 0) {
 					NkRenderStates outlineStates = s;
 					outlineStates.texture = nullptr; // l'outline ne texture pas
-					target.Draw(v, k, NkPrimitiveType::NK_TRIANGLES, outlineStates);
+					target.Draw(v, k, NkPrimitiveType::NK_PrimitiveType_Triangles, outlineStates);
 				}
 			}
 		}

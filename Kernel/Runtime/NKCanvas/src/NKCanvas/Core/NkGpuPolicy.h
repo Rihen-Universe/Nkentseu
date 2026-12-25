@@ -36,8 +36,9 @@ namespace nkentseu {
 			 * @brief Dit si un identifiant de fabricant PCI (DXGI, Vulkan) correspond au fabricant voulu.
 			 * @param pciVendorId L'identifiant PCI du fabricant (par exemple 0x10DE pour Nvidia ; AMD accepte 0x1002 et
 			 *                    0x1022).
-			 * @param vendor Le fabricant voulu ; NK_ANY accepte tout.
-			 * @return Vrai si l'identifiant correspond, toujours vrai pour NK_ANY ; faux pour une valeur inconnue.
+			 * @param vendor Le fabricant voulu ; NK_GpuVendor_Any accepte tout.
+			 * @return Vrai si l'identifiant correspond, toujours vrai pour NK_GpuVendor_Any ; faux pour une valeur
+			 *        inconnue.
 			 */
 			static bool MatchesVendorPciId(uint32 pciVendorId, NkGpuVendor vendor);
 

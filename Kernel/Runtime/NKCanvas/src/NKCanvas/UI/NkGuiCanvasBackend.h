@@ -539,7 +539,7 @@ namespace nkentseu {
 					// de police à une autre taille = zoom / DPI). Sinon Update() déborderait l'ancienne taille.
 					auto &alloc = memory::NkGetDefaultAllocator();
 					const renderer::NkTextureFilter filter =
-						mTextSmoothingOff ? renderer::NkTextureFilter::NK_NEAREST : renderer::NkTextureFilter::NK_LINEAR;
+						mTextSmoothingOff ? renderer::NkTextureFilter::NK_TextureFilter_Nearest : renderer::NkTextureFilter::NK_TextureFilter_Linear;
 					if (!ft) {
 						mFonts.PushBack(FontTex{texId, nullptr, 0, 0});
 						ft = &mFonts[mFonts.Size() - 1u];
@@ -560,7 +560,7 @@ namespace nkentseu {
 							ft->tex = nullptr;
 							return false;
 						}
-						// (antialiasing-2) le filtre suit le texte coupe (avant : NK_LINEAR, toujours)
+						// (antialiasing-2) le filtre suit le texte coupe (avant : NK_TextureFilter_Linear, toujours)
 						ft->tex->SetFilter(filter);
 						ft->w = w;
 						ft->h = h;
@@ -699,7 +699,7 @@ namespace nkentseu {
 					p->line += lines;
 					if (p->line < p->h)
 						return 0;
-					ft->tex->SetFilter(p->cut ? renderer::NkTextureFilter::NK_NEAREST : renderer::NkTextureFilter::NK_LINEAR);
+					ft->tex->SetFilter(p->cut ? renderer::NkTextureFilter::NK_TextureFilter_Nearest : renderer::NkTextureFilter::NK_TextureFilter_Linear);
 					ReleaseAtlas(p);
 					p = nullptr;
 					return 1;
@@ -760,7 +760,7 @@ namespace nkentseu {
 							alloc.Delete(tex);
 							return false;
 						}
-						tex->SetFilter(renderer::NkTextureFilter::NK_LINEAR);
+						tex->SetFilter(renderer::NkTextureFilter::NK_TextureFilter_Linear);
 						mImages.PushBack(ImgTex{texId, tex});
 						return true;
 					}
@@ -777,7 +777,7 @@ namespace nkentseu {
 							alloc.Delete(tex);
 							return false;
 						}
-						tex->SetFilter(renderer::NkTextureFilter::NK_LINEAR);
+						tex->SetFilter(renderer::NkTextureFilter::NK_TextureFilter_Linear);
 						mImages.PushBack(ImgTex{texId, tex});
 						if (!inTwoPasses)
 							return true;
@@ -1042,22 +1042,22 @@ namespace nkentseu {
 						// 2026-09-04 : le mode de melange de la commande -> l'etat du dorsal
 						switch (dc.blend) {
 							case nkgui::NkGuiBlend::Multiply:
-								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_MULTIPLY);
+								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Multiply);
 								break;
 							case nkgui::NkGuiBlend::Screen:
-								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_SCREEN);
+								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Screen);
 								break;
 							case nkgui::NkGuiBlend::Darken:
-								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_DARKEN);
+								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Darken);
 								break;
 							case nkgui::NkGuiBlend::Lighten:
-								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_LIGHTEN);
+								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Lighten);
 								break;
 							case nkgui::NkGuiBlend::PlusLighter:
-								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_PLUS_LIGHTER);
+								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Plus_Lighter);
 								break;
 							default:
-								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_ALPHA);
+								mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Alpha);
 								break;
 						}
 
@@ -1236,7 +1236,7 @@ namespace nkentseu {
 							hPost = NkChrono();
 						}
 					}
-					mRenderer->SetBlendMode(renderer::NkBlendMode::NK_ALPHA); // ce qui suit repart en alpha
+					mRenderer->SetBlendMode(renderer::NkBlendMode::NK_BlendMode_Alpha); // ce qui suit repart en alpha
 					if (rel.active) {
 						if (rel.end)
 							rel.driver += hPost.Elapsed().ToSeconds() * 1000.0;

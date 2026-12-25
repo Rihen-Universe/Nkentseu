@@ -13,7 +13,7 @@
 // LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN).
 //
 // USAGE
-//   NkVertexArray va(NkPrimitiveType::NK_TRIANGLES, 6);
+//   NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 6);
 //   va[0] = NkVertex{ 0.f, 0.f,  0.f, 0.f,  255, 0, 0, 255};
 //   va[1] = NkVertex{50.f, 0.f,  1.f, 0.f,  0, 255, 0, 255};
 //   ... // 4 vertices restants
@@ -70,7 +70,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Le type de primitive du tableau.
-				 * @return Le type de primitive (NK_TRIANGLES par défaut).
+				 * @return Le type de primitive (NK_PrimitiveType_Triangles par défaut).
 				 */
 				NkPrimitiveType GetPrimitiveType() const noexcept {
 					return mPrimitive;
@@ -193,7 +193,7 @@ namespace nkentseu {
 
 			private:
 				NkVector<NkVertex> mVertices;
-				NkPrimitiveType mPrimitive{NkPrimitiveType::NK_TRIANGLES};
+				NkPrimitiveType mPrimitive{NkPrimitiveType::NK_PrimitiveType_Triangles};
 		};
 
 	} // namespace renderer

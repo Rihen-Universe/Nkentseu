@@ -235,8 +235,8 @@ namespace nkentseu {
 		desc.api = NkGraphicsApi::NK_GFX_API_WEBGL;
 		desc.opengl.majorVersion = 3; // WebGL2 ~ GLES 3.0
 		desc.opengl.minorVersion = 0;
-		desc.opengl.profile = NkGLProfile::ES;
-		desc.opengl.contextFlags = NkGLContextFlags::NoneFlag;
+		desc.opengl.profile = NkGLProfile::NK_GLProfile_ES;
+		desc.opengl.contextFlags = NkGLContextFlags::NK_GLContextFlags_None;
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
 		desc = NkContextDesc::MakeOpenGLES(3, 0);
 #else
@@ -245,7 +245,7 @@ namespace nkentseu {
 #endif
 		desc.opengl.msaaSamples = 4;
 		desc.opengl.srgbFramebuffer = true;
-		desc.opengl.swapInterval = NkGLSwapInterval::AdaptiveVSync;
+		desc.opengl.swapInterval = NkGLSwapInterval::NK_GLSwapInterval_Adaptive_VSync;
 
 		// Personnaliser le PIXELFORMATDESCRIPTOR bootstrap (optionnel)
 		// desc.opengl.wglFallback = NkWGLFallbackPixelFormat::Standard(); // déjà par défaut

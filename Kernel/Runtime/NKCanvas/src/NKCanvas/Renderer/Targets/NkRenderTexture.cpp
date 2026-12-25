@@ -203,7 +203,7 @@ namespace nkentseu {
 			// Note : NkRenderWindow:Draw gere les conversions strip/fan vers
 			// TRIANGLES. Ici on prend le chemin court (TRIANGLES uniquement)
 			// pour rester simple ; l'extension viendra si necessaire.
-			if (primitive == NkPrimitiveType::NK_TRIANGLES) {
+			if (primitive == NkPrimitiveType::NK_PrimitiveType_Triangles) {
 				// Stack indices identity (max 256, sinon fallback heap a faire).
 				uint32 idxStack[256];
 				if (count <= 256) {

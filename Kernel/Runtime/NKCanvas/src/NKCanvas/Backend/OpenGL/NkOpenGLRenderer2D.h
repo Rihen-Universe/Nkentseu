@@ -70,16 +70,16 @@ namespace nkentseu {
 				 */
 				static void DeleteGLTexture(uint32 id);
 				/**
-				 * @brief Change le filtrage d'une texture : NkTextureFilter::NK_NEAREST donne le plus proche et ignore
-				 *        les niveaux de détail ; sinon le filtrage est linéaire, et trilinéaire si la texture a des
-				 *        niveaux.
+				 * @brief Change le filtrage d'une texture : NkTextureFilter::NK_TextureFilter_Nearest donne le plus
+				 *        proche et ignore les niveaux de détail ; sinon le filtrage est linéaire, et trilinéaire si la
+				 *        texture a des niveaux.
 				 * @param id Le nom de texture OpenGL.
 				 * @param filter Le filtrage voulu.
 				 */
 				static void SetGLTextureFilter(uint32 id, NkTextureFilter filter);
 				/**
-				 * @brief Change la répétition d'une texture sur les deux axes : NkTextureWrap::NK_REPEAT,
-				 *        NkTextureWrap::NK_MIRROR_REPEAT, sinon bornée au bord.
+				 * @brief Change la répétition d'une texture sur les deux axes : NkTextureWrap::NK_TextureWrap_Repeat,
+				 *        NkTextureWrap::NK_TextureWrap_Mirror_Repeat, sinon bornée au bord.
 				 * @param id Le nom de texture OpenGL.
 				 * @param wrap La répétition voulue.
 				 */
@@ -220,7 +220,7 @@ namespace nkentseu {
 				int32 mUniformTex = -1;	 // uniform location: u_Texture
 
 				uint32 mLastBoundTexId = 0;
-				NkBlendMode mLastBlend = NkBlendMode::NK_NONE;
+				NkBlendMode mLastBlend = NkBlendMode::NK_BlendMode_None;
 
 				// 1x1 white texture used for untextured geometry
 				uint32 mWhiteTexId = 0;

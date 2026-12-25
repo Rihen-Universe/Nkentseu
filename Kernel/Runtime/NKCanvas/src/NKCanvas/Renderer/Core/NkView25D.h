@@ -49,9 +49,10 @@
 //    projection oblique parallèle (la lumière est supposée infiniment lointaine).
 //
 // ADAPTATION À L'ÉCRAN. NkResizePolicy (même en-tête que NkView2D) nomme cinq réponses à « que devient l'image quand la
-// fenêtre change de forme » ; aucune ne convient telle quelle ici : les bandes noires de NK_FIT_LETTERBOX seraient
-// laides. `Adapt` fait NK_FIT_LETTERBOX (rapport conservé, tout le monde de référence visible) mais REMPLIT les bandes en
-// montrant plus de monde (herbe) au lieu de noir : l'échelle est min(W / refW, H / refH) et la zone visible s'étend sur
+// fenêtre change de forme » ; aucune ne convient telle quelle ici : les bandes noires de
+// NK_ResizePolicy_Fit_Letterbox seraient laides. `Adapt` fait NK_ResizePolicy_Fit_Letterbox (rapport conservé, tout le
+// monde de référence visible) mais REMPLIT les bandes en montrant plus de monde (herbe) au lieu de noir : l'échelle est
+// min(W / refW, H / refH) et la zone visible s'étend sur
 // l'autre axe. Le jeu n'a ainsi qu'une seule échelle, celle de la vue.
 #pragma once
 #include "NKMath/NKMath.h"

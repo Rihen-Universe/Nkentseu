@@ -152,8 +152,8 @@ namespace nkentseu {
 			// Mapping NkTextureFilter/NkTextureWrap -> Vk : disponibles si on
 			// bascule un jour sur un sampler par texture (sSampler est immutable
 			// dans cette version, voir SetVulkanTextureFilter/Wrap).
-			//   NkTextureFilter::NK_NEAREST -> VK_FILTER_NEAREST (sinon LINEAR)
-			//   NkTextureWrap::NK_REPEAT/MIRROR_REPEAT/CLAMP
+			//   NkTextureFilter::NK_TextureFilter_Nearest -> VK_FILTER_NEAREST (sinon LINEAR)
+			//   NkTextureWrap::NK_TextureWrap_Repeat/Mirror_Repeat/Clamp
 			//   -> VK_SAMPLER_ADDRESS_MODE_REPEAT/MIRRORED_REPEAT/CLAMP_TO_EDGE
 
 			// Upload sync : un-shot command buffer, queueSubmit + queueWaitIdle.
@@ -1156,19 +1156,19 @@ namespace nkentseu {
 		// =============================================================================
 		VkPipeline NkVulkanRenderer2D::GetPipelineForBlend(NkBlendMode mode) {
 			switch (mode) {
-				case NkBlendMode::NK_ADD:
+				case NkBlendMode::NK_BlendMode_Add:
 					return mPipeAdd;
-				case NkBlendMode::NK_MULTIPLY:
+				case NkBlendMode::NK_BlendMode_Multiply:
 					return mPipeMul;
-				case NkBlendMode::NK_NONE:
+				case NkBlendMode::NK_BlendMode_None:
 					return mPipeNone;
-				case NkBlendMode::NK_SCREEN:
+				case NkBlendMode::NK_BlendMode_Screen:
 					return mPipeScreen;
-				case NkBlendMode::NK_DARKEN:
+				case NkBlendMode::NK_BlendMode_Darken:
 					return mPipeDarken;
-				case NkBlendMode::NK_LIGHTEN:
+				case NkBlendMode::NK_BlendMode_Lighten:
 					return mPipeLighten;
-				case NkBlendMode::NK_PLUS_LIGHTER:
+				case NkBlendMode::NK_BlendMode_Plus_Lighter:
 					return mPipePlus;
 				default:
 					return mPipeAlpha;

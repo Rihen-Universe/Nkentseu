@@ -101,7 +101,7 @@ namespace nkentseu {
 				// Scan-line rasterizer SIMD + BGRA-direct
 				void RasterizeTriangle(NkSoftwareFramebuffer &fb, const NkVertex2D &v0, const NkVertex2D &v1,
 									   const NkVertex2D &v2, const NkTexture *tex,
-									   NkBlendMode blendMode = NkBlendMode::NK_ALPHA);
+									   NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Alpha);
 		};
 
 	} // namespace renderer

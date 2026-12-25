@@ -66,8 +66,8 @@ namespace nkentseu {
 				ID3D11Texture2D *texture = nullptr;
 				ID3D11ShaderResourceView *srv = nullptr;
 				ID3D11SamplerState *sampler = nullptr;
-				NkTextureFilter filter = NkTextureFilter::NK_LINEAR;
-				NkTextureWrap wrap = NkTextureWrap::NK_CLAMP;
+				NkTextureFilter filter = NkTextureFilter::NK_TextureFilter_Linear;
+				NkTextureWrap wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 				uint32 width = 0;
 				uint32 height = 0;
 		};
@@ -123,17 +123,17 @@ namespace nkentseu {
 			}
 
 			D3D11_SAMPLER_DESC sd{};
-			sd.Filter = (e->filter == NkTextureFilter::NK_NEAREST) ? D3D11_FILTER_MIN_MAG_MIP_POINT
+			sd.Filter = (e->filter == NkTextureFilter::NK_TextureFilter_Nearest) ? D3D11_FILTER_MIN_MAG_MIP_POINT
 																   : D3D11_FILTER_MIN_MAG_MIP_LINEAR;
 			D3D11_TEXTURE_ADDRESS_MODE addr = D3D11_TEXTURE_ADDRESS_CLAMP;
-			if (e->wrap == NkTextureWrap::NK_REPEAT)
+			if (e->wrap == NkTextureWrap::NK_TextureWrap_Repeat)
 				addr = D3D11_TEXTURE_ADDRESS_WRAP;
-			else if (e->wrap == NkTextureWrap::NK_MIRROR_REPEAT)
+			else if (e->wrap == NkTextureWrap::NK_TextureWrap_Mirror_Repeat)
 				addr = D3D11_TEXTURE_ADDRESS_MIRROR;
 			sd.AddressU = sd.AddressV = sd.AddressW = addr;
 			sd.MinLOD = 0.f;
 			// (mips-1) « au plus proche » ignore les niveaux reduits : le pixel art reste net (sans niveaux : sans effet)
-			sd.MaxLOD = (e->filter == NkTextureFilter::NK_NEAREST) ? 0.f : D3D11_FLOAT32_MAX;
+			sd.MaxLOD = (e->filter == NkTextureFilter::NK_TextureFilter_Nearest) ? 0.f : D3D11_FLOAT32_MAX;
 			gDX11Registry.device->CreateSamplerState(&sd, &e->sampler);
 		}
 
@@ -189,8 +189,8 @@ namespace nkentseu {
 			e->srv = srv;
 			e->width = w;
 			e->height = h;
-			e->filter = NkTextureFilter::NK_LINEAR;
-			e->wrap = NkTextureWrap::NK_CLAMP;
+			e->filter = NkTextureFilter::NK_TextureFilter_Linear;
+			e->wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 			DX11_RebuildSampler(e);
 
 			gDX11Registry.entries.PushBack(e);
@@ -560,25 +560,25 @@ namespace nkentseu {
 			mLastBlend = mode;
 			const float factor[4] = {0, 0, 0, 0};
 			switch (mode) {
-				case NkBlendMode::NK_ALPHA:
+				case NkBlendMode::NK_BlendMode_Alpha:
 					mDevCtx->OMSetBlendState(mBlendAlpha.Get(), factor, 0xFFFFFFFF);
 					break;
-				case NkBlendMode::NK_ADD:
+				case NkBlendMode::NK_BlendMode_Add:
 					mDevCtx->OMSetBlendState(mBlendAdd.Get(), factor, 0xFFFFFFFF);
 					break;
-				case NkBlendMode::NK_MULTIPLY:
+				case NkBlendMode::NK_BlendMode_Multiply:
 					mDevCtx->OMSetBlendState(mBlendMul.Get(), factor, 0xFFFFFFFF);
 					break;
-				case NkBlendMode::NK_SCREEN:
+				case NkBlendMode::NK_BlendMode_Screen:
 					mDevCtx->OMSetBlendState(mBlendScreen.Get(), factor, 0xFFFFFFFF);
 					break;
-				case NkBlendMode::NK_DARKEN:
+				case NkBlendMode::NK_BlendMode_Darken:
 					mDevCtx->OMSetBlendState(mBlendDarken.Get(), factor, 0xFFFFFFFF);
 					break;
-				case NkBlendMode::NK_LIGHTEN:
+				case NkBlendMode::NK_BlendMode_Lighten:
 					mDevCtx->OMSetBlendState(mBlendLighten.Get(), factor, 0xFFFFFFFF);
 					break;
-				case NkBlendMode::NK_PLUS_LIGHTER:
+				case NkBlendMode::NK_BlendMode_Plus_Lighter:
 					mDevCtx->OMSetBlendState(mBlendPlus.Get(), factor, 0xFFFFFFFF);
 					break;
 				default:
@@ -610,8 +610,8 @@ namespace nkentseu {
 			mDevCtx->VSSetConstantBuffers(0, 1, cbs);
 			ID3D11SamplerState *samp[] = {mSamplerLinear.Get()};
 			mDevCtx->PSSetSamplers(0, 1, samp);
-			mLastBlend = NkBlendMode::NK_NONE;
-			ApplyBlendMode(NkBlendMode::NK_ALPHA);
+			mLastBlend = NkBlendMode::NK_BlendMode_None;
+			ApplyBlendMode(NkBlendMode::NK_BlendMode_Alpha);
 		}
 
 		// =============================================================================
@@ -771,8 +771,8 @@ namespace nkentseu {
 			te->srv = srv;
 			te->width = w;
 			te->height = h;
-			te->filter = NkTextureFilter::NK_LINEAR;
-			te->wrap = NkTextureWrap::NK_CLAMP;
+			te->filter = NkTextureFilter::NK_TextureFilter_Linear;
+			te->wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 			DX11_RebuildSampler(te);
 			gDX11Registry.entries.PushBack(te);
 			const uint32 colorId = (uint32)gDX11Registry.entries.Size(); // 1-based

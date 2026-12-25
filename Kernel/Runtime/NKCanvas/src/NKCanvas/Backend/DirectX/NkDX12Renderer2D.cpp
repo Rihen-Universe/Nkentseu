@@ -74,8 +74,8 @@ namespace nkentseu {
 				ID3D12Resource *resource = nullptr;	  // tex2D dans DEFAULT heap
 				ID3D12Resource *uploadHeap = nullptr; // upload heap conserve pour Update
 				uint32 srvIndex = 0;				  // slot dans gDX12Registry.srvHeap
-				NkTextureFilter filter = NkTextureFilter::NK_LINEAR;
-				NkTextureWrap wrap = NkTextureWrap::NK_CLAMP;
+				NkTextureFilter filter = NkTextureFilter::NK_TextureFilter_Linear;
+				NkTextureWrap wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 				uint32 width = 0;
 				uint32 height = 0;
 				uint32 uploadRowPitch = 0; // pitch aligne 256 (D3D12_TEXTURE_DATA_PITCH_ALIGNMENT)
@@ -330,8 +330,8 @@ namespace nkentseu {
 			entry->resource = tex;
 			entry->uploadHeap = upload;
 			entry->srvIndex = srvSlot;
-			entry->filter = NkTextureFilter::NK_LINEAR;
-			entry->wrap = NkTextureWrap::NK_CLAMP;
+			entry->filter = NkTextureFilter::NK_TextureFilter_Linear;
+			entry->wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 			entry->width = w;
 			entry->height = h;
 			entry->uploadRowPitch = footprint.Footprint.RowPitch;
@@ -1199,25 +1199,25 @@ namespace nkentseu {
 
 				ID3D12PipelineState *pso = nullptr;
 				switch (group.blendMode) {
-					case NkBlendMode::NK_ADD:
+					case NkBlendMode::NK_BlendMode_Add:
 						pso = mPSOAdd.Get();
 						break;
-					case NkBlendMode::NK_MULTIPLY:
+					case NkBlendMode::NK_BlendMode_Multiply:
 						pso = mPSOMul.Get();
 						break;
-					case NkBlendMode::NK_NONE:
+					case NkBlendMode::NK_BlendMode_None:
 						pso = mPSONone.Get();
 						break;
-					case NkBlendMode::NK_SCREEN:
+					case NkBlendMode::NK_BlendMode_Screen:
 						pso = mPSOScreen.Get();
 						break;
-					case NkBlendMode::NK_DARKEN:
+					case NkBlendMode::NK_BlendMode_Darken:
 						pso = mPSODarken.Get();
 						break;
-					case NkBlendMode::NK_LIGHTEN:
+					case NkBlendMode::NK_BlendMode_Lighten:
 						pso = mPSOLighten.Get();
 						break;
-					case NkBlendMode::NK_PLUS_LIGHTER:
+					case NkBlendMode::NK_BlendMode_Plus_Lighter:
 						pso = mPSOPlus.Get();
 						break;
 					default:

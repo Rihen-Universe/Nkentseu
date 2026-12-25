@@ -595,9 +595,9 @@ namespace nkentseu {
 			if (card != nullptr && card[0] != '\0') {
 				const NkString v(card);
 				if (v == "integree" || v == "economie") {
-					desc.gpu.preference = NkGpuPreference::NK_LOW_POWER;
+					desc.gpu.preference = NkGpuPreference::NK_GpuPreference_Low_Power;
 				} else if (v == "performance" || v == "dediee") {
-					desc.gpu.preference = NkGpuPreference::NK_HIGH_PERFORMANCE;
+					desc.gpu.preference = NkGpuPreference::NK_GpuPreference_High_Performance;
 				} else if (card[0] >= '0' && card[0] <= '9') {
 					desc.gpu.adapterIndex = v.ToInt32();
 				} else {
@@ -613,7 +613,7 @@ namespace nkentseu {
 				desc.dx12.vsync = false;
 				desc.vulkan.vsync = false;
 				desc.metal.vsync = false;
-				desc.opengl.swapInterval = NkGLSwapInterval::Immediate;
+				desc.opengl.swapInterval = NkGLSwapInterval::NK_GLSwapInterval_Immediate;
 				logger.Info("[nkcanvasapp] NK_SANS_VSYNC=1 : sans synchro verticale");
 			}
 		}
@@ -1075,10 +1075,10 @@ namespace nkentseu {
 			const bool allume = NkAndroidEcranAllume(nk_android_global_app, &horsService);
 			// ⚠️ « je n'ai pas pu demander » n'est pas « l'ecran est allume ».
 			// Les confondre ferait passer un echec de mesure pour un fait.
-			mPauseReason = horsService ? Reason::UNKNOWN
-									   : (allume ? Reason::FOREGROUND_LOST : Reason::SCREEN_OFF);
+			mPauseReason = horsService ? Reason::NK_Reason_Unknown
+									   : (allume ? Reason::NK_Reason_Foreground_Lost : Reason::NK_Reason_Screen_Off);
 #else
-			mPauseReason = Reason::FOREGROUND_LOST;
+			mPauseReason = Reason::NK_Reason_Foreground_Lost;
 #endif
 		}
 

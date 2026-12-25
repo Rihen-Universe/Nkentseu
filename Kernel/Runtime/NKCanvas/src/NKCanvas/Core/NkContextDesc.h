@@ -16,25 +16,25 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGpuPreference : uint8 {
-		NK_DEFAULT = 0,
-		NK_LOW_POWER = 1,
-		NK_HIGH_PERFORMANCE = 2,
+		NK_GpuPreference_Default = 0,
+		NK_GpuPreference_Low_Power = 1,
+		NK_GpuPreference_High_Performance = 2,
 	};
 
 	/**
-	 * @brief Le fabricant de carte préféré ; NK_ANY accepte tout. Il est comparé aux identifiants PCI par
+	 * @brief Le fabricant de carte préféré ; NK_GpuVendor_Any accepte tout. Il est comparé aux identifiants PCI par
 	 *        NkGpuPolicy::MatchesVendorPciId.
 	 * @ingroup CanvasModule
 	 */
 	enum class NkGpuVendor : uint8 {
-		NK_ANY = 0,
-		NK_NVIDIA = 1,
-		NK_AMD = 2,
-		NK_INTEL = 3,
-		NK_ARM = 4,
-		NK_QUALCOMM = 5,
-		NK_APPLE = 6,
-		NK_MICROSOFT = 7,
+		NK_GpuVendor_Any = 0,
+		NK_GpuVendor_Nvidia = 1,
+		NK_GpuVendor_Amd = 2,
+		NK_GpuVendor_Intel = 3,
+		NK_GpuVendor_ARM = 4,
+		NK_GpuVendor_Qualcomm = 5,
+		NK_GpuVendor_Apple = 6,
+		NK_GpuVendor_Microsoft = 7,
 	};
 
 	/**
@@ -43,9 +43,9 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkGpuSelectionDesc {
-			NkGpuPreference preference = NkGpuPreference::NK_DEFAULT;
+			NkGpuPreference preference = NkGpuPreference::NK_GpuPreference_Default;
 			int32 adapterIndex = -1; // -1  =  auto
-			NkGpuVendor vendorPreference = NkGpuVendor::NK_ANY;
+			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
 			bool allowSoftwareAdapter = true;
 			bool enableOpenGLPlatformHints = true;
 	};

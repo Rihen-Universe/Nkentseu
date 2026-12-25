@@ -32,11 +32,11 @@ namespace nkentseu {
 
 		static DXGI_GPU_PREFERENCE ToDxgiPreference(NkGpuPreference preference) {
 			switch (preference) {
-				case NkGpuPreference::NK_LOW_POWER:
+				case NkGpuPreference::NK_GpuPreference_Low_Power:
 					return DXGI_GPU_PREFERENCE_MINIMUM_POWER;
-				case NkGpuPreference::NK_HIGH_PERFORMANCE:
+				case NkGpuPreference::NK_GpuPreference_High_Performance:
 					return DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE;
-				case NkGpuPreference::NK_DEFAULT:
+				case NkGpuPreference::NK_GpuPreference_Default:
 				default:
 					return DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE;
 			}
@@ -105,11 +105,11 @@ namespace nkentseu {
 				byEnum.Reset();
 			}
 
-			if (vendorPref != NkGpuVendor::NK_ANY) {
+			if (vendorPref != NkGpuVendor::NK_GpuVendor_Any) {
 				NK_DX12_LOG("No adapter matched vendor=%s; retrying without vendor filter\n",
 							NkGpuPolicy::VendorName(vendorPref));
 				NkContextDesc fallbackDesc = contextDesc;
-				fallbackDesc.gpu.vendorPreference = NkGpuVendor::NK_ANY;
+				fallbackDesc.gpu.vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
 				return PickDx12Adapter(factory, fallbackDesc, dx12Desc, outAdapter, outDesc, outIndex);
 			}
 			return false;

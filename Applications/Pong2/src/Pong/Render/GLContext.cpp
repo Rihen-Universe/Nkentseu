@@ -120,8 +120,8 @@ namespace nkentseu {
 			desc.api = NkGraphicsApi::NK_GFX_API_WEBGL;
 			desc.opengl.majorVersion = 3;
 			desc.opengl.minorVersion = 0;
-			desc.opengl.profile = NkGLProfile::ES;
-			desc.opengl.contextFlags = NkGLContextFlags::NoneFlag;
+			desc.opengl.profile = NkGLProfile::NK_GLProfile_ES;
+			desc.opengl.contextFlags = NkGLContextFlags::NK_GLContextFlags_None;
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
 			// GLES 3.0 — compatible avec Android API 24+ et Mesa Wayland.
 			desc = NkContextDesc::MakeOpenGLES(3, 0);
@@ -134,7 +134,7 @@ namespace nkentseu {
 			// Options communes : MSAA, sRGB, VSync adaptatif.
 			desc.opengl.msaaSamples = 4;
 			desc.opengl.srgbFramebuffer = true;
-			desc.opengl.swapInterval = NkGLSwapInterval::AdaptiveVSync;
+			desc.opengl.swapInterval = NkGLSwapInterval::NK_GLSwapInterval_Adaptive_VSync;
 			desc.opengl.runtime.autoLoadEntryPoints = false; // glad manuel
 			desc.opengl.runtime.validateVersion = true;
 			desc.opengl.runtime.installDebugCallback = false;

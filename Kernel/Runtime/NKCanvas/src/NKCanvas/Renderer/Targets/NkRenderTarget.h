@@ -24,7 +24,7 @@
 //     sprite.SetPosition({100, 100});
 //     target.Draw(sprite);
 //
-//     NkVertexArray va(NkPrimitiveType::NK_TRIANGLES, 3);
+//     NkVertexArray va(NkPrimitiveType::NK_PrimitiveType_Triangles, 3);
 //     va[0] = NkVertex{ 0,  0, 0, 0, 255,0,0,255};
 //     va[1] = NkVertex{50,  0, 0, 0, 0,255,0,255};
 //     va[2] = NkVertex{25, 50, 0, 0, 0,0,255,255};
@@ -144,10 +144,10 @@ namespace nkentseu {
 
 				/**
 				 * @brief La politique de redimensionnement en vigueur.
-				 * @return La politique ; NK_FOLLOW_WINDOW dans l'implémentation de base.
+				 * @return La politique ; NK_ResizePolicy_Follow_Window dans l'implémentation de base.
 				 */
 				virtual NkResizePolicy GetResizePolicy() const {
-					return NkResizePolicy::NK_FOLLOW_WINDOW;
+					return NkResizePolicy::NK_ResizePolicy_Follow_Window;
 				}
 
 				/**

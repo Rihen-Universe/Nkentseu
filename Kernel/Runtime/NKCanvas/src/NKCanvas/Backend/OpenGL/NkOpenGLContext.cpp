@@ -259,13 +259,13 @@ namespace nkentseu {
 		// par defaut, ce qui produirait des shaders desktop -> ecran noir).
 #if defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_ANDROID) || defined(__OHOS__) ||                                 \
 	defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(__EMSCRIPTEN__) || defined(NKENTSEU_PLATFORM_IOS)
-		if (mDesc.opengl.profile != NkGLProfile::ES) {
-			mDesc.opengl.profile = NkGLProfile::ES;
+		if (mDesc.opengl.profile != NkGLProfile::NK_GLProfile_ES) {
+			mDesc.opengl.profile = NkGLProfile::NK_GLProfile_ES;
 			if (mDesc.opengl.majorVersion > 3 || mDesc.opengl.majorVersion < 2) {
 				mDesc.opengl.majorVersion = 3;
 				mDesc.opengl.minorVersion = 0;
 			}
-			mDesc.opengl.contextFlags = NkGLContextFlags::NoneFlag; // ForwardCompat n'existe pas en ES
+			mDesc.opengl.contextFlags = NkGLContextFlags::NK_GLContextFlags_None; // Forward_Compat n'existe pas en ES
 			logger.Warn("[NkOpenGL] Mobile: profil GL force a ES (normalisation desc)");
 		}
 #endif
@@ -345,7 +345,7 @@ namespace nkentseu {
 		// projection.
 
 		mIsValid = true;
-		mVSync = (desc.opengl.swapInterval != NkGLSwapInterval::Immediate);
+		mVSync = (desc.opengl.swapInterval != NkGLSwapInterval::NK_GLSwapInterval_Immediate);
 		NK_GL_LOG("Ready - %s | %s | %s\n", mData.renderer, mData.version, mData.vendor);
 		return true;
 	}
@@ -468,7 +468,7 @@ namespace nkentseu {
 		}
 #endif
 
-		if (gl.runtime.installDebugCallback && HasFlag(gl.contextFlags, NkGLContextFlags::Debug)) {
+		if (gl.runtime.installDebugCallback && HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Debug)) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
 			glEnable(GL_DEBUG_OUTPUT);
 			glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
@@ -712,7 +712,7 @@ namespace nkentseu {
 		// monde est visible (le reste culled par le clipping NDC ortho).
 		i.windowWidth = mData.width;
 		i.windowHeight = mData.height;
-		i.debugMode = HasFlag(mDesc.opengl.contextFlags, NkGLContextFlags::Debug);
+		i.debugMode = HasFlag(mDesc.opengl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Debug);
 		i.computeSupported = SupportsCompute();
 		return i;
 	}
@@ -877,7 +877,7 @@ namespace nkentseu {
 		pfd.nSize = sizeof(pfd);
 		pfd.nVersion = f.version;
 		pfd.dwFlags = static_cast<DWORD>(f.flags);
-		pfd.iPixelType = (f.pixelType == NkPFDPixelType::RGBA) ? PFD_TYPE_RGBA : PFD_TYPE_COLORINDEX;
+		pfd.iPixelType = (f.pixelType == NkPFDPixelType::NK_PFDPixelType_RGBA) ? PFD_TYPE_RGBA : PFD_TYPE_COLORINDEX;
 		pfd.cColorBits = f.colorBits;
 		pfd.cAlphaBits = f.alphaBits;
 		pfd.cDepthBits = f.depthBits;
@@ -1058,15 +1058,15 @@ namespace nkentseu {
 
 		// Ã‰tape 4 â€” Contexte final avec attributs version/profil
 		int ctxFlags = 0;
-		if (HasFlag(gl.contextFlags, NkGLContextFlags::Debug))
+		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Debug))
 			ctxFlags |= WGL_CONTEXT_DEBUG_BIT_ARB;
-		if (HasFlag(gl.contextFlags, NkGLContextFlags::ForwardCompat))
+		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Forward_Compat))
 			ctxFlags |= WGL_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB;
-		if (HasFlag(gl.contextFlags, NkGLContextFlags::RobustAccess))
+		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Robust_Access))
 			ctxFlags |= WGL_CONTEXT_ROBUST_ACCESS_BIT_ARB;
 
 		int profileMask =
-			(gl.profile == NkGLProfile::Core) ? WGL_CONTEXT_CORE_PROFILE_BIT_ARB : WGL_CONTEXT_COMPAT_PROFILE_BIT_ARB;
+			(gl.profile == NkGLProfile::NK_GLProfile_Core) ? WGL_CONTEXT_CORE_PROFILE_BIT_ARB : WGL_CONTEXT_COMPAT_PROFILE_BIT_ARB;
 
 		const int ctxAttribs[] = {WGL_CONTEXT_MAJOR_VERSION_ARB,
 								  gl.majorVersion,
@@ -1095,17 +1095,17 @@ namespace nkentseu {
 #ifndef NK_NO_GLAD2
 		if (GLAD_WGL_EXT_swap_control) {
 			int interval = (int)gl.swapInterval;
-			if (gl.swapInterval == NkGLSwapInterval::AdaptiveVSync && !GLAD_WGL_EXT_swap_control_tear)
+			if (gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Adaptive_VSync && !GLAD_WGL_EXT_swap_control_tear)
 				interval = 1; // Fallback VSync classique
 			wglSwapIntervalEXT(interval);
 		}
 #else
 		if (mData._wglSwapIntervalEXT)
-			mData._wglSwapIntervalEXT(gl.swapInterval == NkGLSwapInterval::Immediate ? 0 : 1);
+			mData._wglSwapIntervalEXT(gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Immediate ? 0 : 1);
 #endif
 
 		NK_GL_LOG("WGL OK (GL %d.%d %s)\n", gl.majorVersion, gl.minorVersion,
-				  gl.profile == NkGLProfile::Core ? "Core" : "Compat");
+				  gl.profile == NkGLProfile::NK_GLProfile_Core ? "Core" : "Compat");
 		return true;
 	}
 
@@ -1297,12 +1297,12 @@ namespace nkentseu {
 		}
 
 		int ctxFlags = 0;
-		if (HasFlag(gl.contextFlags, NkGLContextFlags::Debug))
+		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Debug))
 			ctxFlags |= GLX_CONTEXT_DEBUG_BIT_ARB;
-		if (HasFlag(gl.contextFlags, NkGLContextFlags::ForwardCompat))
+		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Forward_Compat))
 			ctxFlags |= GLX_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB;
 
-		int profileMask = (gl.profile == NkGLProfile::Core) ? GLX_CONTEXT_CORE_PROFILE_BIT_ARB
+		int profileMask = (gl.profile == NkGLProfile::NK_GLProfile_Core) ? GLX_CONTEXT_CORE_PROFILE_BIT_ARB
 															: GLX_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB;
 
 		const int ctxAttribs[] = {GLX_CONTEXT_MAJOR_VERSION_ARB,
@@ -1383,7 +1383,7 @@ namespace nkentseu {
 			mData.context = nullptr;
 			return false;
 		}
-		SetVSyncGLX(gl.swapInterval != NkGLSwapInterval::Immediate);
+		SetVSyncGLX(gl.swapInterval != NkGLSwapInterval::NK_GLSwapInterval_Immediate);
 
 		// Version DEMANDEE seulement : l'obtenue peut etre plus basse (repli
 		// ci-dessus), et LoadOpenGLEntryPoints la mesure et la journalise.
@@ -1488,7 +1488,7 @@ namespace nkentseu {
 		// GLES pour rester coherent avec les entry points charges (sinon glGetString NULL).
 		const bool kForceES = true;
 #else
-		const bool kForceES = (gl.profile == NkGLProfile::ES);
+		const bool kForceES = (gl.profile == NkGLProfile::NK_GLProfile_ES);
 #endif
 		// Version de contexte ES demandee (3 par defaut ; respecte 2/3 si fournis).
 		const EGLint kEsMajor = (kForceES && (gl.majorVersion == 2 || gl.majorVersion == 3)) ? gl.majorVersion : 3;
@@ -1689,7 +1689,7 @@ namespace nkentseu {
 
 		logger.Warn("[NkOpenGL][DBG] InitEGL before eglMakeCurrent");
 		eglMakeCurrent(mData.eglDisplay, mData.eglSurface, mData.eglSurface, mData.eglContext);
-		eglSwapInterval(mData.eglDisplay, gl.swapInterval == NkGLSwapInterval::Immediate ? 0 : 1);
+		eglSwapInterval(mData.eglDisplay, gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Immediate ? 0 : 1);
 		NK_GL_LOG("EGL OK\n");
 		return true;
 	}

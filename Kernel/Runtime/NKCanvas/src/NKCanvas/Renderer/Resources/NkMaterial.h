@@ -15,7 +15,7 @@
 //     - **Toon 2D** : sprite avec quantization de couleur (3-5 niveaux),
 //       outline detection par sobel, ramp via texture LUT.
 //     - **Lumiere 2D** : circular lighting / spot avec attenuation distance.
-//     - **Feu** : noise UV + gradient + glow additif (blend NK_ADD).
+//     - **Feu** : noise UV + gradient + glow additif (blend NK_BlendMode_Add).
 //     - **Eau** : ripple/wave UV (sin(uv.x + t) sur amplitude reglable).
 //     - **Distortion** : heat-haze, refraction sample-back.
 //     - **Color grading** : LUT 1D/3D pour cinematique.
@@ -41,7 +41,7 @@
 //
 //   NkMaterial fireMat;
 //   fireMat.SetShader(&fireShader);
-//   fireMat.SetBlendMode(NkBlendMode::NK_ADD);
+//   fireMat.SetBlendMode(NkBlendMode::NK_BlendMode_Add);
 //   fireMat.SetTexture("uNoise", &noiseTex);
 //   fireMat.SetVec3("uColorHot",  1.0f, 0.7f, 0.2f);
 //   fireMat.SetVec3("uColorCool", 1.0f, 0.0f, 0.0f);
@@ -139,7 +139,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Le mode de mélange.
-				 * @return Le mode de mélange (NK_ALPHA par défaut).
+				 * @return Le mode de mélange (NK_BlendMode_Alpha par défaut).
 				 */
 				NkBlendMode GetBlendMode() const noexcept {
 					return mBlendMode;
@@ -168,7 +168,7 @@ namespace nkentseu {
 				 * @param v La valeur.
 				 */
 				void SetFloat(const char *name, float32 v) {
-					Push(Uniform::Float, name, &v, 1);
+					Push(Uniform::NK_Uniform_Float, name, &v, 1);
 				}
 
 				/**
@@ -179,7 +179,7 @@ namespace nkentseu {
 				 */
 				void SetVec2(const char *name, float32 x, float32 y) {
 					float32 d[2]{x, y};
-					Push(Uniform::Vec2, name, d, 2);
+					Push(Uniform::NK_Uniform_Vec2, name, d, 2);
 				}
 
 				/**
@@ -191,7 +191,7 @@ namespace nkentseu {
 				 */
 				void SetVec3(const char *name, float32 x, float32 y, float32 z) {
 					float32 d[3]{x, y, z};
-					Push(Uniform::Vec3, name, d, 3);
+					Push(Uniform::NK_Uniform_Vec3, name, d, 3);
 				}
 
 				/**
@@ -204,7 +204,7 @@ namespace nkentseu {
 				 */
 				void SetVec4(const char *name, float32 x, float32 y, float32 z, float32 w) {
 					float32 d[4]{x, y, z, w};
-					Push(Uniform::Vec4, name, d, 4);
+					Push(Uniform::NK_Uniform_Vec4, name, d, 4);
 				}
 
 				/**
@@ -223,7 +223,7 @@ namespace nkentseu {
 				 * @param mat16 Les 16 flottants de la matrice, non nuls, tels que le nuanceur les attend.
 				 */
 				void SetMat4(const char *name, const float32 *mat16) {
-					Push(Uniform::Mat4, name, mat16, 16);
+					Push(Uniform::NK_Uniform_Mat4, name, mat16, 16);
 				}
 
 				// ── Uniforme texture (slot indexe) ─────────────────────────────
@@ -262,19 +262,19 @@ namespace nkentseu {
 					for (const auto &u : mUniforms) {
 						const char *n = u.name.CStr();
 						switch (u.kind) {
-							case Uniform::Float:
+							case Uniform::NK_Uniform_Float:
 								mShader->SetFloat(n, u.data[0]);
 								break;
-							case Uniform::Vec2:
+							case Uniform::NK_Uniform_Vec2:
 								mShader->SetVec2(n, NkVec2f{u.data[0], u.data[1]});
 								break;
-							case Uniform::Vec3:
+							case Uniform::NK_Uniform_Vec3:
 								mShader->SetVec3(n, u.data[0], u.data[1], u.data[2]);
 								break;
-							case Uniform::Vec4:
+							case Uniform::NK_Uniform_Vec4:
 								mShader->SetVec4(n, u.data[0], u.data[1], u.data[2], u.data[3]);
 								break;
-							case Uniform::Mat4:
+							case Uniform::NK_Uniform_Mat4:
 								mShader->SetMat4(n, u.data);
 								break;
 						}
@@ -305,9 +305,9 @@ namespace nkentseu {
 						/**
 						 * @brief Le type d'un uniforme gardé : flottant, vec2, vec3, vec4 ou mat4.
 						 */
-						enum Kind : uint8 { Float, Vec2, Vec3, Vec4, Mat4 };
+						enum Kind : uint8 { NK_Uniform_Float, NK_Uniform_Vec2, NK_Uniform_Vec3, NK_Uniform_Vec4, NK_Uniform_Mat4 };
 
-						Kind kind = Float;
+						Kind kind = NK_Uniform_Float;
 						NkString name;
 						float32 data[16]{}; // suffisant pour Mat4 ; Float/Vec utilisent les premiers
 				};
@@ -337,7 +337,7 @@ namespace nkentseu {
 
 				NkShader *mShader{nullptr};				///< non-owning
 				const NkTexture *mMainTexture{nullptr}; ///< non-owning, slot 0
-				NkBlendMode mBlendMode{NkBlendMode::NK_ALPHA};
+				NkBlendMode mBlendMode{NkBlendMode::NK_BlendMode_Alpha};
 				NkVector<Uniform> mUniforms;
 				NkVector<TextureBinding> mTextures;
 		};

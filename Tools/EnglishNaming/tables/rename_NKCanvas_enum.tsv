@@ -1,0 +1,376 @@
+module	kind	old_name	new_name	scope	note
+NKCanvas	enumerator	nkentseu::renderer::NkCanvasApp::Reason::SCREEN_OFF	NK_Reason_Screen_Off	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkCanvasApp::Reason::FOREGROUND_LOST	NK_Reason_Foreground_Lost	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkCanvasApp::Reason::UNKNOWN	NK_Reason_Unknown	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuPreference::NK_DEFAULT	NK_GpuPreference_Default	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuPreference::NK_LOW_POWER	NK_GpuPreference_Low_Power	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuPreference::NK_HIGH_PERFORMANCE	NK_GpuPreference_High_Performance	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_ANY	NK_GpuVendor_Any	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_NVIDIA	NK_GpuVendor_Nvidia	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_AMD	NK_GpuVendor_Amd	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_INTEL	NK_GpuVendor_Intel	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_ARM	NK_GpuVendor_ARM	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_QUALCOMM	NK_GpuVendor_Qualcomm	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_APPLE	NK_GpuVendor_Apple	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGpuVendor::NK_MICROSOFT	NK_GpuVendor_Microsoft	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NONE	NK_GLContextFlags_None	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_DEBUG	NK_GLContextFlags_Debug	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_FORWARD_COMPAT	NK_GLContextFlags_Forward_Compat	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_ROBUST_ACCESS	NK_GLContextFlags_Robust_Access	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NK_GL_CONTEXT_FLAG_NO_ERROR	NK_GLContextFlags_No_Error	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoneFlag	NK_GLContextFlags_None	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NONE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::Debug	NK_GLContextFlags_Debug	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_DEBUG, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::ForwardCompat	NK_GLContextFlags_Forward_Compat	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_FORWARD_COMPAT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::RobustAccess	NK_GLContextFlags_Robust_Access	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_ROBUST_ACCESS, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLContextFlags::NoError	NK_GLContextFlags_No_Error	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_CONTEXT_FLAG_NO_ERROR, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE	NK_GLSwapInterval_Immediate	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_VSYNC	NK_GLSwapInterval_VSync	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::NK_GL_SWAP_ADAPTIVE_VSYNC	NK_GLSwapInterval_Adaptive_VSync	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::Immediate	NK_GLSwapInterval_Immediate	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_IMMEDIATE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::VSync	NK_GLSwapInterval_VSync	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLSwapInterval::AdaptiveVSync	NK_GLSwapInterval_Adaptive_VSync	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_SWAP_ADAPTIVE_VSYNC, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_DRAW_TO_WINDOW	NK_PFDFlags_Draw_To_Window	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_DRAW_TO_BITMAP	NK_PFDFlags_Draw_To_Bitmap	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_SUPPORT_OPENGL	NK_PFDFlags_Support_OpenGL	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_DOUBLE_BUFFER	NK_PFDFlags_Double_Buffer	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_STEREO	NK_PFDFlags_Stereo	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_SWAP_EXCHANGE	NK_PFDFlags_Swap_Exchange	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_SWAP_COPY	NK_PFDFlags_Swap_Copy	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_DEFAULT	NK_PFDFlags_Default	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::NK_PFD_DEFAULT_SINGLE	NK_PFDFlags_Default_Single	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDFlags::DrawToWindow	NK_PFDFlags_Draw_To_Window	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_DRAW_TO_WINDOW, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::DrawToBitmap	NK_PFDFlags_Draw_To_Bitmap	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_DRAW_TO_BITMAP, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::SupportOpenGL	NK_PFDFlags_Support_OpenGL	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_SUPPORT_OPENGL, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::DoubleBuffer	NK_PFDFlags_Double_Buffer	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_DOUBLE_BUFFER, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::Stereo	NK_PFDFlags_Stereo	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_STEREO, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::SwapExchange	NK_PFDFlags_Swap_Exchange	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_SWAP_EXCHANGE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::SwapCopy	NK_PFDFlags_Swap_Copy	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_SWAP_COPY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::Default	NK_PFDFlags_Default	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_DEFAULT, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDFlags::DefaultSingle	NK_PFDFlags_Default_Single	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_DEFAULT_SINGLE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDPixelType::NK_PFD_PIXEL_RGBA	NK_PFDPixelType_RGBA	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDPixelType::NK_PFD_PIXEL_COLOR_INDEX	NK_PFDPixelType_Color_Index	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkPFDPixelType::RGBA	NK_PFDPixelType_RGBA	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_PIXEL_RGBA, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkPFDPixelType::ColorIndex	NK_PFDPixelType_Color_Index	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_PFD_PIXEL_COLOR_INDEX, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_ALPHA	NK_BlendMode_Alpha	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_ALPHA	NK_BlendMode_Alpha	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_ADD	NK_BlendMode_Add	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_ADD	NK_BlendMode_Add	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_MULTIPLY	NK_BlendMode_Multiply	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_MULTIPLY	NK_BlendMode_Multiply	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_NONE	NK_BlendMode_None	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_NONE	NK_BlendMode_None	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_SCREEN	NK_BlendMode_Screen	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_SCREEN	NK_BlendMode_Screen	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_DARKEN	NK_BlendMode_Darken	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_DARKEN	NK_BlendMode_Darken	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_LIGHTEN	NK_BlendMode_Lighten	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_LIGHTEN	NK_BlendMode_Lighten	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_PLUS_LIGHTER	NK_BlendMode_Plus_Lighter	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkBlendMode::NK_PLUS_LIGHTER	NK_BlendMode_Plus_Lighter	Applications/Sandbox/src/Context/Renderer2D/Renderer2dExample.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_POINTS	NK_PrimitiveType_Points	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_POINTS	NK_PrimitiveType_Points	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkDrawableDemo.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_LINES	NK_PrimitiveType_Lines	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_LINES	NK_PrimitiveType_Lines	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkDrawableDemo.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_LINE_STRIP	NK_PrimitiveType_Line_Strip	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_LINE_STRIP	NK_PrimitiveType_Line_Strip	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkDrawableDemo.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_TRIANGLES	NK_PrimitiveType_Triangles	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_TRIANGLES	NK_PrimitiveType_Triangles	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkDrawableDemo.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_TRIANGLE_STRIP	NK_PrimitiveType_Triangle_Strip	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_TRIANGLE_STRIP	NK_PrimitiveType_Triangle_Strip	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkDrawableDemo.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_TRIANGLE_FAN	NK_PrimitiveType_Triangle_Fan	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkPrimitiveType::NK_TRIANGLE_FAN	NK_PrimitiveType_Triangle_Fan	Applications/Sandbox/src/DemoNkentseu/NkCanvas/NkDrawableDemo.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkResizePolicy::NK_FOLLOW_WINDOW	NK_ResizePolicy_Follow_Window	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkResizePolicy::NK_STRETCH	NK_ResizePolicy_Stretch	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkResizePolicy::NK_FIT_LETTERBOX	NK_ResizePolicy_Fit_Letterbox	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkResizePolicy::NK_FIT_CROP	NK_ResizePolicy_Fit_Crop	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkResizePolicy::NK_INTEGER_SCALE	NK_ResizePolicy_Integer_Scale	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkResizePolicy::NK_MANUAL	NK_ResizePolicy_Manual	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextStyle::NK_REGULAR	NK_TextStyle_Regular	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextStyle::NK_BOLD	NK_TextStyle_Bold	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextStyle::NK_ITALIC	NK_TextStyle_Italic	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextStyle::NK_UNDERLINED	NK_TextStyle_Underlined	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextStyle::NK_STRIKE_THROUGH	NK_TextStyle_Strike_Through	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkMaterial::Uniform::Kind::Float	NK_Uniform_Float	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkMaterial::Uniform::Kind::Vec2	NK_Uniform_Vec2	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkMaterial::Uniform::Kind::Vec3	NK_Uniform_Vec3	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkMaterial::Uniform::Kind::Vec4	NK_Uniform_Vec4	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkMaterial::Uniform::Kind::Mat4	NK_Uniform_Mat4	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkShaderStage::NK_VERTEX	NK_ShaderStage_Vertex	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkShaderStage::NK_FRAGMENT	NK_ShaderStage_Fragment	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureFilter::NK_NEAREST	NK_TextureFilter_Nearest	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureFilter::NK_NEAREST	NK_TextureFilter_Nearest	Applications/Pong/src/Pong/Render/FontAtlas.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureFilter::NK_LINEAR	NK_TextureFilter_Linear	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureFilter::NK_LINEAR	NK_TextureFilter_Linear	Applications/Pong/src/Pong/Render/FontAtlas.cpp	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureWrap::NK_CLAMP	NK_TextureWrap_Clamp	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureWrap::NK_REPEAT	NK_TextureWrap_Repeat	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::renderer::NkTextureWrap::NK_MIRROR_REPEAT	NK_TextureWrap_Mirror_Repeat	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_CORE	NK_GLProfile_Core	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_COMPATIBILITY	NK_GLProfile_Compatibility	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Kernel/Runtime/NKCanvas	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/Opengl/firsttriangle.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/NkCameraDemos/src/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::NK_GL_PROFILE_ES	NK_GLProfile_ES	Applications/Pong2/src/Pong/Render/GLContext.cpp	
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Core	NK_GLProfile_Core	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_CORE, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::Compatibility	NK_GLProfile_Compatibility	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_COMPATIBILITY, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Kernel/Runtime/NKCanvas	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/Opengl/Nkfontgltest.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/Opengl/firsttriangle.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base03/NkRHIDemo.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/Opengl.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkGraphicsDemos2.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFullSL.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull3.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull2.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Sandbox/src/DemoNkentseu/Base02/NkRHIDemoFull1.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/NkImageDemo/src/Demo/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/NkCameraDemos/src/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire
+NKCanvas	enumerator	nkentseu::NkGLProfile::ES	NK_GLProfile_ES	Applications/Pong2/src/Pong/Render/GLContext.cpp	alias de compatibilite : meme valeur que NK_GL_PROFILE_ES, declaration mise en commentaire

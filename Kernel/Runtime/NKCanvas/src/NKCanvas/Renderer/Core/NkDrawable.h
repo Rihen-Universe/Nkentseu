@@ -28,7 +28,7 @@
 //       NkRenderStates local = states;
 //       local.transform *= GetTransform();   // applique notre transform
 //       local.texture    = mTexture;          // attache notre texture
-//       target.Draw(mVertices, 4, NkPrimitiveType::NK_TRIANGLE_STRIP, local);
+//       target.Draw(mVertices, 4, NkPrimitiveType::NK_PrimitiveType_Triangle_Strip, local);
 //   }
 //
 // COEXISTENCE AVEC NkIDrawable2D (heritage)

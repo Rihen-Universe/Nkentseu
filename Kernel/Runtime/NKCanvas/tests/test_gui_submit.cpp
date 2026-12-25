@@ -32,7 +32,7 @@ namespace {
 			bool cut = false;
 			int32 x = 0, y = 0, w = 0, h = 0;
 			uint32 texture = 0; ///< l'identifiant du dorsal (0 : aplat)
-			NkBlendMode blend = NkBlendMode::NK_ALPHA;
+			NkBlendMode blend = NkBlendMode::NK_BlendMode_Alpha;
 			NkVertex2D s[3];
 	};
 
@@ -171,7 +171,7 @@ namespace {
 				t.h = y1 - y0;
 			}
 			t.texture = dc.type == NkGuiDrawCmdType::TexturedTriangles && dc.texId == imageId ? imageBackend : 0u;
-			t.blend = dc.blend == NkGuiBlend::Multiply ? NkBlendMode::NK_MULTIPLY : NkBlendMode::NK_ALPHA;
+			t.blend = dc.blend == NkGuiBlend::Multiply ? NkBlendMode::NK_BlendMode_Multiply : NkBlendMode::NK_BlendMode_Alpha;
 			for (uint32 k = 0; k < dc.idxCount; k += 3u) {
 				for (int32 i = 0; i < 3; ++i) {
 					const NkGuiVertex &v = dl.vtx[dl.idx[dc.idxOffset + k + static_cast<uint32>(i)]];

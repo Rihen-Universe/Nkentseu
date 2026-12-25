@@ -32,7 +32,7 @@ namespace nkentseu {
 		 */
 		struct NkBatchGroup {
 				const NkTexture *texture = nullptr;
-				NkBlendMode blendMode = NkBlendMode::NK_ALPHA;
+				NkBlendMode blendMode = NkBlendMode::NK_BlendMode_Alpha;
 				uint32 indexStart = 0;
 				uint32 indexCount = 0;
 		};
@@ -217,13 +217,13 @@ namespace nkentseu {
 				 * Remplace l'ancienne comparaison en egalite flottante exacte.
 				 */
 				bool mViewIsCustom = false;
-				NkResizePolicy mResizePolicy = NkResizePolicy::NK_FOLLOW_WINDOW;
+				NkResizePolicy mResizePolicy = NkResizePolicy::NK_ResizePolicy_Follow_Window;
 				/**
 				 * Resolution de reference des politiques d'ajustement. A zero tant
 				 * qu'aucune politique d'ajustement n'a ete demandee.
 				 */
 				NkVec2f mDesignSize{0.f, 0.f};
-				NkBlendMode mBlendMode = NkBlendMode::NK_ALPHA;
+				NkBlendMode mBlendMode = NkBlendMode::NK_BlendMode_Alpha;
 				NkRenderStats2D mStats;
 				bool mInFrame = false;
 

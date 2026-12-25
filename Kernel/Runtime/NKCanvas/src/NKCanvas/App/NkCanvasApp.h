@@ -578,9 +578,9 @@ namespace nkentseu {
 				 * Pourquoi l'application a perdu le premier plan.
 				 */
 				enum class Reason {
-					SCREEN_OFF,		 ///< bouton power, ou veille automatique
-					FOREGROUND_LOST,	 ///< accueil, recentes, ou une autre application
-					UNKNOWN			 ///< la question n'a pas pu etre posee
+					NK_Reason_Screen_Off,		 ///< bouton power, ou veille automatique
+					NK_Reason_Foreground_Lost,	 ///< accueil, recentes, ou une autre application
+					NK_Reason_Unknown			 ///< la question n'a pas pu etre posee
 				};
 
 				/**
@@ -677,7 +677,7 @@ namespace nkentseu {
 				bool mSurfaceAlive = true; ///< false = arriere-plan : pas de surface native
 				bool mHasFocus = true;
 				bool mPaused = false; ///< etat courant vu par OnPause/OnResume
-				Reason mPauseReason = Reason::UNKNOWN; ///< renseigne a chaque OnPause
+				Reason mPauseReason = Reason::NK_Reason_Unknown; ///< renseigne a chaque OnPause
 				uint32 mLastWidth = 0;
 				uint32 mLastHeight = 0;
 				int32 mDeviceLosses = 0; ///< (nkora-plantage-07) les pertes du peripherique reprises

@@ -56,11 +56,11 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextStyle : uint32 {
-			NK_REGULAR = 0,
-			NK_BOLD = 1 << 0,
-			NK_ITALIC = 1 << 1,
-			NK_UNDERLINED = 1 << 2,
-			NK_STRIKE_THROUGH = 1 << 3,
+			NK_TextStyle_Regular = 0,
+			NK_TextStyle_Bold = 1 << 0,
+			NK_TextStyle_Italic = 1 << 1,
+			NK_TextStyle_Underlined = 1 << 2,
+			NK_TextStyle_Strike_Through = 1 << 3,
 		};
 
 		/**

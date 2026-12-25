@@ -63,7 +63,7 @@ namespace nkentseu {
 				// le groupe PRECEDENT, conserve a travers les vidages
 				bool lastValid = false;
 				const NkTexture *lastTex = nullptr;
-				NkBlendMode lastBlend = NkBlendMode::NK_ALPHA;
+				NkBlendMode lastBlend = NkBlendMode::NK_BlendMode_Alpha;
 				bool lastClip = false;
 				NkRect2i lastRect{};
 		};
@@ -369,10 +369,10 @@ namespace nkentseu {
 			mDefaultView.size = {fw, fh};
 			mDefaultView.rotation = 0.f;
 
-			// NK_MANUAL : on ne touche a rien d'autre. Le viewport reste ce qu'il
+			// NK_ResizePolicy_Manual : on ne touche a rien d'autre. Le viewport reste ce qu'il
 			// etait, donc le rendu reste clippe a l'ancienne zone tant que
 			// l'utilisateur n'appelle pas SetViewport. C'est le contrat.
-			if (mResizePolicy == NkResizePolicy::NK_MANUAL) {
+			if (mResizePolicy == NkResizePolicy::NK_ResizePolicy_Manual) {
 				return;
 			}
 
@@ -380,15 +380,15 @@ namespace nkentseu {
 			// n'ont aucun sens : on retombe sur le suivi de fenetre.
 			NkResizePolicy policy = mResizePolicy;
 			const bool referenceValid = mDesignSize.x > 0.f && mDesignSize.y > 0.f;
-			if (!referenceValid && policy != NkResizePolicy::NK_FOLLOW_WINDOW) {
-				policy = NkResizePolicy::NK_FOLLOW_WINDOW;
+			if (!referenceValid && policy != NkResizePolicy::NK_ResizePolicy_Follow_Window) {
+				policy = NkResizePolicy::NK_ResizePolicy_Follow_Window;
 			}
 
 			// Viewport plein-cadre par defaut ; les ajustements le retreciront.
 			mViewport = {0, 0, iw, ih};
 
 			switch (policy) {
-				case NkResizePolicy::NK_FOLLOW_WINDOW: {
+				case NkResizePolicy::NK_ResizePolicy_Follow_Window: {
 					// Un pixel reste un pixel : la vue prend la taille de la fenetre.
 					if (!mViewIsCustom) {
 						SetViewInternal(mDefaultView);
@@ -403,7 +403,7 @@ namespace nkentseu {
 					break;
 				}
 
-				case NkResizePolicy::NK_STRETCH: {
+				case NkResizePolicy::NK_ResizePolicy_Stretch: {
 					// Le monde de reference remplit la fenetre. La vue ne change pas de
 					// taille : c'est le viewport plein-cadre qui l'etire, avec la
 					// deformation que cela implique si le rapport a change.
@@ -415,8 +415,8 @@ namespace nkentseu {
 					break;
 				}
 
-				case NkResizePolicy::NK_FIT_LETTERBOX:
-				case NkResizePolicy::NK_INTEGER_SCALE: {
+				case NkResizePolicy::NK_ResizePolicy_Fit_Letterbox:
+				case NkResizePolicy::NK_ResizePolicy_Integer_Scale: {
 					// Rapport conserve, tout le monde de reference visible, bandes sur
 					// deux cotes. La vue garde la taille de reference ; c'est le viewport
 					// qui retrecit et se centre.
@@ -425,7 +425,7 @@ namespace nkentseu {
 					if (scaleY < scale)
 						scale = scaleY;
 
-					if (policy == NkResizePolicy::NK_INTEGER_SCALE && scale >= 1.f) {
+					if (policy == NkResizePolicy::NK_ResizePolicy_Integer_Scale && scale >= 1.f) {
 						// Arrondi a l'entier inferieur : chaque pixel de reference occupe
 						// un carre entier de pixels ecran, sans quoi le pixel art bave.
 						// En dessous de 1, l'entier vaudrait zero : on garde l'ajustement
@@ -447,7 +447,7 @@ namespace nkentseu {
 					break;
 				}
 
-				case NkResizePolicy::NK_FIT_CROP: {
+				case NkResizePolicy::NK_ResizePolicy_Fit_Crop: {
 					// Rapport conserve, fenetre entierement remplie, bords perdus sur
 					// l'axe le plus long. Ici c'est la VUE qui retrecit, pas le viewport :
 					// on regarde une part plus etroite du monde de reference, et elle
@@ -469,7 +469,7 @@ namespace nkentseu {
 					break;
 				}
 
-				case NkResizePolicy::NK_MANUAL:
+				case NkResizePolicy::NK_ResizePolicy_Manual:
 					break; // deja traite plus haut
 			}
 		}

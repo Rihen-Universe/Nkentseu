@@ -217,10 +217,10 @@ namespace nkentseu {
 
 				/**
 				 * @brief Donne la politique de redimensionnement du moteur lié.
-				 * @return La politique ; NkResizePolicy::NK_FOLLOW_WINDOW si aucun moteur n'est lié.
+				 * @return La politique ; NkResizePolicy::NK_ResizePolicy_Follow_Window si aucun moteur n'est lié.
 				 */
 				NkResizePolicy GetResizePolicy() const {
-					return mBackend ? mBackend->GetResizePolicy() : NkResizePolicy::NK_FOLLOW_WINDOW;
+					return mBackend ? mBackend->GetResizePolicy() : NkResizePolicy::NK_ResizePolicy_Follow_Window;
 				}
 
 				/**
@@ -285,10 +285,10 @@ namespace nkentseu {
 
 				/**
 				 * @brief Donne le mode de mélange en vigueur.
-				 * @return Le mode du moteur ; NkBlendMode::NK_ALPHA si aucun moteur n'est lié.
+				 * @return Le mode du moteur ; NkBlendMode::NK_BlendMode_Alpha si aucun moteur n'est lié.
 				 */
 				NkBlendMode GetBlendMode() const {
-					return mBackend ? mBackend->GetBlendMode() : NkBlendMode::NK_ALPHA;
+					return mBackend ? mBackend->GetBlendMode() : NkBlendMode::NK_BlendMode_Alpha;
 				}
 
 				// ── Draw — nouveau pattern NkDrawable ──────────────────────────

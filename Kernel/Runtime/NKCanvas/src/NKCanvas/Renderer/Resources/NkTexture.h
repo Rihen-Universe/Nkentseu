@@ -13,8 +13,8 @@
 // Usage:
 //   NkTexture tex;
 //   tex.LoadFromFile(renderer, "assets/tileset.png");
-//   tex.SetFilter(NkTextureFilter::NK_LINEAR);
-//   tex.SetWrap(NkTextureWrap::NK_REPEAT);
+//   tex.SetFilter(NkTextureFilter::NK_TextureFilter_Linear);
+//   tex.SetWrap(NkTextureWrap::NK_TextureWrap_Repeat);
 //   NkSprite sprite(tex);
 // =============================================================================
 #include "NKImage/NKImage.h"
@@ -28,25 +28,26 @@ namespace nkentseu {
 
 		// Texture filtering modes
 		/**
-		 * @brief Filtrage d'une texture : NK_NEAREST prend le texel le plus proche (pixel art net, niveaux de détail
-		 *        ignorés), NK_LINEAR interpole (trilinéaire si la texture a des niveaux).
+		 * @brief Filtrage d'une texture : NK_TextureFilter_Nearest prend le texel le plus proche (pixel art net,
+		 *        niveaux de détail ignorés), NK_TextureFilter_Linear interpole (trilinéaire si la texture a des
+		 *        niveaux).
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextureFilter : uint8 {
-			NK_NEAREST, // pixel-art, sharp
-			NK_LINEAR,	// smooth interpolation
+			NK_TextureFilter_Nearest, // pixel-art, sharp
+			NK_TextureFilter_Linear,	// smooth interpolation
 		};
 
 		// Texture wrapping modes
 		/**
-		 * @brief Répétition d'une texture hors de [0, 1] : NK_CLAMP borne au bord, NK_REPEAT répète, NK_MIRROR_REPEAT
-		 *        répète en miroir.
+		 * @brief Répétition d'une texture hors de [0, 1] : NK_TextureWrap_Clamp borne au bord, NK_TextureWrap_Repeat
+		 *        répète, NK_TextureWrap_Mirror_Repeat répète en miroir.
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextureWrap : uint8 {
-			NK_CLAMP,
-			NK_REPEAT,
-			NK_MIRROR_REPEAT,
+			NK_TextureWrap_Clamp,
+			NK_TextureWrap_Repeat,
+			NK_TextureWrap_Mirror_Repeat,
 		};
 
 		// =========================================================================
@@ -173,16 +174,20 @@ namespace nkentseu {
 				 */
 				void SetWrap(NkTextureWrap wrap);
 				/**
-				 * @brief (mips-1) Calcule les niveaux reduits d'une texture DEJA chargee (a partir de ses pixels CPU) et
+				 * @brief (mips-1) Calcule les niveaux reduits d'une texture DEJA chargee (a partir de ses pixels CPU)
+				 *        et
 				 * allume le reglage. Le GPUId CHANGE (la texture du dorsal est recreee) : relire GetGPUId().
 				 */
 				void GenerateMipmap();
 
 				/**
-				 * @brief (mips-1) Reglage par texture, ETEINT par defaut : lu au prochain Create / LoadFrom* / LoadFromRGBA.
+				 * @brief (mips-1) Reglage par texture, ETEINT par defaut : lu au prochain Create / LoadFrom* /
+				 *        LoadFromRGBA.
 				 * Eteint, rien ne change (aucun niveau, meme rendu octet pour octet). Allume : niveaux calcules UNE
-				 * fois (NkBuildMipChain), echantillonnage trilineaire avec NK_LINEAR ; NK_NEAREST les ignore.
-				 * Une mise a jour PARTIELLE (Update d'une region) d'une texture a niveaux est REFUSEE (false + journal) ;
+				 * fois (NkBuildMipChain), echantillonnage trilineaire avec NK_TextureFilter_Linear ;
+				 *        NK_TextureFilter_Nearest les ignore.
+				 * Une mise a jour PARTIELLE (Update d'une region) d'une texture a niveaux est REFUSEE (false + journal)
+				 *        ;
 				 * une mise a jour de la texture ENTIERE refait tous les niveaux. Jamais de niveau perime.
 				 * @param actif Vrai pour calculer les niveaux au prochain chargement.
 				 */
@@ -221,7 +226,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief (mips-1) Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans NkImage.
+				 * @brief (mips-1) Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans
+				 *        NkImage.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
 				 * @param rgba Les pixels RGBA8 compacts (width * height * 4 octets).
 				 * @param width Largeur en pixels.
@@ -232,7 +238,8 @@ namespace nkentseu {
 				bool LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height);
 
 				/**
-				 * @brief (gels-12) Une texture VIDE (transparente) de w x h, sans image intermediaire : pour la remplir ensuite par
+				 * @brief (gels-12) Une texture VIDE (transparente) de w x h, sans image intermediaire : pour la remplir
+				 *        ensuite par
 				 * bandes (Update d'une region), une bande par image, au lieu d'un seul envoi de toute la texture.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
 				 * @param width Largeur en pixels.
@@ -244,8 +251,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Donne le filtrage réglé.
-				 * @return Le dernier filtrage passé à SetFilter (NK_LINEAR par défaut), même s'il n'a pas pu être
-				 *         appliqué.
+				 * @return Le dernier filtrage passé à SetFilter (NK_TextureFilter_Linear par défaut), même s'il n'a pas
+				 *         pu être appliqué.
 				 */
 				NkTextureFilter GetFilter() const {
 					return mFilter;
@@ -253,8 +260,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Donne la répétition réglée.
-				 * @return La dernière répétition passée à SetWrap (NK_CLAMP par défaut), même si elle n'a pas pu être
-				 *         appliquée.
+				 * @return La dernière répétition passée à SetWrap (NK_TextureWrap_Clamp par défaut), même si elle n'a
+				 *         pas pu être appliquée.
 				 */
 				NkTextureWrap GetWrap() const {
 					return mWrap;
@@ -349,7 +356,8 @@ namespace nkentseu {
 				static NkTexture *GetWhiteTexture(NkIRenderer2D &renderer);
 
 				/**
-				 * @brief (28/11/2026, nkora-plantage-07) Les textures VIVANTES du dorsal courant : creees par une NkTexture
+				 * @brief (28/11/2026, nkora-plantage-07) Les textures VIVANTES du dorsal courant : creees par une
+				 *        NkTexture
 				 * (LoadFromImage) et pas encore detruites ; remis a zero quand un dorsal s'enregistre ou se retire
 				 * (NkTextureSetBackend : son registre part avec lui). Les bancs de longue duree le relevent au debut et
 				 * a la fin : un nombre qui grossit est une fuite.
@@ -387,8 +395,8 @@ namespace nkentseu {
 				uint32 mHeight = 0;
 				void *mHandle = nullptr; // backend-specific (VkImage, ID3D11Texture2D*, etc.)
 				uint32 mGPUId = 0;		 // OpenGL name
-				NkTextureFilter mFilter = NkTextureFilter::NK_LINEAR;
-				NkTextureWrap mWrap = NkTextureWrap::NK_CLAMP;
+				NkTextureFilter mFilter = NkTextureFilter::NK_TextureFilter_Linear;
+				NkTextureWrap mWrap = NkTextureWrap::NK_TextureWrap_Clamp;
 
 				// Owning renderer — needed for lazy updates
 				NkIRenderer2D *mRenderer = nullptr;

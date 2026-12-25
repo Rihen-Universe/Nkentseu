@@ -325,7 +325,7 @@ int nkmain(const NkEntryState &state) {
 
 		// ── Couche Monde (gameView) ────────────────────────────────────────────
 		r2d.SetView(gameView);
-		r2d.SetBlendMode(NkBlendMode::NK_ALPHA);
+		r2d.SetBlendMode(NkBlendMode::NK_BlendMode_Alpha);
 
 		// — Fond étoilé —
 		for (int i = 0; i < 80; ++i) {
@@ -371,7 +371,7 @@ int nkmain(const NkEntryState &state) {
 		}
 
 		// Orbes additifs autour du centre
-		r2d.SetBlendMode(NkBlendMode::NK_ADD);
+		r2d.SetBlendMode(NkBlendMode::NK_BlendMode_Add);
 		for (int i = 0; i < 5; ++i) {
 			float ax = cx + cosf(time + i * 1.257f) * 100.f;
 			float ay = cy - 30.f + sinf(time * 1.2f + i * 1.257f) * 60.f;
@@ -381,7 +381,7 @@ int nkmain(const NkEntryState &state) {
 
 		// ── Couche UI (pixels écran fixes) ────────────────────────────────────
 		r2d.Flush();
-		r2d.SetBlendMode(NkBlendMode::NK_ALPHA);
+		r2d.SetBlendMode(NkBlendMode::NK_BlendMode_Alpha);
 		r2d.SetView(uiView);
 
 		// Barre du haut semi-transparente

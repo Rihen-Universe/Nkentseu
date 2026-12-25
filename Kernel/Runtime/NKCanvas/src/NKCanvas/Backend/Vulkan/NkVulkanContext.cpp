@@ -947,7 +947,7 @@ namespace nkentseu {
 			(mDesc.gpu.adapterIndex >= 0) ? static_cast<uint32>(mDesc.gpu.adapterIndex) : d.preferredAdapterIndex;
 
 		const NkGpuVendor vendorPreference = mDesc.gpu.vendorPreference;
-		const bool strictVendor = vendorPreference != NkGpuVendor::NK_ANY;
+		const bool strictVendor = vendorPreference != NkGpuVendor::NK_GpuVendor_Any;
 
 		auto matchesVendor = [&](const Candidate &c) -> bool {
 			return NkGpuPolicy::MatchesVendorPciId(c.props.vendorID, vendorPreference);
@@ -955,7 +955,7 @@ namespace nkentseu {
 
 		auto scoreCandidate = [&](const Candidate &c) -> int {
 			switch (mDesc.gpu.preference) {
-				case NkGpuPreference::NK_HIGH_PERFORMANCE:
+				case NkGpuPreference::NK_GpuPreference_High_Performance:
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
 						return 400;
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU)
@@ -965,7 +965,7 @@ namespace nkentseu {
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)
 						return 60;
 					return 100;
-				case NkGpuPreference::NK_LOW_POWER:
+				case NkGpuPreference::NK_GpuPreference_Low_Power:
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU)
 						return 400;
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
@@ -975,7 +975,7 @@ namespace nkentseu {
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)
 						return 60;
 					return 100;
-				case NkGpuPreference::NK_DEFAULT:
+				case NkGpuPreference::NK_GpuPreference_Default:
 				default:
 					if (c.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
 						return 350;

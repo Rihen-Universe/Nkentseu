@@ -167,7 +167,7 @@ namespace nkentseu {
 				// ── NkDrawable ────────────────────────────────────────────────────────
 				/**
 				 * @brief Compose sa transformation avec celle reçue, pose sa texture, puis soumet deux triangles
-				 *        (six sommets, NK_TRIANGLES) à la cible ; rien sans texture.
+				 *        (six sommets, NK_PrimitiveType_Triangles) à la cible ; rien sans texture.
 				 * @param target La cible qui reçoit les sommets.
 				 * @param states L'état de rendu reçu, composé avec celui du sprite.
 				 */
@@ -215,9 +215,9 @@ namespace nkentseu {
 				 */
 				void SetCharacterSize(uint32 size);
 				/**
-				 * @brief Change le style du texte. Seul NkTextStyle::NK_BOLD est appliqué aujourd'hui (glyphes gras
-				 *        demandés à la police) ; NK_ITALIC, NK_UNDERLINED et NK_STRIKE_THROUGH sont gardés mais ne
-				 *        changent pas le dessin.
+				 * @brief Change le style du texte. Seul NkTextStyle::NK_TextStyle_Bold est appliqué aujourd'hui
+				 *        (glyphes gras demandés à la police) ; NK_TextStyle_Italic, NK_TextStyle_Underlined et
+				 *        NK_TextStyle_Strike_Through sont gardés mais ne changent pas le dessin.
 				 * @param style Les drapeaux de style, combinables par |.
 				 */
 				void SetStyle(NkTextStyle style);
@@ -253,7 +253,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Donne le style du texte.
-				 * @return Les drapeaux de style (NkTextStyle::NK_REGULAR par défaut).
+				 * @return Les drapeaux de style (NkTextStyle::NK_TextStyle_Regular par défaut).
 				 */
 				NkTextStyle GetStyle() const {
 					return mStyle;
@@ -386,7 +386,7 @@ namespace nkentseu {
 				const NkFont *mFont = nullptr;
 				NkVector<char> mString;
 				uint32 mCharacterSize = 24;
-				NkTextStyle mStyle = NkTextStyle::NK_REGULAR;
+				NkTextStyle mStyle = NkTextStyle::NK_TextStyle_Regular;
 				float32 mLetterSpacing = 1.f;
 				float32 mLineSpacing = 1.f;
 				NkColor2D mFillColor = NkColor2D::White;

@@ -53,7 +53,7 @@ namespace nkentseu {
 		// jamais un trou.
 		auto construire = [&](bool accel, bool msaa, bool profil41, NkVector<NSOpenGLPixelFormatAttribute> &attribs) {
 			attribs.Clear();
-			if (gl.profile == NkGLProfile::Core) {
+			if (gl.profile == NkGLProfile::NK_GLProfile_Core) {
 				attribs.PushBack(NSOpenGLPFAOpenGLProfile);
 				attribs.PushBack(profil41 ? NSOpenGLProfileVersion4_1Core : NSOpenGLProfileVersion3_2Core);
 			}
@@ -130,7 +130,7 @@ namespace nkentseu {
 		[ctx makeCurrentContext];
 
 		// VSync via CGLSetParameter
-		GLint swapInterval = (gl.swapInterval == NkGLSwapInterval::Immediate) ? 0 : 1;
+		GLint swapInterval = (gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Immediate) ? 0 : 1;
 		[ctx setValues:&swapInterval forParameter:NSOpenGLContextParameterSwapInterval];
 
 		// Stocker dans mData

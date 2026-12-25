@@ -211,10 +211,10 @@ namespace nkentseu {
 
 				/**
 				 * @brief Donne la politique de redimensionnement.
-				 * @return NkResizePolicy::NK_FOLLOW_WINDOW dans cette implémentation par défaut.
+				 * @return NkResizePolicy::NK_ResizePolicy_Follow_Window dans cette implémentation par défaut.
 				 */
 				virtual NkResizePolicy GetResizePolicy() const {
-					return NkResizePolicy::NK_FOLLOW_WINDOW;
+					return NkResizePolicy::NK_ResizePolicy_Follow_Window;
 				}
 
 				/**

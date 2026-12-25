@@ -226,9 +226,9 @@ namespace nkentseu {
 				if (gTextureBackend.Destroy)
 					gTextureBackend.Destroy(oldId);
 				mGPUId = newId;
-				if (mFilter != NkTextureFilter::NK_LINEAR && gTextureBackend.SetFilter)
+				if (mFilter != NkTextureFilter::NK_TextureFilter_Linear && gTextureBackend.SetFilter)
 					gTextureBackend.SetFilter(mGPUId, mFilter);
-				if (mWrap != NkTextureWrap::NK_CLAMP && gTextureBackend.SetWrap)
+				if (mWrap != NkTextureWrap::NK_TextureWrap_Clamp && gTextureBackend.SetWrap)
 					gTextureBackend.SetWrap(mGPUId, mWrap);
 				return true;
 			}
@@ -290,9 +290,9 @@ namespace nkentseu {
 			}
 			gTextureBackend.Destroy(oldId);
 			mGPUId = newId;
-			if (mFilter != NkTextureFilter::NK_LINEAR && gTextureBackend.SetFilter)
+			if (mFilter != NkTextureFilter::NK_TextureFilter_Linear && gTextureBackend.SetFilter)
 				gTextureBackend.SetFilter(mGPUId, mFilter);
-			if (mWrap != NkTextureWrap::NK_CLAMP && gTextureBackend.SetWrap)
+			if (mWrap != NkTextureWrap::NK_TextureWrap_Clamp && gTextureBackend.SetWrap)
 				gTextureBackend.SetWrap(mGPUId, mWrap);
 		}
 

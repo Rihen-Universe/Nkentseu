@@ -119,37 +119,37 @@ namespace nkentseu {
 			 * VOIT PLUS DE MONDE. Aucune deformation, aucune bande.
 			 * C'est le comportement historique de Nkentseu, et le defaut.
 			 */
-			NK_FOLLOW_WINDOW = 0,
+			NK_ResizePolicy_Follow_Window = 0,
 
 			/**
 			 * Le meme rectangle de monde remplit toute la fenetre : l'image
 			 * GRANDIT, et se DEFORME si le rapport largeur/hauteur a change.
 			 * C'est le defaut de SFML.
 			 */
-			NK_STRETCH,
+			NK_ResizePolicy_Stretch,
 
 			/**
 			 * Rapport conserve, tout le monde de reference reste visible, et
 			 * des BANDES apparaissent sur deux cotes. Les bandes prennent la
 			 * couleur du dernier Clear, qui couvre tout le framebuffer.
 			 */
-			NK_FIT_LETTERBOX,
+			NK_ResizePolicy_Fit_Letterbox,
 
 			/**
 			 * Rapport conserve, la fenetre est entierement remplie, et l'on
 			 * PERD les bords sur l'axe le plus long.
 			 */
-			NK_FIT_CROP,
+			NK_ResizePolicy_Fit_Crop,
 
 			/**
-			 * Comme NK_FIT_LETTERBOX, mais l'agrandissement est arrondi a
+			 * Comme NK_ResizePolicy_Fit_Letterbox, mais l'agrandissement est arrondi a
 			 * l'entier inferieur : chaque pixel de reference occupe un carre
 			 * entier de pixels ecran. Indispensable au pixel art, ou un
 			 * agrandissement fractionnaire fait baver les bords.
 			 * Si la fenetre est plus petite que la reference, l'entier vaudrait
 			 * zero : on retombe alors sur l'ajustement exact, faute de mieux.
 			 */
-			NK_INTEGER_SCALE,
+			NK_ResizePolicy_Integer_Scale,
 
 			/**
 			 * Le moteur ne touche a rien : ni la vue, ni le viewport. A vous
@@ -158,7 +158,7 @@ namespace nkentseu {
 			 * ATTENTION : sans viewport a jour, le rendu reste CLIPPE a
 			 * l'ancienne zone. C'est le prix du controle total.
 			 */
-			NK_MANUAL,
+			NK_ResizePolicy_Manual,
 		};
 
 		/**
@@ -169,17 +169,17 @@ namespace nkentseu {
 		 */
 		inline const char *NkResizePolicyName(NkResizePolicy p) noexcept {
 			switch (p) {
-				case NkResizePolicy::NK_FOLLOW_WINDOW:
+				case NkResizePolicy::NK_ResizePolicy_Follow_Window:
 					return "FollowWindow";
-				case NkResizePolicy::NK_STRETCH:
+				case NkResizePolicy::NK_ResizePolicy_Stretch:
 					return "Stretch";
-				case NkResizePolicy::NK_FIT_LETTERBOX:
+				case NkResizePolicy::NK_ResizePolicy_Fit_Letterbox:
 					return "FitLetterbox";
-				case NkResizePolicy::NK_FIT_CROP:
+				case NkResizePolicy::NK_ResizePolicy_Fit_Crop:
 					return "FitCrop";
-				case NkResizePolicy::NK_INTEGER_SCALE:
+				case NkResizePolicy::NK_ResizePolicy_Integer_Scale:
 					return "IntegerScale";
-				case NkResizePolicy::NK_MANUAL:
+				case NkResizePolicy::NK_ResizePolicy_Manual:
 					return "Manual";
 			}
 			return "Inconnu";
@@ -193,18 +193,18 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkBlendMode : uint8 {
-			NK_ALPHA,	 // standard alpha blending (premul src, 1-src_alpha dst)
-			NK_ADD,		 // additive (fire, glow effects)
-			NK_MULTIPLY, // multiply (shadows)
-			NK_NONE,	 // no blending (overwrite)
+			NK_BlendMode_Alpha,	 // standard alpha blending (premul src, 1-src_alpha dst)
+			NK_BlendMode_Add,		 // additive (fire, glow effects)
+			NK_BlendMode_Multiply, // multiply (shadows)
+			NK_BlendMode_None,	 // no blending (overwrite)
 			// ── AJOUT ADDITIF DU 2026-09-04 (modes de fusion de NkUIDesign) : ce que
 			//    l'etat de melange du GPU donne EXACTEMENT, sans lire la destination.
-			//    Appendus apres NK_NONE : rien d'existant ne change de numero. Un
+			//    Appendus apres NK_BlendMode_None : rien d'existant ne change de numero. Un
 			//    dorsal qui ne les connait pas (branche par defaut) peint en alpha.
-			NK_SCREEN,		 // 1 - (1-s)(1-d) : ONE / ONE_MINUS_SRC_COLOR
-			NK_DARKEN,		 // min(s, d)      : equation MIN
-			NK_LIGHTEN,		 // max(s, d)      : equation MAX
-			NK_PLUS_LIGHTER, // s + d          : ONE / ONE
+			NK_BlendMode_Screen,		 // 1 - (1-s)(1-d) : ONE / ONE_MINUS_SRC_COLOR
+			NK_BlendMode_Darken,		 // min(s, d)      : equation MIN
+			NK_BlendMode_Lighten,		 // max(s, d)      : equation MAX
+			NK_BlendMode_Plus_Lighter, // s + d          : ONE / ONE
 		};
 
 		// ── Primitive type ───────────────────────────────────────────────────────
@@ -219,12 +219,12 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkPrimitiveType : uint8 {
-			NK_POINTS = 0,
-			NK_LINES = 1,
-			NK_LINE_STRIP = 2,
-			NK_TRIANGLES = 3,
-			NK_TRIANGLE_STRIP = 4,
-			NK_TRIANGLE_FAN = 5,
+			NK_PrimitiveType_Points = 0,
+			NK_PrimitiveType_Lines = 1,
+			NK_PrimitiveType_Line_Strip = 2,
+			NK_PrimitiveType_Triangles = 3,
+			NK_PrimitiveType_Triangle_Strip = 4,
+			NK_PrimitiveType_Triangle_Fan = 5,
 		};
 
 		// ── Vertex for 2D rendering ──────────────────────────────────────────────

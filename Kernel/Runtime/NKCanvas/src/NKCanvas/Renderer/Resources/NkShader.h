@@ -108,8 +108,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkShaderStage : uint8 {
-			NK_VERTEX = 0,
-			NK_FRAGMENT = 1,
+			NK_ShaderStage_Vertex = 0,
+			NK_ShaderStage_Fragment = 1,
 		};
 
 		/**

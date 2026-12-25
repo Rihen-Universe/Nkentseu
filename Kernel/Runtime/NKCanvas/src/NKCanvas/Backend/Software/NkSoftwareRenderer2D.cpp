@@ -160,7 +160,7 @@ namespace nkentseu {
 
 			/// (mips-1) La texture echantillonne-t-elle ses niveaux ? (reglage allume, niveaux presents, filtre != plus proche)
 			static bool NkSW_UsesLevels(const NkTexture *tex) {
-				return tex && tex->GetMipLevelCount() > 1u && tex->GetFilter() != NkTextureFilter::NK_NEAREST &&
+				return tex && tex->GetMipLevelCount() > 1u && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest &&
 					   tex->GetMipPixels(1u) != nullptr;
 			}
 
@@ -616,11 +616,11 @@ namespace nkentseu {
 					FillSpanOpaque(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb));
 					return;
 				}
-				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_ALPHA) {
+				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_BlendMode_Alpha) {
 					BlendSpanAlpha(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
 					return;
 				}
-				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_ADD) {
+				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_BlendMode_Add) {
 					BlendSpanAdd(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
 					return;
 				}
@@ -657,7 +657,7 @@ namespace nkentseu {
 
 					uint8 *d = row + x * 4;
 
-					if (blendMode == NkBlendMode::NK_ADD) {
+					if (blendMode == NkBlendMode::NK_BlendMode_Add) {
 						if (sa_out > 0u) {
 #if NK_SW_PIXEL_BGRA
 							uint32 nb = (uint32)d[0] + (uint32)sb * sa_out / 255u;
@@ -676,7 +676,7 @@ namespace nkentseu {
 #endif
 							d[3] = 255u;
 						}
-					} else if (blendMode == NkBlendMode::NK_MULTIPLY) {
+					} else if (blendMode == NkBlendMode::NK_BlendMode_Multiply) {
 						if (sa_out > 0u) {
 #if NK_SW_PIXEL_BGRA
 							d[0] = (uint8)((uint32)d[0] * sb / 255u);

@@ -120,7 +120,7 @@ namespace nkentseu {
 				ComPtr<ID3D11Texture2D> mWhiteTex;
 				ComPtr<ID3D11ShaderResourceView> mWhiteSRV;
 
-				NkBlendMode mLastBlend = NkBlendMode::NK_NONE;
+				NkBlendMode mLastBlend = NkBlendMode::NK_BlendMode_None;
 		};
 
 	} // namespace renderer
