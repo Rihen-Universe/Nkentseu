@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkUWPGamepad.h
+ * @brief Gamepads UWP, par Windows.Gaming.Input (NkWinRTGamepad.h).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkUWPGamepad.h - UWP gamepad backend

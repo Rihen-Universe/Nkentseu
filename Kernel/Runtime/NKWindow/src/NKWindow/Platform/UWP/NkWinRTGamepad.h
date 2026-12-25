@@ -1,3 +1,8 @@
+/**
+ * @file NkWinRTGamepad.h
+ * @brief Gamepads Windows.Gaming.Input (WinRT), le dorsal réel de NkUWPGamepad.
+ * @ingroup NKWindow
+ */
 //
 // NkWinRTGamepad.h
 // =============================================================================
@@ -53,11 +58,26 @@
 namespace nkentseu {
 
 	namespace nk_winrt_dyn {
+		/**
+		 * @brief Type de `RoInitialize` (démarre le Windows Runtime sur le thread), chargé dynamiquement.
+		 */
 		using FnRoInitialize = HRESULT(WINAPI *)(RO_INIT_TYPE);
+		/**
+		 * @brief Type de `RoGetActivationFactory` (obtient la fabrique d'une classe du Windows Runtime), chargé dynamiquement.
+		 */
 		using FnRoGetActivationFactory = HRESULT(WINAPI *)(HSTRING, REFIID, void **);
+		/**
+		 * @brief Type de `WindowsCreateString` (crée un HSTRING à partir d'une chaîne large), chargé dynamiquement.
+		 */
 		using FnWindowsCreateString = HRESULT(WINAPI *)(LPCWSTR, UINT32, HSTRING *);
+		/**
+		 * @brief Type de `WindowsDeleteString` (libère un HSTRING), chargé dynamiquement.
+		 */
 		using FnWindowsDeleteString = HRESULT(WINAPI *)(HSTRING);
 
+		/**
+		 * @brief Les quatre fonctions du Windows Runtime utilisées par le gamepad, avec un drapeau `charge` qui dit que le chargement a été tenté.
+		 */
 		struct NkWinRTFunctions {
 				bool load = false;
 				FnRoInitialize roInitialize = nullptr;
@@ -66,6 +86,10 @@ namespace nkentseu {
 				FnWindowsDeleteString windowsDeleteString = nullptr;
 		};
 
+		/**
+		 * @brief Charge une seule fois les fonctions du Windows Runtime (liées directement en UWP, via combase.dll sinon).
+		 * @return La table des fonctions ; un pointeur reste nul si sa fonction n'a pas été trouvée.
+		 */
 		inline const NkWinRTFunctions &Functions() noexcept {
 			static NkWinRTFunctions f;
 			if (f.load) {
@@ -95,8 +119,12 @@ namespace nkentseu {
 		}
 	} // namespace nk_winrt_dyn
 
-	/// Une lecture Windows.Gaming.Input -> un NkGamepadSnapshot (boutons et
-	/// axes seulement ; `connected` et `info` sont a l'appelant).
+	/**
+	 * @brief Une lecture Windows.Gaming.Input -> un NkGamepadSnapshot (boutons et
+	 * axes seulement ; `connected` et `info` sont a l'appelant).
+	 * @param r La lecture Windows.Gaming.Input à convertir.
+	 * @param s L'instantané à remplir : seuls ses boutons et ses axes sont écrits.
+	 */
 	inline void NkWinRTFill(const ABI::Windows::Gaming::Input::GamepadReading &r, NkGamepadSnapshot &s) noexcept {
 		using B = NkGamepadButton;
 		using A = NkGamepadAxis;
@@ -143,6 +171,9 @@ namespace nkentseu {
 		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_Y)] = top ? 1.f : (bottom ? -1.f : 0.f);
 	}
 
+	/**
+	 * @brief Gamepads Windows (Windows.Gaming.Input) : obtient la fabrique IGamepadStatics et lit chaque manette dans les instantanés de NkIGamepad.
+	 */
 	class NkWinRTGamepad : public NkIGamepad {
 		public:
 			~NkWinRTGamepad() override {
@@ -273,7 +304,10 @@ namespace nkentseu {
 				return "WindowsGamingInput";
 			}
 
-			/// Diagnostic : l'API a-t-elle repondu a Init ?
+			/**
+			 * @brief Diagnostic : l'API a-t-elle repondu a Init ?
+			 * @return Vrai si la fabrique IGamepadStatics a été obtenue par Init, faux sinon.
+			 */
 			bool Available() const noexcept {
 				return mStatics != nullptr;
 			}

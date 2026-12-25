@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkXLibWindow.h
+ * @brief Données XLib de la fenêtre (NkWindow) : des données seulement, aucune méthode.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkXLibWindow.h - XLib platform data for NkWindow (data only, no methods)

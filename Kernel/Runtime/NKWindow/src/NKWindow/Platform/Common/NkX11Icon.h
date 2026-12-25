@@ -32,13 +32,16 @@
 
 namespace nkentseu {
 
-	/// Emballe `images` en cardinaux _NET_WM_ICON, dans l'ordre donne.
-	/// @param maxCardinal  plafond du tableau (la plus grande requete que le
-	///                      serveur accepte). Une image qui le ferait depasser est
-	///                      LAISSEE, les suivantes sont encore essayees : mieux
-	///                      vaut une icone sans sa plus grande taille que pas
-	///                      d'icone du tout.
-	/// @return nombre d'images emballees (0 = rien a poser).
+	/**
+	 * @brief Emballe `images` en cardinaux _NET_WM_ICON, dans l'ordre donné.
+	 * @param images Les images d'icône (RGBA par octets), dans l'ordre à emballer ; les images invalides sont ignorées.
+	 * @param maxCardinal Plafond du tableau (la plus grande requête que le serveur accepte). Une image qui le ferait
+	 *                    dépasser est LAISSÉE, les suivantes sont encore essayées : mieux vaut une icône sans sa plus
+	 *                    grande taille que pas d'icône du tout.
+	 * @param out Reçoit le tableau de cardinaux : pour chaque image emballée, sa largeur, sa hauteur, puis ses pixels
+	 *            en 0xAARRGGBB. Vidé au début.
+	 * @return Le nombre d'images emballées (0 = rien à poser).
+	 */
 	inline uint32 NkX11WrapIcons(const NkVector<NkWindowIconImage> &images, usize maxCardinal,
 									  NkVector<uint32> &out) {
 		out.Clear();
@@ -68,6 +71,12 @@ namespace nkentseu {
 	/// pourquoi. `NkWindowRefuseMethod` ne convient pas ici -- son message parle
 	/// d'une methode et renvoie a la table des curseurs.
 	/// @param chemin  `iconPath` s'il a ete donne SANS `iconImages` (sinon nul ou vide)
+	/**
+	 * @brief Le refus NOMMÉ, une fois par processus : ce que le dorsal ne posera pas, et pourquoi.
+	 * `NkWindowRefuserMethode` ne convient pas ici : son message parle d'une méthode et renvoie à la table des curseurs.
+	 * @param backend Nom du dorsal qui refuse (reproduit dans le message) ; nul, il s'écrit « ? ».
+	 * @param path `iconPath` s'il a été donné SANS `iconImages` (sinon nul ou vide).
+	 */
 	inline void NkX11RefuseIcon(const char *backend, const char *path) {
 		static bool alreadySaid = false;
 		if (alreadySaid)

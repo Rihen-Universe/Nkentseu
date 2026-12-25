@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEmscriptenGamepad.h
+ * @brief Gamepads WASM, lus par `navigator.getGamepads()`.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkEmscriptenGamepad.h - WASM gamepad backend via navigator.getGamepads()

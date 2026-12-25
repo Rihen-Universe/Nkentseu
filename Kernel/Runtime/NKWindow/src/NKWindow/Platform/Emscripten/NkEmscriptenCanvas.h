@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEmscriptenCanvas.h
+ * @brief La taille du canevas Web, calculée une seule fois.
+ * @ingroup NKWindow
+ */
 // =============================================================================
 // NkEmscriptenCanvas.h — LA taille du canvas Web, calculee UNE seule fois
 //

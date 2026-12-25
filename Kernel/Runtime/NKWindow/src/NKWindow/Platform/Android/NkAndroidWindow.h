@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkAndroidWindow.h
+ * @brief Données Android de la fenêtre (NkWindow) : des données seulement.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkAndroidWindow.h — Android platform data for NkWindow (data only)

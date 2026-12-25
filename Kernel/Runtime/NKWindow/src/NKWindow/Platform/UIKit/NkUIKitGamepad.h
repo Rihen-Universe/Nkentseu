@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkUIKitGamepad.h
+ * @brief Gamepads iOS (UIKit).
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkUIKitGamepad.h - UIKit gamepad backend

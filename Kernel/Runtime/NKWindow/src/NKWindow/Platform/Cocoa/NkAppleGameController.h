@@ -1,3 +1,8 @@
+/**
+ * @file NkAppleGameController.h
+ * @brief Gamepads macOS et iOS par le framework GameController (déclaration C++ seule).
+ * @ingroup NKWindow
+ */
 //
 // NkAppleGameController.h
 // =============================================================================

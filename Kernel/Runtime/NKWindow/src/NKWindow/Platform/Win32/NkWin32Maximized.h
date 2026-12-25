@@ -44,13 +44,19 @@
 
 namespace nkentseu {
 
-	/// La contre-epreuve demandee par le banc vaut-elle `nom` ? La variable est lue UNE fois (premier appel).
+	/**
+	 * @brief La contre-epreuve demandee par le banc vaut-elle `name` ? La variable est lue UNE fois (premier appel).
+	 * @param name Le nom de la contre-épreuve à tester.
+	 * @return Vrai si la variable d'environnement du banc vaut `name`, faux sinon.
+	 */
 	inline bool NkWin32Mutation(const char *name) {
 		static const char *const value = getenv("NK_WIN32_MUTATION");
 		return value != nullptr && name != nullptr && strcmp(value, name) == 0;
 	}
 
-	/// Les bords d'un ecran ou une barre (la barre des taches, ou toute barre d'application) se masque seule.
+	/**
+	 * @brief Les bords d'un ecran ou une barre (la barre des taches, ou toute barre d'application) se masque seule.
+	 */
 	enum : unsigned {
 		NK_WIN32_BORDER_LEFT = 1u,
 		NK_WIN32_BORDER_TOP = 2u,
@@ -62,8 +68,13 @@ namespace nkentseu {
 	/// touche un pixel qui n'est pas a une fenetre qui couvre tout l'ecran. Deux pixels, comme les navigateurs.
 	constexpr LONG kNkWin32HiddenBarMargin = 2;
 
-	/// LES BORDS MASQUES DE L'ECRAN `ecran` (rcMonitor). Une barre qui se masque ne reserve aucune zone de travail : on
-	/// ne la cherche donc que sur les bords ou `travail` (rcWork) touche le bord de l'ecran.
+	/**
+	 * @brief LES BORDS MASQUES DE L'ECRAN `screen` (rcMonitor). Une barre qui se masque ne reserve aucune zone de travail : on
+	 * ne la cherche donc que sur les bords ou `work` (rcWork) touche le bord de l'ecran.
+	 * @param screen Le rectangle de l'écran entier (rcMonitor).
+	 * @param work La zone de travail de cet écran (rcWork).
+	 * @return Les bords masqués, en combinaison de bits NK_WIN32_BORD_* ; 0 si aucun bord n'est masqué.
+	 */
 	inline unsigned NkWin32HiddenBorders(const RECT &screen, const RECT &work) {
 		const UINT sides[4] = {ABE_LEFT, ABE_TOP, ABE_RIGHT, ABE_BOTTOM};
 		const unsigned bits[4] = {NK_WIN32_BORDER_LEFT, NK_WIN32_BORDER_TOP, NK_WIN32_BORDER_RIGHT, NK_WIN32_BORDER_BOTTOM};
@@ -83,19 +94,27 @@ namespace nkentseu {
 		return borders;
 	}
 
-	/// LE RECTANGLE CLIENT D'UNE FENETRE SANS CADRE AGRANDIE (WM_NCCALCSIZE, la fenetre etant agrandie).
-	///
-	/// `propose`  : le rectangle de FENETRE que Windows donne : la zone de travail de l'ecran ou la fenetre s'agrandit,
-	///              ELARGIE du cadre invisible -- a l'echelle de CET ecran (processus PMv2).
-	/// `travail`  : la zone de travail de cet ecran (rcWork).
-	/// `bordersMasks` : NK_WIN32_BORD_* (NkWin32HiddenBorders).
-	/// `frameX/Y` : le cadre lu par GetSystemMetrics, a l'echelle du PROCESSUS : le repli seulement.
-	///
-	/// ⚠️ LE DEFAUT CORRIGE (17/12/2026). On retirait `SM_CXFRAME + SM_CXPADDEDBORDER` au rectangle propose. Ces
-	///    metriques sont celles du processus, pas de l'ecran : sur un ecran d'une autre echelle, la fenetre agrandie
-	///    debordait de quelques pixels sur l'ecran voisin (ou laissait un liseré). La zone de travail, elle, est exacte
-	///    a toute echelle : on la prend. Le repli (ancien calcul) ne sert que si le rectangle propose ne la couvre pas
-	///    (une taille maximale de l'application a borne l'agrandissement).
+	/**
+	 * @brief LE RECTANGLE CLIENT D'UNE FENETRE SANS CADRE AGRANDIE (WM_NCCALCSIZE, la fenetre etant agrandie).
+	 *
+	 * `propose`  : le rectangle de FENETRE que Windows donne : la zone de travail de l'ecran ou la fenetre s'agrandit,
+	 *              ELARGIE du cadre invisible -- a l'echelle de CET ecran (processus PMv2).
+	 * `work`     : la zone de travail de cet ecran (rcWork).
+	 * `bordersMasks` : NK_WIN32_BORD_* (NkWin32HiddenBorders).
+	 * `frameX/Y` : le cadre lu par GetSystemMetrics, a l'echelle du PROCESSUS : le repli seulement.
+	 *
+	 * ⚠️ LE DEFAUT CORRIGE (17/12/2026). On retirait `SM_CXFRAME + SM_CXPADDEDBORDER` au rectangle propose. Ces
+	 *    metriques sont celles du processus, pas de l'ecran : sur un ecran d'une autre echelle, la fenetre agrandie
+	 *    debordait de quelques pixels sur l'ecran voisin (ou laissait un liseré). La zone de travail, elle, est exacte
+	 *    a toute echelle : on la prend. Le repli (ancien calcul) ne sert que si le rectangle propose ne la couvre pas
+	 *    (une taille maximale de l'application a borne l'agrandissement).
+	 * @param propose Le rectangle de FENÊTRE que Windows propose, élargi du cadre invisible.
+	 * @param work La zone de travail de l'écran où la fenêtre s'agrandit (rcWork).
+	 * @param bordersMasks Les bords masqués de l'écran, en NK_WIN32_BORD_* (NkWin32HiddenBorders).
+	 * @param frameX Épaisseur du cadre horizontal lue par GetSystemMetrics, à l'échelle du processus : le repli seulement.
+	 * @param frameY Épaisseur du cadre vertical lue par GetSystemMetrics, à l'échelle du processus : le repli seulement.
+	 * @return Le rectangle client de la fenêtre agrandie.
+	 */
 	inline RECT NkWin32MaximizedRect(const RECT &propose, const RECT &work, unsigned bordersMasks, int frameX,
 								   int frameY) {
 		RECT r = propose;
@@ -123,9 +142,12 @@ namespace nkentseu {
 		return r;
 	}
 
-	/// Le plein ecran garde, sur la fenetre elle-meme (propriete Win32), ce qu'il doit rendre : la place (dont le
-	/// rectangle « normal » d'une fenetre agrandie), le rectangle et le style d'avant. Liberee a la sortie du plein
-	/// ecran et a WM_NCDESTROY (NkWin32EventSystem.cpp). Defini dans NkWin32Window.cpp.
+	/**
+	 * @brief Le plein ecran garde, sur la fenetre elle-meme (propriete Win32), ce qu'il doit rendre : la place (dont le
+	 * rectangle « normal » d'une fenetre agrandie), le rectangle et le style d'avant. Liberee a la sortie du plein
+	 * ecran et a WM_NCDESTROY (NkWin32EventSystem.cpp). Defini dans NkWin32Window.cpp.
+	 * @param hwnd La fenêtre dont on oublie l'état d'avant le plein écran.
+	 */
 	void NkWin32ForgetBeforeFullscreen(HWND hwnd);
 
 } // namespace nkentseu

@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkCocoaTitleBar.h
+ * @brief La barre de titre dessinée par l'application, sur macOS.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkCocoaTitleBar.h — la barre de titre DESSINEE par l'application, sur macOS

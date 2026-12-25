@@ -1,4 +1,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+/**
+ * @file NkEmscriptenDropTarget.h
+ * @brief Façade WASM de la cible de glisser-déposer.
+ * @ingroup NKWindow
+ */
 #pragma once
 // =============================================================================
 // NkEmscriptenDropTarget.h - WASM drag and drop target facade

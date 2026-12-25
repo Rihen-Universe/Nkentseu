@@ -11,6 +11,9 @@
 
 namespace nkentseu {
 
+	/**
+	 * @brief Données natives d'une fenêtre sans plateforme : poignée, titre, taille et états visible, plein écran et externe.
+	 */
 	struct NkWindowData {
 			void *mNativeHandle = nullptr;
 			NkString mTitle;
