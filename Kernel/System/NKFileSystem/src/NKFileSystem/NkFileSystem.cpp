@@ -331,7 +331,25 @@ namespace nkentseu {
 
 		// Application via SetFileAttributes (22/10 : API LARGE ; NkFsLarge.h)
 		const NkFsLarge l(path);
-		return l.ok && SetFileAttributesW(l.w, winAttrs) != 0;
+		// CORRIGÉ 25/12/2026 : winAttrs REMPLAÇAIT tous les attributs du fichier par les quatre gérés ici ; les autres
+		// (non indexé, temporaire, répertoire, point d'analyse...) étaient perdus. On part maintenant des attributs
+		// actuels, on retire les quatre gérés, puis on pose ceux demandés.
+		// Ancien code, gardé : return l.ok && SetFileAttributesW(l.w, winAttrs) != 0;
+		if (!l.ok) {
+			return false;
+		}
+		const DWORD current = GetFileAttributesW(l.w);
+		if (current != INVALID_FILE_ATTRIBUTES) {
+			const DWORD managed = FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE;
+			winAttrs |= (current & ~managed);
+			// SetFileAttributesW refuse un 0 nu : FILE_ATTRIBUTE_NORMAL quand plus rien n'est posé
+			if (winAttrs & ~static_cast<DWORD>(FILE_ATTRIBUTE_DIRECTORY)) {
+				winAttrs &= ~static_cast<DWORD>(FILE_ATTRIBUTE_NORMAL);
+			} else {
+				winAttrs |= FILE_ATTRIBUTE_NORMAL;
+			}
+		}
+		return SetFileAttributesW(l.w, winAttrs) != 0;
 #else
 		// POSIX : modification des permissions via chmod
 		struct stat st;
