@@ -59,7 +59,7 @@ namespace nkentseu {
 
 		struct NkPlanAppEtat {
 				plan::NkPlanDocument doc;
-				NkString path;		 ///< le fichier ouvert (vide : aucun)
+				NkString chemin;		 ///< le fichier ouvert (vide : aucun)
 				NkString message;		 ///< la dernière chose dite (ouvert, enregistré, refusé)
 				bool ouvert = false;	 ///< un document est chargé
 				bool modifie = false;	 ///< changé depuis l'ouverture ou le dernier enregistrement
@@ -120,9 +120,9 @@ namespace nkentseu {
 		static constexpr nk_int64 NK_PLAN_APP_COTE_MIN = 5000;
 
 		/// Lit un fichier .nkplan ; faux (et le message) s'il est refusé, le document d'avant restant en place.
-		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *path);
+		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *chemin);
 		/// Écrit le document (la forme canonique de NKPlan) ; faux si l'écriture échoue.
-		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *path);
+		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *chemin);
 		/// Refait la maquette, les emprises, le CES et les règles depuis le document.
 		void NkPlanAppReconstruire(NkPlanAppEtat &e);
 
@@ -135,7 +135,7 @@ namespace nkentseu {
 		/// « acrotere <h> » (0 : aucun acrotère). Passe le document en version 3 s'il ne l'est pas.
 		bool NkPlanAppReglerAcrotere(NkPlanAppEtat &e, bool regle, nk_int64 h);
 		/// Le côté de la rue (« sud », « nord », « est », « ouest ») ; faux sans terrain. Version 3 aussi.
-		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *side);
+		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *cote);
 
 		/// (24/12, nkplan-2) Vrai sous la contre-épreuve « souris_debranchee » : la porte du mur glissé rend faux sans rien
 		/// changer (le banc de la fenêtre doit rougir).

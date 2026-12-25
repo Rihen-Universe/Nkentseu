@@ -167,7 +167,7 @@ namespace nkentseu {
 					   g == plan::NkPlanBoxKind::NK_PlanBoxKind_Column;
 			}
 
-			void SortUnique(NkVector<nk_int64> &v) {
+			void TrierUniques(NkVector<nk_int64> &v) {
 				for (nk_size i = 1; i < v.Size(); ++i) {
 					const nk_int64 x = v[i];
 					nk_size j = i;
@@ -186,8 +186,8 @@ namespace nkentseu {
 
 			/// La coupe d'un solide convexe par le plan horizontal z = « coupe » (demi-unités) : un polygone convexe (vide
 			/// si le plan ne le traverse pas). Les points où les arêtes franchissent le plan, puis leur enveloppe.
-			void Section(const plan::NkPlanSolid &s, nk_int64 coupe, NkVector<NkVec2> &output) {
-				output.Clear();
+			void Section(const plan::NkPlanSolid &s, nk_int64 coupe, NkVector<NkVec2> &sortie) {
+				sortie.Clear();
 				NkVector<double> px, py;
 				for (nk_size i = 0; i < s.faces.Size();) {
 					const nk_int32 n = s.faces[i];
@@ -234,7 +234,7 @@ namespace nkentseu {
 					h[k++] = i;
 				}
 				for (nk_size i = 0; i + 1 < k; ++i)
-					output.PushBack(NkVec2{static_cast<float32>(px[h[i]]), static_cast<float32>(py[h[i]])});
+					sortie.PushBack(NkVec2{static_cast<float32>(px[h[i]]), static_cast<float32>(py[h[i]])});
 			}
 
 			/// Une chaîne de cotes horizontale (à l'ordonnée écran « y ») ou verticale (à l'abscisse « x »), entre des
@@ -268,7 +268,7 @@ namespace nkentseu {
 
 			// ── LE NIVEAU ────────────────────────────────────────────────────────────────────────────────────────
 			void DessinerNiveau(Pinceau &p, const NkRect &z, NkPlanAppEtat &e, const NkPlanAppTeintes &t) {
-				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, side{60, 72, 92, 255};
+				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, cote{60, 72, 92, 255};
 				p.Rect(z, papier);
 				const plan::NkPlanLevel *n = NkPlanAppNiveau(e);
 				const nk_int32 rang = NkPlanAppRangNiveau(e);
@@ -520,18 +520,18 @@ namespace nkentseu {
 						ys.PushBack(2 * n->rooms[i].rects[k].y0);
 						ys.PushBack(2 * n->rooms[i].rects[k].y1);
 					}
-				SortUnique(xs);
-				SortUnique(ys);
+				TrierUniques(xs);
+				TrierUniques(ys);
 				NkVector<nk_int64> ensX, ensY;
 				ensX.PushBack(X0);
 				ensX.PushBack(X1);
 				ensY.PushBack(Y0);
 				ensY.PushBack(Y1);
 				const float32 bas = P(0.0, static_cast<double>(Y0)).y, gauche = P(static_cast<double>(X0), 0.0).x;
-				Chaine(p, xs, true, bas + 24.f, P, side);
-				Chaine(p, ensX, true, bas + 46.f, P, side);
-				Chaine(p, ys, false, gauche - 24.f, P, side);
-				Chaine(p, ensY, false, gauche - 46.f, P, side);
+				Chaine(p, xs, true, bas + 24.f, P, cote);
+				Chaine(p, ensX, true, bas + 46.f, P, cote);
+				Chaine(p, ys, false, gauche - 24.f, P, cote);
+				Chaine(p, ensY, false, gauche - 46.f, P, cote);
 				// 5. la tête et le pied de la feuille
 				const plan::NkPlanBuilding &bt = e.doc.buildings[static_cast<nk_size>(e.batiment)];
 				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.title.Empty() ? NkString("Plan sans titre") : e.doc.title, encre);
@@ -547,7 +547,7 @@ namespace nkentseu {
 
 			// ── LE PLAN DE MASSE ─────────────────────────────────────────────────────────────────────────────────
 			void DessinerMasse(Pinceau &p, const NkRect &z, NkPlanAppEtat &e) {
-				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, side{60, 72, 92, 255};
+				const NkColor papier{246, 245, 241, 255}, encre{40, 40, 40, 255}, doux{110, 110, 110, 255}, cote{60, 72, 92, 255};
 				p.Rect(z, papier);
 				const plan::NkPlanTerrain &tr = e.doc.terrain;
 				const NkString cote4 = tr.streetSide.Empty() ? NkString("sud") : tr.streetSide;
@@ -626,8 +626,8 @@ namespace nkentseu {
 				ly.PushBack(0);
 				ly.PushBack(2 * tr.depth);
 				const float32 bas = P(0.0, static_cast<double>(Y0)).y, gauche = P(static_cast<double>(X0), 0.0).x;
-				Chaine(p, lx, true, bas + 26.f, P, side);
-				Chaine(p, ly, false, gauche - 26.f, P, side);
+				Chaine(p, lx, true, bas + 26.f, P, cote);
+				Chaine(p, ly, false, gauche - 26.f, P, cote);
 				const float32 lh2 = p.Hauteur();
 				p.Texte(z.x + 14.f, z.y + 8.f, e.doc.title.Empty() ? NkString("Plan sans titre") : e.doc.title, encre);
 				p.Texte(z.x + 14.f, z.y + 8.f + lh2 + 2.f, NkString("Plan de masse · rue côté ") + cote4, doux);
@@ -750,16 +750,16 @@ namespace nkentseu {
 			}
 
 			/// Trie « ordre » par clé croissante (tas : des milliers de facettes à chaque image).
-			void TrierParCle(NkVector<nk_int32> &ordre, const NkVector<float32> &key) {
+			void TrierParCle(NkVector<nk_int32> &ordre, const NkVector<float32> &cle) {
 				const nk_size n = ordre.Size();
 				auto descendre = [&](nk_size i, nk_size fin) {
 					for (;;) {
 						nk_size g = 2 * i + 1;
 						if (g >= fin)
 							return;
-						if (g + 1 < fin && key[static_cast<nk_size>(ordre[g + 1])] > key[static_cast<nk_size>(ordre[g])])
+						if (g + 1 < fin && cle[static_cast<nk_size>(ordre[g + 1])] > cle[static_cast<nk_size>(ordre[g])])
 							++g;
-						if (!(key[static_cast<nk_size>(ordre[g])] > key[static_cast<nk_size>(ordre[i])]))
+						if (!(cle[static_cast<nk_size>(ordre[g])] > cle[static_cast<nk_size>(ordre[i])]))
 							return;
 						const nk_int32 t = ordre[i];
 						ordre[i] = ordre[g];
@@ -957,24 +957,24 @@ namespace nkentseu {
 					const double x0 = static_cast<double>(2 * r.x0), x1 = static_cast<double>(2 * r.x1);
 					const double y0 = static_cast<double>(2 * r.y0), y1 = static_cast<double>(2 * r.y1);
 					// les deux bords verticaux (x constant), puis les deux horizontaux
-					for (int side = 0; side < 2; ++side) {
-						const double bx = side == 0 ? x0 : x1;
+					for (int cote = 0; cote < 2; ++cote) {
+						const double bx = cote == 0 ? x0 : x1;
 						const double d = bx > xd ? bx - xd : xd - bx;
 						if (yd >= y0 - tolerance && yd <= y1 + tolerance && d < meilleur) {
 							meilleur = d;
 							trouve = true;
 							sens = plan::NkPlanOrientation::NK_PlanOrientation_V;
-							pos = side == 0 ? r.x0 : r.x1;
+							pos = cote == 0 ? r.x0 : r.x1;
 							de = r.y0;
 							a = r.y1;
 						}
-						const double by = side == 0 ? y0 : y1;
+						const double by = cote == 0 ? y0 : y1;
 						const double dh = by > yd ? by - yd : yd - by;
 						if (xd >= x0 - tolerance && xd <= x1 + tolerance && dh < meilleur) {
 							meilleur = dh;
 							trouve = true;
 							sens = plan::NkPlanOrientation::NK_PlanOrientation_H;
-							pos = side == 0 ? r.y0 : r.y1;
+							pos = cote == 0 ? r.y0 : r.y1;
 							de = r.x0;
 							a = r.x1;
 						}
@@ -1092,7 +1092,7 @@ namespace nkentseu {
 				}
 				return false;
 			}
-			const NkString id = tout.SubStr(0, point), side = tout.SubStr(point + 1, signe - point - 1);
+			const NkString id = tout.SubStr(0, point), cote = tout.SubStr(point + 1, signe - point - 1);
 			double decalage = 0.0; // mètres
 			if (signe < tout.Length()) {
 				// le nombre écrit après le signe (chiffres, et un point ou une virgule décimale)
@@ -1123,13 +1123,13 @@ namespace nkentseu {
 				const plan::NkPlanRect &r = q.rects[0];
 				double xd = 0.0, yd = 0.0;
 				bool vertical = true;
-				if (side == "est" || side == "ouest") {
-					xd = static_cast<double>(2 * (side == "est" ? r.x1 : r.x0));
+				if (cote == "est" || cote == "ouest") {
+					xd = static_cast<double>(2 * (cote == "est" ? r.x1 : r.x0));
 					yd = static_cast<double>(r.y0 + r.y1);
-				} else if (side == "nord" || side == "sud") {
+				} else if (cote == "nord" || cote == "sud") {
 					vertical = false;
 					xd = static_cast<double>(r.x0 + r.x1);
-					yd = static_cast<double>(2 * (side == "nord" ? r.y1 : r.y0));
+					yd = static_cast<double>(2 * (cote == "nord" ? r.y1 : r.y0));
 				} else {
 					return false;
 				}
@@ -1255,7 +1255,7 @@ namespace nkentseu {
 			}
 			p.dl.PopClipRect();
 			const float32 lh = p.Hauteur();
-			p.Texte(zone.x + 12.f, zone.y + 8.f, NkString("Volume"), t.text);
+			p.Texte(zone.x + 12.f, zone.y + 8.f, NkString("Volume"), t.texte);
 			p.Texte(zone.x + 12.f, zone.y + zone.h - lh - 8.f,
 					NkString::Format("%d boîtes · %d solides · acrotères %.2f m³ · glisser : tourner · molette : rapprocher",
 									 static_cast<int>(e.maquette.boxes.Size()), static_cast<int>(e.solides), e.volumeAcrotere),

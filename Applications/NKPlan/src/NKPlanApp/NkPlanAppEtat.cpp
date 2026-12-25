@@ -98,15 +98,15 @@ namespace nkentseu {
 		namespace {
 			/// Le bord d'un rectangle sur la ligne (sens, pos) : son étendue [r0, r1] le long de la ligne ; faux s'il n'y est pas.
 			/// « cote » : 0 pour le petit bord (x0 ou y0), 1 pour le grand (x1 ou y1).
-			bool BordSurLigne(const plan::NkPlanRect &r, plan::NkPlanOrientation sens, nk_int64 pos, int side, nk_int64 &r0, nk_int64 &r1) {
+			bool BordSurLigne(const plan::NkPlanRect &r, plan::NkPlanOrientation sens, nk_int64 pos, int cote, nk_int64 &r0, nk_int64 &r1) {
 				if (sens == plan::NkPlanOrientation::NK_PlanOrientation_V) {
 					r0 = r.y0;
 					r1 = r.y1;
-					return (side == 0 ? r.x0 : r.x1) == pos;
+					return (cote == 0 ? r.x0 : r.x1) == pos;
 				}
 				r0 = r.x0;
 				r1 = r.x1;
-				return (side == 0 ? r.y0 : r.y1) == pos;
+				return (cote == 0 ? r.y0 : r.y1) == pos;
 			}
 			/// Deux étendues qui se chevauchent ou se touchent par un bout.
 			bool Touche(nk_int64 r0, nk_int64 r1, nk_int64 de, nk_int64 a) {
@@ -129,9 +129,9 @@ namespace nkentseu {
 				grandi = false;
 				for (nk_size i = 0; i < n.rooms.Size(); ++i)
 					for (nk_size k = 0; k < n.rooms[i].rects.Size(); ++k)
-						for (int side = 0; side < 2; ++side) {
+						for (int cote = 0; cote < 2; ++cote) {
 							nk_int64 r0 = 0, r1 = 0;
-							if (!BordSurLigne(n.rooms[i].rects[k], sens, pos, side, r0, r1) || !Touche(r0, r1, m.de, m.a))
+							if (!BordSurLigne(n.rooms[i].rects[k], sens, pos, cote, r0, r1) || !Touche(r0, r1, m.de, m.a))
 								continue;
 							m.trouve = true;
 							if (r0 < m.de || r1 > m.a) {
@@ -158,11 +158,11 @@ namespace nkentseu {
 				for (nk_size k = 0; k < n.rooms[i].rects.Size(); ++k) {
 					plan::NkPlanRect &r = n.rooms[i].rects[k];
 					bool bouge = false;
-					for (int side = 0; side < 2; ++side) {
+					for (int cote = 0; cote < 2; ++cote) {
 						nk_int64 r0 = 0, r1 = 0;
-						if (!BordSurLigne(r, m.sens, m.pos, side, r0, r1) || !Touche(r0, r1, m.de, m.a))
+						if (!BordSurLigne(r, m.sens, m.pos, cote, r0, r1) || !Touche(r0, r1, m.de, m.a))
 							continue;
-						nk_int64 &c = v ? (side == 0 ? r.x0 : r.x1) : (side == 0 ? r.y0 : r.y1);
+						nk_int64 &c = v ? (cote == 0 ? r.x0 : r.x1) : (cote == 0 ? r.y0 : r.y1);
 						c += delta;
 						bouge = true;
 						++bords;
@@ -435,10 +435,10 @@ namespace nkentseu {
 			e.maquette = plan::NkPlanModel();
 			plan::NkPlanBuildModel(e.doc, e.maquette);
 			plan::NkPlanFootprints(e.doc, e.emprises, e.empriseTotale, e.ces);
-			NkVector<plan::NkPlanDeviation> deviations;
+			NkVector<plan::NkPlanDeviation> ecarts;
 			e.regles = NkString();
-			plan::NkPlanCheckRooms(e.doc, deviations, e.regles);
-			e.reglesOk = deviations.Empty();
+			plan::NkPlanCheckRooms(e.doc, ecarts, e.regles);
+			e.reglesOk = ecarts.Empty();
 			e.volumeBoites = 0.0;
 			e.volumeAcrotere = 0.0;
 			for (nk_size i = 0; i < e.maquette.boxes.Size(); ++i) {
@@ -461,15 +461,15 @@ namespace nkentseu {
 			++e.revision;
 		}
 
-		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *path) {
+		bool NkPlanAppOuvrir(NkPlanAppEtat &e, const char *chemin) {
 			plan::NkPlanDocument d;
 			plan::NkPlanError err;
-			if (!path || !*path || !plan::NkPlanReadFile(path, d, err)) {
-				e.message = NkString("Refusé : ") + (path ? path : "") + (err.line > 0 ? NkString::Format(" (ligne %d) ", err.line) : NkString(" ")) + err.message;
+			if (!chemin || !*chemin || !plan::NkPlanReadFile(chemin, d, err)) {
+				e.message = NkString("Refusé : ") + (chemin ? chemin : "") + (err.line > 0 ? NkString::Format(" (ligne %d) ", err.line) : NkString(" ")) + err.message;
 				return false;
 			}
 			e.doc = d;
-			e.path = path;
+			e.chemin = chemin;
 			e.ouvert = true;
 			e.modifie = false;
 			e.annulations.Clear(); // (nkplan-2) on n'annule pas vers un autre fichier
@@ -486,20 +486,20 @@ namespace nkentseu {
 			e.zoom2D = 1.f;
 			e.panX = e.panY = 0.f;
 			NkPlanAppReconstruire(e);
-			e.message = NkString("Ouvert : ") + path;
+			e.message = NkString("Ouvert : ") + chemin;
 			return true;
 		}
 
-		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *path) {
-			if (!e.ouvert || !path || !*path || NkPlanAppEnregistrerDebranche())
+		bool NkPlanAppEnregistrer(NkPlanAppEtat &e, const char *chemin) {
+			if (!e.ouvert || !chemin || !*chemin || NkPlanAppEnregistrerDebranche())
 				return false;
-			if (!plan::NkPlanWriteFile(path, e.doc)) {
-				e.message = NkString("Écriture impossible : ") + path;
+			if (!plan::NkPlanWriteFile(chemin, e.doc)) {
+				e.message = NkString("Écriture impossible : ") + chemin;
 				return false;
 			}
-			e.path = path;
+			e.chemin = chemin;
 			e.modifie = false;
-			e.message = NkString("Enregistré : ") + path;
+			e.message = NkString("Enregistré : ") + chemin;
 			return true;
 		}
 
@@ -537,10 +537,10 @@ namespace nkentseu {
 			return true;
 		}
 
-		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *side) {
-			if (NkPlanAppReglageDebranche() || !e.doc.hasTerrain || !side)
+		bool NkPlanAppReglerCoteRue(NkPlanAppEtat &e, const char *cote) {
+			if (NkPlanAppReglageDebranche() || !e.doc.hasTerrain || !cote)
 				return false;
-			const NkString c(side);
+			const NkString c(cote);
 			if (!(c == "sud" || c == "nord" || c == "est" || c == "ouest"))
 				return false;
 			plan::NkPlanTerrain &t = e.doc.terrain;
@@ -551,8 +551,8 @@ namespace nkentseu {
 			// « sud » par défaut s'écrit sans rien ; un autre côté passe le document en version 3. Un segment de rue qui
 			// ne tiendrait plus sur la nouvelle limite est retiré (la rue longe alors toute la limite).
 			t.streetSide = c == "sud" ? NkString() : c;
-			const nk_int64 length = (c == "sud" || c == "nord") ? t.width : t.depth;
-			if (t.hasStreetSegment && t.streetTo > length)
+			const nk_int64 longueur = (c == "sud" || c == "nord") ? t.width : t.depth;
+			if (t.hasStreetSegment && t.streetTo > longueur)
 				t.hasStreetSegment = false, t.streetFrom = 0, t.streetTo = 0;
 			if (!t.streetSide.Empty() || t.hasStreetSegment)
 				Version3(e.doc);

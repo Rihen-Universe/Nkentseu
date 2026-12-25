@@ -84,12 +84,12 @@ namespace {
 	NkPlanApp *gApp = nullptr; ///< pour le résolveur des noms de la sonde (« @sejour.est »)
 
 	/// Le nom du fichier sans son dossier.
-	NkString NomCourt(const NkString &path) {
+	NkString NomCourt(const NkString &chemin) {
 		nk_size debut = 0;
-		for (nk_size i = 0; i < path.Length(); ++i)
-			if (path[i] == '/' || path[i] == '\\')
+		for (nk_size i = 0; i < chemin.Length(); ++i)
+			if (chemin[i] == '/' || chemin[i] == '\\')
 				debut = i + 1;
-		return path.SubStr(debut);
+		return chemin.SubStr(debut);
 	}
 
 	/// Des mètres (un champ du panneau) en unités du plan (0,1 mm), arrondis.
@@ -105,11 +105,11 @@ namespace {
 
 	void OuvrirBoite(NkPlanApp &a, int but) {
 		a.boiteBut = but;
-		const NkString depart = a.e.path.Empty() ? NkString("Applications/NKPlan/exemples") : a.e.path;
+		const NkString depart = a.e.chemin.Empty() ? NkString("Applications/NKPlan/exemples") : a.e.chemin;
 		if (but == 1) {
 			a.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Ouvrir_Fichier, depart.CStr(), "Ouvrir un plan");
 		} else {
-			const NkString nom = a.e.path.Empty() ? NkString("plan.nkplan") : NomCourt(a.e.path);
+			const NkString nom = a.e.chemin.Empty() ? NkString("plan.nkplan") : NomCourt(a.e.chemin);
 			a.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Enregistrer, depart.CStr(), "Enregistrer le plan", nom.CStr());
 		}
 		a.boite.AjouterFiltre("Plans NKPlan (.nkplan)", "nkplan");
@@ -119,10 +119,10 @@ namespace {
 	}
 
 	void Enregistrer(NkPlanApp &a) {
-		if (a.e.path.Empty())
+		if (a.e.chemin.Empty())
 			OuvrirBoite(a, 2);
 		else
-			(void)planapp::NkPlanAppEnregistrer(a.e, a.e.path.CStr());
+			(void)planapp::NkPlanAppEnregistrer(a.e, a.e.chemin.CStr());
 	}
 
 	/// (24/12, nkplan-2, lot 2) Le rectangle de la dernière ligne du panneau, sous un nom que la sonde peut viser.
@@ -147,7 +147,7 @@ namespace {
 		const NkTheme &t = a.shell->KitTheme();
 		a.teintes.fond = NkThemeUnpack(t.Get(NkRole::WindowBg));
 		a.teintes.panneau = NkThemeUnpack(t.Get(NkRole::PanelBg));
-		a.teintes.text = NkThemeUnpack(t.Get(NkRole::Text));
+		a.teintes.texte = NkThemeUnpack(t.Get(NkRole::Text));
 		a.teintes.texteDoux = NkThemeUnpack(t.Get(NkRole::TextMuted));
 		a.teintes.accent = NkThemeUnpack(t.Get(NkRole::AccentUi));
 	}
@@ -162,7 +162,7 @@ namespace {
 				planapp::NkPlanAppEtat &e = mA.e;
 				plan::NkPlanDocument &d = e.doc;
 				// le fichier
-				ec.Text(e.path.Empty() ? "Aucun fichier" : NomCourt(e.path).CStr());
+				ec.Text(e.chemin.Empty() ? "Aucun fichier" : NomCourt(e.chemin).CStr());
 				if (e.modifie)
 					ec.Text("modifié, non enregistré");
 				if (ec.Button("Ouvrir..."))
@@ -351,23 +351,23 @@ namespace {
 		a.boite.confirmee = false;
 		if (a.boite.resultats.Empty())
 			return;
-		const NkString path = a.boite.resultats[0];
-		if (a.boiteBut == 1 && planapp::NkPlanAppOuvrir(a.e, path.CStr()))
+		const NkString chemin = a.boite.resultats[0];
+		if (a.boiteBut == 1 && planapp::NkPlanAppOuvrir(a.e, chemin.CStr()))
 			Recadrer(a.e);
 		else if (a.boiteBut == 2)
-			(void)planapp::NkPlanAppEnregistrer(a.e, path.CStr());
+			(void)planapp::NkPlanAppEnregistrer(a.e, chemin.CStr());
 		a.boiteBut = 0;
 	}
 
 	// ── LA SONDE ──────────────────────────────────────────────────────────────────────────────────────────────
 	void Journal(NkPlanApp &a, const NkString &ligne) {
-		const NkString path = a.sonde + "/journal.txt";
-		(void)NkFile::AppendAllText(path.CStr(), (ligne + "\n").CStr());
+		const NkString chemin = a.sonde + "/journal.txt";
+		(void)NkFile::AppendAllText(chemin.CStr(), (ligne + "\n").CStr());
 	}
 
 	NkString Photo(NkPlanApp &a, const char *nom) {
-		const NkString path = a.sonde + "/" + nom;
-		const bool ok = a.shell->Renderer() && a.shell->Renderer()->CaptureNext(path.CStr());
+		const NkString chemin = a.sonde + "/" + nom;
+		const bool ok = a.shell->Renderer() && a.shell->Renderer()->CaptureNext(chemin.CStr());
 		return NkString::Format("CAPTURE %s %s", nom, ok ? "demandee" : "refusee");
 	}
 
@@ -483,15 +483,15 @@ namespace {
 		planapp::NkPlanAppEtat &e = a.e;
 		if (i == 4) {
 			// 1. l'aller-retour : le plan ouvert, réécrit tel quel, doit redonner les mêmes octets
-			const NkString output = a.sonde + "/aller_retour.nkplan";
-			const bool ecrit = plan::NkPlanWriteFile(output.CStr(), e.doc);
-			const NkVector<nk_uint8> x = NkFile::ReadAllBytes(e.path.CStr()), y = NkFile::ReadAllBytes(output.CStr());
+			const NkString sortie = a.sonde + "/aller_retour.nkplan";
+			const bool ecrit = plan::NkPlanWriteFile(sortie.CStr(), e.doc);
+			const NkVector<nk_uint8> x = NkFile::ReadAllBytes(e.chemin.CStr()), y = NkFile::ReadAllBytes(sortie.CStr());
 			bool memes = ecrit && x.Size() == y.Size() && x.Size() > 0;
 			for (nk_size k = 0; memes && k < x.Size(); ++k)
 				memes = x[k] == y[k];
 			Journal(a, NkString::Format("ALLER_RETOUR %s octets=%d/%d", memes ? "identique" : "different", static_cast<int>(x.Size()),
 										static_cast<int>(y.Size())));
-			Journal(a, NkString("OUVERT ") + NomCourt(e.path) + " titre=" + e.doc.title);
+			Journal(a, NkString("OUVERT ") + NomCourt(e.chemin) + " titre=" + e.doc.title);
 			// (nkplan-2, lot 2) les règles des pièces À L'OUVERTURE (le pied disait « à revoir » sur l'exemple livré)
 			Journal(a, NkString::Format("REGLES_OUVERTURE ok=%d", e.reglesOk ? 1 : 0));
 			e.masse = false;
@@ -536,12 +536,12 @@ namespace {
 										static_cast<unsigned long long>(a.apresVolume)) +
 						   Chiffres(a));
 			// 3. le plan changé, enregistré puis relu : le même document
-			const NkString output = a.sonde + "/modifie.nkplan";
-			const bool ecrit = plan::NkPlanWriteFile(output.CStr(), e.doc);
+			const NkString sortie = a.sonde + "/modifie.nkplan";
+			const bool ecrit = plan::NkPlanWriteFile(sortie.CStr(), e.doc);
 			plan::NkPlanDocument relu;
 			plan::NkPlanError err;
 			NkString ou;
-			const bool lu = ecrit && plan::NkPlanReadFile(output.CStr(), relu, err);
+			const bool lu = ecrit && plan::NkPlanReadFile(sortie.CStr(), relu, err);
 			const bool egaux = lu && plan::NkPlanEqual(e.doc, relu, ou);
 			Journal(a, NkString::Format("RELU %s", egaux ? "identique" : "different") + (ou.Empty() ? NkString() : NkString(" ") + ou));
 			Journal(a, NkString::Format("VERDICT plan_niveau=%s plan_masse=%s volume=%s volume_boites=%s volume_acroteres=%s",
@@ -575,13 +575,13 @@ namespace {
 			plan::NkPlanDocument relu;
 			plan::NkPlanError err;
 			NkString ou;
-			const bool lu = plan::NkPlanReadFile(e.path.CStr(), relu, err);
+			const bool lu = plan::NkPlanReadFile(e.chemin.CStr(), relu, err);
 			const bool egaux = lu && plan::NkPlanEqual(e.doc, relu, ou);
 			// le séjour relu : le même niveau (bâtiment et rang) que celui montré
 			const nk_size b = static_cast<nk_size>(e.batiment), nv = static_cast<nk_size>(e.niveau);
 			const plan::NkPlanLevel *n = (lu && b < relu.buildings.Size() && nv < relu.buildings[b].levels.Size()) ? &relu.buildings[b].levels[nv] : nullptr;
 			Journal(a, NkString::Format("ENREGISTRE_CLAVIER %s modifie=%d relu_sejour=%s fichier=%s", egaux ? "identique" : "different", e.modifie ? 1 : 0,
-										RectsPiece(n, "sejour").CStr(), NomCourt(e.path).CStr()));
+										RectsPiece(n, "sejour").CStr(), NomCourt(e.chemin).CStr()));
 		} else if (i == 44) {
 			// 6. Ctrl+Z (image 40) : le mur revient à x = 14 m, le document redevient « modifié »
 			const plan::NkPlanLevel *n = planapp::NkPlanAppNiveau(e);

@@ -47,7 +47,7 @@ namespace nkentseu {
 		struct NkPlanAppTeintes {
 				nkgui::NkColor fond{20, 20, 20, 255};
 				nkgui::NkColor panneau{33, 33, 33, 255};
-				nkgui::NkColor text{230, 230, 230, 255};
+				nkgui::NkColor texte{230, 230, 230, 255};
 				nkgui::NkColor texteDoux{150, 150, 150, 255};
 				nkgui::NkColor accent{17, 119, 209, 255};
 		};
