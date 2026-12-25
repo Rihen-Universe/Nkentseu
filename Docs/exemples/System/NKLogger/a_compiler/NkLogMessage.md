@@ -11,6 +11,13 @@ de log avec leurs métadonnées complètes.
 
 ## Exemple 1 : Construction et usage basique
 
+**Compilés le 25/12/2026 : `../message_journal.cpp`** (sortie vérifiée par `../message_journal.attendu`). Ce qui ne compilait pas ou ne
+valait plus, et ce que l'exemple compilé fait à la place :
+
+- Le namespace `nkentseu::logger` et `nkentseu::core::NkString/NkVector`, `Logger::Submit`, `NkString::Format` à accolades, `NkVector::IsEmpty`, `std::move`, `printf`/`<cstdio>`, `NKSerialization/NkBinaryWriter.h` (non lié au module) ne sont pas utilisables : tout est dans `nkentseu`, `NkString::Format` est de style printf, `NkVector::Empty()`, `traits::NkMove`, `NkPrintln`, un tampon d'octets écrit à la main (exemple 6).
+- Mesuré : `timestamp` est en NANOsecondes depuis 1970 (`GetMillis()` vaut `timestamp / 1000000`) , comme le dit le commentaire de l'en-tête ; un instant écrit à la main doit donc être en nanosecondes. `StartsWith(NkString)` est ambigu : passer `CStr()`.
+- `NkLogMessage` est constructible avec `(niveau, texte, nomDuLogger)` et `(niveau, texte, fichier, ligne, fonction[, nomDuLogger])` ; `Reset()` rend un message neuf, `IsValid()` demande un texte non vide. Le constructeur par défaut recalcule l'instant et l'identifiant de fil.
+
 ```cpp fragment
 #include <NKLogger/NkLogMessage.h>
 

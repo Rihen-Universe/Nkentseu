@@ -1,0 +1,10 @@
+valide : oui, niveau INF, texte Application v2.1.0 started
+instant renseigné : oui, identifiant de fil renseigné : oui
+DBG | Packet received: 1500 bytes | fichier reseau.cpp ligne 128 fonction TraiterPaquet | logger nkentseu.network | fil NetworkIO
+[2024-1-15 14:30:45] [INF] message à un instant fixé
+millisecondes : 1705329045123, secondes : 1.70533e+09
+réserve de 4, deux pris : 2 restent
+un rendu : 3 dans la réserve, le message rendu est vide : oui
+Error réseau : traité, Info réseau : ignoré, Error audio : ignoré
+sérialisé en 112 octets, relu : oui, identique : oui
+tampon tronqué relu : non

@@ -21,7 +21,8 @@
  * @brief NkLogMessage : tout ce que porte une ligne de journal (niveau, texte, instant, fil, source, nom du journal).
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
- * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogMessage.md
+ * @note Exemple compilé : Docs/exemples/System/NKLogger/message_journal.cpp (les fragments de a_compiler/NkLogMessage.md)
+ * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogMessage.md (trace des fragments)
  */
 
 #pragma once
